@@ -26,6 +26,14 @@ const DE_LETTERS = {A:'Ah', B:'Beh', C:'Zeh', D:'Deh', E:'Eh', F:'Eff', G:'Geh',
 const deSpeech = s => s.replace(/(^|[\s,(])([A-ZÄÖÜ]{2,4})(?=$|[\s,.)!?])/g, (_, p, w) => p+[...w].map(l => DE_LETTERS[l]).join(' '))
   .replace(/(^|[\s,(])([A-ZÄÖÜß])(?=$|[\s,.)!?])/g, (_, p, l) => p+DE_LETTERS[l]);
 const deFile = (text, v) => 'audio/de/'+deHash((v || 'm')+'|'+deSpeech(text))+'.mp3';
+/* the German letters a keyboard without a German layout doesn't have: a row of buttons under every field the reader types
+   German into (dictation, the AI prompt answer, «تمرّن», the lesson note on language tabs). The owner asked for it (1 Dec). */
+// small letters, then capitals: two groups, so a narrow screen wraps between them and not in the middle
+const DE_KEYS = [['ä', 'ö', 'ü', 'ß'], ['Ä', 'Ö', 'Ü']];
+const deKeys = () => '<div class="de-keys" role="group" aria-label="حروف ألماني مش على الكيبورد: دوس على الحرف يتكتب في الخانة" dir="ltr" lang="de">'+
+  DE_KEYS.map(g => '<span class="de-kg">'+g.map(c => '<button type="button" class="de-key" data-ch="'+c+'" aria-label="اكتب '+c+'">'+c+'</button>').join('')+'</span>').join('')+'</div>';
+/* the field a row belongs to: the input or textarea in the same box */
+const deKeyField = row => row.parentElement && row.parentElement.querySelector('input[type="text"], textarea');
 /* «Lena: Hallo! || أهلًا» -> {who, voice, de, ar} with the speakers of the fence head (Lena=f) */
 function deLine(l, speakers){
   let who = '', de = l, ar = '';
@@ -102,9 +110,9 @@ function langFence(kind, lines, head){
       const k = 'dict:'+deHash(x.voice+'|'+say+'|'+ans), ok = typeof store !== 'undefined' && store.get(k) === '1';
       return '<li class="dict'+(ok ? ' ok' : '')+'" data-ans="'+esc(ans)+'" data-k="'+esc(k)+'">'+sayBtns(say, x.voice)+
         '<input type="text" dir="ltr" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الجملة '+(i+1)+' اللي سمعتها">'+
-        '<button type="button" class="dict-go">صحّح</button><div class="dict-res" role="status">'+(ok ? '✓ حلّيتها قبل كده' : '')+'</div></li>';
+        '<button type="button" class="dict-go">صحّح</button>'+deKeys()+'<div class="dict-res" role="status">'+(ok ? '✓ حلّيتها قبل كده' : '')+'</div></li>';
     });
-    return box('de-dict', head || 'اسمع واكتب', '<p class="de-note">اسمع الجملة (مرة أو مرتين، والسلحفاة أبطأ)، واكتبها بالظبط. الحروف الكبيرة بتفرق في الألماني. مفيش ä في كيبوردك؟ اكتب ae (و oe و ue و ss)، وهتتقبل مع تنبيه.</p><ol class="dict-l">'+items.join('')+'</ol>');
+    return box('de-dict', head || 'اسمع واكتب', '<p class="de-note">اسمع الجملة (مرة أو مرتين، والسلحفاة أبطأ)، واكتبها بالظبط. الحروف الكبيرة بتفرق في الألماني. مفيش ä في كيبوردك؟ دوس على الحرف من الزراير اللي تحت الخانة، أو اكتب ae (و oe و ue و ss) وهتتقبل مع تنبيه.</p><ol class="dict-l">'+items.join('')+'</ol>');
   }
   if (kind === 'speak'){
     const items = lines.filter(l => l.trim()).map(l => {
@@ -174,7 +182,7 @@ function langFence(kind, lines, head){
   if (kind === 'prompt'){
     const pk = 'pans:'+deHash(lines.join('\n')), saved = typeof store !== 'undefined' && store.get(pk) || '';
     return box('de-prompt', head || '', '<p class="de-note">اكتب إجابتك هنا، ودوس «انسخ»: هيتنسخ الطلب ده ومعاه إجابتك، والصقه في Claude أو ChatGPT. إجابتك بتتحفظ على جهازك بس.</p>'+
-      '<textarea class="prompt-ans" dir="ltr" lang="de" rows="5" aria-label="إجابتك بالألماني" data-k="'+pk+'">'+esc(saved)+'</textarea>'+
+      '<textarea class="prompt-ans" dir="ltr" lang="de" rows="5" aria-label="إجابتك بالألماني" data-k="'+pk+'">'+esc(saved)+'</textarea>'+deKeys()+
       '<details class="prompt-d"><summary>الطلب اللي هيتنسخ</summary><pre class="prompt-t" dir="ltr">'+esc(lines.join('\n'))+'</pre></details>'+
       '<button type="button" class="prompt-copy">انسخ الطلب مع إجابتك</button>');
   }
@@ -254,7 +262,19 @@ async function spkRecord(li, btn){
 function spkMine(li){ const st = deRec.get(li); if (!st || !st.url) return Promise.resolve(); deStop(); return new Promise(done => { const a = deAudio = new Audio(st.url); a.onended = a.onerror = done; a.play().catch(done); }); }
 
 if (typeof document !== 'undefined'){
+  // a letter button must not take the focus from the field: the caret stays put and the phone keyboard stays open
+  document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('.de-key')) e.preventDefault(); });
   document.addEventListener('click', e => {
+    const dk = e.target.closest('.de-key');
+    if (dk){
+      const f = deKeyField(dk.closest('.de-keys'));
+      if (!f || f.disabled || f.readOnly) return;
+      const a = f.selectionStart == null ? f.value.length : f.selectionStart, z = f.selectionEnd == null ? a : f.selectionEnd;
+      f.setRangeText(dk.dataset.ch, a, z, 'end');
+      f.focus();
+      f.dispatchEvent(new Event('input', {bubbles: true})); // saves the note or the prompt answer like typing does
+      return;
+    }
     const sb = e.target.closest('.say-b');
     if (sb){ const s = sb.closest('.say'); deSay(s.dataset.de, s.dataset.v, sb.classList.contains('say-slow'), sb); return; }
     const tr = e.target.closest('.de-tr');

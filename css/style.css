@@ -338,7 +338,7 @@ body.quiz article.cmd:not(.shown) .notes{display:none}
 .fc-actions #fcMiss{border-color:var(--danger);color:var(--danger)}
 .fc-stat{margin:12px 0 0;font-size:13.5px;color:var(--muted)}
 @media print{
-  .bar,.switch,.sw-sec,.roads,.refs-h,.hero .lead,.hero .topline,.lab,.copy,.try .done,.reveal,.notes .note-btn,.tools,#fc,.path,#compare,#missions,.report,.ptick{display:none!important}
+  .bar,.switch,.sw-sec,.roads,.refs-h,.hero .lead,.hero .topline,.lab,.copy,.try .done,.reveal,.notes .note-btn,.de-keys,.tools,#fc,.path,#compare,#missions,.report,.ptick{display:none!important}
   body{background:#fff;color:#000;font-size:11pt}
   article.cmd{break-inside:avoid;border:1px solid #bbb}
   .term pre{white-space:pre-wrap}
@@ -956,6 +956,19 @@ body:not([data-shell="ps"]):not([data-shell="cmd"]):not([data-shell="zsh"]):not(
 .dict{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .dict input{flex:1 1 14em;min-width:0;font-size:1.05em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .dict-res{flex-basis:100%;font-size:.92em}
+/* the German letters under a field (deKeys in lang.js) */
+.de-keys{display:flex;flex-wrap:wrap;gap:4px 12px;direction:ltr}
+.de-kg{display:flex;gap:4px}
+.de-key{font:inherit;font-family:var(--de,inherit);font-size:1em;line-height:1;box-sizing:border-box;min-width:2em;min-height:2em;padding:0 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.de-key:hover{border-color:var(--accent)}
+.de-key:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.dict .de-keys{flex-basis:100%}
+.de-prompt .de-keys{margin:6px 0 8px}
+.notes .de-keys{margin-top:6px}
+.note:not(.open) + .de-keys{display:none}
+.pr-in + .de-keys{justify-content:center;gap:6px 14px;margin-top:10px}
+.pr-in + .de-keys .de-kg{gap:6px}
+.pr-in + .de-keys .de-key{min-width:40px;min-height:40px;font-size:19px;border:2px solid var(--lg-line);border-radius:10px;background:var(--lg-card)}
 .dict.ok input{border-color:var(--ok)}.dict.ok .dict-res{color:var(--ok)}
 .dict.no input{border-color:var(--danger)}.dict.no .dict-res{color:var(--danger)}
 .spk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}

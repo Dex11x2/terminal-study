@@ -171,7 +171,7 @@ function prRound(){
     h = r.kind === 'type'
       ? '<p class="pr-ask">اكتبها بالألماني'+(f.isNoun ? ' بأداتها' : '')+'</p><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'
       : '<p class="pr-ask">اسمع واكتب الكلمة'+(f.isNoun ? ' بأداتها (الجمع مش لازم)' : '')+'</p><div class="pr-de">'+prSay(r.w.w)+prSay(r.w.w, 'm').replace('data-pr="say"', 'data-pr="slow"').replace('🔊', '🐢')+'</div>';
-    h += '<input class="pr-in" type="text" dir="ltr" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابتك">';
+    h += '<input class="pr-in" type="text" dir="ltr" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابتك">'+deKeys();
     if (r.kind === 'listen') setTimeout(() => deSay(r.w.w, 'm'), 250);
   } else if (r.kind === 'gap'){
     const g = prGap(r.w); r.g = g;

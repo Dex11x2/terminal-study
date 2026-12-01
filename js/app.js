@@ -417,7 +417,7 @@ function searchText(sh, it){
 function noteHTML(c){
   const nk = 'note:'+shell+':'+c, v = store.get(nk) || '';
   return '<div class="notes"><button type="button" class="note-btn'+(v?' has':'')+'" aria-expanded="'+(v?'true':'false')+'">'+(v?'ملاحظتي':'اكتب ملاحظة')+'</button>'+
-    '<textarea class="note'+(v?' open':'')+'" data-n="'+esc(nk)+'" placeholder="اكتب بكلامك انت: الأمر ده بيعمل إيه، وإمتى هتحتاجه، وأي غلطة وقعت فيها." aria-label="ملاحظتك على '+esc(c)+'">'+esc(v)+'</textarea></div>';
+    '<textarea class="note'+(v?' open':'')+'" data-n="'+esc(nk)+'" placeholder="اكتب بكلامك انت: الأمر ده بيعمل إيه، وإمتى هتحتاجه، وأي غلطة وقعت فيها." aria-label="ملاحظتك على '+esc(c)+'">'+esc(v)+'</textarea>'+(isLang(shell) && typeof deKeys === 'function' ? deKeys() : '')+'</div>';
 }
 /* ---------- the course view: a unit map first, then one lesson at a time ----------
    #list holds either the map (level headers + a compact table per category) or the reader
