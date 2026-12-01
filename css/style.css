@@ -928,7 +928,7 @@ body:not([data-shell="ps"]):not([data-shell="cmd"]):not([data-shell="zsh"]):not(
 .live-bar .hide-draw{margin-inline-start:6px;border-color:var(--accent);color:var(--accent);font-weight:600}
 .live.show{border-color:var(--accent)}
 .live.show .live-bar span:first-child{color:var(--accent);font-weight:600}
-/* ---------- language tabs (js/lang.js): German lines with sound, word cards, dictation, speaking, videos, prompts ---------- */
+/* ---------- language tabs (js/lang.js): German lines with sound, word cards, dictation, speaking, videos ---------- */
 :root{--a-dea1:#7a5c00;--art-der:#1d5fb4;--art-die:#b3261e;--art-das:#2a7048}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--a-dea1:#e3c35e;--art-der:#7fb0ef;--art-die:#f08a83;--art-das:#73cf98}}
 :root[data-theme="dark"]{--a-dea1:#e3c35e;--art-der:#7fb0ef;--art-die:#f08a83;--art-das:#73cf98}
@@ -963,7 +963,6 @@ body:not([data-shell="ps"]):not([data-shell="cmd"]):not([data-shell="zsh"]):not(
 .de-key:hover{border-color:var(--accent)}
 .de-key:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dict .de-keys{flex-basis:100%}
-.de-prompt .de-keys{margin:6px 0 8px}
 .notes .de-keys{margin-top:6px}
 .note:not(.open) + .de-keys{display:none}
 .pr-in + .de-keys{justify-content:center;gap:6px 14px;margin-top:10px}
@@ -976,9 +975,6 @@ body:not([data-shell="ps"]):not([data-shell="cmd"]):not([data-shell="zsh"]):not(
 .spk-rec.on{background:var(--danger);color:#fff;border-color:var(--danger)}
 .yt-f{position:relative;aspect-ratio:16/9;max-width:640px;background:#000;border-radius:6px;overflow:hidden}
 .yt-f iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.prompt-ans{width:100%;box-sizing:border-box;font-size:1em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.prompt-t{white-space:pre-wrap;font-size:.85em;max-height:18em;overflow:auto}
-.prompt-copy{margin-top:6px}
 .fc-word{font-size:1.4em;display:flex;align-items:center;gap:8px;justify-content:center}
 .fc-word-ex{margin-top:8px;display:flex;align-items:center;gap:6px;justify-content:center}
 .fc-word-from{color:var(--muted);font-size:.85em;text-align:center}
@@ -1006,16 +1002,16 @@ body[data-shell="dea1"]{--accent:var(--a-dea1);--t-bg:#1f1a0a;--t-fg:#f3ecd8;--t
    Lexend for the German (Readex Pro, the Arabic face, is built on it, so the two read as one family), warm paper,
    navy ink, a thin black-red-gold rule on units and lessons, one colour per kind of material, lessons as cards. */
 :root{--de:"Lexend","Readex Pro",system-ui,sans-serif;--lg-paper:#fbf8f1;--lg-card:#ffffff;--lg-ink:#1b2540;--lg-line:#e7e0d2;--lg-soft:#f3eee3;
-  --k-de:#2c4a7c;--k-words:#0f766e;--k-hear:#6d28d9;--k-read:#8a5a00;--k-dictate:#b4233c;--k-speak:#c2410c;--k-yt:#b91c1c;--k-prompt:#475569;
+  --k-de:#2c4a7c;--k-words:#0f766e;--k-hear:#6d28d9;--k-read:#8a5a00;--k-dictate:#b4233c;--k-speak:#c2410c;--k-yt:#b91c1c;
   --flag:linear-gradient(90deg,#141414 0 33.4%,#c8102e 33.4% 66.7%,#f2b705 66.7%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-paper:#16181d;--lg-card:#1f2229;--lg-ink:#e8eaf0;--lg-line:#353a45;--lg-soft:#262a33;
-  --k-de:#8fb3f0;--k-words:#5eead4;--k-hear:#c4b5fd;--k-read:#e3c35e;--k-dictate:#fb8aa0;--k-speak:#fdba74;--k-yt:#fca5a5;--k-prompt:#cbd5e1;
+  --k-de:#8fb3f0;--k-words:#5eead4;--k-hear:#c4b5fd;--k-read:#e3c35e;--k-dictate:#fb8aa0;--k-speak:#fdba74;--k-yt:#fca5a5;
   --flag:linear-gradient(90deg,#3a3a3a 0 33.4%,#e0475d 33.4% 66.7%,#f2c94c 66.7%)}}
 :root[data-theme="dark"]{--lg-paper:#16181d;--lg-card:#1f2229;--lg-ink:#e8eaf0;--lg-line:#353a45;--lg-soft:#262a33;
-  --k-de:#8fb3f0;--k-words:#5eead4;--k-hear:#c4b5fd;--k-read:#e3c35e;--k-dictate:#fb8aa0;--k-speak:#fdba74;--k-yt:#fca5a5;--k-prompt:#cbd5e1;
+  --k-de:#8fb3f0;--k-words:#5eead4;--k-hear:#c4b5fd;--k-read:#e3c35e;--k-dictate:#fb8aa0;--k-speak:#fdba74;--k-yt:#fca5a5;
   --flag:linear-gradient(90deg,#3a3a3a 0 33.4%,#e0475d 33.4% 66.7%,#f2c94c 66.7%)}
 body.lang{background:var(--lg-paper);--line:var(--lg-line)}
-body.lang [lang="de"],body.lang .de-t,body.lang .de-w,body.lang .read-t,body.lang .hq-o,body.lang .dict input,body.lang .prompt-ans{font-family:var(--de)}
+body.lang [lang="de"],body.lang .de-t,body.lang .de-w,body.lang .read-t,body.lang .hq-o,body.lang .dict input{font-family:var(--de)}
 /* a German word inside Arabic text is a quiet chip in the text face, not monospace code */
 body.lang .reader code,body.lang section.cat code,body.lang .goal code,body.lang #fc code{font-family:var(--de);font-size:.95em;font-weight:500;background:var(--lg-soft);color:var(--lg-ink);border-radius:6px;padding:0 7px;border-bottom:1px solid var(--lg-line)}
 body.lang .foot-code{display:none}
@@ -1062,7 +1058,7 @@ body.lang .try{background:var(--lg-soft);border:0;border-radius:10px;padding:12p
 body.lang .try .lbl{color:var(--lg-ink)}
 body.lang .try .done{font-weight:600}
 /* every box of material: the kind colour on its edge and in its label */
-.de-say{--k:var(--k-de)}.de-words{--k:var(--k-words)}.de-dict{--k:var(--k-dictate)}.de-speak{--k:var(--k-speak)}.de-hear{--k:var(--k-hear)}.de-read{--k:var(--k-read)}.de-yt{--k:var(--k-yt)}.de-prompt{--k:var(--k-prompt)}
+.de-say{--k:var(--k-de)}.de-words{--k:var(--k-words)}.de-dict{--k:var(--k-dictate)}.de-speak{--k:var(--k-speak)}.de-hear{--k:var(--k-hear)}.de-read{--k:var(--k-read)}.de-yt{--k:var(--k-yt)}
 .de-box{border-inline-start-color:var(--k,var(--accent))}
 .de-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .de-h:empty{display:none}

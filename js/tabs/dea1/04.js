@@ -2148,18 +2148,7 @@ Mann: Nein, um halb acht. Aber komm ruhig später.
 - um 8:30 Uhr
 ~~~
 
-**الفخاخ اللي فاتت:** (١) رقمين، كل واحد لحد. (٢) تلات أيام اتقالوا، ويوم الأخ بعد [[Nein, heute nicht]]. (٣) [[Kaffee]] اتقالت مرتين بس مع [[keinen]]. (٤) السعر بتاع الحتة، والحسبة بتاعة الحتتين فخ. (٥) [[Nein]] بيصحّح. (٦) [[halb acht]] = ٧:٣٠ (مش ٨:٣٠)، زي ما اتعلمت في وحدة الوقت.
-
-## اعمل تدريب أكتر بموديل AI
-
-~~~prompt اطلب تدريب Lesen Teil 1 جديد
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1).
-Schreib mir eine neue Aufgabe für Lesen Teil 1: zwei kurze Texte (eine E-Mail und eine Notiz), Thema Familie oder Einladung, nur A1-Wörter.
-Danach 5 Aussagen (Richtig/Falsch), mindestens 2 falsch. Die falschen Aussagen benutzen Wörter aus dem Text, aber ein Detail ist anders (Tag, Uhrzeit, Person, Negation).
-Zeig die Lösungen noch nicht. Ich schreibe meine Antworten, dann korrigierst du sie auf Ägyptisch-Arabisch und zeigst für jede Aussage den Satz im Text.
-~~~
-
-موديلات الـ AI ممكن تغلط في الألماني أو في الإجابة نفسها، فلو حسّيت إن الإجابة غريبة، ارجع للنص وقرّر بنفسك.`,
+**الفخاخ اللي فاتت:** (١) رقمين، كل واحد لحد. (٢) تلات أيام اتقالوا، ويوم الأخ بعد [[Nein, heute nicht]]. (٣) [[Kaffee]] اتقالت مرتين بس مع [[keinen]]. (٤) السعر بتاع الحتة، والحسبة بتاعة الحتتين فخ. (٥) [[Nein]] بيصحّح. (٦) [[halb acht]] = ٧:٣٠ (مش ٨:٣٠)، زي ما اتعلمت في وحدة الوقت.`,
           deep: {
             why: R`القراية والسمع ٣٠ نقطة من ٦٠ في الجزء المكتوب. و Teil 1 في الاتنين أسهل جزء فيهم: نصوص وحوارات عن الحياة اليومية (عيلة، مواعيد، أكل، أسعار)، وده كل اللي اتعلمته في الأربع وحدات. وفي telc و ÖSD نفس المهارة (تقرا نص قصير وتقرر صح ولا غلط، وتسمع وتختار) بشكل تاني.`,
             how: R`القراية: الجمل الأول ← المكان في النص ← قارن التفصيلة (يوم، ساعة، مين، نفي). السمع: اقرا السؤال والاختيارات قبل الصوت، والسمع الأول للموقف، والتاني للتأكيد، وخلي بالك من [[nein]] و [[nicht]] و [[sondern]] والتصحيح.`,

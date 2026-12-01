@@ -1654,23 +1654,7 @@ f: Heute in unserer Bäckerei: zehn Brötchen für nur zwei Euro.
 - Falsch
 ~~~
 
-**الفخاخ اللي فاتت:** [[fünfzehn]] و [[fünfzig]] (١٥ و ٥٠). والإعلان بيقول مكان ([[Information]]) والجملة مكان تاني ([[Kasse eins]]). وكلمات الإعلانات اللي بتتكرر: [[Liebe Kundinnen und Kunden]] (عملاءنا الأعزاء)، [[im Angebot]] (عليه عرض)، [[geöffnet]] و [[geschlossen]].
-
-## صحّح نفسك بموديل AI
-
-سجّل إجاباتك لـ Teil 2 و Teil 3 واكتبها (أو خلي الموبايل يكتبها)، وابعتها:
-
-~~~prompt طلب تصحيح: Goethe A1، Sprechen Teil 2 و Teil 3
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1), Sprechen.
-Teil 2 (Thema: Essen und Trinken): Ich habe zu Wortkarten Fragen gestellt und Antworten gegeben. Pro Frage maximal 2 Punkte, pro Antwort maximal 1 Punkt.
-Teil 3: Ich habe zu Bildkarten Bitten formuliert und reagiert. Pro Bitte maximal 2 Punkte, pro Reaktion maximal 1 Punkt. Eine Frage statt einer Bitte zählt nicht als Bitte.
-Volle Punktzahl: verständlich und passend. Halbe Punktzahl: verständlich, aber mit Mängeln. 0: unverständlich oder nicht passend. Wichtig ist die Verständlichkeit, nicht die Zahl der Fehler.
-Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch.
-1. Punkte für jede Frage, Antwort, Bitte und Reaktion, mit Grund.
-2. Jeder Fehler: falsch, richtig, warum (ein Satz).
-3. Eine bessere Version nur mit A1-Wörtern.
-Meine Sätze:
-~~~`,
+**الفخاخ اللي فاتت:** [[fünfzehn]] و [[fünfzig]] (١٥ و ٥٠). والإعلان بيقول مكان ([[Information]]) والجملة مكان تاني ([[Kasse eins]]). وكلمات الإعلانات اللي بتتكرر: [[Liebe Kundinnen und Kunden]] (عملاءنا الأعزاء)، [[im Angebot]] (عليه عرض)، [[geöffnet]] و [[geschlossen]].`,
           deep: {
             why: R`Teil 2 و Teil 3 مع بعض ١٢ نقطة من ١٥ في الكلام، يعني ٢٠ من ٢٥ بعد ما بيتحسبوا. وهما الأسهل في التحضير: المواضيع محدودة (أكل، تسوق، ويك إند، سكن…)، والأسئلة والطلبات شكلها ثابت. وفي telc Sprechen Teil B و C نفس الفكرة تقريبًا.`,
             how: R`Teil 2: كلمة الكارت + الموضوع ← سؤال بفعل (بكلمة سؤال أو الفعل الأول)، والإجابة جملة كاملة. Teil 3: الحاجة اللي في الصورة ← طلب بـ [[bitte]] ([[Einen Kaffee, bitte!]]، [[Gib mir bitte …!]]، [[Können Sie mir bitte … geben?]])، والرد [[Ja, gern. Hier, bitte.]]. Hören Teil 2: اقرا الجملة قبل، وركّز على الرقم أو المكان.`,
@@ -1683,7 +1667,7 @@ Meine Sätze:
 - تتكسف وتسكت: لو مش فاهم، قول [[Wie bitte?]] أو [[Noch einmal, bitte]]، ودي مسموحة.
 - في السمع: تكتب [[fünfzig]] لما الإعلان قال [[fünfzehn]]، وانت مسمعتهوش غير مرة.`
           },
-          try: R`اعمل ٦ كروت كلمات و ٦ كروت صور (مشروع «امتحان Sprechen Teil 2 و Teil 3» في الوحدة)، واسأل واطلب بصوت عالي، وصحّح بالطلب الجاهز. وحل إعلانات السوبرماركت الخمسة من غير ما تفتح النص.`,
+          try: R`اعمل ٦ كروت كلمات و ٦ كروت صور (مشروع «امتحان Sprechen Teil 2 و Teil 3» في الوحدة)، واسأل واطلب بصوت عالي، وقارن بالأمثلة اللي في الدرس. وحل إعلانات السوبرماركت الخمسة من غير ما تفتح النص.`,
           practice: [
             { lvl: 'سريع', t: R`**سؤال ولا مش سؤال؟** أنهي دول هياخدوا ٢ في Teil 2 (موضوع «Essen und Trinken»)؟ (١) [[Kaffee?]] (٢) [[Trinkst du gern Kaffee?]] (٣) [[Was isst du am Abend?]] (٤) [[Obst gern?]] (٥) [[Wie alt bist du?]]`,
               done: R`(٢) و (٣) بس، وعارف ليه التلاتة التانيين لأ`,

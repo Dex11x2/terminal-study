@@ -79,7 +79,7 @@ Salma: Super, bis Sonntag! || تمام، أشوفك الحد!
 ~~~
 
 **ليه كده:** ده هدف في منهج الاندماج (D 2.5 و D 2.6): تسأل حد فاضي، وتقول فاضي ولا لأ، وتعتذر. و [[Wo treffen wir uns?]] جملة جاهزة ([[uns]] = بعض، والضماير دي بعدين). و [[ins Kino]] برضه جاهزة دلوقتي.` },
-        { lvl: 'كبير', t: R`امتحان Hören Teil 3 + Schreiben Teil 2 بالوقت`, what: R`حل الـ ٥ رسايل اللي في درس الامتحان في ٥ دقايق من غير ما تفتح النص، وبعدين اكتب رسالة Schreiben Teil 2 في ١٠ دقايق، وصحّحها بالمعايير (١٠ نقط)، وابعتها لموديل AI بالطلب الجاهز، وصلّح واكتبها تاني.`,
+        { lvl: 'كبير', t: R`امتحان Hören Teil 3 + Schreiben Teil 2 بالوقت`, what: R`حل الـ ٥ رسايل اللي في درس الامتحان في ٥ دقايق من غير ما تفتح النص، وبعدين اكتب رسالة Schreiben Teil 2 في ١٠ دقايق، وصحّحها بالمعايير (١٠ نقط)، وقارنها بالنموذج في درس الامتحان، وصلّح واكتبها تاني.`,
           done: R`٤ من ٥ صح في السمع على الأقل، والرسالة فيها التلات نقط والتحية والختام، و ٧ من ١٠ على الأقل في التصحيح`,
           sol: R`**إزاي تقيس نفسك:**
 
@@ -1224,19 +1224,7 @@ Montag ich nicht komme. Ich krank.
 Ahmed
 ~~~
 
-النقطة الأولى والتانية مفهومين بس فيهم أخطاء بتصعّب الفهم (١٫٥ + ١٫٥)، والسؤال عن الواجب مش موجود (٠)، و [[Hallo]] لمدرّسة مش مناسبة ومفيش ختام (٠٫٥). المجموع ٣٫٥. **النقطة الناقصة ضيّعت أكتر من كل الأخطاء مع بعض، فأول حاجة: اتأكد إن التلات نقط موجودين.**
-
-## صحّح رسالتك بموديل AI
-
-~~~prompt طلب تصحيح: Goethe A1، Schreiben Teil 2
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1), Schreiben Teil 2.
-Aufgabe: Eine E-Mail an die Lehrerin Frau Schmidt. Inhaltspunkte: 1) Ich kann am Montag nicht kommen. 2) Warum? 3) Frage nach den Hausaufgaben. Etwa 30 Wörter.
-Bewertung: pro Inhaltspunkt 3 Punkte (voll erfüllt und verständlich), 1,5 (nur teilweise) oder 0; dazu 1 Punkt für Anrede und Gruß (0,5 wenn untypisch oder fehlend). Maximal 10.
-Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch.
-1. Punkte für jeden Inhaltspunkt und für Anrede/Gruß, mit Grund.
-2. Jeder Fehler: falsch, richtig, warum (ein Satz).
-3. Eine verbesserte Version nur mit A1-Wörtern.
-~~~`,
+النقطة الأولى والتانية مفهومين بس فيهم أخطاء بتصعّب الفهم (١٫٥ + ١٫٥)، والسؤال عن الواجب مش موجود (٠)، و [[Hallo]] لمدرّسة مش مناسبة ومفيش ختام (٠٫٥). المجموع ٣٫٥. **النقطة الناقصة ضيّعت أكتر من كل الأخطاء مع بعض، فأول حاجة: اتأكد إن التلات نقط موجودين.**`,
           deep: {
             why: R`الجزئين دول بيجيبوا نقط كتير بشغل قليل: في السمع الرسايل قصيرة والأسئلة معروفة الشكل (وقت، يوم، سبب)، وفي الكتابة المعايير واضحة: التلات نقط موجودين = ٩ من ١٠ حتى لو فيه أخطاء صغيرة مفهومة.`,
             how: R`السمع: اقرا السؤال قبل الصوت، وحدد نوع الإجابة، واسمع مرة تختار ومرة تتأكد، وخلي بالك من [[nicht …, sondern …]] (مش كذا، لكن كذا). الكتابة: اكتب التحية، وبعدين جملة أو اتنين لكل نقطة بالترتيب، وبعدين الختام واسمك.`,
@@ -1248,7 +1236,7 @@ Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch.
 - [[Hallo]] لمدرّسة أو موظف: الأنسب [[Liebe Frau …]] / [[Lieber Herr …]] أو [[Sehr geehrte …]].
 - تنسى الختام ([[Viele Grüße]] واسمك).`
           },
-          try: R`حل الـ ٥ رسايل، وبعدين اكتب رسالة Schreiben Teil 2 في ١٠ دقايق، وقيّمها بالجدول، وابعتها بالطلب الجاهز.`,
+          try: R`حل الـ ٥ رسايل، وبعدين اكتب رسالة Schreiben Teil 2 في ١٠ دقايق، وقيّمها بالجدول، وقارنها بالنموذج.`,
           practice: [
             { lvl: 'سريع', t: R`**التحية والختام:** اكتب البداية والنهاية المناسبة لرسالة: (١) لمدرّستك Frau Weber (٢) لصاحبك Tom (٣) لمكتب ما تعرفش اسم حد فيه`,
               done: R`التلاتة مختلفين ومناسبين`,

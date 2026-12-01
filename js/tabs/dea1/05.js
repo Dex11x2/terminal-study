@@ -1721,17 +1721,7 @@ Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5.
 
 - **ÖSD Lesen Aufgabe 1:** ٥ مواقف و ٦ إعلانات (واحد زيادة): بتوصّل كل موقف بإعلان. نفس طريقة Teil 2.
 - **ÖSD Lesen Aufgabe 2:** نصوص قصيرة (زي إعلان شقة)، وعلى كل واحد سؤالين [[Ja]] ولا [[Nein]]، والأسئلة غالبًا [[Kann man …?]] و [[Darf man …?]] و [[Muss man …?]].
-- **telc Lesen Teil C:** إعلانات جرنال وتلاقي معلومة محددة.
-
-## اطلب تدريب أكتر بموديل AI
-
-~~~prompt اطلب تدريب Lesen Teil 2 و Teil 3
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1).
-Schreib mir 3 Aufgaben für Lesen Teil 2 (Thema Wohnen: Situation + zwei kurze Anzeigen a und b, nur eine passt; die falsche Anzeige ist zum gleichen Thema, aber ein Detail passt nicht) und 3 Aufgaben für Lesen Teil 3 (ein Ort, ein kurzes Schild, eine Aussage Richtig/Falsch).
-Nur A1-Wörter. Zeig die Lösungen noch nicht. Ich schreibe meine Antworten, dann korrigierst du sie auf Ägyptisch-Arabisch und zeigst das Wort im Text, das die Antwort beweist.
-~~~
-
-موديلات الـ AI ممكن تغلط في الإجابة نفسها، فلو حسّيت إنها غلط، ارجع للنص وقرّر بنفسك.`,
+- **telc Lesen Teil C:** إعلانات جرنال وتلاقي معلومة محددة.`,
           deep: {
             why: R`Teil 2 و Teil 3 مع بعض ١٠ نقط من ١٥ في القراية. والنصوص فيهم أقصر من Teil 1، بس محتاجة دقة: كلمة واحدة ([[kaufen]] ولا [[mieten]]، [[vormittags]] ولا [[nachmittags]]) بتغيّر الإجابة. وفي الحياة: دي بالظبط المهارة اللي محتاجها قدام أي يافطة أو إعلان في ألمانيا.`,
             how: R`Teil 2: الموقف الأول ← الكلمة المفتاح ← الإعلانين ← التفصيلة اللي بتفرّق. Teil 3: المكان ← الجملة ← ترجم اليافطة لجملة بـ [[man]] + [[müssen]]/[[dürfen]]/[[können]] ← قارن.`,

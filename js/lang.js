@@ -1,4 +1,4 @@
-/* ---------- language tabs (German): sound, word cards, dictation, speaking, videos, AI prompts ----------
+/* ---------- language tabs (German): sound, word cards, dictation, speaking, videos ----------
    They are fences in the same mini-markdown as teach and the solutions (mdHTML in app.js calls langFence):
      ~~~de [Lena=f Tom=m] [title]     German lines, each with ▶ and a slower ▶. «Lena: text» is spoken by Lena's voice
                                       (f = kerstin, m = thorsten), «text || عربي» shows a translation under it.
@@ -12,7 +12,6 @@
                                       then «? statement» and «- option» lines like ~~~hear. No sound: reading is the skill. Several blocks.
      ~~~speak [title]                 lines to say: ▶ the model, then record yourself and play the two one after the other.
      ~~~yt <id> [title]               a YouTube video (youtube-nocookie; the title says which channel), with the tasks written under it as the fence body.
-     ~~~prompt [title]                a ready prompt for Claude or ChatGPT: the reader writes an answer, and one button copies prompt + answer.
    Every German line has an mp3 made once by tools/de/audio.js (Piper, then checked by whisper), named by deHash below;
    the same function is in that tool. Offline or in the single file, a missing file falls back to the hosted site, then to the browser's own German voice. */
 const DE_PAGES = 'https://dex11x2.github.io/terminal-study/';
@@ -27,7 +26,7 @@ const deSpeech = s => s.replace(/(^|[\s,(])([A-ZÄÖÜ]{2,4})(?=$|[\s,.)!?])/g, 
   .replace(/(^|[\s,(])([A-ZÄÖÜß])(?=$|[\s,.)!?])/g, (_, p, l) => p+DE_LETTERS[l]);
 const deFile = (text, v) => 'audio/de/'+deHash((v || 'm')+'|'+deSpeech(text))+'.mp3';
 /* the German letters a keyboard without a German layout doesn't have: a row of buttons under every field the reader types
-   German into (dictation, the AI prompt answer, «تمرّن», the lesson note on language tabs). The owner asked for it (1 Dec). */
+   German into (dictation, «تمرّن», the lesson note on language tabs). The owner asked for it (1 Dec). */
 // small letters, then capitals: two groups, so a narrow screen wraps between them and not in the middle
 const DE_KEYS = [['ä', 'ö', 'ü', 'ß'], ['Ä', 'Ö', 'Ü']];
 const deKeys = () => '<div class="de-keys" role="group" aria-label="حروف ألماني مش على الكيبورد: دوس على الحرف يتكتب في الخانة" dir="ltr" lang="de">'+
@@ -60,11 +59,10 @@ const LANG_ICON = {
   hear: 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z',
   read: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',
   yt: 'M5 3l14 9-14 9z',
-  prompt: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',
   play: 'M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z'
 };
 const langIcon = k => '<svg class="li" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+LANG_ICON[k]+'"/></svg>';
-const LANG_KIND = {de: 'حوار وجمل', words: 'كلمات', dictate: 'إملا', speak: 'اتكلم', hear: 'سمع', read: 'قراية', yt: 'فيديو', prompt: 'صحّح بالـ AI'};
+const LANG_KIND = {de: 'حوار وجمل', words: 'كلمات', dictate: 'إملا', speak: 'اتكلم', hear: 'سمع', read: 'قراية', yt: 'فيديو'};
 /* what a lesson trains, counted from its teach: [[kind, n, label]] for the strip under the lesson's title and the lesson cards */
 function langSkills(t){
   if (!t) return [];
@@ -179,16 +177,9 @@ function langFence(kind, lines, head){
     });
     return box('de-hear de-read', head || 'اقرا وجاوب', '<ol class="hear-l">'+items.join('')+'</ol>');
   }
-  if (kind === 'prompt'){
-    const pk = 'pans:'+deHash(lines.join('\n')), saved = typeof store !== 'undefined' && store.get(pk) || '';
-    return box('de-prompt', head || '', '<p class="de-note">اكتب إجابتك هنا، ودوس «انسخ»: هيتنسخ الطلب ده ومعاه إجابتك، والصقه في Claude أو ChatGPT. إجابتك بتتحفظ على جهازك بس.</p>'+
-      '<textarea class="prompt-ans" dir="ltr" lang="de" rows="5" aria-label="إجابتك بالألماني" data-k="'+pk+'">'+esc(saved)+'</textarea>'+deKeys()+
-      '<details class="prompt-d"><summary>الطلب اللي هيتنسخ</summary><pre class="prompt-t" dir="ltr">'+esc(lines.join('\n'))+'</pre></details>'+
-      '<button type="button" class="prompt-copy">انسخ الطلب مع إجابتك</button>');
-  }
   return null;
 }
-const LANG_FENCES = ['de', 'words', 'dictate', 'speak', 'hear', 'read', 'yt', 'prompt'];
+const LANG_FENCES = ['de', 'words', 'dictate', 'speak', 'hear', 'read', 'yt'];
 
 /* ---------- playing ---------- */
 let deAudio = null, deBtn = null;
@@ -272,7 +263,7 @@ if (typeof document !== 'undefined'){
       const a = f.selectionStart == null ? f.value.length : f.selectionStart, z = f.selectionEnd == null ? a : f.selectionEnd;
       f.setRangeText(dk.dataset.ch, a, z, 'end');
       f.focus();
-      f.dispatchEvent(new Event('input', {bubbles: true})); // saves the note or the prompt answer like typing does
+      f.dispatchEvent(new Event('input', {bubbles: true})); // saves the note like typing does
       return;
     }
     const sb = e.target.closest('.say-b');
@@ -296,16 +287,7 @@ if (typeof document !== 'undefined'){
     if (mb){ spkMine(mb.closest('.spk')); return; }
     const bb = e.target.closest('.spk-both');
     if (bb){ const li = bb.closest('.spk'), s = li.querySelector('.say'); deSay(s.dataset.de, s.dataset.v, false).then(() => spkMine(li)); return; }
-    const pc = e.target.closest('.prompt-copy');
-    if (pc){
-      const b = pc.closest('.de-prompt'), ans = b.querySelector('.prompt-ans').value.trim();
-      const text = b.querySelector('.prompt-t').textContent+'\n\n---\nإجابتي:\n'+(ans || '(لسه مكتبتش)');
-      const ok = () => { pc.textContent = 'اتنسخ: الصقه في Claude أو ChatGPT'; setTimeout(() => { pc.textContent = 'انسخ الطلب مع إجابتك'; }, 2200); };
-      if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, () => {});
-      return;
-    }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.dict input')){ e.preventDefault(); dictCheck(e.target.closest('.dict')); } });
-  document.addEventListener('input', e => { if (e.target.matches && e.target.matches('.prompt-ans')) store.set(e.target.dataset.k, e.target.value); });
 }
 const LANG_TABS = ['dea1'];

@@ -1609,16 +1609,7 @@ Zahlung:              ☐ bar  ☐ Kreditkarte   (5)
 4. ☒ [[ja]]
 5. ☒ [[Kreditkarte]]
 
-**الفخ:** [[Sie kommen mit dem Zug]] معلومة مالهاش خانة: الامتحان بيحط معلومات زيادة عشان تتلخبط. وخلي بالك من الخانة بتسأل عن إيه بالظبط: [[Anreise]] = يوم الوصول، و [[Abreise]] = يوم المشي.
-
-## اطلب تدريب أكتر بموديل AI
-
-~~~prompt اطلب تدريب Schreiben Teil 1 و Hören Teil 2
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1).
-1. Schreib mir eine Aufgabe für Schreiben Teil 1: einen kurzen Text über eine Person (Reise, Hotel oder Fahrkarte) und ein Formular mit 5 Lücken. Im Text soll eine Information stehen, die man nicht braucht.
-2. Schreib mir 4 kurze Durchsagen für Hören Teil 2 (Bahnhof, Flughafen) und zu jeder eine Aussage Richtig/Falsch. Mindestens 2 Aussagen sind falsch, mit einem Detail anders (Gleis, Zeit, Zahl).
-Nur A1-Wörter. Zeig die Lösungen noch nicht. Ich schreibe meine Antworten, dann korrigierst du sie auf Ägyptisch-Arabisch.
-~~~`,
+**الفخ:** [[Sie kommen mit dem Zug]] معلومة مالهاش خانة: الامتحان بيحط معلومات زيادة عشان تتلخبط. وخلي بالك من الخانة بتسأل عن إيه بالظبط: [[Anreise]] = يوم الوصول، و [[Abreise]] = يوم المشي.`,
           deep: {
             why: R`السفر والمواصلات من أكتر المواضيع في امتحانات A1: إعلانات المحطة والمطار هي Hören Teil 2 نفسه، ومواقع السفر والفنادق في Lesen Teil 2، واستمارات الحجز في Schreiben Teil 1 (و ÖSD Schreiben Aufgabe 1 كانت استمارة فندق بأوضة فردي أو مزدوجة).`,
             how: R`Hören Teil 2: الجملة الأول، ومرة واحدة، والرقم أو الكلمة اللي بتقلب المعنى ([[fällt aus]]، [[Verspätung]]). Lesen Teil 2: الموقف ← الكلمة المفتاح ← التفصيلة. Schreiben Teil 1: المعلومة بس، والمعلومة الزيادة متتكتبش.`,

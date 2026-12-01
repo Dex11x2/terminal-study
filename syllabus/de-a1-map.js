@@ -14,6 +14,7 @@ const units = [
   ['Wie komme ich zum Bahnhof?', 'Ich fahre mit dem Bus', 'Eine Fahrkarte nach Hamburg, bitte', 'Wohin gehst du? Ins Kino', 'Wie ist das Wetter?', 'Der Zug ist schneller als der Bus', 'Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1'],
   ['Ich möchte mich anmelden', 'Ich würde gern ein Konto eröffnen', 'Dieses Paket geht nach Ägypten', 'Gehört das Ihnen?', 'Wie sagt man das auf Deutsch?', 'Wohnen, die Wohnung, der Bewohner', 'Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2'],
   ['Was machst du in deiner Freizeit?', 'Hast du ein Haustier?', 'Was kommt heute im Fernsehen?', 'Ich suche das im Internet', 'Prüfung: Freizeit und Medien'],
+  ['Wollen wir uns duzen?', 'Können Sie mich bitte korrigieren?', 'So lerne ich Wörter und Grammatik', 'Ich verstehe das Wichtigste', 'Prüfung: Kurs und Lernen'],
   ['Modelltest 1', 'Modelltest 2', 'Modelltest 3', 'Modelltest 4: ÖSD', 'Modelltest 5: telc'],
 ];
 const alias = {};
@@ -31,36 +32,36 @@ exam:schreiben-2 | 2.6 | Schreiben Teil 2
 exam:sprechen-1 | 1.7 | Sprechen Teil 1
 exam:sprechen-2 | 3.6 | Teil 2
 exam:sprechen-3 | 3.6 | Teil 3
-exam:bewertung-schreiben | 2.6 | Bewertung|Kriterien
+exam:bewertung-schreiben | 2.6 | المعايير
 exam:bewertung-sprechen | 1.7 | درج|نقط
-exam:bestehen | 11.1 | ٦٠|60
-exam:osd-lesen-1 | 11.4 | ÖSD Lesen Aufgabe 1
-exam:osd-lesen-2 | 11.4 | ÖSD Lesen Aufgabe 2
-exam:osd-lesen-3 | 11.4 | ÖSD Lesen Aufgabe 3
-exam:osd-hoeren-1 | 11.4 | ÖSD Hören Aufgabe 1
-exam:osd-hoeren-2 | 11.4 | ÖSD Hören Aufgabe 2
-exam:osd-hoeren-3 | 11.4 | ÖSD Hören Aufgabe 3
-exam:osd-schreiben-1 | 11.4 | Aufgabe 1: استمارة
-exam:osd-schreiben-2 | 11.4 | Aufgabe 2: رد على إيميل
-exam:osd-sprechen-1 | 11.4 | ٤ مواضيع من ٦
-exam:osd-sprechen-2 | 11.4 | Aufgabe 2 \(اوصف صورة\)
-exam:osd-sprechen-3 | 11.4 | Aufgabe 3 \(رول بلاي\)
-exam:osd-bestehen | 11.4 | ٣٨ من ٧٥
-exam:osd-plurizentrik | 11.4 | Jänner
-exam:telc-sprachbausteine | 11.5 | telc Sprachbausteine
-exam:telc-hoeren-a | 11.5 | telc Hören Teil A
-exam:telc-hoeren-b | 11.5 | telc Hören Teil B
-exam:telc-hoeren-antworten-a | 11.5 | telc Hören und antworten Teil A
-exam:telc-hoeren-antworten-b | 11.5 | telc Hören und antworten Teil B
-exam:telc-lesen-a | 11.5 | telc Lesen Teil A
-exam:telc-lesen-b | 11.5 | telc Lesen Teil B
-exam:telc-lesen-c | 11.5 | telc Lesen Teil C
-exam:telc-schreiben-a | 11.5 | Teil A: استمارة لحد تاني
-exam:telc-schreiben-b | 11.5 | Teil B: إيميل
-exam:telc-sprechen-a | 11.5 | Teil A \(٦ نقط\)
-exam:telc-sprechen-b | 11.5 | Teil B \(٧ نقط\)
-exam:telc-sprechen-c | 11.5 | Teil C \(٧ نقط\)
-exam:telc-bestehen | 11.5 | ١٠٠، والنجاح ٦٠
+exam:bestehen | 12.1 | ٦٠|60
+exam:osd-lesen-1 | 12.4 | ÖSD Lesen Aufgabe 1
+exam:osd-lesen-2 | 12.4 | ÖSD Lesen Aufgabe 2
+exam:osd-lesen-3 | 12.4 | ÖSD Lesen Aufgabe 3
+exam:osd-hoeren-1 | 12.4 | ÖSD Hören Aufgabe 1
+exam:osd-hoeren-2 | 12.4 | ÖSD Hören Aufgabe 2
+exam:osd-hoeren-3 | 12.4 | ÖSD Hören Aufgabe 3
+exam:osd-schreiben-1 | 12.4 | Aufgabe 1: استمارة
+exam:osd-schreiben-2 | 12.4 | Aufgabe 2: رد على إيميل
+exam:osd-sprechen-1 | 12.4 | ٤ مواضيع من ٦
+exam:osd-sprechen-2 | 12.4 | Aufgabe 2 \(اوصف صورة\)
+exam:osd-sprechen-3 | 12.4 | Aufgabe 3 \(رول بلاي\)
+exam:osd-bestehen | 12.4 | ٣٨ من ٧٥
+exam:osd-plurizentrik | 12.4 | Jänner
+exam:telc-sprachbausteine | 12.5 | telc Sprachbausteine
+exam:telc-hoeren-a | 12.5 | telc Hören Teil A
+exam:telc-hoeren-b | 12.5 | telc Hören Teil B
+exam:telc-hoeren-antworten-a | 12.5 | telc Hören und antworten Teil A
+exam:telc-hoeren-antworten-b | 12.5 | telc Hören und antworten Teil B
+exam:telc-lesen-a | 12.5 | telc Lesen Teil A
+exam:telc-lesen-b | 12.5 | telc Lesen Teil B
+exam:telc-lesen-c | 12.5 | telc Lesen Teil C
+exam:telc-schreiben-a | 12.5 | Teil A: استمارة لحد تاني
+exam:telc-schreiben-b | 12.5 | Teil B: إيميل
+exam:telc-sprechen-a | 12.5 | Teil A \(٦ نقط\)
+exam:telc-sprechen-b | 12.5 | Teil B \(٧ نقط\)
+exam:telc-sprechen-c | 12.5 | Teil C \(٧ نقط\)
+exam:telc-bestehen | 12.5 | ١٠٠، والنجاح ٦٠
 
 # ── grammar ──
 grammar:verb-prasens-aller-verben-der-wortliste | 1.2 | Präsens|ich heiße
@@ -301,7 +302,7 @@ notion:modales-notwendigkeit-verpflichtung | 7.2 | muss
 rc:a-1-1-1 | 1.5 | Ich komme aus
 rc:a-1-1-2 | 4.7 | Darüber möchte ich nicht
 rc:a-2-1-1 | 1.2 | duzen
-rc:a-2-1-2 | gap | «Das ist in meinem Land (nicht) normal» مش موجودة
+rc:a-2-1-2 | 11.1 | Das ist in meinem Land nicht normal
 rc:a-3-1-1 | 6.4 | kann
 rc:a-4-1-1 | 9.5 | Wie sagt man
 rc:a-4-2-1 | 1.3 | Wie bitte
@@ -309,9 +310,9 @@ rc:a-4-2-2 | 1.3 | noch einmal
 rc:a-4-2-3 | 9.5 | Was bedeutet|Was heißt
 rc:a-4-2-4 | 9.5 | langsam
 rc:a-4-2-5 | 9.5 | richtig
-rc:a-4-2-6 | gap | السؤال عن الورق بلغة تانية مش موجود
+rc:a-4-2-6 | 11.2 | Gibt es das Formular auch auf Arabisch
 rc:a-4-2-7 | 9.1 | helfen
-rc:a-4-2-8 | gap | «Jemand übersetzt für mich» مش موجودة
+rc:a-4-2-8 | 11.2 | Jemand übersetzt für mich
 rc:a-5-2-1 | 1.5 | spreche
 rc:b-1-5-1 | 4.6 | gefällt mir
 rc:b-2-1-1 | 4.6 | interessiert mich
@@ -320,7 +321,7 @@ rc:b-2-3-1 | 3.1 | mag
 rc:c-1-1-1 | 4.7 | Ich sehe das anders
 rc:c-1-2-1 | 4.7 | richtig verstanden
 rc:c-1-4-1 | 4.7 | das stimmt nicht
-rc:c-2-4-1 | gap | قبول أو رفض حل مقترح مش متعلّم
+rc:c-2-4-1 | 11.1 | Das geht leider nicht
 rc:d-1-1-1 | 1.1 | Guten Tag
 rc:d-1-1-2 | 1.1 | Hallo
 rc:d-1-2-1 | 1.2 | Ich heiße
@@ -328,9 +329,9 @@ rc:d-1-2-2 | 4.1 | Das ist
 rc:d-1-2-3 | 1.2 | Freut mich
 rc:d-1-2-4 | 1.2 | Wie heißen Sie
 rc:d-1-3-1 | 8.1 | Entschuldigung
-rc:d-1-4-1 | gap | عرض الـ Du على حد مش متعلّم (الدرس ١.٢ بيشرح Du و Sie بس)
-rc:d-1-4-2 | gap | الرد على عرض الـ Du مش متعلّم
-rc:d-1-4-3 | gap | طلب المعاملة المناسبة من موظف مش متعلّم
+rc:d-1-4-1 | 11.1 | Wollen wir uns duzen
+rc:d-1-4-2 | 11.1 | Ich sage lieber noch Sie
+rc:d-1-4-3 | 11.1 | Mein Nachname ist Ali
 rc:d-1-5-1 | 1.1 | Auf Wiedersehen
 rc:d-1-6-1 | 1.1 | Tschüss
 rc:d-1-6-2 | 1.1 | Bis
@@ -349,36 +350,36 @@ rc:d-2-11-3 | 4.5 | Danke
 rc:d-2-12-1 | 7.1 | Gute Besserung
 rc:d-2-12-2 | 4.5 | gleichfalls|Ebenfalls
 rc:e-1-1-1 | 9.5 | richtig
-rc:e-1-1-2 | gap | «Korrigieren Sie mich, bitte» مش متعلّمة
-rc:e-1-1-3 | gap | طلب مواد تعلّم زيادة مش متعلّم
+rc:e-1-1-2 | 11.2 | Können Sie mich bitte korrigieren
+rc:e-1-1-3 | 11.2 | Gibt es noch mehr Übungen
 rc:e-1-1-4 | 10.4 | Gibt es hier in der Nähe einen Deutschkurs
 rc:e-2-1-1 | 9.5 | احفظ الاسم بأداته وجمعه
 rc:e-2-1-2 | 9.5 | رتّب الكلمات بمواضيع
 rc:e-2-1-3 | 9.5 | راجع بانتظام
 rc:e-2-1-4 | 9.5 | اكتب الكلمة بإيدك
-rc:e-2-1-5 | gap | استخراج الكلمات من النصوص مش مشروح
-rc:e-2-2-1 | gap | التمرين على السمع لوحدك مش مشروح كطريقة
-rc:e-2-2-2 | gap | الكلمات الدولية والأرقام كجزر للفهم مش مشروحة
-rc:e-2-2-3 | gap | التوقع قبل السمع مش مشروح
+rc:e-2-1-5 | 11.3 | قاموسك الشخصي
+rc:e-2-2-1 | 11.4 | تتمرّن على السمع لوحدك
+rc:e-2-2-2 | 11.4 | امسك في الجزر
+rc:e-2-2-3 | 11.4 | اتوقّع قبل ما تسمع
 rc:e-2-3-1 | 9.5 | اتفرّج بترجمة ألماني
 rc:e-2-3-2 | 9.5 | والصورة بتساعدك تفهم
-rc:e-2-3-3 | gap | الفكرة العامة من الفيديو مش مشروحة
+rc:e-2-3-3 | 11.4 | الفكرة العامة من الفيديو
 rc:e-2-4-1 | 5.7 | Anzeige
 rc:e-2-4-2 | 9.5 | خمّن من السياق والكلمات الدولية
-rc:e-2-4-3 | gap | استخدام شكل النص للفهم مش مشروح
-rc:e-2-4-4 | gap | كلمات الربط (er، dort، dann) كطريقة قراية مش مشروحة
+rc:e-2-4-3 | 11.4 | شكل النص
+rc:e-2-4-4 | 11.4 | كلمات الربط
 rc:e-2-5-1 | 9.5 | احفظ جمل كاملة
-rc:e-2-5-2 | gap | كروت التعبيرات مش مشروحة
+rc:e-2-5-2 | 11.3 | كروت التعبيرات
 rc:e-2-5-3 | 9.5 | Wie sagt man
 rc:e-2-5-4 | 8.1 | إشارة|شاور
-rc:e-2-6-1 | gap | النقل باليد مش مشروح
-rc:e-2-6-2 | gap | المدقق الإملائي مش مشروح
+rc:e-2-6-1 | 11.3 | انقل بإيدك
+rc:e-2-6-2 | 11.3 | المدقق الإملائي
 rc:e-2-7-1 | 1.2 | بالإنجليزي|زي الإنجليزي
-rc:e-2-7-2 | gap | رسم القاعدة مش مشروح كطريقة
-rc:e-2-7-3 | gap | اكتشاف القاعدة بنفسك مش مشروح
-rc:e-2-7-4 | gap | جمل الحفظ (Merkverse) مش موجودة
-rc:e-2-7-5 | gap | الحركة واللمس مش موجودين
-rc:e-2-7-6 | gap | تمارين للزمايل مش موجودة
+rc:e-2-7-2 | 11.3 | ارسم القاعدة
+rc:e-2-7-3 | 11.3 | اكتشف القاعدة بنفسك
+rc:e-2-7-4 | 11.3 | Merkverse
+rc:e-2-7-5 | 11.3 | بالحركة واللمس
+rc:e-2-7-6 | 11.3 | اعمل تمرين لزميلك
 rc:1-1-1-1 | 10.4 | Bürgeramt Köln Anmeldung
 rc:1-2-2-1 | 9.1 | Formular
 rc:1-3-1-1 | 9.1 | Stock
@@ -458,10 +459,10 @@ rc:10-2-4-1 | 8.3 | Automat
 rc:10-3-1-1 | 8.3 | Ist (hier|der Platz) (noch )?frei
 rc:10-3-1-2 | 8.1 | Wie komme ich
 rc:11-1-1-1 | 2.2 | Kurs
-rc:11-1-1-2 | gap | إعلانات الكورس والامتحانات مش موجودة
+rc:11-1-1-2 | 11.2 | Aushänge in der Sprachschule
 rc:11-1-2-1 | 9.5 | Hören Sie|Lesen Sie
 rc:11-1-2-2 | 9.5 | Kreuzen Sie|Ergänzen Sie
-rc:11-1-3-1 | gap | فهم شرح المدرس مش متعلّم
+rc:11-1-3-1 | 11.2 | شرح المدرسة
 rc:11-1-3-2 | 9.5 | Was bedeutet
 rc:11-1-3-3 | 1.3 | noch einmal
 rc:11-1-4-1 | 6.6 | krank
@@ -497,7 +498,7 @@ cefr:80 | 2.6 | Hören Teil 3
 cefr:95 | 10.3 | Neu! Der Joghurt
 cefr:105 | 4.8 | Lesen Teil 1
 cefr:121 | 8.5 | Postkarte aus Hamburg
-cefr:122 | 4.8 | E-Mail
+cefr:122 | 4.8 | إيميل
 cefr:141 | 5.7 | Teil 3
 cefr:142 | 9.1 | Stock
 cefr:143 | 8.5 | Frühstück

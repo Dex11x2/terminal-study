@@ -5685,14 +5685,14 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Das Alphabet": {
-  "hash": "e0140c6504be",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "645552ae2f78",
+  "date": "2026-12-01",
+  "on": "docs: اتشال ذكر «موديل AI» من تمرينين (قرار صاحب المشروع ١ ديسمبر)، والتمرين بقى بصاحبك أو بصوت الموقع على سطور ليها صوت متسمّع قبل كده"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "9be2280ac360",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "3c29fdff14f4",
+  "date": "2026-12-01",
+  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
  },
  "dea1|Das gefällt mir!": {
   "hash": "d6e0cc7898b5",
@@ -5700,9 +5700,9 @@
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (جملتين اتغيّرت صياغتهم وسؤال سمع اتبدّل فيه المتكلم بعد ما whisper سمع mir ← dir و Kommst ← Konntest)"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "f68314a79dbf",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "d94955bcdec0",
+  "date": "2026-12-01",
+  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
  },
  "dea1|Der Zug ist schneller als der Bus": {
   "hash": "359f1e5bb88f",
@@ -5720,9 +5720,9 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "eb813578781a",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "0e8fa3f94176",
+  "date": "2026-12-01",
+  "on": "docs: اتشال ذكر «موديل AI» من تمرينين (قرار صاحب المشروع ١ ديسمبر)، والتمرين بقى بصاحبك أو بصوت الموقع على سطور ليها صوت متسمّع قبل كده"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
   "hash": "4a63b3401ee6",
@@ -5730,9 +5730,9 @@
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "ca12be33dff9",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "c0f2dd67da38",
+  "date": "2026-12-01",
+  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
   "hash": "be8d7eaff75f",
@@ -5824,6 +5824,11 @@
   "date": "2026-12-01",
   "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
  },
+ "dea1|Ich verstehe das Wichtigste": {
+  "hash": "24ac2c565b67",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+ },
  "dea1|Ich will Ärztin werden": {
   "hash": "268c11255488",
   "date": "2026-11-25",
@@ -5844,6 +5849,11 @@
   "date": "2026-11-22",
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
  },
+ "dea1|Können Sie mich bitte korrigieren?": {
+  "hash": "2732a9239f3a",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+ },
  "dea1|Können Sie mir helfen?": {
   "hash": "9cb36dc8bdd9",
   "date": "2026-11-22",
@@ -5855,9 +5865,9 @@
   "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "e9a2d8b7a840",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "b56a45228fc9",
+  "date": "2026-12-01",
+  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
  },
  "dea1|Modelltest 1": {
   "hash": "87fde02bfdef",
@@ -5885,54 +5895,59 @@
   "on": "LanguageTool على كل سطر ألماني (الحوارات والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (سؤال التهجّي اتنقل لصوت thorsten واختياراته بقت بالترتيب)، والدرجات وشروط النجاح من الوثيقتين الرسميتين (ÖSD ص ٢١–٣٣، و telc ص ٥ و ٢٧)"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "587cbfcbf515",
+  "hash": "922af4e7e147",
   "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
-  "hash": "036ae872f014",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "8add197cd8fd",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
-  "hash": "c1d0f23c78d5",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "facab71d87b7",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
-  "hash": "b2619307f550",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "1158d91fe7c1",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+ },
+ "dea1|Prüfung: Kurs und Lernen": {
+  "hash": "226df1ef159e",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
-  "hash": "029a394fcbad",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "6bdf97d9746a",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Lesen Teil 2 und 3": {
-  "hash": "fc4af7d980d4",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "df739f6e3f95",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "0d84bde7b8c5",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "21e0becb7bb5",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
-  "hash": "c118d1766031",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "b4c74d311d48",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: Sprechen Teil 2 und 3, Hören Teil 2": {
-  "hash": "7865c97c419b",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "4e2c0de2e754",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "4d1445d67d1a",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "8bf616902a64",
+  "date": "2026-12-01",
+  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
   "hash": "410bd93b18ed",
@@ -5953,6 +5968,11 @@
   "hash": "9a35234816fc",
   "date": "2026-11-22",
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+ },
+ "dea1|So lerne ich Wörter und Grammatik": {
+  "hash": "31a8b5d9da2f",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
  },
  "dea1|Was hast du gestern gemacht?": {
   "hash": "686550babaf5",
@@ -5995,9 +6015,9 @@
   "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "4076dce9ec08",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "de219f2443df",
+  "date": "2026-12-01",
+  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
  },
  "dea1|Wie spät ist es?": {
   "hash": "f88f595f0866",
@@ -6023,6 +6043,11 @@
   "hash": "b576bbdee879",
   "date": "2026-11-25",
   "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+ },
+ "dea1|Wollen wir uns duzen?": {
+  "hash": "9a96d5d24105",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
   "hash": "76dcafffbad3",

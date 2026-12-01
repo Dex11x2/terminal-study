@@ -1457,20 +1457,7 @@ Arbeitest du gern im Team? || كارت Kollegen
 Was machst du nach der Arbeit? || كارت Feierabend
 ~~~
 
-نفس قاعدة الوحدة التالتة: سؤال بفعل (W-Frage أو الفعل الأول)، عن الموضوع، والإجابة جملة كاملة.
-
-## صحّح نفسك بموديل AI
-
-~~~prompt طلب تصحيح: Goethe A1، Schreiben Teil 2
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1), Schreiben Teil 2.
-Aufgabe: Sie sind krank und können morgen nicht zur Arbeit kommen. Schreiben Sie Ihrer Chefin, Frau Berger, eine E-Mail (circa 30 Wörter). Warum schreiben Sie? Wie lange sind Sie krank? Wer kann Ihre Arbeit machen?
-Bewertung: jeder Inhaltspunkt maximal 3 Punkte, Textsorte (Anrede, Gruß) maximal 1 Punkt. Orthografie nur, wenn das Verstehen gestört ist.
-Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch.
-1. Punkte für jeden Inhaltspunkt und die Textsorte, mit Grund.
-2. Jeder Fehler: falsch, richtig, warum (ein Satz).
-3. Eine bessere Version nur mit A1-Wörtern.
-Mein Text:
-~~~`,
+نفس قاعدة الوحدة التالتة: سؤال بفعل (W-Frage أو الفعل الأول)، عن الموضوع، والإجابة جملة كاملة.`,
           deep: {
             why: R`Schreiben Teil 2 بـ ١٠ نقط من ١٥ في الكتابة، والاعتذار للشغل أو للكورس من أشهر مواقفه. و Hören Teil 3 رسايله كتير من شغل أو عيادة أو شركة. وفي الحياة: لو عيان ومبلّغتش صح في ألمانيا، دي مشكلة حقيقية في الشغل.`,
             how: R`Schreiben: تحية مناسبة ← النقط التلاتة بالترتيب، جملة أو اتنين لكل واحدة ← ختام واسمك. Hören: السؤال قبل الصوت، والتفصيلة في السمع التاني. Sprechen Teil 2: كلمة الكارت + الموضوع ← سؤال بفعل.`,
@@ -1482,7 +1469,7 @@ Mein Text:
 - [[Ich kann nicht kommen morgen]]: ← [[Ich kann morgen nicht kommen]].
 - في السمع: تختار [[acht]] لما الرسالة قالت [[nicht um acht, sondern um zehn]].`
           },
-          try: R`اكتب الإيميل بتاع العيان بكلامك من غير ما تبص على النموذج، وصحّحه بالطلب الجاهز. وحل الأربع رسايل من غير ما تفتح النص، وقول أسئلة Sprechen الستة بصوت عالي مع إجاباتك.`,
+          try: R`اكتب الإيميل بتاع العيان بكلامك من غير ما تبص على النموذج، وقارنه بالنموذج وصحّحه بالمعايير. وحل الأربع رسايل من غير ما تفتح النص، وقول أسئلة Sprechen الستة بصوت عالي مع إجاباتك.`,
           practice: [
             { lvl: 'سريع', t: R`**التحية والختام:** اكتب البداية والختام لكل واحدة: (١) لمديرتك Frau Berger اللي بتشوفها كل يوم. (٢) لشركة بتقدّم فيها على شغل، والمسؤول Herr Busch. (٣) لزميلك Jonas.`,
               done: R`التلاتة صح، و [[Liebe]]/[[Lieber]]/[[Sehr geehrter]] مظبوطين على الراجل والست`,

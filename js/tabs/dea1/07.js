@@ -1309,18 +1309,7 @@ Besuchszeit: täglich 14–18 Uhr. Kinder unter 12 Jahren nur mit Erwachsenen. |
 | شباك | [[Können Sie bitte das Fenster aufmachen?]] | [[Ja, natürlich.]] |
 | مناديل | [[Ein Taschentuch, bitte!]] | [[Hier, bitte.]] |
 
-**افتكر:** طلب، مش سؤال معلومة: [[Gibt es hier Wasser?]] سؤال معلومة، و [[Ein Glas Wasser, bitte!]] طلب.
-
-## صحّح نفسك بموديل AI
-
-~~~prompt طلب تصحيح: Goethe A1، Sprechen Teil 3 (Thema Gesundheit)
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1), Sprechen Teil 3.
-Ich habe zu Bildkarten (Thema: beim Arzt, in der Apotheke) Bitten formuliert und auf Bitten reagiert.
-Pro Bitte maximal 2 Punkte, pro Reaktion maximal 1 Punkt. Eine Frage nach Information statt einer Bitte zählt nicht als Bitte.
-Volle Punktzahl: verständlich und passend. Halbe Punktzahl: verständlich, aber mit Mängeln. 0: unverständlich oder nicht passend.
-Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch. Gib Punkte mit Grund, korrigiere jeden Fehler in einem Satz und zeig eine bessere Version nur mit A1-Wörtern.
-Meine Sätze:
-~~~`,
+**افتكر:** طلب، مش سؤال معلومة: [[Gibt es hier Wasser?]] سؤال معلومة، و [[Ein Glas Wasser, bitte!]] طلب.`,
           deep: {
             why: R`الصحة موضوع ثابت في امتحانات A1: مواعيد العيادات في Hören و Lesen، وطلبات في Sprechen Teil 3. والأجزاء التلاتة دي مع بعض ١٠ نقط في السمع والقراية و ٦ في الكلام. والتكرار على مواضيع مختلفة هو اللي بيخلّي الطريقة أوتوماتيك يوم الامتحان.`,
             how: R`Hören Teil 1: السؤال والاختيارات قبل الصوت، والتصحيح ([[nicht …]]، [[Nein, …]]) بيغيّر الإجابة. Lesen Teil 3: المكان ← الجملة ← ترجم اليافطة لجملة بـ [[man]]. Sprechen Teil 3: الحاجة + [[bitte]] أو [[Können Sie …?]]، والرد [[Ja, gern]].`,
@@ -1332,7 +1321,7 @@ Meine Sätze:
 - في Sprechen Teil 3 تسأل [[Haben Sie Wasser?]]: الأحسن [[Ein Glas Wasser, bitte!]]
 - تنسى الرد لما زميلك يطلب منك: الرد عليه نقطة.`
           },
-          try: R`حل الحوارات الأربعة واليافطات الأربعة من غير ما تفتح النص أو الترجمة، واكتب نوع الفخ في كل غلط. وبعدين قول طلبات الجدول الخمسة بصوتك وصحّحها بالطلب الجاهز.`,
+          try: R`حل الحوارات الأربعة واليافطات الأربعة من غير ما تفتح النص أو الترجمة، واكتب نوع الفخ في كل غلط. وبعدين قول طلبات الجدول الخمسة بصوتك وقارنها بالجدول.`,
           practice: [
             { lvl: 'سريع', t: R`**طلب ولا سؤال؟** أنهي دول طلب هياخد درجة Teil 3؟ (١) [[Gibt es hier Tabletten?]] (٢) [[Die Tabletten, bitte!]] (٣) [[Wo ist das Wartezimmer?]] (٤) [[Können Sie mir bitte das Rezept geben?]] (٥) [[Haben Sie Zeit?]]`,
               done: R`(٢) و (٤) بس، وعارف ليه التلاتة التانيين لأ`,

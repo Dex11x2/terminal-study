@@ -108,7 +108,7 @@ function mdHTML(t){
       const code = [];
       for (i++; i < src.length && !/^~~~\s*$/.test(src[i]); i++) code.push(src[i]);
       if (m[1] === 'live' || m[1] === 'view'){ out.push(liveHTML(code.join('\n'), m[2], m[1] === 'view')); continue; }
-      // German lines, word cards, dictation, speaking, videos and prompts (js/lang.js)
+      // German lines, word cards, dictation, speaking and videos (js/lang.js)
       if (typeof LANG_FENCES !== 'undefined' && LANG_FENCES.includes(m[1])){ const h = langFence(m[1], code, m[2]); if (h !== null){ out.push(h); continue; } }
       const [k, name] = FENCE[m[1]] || [shell, m[1] === 'text' || !m[1] ? '' : m[1]];
       let box = termHTML(code.join('\n'), k, true, m[2] || name || 'الناتج').replace('class="term"', 'class="term os tcode"');

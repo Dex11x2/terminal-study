@@ -189,6 +189,13 @@ if (require.main === module) {
     if (sub === 'start') {
       const todo = all.filter(l => { const r = idx[path.basename(l.file)] || {}; return r.engine !== 'cb' && !r.cb; });
       fs.mkdirSync(path.dirname(jobsF), { recursive: true });
+      // rows a past run made and `collect` already took move to an archive file: left in the log, `status` counted
+      // them against the new queue («398 of 213 done», 1 Dec). Rows not collected yet stay, so a restart still skips them.
+      const rows = doneRows(), taken = r => { const e = idx[path.basename(r.out)]; return e && (e.engine === 'cb' || e.cb); };
+      if (rows.some(taken)) {
+        fs.appendFileSync(logF.replace(/\.jsonl$/, '.archive.jsonl'), rows.filter(taken).map(r => JSON.stringify(r) + '\n').join(''));
+        fs.writeFileSync(logF, rows.filter(r => !taken(r)).map(r => JSON.stringify(r) + '\n').join(''));
+      }
       fs.writeFileSync(jobsF, JSON.stringify(todo.map(l => ({ text: deSpeech(l.text), voice: l.voice, out: l.file }))));
       const env = { ...process.env, MSYS_NO_PATHCONV: '1' };
       try { execFileSync('docker', ['rm', '-f', 'de-cb-run'], { env, stdio: 'ignore' }); } catch (e) { /* not there */ }

@@ -1363,16 +1363,6 @@ Mona
 
 **ليه ده بياخد ١٠:** النقط التلاتة كل واحدة في جملة واضحة (فين: [[im Wald]]، إمتى وفين: [[um neun Uhr am Bahnhof]]، تجيب إيه: [[etwas zu essen und Wasser]])، والتحية والختام مناسبين لصاحبة. و [[Bring … mit]] أمر مع [[du]] من [[mitbringen]]، والجزء [[mit]] في الآخر. و [[Wir treffen uns]] من [[sich treffen]].
 
-## صحّح نفسك بموديل AI
-
-~~~prompt طلب تصحيح: Goethe A1، Schreiben Teil 2 (informell)
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1), Schreiben Teil 2.
-Aufgabe: Sie möchten am Samstag mit Ihrer Freundin Lea wandern gehen. Schreiben Sie Lea eine Nachricht (circa 30 Wörter): Wohin? Wann und wo treffen Sie sich? Was soll Lea mitbringen?
-Bewertung: jeder Inhaltspunkt maximal 3 Punkte, Textsorte (Anrede, Gruß) maximal 1 Punkt. Orthografie nur, wenn das Verstehen gestört ist.
-Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch. Gib Punkte mit Grund, korrigiere jeden Fehler in einem Satz und zeig eine bessere Version nur mit A1-Wörtern.
-Mein Text:
-~~~
-
 ## الكلمات
 
 ~~~words الامتحان والفراغ
@@ -1413,7 +1403,7 @@ f: Das ist eine gute Idee!
 - في Sprechen Teil 2 سؤال مش عن الموضوع ([[Was kostet ein Kino?]]): ← [[Gehst du gern ins Kino?]].
 - [[Bring bitte Wasser]] من غير [[mit]]: [[mitbringen]] ← [[Bring bitte Wasser mit!]].`
           },
-          try: R`حل الأجزاء الأربعة دي بالوقت: Lesen Teil 2 (٥ دقايق)، و Hören Teil 2 من غير ما تعيد، و ٣ كروت Sprechen بصوت عالي، والرسالة في ١٠ دقايق. وبعدين صحّح الرسالة بالطلب الجاهز.`,
+          try: R`حل الأجزاء الأربعة دي بالوقت: Lesen Teil 2 (٥ دقايق)، و Hören Teil 2 من غير ما تعيد، و ٣ كروت Sprechen بصوت عالي، والرسالة في ١٠ دقايق. وبعدين قارن الرسالة بالنموذج وصحّحها بالمعايير.`,
           practice: [
             { lvl: 'سريع', t: R`**المعلومة المهمة:** في كل إعلان، المعلومة اللي السؤال عنها: (١) «Das Museum ist heute bis 18 Uhr geöffnet, morgen bleibt es geschlossen.» ← Morgen ist das Museum offen. (٢) «Der Bus zum Zoo fährt heute nicht ab Haltestelle Markt, sondern ab Bahnhof.» ← Der Bus fährt ab Markt.`,
               done: R`الاتنين صح ومعاهم الكلمة اللي بتثبت`,

@@ -1646,17 +1646,7 @@ Entschuldigung, können Sie die Frage bitte wiederholen? || لو سمحت، مم
 Ich verstehe die Aufgabe nicht. Können Sie das bitte erklären? || مش فاهم المطلوب. ممكن تشرحه؟
 ~~~
 
-ودي أهداف بالاسم في منهج الاندماج: «يسلّم على الممتحن ويعرّف نفسه صح، ويطلب يعيد السؤال».
-
-## صحّح نفسك بموديل AI
-
-~~~prompt طلب تصحيح: Goethe A1، Schreiben Teil 2 (formell)
-Du bist Prüfer für das Goethe-Zertifikat A1 (Start Deutsch 1), Schreiben Teil 2.
-Aufgabe: Sie möchten einen Deutschkurs an der Volkshochschule machen. Schreiben Sie eine E-Mail an die Volkshochschule (circa 30 Wörter): Welcher Kurs? Wann beginnt der Kurs und was kostet er? Sie möchten Informationen per Post.
-Bewertung: jeder Inhaltspunkt maximal 3 Punkte, Textsorte (formelle Anrede, Gruß) maximal 1 Punkt. Orthografie nur, wenn das Verstehen gestört ist.
-Antworte auf Ägyptisch-Arabisch, deutsche Wörter auf Deutsch. Gib Punkte mit Grund, korrigiere jeden Fehler in einem Satz und zeig eine bessere Version nur mit A1-Wörtern.
-Mein Text:
-~~~`,
+ودي أهداف بالاسم في منهج الاندماج: «يسلّم على الممتحن ويعرّف نفسه صح، ويطلب يعيد السؤال».`,
           deep: {
             why: R`الرسالة الرسمية (لمصلحة أو كورس) من أشهر مواقف Schreiben Teil 2، ورسايل المصالح من أشهر رسايل Hören Teil 3. ويوم الامتحان نفسه فيه حاجات بسيطة لو معرفتهاش بتوترك (التوقيت، والمجموعة، وإنك تقدر تطلب الإعادة).`,
             how: R`الرسمي: [[Sehr geehrte Damen und Herren]] ← النقط التلاتة ← [[Mit freundlichen Grüßen]]. Hören Teil 3: السؤال قبل الصوت، والتصحيح ([[nicht …, sondern …]]، [[fällt aus]]). Sprechen Teil 2: كلمة الكارت + الموضوع ← سؤال بفعل.`,
@@ -1668,7 +1658,7 @@ Mein Text:
 - تيجي الامتحان من غير بطاقة: مش هتدخل.
 - تسكت لما متفهمش في Sprechen: اطلب الإعادة.`
           },
-          try: R`اكتب الرسالة الرسمية بكلامك من غير ما تبص على النموذج، وصحّحها بالطلب الجاهز. وبعدين حل الأربع رسايل من غير النص، وقول أسئلة Sprechen الستة بصوتك مع إجاباتك.`,
+          try: R`اكتب الرسالة الرسمية بكلامك من غير ما تبص على النموذج، وقارنها بالنموذج وصحّحها بالمعايير. وبعدين حل الأربع رسايل من غير النص، وقول أسئلة Sprechen الستة بصوتك مع إجاباتك.`,
           practice: [
             { lvl: 'سريع', t: R`**رسمي ولا عادي؟** اختار البداية والختام: (١) للبلدية. (٢) لصاحبك Jonas. (٣) لمدرّستك Frau Weber. (٤) لشركة بتقدّم فيها شغل ومتعرفش مين بيقرا.`,
               done: R`الأربعة صح`,
