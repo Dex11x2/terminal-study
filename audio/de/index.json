@@ -17,6 +17,15 @@
   "engine": "cb",
   "ok": true
  },
+ "00645e0c.mp3": {
+  "text": "Im Sommer grillen wir im Garten.",
+  "voice": "f",
+  "heard": "Im Sommer grillen wir im Garten.",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "007a65da.mp3": {
   "text": "Ja, natürlich. Können Sie morgen um fünf Uhr kommen?",
   "voice": "m",
@@ -75,6 +84,15 @@
   "engine": "cb",
   "ok": false
  },
+ "01379a1e.mp3": {
+  "text": "Darf ich deinen Computer benutzen?",
+  "voice": "f",
+  "heard": "Darf ich deinen Computer benutzen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "013cff9b.mp3": {
   "text": "Am Samstag kaufe ich ein.",
   "voice": "f",
@@ -97,6 +115,15 @@
   "text": "Willst du mitmachen?",
   "voice": "f",
   "heard": "Willst du mitmachen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "01a5e5e5.mp3": {
+  "text": "Im Auto höre ich immer den Verkehrsfunk.",
+  "voice": "m",
+  "heard": "Im Auto höre ich immer den Verkehrsfunk.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -156,6 +183,15 @@
   "engine": "cb",
   "ok": true
  },
+ "0229c09f.mp3": {
+  "text": "Ich lese jeden Morgen die Zeitung.",
+  "voice": "m",
+  "heard": "Ich lese jeden Morgen die Zeitung.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "022ff07c.mp3": {
   "text": "Karim, Vorsicht! Der Boden ist nass!",
   "voice": "m",
@@ -193,6 +229,15 @@
   "heard": "hält der Zug in Hannover?",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "0283e54f.mp3": {
+  "text": "Wetter: Morgen Regen im Norden, Sonne im Süden.",
+  "voice": "m",
+  "heard": "Wetter morgen regen im Norden, Sonne im Süden.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -235,11 +280,24 @@
  "02d2a20f.mp3": {
   "text": "Ich habe seit drei Tagen Rückenschmerzen. Kopfschmerzen habe ich nicht.",
   "voice": "m",
-  "heard": "Ich habe seit drei Tagen den Rüttenschmerzen, Kopfschmerzen habe ich nicht.",
-  "score": 0.67,
+  "heard": "Ich habe seit drei Tagen Rückenschmerzen. Kopfschmerzen habe ich nicht.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ich habe seit drei Tagen den Rüttenschmerzen, Kopfschmerzen habe ich nicht.",
+   "score": 0.67
+  },
+  "ok": true
+ },
+ "0305790a.mp3": {
+  "text": "Kann ich die Zeitung haben? Ja, hier, bitte.",
+  "voice": "m",
+  "heard": "kann ich die Zeitung haben? Ja, hier, bitte.",
+  "score": 1,
   "take": 0,
   "engine": "cb",
-  "ok": false
+  "ok": true
  },
  "031ac8e1.mp3": {
   "text": "Gehen wir ins Kino?",
@@ -340,6 +398,15 @@
   "heard": "schlafen",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "039ea19f.mp3": {
+  "text": "Nein, aber such im Internet: Kinderarzt Berger. Da findest du auch die Sprechzeiten.",
+  "voice": "m",
+  "heard": "Nein, aber such im Internet Kinderarzt Berger, da findest du auch die Sprechzeiten.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -496,6 +563,15 @@
   "heard": "unten.",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "04c070e3.mp3": {
+  "text": "Ja, ich habe einen Hund. Er heißt Bello und ist drei Jahre alt.",
+  "voice": "m",
+  "heard": "Ja, ich habe einen Hund, er heißt Bello und ist drei Jahre alt.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -705,6 +781,15 @@
   "engine": "cb",
   "ok": true
  },
+ "05d93a95.mp3": {
+  "text": "Das kostet ungefähr zwanzig Euro.",
+  "voice": "f",
+  "heard": "Das kostet ungefähr 20 Euro.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "05da991d.mp3": {
   "text": "Mit der U-Bahn brauche ich vierzig Minuten, mit dem Fahrrad nur zwanzig.",
   "voice": "m",
@@ -720,6 +805,15 @@
   "heard": "Die Suppe ist heiß.",
   "score": 1,
   "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
+ "060bb07b.mp3": {
+  "text": "mitnehmen",
+  "voice": "m",
+  "heard": "mitnehmen.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -745,6 +839,15 @@
   "text": "Der Kurs fängt um acht an.",
   "voice": "f",
   "heard": "Der Kurs fängt um acht an.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "06552e9b.mp3": {
+  "text": "Am Sonntag machen wir einen Ausflug.",
+  "voice": "f",
+  "heard": "Am Sonntag machen wir einen Ausflug.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -849,6 +952,15 @@
   "engine": "cb",
   "ok": true
  },
+ "0708018a.mp3": {
+  "text": "Die Pflanze braucht Licht.",
+  "voice": "f",
+  "heard": "Die Pflanze braucht Licht.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "072ab6f2.mp3": {
   "text": "Zeigen Sie mir bitte den Arm.",
   "voice": "m",
@@ -922,6 +1034,15 @@
   "heard": "Wann kaufst du ein? Am Samstag?",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "07a9b15c.mp3": {
+  "text": "Wofür brauchst du das? Für den Kurs.",
+  "voice": "m",
+  "heard": "Wofür brauchst du das für den Kurs?",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -1006,6 +1127,15 @@
   "engine": "cb",
   "ok": true
  },
+ "08429c3b.mp3": {
+  "text": "Das Pferd ist sehr groß.",
+  "voice": "f",
+  "heard": "Das Pferd ist sehr groß.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "0871b6ee.mp3": {
   "text": "wunderbar",
   "voice": "m",
@@ -1068,6 +1198,19 @@
   "take": 1,
   "engine": "cb",
   "ok": false
+ },
+ "08da66b7.mp3": {
+  "text": "Machst du Sport?",
+  "voice": "f",
+  "heard": "Machst du Sport!",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Hast du Sport?",
+   "score": 0.33
+  },
+  "ok": true
  },
  "08dc4844.mp3": {
   "text": "Was für ein Wetter! Es regnet schon wieder.",
@@ -1212,6 +1355,15 @@
   "text": "Was haben Sie denn?",
   "voice": "f",
   "heard": "Was haben Sie denn?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "0a5c2617.mp3": {
+  "text": "Ich gehe oft schwimmen.",
+  "voice": "m",
+  "heard": "Ich gehe oft schwimmen.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -1383,6 +1535,19 @@
   "engine": "cb",
   "ok": true
  },
+ "0bb5baf1.mp3": {
+  "text": "Was liest du gerade? Einen Krimi.",
+  "voice": "m",
+  "heard": "Was liest du gerade? Einen Krimi.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Was liest du gesagt? Einen Krimi.",
+   "score": 0.67
+  },
+  "ok": true
+ },
  "0bbf2761.mp3": {
   "text": "wir sprechen, ihr sprecht, sie sprechen",
   "voice": "m",
@@ -1524,6 +1689,15 @@
    "heard": "Die Firma sucht eine Sekretärin in Teilzeit. Sie müssen gut Englisch sprechen. Ja, wurde Dat kaufen bei es 1G.",
    "score": 0.42
   },
+  "ok": true
+ },
+ "0c7473a4.mp3": {
+  "text": "singen",
+  "voice": "m",
+  "heard": "singen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "0c9cf1e3.mp3": {
@@ -1669,6 +1843,15 @@
   "engine": "cb",
   "ok": true
  },
+ "0d73c8ef.mp3": {
+  "text": "ungefähr",
+  "voice": "m",
+  "heard": "ungefähr.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "0d88fc17.mp3": {
   "text": "der Kilometer, die Kilometer",
   "voice": "m",
@@ -1797,11 +1980,15 @@
  "0e85307c.mp3": {
   "text": "Einmal Pommes frites, bitte.",
   "voice": "m",
-  "heard": "Einmal Pommes Frittes, bitte.",
-  "score": 0.5,
+  "heard": "Einmal Pommes frites, bitte.",
+  "score": 1,
   "take": 2,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "Einmal Pommes Frittes, bitte.",
+   "score": 0.5
+  },
+  "ok": true
  },
  "0e8b2f4b.mp3": {
   "text": "Wann gehst du einkaufen?",
@@ -1964,6 +2151,15 @@
   "engine": "cb",
   "ok": true
  },
+ "109ba93a.mp3": {
+  "text": "Was machst du gern in deiner Freizeit?",
+  "voice": "f",
+  "heard": "Was machst du gerne in deiner Freizeit?",
+  "score": 0.71,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "10a4bbb3.mp3": {
   "text": "Ich nehme die Tomatensuppe.",
   "voice": "f",
@@ -1988,6 +2184,15 @@
   "heard": "Morgen habe ich frei.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "10ded990.mp3": {
+  "text": "Ich sehe gern Serien.",
+  "voice": "f",
+  "heard": "Ich sehe gern Serien.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -2073,6 +2278,15 @@
   "heard": "Am Wochenende gibt es ein kulturelles Programm.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "11b8acee.mp3": {
+  "text": "Nimm bitte eine Jacke mit!",
+  "voice": "f",
+  "heard": "Nimm bitte eine Jacke mit.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -2247,6 +2461,15 @@
   "engine": "cb",
   "ok": true
  },
+ "1323b215.mp3": {
+  "text": "Im Radio kommen Musik und Nachrichten.",
+  "voice": "m",
+  "heard": "im Radio kommen Musik und Nachrichten.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "1327a6ef.mp3": {
   "text": "das Fax, die Faxe",
   "voice": "m",
@@ -2287,6 +2510,15 @@
   "text": "Können Sie mir das auf der Karte zeigen?",
   "voice": "m",
   "heard": "Können Sie mir das auf der Karte zeigen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "134a7fb8.mp3": {
+  "text": "der Fußball",
+  "voice": "m",
+  "heard": "der Fußball.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -2609,6 +2841,15 @@
   },
   "ok": true
  },
+ "15b5730b.mp3": {
+  "text": "Kauf bitte zwei Kinokarten für Samstag. Mache ich!",
+  "voice": "m",
+  "heard": "Kauf bitte zwei Kinokarten für Samstag mache ich.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "15c06253.mp3": {
   "text": "Am Samstag kann ich leider nicht. Ich besuche meine Eltern. Aber am Sonntag habe ich Zeit.",
   "voice": "f",
@@ -2775,6 +3016,15 @@
   "engine": "cb",
   "ok": true
  },
+ "1763eda0.mp3": {
+  "text": "Essen ist im Kühlschrank. Bis später!",
+  "voice": "m",
+  "heard": "Essen ist im Kühlschrank, bis später.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "176b055b.mp3": {
   "text": "Sie ist fünf.",
   "voice": "m",
@@ -2934,6 +3184,15 @@
   "heard": "Ich sage es noch einmal am Montag um neun.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "18b4eeb6.mp3": {
+  "text": "die Werbung",
+  "voice": "m",
+  "heard": "die Werbung.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -3171,6 +3430,15 @@
   "heard": "die Eier sind da hinten rechts.",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "1a9cd0c7.mp3": {
+  "text": "Was machst du am Wochenende? Ich besuche meine Familie.",
+  "voice": "m",
+  "heard": "Was machst du am Wochenende? Ich besuche meine Familie.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -3599,6 +3867,28 @@
   "engine": "cb",
   "ok": true
  },
+ "1d6fe42f.mp3": {
+  "text": "öffnen",
+  "voice": "m",
+  "heard": "Öffnen.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "öffnen, öffnen.",
+   "score": 0
+  },
+  "ok": true
+ },
+ "1d772fd0.mp3": {
+  "text": "der Eintritt",
+  "voice": "m",
+  "heard": "der eintritt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "1dd0afd4.mp3": {
   "text": "Das heißt: ein Kreuz machen. Wir können zusammen lernen. Wir sehen uns nach dem Kurs!",
   "voice": "f",
@@ -3700,6 +3990,19 @@
   "score": 1,
   "take": 1,
   "engine": "cb",
+  "ok": true
+ },
+ "1e59680c.mp3": {
+  "text": "Bin beim Arzt, komme um drei.",
+  "voice": "m",
+  "heard": "Bin beim Arzt, komme um 3.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ich bin beim Arzt, komme um drei.",
+   "score": 0.8
+  },
   "ok": true
  },
  "1e681af4.mp3": {
@@ -3858,6 +4161,15 @@
   "engine": "cb",
   "ok": true
  },
+ "1f617ffb.mp3": {
+  "text": "Wählen Sie die Eins.",
+  "voice": "f",
+  "heard": "Wählen Sie die Eins.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "1f6c3818.mp3": {
   "text": "Sehr geehrte Damen und Herren,",
   "voice": "m",
@@ -3882,6 +4194,15 @@
   "heard": "Wir kochen gemeinsam.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "1f989ca3.mp3": {
+  "text": "fotografieren",
+  "voice": "m",
+  "heard": "Fotografieren.",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -3970,6 +4291,15 @@
   "engine": "cb",
   "ok": true
  },
+ "206e7676.mp3": {
+  "text": "Ich suche das im Internet.",
+  "voice": "f",
+  "heard": "Ich suche das im Internet.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "20999690.mp3": {
   "text": "Die Jacke steht dir gut!",
   "voice": "m",
@@ -4017,6 +4347,19 @@
   "score": 1,
   "take": 2,
   "engine": "cb",
+  "ok": true
+ },
+ "20c0d187.mp3": {
+  "text": "Spielst du Gitarre?",
+  "voice": "f",
+  "heard": "Spielst du Gitarre?",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Wie hießt du, Gitarre?",
+   "score": 0
+  },
   "ok": true
  },
  "20c5595c.mp3": {
@@ -4194,6 +4537,15 @@
   "engine": "cb",
   "ok": true
  },
+ "21ee9119.mp3": {
+  "text": "Ich tanze gern, und ich gehe oft schwimmen.",
+  "voice": "f",
+  "heard": "Ich tanze gern und ich gehe oft schwimmen.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "21f85d5b.mp3": {
   "text": "Das Ergebnis kommt in vier Wochen.",
   "voice": "f",
@@ -4283,6 +4635,19 @@
   "engine": "cb",
   "ok": true
  },
+ "22c4d2ec.mp3": {
+  "text": "Gehst du gern ins Kino? Ja, einmal im Monat.",
+  "voice": "m",
+  "heard": "Gehst du gerne ins Kino? Ja, einmal im Monat.",
+  "score": 0.78,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "leist du gerne ins Kino? Ja, einmal im Monat.",
+   "score": 0.56
+  },
+  "ok": false
+ },
  "22c96f43.mp3": {
   "text": "Gern. Sonst noch etwas?",
   "voice": "f",
@@ -4317,11 +4682,15 @@
  "231b9740.mp3": {
   "text": "der Reis",
   "voice": "m",
-  "heard": "Realize",
-  "score": 0,
+  "heard": "Der Reis",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "Realize",
+   "score": 0
+  },
+  "ok": true
  },
  "2328b61e.mp3": {
   "text": "Der Zug kommt um vierzehn Uhr zwanzig.",
@@ -4485,6 +4854,15 @@
   "engine": "cb",
   "ok": true
  },
+ "245e04ef.mp3": {
+  "text": "Doch, im anderen Programm kommt um Viertel nach acht eine Komödie.",
+  "voice": "m",
+  "heard": "Doch im anderen Programm kommt um Viertel nach Art eine Komödie.",
+  "score": 0.9,
+  "take": 1,
+  "engine": "cb",
+  "ok": false
+ },
  "2479b959.mp3": {
   "text": "Das Büro ist im ersten Stock.",
   "voice": "f",
@@ -4522,6 +4900,15 @@
   "heard": "Die Zahlung die Zahlungen.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "248d8ca3.mp3": {
+  "text": "die Bibliothek, die Bibliotheken",
+  "voice": "m",
+  "heard": "die Bibliothek, die Bibliotheken.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -4601,6 +4988,15 @@
   "engine": "cb",
   "ok": false
  },
+ "2508473b.mp3": {
+  "text": "hast du am Samstag Zeit? Ich möchte gern im Wald wandern gehen.",
+  "voice": "m",
+  "heard": "Hast du am Samstag Zeit? Ich möchte gern im Wald wandern gehen.",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "25108f38.mp3": {
   "text": "Liebe Kundinnen und Kunden, heute sind alle Getränke zwanzig Prozent billiger.",
   "voice": "m",
@@ -4653,6 +5049,28 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "2569ed2e.mp3": {
+  "text": "Ich spiele gern Fußball.",
+  "voice": "f",
+  "heard": "Ich spiele gern Fußball.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "2593bf4b.mp3": {
+  "text": "gießen",
+  "voice": "m",
+  "heard": "gießen",
+  "score": 1,
+  "take": 2,
+  "engine": "piper",
+  "cb": {
+   "heard": "Biessen.",
+   "score": 0
+  },
   "ok": true
  },
  "2596709c.mp3": {
@@ -4918,6 +5336,19 @@
   "engine": "cb",
   "ok": true
  },
+ "2770ee78.mp3": {
+  "text": "Können Sie meinen Hund füttern?",
+  "voice": "m",
+  "heard": "Können Sie meinen Hund füttern?",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Können Sie meinen Hund vertern?",
+   "score": 0.6
+  },
+  "ok": true
+ },
  "27718978.mp3": {
   "text": "Ich bin nicht zu Hause. Kannst du bitte mein Paket annehmen? Danke dir!",
   "voice": "m",
@@ -5168,6 +5599,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "292a614d.mp3": {
+  "text": "Spielst du in einem Verein?",
+  "voice": "f",
+  "heard": "Bist du in einem Verein?",
+  "score": 0.6,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "29472dd9.mp3": {
   "text": "Guten Tag! Ich habe gestern im Bus meine Tasche verloren.",
@@ -5425,6 +5865,15 @@
   "engine": "cb",
   "ok": true
  },
+ "2af8df39.mp3": {
+  "text": "Genau. Können Sie meine Katze füttern? Zweimal am Tag, morgens und abends.",
+  "voice": "f",
+  "heard": "Genau, können Sie meine Katze füttern, zweimal am Tag, morgens und abends.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "2b0006ef.mp3": {
   "text": "die Mitte",
   "voice": "m",
@@ -5493,6 +5942,15 @@
   "heard": "Gehen sie über die Straße.",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "2bea8cf3.mp3": {
+  "text": "Im Verein lerne ich viele Leute kennen.",
+  "voice": "f",
+  "heard": "Im Verein lerne ich viele Leute kennen.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -5577,6 +6035,15 @@
   "engine": "cb",
   "ok": true
  },
+ "2c679c59.mp3": {
+  "text": "Ich suche die Öffnungszeiten im Internet.",
+  "voice": "m",
+  "heard": "Ich suche die Öffnungszeiten im Internet.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "2c84d983.mp3": {
   "text": "Wir sind ab acht Uhr telefonisch erreichbar.",
   "voice": "m",
@@ -5608,6 +6075,15 @@
   "text": "die Aufgabe, die Aufgaben",
   "voice": "m",
   "heard": "die Aufgabe, die Aufgaben.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "2cacf333.mp3": {
+  "text": "der Wald, die Wälder",
+  "voice": "m",
+  "heard": "der Wald die Wälder.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -5823,6 +6299,24 @@
   },
   "ok": true
  },
+ "2e02453c.mp3": {
+  "text": "wählen",
+  "voice": "m",
+  "heard": "Wählen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "2e1cde0f.mp3": {
+  "text": "Gieß bitte die Blumen!",
+  "voice": "f",
+  "heard": "Gieß, bitte die Blumen!",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "2e3e840c.mp3": {
   "text": "Bitte schön.",
   "voice": "m",
@@ -5876,6 +6370,15 @@
   "text": "Geht es auch am Nachmittag?",
   "voice": "m",
   "heard": "geht es auch am Nachmittag.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "2ecf8248.mp3": {
+  "text": "Meine Tochter malt gern.",
+  "voice": "f",
+  "heard": "Meine Tochter malt gern.",
   "score": 1,
   "take": 1,
   "engine": "cb",
@@ -6064,11 +6567,15 @@
  "305a6137.mp3": {
   "text": "Ja, gern! Um wie viel Uhr?",
   "voice": "m",
-  "heard": "Ja, gern, um wieviel Uhr.",
-  "score": 0.5,
+  "heard": "Ja, gern. Um wie viel Uhr?",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "Ja, gern, um wieviel Uhr.",
+   "score": 0.5
+  },
+  "ok": true
  },
  "3065ab20.mp3": {
   "text": "welcher",
@@ -6334,6 +6841,15 @@
   "engine": "cb",
   "ok": true
  },
+ "31b4c21f.mp3": {
+  "text": "Hallo! Ich bin Mona, ich bin vierundzwanzig und wohne in Leipzig.",
+  "voice": "f",
+  "heard": "Hallo, ich bin Mona, ich bin 24 und wohne in Leipzig.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "31d3af67.mp3": {
   "text": "Warum arbeitet dein Bruder nicht?",
   "voice": "m",
@@ -6362,6 +6878,15 @@
   "heard": "Die Arbeit ist okay, aber ich möchte wieder Lehrer sein.",
   "score": 1,
   "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
+ "31e20651.mp3": {
+  "text": "Das Schwimmbad ist am Montag zu.",
+  "voice": "f",
+  "heard": "Das Schwimmbad ist am Montag zu.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -6643,6 +7168,15 @@
   "engine": "cb",
   "ok": true
  },
+ "3392860e.mp3": {
+  "text": "Im Garten singen die Vögel.",
+  "voice": "f",
+  "heard": "Im Garten singen die Vögel.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "33b6a4d1.mp3": {
   "text": "Ich hänge die Jacke an die Tür.",
   "voice": "m",
@@ -6664,6 +7198,19 @@
   "take": 0,
   "engine": "cb",
   "ok": false
+ },
+ "33ce89f9.mp3": {
+  "text": "zurück",
+  "voice": "m",
+  "heard": "Zurück?",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Zuhörk. Zuhörk.",
+   "score": 0
+  },
+  "ok": true
  },
  "33de9b6d.mp3": {
   "text": "Gute Nacht, Mama!",
@@ -6696,6 +7243,15 @@
   "text": "Der Tisch ist aus Holz.",
   "voice": "m",
   "heard": "Der Tisch ist aus Holz.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "3435a7c7.mp3": {
+  "text": "Was kommt heute im Fernsehen?",
+  "voice": "m",
+  "heard": "Was kommt heute im Fernsehen?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -6822,6 +7378,15 @@
   "engine": "cb",
   "ok": true
  },
+ "34c451c5.mp3": {
+  "text": "das Haustier, die Haustiere",
+  "voice": "m",
+  "heard": "das Haustier die Haustiere.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "34c6e98e.mp3": {
   "text": "Ich setze mich auf das Sofa.",
   "voice": "f",
@@ -6839,6 +7404,15 @@
   "take": 0,
   "engine": "cb",
   "ok": false
+ },
+ "34e0539f.mp3": {
+  "text": "Kein Problem. Wie oft?",
+  "voice": "m",
+  "heard": "Kein Problem, wie oft.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "35095719.mp3": {
   "text": "Es ist Viertel vor elf.",
@@ -6943,6 +7517,15 @@
   "engine": "cb",
   "ok": true
  },
+ "35e0358f.mp3": {
+  "text": "laufen",
+  "voice": "m",
+  "heard": "laufen.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "35ecb07b.mp3": {
   "text": "der Zentimeter, die Zentimeter",
   "voice": "m",
@@ -6997,6 +7580,15 @@
   "engine": "cb",
   "ok": true
  },
+ "361728d9.mp3": {
+  "text": "Schau mal, ein Foto von meinem Hund!",
+  "voice": "f",
+  "heard": "Schau mal, ein Foto von meinem Hund.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "361a31d9.mp3": {
   "text": "Wie hoch ist die Kaution?",
   "voice": "m",
@@ -7036,11 +7628,15 @@
  "364ec2be.mp3": {
   "text": "heiraten",
   "voice": "m",
-  "heard": "Einladen!",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "heiraten",
+  "score": 1,
+  "take": 2,
+  "engine": "piper",
+  "cb": {
+   "heard": "Einladen!",
+   "score": 0
+  },
+  "ok": true
  },
  "3654e1e4.mp3": {
   "text": "Was kostet eine Fahrkarte nach Bonn?",
@@ -7427,6 +8023,15 @@
   },
   "ok": true
  },
+ "3882fd55.mp3": {
+  "text": "das Tier, die Tiere",
+  "voice": "m",
+  "heard": "das Tier die Tiere.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "38aa9527.mp3": {
   "text": "Oh, das ist früh! Und hast du eine Pause?",
   "voice": "f",
@@ -7800,6 +8405,15 @@
   "engine": "cb",
   "ok": true
  },
+ "3c28cd58.mp3": {
+  "text": "Sommer, Sonne, Meer: Eine Woche Mallorca ab dreihundert Euro!",
+  "voice": "m",
+  "heard": "Sommer, Sonne, Meer, eine Woche Mallorca ab 300 Euro.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "3c30fe0a.mp3": {
   "text": "der Herd, die Herde",
   "voice": "m",
@@ -7904,6 +8518,15 @@
   "heard": "Hinter der Tür hängt meine Jacke.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "3d761ead.mp3": {
+  "text": "Die Nachrichten kommen um acht.",
+  "voice": "f",
+  "heard": "Die Nachrichten kommen um 8.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -8063,6 +8686,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "3eb1b11b.mp3": {
+  "text": "grillen",
+  "voice": "m",
+  "heard": "Willen, Quillen.",
+  "score": 0,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "3ebd6018.mp3": {
   "text": "anbieten",
@@ -8230,6 +8862,15 @@
   "text": "die Reise, die Reisen",
   "voice": "m",
   "heard": "Die Reise, die Reisen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "3f90309a.mp3": {
+  "text": "die Serie, die Serien",
+  "voice": "m",
+  "heard": "die Serie, die Serien.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -8451,6 +9092,15 @@
   "engine": "cb",
   "ok": true
  },
+ "4154fe90.mp3": {
+  "text": "Die Werbung nervt!",
+  "voice": "m",
+  "heard": "Die Werbung nervt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "415c42e5.mp3": {
   "text": "Was bedeutet dieses Wort?",
   "voice": "m",
@@ -8464,6 +9114,15 @@
   "text": "Am Kiosk gibt es Zeitungen.",
   "voice": "f",
   "heard": "Am Kiosk gibt es Zeitungen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "4176af7b.mp3": {
+  "text": "Klicken Sie auf „Weiter“.",
+  "voice": "f",
+  "heard": "Klicken Sie auf Weiter.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -8504,6 +9163,15 @@
   "text": "Und was hast du dann gemacht?",
   "voice": "f",
   "heard": "Und was hast du dann gemacht?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "41f4a79b.mp3": {
+  "text": "Um acht kommen die Nachrichten.",
+  "voice": "f",
+  "heard": "Um acht kommen die Nachrichten.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -8801,6 +9469,15 @@
   "engine": "cb",
   "ok": true
  },
+ "4418ec6c.mp3": {
+  "text": "Wo sind die Einstellungen?",
+  "voice": "m",
+  "heard": "Wo sind die Einstellungen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "442f1298.mp3": {
   "text": "übrigens",
   "voice": "m",
@@ -8961,6 +9638,15 @@
   "text": "Er ist seit zwei Monaten arbeitslos.",
   "voice": "m",
   "heard": "Er ist seit zwei Monaten arbeitslos.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "45918123.mp3": {
+  "text": "die Sendung, die Sendungen",
+  "voice": "m",
+  "heard": "die Sendung, die Sendungen.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -9276,6 +9962,15 @@
   "engine": "cb",
   "ok": true
  },
+ "46faf5ce.mp3": {
+  "text": "Neu! Der Joghurt mit Erdbeeren. Nur neunundneunzig Cent!",
+  "voice": "m",
+  "heard": "neu der Joghurt mit Erdbeeren, nur 99 Cent.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "470b542e.mp3": {
   "text": "Mein Koffer ist zu schwer.",
   "voice": "f",
@@ -9444,6 +10139,15 @@
   "heard": "Hallo, Lea, es geht und dir?",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "49009d57.mp3": {
+  "text": "Weißt du, wo der Tierarzt ist?",
+  "voice": "f",
+  "heard": "Weißt du, wo der Tierarzt ist?",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -9828,6 +10532,15 @@
   "engine": "cb",
   "ok": true
  },
+ "4b3378cf.mp3": {
+  "text": "das Lokal, die Lokale",
+  "voice": "m",
+  "heard": "das Lokal, die Lokale",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "4b3aacc4.mp3": {
   "text": "Kreuzen Sie Ihr Geschlecht an.",
   "voice": "f",
@@ -9980,6 +10693,15 @@
   "engine": "cb",
   "ok": true
  },
+ "4c002dfa.mp3": {
+  "text": "Unser Hund heißt Bello.",
+  "voice": "f",
+  "heard": "Unser Hund heißt Bello.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "4c090733.mp3": {
   "text": "Im Juli, am zweiten Juli.",
   "voice": "f",
@@ -9988,6 +10710,15 @@
   "take": 1,
   "engine": "cb",
   "ok": false
+ },
+ "4c1d3c05.mp3": {
+  "text": "Ich habe gerade keine Zeit.",
+  "voice": "f",
+  "heard": "Ich habe gerade keine Zeit.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "4c2b684f.mp3": {
   "text": "das Baby, die Babys",
@@ -10036,6 +10767,24 @@
    "heard": "Und ist der Müll?",
    "score": 0.5
   },
+  "ok": true
+ },
+ "4ca45f8f.mp3": {
+  "text": "In der Bibliothek gibt es Bücher und Zeitungen.",
+  "voice": "m",
+  "heard": "in der Bibliothek gibt es Bücher und Zeitungen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "4cc2daa7.mp3": {
+  "text": "lesen",
+  "voice": "m",
+  "heard": "lesen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "4cc76136.mp3": {
@@ -10408,6 +11157,15 @@
   },
   "ok": true
  },
+ "4ebd579f.mp3": {
+  "text": "Was für Sport machst du? Ich gehe zweimal pro Woche schwimmen.",
+  "voice": "m",
+  "heard": "Was für Sport machst du? Ich gehe zweimal pro Woche schwimmen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "4ec66853.mp3": {
   "text": "Schicken Sie mir bitte ein Fax.",
   "voice": "f",
@@ -10572,11 +11330,15 @@
  "4fadc001.mp3": {
   "text": "warm",
   "voice": "m",
-  "heard": "Wam.",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "Warm.",
+  "score": 1,
+  "take": 2,
+  "engine": "piper",
+  "cb": {
+   "heard": "Wam.",
+   "score": 0
+  },
+  "ok": true
  },
  "4fae9448.mp3": {
   "text": "Für hier oder zum Mitnehmen?",
@@ -10650,6 +11412,15 @@
   "engine": "cb",
   "ok": true
  },
+ "4ff09992.mp3": {
+  "text": "Im Park sind viele Bäume.",
+  "voice": "m",
+  "heard": "Im Park sind viele Bäume.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "50333704.mp3": {
   "text": "Wir treffen uns um acht.",
   "voice": "m",
@@ -10674,6 +11445,15 @@
   "heard": "das Datum die Daten.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "5048cb6e.mp3": {
+  "text": "wofür",
+  "voice": "m",
+  "heard": "Wofür?",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -10724,6 +11504,15 @@
    "heard": "Reinen Sie den Montag?",
    "score": 0.5
   },
+  "ok": true
+ },
+ "50fe3b61.mp3": {
+  "text": "Ich sehe nicht oft fern, aber ich höre viel Radio.",
+  "voice": "m",
+  "heard": "Ich sehe nicht oft fern, aber ich höre viel Radio.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
   "ok": true
  },
  "5102a5d9.mp3": {
@@ -10877,6 +11666,24 @@
   "text": "kostenlos",
   "voice": "m",
   "heard": "kostenlos.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "51d980aa.mp3": {
+  "text": "die Durchsage, die Durchsagen",
+  "voice": "m",
+  "heard": "die Durchsage, die Durchsagen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "51f3e2f2.mp3": {
+  "text": "die Webseite, die Webseiten",
+  "voice": "m",
+  "heard": "die Webseite, die Webseiten.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -11069,11 +11876,15 @@
  "533d9919.mp3": {
   "text": "Richtig!",
   "voice": "m",
-  "heard": "Wichtig!",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "Richtig!",
+  "score": 1,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "Wichtig!",
+   "score": 0
+  },
+  "ok": true
  },
  "533f0791.mp3": {
   "text": "Ich trinke am liebsten Tee.",
@@ -11277,6 +12088,15 @@
   "engine": "cb",
   "ok": false
  },
+ "54750e48.mp3": {
+  "text": "Ich spiele gern Fußball, aber am liebsten schwimme ich.",
+  "voice": "m",
+  "heard": "Ich spiele gern Fußball, aber am liebsten schwimme ich.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "548480b6.mp3": {
   "text": "Am Abend kauft sie ein.",
   "voice": "m",
@@ -11344,12 +12164,43 @@
   "engine": "cb",
   "ok": true
  },
+ "54d86922.mp3": {
+  "text": "das Passwort, die Passwörter",
+  "voice": "m",
+  "heard": "das Passwort die Passwörter",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "54e37fdb.mp3": {
   "text": "Gleich hier links, neben der Bank. Die Apotheke am Bahnhof ist heute geschlossen.",
   "voice": "f",
   "heard": "gleich hier links neben der Bank. Die Apotheke am Bahnhof ist heute geschlossen.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "54e520c7.mp3": {
+  "text": "kennenlernen",
+  "voice": "m",
+  "heard": "kennenlernen",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "kennenlernen. Er zieht der Kunst.",
+   "score": 0
+  },
+  "ok": true
+ },
+ "54f493e3.mp3": {
+  "text": "das Pferd, die Pferde",
+  "voice": "m",
+  "heard": "das Pferd die Pferde.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -11452,6 +12303,15 @@
   "engine": "cb",
   "ok": false
  },
+ "568dfccd.mp3": {
+  "text": "Nachrichten finde ich wichtig, aber Serien finde ich langweilig.",
+  "voice": "m",
+  "heard": "Nachrichten finde ich wichtig, aber Serien finde ich langweilig.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "568e15f3.mp3": {
   "text": "Meine Karte ist kaputt.",
   "voice": "f",
@@ -11464,11 +12324,24 @@
  "56ab137a.mp3": {
   "text": "A, E, I, J, U, V, W, Z",
   "voice": "m",
-  "heard": "a, e, j, u, v, w, z",
-  "score": 0,
+  "heard": "a, e, i, j, u, v, w, z.",
+  "score": 0.88,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "a, e, j, u, v, w, z",
+   "score": 0.75
+  },
+  "ok": true
+ },
+ "56ae14bf.mp3": {
+  "text": "schwimmen",
+  "voice": "m",
+  "heard": "schwimmen.",
+  "score": 1,
   "take": 0,
   "engine": "cb",
-  "ok": false
+  "ok": true
  },
  "56ae8dc5.mp3": {
   "text": "Mein Lieblingsessen ist Molokhia.",
@@ -11495,6 +12368,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "56d45832.mp3": {
+  "text": "die Idee, die Ideen",
+  "voice": "m",
+  "heard": "Die Idee, die Ideen.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "die Idee, die Idee.",
+   "score": 0.5
+  },
   "ok": true
  },
  "56db817d.mp3": {
@@ -11654,6 +12540,15 @@
   "engine": "cb",
   "ok": false
  },
+ "57b9e1cf.mp3": {
+  "text": "Wir treffen uns im Lokal am Markt.",
+  "voice": "f",
+  "heard": "Wir treffen uns im Lokal am Markt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "57bc9f8b.mp3": {
   "text": "Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das geht am Donnerstag, am Nachmittag. Das ist der achtzehnte Juni. Kommen Sie bitte um siebzehn Uhr. Ich wohne in der Lindnergasse sieben. Ich buchstabiere: L, I, N, D, N, E, R. Meine Handynummer ist null sechs sechs vier, vier sieben eins, drei null neun zwei. Auf Wiederhören!",
   "voice": "f",
@@ -11766,6 +12661,15 @@
   },
   "ok": true
  },
+ "58b18fe0.mp3": {
+  "text": "Für eine neue Karte drücken Sie die Zwei.",
+  "voice": "m",
+  "heard": "Für eine neue Karte drücken Sie die zwei.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "58b4d0d0.mp3": {
   "text": "der Anrufbeantworter",
   "voice": "m",
@@ -11860,6 +12764,15 @@
   "engine": "cb",
   "ok": true
  },
+ "592261a3.mp3": {
+  "text": "der Fernseher, die Fernseher",
+  "voice": "m",
+  "heard": "der Fernseher, die Fernseher",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "5934d168.mp3": {
   "text": "Der Sänger ist sehr bekannt.",
   "voice": "f",
@@ -11908,11 +12821,15 @@
  "5957cca3.mp3": {
   "text": "tot",
   "voice": "m",
-  "heard": "Gut.",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "Tot.",
+  "score": 1,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "Gut.",
+   "score": 0
+  },
+  "ok": true
  },
  "595a5207.mp3": {
   "text": "Die Wohnung ist im Erdgeschoss.",
@@ -12170,6 +13087,15 @@
   "engine": "cb",
   "ok": true
  },
+ "5b29d18b.mp3": {
+  "text": "der Ausflug, die Ausflüge",
+  "voice": "m",
+  "heard": "der Ausflug die Ausflüge",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "5b3a98aa.mp3": {
   "text": "Guten Tag! Ich brauche eine SIM-Karte für mein Handy.",
   "voice": "f",
@@ -12277,6 +13203,15 @@
   "text": "Da ist die Bank, und daneben ist die Post.",
   "voice": "m",
   "heard": "Da ist die Bank und daneben ist die Post.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "5bf4f504.mp3": {
+  "text": "Die Kuh gibt Milch.",
+  "voice": "f",
+  "heard": "Die Kuh gibt Milch.",
   "score": 1,
   "take": 1,
   "engine": "cb",
@@ -12451,6 +13386,15 @@
   },
   "ok": true
  },
+ "5d46312b.mp3": {
+  "text": "Was für ein Buch liest du?",
+  "voice": "f",
+  "heard": "Was für ein Buch liest du?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "5d578bde.mp3": {
   "text": "die CD, die CDs",
   "voice": "m",
@@ -12554,6 +13498,15 @@
   "engine": "cb",
   "ok": true
  },
+ "5df11d4d.mp3": {
+  "text": "Ich mag Tiere.",
+  "voice": "f",
+  "heard": "Ich mag Tiere.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "5e01522b.mp3": {
   "text": "Übrigens, kommst du morgen?",
   "voice": "m",
@@ -12596,6 +13549,24 @@
   "heard": "Gut, am Samstag habe ich lange geschlafen.",
   "score": 1,
   "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
+ "5e7240cf.mp3": {
+  "text": "Der Eintritt kostet vier Euro.",
+  "voice": "m",
+  "heard": "Der Eintritt kostet 4 Euro.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "5e8d450d.mp3": {
+  "text": "benutzen",
+  "voice": "m",
+  "heard": "benutzen.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -12805,10 +13776,28 @@
   "engine": "cb",
   "ok": true
  },
+ "60216d5b.mp3": {
+  "text": "Jeden zweiten Tag. Hier ist der Schlüssel. Vielen Dank!",
+  "voice": "f",
+  "heard": "jeden zweiten Tag. Hier ist der Schlüssel. Vielen Dank.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "6030e217.mp3": {
   "text": "das Buch – ich",
   "voice": "m",
   "heard": "Das Buch. Ich.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "60388c02.mp3": {
+  "text": "Weißt du noch? Letztes Jahr waren wir im Zoo, und der Affe hat meine Mütze genommen!",
+  "voice": "f",
+  "heard": "Weißt du noch? Letztes Jahr waren wir im Zoo und der Affe hat meine Mütze genommen.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -12826,11 +13815,15 @@
  "603ee22e.mp3": {
   "text": "frei",
   "voice": "m",
-  "heard": "Freu, sprei...",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "frei.",
+  "score": 1,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "Freu, sprei...",
+   "score": 0
+  },
+  "ok": true
  },
  "60543b93.mp3": {
   "text": "Leider bin ich krank.",
@@ -13190,6 +14183,15 @@
   "engine": "cb",
   "ok": true
  },
+ "626ab4ff.mp3": {
+  "text": "Die Bibliothek ist am Sonntag zu.",
+  "voice": "f",
+  "heard": "Die Bibliothek ist am Sonntag zu.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "6279212d.mp3": {
   "text": "das Bein, die Beine",
   "voice": "m",
@@ -13208,10 +14210,32 @@
   "engine": "cb",
   "ok": true
  },
+ "62b8429a.mp3": {
+  "text": "draußen",
+  "voice": "m",
+  "heard": "draußen.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "ist außen.",
+   "score": 0
+  },
+  "ok": true
+ },
  "62c51f9a.mp3": {
   "text": "Das Hotel ist am Meer.",
   "voice": "f",
   "heard": "Das Hotel ist am Meer.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "62d52aa8.mp3": {
+  "text": "Ich höre jeden Morgen Radio.",
+  "voice": "m",
+  "heard": "Ich höre jeden Morgen Radio.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -13247,6 +14271,15 @@
   "take": 1,
   "engine": "cb",
   "ok": false
+ },
+ "62f4ac6a.mp3": {
+  "text": "Können Sie mir bitte einen grünen Pullover schicken?",
+  "voice": "m",
+  "heard": "Können Sie mir bitte einen grünen Pullover schicken?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "62ff4d35.mp3": {
   "text": "Schmeckt es Ihnen?",
@@ -13315,6 +14348,15 @@
   "engine": "cb",
   "ok": true
  },
+ "63b4ea6a.mp3": {
+  "text": "Ich suche einen Kinderarzt.",
+  "voice": "f",
+  "heard": "Ich suche einen Kinderarzt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "63babdf0.mp3": {
   "text": "Ich hänge das Bild an die Wand.",
   "voice": "m",
@@ -13337,10 +14379,28 @@
   },
   "ok": true
  },
+ "63c5bc3b.mp3": {
+  "text": "Danke! Das ist im Stadtpark.",
+  "voice": "f",
+  "heard": "Danke. Das ist im Stadtpark.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "63d9603e.mp3": {
   "text": "Wie komme ich zum Bahnhof?",
   "voice": "f",
   "heard": "Wie komme ich zum Bahnhof?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "63dd9424.mp3": {
+  "text": "der Vogel, die Vögel",
+  "voice": "m",
+  "heard": "der Vogel die Vögel",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -13582,10 +14642,14 @@
  "658d09ac.mp3": {
   "text": "Guten Tag! Mein Name ist Layla Farouk.",
   "voice": "f",
-  "heard": "Guten Tag, mein Name ist Leila Verhoog.",
-  "score": 0.43,
-  "take": 0,
-  "engine": "cb",
+  "heard": "Guten Tag. Mein Name ist Laila Farouk.",
+  "score": 0.71,
+  "take": 2,
+  "engine": "piper",
+  "cb": {
+   "heard": "Guten Tag, mein Name ist Leila Verhoog.",
+   "score": 0.43
+  },
   "ok": false
  },
  "65925ce5.mp3": {
@@ -13599,6 +14663,15 @@
    "heard": "Wie war der neue Kellner? Male?",
    "score": 0.8
   },
+  "ok": true
+ },
+ "65929ace.mp3": {
+  "text": "Was kommt heute im Fernsehen?",
+  "voice": "f",
+  "heard": "Was kommt heute im Fernsehen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "65958935.mp3": {
@@ -13637,10 +14710,28 @@
   "engine": "cb",
   "ok": true
  },
+ "65b8c4e3.mp3": {
+  "text": "Ich lese ein Buch über Ägypten.",
+  "voice": "m",
+  "heard": "Ich lese ein Buch über Ägypten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "65bb51f0.mp3": {
   "text": "halten",
   "voice": "m",
   "heard": "Halten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "65c0c156.mp3": {
+  "text": "Ich habe drei verpasste Anrufe.",
+  "voice": "m",
+  "heard": "Ich habe 3 verpasste Anrufe.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -13694,11 +14785,15 @@
  "661f5d78.mp3": {
   "text": "Ach so! Danke. Übrigens, hast du am Sonntag Zeit? Wir lernen zusammen.",
   "voice": "m",
-  "heard": "Ach so, danke übrigens hast du am Sonntagzeit, wir lernen zusammen.",
-  "score": 0.75,
+  "heard": "Ach so, danke, übrigens hast du am Sonntag Zeit, wir lernen zusammen.",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "Ach so, danke übrigens hast du am Sonntagzeit, wir lernen zusammen.",
+   "score": 0.75
+  },
+  "ok": true
  },
  "662bd2cd.mp3": {
   "text": "Guten Tag! Ich würde gern ein Konto eröffnen.",
@@ -13785,6 +14880,15 @@
   "engine": "cb",
   "ok": true
  },
+ "672e723c.mp3": {
+  "text": "Die Blumen brauchen Wasser.",
+  "voice": "m",
+  "heard": "Die Blumen brauchen Wasser.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "67302d92.mp3": {
   "text": "der Regen",
   "voice": "m",
@@ -13823,6 +14927,15 @@
    "heard": "Lieben, lieben.",
    "score": 0
   },
+  "ok": true
+ },
+ "676ba84d.mp3": {
+  "text": "Mein Akku ist leer.",
+  "voice": "m",
+  "heard": "Mein Akku ist leer.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "67a0387d.mp3": {
@@ -13892,6 +15005,15 @@
   "engine": "cb",
   "ok": false
  },
+ "68354925.mp3": {
+  "text": "Ich bin um fünf zurück.",
+  "voice": "f",
+  "heard": "Ich bin um fünf zurück.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "68375d2a.mp3": {
   "text": "Ich möchte bitte einen Apfel.",
   "voice": "m",
@@ -13925,6 +15047,15 @@
   "heard": "Hallo!",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "6864cf8c.mp3": {
+  "text": "Der Hund muss zum Tierarzt.",
+  "voice": "f",
+  "heard": "Der Hund muss zum Tierarzt.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -13988,6 +15119,15 @@
   "heard": "Arbeiten der Arbeiter.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "68d5995b.mp3": {
+  "text": "Am Wochenende bin ich oft im Park und fotografiere Blumen und Vögel.",
+  "voice": "f",
+  "heard": "Am Wochenende bin ich oft im Park und fotografiere Blumen und Vögel.",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -14210,6 +15350,15 @@
   "engine": "cb",
   "ok": true
  },
+ "6a218473.mp3": {
+  "text": "Gute Idee. Bis Dienstag!",
+  "voice": "f",
+  "heard": "gute Idee, bis Dienstag.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "6a289ed1.mp3": {
   "text": "Die Küche ist sehr hell.",
   "voice": "f",
@@ -14225,6 +15374,15 @@
   "heard": "Ich gehe jetzt nach Hause.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "6a52e75c.mp3": {
+  "text": "für",
+  "voice": "m",
+  "heard": "Für...",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -14611,11 +15769,42 @@
  "6d41f136.mp3": {
   "text": "Zum Mitnehmen, bitte. Was kostet der Kuchen?",
   "voice": "m",
-  "heard": "Ü zum mitnehmen, bitte. Was kostet der Kuchen?",
-  "score": 0.86,
-  "take": 1,
+  "heard": "Zum mitnehmen, bitte. Was kostet der Kuchen?",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ü zum mitnehmen, bitte. Was kostet der Kuchen?",
+   "score": 0.86
+  },
+  "ok": true
+ },
+ "6d4b980b.mp3": {
+  "text": "Ich suche die Adresse im Internet.",
+  "voice": "f",
+  "heard": "Ich suche die Adresse im Internet.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
-  "ok": false
+  "ok": true
+ },
+ "6d4fff7c.mp3": {
+  "text": "die Katze, die Katzen",
+  "voice": "m",
+  "heard": "die Katze, die Katzen",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "6d547d7a.mp3": {
+  "text": "Vor dem Haus steht ein Baum.",
+  "voice": "f",
+  "heard": "Vor dem Haus steht ein Baum.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "6d63bb26.mp3": {
   "text": "das Bier",
@@ -14623,6 +15812,15 @@
   "heard": "Das Bier.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "6d6d28a0.mp3": {
+  "text": "Um acht kommen die Nachrichten und dann ein Fußballspiel.",
+  "voice": "m",
+  "heard": "Um 8 kommen die Nachrichten und dann ein Fußballspiel.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -14738,6 +15936,15 @@
   "text": "Ich mache zweimal in der Woche Yoga, aber ich gehe nie joggen.",
   "voice": "f",
   "heard": "Ich mache zweimal in der Woche Yoga, aber ich gehe nie joggen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "6e0b04aa.mp3": {
+  "text": "der Text, die Texte",
+  "voice": "m",
+  "heard": "der Text die Texte.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -14949,6 +16156,24 @@
   "text": "Die Tür ist offen.",
   "voice": "f",
   "heard": "Die Tür ist offen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "6f63df8f.mp3": {
+  "text": "die Postleitzahl, die Postleitzahlen",
+  "voice": "m",
+  "heard": "die Postleitzahl, die Postleitzahlen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "6f6661d4.mp3": {
+  "text": "Bist du mit deiner Bank zufrieden?",
+  "voice": "f",
+  "heard": "bist du mit deiner Bank zufrieden.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -15327,6 +16552,15 @@
   "engine": "cb",
   "ok": true
  },
+ "71f0f1bd.mp3": {
+  "text": "Ich gehe am Samstag schwimmen.",
+  "voice": "f",
+  "heard": "Ich gehe am Samstag schwimmen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "71f968dd.mp3": {
   "text": "Wie lange dauert die Fahrt?",
   "voice": "m",
@@ -15387,6 +16621,15 @@
   "heard": "Wir möchten eine Wohnung mieten.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "72743919.mp3": {
+  "text": "Schließen Sie das Fenster.",
+  "voice": "f",
+  "heard": "Schließen Sie das Fenster.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -15465,11 +16708,15 @@
  "73041648.mp3": {
   "text": "die Suppe, die Suppen",
   "voice": "m",
-  "heard": "wie Suppe die Suppen.",
-  "score": 0.5,
+  "heard": "Die Suppe, die Suppen.",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "wie Suppe die Suppen.",
+   "score": 0.5
+  },
+  "ok": true
  },
  "73059ac0.mp3": {
   "text": "Wie ist das Wetter heute?",
@@ -15574,6 +16821,15 @@
   "engine": "cb",
   "ok": false
  },
+ "739a3fb4.mp3": {
+  "text": "spielen",
+  "voice": "m",
+  "heard": "spielen.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "73b96e96.mp3": {
   "text": "Entschuldigung! Wir möchten bitte zahlen.",
   "voice": "m",
@@ -15667,6 +16923,15 @@
   },
   "ok": true
  },
+ "7471a465.mp3": {
+  "text": "Super, die sehen wir! Und du hörst das Spiel im Radio.",
+  "voice": "f",
+  "heard": "Super, die sehen wir, und du hörst das Spiel im Radio.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "74af4804.mp3": {
   "text": "Herr Nabil, was sind Sie von Beruf?",
   "voice": "f",
@@ -15743,6 +17008,15 @@
   "text": "Super, danke! Wie sieht sie aus?",
   "voice": "m",
   "heard": "Super, danke, wie sieht sie aus?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "752477e5.mp3": {
+  "text": "die Angst",
+  "voice": "m",
+  "heard": "die Angst.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -15992,6 +17266,15 @@
    "heard": "Der Käse. Ust.",
    "score": 0.5
   },
+  "ok": true
+ },
+ "7623e58d.mp3": {
+  "text": "Mein Speicher ist voll.",
+  "voice": "m",
+  "heard": "Mein Speicher ist voll.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
   "ok": true
  },
  "762dc78a.mp3": {
@@ -16334,6 +17617,15 @@
   "engine": "cb",
   "ok": true
  },
+ "785e0217.mp3": {
+  "text": "die Zeitung, die Zeitungen",
+  "voice": "m",
+  "heard": "die Zeitung die Zeitungen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "78748a29.mp3": {
   "text": "Am Nachmittag kaufe ich ein.",
   "voice": "f",
@@ -16356,6 +17648,15 @@
   "text": "Entschuldigung, wen soll ich anrufen?",
   "voice": "m",
   "heard": "Entschuldigung, wen soll ich anrufen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "78985085.mp3": {
+  "text": "Kannst du am Wochenende meinen Hund nehmen? Ich bin bei meiner Mutter. Er frisst zweimal am Tag.",
+  "voice": "f",
+  "heard": "Kannst du am Wochenende meinen Hund nehmen? Ich bin bei meiner Mutter. Er frisst zweimal am Tag.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -16517,6 +17818,15 @@
   "engine": "cb",
   "ok": true
  },
+ "798572f2.mp3": {
+  "text": "schließen",
+  "voice": "m",
+  "heard": "Schließen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "79874fa1.mp3": {
   "text": "Arbeitest du in einem Büro? Nein, ich arbeite im Geschäft.",
   "voice": "m",
@@ -16586,6 +17896,15 @@
   "heard": "der Appetit.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "7a1870ff.mp3": {
+  "text": "Wofür ist dieser Knopf? Für das Licht.",
+  "voice": "m",
+  "heard": "wofür ist dieser Knopf für das Licht?",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -16850,6 +18169,15 @@
   "engine": "cb",
   "ok": true
  },
+ "7c70dda9.mp3": {
+  "text": "Weißt du, wo hier ein Tierarzt ist?",
+  "voice": "m",
+  "heard": "Weißt du, wo hier ein Tierarzt ist?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "7c7fe456.mp3": {
   "text": "Ja, ich habe einen Bruder und zwei Schwestern. Und du, Paul?",
   "voice": "f",
@@ -16988,6 +18316,15 @@
   "text": "Was hast du am Wochenende gemacht?",
   "voice": "m",
   "heard": "Was hast du am Wochenende gemacht?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "7db69d1d.mp3": {
+  "text": "Schwimmen finde ich langweilig. Aber ich fahre gern Rad.",
+  "voice": "m",
+  "heard": "Schwimmen finde ich langweilig, aber ich fahre gern Rad.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -17158,6 +18495,15 @@
   "engine": "cb",
   "ok": true
  },
+ "7e99dbe2.mp3": {
+  "text": "Weißt du, wo der Zoo ist?",
+  "voice": "f",
+  "heard": "Weißt du wo der Zoo ist?",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "7e9a839f.mp3": {
   "text": "Der Stuhl ist aus Plastik.",
   "voice": "f",
@@ -17234,6 +18580,15 @@
   "text": "Wann ist die Prüfung?",
   "voice": "m",
   "heard": "Wann ist die Prüfung?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "7f155360.mp3": {
+  "text": "Hast du die Telefonnummer?",
+  "voice": "f",
+  "heard": "Hast du die Telefonnummer?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -17423,6 +18778,15 @@
   "text": "geradeaus",
   "voice": "m",
   "heard": "geradeaus.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "80cd6a4e.mp3": {
+  "text": "Darf ich kurz dein Handy benutzen? Natürlich.",
+  "voice": "m",
+  "heard": "darf ich kurz dein Handy benutzen? Natürlich.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -17741,6 +19105,15 @@
   "engine": "cb",
   "ok": true
  },
+ "8366ca44.mp3": {
+  "text": "Am Samstag gehe ich mit meinen Freunden tanzen.",
+  "voice": "m",
+  "heard": "Am Samstag gehe ich mit meinen Freunden tanzen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "8378fa5b.mp3": {
   "text": "Und deine Schwestern?",
   "voice": "m",
@@ -17960,6 +19333,15 @@
   "engine": "cb",
   "ok": true
  },
+ "852e8701.mp3": {
+  "text": "Ich lerne Deutsch für meine Arbeit.",
+  "voice": "m",
+  "heard": "Ich lerne Deutsch für meine Arbeit.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "853437e2.mp3": {
   "text": "Nein, auf dem Tisch liegt nur mein Handy.",
   "voice": "m",
@@ -17967,6 +19349,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "854c3c68.mp3": {
+  "text": "Der Film beginnt um Viertel nach acht.",
+  "voice": "f",
+  "heard": "Der Film beginnt um viertel nach acht.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Der Film beginnt um vierte nach acht.",
+   "score": 0.67
+  },
   "ok": true
  },
  "8552ec26.mp3": {
@@ -17978,10 +19373,28 @@
   "engine": "cb",
   "ok": true
  },
+ "8573629a.mp3": {
+  "text": "Hallo Lea, hier ist Omar. Ich kann am Sonntag leider nicht Rad fahren. Gehen wir am Samstag schwimmen?",
+  "voice": "m",
+  "heard": "Hallo Lea. Hier ist Oma. Ich kann am Sonntag leider nicht Rad fahren. Gehen wir am Samstag schwimmen.",
+  "score": 0.89,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "85778f1e.mp3": {
   "text": "Der Arzt arbeitet im Krankenhaus.",
   "voice": "f",
   "heard": "Der Arzt arbeitet im Krankenhaus.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "857a2e90.mp3": {
+  "text": "der Zoo, die Zoos",
+  "voice": "m",
+  "heard": "der Zoo die Zoos.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -18036,6 +19449,15 @@
   },
   "ok": true
  },
+ "86357a62.mp3": {
+  "text": "Ja, am Mittwoch und am Samstag. Und du? Was ist dein Hobby?",
+  "voice": "m",
+  "heard": "Ja, am Mittwoch und am Samstag und du, was ist dein Hobby?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "863ee914.mp3": {
   "text": "glücklich – unglücklich",
   "voice": "m",
@@ -18063,6 +19485,19 @@
   "engine": "cb",
   "ok": true
  },
+ "86619f02.mp3": {
+  "text": "Er liest gerade einen Krimi.",
+  "voice": "f",
+  "heard": "Er liest gerade einen Krimi.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "er liest gerade einen Klippi.",
+   "score": 0.6
+  },
+  "ok": true
+ },
  "86691f7c.mp3": {
   "text": "erfahren – die Erfahrung",
   "voice": "m",
@@ -18078,6 +19513,24 @@
   "heard": "und am Sonntag.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "867beb6b.mp3": {
+  "text": "selten",
+  "voice": "m",
+  "heard": "selten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "869972f0.mp3": {
+  "text": "Sport mache ich nicht so gern. Ich lese lieber, und manchmal male ich.",
+  "voice": "f",
+  "heard": "Sport mache ich nicht so gern, ich lese lieber und manchmal male ich.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -18152,6 +19605,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "8727440e.mp3": {
+  "text": "Lea tanzt sehr gern.",
+  "voice": "f",
+  "heard": "Leah tanzt sehr gern.",
+  "score": 0.5,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "872f8d8c.mp3": {
   "text": "Mein Vater ist sehr nett.",
@@ -18233,6 +19695,15 @@
   "engine": "cb",
   "ok": false
  },
+ "87ed4445.mp3": {
+  "text": "das Programm, die Programme",
+  "voice": "m",
+  "heard": "das Programm die Programme.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "87f7b74d.mp3": {
   "text": "Schickst du oft Pakete?",
   "voice": "m",
@@ -18301,6 +19772,15 @@
   "heard": "Wir haben keinen Reis mehr.",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "884a4290.mp3": {
+  "text": "Achtung, eine Information für unsere Kunden: Heute gibt es im dritten Stock alle Bücher zum halben Preis.",
+  "voice": "m",
+  "heard": "Achtung, eine Information für unsere Kunden, heute gibt es im dritten Stock alle Bücher zum halben Preis.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -18613,12 +20093,30 @@
   "engine": "cb",
   "ok": true
  },
+ "8aa4c1f5.mp3": {
+  "text": "das Radio, die Radios",
+  "voice": "m",
+  "heard": "das Radio, die Radios.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "8ac0bf00.mp3": {
   "text": "hängen",
   "voice": "m",
   "heard": "hängen.",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "8acbe031.mp3": {
+  "text": "die E-Mail, die E-Mails",
+  "voice": "m",
+  "heard": "die E-Mail, die E-Mails",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -19053,6 +20551,19 @@
   "engine": "cb",
   "ok": true
  },
+ "8dc55df0.mp3": {
+  "text": "Lieblings-",
+  "voice": "m",
+  "heard": "Lieblings",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Lieblings-Aber-Male-Schuhe-Finder-Unterketzen",
+   "score": 0
+  },
+  "ok": true
+ },
  "8dc669fe.mp3": {
   "text": "Ich hoffe, du kommst am Samstag.",
   "voice": "m",
@@ -19120,6 +20631,15 @@
   "engine": "cb",
   "ok": true
  },
+ "8eaae5e0.mp3": {
+  "text": "Am Dienstag nach dem Kurs. In der Bibliothek?",
+  "voice": "m",
+  "heard": "am Dienstag nach dem Kurs in der Bibliothek",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "8ecd9b2c.mp3": {
   "text": "Am Mittwoch habe ich Zeit.",
   "voice": "f",
@@ -19156,6 +20676,15 @@
   "engine": "cb",
   "ok": true
  },
+ "8f52dd96.mp3": {
+  "text": "Bin im Supermarkt, zurück um fünf.",
+  "voice": "m",
+  "heard": "Bin im Supermarkt zurück um fünf.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "8f54bf6e.mp3": {
   "text": "die Tablette, die Tabletten",
   "voice": "m",
@@ -19172,6 +20701,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "8f5e6d7a.mp3": {
+  "text": "Bring bitte etwas zu essen und Wasser mit!",
+  "voice": "m",
+  "heard": "Bring bitte etwas zu essen und Wasser mit.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ring bitte etwas zu essen und Wasser mit.",
+   "score": 0.75
+  },
   "ok": true
  },
  "8f67ab2a.mp3": {
@@ -19237,6 +20779,24 @@
   "engine": "cb",
   "ok": true
  },
+ "90155190.mp3": {
+  "text": "Gieß bitte die Blumen. Ja, mache ich.",
+  "voice": "m",
+  "heard": "Dies bitte die Blumen. Ja, mache ich.",
+  "score": 0.71,
+  "take": 1,
+  "engine": "cb",
+  "ok": false
+ },
+ "901a5554.mp3": {
+  "text": "Spielen wir Fußball? Gern, nach dem Kurs!",
+  "voice": "m",
+  "heard": "Spielen wir Fußball, gern, nach dem Kurs.",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "901b0271.mp3": {
   "text": "Ich sitze auf dem Stuhl.",
   "voice": "m",
@@ -19252,6 +20812,15 @@
   "heard": "Mein Bruder ist älter als ich.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "90277fdd.mp3": {
+  "text": "Natürlich. Wie heißt sie?",
+  "voice": "m",
+  "heard": "Natürlich, wie heißt sie?",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -19331,6 +20900,15 @@
   "engine": "cb",
   "ok": true
  },
+ "90a7c53c.mp3": {
+  "text": "Am Sonntag gehen wir in den Wald.",
+  "voice": "f",
+  "heard": "Am Sonntag gehen wir in den Wald.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "90d16d0b.mp3": {
   "text": "A, E, I, O, U",
   "voice": "m",
@@ -19353,6 +20931,15 @@
   "text": "Was kaufen wir für das Abendessen? Fisch?",
   "voice": "m",
   "heard": "Was kaufen wir für das Abendessen, Fisch?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "910388cf.mp3": {
+  "text": "Wofür brauchst du das Geld?",
+  "voice": "f",
+  "heard": "Wofür brauchst du das Geld?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -19802,6 +21389,15 @@
   },
   "ok": true
  },
+ "950bbc53.mp3": {
+  "text": "Wollen wir zusammen Rad fahren?",
+  "voice": "m",
+  "heard": "Wollen wir zusammen Rad fahren?",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "951a21f7.mp3": {
   "text": "die Leute",
   "voice": "m",
@@ -19976,6 +21572,15 @@
   "engine": "cb",
   "ok": true
  },
+ "966c64f5.mp3": {
+  "text": "Ich spiele gern Fußball. Und ich lese viel.",
+  "voice": "m",
+  "heard": "Ich spiele gern Fußball und ich lese viel.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "96829f37.mp3": {
   "text": "die Tochter, die Töchter",
   "voice": "m",
@@ -20003,10 +21608,28 @@
   "engine": "cb",
   "ok": true
  },
+ "96b34d62.mp3": {
+  "text": "Hast du am Sonntag Zeit? Wir können zusammen Rad fahren.",
+  "voice": "f",
+  "heard": "Hast du am Sonntagzeit? Wir können zusammen Rad fahren.",
+  "score": 0.7,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "96cd8b5e.mp3": {
   "text": "Ja, das ist meine Familie.",
   "voice": "m",
   "heard": "Ja, das ist meine Familie.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "96d11f34.mp3": {
+  "text": "Im Sommer essen wir draußen.",
+  "voice": "f",
+  "heard": "Im Sommer essen wir draußen.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -20018,6 +21641,15 @@
   "heard": "Wiederholen",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "97014f26.mp3": {
+  "text": "Kannst du die Katze füttern?",
+  "voice": "f",
+  "heard": "Kannst du die Katze füttern?",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -20070,6 +21702,15 @@
   "engine": "cb",
   "ok": true
  },
+ "97483d4b.mp3": {
+  "text": "Im Sommer musst du die Blumen jeden Tag gießen, im Winter nur einmal pro Woche.",
+  "voice": "m",
+  "heard": "Im Sommer musst du die Blumen jeden Tag gießen, im Winter nur einmal pro Woche.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "9765db32.mp3": {
   "text": "gefallen",
   "voice": "m",
@@ -20081,6 +21722,15 @@
    "heard": "Der Fallen. Der Falle.",
    "score": 0
   },
+  "ok": true
+ },
+ "9774b226.mp3": {
+  "text": "Erwachsene zahlen zehn Euro.",
+  "voice": "f",
+  "heard": "Erwachsene zahlen 10 Euro.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "977de9b8.mp3": {
@@ -20159,6 +21809,15 @@
   "engine": "cb",
   "ok": true
  },
+ "982d25f9.mp3": {
+  "text": "Der Fernseher ist kaputt.",
+  "voice": "f",
+  "heard": "der Fernseher ist kaputt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "9858f955.mp3": {
   "text": "Ich arbeite von acht bis fünf.",
   "voice": "m",
@@ -20214,6 +21873,15 @@
   "heard": "wie alt bist du?",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "98a8d05c.mp3": {
+  "text": "Ja, auf der Webseite. Klick einfach auf „Termin buchen“.",
+  "voice": "m",
+  "heard": "Ja, auf der Webseite. Klick einfach auf Termin buchen.",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -20432,6 +22100,15 @@
   "engine": "cb",
   "ok": true
  },
+ "9ab2e54d.mp3": {
+  "text": "Um Viertel nach acht kommt ein Krimi.",
+  "voice": "m",
+  "heard": "Um Viertel nach Acht kommt ein Krimi.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "9ab544e2.mp3": {
   "text": "Im Herbst ist es windig.",
   "voice": "m",
@@ -20484,6 +22161,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "9b04cfc4.mp3": {
+  "text": "die Freizeit",
+  "voice": "m",
+  "heard": "Die Freizeit",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "die Freizeit, die Freizeit.",
+   "score": 0
+  },
   "ok": true
  },
  "9b07020e.mp3": {
@@ -20556,11 +22246,15 @@
  "9b65bf84.mp3": {
   "text": "Die Haltestelle ist da vorne.",
   "voice": "m",
-  "heard": "Die Haltestelle ist da vorne, ervor.",
-  "score": 0.8,
+  "heard": "Die Haltestelle ist da vorne.",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "Die Haltestelle ist da vorne, ervor.",
+   "score": 0.8
+  },
+  "ok": true
  },
  "9b787cc9.mp3": {
   "text": "Nein, leider nicht. Hier sind fünfzehn Euro.",
@@ -20579,6 +22273,15 @@
   "take": 0,
   "engine": "cb",
   "ok": false
+ },
+ "9b8c15e2.mp3": {
+  "text": "Ich habe mein Passwort vergessen.",
+  "voice": "m",
+  "heard": "Ich habe mein Passwort vergessen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "9b91fda0.mp3": {
   "text": "Ich frühstücke um sieben Uhr.",
@@ -20605,11 +22308,15 @@
  "9bb0f4e6.mp3": {
   "text": "der Urlaub",
   "voice": "m",
-  "heard": "der Urlaub pass aber.",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "Der Urlaub.",
+  "score": 1,
+  "take": 2,
+  "engine": "piper",
+  "cb": {
+   "heard": "der Urlaub pass aber.",
+   "score": 0
+  },
+  "ok": true
  },
  "9bb8b87c.mp3": {
   "text": "der Müll",
@@ -20743,6 +22450,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "9cc016ef.mp3": {
+  "text": "Ich sehe am Abend fern.",
+  "voice": "f",
+  "heard": "Ich sehe am Abend fern.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ich sehe ihr am Abend fern.",
+   "score": 0.8
+  },
   "ok": true
  },
  "9cd06375.mp3": {
@@ -21122,6 +22842,15 @@
   "engine": "cb",
   "ok": true
  },
+ "9f44d3b1.mp3": {
+  "text": "Um neun. Wir treffen uns am Bahnhof.",
+  "voice": "f",
+  "heard": "Um neun. Wir treffen uns am Bahnhof.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "9f8737da.mp3": {
   "text": "siebzehn, achtzehn, neunzehn",
   "voice": "m",
@@ -21243,6 +22972,19 @@
   "engine": "cb",
   "ok": true
  },
+ "a0067040.mp3": {
+  "text": "die Kuh, die Kühe",
+  "voice": "m",
+  "heard": "die Kuh, die Kühe.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "wie cool die Kühe.",
+   "score": 0
+  },
+  "ok": true
+ },
  "a00b93a0.mp3": {
   "text": "Was möchtest du trinken? Kaffee oder Tee?",
   "voice": "f",
@@ -21288,6 +23030,15 @@
   "engine": "cb",
   "ok": true
  },
+ "a02c161c.mp3": {
+  "text": "das Fernsehen",
+  "voice": "m",
+  "heard": "das Fernsehen.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "a0561d3a.mp3": {
   "text": "das Salz",
   "voice": "m",
@@ -21324,6 +23075,15 @@
   "engine": "cb",
   "ok": true
  },
+ "a07d04b3.mp3": {
+  "text": "Das Konzert beginnt um acht.",
+  "voice": "f",
+  "heard": "Das Konzert beginnt um 8.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "a08e27db.mp3": {
   "text": "das Auto, die Autos",
   "voice": "m",
@@ -21337,6 +23097,15 @@
   "text": "Ich stehe um halb sieben auf. Dann frühstücke ich. Um acht fängt meine Arbeit an.",
   "voice": "m",
   "heard": "Ich stehe um halb sieben auf, dann frühstücke ich, um acht fängt meine Arbeit an.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "a0bd8a3e.mp3": {
+  "text": "Wie lange bist du jeden Tag im Internet? Ungefähr eine Stunde.",
+  "voice": "m",
+  "heard": "Wie lange bist du jeden Tag im Internet, ungefähr eine Stunde?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -21449,6 +23218,15 @@
   "text": "Ich trinke lieber Tee.",
   "voice": "m",
   "heard": "Ich trinke lieber Tee.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "a16fa20e.mp3": {
+  "text": "Hast du ein Haustier?",
+  "voice": "f",
+  "heard": "Hast du ein Haustier?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -21591,6 +23369,15 @@
    "heard": "nach der Stade kommen.",
    "score": 0
   },
+  "ok": true
+ },
+ "a26797a1.mp3": {
+  "text": "Du kannst den Termin auch online machen. Geh auf die Webseite, klick auf „Termine“ und dann auf „Neuer Termin“.",
+  "voice": "f",
+  "heard": "Du kannst den Termin auch online machen. Geh auf die Webseite, klick auf Termine und dann auf neuer Termin.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
   "ok": true
  },
  "a29e2429.mp3": {
@@ -21800,6 +23587,19 @@
   "engine": "cb",
   "ok": true
  },
+ "a3a95436.mp3": {
+  "text": "Bring bitte etwas zu essen mit!",
+  "voice": "m",
+  "heard": "Bring bitte etwas zu essen mit.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ring bitte etwas zu essen mit.",
+   "score": 0.67
+  },
+  "ok": true
+ },
  "a3c6d43d.mp3": {
   "text": "Für dieses Medikament brauchen Sie ein Rezept. Gehen Sie bitte zuerst zum Arzt.",
   "voice": "m",
@@ -21921,6 +23721,15 @@
   "engine": "cb",
   "ok": true
  },
+ "a4531551.mp3": {
+  "text": "Liebe Besucher, der Zoo schließt heute schon um sechzehn Uhr. Die Tiere bekommen um fünfzehn Uhr ihr Essen.",
+  "voice": "m",
+  "heard": "Liebe Besucher, der so schließt heute schon um 16 Uhr, die Tiere bekommen um 15 Uhr ihr Essen.",
+  "score": 0.88,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "a47d47e4.mp3": {
   "text": "das Wartezimmer, die Wartezimmer",
   "voice": "m",
@@ -22017,6 +23826,15 @@
    "heard": "die Bäckersei, die Bäckerseien.",
    "score": 0
   },
+  "ok": true
+ },
+ "a574bdf1.mp3": {
+  "text": "Radio Elbe, die Nachrichten um zwölf Uhr. Das Stadtfest am Wochenende beginnt schon am Freitag um achtzehn Uhr.",
+  "voice": "f",
+  "heard": "Radio Elbe, die Nachrichten um 12 Uhr, das Stadtfest am Wochenende beginnt schon am Freitag um 18 Uhr.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "a58441a2.mp3": {
@@ -22274,6 +24092,15 @@
   "engine": "cb",
   "ok": true
  },
+ "a6c31534.mp3": {
+  "text": "Im Wartezimmer liegen Zeitschriften.",
+  "voice": "f",
+  "heard": "Im Wartezimmer liegen Zeitschriften.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "a6dd6b38.mp3": {
   "text": "Am liebsten esse ich Koshari mit meiner Familie.",
   "voice": "m",
@@ -22368,6 +24195,15 @@
   "engine": "cb",
   "ok": true
  },
+ "a770fe36.mp3": {
+  "text": "Ich spiele einmal pro Woche Fußball.",
+  "voice": "m",
+  "heard": "Ich spiele einmal pro Woche Fußball.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "a7727ea3.mp3": {
   "text": "Gern! Aber zuerst fahre ich nach Hause.",
   "voice": "f",
@@ -22390,6 +24226,15 @@
   "text": "Leider habe ich am Samstag keine Zeit. Meine Schwester heiratet.",
   "voice": "m",
   "heard": "Leider habe ich am Samstag keine Zeit, meine Schwester heiratet.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "a7959000.mp3": {
+  "text": "Am Sonntag gehe ich wandern. Wer kommt mit?",
+  "voice": "f",
+  "heard": "Am Sonntag gehe ich wandern. Wer kommt mit?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -22434,11 +24279,15 @@
  "a7db8556.mp3": {
   "text": "als",
   "voice": "m",
-  "heard": "als als",
-  "score": 0,
+  "heard": "Als",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "als als",
+   "score": 0
+  },
+  "ok": true
  },
  "a7e77598.mp3": {
   "text": "drucken",
@@ -22750,6 +24599,24 @@
   "engine": "cb",
   "ok": true
  },
+ "a9d3a58a.mp3": {
+  "text": "Mein Lieblingsfilm ist eine Komödie.",
+  "voice": "m",
+  "heard": "Mein Lieblingsfilm ist eine Komödie.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "a9e0f5d8.mp3": {
+  "text": "Ich laufe jeden Morgen.",
+  "voice": "f",
+  "heard": "Ich laufe jeden Morgen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "a9f7f6b4.mp3": {
   "text": "der Blick",
   "voice": "m",
@@ -22777,6 +24644,15 @@
   "engine": "cb",
   "ok": true
  },
+ "aa2dd505.mp3": {
+  "text": "Ich sehe am Abend oft fern.",
+  "voice": "m",
+  "heard": "Ich sehe am Abend oft fern.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "aa39bf8f.mp3": {
   "text": "bekannt",
   "voice": "m",
@@ -22784,6 +24660,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "aa3ac153.mp3": {
+  "text": "Fährst du gern Rad?",
+  "voice": "f",
+  "heard": "Fährst du gern Rad.",
+  "score": 1,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "Fährst du gern rat?",
+   "score": 0.5
+  },
   "ok": true
  },
  "aa40de6b.mp3": {
@@ -22880,6 +24769,15 @@
   "engine": "cb",
   "ok": true
  },
+ "aafcf826.mp3": {
+  "text": "Die Werbung ist zu lang.",
+  "voice": "f",
+  "heard": "Die Werbung ist zu lang.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "aaff88f2.mp3": {
   "text": "Morgen besichtigen wir das Museum.",
   "voice": "f",
@@ -22943,6 +24841,19 @@
   "engine": "cb",
   "ok": true
  },
+ "ab7b171e.mp3": {
+  "text": "gerade",
+  "voice": "m",
+  "heard": "gerade.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "der Rade, abgeraden.",
+   "score": 0
+  },
+  "ok": true
+ },
  "ab7fb8c6.mp3": {
   "text": "oben",
   "voice": "m",
@@ -22978,6 +24889,15 @@
   "text": "Ist Ihr Sohn schon in der Schule?",
   "voice": "f",
   "heard": "Ist Ihr Sohn schon in der Schule?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "abc7f6bd.mp3": {
+  "text": "Was für Musik hörst du?",
+  "voice": "m",
+  "heard": "Was für Musik hörst du?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -23041,6 +24961,15 @@
   "text": "Zum Frühstück esse ich zwei Brötchen.",
   "voice": "f",
   "heard": "Zum Frühstück esse ich zwei Brötchen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "ac5ead08.mp3": {
+  "text": "Der Eintritt kostet vier Euro.",
+  "voice": "f",
+  "heard": "Der Eintritt kostet 4 Euro.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -23314,6 +25243,15 @@
   "engine": "cb",
   "ok": false
  },
+ "ae5ce650.mp3": {
+  "text": "Ich gehe selten ins Theater.",
+  "voice": "f",
+  "heard": "Ich gehe selten ins Theater.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "ae706e8f.mp3": {
   "text": "der Ausländer, die Ausländer",
   "voice": "m",
@@ -23431,6 +25369,15 @@
   "engine": "cb",
   "ok": true
  },
+ "af2f23d3.mp3": {
+  "text": "Ich habe mein Passwort vergessen.",
+  "voice": "f",
+  "heard": "Ich habe mein Passwort vergessen.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "af38cf25.mp3": {
   "text": "Rauchen ist verboten.",
   "voice": "m",
@@ -23471,6 +25418,15 @@
   "text": "Die Firma sucht einen Fahrer.",
   "voice": "f",
   "heard": "Die Firma sucht einen Fahrer.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "af946b59.mp3": {
+  "text": "Gern! Gute Reise!",
+  "voice": "m",
+  "heard": "gern. Gute Reise.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -23521,6 +25477,15 @@
   "engine": "cb",
   "ok": true
  },
+ "afd24421.mp3": {
+  "text": "Für Fragen zu Ihrem Konto drücken Sie die Eins.",
+  "voice": "m",
+  "heard": "Für Fragen zu Ihrem Konto drücken Sie die Eins.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "afecae1f.mp3": {
   "text": "Das ist mein Vater, und das ist meine Mutter.",
   "voice": "m",
@@ -23541,6 +25506,15 @@
    "heard": "Ja, ja.",
    "score": 0
   },
+  "ok": true
+ },
+ "b026a2c7.mp3": {
+  "text": "Ich habe eine Katze. Sie ist zwei Jahre alt.",
+  "voice": "m",
+  "heard": "Ich habe eine Katze. Sie ist zwei Jahre alt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "b03a6b41.mp3": {
@@ -23677,6 +25651,15 @@
   "engine": "cb",
   "ok": true
  },
+ "b108317f.mp3": {
+  "text": "Ich schreibe dir eine E-Mail.",
+  "voice": "f",
+  "heard": "Ich schreibe dir eine E-Mail.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "b1107a91.mp3": {
   "text": "Wir ziehen im Mai um.",
   "voice": "f",
@@ -23703,6 +25686,19 @@
   "take": 1,
   "engine": "cb",
   "ok": true
+ },
+ "b13dcde0.mp3": {
+  "text": "Ich höre im Auto Radio.",
+  "voice": "f",
+  "heard": "Ich höre im Arthur Radio.",
+  "score": 0.6,
+  "take": 2,
+  "engine": "piper",
+  "cb": {
+   "heard": "Ich höre im Autoradio.",
+   "score": 0.4
+  },
+  "ok": false
  },
  "b18eaea2.mp3": {
   "text": "interessieren",
@@ -23803,6 +25799,15 @@
   "engine": "cb",
   "ok": true
  },
+ "b1f74b51.mp3": {
+  "text": "Bitte warten Sie. Der nächste freie Mitarbeiter ist gleich für Sie da.",
+  "voice": "m",
+  "heard": "Bitte warten Sie, der nächste freie Mitarbeiter ist gleich für Sie da.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "b2138cdd.mp3": {
   "text": "mitkommen",
   "voice": "m",
@@ -23816,10 +25821,28 @@
   },
   "ok": true
  },
+ "b22878e2.mp3": {
+  "text": "der Hund, die Hunde",
+  "voice": "m",
+  "heard": "der Hund die Hunde.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "b22a7ef2.mp3": {
   "text": "Meine Wohnung ist klein.",
   "voice": "f",
   "heard": "Meine Wohnung ist klein.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "b2318dbd.mp3": {
+  "text": "Interessierst du dich für Fußball?",
+  "voice": "m",
+  "heard": "Interessierst du dich für Fußball?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -23874,6 +25897,15 @@
   "text": "Danke, gut.",
   "voice": "f",
   "heard": "Danke, gut.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "b311e609.mp3": {
+  "text": "Der Pullover ist leider rot, nicht grün.",
+  "voice": "m",
+  "heard": "Der Pullover ist leider rot, nicht grün.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -23976,6 +26008,15 @@
    "score": 0
   },
   "ok": true
+ },
+ "b3ca1ae8.mp3": {
+  "text": "ich habe einen Pullover bestellt, Bestellnummer vier acht zwei eins drei.",
+  "voice": "m",
+  "heard": "Ich habe einen Pullover bestellt, Bestellnummer 48213.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": false
  },
  "b3cfb5d8.mp3": {
   "text": "Ab Februar habe ich einen Deutschkurs.",
@@ -24094,6 +26135,15 @@
   "engine": "cb",
   "ok": true
  },
+ "b45ab256.mp3": {
+  "text": "das Buch, die Bücher",
+  "voice": "m",
+  "heard": "Das Buch Die Bücher",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "b49f536b.mp3": {
   "text": "Montag, also der erste Tag in der Woche.",
   "voice": "m",
@@ -24139,6 +26189,15 @@
   "engine": "cb",
   "ok": true
  },
+ "b4e746fc.mp3": {
+  "text": "Kennst du einen guten Kinderarzt hier?",
+  "voice": "f",
+  "heard": "Kennst du einen guten Kinderarzt hier?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "b4e7a4f4.mp3": {
   "text": "Vielen Dank! Auf Wiedersehen!",
   "voice": "m",
@@ -24172,6 +26231,15 @@
    "heard": "halb Asgard, wie der Arbeiter.",
    "score": 0
   },
+  "ok": true
+ },
+ "b51da7f9.mp3": {
+  "text": "Was machst du in deiner Freizeit?",
+  "voice": "m",
+  "heard": "Was machst du in deiner Freizeit?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "b5257e8e.mp3": {
@@ -24268,6 +26336,24 @@
   "engine": "cb",
   "ok": true
  },
+ "b62c2e58.mp3": {
+  "text": "Kennst du einen guten Arzt?",
+  "voice": "m",
+  "heard": "Kennst du einen guten Arzt?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "b6364876.mp3": {
+  "text": "Ich mag Katzen.",
+  "voice": "m",
+  "heard": "Ich mag Katzen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "b65aa7a9.mp3": {
   "text": "Er ist dreiundzwanzig Jahre alt.",
   "voice": "m",
@@ -24299,6 +26385,15 @@
   "text": "die Karte, die Karten",
   "voice": "m",
   "heard": "die Karte, die Karten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "b68368db.mp3": {
+  "text": "Ich fotografiere gern Blumen.",
+  "voice": "f",
+  "heard": "Ich fotografiere gern Blumen.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -24527,11 +26622,15 @@
  "b81642b5.mp3": {
   "text": "Kann ich bitte einen Kuli haben? Ja, natürlich.",
   "voice": "m",
-  "heard": "Kann ich bitte einen Cooley haben? Ja, natürlich.",
-  "score": 0.75,
-  "take": 1,
-  "engine": "cb",
-  "ok": false
+  "heard": "Kann ich bitte einen Kuli haben? Ja, natürlich.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Kann ich bitte einen Cooley haben? Ja, natürlich.",
+   "score": 0.75
+  },
+  "ok": true
  },
  "b83cdcb9.mp3": {
   "text": "Ihre neue Karte kommt in zehn Tagen per Post. Die PIN kommt in einem anderen Brief.",
@@ -24569,6 +26668,15 @@
   "engine": "cb",
   "ok": true
  },
+ "b89803b0.mp3": {
+  "text": "Weißt du noch? Im Sommer waren wir zusammen im Zoo.",
+  "voice": "m",
+  "heard": "Weißt du noch, im Sommer waren wir zusammen im Zoo.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "b8cb0cee.mp3": {
   "text": "Das Bett steht links an der Wand.",
   "voice": "m",
@@ -24584,6 +26692,15 @@
   "heard": "Was können Sie empfehlen?",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "b8d6c313.mp3": {
+  "text": "Was kommt im anderen Programm?",
+  "voice": "f",
+  "heard": "Was kommt im anderen Programm?",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -24775,12 +26892,39 @@
   "engine": "cb",
   "ok": true
  },
+ "b9f77055.mp3": {
+  "text": "Ja, gern! Gute Idee!",
+  "voice": "m",
+  "heard": "Ja, gern, gute Idee!",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "ba182465.mp3": {
   "text": "der Schlüssel, die Schlüssel",
   "voice": "m",
   "heard": "der Schlüssel die Schlüssel.",
   "score": 1,
   "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
+ "ba32c7e8.mp3": {
+  "text": "Die Milch ist bis Freitag haltbar.",
+  "voice": "f",
+  "heard": "Die Milch ist bis Freitag haltbar.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "ba3df2a1.mp3": {
+  "text": "Und jetzt das Wetter: Heute bleibt es trocken, am Abend kommt Regen. Morgen wird es sonnig.",
+  "voice": "m",
+  "heard": "Und jetzt das Wetter, heute bleibt es trocken, am Abend kommt Regen, morgen wird es sonnig.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -24829,6 +26973,15 @@
   "engine": "cb",
   "ok": true
  },
+ "ba760a8d.mp3": {
+  "text": "Gehst du oft ins Kino? Nein, nur einmal im Monat.",
+  "voice": "m",
+  "heard": "ist du oft ins Kino? Nein, nur einmal im Monat.",
+  "score": 0.8,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "ba83529c.mp3": {
   "text": "Gute Nacht!",
   "voice": "m",
@@ -24837,6 +26990,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "ba9abe19.mp3": {
+  "text": "Bin im Supermarkt, zurück um fünf.",
+  "voice": "f",
+  "heard": "im Supermarkt zurück um fünf.",
+  "score": 0.8,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "bab56ac0.mp3": {
   "text": "Danke. Unterschreiben Sie bitte hier. Und hier ist Ihre Meldebescheinigung.",
@@ -25268,6 +27430,15 @@
   "engine": "cb",
   "ok": true
  },
+ "bdc8f20f.mp3": {
+  "text": "Die Katze schläft auf dem Sofa.",
+  "voice": "f",
+  "heard": "Die Katze schläft auf dem Sofa.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "bde343c7.mp3": {
   "text": "wie",
   "voice": "m",
@@ -25285,6 +27456,24 @@
   "text": "Guten Tag! Bitte stellen Sie sich vor.",
   "voice": "f",
   "heard": "Guten Tag. Bitte stellen Sie sich vor.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "be0784dd.mp3": {
+  "text": "der Tierarzt, die Tierärzte",
+  "voice": "m",
+  "heard": "der Tierarzt die Tierärzte",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "be0d148e.mp3": {
+  "text": "Ich sehe gern Krimis.",
+  "voice": "m",
+  "heard": "Ich sehe gern Krimis.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -25312,6 +27501,15 @@
   "text": "Stimmt!",
   "voice": "m",
   "heard": "Stimmt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "be8520ee.mp3": {
+  "text": "Ich bestelle die Schuhe online.",
+  "voice": "f",
+  "heard": "Ich bestelle die Schuhe online.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -25366,6 +27564,15 @@
   "text": "Und jetzt das Wetter: Heute ist es im Norden bewölkt, im Süden scheint die Sonne. Es sind bis zu zwanzig Grad.",
   "voice": "f",
   "heard": "Und jetzt das Wetter. Heute ist es im Norden bewölkt. Im Süden scheint die Sonne. Es sind bis zu 20 Grad.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "bee43cbc.mp3": {
+  "text": "Hörst du gern Musik? Ja, am liebsten arabische Musik.",
+  "voice": "m",
+  "heard": "Hörst du gern Musik? Ja, am liebsten arabische Musik.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -25636,6 +27843,15 @@
   "engine": "cb",
   "ok": true
  },
+ "c0a4bd97.mp3": {
+  "text": "Na gut, einverstanden.",
+  "voice": "m",
+  "heard": "Na gut, einverstanden.",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "c0a4fbfc.mp3": {
   "text": "Ich habe in Kairo zwei Jahre in einem Restaurant gearbeitet.",
   "voice": "m",
@@ -25685,6 +27901,28 @@
   },
   "ok": false
  },
+ "c100dd8b.mp3": {
+  "text": "Wir haben einen kleinen Garten.",
+  "voice": "f",
+  "heard": "Wir haben einen kleinen Garten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c1107539.mp3": {
+  "text": "Er spielt in einem Verein.",
+  "voice": "f",
+  "heard": "Er spielt in einem Verein.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "spielt in einem Verein.",
+   "score": 0.8
+  },
+  "ok": true
+ },
  "c130f769.mp3": {
   "text": "Halt! Stopp!",
   "voice": "m",
@@ -25709,6 +27947,15 @@
   "heard": "Besuchen",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c17b3f90.mp3": {
+  "text": "Nein, ich habe kein Haustier.",
+  "voice": "m",
+  "heard": "Nein, ich habe kein Haustier.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -25846,6 +28093,15 @@
   },
   "ok": true
  },
+ "c23c7ec6.mp3": {
+  "text": "Fußball: Köln gewinnt drei zu eins.",
+  "voice": "m",
+  "heard": "Fußball, Köln gewinnt 3-1 zu Faust",
+  "score": 0.75,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "c24d66bc.mp3": {
   "text": "Am Samstag? Leider nicht. Ich arbeite.",
   "voice": "m",
@@ -25927,10 +28183,28 @@
   "engine": "cb",
   "ok": false
  },
+ "c29353c3.mp3": {
+  "text": "das Konzert, die Konzerte",
+  "voice": "m",
+  "heard": "das Konzert, die Konzerte",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "c2954bd4.mp3": {
   "text": "Die Zahlung ist per Karte möglich.",
   "voice": "f",
   "heard": "Die Zahlung ist per Karte möglich.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c2c0948a.mp3": {
+  "text": "Am Sonntag wandern wir.",
+  "voice": "f",
+  "heard": "Am Sonntag wandern wir.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -26054,6 +28328,15 @@
   "heard": "Mein Name ist Lang Peter Lang, woher kommen Sie?",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c379d9cf.mp3": {
+  "text": "klicken",
+  "voice": "m",
+  "heard": "klicken.",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -26192,6 +28475,15 @@
   "engine": "cb",
   "ok": true
  },
+ "c4642ff5.mp3": {
+  "text": "Serien finde ich langweilig.",
+  "voice": "m",
+  "heard": "Serien finde ich langweilig.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "c4758f12.mp3": {
   "text": "der Geburtstag, die Geburtstage",
   "voice": "m",
@@ -26279,6 +28571,15 @@
   "heard": "Ist dein Chef freundlich? Ja, er ist sehr freundlich.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c52d8a90.mp3": {
+  "text": "Weißt du noch? Im Sommer waren wir im Zoo.",
+  "voice": "m",
+  "heard": "Weißt du noch, im Sommer waren wir im Zoo.",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -26399,6 +28700,15 @@
   "engine": "cb",
   "ok": true
  },
+ "c5ea923e.mp3": {
+  "text": "Was ist dein Lieblingsessen?",
+  "voice": "f",
+  "heard": "Was ist dein Lieblingsessen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "c5f23d67.mp3": {
   "text": "Am Freitag um elf Uhr?",
   "voice": "m",
@@ -26439,6 +28749,15 @@
   "text": "Ja, das passt. Vielen Dank! Auf Wiederhören!",
   "voice": "f",
   "heard": "Ja, das passt. Vielen Dank. Auf Wiederhören.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c62c69ad.mp3": {
+  "text": "Ich habe Angst vor Hunden.",
+  "voice": "f",
+  "heard": "Ich habe Angst vor Hunden.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -26507,6 +28826,24 @@
   "engine": "cb",
   "ok": true
  },
+ "c7072ec7.mp3": {
+  "text": "Liebe Gäste, das Schwimmbad schließt in fünfzehn Minuten. Bitte verlassen Sie jetzt das Wasser.",
+  "voice": "f",
+  "heard": "Liebe Gäste, das Schwimmbad schließt in 15 Minuten. Bitte verlassen Sie jetzt das Wasser.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c71c52e3.mp3": {
+  "text": "Hallo, Herr Hassan! Sie wissen ja, ich fahre morgen in den Urlaub.",
+  "voice": "f",
+  "heard": "Hallo Herr Hassan, Sie wissen ja, ich fahre morgen in den Urlaub.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "c71d30ea.mp3": {
   "text": "Ich sehe einen Mann und eine Frau. Das sind zwei Personen. Sie sind am Bahnhof, am Schalter. Der Mann kauft eine Fahrkarte, und die Frau arbeitet am Schalter.",
   "voice": "m",
@@ -26540,6 +28877,24 @@
   "heard": "guten Tag Volkshochschule. Der Kurs beginnt nicht am Montag, sondern am Mittwoch um 18 Uhr in Raum 12.",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "c7703a62.mp3": {
+  "text": "Nachrichten finde ich wichtig.",
+  "voice": "m",
+  "heard": "Nachrichten finde ich wichtig.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c777e765.mp3": {
+  "text": "Die Sendung ist sehr interessant.",
+  "voice": "f",
+  "heard": "Die Sendung ist sehr interessant.",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -26579,12 +28934,30 @@
   "engine": "cb",
   "ok": true
  },
+ "c7dc739c.mp3": {
+  "text": "Willkommen bei der Stadtbank. Für Fragen zu Ihrem Konto drücken Sie die Eins. Für eine neue Karte drücken Sie die Zwei. Für alle anderen Fragen drücken Sie die Drei.",
+  "voice": "f",
+  "heard": "Willkommen bei der Stadtbank. Für Fragen zu Ihrem Konto drücken Sie die 1. Für eine neue Karte drücken Sie die 2. Für alle anderen Fragen drücken Sie die 3.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "c81b1828.mp3": {
   "text": "Der Zug fährt um neun Uhr zehn ab und kommt um neun Uhr dreißig an.",
   "voice": "m",
   "heard": "Der Zug fährt um 9 Uhr 10 ab und kommt um 9 Uhr 30 an.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c85220d9.mp3": {
+  "text": "Wir treffen uns um neun Uhr am Bahnhof.",
+  "voice": "m",
+  "heard": "Wir treffen uns um 9 Uhr am Bahnhof.",
+  "score": 1,
+  "take": 2,
   "engine": "cb",
   "ok": true
  },
@@ -26736,6 +29109,15 @@
   "engine": "cb",
   "ok": true
  },
+ "c9421923.mp3": {
+  "text": "Die Öffnungszeiten stehen auf der Webseite.",
+  "voice": "f",
+  "heard": "Die Öffnungszeiten stehen auf der Webseite.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "c9458c1d.mp3": {
   "text": "Was kosten die Äpfel?",
   "voice": "m",
@@ -26803,6 +29185,15 @@
   "text": "Ich bin im Kino.",
   "voice": "m",
   "heard": "Ich bin im Kino.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "c9d2a17b.mp3": {
+  "text": "Was für Musik hörst du? Am liebsten Popmusik.",
+  "voice": "m",
+  "heard": "Was für Musik hörst du am liebsten Popmusik?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -27224,6 +29615,15 @@
   "engine": "cb",
   "ok": true
  },
+ "cc4b1f66.mp3": {
+  "text": "Wählen Sie ein Passwort.",
+  "voice": "m",
+  "heard": "Wählen Sie ein Passwort.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "cc6e709c.mp3": {
   "text": "suchen",
   "voice": "m",
@@ -27313,6 +29713,15 @@
   "text": "Am Samstag? Leider nicht. Ich arbeite.",
   "voice": "f",
   "heard": "Am Samstag, leider nicht. Ich arbeite.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "cd13841e.mp3": {
+  "text": "Klicken Sie hier.",
+  "voice": "m",
+  "heard": "Klicken Sie hier.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -27537,6 +29946,15 @@
   "engine": "cb",
   "ok": true
  },
+ "ce7a2575.mp3": {
+  "text": "Tolle Fotos! Wo ist das?",
+  "voice": "m",
+  "heard": "Tolle Fotos. Wo ist das?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "ce80956b.mp3": {
   "text": "Wir fliegen um sechs Uhr ab.",
   "voice": "f",
@@ -27618,6 +30036,24 @@
   "engine": "cb",
   "ok": true
  },
+ "ced38986.mp3": {
+  "text": "die Lust",
+  "voice": "m",
+  "heard": "Die Lust!",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "cedb41b1.mp3": {
+  "text": "die Zeitschrift, die Zeitschriften",
+  "voice": "m",
+  "heard": "die Zeitschrift die Zeitschriften.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "cef0b144.mp3": {
   "text": "Na ja, ein bisschen schwer. Aber die Lehrerin ist super.",
   "voice": "f",
@@ -27662,6 +30098,15 @@
   },
   "ok": true
  },
+ "cf20a95b.mp3": {
+  "text": "das Foto, die Fotos",
+  "voice": "m",
+  "heard": "das Foto, die Fotos.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "cf3d47eb.mp3": {
   "text": "Mein Bruder ist lustig.",
   "voice": "m",
@@ -27693,6 +30138,24 @@
   "text": "der Antwortbogen, die Antwortbögen",
   "voice": "m",
   "heard": "der Antwortbogen die Antwortbögen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "cf788ed2.mp3": {
+  "text": "der Film, die Filme",
+  "voice": "m",
+  "heard": "Der Film Die Filme",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "cf9a7ddd.mp3": {
+  "text": "Lesen Sie den Text.",
+  "voice": "f",
+  "heard": "Lesen Sie den Text.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -27782,10 +30245,14 @@
  "d02067c8.mp3": {
   "text": "Ich hätte gern eine Brezel.",
   "voice": "m",
-  "heard": "Ich hätte gerne eine Präze.",
-  "score": 0.2,
+  "heard": "Ich hätte gerne eine Brezel.",
+  "score": 0.6,
   "take": 0,
-  "engine": "cb",
+  "engine": "piper",
+  "cb": {
+   "heard": "Ich hätte gerne eine Präze.",
+   "score": 0.2
+  },
   "ok": false
  },
  "d0246c8d.mp3": {
@@ -27950,6 +30417,15 @@
   "engine": "cb",
   "ok": true
  },
+ "d16e2882.mp3": {
+  "text": "Hast du Lust auf Kino?",
+  "voice": "f",
+  "heard": "Hast du Lust auf Kino?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "d173e0ad.mp3": {
   "text": "Weißt du, wann der Test ist?",
   "voice": "m",
@@ -27978,6 +30454,15 @@
   "heard": "die Straße, die Straßen.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "d1c20b4a.mp3": {
+  "text": "Hast du am Samstag Zeit? Wir können wandern gehen.",
+  "voice": "m",
+  "heard": "Hast du am Samstag Zeit? Wir können wandern gehen.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -28082,11 +30567,15 @@
  "d2daeb45.mp3": {
   "text": "deine Lea",
   "voice": "m",
-  "heard": "Beine Lea",
-  "score": 0,
-  "take": 0,
-  "engine": "cb",
-  "ok": false
+  "heard": "Deine Lea",
+  "score": 1,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "Beine Lea",
+   "score": 0
+  },
+  "ok": true
  },
  "d2e5824c.mp3": {
   "text": "Erwachsene zahlen zehn Euro, Kinder fünf.",
@@ -28191,6 +30680,19 @@
   "engine": "cb",
   "ok": false
  },
+ "d3aa8194.mp3": {
+  "text": "Was liest du gerade?",
+  "voice": "m",
+  "heard": "Was liest du gerade?",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Was liest du gerade? Aber näher scheute?",
+   "score": 0.25
+  },
+  "ok": true
+ },
  "d3b68995.mp3": {
   "text": "Achtung am Gleis fünf: Der Zug nach Köln fährt heute nicht von Gleis fünf, sondern von Gleis neun.",
   "voice": "f",
@@ -28271,6 +30773,15 @@
   "text": "Wie findest du den Kurs?",
   "voice": "m",
   "heard": "Wie findest du den Kurs?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "d435043d.mp3": {
+  "text": "Wir treffen uns am Bahnhof.",
+  "voice": "f",
+  "heard": "Wir treffen uns am Bahnhof.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -28377,6 +30888,15 @@
    "heard": "So sammeln.",
    "score": 0
   },
+  "ok": true
+ },
+ "d4d32d8c.mp3": {
+  "text": "Hallo Mona, du suchst doch einen Kindergarten. Meine Tochter geht in den Kindergarten am Park. Er ist super, und ich glaube, es gibt noch Plätze.",
+  "voice": "m",
+  "heard": "Hallo Mona, du suchst doch einen Kindergarten, meine Tochter geht in den Kindergarten am Park. Er ist super und ich glaube es gibt noch Plätze.",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
   "ok": true
  },
  "d4d6ef5a.mp3": {
@@ -28513,6 +31033,15 @@
   "engine": "cb",
   "ok": true
  },
+ "d56e0e2f.mp3": {
+  "text": "Meine Hobbys sind Fotografieren und Wandern.",
+  "voice": "f",
+  "heard": "Meine Hobbys sind Fotografieren und Wandern.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "d59f7c85.mp3": {
   "text": "unmöglich",
   "voice": "m",
@@ -28640,6 +31169,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "d6373024.mp3": {
+  "text": "Heute Abend um zwanzig Uhr fünfzehn: der Krimi „Tod am See“. Danach, um zweiundzwanzig Uhr, die Nachrichten.",
+  "voice": "f",
+  "heard": "Heute Abend um 20 Uhr 15 der Krimi Tod am See, danach um 22 Uhr die Nachrichten.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Heute Abend um 20 Uhr 15 der Klimi tot am See, danach um 22 Uhr die Nachrichten.",
+   "score": 0.71
+  },
   "ok": true
  },
  "d65f6994.mp3": {
@@ -28825,6 +31367,15 @@
   "engine": "cb",
   "ok": false
  },
+ "d7888c7f.mp3": {
+  "text": "Super, ich komme mit!",
+  "voice": "m",
+  "heard": "Super, ich komme mit.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "d7b72e05.mp3": {
   "text": "der Sport",
   "voice": "m",
@@ -28845,6 +31396,15 @@
    "heard": "Da riemen Hassan, und so kaffeem Hassan.",
    "score": 0
   },
+  "ok": true
+ },
+ "d7da06f1.mp3": {
+  "text": "Kann man online einen Termin machen?",
+  "voice": "f",
+  "heard": "Kann man online einen Termin machen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
   "ok": true
  },
  "d7e7dc8e.mp3": {
@@ -28959,6 +31519,15 @@
   },
   "ok": false
  },
+ "d87410b3.mp3": {
+  "text": "Bestätigen Sie Ihre E-Mail-Adresse.",
+  "voice": "m",
+  "heard": "bestätigen Sie Ihre E-Mail-Adresse.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
  "d879e9ce.mp3": {
   "text": "das Leder",
   "voice": "m",
@@ -29022,6 +31591,15 @@
   "engine": "cb",
   "ok": true
  },
+ "d8eaf0a4.mp3": {
+  "text": "Omar Said",
+  "voice": "m",
+  "heard": "OMARCED. OMARCED.",
+  "score": 0,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "d8eeb8a7.mp3": {
   "text": "Man darf keine laute Musik machen.",
   "voice": "m",
@@ -29052,6 +31630,19 @@
   "take": 1,
   "engine": "cb",
   "ok": false
+ },
+ "d8f27f55.mp3": {
+  "text": "die Musik",
+  "voice": "m",
+  "heard": "Die Musik.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Die Musik. Die Musik.",
+   "score": 0
+  },
+  "ok": true
  },
  "d8f66daa.mp3": {
   "text": "Ich bin morgen nicht erreichbar.",
@@ -29124,6 +31715,15 @@
   "text": "Ich esse gern Fisch und Reis. Und du?",
   "voice": "m",
   "heard": "Ich esse gern Fisch und Reis und du",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "d9e50e48.mp3": {
+  "text": "Öffnen Sie die E-Mail.",
+  "voice": "f",
+  "heard": "Öffnen Sie die E-Mail.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -29265,6 +31865,15 @@
   "heard": "Danke gut und Ihnen",
   "score": 1,
   "take": 1,
+  "engine": "cb",
+  "ok": true
+ },
+ "db8590d8.mp3": {
+  "text": "Ja, nach Spanien, oder?",
+  "voice": "m",
+  "heard": "Ja, nach Spanien, oder?",
+  "score": 1,
+  "take": 0,
   "engine": "cb",
   "ok": true
  },
@@ -29429,10 +32038,28 @@
   "engine": "cb",
   "ok": true
  },
+ "dc94b30e.mp3": {
+  "text": "die Pflanze, die Pflanzen",
+  "voice": "m",
+  "heard": "Die Pflanze, die Pflanzen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "dc96c59f.mp3": {
   "text": "Was ist dein Lieblingsgetränk?",
   "voice": "f",
   "heard": "Was ist dein Lieblingsgetränk?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "dcae75e9.mp3": {
+  "text": "Ich gieße die Pflanzen jeden Tag.",
+  "voice": "m",
+  "heard": "Ich gieße die Pflanzen jeden Tag.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -29469,6 +32096,15 @@
   },
   "ok": true
  },
+ "dce12e51.mp3": {
+  "text": "Wollen wir zusammen lernen?",
+  "voice": "f",
+  "heard": "Wollen wir zusammen lernen?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "dce4414e.mp3": {
   "text": "Ich habe viel gearbeitet.",
   "voice": "m",
@@ -29495,6 +32131,15 @@
   "take": 0,
   "engine": "cb",
   "ok": false
+ },
+ "dd1b938d.mp3": {
+  "text": "malen",
+  "voice": "m",
+  "heard": "Malen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "dd1c07a4.mp3": {
   "text": "Das Gewicht ist zwei Kilo.",
@@ -29527,6 +32172,15 @@
   "text": "anrufen",
   "voice": "m",
   "heard": "Anrufen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "dd44b4d8.mp3": {
+  "text": "Du weißt ja, ich habe einen Hund. Darf ich ihn mitbringen?",
+  "voice": "m",
+  "heard": "Du weißt ja, ich habe einen Hund, darf ich ihn mitbringen?",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -29590,10 +32244,28 @@
   },
   "ok": true
  },
+ "dda03a95.mp3": {
+  "text": "die Nachrichten",
+  "voice": "m",
+  "heard": "Die Nachrichten",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "ddc07a56.mp3": {
   "text": "Tschüss! Bis morgen!",
   "voice": "m",
   "heard": "Tschüss, bis morgen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "dde5c38b.mp3": {
+  "text": "Hören Sie die Durchsage.",
+  "voice": "f",
+  "heard": "Hören Sie die Durchsage.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -29752,6 +32424,15 @@
   "engine": "cb",
   "ok": true
  },
+ "dec26794.mp3": {
+  "text": "die Öffnungszeiten",
+  "voice": "m",
+  "heard": "die Öffnungszeiten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "dec35d0a.mp3": {
   "text": "die Tasche, die Taschen",
   "voice": "m",
@@ -29875,6 +32556,15 @@
    "heard": "Ich bin ein bisschen enttäuscht, der ich Zeugherd seint noch zu.",
    "score": 0
   },
+  "ok": true
+ },
+ "dfc80896.mp3": {
+  "text": "Klicken Sie auf „Weiter“.",
+  "voice": "m",
+  "heard": "Klicken Sie auf Weiter.",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
   "ok": true
  },
  "dfee06a9.mp3": {
@@ -30075,6 +32765,15 @@
   "engine": "cb",
   "ok": true
  },
+ "e1a3dd51.mp3": {
+  "text": "Das Buch ist sehr interessant.",
+  "voice": "f",
+  "heard": "Das Buch ist sehr interessant.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "e1c1b40c.mp3": {
   "text": "Das ist Mona. Ihr Bruder heißt Omar.",
   "voice": "m",
@@ -30201,6 +32900,15 @@
   "engine": "cb",
   "ok": true
  },
+ "e3134ee8.mp3": {
+  "text": "Hast du ein Haustier? Nein, aber ich möchte einen Hund.",
+  "voice": "m",
+  "heard": "Hast du ein Haustier? Nein, aber ich möchte einen Hund.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "e343782c.mp3": {
   "text": "erlauben",
   "voice": "m",
@@ -30304,6 +33012,15 @@
   "engine": "cb",
   "ok": false
  },
+ "e471e2de.mp3": {
+  "text": "Wie lange bist du jeden Tag im Internet? Ungefähr zwei Stunden.",
+  "voice": "m",
+  "heard": "wie lange bist du jeden Tag im Internet, ungefähr 2 Stunden.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "e47afbad.mp3": {
   "text": "das Reisebüro, die Reisebüros",
   "voice": "m",
@@ -30391,6 +33108,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "e53a9118.mp3": {
+  "text": "das Schwimmbad, die Schwimmbäder",
+  "voice": "m",
+  "heard": "Das Schwimmbad, die Schwimmbäder.",
+  "score": 1,
+  "take": 1,
+  "engine": "piper",
+  "cb": {
+   "heard": "das Schwimmbad, die Schwimmbälde",
+   "score": 0.5
+  },
   "ok": true
  },
  "e543200d.mp3": {
@@ -30550,6 +33280,15 @@
   "engine": "cb",
   "ok": true
  },
+ "e659c4fc.mp3": {
+  "text": "Ich lese jeden Morgen die Zeitung.",
+  "voice": "f",
+  "heard": "Ich lese jeden Morgen die Zeitung.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "e6734044.mp3": {
   "text": "Vor dem Essen?",
   "voice": "m",
@@ -30576,6 +33315,15 @@
   "take": 0,
   "engine": "cb",
   "ok": false
+ },
+ "e69315b4.mp3": {
+  "text": "In der Freizeit lese ich viel.",
+  "voice": "f",
+  "heard": "In der Freizeit lese ich viel.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
  },
  "e6932299.mp3": {
   "text": "Ich arbeite siebenunddreißig Stunden in der Woche.",
@@ -30904,6 +33652,15 @@
   "engine": "cb",
   "ok": true
  },
+ "e8be4b2f.mp3": {
+  "text": "Im Zoo gibt es Elefanten.",
+  "voice": "f",
+  "heard": "Im Zoo gibt es Elefanten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "e8c9bc71.mp3": {
   "text": "Vorgestern war ich krank.",
   "voice": "f",
@@ -31019,6 +33776,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "e97c571e.mp3": {
+  "text": "Das Geld ist für die Miete.",
+  "voice": "m",
+  "heard": "Das Geld ist für die Miete.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Das Geld ist für die Mieter, für die Mieter.",
+   "score": 0.17
+  },
   "ok": true
  },
  "e985fbb5.mp3": {
@@ -31155,6 +33925,15 @@
   "engine": "cb",
   "ok": true
  },
+ "eaaa1860.mp3": {
+  "text": "Ja, Doktor Berger in der Gartenstraße. Wir sind sehr zufrieden.",
+  "voice": "m",
+  "heard": "Ja, Dr. Berger in der Gartenstraße, wir sind sehr zufrieden.",
+  "score": 0.8,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "eabe0710.mp3": {
   "text": "Der ICE fährt um acht Uhr ab.",
   "voice": "m",
@@ -31225,6 +34004,15 @@
   "take": 1,
   "engine": "cb",
   "ok": true
+ },
+ "eb21466b.mp3": {
+  "text": "Ich mache die Lautstärke leiser.",
+  "voice": "m",
+  "heard": "Ich mache die Lautstärke leiser. Dies her.",
+  "score": 0.6,
+  "take": 2,
+  "engine": "cb",
+  "ok": false
  },
  "eb4100f8.mp3": {
   "text": "Mein Nachbar ist sehr nett.",
@@ -31414,6 +34202,15 @@
   "engine": "cb",
   "ok": true
  },
+ "ec9d6b87.mp3": {
+  "text": "Wofür brauchst du das Passwort? Für mein E-Mail-Konto.",
+  "voice": "m",
+  "heard": "Wofür brauchst du das Passwort für mein E-Mail-Konto?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "ecbbdb45.mp3": {
   "text": "Der Kaffee ist nicht gut.",
   "voice": "m",
@@ -31513,6 +34310,15 @@
   "engine": "cb",
   "ok": true
  },
+ "ed2eed50.mp3": {
+  "text": "Fußball? Schon wieder? Gibt es keinen Film?",
+  "voice": "f",
+  "heard": "Fußball, schon wieder, gibt es keinen Film.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "ed3c9e7e.mp3": {
   "text": "Die Wohnung hat siebzig Quadratmeter.",
   "voice": "f",
@@ -31544,6 +34350,24 @@
   "text": "Ist das Ihre Tochter?",
   "voice": "m",
   "heard": "ist das ihre Tochter.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "ed66917b.mp3": {
+  "text": "Liebe Hörerinnen und Hörer, das Konzert im Stadtpark heute Abend fällt leider aus. Es ist zu kalt.",
+  "voice": "m",
+  "heard": "Liebe Hörerinnen und Hörer, das Konzert im Stadtpark heute Abend fällt leider aus. Es ist zu kalt.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "ed7961f0.mp3": {
+  "text": "haltbar",
+  "voice": "m",
+  "heard": "Haltbar",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -31810,6 +34634,15 @@
   "engine": "cb",
   "ok": true
  },
+ "ef3574ea.mp3": {
+  "text": "Der Film am Freitag hat mir sehr gut gefallen.",
+  "voice": "m",
+  "heard": "Der Film am Freitag hat mir sehr gut gefallen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "ef54cb59.mp3": {
   "text": "Ich heiße Rana Ibrahim.",
   "voice": "f",
@@ -31818,6 +34651,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "ef57274b.mp3": {
+  "text": "Geben Sie Ihre E-Mail-Adresse ein.",
+  "voice": "m",
+  "heard": "Eben Sie Ihre E-Mail Adresse ein.",
+  "score": 0.67,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "ef5cd210.mp3": {
   "text": "Ich rauche nie.",
@@ -31863,6 +34705,15 @@
   "text": "Trinkst du Kaffee?",
   "voice": "f",
   "heard": "Trinkst du Kaffee?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "ef809746.mp3": {
+  "text": "Ich spiele Gitarre in einer Band. Wir üben jeden Freitag.",
+  "voice": "m",
+  "heard": "Ich spiele Gitarre in einer Band, wir üben jeden Freitag.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -31983,6 +34834,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "f0576b11.mp3": {
+  "text": "Liest du gern Bücher? Ja, vor allem Krimis.",
+  "voice": "m",
+  "heard": "least du gern Bücher, ja, vor allem Krimis.",
+  "score": 0.75,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "f072cb31.mp3": {
   "text": "Ich fange um acht an.",
@@ -32164,6 +35024,15 @@
   "engine": "cb",
   "ok": true
  },
+ "f1df5fe7.mp3": {
+  "text": "Mimi. Und gießen Sie bitte auch die Blumen auf dem Balkon.",
+  "voice": "f",
+  "heard": "Mimi und gießen sie bitte auch die Blumen auf dem Balkon.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "f1f5540d.mp3": {
   "text": "Ich komme nicht, denn ich bin krank.",
   "voice": "f",
@@ -32329,6 +35198,15 @@
   "take": 0,
   "engine": "cb",
   "ok": true
+ },
+ "f33e9888.mp3": {
+  "text": "Ich wandere auch gern. Um wie viel Uhr gehst du am Sonntag?",
+  "voice": "m",
+  "heard": "Ich wandere es auch gern, um wie viel Uhr gehst du am Sonntag?",
+  "score": 0.92,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
  },
  "f3671970.mp3": {
   "text": "Kann ich mit Karte zahlen?",
@@ -32559,6 +35437,15 @@
   "engine": "cb",
   "ok": true
  },
+ "f545c6df.mp3": {
+  "text": "das Hobby, die Hobbys",
+  "voice": "m",
+  "heard": "das Hobby die Hobbys.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "f5511a0b.mp3": {
   "text": "danke",
   "voice": "m",
@@ -32590,6 +35477,19 @@
   "engine": "cb",
   "ok": true
  },
+ "f56ff431.mp3": {
+  "text": "Was liest du gerade? Ein Buch über Berlin.",
+  "voice": "m",
+  "heard": "Was liest du gerade? Ein Buch über Berlin.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Was liest du gesade, ein Buch über Berlin?",
+   "score": 0.71
+  },
+  "ok": true
+ },
  "f586fc5d.mp3": {
   "text": "Ist das deine Mutter auf dem Foto?",
   "voice": "m",
@@ -32597,6 +35497,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "f58f47ae.mp3": {
+  "text": "Bring bitte Wasser mit!",
+  "voice": "m",
+  "heard": "Bring bitte Wasser mit.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Bring bitte Wasser mit, mit.",
+   "score": 0.75
+  },
   "ok": true
  },
  "f5a7dc46.mp3": {
@@ -32655,6 +35568,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "f5fb58ed.mp3": {
+  "text": "füttern",
+  "voice": "m",
+  "heard": "Füttern.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "through 10.",
+   "score": 0
+  },
   "ok": true
  },
  "f5fbf0f4.mp3": {
@@ -32796,6 +35722,15 @@
   "engine": "cb",
   "ok": true
  },
+ "f6957c38.mp3": {
+  "text": "Gern! Wann hast du Zeit?",
+  "voice": "f",
+  "heard": "Gern! Man hast du Zeit!",
+  "score": 0.6,
+  "take": 0,
+  "engine": "cb",
+  "ok": false
+ },
  "f6a16053.mp3": {
   "text": "Ich bin mit dem Fahrrad gefahren. Ein Auto ist bei Rot gefahren.",
   "voice": "m",
@@ -32809,6 +35744,15 @@
   "text": "Nein, sie ist zwei Jahre älter. Mein Bruder ist am jüngsten.",
   "voice": "f",
   "heard": "Nein, sie ist zwei Jahre älter. Mein Bruder ist am jüngsten.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "f6b9c95b.mp3": {
+  "text": "der Erwachsene, die Erwachsenen",
+  "voice": "m",
+  "heard": "der Erwachsene, die Erwachsenen.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -33016,6 +35960,15 @@
   "engine": "cb",
   "ok": true
  },
+ "f7dabba5.mp3": {
+  "text": "Die Katze liegt unter dem Baum.",
+  "voice": "m",
+  "heard": "Die Katze liegt unter dem Baum.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "f7df0c20.mp3": {
   "text": "Und wie lange dauert das?",
   "voice": "f",
@@ -33052,10 +36005,28 @@
   "engine": "cb",
   "ok": true
  },
+ "f801b7f1.mp3": {
+  "text": "Das ist eine gute Idee!",
+  "voice": "f",
+  "heard": "Das ist eine gute Idee.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "f8168aaa.mp3": {
   "text": "die Sorge, die Sorgen",
   "voice": "m",
   "heard": "Die Sorge, die Sorgen.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "f82dcfc7.mp3": {
+  "text": "Ich höre gern Musik.",
+  "voice": "f",
+  "heard": "Ich höre gern Musik.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -33067,6 +36038,15 @@
   "heard": "Ich kaufe Brot.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "f855068a.mp3": {
+  "text": "Mach bitte den Fernseher aus. Okay, sofort.",
+  "voice": "m",
+  "heard": "Mach bitte den Fernseher aus. Okay, sofort.",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -33196,6 +36176,15 @@
   "engine": "cb",
   "ok": true
  },
+ "f9005910.mp3": {
+  "text": "Wie ist Ihre Postleitzahl?",
+  "voice": "f",
+  "heard": "Wie ist ihre Postleitzahl?",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "f907248d.mp3": {
   "text": "das Haar, die Haare",
   "voice": "m",
@@ -33245,6 +36234,15 @@
   "text": "Das Rezept ist ganz einfach.",
   "voice": "f",
   "heard": "Das Rezept ist ganz einfach.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "f9bcdd81.mp3": {
+  "text": "Sie singt sehr schön.",
+  "voice": "f",
+  "heard": "Sie singt sehr schön.",
   "score": 1,
   "take": 0,
   "engine": "cb",
@@ -33343,11 +36341,15 @@
  "fa939439.mp3": {
   "text": "Ich esse gern Reis.",
   "voice": "m",
-  "heard": "Ich esse gerne Reis.",
-  "score": 0.5,
+  "heard": "Ich esse gern Reis.",
+  "score": 1,
   "take": 0,
-  "engine": "cb",
-  "ok": false
+  "engine": "piper",
+  "cb": {
+   "heard": "Ich esse gerne Reis.",
+   "score": 0.5
+  },
+  "ok": true
  },
  "fa9fac43.mp3": {
   "text": "Das Auto ist dunkelgrün.",
@@ -33434,6 +36436,15 @@
   "engine": "cb",
   "ok": true
  },
+ "fadc1033.mp3": {
+  "text": "Hast du ein Haustier?",
+  "voice": "m",
+  "heard": "Hast du ein Haustier?",
+  "score": 1,
+  "take": 2,
+  "engine": "cb",
+  "ok": true
+ },
  "fadf9a6b.mp3": {
   "text": "Ich überweise die Miete jeden Monat.",
   "voice": "m",
@@ -33454,6 +36465,24 @@
    "heard": "Hoffen. Hoffen.",
    "score": 0
   },
+  "ok": true
+ },
+ "faea17a5.mp3": {
+  "text": "Der Film ist langweilig.",
+  "voice": "f",
+  "heard": "Der Film ist langweilig.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "faf55b5d.mp3": {
+  "text": "Mona",
+  "voice": "m",
+  "heard": "Mona?",
+  "score": 1,
+  "take": 1,
+  "engine": "cb",
   "ok": true
  },
  "faf73f31.mp3": {
@@ -33643,6 +36672,15 @@
   "engine": "cb",
   "ok": true
  },
+ "fc07c7f8.mp3": {
+  "text": "Ich interessiere mich für Musik.",
+  "voice": "m",
+  "heard": "Ich interessiere mich für Musik.",
+  "score": 1,
+  "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
  "fc090c6f.mp3": {
   "text": "Ich trinke keinen Kaffee.",
   "voice": "m",
@@ -33788,6 +36826,15 @@
   "heard": "das Brot, die Brote.",
   "score": 1,
   "take": 0,
+  "engine": "cb",
+  "ok": true
+ },
+ "fd0fbe8d.mp3": {
+  "text": "Wie sind die Öffnungszeiten?",
+  "voice": "f",
+  "heard": "Wie sind die Öffnungszeiten?",
+  "score": 1,
+  "take": 1,
   "engine": "cb",
   "ok": true
  },
@@ -33937,6 +36984,19 @@
   "score": 1,
   "take": 0,
   "engine": "cb",
+  "ok": true
+ },
+ "fe500f3d.mp3": {
+  "text": "Gieß bitte die Blumen.",
+  "voice": "m",
+  "heard": "Gieß bitte die Blumen.",
+  "score": 1,
+  "take": 0,
+  "engine": "piper",
+  "cb": {
+   "heard": "Dies bitte die Blumen.",
+   "score": 0.5
+  },
   "ok": true
  },
  "fe51cfe2.mp3": {

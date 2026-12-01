@@ -7,33 +7,16 @@
 | أجزاء الامتحانات | 41 | 0 | 1 | 100٪ |
 | القواعد | 65 | 0 | 0 | 100٪ |
 | مجموعات الكلمات | 20 | 0 | 0 | 100٪ |
-| المواضيع | 42 | 6 | 0 | 88٪ |
-| أفعال الكلام (Sprechhandlungen) | 47 | 1 | 0 | 98٪ |
+| المواضيع | 48 | 0 | 0 | 100٪ |
+| أفعال الكلام (Sprechhandlungen) | 48 | 0 | 0 | 100٪ |
 | المفاهيم (Notionen) | 27 | 0 | 0 | 100٪ |
-| استراتيجيات الكلام | 14 | 1 | 0 | 93٪ |
-| مواقف منهج الاندماج | 128 | 57 | 0 | 69٪ |
-| جمل CEFR | 76 | 25 | 1 | 75٪ |
-| الكلمات | 566 (+176 مذكورة من غير كارت) | 0 | 0 | 76٪ |
-| **الكل** | **1026** | | | **79٪** |
+| استراتيجيات الكلام | 15 | 0 | 0 | 100٪ |
+| مواقف منهج الاندماج | 146 | 39 | 0 | 79٪ |
+| جمل CEFR | 86 | 15 | 1 | 85٪ |
+| الكلمات | 600 (+142 مذكورة من غير كارت) | 0 | 0 | 81٪ |
+| **الكل** | **1096** | | | **85٪** |
 
-## ناقص: المواضيع (6)
-
-- Pflanzen — النباتات مش موضوع درس
-- Tiere — الحيوانات مش موضوع درس
-- Interessen — الهوايات متذكرة كموضوع في Sprechen Teil 1 بس، مفيش درس عنها
-- Radio/Fernsehen — Radio و Fernsehen مش موضوع درس
-- Internet — الإنترنت مذكور بس، مش موضوع درس
-- Lektüre/Presse — القراية والجرايد مش موضوع درس
-
-## ناقص: أفعال الكلام (Sprechhandlungen) (1)
-
-- Zweck und Bestimmung angeben — «wofür / für …» للغرض مش مشروح
-
-## ناقص: استراتيجيات الكلام (1)
-
-- gemeinsames Wissen andeuten — «Weißt du …» مش موجودة
-
-## ناقص: مواقف منهج الاندماج (57)
+## ناقص: مواقف منهج الاندماج (39)
 
 - A 2.1 (am Gespräch teilnehmen) — يجاوب ببساطة: الحاجة دي عادية في بلدي ولا لأ — «Das ist in meinem Land (nicht) normal» مش موجودة
 - A 4.2 (am Gespräch teilnehmen) — يسأل لو الورق ده (جواب المدرسة، الطلبات) موجود بلغته أو بلغة يعرفها — السؤال عن الورق بلغة تانية مش موجود
@@ -44,7 +27,6 @@
 - D 1.4 (am Gespräch teilnehmen) — يطلب من موظف حكومي يكلمه بالطريقة المناسبة — طلب المعاملة المناسبة من موظف مش متعلّم
 - E 1.1 (am Gespräch teilnehmen) — يطلب من اللي بيكلمه يصحّح له — «Korrigieren Sie mich, bitte» مش متعلّمة
 - E 1.1 (am Gespräch teilnehmen) — يطلب ترشيح مواد تعلّم زيادة — طلب مواد تعلّم زيادة مش متعلّم
-- E 1.1 (am Gespräch teilnehmen) — يسأل فيه كورس ألماني قريب؟ — السؤال عن كورس قريب مش متعلّم
 - E 2.1 (schreiben) — يطلّع من النصوص الكلمات المهمة له ويضيفها لقاموسه — استخراج الكلمات من النصوص مش مشروح
 - E 2.2 (hören) — يتمرّن على السمع لوحده بتسجيلات الكورس — التمرين على السمع لوحدك مش مشروح كطريقة
 - E 2.2 (hören) — يمسك في الكلمات الدولية والأرقام والأسامي كـ«جزر» يفهم منها — الكلمات الدولية والأرقام كجزر للفهم مش مشروحة
@@ -60,53 +42,26 @@
 - E 2.7 (null) — يستخدم جمل حفظ (Merkverse) للقواعد — جمل الحفظ (Merkverse) مش موجودة
 - E 2.7 (null) — يستخدم الحركة واللمس عشان القاعدة تثبت — الحركة واللمس مش موجودين
 - E 2.7 (null) — يعمل تمارين قواعد لزمايله ويساعدهم يحلّوها — تمارين للزمايل مش موجودة
-- 1.1.1 (lesen) — يطلّع معلومات عن جهة حكومية من الإنترنت أو دليل التليفون — المعلومات عن جهة حكومية من النت مش متعلّمة
 - 1.3.4 (sprechen) — يعرّف بنفسه في مكتب استشارة — التعريف بالنفس في مكتب استشارة مش متعلّم
 - 2.1.3 (lesen) — يفهم معلومة مكتوبة بسيطة (عِدّة، خامات، كميات) — قراية معلومة مكتوبة عن العِدّة والخامات مش موجودة
 - 2.1.4 (lesen) — يفهم أهم حاجة في تعليمات الأمان في الشغل لو فيها صور — تعليمات الأمان في الشغل مش موجودة
 - 2.2.2 (schreiben) — يملا checklist أو استمارة متابعة بسيطة — الـ checklist واستمارة المتابعة مش موجودين
-- 3.2.1 (lesen) — يدوّر، حتى على الإنترنت، على أماكن استشارة الشغل — البحث عن استشارة الشغل مش موجود
-- 5.1.1 (am Gespräch teilnehmen) — يطلب من معارفه ترشيح بنك أو تأمين — طلب ترشيح بنك مش موجود
-- 5.1.1 (lesen) — يطلّع معلومات عن البنوك والتأمين من الإنترنت أو دليل التليفون — معلومات البنوك من النت مش موجودة
 - 5.2.2 (schreiben) — يبلّغ البنك كتابة بمعلومة مهمة (زي تغيير العنوان) — إبلاغ البنك بتغيير العنوان مش موجود
 - 5.2.3 (schreiben) — يملا استمارات الدفع المهمة (تحويل) — ملا استمارة التحويل مش متعلّم (Überweisung في امتحان تجريبي بس)
 - 5.4.1 (am Gespräch teilnehmen) — يطلب من موظف البنك أو التأمين ورق معلومات — طلب ورق معلومات من البنك مش موجود
-- 6.1.1 (am Gespräch teilnehmen) — يسأل الأهالي أو المعارف عن حضانات وروضات — السؤال عن الحضانات مش موجود
-- 6.1.1 (lesen) — يطلّع عناوين وأرقام تليفونات من الدليل أو الإنترنت — تطليع عناوين وأرقام من الدليل مش موجود
 - 6.2.2 (schreiben) — يملا الجزء اللي بيرجع من جوابات المدرسة — جوابات المدرسة مش موجودة
 - 6.2.3 (schreiben) — يملا ورقة غياب أو مرض الطفل للمدرسة — ورقة غياب الطفل مش موجودة
 - 6.3.1 (sprechen) — يحكي ببساطة عن دراسة ابنه في بلده — الكلام عن دراسة الأولاد في البلد مش موجود
 - 6.3.4 (am Gespräch teilnehmen) — يجاوب على أسئلة بسيطة في مقابلة استشارة عن ابنه — مقابلة الاستشارة عن الأولاد مش موجودة
-- 7.1.1 (am Gespräch teilnehmen) — يسأل معارفه أو جيرانه عن منتج بيدوّر عليه (الماركة، المحل، السعر) — السؤال عن منتج عند المعارف مش موجود
-- 7.1.1 (lesen) — يفهم أهم حاجة على المنتج (تاريخ الصلاحية، الحفظ، المكونات) — تاريخ الصلاحية والمكونات على المنتج مش موجودين (الوصفة فيها Zutaten بس)
 - 7.2.1 (am Gespräch teilnehmen) — يسأل لو فيه خصم (مثلًا على حاجة فيها عيب) — طلب الخصم مش موجود
-- 7.2.2 (schreiben) — يطلب أوردر، حتى أونلاين، ويملا البيانات (المقاس، العدد، العنوان) — الطلب أونلاين مش متعلّم
-- 8.1.1 (am Gespräch teilnehmen) — يسأل عن ترشيحات وعناوين دكاترة — طلب ترشيح دكتور مش موجود
-- 8.1.1 (lesen) — يطلّع معلومات العلاج المهمة من الإنترنت أو الدليل — معلومات العلاج من النت مش موجودة
-- 9.1.1 (lesen) — يطلّع المهم من جدول برامج التلفزيون — جدول برامج التلفزيون مش موجود
-- 9.1.1 (am Gespräch teilnehmen) — يسأل معارفه يلاقي معلومات فين — السؤال عن مكان المعلومات مش موجود
-- 9.3.1 (schreiben) — يكتب كلمات بحث على الإنترنت عن حاجات تهمه — البحث على النت مش متعلّم
-- 9.3.1 (lesen) — يفهم تعليمات بسيطة على المواقع — تعليمات المواقع مش موجودة
-- 9.3.1 (lesen) — يفهم قوايم الموبايل البسيطة ويستخدمها — قوايم الموبايل مش موجودة
 - 11.1.1 (lesen) — يفهم إعلانات وورق الكورس والامتحانات — إعلانات الكورس والامتحانات مش موجودة
 - 11.1.3 (hören) — يفهم شرح المدرس البسيط — فهم شرح المدرس مش متعلّم
-- 11.2.2 (am Gespräch teilnehmen) — يتفق مع زمايله يذاكروا سوا — الاتفاق على المذاكرة سوا مش موجود
 - 12.1.1 (am Gespräch teilnehmen) — يسأل عن سكن رخيص أو مساعدة في الإيجار — السكن الرخيص ومساعدة الإيجار مش موجودين
 
-## ناقص: جمل CEFR (25)
+## ناقص: جمل CEFR (15)
 
 - Understanding as a member of a live audience — يفهم معلومة بسيطة جدًا بتتشرح في موقف متوقع (جولة سياحية) لو الكلام بطيء وفيه وقفات — فهم شرح في جولة مش متمرّن عليه
-- Watching TV, film and video — يعرف كلمات مألوفة ويحدد موضوع عناوين الأخبار والمنتجات في الإعلانات بمساعدة الصورة — إعلانات وأخبار التلفزيون مش موجودة
-- Reading for information and argument — ياخد فكرة عن محتوى نص معلومات بسيط، خصوصًا لو فيه صور — نص معلومات بسيط بصور مش موجود
-- Reading for information and argument — يفهم نصوص قصيرة عن حاجة تهمه (رياضة، مزيكا، سفر) بلغة بسيطة جدًا ومعاها صور — نصوص قصيرة عن الرياضة والمزيكا والسفر مش موجودة
-- Reading as a leisure activity — يفهم قصص قصيرة مصوّرة عن أنشطة يومية — القصص المصوّرة مش موجودة
-- Reading as a leisure activity — يفهم الفكرة العامة لقصص مصوّرة لو الصور بتساعده يخمّن — القصص المصوّرة مش موجودة
 - Addressing audiences — يقول كلمة قصيرة جاهزة ومتحضّرة (يقدّم حد، أو نخب) — كلمة قصيرة متحضّرة (تقديم أو نخب) مش موجودة
-- Correspondence — يكتب رسايل وبوستات جمل قصيرة جدًا عن هواياته وبيحب إيه، بمساعدة قاموس — البوستات والرسايل عن الهوايات مش موجودة
-- Notes, messages and forms — يسيب رسالة بسيطة: راح فين وراجع إمتى («في السوق، راجع ٥») — «Bin im Supermarkt, zurück um 5» (رسالة فين وراجع إمتى) مش موجودة
-- Online conversation and discussion — يكتب رسايل وبوستات بسيطة جدًا عن هواياته بمساعدة أداة ترجمة — البوستات أونلاين مش موجودة
-- Online conversation and discussion — يرد على بوستات بسيطة بتعبيرات جاهزة (إعجاب أو اعتراض) ويرد على الأسئلة اللي بعدها — الرد على البوستات مش موجود
-- Goal-oriented online transactions and collaboration — يكمّل شرا أونلاين أو طلب بسيط جدًا بالبيانات الأساسية (اسم، إيميل، تليفون) — الشرا أونلاين مش متعلّم
 - Overall mediation — يوصّل معلومة بسيطة متوقعة من يافطة أو بوستر أو برنامج قصير، ويظهر اهتمامه بفكرة بكلمات وإشارات — Mediation: نقل معلومة من يافطة لحد تاني مش متمرّن عليه
 - Relaying specific information in speech or sign — ينقل (بالعربي) مواعيد وأماكن بسيطة اتقالت بالألماني (أو العكس) — Mediation: نقل مواعيد وأماكن بالعربي مش متمرّن عليه
 - Relaying specific information in writing — يكتب (بلغة تانية) أسامي وأرقام وأسعار ومعلومات بسيطة سمعها، لو الكلام بطيء ومتكرر — Mediation: كتابة معلومات سمعها بلغة تانية مش متمرّن عليها
@@ -121,9 +76,9 @@
 - Facilitating communication in delicate situations and disagreements — يلاحظ إن فيه خلاف أو حد عنده مشكلة، ويقول جملة محفوظة («فاهمك»، «إنت كويس؟») — Mediation مش متمرّن عليها
 - Building on plurilingual repertoire — يستخدم كلمات من لغات مختلفة عشان يخلّص حاجة بسيطة جدًا مع حد متعاون — استخدام كذا لغة مع بعض مش متعلّم
 
-## كلمات مذكورة من غير كارت (176)
+## كلمات مذكورة من غير كارت (142)
 
-ab، aber، das Alter، an، ander-، ankreuzen، die Anrede، der Anruf, -e، antworten، der Arbeitsplatz, -ä, e، auch، auf، aufhören، aus، der Ausflug، ausmachen، die Aussage, -n، (sich) ausziehen، baden، die Bahn، bald، bedeuten، beginnen، bei، das Beispiel, -e، bekommen، benutzen، besetzt، bis، bisschen، bitten، das Buch, -ü, er، circa/ca.، da، der Dank، dein-، der, die, das، dich، dir، dort, -her, -hin، draußen، durch، die Durchsage, -n، (sich) duschen، einfach، der Eingang، einmal، der Eintritt، die E-Mail, -s، das Ende، er، der Erwachsene, -n، es، euer، fertig، der Film, -e، das Foto, -s، die Freizeit، früher، für، der Fußball، der Gast, -ä, e، geboren، der Geburtsort، gerade، das Gespräch, -e، gleich، grillen، gültig، hallo، die Hausfrau, -en/، der Hausmann، hier، hinten، das Hobby, -s، hören، der Hund, -e، ich، ihr/ihm/ihn، in، ja، jed-، kaputt، kennenlernen، der Kindergarten، klar، die Klasse، lange، laufen، lernen، lesen، Lieblings-، das Lokal، machen، man، mein، mitnehmen، der Moment، nächst-، nein، normal، nur، oder، öffnen، der Ort, -e، das Papier، die Postleitzahl، das Problem, -e، der Raum, -ä, e، reparieren، die Reparatur، die Rezeption، sagen، Satz, -ä, e، scheinen، das Schild, -er، schließen، schon، schwimmen، das Schwimmbad، sehen، sehr، weg sein، sich، sie، Sie، so، später، spielen، der Teil, -e، telefonieren، der Test، der Text, -e، das Thema، tschüss، tun، übernachten، um، unser-، der Unterricht، verkaufen، viel، vielleicht، von، (sich) vorstellen، wann، warum، was، was für ein، (sich) waschen، wenig، wer، wichtig، das Wiederhören، das Wiedersehen، wie viel، wir، die Zeitung, -en، der Zoll، zu، zurück، passend، die Situation, die Situationen، das Kreuz, die Kreuze، wählen، zweimal، die Fahrt, die Fahrten، die Medizin، der Besuch, die Besuche، die Idee, die Ideen، wieder، sonst، die Person, die Personen، voll، zeigen، verschieden
+ab، aber، das Alter، an، ander-، ankreuzen، die Anrede، der Anruf, -e، antworten، der Arbeitsplatz, -ä, e، auch، auf، aufhören، aus، ausmachen، die Aussage, -n، (sich) ausziehen، baden، die Bahn، bald، bedeuten، beginnen، bei، das Beispiel, -e، bekommen، besetzt، bis، bisschen، bitten، circa/ca.، da، der Dank، dein-، der, die, das، dich، dir، dort, -her, -hin، durch، (sich) duschen، einfach، der Eingang، einmal، das Ende، er، es، euer، fertig، früher، der Gast, -ä, e، geboren، der Geburtsort، das Gespräch, -e، gleich، gültig، hallo، die Hausfrau, -en/، der Hausmann، hier، hinten، hören، ich، ihr/ihm/ihn، in، ja، jed-، kaputt، der Kindergarten، klar، die Klasse، lange، lernen، machen، man، mein، der Moment، nächst-، nein، normal، nur، oder، der Ort, -e، das Papier، das Problem, -e، der Raum, -ä, e، reparieren، die Reparatur، die Rezeption، sagen، Satz, -ä, e، scheinen، das Schild, -er، schon، sehen، sehr، weg sein، sich، sie، Sie، so، später، der Teil, -e، telefonieren، der Test، das Thema، tschüss، tun، übernachten، um، unser-، der Unterricht، verkaufen، viel، vielleicht، von، (sich) vorstellen، wann، warum، was، was für ein، (sich) waschen، wenig، wer، wichtig، das Wiederhören، das Wiedersehen، wie viel، wir، der Zoll، zu، passend، die Situation, die Situationen، das Kreuz, die Kreuze، zweimal، die Fahrt, die Fahrten، die Medizin، der Besuch, die Besuche، wieder، sonst، die Person, die Personen، voll، zeigen، verschieden
 
 ## مستبعد (2)
 

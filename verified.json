@@ -5759,6 +5759,11 @@
   "date": "2026-11-25",
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
+ "dea1|Hast du ein Haustier?": {
+  "hash": "f1567edd7569",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+ },
  "dea1|Herzlichen Glückwunsch!": {
   "hash": "6368247fb5fd",
   "date": "2026-11-25",
@@ -5813,6 +5818,11 @@
   "hash": "f045b7e9f3d4",
   "date": "2026-11-21",
   "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+ },
+ "dea1|Ich suche das im Internet": {
+  "hash": "9a6f3113b039",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
  },
  "dea1|Ich will Ärztin werden": {
   "hash": "268c11255488",
@@ -5873,6 +5883,11 @@
   "hash": "41f8437fa64f",
   "date": "2026-11-25",
   "on": "LanguageTool على كل سطر ألماني (الحوارات والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (سؤال التهجّي اتنقل لصوت thorsten واختياراته بقت بالترتيب)، والدرجات وشروط النجاح من الوثيقتين الرسميتين (ÖSD ص ٢١–٣٣، و telc ص ٥ و ٢٧)"
+ },
+ "dea1|Prüfung: Freizeit und Medien": {
+  "hash": "587cbfcbf515",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
   "hash": "036ae872f014",
@@ -5944,10 +5959,20 @@
   "date": "2026-11-22",
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
  },
+ "dea1|Was kommt heute im Fernsehen?": {
+  "hash": "f3234021bb18",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+ },
  "dea1|Was kostet das?": {
   "hash": "cc51e0b55e72",
   "date": "2026-11-25",
   "on": "LanguageTool على كل سطر جديد (الكلمات والجمل والأسئلة والقراية)، و Piper + whisper small على كل ملف صوت جديد («Ich lege» اتنقلت لصوت thorsten لأن kerstin قالتها liege)"
+ },
+ "dea1|Was machst du in deiner Freizeit?": {
+  "hash": "6e03d903678e",
+  "date": "2026-12-01",
+  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
  },
  "dea1|Was sind Sie von Beruf?": {
   "hash": "bc4adfb00df2",

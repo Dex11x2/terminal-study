@@ -13,6 +13,7 @@ const units = [
   ['Mir geht es nicht gut', 'Ich brauche einen Termin', 'Seit wann haben Sie das?', 'Dreimal am Tag nach dem Essen', 'Ruf schnell einen Krankenwagen!', 'Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3'],
   ['Wie komme ich zum Bahnhof?', 'Ich fahre mit dem Bus', 'Eine Fahrkarte nach Hamburg, bitte', 'Wohin gehst du? Ins Kino', 'Wie ist das Wetter?', 'Der Zug ist schneller als der Bus', 'Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1'],
   ['Ich möchte mich anmelden', 'Ich würde gern ein Konto eröffnen', 'Dieses Paket geht nach Ägypten', 'Gehört das Ihnen?', 'Wie sagt man das auf Deutsch?', 'Wohnen, die Wohnung, der Bewohner', 'Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2'],
+  ['Was machst du in deiner Freizeit?', 'Hast du ein Haustier?', 'Was kommt heute im Fernsehen?', 'Ich suche das im Internet', 'Prüfung: Freizeit und Medien'],
   ['Modelltest 1', 'Modelltest 2', 'Modelltest 3', 'Modelltest 4: ÖSD', 'Modelltest 5: telc'],
 ];
 const alias = {};
@@ -32,34 +33,34 @@ exam:sprechen-2 | 3.6 | Teil 2
 exam:sprechen-3 | 3.6 | Teil 3
 exam:bewertung-schreiben | 2.6 | Bewertung|Kriterien
 exam:bewertung-sprechen | 1.7 | درج|نقط
-exam:bestehen | 10.1 | ٦٠|60
-exam:osd-lesen-1 | 10.4 | ÖSD Lesen Aufgabe 1
-exam:osd-lesen-2 | 10.4 | ÖSD Lesen Aufgabe 2
-exam:osd-lesen-3 | 10.4 | ÖSD Lesen Aufgabe 3
-exam:osd-hoeren-1 | 10.4 | ÖSD Hören Aufgabe 1
-exam:osd-hoeren-2 | 10.4 | ÖSD Hören Aufgabe 2
-exam:osd-hoeren-3 | 10.4 | ÖSD Hören Aufgabe 3
-exam:osd-schreiben-1 | 10.4 | Aufgabe 1: استمارة
-exam:osd-schreiben-2 | 10.4 | Aufgabe 2: رد على إيميل
-exam:osd-sprechen-1 | 10.4 | ٤ مواضيع من ٦
-exam:osd-sprechen-2 | 10.4 | Aufgabe 2 \(اوصف صورة\)
-exam:osd-sprechen-3 | 10.4 | Aufgabe 3 \(رول بلاي\)
-exam:osd-bestehen | 10.4 | ٣٨ من ٧٥
-exam:osd-plurizentrik | 10.4 | Jänner
-exam:telc-sprachbausteine | 10.5 | telc Sprachbausteine
-exam:telc-hoeren-a | 10.5 | telc Hören Teil A
-exam:telc-hoeren-b | 10.5 | telc Hören Teil B
-exam:telc-hoeren-antworten-a | 10.5 | telc Hören und antworten Teil A
-exam:telc-hoeren-antworten-b | 10.5 | telc Hören und antworten Teil B
-exam:telc-lesen-a | 10.5 | telc Lesen Teil A
-exam:telc-lesen-b | 10.5 | telc Lesen Teil B
-exam:telc-lesen-c | 10.5 | telc Lesen Teil C
-exam:telc-schreiben-a | 10.5 | Teil A: استمارة لحد تاني
-exam:telc-schreiben-b | 10.5 | Teil B: إيميل
-exam:telc-sprechen-a | 10.5 | Teil A \(٦ نقط\)
-exam:telc-sprechen-b | 10.5 | Teil B \(٧ نقط\)
-exam:telc-sprechen-c | 10.5 | Teil C \(٧ نقط\)
-exam:telc-bestehen | 10.5 | ١٠٠، والنجاح ٦٠
+exam:bestehen | 11.1 | ٦٠|60
+exam:osd-lesen-1 | 11.4 | ÖSD Lesen Aufgabe 1
+exam:osd-lesen-2 | 11.4 | ÖSD Lesen Aufgabe 2
+exam:osd-lesen-3 | 11.4 | ÖSD Lesen Aufgabe 3
+exam:osd-hoeren-1 | 11.4 | ÖSD Hören Aufgabe 1
+exam:osd-hoeren-2 | 11.4 | ÖSD Hören Aufgabe 2
+exam:osd-hoeren-3 | 11.4 | ÖSD Hören Aufgabe 3
+exam:osd-schreiben-1 | 11.4 | Aufgabe 1: استمارة
+exam:osd-schreiben-2 | 11.4 | Aufgabe 2: رد على إيميل
+exam:osd-sprechen-1 | 11.4 | ٤ مواضيع من ٦
+exam:osd-sprechen-2 | 11.4 | Aufgabe 2 \(اوصف صورة\)
+exam:osd-sprechen-3 | 11.4 | Aufgabe 3 \(رول بلاي\)
+exam:osd-bestehen | 11.4 | ٣٨ من ٧٥
+exam:osd-plurizentrik | 11.4 | Jänner
+exam:telc-sprachbausteine | 11.5 | telc Sprachbausteine
+exam:telc-hoeren-a | 11.5 | telc Hören Teil A
+exam:telc-hoeren-b | 11.5 | telc Hören Teil B
+exam:telc-hoeren-antworten-a | 11.5 | telc Hören und antworten Teil A
+exam:telc-hoeren-antworten-b | 11.5 | telc Hören und antworten Teil B
+exam:telc-lesen-a | 11.5 | telc Lesen Teil A
+exam:telc-lesen-b | 11.5 | telc Lesen Teil B
+exam:telc-lesen-c | 11.5 | telc Lesen Teil C
+exam:telc-schreiben-a | 11.5 | Teil A: استمارة لحد تاني
+exam:telc-schreiben-b | 11.5 | Teil B: إيميل
+exam:telc-sprechen-a | 11.5 | Teil A \(٦ نقط\)
+exam:telc-sprechen-b | 11.5 | Teil B \(٧ نقط\)
+exam:telc-sprechen-c | 11.5 | Teil C \(٧ نقط\)
+exam:telc-bestehen | 11.5 | ١٠٠، والنجاح ٦٠
 
 # ── grammar ──
 grammar:verb-prasens-aller-verben-der-wortliste | 1.2 | Präsens|ich heiße
@@ -169,8 +170,8 @@ theme:wohnen-einrichtung-mobel | 5.2 | Sofa
 theme:wohnen-haushalt-technische-einrichtungen | 5.2 | Kühlschrank|Waschmaschine
 theme:wohnen-miete-mietverhaltnis | 5.3 | Miete
 theme:wohnen-wohnungswechsel | 5.4 | umziehen|Umzug
-theme:umwelt-pflanzen | gap | النباتات مش موضوع درس
-theme:umwelt-tiere | gap | الحيوانات مش موضوع درس
+theme:umwelt-pflanzen | 10.2 | die Pflanze
+theme:umwelt-tiere | 10.2 | das Haustier
 theme:umwelt-klima-wetter | 8.5 | Wetter
 theme:reisen-verkehr-privater-und-offentlicher-verkehr | 8.2 | Bus
 theme:reisen-verkehr-reisen | 8.3 | Fahrkarte
@@ -194,11 +195,11 @@ theme:erziehung-ausbildung-lernen-schule | 6.1 | Schule
 theme:erziehung-ausbildung-lernen-sprachen-lernen | 9.5 | Wie sagt man
 theme:arbeit-beruf-arbeitsplatz | 6.1 | Beruf
 theme:arbeit-beruf-urlaub | 6.2 | Urlaub
-theme:freizeit-unterhaltung-interessen | gap | الهوايات متذكرة كموضوع في Sprechen Teil 1 بس، مفيش درس عنها
+theme:freizeit-unterhaltung-interessen | 10.1 | Was machst du in deiner Freizeit
 theme:freizeit-unterhaltung-sport-treiben | 7.5 | Sport
-theme:freizeit-unterhaltung-radio-fernsehen | gap | Radio و Fernsehen مش موضوع درس
-theme:freizeit-unterhaltung-internet | gap | الإنترنت مذكور بس، مش موضوع درس
-theme:freizeit-unterhaltung-lekture-presse | gap | القراية والجرايد مش موضوع درس
+theme:freizeit-unterhaltung-radio-fernsehen | 10.3 | das Fernsehen
+theme:freizeit-unterhaltung-internet | 10.4 | das Internet
+theme:freizeit-unterhaltung-lekture-presse | 10.3 | die Zeitschrift
 
 # ── speech acts ──
 act:informationsaustausch-benennen-definieren-identifizieren | 4.1 | Das ist
@@ -207,7 +208,7 @@ act:informationsaustausch-erklaren | 9.5 | Das heißt|bedeutet
 act:informationsaustausch-berichten | 6.5 | gestern
 act:informationsaustausch-mitteilung-ankundigung | 2.6 | رسايل صوتية
 act:informationsaustausch-nachfrage | 1.3 | Wie bitte
-act:informationsaustausch-zweck-und-bestimmung-angeben | gap | «wofür / für …» للغرض مش مشروح
+act:informationsaustausch-zweck-und-bestimmung-angeben | 10.4 | Wofür
 act:informationsaustausch-wissen-unwissen | 4.7 | weiß es nicht
 act:bewertung-kommentar-meinung-ansicht | 4.6 | Ich finde
 act:bewertung-kommentar-zufriedenheit-unzufriedenheit | 4.6 | zufrieden
@@ -256,7 +257,7 @@ strategy:redeorganisation-eine-ausserung-abschliessen | 4.7 | muss jetzt los
 strategy:redeorganisation-um-das-wort-bitten | 5.6 | Darf ich
 strategy:redeorganisation-zuhoren-signalisieren | 4.7 | Ach so
 strategy:redeorganisation-zum-sprechen-auffordern | 1.2 | Und Sie\?|Und du\?
-strategy:redeorganisation-gemeinsames-wissen-andeuten | gap | «Weißt du …» مش موجودة
+strategy:redeorganisation-gemeinsames-wissen-andeuten | 10.2 | Weißt du noch
 strategy:redeorganisation-beispiele-geben | 4.7 | zum Beispiel
 strategy:redeorganisation-das-thema-wechseln | 4.7 | Übrigens
 strategy:redeorganisation-etwas-hervorheben | 4.7 | besonders wichtig
@@ -350,7 +351,7 @@ rc:d-2-12-2 | 4.5 | gleichfalls|Ebenfalls
 rc:e-1-1-1 | 9.5 | richtig
 rc:e-1-1-2 | gap | «Korrigieren Sie mich, bitte» مش متعلّمة
 rc:e-1-1-3 | gap | طلب مواد تعلّم زيادة مش متعلّم
-rc:e-1-1-4 | gap | السؤال عن كورس قريب مش متعلّم
+rc:e-1-1-4 | 10.4 | Gibt es hier in der Nähe einen Deutschkurs
 rc:e-2-1-1 | 9.5 | احفظ الاسم بأداته وجمعه
 rc:e-2-1-2 | 9.5 | رتّب الكلمات بمواضيع
 rc:e-2-1-3 | 9.5 | راجع بانتظام
@@ -378,7 +379,7 @@ rc:e-2-7-3 | gap | اكتشاف القاعدة بنفسك مش مشروح
 rc:e-2-7-4 | gap | جمل الحفظ (Merkverse) مش موجودة
 rc:e-2-7-5 | gap | الحركة واللمس مش موجودين
 rc:e-2-7-6 | gap | تمارين للزمايل مش موجودة
-rc:1-1-1-1 | gap | المعلومات عن جهة حكومية من النت مش متعلّمة
+rc:1-1-1-1 | 10.4 | Bürgeramt Köln Anmeldung
 rc:1-2-2-1 | 9.1 | Formular
 rc:1-3-1-1 | 9.1 | Stock
 rc:1-3-1-2 | 9.1 | Wo ist
@@ -401,11 +402,11 @@ rc:2-2-2-1 | gap | الـ checklist واستمارة المتابعة مش مو�
 rc:2-2-2-2 | 6.2 | Schicht
 rc:2-3-1-1 | 6.3 | anrufen|Telefon
 rc:3-1-3-1 | 6.4 | gern
-rc:3-2-1-1 | gap | البحث عن استشارة الشغل مش موجود
+rc:3-2-1-1 | 10.4 | Agentur für Arbeit Beratung
 rc:3-4-1-1 | 6.4 | Anzeige
 rc:3-4-2-1 | 6.6 | Lebenslauf|E-Mail
-rc:5-1-1-1 | gap | طلب ترشيح بنك مش موجود
-rc:5-1-1-2 | gap | معلومات البنوك من النت مش موجودة
+rc:5-1-1-1 | 10.4 | Bei welcher Bank bist du
+rc:5-1-1-2 | 10.4 | Girokonto kostenlos
 rc:5-2-1-1 | 9.2 | Geldautomat
 rc:5-2-1-2 | 9.2 | PIN
 rc:5-2-1-3 | 9.2 | PIN
@@ -414,23 +415,23 @@ rc:5-2-2-2 | gap | إبلاغ البنك بتغيير العنوان مش موج
 rc:5-2-3-1 | gap | ملا استمارة التحويل مش متعلّم (Überweisung في امتحان تجريبي بس)
 rc:5-4-1-1 | gap | طلب ورق معلومات من البنك مش موجود
 rc:5-4-2-1 | 9.2 | Konto
-rc:6-1-1-1 | gap | السؤال عن الحضانات مش موجود
-rc:6-1-1-2 | gap | تطليع عناوين وأرقام من الدليل مش موجود
+rc:6-1-1-1 | 10.4 | In welchen Kindergarten
+rc:6-1-1-2 | 10.4 | Öffnungszeiten
 rc:6-2-2-1 | gap | جوابات المدرسة مش موجودة
 rc:6-2-2-2 | 6.6 | Sohn ist krank|Tochter ist krank|Kind ist krank
 rc:6-2-3-1 | gap | ورقة غياب الطفل مش موجودة
 rc:6-3-1-1 | gap | الكلام عن دراسة الأولاد في البلد مش موجود
 rc:6-3-4-1 | gap | مقابلة الاستشارة عن الأولاد مش موجودة
-rc:7-1-1-1 | gap | السؤال عن منتج عند المعارف مش موجود
+rc:7-1-1-1 | 10.4 | Welche Marke ist gut
 rc:7-1-1-2 | 3.4 | Angebot
-rc:7-1-1-3 | gap | تاريخ الصلاحية والمكونات على المنتج مش موجودين (الوصفة فيها Zutaten بس)
+rc:7-1-1-3 | 10.4 | Mindestens haltbar bis
 rc:7-2-1-1 | 3.3 | Wo finde ich
 rc:7-2-1-2 | 3.4 | kostet
 rc:7-2-1-3 | gap | طلب الخصم مش موجود
-rc:7-2-2-1 | gap | الطلب أونلاين مش متعلّم
+rc:7-2-2-1 | 10.4 | Warenkorb
 rc:8-1-1-1 | 7.2 | Hausarzt|Krankenkasse
-rc:8-1-1-2 | gap | طلب ترشيح دكتور مش موجود
-rc:8-1-1-3 | gap | معلومات العلاج من النت مش موجودة
+rc:8-1-1-2 | 10.4 | Kennst du einen guten Kinderarzt
+rc:8-1-1-3 | 10.4 | Kinderarzt Köln Sprechzeiten
 rc:8-2-2-1 | 7.2 | Versichertenkarte
 rc:8-2-2-2 | 7.1 | tut .{0,12}weh
 rc:8-2-2-3 | 7.4 | Tablette
@@ -441,13 +442,13 @@ rc:8-2-5-1 | 7.2 | Formular
 rc:8-2-6-1 | 7.5 | 112
 rc:8-3-1-1 | 7.1 | Wie geht
 rc:8-3-1-2 | 7.1 | geht
-rc:9-1-1-1 | gap | جدول برامج التلفزيون مش موجود
-rc:9-1-1-2 | gap | السؤال عن مكان المعلومات مش موجود
+rc:9-1-1-1 | 10.3 | Fernsehprogramm
+rc:9-1-1-2 | 10.2 | Weißt du, wo
 rc:9-1-1-3 | 8.4 | Kino
 rc:9-2-1-1 | 5.7 | Anzeige
-rc:9-3-1-1 | gap | البحث على النت مش متعلّم
-rc:9-3-1-2 | gap | تعليمات المواقع مش موجودة
-rc:9-3-1-3 | gap | قوايم الموبايل مش موجودة
+rc:9-3-1-1 | 10.4 | كلمات، مش جمل
+rc:9-3-1-2 | 10.4 | Klicken Sie hier
+rc:9-3-1-3 | 10.4 | قايمة الموبايل
 rc:10-1-1-1 | 8.1 | Wie komme ich
 rc:10-1-1-2 | 8.3 | Gleis
 rc:10-1-1-3 | 8.3 | Abfahrt|Fahrplan
@@ -467,7 +468,7 @@ rc:11-1-4-1 | 6.6 | krank
 rc:11-1-4-2 | 2.5 | zu spät|komme später|Verspätung
 rc:11-2-1-1 | 9.5 | Hausaufgabe
 rc:11-2-1-2 | 9.5 | Hausaufgabe
-rc:11-2-2-1 | gap | الاتفاق على المذاكرة سوا مش موجود
+rc:11-2-2-1 | 10.1 | Wollen wir zusammen Deutsch lernen
 rc:11-3-1-1 | 1.7 | Prüfer
 rc:11-3-1-2 | 1.7 | Prüfer
 rc:11-3-1-3 | 3.6 | noch einmal
@@ -493,7 +494,7 @@ cefr:64 | 6.3 | Imperativ
 cefr:65 | 5.2 | neben|im Wohnzimmer
 cefr:66 | 8.7 | Hören Teil 2
 cefr:80 | 2.6 | Hören Teil 3
-cefr:95 | gap | إعلانات وأخبار التلفزيون مش موجودة
+cefr:95 | 10.3 | Neu! Der Joghurt
 cefr:105 | 4.8 | Lesen Teil 1
 cefr:121 | 8.5 | Postkarte aus Hamburg
 cefr:122 | 4.8 | E-Mail
@@ -501,11 +502,11 @@ cefr:141 | 5.7 | Teil 3
 cefr:142 | 9.1 | Stock
 cefr:143 | 8.5 | Frühstück
 cefr:144 | 5.7 | Anzeige
-cefr:170 | gap | نص معلومات بسيط بصور مش موجود
-cefr:171 | gap | نصوص قصيرة عن الرياضة والمزيكا والسفر مش موجودة
+cefr:170 | 10.3 | Bildergeschichte
+cefr:171 | 10.3 | Fußball: Köln gewinnt
 cefr:186 | 8.1 | geradeaus
-cefr:204 | gap | القصص المصوّرة مش موجودة
-cefr:205 | gap | القصص المصوّرة مش موجودة
+cefr:204 | 10.3 | Bildergeschichte
+cefr:205 | 10.3 | بص على الصور الأول
 cefr:223 | 9.5 | خمّن من السياق
 cefr:224 | 1.2 | بالإنجليزي|زي الإنجليزي
 cefr:232 | 4.4 | sieht
@@ -542,14 +543,14 @@ cefr:578 | 3.4 | Farbe
 cefr:599 | 9.1 | Wie ist Ihr
 cefr:600 | 7.1 | tut .{0,12}weh
 cefr:621 | 8.7 | Schreiben Teil 1
-cefr:647 | gap | البوستات والرسايل عن الهوايات مش موجودة
+cefr:647 | 10.1 | Meine Hobbys sind Fotografieren
 cefr:648 | 8.5 | كارت بوستال من الأجازة
 cefr:649 | 2.6 | Schreiben Teil 2
 cefr:661 | 8.7 | Schreiben Teil 1
-cefr:662 | gap | «Bin im Supermarkt, zurück um 5» (رسالة فين وراجع إمتى) مش موجودة
-cefr:684 | gap | البوستات أونلاين مش موجودة
-cefr:685 | gap | الرد على البوستات مش موجود
-cefr:708 | gap | الشرا أونلاين مش متعلّم
+cefr:662 | 10.4 | Bin im Supermarkt, zurück um fünf
+cefr:684 | 10.1 | أداة الترجمة
+cefr:685 | 10.1 | Tolles Foto
+cefr:708 | 10.4 | In den Warenkorb
 cefr:747 | 6.5 | verstehe (das )?nicht|nicht verstanden
 cefr:748 | 6.5 | verstehe (das )?nicht|nicht verstanden
 cefr:758 | gap | Mediation: نقل معلومة من يافطة لحد تاني مش متمرّن عليه
