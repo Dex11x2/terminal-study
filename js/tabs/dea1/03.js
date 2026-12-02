@@ -1084,6 +1084,27 @@ Die Äpfel sind heute im Angebot. || التفاح عليه عرض النهارد
 
 [[zu]] قبل الصفة = «زيادة عن اللزوم»: [[zu teuer]] (غالي زيادة)، [[zu groß]] (كبير زيادة).
 
+## فيه خصم؟ (Rabatt)
+
+في السوبرماركت السعر ثابت ومفيش فصال. بس في محل لبس أو أجهزة، لو الحاجة فيها عيب صغير، تقدر تسأل على خصم ([[der Rabatt]]). (Rahmencurriculum 7.2: يسأل لو فيه خصم، مثلًا على حاجة فيها عيب.)
+
+~~~de Verkäuferin=f Kunde=m
+Kunde: Entschuldigung, der Pullover hat hier ein kleines Loch. || لا مؤاخذة، البلوفر ده فيه خرم صغير هنا.
+Verkäuferin: Oh, das stimmt. || آه، صح.
+Kunde: Gibt es da einen Rabatt? || فيه خصم عليه؟
+Verkäuferin: Ja, ich kann Ihnen zwanzig Prozent geben. || آه، أقدر أعملك خصم ٢٠٪.
+Kunde: Gut, dann nehme ich ihn. || تمام، يبقى هاخده.
+~~~
+
+| عايز | تقول |
+|---|---|
+| الحاجة فيها عيب | [[Hier ist ein Loch.]] / [[Das ist kaputt.]] / [[Hier fehlt ein Knopf.]] |
+| تسأل على خصم | [[Gibt es da einen Rabatt?]] / [[Geht das billiger?]] |
+| بتشتري كتير | [[Ich nehme drei. Bekomme ich einen Rabatt?]] |
+| خصم لناس معيّنة | [[Gibt es einen Rabatt für Schüler / für Studenten?]] |
+
+وعلى اليافطات: [[reduziert]] (السعر اتخفّض)، و [[Sale]] (أوكازيون)، و [[-20 %]]. وفي سوق الحاجات المستعملة ([[der Flohmarkt]]) الفصال عادي جدًا: [[Was kostet das? Zehn Euro? Geht es auch für acht?]]
+
 ## على الكاشير
 
 ~~~de Kassiererin=f Kunde=m
@@ -1148,6 +1169,9 @@ der Preis, die Preise | السعر | Der Preis ist gut.
 teuer | غالي | Das ist zu teuer.
 billig | رخيص | Die Bananen sind billig.
 das Angebot, die Angebote | العرض | Die Äpfel sind im Angebot.
+der Rabatt, die Rabatte | الخصم | Gibt es da einen Rabatt?
+das Loch, die Löcher | الخرم | Der Pullover hat ein Loch.
+reduziert | مخفّض (السعر) | Die Jacke ist reduziert.
 das Geld | الفلوس | Ich habe kein Geld mehr.
 bar | كاش | Ich zahle bar.
 die Karte, die Karten | الكارت | Kann ich mit Karte zahlen?
@@ -1289,6 +1313,15 @@ m: Die Jacke kostet heute nicht neunundfünfzig, sondern neununddreißig Euro.
               sol: R`**الإجابات:** ١٫١٧ و ٣٤ و ٣٩.
 
 **ليه:** [[siebzehn]] = ١٧ (بـ [[-zehn]])، و [[siebzig]] = ٧٠ (بـ [[-zig]]). و [[vierunddreißig]]: الآحاد الأول ([[vier]] = ٤) وبعدين العشرات ([[dreißig]] = ٣٠)، يعني ٣٤ مش ٤٣، زي العربي «أربعة وتلاتين». والتالتة فيها [[nicht … sondern …]]: السعر القديم ٥٩ فخ، والجديد ٣٩.` },
+            { lvl: 'تطبيق', t: R`**تسأل على خصم:** اكتب جملتين لكل موقف: العيب أو السبب، وبعدين السؤال على الخصم. (١) الجاكت فيه زرار ناقص. (٢) هتشتري ٤ تيشيرتات مرة واحدة. (٣) الشنطة عليها بقعة صغيرة ([[ein kleiner Fleck]]).`,
+              done: R`٣ مواقف، كل واحد جملة بالعيب أو السبب وسؤال خصم مؤدب`,
+              sol: R`~~~de
+Entschuldigung, hier fehlt ein Knopf. Gibt es da einen Rabatt? || لا مؤاخذة، هنا زرار ناقص. فيه خصم؟
+Ich nehme vier T-Shirts. Bekomme ich einen Rabatt? || هاخد ٤ تيشيرتات. آخد خصم؟
+Die Tasche hat einen kleinen Fleck. Geht das billiger? || الشنطة فيها بقعة صغيرة. ينفع بسعر أقل؟
+~~~
+
+**ليه:** الأول بتقول السبب، عشان طلب الخصم يبقى ليه أساس. و [[hier fehlt ein Knopf]] = هنا زرار ناقص ([[fehlen]]). و [[einen kleinen Fleck]] Akkusativ بعد [[hat]] ([[der Fleck]] ← [[einen]]، والصفة [[kleinen]]). و [[Geht das billiger?]] أبسط سؤال وبيتفهم في كل حتة. ولو قالولك [[Nein, leider nicht.]]، رد بـ [[Okay, danke.]] من غير زعل: في محلات كتير الأسعار ثابتة.` },
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Wortgruppenliste، Währungen و Maße und Gewichte و Farben و Bruchzahlen (ص ٧٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },

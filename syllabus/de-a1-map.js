@@ -15,6 +15,7 @@ const units = [
   ['Ich möchte mich anmelden', 'Ich würde gern ein Konto eröffnen', 'Dieses Paket geht nach Ägypten', 'Gehört das Ihnen?', 'Wie sagt man das auf Deutsch?', 'Wohnen, die Wohnung, der Bewohner', 'Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2'],
   ['Was machst du in deiner Freizeit?', 'Hast du ein Haustier?', 'Was kommt heute im Fernsehen?', 'Ich suche das im Internet', 'Prüfung: Freizeit und Medien'],
   ['Wollen wir uns duzen?', 'Können Sie mich bitte korrigieren?', 'So lerne ich Wörter und Grammatik', 'Ich verstehe das Wichtigste', 'Prüfung: Kurs und Lernen'],
+  ['Mein Sohn ist heute krank', 'Ich komme zur Beratung', 'Ich habe eine neue Adresse', 'Bitte Schutzbrille tragen!', 'Prüfung: Schule, Bank, Arbeit'],
   ['Modelltest 1', 'Modelltest 2', 'Modelltest 3', 'Modelltest 4: ÖSD', 'Modelltest 5: telc'],
 ];
 const alias = {};
@@ -34,34 +35,34 @@ exam:sprechen-2 | 3.6 | Teil 2
 exam:sprechen-3 | 3.6 | Teil 3
 exam:bewertung-schreiben | 2.6 | المعايير
 exam:bewertung-sprechen | 1.7 | درج|نقط
-exam:bestehen | 12.1 | ٦٠|60
-exam:osd-lesen-1 | 12.4 | ÖSD Lesen Aufgabe 1
-exam:osd-lesen-2 | 12.4 | ÖSD Lesen Aufgabe 2
-exam:osd-lesen-3 | 12.4 | ÖSD Lesen Aufgabe 3
-exam:osd-hoeren-1 | 12.4 | ÖSD Hören Aufgabe 1
-exam:osd-hoeren-2 | 12.4 | ÖSD Hören Aufgabe 2
-exam:osd-hoeren-3 | 12.4 | ÖSD Hören Aufgabe 3
-exam:osd-schreiben-1 | 12.4 | Aufgabe 1: استمارة
-exam:osd-schreiben-2 | 12.4 | Aufgabe 2: رد على إيميل
-exam:osd-sprechen-1 | 12.4 | ٤ مواضيع من ٦
-exam:osd-sprechen-2 | 12.4 | Aufgabe 2 \(اوصف صورة\)
-exam:osd-sprechen-3 | 12.4 | Aufgabe 3 \(رول بلاي\)
-exam:osd-bestehen | 12.4 | ٣٨ من ٧٥
-exam:osd-plurizentrik | 12.4 | Jänner
-exam:telc-sprachbausteine | 12.5 | telc Sprachbausteine
-exam:telc-hoeren-a | 12.5 | telc Hören Teil A
-exam:telc-hoeren-b | 12.5 | telc Hören Teil B
-exam:telc-hoeren-antworten-a | 12.5 | telc Hören und antworten Teil A
-exam:telc-hoeren-antworten-b | 12.5 | telc Hören und antworten Teil B
-exam:telc-lesen-a | 12.5 | telc Lesen Teil A
-exam:telc-lesen-b | 12.5 | telc Lesen Teil B
-exam:telc-lesen-c | 12.5 | telc Lesen Teil C
-exam:telc-schreiben-a | 12.5 | Teil A: استمارة لحد تاني
-exam:telc-schreiben-b | 12.5 | Teil B: إيميل
-exam:telc-sprechen-a | 12.5 | Teil A \(٦ نقط\)
-exam:telc-sprechen-b | 12.5 | Teil B \(٧ نقط\)
-exam:telc-sprechen-c | 12.5 | Teil C \(٧ نقط\)
-exam:telc-bestehen | 12.5 | ١٠٠، والنجاح ٦٠
+exam:bestehen | 13.1 | ٦٠|60
+exam:osd-lesen-1 | 13.4 | ÖSD Lesen Aufgabe 1
+exam:osd-lesen-2 | 13.4 | ÖSD Lesen Aufgabe 2
+exam:osd-lesen-3 | 13.4 | ÖSD Lesen Aufgabe 3
+exam:osd-hoeren-1 | 13.4 | ÖSD Hören Aufgabe 1
+exam:osd-hoeren-2 | 13.4 | ÖSD Hören Aufgabe 2
+exam:osd-hoeren-3 | 13.4 | ÖSD Hören Aufgabe 3
+exam:osd-schreiben-1 | 13.4 | Aufgabe 1: استمارة
+exam:osd-schreiben-2 | 13.4 | Aufgabe 2: رد على إيميل
+exam:osd-sprechen-1 | 13.4 | ٤ مواضيع من ٦
+exam:osd-sprechen-2 | 13.4 | Aufgabe 2 \(اوصف صورة\)
+exam:osd-sprechen-3 | 13.4 | Aufgabe 3 \(رول بلاي\)
+exam:osd-bestehen | 13.4 | ٣٨ من ٧٥
+exam:osd-plurizentrik | 13.4 | Jänner
+exam:telc-sprachbausteine | 13.5 | telc Sprachbausteine
+exam:telc-hoeren-a | 13.5 | telc Hören Teil A
+exam:telc-hoeren-b | 13.5 | telc Hören Teil B
+exam:telc-hoeren-antworten-a | 13.5 | telc Hören und antworten Teil A
+exam:telc-hoeren-antworten-b | 13.5 | telc Hören und antworten Teil B
+exam:telc-lesen-a | 13.5 | telc Lesen Teil A
+exam:telc-lesen-b | 13.5 | telc Lesen Teil B
+exam:telc-lesen-c | 13.5 | telc Lesen Teil C
+exam:telc-schreiben-a | 13.5 | Teil A: استمارة لحد تاني
+exam:telc-schreiben-b | 13.5 | Teil B: إيميل
+exam:telc-sprechen-a | 13.5 | Teil A \(٦ نقط\)
+exam:telc-sprechen-b | 13.5 | Teil B \(٧ نقط\)
+exam:telc-sprechen-c | 13.5 | Teil C \(٧ نقط\)
+exam:telc-bestehen | 13.5 | ١٠٠، والنجاح ٦٠
 
 # ── grammar ──
 grammar:verb-prasens-aller-verben-der-wortliste | 1.2 | Präsens|ich heiße
@@ -386,7 +387,7 @@ rc:1-3-1-1 | 9.1 | Stock
 rc:1-3-1-2 | 9.1 | Wo ist
 rc:1-3-1-3 | 9.1 | Wie ist Ihr
 rc:1-3-2-1 | 9.1 | helfen
-rc:1-3-4-1 | gap | التعريف بالنفس في مكتب استشارة مش متعلّم
+rc:1-3-4-1 | 12.2 | Ich habe um zehn Uhr einen Termin
 rc:2-1-1-1 | 6.2 | Urlaub
 rc:2-1-2-1 | 6.3 | Imperativ
 rc:2-1-2-2 | 6.3 | Mache ich|Alles klar|In Ordnung
@@ -394,12 +395,12 @@ rc:2-1-2-3 | 6.2 | Wie bitte
 rc:2-1-3-1 | 6.6 | krank
 rc:2-1-3-2 | 6.6 | krank
 rc:2-1-3-3 | 6.3 | Vorsicht
-rc:2-1-3-4 | gap | قراية معلومة مكتوبة عن العِدّة والخامات مش موجودة
+rc:2-1-3-4 | 12.4 | Eimer Farbe
 rc:2-1-3-5 | 6.3 | Vorsicht|Achtung
-rc:2-1-4-1 | gap | تعليمات الأمان في الشغل مش موجودة
+rc:2-1-4-1 | 12.4 | Schutzbrille
 rc:2-1-5-1 | 6.2 | Schicht
 rc:2-1-5-2 | 2.5 | Zeit
-rc:2-2-2-1 | gap | الـ checklist واستمارة المتابعة مش موجودين
+rc:2-2-2-1 | 12.4 | Reinigungsplan
 rc:2-2-2-2 | 6.2 | Schicht
 rc:2-3-1-1 | 6.3 | anrufen|Telefon
 rc:3-1-3-1 | 6.4 | gern
@@ -412,23 +413,23 @@ rc:5-2-1-1 | 9.2 | Geldautomat
 rc:5-2-1-2 | 9.2 | PIN
 rc:5-2-1-3 | 9.2 | PIN
 rc:5-2-2-1 | 9.2 | Kontoauszug
-rc:5-2-2-2 | gap | إبلاغ البنك بتغيير العنوان مش موجود
-rc:5-2-3-1 | gap | ملا استمارة التحويل مش متعلّم (Überweisung في امتحان تجريبي بس)
-rc:5-4-1-1 | gap | طلب ورق معلومات من البنك مش موجود
+rc:5-2-2-2 | 12.3 | Adressänderung
+rc:5-2-3-1 | 12.3 | Verwendungszweck
+rc:5-4-1-1 | 12.3 | Haben Sie Informationen
 rc:5-4-2-1 | 9.2 | Konto
 rc:6-1-1-1 | 10.4 | In welchen Kindergarten
 rc:6-1-1-2 | 10.4 | Öffnungszeiten
-rc:6-2-2-1 | gap | جوابات المدرسة مش موجودة
+rc:6-2-2-1 | 12.1 | Rückmeldung
 rc:6-2-2-2 | 6.6 | Sohn ist krank|Tochter ist krank|Kind ist krank
-rc:6-2-3-1 | gap | ورقة غياب الطفل مش موجودة
-rc:6-3-1-1 | gap | الكلام عن دراسة الأولاد في البلد مش موجود
-rc:6-3-4-1 | gap | مقابلة الاستشارة عن الأولاد مش موجودة
+rc:6-2-3-1 | 12.1 | Bitte entschuldigen Sie sein Fehlen
+rc:6-3-1-1 | 12.2 | In Ägypten war mein Sohn
+rc:6-3-4-1 | 12.2 | In welche Klasse geht
 rc:7-1-1-1 | 10.4 | Welche Marke ist gut
 rc:7-1-1-2 | 3.4 | Angebot
 rc:7-1-1-3 | 10.4 | Mindestens haltbar bis
 rc:7-2-1-1 | 3.3 | Wo finde ich
 rc:7-2-1-2 | 3.4 | kostet
-rc:7-2-1-3 | gap | طلب الخصم مش موجود
+rc:7-2-1-3 | 3.4 | Rabatt
 rc:7-2-2-1 | 10.4 | Warenkorb
 rc:8-1-1-1 | 7.2 | Hausarzt|Krankenkasse
 rc:8-1-1-2 | 10.4 | Kennst du einen guten Kinderarzt
@@ -474,7 +475,7 @@ rc:11-3-1-1 | 1.7 | Prüfer
 rc:11-3-1-2 | 1.7 | Prüfer
 rc:11-3-1-3 | 3.6 | noch einmal
 rc:12-1-1-1 | 5.3 | Wohnung
-rc:12-1-1-2 | gap | السكن الرخيص ومساعدة الإيجار مش موجودين
+rc:12-1-1-2 | 12.2 | Wohngeld
 rc:12-3-1-1 | 5.6 | Hausverwaltung|Vermieter|Hausmeister
 rc:12-3-1-2 | 5.3 | Nebenkosten
 rc:12-3-2-1 | 5.6 | Hausordnung

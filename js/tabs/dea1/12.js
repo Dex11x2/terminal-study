@@ -1,2002 +1,1674 @@
 MORE("dea1", [
     {
-      t: "الامتحانات التجريبية (Modelltests)",
-      l: 3,
-      pre: ["dea1/Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2", "dea1/Wie sagt man das auf Deutsch?"],
-      n: R`٥ امتحانات كاملة: ٣ بنفس شكل Goethe-Zertifikat A1 (Start Deutsch 1): **Hören** (١٥ سؤال، حوالي ٢٠ دقيقة)، و **Lesen** (١٥ سؤال، حوالي ٢٥ دقيقة)، و **Schreiben** (جزئين، حوالي ٢٠ دقيقة)، و **Sprechen** (٣ أجزاء، حوالي ١٥ دقيقة). المواضيع من الوحدات التسعة كلها، والأسامي والأماكن متخيّلة. حل كل امتحان مرة واحدة بالوقت ومن غير ما تبص على النص، وبعدين احسب درجتك بالجدول اللي في آخره، وارجع للدروس اللي غلطت فيها. والامتحان التالت فيه كمان الأجزاء اللي بتختلف في ÖSD و telc. وبعدهم امتحانين كاملين بشكل **ÖSD Zertifikat A1** (بقواعد نجاحه: حد أدنى لكل جزء) و **telc Deutsch A1 für Zuwanderer** (Sprachbausteine و «اسمع ورد»، والنجاح ٦٠ من ١٠٠).`,
-      goal: [R`تحل امتحان A1 كامل بالوقت، من غير قاموس، وبنفس شكل الامتحان الرسمي`, R`تحسب درجتك بنفس حساب Goethe (٧٥ للمكتوب و ٢٥ للكلام، والنجاح ٦٠)`, R`تعرف إنت ضعيف في أنهي جزء وترجع للدرس بتاعه`, R`تعرف الفرق بين Goethe و ÖSD و telc وتختار الامتحان اللي يناسبك`, R`تحل ÖSD كامل وتحسب درجتك بشروطه التلاتة (٣٨ من ٧٥، و ٦ قراية و ٦ سمع، و ٤ في الإيميل)`, R`تحل telc كامل وتحسب كل جزء بوزنه (١٠٠، والنجاح ٦٠)`],
-      time: "حوالي ١٠ ساعات: ساعتين لكل امتحان مع التصحيح",
+      t: "المدرسة والبنك والشغل (Schule, Bank, Arbeit)",
+      l: 2,
+      pre: ["dea1/Ich würde gern ein Konto eröffnen", "dea1/Rufen Sie bitte an!", "dea1/Was hast du gestern gemacht?"],
+      n: R`الوحدة دي عن الورق والمشاوير اللي بتقابلك كل أسبوع لما تعيش في ألمانيا. في المدرسة: تبلّغ إن ابنك عيّان، وتكتب ورقة الغياب ([[Entschuldigung]])، وتقرا جواب المدرسة وتملا الجزء اللي بيرجع. وفي مكتب الاستشارة: تعرّف بنفسك، وتحكي عن مدرسة ولادك في بلدك، وتجاوب أسئلة عنهم، وتسأل عن سكن أرخص ومساعدة في الإيجار. وفي البنك: تبلّغ بعنوانك الجديد كتابة، وتملا استمارة تحويل ([[Überweisung]])، وتطلب ورق معلومات. وفي الشغل: تفهم يافطات الأمان من لونها وشكلها، وتقرا قايمة العِدّة والخامات، وتملا checklist. والقواعد هنا: [[war]] و [[hatte]] في ورقة الغياب، و [[seit]] + Dativ، والتعليمات بالمصدر في الآخر ([[Schutzbrille tragen!]])، والكميات بعد الأرقام ([[drei Liter]] بس [[drei Flaschen]]). والوحدة بتنتهي بتدريب امتحان على المواضيع دي.`,
+      goal: [R`تبلّغ المدرسة في التليفون إن ابنك عيّان، وتكتب ورقة غياب فيها مين وإمتى وليه، وتملا الجزء اللي بيرجع من جواب المدرسة`, R`تعرّف بنفسك في مكتب الاستشارة، وتحكي ببساطة عن مدرسة ابنك في بلدك، وتجاوب على أسئلة عنه`, R`تسأل عن سكن أرخص ومساعدة في الإيجار ([[Wohnberechtigungsschein]] و [[Wohngeld]])، وتعرف هتروح فين`, R`تكتب للبنك إن عنوانك اتغير، وتملا استمارة تحويل صح خانة خانة، وتطلب ورق معلومات من البنك أو التأمين`, R`تفهم يافطات الأمان في الشغل من لونها وشكلها، وتقرا قايمة العِدّة والخامات والكميات، وتملا checklist أو ورقة متابعة`, R`تحل Lesen Teil 1 و 3، و Hören Teil 3، و Schreiben Teil 2، و Sprechen Teil 3 على مواضيع المدرسة والبنك والشغل`],
+      time: "حوالي ٧ ساعات",
       projects: [
-        { lvl: 'صغير', t: R`جدول درجاتك`, what: R`بعد كل امتحان تجريبي، اكتب درجتك في جدول: كل جزء لوحده، والمجموع، وأكتر نوع فخ وقعت فيه. وبعد التلات امتحانات، قارن.`,
-          done: R`جدول فيه التلات امتحانات، وكل جزء بدرجته، والمجموع بحساب Goethe، وسطر لكل امتحان بأكتر غلطة`,
-          sol: R`**نموذج:**
+        { lvl: 'صغير', t: R`ورقتين غياب لابنك`, what: R`ابنك (اسم متخيّل) في الصف التالت. اكتب ورقتين غياب للمدرّسة: (١) كان عيّان يومين (الاتنين والتلات) وعنده كحة وسخونية. (٢) بنتك كان عندها ميعاد عند دكتور السنان يوم الخميس الساعة ١٠، فراحت المدرسة الساعة ١٢. في كل ورقة: المكان والتاريخ، والتحية، ومين وفي أنهي فصل، وإمتى، وليه، وطلب إن الغياب يتعذر، والختام والإمضا.`,
+          done: R`ورقتين، كل واحدة فيها الـ ٧ أجزاء بالترتيب، والتاريخ بالشكل الألماني، و [[war]] أو [[hatte]] صح، و [[sein Fehlen]] للولد و [[ihr Fehlen]] للبنت`,
+          sol: R`**الورقة الأولى:**
 
-~~~text Meine Ergebnisse
-            Hören  Lesen  Schreiben  Sprechen  Gesamt
-Test 1      11/15  12/15   11/15      11/15     75/100
-Test 2      12/15  13/15   12/15      12/15     82/100
-Test 3      13/15  13/15   13/15      13/15     87/100
-Fehler: Test 1 Zahlen (fünfzehn/fünfzig), Test 2 «nicht … sondern», Test 3 Hören Teil 1
+~~~text Entschuldigung
+Köln, 20.11.
+
+Sehr geehrte Frau Becker,
+
+mein Sohn Yusuf (Klasse 3a) war am Montag und am Dienstag krank.
+Er hatte Husten und Fieber.
+Bitte entschuldigen Sie sein Fehlen.
+
+Mit freundlichen Grüßen
+Mona Saleh
 ~~~
 
-**إزاي تحسب المجموع:** السمع والقراية والكتابة = ٤٥ نقطة خام، بتتضرب في ١٫٦٧ عشان تبقى من ٧٥. والكلام ١٥ خام × ١٫٦٧ = من ٢٥. في الامتحان الأول: (١١ + ١٢ + ١١) × ١٫٦٧ = ٥٧ تقريبًا، و ١١ × ١٫٦٧ = ١٨ تقريبًا، والمجموع ٧٥ تقريبًا. والنجاح من ٦٠.
+**الورقة التانية:**
 
-**ليه الجدول ده مهم:** الدرجة لوحدها مش بتقولك تذاكر إيه. السطر الأخير (نوع الغلطة) هو اللي بيقولك ترجع لأنهي درس.` },
-        { lvl: 'متوسط', t: R`خطة آخر أسبوعين`, what: R`اكتب خطة مذاكرة لآخر ١٤ يوم قبل امتحان حقيقي: كل يوم ٤٥ دقيقة على الأقل، وجوّاها: الامتحانات التلاتة دي، والنموذجين الرسميين من Goethe، ومراجعة الكلمات في «تمرّن»، وتسجيل Sprechen.`,
-          done: R`١٤ يوم، وكل يوم فيه حاجة محددة، وفيه ٥ امتحانات كاملة على الأقل بالوقت، ويومين راحة أو مراجعة خفيفة قبل الامتحان`,
-          sol: R`**نموذج:**
+~~~text Entschuldigung
+Köln, 23.11.
 
-| اليوم | المهمة |
-|---|---|
-| ١ | Modelltest 1 كامل بالوقت + التصحيح |
-| ٢ | الدروس اللي غلطت فيها + «تمرّن» ١٥ دقيقة |
-| ٣ | Sprechen Teil 1–3 بصوتك + تسجيل |
-| ٤ | Modelltest 2 كامل |
-| ٥ | Schreiben: ٣ رسايل Teil 2، وتقارنها بالنموذج |
-| ٦ | Hören: كل الـ hear في الوحدات مرة تانية |
-| ٧ | راحة أو «تمرّن» بس |
-| ٨ | Goethe Übungssatz 01 الرسمي |
-| ٩ | تصحيح + الدروس الضعيفة |
-| ١٠ | Modelltest 3 (ومعاه ÖSD و telc لو هتختارهم) |
-| ١١ | Sprechen مع حد تاني (صاحب، أو Tandem) |
-| ١٢ | Goethe Übungssatz 02 الرسمي |
-| ١٣ | مراجعة خفيفة للكلمات والتعليمات |
-| ١٤ | راحة، وجهّز البطاقة والطريق |
+Sehr geehrte Frau Becker,
 
-**ليه كده:** الامتحانات الكاملة بالوقت هي أقرب حاجة للامتحان الحقيقي، والتصحيح بعدها أهم من الامتحان نفسه. ويوم قبل الامتحان من غير مذاكرة تقيلة عشان تبقى مركّز.` },
-        { lvl: 'متوسط', t: R`Sprechen مع حد`, what: R`اتفق مع حد (صاحب بيتعلّم، أو حد على تطبيق Tandem) تعملوا Sprechen كامل مع بعض: Teil 1 كل واحد يعرّف نفسه، و Teil 2 و Teil 3 بالكروت بالدور. سجّلوا، واسمعوا بعض وصحّحوا بالمعايير.`,
-          done: R`التلات أجزاء متعملين، والتسجيل موجود، وكل واحد خد درجة بالمعايير وكتب حاجتين يحسّنهم`,
-          sol: R`**إزاي تنظّموها:**
-1. حضّروا ٦ كروت كلمات (موضوعين) و ٦ كروت صور، ومتشوفوهمش قبلها.
-2. Teil 1: كل واحد يعرّف نفسه بالكلمات الثابتة ([[Name]]، [[Alter]]، [[Land]]، [[Wohnort]]، [[Sprachen]]، [[Beruf]]، [[Hobby]])، والتاني يطلب منه يتهجّى حاجة ويقول رقم.
-3. Teil 2: اسحب كارت واسأل، والتاني يجاوب ويسحب ويسأل. لحد ما الكروت تخلص.
-4. Teil 3: نفس الطريقة بالصور، بطلب ورد.
-5. اسمعوا التسجيل وادّوا درجة: Teil 1 من ٣، و Teil 2 من ٦، و Teil 3 من ٦.
+meine Tochter Nour (Klasse 1b) hatte am Donnerstag um 10 Uhr einen Termin beim Zahnarzt.
+Sie war erst um 12 Uhr in der Schule.
+Bitte entschuldigen Sie ihr Fehlen.
 
-**ليه كده:** Sprechen في Goethe جماعي، فالتدريب مع حد بيدرّبك على حاجة مهمة: إنك تفهم سؤال جاي من حد غيرك وبنطقه هو، مش بس تقول اللي إنت حاضره.` },
-        { lvl: 'كبير', t: R`النموذجين الرسميين`, what: R`نزّل Übungssatz 01 و 02 من موقع Goethe (ببلاش، وفيهم ملفات السمع). حل كل واحد كامل بالوقت، وصحّح من ورقة الحلول اللي جوّاهم، واحسب درجتك بنفس طريقة الجدول.`,
-          done: R`الاتنين متحلولين بالوقت ومتصحّحين، والدرجة محسوبة، وكل غلطة ليها سطر: نوعها والدرس اللي يعالجها`,
-          sol: R`**الخطوات:**
-1. اكتب في البحث [[Goethe A1 Übungssatz]] وافتح صفحة Goethe الرسمية، ونزّل الـ PDF وملفات الصوت.
-2. اطبع ورقة الامتحان أو افتحها على جهاز تاني، وحط تايمر: السمع ٢٠ دقيقة، والقراية ٢٥، والكتابة ٢٠.
-3. السمع بيتشغّل من الملف، ومتوقفوش (زي الامتحان).
-4. صحّح من [[Lösungen]] في آخر الملف، والكتابة بالنموذج والمعايير في درس الامتحان التالت.
-5. لكل غلطة: نوعها (رقم؟ نفي؟ تصحيح؟ كلمة مش معروفة؟) والدرس اللي هترجعله.
-
-**ليه كده:** النماذج الرسمية هي الأقرب للامتحان (نفس الأصوات ونفس الطباعة)، والامتحانات اللي هنا عشان تتمرّن قبلهم وبعدهم.` },
-        { lvl: 'فكرة', t: R`اختار امتحانك وسجّل`, what: R`دوّر على أقرب مكان بيعمل امتحان A1 (Goethe-Institut، أو مركز ÖSD، أو مركز telc) في مدينتك أو بلدك: المواعيد، والسعر، وآخر ميعاد للتسجيل، ومحتاج تجيب إيه. واكتب رسالة رسمية بالألماني تسأل فيها عن حاجة مش مكتوبة.`,
-          done: R`المعلومات الأربعة مكتوبة من الموقع الرسمي، ورسالة رسمية بالشكل الصح (Sehr geehrte Damen und Herren … Mit freundlichen Grüßen) فيها سؤال حقيقي`,
-          sol: R`**الرسالة:**
+Mit freundlichen Grüßen
+Mona Saleh
+~~~
 
 ~~~de
+Mein Sohn war am Montag und am Dienstag krank. || ابني كان عيّان يوم الاتنين والتلات.
+Er hatte Husten und Fieber. || كان عنده كحة وسخونية.
+Meine Tochter hatte am Donnerstag einen Termin beim Zahnarzt. || بنتي كان عندها ميعاد عند دكتور السنان يوم الخميس.
+Sie war erst um zwölf Uhr in der Schule. || مراحتش المدرسة غير الساعة ١٢.
+~~~
+
+**ليه كده:** الورقة بتحكي حاجة **خلصت**، فبنستخدم [[war]] (من [[sein]]) و [[hatte]] (من [[haben]]): دول الاتنين بيتقالوا كده في الماضي بدل الـ Perfekt. وبعد [[Sehr geehrte Frau Becker,]] بفاصلة، أول كلمة في السطر اللي بعده بحرف صغير ([[mein Sohn]]). و [[sein Fehlen]] لأن الكلام عن ولد، و [[ihr Fehlen]] لأنه عن بنت. و [[erst um 12 Uhr]] = مش قبل الساعة ١٢. والإمضا من حد من الأهل لازم. والأسامي والتواريخ متخيّلة.` },
+        { lvl: 'صغير', t: R`كارتك لمكتب الاستشارة`, what: R`جهّز كارت تقراه قبل ما تدخل مكتب الاستشارة: ٦ جمل عن نفسك (الاسم، منين، من إمتى في ألمانيا، ساكن فين ومع مين، بتتكلم إيه، جاي ليه)، وتحتهم ٥ أسئلة ممكن تتسألها عن ابنك أو بنتك وإجابتك على كل واحد.`,
+          done: R`٦ جمل تعريف فيهم [[seit]] + Dativ صح، و ٥ أسئلة بإجاباتهم، والإجابات جمل قصيرة كاملة`,
+          sol: R`~~~de Ich
+Mein Name ist Mona Saleh. || اسمي منى صالح.
+Ich komme aus Ägypten, aus Assiut. || أنا من مصر، من أسيوط.
+Ich bin seit einem Jahr in Deutschland. || أنا في ألمانيا من سنة.
+Ich wohne mit meinem Mann und zwei Kindern in Köln. || ساكنة في كولونيا مع جوزي وعيلين.
+Ich spreche Arabisch und ein bisschen Deutsch. || بتكلم عربي وشوية ألماني.
+Ich habe eine Frage zur Schule von meiner Tochter. || عندي سؤال عن مدرسة بنتي.
+~~~
+
+~~~de Meine Tochter
+Wie alt ist Ihre Tochter? Sie ist acht Jahre alt. || بنتك عندها كام سنة؟ عندها ٨ سنين.
+In welche Klasse geht sie? Sie geht in die dritte Klasse. || في سنة كام؟ في تالتة.
+Seit wann ist sie in Deutschland? Seit einem Jahr. || في ألمانيا من إمتى؟ من سنة.
+Spricht sie schon Deutsch? Ja, sie spricht schon gut Deutsch. || بتتكلم ألماني؟ آه، بتتكلم كويس.
+Geht sie gern zur Schule? Ja, sehr gern. || بتحب المدرسة؟ آه، جدًا.
+~~~
+
+**ليه كده:** [[seit]] بعدها Dativ: [[seit einem Jahr]] (مش [[seit ein Jahr]])، و [[seit acht Monaten]] (الجمع في Dativ بياخد [[-n]]). و [[mit meinem Mann und zwei Kindern]] برده Dativ بعد [[mit]]. و [[zur Schule von meiner Tochter]] = [[zu der]]. والأسئلة هي اللي بتتسأل فعلًا في الاستشارة، فلما تكون محضّر إجاباتها بتبقى مرتاح. و [[In welche Klasse geht sie?]] بـ [[in]] + Akkusativ ([[in die dritte Klasse]]) لأنها حركة لمكان.` },
+        { lvl: 'متوسط', t: R`نقلت: ٣ رسايل بالعنوان الجديد`, what: R`إنت نقلت شقة جديدة (عنوانين متخيّلين). اكتب ٣ رسايل: (١) جواب للبنك فيه الـ IBAN والعنوان القديم والجديد ومن إمتى، (٢) إيميل قصير للمدير في الشغل (أقل رسمية)، (٣) رسالة للمدرسة إن عنوان ابنك ورقم التليفون اتغيروا.`,
+          done: R`٣ رسايل، كل واحدة بالتحية والختام المناسبين للشخص، والعنوان الجديد ومن إمتى في كل واحدة، والجواب الرسمي فيه الـ IBAN وموضوع ([[Adressänderung]])`,
+          sol: R`~~~text (1) An die Bank
+Ahmed Fathy
+Rosenweg 7
+50667 Köln
+
+Stadtbank Köln
+Adressänderung, IBAN: DE00 1234 5678 9012 3456 78
+
 Sehr geehrte Damen und Herren,
-ich möchte im Juni die Prüfung Goethe-Zertifikat A1 machen.
-Gibt es im Juni noch freie Plätze?
-Und wann bekomme ich das Ergebnis?
+
+ab dem 1. Juni wohne ich im Rosenweg 7, 50667 Köln.
+Meine alte Adresse war: Schulstraße 3, 50667 Köln.
+Bitte ändern Sie meine Adresse.
+
+Mit freundlichen Grüßen
+Ahmed Fathy
+~~~
+
+~~~text (2) An den Chef
+Hallo Herr Wolf,
+ich habe eine neue Adresse: Rosenweg 7, 50667 Köln.
+Die Telefonnummer bleibt gleich.
+Viele Grüße
+Ahmed Fathy
+~~~
+
+~~~text (3) An die Schule
+Sehr geehrte Frau Becker,
+wir sind umgezogen. Die neue Adresse von meinem Sohn Omar (Klasse 2a) ist: Rosenweg 7, 50667 Köln.
+Unsere neue Telefonnummer ist 0221 987654.
+Mit freundlichen Grüßen
+Ahmed Fathy
+~~~
+
+**ليه كده:** البنك مؤسسة، فالتحية [[Sehr geehrte Damen und Herren]] والختام [[Mit freundlichen Grüßen]]، وفوق الجواب عنوانك وتحته سطر الموضوع، وفيه الـ IBAN عشان يلاقوا حسابك على طول. والمدير بتعرفه، فـ [[Hallo Herr Wolf]] و [[Viele Grüße]] كفاية (بس لسه [[Sie]]). و [[wir sind umgezogen]] = عزّلنا (Perfekt بـ [[sein]] عشان فيه حركة). و [[im Rosenweg]] لأن [[der Weg]] مذكر ([[in dem]] ← [[im]])، و [[in der Schulstraße]] لأن [[die Straße]] مؤنث. والعناوين والأرقام والـ IBAN متخيّلين.` },
+        { lvl: 'متوسط', t: R`يافطات ورشتك وورقة القفل`, what: R`إنت مسؤول عن ورشة صغيرة (أو مطبخ مطعم). اعمل: (١) ٦ يافطات أمان: اكتب لكل يافطة لونها وشكلها والكلام اللي عليها، ومن كل نوع واحدة على الأقل (لازم، ممنوع، تحذير، طوارئ، حريق). (٢) ٥ تعليمات للمكنة بالمصدر في الآخر. (٣) checklist لآخر اليوم فيها ٥ حاجات وخانة للساعة وخانة للإمضا.`,
+          done: R`٦ يافطات من الـ ٥ أنواع ولون وشكل كل واحدة صح، و ٥ تعليمات المصدر فيهم في الآخر، و checklist بـ ٥ حاجات وساعة وإمضا`,
+          sol: R`**(١) اليافطات:**
+
+| اللون والشكل | النوع | الكلام |
+|---|---|---|
+| دايرة زرقا | لازم | [[Schutzbrille tragen]] |
+| دايرة زرقا | لازم | [[Handschuhe tragen]] |
+| دايرة حمرا عليها خط | ممنوع | [[Rauchen verboten]] |
+| مثلث أصفر | تحذير | [[Vorsicht, heiße Oberfläche]] |
+| مستطيل أخضر | طوارئ | [[Notausgang]] |
+| مربع أحمر | حريق | [[Feuerlöscher]] |
+
+**(٢) التعليمات:**
+
+~~~de Bedienung: Säge
+Vor der Arbeit Schutzbrille aufsetzen. || قبل الشغل البس النضارة.
+Die Säge nur mit Schutzhaube benutzen. || استخدم المنشار بالغطا بس.
+Nicht mit den Fingern in die Maschine greifen. || متدخلش صوابعك في المكنة.
+Nach der Arbeit Maschine ausschalten. || بعد الشغل اقفل المكنة.
+Bei einem Unfall sofort den Meister rufen. || لو حصلت حادثة نادي المعلّم على طول.
+~~~
+
+**(٣) الـ checklist:**
+
+~~~text Checkliste Feierabend
+Datum: 14.05.                    erledigt
+Maschinen ausschalten            ✓
+Boden fegen                      ✓
+Werkzeug in den Schrank          ✓
+Fenster schließen                ✓
+Tür abschließen                  ✓
+Uhrzeit: 17:10    Unterschrift: A. Fathy
+~~~
+
+**ليه كده:** في ألمانيا اللون والشكل بيقولولك نوع اليافطة قبل ما تقرا: الأزرق لازم، والأحمر بخط ممنوع، والأصفر المثلث تحذير، والأخضر طوارئ ونجاة، والأحمر المربع أدوات الحريق. والتعليمات على المكن بتتكتب بالمصدر في **آخر** الجملة ([[aufsetzen]]، [[benutzen]]، [[ausschalten]]) من غير فاعل، وده أقصر من الأمر. والـ checklist فيها [[erledigt]] (خلص) وعلامة ✓، والساعة والإمضا عشان اللي بعدك يعرف مين عمل إيه وإمتى.` },
+        { lvl: 'كبير', t: R`أسبوع ورق لعيلة جديدة`, what: R`اكتب «أسبوع» لعيلة متخيّلة جديدة في ألمانيا، يوم بيوم، وكل يوم فيه نص حقيقي بالألماني: الاتنين: تليفون للمدرسة إن البنت عيانة (حوار). التلات: ورقة الغياب. الأربع: جواب المدرسة عن رحلة، والجزء اللي بيرجع متملّي. الخميس: مكتب الاستشارة (تعريف بالنفس، وسؤال عن سكن أرخص). الجمعة: جواب للبنك بالعنوان الجديد، واستمارة تحويل لفلوس الرحلة. السبت: الأب في الشغل بيملا checklist.`,
+          done: R`٦ أيام، كل يوم فيه النص المطلوب كامل: حوار التليفون بـ [[Auf Wiederhören]]، وورقة غياب بالـ ٧ أجزاء، والجزء اللي بيرجع متعلّم عليه ومتمضي، وتعريف في الاستشارة بـ [[seit]]، وسؤال عن [[WBS]] أو [[Wohngeld]]، وجواب للبنك بالـ IBAN، وتحويل بكل الخانات، و checklist بساعة وإمضا`,
+          sol: R`**الاتنين: التليفون**
+
+~~~de Sekretärin=f Mona=f
+Sekretärin: Grundschule Lindenhof, Sekretariat, guten Morgen. || مدرسة ليندنهوف الابتدائي، السكرتارية، صباح الخير.
+Mona: Guten Morgen, hier ist Mona Saleh. Meine Tochter Nour aus der Klasse 1b ist krank. || صباح الخير، أنا منى صالح. بنتي نور من فصل ١ب عيانة.
+Sekretärin: Oh, gute Besserung! Was hat sie denn? || آه، ألف سلامة! عندها إيه؟
+Mona: Sie hat Bauchschmerzen. Heute bleibt sie zu Hause. || عندها مغص. النهارده هتقعد في البيت.
+Sekretärin: Gut, ich sage es der Klassenlehrerin. || تمام، هقول للمدرّسة.
+Mona: Danke! Auf Wiederhören! || شكرًا! مع السلامة!
+~~~
+
+**التلات: ورقة الغياب**
+
+~~~text Entschuldigung
+Köln, 12.03.
+Sehr geehrte Frau Becker,
+meine Tochter Nour (Klasse 1b) war am Montag krank. Sie hatte Bauchschmerzen.
+Bitte entschuldigen Sie ihr Fehlen.
+Mit freundlichen Grüßen
+Mona Saleh
+~~~
+
+**الأربع: الجزء اللي بيرجع**
+
+~~~text Rückmeldung: Ausflug in den Zoo am 21.03.
+Name des Kindes: Nour Saleh        Klasse: 1b
+[X] Mein Kind nimmt am Ausflug teil. Das Geld (8 €) überweise ich.
+[ ] Mein Kind nimmt nicht am Ausflug teil.
+Telefon für Notfälle: 0176 1234567
+Datum, Unterschrift: 13.03., Mona Saleh
+~~~
+
+**الخميس: مكتب الاستشارة**
+
+~~~de Beraterin=f Mona=f
+Mona: Guten Tag. Mein Name ist Mona Saleh. Ich bin seit einem Jahr in Deutschland. || أهلًا. اسمي منى صالح. أنا في ألمانيا من سنة.
+Mona: Wir sind vier Personen, und unsere Wohnung hat nur ein Zimmer. Wir suchen eine günstige Wohnung. || إحنا ٤ أفراد، وشقتنا أوضة واحدة بس. بندوّر على شقة أرخص.
+Beraterin: Haben Sie schon einen Wohnberechtigungsschein? || عندكم Wohnberechtigungsschein؟
+Mona: Nein. Wo bekomme ich den? || لأ. أجيبه منين؟
+Beraterin: Bei der Stadt. Ich helfe Ihnen gern mit dem Antrag. || من البلدية. وأنا أساعدك في الطلب.
+~~~
+
+**الجمعة: البنك**
+
+~~~text Adressänderung
+Sehr geehrte Damen und Herren,
+ab dem 1. April wohnen wir im Lindenweg 5, 50667 Köln.
+Unsere alte Adresse war: Bahnhofstraße 12, 50667 Köln.
+IBAN: DE00 1234 5678 9012 3456 78
+Bitte ändern Sie unsere Adresse.
+Mit freundlichen Grüßen
+Mona Saleh
+~~~
+
+~~~text Überweisung
+Empfänger:          Grundschule Lindenhof
+IBAN:               DE00 9876 5432 1098 7654 32
+Betrag:             8,00
+Verwendungszweck:   Ausflug Zoo, Nour Saleh, Klasse 1b
+Kontoinhaber:       Mona Saleh, Köln
+Datum, Unterschrift: 14.03., Mona Saleh
+~~~
+
+**السبت: الشغل**
+
+~~~text Reinigungsplan Küche, Samstag
+Aufgabe                  Uhrzeit   Kürzel
+Kühlschrank: 4 °C        08:00     KS
+Arbeitsflächen putzen    12:30     KS
+Boden wischen            16:00     KS
+Müll rausbringen         16:15     KS
+Bemerkung: Seife fehlt.
+~~~
+
+**ليه كده:** كل يوم بيستخدم اللي اتعلّمته في درس من الوحدة، وده نفس ترتيب أسبوع حقيقي: المدرسة الأول عشان البنت عيانة، وبعدين الورق اللي بيجي وراها. التليفون بيبدأ بالاسم واسم الطفل والفصل، وبيخلص بـ [[Auf Wiederhören]] (في التليفون مش [[Auf Wiedersehen]]). وفي الجزء اللي بيرجع اختيار واحد بس متعلّم عليه، ورقم للطوارئ، وإمضا. وفي الاستشارة التعريف قصير والطلب واضح. والتحويل فيه سبب الدفع في [[Verwendungszweck]] (الرحلة واسم البنت والفصل) عشان المدرسة تعرف الفلوس دي بتاعة مين. وفي الـ checklist [[Kürzel]] = أول حروف اسمك (كريم صالح ← KS)، و [[Bemerkung]] = ملاحظة. وكل الأسامي والأرقام متخيّلة.` },
+        { lvl: 'فكرة', t: R`ورقة الغش بتاعة الاستمارات`, what: R`اعمل ورقة واحدة (أو نوتة في الموبايل) فيها كل بياناتك وبيانات عيلتك **بالشكل الألماني** اللي بيتطلب في أي استمارة: الاسم واسم العيلة، وتاريخ الميلاد ومكانه، والعنوان (الشارع والرقم، والرقم البريدي والمدينة)، والـ IBAN، ورقم التأمين الصحي، ولكل طفل: الاسم وتاريخ الميلاد والمدرسة والفصل واسم المدرّسة. وجنب كل خانة اسمها الألماني زي ما بيتكتب في الاستمارات.`,
+          done: R`كل خانة اسمها الألماني جنبها، والتواريخ يوم.شهر.سنة، والعنوان بالترتيب الألماني، والـ IBAN في مجموعات من ٤`,
+          sol: R`~~~text Meine Daten (Beispiel)
+Familienname:         Saleh
+Vorname:              Mona
+Geburtsdatum:         14.02.1990
+Geburtsort:           Assiut, Ägypten
+Straße, Hausnummer:   Lindenweg 5
+PLZ, Ort:             50667 Köln
+Telefon:              0176 1234567
+IBAN:                 DE00 1234 5678 9012 3456 78
+Krankenkasse:         Stadt-Krankenkasse
+Kind 1:               Nour, geb. 03.09.2017, Grundschule Lindenhof, Klasse 1b, Frau Becker
+Kind 2:               Yusuf, geb. 11.05.2015, Grundschule Lindenhof, Klasse 3a, Herr Klein
+~~~
+
+**ليه كده:** الاستمارات الألماني بتسأل نفس الأسئلة دايمًا وبنفس الكلمات ([[Familienname]]، [[Geburtsdatum]]، [[PLZ, Ort]])، فلما يبقى عندك ورقة جاهزة بالشكل الصح بتنقل منها وخلاص، ومبتغلطش في ترتيب التاريخ أو العنوان تحت ضغط. و [[PLZ]] = [[Postleitzahl]] (الرقم البريدي، ٥ أرقام قبل المدينة). و [[geb.]] = [[geboren]] (اتولد). والـ IBAN في مجموعات من ٤ عشان تتقرا وتتراجع بسهولة. **احفظ الورقة دي عندك بس**، متبعتهاش لحد ومتنشرهاش، لأن فيها بياناتك كلها. والبيانات هنا متخيّلة.` },
+      ],
+      items: [
+        {
+          cmd: "Mein Sohn ist heute krank",
+          title: "المدرسة: تبلّغ في التليفون إن ابنك عيّان، وتكتب ورقة غياب (Entschuldigung)، وتقرا جواب المدرسة وتملا الجزء اللي بيرجع",
+          pre: ["dea1/Mir geht es nicht gut", "dea1/Was hast du gestern gemacht?", "dea1/Sein Bruder, ihre Schwester"],
+          desc: R`[[Mein Sohn ist heute krank.]] و [[Bitte entschuldigen Sie sein Fehlen.]] و [[Mein Kind nimmt am Ausflug teil.]]
+
+هنا تكلّم سكرتارية المدرسة الصبح وتقول إن ابنك أو بنتك عيّان ومش هييجي. ولما يرجع، تكتب ورقة الغياب ([[Entschuldigung]]) للمدرّسة: مين، وفي أنهي فصل، وإمتى، وليه. وتقرا جواب المدرسة عن رحلة أو اجتماع أولياء الأمور، وتفهم المطلوب منك وآخر ميعاد، وتملا الجزء اللي بيرجع ([[Rückmeldung]]) وتمضيه.`,
+          teach: R`## الموقف
+
+الساعة ٧ ونص الصبح. آدم (٧ سنين) عنده سخونية. مامته فاطمة بتكلّم سكرتارية المدرسة قبل الحصة الأولى. (Rahmencurriculum 6.2: يبلّغ المدرسة إن ابنه عيّان.)
+
+~~~de Sekretärin=f Fatma=f
+Sekretärin: Grundschule am Park, Sekretariat, Schneider. Guten Morgen! || مدرسة «آم بارك» الابتدائي، السكرتارية، شنايدر. صباح الخير!
+Fatma: Guten Morgen! Hier ist Fatma Ali. Ich bin die Mutter von Adam Ali, Klasse 2b. || صباح الخير! أنا فاطمة علي. أنا مامة آدم علي، فصل ٢ب.
+Fatma: Adam ist heute krank. Er hat Fieber. Er kann heute nicht in die Schule kommen. || آدم عيّان النهارده. عنده سخونية. مش هيقدر ييجي المدرسة النهارده.
+Sekretärin: Oh, gute Besserung! Wie lange bleibt er zu Hause? || آه، ألف سلامة! هيقعد في البيت قد إيه؟
+Fatma: Das weiß ich noch nicht. Heute gehen wir zum Arzt. || لسه مش عارفة. النهارده هنروح للدكتور.
+Sekretärin: Gut. Bitte geben Sie Adam dann eine Entschuldigung mit. || تمام. ابقي ابعتي مع آدم ورقة غياب.
+Fatma: Ja, natürlich. Vielen Dank! Auf Wiederhören! || آه طبعًا. شكرًا جدًا! مع السلامة!
+~~~
+
+## في التليفون: بالترتيب ده
+
+| إيه | تقول |
+|---|---|
+| مين إنت | [[Hier ist Fatma Ali.]] |
+| مين الطفل وفي أنهي فصل | [[Ich bin die Mutter von Adam, Klasse 2b.]] / [[Ich bin der Vater von Lina, Klasse 4a.]] |
+| إيه اللي حصل | [[Adam ist heute krank.]] / [[Er hat Fieber.]] / [[Sie hat Bauchschmerzen.]] |
+| النتيجة | [[Er kann heute nicht kommen.]] / [[Sie bleibt heute zu Hause.]] |
+| لحد إمتى | [[Er kommt morgen wieder.]] / [[Das weiß ich noch nicht.]] |
+| الوداع | [[Auf Wiederhören!]] |
+
+[[Auf Wiederhören]] = مع السلامة **في التليفون** (من [[hören]] = يسمع)، و [[Auf Wiedersehen]] وش لوش (من [[sehen]] = يشوف).
+
+**إمتى تكلّمهم؟** قبل ما الحصة الأولى تبدأ، في نفس اليوم. مدارس كتير بتسمح بإيميل أو رسالة على تطبيق المدرسة كمان. وبعدين لما الطفل يرجع، بيجيب معاه **ورقة غياب مكتوبة**. والتفاصيل (لحد كام يوم الورقة بتاعتك كفاية، وإمتى لازم شهادة من الدكتور [[Attest]]) بتختلف من ولاية لولاية ومن مدرسة لمدرسة: هتلاقيها في جواب أول السنة أو اسأل السكرتارية.
+
+## ورقة الغياب (Entschuldigung)
+
+[[die Entschuldigung]] ليها معنيين: «الاعتذار» ([[Entschuldigung!]] = لا مؤاخذة)، و«ورقة الغياب» اللي بتعذر غياب الطفل. (Rahmencurriculum 6.2: يملا ورقة غياب أو مرض الطفل للمدرسة.)
+
+~~~text Entschuldigung
+Bonn, 14.03.
+
+Sehr geehrte Frau Weber,
+
+mein Sohn Adam (Klasse 2b) war vom 12. bis 13. März krank.
+Er hatte Fieber und war zu Hause.
+Bitte entschuldigen Sie sein Fehlen.
+
+Mit freundlichen Grüßen
+Fatma Ali
+~~~
+
+الورقة فيها ٧ أجزاء، دايمًا بالترتيب ده:
+
+| الجزء | المثال | ملاحظة |
+|---|---|---|
+| المكان والتاريخ | [[Bonn, 14.03.]] | فوق على اليمين أو الشمال |
+| التحية | [[Sehr geehrte Frau Weber,]] / [[Sehr geehrter Herr Klein,]] | بفاصلة في الآخر |
+| مين وأنهي فصل | [[mein Sohn Adam (Klasse 2b)]] | بحرف صغير بعد الفاصلة |
+| إمتى | [[am Montag]] / [[vom 12. bis 13. März]] / [[heute]] | |
+| ليه | [[war krank]] / [[hatte Fieber]] / [[hatte einen Arzttermin]] | سبب قصير |
+| الطلب | [[Bitte entschuldigen Sie sein Fehlen.]] / [[ihr Fehlen]] | [[sein]] لولد، [[ihr]] لبنت |
+| الختام والإمضا | [[Mit freundlichen Grüßen]] + اسمك | إمضا حد من الأهل |
+
+~~~de
+Mein Sohn war vom zwölften bis zum dreizehnten März krank. || ابني كان عيّان من ١٢ لـ ١٣ مارس.
+Er hatte Fieber und war zu Hause. || كان عنده سخونية وكان في البيت.
+Meine Tochter hatte am Montag einen Termin beim Arzt. || بنتي كان عندها ميعاد عند الدكتور يوم الاتنين.
+Bitte entschuldigen Sie sein Fehlen. || من فضلك اعذري غيابه.
+Bitte entschuldigen Sie ihr Fehlen. || من فضلك اعذري غيابها.
+~~~
+
+**war و hatte:** الورقة بتحكي عن حاجة خلصت. ومع [[sein]] و [[haben]] الألمان بيستخدموا الماضي البسيط بدل الـ Perfekt: [[er war]] (كان) و [[er hatte]] (كان عنده). اتعلمتهم في درس «Was hast du gestern gemacht?».
+
+**التاريخ:** بيتكتب [[vom 12. bis 13. März]] وبيتقرا [[vom zwölften bis zum dreizehnten März]]: النقطة بعد الرقم معناها إنه ترتيب (التاني عشر). و [[vom]] = [[von dem]].
+
+## جواب المدرسة (Elternbrief)
+
+المدرسة بتبعت جوابات كتير مع الطفل: رحلة، اجتماع أولياء أمور ([[Elternabend]])، يوم أجازة، صور الفصل. وفي آخر الجواب غالبًا جزء تقصّه ([[abtrennen]]) وتملاه وترجّعه. (Rahmencurriculum 6.2: يملا الجزء اللي بيرجع من جوابات المدرسة.)
+
+~~~read Elternbrief: Ausflug in den Zoo
+Liebe Eltern der Klasse 2b, || أولياء أمور فصل ٢ب الأعزاء،
+am Freitag, 21. März, machen wir einen Ausflug in den Zoo. || يوم الجمعة ٢١ مارس، هنعمل رحلة لجنينة الحيوانات.
+Wir fahren um 8.30 Uhr mit dem Bus und sind um 13 Uhr wieder in der Schule. || هنتحرك ٨ ونص بالأتوبيس، وهنرجع المدرسة الساعة ١.
+Der Ausflug kostet 8 Euro. Bitte geben Sie Ihrem Kind das Geld bis Mittwoch mit. || الرحلة بـ ٨ يورو. ابعتوا الفلوس مع ولادكم لحد الأربع.
+Ihr Kind braucht ein Frühstück, etwas zu trinken und feste Schuhe. || ابنكم محتاج فطار، وحاجة يشربها، وجزمة جامدة.
+Bitte füllen Sie den Abschnitt unten aus und geben Sie ihn bis Mittwoch zurück. || املوا الجزء اللي تحت ورجّعوه لحد الأربع.
+Viele Grüße, Sandra Weber (Klassenlehrerin) || مع التحية، ساندرا فيبر (مدرّسة الفصل)
+? Die Kinder sind am Nachmittag wieder in der Schule. || الولاد هيرجعوا المدرسة بعد الضهر
+- Richtig
+- Falsch *
+? Die Eltern bezahlen 8 Euro. || الأهل هيدفعوا ٨ يورو
+- Richtig *
+- Falsch
+? Der Abschnitt muss am Freitag in der Schule sein. || الجزء اللي بيرجع لازم يبقى في المدرسة يوم الجمعة
+- Richtig
+- Falsch *
+~~~
+
+**ليه الإجابات كده:** (١) [[um 13 Uhr]] = الساعة ١ الضهر، يعني لسه مش بعد الضهر. (٢) [[kostet 8 Euro]]. (٣) [[bis Mittwoch]] = آخر ميعاد الأربع، مش يوم الرحلة.
+
+ودي الورقة اللي تحت:
+
+~~~text - - - ✂ - - - Bitte hier abtrennen - - - ✂ - - -
+Rückmeldung: Ausflug in den Zoo am 21. März
+
+Name des Kindes: ____________________   Klasse: ______
+
+[ ] Mein Kind nimmt am Ausflug teil. Das Geld (8 €) gebe ich mit.
+[ ] Mein Kind nimmt nicht am Ausflug teil.
+
+Telefon für Notfälle: ____________________
+
+Datum, Unterschrift eines Erziehungsberechtigten: ____________________
+~~~
+
+| في الورقة | معناها | تعمل إيه |
+|---|---|---|
+| [[Bitte hier abtrennen]] | اقطع هنا | تقص الجزء وترجّعه بس |
+| [[Zutreffendes bitte ankreuzen]] | علّم على اللي ينطبق | علامة X في خانة **واحدة** |
+| [[nimmt teil]] / [[nimmt nicht teil]] | هيشارك / مش هيشارك | من [[teilnehmen]]: [[teil]] بيروح الآخر |
+| [[Telefon für Notfälle]] | تليفون للطوارئ | رقم بيرد عليك وقت الرحلة |
+| [[Erziehungsberechtigter]] | ولي الأمر | الأب أو الأم أو اللي مسؤول عن الطفل |
+| [[Unterschrift]] | الإمضا | من غيرها الورقة متتحسبش |
+
+ونفس الشكل في عزومة الـ [[Elternabend]]:
+
+~~~text Rückmeldung: Elternabend am 3. April, 19 Uhr
+[ ] Ich komme / Wir kommen mit ___ Personen.
+[ ] Ich kann leider nicht kommen.
+[ ] Ich brauche eine Dolmetscherin / einen Dolmetscher für: ____________
+~~~
+
+خانة المترجم دي موجودة في مدارس كتير: لو محتاجها، علّم عليها واكتب لغتك ([[Arabisch]]). ده عادي، ومحدش هيستغرب.
+
+## الكلمات
+
+~~~words المدرسة والغياب
+der Abschnitt, die Abschnitte | الجزء اللي بيتقص من الورقة | Bitte geben Sie den Abschnitt zurück.
+die Grundschule, die Grundschulen | المدرسة الابتدائي | Adam geht in die Grundschule am Park.
+die Klasse, die Klassen | الفصل، السنة الدراسية | Er ist in der Klasse 2b.
+die Klassenlehrerin, die Klassenlehrerinnen | مدرّسة الفصل | Die Klassenlehrerin heißt Frau Weber.
+das Sekretariat, die Sekretariate | السكرتارية | Ich rufe im Sekretariat an.
+die Entschuldigung, die Entschuldigungen | ورقة الغياب، الاعتذار | Bitte geben Sie eine Entschuldigung mit.
+fehlen | يغيب، يبقى ناقص | Adam fehlt heute.
+beginnen | يبدأ | Der Unterricht beginnt um acht Uhr.
+der Elternabend, die Elternabende | اجتماع أولياء الأمور | Der Elternabend beginnt um 19 Uhr.
+ankreuzen | يعلّم بعلامة X | Bitte kreuzen Sie an.
+teilnehmen | يشارك | Mein Kind nimmt am Ausflug teil.
+mitgeben | يبعت حاجة مع حد | Ich gebe meinem Sohn das Geld mit.
+zurückgeben | يرجّع | Bitte geben Sie den Abschnitt bis Mittwoch zurück.
+~~~
+
+## قول بصوتك
+
+~~~speak
+Hier ist Fatma Ali. Ich bin die Mutter von Adam, Klasse 2b. || أنا فاطمة علي. أنا مامة آدم، فصل ٢ب.
+Adam ist heute krank. Er kann nicht in die Schule kommen. || آدم عيّان النهارده. مش هيقدر ييجي المدرسة.
+Er kommt morgen wieder. || هيرجع بكرة.
+Bitte entschuldigen Sie sein Fehlen. || من فضلك اعذري غيابه.
+Mein Kind nimmt am Ausflug teil. || ابني هيشارك في الرحلة.
+~~~
+
+## سمع: المدرسة بتقول إيه؟
+
+~~~hear
+f: Hallo, hier ist Sandra Weber, die Klassenlehrerin von Adam. Der Elternabend ist nicht am Dienstag, sondern am Donnerstag um neunzehn Uhr.
+? Wann ist der Elternabend? || الاجتماع إمتى؟
+- am Dienstag um neunzehn Uhr
+- am Donnerstag um neunzehn Uhr *
+- am Donnerstag um neun Uhr
+
+m: Guten Morgen, hier ist Karim Nasser, der Vater von Lina, Klasse 4a. Lina hat Bauchschmerzen. Sie kommt heute nicht.
+? Warum ruft der Mann an? || الراجل بيتصل ليه؟
+- Seine Tochter ist krank. *
+- Er hat einen Termin beim Arzt.
+- Lina kommt heute später.
+
+f: Liebe Eltern, bitte geben Sie den Abschnitt für den Ausflug bis Mittwoch zurück. Das Geld bezahlen Sie bitte am Freitag.
+? Was muss bis Mittwoch in der Schule sein? || إيه اللي لازم يوصل المدرسة لحد الأربع؟
+- das Geld
+- der Abschnitt *
+- das Frühstück
+~~~
+
+## إملا
+
+~~~dictate
+Mein Sohn ist heute krank.
+f: Er hatte Fieber und war zu Hause.
+Bitte entschuldigen Sie sein Fehlen.
+f: Mein Kind nimmt am Ausflug teil.
+~~~
+
+## فيديو: يوم في المدرسة
+
+~~~yt mxSqTdTYcxM A Day at School in Slow German (Super Easy German 266)
+- **قبل ما تشغّله:** اكتب ٥ كلمات من الدرس تتوقع تسمعها ([[die Klasse]]، [[die Lehrerin]]…).
+- **وإنت بتتفرج:** علّم على كل كلمة سمعتها من قايمتك، واكتب اسم مادة واحدة اتقالت.
+- **بعده:** اكتب ٣ جمل عن يوم ابنك (أو يومك إنت زمان) في المدرسة: بيبدأ إمتى، وبيخلص إمتى، وبيحب أنهي مادة.
+~~~`,
+          deep: {
+            why: R`ولادك هيروحوا مدرسة ألماني، والمدرسة بتتواصل معاك بالجوابات والورق طول السنة. ولو ابنك غاب من غير ما تبلّغ أو من غير ورقة، الغياب بيتحسب «من غير عذر» ([[unentschuldigt]]). ومنهج كورسات الاندماج بيطلب في 6.2 إنك تبلّغ إن الطفل عيّان، وتكتب ورقة الغياب، وتملا الجزء اللي بيرجع من جوابات المدرسة.`,
+            how: R`التليفون: اسمك، واسم الطفل وفصله، وإيه اللي حصل، ولحد إمتى، و [[Auf Wiederhören]]. الورقة: المكان والتاريخ، والتحية، ومين وفصله، وإمتى، وليه بـ [[war]]/[[hatte]]، و [[Bitte entschuldigen Sie sein/ihr Fehlen.]]، والإمضا. الجواب: دوّر على **إيه** و**إمتى** و**بكام** و**آخر ميعاد** ([[bis …]])، وبعدين املا الجزء اللي بيرجع وعلّم على خانة واحدة وامضي.`,
+            when: R`كل مرة الطفل يعيا أو عنده ميعاد دكتور وقت المدرسة، وكل ما يرجع بجواب في الشنطة: رحلة، اجتماع، صور، يوم رياضة، أجازة.`,
+            mistakes: R`- تقول [[Auf Wiedersehen]] في التليفون: ← [[Auf Wiederhören]].
+- [[Mein Sohn ist krank gewesen]] في الورقة: صح، بس [[war krank]] أقصر وأشهر.
+- [[Bitte entschuldigen Sie ihr Fehlen]] لولد: ← [[sein Fehlen]].
+- تنسى الفصل: في المدرسة ممكن يبقى فيه ٣ «آدم»، فالفصل ([[Klasse 2b]]) لازم.
+- تعلّم على الخانتين في الجزء اللي بيرجع: اختار واحدة بس.
+- تخلط بين [[bis Mittwoch]] (آخر ميعاد) ويوم الرحلة نفسه.
+- [[Ich nehme an Ausflug teil]]: [[an + dem]] ← [[am Ausflug]]، و [[teil]] في الآخر.`
+          },
+          try: R`اكتب ورقة غياب لبنتك (اسم متخيّل، فصل 3a) كانت عيانة يوم الأربع وعندها صداع. وبعدين قول حوار التليفون مع السكرتارية بصوت عالي من غير ما تبص: اسمك، وبنتك، وإيه اللي حصل، و [[Auf Wiederhören]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**رتّب ورقة الغياب:** (أ) Bitte entschuldigen Sie ihr Fehlen. (ب) Sehr geehrter Herr Klein, (ج) Mit freundlichen Grüßen, Karim Nasser (د) meine Tochter Lina (Klasse 4a) war am Montag krank. (هـ) Bonn, 18.09. (و) Sie hatte Kopfschmerzen.`,
+              done: R`الترتيب صح من أوله لآخره`,
+              sol: R`**الترتيب:** (هـ) ← (ب) ← (د) ← (و) ← (أ) ← (ج).
+
+~~~text Entschuldigung
+Bonn, 18.09.
+Sehr geehrter Herr Klein,
+meine Tochter Lina (Klasse 4a) war am Montag krank.
+Sie hatte Kopfschmerzen.
+Bitte entschuldigen Sie ihr Fehlen.
+Mit freundlichen Grüßen
+Karim Nasser
+~~~
+
+**ليه:** المكان والتاريخ فوق، وبعدين التحية ([[Sehr geehrter]] بـ [[-r]] عشان [[Herr]])، وبعدين مين وإمتى، وبعدين السبب، وبعدين الطلب، والختام في الآخر. و [[meine]] بحرف صغير لأنها بعد الفاصلة.` },
+            { lvl: 'تطبيق', t: R`**كمّل بـ war ولا hatte:** (١) Mein Sohn ___ gestern krank. (٢) Er ___ Halsschmerzen. (٣) Meine Tochter ___ am Dienstag einen Termin beim Zahnarzt. (٤) Sie ___ erst um elf Uhr in der Schule. (٥) Wir ___ am Freitag nicht in Bonn.`,
+              done: R`الخمسة صح، وعارف ليه كل واحدة`,
+              sol: R`~~~de
+Mein Sohn war gestern krank.
+Er hatte Halsschmerzen.
+Meine Tochter hatte am Dienstag einen Termin beim Zahnarzt.
+Sie war erst um elf Uhr in der Schule.
+Wir waren am Freitag nicht in Bonn.
+~~~
+
+**ليه:** [[krank sein]] و [[in der Schule sein]] و [[in Bonn sein]] ← [[war]]/[[waren]]. و [[Halsschmerzen haben]] و [[einen Termin haben]] ← [[hatte]]. ومع [[wir]] الفعل بيبقى [[waren]] (و [[hatten]]).` },
+            { lvl: 'تطبيق', t: R`**اقرا وجاوب:** «Liebe Eltern, am Mittwoch, 9. Oktober, ist kein Unterricht. Die Lehrer haben eine Konferenz. Die Kinder können von 8 bis 13 Uhr in die Betreuung kommen. Bitte melden Sie Ihr Kind bis Freitag im Sekretariat an.» (١) Haben die Kinder am 9. Oktober Unterricht? (٢) Warum? (٣) Was können die Kinder machen? (٤) Was müssen die Eltern bis Freitag machen?`,
+              done: R`٤ إجابات صح بجمل قصيرة`,
+              sol: R`~~~de
+Nein, am 9. Oktober ist kein Unterricht. || لأ، مفيش دراسة يوم ٩ أكتوبر.
+Die Lehrer haben eine Konferenz. || المدرسين عندهم اجتماع.
+Sie können von 8 bis 13 Uhr in die Betreuung kommen. || يقدروا ييجوا الرعاية من ٨ لـ ١.
+Sie müssen das Kind im Sekretariat anmelden. || لازم يسجّلوا الطفل في السكرتارية.
+~~~
+
+**ليه:** [[kein Unterricht]] = مفيش حصص. و [[die Betreuung]] = حد بيرعى الأطفال في المدرسة من غير دراسة. و [[bis Freitag]] = آخر ميعاد، و [[anmelden]] = يسجّل (بيتقسم: [[melden … an]]).` },
+            { lvl: 'تطبيق', t: R`**املا الجزء اللي بيرجع:** ابنك Yusuf (Klasse 3a) هيروح الرحلة، والفلوس هتبعتها معاه، ورقم تليفونك 0176 5551234. املا الـ Rückmeldung اللي في الدرس.`,
+              done: R`الاسم والفصل، وعلامة على خانة واحدة بس، والرقم، والتاريخ والإمضا`,
+              sol: R`~~~text Rückmeldung: Ausflug in den Zoo am 21. März
+Name des Kindes: Yusuf Saleh            Klasse: 3a
+[X] Mein Kind nimmt am Ausflug teil. Das Geld (8 €) gebe ich mit.
+[ ] Mein Kind nimmt nicht am Ausflug teil.
+Telefon für Notfälle: 0176 5551234
+Datum, Unterschrift eines Erziehungsberechtigten: 17.03., Mona Saleh
+~~~
+
+**ليه:** اسم الطفل كامل (الاسم واسم العيلة)، والفصل زي ما هو. علامة X في الخانة الأولى بس، لأن الاختيارين عكس بعض. والتاريخ قبل آخر ميعاد (الأربع). والإمضا من الأب أو الأم، مش من الطفل. والرقم متخيّل.` },
+            { lvl: 'تحدي', t: R`**اتصال وورقة:** بنتك Nour (Klasse 1b) عندها ميعاد عند الدكتور بكرة الساعة ٩، وهتيجي المدرسة الساعة ١١. (١) اكتب حوار قصير (٥ سطور) مع السكرتارية النهارده. (٢) اكتب ورقة الغياب اللي هتبعتها معاها بعد بكرة.`,
+              done: R`الحوار فيه اسمك وبنتك وفصلها والسبب والساعة و [[Auf Wiederhören]]، والورقة فيها الـ ٧ أجزاء و [[hatte]] و [[war erst um … in der Schule]] و [[ihr Fehlen]]`,
+              sol: R`~~~de Sekretärin=f Mona=f
+Mona: Guten Tag, hier ist Mona Saleh, die Mutter von Nour, Klasse 1b. || أهلًا، أنا منى صالح، مامة نور، فصل ١ب.
+Mona: Nour hat morgen um neun Uhr einen Termin beim Arzt. Sie kommt erst um elf Uhr. || نور عندها ميعاد عند الدكتور بكرة الساعة ٩. هتيجي الساعة ١١.
+Sekretärin: Danke für die Information. Bitte geben Sie ihr dann eine Entschuldigung mit. || شكرًا على المعلومة. ابقي ابعتي معاها ورقة غياب.
+Mona: Ja, mache ich. Auf Wiederhören! || حاضر. مع السلامة!
+Sekretärin: Auf Wiederhören! || مع السلامة!
+~~~
+
+~~~text Entschuldigung
+Köln, 16.10.
+Sehr geehrte Frau Becker,
+meine Tochter Nour (Klasse 1b) hatte am 15. Oktober um 9 Uhr einen Termin beim Arzt.
+Sie war erst um 11 Uhr in der Schule.
+Bitte entschuldigen Sie ihr Fehlen.
+Mit freundlichen Grüßen
+Mona Saleh
+~~~
+
+**ليه كده:** في التليفون الكلام عن **بكرة** فالفعل في المضارع ([[hat morgen … einen Termin]]، [[kommt erst um elf]]): في الألماني المضارع بيكفي للمستقبل لما فيه كلمة زي [[morgen]]. وفي الورقة الكلام بقى **فات**، فـ [[hatte]] و [[war]]. و [[Ja, mache ich.]] = حاضر، هعمل كده. و [[ihr]] بنت. والأسامي والتواريخ متخيّلة.` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: 6.2 (Kinder: Kontakt mit Kita und Schule)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "DWDS: Entschuldigung", url: "https://www.dwds.de/wb/Entschuldigung" },
+            { t: "DWDS: Elternabend", url: "https://www.dwds.de/wb/Elternabend" },
+            { t: "Super Easy German 266: A Day at School in Slow German", url: "https://www.youtube.com/watch?v=mxSqTdTYcxM" },
+          ],
+        },
+        {
+          cmd: "Ich komme zur Beratung",
+          title: "مكتب الاستشارة: تعرّف بنفسك، وتحكي عن مدرسة ابنك في بلدك، وتجاوب على أسئلة عنه، وتسأل عن سكن أرخص ومساعدة في الإيجار",
+          pre: ["dea1/Ich komme aus …", "dea1/Hast du Geschwister?", "dea1/Ist die Wohnung noch frei?"],
+          desc: R`[[Mein Name ist Samir Haddad. Ich bin seit acht Monaten in Deutschland.]] و [[In welche Klasse geht Ihr Sohn?]] و [[Wir suchen eine günstige Wohnung.]]
+
+مكتب الاستشارة ([[Beratungsstelle]]) بيساعدك ببلاش في الجوابات والمدرسة والسكن والشغل. هنا تدخل وتعرّف بنفسك وتقول جاي ليه، وتحكي ببساطة ابنك كان بيدرس إيه في بلدك، وتجاوب على أسئلة الموظفة عنه. وتسأل عن شقة أرخص ([[Sozialwohnung]] بـ [[Wohnberechtigungsschein]]) وعن مساعدة الدولة في الإيجار ([[Wohngeld]])، وتعرف تروح فين وتجيب معاك إيه.`,
+          teach: R`## مكتب الاستشارة: إيه ده؟
+
+في ألمانيا فيه مكاتب استشارة للناس اللي جت من بلاد تانية، والدولة بتصرف عليها، فهي **ببلاش**:
+
+| المكتب | لمين |
+|---|---|
+| [[Migrationsberatung für Erwachsene]] (MBE) | الكبار من ٢٧ سنة وأكبر |
+| [[Jugendmigrationsdienst]] (JMD) | الشباب من ١٢ لـ ٢٧ سنة |
+
+بيساعدوك في: الجوابات اللي جاتلك من المصالح، والحضانة والمدرسة، والسكن، والشغل، وكورس الألماني. والكلام اللي بتقوله هناك **سر** ([[vertraulich]]). وكتير منهم فيه حد بيتكلم عربي أو إنجليزي، وممكن تجيب معاك حد يترجملك. وبتلاقي أقرب مكتب ليك على [[migrationsberatung.org]] أو اسأل في كورس الاندماج.
+
+## الموقف
+
+سمير بقاله ٨ شهور في ألمانيا. عنده ميعاد في مكتب الاستشارة الساعة ١٠. (Rahmencurriculum 1.3: يعرّف بنفسه في مكتب استشارة.)
+
+~~~de Beraterin=f Samir=m
+Beraterin: Guten Tag! Bitte kommen Sie rein. || أهلًا! اتفضل ادخل.
+Samir: Guten Tag. Mein Name ist Samir Haddad. Ich habe um zehn Uhr einen Termin. || أهلًا. اسمي سمير حداد. عندي ميعاد الساعة ١٠.
+Beraterin: Ah ja, Herr Haddad. Nehmen Sie bitte Platz. Was kann ich für Sie tun? || آه أيوه، أستاذ حداد. اتفضل اقعد. أقدر أساعدك إزاي؟
+Samir: Ich komme aus Ägypten und bin seit acht Monaten in Deutschland. || أنا من مصر، وفي ألمانيا من ٨ شهور.
+Samir: Ich wohne mit meiner Frau und zwei Kindern in Bonn. || ساكن في بون مع مراتي وعيلين.
+Samir: Ich habe zwei Fragen: eine Frage zur Schule von meinem Sohn und eine Frage zur Wohnung. || عندي سؤالين: سؤال عن مدرسة ابني، وسؤال عن الشقة.
+Beraterin: Gut, dann fangen wir mit der Schule an. || تمام، يبقى نبدأ بالمدرسة.
+~~~
+
+## تعرّف بنفسك وتقول جاي ليه
+
+| إيه | تقول |
+|---|---|
+| اسمك والميعاد | [[Mein Name ist Samir Haddad. Ich habe um zehn Uhr einen Termin.]] |
+| منين | [[Ich komme aus Ägypten.]] |
+| من إمتى هنا | [[Ich bin seit acht Monaten in Deutschland.]] / [[seit einem Jahr]] / [[seit zwei Jahren]] |
+| مع مين | [[Ich wohne mit meiner Frau und zwei Kindern in Bonn.]] / [[Ich wohne allein.]] |
+| لغاتك | [[Ich spreche Arabisch und ein bisschen Deutsch.]] |
+| جاي ليه | [[Ich habe eine Frage zur Schule.]] / [[Ich brauche Hilfe bei einem Brief.]] / [[Ich brauche Hilfe mit dem Antrag.]] |
+| معاك جواب | [[Ich habe diesen Brief bekommen. Können Sie mir helfen?]] |
+
+**seit + Dativ:** [[seit]] = «من» لحاجة لسه مستمرة. وبعدها Dativ: [[seit einem Monat]]، [[seit einer Woche]]، و في الجمع [[-n]]: [[seit acht Monaten]]، [[seit zwei Jahren]]. والفعل في المضارع ([[ich bin seit …]])، مش في الماضي، لأنك لسه هنا.
+
+**zu + Dativ:** [[eine Frage zu …]] = سؤال عن: [[zur Schule]] ([[zu der]])، و [[zum Kindergeld]] ([[zu dem]]).
+
+## أسئلة عن ابنك
+
+الموظفة محتاجة تعرف الطفل عشان تساعدك تختار المدرسة أو الفصل أو الدعم. (Rahmencurriculum 6.3: يجاوب على أسئلة بسيطة في مقابلة استشارة عن ابنه.)
+
+~~~de Beraterin=f Samir=m
+Beraterin: Wie alt ist Ihr Sohn? || ابنك عنده كام سنة؟
+Samir: Er ist neun Jahre alt. || عنده ٩ سنين.
+Beraterin: In welche Klasse geht er? || في سنة كام؟
+Samir: Er geht in die dritte Klasse, in die Grundschule am Rhein. || في تالتة، في مدرسة «آم راين» الابتدائي.
+Beraterin: Spricht er schon Deutsch? || بيتكلم ألماني؟
+Samir: Ja, ein bisschen. Er hat jeden Tag eine Stunde Deutsch extra. || آه، شوية. عنده ساعة ألماني زيادة كل يوم.
+Beraterin: Und wie geht es ihm in der Schule? || وأحواله إيه في المدرسة؟
+Samir: Gut. Er hat schon zwei Freunde. Aber Mathe ist schwer für ihn. || كويسة. عنده صاحبين. بس الرياضة صعبة عليه.
+~~~
+
+| السؤال | الإجابة |
+|---|---|
+| [[Wie alt ist Ihr Sohn / Ihre Tochter?]] | [[Er/Sie ist neun Jahre alt.]] |
+| [[In welche Klasse geht er/sie?]] | [[Er geht in die dritte Klasse.]] |
+| [[Welche Schule besucht er/sie?]] | [[Die Grundschule am Rhein.]] |
+| [[Seit wann ist er in Deutschland?]] | [[Seit acht Monaten.]] |
+| [[Welche Sprachen spricht er?]] | [[Arabisch, Englisch und ein bisschen Deutsch.]] |
+| [[Geht er gern zur Schule?]] | [[Ja, sehr gern.]] / [[Nicht so gern.]] |
+| [[Hat er Probleme in der Schule?]] | [[Mathe ist schwer für ihn.]] / [[Nein, alles gut.]] |
+| [[Ist er gesund?]] | [[Ja.]] / [[Er hat Asthma.]] |
+
+**in die dritte Klasse:** مع [[gehen]] الحركة لمكان، فـ [[in]] + Akkusativ ([[in die]]). والترتيب بيتقال بالكلمة: [[die erste]]، [[zweite]]، [[dritte]]، [[vierte]] [[Klasse]].
+
+## المدرسة في بلدك
+
+الموظفة بتسأل ابنك كان بيدرس إيه قبل كده. (Rahmencurriculum 6.3: يحكي ببساطة عن دراسة ابنه في بلده.)
+
+~~~de Beraterin=f Samir=m
+Beraterin: War Ihr Sohn in Ägypten schon in der Schule? || ابنك كان في مدرسة في مصر؟
+Samir: Ja. In Ägypten war mein Sohn zwei Jahre in der Schule, in Kairo. || آه. في مصر ابني كان في المدرسة سنتين، في القاهرة.
+Samir: Die Schule hat um acht Uhr angefangen und um eins aufgehört. || المدرسة كانت بتبدأ ٨ وبتخلص ١.
+Samir: In seiner Klasse waren vierzig Kinder. || في فصله كان فيه ٤٠ طفل.
+Samir: Er hat Arabisch, Englisch und Mathe gelernt. Er war gut in Englisch. || اتعلّم عربي وإنجليزي ورياضة. كان شاطر في الإنجليزي.
+Beraterin: Haben Sie seine Zeugnisse aus Ägypten? || معاك شهاداته من مصر؟
+Samir: Ja, ich habe sie mitgebracht. || آه، جبتهم معايا.
+~~~
+
+| عايز تقول | الجملة |
+|---|---|
+| كان في المدرسة كام سنة | [[Er war zwei Jahre in der Schule.]] |
+| فين | [[in Kairo]] / [[in einem Dorf]] |
+| المواعيد | [[Die Schule hat um acht Uhr angefangen.]] |
+| كام طفل | [[In seiner Klasse waren vierzig Kinder.]] |
+| اتعلّم إيه | [[Er hat Arabisch und Mathe gelernt.]] |
+| كان شاطر في إيه | [[Er war gut in Englisch.]] |
+| الفرق | [[Bei uns ist die Klasse größer.]] / [[Hier lernen die Kinder mehr zusammen.]] |
+
+[[das Zeugnis, die Zeugnisse]] = الشهادة (نتيجة آخر السنة). هاتها معاك لو عندك، ولو مترجمة أحسن.
+
+**المدرسة في ألمانيا في سطرين:** الأطفال الصغيرين بيروحوا الحضانة ([[die Kita]]). وبعدين الابتدائي ([[die Grundschule]]) غالبًا من الصف الأول للرابع (في برلين وبراندنبورج لحد السادس). وبعدها مدرسة تانية حسب الولاية ودرجات الطفل. والدراسة إجبارية ([[die Schulpflicht]]).
+
+## سكن أرخص ومساعدة في الإيجار
+
+(Rahmencurriculum 12.1: يسأل عن سكن رخيص أو مساعدة في الإيجار.)
+
+~~~de Beraterin=f Samir=m
+Samir: Und meine zweite Frage: Unsere Wohnung ist zu klein und zu teuer. Wir suchen eine günstige Wohnung. || وسؤالي التاني: شقتنا صغيرة وغالية. بندوّر على شقة أرخص.
+Beraterin: Haben Sie schon einen Wohnberechtigungsschein, einen WBS? || عندك Wohnberechtigungsschein، WBS؟
+Samir: Nein. Was ist das? || لأ. ده إيه؟
+Beraterin: Mit dem WBS können Sie eine Sozialwohnung mieten. Dort ist die Miete niedriger. || بالـ WBS تقدر تأجّر Sozialwohnung. الإيجار هناك أقل.
+Samir: Und wo bekomme ich den WBS? || وأجيب الـ WBS منين؟
+Beraterin: Bei der Stadt, im Amt für Wohnen. || من البلدية، من مكتب السكن.
+Samir: Gibt es auch Hilfe für die Miete? || فيه مساعدة في الإيجار كمان؟
+Beraterin: Vielleicht bekommen Sie Wohngeld. Das ist Geld vom Staat für die Miete. || يمكن تاخد Wohngeld. ده فلوس من الدولة للإيجار.
+Samir: Können Sie mir mit dem Antrag helfen? || ممكن تساعديني في الطلب؟
+Beraterin: Ja, gern. Bringen Sie bitte Ihren Mietvertrag und Ihre Lohnabrechnungen mit. || آه، أكيد. هات معاك عقد الإيجار وكشوف المرتب.
+~~~
+
+| الكلمة | معناها |
+|---|---|
+| [[die Sozialwohnung]] | شقة إيجارها أقل، لناس دخلهم قليل |
+| [[der Wohnberechtigungsschein]] ([[WBS]]) | الورقة اللي بتسمحلك تأجّر Sozialwohnung، من البلدية |
+| [[das Wohngeld]] | فلوس من الدولة بتساعدك في الإيجار، بطلب مكتوب للـ [[Wohngeldstelle]] |
+| [[der Antrag]] / [[einen Antrag stellen]] | الطلب / يقدّم طلب |
+| [[der Mietvertrag]] | عقد الإيجار |
+| [[die Lohnabrechnung]] | كشف المرتب |
+
+| عايز | تقول |
+|---|---|
+| تدوّر على شقة أرخص | [[Wir suchen eine günstige Wohnung.]] |
+| تسأل عن الـ WBS | [[Wo bekomme ich einen Wohnberechtigungsschein?]] |
+| تسأل عن المساعدة | [[Gibt es Hilfe für die Miete?]] / [[Bekomme ich Wohngeld?]] |
+| تطلب مساعدة في الطلب | [[Können Sie mir mit dem Antrag helfen?]] |
+| تسأل تجيب إيه | [[Was muss ich mitbringen?]] |
+
+**مهم:** الـ [[Wohngeld]] مش لكل الناس: بيتحسب على دخلك وعدد أفراد عيلتك وإيجارك، ولو بتاخد فلوس من الـ [[Jobcenter]] الإيجار بيتحسب هناك بطريقة تانية. والـ Wohngeld بيبدأ من الشهر اللي قدمت فيه الطلب، فمتستناش كتير. ومكتب الاستشارة هيقولك تروح فين بالظبط. والطلب بيتقدّم للمصلحة نفسها، مش لمواقع بفلوس بتقول إنها هتقدّمه عنك.
+
+## الكلمات
+
+~~~words الاستشارة والسكن
+die Beratung, die Beratungen | الاستشارة | Die Beratung ist kostenlos.
+die Beratungsstelle, die Beratungsstellen | مكتب الاستشارة | Ich gehe zur Beratungsstelle.
+die Beraterin, die Beraterinnen | الموظفة المستشارة | Die Beraterin hilft mir mit dem Brief.
+das Alter | السن | Bitte schreiben Sie hier das Alter von Ihrem Kind.
+das Zeugnis, die Zeugnisse | الشهادة (نتيجة المدرسة) | Haben Sie die Zeugnisse aus Ägypten?
+der Wohnberechtigungsschein, die Wohnberechtigungsscheine | ورقة بتسمحلك تأجّر Sozialwohnung (WBS) | Haben Sie schon einen Wohnberechtigungsschein?
+die Lohnabrechnung, die Lohnabrechnungen | كشف المرتب | Bringen Sie bitte Ihre Lohnabrechnungen mit.
+niedrig | واطي، قليل | In einer Sozialwohnung ist die Miete niedriger.
+die Sozialwohnung, die Sozialwohnungen | شقة بإيجار قليل من الدولة | Mit dem WBS können Sie eine Sozialwohnung mieten.
+das Wohngeld | مساعدة الدولة في الإيجار | Vielleicht bekommen Sie Wohngeld.
+der Antrag, die Anträge | الطلب (ورق رسمي) | Können Sie mir mit dem Antrag helfen?
+der Mietvertrag, die Mietverträge | عقد الإيجار | Bringen Sie bitte den Mietvertrag mit.
+bekommen | ياخد، يستلم | Ich habe einen Brief bekommen.
+~~~
+
+## قول بصوتك
+
+~~~speak
+Mein Name ist Samir Haddad. Ich habe um zehn Uhr einen Termin. || اسمي سمير حداد. عندي ميعاد الساعة ١٠.
+Ich bin seit acht Monaten in Deutschland. || أنا في ألمانيا من ٨ شهور.
+Mein Sohn geht in die dritte Klasse. || ابني في تالتة.
+In Ägypten war er zwei Jahre in der Schule. || في مصر كان في المدرسة سنتين.
+Wir suchen eine günstige Wohnung. || بندوّر على شقة أرخص.
+Können Sie mir mit dem Antrag helfen? || ممكن تساعديني في الطلب؟
+~~~
+
+## سمع: في مكتب الاستشارة
+
+~~~hear
+m: Guten Tag, mein Name ist Amir Saad. Ich bin seit zwei Jahren in Deutschland. Ich habe einen Brief vom Jobcenter bekommen.
+? Warum kommt Herr Saad? || الأستاذ سعد جاي ليه؟
+- Er sucht eine Wohnung.
+- Er hat eine Frage zu einem Brief. *
+- Er möchte einen Deutschkurs machen.
+
+f: Meine Tochter ist sieben Jahre alt. Sie geht in die erste Klasse. In Syrien war sie schon im Kindergarten.
+? In welche Klasse geht die Tochter? || البنت في سنة كام؟
+- in die erste Klasse *
+- in die siebte Klasse
+- in den Kindergarten
+
+f: Den Wohnberechtigungsschein bekommen Sie bei der Stadt. Bringen Sie bitte Ihren Ausweis und die Lohnabrechnungen mit.
+? Was soll der Mann mitbringen? || الراجل يجيب معاه إيه؟
+- den Mietvertrag
+- den Ausweis und die Lohnabrechnungen *
+- die Zeugnisse
+~~~
+
+## إملا
+
+~~~dictate
+Ich bin seit acht Monaten in Deutschland.
+f: In welche Klasse geht Ihr Sohn?
+Wir suchen eine günstige Wohnung.
+f: Was muss ich mitbringen?
+~~~
+
+## قراية: ورقة مكتب الاستشارة
+
+~~~read Migrationsberatung für Erwachsene
+Sie sind neu in Deutschland und haben Fragen? Wir helfen Ihnen! || إنت جديد في ألمانيا وعندك أسئلة؟ إحنا نساعدك!
+Wir helfen bei: Briefen von Ämtern, Wohnung, Kita und Schule, Arbeit und Deutschkurs. || بنساعد في: جوابات المصالح، والسكن، والحضانة والمدرسة، والشغل، وكورس الألماني.
+Die Beratung ist kostenlos und vertraulich. || الاستشارة ببلاش وسرية.
+Sprechzeiten: Dienstag 9–12 Uhr (ohne Termin), Donnerstag 14–17 Uhr (nur mit Termin). || المواعيد: التلات ٩–١٢ (من غير ميعاد)، والخميس ٢–٥ (بميعاد بس).
+Wir sprechen Deutsch, Englisch, Arabisch und Türkisch. || بنتكلم ألماني وإنجليزي وعربي وتركي.
+? Die Beratung kostet zehn Euro. || الاستشارة بـ ١٠ يورو
+- Richtig
+- Falsch *
+? Am Dienstag kann man ohne Termin kommen. || يوم التلات ممكن تيجي من غير ميعاد
+- Richtig *
+- Falsch
+? In der Beratung spricht man nur Deutsch. || في الاستشارة بيتكلموا ألماني بس
+- Richtig
+- Falsch *
+~~~
+
+## فيديو: نظام المدارس في ألمانيا
+
+~~~yt q8SKDsC-Cew The German School System (DW, Meet the Germans)
+- **قبل ما تشغّله:** اكتب بالعربي ٣ أسئلة عندك عن مدرسة ولادك في ألمانيا.
+- **وإنت بتتفرج:** اكتب أسامي المدارس اللي بتتقال ([[Grundschule]]…)، وكل واحدة لحد سنة كام.
+- **بعده:** قارن بمدرسة في بلدك في ٣ جمل بالألماني ([[In Ägypten …]]، [[Bei uns …]]).
+~~~`,
+          deep: {
+            why: R`مكتب الاستشارة من أهم الأماكن في أول سنين في ألمانيا: بيساعدك ببلاش في الجوابات والمدرسة والسكن. وعشان يساعدك لازم تعرف تعرّف بنفسك وتقول جاي ليه، وتجاوب على أسئلتهم عن ولادك. والإيجار من أكبر المصاريف، فلازم تعرف تسأل عن السكن الأرخص والمساعدة. ومنهج كورسات الاندماج بيطلب ده في 1.3 و 6.3 و 12.1.`,
+            how: R`التعريف: الاسم والميعاد، ومنين، و [[seit]] + Dativ، ومع مين، وجاي ليه ([[Ich habe eine Frage zu …]]). عن الطفل: سنه، و [[in die … Klasse]]، ولغاته، وأحواله. عن مدرسته في بلدك: [[war]] و Perfekt ([[hat angefangen]]، [[hat gelernt]]). وللسكن: [[Wir suchen eine günstige Wohnung.]] و [[Wo bekomme ich einen WBS?]] و [[Bekomme ich Wohngeld?]] و [[Was muss ich mitbringen?]]. والترتيب مهم: عرّف نفسك وقول جاي ليه في أول دقيقة، وبعدين سيب الموظفة تسأل وجاوب بجمل قصيرة كاملة. ولو مفهمتش سؤال، اطلب تعيده أو تقوله بكلام تاني زي ما اتعلّمت في وحدة «Deutsch lernen». وهات معاك كل الجوابات والورق اللي عندك، حتى لو مش متأكد إنه مهم.`,
+            when: R`لما يجيلك جواب مش فاهمه، أو تسجّل ولادك في المدرسة، أو تدوّر على شقة، أو الإيجار يبقى تقيل عليك.`,
+            mistakes: R`- [[Ich bin in Deutschland seit acht Monate]]: [[seit]] + Dativ جمع ← [[seit acht Monaten]].
+- [[Ich war seit acht Monaten in Deutschland]]: إنت لسه هنا، فالمضارع ← [[ich bin seit …]].
+- [[Er geht in der dritten Klasse]]: حركة ← [[in die dritte Klasse]].
+- تقول [[billig]] عن الشقة: مش غلط، بس [[günstig]] أحسن (billig ساعات معناها «رخيص ووحش»).
+- تفتكر الـ WBS فلوس: هو ورقة بتسمحلك تأجّر شقة معينة، والفلوس هي الـ [[Wohngeld]].
+- تدفع لموقع عشان يقدّم الطلب عنك: الطلب ببلاش في المصلحة، ومكتب الاستشارة بيساعدك ببلاش.`
+          },
+          try: R`اكتب ٦ جمل تعرّف بيهم نفسك في مكتب الاستشارة (اسم متخيّل لو حبيت)، وجملتين عن طفل (حقيقي أو متخيّل): في سنة كام، وكان بيدرس إيه في بلده. وبعدين اسأل سؤالين عن السكن. قولهم بصوت عالي.`,
+          practice: [
+            { lvl: 'سريع', t: R`**seit + كمّل:** (١) Ich bin seit ___ Jahr in Deutschland. (ein) (٢) Er wohnt seit drei ___ in Bonn. (Monat) (٣) Wir lernen seit zwei ___ Deutsch. (Woche) (٤) Sie arbeitet seit ___ Woche hier. (eine)`,
+              done: R`الأربعة صح بالـ Dativ`,
+              sol: R`~~~de
+Ich bin seit einem Jahr in Deutschland.
+Er wohnt seit drei Monaten in Bonn.
+Wir lernen seit zwei Wochen Deutsch.
+Sie arbeitet seit einer Woche hier.
+~~~
+
+**ليه:** [[seit]] دايمًا Dativ. [[das Jahr]] ← [[einem Jahr]]، و [[die Woche]] ← [[einer Woche]]. وفي الجمع الـ Dativ بيزوّد [[-n]] لو مش موجودة: [[Monate]] ← [[Monaten]]. أما [[Wochen]] فهي أصلًا بـ [[-n]]، فمفيش حاجة تتزود.` },
+            { lvl: 'تطبيق', t: R`**جاوب عن ابنك:** ابنك متخيّل: Ali، ١١ سنة، في الصف الخامس، في ألمانيا من سنتين، بيتكلم عربي وألماني، بيحب الرياضة، والإنجليزي صعب عليه. جاوب على: (١) Wie alt ist Ihr Sohn? (٢) In welche Klasse geht er? (٣) Seit wann ist er in Deutschland? (٤) Welche Sprachen spricht er? (٥) Hat er Probleme in der Schule?`,
+              done: R`٥ إجابات كاملة صح، و [[in die fünfte Klasse]] و [[seit zwei Jahren]]`,
+              sol: R`~~~de
+Er ist elf Jahre alt.
+Er geht in die fünfte Klasse.
+Er ist seit zwei Jahren in Deutschland.
+Er spricht Arabisch und Deutsch.
+Englisch ist schwer für ihn, aber er macht gern Sport.
+~~~
+
+**ليه:** [[in die fünfte Klasse]]: حركة ← Akkusativ، والترتيب [[fünfte]]. و [[seit zwei Jahren]] Dativ جمع. و [[schwer für ihn]] = صعب عليه ([[für]] + Akkusativ ← [[ihn]]). و [[aber]] بتربط جملتين والترتيب بعدها عادي.` },
+            { lvl: 'تطبيق', t: R`**من المضارع للماضي:** ابنك بيحكي عن مدرسته في بلده. حوّل للماضي: (١) Ich bin in der Schule in Kairo. (٢) Die Schule fängt um acht Uhr an. (٣) In meiner Klasse sind vierzig Kinder. (٤) Ich lerne Englisch. (٥) Ich habe viele Freunde.`,
+              done: R`الخمسة صح: [[war]]/[[waren]]/[[hatte]] أو Perfekt`,
+              sol: R`~~~de
+Ich war in der Schule in Kairo.
+Die Schule hat um acht Uhr angefangen.
+In meiner Klasse waren vierzig Kinder.
+Ich habe Englisch gelernt.
+Ich hatte viele Freunde.
+~~~
+
+**ليه:** [[sein]] و [[haben]] بيبقوا [[war]] و [[hatte]] (و [[waren]] مع الجمع: [[vierzig Kinder]]). والأفعال التانية في الكلام بتبقى Perfekt: [[hat … angefangen]] ([[anfangen]] بيتقسم، والـ [[ge]] في النص)، و [[habe … gelernt]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وجاوب:** «Wohngeld: Sie brauchen Hilfe für die Miete? Stellen Sie einen Antrag bei der Wohngeldstelle im Rathaus, Zimmer 104. Bringen Sie mit: Ausweis, Mietvertrag, Lohnabrechnungen der letzten drei Monate. Sprechzeiten: Mo, Mi 8–12 Uhr.» (١) Wo stellt man den Antrag? (٢) Was muss man mitbringen? (٣) Kann man am Dienstag kommen?`,
+              done: R`٣ إجابات صح، والتالتة بـ [[nein]] وسبب`,
+              sol: R`~~~de
+Bei der Wohngeldstelle im Rathaus, in Zimmer 104. || في مكتب الـ Wohngeld في مبنى البلدية، أوضة ١٠٤.
+Den Ausweis, den Mietvertrag und die Lohnabrechnungen von drei Monaten. || البطاقة، وعقد الإيجار، وكشوف المرتب بتاعة ٣ شهور.
+Nein, nur am Montag und am Mittwoch. || لأ، الاتنين والأربع بس.
+~~~
+
+**ليه:** [[Stellen Sie einen Antrag bei …]] = قدّم الطلب في. و [[Bringen Sie mit:]] بعدها القايمة. و [[Mo, Mi]] = اختصار [[Montag]] و [[Mittwoch]]، فالتلات مش منهم. و [[der letzten drei Monate]] = آخر ٣ شهور.` },
+            { lvl: 'تحدي', t: R`**مقابلة كاملة:** اكتب حوار (٨–١٠ سطور) في مكتب الاستشارة: إنت تعرّف بنفسك وتقول جاي ليه، والموظفة تسألك عن بنتك (السن، والفصل، والمدرسة في بلدك)، وبعدين تسأل عن سكن أرخص، وهي تقولك على الـ WBS وتجيب إيه.`,
+              done: R`الحوار فيه التعريف بـ [[seit]]، وسؤالين على الأقل عن البنت بإجاباتهم، وجملة بالماضي عن مدرستها في بلدك، وسؤال عن السكن، و [[Was muss ich mitbringen?]] أو زيها`,
+              sol: R`~~~de Beraterin=f Mona=f
+Mona: Guten Tag. Mein Name ist Mona Saleh. Ich bin seit einem Jahr in Deutschland. || أهلًا. اسمي منى صالح. أنا في ألمانيا من سنة.
+Mona: Ich habe eine Frage zur Schule und eine Frage zur Wohnung. || عندي سؤال عن المدرسة وسؤال عن الشقة.
+Beraterin: Gern. Wie alt ist Ihre Tochter? || أكيد. بنتك عندها كام سنة؟
+Mona: Sie ist acht Jahre alt und geht in die zweite Klasse. || عندها ٨ سنين وفي تانية.
+Beraterin: War sie in Ägypten schon in der Schule? || كانت في مدرسة في مصر؟
+Mona: Ja, ein Jahr. Sie hat Arabisch und Englisch gelernt. || آه، سنة. اتعلّمت عربي وإنجليزي.
+Mona: Und unsere Wohnung ist sehr teuer. Gibt es günstige Wohnungen? || وشقتنا غالية جدًا. فيه شقق أرخص؟
+Beraterin: Mit einem Wohnberechtigungsschein können Sie eine Sozialwohnung mieten. || بـ Wohnberechtigungsschein تقدري تأجّري Sozialwohnung.
+Mona: Was muss ich mitbringen? || أجيب معايا إيه؟
+Beraterin: Ihren Ausweis, den Mietvertrag und Ihre Lohnabrechnungen. || البطاقة، وعقد الإيجار، وكشوف المرتب.
+~~~
+
+**ليه كده:** الحوار ماشي بترتيب المقابلة الحقيقي: تعريف قصير وسبب الزيارة الأول، وبعدين الأسئلة واحد واحد. والكلام عن مدرسة البنت في مصر بالماضي ([[war]]، [[hat gelernt]]). و [[Gibt es günstige Wohnungen?]] سؤال عام مؤدب. و [[Was muss ich mitbringen?]] بيوفر عليك مشوار تاني. والأسامي متخيّلة.` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: 1.3، 6.3، 12.1", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Migrationsberatung für erwachsene Zugewanderte (MBE): unabhängig, kostenfrei, vertraulich", url: "https://www.migrationsberatung.org/" },
+            { t: "Jugendmigrationsdienste (JMD)", url: "https://www.jugendmigrationsdienste.de/" },
+            { t: "Familienportal: Wohngeld", url: "https://familienportal.de/familienportal/familienleistungen/weitere-leistungen/wohngeld" },
+            { t: "DWDS: Wohnberechtigungsschein", url: "https://www.dwds.de/wb/Wohnberechtigungsschein" },
+            { t: "DW: The German School System", url: "https://www.youtube.com/watch?v=q8SKDsC-Cew" },
+          ],
+        },
+        {
+          cmd: "Ich habe eine neue Adresse",
+          title: "البنك: تكتب للبنك إن عنوانك اتغير، وتملا استمارة تحويل (Überweisung) خانة خانة، وتطلب ورق معلومات من البنك أو التأمين",
+          pre: ["dea1/Ich würde gern ein Konto eröffnen", "dea1/Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2"],
+          desc: R`[[Ab dem 1. Juni wohne ich im Lindenweg 5.]] و [[Bitte ändern Sie meine Adresse.]] و [[Haben Sie Informationen zum Sparkonto?]]
+
+لما تنقل، البنك والتأمين والشغل لازم يعرفوا عنوانك الجديد. هنا تكتب جواب قصير للبنك فيه الـ IBAN والعنوان القديم والجديد ومن إمتى. وتقرا فاتورة فيها «حوّل المبلغ ده على الحساب ده»، وتملا استمارة التحويل ([[Überweisung]]) صح خانة خانة. وتطلب من موظف البنك أو التأمين ورق معلومات ([[Flyer]]، [[Broschüre]]) وتسأل لو موجود بلغة تانية.`,
+          teach: R`## الموقف
+
+كريم نقل من شارع المحطة لشقة جديدة. مين لازم يعرف؟
+
+| مين | ليه | إزاي |
+|---|---|---|
+| [[das Bürgeramt]] | التسجيل ([[ummelden]])، خلال أسبوعين | تروح بنفسك بميعاد |
+| [[die Bank]] | الجوابات وكارت البنك الجديد | جواب، أو [[Online-Banking]] |
+| [[die Krankenkasse]] | كارت التأمين والجوابات | جواب أو التطبيق بتاعهم |
+| [[der Arbeitgeber]] | عقد الشغل وورق المرتب | إيميل أو ورقة لمكتب الموظفين |
+| [[die Schule]] / [[die Kita]] | لو حصل حاجة للطفل | ورقة للمدرّسة |
+| [[die Post]] | جوابات العنوان القديم توصلك الجديد ([[Nachsendeauftrag]]) | أونلاين أو في البوستة، بفلوس |
+
+## جواب للبنك (Adressänderung)
+
+(Rahmencurriculum 5.2: يبلّغ البنك كتابة بمعلومة مهمة زي تغيير العنوان.)
+
+~~~text Adressänderung
+Karim Hassan
+Lindenweg 5
+53111 Bonn
+
+Stadtbank Bonn
+Marktplatz 1
+53111 Bonn
+
+Bonn, 25.05.
+
+Adressänderung
+IBAN: DE00 1234 5678 9012 3456 78
+
+Sehr geehrte Damen und Herren,
+
+ab dem 1. Juni wohne ich im Lindenweg 5, 53111 Bonn.
+Meine alte Adresse war: Bahnhofstraße 12, 53111 Bonn.
+Bitte ändern Sie meine Adresse.
+
 Mit freundlichen Grüßen
 Karim Hassan
 ~~~
 
-**ليه كده:** شكل رسمي (Schreiben Teil 2 بالظبط). و [[freie Plätze]] = أماكن فاضية، و [[das Ergebnis]] = النتيجة. والمعلومات نفسها (السعر والمواعيد) بتفرق من بلد لبلد ومن مركز لمركز، فخدها من الموقع الرسمي بتاع المكان اللي هتمتحن فيه.` },
-      ],
-      items: [
+~~~de
+Ab dem ersten Juni wohne ich im Lindenweg fünf. || من أول يونيو أنا ساكن في ليندنفيج ٥.
+Meine alte Adresse war: Bahnhofstraße zwölf. || عنواني القديم كان: شارع المحطة ١٢.
+Bitte ändern Sie meine Adresse. || من فضلكم غيّروا عنواني.
+~~~
+
+| الجزء | ليه |
+|---|---|
+| عنوانك فوق | البنك يعرف الجواب من مين |
+| عنوان البنك تحته | زي أي جواب رسمي |
+| المكان والتاريخ | على اليمين |
+| سطر الموضوع ([[Adressänderung]]) | من غير «Betreff:»، وبالبنط العريض لو على الكمبيوتر |
+| الـ IBAN | يلاقوا حسابك على طول |
+| [[Sehr geehrte Damen und Herren,]] | مش عارف اسم الموظف |
+| من إمتى، والقديم والجديد | ٣ جمل قصيرة |
+| [[Mit freundlichen Grüßen]] + الإمضا | الختام الرسمي |
+
+**ab dem 1. Juni:** [[ab]] = من (بداية حاجة وهتكمّل). وبيتقرا [[ab dem ersten Juni]].
+
+**im ولا in der؟** على حسب الشارع: [[der Weg]] ← [[im Lindenweg]]، و [[die Straße]] ← [[in der Bahnhofstraße]]، و [[der Platz]] ← [[am Marktplatz]]. وفي العنوان المكتوب لوحده (فوق الجواب) من غير حروف خالص.
+
+**أسهل طريقة:** بنوك كتير بتخليك تغيّر العنوان بنفسك في الـ [[Online-Banking]] أو التطبيق، تحت [[Persönliche Daten]] أو [[Meine Daten]]. لو مش لاقيها، الجواب ده بيمشي في أي بنك.
+
+## استمارة التحويل (Überweisung)
+
+جالك جواب من شركة الكهربا. فيه:
+
+~~~read Stadtwerke Bonn: Ihre Rechnung
+Rechnungsnummer: 4471-0825 || رقم الفاتورة
+Betrag: 86,40 € || المبلغ: ٨٦٫٤٠ يورو
+Bitte überweisen Sie den Betrag bis zum 15. Mai auf unser Konto: || من فضلك حوّل المبلغ لحد ١٥ مايو على حسابنا:
+Stadtwerke Bonn, IBAN: DE00 3805 0000 0001 2345 67 || المستلم ورقم حسابه
+Verwendungszweck: Rechnungsnummer 4471-0825 || سبب الدفع: رقم الفاتورة
+? Karim muss 86,40 € bezahlen. || كريم لازم يدفع ٨٦٫٤٠ يورو
+- Richtig *
+- Falsch
+? Karim kann bis Ende Mai bezahlen. || كريم يقدر يدفع لحد آخر مايو
+- Richtig
+- Falsch *
+? Beim Verwendungszweck schreibt Karim die Rechnungsnummer. || في سبب الدفع كريم يكتب رقم الفاتورة
+- Richtig *
+- Falsch
+~~~
+
+ودي استمارة التحويل الورق في البنك (ونفس الخانات في الـ Online-Banking). (Rahmencurriculum 5.2: يملا استمارات الدفع المهمة.)
+
+~~~text SEPA-Überweisung
+Angaben zum Zahlungsempfänger: Name, Vorname/Firma
+  S T A D T W E R K E   B O N N
+IBAN
+  D E 0 0 3 8 0 5 0 0 0 0 0 0 0 1 2 3 4 5 6 7
+BIC des Kreditinstituts (8 oder 11 Stellen)
+  (leer)
+Betrag: Euro, Cent
+  8 6 , 4 0
+Verwendungszweck
+  R E C H N U N G S N U M M E R   4 4 7 1 - 0 8 2 5
+Angaben zum Kontoinhaber/Zahler: Name, Vorname/Firma, Ort
+  H A S S A N ,   K A R I M ,   B O N N
+IBAN
+  D E 0 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8
+Datum              Unterschrift(en)
+  10.05.             K. Hassan
+~~~
+
+| الخانة | معناها | تكتب فيها |
+|---|---|---|
+| [[Zahlungsempfänger]] | اللي هياخد الفلوس | اسم الشركة أو الشخص |
+| [[IBAN]] (الأولى) | حساب اللي هياخد الفلوس | من الفاتورة، حرف حرف |
+| [[BIC]] | كود البنك | جوه أوروبا غالبًا مش لازم، سيبها فاضية لو الاستمارة بتقول كده |
+| [[Betrag: Euro, Cent]] | المبلغ | بالفاصلة: [[86,40]] |
+| [[Verwendungszweck]] | سبب الدفع | رقم الفاتورة أو رقم العميل أو [[Miete Mai]] |
+| [[Kontoinhaber/Zahler]] | صاحب الحساب اللي هيدفع | إنت: الاسم والمدينة |
+| [[IBAN]] (التانية) | حسابك إنت | من كارت البنك أو التطبيق |
+| [[Datum, Unterschrift]] | التاريخ والإمضا | زي إمضتك في البنك |
+
+**قواعد الاستمارة الورق:** حروف كبيرة ([[Großbuchstaben]]) وحرف واحد في كل مربع. والمبلغ بفاصلة مش نقطة: [[86,40]]. والـ IBAN الألماني ٢٢ حرف ورقم، وبيبدأ بـ [[DE]].
+
+**خلي بالك:** راجع الـ IBAN مرتين قبل ما تمضي: التحويل بيمشي في يوم أو اتنين، ورجوعه مش سهل. وفي الـ Online-Banking بتأكّد التحويل بـ [[TAN]] (رقم بيوصلك على التطبيق). ومحدش من البنك هيطلب منك الـ TAN أو الـ PIN في التليفون أو الإيميل أبدًا.
+
+~~~de
+Ich möchte eine Rechnung bezahlen. || عايز أدفع فاتورة.
+Beim Verwendungszweck schreibe ich die Rechnungsnummer. || في سبب الدفع بكتب رقم الفاتورة.
+Ich überweise die Miete jeden Monat. || بحوّل الإيجار كل شهر.
+Können Sie mir mit der Überweisung helfen? || ممكن تساعدني في التحويل؟
+~~~
+
+## ورق معلومات من البنك أو التأمين
+
+(Rahmencurriculum 5.4: يطلب من موظف البنك أو التأمين ورق معلومات.)
+
+~~~de Bankangestellter=m Karim=m
+Karim: Guten Tag. Ich möchte ein Sparkonto für meine Tochter eröffnen. Haben Sie Informationen dazu? || أهلًا. عايز أفتح حساب توفير لبنتي. عندكم معلومات عنه؟
+Bankangestellter: Ja, natürlich. Hier ist ein Flyer zum Sparkonto. || آه طبعًا. ده Flyer عن حساب التوفير.
+Karim: Danke. Gibt es den Flyer auch auf Englisch? || شكرًا. فيه الـ Flyer ده بالإنجليزي كمان؟
+Bankangestellter: Ja, hier, bitte. Auf Arabisch haben wir ihn leider nicht. || آه، اتفضل. بالعربي للأسف مش عندنا.
+Karim: Kein Problem. Kann ich den Flyer mitnehmen? || مفيش مشكلة. ممكن آخد الـ Flyer معايا؟
+Bankangestellter: Natürlich. Haben Sie noch Fragen? || طبعًا. عندك أسئلة تانية؟
+Karim: Ja. Ich brauche auch eine Haftpflichtversicherung. Haben Sie Informationen zur Versicherung? || آه. أنا محتاج كمان تأمين Haftpflicht. عندكم معلومات عن التأمين؟
+Bankangestellter: Ja, hier ist eine Broschüre. Sie können auch einen Termin bei unserem Berater machen. || آه، دي Broschüre. وممكن تاخد ميعاد مع المستشار بتاعنا.
+~~~
+
+| عايز | تقول |
+|---|---|
+| معلومات عن حاجة | [[Haben Sie Informationen zum Sparkonto?]] / [[zur Versicherung?]] |
+| ورقة معينة | [[Haben Sie einen Flyer / eine Broschüre zu …?]] |
+| بلغة تانية | [[Gibt es das auch auf Englisch / auf Arabisch?]] |
+| تاخدها معاك | [[Kann ich das mitnehmen?]] |
+| بالإيميل | [[Können Sie mir die Informationen per E-Mail schicken?]] |
+| تقرا في البيت الأول | [[Ich lese das zu Hause und komme dann wieder.]] |
+
+[[zum]] = [[zu dem]] (للمذكر والمحايد: [[das Konto]] ← [[zum Konto]])، و [[zur]] = [[zu der]] (للمؤنث: [[die Versicherung]] ← [[zur Versicherung]]).
+
+[[die Haftpflichtversicherung]] = تأمين بيدفع لو إنت كسرت أو بوّظت حاجة لحد تاني (زي موبايل صاحبك أو مية نزلت عند الجيران). ده تأمين ناس كتير في ألمانيا بتعمله. و**اقرا الورق في البيت قبل ما تمضي على أي عقد**: محدش يقدر يجبرك تمضي في نفس اليوم.
+
+## الكلمات
+
+~~~words البنك والعنوان
+die Adressänderung, die Adressänderungen | تغيير العنوان | Ich schreibe der Bank eine Adressänderung.
+ändern | يغيّر | Bitte ändern Sie meine Adresse.
+die Überweisung, die Überweisungen | التحويل البنكي | Ich mache eine Überweisung.
+der Kontoinhaber, die Kontoinhaber | صاحب الحساب | Der Kontoinhaber unterschreibt die Überweisung.
+die IBAN, die IBANs | رقم الحساب الدولي | Wie ist Ihre IBAN?
+der Verwendungszweck, die Verwendungszwecke | سبب الدفع | Beim Verwendungszweck steht die Rechnungsnummer.
+die Rechnungsnummer, die Rechnungsnummern | رقم الفاتورة | Beim Verwendungszweck steht die Rechnungsnummer.
+die Versicherung, die Versicherungen | التأمين | Ich brauche eine Versicherung.
+der Flyer, die Flyer | ورقة إعلان صغيرة | Hier ist ein Flyer zum Sparkonto.
+die Broschüre, die Broschüren | كتيّب معلومات | Kann ich die Broschüre mitnehmen?
+~~~
+
+## قول بصوتك
+
+~~~speak
+Ab dem ersten Juni wohne ich im Lindenweg fünf. || من أول يونيو أنا ساكن في ليندنفيج ٥.
+Bitte ändern Sie meine Adresse. || من فضلكم غيّروا عنواني.
+Beim Verwendungszweck schreibe ich die Rechnungsnummer. || في سبب الدفع بكتب رقم الفاتورة.
+Haben Sie Informationen zum Sparkonto? || عندكم معلومات عن حساب التوفير؟
+Gibt es den Flyer auch auf Englisch? || فيه الـ Flyer ده بالإنجليزي كمان؟
+~~~
+
+## سمع: البنك على التليفون
+
+~~~hear
+m: Guten Tag, Herr Hassan, hier ist die Stadtbank Bonn. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit.
+? Was soll Herr Hassan mitbringen? || الأستاذ حسن يجيب معاه إيه؟
+- seine alte Karte
+- seinen Ausweis *
+- seine PIN
+
+f: Ihre Überweisung ist leider zurückgekommen. Die IBAN war falsch. Bitte überweisen Sie das Geld noch einmal.
+? Was war das Problem? || المشكلة كانت إيه؟
+- Der Betrag war zu hoch.
+- Die IBAN war falsch. *
+- Das Konto ist leer.
+
+m: Den Flyer zur Versicherung haben wir auf Deutsch, Englisch und Türkisch. Auf Arabisch gibt es ihn im Internet.
+? Wo gibt es den Flyer auf Arabisch? || الـ Flyer بالعربي فين؟
+- in der Bank
+- im Internet *
+- es gibt ihn nicht auf Arabisch
+~~~
+
+## إملا
+
+~~~dictate
+Ich habe eine neue Adresse.
+f: Bitte ändern Sie meine Adresse.
+Ich überweise die Miete jeden Monat.
+f: Kann ich den Flyer mitnehmen?
+~~~`,
+          deep: {
+            why: R`أي جواب أو كارت بنك بيروح على عنوانك القديم بيضيع، ولو البنك مش عارف عنوانك ممكن الحساب يتقفل أو الجوابات المهمة متوصلش. والفواتير والإيجار والمدرسة كلهم بيتدفعوا بتحويل، فلازم تعرف تملا التحويل صح من غير غلط. ومنهج كورسات الاندماج بيطلب في 5.2 إنك تبلّغ البنك كتابة وتملا استمارة التحويل، وفي 5.4 إنك تطلب ورق معلومات.`,
+            how: R`الجواب: عنوانك، والبنك، والتاريخ، و [[Adressänderung]]، والـ IBAN، و [[Sehr geehrte Damen und Herren]]، و [[ab dem …]] + الجديد، و [[Meine alte Adresse war …]]، و [[Bitte ändern Sie meine Adresse.]]. التحويل: من الفاتورة خد المستلم والـ IBAN والمبلغ ورقم الفاتورة، وحطهم في خاناتهم بحروف كبيرة، وبعدين بياناتك إنت والتاريخ والإمضا. المعلومات: [[Haben Sie Informationen zum/zur …?]] و [[Gibt es das auch auf …?]] و [[Kann ich das mitnehmen?]].`,
+            when: R`لما تعزّل، ولما تيجيلك فاتورة أو تدفع الإيجار أو فلوس رحلة المدرسة، ولما تفكر تفتح حساب أو تعمل تأمين.`,
+            mistakes: R`- تكتب المبلغ بنقطة [[86.40]]: في ألمانيا الفاصلة ← [[86,40]].
+- تنسى الـ [[Verwendungszweck]]: الشركة مش هتعرف الفلوس دي لأنهي فاتورة.
+- تحط الـ IBAN بتاعك في خانة المستلم: الأولى للي هياخد، والتانية ليك.
+- [[Ab 1. Juni wohne ich in Lindenweg 5]]: [[der Weg]] ← [[im Lindenweg]].
+- [[Meine alte Adresse ist …]]: خلاص مبقتش، فـ [[war]].
+- [[Haben Sie Informationen zu dem Versicherung?]]: [[die Versicherung]] ← [[zur]].
+- تقول الـ TAN أو الـ PIN لحد في التليفون: البنك عمره ما بيطلبهم كده.`
+          },
+          try: R`اكتب جواب تغيير العنوان لبنكك (بيانات متخيّلة)، واملا استمارة تحويل لفاتورة تليفون: المستلم [[Telefon Plus GmbH]]، والمبلغ ٢٩٫٩٩ يورو، ورقم العميل ٥٥٠٢١٨. وبعدين قول بصوت عالي ٣ جمل تطلب بيهم ورق معلومات.`,
+          practice: [
+            { lvl: 'سريع', t: R`**الخانة دي فيها إيه؟** وصّل: (١) Zahlungsempfänger (٢) Betrag (٣) Verwendungszweck (٤) Kontoinhaber (٥) Unterschrift ← (أ) Miete Juni, Wohnung 3 (ب) Karim Hassan, Bonn (ج) Hausverwaltung Meyer (د) 650,00 (هـ) K. Hassan`,
+              done: R`الخمسة صح`,
+              sol: R`**(١) ← (ج)، (٢) ← (د)، (٣) ← (أ)، (٤) ← (ب)، (٥) ← (هـ).**
+
+**ليه:** [[Zahlungsempfänger]] اللي هياخد الفلوس: شركة إدارة العمارة. و [[Betrag]] المبلغ بالفاصلة. و [[Verwendungszweck]] ليه بتدفع: إيجار يونيو لشقة رقم ٣. و [[Kontoinhaber]] إنت صاحب الحساب ومدينتك. و [[Unterschrift]] إمضتك.` },
+            { lvl: 'تطبيق', t: R`**im، in der ولا am؟** (١) Ich wohne ___ Gartenstraße 4. (٢) Wir wohnen ___ Rosenweg 9. (٣) Die Bank ist ___ Marktplatz. (٤) Meine Tochter wohnt ___ Bergstraße. (٥) Das Büro ist ___ Kirchweg 2.`,
+              done: R`الخمسة صح وعارف ليه`,
+              sol: R`~~~de
+Ich wohne in der Gartenstraße 4.
+Wir wohnen im Rosenweg 9.
+Die Bank ist am Marktplatz.
+Meine Tochter wohnt in der Bergstraße.
+Das Büro ist im Kirchweg 2.
+~~~
+
+**ليه:** آخر جزء في اسم الشارع بيحدد: [[die Straße]] مؤنث ← [[in der]]، و [[der Weg]] مذكر ← [[im]] ([[in dem]]). و [[der Platz]] ميدان مفتوح، فبنقول [[am]] ([[an dem]]): على الميدان.` },
+            { lvl: 'تطبيق', t: R`**املا التحويل:** فاتورة الحضانة: «Kita Sonnenschein, IBAN DE00 3705 0198 0000 1122 33. Elternbeitrag Juni: 120,00 €. Verwendungszweck: Kind Nour Saleh, Juni.» إنتِ Mona Saleh من Köln، والـ IBAN بتاعك DE00 1234 5678 9012 3456 78.`,
+              done: R`كل الخانات في مكانها، والمبلغ بالفاصلة، والـ IBAN التاني بتاعك، والتاريخ والإمضا`,
+              sol: R`~~~text Überweisung
+Zahlungsempfänger:   KITA SONNENSCHEIN
+IBAN:                DE00 3705 0198 0000 1122 33
+BIC:                 (leer)
+Betrag:              120,00
+Verwendungszweck:    KIND NOUR SALEH, JUNI
+Kontoinhaber:        SALEH, MONA, KÖLN
+IBAN:                DE00 1234 5678 9012 3456 78
+Datum, Unterschrift: 28.05., M. Saleh
+~~~
+
+**ليه:** كل حاجة من الفاتورة راحت في خانتها: الحضانة مستلم، والـ IBAN بتاعها في الخانة الأولى. والـ BIC فاضية لأن التحويل جوه ألمانيا. و [[120,00]] بالفاصلة. والـ [[Verwendungszweck]] زي ما الحضانة طلبته بالظبط، عشان يعرفوا الفلوس دي لأنهي طفل وأنهي شهر. وبعدين بياناتك والـ IBAN بتاعك والتاريخ قبل آخر ميعاد. والبيانات متخيّلة.` },
+            { lvl: 'تطبيق', t: R`**اطلب المعلومات:** إنت في شركة تأمين. اكتب ٤ جمل: (١) عايز معلومات عن تأمين العربية ([[die Autoversicherung]]). (٢) تسأل لو فيه كتيّب بالإنجليزي. (٣) عايز تاخده البيت. (٤) عايزهم يبعتوا المعلومات بالإيميل.`,
+              done: R`٤ جمل صح، و [[zur Autoversicherung]] صح`,
+              sol: R`~~~de
+Haben Sie Informationen zur Autoversicherung?
+Gibt es die Broschüre auch auf Englisch?
+Kann ich die Broschüre mitnehmen?
+Können Sie mir die Informationen per E-Mail schicken?
+~~~
+
+**ليه:** [[die Autoversicherung]] مؤنث (آخر كلمة [[die Versicherung]] هي اللي بتحدد) ← [[zur]]. و [[die Broschüre]] مؤنث فـ [[die]] في السؤال والإجابة. و [[per E-Mail]] = بالإيميل، من غير أداة.` },
+            { lvl: 'تحدي', t: R`**جوابين:** إنتِ Layla Farouk، عزّلتي من [[Schillerstraße 8, 04109 Leipzig]] لـ [[Am Park 3, 04105 Leipzig]] من ١ سبتمبر. (١) اكتبي جواب للبنك ([[Sparkasse Leipzig]] متخيّلة، الـ IBAN متخيّل). (٢) اكتبي جواب للتأمين الصحي (فيه رقم التأمين [[A123456789]] بدل الـ IBAN، وتطلبي كارت جديد بالعنوان الجديد).`,
+              done: R`جوابين بكل الأجزاء، و [[ab dem 1. September]]، و [[war]] للقديم، وفي التاني طلب الكارت بـ [[Bitte schicken Sie mir …]]`,
+              sol: R`~~~text (1) An die Bank
+Layla Farouk
+Am Park 3
+04105 Leipzig
+
+Sparkasse Leipzig
+Leipzig, 20.08.
+
+Adressänderung
+IBAN: DE00 8605 5592 0000 4455 66
+
+Sehr geehrte Damen und Herren,
+ab dem 1. September wohne ich Am Park 3, 04105 Leipzig.
+Meine alte Adresse war: Schillerstraße 8, 04109 Leipzig.
+Bitte ändern Sie meine Adresse.
+Mit freundlichen Grüßen
+Layla Farouk
+~~~
+
+~~~text (2) An die Krankenkasse
+Layla Farouk
+Am Park 3
+04105 Leipzig
+
+Leipzig, 20.08.
+
+Adressänderung
+Versichertennummer: A123456789
+
+Sehr geehrte Damen und Herren,
+ab dem 1. September wohne ich Am Park 3, 04105 Leipzig.
+Meine alte Adresse war: Schillerstraße 8, 04109 Leipzig.
+Bitte ändern Sie meine Adresse und schicken Sie mir eine neue Versichertenkarte.
+Mit freundlichen Grüßen
+Layla Farouk
+~~~
+
+**ليه كده:** الجوابين نفس الهيكل، والفرق في السطر اللي تحت الموضوع: البنك بيدوّر بالـ IBAN، والتأمين بالـ [[Versichertennummer]]. وفي التاني طلب زيادة بـ [[schicken Sie mir …]] لأن الكارت عليه العنوان. و [[wohne ich Am Park 3]]: لما اسم الشارع نفسه فيه حرف جر ([[Am Park]]) بتكتبه زي ما هو ومتزودش حاجة. والبيانات كلها متخيّلة.` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: 5.2 (Bankgeschäfte)، 5.4 (Versicherungen)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "DWDS: Verwendungszweck", url: "https://www.dwds.de/wb/Verwendungszweck" },
+            { t: "DWDS: Überweisung", url: "https://www.dwds.de/wb/%C3%9Cberweisung" },
+          ],
+        },
         {
-          cmd: "Modelltest 1",
-          title: "الامتحان التجريبي الأول: كامل بشكل Goethe A1",
-          pre: ["dea1/Prüfung: Lesen Teil 1, Hören Teil 1", "dea1/Prüfung: Lesen Teil 2 und 3"],
-          desc: R`امتحان كامل بنفس شكل Goethe-Zertifikat A1: ١٥ سؤال سمع، و ١٥ سؤال قراية، وجزئين كتابة، و ٣ أجزاء كلام.
+          cmd: "Bitte Schutzbrille tragen!",
+          title: "في الشغل: تفهم يافطات الأمان من لونها وشكلها وتعليمات المكنة، وتقرا قايمة العِدّة والخامات والكميات، وتملا checklist أو ورقة متابعة",
+          pre: ["dea1/Hier darf man nicht rauchen", "dea1/Rufen Sie bitte an!", "dea1/Was kostet das?"],
+          desc: R`[[Schutzbrille tragen!]] و [[Wir brauchen drei Eimer Farbe und zwei Rollen Klebeband.]] و [[Ich habe alles erledigt.]]
 
-**الشروط:** حط تايمر لكل جزء، ومتفتحش النص أو الترجمة لحد ما تخلص، والسمع: Teil 1 و Teil 3 مرتين بالظبط، و Teil 2 مرة واحدة. وفي الآخر احسب درجتك بالجدول.`,
-          teach: R`## Hören (حوالي ٢٠ دقيقة)
+أول يوم في ورشة أو مخزن أو مطبخ: يافطات في كل حتة. هنا تعرف نوع اليافطة من لونها وشكلها قبل ما تقرا الكلام، وتفهم التعليمات اللي على المكن (المصدر في آخر الجملة). وتقرا قايمة الشغل: إيه العِدّة ([[Werkzeug]]) والخامات ([[Material]]) وكام من كل حاجة. وفي آخر الوردية تملا checklist أو ورقة متابعة: إيه اللي خلص، وإمتى، وإمضتك.`,
+          teach: R`## الموقف
 
-### Teil 1: اسمع مرتين، واختار a أو b أو c
+عمر أول يوم في ورشة نجارة. المعلّم ([[der Meister]]) بيلففه في المكان. (Rahmencurriculum 2.1: يفهم أهم حاجة في تعليمات الأمان في الشغل لو فيها صور.)
 
-~~~hear Frau=f Mann=m Hören Teil 1
-Mann: Entschuldigung, wann fährt der Bus zum Bahnhof?
-Frau: Jede Viertelstunde. Der nächste kommt um zehn nach zwei.
-? Wann kommt der nächste Bus? || الأتوبيس الجاي إمتى؟
-- um 14:00 Uhr
-- um 14:10 Uhr *
-- um 14:15 Uhr
-
-Frau: Was möchtest du trinken? Kaffee oder Tee?
-Mann: Heute lieber ein Wasser. Ich habe schon drei Kaffee getrunken.
-? Was trinkt der Mann? || الراجل هيشرب إيه؟
-- Kaffee
-- Tee
-- Wasser *
-
-Mann: Wie viel kosten die Äpfel?
-Frau: Das Kilo kostet zwei Euro vierzig. Heute zwei Kilo für vier Euro.
-? Was kosten zwei Kilo Äpfel heute? || كيلوين التفاح النهارده بكام؟
-- 2,40 €
-- 4,00 € *
-- 4,80 €
-
-Frau: Wo ist denn mein Handy? Auf dem Tisch ist es nicht.
-Mann: Es liegt im Wohnzimmer, auf dem Sofa.
-? Wo ist das Handy? || الموبايل فين؟
-- auf dem Tisch
-- im Schlafzimmer
-- auf dem Sofa *
-
-Mann: Kommst du am Samstag zu meiner Party?
-Frau: Am Samstag kann ich leider nicht. Ich besuche meine Eltern. Aber am Sonntag habe ich Zeit.
-? Wann hat die Frau Zeit? || الست فاضية إمتى؟
-- am Freitag
-- am Samstag
-- am Sonntag *
-
-Frau: Was sind Sie von Beruf?
-Mann: Ich bin Koch. Aber im Moment arbeite ich als Taxifahrer.
-? Was macht der Mann jetzt? || الراجل بيشتغل إيه دلوقتي؟
-- Er kocht in einem Restaurant.
-- Er fährt Taxi. *
-- Er sucht Arbeit.
+~~~de Meister=m Omar=m
+Meister: Hier in der Werkstatt tragen Sie immer Sicherheitsschuhe. || هنا في الورشة بتلبس جزمة الأمان على طول.
+Omar: Okay. Und was bedeutet das blaue Schild? || ماشي. واليافطة الزرقا دي معناها إيه؟
+Meister: An der Säge brauchen Sie eine Schutzbrille und einen Gehörschutz. || عند المنشار محتاج نضارة حماية وسماعات حماية للودن.
+Omar: Muss ich auch Handschuhe tragen? || لازم ألبس جوانتي كمان؟
+Meister: Ja, bei der Arbeit mit Holz immer. || آه، في شغل الخشب على طول.
+Meister: Hier ist der Notausgang, und dort hängt der Feuerlöscher. || هنا مخرج الطوارئ، وهناك طفاية الحريق متعلقة.
+Meister: Der Erste-Hilfe-Kasten ist neben der Tür. || شنطة الإسعافات الأولية جنب الباب.
+Omar: Alles klar. Und wo ist die Sammelstelle? || تمام. ونقطة التجمع فين؟
+Meister: Draußen auf dem Parkplatz. || برّه في الجراج.
 ~~~
 
-### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
+## اليافطات: اللون والشكل بيقولولك الأول
 
-~~~hear Hören Teil 2
-f: Liebe Fahrgäste, der Zug nach Hamburg fährt heute von Gleis sieben, nicht von Gleis drei.
-? Der Zug nach Hamburg fährt von Gleis drei. || قطر هامبورج بيطلع من رصيف ٣
+يافطات الأمان في ألمانيا (وفي أوروبا كلها) ليها ٥ أنواع، وكل نوع ليه لون وشكل. فلو مش فاهم الكلمة، اللون والشكل بيقولولك النوع:
+
+| الشكل واللون | النوع | معناها | أمثلة |
+|---|---|---|---|
+| 🔵 دايرة زرقا | [[Gebot]] | **لازم** تعمل كده | [[Schutzbrille tragen]]، [[Gehörschutz tragen]]، [[Handschuhe tragen]]، [[Sicherheitsschuhe tragen]]، [[Helm tragen]] |
+| 🚫 دايرة حمرا عليها خط | [[Verbot]] | **ممنوع** | [[Rauchen verboten]]، [[Kein Trinkwasser]]، [[Zutritt für Unbefugte verboten]] |
+| ⚠️ مثلث أصفر | [[Warnung]] | **خلي بالك**، فيه خطر | [[Vorsicht, Stromschlag]]، [[Rutschgefahr]]، [[Heiße Oberfläche]] |
+| 🟩 مستطيل أخضر | [[Rettung]] | **النجاة والإسعاف** | [[Notausgang]]، [[Erste Hilfe]]، [[Sammelstelle]] |
+| 🟥 مربع أحمر | [[Brandschutz]] | **أدوات الحريق** | [[Feuerlöscher]]، [[Brandmelder]] |
+
+وعلى اليافطة الزرقا الكلام الرسمي ساعات بيبقى [[Augenschutz benutzen]] بدل [[Schutzbrille tragen]]، و [[Fußschutz benutzen]] بدل [[Sicherheitsschuhe tragen]]: نفس المعنى. والقواعد دي اسمها [[ASR A1.3]] في ألمانيا، وصاحب الشغل لازم يشرحهالك ويديك أدوات الحماية.
+
+~~~de
+Hier muss ich eine Schutzbrille tragen. || هنا لازم ألبس نضارة حماية.
+Hier darf man nicht rauchen. || هنا ممنوع التدخين.
+Vorsicht! Der Boden ist nass. || خلي بالك! الأرض مبلولة.
+Das ist kein Trinkwasser. || دي مش مية شرب.
+Im Notfall gehen wir zur Sammelstelle. || في الطوارئ بنروح نقطة التجمع.
+~~~
+
+## التعليمات على المكنة: المصدر في الآخر
+
+جنب كل مكنة ورقة تعليمات ([[Betriebsanweisung]]). والتعليمات دي مش مكتوبة بالأمر ([[Setzen Sie …]])، مكتوبة **بالمصدر في آخر الجملة** ومن غير فاعل: أقصر وأسرع في القراية. (Rahmencurriculum 2.1: يفهم تعليمات الأمان.)
+
+~~~read Betriebsanweisung: Kreissäge
+Vor der Arbeit: Schutzbrille und Gehörschutz aufsetzen. || قبل الشغل: البس النضارة وسماعات الودن.
+Die Säge nur mit Schutzhaube benutzen. || استخدم المنشار بالغطا بس.
+Nie mit den Händen in die laufende Säge greifen. || عمرك ما تحط إيدك في المنشار وهو شغال.
+Nach der Arbeit: Säge ausschalten und Stecker ziehen. || بعد الشغل: اقفل المنشار وشيل الفيشة.
+Bei einem Unfall: Säge sofort ausschalten, Erste Hilfe leisten und den Meister rufen. || لو حصلت حادثة: اقفل المنشار على طول، واعمل إسعافات أولية، ونادي المعلّم.
+? Man kann ohne Schutzhaube mit der Säge arbeiten. || ممكن تشتغل بالمنشار من غير الغطا
 - Richtig
 - Falsch *
-
-m: Liebe Kundinnen und Kunden, heute sind alle Getränke zwanzig Prozent billiger.
-? Getränke kosten heute weniger. || المشروبات أرخص النهارده
+? Nach der Arbeit zieht man den Stecker. || بعد الشغل بتشيل الفيشة
 - Richtig *
 - Falsch
-
-f: Achtung, der Flug nach Kairo hat eine Stunde Verspätung. Neue Abflugzeit: sechzehn Uhr dreißig.
-? Das Flugzeug nach Kairo fliegt um 16:30 Uhr. || الطيارة للقاهرة هتطير الساعة ٤:٣٠
-- Richtig *
-- Falsch
-
-m: Die U-Bahn Linie zwei fährt heute nur bis zum Marktplatz. Bitte steigen Sie dort in den Bus um.
-? Die U-Bahn fährt heute bis zum Hauptbahnhof. || المترو النهارده رايح لحد المحطة الرئيسية
+? Bei einem Unfall ruft man zuerst die Kollegen an. || لو حصلت حادثة أول حاجة تكلّم الزمايل
 - Richtig
 - Falsch *
 ~~~
 
-### Teil 3: اسمع مرتين، واختار a أو b أو c
+| التعليمات (مصدر) | الأمر بـ Sie |
+|---|---|
+| [[Schutzbrille aufsetzen.]] | [[Setzen Sie die Schutzbrille auf.]] |
+| [[Säge ausschalten.]] | [[Schalten Sie die Säge aus.]] |
+| [[Nicht rauchen.]] | [[Rauchen Sie nicht.]] |
 
-~~~hear Hören Teil 3
-f: Hallo Omar, hier ist Lea. Wir treffen uns heute nicht um sieben, sondern um halb acht vor dem Kino. Bis später!
-? Wann treffen sich Lea und Omar? || ليا وعمر هيتقابلوا إمتى؟
-- um 7:00 Uhr
-- um 7:30 Uhr *
-- um 8:30 Uhr
+الاتنين نفس المعنى. والفعل اللي بيتقسم بيفضل **حتة واحدة** في المصدر ([[aufsetzen]]، [[ausschalten]]).
 
-m: Guten Tag, hier ist die Praxis Doktor Wolf. Ihr Termin am Donnerstag ist um neun Uhr. Bitte bringen Sie Ihre Versichertenkarte mit.
-? Was soll man mitbringen? || المفروض تجيب إيه معاك؟
-- ein Rezept
-- die Versichertenkarte *
-- Geld
+## قايمة العِدّة والخامات والكميات
 
-m: Hallo Karim, hier ist Papa. Kannst du heute Brot und Milch kaufen? Eier haben wir noch.
-? Was soll Karim kaufen? || كريم المفروض يشتري إيه؟
-- Brot und Eier
-- Milch und Eier
-- Brot und Milch *
+عمر بيروح يدهن مكتب مع زميله. المعلّم سايبله القايمة دي. (Rahmencurriculum 2.1: يفهم معلومة مكتوبة بسيطة عن العِدّة والخامات والكميات.)
 
-m: Hier ist die Volkshochschule. Der Deutschkurs am Montag fällt aus. Der nächste Kurs ist am Mittwoch.
-? Wann ist der nächste Kurs? || الكورس الجاي إمتى؟
-- am Montag
-- am Dienstag
-- am Mittwoch *
-
-f: Guten Tag, Frau Ali, hier ist Ihr Vermieter, Herr Wagner. Der Techniker kommt morgen um zehn Uhr. Können Sie bitte zu Hause sein?
-? Was möchte Herr Wagner? || أستاذ فاجنر عايز إيه؟
-- Frau Ali soll morgen zu Hause sein. *
-- Frau Ali soll den Techniker anrufen.
-- Frau Ali soll um zehn ins Büro kommen.
+~~~read Auftrag: Büro streichen, Raum 12, Montag 8 Uhr
+Material: 3 Eimer Farbe (weiß, je 10 Liter), 2 Rollen Klebeband, 1 Packung Abdeckfolie. || الخامات: ٣ جرادل بوية (أبيض، كل واحد ١٠ لتر)، و ٢ بكرة لزق، وباكو نايلون تغطية.
+Werkzeug: 2 Farbrollen, 3 Pinsel, 1 Leiter. || العِدّة: ٢ رولة دهان، و ٣ فُرش، وسلّم.
+Das Material ist im Lager, Regal 4. Die Leiter steht in der Garage. || الخامات في المخزن، الرف ٤. والسلّم في الجراج.
+Bitte zuerst den Boden mit Folie abdecken. || غطّي الأرض بالنايلون الأول.
+? Sie brauchen insgesamt 30 Liter Farbe. || محتاجين ٣٠ لتر بوية في المجموع
+- Richtig *
+- Falsch
+? Die Leiter ist im Lager. || السلّم في المخزن
+- Richtig
+- Falsch *
+? Zuerst streichen sie die Wände. || أول حاجة يدهنوا الحيطان
+- Richtig
+- Falsch *
 ~~~
 
-## Lesen (حوالي ٢٥ دقيقة)
+**ليه الإجابات كده:** (١) [[3 Eimer, je 10 Liter]] = ٣ × ١٠ = ٣٠. و [[je]] = كل واحد. (٢) [[Die Leiter steht in der Garage]]. (٣) [[zuerst den Boden … abdecken]]: الأرض الأول.
 
-### Teil 1: نصين، صح ولا غلط
+**الكميات بعد الرقم:** دي قاعدة مهمة في الشغل والسوق:
+
+| النوع | بعد رقم أكبر من ١ | أمثلة |
+|---|---|---|
+| وحدات القياس المذكرة والمحايدة | **مفرد** | [[zwei Liter]]، [[zehn Meter]]، [[drei Kilo]]، [[fünf Stück]] |
+| العلب والأوعية المؤنثة | **جمع** | [[zwei Rollen]]، [[drei Packungen]]، [[vier Flaschen]]، [[zwei Dosen]] |
+| [[der Eimer]] | الجمع زي المفرد | [[ein Eimer]]، [[drei Eimer]] |
+
+وبعد الكمية الحاجة نفسها **من غير أداة ومن غير «من»**: [[drei Eimer Farbe]] (مش [[drei Eimer von Farbe]])، و [[zwei Rollen Klebeband]].
+
+| العِدّة ([[das Werkzeug]]) | الخامات ([[das Material]]) |
+|---|---|
+| [[der Hammer]] الشاكوش | [[die Farbe]] البوية |
+| [[der Schraubenzieher]] المفك | [[die Schraube]] المسمار القلاووظ |
+| [[die Bohrmaschine]] الشنيور | [[der Nagel]] المسمار |
+| [[die Säge]] المنشار | [[das Holz]] الخشب |
+| [[die Leiter]] السلّم | [[das Kabel]] السلك |
+| [[der Pinsel]] الفرشة | [[das Klebeband]] شريط اللزق |
+
+~~~de Kollege=m Omar=m
+Kollege: Haben wir alles? || معانا كل حاجة؟
+Omar: Fast. Drei Eimer Farbe sind da, aber wir haben nur eine Rolle Klebeband. || تقريبًا. التلات جرادل البوية موجودين، بس معانا بكرة لزق واحدة بس.
+Kollege: Wir brauchen zwei. Kannst du noch eine Rolle aus dem Lager holen? || إحنا محتاجين اتنين. ممكن تجيب بكرة كمان من المخزن؟
+Omar: Klar, mache ich. || أكيد، حاضر.
+~~~
+
+## الـ checklist وورقة المتابعة
+
+في شغل كتير بتملا ورقة كل يوم: إيه اللي اتعمل، وإمتى، ومين عمله. ده بيبقى في المطابخ (النضافة ودرجة حرارة التلاجة)، والمخازن، وشركات النضافة، والمستشفيات. (Rahmencurriculum 2.2: يملا checklist أو استمارة متابعة بسيطة.)
+
+~~~text Reinigungsplan Küche, Woche 12
+Aufgabe                    Mo      Di      Mi      Do      Fr
+Kühlschrank (max. 7 °C)    4 °C    5 °C
+Arbeitsflächen putzen      ✓ OH    ✓ OH
+Boden wischen              ✓ OH    ✓ LM
+Müll rausbringen           ✓ OH    ✗
+Bemerkung: Di: Müll nicht abgeholt, Container voll. Seife fehlt.
+~~~
+
+| في الورقة | معناها | تكتب إيه |
+|---|---|---|
+| [[Aufgabe]] | المهمة | (مكتوبة جاهزة) |
+| ✓ / [[erledigt]] | خلصت | علامة ✓ |
+| ✗ / [[nicht erledigt]] | مخلصتش | علامة ✗ والسبب في الملاحظة |
+| [[Kürzel]] | أول حروف اسمك | [[OH]] = Omar Hassan |
+| [[Uhrzeit]] | الساعة | [[16:30]] |
+| [[Temperatur]] | درجة الحرارة | [[4 °C]] (بيتقرا [[vier Grad]]) |
+| [[Bemerkung]] | ملاحظة | جملة قصيرة: [[Seife fehlt.]]، [[Licht kaputt.]] |
+| [[Unterschrift]] | الإمضا | في الآخر، لو مطلوبة |
+
+**الملاحظة بتتكتب قصيرة جدًا:** من غير فاعل أو من غير فعل كتير: [[Seife fehlt.]] و [[Licht im Lager kaputt.]] و [[Container voll.]]. المهم اللي بعدك يفهم المشكلة في ثانية.
+
+~~~de
+Ich habe alles erledigt. || خلّصت كل حاجة.
+Der Müll ist noch nicht erledigt, der Container ist voll. || الزبالة لسه، الصندوق مليان.
+Im Kühlschrank sind vier Grad. || التلاجة أربع درجات.
+Ich schreibe es in die Bemerkung. || هكتبها في الملاحظة.
+~~~
+
+## الكلمات
+
+~~~words الأمان والعِدّة
+die Werkstatt, die Werkstätten | الورشة | Ich arbeite in einer Werkstatt.
+der Arbeitsplatz, die Arbeitsplätze | مكان الشغل | Mein Arbeitsplatz ist sauber.
+die Schutzbrille, die Schutzbrillen | نضارة الحماية | An der Säge brauchen Sie eine Schutzbrille.
+der Handschuh, die Handschuhe | الجوانتي | Bitte Handschuhe tragen!
+tragen | يلبس، يشيل | Hier tragen Sie immer Sicherheitsschuhe.
+der Notausgang, die Notausgänge | مخرج الطوارئ | Der Notausgang ist hinten links.
+der Feuerlöscher, die Feuerlöscher | طفاية الحريق | Dort hängt der Feuerlöscher.
+die Gefahr, die Gefahren | الخطر | Vorsicht, Rutschgefahr!
+die Säge, die Sägen | المنشار | An der Säge brauchen Sie einen Gehörschutz.
+das Werkzeug, die Werkzeuge | العِدّة | Das Werkzeug ist im Schrank.
+die Leiter, die Leitern | السلّم (المتنقل) | Die Leiter steht in der Garage.
+der Eimer, die Eimer | الجردل | Wir brauchen drei Eimer Farbe.
+die Packung, die Packungen | الباكو، العلبة | Eine Packung Schrauben, bitte.
+erledigt | خلصان | Ich habe alles erledigt.
+fertig | خلصان، جاهز | Bist du schon fertig?
+~~~
+
+## قول بصوتك
+
+~~~speak
+Muss ich auch Handschuhe tragen? || لازم ألبس جوانتي كمان؟
+Was bedeutet das blaue Schild? || اليافطة الزرقا دي معناها إيه؟
+Wir brauchen drei Eimer Farbe und zwei Rollen Klebeband. || محتاجين ٣ جرادل بوية و ٢ بكرة لزق.
+Ich habe alles erledigt. || خلّصت كل حاجة.
+Der Container ist voll. Ich schreibe es in die Bemerkung. || الصندوق مليان. هكتبها في الملاحظة.
+~~~
+
+## سمع: في الشغل
+
+~~~hear
+m: Achtung, Achtung! Das ist eine Übung. Bitte verlassen Sie die Halle über den Notausgang und gehen Sie zur Sammelstelle auf dem Parkplatz.
+? Wohin sollen die Leute gehen? || الناس يروحوا فين؟
+- in die Halle
+- zum Parkplatz *
+- ins Büro
+
+f: Omar, kannst du bitte zwei Packungen Schrauben und zehn Meter Kabel aus dem Lager holen?
+? Was soll Omar holen? || عمر يجيب إيه؟
+- zwei Packungen Schrauben und zehn Meter Kabel *
+- zehn Packungen Schrauben und zwei Meter Kabel
+- zwei Meter Kabel und eine Packung Schrauben
+
+m: Bitte immer die Temperatur im Kühlschrank kontrollieren und in den Plan schreiben. Mehr als sieben Grad sind zu warm.
+? Was ist zu warm? || إيه اللي يعتبر سخن زيادة؟
+- vier Grad
+- sieben Grad
+- mehr als sieben Grad *
+~~~
+
+## إملا
+
+~~~dictate
+Hier muss ich eine Schutzbrille tragen.
+f: Wir brauchen drei Eimer Farbe.
+Der Notausgang ist hinten links.
+f: Ich habe alles erledigt.
+~~~`,
+          deep: {
+            why: R`في الشغل اليدوي (ورش، مخازن، مصانع، مطابخ، مستشفيات) فهم يافطات الأمان وتعليمات المكن ممكن يحميك من حادثة، حتى لو لسه مش فاهم كل الكلام. والقوايم والـ checklists جزء من الشغل اليومي، وغلطة في الكمية أو ورقة مش متملية بتعمل مشكلة مع الزمايل والمدير. ومنهج كورسات الاندماج بيطلب في 2.1 إنك تفهم تعليمات الأمان والمعلومات المكتوبة عن العِدّة والخامات، وفي 2.2 إنك تملا checklist بسيطة.`,
+            how: R`اليافطة: اللون والشكل الأول (أزرق = لازم، أحمر بخط = ممنوع، مثلث أصفر = خطر، أخضر = نجاة، مربع أحمر = حريق)، وبعدين الكلمة. التعليمات: المصدر في الآخر = اعمل كده. القايمة: [[Material]] و [[Werkzeug]]، والرقم والوحدة والحاجة ([[3 Eimer Farbe]]) و [[je]]. الـ checklist: ✓ أو ✗ لكل مهمة، والساعة، و [[Kürzel]]، وملاحظة قصيرة للمشكلة.`,
+            when: R`أول يوم في أي شغل، وكل ما تقرب من مكنة جديدة، ولما المدير يسيبلك قايمة شغل، وفي آخر كل وردية.`,
+            mistakes: R`- تتجاهل اليافطة الزرقا عشان مش فاهم الكلمة: اللون معناه **لازم**.
+- [[drei Liters]] أو [[zwei Kilos]]: الوحدات المذكرة والمحايدة بتفضل مفرد ← [[drei Liter]]، [[zwei Kilo]].
+- [[zwei Rolle Klebeband]]: [[die Rolle]] مؤنث ← [[zwei Rollen]].
+- [[drei Eimer von Farbe]]: من غير [[von]] ← [[drei Eimer Farbe]].
+- تعلّم ✓ على حاجة مخلصتش: علّم ✗ واكتب السبب، ده أحسن من إن حد يكتشفها بعدين.
+- تفهم [[Kein Trinkwasser]] «مفيش مية»: معناها المية دي **مش للشرب**.`
+          },
+          try: R`ارسم (أو اكتب) ٥ يافطات من ٥ أنواع مختلفة: لون وشكل وكلام كل واحدة. وبعدين اكتب قايمة خامات لشغل صغير في البيت (تعليق رف مثلًا): ٣ خامات بكمياتهم و ٣ حاجات عِدّة. وقول القايمة بصوت عالي.`,
+          practice: [
+            { lvl: 'سريع', t: R`**نوع اليافطة إيه؟** (١) دايرة زرقا عليها جوانتي. (٢) مستطيل أخضر عليه راجل بيجري وباب. (٣) مثلث أصفر عليه برق. (٤) دايرة حمرا بخط على سيجارة. (٥) مربع أحمر عليه طفاية.`,
+              done: R`الخمسة صح، ومعاهم الكلام الألماني اللي ممكن يبقى على كل واحدة`,
+              sol: R`| | النوع | الكلام |
+|---|---|---|
+| (١) | لازم | [[Handschuhe tragen]] |
+| (٢) | نجاة | [[Notausgang]] |
+| (٣) | تحذير | [[Vorsicht, Stromschlag]] / [[Warnung vor elektrischer Spannung]] |
+| (٤) | ممنوع | [[Rauchen verboten]] |
+| (٥) | حريق | [[Feuerlöscher]] |
+
+**ليه:** اللون والشكل لوحدهم بيقولوا النوع: الدايرة الزرقا دايمًا «لازم»، والأحمر بخط دايمًا «ممنوع»، والمثلث الأصفر «خطر»، والأخضر «نجاة»، والمربع الأحمر «حريق». والصورة جوّه بتقول الحاجة نفسها.` },
+            { lvl: 'تطبيق', t: R`**الكمية صح:** كمّل بالشكل الصح: (١) Wir brauchen drei ___ Farbe. (Liter) (٢) Bitte zwei ___ Klebeband. (Rolle) (٣) Ich kaufe fünf ___ Holz. (Meter) (٤) Hol bitte vier ___ Wasser. (Flasche) (٥) Wir haben zwei ___ Schrauben. (Packung)`,
+              done: R`الخمسة صح، وعارف ليه بعضهم مفرد وبعضهم جمع`,
+              sol: R`~~~de
+Wir brauchen drei Liter Farbe.
+Bitte zwei Rollen Klebeband.
+Ich kaufe fünf Meter Holz.
+Hol bitte vier Flaschen Wasser.
+Wir haben zwei Packungen Schrauben.
+~~~
+
+**ليه:** [[der Liter]] و [[der Meter]] وحدات قياس مذكرة، فبيفضلوا مفرد بعد الرقم. أما [[die Rolle]] و [[die Flasche]] و [[die Packung]] مؤنث، فبياخدوا الجمع بـ [[-n]] / [[-en]]. والحاجة بعدها على طول من غير أداة.` },
+            { lvl: 'تطبيق', t: R`**من الأمر للتعليمات:** حوّل لشكل الورقة اللي جنب المكنة (المصدر في الآخر): (١) Tragen Sie Handschuhe. (٢) Schalten Sie die Maschine aus. (٣) Rufen Sie den Meister. (٤) Machen Sie die Tür zu. (٥) Rauchen Sie hier nicht.`,
+              done: R`الخمسة صح، والمصدر في الآخر، والفعل اللي بيتقسم حتة واحدة`,
+              sol: R`~~~de
+Handschuhe tragen.
+Maschine ausschalten.
+Meister rufen.
+Tür zumachen.
+Hier nicht rauchen.
+~~~
+
+**ليه:** في التعليمات بتشيل [[Sie]] وبتحط الفعل في المصدر في **الآخر**. والأفعال اللي بتتقسم ([[schalten … aus]]، [[machen … zu]]) بترجع حتة واحدة ([[ausschalten]]، [[zumachen]]). والأداة غالبًا بتتشال كمان ([[Maschine]] بدل [[die Maschine]]) عشان الكلام يبقى أقصر.` },
+            { lvl: 'تطبيق', t: R`**املا ورقة المتابعة:** إنت Lina Malik وبتشتغلي في مطبخ. النهارده الخميس: التلاجة الساعة ٨ كانت ٥ درجات، ونضفتي الترابيزات الساعة ١٢، والأرض الساعة ٤ العصر. الزبالة مطلعتهاش عشان الصندوق مليان. واللمبة في المخزن بايظة. املا عمود الخميس والملاحظة.`,
+              done: R`كل مهمة ليها ✓ أو ✗ وساعة و [[Kürzel]]، والملاحظة فيها المشكلتين بكلام قصير`,
+              sol: R`~~~text Reinigungsplan Küche, Donnerstag
+Aufgabe                    Uhrzeit   erledigt   Kürzel
+Kühlschrank (max. 7 °C)    08:00     5 °C       LM
+Arbeitsflächen putzen      12:00     ✓          LM
+Boden wischen              16:00     ✓          LM
+Müll rausbringen           -         ✗          LM
+Bemerkung: Container voll. Licht im Lager kaputt.
+~~~
+
+**ليه:** التلاجة بتتكتب بالدرجة مش بعلامة، و ٥ أقل من ٧ فتمام. والزبالة ✗ مش ✓، والسبب في الملاحظة عشان اللي بعدك يعرف. و [[LM]] أول حرفين من [[Lina Malik]]. والملاحظة كلمات قليلة من غير جمل طويلة: [[Container voll.]] و [[Licht im Lager kaputt.]]` },
+            { lvl: 'تحدي', t: R`**قايمة شغل:** إنت المعلّم. بكرة زميلك هيركّب رفوف في مكتب (Raum 5، الساعة ٩). اكتب ورقة [[Auftrag]] فيها: الخامات بكمياتها (٣ حاجات على الأقل، واحدة فيها [[je]])، والعِدّة (٣ حاجات)، وفين الحاجات، وتعليمتين أمان بالمصدر في الآخر، وتعليمة «إيه الأول».`,
+              done: R`الورقة فيها المكان والساعة، و [[Material]] و [[Werkzeug]] بكميات صح، و [[je]] مرة، وفين الحاجات، وتعليمتين أمان بالمصدر، و [[zuerst]]`,
+              sol: R`~~~text Auftrag: Regale montieren, Raum 5, Dienstag 9 Uhr
+Material:  4 Regalbretter (je 80 cm), 1 Packung Schrauben, 8 Dübel
+Werkzeug:  1 Bohrmaschine, 1 Schraubenzieher, 1 Leiter
+Das Material ist im Lager, Regal 2. Die Bohrmaschine ist im Schrank in der Werkstatt.
+Sicherheit: Beim Bohren Schutzbrille tragen. Nach der Arbeit Bohrmaschine ausschalten und Stecker ziehen.
+Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
+~~~
+
+**ليه كده:** نفس شكل القايمة اللي في الدرس: المكان والساعة في العنوان، والخامات ([[Regalbretter]] = ألواح الرفوف، و [[Dübel]] = الخوابير) بالكميات و [[je 80 cm]] = كل لوح ٨٠ سم. و [[1 Packung Schrauben]] من غير [[von]]. وفين كل حاجة عشان زميلك ميدوّرش. والأمان بالمصدر في الآخر ([[tragen]]، [[ausschalten]]، [[ziehen]]). و [[zuerst]] للخطوة الأولى، وهنا خطوة أمان مهمة: متخرّمش الحيطة على سلك كهربا.` },
+          ],
+          ref: [
+            { t: "Rahmencurriculum für Integrationskurse: 2.1 (Arbeitsanweisungen، Sicherheit)، 2.2 (Dokumentation)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "BAuA: ASR A1.3 Sicherheits- und Gesundheitsschutzkennzeichnung", url: "https://www.baua.de/DE/Angebote/Regelwerk/ASR/ASR-A1-3.html" },
+            { t: "DWDS: Schutzbrille", url: "https://www.dwds.de/wb/Schutzbrille" },
+          ],
+        },
+        {
+          cmd: "Prüfung: Schule, Bank, Arbeit",
+          title: "تدريب الامتحان: إيميل من المدرسة (Lesen Teil 1)، ويافطات في الشغل والبنك والمدرسة (Lesen Teil 3)، ورسايل على التليفون (Hören Teil 3)، وإيميل غياب للمدرّسة (Schreiben Teil 2)، وطلبات بالكروت (Sprechen Teil 3)",
+          pre: ["dea1/Prüfung: Lesen Teil 1, Hören Teil 1", "dea1/Prüfung: Hören Teil 3, Schreiben Teil 2", "dea1/Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3"],
+          desc: R`خمس أجزاء من الامتحان على مواضيع الوحدة: **Lesen Teil 1** بإيميل من مدرّسة الفصل (صح ولا غلط)، و **Lesen Teil 3** بيافطات في الشغل والبنك والمدرسة، و **Hören Teil 3** برسايل على التليفون من المدرسة والبنك والشغل (بتسمع **مرتين**)، و **Schreiben Teil 2** بإيميل غياب للمدرّسة بـ ٣ نقط، و **Sprechen Teil 3** بطلبات من كروت فيها صور.`,
+          teach: R`## Lesen Teil 1: إيميل من المدرسة
+
+في Lesen Teil 1 بتقرا نص قصير (إيميل أو رسالة)، وبعده جمل: صح ولا غلط. اقرا الجمل **الأول**، وبعدين دوّر في النص على المكان اللي بيتكلم عن كل واحدة.
 
 ~~~read Lesen Teil 1
-Liebe Mona,
-nächsten Samstag feiere ich meinen Geburtstag. Die Party ist um acht Uhr bei mir.
-Meine Wohnung ist jetzt in der Rosenstraße 5, im dritten Stock.
-Kannst du einen Salat mitbringen? Getränke habe ich genug.
+Liebe Frau Ali,
+morgen ist der Elternabend für die Klasse 2b. Er beginnt um 19 Uhr in Raum 14, nicht in unserem Klassenraum.
+Wir sprechen über den Ausflug und die Zeugnisse.
+Es gibt auch eine Dolmetscherin für Arabisch.
+Bitte bringen Sie den Abschnitt für den Ausflug mit. Das Geld bezahlen Sie bitte erst am Freitag.
 Viele Grüße
-Lisa
-? Die Party ist am Sonntag. || الحفلة يوم الحد
+Sandra Weber
+? Der Elternabend ist im Klassenraum. || الاجتماع في فصل الطلبة
 - Richtig
 - Falsch *
-? Mona soll einen Salat mitbringen. || منى المفروض تجيب سلطة
+? Frau Ali kann Hilfe auf Arabisch bekommen. || مدام علي ممكن تاخد مساعدة بالعربي
 - Richtig *
 - Falsch
-Hallo Herr Said,
-Frau Klein ist heute krank. Bitte rufen Sie die Kunden von Frau Klein an.
-Die Nummern liegen auf ihrem Schreibtisch.
-Das Meeting ist nicht heute, sondern morgen um neun.
-Gruß, Petra Lang
-? Herr Said soll die Kunden anrufen. || أستاذ سعيد المفروض يكلّم الزباين
-- Richtig *
-- Falsch
-? Die Telefonnummern sind im Computer. || أرقام التليفون في الكمبيوتر
-- Richtig
-- Falsch *
-? Das Meeting ist heute. || الاجتماع النهارده
+? Frau Ali soll morgen das Geld mitbringen. || مدام علي تجيب الفلوس بكرة
 - Richtig
 - Falsch *
 ~~~
 
-### Teil 2: أنهي إعلان؟ a ولا b
+**ليه الإجابات كده:** (١) [[in Raum 14, nicht in unserem Klassenraum]]. (٢) [[eine Dolmetscherin für Arabisch]] = مترجمة عربي. (٣) بكرة الورقة بس، والفلوس [[erst am Freitag]]. الفخ: النص بيتكلم عن الفلوس والورقة في نفس السطر، والسؤال بيبدّلهم.
 
-~~~read Lesen Teil 2
-a: www.sprachschule-blau.de — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr.
-b: www.vhs-abendkurse.de — Deutschkurse am Abend, Dienstag und Donnerstag, 18–20 Uhr.
-? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen. || بتشتغل من ٨ لـ ٥ وعايز تتعلم ألماني
-- a
-- b *
-a: Möbel Günstig — Gebrauchte Möbel: Sofas, Tische, Betten. Abholung selbst.
-b: Möbelhaus Wohnen — Neue Möbel mit Lieferung nach Hause.
-? Sie brauchen ein neues Bett und haben kein Auto. || محتاج سرير جديد، ومعاكش عربية
-- a
-- b *
-a: Hotel Sonne — Doppelzimmer 95 €, mit Frühstück, im Zentrum.
-b: Pension Rosa — Einzelzimmer 45 €, Frühstück 8 €, am Bahnhof.
-? Sie reisen allein und möchten wenig bezahlen. || مسافر لوحدك وعايز تدفع قليل
-- a
-- b *
-a: Apotheke am Markt — Mo–Fr 8–18 Uhr, Sa 8–13 Uhr.
-b: Notdienst-Apotheke — heute bis morgen früh geöffnet.
-? Sie brauchen am Sonntagabend ein Medikament. || محتاج دوا يوم الحد بالليل
-- a
-- b *
-a: Kino am Park — Filme für Kinder, nur am Nachmittag.
-b: Stadtkino — Filme für Erwachsene, 20 und 22 Uhr.
-? Sie möchten mit Ihrem Sohn (6 Jahre) ins Kino gehen. || عايز تروح السينما مع ابنك (٦ سنين)
-- a *
-- b
-~~~
-
-### Teil 3: يافطات، صح ولا غلط
+## Lesen Teil 3: يافطات
 
 ~~~read Lesen Teil 3
-Am Supermarkt
-Heute neue Öffnungszeiten: 7–22 Uhr.
-? Man kann heute um einundzwanzig Uhr einkaufen. || ممكن تشتري النهارده الساعة ٩ بالليل
-- Richtig *
-- Falsch
-An der Bürotür
-Herr Becker ist diese Woche im Urlaub. Bitte fragen Sie Frau Lang, Zimmer 12.
-? Diese Woche hilft Frau Lang. || الأسبوع ده مدام لانج هي اللي بتساعد
-- Richtig *
-- Falsch
-Im Schwimmbad
-Kinder unter 8 Jahren nur mit Erwachsenen.
-? Ein Kind mit sechs Jahren darf allein schwimmen. || عيل عنده ٦ سنين مسموح يعوم لوحده
+An der Tür der Werkstatt
+Zutritt nur mit Sicherheitsschuhen!
+? Man darf mit normalen Schuhen in die Werkstatt. || ممكن تدخل الورشة بجزمة عادية
 - Richtig
 - Falsch *
-Am Fahrkartenautomaten
-Nur Karte. Kein Bargeld.
-? Am Automaten kann man bar bezahlen. || ممكن تدفع كاش في المكنة
+In der Bank
+Unsere Filiale ist ab 1. Juni am Marktplatz 3. Die Geldautomaten bleiben in der Bahnhofstraße.
+? Ab Juni gibt es in der Bahnhofstraße keinen Geldautomaten mehr. || من يونيو مفيش مكنة فلوس في شارع المحطة
 - Richtig
 - Falsch *
-In der Sprachschule
-Der Kurs A1 ist heute in Raum 3, nicht in Raum 7.
-? Der Kurs ist heute in Raum 3. || الكورس النهارده في أوضة ٣
+Im Sekretariat der Schule
+In den Ferien ist das Sekretariat nur montags von 9 bis 12 Uhr geöffnet.
+? In den Ferien kann man am Montagvormittag ins Sekretariat gehen. || في الأجازة ممكن تروح السكرتارية يوم الاتنين الصبح
 - Richtig *
 - Falsch
+Im Lager
+Paletten nur mit Handschuhen tragen. Gabelstapler: nur mit Führerschein!
+? Alle Mitarbeiter dürfen den Gabelstapler fahren. || كل العمال يقدروا يسوقوا الكلارك
+- Richtig
+- Falsch *
 ~~~
 
-## Schreiben (حوالي ٢٠ دقيقة)
+**ليه الإجابات كده:** (١) [[nur mit Sicherheitsschuhen]]. (٢) [[Die Geldautomaten bleiben]] = المكن فاضل مكانه، الفرع بس اللي نقل. (٣) [[montags von 9 bis 12]] = الاتنين الصبح. (٤) [[nur mit Führerschein]] = بالرخصة بس. و [[der Gabelstapler]] = الكلارك (العربية اللي بترفع البضاعة).
 
-### Teil 1: املا ٥ خانات
+## Hören Teil 3: رسايل على التليفون
 
-> Ihr Freund Paul Schneider möchte einen Deutschkurs für seine Frau Anna bezahlen. Anna kommt aus Spanien, sie ist 31 Jahre alt. Sie möchte einen Kurs am Abend machen. Paul bezahlt mit Überweisung. Die Familie wohnt in der Gartenstraße 8 in 53111 Bonn.
+في Hören Teil 3 بتسمع رسالة على الأنسر ماشين **مرتين**، وتختار من ٣. اقرا السؤال قبل ما تسمع: هو بيسأل عن **إيه** بالظبط (ساعة؟ مكان؟ حاجة؟).
 
-~~~text Anmeldung Deutschkurs
-Name, Vorname:      Schneider, Anna
-Alter:              (1) ______
-Herkunftsland:      (2) ______
-Kurszeit:           ☐ Vormittag  ☐ Abend   (3)
-Adresse:            (4) ______
-Zahlung:            ☐ bar  ☐ Überweisung   (5)
+~~~hear Hören Teil 3
+f: Guten Tag, Frau Ali, hier ist das Sekretariat der Grundschule am Park. Ihre Tochter Lina hat Bauchschmerzen. Bitte holen Sie sie ab. Sie wartet hier im Sekretariat. Vielen Dank.
+? Was soll Frau Ali machen? || مدام علي تعمل إيه؟
+- die Schule anrufen
+- ihre Tochter abholen *
+- mit Lina zum Arzt gehen
+
+m: Hallo, Herr Hassan, hier ist Herr Krug von der Stadtbank. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit.
+? Ab wann kann Herr Hassan die Karte abholen? || الأستاذ حسن يقدر ياخد الكارت من إمتى؟
+- ab heute
+- ab Montag *
+- ab Mittwoch
+
+m: Hallo Omar, hier ist Jens aus der Werkstatt. Morgen fangen wir schon um sechs Uhr an, nicht um sieben. Und denk bitte an die Sicherheitsschuhe! Bis morgen.
+? Wann beginnt die Arbeit morgen? || الشغل بكرة بيبدأ إمتى؟
+- um sechs Uhr *
+- um sieben Uhr
+- um acht Uhr
 ~~~
 
-### Teil 2: رسالة (حوالي ٣٠ كلمة)
+**الفخاخ:** في الأولى الدكتور مش متقال خالص، والمطلوب [[abholen]]. وفي التانية [[ab Montag]]. وفي التالتة الساعتين اتقالوا، بس [[nicht um sieben]] بتشيل التانية.
 
-> Sie können morgen nicht zum Deutschkurs kommen. Schreiben Sie Ihrer Lehrerin, Frau Weber.
-> - Warum kommen Sie nicht?
-> - Wann kommen Sie wieder?
+## Schreiben Teil 2: إيميل غياب للمدرّسة
+
+في Schreiben Teil 2 بتكتب حوالي ٣٠ كلمة، وفيه **٣ نقط** لازم كلهم يبقوا موجودين. والدرجة على: النقط التلاتة، والتحية والختام المناسبين، والجمل المفهومة.
+
+> Ihr Sohn Adam (Klasse 2b) ist krank. Schreiben Sie an die Klassenlehrerin, Frau Weber:
+> - Warum schreiben Sie?
+> - Adam kommt morgen auch nicht.
 > - Fragen Sie nach den Hausaufgaben.
 
-## Sprechen (حوالي ١٥ دقيقة)
-
-**Teil 1:** عرّف نفسك بالكلمات دي: [[Name?]] [[Alter?]] [[Land?]] [[Wohnort?]] [[Sprachen?]] [[Beruf?]] [[Hobby?]]. وبعدين تهجّى اسم عيلتك وقول رقم تليفونك.
-
-**Teil 2:** الموضوع «Essen und Trinken». اسأل وجاوب بالكروت: [[Frühstück]]، [[Lieblingsessen]]، [[Restaurant]].
-
-**Teil 3:** اطلب الحاجات دي وجاوب على الطلب: ☕ كوباية قهوة، 🧂 ملح، 📖 المنيو.
-
-## احسب درجتك
-
-| الجزء | خام | × | النتيجة |
-|---|---|---|---|
-| Hören | من ١٥ | ١٫٦٧ | من ٢٥ |
-| Lesen | من ١٥ | ١٫٦٧ | من ٢٥ |
-| Schreiben | Teil 1 (٥) + Teil 2 (١٠) = من ١٥ | ١٫٦٧ | من ٢٥ |
-| Sprechen | Teil 1 (٣) + Teil 2 (٦) + Teil 3 (٦) = من ١٥ | ١٫٦٧ | من ٢٥ |
-| **المجموع** | | | **من ١٠٠، والنجاح ٦٠** |
-
-السمع والقراية بيتصححوا لوحدهم وإنت بتحل (✓ و ✗). والكتابة والكلام صحّحهم بالتمارين تحت.`,
-          deep: {
-            why: R`الامتحان الكامل بالوقت هو الطريقة الوحيدة تعرف بيها إنت جاهز ولا لأ: كل جزء لوحده سهل، بس ٦٥ دقيقة ورا بعض من غير قاموس حاجة مختلفة. والامتحان ده بنفس عدد الأسئلة والأجزاء والتعليمات بتاعة Goethe (وصف الامتحان ص ٢٧–٤٤).`,
-            how: R`حط تايمر، وحل بالترتيب: Hören ← Lesen ← Schreiben، وبعدها Sprechen بصوتك وسجّل. السمع: Teil 1 و 3 مرتين، و Teil 2 مرة. وبعد ما تخلص: احسب بالجدول، واكتب نوع كل غلطة.`,
-            when: R`الامتحان ده بعد ما تخلص الوحدات التسعة. ولو درجتك أقل من ٦٠، ارجع للدروس الضعيفة أسبوع، وبعدها حل الامتحان التاني.`,
-            mistakes: R`- تفتح النص لما متفهمش في السمع: الامتحان الحقيقي مفيهوش نص.
-- تسمع Teil 2 مرتين: في الامتحان مرة واحدة.
-- تقرا النصوص كلها قبل الأسئلة: اقرا الجمل الأول.
-- في Schreiben Teil 1 تكتب جمل: المعلومة بس.
-- في Schreiben Teil 2 تنسى نقطة: ٣ نقط راحوا.
-- تحسب الدرجة من غير الكلام: الكلام ٢٥ من ١٠٠.`
-          },
-          try: R`حل الامتحان كله مرة واحدة بالوقت، وبعدين افتح التمارين تحت وصحّح الكتابة والكلام، واحسب درجتك بالجدول، واكتب أكتر نوع غلطة وقعت فيه.`,
-          practice: [
-            { lvl: 'سريع', t: R`**Schreiben Teil 1:** صحّح الخانات الخمسة بتاعتك.`,
-              done: R`الخمس خانات صح، وكل خانة بنقطة`,
-              sol: R`~~~text Anmeldung Deutschkurs
-(1) Alter:          31
-(2) Herkunftsland:  Spanien
-(3) Kurszeit:       ☒ Abend
-(4) Adresse:        Gartenstraße 8, 53111 Bonn
-(5) Zahlung:        ☒ Überweisung
-~~~
-
-**ليه:** كل معلومة موجودة في النص بالظبط. و [[Herkunftsland]] = البلد اللي جاية منها. والفخ: النص اتكلم عن Paul (اللي بيدفع) و Anna (اللي هتدرس)، والاستمارة بتاعة Anna، فالسن ٣١ بتاعها.` },
-            { lvl: 'تطبيق', t: R`**Schreiben Teil 2:** قارن رسالتك بالنموذج، وادّي نفسك درجة: كل نقطة من ٣، والشكل من ١.`,
-              done: R`رسالتك فيها التلات نقط وتحية وختام، ودرجتك محسوبة من ١٠`,
-              sol: R`~~~de
+~~~text Modell
 Liebe Frau Weber,
-morgen kann ich leider nicht zum Kurs kommen, denn ich habe einen Termin beim Arzt.
-Am Donnerstag komme ich wieder.
+mein Sohn Adam ist heute krank. Er hat Fieber.
+Morgen kann er leider auch nicht kommen.
 Können Sie mir bitte die Hausaufgaben schicken?
-Viele Grüße
-Omar
+Vielen Dank und viele Grüße
+Fatma Ali
 ~~~
 
-**التصحيح:** (١) السبب بـ [[denn]] = ٣. (٢) يوم الرجوع = ٣. (٣) سؤال عن الواجب = ٣. (٤) [[Liebe Frau Weber]] و [[Viele Grüße]] = ١. المجموع ١٠. ولو نقطة مكتوبة بس فيها غلط بيلخبط الفهم، خد ٢ أو ١ بدل ٣.` },
-            { lvl: 'تطبيق', t: R`**Sprechen:** سجّل التلات أجزاء، وبعدين قارن بالنموذج وادّي نفسك درجة من ١٥.`,
-              done: R`التسجيل موجود، و Teil 1 (٣) + Teil 2 (٦) + Teil 3 (٦) محسوبين`,
-              sol: R`**Teil 1 (نموذج):**
+| المعيار | في النموذج |
+|---|---|
+| النقطة ١: ليه بتكتب | [[mein Sohn Adam ist heute krank. Er hat Fieber.]] |
+| النقطة ٢: بكرة كمان | [[Morgen kann er leider auch nicht kommen.]] |
+| النقطة ٣: الواجب | [[Können Sie mir bitte die Hausaufgaben schicken?]] |
+| التحية | [[Liebe Frau Weber,]] (بتعرفها، و [[Sie]]) |
+| الختام | [[Vielen Dank und viele Grüße]] + الاسم |
+| الطول | ٣٣ كلمة تقريبًا |
 
-~~~de
-Mein Name ist Karim Hassan. Ich bin achtundzwanzig Jahre alt.
-Ich komme aus Ägypten und wohne jetzt in Köln.
-Ich spreche Arabisch, Englisch und ein bisschen Deutsch.
-Ich bin Ingenieur. Mein Hobby ist Fußball.
-Mein Familienname: H, A, S, S, A, N. Meine Telefonnummer ist null eins sieben sechs, zwei drei vier, fünf sechs.
-~~~
+**ليه [[Liebe]] مش [[Sehr geehrte]]؟** الاتنين ينفعوا مع المدرّسة. [[Liebe Frau Weber]] لحد بتعرفه وبتكلمه بـ [[Sie]]، و [[Sehr geehrte]] أرسمي (للبنك والمصالح). المهم التحية والختام يبقوا من نفس المستوى.
 
-**Teil 2 (نموذج):**
+## Sprechen Teil 3: طلبات
 
-~~~de
-Was isst du zum Frühstück? Ich esse Brot mit Käse.
-Was ist dein Lieblingsessen? Mein Lieblingsessen ist Koshari.
-Gehst du oft ins Restaurant? Nein, nur am Wochenende.
-~~~
+في Sprechen Teil 3 بتسحب كارت عليه صورة، وتطلب الحاجة دي من زميلك، وهو يرد. وبعدين هو يطلب وإنت ترد.
 
-**Teil 3 (نموذج):**
-
-~~~de
-Einen Kaffee, bitte! Ja, gern.
-Gib mir bitte das Salz! Hier, bitte.
-Können Sie mir bitte die Speisekarte geben? Natürlich.
-~~~
-
-**التصحيح:** Teil 1: ٣ لو قلت المعلومات والتهجّي والرقم مفهومين. Teil 2: كل سؤال ٢ وكل إجابة ١. Teil 3: كل طلب ٢ وكل رد ١. وافتكر: الكلمة لوحدها بنبرة سؤال مش سؤال، والسؤال عن معلومة مش طلب.` },
-            { lvl: 'تحدي', t: R`**حلّل أخطاءك:** لكل غلطة في السمع والقراية، اكتب: رقم السؤال، ونوع الفخ (رقم، نفي، تصحيح بـ [[sondern]]، مين اللي بيعمل، كلمة مش معروفة)، والدرس اللي هترجعله.`,
-              done: R`كل غلطة ليها سطر بالتلات حاجات، وفيه درس محدد لكل نوع`,
-              sol: R`**نموذج لجدول الأخطاء:**
-
-| السؤال | الفخ | الدرس |
+| الصورة | الطلب | الرد |
 |---|---|---|
-| Hören Teil 1، الأتوبيس | ساعة: [[zehn nach zwei]] | [[Wie spät ist es?]] |
-| Hören Teil 3، ليا وعمر | [[nicht um sieben, sondern um halb acht]] | [[Wie spät ist es?]] و [[Prüfung: Lesen Teil 1, Hören Teil 1]] |
-| Lesen Teil 1، الاجتماع | [[nicht heute, sondern morgen]] | [[Prüfung: Lesen Teil 1, Hören Teil 1]] |
-| Lesen Teil 2، السرير | [[a]] مستعمل ومن غير توصيل، والسؤال «جديد» و «معاكش عربية» | [[Prüfung: Lesen Teil 2 und 3]] |
+| استمارة | [[Können Sie mir bitte das Formular geben?]] | [[Ja, hier, bitte.]] |
+| قلم | [[Haben Sie einen Kuli für mich?]] | [[Natürlich, bitte schön.]] |
+| جوانتي | [[Gib mir bitte die Handschuhe.]] | [[Hier sind sie.]] |
+| شباك مفتوح | [[Kannst du bitte das Fenster zumachen?]] | [[Ja, gern.]] |
+| ورقة معلومات | [[Ich hätte gern einen Flyer, bitte.]] | [[Hier, bitte.]] |
+| سلّم | [[Kannst du mir bitte die Leiter bringen?]] | [[Moment, ich hole sie.]] |
 
-**ليه كده:** أغلب الأخطاء في A1 بتبقى من ٣ أنواع بس: الأرقام والساعات، والتصحيح ([[nicht …, sondern …]]، [[Nein, …]])، والتفصيلة الواحدة اللي بتفرق بين اختيارين. لو عرفت إنت بتقع في أنهي واحد، هتعرف تذاكر إيه. وفي سؤال السرير بالذات: الإعلان [[a]] فيه سراير بس [[Gebrauchte]] (مستعملة) و [[Abholung selbst]] (لازم تجيبه بنفسك)، والموقف عايز سرير جديد ومعاكش عربية، فالإجابة [[b]]: [[Neue Möbel mit Lieferung]].` },
-          ],
-          ref: [
-            { t: "Goethe-Zertifikat A1: Start Deutsch 1، وصف الامتحان كله والتقييم (ص ٢٧–٥٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي ببلاش)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
-          ],
-        },
-        {
-          cmd: "Modelltest 2",
-          title: "الامتحان التجريبي التاني: كامل بشكل Goethe A1",
-          pre: ["dea1/Modelltest 1"],
-          desc: R`امتحان كامل تاني بنفس الشكل والعدد، بمواضيع مختلفة: العيلة، والسكن، والصحة، والشغل، والمصالح. والفخاخ أصعب شوية من الأول.
+**افتكر:** طلب، مش سؤال معلومة. [[Gibt es hier einen Kuli?]] سؤال معلومة، و [[Haben Sie einen Kuli für mich?]] طلب.
 
-**الشروط:** نفس الأول: تايمر، ومن غير نص أو ترجمة لحد ما تخلص، و Hören Teil 2 مرة واحدة.`,
-          teach: R`## Hören (حوالي ٢٠ دقيقة)
+## الكلمات
 
-### Teil 1: اسمع مرتين، واختار a أو b أو c
-
-~~~hear Frau=f Mann=m Hören Teil 1
-Mann: Wie alt ist dein Sohn jetzt?
-Frau: Er ist neun. Im Mai wird er zehn. Seine Schwester ist schon zwölf.
-? Wie alt ist der Sohn jetzt? || الابن عنده كام سنة دلوقتي؟
-- neun *
-- zehn
-- zwölf
-
-Mann: Gehen wir heute Abend ins Kino?
-Frau: Kino? Nein, ich bin zu müde. Lass uns lieber zu Hause einen Film sehen.
-? Was machen die beiden heute Abend? || الاتنين هيعملوا إيه النهارده بالليل؟
-- Sie gehen ins Kino.
-- Sie sehen zu Hause einen Film. *
-- Sie gehen schlafen.
-
-Frau: Was haben Sie denn?
-Mann: Ich habe seit drei Tagen Rückenschmerzen. Kopfschmerzen habe ich nicht.
-? Was tut dem Mann weh? || إيه اللي بيوجع الراجل؟
-- der Kopf
-- der Rücken *
-- der Bauch
-
-Mann: Wie kommst du zur Arbeit? Mit dem Auto?
-Frau: Nein, ich habe kein Auto. Im Sommer fahre ich mit dem Fahrrad, im Winter mit der Straßenbahn.
-? Wie fährt die Frau im Winter? || الست بتروح إزاي في الشتا؟
-- mit dem Auto
-- mit dem Fahrrad
-- mit der Straßenbahn *
-
-Frau: Die Wohnung ist schön. Wie viel kostet sie?
-Mann: Fünfhundertachtzig Euro, mit Nebenkosten siebenhundert.
-? Was kostet die Wohnung mit Nebenkosten? || الشقة بالمصاريف بكام؟
-- 580 €
-- 700 € *
-- 780 €
-
-Mann: Wo ist die Post, bitte?
-Frau: Gehen Sie hier geradeaus und dann links. Die Post ist neben der Apotheke.
-? Wo ist die Post? || البوستة فين؟
-- neben der Bank
-- neben der Apotheke *
-- rechts
+~~~words الامتحان: المدرسة والبنك والشغل
+die Dolmetscherin, die Dolmetscherinnen | المترجمة (كلام) | Es gibt eine Dolmetscherin für Arabisch.
+die Filiale, die Filialen | فرع (بنك أو محل) | Die Filiale ist am Marktplatz.
+der Geldautomat, die Geldautomaten | مكنة الفلوس (ATM) | Der Geldautomat ist in der Bahnhofstraße.
+die Ferien | الأجازة (أجازة المدرسة) | In den Ferien ist die Schule geschlossen.
+die Anrede, die Anreden | التحية في أول الجواب | Die Anrede ist „Liebe Frau Weber“.
+der Eingang, die Eingänge | المدخل | Der Geldautomat ist im Eingang.
+der Zutritt | الدخول | Zutritt nur mit Sicherheitsschuhen!
+der Kuli, die Kulis | القلم الجاف | Haben Sie einen Kuli für mich?
 ~~~
 
-### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
+## قول بصوتك
 
-~~~hear Hören Teil 2
-m: Liebe Kunden, unser Geschäft schließt heute schon um achtzehn Uhr, nicht um zwanzig Uhr.
-? Das Geschäft ist heute bis zwanzig Uhr offen. || المحل مفتوح النهارده لحد ٨ بالليل
-- Richtig
-- Falsch *
-
-f: Information für alle Reisenden: Der Regionalexpress nach Bonn fährt heute pünktlich um vierzehn Uhr zehn ab.
-? Der Zug nach Bonn hat keine Verspätung. || قطر بون مش متأخر
-- Richtig *
-- Falsch
-
-m: Die Kinderabteilung finden Sie jetzt im zweiten Stock, nicht mehr im Erdgeschoss.
-? Die Kinderabteilung ist im Erdgeschoss. || قسم العيال في الدور الأرضي
-- Richtig
-- Falsch *
-
-f: Achtung, eine Durchsage: Der kleine Jonas sucht seine Eltern. Er wartet an der Information.
-? Jonas wartet an der Kasse. || يوناس مستني عند الكاشير
-- Richtig
-- Falsch *
+~~~speak
+Mein Sohn ist heute krank. Er hat Fieber. || ابني عيّان النهارده. عنده سخونية.
+Morgen kann er leider auch nicht kommen. || بكرة كمان للأسف مش هيقدر ييجي.
+Können Sie mir bitte die Hausaufgaben schicken? || ممكن تبعتيلي الواجب؟
+Haben Sie einen Kuli für mich? || معاك قلم ليا؟
 ~~~
 
-### Teil 3: اسمع مرتين، واختار a أو b أو c
+## إملا
 
-~~~hear Hören Teil 3
-m: Hallo Nora, hier ist Sami. Ich habe zwei Karten für das Konzert am Freitag. Hast du Zeit? Ruf mich bitte bis morgen an.
-? Was soll Nora machen? || نورا المفروض تعمل إيه؟
-- Karten kaufen
-- Sami anrufen *
-- am Freitag kommen
+~~~dictate
+Bitte holen Sie Ihre Tochter ab.
+f: Zutritt nur mit Sicherheitsschuhen!
+Die Filiale ist am Marktplatz.
+f: Morgen kann er leider auch nicht kommen.
+~~~`,
+          deep: {
+            why: R`المدرسة والبنك والشغل من المواقف اللي بتيجي كتير في امتحانات A1 (Goethe و ÖSD و telc)، وأكتر في Deutsch-Test für Zuwanderer اللي آخر كورس الاندماج، لأن الامتحان ده معمول على الحياة اليومية في ألمانيا. وإيميل الغياب بالذات من أشهر مهام Schreiben Teil 2.`,
+            how: R`Lesen Teil 1: الجمل الأول، وبعدين دوّر على المكان في النص، وخلي بالك من [[nicht]] و [[erst]]. Lesen Teil 3: [[nur]] و [[bleiben]] والأيام. Hören Teil 3: اقرا السؤال، واسمع المطلوب ([[abholen]]، [[ab Montag]])، والتصحيح بـ [[nicht]]. Schreiben Teil 2: ٣ نقط في ٣ جمل، وتحية وختام من نفس المستوى. Sprechen Teil 3: طلب بـ [[Können Sie …?]] أو [[… bitte]]، ورد.`,
+            when: R`في الامتحان، ولما تقرا إيميلات المدرسة ويافطات البنك والشغل، أو تسمع رسالة على تليفونك.`,
+            mistakes: R`- تنسى نقطة من التلاتة في Schreiben Teil 2: كل نقطة ليها درجة.
+- [[Sehr geehrte Frau Weber]] ومعاها [[Liebe Grüße]]: التحية والختام لازم من نفس المستوى.
+- في Lesen Teil 3 تشوف [[Filiale … am Marktplatz]] وتفتكر المكن نقل كمان: اقرا الجملة التانية.
+- في Hören Teil 3 تختار أول ساعة اتقالت: اسمع [[nicht um …]].
+- في Sprechen Teil 3 تقول [[Kuli!]] بس: قول جملة طلب كاملة بـ [[bitte]].`
+          },
+          try: R`حل الأجزاء الخمسة بالوقت: Lesen Teil 1 و 3 (١٠ دقايق)، و Hören Teil 3 مرتين، وإيميل الغياب (١٠ دقايق)، و ٦ طلبات بصوت عالي. وبعدين قارن إجاباتك وإيميلك بالنموذج والمعايير اللي في الدرس.`,
+          practice: [
+            { lvl: 'سريع', t: R`**صح ولا غلط؟** (١) «Sekretariat: Krankmeldungen bitte bis 7.45 Uhr telefonisch» ← Man meldet ein krankes Kind am Nachmittag. (٢) «Kantine: Heute nur kalte Speisen» ← Heute gibt es kein warmes Essen. (٣) «Bank: Kontoauszüge am Automaten im Eingang, 24 Stunden» ← Man kann Kontoauszüge auch in der Nacht drucken.`,
+              done: R`التلاتة صح ومعاهم الكلمة اللي بتثبت`,
+              sol: R`**الإجابات:** (١) **Falsch**: [[bis 7.45 Uhr]] = الصبح بدري. (٢) **Richtig**: [[nur kalte Speisen]] = أكل بارد بس، يعني مفيش أكل سخن. (٣) **Richtig**: [[24 Stunden]] = طول اليوم والليل.
 
-f: Guten Tag, hier ist die Firma Becker. Ihr Vorstellungsgespräch ist nicht am Dienstag, sondern am Mittwoch um zehn Uhr.
-? Wann ist das Gespräch? || المقابلة إمتى؟
-- am Dienstag um zehn
-- am Mittwoch um zehn *
-- am Mittwoch um zwei
+**ليه:** كل يافطة فيها كلمة واحدة بتحسم: الساعة، و [[nur]]، و [[24 Stunden]]. و [[die Krankmeldung]] = التبليغ إن حد عيّان، و [[telefonisch]] = بالتليفون، و [[die Kantine]] = كافيتريا الشغل.` },
+            { lvl: 'تطبيق', t: R`**Hören Teil 3 مكتوب:** اقرا الرسالة واختار: «Hallo Frau Saleh, hier ist Herr Klein, der Lehrer von Yusuf. Der Elternabend ist nicht am Dienstag, er ist am Donnerstag. Wir beginnen um halb acht. Bitte bringen Sie den Abschnitt mit.» ← Wann ist der Elternabend? (a) Dienstag, 19.30 Uhr (b) Donnerstag, 19.30 Uhr (c) Donnerstag, 18.30 Uhr`,
+              done: R`الإجابة صح ومعاها ليه الاتنين التانيين غلط`,
+              sol: R`**الإجابة: (b) Donnerstag, 19.30 Uhr.**
 
-m: Hier ist die Apotheke am Markt. Ihr Medikament ist jetzt da. Sie können es heute bis achtzehn Uhr abholen.
-? Bis wann kann man das Medikament heute abholen? || ممكن تاخد الدوا النهارده لحد إمتى؟
-- bis 8 Uhr
-- bis 16 Uhr
-- bis 18 Uhr *
-
-f: Hallo Karim, hier ist Lea. Ich kann heute nicht zum Kurs kommen. Mein Kind ist krank. Kannst du mir die Hausaufgaben schicken?
-? Warum kommt Lea nicht? || ليا مش جاية ليه؟
-- Sie ist krank.
-- Ihr Kind ist krank. *
-- Sie muss arbeiten.
-
-m: Guten Tag, Herr Hassan, hier ist das Bürgeramt. Für Ihren neuen Pass brauchen wir noch ein Foto. Bitte bringen Sie es diese Woche vorbei.
-? Was braucht das Bürgeramt? || البلدية محتاجة إيه؟
-- ein Foto *
-- einen Brief
-- Geld
-~~~
-
-## Lesen (حوالي ٢٥ دقيقة)
-
-### Teil 1: نصين، صح ولا غلط
-
-~~~read Lesen Teil 1
-Hallo Sara,
-ich bin ab Montag für zwei Wochen in Ägypten. Kannst du meine Blumen gießen?
-Der Schlüssel ist bei Frau Klein im Erdgeschoss.
-Die Post kannst du auf den Tisch legen.
-Danke und liebe Grüße
-Mona
-? Mona ist zwei Wochen im Urlaub. || منى أجازة أسبوعين
-- Richtig *
-- Falsch
-? Sara bekommt den Schlüssel von Mona. || سارة هتاخد المفتاح من منى
-- Richtig
-- Falsch *
-Liebe Eltern,
-am Freitag, den 12. Mai, machen wir einen Ausflug in den Zoo.
-Wir fahren um 8 Uhr mit dem Bus von der Schule ab und sind um 15 Uhr zurück.
-Bitte geben Sie Ihrem Kind Essen, Trinken und 5 Euro für den Eintritt mit.
+**ليه:** [[nicht am Dienstag]] بتشيل (a). و [[halb acht]] = ٧ ونص (النص **قبل** ٨)، فـ [[19.30]] مش [[18.30]]. وده الفخ المشهور: [[halb acht]] مش ٨ ونص.` },
+            { lvl: 'تطبيق', t: R`**Schreiben Teil 2:** إنت مش هتيجي الشغل بكرة. اكتب إيميل (حوالي ٣٠ كلمة) للمدير Herr Wolf: (١) إنت عيّان. (٢) معاك ميعاد عند الدكتور الساعة ٩. (٣) اسأل مين هيشتغل مكانك.`,
+              done: R`النقط التلاتة كل واحدة في جملة، وتحية وختام من نفس المستوى، وحوالي ٣٠ كلمة`,
+              sol: R`~~~text
+Sehr geehrter Herr Wolf,
+leider bin ich krank und kann morgen nicht zur Arbeit kommen.
+Um 9 Uhr habe ich einen Termin beim Arzt.
+Wer kann morgen meine Schicht machen?
 Mit freundlichen Grüßen
-Frau Becker, Klasse 2b
-? Die Kinder fahren mit dem Zug. || العيال هيروحوا بالقطر
-- Richtig
-- Falsch *
-? Die Kinder sind am Nachmittag wieder in der Schule. || العيال هيرجعوا المدرسة بعد الضهر
-- Richtig *
-- Falsch
-? Die Kinder brauchen kein Geld. || العيال مش محتاجين فلوس
-- Richtig
-- Falsch *
+Omar Hassan
 ~~~
 
-### Teil 2: أنهي إعلان؟ a ولا b
-
-~~~read Lesen Teil 2
-a: www.zahnarzt-mueller.de — Zahnarztpraxis, Termine nur nach Vereinbarung, Mo–Fr.
-b: www.zahnnotdienst.de — Zahnärzte am Wochenende und in der Nacht.
-? Sie haben am Samstag starke Zahnschmerzen. || عندك وجع سنان جامد يوم السبت
-- a
-- b *
-a: Fahrschule Schnell — Führerschein in 4 Wochen, Kurse auch auf Englisch.
-b: Fahrradschule Sicher — Fahrradfahren lernen für Erwachsene, kleine Gruppen.
-? Sie möchten Auto fahren lernen. || عايز تتعلم تسوق عربية
-- a *
-- b
-a: Wohnung Köln-Süd — 3 Zimmer, Balkon, 950 € warm, ab sofort frei.
-b: Wohnung Köln-Nord — 3 Zimmer, Garten, 980 € warm, frei ab 1. September.
-? Sie suchen eine 3-Zimmer-Wohnung mit Garten für Ihre Kinder. || بتدوّر على شقة ٣ أوض بجنينة لعيالك
-- a
-- b *
-a: Stadtbibliothek — Bücher, Filme und Deutschkurse für Kinder, kostenlos.
-b: Buchhandlung Lesen — Bücher und Zeitungen, auch auf Arabisch und Englisch.
-? Sie möchten ein Buch auf Arabisch kaufen. || عايز تشتري كتاب بالعربي
-- a
-- b *
-a: Jobcenter — Beratung für Arbeitssuchende, Termin online.
-b: Bürgeramt — Anmeldung, Pass und Ausweis, Termin online.
-? Sie sind neu in der Stadt und müssen Ihre Wohnung anmelden. || إنت جديد في المدينة ولازم تسجّل شقتك
-- a
-- b *
-~~~
-
-### Teil 3: يافطات، صح ولا غلط
-
-~~~read Lesen Teil 3
-An der Arztpraxis
-Liebe Patienten, die Praxis ist vom 1. bis 14. August geschlossen. Vertretung: Dr. Lang, Marktstraße 3.
-? Am fünften August kann man zu Dr. Lang gehen. || يوم ٥ أغسطس ممكن تروح لدكتور لانج
-- Richtig *
-- Falsch
-Im Bus
-Bitte vorne einsteigen und die Fahrkarte zeigen.
-? Man kann hinten einsteigen. || ممكن تركب من ورا
-- Richtig
-- Falsch *
-Im Park
-Hunde bitte an der Leine führen. Spielplatz nur für Kinder.
-? Hunde dürfen auf den Spielplatz. || الكلاب مسموح لها في الملعب
-- Richtig
-- Falsch *
-An der Bank
-Unser Geldautomat ist rund um die Uhr für Sie da.
-? Man kann auch in der Nacht Geld abheben. || ممكن تسحب فلوس بالليل كمان
-- Richtig *
-- Falsch
-Im Hotel
-Frühstück von 6:30 bis 10:00 Uhr im Restaurant, 1. Stock.
-? Das Frühstück ist im Erdgeschoss. || الفطار في الدور الأرضي
-- Richtig
-- Falsch *
-~~~
-
-## Schreiben (حوالي ٢٠ دقيقة)
-
-### Teil 1: املا ٥ خانات
-
-> Ihre Freundin Nora Fawzi möchte für sich und ihren Mann zwei Fahrräder für das Wochenende mieten (Samstag und Sonntag). Nora ist am 3. Juli 1990 geboren. Ihre Handynummer ist 0176 5544332. Sie möchten auch zwei Helme. Sie bezahlen bar.
-
-~~~text Fahrradverleih · Reservierung
-Name:               Fawzi, Nora
-Geburtsdatum:       (1) ______
-Anzahl Fahrräder:   (2) ______
-Mietzeit:           (3) ______
-Helm:               ☐ ja  ☐ nein   (4)
-Telefon:            (5) ______
-~~~
-
-### Teil 2: رسالة (حوالي ٣٠ كلمة)
-
-> Ein Freund hat Sie zu seiner Geburtstagsparty am Samstag eingeladen. Sie können nicht kommen. Schreiben Sie ihm eine E-Mail.
-> - Danken Sie für die Einladung.
-> - Warum können Sie nicht kommen?
-> - Machen Sie einen Vorschlag für ein Treffen.
-
-## Sprechen (حوالي ١٥ دقيقة)
-
-**Teil 1:** عرّف نفسك بالكلمات الثابتة ([[Name?]] [[Alter?]] [[Land?]] [[Wohnort?]] [[Sprachen?]] [[Beruf?]] [[Hobby?]])، وتهجّى اسم شارعك، وقول رقم البيت.
-
-**Teil 2:** الموضوع «Wohnen». اسأل وجاوب بالكروت: [[Zimmer]]، [[Nachbarn]]، [[Miete]].
-
-**Teil 3:** اطلب وجاوب: 🔑 مفتاح، 🖊️ قلم، 📄 استمارة.
-
-## احسب درجتك
-
-نفس جدول الامتحان الأول: كل جزء من ١٥ خام × ١٫٦٧ = من ٢٥، والمجموع من ١٠٠، والنجاح ٦٠.`,
-          deep: {
-            why: R`امتحان تاني بمواضيع مختلفة بيوريك هل التحسّن حقيقي ولا إنت افتكرت أسئلة الأول. والفخاخ هنا على كل الأنواع اللي اتدربت عليها: التصحيح، وتفصيلة واحدة، والسن والأرقام، ومين اللي بيعمل.`,
-            how: R`نفس الطريقة: تايمر، وبالترتيب، ومن غير نص. وبعدين قارن درجتك بالامتحان الأول جزء جزء: اتحسّنت في إيه؟ ولسه ضعيف في إيه؟`,
-            when: R`بعد الامتحان الأول بأسبوع على الأقل، وبعد ما ترجع للدروس اللي غلطت فيها.`,
-            mistakes: R`- تختار [[zehn]] في سؤال السن لأنها اتقالت: [[Im Mai wird er zehn]] = هيكمّل ١٠، يعني دلوقتي ٩.
-- [[Lass uns lieber …]] = خلينا بدل كده، يعني بتغيّر الخطة.
-- [[nicht mehr im Erdgeschoss]] = مبقاش في الأرضي.
-- في Lesen Teil 1: المفتاح [[bei Frau Klein]]، مش من منى.
-- في Schreiben Teil 2: [[Vorschlag]] = اقتراح، فلازم يبقى فيه يوم أو ميعاد تاني.`
-          },
-          try: R`حل الامتحان كامل بالوقت، وصحّح الكتابة والكلام بالتمارين تحت، وقارن درجتك بالامتحان الأول.`,
-          practice: [
-            { lvl: 'سريع', t: R`**Schreiben Teil 1:** صحّح الخانات الخمسة بتاعتك.`,
-              done: R`الخمس خانات صح`,
-              sol: R`~~~text Fahrradverleih · Reservierung
-(1) Geburtsdatum:      03.07.1990
-(2) Anzahl Fahrräder:  2
-(3) Mietzeit:          Samstag und Sonntag
-(4) Helm:              ☒ ja
-(5) Telefon:           0176 5544332
-~~~
-
-**ليه:** [[für sich und ihren Mann]] = ليها ولجوزها، يعني عجلتين. و [[Mietzeit]] = مدة الإيجار. و [[Sie bezahlen bar]] معلومة مالهاش خانة (الفخ). والتاريخ بالشكل الألماني يوم.شهر.سنة.` },
-            { lvl: 'تطبيق', t: R`**Schreiben Teil 2:** قارن رسالتك بالنموذج وادّي نفسك درجة من ١٠.`,
-              done: R`التلات نقط (شكر، سبب، اقتراح) وتحية وختام، ودرجة محسوبة`,
+**ليه ده بياخد الدرجة كاملة:** النقطة الأولى في الجملة الأولى ([[leider bin ich krank]]: [[leider]] في الأول فالفعل بعده على طول). والتانية ميعاد بساعة ([[Um 9 Uhr habe ich …]]، والفعل تاني). والتالتة سؤال بـ [[Wer]]. و [[Sehr geehrter]] مع [[Mit freundlichen Grüßen]] من نفس المستوى الرسمي. و [[die Schicht]] = الوردية.` },
+            { lvl: 'تطبيق', t: R`**Sprechen Teil 3:** اكتب طلب ورد لكل كارت: (١) صورة ورقة تحويل (٢) صورة شنطة إسعافات (٣) صورة باب مفتوح (٤) صورة كتيّب معلومات`,
+              done: R`٤ طلبات صح كلها طلب مش سؤال معلومة، و ٤ ردود مناسبة`,
               sol: R`~~~de
-Lieber Paul,
-vielen Dank für die Einladung zu deiner Party!
-Leider kann ich am Samstag nicht kommen, denn meine Eltern besuchen mich.
-Hast du am Sonntag Zeit? Wir können zusammen Kaffee trinken.
-Viele Grüße
-Karim
+Können Sie mir bitte ein Überweisungsformular geben? Ja, hier, bitte. || كارت تحويل
+Bring mir bitte den Erste-Hilfe-Kasten! Sofort! || كارت إسعافات
+Können Sie bitte die Tür zumachen? Ja, natürlich. || كارت باب
+Ich hätte gern eine Broschüre, bitte. Gern, bitte schön. || كارت كتيّب
 ~~~
 
-**التصحيح:** (١) الشكر = ٣. (٢) السبب بـ [[denn]] = ٣. (٣) الاقتراح: [[Hast du am Sonntag Zeit? Wir können …]] = ٣. (٤) الشكل = ١. والاقتراح لازم يبقى فيه حاجة محددة (يوم أو مكان)، مش [[Vielleicht später]] بس.` },
-            { lvl: 'تطبيق', t: R`**Sprechen:** سجّل الأجزاء التلاتة وقارن بالنموذج.`,
-              done: R`التسجيل موجود، ودرجة من ١٥`,
-              sol: R`**Teil 2 (نموذج):**
-
-~~~de
-Wie viele Zimmer hat deine Wohnung? Sie hat drei Zimmer.
-Kennst du deine Nachbarn? Ja, sie sind sehr nett.
-Ist deine Miete hoch? Ja, sie ist ein bisschen teuer.
-~~~
-
-**Teil 3 (نموذج):**
-
-~~~de
-Gib mir bitte den Schlüssel! Hier, bitte.
-Kann ich bitte einen Kuli haben? Ja, natürlich.
-Geben Sie mir bitte das Formular. Bitte schön.
-~~~
-
-**التصحيح:** Teil 2: كل سؤال ٢ وإجابة ١. Teil 3: كل طلب ٢ ورد ١. و Teil 1 فيه تهجّي اسم الشارع: كل حرف بأسماء الحروف الألماني (الوحدة الأولى).` },
-            { lvl: 'تحدي', t: R`**قارن الامتحانين:** اعمل جدول: كل جزء في الامتحان الأول وفي التاني، والفرق. واكتب جملتين: اتحسّنت في إيه، ولسه محتاج إيه.`,
-              done: R`الجدول بالأربع أجزاء، والفرق، وجملتين بخطة`,
-              sol: R`**نموذج:**
-
-| الجزء | Test 1 | Test 2 | الفرق |
-|---|---|---|---|
-| Hören | 11 | 12 | +1 |
-| Lesen | 12 | 13 | +1 |
-| Schreiben | 11 | 13 | +2 |
-| Sprechen | 11 | 12 | +1 |
-
-**الخطة:** الكتابة اتحسّنت أكتر حاجة لأني بقيت بكتب التلات نقط بالترتيب. لسه بغلط في Hören Teil 1 لما فيه رقمين، فهرجع لكل الـ hear في وحدة الوقت والعيلة وأسمعهم من غير نص.
-
-**ليه كده:** المقارنة جزء جزء بتوريك التحسّن الحقيقي، وبتخليك تقضي وقت المذاكرة على أضعف جزء بدل ما تذاكر كله من الأول.` },
-          ],
-          ref: [
-            { t: "Goethe-Zertifikat A1: Start Deutsch 1، وصف الامتحان كله والتقييم (ص ٢٧–٥٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي ببلاش)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
-          ],
-        },
-        {
-          cmd: "Modelltest 3",
-          title: "الامتحان التجريبي التالت: Goethe كامل، ومعاه أجزاء ÖSD و telc",
-          pre: ["dea1/Modelltest 2"],
-          desc: R`آخر امتحان كامل بشكل Goethe، بأصعب فخاخ في التلاتة. وبعده جزء صغير بأسئلة بشكل **ÖSD Zertifikat A1** و **telc Deutsch A1 für Zuwanderer**، عشان لو هتمتحن في واحد منهم تبقى شفت شكله.
-
-**الشروط:** نفس الأول والتاني. ولو جبت فوق ٧٠ في التلات امتحانات، إنت جاهز للامتحان الحقيقي.`,
-          teach: R`## Hören (حوالي ٢٠ دقيقة)
-
-### Teil 1: اسمع مرتين، واختار a أو b أو c
-
-~~~hear Frau=f Mann=m Hören Teil 1
-Frau: Wann beginnt der Film? Um acht?
-Mann: Nein, um Viertel nach acht. Aber wir treffen uns schon um acht vor dem Kino.
-? Wann beginnt der Film? || الفيلم بيبدأ إمتى؟
-- um 8:00 Uhr
-- um 8:15 Uhr *
-- um 7:45 Uhr
-
-Mann: Was kaufen wir für das Abendessen? Fisch?
-Frau: Fisch hatten wir gestern. Lass uns heute Hähnchen mit Reis machen.
-? Was essen sie heute? || هياكلوا إيه النهارده؟
-- Fisch
-- Hähnchen mit Reis *
-- Pizza
-
-Frau: Hallo! Ist hier noch frei?
-Mann: Nein, leider nicht. Mein Kollege kommt gleich. Aber dort am Fenster ist noch ein Platz frei.
-? Wo kann die Frau sitzen? || الست تقعد فين؟
-- neben dem Mann
-- am Fenster *
-- an der Tür
-
-Mann: Wie lange bleibst du in Kairo?
-Frau: Drei Wochen. Ich fliege am ersten August und komme am zweiundzwanzigsten zurück.
-? Wie lange bleibt die Frau in Kairo? || الست هتقعد في القاهرة قد إيه؟
-- eine Woche
-- zwei Wochen
-- drei Wochen *
-
-Frau: Entschuldigung, wo finde ich die Milch?
-Mann: Nicht hier bei den Getränken. Die Milch ist hinten links, neben dem Käse.
-? Wo ist die Milch? || اللبن فين؟
-- bei den Getränken
-- neben dem Käse *
-- vorne rechts
-
-Mann: Kannst du mir bitte helfen? Mein Computer funktioniert nicht.
-Frau: Heute habe ich keine Zeit. Aber morgen Nachmittag komme ich zu dir.
-? Wann hilft die Frau? || الست هتساعد إمتى؟
-- heute
-- morgen Vormittag
-- morgen Nachmittag *
-~~~
-
-### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
-
-~~~hear Hören Teil 2
-f: Liebe Fahrgäste, wegen eines Unfalls fährt dieser Zug nur bis Köln. Bitte steigen Sie in Köln in den Bus nach Bonn um.
-? Der Zug fährt heute bis Bonn. || القطر النهارده رايح لحد بون
-- Richtig
-- Falsch *
-
-m: Liebe Kundinnen und Kunden, an Kasse fünf können Sie jetzt auch mit Karte bezahlen.
-? An Kasse fünf kann man mit Karte bezahlen. || في كاشير ٥ ممكن تدفع بالكارت
-- Richtig *
-- Falsch
-
-f: Information für die Passagiere nach Berlin: Ihr Flug ist nicht an Gate A neun, sondern an Gate C neun.
-? Der Flug nach Berlin geht von Gate C neun. || طيارة برلين من بوابة C9
-- Richtig *
-- Falsch
-
-m: Das Schwimmbad ist heute wegen Reinigung geschlossen. Morgen sind wir ab sieben Uhr wieder für Sie da.
-? Man kann heute schwimmen. || ممكن تعوم النهارده
-- Richtig
-- Falsch *
-~~~
-
-### Teil 3: اسمع مرتين، واختار a أو b أو c
-
-~~~hear Hören Teil 3
-f: Hallo Sami, hier ist Mona. Das Treffen am Samstag ist nicht bei mir, sondern bei Karim. Seine Adresse schicke ich dir per SMS.
-? Wo ist das Treffen? || المقابلة فين؟
-- bei Mona
-- bei Karim *
-- bei Sami
-
-m: Guten Tag, hier ist das Autohaus Weber. Ihr Auto ist fertig. Sie können es ab fünfzehn Uhr abholen. Es kostet dreihundertzwanzig Euro.
-? Was kostet die Reparatur? || التصليح بكام؟
-- 230 €
-- 320 € *
-- 350 €
-
-f: Hallo Paul, ich bin's, Lea. Ich stehe vor deiner Tür, aber du bist nicht da. Ich warte im Café an der Ecke.
-? Wo wartet Lea? || ليا مستنية فين؟
-- vor der Tür
-- im Café *
-- zu Hause
-
-m: Hier ist die Zahnarztpraxis Dr. Klein. Wir müssen Ihren Termin am Dienstag leider absagen. Bitte rufen Sie uns für einen neuen Termin an.
-? Was soll man machen? || المفروض تعمل إيه؟
-- am Dienstag kommen
-- anrufen *
-- eine E-Mail schreiben
-
-f: Guten Morgen, hier ist Frau Becker aus der Schule. Ihre Tochter hat Fieber. Können Sie sie bitte um elf Uhr abholen?
-? Was soll man um elf Uhr machen? || المفروض تعمل إيه الساعة ١١؟
-- zum Arzt gehen
-- die Tochter abholen *
-- die Lehrerin anrufen
-~~~
-
-## Lesen (حوالي ٢٥ دقيقة)
-
-### Teil 1: نصين، صح ولا غلط
-
-~~~read Lesen Teil 1
-Liebe Nachbarn,
-am Samstag ziehen wir aus. Ab 8 Uhr steht ein großes Auto vor dem Haus.
-Es ist vielleicht ein bisschen laut. Das tut uns leid!
-Unsere Pflanzen schenken wir gern: Sie stehen im Hof.
-Familie Özdemir, 2. Stock
-? Familie Özdemir zieht am Samstag ein. || عيلة أوزدمير هتسكن يوم السبت
-- Richtig
-- Falsch *
-? Die Nachbarn können Pflanzen bekommen. || الجيران ممكن ياخدوا نباتات
-- Richtig *
-- Falsch
-Hallo Jonas,
-ich bin heute im Büro bis 19 Uhr. Kannst du die Kinder um 16 Uhr vom Kindergarten abholen?
-Im Kühlschrank ist noch Suppe für heute Abend.
-Bis später, Anna
-? Anna arbeitet heute lange. || آنا بتشتغل النهارده لحد متأخر
-- Richtig *
-- Falsch
-? Jonas soll die Kinder um sieben Uhr abholen. || يوناس المفروض يجيب العيال الساعة ٧
-- Richtig
-- Falsch *
-? Jonas muss heute Abend kochen. || يوناس لازم يطبخ النهارده بالليل
-- Richtig
-- Falsch *
-~~~
-
-### Teil 2: أنهي إعلان؟ a ولا b
-
-~~~read Lesen Teil 2
-a: www.bahn-tickets.de — Zugtickets für ganz Deutschland, online kaufen.
-b: www.fernbus-reisen.de — Günstig mit dem Bus durch Europa, ab 9 €.
-? Sie möchten billig mit dem Bus nach Paris fahren. || عايز تروح باريس بالأتوبيس ورخيص
-- a
-- b *
-a: Familienzentrum — Babykurse, Spielgruppen, Beratung für Eltern.
-b: Seniorenzentrum — Kurse und Kaffee für Menschen ab 60.
-? Sie haben ein Baby und suchen andere Eltern. || عندك بيبي وبتدوّر على أهالي تانيين
-- a *
-- b
-a: Restaurant Nil — Ägyptische Küche, Mo–So 12–23 Uhr.
-b: Café Morgen — Frühstück und Kuchen, Mo–Fr 7–14 Uhr.
-? Sie möchten am Sonntagabend essen gehen. || عايز تاكل برّه يوم الحد بالليل
-- a *
-- b
-a: Sprachtandem Köln — Deutsch sprechen mit Deutschen, kostenlos, jeden Mittwoch.
-b: Sprachschule Plus — Deutschprüfung A1 und B1, Kurs 400 €.
-? Sie möchten ohne Geld mit Deutschen sprechen. || عايز تتكلم مع ألمان من غير فلوس
-- a *
-- b
-a: Handyladen Mobil — Handys reparieren, schnell und günstig.
-b: Elektro-Markt — Neue Handys und Computer, große Auswahl.
-? Ihr Handy ist kaputt und Sie möchten es reparieren lassen. || موبايلك بايظ وعايز تصلّحه
-- a *
-- b
-~~~
-
-### Teil 3: يافطات، صح ولا غلط
-
-~~~read Lesen Teil 3
-Am Kino
-Heute alle Filme nur 6 Euro! Kinder 4 Euro.
-? Erwachsene bezahlen heute sechs Euro. || الكبار بيدفعوا النهارده ٦ يورو
-- Richtig *
-- Falsch
-An der Tür der Bäckerei
-Wir machen Urlaub vom 3. bis 10. Juli. Ab 11. Juli sind wir wieder da.
-? Am achten Juli kann man hier Brot kaufen. || يوم ٨ يوليو ممكن تشتري عيش هنا
-- Richtig
-- Falsch *
-Im Treppenhaus
-Der Aufzug ist kaputt. Bitte die Treppe benutzen.
-? Man kann heute mit dem Aufzug fahren. || ممكن تركب الأسانسير النهارده
-- Richtig
-- Falsch *
-Am Bürgeramt
-Termine nur online. Ohne Termin keine Anmeldung.
-? Für die Anmeldung braucht man einen Termin. || للتسجيل محتاج ميعاد
-- Richtig *
-- Falsch
-In der Bibliothek
-Bitte leise sein! Telefonieren nur im Eingang.
-? Im Eingang darf man telefonieren. || عند المدخل مسموح تتكلم في التليفون
-- Richtig *
-- Falsch
-~~~
-
-## Schreiben (حوالي ٢٠ دقيقة)
-
-### Teil 1: املا ٥ خانات
-
-> Ihr Kollege Omar Said möchte mit seiner Familie im August einen Sprachkurs für Kinder buchen. Sein Sohn Adam ist 8 Jahre alt und spricht schon ein bisschen Deutsch. Der Kurs soll am Vormittag sein. Omars E-Mail ist omar.said@example.com. Er möchte die Informationen per E-Mail.
-
-~~~text Sommerkurs für Kinder · Anmeldung
-Name des Kindes:    Said, Adam
-Alter:              (1) ______
-Deutsch:            ☐ keine  ☐ ein bisschen  ☐ gut   (2)
-Kurszeit:           ☐ Vormittag  ☐ Nachmittag   (3)
-Monat:              (4) ______
-Kontakt (E-Mail):   (5) ______
-~~~
-
-### Teil 2: رسالة رسمية (حوالي ٣٠ كلمة)
-
-> Sie haben eine Wohnung gemietet. Die Heizung funktioniert nicht. Schreiben Sie Ihrem Vermieter, Herrn Wagner.
-> - Was ist das Problem?
-> - Seit wann?
-> - Bitten Sie um einen Termin für den Techniker.
-
-## Sprechen (حوالي ١٥ دقيقة)
-
-**Teil 1:** عرّف نفسك بالكلمات الثابتة، وتهجّى اسم مدينتك، وقول تاريخ ميلادك.
-
-**Teil 2:** الموضوع «Freizeit». اسأل وجاوب بالكروت: [[Wochenende]]، [[Sport]]، [[Urlaub]].
-
-**Teil 3:** اطلب وجاوب: 🎫 تذكرة، 💧 مية، 📱 موبايل.
-
-## ÖSD و telc: إيه اللي مختلف؟
-
-| | Goethe (Start Deutsch 1) | ÖSD Zertifikat A1 | telc Deutsch A1 für Zuwanderer |
-|---|---|---|---|
-| القراية | ٣ أجزاء، ٢٥ دقيقة | ٣ مهام، ٢٥ دقيقة | ٣ أجزاء، ٣٠ دقيقة |
-| السمع | ٣ أجزاء، حوالي ٢٠ دقيقة | ٣ مهام، حوالي ١٠ دقايق | جزئين (حوالي ١٥ دقيقة)، وجزء «اسمع ورد» |
-| حاجة زيادة | | ١٠ دقايق تحضير قبل الكلام | جزء كلمات وقواعد (Sprachbausteine) |
-| الكلام | مجموعة لحد ٤، من غير تحضير | تعرّف نفسك (٤ مواضيع من ٦)، وتوصف صورة، وحوار مع الممتحن | ٣ أجزاء: تعرّف نفسك، وتسأل وتجاوب، وتطلب وترد |
-
-(من الوثايق الرسمية للتلاتة. ومواعيد وأسعار كل امتحان بتفرق من مركز لمركز، فاسأل المكان اللي هتمتحن فيه.)
-
-### ÖSD Lesen Aufgabe 1: وصّل المواقف بالإعلانات (فيه إعلان زيادة)
-
-~~~text Anzeigen
-A  Deutschkurs am Wochenende, Samstag 9–13 Uhr
-B  Kinderbetreuung am Nachmittag, 3–6 Jahre
-C  Schwimmkurs für Erwachsene, abends
-D  Computerkurs für Anfänger, Montag 18 Uhr
-~~~
-
-~~~read ÖSD Lesen Aufgabe 1
-Situationen
-? Sie arbeiten in der Woche und möchten am Samstag Deutsch lernen. || بتشتغل طول الأسبوع وعايز تتعلم ألماني يوم السبت
-- A *
-- B
-- C
-- D
-? Ihre Tochter ist vier und Sie arbeiten am Nachmittag. || بنتك عندها ٤ سنين وإنت بتشتغل بعد الضهر
-- A
-- B *
-- C
-- D
-? Sie möchten lernen: E-Mails schreiben und im Internet suchen. || عايز تتعلم تكتب إيميل وتدوّر على النت
-- A
-- B
-- C
-- D *
-~~~
-
-الإعلان [[C]] زيادة ومالوش موقف، وده الفخ في ÖSD: ٥ مواقف و ٦ إعلانات.
-
-### telc Hören und antworten: اسمع واختار الرد المناسب
-
-~~~hear telc Hören und antworten
-m: Wie geht es Ihnen?
-? Was antworten Sie? || ترد بإيه؟
-- Danke, gut. Und Ihnen? *
-- Ich heiße Karim.
-- Um acht Uhr.
-
-f: Möchten Sie etwas trinken?
-? Was antworten Sie? || ترد بإيه؟
-- Ja, gern, einen Tee. *
-- Nein, ich wohne in Köln.
-- Das macht fünf Euro.
-
-m: Wann haben Sie morgen Zeit?
-? Was antworten Sie? || ترد بإيه؟
-- Am Nachmittag, ab drei. *
-- Ich habe kein Auto.
-- Das ist mein Bruder.
-~~~
-
-### telc Sprachbausteine: كمّل الفراغ
-
-~~~read telc Sprachbausteine
-Liebe Sara, (1) ___ Samstag habe ich Geburtstag. Ich mache (2) ___ Party. Kommst du (3) ___ mir?
-? (1) || الفراغ الأول
-- Am *
-- Im
-- Um
-? (2) || الفراغ التاني
-- einen
-- eine *
-- ein
-? (3) || الفراغ التالت
-- zu *
-- nach
-- in
-~~~
-
-**ليه:** (١) الأيام بـ [[am]]. (٢) [[die Party]] مؤنث مفعول ← [[eine]]. (٣) لعند شخص ← [[zu]] + Dativ ([[zu mir]]).
-
-## احسب درجتك
-
-نفس الجدول: كل جزء من ١٥ خام × ١٫٦٧، والمجموع من ١٠٠، والنجاح ٦٠. وأجزاء ÖSD و telc تمرين زيادة، مش داخلين في الدرجة.`,
-          deep: {
-            why: R`ده آخر امتحان كامل قبل الحقيقي، وأصعب فخاخ في التلاتة (تصحيح، وأماكن قريبة من بعض، وأيام في فترة). وجزء ÖSD و telc عشان تعرف شكلهم: لو هتعيش في ألمانيا أو النمسا ممكن تحتاج واحد منهم بدل Goethe، والمهارات نفسها بس الشكل مختلف.`,
-            how: R`نفس الطريقة: تايمر، وبالترتيب، ومن غير نص. وبعدين قارن التلات امتحانات. ولو كله فوق ٧٠، اتسجّل في امتحان حقيقي. ولو حاجة تحت ٦٠، ارجع للجزء الضعيف أسبوع وحل النماذج الرسمية.`,
-            when: R`بعد الامتحان التاني بأسبوع، وقبل الامتحان الحقيقي بأسبوعين تقريبًا (عشان يبقى فيه وقت للنماذج الرسمية).`,
-            mistakes: R`- [[Viertel nach acht]] = ٨:١٥، و [[treffen uns schon um acht]] فخ.
-- [[Fisch hatten wir gestern]]: السمك امبارح، والنهارده حاجة تانية.
-- في Lesen Teil 3: ٨ يوليو جوه أجازة ٣–١٠، يعني مقفول.
-- [[Telefonieren nur im Eingang]] = التليفون عند المدخل بس، يعني هناك مسموح.
-- في ÖSD: إعلان زيادة، متحاولش توصّل كل الإعلانات.
-- في telc Hören und antworten: اختار الرد المناسب للسؤال، مش الجملة اللي فيها نفس الكلمة.`
-          },
-          try: R`حل الامتحان كامل بالوقت، وبعدين أجزاء ÖSD و telc، وصحّح، وحط الدرجات التلاتة في جدول (مشروع «جدول درجاتك»).`,
-          practice: [
-            { lvl: 'سريع', t: R`**Schreiben Teil 1:** صحّح الخانات الخمسة بتاعتك.`,
-              done: R`الخمس خانات صح`,
-              sol: R`~~~text Sommerkurs für Kinder · Anmeldung
-(1) Alter:     8
-(2) Deutsch:   ☒ ein bisschen
-(3) Kurszeit:  ☒ Vormittag
-(4) Monat:     August
-(5) Kontakt:   omar.said@example.com
-~~~
-
-**ليه:** الاستمارة بتاعة الابن Adam، فالسن ٨ (مش سن Omar). و [[spricht schon ein bisschen Deutsch]] ← [[ein bisschen]]. والإيميل متخيّل ([[example.com]] دومين معمول للأمثلة بس).` },
-            { lvl: 'تطبيق', t: R`**Schreiben Teil 2:** قارن رسالتك بالنموذج وادّي نفسك درجة من ١٠.`,
-              done: R`التلات نقط (المشكلة، من إمتى، طلب ميعاد) وشكل مناسب لصاحب الشقة`,
-              sol: R`~~~de
-Sehr geehrter Herr Wagner,
-in meiner Wohnung funktioniert die Heizung nicht.
-Das Problem gibt es seit Montag. Es ist sehr kalt.
-Kann der Techniker bitte diese Woche kommen? Am Nachmittag bin ich zu Hause.
+**ليه:** كل واحدة طلب: [[Können Sie mir bitte … geben?]]، والأمر بـ [[bitte]]، و [[Ich hätte gern …]]. والرد قصير ومناسب: [[Sofort!]] للإسعافات لأنها حاجة مستعجلة. و [[das Überweisungsformular]] = استمارة التحويل.` },
+            { lvl: 'تحدي', t: R`**Lesen Teil 1 بتاعك:** اكتب إيميل قصير (٥–٦ سطور) من البنك لعميل: الكارت الجديد جه، ويستلمه من الفرع الجديد (عنوان)، ومواعيد الفرع، ويجيب إيه معاه. وبعدين اكتب ٣ جمل صح ولا غلط عليه، وفيهم واحدة على الأقل فيها فخ.`,
+              done: R`إيميل فيه ٤ معلومات واضحة، و ٣ جمل منهم واحدة على الأقل بتبدّل معلومتين، وإجابات صح`,
+              sol: R`~~~text
+Sehr geehrter Herr Hassan,
+Ihre neue Bankkarte ist da.
+Bitte holen Sie die Karte in unserer neuen Filiale am Marktplatz 3 ab, nicht in der Bahnhofstraße.
+Die Filiale ist Montag bis Freitag von 9 bis 16 Uhr geöffnet.
+Bitte bringen Sie Ihren Ausweis mit. Ihre PIN bekommen Sie mit der Post.
 Mit freundlichen Grüßen
-Mona Adel
+Ihre Stadtbank
 ~~~
 
-**التصحيح:** (١) المشكلة = ٣. (٢) [[seit Montag]] = ٣. (٣) طلب الميعاد ومعاه إمتى إنت موجود = ٣. (٤) [[Sehr geehrter Herr Wagner]] و [[Mit freundlichen Grüßen]] = ١ (صاحب الشقة مش صاحبك، فالرسمي أحسن). و [[Liebe/Lieber]] هنا كانت هتاخد النقطة برده لو بتتعاملوا كتير، بس الرسمي مضمون.` },
-            { lvl: 'تطبيق', t: R`**Sprechen:** سجّل الأجزاء التلاتة وقارن بالنموذج.`,
-              done: R`التسجيل موجود، ودرجة من ١٥`,
-              sol: R`**Teil 2 (نموذج):**
+| الجملة | الإجابة | ليه |
+|---|---|---|
+| [[Herr Hassan holt die Karte in der Bahnhofstraße ab.]] | Falsch | [[nicht in der Bahnhofstraße]] |
+| [[Am Samstag ist die Filiale geschlossen.]] | Richtig | [[Montag bis Freitag]] بس |
+| [[Herr Hassan bekommt die PIN in der Filiale.]] | Falsch (فخ) | الكارت في الفرع، والـ PIN [[mit der Post]] |
 
-~~~de
-Was machst du am Wochenende? Ich besuche meine Freunde.
-Machst du gern Sport? Ja, ich spiele gern Fußball.
-Wohin fährst du im Urlaub? Ich fahre nach Ägypten.
-~~~
-
-**Teil 3 (نموذج):**
-
-~~~de
-Eine Fahrkarte nach Bonn, bitte! Gern, das macht acht Euro.
-Ein Glas Wasser, bitte! Hier, bitte.
-Kann ich bitte kurz dein Handy haben? Ja, natürlich.
-~~~
-
-**التصحيح:** Teil 2 كل سؤال ٢ وإجابة ١، و Teil 3 كل طلب ٢ ورد ١. و Teil 1 فيه تاريخ الميلاد: بالترتيبي ([[am dritten Juli neunzehnhundertneunzig]]).` },
-            { lvl: 'تحدي', t: R`**قرار الامتحان:** بعد التلات امتحانات، اكتب ٤ جمل بالعربي: درجاتك، وأضعف جزء، والامتحان اللي هتدخله (Goethe ولا ÖSD ولا telc) وليه، والميعاد اللي ناوي عليه.`,
-              done: R`٤ جمل بقرار واضح وسبب، والسبب مرتبط بالدرجات أو بالمكان اللي هتعيش فيه`,
-              sol: R`**نموذج:**
-
-- درجاتي ٧٥ و ٨٢ و ٨٧، فأنا فوق النجاح بمسافة.
-- أضعف جزء السمع Teil 1، وهسمع كل الـ hear تاني قبل الامتحان.
-- هدخل Goethe عشان المركز قريب مني والشهادة معروفة في ألمانيا. ولو هسافر النمسا، ÖSD أنسب. ولو محتاج الامتحان لكورس اندماج في ألمانيا، اسأل الكورس نفسه بيطلب أنهي واحد.
-- هسجّل في امتحان بعد ٤ أسابيع، وأحل النموذجين الرسميين قبلها.
-
-**ليه كده:** القرار مبني على أرقام (مش إحساس)، والاختيار بين الامتحانات حسب الهدف والمكان. والتلاتة معترف بيهم كـ A1، والفرق في شكل الأسئلة بس.` },
+**ليه كده:** لما تكتب السؤال بنفسك بتفهم الفخ من جوّه: الامتحان بياخد معلومتين قريبين من بعض (الكارت والـ PIN) ويبدّل مكانهم. والإيميل فيه [[nicht in …]] زي الامتحان بالظبط. والأسامي متخيّلة.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Start Deutsch 1، وصف الامتحان كله والتقييم (ص ٢٧–٥٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "ÖSD Zertifikat A1: Modellsatz (الأجزاء والوقت والدرجات)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
-            { t: "telc Deutsch A1 für Zuwanderer: Übungstest (Sprachbausteine و Hören und antworten)", url: "https://shop.telc.net/media/catalog/product/file//2/0/20201225_5069-b00-010104_web.pdf" },
-          ],
-        },
-        {
-          cmd: "Modelltest 4: ÖSD",
-          title: "الامتحان التجريبي الرابع: ÖSD Zertifikat A1 كامل",
-          pre: ["dea1/Modelltest 3"],
-          desc: R`امتحان كامل بنفس شكل **ÖSD Zertifikat A1** (الامتحان النمساوي، وبيتعمل في ألمانيا ومصر كمان): ٣ مهام قراية، و ٣ مهام سمع، ومهمتين كتابة، و ٣ مهام كلام.
-
-**الشروط:** القراية ٢٥ دقيقة، والسمع حوالي ١٠ دقايق (المهمة ١ و ٣ **مرة واحدة**، والمهمة ٢ مرتين)، والكتابة ٢٠ دقيقة، والكلام: ١٠ دقايق تحضير وبعدها حوالي ١٠ دقايق. من غير قاموس. وفي الآخر احسب درجتك بقواعد ÖSD، وهي مختلفة عن Goethe: فيه **حد أدنى لكل جزء**.`,
-          teach: R`## ÖSD مختلف عن Goethe في إيه؟
-
-| | Goethe A1 | ÖSD A1 |
-|---|---|---|
-| القراية | ٣ أجزاء، صح ولا غلط وأنهي إعلان | ٣ مهام: توصّل مواقف بإعلانات، و Ja/Nein، وتوصّل نصوص بصور |
-| السمع | ٣ أجزاء، اختيار وصح ولا غلط | ٣ مهام: توصّل حوارات بصور، و **تكتب** معلومات من رسالة، ومقابلات |
-| الكتابة | استمارة ٥ خانات، ورسالة | استمارة **١٠ خانات**، ورد على إيميل فيه ٣ أسئلة |
-| الكلام | مجموعة، من غير تحضير | لوحدك مع الممتحن، و **١٠ دقايق تحضير** |
-| النجاح | ٦٠ من ١٠٠ | المكتوب ٣٨ من ٧٥ **وبحد أدنى في كل جزء**، والكلام ١٢ من ٢٥ |
-
-وفيه حاجة تانية: نصوص ÖSD وأصواته من **النمسا وألمانيا وسويسرا**. فممكن تشوف [[Jänner]] (يناير في النمسا)، و [[Gasse]] (شارع صغير)، و [[Grüß Gott]] (أهلًا)، و [[Erdäpfel]] (بطاطس)، و [[Paradeiser]] (طماطم)، وفي سويسرا [[Grüezi]] و [[Velo]] (عجلة). الامتحان بيشرح الكلمات اللي محتاجها للإجابة، بس لو عرفتها مش هتتلخبط.
-
-## Lesen (٢٥ دقيقة، ٣٠ نقطة)
-
-### Aufgabe 1: أنهي إعلان؟ (٥ مواقف و ٦ إعلانات، واحد زيادة)
-
-~~~text Anzeigen
-1  Nachhilfe Mathematik für Schüler, Tel. 0664 22 81 450
-2  Deutschkurs für Erwachsene, abends 18–20 Uhr, Volkshochschule Linz
-3  Fahrrad zu verkaufen, fast neu, 90 Euro
-4  Babysitterin sucht Arbeit, nachmittags und am Wochenende
-5  Pizzeria Roma: Wir liefern auch nach Hause! Täglich 11–23 Uhr
-6  Zimmer frei: 15 m², 320 Euro im Monat, nur für Studenten
-~~~
-
-~~~read ÖSD Lesen Aufgabe 1
-Situationen
-? A: Sie arbeiten am Vormittag und möchten Deutsch lernen. || بتشتغل الصبح وعايز تتعلم ألماني
-- 1
-- 2 *
-- 3
-- 4
-- 5
-- 6
-? B: Sie haben kein Auto und möchten billig zur Arbeit fahren. || معاكش عربية وعايز تروح الشغل برخص
-- 1
-- 2
-- 3 *
-- 4
-- 5
-- 6
-? C: Sie haben heute keine Zeit zum Kochen. || معندكش وقت تطبخ النهارده
-- 1
-- 2
-- 3
-- 4
-- 5 *
-- 6
-? D: Sie gehen am Samstag ins Kino. Ihre Kinder sind klein. || هتروح السينما يوم السبت، وولادك صغيرين
-- 1
-- 2
-- 3
-- 4 *
-- 5
-- 6
-? E: Ihr Sohn hat Probleme in der Schule. || ابنك عنده مشاكل في المدرسة
-- 1 *
-- 2
-- 3
-- 4
-- 5
-- 6
-~~~
-
-الإعلان [[6]] (أوضة للطلبة) مالوش موقف، وده الإعلان الزيادة. وفي (E) مفيش كلمة «Mathematik» في الموقف: لازم تفهم إن [[Nachhilfe]] (درس خصوصي) [[für Schüler]] هي الحل لمشاكل المدرسة.
-
-### Aufgabe 2: Ja ولا Nein؟ (٣ نصوص، وعلى كل واحد سؤالين)
-
-~~~read ÖSD Lesen Aufgabe 2
-Stadtbad Graz || حمام سباحة المدينة في جراتس
-Montag bis Freitag 6:30–21:00 Uhr, Samstag und Sonntag 9:00–18:00 Uhr. || الاتنين للجمعة من ٦:٣٠ لـ ٩ بالليل، والسبت والحد من ٩ لـ ٦
-Kinder unter 6 Jahren: Eintritt frei. || العيال أقل من ٦ سنين: الدخول ببلاش
-? Kann man am Sonntag um 19 Uhr schwimmen? || ينفع تعوم يوم الحد الساعة ٧ بالليل؟
-- Ja
-- Nein *
-? Muss ein Kind mit 4 Jahren bezahlen? || عيل عنده ٤ سنين لازم يدفع؟
-- Ja
-- Nein *
-Flohmarkt im Park || سوق المستعمل في الجنينة
-Jeden ersten Samstag im Monat, 8–14 Uhr. Sie möchten etwas verkaufen? Ein Tisch kostet 10 Euro. Bitte melden Sie sich per E-Mail an: flohmarkt@stadtpark.at || أول سبت في كل شهر من ٨ لـ ٢. عايز تبيع حاجة؟ الترابيزة بـ ١٠ يورو. سجّل بالإيميل.
-? Kann man nur am ersten Samstag im Monat kommen? || ينفع تيجي بس أول سبت في الشهر؟
-- Ja *
-- Nein
-? Kann man sich telefonisch anmelden? || ينفع تسجّل بالتليفون؟
-- Ja
-- Nein *
-Wohnung in Zürich || شقة في زيورخ
-2 Zimmer, Küche, Bad, Balkon, 55 m². Miete: CHF 1500 inklusive Nebenkosten. Haustiere sind leider nicht erlaubt. Besichtigung: Dienstag, 17 Uhr. || أوضتين ومطبخ وحمام وبلكونة، ٥٥ متر. الإيجار ١٥٠٠ فرنك شامل المصاريف. الحيوانات للأسف ممنوعة. المعاينة الثلاث الساعة ٥.
-? Muss man für die Nebenkosten extra bezahlen? || لازم تدفع المصاريف زيادة؟
-- Ja
-- Nein *
-? Darf man eine Katze mitbringen? || مسموح تجيب قطة؟
-- Ja
-- Nein *
-~~~
-
-الأسئلة كلها [[Kann man …?]] و [[Muss man …?]] و [[Darf man …?]]، زي ما اتعلمت في وحدة السكن. والفخاخ: [[Samstag und Sonntag 9–18]] (يعني ٧ بالليل مقفول)، و [[inklusive]] (شامل)، و [[Haustiere]] (حيوانات البيت: القطة منهم). و [[CHF]] = فرنك سويسري.
-
-### Aufgabe 3: أنهي صورة؟ (٥ نصوص و ٦ صور، واحدة زيادة)
-
-| الصورة | |
-|---|---|
-| 1 | 🚲❌ عجلة عليها علامة ممنوع |
-| 2 | 🍽️ ناس بتاكل في مطعم |
-| 3 | 📵 موبايل عليه علامة ممنوع |
-| 4 | 🐕 كلب مربوط بحبل في جنينة |
-| 5 | 🚌✈️ أتوبيس قدام مطار |
-| 6 | 🛗 أسانسير ويافطة «مكسور» |
-
-~~~read ÖSD Lesen Aufgabe 3
-A: Liebe Patientinnen und Patienten! Bitte telefonieren Sie im Wartezimmer nicht mit dem Handy. || حضرات المرضى! من فضلكم متتكلموش في الموبايل في أوضة الانتظار.
-? Welches Bild passt zu Text A? || أنهي صورة للنص A؟
-- 1
-- 2
-- 3 *
-- 4
-- 5
-- 6
-B: Der Aufzug ist heute leider kaputt. Bitte nehmen Sie die Treppe. || الأسانسير للأسف عطلان النهارده. من فضلك خد السلم.
-? Welches Bild passt zu Text B? || أنهي صورة للنص B؟
-- 1
-- 2
-- 3
-- 4
-- 5
-- 6 *
-C: Hunde bitte nur an der Leine! Danke, Ihre Parkverwaltung. || الكلاب بالحبل بس! شكرًا، إدارة الجنينة.
-? Welches Bild passt zu Text C? || أنهي صورة للنص C؟
-- 1
-- 2
-- 3
-- 4 *
-- 5
-- 6
-D: Gasthaus Huber: Mittagsmenü mit Suppe und Salat, 9,50 Euro. Montag Ruhetag. || مطعم هوبر: وجبة الغدا بشوربة وسلطة بـ ٩٫٥٠. الاتنين قافل.
-? Welches Bild passt zu Text D? || أنهي صورة للنص D؟
-- 1
-- 2 *
-- 3
-- 4
-- 5
-- 6
-E: Mit dem Bus Nummer 7 sind Sie in 20 Minuten am Flughafen. || بأتوبيس رقم ٧ هتبقى في المطار في ٢٠ دقيقة.
-? Welches Bild passt zu Text E? || أنهي صورة للنص E؟
-- 1
-- 2
-- 3
-- 4
-- 5 *
-- 6
-~~~
-
-الصورة [[1]] (عجلة ممنوعة) هي الزيادة. والكلمات اللي تفتح الحل: [[Handy]]، و [[Aufzug]] و [[Treppe]]، و [[Leine]]، و [[Mittagsmenü]]، و [[Flughafen]]. في المهمة دي مش لازم تفهم كل كلمة: الكلمة الأساسية كفاية.
-
-## Hören (حوالي ١٠ دقايق، ٣٠ نقطة)
-
-### Aufgabe 1: أنهي صورة؟ (اسمع **مرة واحدة**، ٥ حوارات و ٦ صور)
-
-بص على الصور ٣٠ ثانية الأول:
-
-| الصورة | |
-|---|---|
-| A | 🛒 كاشير في سوبرماركت |
-| B | 🏔️ اتنين ماشيين في الجبل |
-| C | 💊 صيدلية |
-| D | 🍳 اتنين بيطبخوا في مطبخ |
-| E | 🚆 رصيف قطر |
-| F | 💻 حد قدام كمبيوتر في مكتب |
-
-~~~hear Frau=f Mann=m ÖSD Hören Aufgabe 1
-Frau: Das macht zwölf Euro dreißig. Haben Sie eine Kundenkarte?
-Mann: Nein, leider nicht. Hier sind fünfzehn Euro.
-? Welches Foto passt? || أنهي صورة؟
-- A *
-- B
-- C
-- D
-- E
-- F
-
-Mann: Ist es noch weit bis zur Hütte?
-Frau: Nein, noch eine halbe Stunde. Schau mal, die Berge sind so schön!
-? Welches Foto passt? || أنهي صورة؟
-- A
-- B *
-- C
-- D
-- E
-- F
-
-Frau: Die Tabletten nehmen Sie bitte zweimal am Tag, nach dem Essen.
-Mann: Gut, danke. Was kostet das?
-? Welches Foto passt? || أنهي صورة؟
-- A
-- B
-- C *
-- D
-- E
-- F
-
-Mann: Die Kartoffeln sind fertig. Kannst du bitte den Tisch decken?
-Frau: Moment, ich mache noch schnell den Salat.
-? Welches Foto passt? || أنهي صورة؟
-- A
-- B
-- C
-- D *
-- E
-- F
-
-Frau: Der Zug nach Salzburg hat zehn Minuten Verspätung.
-Mann: Oh nein, dann kommen wir zu spät!
-? Welches Foto passt? || أنهي صورة؟
-- A
-- B
-- C
-- D
-- E *
-- F
-~~~
-
-الصورة [[F]] (المكتب) هي الزيادة. وفي الحوار الأول مفيش كلمة «سوبرماركت»: [[Kundenkarte]] (كارت عميل) و [[zwölf Euro dreißig]] بيقولوا إنه كاشير. ودي فكرة المهمة: تفهم المكان من الكلام، مش من كلمة واحدة.
-
-### Aufgabe 2: اكتب المعلومات (اسمع **مرتين**)
-
-اقرا الورقة ٣٠ ثانية، وبعدين اسمع الرسالة واكتب الخمس معلومات:
-
-~~~text Notizen
-Was:            Fahrrad ansehen
-Wann:           am (1) ____________ , am Nachmittag,
-                (2) ______ . Juni, um (3) ______ Uhr
-Wo:             in der (4) ____________ gasse 7
-Telefonnummer:  0664 / (5) ____________
-~~~
-
-في الإملا تحت، كل سطر بيشغّل الرسالة كلها، وإنت تكتب **خانة واحدة**: السطر ١ = الخانة (١)، والسطر ٢ = الخانة (٢)، وهكذا. اكتب الأرقام **بالأرقام** ومن غير مسافات، والاسم المتهجّي بحرف كبير في الأول.
-
-~~~dictate ÖSD Hören Aufgabe 2
-f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das geht am Donnerstag, am Nachmittag. Das ist der achtzehnte Juni. Kommen Sie bitte um siebzehn Uhr. Ich wohne in der Lindnergasse sieben. Ich buchstabiere: L, I, N, D, N, E, R. Meine Handynummer ist null sechs sechs vier, vier sieben eins, drei null neun zwei. Auf Wiederhören! => Donnerstag
-f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das geht am Donnerstag, am Nachmittag. Das ist der achtzehnte Juni. Kommen Sie bitte um siebzehn Uhr. Ich wohne in der Lindnergasse sieben. Ich buchstabiere: L, I, N, D, N, E, R. Meine Handynummer ist null sechs sechs vier, vier sieben eins, drei null neun zwei. Auf Wiederhören! => 18
-f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das geht am Donnerstag, am Nachmittag. Das ist der achtzehnte Juni. Kommen Sie bitte um siebzehn Uhr. Ich wohne in der Lindnergasse sieben. Ich buchstabiere: L, I, N, D, N, E, R. Meine Handynummer ist null sechs sechs vier, vier sieben eins, drei null neun zwei. Auf Wiederhören! => 17
-f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das geht am Donnerstag, am Nachmittag. Das ist der achtzehnte Juni. Kommen Sie bitte um siebzehn Uhr. Ich wohne in der Lindnergasse sieben. Ich buchstabiere: L, I, N, D, N, E, R. Meine Handynummer ist null sechs sechs vier, vier sieben eins, drei null neun zwei. Auf Wiederhören! => Lindner
-f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das geht am Donnerstag, am Nachmittag. Das ist der achtzehnte Juni. Kommen Sie bitte um siebzehn Uhr. Ich wohne in der Lindnergasse sieben. Ich buchstabiere: L, I, N, D, N, E, R. Meine Handynummer ist null sechs sechs vier, vier sieben eins, drei null neun zwei. Auf Wiederhören! => 4713092
-~~~
-
-**التصحيح في ÖSD:** غلطة إملا في كلمة عادية ([[Donerstag]]) مش بتتحسب. لكن **الاسم المتهجّي ورقم التليفون لازم يبقوا صح بالكامل**، وإلا الخانة صفر. عشان كده الحروف المتهجّية والأرقام هي أهم حاجة تكتبها وإنت بتسمع أول مرة، والمرة التانية تتأكد.
-
-### Aufgabe 3: مقابلات (اسمع **مرة واحدة**، ٥ أشخاص، سؤال واحد)
-
-المذيع بيسأل ٥ ناس نفس السؤال: [[Was machen Sie am Wochenende am liebsten?]] (بتحب تعمل إيه في الويك إند أكتر حاجة؟). لكل شخص إجابة واحدة.
-
-~~~hear ÖSD Hören Aufgabe 3
-f: Am Wochenende? Ich lese gern, aber am liebsten treffe ich meine Freundinnen. Wir gehen oft zusammen ins Café.
-? Person 1: Was macht sie am liebsten? || الأولى بتحب تعمل إيه أكتر؟
-- Sport
-- Freunde treffen *
-- Lesen
-- Kochen
-
-m: Ich spiele jeden Samstag Fußball im Verein. Das ist für mich das Beste an der Woche.
-? Person 2: Was macht er am liebsten? || التاني بيحب يعمل إيه أكتر؟
-- Sport *
-- Freunde treffen
-- Lesen
-- Kochen
-
-f: Na ja, Sport mache ich nicht so gern. Am Sonntag koche ich für die ganze Familie. Das macht mir am meisten Spaß.
-? Person 3: Was macht sie am liebsten? || التالتة بتحب تعمل إيه أكتر؟
-- Sport
-- Freunde treffen
-- Lesen
-- Kochen *
-
-m: In der Woche habe ich keine Zeit. Am Wochenende liege ich auf dem Sofa und lese ein gutes Buch. Herrlich!
-? Person 4: Was macht er am liebsten? || الرابع بيحب يعمل إيه أكتر؟
-- Sport
-- Freunde treffen
-- Lesen *
-- Kochen
-
-f: Ich gehe gern ins Kino, aber am liebsten laufe ich im Park. Jeden Samstag zehn Kilometer!
-? Person 5: Was macht sie am liebsten? || الخامسة بتحب تعمل إيه أكتر؟
-- Sport *
-- Freunde treffen
-- Lesen
-- Kochen
-~~~
-
-كل شخص بيقول حاجتين أو تلاتة، والإجابة هي اللي بعد [[am liebsten]] أو [[das Beste]] أو [[am meisten Spaß]]. والحاجات التانية ([[Ich lese gern, aber …]]، [[Sport mache ich nicht so gern]]) فخ.
-
-## Schreiben (٢٠ دقيقة، ١٥ نقطة)
-
-### Aufgabe 1: استمارة (١٠ خانات، ٥ نقط)
-
-> Ihre Freundin Elena Petrova möchte einen Deutschkurs in Wien machen. Sie ist am 3. März 1994 in Sofia geboren und kommt aus Bulgarien. Sie möchte im September beginnen und am Abend lernen. Sie kann schon ein bisschen Deutsch. Sie wohnt bei einer Familie. Sie bezahlt bar. In ihrer Freizeit schwimmt sie gern.
-
-~~~text Anmeldung: Sprachschule Donau
-Nachname:        Petrova
-Vorname:         (1) ____________
-Geburtsdatum:    (2) ____________
-Geburtsort:      (3) ____________
-Land:            (4) ____________
-Kursbeginn:      (5) ____________
-Kurszeit:        ☐ Vormittag   ☐ Abend          (6)
-Deutsch:         ☐ keine Kenntnisse   ☐ wenig   (7)
-Wohnen:          ☐ Hotel   ☐ Familie            (8)
-Bezahlung:       ☐ bar   ☐ Kreditkarte          (9)
-Hobby:           (10) ____________
-~~~
-
-### Aufgabe 2: رد على إيميل (حوالي ٣٠ كلمة، ١٠ نقط)
-
-> Ihr Freund Jonas wohnt in Salzburg und schreibt Ihnen:
->
-> *Hallo! Toll, du kommst im Mai nach Salzburg! Ich habe ein Gästezimmer für dich. Schreib mir bitte: Wann kommst du an? Wie lange bleibst du? Was möchtest du in Salzburg machen? Liebe Grüße, Jonas*
->
-> Antworten Sie Jonas. Beantworten Sie alle drei Fragen und schreiben Sie am Ende einen Gruß.
-
-**مهم:** في ÖSD لازم تاخد **٤ نقط على الأقل** في الإيميل ده، وإلا المكتوب كله يسقط حتى لو مجموعك عالي.
-
-## Sprechen (١٠ دقايق تحضير، وبعدها حوالي ١٠ دقايق)
-
-قبل الكلام بتاخد الورق ١٠ دقايق تحضّر. اكتب كلمات بس، مش جمل كاملة: في الامتحان مش هتقرا من الورقة.
-
-**Aufgabe 1 (تعرّف نفسك):** اختار **٤ مواضيع من ٦** واتكلم في كل واحد جملتين أو تلاتة. الممتحن ممكن يسألك سؤال في أي واحد منهم.
-
-[[Familie?]] [[Wohnort?]] [[Sprachen?]] [[Hobbys?]] [[Beruf?]] [[Lieblingsessen?]]
-
-**Aufgabe 2 (اوصف صورة):** اختار صورة من ٣، واتكلم عنها بالأسئلة الأربعة دي: [[Was sehen Sie?]] [[Wie viele Personen sehen Sie?]] [[Wo sind die Personen?]] [[Was machen die Personen?]]
-
-| الصورة | |
-|---|---|
-| 1 | 🎫 راجل بيشتري تذكرة من موظفة في شباك محطة قطر |
-| 2 | 🥖 ست وبنت صغيرة بيشتروا عيش في مخبز |
-| 3 | 🩺 دكتورة بتكشف على راجل في عيادة |
-
-**Aufgabe 3 (رول بلاي):** على **نفس الصورة** اللي اخترتها، إنت والممتحن بتمثلوا الموقف: لو الصورة ١، إنت المسافر وهو الموظف. خلي بالك تقول [[Sie]] للموظف والدكتور، و [[du]] لو الموقف بين صحاب.
-
-## احسب درجتك
-
-| الجزء | الأسئلة | النقط |
-|---|---|---|
-| Lesen 1 | ٥ | كل إجابة صح بـ ٢ = من ١٠ |
-| Lesen 2 | ٦ | من ١٠ |
-| Lesen 3 | ٥ | كل إجابة صح بـ ٢ = من ١٠ |
-| Hören 1 | ٥ | كل إجابة صح بـ ٢ = من ١٠ |
-| Hören 2 | ٥ | كل خانة صح بـ ٢ = من ١٠ |
-| Hören 3 | ٥ | كل إجابة صح بـ ٢ = من ١٠ |
-| Schreiben 1 | ١٠ خانات | من ٥ |
-| Schreiben 2 | إيميل | من ١٠ |
-| **المكتوب** | | **من ٧٥، والنجاح ٣٨** |
-| Sprechen | ٣ مهام | من ٢٥، والنجاح ١٢ |
-
-**والشروط التلاتة اللي لازم كلهم يتحققوا عشان المكتوب ينجح:**
-
-1. المجموع ٣٨ من ٧٥ أو أكتر.
-2. القراية ٦ من ٣٠ على الأقل، والسمع ٦ من ٣٠ على الأقل.
-3. الإيميل (Schreiben 2) ٤ من ١٠ على الأقل.
-
-والكلام امتحان لوحده (Modul): ممكن تنجح فيه وتسقط في المكتوب، وتعيد المكتوب بس. (من وثيقة ÖSD الرسمية، ص ٣٣.)`,
-          deep: {
-            why: R`ÖSD معترف بيه في النمسا وألمانيا وسويسرا، وفيه مراكز في مصر، ومواعيده وأسعاره بتفرق عن Goethe، فناس كتير بتختاره. والشكل مختلف بجد: فيه مهمة **بتكتب** فيها وإنت بتسمع، ومهمة توصيل بصور، وتحضير ١٠ دقايق قبل الكلام، وحد أدنى لكل جزء. لو دخلت الامتحان من غير ما تشوف الشكل ده، هتضيّع وقت في فهم التعليمات بدل الإجابة.`,
-            how: R`حط تايمر وحل بالترتيب: Lesen (٢٥) ← Hören (المهمة ١ و ٣ مرة واحدة، و ٢ مرتين) ← Schreiben (٢٠). وبعدها حضّر الكلام ١٠ دقايق بكلمات بس، وسجّل نفسك. وبعد كده صحّح بالتمارين، واحسب بالجدول، واتأكد من الشروط التلاتة.`,
-            when: R`بعد ما تخلص الامتحانات التلاتة بشكل Goethe. ولو ناوي تدخل ÖSD بجد، حل كمان النموذج الرسمي اللي على موقع ÖSD (ببلاش، ومعاه الصوت والحلول).`,
-            mistakes: R`- تسمع المهمة ١ أو ٣ مرتين: في الامتحان مرة واحدة.
-- تحاول توصّل كل الإعلانات أو الصور: فيه واحد زيادة.
-- في Hören 2 تكتب رقم التليفون أو الاسم المتهجّي بغلطة واحدة: الخانة كلها صفر.
-- تنسى سؤال من التلاتة في الإيميل: ممكن تنزل تحت ٤ نقط والمكتوب يسقط.
-- تكتب جمل كاملة في ورقة التحضير وتقراها: الممتحن عايز كلام، مش قراية.
-- تقول [[du]] للموظف في الرول بلاي: [[Sie]].`
-          },
-          try: R`حل الامتحان كله بالوقت مرة واحدة. وبعدين صحّح الكتابة والكلام بالتمارين تحت، واحسب درجتك، واكتب: الشروط التلاتة اتحققت ولا لأ؟`,
-          practice: [
-            { lvl: 'سريع', t: R`**Schreiben Aufgabe 1:** صحّح الخانات العشرة بتاعتك (كل خانة بنص نقطة).`,
-              done: R`العشر خانات صح، والتاريخ والبلد والشهر بالألماني`,
-              sol: R`~~~text Anmeldung: Sprachschule Donau
-Nachname:        Petrova
-Vorname:         Elena
-Geburtsdatum:    03.03.1994
-Geburtsort:      Sofia
-Land:            Bulgarien
-Kursbeginn:      September
-Kurszeit:        ☒ Abend
-Deutsch:         ☒ wenig
-Wohnen:          ☒ Familie
-Bezahlung:       ☒ bar
-Hobby:           Schwimmen
-~~~
-
-**ليه:** [[Geburtsort]] هي المدينة ([[Sofia]])، و [[Land]] هي الدولة ([[Bulgarien]])، ودي أكتر حاجة بتتلخبط. [[Sie kann schon ein bisschen Deutsch]] = [[wenig]] مش [[keine Kenntnisse]]. والتاريخ بالشكل الألماني: يوم.شهر.سنة. و [[Hobby: Schwimmen]] اسم بحرف كبير (من [[schwimmt gern]]). الإملا في الكلام العادي مش بتتحسب، لكن الأسامي والأرقام لازم تتنقل صح.` },
-            { lvl: 'تطبيق', t: R`**Schreiben Aufgabe 2:** قارن إيميلك بالنموذج. ادّي نفسك درجة: كل سؤال من الأسئلة التلاتة جاوبته صح ومفهوم = ٢٫٥، والتحية والإمضا والشكل = ٢٫٥.`,
-              done: R`الأسئلة التلاتة متجاوبة، وفيه تحية في الأول وسلام في الآخر، وحوالي ٣٠ كلمة، ودرجتك ٤ أو أكتر`,
-              sol: R`**نموذج:**
-
-~~~de
-Lieber Jonas,
-danke für die E-Mail! Ich komme am 12. Mai um 15 Uhr mit dem Zug an. Ich bleibe eine Woche. In Salzburg möchte ich die Altstadt sehen und viel spazieren gehen.
-Liebe Grüße
-Amira
-~~~
-
-**ليه:** (١) [[Wann kommst du an?]] ← اليوم والساعة والمواصلة ([[ankommen]] بيتقسم: [[Ich komme … an]]). (٢) [[Wie lange?]] ← [[eine Woche]]. (٣) [[Was möchtest du machen?]] ← [[möchte … sehen]] والفعل في الآخر. و [[Lieber Jonas]] لأنه راجل، و [[Liebe Grüße]] في سطر لوحده والاسم تحته. حوالي ٣٥ كلمة. **الغلطة الشائعة:** تكتب عن الرحلة كلام كتير وتنسى سؤال من التلاتة.` },
-            { lvl: 'تطبيق', t: R`**Sprechen Aufgabe 1:** اختار ٤ مواضيع من الست واكتب اللي هتقوله (جملتين أو تلاتة لكل موضوع)، وبعدين قوله بصوتك من غير ما تبص.`,
-              done: R`٤ مواضيع، كل واحد ٢–٣ جمل، وجملة واحدة على الأقل فيها سبب أو تفصيلة`,
-              sol: R`**نموذج (Familie، Wohnort، Sprachen، Lieblingsessen):**
-
-~~~de
-Familie: Ich bin verheiratet und habe zwei Kinder. Mein Sohn ist acht und meine Tochter ist fünf.
-Wohnort: Ich wohne in Alexandria. Die Stadt liegt am Meer, das gefällt mir sehr.
-Sprachen: Ich spreche Arabisch und Englisch. Deutsch lerne ich seit einem Jahr.
-Lieblingsessen: Mein Lieblingsessen ist Fisch mit Reis. Ich koche ihn oft am Freitag.
-~~~
-
-**ليه:** اختار المواضيع اللي عندك فيها كلام سهل، وسيب الصعب (لو مش بتشتغل، سيب [[Beruf]]). وكل موضوع جملة أساسية + تفصيلة ([[das gefällt mir sehr]]، [[seit einem Jahr]]): التفصيلة هي اللي بتفرق في الدرجة. والممتحن ممكن يسألك [[Wie alt sind Ihre Kinder?]]، فحضّر الأرقام.` },
-            { lvl: 'تحدي', t: R`**Sprechen Aufgabe 2 و 3:** اختار الصورة ١ (شباك التذاكر). اوصفها بالأسئلة الأربعة، وبعدين اكتب رول بلاي ٦ سطور: إنت المسافر والممتحن الموظف.`,
-              done: R`الوصف فيه الإجابات الأربعة، والرول بلاي فيه تحية، وطلب تذكرة بمكان ووقت، وسؤال عن السعر أو الرصيف، وشكر، و [[Sie]] للموظف`,
-              sol: R`**الوصف:**
-
-~~~de
-Ich sehe einen Mann und eine Frau. Das sind zwei Personen. Sie sind am Bahnhof, am Schalter. Der Mann kauft eine Fahrkarte, und die Frau arbeitet am Schalter.
-~~~
-
-**الرول بلاي:**
-
-~~~de Ich=m Prüferin=f
-Ich: Guten Tag! Eine Fahrkarte nach Innsbruck, bitte.
-Prüferin: Gern. Einfach oder hin und zurück?
-Ich: Hin und zurück, bitte. Was kostet das?
-Prüferin: Achtundfünfzig Euro.
-Ich: Und von welchem Gleis fährt der Zug?
-Prüferin: Von Gleis vier, um zehn Uhr fünfzehn.
-Ich: Vielen Dank! Auf Wiedersehen!
-~~~
-
-**ليه:** الوصف بيجاوب الأسئلة الأربعة بالترتيب، بجمل قصيرة وواضحة: [[Ich sehe …]]، والعدد، والمكان ([[am Bahnhof]])، والفعل ([[kauft]] و [[arbeitet]]). والرول بلاي من وحدة المواصلات: [[einfach oder hin und zurück]]، و [[von welchem Gleis]]. و [[Sie]] مش [[du]] لأنه موظف.` },
-            { lvl: 'تحدي', t: R`**احسب واحكم:** ٣ طلاب حلّوا ÖSD. مين نجح في المكتوب؟ (١) سارة: قراية ٢٤، وسمع ٨، وكتابة ١٢ (الإيميل منهم ٨). (٢) أحمد: قراية ٢٨، وسمع ٤، وكتابة ١٤ (الإيميل ٩). (٣) ليلى: قراية ١٦، وسمع ١٤، وكتابة ٨ (الإيميل ٣).`,
-              done: R`حسبت المجموع لكل واحد، وطبّقت الشروط التلاتة، وقلت السبب بجملة`,
-              sol: R`| | المجموع | القراية ≥ ٦ | السمع ≥ ٦ | الإيميل ≥ ٤ | النتيجة |
-|---|---|---|---|---|---|
-| سارة | ٤٤ | ✓ | ✓ | ✓ | **ناجحة** |
-| أحمد | ٤٦ | ✓ | ✗ (٤) | ✓ | **ساقط** |
-| ليلى | ٣٨ | ✓ | ✓ | ✗ (٣) | **ساقطة** |
-
-**ليه:** أحمد مجموعه أعلى من سارة، بس السمع ٤ بس، فالمكتوب كله ساقط. وليلى وصلت ٣٨ بالظبط، بس الإيميل ٣ من ١٠، وده تحت الحد. **الدرس:** في ÖSD متتكلش على جزء قوي يغطي جزء ضعيف زي في Goethe، لازم كل جزء يعدّي حده.` },
-          ],
-          ref: [
-            { t: "ÖSD Zertifikat A1: Modellsatzbroschüre (المهام والوقت والدرجات ص ٢١–٢٥، وشروط النجاح ص ٣٣)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
-          ],
-        },
-        {
-          cmd: "Modelltest 5: telc",
-          title: "الامتحان التجريبي الخامس: telc Deutsch A1 für Zuwanderer كامل",
-          pre: ["dea1/Modelltest 3", "dea1/Ach so! Stimmt genau."],
-          desc: R`امتحان كامل بنفس شكل **telc Deutsch A1 für Zuwanderer**، وده الامتحان اللي كورسات الاندماج في ألمانيا بتستخدمه كتير: كلمات وقواعد (Sprachbausteine)، وسمع، و «اسمع ورد»، وقراية، وكتابة، وكلام في مجموعة.
-
-**الشروط:** Sprachbausteine ١٠ دقايق، والسمع كله حوالي ١٥ دقيقة (**كل حاجة بتتسمع مرتين**)، والقراية ٣٠ دقيقة، والكتابة ١٥ دقيقة، والكلام حوالي ١٥ دقيقة مع ٣ تانيين. والنجاح **٦٠ نقطة من ١٠٠** في الامتحان كله مع بعض.`,
-          teach: R`## شكل telc والدرجات
-
-| الجزء | المطلوب | الأسئلة | النقط |
-|---|---|---|---|
-| Sprachbausteine | كلمة لكل فراغ في نصين، a ولا b | ١٠ | كل واحد ١٫٥ = **١٥** |
-| Hören A | رسايل وإعلانات: صح ولا غلط | ٤ | كل واحد ٣ = **١٢** |
-| Hören B | أرقام وحروف: a ولا b | ٥ | كل واحد ١ = **٥** |
-| Hören und antworten A | تختار الرد المناسب (من ٤) | ٣ | كل واحد ٢ = **٦** |
-| Hören und antworten B | تختار الرد المناسب (من ٥) | ٤ | كل واحد ٢ = **٨** |
-| Lesen A | توصّل نص بعنوانه (عنوان زيادة) | ٣ | كل واحد ٣ = **٩** |
-| Lesen B | نص وصح ولا غلط | ٣ | كل واحد ٣ = **٩** |
-| Lesen C | أنهي إعلان؟ a ولا b | ٣ | كل واحد ٢ = **٦** |
-| Schreiben A | استمارة لحد تاني، ٥ خانات | ٥ | **٢٫٥** |
-| Schreiben B | إيميل فيه ٣ نقط (حوالي ٣٠ كلمة) | ١ | **٧٫٥** |
-| Sprechen A / B / C | تعرّف نفسك / تسأل وتجاوب / تطلب وترد | | **٦ + ٧ + ٧ = ٢٠** |
-| **المجموع** | | | **١٠٠، والنجاح ٦٠** |
-
-(من النموذج الرسمي لـ telc، ص ٥ و ٢٧.) والفرق الكبير عن ÖSD: مفيش حد أدنى لكل جزء، المهم المجموع. وعن Goethe: فيه جزء كلمات وقواعد، وجزء «اسمع ورد»، والكتابة والكلام نقطهم أقل.
-
-## Sprachbausteine (١٠ دقايق، ١٥ نقطة)
-
-اقرا الرسالتين، واختار الكلمة المناسبة لكل فراغ.
-
-~~~read telc Sprachbausteine
-Lieber Herr Klein, || أستاذ كلاين العزيز،
-ich (1) ___ leider krank und kann morgen nicht (2) ___ Kurs kommen. || أنا للأسف عيان ومش هقدر آجي الكورس بكرة.
-Können Sie (3) ___ bitte die Hausaufgaben schicken? || ممكن حضرتك تبعتلي الواجب؟
-Vielen Dank und (4) ___ Grüße || شكرًا جدًا ومع خالص التحية
-Ali Hassan || علي حسن
-? (1) || الفراغ ١
-- bin *
-- habe
-? (2) || الفراغ ٢
-- zum *
-- zur
-? (3) || الفراغ ٣
-- mich
-- mir *
-? (4) || الفراغ ٤
-- freundlichen *
-- freundlich
-Hallo Ali, || أهلًا يا علي،
-gute Besserung! Die Hausaufgaben (5) ___ im Buch auf Seite 34. || ألف سلامة! الواجب في الكتاب صفحة ٣٤.
-Am Freitag schreiben wir einen Test. (6) ___ du dann wieder da? || يوم الجمعة عندنا امتحان. هتكون موجود ساعتها؟
-Wenn nicht, ruf mich (7) ___ an. Meine Nummer (8) ___ du ja. || لو لأ، كلمني. رقمي معاك.
-Ich wünsche dir (9) ___ Gute. || بتمنالك كل خير.
-(10) ___ bald! || أشوفك قريب!
-Thomas Klein || توماس كلاين
-? (5) || الفراغ ٥
-- ist
-- sind *
-? (6) || الفراغ ٦
-- Bist *
-- Hast
-? (7) || الفراغ ٧
-- bitte *
-- danke
-? (8) || الفراغ ٨
-- hast *
-- bist
-? (9) || الفراغ ٩
-- alles *
-- viel
-? (10) || الفراغ ١٠
-- Bis *
-- Um
-~~~
-
-**الحاجات اللي بيختبرها الجزء ده:** [[sein]] ولا [[haben]] ([[ich bin krank]]، و [[Bist du da?]]، و [[Meine Nummer hast du]])، و [[zum]] ولا [[zur]] ([[der Kurs]] ← [[zum]])، و [[mir]] ولا [[mich]] (Dativ بعد [[schicken]]: تبعت لمين؟)، و [[Hausaufgaben]] جمع ← [[sind]]، والجمل الجاهزة ([[Mit freundlichen Grüßen]]، و [[alles Gute]]، و [[Bis bald!]]). كل ده اتعلمته في الوحدات.
-
-## Hören (حوالي ١٥ دقيقة، كل حاجة **مرتين**)
-
-### Teil A: صح ولا غلط (٤ أسئلة)
-
-~~~hear telc Hören Teil A
-f: Hallo, hier ist Nora. Ich kann heute leider nicht ins Kino kommen. Mein Sohn ist krank. Vielleicht am Samstag? Ruf mich an!
-? Situation: Nachricht auf der Mailbox. Nora kommt heute nicht ins Kino. || نورا مش جاية السينما النهارده
-- Richtig *
-- Falsch
-
-m: Liebe Kundinnen und Kunden, unser Markt schließt heute schon um achtzehn Uhr. Morgen sind wir wieder ab acht Uhr für Sie da.
-? Situation: Durchsage im Supermarkt. Der Supermarkt ist heute bis 20 Uhr offen. || السوبرماركت فاتح النهارده لحد ٨
-- Richtig
-- Falsch *
-
-f: Achtung am Gleis fünf: Der Zug nach Köln fährt heute nicht von Gleis fünf, sondern von Gleis neun.
-? Situation: Durchsage am Bahnhof. Der Zug nach Köln fährt von Gleis 9. || قطر كولونيا من رصيف ٩
-- Richtig *
-- Falsch
-
-m: Guten Tag, hier ist die Praxis Doktor Yilmaz. Ihr Termin am Dienstag ist leider nicht möglich. Bitte rufen Sie uns an.
-? Situation: Nachricht auf der Mailbox. Der Termin am Dienstag bleibt. || ميعاد الثلاث زي ما هو
-- Richtig
-- Falsch *
-~~~
-
-### Teil B: أرقام وحروف (٥ أسئلة، a ولا b)
-
-~~~hear Frau=f Mann=m telc Hören Teil B
-Frau: Was kostet die Jacke?
-Mann: Die Jacke kostet neunundvierzig Euro neunzig.
-? Wie viel kostet die Jacke? || الجاكيت بكام؟
-- 49,90 € *
-- 94,90 €
-
-Mann: Wann beginnt der Kurs?
-Frau: Am Montag um Viertel nach neun.
-? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
-- 9:15 Uhr *
-- 8:45 Uhr
-
-Frau: Buchstabieren Sie bitte den Familiennamen.
-Mann: Gern. Badawi. B, A, D, A, W, I.
-? Wie schreibt man den Namen? || الاسم بيتكتب إزاي؟
-- B-A-D-A-W-I *
-- B-A-D-W-A-I
-
-Mann: In welchem Zimmer ist der Deutschkurs?
-Frau: Im Zimmer zweihundertdreizehn, im zweiten Stock.
-? Welches Zimmer? || أنهي أوضة؟
-- 230
-- 213 *
-
-Frau: Wie ist Ihre Telefonnummer?
-Mann: Null eins fünf sieben, sechs acht drei, zwei null.
-? Wie ist die Telefonnummer? || رقم التليفون إيه؟
-- 0157 683 20 *
-- 0157 638 20
-~~~
-
-### Hören und antworten, Teil A: الرد المناسب (٣ كلامات، ٤ ردود)
-
-اقرا الردود a–d الأول: [[a: Ach, das tut mir leid!]]، [[b: Für mich nicht, danke!]]، [[c: Gern, was soll ich tun?]]، [[d: Vielen Dank, das ist sehr nett.]] (واحد منهم زيادة.)
-
-~~~hear telc Hören und antworten Teil A
-m: Kannst du mir bitte kurz helfen?
-? Was antworten Sie? || ترد بإيه؟
-- a: Ach, das tut mir leid!
-- b: Für mich nicht, danke!
-- c: Gern, was soll ich tun? *
-- d: Vielen Dank, das ist sehr nett.
-
-f: Möchten Sie noch ein Stück Kuchen?
-? Was antworten Sie? || ترد بإيه؟
-- a: Ach, das tut mir leid!
-- b: Für mich nicht, danke! *
-- c: Gern, was soll ich tun?
-- d: Vielen Dank, das ist sehr nett.
-
-m: Meine Mutter ist im Krankenhaus.
-? Was antworten Sie? || ترد بإيه؟
-- a: Ach, das tut mir leid! *
-- b: Für mich nicht, danke!
-- c: Gern, was soll ich tun?
-- d: Vielen Dank, das ist sehr nett.
-~~~
-
-### Hören und antworten, Teil B: الرد المناسب (٤ كلامات، ٥ ردود)
-
-الردود: [[e: Danke, gut. Und Ihnen?]]، [[f: Nein, das ist nicht meine.]]، [[g: Ja, gern. Wann denn?]]، [[h: Einen Tee, bitte.]]، [[i: Kein Problem!]] (واحد زيادة.)
-
-~~~hear telc Hören und antworten Teil B
-f: Was möchten Sie trinken?
-? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen?
-- f: Nein, das ist nicht meine.
-- g: Ja, gern. Wann denn?
-- h: Einen Tee, bitte. *
-- i: Kein Problem!
-
-m: Ist das Ihre Tasche?
-? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen?
-- f: Nein, das ist nicht meine. *
-- g: Ja, gern. Wann denn?
-- h: Einen Tee, bitte.
-- i: Kein Problem!
-
-m: Wollen wir zusammen Deutsch lernen?
-? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen?
-- f: Nein, das ist nicht meine.
-- g: Ja, gern. Wann denn? *
-- h: Einen Tee, bitte.
-- i: Kein Problem!
-
-m: Guten Morgen, Frau Hassan! Wie geht es Ihnen?
-? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen? *
-- f: Nein, das ist nicht meine.
-- g: Ja, gern. Wann denn?
-- h: Einen Tee, bitte.
-- i: Kein Problem!
-~~~
-
-الرد الزيادة هو [[i: Kein Problem!]] (بترد بيه على [[Entschuldigung!]] أو [[Danke!]]). والفخ في الجزء ده: **متختارش الرد اللي فيه نفس الكلمة**. السؤال [[Was möchten Sie trinken?]] رده مشروب، مش حاجة فيها [[möchten]].
-
-## Lesen (٣٠ دقيقة)
-
-### Teil A: أنهي عنوان؟ (٣ نصوص و ٤ عناوين)
-
-~~~text Überschriften
-a  Neue Busse für die Stadt
-b  Kostenlos ins Museum
-c  Mehr Kinder lernen schwimmen
-d  Schwimmbad im Winter zu
-~~~
-
-~~~read telc Lesen Teil A
-Ab Montag fahren in Mannheim zwanzig neue Busse. Sie sind leiser und haben mehr Platz für Kinderwagen und Fahrräder. || من الاتنين فيه عشرين أتوبيس جديد في مانهايم. أهدى وفيهم مكان أكتر لعربيات الأطفال والعجل.
-? Welche Überschrift passt? || أنهي عنوان؟
-- a *
-- b
-- c
-- d
-Am ersten Sonntag im Monat bezahlen Besucher im Stadtmuseum keinen Eintritt. Das Angebot gilt für Erwachsene und Kinder. || أول حد في الشهر الزوار مش بيدفعوا دخول متحف المدينة. للكبار والصغيرين.
-? Welche Überschrift passt? || أنهي عنوان؟
-- a
-- b *
-- c
-- d
-Immer mehr Grundschulen bieten Schwimmkurse an. In diesem Jahr haben schon 3000 Kinder in Mannheim schwimmen gelernt. || مدارس ابتدائي أكتر بتعمل كورسات سباحة. السنة دي ٣٠٠٠ عيل في مانهايم اتعلموا العوم.
-? Welche Überschrift passt? || أنهي عنوان؟
-- a
-- b
-- c *
-- d
-~~~
-
-العنوان [[d]] هو الزيادة، وفيه فخ: كلمة [[Schwimmbad]] شبه النص التالت، بس النص عن **عيال بتتعلم العوم**، مش عن حمام سباحة قافل. في Lesen A دوّر على **الفكرة**، مش على كلمة مشتركة.
-
-### Teil B: صح ولا غلط (نص و ٣ جمل)
-
-~~~read telc Lesen Teil B
-Liebe Eltern, || أولياء الأمور الأعزاء،
-am Freitag, den 12. Juni, machen wir ein Sommerfest in der Schule. || يوم الجمعة ١٢ يونيو هنعمل حفلة صيف في المدرسة.
-Das Fest beginnt um 15 Uhr und endet um 19 Uhr. || الحفلة بتبدأ ٣ وبتخلص ٧.
-Bitte bringen Sie einen Kuchen oder einen Salat mit. Getränke gibt es in der Schule. || من فضلكم هاتوا كيكة أو سلطة. المشروبات موجودة في المدرسة.
-Mit freundlichen Grüßen || مع خالص التحية
-Ihre Schulleitung || إدارة المدرسة
-? Das Fest ist am Nachmittag. || الحفلة بعد الضهر
-- Richtig *
-- Falsch
-? Die Eltern sollen Getränke mitbringen. || الأهالي المفروض يجيبوا مشروبات
-- Richtig
-- Falsch *
-? Das Fest dauert vier Stunden. || الحفلة أربع ساعات
-- Richtig *
-- Falsch
-~~~
-
-### Teil C: أنهي إعلان؟ (٣ أسئلة، a ولا b)
-
-~~~read telc Lesen Teil C
-Sie suchen eine Wohnung für Ihre Familie (2 Kinder). || بتدوّر على شقة لعيلتك (عيلين)
-a: 1-Zimmer-Apartment, 30 m², ideal für Studenten. www.wohnen-klein.de || أ: شقة أوضة، ٣٠ متر، مناسبة للطلبة
-b: 4-Zimmer-Wohnung mit Garten, Schule in der Nähe. www.familienwohnung.de || ب: شقة ٤ أوض بجنينة، والمدرسة قريبة
-? Welche Internetadresse passt? || أنهي موقع؟
-- a: www.wohnen-klein.de
-- b: www.familienwohnung.de *
-Sie möchten am Abend einen Computerkurs machen. || عايز تاخد كورس كمبيوتر بالليل
-a: Computerkurs für Anfänger, Montag und Mittwoch, 18–20 Uhr. www.vhs-pc.de || أ: كورس كمبيوتر للمبتدئين، الاتنين والأربع، من ٦ لـ ٨
-b: Computer-Reparatur, schnell und billig, Mo–Fr 9–17 Uhr. www.pc-hilfe.de || ب: تصليح كمبيوتر، بسرعة ورخيص، من ٩ لـ ٥
-? Welche Internetadresse passt? || أنهي موقع؟
-- a: www.vhs-pc.de *
-- b: www.pc-hilfe.de
-Ihr Kind ist krank. Es ist Sonntag. || ابنك عيان والنهارده الحد
-a: Kinderarztpraxis Dr. Berg, Mo–Fr 8–12 Uhr. www.kinderarzt-berg.de || أ: عيادة أطفال، من الاتنين للجمعة الصبح
-b: Ärztlicher Notdienst: Tag und Nacht, auch am Wochenende. Tel. 116 117 www.notdienst.de || ب: طوارئ الدكاترة: ليل ونهار، وفي الويك إند كمان
-? Welche Internetadresse passt? || أنهي موقع؟
-- a: www.kinderarzt-berg.de
-- b: www.notdienst.de *
-~~~
-
-[[116 117]] رقم حقيقي في ألمانيا: دكتور الطوارئ لما العيادات تكون قافلة (مش إسعاف، الإسعاف ١١٢). وفي (٢) الإعلان [[b]] فيه كلمة [[Computer]] كمان، بس هو تصليح مش كورس.
-
-## Schreiben (١٥ دقيقة، ١٠ نقط)
-
-### Teil A: استمارة لحد تاني (٥ خانات، ٢٫٥ نقطة)
-
-> Ihre Freundin Samira Nasser möchte ihre Tochter im Sportverein anmelden. Die Tochter heißt Lina und ist am 9. Mai 2016 geboren. Sie möchte schwimmen. Die Familie wohnt in der Rosenstraße 21 in 68159 Mannheim. Die Telefonnummer ist 0621 457 330.
-
-~~~text Anmeldung: TSV Mannheim, Kinder und Jugend
-Name des Kindes:     Nasser, (1) ____________
-Geburtsdatum:        (2) ____________
-Sportart:            (3) ____________
-Straße, Hausnummer:  (4) ____________
-PLZ, Ort:            68159 Mannheim
-Telefon:             (5) ____________
-~~~
-
-### Teil B: إيميل (حوالي ٣٠ كلمة، ٧٫٥ نقط)
-
-> Ihre Nachbarin, Frau Weber, hat Ihnen beim Umzug geholfen. Schreiben Sie ihr eine kurze E-Mail:
-> - Danke für …
-> - Laden Sie Frau Weber zum Essen ein.
-> - Wann?
->
-> Schreiben Sie zu jedem Punkt ein oder zwei Sätze. Vergessen Sie die Anrede und den Gruß nicht.
-
-## Sprechen (حوالي ١٥ دقيقة، في مجموعة من ٤)
-
-**Teil A (٦ نقط):** كل واحد بيعرّف نفسه بالكلمات دي، وبعدين الممتحن بيطلب منك **تتهجّى** حاجة (اسمك أو مدينتك) و **تقول رقم** (تليفونك أو سنة).
-
-[[Name?]] [[Alter?]] [[Wohnort?]] [[Familie?]] [[Sprachen?]] [[Beruf?]] [[Hobby?]]
-
-**Teil B (٧ نقط):** كروت عليها كلمة في موضوع. بتسحب كارت وتسأل اللي جنبك سؤال بالكلمة دي، وهو يجاوب. وبعدين هو يسأل اللي بعده. جولتين:
-
-| الموضوع ١: Freizeit | الموضوع ٢: Wohnen |
-|---|---|
-| [[Kino]] [[Sport]] [[Wochenende]] [[Musik]] [[Park]] [[Freunde]] | [[Miete]] [[Zimmer]] [[Nachbarn]] [[Küche]] [[Balkon]] [[Stadt]] |
-
-**Teil C (٧ نقط):** كروت عليها صورة. بتطلب حاجة أو تقترح أو تعرض أو تنصح، واللي جنبك يرد. جولتين:
-
-🍎 تفاحة · ☂️ شمسية · 🖊️ قلم · 🪟 الشباك · ☕ قهوة · 🚌 الأتوبيس
-
-**نصيحة مهمة:** في Teil B و C فيه ٣ تانيين معاك، فاسمع سؤالهم كويس عشان ترد صح. الرد على زميلك بيتحسب زي سؤالك بالظبط.
-
-## احسب درجتك
-
-اجمع نقط كل جزء من الجدول اللي فوق. السمع والقراية و Sprachbausteine بيتصححوا لوحدهم وإنت بتحل (✓ و ✗)، والكتابة والكلام صحّحهم بالتمارين تحت. **٦٠ من ١٠٠ = ناجح.** ولو عايز تعرف إنت فين: Sprachbausteine والسمع والقراية مع بعض = ٧٠ نقطة، فلو جبت فيهم ٥٠، محتاج ١٠ بس من الكتابة والكلام (من ٣٠).`,
-          deep: {
-            why: R`telc Deutsch A1 für Zuwanderer هو الامتحان اللي كتير من كورسات الاندماج والمكاتب في ألمانيا بيعتمدوا عليه، ومواضيعه كلها عن الحياة هناك: المدرسة، والدكتور، والسكن، والمصالح. وشكله مختلف عن Goethe و ÖSD: فيه Sprachbausteine (قواعد وكلمات مباشرة)، وجزء «اسمع ورد» بيختبر إنك تعرف ترد في المواقف اليومية، والكلام بيبقى في مجموعة.`,
-            how: R`حل بالترتيب بالوقت: Sprachbausteine (١٠) ← Hören و Hören und antworten (حوالي ١٥، وكل حاجة مرتين) ← Lesen (٣٠) ← Schreiben (١٥). وبعدها الكلام بصوتك وسجّل. وبعد كده صحّح واجمع، والنجاح ٦٠ من ١٠٠.`,
-            when: R`بعد الامتحانات التلاتة بشكل Goethe، ولو ناوي تعيش في ألمانيا أو داخل كورس اندماج. واسأل المكان اللي هتمتحن فيه بيطلب أنهي امتحان قبل ما تختار.`,
-            mistakes: R`- في Sprachbausteine تختار بالودن من غير ما تفكر في القاعدة: كل فراغ وراه قاعدة (sein/haben، zum/zur، mir/mich، المفرد والجمع).
-- في «Hören und antworten» تختار الرد اللي فيه نفس الكلمة: اختار الرد اللي **يناسب** السؤال.
-- في Lesen A تدوّر على كلمة مشتركة: الفكرة هي المهمة.
-- في Lesen C تختار الإعلان اللي فيه الكلمة: اقرا الشرط (بالليل، الحد، عيلة).
-- في Schreiben A تنقل الأرقام أو الاسم غلط: غلطة الإملا في كلمة عادية مقبولة، بس الأسامي والأرقام لأ.
-- في الكلام تحضّر نفسك بس: زمايلك هيسألوك، فلازم تفهم سؤالهم وترد.`
-          },
-          try: R`حل الامتحان كله بالوقت، وبعدين صحّح الكتابة والكلام بالتمارين، واجمع درجتك. وقارنها بدرجتك في ÖSD و Goethe: أنهي امتحان جبت فيه أعلى؟`,
-          practice: [
-            { lvl: 'سريع', t: R`**Schreiben Teil A:** صحّح الخانات الخمسة.`,
-              done: R`الخمسة صح، والتاريخ والشارع والرقم منقولين بالظبط`,
-              sol: R`~~~text Anmeldung: TSV Mannheim, Kinder und Jugend
-Name des Kindes:     Nasser, Lina
-Geburtsdatum:        09.05.2016
-Sportart:            Schwimmen
-Straße, Hausnummer:  Rosenstraße 21
-PLZ, Ort:            68159 Mannheim
-Telefon:             0621 457 330
-~~~
-
-**ليه:** الاستمارة للبنت مش للأم: [[Lina]] مش [[Samira]]، وده الفخ الأساسي (Samira هي اللي بتسجّل). و [[Sportart]] = نوع الرياضة ([[schwimmen]] ← [[Schwimmen]] اسم بحرف كبير). و [[Straße, Hausnummer]] الشارع والرقم بس، من غير المدينة.` },
-            { lvl: 'تطبيق', t: R`**Schreiben Teil B:** قارن إيميلك بالنموذج، وادّي نفسك درجة: كل نقطة من التلاتة متغطية ومفهومة = ٢، والتحية والسلام والشكل = ١٫٥.`,
-              done: R`النقط التلاتة موجودة، وفيه [[Liebe Frau Weber]] و [[Viele Grüße]]، وحوالي ٣٠ كلمة`,
-              sol: R`**نموذج:**
-
-~~~de
-Liebe Frau Weber,
-vielen Dank für Ihre Hilfe beim Umzug! Ich möchte Sie gern zum Essen einladen. Ich koche ägyptisch. Haben Sie am Samstag um 19 Uhr Zeit?
-Viele Grüße
-Karim Said
-~~~
-
-**ليه:** (١) الشكر: [[Danke für Ihre Hilfe]]، و [[Ihre]] بحرف كبير لأنها لحضرتك. (٢) العزومة: [[Ich möchte Sie … einladen]] ([[einladen]] بيتقسم والفعل في الآخر بعد [[möchte]]). (٣) الميعاد كسؤال: [[Haben Sie am Samstag um 19 Uhr Zeit?]]. و [[Sie]] مش [[du]] لأنها جارة بتقولها «مدام فيبر». حوالي ٣٠ كلمة.` },
-            { lvl: 'تطبيق', t: R`**Sprechen Teil B:** اكتب سؤال لكل كارت في الموضوعين (١٢ سؤال)، وجاوب على ٤ منهم.`,
-              done: R`١٢ سؤال، كل واحد فيه كلمة الكارت، ونصهم على الأقل بكلمة سؤال (W-Frage)، و ٤ إجابات بجمل كاملة`,
-              sol: R`~~~de
-Was ist dein Lieblingsfilm im Kino?
-Welchen Sport machst du?
-Was machst du am Wochenende?
-Welche Musik hörst du gern?
-Gehst du oft in den Park?
-Wann triffst du deine Freunde?
-Wie hoch ist deine Miete?
-Wie viele Zimmer hat deine Wohnung?
-Sind deine Nachbarn nett?
-Ist deine Küche groß?
-Hast du einen Balkon?
-Wohnst du gern in der Stadt?
-~~~
-
-**إجابات:**
-
-~~~de
-Am Wochenende besuche ich meine Familie.
-Meine Wohnung hat drei Zimmer.
-Ja, meine Nachbarn sind sehr nett.
-Nein, ich habe keinen Balkon.
-~~~
-
-**ليه:** الكارت كلمة واحدة، وإنت بتعمل منها سؤال طبيعي. أسهل طريقة: [[Was …?]] و [[Wie viele …?]] و [[Hast du …?]]. وفي telc بيقولوا لبعض [[du]] غالبًا لأنكم زمايل، بس لو الممتحن قال [[Sie]] امشي وراه. **الغلطة الشائعة:** تقول الكلمة بس بنبرة سؤال ([[Kino?]])، وده مش سؤال كامل.` },
-            { lvl: 'تحدي', t: R`**Sprechen Teil C:** لكل صورة من الست، اكتب طلب أو اقتراح أو عرض، والرد عليه. استخدم ٣ أشكال مختلفة على الأقل.`,
-              done: R`٦ طلبات بردودها، وفيهم [[Könnte ich …?]] و [[Kannst du …?]] و [[Möchtest du …?]] أو [[Wollen wir …?]]، وكل رد مناسب (قبول أو اعتذار بسبب)`,
-              sol: R`~~~de
-Könnte ich bitte einen Apfel haben? – Natürlich, bitte schön!
-Es regnet. Nimm doch einen Schirm mit! – Gute Idee, danke!
-Kannst du mir bitte einen Stift geben? – Ja, klar. Hier.
-Können Sie bitte das Fenster aufmachen? – Ja, gern.
-Möchtest du einen Kaffee? – Nein danke, ich trinke keinen Kaffee.
-Wollen wir mit dem Bus fahren? – Ja, gut. Der Bus kommt in fünf Minuten.
-~~~
-
-**ليه:** دي الأربع حاجات اللي Teil C بيطلبها: **طلب** ([[Könnte ich …?]] و [[Kannst du …?]])، و **نصيحة** ([[Nimm doch …!]])، و **عرض** ([[Möchtest du …?]])، و **اقتراح** ([[Wollen wir …?]]). والرد لازم يناسب: قبول ([[Natürlich]] و [[Gern]] و [[Gute Idee]]) أو رفض بأدب وسبب ([[Nein danke, ich trinke keinen Kaffee]]). وده كله من درس «Ach so! Stimmt genau.» ودروس الأكل.` },
-            { lvl: 'تحدي', t: R`**احسب درجة:** طالب جاب: Sprachbausteine ٧ من ١٠ أسئلة، و Hören A ٣ من ٤، و Hören B ٤ من ٥، و Hören und antworten A ٢ من ٣ و B ٣ من ٤، و Lesen A ٢ من ٣، و B ٣ من ٣، و C ٢ من ٣، و Schreiben A ٤ خانات من ٥، و Schreiben B ٥ من ٧٫٥، و Sprechen ١٢ من ٢٠. نجح؟`,
-              done: R`حسبت كل جزء بنقطه (مش بعدد الأسئلة)، والمجموع صح، والحكم صح`,
-              sol: R`| الجزء | الحساب | النقط |
-|---|---|---|
-| Sprachbausteine | ٧ × ١٫٥ | ١٠٫٥ |
-| Hören A | ٣ × ٣ | ٩ |
-| Hören B | ٤ × ١ | ٤ |
-| Hören und antworten A | ٢ × ٢ | ٤ |
-| Hören und antworten B | ٣ × ٢ | ٦ |
-| Lesen A | ٢ × ٣ | ٦ |
-| Lesen B | ٣ × ٣ | ٩ |
-| Lesen C | ٢ × ٢ | ٤ |
-| Schreiben A | ٤ × ٠٫٥ | ٢ |
-| Schreiben B | | ٥ |
-| Sprechen | | ١٢ |
-| **المجموع** | | **٧١٫٥ ← ناجح** |
-
-**ليه:** في telc كل سؤال وزنه مختلف: سؤال Hören A بـ ٣ نقط، وسؤال Hören B بنقطة واحدة. فمتعدّش الأسئلة، اضرب في وزنها. و Schreiben A: ٢٫٥ نقطة على ٥ خانات = نص نقطة للخانة. والنجاح ٦٠ من غير حد أدنى لكل جزء.` },
-          ],
-          ref: [
-            { t: "telc Deutsch A1 für Zuwanderer: Übungstest 1 (الشكل ص ٥، والنقط ص ٢٧، والكلام ص ١٧–٢٩)", url: "https://shop.telc.net/media/catalog/product/file//2/0/20201225_5069-b00-010104_web.pdf" },
+            { t: "Goethe-Zertifikat A1: Lesen Teil 1 و 3، Hören Teil 3، Schreiben Teil 2، Sprechen Teil 3 (الوصف والمعايير)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Übungssatz 01 (شكل الأجزاء الحقيقي)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: 2.1، 5.2، 6.2", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
           ],
         },
       ],
