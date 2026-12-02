@@ -180,6 +180,18 @@ Wie geht's? | عامل إيه؟ (مش رسمي) | Hallo, Mia! Wie geht's?
 Wie geht es Ihnen? | حضرتك عامل إيه؟ (رسمي) | Guten Tag! Wie geht es Ihnen?
 ~~~
 
+## كلمات زيادة: الرد والشكر
+
+[[Auf Wiedersehen!]] وش لوش (من [[sehen]] = يشوف)، و [[Auf Wiederhören!]] في التليفون بس (من [[hören]] = يسمع). و [[Vielen Dank!]] أقوى من [[Danke]].
+
+~~~words الرد والشكر
+ja | أيوه | Ja, ich komme aus Ägypten.
+nein | لأ | Nein, danke.
+der Dank | الشكر | Vielen Dank für deine Hilfe!
+das Wiedersehen | المقابلة تاني | Auf Wiedersehen, Herr Klein!
+das Wiederhören | نسمع بعض تاني (في التليفون) | Auf Wiederhören, Frau Weber!
+~~~
+
 ## القاعدة ١: التحية حسب الوقت
 
 | الوقت | التحية | مع صحابك |
@@ -372,6 +384,22 @@ Herr | أستاذ (قبل اسم العيلة لراجل) | Guten Tag, Herr Brau
 Frau | مدام، أستاذة (قبل اسم العيلة لست) | Guten Tag, Frau Khalil!
 Freut mich! | تشرفنا! | Freut mich, Frau Khalil!
 Das ist … | ده / دي … (لما تعرّف حد) | Das ist Sara.
+~~~
+
+## كلمات زيادة: الضماير وأدوات التعريف
+
+[[sie]] بحرف صغير = «هي» أو «هما» (والفعل يفرّق: [[sie heißt]] هي، [[sie heißen]] هما). و [[Sie]] بحرف كبير في أي حتة في الجملة = «حضرتك» أو «حضراتكم».
+
+~~~words الضماير وأدوات التعريف
+der, die, das | أل التعريف (مذكر ومؤنث ومحايد وجمع) | Der Mann, die Frau und das Kind sind hier.
+ich | أنا | Ich heiße Karim.
+wir | إحنا | Wir wohnen in Bonn.
+sie | هي، هما | Sie heißt Sara.
+Sie | حضرتك، حضراتكم | Wie heißen Sie?
+mein | بتاعي | Mein Name ist Karim.
+wer | مين (للعاقل) | Wer ist das?
+was | إيه (لغير العاقل) | Was ist das?
+(sich) vorstellen | يقدّم نفسه، يعرّف | Ich möchte mich kurz vorstellen.
 ~~~
 
 اللون بيقولك نوع الاسم: [[der]] أزرق (مذكر)، و [[die]] أحمر (مؤنث)، و [[das]] أخضر (محايد). وبعد الفصلة الجمع. المعلومة دي بتتحفظ مع الكلمة من أول يوم، والقاعدة الكاملة في وحدة جاية.
@@ -1059,6 +1087,18 @@ international | دولي | Die Schule ist international.
 kulturell | ثقافي | Am Wochenende gibt es ein kulturelles Programm.
 ~~~
 
+## كلمات زيادة: المكان والسؤال
+
+[[was für ein]] = «إيه نوع…؟» (غير [[was]] = «إيه؟»): [[Was für ein Film ist das?]] = ده فيلم نوعه إيه؟
+
+~~~words المكان والسؤال
+der Ort, die Orte | المكان، البلدة | Wie heißt der Ort?
+der Geburtsort, die Geburtsorte | مكان الميلاد | Mein Geburtsort ist Kairo.
+wann | إمتى | Wann kommst du nach Berlin?
+warum | ليه | Warum lernst du Deutsch?
+was für ein | إيه نوع… | Was für ein Film ist das?
+~~~
+
 ## القاعدة ١: الأفعال العادية
 
 [[kommen]] و [[wohnen]] و [[lernen]] و [[machen]] وأغلب الأفعال: بتشيل [[-en]] وتحط النهاية:
@@ -1327,6 +1367,14 @@ Wie alt sind Sie? | حضرتك عندك كام سنة؟ | Wie alt sind Sie? Ich 
 null | صفر | Null, eins, fünf, sieben.
 und | و | einundzwanzig
 hundert | مية | Ich zähle bis hundert.
+~~~
+
+## كلمات زيادة: السؤال عن العدد
+
+[[wie viel]] = «كام» أو «بكام» للعدد والكمية ([[Wie viel kostet das?]] = بكام ده؟، [[Wie viel Zeit hast du?]] = عندك وقت قد إيه؟).
+
+~~~words السؤال عن العدد
+wie viel | كام، بكام | Wie viel kostet das?
 ~~~
 
 ## النطق

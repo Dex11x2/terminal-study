@@ -212,6 +212,8 @@ der Husten | الكحة | Ich habe Husten.
 wehtun | يوجع | Mein Kopf tut weh.
 schlecht | وحش، تعبان | Mir geht es schlecht.
 besser | أحسن | Es geht mir schon besser.
+hören | يسمع | Ich höre schlecht.
+sehen | يشوف | Ich sehe ohne Brille nicht gut.
 ~~~
 
 ## قول بصوتك
@@ -872,6 +874,7 @@ nach | بعد | Nach dem Essen trinke ich Tee.
 vor | قبل | Vor dem Schlafen lese ich.
 gegen | ضد (عيا) | Haben Sie etwas gegen Husten?
 täglich | يومي، في اليوم | Nehmen Sie die Tropfen täglich.
+die Medizin | الدوا | Die Medizin hilft schnell.
 ~~~
 
 ## قول بصوتك

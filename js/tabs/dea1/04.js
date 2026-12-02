@@ -487,6 +487,10 @@ das Mädchen, die Mädchen | البنت | Das Mädchen ist sechs Jahre alt.
 leben | يعيش | Meine Großeltern leben in Assuan.
 allein | لوحده | Mein Bruder wohnt allein.
 zusammen | مع بعض | Wir wohnen alle zusammen.
+geboren | اتولد | Ich bin in Kairo geboren.
+die Hausfrau, die Hausfrauen | ست البيت | Meine Mutter ist Hausfrau.
+der Hausmann, die Hausmänner | راجل البيت | Mein Onkel ist Hausmann.
+der Kindergarten, die Kindergärten | الحضانة | Unsere Tochter geht in den Kindergarten.
 ~~~
 
 **[[das Mädchen]] محايد** رغم إنها بنت: كل كلمة بتخلص بـ [[-chen]] أداتها [[das]]. فبتقول [[mein Mädchen]]؟ لأ، الأحسن [[meine Tochter]] (بنتي). و [[das Mädchen]] لأي بنت صغيرة.
@@ -723,6 +727,22 @@ die Ehefrau, die Ehefrauen | الزوجة (رسمي) | Seine Ehefrau heißt Dina
 besuchen | يزور | Am Sonntag besuche ich meine Eltern.
 kennen | يعرف (حد أو مكان) | Kennst du meinen Bruder?
 lieben | يحب (حب قوي) | Ich liebe meine Familie.
+~~~
+
+## كلمات زيادة: الضماير والملكية
+
+[[euer]] بتفقد الـ e في النص لما ييجي بعدها نهاية ([[eure Eltern]]، [[euren Vater]]، مش «euere»). و [[dich]] و [[ihn]] للمفعول المباشر (Akkusativ)، و [[dir]] و [[ihm]] و [[ihr]] بعد [[danken]] و [[helfen]] و [[geben]] (Dativ).
+
+~~~words الضماير والملكية
+dein, deine | بتاعك، بتاعتك | Wie heißt dein Bruder?
+unser, unsere | بتاعنا، بتاعتنا | Unsere Familie wohnt in Bonn.
+euer, eure | بتاعكم، بتاعتكم | Wie geht es euren Eltern?
+er | هو | Er ist mein Bruder.
+es | هو/هي للمحايد | Das Kind spielt. Es lacht.
+dich | إنت (مفعول مباشر) | Ich lade dich ein.
+dir | ليك (Dativ) | Ich danke dir!
+ihr / ihm / ihn | هي أو ليها، ليه، إياه | Ich gebe ihm das Buch.
+sich | نفسه (ضمير منعكس) | Er freut sich über das Geschenk.
 ~~~
 
 **[[kennen]] مش [[wissen]]:** [[kennen]] لشخص أو مكان ([[Ich kenne seine Schwester]])، و [[wissen]] لمعلومة ([[Ich weiß es nicht]]). و [[lieben]] للعيلة والحبيب، أما الأكل والحاجات فـ [[mögen]] أو [[gern]]: [[Ich mag Fisch]] أطبع من «Ich liebe Fisch».
@@ -1189,6 +1209,20 @@ Wir tanzen und essen viel. || بنرقص وبناكل كتير.
 
 [[heiraten]] = يتجوز (الفعل)، و [[verheiratet]] = متجوز (الحالة)، و [[die Hochzeit]] = الفرح. والمضارع في الألماني بيقول المستقبل كمان: [[Mein Bruder heiratet im Juni]] = هيتجوز.
 
+## كلمة قصيرة في الحفلة (تقديم حد أو نخب)
+
+لما يبقى عندك ضيوف في عيد ميلاد أو عزومة، تقدر تقول **كلمة قصيرة متحضّرة** من ٣–٤ جمل: ترحّب بالناس، أو تعرّف أخوك/صاحبك للكل، أو تقول كلمة ونخب ([[auf …!]] / [[Zum Wohl!]]). (CEFR A1: يقول كلمة قصيرة جاهزة ومتحضّرة يقدّم فيها حد أو يقول نخب.)
+
+~~~de
+Liebe Freunde, willkommen bei uns! || يا صحابي الأعزاء، أهلًا بيكم عندنا!
+Das ist mein Bruder Karim. Er kommt aus Ägypten und wohnt jetzt in Bonn. || ده أخويا كريم. هو من مصر وساكن دلوقتي في بون.
+Liebe Mona, alles Gute zum Geburtstag und viel Glück! || عزيزتي منى، كل سنة وإنتي طيبة وربنا يوفقك!
+Auf Mona! Zum Wohl! || في صحة منى! بالهنا والشفا!
+~~~
+
+- **لتقديم حد للكل:** [[Liebe Freunde, das ist …]] + جملتين بساط عنه (منين وبيشتغل إيه).
+- **للنخب:** [[Auf …!]] (في صحة…) أو [[Zum Wohl!]] (في صحتكم)، وبعدين بترفع الكوباية مع الناس. ومش شرط خمرة خالص: نفس الجملة بتتقال مع العصير أو المية.
+
 ## الكلمات
 
 ~~~words تهاني وعزايم
@@ -1218,6 +1252,9 @@ das Lied, die Lieder | الأغنية | Wir singen ein Lied für dich.
 wunderbar | رائع | Das Essen war wunderbar!
 die CD, die CDs | السي دي | Ich schenke ihr eine CD.
 die Disco, die Discos | الديسكو | Am Samstag gehen wir in die Disco.
+der Gast, die Gäste | الضيف | Viele Gäste kommen zur Party.
+der Besuch, die Besuche | الزيارة، الضيوف | Wir haben am Sonntag Besuch.
+die Person, die Personen | الشخص | Wie viele Personen kommen?
 ~~~
 
 [[gratulieren]] بعده [[dir]] أو [[Ihnen]] (Dativ): [[Ich gratuliere dir]] (بهنّيك). ولو مش فاكر، [[Herzlichen Glückwunsch!]] بتغنيك عنه.
@@ -1230,6 +1267,7 @@ Alles Gute und viel Glück! || كل سنة وإنت طيب، وربنا يوفق
 Vielen Dank, das ist lieb von dir! || ميرسي أوي، ده لطف منك!
 Ich lade dich zu meiner Party ein. || أنا عازمك على حفلتي.
 Leider habe ich am Samstag keine Zeit. || للأسف معنديش وقت يوم السبت.
+Liebe Freunde, das ist mein Bruder Karim. Er wohnt jetzt in Bonn. || يا صحابي الأعزاء، ده أخويا كريم. هو ساكن دلوقتي في بون.
 ~~~
 
 ## سمع: تقول إيه؟
@@ -1322,10 +1360,21 @@ Euer Karim
 ~~~
 
 **ليه:** قبل الفرح بتقول إنك مستني ([[Ich freue mich auf …]] = مستني … بفرحة، خدها كده)، من غير تهنئة، عشان التهنئة قبل المناسبة في ألمانيا بتتشاف فال وحش. وفي الكارت [[Liebe Lena, lieber Max]] لأن كل اسم بياخد شكله. و [[für euch]] = ليكم انتو الاتنين. و [[Euer Karim]] لأنك بتكتب لاتنين بتقولهم [[ihr]].` },
+            { lvl: 'تحدي', t: R`**كلمة متحضّرة قصيرة:** صحابك اتجمعوا في عيد ميلاد أخوك (اسمه Yassin، ٢٥ سنة، لسه جاي من القاهرة). اكتب كلمة قصيرة متحضّرة (٤ جمل): ترحّب بالضيوف، وتقدّم أخوك ليهم، وتنهّي بنخب أو أمنية.`,
+              done: R`٤ جمل متحضّرين صح، فيهم ترحيب وتقديم بالاسم ومنين، وخاتمة بنخب أو أمنية`,
+              sol: R`~~~de
+Liebe Freunde, schön, dass ihr alle da seid!
+Das ist mein Bruder Yassin. Er ist fünfundzwanzig und kommt frisch aus Kairo.
+Wir wünschen dir alles Gute zum Geburtstag, Yassin!
+Auf Yassin! Zum Wohl!
+~~~
+
+**ليه:** في الكلمة القصيرة المتحضّرة مش محتاج كلام طويل: جملة ترحيب للجمع ([[schön, dass ihr alle da seid]] = حلو إنكم كلكم موجودين)، وبعدين التقديم (الاسم والسن ومنين)، وبعدين الأمنية والنخب. و [[Auf Yassin!]] أو [[Zum Wohl!]] بتجمع الناس في لحظة واحدة.` },
           ],
           ref: [
             { t: "Rahmencurriculum für Integrationskurse: Gestaltung sozialer Kontakte (يهنّي ويشكر على التهنئة ويتمنى، D 2.11 و 2.12)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "Goethe-Zertifikat A1: Lesen Teil 1 و Schreiben Teil 2 (ص ٣٢ و ٣٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "CEFR Companion Volume: Addressing audiences (A1)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: Glückwunsch", url: "https://www.dwds.de/wb/Gl%C3%BCckwunsch" },
             { t: "DWDS: einladen", url: "https://www.dwds.de/wb/einladen" },
             { t: "DWDS: gleichfalls", url: "https://www.dwds.de/wb/gleichfalls" },

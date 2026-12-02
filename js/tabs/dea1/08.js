@@ -659,6 +659,9 @@ die Halle, die Hallen | الصالة | m: Treffen wir uns in der Halle?
 abfliegen | الطيارة تقوم | Wir fliegen um sechs Uhr ab.
 der Abflug, die Abflüge | ميعاد قيام الطيارة | Der Abflug ist um sechs Uhr.
 das Gepäck | الشنط | Wo kann ich mein Gepäck lassen?
+die Bahn, die Bahnen | القطر، السكة الحديد | Ich fahre gern mit der Bahn.
+die Fahrt, die Fahrten | الرحلة (بمواصلة) | Die Fahrt dauert zwei Stunden.
+gültig | ساري، شغال | Die Fahrkarte ist heute gültig.
 ~~~
 
 [[umsteigen]] و [[die Verspätung]] (التأخير) مش في قايمة A1، بس مستحيل تركب قطر في ألمانيا من غيرهم.
@@ -1119,6 +1122,31 @@ Dein Karim || صاحبك كريم
 - الحاضر للي بيحصل دلوقتي ([[Es regnet]])، والـ Perfekt للي حصل ([[Wir haben … gemacht]])، والحاضر كمان للي جاي ([[Morgen fahren wir]]).
 - النهاية: [[Bis bald!]] و [[Dein …]] (من راجل) أو [[Deine …]] (من ست).
 
+## جولة في المدينة (Stadtführung)
+
+في رحلات السياحة، المرشد ([[der Reiseführer]]) بيتكلم للناس ببطء وبوقفات واضحة عشان تفهم الأرقام والأماكن الأساسية: الاسم، واتبنى إمتى، والغدا أو الاستراحة إمتى. (CEFR A1: يفهم معلومة بسيطة جدًا بتتشرح في موقف متوقع زي جولة سياحية لو الكلام بطيء وفيه وقفات.)
+
+~~~hear Stadtführung
+m: Herzlich willkommen zur Stadtführung! Unser Schloss ist sehr alt. Es ist von siebzehnhundertzwanzig. Wir machen jetzt zwanzig Minuten Pause. Um zwölf Uhr treffen wir uns wieder am Brunnen.
+? Wie alt ist das Schloss? || القصر ده من سنة كام؟
+- von 1702
+- von 1720 *
+- von 1820
+
+? Wann treffen sich alle wieder? || الناس هتتجمع تاني إمتى؟
+- um 12 Uhr *
+- um 12.20 Uhr
+- in zehn Minuten
+
+f: Guten Tag, liebe Gäste! Das Museum links ist jeden Tag von neun bis siebzehn Uhr geöffnet. Der Eintritt kostet fünf Euro, Kinder zahlen nichts. Danach gehen wir ins Café.
+? Was kostet der Eintritt für Kinder? || دخول الأطفال بكام؟
+- fünf Euro
+- nichts *
+- zehn Euro
+~~~
+
+**سر الفهم في الجولة:** متستناش تفهم كل وصف المبنى. اسمع الكلمة الكبيرة ([[Schloss]]، [[Museum]])، والرقم أو الساعة اللي بعد [[von]] / [[um]] / [[kostet]]. والوقفات بين الجمل القصيرة بتديك وقت تلقط المعلومة.
+
 ## الكلمات: الطقس
 
 ~~~words الطقس
@@ -1163,6 +1191,10 @@ die Führung, die Führungen | جولة بمرشد | Die Führung beginnt um zeh
 der Prospekt, die Prospekte | البروشور | Im Prospekt stehen alle Preise.
 der Blick | المنظر | Das Zimmer hat einen Blick aufs Meer.
 das Apartment, die Apartments | شقة صغيرة مفروشة | m: Wir mieten ein Apartment am Meer.
+die Rezeption | الاستقبال (في فندق) | Fragen Sie bitte an der Rezeption.
+übernachten | يبات (في فندق) | Wir übernachten in Hamburg.
+der Zoll | الجمرك | Am Flughafen gibt es den Zoll.
+scheinen | تشرق (الشمس)، يبدو | Die Sonne scheint heute.
 ~~~
 
 ## قول بصوتك
@@ -1270,10 +1302,16 @@ Der Urlaub war super, aber zu kurz!
 ~~~
 
 **ليه كده:** [[war]] للمكان والطقس والرأي. و [[bin … gefahren]] و [[bin … geschwommen]] بـ [[sein]] (حركة)، و [[habe … gewohnt]] و [[habe … gegessen]] بـ [[haben]]. و [[über fünfunddreißig Grad]] = أكتر من ٣٥. و [[schwimmen]] ← [[geschwommen]] (شاذ، خده كده).` },
+            { lvl: 'تطبيق', t: R`**في جولة سياحية (Stadtführung):** اقرا شرح المرشد وطلّع ٣ معلومات بالعربي: «Willkommen in der Altstadt! Diese Kirche ist von 1850. Links sehen Sie das alte Rathaus. Jetzt haben Sie dreißig Minuten Zeit für Fotos. Um elf Uhr gehen wir zum Hafen.»`,
+              done: R`٣ معلومات صح بالعربي: سنة الكنيسة، والمبنى اللي على الشمال، وميعاد التحرك للميناء`,
+              sol: R`**المعلومات:** (١) الكنيسة من سنة **١٨٥٠**. (٢) على الشمال **مبنى البلدية القديم** ([[Rathaus]]). (٣) الناس معاها ٣٠ دقيقة للتصوير، والتحرك للميناء الساعة **١١**.
+
+**ليه:** في أي جولة سياحية، دور على التلاتة دول: التاريخ ([[1850]])، والاتجاه والمكان ([[Links … Rathaus]])، والوقت ([[dreißig Minuten]] و [[um elf Uhr]]).` },
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Klima/Wetter و Reisen و Unterkunft (ص ٧٦)، و über (über 20 Minuten) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatz (Schreiben Aufgabe 1: استمارة فندق بأوضة فردي أو مزدوجة)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
+            { t: "CEFR Companion Volume: Understanding as a member of a live audience (A1)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: Wetter", url: "https://www.dwds.de/wb/Wetter" },
             { t: "DWDS: regnen", url: "https://www.dwds.de/wb/regnen" },
             { t: "DWDS: Doppelzimmer", url: "https://www.dwds.de/wb/Doppelzimmer" },

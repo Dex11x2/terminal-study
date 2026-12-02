@@ -253,6 +253,9 @@ der Beamte, die Beamten | الموظف الحكومي | Der Beamte hilft mir bei
 die Auskunft | الاستعلامات | Fragen Sie bitte an der Auskunft.
 der Ausgang, die Ausgänge | المخرج | Der Ausgang ist rechts.
 der Bogen, die Bögen | الورقة (الاستمارة) | m: Füllen Sie bitte den Bogen aus.
+das Papier, die Papiere | الورق، ورقة | m: Haben Sie ein Blatt Papier?
+das Kreuz, die Kreuze | علامة X | Machen Sie hier ein Kreuz.
+klar | واضح، أكيد | Alles klar!
 ~~~
 
 ## قول بصوتك
@@ -1170,6 +1173,13 @@ der Schüler, die Schüler | التلميذ | Die Schüler lernen Deutsch.
 zum Beispiel | مثلًا (ومختصرها z. B.) | Ich esse gern Obst, zum Beispiel Äpfel.
 also | يعني، يبقى | Also, ich komme um acht.
 denken | يفكّر، يظن | Ich denke, das ist richtig.
+lernen | يتعلّم | Wir lernen zusammen Deutsch.
+bedeuten | يعني، معناه | Was bedeutet dieses Wort?
+zeigen | يورّي، يشاور | Können Sie mir das zeigen?
+der Teil, die Teile | الجزء | Der Test hat vier Teile.
+der Test, die Tests | الامتحان، الاختبار | Am Freitag machen wir einen Test.
+wieder | تاني، من جديد | Morgen komme ich wieder.
+man | الواحد (ضمير عام) | Wie sagt man das auf Deutsch?
 ~~~
 
 ## قول بصوتك

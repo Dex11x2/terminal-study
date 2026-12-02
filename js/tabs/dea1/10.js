@@ -771,6 +771,27 @@ Die Werbung nervt! || الإعلانات بتزهّق!
 
 [[nerven]] = يزهّق، كلمة عامية بس هتسمعها كل يوم.
 
+## عمل فني حسّسك بإيه؟
+
+لما تقرا قصة أو تشوف فيلم أو تسمع أغنية أو تتفرج على لوحة فنية، مش لازم تحليل كبير: في A1 يكفي جملتين بساط تقول بيهم **العمل ده حسّسك بإيه** وعجبك ليه. (CEFR A1: يقول بكلمات بسيطة عمل فني خلّاه حاسس بإيه.)
+
+~~~de
+Der Film hat mir sehr gut gefallen. Er war sehr spannend. || الفيلم عجبني جدًا. كان مشوّق أوي.
+Das Buch war traurig, aber schön. || الكتاب كان حزين، بس حلو.
+Die Musik macht mich froh! || المزيكا دي بتفرّحني!
+Das Bild ist wunderbar. Die Farben sind so hell. || اللوحة دي رائعة. الألوان منوّرة أوي.
+Die Geschichte finde ich ein bisschen langweilig. || القصة بلاقيها مملة شوية.
+~~~
+
+| الكلمة | الشعور / الوصف |
+|---|---|
+| [[froh]] / [[glücklich]] | فرحان / سعيد |
+| [[traurig]] | حزين |
+| [[spannend]] | مشوّق، يشد |
+| [[lustig]] | بيضحّك، دمه خفيف |
+| [[wunderbar]] / [[schön]] | رائع / حلو |
+| [[langweilig]] | ممل |
+
 ## إعلانات وعناوين أخبار
 
 مش لازم تفهم كل كلمة. بص على **الصورة**، والكلمات **الدولية** (زي [[Pizza]]، [[Hotel]]، [[Internet]])، والأرقام والأسعار، والأسامي: دول «جزر» بتفهم منها الباقي.
@@ -866,6 +887,7 @@ Um Viertel nach acht kommt ein Krimi. || الساعة ٨ وربع فيه فيل�
 Ich sehe nicht oft fern, aber ich höre viel Radio. || مش بتفرج على التلفزيون كتير، بس بسمع راديو كتير.
 Was liest du gerade? || بتقرا إيه دلوقتي؟
 Nachrichten finde ich wichtig. || الأخبار بلاقيها مهمة.
+Der Film war sehr spannend, aber das Ende war traurig. || الفيلم كان مشوّق جدًا، بس النهاية كانت حزينة.
 ~~~
 
 ## سمع: الراديو
@@ -955,11 +977,19 @@ Herr Klein lacht und sieht das Fußballspiel.
 ~~~
 
 **ليه كده:** القصص المصوّرة بتتكتب في المضارع، وكل جملة بتوصف صورة. و [[vor dem Fernseher]] و [[auf dem Sofa]] و [[auf der Fernbedienung]] Dativ للمكان (فين؟). و [[die Fernbedienung]] = الريموت، و [[sie]] بترجع عليها. و [[Er findet sie nicht]]: [[sie]] مفعول. والجملة التانية سؤال عشان القارئ يستنى الصورة الجاية.` },
+            { lvl: 'تطبيق', t: R`**عمل فني حسّسك بإيه؟** اكتب جملتين بسيطين عن فيلم شفته، وجملتين عن أغنية أو كتاب: عجبك ولا لأ، وإحساسك إيه (فرح، حزن، تشويق، ملل).`,
+              done: R`٤ جمل، اتنين عن فيلم واتنين عن أغنية أو كتاب، فيهم صفة إحساس أو وصف صح`,
+              sol: R`~~~de
+Der Film hat mir sehr gut gefallen. Er war sehr lustig, ich habe viel gelacht.
+Das Lied macht mich froh. Die Musik ist sehr schön.
+~~~
+
+**ليه:** [[hat mir gut gefallen]] = عجبني (في الماضي: Perfekt من [[gefallen]]). و [[macht mich froh]] = بيفرحني ([[mich]] مفعول). و [[traurig]] (حزين) و [[spannend]] (مشوّق) و [[langweilig]] (ممل) ينفعوا بنفس الشكل.` },
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Themen (Freizeit und Unterhaltung: Radio/Fernsehen، Lektüre/Presse)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Rahmencurriculum für Integrationskurse: Mediennutzung (جدول برامج التلفزيون)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
-            { t: "CEFR Companion Volume: Watching TV, film and video، و Reading for information، و Reading as a leisure activity (A1)", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "CEFR Companion Volume: Watching TV, film and video، و Reading for information، و Reading as a leisure activity، و Expressing a personal response to creative texts (A1)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: fernsehen", url: "https://www.dwds.de/wb/fernsehen" },
             { t: "DWDS: Sendung", url: "https://www.dwds.de/wb/Sendung" },
           ],

@@ -5680,14 +5680,14 @@
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (جملتين اتغيّرت صياغتهم وسؤال سمع اتبدّل فيه المتكلم بعد ما whisper سمع mir ← dir و Kommst ← Konntest)"
  },
  "dea1|Am Montag um acht": {
-  "hash": "bdf737e7faef",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "6ac8e8a2a3af",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "92e3731d2dfc",
+  "hash": "5d04f2a15fc2",
   "date": "2026-12-02",
-  "on": "LanguageTool على كل سطر جديد (الأسامي و «Mathe» بس)، و Chatterbox + whisper small على ٢٧٢ ملف جديد، و Piper للي سمعه أوضح (٢٥ جديد و ٤ قديم)، و Chromium 400px"
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Das Alphabet": {
   "hash": "645552ae2f78",
@@ -5695,9 +5695,9 @@
   "on": "docs: اتشال ذكر «موديل AI» من تمرينين (قرار صاحب المشروع ١ ديسمبر)، والتمرين بقى بصاحبك أو بصوت الموقع على سطور ليها صوت متسمّع قبل كده"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "3c29fdff14f4",
-  "date": "2026-12-01",
-  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
+  "hash": "040735d6acef",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Das gefällt mir!": {
   "hash": "d6e0cc7898b5",
@@ -5725,9 +5725,9 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "0e8fa3f94176",
-  "date": "2026-12-01",
-  "on": "docs: اتشال ذكر «موديل AI» من تمرينين (قرار صاحب المشروع ١ ديسمبر)، والتمرين بقى بصاحبك أو بصوت الموقع على سطور ليها صوت متسمّع قبل كده"
+  "hash": "3fafaa7eb104",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
   "hash": "4a63b3401ee6",
@@ -5735,14 +5735,14 @@
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "c0f2dd67da38",
-  "date": "2026-12-01",
-  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
+  "hash": "e877ed3115b3",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "be8d7eaff75f",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "30b3d02f6ec1",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Gehört das Ihnen?": {
   "hash": "434166095d5e",
@@ -5750,14 +5750,14 @@
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
  },
  "dea1|Hallo! Guten Tag!": {
-  "hash": "081392c95eef",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "88616919b358",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "2e569381e061",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "7ffe6c1f1826",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Hast du am Samstag Zeit?": {
   "hash": "c76c65e33ef7",
@@ -5770,14 +5770,14 @@
   "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "6368247fb5fd",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "433fb46ff46c",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "921145a3139e",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "d57f94b47a72",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Ich arbeite von acht bis fünf": {
   "hash": "87486f1474ef",
@@ -5805,14 +5805,14 @@
   "on": "LanguageTool على كل سطر جديد (الأسامي و «Mathe» بس)، و Chatterbox + whisper small على ٢٧٢ ملف جديد، و Piper للي سمعه أوضح (٢٥ جديد و ٤ قديم)، و Chromium 400px"
  },
  "dea1|Ich heiße …": {
-  "hash": "ac5d0b3bbe50",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (جملتين اتغيّرت صياغتهم وسؤال سمع اتبدّل فيه المتكلم بعد ما whisper سمع mir ← dir و Kommst ← Konntest)"
+  "hash": "d50ba8ec4a4e",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Ich komme aus …": {
-  "hash": "39353be3cb7f",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "17403723116e",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Ich komme zur Beratung": {
   "hash": "3204e6f6523e",
@@ -5825,14 +5825,14 @@
   "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "7a4415cd3acf",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "001c0a1caeb6",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
-  "hash": "f045b7e9f3d4",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "59d24c81dbbe",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Ich suche das im Internet": {
   "hash": "9a6f3113b039",
@@ -5855,14 +5855,19 @@
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "5d774512df0e",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "7920f0fe0aba",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Ist die Wohnung noch frei?": {
   "hash": "9d35bf7d757d",
   "date": "2026-11-22",
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+ },
+ "dea1|Kannst du das kurz übersetzen?": {
+  "hash": "1b6e7e3dcc1a",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, CB+Piper audio verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] post-edit"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
   "hash": "2732a9239f3a",
@@ -5870,9 +5875,9 @@
   "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "9cb36dc8bdd9",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "52e9f8209f06",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Mein Sohn ist heute krank": {
   "hash": "76229f505b7b",
@@ -5885,9 +5890,9 @@
   "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "b56a45228fc9",
-  "date": "2026-12-01",
-  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
+  "hash": "1cd123ca548a",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Modelltest 1": {
   "hash": "87fde02bfdef",
@@ -5980,14 +5985,14 @@
   "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "709bf9114526",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "71fc5a5396b2",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "19938c6e500e",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "ec06eda733a2",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Seit wann haben Sie das?": {
   "hash": "9a35234816fc",
@@ -6000,14 +6005,14 @@
   "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
  },
  "dea1|Was hast du gestern gemacht?": {
-  "hash": "686550babaf5",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "567a5333919a",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "f3234021bb18",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+  "hash": "c70e2226195c",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Was kostet das?": {
   "hash": "3355449bc1f3",
@@ -6025,9 +6030,9 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "a24ebfff3604",
-  "date": "2026-11-25",
-  "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
+  "hash": "9c2c20ff76b8",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
   "hash": "e7386f8104f4",
@@ -6035,9 +6040,9 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "73154b8a0ccc",
-  "date": "2026-11-25",
-  "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
+  "hash": "21e6cb52b2d8",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Wie sieht sie aus?": {
   "hash": "de219f2443df",
@@ -6045,14 +6050,14 @@
   "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
  },
  "dea1|Wie spät ist es?": {
-  "hash": "f88f595f0866",
-  "date": "2026-11-21",
-  "on": "LanguageTool على كل سطر ألماني، و Piper + whisper small (لحد ٣ محاولات) على كل ملف صوت، و Chromium 400px (السمع والإملا والكروت)"
+  "hash": "cc1f18326314",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "0e19f17db4cd",
-  "date": "2026-11-25",
-  "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
+  "hash": "25221d68be30",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Wohin gehst du? Ins Kino": {
   "hash": "8d9503dbb52c",
@@ -6060,9 +6065,9 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "0837b12873d8",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (الكلمات والجمل والأسئلة والقراية)، و Piper + whisper small على كل ملف صوت جديد («Ich lege» اتنقلت لصوت thorsten لأن kerstin قالتها liege)"
+  "hash": "498f1924b1cc",
+  "date": "2026-12-02",
+  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
   "hash": "b576bbdee879",

@@ -27,7 +27,7 @@ cats.forEach((c, i) => lessons.set('unit:' + (i + 1), { unit: i + 1, cat: c, tex
 // The list writes words many ways: «der/die Bekannte», «zum Beispiel/z. B.», «(Kredit)-Karte», «letzt-» (any ending),
 // «weh tun» (also «wehtun»). lemmas() gives every form worth looking for; a trailing «-» means «this stem + any ending».
 const lemmas = w => {
-  w = w.replace(/^\s*(der|die|das)\/(der|die|das)\s+/i, '').replace(/\([^)]*\)-?/g, '').split(/,/)[0].replace(/^\s*(der|die|das)\s+/i, '').trim().toLowerCase();
+  w = w.replace(/^\s*(der|die|das)\/(der|die|das)\s+/i, '').replace(/\([^)]*\)-?/g, '').split(/,/)[0].replace(/^\s*(der|die|das)\s+/i, '').replace(/[!?…]+$/g, '').trim().toLowerCase();
   const alts = w.split('/').map(s => s.trim()).filter(Boolean);
   if (/\s/.test(w) && !w.includes('/')) alts.push(w.replace(/\s+/g, ''));
   return alts;

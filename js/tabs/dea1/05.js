@@ -579,6 +579,17 @@ zu sein | مقفول | Die Tür ist zu.
 drücken | يدوس، يزق | Drücken Sie den Knopf.
 breit | عريض | Das Bett ist sehr breit.
 die Wäsche | الغسيل | Ich wasche heute die Wäsche.
+an | على (عمودي)، عند | Das Bild hängt an der Wand.
+auf | على (أفقي) | Das Buch liegt auf dem Tisch.
+in | في، جوه | Der Tisch steht in der Küche.
+hier | هنا | Hier wohne ich.
+da | هناك، هنا | Der Schlüssel liegt da.
+dort, dorther, dorthin | هناك، من هناك، لهناك | Dort steht ein Stuhl.
+hinten | ورا | Die Küche ist hinten.
+ausmachen | يطفي (النور، الجهاز) | Mach bitte das Licht aus.
+kaputt | بايظ، مكسور | Die Lampe ist kaputt.
+reparieren | يصلّح | Ich repariere das Fahrrad.
+die Reparatur, die Reparaturen | التصليح | Die Reparatur dauert zwei Tage.
 ~~~
 
 ## قول بصوتك
@@ -1026,6 +1037,18 @@ das Paket, die Pakete | الطرد | Ich habe ein Paket für Sie.
 willkommen | أهلًا بيك | Herzlich willkommen!
 ~~~
 
+## كلمات زيادة: الحروف اللي بتربط
+
+حروف الجر [[aus]] و [[bei]] و [[von]] و [[zu]] دايمًا بعدها Dativ (زي [[mit]] و [[nach]] و [[seit]]). أما [[durch]] فدايمًا بعدها Akkusativ ([[durch den Park]]).
+
+~~~words الحروف اللي بتربط
+aus | من، برّه | Ich komme aus der Tür.
+bei | عند، في | Ich wohne bei meinen Eltern.
+durch | من خلال، عبر | Wir gehen durch den Park.
+von | من، بتاع | Das Paket ist von meiner Tante.
+zu | لـ، عند، مقفول | Ich gehe zu meinem Nachbarn.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1236,6 +1259,17 @@ der Boden | الأرض (جوّه البيت) | Die Tasche liegt auf dem Boden.
 der Spiegel, die Spiegel | المراية | m: Der Spiegel hängt im Bad.
 der Teppich, die Teppiche | السجادة | Der Teppich liegt vor dem Sofa.
 die Vase, die Vasen | الفازة | m: Die Vase steht auf dem Tisch.
+~~~
+
+## كلمات زيادة: في البيت كل يوم
+
+الأفعال دي كتير بتيجي بـ [[sich]] (يعمل الحاجة لنفسه): [[Ich dusche mich]] / [[Ich ziehe mir die Schuhe aus]] / [[Ich wasche mir die Hände]]. و [[ausziehen]] بيتقسم زي [[anziehen]].
+
+~~~words في البيت كل يوم
+(sich) ausziehen | يقلع (هدومه أو جزمته) | Bitte ziehen Sie die Schuhe aus.
+baden | يستحمى (في البانيو) | Das Kind badet gern.
+(sich) duschen | ياخد دش | Ich dusche am Morgen.
+(sich) waschen | يغسل، يغسل وشه وإيديه | Ich wasche mir die Hände.
 ~~~
 
 ## اقرا: رسالة العزال
@@ -1621,6 +1655,13 @@ Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon.
 ~~~
 
 **ليه كده:** [[jeder]] = كل واحد (زي [[man]]، والفعل مفرد). و [[keine laute Musik]]: النفي بـ [[kein]] لأنها حاجة من غير أداة. و [[Gäste dürfen]] جمع. والقاعدة الأخيرة بتقول «مش لازم كل يوم» (براحتك)، وبعدها [[aber am Sonntag schon]] (بس يوم الحد آه). [[das Geschirr]] (المواعين) و [[spülen]] (يغسل) مش في قايمة A1 بس طبيعيين في الموضوع.` },
+            { lvl: 'تطبيق', t: R`**انقل لجيرانك (Mediation):** جارك الجديد مبيعرفش ألماني، ولقى الورقة دي على باب العمارة: «Hausreinigung: Jeden Samstag abwechselnd Treppe putzen. Fahrräder bitte nur in den Fahrradkeller stellen, nicht in den Flur. Mülltonnen Montag bis 7 Uhr an die Straße stellen.» قولّه المهم بالعربي في ٣ نقط.`,
+              done: R`٣ نقط صح بالعربي: نضافة السلم، ومكان العجل، ومعاد الزبالة`,
+              sol: R`١. **نضافة السلم:** كل سبت بالدور بين السكان ([[abwechselnd]]).
+٢. **العجل:** يتحط في بدروم العجل بس، مش في الطرقة.
+٣. **الزبالة:** صناديق الزبالة تطلع الشارع يوم الاتنين قبل الساعة ٧ الصبح.
+
+**ليه:** في العمارة في ألمانيا الجيران بيستنّوا منك تعرف ٣ حاجات: دورك في السلم، مكان العجل، ويوم الزبالة. نقلهم في ٣ نقط واضحة بيغني عن ترجمة الورقة كلمة بكلمة.` },
           ],
           ref: [
             { t: "Goethe-Zertifikat A1: Modalverben (müssen، dürfen) و Indefinitpronomen man (ص ١٠٠)، و Lesen Teil 3 (ص ٣٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },

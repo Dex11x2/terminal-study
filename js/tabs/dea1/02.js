@@ -206,6 +206,16 @@ pünktlich | في الميعاد بالظبط | Der Zug ist pünktlich.
 dauern | ياخد وقت (مدة) | Der Film dauert zwei Stunden.
 ~~~
 
+## كلمات زيادة: وقت ولحظة
+
+[[um]] دايمًا للساعة بالظبط ([[um acht Uhr]]). و [[circa]] (ومختصرها [[ca.]]) = تقريبًا. و [[Einen Moment, bitte!]] = لحظة من فضلك.
+
+~~~words وقت ولحظة
+um | في (للساعة بالظبط) | Der Kurs beginnt um neun Uhr.
+circa / ca. | تقريبًا، حوالي | Das dauert circa zehn Minuten.
+der Moment, die Momente | اللحظة | Einen Moment, bitte!
+~~~
+
 ## مقارنة بالعربي
 
 العادي الألماني والعربي قريبين جدًا: «تسعة إلا ربع» = [[Viertel vor neun]]، و «تمانية وعشرة» = [[zehn nach acht]]. الفرق الوحيد الكبير [[halb]]: العربي بيقول «تمانية **و**نص» (من الساعة اللي فاتت)، والألماني [[halb neun]] (من الجاية). وده بالظبط اللي بيتمتحن في السمع، لأنه أسهل حاجة تتلخبط فيها (CEFR A1: يلاحظ اختلاف طريقة الساعة بين البلاد).
@@ -432,6 +442,11 @@ enden | ينتهي | Der Film endet um zehn Uhr.
 der Schluss | الآخر، النهاية | Am Schluss machen wir einen Test.
 zurzeit | الفترة دي | Zurzeit habe ich viel Arbeit.
 endlich | أخيرًا | m: Endlich ist Wochenende!
+ab | من، بدايةً من | Ab Montag arbeite ich um acht.
+bis | لحد | Ich arbeite von neun bis fünf.
+aufhören | يبطّل، يخلص | Der Unterricht hört um zwölf Uhr auf.
+das Ende, die Enden | النهاية، الآخر | Am Ende der Woche habe ich frei.
+gleich | حالًا، زي بعض | Ich komme gleich!
 ~~~
 
 ## قول بصوتك
@@ -644,6 +659,17 @@ der Winter, die Winter | الشتا | Im Winter ist es kalt.
 der Urlaub, die Urlaube | الإجازة | Im August habe ich Urlaub.
 ~~~
 
+## كلمات زيادة: امبارح وبكرة وقريب
+
+[[früher]] ليها معنيين: «زمان» ([[Früher habe ich in Kairo gewohnt]]) و«أبدر» ([[Wir beginnen heute früher]]). و [[nächste Woche]] في المفعول من غير حرف جر.
+
+~~~words امبارح وبكرة وقريب
+nächster, nächste, nächstes | الجاي، القادم | Nächste Woche fahren wir nach Berlin.
+früher | زمان، أبدر | Früher habe ich in Kairo gewohnt.
+später | بعدين، متأخر عن الميعاد | Wir sprechen später darüber.
+bald | قريب، كمان شوية | Bis bald!
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -816,6 +842,17 @@ immer | دايمًا | Ich trinke immer Tee.
 oft | كتير، غالبًا | Ich koche oft.
 nie | أبدًا | Ich rauche nie.
 dann | بعدين | Dann gehe ich zur Arbeit.
+~~~
+
+## كلمات زيادة: قد إيه وكام مرة
+
+[[schon]] في السؤال غالبًا معناها «خلاص؟» ([[Bist du schon fertig?]] = خلصت خلاص؟)، أو «بقالي…» مع المدة ([[Ich wohne schon lange hier]]). و [[einmal]] / [[zweimal]] = مرة / مرتين.
+
+~~~words قد إيه وكام مرة
+schon | خلاص، بالفعل | Bist du schon fertig?
+lange | لمدة طويلة | Ich warte schon lange.
+einmal | مرة واحدة | Ich war einmal in Berlin.
+zweimal | مرتين | Ich rufe zweimal an.
 ~~~
 
 ## قول بصوتك

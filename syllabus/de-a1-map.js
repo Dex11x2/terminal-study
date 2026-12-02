@@ -14,7 +14,7 @@ const units = [
   ['Wie komme ich zum Bahnhof?', 'Ich fahre mit dem Bus', 'Eine Fahrkarte nach Hamburg, bitte', 'Wohin gehst du? Ins Kino', 'Wie ist das Wetter?', 'Der Zug ist schneller als der Bus', 'Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1'],
   ['Ich möchte mich anmelden', 'Ich würde gern ein Konto eröffnen', 'Dieses Paket geht nach Ägypten', 'Gehört das Ihnen?', 'Wie sagt man das auf Deutsch?', 'Wohnen, die Wohnung, der Bewohner', 'Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2'],
   ['Was machst du in deiner Freizeit?', 'Hast du ein Haustier?', 'Was kommt heute im Fernsehen?', 'Ich suche das im Internet', 'Prüfung: Freizeit und Medien'],
-  ['Wollen wir uns duzen?', 'Können Sie mich bitte korrigieren?', 'So lerne ich Wörter und Grammatik', 'Ich verstehe das Wichtigste', 'Prüfung: Kurs und Lernen'],
+  ['Wollen wir uns duzen?', 'Können Sie mich bitte korrigieren?', 'So lerne ich Wörter und Grammatik', 'Ich verstehe das Wichtigste', 'Kannst du das kurz übersetzen?', 'Prüfung: Kurs und Lernen'],
   ['Mein Sohn ist heute krank', 'Ich komme zur Beratung', 'Ich habe eine neue Adresse', 'Bitte Schutzbrille tragen!', 'Prüfung: Schule, Bank, Arbeit'],
   ['Modelltest 1', 'Modelltest 2', 'Modelltest 3', 'Modelltest 4: ÖSD', 'Modelltest 5: telc'],
 ];
@@ -491,7 +491,7 @@ cefr:12 | 2.6 | Hören
 cefr:13 | 2.6 | Hören Teil 3
 cefr:29 | 4.8 | Hören Teil 1
 cefr:30 | 3.6 | Hören Teil 2
-cefr:49 | gap | فهم شرح في جولة مش متمرّن عليه
+cefr:49 | 8.5 | Stadtführung
 cefr:64 | 6.3 | Imperativ
 cefr:65 | 5.2 | neben|im Wohnzimmer
 cefr:66 | 8.7 | Hören Teil 2
@@ -515,7 +515,7 @@ cefr:232 | 4.4 | sieht
 cefr:258 | 1.7 | Sprechen Teil 1
 cefr:259 | 2.4 | stehe
 cefr:272 | 3.4 | Farbe
-cefr:314 | gap | كلمة قصيرة متحضّرة (تقديم أو نخب) مش موجودة
+cefr:314 | 4.5 | كلمة قصيرة متحضّرة
 cefr:322 | 6.6 | Schreiben
 cefr:323 | 2.6 | Schreiben
 cefr:346 | 4.3 | Sein Bruder
@@ -555,24 +555,24 @@ cefr:685 | 10.1 | Tolles Foto
 cefr:708 | 10.4 | In den Warenkorb
 cefr:747 | 6.5 | verstehe (das )?nicht|nicht verstanden
 cefr:748 | 6.5 | verstehe (das )?nicht|nicht verstanden
-cefr:758 | gap | Mediation: نقل معلومة من يافطة لحد تاني مش متمرّن عليه
-cefr:771 | gap | Mediation: نقل مواعيد وأماكن بالعربي مش متمرّن عليه
-cefr:787 | gap | Mediation: كتابة معلومات سمعها بلغة تانية مش متمرّن عليها
-cefr:833 | gap | Mediation مش متمرّن عليها
-cefr:850 | gap | Mediation مش متمرّن عليها
-cefr:851 | gap | Mediation مش متمرّن عليها
-cefr:861 | gap | Mediation مش متمرّن عليها
+cefr:758 | 11.5 | Overall mediation
+cefr:771 | 11.5 | مواعيد وأرقام وتنقلها
+cefr:787 | 11.5 | Notiz für meinen Freund
+cefr:833 | 11.5 | بوستر ويافطة: انقل لصاحبك
+cefr:850 | 11.5 | بالقاموس
+cefr:851 | 11.5 | تنقل نص مطبوع بإيدك
+cefr:861 | 11.5 | ترجم شفوي لصاحبك
 cefr:870 | 9.5 | القاموس بيكتب الكلمة كده
-cefr:904 | gap | Mediation مش متمرّن عليها
+cefr:904 | 10.3 | عمل فني حسّسك بإيه
 cefr:936 | 4.7 | Verstehst du
 cefr:955 | 4.6 | Wie findest du
-cefr:984 | gap | Mediation مش متمرّن عليها
-cefr:1001 | gap | Mediation مش متمرّن عليها
-cefr:1012 | gap | Mediation مش متمرّن عليها
-cefr:1028 | gap | Mediation مش متمرّن عليها
+cefr:984 | 11.5 | تبيّن اهتمامك بفكرة حد
+cefr:1001 | 11.5 | تسهّل التعارف بين ثقافتين
+cefr:1012 | 11.5 | وسيط لصاحبك في موقف يومي
+cefr:1028 | 11.5 | Alles gut\?
 cefr:1103 | 2.1 | halb
 cefr:1117 | 9.5 | الكلمات الدولية
-cefr:1136 | gap | استخدام كذا لغة مع بعض مش متعلّم
+cefr:1136 | 11.5 | لما الكلام يخلص
 cefr:1149 | 1.2 | Ich heiße
 cefr:1150 | 2.2 | Am Montag
 cefr:1167 | 3.1 | ~~~words

@@ -4,8 +4,8 @@ MORE("dea1", [
       l: 2,
       pre: ["dea1/Wie sagt man das auf Deutsch?", "dea1/Hallo! Guten Tag!"],
       n: R`الوحدة دي عن **إزاي** تتعلم، مش بس **إيه** تتعلمه. هنا تعرض الـ [[du]] على زميل وترد لما حد يعرضه عليك، وتصحّح اسمك عند الموظف، وتحكي الحاجة دي عادية في بلدك ولا لأ، وتوافق على حل أو ترفضه بأدب. وفي الكورس تطلب إن حد يصحّحلك، وتسأل عن كتب وتمارين زيادة، وتفهم شرح المدرس وإعلانات الكورس والامتحان، وتسأل عن الورق بلغتك. وبعدين طرق تذاكر بيها لوحدك: قاموسك الشخصي، وكروت التعبيرات، والنقل باليد، والمدقق، وترسم القاعدة وتكتشفها بنفسك، وجمل حفظ، وتتوقع قبل ما تسمع، وتمسك في الكلمات اللي تعرفها، وتفهم من شكل النص. والوحدة بتنتهي بتدريب Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 على موضوع الكورس والتعلّم.`,
-      goal: [R`تعرض الـ [[du]] ([[Wollen wir uns duzen?]]) وترد على العرض، وتطلب من الموظف يناديك صح ([[Mein Nachname ist …]])`, R`تقول الحاجة دي عادية في بلدك ولا لأ ([[Das ist in meinem Land nicht normal.]])، وتقترح حل وتوافق أو ترفض ومعاك سبب`, R`تطلب تصحيح ومواد زيادة في الكورس، وتفهم شرح المدرس البسيط وإعلانات الكورس والامتحان`, R`تسأل عن الورق بلغة تانية، وتقول إن حد هيترجملك ([[Meine Tochter übersetzt für mich.]])`, R`تذاكر لوحدك بـ ٩ طرق: قاموس شخصي، وكروت تعبيرات، ونقل باليد، ومدقق، ورسم القاعدة، واكتشافها، وجمل حفظ، وحركة، وتمارين لزمايلك`, R`تفهم أكتر وإنت بتسمع وتقرا: تتوقع، وتمسك في الجزر، وتاخد الفكرة العامة من فيديو، وتستخدم شكل النص وكلمات الربط`, R`تحل Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 على موضوع الكورس`],
-      time: "حوالي ٧ ساعات",
+      goal: [R`تعرض الـ [[du]] ([[Wollen wir uns duzen?]]) وترد على العرض، وتطلب من الموظف يناديك صح ([[Mein Nachname ist …]])`, R`تقول الحاجة دي عادية في بلدك ولا لأ ([[Das ist in meinem Land nicht normal.]])، وتقترح حل وتوافق أو ترفض ومعاك سبب`, R`تطلب تصحيح ومواد زيادة في الكورس، وتفهم شرح المدرس البسيط وإعلانات الكورس والامتحان`, R`تسأل عن الورق بلغة تانية، وتقول إن حد هيترجملك ([[Meine Tochter übersetzt für mich.]])`, R`تنقل لحد تاني معنى يافطة أو ميعاد أو سعر بالعربي أو الألماني (Mediation)، وتساعد صاحبك، وتهدّي موقف صعب`, R`تذاكر لوحدك بـ ٩ طرق: قاموس شخصي، وكروت تعبيرات، ونقل باليد، ومدقق، ورسم القاعدة، واكتشافها، وجمل حفظ، وحركة، وتمارين لزمايلك`, R`تفهم أكتر وإنت بتسمع وتقرا: تتوقع، وتمسك في الجزر، وتاخد الفكرة العامة من فيديو، وتستخدم شكل النص وكلمات الربط`, R`تحل Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 على موضوع الكورس`],
+      time: "حوالي ٨ ساعات",
       projects: [
         { lvl: 'صغير', t: R`قاموسك الشخصي`, what: R`اختار ٣ نصوص قريتها في الكورس ده (مثلًا المنتدى في درس الهوايات، والإعلانات في درس التلفزيون، وإعلانات الكورس في الوحدة دي). طلّع من كل نص ٥ كلمات **إنت محتاجها في حياتك**، واكتبهم في جدول: الكلمة، والأداة والجمع، وجملة من النص، والمعنى. وبعد يومين غطّي عمود المعنى وشوف فاكر كام.`,
           done: R`١٥ كلمة في جدول بـ ٤ أعمدة، والأسامي بأداتها وجمعها، وكل جملة منقولة صح من النص، ونتيجة المراجعة بعد يومين مكتوبة (فاكر كام من ١٥)`,
@@ -141,6 +141,26 @@ Am Abend lerne ich Deutsch. || الفعل في الخانة ٢ بعد Am Abend.
 ~~~
 
 **ليه كده:** جملة الحفظ مش لازم تبقى مشهورة، المهم إن **فيها القاعدة كاملة** وليها إيقاع يتقال بسهولة: القافية ([[um]]/[[dumm]]، [[zu]]/[[du]]) بتخلي الودن تكمّلها لوحدها. وفي الفصول هتلاقي نسخ تانية لنفس القوايم، وكلها شغالة. وجمل المثال بعد أسبوع هي الاختبار الحقيقي: الجملة الحفظ بتفكّرك بالقاعدة، والجملة المثال بتثبت إنك بتستخدمها.` },
+        { lvl: 'متوسط', t: R`الوسيط: بوستر وموقف عيادة`, what: R`اعمل مهمتين Mediation حقيقيين: (١) اختار بوستر أو إعلان فعالية ألماني (من الكورس أو أونلاين) واكتب نوتة قصيرة بالعربي لصاحبك فيها ٥ معلومات (إيه، وفين، وإمتى، وبكام، والتسجيل إزاي). (٢) اكتب حوار قصير (٨ سطور) إنت فيه وسيط لصاحبك اللي مش بيتكلم ألماني عند دكتور السنان: تقول اسمه وشكوته ومواعيده، وتهدّي التوتر لما تتلخبطوا.`,
+          done: R`نوتة عربية فيها ٥ معلومات صح من البوستر، وحوار ٨ سطور فيه بيانات صاحبك وطلب مساعدة في الصياغة وجملة تهدئة للموقف`,
+          sol: R`**(١) نوتة البوستر (مثال من إعلان محطة/نادي):**
+
+> **يوم الجيران في الحديقة:** السبت ١٧ مايو من الساعة ٢ الضهر لـ ٦ بالليل في بارك المدينة (مدخل الشارع الرئيسي). الدخول ببلاش، وكل واحد يجيب حاجة يشربها معاه. لو الجو مطّر، اللقاء في قاعة المدرسة.
+
+**(٢) حوار العيادة:**
+
+~~~de Assistentin=f Karim=m
+Assistentin: Zahnarztpraxis Dr. Beck, guten Tag! || عيادة الأسنان د. بيك، أهلًا!
+Karim: Guten Tag! Mein Freund heißt Rami. Er versteht leider kein Deutsch. Ich helfe ihm. || أهلًا! صاحبي اسمه رامي. للأسف مبيفهمش ألماني. أنا بساعده.
+Karim: Er hat starke Zahnschmerzen seit gestern. || عنده وجع شديد في سنانه من امبارح.
+Assistentin: Hat er eine Versichertenkarte? || معاه كارت التأمين؟
+Karim: Moment, ich frage ihn kurz. Wie heißt „Versichertenkarte“? Rami, gib mir bitte deine Karte! || لحظة، هسأله سريع… يعني إيه كارت التأمين؟ رامي، هات الكارت لو سمحت!
+Karim: Ja, hier ist seine Karte! || آه، اتفضلي الكارت بتاعه!
+Assistentin: Danke. Bitte warten Sie zehn Minuten im Wartezimmer. || شكرًا. استنّوا ١٠ دقايق في أوضة الانتظار.
+Karim: Alles gut, Rami! Wir warten nur zehn Minuten. || كله تمام يا رامي! هنستنى ١٠ دقايق بس.
+~~~
+
+**ليه كده:** في الـ Mediation مش بتترجم كل كلمة على البوستر: بتاخد المهم (إيه، فين، إمتى، بكام، والبديل لو مطّرت). وفي الحوار، إنت بتنقل بيانات صاحبك ([[Mein Freund heißt …]]، [[Er hat …]])، ولو وقفت مش عيب تطلب الكارت أو تتأكد معاه قدام الموظف، وتطمّنه بجملة قصيرة بالعربي.` },
       ],
       items: [
         {
@@ -1167,6 +1187,225 @@ f: Dort arbeitet sie in einem Krankenhaus.
             { t: "CEFR Companion Volume: Identifying cues and inferring (A1)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: Aushang", url: "https://www.dwds.de/wb/Aushang" },
             { t: "Easy German: Walk Through Our Neighborhood in Slow German", url: "https://www.youtube.com/watch?v=qSGUD9WYRwE" },
+          ],
+        },
+        {
+          cmd: "Kannst du das kurz übersetzen?",
+          title: "الوساطة والتواصل (Mediation): تنقل معلومة بين لغتين، وتساعد صاحبك، وتهدّي خلاف وتستفيد من كل اللغات",
+          pre: ["dea1/Wie sagt man das auf Deutsch?", "dea1/Ich verstehe das Wichtigste"],
+          desc: R`[[Kannst du das kurz übersetzen?]] و [[In dieser Situation helfe ich dir.]] و [[Alles gut? Wir finden eine Lösung.]]
+
+في الحياة اليومية في ألمانيا، كتير بتبقى الوسيط بين اتنين: تقرا يافطة أو بوستر أو رسالة بالألماني وتقول المهم لصاحبك بالعربي (**Mediation**)، أو تسمع ميعاد وسعر وتكتبهم في نوتة، أو تيجي مع صاحبك عند الدكتور وتنقل بياناته، أو تهدّي موقف متوتر بجملة بسيطة وتكمّل بالكلمات الدولية والإشارة لما الكلام يخلص منك.`,
+          teach: R`## الموقف
+
+سارة لسه واصلة ألمانيا ومش عارفة ألماني. كريم معاها في المحطة وبيرجعلها إعلان على الحيطة، وبعدين بيسأل الموظف عنها. (CEFR A1: Overall mediation و Mediating communication.)
+
+~~~de Sara=f Karim=m Mitarbeiter=m
+Sara: Karim, was steht da auf dem Schild? || يا كريم، إيه اللي مكتوب على اليافطة دي؟
+Karim: Moment: Der Zug nach Köln fährt heute nicht von Gleis drei, sondern von Gleis sieben! || لحظة: قطر كولونيا النهارده مش من رصيف ٣، ده من رصيف ٧!
+Sara: Gut, dass du gefragt hast! Kannst du mir das aufschreiben? || كويس إنك سألت! ممكن تكتبهولي؟
+Karim: Klar. Und ich frage noch den Mitarbeiter nach dem Ticket. || أكيد. وهسأل الموظف كمان على التذكرة.
+Karim: Entschuldigung! Meine Freundin versteht noch kein Deutsch. Kann sie dieses Ticket nehmen? || لو سمحت! صاحبتي لسه مش بتفهم ألماني. تقدر تاخد التذكرة دي؟
+Mitarbeiter: Ja, das Ticket ist heute gültig. Herzlich willkommen in Deutschland! || آه، التذكرة شغالة النهارده. أهلًا بيكم في ألمانيا!
+Karim: Vielen Dank! Schön, dass Sie so freundlich sind! || شكرًا جدًا! حلو إن حضرتك لطيف كده!
+~~~
+
+## ١. تنقل يافطة أو بوستر أو برنامج (من غير ترجمة حرفية)
+
+الـ **Mediation** مش إنك تترجم زي القاموس كلمة بكلمة. إنت بتفهم النص الألماني، وبعدين **بتوصّل المعلومة اللي صاحبك محتاجها** بالعربي بكلام بسيط. (CEFR A1: ينقل معلومة بسيطة متوقعة من يافطة أو بوستر أو برنامج، ويترجمها شفوي ترجمة تقريبية.)
+
+~~~read بوستر ويافطة: انقل لصاحبك
+Stadtfest am Samstag! || مهرجان المدينة يوم السبت!
+Wo: Marktplatz im Zentrum || فين: ميدان السوق في وسط البلد
+Wann: 14.00 bis 20.00 Uhr || إمتى: من ٢ الضهر لـ ٨ بالليل
+Musik, Essen und Spiele für Kinder. Eintritt frei! || مزيكا وأكل وألعاب للأطفال. الدخول ببلاش!
+? Wann beginnt das Fest? || المهرجان بيبدأ إمتى؟
+- um zehn Uhr
+- um vierzehn Uhr *
+- um zwanzig Uhr
+? Was kostet der Eintritt? || الدخول بكام؟
+- fünf Euro
+- zehn Euro
+- Es kostet nichts. *
+~~~
+
+| مكتوب قدامك بالألماني | تنقله لصاحبك بالعربي إزاي |
+|---|---|
+| [[Eintritt frei!]] | الدخول ببلاش |
+| [[Heute geschlossen wegen Krankheit.]] | مقفول النهارده عشان عيّان |
+| [[Bitte hier warten!]] | استنّى هنا |
+| [[Ausgang rechts, Toiletten im ersten Stock.]] | الخروج يمين، والحمامات في الدور الأول |
+| [[Programm: 18 Uhr Film, 20 Uhr Konzert.]] | الفيلم الساعة ٦، والحفلة الساعة ٨ |
+
+## ٢. تسمع مواعيد وأرقام وتنقلها (كلام وكتابة)
+
+لما تسمع رسالة بطيئة أو إعلان متكرر فيه أسامي ومواعيد وأسعار، خد المعلومة الأساسية **واكتبها** لصاحبك في نوتة أو قولها له بالعربي. (CEFR A1: ينقل مواعيد وأماكن بسيطة اتقالت، ويكتب أسامي وأرقام وأسعار ومعلومات سمعها لو الكلام بطيء ومتكرر.)
+
+~~~hear اسمع واكتب لصاحبك
+f: Guten Tag, hier ist die Praxis Dr. Weber. Ihr Termin ist am Donnerstag, den vierzehnten Mai, um zehn Uhr dreißig. Bitte bringen Sie Ihre Karte und fünfzehn Euro mit. Ich wiederhole: Donnerstag, vierzehnter Mai, zehn Uhr dreißig, fünfzehn Euro.
+? Wann ist der Termin? || الميعاد إمتى؟
+- am Dienstag um 10.30 Uhr
+- am Donnerstag, 14. Mai, um 10.30 Uhr *
+- am Freitag, 15. Mai, um 10.00 Uhr
+
+? Was muss man mitbringen? || تجيب إيه معاك؟
+- nur den Ausweis
+- die Karte und fünfzehn Euro *
+- fünfzig Euro
+~~~
+
+لو هتكتبها لصاحبك في نوتة سريعة:
+~~~text Notiz für meinen Freund
+Arzt: Dr. Weber
+Tag: Donnerstag, 12.05., 10:30 Uhr
+Mitbringen: Karte + 15 €
+~~~
+
+## ٣. تنقل بالقاموس، وتنقل نص مطبوع بإيدك صح
+
+- **بالقاموس (على الموبايل أو ورق):** تقدر تقرا جملة بسيطة في موضوع يومي وتكتب معناها بلغة تانية، بس دور على **الفعل والاسم الأساسي** مش كل حرف جر. مثلًا: [[Bitte schicken Sie uns das Formular bis Freitag.]] = «من فضلك ابعتلنا الاستمارة لحد الجمعة». (CEFR A1: ينقل بلغة تانية بالقاموس معنى جمل بسيطة في مواضيع يومية.)
+- **تنقل نص مطبوع بإيدك صح:** لما تنقل اسم شارع أو رقم تليفون أو كلمة ألماني من ورقة لاستمارة أو لموبايل، ركّز على ٤ حاجات: **الحرف الكبير** أول الاسم، و **[[ß]]** (زي [[Straße]]، متكتبهاش «B»)، والنقطتين على **[[ä / ö / ü]]** (زي [[Köln]]، [[Bäcker]]، [[Müller]])، و**رقم البيت بعد الشارع** ([[Lindenweg 5]]). (CEFR A1: ينقل كلمات ونصوص قصيرة مطبوعة بإيده.)
+
+## ٤. وسيط لصاحبك في موقف يومي
+
+لو صاحبك لسه مش بيتكلم ألماني وإنت معاه عند الدكتور أو في المحل أو المصلحة، تقدر تنقل بياناته البسيطة وطلباته، حتى لو صاحبك بيساعدك يطلّع الكارت أو يفكّرك بالتاريخ. (CEFR A1: ينقل بيانات حد ومعلومات بسيطة متوقعة، لو حد ساعده في الصياغة.)
+
+~~~de Karim=m Arzt=f
+Karim: Guten Tag! Das ist mein Freund Tarek. Er spricht noch kein Deutsch. || أهلًا! ده صاحبي طارق. هو لسه مش بيتكلم ألماني.
+Karim: Er hat seit zwei Tagen starke Kopfschmerzen. || عنده صداع شديد من يومين.
+Arzt: Wann ist er geboren? || اتولد إمتى؟
+Karim: Moment … Tarek, was ist dein Geburtsdatum? … Ach so, am vierten März neunzehnhundertfünfundneunzig. || لحظة… طارق، تاريخ ميلادك إيه؟ … آه، ٤ مارس ١٩٩٥.
+Arzt: Alles klar. Er soll viel trinken und zwei Tage im Bett bleiben. || تمام. المفروض يشرب كتير ويقعد يومين في السرير.
+~~~
+
+| موقف | تقول بالألماني |
+|---|---|
+| بتعرّف إنه محتاج مساعدة | [[Mein Freund spricht noch kein Deutsch. Ich helfe ihm.]] |
+| بتنقل بياناته | [[Er heißt … Er wohnt in … Er ist … Jahre alt.]] |
+| بتنقل مشكلته أو طلبه | [[Er hat Schmerzen.]] / [[Sie möchte ein Konto eröffnen.]] |
+| بتسأل صاحبك لحظة | [[Moment, ich frage ihn kurz.]] |
+
+## ٥. الترحيب بين ثقافتين، والاهتمام، وتهدئة موقف صعب
+
+اللغة مش قواعد بس: إزاي تخلّي القعدة مريحة للناس وتبيّن اهتمامك وتعدّي أي سوء تفاهم بسيط:
+
+| الهدف (CEFR A1) | جمل جاهزة وحركة بسيطة |
+|---|---|
+| **تسهّل التعارف بين ثقافتين** (ترحيب واهتمام) | [[Herzlich willkommen!]]، [[Schön, dass Sie da sind.]]، [[Wie heißt das in Ihrem Land?]]، [[Bei uns macht man das so.]] |
+| **تبيّن اهتمامك بفكرة حد** (كلمات وإشارات) | [[Interessant!]]، [[Wirklich?]]، [[Super!]]، [[Aha!]]، [[Das gefällt mir!]] (مع ابتسامة وهزّ راس) |
+| **تلاحظ خلاف أو حد متضايق وتهدّي الجو** | [[Alles gut?]]، [[Geht es Ihnen gut?]]، [[Ich verstehe Sie.]]، [[Kein Problem.]]، [[Moment, wir finden eine Lösung.]] |
+
+~~~de Lena=f Mona=f Gespräch zwischen Nachbarn
+Lena: Hallo Mona! Herzlich willkommen in unserem Haus! Schön, dass Sie da sind. || أهلًا منى! نوّرتي عمارتنا! حلو إنك موجودة.
+Mona: Vielen Dank, Lena! In unserem Land trinken wir oft Tee zusammen. Möchten Sie einen Tee? || شكرًا جدًا يا لينا! في بلدنا بنشرب شاي مع بعض كتير. تحبي تشربي شاي؟
+Lena: Oh, wirklich? Sehr gern! Das ist interessant! || أوه، بجد؟ أكيد! ده حاجة حلوة ومثيرة للاهتمام!
+Mona: Alles gut? Sie sehen ein bisschen müde aus. || كله تمام؟ شكلك تعبانة شوية.
+Lena: Ja, danke. Heute hatte ich viel Arbeit, aber kein Problem! || آه، شكرًا. النهارده كان عندي شغل كتير، بس مفيش مشكلة!
+~~~
+
+## ٦. لما الكلام يخلص: كل اللغات بتساعدك
+
+في موقف حقيقي مع حد متعاون (في سفر أو محل أو محطة)، لو الكلمة الألماني راحت منك، متسكتش: ادمج كلمة ألماني بسيطة + كلمة إنجليزي أو دولية معروفة (زي [[Problem]]، [[Hotel]]، [[Ticket]]، [[Information]]، [[Sorry]]، [[OK]]، [[Stopp]]، [[Taxi]]) + إشارة بإيدك أو تشاور على الموبايل أو ترسم على ورقة. (CEFR A1: يستخدم كلمات من لغات مختلفة عشان يخلّص حاجة بسيطة جدًا مع حد متعاون.)
+
+~~~de
+Sorry, Problem! Mein Ticket … Stopp, nicht gut! || معلش، مشكلة! التذكرة بتاعتي… لحظة، مش شغالة!
+Sorry, Information bitte: Bus Nummer zehn? || معلش، استعلامات لو سمحت: أتوبيس رقم ١٠؟
+~~~
+
+## الكلمات
+
+~~~words الوساطة والتواصل
+die Situation, die Situationen | الموقف | In dieser Situation helfe ich dir.
+das Gespräch, die Gespräche | الحوار، المحادثة | Das Gespräch war sehr nett.
+übersetzen | يترجم | Kannst du das kurz übersetzen?
+die Lösung, die Lösungen | الحل | Wir finden zusammen eine Lösung.
+herzlich willkommen | أهلًا وسهلًا | Herzlich willkommen in Deutschland!
+froh | فرحان، مبسوط | Die Musik macht mich froh.
+traurig | حزين | Das Buch ist ein bisschen traurig.
+spannend | مشوّق | Der Film ist sehr spannend.
+~~~
+
+## قول بصوتك
+
+~~~speak
+Kannst du das kurz übersetzen? || ممكن تترجم ده سريع؟
+Mein Freund versteht noch kein Deutsch. Ich helfe ihm. || صاحبي لسه مبيفهمش ألماني. أنا بساعده.
+Herzlich willkommen! Schön, dass Sie da sind. || أهلًا وسهلًا! حلو إن حضرتك موجود.
+Wirklich? Das ist sehr interessant! || بجد؟ ده مشوّق جدًا!
+Alles gut? Kein Problem, wir finden eine Lösung. || كله تمام؟ مفيش مشكلة، هنلاقي حل.
+~~~
+
+## إملا
+
+~~~dictate
+Kannst du das kurz übersetzen?
+f: Herzlich willkommen in Deutschland!
+In dieser Situation helfe ich dir.
+f: Wir finden zusammen eine Lösung.
+~~~`,
+          deep: {
+            why: R`إنت عايش أو بتسافر وسط ناس ولغات، ومش دايمًا بتستنى تبقى B2 عشان تساعد غيرك أو تفتح كلام. الـ CEFR في مستوى A1 بيطلب بالاسم الـ Mediation (تنقل يافطة أو ميعاد أو بيانات صاحبك)، والتعارف الثقافي، وإظهار الاهتمام، وتهدئة سوء التفاهم، والاستعانة بأي كلمة دولية متاحة وقت الحاجة.`,
+            how: R`اليافطة والبوستر: المعلومة الأساسية بس (إيه، فين، إمتى، بكام) بالعربي. السمع: اكتب الأرقام والمواعيد والأسامي. النقل بالإيد: راقب الحرف الكبير و [[ß]] و [[ä ö ü]]. الوساطة لصاحبك: [[Mein Freund heißt …]] + شكوته. التهدئة والتعارف: جمل قصيرة جاهزة زي [[Alles gut?]] و [[Herzlich willkommen!]].`,
+            when: R`مع صاحب أو قريب لسه مبيتكلمش ألماني، مع جيرانك، في السفر والمحطة، وفي أي موقف محتاج توصل معلومة بسرعة.`,
+            mistakes: R`- تحاول تترجم الجملة كلمة كلمة: انقل المعنى المهم بس.
+- تنقل عنوان ألماني بالإيد وتكتب [[ss]] بدل [[ß]] في اسم شارع أو تنسى النقطتين: انقل الحروف زي ما هي بالظبط.
+- تسكت تمامًا لو نسيت كلمة ألماني: استخدم كلمة دولية وإشارة وكمل كلامك.
+- في خلاف أو توتر تقعد تشرح كتير: جملة محفوظة هادية زي [[Kein Problem]] أو [[Ich verstehe Sie]] بتكفي في الأول.`
+          },
+          try: R`افتح أي إعلان أو جدول ألماني قصير، واقراه في ٢٠ ثانية، وبعدين قفله وقول لصاحبك (أو سجّل لنفسك) ٣ معلومات مهمة بالعربي. وبعدين انقل ٣ أسامي شوارع ألماني فيهم [[ß]] و [[ä/ö/ü]] على ورقة بإيدك وراجع كل حرف.`,
+          practice: [
+            { lvl: 'سريع', t: R`**ترجم شفوي لصاحبك (Mediation):** (١) «Kasse 2 geschlossen. Bitte an Kasse 1 zahlen.» (٢) «Schwimmbad: Kinder bis 6 Jahre frei, Erwachsene 4 Euro.» (٣) «Arztpraxis: heute erst ab 14 Uhr geöffnet.» قول كل واحدة بالعربي في سطر واحد.`,
+              done: R`التلاتة مفهومين صح بالعربي من غير ترجمة حرفية`,
+              sol: R`١. كاشير ٢ مقفول، روح ادفع في كاشير ١.
+٢. حمام السباحة: الأطفال لحد ٦ سنين ببلاش، والكبار بـ ٤ يورو.
+٣. عيادة الدكتور النهارده مش فاتحة غير من الساعة ٢ الضهر.
+
+**ليه:** في الـ Mediation المهم إن صاحبك يتصرف صح (يدفع فين، يدفع كام، ييجي إمتى)، مش تترجم كل كلمة.` },
+            { lvl: 'تطبيق', t: R`**انقل بالإيد وبالقاموس:** (١) انقل البيانات دي زي ما هي بالظبط من غير ولا غلطة حرف: [[Bäckerstraße 14, 50667 Köln — Frau Müller]]. (٢) استخدم القاموس (أو معرفتك) واكتب معنى الجملة دي بالعربي: «Bitte füllen Sie das Formular aus und unterschreiben Sie unten.»`,
+              done: R`النقل فيه [[ä]] و [[ß]] و [[ö]] و [[ü]] والحروف الكبيرة مظبوطين، وترجمة الجملة صح بالعربي`,
+              sol: R`١. النقل الصحيح: [[Bäckerstraße 14, 50667 Köln — Frau Müller]] (تأكد من النقطتين في [[ä]] و [[ö]] و [[ü]]، وحرف [[ß]] في [[straße]]، والحروف الكبيرة).
+٢. **المعنى بالعربي:** من فضلك املا الاستمارة وامضي تحت.
+
+**ليه:** [[ausfüllen]] = يملا (الجزء [[aus]] جه في الآخر)، و [[unterschreiben]] = يمضي، و [[unten]] = تحت. وفي النقل بالإيد غلطة حرف واحدة في اسم الشارع أو الشخص ممكن تضيّع الجواب.` },
+            { lvl: 'تطبيق', t: R`**وسيط لصاحبك:** إنت مع صاحبك Sami (بيشتكي من ودنه ومن إمبارح مش بينام) عند الدكتور. اكتب ٥ جمل بالألماني تنقل بيهم بياناته وشكوته، ولو وقفت تسأل صاحبك إزاي.`,
+              done: R`٥ جمل بالألماني فيهم الاسم، إنه مبيفهمش ألماني، الوجع، المدة ([[seit gestern]])، وجملة استفسار من صاحبك`,
+              sol: R`~~~de
+Guten Tag! Das ist mein Freund Sami. Er versteht leider kein Deutsch.
+Er hat starke Ohrenschmerzen, und er hat seit gestern schlecht geschlafen.
+Moment, ich frage ihn kurz nach seinem Geburtsdatum …
+Sami, wann bist du geboren?
+Er ist am zehnten Mai neunzehnhundertneunzig geboren.
+~~~
+
+**ليه:** إنت الوسيط: تبدأ بتوضيح الوضع للدكتور ([[Er versteht kein Deutsch]])، وبعدين الشكوى بـ [[hat]] و [[seit gestern]]، ولو احتجت معلومة بتقول [[Moment, ich frage ihn kurz]] وتاخدها من صاحبك وتنقلها.` },
+            { lvl: 'تطبيق', t: R`**رحّب، اهتم، وهدّي الموقف:** اختار الجملة المناسبة لكل موقف: (١) جارك الجديد لسه جاي من بلد تانية وعايز تفتح تعارف. (٢) زميلك بيحكيلك فكرة مشروع جديد وعايز تبيّن اهتمامك. (٣) اتنين في الشغل متعصبين شوية وعايز تهدّي الوضع بجملة بسيطة.`,
+              done: R`٣ جمل مناسبة بالظبط لكل موقف`,
+              sol: R`~~~de
+Herzlich willkommen! Schön, dass Sie da sind. Wie ist das in Ihrem Land?
+Wirklich? Das ist sehr interessant! Erzählen Sie mehr!
+Alles gut? Ich verstehe Sie. Moment, wir finden zusammen eine Lösung.
+~~~
+
+**ليه:** الأولى ترحيب بين ثقافتين وسؤال يفتح كلام. التانية كلمات اهتمام (مع ابتسامة وهزّ راس). التالتة تهدئة وتأكيد إنك فاهم وإن فيه حل.` },
+            { lvl: 'تحدي', t: R`**سماع ونقل + لما الكلام يخلص:** (١) اقرا الرسالة البطيئة دي واكتب نوتة إنجليزي أو عربي بالأسامي والأرقام والأسعار لصاحبك: «Hallo, hier ist Busreisen Nord. Die Fahrt nach Bremen am Samstag kostet achtzehn Euro. Abfahrt um neun Uhr am Bahnhof, Gleis vier. Ich wiederhole: Samstag, neun Uhr, achtzehn Euro.» (٢) تخيّل نسيت كلمة «تذكرة» و«مفقود» وإنت في المطار — هتتصرف إزاي مع موظف متعاون باستخدام كلمات من لغات تانية وإشارات؟`,
+              done: R`نوتة فيها اسم الشركة والمكان واليوم والساعة والرصيف والسعر، وجملة متعددة اللغات + إشارة توصل المعنى`,
+              sol: R`**(١) النوتة لصاحبك:**
+- الشركة: Busreisen Nord
+- الرحلة: لمدينة بريمن (Bremen) — يوم السبت الساعة ٩ الصبح
+- المكان: المحطة، رصيف ٤ (Gleis 4)
+- السعر: ١٨ يورو
+
+**(٢) لما الكلام يخلص:**
+~~~de
+Sorry, Entschuldigung! Passport? Ticket? Problem! Hilfe, bitte!
+~~~
+مع الإشارة لصورة التذكرة أو الشنطة على الموبايل أو شاور ناحية الكاونتر وقول رقم الرحلة ([[Flight LH 340]]). الموظف المتعاون هيفهم فورًا ويساعدك، وأحسن مليون مرة من إنك تسكت.` },
+          ],
+          ref: [
+            { t: "CEFR Companion Volume (2020): Mediation (Overall، Relaying specific information، Processing text، Translating، Pluricultural space، Intermediary، Delicate situations) و Plurilingual repertoire (A1)", url: "https://rm.coe.int/16809ea0d4" },
+            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (Verständnissicherung)، C (Konfliktbewältigung)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "DWDS: übersetzen", url: "https://www.dwds.de/wb/%C3%BCbersetzen" },
+            { t: "DWDS: Situation", url: "https://www.dwds.de/wb/Situation" },
           ],
         },
         {

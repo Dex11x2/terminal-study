@@ -71,7 +71,11 @@ for i, j in enumerate(todo):
     best, t0 = None, time.time()
     for n, kw in enumerate(TAKES):
         path = f'{tmp}/take{n}.wav'
-        wav = tts.generate(j['text'], language_id=lang, audio_prompt_path=refs[j['voice']], **kw)
+        try:
+            wav = tts.generate(j['text'], language_id=lang, audio_prompt_path=refs[j['voice']], **kw)
+        except Exception as e:
+            print('skipping take on error:', j['text'], repr(e), flush=True)
+            break
         torchaudio.save(path, wav.cpu(), tts.sr, encoding='PCM_S', bits_per_sample=16)
         segs, _ = whisper.transcribe(read16k(path), language=lang, beam_size=5)
         heard = ' '.join(s.text.strip() for s in segs)
@@ -81,8 +85,11 @@ for i, j in enumerate(todo):
             best = (sc, heard, n)
         if sc >= 0.9:
             break
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{tmp}/best.wav', '-ac', '1', '-b:a', '48k', '/w/' + j['out']], check=True)
-    r = {'out': j['out'], 'heard': best[1], 'score': round(best[0], 2), 'take': best[2], 'sec': round(time.time() - t0, 1)}
+    if best is None:
+        r = {'out': j['out'], 'heard': '', 'score': 0.0, 'take': -1, 'sec': round(time.time() - t0, 1)}
+    else:
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{tmp}/best.wav', '-ac', '1', '-b:a', '48k', '/w/' + j['out']], check=True)
+        r = {'out': j['out'], 'heard': best[1], 'score': round(best[0], 2), 'take': best[2], 'sec': round(time.time() - t0, 1)}
     out.append(r)
     if log:
         with open(log, 'a', encoding='utf-8') as f:

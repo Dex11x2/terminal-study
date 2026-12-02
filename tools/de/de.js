@@ -71,21 +71,37 @@ const numWord = w => {
 const norm = s => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim()
   .split(' ').map(w => { const n = numWord(w); return n === null ? w : String(n); }).join(' ');
 
-// the same score as tools/de/cb.py (keep the two alike): the share of the line's words whisper heard, minus the words it
-// heard that the line doesn't have (Chatterbox sometimes says a short word twice: «unmöglich, unmöglich»)
+// the same score as tools/de/cb.py, plus compound-split & gerne/gern normalization so valid splits aren't penalized
 const NUMW = /^(null|eins?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|\p{L}*zehn|\p{L}*zig|\p{L}*ßig|hundert|\p{L}*tausend\p{L}*|\p{L}*hundert\p{L}*|\d+)$/u;
 const ABBR = new Set(['cm', 'mm', 'm', 'km', 'kg', 'g', 'l', 'ml', 'qm', 'm²', 'ca', 'z', 'b']);
 const toks = s => (s || '').toLowerCase().replace(/'/g, '').match(/[\p{L}\p{N}_²]+/gu) || [];
-function score(text, heard) {
+const normTok = w => (w === 'gerne' ? 'gern' : w);
+function mergeCompounds(ws, refSet) {
+  const out = [];
+  for (let i = 0; i < ws.length; i++) {
+    if (i + 1 < ws.length && !refSet.has(ws[i]) && refSet.has(ws[i] + ws[i + 1])) {
+      out.push(ws[i] + ws[i + 1]);
+      i++;
+    } else out.push(ws[i]);
+  }
+  return out;
+}
+function scoreParts(text, heard) {
+  let wt = toks(text).map(normTok).filter(w => !NUMW.test(w));
+  let gt = toks(heard).map(normTok).filter(w => !NUMW.test(w) && !ABBR.has(w));
+  const wSet = new Set(wt), gSet = new Set(gt);
+  wt = mergeCompounds(wt, gSet);
+  gt = mergeCompounds(gt, wSet);
   const count = ws => ws.reduce((m, w) => m.set(w, (m.get(w) || 0) + 1), new Map());
-  const want = count(toks(text).filter(w => !NUMW.test(w))), got = count(toks(heard).filter(w => !NUMW.test(w) && !ABBR.has(w)));
-  const n = [...want.values()].reduce((a, b) => a + b, 0);
-  if (!n) return 1;
+  const want = count(wt), got = count(gt);
+  const n = wt.length;
+  if (!n) return { score: 1, hit: 0, extra: 0 };
   let hit = 0, extra = 0;
   for (const [w, c] of want) hit += Math.min(c, got.get(w) || 0);
   for (const [w, c] of got) extra += Math.max(0, c - (want.get(w) || 0));
-  return Math.max(0, Math.round((hit - extra) / n * 100) / 100);
+  return { score: Math.max(0, Math.round((hit - extra) / n * 100) / 100), hit, extra };
 }
+function score(text, heard) { return scoreParts(text, heard).score; }
 
 // Chatterbox repeats some short lines in all 3 takes («unfreundlich, unfreundlich»), where Piper says them cleanly. So a
 // Chatterbox file under 0.9 is made with Piper too, and the one whisper hears better stays (engine: "piper", and the
@@ -101,12 +117,14 @@ function piperFallback(idx) {
     { encoding: 'utf8', maxBuffer: 64 << 20, env: { ...process.env, MSYS_NO_PATHCONV: '1' }, stdio: ['ignore', 'pipe', 'ignore'] }));
   let n = 0;
   for (const p of res) {
-    const f = path.basename(p.out), r = idx[f], cbS = score(r.text, r.heard), piS = score(r.text, p.heard);
-    if (piS > cbS) {
+    const f = path.basename(p.out), r = idx[f];
+    const missing = !fs.existsSync(path.join(AUDIO, f));
+    const cb = scoreParts(r.text, r.heard), pi = scoreParts(r.text, p.heard);
+    if (missing || pi.score > cb.score || (pi.score === cb.score && pi.hit >= cb.hit && pi.extra < cb.extra)) {
       fs.copyFileSync(path.join(ROOT, p.out), path.join(AUDIO, f));
-      idx[f] = { text: r.text, voice: r.voice, heard: p.heard, score: piS, take: p.take, engine: 'piper', cb: { heard: r.heard, score: cbS } };
+      idx[f] = { text: r.text, voice: r.voice, heard: p.heard, score: pi.score, take: p.take, engine: 'piper', cb: { heard: r.heard, score: cb.score } };
       n++;
-      console.log(`  piper ${piS} > cb ${cbS}  «${r.text}»`);
+      console.log(`  piper ${pi.score} > cb ${cb.score}  «${r.text}»`);
     }
   }
   fs.rmSync(dir, { recursive: true, force: true });

@@ -862,6 +862,29 @@ links | شمال | Der Reis ist links.
 rechts | يمين | Die Eier sind rechts.
 ~~~
 
+## كلمات زيادة: السوق والكمية والربط
+
+في الشراء بتقول [[ein bisschen Käse]] (شوية جبنة، من غير أداة)، و [[viel]] (كتير) قصاد [[wenig]] (قليل). و [[jeder]] بتتغيّر حسب الاسم اللي بعدها ([[jeden Tag]] في الوقت، [[jede Woche]]). و [[einfach]] معناها «سهل» وكمان «رايح بس» في تذكرة القطر.
+
+~~~words السوق والكمية والربط
+verkaufen | يبيع | Der Markt verkauft frisches Obst.
+viel | كتير | Wir brauchen viel Wasser.
+wenig | قليل | Ich habe wenig Zeit.
+bisschen | شوية | Ich möchte ein bisschen Käse.
+sehr | جدًا | Das Essen ist sehr gut.
+voll | مليان | Der Supermarkt ist voll.
+nur | بس، فقط | Ich brauche nur ein Kilo.
+auch | كمان، برضه | Ich nehme auch ein Brot.
+oder | أو، ولا | Kaffee oder Tee?
+aber | بس، لكن | Der Fisch ist gut, aber teuer.
+so | كده، أوي | Das ist so lecker!
+sonst | وإلا، حاجة تانية | Sonst noch etwas?
+vielleicht | يمكن، ربما | Vielleicht kaufe ich auch Fisch.
+jeder, jede, jedes | كل (واحد) | Jeden Tag trinke ich Kaffee.
+einfach | بسيط، سهل، رايح بس | Das Rezept ist sehr einfach.
+verschieden | مختلف | Wir haben verschiedene Farben.
+~~~
+
 ## مقارنة بالعربي
 
 العربي عنده «مش» واحدة لكل حاجة («مش تفاحة»، «مش سخن»، «مش باكل»). الألماني عنده اتنين: [[kein]] قبل الاسم (زي «مفيش» و «ولا»)، و [[nicht]] لباقي الحاجات. وفكرة حلوة تفتكرها: [[kein]] = «[[k]] + [[ein]]»، يعني بيطلع بس مكان [[ein]].

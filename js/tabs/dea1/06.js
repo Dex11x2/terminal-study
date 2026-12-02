@@ -723,6 +723,13 @@ der Drucker, die Drucker | الطابعة | Der Drucker ist kaputt.
 drucken | يطبع | m: Ich drucke das Formular.
 anklicken | يدوس (بالماوس) | Klicken Sie das Bild an.
 automatisch | أوتوماتيك | Die Tür öffnet automatisch.
+der Anruf, die Anrufe | المكالمة | Vielen Dank für Ihren Anruf.
+telefonieren | يتكلم في التليفون | Ich telefoniere mit dem Chef.
+besetzt | مشغول (الخط أو الترابيزة) | Die Leitung ist leider besetzt.
+weg sein | مش موجود، مشي | Mein Kollege ist heute weg.
+sagen | يقول | Was hat der Chef gesagt?
+antworten | يجاوب، يرد | Bitte antworten Sie schnell.
+bitten | يطلب بأدب | Ich bitte Sie um Hilfe.
 ~~~
 
 ## قول بصوتك
@@ -1227,6 +1234,17 @@ verstehen | يفهم | Hast du das verstanden?
 fragen | يسأل | Ich habe den Chef gefragt.
 passieren | يحصل | Was ist passiert?
 schlafen | ينام | Ich habe gut geschlafen.
+~~~
+
+## كلمات زيادة: أفعال ومواقف في الشغل
+
+[[machen]] (يعمل، يصنع) و [[tun]] (يفعل): المعنى قريب، بس [[machen]] أوسع بكتير؛ و [[tun]] بتسمعها في جمل جاهزة زي [[Was kann ich für Sie tun?]] (أقدر أساعدك إزاي؟) و [[Es tut mir leid]] (آسف).
+
+~~~words أفعال ومواقف في الشغل
+machen | يعمل | Was machst du heute?
+tun | يفعل، يعمل | Was kann ich für Sie tun?
+das Problem, die Probleme | المشكلة | Kein Problem!
+wichtig | مهم | Der Termin ist sehr wichtig.
 ~~~
 
 ## قول بصوتك

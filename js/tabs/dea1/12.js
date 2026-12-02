@@ -1437,6 +1437,14 @@ Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
 ~~~
 
 **ليه كده:** نفس شكل القايمة اللي في الدرس: المكان والساعة في العنوان، والخامات ([[Regalbretter]] = ألواح الرفوف، و [[Dübel]] = الخوابير) بالكميات و [[je 80 cm]] = كل لوح ٨٠ سم. و [[1 Packung Schrauben]] من غير [[von]]. وفين كل حاجة عشان زميلك ميدوّرش. والأمان بالمصدر في الآخر ([[tragen]]، [[ausschalten]]، [[ziehen]]). و [[zuerst]] للخطوة الأولى، وهنا خطوة أمان مهمة: متخرّمش الحيطة على سلك كهربا.` },
+            { lvl: 'تطبيق', t: R`**انقل لزميلك (Mediation):** زميل جديد مبيعرفش ألماني شايف الورقة دي في المخزن: «Lager 2: Zutritt nur mit Helm und Sicherheitsschuhen! Paletten max. 2 Meter hoch stapeln. Gabelstapler nach Gebrauch sofort ausschalten und Schlüssel beim Meister abgeben.» انقلّه المهم بالعربي في ٤ نقط بسيطة.`,
+              done: R`٤ نقط بالعربي صح: اللبس المطلوب، وحد ارتفاع الرص، وقفل الكلارك، والمفتاح يتسلّم فين`,
+              sol: R`١. **الدخول بالخوذة وجزمة الأمان بس** ([[nur mit Helm und Sicherheitsschuhen]]).
+٢. **الطبالي (البالتات) متترصّش أعلى من مترين** ([[max. 2 Meter]]).
+٣. **بعد ما تخلّص شغل بالكلارك اقفله على طول** ([[nach Gebrauch sofort ausschalten]]).
+٤. **سلّم المفتاح للمعلّم** ([[Schlüssel beim Meister abgeben]]).
+
+**ليه:** زميلك مش محتاج ترجمة حرفية، محتاج يعرف **يعمل إيه ومتعملش إيه** عشان ميقعش في غلطة أمان.` },
           ],
           ref: [
             { t: "Rahmencurriculum für Integrationskurse: 2.1 (Arbeitsanweisungen، Sicherheit)، 2.2 (Dokumentation)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
