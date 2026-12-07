@@ -188,7 +188,10 @@ function deStop(){ if (deAudio){ deAudio.pause(); deAudio = null; } if (deBtn){ 
 function deSay(de, v, slow, btn){
   deStop();
   return new Promise(done => {
-    const rate = slow ? 0.7 : 1, file = deFile(de, v);
+    const hash = deHash((v || 'm')+'|'+deSpeech(de));
+    const hasSlow = slow && typeof DE_SLOW !== 'undefined' && DE_SLOW.has(hash);
+    const rate = slow && !hasSlow ? 0.7 : 1;
+    const file = hasSlow ? 'audio/de/slow/'+hash+'.mp3' : 'audio/de/'+hash+'.mp3';
     const urls = location.protocol === 'file:' ? [DE_PAGES+file] : [file, DE_PAGES+file];
     const speak = () => {
       // the last resort: the browser's own German voice (offline, no file). Not the course's voice, but better than silence
