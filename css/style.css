@@ -1706,3 +1706,21 @@ body.rail-min .rail .rl button{justify-content:center;padding:5px 0}
 @media (max-width:520px){.sw-sec .sw[data-s] .top>span.sw-art:not(.sw-ic):not(.pg){width:64px;height:42px;border-radius:10px}}
 @media (min-width:521px){.sw-sec .switch{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}}
 .sw-sec .sw[data-s] .top b{overflow-wrap:anywhere}
+/* the lesson screen in the same look as the home and the course map: chunky cards, the course drawing on the start screen */
+.lp-step{border:0;box-shadow:0 0 0 1.5px var(--lp-line),0 5px 0 var(--lp-line)}
+.lp-step>hr:last-child,.lp-step>hr:first-child{display:none}
+.lp-intro{background:var(--lp-card);overflow:hidden}
+.lp-intro .lp-art{display:block;height:132px;margin:-28px -22px 18px;background:color-mix(in srgb,var(--cc) 13%,var(--surface));color:var(--cc);border-bottom:1.5px solid var(--lp-line)}
+.lp-intro .lp-art svg{display:block;width:100%;height:100%}
+.lp-plan li{background:var(--lp-card);box-shadow:0 0 0 1.5px var(--lp-line),0 3px 0 var(--lp-line);border-radius:14px;padding:9px 10px}
+.lp-plan ol{gap:10px 8px}
+.lp-pi{box-shadow:0 2px 0 color-mix(in srgb,var(--k,#475569) 60%,#000)}
+@media (min-width:1000px){
+  .lp-side{border:0;box-shadow:0 0 0 1.5px var(--lp-line),0 5px 0 var(--lp-line);margin-bottom:8px}
+  .lp-intro .lp-art{height:150px;margin:-30px -34px 20px}
+}
+.lp-side li.on button{box-shadow:none;border-radius:12px;background:color-mix(in srgb,var(--u) 14%,var(--lp-card))}
+.lp-side li.on .lp-pi{opacity:1;filter:none}
+.lp-intro:has(.lp-art) .lp-emb{display:none!important}
+.lp-intro{padding-top:28px!important}
+@media (min-width:1000px){.lp-intro{padding-top:30px!important}}

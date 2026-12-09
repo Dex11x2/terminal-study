@@ -167,6 +167,8 @@ function lpBuild(){
   if (head && !head.querySelector('.lnum')) head.insertAdjacentHTML('afterbegin', '<span class="lnum">الدرس '+AR(idx + 1)+' من '+AR(cat.items.length)+'</span>');
   const teach = art.querySelector(':scope > details.teach');
   const intro = mk('intro', '', [...pick('.cmd-h, .skills, .pre, .nm, .desc')]);
+  // the course's own drawing opens the lesson, as it opens the course
+  if (LP_ART[shell]) intro.insertAdjacentHTML('afterbegin', '<span class="lp-art" aria-hidden="true"><svg viewBox="0 0 240 150" style="direction:ltr">'+LP_ART[shell]+'</svg></span>');
   // 2. the teach, one ## section a step (the text before the first ## joins the first step)
   const parts = [];
   if (teach) [...teach.children].forEach(n => {
