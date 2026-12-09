@@ -3,7 +3,7 @@ MORE("dea1", [
       t: "الامتحانات التجريبية (Modelltests)",
       l: 3,
       pre: ["dea1/Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2", "dea1/Wie sagt man das auf Deutsch?"],
-      n: R`٥ امتحانات كاملة: ٣ بنفس شكل Goethe-Zertifikat A1 (Start Deutsch 1): **Hören** (١٥ سؤال، حوالي ٢٠ دقيقة)، و **Lesen** (١٥ سؤال، حوالي ٢٥ دقيقة)، و **Schreiben** (جزئين، حوالي ٢٠ دقيقة)، و **Sprechen** (٣ أجزاء، حوالي ١٥ دقيقة). المواضيع من الوحدات التسعة كلها، والأسامي والأماكن متخيّلة. حل كل امتحان مرة واحدة بالوقت ومن غير ما تبص على النص، وبعدين احسب درجتك بالجدول اللي في آخره، وارجع للدروس اللي غلطت فيها. والامتحان التالت فيه كمان الأجزاء اللي بتختلف في ÖSD و telc. وبعدهم امتحانين كاملين بشكل **ÖSD Zertifikat A1** (بقواعد نجاحه: حد أدنى لكل جزء) و **telc Deutsch A1 für Zuwanderer** (Sprachbausteine و «اسمع ورد»، والنجاح ٦٠ من ١٠٠).`,
+      n: R`أول درس ملخص القواعد كلها في جداول (Grammatik auf einen Blick)، وبعده ٥ امتحانات كاملة: ٣ بنفس شكل Goethe-Zertifikat A1 (Start Deutsch 1): **Hören** (١٥ سؤال، حوالي ٢٠ دقيقة)، و **Lesen** (١٥ سؤال، حوالي ٢٥ دقيقة)، و **Schreiben** (جزئين، حوالي ٢٠ دقيقة)، و **Sprechen** (٣ أجزاء، حوالي ١٥ دقيقة). المواضيع من الوحدات التسعة كلها، والأسامي والأماكن متخيّلة. حل كل امتحان مرة واحدة بالوقت ومن غير ما تبص على النص، وبعدين احسب درجتك بالجدول اللي في آخره، وارجع للدروس اللي غلطت فيها. والامتحان التالت فيه كمان الأجزاء اللي بتختلف في ÖSD و telc. وبعدهم امتحانين كاملين بشكل **ÖSD Zertifikat A1** (بقواعد نجاحه: حد أدنى لكل جزء) و **telc Deutsch A1 für Zuwanderer** (Sprachbausteine و «اسمع ورد»، والنجاح ٦٠ من ١٠٠).`,
       goal: [R`تحل امتحان A1 كامل بالوقت، من غير قاموس، وبنفس شكل الامتحان الرسمي`, R`تحسب درجتك بنفس حساب Goethe (٧٥ للمكتوب و ٢٥ للكلام، والنجاح ٦٠)`, R`تعرف إنت ضعيف في أنهي جزء وترجع للدرس بتاعه`, R`تعرف الفرق بين Goethe و ÖSD و telc وتختار الامتحان اللي يناسبك`, R`تحل ÖSD كامل وتحسب درجتك بشروطه التلاتة (٣٨ من ٧٥، و ٦ قراية و ٦ سمع، و ٤ في الإيميل)`, R`تحل telc كامل وتحسب كل جزء بوزنه (١٠٠، والنجاح ٦٠)`],
       time: "حوالي ١٠ ساعات: ساعتين لكل امتحان مع التصحيح",
       projects: [
@@ -80,6 +80,370 @@ Karim Hassan
 **ليه كده:** شكل رسمي (Schreiben Teil 2 بالظبط). و [[freie Plätze]] = أماكن فاضية، و [[das Ergebnis]] = النتيجة. والمعلومات نفسها (السعر والمواعيد) بتفرق من بلد لبلد ومن مركز لمركز، فخدها من الموقع الرسمي بتاع المكان اللي هتمتحن فيه.` },
       ],
       items: [
+        {
+          cmd: "Grammatik auf einen Blick",
+          title: "القواعد كلها في مكان واحد: جداول A1 والدرس اللي اتشرحت فيه",
+          pre: ["dea1/Was hast du gestern gemacht?", "dea1/Wohin stellen wir das Sofa?"],
+          desc: R`كل قاعدة في منهج A1 في جدول واحد، ومعاها الدرس اللي اتشرحت فيه بالتفصيل: الأدوات في الحالات التلاتة، والضماير، والملكية، وتصريف الفعل والأفعال الناقصة، وترتيب الجملة، والماضي، والأمر، والحروف، وأدوات السؤال، والمقارنة.
+
+الكورس متقسّم بالمواقف (الأكل، والسكن، والشغل)، فكل قاعدة اتشرحت في الموقف بتاعها. هنا بتشوفهم جنب بعض قبل الامتحانات، وأي جدول مش واضح ترجع لدرسه.`,
+          teach: R`## إزاي تستخدم الصفحة دي
+
+- **قبل الامتحان التجريبي:** اقرا الجداول بسرعة، وكل جدول اسأل نفسك «أقدر أقول جملة بيه؟».
+- **بعد التصحيح:** كل غلطة ليها قسم هنا. لو غلطت في [[mit der Bus]]، روح لقسم «الأدوات»، ومنه للدرس اللي في سطر «اتشرحت في».
+- الجمل اللي بالصوت كلها من دروس الكورس، فإنت سامعها قبل كده.
+
+## ١. الأدوات في الحالات التلاتة
+
+السؤال الأول دايمًا: الكلمة **مذكر ولا مؤنث ولا محايد ولا جمع**؟ والتاني: هي **بتعمل** (Nominativ)، ولا **بيتعمل فيها** (Akkusativ)، ولا بعد حرف أو فعل بياخد **Dativ**؟
+
+**الأداة المعرّفة (the):**
+
+| | مذكر | مؤنث | محايد | جمع |
+|---|---|---|---|---|
+| **Nominativ** | [[der]] | [[die]] | [[das]] | [[die]] |
+| **Akkusativ** | **[[den]]** | [[die]] | [[das]] | [[die]] |
+| **Dativ** | **[[dem]]** | **[[der]]** | **[[dem]]** | **[[den]]** + n |
+
+**[[ein]] و [[kein]] و [[mein]]** (نفس النهايات بالظبط، والجمع من [[kein]] و [[mein]] بس لأن [[ein]] مالوش جمع):
+
+| | مذكر | مؤنث | محايد | جمع |
+|---|---|---|---|---|
+| **Nominativ** | [[ein]] | [[eine]] | [[ein]] | [[keine]] |
+| **Akkusativ** | **[[einen]]** | [[eine]] | [[ein]] | [[keine]] |
+| **Dativ** | **[[einem]]** | **[[einer]]** | **[[einem]]** | **[[keinen]]** + n |
+
+- **Akkusativ:** المذكر بس اللي بيتغيّر ([[der]] ← [[den]]، و [[ein]] ← [[einen]]). الباقي زي Nominativ.
+- **Dativ:** كله بيتغيّر. المذكر والمحايد [[dem]]/[[einem]]، والمؤنث [[der]]/[[einer]]، والجمع [[den]] والاسم بياخد **n** في الآخر ([[mit den Kindern]]).
+- [[kein]] و [[mein]] و [[dein]] و [[sein]] … كلهم بيتصرّفوا زي التاني: [[keinen Hunger]]، [[mit meinem Bruder]]، [[in meiner Küche]].
+
+~~~de
+Ich nehme den Käse. || هاخد الجبنة.
+Das Sofa steht im Wohnzimmer. || الكنبة في أوضة القعدة.
+Ich fahre mit dem Bus. || أنا راكب الأتوبيس.
+~~~
+
+**اتشرحت في:** Akkusativ و [[einen]] في «Ich möchte einen Kaffee»، و [[den]] و [[kein]] في «Wo finde ich Reis?»، و Dativ في «Das Sofa steht im Wohnzimmer» و «Ich fahre mit dem Bus». والجمع في «Hast du Geschwister?».
+
+## ٢. الضماير
+
+| | Nominativ | Akkusativ | Dativ |
+|---|---|---|---|
+| أنا | [[ich]] | [[mich]] | [[mir]] |
+| إنت | [[du]] | [[dich]] | [[dir]] |
+| هو | [[er]] | [[ihn]] | [[ihm]] |
+| هي | [[sie]] | [[sie]] | [[ihr]] |
+| هو/هي (لحاجة محايد) | [[es]] | [[es]] | [[ihm]] |
+| إحنا | [[wir]] | [[uns]] | [[uns]] |
+| إنتو | [[ihr]] | [[euch]] | [[euch]] |
+| هم | [[sie]] | [[sie]] | [[ihnen]] |
+| حضرتك | [[Sie]] | [[Sie]] | [[Ihnen]] |
+
+- الضمير بيمشي على **أداة الكلمة الألماني**، مش العربي: [[der Käse]] ← [[ihn]]، و [[die Milch]] ← [[sie]]، و [[das Brot]] ← [[es]].
+- **أفعال بتاخد Dativ** في A1: [[helfen]]، و [[danken]]، و [[gefallen]]، و [[gehören]]، و [[schmecken]]، و [[Es geht mir gut]]. و [[geben]] بياخد الاتنين: الشخص Dativ والحاجة Akkusativ.
+
+~~~de
+Kannst du mir helfen? || تقدر تساعدني؟
+f: Ich gebe ihm das Buch. || هدّيله الكتاب.
+~~~
+
+**اتشرحت في:** [[ihn]]/[[sie]]/[[es]] في «Wo finde ich Reis?»، و [[mir]]/[[dir]]/[[Ihnen]] في «Mir geht es nicht gut» و «Können Sie mir helfen?»، و [[gehören]] في «Gehört das Ihnen?».
+
+## ٣. الملكية (mein، dein …)
+
+| صاحب الحاجة | الملكية | مثال |
+|---|---|---|
+| [[ich]] | [[mein]] | [[mein Bruder]]، [[meine Mutter]] |
+| [[du]] | [[dein]] | [[dein Vater]] |
+| [[er]] / [[es]] | [[sein]] | [[sein Bruder]] |
+| [[sie]] (هي) | [[ihr]] | [[ihre Schwester]] |
+| [[wir]] | [[unser]] | [[unsere Tochter]] |
+| [[ihr]] (إنتو) | [[euer]] | [[euer Haus]]، [[eure Wohnung]] (الـ e التانية بتقع) |
+| [[sie]] (هم) | [[ihr]] | [[ihr Auto]] |
+| [[Sie]] | [[Ihr]] | [[Ihr Name]] |
+
+النهاية بتيجي من **الحاجة** مش من صاحبها: «أخوها» [[ihr Bruder]] (الأخ مذكر، فمن غير e)، و«أخته» [[seine Schwester]] (الأخت مؤنث، فبـ e)، مش [[sein Schwester]]. والنهايات نفسها هي نهايات [[ein]] في الجدول ١. ومع الأسامي: [[Annas Bruder]] (s من غير apostrophe).
+
+~~~de
+Das ist meine Mutter. || دي مامتي.
+f: Unsere Tochter geht in den Kindergarten. || بنتنا بتروح الحضانة.
+Das ist Annas Bruder. || ده أخو آنا.
+~~~
+
+**اتشرحت في:** «Das ist meine Mutter» و «Sein Bruder, ihre Schwester».
+
+## ٤. الفعل في المضارع
+
+| | [[machen]] | [[arbeiten]] | [[sein]] | [[haben]] |
+|---|---|---|---|---|
+| [[ich]] | [[mache]] | [[arbeite]] | [[bin]] | [[habe]] |
+| [[du]] | [[machst]] | [[arbeitest]] | [[bist]] | [[hast]] |
+| [[er]]/[[sie]]/[[es]] | [[macht]] | [[arbeitet]] | [[ist]] | [[hat]] |
+| [[wir]] | [[machen]] | [[arbeiten]] | [[sind]] | [[haben]] |
+| [[ihr]] | [[macht]] | [[arbeitet]] | [[seid]] | [[habt]] |
+| [[sie]]/[[Sie]] | [[machen]] | [[arbeiten]] | [[sind]] | [[haben]] |
+
+- لو الفعل بيخلص بـ t أو d ([[arbeiten]]، [[finden]]) بيزيد e قبل النهاية: [[du arbeitest]]، [[er findet]].
+- **أفعال بتغيّر حرف في [[du]] و [[er]] بس:** a ← ä ([[fahren]] ← [[fährt]]، [[schlafen]] ← [[schläft]])، و e ← i ([[sprechen]] ← [[spricht]]، [[essen]] ← [[isst]]، [[nehmen]] ← [[nimmt]]، [[geben]] ← [[gibt]])، و e ← ie ([[lesen]] ← [[liest]]، [[sehen]] ← [[sieht]]). و [[wissen]]: [[ich weiß]]، [[du weißt]]، [[er weiß]].
+- **الفعل اللي بيتقسم:** الحتة الأولى بتروح آخر الجملة: [[aufstehen]] ← [[Ich stehe um sieben Uhr auf]].
+
+~~~de
+Ich fahre nach Berlin. Du fährst nach Berlin. Er fährt nach Berlin. || أنا مسافر برلين. إنت مسافر برلين. هو مسافر برلين.
+Du sprichst sehr gut Deutsch! || إنت بتتكلم ألماني كويس جدًا!
+Ich stehe um sieben Uhr auf. || بصحى الساعة سبعة.
+~~~
+
+**اتشرحت في:** «Ich heiße …» (النهايات)، و «Ich komme aus …» ([[sprechen]])، و «Ich stehe um sieben Uhr auf» (الفعل اللي بيتقسم والأفعال اللي بتغيّر حرف).
+
+## ٥. الأفعال الناقصة (können، müssen …)
+
+| | [[können]] | [[müssen]] | [[dürfen]] | [[wollen]] | [[sollen]] | [[möchten]] |
+|---|---|---|---|---|---|---|
+| [[ich]] | [[kann]] | [[muss]] | [[darf]] | [[will]] | [[soll]] | [[möchte]] |
+| [[du]] | [[kannst]] | [[musst]] | [[darfst]] | [[willst]] | [[sollst]] | [[möchtest]] |
+| [[er]]/[[sie]]/[[es]] | [[kann]] | [[muss]] | [[darf]] | [[will]] | [[soll]] | [[möchte]] |
+| [[wir]]/[[sie]]/[[Sie]] | [[können]] | [[müssen]] | [[dürfen]] | [[wollen]] | [[sollen]] | [[möchten]] |
+| [[ihr]] | [[könnt]] | [[müsst]] | [[dürft]] | [[wollt]] | [[sollt]] | [[möchtet]] |
+
+- [[ich]] و [[er]] **نفس الشكل** ومن غير t: [[ich kann]]، [[er kann]].
+- الفعل التاني **في الآخر ومن غير تصريف**: [[Ich kann heute nicht kommen]].
+- المعنى: [[können]] يقدر، [[müssen]] لازم، [[dürfen]] مسموح، [[wollen]] عايز وناوي، [[sollen]] المفروض (حد تاني قال)، [[möchten]] نفسي (مؤدّب). وخلي بالك: [[muss nicht]] = مش لازم، و [[darf nicht]] = ممنوع.
+
+~~~de
+Ich kann heute nicht kommen. || مقدرش آجي النهارده.
+f: Ich muss heute arbeiten. || لازم أشتغل النهارده.
+~~~
+
+**اتشرحت في:** [[möchten]] في «Ich möchte einen Kaffee»، و [[können]] في «Ist die Wohnung noch frei?»، و [[müssen]] و [[dürfen]] في «Hier darf man nicht rauchen»، و [[wollen]] في «Ich will Ärztin werden»، و [[sollen]] في «Dreimal am Tag nach dem Essen».
+
+## ٦. ترتيب الجملة
+
+| المكان ١ | المكان ٢ (الفعل) | النص | الآخر |
+|---|---|---|---|
+| [[Ich]] | [[stehe]] | [[um sieben Uhr]] | [[auf.]] |
+| [[Am Montag]] | [[arbeite]] | [[ich.]] | |
+| [[Ich]] | [[kann]] | [[heute nicht]] | [[kommen.]] |
+| [[Ich]] | [[habe]] | [[gestern Pizza]] | [[gegessen.]] |
+
+- **الفعل المتصرّف في المكان التاني دايمًا.** لو بدأت بوقت أو مكان، الفاعل بييجي **بعد** الفعل: [[Am Montag arbeite ich]].
+- **الإطار (Satzklammer):** الحتة التانية في الآخر: حتة الفعل اللي بيتقسم، أو الفعل بعد [[können]] وأخواته، أو الـ Partizip في الماضي.
+- **السؤال:** بأداة سؤال، والفعل تاني ([[Wo wohnst du?]]). من غير أداة (آه أو لأ)، والفعل أول ([[Kommst du morgen?]]). والأمر الفعل أول برضه.
+- **الربط:** [[und]] و [[aber]] و [[oder]] و [[denn]] **براها** (المكان صفر)، فالجملة بعدها عادية: [[…, denn ich bin krank]]. و [[dann]] كلمة وقت، تاخد المكان الأول والفعل بعدها: [[Dann esse ich]].
+- **[[nicht]]:** في الآخر، إلا قبل صفة أو [[gern]] أو مكان أو الحتة اللي في الآخر.
+
+~~~de
+Am Montag arbeite ich. || يوم الاتنين بشتغل.
+Ich lerne Deutsch, denn ich möchte in Deutschland arbeiten. || بتعلّم ألماني، عشان عايز أشتغل في ألمانيا.
+Wo wohnst du? || ساكن فين؟
+~~~
+
+**اتشرحت في:** «Ich komme aus …» و «Am Montag um acht» (الفعل تاني)، و «Ist die Wohnung noch frei?» (الإطار)، و «Wie sagt man das auf Deutsch?» (الربط)، و «Wo finde ich Reis?» (مكان [[nicht]]).
+
+## ٧. الماضي
+
+**Perfekt** = [[haben]] أو [[sein]] في المكان التاني + الـ Partizip في الآخر.
+
+| النوع | الشكل | أمثلة |
+|---|---|---|
+| عادي | **ge…t** | [[machen]] ← [[gemacht]]، [[kaufen]] ← [[gekauft]]، [[arbeiten]] ← [[gearbeitet]] |
+| شاذ | **ge…en** (والحرف ساعات بيتغيّر) | [[essen]] ← [[gegessen]]، [[trinken]] ← [[getrunken]]، [[fahren]] ← [[gefahren]]، [[schlafen]] ← [[geschlafen]] |
+| بيتقسم | الـ ge **في النص** | [[einkaufen]] ← [[eingekauft]]، [[aufstehen]] ← [[aufgestanden]]، [[anrufen]] ← [[angerufen]] |
+| من غير ge | [[be-]] و [[ver-]] و [[-ieren]] | [[bezahlen]] ← [[bezahlt]]، [[verstehen]] ← [[verstanden]]، [[telefonieren]] ← [[telefoniert]] |
+
+- **[[sein]]** مع الحركة من مكان لمكان ([[fahren]]، [[gehen]]، [[kommen]]، [[fliegen]])، ومع [[aufstehen]] و [[bleiben]] و [[passieren]]. **[[haben]]** مع الباقي.
+- **[[sein]] و [[haben]] في الماضي** بيتقالوا بشكل أقصر: [[ich war]]، [[du warst]]، [[er war]]، [[wir waren]]، [[ihr wart]]، [[sie waren]]. و [[ich hatte]]، [[du hattest]]، [[er hatte]]، [[wir hatten]]، [[ihr hattet]]، [[sie hatten]].
+
+~~~de
+Was hast du gestern gemacht? || عملت إيه امبارح؟
+Ich bin nach Hause gefahren. || روّحت البيت.
+Ich war krank. || كنت عيان.
+Ich hatte keine Zeit. || مكانش عندي وقت.
+~~~
+
+**اتشرحت في:** «Was hast du gestern gemacht?»، و [[war]] و [[hatte]] في «Hast du am Samstag Zeit?».
+
+## ٨. الأمر
+
+| | [[Sie]] | [[du]] | [[ihr]] |
+|---|---|---|---|
+| [[kommen]] | [[Kommen Sie!]] | [[Komm!]] | [[Kommt!]] |
+| [[anrufen]] | [[Rufen Sie an!]] | [[Ruf an!]] | [[Ruft an!]] |
+| [[nehmen]] | [[Nehmen Sie!]] | [[Nimm!]] | [[Nehmt!]] |
+| [[sein]] | [[Seien Sie!]] | [[Sei!]] | [[Seid!]] |
+
+- [[du]]: شكل [[du]] من غير [[-st]] ومن غير [[du]] ([[du nimmst]] ← [[Nimm!]]). بس a ← ä بترجع: [[du fährst]] ← [[Fahr!]].
+- و [[bitte]] بتخلّي الأمر طلب مؤدّب: [[Rufen Sie bitte an!]].
+
+~~~de
+Rufen Sie bitte Frau Klein an! || كلّم مدام كلاين لو سمحت!
+Gib mir bitte das Salz! || ادّيني الملح لو سمحت!
+~~~
+
+**اتشرحت في:** «Rufen Sie bitte an!».
+
+## ٩. الحروف
+
+| الحالة | الحروف | أمثلة |
+|---|---|---|
+| **Akkusativ دايمًا** | [[für]]، [[ohne]] | [[für dich]]، [[ohne Zucker]]، [[für drei Wochen]] |
+| **Dativ دايمًا** | [[mit]]، [[nach]]، [[aus]]، [[bei]]، [[von]]، [[zu]]، [[seit]] | [[mit dem Bus]]، [[zum Bahnhof]]، [[bei der Arbeit]]، [[seit einem Jahr]] |
+| **الاتنين** | [[in]]، [[an]]، [[auf]]، [[vor]]، [[hinter]]، [[neben]]، [[über]]، [[unter]]، [[zwischen]] | [[Wo?]] ← Dativ: [[im Wohnzimmer]]. [[Wohin?]] ← Akkusativ: [[ins Wohnzimmer]] |
+
+**الاختصارات:** [[im]] = [[in dem]]، و [[ins]] = [[in das]]، و [[am]] = [[an dem]]، و [[zum]] = [[zu dem]]، و [[zur]] = [[zu der]]، و [[beim]] = [[bei dem]]، و [[vom]] = [[von dem]].
+
+**الوقت:**
+
+| | الحرف | مثال |
+|---|---|---|
+| الساعة | [[um]] | [[um acht Uhr]] |
+| اليوم وجزء اليوم والتاريخ | [[am]] | [[am Montag]]، [[am Abend]]، [[am ersten Mai]] |
+| الشهر والفصل | [[im]] | [[im Januar]]، [[im Sommer]] |
+| من … لـ | [[von … bis]] | [[von acht bis fünf]] |
+| ابتداءً من | [[ab]] | [[ab Montag]] |
+| من زمان ولسه | [[seit]] + Dativ | [[seit drei Tagen]] |
+| قبل وبعد | [[vor]] / [[nach]] + Dativ | [[vor dem Essen]]، [[nach dem Essen]] |
+| لمدة | [[für]] + Akkusativ | [[für zwei Wochen]] |
+
+~~~de
+Ich stelle die Vase auf den Tisch. || بحط الفازة على الترابيزة.
+Wohin gehst du? Ins Kino. || رايح فين؟ السينما.
+~~~
+
+**اتشرحت في:** «Am Montag um acht» و «Im Januar, im Sommer» (الوقت)، و «Das Sofa steht im Wohnzimmer» و «Wohin stellen wir das Sofa?» (المكان)، و «Wie komme ich zum Bahnhof?» و «Ich fahre mit dem Bus» و «Wohin gehst du? Ins Kino»، و «Seit wann haben Sie das?» و «Dreimal am Tag nach dem Essen».
+
+## ١٠. أدوات السؤال
+
+| الأداة | المعنى | مثال |
+|---|---|---|
+| [[wer]] / [[wen]] / [[wem]] | مين (فاعل / مفعول / Dativ) | [[Wer ist das?]]، [[Wen besuchst du?]]، [[Wem gehört das?]] |
+| [[was]] | إيه | [[Was machst du?]] |
+| [[wo]] / [[wohin]] / [[woher]] | فين / لفين / منين | [[Woher kommst du?]] |
+| [[wann]] / [[wie lange]] / [[wie oft]] / [[seit wann]] | إمتى / قد إيه / كام مرة / من إمتى | [[Wie lange dauert das?]] |
+| [[wie]] / [[wie viel]] / [[wie viele]] | إزاي / كام (حاجة مبتتعدّش / بتتعد) | [[Wie viel kostet das?]]، [[Wie viele Kinder haben Sie?]] |
+| [[warum]] | ليه | [[Warum lernst du Deutsch?]] |
+| [[welcher]] / [[welche]] / [[welches]] | أنهي | [[Welche Sprachen sprechen Sie?]] |
+
+**اتشرحت في:** «Ich heiße …» و «Ich komme aus …» (أول الأسئلة)، و «Ich möchte mich anmelden» ([[wer]]/[[wen]]/[[wem]])، و «Ich würde gern ein Konto eröffnen» ([[welcher]]).
+
+## ١١. المقارنة
+
+| | أكتر | الأكتر |
+|---|---|---|
+| [[schnell]] | [[schneller]] | [[am schnellsten]] |
+| [[groß]] | [[größer]] | [[am größten]] |
+| [[gut]] | [[besser]] | [[am besten]] |
+| [[gern]] | [[lieber]] | [[am liebsten]] |
+| [[viel]] | [[mehr]] | [[am meisten]] |
+
+[[als]] لما مش زي بعض ([[schneller als der Bus]])، و [[wie]] لما زي بعض ([[so groß wie]]).
+
+~~~de
+Der Zug ist schneller als der Bus. || القطر أسرع من الأتوبيس.
+Ich trinke lieber Tee. || بفضّل الشاي.
+~~~
+
+**اتشرحت في:** «Ich esse gern Fisch» ([[lieber]])، و «Der Zug ist schneller als der Bus».
+
+## ١٢. الكلمة نفسها بتقولك أداتها
+
+| النهاية | الأداة | أمثلة |
+|---|---|---|
+| [[-ung]]، [[-heit]]، [[-keit]]، [[-in]] | [[die]] | [[die Wohnung]]، [[die Gesundheit]]، [[die Lehrerin]] |
+| [[-chen]] | [[das]] | [[das Brötchen]]، [[das Mädchen]] |
+| [[-er]] (الشخص اللي بيعمل) | [[der]] | [[der Lehrer]]، [[der Fahrer]] |
+| كلمة من كلمتين | أداة **الأخيرة** | [[das Haus]] + [[die Tür]] ← [[die Haustür]] |
+| الجمع | [[die]] دايمًا | [[die Kinder]]، [[die Äpfel]] |
+
+**اتشرحت في:** «Wohnen, die Wohnung, der Bewohner» و «Hast du Geschwister?» (الجمع).
+
+## الخلاصة: ٥ أسئلة قبل أي جملة
+
+1. الفعل في المكان التاني؟ والحتة التانية منه في الآخر؟
+2. الاسم ده أداته إيه (مذكر، مؤنث، محايد، جمع)؟
+3. هو فاعل، ولا مفعول، ولا بعد حرف أو فعل بياخد Dativ؟
+4. النفي: [[kein]] (اسم مع [[ein]] أو من غير أداة) ولا [[nicht]]؟ و [[nicht]] فين؟
+5. الماضي: [[haben]] ولا [[sein]]؟ والـ Partizip شكله إيه؟`,
+          deep: {
+            why: R`الكورس بيعلّم القاعدة في الموقف اللي بتحتاجها فيه، وده بيخليها تتفهم. بس قبل الامتحان محتاج تشوف الصورة كلها: إن [[dem]] في [[mit dem Bus]] هي نفسها [[dem]] في [[auf dem Tisch]]، وإن نهايات [[mein]] هي نهايات [[ein]]. والجدول الواحد بيوفّر عليك تدوّر في ١٢ وحدة.`,
+            how: R`كل قسم: جدول، وأهم ٢ أو ٣ ملاحظات، وجمل بالصوت سمعتها في الكورس، والدرس اللي القاعدة اتشرحت فيه بالتفصيل. القايمة بالظبط هي قواعد Goethe-Zertifikat A1 (Prüfungsziele، قايمة القواعد) مترتبة بالنوع.`,
+            when: R`قبل الامتحانات التجريبية، وبعد تصحيح كل امتحان (كل غلطة ترجّعك لقسم هنا)، وقبل الامتحان الحقيقي بيوم كمراجعة أخيرة.`,
+            mistakes: R`- تحفظ الجداول من غير جمل: الجدول بيفكّرك، والجمل هي اللي بتخليك تتكلم. قول جملة بكل سطر.
+- تراجع هنا بدل الدرس الأصلي لما القاعدة مش مفهومة أصلًا: الصفحة دي ملخص، والشرح نفسه في الدرس.
+- تفتكر Akkusativ بيغيّر كل الأدوات: المذكر بس ([[den]]، [[einen]]).
+- تختار الضمير بالعربي: «الجبنة» مؤنث، بس [[der Käse]] ← [[ihn]].`
+          },
+          try: R`غطّي الجدول ١ بإيدك واكتبه من دماغك (١٢ خانة)، وبعدين قارن. وبعدها قول بصوتك جملة واحدة لكل قسم من الـ ١٢.`,
+          practice: [
+            { lvl: 'سريع', t: R`**كمّل الأداة:** (١) Ich sehe ___ Mann. (٢) Ich fahre mit ___ U-Bahn. (٣) Das Buch liegt auf ___ Tisch. (٤) Ich lege das Buch auf ___ Tisch. (٥) Ich gebe ___ Kind einen Apfel. (٦) Ich habe ___ Bruder (ein). (٧) Wir wohnen in ___ Wohnung (ein). (٨) Ich spiele mit ___ Kindern.`,
+              done: R`التمانية صح، وعارف لكل واحدة الحالة وليه`,
+              sol: R`1. [[den Mann]]: [[sehen]] بياخد Akkusativ، و [[der Mann]] مذكر ← [[den]].
+2. [[mit der U-Bahn]]: [[mit]] دايمًا Dativ، و [[die U-Bahn]] مؤنث ← [[der]].
+3. [[auf dem Tisch]]: [[liegen]] = فين؟ ← Dativ، مذكر ← [[dem]].
+4. [[auf den Tisch]]: [[legen]] = لفين؟ ← Akkusativ، مذكر ← [[den]].
+5. [[dem Kind]]: اللي بياخد الحاجة في [[geben]] Dativ، و [[das Kind]] محايد ← [[dem]].
+6. [[einen Bruder]]: [[haben]] بياخد Akkusativ، مذكر ← [[einen]].
+7. [[in einer Wohnung]]: [[wohnen]] = فين؟ ← Dativ، مؤنث ← [[einer]].
+8. [[mit den Kindern]]: Dativ جمع ← [[den]]، والاسم بياخد n ([[Kinder]] ← [[Kindern]]).
+
+**الطريقة:** سؤالين بس: الكلمة أداتها إيه؟ والحالة إيه (الفعل أو الحرف اللي قبلها)؟ وبعدين الجدول ١.` },
+            { lvl: 'تطبيق', t: R`**صرّف:** (١) du / fahren (٢) er / lesen (٣) ihr / können (٤) ich / müssen (٥) du / nehmen (٦) er / arbeiten (٧) wir / sein (٨) Perfekt: ich / aufstehen (٩) Perfekt: er / kaufen (١٠) الأمر لـ du: nehmen`,
+              done: R`العشرة صح`,
+              sol: R`1. [[du fährst]]: a ← ä في [[du]] و [[er]].
+2. [[er liest]]: e ← ie.
+3. [[ihr könnt]]: [[ihr]] مع الأفعال الناقصة من غير تغيير الحرف ([[könnt]] مش [[kannt]]).
+4. [[ich muss]]: [[ich]] و [[er]] نفس الشكل ومن غير نهاية.
+5. [[du nimmst]]: e ← i، والـ h بتقع والـ m بتتكرر.
+6. [[er arbeitet]]: الفعل بيخلص بـ t، فبيزيد e.
+7. [[wir sind]].
+8. [[ich bin aufgestanden]]: [[aufstehen]] مع [[sein]]، والـ ge في النص.
+9. [[er hat gekauft]]: فعل عادي ← ge…t، مع [[haben]].
+10. [[Nimm!]]: [[du nimmst]] من غير [[du]] ومن غير [[-st]].` },
+            { lvl: 'تطبيق', t: R`**صحّح الغلط وقول القاعدة:** (١) Ich habe nicht Zeit. (٢) Kannst du mich helfen? (٣) Am Montag ich arbeite. (٤) Ich bin gestern Pizza gegessen. (٥) Ich fahre mit der Bus. (٦) Er fahrt nach Berlin. (٧) Ich nicht wohne in Berlin. (٨) Das ist mein Schwester. (٩) Ich gehe in der Küche. (١٠) Ich habe eingekauft gestern.`,
+              done: R`العشرة متصلحين، ولكل واحدة رقم القسم من الجداول`,
+              sol: R`1. [[Ich habe keine Zeit.]]: اسم من غير أداة ← [[kein]] (القسم ٦ والدرس «Wo finde ich Reis?»).
+2. [[Kannst du mir helfen?]]: [[helfen]] بياخد Dativ (القسم ٢).
+3. [[Am Montag arbeite ich.]]: الفعل في المكان التاني (القسم ٦).
+4. [[Ich habe gestern Pizza gegessen.]]: [[essen]] مش حركة ← [[haben]] (القسم ٧).
+5. [[Ich fahre mit dem Bus.]]: [[mit]] + Dativ، و [[der Bus]] مذكر ← [[dem]] (القسم ١).
+6. [[Er fährt nach Berlin.]]: a ← ä مع [[er]] (القسم ٤).
+7. [[Ich wohne nicht in Berlin.]]: الفعل تاني، و [[nicht]] قبل المكان (القسم ٦).
+8. [[Das ist meine Schwester.]]: [[die Schwester]] مؤنث ← [[meine]] (القسم ٣).
+9. [[Ich gehe in die Küche.]]: لفين؟ ← Akkusativ (القسم ٩).
+10. [[Ich habe gestern eingekauft.]]: الـ Partizip في الآخر (القسم ٦ و ٧).
+
+**ليه التمرين ده:** دي أشهر ١٠ غلطات في كتابة A1، وكل واحدة بتخصم في Schreiben. لو غلطت في واحدة، ارجع لدرسها من سطر «اتشرحت في».` },
+            { lvl: 'تحدي', t: R`**١٠ جمل، ١٠ قواعد:** اكتب نص عن امبارح والنهارده (١٠ جمل)، يكون فيه: [[war]] أو [[hatte]]، و Perfekt بـ [[sein]]، و Perfekt بـ [[haben]]، وفعل بيتقسم، و [[mit]] + Dativ، وضمير Dativ، وفعل ناقص، و [[denn]] أو [[aber]]، و [[nicht]] في مكانها، و [[lieber]] أو مقارنة بـ [[als]]، وأمر.`,
+              done: R`١٠ جمل، وجنب كل جملة القاعدة اللي فيها، والفعل في المكان التاني في كلهم`,
+              sol: R`**نسخة نموذجية:**
+
+~~~text Gestern und heute
+Gestern war ich sehr müde.
+Ich bin um sechs Uhr aufgestanden und habe Kaffee getrunken.
+Dann bin ich mit dem Bus zur Arbeit gefahren.
+Mein Chef hat mir eine E-Mail geschickt, aber ich habe sie nicht verstanden.
+Heute kann ich nicht arbeiten, denn mein Sohn ist krank.
+Ich muss mit ihm zum Arzt gehen.
+Kannst du mir helfen?
+Ich finde den Termin nicht.
+Morgen fahre ich lieber mit dem Fahrrad, denn das Fahrrad ist schneller als der Bus.
+Ruf mich bitte an!
+~~~
+
+**القواعد فيها:**
+- [[war]]: الجملة ١. Perfekt بـ [[sein]] وفعل بيتقسم: [[bin aufgestanden]] و [[bin gefahren]]. Perfekt بـ [[haben]]: [[habe getrunken]] و [[hat geschickt]].
+- [[mit dem Bus]] و [[mit ihm]] و [[zum Arzt]] و [[zur Arbeit]]: Dativ. و [[mir]]: ضمير Dativ.
+- [[kann … arbeiten]] و [[muss … gehen]]: الفعل التاني في الآخر.
+- [[aber]] و [[denn]]: الجملة بعدهم عادية.
+- [[nicht verstanden]]: [[nicht]] قبل الـ Partizip. و [[den Termin nicht]]: في الآخر بعد اسم معرّف.
+- [[lieber]] و [[schneller als]]. و [[Ruf … an!]]: أمر لـ [[du]] بفعل بيتقسم.
+- [[Dann bin ich …]]: [[dann]] خد المكان الأول، فالفعل بعده على طول.` },
+          ],
+          ref: [
+            { t: "Goethe-Zertifikat A1: Prüfungsziele und Testbeschreibung، قايمة القواعد (Grammatik)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortliste", url: "https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortliste_02.pdf" },
+            { t: "DWDS: Grammatik-Angaben bei den Wörtern (Genus, Plural, Perfekt)", url: "https://www.dwds.de/" },
+          ],
+        },
         {
           cmd: "Modelltest 1",
           title: "الامتحان التجريبي الأول: كامل بشكل Goethe A1",

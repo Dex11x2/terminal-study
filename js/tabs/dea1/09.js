@@ -1067,7 +1067,7 @@ Lea: Das heißt: ein Kreuz machen. Wir können zusammen lernen. Wir sehen uns na
 
 وده هدف بالاسم في منهج الاندماج: «يفهم التعليمات المكتوبة في ورق التمارين والامتحان». ودي نفس جمل Übungssatz 01.
 
-## denn: لأن
+## und و aber و oder و denn: تربط جملتين
 
 ~~~de
 Ich komme heute nicht, denn ich bin krank. || مش جاي النهارده، عشان أنا عيان.

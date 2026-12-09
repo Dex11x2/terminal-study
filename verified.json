@@ -5749,6 +5749,11 @@
   "date": "2026-11-22",
   "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
  },
+ "dea1|Grammatik auf einen Blick": {
+  "hash": "dad3269e99fc",
+  "date": "2026-12-09",
+  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
+ },
  "dea1|Hallo! Guten Tag!": {
   "hash": "88616919b358",
   "date": "2026-12-02",
@@ -6040,9 +6045,9 @@
   "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "21e6cb52b2d8",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "b144036a4a05",
+  "date": "2026-12-09",
+  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
  },
  "dea1|Wie sieht sie aus?": {
   "hash": "de219f2443df",
@@ -6055,9 +6060,9 @@
   "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "25221d68be30",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "51aecf226c13",
+  "date": "2026-12-09",
+  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
  },
  "dea1|Wohin gehst du? Ins Kino": {
   "hash": "8d9503dbb52c",

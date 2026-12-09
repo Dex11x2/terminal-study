@@ -686,7 +686,7 @@ Für hier, bitte.
         },
         {
           cmd: "Wo finde ich Reis?",
-          title: "في السوبرماركت: تسأل عن حاجة، و kein ولا nicht، و den",
+          title: "في السوبرماركت: تسأل عن حاجة، و kein ولا nicht ومكان nicht، و den",
           pre: ["dea1/Ich möchte einen Kaffee"],
           desc: R`في السوبرماركت هتسأل [[Wo finde ich Reis?]] (الرز فين؟)، وممكن تسمع [[Leider haben wir keinen Reis mehr]] (للأسف الرز خلص).
 
@@ -765,6 +765,36 @@ Der Kaffee ist nicht gut. || القهوة مش حلوة.
 ~~~
 
 السؤال اللي يفرّق: «لو الجملة إيجابية، كان فيه [[ein]] أو مفيش أداة قبل الاسم؟» لو آه: [[kein]]. لو لأ: [[nicht]].
+
+## nicht بتيجي فين في الجملة؟
+
+في العربي «مش» قبل الفعل على طول: «**مش** جاي». في الألماني [[nicht]] **مش** قبل الفعل. القاعدة كلها في جملتين:
+
+1. **لو بتنفي الجملة كلها:** [[nicht]] بتروح **آخر الجملة**، بعد الفاعل والفعل والوقت والحاجة المعرّفة ([[den Reis]]).
+2. **إلا لو فيه حاجة من دول، فـ [[nicht]] تيجي قبلها:** صفة، أو [[gern]]، أو مكان ([[in]] و [[nach]] و [[zu]] …)، أو الحتة التانية من الفعل اللي بتقف في الآخر.
+
+~~~de
+Ich komme heute nicht, denn ich bin krank. || مش جاي النهارده، عشان أنا عيان.
+f: Ich finde den Reis nicht. || مش لاقية الرز.
+Das Buch ist nicht teuer. || الكتاب مش غالي.
+Ich trinke nicht gern Kaffee. || مبحبش أشرب قهوة.
+Ich kann heute nicht kommen. || مقدرش آجي النهارده.
+Ich habe das nicht verstanden. || مفهمتش ده.
+Nicht am Freitag, sondern am Montag. || مش يوم الجمعة، لأ يوم الاتنين.
+~~~
+
+| فين | إمتى | مثال |
+|---|---|---|
+| **في الآخر** | الفعل لوحده، أو بعد وقت أو اسم بـ [[der/die/das]] | [[Ich koche nicht.]]، [[Ich komme heute nicht.]]، [[Ich finde den Reis nicht.]] |
+| **قبل الصفة** | [[sein]] + صفة | [[Das Buch ist nicht teuer.]] |
+| **قبل [[gern]]** (و [[oft]] و [[gut]] و [[so]]) | بتنفي «بحب» أو «كتير» | [[Ich trinke nicht gern Kaffee.]] |
+| **قبل المكان** | [[in]]، [[nach]]، [[zu]]، [[aus]] … | [[Ich wohne nicht in Berlin.]] |
+| **قبل الحتة اللي في الآخر** | فعل بيتقسم، أو فعل تاني (هتاخده في وحدة السكن والشغل) | [[Ich stehe nicht früh auf.]]، [[Ich kann heute nicht kommen.]]، [[Ich habe das nicht verstanden.]] |
+| **قبل الحتة اللي بتصححها** | ومعاها [[sondern]] = «لأ، ده …» | [[Nicht am Freitag, sondern am Montag.]] |
+
+- **الوقت قبل [[nicht]]:** [[Ich komme heute nicht]]، مش [[Ich komme nicht heute]]. ولو قلت [[nicht heute]] يبقى بتصحح اليوم بس: [[Ich komme nicht heute, sondern morgen]].
+- **اسم بـ [[der/die/das]] قبل [[nicht]]،** واسم بـ [[ein]] أو من غير أداة ياخد [[kein]] (الجدول اللي فوق).
+- لو مش متأكد: حط [[nicht]] في الآخر، وبعدين شوف فيه حاجة من الحاجات اللي في السطر ٢ ولا لأ، ولو فيه رجّعها قبلها.
 
 ## den: الأداة المعرّفة في الـ Akkusativ
 
@@ -946,7 +976,9 @@ Ich nehme den Käse.
 - [[Wir haben kein Fisch]]: [[der Fisch]] مذكر Akkusativ، فـ [[keinen Fisch]].
 - [[Ich nehme der Käse]]: الصح [[den Käse]].
 - [[Der Käse? Ich nehme sie]]: بتفكّر بالعربي («الجبنة» مؤنث). [[der Käse]] ← [[ihn]].
-- [[Der Kaffee ist kein heiß]]: الصفة بـ [[nicht]]: [[nicht heiß]].`
+- [[Der Kaffee ist kein heiß]]: الصفة بـ [[nicht]]: [[nicht heiß]].
+- [[Ich nicht komme heute]]: ترجمة حرفية لـ «أنا مش جاي». [[nicht]] مبتجيش قبل الفعل: [[Ich komme heute nicht]].
+- [[Ich komme nicht heute]] وإنت تقصد «مش جاي خالص»: كده بتصحح اليوم بس. الوقت قبل [[nicht]].`
           },
           try: R`افتح التلاجة أو الدولاب وقول ٣ حاجات موجودة ([[Ich habe noch …]]) و ٣ مش موجودة ([[Ich habe keinen/keine/kein …]]). وجرّب السمع والإملا.`,
           practice: [
@@ -973,6 +1005,16 @@ Wir trinken keinen Wein.
 ~~~
 
 **ليه:** (١) و (٦) اسم من غير أداة ← [[kein]] ([[die Zeit]] ← [[keine]]، و [[der Wein]] ← [[keinen]]). (٤) [[ein]] ← [[kein]]. (٢) نفي الفعل و [[gern]] ← [[nicht]] قبل [[gern]]. (٣) صفة ← [[nicht]]. (٥) [[den Fisch]] معرّف ← [[nicht]] في الآخر.` },
+            { lvl: 'تطبيق', t: R`**حط nicht في مكانها:** (١) Ich komme morgen. (٢) Die Wohnung ist groß. (٣) Ich spiele gern Fußball. (٤) Ich wohne in Köln. (٥) Ich stehe am Sonntag früh auf. (٦) Ich verstehe den Satz.`,
+              done: R`الستة صح، وعارف لكل جملة [[nicht]] راحت فين وليه`,
+              sol: R`1. [[Ich komme morgen nicht.]]: مفيش غير وقت، والوقت قبل [[nicht]]، فهي في الآخر.
+2. [[Die Wohnung ist nicht groß.]]: قبل الصفة.
+3. [[Ich spiele nicht gern Fußball.]]: قبل [[gern]]. ([[Fußball]] من غير أداة، بس هنا إنت بتنفي «بحب»، مش الكورة نفسها. لو قلت [[Ich spiele keinen Fußball]] يبقى «مبلعبش كورة خالص».)
+4. [[Ich wohne nicht in Köln.]]: قبل المكان.
+5. [[Ich stehe am Sonntag nicht früh auf.]]: [[auf]] في الآخر، و [[früh]] كلمة وصف، فـ [[nicht]] قبل [[früh]]. والوقت ([[am Sonntag]]) قبلها.
+6. [[Ich verstehe den Satz nicht.]]: [[den Satz]] معرّف، فـ [[nicht]] في الآخر.
+
+**الطريقة اللي حلّت الستة:** حطيت [[nicht]] في الآخر، وبعدين دوّرت على صفة أو [[gern]] أو مكان أو حتة فعل في الآخر، ولما لقيت رجّعتها قبلها.` },
             { lvl: 'تطبيق', t: R`**ihn ولا sie ولا es:** (١) Der Apfel ist rot. Ich esse ___. (٢) Die Milch ist alt. Ich trinke ___ nicht. (٣) Das Brot ist frisch. Ich kaufe ___. (٤) Wo ist der Kuli? Ich finde ___ nicht. (٥) Die Eier sind hier. Ich nehme ___.`,
               done: R`الخمسة صح، والضمير على أداة الكلمة الألماني`,
               sol: R`~~~de
