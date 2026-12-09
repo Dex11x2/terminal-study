@@ -1678,7 +1678,7 @@ body.rail-min .rl-tg svg{transform:scaleX(-1)}
 .rail .rl li[data-done] button::before{content:"✓";background:#16a34a;color:#fff}
 .rail .rl li[data-done] button::after{display:none}
 .rail .rl-back{border:0!important;border-radius:12px!important;justify-content:center;color:var(--muted)}
-@media (min-width:1150px){body.rail-min main.shell{grid-template-columns:58px minmax(0,1fr)!important}}
+@media (min-width:1150px){body.rail-min:not(.lp-on) main.shell{grid-template-columns:58px minmax(0,1fr)!important}}
 body.rail-min .rail-r .sticky{padding:8px 6px}
 body.rail-min .rl-h{margin:0 0 8px;justify-content:center}
 body.rail-min .rl-h h4,body.rail-min .rail .rl .rl-t,body.rail-min .rail .rl em,body.rail-min .rail .rl-back{display:none}
