@@ -13025,9 +13025,9 @@
   "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
  },
  "node|رفع ملف من غير مكتبة": {
-  "hash": "f12febc3b5aa",
-  "date": "2026-11-03",
-  "on": "drills/ladders/bank/new lessons: Node 24.22 Windows + node:22-slim, pinned packages; some CLI behaviour from docs"
+  "hash": "b824ba31f470",
+  "date": "2026-12-09",
+  "on": "windows pwsh node 24.22.1 + docker node:22-slim (ci x20, leftover.mjs)"
  },
  "node|سكربت Node كأداة": {
   "hash": "eee945d7590d",

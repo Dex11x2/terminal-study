@@ -3815,6 +3815,7 @@ async function* limited(stream, max) {
 }
 
 function reply(res, status, data) {
+  if (!res.req.complete) res.setHeader("connection", "close");
   res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(data));
 }
@@ -3857,11 +3858,12 @@ http.createServer(async (req, res) => {
             R`عدّاد البايتات اللي عدّت لحد دلوقتي.`,
             R`[[for await]] على الـ request: كل حتة بتوصل من الشبكة.`,
             R`بنزوّد حجم الحتة دي على العدّاد.`,
-            R`عدّى الحد؟ بنرمي error فيه [[status: 413]]. الـ error ده بيوصل لـ [[formData()]] فبترفض، والـ catch تحت بيرد 413، وبنبطّل نقرا باقي الملف.`,
+            R`عدّى الحد؟ بنرمي error فيه [[status: 413]]. الـ error ده بيوصل لـ [[formData()]] فبترفض، والـ catch تحت بيرد 413، وبنبطّل نقرا باقي الملف (وعشان كده [[reply]] بتقفل الاتصال).`,
             R`[[yield]] بيسلّم الحتة للي بيقرا (اللي هو الـ Request)، ومش بنحتفظ بيها إحنا.`,
             R`قفلة الـ loop.`,
             R`قفلة [[limited]].`,
             R`دالة الرد JSON بـ status معين، زي [[send]] في درس السيرفر.`,
+            R`لو بنرد قبل ما الـ body يخلص ([[res.req]] هو الـ request، و [[complete]] بتبقى [[false]] لحد ما آخر بايت يتقري)، بنقول للـ client «اقفل الاتصال ده». باقي الملف لسه جاي على نفس الاتصال، ولو اتساب مفتوح السيرفر هيقرا البايتات دي كأنها request جديد، والـ request الجاي من الـ client هيعلق. التفاصيل في الشرح (٤).`,
             R`الـ headers: JSON بـ UTF-8 عشان العنوان العربي ([[title]]) يوصل سليم.`,
             R`بنبعت الـ object كنص JSON ونقفل الرد.`,
             R`قفلة [[reply]].`,
@@ -3957,7 +3959,64 @@ curl -H "Transfer-Encoding: chunked" -F "file=@big.pdf" http://127.0.0.1:3997/up
 
 ---
 
-## ٤. client بـ Node: fetch و FormData
+## ٤. رديت قبل ما الملف يخلص؟ اقفل الاتصال
+
+الـ HTTP/1.1 بيعيد استخدام نفس الاتصال (keep-alive): [[fetch]] بيبعت الـ request الجاي على نفس الـ socket عشان يوفّر وقت فتح اتصال جديد. ولما [[limited]] بيرمي 413 في نص الملف، باقي البايتات **لسه في الطريق** على نفس الاتصال ده.
+
+الحكاية دي اتمسكت فعلًا: فحص الدرس الأوتوماتيك وقع مرة على macOS بـ [[TypeError: fetch failed]] وتحتها [[read ECONNRESET]] بعد ٦ ثواني، ولما اتعاد عدّى في 144ms. السكربت ده بيعيد اللي حصل بالظبط: ٤٠٠٠ بايت والحد ١٠٢٤، نص الملف يوصل، وبعد 100ms الباقي ومعاه request تاني على **نفس** الاتصال:
+
+~~~js leftover.mjs
+// leftover.mjs: رد 413 والـ body لسه بيوصل، وبعدين request تاني على نفس الاتصال
+import http from "node:http";
+import net from "node:net";
+const CLOSE = process.argv[2] === "close";
+async function* limited(stream, max) {
+  let size = 0;
+  for await (const chunk of stream) {
+    size += chunk.length;
+    if (size > max) throw Object.assign(new Error("file too large"), { status: 413 });
+    yield chunk;
+  }
+}
+const server = http.createServer(async (req, res) => {
+  try {
+    await new Request("http://local/", { method: "POST", headers: req.headers, body: limited(req, 1024), duplex: "half" }).formData();
+    res.statusCode = 201;
+  } catch (err) { res.statusCode = err.status ?? 400; }
+  if (CLOSE && !req.complete) res.setHeader("connection", "close");
+  res.end();
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const body = '--zzz\r\ncontent-disposition: form-data; name="file"; filename="a.png"\r\n\r\n' + "a".repeat(4000) + "\r\n--zzz--\r\n";
+const t0 = Date.now();
+let got = "";
+const sock = net.connect(server.address().port, "127.0.0.1");
+sock.on("data", (d) => (got += d));
+sock.on("close", () => {
+  console.log("statuses:", got.match(/HTTP\/1\.1 \d+/g).join(", "), "| closed after", Date.now() - t0, "ms");
+  server.close();
+});
+sock.write("POST / HTTP/1.1\r\nhost: x\r\ncontent-type: multipart/form-data; boundary=zzz\r\ncontent-length: " + body.length + "\r\n\r\n" + body.slice(0, 2000));
+setTimeout(() => sock.write(body.slice(2000) + "GET / HTTP/1.1\r\nhost: x\r\n\r\n"), 100);
+~~~
+
+~~~text الناتج (Node 24.22.1 ويندوز، و Node 22.23.5 في Docker نفس الشكل)
+$ node leftover.mjs
+statuses: HTTP/1.1 413, HTTP/1.1 400 | closed after 6131 ms
+$ node leftover.mjs close
+statuses: HTTP/1.1 413 | closed after 12 ms
+~~~
+
+- [[net.connect]] بدل [[fetch]] عشان نتحكم في كل بايت: نبعت نص الـ body، ونستنى، ونبعت الباقي والـ request التاني على نفس الـ socket. ده اللي بيحصل على runner بطيء أو شبكة بطيئة.
+- **من غير الإصلاح:** السيرفر رد 413، وبعدين قرا باقي الملف ([[aaaa...]]) على إنه **بداية request جديد**، فرد [[400]]. والـ [[GET]] بتاعنا عمره ما اترد عليه، والاتصال فضل معلّق لحد ما اتقفل بعد ~٦ ثواني. ده بالظبط الـ ٦ ثواني والـ [[ECONNRESET]] في الفحص.
+- **بالإصلاح:** [[connection: close]] مع الـ 413 بيقول للـ client «الاتصال ده خلص». السيرفر بيقفله بعد الرد، والـ client بيفتح اتصال جديد للـ request الجاي. 12ms.
+- [[req.complete]] بتبقى [[true]] بس لما آخر بايت من الـ body يتقري. عشان كده هي الشرط الصح، مش [[status === 413]]: الـ 201 والـ 422 قروا الـ body كله فاتصالهم بيفضل keep-alive، والـ 413 من [[limited]] أو من فحص [[content-length]] (اللي مقراش ولا بايت) بيتقفل.
+
+اتأكدت كمان بالـ client بتاع الفحص: الردود رجعت [[201/keep-alive 415/keep-alive 413/close 422/keep-alive]].
+
+---
+
+## ٥. client بـ Node: fetch و FormData
 
 ~~~js client.mjs
 import { readFile } from "node:fs/promises";
@@ -3979,7 +4038,7 @@ console.log(r.status, await r.text());
 
 ---
 
-## ٥. من الفورم في المتصفح
+## ٦. من الفورم في المتصفح
 
 ~~~html
 <form action="/upload" method="post" enctype="multipart/form-data">
@@ -3993,7 +4052,7 @@ console.log(r.status, await r.text());
 
 ---
 
-## ٦. لما الملفات تبقى كبيرة
+## ٧. لما الملفات تبقى كبيرة
 
 [[formData()]] بيحط الملف كله في الذاكرة. لـ ٢ MB ده تمام. لفيديوهات بالـ GB: يا إما parser بيكتب على الديسك وهو بيقرا (busboy، أو [[@fastify/multipart]])، يا إما الأحسن: الـ client يرفع **مباشرة** لـ S3 أو R2 بـ presigned URL، والسيرفر بتاعك ميشوفش البايتات أصلًا.
 
@@ -4002,6 +4061,7 @@ console.log(r.status, await r.text());
 | الخطر | الحماية هنا |
 |---|---|
 | ملف ضخم يملا الذاكرة | [[content-length]] للرفض السريع + [[limited]] للحد الحقيقي |
+| باقي ملف مرفوض يتقري كـ request جديد | [[connection: close]] لما [[req.complete]] بـ [[false]] |
 | ملف خطير باسم بريء | النوع من الـ magic bytes، مش [[file.type]] ولا الامتداد |
 | path traversal في الاسم | [[randomUUID()]] والامتداد الحقيقي |
 | الملف يتشغّل من السيرفر | [[uploads/]] برا الفولدر الـ static |`,
@@ -4010,6 +4070,7 @@ console.log(r.status, await r.text());
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** في الـ multipart اللي فوق، الـ boundary كام شرطة في أول كل جزء مقارنةً بالـ header؟ وآخر سطر فيه إيه زيادة؟`, done: R`الجزء بيبدأ بـ [[--]] + الـ boundary (يعني شرطتين زيادة عن اللي في الـ header)، وآخر سطر فيه [[--]] كمان في الآخر عشان يقول «خلصت».` },
             { lvl: 'سريع', t: R`**صلّح الكود البايظ:** client بيعمل [[fetch(url, { method: "POST", headers: { "content-type": "multipart/form-data" }, body: fd })]]. إيه اللي هيرجع؟ وليه؟`, done: R`السيرفر رد 400 [[bad multipart body]]: الـ header اللي كتبته مفيهوش boundary، فالـ parser مش عارف يقسم. الحل تشيل الـ header وتسيب fetch يعمله.` },
             { lvl: 'تطبيق', t: R`**محاكاة:** شيل [[limited]] وارجع لـ [[body: req]]، وابعت [[big.pdf]] (٣ MB) مرة عادي ومرة بـ [[-H "Transfer-Encoding: chunked"]].`, done: R`عادي: 413 من فحص [[content-length]]. chunked: 201 و [[size":3145737]] واتحفظ. وبعد ما رجّعت [[limited]] الاتنين 413.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** شغّل [[leftover.mjs]] اللي في الشرح (٤) مرة من غير [[close]] ومرة بيه. وبعدين غيّر الشرط لـ [[if (CLOSE && res.statusCode === 413)]] وجرّب. ليه [[req.complete]] أحسن من رقم الـ status؟`, done: R`من غير: [[413, 400]] والاتصال اتقفل بعد ~٦ ثواني. بـ [[close]]: [[413]] بس في ~12ms. شرط الـ 413 بينفع هنا، بس 415 بتاع [[content-type]] الغلط (اللي مقراش الـ body) هيسيب الاتصال مفتوح وفيه بايتات مقريتش، و [[req.complete]] بيغطي أي رد بدري مهما كان رقمه.` },
             { lvl: 'تطبيق', t: R`**ابني:** [[GET /files/:name]] بيرجّع الملف المرفوع: الاسم لازم يطابق [[/^[0-9a-f-]{36}\.(png|jpg|pdf)$/]]، والـ [[content-type]] من الامتداد، و [[x-content-type-options: nosniff]].`, done: R`الاسم اللي رجع من الرفع بيفتح الصورة في المتصفح، و [[/files/../server.mjs]] و [[/files/abc.png]] بيرجعوا 404 من غير ما يلمسوا الديسك.` },
             { lvl: 'تحدي', t: R`**ابني:** أكتر من ملف في نفس الفورم بـ [[form.getAll("file")]]: حد ٥ ملفات، وكل واحد بيتفحص نوعه لوحده، والرد array بنتيجة كل ملف (اتحفظ أو اترفض وليه).`, done: R`٣ ملفات (صورة و fake و pdf) رجّعوا ٣ نتايج: 2 اتحفظوا وواحد [[only png, jpg, pdf]]، و ٦ ملفات رجّعوا 422 من غير ما يتحفظ ولا واحد.` },
             { lvl: 'تحدي', t: R`**اكتب اختبار:** بـ [[node:test]] و [[listen(0)]] و [[fetch]] و [[FormData]]: ٥ اختبارات (صورة سليمة 201، و PHP باسم png 415، و ٤ KB مع حد 1 KB 413، و من غير ملف 422، و body بايظ 400)، ولازم الاختبار يتأكد إن [[uploads/]] فيه ملف واحد بس في الآخر.`, done: R`الخمسة بيعدّوا على ويندوز وفي [[node:22-slim]] (زي فحص الدرس الأوتوماتيك اللي طلّع [[codes 201 415 413 422 400]])، والفولدر فيه ملف واحد.` },
@@ -4018,7 +4079,7 @@ console.log(r.status, await r.text());
             why: R`رفع الملفات من أخطر الأماكن في أي تطبيق: ملف PHP أو HTML باسم صورة بيتشغّل من السيرفر أو بيعمل XSS، واسم [[../../]] بيكتب فوق ملفات السيرفر، وملف ٥ GB بيوقّعه. والمكتبات بتحل الـ parsing بس، القرارات الأمنية (الحجم والنوع والاسم والمكان) انت اللي بتاخدها في أي حالة.`,
             how: R`[[new Request(url, { body, duplex: "half" })]] في Node بيستخدم undici، وبيقبل أي async iterable كـ body. [[formData()]] بيقرا الـ body كله وبيدوّر على الـ boundary اللي في الـ [[content-type]]، ولكل جزء بيقرا الـ headers بتوعه: لو فيه [[filename]] يعمل [[File]] (Blob ليه [[name]] و [[type]] و [[size]])، ولو لأ يعمل string. ولما الـ generator بتاعنا يرمي error، undici بيوقف القراية ويرفض الـ promise بنفس الـ error، فالـ [[status]] بيوصل للـ catch. والـ magic bytes ثابتة في بداية كل صيغة (PNG: [[89 50 4E 47 0D 0A 1A 0A]]، و JPEG: [[FF D8 FF]]، و PDF: [[25 50 44 46]] يعني [[%PDF]]، و ZIP و DOCX: [[50 4B 03 04]]).`,
             when: R`صور البروفايل، والمستندات، وإيصالات الدفع، والـ CSV للاستيراد: أي ملف صغير لحد كام MB. ولما الملفات كبيرة أو كتير: presigned URL لـ S3 أو R2 والسيرفر بيدّي إذن بس، أو parser بيكتب على الديسك (busboy). وفي Express أو Fastify: multer أو [[@fastify/multipart]] بنفس قواعد الأمان.`,
-            mistakes: R`تثق في [[file.type]] أو الامتداد. وتحفظ بـ [[file.name]] ([[path.join(UPLOADS, "../../x")]] بيطلع برا الفولدر). وتعتمد على [[content-length]] لوحده (chunked بيعدّيه). وتحفظ في [[public/]] اللي بيتعرض static. وتكتب [[content-type]] بإيدك في الـ client. وتنسى [[enctype]] في الفورم. وتستخدم [[formData()]] لملفات بالـ GB فالذاكرة تخلص.`,
+            mistakes: R`تثق في [[file.type]] أو الامتداد. وتحفظ بـ [[file.name]] ([[path.join(UPLOADS, "../../x")]] بيطلع برا الفولدر). وتعتمد على [[content-length]] لوحده (chunked بيعدّيه). وتحفظ في [[public/]] اللي بيتعرض static. وتكتب [[content-type]] بإيدك في الـ client. وتنسى [[enctype]] في الفورم. وتستخدم [[formData()]] لملفات بالـ GB فالذاكرة تخلص. وترد 413 في نص الملف وتسيب الاتصال keep-alive: باقي الملف بيتقري كـ request جديد والـ request الجاي يعلق (اقفله لما [[req.complete]] بـ [[false]]).`,
           },
           sol: R`الحالات كلها في جدول الشرح. لما شلت [[limited]]، [[curl -H "Transfer-Encoding: chunked" -F "file=@big.pdf"]] رجّع [[size":3145737]] واتحفظ، ولما رجّعته رجّع [[{"error":"file too large"}]]. واسم [[../../evil.png]] اتحفظ بـ UUID، ومفيش أي ملف اتكتب برا [[uploads/]].`,
           solCode: R`// client.mjs: نفس الاختبار من Node
@@ -4042,7 +4103,10 @@ async function* limited(stream, max) {
   }
 }
 const server = http.createServer(async (req, res) => {
-  const reply = (s) => { res.writeHead(s); res.end(String(s)); };
+  const reply = (s) => {
+    if (!res.req.complete) res.setHeader("connection", "close");
+    res.writeHead(s); res.end(String(s));
+  };
   let form;
   try {
     form = await new Request("http://local/", { method: "POST", headers: req.headers, body: limited(req, MAX), duplex: "half" }).formData();
@@ -4061,11 +4125,13 @@ for (const blob of cases) {
   const fd = new FormData();
   fd.append("title", "test");
   if (blob) fd.append("file", blob, "x.png");
-  codes.push((await fetch(url, { method: "POST", body: fd })).status);
+  const r = await fetch(url, { method: "POST", body: fd });
+  codes.push(r.status);
+  if (r.status === 413) console.log("413 connection:", r.headers.get("connection"));
 }
 codes.push((await fetch(url, { method: "POST", headers: { "content-type": "multipart/form-data; boundary=zzz" }, body: "garbage" })).status);
 console.log("codes", codes.join(" "));
-server.close();`, expect: [R`codes 201 415 413 422 400`] },
+server.close();`, expect: [R`413 connection: close`, R`codes 201 415 413 422 400`] },
           ],
         }
       ]
