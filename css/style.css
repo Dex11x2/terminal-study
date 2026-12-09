@@ -1600,3 +1600,41 @@ body.lang .lp-steps-btn{background:var(--lp-ok);box-shadow:0 4px 0 #0f7a37}
 .lp-sh h3,.lp-intro .cmd-h>*{overflow-wrap:anywhere;max-width:100%}
 .lp-plan ol{grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr))}
 .lp-plan li,.lp-side button>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* ----- home, second pass (owner: «مكس بين دولينجو والكورسات الاحترافية», coloured drawings, less crowded) -----
+   path cards: a white card, a soft panel in the course's colour with a coloured drawing of the thing itself (LP_ART in steps.js),
+   then the name and two lines. reference courses: one compact row each (sign, name, count). */
+.road .sw[data-s]{background:var(--surface);border-radius:22px;overflow:hidden;box-shadow:0 0 0 1.5px var(--line),0 5px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.road .sw[data-s]:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--cc),0 7px 0 var(--cc)}
+.road .sw[data-s] .top{display:block!important;background:none!important;color:var(--ink)!important;padding:0!important;min-height:0!important}
+.road .sw-art{display:block;height:150px;background:color-mix(in srgb,var(--cc) 13%,var(--surface));color:var(--cc)}
+.road .sw-art svg{display:block;width:100%;height:100%}
+.road .sw[data-s] .top>.sw-art{opacity:1!important;overflow:visible;white-space:normal}
+.sw-sec .sw[data-s] .sw-ic,.sw-sec .sw[data-s] .sw-ic *{color:#fff!important;opacity:1!important}
+.road .sw[data-s] .sw-ic,.road .sw[data-s] .top>span:not(.sw-art):not(.pg){display:none!important}
+.road .sw[data-s] .top b{display:block;color:var(--ink);font-size:18px;line-height:1.4;padding:14px 16px 0}
+.road .sw[data-s] .pg{position:absolute;top:12px;inset-inline-end:12px;left:auto;right:auto;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;box-shadow:0 2px 0 color-mix(in srgb,var(--cc) 30%,var(--line))}
+.road .sw[data-s] .pg::after{content:" درس";font-weight:500}
+.road .sw[data-s] .pg.full{background:#16a34a;color:#fff}
+.road .sw[data-s] .bot{flex:none;padding:6px 16px 0;margin-bottom:16px;color:var(--muted);font-size:14px;line-height:1.7;-webkit-line-clamp:2}
+.road-steps{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.hero .lead{max-width:760px}
+.refs-h{margin-top:34px}
+.sw-sec{margin-top:18px}
+.sw-sec .switch{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.sw-sec .sw[data-s]{display:block;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 3px 0 var(--line)}
+.sw-sec .sw[data-s]:hover{transform:translateY(-2px);box-shadow:0 0 0 1.5px var(--cc),0 4px 0 var(--cc)}
+.sw-sec .sw[data-s] .top{display:flex!important;align-items:center;gap:12px;background:none!important;color:var(--ink)!important;padding:10px 12px!important;min-height:0!important}
+.sw-sec .sw[data-s] .sw-ic{width:42px;height:42px;border-radius:13px;flex:none;color:#fff;background:linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 70%,#000));box-shadow:0 3px 0 color-mix(in srgb,var(--cc) 55%,#000)}
+.sw-sec .sw[data-s] .top b{color:var(--ink);font-size:15px;line-height:1.35;flex:1;min-width:0}
+.sw-sec .sw[data-s] .top>span:not(.sw-ic):not(.pg),.sw-sec .sw[data-s] .bot{display:none!important}
+.sw-sec .sw[data-s] .pg{position:static;flex:none;background:var(--bg);color:var(--muted);font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px}
+.sw-sec .sw[data-s] .pg.full{background:#16a34a;color:#fff}
+/* the two long sections at the bottom are folded: a row to open each */
+details.home-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+details.home-fold>summary::-webkit-details-marker{display:none}
+details.home-fold>summary h2{margin:0!important;flex:1}
+details.home-fold>summary::after{content:"افتح ▾";font-size:13.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;padding:4px 12px;white-space:nowrap}
+details.home-fold[open]>summary::after{content:"اقفل ▴"}
+details.home-fold[open]>summary{margin-bottom:14px}
+@media (max-width:520px){.road .sw-art{height:132px}.sw-sec .switch{grid-template-columns:1fr 1fr}.sw-sec .sw[data-s] .top{gap:8px;padding:8px!important}.sw-sec .sw[data-s] .sw-ic{width:36px;height:36px}.sw-sec .sw[data-s] .top b{font-size:13.5px}.sw-sec .sw[data-s] .pg{display:none}}

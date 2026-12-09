@@ -28,10 +28,10 @@
 <header class="hero wrap">
   <div class="topline"><span>تقدمك في الصفحة كلها: جربت <b id="totalDone">0</b> من <b id="totalAll">0</b></span><button type="button" class="quiz-btn" id="resumeBtn" hidden></button><button type="button" class="quiz-btn" id="dueBtn" hidden title="البطاقات اللي ميعاد مراجعتها جه النهارده، من كل التابات. كل ما تعرف بطاقة ميعادها الجاي بيبعد: يوم، ٣، ٧، ١٦، ٣٥ يوم">عليك مراجعة (<b id="dueN">0</b>)</button><button type="button" class="quiz-btn" id="weakBtn" hidden title="بطاقات «اختبرني» اللي نسيتها أكتر ما افتكرتها، من كل التابات">راجع اللي نسيته (<b id="weakN">0</b>)</button><button type="button" class="quiz-btn" id="themeBtn" title="فاتح أو غامق أو حسب جهازك">المظهر: تلقائي</button></div>
   <h1>Road maps</h1>
-  <p class="lead">أكاديميتك ودليلك الشامل لعلوم وهندسة البرمجيات: من الترمنال وأساسيات CS حتى احتراف الـ Full Stack والمعمارية ونشر المشاريع للإنتاج. كل درس معاه شرح عميق، ومثال تنسخه، وتجربة تعملها بإيدك، وتمارين تصحيح ذاتي. متقسمة على ٣ مستويات وبتفتكر تقدمك وتشتغل بالكامل بدون إنترنت.</p>
+  <p class="lead">اتعلّم البرمجة والألماني من الصفر، بدروس قصيرة خطوة خطوة، وتمارين بتتصحح لوحدها، ومشاريع بحلولها. وبيشتغل من غير نت.</p>
   <section class="roads" aria-labelledby="roadsH">
     <h2 class="roads-h" id="roadsH">المسارات</h2>
-    <p class="sw-note">المسار كورسات بالترتيب، من الصفر للشغل. كل كورس بيتبني على منهج من المراجع الرسمية (MDN و WHATWG ووثائق كل أداة) ويتقاس عليه، وكل تمرين ومشروع ليه حل متجرّب. خلّص الكورس ومشاريعه قبل اللي بعده.</p>
+    <p class="sw-note">اختار مسار وامشي فيه بالترتيب، كورس ورا كورس.</p>
     <div class="road">
       <h3 class="road-h">المسار الأول: Frontend ثم Backend</h3>
       <ol class="road-steps">
@@ -167,18 +167,18 @@
 </header>
 
 <div class="wrap home-only">
-  <div class="intro">
+  <details class="intro home-fold">
+    <summary><h2>مين فيهم تستخدمه إمتى</h2></summary>
     <div>
-      <h2>مين فيهم تستخدمه إمتى</h2>
       <p><b>الترمنال</b> هو الشباك اللي بتكتب فيه، و<b>الشيل</b> هو البرنامج اللي بيفهم اللي انت كاتبه وينفذه. Windows Terminal مثلًا شباك ممكن تفتح فيه PowerShell أو CMD أو bash.</p>
       <p><b>bash</b> أهم واحد تتقنه لو شغلك فيه سيرفرات: أي VPS لينكس، Docker containers، و CI/CD كلها bash. ترمنال أوبونتو بيفتح عليه افتراضيًا (<code>Ctrl+Alt+T</code>)، وعلى ويندوز شغّله بـ <code>wsl --install</code>. كل أمر في تاب bash عليه علامة بتقولك شغال على الماك ولا لأ.</p>
       <p><b>zsh</b> الشيل الافتراضي في الماك، ومتوافق مع bash في معظم الشغل اليومي. اتعلم تاب bash الأول، وبعدين تاب zsh للفروق وأوامر الماك.</p>
       <p><b>PowerShell</b> لشغلك اليومي على ويندوز. أقوى بكتير من CMD لأن الـ pipe فيه بيعدّي objects ليها properties، فتقدر تفلتر وترتب من غير ما تقطّع نصوص.</p>
       <p class="muted">CMD اعرف أساسياته بس، كفاية تقرا بيه سكربت .bat وتحل مشكلة سريعة.</p>
     </div>
-  </div>
-  <div class="path">
-    <h2>ترتيب المذاكرة لكل الكورسات</h2>
+  </details>
+  <details class="path home-fold">
+    <summary><h2>ترتيب المذاكرة لكل الكورسات</h2></summary>
     <p class="path-note">ده الترتيب القديم لكل الكورسات مع بعض. ابدأ بـ «المسار الأول» اللي فوق، وارجع هنا للكورسات اللي برّه المسار.</p>
     <p class="path-note">الهدف هنا إنك تبني مواقع كاملة وتوصل لأول شغل. المدد تقريبية لحد بيذاكر ساعتين لـ ٣ في اليوم، وكل مرحلة بتخلص بمشروع من <button type="button" data-go="projects" data-lv="0">المشاريع</button>: متنقلش للمرحلة اللي بعدها غير لما مشروعها يشتغل ويتنشر. واختار <b>backend واحد</b> بس (Node أو Python أو PHP) وكمّل بيه، متذاكرش التلاتة.</p>
     <h3 class="path-h">مسار الـ Full Stack</h3>
@@ -233,7 +233,7 @@
       <li><button type="button" data-go="dsa" data-lv="1">DSA</button> مسألة أو اتنين كل يوم، و <button type="button" data-go="interview" data-lv="1">الانترفيو</button> قبل أي انترفيو بأسبوعين: كل يوم «اختبرني» و «راجع اللي نسيته».</li>
     </ol>
     </details>
-  </div>
+  </details>
 </div>
 
 <div class="loadbar" id="loadbar" role="status" hidden></div>
