@@ -182,8 +182,21 @@ function langFence(kind, lines, head){
 const LANG_FENCES = ['de', 'words', 'dictate', 'speak', 'hear', 'read', 'yt'];
 
 /* ---------- playing ---------- */
-let deAudio = null, deBtn = null;
-function deStop(){ if (deAudio){ deAudio.pause(); deAudio = null; } if (deBtn){ deBtn.classList.remove('on'); deBtn = null; } if (window.speechSynthesis) speechSynthesis.cancel(); }
+let deAudio = null, deBtn = null, deTok = 0;
+function deStop(){ deTok++; if (deAudio){ deAudio.pause(); deAudio = null; } if (deBtn){ deBtn.classList.remove('on'); deBtn = null; } if (window.speechSynthesis) speechSynthesis.cancel(); }
+/* the clip is fetched and played from memory (a blob: URL), not handed to <audio> as an .mp3 link: download managers
+   (IDM) catch every audio/mpeg the page loads and open their «download this file» window on each ▶ (owner, 9 Dec).
+   A clip fetched once stays in memory for the visit. If fetch can't (file://, an old browser), the plain link is the fallback. */
+const deBlobs = new Map();
+/* one <audio> for every line, started (with a silent clip) inside the first click: a phone browser (Safari above all) only lets an element
+   play if a click started it, and the clip itself arrives later, after the fetch */
+const DE_SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+let deEl = null;
+function deElement(){ if (!deEl){ deEl = new Audio(DE_SILENT); deEl.play().catch(() => {}); } return deEl; }
+function deBlob(url){
+  if (!deBlobs.has(url)) deBlobs.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { deBlobs.delete(url); throw e; }));
+  return deBlobs.get(url);
+}
 /* plays one line; resolves when it ends (so «قارن» can play the model and then the recording) */
 function deSay(de, v, slow, btn){
   deStop();
@@ -200,13 +213,19 @@ function deSay(de, v, slow, btn){
       u.onend = u.onerror = () => { if (btn) btn.classList.remove('on'); done(); };
       speechSynthesis.speak(u);
     };
+    const tok = deTok, el = deElement();
+    const play = (src, i) => {
+      if (tok !== deTok) return done();   // another line started (or stop) while this one was loading
+      const a = deAudio = el;
+      a.onended = () => { if (btn) btn.classList.remove('on'); done(); };
+      a.onerror = () => { if (tok === deTok) tryUrl(i+1); };
+      a.src = src; a.defaultPlaybackRate = a.playbackRate = rate; a.preservesPitch = true;
+      a.play().catch(e => { if (tok === deTok && !(e && e.name === 'AbortError')) tryUrl(i+1); });
+    };
+    // a missing file (404) goes to the next address; fetch itself failing (file://) falls back to the plain link
     const tryUrl = i => {
       if (i >= urls.length) return speak();
-      const a = deAudio = new Audio(urls[i]);
-      a.playbackRate = rate; a.preservesPitch = true;
-      a.onended = () => { if (btn) btn.classList.remove('on'); done(); };
-      a.onerror = () => { if (deAudio === a) tryUrl(i+1); };
-      a.play().catch(() => { if (deAudio === a) tryUrl(i+1); });
+      deBlob(urls[i]).then(src => play(src, i), e => /^\d+$/.test(e && e.message) ? (tok === deTok ? tryUrl(i+1) : done()) : play(urls[i], i));
     };
     if (btn){ btn.classList.add('on'); deBtn = btn; }
     tryUrl(0);
