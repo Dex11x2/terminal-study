@@ -1780,3 +1780,15 @@ body.rail-min .rail .rl button{justify-content:center;padding:5px 0}
 .lp-wunit b{color:var(--lp-ink);font-size:15px}
 .lp-wunit i{grid-column:1/-1;display:block;height:10px;border-radius:999px;background:var(--lp-card);box-shadow:inset 0 0 0 1px var(--lp-line);overflow:hidden}
 .lp-wunit u{display:block;height:100%;border-radius:999px;background:var(--u)}
+/* ---------- «اختبرني» cards in the same look: a chunky rounded card, real buttons ---------- */
+#fc{border:0;border-radius:24px;padding:22px 24px;box-shadow:0 0 0 1.5px var(--line),0 6px 0 var(--line),0 30px 60px -30px rgba(15,23,42,.5)}
+#fc::backdrop{background:rgba(15,23,42,.5);backdrop-filter:blur(2px)}
+.fc-x{width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:12px;box-shadow:0 0 0 1.5px var(--line)}
+.fc-q{font-size:23px;margin:14px 0 6px}
+.fc-ans{border-top:0;background:color-mix(in srgb,var(--cc,var(--accent)) 8%,var(--surface));border-radius:16px;padding:14px 16px;margin-top:10px}
+.fc-actions{gap:10px;margin-top:18px}
+.fc-actions button{padding:11px 22px;border-radius:14px;border:0;background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 0 0 1.5px var(--line),0 4px 0 var(--line)}
+.fc-actions button:active{transform:translateY(3px);box-shadow:0 0 0 1.5px var(--line),0 1px 0 var(--line)}
+.fc-actions #fcKnow{background:#16a34a;color:#fff;box-shadow:0 4px 0 #0f7a36}
+.fc-actions #fcMiss{background:var(--surface);color:var(--danger);box-shadow:0 0 0 1.5px var(--danger),0 4px 0 var(--danger)}
+.fc-actions #fcShow,.fc-actions button:first-child:not(#fcKnow):not(#fcMiss){background:var(--cc,var(--accent));color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--cc,var(--accent)) 60%,#000)}
