@@ -437,7 +437,7 @@ function lpHomeDeck(){
     const top = b.querySelector('.top'), sp = top && top.querySelector('span');
     if (sp) b.dataset.snip = sp.textContent.trim();
     if (top) top.insertAdjacentHTML('afterbegin', '<span class="sw-ic">'+lpMark(k, 24)+'</span>');
-    if (top && LP_ART[k] && b.closest('.road')) top.insertAdjacentHTML('afterbegin', '<span class="sw-art" aria-hidden="true"><svg viewBox="0 0 240 150" style="direction:ltr">'+LP_ART[k]+'</svg></span>');
+    if (top && LP_ART[k]) top.insertAdjacentHTML('afterbegin', '<span class="sw-art" aria-hidden="true"><svg viewBox="0 0 240 150" style="direction:ltr">'+LP_ART[k]+'</svg></span>');
     const bot = b.querySelector('.bot'); if (bot && !b.title) b.title = bot.textContent.replace(/^مرجع/, '').trim();
   });
 }

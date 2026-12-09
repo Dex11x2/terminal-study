@@ -1699,3 +1699,10 @@ body.rail-min .rail .rl button{justify-content:center;padding:5px 0}
 .psol--sol{border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 55%,#000);margin-top:10px}
 .psol--sol>summary,.psol--sol[open]>summary{border-radius:0}
 .psol--sol .psol-b{padding:12px 14px}
+/* home: the other courses show their drawing too, as a small picture in the row */
+.sw-sec .sw[data-s] .top>span.sw-art:not(.sw-ic):not(.pg){display:block!important;flex:none;width:88px;height:56px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--cc) 13%,var(--surface));color:var(--cc);opacity:1!important}
+.sw-sec .sw[data-s] .sw-art svg{display:block;width:100%;height:100%}
+.sw-sec .sw[data-s]:has(.sw-art) .sw-ic{display:none!important}
+@media (max-width:520px){.sw-sec .sw[data-s] .top>span.sw-art:not(.sw-ic):not(.pg){width:64px;height:42px;border-radius:10px}}
+@media (min-width:521px){.sw-sec .switch{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}}
+.sw-sec .sw[data-s] .top b{overflow-wrap:anywhere}
