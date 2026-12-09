@@ -1430,8 +1430,32 @@ body.home{background:radial-gradient(900px 420px at 90% -8%,color-mix(in srgb,#6
 .sw .pg.full{background:#16a34a}
 .sw .bot{flex:1;padding:12px 16px 16px;font-size:14px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .tag-ref{border-color:color-mix(in srgb,var(--cct) 35%,var(--line));color:var(--cct);font-weight:600}
-.home-only .intro,.home-only .path{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 24px;margin-top:22px}
-.home-only .path button[data-go]{border-radius:10px}
+/* a Latin name in brackets inside Arabic text stays whole; a bracket stays with the code chip next to it */
+bdi.lat{display:inline-block;max-width:100%;vertical-align:top}
+.glue{white-space:nowrap}
+/* ----- home, the two sections under the cards: same cards and chips as the rest of the page ----- */
+.home-only .intro,.home-only .path{display:block;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 24px 24px;margin-top:22px;box-shadow:0 10px 24px -22px rgba(20,24,40,.4)}
+.home-only .intro h2,.home-only .path h2{display:flex;align-items:center;gap:10px;font-size:22px;margin:0 0 14px}
+.home-only .intro h2::before,.home-only .path h2::before{content:"";width:8px;height:26px;border-radius:4px;background:linear-gradient(180deg,#6366f1,#0d9488);flex:none}
+.home-only .intro>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.home-only .intro h2{grid-column:1/-1;margin-bottom:2px}
+.home-only .intro p{margin:0;background:var(--bg);border-radius:16px;padding:14px 16px;line-height:1.85;font-size:15px}
+.home-only .intro p>b:first-child{display:block;font-size:16.5px;margin-bottom:2px;color:#6366f1}
+.home-only .intro p.muted{grid-column:1/-1;background:none;padding:2px 4px;font-size:14px}
+.home-only .path-note{background:var(--bg);border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:15px}
+.home-only .path-h{display:inline-flex;align-items:center;gap:8px;font-size:16px;margin:20px 0 10px;padding:4px 14px;border-radius:999px;background:color-mix(in srgb,#6366f1 12%,transparent);color:#6366f1}
+.home-only .path ol{list-style:none;padding:0;counter-reset:st;gap:10px}
+.home-only .path ol>li{counter-increment:st;position:relative;background:var(--bg);border-radius:16px;padding:12px 16px;padding-inline-start:58px;line-height:2.15;font-size:15px}
+.home-only .path ol>li::before{content:counter(st);position:absolute;inset-inline-start:14px;top:13px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#6366f1;color:#fff;font-weight:700;font-size:14px;box-shadow:0 3px 0 #4338ca}
+.home-only .path ol>li>b:first-child{color:var(--ink)}
+.home-only .path button[data-go]{border:1px solid var(--line);border-bottom-width:2px;background:var(--surface);border-radius:999px;padding:0 10px;font-size:13.5px;font-weight:600;line-height:1.7;white-space:nowrap;transition:transform .1s,border-color .1s}
+.home-only .path button[data-go]:hover,.home-only .path button[data-go]:focus-visible{border-color:#6366f1;color:#6366f1;transform:translateY(-1px)}
+.home-only .path-ops{margin-top:18px}
+.home-only .path-ops summary{display:inline-block;list-style:none;border:1px solid var(--line);border-bottom-width:3px;border-radius:14px;padding:8px 16px;margin-bottom:12px;background:var(--surface)}
+.home-only .path-ops summary::-webkit-details-marker{display:none}
+.home-only .path-ops summary::after{content:" ▾";color:var(--muted)}
+.home-only .path-ops[open] summary::after{content:" ▴"}
+@media (max-width:520px){.home-only .intro,.home-only .path{padding:16px 12px 18px}.home-only .path ol>li{padding:50px 12px 12px;padding-inline-start:12px}.home-only .path ol>li::before{top:12px}}
 @media (max-width:520px){.switch,.road-steps{grid-template-columns:1fr}.sw .top{min-height:84px}.roads{padding:16px 12px}}
 
 /* ----- the bar above a course: the course's sign and name, the search, the level switch, the tools: one height, one shape ----- */

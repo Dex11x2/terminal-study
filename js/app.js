@@ -2,6 +2,9 @@
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* a name like «تعرّف نفسك (Sich vorstellen)»: the Latin part in brackets is one inline block, so when the line is too narrow
+   it moves down whole (and wraps left-to-right inside itself) instead of leaving «Sich)» on one line and «(vorstellen» on the next */
+const escT = s => { const h = esc(s).replace(/\(([^()]*[A-Za-z][^()]*)\)/g, '<bdi class="lat">($1)</bdi>'); return h.includes('<bdi') ? '<span class="ttl">'+h+'</span>' : h; };
 // [[code]] → <code>; the \]* keeps closing brackets that belong to the code, e.g. [[arr[0]]] → arr[0]
 // [[code]] becomes <code>, and **bold** becomes <b>. The code is set aside first so a ** inside it ([[2 ** 53]])
 // stays as written, while bold can still wrap code (**[[27]]**)
@@ -9,7 +12,7 @@ const fmt = s => {
   const codes = [];
   return esc(s).replace(/\[\[(.+?\]*)\]\]/g, (_, c) => '\u0000' + (codes.push(c) - 1) + '\u0000')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + codes[i] + '</code>');
+    .replace(/(\()?\u0000(\d+)\u0000(\))?/g, (_, o, i, c) => (o || c ? '<span class="glue">' : '') + (o || '') + '<code>' + codes[i] + '</code>' + (c || '') + (o || c ? '</span>' : ''));
 };
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
@@ -626,8 +629,8 @@ function renderMap(q, rawQ){
       if (!q && typeof TAB_ABOUT !== 'undefined' && TAB_ABOUT[shell]) html += '<div class="tab-about"><b>'+esc(SHELLS[shell].label)+' يعني إيه؟</b><p>'+fmt(TAB_ABOUT[shell])+'</p></div>';
       html += '<p class="maphint">دوس على أي درس يفتح لوحده في صفحته، وتتنقل منه للي بعده بالسهم أو بزرار «الدرس الجاي».</p>'; }
     const id = shell+'-c'+cat.i;
-    chips += '<button class="chip" type="button" data-t="'+id+'">'+esc(cat.t)+'</button>';
-    html += '<section class="cat" id="'+id+'"><h3>'+esc(cat.t)+'<small>'+countLabel(cat.items.length)+(cat.time?' · '+esc(cat.time):'')+'</small></h3>'+
+    chips += '<button class="chip" type="button" data-t="'+id+'">'+escT(cat.t)+'</button>';
+    html += '<section class="cat" id="'+id+'"><h3>'+escT(cat.t)+'<small>'+countLabel(cat.items.length)+(cat.time?' · '+esc(cat.time):'')+'</small></h3>'+
       (cat.n?'<p class="cat-note">'+fmt(cat.n)+'</p>':'')+preHTML(cat.pre)+unitHead(cat)+
       mapTable(cat, items)+(q?'':unitFoot(cat, id))+'</section>';
   });
@@ -665,14 +668,14 @@ function renderReader(){
   const prevLbl = prevE && prevE[0] !== cat ? 'القسم اللي فات: '+prevE[0].t : 'الدرس اللي فات';
   const btn = (x, cls, lbl) => '<button type="button" class="pg-b '+cls+'" data-open="'+esc(x[0])+'"><span>'+lbl+'</span><b>'+esc(x[1] || x[0])+'</b></button>';
   $('#list').innerHTML =
-    '<nav class="lnav"><button type="button" class="back" data-map="1">▸ '+esc(cat.t)+'</button>'+
+    '<nav class="lnav"><button type="button" class="back" data-map="1">▸ '+escT(cat.t)+'</button>'+
     '<span class="pos">الدرس <b>'+AR(idx+1)+'</b> من '+AR(cat.items.length)+'</span></nav>'+
     '<div class="reader">'+articleHTML(it)+'</div>'+
     '<div class="pager">'+
       (prev ? btn(prev, 'pv', prevLbl) : '<span></span>')+
       (next ? btn(next, 'nx', nextLbl) : '<button type="button" class="pg-b nx" data-map="1"><span>خلصت التاب</span><b>ارجع للخريطة</b></button>')+
     '</div>';
-  $('#chips').innerHTML = DATA[shell].map((c, i) => '<button class="chip" type="button" data-t="'+shell+'-c'+i+'">'+esc(c.t)+'</button>').join('');
+  $('#chips').innerHTML = DATA[shell].map((c, i) => '<button class="chip" type="button" data-t="'+shell+'-c'+i+'">'+escT(c.t)+'</button>').join('');
   railUnit(cat);
   buildToc();
   lessonBar(cat, idx, prev, next);
@@ -687,7 +690,7 @@ function lessonBar(cat, idx, prev, next){
   const set = (b, x) => { b.disabled = !x; if (x) b.dataset.open = x[0]; else delete b.dataset.open; };
   $('#lbar').hidden = false;
   set($('#lbPrev'), prev); set($('#lbNext'), next);
-  $('#lbMenu').innerHTML = '<span class="pos">'+esc(cat.t)+' · '+AR(idx+1)+' من '+AR(cat.items.length)+'</span><b>'+esc(cat.items[idx][1] || openCmd)+'</b><i aria-hidden="true">▾</i>';
+  $('#lbMenu').innerHTML = '<span class="pos">'+escT(cat.t)+' · '+AR(idx+1)+' من '+AR(cat.items.length)+'</span><b>'+esc(cat.items[idx][1] || openCmd)+'</b><i aria-hidden="true">▾</i>';
 }
 /* the drawer with every unit and lesson of the tab */
 function renderOutline(){
@@ -696,7 +699,7 @@ function renderOutline(){
   $('#olBody').innerHTML = [...DATA[shell]].sort((a, b) => a.l - b.l).filter(c => !level || c.l === level).map(c => {
     const items = c.items.filter(it => !q || normAr(it[0]+' '+(it[1] || '')).includes(q));
     if (!items.length) return '';
-    return '<details class="ol-cat"'+(q || c === cur ? ' open' : '')+'><summary>'+esc(c.t)+'<em>'+AR(items.length)+'</em></summary><ol>'+items.map(it =>
+    return '<details class="ol-cat"'+(q || c === cur ? ' open' : '')+'><summary>'+escT(c.t)+'<em>'+AR(items.length)+'</em></summary><ol>'+items.map(it =>
       '<li'+(it[0]===openCmd?' class="on"':'')+(store.get('done:'+shell+':'+it[0])==='1'?' data-done="1"':'')+'><button type="button" data-open="'+esc(it[0])+'">'+esc(it[1] || it[0])+'</button></li>').join('')+'</ol></details>';
   }).join('') || '<p class="ol-none">مفيش درس بالاسم ده هنا.</p>';
 }
@@ -713,11 +716,11 @@ function openOutline(){
 function railMap(cats){
   $('#unitnav').innerHTML = '<h4>الأقسام</h4><ol class="rl">'+cats.map(c => {
     const d = c.items.filter(it => store.get('done:'+shell+':'+it[0])==='1').length;
-    return '<li><button type="button" data-t="'+shell+'-c'+c.i+'">'+esc(c.t)+'<em>'+AR(d)+'/'+AR(c.items.length)+'</em></button></li>';
+    return '<li><button type="button" data-t="'+shell+'-c'+c.i+'">'+escT(c.t)+'<em>'+AR(d)+'/'+AR(c.items.length)+'</em></button></li>';
   }).join('')+'</ol>';
 }
 function railUnit(cat){
-  $('#unitnav').innerHTML = '<h4>'+esc(cat.t)+'</h4><ol class="rl num">'+cat.items.map(it =>
+  $('#unitnav').innerHTML = '<h4>'+escT(cat.t)+'</h4><ol class="rl num">'+cat.items.map(it =>
     '<li'+(it[0]===openCmd?' class="on"':'')+(store.get('done:'+shell+':'+it[0])==='1'?' data-done="1"':'')+
     '><button type="button" data-open="'+esc(it[0])+'">'+esc(it[1] || it[0])+'</button></li>').join('')+'</ol>'+
     '<button type="button" class="rl-back" data-map="1">▸ كل الأقسام</button>';
