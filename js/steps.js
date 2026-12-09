@@ -354,7 +354,7 @@ function lpHead(){
   DATA[shell].forEach(c => c.items.forEach(it => { total++; if (lpDone(it[0])) done++; }));
   const card = lpCard(shell), pct = total ? Math.round(done / total * 100) : 0;
   return '<div class="ch" data-fam="'+lpFam(shell)+'"><span class="ch-art" aria-hidden="true">'+lpMark(shell, 150)+'</span>'+
-    '<span class="ch-ic">'+lpMark(shell, 34)+'</span>'+
+    (LP_ART[shell] ? '<span class="ch-draw" aria-hidden="true"><svg viewBox="0 0 240 150" style="direction:ltr">'+LP_ART[shell]+'</svg></span>' : '<span class="ch-ic">'+lpMark(shell, 34)+'</span>')+
     '<div class="ch-t">'+(card.fam ? '<small>'+esc(card.fam)+'</small>' : '')+'<h2>'+esc(tabName(shell))+'</h2>'+
     (card.snip ? '<code class="ch-snip" dir="ltr">'+esc(card.snip)+'</code>' : '')+(card.about ? '<p>'+esc(card.about)+'</p>' : '')+'</div>'+
     '<div class="ch-p" style="--p:'+pct+'%"><span class="ch-ring"><b>'+AR(pct)+'٪</b></span><span>'+AR(done)+' من '+AR(total)+' درس</span></div></div>';
@@ -382,7 +382,7 @@ function lpHomeDeck(){
     const top = b.querySelector('.top'), sp = top && top.querySelector('span');
     if (sp) b.dataset.snip = sp.textContent.trim();
     if (top) top.insertAdjacentHTML('afterbegin', '<span class="sw-ic">'+lpMark(k, 24)+'</span>');
-    if (top && LP_ART[k] && b.closest('.road')) top.insertAdjacentHTML('afterbegin', '<span class="sw-art" aria-hidden="true"><svg viewBox="0 0 240 150">'+LP_ART[k]+'</svg></span>');
+    if (top && LP_ART[k] && b.closest('.road')) top.insertAdjacentHTML('afterbegin', '<span class="sw-art" aria-hidden="true"><svg viewBox="0 0 240 150" style="direction:ltr">'+LP_ART[k]+'</svg></span>');
     const bot = b.querySelector('.bot'); if (bot && !b.title) b.title = bot.textContent.replace(/^مرجع/, '').trim();
   });
 }

@@ -1638,3 +1638,22 @@ details.home-fold>summary::after{content:"افتح ▾";font-size:13.5px;font-we
 details.home-fold[open]>summary::after{content:"اقفل ▴"}
 details.home-fold[open]>summary{margin-bottom:14px}
 @media (max-width:520px){.road .sw-art{height:132px}.sw-sec .switch{grid-template-columns:1fr 1fr}.sw-sec .sw[data-s] .top{gap:8px;padding:8px!important}.sw-sec .sw[data-s] .sw-ic{width:36px;height:36px}.sw-sec .sw[data-s] .top b{font-size:13.5px}.sw-sec .sw[data-s] .pg{display:none}}
+
+/* ----- inside a course, same look as the home cards: a soft panel in the course's colour, dark text, the coloured drawing
+   (or the course's sign on a solid tile), and unit headers as light bands with a solid numbered tile ----- */
+.ch{color:var(--ink);background:color-mix(in srgb,var(--cc) 12%,var(--surface));box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cc) 22%,var(--line)),0 5px 0 color-mix(in srgb,var(--cc) 22%,var(--line))}
+.ch-art{display:none}
+.ch-draw{display:block;width:200px;height:125px;color:var(--cc);flex:none}
+.ch-draw svg{display:block;width:100%;height:100%}
+.ch-ic{color:#fff;background:linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 70%,#000));box-shadow:0 6px 0 color-mix(in srgb,var(--cc) 55%,#000)}
+.ch-t small{color:var(--cct);opacity:1}
+.ch-t h2{color:var(--ink)}
+.ch-snip{background:var(--surface);color:var(--cct);box-shadow:0 0 0 1px color-mix(in srgb,var(--cc) 25%,var(--line))}
+.ch-t p{color:var(--muted);opacity:1}
+.ch-p{color:var(--muted)}
+.ch-ring{background:conic-gradient(var(--cc) var(--p),color-mix(in srgb,var(--cc) 20%,var(--surface)) 0)}
+.ch-ring b{color:var(--ink);background:var(--surface)}
+@media (max-width:700px){.ch:has(.ch-draw){grid-template-columns:minmax(0,1fr)}.ch-draw{width:100%;height:112px}.ch:has(.ch-draw) .ch-p{grid-column:1}}
+#list section.cat>h3,body.lang #list section.cat>h3{color:var(--ink);background:color-mix(in srgb,var(--uc) 12%,var(--lp-card,var(--surface)))}
+#list section.cat>h3 small{color:var(--muted)!important}
+.cat-n{color:#fff;background:linear-gradient(135deg,var(--uc),color-mix(in srgb,var(--uc) 70%,#000));box-shadow:0 4px 0 color-mix(in srgb,var(--uc) 55%,#000)}
