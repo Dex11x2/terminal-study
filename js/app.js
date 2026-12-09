@@ -713,16 +713,19 @@ function openOutline(){
 }
 
 /* right rail: the categories in map view, the open unit's lessons in the reader */
+/* the rail's header: its name and the button that folds the rail to a strip of numbers (kept in store 'rail') */
+const railHead = t => '<div class="rl-h"><h4>'+t+'</h4><button type="button" class="rl-tg" data-railtg="1" aria-label="اطوي القايمة أو افتحها" title="اطوي القايمة أو افتحها">'+
+  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
 function railMap(cats){
-  $('#unitnav').innerHTML = '<h4>الأقسام</h4><ol class="rl">'+cats.map(c => {
+  $('#unitnav').innerHTML = railHead('الأقسام')+'<ol class="rl">'+cats.map(c => {
     const d = c.items.filter(it => store.get('done:'+shell+':'+it[0])==='1').length;
-    return '<li><button type="button" data-t="'+shell+'-c'+c.i+'">'+escT(c.t)+'<em>'+AR(d)+'/'+AR(c.items.length)+'</em></button></li>';
+    return '<li'+(d && d===c.items.length?' data-done="1"':'')+'><button type="button" data-t="'+shell+'-c'+c.i+'" title="'+esc(c.t)+'"><span class="rl-t">'+escT(c.t)+'</span><em>'+AR(d)+'/'+AR(c.items.length)+'</em></button></li>';
   }).join('')+'</ol>';
 }
 function railUnit(cat){
-  $('#unitnav').innerHTML = '<h4>'+escT(cat.t)+'</h4><ol class="rl num">'+cat.items.map(it =>
+  $('#unitnav').innerHTML = railHead(escT(cat.t))+'<ol class="rl num">'+cat.items.map(it =>
     '<li'+(it[0]===openCmd?' class="on"':'')+(store.get('done:'+shell+':'+it[0])==='1'?' data-done="1"':'')+
-    '><button type="button" data-open="'+esc(it[0])+'">'+esc(it[1] || it[0])+'</button></li>').join('')+'</ol>'+
+    '><button type="button" data-open="'+esc(it[0])+'" title="'+esc(it[1] || it[0])+'"><span class="rl-t">'+esc(it[1] || it[0])+'</span></button></li>').join('')+'</ol>'+
     '<button type="button" class="rl-back" data-map="1">▸ كل الأقسام</button>';
 }
 /* left rail: the open lesson's own sections, so a long lesson is still one glance */
@@ -1351,6 +1354,7 @@ document.addEventListener('click', e => {
   const op = e.target.closest('[data-open]');
   if (op){ openLesson(op.dataset.open); return; }
   if (e.target.closest('[data-map]')){ backToMap(); return; }
+  if (e.target.closest('[data-railtg]')){ const m = document.body.classList.toggle('rail-min'); store.set('rail', m ? 'min' : ''); return; }
   const chip = e.target.closest('.chip, #unitnav [data-t]');
   if (chip){
     // a chip from inside the reader goes back to the map and lands on that category
@@ -1453,3 +1457,5 @@ window.addEventListener('hashchange', async () => {
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && document.querySelector('link[rel="manifest"]')){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+
+if (store.get('rail') === 'min') document.body.classList.add('rail-min');

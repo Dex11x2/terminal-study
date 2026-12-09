@@ -1657,3 +1657,31 @@ details.home-fold[open]>summary{margin-bottom:14px}
 #list section.cat>h3,body.lang #list section.cat>h3{color:var(--ink);background:color-mix(in srgb,var(--uc) 12%,var(--lp-card,var(--surface)))}
 #list section.cat>h3 small{color:var(--muted)!important}
 .cat-n{color:#fff;background:linear-gradient(135deg,var(--uc),color-mix(in srgb,var(--uc) 70%,#000));box-shadow:0 4px 0 color-mix(in srgb,var(--uc) 55%,#000)}
+
+/* ----- the sections rail: a card of numbered rows, and a button that folds it to a strip of numbers (body.rail-min) ----- */
+.rail-r .sticky{background:var(--surface);border:1.5px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:12px 10px}
+.rl-h{display:flex;align-items:center;gap:8px;margin:0 4px 10px}
+.rl-h h4{margin:0;flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:0}
+.rail .rl-tg{width:32px;height:32px;flex:none;display:grid;place-items:center;padding:0;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:10px;color:var(--muted);background:var(--surface)}
+.rail .rl-tg:hover{color:var(--cct,var(--accent));border-color:currentColor;background:var(--surface)}
+body.rail-min .rl-tg svg{transform:scaleX(-1)}
+.rail .rl{counter-reset:rl;display:grid;gap:2px}
+.rail .rl li{counter-increment:rl}
+.rail .rl button{align-items:center;gap:10px;border:0;border-radius:12px;padding:6px 8px;line-height:1.4}
+.rail .rl button::before,.rail .rl.num button::before{content:counter(rl);flex:none;width:28px;height:28px;min-width:0;border-radius:9px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--cct,var(--accent));background:color-mix(in srgb,var(--cc,#6366f1) 14%,var(--surface))}
+.rail .rl button:hover{background:var(--bg)}
+.rail .rl .rl-t{flex:1;min-width:0}
+.rail .rl .rl-t bdi.lat{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.rail .rl em{flex:none;font-size:11.5px;background:var(--bg);padding:1px 7px;border-radius:999px}
+.rail .rl li.on button{background:color-mix(in srgb,var(--cc,#6366f1) 12%,var(--surface));color:var(--ink);font-weight:600}
+.rail .rl li.on button::before{background:var(--cc,#6366f1);color:#fff}
+.rail .rl li[data-done] button::before{content:"✓";background:#16a34a;color:#fff}
+.rail .rl li[data-done] button::after{display:none}
+.rail .rl-back{border:0!important;border-radius:12px!important;justify-content:center;color:var(--muted)}
+@media (min-width:1150px){body.rail-min main.shell{grid-template-columns:58px minmax(0,1fr)!important}}
+body.rail-min .rail-r .sticky{padding:8px 6px}
+body.rail-min .rl-h{margin:0 0 8px;justify-content:center}
+body.rail-min .rl-h h4,body.rail-min .rail .rl .rl-t,body.rail-min .rail .rl em,body.rail-min .rail .rl-back{display:none}
+body.rail-min .rail .rl button{justify-content:center;padding:5px 0}
+@media (min-width:1150px){main.shell{grid-template-columns:minmax(0,268px) minmax(0,1fr)}}
+@media (min-width:1560px){main.shell{grid-template-columns:minmax(0,268px) minmax(0,1fr) minmax(0,240px)}body:not(.reading) main.shell{grid-template-columns:minmax(0,268px) minmax(0,1fr)}}
