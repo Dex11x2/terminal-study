@@ -444,13 +444,35 @@ function lpHomeDeck(){
   });
 }
 function lpHomeStats(){
-  const box = document.querySelector('.hero .hs');
+  const hh = document.querySelector('.hero .hh');
+  if (!hh) return;
+  let box = document.querySelector('.hero .hs');
   const today = lpNum('lp:xpd:'+day()), st = lpStreak(), pct = Math.min(100, today / LP_GOAL * 100);
   const html = '<div class="hs-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم مذاكرة' : 'أيام ورا بعض')+'</span></div>'+
     '<div class="hs-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+' نقطة النهارده</span></div>'+
     '<div class="hs-c"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b>'+AR(lpNum('lp:xp'))+'</b><span>نقطة كلها</span></div>';
-  if (box) box.innerHTML = html;
-  else { const lead = document.querySelector('.hero p.lead'); if (lead) lead.insertAdjacentHTML('afterend', '<div class="hs" aria-label="مذاكرتك">'+html+'</div>'); }
+  if (!box){
+    hh.insertAdjacentHTML('afterend', '<div class="hs" aria-label="مذاكرتك"><div class="hs-n"></div><div class="hs-c hs-all"><span class="hs-all-t"></span><span class="hs-bar"><i></i></span></div></div>');
+    box = document.querySelector('.hero .hs');
+    // the count of lessons tried (the page keeps #totalDone and #totalAll up to date) moves here, with a bar
+    const all = box.querySelector('.hs-all-t'), cnt = document.querySelector('.topline > span');
+    if (cnt){ while (cnt.firstChild) all.appendChild(cnt.firstChild); cnt.remove(); }
+    const num = id => +(document.getElementById(id) || {textContent: '0'}).textContent.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) || 0;
+    const bar = () => box.querySelector('.hs-bar i').style.width = (num('totalAll') ? Math.min(100, num('totalDone') / num('totalAll') * 100) : 0)+'%';
+    const td = document.getElementById('totalDone');
+    if (td && typeof MutationObserver !== 'undefined') new MutationObserver(bar).observe(td.parentNode, {childList: true, subtree: true, characterData: true});
+    bar();
+  }
+  box.querySelector('.hs-n').innerHTML = html;
+  // the hero button: where you stopped, or the first lesson
+  const go = document.getElementById('heroGo');
+  if (go){
+    const [ls, lc] = (store.get('last') || '').split('\n'), has = lc && TAB_META[ls];
+    go.dataset.s = has ? ls : 'start'; go.dataset.c = has ? lc : '';
+    go.querySelector('.hh-go-k').textContent = has ? 'كمّل من حيث وقفت' : 'ابدأ من هنا';
+    go.querySelector('.hh-go-t').textContent = has ? tabName(ls)+' › '+lc : 'أول كورس: الترمنال من الصفر';
+    if (!go.dataset.on){ go.dataset.on = '1'; go.addEventListener('click', () => enterTab(go.dataset.s, go.dataset.c || undefined)); }
+  }
 }
 /* the bar's tool buttons, each with its own sign at the same size */
 const LP_TOOLS = {prBtn: 'practice', fcBtn: 'check', examBtn: 'done', todoBtn: 'M3 6h18M7 12h10M10 18h4', briefBtn: 'M4 6h16M4 12h10M4 18h7', quizBtn: 'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z'};
