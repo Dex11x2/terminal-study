@@ -1792,3 +1792,10 @@ body.rail-min .rail .rl button{justify-content:center;padding:5px 0}
 .fc-actions #fcKnow{background:#16a34a;color:#fff;box-shadow:0 4px 0 #0f7a36}
 .fc-actions #fcMiss{background:var(--surface);color:var(--danger);box-shadow:0 0 0 1.5px var(--danger),0 4px 0 var(--danger)}
 .fc-actions #fcShow,.fc-actions button:first-child:not(#fcKnow):not(#fcMiss){background:var(--cc,var(--accent));color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--cc,var(--accent)) 60%,#000)}
+/* the theme button lives in the bar on a course page (the home keeps its own); phones drop the level filter to keep the fixed top short */
+body:not(.home) .hero .topline{display:none}
+.theme-b{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:14px;color:var(--ink);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.theme-b:hover{box-shadow:inset 0 0 0 1.5px var(--cc,var(--accent))}
+.theme-b:focus-visible{outline:2px solid var(--cc,var(--accent));outline-offset:2px}
+@media (max-width:600px){.bar .lvls .lv{display:none}.bar .lvls .quiz-btn:first-of-type{margin-inline-start:0}.theme-b{width:38px;height:38px;border-radius:12px}}
+@media (max-width:600px){.bar .lvls .quiz-btn{white-space:nowrap;flex:none}.bar .lvls .quiz-btn span{display:inline!important}}

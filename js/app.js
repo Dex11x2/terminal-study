@@ -941,6 +941,7 @@ const THEMES = [['auto','تلقائي'],['light','فاتح'],['dark','غامق']
 function applyTheme(t){
   if (t==='light' || t==='dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   $('#themeBtn').textContent = 'المظهر: '+(THEMES.find(x => x[0]===t) || THEMES[0])[1];
+  if ($('#themeBar')) $('#themeBar').title = $('#themeBtn').textContent;
 }
 
 const fc = {pool:[], cur:null, last:null, ok:0, n:0, mode:'', missed:new Set(), wrong:[], over:false};
@@ -1336,7 +1337,7 @@ document.addEventListener('click', e => {
     store.set('todo', on ? '1' : '0');
     return;
   }
-  if (e.target.closest('#themeBtn')){
+  if (e.target.closest('#themeBtn, #themeBar')){
     const cur = store.get('theme') || 'auto', nxt = THEMES[(THEMES.findIndex(x => x[0]===cur)+1) % THEMES.length][0];
     store.set('theme', nxt); applyTheme(nxt); return;
   }
