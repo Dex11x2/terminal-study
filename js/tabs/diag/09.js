@@ -1347,7 +1347,7 @@ lab chrome left: 0
             { os: [R`ubuntu`], sh: R`bash`, run: R`C=$(command -v google-chrome || command -v chromium)
 mkdir -p app && cd app
 "$C" --headless=new --no-sandbox --remote-debugging-port=9335 --user-data-dir=relprof about:blank >/dev/null 2>&1 & P=$!
-for i in $(seq 1 50); do sleep 0.2; curl -s http://127.0.0.1:9335/json/version >/dev/null && break; done
+for i in $(seq 1 100); do sleep 0.2; curl -s http://127.0.0.1:9335/json | grep -q '"type": "page"' && break; done
 curl -s http://127.0.0.1:9335/json | grep -q '"type": "page"' && echo "linux: page target up"
 [ -d "$PWD/relprof" ] && echo "linux: relative --user-data-dir resolved from the current folder"
 kill $P; wait $P 2>/dev/null; true`, expect: [R`linux: page target up`, R`linux: relative --user-data-dir resolved from the current folder`] },
