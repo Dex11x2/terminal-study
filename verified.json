@@ -6114,6 +6114,11 @@
   "date": "2026-11-03",
   "on": "headless Chrome 156 via CDP, nginx/postgres containers, pgbench, ss; cloud timeouts and SRE practice from docs"
  },
+ "diag|Chrome headless و --user-data-dir نسبي": {
+  "hash": "5d8a772fa295",
+  "date": "2026-12-09",
+  "on": "Windows 11 pwsh 7 + Node 24.22.1 + Chrome 158 (C:\\lab\\shot); Linux: debian:bookworm-slim Chromium 156 in Docker; docs: chrome_result_codes.h, user_data_dir.md"
+ },
  "diag|GOMEMLIMIT والـ CPU": {
   "hash": "89519bb71a4d",
   "date": "2026-11-03",

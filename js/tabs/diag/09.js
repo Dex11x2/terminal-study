@@ -9,6 +9,7 @@ MORE("diag", [
         R`تكتشف ديدلوك DNS (النفق محتاج يحل اسم السيرفر عن طريق النفق نفسه) وتصلّحه بترتيب الخطوات مش بملف hosts.`,
         R`تكتب فحص صحة بيختبر الطريق الحقيقي، ومبيقطعش اتصال البيانات بتعدّي فيه.`,
         R`تمنع بروسس ابن يفضل عايش بعد ما الأب يموت، و routes تفضل بعد restart، بـ ٣ طبقات (الابن يموت مع الأب، وتنظيف عند القفل، وملف تراجع).`,
+        R`لما سكربت يقع على سطر متأخر ([[Invalid URL]] عند WebSocket)، ترجع لأول قيمة غلط وتفحص كل خطوة لوحدها، وتقرا كود خروج البرنامج اللي شغّلته، وتدّيه مسارات كاملة.`,
         R`تمسك نسختين من نفس البرنامج شغّالين فوق بعض (بعد صحيان الجهاز) من اللوج وأحداث ويندوز، وتمنعها بـ mutex أو lock.`,
         R`تعرف ليه سقف ذاكرة أقل من الاستهلاك الحقيقي بيحوّل الرام لـ CPU، وتدوّر على مصدر الاستهلاك بدل السقف.`,
       ],
@@ -29,7 +30,7 @@ docker exec -it diagcases bash`,
         { lvl: 'كبير', t: R`[[mem-probe]]: الرام راحت فين؟`, what: R`أداة بتشغّل برنامج Go (أو بتتوصل ببرنامج شغّال فيه [[net/http/pprof]]) وتقيس كل ثانية: الـ heap الحي، وعدد مرات الـ GC، والـ CPU%، والشغل المنجز، مرة من غير سقف ومرة بـ [[GOMEMLIMIT]] بقيم مختلفة، وتطلع جدول بيوري النقطة اللي السقف بيبدأ يحوّل فيها الرام لـ CPU. من قضية «GOMEMLIMIT والـ CPU».`, done: R`على برنامج المعمل: الجدول بيوري إن أي سقف أقل من الـ live heap (400MB) بيضرب الـ GC في أكتر من ١٠٠ والشغل بيقع أكتر من ١٠ مرات، وسقف أعلى منه مبيغيّرش حاجة تقريبًا، والقياس بيتعاد بنفس النتيجة ±١٠٪.`, ext: R`زوّد profile للـ heap ([[go tool pprof -top]]) يطلع أكبر ٥ أماكن بتحجز، وجرّبه على برنامج فيه جدول كبير زي [[geoip.dat]] وشوف الفرق لما تحمّل الجزء اللي محتاجه بس.` },
         { lvl: 'فكرة', t: R`كتالوج «اشتغلت مرة»`, what: R`كل مرة حاجة تشتغل مرة وتقع بعدها (أو العكس)، اكتبها: الكاش اللي كان مخبّيها (DNS، أو build cache، أو session، أو browser cache)، وإزاي اتأكدت إنه الكاش (أمر يفضّيه)، وإزاي تعيد الحالة «من الصفر» في المعمل. انت اللي بتختار الشكل.`, done: R`فيه ٣ حالات على الأقل، كل واحدة فيها أمر بيفضّي الكاش وأمر بيثبت إن المشكلة رجعت بعده، وحد غيرك قدر يعيد واحدة منهم.`, ext: R`حوّلها لاختبار «cold start» بيتشغّل قبل أي release: كل الكاشات فاضية، وأول تشغيل لازم ينجح.` },
       ],
-      n: R`خمس قضايا من أداة VPN على ويندوز، كل واحدة: العَرَض، والفحوصات بالترتيب وليه، والسبب بدليل، والحل، والبدايل اللي اترفضت، والتأكيد، والمنع. اتعادت في كونتينر [[--privileged]] بـ network namespaces، وأوامر ويندوز اللي بتقرا بس اتشغّلت فعلًا، واللي بتغيّر شبكة ويندوز مكتوبة من وثائق Microsoft ومتعلّمة كده`,
+      n: R`خمس قضايا من أداة VPN على ويندوز، وقضية سكربت سكرين شوت بـ Chrome headless، كل واحدة: العَرَض، والفحوصات بالترتيب وليه، والسبب بدليل، والحل، والبدايل اللي اترفضت، والتأكيد، والمنع. اتعادت في كونتينر [[--privileged]] بـ network namespaces، وأوامر ويندوز اللي بتقرا بس اتشغّلت فعلًا، واللي بتغيّر شبكة ويندوز مكتوبة من وثائق Microsoft ومتعلّمة كده`,
       items: [
         {
           cmd: "ديدلوك الـ DNS",
@@ -737,6 +738,635 @@ $k = Get-CimInstance Win32_Process -Filter "ProcessId=$($kid.ProcessId)"
 if ($k.ParentProcessId -eq $parent.Id -and -not (Get-Process -Id $parent.Id -ErrorAction SilentlyContinue)) { 'orphan: ParentProcessId still points to a dead parent' }
 Stop-Process -Id $kid.ProcessId
 (route print -4 | Select-String 'Persistent Routes') -replace '\s+', ' '`, expect: [R`orphan: ParentProcessId still points to a dead parent`, R`Persistent Routes:`] },
+          ],
+        },
+        {
+          cmd: "Chrome headless و --user-data-dir نسبي",
+          title: R`سكربت السكرين شوت بيقع بـ Invalid URL عند new WebSocket: الغلط الحقيقي قبلها بـ ٤ خطوات، في مسار نسبي Chrome بيحسبه من فولدره هو`,
+          learn: R`ترجع من السطر اللي وقع لأول قيمة غلط، وتفحص كل خطوة قبلها لوحدها (البورت، و Chrome لوحده، والفرق بين التشغيلتين)، وتقرا كود خروج Chrome (21 = [[PROFILE_IN_USE]])، وتعرف إن Chrome على ويندوز بيحسب [[--user-data-dir]] النسبي من فولدر [[chrome.exe]] مش من الفولدر الحالي.`,
+          out: R`[[TypeError: Invalid URL]] ← [[wsUrl = ""]] ← مفيش حد على 9333 ← Chrome بإيدك شغّال ← بالمسار النسبي [[exit code: 21]] ← [[path.resolve]] و [[saved ... 6348 bytes]].`,
+          desc: R`سكربت Node بيشغّل Chrome بـ [[--headless=new]] و [[--remote-debugging-port=9333]] و [[--user-data-dir]] جنب ملف الصورة، ويستنى [[/json]] يرجّع صفحة، ويتكلم معاها بالـ DevTools Protocol ويصوّرها. لما اسم الصورة اتدّى من غير فولدر ([[shot.png]])، بقى يقع على طول بـ [[DOMException [SyntaxError]: TypeError: Invalid URL]] عند [[new WebSocket(wsUrl)]].
+
+الخطأ على سطر الـ WebSocket، بس الـ WebSocket بريء: [[wsUrl]] كان فاضي لأن اللوب خلص من غير ما يلاقي صفحة، ومفيش حد سامع على البورت أصلًا، لأن Chrome **خرج بعد أقل من ثانية** بكود [[21]] ومن غير ولا سطر. والسبب: [[path.dirname('shot.png')]] = [[.]]، فالبروفايل بقى [[./cdp-prof]]، و Chrome على ويندوز بيحسب المسار النسبي ده من فولدره هو ([[C:\Program Files\Google\Chrome\Application]]) اللي اليوزر العادي ميقدرش يكتب فيه، فمبيقدرش يقفل البروفايل لنفسه ويخرج.
+
+الحل: [[path.resolve()]] قبل ما تدّي أي مسار لبرنامج تاني، والسكربت يقرا كود خروج Chrome ويقول السبب بدل ما يبلع الأخطاء في [[catch {}]]. وعلى لينكس نفس المسار النسبي بيشتغل عادي (بيتحسب من الفولدر الحالي)، فالسكربت ده «شغّال عندي» على لينكس وبايظ على ويندوز.`,
+          example: R`# Windows (PowerShell):
+node shot.js page.html
+Get-NetTCPConnection -LocalPort 9333 -State Listen
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$p = Start-Process $chrome -ArgumentList '--headless=new','--remote-debugging-port=9333','--user-data-dir=C:\lab\shot\hand-prof','about:blank' -RedirectStandardError hand.err -PassThru
+curl.exe -s http://127.0.0.1:9333/json/version
+taskkill /PID $p.Id /T /F
+$r = Start-Process $chrome -ArgumentList '--headless=new','--remote-debugging-port=9333','--user-data-dir=cdp-prof','about:blank' -PassThru -Wait
+$r.ExitCode
+# Linux (and WSL): المعمل
+chromium --headless=new --no-sandbox --remote-debugging-port=9333 --user-data-dir=prof about:blank &
+ls -d "$PWD/prof"`,
+          lines: [
+            R`العَرَض: السكربت بيقع بـ [[TypeError: Invalid URL]] على سطر [[new WebSocket]]. ده آخر سطر في السلسلة، مش أولها.`,
+            R`الخطوة ٢: فيه حد سامع على البورت وقت ما السكربت شغّال؟ [[-State Listen]] = اللي مستني اتصالات بس. ولا حاجة = Chrome مافتحش البورت أصلًا (درس [[Get-NetTCPConnection]] في تاب ps).`,
+            R`مسار Chrome في متغير عشان السطرين اللي بعده. الـ quotes الفردية لأن المسار فيه مسافة.`,
+            R`الخطوة ٣: شغّل Chrome **لوحده** بنفس الفلاجات وبمسار كامل. [[-RedirectStandardError hand.err]] يحفظ اللي Chrome بيكتبه (فيه سطر [[DevTools listening on ws://...]])، و [[-PassThru]] يرجّع البروسس عشان نعرف الـ PID.`,
+            R`بيرد؟ [[/json/version]] بيرجّع اسم المتصفح ونسخة البروتوكول و [[webSocketDebuggerUrl]]. رد = Chrome نفسه سليم، والمشكلة في طريقة السكربت. و [[curl.exe]] مش [[curl]] لأن [[curl]] في Windows PowerShell 5.1 اسم تاني لـ [[Invoke-WebRequest]].`,
+            R`الخطوة ٥: اقفل الـ Chrome ده **بالـ PID بتاعه** و [[/T]] (هو وكل العمليات اللي فتحها: renderer و GPU و utility). مش [[taskkill /IM chrome.exe]]: ده بيقفل متصفحك الحقيقي بكل تابّاته.`,
+            R`الخطوة ٤: الفرق الوحيد بين التشغيلتين: المسار النسبي. [[-Wait]] يستنى Chrome يخلص، عشان نقرا كود خروجه.`,
+            R`كود الخروج: [[21]]. ومعناه من سورس Chromium ([[chrome_result_codes.h]]): [[CHROME_RESULT_CODE_PROFILE_IN_USE]].`,
+            R`المعمل على لينكس (Chromium في كونتينر Debian): نفس المسار النسبي، و [[--no-sandbox]] لأن الكونتينر بيشغّل كـ root. هنا بيشتغل.`,
+            R`والفولدر اتعمل في الفولدر الحالي ([[/work/app/prof]])، يعني لينكس بيحسب النسبي من الـ cwd زي أي برنامج عادي.`,
+          ],
+          try: R`في فولدر [[C:\lab\shot]] اعمل [[page.html]] و [[shot.js]] اللي في الشرح، وشغّل [[node shot.js page.html]] وشوف الخطأ. وبعدين [[node shot.js page.html C:\lab\shot\out\report.png]] (بمسار كامل) وشوفه بيشتغل. امشي خطوات الفحص الخمسة بنفسك، وبعدين شغّل [[shot2.js]] في الـ ٣ حالات: عادي، ونسخة تانية ماسكة البروفايل، والبورت مع برنامج تاني مبيردّش.`,
+          teach: R`## العَرَض
+
+- سكربت [[shot.js]] بيصوّر صفحة HTML بـ Chrome headless. كان شغّال لما ناخد اسم الصورة بمسار كامل.
+- لما اتشغّل بـ [[node shot.js page.html]] (الصورة الافتراضية [[shot.png]] في الفولدر الحالي) بقى يقع على طول:
+
+~~~text node shot.js page.html (Node 24، Chrome 158، ويندوز 11)
+node:internal/per_context/domexception:76
+    const self = new Error();
+                 ^
+
+DOMException [SyntaxError]: TypeError: Invalid URL
+    at new DOMException (node:internal/per_context/domexception:76:18)
+    at getURLRecord (node:internal/deps/undici/undici:14597:15)
+    at new WebSocket (node:internal/deps/undici/undici:15596:27)
+    at C:\lab\shot\shot.js:22:14
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.22.1
+~~~
+
+أول رد فعل: «الـ WebSocket بايظ» أو «Node اتحدّث وكسر حاجة». الاتنين غلط، والسطر الأخير في الـ stack هو اللي يوديك للحقيقة: [[shot.js:22]].
+
+---
+
+## المعمل: السكربت زي ما هو
+
+فولدر [[C:\lab\shot]] فيه صفحة صغيرة وسكربت:
+
+~~~html page.html
+<!doctype html><meta charset="utf-8"><title>تقرير</title><h1 style="font:48px sans-serif">تقرير المبيعات</h1>
+~~~
+
+~~~js shot.js
+// shot.js: يصوّر صفحة بـ Chrome headless عن طريق DevTools Protocol
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const page = process.argv[2];
+const out = process.argv[3] || 'shot.png';
+const prof = $__bt$__{path.dirname(out)}/cdp-prof$__bt;          // فولدر البروفايل جنب الصورة
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=9333', $__bt--user-data-dir=$__{prof}$__bt, 'about:blank']);
+
+(async () => {
+  let wsUrl = '';
+  for (let i = 0; i < 25; i++) {                        // ٥ ثواني: كل 200ms
+    await new Promise(r => setTimeout(r, 200));
+    try {
+      const list = await (await fetch('http://127.0.0.1:9333/json')).json();
+      const t = list.find(t => t.type === 'page');
+      if (t) { wsUrl = t.webSocketDebuggerUrl; break; }
+    } catch {}                                          // لسه بيقوم؟ جرّب تاني
+  }
+  const ws = new WebSocket(wsUrl);
+  let id = 0;
+  const send = (method, params = {}) => new Promise(res => {
+    const my = ++id;
+    ws.addEventListener('message', function h(e) {
+      const m = JSON.parse(e.data);
+      if (m.id === my) { ws.removeEventListener('message', h); res(m.result); }
+    });
+    ws.send(JSON.stringify({ id: my, method, params }));
+  });
+  await new Promise(r => ws.addEventListener('open', r));
+  await send('Page.enable');
+  await send('Page.navigate', { url: pathToFileURL(path.resolve(page)).href });
+  await new Promise(r => setTimeout(r, 800));
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(out, Buffer.from(data, 'base64'));
+  console.log('saved', out, fs.statSync(out).size, 'bytes');
+  ws.close(); chrome.kill();
+})();
+~~~
+
+السكربت ماشي في ٤ مراحل: يشغّل Chrome، ويسأل [[/json]] كل 200ms لحد ما يلاقي target نوعه [[page]]، ويفتح WebSocket على [[webSocketDebuggerUrl]] بتاعه، ويبعت أوامر الـ DevTools Protocol ([[Page.navigate]] و [[Page.captureScreenshot]]). وكل مرحلة معتمدة على اللي قبلها. خلي بالك من ٣ حاجات فيه، هنرجعلهم:
+
+- [[path.dirname(out)]]: لو [[out]] = [[shot.png]]، الناتج [[.]]، فالبروفايل [[./cdp-prof]] (نسبي).
+- [[catch {}]]: أي خطأ في الـ fetch بيتبلع، فلو Chrome مات مش هنعرف.
+- بعد اللوب، السكربت بيكمّل حتى لو [[wsUrl]] لسه فاضي ([['']]).
+
+---
+
+## الفحص بالترتيب، وليه الترتيب ده
+
+القاعدة: **لما أداة تقع على سطر متأخر، ارجع لأول قيمة غلط، وافحص كل خطوة قبلها لوحدها.** كل خطوة هنا بتشيل نص الاحتمالات.
+
+### (١) القيمة اللي وصلت للسطر اللي وقع
+
+سطر مؤقت قبل [[new WebSocket]]:
+
+~~~js
+console.log("wsUrl =", JSON.stringify(wsUrl), "chrome exitCode =", chrome.exitCode);
+~~~
+
+~~~text الناتج
+wsUrl = "" chrome exitCode = 21
+~~~
+
+[[JSON.stringify]] عشان القيمة الفاضية تبان [[""]] بدل سطر فاضي. يعني [[new WebSocket('')]] هو اللي بيقول [[Invalid URL]]: الـ WebSocket بريء، اللوب خلص من غير صفحة. وكمان Chrome **خرج** بكود [[21]] (رقم لسه منعرفش معناه، هنرجعله في (٤)). يعني المشكلة قبل الـ WebSocket بكتير.
+
+### (٢) فيه حد سامع على البورت؟
+
+وقت ما السكربت شغّال (عنده ٥ ثواني):
+
+~~~powershell
+Get-NetTCPConnection -LocalPort 9333 -State Listen
+~~~
+
+~~~text الناتج
+No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 9333)) AND ((State = 2)). Verify query parameters and retry.
+~~~
+
+ولا حاجة سامعة. يعني مش «Chrome بطيء ومحتاج وقت أكتر»، ومش «برنامج تاني واخد البورت». Chrome مافتحش البورت خالص. (على لينكس: [[ss -ltnp 'sport = :9333']].)
+
+### (٣) Chrome لوحده، بنفس الفلاجات
+
+نشيل السكربت من المعادلة، ونشغّل Chrome بإيدينا بمسار كامل:
+
+~~~powershell
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$p = Start-Process $chrome -ArgumentList '--headless=new','--remote-debugging-port=9333','--user-data-dir=C:\lab\shot\hand-prof','about:blank' -RedirectStandardError hand.err -PassThru
+Get-Content hand.err | Select-String DevTools
+curl.exe -s http://127.0.0.1:9333/json/version
+~~~
+
+~~~text الناتج
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/6738f070-afd4-490d-af0e-86468f1143a3
+{
+   "Browser": "Chrome/158.0.8127.108",
+   "File-Path-Style": "windows",
+   "Protocol-Version": "1.3",
+~~~
+
+Chrome سليم، والبورت بيرد. يعني الفرق في **طريقة** السكربت.
+
+### (٥) نضّف وراك، بالـ PID بس
+
+قبل ما نكمّل: الـ Chrome ده لسه شغّال وماسك 9333. ومتصفحك الحقيقي شغّال برضه بتابّاتك.
+
+~~~powershell
+taskkill /PID $p.Id /T /F
+~~~
+
+~~~text الناتج (الأرقام بتتغيّر كل مرة)
+SUCCESS: The process with PID 41536 (child process of PID 30512) has been terminated.
+SUCCESS: The process with PID 33344 (child process of PID 30512) has been terminated.
+...
+SUCCESS: The process with PID 30512 (child process of PID 14128) has been terminated.
+~~~
+
+١١ سطر: Chrome واحد = بروسس رئيسي و ١٠ عمليات فتحها. [[/T]] بيقفل الشجرة كلها (من غيرها الأولاد ممكن يفضلوا يتامى، درس «عملية يتيمة و routes»)، و [[/F]] من غير ما يستأذن. و [[taskkill /IM chrome.exe /F]] **لأ**: ده بيقفل كل Chrome على الجهاز.
+
+### (٤) الفرق الوحيد: المسار
+
+السكربت اداله [[./cdp-prof]]، وإحنا اديناه [[C:\lab\shot\hand-prof]]. نجرّب النسبي بإيدنا من نفس الفولدر:
+
+~~~powershell
+$r = Start-Process $chrome -ArgumentList '--headless=new','--remote-debugging-port=9333','--user-data-dir=cdp-prof','about:blank' -RedirectStandardError rel.err -PassThru -Wait
+"exit code: $($r.ExitCode)"
+"stderr bytes: $((Get-Item rel.err).Length)"
+Test-Path C:\lab\shot\cdp-prof
+Test-Path 'C:\Program Files\Google\Chrome\Application\cdp-prof'
+~~~
+
+~~~text الناتج
+exit code: 21
+stderr bytes: 0
+False
+False
+~~~
+
+اتمسك: Chrome بيخرج بـ [[21]] من غير **ولا حرف** في الـ stderr، ومن غير ما يعمل فولدر. وفي كل التجارب خرج بعد أقل من ٢٥٠ms، فلو كبّرت مهلة السكربت لدقيقة مش هتفرق.
+
+---
+
+## السبب: [[21]] معناه إيه، والمسار راح فين
+
+### الرقم من المصدر
+
+كود الخروج مش رقم عشوائي. في سورس Chromium، ملف [[chrome/common/chrome_result_codes.h]] بيبدأ أكواد Chrome من 5 (بعد أكواد [[content]]) ويعدّ:
+
+| الكود | الثابت | تعليقه في السورس |
+|---|---|---|
+| 20 | [[CHROME_RESULT_CODE_NORMAL_EXIT_CANCEL]] | |
+| 21 | [[CHROME_RESULT_CODE_PROFILE_IN_USE]] | The profile was in use on another host. |
+| 22 | [[CHROME_RESULT_CODE_PACK_EXTENSION_ERROR]] | Failed to pack an extension via the cmd line. |
+| 24 | [[CHROME_RESULT_CODE_NORMAL_EXIT_PROCESS_NOTIFIED]] | The browser process exited early by passing the command line to another running browser. |
+
+يعني Chrome **مقدرش يمسك البروفايل لنفسه**. (و 24 مختلف: ده لما الأمر يتبعت لمتصفح شغّال بنفس البروفايل ويفتح فيه تاب.)
+
+ونتأكد إن 21 فعلًا «البروفايل مش بتاعي»: نشغّل Chrome headless ماسك بروفايل بمسار **كامل**، ونشغّل التاني على نفس البروفايل بسكربت قياس صغير ([[probe.js]]: بيشغّل Chrome، ويطبع كود خروجه، ويسأل [[/json]] كل 200ms):
+
+~~~text الناتج (نسخة ماسكة C:\lab\shot\cdp-prof، والتانية بنفس المسار)
+chrome exited: code 21 after 97ms
+no answer: ECONNREFUSED
+~~~
+
+نفس البصمة بالظبط. يعني مع المسار النسبي Chrome فاكر إن البروفايل مش متاح.
+
+### المسار النسبي بيتحسب من فين؟
+
+وثيقة Chromium ([[docs/user_data_dir.md]]) بتقول إن [[--user-data-dir]] بيغيّر فولدر البروفايل، وأمثلتها كلها مسارات كاملة ([[c:\foo]] و [[/path/to/foo]])، ومش بتقول حاجة عن النسبي. فنقيس: لو Chrome بيحسب من فولدر [[chrome.exe]] ([[C:\Program Files\Google\Chrome\Application]])، يبقى ٤ خطوات لفوق توصّل لـ [[C:\]]:
+
+~~~powershell
+$r = Start-Process $chrome -ArgumentList '--headless=new','--remote-debugging-port=9336','--user-data-dir=..\..\..\..\lab\shot\from-exe-dir','about:blank' -PassThru
+Start-Sleep 3
+"HasExited: $($r.HasExited)"; Test-Path C:\lab\shot\from-exe-dir
+taskkill /PID $r.Id /T /F
+~~~
+
+~~~text الناتج
+HasExited: False
+True
+SUCCESS: The process with PID 8232 (child process of PID 31356) has been terminated.
+~~~
+
+اشتغل، والفولدر اتعمل في [[C:\lab\shot\from-exe-dir]]. ولو كان بيحسب من الفولدر الحالي ([[C:\lab\shot]])، الـ ٤ خطوات كانوا هيطلعوا برّه [[C:\]] خالص. يعني:
+
+| مين | [[cdp-prof]] النسبي بيبقى |
+|---|---|
+| Node ([[path.resolve]]) والـ shell | [[C:\lab\shot\cdp-prof]] (من الفولدر الحالي) |
+| Chrome على ويندوز | [[C:\Program Files\Google\Chrome\Application\cdp-prof]] (من فولدر [[chrome.exe]]) |
+| Chromium على لينكس | من الفولدر الحالي: في كونتينر [[debian:bookworm-slim]] بـ Chromium 156، [[--user-data-dir=prof]] و [[./prof2]] اشتغلوا الاتنين، واتعملوا في [[/work/app/prof]] و [[/work/app/prof2]] |
+
+و [[Program Files]] اليوزر العادي ميقدرش يكتب فيه، فـ Chrome مقدرش يعمل البروفايل ولا يقفله، فطلع بـ [[PROFILE_IN_USE]]. (لو الجهاز بيشغّل كأدمن، زي سيرفرات CI على ويندوز، المتوقع إنه يعمل الفولدر **جوه** Program Files ويشتغل، وده أسوأ: بروفايلات مستخبية جنب البرنامج. متجرّبش هنا لأن الجهاز مش أدمن، والـ ci بتاع الدرس بيقبل الحالتين.)
+
+وده بيفسّر «كان شغّال»: مع [[C:\lab\shot\out\report.png]]، [[path.dirname]] رجّع مسار كامل، فالبروفايل كامل.
+
+---
+
+## الحل: مسار كامل، وكل خطوة تقول لو فشلت
+
+~~~js shot2.js
+// shot2.js: نفس الشغل، بمسار كامل، وكل خطوة بتقول لو فشلت
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const PORT = 9333;
+const page = process.argv[2];
+const out = path.resolve(process.argv[3] || 'shot.png');   // (١) كامل من أول سطر
+const prof = path.join(path.dirname(out), 'cdp-prof');      // فطلع كامل هو كمان
+console.log('profile:', prof);
+
+const chrome = spawn(CHROME, ['--headless=new', $__bt--remote-debugging-port=$__{PORT}$__bt, $__bt--user-data-dir=$__{prof}$__bt, 'about:blank']);
+let exitCode = null;
+chrome.on('exit', code => { exitCode = code; });             // (٢) Chrome خرج بدري؟
+
+async function pageTarget() {
+  let last = 'no answer yet';
+  const deadline = Date.now() + 5000;                         // ٥ ثواني بالساعة، مش بعدد اللفّات
+  while (Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 200));
+    if (exitCode !== null) {
+      const why = exitCode === 21 ? ' (21 = PROFILE_IN_USE: البروفايل مع نسخة تانية، أو المسار مش اللي فاكره)' : '';
+      throw new Error($__btchrome exited early with code $__{exitCode}$__{why}$__bt);
+    }
+    try {
+      const res = await fetch($__bthttp://127.0.0.1:$__{PORT}/json$__bt, { signal: AbortSignal.timeout(1000) }); // (٣) متستناش للأبد
+      const list = await res.json();
+      const t = list.find(t => t.type === 'page');
+      if (t) return t.webSocketDebuggerUrl;
+      last = $__bt$__{list.length} targets, none is a page$__bt;
+    } catch (e) { last = e.cause?.code || e.name; }          // احتفظ بآخر سبب
+  }
+  throw new Error($__btno page target on port $__{PORT} after 5s (last: $__{last})$__bt);
+}
+
+(async () => {
+  const wsUrl = await pageTarget();
+  const ws = new WebSocket(wsUrl);
+  let id = 0;
+  const send = (method, params = {}) => new Promise(res => {
+    const my = ++id;
+    ws.addEventListener('message', function h(e) {
+      const m = JSON.parse(e.data);
+      if (m.id === my) { ws.removeEventListener('message', h); res(m.result); }
+    });
+    ws.send(JSON.stringify({ id: my, method, params }));
+  });
+  await new Promise(r => ws.addEventListener('open', r));
+  await send('Page.enable');
+  await send('Page.navigate', { url: pathToFileURL(path.resolve(page)).href });
+  await new Promise(r => setTimeout(r, 800));
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(out, Buffer.from(data, 'base64'));
+  console.log('saved', out, fs.statSync(out).size, 'bytes');
+  ws.close();
+})().catch(e => { console.error('shot failed:', e.message); process.exitCode = 1; })
+   .finally(() => chrome.kill());                           // (٤) متسيبش Chrome يتيم
+~~~
+
+| رقم | التغيير | بيصلّح إيه |
+|---|---|---|
+| (١) | [[path.resolve]] على الصورة، فالبروفايل كامل | المسار النسبي اللي Chrome بيحسبه من مكان تاني |
+| (٢) | [[chrome.on('exit')]] واللوب بيبص عليه | Chrome مات بعد 200ms والسكربت مستني ٥ ثواني على الفاضي |
+| (٣) | [[AbortSignal.timeout(1000)]] لكل طلب، ومهلة بالساعة ([[deadline]]) | برنامج تاني واخد البورت ومبيردّش: [[fetch]] من غير timeout بيستنى للأبد |
+| (٤) | [[finally]] بيقفل Chrome حتى لو فشلنا | Chrome يتيم ماسك البورت والبروفايل للمرة الجاية |
+
+والسكربت بقى بيطبع آخر سبب شافه بدل [[catch {}]].
+
+~~~text الناتج: ٣ حالات
+== node shot2.js page.html
+profile: C:\lab\shot\cdp-prof
+saved C:\lab\shot\shot.png 6348 bytes
+
+== نسخة Chrome تانية ماسكة C:\lab\shot\cdp-prof
+profile: C:\lab\shot\cdp-prof
+shot failed: chrome exited early with code 21 (21 = PROFILE_IN_USE: البروفايل مع نسخة تانية، أو المسار مش اللي فاكره)
+
+== برنامج تاني سامع على 9333 ومبيردّش (TcpListener)
+profile: C:\lab\shot\out\cdp-prof
+shot failed: no page target on port 9333 after 5s (last: TimeoutError)
+~~~
+
+الحالة التالتة خدت ١٠ ثواني للأمر كله (Node و Chrome يقوموا، والمهلة، وقفل Chrome). ونفس الحالة في أول نسخة من [[shot2.js]] (قبل [[AbortSignal.timeout]]) **مخلصتش أصلًا** ووقفناها بإيدنا بعد ٩٠ ثانية.
+
+---
+
+## البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تكبّر مهلة اللوب من ٥ لـ ٣٠ ثانية | Chrome خرج بعد أقل من ربع ثانية. هتستنى أكتر على حاجة ميتة |
+| [[spawn(CHROME, args, { cwd })]] | الفولدر الحالي كان [[C:\lab\shot]] فعلًا في الخطوة (٤) وفشل. Chrome على ويندوز مش بيحسب من الـ cwd |
+| تشغّل كأدمن | المتوقع إن البروفايل يتعمل جوه [[Program Files]] (متجرّبش هنا). خبّيت المشكلة ونقلتها لمكان أسوأ |
+| تشيل [[--user-data-dir]] خالص | Chrome يستخدم البروفايل الافتراضي (وثيقة [[user_data_dir.md]]: بروفايلك الحقيقي بالكوكيز والإضافات)، وده مش مكان سكربت |
+| [[taskkill /IM chrome.exe /F]] قبل كل تشغيل | بيقفل متصفح صاحب الجهاز بكل تابّاته، ومش هو السبب أصلًا |
+| [[try { new WebSocket } catch]] وتطبع «Chrome مش جاهز» | بتغطّي الأعراض. الرسالة الصح جاية من كود خروج Chrome |
+
+## اتأكد، ومتتكررش
+
+- [[node shot2.js page.html]] من أي فولدر: سطر [[profile:]] لازم يكون مسار كامل، والصورة اتحفظت.
+- بعد أي تشغيل (ناجح أو فاشل): [[Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | Where-Object CommandLine -like '*lab\shot*']] فاضي.
+- **أي مسار بتدّيه لبرنامج تاني**: [[path.resolve]] الأول (في PowerShell: [[Join-Path $PWD x]]، مش [[[IO.Path]::GetFullPath]]: التمرين التالت بيوريك ليه). البرنامج اللي بتشغّله ممكن يكون عنده «فولدر حالي» غير اللي في دماغك: خدمة، أو مهمة مجدولة، أو برنامج زي Chrome بيحسب من فولدره.
+- **أي برنامج بتشغّله**: اقرا كود خروجه. [[21]] قالت الحكاية كلها، والسكربت الأصلي كان رميها.
+- **أي استنى**: مهلة بالساعة، و timeout لكل طلب، ورسالة فيها آخر سبب.
+- لو هتشغّل أكتر من نسخة مع بعض: بروفايل مؤقت لكل نسخة ([[fs.mkdtempSync]]) وبورت [[0]] (التمرين الأخير).`,
+          deep: {
+            why: R`الأخطاء بتبان متأخر: القيمة الغلط بتتعمل في سطر، وتتنقل في ٣ خطوات، وتنفجر في سطر رابع مالوش ذنب. اللي بيصلّح السطر اللي انفجر (يحط [[try/catch]] حوالين [[new WebSocket]]) بيخبّي المشكلة. والمسارات النسبية بالذات خطيرة لأن «نسبي لإيه» مش مكتوب في المسار نفسه: كل برنامج بيقرر، و Chrome على ويندوز قرر غير Node.`,
+            how: R`[[path.resolve('cdp-prof')]] في Node بيلزق المسار على [[process.cwd()]]. لما Node يعمل [[spawn]] لـ Chrome، الـ cwd بيتورث، بس Chrome على ويندوز مش بيستخدمه للمسار ده: قاس الدرس إن [[..\..\..\..\lab\shot\from-exe-dir]] اتحسب من [[C:\Program Files\Google\Chrome\Application]]. وفي الكود ([[chrome/app/chrome_main_delegate.cc]]) Chrome بيقرا [[--user-data-dir]] ويستخدمه كفولدر البروفايل، والوثيقة مش بتقول حاجة عن النسبي. أول ما Chrome يقوم بيحاول ياخد «process singleton» على الفولدر ده (lock يضمن إن نسخة واحدة بس ماسكة البروفايل)؛ لو مقدرش، يخرج بـ [[CHROME_RESULT_CODE_PROFILE_IN_USE]] = 21. و [[/json]] على بورت الـ debugging بيرجّع لستة targets (تابّات و service workers وغيرها)، واللي نوعه [[page]] فيه [[webSocketDebuggerUrl]] اللي بيتكلم معاه الـ DevTools Protocol برسايل JSON فيها [[id]] و [[method]] و [[params]]، والرد بنفس الـ [[id]].`,
+            when: R`أي سكربت بيشغّل برنامج تاني بمسار (Chrome، و ffmpeg، و git، و docker، و مهمة مجدولة، و خدمة ويندوز فولدرها الحالي [[C:\Windows\System32]]). وأي خطأ بيقول «قيمة غلط» ([[Invalid URL]]، و [[undefined]]، و [[ENOENT]]) في سطر بعيد عن المكان اللي القيمة اتعملت فيه. وأي «شغّال على لينكس وبايظ على ويندوز».`,
+            mistakes: R`تصلّح السطر اللي وقع بدل أول قيمة غلط. و [[catch {}]] فاضي في لوب استنى (بيحوّل «Chrome مات» لـ «لسه بيقوم»). ومهلة بعدد اللفّات من غير timeout لكل طلب (٢٥ لفّة بقوا ٣٠ ثانية في التمرين الخامس). وتفتكر إن [[spawn]] بـ [[cwd]] بيحل مشكلة المسار النسبي. و [[[IO.Path]::GetFullPath]] في PowerShell (بيحسب من فولدر البروسس مش [[$PWD]]). و [[taskkill /IM chrome.exe]] بدل الـ PID. وتشغّل نسختين بنفس البروفايل أو نفس البورت.`
+          },
+          sol: R`ويندوز 11، Chrome 158.0.8127.108، Node 24.22.1، pwsh 7: [[node shot.js page.html]] ← [[DOMException [SyntaxError]: TypeError: Invalid URL]] عند [[shot.js:22:14]]، وبمسار كامل [[saved C:/lab/shot/out/report.png 6348 bytes]]. سطر الفحص: [[wsUrl = "" chrome exitCode = 21]]. [[Get-NetTCPConnection -LocalPort 9333 -State Listen]] ← [[No matching MSFT_NetTCPConnection objects found ...]]. Chrome بإيدنا بمسار كامل ← [[DevTools listening on ws://127.0.0.1:9333/devtools/browser/...]] و [[/json/version]] رد بـ [[Chrome/158.0.8127.108]]، و [[taskkill /PID ... /T /F]] قفل ١١ بروسس. بالمسار النسبي ← [[exit code: 21]] و [[stderr bytes: 0]] ومفيش فولدر. نسختين على نفس البروفايل الكامل ← [[code 21 after 97ms]]. [[..\..\..\..\lab\shot\from-exe-dir]] اشتغل واتعمل في [[C:\lab\shot]]. [[shot2.js]]: عادي [[saved ... 6348 bytes]]، وبروفايل مشغول [[chrome exited early with code 21]]، وبورت مع [[TcpListener]] [[no page target on port 9333 after 5s (last: TimeoutError)]] في ١٠ ثواني. لينكس: [[debian:bookworm-slim]] بـ Chromium 156.0.8078.129: [[prof]] و [[./prof2]] اشتغلوا واتعملوا في الفولدر الحالي. معنى 21 و 24 من [[chrome_result_codes.h]] في سورس Chromium، وكلام [[--user-data-dir]] من [[docs/user_data_dir.md]].`,
+          ref: [
+            { t: "Chromium: chrome/common/chrome_result_codes.h (أكواد خروج Chrome)", url: "https://chromium.googlesource.com/chromium/src/+/main/chrome/common/chrome_result_codes.h" },
+            { t: "Chromium: User Data Directory (--user-data-dir)", url: "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md" },
+            { t: "Chrome DevTools Protocol", url: "https://chromedevtools.github.io/devtools-protocol/" },
+            { t: "Node.js: path.resolve", url: "https://nodejs.org/api/path.html#pathresolvepaths" },
+            { t: "Node.js: fs.mkdtempSync", url: "https://nodejs.org/api/fs.html#fsmkdtempsyncprefix-options" },
+            { t: "MDN: AbortSignal.timeout()", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static" },
+            { t: "Microsoft: Get-NetTCPConnection", url: "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" },
+            { t: "Microsoft: taskkill", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill" },
+          ],
+          pre: [
+            { to: "diag/عملية يتيمة و routes", why: R`فكرة الابن اللي بيعيش بعد الأب، وليه بنقفل بالـ PID و /T` },
+            { to: "ps/Get-NetTCPConnection", why: R`مين سامع على بورت` },
+            { to: "node/execFile و spawn", why: R`تشغيل برنامج من Node وقراية كود خروجه` },
+            { to: "node/path و import.meta.dirname", why: R`path.resolve والفولدر الحالي` },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`دوّر بنفسك: من [[chrome_result_codes.h]] في سورس Chromium، إيه الفرق بين كود خروج Chrome [[21]] و [[24]]؟ وإزاي تقرا كود خروج Chrome من PowerShell، وإزاي من Node؟`, done: R`كاتب اسم الثابتين ومعناهم بكلامك، وسطر PowerShell وسطر Node بيطبعوا الكود، وشغّلت سطر PowerShell بمسار نسبي وطلع [[21]].`, sol: R`~~~powershell
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$r = Start-Process $chrome -ArgumentList '--headless=new','--remote-debugging-port=9333','--user-data-dir=cdp-prof','about:blank' -PassThru -Wait
+"exit code: $($r.ExitCode)"
+~~~
+
+~~~js
+chrome.on('exit', code => console.log('chrome exited with', code));
+~~~
+
+~~~text الناتج (سطر PowerShell)
+exit code: 21
+~~~
+
+- **21 = [[CHROME_RESULT_CODE_PROFILE_IN_USE]]** («The profile was in use on another host»): Chrome مقدرش ياخد البروفايل لنفسه. يا إما نسخة تانية ماسكاه، يا إما الفولدر مش اللي إنت فاكره (حالة الدرس).
+- **24 = [[CHROME_RESULT_CODE_NORMAL_EXIT_PROCESS_NOTIFIED]]**: فيه متصفح شغّال بنفس البروفايل، و Chrome بعتله الأمر (فتح فيه تاب) وخرج. مش فشل.
+- الأرقام بتتعد: أكواد Chrome بتبدأ من 5 بعد أكواد [[content]] (0 عادي، 1 اتقتل، 2 علّق، 3 رسالة غلط، 4 الـ GPU).
+- [[-Wait]] مهم: من غيره [[ExitCode]] فاضي لأن البروسس لسه شغّال. وفي Node، [[chrome.exitCode]] بيفضل [[null]] لحد ما يخرج.` },
+            { lvl: 'سريع', t: R`اقرا وتوقّع: [[where.js]] بيطبع ٣ سطور. شغّلته من [[C:\lab\shot]]. اكتب الـ ٣ سطور قبل ما تشغّله، وبعدين قول: لو نفس السكربت على لينكس، Chromium هيحط [[prof]] فين؟
+~~~js where.js
+const path = require('node:path');
+const exeDir = path.dirname('C:/Program Files/Google/Chrome/Application/chrome.exe');
+console.log('cwd          :', process.cwd());
+console.log('node resolve :', path.resolve('prof'));
+console.log('chrome sees  :', path.win32.resolve(exeDir, 'prof'));
+~~~`, done: R`توقعك طابق الناتج، وكاتب إن على لينكس Chromium بيحطه في الفولدر الحالي (زي Node)، وده سبب إن السكربت «شغّال على لينكس».`, sol: R`~~~text node where.js (من C:\lab\shot)
+cwd          : C:\lab\shot
+node resolve : C:\lab\shot\prof
+chrome sees  : C:\Program Files\Google\Chrome\Application\prof
+~~~
+
+- [[path.resolve('prof')]] بيبدأ من [[process.cwd()]]، فطلع جوه [[C:\lab\shot]].
+- السطر التالت مش Chrome بيتكلم، ده **حسابنا** للي Chrome بيعمله: [[path.win32.resolve(exeDir, 'prof')]] = لزق [[prof]] على فولدر [[chrome.exe]]. والدرس قاس إن ده اللي بيحصل (تجربة [[..\..\..\..\lab\shot\from-exe-dir]]).
+- على لينكس: Chromium بيحسب من الفولدر الحالي. اتقاس في كونتينر [[debian:bookworm-slim]] (Chromium 156) من [[/work/app]]:
+
+~~~text الناتج
+[prof] 1 page target(s)
+[./prof2] 1 page target(s)
+/work/app/prof
+/work/app/prof2
+~~~
+
+الغلطة الشائعة: تفتكر إن «المسار النسبي» ليه معنى واحد. معناه بيعتمد على مين بيقراه.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع (PowerShell): [[paths.ps1]] اتشغّل بـ [[pwsh -NoProfile -File paths.ps1]] من [[C:\lab]]. إيه اللي هيطلع في السطر التالت؟ وأنهي طريقة تستخدمها قبل ما تدّي مسار لـ Chrome من PowerShell؟
+~~~powershell paths.ps1
+Set-Location C:\lab\shot
+"PWD                            : $PWD"
+"[Environment]::CurrentDirectory: $([Environment]::CurrentDirectory)"
+"[IO.Path]::GetFullPath         : $([IO.Path]::GetFullPath('cdp-prof'))"
+"Join-Path $__bt$PWD                 : $(Join-Path $PWD 'cdp-prof')"
+~~~`, done: R`توقعت إن [[GetFullPath]] هيطلع [[C:\lab\cdp-prof]] (مش [[C:\lab\shot]])، وعارف ليه، وكاتب الطريقة الصح.`, sol: R`~~~text الناتج (pwsh 7، اتشغّل من C:\lab)
+PWD                            : C:\lab\shot
+[Environment]::CurrentDirectory: C:\lab
+[IO.Path]::GetFullPath         : C:\lab\cdp-prof
+Join-Path $PWD                 : C:\lab\shot\cdp-prof
+~~~
+
+(الـ backtick قبل [[$PWD]] في السطر الأخير بيخليه يتطبع كنص بدل ما يتفك.)
+
+- [[Set-Location]] بيغيّر فولدر **PowerShell** ([[$PWD]])، مش فولدر **البروسس** اللي ويندوز شايفه ([[[Environment]::CurrentDirectory]]). الاتنين بيبدأوا واحد ويفترقوا بعد أول [[cd]].
+- [[[IO.Path]::GetFullPath]] دالة .NET، بتحسب من فولدر البروسس، فطلّعت [[C:\lab\cdp-prof]]: فولدر غلط من غير أي خطأ.
+- الصح: [[Join-Path $PWD 'cdp-prof']]، أو [[$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath('cdp-prof')]] (نفس النتيجة، وبيتعامل مع [[..]]). و [[Resolve-Path]] بيشتغل بس لو الفولدر موجود؛ لو مش موجود: [[Cannot find path 'C:\lab\shot\cdp-prof-x' because it does not exist.]]
+- ونفس الفخ في أي برنامج .NET أو سكربت بتدّيه مسار نسبي من PowerShell.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: في [[shot.js]] اللي في الشرح ٣ مشاكل مش مشكلة واحدة: المسار، والـ [[catch {}]]، وطريقة الاستنى. صلّحهم من غير ما تبص على [[shot2.js]]، واختبر ٣ حالات: عادي، ونسخة Chrome تانية ماسكة البروفايل، وبرنامج تاني سامع على 9333 ومبيردّش.`, done: R`الحالات التلاتة بتخلص في أقل من ١٥ ثانية، وكل واحدة برسالة بتقول السبب ([[saved]]، و [[code 21]]، و [[TimeoutError]])، ومفيش Chrome متساب بعدها.`, sol: R`الحل الكامل هو [[shot2.js]] اللي في الشرح. التغييرات بالترتيب:
+
+~~~js
+const out = path.resolve(process.argv[3] || 'shot.png');       // (١)
+const prof = path.join(path.dirname(out), 'cdp-prof');
+chrome.on('exit', code => { exitCode = code; });              // (٢)
+const res = await fetch($__bthttp://127.0.0.1:$__{PORT}/json$__bt, { signal: AbortSignal.timeout(1000) }); // (٣)
+const deadline = Date.now() + 5000;
+.finally(() => chrome.kill());                                 // (٤)
+~~~
+
+ولتجربة الحالة التالتة، برنامج «واخد البورت ومبيردّش» في PowerShell:
+
+~~~powershell
+$l = [System.Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 9333); $l.Start()
+node shot2.js page.html C:\lab\shot\out\x.png
+$l.Stop()
+~~~
+
+~~~text الناتج
+profile: C:\lab\shot\cdp-prof
+saved C:\lab\shot\shot.png 6348 bytes
+
+profile: C:\lab\shot\cdp-prof
+shot failed: chrome exited early with code 21 (21 = PROFILE_IN_USE: البروفايل مع نسخة تانية، أو المسار مش اللي فاكره)
+
+profile: C:\lab\shot\out\cdp-prof
+shot failed: no page target on port 9333 after 5s (last: TimeoutError)
+~~~
+
+- [[TcpListener]] بيقبل الاتصال ومبيبعتش رد، فـ [[fetch]] من غير timeout بيفضل مستني. أول نسخة من الحل كانت كده، ووقفناها بعد ٩٠ ثانية.
+- [[path.join]] على مسار كامل بيرجّع مسار كامل؛ المهم إن [[out]] نفسه اتعمله [[resolve]].
+- الغلطة الشائعة: تصلّح المسار بس. السكربت هيشتغل النهارده، وأول مرة Chrome يقع لأي سبب تاني هترجع لـ [[Invalid URL]] من غير أي فكرة.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: برنامج سامع على 9333 ومبيردّش. استنى بطريقتين: (أ) ٢٥ لفّة كل 200ms، و (ب) لحد ما ٥ ثواني بالساعة يخلصوا. الاتنين بـ [[AbortSignal.timeout(1000)]] لكل طلب. كل واحدة هتستسلم بعد قد إيه؟ توقّع وبعدين قيس.`, done: R`رقمين متقاسين، وجملة بتقول ليه (أ) أطول بكتير من «٥ ثواني» اللي كاتبها اللي عمل اللوب.`, sol: R`~~~js waitcmp.js
+// waitcmp.js: مهلة بعدد اللفّات ولا بالساعة؟ والبورت مع برنامج مبيردّش
+const net = require('node:net');
+const srv = net.createServer(() => {}).listen(9333, '127.0.0.1');   // بيقبل ومبيردّش
+const ask = () => fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(1000) });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function byCount() { for (let i = 0; i < 25; i++) { await sleep(200); try { await ask(); } catch {} } }
+async function byClock() { const end = Date.now() + 5000; while (Date.now() < end) { await sleep(200); try { await ask(); } catch {} } }
+(async () => {
+  for (const [name, fn] of [['by count (25 x 200ms)', byCount], ['by clock (5s)', byClock]]) {
+    const t = Date.now(); await fn(); console.log($__bt$__{name}: gave up after $__{((Date.now() - t) / 1000).toFixed(1)}s$__bt);
+  }
+  srv.close(); process.exit(0);
+})();
+~~~
+
+~~~text node waitcmp.js
+by count (25 x 200ms): gave up after 30.3s
+by clock (5s): gave up after 6.1s
+~~~
+
+- (أ) كل لفّة = 200ms نوم + لحد 1000ms مستني الطلب = 1.2 ثانية، × ٢٥ = ٣٠ ثانية. اللي كتب «٢٥ لفّة = ٥ ثواني» كان حاسب النوم بس.
+- (ب) بيبص على الساعة، فأقصى زيادة = آخر طلب (ثانية) + نومة: ٦.١.
+- [[net.createServer(() => {})]] بيقبل ومبيعملش حاجة: أسهل طريقة تقلّد «سيرفر علّق».
+- في الشغل الحقيقي: مهلة بالساعة للعملية كلها، و timeout أصغر لكل طلب، والرسالة فيها آخر سبب.` },
+            { lvl: 'تحدي', t: R`ابني: نسخة من السكربت تتشغّل منها نسختين **في نفس الوقت** من غير ما يضربوا في بعض. [[shot2.js]] مش هينفع: نفس البروفايل ونفس البورت. استخدم [[fs.mkdtempSync]] لبروفايل جديد كل مرة، و [[--remote-debugging-port=0]] (Chrome يختار بورت فاضي) واقرا البورت من ملف [[DevToolsActivePort]] اللي Chrome بيكتبه جوه البروفايل، وامسح البروفايل في الآخر.`, done: R`نسختين من [[shot2.js]] مع بعض: واحدة تقع بـ [[21]]. نسختين من سكربتك مع بعض: الاتنين [[saved]] على بورتين مختلفين، وبعدها مفيش فولدرات [[shot-*]] في الـ temp ولا Chrome متساب.`, sol: R`~~~js shot3.js
+// shot3.js: بروفايل جديد لكل تشغيلة، وبورت يختاره Chrome، فنسختين يشتغلوا مع بعض
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const page = process.argv[2];
+const out = path.resolve(process.argv[3] || 'shot.png');
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'shot-'));   // مسار كامل وفريد
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', $__bt--user-data-dir=$__{prof}$__bt, 'about:blank']);
+let exitCode = null;
+chrome.on('exit', code => { exitCode = code; });
+
+async function devtoolsPort() {                       // Chrome بيكتب البورت اللي اختاره في الملف ده
+  const file = path.join(prof, 'DevToolsActivePort');
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline) {
+    await new Promise(r => setTimeout(r, 100));
+    if (exitCode !== null) throw new Error($__btchrome exited early with code $__{exitCode}$__bt);
+    if (fs.existsSync(file)) {
+      const [port] = fs.readFileSync(file, 'utf8').split('\n');
+      if (port) return Number(port);
+    }
+  }
+  throw new Error('no DevToolsActivePort after 5s');
+}
+
+(async () => {
+  const port = await devtoolsPort();
+  const list = await (await fetch($__bthttp://127.0.0.1:$__{port}/json$__bt, { signal: AbortSignal.timeout(2000) })).json();
+  const target = list.find(t => t.type === 'page');
+  if (!target) throw new Error($__btport $__{port}: no page target$__bt);
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  let id = 0;
+  const send = (method, params = {}) => new Promise(res => {
+    const my = ++id;
+    ws.addEventListener('message', function h(e) {
+      const m = JSON.parse(e.data);
+      if (m.id === my) { ws.removeEventListener('message', h); res(m.result); }
+    });
+    ws.send(JSON.stringify({ id: my, method, params }));
+  });
+  await new Promise(r => ws.addEventListener('open', r));
+  await send('Page.enable');
+  await send('Page.navigate', { url: pathToFileURL(path.resolve(page)).href });
+  await new Promise(r => setTimeout(r, 800));
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(out, Buffer.from(data, 'base64'));
+  console.log($__btport $__{port}: saved $__{path.basename(out)} $__{fs.statSync(out).size} bytes$__bt);
+  ws.close();
+})().catch(e => { console.error('shot failed:', e.message); process.exitCode = 1; })
+   .finally(() => {
+     chrome.kill();
+     chrome.once('exit', () => fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 }));  // امسح البروفايل المؤقت بعد ما Chrome يقفل
+   });
+~~~
+
+~~~powershell
+$a = Start-Job { Set-Location C:\lab\shot; node shot3.js page.html a.png 2>&1 }
+$b = Start-Job { Set-Location C:\lab\shot; node shot3.js page.html b.png 2>&1 }
+Receive-Job $a, $b -Wait -AutoRemoveJob
+"temp profiles left: " + @(Get-ChildItem $env:TEMP -Directory -Filter 'shot-*').Count
+~~~
+
+~~~text الناتج (shot2 مرتين مع بعض، وبعدين shot3 مرتين)
+profile: C:\lab\shot\out\cdp-prof
+profile: C:\lab\shot\out\cdp-prof
+shot failed: chrome exited early with code 21 (21 = PROFILE_IN_USE: البروفايل مع نسخة تانية، أو المسار مش اللي فاكره)
+saved C:\lab\shot\out\a.png 6348 bytes
+
+port 54036: saved a.png 6348 bytes
+port 57667: saved b.png 6348 bytes
+temp profiles left: 0
+lab chrome left: 0
+~~~
+
+- [[fs.mkdtempSync(path.join(os.tmpdir(), 'shot-'))]] بيعمل فولدر باسم فريد ([[shot-]] + حروف عشوائية) ويرجّع **مسار كامل**، فمشكلة الدرس مش هتحصل أصلًا.
+- البورت [[0]] = «النظام يختار». Chrome بيكتب البورت اللي خده في أول سطر من [[DevToolsActivePort]] (اتقاس هنا: [[54036]] و [[57667]]).
+- المسح بعد [[exit]] مش قبله: Chrome لسه فاتح ملفات في البروفايل، والمسح وهو شغّال بيفشل على ويندوز. و [[maxRetries]] لأن ويندوز ساعات بيقفل الملفات متأخر شوية.
+- الغلطة الشائعة: [[mkdtempSync('shot-')]] من غير [[os.tmpdir()]]: بيعمل الفولدر في الفولدر الحالي وبيرجّع اسمه **نسبي** زي ما هو (اتقاس: [[shot-fdvem6]])، فلو اديته لـ Chrome ترجع لمشكلة الدرس بالظبط.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`], sh: R`bash`, run: R`C=$(command -v google-chrome || command -v chromium)
+mkdir -p app && cd app
+"$C" --headless=new --no-sandbox --remote-debugging-port=9335 --user-data-dir=relprof about:blank >/dev/null 2>&1 & P=$!
+for i in $(seq 1 50); do sleep 0.2; curl -s http://127.0.0.1:9335/json/version >/dev/null && break; done
+curl -s http://127.0.0.1:9335/json | grep -q '"type": "page"' && echo "linux: page target up"
+[ -d "$PWD/relprof" ] && echo "linux: relative --user-data-dir resolved from the current folder"
+kill $P; wait $P 2>/dev/null; true`, expect: [R`linux: page target up`, R`linux: relative --user-data-dir resolved from the current folder`] },
+            { os: [R`windows`], sh: R`pwsh`, run: R`$c = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+New-Item -ItemType Directory app -Force | Out-Null; Set-Location app
+$p = Start-Process $c -ArgumentList '--headless=new', '--remote-debugging-port=9335', '--user-data-dir=relprof-ci', 'about:blank' -PassThru
+Start-Sleep 5
+$inCwd = Test-Path .\relprof-ci
+$besideExe = Join-Path (Split-Path $c) 'relprof-ci'
+$inExe = Test-Path $besideExe
+if ($p.HasExited) { "exit code $($p.ExitCode)" } else { taskkill /PID $p.Id /T /F | Out-Null; Start-Sleep 1 }
+if ($inExe) { Remove-Item $besideExe -Recurse -Force }
+if (-not $inCwd -and ($inExe -or $p.ExitCode -eq 21)) { 'windows: relative --user-data-dir is not resolved from the current folder' }
+$abs = Join-Path $PWD 'absprof'
+$q = Start-Process $c -ArgumentList '--headless=new', '--remote-debugging-port=9335', "--user-data-dir=$abs", 'about:blank' -PassThru
+Start-Sleep 4
+$v = curl.exe -s http://127.0.0.1:9335/json/version | ConvertFrom-Json
+if ($v.webSocketDebuggerUrl -like 'ws://127.0.0.1:9335/*' -and (Test-Path $abs)) { 'absolute path: DevTools up and profile created where asked' }
+taskkill /PID $q.Id /T /F | Out-Null`, expect: [R`windows: relative --user-data-dir is not resolved from the current folder`, R`absolute path: DevTools up and profile created where asked`], timeout: 120 },
           ],
         },
         {
