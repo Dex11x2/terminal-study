@@ -12,7 +12,8 @@ const fmt = s => {
   const codes = [];
   return esc(s).replace(/\[\[(.+?\]*)\]\]/g, (_, c) => '\u0000' + (codes.push(c) - 1) + '\u0000')
     .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/(\()?\u0000(\d+)\u0000(\))?/g, (_, o, i, c) => (o || c ? '<span class="glue">' : '') + (o || '') + '<code>' + codes[i] + '</code>' + (c || '') + (o || c ? '</span>' : ''));
+    .replace(/(\()?\u0000(\d+)\u0000(\))?/g, (_, o, i, c) => { const g = (o || c) && codes[i].length <= 16;   // a long chip must still wrap on a phone
+      return (g ? '<span class="glue">' : '') + (o || '') + '<code>' + codes[i] + '</code>' + (c || '') + (g ? '</span>' : ''); });
 };
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
