@@ -868,6 +868,7 @@ function cardProgress(){
     pg.textContent = d ? AR(d)+' / '+AR(t) : AR(t);
     pg.classList.toggle('full', d && d===t);
     pg.title = d ? 'جربت '+d+' من '+t : t+' عنصر';
+    b.style.setProperty('--pg', (t ? d / t * 100 : 0)+'%'); b.classList.toggle('has-pg', d > 0);
     T += t; D += d;
   });
   $('#totalDone').textContent = AR(D);

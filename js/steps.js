@@ -200,7 +200,7 @@ function lpBuild(){
   const nameAttr = lang ? ' lang="de" dir="ltr"' : ' dir="ltr"';
   const fin = mk('done', 'خلّصت الدرس', []);
   fin.innerHTML = '<div class="lp-win"><div class="lp-cup">'+lpIcon('done', 56)+'</div><h3>عاش! خلّصت الدرس</h3>'+
-    '<p class="lp-wde"'+nameAttr+'>'+esc(c)+'</p><div class="lp-wstats"></div>'+
+    '<p class="lp-wde"'+nameAttr+'>'+esc(c)+'</p><div class="lp-wstats"></div><div class="lp-wunit"></div>'+
     (next ? '<button type="button" class="lp-go" data-open="'+esc(next[1][0])+'">'+(next[0] !== cat ? (lang ? 'الوحدة الجاية' : 'القسم الجاي') : 'الدرس الجاي')+': <span'+nameAttr+'>'+esc(next[1][0])+'</span></button>' : '')+
     '<button type="button" class="lp-go lp-sec" data-map="1">'+(lang ? 'ارجع لخريطة الوحدة' : 'ارجع لخريطة الكورس')+'</button></div>';
   const more = document.createElement('details');
@@ -278,6 +278,9 @@ function lpFinish(){
     '<div><b>'+AR(lpNum('lp:xpd:'+day()))+'</b><span>نقطة النهارده</span></div>'+
     '<div><b>'+AR(st.n || 1)+'</b><span>'+(st.n > 1 ? 'يوم ورا بعض' : 'يوم')+'</span></div>'+
     '<div><b>'+AR(words || steps.length - 2)+'</b><span>'+(words ? 'كلمة جديدة' : 'خطوة')+'</span></div>';
+  // where this leaves you in the unit
+  const cat = catOf(art.dataset.c), dn = cat ? cat.items.filter(x => store.get('done:'+shell+':'+x[0]) === '1').length : 0;
+  if (cat) art.querySelector('.lp-wunit').innerHTML = '<span>'+esc(cat.t)+'</span><b>'+AR(dn)+' من '+AR(cat.items.length)+'</b><i><u style="width:'+(dn / cat.items.length * 100)+'%"></u></i>';
   if (first && !matchMedia('(prefers-reduced-motion: reduce)').matches) lpConfetti(art.querySelector('.lp-win'));
 }
 function lpConfetti(box){
