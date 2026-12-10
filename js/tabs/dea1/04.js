@@ -20,14 +20,14 @@ Vater Ali (55) + Mutter Salma (50)
 ~~~
 
 ~~~de
-Das ist meine Familie.
-Das ist mein Opa. Er ist achtzig.
-Das ist meine Oma. Sie ist fünfundsiebzig.
-Das sind meine Eltern.
-Mein Vater heißt Ali. Er ist fünfundfünfzig.
-Meine Mutter heißt Salma.
-Das ist mein Bruder Karim. Er ist fünfundzwanzig.
-Und das ist meine Schwester Hana. Sie ist siebzehn.
+Das ist meine Familie. || دي عيلتي.
+Das ist mein Opa. Er ist achtzig. || ده جدي. عنده تمانين سنة.
+Das ist meine Oma. Sie ist fünfundsiebzig. || دي جدتي. عندها خمسة وسبعين سنة.
+Das sind meine Eltern. || دول أهلي (أبويا وأمي).
+Mein Vater heißt Ali. Er ist fünfundfünfzig. || أبويا اسمه علي. عنده خمسة وخمسين سنة.
+Meine Mutter heißt Salma. || أمي اسمها سلمى.
+Das ist mein Bruder Karim. Er ist fünfundzwanzig. || ده أخويا كريم. عنده خمسة وعشرين سنة.
+Und das ist meine Schwester Hana. Sie ist siebzehn. || ودي أختي هنا. عندها سبعتاشر سنة.
 ~~~
 
 **ليه كده:** [[der Opa]] و [[der Vater]] و [[der Bruder]] مذكر، فـ [[mein]]. و [[die Oma]] و [[die Mutter]] و [[die Schwester]] مؤنث، فـ [[meine]]. و [[die Eltern]] جمع، فـ [[meine]] والفعل [[sind]]. وبعد الاسم بنقول [[er]] للراجل و [[sie]] للست. والسن من غير [[Jahre alt]] مفهوم ومستخدم في الكلام.` },
@@ -67,30 +67,30 @@ Lea: Ihre Haare sind sehr lang! || شعرها طويل أوي!
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Liebe Freunde,
-am Samstag habe ich Geburtstag und ich mache eine Party.
-Die Party ist um acht Uhr bei mir zu Hause.
-Meine Geschwister kommen auch.
-Bitte antwortet bis Donnerstag.
-Viele Grüße
-eure Mona
+Liebe Freunde, || أصحابي الأعزاء،
+am Samstag habe ich Geburtstag und ich mache eine Party. || يوم السبت عيد ميلادي وهعمل حفلة.
+Die Party ist um acht Uhr bei mir zu Hause. || الحفلة الساعة تمانية عندي في البيت.
+Meine Geschwister kommen auch. || إخواتي هييجوا كمان.
+Bitte antwortet bis Donnerstag. || لو سمحتوا ردّوا لحد يوم الخميس.
+Viele Grüße || مع تحياتي
+eure Mona || منى بتاعتكم (eure: «بتاعتكم»، طريقة إمضاء ودودة)
 ~~~
 
 ~~~de
-Liebe Mona,
-vielen Dank für die Einladung! Ich komme gern.
-Ich bringe einen Kuchen mit.
-Bis Samstag!
-Dein Omar
+Liebe Mona, || منى العزيزة،
+vielen Dank für die Einladung! Ich komme gern. || شكرًا جدًا على العزومة! هاجي بكل سرور.
+Ich bringe einen Kuchen mit. || هجيب معايا كيكة.
+Bis Samstag! || أشوفك يوم السبت!
+Dein Omar || عمر بتاعك (Dein: «بتاعك»، إمضاء ودود)
 ~~~
 
 ~~~de
-Liebe Mona,
-danke für die Einladung!
-Leider habe ich am Samstag keine Zeit. Meine Schwester heiratet.
-Ich wünsche dir alles Gute zum Geburtstag!
-Viele Grüße
-deine Lea
+Liebe Mona, || منى العزيزة،
+danke für die Einladung! || شكرًا على العزومة!
+Leider habe ich am Samstag keine Zeit. Meine Schwester heiratet. || للأسف معنديش وقت يوم السبت. أختي هتتجوز.
+Ich wünsche dir alles Gute zum Geburtstag! || بتمنالك كل خير في عيد ميلادك!
+Viele Grüße || مع تحياتي
+deine Lea || ليا بتاعتك
 ~~~
 
 **ليه كده:** [[Liebe Freunde]] للجمع، و [[Liebe Mona]] للست، و [[Lieber Omar]] للراجل. و [[bitte antwortet]] لأنها بتكلم أكتر من واحد ([[ihr]]). و [[eure Mona]] و [[deine Lea]] في الإمضا: [[eure]] لما بتكتب لجماعة بتقول لهم [[ihr]]، و [[dein]] أو [[deine]] لصاحب واحد (حسب اللي بيمضي: [[dein Omar]] راجل، و [[deine Lea]] ست). و [[mitbringen]] بيتقسم: [[Ich bringe … mit]]. وده نفس شكل Schreiben Teil 2 اللي اتدربت عليه في الوحدة التانية.` },
@@ -99,31 +99,31 @@ deine Lea
           sol: R`**نسخة نموذجية:**
 
 ~~~read امتحان من عندك
-Lieber Paul,
-mein Bruder hat am Freitag Geburtstag.
-Wir feiern aber erst am Samstag, um sieben Uhr.
-Meine Eltern kommen auch.
-Hast du Zeit? Ich koche!
-Viele Grüße
-Nora
-? Noras Bruder hat am Samstag Geburtstag.
+Lieber Paul, || بول العزيز،
+mein Bruder hat am Freitag Geburtstag. || أخويا عيد ميلاده يوم الجمعة.
+Wir feiern aber erst am Samstag, um sieben Uhr. || بس إحنا هنحتفل يوم السبت بس، الساعة سبعة.
+Meine Eltern kommen auch. || أهلي هييجوا كمان.
+Hast du Zeit? Ich koche! || فاضي؟ أنا هطبخ!
+Viele Grüße || مع تحياتي
+Nora || نورا
+? Noras Bruder hat am Samstag Geburtstag. || أخو نورا عيد ميلاده يوم السبت.
 - Richtig
 - Falsch *
-? Nora kocht am Samstag.
+? Nora kocht am Samstag. || نورا هتطبخ يوم السبت.
 - Richtig *
 - Falsch
-Hallo Mama,
-ich bin heute bei Lisa.
-Wir lernen zusammen Deutsch.
-Ich komme um neun Uhr nach Hause.
-Dein Jonas
-? Jonas lernt heute allein.
+Hallo Mama, || أهلا يا ماما،
+ich bin heute bei Lisa. || أنا النهارده عند ليزا.
+Wir lernen zusammen Deutsch. || بنذاكر ألماني مع بعض.
+Ich komme um neun Uhr nach Hause. || هرجع البيت الساعة تسعة.
+Dein Jonas || يوناس ابنك
+? Jonas lernt heute allein. || يوناس بيذاكر النهارده لوحده.
 - Richtig
 - Falsch *
-? Jonas kommt um neun Uhr nach Hause.
+? Jonas kommt um neun Uhr nach Hause. || يوناس راجع البيت الساعة تسعة.
 - Richtig *
 - Falsch
-? Lisa kommt heute zu Jonas.
+? Lisa kommt heute zu Jonas. || ليزا جاية ليوناس النهارده.
 - Richtig
 - Falsch *
 ~~~
@@ -141,19 +141,19 @@ Dein Jonas
           sol: R`**أسئلة جاهزة:**
 
 ~~~de
-Hast du Geschwister?
-Wie alt sind deine Geschwister?
-Wo wohnen deine Eltern?
-Bist du schon verheiratet?
-Hast du Kinder?
+Hast du Geschwister? || عندك إخوات؟
+Wie alt sind deine Geschwister? || إخواتك عندهم كام سنة؟
+Wo wohnen deine Eltern? || أهلك ساكنين فين؟
+Bist du schon verheiratet? || انت متجوز خلاص؟
+Hast du Kinder? || عندك أطفال؟
 ~~~
 
 **ولو بتكلم ست اسمها Julia، الجمل بعد المحادثة شكلها كده:**
 
 ~~~de
-Julia hat zwei Brüder.
-Ihre Brüder wohnen in München.
-Ihre Eltern leben in Köln.
+Julia hat zwei Brüder. || يوليا عندها أخين.
+Ihre Brüder wohnen in München. || إخواتها ساكنين في ميونخ.
+Ihre Eltern leben in Köln. || أهلها عايشين في كولونيا.
 ~~~
 
 **ليه كده:** [[ihre Brüder]] لأن الإخوات **بتوع Julia** (ست)، والنهاية [[-e]] عشان [[Brüder]] جمع. ولو كنت بتكلم راجل: [[seine Brüder]] و [[seine Eltern]]. وخلي بالك إن السؤال عن العيلة عادي في أول تعارف، بس السؤال عن الجواز والعيال ممكن يبقى شخصي شوية مع حد لسه متعرفش عليه، فاستنى لما هو يتكلم عنهم الأول.` },
@@ -273,19 +273,19 @@ Ist das dein Bruder? || ده أخوك؟
 ## سمع: مين في الصورة؟
 
 ~~~hear
-f: Das ist meine Familie. Links ist mein Vater, und rechts ist meine Mutter.
+f: Das ist meine Familie. Links ist mein Vater, und rechts ist meine Mutter. || دي عيلتي. على الشمال أبويا، وعلى اليمين أمي.
 ? Wer ist rechts? || مين على اليمين؟
 - der Vater
 - die Mutter *
 - die Schwester
 
-m: Das hier ist mein Bruder, und das sind meine Großeltern.
+m: Das hier ist mein Bruder, und das sind meine Großeltern. || ده هنا أخويا، ودول جدي وجدتي.
 ? Wer ist auch auf dem Foto? || مين كمان في الصورة؟
 - die Schwester
 - die Großeltern *
 - die Kinder
 
-f: Ist das dein Sohn? — Nein, das ist mein Bruder. Mein Sohn ist noch ein Baby.
+f: Ist das dein Sohn? — Nein, das ist mein Bruder. Mein Sohn ist noch ein Baby. || ده ابنك؟ — لأ، ده أخويا. ابني لسه بيبي.
 ? Wer ist auf dem Foto? || مين في الصورة؟
 - der Sohn
 - der Bruder *
@@ -508,19 +508,19 @@ Ich bin nicht verheiratet. || أنا مش متجوز.
 ## سمع: كام وعندهم كام سنة؟
 
 ~~~hear
-m: Ich habe zwei Kinder, einen Sohn und eine Tochter. Mein Sohn ist acht, und meine Tochter ist vier.
+m: Ich habe zwei Kinder, einen Sohn und eine Tochter. Mein Sohn ist acht, und meine Tochter ist vier. || عندي طفلين، ولد وبنت. ابني عنده تمن سنين، وبنتي عندها أربعة.
 ? Wie alt ist die Tochter? || البنت عندها كام سنة؟
 - acht
 - vier *
 - zwei
 
-f: Ich habe keine Geschwister, aber ich habe drei Kinder.
+f: Ich habe keine Geschwister, aber ich habe drei Kinder. || معنديش إخوات، بس عندي تلات أطفال.
 ? Was ist richtig? || إيه الصح؟
 - Sie hat drei Geschwister.
 - Sie hat keine Kinder.
 - Sie hat drei Kinder. *
 
-m: Mein Bruder ist einunddreißig. Er ist verheiratet, aber er hat noch keine Kinder.
+m: Mein Bruder ist einunddreißig. Er ist verheiratet, aber er hat noch keine Kinder. || أخويا عنده واحد وتلاتين سنة. متجوز، بس لسه معندوش أطفال.
 ? Was ist richtig? || إيه الصح؟
 - Der Bruder ist ledig.
 - Der Bruder hat keine Kinder. *
@@ -596,10 +596,10 @@ Karim: Ich habe keine Geschwister. || معنديش إخوات.
             { lvl: 'تحدي', t: R`**سمع أطول:**
 
 ~~~hear Frau=f Mann=m
-Frau: Tim, hast du Geschwister?
-Mann: Ja, ich habe zwei Schwestern. Anna ist fünfundzwanzig und Lena ist neunzehn.
-Frau: Hast du auch noch einen Bruder?
-Mann: Nein, keinen Bruder. Aber Anna ist verheiratet. Ihr Mann ist wie ein Bruder für mich.
+Frau: Tim, hast du Geschwister? || الست: تيم، عندك إخوات؟
+Mann: Ja, ich habe zwei Schwestern. Anna ist fünfundzwanzig und Lena ist neunzehn. || الراجل: أيوه، عندي أختين. آنا عندها خمسة وعشرين ولينا عندها تسعتاشر.
+Frau: Hast du auch noch einen Bruder? || الست: وعندك أخ كمان؟
+Mann: Nein, keinen Bruder. Aber Anna ist verheiratet. Ihr Mann ist wie ein Bruder für mich. || الراجل: لأ، معنديش أخ. بس آنا متجوزة. جوزها زي أخويا بالظبط.
 ? Wie viele Schwestern hat Tim? || تيم عنده كام أخت؟
 - eine
 - zwei *
@@ -760,19 +760,19 @@ Ist das Ihre Tochter? || دي بنت حضرتك؟
 ## سمع: بتاع مين؟
 
 ~~~hear
-f: Das ist mein Kollege Paul. Seine Frau heißt Eva, und ihre Tochter heißt Mia.
+f: Das ist mein Kollege Paul. Seine Frau heißt Eva, und ihre Tochter heißt Mia. || ده زميلي بول. مراته اسمها إيفا، وبنتهم اسمها ميا.
 ? Wer ist Mia? || ميا تبقى مين؟
 - Pauls Frau
 - Pauls Tochter *
 - Pauls Kollegin
 
-m: Am Samstag besuche ich meinen Bruder. Am Sonntag kommen seine Kinder zu uns.
+m: Am Samstag besuche ich meinen Bruder. Am Sonntag kommen seine Kinder zu uns. || يوم السبت هزور أخويا. يوم الحد ولاده جايين عندنا.
 ? Wer kommt am Sonntag? || مين جاي يوم الحد؟
 - der Bruder
 - die Kinder vom Bruder *
 - die Eltern
 
-f: Kennst du Karim? Seine Schwester ist meine Kollegin.
+f: Kennst du Karim? Seine Schwester ist meine Kollegin. || تعرف كريم؟ أخته زميلتي في الشغل.
 ? Wer ist die Kollegin? || مين الزميلة؟
 - Karims Schwester *
 - Karims Frau
@@ -996,19 +996,19 @@ Das ist Tim, ein Freund von mir. || ده تيم، واحد صاحبي.
 ## سمع: مين ده؟
 
 ~~~hear
-f: Mein Bruder ist sehr groß. Seine Haare sind schwarz und kurz.
+f: Mein Bruder ist sehr groß. Seine Haare sind schwarz und kurz. || أخويا طويل جدًا. شعره أسود وقصير.
 ? Wie sind die Haare vom Bruder? || شعر الأخ عامل إزاي؟
 - lang und schwarz
 - kurz und schwarz *
 - kurz und blond
 
-m: Meine Oma ist klein, aber sie ist sehr lustig. Alle lieben sie.
+m: Meine Oma ist klein, aber sie ist sehr lustig. Alle lieben sie. || جدتي قصيرة، بس دمها خفيف جدًا. الكل بيحبها.
 ? Wie ist die Oma? || تيتة عاملة إزاي؟
 - groß und ruhig
 - klein und lustig *
 - klein und ruhig
 
-f: Das ist Tim, ein Freund von mir. Mein Freund heißt Jan. Er wohnt in Wien.
+f: Das ist Tim, ein Freund von mir. Mein Freund heißt Jan. Er wohnt in Wien. || ده تيم، واحد صاحبي. وحبيبي اسمه يان، ساكن في فيينا. (ein Freund von mir = صاحب من أصحابي، لكن mein Freund غالبًا يعني الحبيب)
 ? Wer ist ihr Freund? || مين الحبيب بتاعها؟
 - Tim
 - Jan *
@@ -1084,11 +1084,11 @@ Das ist Eva, eine Freundin von mir.
               sol: R`**نسخة نموذجية** (لشخصية متخيّلة):
 
 ~~~de
-Er spielt Fußball.
-Er ist nicht sehr groß, aber er ist schnell.
-Seine Haare sind kurz und schwarz.
-Er ist ungefähr dreißig Jahre alt.
-Er ist ruhig und sehr freundlich.
+Er spielt Fußball. || بيلعب كورة.
+Er ist nicht sehr groß, aber er ist schnell. || مش طويل أوي، بس سريع.
+Seine Haare sind kurz und schwarz. || شعره قصير وأسود.
+Er ist ungefähr dreißig Jahre alt. || عنده حوالي تلاتين سنة.
+Er ist ruhig und sehr freundlich. || هادي ولطيف جدًا.
 ~~~
 
 **ليه كده:** [[nicht sehr groß]] = مش طويل أوي، أدق من [[klein]]. و [[ungefähr]] = تقريبًا، مفيدة لما مش متأكد من السن. والصفات كلها بعد [[ist]] أو [[sind]]، فمفيش نهايات. ولو اللي خمّن غلط، زوّد جملة بحاجة مميزة فيه.` },
@@ -1188,8 +1188,8 @@ Mona || منى
 **ردّين:**
 
 ~~~de
-Liebe Mona, vielen Dank für die Einladung! Ich komme gern und bringe einen Salat mit. Bis Samstag! Deine Lea
-Liebe Mona, danke für die Einladung! Leider habe ich am Samstag keine Zeit. Ich wünsche dir alles Gute zum Geburtstag! Lea
+Liebe Mona, vielen Dank für die Einladung! Ich komme gern und bringe einen Salat mit. Bis Samstag! Deine Lea || منى العزيزة، شكرًا جدًا على العزومة! هاجي بكل سرور وهجيب معايا سلطة. أشوفك السبت! ليا بتاعتك
+Liebe Mona, danke für die Einladung! Leider habe ich am Samstag keine Zeit. Ich wünsche dir alles Gute zum Geburtstag! Lea || منى العزيزة، شكرًا على العزومة! للأسف معنديش وقت يوم السبت. بتمنالك كل خير في عيد ميلادك! ليا
 ~~~
 
 - **تقبل:** [[Vielen Dank für die Einladung!]] + [[Ich komme gern]].
@@ -1273,19 +1273,19 @@ Liebe Freunde, das ist mein Bruder Karim. Er wohnt jetzt in Bonn. || يا صحا
 ## سمع: تقول إيه؟
 
 ~~~hear
-m: Hallo Sara! Ich habe heute Geburtstag! Am Freitag mache ich eine Party. Kommst du?
+m: Hallo Sara! Ich habe heute Geburtstag! Am Freitag mache ich eine Party. Kommst du? || أهلا يا سارة! النهارده عيد ميلادي! يوم الجمعة هعمل حفلة. هتيجي؟
 ? Wann ist die Party? || الحفلة إمتى؟
 - heute
 - am Freitag *
 - am Samstag
 
-f: Meine Schwester heiratet im Mai. Die Hochzeit ist in Berlin, und wir feiern in einem Restaurant.
+f: Meine Schwester heiratet im Mai. Die Hochzeit ist in Berlin, und wir feiern in einem Restaurant. || أختي هتتجوز في مايو. الفرح في برلين، وهنحتفل في مطعم.
 ? Was ist im Mai? || إيه اللي في مايو؟
 - ein Geburtstag
 - eine Hochzeit *
 - eine Party in Kairo
 
-m: Danke für die Einladung! Ich komme gern. Ich bringe einen Kuchen mit.
+m: Danke für die Einladung! Ich komme gern. Ich bringe einen Kuchen mit. || شكرًا على العزومة! هاجي بكل سرور. هجيب معايا كيكة.
 ? Was bringt er mit? || هيجيب إيه معاه؟
 - einen Salat
 - ein Geschenk
@@ -1347,16 +1347,16 @@ Lieber Jonas, danke für die Einladung! Leider habe ich am Sonntag keine Zeit. M
               sol: R`**يوم ١٢:**
 
 ~~~de
-Ich freue mich auf eure Hochzeit! Bis Samstag!
+Ich freue mich auf eure Hochzeit! Bis Samstag! || مستني فرحكم بفارغ الصبر! أشوفكم السبت! (sich freuen auf: «مستني حاجة وفرحان بيها»)
 ~~~
 
 **الكارت يوم الفرح:**
 
 ~~~de
-Liebe Lena, lieber Max,
-herzlichen Glückwunsch zur Hochzeit!
-Alles Gute und viel Glück für euch!
-Euer Karim
+Liebe Lena, lieber Max, || لينا العزيزة، ماكس العزيز،
+herzlichen Glückwunsch zur Hochzeit! || ألف مبروك على الجواز!
+Alles Gute und viel Glück für euch! || كل خير وحظ سعيد ليكم!
+Euer Karim || كريم بتاعكم
 ~~~
 
 **ليه:** قبل الفرح بتقول إنك مستني ([[Ich freue mich auf …]] = مستني … بفرحة، خدها كده)، من غير تهنئة، عشان التهنئة قبل المناسبة في ألمانيا بتتشاف فال وحش. وفي الكارت [[Liebe Lena, lieber Max]] لأن كل اسم بياخد شكله. و [[für euch]] = ليكم انتو الاتنين. و [[Euer Karim]] لأنك بتكتب لاتنين بتقولهم [[ihr]].` },
@@ -1632,20 +1632,20 @@ Danke, das ist nett von dir! || ميرسي، ده لطف منك!
 ## سمع: عاجبه ولا لأ؟
 
 ~~~hear Frau=f Mann=m
-Frau: Das Hotel ist schön und das Frühstück ist gut. Aber das Zimmer ist zu klein.
+Frau: Das Hotel ist schön und das Frühstück ist gut. Aber das Zimmer ist zu klein. || الفندق حلو والفطار كويس. بس الأوضة صغيرة أوي.
 ? Was gefällt der Frau nicht? || إيه اللي مش عاجب الست؟
 - das Frühstück
 - das Zimmer *
 - das Hotel
 
-Mann: Kommst du mit ins Kino? Der Film ist super!
-Frau: Nein danke, Filme interessieren mich nicht. Ich gehe lieber schwimmen.
+Mann: Kommst du mit ins Kino? Der Film ist super! || تيجي معايا السينما؟ الفيلم جامد!
+Frau: Nein danke, Filme interessieren mich nicht. Ich gehe lieber schwimmen. || لأ شكرًا، الأفلام مش بتشدني. أفضّل أروح أعوم.
 ? Was macht die Frau gern? || الست بتحب تعمل إيه؟
 - ins Kino gehen
 - schwimmen *
 - Filme sehen
 
-Frau: Morgen habe ich einen Test. Ich habe ein bisschen Angst. Hoffentlich ist er nicht so schwer.
+Frau: Morgen habe ich einen Test. Ich habe ein bisschen Angst. Hoffentlich ist er nicht so schwer. || بكرة عندي امتحان. خايفة شوية. يا رب ميكونش صعب أوي.
 ? Wie fühlt sie sich? || هي حاسة بإيه؟
 - Sie ist froh.
 - Sie hat Angst. *
@@ -1703,10 +1703,10 @@ Ich komme bestimmt früh. Versprochen!
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Ich finde den Film "Lola rennt" super. Er ist schnell und spannend.
-Pizza gefällt mir nicht so, denn sie ist oft zu fett.
-Ich finde Alexandria schön, denn das Meer ist toll.
-Der Kurs gefällt mir sehr. Die Lehrerin ist nett und erklärt gut.
+Ich finde den Film "Lola rennt" super. Er ist schnell und spannend. || شايف فيلم «Lola rennt» جامد. سريع ومشوّق.
+Pizza gefällt mir nicht so, denn sie ist oft zu fett. || البيتزا مش بتعجبني أوي، عشان غالبًا بتبقى مليانة دهون.
+Ich finde Alexandria schön, denn das Meer ist toll. || شايف إسكندرية حلوة، عشان البحر تحفة.
+Der Kurs gefällt mir sehr. Die Lehrerin ist nett und erklärt gut. || الكورس عاجبني جدًا. المدرسة لطيفة وبتشرح كويس.
 ~~~
 
 **ليه:** في الأولى [[den Film]] لأن [[der Film]] مذكر وبعد [[finden]] بيبقى مفعول. و [[denn]] = لأن، والجملة بعدها ترتيبها عادي (الفعل تاني: [[denn sie ist]]). و [[Alexandria]] زي اسم أي مدينة من غير أداة. و [[spannend]] = مشوّق، و [[fett]] = فيه دهون كتير. **الغلطة الشائعة:** [[Ich finde der Film]]؛ وبعد [[denn]] الناس بتحط الفعل في الآخر، والصح إنه تاني.` },
@@ -1727,15 +1727,15 @@ B: Danke, das ist nett!
               sol: R`**نسخة نموذجية:**
 
 ~~~de A=f B=m
-A: Wie findest du die Hose?
-B: Hm, ich finde sie zu lang.
-A: Und die Jacke? Gefällt sie dir?
-B: Ja, die Jacke gefällt mir sehr! Die Farbe ist toll.
-A: Sie kostet vierzig Euro. Ist das zu teuer?
-B: Nein, das ist okay.
-A: Gut, ich nehme die Jacke. Ich bin zufrieden.
-B: Sie steht dir wirklich gut!
-A: Danke, das ist nett!
+A: Wie findest du die Hose? || أ: إيه رأيك في البنطلون؟
+B: Hm, ich finde sie zu lang. || ب: همم، شايفاه طويل أوي.
+A: Und die Jacke? Gefällt sie dir? || أ: والجاكت؟ عاجبك؟
+B: Ja, die Jacke gefällt mir sehr! Die Farbe ist toll. || ب: أيوه، الجاكت عاجبني جدًا! اللون تحفة.
+A: Sie kostet vierzig Euro. Ist das zu teuer? || أ: بـ أربعين يورو. ده غالي أوي؟
+B: Nein, das ist okay. || ب: لأ، ده معقول.
+A: Gut, ich nehme die Jacke. Ich bin zufrieden. || أ: تمام، هاخد الجاكت. أنا مبسوطة بيه.
+B: Sie steht dir wirklich gut! || ب: لايق عليكي فعلًا!
+A: Danke, das ist nett! || أ: شكرًا، ذوق منك!
 ~~~
 
 **ليه:** [[die Hose]] مؤنث ← [[sie]] في الرد. و [[zu lang]] يعني مش هتنفعه (أطول من اللازم). [[Gefällt sie dir?]]: [[sie]] = الجاكيت ([[die Jacke]])، والفعل [[gefällt]] لأنها حاجة واحدة. [[Ich nehme die Jacke]] زي ما اتعلمت في السوبرماركت. والمجاملة [[steht dir gut]] والرد [[Danke]].` },
@@ -1949,22 +1949,22 @@ Habe ich das richtig verstanden? || فهمت صح؟
 ## سمع: موافق ولا لأ؟
 
 ~~~hear Frau=f Mann=m
-Mann: Wir treffen uns um sieben am Bahnhof, okay?
-Frau: Ja, einverstanden. Bis später!
+Mann: Wir treffen uns um sieben am Bahnhof, okay? || الراجل: هنتقابل الساعة سبعة في المحطة، تمام؟
+Frau: Ja, einverstanden. Bis später! || الست: أيوه، اتفقنا. أشوفك بعدين!
 ? Ist die Frau einverstanden? || الست موافقة؟
 - Ja *
 - Nein
 - Sie weiß es nicht.
 
-Mann: Kommst du heute nicht zum Kurs?
-Frau: Doch, ich komme, aber ein bisschen später.
+Mann: Kommst du heute nicht zum Kurs? || الراجل: مش جاية الكورس النهارده؟
+Frau: Doch, ich komme, aber ein bisschen später. || الست: لأ جاية (Doch: «لأ بالعكس»، رد على سؤال منفي)، بس هتأخر شوية.
 ? Kommt die Frau zum Kurs? || الست جاية الكورس؟
 - Nein, sie kommt nicht.
 - Ja, aber später. *
 - Sie weiß es nicht.
 
-Mann: Weißt du, wo die Lehrerin wohnt?
-Frau: Keine Ahnung. Frag doch Mona!
+Mann: Weißt du, wo die Lehrerin wohnt? || الراجل: تعرفي المدرسة ساكنة فين؟
+Frau: Keine Ahnung. Frag doch Mona! || الست: معرفش خالص. اسألي منى!
 ? Was antwortet die Frau? || الست ردت بإيه؟
 - Sie weiß es.
 - Sie weiß es nicht. *
@@ -2046,18 +2046,18 @@ Nadia: Habe ich das richtig verstanden? Mittwoch um zehn?
               sol: R`**نسخة نموذجية:**
 
 ~~~de A=m B=f
-A: Also, am Samstag fahren wir nach Potsdam. Toll, oder?
-B: Stimmt, das finde ich auch.
-A: Der Bus fährt um acht.
-B: Nein, das stimmt nicht. Er fährt um halb neun.
-A: Ach so! Und was nehmen wir mit?
-B: Essen und Wasser, zum Beispiel Brötchen und Obst.
-A: Kommt Omar nicht mit?
-B: Doch, er kommt! Aber Lea? Ich weiß es nicht.
-A: Übrigens, wie viel kostet die Fahrt?
-B: Zehn Euro.
-A: Habe ich das richtig verstanden? Zehn Euro?
-B: Genau. Also dann, bis Samstag!
+A: Also, am Samstag fahren wir nach Potsdam. Toll, oder? || أ: بص، يوم السبت هنروح بوتسدام. حلو، صح؟
+B: Stimmt, das finde ich auch. || ب: صح، وأنا كمان شايف كده.
+A: Der Bus fährt um acht. || أ: الأتوبيس بيطلع الساعة تمانية.
+B: Nein, das stimmt nicht. Er fährt um halb neun. || ب: لأ، ده مش صح. بيطلع الساعة تمانية ونص.
+A: Ach so! Und was nehmen wir mit? || أ: آه كده! وهناخد معانا إيه؟
+B: Essen und Wasser, zum Beispiel Brötchen und Obst. || ب: أكل ومية، مثلًا عيش فينو وفاكهة.
+A: Kommt Omar nicht mit? || أ: عمر مش جاي معانا؟
+B: Doch, er kommt! Aber Lea? Ich weiß es nicht. || ب: لأ جاي! بس ليا؟ معرفش.
+A: Übrigens, wie viel kostet die Fahrt? || أ: على فكرة، الرحلة بكام؟
+B: Zehn Euro. || ب: عشرة يورو.
+A: Habe ich das richtig verstanden? Zehn Euro? || أ: أنا فهمت صح؟ عشرة يورو؟
+B: Genau. Also dann, bis Samstag! || ب: بالظبط. يلا، أشوفك السبت!
 ~~~
 
 **ليه:** [[Also]] بيفتح الكلام. [[Toll, oder?]] = تحفة، مش كده؟ و [[Stimmt]] موافقة. التصحيح بـ [[Das stimmt nicht]] والرد [[Ach so]]. [[Kommt Omar nicht mit?]] فيها [[nicht]]، فالـ «أيوه» = [[Doch]]. و [[Übrigens]] بتنقل للفلوس. و [[Habe ich das richtig verstanden?]] قبل الأرقام المهمة. و [[mitkommen]] بيتقسم ([[kommt … mit]]).` },
@@ -2153,44 +2153,44 @@ Kuss, Eva || بوسة، إيفا
 ## تدريب: ٦ حوارات
 
 ~~~hear Frau=f Mann=m Hören Teil 1
-Mann: Wie alt ist deine Tochter jetzt?
-Frau: Sie ist jetzt sieben. Ihr Bruder ist schon zehn.
+Mann: Wie alt ist deine Tochter jetzt? || الراجل: بنتك عندها كام سنة دلوقتي؟
+Frau: Sie ist jetzt sieben. Ihr Bruder ist schon zehn. || الست: عندها سبعة دلوقتي. أخوها عنده عشرة خلاص.
 ? Wie alt ist die Tochter? || البنت عندها كام سنة؟
 - sieben *
 - zehn
 - siebzehn
 
-Mann: Kommt dein Bruder heute?
-Frau: Nein, heute nicht. Er kommt am Mittwoch. Am Freitag kommt meine Schwester.
+Mann: Kommt dein Bruder heute? || الراجل: أخوكي جاي النهارده؟
+Frau: Nein, heute nicht. Er kommt am Mittwoch. Am Freitag kommt meine Schwester. || الست: لأ، مش النهارده. جاي يوم الأربع. يوم الجمعة جاية أختي.
 ? Wann kommt der Bruder? || الأخ جاي إمتى؟
 - heute
 - am Mittwoch *
 - am Freitag
 
-Mann: Möchtest du einen Kaffee?
-Frau: Nein danke, keinen Kaffee. Ich trinke lieber einen Tee.
+Mann: Möchtest du einen Kaffee? || الراجل: تحبي قهوة؟
+Frau: Nein danke, keinen Kaffee. Ich trinke lieber einen Tee. || الست: لأ شكرًا، مش قهوة. أفضّل أشرب شاي.
 ? Was trinkt die Frau? || الست هتشرب إيه؟
 - Kaffee
 - Tee *
 - Wasser
 
-Frau: Entschuldigung, was kostet der Kuchen?
-Mann: Ein Stück kostet zwei Euro achtzig.
-Frau: Gut, dann zwei Stück, bitte.
+Frau: Entschuldigung, was kostet der Kuchen? || الست: لو سمحت، الكيكة بكام؟
+Mann: Ein Stück kostet zwei Euro achtzig. || الراجل: الحتة بـ ٢ يورو و٨٠.
+Frau: Gut, dann zwei Stück, bitte. || الست: تمام، يبقى حتتين لو سمحت.
 ? Was kostet ein Stück Kuchen? || حتة الكيكة بكام؟
 - 2,80 € *
 - 5,60 €
 - 2,08 €
 
-Mann: Ist das deine Mutter auf dem Foto?
-Frau: Nein, das ist meine Oma. Meine Mutter ist hier links.
+Mann: Ist das deine Mutter auf dem Foto? || الراجل: دي مامتك اللي في الصورة؟
+Frau: Nein, das ist meine Oma. Meine Mutter ist hier links. || الست: لأ، دي جدتي. ماما هنا على الشمال.
 ? Wer ist das auf dem Foto? || مين اللي في الصورة؟
 - die Oma *
 - die Mutter
 - die Schwester
 
-Frau: Wann beginnt die Party? Um acht?
-Mann: Nein, um halb acht. Aber komm ruhig später.
+Frau: Wann beginnt die Party? Um acht? || الست: الحفلة بتبدأ إمتى؟ الساعة تمانية؟
+Mann: Nein, um halb acht. Aber komm ruhig später. || الراجل: لأ، الساعة سبعة ونص (halb acht = نص قبل تمانية). بس عادي تعالي متأخر.
 ? Wann beginnt die Party? || الحفلة بتبدأ إمتى؟
 - um 8:00 Uhr
 - um 7:30 Uhr *
@@ -2219,18 +2219,18 @@ Mann: Nein, um halb acht. Aber komm ruhig später.
             { lvl: 'تطبيق', t: R`**نص زيادة:**
 
 ~~~read
-Hallo Jonas,
-morgen ist Papas Geburtstag!
-Wir feiern um sechs Uhr bei Oma und Opa.
-Kaufst du bitte Blumen? Ich kaufe das Geschenk.
-Bis morgen, Anna
-? Der Vater hat morgen Geburtstag.
+Hallo Jonas, || أهلا يا يوناس،
+morgen ist Papas Geburtstag! || بكرة عيد ميلاد بابا!
+Wir feiern um sechs Uhr bei Oma und Opa. || هنحتفل الساعة ستة عند جدو وتيتة.
+Kaufst du bitte Blumen? Ich kaufe das Geschenk. || ممكن تشتري ورد؟ أنا هشتري الهدية.
+Bis morgen, Anna || أشوفك بكرة، آنا
+? Der Vater hat morgen Geburtstag. || الأب عيد ميلاده بكرة.
 - Richtig *
 - Falsch
-? Die Familie feiert bei Jonas.
+? Die Familie feiert bei Jonas. || العيلة هتحتفل عند يوناس.
 - Richtig
 - Falsch *
-? Jonas kauft das Geschenk.
+? Jonas kauft das Geschenk. || يوناس هيشتري الهدية.
 - Richtig
 - Falsch *
 ~~~`,
@@ -2241,22 +2241,22 @@ Bis morgen, Anna
             { lvl: 'تطبيق', t: R`**حوارات زيادة (اسمع كل واحد مرتين بالظبط):**
 
 ~~~hear Frau=f Mann=m
-Frau: Hast du Geschwister?
-Mann: Ja, zwei Brüder und eine Schwester.
+Frau: Hast du Geschwister? || الست: عندك إخوات؟
+Mann: Ja, zwei Brüder und eine Schwester. || الراجل: أيوه، أخين وأخت.
 ? Wie viele Brüder hat der Mann? || الراجل عنده كام أخ؟
 - einen
 - zwei *
 - drei
 
-Mann: Wo wohnen deine Eltern? In Hamburg?
-Frau: Nein, meine Eltern wohnen in München. Mein Bruder wohnt in Hamburg.
+Mann: Wo wohnen deine Eltern? In Hamburg? || الراجل: أهلك ساكنين فين؟ في هامبورج؟
+Frau: Nein, meine Eltern wohnen in München. Mein Bruder wohnt in Hamburg. || الست: لأ، أهلي ساكنين في ميونخ. أخويا ساكن في هامبورج.
 ? Wo wohnen die Eltern? || الأهل ساكنين فين؟
 - in Hamburg
 - in München *
 - in Berlin
 
-Frau: Ist Ihr Sohn schon in der Schule?
-Mann: Nein, er ist erst vier. Er geht in den Kindergarten.
+Frau: Ist Ihr Sohn schon in der Schule? || الست: ابن حضرتك في المدرسة خلاص؟
+Mann: Nein, er ist erst vier. Er geht in den Kindergarten. || الراجل: لأ، ده لسه عنده أربعة. بيروح الحضانة.
 ? Wo ist der Sohn am Vormittag? || الابن بيبقى فين الصبح؟
 - in der Schule
 - zu Hause
@@ -2271,9 +2271,9 @@ Mann: Nein, er ist erst vier. Er geht in den Kindergarten.
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Tim und Sara besuchen am Sonntag Oma und Opa.
-Die Familie fährt am Samstag.
-Oma kocht Fisch.
+Tim und Sara besuchen am Sonntag Oma und Opa. || تيم وسارة هيزوروا جدهم وجدتهم يوم الحد.
+Die Familie fährt am Samstag. || العيلة هتسافر يوم السبت.
+Oma kocht Fisch. || تيتة (الجدة) هتطبخ سمك.
 ~~~
 
 **الإجابات:** (١) Richtig: [[Großeltern]] = [[Oma und Opa]]، فدي نفس معلومة النص بكلام تاني. (٢) Falsch، فخ اليوم: النص قال [[am Sonntag]]. (٣) Falsch، فخ «مين اللي بيعمل الحاجة»: النص قال [[Mama kocht Fisch]]، و [[Oma]] موجودة في النص كجزء من [[Großeltern]] بس مش هي اللي بتطبخ.

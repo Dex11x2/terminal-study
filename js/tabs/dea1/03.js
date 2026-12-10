@@ -12,12 +12,12 @@ MORE("dea1", [
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Ich habe noch Milch und Butter.
-Ich habe noch drei Eier.
-Ich habe noch Tomaten und Käse.
-Ich habe keinen Reis mehr.
-Ich habe keine Kartoffeln mehr.
-Ich habe kein Brot mehr.
+Ich habe noch Milch und Butter. || لسه عندي لبن وزبدة.
+Ich habe noch drei Eier. || لسه عندي ٣ بيضات.
+Ich habe noch Tomaten und Käse. || لسه عندي طماطم وجبنة.
+Ich habe keinen Reis mehr. || الرز خلص عندي. (kein … mehr: «مبقاش عندي»)
+Ich habe keine Kartoffeln mehr. || البطاطس خلصت عندي.
+Ich habe kein Brot mehr. || العيش خلص عندي.
 ~~~
 
 ~~~text Einkaufszettel
@@ -48,10 +48,10 @@ Salat ............ 7,80 €
 ~~~
 
 ~~~de
-Der Kaffee kostet zwei Euro achtzig.
-Der Orangensaft kostet drei Euro fünfzig.
-Die Suppe kostet fünf Euro fünfzig.
-Der Salat kostet sieben Euro achtzig.
+Der Kaffee kostet zwei Euro achtzig. || القهوة بـ ٢٫٨٠ يورو.
+Der Orangensaft kostet drei Euro fünfzig. || عصير البرتقان بـ ٣٫٥٠ يورو.
+Die Suppe kostet fünf Euro fünfzig. || الشوربة بـ ٥٫٥٠ يورو.
+Der Salat kostet sieben Euro achtzig. || السلطة بـ ٧٫٨٠ يورو.
 ~~~
 
 **ليه كده:** في ألمانيا السعر بفاصلة ([[2,80 €]]) والعملة بعد الرقم. وبيتقال: اليورو، وبعدين السنتات من غير كلمة [[Cent]]. وكلمة [[Euro]] مبتتجمعش: [[zwei Euro]] مش «Euros».` },
@@ -133,10 +133,10 @@ Gib mir bitte einen Apfel! Bitte schön. || صورة تفاحة
           sol: R`**نسخة نموذجية** (الأسعار هنا للتوضيح، كل أسبوع بتتغيّر):
 
 ~~~de
-Ein Kilo Bananen kostet ein Euro neunundneunzig.
-Die Butter kostet zwei Euro neunundzwanzig.
-Sechs Eier kosten zwei Euro neunundvierzig.
-Ein Liter Milch kostet ein Euro neunzehn.
+Ein Kilo Bananen kostet ein Euro neunundneunzig. || كيلو الموز بـ ١٫٩٩ يورو.
+Die Butter kostet zwei Euro neunundzwanzig. || الزبدة بـ ٢٫٢٩ يورو.
+Sechs Eier kosten zwei Euro neunundvierzig. || الست بيضات بـ ٢٫٤٩ يورو.
+Ein Liter Milch kostet ein Euro neunzehn. || لتر اللبن بـ ١٫١٩ يورو.
 ~~~
 
 **كلمات هتشوفها في أي كتالوج:** [[Angebot]] (عرض)، [[statt]] (بدل: السعر القديم)، [[je]] (للواحدة)، [[Stück]] (حتة)، [[Packung]] (علبة)، [[1 kg = 2,49 €]] (سعر الكيلو مكتوب جنب كل حاجة بالقانون). آخر ٣ مش في قايمة A1 بس هتقابلهم كل يوم.
@@ -319,19 +319,19 @@ Ich habe Durst. || أنا عطشان.
 ## سمع: بيحبوا إيه؟
 
 ~~~hear
-f: Ich esse gern Obst, aber Fleisch esse ich nicht gern.
+f: Ich esse gern Obst, aber Fleisch esse ich nicht gern. || بحب آكل فاكهة، بس اللحمة مبحبش آكلها.
 ? Was isst sie nicht gern? || هي مبتحبش تاكل إيه؟
 - Obst
 - Fleisch *
 - Fisch
 
-m: Ich trinke gern Kaffee. Aber am liebsten trinke ich Tee.
+m: Ich trinke gern Kaffee. Aber am liebsten trinke ich Tee. || بحب أشرب قهوة. بس أكتر حاجة بحب أشربها الشاي.
 ? Was trinkt er am liebsten? || بيحب يشرب إيه أكتر حاجة؟
 - Tee *
 - Kaffee
 - Wasser
 
-f: Zum Frühstück esse ich ein Brötchen mit Butter und trinke Milch.
+f: Zum Frühstück esse ich ein Brötchen mit Butter und trinke Milch. || على الفطار باكل رغيف فينو بالزبدة وبشرب لبن.
 ? Was trinkt sie zum Frühstück? || بتشرب إيه على الفطار؟
 - Kaffee
 - Saft
@@ -574,19 +574,19 @@ Das ist alles, danke. || كده بس، شكرًا.
 ## سمع: طلبوا إيه؟
 
 ~~~hear
-m: Guten Tag! Ich möchte einen Tee und ein Stück Kuchen, bitte.
+m: Guten Tag! Ich möchte einen Tee und ein Stück Kuchen, bitte. || نهارك سعيد! عايز شاي وحتة كيكة لو سمحت.
 ? Was möchte er? || عايز إيه؟
 - Kaffee und Kuchen
 - Tee und Kuchen *
 - Tee und ein Brötchen
 
-f: Ich hätte gern drei Brötchen. Und einen Kaffee zum Mitnehmen.
+f: Ich hätte gern drei Brötchen. Und einen Kaffee zum Mitnehmen. || عايزة ٣ أرغفة فينو. وقهوة تيك أواي. (Ich hätte gern: «عايز» بأدب، زي möchte)
 ? Wie viele Brötchen möchte sie? || عايزة كام عيش؟
 - zwei
 - drei *
 - vier
 
-m: Für mich bitte ein Wasser. Nein, kein Wasser, einen Saft!
+m: Für mich bitte ein Wasser. Nein, kein Wasser, einen Saft! || ليا أنا مية لو سمحت. لأ، مش مية، عصير!
 ? Was trinkt er? || هيشرب إيه؟
 - Wasser
 - Saft *
@@ -659,7 +659,7 @@ Möchten Sie noch etwas?
             { lvl: 'تحدي', t: R`**اطلب لاتنين:** إنت وصاحبك في كافيه. قول للبياع طلبك وطلب صاحبك (٣ حاجات لكل واحد، فيهم مذكر ومؤنث ومحايد)، بـ [[Ich möchte …]] و [[Mein Freund möchte …]]، واختم بـ [[Zum Mitnehmen]] أو [[Für hier]].
 
 ~~~hear
-f: Was darf es sein?
+f: Was darf es sein? || أؤمر؟ (حرفيًا: إيه اللي ممكن يكون؟ البيّاع بيسأل عايز إيه)
 ? Was fragt die Verkäuferin? || البياعة بتسأل عن إيه؟
 - Was du möchtest *
 - Wie viel es kostet
@@ -669,9 +669,9 @@ f: Was darf es sein?
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Ich möchte einen Kaffee, eine Brezel und ein Stück Kuchen.
-Mein Freund möchte einen Tee, einen Apfelsaft und ein Brötchen.
-Für hier, bitte.
+Ich möchte einen Kaffee, eine Brezel und ein Stück Kuchen. || عايز قهوة، وبريتسل، وحتة كيكة.
+Mein Freund möchte einen Tee, einen Apfelsaft und ein Brötchen. || صاحبي عايز شاي، وعصير تفاح، ورغيف فينو.
+Für hier, bitte. || هنا لو سمحت. (هاكلها هنا، مش تيك أواي)
 ~~~
 
 **ليه:** [[einen Kaffee]] و [[einen Tee]] و [[einen Apfelsaft]] (مذكر، و [[Apfelsaft]] أداته من آخر كلمة [[der Saft]]). و [[eine Brezel]] مؤنث، و [[ein Stück]] و [[ein Brötchen]] محايد. و [[Mein Freund möchte]] زي [[er möchte]]. و [[Was darf es sein?]] = «تحب تاخد إيه؟».` },
@@ -932,19 +932,19 @@ Es gibt keine Eier mehr. || البيض خلص.
 ## سمع: فيه ولا مفيش؟
 
 ~~~hear
-f: Brot haben wir leider nicht mehr. Aber wir haben noch Brötchen.
+f: Brot haben wir leider nicht mehr. Aber wir haben noch Brötchen. || العيش للأسف خلص. بس لسه عندنا فينو.
 ? Was gibt es noch? || لسه فيه إيه؟
 - Brot
 - Brötchen *
 - Kuchen
 
-m: Die Milch ist da hinten rechts, und die Eier sind links.
+m: Die Milch ist da hinten rechts, und die Eier sind links. || اللبن هناك ورا على اليمين، والبيض على الشمال.
 ? Wo ist die Milch? || اللبن فين؟
 - links
 - hinten rechts *
 - vorne rechts
 
-f: Ich trinke keinen Kaffee. Ich trinke nur Tee.
+f: Ich trinke keinen Kaffee. Ich trinke nur Tee. || مبشربش قهوة. بشرب شاي بس.
 ? Was trinkt die Frau? || الست بتشرب إيه؟
 - Kaffee
 - Kaffee und Tee
@@ -1029,7 +1029,7 @@ Die Eier sind hier. Ich nehme sie.
             { lvl: 'تحدي', t: R`**حوار في السوبرماركت:** اكتب حوار (٦ سطور) بتسأل فيه عن ٣ حاجات: واحدة موجودة (فين؟)، وواحدة مش موجودة ([[kein]])، وواحدة خلصت ([[kein … mehr]])، وفي الآخر تاخد حاجة تانية بـ [[den]] أو [[ihn]].
 
 ~~~hear
-m: Tomaten gibt es heute leider nicht. Aber die Kartoffeln sind sehr gut.
+m: Tomaten gibt es heute leider nicht. Aber die Kartoffeln sind sehr gut. || الطماطم للأسف مش موجودة النهارده. بس البطاطس حلوة جدًا.
 ? Was gibt es heute nicht? || إيه اللي مش موجود النهارده؟
 - Kartoffeln
 - Tomaten *
@@ -1277,19 +1277,19 @@ Kann ich mit Karte zahlen? || ممكن أدفع بالكارت؟
 ## سمع: بكام؟
 
 ~~~hear
-f: Das macht sieben Euro neunzig, bitte.
+f: Das macht sieben Euro neunzig, bitte. || الحساب ٧٫٩٠ يورو لو سمحت. (Das macht: «الحساب كذا»)
 ? Wie viel kostet es? || الحساب كام؟
 - 7,19 €
 - 9,70 €
 - 7,90 € *
 
-m: Die Bananen kosten heute nur ein Euro neunundzwanzig das Kilo.
+m: Die Bananen kosten heute nur ein Euro neunundzwanzig das Kilo. || الموز النهارده بـ ١٫٢٩ يورو بس الكيلو.
 ? Was kostet ein Kilo Bananen? || كيلو الموز بكام؟
 - 1,29 € *
 - 1,92 €
 - 2,19 €
 
-f: Ich hätte gern ein halbes Kilo Käse und einen Liter Milch.
+f: Ich hätte gern ein halbes Kilo Käse und einen Liter Milch. || عايزة نص كيلو جبنة ولتر لبن.
 ? Wie viel Käse möchte sie? || عايزة جبنة قد إيه؟
 - 1 kg
 - 500 g *
@@ -1356,19 +1356,19 @@ Das macht siebenunddreißig Euro fünfzig.
             { lvl: 'تحدي', t: R`**سمع الأسعار الصعبة:** الأرقام اللي شبه بعض (١٧ و ٧٠، و ٢٩ و ٩٢) هي فخ الامتحان.
 
 ~~~hear
-m: Der Saft kostet ein Euro siebzehn.
+m: Der Saft kostet ein Euro siebzehn. || العصير بـ ١٫١٧ يورو.
 ? Was kostet der Saft? || العصير بكام؟
 - 1,70 €
 - 1,17 € *
 - 7,10 €
 
-f: Zusammen macht das vierunddreißig Euro.
+f: Zusammen macht das vierunddreißig Euro. || الكل على بعضه ٣٤ يورو.
 ? Wie viel ist es? || الحساب كام؟
 - 43 €
 - 34 € *
 - 24 €
 
-m: Die Jacke kostet heute nicht neunundfünfzig, sondern neununddreißig Euro.
+m: Die Jacke kostet heute nicht neunundfünfzig, sondern neununddreißig Euro. || الجاكت النهارده مش بـ ٥٩، لأ بـ ٣٩ يورو.
 ? Was kostet die Jacke heute? || الجاكت بكام النهارده؟
 - 59 €
 - 49 €
@@ -1529,19 +1529,19 @@ Getrennt, bitte. || كل واحد لوحده.
 ## سمع: في المطعم
 
 ~~~hear
-m: Zusammen oder getrennt?
+m: Zusammen oder getrennt? || مع بعض ولا كل واحد لوحده؟ (سؤال الجرسون على الدفع)
 ? Was fragt der Kellner? || الجرسون بيسأل عن إيه؟
 - Wie man zahlt *
 - Was man trinkt
 - Wo man sitzt
 
-f: Die Rechnung, bitte. Das Hähnchen und der Tee. Ach, und noch ein Wasser.
+f: Die Rechnung, bitte. Das Hähnchen und der Tee. Ach, und noch ein Wasser. || الحساب لو سمحت. الفراخ والشاي. آه، وكمان مية.
 ? Was bezahlt die Frau? || الست بتدفع إيه؟
 - Hähnchen und Tee
 - Hähnchen, Tee und Wasser *
 - Hähnchen und Wasser
 
-m: Das macht elf Euro vierzig. Zwölf, bitte. Stimmt so.
+m: Das macht elf Euro vierzig. Zwölf, bitte. Stimmt so. || الحساب ١١٫٤٠ يورو. خلّيها ١٢. خلي الباقي. (Stimmt so: الباقي ليك، يعني بقشيش)
 ? Wie viel Trinkgeld gibt der Mann? || الراجل بيدّي بقشيش قد إيه؟
 - 40 Cent
 - 60 Cent *
@@ -1582,13 +1582,13 @@ Das schmeckt sehr gut.
               sol: R`**الترتيب:** (ب) ← (د) ← (و) ← (ز) ← (هـ) ← (ج) ← (أ).
 
 ~~~de Kellner=m Gast=f
-Kellner: Was möchten Sie trinken?
-Gast: Ein Wasser, bitte.
-Kellner: Schmeckt es Ihnen?
-Gast: Ja, sehr gut!
-Gast: Wir möchten bitte zahlen.
-Kellner: Zusammen oder getrennt?
-Gast: Getrennt, bitte.
+Kellner: Was möchten Sie trinken? || الجرسون: تحبوا تشربوا إيه؟
+Gast: Ein Wasser, bitte. || الزبون: مية لو سمحت.
+Kellner: Schmeckt es Ihnen? || الجرسون: الأكل عاجبكم؟ (حرفيًا: طعمه حلو بالنسبة لحضرتك؟)
+Gast: Ja, sehr gut! || الزبون: أيوه، حلو جدًا!
+Gast: Wir möchten bitte zahlen. || الزبون: عايزين ندفع لو سمحت.
+Kellner: Zusammen oder getrennt? || الجرسون: مع بعض ولا كل واحد لوحده؟
+Gast: Getrennt, bitte. || الزبون: كل واحد لوحده لو سمحت.
 ~~~
 
 **ليه:** المطعم ليه ترتيب ثابت: الشرب، وبعدين الأكل، والجرسون بيسأل عن الطعم وإنت بتاكل، وبعدين إنت اللي بتطلب الحساب، وهو يسأل مع بعض ولا لوحدكم.` },
@@ -1615,7 +1615,7 @@ Und noch einen Salat, bitte.
             { lvl: 'تحدي', t: R`**مشكلة في المطعم:** اكتب ٤ سطور: الأكل جه بارد، وإنت بتقول للجرسون بأدب، وهو بيعتذر وبيقول هيجيب غيره، وإنت بتشكره.
 
 ~~~hear
-f: Entschuldigung, die Suppe ist leider kalt.
+f: Entschuldigung, die Suppe ist leider kalt. || لو سمحت، الشوربة للأسف باردة.
 ? Was ist das Problem? || المشكلة إيه؟
 - Die Suppe ist kalt. *
 - Die Suppe ist teuer.
@@ -1726,27 +1726,27 @@ Tut mir leid, ich habe kein Salz. || آسف، معنديش ملح.
 الإعلانات **بتتسمع مرة واحدة**، وعلى كل واحد جملة: صح ولا غلط. اقرا الجملة **قبل** الإعلان، وركّز على الحاجة اللي هي بتسأل عنها (سعر؟ رقم كاشير؟ دقايق؟).
 
 ~~~hear
-f: Liebe Kundinnen und Kunden, heute im Angebot: ein Kilo Äpfel für nur ein Euro neunundneunzig.
+f: Liebe Kundinnen und Kunden, heute im Angebot: ein Kilo Äpfel für nur ein Euro neunundneunzig. || عملاءنا الأعزاء، النهارده عليه عرض: كيلو التفاح بـ ١٫٩٩ يورو بس.
 ? Ein Kilo Äpfel kostet heute 1,99 €. || كيلو التفاح النهارده بـ ١٫٩٩
 - Richtig *
 - Falsch
 
-m: Liebe Kunden, unser Supermarkt schließt in fünfzehn Minuten. Bitte kommen Sie zur Kasse.
+m: Liebe Kunden, unser Supermarkt schließt in fünfzehn Minuten. Bitte kommen Sie zur Kasse. || عملاءنا الأعزاء، السوبرماركت هيقفل كمان ربع ساعة. لو سمحتم تعالوا على الكاشير.
 ? Der Supermarkt schließt in fünfzig Minuten. || السوبرماركت بيقفل بعد ٥٠ دقيقة
 - Richtig
 - Falsch *
 
-f: Achtung, bitte! Kasse vier ist jetzt geöffnet.
+f: Achtung, bitte! Kasse vier ist jetzt geöffnet. || انتباه لو سمحتم! كاشير ٤ فتح دلوقتي.
 ? Man kann jetzt an Kasse vier bezahlen. || تقدر تدفع دلوقتي في كاشير ٤
 - Richtig *
 - Falsch
 
-m: Die kleine Mia sucht ihre Mama. Mia wartet an der Information.
+m: Die kleine Mia sucht ihre Mama. Mia wartet an der Information. || البنوتة ميا بتدوّر على مامتها. ميا مستنية عند الاستعلامات.
 ? Mia wartet an Kasse eins. || ميا مستنية عند كاشير ١
 - Richtig
 - Falsch *
 
-f: Heute in unserer Bäckerei: zehn Brötchen für nur zwei Euro.
+f: Heute in unserer Bäckerei: zehn Brötchen für nur zwei Euro. || النهارده في المخبز: ١٠ أرغفة فينو بـ ٢ يورو بس.
 ? Zehn Brötchen kosten heute zwei Euro. || ١٠ عيش النهارده باتنين يورو
 - Richtig *
 - Falsch
@@ -1774,8 +1774,8 @@ f: Heute in unserer Bäckerei: zehn Brötchen für nur zwei Euro.
 **ليه:** (١) و (٤) كلمات من غير فعل، فمش جملة سؤال. و (٥) سؤال صح، بس ملوش علاقة بموضوع الأكل ولا بالكارت. ولو عايز تصلّحهم:
 
 ~~~de
-Trinkst du gern Kaffee?
-Isst du gern Obst?
+Trinkst du gern Kaffee? || بتحب تشرب قهوة؟
+Isst du gern Obst? || بتحب تاكل فاكهة؟
 ~~~` },
             { lvl: 'تطبيق', t: R`**حوّل لطلب:** الأسئلة دي مش هتاخد درجة الطلب في Teil 3. حوّل كل واحد لطلب: (١) [[Hast du einen Kuli?]] (٢) [[Wo ist die Speisekarte?]] (٣) [[Haben Sie Wasser?]] (٤) [[Gibt es Brot?]]`,
               done: R`الأربعة طلبات بـ [[bitte]]، والمذكر بـ [[einen]]`,
@@ -1800,17 +1800,17 @@ Kaufst du am Wochenende ein? Ja, am Samstag.
             { lvl: 'تحدي', t: R`**إعلانات أصعب** (مرة واحدة بس، زي الامتحان):
 
 ~~~hear
-m: Liebe Kundinnen und Kunden, Kasse drei ist geschlossen. Bitte gehen Sie zu Kasse fünf.
+m: Liebe Kundinnen und Kunden, Kasse drei ist geschlossen. Bitte gehen Sie zu Kasse fünf. || عملاءنا الأعزاء، كاشير ٣ مقفول. لو سمحتم روحوا كاشير ٥.
 ? Kasse fünf ist geschlossen. || كاشير ٥ مقفول
 - Richtig
 - Falsch *
 
-f: Heute im Angebot: Bananen, nicht ein Euro neunundsiebzig, sondern nur ein Euro neunundzwanzig.
+f: Heute im Angebot: Bananen, nicht ein Euro neunundsiebzig, sondern nur ein Euro neunundzwanzig. || النهارده عليه عرض: الموز مش بـ ١٫٧٩، لأ بـ ١٫٢٩ يورو بس.
 ? Die Bananen kosten heute 1,29 €. || الموز النهارده بـ ١٫٢٩
 - Richtig *
 - Falsch
 
-m: Unser Supermarkt ist am Sonntag geschlossen. Von Montag bis Samstag sind wir von acht bis zweiundzwanzig Uhr für Sie da.
+m: Unser Supermarkt ist am Sonntag geschlossen. Von Montag bis Samstag sind wir von acht bis zweiundzwanzig Uhr für Sie da. || السوبرماركت بتاعنا مقفول يوم الحد. من الإتنين للسبت إحنا فاتحين من تمانية الصبح لعشرة بالليل.
 ? Am Sonntag kann man im Supermarkt einkaufen. || تقدر تشتري من السوبرماركت يوم الحد
 - Richtig
 - Falsch *
