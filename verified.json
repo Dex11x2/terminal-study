@@ -5675,9 +5675,9 @@
   "on": "PocketBase 0.40.4 + postgres:16-alpine in Docker; Supabase side docs: not run on a real project"
  },
  "dea1|Ach so! Stimmt genau.": {
-  "hash": "6705c7dfcc65",
+  "hash": "9741dbbc5a70",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: translation fixes after review"
  },
  "dea1|Am Montag um acht": {
   "hash": "765091f21c84",
@@ -5905,9 +5905,9 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 2": {
-  "hash": "cac39b7fed42",
+  "hash": "bd0738c93bdc",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: translation fixes after review"
  },
  "dea1|Modelltest 3": {
   "hash": "9602714cd4ab",
@@ -5925,9 +5925,9 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "d47517af7a99",
+  "hash": "4acd1b4896cb",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: translation fixes after review"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
   "hash": "e273d3906ca1",
