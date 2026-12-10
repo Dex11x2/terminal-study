@@ -5685,9 +5685,9 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "ca795ba2c671",
+  "hash": "6cce2679eb17",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Das Alphabet": {
   "hash": "dc4f57e0bfe1",
@@ -5695,59 +5695,59 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "905b61134c6a",
+  "hash": "22145f584c9d",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Das gefällt mir!": {
-  "hash": "5c83cfecb4e6",
+  "hash": "10a06f327bd9",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "991e235b05ad",
+  "hash": "631d4b5a0c0a",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Der Zug ist schneller als der Bus": {
-  "hash": "750592353266",
+  "hash": "13d49635b9fe",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Die Aussprache": {
-  "hash": "9ce0d4a6f324",
+  "hash": "355845d1c425",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Die Rechnung, bitte!": {
-  "hash": "c795d722b7f8",
+  "hash": "91e4de762724",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "1756952ae671",
+  "hash": "0bf7d555e799",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
-  "hash": "372479b9a6fc",
+  "hash": "95e1f7dc5be6",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "9d86d3eb76e6",
+  "hash": "352f71260a38",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "d034a9a17139",
+  "hash": "7c6c79027be7",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Gehört das Ihnen?": {
-  "hash": "3c58d0759459",
+  "hash": "82e94543429f",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Grammatik auf einen Blick": {
   "hash": "dad3269e99fc",
@@ -5755,39 +5755,39 @@
   "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
  },
  "dea1|Hallo! Guten Tag!": {
-  "hash": "62f3721f5b85",
+  "hash": "922a84366569",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "19559900657c",
+  "hash": "82c848304929",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Hast du am Samstag Zeit?": {
-  "hash": "f3577d6e58a3",
+  "hash": "2373c4902bcd",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Hast du ein Haustier?": {
-  "hash": "b6fdb6726b9b",
+  "hash": "aa2f317cb26d",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "0ea58d1dc030",
+  "hash": "204a95acc43e",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "df98fa1fc8de",
+  "hash": "06fe814a04c6",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich arbeite von acht bis fünf": {
-  "hash": "08c59205e56f",
+  "hash": "01ced65b064c",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich brauche einen Termin": {
   "hash": "34a3957955ea",
@@ -5795,19 +5795,19 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich esse gern Fisch": {
-  "hash": "bee5039f7c6d",
+  "hash": "48b37df0cde5",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich fahre mit dem Bus": {
-  "hash": "269641998bbc",
+  "hash": "5c3710f94077",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich habe eine neue Adresse": {
-  "hash": "bdc8a6699d01",
+  "hash": "6d94209e0515",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich heiße …": {
   "hash": "54305abcc350",
@@ -5815,24 +5815,24 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich komme aus …": {
-  "hash": "65f3d89d9c17",
+  "hash": "0674816f908f",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich komme zur Beratung": {
-  "hash": "c01b1d2464a4",
+  "hash": "3addf09167f1",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich möchte einen Kaffee": {
-  "hash": "067b71339b35",
+  "hash": "4b5437f813d3",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "f441e7721bd5",
+  "hash": "7ab854a61667",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
   "hash": "1d09b6f2911a",
@@ -5840,49 +5840,49 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich suche das im Internet": {
-  "hash": "aa22d6fb7855",
+  "hash": "eb380949a91a",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich verstehe das Wichtigste": {
-  "hash": "4ea4ec79bf4b",
+  "hash": "754f51da260f",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich will Ärztin werden": {
-  "hash": "0d8d526149d4",
+  "hash": "d865dde1faab",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ich würde gern ein Konto eröffnen": {
-  "hash": "8b4e20830701",
+  "hash": "4af1b4506f41",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "cf209a1beb36",
+  "hash": "28c781c38478",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ist die Wohnung noch frei?": {
-  "hash": "83e22d838595",
+  "hash": "83d08c3cebf4",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Kannst du das kurz übersetzen?": {
-  "hash": "a9a334d9e1b0",
+  "hash": "158f04a67612",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
-  "hash": "f8c42b781e2e",
+  "hash": "d3c29209c9ca",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "5685879d34a5",
+  "hash": "a4e6b1e4702c",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Mein Sohn ist heute krank": {
   "hash": "2c646d035301",
@@ -5890,54 +5890,54 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Meine Wohnung hat drei Zimmer": {
-  "hash": "e12f84413dc4",
+  "hash": "7074720cf1a6",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "928794522f7e",
+  "hash": "44f54bd30905",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Modelltest 1": {
-  "hash": "84b421881bf0",
+  "hash": "1f735bdecd01",
   "date": "2026-12-10",
-  "on": "docs: option translation fix"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Modelltest 2": {
-  "hash": "f5e2a48cf7ab",
+  "hash": "af3c212b488b",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Modelltest 3": {
-  "hash": "52288b6248b6",
+  "hash": "a1f5cb697316",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Modelltest 4: ÖSD": {
-  "hash": "d06b7dfe2147",
+  "hash": "f07de292a999",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Modelltest 5: telc": {
-  "hash": "9b8d21a86d1c",
+  "hash": "05932a228185",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "4acd1b4896cb",
+  "hash": "46b1c0465a90",
   "date": "2026-12-10",
-  "on": "docs: translation fixes after review"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
-  "hash": "5aa0022fda5a",
+  "hash": "a28dd5fdb873",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
-  "hash": "20ff6d73537b",
+  "hash": "5939f3970921",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
   "hash": "a906b41b2c72",
@@ -5945,29 +5945,29 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Kurs und Lernen": {
-  "hash": "86c41bad6838",
+  "hash": "43ade689e239",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
-  "hash": "357ce156460c",
+  "hash": "32fa80990983",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Lesen Teil 2 und 3": {
-  "hash": "fe3d4b92114e",
+  "hash": "e82bfffcc627",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "bbd479f5d4d4",
+  "hash": "9ec50301d09b",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Schule, Bank, Arbeit": {
-  "hash": "0d3df97f7046",
+  "hash": "83a890532a99",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
   "hash": "adc9d85fa275",
@@ -5980,34 +5980,34 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "68919832c391",
+  "hash": "42a03968fa09",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
-  "hash": "8fcd616ab957",
+  "hash": "f7688e7649fd",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "02da5563960d",
+  "hash": "1decf0b25c43",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "58605b62acc5",
+  "hash": "0e52d3d80144",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Seit wann haben Sie das?": {
-  "hash": "aa8ab11fb679",
+  "hash": "5fc24515943c",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|So lerne ich Wörter und Grammatik": {
-  "hash": "c7133d355319",
+  "hash": "3694f02f68be",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Was hast du gestern gemacht?": {
   "hash": "b417719ee9a1",
@@ -6015,44 +6015,44 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "095658317592",
+  "hash": "4727ab46a0a1",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Was kostet das?": {
-  "hash": "21bc062a5551",
+  "hash": "88fed2ece620",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Was machst du in deiner Freizeit?": {
-  "hash": "1f6d010fca7b",
+  "hash": "e6bc51c90f6a",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Was sind Sie von Beruf?": {
-  "hash": "2b9e760d22c3",
+  "hash": "cb54e8d4cfb5",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "32f5a3cdb0dc",
+  "hash": "3cddbd03b488",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
-  "hash": "7984fcd1c9c3",
+  "hash": "fb7853b0b5ae",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "f1bbe77bcaca",
+  "hash": "4ac0060d277b",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "b2ccfaa780b2",
+  "hash": "5ba287508e80",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wie spät ist es?": {
   "hash": "f08d3b27c721",
@@ -6060,29 +6060,29 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "17729b3557b3",
+  "hash": "d3e56624b852",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wohin gehst du? Ins Kino": {
-  "hash": "fa969650a3c6",
+  "hash": "d4a54976d7a2",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "141e15cc002f",
+  "hash": "197e8cb6e58e",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
-  "hash": "81ac766e8aab",
+  "hash": "eccd85490021",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "dea1|Wollen wir uns duzen?": {
-  "hash": "f6cd7a646121",
+  "hash": "d113cae53b91",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: extra word cards (word | meaning | example | translation) checked against the lesson sentences; every new line has owner-recorded audio, normal and slow, and npm run check passes"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
   "hash": "76dcafffbad3",
