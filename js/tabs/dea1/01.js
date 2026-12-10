@@ -1,7 +1,7 @@
 // كورس الألماني A1. نفس حقول الدروس في التابات التانية (cmd و title و desc و teach و deep و try و practice و ref)،
 // والجديد إن الشرح والحلول فيهم fences اللغة (js/lang.js):
 //   ~~~de [Lena=f Tom=m] عنوان      سطور ألماني بصوت (و «Lena: …» بصوتها، و «… || عربي» ترجمة تحت السطر)
-//   ~~~words عنوان                  كروت كلمات: «der Name, die Namen | الاسم | Wie ist Ihr Name?»، وبتدخل «اختبرني»
+//   ~~~words عنوان                  كروت كلمات: «der Name, die Namen | الاسم | Wie ist Ihr Name? | اسم حضرتك إيه؟» (العمود الرابع ترجمة المثال، لازم)، وبتدخل «اختبرني»
 //   ~~~dictate و ~~~speak            إملا بيتصحح لوحده، وتسجيل صوتك تقارنه بالأصل
 //   ~~~yt <id> عنوان               فيديو Easy German بمهام
 // كل سطر ألماني ليه ملف صوت في audio/de/ بيتعمل بـ node tools/de/de.js audio (Piper، وبعده whisper بيسمعه ويتأكد)،
@@ -169,19 +169,19 @@ Tarek: Tschüss! || باي!
 ## الكلمات
 
 ~~~words التحية والوداع
-Guten Morgen! | صباح الخير (لحد الضهر تقريبًا) | Guten Morgen, Frau Weber!
-Guten Tag! | نهارك سعيد (من الضهر لحد المغرب، والأسلم مع أي حد رسمي) | Guten Tag, Herr Klein!
-Guten Abend! | مساء الخير | Guten Abend! Wie geht es Ihnen?
-Hallo! | أهلًا (مع أي حد تقريبًا) | Hallo, wie geht's?
-Tschüss! | باي | Tschüss, bis morgen!
-Auf Wiedersehen! | مع السلامة (رسمي) | Auf Wiedersehen, Herr Klein!
-Gute Nacht! | تصبح على خير (وإنت رايح تنام بس) | Gute Nacht, Mama!
-Bis morgen! | أشوفك بكرة | Tschüss, bis morgen!
-danke | شكرًا | Danke, gut.
-bitte | من فضلك، وكمان «العفو» | Danke! Bitte!
-gut | كويس | Mir geht es gut.
-Wie geht's? | عامل إيه؟ (مش رسمي) | Hallo, Mia! Wie geht's?
-Wie geht es Ihnen? | حضرتك عامل إيه؟ (رسمي) | Guten Tag! Wie geht es Ihnen?
+Guten Morgen! | صباح الخير (لحد الضهر تقريبًا) | Guten Morgen, Frau Weber! | صباح الخير يا مدام ڤيبر!
+Guten Tag! | نهارك سعيد (من الضهر لحد المغرب، والأسلم مع أي حد رسمي) | Guten Tag, Herr Klein! | نهارك سعيد يا أستاذ كلاين!
+Guten Abend! | مساء الخير | Guten Abend! Wie geht es Ihnen? | مساء الخير! حضرتك عامل إيه؟
+Hallo! | أهلًا (مع أي حد تقريبًا) | Hallo, wie geht's? | أهلًا، عامل إيه؟
+Tschüss! | باي | Tschüss, bis morgen! | باي، أشوفك بكرة!
+Auf Wiedersehen! | مع السلامة (رسمي) | Auf Wiedersehen, Herr Klein! | مع السلامة يا أستاذ كلاين!
+Gute Nacht! | تصبح على خير (وإنت رايح تنام بس) | Gute Nacht, Mama! | تصبحي على خير يا ماما!
+Bis morgen! | أشوفك بكرة | Tschüss, bis morgen! | باي، أشوفك بكرة!
+danke | شكرًا | Danke, gut. | كويس، شكرًا.
+bitte | من فضلك، وكمان «العفو» | Danke! Bitte! | شكرًا! العفو!
+gut | كويس | Mir geht es gut. | أنا كويس. (حرفيًا: الحال ماشي معايا كويس)
+Wie geht's? | عامل إيه؟ (مش رسمي) | Hallo, Mia! Wie geht's? | أهلًا يا ميا! عاملة إيه؟
+Wie geht es Ihnen? | حضرتك عامل إيه؟ (رسمي) | Guten Tag! Wie geht es Ihnen? | نهارك سعيد! حضرتك عامل إيه؟
 ~~~
 
 ## كلمات زيادة: الرد والشكر
@@ -189,11 +189,11 @@ Wie geht es Ihnen? | حضرتك عامل إيه؟ (رسمي) | Guten Tag! Wie ge
 [[Auf Wiedersehen!]] وش لوش (من [[sehen]] = يشوف)، و [[Auf Wiederhören!]] في التليفون بس (من [[hören]] = يسمع). و [[Vielen Dank!]] أقوى من [[Danke]].
 
 ~~~words الرد والشكر
-ja | أيوه | Ja, ich komme aus Ägypten.
-nein | لأ | Nein, danke.
-der Dank | الشكر | Vielen Dank für deine Hilfe!
-das Wiedersehen | المقابلة تاني | Auf Wiedersehen, Herr Klein!
-das Wiederhören | نسمع بعض تاني (في التليفون) | Auf Wiederhören, Frau Weber!
+ja | أيوه | Ja, ich komme aus Ägypten. | أيوه، أنا من مصر.
+nein | لأ | Nein, danke. | لأ، شكرًا.
+der Dank | الشكر | Vielen Dank für deine Hilfe! | شكرًا جدًا على مساعدتك! (حرفيًا: شكر كتير على مساعدتك)
+das Wiedersehen | المقابلة تاني | Auf Wiedersehen, Herr Klein! | مع السلامة يا أستاذ كلاين! (حرفيًا: لحد ما نشوف بعض تاني)
+das Wiederhören | نسمع بعض تاني (في التليفون) | Auf Wiederhören, Frau Weber! | مع السلامة يا مدام ڤيبر! (في التليفون: لحد ما نسمع بعض تاني)
 ~~~
 
 ## القاعدة ١: التحية حسب الوقت
@@ -394,15 +394,15 @@ Nadia: Hallo, Sara! || أهلًا يا سارة!
 ## الكلمات
 
 ~~~words الاسم والتعارف
-der Name, die Namen | الاسم | Mein Name ist Nadia Khalil.
-der Vorname, die Vornamen | الاسم الأول | Mein Vorname ist Nadia.
-der Familienname, die Familiennamen | اسم العيلة | Mein Familienname ist Khalil.
-heißen | يكون اسمه | Ich heiße Karim.
-sein | يكون | Ich bin Lehrer.
-Herr | أستاذ (قبل اسم العيلة لراجل) | Guten Tag, Herr Braun!
-Frau | مدام، أستاذة (قبل اسم العيلة لست) | Guten Tag, Frau Khalil!
-Freut mich! | تشرفنا! | Freut mich, Frau Khalil!
-Das ist … | ده / دي … (لما تعرّف حد) | Das ist Sara.
+der Name, die Namen | الاسم | Mein Name ist Nadia Khalil. | اسمي نادية خليل.
+der Vorname, die Vornamen | الاسم الأول | Mein Vorname ist Nadia. | اسمي الأول نادية.
+der Familienname, die Familiennamen | اسم العيلة | Mein Familienname ist Khalil. | اسم عيلتي خليل.
+heißen | يكون اسمه | Ich heiße Karim. | اسمي كريم.
+sein | يكون | Ich bin Lehrer. | أنا مدرّس.
+Herr | أستاذ (قبل اسم العيلة لراجل) | Guten Tag, Herr Braun! | نهارك سعيد يا أستاذ براون!
+Frau | مدام، أستاذة (قبل اسم العيلة لست) | Guten Tag, Frau Khalil! | نهارك سعيد يا مدام خليل!
+Freut mich! | تشرفنا! | Freut mich, Frau Khalil! | تشرفنا يا مدام خليل!
+Das ist … | ده / دي … (لما تعرّف حد) | Das ist Sara. | دي سارة.
 ~~~
 
 ## كلمات زيادة: الضماير وأدوات التعريف
@@ -410,15 +410,15 @@ Das ist … | ده / دي … (لما تعرّف حد) | Das ist Sara.
 [[sie]] بحرف صغير = «هي» أو «هما» (والفعل يفرّق: [[sie heißt]] هي، [[sie heißen]] هما). و [[Sie]] بحرف كبير في أي حتة في الجملة = «حضرتك» أو «حضراتكم».
 
 ~~~words الضماير وأدوات التعريف
-der, die, das | أل التعريف (مذكر ومؤنث ومحايد وجمع) | Der Mann, die Frau und das Kind sind hier.
-ich | أنا | Ich heiße Karim.
-wir | إحنا | Wir wohnen in Bonn.
-sie | هي، هما | Sie heißt Sara.
-Sie | حضرتك، حضراتكم | Wie heißen Sie?
-mein | بتاعي | Mein Name ist Karim.
-wer | مين (للعاقل) | Wer ist das?
-was | إيه (لغير العاقل) | Was ist das?
-(sich) vorstellen | يقدّم نفسه، يعرّف | Ich möchte mich kurz vorstellen.
+der, die, das | أل التعريف (مذكر ومؤنث ومحايد وجمع) | Der Mann, die Frau und das Kind sind hier. | الراجل والست والطفل هنا.
+ich | أنا | Ich heiße Karim. | اسمي كريم.
+wir | إحنا | Wir wohnen in Bonn. | إحنا ساكنين في بون.
+sie | هي، هما | Sie heißt Sara. | اسمها سارة.
+Sie | حضرتك، حضراتكم | Wie heißen Sie? | اسم حضرتك إيه؟
+mein | بتاعي | Mein Name ist Karim. | اسمي كريم.
+wer | مين (للعاقل) | Wer ist das? | مين ده؟
+was | إيه (لغير العاقل) | Was ist das? | إيه ده؟
+(sich) vorstellen | يقدّم نفسه، يعرّف | Ich möchte mich kurz vorstellen. | حابب أعرّف نفسي بسرعة.
 ~~~
 
 اللون بيقولك نوع الاسم: [[der]] أزرق (مذكر)، و [[die]] أحمر (مؤنث)، و [[das]] أخضر (محايد). وبعد الفصلة الجمع. المعلومة دي بتتحفظ مع الكلمة من أول يوم، والقاعدة الكاملة في وحدة جاية.
@@ -688,14 +688,14 @@ Langsam, bitte. || براحة، من فضلك.
 ## الكلمات
 
 ~~~words التهجّي
-das Alphabet, die Alphabete | الحروف (الأبجدية) | Das Alphabet hat 26 Buchstaben.
-der Buchstabe, die Buchstaben | الحرف | Mein Name hat sechs Buchstaben.
-buchstabieren | يتهجّى | Können Sie das bitte buchstabieren?
-schreiben | يكتب | Wie schreibt man das?
-Wie bitte? | نعم؟ (مسمعتش) | Wie bitte? Noch einmal, bitte.
-langsam | براحة، بالراحة | Langsam, bitte.
-noch einmal | مرة كمان | Noch einmal, bitte.
-der Punkt, die Punkte | النقطة | Nour Punkt Said.
+das Alphabet, die Alphabete | الحروف (الأبجدية) | Das Alphabet hat 26 Buchstaben. | الحروف الألماني ٢٦ حرف.
+der Buchstabe, die Buchstaben | الحرف | Mein Name hat sechs Buchstaben. | اسمي فيه ست حروف.
+buchstabieren | يتهجّى | Können Sie das bitte buchstabieren? | ممكن حضرتك تتهجّى ده؟
+schreiben | يكتب | Wie schreibt man das? | بيتكتب إزاي؟
+Wie bitte? | نعم؟ (مسمعتش) | Wie bitte? Noch einmal, bitte. | نعم؟ مرة كمان لو سمحت.
+langsam | براحة، بالراحة | Langsam, bitte. | براحة لو سمحت.
+noch einmal | مرة كمان | Noch einmal, bitte. | مرة كمان لو سمحت.
+der Punkt, die Punkte | النقطة | Nour Punkt Said. | نور نقطة سعيد. (في إيميل: nour.said)
 ~~~
 
 ## النطق للعرب
@@ -1083,20 +1083,20 @@ Ben: Ich komme aus der Schweiz. Ich spreche Französisch und Deutsch. || أنا 
 ## الكلمات
 
 ~~~words البلد والسكن واللغة
-kommen | ييجي | Ich komme aus Ägypten.
-wohnen | يسكن | Ich wohne in Hamburg.
-sprechen | يتكلم | Ich spreche Arabisch.
-das Land, die Länder | البلد | Mein Land ist Ägypten.
-die Stadt, die Städte | المدينة | Kairo ist eine Stadt.
-die Sprache, die Sprachen | اللغة | Ich spreche drei Sprachen.
-Ägypten | مصر | Ich komme aus Ägypten.
-Arabisch | العربي (اللغة) | Ich spreche Arabisch.
-Deutsch | الألماني (اللغة) | Ich lerne Deutsch.
-Englisch | الإنجليزي (اللغة) | Sprechen Sie Englisch?
-ein bisschen | شوية | Ich spreche ein bisschen Deutsch.
-woher | منين | Woher kommen Sie?
-wo | فين | Wo wohnen Sie?
-jetzt | دلوقتي | Jetzt wohne ich in Hamburg.
+kommen | ييجي | Ich komme aus Ägypten. | أنا من مصر.
+wohnen | يسكن | Ich wohne in Hamburg. | أنا ساكن في هامبورج.
+sprechen | يتكلم | Ich spreche Arabisch. | بتكلم عربي.
+das Land, die Länder | البلد | Mein Land ist Ägypten. | بلدي مصر.
+die Stadt, die Städte | المدينة | Kairo ist eine Stadt. | القاهرة مدينة.
+die Sprache, die Sprachen | اللغة | Ich spreche drei Sprachen. | بتكلم ٣ لغات.
+Ägypten | مصر | Ich komme aus Ägypten. | أنا من مصر.
+Arabisch | العربي (اللغة) | Ich spreche Arabisch. | بتكلم عربي.
+Deutsch | الألماني (اللغة) | Ich lerne Deutsch. | بتعلم ألماني.
+Englisch | الإنجليزي (اللغة) | Sprechen Sie Englisch? | حضرتك بتتكلم إنجليزي؟
+ein bisschen | شوية | Ich spreche ein bisschen Deutsch. | بتكلم ألماني شوية.
+woher | منين | Woher kommen Sie? | حضرتك منين؟
+wo | فين | Wo wohnen Sie? | حضرتك ساكن فين؟
+jetzt | دلوقتي | Jetzt wohne ich in Hamburg. | دلوقتي أنا ساكن في هامبورج.
 ~~~
 
 ## كلمات زيادة: ناس وبلاد
@@ -1104,14 +1104,14 @@ jetzt | دلوقتي | Jetzt wohne ich in Hamburg.
 كلمات بتيجي مع «منين؟». [[fremd]] هنا معناها «مش من المكان ده»: [[Ich bin fremd hier]] = أنا مش من هنا (وبتقولها لما تسأل على طريق).
 
 ~~~words ناس وبلاد
-der Mensch, die Menschen | الإنسان، الناس | Hier wohnen Menschen aus vielen Ländern.
-die Welt | العالم | Ich möchte die Welt sehen.
-die Heimat | البلد الأصلي | Meine Heimat ist Ägypten.
-der Ausländer, die Ausländer | الأجنبي | In Berlin leben viele Ausländer.
-ausländisch | أجنبي (صفة) | Die Firma ist ausländisch.
-fremd | غريب، مش من هنا | Entschuldigung, ich bin fremd hier.
-international | دولي | Die Schule ist international.
-kulturell | ثقافي | Am Wochenende gibt es ein kulturelles Programm.
+der Mensch, die Menschen | الإنسان، الناس | Hier wohnen Menschen aus vielen Ländern. | هنا ساكنين ناس من بلاد كتير.
+die Welt | العالم | Ich möchte die Welt sehen. | نفسي أشوف العالم.
+die Heimat | البلد الأصلي | Meine Heimat ist Ägypten. | بلدي الأصلي مصر.
+der Ausländer, die Ausländer | الأجنبي | In Berlin leben viele Ausländer. | في برلين عايشين أجانب كتير.
+ausländisch | أجنبي (صفة) | Die Firma ist ausländisch. | الشركة أجنبية.
+fremd | غريب، مش من هنا | Entschuldigung, ich bin fremd hier. | لو سمحت، أنا مش من هنا.
+international | دولي | Die Schule ist international. | المدرسة دولية.
+kulturell | ثقافي | Am Wochenende gibt es ein kulturelles Programm. | في الويك إند فيه برنامج ثقافي.
 ~~~
 
 ## كلمات زيادة: المكان والسؤال
@@ -1119,11 +1119,11 @@ kulturell | ثقافي | Am Wochenende gibt es ein kulturelles Programm.
 [[was für ein]] = «إيه نوع…؟» (غير [[was]] = «إيه؟»): [[Was für ein Film ist das?]] = ده فيلم نوعه إيه؟
 
 ~~~words المكان والسؤال
-der Ort, die Orte | المكان، البلدة | Wie heißt der Ort?
-der Geburtsort, die Geburtsorte | مكان الميلاد | Mein Geburtsort ist Kairo.
-wann | إمتى | Wann kommst du nach Berlin?
-warum | ليه | Warum lernst du Deutsch?
-was für ein | إيه نوع… | Was für ein Film ist das?
+der Ort, die Orte | المكان، البلدة | Wie heißt der Ort? | المكان ده اسمه إيه؟
+der Geburtsort, die Geburtsorte | مكان الميلاد | Mein Geburtsort ist Kairo. | اتولدت في القاهرة. (حرفيًا: مكان ميلادي القاهرة)
+wann | إمتى | Wann kommst du nach Berlin? | هتيجي برلين إمتى؟
+warum | ليه | Warum lernst du Deutsch? | بتتعلم ألماني ليه؟
+was für ein | إيه نوع… | Was für ein Film ist das? | ده فيلم من أنهي نوع؟
 ~~~
 
 ## القاعدة ١: الأفعال العادية
@@ -1385,15 +1385,15 @@ null, eins, sieben, sechs, vierunddreißig, zweiundachtzig || اتنين اتن�
 ## الكلمات
 
 ~~~words الأرقام والسن
-die Zahl, die Zahlen | الرقم (العدد) | Die Zahl ist zwölf.
-die Nummer, die Nummern | الرقم (رقم تليفون أو بيت) | Wie ist Ihre Nummer?
-die Telefonnummer, die Telefonnummern | رقم التليفون | Meine Telefonnummer ist 0176 3482 950.
-das Jahr, die Jahre | السنة | Ich bin 24 Jahre alt.
-alt | عنده سن، كبير في السن | Wie alt bist du?
-Wie alt sind Sie? | حضرتك عندك كام سنة؟ | Wie alt sind Sie? Ich bin 31.
-null | صفر | Null, eins, fünf, sieben.
-und | و | einundzwanzig
-hundert | مية | Ich zähle bis hundert.
+die Zahl, die Zahlen | الرقم (العدد) | Die Zahl ist zwölf. | الرقم ١٢.
+die Nummer, die Nummern | الرقم (رقم تليفون أو بيت) | Wie ist Ihre Nummer? | رقم حضرتك كام؟
+die Telefonnummer, die Telefonnummern | رقم التليفون | Meine Telefonnummer ist 0176 3482 950. | رقم تليفوني 0176 3482 950.
+das Jahr, die Jahre | السنة | Ich bin 24 Jahre alt. | عندي ٢٤ سنة.
+alt | عنده سن، كبير في السن | Wie alt bist du? | عندك كام سنة؟
+Wie alt sind Sie? | حضرتك عندك كام سنة؟ | Wie alt sind Sie? Ich bin 31. | حضرتك عندك كام سنة؟ أنا عندي ٣١.
+null | صفر | Null, eins, fünf, sieben. | صفر، واحد، خمسة، سبعة.
+und | و | einundzwanzig | واحد وعشرين (حرفيًا: واحد و عشرين، الآحاد قبل العشرات)
+hundert | مية | Ich zähle bis hundert. | بعدّ لحد مية.
 ~~~
 
 ## كلمات زيادة: السؤال عن العدد
@@ -1401,7 +1401,7 @@ hundert | مية | Ich zähle bis hundert.
 [[wie viel]] = «كام» أو «بكام» للعدد والكمية ([[Wie viel kostet das?]] = بكام ده؟، [[Wie viel Zeit hast du?]] = عندك وقت قد إيه؟).
 
 ~~~words السؤال عن العدد
-wie viel | كام، بكام | Wie viel kostet das?
+wie viel | كام، بكام | Wie viel kostet das? | ده بكام؟
 ~~~
 
 ## النطق

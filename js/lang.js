@@ -2,7 +2,7 @@
    They are fences in the same mini-markdown as teach and the solutions (mdHTML in app.js calls langFence):
      ~~~de [Lena=f Tom=m] [title]     German lines, each with ▶ and a slower ▶. «Lena: text» is spoken by Lena's voice
                                       (f = kerstin, m = thorsten), «text || عربي» shows a translation under it.
-     ~~~words [title]                 word cards: «der Name, die Namen | الاسم | Wie ist Ihr Name?» (word | meaning | example; «m: …» for the man's voice);
+     ~~~words [title]                 word cards: «der Name, die Namen | الاسم | Wie ist Ihr Name? | اسم حضرتك إيه؟» (word | meaning | example | its translation; «m: …» for the man's voice);
                                       core.js registers them, so they join «اختبرني» and «عليك مراجعة» like the lessons.
      ~~~dictate [title]               one sentence a line («f: text» for the woman's voice): the reader hears it, types it, and it is checked here.
                                       «S, A, L, A, H => Salah» plays the left side and expects the right one.
@@ -94,9 +94,10 @@ function langFence(kind, lines, head){
   if (kind === 'words'){
     // cards, not a table: on a phone a 3-column table pushed the meaning and the example off the screen (measured at 400px)
     const rows = lines.filter(l => l.trim()).map(l => {
-      const [w, ar, ex0] = l.split(' | ').map(s => (s || '').trim()), [ex, exV] = deExample(ex0);
+      const [w, ar, ex0, exAr] = l.split(' | ').map(s => (s || '').trim()), [ex, exV] = deExample(ex0);
       return '<li class="de-wi"><div class="de-wd" dir="ltr" lang="de">'+sayBtns(w, 'm')+' <span class="de-w">'+deArt(w)+'</span></div><div class="de-wa">'+fmt(ar)+'</div>'+
-        (ex ? '<div class="de-wx" dir="ltr" lang="de">'+sayBtns(ex, exV)+' <span>'+esc(ex)+'</span></div>' : '')+'</li>';
+        (ex ? '<div class="de-wx" dir="ltr" lang="de">'+sayBtns(ex, exV)+' <span>'+esc(ex)+'</span></div>' : '')+
+        (ex && exAr ? '<div class="de-wxa">'+fmt(exAr)+'</div>' : '')+'</li>';
     });
     return box('de-words', head || '', '<ul class="de-wl">'+rows.join('')+'</ul>'+
       '<p class="de-note">الكلمات دي دخلت «اختبرني» و «عليك مراجعة»: السؤال بالعربي، وإنت تقول الكلمة بأداتها وجمعها.</p>');

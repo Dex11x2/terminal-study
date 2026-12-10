@@ -1799,3 +1799,7 @@ body:not(.home) .hero .topline{display:none}
 .theme-b:focus-visible{outline:2px solid var(--cc,var(--accent));outline-offset:2px}
 @media (max-width:600px){.bar .lvls .lv{display:none}.bar .lvls .quiz-btn:first-of-type{margin-inline-start:0}.theme-b{width:38px;height:38px;border-radius:12px}}
 @media (max-width:600px){.bar .lvls .quiz-btn{white-space:nowrap;flex:none}.bar .lvls .quiz-btn span{display:inline!important}}
+/* the example's translation under it (4th column of ~~~words) */
+.de-wxa{grid-column:-2/-1;font-size:14px;color:var(--muted);line-height:1.6}
+@media (max-width:640px){.de-wxa{grid-column:auto;padding-inline-start:4.6em}}
+:is(.lp-step,.cmd,.projbox) .de-wxa{margin-top:-4px;padding-inline-start:0;text-align:center;font-size:14px;color:var(--lp-mut)}
