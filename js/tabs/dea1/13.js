@@ -459,9 +459,9 @@ Ruf mich bitte an!
 Mann: Entschuldigung, wann fährt der Bus zum Bahnhof? || الراجل: لو سمحتي، الأتوبيس للمحطة بيطلع إمتى؟
 Frau: Jede Viertelstunde. Der nächste kommt um zehn nach zwei. || الست: كل ربع ساعة. اللي جاي هييجي الساعة اتنين وعشرة.
 ? Wann kommt der nächste Bus? || الأتوبيس الجاي إمتى؟
-- um 14:00 Uhr || الساعة ٢:٠٠
-- um 14:10 Uhr * || الساعة ٢:١٠
-- um 14:15 Uhr || الساعة ٢:١٥
+- um 14:00 Uhr || الساعة ٢:٠٠ الضهر (١٤:٠٠)
+- um 14:10 Uhr * || الساعة ٢:١٠ الضهر (١٤:١٠)
+- um 14:15 Uhr || الساعة ٢:١٥ الضهر (١٤:١٥)
 
 Frau: Was möchtest du trinken? Kaffee oder Tee? || الست: تحب تشرب إيه؟ قهوة ولا شاي؟
 Mann: Heute lieber ein Wasser. Ich habe schon drei Kaffee getrunken. || الراجل: النهارده أفضّل مية. أنا شربت تلات قهاوي خلاص.

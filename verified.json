@@ -5900,9 +5900,9 @@
   "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 1": {
-  "hash": "1dbecdd9faa8",
+  "hash": "84b421881bf0",
   "date": "2026-12-10",
-  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
+  "on": "docs: option translation fix"
  },
  "dea1|Modelltest 2": {
   "hash": "f5e2a48cf7ab",
