@@ -12,12 +12,12 @@ MORE("dea1", [
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Gehen Sie aus dem Haus und dann nach links.
-Gehen Sie geradeaus bis zur Ampel.
-An der Ampel gehen Sie nach rechts.
-Dann nehmen Sie die zweite Straße links.
-Der Supermarkt ist auf der rechten Seite, neben der Bank.
-Das sind nur fünf Minuten zu Fuß.
+Gehen Sie aus dem Haus und dann nach links. || اطلع من البيت وبعدين على الشمال.
+Gehen Sie geradeaus bis zur Ampel. || امشي على طول لحد الإشارة. (zur = zu der)
+An der Ampel gehen Sie nach rechts. || عند الإشارة خش يمين.
+Dann nehmen Sie die zweite Straße links. || وبعدين خد تاني شارع على الشمال.
+Der Supermarkt ist auf der rechten Seite, neben der Bank. || السوبرماركت على إيدك اليمين، جنب البنك.
+Das sind nur fünf Minuten zu Fuß. || دول خمس دقايق مشي بس.
 ~~~
 
 **ليه كده:** الأمر لـ [[Sie]] زي ما اتعلمت في وحدة الشغل. و [[bis zur Ampel]] = لحد الإشارة ([[zu der]] ← [[zur]]). و [[an der Ampel]] = عند الإشارة (Dativ، «فين»). و [[die zweite Straße]] الترتيبي زي التاريخ. و [[auf der rechten Seite]] = على اليمين (صفة قبل الاسم، خدها كده). و [[zu Fuß]] = مشي.` },
@@ -26,12 +26,12 @@ Das sind nur fünf Minuten zu Fuß.
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Am Montag fahre ich mit der U-Bahn zur Arbeit.
-Das dauert zwanzig Minuten.
-Am Dienstag fahre ich mit dem Fahrrad zum Deutschkurs.
-Am Mittwoch gehe ich zu Fuß zum Supermarkt.
-Am Freitag fahre ich mit dem Bus zu meiner Schwester.
-Am Samstag fahre ich mit dem Zug nach Bonn.
+Am Montag fahre ich mit der U-Bahn zur Arbeit. || يوم الإتنين بروح الشغل بالمترو.
+Das dauert zwanzig Minuten. || ده بياخد عشرين دقيقة.
+Am Dienstag fahre ich mit dem Fahrrad zum Deutschkurs. || يوم التلات بروح كورس الألماني بالعجلة.
+Am Mittwoch gehe ich zu Fuß zum Supermarkt. || يوم الأربع بروح السوبرماركت مشي.
+Am Freitag fahre ich mit dem Bus zu meiner Schwester. || يوم الجمعة بروح لأختي بالأتوبيس.
+Am Samstag fahre ich mit dem Zug nach Bonn. || يوم السبت بسافر بون بالقطر.
 ~~~
 
 **ليه كده:** [[mit]] + Dativ: [[die U-Bahn]] ← [[mit der U-Bahn]]، و [[das Fahrrad]]/[[der Bus]]/[[der Zug]] ← [[mit dem]]. و [[zu]] + Dativ للأماكن والناس ([[zur Arbeit]]، [[zum Supermarkt]]، [[zu meiner Schwester]])، و [[nach]] للمدن ([[nach Bonn]]). و [[gehen]] للمشي، و [[fahren]] لأي حاجة بعجل.` },
@@ -56,14 +56,14 @@ Mitarbeiterin: Danke. Gute Reise! || شكرًا. رحلة سعيدة!
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Liebe Lea,
-ich bin jetzt in Hamburg. Ich bin mit dem Zug gefahren.
-Das Wetter ist leider nicht so gut. Es regnet viel und es ist kalt.
-Mein Hotel ist im Zentrum, direkt am Hafen.
-Gestern habe ich eine Schifffahrt gemacht. Das war super!
-Am Sonntag fahre ich wieder nach Hause.
-Viele Grüße
-dein Omar
+Liebe Lea, || ليا العزيزة،
+ich bin jetzt in Hamburg. Ich bin mit dem Zug gefahren. || أنا دلوقتي في هامبورج. جيت بالقطر.
+Das Wetter ist leider nicht so gut. Es regnet viel und es ist kalt. || الجو للأسف مش حلو أوي. بتمطر كتير والدنيا ساقعة.
+Mein Hotel ist im Zentrum, direkt am Hafen. || الفندق بتاعي في وسط البلد، على الميناء على طول.
+Gestern habe ich eine Schifffahrt gemacht. Das war super! || إمبارح عملت رحلة بالمركب. كانت تحفة!
+Am Sonntag fahre ich wieder nach Hause. || يوم الحد راجع البيت.
+Viele Grüße || مع تحياتي
+dein Omar || عمر بتاعك
 ~~~
 
 **ليه كده:** [[in Hamburg]] (فين) و [[nach Hause]] (لفين). و [[bin … gefahren]] Perfekt بـ [[sein]]. والطقس بـ [[Es regnet]] و [[Es ist kalt]]: الطقس دايمًا بـ [[es]]. و [[am Hafen]] = عند الميناء. وده نفس نوع الرسايل اللي ممكن تيجي في Lesen Teil 1.` },
@@ -72,17 +72,17 @@ dein Omar
           sol: R`**نسخة نموذجية (مدينة Köln، والمواعيد للتوضيح):**
 
 ~~~de
-Am Samstag fahre ich mit dem Zug von Bonn nach Köln.
-Der Zug fährt um neun Uhr zehn ab und kommt um neun Uhr dreißig an.
-Zuerst gehe ich zum Dom. Er ist direkt am Bahnhof.
-Dann gehe ich zu Fuß in die Altstadt.
-In der Altstadt trinke ich einen Kaffee.
-Um zwölf Uhr fahre ich mit der Straßenbahn zum Schokoladenmuseum.
-Im Museum bleibe ich zwei Stunden.
-Danach esse ich in einem Restaurant am Rhein.
-Das Wetter soll sonnig sein, zwanzig Grad.
-Am Abend gehe ich ins Kino.
-Um zweiundzwanzig Uhr fahre ich zurück nach Bonn.
+Am Samstag fahre ich mit dem Zug von Bonn nach Köln. || يوم السبت هسافر بالقطر من بون لكولونيا.
+Der Zug fährt um neun Uhr zehn ab und kommt um neun Uhr dreißig an. || القطر بيتحرك الساعة تسعة وعشرة ويوصل الساعة تسعة ونص. (fährt … ab / kommt … an: أفعال متقسمة)
+Zuerst gehe ich zum Dom. Er ist direkt am Bahnhof. || الأول هروح الكاتدرائية. هي جنب المحطة على طول.
+Dann gehe ich zu Fuß in die Altstadt. || وبعدين همشي على البلد القديمة.
+In der Altstadt trinke ich einen Kaffee. || في البلد القديمة هشرب قهوة.
+Um zwölf Uhr fahre ich mit der Straßenbahn zum Schokoladenmuseum. || الساعة اتناشر هروح بالترام لمتحف الشوكولاتة.
+Im Museum bleibe ich zwei Stunden. || هفضل في المتحف ساعتين.
+Danach esse ich in einem Restaurant am Rhein. || بعد كده هاكل في مطعم على نهر الراين.
+Das Wetter soll sonnig sein, zwanzig Grad. || بيقولوا الجو هيبقى مشمس، عشرين درجة. (soll: «بيقولوا إن»)
+Am Abend gehe ich ins Kino. || بالليل هروح السينما.
+Um zweiundzwanzig Uhr fahre ich zurück nach Bonn. || الساعة عشرة بالليل هرجع بون.
 ~~~
 
 **ليه كده:** [[in die Altstadt]] و [[ins Kino]] Akkusativ لأنها حركة (لفين)، و [[In der Altstadt]] و [[Im Museum]] Dativ لأنها مكان (فين). و [[zum Dom]] و [[zum Schokoladenmuseum]] = [[zu dem]]. و [[Das Wetter soll sonnig sein]] = المفروض الجو يبقى مشمس (حسب النشرة، [[sollen]]). و [[abfahren]] و [[ankommen]] بيتقسموا.` },
@@ -103,9 +103,9 @@ Um zweiundzwanzig Uhr fahre ich zurück nach Bonn.
 | [[ICE]]، [[IC]]، [[RE]]، [[S]] | أنواع القطر (سريع جدًا ← مدينة) |
 
 ~~~de
-Der ICE fährt um acht Uhr ab.
-Ich muss einmal umsteigen.
-Die Fahrt dauert drei Stunden.
+Der ICE fährt um acht Uhr ab. || قطر الـ ICE بيتحرك الساعة تمانية.
+Ich muss einmal umsteigen. || لازم أغيّر القطر مرة واحدة.
+Die Fahrt dauert drei Stunden. || الرحلة بتاخد تلات ساعات.
 ~~~
 
 **ليه كده:** دي المهارة اللي منهج الاندماج بيطلبها بالاسم: «يطلّع من جدول المواعيد اللي يهمه». والمواقع دي هتستخدمها كل أسبوع لو عشت في ألمانيا، فالتعوّد على كلماتها بيوفّر وقت كتير.` },
@@ -239,19 +239,19 @@ Können Sie das bitte langsam sagen? || ممكن تقول ده براحة؟
 ## سمع: تروح فين؟
 
 ~~~hear
-f: Gehen Sie geradeaus bis zur Ampel. Dann nach rechts. Die Post ist neben dem Supermarkt.
+f: Gehen Sie geradeaus bis zur Ampel. Dann nach rechts. Die Post ist neben dem Supermarkt. || امشي على طول لحد الإشارة. وبعدين يمين. البوسطة جنب السوبرماركت.
 ? Wo ist die Post? || البوسطة فين؟
 - neben der Ampel
 - neben dem Supermarkt *
 - links
 
-m: Der Bahnhof? Das ist zu weit zu Fuß. Nehmen Sie den Bus Nummer zwölf.
+m: Der Bahnhof? Das ist zu weit zu Fuß. Nehmen Sie den Bus Nummer zwölf. || المحطة؟ دي بعيدة أوي مشي. خد أتوبيس رقم اتناشر.
 ? Wie kommt man zum Bahnhof? || تروح المحطة إزاي؟
 - zu Fuß
 - mit dem Bus *
 - mit dem Taxi
 
-f: Nehmen Sie die erste Straße links. Das Hotel ist gleich an der Ecke.
+f: Nehmen Sie die erste Straße links. Das Hotel ist gleich an der Ecke. || خد أول شارع على الشمال. الفندق على الناصية على طول.
 ? Welche Straße soll man nehmen? || المفروض تاخد أنهي شارع؟
 - die erste Straße links *
 - die erste Straße rechts
@@ -450,19 +450,19 @@ Wir fliegen im Sommer nach Kairo. || هنسافر القاهرة بالطيار�
 ## سمع: بإيه؟
 
 ~~~hear
-f: Normalerweise fahre ich mit dem Auto zur Arbeit. Aber heute nehme ich den Bus, mein Auto ist kaputt.
+f: Normalerweise fahre ich mit dem Auto zur Arbeit. Aber heute nehme ich den Bus, mein Auto ist kaputt. || عادةً بروح الشغل بالعربية. بس النهارده هاخد الأتوبيس، عربيتي عطلانة.
 ? Wie fährt die Frau heute? || الست رايحة النهارده بإيه؟
 - mit dem Auto
 - mit dem Bus *
 - mit dem Fahrrad
 
-m: Mit der U-Bahn brauche ich vierzig Minuten, mit dem Fahrrad nur zwanzig.
+m: Mit der U-Bahn brauche ich vierzig Minuten, mit dem Fahrrad nur zwanzig. || بالمترو بحتاج أربعين دقيقة، وبالعجلة عشرين بس.
 ? Wie lange braucht der Mann mit dem Fahrrad? || الراجل بياخد قد إيه بالعجلة؟
 - vierzig Minuten
 - zwanzig Minuten *
 - zwölf Minuten
 
-f: Wir fliegen nicht. Wir fahren mit dem Zug nach Wien. Das dauert acht Stunden.
+f: Wir fliegen nicht. Wir fahren mit dem Zug nach Wien. Das dauert acht Stunden. || إحنا مش هنطير. هنسافر فيينا بالقطر. ده بياخد تمن ساعات.
 ? Wie fährt die Familie nach Wien? || العيلة رايحة فيينا بإيه؟
 - mit dem Flugzeug
 - mit dem Zug *
@@ -679,19 +679,19 @@ Entschuldigung, ist hier noch frei? || لو سمحت، الكرسي ده فاض�
 ## سمع: إعلانات المحطة
 
 ~~~hear
-f: Achtung an Gleis fünf: Der ICE nach München fährt heute von Gleis sieben ab.
+f: Achtung an Gleis fünf: Der ICE nach München fährt heute von Gleis sieben ab. || انتباه على رصيف خمسة: قطر الـ ICE لميونخ هيتحرك النهارده من رصيف سبعة.
 ? Von welchem Gleis fährt der Zug nach München? || قطر ميونخ بيطلع من أنهي رصيف؟
 - von Gleis fünf
 - von Gleis sieben *
 - von Gleis elf
 
-m: Information zum Regionalexpress nach Koblenz. Der Zug hat heute zwanzig Minuten Verspätung.
+m: Information zum Regionalexpress nach Koblenz. Der Zug hat heute zwanzig Minuten Verspätung. || معلومة عن القطر الإقليمي لكوبلنز. القطر متأخر النهارده عشرين دقيقة.
 ? Was ist mit dem Zug nach Koblenz? || قطر كوبلنز ماله؟
 - Er fällt aus.
 - Er kommt zwanzig Minuten später. *
 - Er ist pünktlich.
 
-f: Die S-Bahn zum Flughafen fällt heute aus. Bitte nehmen Sie den Bus.
+f: Die S-Bahn zum Flughafen fällt heute aus. Bitte nehmen Sie den Bus. || قطر الـ S-Bahn للمطار ملغي النهارده. لو سمحتم خدوا الأتوبيس. (fällt aus: «اتلغى»)
 ? Wie kommt man heute zum Flughafen? || تروح المطار النهارده إزاي؟
 - mit der S-Bahn
 - mit dem Bus *
@@ -909,19 +909,19 @@ Ich komme aus Ägypten. || أنا من مصر.
 ## سمع: فين ولفين؟
 
 ~~~hear
-m: Ich bin gerade im Park. Danach gehe ich in die Stadt.
+m: Ich bin gerade im Park. Danach gehe ich in die Stadt. || أنا دلوقتي في الجنينة. بعد كده هروح وسط البلد. (im Park: فين؟ / in die Stadt: لفين؟)
 ? Wohin geht der Mann danach? || الراجل هيروح فين بعدين؟
 - in den Park
 - in die Stadt *
 - nach Hause
 
-f: Wir fahren im Sommer nicht nach Spanien. Wir fahren in die Türkei, ans Meer.
+f: Wir fahren im Sommer nicht nach Spanien. Wir fahren in die Türkei, ans Meer. || إحنا مش هنسافر إسبانيا الصيف ده. هنسافر تركيا، على البحر.
 ? Wohin fährt die Familie? || العيلة رايحة فين؟
 - nach Spanien
 - in die Türkei *
 - nach Ägypten
 
-m: Ich komme gerade vom Arzt. Jetzt gehe ich zur Apotheke und dann nach Hause.
+m: Ich komme gerade vom Arzt. Jetzt gehe ich zur Apotheke und dann nach Hause. || أنا لسه جاي من عند الدكتور. دلوقتي رايح الصيدلية وبعدين البيت.
 ? Wo war der Mann? || الراجل كان فين؟
 - beim Arzt *
 - in der Apotheke
@@ -1127,7 +1127,7 @@ Dein Karim || صاحبك كريم
 في رحلات السياحة، المرشد ([[der Reiseführer]]) بيتكلم للناس ببطء وبوقفات واضحة عشان تفهم الأرقام والأماكن الأساسية: الاسم، واتبنى إمتى، والغدا أو الاستراحة إمتى. (CEFR A1: يفهم معلومة بسيطة جدًا بتتشرح في موقف متوقع زي جولة سياحية لو الكلام بطيء وفيه وقفات.)
 
 ~~~hear Stadtführung
-m: Herzlich willkommen zur Stadtführung! Unser Schloss ist sehr alt. Es ist von siebzehnhundertzwanzig. Wir machen jetzt zwanzig Minuten Pause. Um zwölf Uhr treffen wir uns wieder am Brunnen.
+m: Herzlich willkommen zur Stadtführung! Unser Schloss ist sehr alt. Es ist von siebzehnhundertzwanzig. Wir machen jetzt zwanzig Minuten Pause. Um zwölf Uhr treffen wir uns wieder am Brunnen. || أهلا بيكم في الجولة! القصر بتاعنا قديم جدًا. من سنة ١٧٢٠. هناخد دلوقتي بريك عشرين دقيقة. الساعة اتناشر هنتقابل تاني عند النافورة.
 ? Wie alt ist das Schloss? || القصر ده من سنة كام؟
 - von 1702
 - von 1720 *
@@ -1138,7 +1138,7 @@ m: Herzlich willkommen zur Stadtführung! Unser Schloss ist sehr alt. Es ist von
 - um 12.20 Uhr
 - in zehn Minuten
 
-f: Guten Tag, liebe Gäste! Das Museum links ist jeden Tag von neun bis siebzehn Uhr geöffnet. Der Eintritt kostet fünf Euro, Kinder zahlen nichts. Danach gehen wir ins Café.
+f: Guten Tag, liebe Gäste! Das Museum links ist jeden Tag von neun bis siebzehn Uhr geöffnet. Der Eintritt kostet fünf Euro, Kinder zahlen nichts. Danach gehen wir ins Café. || نهاركم سعيد يا ضيوفنا الأعزاء! المتحف اللي على الشمال فاتح كل يوم من تسعة لخمسة. التذكرة بخمسة يورو، والأطفال مش بيدفعوا حاجة. بعد كده هنروح الكافيه.
 ? Was kostet der Eintritt für Kinder? || دخول الأطفال بكام؟
 - fünf Euro
 - nichts *
@@ -1210,19 +1210,19 @@ Was kostet das Zimmer pro Nacht? || الأوضة بكام في الليلة؟
 ## سمع: الطقس والفندق
 
 ~~~hear
-f: Und jetzt das Wetter: Heute ist es im Norden bewölkt, im Süden scheint die Sonne. Es sind bis zu zwanzig Grad.
+f: Und jetzt das Wetter: Heute ist es im Norden bewölkt, im Süden scheint die Sonne. Es sind bis zu zwanzig Grad. || ودلوقتي النشرة الجوية: النهارده في الشمال غيم، وفي الجنوب الشمس طالعة. الحرارة لحد عشرين درجة.
 ? Wo scheint heute die Sonne? || الشمس طالعة فين النهارده؟
 - im Norden
 - im Süden *
 - überall
 
-m: Wir haben leider nur noch ein Einzelzimmer frei. Das Doppelzimmer ist erst ab Freitag frei.
+m: Wir haben leider nur noch ein Einzelzimmer frei. Das Doppelzimmer ist erst ab Freitag frei. || للأسف معندناش غير أوضة سنجل فاضية. الأوضة الدبل مش هتفضى غير من يوم الجمعة.
 ? Was ist heute frei? || إيه الفاضي النهارده؟
 - ein Doppelzimmer
 - ein Einzelzimmer *
 - kein Zimmer
 
-f: Das Zimmer kostet achtzig Euro pro Nacht. Das Frühstück kostet zehn Euro extra.
+f: Das Zimmer kostet achtzig Euro pro Nacht. Das Frühstück kostet zehn Euro extra. || الأوضة بتمانين يورو في الليلة. الفطار بعشرة يورو زيادة.
 ? Was kostet das Zimmer mit Frühstück? || الأوضة بالفطار بكام؟
 - achtzig Euro
 - neunzig Euro *
@@ -1454,22 +1454,22 @@ Ich trinke am liebsten Tee. || أكتر حاجة بحب أشربها الشاي.
 ## سمع: مين أكتر؟
 
 ~~~hear Frau=f Mann=m
-Mann: Ist deine Schwester jünger als du?
-Frau: Nein, sie ist zwei Jahre älter. Mein Bruder ist am jüngsten.
+Mann: Ist deine Schwester jünger als du? || الراجل: أختك أصغر منك؟
+Frau: Nein, sie ist zwei Jahre älter. Mein Bruder ist am jüngsten. || الست: لأ، هي أكبر مني بسنتين. أخويا هو الأصغر فينا.
 ? Wer ist am jüngsten? || مين الأصغر؟
 - die Frau
 - die Schwester
 - der Bruder *
 
-Frau: Die Jacke kostet sechzig Euro, der Mantel neunzig.
-Mann: Dann nehme ich die Jacke. Sie ist billiger und auch wärmer.
+Frau: Die Jacke kostet sechzig Euro, der Mantel neunzig. || الست: الجاكت بستين يورو، والبالطو بتسعين.
+Mann: Dann nehme ich die Jacke. Sie ist billiger und auch wärmer. || الراجل: يبقى هاخد الجاكت. أرخص وأدفى كمان.
 ? Warum nimmt der Mann die Jacke? || الراجل هياخد الجاكيت ليه؟
 - Sie ist teurer.
 - Sie ist billiger und wärmer. *
 - Sie ist schöner als der Mantel.
 
-Mann: Wie war das Wetter im Urlaub?
-Frau: Am Montag war es so warm wie hier, aber am Freitag war es viel heißer.
+Mann: Wie war das Wetter im Urlaub? || الراجل: الجو كان عامل إيه في الأجازة؟
+Frau: Am Montag war es so warm wie hier, aber am Freitag war es viel heißer. || الست: يوم الإتنين كان دافي زي هنا، بس يوم الجمعة كان أحر بكتير.
 ? Wann war es am heißesten? || إمتى كان الجو أحر؟
 - am Montag
 - am Freitag *
@@ -1528,11 +1528,11 @@ Heute ist es wärmer als gestern.
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Der Zug ist schneller als der Bus.
-Das Auto ist am schnellsten, aber auch am teuersten.
-Der Bus ist am billigsten.
-Der Bus ist nicht so schnell wie der Zug.
-Der Zug ist billiger als das Auto.
+Der Zug ist schneller als der Bus. || القطر أسرع من الأتوبيس.
+Das Auto ist am schnellsten, aber auch am teuersten. || العربية هي الأسرع، بس كمان هي الأغلى.
+Der Bus ist am billigsten. || الأتوبيس هو الأرخص.
+Der Bus ist nicht so schnell wie der Zug. || الأتوبيس مش سريع زي القطر.
+Der Zug ist billiger als das Auto. || القطر أرخص من العربية.
 ~~~
 
 **ليه:** القطر (٣ ساعات) أسرع من الأتوبيس (٣ ونص) ← [[schneller als]]. العربية أقل وقت وأكتر فلوس ← [[am schnellsten]] و [[am teuersten]]. الأتوبيس ١٥٠ ← [[am billigsten]]. و [[nicht so schnell wie]] = مش سريع قده. ممكن كمان تقول [[Der Bus ist langsamer als der Zug]]. **الغلطة الشائعة:** تكتب [[Das Auto ist schnellste]] من غير [[am]].` },
@@ -1553,12 +1553,12 @@ Sie ist jünger als ich.
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-In Ägypten ist es wärmer als in Deutschland.
-Im Winter ist es in Berlin viel kälter als in Kairo.
-Das Essen in Ägypten finde ich besser, aber das Brot in Deutschland ist auch sehr gut.
-Die Züge in Deutschland sind schneller, aber auch teurer.
-Die Menschen in Kairo sind so freundlich wie in Hamburg.
-Am liebsten esse ich Koshari mit meiner Familie.
+In Ägypten ist es wärmer als in Deutschland. || في مصر الجو أدفى من ألمانيا.
+Im Winter ist es in Berlin viel kälter als in Kairo. || في الشتا برلين أبرد بكتير من القاهرة.
+Das Essen in Ägypten finde ich besser, aber das Brot in Deutschland ist auch sehr gut. || شايف الأكل في مصر أحسن، بس العيش في ألمانيا كمان حلو جدًا.
+Die Züge in Deutschland sind schneller, aber auch teurer. || القطورات في ألمانيا أسرع، بس كمان أغلى.
+Die Menschen in Kairo sind so freundlich wie in Hamburg. || الناس في القاهرة لطاف زي الناس في هامبورج بالظبط.
+Am liebsten esse ich Koshari mit meiner Familie. || أكتر حاجة بحب آكلها كشري مع عيلتي.
 ~~~
 
 **ليه:** [[wärmer]] و [[kälter]] بنقطتين. [[besser]] الشاذة. [[schneller]] و [[teurer]] من غير [[als]] لأن المقارن بيه معروف من الجملة (الألمان بيعملوا كده كتير). [[so freundlich wie]] للتساوي. و [[Am liebsten esse ich …]]: [[am liebsten]] في الأول والفعل بعده على طول.` },
@@ -1579,22 +1579,22 @@ Am liebsten esse ich Koshari mit meiner Familie.
 افتكر: **مرة واحدة بس**. اقرا الجملة الأول، وحدد بتسأل عن إيه (رصيف؟ ساعة؟ اتلغى؟).
 
 ~~~hear Hören Teil 2
-f: Achtung an Gleis drei: Der Intercity nach Frankfurt hat heute fünfzehn Minuten Verspätung.
+f: Achtung an Gleis drei: Der Intercity nach Frankfurt hat heute fünfzehn Minuten Verspätung. || انتباه على رصيف تلاتة: قطر الـ Intercity لفرانكفورت متأخر النهارده ربع ساعة.
 ? Der Zug nach Frankfurt kommt später. || قطر فرانكفورت هيتأخر
 - Richtig *
 - Falsch
 
-m: Die Passagiere des Fluges LH 340 nach Kairo werden gebeten, zu Gate B zwölf zu kommen.
+m: Die Passagiere des Fluges LH 340 nach Kairo werden gebeten, zu Gate B zwölf zu kommen. || الركاب المسافرين على رحلة LH 340 للقاهرة مطلوب منهم يتوجهوا لبوابة B12.
 ? Der Flug nach Kairo geht von Gate B zwanzig. || طيارة القاهرة من بوابة B20
 - Richtig
 - Falsch *
 
-f: Liebe Fahrgäste, wegen Bauarbeiten fährt die U-Bahn heute nur bis zum Hauptbahnhof. Bitte steigen Sie dort in den Bus um.
+f: Liebe Fahrgäste, wegen Bauarbeiten fährt die U-Bahn heute nur bis zum Hauptbahnhof. Bitte steigen Sie dort in den Bus um. || ركابنا الأعزاء، بسبب أعمال بناء المترو النهارده هيوصل لحد المحطة الرئيسية بس. لو سمحتم انزلوا هناك واركبوا الأتوبيس.
 ? Man muss am Hauptbahnhof in den Bus umsteigen. || لازم تغيّر للأتوبيس في المحطة الرئيسية
 - Richtig *
 - Falsch
 
-m: Der Regionalexpress nach Bonn fällt heute aus. Bitte nehmen Sie die S-Bahn.
+m: Der Regionalexpress nach Bonn fällt heute aus. Bitte nehmen Sie die S-Bahn. || القطر الإقليمي لبون ملغي النهارده. لو سمحتم خدوا الـ S-Bahn.
 ? Der Zug nach Bonn fährt heute pünktlich. || قطر بون هيطلع في معاده النهارده
 - Richtig
 - Falsch *
@@ -1605,18 +1605,18 @@ m: Der Regionalexpress nach Bonn fällt heute aus. Bitte nehmen Sie die S-Bahn.
 ## Lesen Teil 2: مواقع السفر
 
 ~~~read Lesen Teil 2
-a: www.bahn-info.de — Fahrpläne, Tickets und Verspätungen für alle Züge in Deutschland.
-b: www.stadtbus-koeln.de — Busse und Straßenbahnen in Köln: Linien, Haltestellen, Preise.
+a: www.bahn-info.de — Fahrpläne, Tickets und Verspätungen für alle Züge in Deutschland. || أ: موقع bahn-info — مواعيد وتذاكر وتأخيرات كل القطورات في ألمانيا.
+b: www.stadtbus-koeln.de — Busse und Straßenbahnen in Köln: Linien, Haltestellen, Preise. || ب: موقع stadtbus-koeln — الأتوبيسات والترام في كولونيا: الخطوط، والمحطات، والأسعار.
 ? Sie wollen wissen: Wann fährt morgen ein Zug von Köln nach Bonn? || عايز تعرف: فيه قطر بكرة من كولونيا لبون إمتى؟
 - a *
 - b
-a: Hotel Rheinblick — Doppelzimmer ab 89 €, Frühstück 12 € extra, direkt am Rhein.
-b: Jugendherberge Köln — Betten ab 29 € mit Frühstück, für junge Leute und Familien.
+a: Hotel Rheinblick — Doppelzimmer ab 89 €, Frühstück 12 € extra, direkt am Rhein. || أ: فندق راين بليك — أوضة دبل من ٨٩ يورو، الفطار ١٢ يورو زيادة، على الراين على طول.
+b: Jugendherberge Köln — Betten ab 29 € mit Frühstück, für junge Leute und Familien. || ب: بيت شباب كولونيا — سراير من ٢٩ يورو بالفطار، للشباب والعيلات.
 ? Sie haben wenig Geld und möchten mit Frühstück übernachten. || فلوسك قليلة وعايز تبات بالفطار
 - a
 - b *
-a: Mietwagen Schnell — Autos ab 39 € pro Tag. Nur mit Führerschein.
-b: Fahrradverleih am Dom — Fahrräder ab 12 € pro Tag. Stadtplan gratis.
+a: Mietwagen Schnell — Autos ab 39 € pro Tag. Nur mit Führerschein. || أ: تأجير عربيات «شنيل» — عربيات من ٣٩ يورو في اليوم. برخصة سواقة بس.
+b: Fahrradverleih am Dom — Fahrräder ab 12 € pro Tag. Stadtplan gratis. || ب: تأجير عجل عند الكاتدرائية — عجل من ١٢ يورو في اليوم. خريطة البلد ببلاش.
 ? Sie haben keinen Führerschein und möchten die Stadt sehen. || معاكش رخصة وعايز تشوف المدينة
 - a
 - b *
@@ -1669,12 +1669,12 @@ Zahlung:              ☐ bar  ☐ Kreditkarte   (5)
             { lvl: 'تطبيق', t: R`**إعلانات زيادة (مرة واحدة بس):**
 
 ~~~hear
-f: Information für alle Fahrgäste: Der Zug nach Dresden fährt heute nicht von Gleis vier, sondern von Gleis neun.
-? Der Zug nach Dresden fährt von Gleis neun.
+f: Information für alle Fahrgäste: Der Zug nach Dresden fährt heute nicht von Gleis vier, sondern von Gleis neun. || معلومة لكل الركاب: القطر لدريسدن النهارده مش هيتحرك من رصيف أربعة، لأ من رصيف تسعة.
+? Der Zug nach Dresden fährt von Gleis neun. || القطر لدريسدن بيتحرك من رصيف تسعة.
 - Richtig *
 - Falsch
-m: Wegen eines Unfalls fährt die Straßenbahn Linie drei heute nicht. Bitte nehmen Sie die Linie fünf.
-? Die Linie drei fährt heute normal.
+m: Wegen eines Unfalls fährt die Straßenbahn Linie drei heute nicht. Bitte nehmen Sie die Linie fünf. || بسبب حادثة، ترام خط تلاتة مش شغال النهارده. لو سمحتم خدوا خط خمسة.
+? Die Linie drei fährt heute normal. || خط تلاتة شغال عادي النهارده.
 - Richtig
 - Falsch *
 ~~~`,
@@ -1698,9 +1698,9 @@ Alter:        28
               sol: R`**نسخة نموذجية:**
 
 ~~~read
-a: Bus nach Berlin — täglich um 8 Uhr, 19 €, WLAN im Bus. Abfahrt: Busbahnhof Köln.
-b: Bus nach Berlin — nur am Wochenende um 22 Uhr, 15 €. Abfahrt: Busbahnhof Köln.
-? Sie möchten am Dienstag billig nach Berlin fahren.
+a: Bus nach Berlin — täglich um 8 Uhr, 19 €, WLAN im Bus. Abfahrt: Busbahnhof Köln. || أ: أتوبيس لبرلين — كل يوم الساعة ٨، بـ ١٩ يورو، واي فاي في الأتوبيس. التحرك: موقف أتوبيسات كولونيا.
+b: Bus nach Berlin — nur am Wochenende um 22 Uhr, 15 €. Abfahrt: Busbahnhof Köln. || ب: أتوبيس لبرلين — في الويك إند بس الساعة ١٠ بالليل، بـ ١٥ يورو. التحرك: موقف أتوبيسات كولونيا.
+? Sie möchten am Dienstag billig nach Berlin fahren. || حضرتك عايز تسافر برلين يوم التلات بسعر رخيص.
 - a *
 - b
 ~~~

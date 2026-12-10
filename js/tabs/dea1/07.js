@@ -22,10 +22,10 @@ der Fuß, die Füße
 ~~~
 
 ~~~de
-Mein Kopf tut weh.
-Der Rücken tut mir weh.
-Meine Füße tun weh.
-Die Augen tun mir weh.
+Mein Kopf tut weh. || دماغي بتوجعني.
+Der Rücken tut mir weh. || ضهري بيوجعني. (mir: «ليا»، حرفيًا: الضهر بيوجع ليا)
+Meine Füße tun weh. || رجليا بتوجعني. (Füße جمع ← tun بدل tut)
+Die Augen tun mir weh. || عينيا بتوجعني.
 ~~~
 
 **ليه كده:** [[tut weh]] لما اللي بيوجع حاجة واحدة ([[der Kopf]]، [[der Rücken]])، و [[tun weh]] لما جمع ([[die Füße]]، [[die Augen]]). وفيه شكلين: [[Mein Kopf tut weh]] (دماغي بتوجعني) أو [[Der Kopf tut mir weh]] (الدماغ بتوجعني). و [[mir]] هنا Dativ زي [[es geht mir gut]].` },
@@ -70,9 +70,9 @@ Salbe:      morgens und abends auf den Rücken
 ~~~
 
 ~~~de
-Nimm dreimal am Tag eine Tablette nach dem Essen, eine Woche lang.
-Nimm die Tropfen vor dem Frühstück und vor dem Schlafen.
-Mach morgens und abends die Salbe auf den Rücken.
+Nimm dreimal am Tag eine Tablette nach dem Essen, eine Woche lang. || خد حباية تلات مرات في اليوم بعد الأكل، لمدة أسبوع.
+Nimm die Tropfen vor dem Frühstück und vor dem Schlafen. || خد النقط قبل الفطار وقبل النوم.
+Mach morgens und abends die Salbe auf den Rücken. || حط المرهم على ضهرك الصبح وبالليل.
 ~~~
 
 **ليه كده:** [[3 x täglich]] بيتقري [[dreimal täglich]] = ٣ مرات في اليوم. و [[nach dem Essen]] و [[vor dem Schlafen]]: بعد [[nach]] و [[vor]] Dativ ([[das Essen]] ← [[dem Essen]]). و [[für 7 Tage]] و [[eine Woche lang]] الاتنين معناهم «لمدة». والأمر لـ [[du]]: [[Nimm]]، [[Mach]]، زي ما اتعلمت في وحدة الشغل.` },
@@ -229,19 +229,19 @@ Gute Besserung! || ألف سلامة!
 ## سمع: بيشتكي من إيه؟
 
 ~~~hear
-m: Ich habe seit gestern Bauchschmerzen. Kopfschmerzen habe ich nicht.
+m: Ich habe seit gestern Bauchschmerzen. Kopfschmerzen habe ich nicht. || عندي مغص من إمبارح. صداع معنديش.
 ? Was tut dem Mann weh? || الراجل بيوجعه إيه؟
 - der Kopf
 - der Bauch *
 - der Rücken
 
-m: Meine Tochter ist krank. Sie hat Fieber und Husten, aber Halsschmerzen hat sie nicht.
+m: Meine Tochter ist krank. Sie hat Fieber und Husten, aber Halsschmerzen hat sie nicht. || بنتي عيانة. عندها سخونية وكحة، بس زورها مش واجعها.
 ? Was hat die Tochter nicht? || البنت معندهاش إيه؟
 - Fieber
 - Husten
 - Halsschmerzen *
 
-m: Danke, mir geht es schon besser. Morgen komme ich wieder zur Arbeit.
+m: Danke, mir geht es schon besser. Morgen komme ich wieder zur Arbeit. || شكرًا، أنا بقيت أحسن خلاص. بكرة راجع الشغل.
 ? Wie geht es dem Mann? || الراجل عامل إيه؟
 - schlecht
 - besser *
@@ -323,8 +323,8 @@ Vielleicht nächste Woche!
 ~~~
 
 ~~~de
-Oh, das tut mir leid! Gute Besserung!
-Trink viel Tee und schlaf gut!
+Oh, das tut mir leid! Gute Besserung! || آه، معلش! (حرفيًا: ده بيأسفني) سلامتك! (Gute Besserung: «ألف سلامة»)
+Trink viel Tee und schlaf gut! || اشرب شاي كتير ونام كويس!
 ~~~
 
 **ليه كده:** [[leider kann ich … nicht kommen]]: الإطار بتاع [[können]]. و [[im Bett bleiben]] = يفضل في السرير. و [[Das tut mir leid]] (أنا آسف/زعلان عشانك) فيها نفس [[tun]] و [[mir]] بتوع [[tut mir weh]]، بس المعنى مختلف خالص. و [[Trink]] و [[schlaf]] أمر لـ [[du]].` },
@@ -449,19 +449,19 @@ Ich muss den Termin leider absagen. || للأسف لازم ألغي الميعا
 ## سمع: العيادة بتقول إيه؟
 
 ~~~hear
-f: Praxis Doktor Klein. Leider ist der Doktor heute nicht da. Rufen Sie bitte morgen ab acht Uhr wieder an.
+f: Praxis Doktor Klein. Leider ist der Doktor heute nicht da. Rufen Sie bitte morgen ab acht Uhr wieder an. || عيادة دكتور كلاين. للأسف الدكتور مش موجود النهارده. لو سمحت اتصل تاني بكرة من الساعة تمانية.
 ? Wann soll man wieder anrufen? || المفروض تتصل تاني إمتى؟
 - heute
 - morgen ab acht Uhr *
 - morgen um zehn Uhr
 
-m: Ihr Termin ist am Dienstag um fünfzehn Uhr. Bitte bringen Sie Ihre Versichertenkarte mit.
+m: Ihr Termin ist am Dienstag um fünfzehn Uhr. Bitte bringen Sie Ihre Versichertenkarte mit. || ميعاد حضرتك يوم التلات الساعة تلاتة العصر. لو سمحت هات معاك كارت التأمين الصحي.
 ? Wann ist der Termin? || الميعاد إمتى؟
 - am Dienstag um fünf Uhr
 - am Dienstag um fünfzehn Uhr *
 - am Donnerstag um fünfzehn Uhr
 
-f: Hallo, hier ist Lea Schmidt. Ich kann morgen leider nicht kommen. Ich muss meinen Termin absagen.
+f: Hallo, hier ist Lea Schmidt. Ich kann morgen leider nicht kommen. Ich muss meinen Termin absagen. || أهلا، أنا ليا شميت. للأسف مش هقدر آجي بكرة. لازم ألغي ميعادي.
 ? Was möchte Lea? || ليا عايزة إيه؟
 - einen Termin machen
 - den Termin absagen *
@@ -502,11 +502,11 @@ f: Bitte füllen Sie das Formular aus.
               sol: R`**الترتيب:** ج، ب، د، هـ، أ.
 
 ~~~de
-Praxis Doktor Klein, guten Tag!
-Ich brauche bitte einen Termin.
-Geht es am Montag um neun?
-Ja, das passt. Danke!
-Bringen Sie bitte Ihre Versichertenkarte mit.
+Praxis Doktor Klein, guten Tag! || عيادة دكتور كلاين، نهارك سعيد!
+Ich brauche bitte einen Termin. || محتاج ميعاد لو سمحت.
+Geht es am Montag um neun? || ينفع يوم الإتنين الساعة تسعة؟
+Ja, das passt. Danke! || أيوه، كده تمام. شكرًا!
+Bringen Sie bitte Ihre Versichertenkarte mit. || لو سمحت هات معاك كارت التأمين الصحي.
 ~~~
 
 **ليه:** العيادة بترد باسمها، وإنت بتطلب، وهي بتقترح ميعاد، وإنت بتوافق، وفي الآخر بتقولك تجيب إيه. و [[Das passt]] = مناسب.` },
@@ -665,19 +665,19 @@ Machen Sie bitte den Mund auf. || افتح بُقك لو سمحت.
 ## سمع: الدكتور قال إيه؟
 
 ~~~hear
-f: Sie haben eine Grippe. Sie sollen fünf Tage zu Hause bleiben und viel Tee trinken.
+f: Sie haben eine Grippe. Sie sollen fünf Tage zu Hause bleiben und viel Tee trinken. || عندك أنفلونزا. المفروض تفضل في البيت خمس أيام وتشرب شاي كتير. (sollen: «المفروض»، كلام الدكتور)
 ? Wie lange soll der Mann zu Hause bleiben? || الراجل المفروض يقعد في البيت قد إيه؟
 - drei Tage
 - fünf Tage *
 - eine Woche
 
-f: Ich habe seit zwei Wochen Rückenschmerzen, aber seit gestern ist es schlimmer.
+f: Ich habe seit zwei Wochen Rückenschmerzen, aber seit gestern ist es schlimmer. || ضهري بيوجعني من أسبوعين، بس من إمبارح الوجع زاد.
 ? Seit wann hat die Frau Rückenschmerzen? || الست عندها وجع في ضهرها من إمتى؟
 - seit gestern
 - seit zwei Tagen
 - seit zwei Wochen *
 
-f: Sie dürfen eine Woche keinen Sport machen. Aber Sie sollen jeden Tag spazieren gehen.
+f: Sie dürfen eine Woche keinen Sport machen. Aber Sie sollen jeden Tag spazieren gehen. || ممنوع تعمل رياضة أسبوع. بس المفروض تتمشى كل يوم.
 ? Was soll man jeden Tag machen? || المفروض يعمل إيه كل يوم؟
 - Sport machen
 - spazieren gehen *
@@ -890,19 +890,19 @@ Wie lange soll ich die Tabletten nehmen? || آخد الأقراص لمدة قد 
 ## سمع: تاخده إزاي؟
 
 ~~~hear
-m: Nehmen Sie die Tabletten zweimal am Tag, morgens und abends, nach dem Essen.
+m: Nehmen Sie die Tabletten zweimal am Tag, morgens und abends, nach dem Essen. || خد الحبوب مرتين في اليوم، الصبح وبالليل، بعد الأكل.
 ? Wann nimmt man die Tabletten? || بتاخد الأقراص إمتى؟
 - vor dem Essen
 - nach dem Essen *
 - in der Nacht
 
-f: Diesen Saft nehmen Sie dreimal täglich, für fünf Tage. Nicht länger!
+f: Diesen Saft nehmen Sie dreimal täglich, für fünf Tage. Nicht länger! || الشراب ده تاخده تلات مرات في اليوم، لمدة خمس أيام. مش أكتر!
 ? Wie lange nimmt man den Saft? || بتاخد الشراب لمدة قد إيه؟
 - drei Tage
 - fünf Tage *
 - eine Woche
 
-m: Für dieses Medikament brauchen Sie ein Rezept. Gehen Sie bitte zuerst zum Arzt.
+m: Für dieses Medikament brauchen Sie ein Rezept. Gehen Sie bitte zuerst zum Arzt. || الدوا ده محتاج روشتة. لو سمحت روح للدكتور الأول.
 ? Was braucht die Person? || الشخص محتاج إيه؟
 - ein Rezept *
 - Geld
@@ -1141,19 +1141,19 @@ Ruf schnell einen Krankenwagen! || اتصل بالإسعاف بسرعة!
 ## سمع: كام مرة؟ وفين؟
 
 ~~~hear
-f: Ich mache zweimal in der Woche Yoga, aber ich gehe nie joggen.
+f: Ich mache zweimal in der Woche Yoga, aber ich gehe nie joggen. || بعمل يوجا مرتين في الأسبوع، بس عمري ما بجري (مبعملش جوجينج خالص).
 ? Was macht die Frau nie? || الست عمرها ما بتعمل إيه؟
 - Yoga
 - joggen *
 - schwimmen
 
-m: Hallo, hier ist ein Notfall in der Schulstraße fünf. Eine Frau ist krank und kann nicht sprechen.
+m: Hallo, hier ist ein Notfall in der Schulstraße fünf. Eine Frau ist krank und kann nicht sprechen. || ألو، فيه حالة طوارئ في شارع المدرسة رقم خمسة. فيه ست تعبانة ومش قادرة تتكلم.
 ? Wo ist der Notfall? || الحالة فين؟
 - in der Schulstraße fünf *
 - in der Schulstraße fünfzehn
 - in der Bergstraße fünf
 
-f: Gestern war ich sehr krank. Heute geht es mir besser, aber am besten bleibe ich noch einen Tag zu Hause.
+f: Gestern war ich sehr krank. Heute geht es mir besser, aber am besten bleibe ich noch einen Tag zu Hause. || إمبارح كنت عيانة جدًا. النهارده أحسن، بس الأحسن إني أفضل في البيت يوم كمان.
 ? Was macht die Frau heute? || الست هتعمل إيه النهارده؟
 - Sie geht zur Arbeit.
 - Sie bleibt zu Hause. *
@@ -1202,11 +1202,11 @@ Am besten isst du viel Gemüse.
               sol: R`**الترتيب:** ج، ب، د، هـ، أ.
 
 ~~~de
-In der Lindenstraße drei in Bonn.
-Ein Kind ist vom Fahrrad gefallen.
-Ein Kind ist verletzt.
-Das Knie blutet sehr.
-Mein Name ist Karim Hassan.
+In der Lindenstraße drei in Bonn. || في شارع ليندن رقم تلاتة في بون.
+Ein Kind ist vom Fahrrad gefallen. || طفل وقع من على العجلة.
+Ein Kind ist verletzt. || فيه طفل اتعور.
+Das Knie blutet sehr. || ركبته بتنزف جامد.
+Mein Name ist Karim Hassan. || اسمي كريم حسن.
 ~~~
 
 **ليه:** الأسئلة بتتسأل بالترتيب ده: فين، إيه اللي حصل، كام واحد ومتعوّر إزاي، مين بيتكلم. ولو المكالمة اتقطعت، أهم حاجة (العنوان) تكون وصلت. و [[ist … gefallen]] Perfekt بـ [[sein]] (حركة).` },
@@ -1242,31 +1242,31 @@ Und geh zum Arzt, wenn es nicht besser wird!
 افتكر: اقرا السؤال والتلات اختيارات الأول، والتلاتة غالبًا بيتقالوا، والسمع التاني للتأكيد.
 
 ~~~hear Frau=f Mann=m Hören Teil 1
-Frau: Wann haben Sie Zeit? Am Montag um neun?
-Mann: Montag geht leider nicht. Geht es am Dienstag?
-Frau: Ja, am Dienstag um halb zehn.
+Frau: Wann haben Sie Zeit? Am Montag um neun? || الست: حضرتك فاضي إمتى؟ يوم الإتنين الساعة تسعة؟
+Mann: Montag geht leider nicht. Geht es am Dienstag? || الراجل: الإتنين للأسف مينفعش. ينفع التلات؟
+Frau: Ja, am Dienstag um halb zehn. || الست: أيوه، يوم التلات الساعة تسعة ونص.
 ? Wann ist der Termin? || الميعاد إمتى؟
 - am Montag um neun
 - am Dienstag um neun
 - am Dienstag um halb zehn *
 
-Frau: Was haben Sie denn?
-Mann: Ich habe Halsschmerzen. Fieber habe ich nicht, aber ich habe Husten.
+Frau: Was haben Sie denn? || الست: مالك بقى؟ (denn: بتلطّف السؤال)
+Mann: Ich habe Halsschmerzen. Fieber habe ich nicht, aber ich habe Husten. || الراجل: زوري بيوجعني. سخونية معنديش، بس عندي كحة.
 ? Was hat der Mann nicht? || الراجل معندوش إيه؟
 - Halsschmerzen
 - Fieber *
 - Husten
 
-Frau: Nehmen Sie die Tabletten morgens und abends.
-Mann: Vor dem Essen?
-Frau: Nein, immer nach dem Essen.
+Frau: Nehmen Sie die Tabletten morgens und abends. || الست: خد الحبوب الصبح وبالليل.
+Mann: Vor dem Essen? || الراجل: قبل الأكل؟
+Frau: Nein, immer nach dem Essen. || الست: لأ، دايمًا بعد الأكل.
 ? Wie oft nimmt man die Tabletten? || بياخد الأقراص كام مرة؟
 - einmal am Tag
 - zweimal am Tag *
 - dreimal am Tag
 
-Mann: Wo ist hier eine Apotheke?
-Frau: Gleich hier links, neben der Bank. Die Apotheke am Bahnhof ist heute geschlossen.
+Mann: Wo ist hier eine Apotheke? || الراجل: فين صيدلية هنا؟
+Frau: Gleich hier links, neben der Bank. Die Apotheke am Bahnhof ist heute geschlossen. || الست: هنا على الشمال على طول، جنب البنك. الصيدلية اللي عند المحطة مقفولة النهارده.
 ? Wo ist die Apotheke offen? || الصيدلية المفتوحة فين؟
 - neben der Bank *
 - am Bahnhof
@@ -1334,12 +1334,12 @@ Besuchszeit: täglich 14–18 Uhr. Kinder unter 12 Jahren nur mit Erwachsenen. |
             { lvl: 'تطبيق', t: R`**يافطة زيادة:**
 
 ~~~read
-An der Tür der Praxis
-Praxis vom 5. bis 16. August geschlossen. Vertretung: Dr. Weber, Marktplatz 2.
-? Am zehnten August kann man zu Dr. Weber gehen.
+An der Tür der Praxis || على باب العيادة
+Praxis vom 5. bis 16. August geschlossen. Vertretung: Dr. Weber, Marktplatz 2. || العيادة مقفولة من ٥ لـ ١٦ أغسطس. البديل: دكتور فيبر، ميدان السوق ٢.
+? Am zehnten August kann man zu Dr. Weber gehen. || يوم عشرة أغسطس ممكن تروح لدكتور فيبر.
 - Richtig *
 - Falsch
-? Die Praxis ist im August drei Wochen zu.
+? Die Praxis ist im August drei Wochen zu. || العيادة مقفولة تلات أسابيع في أغسطس.
 - Richtig
 - Falsch *
 ~~~`,
@@ -1350,8 +1350,8 @@ Praxis vom 5. bis 16. August geschlossen. Vertretung: Dr. Weber, Marktplatz 2.
             { lvl: 'تطبيق', t: R`**حوار زيادة (مرتين بس):**
 
 ~~~hear Frau=f Mann=m
-Mann: Wie geht es Ihrem Sohn?
-Frau: Besser, danke. Er hat kein Fieber mehr. Aber er hustet noch ein bisschen.
+Mann: Wie geht es Ihrem Sohn? || الراجل: ابن حضرتك عامل إيه؟
+Frau: Besser, danke. Er hat kein Fieber mehr. Aber er hustet noch ein bisschen. || الست: أحسن، شكرًا. السخونية راحت. بس لسه بيكح شوية.
 ? Was hat der Sohn noch? || الابن لسه عنده إيه؟
 - Fieber
 - Husten *
@@ -1366,8 +1366,8 @@ Frau: Besser, danke. Er hat kein Fieber mehr. Aber er hustet noch ein bisschen.
               sol: R`**نموذج لحوار واحد:**
 
 ~~~hear Frau=f Mann=m
-Frau: Kommen Sie am Mittwoch oder am Donnerstag?
-Mann: Am Mittwoch arbeite ich. Donnerstag geht auch nicht. Ich komme am Freitag.
+Frau: Kommen Sie am Mittwoch oder am Donnerstag? || الست: هتيجي يوم الأربع ولا الخميس؟
+Mann: Am Mittwoch arbeite ich. Donnerstag geht auch nicht. Ich komme am Freitag. || الراجل: يوم الأربع بشتغل. والخميس كمان مينفعش. هاجي يوم الجمعة.
 ? Wann kommt der Mann? || الراجل جاي إمتى؟
 - am Mittwoch
 - am Donnerstag
