@@ -296,19 +296,19 @@ Wollen wir zusammen Rad fahren? || تيجي نركب عجل سوا؟
 ## سمع: الفراغ
 
 ~~~hear
-m: Ich spiele Gitarre in einer Band. Wir üben jeden Freitag.
+m: Ich spiele Gitarre in einer Band. Wir üben jeden Freitag. || بلعب جيتار في فرقة. بنتمرن كل جمعة.
 ? Wann übt die Band? || الفرقة بتتمرن إمتى؟
 - am Mittwoch
 - am Freitag *
 - am Wochenende
 
-f: Sport mache ich nicht so gern. Ich lese lieber, und manchmal male ich.
+f: Sport mache ich nicht so gern. Ich lese lieber, und manchmal male ich. || مش بحب الرياضة أوي. بفضّل أقرا، وساعات برسم.
 ? Was macht die Frau gern? || الست بتحب تعمل إيه؟
 - Sport
 - Sie liest. *
 - Sie tanzt.
 
-m: Hallo Lea, hier ist Omar. Ich kann am Sonntag leider nicht Rad fahren. Gehen wir am Samstag schwimmen?
+m: Hallo Lea, hier ist Omar. Ich kann am Sonntag leider nicht Rad fahren. Gehen wir am Samstag schwimmen? || أهلا يا ليا، أنا عمر. للأسف مش هقدر أركب عجل يوم الحد. نروح نعوم يوم السبت؟
 ? Was möchte Omar am Samstag machen? || عمر عايز يعمل إيه يوم السبت؟
 - Rad fahren
 - schwimmen *
@@ -556,19 +556,19 @@ Weißt du, wo hier ein Tierarzt ist? || تعرف فين هنا دكتور بيط
 ## سمع: الحيوانات والزرع
 
 ~~~hear
-f: Kannst du am Wochenende meinen Hund nehmen? Ich bin bei meiner Mutter. Er frisst zweimal am Tag.
+f: Kannst du am Wochenende meinen Hund nehmen? Ich bin bei meiner Mutter. Er frisst zweimal am Tag. || ممكن تاخد كلبي في الويك إند؟ أنا هبقى عند ماما. بياكل مرتين في اليوم. (fressen: أكل الحيوانات)
 ? Wie oft frisst der Hund? || الكلب بياكل كام مرة؟
 - einmal am Tag
 - zweimal am Tag *
 - dreimal am Tag
 
-m: Im Sommer musst du die Blumen jeden Tag gießen, im Winter nur einmal pro Woche.
+m: Im Sommer musst du die Blumen jeden Tag gießen, im Winter nur einmal pro Woche. || في الصيف لازم تسقي الورد كل يوم، وفي الشتا مرة واحدة بس في الأسبوع.
 ? Wann gießt man die Blumen jeden Tag? || بتسقي الورد كل يوم إمتى؟
 - im Winter
 - im Sommer *
 - nie
 
-f: Weißt du noch? Letztes Jahr waren wir im Zoo, und der Affe hat meine Mütze genommen!
+f: Weißt du noch? Letztes Jahr waren wir im Zoo, und der Affe hat meine Mütze genommen! || فاكر؟ السنة اللي فاتت كنا في جنينة الحيوانات، والقرد خد الطاقية بتاعتي!
 ? Was hat der Affe genommen? || القرد خد إيه؟
 - eine Mütze *
 - eine Tasche
@@ -893,19 +893,19 @@ Der Film war sehr spannend, aber das Ende war traurig. || الفيلم كان م
 ## سمع: الراديو
 
 ~~~hear
-m: Und jetzt das Wetter: Heute bleibt es trocken, am Abend kommt Regen. Morgen wird es sonnig.
+m: Und jetzt das Wetter: Heute bleibt es trocken, am Abend kommt Regen. Morgen wird es sonnig. || ودلوقتي النشرة الجوية: النهارده الجو هيفضل ناشف، وبالليل هتمطر. بكرة هيبقى مشمس.
 ? Wie ist das Wetter heute Abend? || الجو هيبقى إزاي النهارده بالليل؟
 - sonnig
 - trocken
 - Es regnet. *
 
-f: Heute Abend um zwanzig Uhr fünfzehn: der Krimi „Tod am See“. Danach, um zweiundzwanzig Uhr, die Nachrichten.
+f: Heute Abend um zwanzig Uhr fünfzehn: der Krimi „Tod am See“. Danach, um zweiundzwanzig Uhr, die Nachrichten. || النهارده بالليل الساعة تمانية وربع: الفيلم البوليسي «موت عند البحيرة». بعده، الساعة عشرة، نشرة الأخبار.
 ? Wann kommen die Nachrichten? || الأخبار إمتى؟
 - um acht Uhr
 - um zehn Uhr *
 - um Viertel nach acht
 
-m: Liebe Hörerinnen und Hörer, das Konzert im Stadtpark heute Abend fällt leider aus. Es ist zu kalt.
+m: Liebe Hörerinnen und Hörer, das Konzert im Stadtpark heute Abend fällt leider aus. Es ist zu kalt. || مستمعينا الأعزاء، حفلة جنينة المدينة النهارده بالليل للأسف اتلغت. الجو ساقع أوي.
 ? Was ist mit dem Konzert? || الحفلة مالها؟
 - Es beginnt später.
 - Es ist im Stadtpark.
@@ -1191,19 +1191,19 @@ Wofür brauchst du das? Für den Kurs. || محتاجه ليه؟ للكورس.
 ## سمع: الخط والإنترنت
 
 ~~~hear
-f: Willkommen bei der Stadtbank. Für Fragen zu Ihrem Konto drücken Sie die Eins. Für eine neue Karte drücken Sie die Zwei. Für alle anderen Fragen drücken Sie die Drei.
+f: Willkommen bei der Stadtbank. Für Fragen zu Ihrem Konto drücken Sie die Eins. Für eine neue Karte drücken Sie die Zwei. Für alle anderen Fragen drücken Sie die Drei. || أهلا بيك في بنك المدينة. للأسئلة عن حسابك دوس واحد. لكارت جديد دوس اتنين. لأي أسئلة تانية دوس تلاتة.
 ? Sie haben Ihre Karte verloren. Welche Taste? || الكارت ضاع منك. تدوس أنهي رقم؟
 - die Eins
 - die Zwei *
 - die Drei
 
-m: Hallo Mona, du suchst doch einen Kindergarten. Meine Tochter geht in den Kindergarten am Park. Er ist super, und ich glaube, es gibt noch Plätze.
+m: Hallo Mona, du suchst doch einen Kindergarten. Meine Tochter geht in den Kindergarten am Park. Er ist super, und ich glaube, es gibt noch Plätze. || أهلا يا منى، انتي بتدوري على حضانة، صح؟ (doch هنا: «زي ما أنا عارف») بنتي بتروح الحضانة اللي جنب الجنينة. حلوة جدًا، وأظن لسه فيه أماكن.
 ? Was sagt der Mann über den Kindergarten am Park? || الراجل بيقول إيه عن الحضانة اللي جنب البارك؟
 - Er ist voll.
 - Er ist gut. *
 - Er ist zu teuer.
 
-f: Du kannst den Termin auch online machen. Geh auf die Webseite, klick auf „Termine“ und dann auf „Neuer Termin“.
+f: Du kannst den Termin auch online machen. Geh auf die Webseite, klick auf „Termine“ und dann auf „Neuer Termin“. || ممكن كمان تحجز الميعاد أونلاين. ادخل على الموقع، ودوس على «المواعيد» وبعدين على «ميعاد جديد».
 ? Wo kann man den Termin machen? || ممكن تاخد الميعاد فين؟
 - nur am Telefon
 - im Internet *
@@ -1306,23 +1306,23 @@ Omar
 نفس الطريقة اللي اتعلمتها في وحدة السكن: اقرا الموقف، ودوّر على الكلمة المفتاح، وخد بالك من التفصيلة (اليوم، والسن، ومجموعة ولا لوحدك، ببلاش ولا بفلوس).
 
 ~~~read Lesen Teil 2
-a: www.hallenbad-nord.de — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen.
-b: www.freibad-am-see.de — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr.
+a: www.hallenbad-nord.de — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen. || أ: موقع hallenbad-nord — حمام سباحة مقفول «نورد»: من الإتنين للجمعة ٦–٢٢. السبت والحد مقفول.
+b: www.freibad-am-see.de — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr. || ب: موقع freibad-am-see — حمام سباحة مفتوح عند البحيرة: من مايو لسبتمبر، كل يوم ٩–٢٠.
 ? Sie möchten im Juli am Sonntag schwimmen. || عايز تعوم يوم حد في يوليو
 - a
 - b *
-a: Volkshochschule: Gitarre für Anfänger, dienstags 18 Uhr, 10 Termine, 80 Euro, in einer Gruppe.
-b: Musikschule Klang: Gitarre und Klavier, nur Einzelunterricht, Termine nach Absprache.
+a: Volkshochschule: Gitarre für Anfänger, dienstags 18 Uhr, 10 Termine, 80 Euro, in einer Gruppe. || أ: مركز تعليم الكبار: جيتار للمبتدئين، كل تلات الساعة ٦، ١٠ حصص، ٨٠ يورو، في جروب.
+b: Musikschule Klang: Gitarre und Klavier, nur Einzelunterricht, Termine nach Absprache. || ب: مدرسة موسيقى «كلانج»: جيتار وبيانو، حصص فردية بس، المواعيد بالاتفاق.
 ? Sie möchten Gitarre lernen, aber nicht allein. || عايز تتعلم جيتار، بس مش لوحدك
 - a *
 - b
-a: Kino Astoria: Heute „Der Mann im Zug“, 20 Uhr. Kinderkino: Sonntag 15 Uhr, Eintritt 4 Euro.
-b: Stadttheater: Heute Musical „Sommernacht“, 19.30 Uhr. Karten ab 25 Euro.
+a: Kino Astoria: Heute „Der Mann im Zug“, 20 Uhr. Kinderkino: Sonntag 15 Uhr, Eintritt 4 Euro. || أ: سينما أستوريا: النهارده «الراجل اللي في القطر»، الساعة ٨. سينما الأطفال: الحد الساعة ٣، التذكرة ٤ يورو.
+b: Stadttheater: Heute Musical „Sommernacht“, 19.30 Uhr. Karten ab 25 Euro. || ب: مسرح المدينة: النهارده المسرحية الغنائية «ليلة صيف»، الساعة ٧ ونص. التذاكر من ٢٥ يورو.
 ? Sie möchten am Sonntag mit Ihrer Tochter (6) einen Film sehen. || عايز تتفرج على فيلم يوم الحد مع بنتك (٦ سنين)
 - a *
 - b
-a: Stadtbibliothek: Bücher, Zeitungen und Filme. Ausweis für Erwachsene 15 Euro im Jahr, für Kinder kostenlos.
-b: Buchladen Seite 1: Neue und alte Bücher, Lesungen am Freitagabend.
+a: Stadtbibliothek: Bücher, Zeitungen und Filme. Ausweis für Erwachsene 15 Euro im Jahr, für Kinder kostenlos. || أ: مكتبة المدينة: كتب وجرايد وأفلام. الكارنيه للكبار ١٥ يورو في السنة، وللأطفال ببلاش.
+b: Buchladen Seite 1: Neue und alte Bücher, Lesungen am Freitagabend. || ب: مكتبة «صفحة ١» (محل كتب): كتب جديدة وقديمة، وقراءات يوم الجمعة بالليل.
 ? Sie möchten für Ihren Sohn Bücher leihen und nichts bezahlen. || عايز تستلف كتب لابنك ومن غير ما تدفع
 - a *
 - b
@@ -1335,22 +1335,22 @@ b: Buchladen Seite 1: Neue und alte Bücher, Lesungen am Freitagabend.
 في Goethe Hören Teil 2 بتسمع **إعلانات في أماكن عامة** (محطة، محل، حمّام سباحة، راديو)، وكل إعلان **مرة واحدة بس**، وعليه جملة صح ولا غلط. اقرا الجملة الأول، وحدد بتسأل عن إيه (وقت؟ مكان؟ رقم؟)، واسمع المعلومة دي بالذات.
 
 ~~~hear Hören Teil 2
-f: Liebe Gäste, das Schwimmbad schließt in fünfzehn Minuten. Bitte verlassen Sie jetzt das Wasser.
+f: Liebe Gäste, das Schwimmbad schließt in fünfzehn Minuten. Bitte verlassen Sie jetzt das Wasser. || ضيوفنا الأعزاء، حمام السباحة هيقفل كمان ربع ساعة. لو سمحتم اطلعوا من المية دلوقتي.
 ? Das Schwimmbad schließt bald. || حمّام السباحة هيقفل قريب
 - Richtig *
 - Falsch
 
-m: Achtung, eine Information für unsere Kunden: Heute gibt es im dritten Stock alle Bücher zum halben Preis.
+m: Achtung, eine Information für unsere Kunden: Heute gibt es im dritten Stock alle Bücher zum halben Preis. || انتباه، معلومة لعملائنا: النهارده في الدور التالت كل الكتب بنص التمن.
 ? Die Bücher sind im zweiten Stock. || الكتب في الدور التاني
 - Richtig
 - Falsch *
 
-f: Radio Elbe, die Nachrichten um zwölf Uhr. Das Stadtfest am Wochenende beginnt schon am Freitag um achtzehn Uhr.
+f: Radio Elbe, die Nachrichten um zwölf Uhr. Das Stadtfest am Wochenende beginnt schon am Freitag um achtzehn Uhr. || راديو إلبه، نشرة أخبار الساعة اتناشر. مهرجان المدينة في الويك إند هيبدأ من يوم الجمعة الساعة ستة بالليل.
 ? Das Stadtfest beginnt am Samstag. || مهرجان المدينة بيبدأ السبت
 - Richtig
 - Falsch *
 
-m: Liebe Besucher, der Zoo schließt heute schon um sechzehn Uhr. Die Tiere bekommen um fünfzehn Uhr ihr Essen.
+m: Liebe Besucher, der Zoo schließt heute schon um sechzehn Uhr. Die Tiere bekommen um fünfzehn Uhr ihr Essen. || زوارنا الأعزاء، جنينة الحيوانات هتقفل النهارده بدري الساعة أربعة. الحيوانات بتاكل الساعة تلاتة.
 ? Der Zoo ist heute bis vier Uhr offen. || جنينة الحيوانات فاتحة النهارده لحد الساعة ٤
 - Richtig *
 - Falsch
@@ -1383,12 +1383,12 @@ Wie lange bist du jeden Tag im Internet? Ungefähr eine Stunde. || كارت Inte
 **النموذج:**
 
 ~~~de
-Liebe Lea,
-hast du am Samstag Zeit? Ich möchte gern im Wald wandern gehen.
-Wir treffen uns um neun Uhr am Bahnhof.
-Bring bitte etwas zu essen und Wasser mit!
-Viele Grüße
-Mona
+Liebe Lea, || ليا العزيزة،
+hast du am Samstag Zeit? Ich möchte gern im Wald wandern gehen. || فاضية يوم السبت؟ حابة أروح أتمشى في الغابة.
+Wir treffen uns um neun Uhr am Bahnhof. || هنتقابل الساعة تسعة في المحطة.
+Bring bitte etwas zu essen und Wasser mit! || لو سمحتي هاتي معاكي أكل ومية!
+Viele Grüße || مع تحياتي
+Mona || منى
 ~~~
 
 **ليه ده بياخد ١٠:** النقط التلاتة كل واحدة في جملة واضحة (فين: [[im Wald]]، إمتى وفين: [[um neun Uhr am Bahnhof]]، تجيب إيه: [[etwas zu essen und Wasser]])، والتحية والختام مناسبين لصاحبة. و [[Bring … mit]] أمر مع [[du]] من [[mitbringen]]، والجزء [[mit]] في الآخر. و [[Wir treffen uns]] من [[sich treffen]].
