@@ -193,17 +193,17 @@ Es ist zehn vor neun.
 ## الكلمات
 
 ~~~words الساعة
-die Uhr, die Uhren | الساعة (الوقت، والساعة نفسها) | Es ist acht Uhr.
-die Stunde, die Stunden | ساعة (مدة) | Der Kurs dauert zwei Stunden.
-die Minute, die Minuten | الدقيقة | Ich komme in zehn Minuten.
-halb | نص (مع الساعة الجاية) | Der Kurs beginnt um halb neun.
-das Viertel, die Viertel | الربع | Es ist Viertel vor neun.
-nach | بعد | Es ist fünf nach acht.
-vor | قبل، إلا | Es ist zehn vor neun.
-spät | متأخر | Wie spät ist es?
-früh | بدري | Es ist noch früh.
-pünktlich | في الميعاد بالظبط | Der Zug ist pünktlich.
-dauern | ياخد وقت (مدة) | Der Film dauert zwei Stunden.
+die Uhr, die Uhren | الساعة (الوقت، والساعة نفسها) | Es ist acht Uhr. | الساعة تمانية.
+die Stunde, die Stunden | ساعة (مدة) | Der Kurs dauert zwei Stunden. | الكورس بياخد ساعتين.
+die Minute, die Minuten | الدقيقة | Ich komme in zehn Minuten. | جاي كمان عشر دقايق.
+halb | نص (مع الساعة الجاية) | Der Kurs beginnt um halb neun. | الكورس بيبدأ الساعة تمانية ونص. (halb neun حرفيًا «نص تسعة»: نص الطريق للساعة تسعة)
+das Viertel, die Viertel | الربع | Es ist Viertel vor neun. | الساعة تسعة إلا ربع.
+nach | بعد | Es ist fünf nach acht. | الساعة تمانية وخمسة.
+vor | قبل، إلا | Es ist zehn vor neun. | الساعة تسعة إلا عشرة.
+spät | متأخر | Wie spät ist es? | الساعة كام؟ (حرفيًا: الوقت متأخر قد إيه؟)
+früh | بدري | Es ist noch früh. | لسه بدري.
+pünktlich | في الميعاد بالظبط | Der Zug ist pünktlich. | القطر في ميعاده بالظبط.
+dauern | ياخد وقت (مدة) | Der Film dauert zwei Stunden. | الفيلم مدته ساعتين.
 ~~~
 
 ## كلمات زيادة: وقت ولحظة
@@ -211,9 +211,9 @@ dauern | ياخد وقت (مدة) | Der Film dauert zwei Stunden.
 [[um]] دايمًا للساعة بالظبط ([[um acht Uhr]]). و [[circa]] (ومختصرها [[ca.]]) = تقريبًا. و [[Einen Moment, bitte!]] = لحظة من فضلك.
 
 ~~~words وقت ولحظة
-um | في (للساعة بالظبط) | Der Kurs beginnt um neun Uhr.
-circa / ca. | تقريبًا، حوالي | Das dauert circa zehn Minuten.
-der Moment, die Momente | اللحظة | Einen Moment, bitte!
+um | في (للساعة بالظبط) | Der Kurs beginnt um neun Uhr. | الكورس بيبدأ الساعة تسعة.
+circa / ca. | تقريبًا، حوالي | Das dauert circa zehn Minuten. | ده بياخد حوالي عشر دقايق.
+der Moment, die Momente | اللحظة | Einen Moment, bitte! | لحظة واحدة لو سمحت!
 ~~~
 
 ## مقارنة بالعربي
@@ -418,18 +418,18 @@ Ich arbeite am Montag von neun bis fünf. || بشتغل الإتنين من تس
 ## الكلمات
 
 ~~~words الأيام وأوقات اليوم
-der Montag, die Montage | يوم الإتنين | Am Montag arbeite ich.
-der Mittwoch, die Mittwoche | يوم الأربع | Am Mittwoch habe ich Zeit.
-der Sonntag, die Sonntage | يوم الحد | Am Sonntag ist die Bäckerei geschlossen.
-das Wochenende, die Wochenenden | الويك إند | Am Wochenende schlafe ich lange.
-der Morgen, die Morgen | الصبح | Am Morgen trinke ich Kaffee.
-der Abend, die Abende | المسا، بالليل | Am Abend sehe ich fern.
-die Nacht, die Nächte | الليل | In der Nacht schlafe ich.
-heute | النهارده | Heute ist Montag.
-morgen | بكرة | Morgen habe ich Zeit.
-gestern | امبارح | Gestern war Sonntag.
-geöffnet | مفتوح | Die Apotheke ist bis 20 Uhr geöffnet.
-geschlossen | مقفول | Am Sonntag ist das Geschäft geschlossen.
+der Montag, die Montage | يوم الإتنين | Am Montag arbeite ich. | يوم الإتنين بشتغل.
+der Mittwoch, die Mittwoche | يوم الأربع | Am Mittwoch habe ich Zeit. | يوم الأربع أنا فاضي. (حرفيًا: عندي وقت)
+der Sonntag, die Sonntage | يوم الحد | Am Sonntag ist die Bäckerei geschlossen. | يوم الحد المخبز مقفول.
+das Wochenende, die Wochenenden | الويك إند | Am Wochenende schlafe ich lange. | في الويك إند بنام كتير.
+der Morgen, die Morgen | الصبح | Am Morgen trinke ich Kaffee. | الصبح بشرب قهوة.
+der Abend, die Abende | المسا، بالليل | Am Abend sehe ich fern. | بالليل بتفرج على التلفزيون.
+die Nacht, die Nächte | الليل | In der Nacht schlafe ich. | بالليل بنام.
+heute | النهارده | Heute ist Montag. | النهارده الإتنين.
+morgen | بكرة | Morgen habe ich Zeit. | بكرة أنا فاضي. (حرفيًا: عندي وقت)
+gestern | امبارح | Gestern war Sonntag. | امبارح كان الحد.
+geöffnet | مفتوح | Die Apotheke ist bis 20 Uhr geöffnet. | الصيدلية مفتوحة لحد الساعة ٨ بالليل.
+geschlossen | مقفول | Am Sonntag ist das Geschäft geschlossen. | يوم الحد المحل مقفول.
 ~~~
 
 ## كلمات زيادة: البداية والنهاية
@@ -437,16 +437,16 @@ geschlossen | مقفول | Am Sonntag ist das Geschäft geschlossen.
 [[der Anfang]] و [[der Schluss]] بييجوا كتير مع [[am]]: [[am Anfang]] = في الأول، و [[am Schluss]] = في الآخر. و [[zurzeit]] = الفترة دي، مش «في الوقت».
 
 ~~~words البداية والنهاية
-der Anfang | البداية | m: Am Anfang ist der Kurs leicht.
-enden | ينتهي | Der Film endet um zehn Uhr.
-der Schluss | الآخر، النهاية | Am Schluss machen wir einen Test.
-zurzeit | الفترة دي | Zurzeit habe ich viel Arbeit.
-endlich | أخيرًا | m: Endlich ist Wochenende!
-ab | من، بدايةً من | Ab Montag arbeite ich um acht.
-bis | لحد | Ich arbeite von neun bis fünf.
-aufhören | يبطّل، يخلص | Der Unterricht hört um zwölf Uhr auf.
-das Ende, die Enden | النهاية، الآخر | Am Ende der Woche habe ich frei.
-gleich | حالًا، زي بعض | Ich komme gleich!
+der Anfang | البداية | m: Am Anfang ist der Kurs leicht. | في الأول الكورس سهل.
+enden | ينتهي | Der Film endet um zehn Uhr. | الفيلم بيخلص الساعة عشرة.
+der Schluss | الآخر، النهاية | Am Schluss machen wir einen Test. | في الآخر بنعمل امتحان.
+zurzeit | الفترة دي | Zurzeit habe ich viel Arbeit. | الفترة دي عندي شغل كتير.
+endlich | أخيرًا | m: Endlich ist Wochenende! | أخيرًا الويك إند!
+ab | من، بدايةً من | Ab Montag arbeite ich um acht. | من يوم الإتنين هشتغل الساعة تمانية.
+bis | لحد | Ich arbeite von neun bis fünf. | بشتغل من تسعة لخمسة.
+aufhören | يبطّل، يخلص | Der Unterricht hört um zwölf Uhr auf. | الحصة بتخلص الساعة اتناشر.
+das Ende, die Enden | النهاية، الآخر | Am Ende der Woche habe ich frei. | في آخر الأسبوع أنا فاضي. (frei: إجازة، مش ورايا شغل)
+gleich | حالًا، زي بعض | Ich komme gleich! | جاي حالًا!
 ~~~
 
 ## قول بصوتك
@@ -649,14 +649,14 @@ Nach dem Essen gehe ich spazieren. || بعد الأكل بتمشّى.
 ## الكلمات
 
 ~~~words الشهور والتاريخ
-der Monat, die Monate | الشهر | Der Mai ist ein schöner Monat.
-das Jahr, die Jahre | السنة | Ein Jahr hat zwölf Monate.
-die Woche, die Wochen | الأسبوع | Ich fahre für drei Wochen nach Kairo.
-das Datum, die Daten | التاريخ | Welches Datum ist heute?
-der Geburtstag, die Geburtstage | عيد الميلاد | Wann hast du Geburtstag?
-der Sommer, die Sommer | الصيف | Im Sommer ist es heiß.
-der Winter, die Winter | الشتا | Im Winter ist es kalt.
-der Urlaub, die Urlaube | الإجازة | Im August habe ich Urlaub.
+der Monat, die Monate | الشهر | Der Mai ist ein schöner Monat. | مايو شهر حلو.
+das Jahr, die Jahre | السنة | Ein Jahr hat zwölf Monate. | السنة فيها ١٢ شهر.
+die Woche, die Wochen | الأسبوع | Ich fahre für drei Wochen nach Kairo. | مسافر القاهرة ٣ أسابيع.
+das Datum, die Daten | التاريخ | Welches Datum ist heute? | النهارده كام في الشهر؟ (حرفيًا: أنهي تاريخ النهارده؟)
+der Geburtstag, die Geburtstage | عيد الميلاد | Wann hast du Geburtstag? | عيد ميلادك إمتى؟ (حرفيًا: إمتى عندك عيد ميلاد؟)
+der Sommer, die Sommer | الصيف | Im Sommer ist es heiß. | في الصيف الجو حر.
+der Winter, die Winter | الشتا | Im Winter ist es kalt. | في الشتا الجو برد.
+der Urlaub, die Urlaube | الإجازة | Im August habe ich Urlaub. | في أغسطس عندي إجازة.
 ~~~
 
 ## كلمات زيادة: امبارح وبكرة وقريب
@@ -664,10 +664,10 @@ der Urlaub, die Urlaube | الإجازة | Im August habe ich Urlaub.
 [[früher]] ليها معنيين: «زمان» ([[Früher habe ich in Kairo gewohnt]]) و«أبدر» ([[Wir beginnen heute früher]]). و [[nächste Woche]] في المفعول من غير حرف جر.
 
 ~~~words امبارح وبكرة وقريب
-nächster, nächste, nächstes | الجاي، القادم | Nächste Woche fahren wir nach Berlin.
-früher | زمان، أبدر | Früher habe ich in Kairo gewohnt.
-später | بعدين، متأخر عن الميعاد | Wir sprechen später darüber.
-bald | قريب، كمان شوية | Bis bald!
+nächster, nächste, nächstes | الجاي، القادم | Nächste Woche fahren wir nach Berlin. | الأسبوع الجاي مسافرين برلين.
+früher | زمان، أبدر | Früher habe ich in Kairo gewohnt. | زمان كنت ساكن في القاهرة.
+später | بعدين، متأخر عن الميعاد | Wir sprechen später darüber. | هنتكلم في الموضوع ده بعدين.
+bald | قريب، كمان شوية | Bis bald! | أشوفك قريب!
 ~~~
 
 ## قول بصوتك
@@ -830,18 +830,18 @@ Ich sehe nie fern. || عمري ما بتفرج تلفزيون.
 ## الكلمات
 
 ~~~words يومك
-aufstehen | يصحى (يقوم من السرير) | Ich stehe um sieben Uhr auf.
-anfangen | يبدأ | Der Kurs fängt um acht an.
-einkaufen | يشتري حاجات (يتسوّق) | Am Samstag kaufe ich ein.
-fernsehen | يتفرج على التلفزيون | Am Abend sehe ich fern.
-anrufen | يكلم في التليفون | Ich rufe meine Mutter an.
-mitkommen | ييجي مع حد | Kommst du mit?
-frühstücken | يفطر | Ich frühstücke um sieben Uhr.
-schlafen | ينام | Am Wochenende schlafe ich lange.
-immer | دايمًا | Ich trinke immer Tee.
-oft | كتير، غالبًا | Ich koche oft.
-nie | أبدًا | Ich rauche nie.
-dann | بعدين | Dann gehe ich zur Arbeit.
+aufstehen | يصحى (يقوم من السرير) | Ich stehe um sieben Uhr auf. | بصحى الساعة سبعة.
+anfangen | يبدأ | Der Kurs fängt um acht an. | الكورس بيبدأ الساعة تمانية.
+einkaufen | يشتري حاجات (يتسوّق) | Am Samstag kaufe ich ein. | يوم السبت بشتري حاجات البيت.
+fernsehen | يتفرج على التلفزيون | Am Abend sehe ich fern. | بالليل بتفرج على التلفزيون.
+anrufen | يكلم في التليفون | Ich rufe meine Mutter an. | بكلم ماما في التليفون.
+mitkommen | ييجي مع حد | Kommst du mit? | جاي معانا؟
+frühstücken | يفطر | Ich frühstücke um sieben Uhr. | بفطر الساعة سبعة.
+schlafen | ينام | Am Wochenende schlafe ich lange. | في الويك إند بنام كتير.
+immer | دايمًا | Ich trinke immer Tee. | دايمًا بشرب شاي.
+oft | كتير، غالبًا | Ich koche oft. | بطبخ كتير.
+nie | أبدًا | Ich rauche nie. | عمري ما بدخّن. (حرفيًا: أنا بدخّن أبدًا)
+dann | بعدين | Dann gehe ich zur Arbeit. | وبعدين بروح الشغل.
 ~~~
 
 ## كلمات زيادة: قد إيه وكام مرة
@@ -849,10 +849,10 @@ dann | بعدين | Dann gehe ich zur Arbeit.
 [[schon]] في السؤال غالبًا معناها «خلاص؟» ([[Bist du schon fertig?]] = خلصت خلاص؟)، أو «بقالي…» مع المدة ([[Ich wohne schon lange hier]]). و [[einmal]] / [[zweimal]] = مرة / مرتين.
 
 ~~~words قد إيه وكام مرة
-schon | خلاص، بالفعل | Bist du schon fertig?
-lange | لمدة طويلة | Ich warte schon lange.
-einmal | مرة واحدة | Ich war einmal in Berlin.
-zweimal | مرتين | Ich rufe zweimal an.
+schon | خلاص، بالفعل | Bist du schon fertig? | خلصت خلاص؟
+lange | لمدة طويلة | Ich warte schon lange. | بقالي كتير مستني.
+einmal | مرة واحدة | Ich war einmal in Berlin. | رحت برلين مرة.
+zweimal | مرتين | Ich rufe zweimal an. | هكلّم مرتين.
 ~~~
 
 ## قول بصوتك
@@ -1054,16 +1054,16 @@ Goethe A1 بيطلب الأشكال دي لـ [[ich]] و [[er/sie/es]] بس. و�
 ## الكلمات
 
 ~~~words مواعيد واعتذار
-haben | يكون عنده | Ich habe keine Zeit.
-die Zeit, die Zeiten | الوقت | Hast du am Samstag Zeit?
-der Termin, die Termine | الميعاد | Ich brauche einen Termin.
-leider | للأسف | Leider habe ich keine Zeit.
-gern | بكل سرور، عن طيب خاطر | Ja, gern!
-treffen | يقابل | Wir treffen uns um acht.
-zusammen | سوا | Wir lernen zusammen.
-krank | عيان | Gestern war ich krank.
-das Fieber | السخونية | Ich hatte Fieber.
-die Entschuldigung, die Entschuldigungen | الاعتذار، «آسف» | Entschuldigung, ich bin zu spät.
+haben | يكون عنده | Ich habe keine Zeit. | معنديش وقت.
+die Zeit, die Zeiten | الوقت | Hast du am Samstag Zeit? | عندك وقت يوم السبت؟
+der Termin, die Termine | الميعاد | Ich brauche einen Termin. | محتاج ميعاد.
+leider | للأسف | Leider habe ich keine Zeit. | للأسف معنديش وقت.
+gern | بكل سرور، عن طيب خاطر | Ja, gern! | أيوه، بكل سرور!
+treffen | يقابل | Wir treffen uns um acht. | هنتقابل الساعة تمانية.
+zusammen | سوا | Wir lernen zusammen. | بنذاكر سوا.
+krank | عيان | Gestern war ich krank. | امبارح كنت عيان.
+das Fieber | السخونية | Ich hatte Fieber. | كان عندي سخونية.
+die Entschuldigung, die Entschuldigungen | الاعتذار، «آسف» | Entschuldigung, ich bin zu spät. | آسف، اتأخرت. (حرفيًا: أنا متأخر قوي)
 ~~~
 
 ## كلمات زيادة: نتفق على حاجة
@@ -1071,13 +1071,13 @@ die Entschuldigung, die Entschuldigungen | الاعتذار، «آسف» | Entsc
 [[doch]] هي «لأ، بالعكس» لما حد يسأل سؤال فيه نفي: [[Hast du keine Zeit?]] لو عندك وقت متقولش [[Ja]]، قول [[Doch!]]. و [[sich freuen auf]] = مستني حاجة جاية وفرحان بيها.
 
 ~~~words نتفق على حاجة
-doch | بلى (رد على سؤال منفي) | m: Hast du keine Zeit? Doch, ich habe Zeit.
-möglich | ممكن | Ist Samstag möglich?
-gemeinsam | مع بعض | Wir kochen gemeinsam.
-der Plan, die Pläne | الخطة | Hast du schon Pläne für Samstag?
-(sich) freuen | يفرح | Ich freue mich auf Samstag.
-schauen | يبص | m: Ich schaue mal in meinen Kalender.
-entschuldigen | يعذر | Entschuldigen Sie bitte die Verspätung.
+doch | بلى (رد على سؤال منفي) | m: Hast du keine Zeit? Doch, ich habe Zeit. | معندكش وقت؟ لأ، عندي وقت. (doch بترد على سؤال منفي: «بالعكس»)
+möglich | ممكن | Ist Samstag möglich? | السبت ينفع؟ (حرفيًا: السبت ممكن؟)
+gemeinsam | مع بعض | Wir kochen gemeinsam. | بنطبخ مع بعض.
+der Plan, die Pläne | الخطة | Hast du schon Pläne für Samstag? | عندك خطط ليوم السبت؟
+(sich) freuen | يفرح | Ich freue mich auf Samstag. | مستني يوم السبت بفارغ الصبر. (sich freuen auf: يفرح بحاجة جاية)
+schauen | يبص | m: Ich schaue mal in meinen Kalender. | هبص في الأچندة بتاعتي.
+entschuldigen | يعذر | Entschuldigen Sie bitte die Verspätung. | لو سمحت سامحني على التأخير. (رسمي)
 ~~~
 
 ## قول بصوتك
