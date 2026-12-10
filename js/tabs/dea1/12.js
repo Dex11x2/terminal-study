@@ -1379,7 +1379,7 @@ abdecken | يغطّي | Bitte zuerst den Boden abdecken. | غطّي الأرض �
 insgesamt | في المجموع | Das kostet insgesamt fünfzig Euro. | ده بخمسين يورو في المجموع.
 streichen | يدهن (حيطة أو باب) | m: Heute streichen wir die Wände. | النهارده هندهن الحيطان.
 fast | تقريبًا | Ich bin fast fertig. | أنا خلصت تقريبًا.
-der Container | الحاوية (صندوق زبالة كبير) | m: Der Müll ist noch nicht erledigt, der Container ist voll. | الزبالة لسه، الحاوية مليانة.
+der Container | الحاوية (صندوق زبالة كبير) | m: Der Container ist schon voll. | الحاوية اتملت خلاص.
 die Bemerkung | الملاحظة | m: Ich schreibe es in die Bemerkung. | هكتبها في الملاحظة.
 kontrollieren | يتأكد (يراجع) | Bitte kontrollieren Sie die Temperatur. | لو سمحت اتأكد من درجة الحرارة.
 sauber | نضيف | Mein Arbeitsplatz ist sauber. | مكان شغلي نضيف.

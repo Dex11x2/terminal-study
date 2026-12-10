@@ -451,7 +451,7 @@ halten | يقف (المواصلة) | m: Der Bus hält vor der Schule. | الأت
 
 ~~~words من جمل الدرس
 das Rad | العجلة (البسكلتة) | Fährst du gern Rad? | بتحب تركب عجلة؟
-umsteigen | يغيّر (من مواصلة لمواصلة) | m: Muss ich umsteigen? | لازم أغيّر؟
+umsteigen | يغيّر المواصلة (من قطر لقطر أو لأتوبيس) | m: Muss ich umsteigen? | لازم أغيّر المواصلة؟
 normalerweise | عادةً (في العادي) | Normalerweise frühstücke ich um sieben. | عادةً بفطر الساعة ٧.
 ~~~
 

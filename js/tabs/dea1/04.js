@@ -1299,7 +1299,7 @@ die Person, die Personen | الشخص | Wie viele Personen kommen? | كام شخ
 ~~~words من جمل الدرس
 wünschen | يتمنى | m: Ich wünsche dir alles Gute zum Geburtstag! | بتمنالك كل خير في عيد ميلادك!
 gleichfalls | وإنت كمان (رد على أمنية) | m: Schönes Wochenende! – Danke, gleichfalls! | ويك إند سعيد! – شكرًا، وإنت كمان!
-Zum Wohl! | في صحتك! (وإنت بترفع كوبايتك) | m: Auf Mona! Zum Wohl! | في صحة منى! بالهنا والشفا!
+Zum Wohl! | في صحتك! (وإنت بترفع كوبايتك) | m: Auf Mona! Zum Wohl! | في صحة منى! في صحتك!
 schenken | يدّي هدية | Ich schenke ihr eine CD. | هجيبلها سي دي هدية.
 ~~~
 

@@ -666,7 +666,7 @@ krankschreiben | يكتب إجازة مرضي | Ich schreibe Sie krank. | هكت
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-atmen | يتنفّس | m: Atmen Sie tief ein. | خد نفس عميق.
+atmen | يتنفّس | m: Ich kann nicht gut atmen. | مش قادر أتنفس كويس.
 tief | عميق (غويط) | Das Wasser ist hier sehr tief. | المية هنا غويطة أوي.
 wiederkommen | يرجع تاني | m: Soll ich morgen wiederkommen? | أرجع بكرة؟
 schlimm | وِحش (خطير) | Das ist nicht so schlimm. | مش وحشة أوي كده.
