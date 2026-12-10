@@ -319,12 +319,12 @@ Flur Flure | der Flur | الطُرقة (الممر جوه البيت)
 Mechaniker Mechanikerin | der Mechaniker | الميكانيكي
 bieten bietet bietest biete | bieten | يقدّم / يعرض: Wir bieten … = بنقدّم …
 Deutschen Deutsche Deutscher | der/die Deutsche | الألماني / الألمان (الناس). وكمان صفة: die deutsche Sprache = اللغة الألمانية
-füllen Füllen fülle füllt | ausfüllen | يملا: Füllen Sie das Formular aus = املا الاستمارة (الفعل ausfüllen متقسم)
+füllen Füllen fülle füllt | füllen | يملا: Füllen Sie das Formular aus = املا الاستمارة (ausfüllen = يملا ورقة، متقسم و aus في الآخر)
 Norden | der Norden | الشمال
 Süden | der Süden | الجنوب
 Pension Pensionen | die Pension | بنسيون (فندق صغير رخيص)
 Flug Flüge Fluges | der Flug | الرحلة بالطيارة
-steigen steigt steige | umsteigen / einsteigen | يركب أو يغيّر: Steigen Sie in den Bus um = غيّر واركب الأتوبيس (um في الآخر)
+steigen steigt steige | steigen | يطلع، ومع حتة في الآخر: umsteigen = يغيّر، einsteigen = يركب، aussteigen = ينزل: Steigen Sie in den Bus um = غيّر واركب الأتوبيس
 dabei | - | معاك / معاه: Haben Sie Ihren Ausweis dabei? = البطاقة معاك؟
 PIN | die PIN | الرقم السري للكارت
 Ball Bälle | der Ball | الكورة
@@ -338,7 +338,7 @@ Kirche Kirchen | die Kirche | الكنيسة
 Kirsche Kirschen | die Kirsche | الكريز
 Essig | der Essig | الخل
 Liter | der Liter | لتر
-lade lädt lädst laden | einladen | يعزم: Ich lade dich ein = أنا عازمك (ein في الآخر)
+lade lädt lädst laden | einladen | يعزم: Ich lade dich ein = أنا عازمك (ein في الآخر). ومن غير ein: laden = يشحن (موبايل) / يحمّل
 Hund Hunde Hunden | der Hund | الكلب / الكلاب
 Brille Brillen | die Brille | النضارة
 Schnell | schnell | سريع (هنا اسم شركة نقل)
@@ -389,7 +389,7 @@ klingeln klingelt klingle | klingeln | يضرب الجرس / يرن
 Frühschicht | die Frühschicht | وردية الصبح
 Spätschicht | die Spätschicht | الوردية المتأخرة (بعد الضهر)
 Nachtschicht | die Nachtschicht | وردية الليل
-fange fängt fängst anfangen | anfangen | يبدأ: Ich fange um acht an = ببدأ الساعة ٨ (an في الآخر)
+fange fängt fängst anfangen | anfangen | يبدأ: Ich fange um acht an = ببدأ الساعة ٨ (an في الآخر). ومن غير an: fangen = يمسك / يلقف
 Karton Kartons | der Karton | الكرتونة
 nass nasse | nass | مبلول
 Stopp | - | قِف! / بس!
@@ -444,7 +444,7 @@ Schwarzen | schwarz | أسود: das Schwarze Brett = لوحة الإعلانات
 Brett Bretter | das Brett | اللوح: das Schwarze Brett = لوحة الإعلانات
 Lerntreff | der Lerntreff | لقا للمذاكرة مع بعض
 Fehlen | fehlen | الغياب: sein Fehlen = غيابه
-fangen | anfangen | يبدأ: Wir fangen mit der Schule an = نبدأ بالمدرسة (an في الآخر)
+fangen | - | يبدأ لو معاها an في الآخر (anfangen): Wir fangen mit der Schule an = نبدأ بالمدرسة. ومن غير an = يمسك / يلقف
 Mathe | die Mathe | الرياضيات (اختصار Mathematik)
 Wohnen | wohnen | السكن: das Amt für Wohnen = مكتب السكن
 Jobcenter | das Jobcenter | مكتب العمل (اللي بيساعدك تلاقي شغل وبيصرف المساعدة)
@@ -476,7 +476,7 @@ zähle zählen zählt | zählen | يعدّ: Ich zähle bis hundert = بعدّ ل
 gewohnt | wohnen | سكن (wohnen في الماضي): Ich habe in Kairo gewohnt = كنت ساكن في القاهرة
 darüber Darüber | - | عن كده / في الموضوع ده
 Aufstehen | aufstehen | الصحيان: nach dem Aufstehen = بعد ما يصحى
-Kalender | der Kalender | النتيجة / الأجندة
+Kalender | der Kalender | التقويم / الأچندة
 Schokolade | die Schokolade | الشوكولاتة
 Koschari | - | كشري
 Nudeln | die Nudel | المكرونة
@@ -542,11 +542,11 @@ Letzte Letztes Letzten letzte letztes letzten letzter | letzt- | اللي فات
 geglaubt | glauben | صدّق (glauben في الماضي)
 gekommen | kommen | جه (kommen في الماضي): Der Bus ist nicht gekommen = الأتوبيس مجاش
 Schicht Schichten | die Schicht | الوردية
-Schnupfen | der Schnupfen | الزكام
+Schnupfen | der Schnupfen | الرشح / الزكام
 hohes hohe hohen hoher | hoch | عالي: hohes Fieber = سخونية عالية
 Mittwochnachmittag | der Mittwochnachmittag | الأربع بعد الضهر
 Aaah | - | آآآه (الصوت اللي بتقوله عند الدكتور وبُقك مفتوح)
-Atmen atmen atmet | einatmen | يتنفّس: Atmen Sie tief ein = خد نفس عميق (ein في الآخر)
+Atmen atmen atmet | atmen | يتنفّس: Atmen Sie tief ein = خد نفس عميق (einatmen = ياخد نفس، الفعل بيتقسم و ein في الآخر)
 tief | - | عميق / غويط
 wiederkommen | - | يرجع تاني
 schlimmer | schlimm | أوحش / الوجع زاد
@@ -559,7 +559,7 @@ Feuerwehr | die Feuerwehr | المطافي
 Rettungsdienst | der Rettungsdienst | الإسعاف
 Rot | rot | الأحمر: bei Rot = والإشارة حمرا
 niemand | - | محدش
-schalten | ausschalten | يقفل: Schalten Sie Ihr Handy aus = اقفل الموبايل (aus في الآخر)
+schalten | - | يشغّل أو يقفل حسب الحتة اللي في الآخر: ausschalten = يقفل، einschalten = يشغّل: Schalten Sie Ihr Handy aus = اقفل الموبايل
 nah nahe | nah | قريب
 Normalerweise normalerweise | - | عادةً / في العادي
 hält Hält halten halte | halten | يقف (أتوبيس أو قطر): Der Bus hält hier = الأتوبيس بيقف هنا
@@ -579,8 +579,8 @@ aufs | auf das | على (auf + das): Blick aufs Meer = منظر على البح�
 kälter | kalt | أبرد
 größer größten | groß | أكبر: am größten = الأكبر
 teurer | teuer | أغلى
-heißesten | heiß | الأحر: am heißesten = أحر وقت
-heißer | heiß | أحر / أسخن (مقارنة heiß)
+heißesten | heiß | الأسخن: am heißesten = أسخن وقت
+heißer | heiß | أسخن / الجو أحرّ (مقارنة heiß)
 Intercity | der Intercity | قطر سريع بين المدن (IC)
 gebeten | bitten | اتطلب منه (bitten في الماضي): Sie werden gebeten … = مطلوب منكم …
 Linie Linien | die Linie | الخط (خط الأتوبيس أو الترام)
@@ -590,7 +590,7 @@ Fahrradverleih | der Fahrradverleih | تأجير العجل
 Dom | der Dom | الكاتدرائية (كنيسة كبيرة)
 gratis | - | ببلاش
 eingezogen | einziehen | سكن في شقة جديدة (einziehen في الماضي)
-Würden würden würde | werden | ممكن (طلب بأدب): Würden Sie mir helfen? = ممكن تساعدني؟
+Würden würden würde | werden | طلب بأدب أو أمنية: Würden Sie mir helfen? = ممكن تساعدني؟ / Ich würde gern … = كنت عايز …
 Unterlagen | die Unterlagen | الورق / المستندات
 einzahlen | - | يحط فلوس في الحساب
 sogar | - | كمان / حتى: sogar bis 18 Uhr = وكمان لحد الساعة ٦
@@ -604,7 +604,7 @@ rote rot roten roter rotes | rot | أحمر
 SIM | die SIM-Karte | الشريحة: SIM-Karte = شريحة الموبايل
 Gigabyte | das Gigabyte | جيجا (باقة نت)
 Lektion Lektionen | die Lektion | الدرس (في الكتاب)
-melde melden meldet | anmelden | يسجّل: Ich melde mich an = بسجّل نفسي (an في الآخر)
+melde melden meldet | melden | يبلّغ / يتواصل، وفي sich anmelden = يسجّل نفسه: Ich melde mich an = بسجّل نفسي (an في الآخر)
 bestanden | bestehen | نجح (في امتحان): Ich habe bestanden = نجحت
 rechnen | - | يحسب
 erfahren | - | يعرف / يعرف بالتجربة
@@ -631,7 +631,7 @@ Erdbeere Erdbeeren | die Erdbeere | الفراولة
 Verkehrsfunk | der Verkehrsfunk | أخبار المرور في الراديو
 Tod | der Tod | الموت
 Hörer Hörerin Hörerinnen | der Hörer | المستمع (في الراديو)
-statt | stattfinden | يتعمل / يحصل: Es findet nicht statt = مش هيتعمل (الفعل stattfinden متقسم)
+statt | - | بدل: statt Tee = بدل الشاي. وفي Es findet statt = بيتعمل / بيحصل (الفعل stattfinden متقسم)
 Bestätigen bestätigen | bestätigen | يأكّد
 Taste Tasten | die Taste | الزرار (في الكيبورد أو التليفون)
 Neuer neuer | neu | جديد: Neuer Termin = ميعاد جديد
@@ -662,7 +662,7 @@ Dativ | der Dativ | الحالة بعد mit/bei/zu … (dem/einer …)
 dumm | - | غبي
 Tabelle Tabellen | die Tabelle | الجدول
 Nomen | das Nomen | الاسم (في القواعد)
-auswendig | - | صَم: auswendig lernen = يحفظ
+auswendig | - | صَم (حفظ بالحرف): auswendig lernen = يحفظ صَم
 Untertitel Untertiteln | der Untertitel | الترجمة المكتوبة تحت الفيلم
 aufschreiben | - | يكتب (عشان ميتنساش)
 kreuzen | ankreuzen | يعلّم بعلامة ✗: Kreuzen Sie an = علّم (an في الآخر)
@@ -737,7 +737,6 @@ Auswahl | die Auswahl | الاختيارات
 Mails | die E-Mail | إيميلات
 Kochen | kochen | الطبخ: zum Kochen = إنك تطبخ
 Stadtbad | das Stadtbad | حمام سباحة المدينة
-melden | anmelden | يسجّل: Melden Sie sich an = سجّل (an في الآخر)
 CHF | - | فرنك سويسري
 Besichtigung | die Besichtigung | معاينة الشقة
 Patientinnen | der Patient | المريضات: Liebe Patientinnen und Patienten = حضرات المرضى
