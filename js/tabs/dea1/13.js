@@ -1201,6 +1201,8 @@ f: Guten Morgen, hier ist Frau Becker aus der Schule. Ihre Tochter hat Fieber. K
 - die Lehrerin anrufen
 ~~~
 
+**[[ich bin's]] في رسالة ليا:** يعني [[ich bin es]] («ده أنا»)، والـ [['s]] هي [[es]] متختصرة زي [[Wie geht's?]] (درس التحية). في التليفون والرسايل الصوتية هتسمعها كتير: «أنا اللي بكلمك».
+
 ## Lesen (حوالي ٢٥ دقيقة)
 
 ### Teil 1: نصين، صح ولا غلط
