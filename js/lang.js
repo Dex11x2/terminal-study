@@ -51,6 +51,86 @@ const sayBtns = (de, v) => '<span class="say" data-de="'+esc(de)+'" data-v="'+v+
 /* the article in colour (der blue, die red, das green, as most German textbooks do), so the gender is seen as well as read */
 const deArt = s => esc(s).replace(/(^|, )(der|die|das)\b/g, (_, p, a) => p+'<b class="art art-'+a+'">'+a+'</b>');
 
+/* the card's word inside its example: the tokens that are the word (its plural, a noun inside a compound, a verb with its ending
+   or its own irregular form, a separable verb split in two, an adjective with its ending), so the card shows whose meaning it is.
+   The owner tapped «Entschuldigung» in «Entschuldigung, ich bin fremd hier.» and read «غريب» as its meaning (10 Dec). */
+const DE_FOLD = s => s.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/é/g, 'e').replace(/ß/g, 'ss');
+const DE_TOK = /[A-Za-zÄÖÜäöüßé]+/g;
+const DE_SEP = ['zurück', 'zusammen', 'vorbei', 'weiter', 'kennen', 'spazieren', 'krank', 'fern', 'fest', 'statt', 'heim', 'frei', 'teil', 'rein', 'raus', 'weg', 'los', 'vor', 'nach', 'mit', 'aus', 'auf', 'ein', 'an', 'ab', 'um', 'zu', 'bei', 'her', 'hin', 'weh'].map(DE_FOLD);
+/* the forms an ending can't make (folded: ä → a). A separable verb uses its last part's forms: mitnehmen → nimm … mit */
+const DE_IRR = Object.fromEntries(Object.entries({
+  sein: 'bin bist ist sind seid war warst waren wart gewesen sei', haben: 'habe hast hat habt hatte hattest hatten gehabt',
+  werden: 'wirst wird wurde wurden geworden', tun: 'tue tust tut tun tat getan', essen: 'isst ass gegessen iss',
+  mogen: 'mag magst mochte mochten gemocht', wissen: 'weiss weisst wusste wussten gewusst', konnen: 'kann kannst konnte konnten gekonnt',
+  durfen: 'darf darfst durfte durften', mussen: 'muss musst musste mussten', wollen: 'will willst wollte wollten', sollen: 'soll sollst sollte sollten',
+  geben: 'gib gibst gibt gab gegeben', nehmen: 'nimm nimmst nimmt nahm genommen', sehen: 'sieh siehst sieht sah gesehen',
+  lesen: 'lies liest las gelesen', sprechen: 'sprich sprichst spricht sprach gesprochen', helfen: 'hilf hilfst hilft half geholfen',
+  vergessen: 'vergiss vergisst vergass vergessen', gelten: 'gilt galt gegolten', treffen: 'triff triffst trifft traf getroffen',
+  fahren: 'fahrst fahrt fuhr gefahren', schlafen: 'schlafst schlaft schlief geschlafen', laufen: 'laufst lauft lief gelaufen',
+  tragen: 'tragst tragt trug getragen', waschen: 'waschst wascht wusch gewaschen', halten: 'haltst halt hielt gehalten',
+  bleiben: 'blieb blieben geblieben', schreiben: 'schrieb geschrieben', steigen: 'stieg gestiegen', gehen: 'ging gingen gegangen',
+  kommen: 'kam kamen gekommen', stehen: 'stand standen gestanden', verstehen: 'verstand verstanden', bestehen: 'bestand bestanden',
+  ziehen: 'zog zogen gezogen', stehlen: 'stiehlt stahl gestohlen', finden: 'fand gefunden', trinken: 'trank getrunken',
+  bringen: 'brachte gebracht', denken: 'dachte gedacht', kennen: 'kannte gekannt', rufen: 'rief gerufen', heissen: 'hiess geheissen',
+  liegen: 'lag gelegen', sitzen: 'sass gesessen', beginnen: 'begann begonnen', bitten: 'bat gebeten', fallen: 'fallst fallt fiel gefallen',
+  gefallen: 'gefallst gefallt gefiel', anfangen: 'fangst fangt fing angefangen', fangen: 'fangst fangt fing gefangen', lassen: 'lasst liess gelassen',
+}).map(([k, v]) => [k, v.split(' ')]));
+function deMarkIdx(ex, w){
+  const toks = [...ex.matchAll(DE_TOK)].map(m => ({t: m[0], f: DE_FOLD(m[0]), cap: /^[A-ZÄÖÜ]/.test(m[0]), i: m.index}));
+  const forms = w.replace(/\s*\([^)]*\)/g, '').split(/\s*[,/]\s*/).map(p => p.replace(/^(der|die|das|sich)\s+/i, '').trim()).filter(Boolean);
+  const hit = new Set();
+  const verbForms = f => {   // every token a verb can be: stem + ending, ge…t, its irregular forms, split from its front part
+    const pre = DE_SEP.find(p => f.startsWith(p) && (f.length - p.length >= 4 || DE_IRR[f.slice(p.length)]));
+    const rest = pre ? f.slice(pre.length) : f, stem = rest.replace(/(en|n)$/, '');
+    const ends = ['', 'e', 'st', 't', 'en', 'et', 'est', 'te', 'ten', 'test', 'tet', 'end'];
+    const own = new Set([...ends.map(e => stem + e), ...ends.map(e => 'ge' + stem + e), ...(DE_IRR[rest] || []), rest]);
+    if (f.startsWith('be') || f.startsWith('ver') || f.startsWith('er') || f.startsWith('ent')) for (const x of [...own]) if (x.startsWith('ge') && !(DE_IRR[rest] || []).includes(x)) own.delete(x);
+    return {pre, own, whole: pre ? new Set([...own].map(x => x.startsWith('ge') && x !== rest ? pre + x : pre + x).concat([pre + 'zu' + rest])) : own};
+  };
+  for (const form of forms){
+    const words = [...form.matchAll(DE_TOK)].map(m => DE_FOLD(m[0]));
+    if (!words.length) continue;
+    if (words.length > 1){   // a phrase: «Zum Wohl», «Guten Tag», «U-Bahn»: every word in a row
+      let found = false;
+      for (let i = 0; i + words.length <= toks.length; i++) if (words.every((x, k) => toks[i+k].f === x || (k < words.length - 1 && ['n', 'en', 's', 'r', 'm'].some(e => toks[i+k].f === x + e)))){ found = true; words.forEach((_, k) => hit.add(i+k)); }
+      if (found) continue;
+      const last = words[words.length - 1];   // «Rad fahren», «an sein», «auswendig lernen»: the verb moves, the other word stays
+      if (words.length === 2 && (/(en|ern|eln)$/.test(last) || DE_IRR[last])){
+        const {own} = verbForms(last), a = toks.findIndex(x => x.f === words[0]), b = toks.findIndex(x => own.has(x.f));
+        if (a >= 0 && b >= 0){ hit.add(a); hit.add(b); }
+      }
+      continue;
+    }
+    const f = words[0], noun = /^[A-ZÄÖÜ]/.test(form), sep = DE_SEP.find(p => f.startsWith(p) && f.length - p.length >= 3);
+    const verb = !noun && f.length > 3 && (/(en|ern|eln)$/.test(f) || DE_IRR[f] || (sep && DE_IRR[f.slice(sep.length)]));
+    toks.forEach((x, i) => {
+      if (x.f === f) return hit.add(i);
+      if (noun){
+        if (f.length >= 4 && ['n', 'en', 's', 'e', 'es', 'er', 'r', 'ern', 'nen'].some(e => x.f === f + e)) return hit.add(i);
+        // inside a compound: Zahnschmerzen, Goethestraße, Lieblingsgetränk (a capital word made of this noun and another)
+        if (f.length >= 4 && x.cap && x.f.length >= f.length + 3 && (x.f.startsWith(f) || x.f.endsWith(f))) return hit.add(i);
+        return;
+      }
+      const base = f.replace(/-$/, ''), adj = [base, base.replace(/(er|e)$/, '')];   // kalt → kalte; jeder → jeden; eure → euren
+      if (adj.some(b => b.length >= 2 && ['e', 'en', 'er', 'es', 'em', 'n', 'r', 's'].some(e => x.f === b + e))) return hit.add(i);
+      if (f.endsWith('-') && x.f.startsWith(base) && x.f.length > base.length + 2) return hit.add(i);   // Lieblings- → Lieblingsessen
+    });
+    if (!verb) continue;
+    const {pre, own, whole} = verbForms(f);
+    toks.forEach((x, i) => {
+      if (whole.has(x.f)) return hit.add(i);
+      if (pre && own.has(x.f)){ const j = toks.findIndex((y, k) => k > i && y.f === pre); if (j > 0){ hit.add(i); hit.add(j); } }
+      if (!pre && own.has(x.f)) hit.add(i);
+    });
+  }
+  return [...hit].sort((a, b) => a - b).map(i => [toks[i].i, toks[i].i + toks[i].t.length]);
+}
+function deMark(ex, w){
+  let h = '', p = 0;
+  for (const [a, b] of deMarkIdx(ex, w)){ h += esc(ex.slice(p, a)) + '<b class="de-wk">' + esc(ex.slice(a, b)) + '</b>'; p = b; }
+  return h + esc(ex.slice(p));
+}
+
 /* line icons (24px, stroke = currentColor) for the kinds of material, so a lesson reads as its skills at a glance */
 const LANG_ICON = {
   de: 'M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z',
@@ -107,7 +187,7 @@ function langFence(kind, lines, head){
     const rows = lines.filter(l => l.trim()).map(l => {
       const [w, ar, ex0, exAr] = l.split(' | ').map(s => (s || '').trim()), [ex, exV] = deExample(ex0);
       return '<li class="de-wi"><div class="de-wd" dir="ltr" lang="de">'+sayBtns(w, 'm')+' <span class="de-w">'+deArt(w)+'</span></div><div class="de-wa">'+fmt(ar)+'</div>'+
-        (ex ? '<div class="de-wx" dir="ltr" lang="de">'+sayBtns(ex, exV)+' <span class="de-wxt">'+esc(ex)+'</span></div>' : '')+
+        (ex ? '<div class="de-wx" dir="ltr" lang="de">'+sayBtns(ex, exV)+' <span class="de-wxt">'+deMark(ex, w)+'</span></div>' : '')+
         (ex && exAr ? '<div class="de-wxa">'+fmt(exAr)+'</div>' : '')+'</li>';
     });
     return box('de-words', head || '', '<ul class="de-wl">'+rows.join('')+'</ul>'+
@@ -128,9 +208,9 @@ function langFence(kind, lines, head){
     const items = lines.filter(l => l.trim()).map(l => {
       const x = deLine(l, {});
       return '<li class="spk" data-de="'+esc(x.de)+'">'+sayBtns(x.de, x.voice)+'<span class="de-t" lang="de" dir="ltr">'+esc(x.de)+'</span>'+(x.ar ? '<span class="de-ar">'+fmt(x.ar)+'</span>' : '')+
-        '<span class="spk-c"><button type="button" class="spk-rec">🎙 سجّل صوتك</button><button type="button" class="spk-me" hidden>▶ صوتك</button><button type="button" class="spk-both" hidden>قارن: الأصل ثم إنت</button></span></li>';
+        '<span class="spk-c"><button type="button" class="spk-rec"><span class="spk-i" aria-hidden="true">'+SPK_MIC+'</span><span class="spk-tx">سجّل صوتك</span><span class="spk-time" hidden>0:00</span></button><button type="button" class="spk-me" hidden><span class="spk-i" aria-hidden="true">▶</span>صوتك</button><button type="button" class="spk-both" title="الأصل وبعده صوتك" aria-label="قارن: الأصل وبعده صوتك" hidden><span class="spk-i" aria-hidden="true">⇄</span>قارن</button></span></li>';
     });
-    return box('de-speak', head || '', '<p class="de-note">اسمع الأصل، وسجّل نفسك وإنت بتقولها، واسمع الاتنين ورا بعض. التسجيل بيفضل على جهازك ومش بيتبعت لأي حتة، وبيتمسح لما تقفل الصفحة.</p><ol class="spk-l">'+items.join('')+'</ol>');
+    return box('de-speak', head || '', '<p class="de-note">اسمع الأصل، وسجّل نفسك وإنت بتقولها، واسمع الاتنين ورا بعض بزرار «قارن». التسجيل بيفضل على جهازك ومش بيتبعت لأي حتة، وبيتمسح لما تقفل الصفحة.</p><ol class="spk-l">'+items.join('')+'</ol>');
   }
   if (kind === 'yt'){
     const [id, ...t] = head.split(/\s+/), title = t.join(' ') || 'فيديو';
@@ -265,24 +345,29 @@ function dictCheck(li){
 
 /* ---------- recording (MediaRecorder; nothing leaves the device) ---------- */
 const deRec = new WeakMap();
+const SPK_MIC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const SPK_STOP = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 async function spkRecord(li, btn){
   const st = deRec.get(li) || {};
   if (st.rec && st.rec.state === 'recording'){ st.rec.stop(); return; }
-  if (!navigator.mediaDevices || !window.MediaRecorder){ btn.textContent = 'المتصفح ده مبيسجّلش صوت'; return; }
+  const tx = btn.querySelector('.spk-tx'), time = btn.querySelector('.spk-time'), icon = btn.querySelector('.spk-i');
+  if (!navigator.mediaDevices || !window.MediaRecorder){ tx.textContent = 'المتصفح ده مبيسجّلش صوت'; return; }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
-  catch (e){ btn.textContent = 'مفيش إذن للمايك (اسمح بيه من جنب العنوان وجرّب تاني)'; return; }
+  catch (e){ tx.textContent = 'مفيش إذن للمايك (اسمح بيه من جنب العنوان وجرّب تاني)'; return; }
   const chunks = [], rec = new MediaRecorder(stream);
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   rec.onstop = () => {
     stream.getTracks().forEach(t => t.stop());
     if (st.url) URL.revokeObjectURL(st.url);
     st.url = URL.createObjectURL(new Blob(chunks, {type: rec.mimeType}));
-    btn.textContent = '🎙 سجّل تاني'; btn.classList.remove('on');
+    clearInterval(st.tick); time.hidden = true; icon.innerHTML = SPK_MIC; tx.textContent = 'سجّل تاني'; btn.classList.remove('on');
     li.querySelector('.spk-me').hidden = li.querySelector('.spk-both').hidden = false;
   };
   st.rec = rec; deRec.set(li, st);
-  rec.start(); btn.textContent = '■ وقّف التسجيل'; btn.classList.add('on');
+  rec.start(); icon.innerHTML = SPK_STOP; tx.textContent = 'وقّف'; btn.classList.add('on');
+  const t0 = Date.now(); time.textContent = '0:00'; time.hidden = false;
+  st.tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 60)+':'+String(s % 60).padStart(2, '0'); }, 250);
 }
 function spkMine(li){ const st = deRec.get(li); if (!st || !st.url) return Promise.resolve(); deStop(); return new Promise(done => { const a = deAudio = new Audio(st.url); a.onended = a.onerror = done; a.play().catch(done); }); }
 

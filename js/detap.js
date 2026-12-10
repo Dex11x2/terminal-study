@@ -897,9 +897,19 @@ function dtOpen(el, hit){
   const before = pre.toString(), prev = (before.match(/([A-Za-zÄÖÜäöüß]+) $/) || [])[1] || '';
   const initial = !/\S/.test(before) || /[.!?:—–]\s*["„«]?\s*$/.test(before) || /^[A-Za-zÄÖÜäöüß_]+:\s*$/.test(before.trim() + ' ');
   const r = deResolve(tab, hit.word, initial, prev), sent = dtSentenceAr(el);
-  let h = '<div class="dtap-w" dir="ltr" lang="de"><b>'+esc(hit.word)+'</b>';
-  if (r && r.base && r.base !== hit.word && r.how !== 'num') h += ' <span class="dtap-from">← '+(typeof deArt === 'function' ? deArt(r.base) : esc(r.base))+'</span>';
-  h += '</div>';
+  /* the word as the cards write it: «die Entschuldigung» with its plural under it, or the tapped form and the card it comes from.
+     «Entschuldigung ← die Entschuldigung, die Entschuldigungen» wrapped into three lines that read as the word twice (owner, 10 Dec) */
+  const art = s => typeof deArt === 'function' ? deArt(s) : esc(s);
+  const parts = r && r.base && r.how !== 'num' && r.how !== 'name' ? r.base.split(/,\s*/) : [], head = parts[0] || '';
+  const bare = head.replace(/^(der|die|das|sich)\s+/, '');
+  let h;
+  if (parts.length && (bare === hit.word || bare.toLowerCase() === hit.word.toLowerCase())){
+    h = '<div class="dtap-w" dir="ltr" lang="de"><b>'+art(head)+'</b></div>';
+    if (parts.length > 1) h += '<div class="dtap-from"><span>'+(/^(der|die|das)\s/.test(parts[1]) ? 'الجمع:' : 'وكمان:')+'</span> <span dir="ltr" lang="de">'+art(parts.slice(1).join(', '))+'</span></div>';
+  } else {
+    h = '<div class="dtap-w" dir="ltr" lang="de"><b>'+esc(hit.word)+'</b></div>';
+    if (parts.length) h += '<div class="dtap-from"><span>'+(r.how === 'compound' ? 'آخرها:' : 'أصلها في الكروت:')+'</span> <span dir="ltr" lang="de">'+art(r.base)+'</span></div>';
+  }
   h += r ? '<div class="dtap-m">'+(typeof fmt === 'function' ? fmt(r.ar) : esc(r.ar))+'</div>'
          : '<div class="dtap-m dtap-none">الكلمة دي لسه مش في كروت الكورس. معنى الجملة كلها تحت.</div>';
   if (r && (r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.how === 'verb' ? 'الفعل متصرّف (نهايته اتغيرت حسب مين بيعمل الحاجة)' : 'الصفة نهايتها اتغيرت حسب الكلمة اللي بعدها')+'</div>';

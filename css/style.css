@@ -971,8 +971,16 @@ body:not([data-shell="ps"]):not([data-shell="cmd"]):not([data-shell="zsh"]):not(
 .dict.ok input{border-color:var(--ok)}.dict.ok .dict-res{color:var(--ok)}
 .dict.no input{border-color:var(--danger)}.dict.no .dict-res{color:var(--danger)}
 .spk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.spk-c{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
-.spk-rec.on{background:var(--danger);color:#fff;border-color:var(--danger)}
+.spk-c{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.spk-c button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 5px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.spk-c button:active{transform:translateY(2px);box-shadow:none}
+.spk-c [hidden]{display:none!important}
+.spk-c .spk-i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface,#eee);font-size:12px;flex:none}
+.spk-rec .spk-i{background:var(--danger);color:#fff}
+.spk-rec.on{background:var(--danger);color:#fff;border-color:var(--danger);box-shadow:0 3px 0 color-mix(in srgb,var(--danger) 60%,#000);animation:spkPulse 1.2s infinite}
+.spk-rec.on .spk-i{background:#fff;color:var(--danger)}
+.spk-time{font-variant-numeric:tabular-nums;font-weight:700;direction:ltr}
+@keyframes spkPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--danger) 25%,transparent)}}
 .yt-f{position:relative;aspect-ratio:16/9;max-width:640px;background:#000;border-radius:6px;overflow:hidden}
 .yt-f iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .fc-word{font-size:1.4em;display:flex;align-items:center;gap:8px;justify-content:center}
@@ -1229,6 +1237,18 @@ body.lp-on article.cmd>:not(.lp){display:none!important}
 :is(.lp-step,.cmd,.projbox) .de-w{font-size:19px;font-weight:600}
 :is(.lp-step,.cmd,.projbox) .de-wa{font-size:15.5px;font-weight:600;color:var(--lp-ink)}
 :is(.lp-step,.cmd,.projbox) .de-wx{font-size:14.5px;color:var(--lp-mut)}
+.de-wk{font-weight:700;color:var(--lp-ink,var(--ink));text-decoration:underline 2px;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:4px}
+/* «اتكلم»: each sentence a card, the recording buttons as round pills under it */
+:is(.lp-step,.cmd,.projbox) .spk-l{padding:0;list-style:none}
+:is(.lp-step,.cmd,.projbox) .spk{background:var(--lp-card);border-radius:16px;padding:12px 14px;box-shadow:0 3px 0 var(--lp-line);border:1px solid var(--lp-line);align-items:center;direction:ltr}
+:is(.lp-step,.cmd,.projbox) .spk > .de-ar,:is(.lp-step,.cmd,.projbox) .spk-c{direction:rtl;text-align:right}
+:is(.lp-step,.cmd,.projbox) .spk .de-t{font-size:18px;font-weight:600}
+:is(.lp-step,.cmd,.projbox) .spk .de-ar{flex-basis:100%;color:var(--lp-mut)}
+:is(.lp-step,.cmd,.projbox) .spk-c button{background:var(--lp-card);color:var(--lp-ink);border-color:var(--lp-line);box-shadow:0 3px 0 var(--lp-line)}
+:is(.lp-step,.cmd,.projbox) .spk-c .spk-i{background:var(--lp-soft,var(--lp-line))}
+:is(.lp-step,.cmd,.projbox) .spk-rec .spk-i{background:var(--danger);color:#fff}
+:is(.lp-step,.cmd,.projbox) .spk-rec.on{background:var(--danger);color:#fff;border-color:var(--danger);box-shadow:0 3px 0 color-mix(in srgb,var(--danger) 60%,#000)}
+:is(.lp-step,.cmd,.projbox) .spk-rec.on .spk-i{background:#fff;color:var(--danger)}
 :is(.lp-step,.cmd,.projbox) .de-wx .say-b{min-width:32px;min-height:32px;font-size:12px}
 /* tables in a rule step: cards with a coloured head */
 :is(.lp-step,.cmd,.projbox) .tbl{border-radius:16px;overflow:auto;border:1px solid var(--lp-line)}
@@ -1816,7 +1836,7 @@ body:not(.home) .hero .topline{display:none}
 ::highlight(dtap){background:color-mix(in srgb,var(--accent,#4f46e5) 22%,transparent)}
 .dtap{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));padding:12px 14px 10px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:15px;line-height:1.65}
 .dtap-w{font-family:var(--de);font-size:18px;padding-inline-end:26px;text-align:left}
-.dtap-from{font-size:15px;color:var(--muted)}
+.dtap-from{margin-top:2px;font-size:14px;color:var(--muted)}.dtap-from > span:first-child{font-weight:600}.dtap-from [lang="de"]{font-family:var(--de);font-size:15px}
 .dtap-m{margin-top:4px;font-weight:600}
 .dtap-none{font-weight:400;color:var(--muted)}
 .dtap-n{font-size:13px;color:var(--muted)}
