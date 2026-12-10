@@ -1811,3 +1811,18 @@ body:not(.home) .hero .topline{display:none}
 /* an answer option's translation: under the picked option, and under all once the right one is picked (js/lang.js hqBtn) */
 .hq-oa{display:none;font-size:13px;line-height:1.5;opacity:.85;font-family:var(--sans);margin-top:2px}
 .hq-oa.on,.hq-o.picked .hq-oa,.hq.hq-ok .hq-oa{display:block}
+/* tap a German word (js/detap.js): the card under the word, the word lit, a hint until the first tap */
+:is(.de-t,.read-t > p,.hear-t [lang="de"] > p,.de-wxt,.hq-q > [lang="de"]){cursor:pointer}
+::highlight(dtap){background:color-mix(in srgb,var(--accent,#4f46e5) 22%,transparent)}
+.dtap{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));padding:12px 14px 10px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:15px;line-height:1.65}
+.dtap-w{font-family:var(--de);font-size:18px;padding-inline-end:26px;text-align:left}
+.dtap-from{font-size:15px;color:var(--muted)}
+.dtap-m{margin-top:4px;font-weight:600}
+.dtap-none{font-weight:400;color:var(--muted)}
+.dtap-n{font-size:13px;color:var(--muted)}
+.dtap-l{display:inline-block;margin-top:4px;font-size:13px}
+.dtap-s{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+.dtap-s span{font-weight:600}
+.dtap-x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px}
+.dtap-hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+body.dtap-seen .dtap-hint{display:none}

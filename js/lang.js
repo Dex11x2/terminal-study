@@ -100,14 +100,14 @@ function langFence(kind, lines, head){
       return '<div class="de-l'+(x.who ? ' de-who-'+x.voice : '')+'">'+sayBtns(x.de, x.voice)+(x.who ? '<b class="de-who">'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+
         '<span class="de-t" lang="de" dir="ltr">'+esc(x.de)+'</span>'+(x.ar ? '<span class="de-ar">'+fmt(x.ar)+'</span>' : '')+'</div>';
     });
-    return box('de-say', deTitle(head), '<div class="de-lines" dir="ltr">'+rows.join('')+'</div>'+(lines.some(l => l.includes(' || ')) ? '<button type="button" class="de-tr">اخفي الترجمة</button>' : ''));
+    return box('de-say', deTitle(head), '<div class="de-lines" dir="ltr">'+rows.join('')+'</div>'+(lines.some(l => l.includes(' || ')) ? '<button type="button" class="de-tr">اخفي الترجمة</button>' : '')+'<p class="dtap-hint">دوس على أي كلمة ألماني عشان تشوف معناها</p>');
   }
   if (kind === 'words'){
     // cards, not a table: on a phone a 3-column table pushed the meaning and the example off the screen (measured at 400px)
     const rows = lines.filter(l => l.trim()).map(l => {
       const [w, ar, ex0, exAr] = l.split(' | ').map(s => (s || '').trim()), [ex, exV] = deExample(ex0);
       return '<li class="de-wi"><div class="de-wd" dir="ltr" lang="de">'+sayBtns(w, 'm')+' <span class="de-w">'+deArt(w)+'</span></div><div class="de-wa">'+fmt(ar)+'</div>'+
-        (ex ? '<div class="de-wx" dir="ltr" lang="de">'+sayBtns(ex, exV)+' <span>'+esc(ex)+'</span></div>' : '')+
+        (ex ? '<div class="de-wx" dir="ltr" lang="de">'+sayBtns(ex, exV)+' <span class="de-wxt">'+esc(ex)+'</span></div>' : '')+
         (ex && exAr ? '<div class="de-wxa">'+fmt(exAr)+'</div>' : '')+'</li>';
     });
     return box('de-words', head || '', '<ul class="de-wl">'+rows.join('')+'</ul>'+
@@ -184,7 +184,7 @@ function langFence(kind, lines, head){
           q.opts.map(hqBtn).join('')+'<span class="hq-r" role="status"></span></div>';
       }).join('');
       const tr = b.text.filter(x => x.ar);
-      return '<li class="hear read"><div class="read-t" dir="ltr" lang="de">'+b.text.map(x => '<p>'+esc(x.de)+'</p>').join('')+'</div>'+qs+
+      return '<li class="hear read"><div class="read-t" dir="ltr" lang="de">'+b.text.map(x => '<p'+(x.ar ? ' data-ar="'+esc(x.ar)+'"' : '')+'>'+esc(x.de)+'</p>').join('')+'</div>'+qs+
         (tr.length ? '<details class="hear-t"><summary>اظهر الترجمة</summary>'+tr.map(x => '<p>'+fmt(x.ar)+'</p>').join('')+'</details>' : '')+'</li>';
     });
     return box('de-hear de-read', head || 'اقرا وجاوب', '<ol class="hear-l">'+items.join('')+'</ol>');
