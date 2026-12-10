@@ -310,21 +310,21 @@ Das geht leider nicht. Vielleicht können wir am Montag arbeiten? || للأسف 
 ~~~hear
 f: Guten Tag, Herr Hassan. Ich bin Frau Schulz, Ihre neue Chefin. Herzlich willkommen! || نهارك سعيد يا أستاذ حسن. أنا مدام شولتس، مديرتك الجديدة. أهلا بيك!
 ? Was sagen Herr Hassan und Frau Schulz zueinander? || هيقولوا لبعض إيه؟
-- du
-- Sie *
-- Sie weiß es nicht.
+- du || du (إنت، للقريبين)
+- Sie * || Sie (حضرتك، بأدب)
+- Sie weiß es nicht. || هي متعرفش.
 
 m: Hallo, ich bin Max, ich bin auch neu im Kurs. Und wie heißt du? || أهلا، أنا ماكس، أنا كمان جديد في الكورس. وانت اسمك إيه؟
 ? Was sagt Max? || ماكس بيقول إيه؟
-- Er sagt du. *
-- Er sagt Sie.
-- Er sagt Herr und Frau.
+- Er sagt du. * || بيقول du.
+- Er sagt Sie. || بيقول Sie.
+- Er sagt Herr und Frau. || بيقول أستاذ ومدام.
 
 f: Das geht leider nicht, denn am Freitag habe ich einen Termin beim Arzt. Vielleicht am Donnerstag? || للأسف مينفعش، عشان يوم الجمعة عندي ميعاد عند الدكتور. يمكن يوم الخميس؟
 ? Was sagt die Frau? || الست بتقول إيه؟
-- Sie ist einverstanden.
-- Sie sagt nein und hat eine andere Idee. *
-- Sie hat am Donnerstag einen Termin.
+- Sie ist einverstanden. || هي موافقة.
+- Sie sagt nein und hat eine andere Idee. * || هي بتقول لأ وعندها فكرة تانية.
+- Sie hat am Donnerstag einen Termin. || عندها ميعاد يوم الخميس.
 ~~~
 
 ## إملا
@@ -499,21 +499,21 @@ Omar: Vielen Dank! || شكرًا جزيلًا!
 ~~~hear
 f: Passen Sie auf: Im Deutschen steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei. || خلّوا بالكم: في الألماني الفعل دايمًا في المكان التاني. مثلًا: Am Montag gehe ich ins Kino (يوم الإتنين هروح السينما). «gehe» في المكان التاني.
 ? Wo steht das Verb? || الفعل بيبقى فين؟
-- auf Position eins
-- auf Position zwei *
-- am Ende
+- auf Position eins || في المكان الأول
+- auf Position zwei * || في المكان التاني
+- am Ende || في الآخر
 
 f: Bei trennbaren Verben steht der kleine Teil am Ende. Zum Beispiel: Ich rufe dich morgen an. „An“ steht am Ende. || في الأفعال اللي بتتقسم الحتة الصغيرة بتروح للآخر. مثلًا: Ich rufe dich morgen an (هكلمك بكرة). «an» في الآخر.
 ? Wo steht „an“? || «an» بيبقى فين؟
-- am Anfang
-- auf Position zwei
-- am Ende *
+- am Anfang || في الأول
+- auf Position zwei || في المكان التاني
+- am Ende * || في الآخر
 
 f: Für morgen machen Sie bitte die Übung fünf auf Seite zweiundvierzig. Schreiben Sie die Sätze ins Heft. || لبكرة لو سمحتوا حلّوا تمرين خمسة في صفحة اتنين وأربعين. اكتبوا الجمل في الكشكول.
 ? Was ist die Hausaufgabe? || الواجب إيه؟
-- Übung fünf, Seite zweiundvierzig *
-- Übung zwei, Seite fünfundvierzig
-- Übung vier, Seite zwölf
+- Übung fünf, Seite zweiundvierzig * || تمرين خمسة، صفحة اتنين وأربعين
+- Übung zwei, Seite fünfundvierzig || تمرين اتنين، صفحة خمسة وأربعين
+- Übung vier, Seite zwölf || تمرين أربعة، صفحة اتناشر
 ~~~
 
 ## إعلانات الكورس والامتحان
@@ -859,21 +859,21 @@ Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || جملة ال
 ~~~hear
 f: Nehmen Sie bitte eine Karte. Auf jeder Karte steht ein Wort. Machen Sie zusammen einen Satz. || لو سمحتوا خدوا كارت. على كل كارت مكتوب كلمة. اعملوا جملة مع بعض.
 ? Was machen die Leute? || الناس هتعمل إيه؟
-- Sie schreiben einen Text.
-- Sie machen mit Karten einen Satz. *
-- Sie lesen ein Buch.
+- Sie schreiben einen Text. || بيكتبوا نص.
+- Sie machen mit Karten einen Satz. * || بيعملوا جملة بالكروت.
+- Sie lesen ein Buch. || بيقروا كتاب.
 
 f: Markieren Sie bitte alle Verben im Text. Dann schreiben Sie die Verben in eine Tabelle. || لو سمحتوا علّموا على كل الأفعال في النص. وبعدين اكتبوا الأفعال في جدول.
 ? Was markieren die Leute? || هيعلّموا على إيه؟
-- die Verben *
-- die Nomen
-- die Fragen
+- die Verben * || الأفعال
+- die Nomen || الأسماء
+- die Fragen || الأسئلة
 
 f: Schreiben Sie den Text bitte ab. Dann vergleichen Sie mit dem Original. || لو سمحتوا انقلوا النص. وبعدين قارنوه بالأصل.
 ? Was machen die Leute zuerst? || هيعملوا إيه الأول؟
-- Sie vergleichen.
-- Sie schreiben den Text ab. *
-- Sie lesen das Original laut.
+- Sie vergleichen. || بيقارنوا.
+- Sie schreiben den Text ab. * || بينقلوا النص.
+- Sie lesen das Original laut. || بيقروا الأصل بصوت عالي.
 ~~~
 
 ## إملا
@@ -989,15 +989,15 @@ Sie möchte heute nicht arbeiten. || nicht قبل المصدر.
 ~~~hear
 m: Achtung am Gleis sieben: Der ICE nach München, Abfahrt zehn Uhr fünfzehn, hat heute circa zwanzig Minuten Verspätung. || انتباه على رصيف سبعة: قطر الـ ICE لميونخ، ميعاد قيامه عشرة وربع، متأخر النهارده حوالي عشرين دقيقة.
 ? Wie viele Minuten Verspätung hat der Zug? || القطر متأخر كام دقيقة؟
-- zehn
-- fünfzehn
-- zwanzig *
+- zehn || عشرة
+- fünfzehn || خمستاشر
+- zwanzig * || عشرين
 
 f: Hallo, hier ist das Hotel Europa. Ihr Zimmer ist ab vierzehn Uhr fertig. Ein Taxi zum Hotel kostet circa fünfundzwanzig Euro. || أهلا، معاك فندق أوروبا. أوضتك هتبقى جاهزة من الساعة اتنين الضهر. التاكسي للفندق بحوالي خمسة وعشرين يورو.
 ? Ab wann ist das Zimmer fertig? || الأوضة هتبقى جاهزة من إمتى؟
-- ab zwölf Uhr
-- ab vierzehn Uhr *
-- ab fünfundzwanzig Uhr
+- ab zwölf Uhr || من الساعة اتناشر
+- ab vierzehn Uhr * || من الساعة اتنين الضهر (١٤)
+- ab fünfundzwanzig Uhr || من الساعة خمسة وعشرين (مفيش ساعة كده)
 ~~~
 
 في الإعلان الأول الجزر: [[Gleis sieben]]، [[ICE]]، [[München]]، [[zehn Uhr fünfzehn]]، [[zwanzig Minuten]]. لو فهمت دول بس، فهمت الإعلان: القطر رايح ميونخ هيتأخر ٢٠ دقيقة. وخد بالك: فيه ٣ أرقام، والسؤال عن واحد.
@@ -1045,17 +1045,17 @@ Liebe Sara, vielen Dank für deine Einladung! Ich komme gern. Bis Samstag, Nina 
 Fahrrad zu verkaufen, drei Jahre alt, 80 Euro. Tel. 0123 456789 || عجلة للبيع، عمرها ٣ سنين، ٨٠ يورو. تليفون ...
 Achtung! Am Freitag ist die Bibliothek geschlossen. || تنبيه! المكتبة مقفولة يوم الجمعة.
 ? Der erste Text ist … || النص الأول …
-- eine Anzeige
-- eine Nachricht von einer Freundin *
-- ein Aushang
+- eine Anzeige || إعلان
+- eine Nachricht von einer Freundin * || رسالة من صاحبة
+- ein Aushang || ورقة متعلقة (إعلان على لوحة)
 ? Der zweite Text ist … || النص التاني …
-- eine Anzeige *
-- ein Brief vom Amt
-- ein Formular
+- eine Anzeige * || إعلان
+- ein Brief vom Amt || جواب من المصلحة
+- ein Formular || استمارة
 ? Der dritte Text ist … || النص التالت …
-- eine Einladung
-- eine Anzeige
-- ein Aushang *
+- eine Einladung || عزومة
+- eine Anzeige || إعلان
+- ein Aushang * || ورقة متعلقة (إعلان على لوحة)
 ~~~
 
 ## ٦. كلمات الربط: تمشي وراها
@@ -1115,15 +1115,15 @@ Ich sehe Filme mit deutschen Untertiteln. || بتفرج على أفلام بتر
 ~~~hear
 f: Praxis Dr. Weber, guten Tag. Sie haben morgen um neun Uhr einen Termin. Leider ist der Doktor morgen nicht da. Können Sie am Donnerstag um elf kommen? || عيادة دكتور فيبر، نهارك سعيد. عندك ميعاد بكرة الساعة تسعة. للأسف الدكتور مش موجود بكرة. تقدر تيجي يوم الخميس الساعة حداشر؟
 ? Wann ist der neue Termin? || الميعاد الجديد إمتى؟
-- morgen um neun
-- Donnerstag um elf *
-- Donnerstag um neun
+- morgen um neun || بكرة الساعة تسعة
+- Donnerstag um elf * || الخميس الساعة حداشر
+- Donnerstag um neun || الخميس الساعة تسعة
 
 m: Liebe Kunden, heute im Angebot: ein Kilo Tomaten für nur ein Euro neunundneunzig. Das Angebot gilt bis achtzehn Uhr. || عملاءنا الأعزاء، عرض النهارده: كيلو الطماطم بـ ١٫٩٩ يورو بس. العرض لحد الساعة ستة بالليل.
 ? Was kostet ein Kilo Tomaten? || كيلو الطماطم بكام؟
-- ein Euro neunundneunzig *
-- neunzehn Euro
-- achtzehn Euro
+- ein Euro neunundneunzig * || ١٫٩٩ يورو
+- neunzehn Euro || تسعتاشر يورو
+- achtzehn Euro || تمنتاشر يورو
 ~~~
 
 ## إملا
@@ -1220,13 +1220,13 @@ Wo: Marktplatz im Zentrum || فين: ميدان السوق في وسط البل�
 Wann: 14.00 bis 20.00 Uhr || إمتى: من ٢ الضهر لـ ٨ بالليل
 Musik, Essen und Spiele für Kinder. Eintritt frei! || مزيكا وأكل وألعاب للأطفال. الدخول ببلاش!
 ? Wann beginnt das Fest? || المهرجان بيبدأ إمتى؟
-- um zehn Uhr
-- um vierzehn Uhr *
-- um zwanzig Uhr
+- um zehn Uhr || الساعة عشرة
+- um vierzehn Uhr * || الساعة اتنين الضهر (١٤)
+- um zwanzig Uhr || الساعة تمانية بالليل (٢٠)
 ? Was kostet der Eintritt? || الدخول بكام؟
-- fünf Euro
-- zehn Euro
-- Es kostet nichts. *
+- fünf Euro || خمسة يورو
+- zehn Euro || عشرة يورو
+- Es kostet nichts. * || ببلاش.
 ~~~
 
 | مكتوب قدامك بالألماني | تنقله لصاحبك بالعربي إزاي |
@@ -1244,14 +1244,14 @@ Musik, Essen und Spiele für Kinder. Eintritt frei! || مزيكا وأكل وأ�
 ~~~hear اسمع واكتب لصاحبك
 f: Guten Tag, hier ist die Praxis Dr. Weber. Ihr Termin ist am Donnerstag, den vierzehnten Mai, um zehn Uhr dreißig. Bitte bringen Sie Ihre Karte und fünfzehn Euro mit. Ich wiederhole: Donnerstag, vierzehnter Mai, zehn Uhr dreißig, fünfzehn Euro. || نهارك سعيد، معاك عيادة دكتور فيبر. ميعادك يوم الخميس ١٤ مايو، الساعة عشرة ونص. لو سمحت هات معاك الكارت و١٥ يورو. بعيد تاني: الخميس، ١٤ مايو، عشرة ونص، ١٥ يورو.
 ? Wann ist der Termin? || الميعاد إمتى؟
-- am Dienstag um 10.30 Uhr
-- am Donnerstag, 14. Mai, um 10.30 Uhr *
-- am Freitag, 15. Mai, um 10.00 Uhr
+- am Dienstag um 10.30 Uhr || يوم التلات الساعة ١٠:٣٠
+- am Donnerstag, 14. Mai, um 10.30 Uhr * || يوم الخميس ١٤ مايو الساعة ١٠:٣٠
+- am Freitag, 15. Mai, um 10.00 Uhr || يوم الجمعة ١٥ مايو الساعة ١٠:٠٠
 
 ? Was muss man mitbringen? || تجيب إيه معاك؟
-- nur den Ausweis
-- die Karte und fünfzehn Euro *
-- fünfzig Euro
+- nur den Ausweis || البطاقة بس
+- die Karte und fünfzehn Euro * || الكارت و١٥ يورو
+- fünfzig Euro || خمسين يورو
 ~~~
 
 لو هتكتبها لصاحبك في نوتة سريعة:
@@ -1450,23 +1450,23 @@ Prüfung! Bitte nicht stören. Handys bitte ausmachen. || امتحان! لو س�
 Mann: Entschuldigung, ist der Kurs heute in Raum zehn? || الراجل: لو سمحتي، الكورس النهارده في أوضة عشرة؟
 Frau: Nein, heute nicht. Heute sind wir in Raum zwölf. Morgen sind wir wieder in Raum zehn. || الست: لأ، النهارده لأ. النهارده إحنا في أوضة اتناشر. بكرة هنرجع أوضة عشرة.
 ? Wo ist der Kurs heute? || الكورس فين النهارده؟
-- in Raum zehn
-- in Raum zwölf *
-- in Raum zwei
+- in Raum zehn || في أوضة عشرة
+- in Raum zwölf * || في أوضة اتناشر
+- in Raum zwei || في أوضة اتنين
 
 Frau: Wann ist die Prüfung? Am fünfzehnten Mai? || الست: الامتحان إمتى؟ يوم ١٥ مايو؟
 Mann: Nein, die Prüfung ist am zwanzigsten. Am fünfzehnten ist nur die Anmeldung. || الراجل: لأ، الامتحان يوم عشرين. يوم ١٥ ده التسجيل بس.
 ? Wann ist die Prüfung? || الامتحان إمتى؟
-- am fünfzehnten Mai
-- am zwanzigsten Mai *
-- am zwölften Mai
+- am fünfzehnten Mai || يوم ١٥ مايو
+- am zwanzigsten Mai * || يوم ٢٠ مايو
+- am zwölften Mai || يوم ١٢ مايو
 
 Mann: Was brauche ich für die Anmeldung? Ein Foto? || الراجل: محتاج إيه للتسجيل؟ صورة؟
 Frau: Nein, kein Foto. Nur Ihren Ausweis und dreißig Euro. || الست: لأ، مش محتاج صورة. بس بطاقتك وتلاتين يورو.
 ? Was braucht der Mann? || الراجل محتاج إيه؟
-- ein Foto
-- den Ausweis und Geld *
-- nur ein Foto und den Ausweis
+- ein Foto || صورة
+- den Ausweis und Geld * || البطاقة وفلوس
+- nur ein Foto und den Ausweis || صورة والبطاقة بس
 ~~~
 
 **الفخاخ:** في الأول [[Raum zehn]] اتقالت مرتين، بس النهارده [[zwölf]]. وفي التاني [[fünfzehnten]] ده التسجيل. وفي التالت [[kein Foto]] = من غير صورة.

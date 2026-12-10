@@ -405,21 +405,21 @@ Mein Kind nimmt am Ausflug teil. || ابني هيشارك في الرحلة.
 ~~~hear
 f: Hallo, hier ist Sandra Weber, die Klassenlehrerin von Adam. Der Elternabend ist nicht am Dienstag, sondern am Donnerstag um neunzehn Uhr. || أهلا، أنا ساندرا فيبر، مدرسة فصل آدم. اجتماع أولياء الأمور مش يوم التلات، لأ يوم الخميس الساعة سبعة بالليل.
 ? Wann ist der Elternabend? || الاجتماع إمتى؟
-- am Dienstag um neunzehn Uhr
-- am Donnerstag um neunzehn Uhr *
-- am Donnerstag um neun Uhr
+- am Dienstag um neunzehn Uhr || يوم التلات الساعة سبعة بالليل (١٩)
+- am Donnerstag um neunzehn Uhr * || يوم الخميس الساعة سبعة بالليل (١٩)
+- am Donnerstag um neun Uhr || يوم الخميس الساعة تسعة
 
 m: Guten Morgen, hier ist Karim Nasser, der Vater von Lina, Klasse 4a. Lina hat Bauchschmerzen. Sie kommt heute nicht. || صباح الخير، أنا كريم ناصر، والد لينا، فصل 4a. لينا عندها مغص. مش هتيجي النهارده.
 ? Warum ruft der Mann an? || الراجل بيتصل ليه؟
-- Seine Tochter ist krank. *
-- Er hat einen Termin beim Arzt.
-- Lina kommt heute später.
+- Seine Tochter ist krank. * || بنته عيانة.
+- Er hat einen Termin beim Arzt. || عنده ميعاد عند الدكتور.
+- Lina kommt heute später. || لينا هتيجي متأخر النهارده.
 
 f: Liebe Eltern, bitte geben Sie den Abschnitt für den Ausflug bis Mittwoch zurück. Das Geld bezahlen Sie bitte am Freitag. || أولياء الأمور الأعزاء، لو سمحتم رجّعوا الورقة (القسيمة) بتاعة الرحلة لحد يوم الأربع. والفلوس لو سمحتم ادفعوها يوم الجمعة.
 ? Was muss bis Mittwoch in der Schule sein? || إيه اللي لازم يوصل المدرسة لحد الأربع؟
-- das Geld
-- der Abschnitt *
-- das Frühstück
+- das Geld || الفلوس
+- der Abschnitt * || الورقة (القسيمة)
+- das Frühstück || الفطار
 ~~~
 
 ## إملا
@@ -702,21 +702,21 @@ Können Sie mir mit dem Antrag helfen? || ممكن تساعديني في الط�
 ~~~hear
 m: Guten Tag, mein Name ist Amir Saad. Ich bin seit zwei Jahren in Deutschland. Ich habe einen Brief vom Jobcenter bekommen. || نهارك سعيد، اسمي أمير سعد. أنا في ألمانيا من سنتين. جالي جواب من مكتب العمل (Jobcenter).
 ? Warum kommt Herr Saad? || الأستاذ سعد جاي ليه؟
-- Er sucht eine Wohnung.
-- Er hat eine Frage zu einem Brief. *
-- Er möchte einen Deutschkurs machen.
+- Er sucht eine Wohnung. || بيدوّر على شقة.
+- Er hat eine Frage zu einem Brief. * || عنده سؤال عن جواب.
+- Er möchte einen Deutschkurs machen. || عايز يعمل كورس ألماني.
 
 f: Meine Tochter ist sieben Jahre alt. Sie geht in die erste Klasse. In Syrien war sie schon im Kindergarten. || بنتي عندها سبع سنين. في أولى ابتدائي. في سوريا كانت في الحضانة.
 ? In welche Klasse geht die Tochter? || البنت في سنة كام؟
-- in die erste Klasse *
-- in die siebte Klasse
-- in den Kindergarten
+- in die erste Klasse * || في أولى ابتدائي
+- in die siebte Klasse || في سابعة
+- in den Kindergarten || في الحضانة
 
 f: Den Wohnberechtigungsschein bekommen Sie bei der Stadt. Bringen Sie bitte Ihren Ausweis und die Lohnabrechnungen mit. || تصريح السكن المدعوم (Wohnberechtigungsschein) بتاخده من البلدية. لو سمحت هات معاك بطاقتك وكشوف المرتب.
 ? Was soll der Mann mitbringen? || الراجل يجيب معاه إيه؟
-- den Mietvertrag
-- den Ausweis und die Lohnabrechnungen *
-- die Zeugnisse
+- den Mietvertrag || عقد الإيجار
+- den Ausweis und die Lohnabrechnungen * || البطاقة وكشوف المرتب
+- die Zeugnisse || الشهادات
 ~~~
 
 ## إملا
@@ -1027,21 +1027,21 @@ Gibt es den Flyer auch auf Englisch? || فيه الـ Flyer ده بالإنجل�
 ~~~hear
 m: Guten Tag, Herr Hassan, hier ist die Stadtbank Bonn. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit. || نهارك سعيد يا أستاذ حسن، معاك بنك مدينة بون. كارت البنك الجديد بتاعك وصل. تقدر تستلمه من يوم الإتنين من الشباك. لو سمحت هات معاك بطاقتك.
 ? Was soll Herr Hassan mitbringen? || الأستاذ حسن يجيب معاه إيه؟
-- seine alte Karte
-- seinen Ausweis *
-- seine PIN
+- seine alte Karte || الكارت القديم بتاعه
+- seinen Ausweis * || بطاقته
+- seine PIN || الـ PIN بتاعه
 
 f: Ihre Überweisung ist leider zurückgekommen. Die IBAN war falsch. Bitte überweisen Sie das Geld noch einmal. || التحويل بتاعك للأسف رجع. الـ IBAN كان غلط. لو سمحت حوّل الفلوس تاني.
 ? Was war das Problem? || المشكلة كانت إيه؟
-- Der Betrag war zu hoch.
-- Die IBAN war falsch. *
-- Das Konto ist leer.
+- Der Betrag war zu hoch. || المبلغ كان كبير أوي.
+- Die IBAN war falsch. * || الـ IBAN كان غلط.
+- Das Konto ist leer. || الحساب فاضي.
 
 m: Den Flyer zur Versicherung haben wir auf Deutsch, Englisch und Türkisch. Auf Arabisch gibt es ihn im Internet. || منشور التأمين عندنا بالألماني والإنجليزي والتركي. بالعربي موجود على الإنترنت.
 ? Wo gibt es den Flyer auf Arabisch? || الـ Flyer بالعربي فين؟
-- in der Bank
-- im Internet *
-- es gibt ihn nicht auf Arabisch
+- in der Bank || في البنك
+- im Internet * || على الإنترنت
+- es gibt ihn nicht auf Arabisch || مش موجود بالعربي
 ~~~
 
 ## إملا
@@ -1343,21 +1343,21 @@ Der Container ist voll. Ich schreibe es in die Bemerkung. || الصندوق مل
 ~~~hear
 m: Achtung, Achtung! Das ist eine Übung. Bitte verlassen Sie die Halle über den Notausgang und gehen Sie zur Sammelstelle auf dem Parkplatz. || انتباه، انتباه! ده تدريب. لو سمحتم اطلعوا من الصالة من باب الطوارئ وروحوا لنقطة التجمع في الجراج.
 ? Wohin sollen die Leute gehen? || الناس يروحوا فين؟
-- in die Halle
-- zum Parkplatz *
-- ins Büro
+- in die Halle || على الصالة
+- zum Parkplatz * || على الجراج
+- ins Büro || على المكتب
 
 f: Omar, kannst du bitte zwei Packungen Schrauben und zehn Meter Kabel aus dem Lager holen? || يا عمر، ممكن تجيب علبتين مسامير قلاووظ وعشرة متر سلك من المخزن؟
 ? Was soll Omar holen? || عمر يجيب إيه؟
-- zwei Packungen Schrauben und zehn Meter Kabel *
-- zehn Packungen Schrauben und zwei Meter Kabel
-- zwei Meter Kabel und eine Packung Schrauben
+- zwei Packungen Schrauben und zehn Meter Kabel * || علبتين مسامير وعشرة متر سلك
+- zehn Packungen Schrauben und zwei Meter Kabel || عشر علب مسامير ومترين سلك
+- zwei Meter Kabel und eine Packung Schrauben || مترين سلك وعلبة مسامير
 
 m: Bitte immer die Temperatur im Kühlschrank kontrollieren und in den Plan schreiben. Mehr als sieben Grad sind zu warm. || لو سمحت دايمًا اتأكد من درجة الحرارة في التلاجة واكتبها في الجدول. أكتر من سبع درجات يبقى سخن أوي.
 ? Was ist zu warm? || إيه اللي يعتبر سخن زيادة؟
-- vier Grad
-- sieben Grad
-- mehr als sieben Grad *
+- vier Grad || أربع درجات
+- sieben Grad || سبع درجات
+- mehr als sieben Grad * || أكتر من سبع درجات
 ~~~
 
 ## إملا
@@ -1516,21 +1516,21 @@ Paletten nur mit Handschuhen tragen. Gabelstapler: nur mit Führerschein! || ا�
 ~~~hear Hören Teil 3
 f: Guten Tag, Frau Ali, hier ist das Sekretariat der Grundschule am Park. Ihre Tochter Lina hat Bauchschmerzen. Bitte holen Sie sie ab. Sie wartet hier im Sekretariat. Vielen Dank. || نهارك سعيد يا مدام علي، معاكي سكرتارية مدرسة «الجنينة» الابتدائي. بنتك لينا عندها مغص. لو سمحتي تعالي خديها. هي مستنية هنا في السكرتارية. شكرًا جدًا.
 ? Was soll Frau Ali machen? || مدام علي تعمل إيه؟
-- die Schule anrufen
-- ihre Tochter abholen *
-- mit Lina zum Arzt gehen
+- die Schule anrufen || تتصل بالمدرسة
+- ihre Tochter abholen * || تيجي تاخد بنتها
+- mit Lina zum Arzt gehen || تروح مع لينا للدكتور
 
 m: Hallo, Herr Hassan, hier ist Herr Krug von der Stadtbank. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit. || أهلا يا أستاذ حسن، معاك الأستاذ كروج من بنك المدينة. كارت البنك الجديد بتاعك وصل. تقدر تستلمه من يوم الإتنين من الشباك. لو سمحت هات معاك بطاقتك.
 ? Ab wann kann Herr Hassan die Karte abholen? || الأستاذ حسن يقدر ياخد الكارت من إمتى؟
-- ab heute
-- ab Montag *
-- ab Mittwoch
+- ab heute || من النهارده
+- ab Montag * || من يوم الإتنين
+- ab Mittwoch || من يوم الأربع
 
 m: Hallo Omar, hier ist Jens aus der Werkstatt. Morgen fangen wir schon um sechs Uhr an, nicht um sieben. Und denk bitte an die Sicherheitsschuhe! Bis morgen. || أهلا يا عمر، أنا ينس من الورشة. بكرة هنبدأ بدري الساعة ستة، مش سبعة. ومتنساش جزمة الأمان لو سمحت! أشوفك بكرة.
 ? Wann beginnt die Arbeit morgen? || الشغل بكرة بيبدأ إمتى؟
-- um sechs Uhr *
-- um sieben Uhr
-- um acht Uhr
+- um sechs Uhr * || الساعة ستة
+- um sieben Uhr || الساعة سبعة
+- um acht Uhr || الساعة تمانية
 ~~~
 
 **الفخاخ:** في الأولى الدكتور مش متقال خالص، والمطلوب [[abholen]]. وفي التانية [[ab Montag]]. وفي التالتة الساعتين اتقالوا، بس [[nicht um sieben]] بتشيل التانية.

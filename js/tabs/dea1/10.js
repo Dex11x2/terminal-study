@@ -298,21 +298,21 @@ Wollen wir zusammen Rad fahren? || تيجي نركب عجل سوا؟
 ~~~hear
 m: Ich spiele Gitarre in einer Band. Wir üben jeden Freitag. || بلعب جيتار في فرقة. بنتمرن كل جمعة.
 ? Wann übt die Band? || الفرقة بتتمرن إمتى؟
-- am Mittwoch
-- am Freitag *
-- am Wochenende
+- am Mittwoch || يوم الأربع
+- am Freitag * || يوم الجمعة
+- am Wochenende || في الويك إند
 
 f: Sport mache ich nicht so gern. Ich lese lieber, und manchmal male ich. || مش بحب الرياضة أوي. بفضّل أقرا، وساعات برسم.
 ? Was macht die Frau gern? || الست بتحب تعمل إيه؟
-- Sport
-- Sie liest. *
-- Sie tanzt.
+- Sport || رياضة
+- Sie liest. * || بتقرا.
+- Sie tanzt. || بترقص.
 
 m: Hallo Lea, hier ist Omar. Ich kann am Sonntag leider nicht Rad fahren. Gehen wir am Samstag schwimmen? || أهلا يا ليا، أنا عمر. للأسف مش هقدر أركب عجل يوم الحد. نروح نعوم يوم السبت؟
 ? Was möchte Omar am Samstag machen? || عمر عايز يعمل إيه يوم السبت؟
-- Rad fahren
-- schwimmen *
-- Fußball spielen
+- Rad fahren || ركوب العجل
+- schwimmen * || العوم
+- Fußball spielen || لعب الكورة
 ~~~
 
 ## إملا
@@ -558,21 +558,21 @@ Weißt du, wo hier ein Tierarzt ist? || تعرف فين هنا دكتور بيط
 ~~~hear
 f: Kannst du am Wochenende meinen Hund nehmen? Ich bin bei meiner Mutter. Er frisst zweimal am Tag. || ممكن تاخد كلبي في الويك إند؟ أنا هبقى عند ماما. بياكل مرتين في اليوم. (fressen: أكل الحيوانات)
 ? Wie oft frisst der Hund? || الكلب بياكل كام مرة؟
-- einmal am Tag
-- zweimal am Tag *
-- dreimal am Tag
+- einmal am Tag || مرة في اليوم
+- zweimal am Tag * || مرتين في اليوم
+- dreimal am Tag || تلات مرات في اليوم
 
 m: Im Sommer musst du die Blumen jeden Tag gießen, im Winter nur einmal pro Woche. || في الصيف لازم تسقي الورد كل يوم، وفي الشتا مرة واحدة بس في الأسبوع.
 ? Wann gießt man die Blumen jeden Tag? || بتسقي الورد كل يوم إمتى؟
-- im Winter
-- im Sommer *
-- nie
+- im Winter || في الشتا
+- im Sommer * || في الصيف
+- nie || أبدًا
 
 f: Weißt du noch? Letztes Jahr waren wir im Zoo, und der Affe hat meine Mütze genommen! || فاكر؟ السنة اللي فاتت كنا في جنينة الحيوانات، والقرد خد الطاقية بتاعتي!
 ? Was hat der Affe genommen? || القرد خد إيه؟
-- eine Mütze *
-- eine Tasche
-- ein Handy
+- eine Mütze * || طاقية
+- eine Tasche || شنطة
+- ein Handy || موبايل
 ~~~
 
 [[fressen]] = ياكل للحيوان ([[er frisst]])، والإنسان [[essen]]. هتسمعها، ومش لازم تستخدمها.
@@ -895,21 +895,21 @@ Der Film war sehr spannend, aber das Ende war traurig. || الفيلم كان م
 ~~~hear
 m: Und jetzt das Wetter: Heute bleibt es trocken, am Abend kommt Regen. Morgen wird es sonnig. || ودلوقتي النشرة الجوية: النهارده الجو هيفضل ناشف، وبالليل هتمطر. بكرة هيبقى مشمس.
 ? Wie ist das Wetter heute Abend? || الجو هيبقى إزاي النهارده بالليل؟
-- sonnig
-- trocken
-- Es regnet. *
+- sonnig || مشمس
+- trocken || ناشف (من غير مطر)
+- Es regnet. * || بتمطر.
 
 f: Heute Abend um zwanzig Uhr fünfzehn: der Krimi „Tod am See“. Danach, um zweiundzwanzig Uhr, die Nachrichten. || النهارده بالليل الساعة تمانية وربع: الفيلم البوليسي «موت عند البحيرة». بعده، الساعة عشرة، نشرة الأخبار.
 ? Wann kommen die Nachrichten? || الأخبار إمتى؟
-- um acht Uhr
-- um zehn Uhr *
-- um Viertel nach acht
+- um acht Uhr || الساعة تمانية
+- um zehn Uhr * || الساعة عشرة
+- um Viertel nach acht || الساعة تمانية وربع
 
 m: Liebe Hörerinnen und Hörer, das Konzert im Stadtpark heute Abend fällt leider aus. Es ist zu kalt. || مستمعينا الأعزاء، حفلة جنينة المدينة النهارده بالليل للأسف اتلغت. الجو ساقع أوي.
 ? Was ist mit dem Konzert? || الحفلة مالها؟
-- Es beginnt später.
-- Es ist im Stadtpark.
-- Es findet nicht statt. *
+- Es beginnt später. || هتبدأ متأخر.
+- Es ist im Stadtpark. || هي في جنينة المدينة.
+- Es findet nicht statt. * || مش هتتعمل (اتلغت).
 ~~~
 
 [[fällt aus]] = اتلغى، و [[findet nicht statt]] = مش هيحصل: نفس المعنى بكلام تاني، ودي طريقة الامتحان المفضّلة.
@@ -1193,21 +1193,21 @@ Wofür brauchst du das? Für den Kurs. || محتاجه ليه؟ للكورس.
 ~~~hear
 f: Willkommen bei der Stadtbank. Für Fragen zu Ihrem Konto drücken Sie die Eins. Für eine neue Karte drücken Sie die Zwei. Für alle anderen Fragen drücken Sie die Drei. || أهلا بيك في بنك المدينة. للأسئلة عن حسابك دوس واحد. لكارت جديد دوس اتنين. لأي أسئلة تانية دوس تلاتة.
 ? Sie haben Ihre Karte verloren. Welche Taste? || الكارت ضاع منك. تدوس أنهي رقم؟
-- die Eins
-- die Zwei *
-- die Drei
+- die Eins || رقم واحد
+- die Zwei * || رقم اتنين
+- die Drei || رقم تلاتة
 
 m: Hallo Mona, du suchst doch einen Kindergarten. Meine Tochter geht in den Kindergarten am Park. Er ist super, und ich glaube, es gibt noch Plätze. || أهلا يا منى، انتي بتدوري على حضانة، صح؟ (doch هنا: «زي ما أنا عارف») بنتي بتروح الحضانة اللي جنب الجنينة. حلوة جدًا، وأظن لسه فيه أماكن.
 ? Was sagt der Mann über den Kindergarten am Park? || الراجل بيقول إيه عن الحضانة اللي جنب البارك؟
-- Er ist voll.
-- Er ist gut. *
-- Er ist zu teuer.
+- Er ist voll. || مليانة (مفيش مكان).
+- Er ist gut. * || حلوة.
+- Er ist zu teuer. || غالية أوي.
 
 f: Du kannst den Termin auch online machen. Geh auf die Webseite, klick auf „Termine“ und dann auf „Neuer Termin“. || ممكن كمان تحجز الميعاد أونلاين. ادخل على الموقع، ودوس على «المواعيد» وبعدين على «ميعاد جديد».
 ? Wo kann man den Termin machen? || ممكن تاخد الميعاد فين؟
-- nur am Telefon
-- im Internet *
-- nur in der Praxis
+- nur am Telefon || بالتليفون بس
+- im Internet * || على الإنترنت
+- nur in der Praxis || في العيادة بس
 ~~~
 
 ## إملا

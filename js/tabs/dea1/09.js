@@ -273,21 +273,21 @@ Können Sie mir bitte helfen? Ich verstehe das Formular nicht. || ممكن تس�
 ~~~hear
 f: Für die Anmeldung gehen Sie bitte in den ersten Stock, Zimmer hundertfünf. Aber zuerst ziehen Sie hier unten eine Nummer. || عشان التسجيل لو سمحت اطلع الدور الأول، أوضة ١٠٥. بس الأول اسحب رقم هنا تحت.
 ? Was soll man zuerst machen? || المفروض تعمل إيه الأول؟
-- in den ersten Stock gehen
-- eine Nummer ziehen *
-- das Formular ausfüllen
+- in den ersten Stock gehen || يطلع الدور الأول
+- eine Nummer ziehen * || يسحب رقم
+- das Formular ausfüllen || يملا الاستمارة
 
 m: Für die Anmeldung brauchen Sie Ihren Pass und die Bestätigung vom Vermieter. Ein Foto brauchen Sie nicht. || عشان التسجيل محتاج الباسبور والإقرار من صاحب الشقة. صورة مش محتاج.
 ? Was braucht man nicht? || إيه اللي مش محتاجه؟
-- den Pass
-- die Bestätigung
-- ein Foto *
+- den Pass || الباسبور
+- die Bestätigung || الإقرار (التأكيد)
+- ein Foto * || صورة
 
 f: Nummer zweiundfünfzig, bitte zu Zimmer acht. || رقم اتنين وخمسين، لو سمحت على أوضة تمانية.
 ? Wohin soll Nummer zweiundfünfzig gehen? || رقم ٥٢ يروح فين؟
-- zu Zimmer acht *
-- zu Zimmer achtzehn
-- zur Information
+- zu Zimmer acht * || لأوضة تمانية
+- zu Zimmer achtzehn || لأوضة تمنتاشر
+- zur Information || للاستعلامات
 ~~~
 
 ## إملا
@@ -505,21 +505,21 @@ Meine Karte ist kaputt. || الكارت بتاعي بايظ.
 ~~~hear
 f: Das Konto ist für Studenten kostenlos. Für alle anderen kostet es fünf Euro im Monat. || الحساب ببلاش للطلبة. لأي حد تاني بخمسة يورو في الشهر.
 ? Was kostet das Konto für Studenten? || الحساب للطلبة بكام؟
-- fünf Euro im Monat
-- nichts *
-- fünfzig Euro
+- fünf Euro im Monat || خمسة يورو في الشهر
+- nichts * || ولا حاجة (ببلاش)
+- fünfzig Euro || خمسين يورو
 
 m: Ihre neue Karte kommt in zehn Tagen per Post. Die PIN kommt in einem anderen Brief. || الكارت الجديد هيوصلك بالبوسطة كمان عشر أيام. الـ PIN هيوصل في جواب تاني.
 ? Wie kommt die PIN? || الرقم السري هيوصل إزاي؟
-- mit der Karte
-- in einem anderen Brief *
-- per E-Mail
+- mit der Karte || مع الكارت
+- in einem anderen Brief * || في جواب تاني
+- per E-Mail || بالإيميل
 
 f: Die Bank ist von Montag bis Freitag geöffnet. Am Donnerstag sogar bis achtzehn Uhr. || البنك فاتح من الإتنين للجمعة. ويوم الخميس كمان لحد الساعة ستة.
 ? Wann kann man am Donnerstag noch zur Bank gehen? || يوم الخميس ممكن تروح البنك لحد إمتى؟
-- bis sechzehn Uhr
-- bis achtzehn Uhr *
-- gar nicht
+- bis sechzehn Uhr || لحد الساعة أربعة العصر (١٦)
+- bis achtzehn Uhr * || لحد الساعة ستة بالليل (١٨)
+- gar nicht || خالص (مش فاتح)
 ~~~
 
 ## إملا
@@ -729,15 +729,15 @@ m: Ein Brief nach Ägypten kostet einen Euro siebzig. Eine Karte kostet einen Eu
 
 f: Sie können Ihr Paket ab morgen abholen. Heute ist es leider noch nicht da. || تقدر تستلم الطرد بتاعك من بكرة. النهارده للأسف لسه موصلش.
 ? Wann kann man das Paket abholen? || ممكن تستلم الطرد إمتى؟
-- heute
-- morgen *
-- in einer Woche
+- heute || النهارده
+- morgen * || بكرة
+- in einer Woche || كمان أسبوع
 
 m: Möchten Sie noch etwas? — Nein, danke. Das ist alles. || عايز حاجة تانية؟ — لأ، شكرًا. بس كده.
 ? Was möchte die Person noch? || الشخص عايز إيه تاني؟
-- einen Brief
-- eine Briefmarke
-- nichts *
+- einen Brief || جواب
+- eine Briefmarke || طابع بوستة
+- nichts * || ولا حاجة
 ~~~
 
 ## إملا
@@ -923,21 +923,21 @@ Ich brauche eine SIM-Karte. || محتاج شريحة.
 ~~~hear
 m: Ist das dein Schlüssel? — Nein, mir gehört er nicht. Ich glaube, er gehört Paul. || ده مفتاحك؟ — لأ، مش بتاعي. أظن إنه بتاع بول. (gehören + Dativ: mir gehört er = «هو بتاعي»)
 ? Wem gehört der Schlüssel? || المفتاح بتاع مين؟
-- dem Mann
-- der Frau
-- Paul *
+- dem Mann || بتاع الراجل
+- der Frau || بتاع الست
+- Paul * || بتاع بول
 
 m: Ich habe gestern im Zug mein Handy verloren. Es ist neu und hat eine blaue Hülle. || إمبارح ضيّعت موبايلي في القطر. جديد وعليه جراب أزرق.
 ? Wo hat der Mann das Handy verloren? || الراجل ضيّع الموبايل فين؟
-- im Bus
-- im Zug *
-- im Büro
+- im Bus || في الأتوبيس
+- im Zug * || في القطر
+- im Büro || في المكتب
 
 f: Die Prepaid-Karte kostet zehn Euro. Sie brauchen nur Ihren Ausweis, kein Formular. || كارت الشحن بعشرة يورو. مش محتاج غير بطاقتك، من غير استمارة.
 ? Was braucht man für die Karte? || محتاج إيه للكارت؟
-- ein Formular
-- den Ausweis *
-- einen Vertrag
+- ein Formular || استمارة
+- den Ausweis * || البطاقة
+- einen Vertrag || عقد
 ~~~
 
 ## إملا
@@ -1197,21 +1197,21 @@ Wir sehen uns morgen! || نشوف بعض بكرة!
 ~~~hear
 f: Für morgen machen Sie bitte die Aufgaben fünf und sechs auf Seite zweiundsechzig. || لبكرة لو سمحتوا حلّوا تمرين خمسة وستة في صفحة اتنين وستين.
 ? Welche Seite? || أنهي صفحة؟
-- Seite sechsundzwanzig
-- Seite zweiundsechzig *
-- Seite sechs
+- Seite sechsundzwanzig || صفحة ستة وعشرين
+- Seite zweiundsechzig * || صفحة اتنين وستين
+- Seite sechs || صفحة ستة
 
 m: Ich kann morgen nicht kommen, denn ich muss zum Amt. Kannst du mir die Hausaufgaben schicken? || مش هقدر آجي بكرة، عشان لازم أروح المصلحة. ممكن تبعتلي الواجب؟
 ? Warum kommt der Mann morgen nicht? || الراجل مش جاي بكرة ليه؟
-- Er ist krank.
-- Er muss zum Amt. *
-- Er hat keine Zeit.
+- Er ist krank. || هو عيان.
+- Er muss zum Amt. * || لازم يروح المصلحة.
+- Er hat keine Zeit. || معندوش وقت.
 
 f: Die Prüfung ist am zwölften Juni. Die Anmeldung ist bis zum fünfzehnten Mai. || الامتحان يوم ١٢ يونيو. التسجيل لحد ١٥ مايو.
 ? Bis wann muss man sich anmelden? || لازم تسجّل لحد إمتى؟
-- bis zum zwölften Juni
-- bis zum fünfzehnten Mai *
-- bis zum fünften Mai
+- bis zum zwölften Juni || لحد ١٢ يونيو
+- bis zum fünfzehnten Mai * || لحد ١٥ مايو
+- bis zum fünften Mai || لحد ٥ مايو
 ~~~
 
 ## إملا
@@ -1456,23 +1456,23 @@ Die Jacke ist hellblau. || الجاكيت لبني.
 Mann: Wie war der neue Kellner? || الراجل: الجرسون الجديد كان عامل إزاي؟
 Frau: Leider sehr unfreundlich. Er hat nicht einmal Guten Tag gesagt. || الست: للأسف قليل الذوق جدًا. حتى مقالش صباح الخير.
 ? Wie war der Kellner? || الجرسون كان عامل إزاي؟
-- nett
-- nicht freundlich *
-- neu im Café
+- nett || لطيف
+- nicht freundlich * || مش لطيف (قليل الذوق)
+- neu im Café || جديد في الكافيه
 
 Frau: Kostet das Museum etwas? || الست: المتحف بفلوس؟
 Mann: Nein, am Sonntag ist der Eintritt kostenlos. || الراجل: لأ، يوم الحد الدخول ببلاش.
 ? Was kostet das Museum am Sonntag? || المتحف بكام يوم الحد؟
-- nichts *
-- fünf Euro
-- zehn Euro
+- nichts * || ولا حاجة (ببلاش)
+- fünf Euro || خمسة يورو
+- zehn Euro || عشرة يورو
 
 Mann: Warum arbeitet dein Bruder nicht? || الراجل: أخوكي مش بيشتغل ليه؟
 Frau: Er ist seit März arbeitslos. Er sucht eine neue Stelle. || الست: عاطل من مارس. بيدوّر على شغل جديد.
 ? Was ist richtig? || إيه الصح؟
-- Er hat keine Arbeit. *
-- Er arbeitet seit März.
-- Er hat eine neue Stelle.
+- Er hat keine Arbeit. * || معندوش شغل.
+- Er arbeitet seit März. || بيشتغل من مارس.
+- Er hat eine neue Stelle. || عنده شغل جديد.
 ~~~
 
 ## إملا
@@ -1603,27 +1603,27 @@ Karim Hassan || كريم حسن
 ~~~hear Hören Teil 3
 f: Guten Tag, hier ist das Bürgeramt Mitte. Ihr Termin am Montag fällt leider aus. Bitte buchen Sie online einen neuen Termin. || نهارك سعيد، معاك مكتب خدمة المواطنين في Mitte. ميعادك يوم الإتنين للأسف اتلغى. لو سمحت احجز ميعاد جديد أونلاين.
 ? Was soll man machen? || المفروض تعمل إيه؟
-- am Montag kommen
-- online einen neuen Termin buchen *
-- anrufen
+- am Montag kommen || ييجي يوم الإتنين
+- online einen neuen Termin buchen * || يحجز ميعاد جديد أونلاين
+- anrufen || يتصل
 
 m: Hallo, hier ist die Post in der Bergstraße. Ihr Paket ist da. Sie können es bis Samstag abholen. Bitte bringen Sie Ihren Ausweis mit. || أهلا، معاك البوسطة اللي في شارع بيرج. الطرد بتاعك وصل. تقدر تستلمه لحد يوم السبت. لو سمحت هات معاك بطاقتك.
 ? Bis wann kann man das Paket abholen? || ممكن تستلم الطرد لحد إمتى؟
-- bis Freitag
-- bis Samstag *
-- bis Montag
+- bis Freitag || لحد يوم الجمعة
+- bis Samstag * || لحد يوم السبت
+- bis Montag || لحد يوم الإتنين
 
 f: Hier ist die Sparkasse. Ihre neue Bankkarte ist fertig. Die alte Karte funktioniert noch bis Ende des Monats. || معاك بنك الـ Sparkasse. كارت البنك الجديد بتاعك جاهز. الكارت القديم لسه شغال لحد آخر الشهر.
 ? Was ist richtig? || إيه الصح؟
-- Die alte Karte funktioniert nicht mehr.
-- Die neue Karte ist fertig. *
-- Man muss eine neue Karte bestellen.
+- Die alte Karte funktioniert nicht mehr. || الكارت القديم مبقاش شغال.
+- Die neue Karte ist fertig. * || الكارت الجديد جاهز.
+- Man muss eine neue Karte bestellen. || لازم يطلب كارت جديد.
 
 m: Guten Tag, Volkshochschule. Der Kurs beginnt nicht am Montag, sondern am Mittwoch, um achtzehn Uhr in Raum zwölf. || نهارك سعيد، معاك مركز تعليم الكبار. الكورس مش هيبدأ يوم الإتنين، لأ يوم الأربع، الساعة ستة بالليل في أوضة اتناشر.
 ? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
-- am Montag um achtzehn Uhr
-- am Mittwoch um achtzehn Uhr *
-- am Mittwoch um acht Uhr
+- am Montag um achtzehn Uhr || يوم الإتنين الساعة ستة بالليل
+- am Mittwoch um achtzehn Uhr * || يوم الأربع الساعة ستة بالليل
+- am Mittwoch um acht Uhr || يوم الأربع الساعة تمانية
 ~~~
 
 **الفخاخ:** (١) الميعاد اتلغى ([[fällt aus]])، فالمطلوب ميعاد جديد. (٢) [[bis Samstag]]. (٣) القديم لسه شغال، والجديد جاهز. (٤) [[nicht am Montag, sondern am Mittwoch]] و [[achtzehn]] مش [[acht]].
@@ -1697,9 +1697,9 @@ Nora Fawzi
 ~~~hear
 f: Guten Tag, hier ist die Stadtbibliothek. Ihr Buch ist da. Sie können es ab Dienstag abholen. Wir haben von zehn bis neunzehn Uhr geöffnet. || نهارك سعيد، معاك مكتبة المدينة. الكتاب بتاعك وصل. تقدر تستلمه من يوم التلات. إحنا فاتحين من عشرة لسبعة بالليل.
 ? Ab wann kann man das Buch abholen? || ممكن تاخد الكتاب من إمتى؟
-- ab Montag
-- ab Dienstag *
-- ab heute
+- ab Montag || من يوم الإتنين
+- ab Dienstag * || من يوم التلات
+- ab heute || من النهارده
 ~~~`,
               done: R`صح من أول أو تاني سمع`,
               sol: R`**الإجابة:** ab Dienstag.
