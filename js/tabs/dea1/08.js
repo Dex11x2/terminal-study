@@ -241,21 +241,21 @@ Können Sie das bitte langsam sagen? || ممكن تقول ده براحة؟
 ~~~hear
 f: Gehen Sie geradeaus bis zur Ampel. Dann nach rechts. Die Post ist neben dem Supermarkt. || امشي على طول لحد الإشارة. وبعدين يمين. البوسطة جنب السوبرماركت.
 ? Wo ist die Post? || البوسطة فين؟
-- neben der Ampel
-- neben dem Supermarkt *
-- links
+- neben der Ampel || جنب الإشارة
+- neben dem Supermarkt * || جنب السوبرماركت
+- links || شمال
 
 m: Der Bahnhof? Das ist zu weit zu Fuß. Nehmen Sie den Bus Nummer zwölf. || المحطة؟ دي بعيدة أوي مشي. خد أتوبيس رقم اتناشر.
 ? Wie kommt man zum Bahnhof? || تروح المحطة إزاي؟
-- zu Fuß
-- mit dem Bus *
-- mit dem Taxi
+- zu Fuß || مشي
+- mit dem Bus * || بالأتوبيس
+- mit dem Taxi || بالتاكسي
 
 f: Nehmen Sie die erste Straße links. Das Hotel ist gleich an der Ecke. || خد أول شارع على الشمال. الفندق على الناصية على طول.
 ? Welche Straße soll man nehmen? || المفروض تاخد أنهي شارع؟
-- die erste Straße links *
-- die erste Straße rechts
-- die zweite Straße links
+- die erste Straße links * || أول شارع شمال
+- die erste Straße rechts || أول شارع يمين
+- die zweite Straße links || تاني شارع شمال
 ~~~
 
 ## إملا
@@ -452,21 +452,21 @@ Wir fliegen im Sommer nach Kairo. || هنسافر القاهرة بالطيار�
 ~~~hear
 f: Normalerweise fahre ich mit dem Auto zur Arbeit. Aber heute nehme ich den Bus, mein Auto ist kaputt. || عادةً بروح الشغل بالعربية. بس النهارده هاخد الأتوبيس، عربيتي عطلانة.
 ? Wie fährt die Frau heute? || الست رايحة النهارده بإيه؟
-- mit dem Auto
-- mit dem Bus *
-- mit dem Fahrrad
+- mit dem Auto || بالعربية
+- mit dem Bus * || بالأتوبيس
+- mit dem Fahrrad || بالعجلة
 
 m: Mit der U-Bahn brauche ich vierzig Minuten, mit dem Fahrrad nur zwanzig. || بالمترو بحتاج أربعين دقيقة، وبالعجلة عشرين بس.
 ? Wie lange braucht der Mann mit dem Fahrrad? || الراجل بياخد قد إيه بالعجلة؟
-- vierzig Minuten
-- zwanzig Minuten *
-- zwölf Minuten
+- vierzig Minuten || أربعين دقيقة
+- zwanzig Minuten * || عشرين دقيقة
+- zwölf Minuten || اتناشر دقيقة
 
 f: Wir fliegen nicht. Wir fahren mit dem Zug nach Wien. Das dauert acht Stunden. || إحنا مش هنطير. هنسافر فيينا بالقطر. ده بياخد تمن ساعات.
 ? Wie fährt die Familie nach Wien? || العيلة رايحة فيينا بإيه؟
-- mit dem Flugzeug
-- mit dem Zug *
-- mit dem Auto
+- mit dem Flugzeug || بالطيارة
+- mit dem Zug * || بالقطر
+- mit dem Auto || بالعربية
 ~~~
 
 ## إملا
@@ -681,21 +681,21 @@ Entschuldigung, ist hier noch frei? || لو سمحت، الكرسي ده فاض�
 ~~~hear
 f: Achtung an Gleis fünf: Der ICE nach München fährt heute von Gleis sieben ab. || انتباه على رصيف خمسة: قطر الـ ICE لميونخ هيتحرك النهارده من رصيف سبعة.
 ? Von welchem Gleis fährt der Zug nach München? || قطر ميونخ بيطلع من أنهي رصيف؟
-- von Gleis fünf
-- von Gleis sieben *
-- von Gleis elf
+- von Gleis fünf || من رصيف خمسة
+- von Gleis sieben * || من رصيف سبعة
+- von Gleis elf || من رصيف حداشر
 
 m: Information zum Regionalexpress nach Koblenz. Der Zug hat heute zwanzig Minuten Verspätung. || معلومة عن القطر الإقليمي لكوبلنز. القطر متأخر النهارده عشرين دقيقة.
 ? Was ist mit dem Zug nach Koblenz? || قطر كوبلنز ماله؟
-- Er fällt aus.
-- Er kommt zwanzig Minuten später. *
-- Er ist pünktlich.
+- Er fällt aus. || اتلغى.
+- Er kommt zwanzig Minuten später. * || هييجي متأخر عشرين دقيقة.
+- Er ist pünktlich. || في ميعاده.
 
 f: Die S-Bahn zum Flughafen fällt heute aus. Bitte nehmen Sie den Bus. || قطر الـ S-Bahn للمطار ملغي النهارده. لو سمحتم خدوا الأتوبيس. (fällt aus: «اتلغى»)
 ? Wie kommt man heute zum Flughafen? || تروح المطار النهارده إزاي؟
-- mit der S-Bahn
-- mit dem Bus *
-- mit dem Taxi
+- mit der S-Bahn || بالـ S-Bahn
+- mit dem Bus * || بالأتوبيس
+- mit dem Taxi || بالتاكسي
 ~~~
 
 ## إملا
@@ -911,21 +911,21 @@ Ich komme aus Ägypten. || أنا من مصر.
 ~~~hear
 m: Ich bin gerade im Park. Danach gehe ich in die Stadt. || أنا دلوقتي في الجنينة. بعد كده هروح وسط البلد. (im Park: فين؟ / in die Stadt: لفين؟)
 ? Wohin geht der Mann danach? || الراجل هيروح فين بعدين؟
-- in den Park
-- in die Stadt *
-- nach Hause
+- in den Park || للجنينة
+- in die Stadt * || لوسط البلد
+- nach Hause || للبيت
 
 f: Wir fahren im Sommer nicht nach Spanien. Wir fahren in die Türkei, ans Meer. || إحنا مش هنسافر إسبانيا الصيف ده. هنسافر تركيا، على البحر.
 ? Wohin fährt die Familie? || العيلة رايحة فين؟
-- nach Spanien
-- in die Türkei *
-- nach Ägypten
+- nach Spanien || لإسبانيا
+- in die Türkei * || لتركيا
+- nach Ägypten || لمصر
 
 m: Ich komme gerade vom Arzt. Jetzt gehe ich zur Apotheke und dann nach Hause. || أنا لسه جاي من عند الدكتور. دلوقتي رايح الصيدلية وبعدين البيت.
 ? Wo war der Mann? || الراجل كان فين؟
-- beim Arzt *
-- in der Apotheke
-- zu Hause
+- beim Arzt * || عند الدكتور
+- in der Apotheke || في الصيدلية
+- zu Hause || في البيت
 ~~~
 
 ## إملا
@@ -1129,20 +1129,20 @@ Dein Karim || صاحبك كريم
 ~~~hear Stadtführung
 m: Herzlich willkommen zur Stadtführung! Unser Schloss ist sehr alt. Es ist von siebzehnhundertzwanzig. Wir machen jetzt zwanzig Minuten Pause. Um zwölf Uhr treffen wir uns wieder am Brunnen. || أهلا بيكم في الجولة! القصر بتاعنا قديم جدًا. من سنة ١٧٢٠. هناخد دلوقتي بريك عشرين دقيقة. الساعة اتناشر هنتقابل تاني عند النافورة.
 ? Wie alt ist das Schloss? || القصر ده من سنة كام؟
-- von 1702
-- von 1720 *
-- von 1820
+- von 1702 || من سنة ١٧٠٢
+- von 1720 * || من سنة ١٧٢٠
+- von 1820 || من سنة ١٨٢٠
 
 ? Wann treffen sich alle wieder? || الناس هتتجمع تاني إمتى؟
-- um 12 Uhr *
-- um 12.20 Uhr
-- in zehn Minuten
+- um 12 Uhr * || الساعة ١٢
+- um 12.20 Uhr || الساعة ١٢:٢٠
+- in zehn Minuten || كمان عشر دقايق
 
 f: Guten Tag, liebe Gäste! Das Museum links ist jeden Tag von neun bis siebzehn Uhr geöffnet. Der Eintritt kostet fünf Euro, Kinder zahlen nichts. Danach gehen wir ins Café. || نهاركم سعيد يا ضيوفنا الأعزاء! المتحف اللي على الشمال فاتح كل يوم من تسعة لخمسة. التذكرة بخمسة يورو، والأطفال مش بيدفعوا حاجة. بعد كده هنروح الكافيه.
 ? Was kostet der Eintritt für Kinder? || دخول الأطفال بكام؟
-- fünf Euro
-- nichts *
-- zehn Euro
+- fünf Euro || خمسة يورو
+- nichts * || ولا حاجة (ببلاش)
+- zehn Euro || عشرة يورو
 ~~~
 
 **سر الفهم في الجولة:** متستناش تفهم كل وصف المبنى. اسمع الكلمة الكبيرة ([[Schloss]]، [[Museum]])، والرقم أو الساعة اللي بعد [[von]] / [[um]] / [[kostet]]. والوقفات بين الجمل القصيرة بتديك وقت تلقط المعلومة.
@@ -1212,21 +1212,21 @@ Was kostet das Zimmer pro Nacht? || الأوضة بكام في الليلة؟
 ~~~hear
 f: Und jetzt das Wetter: Heute ist es im Norden bewölkt, im Süden scheint die Sonne. Es sind bis zu zwanzig Grad. || ودلوقتي النشرة الجوية: النهارده في الشمال غيم، وفي الجنوب الشمس طالعة. الحرارة لحد عشرين درجة.
 ? Wo scheint heute die Sonne? || الشمس طالعة فين النهارده؟
-- im Norden
-- im Süden *
-- überall
+- im Norden || في الشمال
+- im Süden * || في الجنوب
+- überall || في كل حتة
 
 m: Wir haben leider nur noch ein Einzelzimmer frei. Das Doppelzimmer ist erst ab Freitag frei. || للأسف معندناش غير أوضة سنجل فاضية. الأوضة الدبل مش هتفضى غير من يوم الجمعة.
 ? Was ist heute frei? || إيه الفاضي النهارده؟
-- ein Doppelzimmer
-- ein Einzelzimmer *
-- kein Zimmer
+- ein Doppelzimmer || أوضة دبل
+- ein Einzelzimmer * || أوضة سنجل
+- kein Zimmer || مفيش أوض
 
 f: Das Zimmer kostet achtzig Euro pro Nacht. Das Frühstück kostet zehn Euro extra. || الأوضة بتمانين يورو في الليلة. الفطار بعشرة يورو زيادة.
 ? Was kostet das Zimmer mit Frühstück? || الأوضة بالفطار بكام؟
-- achtzig Euro
-- neunzig Euro *
-- zehn Euro
+- achtzig Euro || تمانين يورو
+- neunzig Euro * || تسعين يورو
+- zehn Euro || عشرة يورو
 ~~~
 
 ## إملا
@@ -1457,23 +1457,23 @@ Ich trinke am liebsten Tee. || أكتر حاجة بحب أشربها الشاي.
 Mann: Ist deine Schwester jünger als du? || الراجل: أختك أصغر منك؟
 Frau: Nein, sie ist zwei Jahre älter. Mein Bruder ist am jüngsten. || الست: لأ، هي أكبر مني بسنتين. أخويا هو الأصغر فينا.
 ? Wer ist am jüngsten? || مين الأصغر؟
-- die Frau
-- die Schwester
-- der Bruder *
+- die Frau || الست
+- die Schwester || الأخت
+- der Bruder * || الأخ
 
 Frau: Die Jacke kostet sechzig Euro, der Mantel neunzig. || الست: الجاكت بستين يورو، والبالطو بتسعين.
 Mann: Dann nehme ich die Jacke. Sie ist billiger und auch wärmer. || الراجل: يبقى هاخد الجاكت. أرخص وأدفى كمان.
 ? Warum nimmt der Mann die Jacke? || الراجل هياخد الجاكيت ليه؟
-- Sie ist teurer.
-- Sie ist billiger und wärmer. *
-- Sie ist schöner als der Mantel.
+- Sie ist teurer. || هو أغلى.
+- Sie ist billiger und wärmer. * || هو أرخص وأدفى.
+- Sie ist schöner als der Mantel. || هو أحلى من البالطو.
 
 Mann: Wie war das Wetter im Urlaub? || الراجل: الجو كان عامل إيه في الأجازة؟
 Frau: Am Montag war es so warm wie hier, aber am Freitag war es viel heißer. || الست: يوم الإتنين كان دافي زي هنا، بس يوم الجمعة كان أحر بكتير.
 ? Wann war es am heißesten? || إمتى كان الجو أحر؟
-- am Montag
-- am Freitag *
-- hier
+- am Montag || يوم الإتنين
+- am Freitag * || يوم الجمعة
+- hier || هنا
 ~~~
 
 ## إملا
