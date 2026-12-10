@@ -249,21 +249,21 @@ Meine Schwester studiert Medizin. || أختي بتدرس طب.
 ~~~hear
 f: Ich bin Ärztin. Ich arbeite in einer Praxis, nicht im Krankenhaus. || أنا دكتورة. بشتغل في عيادة، مش في المستشفى.
 ? Wo arbeitet die Frau? || الست بتشتغل فين؟
-- im Krankenhaus
-- in einer Praxis *
-- in einer Schule
+- im Krankenhaus || في المستشفى
+- in einer Praxis * || في عيادة
+- in einer Schule || في مدرسة
 
 m: Mein Bruder ist Lehrer, aber er arbeitet jetzt als Taxifahrer. || أخويا مدرس، بس هو شغال دلوقتي سواق تاكسي.
 ? Was macht der Bruder jetzt? || الأخ بيعمل إيه دلوقتي؟
-- Er ist Lehrer.
-- Er fährt Taxi. *
-- Er ist arbeitslos.
+- Er ist Lehrer. || هو مدرس.
+- Er fährt Taxi. * || هو سواق تاكسي.
+- Er ist arbeitslos. || هو عاطل.
 
 f: Ich studiere noch. Am Wochenende arbeite ich als Kellnerin in einem Café. || أنا لسه بدرس. في الويك إند بشتغل جرسونة في كافيه.
 ? Was macht die Frau am Wochenende? || الست بتعمل إيه في الويك إند؟
-- Sie studiert.
-- Sie arbeitet im Café. *
-- Sie hat frei.
+- Sie studiert. || هي بتدرس (في الجامعة).
+- Sie arbeitet im Café. * || هي بتشتغل في الكافيه.
+- Sie hat frei. || هي أجازة.
 ~~~
 
 ## إملا
@@ -484,21 +484,21 @@ Können Sie das noch einmal sagen? || ممكن تقول ده تاني؟
 ~~~hear
 m: Ich arbeite von Montag bis Donnerstag. Am Freitag habe ich frei. || بشتغل من الإتنين للخميس. يوم الجمعة أنا أجازة.
 ? Wann hat der Mann frei? || الراجل إجازة إمتى؟
-- am Montag
-- am Donnerstag
-- am Freitag *
+- am Montag || يوم الإتنين
+- am Donnerstag || يوم الخميس
+- am Freitag * || يوم الجمعة
 
 f: Nächste Woche habe ich Spätschicht. Ich fange um vierzehn Uhr an. || الأسبوع الجاي عندي الوردية المتأخرة. ببدأ الساعة اتنين الضهر. (fange … an: الفعل anfangen متقسم)
 ? Wann fängt die Frau an? || الست بتبدأ إمتى؟
-- um vier Uhr
-- um vierzehn Uhr *
-- um zwölf Uhr
+- um vier Uhr || الساعة أربعة
+- um vierzehn Uhr * || الساعة اتنين الضهر (١٤)
+- um zwölf Uhr || الساعة اتناشر
 
 m: Ich arbeite Teilzeit, nur zwanzig Stunden. Aber ich verdiene genug. || بشتغل بارت تايم، عشرين ساعة بس. بس بكسب كفاية.
 ? Wie viele Stunden arbeitet der Mann? || الراجل بيشتغل كام ساعة؟
-- zwölf
-- zwanzig *
-- vierzig
+- zwölf || اتناشر
+- zwanzig * || عشرين
+- vierzig || أربعين
 ~~~
 
 ## إملا
@@ -747,21 +747,21 @@ Okay, mache ich. || ماشي، هعمل كده.
 ~~~hear
 m: Frau Ali, schicken Sie bitte die E-Mail an Herrn Busch. Nicht an Frau Klein! || يا مدام علي، لو سمحتي ابعتي الإيميل للأستاذ بوش. مش لمدام كلاين!
 ? An wen soll Frau Ali die E-Mail schicken? || مدام علي المفروض تبعت الإيميل لمين؟
-- an Frau Klein
-- an Herrn Busch *
-- an den Chef
+- an Frau Klein || لمدام كلاين
+- an Herrn Busch * || للأستاذ بوش
+- an den Chef || للمدير
 
 f: Kinder, seid bitte leise! Papa schläft. || يا ولاد، اسكتوا لو سمحتوا! بابا نايم.
 ? Was sollen die Kinder machen? || العيال المفروض يعملوا إيه؟
-- schlafen
-- leise sein *
-- spielen
+- schlafen || يناموا
+- leise sein * || يسكتوا (يوطّوا صوتهم)
+- spielen || يلعبوا
 
 m: Nimm bitte nicht den Aufzug. Er ist kaputt. Nimm die Treppe. || لو سمحت متاخدش الأسانسير. عطلان. خد السلم.
 ? Was soll die Person machen? || الشخص المفروض يعمل إيه؟
-- den Aufzug nehmen
-- die Treppe nehmen *
-- warten
+- den Aufzug nehmen || ياخد الأسانسير
+- die Treppe nehmen * || ياخد السلم
+- warten || يستنى
 ~~~
 
 ## إملا
@@ -1016,21 +1016,21 @@ Ich suche eine Stelle als Fahrer. || بدوّر على شغل سوّاق.
 ~~~hear
 f: Ich arbeite jetzt als Verkäuferin, aber ich will Lehrerin werden. || أنا شغالة دلوقتي بيّاعة، بس عايزة أبقى مدرسة.
 ? Was will die Frau werden? || الست عايزة تبقى إيه؟
-- Verkäuferin
-- Lehrerin *
-- Ärztin
+- Verkäuferin || بيّاعة
+- Lehrerin * || مدرسة
+- Ärztin || دكتورة
 
 m: Ich suche einen Job am Wochenende. In der Woche besuche ich einen Deutschkurs. || بدوّر على شغل في الويك إند. طول الأسبوع بحضر كورس ألماني.
 ? Wann will der Mann arbeiten? || الراجل عايز يشتغل إمتى؟
-- am Wochenende *
-- in der Woche
-- am Abend
+- am Wochenende * || في الويك إند
+- in der Woche || طول الأسبوع
+- am Abend || بالليل
 
 f: Die Firma sucht eine Sekretärin in Teilzeit. Sie müssen gut Englisch sprechen. || الشركة بتدوّر على سكرتيرة بارت تايم. لازم حضرتك تتكلمي إنجليزي كويس.
 ? Was ist wichtig? || إيه المهم؟
-- Vollzeit
-- Englisch *
-- Erfahrung
+- Vollzeit || دوام كامل
+- Englisch * || إنجليزي
+- Erfahrung || خبرة
 ~~~
 
 ## إملا
@@ -1262,21 +1262,21 @@ Was ist passiert? || إيه اللي حصل؟
 ~~~hear
 m: Gestern habe ich nicht gearbeitet. Ich war beim Arzt und bin dann zu Hause geblieben. || إمبارح مشتغلتش. كنت عند الدكتور وبعدين فضلت في البيت.
 ? Was hat der Mann gestern gemacht? || الراجل عمل إيه امبارح؟
-- Er hat gearbeitet.
-- Er war beim Arzt. *
-- Er ist gefahren.
+- Er hat gearbeitet. || اشتغل.
+- Er war beim Arzt. * || كان عند الدكتور.
+- Er ist gefahren. || سافر.
 
 f: Am Wochenende bin ich nach Hamburg gefahren. Dort habe ich meine Freundin besucht. || في الويك إند سافرت هامبورج. هناك زرت صاحبتي.
 ? Wen hat die Frau besucht? || الست زارت مين؟
-- ihre Eltern
-- ihre Freundin *
-- ihren Bruder
+- ihre Eltern || أهلها
+- ihre Freundin * || صاحبتها
+- ihren Bruder || أخوها
 
 m: Ich habe die E-Mail gelesen, aber ich habe sie nicht verstanden. || قريت الإيميل، بس مفهمتوش.
 ? Was ist das Problem? || المشكلة إيه؟
-- Er hat die E-Mail nicht gelesen.
-- Er hat die E-Mail nicht verstanden. *
-- Er hat keine E-Mail.
+- Er hat die E-Mail nicht gelesen. || مقراش الإيميل.
+- Er hat die E-Mail nicht verstanden. * || مفهمش الإيميل.
+- Er hat keine E-Mail. || معندوش إيميل.
 ~~~
 
 ## إملا
@@ -1439,27 +1439,27 @@ Der Bus ist nicht gekommen. Ich komme zwanzig Minuten später. || الأتوبي
 ~~~hear Hören Teil 3
 f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || أهلا يا كريم، أنا مدام برجر. بكرة مش لازم تيجي الساعة تمانية، لأ الساعة عشرة. عندنا اجتماع الصبح. أشوفك بكرة!
 ? Wann soll Karim morgen kommen? || كريم المفروض ييجي بكرة إمتى؟
-- um acht Uhr
-- um zehn Uhr *
-- am Nachmittag
+- um acht Uhr || الساعة تمانية
+- um zehn Uhr * || الساعة عشرة
+- am Nachmittag || بعد الضهر
 
 m: Guten Tag, Frau Ali. Hier ist die Firma Becker. Sie können am Donnerstag um vierzehn Uhr zum Gespräch kommen. Bitte bringen Sie Ihren Lebenslauf mit. || نهارك سعيد يا مدام علي. معاكي شركة بيكر. تقدري تيجي المقابلة يوم الخميس الساعة اتنين الضهر. لو سمحتي هاتي معاكي السي في.
 ? Was soll Frau Ali mitbringen? || مدام علي المفروض تجيب إيه معاها؟
-- ihren Pass
-- ihren Lebenslauf *
-- ein Foto
+- ihren Pass || الباسبور بتاعها
+- ihren Lebenslauf * || السي في بتاعها
+- ein Foto || صورة
 
 f: Hallo Omar, hier ist Lea. Ich bin heute krank. Kannst du bitte meine Spätschicht machen? Ruf mich bitte an. Danke! || أهلا يا عمر، أنا ليا. أنا عيانة النهارده. ممكن تشتغل الوردية المتأخرة بتاعتي؟ كلمني لو سمحت. شكرًا!
 ? Was möchte Lea? || ليا عايزة إيه؟
-- Omar soll zum Arzt gehen.
-- Omar soll ihre Schicht machen. *
-- Omar soll eine E-Mail schreiben.
+- Omar soll zum Arzt gehen. || المفروض عمر يروح للدكتور.
+- Omar soll ihre Schicht machen. * || المفروض عمر يشتغل الوردية بتاعتها.
+- Omar soll eine E-Mail schreiben. || المفروض عمر يكتب إيميل.
 
 m: Hier ist die Praxis Doktor Wolf. Ihre Krankmeldung ist fertig. Sie können sie heute bis achtzehn Uhr abholen. || معاك عيادة دكتور فولف. الإجازة المرضية بتاعتك جاهزة. تقدر تستلمها النهارده لحد الساعة ستة بالليل.
 ? Bis wann kann man die Krankmeldung abholen? || ممكن تاخد ورقة العيان لحد إمتى؟
-- bis acht Uhr
-- bis sechzehn Uhr
-- bis achtzehn Uhr *
+- bis acht Uhr || لحد الساعة تمانية
+- bis sechzehn Uhr || لحد الساعة أربعة العصر (١٦)
+- bis achtzehn Uhr * || لحد الساعة ستة بالليل (١٨)
 ~~~
 
 **الفخاخ:** (١) [[nicht um acht, sondern erst um zehn]]. (٢) [[Lebenslauf]] = الـ CV، و [[mitbringen]]. (٣) ليا عيانة، بس المطلوب من عمر الوردية. (٤) [[achtzehn]] و [[acht]] و [[sechzehn]] قريبين في السمع.
@@ -1515,9 +1515,9 @@ Mona Adel
 ~~~hear
 m: Hallo, hier ist Jonas aus dem Büro. Das Meeting ist nicht am Dienstag, sondern am Mittwoch. Die Uhrzeit bleibt gleich: neun Uhr. Bis dann! || أهلا، أنا يوناس من المكتب. الاجتماع مش يوم التلات، لأ يوم الأربع. الساعة زي ما هي: تسعة. سلام!
 ? Wann ist das Meeting? || الاجتماع إمتى؟
-- am Dienstag um neun
-- am Mittwoch um neun *
-- am Mittwoch um zehn
+- am Dienstag um neun || يوم التلات الساعة تسعة
+- am Mittwoch um neun * || يوم الأربع الساعة تسعة
+- am Mittwoch um zehn || يوم الأربع الساعة عشرة
 ~~~`,
               done: R`صح من أول أو تاني سمع، وعارف ليه الاختيارين التانيين غلط`,
               sol: R`**الإجابة:** am Mittwoch um neun.

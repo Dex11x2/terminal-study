@@ -275,21 +275,21 @@ Ist das dein Bruder? || ده أخوك؟
 ~~~hear
 f: Das ist meine Familie. Links ist mein Vater, und rechts ist meine Mutter. || دي عيلتي. على الشمال أبويا، وعلى اليمين أمي.
 ? Wer ist rechts? || مين على اليمين؟
-- der Vater
-- die Mutter *
-- die Schwester
+- der Vater || الأب
+- die Mutter * || الأم
+- die Schwester || الأخت
 
 m: Das hier ist mein Bruder, und das sind meine Großeltern. || ده هنا أخويا، ودول جدي وجدتي.
 ? Wer ist auch auf dem Foto? || مين كمان في الصورة؟
-- die Schwester
-- die Großeltern *
-- die Kinder
+- die Schwester || الأخت
+- die Großeltern * || الجد والجدة
+- die Kinder || الأطفال
 
 f: Ist das dein Sohn? — Nein, das ist mein Bruder. Mein Sohn ist noch ein Baby. || ده ابنك؟ — لأ، ده أخويا. ابني لسه بيبي.
 ? Wer ist auf dem Foto? || مين في الصورة؟
-- der Sohn
-- der Bruder *
-- das Baby
+- der Sohn || الابن
+- der Bruder * || الأخ
+- das Baby || البيبي
 ~~~
 
 ## إملا
@@ -510,21 +510,21 @@ Ich bin nicht verheiratet. || أنا مش متجوز.
 ~~~hear
 m: Ich habe zwei Kinder, einen Sohn und eine Tochter. Mein Sohn ist acht, und meine Tochter ist vier. || عندي طفلين، ولد وبنت. ابني عنده تمن سنين، وبنتي عندها أربعة.
 ? Wie alt ist die Tochter? || البنت عندها كام سنة؟
-- acht
-- vier *
-- zwei
+- acht || تمانية
+- vier * || أربعة
+- zwei || اتنين
 
 f: Ich habe keine Geschwister, aber ich habe drei Kinder. || معنديش إخوات، بس عندي تلات أطفال.
 ? Was ist richtig? || إيه الصح؟
-- Sie hat drei Geschwister.
-- Sie hat keine Kinder.
-- Sie hat drei Kinder. *
+- Sie hat drei Geschwister. || عندها تلات إخوات.
+- Sie hat keine Kinder. || معندهاش أطفال.
+- Sie hat drei Kinder. * || عندها تلات أطفال.
 
 m: Mein Bruder ist einunddreißig. Er ist verheiratet, aber er hat noch keine Kinder. || أخويا عنده واحد وتلاتين سنة. متجوز، بس لسه معندوش أطفال.
 ? Was ist richtig? || إيه الصح؟
-- Der Bruder ist ledig.
-- Der Bruder hat keine Kinder. *
-- Der Bruder ist dreizehn.
+- Der Bruder ist ledig. || الأخ مش متجوز (سنجل).
+- Der Bruder hat keine Kinder. * || الأخ معندوش أطفال.
+- Der Bruder ist dreizehn. || الأخ عنده تلتاشر سنة.
 ~~~
 
 ## إملا
@@ -601,17 +601,17 @@ Mann: Ja, ich habe zwei Schwestern. Anna ist fünfundzwanzig und Lena ist neunze
 Frau: Hast du auch noch einen Bruder? || الست: وعندك أخ كمان؟
 Mann: Nein, keinen Bruder. Aber Anna ist verheiratet. Ihr Mann ist wie ein Bruder für mich. || الراجل: لأ، معنديش أخ. بس آنا متجوزة. جوزها زي أخويا بالظبط.
 ? Wie viele Schwestern hat Tim? || تيم عنده كام أخت؟
-- eine
-- zwei *
-- drei
+- eine || واحدة
+- zwei * || اتنين
+- drei || تلاتة
 ? Wie alt ist Lena? || لينا عندها كام سنة؟
-- fünfundzwanzig
-- neunzehn *
-- neunundzwanzig
+- fünfundzwanzig || خمسة وعشرين
+- neunzehn * || تسعتاشر
+- neunundzwanzig || تسعة وعشرين
 ? Was ist richtig? || إيه الصح؟
-- Tim hat einen Bruder.
-- Anna ist ledig.
-- Anna hat einen Mann. *
+- Tim hat einen Bruder. || تيم عنده أخ.
+- Anna ist ledig. || آنا مش متجوزة.
+- Anna hat einen Mann. * || آنا عندها جوز.
 ~~~`,
               done: R`التلاتة صح من أول أو تاني سمع`,
               sol: R`**الإجابات:** zwei، neunzehn، Anna hat einen Mann.
@@ -762,21 +762,21 @@ Ist das Ihre Tochter? || دي بنت حضرتك؟
 ~~~hear
 f: Das ist mein Kollege Paul. Seine Frau heißt Eva, und ihre Tochter heißt Mia. || ده زميلي بول. مراته اسمها إيفا، وبنتهم اسمها ميا.
 ? Wer ist Mia? || ميا تبقى مين؟
-- Pauls Frau
-- Pauls Tochter *
-- Pauls Kollegin
+- Pauls Frau || مرات بول
+- Pauls Tochter * || بنت بول
+- Pauls Kollegin || زميلة بول
 
 m: Am Samstag besuche ich meinen Bruder. Am Sonntag kommen seine Kinder zu uns. || يوم السبت هزور أخويا. يوم الحد ولاده جايين عندنا.
 ? Wer kommt am Sonntag? || مين جاي يوم الحد؟
-- der Bruder
-- die Kinder vom Bruder *
-- die Eltern
+- der Bruder || الأخ
+- die Kinder vom Bruder * || ولاد الأخ
+- die Eltern || الأهل (الأب والأم)
 
 f: Kennst du Karim? Seine Schwester ist meine Kollegin. || تعرف كريم؟ أخته زميلتي في الشغل.
 ? Wer ist die Kollegin? || مين الزميلة؟
-- Karims Schwester *
-- Karims Frau
-- Karims Mutter
+- Karims Schwester * || أخت كريم
+- Karims Frau || مرات كريم
+- Karims Mutter || أم كريم
 ~~~
 
 ## إملا
@@ -998,21 +998,21 @@ Das ist Tim, ein Freund von mir. || ده تيم، واحد صاحبي.
 ~~~hear
 f: Mein Bruder ist sehr groß. Seine Haare sind schwarz und kurz. || أخويا طويل جدًا. شعره أسود وقصير.
 ? Wie sind die Haare vom Bruder? || شعر الأخ عامل إزاي؟
-- lang und schwarz
-- kurz und schwarz *
-- kurz und blond
+- lang und schwarz || طويل وأسود
+- kurz und schwarz * || قصير وأسود
+- kurz und blond || قصير وأشقر
 
 m: Meine Oma ist klein, aber sie ist sehr lustig. Alle lieben sie. || جدتي قصيرة، بس دمها خفيف جدًا. الكل بيحبها.
 ? Wie ist die Oma? || تيتة عاملة إزاي؟
-- groß und ruhig
-- klein und lustig *
-- klein und ruhig
+- groß und ruhig || طويلة وهادية
+- klein und lustig * || قصيرة ودمها خفيف
+- klein und ruhig || قصيرة وهادية
 
 f: Das ist Tim, ein Freund von mir. Mein Freund heißt Jan. Er wohnt in Wien. || ده تيم، واحد صاحبي. وحبيبي اسمه يان، ساكن في فيينا. (ein Freund von mir = صاحب من أصحابي، لكن mein Freund غالبًا يعني الحبيب)
 ? Wer ist ihr Freund? || مين الحبيب بتاعها؟
-- Tim
-- Jan *
-- Wien
+- Tim || تيم
+- Jan * || يان
+- Wien || فيينا
 ~~~
 
 ## إملا
@@ -1275,21 +1275,21 @@ Liebe Freunde, das ist mein Bruder Karim. Er wohnt jetzt in Bonn. || يا صحا
 ~~~hear
 m: Hallo Sara! Ich habe heute Geburtstag! Am Freitag mache ich eine Party. Kommst du? || أهلا يا سارة! النهارده عيد ميلادي! يوم الجمعة هعمل حفلة. هتيجي؟
 ? Wann ist die Party? || الحفلة إمتى؟
-- heute
-- am Freitag *
-- am Samstag
+- heute || النهارده
+- am Freitag * || يوم الجمعة
+- am Samstag || يوم السبت
 
 f: Meine Schwester heiratet im Mai. Die Hochzeit ist in Berlin, und wir feiern in einem Restaurant. || أختي هتتجوز في مايو. الفرح في برلين، وهنحتفل في مطعم.
 ? Was ist im Mai? || إيه اللي في مايو؟
-- ein Geburtstag
-- eine Hochzeit *
-- eine Party in Kairo
+- ein Geburtstag || عيد ميلاد
+- eine Hochzeit * || فرح
+- eine Party in Kairo || حفلة في القاهرة
 
 m: Danke für die Einladung! Ich komme gern. Ich bringe einen Kuchen mit. || شكرًا على العزومة! هاجي بكل سرور. هجيب معايا كيكة.
 ? Was bringt er mit? || هيجيب إيه معاه؟
-- einen Salat
-- ein Geschenk
-- einen Kuchen *
+- einen Salat || سلطة
+- ein Geschenk || هدية
+- einen Kuchen * || كيكة
 ~~~
 
 ## إملا
@@ -1634,22 +1634,22 @@ Danke, das ist nett von dir! || ميرسي، ده لطف منك!
 ~~~hear Frau=f Mann=m
 Frau: Das Hotel ist schön und das Frühstück ist gut. Aber das Zimmer ist zu klein. || الفندق حلو والفطار كويس. بس الأوضة صغيرة أوي.
 ? Was gefällt der Frau nicht? || إيه اللي مش عاجب الست؟
-- das Frühstück
-- das Zimmer *
-- das Hotel
+- das Frühstück || الفطار
+- das Zimmer * || الأوضة
+- das Hotel || الفندق
 
 Mann: Kommst du mit ins Kino? Der Film ist super! || تيجي معايا السينما؟ الفيلم جامد!
 Frau: Nein danke, Filme interessieren mich nicht. Ich gehe lieber schwimmen. || لأ شكرًا، الأفلام مش بتشدني. أفضّل أروح أعوم.
 ? Was macht die Frau gern? || الست بتحب تعمل إيه؟
-- ins Kino gehen
-- schwimmen *
-- Filme sehen
+- ins Kino gehen || يروح السينما
+- schwimmen * || يعوم
+- Filme sehen || يتفرج على أفلام
 
 Frau: Morgen habe ich einen Test. Ich habe ein bisschen Angst. Hoffentlich ist er nicht so schwer. || بكرة عندي امتحان. خايفة شوية. يا رب ميكونش صعب أوي.
 ? Wie fühlt sie sich? || هي حاسة بإيه؟
-- Sie ist froh.
-- Sie hat Angst. *
-- Sie ist enttäuscht.
+- Sie ist froh. || هي فرحانة.
+- Sie hat Angst. * || هي خايفة.
+- Sie ist enttäuscht. || هي مخذولة (زعلانة عشان حاجة مجاتش زي ما كانت مستنية).
 ~~~
 
 ## إملا
@@ -1952,23 +1952,23 @@ Habe ich das richtig verstanden? || فهمت صح؟
 Mann: Wir treffen uns um sieben am Bahnhof, okay? || الراجل: هنتقابل الساعة سبعة في المحطة، تمام؟
 Frau: Ja, einverstanden. Bis später! || الست: أيوه، اتفقنا. أشوفك بعدين!
 ? Ist die Frau einverstanden? || الست موافقة؟
-- Ja *
-- Nein
-- Sie weiß es nicht.
+- Ja * || أيوه
+- Nein || لأ
+- Sie weiß es nicht. || هي متعرفش.
 
 Mann: Kommst du heute nicht zum Kurs? || الراجل: مش جاية الكورس النهارده؟
 Frau: Doch, ich komme, aber ein bisschen später. || الست: لأ جاية (Doch: «لأ بالعكس»، رد على سؤال منفي)، بس هتأخر شوية.
 ? Kommt die Frau zum Kurs? || الست جاية الكورس؟
-- Nein, sie kommt nicht.
-- Ja, aber später. *
-- Sie weiß es nicht.
+- Nein, sie kommt nicht. || لأ، مش جاية.
+- Ja, aber später. * || أيوه، بس متأخر.
+- Sie weiß es nicht. || هي متعرفش.
 
 Mann: Weißt du, wo die Lehrerin wohnt? || الراجل: تعرفي المدرسة ساكنة فين؟
 Frau: Keine Ahnung. Frag doch Mona! || الست: معرفش خالص. اسأل منى!
 ? Was antwortet die Frau? || الست ردت بإيه؟
-- Sie weiß es.
-- Sie weiß es nicht. *
-- Sie wohnt bei Mona.
+- Sie weiß es. || هي عارفة.
+- Sie weiß es nicht. * || هي متعرفش.
+- Sie wohnt bei Mona. || هي ساكنة عند منى.
 ~~~
 
 ## إملا
@@ -2156,23 +2156,23 @@ Kuss, Eva || بوسة، إيفا
 Mann: Wie alt ist deine Tochter jetzt? || الراجل: بنتك عندها كام سنة دلوقتي؟
 Frau: Sie ist jetzt sieben. Ihr Bruder ist schon zehn. || الست: عندها سبعة دلوقتي. أخوها عنده عشرة خلاص.
 ? Wie alt ist die Tochter? || البنت عندها كام سنة؟
-- sieben *
-- zehn
-- siebzehn
+- sieben * || سبعة
+- zehn || عشرة
+- siebzehn || سبعتاشر
 
 Mann: Kommt dein Bruder heute? || الراجل: أخوكي جاي النهارده؟
 Frau: Nein, heute nicht. Er kommt am Mittwoch. Am Freitag kommt meine Schwester. || الست: لأ، مش النهارده. جاي يوم الأربع. يوم الجمعة جاية أختي.
 ? Wann kommt der Bruder? || الأخ جاي إمتى؟
-- heute
-- am Mittwoch *
-- am Freitag
+- heute || النهارده
+- am Mittwoch * || يوم الأربع
+- am Freitag || يوم الجمعة
 
 Mann: Möchtest du einen Kaffee? || الراجل: تحبي قهوة؟
 Frau: Nein danke, keinen Kaffee. Ich trinke lieber einen Tee. || الست: لأ شكرًا، مش قهوة. أفضّل أشرب شاي.
 ? Was trinkt die Frau? || الست هتشرب إيه؟
-- Kaffee
-- Tee *
-- Wasser
+- Kaffee || قهوة
+- Tee * || شاي
+- Wasser || مية
 
 Frau: Entschuldigung, was kostet der Kuchen? || الست: لو سمحت، الكيكة بكام؟
 Mann: Ein Stück kostet zwei Euro achtzig. || الراجل: الحتة بـ ٢ يورو و٨٠.
@@ -2185,16 +2185,16 @@ Frau: Gut, dann zwei Stück, bitte. || الست: تمام، يبقى حتتين 
 Mann: Ist das deine Mutter auf dem Foto? || الراجل: دي مامتك اللي في الصورة؟
 Frau: Nein, das ist meine Oma. Meine Mutter ist hier links. || الست: لأ، دي جدتي. ماما هنا على الشمال.
 ? Wer ist das auf dem Foto? || مين اللي في الصورة؟
-- die Oma *
-- die Mutter
-- die Schwester
+- die Oma * || الجدة
+- die Mutter || الأم
+- die Schwester || الأخت
 
 Frau: Wann beginnt die Party? Um acht? || الست: الحفلة بتبدأ إمتى؟ الساعة تمانية؟
 Mann: Nein, um halb acht. Aber komm ruhig später. || الراجل: لأ، الساعة سبعة ونص (halb acht = نص قبل تمانية). بس عادي تعالي متأخر.
 ? Wann beginnt die Party? || الحفلة بتبدأ إمتى؟
-- um 8:00 Uhr
-- um 7:30 Uhr *
-- um 8:30 Uhr
+- um 8:00 Uhr || الساعة ٨:٠٠
+- um 7:30 Uhr * || الساعة ٧:٣٠
+- um 8:30 Uhr || الساعة ٨:٣٠
 ~~~
 
 **الفخاخ اللي فاتت:** (١) رقمين، كل واحد لحد. (٢) تلات أيام اتقالوا، ويوم الأخ بعد [[Nein, heute nicht]]. (٣) [[Kaffee]] اتقالت مرتين بس مع [[keinen]]. (٤) السعر بتاع الحتة، والحسبة بتاعة الحتتين فخ. (٥) [[Nein]] بيصحّح. (٦) [[halb acht]] = ٧:٣٠ (مش ٨:٣٠)، زي ما اتعلمت في وحدة الوقت.`,
@@ -2244,23 +2244,23 @@ Bis morgen, Anna || أشوفك بكرة، آنا
 Frau: Hast du Geschwister? || الست: عندك إخوات؟
 Mann: Ja, zwei Brüder und eine Schwester. || الراجل: أيوه، أخين وأخت.
 ? Wie viele Brüder hat der Mann? || الراجل عنده كام أخ؟
-- einen
-- zwei *
-- drei
+- einen || واحد
+- zwei * || اتنين
+- drei || تلاتة
 
 Mann: Wo wohnen deine Eltern? In Hamburg? || الراجل: أهلك ساكنين فين؟ في هامبورج؟
 Frau: Nein, meine Eltern wohnen in München. Mein Bruder wohnt in Hamburg. || الست: لأ، أهلي ساكنين في ميونخ. أخويا ساكن في هامبورج.
 ? Wo wohnen die Eltern? || الأهل ساكنين فين؟
-- in Hamburg
-- in München *
-- in Berlin
+- in Hamburg || في هامبورج
+- in München * || في ميونخ
+- in Berlin || في برلين
 
 Frau: Ist Ihr Sohn schon in der Schule? || الست: ابن حضرتك في المدرسة خلاص؟
 Mann: Nein, er ist erst vier. Er geht in den Kindergarten. || الراجل: لأ، ده لسه عنده أربعة. بيروح الحضانة.
 ? Wo ist der Sohn am Vormittag? || الابن بيبقى فين الصبح؟
-- in der Schule
-- zu Hause
-- im Kindergarten *
+- in der Schule || في المدرسة
+- zu Hause || في البيت
+- im Kindergarten * || في الحضانة
 ~~~`,
               done: R`التلاتة صح بعد سمعتين بس`,
               sol: R`**الإجابات:** zwei، in München، im Kindergarten.

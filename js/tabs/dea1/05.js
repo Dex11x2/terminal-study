@@ -329,21 +329,21 @@ Wie viele Zimmer hat die Wohnung? || الشقة فيها كام أوضة؟
 ~~~hear
 f: Meine Wohnung hat zwei Zimmer, eine Küche und ein Bad. Sie ist im dritten Stock. || شقتي فيها أوضتين، ومطبخ، وحمام. وهي في الدور التالت.
 ? In welchem Stock ist die Wohnung? || الشقة في أنهي دور؟
-- im zweiten Stock
-- im dritten Stock *
-- im Erdgeschoss
+- im zweiten Stock || في الدور التاني
+- im dritten Stock * || في الدور التالت
+- im Erdgeschoss || في الدور الأرضي
 
 m: Die Wohnung ist schön und groß, aber leider ist sie sehr laut. || الشقة حلوة وكبيرة، بس للأسف فيها دوشة جدًا.
 ? Was ist nicht gut? || إيه اللي مش كويس؟
-- Die Wohnung ist klein.
-- Die Wohnung ist laut. *
-- Die Wohnung ist dunkel.
+- Die Wohnung ist klein. || الشقة صغيرة.
+- Die Wohnung ist laut. * || الشقة فيها دوشة.
+- Die Wohnung ist dunkel. || الشقة ضلمة.
 
 f: Wir haben keinen Garten, aber wir haben einen großen Balkon. || معندناش جنينة، بس عندنا بلكونة كبيرة.
 ? Was hat die Wohnung? || الشقة فيها إيه؟
-- einen Garten
-- einen Balkon *
-- einen Aufzug
+- einen Garten || جنينة
+- einen Balkon * || بلكونة
+- einen Aufzug || أسانسير
 ~~~
 
 ## إملا
@@ -607,21 +607,21 @@ Die Milch ist im Kühlschrank. || اللبن في التلاجة.
 ~~~hear
 f: Das Handy liegt nicht auf dem Tisch. Es liegt auf dem Sofa. || الموبايل مش على الترابيزة. هو على الكنبة.
 ? Wo ist das Handy? || الموبايل فين؟
-- auf dem Tisch
-- auf dem Sofa *
-- im Schrank
+- auf dem Tisch || على الترابيزة
+- auf dem Sofa * || على الكنبة
+- im Schrank || في الدولاب
 
 m: Die Küche ist unten, und das Bad ist oben neben dem Schlafzimmer. || المطبخ تحت، والحمام فوق جنب أوضة النوم.
 ? Wo ist das Bad? || الحمّام فين؟
-- unten
-- oben *
-- in der Küche
+- unten || تحت
+- oben * || فوق
+- in der Küche || في المطبخ
 
 f: Die Schlüssel sind nicht in meiner Tasche. Sind sie vielleicht in der Küche? || المفاتيح مش في شنطتي. يمكن في المطبخ؟
 ? Wo sucht die Frau jetzt? || الست هتدوّر فين دلوقتي؟
-- in der Tasche
-- im Auto
-- in der Küche *
+- in der Tasche || في الشنطة
+- im Auto || في العربية
+- in der Küche * || في المطبخ
 ~~~
 
 ## إملا
@@ -838,15 +838,15 @@ m: Die Kaltmiete ist fünfhundert Euro, und die Nebenkosten sind hundertzwanzig 
 
 f: Die Wohnung ist leider nicht mehr frei. Aber im Mai ist eine Wohnung im dritten Stock frei. || الشقة للأسف مبقتش فاضية. بس في مايو فيه شقة في الدور التالت هتفضى.
 ? Wann ist eine Wohnung frei? || إمتى فيه شقة فاضية؟
-- jetzt
-- im März
-- im Mai *
+- jetzt || دلوقتي
+- im März || في مارس
+- im Mai * || في مايو
 
 m: Sie können die Wohnung am Donnerstag um sechs Uhr sehen. Am Mittwoch kann ich leider nicht. || تقدر تشوف الشقة يوم الخميس الساعة ستة. يوم الأربع للأسف مش هقدر.
 ? Wann kann man die Wohnung sehen? || ممكن تتشاف إمتى؟
-- am Mittwoch
-- am Donnerstag *
-- am Dienstag
+- am Mittwoch || يوم الأربع
+- am Donnerstag * || يوم الخميس
+- am Dienstag || يوم التلات
 ~~~
 
 ## إملا
@@ -1064,21 +1064,21 @@ Wir ziehen im Mai um. || هننقل في مايو.
 ~~~hear
 m: Frau Lang, können Sie mir bitte helfen? Mein Paket ist sehr schwer. || يا مدام لانج، ممكن تساعديني لو سمحتي؟ الطرد بتاعي تقيل جدًا.
 ? Was möchte der Mann? || الراجل عايز إيه؟
-- Er möchte ein Paket kaufen.
-- Er möchte Hilfe. *
-- Er möchte umziehen.
+- Er möchte ein Paket kaufen. || عايز يشتري طرد.
+- Er möchte Hilfe. * || عايز مساعدة.
+- Er möchte umziehen. || عايز يعزّل.
 
 f: Am Montag ziehen wir aus. Unsere neue Wohnung ist in der Bergstraße. || يوم الإتنين هنعزّل (نسيب الشقة). شقتنا الجديدة في شارع بيرج.
 ? Was passiert am Montag? || إيه اللي هيحصل يوم الاتنين؟
-- Die Familie zieht ein.
-- Die Familie zieht aus. *
-- Die Familie macht eine Party.
+- Die Familie zieht ein. || العيلة هتسكن في الشقة (هتنقل فيها).
+- Die Familie zieht aus. * || العيلة هتسيب الشقة (هتعزّل).
+- Die Familie macht eine Party. || العيلة هتعمل حفلة.
 
 m: Ich bin nicht zu Hause. Kannst du bitte mein Paket annehmen? Danke dir! || أنا مش في البيت. ممكن تستلم الطرد بتاعي؟ متشكر!
 ? Was soll der Nachbar machen? || الجار المفروض يعمل إيه؟
-- das Paket annehmen *
-- die Tür öffnen
-- den Schlüssel bringen
+- das Paket annehmen * || يستلم الطرد
+- die Tür öffnen || يفتح الباب
+- den Schlüssel bringen || يجيب المفتاح
 ~~~
 
 ## إملا
@@ -1309,22 +1309,22 @@ Das Handy liegt unter dem Kissen. || الموبايل تحت المخدة.
 Mann: Wo ist meine Brille? || الراجل: نضارتي فين؟
 Frau: Sie liegt auf dem Schreibtisch, neben dem Computer. || الست: على المكتب، جنب الكمبيوتر.
 ? Wo ist die Brille? || النضارة فين؟
-- auf dem Schreibtisch *
-- im Schrank
-- neben dem Bett
+- auf dem Schreibtisch * || على المكتب
+- im Schrank || في الدولاب
+- neben dem Bett || جنب السرير
 
 Frau: Wohin stellen wir den Fernseher? || الست: هنحط التلفزيون فين؟
 Mann: In die Ecke, zwischen das Regal und das Fenster. || الراجل: في الركن، بين الرف والشباك. (wohin؟ ← in die / zwischen das: حركة لمكان)
 ? Wohin kommt der Fernseher? || التلفزيون هيروح فين؟
-- neben das Sofa
-- zwischen das Regal und das Fenster *
-- an die Wand im Flur
+- neben das Sofa || جنب الكنبة
+- zwischen das Regal und das Fenster * || بين الرف والشباك
+- an die Wand im Flur || على الحيطة اللي في الطرقة
 
 Mann: Ich lege die Schlüssel immer in die Schublade. Heute liegen sie aber auf dem Boden! || الراجل: أنا دايمًا بحط المفاتيح في الدرج. بس النهارده هي على الأرض!
 ? Wo sind die Schlüssel heute? || المفاتيح فين النهارده؟
-- in der Schublade
-- auf dem Boden *
-- an der Tür
+- in der Schublade || في الدرج
+- auf dem Boden * || على الأرض
+- an der Tür || عند الباب
 ~~~
 
 ## إملا
@@ -1551,21 +1551,21 @@ Du musst nicht kommen. || مش لازم تيجي.
 ~~~hear
 f: Im Hof dürfen die Kinder spielen, aber sie dürfen dort nicht Fußball spielen. || في الحوش الأطفال مسموحلهم يلعبوا، بس ممنوع يلعبوا كورة هناك.
 ? Was dürfen die Kinder im Hof nicht? || العيال ممنوع يعملوا إيه في الحوش؟
-- spielen
-- Fußball spielen *
-- laut sein
+- spielen || يلعبوا
+- Fußball spielen * || يلعبوا كورة
+- laut sein || يعملوا دوشة
 
 m: Sie müssen die Treppe nicht putzen. Das macht der Hausmeister. || حضرتك مش لازم تنضف السلم. ده شغل البوّاب.
 ? Wer putzt die Treppe? || مين بيمسح السلم؟
-- der Mann
-- die Nachbarin
-- der Hausmeister *
+- der Mann || الراجل
+- die Nachbarin || الجارة
+- der Hausmeister * || البوّاب
 
 f: Am Sonntag ist Ruhezeit. Da darf man keine Waschmaschine benutzen. || يوم الحد وقت هدوء. ساعتها ممنوع تشغّل الغسالة.
 ? Was ist am Sonntag verboten? || إيه الممنوع يوم الحد؟
-- Musik hören
-- waschen *
-- kochen
+- Musik hören || تسمع مزيكا
+- waschen * || تغسل هدوم
+- kochen || تطبخ
 ~~~
 
 ## إملا

@@ -321,21 +321,21 @@ Ich habe Durst. || أنا عطشان.
 ~~~hear
 f: Ich esse gern Obst, aber Fleisch esse ich nicht gern. || بحب آكل فاكهة، بس اللحمة مبحبش آكلها.
 ? Was isst sie nicht gern? || هي مبتحبش تاكل إيه؟
-- Obst
-- Fleisch *
-- Fisch
+- Obst || فاكهة
+- Fleisch * || لحمة
+- Fisch || سمك
 
 m: Ich trinke gern Kaffee. Aber am liebsten trinke ich Tee. || بحب أشرب قهوة. بس أكتر حاجة بحب أشربها الشاي.
 ? Was trinkt er am liebsten? || بيحب يشرب إيه أكتر حاجة؟
-- Tee *
-- Kaffee
-- Wasser
+- Tee * || شاي
+- Kaffee || قهوة
+- Wasser || مية
 
 f: Zum Frühstück esse ich ein Brötchen mit Butter und trinke Milch. || على الفطار باكل رغيف فينو بالزبدة وبشرب لبن.
 ? Was trinkt sie zum Frühstück? || بتشرب إيه على الفطار؟
-- Kaffee
-- Saft
-- Milch *
+- Kaffee || قهوة
+- Saft || عصير
+- Milch * || لبن
 ~~~
 
 ## إملا
@@ -576,21 +576,21 @@ Das ist alles, danke. || كده بس، شكرًا.
 ~~~hear
 m: Guten Tag! Ich möchte einen Tee und ein Stück Kuchen, bitte. || نهارك سعيد! عايز شاي وحتة كيكة لو سمحت.
 ? Was möchte er? || عايز إيه؟
-- Kaffee und Kuchen
-- Tee und Kuchen *
-- Tee und ein Brötchen
+- Kaffee und Kuchen || قهوة وكيك
+- Tee und Kuchen * || شاي وكيك
+- Tee und ein Brötchen || شاي ورغيف فينو
 
 f: Ich hätte gern drei Brötchen. Und einen Kaffee zum Mitnehmen. || عايزة ٣ أرغفة فينو. وقهوة تيك أواي. (Ich hätte gern: «عايز» بأدب، زي möchte)
 ? Wie viele Brötchen möchte sie? || عايزة كام عيش؟
-- zwei
-- drei *
-- vier
+- zwei || اتنين
+- drei * || تلاتة
+- vier || أربعة
 
 m: Für mich bitte ein Wasser. Nein, kein Wasser, einen Saft! || ليا أنا مية لو سمحت. لأ، مش مية، عصير!
 ? Was trinkt er? || هيشرب إيه؟
-- Wasser
-- Saft *
-- Kaffee
+- Wasser || مية
+- Saft * || عصير
+- Kaffee || قهوة
 ~~~
 
 ## إملا
@@ -661,9 +661,9 @@ Möchten Sie noch etwas?
 ~~~hear
 f: Was darf es sein? || أؤمر؟ (حرفيًا: إيه اللي ممكن يكون؟ البيّاع بيسأل عايز إيه)
 ? Was fragt die Verkäuferin? || البياعة بتسأل عن إيه؟
-- Was du möchtest *
-- Wie viel es kostet
-- Wo du wohnst
+- Was du möchtest * || إنت عايز إيه
+- Wie viel es kostet || بكام
+- Wo du wohnst || إنت ساكن فين
 ~~~`,
               done: R`٦ حاجات، وكل مذكر بـ [[einen]]، و [[möchte]] من غير t مع صاحبك، والسمع صح`,
               sol: R`**نسخة نموذجية:**
@@ -934,21 +934,21 @@ Es gibt keine Eier mehr. || البيض خلص.
 ~~~hear
 f: Brot haben wir leider nicht mehr. Aber wir haben noch Brötchen. || العيش للأسف خلص. بس لسه عندنا فينو.
 ? Was gibt es noch? || لسه فيه إيه؟
-- Brot
-- Brötchen *
-- Kuchen
+- Brot || عيش
+- Brötchen * || فينو
+- Kuchen || كيك
 
 m: Die Milch ist da hinten rechts, und die Eier sind links. || اللبن هناك ورا على اليمين، والبيض على الشمال.
 ? Wo ist die Milch? || اللبن فين؟
-- links
-- hinten rechts *
-- vorne rechts
+- links || شمال
+- hinten rechts * || ورا على اليمين
+- vorne rechts || قدام على اليمين
 
 f: Ich trinke keinen Kaffee. Ich trinke nur Tee. || مبشربش قهوة. بشرب شاي بس.
 ? Was trinkt die Frau? || الست بتشرب إيه؟
-- Kaffee
-- Kaffee und Tee
-- nur Tee *
+- Kaffee || قهوة
+- Kaffee und Tee || قهوة وشاي
+- nur Tee * || شاي بس
 ~~~
 
 ## إملا
@@ -1031,9 +1031,9 @@ Die Eier sind hier. Ich nehme sie.
 ~~~hear
 m: Tomaten gibt es heute leider nicht. Aber die Kartoffeln sind sehr gut. || الطماطم للأسف مش موجودة النهارده. بس البطاطس حلوة جدًا.
 ? Was gibt es heute nicht? || إيه اللي مش موجود النهارده؟
-- Kartoffeln
-- Tomaten *
-- Äpfel
+- Kartoffeln || بطاطس
+- Tomaten * || طماطم
+- Äpfel || تفاح
 ~~~`,
               done: R`٦ سطور فيهم [[Wo …?]] و [[kein]] و [[kein … mehr]] و [[den]] أو [[ihn]]، والسمع صح`,
               sol: R`**نسخة نموذجية:**
@@ -1291,9 +1291,9 @@ m: Die Bananen kosten heute nur ein Euro neunundzwanzig das Kilo. || الموز 
 
 f: Ich hätte gern ein halbes Kilo Käse und einen Liter Milch. || عايزة نص كيلو جبنة ولتر لبن.
 ? Wie viel Käse möchte sie? || عايزة جبنة قد إيه؟
-- 1 kg
-- 500 g *
-- 250 g
+- 1 kg || كيلو
+- 500 g * || نص كيلو
+- 250 g || ربع كيلو
 ~~~
 
 ## إملا
@@ -1531,20 +1531,20 @@ Getrennt, bitte. || كل واحد لوحده.
 ~~~hear
 m: Zusammen oder getrennt? || مع بعض ولا كل واحد لوحده؟ (سؤال الجرسون على الدفع)
 ? Was fragt der Kellner? || الجرسون بيسأل عن إيه؟
-- Wie man zahlt *
-- Was man trinkt
-- Wo man sitzt
+- Wie man zahlt * || هتدفعوا إزاي (مع بعض ولا لوحدكم)
+- Was man trinkt || هتشربوا إيه
+- Wo man sitzt || هتقعدوا فين
 
 f: Die Rechnung, bitte. Das Hähnchen und der Tee. Ach, und noch ein Wasser. || الحساب لو سمحت. الفراخ والشاي. آه، وكمان مية.
 ? Was bezahlt die Frau? || الست بتدفع إيه؟
-- Hähnchen und Tee
-- Hähnchen, Tee und Wasser *
-- Hähnchen und Wasser
+- Hähnchen und Tee || فراخ وشاي
+- Hähnchen, Tee und Wasser * || فراخ وشاي ومية
+- Hähnchen und Wasser || فراخ ومية
 
 m: Das macht elf Euro vierzig. Zwölf, bitte. Stimmt so. || الحساب ١١٫٤٠ يورو. خلّيها ١٢. خلي الباقي. (Stimmt so: الباقي ليك، يعني بقشيش)
 ? Wie viel Trinkgeld gibt der Mann? || الراجل بيدّي بقشيش قد إيه؟
-- 40 Cent
-- 60 Cent *
+- 40 Cent || ٤٠ سنت
+- 60 Cent * || ٦٠ سنت
 - 1,40 €
 ~~~
 
@@ -1617,9 +1617,9 @@ Und noch einen Salat, bitte.
 ~~~hear
 f: Entschuldigung, die Suppe ist leider kalt. || لو سمحت، الشوربة للأسف باردة.
 ? Was ist das Problem? || المشكلة إيه؟
-- Die Suppe ist kalt. *
-- Die Suppe ist teuer.
-- Es gibt keine Suppe.
+- Die Suppe ist kalt. * || الشوربة باردة.
+- Die Suppe ist teuer. || الشوربة غالية.
+- Es gibt keine Suppe. || مفيش شوربة.
 ~~~`,
               done: R`٤ سطور، فيهم [[Entschuldigung]] و [[leider]] و [[kalt]]، والجرسون بيعتذر، والسمع صح`,
               sol: R`**نسخة نموذجية:**
