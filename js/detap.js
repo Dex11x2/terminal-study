@@ -262,7 +262,7 @@ München | - | ميونخ
 Seite | - | الصفحة: auf Seite 34 = في صفحة ٣٤
 wegen | - | بسبب
 Koch | - | الطباخ (كاسم). والفعل kochen = يطبخ
-Halt | - | قِف! (أو محطة)
+Halt | - | قِف! / وقفة
 Café Caf | - | الكافيه
 online | - | أونلاين
 lieb | - | عزيز / لطيف
@@ -305,7 +305,7 @@ const DE_NUM = (() => {
   m.set('hundert', 100); m.set('einhundert', 100); m.set('tausend', 1000); m.set('ein', 1);
   return m;
 })();
-const DE_ORD = {erste: 1, dritte: 3, siebte: 7, achte: 8};
+const DE_ORD = {erste: 1, dritte: 3, sechste: 6, siebte: 7, achte: 8};
 /* names in the course: a person, or a place (city, country, street); «Frau Klein»: after a title a word is a name, not «klein» */
 const DE_PEOPLE = new Set('Karim Mona Ali Omar Lea Hassan Weber Sara Jonas Lina Khalil Paul Becker Mia Nora Berger Wagner Adam Nadia Anna Lisa Fatma Sami Tarek Yusuf Krüger Said Adel Tim Eva Maria Thomas Sandra Max Jan Petra Schmidt Schulz Busch Wolf Lang Klein Amira Salah Salma Hana Julia Lena Leon Tom Emma Ben Laura Felix Sophie Mustafa Layla Noor Nour Amir Saad Badawi Haddad Özdemir Yilmaz Bello Jens Krug Mansour Nasser'.split(' '));
 const DE_PLACES = new Set('Berlin Bonn Hamburg Köln München Wien Kairo Alexandria Spanien Türkei Schweiz Österreich Syrien Irak Sudan Marokko England Frankreich Italien Europa Frankfurt Bremen Hannover Koblenz Lübeck Mannheim Dresden Leipzig Stuttgart Potsdam Salzburg Innsbruck Graz Zürich Mallorca Rhein Elbe Ostsee'.split(' '));
@@ -344,12 +344,12 @@ function deIndex(tab){
 /* a token → {word, base, ar, card?, how} or null. initial: the token starts its sentence (so its capital says nothing) */
 function deResolve(tab, tok, initial, prev){
   const ix = deIndex(tab), lo = tok.toLowerCase(), cap = tok !== lo;
-  const name = n => DE_PLACES.has(n) ? 'اسم مكان (مدينة أو بلد أو شارع)' : 'اسم شخص';
+  const name = n => DE_PLACES.has(n) ? 'اسم مكان (مدينة أو بلد أو نهر أو بحر)' : 'اسم شخص';
   if (cap && !initial && DE_TITLES.has(prev || '')) return {word: tok, base: tok, ar: name(tok), how: 'name'};
-  if (DE_PEOPLE.has(tok) || DE_PLACES.has(tok)) return {word: tok, base: tok, ar: name(tok), how: 'name'};
   if (/s$/.test(tok) && DE_PEOPLE.has(tok.slice(0, -1))) return {word: tok, base: tok.slice(0, -1), ar: 'بتاع '+tok.slice(0, -1)+' (اسم + s = بتاعه): Karims Auto = عربية كريم', how: 'name'};
   const card = c => ({word: tok, base: c.w, ar: c.ar, card: c, how: 'card'});
   if (ix.exact.has(tok)) return card(ix.exact.get(tok));
+  if (DE_PEOPLE.has(tok) || DE_PLACES.has(tok)) return {word: tok, base: tok, ar: name(tok), how: 'name'};
   if (DE_FIX.has(tok)) return {word: tok, ...DE_FIX.get(tok), how: 'fix'};
   if (initial && cap){
     if (ix.exact.has(lo)) return card(ix.exact.get(lo));
