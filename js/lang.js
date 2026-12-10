@@ -148,7 +148,7 @@ function langFence(kind, lines, head){
           q.opts.map(o => '<button type="button" class="hq-o" dir="ltr" lang="de" data-ok="'+(o.ok ? 1 : 0)+'">'+esc(o.t)+'</button>').join('')+'<span class="hq-r" role="status"></span></div>';
       }).join('');
       return '<li class="hear">'+b.say.map(x => sayBtns(x.de, x.voice)).join('')+' <span class="de-note">اسمع (مرتين لو عايز)، وبعدين جاوب</span>'+qs+
-        '<details class="hear-t"><summary>اظهر النص</summary><div dir="ltr" lang="de">'+b.say.map(x => '<p>'+(x.who ? '<b>'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+esc(x.de)+'</p>').join('')+'</div></details></li>';
+        '<details class="hear-t"><summary>اظهر النص</summary><div dir="ltr" lang="de">'+b.say.map(x => '<p>'+(x.who ? '<b>'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+esc(x.de)+(x.ar ? '<span class="hear-ar" dir="rtl" lang="ar">'+fmt(x.ar)+'</span>' : '')+'</p>').join('')+'</div></details></li>';
     });
     return box('de-hear', deTitle(head) || 'اسمع وجاوب', '<ol class="hear-l">'+items.join('')+'</ol>');
   }

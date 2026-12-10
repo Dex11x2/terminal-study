@@ -581,7 +581,7 @@ die Übung, die Übungen | التمرين | Machen Sie bitte Übung fünf. | ل�
 üben | يتمرّن | Ich übe jeden Tag zehn Minuten. | بتمرّن كل يوم عشر دقايق.
 der Tipp, die Tipps | النصيحة | Haben Sie einen Tipp für mich? | عندك نصيحة ليا؟
 der Unterricht | الحصة، الدراسة | Der Unterricht beginnt um neun. | الحصة بتبدأ الساعة تسعة.
-ausfallen | يتلغي | Am Montag fällt der Kurs aus. | يوم الإتنين الكورس اتلغى.
+ausfallen | يتلغي | Am Montag fällt der Kurs aus. | يوم الإتنين مفيش كورس (الكورس هيتلغي).
 der Raum, die Räume | الأوضة، القاعة | Der Kurs ist in Raum 204. | الكورس في قاعة ٢٠٤.
 das Ergebnis, die Ergebnisse | النتيجة | Das Ergebnis kommt per Post. | النتيجة هتيجي بالبوستة.
 übersetzen | يترجم | Meine Tochter übersetzt für mich. | بنتي بتترجملي.

@@ -172,7 +172,7 @@ for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
     const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let inW = false;
     L.forEach((l, i) => {
       if (/^~~~words/.test(l)) { inW = true; return; }
-      if (inW && /^~~~\s*$/.test(l)) { inW = false; return; }
+      if (inW && /^~~~(?![A-Za-z])/.test(l)) { inW = false; return; }
       if (inW && l.trim() && l.split(' | ').length < 4) err(`js/tabs/${dir}/${f}:${i + 1}`, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
     });
   }

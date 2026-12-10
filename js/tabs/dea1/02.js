@@ -22,9 +22,9 @@ MORE("dea1", [
 | [[Sonntag]] | [[Familie anrufen]] | [[am Abend]] |
 
 ~~~de
-Am Montag habe ich um neun Uhr Deutschkurs.
-Am Dienstag arbeite ich von acht bis vier.
-Am Sonntag rufe ich am Abend meine Familie an.
+Am Montag habe ich um neun Uhr Deutschkurs. || يوم الإتنين عندي كورس ألماني الساعة تسعة.
+Am Dienstag arbeite ich von acht bis vier. || يوم التلات بشتغل من تمانية لأربعة.
+Am Sonntag rufe ich am Abend meine Familie an. || يوم الحد بالليل بكلّم عيلتي.
 ~~~
 
 **ليه كده:** اليوم بـ [[am]]، والساعة بـ [[um]]، والمدة [[von … bis]]. ولما الجملة بتبدأ بـ [[Am Montag]] الفعل بييجي على طول بعدها. و [[anrufen]] فعل بيتقسم: [[rufe … an]].` },
@@ -40,10 +40,10 @@ So      geschlossen
 ~~~
 
 ~~~de
-Die Bäckerei ist von Montag bis Freitag geöffnet.
-Sie öffnet um halb sieben.
-Am Samstag ist sie von sieben bis dreizehn Uhr geöffnet.
-Am Sonntag ist sie geschlossen.
+Die Bäckerei ist von Montag bis Freitag geöffnet. || المخبز مفتوح من الإتنين للجمعة.
+Sie öffnet um halb sieben. || بيفتح الساعة ستة ونص.
+Am Samstag ist sie von sieben bis dreizehn Uhr geöffnet. || يوم السبت مفتوح من سبعة لواحدة الضهر.
+Am Sonntag ist sie geschlossen. || يوم الحد مقفول.
 ~~~
 
 **ليه كده:** في اليافطات الأيام مختصرة ([[Mo]] و [[Di]] و [[Mi]] و [[Do]] و [[Fr]] و [[Sa]] و [[So]]) والساعة بالشكل الرسمي (٢٤ ساعة). ولما تقولها بالكلام: [[von Montag bis Freitag]]. و [[Öffnungszeiten]] كلمة مركّبة من [[öffnen]] و [[Zeit]]، وهتشوفها على أي باب.` },
@@ -89,10 +89,10 @@ Salma: Super, bis Sonntag! || تمام، أشوفك الحد!
 **نموذج لرسالة ١٠ من ١٠** (المهمة في درس الامتحان):
 
 ~~~de
-Liebe Frau Schmidt,
-leider kann ich am Montag nicht zum Kurs kommen. Ich habe einen Termin beim Arzt. Kann ich am Mittwoch kommen? Und was sind die Hausaufgaben?
-Viele Grüße
-Ahmed
+Liebe Frau Schmidt, || عزيزتي مدام شميت،
+leider kann ich am Montag nicht zum Kurs kommen. Ich habe einen Termin beim Arzt. Kann ich am Mittwoch kommen? Und was sind die Hausaufgaben? || للأسف مش هقدر آجي الكورس يوم الإتنين. عندي ميعاد عند الدكتور. ينفع آجي يوم الأربع؟ والواجب إيه؟
+Viele Grüße || مع تحياتي
+Ahmed || أحمد
 ~~~
 
 **ليه ١٠:** النقط التلاتة موجودة (مش هيقدر ييجي، والسبب، والسؤال عن ميعاد تاني أو الواجب حسب المطلوب)، وفيه [[Liebe Frau Schmidt]] و [[Viele Grüße]]. و [[kann]] من [[können]] اللي ليه وحدة بعدين: هنا جملة جاهزة.` },
@@ -172,11 +172,11 @@ Um wie viel Uhr? || الساعة كام (الحاجة هتحصل)؟
 - الشكل العادي ١٢ ساعة: الساعة ٢٠:٣٠ في الكلام [[halb neun]] (والموقف بيقول الصبح ولا بالليل).
 
 ~~~de اسمع
-Es ist fünf nach acht.
-Es ist Viertel nach acht.
-Es ist halb neun.
-Es ist Viertel vor neun.
-Es ist zehn vor neun.
+Es ist fünf nach acht. || الساعة تمانية وخمسة.
+Es ist Viertel nach acht. || الساعة تمانية وربع.
+Es ist halb neun. || الساعة تمانية ونص. (حرفيًا: نص تسعة)
+Es ist Viertel vor neun. || الساعة تسعة إلا ربع.
+Es ist zehn vor neun. || الساعة تسعة إلا عشرة.
 ~~~
 
 ## كلام زيادة
@@ -233,19 +233,19 @@ Der Kurs dauert zwei Stunden. || الكورس مدته ساعتين.
 ## سمع: الساعة كام؟
 
 ~~~hear
-f: Es ist halb sieben.
+f: Es ist halb sieben. || الساعة ستة ونص. (حرفيًا: نص سبعة)
 ? Wie spät ist es? || الساعة كام؟
 - 7:30
 - 6:30 *
 - 6:00
 
-m: Es ist Viertel vor elf.
-? Wie spät ist es?
+m: Es ist Viertel vor elf. || الساعة حداشر إلا ربع.
+? Wie spät ist es? || الساعة كام؟
 - 10:45 *
 - 11:15
 - 10:15
 
-f: Der Zug kommt um vierzehn Uhr zwanzig.
+f: Der Zug kommt um vierzehn Uhr zwanzig. || القطر جاي الساعة ٢:٢٠ الضهر (١٤:٢٠).
 ? Wann kommt der Zug? || القطر جاي إمتى؟
 - 14:02
 - 4:20
@@ -311,13 +311,13 @@ Wie viel Uhr ist es?
             { lvl: 'تحدي', t: R`**سمع أصعب:** اسمع الجمل دي من غير ما تقرا النص (افتح «اظهر النص» بعد ما تخلص)، واكتب الوقت بالأرقام.
 
 ~~~hear
-m: Wir treffen uns um fünf vor halb acht.
+m: Wir treffen uns um fünf vor halb acht. || هنتقابل الساعة سبعة وخمسة وعشرين. (حرفيًا: خمسة قبل نص تمانية)
 ? Wann treffen sie sich? || هيتقابلوا إمتى؟
 - 7:25 *
 - 8:25
 - 7:35
 
-f: Die Apotheke schließt um zwanzig Uhr.
+f: Die Apotheke schließt um zwanzig Uhr. || الصيدلية بتقفل الساعة ٨ بالليل (٢٠:٠٠).
 ? Wann schließt die Apotheke? || الصيدلية بتقفل إمتى؟
 - 2 Uhr
 - 20 Uhr *
@@ -398,6 +398,24 @@ Freitag, Samstag, Sonntag || الجمعة، السبت، الحد
 
 [[am]] أصلها [[an dem]] (حالة Dativ، وهتتشرح في وحدتها). دلوقتي احفظ: يوم أو جزء من اليوم ← [[am]].
 
+## الكلمات الملزوقة: am و im و zum و ins …
+
+[[am]] مش لوحدها: الألماني بيلزق حروف جر صغيرة في أداة التعريف اللي بعدها، زي ما إحنا بنقول «عالبيت» بدل «على البيت». هتقابلهم من الوحدة دي، فاعرفهم من دلوقتي:
+
+| الملزوقة = أصلها | معناها، ومثال |
+|---|---|
+| [[am]] = [[an dem]] | في (يوم، وقت): [[am Montag]] |
+| [[im]] = [[in dem]] | في: [[im Sommer]]، [[im Kino]] |
+| [[ins]] = [[in das]] | لـ (رايح): [[ins Kino]] |
+| [[zum]] = [[zu dem]] | لـ، عند (رايح): [[zum Arzt]] |
+| [[zur]] = [[zu der]] | لـ (رايح): [[zur Arbeit]] |
+| [[beim]] = [[bei dem]] | عند: [[beim Arzt]] |
+| [[vom]] = [[von dem]] | من: [[vom Bruder]] |
+
+- **ليه بتتغير:** [[dem]] و [[der]] و [[das]] هنا أشكال تانية للأداة بعد حرف الجر (حالة Dativ و Akkusativ). القاعدة الكاملة في وحداتها، **دلوقتي بس اعرف تقراها**: لو شفت [[zum]] اقراها «لـ الـ».
+- [[zur]] مع المؤنث ([[die Arbeit]])، و [[zum]] مع المذكر والمحايد ([[der Kurs]]، [[das Kino]]).
+- الأشكال الكاملة ([[in dem Kino]]) صح برضه، بس نادرًا ما بتتقال. الملزوق هو العادي في الكلام والكتابة.
+
 ## النهارده وبكرة وامبارح
 
 ~~~de
@@ -462,13 +480,13 @@ Morgen früh habe ich einen Termin. || بكرة الصبح عندي ميعاد.
 ## سمع
 
 ~~~hear
-f: Der Kurs ist am Dienstag und am Donnerstag von sechs bis acht.
+f: Der Kurs ist am Dienstag und am Donnerstag von sechs bis acht. || الكورس يوم التلات ويوم الخميس من ستة لتمانية.
 ? Wann ist der Kurs? || الكورس إمتى؟
 - Dienstag und Donnerstag *
 - Dienstag und Mittwoch
 - Montag und Donnerstag
 
-m: Die Bibliothek ist ab Montag bis zwanzig Uhr geöffnet.
+m: Die Bibliothek ist ab Montag bis zwanzig Uhr geöffnet. || المكتبة من يوم الإتنين هتبقى مفتوحة لحد ٨ بالليل.
 ? Was ist ab Montag? || إيه اللي هيحصل من الإتنين؟
 - Die Bibliothek ist geschlossen.
 - Die Bibliothek ist bis 20 Uhr offen. *
@@ -682,13 +700,13 @@ Ich bin neunzehnhundertachtundneunzig geboren. || أنا مولود سنة ١٩�
 ## سمع
 
 ~~~hear
-f: Ich habe am dritten Oktober Geburtstag.
+f: Ich habe am dritten Oktober Geburtstag. || عيد ميلادي يوم ٣ أكتوبر.
 ? Wann hat sie Geburtstag? || عيد ميلادها إمتى؟
 - 3.10. *
 - 13.10.
 - 3.8.
 
-m: Der Deutschkurs beginnt am ersten September.
+m: Der Deutschkurs beginnt am ersten September. || كورس الألماني بيبدأ يوم ١ سبتمبر.
 ? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
 - 1. Oktober
 - 1. September *
@@ -868,7 +886,7 @@ Wann stehst du auf? || بتصحى إمتى؟
 ## سمع
 
 ~~~hear Tim=m
-Tim: Ich stehe um halb sieben auf. Dann frühstücke ich. Um acht fängt meine Arbeit an.
+Tim: Ich stehe um halb sieben auf. Dann frühstücke ich. Um acht fängt meine Arbeit an. || بصحى الساعة ستة ونص. وبعدين بفطر. الساعة تمانية شغلي بيبدأ.
 ? Wann fängt Tims Arbeit an? || شغل تيم بيبدأ إمتى؟
 - 6:30
 - 7:00
@@ -1093,7 +1111,7 @@ Gestern war ich krank. || امبارح كنت عيان.
 ## سمع
 
 ~~~hear
-f: Hallo Karim, hier ist Mona. Hast du am Freitag Zeit? Wir gehen um sieben ins Kino. Kommst du mit?
+f: Hallo Karim, hier ist Mona. Hast du am Freitag Zeit? Wir gehen um sieben ins Kino. Kommst du mit? || ألو يا كريم، أنا منى. فاضي يوم الجمعة؟ إحنا رايحين السينما الساعة سبعة. جاي معانا؟
 ? Was möchte Mona? || منى عايزة إيه؟
 - Sie möchte mit Karim ins Kino gehen. *
 - Sie möchte Karim am Samstag treffen.
@@ -1192,31 +1210,31 @@ Haben Sie am Freitag einen Termin frei?
 اسمع كل رسالة مرتين، وجاوب، ومتفتحش النص غير بعد ما تخلص الخمسة.
 
 ~~~hear
-f: Hallo Herr Ali, hier ist die Praxis Dr. Berger. Ihr Termin am Montag geht leider nicht. Können Sie am Dienstag um zehn Uhr kommen? Bitte rufen Sie uns an. Danke!
+f: Hallo Herr Ali, hier ist die Praxis Dr. Berger. Ihr Termin am Montag geht leider nicht. Können Sie am Dienstag um zehn Uhr kommen? Bitte rufen Sie uns an. Danke! || ألو يا أستاذ علي، معاك عيادة دكتور برجر. ميعاد حضرتك يوم الإتنين للأسف مش هينفع. ممكن حضرتك تيجي يوم التلات الساعة عشرة؟ لو سمحت كلّمنا. شكرًا!
 ? Wann ist der neue Termin? || الميعاد الجديد إمتى؟
 - Montag um zehn
 - Dienstag um zehn *
 - Dienstag um elf
 
-m: Hallo Lisa, hier ist Paul. Wir treffen uns heute nicht um sieben, sondern um halb acht. Bis später!
+m: Hallo Lisa, hier ist Paul. Wir treffen uns heute nicht um sieben, sondern um halb acht. Bis später! || ألو يا ليزا، أنا باول. مش هنتقابل النهارده الساعة سبعة، لأ الساعة سبعة ونص. أشوفك بعدين!
 ? Wann treffen sie sich? || هيتقابلوا إمتى؟
 - 7:00
 - 7:30 *
 - 8:30
 
-f: Guten Tag, hier ist die Sprachschule Sonne. Der Deutschkurs beginnt nicht am ersten, sondern am achten September. Vielen Dank!
+f: Guten Tag, hier ist die Sprachschule Sonne. Der Deutschkurs beginnt nicht am ersten, sondern am achten September. Vielen Dank! || نهارك سعيد، معاك مدرسة اللغات «زونه». كورس الألماني مش هيبدأ يوم ١، هيبدأ يوم ٨ سبتمبر. شكرًا جدًا!
 ? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
 - am 1. September
 - am 8. September *
 - am 8. Oktober
 
-m: Hallo Mama, ich bin es, Yusuf. Ich komme heute später nach Hause. Mein Kurs ist bis acht Uhr. Tschüss!
+m: Hallo Mama, ich bin es, Yusuf. Ich komme heute später nach Hause. Mein Kurs ist bis acht Uhr. Tschüss! || ألو يا ماما، ده أنا يوسف. هرجع البيت متأخر النهارده. الكورس بتاعي لحد الساعة تمانية. باي!
 ? Warum kommt Yusuf später? || يوسف هيتأخر ليه؟
 - Er hat Kurs bis acht. *
 - Er arbeitet bis acht.
 - Er ist krank.
 
-f: Hallo, hier ist Anna. Ich habe am Samstag Geburtstag! Die Party ist um acht Uhr bei mir. Kommst du?
+f: Hallo, hier ist Anna. Ich habe am Samstag Geburtstag! Die Party ist um acht Uhr bei mir. Kommst du? || ألو، أنا آنّا. عيد ميلادي يوم السبت! الحفلة الساعة تمانية عندي. جاية؟
 ? Was ist am Samstag? || إيه اللي يوم السبت؟
 - Annas Kurs
 - Annas Party *
@@ -1245,10 +1263,10 @@ f: Hallo, hier ist Anna. Ich habe am Samstag Geburtstag! Die Party ist um acht U
 **١٠ من ١٠:**
 
 ~~~de
-Liebe Frau Schmidt,
-leider kann ich am Montag nicht zum Kurs kommen. Ich bin krank. Was sind die Hausaufgaben?
-Viele Grüße
-Ahmed
+Liebe Frau Schmidt, || عزيزتي مدام شميت،
+leider kann ich am Montag nicht zum Kurs kommen. Ich bin krank. Was sind die Hausaufgaben? || للأسف مش هقدر آجي الكورس يوم الإتنين. أنا عيان. الواجب إيه؟
+Viele Grüße || مع تحياتي
+Ahmed || أحمد
 ~~~
 
 التلات نقط كاملة ومفهومة، والتحية والختام موجودين.
@@ -1310,7 +1328,7 @@ Karim
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Hallo Omar, hier ist Dana. Wir treffen uns morgen nicht um sechs, sondern um sieben. Ich habe bis halb sieben Kurs. Bis morgen!
+Hallo Omar, hier ist Dana. Wir treffen uns morgen nicht um sechs, sondern um sieben. Ich habe bis halb sieben Kurs. Bis morgen! || ألو يا عمر، أنا دانا. مش هنتقابل بكرة الساعة ستة، لأ الساعة سبعة. عندي كورس لحد ستة ونص. أشوفك بكرة!
 ~~~
 
 **السؤال:** [[Wann treffen sie sich?]] ← (أ) ٦:٠٠ (الفخ) (ب) ٧:٠٠ ✓ (ج) ٦:٣٠ (فخ تاني من [[halb sieben]]).

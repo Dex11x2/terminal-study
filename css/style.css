@@ -1803,3 +1803,8 @@ body:not(.home) .hero .topline{display:none}
 .de-wxa{grid-column:-2/-1;font-size:14px;color:var(--muted);line-height:1.6}
 @media (max-width:640px){.de-wxa{grid-column:auto;padding-inline-start:4.6em}}
 :is(.lp-step,.cmd,.projbox) .de-wxa{margin-top:-4px;padding-inline-start:0;text-align:center;font-size:14px;color:var(--lp-mut)}
+/* listening transcript: the Arabic under each German line (closed until «اظهر النص») */
+.hear-t .hear-ar{display:block;margin-top:2px;font-size:14px;color:var(--muted);text-align:right}
+/* lesson tables fit the phone: the global table{min-width:760px} is for the wide command table, and inside a lesson it hid every column after the first behind a sideways scroll (measured: a 2-column table was 760px in a 293px box). Tables with 4+ columns keep a floor and scroll. */
+:is(.lp-step,.cmd,.projbox,.teach) .tbl table{min-width:0}
+:is(.lp-step,.cmd,.projbox,.teach) .tbl table:has(tr > :nth-child(4)){min-width:560px}

@@ -339,17 +339,17 @@ Gut, danke. Und Ihnen? || (٤) الممتحن بـ Sie، فالرد Ihnen
               sol: R`**نسخة نموذجية:**
 
 ~~~de Bankangestellte=f Omar=m في البنك، الساعة ١٠ الصبح
-Omar: Guten Morgen!
-Bankangestellte: Guten Morgen! Wie geht es Ihnen?
-Omar: Danke, sehr gut. Und Ihnen?
-Bankangestellte: Gut, danke.
+Omar: Guten Morgen! || صباح الخير!
+Bankangestellte: Guten Morgen! Wie geht es Ihnen? || صباح النور! حضرتك عامل إيه؟
+Omar: Danke, sehr gut. Und Ihnen? || كويس جدًا، شكرًا. وحضرتك؟
+Bankangestellte: Gut, danke. || كويس، شكرًا.
 ~~~
 
 ~~~de Lea=f Omar=m مع صاحبتك بالليل
-Lea: Hallo, Omar! Wie geht's?
-Omar: Hallo, Lea! Es geht. Und dir?
-Lea: Super! Tschüss, bis morgen!
-Omar: Tschüss!
+Lea: Hallo, Omar! Wie geht's? || أهلًا يا عمر! عامل إيه؟
+Omar: Hallo, Lea! Es geht. Und dir? || أهلًا يا ليا! ماشي الحال. وإنتي؟
+Lea: Super! Tschüss, bis morgen! || تمام جدًا! باي، أشوفك بكرة!
+Omar: Tschüss! || باي!
 ~~~
 
 **ليه:** الحوار الأول كله «حضرتك» ([[Ihnen]])، والتاني «إنت» ([[dir]]). والتحية في الاتنين حسب الوقت: [[Guten Morgen]] الصبح، و [[Hallo]] مع الصاحب في أي وقت.` },
@@ -447,8 +447,8 @@ was | إيه (لغير العاقل) | Was ist das? | إيه ده؟
 | [[sie]] / [[Sie]] | هم / حضرتك (وحضراتكم) | [[heißen]] | [[sind]] |
 
 ~~~de sein: ركّز في النطق
-ich bin, du bist, er ist, sie ist
-wir sind, ihr seid, sie sind, Sie sind
+ich bin, du bist, er ist, sie ist || أنا أكون، إنت تكون، هو يكون، هي تكون
+wir sind, ihr seid, sie sind, Sie sind || إحنا نكون، إنتو تكونوا، هما يكونوا، حضرتك تكون
 ~~~
 
 - [[du heißt]] مش [[du heißst]]: الفعل جذره بيخلص بـ [[ß]] (صوت س)، ونهاية [[du]] هي [[-st]]، فالـ s بتاعة النهاية بتختفي.
@@ -483,8 +483,8 @@ Tarek: Gern! Ich bin Tarek. || بكل سرور! أنا طارق.
 - [[ch]] في [[ich]] و [[mich]] صوت خفيف بين «ش» و «خ» (زي ما تقول «هيه» بنَفَس قوي). مش «إخ» ومش «إش».
 
 ~~~de اسمع الفرق
-heißen, Sie, wie, mein, Name
-ich, mich, Ihr Lehrer
+heißen, Sie, wie, mein, Name || اسمه (يكون اسمه)، حضرتك، إزاي، بتاعي، الاسم
+ich, mich, Ihr Lehrer || أنا، نفسي (أو: أنا كمفعول)، المدرّس بتاع حضرتك
 ~~~
 
 ## قول بصوتك
@@ -792,7 +792,7 @@ U, zwei N, A
               sol: R`**نموذج لاسم [[Farouk]]:**
 
 ~~~de
-F wie Frankfurt, A wie Aachen, R wie Rostock, O wie Offenbach, U wie Unna, K wie Köln.
+F wie Frankfurt, A wie Aachen, R wie Rostock, O wie Offenbach, U wie Unna, K wie Köln. || F زي فرانكفورت، A زي آخن، R زي روستوك، O زي أوفنباخ، U زي أونا، K زي كولونيا. (بتتهجّى اسمك بأسامي مدن عشان الحرف يبان في التليفون)
 ~~~
 
 **ليه:** دول كلهم من جدول DIN 5009 الجديد (المدن). أي كلمة بتبدأ بالحرف بتنفع في الحقيقة، بس المدن دي اللي الموظفين متعودين عليها. ولو اسمك فيه [[ou]]، ده حرفين: [[O wie …, U wie …]].` },
@@ -943,22 +943,22 @@ Ich verstehe die Information. || فاهم المعلومة.
 ## سمع: أنهي كلمة؟
 
 ~~~hear
-m: Die Miete ist hoch.
+m: Die Miete ist hoch. || الإيجار عالي.
 ? Was hörst du? || سمعت إيه؟
 - Mitte
 - Miete *
 
-f: Ich gehe heute in die Kirche.
+f: Ich gehe heute in die Kirche. || أنا رايحة الكنيسة النهارده.
 ? Was hörst du? || سمعت إيه؟
 - Kirche *
 - Kirsche
 
-m: Das ist die Stadt Berlin.
+m: Das ist die Stadt Berlin. || دي مدينة برلين.
 ? Was hörst du? || سمعت إيه؟
 - Stadt *
 - Staat
 
-f: Wir fahren nach Wien.
+f: Wir fahren nach Wien. || إحنا مسافرين ڤيينا.
 ? Was hörst du? || سمعت إيه؟
 - Wein
 - Wien *
@@ -1146,8 +1146,8 @@ was für ein | إيه نوع… | Was für ein Film ist das? | ده فيلم م�
 [[sprechen]] عادي في كل حاجة، **إلا** [[du]] و [[er/sie/es]]: الـ [[e]] بتبقى [[i]].
 
 ~~~de sprechen
-ich spreche, du sprichst, er spricht
-wir sprechen, ihr sprecht, sie sprechen
+ich spreche, du sprichst, er spricht || أنا بتكلم، إنت بتتكلم، هو بيتكلم
+wir sprechen, ihr sprecht, sie sprechen || إحنا بنتكلم، إنتو بتتكلموا، هما بيتكلموا
 ~~~
 
 أفعال تانية بتعمل كده هتقابلها ([[essen]] ← [[du isst]]، و [[geben]] ← [[du gibst]]). القاموس بيقولك: DWDS و Wiktionary بيكتبوا شكل [[er]] جنب الفعل.
@@ -1185,6 +1185,8 @@ aus dem Irak, im Irak || العراق
 aus dem Sudan, im Sudan || السودان
 aus den USA, in den USA || أمريكا
 ~~~
+
+[[im]] هنا هي [[in dem]] ملزوقين في كلمة واحدة («في الـ»). الألماني بيلزق حرف الجر الصغير في الأداة كتير، وجدول الكلمات دي كلها في درس «Am Montag um acht».
 
 ## مقارنة بالعربي والإنجليزي
 
@@ -1331,15 +1333,15 @@ Nadia: Null, eins, fünf, sieben, zwei, acht, vier, sechs, eins, drei, null. || 
 ## ٠ لـ ١٢: بتتحفظ
 
 ~~~de 0–12
-null, eins, zwei, drei, vier, fünf, sechs
-sieben, acht, neun, zehn, elf, zwölf
+null, eins, zwei, drei, vier, fünf, sechs || ٠، ١، ٢، ٣، ٤، ٥، ٦
+sieben, acht, neun, zehn, elf, zwölf || ٧، ٨، ٩، ١٠، ١١، ١٢
 ~~~
 
 ## ١٣ لـ ١٩: الرقم + zehn
 
 ~~~de 13–19
-dreizehn, vierzehn, fünfzehn, sechzehn
-siebzehn, achtzehn, neunzehn
+dreizehn, vierzehn, fünfzehn, sechzehn || ١٣، ١٤، ١٥، ١٦
+siebzehn, achtzehn, neunzehn || ١٧، ١٨، ١٩
 ~~~
 
 ⚠ اتنين شاذين: [[sechzehn]] (مش [[sechszehn]]: الـ [[s]] بتقع) و [[siebzehn]] (مش [[siebenzehn]]: [[en]] بتقع).
@@ -1347,8 +1349,8 @@ siebzehn, achtzehn, neunzehn
 ## العشرات: -zig
 
 ~~~de العشرات
-zwanzig, dreißig, vierzig, fünfzig
-sechzig, siebzig, achtzig, neunzig, hundert
+zwanzig, dreißig, vierzig, fünfzig || ٢٠، ٣٠، ٤٠، ٥٠
+sechzig, siebzig, achtzig, neunzig, hundert || ٦٠، ٧٠، ٨٠، ٩٠، ١٠٠
 ~~~
 
 ⚠ [[zwanzig]] (مش [[zweizig]])، و [[dreißig]] بـ [[ß]] (مش [[-zig]])، و [[sechzig]] و [[siebzig]] بيقعوا حروف زي ١٦ و ١٧.
@@ -1491,8 +1493,8 @@ Lina ist siebzehn Jahre alt.
               sol: R`**لوحدك بصوت الموقع:** غطّي السطرين، واسمع كل سطر (والسلحفاة أبطأ)، واكتب الأرقام:
 
 ~~~de
-dreizehn, dreißig, vierzehn, vierzig, sechzehn
-sechzig, siebzehn, siebzig, neunzehn, neunzig
+dreizehn, dreißig, vierzehn, vierzig, sechzehn || ١٣، ٣٠، ١٤، ٤٠، ١٦
+sechzig, siebzehn, siebzig, neunzehn, neunzig || ٦٠، ١٧، ٧٠، ١٩، ٩٠
 ~~~
 
 **الإجابة:** ١٣، ٣٠، ١٤، ٤٠، ١٦، ٦٠، ١٧، ٧٠، ١٩، ٩٠.
@@ -1624,13 +1626,13 @@ Wie ist Ihre Hausnummer? || رقم بيتك؟
               sol: R`**نموذج** (طالبة متخيّلة اسمها رنا):
 
 ~~~de Rana=f
-Rana: Ich heiße Rana Ibrahim.
-Rana: Ich bin 20 Jahre alt.
-Rana: Ich komme aus Ägypten.
-Rana: Ich wohne in Mansoura.
-Rana: Ich spreche Arabisch und Englisch.
-Rana: Ich bin Studentin.
-Rana: Mein Hobby ist Lesen.
+Rana: Ich heiße Rana Ibrahim. || اسمي رنا إبراهيم.
+Rana: Ich bin 20 Jahre alt. || عندي ٢٠ سنة.
+Rana: Ich komme aus Ägypten. || أنا من مصر.
+Rana: Ich wohne in Mansoura. || ساكنة في المنصورة.
+Rana: Ich spreche Arabisch und Englisch. || بتكلم عربي وإنجليزي.
+Rana: Ich bin Studentin. || أنا طالبة.
+Rana: Mein Hobby ist Lesen. || هوايتي القراية.
 ~~~
 
 **ليه:** [[Studentin]] لأنها بنت ([[-in]] للمؤنث). و [[Lesen]] (القراية) هنا اسم من الفعل [[lesen]]، فبحرف كبير. ولو شغلتك مش عارفها: DWDS أو Wiktionary، واكتب الكلمة مع [[-in]] لو إنتي ست ([[Lehrerin]]، [[Ärztin]]).` },
@@ -1650,10 +1652,10 @@ Ahmed: Ich spreche Arabisch und Englisch.
               sol: R`**نموذج** (٤ مواضيع: Name و Wohnort و Sprachen و Beruf):
 
 ~~~de Hana=f
-Hana: Ich heiße Hana. Mein Familienname ist Mostafa.
-Hana: Ich wohne in Wien. Wien ist schön.
-Hana: Ich spreche Arabisch und Englisch. Ich lerne Deutsch.
-Hana: Ich bin Krankenschwester von Beruf. Ich arbeite in Wien.
+Hana: Ich heiße Hana. Mein Familienname ist Mostafa. || اسمي هنا. اسم عيلتي مصطفى.
+Hana: Ich wohne in Wien. Wien ist schön. || ساكنة في ڤيينا. ڤيينا حلوة.
+Hana: Ich spreche Arabisch und Englisch. Ich lerne Deutsch. || بتكلم عربي وإنجليزي. وبتعلم ألماني.
+Hana: Ich bin Krankenschwester von Beruf. Ich arbeite in Wien. || أنا ممرضة. (حرفيًا: ممرضة من ناحية المهنة) بشتغل في ڤيينا.
 ~~~
 
 **ليه:** الجملة التانية في كل موضوع بتزوّد معلومة صغيرة بكلمات A1 ([[schön]] و [[lerne]] و [[arbeite]]) بدل ما تعيد نفس الجملة. و [[Familie]] و [[Freizeit]] اتسابوا لأنهم في وحدات جاية، والامتحان بيسمحلك تختار.` },
