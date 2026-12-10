@@ -945,23 +945,23 @@ Ich verstehe die Information. || فاهم المعلومة.
 ~~~hear
 m: Die Miete ist hoch. || الإيجار عالي.
 ? Was hörst du? || سمعت إيه؟
-- Mitte
-- Miete *
+- Mitte || النص (الوسط)
+- Miete * || الإيجار
 
 f: Ich gehe heute in die Kirche. || أنا رايحة الكنيسة النهارده.
 ? Was hörst du? || سمعت إيه؟
-- Kirche *
-- Kirsche
+- Kirche * || كنيسة
+- Kirsche || كريزة
 
 m: Das ist die Stadt Berlin. || دي مدينة برلين.
 ? Was hörst du? || سمعت إيه؟
-- Stadt *
-- Staat
+- Stadt * || مدينة
+- Staat || دولة
 
 f: Wir fahren nach Wien. || إحنا مسافرين ڤيينا.
 ? Was hörst du? || سمعت إيه؟
-- Wein
-- Wien *
+- Wein || نبيذ
+- Wien * || فيينا
 ~~~
 
 ## إملا

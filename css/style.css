@@ -1808,3 +1808,6 @@ body:not(.home) .hero .topline{display:none}
 /* lesson tables fit the phone: the global table{min-width:760px} is for the wide command table, and inside a lesson it hid every column after the first behind a sideways scroll (measured: a 2-column table was 760px in a 293px box). Tables with 4+ columns keep a floor and scroll. */
 :is(.lp-step,.cmd,.projbox,.teach) .tbl table{min-width:0}
 :is(.lp-step,.cmd,.projbox,.teach) .tbl table:has(tr > :nth-child(4)){min-width:560px}
+/* an answer option's translation: under the picked option, and under all once the right one is picked (js/lang.js hqBtn) */
+.hq-oa{display:none;font-size:13px;line-height:1.5;opacity:.85;font-family:var(--sans);margin-top:2px}
+.hq-oa.on,.hq-o.picked .hq-oa,.hq.hq-ok .hq-oa{display:block}

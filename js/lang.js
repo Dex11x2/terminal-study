@@ -62,6 +62,16 @@ const LANG_ICON = {
   play: 'M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z'
 };
 const langIcon = k => '<svg class="li" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+LANG_ICON[k]+'"/></svg>';
+/* an answer option: «German», «German *» (the right one), «German || عربي», «German * || عربي».
+   The translation shows under the option the reader picked, and under all of them once the right one is picked (.hq-ok),
+   so it never gives the answer away; «Richtig/Falsch» carry their meaning always (they frame the question, they aren't an answer). */
+const HQ_FIXED = {Richtig: 'صح', Falsch: 'غلط'};
+function hqOpt(s){
+  const [d, ar = ''] = s.split(' || '), ok = / \*$/.test(d), t = d.replace(/ \*$/, '').trim();
+  return {t, ok, ar: ar.trim(), fixed: !ar && HQ_FIXED[t] ? HQ_FIXED[t] : ''};
+}
+const hqBtn = o => '<button type="button" class="hq-o" dir="ltr" lang="de" data-ok="'+(o.ok ? 1 : 0)+'">'+esc(o.t)+
+  (o.ar || o.fixed ? '<span class="hq-oa'+(o.fixed ? ' on' : '')+'" dir="rtl" lang="ar">'+fmt(o.ar || o.fixed)+'</span>' : '')+'</button>';
 const LANG_KIND = {de: 'حوار وجمل', words: 'كلمات', dictate: 'إملا', speak: 'اتكلم', hear: 'سمع', read: 'قراية', yt: 'فيديو'};
 /* what a lesson trains, counted from its teach: [[kind, n, label]] for the strip under the lesson's title and the lesson cards */
 function langSkills(t){
@@ -136,7 +146,7 @@ function langFence(kind, lines, head){
       const l = raw.trim();
       if (!l) continue;
       if (l.startsWith('? ')){ if (cur) cur.qs.push({q: l.slice(2), opts: []}); continue; }
-      if (l.startsWith('- ') && cur && cur.qs.length){ const o = l.slice(2), ok = / \*$/.test(o); cur.qs[cur.qs.length-1].opts.push({t: o.replace(/ \*$/, ''), ok}); continue; }
+      if (l.startsWith('- ') && cur && cur.qs.length){ cur.qs[cur.qs.length-1].opts.push(hqOpt(l.slice(2))); continue; }
       if (!cur || cur.qs.length) blocks.push(cur = {say: [], qs: []});
       cur.say.push(deLine(l, sp));
     }
@@ -145,7 +155,7 @@ function langFence(kind, lines, head){
       const qs = b.qs.map((q, qi) => {
         const [qt, qa] = q.q.split(' || ');
         return '<div class="hq" data-k="'+esc(k+':'+qi)+'"><p class="hq-q"><span dir="ltr" lang="de">'+esc(qt)+'</span>'+(qa ? ' <span class="de-ar">'+fmt(qa)+'</span>' : '')+'</p>'+
-          q.opts.map(o => '<button type="button" class="hq-o" dir="ltr" lang="de" data-ok="'+(o.ok ? 1 : 0)+'">'+esc(o.t)+'</button>').join('')+'<span class="hq-r" role="status"></span></div>';
+          q.opts.map(hqBtn).join('')+'<span class="hq-r" role="status"></span></div>';
       }).join('');
       return '<li class="hear">'+b.say.map(x => sayBtns(x.de, x.voice)).join('')+' <span class="de-note">اسمع (مرتين لو عايز)، وبعدين جاوب</span>'+qs+
         '<details class="hear-t"><summary>اظهر النص</summary><div dir="ltr" lang="de">'+b.say.map(x => '<p>'+(x.who ? '<b>'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+esc(x.de)+(x.ar ? '<span class="hear-ar" dir="rtl" lang="ar">'+fmt(x.ar)+'</span>' : '')+'</p>').join('')+'</div></details></li>';
@@ -160,7 +170,7 @@ function langFence(kind, lines, head){
       const l = raw.trim();
       if (!l) continue;
       if (l.startsWith('? ')){ if (cur) cur.qs.push({q: l.slice(2), opts: []}); continue; }
-      if (l.startsWith('- ') && cur && cur.qs.length){ const o = l.slice(2), ok = / \*$/.test(o); cur.qs[cur.qs.length-1].opts.push({t: o.replace(/ \*$/, ''), ok}); continue; }
+      if (l.startsWith('- ') && cur && cur.qs.length){ cur.qs[cur.qs.length-1].opts.push(hqOpt(l.slice(2))); continue; }
       if (!cur || cur.qs.length) blocks.push(cur = {text: [], qs: []});
       const [de, ar] = l.split(' || ');
       cur.text.push({de: de.trim(), ar: (ar || '').trim()});
@@ -170,7 +180,7 @@ function langFence(kind, lines, head){
       const qs = b.qs.map((q, qi) => {
         const [qt, qa] = q.q.split(' || ');
         return '<div class="hq" data-k="'+esc(k+':'+qi)+'"><p class="hq-q"><span dir="ltr" lang="de">'+esc(qt)+'</span>'+(qa ? ' <span class="de-ar">'+fmt(qa)+'</span>' : '')+'</p>'+
-          q.opts.map(o => '<button type="button" class="hq-o" dir="ltr" lang="de" data-ok="'+(o.ok ? 1 : 0)+'">'+esc(o.t)+'</button>').join('')+'<span class="hq-r" role="status"></span></div>';
+          q.opts.map(hqBtn).join('')+'<span class="hq-r" role="status"></span></div>';
       }).join('');
       const tr = b.text.filter(x => x.ar);
       return '<li class="hear read"><div class="read-t" dir="ltr" lang="de">'+b.text.map(x => '<p>'+esc(x.de)+'</p>').join('')+'</div>'+qs+
@@ -299,7 +309,7 @@ if (typeof document !== 'undefined'){
       q.querySelectorAll('.hq-o').forEach(b => b.classList.remove('picked', 'right', 'wrong'));
       ho.classList.add('picked', ok ? 'right' : 'wrong');
       q.querySelector('.hq-r').textContent = ok ? '✓ صح' : q.closest('.read') ? '✗ لأ. ارجع للنص ودوّر على الجملة اللي بتتكلم عن ده' : '✗ لأ. اسمع تاني، وركّز في الكلمة اللي بتجاوب السؤال';
-      if (ok) store.set(q.dataset.k, '1');
+      if (ok){ store.set(q.dataset.k, '1'); q.classList.add('hq-ok'); }
       return;
     }
     const dg = e.target.closest('.dict-go');

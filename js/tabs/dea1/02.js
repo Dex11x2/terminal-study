@@ -482,15 +482,15 @@ Morgen früh habe ich einen Termin. || بكرة الصبح عندي ميعاد.
 ~~~hear
 f: Der Kurs ist am Dienstag und am Donnerstag von sechs bis acht. || الكورس يوم التلات ويوم الخميس من ستة لتمانية.
 ? Wann ist der Kurs? || الكورس إمتى؟
-- Dienstag und Donnerstag *
-- Dienstag und Mittwoch
-- Montag und Donnerstag
+- Dienstag und Donnerstag * || التلات والخميس
+- Dienstag und Mittwoch || التلات والأربع
+- Montag und Donnerstag || الإتنين والخميس
 
 m: Die Bibliothek ist ab Montag bis zwanzig Uhr geöffnet. || المكتبة من يوم الإتنين هتبقى مفتوحة لحد ٨ بالليل.
 ? Was ist ab Montag? || إيه اللي هيحصل من الإتنين؟
-- Die Bibliothek ist geschlossen.
-- Die Bibliothek ist bis 20 Uhr offen. *
-- Die Bibliothek öffnet um 20 Uhr.
+- Die Bibliothek ist geschlossen. || المكتبة مقفولة.
+- Die Bibliothek ist bis 20 Uhr offen. * || المكتبة فاتحة لحد الساعة ٨ بالليل.
+- Die Bibliothek öffnet um 20 Uhr. || المكتبة بتفتح الساعة ٨ بالليل.
 ~~~
 
 ## إملا
@@ -708,9 +708,9 @@ f: Ich habe am dritten Oktober Geburtstag. || عيد ميلادي يوم ٣ أك
 
 m: Der Deutschkurs beginnt am ersten September. || كورس الألماني بيبدأ يوم ١ سبتمبر.
 ? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
-- 1. Oktober
-- 1. September *
-- 7. September
+- 1. Oktober || ١ أكتوبر
+- 1. September * || ١ سبتمبر
+- 7. September || ٧ سبتمبر
 ~~~
 
 ## إملا
@@ -892,9 +892,9 @@ Tim: Ich stehe um halb sieben auf. Dann frühstücke ich. Um acht fängt meine A
 - 7:00
 - 8:00 *
 ? Was macht Tim nach dem Aufstehen? || تيم بيعمل إيه بعد ما يصحى؟
-- Er frühstückt. *
-- Er kauft ein.
-- Er sieht fern.
+- Er frühstückt. * || بيفطر.
+- Er kauft ein. || بيشتري حاجات (بيتسوّق).
+- Er sieht fern. || بيتفرج على التلفزيون.
 ~~~
 
 ## إملا
@@ -1113,13 +1113,13 @@ Gestern war ich krank. || امبارح كنت عيان.
 ~~~hear
 f: Hallo Karim, hier ist Mona. Hast du am Freitag Zeit? Wir gehen um sieben ins Kino. Kommst du mit? || ألو يا كريم، أنا منى. فاضي يوم الجمعة؟ إحنا رايحين السينما الساعة سبعة. جاي معانا؟
 ? Was möchte Mona? || منى عايزة إيه؟
-- Sie möchte mit Karim ins Kino gehen. *
-- Sie möchte Karim am Samstag treffen.
-- Sie möchte um sieben Uhr arbeiten.
+- Sie möchte mit Karim ins Kino gehen. * || عايزة تروح السينما مع كريم.
+- Sie möchte Karim am Samstag treffen. || عايزة تقابل كريم يوم السبت.
+- Sie möchte um sieben Uhr arbeiten. || عايزة تشتغل الساعة سبعة.
 ? Wann ist das Kino? || السينما إمتى؟
-- Freitag um sieben *
-- Samstag um sieben
-- Freitag um acht
+- Freitag um sieben * || الجمعة الساعة سبعة
+- Samstag um sieben || السبت الساعة سبعة
+- Freitag um acht || الجمعة الساعة تمانية
 ~~~
 
 ## إملا
@@ -1212,9 +1212,9 @@ Haben Sie am Freitag einen Termin frei?
 ~~~hear
 f: Hallo Herr Ali, hier ist die Praxis Dr. Berger. Ihr Termin am Montag geht leider nicht. Können Sie am Dienstag um zehn Uhr kommen? Bitte rufen Sie uns an. Danke! || ألو يا أستاذ علي، معاك عيادة دكتور برجر. ميعاد حضرتك يوم الإتنين للأسف مش هينفع. ممكن حضرتك تيجي يوم التلات الساعة عشرة؟ لو سمحت كلّمنا. شكرًا!
 ? Wann ist der neue Termin? || الميعاد الجديد إمتى؟
-- Montag um zehn
-- Dienstag um zehn *
-- Dienstag um elf
+- Montag um zehn || الإتنين الساعة عشرة
+- Dienstag um zehn * || التلات الساعة عشرة
+- Dienstag um elf || التلات الساعة حداشر
 
 m: Hallo Lisa, hier ist Paul. Wir treffen uns heute nicht um sieben, sondern um halb acht. Bis später! || ألو يا ليزا، أنا باول. مش هنتقابل النهارده الساعة سبعة، لأ الساعة سبعة ونص. أشوفك بعدين!
 ? Wann treffen sie sich? || هيتقابلوا إمتى؟
@@ -1224,21 +1224,21 @@ m: Hallo Lisa, hier ist Paul. Wir treffen uns heute nicht um sieben, sondern um 
 
 f: Guten Tag, hier ist die Sprachschule Sonne. Der Deutschkurs beginnt nicht am ersten, sondern am achten September. Vielen Dank! || نهارك سعيد، معاك مدرسة اللغات «زونه». كورس الألماني مش هيبدأ يوم ١، هيبدأ يوم ٨ سبتمبر. شكرًا جدًا!
 ? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
-- am 1. September
-- am 8. September *
-- am 8. Oktober
+- am 1. September || يوم ١ سبتمبر
+- am 8. September * || يوم ٨ سبتمبر
+- am 8. Oktober || يوم ٨ أكتوبر
 
 m: Hallo Mama, ich bin es, Yusuf. Ich komme heute später nach Hause. Mein Kurs ist bis acht Uhr. Tschüss! || ألو يا ماما، ده أنا يوسف. هرجع البيت متأخر النهارده. الكورس بتاعي لحد الساعة تمانية. باي!
 ? Warum kommt Yusuf später? || يوسف هيتأخر ليه؟
-- Er hat Kurs bis acht. *
-- Er arbeitet bis acht.
-- Er ist krank.
+- Er hat Kurs bis acht. * || عنده كورس لحد تمانية.
+- Er arbeitet bis acht. || بيشتغل لحد تمانية.
+- Er ist krank. || هو عيان.
 
 f: Hallo, hier ist Anna. Ich habe am Samstag Geburtstag! Die Party ist um acht Uhr bei mir. Kommst du? || ألو، أنا آنّا. عيد ميلادي يوم السبت! الحفلة الساعة تمانية عندي. جاية؟
 ? Was ist am Samstag? || إيه اللي يوم السبت؟
-- Annas Kurs
-- Annas Party *
-- Annas Termin beim Arzt
+- Annas Kurs || كورس آنا
+- Annas Party * || حفلة آنا
+- Annas Termin beim Arzt || ميعاد آنا عند الدكتور
 ~~~
 
 ## Schreiben Teil 2: المهمة
