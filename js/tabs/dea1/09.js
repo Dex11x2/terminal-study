@@ -225,17 +225,17 @@ Unterschrift der meldepflichtigen Person: ___________
 ## الكلمات
 
 ~~~words البلدية والورق
-die Anmeldung, die Anmeldungen | التسجيل | m: Die Anmeldung ist im ersten Stock.
-anmelden | يسجّل | Ich möchte mich anmelden.
-der Ausweis, die Ausweise | البطاقة | m: Haben Sie Ihren Ausweis dabei?
-der Pass, die Pässe | الباسبور | Ihr Pass, bitte.
-das Formular, die Formulare | الاستمارة | Füllen Sie bitte das Formular aus.
-die Unterschrift, die Unterschriften | الإمضا | Hier fehlt noch Ihre Unterschrift.
-unterschreiben | يمضي | Unterschreiben Sie bitte hier.
-die Information, die Informationen | الاستعلامات، المعلومة | Fragen Sie bitte an der Information.
-die Nummer, die Nummern | الرقم | Ziehen Sie bitte eine Nummer.
-warten | يستنى | Bitte warten Sie hier.
-die Adresse, die Adressen | العنوان | Wie ist Ihre neue Adresse?
+die Anmeldung, die Anmeldungen | التسجيل | m: Die Anmeldung ist im ersten Stock. | التسجيل في الدور الأول.
+anmelden | يسجّل | Ich möchte mich anmelden. | عايز أسجّل. (في ألمانيا: تسجّل عنوانك في البلدية)
+der Ausweis, die Ausweise | البطاقة | m: Haben Sie Ihren Ausweis dabei? | معاك البطاقة بتاعتك؟ (رسمي)
+der Pass, die Pässe | الباسبور | Ihr Pass, bitte. | الباسبور لو سمحت.
+das Formular, die Formulare | الاستمارة | Füllen Sie bitte das Formular aus. | لو سمحت املا الاستمارة.
+die Unterschrift, die Unterschriften | الإمضا | Hier fehlt noch Ihre Unterschrift. | لسه ناقص إمضتك هنا.
+unterschreiben | يمضي | Unterschreiben Sie bitte hier. | لو سمحت امضي هنا.
+die Information, die Informationen | الاستعلامات، المعلومة | Fragen Sie bitte an der Information. | لو سمحت اسأل في الاستعلامات.
+die Nummer, die Nummern | الرقم | Ziehen Sie bitte eine Nummer. | لو سمحت اسحب رقم.
+warten | يستنى | Bitte warten Sie hier. | لو سمحت استنى هنا.
+die Adresse, die Adressen | العنوان | Wie ist Ihre neue Adresse? | عنوانك الجديد إيه؟
 ~~~
 
 ## كلمات زيادة: الاستمارة والمكتب
@@ -243,19 +243,19 @@ die Adresse, die Adressen | العنوان | Wie ist Ihre neue Adresse?
 في الاستمارة هتلاقي [[Geschlecht]] وتحته [[männlich]] و [[weiblich]]. و [[der Beamte]] زي [[der Verwandte]]: أصله صفة، فتقول [[ein Beamter]].
 
 ~~~words الاستمارة والمكتب
-das Geschlecht | النوع (ذكر أو أنثى) | Kreuzen Sie Ihr Geschlecht an.
-männlich | ذكر | Kreuzen Sie an: männlich oder weiblich?
-weiblich | أنثى | Meine Tochter ist ein Mädchen, also weiblich.
-das Geburtsjahr | سنة الميلاد | Mein Geburtsjahr ist neunzehnhundertneunzig.
-gestorben | مات، متوفي | Mein Großvater ist schon gestorben.
-die Papiere | الورق، المستندات (جمع) | Haben Sie alle Papiere dabei?
-der Beamte, die Beamten | الموظف الحكومي | Der Beamte hilft mir beim Formular.
-die Auskunft | الاستعلامات | Fragen Sie bitte an der Auskunft.
-der Ausgang, die Ausgänge | المخرج | Der Ausgang ist rechts.
-der Bogen, die Bögen | الورقة (الاستمارة) | m: Füllen Sie bitte den Bogen aus.
-das Papier, die Papiere | الورق، ورقة | m: Haben Sie ein Blatt Papier?
-das Kreuz, die Kreuze | علامة X | Machen Sie hier ein Kreuz.
-klar | واضح، أكيد | Alles klar!
+das Geschlecht | النوع (ذكر أو أنثى) | Kreuzen Sie Ihr Geschlecht an. | علّم على النوع بتاعك.
+männlich | ذكر | Kreuzen Sie an: männlich oder weiblich? | علّم: ذكر ولا أنثى؟
+weiblich | أنثى | Meine Tochter ist ein Mädchen, also weiblich. | بنتي بنت، يعني أنثى.
+das Geburtsjahr | سنة الميلاد | Mein Geburtsjahr ist neunzehnhundertneunzig. | سنة ميلادي ١٩٩٠. (السنين بتتقري: تسعتاشر مية تسعين)
+gestorben | مات، متوفي | Mein Großvater ist schon gestorben. | جدي اتوفّى خلاص.
+die Papiere | الورق، المستندات (جمع) | Haben Sie alle Papiere dabei? | معاك كل الورق؟
+der Beamte, die Beamten | الموظف الحكومي | Der Beamte hilft mir beim Formular. | الموظف بيساعدني في الاستمارة.
+die Auskunft | الاستعلامات | Fragen Sie bitte an der Auskunft. | لو سمحت اسأل في الاستعلامات.
+der Ausgang, die Ausgänge | المخرج | Der Ausgang ist rechts. | المخرج على اليمين.
+der Bogen, die Bögen | الورقة (الاستمارة) | m: Füllen Sie bitte den Bogen aus. | لو سمحت املا الورقة.
+das Papier, die Papiere | الورق، ورقة | m: Haben Sie ein Blatt Papier? | معاك ورقة؟ (ein Blatt Papier: ورقة واحدة)
+das Kreuz, die Kreuze | علامة X | Machen Sie hier ein Kreuz. | اعمل علامة X هنا.
+klar | واضح، أكيد | Alles klar! | تمام! (حرفيًا: كل حاجة واضحة)
 ~~~
 
 ## قول بصوتك
@@ -477,17 +477,17 @@ Kontostand:                            1.420,00 €
 ## الكلمات
 
 ~~~words البنك
-die Bank, die Banken | البنك | Die Bank ist um neun Uhr geöffnet.
-das Konto, die Konten | الحساب | Ich möchte ein Konto eröffnen.
-das Geld | الفلوس | Ich brauche Geld.
-die Karte, die Karten | الكارت | Meine Karte ist kaputt.
-bar | كاش | Ich bezahle bar.
-überweisen | يحوّل (فلوس) | Ich überweise die Miete.
-bezahlen | يدفع | Kann ich mit Karte bezahlen?
-der Betrag, die Beträge | المبلغ | Welchen Betrag möchten Sie?
-welcher | أنهي | Welches Konto möchten Sie?
-geöffnet | مفتوح | Die Bank ist bis sechzehn Uhr geöffnet.
-geschlossen | مقفول | Am Samstag ist die Bank geschlossen.
+die Bank, die Banken | البنك | Die Bank ist um neun Uhr geöffnet. | البنك بيفتح الساعة تسعة.
+das Konto, die Konten | الحساب | Ich möchte ein Konto eröffnen. | عايز أفتح حساب.
+das Geld | الفلوس | Ich brauche Geld. | محتاج فلوس.
+die Karte, die Karten | الكارت | Meine Karte ist kaputt. | الكارت بتاعي بايظ.
+bar | كاش | Ich bezahle bar. | هدفع كاش.
+überweisen | يحوّل (فلوس) | Ich überweise die Miete. | بحوّل الإيجار.
+bezahlen | يدفع | Kann ich mit Karte bezahlen? | ينفع أدفع بالكارت؟
+der Betrag, die Beträge | المبلغ | Welchen Betrag möchten Sie? | حضرتك عايز أنهي مبلغ؟
+welcher | أنهي | Welches Konto möchten Sie? | حضرتك عايز أنهي حساب؟
+geöffnet | مفتوح | Die Bank ist bis sechzehn Uhr geöffnet. | البنك مفتوح لحد الساعة ٤ العصر.
+geschlossen | مقفول | Am Samstag ist die Bank geschlossen. | يوم السبت البنك مقفول.
 ~~~
 
 ## قول بصوتك
@@ -694,18 +694,18 @@ Abholung bis: 7 Werktage || استلامه لحد: ٧ أيام شغل
 ## الكلمات
 
 ~~~words البوستة
-die Post | البوستة | Ich gehe zur Post.
-der Brief, die Briefe | الجواب | Ich schreibe einen Brief.
-das Paket, die Pakete | الطرد | Das Paket kommt aus Ägypten.
-die Briefmarke, die Briefmarken | الطابع | Eine Briefmarke, bitte.
-schicken | يبعت | Ich schicke dir eine Karte.
-abholen | يستلم، يجيب | Ich hole das Paket morgen ab.
-der Absender, die Absender | الراسل | Wer ist der Absender?
-der Empfänger, die Empfänger | المستلم | Schreiben Sie den Empfänger hier.
-dieser | ده | Dieser Brief ist für dich.
-etwas | حاجة | Brauchen Sie noch etwas?
-nichts | ولا حاجة | Danke, ich brauche nichts.
-alles | كل حاجة | Das ist alles.
+die Post | البوستة | Ich gehe zur Post. | رايح البوستة.
+der Brief, die Briefe | الجواب | Ich schreibe einen Brief. | بكتب جواب.
+das Paket, die Pakete | الطرد | Das Paket kommt aus Ägypten. | الطرد جاي من مصر.
+die Briefmarke, die Briefmarken | الطابع | Eine Briefmarke, bitte. | طابع واحد لو سمحت.
+schicken | يبعت | Ich schicke dir eine Karte. | هبعتلك كارت.
+abholen | يستلم، يجيب | Ich hole das Paket morgen ab. | هستلم الطرد بكرة.
+der Absender, die Absender | الراسل | Wer ist der Absender? | مين الراسل؟
+der Empfänger, die Empfänger | المستلم | Schreiben Sie den Empfänger hier. | اكتب اسم المستلم هنا.
+dieser | ده | Dieser Brief ist für dich. | الجواب ده ليك.
+etwas | حاجة | Brauchen Sie noch etwas? | محتاج حاجة تانية؟
+nichts | ولا حاجة | Danke, ich brauche nichts. | شكرًا، مش محتاج حاجة.
+alles | كل حاجة | Das ist alles. | بس كده. (حرفيًا: ده كل حاجة)
 ~~~
 
 ## قول بصوتك
@@ -897,15 +897,15 @@ Verkäufer: Nur Ihren Ausweis. || البطاقة بس.
 ## الكلمات
 
 ~~~words حاجات ضايعة والموبايل
-gehören | يبقى بتاع | Wem gehört das Handy?
-finden | يلاقي | Ich kann meinen Schlüssel nicht finden.
-die Tasche, die Taschen | الشنطة | Meine Tasche ist schwarz.
-der Schlüssel, die Schlüssel | المفتاح | Ich habe meinen Schlüssel verloren.
-das Handy, die Handys | الموبايل | Mein Handy ist weg.
-das Telefon, die Telefone | التليفون | Das Telefon klingelt.
-das Internet | الإنترنت | Hast du Internet?
-die Polizei | البوليس | Rufen Sie die Polizei!
-weg | راح، مش موجود | Mein Pass ist weg!
+gehören | يبقى بتاع | Wem gehört das Handy? | الموبايل ده بتاع مين؟ (حرفيًا: الموبايل بيخص مين؟)
+finden | يلاقي | Ich kann meinen Schlüssel nicht finden. | مش لاقي المفتاح بتاعي.
+die Tasche, die Taschen | الشنطة | Meine Tasche ist schwarz. | شنطتي سودا.
+der Schlüssel, die Schlüssel | المفتاح | Ich habe meinen Schlüssel verloren. | ضيّعت المفتاح بتاعي.
+das Handy, die Handys | الموبايل | Mein Handy ist weg. | الموبايل بتاعي راح.
+das Telefon, die Telefone | التليفون | Das Telefon klingelt. | التليفون بيرن.
+das Internet | الإنترنت | Hast du Internet? | عندك إنترنت؟
+die Polizei | البوليس | Rufen Sie die Polizei! | اطلب البوليس!
+weg | راح، مش موجود | Mein Pass ist weg! | الباسبور بتاعي راح!
 ~~~
 
 ## قول بصوتك
@@ -1137,19 +1137,19 @@ fahren; fährt, fuhr, ist gefahren    يسوق، يركب
 ## الكلمات
 
 ~~~words الكورس
-der Kurs, die Kurse | الكورس | Der Kurs beginnt um neun Uhr.
-die Prüfung, die Prüfungen | الامتحان | Die Prüfung ist im Juni.
-die Hausaufgabe, die Hausaufgaben | الواجب | Hast du die Hausaufgaben?
-die Aufgabe, die Aufgaben | التمرين | Machen Sie Aufgabe drei.
-das Wort, die Wörter | الكلمة | Was bedeutet dieses Wort?
-die Frage, die Fragen | السؤال | Ich habe eine Frage.
-die Antwort, die Antworten | الإجابة | Die Antwort ist richtig.
-erklären | يشرح | Können Sie das erklären?
-wiederholen | يعيد | Bitte wiederholen Sie den Satz.
-der Fehler, die Fehler | الغلطة | Das ist kein Fehler.
-richtig | صح | Das ist richtig.
-falsch | غلط | Die Antwort ist falsch.
-denn | لأن، عشان | Ich komme nicht, denn ich bin krank.
+der Kurs, die Kurse | الكورس | Der Kurs beginnt um neun Uhr. | الكورس بيبدأ الساعة تسعة.
+die Prüfung, die Prüfungen | الامتحان | Die Prüfung ist im Juni. | الامتحان في يونيو.
+die Hausaufgabe, die Hausaufgaben | الواجب | Hast du die Hausaufgaben? | عملت الواجب؟ (حرفيًا: معاك الواجب؟)
+die Aufgabe, die Aufgaben | التمرين | Machen Sie Aufgabe drei. | حلّ تمرين ٣.
+das Wort, die Wörter | الكلمة | Was bedeutet dieses Wort? | الكلمة دي معناها إيه؟
+die Frage, die Fragen | السؤال | Ich habe eine Frage. | عندي سؤال.
+die Antwort, die Antworten | الإجابة | Die Antwort ist richtig. | الإجابة صح.
+erklären | يشرح | Können Sie das erklären? | ممكن حضرتك تشرح ده؟
+wiederholen | يعيد | Bitte wiederholen Sie den Satz. | لو سمحت عيد الجملة.
+der Fehler, die Fehler | الغلطة | Das ist kein Fehler. | دي مش غلطة.
+richtig | صح | Das ist richtig. | ده صح.
+falsch | غلط | Die Antwort ist falsch. | الإجابة غلط.
+denn | لأن، عشان | Ich komme nicht, denn ich bin krank. | مش جاي، عشان أنا عيان.
 ~~~
 
 ## كلمات زيادة: الفصل والامتحان
@@ -1157,29 +1157,29 @@ denn | لأن، عشان | Ich komme nicht, denn ich bin krank.
 دي كلمات تعليمات الامتحان والكتاب: لو فهمتها هتفهم المطلوب من غير ترجمة. و [[also]] في أول الجملة = «يعني» أو «يبقى»، والفعل بعدها على طول: [[Also komme ich um acht]]، أو بعد فاصلة: [[Also, ich komme um acht]].
 
 ~~~words الفصل والامتحان
-der Bleistift, die Bleistifte | القلم الرصاص | Schreiben Sie mit Bleistift.
-der Kugelschreiber, die Kugelschreiber | القلم الجاف | Hast du einen Kugelschreiber für mich?
-das Blatt, die Blätter | الورقة | Nehmen Sie ein Blatt Papier.
-die Zeile, die Zeilen | السطر | Lesen Sie die erste Zeile.
-die Lücke, die Lücken | الفراغ | Ergänzen Sie die Lücken.
-die Überschrift, die Überschriften | العنوان | Welche Überschrift passt?
-markieren | يعلّم على | Markieren Sie die richtige Antwort.
-beantworten | يجاوب على | Beantworten Sie die Fragen.
-der Antwortbogen, die Antwortbögen | ورقة الإجابة | Schreiben Sie die Lösungen auf den Antwortbogen.
-die Lösung, die Lösungen | الحل | Die Lösung ist B.
-das Ergebnis, die Ergebnisse | النتيجة | Das Ergebnis kommt in vier Wochen.
-die Gruppe, die Gruppen | المجموعة | Wir arbeiten in Gruppen.
-der Schüler, die Schüler | التلميذ | Die Schüler lernen Deutsch.
-zum Beispiel | مثلًا (ومختصرها z. B.) | Ich esse gern Obst, zum Beispiel Äpfel.
-also | يعني، يبقى | Also, ich komme um acht.
-denken | يفكّر، يظن | Ich denke, das ist richtig.
-lernen | يتعلّم | Wir lernen zusammen Deutsch.
-bedeuten | يعني، معناه | Was bedeutet dieses Wort?
-zeigen | يورّي، يشاور | Können Sie mir das zeigen?
-der Teil, die Teile | الجزء | Der Test hat vier Teile.
-der Test, die Tests | الامتحان، الاختبار | Am Freitag machen wir einen Test.
-wieder | تاني، من جديد | Morgen komme ich wieder.
-man | الواحد (ضمير عام) | Wie sagt man das auf Deutsch?
+der Bleistift, die Bleistifte | القلم الرصاص | Schreiben Sie mit Bleistift. | اكتب بالقلم الرصاص.
+der Kugelschreiber, die Kugelschreiber | القلم الجاف | Hast du einen Kugelschreiber für mich? | معاك قلم جاف تسلّفهولي؟
+das Blatt, die Blätter | الورقة | Nehmen Sie ein Blatt Papier. | خد ورقة.
+die Zeile, die Zeilen | السطر | Lesen Sie die erste Zeile. | اقرا أول سطر.
+die Lücke, die Lücken | الفراغ | Ergänzen Sie die Lücken. | املا الفراغات.
+die Überschrift, die Überschriften | العنوان | Welche Überschrift passt? | أنهي عنوان مناسب؟
+markieren | يعلّم على | Markieren Sie die richtige Antwort. | علّم على الإجابة الصح.
+beantworten | يجاوب على | Beantworten Sie die Fragen. | جاوب على الأسئلة.
+der Antwortbogen, die Antwortbögen | ورقة الإجابة | Schreiben Sie die Lösungen auf den Antwortbogen. | اكتب الحلول في ورقة الإجابة.
+die Lösung, die Lösungen | الحل | Die Lösung ist B. | الحل B.
+das Ergebnis, die Ergebnisse | النتيجة | Das Ergebnis kommt in vier Wochen. | النتيجة هتطلع بعد ٤ أسابيع.
+die Gruppe, die Gruppen | المجموعة | Wir arbeiten in Gruppen. | بنشتغل في مجموعات.
+der Schüler, die Schüler | التلميذ | Die Schüler lernen Deutsch. | التلاميذ بيتعلموا ألماني.
+zum Beispiel | مثلًا (ومختصرها z. B.) | Ich esse gern Obst, zum Beispiel Äpfel. | بحب آكل فاكهة، مثلًا تفاح.
+also | يعني، يبقى | Also, ich komme um acht. | يبقى أنا جاي الساعة تمانية.
+denken | يفكّر، يظن | Ich denke, das ist richtig. | أظن ده صح.
+lernen | يتعلّم | Wir lernen zusammen Deutsch. | بنتعلم ألماني سوا.
+bedeuten | يعني، معناه | Was bedeutet dieses Wort? | الكلمة دي معناها إيه؟
+zeigen | يورّي، يشاور | Können Sie mir das zeigen? | ممكن توريني ده؟
+der Teil, die Teile | الجزء | Der Test hat vier Teile. | الامتحان ٤ أجزاء.
+der Test, die Tests | الامتحان، الاختبار | Am Freitag machen wir einen Test. | يوم الجمعة هنعمل امتحان.
+wieder | تاني، من جديد | Morgen komme ich wieder. | بكرة هاجي تاني.
+man | الواحد (ضمير عام) | Wie sagt man das auf Deutsch? | دي بتتقال إزاي بالألماني؟ (حرفيًا: الواحد بيقول ده إزاي؟)
 ~~~
 
 ## قول بصوتك
@@ -1402,21 +1402,21 @@ Erwachsene zahlen zehn Euro, Kinder fünf. || الكبار بيدفعوا ١٠ �
 ## الكلمات
 
 ~~~words تبني كلمات
-die Wohnung, die Wohnungen | الشقة (من wohnen) | Die Wohnung ist schön.
-der Bewohner, die Bewohner | الساكن | m: Alle Bewohner haben einen Schlüssel.
-die Zahlung, die Zahlungen | الدفع | Die Zahlung ist per Karte möglich.
-die Erfahrung, die Erfahrungen | الخبرة | m: Ich habe viel Erfahrung.
-der Spieler, die Spieler | اللاعب | Der Spieler ist sehr gut.
-der Verkäufer, die Verkäufer | البياع | m: Der Verkäufer ist nett.
-unbekannt | مش معروف | Die Nummer ist unbekannt.
-unfreundlich | مش لطيف | m: Der Kellner war unfreundlich.
-unmöglich | مستحيل | Das ist unmöglich!
-arbeitslos | من غير شغل | m: Er ist seit einem Monat arbeitslos.
-kostenlos | ببلاش | Der Eintritt ist kostenlos.
-erreichbar | ينفع توصله | m: Ich bin immer erreichbar.
-hellblau | أزرق فاتح | Das Hemd ist hellblau.
-dunkel | غامق، ضلمة | m: Das Zimmer ist sehr dunkel.
-der Reisende, die Reisenden | المسافر | Alle Reisenden steigen aus.
+die Wohnung, die Wohnungen | الشقة (من wohnen) | Die Wohnung ist schön. | الشقة حلوة.
+der Bewohner, die Bewohner | الساكن | m: Alle Bewohner haben einen Schlüssel. | كل السكان معاهم مفتاح.
+die Zahlung, die Zahlungen | الدفع | Die Zahlung ist per Karte möglich. | ينفع الدفع بالكارت.
+die Erfahrung, die Erfahrungen | الخبرة | m: Ich habe viel Erfahrung. | عندي خبرة كبيرة.
+der Spieler, die Spieler | اللاعب | Der Spieler ist sehr gut. | اللاعب كويس جدًا.
+der Verkäufer, die Verkäufer | البياع | m: Der Verkäufer ist nett. | البياع لطيف.
+unbekannt | مش معروف | Die Nummer ist unbekannt. | الرقم مش معروف.
+unfreundlich | مش لطيف | m: Der Kellner war unfreundlich. | الجرسون كان مش لطيف.
+unmöglich | مستحيل | Das ist unmöglich! | ده مستحيل!
+arbeitslos | من غير شغل | m: Er ist seit einem Monat arbeitslos. | هو من غير شغل من شهر.
+kostenlos | ببلاش | Der Eintritt ist kostenlos. | الدخول ببلاش.
+erreichbar | ينفع توصله | m: Ich bin immer erreichbar. | أنا دايمًا موجود لو حد عايزني. (حرفيًا: دايمًا ينفع توصلّي)
+hellblau | أزرق فاتح | Das Hemd ist hellblau. | القميص أزرق فاتح.
+dunkel | غامق، ضلمة | m: Das Zimmer ist sehr dunkel. | الأوضة ضلمة جدًا.
+der Reisende, die Reisenden | المسافر | Alle Reisenden steigen aus. | كل المسافرين بينزلوا.
 ~~~
 
 ## اقرا: إعلان شغل
