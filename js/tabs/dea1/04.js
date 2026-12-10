@@ -230,24 +230,24 @@ Wie heißt dein Sohn? || ابنك اسمه إيه؟
 ## الكلمات: العيلة
 
 ~~~words العيلة
-die Familie, die Familien | العيلة | Meine Familie ist groß.
-die Eltern | الأهل (الأب والأم)، جمع بس | Meine Eltern wohnen in Kairo.
-die Mutter, die Mütter | الأم | Meine Mutter kocht sehr gut.
-der Vater, die Väter | الأب | Mein Vater arbeitet viel.
-der Bruder, die Brüder | الأخ | Mein Bruder ist zwanzig.
-die Schwester, die Schwestern | الأخت | Meine Schwester studiert in Berlin.
-die Geschwister | الإخوات (ولاد وبنات)، جمع بس | Hast du Geschwister?
-das Kind, die Kinder | الطفل، العيّل | Wir haben zwei Kinder.
-der Sohn, die Söhne | الابن | Das ist mein Sohn.
-die Tochter, die Töchter | البنت (الابنة) | Meine Tochter ist fünf.
-das Baby, die Babys | البيبي | Das Baby schläft.
-die Großeltern | الجد والجدة (جمع بس) | Meine Großeltern wohnen bei uns.
-die Großmutter, die Großmütter | الجدة | Meine Großmutter ist achtzig.
-der Großvater, die Großväter | الجد | Mein Großvater liest gern.
-die Oma, die Omas | تيتة | Meine Oma heißt Fatma.
-der Opa, die Opas | جدو | Mein Opa trinkt gern Tee.
-der Mann, die Männer | الراجل، والجوز | Das ist mein Mann.
-die Frau, die Frauen | الست، والزوجة | Das ist meine Frau.
+die Familie, die Familien | العيلة | Meine Familie ist groß. | عيلتي كبيرة.
+die Eltern | الأهل (الأب والأم)، جمع بس | Meine Eltern wohnen in Kairo. | أهلي ساكنين في القاهرة.
+die Mutter, die Mütter | الأم | Meine Mutter kocht sehr gut. | ماما بتطبخ حلو جدًا.
+der Vater, die Väter | الأب | Mein Vater arbeitet viel. | بابا بيشتغل كتير.
+der Bruder, die Brüder | الأخ | Mein Bruder ist zwanzig. | أخويا عنده عشرين سنة.
+die Schwester, die Schwestern | الأخت | Meine Schwester studiert in Berlin. | أختي بتدرس في برلين.
+die Geschwister | الإخوات (ولاد وبنات)، جمع بس | Hast du Geschwister? | عندك إخوات؟
+das Kind, die Kinder | الطفل، العيّل | Wir haben zwei Kinder. | عندنا طفلين.
+der Sohn, die Söhne | الابن | Das ist mein Sohn. | ده ابني.
+die Tochter, die Töchter | البنت (الابنة) | Meine Tochter ist fünf. | بنتي عندها خمس سنين.
+das Baby, die Babys | البيبي | Das Baby schläft. | البيبي نايم.
+die Großeltern | الجد والجدة (جمع بس) | Meine Großeltern wohnen bei uns. | جدي وجدتي ساكنين معانا. (bei uns: عندنا، في بيتنا)
+die Großmutter, die Großmütter | الجدة | Meine Großmutter ist achtzig. | جدتي عندها تمانين سنة.
+der Großvater, die Großväter | الجد | Mein Großvater liest gern. | جدي بيحب يقرا.
+die Oma, die Omas | تيتة | Meine Oma heißt Fatma. | تيتة اسمها فاطمة.
+der Opa, die Opas | جدو | Mein Opa trinkt gern Tee. | جدو بيحب يشرب شاي.
+der Mann, die Männer | الراجل، والجوز | Das ist mein Mann. | ده جوزي.
+die Frau, die Frauen | الست، والزوجة | Das ist meine Frau. | دي مراتي.
 ~~~
 
 **[[Mann]] و [[Frau]] ليهم معنيين:** «راجل» و «ست»، و «جوز» و «زوجة». فـ [[mein Mann]] = جوزي، و [[meine Frau]] = مراتي. وفي الاستمارات بتلاقي الكلمات الرسمية [[der Ehemann]] و [[die Ehefrau]].
@@ -477,20 +477,20 @@ Meine Schwester ist geschieden. || أختي مطلّقة.
 ## الكلمات
 
 ~~~words الحالة والسن
-verheiratet | متجوز | Meine Schwester ist verheiratet.
-ledig | مش متجوز (أعزب) | Ich bin noch ledig.
-der Familienstand | الحالة الاجتماعية | Familienstand: verheiratet.
-alt | كبير في السن، وعنده … سنة | Wie alt ist dein Sohn?
-jung | صغير في السن، شاب | Meine Eltern sind noch jung.
-der Junge, die Jungen | الولد | Wir haben einen Jungen und ein Mädchen.
-das Mädchen, die Mädchen | البنت | Das Mädchen ist sechs Jahre alt.
-leben | يعيش | Meine Großeltern leben in Assuan.
-allein | لوحده | Mein Bruder wohnt allein.
-zusammen | مع بعض | Wir wohnen alle zusammen.
-geboren | اتولد | Ich bin in Kairo geboren.
-die Hausfrau, die Hausfrauen | ست البيت | Meine Mutter ist Hausfrau.
-der Hausmann, die Hausmänner | راجل البيت | Mein Onkel ist Hausmann.
-der Kindergarten, die Kindergärten | الحضانة | Unsere Tochter geht in den Kindergarten.
+verheiratet | متجوز | Meine Schwester ist verheiratet. | أختي متجوزة.
+ledig | مش متجوز (أعزب) | Ich bin noch ledig. | أنا لسه مش متجوز.
+der Familienstand | الحالة الاجتماعية | Familienstand: verheiratet. | الحالة الاجتماعية: متجوز.
+alt | كبير في السن، وعنده … سنة | Wie alt ist dein Sohn? | ابنك عنده كام سنة؟
+jung | صغير في السن، شاب | Meine Eltern sind noch jung. | أهلي لسه صغيرين في السن.
+der Junge, die Jungen | الولد | Wir haben einen Jungen und ein Mädchen. | عندنا ولد وبنت.
+das Mädchen, die Mädchen | البنت | Das Mädchen ist sechs Jahre alt. | البنت عندها ست سنين.
+leben | يعيش | Meine Großeltern leben in Assuan. | جدي وجدتي عايشين في أسوان.
+allein | لوحده | Mein Bruder wohnt allein. | أخويا ساكن لوحده.
+zusammen | مع بعض | Wir wohnen alle zusammen. | كلنا ساكنين مع بعض.
+geboren | اتولد | Ich bin in Kairo geboren. | أنا اتولدت في القاهرة.
+die Hausfrau, die Hausfrauen | ست البيت | Meine Mutter ist Hausfrau. | ماما ست بيت.
+der Hausmann, die Hausmänner | راجل البيت | Mein Onkel ist Hausmann. | خالي راجل بيت (هو اللي قاعد في البيت).
+der Kindergarten, die Kindergärten | الحضانة | Unsere Tochter geht in den Kindergarten. | بنتنا بتروح الحضانة.
 ~~~
 
 **[[das Mädchen]] محايد** رغم إنها بنت: كل كلمة بتخلص بـ [[-chen]] أداتها [[das]]. فبتقول [[mein Mädchen]]؟ لأ، الأحسن [[meine Tochter]] (بنتي). و [[das Mädchen]] لأي بنت صغيرة.
@@ -718,15 +718,15 @@ Karims Frau kommt aus Alexandria. || مرات كريم من إسكندرية.
 ## الكلمات
 
 ~~~words ناس حواليك
-der Kollege, die Kollegen | الزميل | Mein Kollege heißt Jonas.
-der Bekannte, die Bekannten | واحد تعرفه (مش صاحب قريب) | Er ist ein Bekannter von mir.
-der Partner, die Partner | الشريك (في الحياة أو الشغل) | Ihr Partner kommt aus Spanien.
-die Partnerin, die Partnerinnen | الشريكة | Seine Partnerin ist Ärztin.
-der Ehemann, die Ehemänner | الجوز (رسمي) | Mein Ehemann arbeitet in Köln.
-die Ehefrau, die Ehefrauen | الزوجة (رسمي) | Seine Ehefrau heißt Dina.
-besuchen | يزور | Am Sonntag besuche ich meine Eltern.
-kennen | يعرف (حد أو مكان) | Kennst du meinen Bruder?
-lieben | يحب (حب قوي) | Ich liebe meine Familie.
+der Kollege, die Kollegen | الزميل | Mein Kollege heißt Jonas. | زميلي اسمه يوناس.
+der Bekannte, die Bekannten | واحد تعرفه (مش صاحب قريب) | Er ist ein Bekannter von mir. | هو واحد أعرفه.
+der Partner, die Partner | الشريك (في الحياة أو الشغل) | Ihr Partner kommt aus Spanien. | شريك حياتها من إسبانيا.
+die Partnerin, die Partnerinnen | الشريكة | Seine Partnerin ist Ärztin. | شريكة حياته دكتورة.
+der Ehemann, die Ehemänner | الجوز (رسمي) | Mein Ehemann arbeitet in Köln. | جوزي بيشتغل في كولونيا.
+die Ehefrau, die Ehefrauen | الزوجة (رسمي) | Seine Ehefrau heißt Dina. | مراته اسمها دينا.
+besuchen | يزور | Am Sonntag besuche ich meine Eltern. | يوم الحد بزور أهلي.
+kennen | يعرف (حد أو مكان) | Kennst du meinen Bruder? | تعرف أخويا؟
+lieben | يحب (حب قوي) | Ich liebe meine Familie. | بحب عيلتي جدًا.
 ~~~
 
 ## كلمات زيادة: الضماير والملكية
@@ -734,15 +734,15 @@ lieben | يحب (حب قوي) | Ich liebe meine Familie.
 [[euer]] بتفقد الـ e في النص لما ييجي بعدها نهاية ([[eure Eltern]]، [[euren Vater]]، مش «euere»). و [[dich]] و [[ihn]] للمفعول المباشر (Akkusativ)، و [[dir]] و [[ihm]] و [[ihr]] بعد [[danken]] و [[helfen]] و [[geben]] (Dativ).
 
 ~~~words الضماير والملكية
-dein, deine | بتاعك، بتاعتك | Wie heißt dein Bruder?
-unser, unsere | بتاعنا، بتاعتنا | Unsere Familie wohnt in Bonn.
-euer, eure | بتاعكم، بتاعتكم | Wie geht es euren Eltern?
-er | هو | Er ist mein Bruder.
-es | هو/هي للمحايد | Das Kind spielt. Es lacht.
-dich | إنت (مفعول مباشر) | Ich lade dich ein.
-dir | ليك (Dativ) | Ich danke dir!
-ihr / ihm / ihn | هي أو ليها، ليه، إياه | Ich gebe ihm das Buch.
-sich | نفسه (ضمير منعكس) | Er freut sich über das Geschenk.
+dein, deine | بتاعك، بتاعتك | Wie heißt dein Bruder? | أخوك اسمه إيه؟
+unser, unsere | بتاعنا، بتاعتنا | Unsere Familie wohnt in Bonn. | عيلتنا ساكنة في بون.
+euer, eure | بتاعكم، بتاعتكم | Wie geht es euren Eltern? | أهلكم عاملين إيه؟
+er | هو | Er ist mein Bruder. | ده أخويا. (حرفيًا: هو أخويا)
+es | هو/هي للمحايد | Das Kind spielt. Es lacht. | الطفل بيلعب. وبيضحك. (das Kind محايد، فبنقول عليه es)
+dich | إنت (مفعول مباشر) | Ich lade dich ein. | أنا عازمك.
+dir | ليك (Dativ) | Ich danke dir! | شكرًا ليك!
+ihr / ihm / ihn | هي أو ليها، ليه، إياه | Ich gebe ihm das Buch. | هدّيله الكتاب.
+sich | نفسه (ضمير منعكس) | Er freut sich über das Geschenk. | هو فرحان بالهدية.
 ~~~
 
 **[[kennen]] مش [[wissen]]:** [[kennen]] لشخص أو مكان ([[Ich kenne seine Schwester]])، و [[wissen]] لمعلومة ([[Ich weiß es nicht]]). و [[lieben]] للعيلة والحبيب، أما الأكل والحاجات فـ [[mögen]] أو [[gern]]: [[Ich mag Fisch]] أطبع من «Ich liebe Fisch».
@@ -949,21 +949,21 @@ Meine Oma ist ruhig und lieb. || تيتة هادية وحنينة.
 ## الكلمات
 
 ~~~words الشكل والطبع
-aussehen | شكله (يبان) | Wie sieht deine Schwester aus?
-groß | طويل، كبير | Mein Bruder ist sehr groß.
-klein | قصير، صغير | Meine Oma ist klein.
-schön | حلو، جميل | Deine Schwester ist sehr schön.
-das Haar, die Haare | الشعر | Ihre Haare sind lang.
-lang | طويل (حاجة مش شخص) | Seine Haare sind nicht lang.
-kurz | قصير (حاجة مش شخص) | Meine Haare sind kurz.
-das Auge, die Augen | العين | Seine Augen sind braun.
-nett | لطيف، كويس | Deine Eltern sind sehr nett.
-freundlich | ودود، بشوش | Die Lehrerin ist freundlich.
-lustig | دمه خفيف | Mein Opa ist sehr lustig.
-ruhig | هادي | Mein Bruder ist ruhig.
-der Freund, die Freunde | الصاحب، والحبيب | Das ist ein Freund von mir.
-die Freundin, die Freundinnen | الصاحبة، والحبيبة | Sie ist meine Freundin.
-die Leute | الناس (جمع بس) | Die Leute hier sind sehr nett.
+aussehen | شكله (يبان) | Wie sieht deine Schwester aus? | أختك شكلها إيه؟
+groß | طويل، كبير | Mein Bruder ist sehr groß. | أخويا طويل جدًا.
+klein | قصير، صغير | Meine Oma ist klein. | تيتة قصيرة.
+schön | حلو، جميل | Deine Schwester ist sehr schön. | أختك حلوة جدًا.
+das Haar, die Haare | الشعر | Ihre Haare sind lang. | شعرها طويل.
+lang | طويل (حاجة مش شخص) | Seine Haare sind nicht lang. | شعره مش طويل.
+kurz | قصير (حاجة مش شخص) | Meine Haare sind kurz. | شعري قصير.
+das Auge, die Augen | العين | Seine Augen sind braun. | عينيه بني.
+nett | لطيف، كويس | Deine Eltern sind sehr nett. | أهلك لطاف جدًا.
+freundlich | ودود، بشوش | Die Lehrerin ist freundlich. | المدرّسة بشوشة.
+lustig | دمه خفيف | Mein Opa ist sehr lustig. | جدو دمه خفيف جدًا.
+ruhig | هادي | Mein Bruder ist ruhig. | أخويا هادي.
+der Freund, die Freunde | الصاحب، والحبيب | Das ist ein Freund von mir. | ده صاحب ليا. (ein Freund von mir: صاحب، مش حبيب)
+die Freundin, die Freundinnen | الصاحبة، والحبيبة | Sie ist meine Freundin. | دي صاحبتي، أو حبيبتي. (meine Freundin غالبًا معناها حبيبتي)
+die Leute | الناس (جمع بس) | Die Leute hier sind sehr nett. | الناس هنا لطاف جدًا.
 ~~~
 
 ## كلمات زيادة: ناس ومشاعر
@@ -971,16 +971,16 @@ die Leute | الناس (جمع بس) | Die Leute hier sind sehr nett.
 [[der Jugendliche]] و [[der Verwandte]] أصلهم صفة، فبيتغيّروا زي الصفة: [[ein Verwandter]] و [[die Verwandten]]. و [[böse auf]] = زعلان من.
 
 ~~~words ناس ومشاعر
-die Dame, die Damen | الست (بأدب) | Die Dame dort ist meine Lehrerin.
-der Jugendliche, die Jugendlichen | الشاب الصغير | Im Park spielen Jugendliche Fußball.
-der Verwandte, die Verwandten | القريب (من العيلة) | Am Sonntag besuchen wir Verwandte.
-bekannt | معروف | Der Sänger ist sehr bekannt.
-glücklich | سعيد | Sie ist sehr glücklich.
-böse | زعلان | Bist du böse auf mich?
-lachen | يضحك | Das Baby lacht viel.
-erzählen | يحكي | Erzähl mal, wie war der Urlaub?
-beide | الاتنين | Ich habe zwei Brüder, beide wohnen in Kairo.
-jemand | حد | Ist jemand zu Hause?
+die Dame, die Damen | الست (بأدب) | Die Dame dort ist meine Lehrerin. | الست اللي هناك دي المدرّسة بتاعتي.
+der Jugendliche, die Jugendlichen | الشاب الصغير | Im Park spielen Jugendliche Fußball. | في الجنينة فيه شباب صغيرين بيلعبوا كورة.
+der Verwandte, die Verwandten | القريب (من العيلة) | Am Sonntag besuchen wir Verwandte. | يوم الحد بنزور قرايبنا.
+bekannt | معروف | Der Sänger ist sehr bekannt. | المغني ده معروف جدًا.
+glücklich | سعيد | Sie ist sehr glücklich. | هي سعيدة جدًا.
+böse | زعلان | Bist du böse auf mich? | إنت زعلان مني؟
+lachen | يضحك | Das Baby lacht viel. | البيبي بيضحك كتير.
+erzählen | يحكي | Erzähl mal, wie war der Urlaub? | احكيلي، الإجازة كانت عاملة إيه؟
+beide | الاتنين | Ich habe zwei Brüder, beide wohnen in Kairo. | عندي أخين، الاتنين ساكنين في القاهرة.
+jemand | حد | Ist jemand zu Hause? | فيه حد في البيت؟
 ~~~
 
 ## قول بصوتك
@@ -1226,20 +1226,20 @@ Auf Mona! Zum Wohl! || في صحة منى! بالهنا والشفا!
 ## الكلمات
 
 ~~~words تهاني وعزايم
-der Glückwunsch, die Glückwünsche | التهنئة | Herzlichen Glückwunsch!
-herzlich | من القلب | Herzliche Grüße aus Kairo!
-gratulieren | يهنّي | Ich gratuliere dir!
-das Glück | الحظ، السعادة | Viel Glück!
-das Geschenk, die Geschenke | الهدية | Das Geschenk ist für dich.
-die Party, die Partys | الحفلة | Die Party ist am Samstag.
-feiern | يحتفل | Wir feiern zu Hause.
-einladen | يعزم | Ich lade dich ein.
-die Einladung, die Einladungen | العزومة | Vielen Dank für die Einladung!
-mitbringen | يجيب معاه | Ich bringe einen Kuchen mit.
-die Hochzeit, die Hochzeiten | الفرح | Die Hochzeit ist im Juni.
-heiraten | يتجوز | Meine Schwester heiratet bald.
-tanzen | يرقص | Wir tanzen gern.
-der Gruß, die Grüße | السلام (في آخر الرسالة) | Viele Grüße aus Berlin!
+der Glückwunsch, die Glückwünsche | التهنئة | Herzlichen Glückwunsch! | مبروك! (وكمان: كل سنة وإنت طيب)
+herzlich | من القلب | Herzliche Grüße aus Kairo! | تحياتي من القاهرة! (في آخر الرسالة)
+gratulieren | يهنّي | Ich gratuliere dir! | مبروك عليك! (حرفيًا: بهنّيك)
+das Glück | الحظ، السعادة | Viel Glück! | بالتوفيق!
+das Geschenk, die Geschenke | الهدية | Das Geschenk ist für dich. | الهدية دي ليك.
+die Party, die Partys | الحفلة | Die Party ist am Samstag. | الحفلة يوم السبت.
+feiern | يحتفل | Wir feiern zu Hause. | هنحتفل في البيت.
+einladen | يعزم | Ich lade dich ein. | أنا عازمك.
+die Einladung, die Einladungen | العزومة | Vielen Dank für die Einladung! | شكرًا جدًا على العزومة!
+mitbringen | يجيب معاه | Ich bringe einen Kuchen mit. | هجيب معايا كيكة.
+die Hochzeit, die Hochzeiten | الفرح | Die Hochzeit ist im Juni. | الفرح في يونيو.
+heiraten | يتجوز | Meine Schwester heiratet bald. | أختي هتتجوز قريب.
+tanzen | يرقص | Wir tanzen gern. | بنحب نرقص.
+der Gruß, die Grüße | السلام (في آخر الرسالة) | Viele Grüße aus Berlin! | سلامات من برلين! (في آخر رسالة أو كارت)
 ~~~
 
 ## كلمات زيادة: الحفلة
@@ -1247,14 +1247,14 @@ der Gruß, die Grüße | السلام (في آخر الرسالة) | Viele Grü�
 [[das Fest]] أي حفلة أو مناسبة كبيرة، و [[wunderbar]] = رائع، بتقولها للأكل والحفلة والهدية.
 
 ~~~words الحفلة
-das Fest, die Feste | الحفلة، المناسبة | Das Fest beginnt um acht.
-das Lied, die Lieder | الأغنية | Wir singen ein Lied für dich.
-wunderbar | رائع | Das Essen war wunderbar!
-die CD, die CDs | السي دي | Ich schenke ihr eine CD.
-die Disco, die Discos | الديسكو | Am Samstag gehen wir in die Disco.
-der Gast, die Gäste | الضيف | Viele Gäste kommen zur Party.
-der Besuch, die Besuche | الزيارة، الضيوف | Wir haben am Sonntag Besuch.
-die Person, die Personen | الشخص | Wie viele Personen kommen?
+das Fest, die Feste | الحفلة، المناسبة | Das Fest beginnt um acht. | الحفلة بتبدأ الساعة تمانية.
+das Lied, die Lieder | الأغنية | Wir singen ein Lied für dich. | هنغنّيلك أغنية.
+wunderbar | رائع | Das Essen war wunderbar! | الأكل كان رائع!
+die CD, die CDs | السي دي | Ich schenke ihr eine CD. | هجيبلها سي دي هدية.
+die Disco, die Discos | الديسكو | Am Samstag gehen wir in die Disco. | يوم السبت رايحين الديسكو.
+der Gast, die Gäste | الضيف | Viele Gäste kommen zur Party. | ضيوف كتير جايين الحفلة.
+der Besuch, die Besuche | الزيارة، الضيوف | Wir haben am Sonntag Besuch. | عندنا ضيوف يوم الحد.
+die Person, die Personen | الشخص | Wie viele Personen kommen? | كام شخص جاي؟
 ~~~
 
 [[gratulieren]] بعده [[dir]] أو [[Ihnen]] (Dativ): [[Ich gratuliere dir]] (بهنّيك). ولو مش فاكر، [[Herzlichen Glückwunsch!]] بتغنيك عنه.
@@ -1580,20 +1580,20 @@ Das mache ich, kein Problem. || هعملها، مفيش مشكلة.
 ## الكلمات
 
 ~~~words رأي وإحساس
-gefallen | يعجب | Die Jacke gefällt mir.
-toll | تحفة | m: Der Film ist toll!
-super | جامد، ممتاز | Das Essen ist super.
-interessant | ممتع، يشد | Der Kurs ist sehr interessant.
-langweilig | ممل | m: Ich finde das Buch langweilig.
-schade | خسارة | Du kannst nicht kommen? Schade!
-enttäuscht | متضايق (خيبة أمل) | m: Ich bin ein bisschen enttäuscht.
-hoffen | يتمنى، يرجو | Ich hoffe, du kommst.
-hoffentlich | يا رب، إن شاء الله | Hoffentlich ist das Wetter schön.
-die Angst, die Ängste | الخوف | m: Ich habe Angst vor Hunden.
-die Sorge, die Sorgen | القلق | Keine Sorge!
-versprechen | يوعد | Ich verspreche es dir.
-bestimmt | أكيد | m: Ich komme bestimmt.
-stehen | يليق على (والشخص Dativ) | Das Kleid steht dir gut.
+gefallen | يعجب | Die Jacke gefällt mir. | الجاكت عاجبني. (حرفيًا: الجاكت بيعجبني، والجاكت هو الفاعل)
+toll | تحفة | m: Der Film ist toll! | الفيلم تحفة!
+super | جامد، ممتاز | Das Essen ist super. | الأكل جامد.
+interessant | ممتع، يشد | Der Kurs ist sehr interessant. | الكورس ممتع جدًا.
+langweilig | ممل | m: Ich finde das Buch langweilig. | شايف الكتاب ممل.
+schade | خسارة | Du kannst nicht kommen? Schade! | مش هتقدر تيجي؟ خسارة!
+enttäuscht | متضايق (خيبة أمل) | m: Ich bin ein bisschen enttäuscht. | أنا متضايق شوية.
+hoffen | يتمنى، يرجو | Ich hoffe, du kommst. | أتمنى إنك تيجي.
+hoffentlich | يا رب، إن شاء الله | Hoffentlich ist das Wetter schön. | يا رب الجو يبقى حلو.
+die Angst, die Ängste | الخوف | m: Ich habe Angst vor Hunden. | بخاف من الكلاب. (حرفيًا: عندي خوف من الكلاب)
+die Sorge, die Sorgen | القلق | Keine Sorge! | متقلقش!
+versprechen | يوعد | Ich verspreche es dir. | أوعدك.
+bestimmt | أكيد | m: Ich komme bestimmt. | هاجي أكيد.
+stehen | يليق على (والشخص Dativ) | Das Kleid steht dir gut. | الفستان لايق عليكي.
 ~~~
 
 ## اقرا: رأي في مطعم
@@ -1898,19 +1898,19 @@ Das ist privat. || دي حاجة خاصة.
 ## الكلمات
 
 ~~~words أدوات الكلام
-stimmen | يبقى صح | Das stimmt nicht.
-genau | بالظبط | m: Genau, das ist richtig.
-richtig | صح، مظبوط | Die Antwort ist richtig.
-falsch | غلط | m: Das ist leider falsch.
-einverstanden | موافق | Ich bin einverstanden.
-sicher | متأكد | Bist du sicher?
-wissen | يعرف (معلومة) | Ich weiß es nicht.
-die Ahnung | الفكرة (عن حاجة) | m: Keine Ahnung!
-übrigens | على فكرة | Übrigens, ich habe morgen frei.
-wirklich | بجد، فعلًا | m: Das ist wirklich gut.
-meinen | يقصد | m: Meinen Sie den Montag?
-verstehen | يفهم | Verstehst du mich?
-privat | خاص | Das ist privat.
+stimmen | يبقى صح | Das stimmt nicht. | ده مش صح.
+genau | بالظبط | m: Genau, das ist richtig. | بالظبط، ده صح.
+richtig | صح، مظبوط | Die Antwort ist richtig. | الإجابة صح.
+falsch | غلط | m: Das ist leider falsch. | للأسف ده غلط.
+einverstanden | موافق | Ich bin einverstanden. | أنا موافق.
+sicher | متأكد | Bist du sicher? | إنت متأكد؟
+wissen | يعرف (معلومة) | Ich weiß es nicht. | معرفش.
+die Ahnung | الفكرة (عن حاجة) | m: Keine Ahnung! | معنديش فكرة!
+übrigens | على فكرة | Übrigens, ich habe morgen frei. | على فكرة، بكرة أنا إجازة.
+wirklich | بجد، فعلًا | m: Das ist wirklich gut. | ده كويس بجد.
+meinen | يقصد | m: Meinen Sie den Montag? | حضرتك قصدك يوم الإتنين؟
+verstehen | يفهم | Verstehst du mich? | فاهمني؟
+privat | خاص | Das ist privat. | دي حاجة خاصة.
 ~~~
 
 ## اقرا: جروب الكورس
