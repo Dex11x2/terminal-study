@@ -185,18 +185,18 @@ Ich bin erkältet. || أنا متبرّد.
 ## الكلمات: الجسم
 
 ~~~words الجسم
-der Kopf, die Köpfe | الدماغ | Mein Kopf tut weh.
-der Hals, die Hälse | الزور، الرقبة | m: Mein Hals tut weh.
-das Ohr, die Ohren | الودن | m: Das Ohr tut mir weh.
-die Nase, die Nasen | المناخير | Meine Nase ist zu.
-der Mund, die Münder | البُق | Machen Sie bitte den Mund auf.
-der Zahn, die Zähne | السنة | Ich habe Zahnschmerzen.
-der Rücken, die Rücken | الضهر | Der Rücken tut mir weh.
-der Bauch, die Bäuche | البطن | Ich habe Bauchschmerzen.
-der Arm, die Arme | الدراع | Der Arm tut mir weh.
-die Hand, die Hände | الإيد | Waschen Sie oft die Hände!
-das Bein, die Beine | الرجل (من فوق) | Das Bein tut mir weh.
-der Fuß, die Füße | القدم | Meine Füße tun weh.
+der Kopf, die Köpfe | الدماغ | Mein Kopf tut weh. | دماغي بتوجعني.
+der Hals, die Hälse | الزور، الرقبة | m: Mein Hals tut weh. | زوري بيوجعني.
+das Ohr, die Ohren | الودن | m: Das Ohr tut mir weh. | ودني بتوجعني.
+die Nase, die Nasen | المناخير | Meine Nase ist zu. | مناخيري مسدودة.
+der Mund, die Münder | البُق | Machen Sie bitte den Mund auf. | افتح بُقك لو سمحت.
+der Zahn, die Zähne | السنة | Ich habe Zahnschmerzen. | سناني بتوجعني. (حرفيًا: عندي وجع سنان)
+der Rücken, die Rücken | الضهر | Der Rücken tut mir weh. | ضهري بيوجعني.
+der Bauch, die Bäuche | البطن | Ich habe Bauchschmerzen. | بطني بتوجعني. (حرفيًا: عندي وجع بطن)
+der Arm, die Arme | الدراع | Der Arm tut mir weh. | دراعي بيوجعني.
+die Hand, die Hände | الإيد | Waschen Sie oft die Hände! | اغسل إيديك كتير!
+das Bein, die Beine | الرجل (من فوق) | Das Bein tut mir weh. | رجلي بتوجعني.
+der Fuß, die Füße | القدم | Meine Füße tun weh. | رجليا بيوجعوني.
 ~~~
 
 **[[das Bein]] و [[der Fuß]]:** في العربي «رجلي» للاتنين. في الألماني [[das Bein]] من الوِرك للكعب، و [[der Fuß]] القدم بس. و [[Meine Nase ist zu]] = مناخيري مسدودة.
@@ -204,16 +204,16 @@ der Fuß, die Füße | القدم | Meine Füße tun weh.
 ## الكلمات: العيا
 
 ~~~words العيا
-krank | عيان | Ich bin krank.
-müde | تعبان، نعسان | Du siehst müde aus.
-das Fieber | السخونية | Ich habe hohes Fieber.
-die Schmerzen | الوجع (جمع بس) | Ich habe starke Schmerzen.
-der Husten | الكحة | Ich habe Husten.
-wehtun | يوجع | Mein Kopf tut weh.
-schlecht | وحش، تعبان | Mir geht es schlecht.
-besser | أحسن | Es geht mir schon besser.
-hören | يسمع | Ich höre schlecht.
-sehen | يشوف | Ich sehe ohne Brille nicht gut.
+krank | عيان | Ich bin krank. | أنا عيان.
+müde | تعبان، نعسان | Du siehst müde aus. | شكلك تعبان.
+das Fieber | السخونية | Ich habe hohes Fieber. | عندي سخونية عالية.
+die Schmerzen | الوجع (جمع بس) | Ich habe starke Schmerzen. | عندي وجع شديد.
+der Husten | الكحة | Ich habe Husten. | عندي كحة.
+wehtun | يوجع | Mein Kopf tut weh. | دماغي بتوجعني.
+schlecht | وحش، تعبان | Mir geht es schlecht. | أنا تعبان. (حرفيًا: الحال ماشي معايا وحش)
+besser | أحسن | Es geht mir schon besser. | بقيت أحسن خلاص.
+hören | يسمع | Ich höre schlecht. | سمعي ضعيف. (حرفيًا: بسمع وحش)
+sehen | يشوف | Ich sehe ohne Brille nicht gut. | من غير نضارة مبشوفش كويس.
 ~~~
 
 ## قول بصوتك
@@ -423,15 +423,15 @@ Spricht der Arzt auch Englisch? || الدكتور بيتكلم إنجليزي ك
 ## الكلمات
 
 ~~~words الدكتور والميعاد
-der Arzt, die Ärzte | الدكتور | Ich gehe zum Arzt.
-der Doktor, die Doktoren | الدكتور (في الكلام واللقب) | Die Praxis von Doktor Klein ist hier.
-die Praxis, die Praxen | العيادة | Die Praxis ist am Mittwochnachmittag zu.
-der Termin, die Termine | الميعاد | Ich brauche einen Termin.
-der Zahnarzt, die Zahnärzte | دكتور الأسنان | Kennst du einen guten Zahnarzt?
-das Wartezimmer, die Wartezimmer | أوضة الانتظار | Bitte warten Sie im Wartezimmer.
-die Versichertenkarte, die Versichertenkarten | كارت التأمين | Ihre Versichertenkarte, bitte.
-ausfüllen | يملا (استمارة) | Bitte füllen Sie das Formular aus.
-absagen | يلغي (ميعاد) | Ich muss den Termin absagen.
+der Arzt, die Ärzte | الدكتور | Ich gehe zum Arzt. | رايح للدكتور.
+der Doktor, die Doktoren | الدكتور (في الكلام واللقب) | Die Praxis von Doktor Klein ist hier. | عيادة دكتور كلاين هنا.
+die Praxis, die Praxen | العيادة | Die Praxis ist am Mittwochnachmittag zu. | العيادة مقفولة يوم الأربع بعد الضهر.
+der Termin, die Termine | الميعاد | Ich brauche einen Termin. | محتاج ميعاد.
+der Zahnarzt, die Zahnärzte | دكتور الأسنان | Kennst du einen guten Zahnarzt? | تعرف دكتور أسنان كويس؟
+das Wartezimmer, die Wartezimmer | أوضة الانتظار | Bitte warten Sie im Wartezimmer. | لو سمحت استنى في أوضة الانتظار.
+die Versichertenkarte, die Versichertenkarten | كارت التأمين | Ihre Versichertenkarte, bitte. | كارت التأمين لو سمحت.
+ausfüllen | يملا (استمارة) | Bitte füllen Sie das Formular aus. | لو سمحت املا الاستمارة.
+absagen | يلغي (ميعاد) | Ich muss den Termin absagen. | لازم ألغي الميعاد.
 ~~~
 
 [[zum Arzt]] = للدكتور ([[zu dem]]، Dativ، وجاي في وحدة المواصلات). و [[beim Arzt]] = عند الدكتور ([[bei dem]]).
@@ -642,14 +642,14 @@ Soll ich morgen wiederkommen? || المفروض أرجع بكرة؟
 ## الكلمات
 
 ~~~words عند الدكتور
-seit | من وقت (ولسه) | Ich habe seit gestern Fieber.
-sollen | المفروض | Sie sollen viel trinken.
-fehlen | ناقص، (عندك إيه؟) | m: Was fehlt Ihnen?
-die Grippe | الإنفلونزا | Sie haben eine Grippe.
-erkältet | متبرّد | Ich bin erkältet.
-das Bett, die Betten | السرير | Bleiben Sie im Bett.
-gesund | سليم، صحي | Bald sind Sie wieder gesund.
-krankschreiben | يكتب إجازة مرضي | Ich schreibe Sie krank.
+seit | من وقت (ولسه) | Ich habe seit gestern Fieber. | عندي سخونية من امبارح. (seit: من امبارح ولسه لحد دلوقتي)
+sollen | المفروض | Sie sollen viel trinken. | المفروض تشرب كتير.
+fehlen | ناقص، (عندك إيه؟) | m: Was fehlt Ihnen? | حضرتك عندك إيه؟ (حرفيًا: إيه اللي ناقص حضرتك؟ سؤال الدكتور)
+die Grippe | الإنفلونزا | Sie haben eine Grippe. | عندك إنفلونزا.
+erkältet | متبرّد | Ich bin erkältet. | أنا متبرّد.
+das Bett, die Betten | السرير | Bleiben Sie im Bett. | خليك في السرير.
+gesund | سليم، صحي | Bald sind Sie wieder gesund. | قريب هتبقى كويس تاني.
+krankschreiben | يكتب إجازة مرضي | Ich schreibe Sie krank. | هكتبلك إجازة مرضي.
 ~~~
 
 ## قول بصوتك
@@ -864,17 +864,17 @@ Wenn ich Zeit habe, gehe ich schwimmen. || لو عندي وقت، بروح أع�
 ## الكلمات
 
 ~~~words الصيدلية
-die Apotheke, die Apotheken | الصيدلية | Die Apotheke ist neben der Praxis.
-das Rezept, die Rezepte | الروشتة | Ich habe ein Rezept.
-die Tablette, die Tabletten | القرص | Nehmen Sie eine Tablette.
-das Medikament, die Medikamente | الدوا | Nehmen Sie Medikamente?
-die Tropfen | النقط (جمع بس) | Nehmen Sie zehn Tropfen.
-nehmen | ياخد | Nehmen Sie die Tabletten nach dem Essen.
-nach | بعد | Nach dem Essen trinke ich Tee.
-vor | قبل | Vor dem Schlafen lese ich.
-gegen | ضد (عيا) | Haben Sie etwas gegen Husten?
-täglich | يومي، في اليوم | Nehmen Sie die Tropfen täglich.
-die Medizin | الدوا | Die Medizin hilft schnell.
+die Apotheke, die Apotheken | الصيدلية | Die Apotheke ist neben der Praxis. | الصيدلية جنب العيادة.
+das Rezept, die Rezepte | الروشتة | Ich habe ein Rezept. | معايا روشتة.
+die Tablette, die Tabletten | القرص | Nehmen Sie eine Tablette. | خد قرص.
+das Medikament, die Medikamente | الدوا | Nehmen Sie Medikamente? | بتاخد أدوية؟
+die Tropfen | النقط (جمع بس) | Nehmen Sie zehn Tropfen. | خد عشر نقط.
+nehmen | ياخد | Nehmen Sie die Tabletten nach dem Essen. | خد الأقراص بعد الأكل.
+nach | بعد | Nach dem Essen trinke ich Tee. | بعد الأكل بشرب شاي.
+vor | قبل | Vor dem Schlafen lese ich. | قبل النوم بقرا.
+gegen | ضد (عيا) | Haben Sie etwas gegen Husten? | عندك حاجة للكحة؟
+täglich | يومي، في اليوم | Nehmen Sie die Tropfen täglich. | خد النقط كل يوم.
+die Medizin | الدوا | Die Medizin hilft schnell. | الدوا بيجيب نتيجة بسرعة. (حرفيًا: بيساعد بسرعة)
 ~~~
 
 ## قول بصوتك
@@ -1071,17 +1071,17 @@ Leitstelle: Der Krankenwagen kommt. Bleiben Sie bei dem Mann. || الإسعاف 
 ## الكلمات
 
 ~~~words الصحة والطوارئ
-der Sport | الرياضة | Ich mache gern Sport.
-immer | دايمًا | Ich frühstücke immer.
-oft | كتير | Ich gehe oft spazieren.
-manchmal | ساعات | Manchmal trinke ich Kaffee.
-nie | أبدًا | Ich rauche nie.
-besser | أحسن | Mir geht es besser.
-am besten | الأحسن | Am besten bleibst du im Bett.
-der Notfall, die Notfälle | حالة طوارئ | Das ist ein Notfall!
-der Krankenwagen, die Krankenwagen | الإسعاف | Ruf einen Krankenwagen!
-die Polizei | البوليس | Die Polizei kommt sofort.
-die Hilfe | المساعدة | Ich brauche Hilfe!
+der Sport | الرياضة | Ich mache gern Sport. | بحب أعمل رياضة.
+immer | دايمًا | Ich frühstücke immer. | دايمًا بفطر.
+oft | كتير | Ich gehe oft spazieren. | بتمشى كتير.
+manchmal | ساعات | Manchmal trinke ich Kaffee. | ساعات بشرب قهوة.
+nie | أبدًا | Ich rauche nie. | عمري ما بدخّن.
+besser | أحسن | Mir geht es besser. | أنا أحسن. (حرفيًا: الحال ماشي معايا أحسن)
+am besten | الأحسن | Am besten bleibst du im Bett. | الأحسن تفضل في السرير.
+der Notfall, die Notfälle | حالة طوارئ | Das ist ein Notfall! | دي حالة طوارئ!
+der Krankenwagen, die Krankenwagen | الإسعاف | Ruf einen Krankenwagen! | اطلب الإسعاف!
+die Polizei | البوليس | Die Polizei kommt sofort. | البوليس جاي حالًا.
+die Hilfe | المساعدة | Ich brauche Hilfe! | محتاج مساعدة!
 ~~~
 
 ## كلمات زيادة: الحريقة
@@ -1089,8 +1089,8 @@ die Hilfe | المساعدة | Ich brauche Hilfe!
 في الحريقة بتقول [[Feuer!]] وتتصل بـ ١١٢. و [[eilig]] = مستعجل: [[Ich habe es eilig]].
 
 ~~~words الحريقة
-das Feuer | النار، الحريقة | m: Hilfe, Feuer!
-eilig | مستعجل | Ich habe es eilig.
+das Feuer | النار، الحريقة | m: Hilfe, Feuer! | الحقوني، حريقة!
+eilig | مستعجل | Ich habe es eilig. | أنا مستعجل.
 ~~~
 
 ## تحكي حادثة حصلت (بالماضي)
@@ -1121,11 +1121,11 @@ Wer?    Herr Lang (Arm verletzt)
 الأسئلة الأربعة [[Was? Wo? Wann? Wer?]] بتكفي لأي ملاحظات: حادثة، أو ميعاد، أو رسالة تليفون.
 
 ~~~words الحادثة
-der Unfall, die Unfälle | الحادثة | Ich hatte einen Unfall.
-passieren | يحصل | m: Was ist passiert?
-fallen | يقع | Das Kind ist gefallen.
-verletzt | متعوّر | m: Zum Glück ist niemand verletzt.
-die Notiz, die Notizen | الملاحظة | Ich mache mir Notizen.
+der Unfall, die Unfälle | الحادثة | Ich hatte einen Unfall. | عملت حادثة. (حرفيًا: كان عندي حادثة)
+passieren | يحصل | m: Was ist passiert? | إيه اللي حصل؟
+fallen | يقع | Das Kind ist gefallen. | الطفل وقع.
+verletzt | متعوّر | m: Zum Glück ist niemand verletzt. | الحمد لله محدش اتعوّر.
+die Notiz, die Notizen | الملاحظة | Ich mache mir Notizen. | بكتب ملاحظات لنفسي.
 ~~~
 
 ## قول بصوتك

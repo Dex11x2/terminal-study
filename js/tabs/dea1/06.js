@@ -190,33 +190,33 @@ Ich arbeite im Büro. || بشتغل في المكتب.
 ## الكلمات: الشغلانات
 
 ~~~words الشغلانات
-der Beruf, die Berufe | الشغلانة، المهنة | Was ist Ihr Beruf?
-die Arbeit, die Arbeiten | الشغل | Die Arbeit ist interessant.
-arbeiten | يشتغل | Ich arbeite bei einer Firma.
-der Lehrer, die Lehrer | المدرّس | Mein Vater ist Lehrer.
-die Lehrerin, die Lehrerinnen | المدرّسة | Unsere Lehrerin ist sehr nett.
-der Arzt, die Ärzte | الدكتور | Der Arzt arbeitet im Krankenhaus.
-die Ärztin, die Ärztinnen | الدكتورة | Meine Schwester ist Ärztin.
-der Verkäufer, die Verkäufer | البيّاع | Der Verkäufer ist freundlich.
-die Verkäuferin, die Verkäuferinnen | البيّاعة | Sie arbeitet als Verkäuferin.
-der Fahrer, die Fahrer | السوّاق | Mein Bruder ist Fahrer.
-der Student, die Studenten | الطالب (في الجامعة) | Er ist Student in Berlin.
-die Studentin, die Studentinnen | الطالبة | Ich bin Studentin.
-studieren | يدرس في الجامعة | Sie studiert Medizin.
-arbeitslos | مش لاقي شغل | Er ist leider arbeitslos.
+der Beruf, die Berufe | الشغلانة، المهنة | Was ist Ihr Beruf? | حضرتك شغلتك إيه؟
+die Arbeit, die Arbeiten | الشغل | Die Arbeit ist interessant. | الشغل ممتع.
+arbeiten | يشتغل | Ich arbeite bei einer Firma. | بشتغل في شركة.
+der Lehrer, die Lehrer | المدرّس | Mein Vater ist Lehrer. | بابا مدرّس.
+die Lehrerin, die Lehrerinnen | المدرّسة | Unsere Lehrerin ist sehr nett. | المدرّسة بتاعتنا لطيفة جدًا.
+der Arzt, die Ärzte | الدكتور | Der Arzt arbeitet im Krankenhaus. | الدكتور بيشتغل في المستشفى.
+die Ärztin, die Ärztinnen | الدكتورة | Meine Schwester ist Ärztin. | أختي دكتورة.
+der Verkäufer, die Verkäufer | البيّاع | Der Verkäufer ist freundlich. | البيّاع بشوش.
+die Verkäuferin, die Verkäuferinnen | البيّاعة | Sie arbeitet als Verkäuferin. | هي شغالة بيّاعة.
+der Fahrer, die Fahrer | السوّاق | Mein Bruder ist Fahrer. | أخويا سوّاق.
+der Student, die Studenten | الطالب (في الجامعة) | Er ist Student in Berlin. | هو طالب في برلين.
+die Studentin, die Studentinnen | الطالبة | Ich bin Studentin. | أنا طالبة.
+studieren | يدرس في الجامعة | Sie studiert Medizin. | هي بتدرس طب.
+arbeitslos | مش لاقي شغل | Er ist leider arbeitslos. | هو للأسف مش لاقي شغل.
 ~~~
 
 ## الكلمات: أماكن الشغل
 
 ~~~words أماكن الشغل
-die Firma, die Firmen | الشركة | Ich arbeite bei einer Firma.
-das Büro, die Büros | المكتب | Das Büro ist im ersten Stock.
-das Geschäft, die Geschäfte | المحل | Sie hat ein Geschäft.
-die Praxis, die Praxen | العيادة | Die Praxis ist am Montag geschlossen.
-das Krankenhaus, die Krankenhäuser | المستشفى | Er arbeitet im Krankenhaus.
-die Schule, die Schulen | المدرسة | Meine Mutter arbeitet in einer Schule.
-der Chef, die Chefs | المدير | Mein Chef ist sehr nett.
-der Kunde, die Kunden | الزبون | Der Kunde wartet.
+die Firma, die Firmen | الشركة | Ich arbeite bei einer Firma. | بشتغل في شركة.
+das Büro, die Büros | المكتب | Das Büro ist im ersten Stock. | المكتب في الدور الأول.
+das Geschäft, die Geschäfte | المحل | Sie hat ein Geschäft. | عندها محل.
+die Praxis, die Praxen | العيادة | Die Praxis ist am Montag geschlossen. | العيادة مقفولة يوم الإتنين.
+das Krankenhaus, die Krankenhäuser | المستشفى | Er arbeitet im Krankenhaus. | هو بيشتغل في المستشفى.
+die Schule, die Schulen | المدرسة | Meine Mutter arbeitet in einer Schule. | ماما بتشتغل في مدرسة.
+der Chef, die Chefs | المدير | Mein Chef ist sehr nett. | مديري لطيف جدًا.
+der Kunde, die Kunden | الزبون | Der Kunde wartet. | الزبون مستني.
 ~~~
 
 ## كلمات زيادة: الشغل
@@ -224,12 +224,12 @@ der Kunde, die Kunden | الزبون | Der Kunde wartet.
 [[kriegen]] = [[bekommen]] بس في الكلام العادي، متكتبهاش في إيميل رسمي. و [[sich kümmern um]] + Akkusativ = ياخد باله من.
 
 ~~~words الشغل
-selbstständig | شغّال لحسابه | Mein Vater ist selbstständig.
-abgeben | يسلّم | Geben Sie das Formular bitte am Montag ab.
-holen | يجيب | Ich hole schnell einen Kaffee.
-sich kümmern | ياخد باله من | Ich kümmere mich um die Kinder.
-kriegen | ياخد (عامية) | Wann kriege ich mein Geld?
-die Maschine, die Maschinen | المكنة | Die Maschine ist sehr laut.
+selbstständig | شغّال لحسابه | Mein Vater ist selbstständig. | بابا شغّال لحسابه.
+abgeben | يسلّم | Geben Sie das Formular bitte am Montag ab. | لو سمحت سلّم الاستمارة يوم الإتنين.
+holen | يجيب | Ich hole schnell einen Kaffee. | هجيب قهوة بسرعة.
+sich kümmern | ياخد باله من | Ich kümmere mich um die Kinder. | أنا اللي بخلّي بالي من العيال.
+kriegen | ياخد (عامية) | Wann kriege ich mein Geld? | هاخد فلوسي إمتى؟
+die Maschine, die Maschinen | المكنة | Die Maschine ist sehr laut. | المكنة صوتها عالي جدًا.
 ~~~
 
 [[studieren]] للجامعة بس. والمدرسة أو الكورس: [[lernen]] ([[Ich lerne Deutsch]]، [[Mein Sohn geht zur Schule]]). وده فخ للمصريين لأن «بدرس» عندنا للاتنين.
@@ -453,18 +453,18 @@ Wer ist hier zuständig? || مين المسؤول هنا؟
 ## الكلمات
 
 ~~~words يوم الشغل
-die Pause, die Pausen | البريك | Um zwölf habe ich Pause.
-der Feierabend | آخر الشغل | Um fünf habe ich Feierabend.
-anfangen | يبدأ | Ich fange um acht an.
-die Stunde, die Stunden | الساعة (مدة) | Ich arbeite acht Stunden.
-der Urlaub | الإجازة | Im August habe ich Urlaub.
-frei | إجازة، فاضي | Morgen habe ich frei.
-verdienen | يكسب (فلوس) | Er verdient gut.
-das Geld | الفلوس | Ich brauche Geld.
-schwer | صعب، تقيل | Die Arbeit ist schwer.
-leicht | سهل، خفيف | Die Aufgabe ist leicht.
-der Kollege, die Kollegen | الزميل | Meine Kollegen sind nett.
-der Computer, die Computer | الكمبيوتر | Ich arbeite am Computer.
+die Pause, die Pausen | البريك | Um zwölf habe ich Pause. | الساعة اتناشر عندي بريك.
+der Feierabend | آخر الشغل | Um fünf habe ich Feierabend. | الساعة خمسة بخلّص شغل.
+anfangen | يبدأ | Ich fange um acht an. | ببدأ الساعة تمانية.
+die Stunde, die Stunden | الساعة (مدة) | Ich arbeite acht Stunden. | بشتغل ٨ ساعات.
+der Urlaub | الإجازة | Im August habe ich Urlaub. | في أغسطس عندي إجازة.
+frei | إجازة، فاضي | Morgen habe ich frei. | بكرة أنا إجازة.
+verdienen | يكسب (فلوس) | Er verdient gut. | هو بيكسب كويس.
+das Geld | الفلوس | Ich brauche Geld. | محتاج فلوس.
+schwer | صعب، تقيل | Die Arbeit ist schwer. | الشغل صعب.
+leicht | سهل، خفيف | Die Aufgabe ist leicht. | المهمة سهلة.
+der Kollege, die Kollegen | الزميل | Meine Kollegen sind nett. | زمايلي لطاف.
+der Computer, die Computer | الكمبيوتر | Ich arbeite am Computer. | بشتغل على الكمبيوتر.
 ~~~
 
 [[die Stunde]] = ساعة كمدة ([[acht Stunden]])، و [[die Uhr]] = الساعة كوقت أو الجهاز ([[um acht Uhr]]). في العربي كلمة واحدة، وفي الألماني اتنين.
@@ -697,16 +697,16 @@ Ich bin ab zwei Uhr wieder da. || هرجع من الساعة ٢.
 ## الكلمات
 
 ~~~words أوامر وتحذيرات
-geben | يدّي | Gib mir bitte das Buch!
-nehmen | ياخد | Nimm bitte einen Stuhl!
-bringen | يجيب، يودّي | Bringen Sie mir bitte einen Kaffee!
-schicken | يبعت | Schicken Sie mir bitte eine E-Mail!
-anrufen | يتصل | Rufen Sie mich morgen an!
-aufpassen | ياخد باله | Pass auf, das ist heiß!
-warten | يستنى | Warte bitte!
-die Vorsicht | الحذر | Vorsicht, heiß!
-die Achtung | الانتباه | Achtung, Stufe!
-sofort | حالًا | Kommen Sie bitte sofort!
+geben | يدّي | Gib mir bitte das Buch! | اديني الكتاب لو سمحت!
+nehmen | ياخد | Nimm bitte einen Stuhl! | اتفضل خد كرسي!
+bringen | يجيب، يودّي | Bringen Sie mir bitte einen Kaffee! | لو سمحت هاتلي قهوة! (رسمي)
+schicken | يبعت | Schicken Sie mir bitte eine E-Mail! | لو سمحت ابعتلي إيميل! (رسمي)
+anrufen | يتصل | Rufen Sie mich morgen an! | كلّمني بكرة! (رسمي)
+aufpassen | ياخد باله | Pass auf, das ist heiß! | خد بالك، ده سخن!
+warten | يستنى | Warte bitte! | استنى لو سمحت!
+die Vorsicht | الحذر | Vorsicht, heiß! | حاسب، سخن!
+die Achtung | الانتباه | Achtung, Stufe! | خلي بالك، فيه سلمة!
+sofort | حالًا | Kommen Sie bitte sofort! | تعالى حالًا لو سمحت! (رسمي)
 ~~~
 
 ## كلمات زيادة: التليفون والمكتب
@@ -714,22 +714,22 @@ sofort | حالًا | Kommen Sie bitte sofort!
 [[die Ansage]] الرسالة المسجّلة اللي بتسمعها لما تتصل، و [[der Anrufbeantworter]] المكنة اللي بتسجّل رسالتك. و [[anklicken]] = تدوس بالماوس.
 
 ~~~words التليفون والمكتب
-der Anrufbeantworter | الأنسرماشين | Sprechen Sie bitte auf den Anrufbeantworter.
-die Ansage, die Ansagen | الرسالة المسجّلة | Hören Sie die Ansage.
-die Nachricht, die Nachrichten | الرسالة | m: Ich schicke dir eine Nachricht.
-die Vorwahl | كود المنطقة | m: Was ist die Vorwahl von Berlin?
-das Fax, die Faxe | الفاكس | Schicken Sie mir bitte ein Fax.
-der Drucker, die Drucker | الطابعة | Der Drucker ist kaputt.
-drucken | يطبع | m: Ich drucke das Formular.
-anklicken | يدوس (بالماوس) | Klicken Sie das Bild an.
-automatisch | أوتوماتيك | Die Tür öffnet automatisch.
-der Anruf, die Anrufe | المكالمة | Vielen Dank für Ihren Anruf.
-telefonieren | يتكلم في التليفون | Ich telefoniere mit dem Chef.
-besetzt | مشغول (الخط أو الترابيزة) | Die Leitung ist leider besetzt.
-weg sein | مش موجود، مشي | Mein Kollege ist heute weg.
-sagen | يقول | Was hat der Chef gesagt?
-antworten | يجاوب، يرد | Bitte antworten Sie schnell.
-bitten | يطلب بأدب | Ich bitte Sie um Hilfe.
+der Anrufbeantworter | الأنسرماشين | Sprechen Sie bitte auf den Anrufbeantworter. | لو سمحت سيب رسالة على الأنسرماشين.
+die Ansage, die Ansagen | الرسالة المسجّلة | Hören Sie die Ansage. | اسمع الرسالة المسجّلة.
+die Nachricht, die Nachrichten | الرسالة | m: Ich schicke dir eine Nachricht. | هبعتلك رسالة.
+die Vorwahl | كود المنطقة | m: Was ist die Vorwahl von Berlin? | كود برلين كام؟
+das Fax, die Faxe | الفاكس | Schicken Sie mir bitte ein Fax. | لو سمحت ابعتلي فاكس.
+der Drucker, die Drucker | الطابعة | Der Drucker ist kaputt. | الطابعة بايظة.
+drucken | يطبع | m: Ich drucke das Formular. | بطبع الاستمارة.
+anklicken | يدوس (بالماوس) | Klicken Sie das Bild an. | دوس على الصورة.
+automatisch | أوتوماتيك | Die Tür öffnet automatisch. | الباب بيفتح لوحده.
+der Anruf, die Anrufe | المكالمة | Vielen Dank für Ihren Anruf. | شكرًا جدًا على مكالمتك.
+telefonieren | يتكلم في التليفون | Ich telefoniere mit dem Chef. | بتكلم مع المدير في التليفون.
+besetzt | مشغول (الخط أو الترابيزة) | Die Leitung ist leider besetzt. | الخط للأسف مشغول.
+weg sein | مش موجود، مشي | Mein Kollege ist heute weg. | زميلي مش موجود النهارده.
+sagen | يقول | Was hat der Chef gesagt? | المدير قال إيه؟
+antworten | يجاوب، يرد | Bitte antworten Sie schnell. | لو سمحت رد بسرعة.
+bitten | يطلب بأدب | Ich bitte Sie um Hilfe. | لو سمحت ساعدني. (حرفيًا: بطلب من حضرتك مساعدة)
 ~~~
 
 ## قول بصوتك
@@ -971,24 +971,24 @@ Die meisten Deutschen fahren mit dem Auto zur Arbeit. Nur wenige gehen zu Fuß. 
 [[die meisten]] من [[viel]] ← [[mehr]] ← [[am meisten]]، وهتشوف المقارنة كاملة في وحدة المواصلات.
 
 ~~~words الإحصائية
-das Prozent, die Prozente | في المية | m: Achtzig Prozent finden das gut.
-die Hälfte, die Hälften | النص | Die Hälfte der Leute kommt mit dem Bus.
-die meisten | الأغلبية | m: Die meisten Leute arbeiten am Vormittag.
-wenige | قليلين | Nur wenige fahren mit dem Fahrrad.
+das Prozent, die Prozente | في المية | m: Achtzig Prozent finden das gut. | تمانين في المية شايفين ده كويس.
+die Hälfte, die Hälften | النص | Die Hälfte der Leute kommt mit dem Bus. | نص الناس بييجوا بالأتوبيس.
+die meisten | الأغلبية | m: Die meisten Leute arbeiten am Vormittag. | أغلب الناس بيشتغلوا الصبح.
+wenige | قليلين | Nur wenige fahren mit dem Fahrrad. | قليلين بس اللي بيروحوا بالعجلة.
 ~~~
 
 ## الكلمات
 
 ~~~words الشغل الجاي
-wollen | عايز، ناوي | Ich will in Deutschland arbeiten.
-werden | يبقى | Er will Arzt werden.
-die Stelle, die Stellen | الوظيفة | Ich suche eine Stelle.
-der Job, die Jobs | الشغلانة (كلام عادي) | Ich habe einen neuen Job.
-suchen | يدوّر على | Die Firma sucht einen Fahrer.
-das Praktikum, die Praktika | التدريب العملي | Ich mache ein Praktikum.
-der Kurs, die Kurse | الكورس | Der Deutschkurs beginnt im Mai.
-das Formular, die Formulare | الاستمارة | Bitte füllen Sie das Formular aus.
-unterschreiben | يمضي | Bitte unterschreiben Sie hier.
+wollen | عايز، ناوي | Ich will in Deutschland arbeiten. | عايز أشتغل في ألمانيا.
+werden | يبقى | Er will Arzt werden. | هو عايز يبقى دكتور.
+die Stelle, die Stellen | الوظيفة | Ich suche eine Stelle. | بدوّر على وظيفة.
+der Job, die Jobs | الشغلانة (كلام عادي) | Ich habe einen neuen Job. | عندي شغلانة جديدة.
+suchen | يدوّر على | Die Firma sucht einen Fahrer. | الشركة بتدوّر على سوّاق.
+das Praktikum, die Praktika | التدريب العملي | Ich mache ein Praktikum. | بعمل تدريب عملي.
+der Kurs, die Kurse | الكورس | Der Deutschkurs beginnt im Mai. | كورس الألماني بيبدأ في مايو.
+das Formular, die Formulare | الاستمارة | Bitte füllen Sie das Formular aus. | لو سمحت املا الاستمارة.
+unterschreiben | يمضي | Bitte unterschreiben Sie hier. | لو سمحت امضي هنا.
 ~~~
 
 ## كلمات زيادة: الدراسة
@@ -996,7 +996,7 @@ unterschreiben | يمضي | Bitte unterschreiben Sie hier.
 [[das Studium]] = الدراسة في الجامعة، و [[studieren]] الفعل.
 
 ~~~words الدراسة
-das Studium | الدراسة في الجامعة | Nach dem Studium arbeite ich als Ärztin.
+das Studium | الدراسة في الجامعة | Nach dem Studium arbeite ich als Ärztin. | بعد الجامعة هشتغل دكتورة.
 ~~~
 
 [[unterschreiben]] **مش** بيتقسم ([[Ich unterschreibe]])، عكس [[ausfüllen]] (يملا) اللي بيتقسم ([[Ich fülle das Formular aus]]). والفرق في النطق: [[UNterschreiben]]؟ لأ، النبرة على [[schreiben]]، وده بيقولك إنه مش بيتقسم.
@@ -1225,15 +1225,15 @@ Ich habe das nicht verstanden. || مفهمتش ده.
 ## الكلمات
 
 ~~~words أزمنة وكلام عن الماضي
-gestern | امبارح | Gestern habe ich viel gearbeitet.
-vorgestern | أول امبارح | Vorgestern war ich krank.
-letzte Woche | الأسبوع اللي فات | Letzte Woche hatte ich Urlaub.
-bleiben | يفضل، يقعد | Ich bin zu Hause geblieben.
-glauben | يصدّق، يفتكر | Ich habe das nicht geglaubt.
-verstehen | يفهم | Hast du das verstanden?
-fragen | يسأل | Ich habe den Chef gefragt.
-passieren | يحصل | Was ist passiert?
-schlafen | ينام | Ich habe gut geschlafen.
+gestern | امبارح | Gestern habe ich viel gearbeitet. | امبارح اشتغلت كتير.
+vorgestern | أول امبارح | Vorgestern war ich krank. | أول امبارح كنت عيان.
+letzte Woche | الأسبوع اللي فات | Letzte Woche hatte ich Urlaub. | الأسبوع اللي فات كنت في إجازة.
+bleiben | يفضل، يقعد | Ich bin zu Hause geblieben. | قعدت في البيت.
+glauben | يصدّق، يفتكر | Ich habe das nicht geglaubt. | مصدّقتش ده.
+verstehen | يفهم | Hast du das verstanden? | فهمت ده؟
+fragen | يسأل | Ich habe den Chef gefragt. | سألت المدير.
+passieren | يحصل | Was ist passiert? | إيه اللي حصل؟
+schlafen | ينام | Ich habe gut geschlafen. | نمت كويس.
 ~~~
 
 ## كلمات زيادة: أفعال ومواقف في الشغل
@@ -1241,10 +1241,10 @@ schlafen | ينام | Ich habe gut geschlafen.
 [[machen]] (يعمل، يصنع) و [[tun]] (يفعل): المعنى قريب، بس [[machen]] أوسع بكتير؛ و [[tun]] بتسمعها في جمل جاهزة زي [[Was kann ich für Sie tun?]] (أقدر أساعدك إزاي؟) و [[Es tut mir leid]] (آسف).
 
 ~~~words أفعال ومواقف في الشغل
-machen | يعمل | Was machst du heute?
-tun | يفعل، يعمل | Was kann ich für Sie tun?
-das Problem, die Probleme | المشكلة | Kein Problem!
-wichtig | مهم | Der Termin ist sehr wichtig.
+machen | يعمل | Was machst du heute? | هتعمل إيه النهارده؟
+tun | يفعل، يعمل | Was kann ich für Sie tun? | أقدر أخدم حضرتك بإيه؟ (حرفيًا: أقدر أعمل إيه لحضرتك؟)
+das Problem, die Probleme | المشكلة | Kein Problem! | مفيش مشكلة!
+wichtig | مهم | Der Termin ist sehr wichtig. | الميعاد مهم جدًا.
 ~~~
 
 ## قول بصوتك
