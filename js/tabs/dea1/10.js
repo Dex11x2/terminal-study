@@ -1306,8 +1306,8 @@ Omar
 نفس الطريقة اللي اتعلمتها في وحدة السكن: اقرا الموقف، ودوّر على الكلمة المفتاح، وخد بالك من التفصيلة (اليوم، والسن، ومجموعة ولا لوحدك، ببلاش ولا بفلوس).
 
 ~~~read Lesen Teil 2
-a: www.hallenbad-nord.de — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen. || أ: موقع hallenbad-nord — حمام سباحة مقفول «نورد»: من الإتنين للجمعة ٦–٢٢. السبت والحد مقفول.
-b: www.freibad-am-see.de — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr. || ب: موقع freibad-am-see — حمام سباحة مفتوح عند البحيرة: من مايو لسبتمبر، كل يوم ٩–٢٠.
+a: www.hallenbad-nord.de — Hallenbad Nord: Montag bis Freitag 6–22 Uhr. Samstag und Sonntag geschlossen. || أ: موقع hallenbad-nord — حمام سباحة داخلي (مغطّى) «نورد»: من الإتنين للجمعة ٦–٢٢. السبت والحد مقفول.
+b: www.freibad-am-see.de — Freibad am See: Mai bis September, jeden Tag 9–20 Uhr. || ب: موقع freibad-am-see — حمام سباحة في الهوا الطلق عند البحيرة: من مايو لسبتمبر، كل يوم ٩–٢٠.
 ? Sie möchten im Juli am Sonntag schwimmen. || عايز تعوم يوم حد في يوليو
 - a
 - b *

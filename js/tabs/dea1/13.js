@@ -874,7 +874,7 @@ m: Hier ist die Apotheke am Markt. Ihr Medikament ist jetzt da. Sie können es h
 - bis 16 Uhr
 - bis 18 Uhr *
 
-f: Hallo Karim, hier ist Lea. Ich kann heute nicht zum Kurs kommen. Mein Kind ist krank. Kannst du mir die Hausaufgaben schicken? || أهلا يا كريم، أنا ليا. مش هقدر آجي الكورس النهارده. ابني عيان. ممكن تبعتلي الواجب؟
+f: Hallo Karim, hier ist Lea. Ich kann heute nicht zum Kurs kommen. Mein Kind ist krank. Kannst du mir die Hausaufgaben schicken? || أهلا يا كريم، أنا ليا. مش هقدر آجي الكورس النهارده. طفلي عيان (Kind: ولد أو بنت). ممكن تبعتلي الواجب؟
 ? Warum kommt Lea nicht? || ليا مش جاية ليه؟
 - Sie ist krank.
 - Ihr Kind ist krank. *

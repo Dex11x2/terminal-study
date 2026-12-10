@@ -25,7 +25,11 @@ function prSentences(tab, cmd){
     for (const raw of m[3].split('\n')){
       if (!raw.includes(' || ')) continue;
       const x = deLine(raw.trim(), m[1] === 'de' ? sp : {}), n = x.de.split(/\s+/).length;
-      if (n >= 3 && n <= 9 && !/[…|]/.test(x.de) && x.ar) out.push({de: x.de, ar: x.ar, voice: x.voice, lesson: cmd});
+      /* not a sentence: a list («ich bin, du bist, er ist», «Montag, Dienstag, …») or spelled letters («M, A, N.») */
+      const list = (x.de.match(/, /g) || []).length >= 2 && !/[.!?]$/.test(x.de) || /^(?:[A-ZÄÖÜ], )+[A-ZÄÖÜ]\.?$/.test(x.de);
+      /* the lesson's notes «(حرفيًا: …)» / «(Doch: …)» stay in the lesson: in the game they would give the German away */
+      const ar = x.ar.replace(/\s*\([^)]*\)/g, '').trim();
+      if (n >= 3 && n <= 9 && !/[…|]/.test(x.de) && !list && ar) out.push({de: x.de, ar, voice: x.voice, lesson: cmd});
     }
   }
   return out;

@@ -1964,7 +1964,7 @@ Frau: Doch, ich komme, aber ein bisschen später. || الست: لأ جاية (Do
 - Sie weiß es nicht.
 
 Mann: Weißt du, wo die Lehrerin wohnt? || الراجل: تعرفي المدرسة ساكنة فين؟
-Frau: Keine Ahnung. Frag doch Mona! || الست: معرفش خالص. اسألي منى!
+Frau: Keine Ahnung. Frag doch Mona! || الست: معرفش خالص. اسأل منى!
 ? Was antwortet die Frau? || الست ردت بإيه؟
 - Sie weiß es.
 - Sie weiß es nicht. *
