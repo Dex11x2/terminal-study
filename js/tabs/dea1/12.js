@@ -403,19 +403,19 @@ Mein Kind nimmt am Ausflug teil. || ابني هيشارك في الرحلة.
 ## سمع: المدرسة بتقول إيه؟
 
 ~~~hear
-f: Hallo, hier ist Sandra Weber, die Klassenlehrerin von Adam. Der Elternabend ist nicht am Dienstag, sondern am Donnerstag um neunzehn Uhr.
+f: Hallo, hier ist Sandra Weber, die Klassenlehrerin von Adam. Der Elternabend ist nicht am Dienstag, sondern am Donnerstag um neunzehn Uhr. || أهلا، أنا ساندرا فيبر، مدرسة فصل آدم. اجتماع أولياء الأمور مش يوم التلات، لأ يوم الخميس الساعة سبعة بالليل.
 ? Wann ist der Elternabend? || الاجتماع إمتى؟
 - am Dienstag um neunzehn Uhr
 - am Donnerstag um neunzehn Uhr *
 - am Donnerstag um neun Uhr
 
-m: Guten Morgen, hier ist Karim Nasser, der Vater von Lina, Klasse 4a. Lina hat Bauchschmerzen. Sie kommt heute nicht.
+m: Guten Morgen, hier ist Karim Nasser, der Vater von Lina, Klasse 4a. Lina hat Bauchschmerzen. Sie kommt heute nicht. || صباح الخير، أنا كريم ناصر، والد لينا، فصل 4a. لينا عندها مغص. مش هتيجي النهارده.
 ? Warum ruft der Mann an? || الراجل بيتصل ليه؟
 - Seine Tochter ist krank. *
 - Er hat einen Termin beim Arzt.
 - Lina kommt heute später.
 
-f: Liebe Eltern, bitte geben Sie den Abschnitt für den Ausflug bis Mittwoch zurück. Das Geld bezahlen Sie bitte am Freitag.
+f: Liebe Eltern, bitte geben Sie den Abschnitt für den Ausflug bis Mittwoch zurück. Das Geld bezahlen Sie bitte am Freitag. || أولياء الأمور الأعزاء، لو سمحتم رجّعوا الورقة (القسيمة) بتاعة الرحلة لحد يوم الأربع. والفلوس لو سمحتم ادفعوها يوم الجمعة.
 ? Was muss bis Mittwoch in der Schule sein? || إيه اللي لازم يوصل المدرسة لحد الأربع؟
 - das Geld
 - der Abschnitt *
@@ -700,19 +700,19 @@ Können Sie mir mit dem Antrag helfen? || ممكن تساعديني في الط�
 ## سمع: في مكتب الاستشارة
 
 ~~~hear
-m: Guten Tag, mein Name ist Amir Saad. Ich bin seit zwei Jahren in Deutschland. Ich habe einen Brief vom Jobcenter bekommen.
+m: Guten Tag, mein Name ist Amir Saad. Ich bin seit zwei Jahren in Deutschland. Ich habe einen Brief vom Jobcenter bekommen. || نهارك سعيد، اسمي أمير سعد. أنا في ألمانيا من سنتين. جالي جواب من مكتب العمل (Jobcenter).
 ? Warum kommt Herr Saad? || الأستاذ سعد جاي ليه؟
 - Er sucht eine Wohnung.
 - Er hat eine Frage zu einem Brief. *
 - Er möchte einen Deutschkurs machen.
 
-f: Meine Tochter ist sieben Jahre alt. Sie geht in die erste Klasse. In Syrien war sie schon im Kindergarten.
+f: Meine Tochter ist sieben Jahre alt. Sie geht in die erste Klasse. In Syrien war sie schon im Kindergarten. || بنتي عندها سبع سنين. في أولى ابتدائي. في سوريا كانت في الحضانة.
 ? In welche Klasse geht die Tochter? || البنت في سنة كام؟
 - in die erste Klasse *
 - in die siebte Klasse
 - in den Kindergarten
 
-f: Den Wohnberechtigungsschein bekommen Sie bei der Stadt. Bringen Sie bitte Ihren Ausweis und die Lohnabrechnungen mit.
+f: Den Wohnberechtigungsschein bekommen Sie bei der Stadt. Bringen Sie bitte Ihren Ausweis und die Lohnabrechnungen mit. || تصريح السكن المدعوم (Wohnberechtigungsschein) بتاخده من البلدية. لو سمحت هات معاك بطاقتك وكشوف المرتب.
 ? Was soll der Mann mitbringen? || الراجل يجيب معاه إيه؟
 - den Mietvertrag
 - den Ausweis und die Lohnabrechnungen *
@@ -1025,19 +1025,19 @@ Gibt es den Flyer auch auf Englisch? || فيه الـ Flyer ده بالإنجل�
 ## سمع: البنك على التليفون
 
 ~~~hear
-m: Guten Tag, Herr Hassan, hier ist die Stadtbank Bonn. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit.
+m: Guten Tag, Herr Hassan, hier ist die Stadtbank Bonn. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit. || نهارك سعيد يا أستاذ حسن، معاك بنك مدينة بون. كارت البنك الجديد بتاعك وصل. تقدر تستلمه من يوم الإتنين من الشباك. لو سمحت هات معاك بطاقتك.
 ? Was soll Herr Hassan mitbringen? || الأستاذ حسن يجيب معاه إيه؟
 - seine alte Karte
 - seinen Ausweis *
 - seine PIN
 
-f: Ihre Überweisung ist leider zurückgekommen. Die IBAN war falsch. Bitte überweisen Sie das Geld noch einmal.
+f: Ihre Überweisung ist leider zurückgekommen. Die IBAN war falsch. Bitte überweisen Sie das Geld noch einmal. || التحويل بتاعك للأسف رجع. الـ IBAN كان غلط. لو سمحت حوّل الفلوس تاني.
 ? Was war das Problem? || المشكلة كانت إيه؟
 - Der Betrag war zu hoch.
 - Die IBAN war falsch. *
 - Das Konto ist leer.
 
-m: Den Flyer zur Versicherung haben wir auf Deutsch, Englisch und Türkisch. Auf Arabisch gibt es ihn im Internet.
+m: Den Flyer zur Versicherung haben wir auf Deutsch, Englisch und Türkisch. Auf Arabisch gibt es ihn im Internet. || منشور التأمين عندنا بالألماني والإنجليزي والتركي. بالعربي موجود على الإنترنت.
 ? Wo gibt es den Flyer auf Arabisch? || الـ Flyer بالعربي فين؟
 - in der Bank
 - im Internet *
@@ -1341,19 +1341,19 @@ Der Container ist voll. Ich schreibe es in die Bemerkung. || الصندوق مل
 ## سمع: في الشغل
 
 ~~~hear
-m: Achtung, Achtung! Das ist eine Übung. Bitte verlassen Sie die Halle über den Notausgang und gehen Sie zur Sammelstelle auf dem Parkplatz.
+m: Achtung, Achtung! Das ist eine Übung. Bitte verlassen Sie die Halle über den Notausgang und gehen Sie zur Sammelstelle auf dem Parkplatz. || انتباه، انتباه! ده تدريب. لو سمحتم اطلعوا من الصالة من باب الطوارئ وروحوا لنقطة التجمع في الجراج.
 ? Wohin sollen die Leute gehen? || الناس يروحوا فين؟
 - in die Halle
 - zum Parkplatz *
 - ins Büro
 
-f: Omar, kannst du bitte zwei Packungen Schrauben und zehn Meter Kabel aus dem Lager holen?
+f: Omar, kannst du bitte zwei Packungen Schrauben und zehn Meter Kabel aus dem Lager holen? || يا عمر، ممكن تجيب علبتين مسامير قلاووظ وعشرة متر سلك من المخزن؟
 ? Was soll Omar holen? || عمر يجيب إيه؟
 - zwei Packungen Schrauben und zehn Meter Kabel *
 - zehn Packungen Schrauben und zwei Meter Kabel
 - zwei Meter Kabel und eine Packung Schrauben
 
-m: Bitte immer die Temperatur im Kühlschrank kontrollieren und in den Plan schreiben. Mehr als sieben Grad sind zu warm.
+m: Bitte immer die Temperatur im Kühlschrank kontrollieren und in den Plan schreiben. Mehr als sieben Grad sind zu warm. || لو سمحت دايمًا اتأكد من درجة الحرارة في التلاجة واكتبها في الجدول. أكتر من سبع درجات يبقى سخن أوي.
 ? Was ist zu warm? || إيه اللي يعتبر سخن زيادة؟
 - vier Grad
 - sieben Grad
@@ -1462,13 +1462,13 @@ Bitte zuerst die Wand kontrollieren: Gibt es dort Kabel?
 في Lesen Teil 1 بتقرا نص قصير (إيميل أو رسالة)، وبعده جمل: صح ولا غلط. اقرا الجمل **الأول**، وبعدين دوّر في النص على المكان اللي بيتكلم عن كل واحدة.
 
 ~~~read Lesen Teil 1
-Liebe Frau Ali,
-morgen ist der Elternabend für die Klasse 2b. Er beginnt um 19 Uhr in Raum 14, nicht in unserem Klassenraum.
-Wir sprechen über den Ausflug und die Zeugnisse.
-Es gibt auch eine Dolmetscherin für Arabisch.
-Bitte bringen Sie den Abschnitt für den Ausflug mit. Das Geld bezahlen Sie bitte erst am Freitag.
-Viele Grüße
-Sandra Weber
+Liebe Frau Ali, || مدام علي العزيزة،
+morgen ist der Elternabend für die Klasse 2b. Er beginnt um 19 Uhr in Raum 14, nicht in unserem Klassenraum. || بكرة اجتماع أولياء الأمور لفصل 2b. هيبدأ الساعة ٧ بالليل في أوضة ١٤، مش في الفصل بتاعنا.
+Wir sprechen über den Ausflug und die Zeugnisse. || هنتكلم عن الرحلة والشهادات.
+Es gibt auch eine Dolmetscherin für Arabisch. || وفيه كمان مترجمة عربي.
+Bitte bringen Sie den Abschnitt für den Ausflug mit. Das Geld bezahlen Sie bitte erst am Freitag. || لو سمحتي هاتي معاكي ورقة الرحلة. والفلوس ادفعيها يوم الجمعة مش قبل كده.
+Viele Grüße || مع تحياتي
+Sandra Weber || ساندرا فيبر
 ? Der Elternabend ist im Klassenraum. || الاجتماع في فصل الطلبة
 - Richtig
 - Falsch *
@@ -1485,23 +1485,23 @@ Sandra Weber
 ## Lesen Teil 3: يافطات
 
 ~~~read Lesen Teil 3
-An der Tür der Werkstatt
-Zutritt nur mit Sicherheitsschuhen!
+An der Tür der Werkstatt || على باب الورشة
+Zutritt nur mit Sicherheitsschuhen! || الدخول بجزمة الأمان بس!
 ? Man darf mit normalen Schuhen in die Werkstatt. || ممكن تدخل الورشة بجزمة عادية
 - Richtig
 - Falsch *
-In der Bank
-Unsere Filiale ist ab 1. Juni am Marktplatz 3. Die Geldautomaten bleiben in der Bahnhofstraße.
+In der Bank || في البنك
+Unsere Filiale ist ab 1. Juni am Marktplatz 3. Die Geldautomaten bleiben in der Bahnhofstraße. || فرعنا من ١ يونيو هيبقى في ميدان السوق ٣. مكن الصرّاف هيفضل في شارع المحطة.
 ? Ab Juni gibt es in der Bahnhofstraße keinen Geldautomaten mehr. || من يونيو مفيش مكنة فلوس في شارع المحطة
 - Richtig
 - Falsch *
-Im Sekretariat der Schule
-In den Ferien ist das Sekretariat nur montags von 9 bis 12 Uhr geöffnet.
+Im Sekretariat der Schule || في سكرتارية المدرسة
+In den Ferien ist das Sekretariat nur montags von 9 bis 12 Uhr geöffnet. || في الأجازة السكرتارية فاتحة يوم الإتنين بس من ٩ لـ ١٢.
 ? In den Ferien kann man am Montagvormittag ins Sekretariat gehen. || في الأجازة ممكن تروح السكرتارية يوم الاتنين الصبح
 - Richtig *
 - Falsch
-Im Lager
-Paletten nur mit Handschuhen tragen. Gabelstapler: nur mit Führerschein!
+Im Lager || في المخزن
+Paletten nur mit Handschuhen tragen. Gabelstapler: nur mit Führerschein! || البالتات متتشالش غير بالجوانتي. الونش (الكلارك): برخصة بس!
 ? Alle Mitarbeiter dürfen den Gabelstapler fahren. || كل العمال يقدروا يسوقوا الكلارك
 - Richtig
 - Falsch *
@@ -1514,19 +1514,19 @@ Paletten nur mit Handschuhen tragen. Gabelstapler: nur mit Führerschein!
 في Hören Teil 3 بتسمع رسالة على الأنسر ماشين **مرتين**، وتختار من ٣. اقرا السؤال قبل ما تسمع: هو بيسأل عن **إيه** بالظبط (ساعة؟ مكان؟ حاجة؟).
 
 ~~~hear Hören Teil 3
-f: Guten Tag, Frau Ali, hier ist das Sekretariat der Grundschule am Park. Ihre Tochter Lina hat Bauchschmerzen. Bitte holen Sie sie ab. Sie wartet hier im Sekretariat. Vielen Dank.
+f: Guten Tag, Frau Ali, hier ist das Sekretariat der Grundschule am Park. Ihre Tochter Lina hat Bauchschmerzen. Bitte holen Sie sie ab. Sie wartet hier im Sekretariat. Vielen Dank. || نهارك سعيد يا مدام علي، معاكي سكرتارية مدرسة «الجنينة» الابتدائي. بنتك لينا عندها مغص. لو سمحتي تعالي خديها. هي مستنية هنا في السكرتارية. شكرًا جدًا.
 ? Was soll Frau Ali machen? || مدام علي تعمل إيه؟
 - die Schule anrufen
 - ihre Tochter abholen *
 - mit Lina zum Arzt gehen
 
-m: Hallo, Herr Hassan, hier ist Herr Krug von der Stadtbank. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit.
+m: Hallo, Herr Hassan, hier ist Herr Krug von der Stadtbank. Ihre neue Bankkarte ist da. Sie können sie ab Montag am Schalter abholen. Bitte bringen Sie Ihren Ausweis mit. || أهلا يا أستاذ حسن، معاك الأستاذ كروج من بنك المدينة. كارت البنك الجديد بتاعك وصل. تقدر تستلمه من يوم الإتنين من الشباك. لو سمحت هات معاك بطاقتك.
 ? Ab wann kann Herr Hassan die Karte abholen? || الأستاذ حسن يقدر ياخد الكارت من إمتى؟
 - ab heute
 - ab Montag *
 - ab Mittwoch
 
-m: Hallo Omar, hier ist Jens aus der Werkstatt. Morgen fangen wir schon um sechs Uhr an, nicht um sieben. Und denk bitte an die Sicherheitsschuhe! Bis morgen.
+m: Hallo Omar, hier ist Jens aus der Werkstatt. Morgen fangen wir schon um sechs Uhr an, nicht um sieben. Und denk bitte an die Sicherheitsschuhe! Bis morgen. || أهلا يا عمر، أنا ينس من الورشة. بكرة هنبدأ بدري الساعة ستة، مش سبعة. ومتنساش جزمة الأمان لو سمحت! أشوفك بكرة.
 ? Wann beginnt die Arbeit morgen? || الشغل بكرة بيبدأ إمتى؟
 - um sechs Uhr *
 - um sieben Uhr

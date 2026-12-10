@@ -308,19 +308,19 @@ Das geht leider nicht. Vielleicht können wir am Montag arbeiten? || للأسف 
 ## سمع: du ولا Sie؟
 
 ~~~hear
-f: Guten Tag, Herr Hassan. Ich bin Frau Schulz, Ihre neue Chefin. Herzlich willkommen!
+f: Guten Tag, Herr Hassan. Ich bin Frau Schulz, Ihre neue Chefin. Herzlich willkommen! || نهارك سعيد يا أستاذ حسن. أنا مدام شولتس، مديرتك الجديدة. أهلا بيك!
 ? Was sagen Herr Hassan und Frau Schulz zueinander? || هيقولوا لبعض إيه؟
 - du
 - Sie *
 - Sie weiß es nicht.
 
-m: Hallo, ich bin Max, ich bin auch neu im Kurs. Und wie heißt du?
+m: Hallo, ich bin Max, ich bin auch neu im Kurs. Und wie heißt du? || أهلا، أنا ماكس، أنا كمان جديد في الكورس. وانت اسمك إيه؟
 ? Was sagt Max? || ماكس بيقول إيه؟
 - Er sagt du. *
 - Er sagt Sie.
 - Er sagt Herr und Frau.
 
-f: Das geht leider nicht, denn am Freitag habe ich einen Termin beim Arzt. Vielleicht am Donnerstag?
+f: Das geht leider nicht, denn am Freitag habe ich einen Termin beim Arzt. Vielleicht am Donnerstag? || للأسف مينفعش، عشان يوم الجمعة عندي ميعاد عند الدكتور. يمكن يوم الخميس؟
 ? Was sagt die Frau? || الست بتقول إيه؟
 - Sie ist einverstanden.
 - Sie sagt nein und hat eine andere Idee. *
@@ -497,19 +497,19 @@ Omar: Vielen Dank! || شكرًا جزيلًا!
 والرد: [[Ja, das ist klar.]] أو [[Nein, das verstehe ich nicht. Können Sie noch ein Beispiel geben?]]
 
 ~~~hear
-f: Passen Sie auf: Im Deutschen steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei.
+f: Passen Sie auf: Im Deutschen steht das Verb immer auf Position zwei. Zum Beispiel: Am Montag gehe ich ins Kino. „Gehe“ ist auf Position zwei. || خلّوا بالكم: في الألماني الفعل دايمًا في المكان التاني. مثلًا: Am Montag gehe ich ins Kino (يوم الإتنين هروح السينما). «gehe» في المكان التاني.
 ? Wo steht das Verb? || الفعل بيبقى فين؟
 - auf Position eins
 - auf Position zwei *
 - am Ende
 
-f: Bei trennbaren Verben steht der kleine Teil am Ende. Zum Beispiel: Ich rufe dich morgen an. „An“ steht am Ende.
+f: Bei trennbaren Verben steht der kleine Teil am Ende. Zum Beispiel: Ich rufe dich morgen an. „An“ steht am Ende. || في الأفعال اللي بتتقسم الحتة الصغيرة بتروح للآخر. مثلًا: Ich rufe dich morgen an (هكلمك بكرة). «an» في الآخر.
 ? Wo steht „an“? || «an» بيبقى فين؟
 - am Anfang
 - auf Position zwei
 - am Ende *
 
-f: Für morgen machen Sie bitte die Übung fünf auf Seite zweiundvierzig. Schreiben Sie die Sätze ins Heft.
+f: Für morgen machen Sie bitte die Übung fünf auf Seite zweiundvierzig. Schreiben Sie die Sätze ins Heft. || لبكرة لو سمحتوا حلّوا تمرين خمسة في صفحة اتنين وأربعين. اكتبوا الجمل في الكشكول.
 ? Was ist die Hausaufgabe? || الواجب إيه؟
 - Übung fünf, Seite zweiundvierzig *
 - Übung zwei, Seite fünfundvierzig
@@ -857,19 +857,19 @@ Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || جملة ال
 ## سمع: المدرسة بتقول تعملوا إيه
 
 ~~~hear
-f: Nehmen Sie bitte eine Karte. Auf jeder Karte steht ein Wort. Machen Sie zusammen einen Satz.
+f: Nehmen Sie bitte eine Karte. Auf jeder Karte steht ein Wort. Machen Sie zusammen einen Satz. || لو سمحتوا خدوا كارت. على كل كارت مكتوب كلمة. اعملوا جملة مع بعض.
 ? Was machen die Leute? || الناس هتعمل إيه؟
 - Sie schreiben einen Text.
 - Sie machen mit Karten einen Satz. *
 - Sie lesen ein Buch.
 
-f: Markieren Sie bitte alle Verben im Text. Dann schreiben Sie die Verben in eine Tabelle.
+f: Markieren Sie bitte alle Verben im Text. Dann schreiben Sie die Verben in eine Tabelle. || لو سمحتوا علّموا على كل الأفعال في النص. وبعدين اكتبوا الأفعال في جدول.
 ? Was markieren die Leute? || هيعلّموا على إيه؟
 - die Verben *
 - die Nomen
 - die Fragen
 
-f: Schreiben Sie den Text bitte ab. Dann vergleichen Sie mit dem Original.
+f: Schreiben Sie den Text bitte ab. Dann vergleichen Sie mit dem Original. || لو سمحتوا انقلوا النص. وبعدين قارنوه بالأصل.
 ? Was machen die Leute zuerst? || هيعملوا إيه الأول؟
 - Sie vergleichen.
 - Sie schreiben den Text ab. *
@@ -987,13 +987,13 @@ Sie möchte heute nicht arbeiten. || nicht قبل المصدر.
 (E 2.2: يمسك في الكلمات الدولية والأرقام والأسامي كـ«جزر».) في كلام سريع، فيه كلمات هتفهمها على طول: **الأرقام، والساعات، وأسامي الأماكن والناس، والكلمات الدولية** ([[Taxi]]، [[Hotel]]، [[Information]]، [[Problem]]، [[Internet]]). دي «جزر» تقف عليها في بحر الكلام:
 
 ~~~hear
-m: Achtung am Gleis sieben: Der ICE nach München, Abfahrt zehn Uhr fünfzehn, hat heute circa zwanzig Minuten Verspätung.
+m: Achtung am Gleis sieben: Der ICE nach München, Abfahrt zehn Uhr fünfzehn, hat heute circa zwanzig Minuten Verspätung. || انتباه على رصيف سبعة: قطر الـ ICE لميونخ، ميعاد قيامه عشرة وربع، متأخر النهارده حوالي عشرين دقيقة.
 ? Wie viele Minuten Verspätung hat der Zug? || القطر متأخر كام دقيقة؟
 - zehn
 - fünfzehn
 - zwanzig *
 
-f: Hallo, hier ist das Hotel Europa. Ihr Zimmer ist ab vierzehn Uhr fertig. Ein Taxi zum Hotel kostet circa fünfundzwanzig Euro.
+f: Hallo, hier ist das Hotel Europa. Ihr Zimmer ist ab vierzehn Uhr fertig. Ein Taxi zum Hotel kostet circa fünfundzwanzig Euro. || أهلا، معاك فندق أوروبا. أوضتك هتبقى جاهزة من الساعة اتنين الضهر. التاكسي للفندق بحوالي خمسة وعشرين يورو.
 ? Ab wann ist das Zimmer fertig? || الأوضة هتبقى جاهزة من إمتى؟
 - ab zwölf Uhr
 - ab vierzehn Uhr *
@@ -1113,13 +1113,13 @@ Ich sehe Filme mit deutschen Untertiteln. || بتفرج على أفلام بتر
 ## سمع: توقّع الأول
 
 ~~~hear
-f: Praxis Dr. Weber, guten Tag. Sie haben morgen um neun Uhr einen Termin. Leider ist der Doktor morgen nicht da. Können Sie am Donnerstag um elf kommen?
+f: Praxis Dr. Weber, guten Tag. Sie haben morgen um neun Uhr einen Termin. Leider ist der Doktor morgen nicht da. Können Sie am Donnerstag um elf kommen? || عيادة دكتور فيبر، نهارك سعيد. عندك ميعاد بكرة الساعة تسعة. للأسف الدكتور مش موجود بكرة. تقدر تيجي يوم الخميس الساعة حداشر؟
 ? Wann ist der neue Termin? || الميعاد الجديد إمتى؟
 - morgen um neun
 - Donnerstag um elf *
 - Donnerstag um neun
 
-m: Liebe Kunden, heute im Angebot: ein Kilo Tomaten für nur ein Euro neunundneunzig. Das Angebot gilt bis achtzehn Uhr.
+m: Liebe Kunden, heute im Angebot: ein Kilo Tomaten für nur ein Euro neunundneunzig. Das Angebot gilt bis achtzehn Uhr. || عملاءنا الأعزاء، عرض النهارده: كيلو الطماطم بـ ١٫٩٩ يورو بس. العرض لحد الساعة ستة بالليل.
 ? Was kostet ein Kilo Tomaten? || كيلو الطماطم بكام؟
 - ein Euro neunundneunzig *
 - neunzehn Euro
@@ -1242,7 +1242,7 @@ Musik, Essen und Spiele für Kinder. Eintritt frei! || مزيكا وأكل وأ�
 لما تسمع رسالة بطيئة أو إعلان متكرر فيه أسامي ومواعيد وأسعار، خد المعلومة الأساسية **واكتبها** لصاحبك في نوتة أو قولها له بالعربي. (CEFR A1: ينقل مواعيد وأماكن بسيطة اتقالت، ويكتب أسامي وأرقام وأسعار ومعلومات سمعها لو الكلام بطيء ومتكرر.)
 
 ~~~hear اسمع واكتب لصاحبك
-f: Guten Tag, hier ist die Praxis Dr. Weber. Ihr Termin ist am Donnerstag, den vierzehnten Mai, um zehn Uhr dreißig. Bitte bringen Sie Ihre Karte und fünfzehn Euro mit. Ich wiederhole: Donnerstag, vierzehnter Mai, zehn Uhr dreißig, fünfzehn Euro.
+f: Guten Tag, hier ist die Praxis Dr. Weber. Ihr Termin ist am Donnerstag, den vierzehnten Mai, um zehn Uhr dreißig. Bitte bringen Sie Ihre Karte und fünfzehn Euro mit. Ich wiederhole: Donnerstag, vierzehnter Mai, zehn Uhr dreißig, fünfzehn Euro. || نهارك سعيد، معاك عيادة دكتور فيبر. ميعادك يوم الخميس ١٤ مايو، الساعة عشرة ونص. لو سمحت هات معاك الكارت و١٥ يورو. بعيد تاني: الخميس، ١٤ مايو، عشرة ونص، ١٥ يورو.
 ? Wann ist der Termin? || الميعاد إمتى؟
 - am Dienstag um 10.30 Uhr
 - am Donnerstag, 14. Mai, um 10.30 Uhr *
@@ -1397,7 +1397,7 @@ Alles gut? Ich verstehe Sie. Moment, wir finden zusammen eine Lösung.
 
 **(٢) لما الكلام يخلص:**
 ~~~de
-Sorry, Entschuldigung! Passport? Ticket? Problem! Hilfe, bitte!
+Sorry, Entschuldigung! Passport? Ticket? Problem! Hilfe, bitte! || آسف، لو سمحت! الباسبور؟ التذكرة؟ فيه مشكلة! ساعدني لو سمحت! (Passport وTicket كلمات إنجليزي الموظف هيفهمها)
 ~~~
 مع الإشارة لصورة التذكرة أو الشنطة على الموبايل أو شاور ناحية الكاونتر وقول رقم الرحلة ([[Flight LH 340]]). الموظف المتعاون هيفهم فورًا ويساعدك، وأحسن مليون مرة من إنك تسكت.` },
           ],
@@ -1418,23 +1418,23 @@ Sorry, Entschuldigung! Passport? Ticket? Problem! Hilfe, bitte!
 يافطة أو إعلان قصير، وجملة عليه: صح ولا غلط. دوّر على **الكلمة اللي بتفرق**: يوم، وساعة، و [[nur]]، و [[nicht]]، و [[ab]]، و [[bis]].
 
 ~~~read Lesen Teil 3
-An der Tür vom Sekretariat
-Sprechzeiten: Montag bis Donnerstag 9–13 Uhr. Freitag geschlossen.
+An der Tür vom Sekretariat || على باب السكرتارية
+Sprechzeiten: Montag bis Donnerstag 9–13 Uhr. Freitag geschlossen. || مواعيد الاستقبال: من الإتنين للخميس ٩–١. الجمعة مقفول.
 ? Am Freitag kann man ins Sekretariat gehen. || ممكن تروح السكرتارية يوم الجمعة
 - Richtig
 - Falsch *
-Am Schwarzen Brett
-Lerntreff: Jeden Mittwoch 16–18 Uhr in der Bibliothek. Lernen Sie zusammen Deutsch! Kostenlos.
+Am Schwarzen Brett || على لوحة الإعلانات
+Lerntreff: Jeden Mittwoch 16–18 Uhr in der Bibliothek. Lernen Sie zusammen Deutsch! Kostenlos. || لقاء مذاكرة: كل أربع ٤–٦ في المكتبة. اتعلموا ألماني مع بعض! ببلاش.
 ? Der Lerntreff kostet nichts. || اللقا ده ببلاش
 - Richtig *
 - Falsch
-In der Sprachschule
-Kurs A1.1: Ab 2. Juni beginnt der Unterricht um 8.30 Uhr, nicht um 9 Uhr.
+In der Sprachschule || في مدرسة اللغات
+Kurs A1.1: Ab 2. Juni beginnt der Unterricht um 8.30 Uhr, nicht um 9 Uhr. || كورس A1.1: من ٢ يونيو الحصة هتبدأ الساعة ٨ ونص، مش الساعة ٩.
 ? Ab Juni beginnt der Kurs früher. || من يونيو الكورس بيبدأ بدري أكتر
 - Richtig *
 - Falsch
-An der Tür von Raum 12
-Prüfung! Bitte nicht stören. Handys bitte ausmachen.
+An der Tür von Raum 12 || على باب أوضة ١٢
+Prüfung! Bitte nicht stören. Handys bitte ausmachen. || امتحان! لو سمحت متزعجش. لو سمحت اقفل الموبايل.
 ? In Raum 12 kann man jetzt telefonieren. || ممكن تتكلم في التليفون في أوضة ١٢ دلوقتي
 - Richtig
 - Falsch *
@@ -1447,22 +1447,22 @@ Prüfung! Bitte nicht stören. Handys bitte ausmachen.
 ٦ حوارات في الامتحان، كل واحد **مرتين**، و ٣ اختيارات. التلاتة غالبًا بيتقالوا، وواحد بس هو الإجابة: اسمع التصحيح ([[nein]]، [[nicht]]، [[doch]]).
 
 ~~~hear Frau=f Mann=m Hören Teil 1
-Mann: Entschuldigung, ist der Kurs heute in Raum zehn?
-Frau: Nein, heute nicht. Heute sind wir in Raum zwölf. Morgen sind wir wieder in Raum zehn.
+Mann: Entschuldigung, ist der Kurs heute in Raum zehn? || الراجل: لو سمحتي، الكورس النهارده في أوضة عشرة؟
+Frau: Nein, heute nicht. Heute sind wir in Raum zwölf. Morgen sind wir wieder in Raum zehn. || الست: لأ، النهارده لأ. النهارده إحنا في أوضة اتناشر. بكرة هنرجع أوضة عشرة.
 ? Wo ist der Kurs heute? || الكورس فين النهارده؟
 - in Raum zehn
 - in Raum zwölf *
 - in Raum zwei
 
-Frau: Wann ist die Prüfung? Am fünfzehnten Mai?
-Mann: Nein, die Prüfung ist am zwanzigsten. Am fünfzehnten ist nur die Anmeldung.
+Frau: Wann ist die Prüfung? Am fünfzehnten Mai? || الست: الامتحان إمتى؟ يوم ١٥ مايو؟
+Mann: Nein, die Prüfung ist am zwanzigsten. Am fünfzehnten ist nur die Anmeldung. || الراجل: لأ، الامتحان يوم عشرين. يوم ١٥ ده التسجيل بس.
 ? Wann ist die Prüfung? || الامتحان إمتى؟
 - am fünfzehnten Mai
 - am zwanzigsten Mai *
 - am zwölften Mai
 
-Mann: Was brauche ich für die Anmeldung? Ein Foto?
-Frau: Nein, kein Foto. Nur Ihren Ausweis und dreißig Euro.
+Mann: Was brauche ich für die Anmeldung? Ein Foto? || الراجل: محتاج إيه للتسجيل؟ صورة؟
+Frau: Nein, kein Foto. Nur Ihren Ausweis und dreißig Euro. || الست: لأ، مش محتاج صورة. بس بطاقتك وتلاتين يورو.
 ? Was braucht der Mann? || الراجل محتاج إيه؟
 - ein Foto
 - den Ausweis und Geld *
