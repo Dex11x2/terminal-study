@@ -20,12 +20,12 @@ MORE("dea1", [
 ~~~
 
 ~~~de
-Meine Wohnung ist im dritten Stock.
-Sie hat zwei Zimmer, eine Küche und ein Bad.
-Das Wohnzimmer ist groß und hell.
-Das Schlafzimmer ist klein, aber sehr ruhig.
-Die Küche ist neu.
-Wir haben auch einen Balkon.
+Meine Wohnung ist im dritten Stock. || شقتي في الدور التالت.
+Sie hat zwei Zimmer, eine Küche und ein Bad. || فيها أوضتين، ومطبخ، وحمام.
+Das Wohnzimmer ist groß und hell. || أوضة المعيشة (الصالة) كبيرة ومنورة.
+Das Schlafzimmer ist klein, aber sehr ruhig. || أوضة النوم صغيرة، بس هادية جدًا.
+Die Küche ist neu. || المطبخ جديد.
+Wir haben auch einen Balkon. || وعندنا بلكونة كمان.
 ~~~
 
 **ليه كده:** [[im dritten Stock]] = في الدور التالت ([[im]] = [[in dem]]، والرقم ترتيبي زي التاريخ). و [[zwei Zimmer]] هنا الأوض اللي بتقعد فيها وتنام فيها، **من غير** المطبخ والحمّام، وده الحساب الألماني. و [[Sie hat]] لأن [[die Wohnung]] مؤنث. و [[einen Balkon]] بعد [[haben]] لأن [[der Balkon]] مذكر.` },
@@ -34,14 +34,14 @@ Wir haben auch einen Balkon.
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Das Bett steht links an der Wand.
-Der Schrank steht rechts in der Ecke.
-Der Tisch steht am Fenster.
-Mein Handy liegt auf dem Tisch.
-Das Buch liegt auf dem Bett.
-Der Schlüssel liegt im Schrank.
-Das Bild hängt an der Wand.
-Meine Tasche liegt unter dem Tisch.
+Das Bett steht links an der Wand. || السرير على الشمال جنب الحيطة. (steht: «واقف»، للحاجات الواقفة)
+Der Schrank steht rechts in der Ecke. || الدولاب على اليمين في الركن.
+Der Tisch steht am Fenster. || الترابيزة جنب الشباك. (am = an dem)
+Mein Handy liegt auf dem Tisch. || موبايلي على الترابيزة. (liegt: «نايم/مفرود»، للحاجات المحطوطة على جنبها)
+Das Buch liegt auf dem Bett. || الكتاب على السرير.
+Der Schlüssel liegt im Schrank. || المفتاح في الدولاب. (im = in dem)
+Das Bild hängt an der Wand. || الصورة متعلقة على الحيطة. (hängt: «متعلق»)
+Meine Tasche liegt unter dem Tisch. || شنطتي تحت الترابيزة.
 ~~~
 
 **ليه كده:** [[die Wand]] و [[die Ecke]] مؤنث ← [[an der Wand]]، [[in der Ecke]]. و [[der Tisch]] و [[das Bett]] ← [[auf dem]]. و [[am Fenster]] = [[an dem Fenster]]، و [[im Schrank]] = [[in dem Schrank]]. و [[steht]] للحاجات الواقفة (سرير، دولاب، ترابيزة)، و [[liegt]] للنايمة (موبايل، كتاب، مفتاح)، و [[hängt]] للمتعلّقة (صورة). [[das Fenster]] و [[die Wand]] و [[die Tasche]] مش في قايمة A1 بس هتحتاجهم.` },
@@ -68,21 +68,21 @@ Sara: Ja, das passt. Vielen Dank! Auf Wiederhören! || آه، مناسب. شكر
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Liebe Nachbarn,
-ich heiße Karim Hassan und wohne jetzt im zweiten Stock links.
-Am Samstag ziehe ich ein. Es ist vielleicht ein bisschen laut. Das tut mir leid!
-Mein Auto steht von neun bis zwölf Uhr vor dem Haus.
-Können Sie bitte die Haustür offen lassen?
-Vielen Dank und viele Grüße
-Karim Hassan
+Liebe Nachbarn, || جيراني الأعزاء،
+ich heiße Karim Hassan und wohne jetzt im zweiten Stock links. || أنا اسمي كريم حسن وساكن دلوقتي في الدور التاني على الشمال.
+Am Samstag ziehe ich ein. Es ist vielleicht ein bisschen laut. Das tut mir leid! || يوم السبت هنقل الشقة. ممكن تبقى في دوشة شوية. أنا آسف!
+Mein Auto steht von neun bis zwölf Uhr vor dem Haus. || عربيتي هتبقى راكنة قدام العمارة من تسعة لحد اتناشر.
+Können Sie bitte die Haustür offen lassen? || ممكن حضرتكم تسيبوا باب العمارة مفتوح؟
+Vielen Dank und viele Grüße || شكرًا جدًا ومع تحياتي
+Karim Hassan || كريم حسن
 ~~~
 
 ~~~de
-Lieber Herr Hassan, herzlich willkommen im Haus!
-Das ist kein Problem.
-Ich wohne im Erdgeschoss. Ich kann Ihnen gern helfen.
-Viele Grüße
-Petra Lang
+Lieber Herr Hassan, herzlich willkommen im Haus! || أستاذ حسن العزيز، أهلا بيك في العمارة!
+Das ist kein Problem. || مفيش مشكلة خالص.
+Ich wohne im Erdgeschoss. Ich kann Ihnen gern helfen. || أنا ساكنة في الدور الأرضي. أقدر أساعدك بكل سرور.
+Viele Grüße || مع تحياتي
+Petra Lang || بترا لانج
 ~~~
 
 **ليه كده:** [[einziehen]] = يسكن في مكان جديد (ينقل العفش جوه)، وهو فعل بيتقسم زي [[umziehen]] (ينقل من مكان لمكان): [[Am Samstag ziehe ich ein]]. و [[vor dem Haus]] = قدام البيت (Dativ). و [[Können Sie bitte …?]] طلب مؤدّب. و [[Ihnen]] = لحضرتك (Dativ من [[Sie]]) لأن [[helfen]] دايمًا بياخد Dativ. والورقة دي بالظبط هدف في منهج الاندماج: يعرّف نفسه لجيرانه كساكن جديد.` },
@@ -91,37 +91,37 @@ Petra Lang
           sol: R`**القواعد:**
 
 ~~~de
-Von zweiundzwanzig bis sechs Uhr muss man leise sein.
-Man darf im Haus nicht rauchen.
-Man muss den Müll trennen.
-Man darf die Fahrräder nicht in den Flur stellen.
-Jede Woche muss eine Familie die Treppe putzen.
-Am Sonntag darf man keine Wäsche waschen.
-Kinder dürfen im Hof spielen.
-Man muss die Haustür um zweiundzwanzig Uhr abschließen.
+Von zweiundzwanzig bis sechs Uhr muss man leise sein. || من عشرة بالليل لستة الصبح لازم الواحد يبقى هادي. (man: «الواحد/الناس»، كلام عام)
+Man darf im Haus nicht rauchen. || ممنوع التدخين جوه العمارة.
+Man muss den Müll trennen. || لازم تفصل الزبالة (ورق، بلاستيك، …).
+Man darf die Fahrräder nicht in den Flur stellen. || ممنوع تحط العجل في الطرقة.
+Jede Woche muss eine Familie die Treppe putzen. || كل أسبوع لازم عيلة تنضف السلم.
+Am Sonntag darf man keine Wäsche waschen. || يوم الحد ممنوع تغسل هدوم.
+Kinder dürfen im Hof spielen. || الأطفال مسموحلهم يلعبوا في الحوش.
+Man muss die Haustür um zweiundzwanzig Uhr abschließen. || لازم تقفل باب العمارة بالمفتاح الساعة عشرة بالليل.
 ~~~
 
 **اليافطات وأسئلة الامتحان:**
 
 ~~~read Lesen Teil 3 من عندك
-Bitte Haustür immer schließen!
-? Die Haustür muss zu sein.
+Bitte Haustür immer schließen! || لو سمحت اقفل باب العمارة دايمًا!
+? Die Haustür muss zu sein. || باب العمارة لازم يبقى مقفول.
 - Richtig *
 - Falsch
-Rauchen im Treppenhaus verboten
-? Im Treppenhaus darf man rauchen.
+Rauchen im Treppenhaus verboten || التدخين ممنوع على السلم
+? Im Treppenhaus darf man rauchen. || مسموح التدخين على السلم.
 - Richtig
 - Falsch *
-Fahrräder bitte in den Keller!
-? Die Fahrräder sollen im Flur stehen.
+Fahrräder bitte in den Keller! || العجل لو سمحت في البدروم!
+? Die Fahrräder sollen im Flur stehen. || العجل المفروض يتحط في الطرقة.
 - Richtig
 - Falsch *
-Ruhezeit: 13 bis 15 Uhr und 22 bis 6 Uhr
-? Um vierzehn Uhr muss man leise sein.
+Ruhezeit: 13 bis 15 Uhr und 22 bis 6 Uhr || وقت الهدوء: من ١ لـ ٣ الضهر ومن ١٠ بالليل لـ ٦ الصبح
+? Um vierzehn Uhr muss man leise sein. || الساعة اتنين الضهر لازم الواحد يبقى هادي.
 - Richtig *
 - Falsch
-Spielplatz nur für Kinder bis 12 Jahre
-? Ein Kind mit vierzehn Jahren darf hier spielen.
+Spielplatz nur für Kinder bis 12 Jahre || الملعب للأطفال لحد ١٢ سنة بس
+? Ein Kind mit vierzehn Jahren darf hier spielen. || طفل عنده ١٤ سنة مسموحله يلعب هنا.
 - Richtig
 - Falsch *
 ~~~
@@ -147,9 +147,9 @@ Spielplatz nur für Kinder bis 12 Jahre
 **أسئلة جاهزة:**
 
 ~~~de
-Ist die Wohnung noch frei?
-Sind die Nebenkosten in der Miete?
-Wann kann ich die Wohnung sehen?
+Ist die Wohnung noch frei? || الشقة لسه فاضية؟
+Sind die Nebenkosten in der Miete? || المصاريف الإضافية (مية، تدفئة، …) داخلة في الإيجار؟
+Wann kann ich die Wohnung sehen? || أقدر أشوف الشقة إمتى؟
 ~~~
 
 **ليه كده:** الأرقام اللي في الإعلان أول رقم فيها غالبًا [[Kaltmiete]]، والمبلغ اللي هتدفعه فعلًا [[Warmmiete]]، فاسأل دايمًا عليه. و [[Kaution]] بتدفعها مرة واحدة وبترجعلك لما تسيب الشقة سليمة. والكلمات دي أغلبها مش في قايمة A1، بس هتقابلها أول ما تدوّر على سكن، وفي امتحان ÖSD فيه إعلان شقة في القراية.` },
@@ -327,19 +327,19 @@ Wie viele Zimmer hat die Wohnung? || الشقة فيها كام أوضة؟
 ## سمع: الشقة عاملة إزاي؟
 
 ~~~hear
-f: Meine Wohnung hat zwei Zimmer, eine Küche und ein Bad. Sie ist im dritten Stock.
+f: Meine Wohnung hat zwei Zimmer, eine Küche und ein Bad. Sie ist im dritten Stock. || شقتي فيها أوضتين، ومطبخ، وحمام. وهي في الدور التالت.
 ? In welchem Stock ist die Wohnung? || الشقة في أنهي دور؟
 - im zweiten Stock
 - im dritten Stock *
 - im Erdgeschoss
 
-m: Die Wohnung ist schön und groß, aber leider ist sie sehr laut.
+m: Die Wohnung ist schön und groß, aber leider ist sie sehr laut. || الشقة حلوة وكبيرة، بس للأسف فيها دوشة جدًا.
 ? Was ist nicht gut? || إيه اللي مش كويس؟
 - Die Wohnung ist klein.
 - Die Wohnung ist laut. *
 - Die Wohnung ist dunkel.
 
-f: Wir haben keinen Garten, aber wir haben einen großen Balkon.
+f: Wir haben keinen Garten, aber wir haben einen großen Balkon. || معندناش جنينة، بس عندنا بلكونة كبيرة.
 ? Was hat die Wohnung? || الشقة فيها إيه؟
 - einen Garten
 - einen Balkon *
@@ -412,12 +412,12 @@ Das Bad ist klein.
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Meine Wohnung hat zwei Zimmer, aber ich möchte drei Zimmer.
-Meine Küche ist klein und dunkel.
-Meine Traumwohnung hat eine große, helle Küche.
-Ich wohne im fünften Stock, und es gibt keinen Aufzug.
-Meine Traumwohnung hat einen Garten.
-Meine Wohnung ist günstig, aber sie ist zu laut.
+Meine Wohnung hat zwei Zimmer, aber ich möchte drei Zimmer. || شقتي فيها أوضتين، بس أنا عايز تلات أوض.
+Meine Küche ist klein und dunkel. || مطبخي صغير وضلمة.
+Meine Traumwohnung hat eine große, helle Küche. || شقة أحلامي فيها مطبخ كبير ومنور.
+Ich wohne im fünften Stock, und es gibt keinen Aufzug. || أنا ساكن في الدور الخامس، ومفيش أسانسير.
+Meine Traumwohnung hat einen Garten. || شقة أحلامي فيها جنينة.
+Meine Wohnung ist günstig, aber sie ist zu laut. || شقتي رخيصة، بس فيها دوشة أوي.
 ~~~
 
 **ليه كده:** [[aber]] و [[und]] بيربطوا جملتين والفعل بعدهم في مكانه ([[aber ich möchte]]، [[und es gibt]]). و [[Traumwohnung]] = شقة الأحلام ([[Traum]] + [[Wohnung]] ← [[die]]). و [[eine große, helle Küche]] صفات قبل الاسم بنهاية، دي A2، فلو مش متأكد قول [[Die Küche ist groß und hell]]. و [[zu laut]] = دوشة زيادة عن اللزوم.` },
@@ -605,19 +605,19 @@ Die Milch ist im Kühlschrank. || اللبن في التلاجة.
 ## سمع: فين؟
 
 ~~~hear
-f: Das Handy liegt nicht auf dem Tisch. Es liegt auf dem Sofa.
+f: Das Handy liegt nicht auf dem Tisch. Es liegt auf dem Sofa. || الموبايل مش على الترابيزة. هو على الكنبة.
 ? Wo ist das Handy? || الموبايل فين؟
 - auf dem Tisch
 - auf dem Sofa *
 - im Schrank
 
-m: Die Küche ist unten, und das Bad ist oben neben dem Schlafzimmer.
+m: Die Küche ist unten, und das Bad ist oben neben dem Schlafzimmer. || المطبخ تحت، والحمام فوق جنب أوضة النوم.
 ? Wo ist das Bad? || الحمّام فين؟
 - unten
 - oben *
 - in der Küche
 
-f: Die Schlüssel sind nicht in meiner Tasche. Sind sie vielleicht in der Küche?
+f: Die Schlüssel sind nicht in meiner Tasche. Sind sie vielleicht in der Küche? || المفاتيح مش في شنطتي. يمكن في المطبخ؟
 ? Wo sucht die Frau jetzt? || الست هتدوّر فين دلوقتي؟
 - in der Tasche
 - im Auto
@@ -830,19 +830,19 @@ Können Sie das bitte wiederholen? || ممكن تعيد ده لو سمحت؟
 ## سمع: المكالمة
 
 ~~~hear
-m: Die Kaltmiete ist fünfhundert Euro, und die Nebenkosten sind hundertzwanzig Euro.
+m: Die Kaltmiete ist fünfhundert Euro, und die Nebenkosten sind hundertzwanzig Euro. || الإيجار من غير مصاريف ٥٠٠ يورو، والمصاريف الإضافية ١٢٠ يورو. (Kaltmiete: الإيجار «البارد» من غير تدفئة ومية)
 ? Wie hoch ist die Warmmiete? || الإيجار بالمصاريف قد إيه؟
 - 500 €
 - 620 € *
 - 120 €
 
-f: Die Wohnung ist leider nicht mehr frei. Aber im Mai ist eine Wohnung im dritten Stock frei.
+f: Die Wohnung ist leider nicht mehr frei. Aber im Mai ist eine Wohnung im dritten Stock frei. || الشقة للأسف مبقتش فاضية. بس في مايو فيه شقة في الدور التالت هتفضى.
 ? Wann ist eine Wohnung frei? || إمتى فيه شقة فاضية؟
 - jetzt
 - im März
 - im Mai *
 
-m: Sie können die Wohnung am Donnerstag um sechs Uhr sehen. Am Mittwoch kann ich leider nicht.
+m: Sie können die Wohnung am Donnerstag um sechs Uhr sehen. Am Mittwoch kann ich leider nicht. || تقدر تشوف الشقة يوم الخميس الساعة ستة. يوم الأربع للأسف مش هقدر.
 ? Wann kann man die Wohnung sehen? || ممكن تتشاف إمتى؟
 - am Mittwoch
 - am Donnerstag *
@@ -1062,19 +1062,19 @@ Wir ziehen im Mai um. || هننقل في مايو.
 ## سمع: مين بيساعد مين؟
 
 ~~~hear
-m: Frau Lang, können Sie mir bitte helfen? Mein Paket ist sehr schwer.
+m: Frau Lang, können Sie mir bitte helfen? Mein Paket ist sehr schwer. || يا مدام لانج، ممكن تساعديني لو سمحتي؟ الطرد بتاعي تقيل جدًا.
 ? Was möchte der Mann? || الراجل عايز إيه؟
 - Er möchte ein Paket kaufen.
 - Er möchte Hilfe. *
 - Er möchte umziehen.
 
-f: Am Montag ziehen wir aus. Unsere neue Wohnung ist in der Bergstraße.
+f: Am Montag ziehen wir aus. Unsere neue Wohnung ist in der Bergstraße. || يوم الإتنين هنعزّل (نسيب الشقة). شقتنا الجديدة في شارع بيرج.
 ? Was passiert am Montag? || إيه اللي هيحصل يوم الاتنين؟
 - Die Familie zieht ein.
 - Die Familie zieht aus. *
 - Die Familie macht eine Party.
 
-m: Ich bin nicht zu Hause. Kannst du bitte mein Paket annehmen? Danke dir!
+m: Ich bin nicht zu Hause. Kannst du bitte mein Paket annehmen? Danke dir! || أنا مش في البيت. ممكن تستلم الطرد بتاعي؟ متشكر!
 ? Was soll der Nachbar machen? || الجار المفروض يعمل إيه؟
 - das Paket annehmen *
 - die Tür öffnen
@@ -1306,21 +1306,21 @@ Das Handy liegt unter dem Kissen. || الموبايل تحت المخدة.
 ## سمع: فين ولا لفين؟
 
 ~~~hear Frau=f Mann=m
-Mann: Wo ist meine Brille?
-Frau: Sie liegt auf dem Schreibtisch, neben dem Computer.
+Mann: Wo ist meine Brille? || الراجل: نضارتي فين؟
+Frau: Sie liegt auf dem Schreibtisch, neben dem Computer. || الست: على المكتب، جنب الكمبيوتر.
 ? Wo ist die Brille? || النضارة فين؟
 - auf dem Schreibtisch *
 - im Schrank
 - neben dem Bett
 
-Frau: Wohin stellen wir den Fernseher?
-Mann: In die Ecke, zwischen das Regal und das Fenster.
+Frau: Wohin stellen wir den Fernseher? || الست: هنحط التلفزيون فين؟
+Mann: In die Ecke, zwischen das Regal und das Fenster. || الراجل: في الركن، بين الرف والشباك. (wohin؟ ← in die / zwischen das: حركة لمكان)
 ? Wohin kommt der Fernseher? || التلفزيون هيروح فين؟
 - neben das Sofa
 - zwischen das Regal und das Fenster *
 - an die Wand im Flur
 
-Mann: Ich lege die Schlüssel immer in die Schublade. Heute liegen sie aber auf dem Boden!
+Mann: Ich lege die Schlüssel immer in die Schublade. Heute liegen sie aber auf dem Boden! || الراجل: أنا دايمًا بحط المفاتيح في الدرج. بس النهارده هي على الأرض!
 ? Wo sind die Schlüssel heute? || المفاتيح فين النهارده؟
 - in der Schublade
 - auf dem Boden *
@@ -1376,12 +1376,12 @@ Wir hängen das Bild an die Wand.
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Das Bett steht neben dem Fenster.
-Über dem Bett hängt ein Bild.
-Vor dem Bett liegt ein Teppich.
-Der Schreibtisch steht zwischen dem Schrank und der Tür.
-Mein Laptop liegt auf dem Schreibtisch.
-Hinter der Tür hängt meine Jacke.
+Das Bett steht neben dem Fenster. || السرير جنب الشباك.
+Über dem Bett hängt ein Bild. || فوق السرير متعلقة صورة.
+Vor dem Bett liegt ein Teppich. || قدام السرير فيه سجادة.
+Der Schreibtisch steht zwischen dem Schrank und der Tür. || المكتب بين الدولاب والباب.
+Mein Laptop liegt auf dem Schreibtisch. || اللابتوب بتاعي على المكتب.
+Hinter der Tür hängt meine Jacke. || ورا الباب متعلق الجاكت بتاعي.
 ~~~
 
 **ليه:** كله وصف لحاجات ثابتة ← Dativ: [[dem Fenster]] (das)، و [[dem Bett]]، و [[dem Schrank]] (der)، و [[der Tür]] (die). وفي الجملة التانية والتالتة والأخيرة المكان في أول الجملة ([[Über dem Bett hängt …]])، فالفعل بييجي تاني والفاعل بعده. و [[zwischen]] بياخد حاجتين: [[zwischen dem Schrank und der Tür]].` },
@@ -1402,14 +1402,14 @@ Die Kinder sitzen auf dem Sofa.
               sol: R`**نسخة نموذجية:**
 
 ~~~de
-Hallo Omar,
-danke für deine Hilfe! Der Schlüssel liegt unter der Matte vor der Tür.
-Das Katzenfutter steht im Schrank in der Küche.
-Die Gießkanne steht auf dem Balkon.
-Bitte leg die Zeitungen auf den Tisch im Flur.
-Und stell den Müll am Montag vor das Haus.
-Viele Grüße
-Lea
+Hallo Omar, || أهلا يا عمر،
+danke für deine Hilfe! Der Schlüssel liegt unter der Matte vor der Tür. || شكرًا على مساعدتك! المفتاح تحت الدواسة اللي قدام الباب.
+Das Katzenfutter steht im Schrank in der Küche. || أكل القطة في الدولاب اللي في المطبخ.
+Die Gießkanne steht auf dem Balkon. || الرشّاشة (بتاعة سقي الزرع) في البلكونة.
+Bitte leg die Zeitungen auf den Tisch im Flur. || لو سمحت حط الجرايد على الترابيزة اللي في الطرقة.
+Und stell den Müll am Montag vor das Haus. || ونزّل الزبالة يوم الإتنين قدام العمارة.
+Viele Grüße || مع تحياتي
+Lea || ليا
 ~~~
 
 **ليه:** المفتاح والأكل والإبريق **موجودين** ← [[liegt]]/[[steht]] + Dativ ([[unter der Matte]]، [[im Schrank]]، [[auf dem Balkon]]). والجرايد والزبالة **هيتحطوا** ← [[leg]]/[[stell]] (أمر لـ [[du]]، من وحدة الشغل) + Akkusativ ([[auf den Tisch]]، [[vor das Haus]]). و [[die Matte]] = الدواسة، و [[die Gießkanne]] = إبريق السقي، و [[der Müll]] = الزبالة.` },
@@ -1549,19 +1549,19 @@ Du musst nicht kommen. || مش لازم تيجي.
 ## سمع: مسموح ولا لأ؟
 
 ~~~hear
-f: Im Hof dürfen die Kinder spielen, aber sie dürfen dort nicht Fußball spielen.
+f: Im Hof dürfen die Kinder spielen, aber sie dürfen dort nicht Fußball spielen. || في الحوش الأطفال مسموحلهم يلعبوا، بس ممنوع يلعبوا كورة هناك.
 ? Was dürfen die Kinder im Hof nicht? || العيال ممنوع يعملوا إيه في الحوش؟
 - spielen
 - Fußball spielen *
 - laut sein
 
-m: Sie müssen die Treppe nicht putzen. Das macht der Hausmeister.
+m: Sie müssen die Treppe nicht putzen. Das macht der Hausmeister. || حضرتك مش لازم تنضف السلم. ده شغل البوّاب.
 ? Wer putzt die Treppe? || مين بيمسح السلم؟
 - der Mann
 - die Nachbarin
 - der Hausmeister *
 
-f: Am Sonntag ist Ruhezeit. Da darf man keine Waschmaschine benutzen.
+f: Am Sonntag ist Ruhezeit. Da darf man keine Waschmaschine benutzen. || يوم الحد وقت هدوء. ساعتها ممنوع تشغّل الغسالة.
 ? Was ist am Sonntag verboten? || إيه الممنوع يوم الحد؟
 - Musik hören
 - waschen *
@@ -1623,19 +1623,19 @@ Hier darf man nicht parken.
             { lvl: 'تطبيق', t: R`**يافطات زي الامتحان:**
 
 ~~~read
-Im Treppenhaus
-Liebe Hausbewohner, der Aufzug ist bis Freitag kaputt. Bitte benutzen Sie die Treppe.
-? Man kann bis Freitag mit dem Aufzug fahren.
+Im Treppenhaus || على السلم
+Liebe Hausbewohner, der Aufzug ist bis Freitag kaputt. Bitte benutzen Sie die Treppe. || سكان العمارة الأعزاء، الأسانسير عطلان لحد يوم الجمعة. لو سمحتم استخدموا السلم.
+? Man kann bis Freitag mit dem Aufzug fahren. || ممكن تطلع بالأسانسير لحد يوم الجمعة.
 - Richtig
 - Falsch *
-An der Haustür
-Paketannahme: Familie Weber, Erdgeschoss links
-? Man kann Pakete im Erdgeschoss abholen.
+An der Haustür || على باب العمارة
+Paketannahme: Familie Weber, Erdgeschoss links || استلام الطرود: عيلة فيبر، الدور الأرضي شمال
+? Man kann Pakete im Erdgeschoss abholen. || ممكن تستلم الطرود في الدور الأرضي.
 - Richtig *
 - Falsch
-Am Fahrradkeller
-Nur für Bewohner. Schlüssel beim Hausmeister.
-? Den Schlüssel für den Keller bekommt man beim Hausmeister.
+Am Fahrradkeller || على بدروم العجل
+Nur für Bewohner. Schlüssel beim Hausmeister. || للسكان بس. المفتاح مع البوّاب.
+? Den Schlüssel für den Keller bekommt man beim Hausmeister. || مفتاح البدروم بتاخده من البوّاب.
 - Richtig *
 - Falsch
 ~~~`,
@@ -1699,18 +1699,18 @@ Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon.
 ## تدريب: Teil 2
 
 ~~~read Lesen Teil 2
-a: www.wohnen-heute.de — Wohnungen kaufen: Häuser und Wohnungen in Köln, gute Preise, Beratung kostenlos.
-b: www.zimmer-koeln.de — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350 € im Monat, sofort frei.
+a: www.wohnen-heute.de — Wohnungen kaufen: Häuser und Wohnungen in Köln, gute Preise, Beratung kostenlos. || أ: موقع wohnen-heute — شراء شقق: بيوت وشقق في كولونيا، أسعار كويسة، استشارة ببلاش.
+b: www.zimmer-koeln.de — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350 € im Monat, sofort frei. || ب: موقع zimmer-koeln — إيجار أوض وشقق: أوض مفروشة من ٣٥٠ يورو في الشهر، فاضية حالًا.
 ? Sie sind Student und suchen ein Zimmer in Köln. Sie möchten es mieten. || إنت طالب وبتدوّر على أوضة في كولونيا للإيجار
 - a
 - b *
-a: Möbelhaus Kraft — Sofas, Betten, Schränke. Lieferung am nächsten Tag. Montag bis Samstag 9–20 Uhr.
-b: Flohmarkt im Hof — alte Möbel, Bücher, Kleidung. Nur am Sonntag, 10–16 Uhr.
+a: Möbelhaus Kraft — Sofas, Betten, Schränke. Lieferung am nächsten Tag. Montag bis Samstag 9–20 Uhr. || أ: معرض موبيليا كرافت — كنب، وسراير، ودواليب. توصيل تاني يوم. من الإتنين للسبت ٩–٢٠.
+b: Flohmarkt im Hof — alte Möbel, Bücher, Kleidung. Nur am Sonntag, 10–16 Uhr. || ب: سوق مستعمل في الحوش — موبيليا قديمة، وكتب، وهدوم. يوم الحد بس، ١٠–١٦.
 ? Sie brauchen am Sonntag einen Schrank. Er darf alt sein. || محتاج دولاب يوم الحد، وعادي يكون قديم
 - a
 - b *
-a: Umzug Schnell — Wir helfen beim Umzug in Berlin. Auto mit Fahrer ab 49 € pro Stunde.
-b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führerschein.
+a: Umzug Schnell — Wir helfen beim Umzug in Berlin. Auto mit Fahrer ab 49 € pro Stunde. || أ: شركة نقل «شنيل» — بنساعدك في النقل جوه برلين. عربية بسواق من ٤٩ يورو في الساعة.
+b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führerschein. || ب: تأجير عربيات برلين — عربيات صغيرة من ٢٩ يورو في اليوم. برخصة سواقة بس.
 ? Sie ziehen um und haben keinen Führerschein. Sie brauchen Hilfe. || بتعزّل ومعاكش رخصة، ومحتاج مساعدة
 - a *
 - b
@@ -1729,28 +1729,28 @@ b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führersch
 ## تدريب: Teil 3
 
 ~~~read Lesen Teil 3
-An der Tür einer Arztpraxis
-Sprechzeiten: Mo, Di, Do 8–12 Uhr und 15–18 Uhr. Mittwoch und Freitag nur vormittags.
+An der Tür einer Arztpraxis || على باب عيادة دكتور
+Sprechzeiten: Mo, Di, Do 8–12 Uhr und 15–18 Uhr. Mittwoch und Freitag nur vormittags. || مواعيد الكشف: الإتنين والتلات والخميس ٨–١٢ و٣–٦. الأربع والجمعة الصبح بس.
 ? Am Freitagnachmittag kann man zum Arzt gehen. || ممكن تروح للدكتور الجمعة بعد الضهر
 - Richtig
 - Falsch *
-Im Supermarkt
-Heute alle Getränke 20 % billiger!
+Im Supermarkt || في السوبرماركت
+Heute alle Getränke 20 % billiger! || النهارده كل المشروبات أرخص ٢٠٪!
 ? Getränke kosten heute weniger. || المشروبات أرخص النهارده
 - Richtig *
 - Falsch
-Am Schwimmbad
-Kinder unter 10 Jahren nur mit Eltern.
+Am Schwimmbad || في حمام السباحة
+Kinder unter 10 Jahren nur mit Eltern. || الأطفال تحت ١٠ سنين مع أهلهم بس.
 ? Ein Kind mit acht Jahren darf allein schwimmen. || عيل عنده ٨ سنين مسموح يعوم لوحده
 - Richtig
 - Falsch *
-An der Haustür
-Bitte klingeln! Die Tür ist ab 20 Uhr geschlossen.
+An der Haustür || على باب العمارة
+Bitte klingeln! Die Tür ist ab 20 Uhr geschlossen. || لو سمحت اضرب الجرس! الباب بيتقفل من الساعة ٨ بالليل.
 ? Um einundzwanzig Uhr muss man klingeln. || الساعة ٩ بالليل لازم ترن الجرس
 - Richtig *
 - Falsch
-In der Sprachschule
-Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5.
+In der Sprachschule || في مدرسة اللغات
+Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5. || كورس الألماني A1 النهارده مش في أوضة ٣، لأ في أوضة ٥.
 ? Der Kurs ist heute in Raum 3. || الكورس النهارده في أوضة ٣
 - Richtig
 - Falsch *
@@ -1784,14 +1784,14 @@ Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5.
             { lvl: 'تطبيق', t: R`**Teil 2 زيادة:**
 
 ~~~read
-a: www.ferienwohnung-ostsee.de — Ferienwohnungen am Meer, 2–6 Personen, mit Küche, ab 60 € pro Nacht.
-b: www.hotel-ostsee.de — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstück, ab 80 € pro Nacht.
-? Sie machen mit Ihrer Familie (5 Personen) Urlaub und möchten selbst kochen.
+a: www.ferienwohnung-ostsee.de — Ferienwohnungen am Meer, 2–6 Personen, mit Küche, ab 60 € pro Nacht. || أ: موقع ferienwohnung-ostsee — شقق مصيفية على البحر، من ٢ لـ ٦ أفراد، بمطبخ، من ٦٠ يورو في الليلة.
+b: www.hotel-ostsee.de — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstück, ab 80 € pro Nacht. || ب: موقع hotel-ostsee — فندق على البحر، أوض سنجل ودبل بالفطار، من ٨٠ يورو في الليلة.
+? Sie machen mit Ihrer Familie (5 Personen) Urlaub und möchten selbst kochen. || حضرتك مسافر أجازة مع عيلتك (٥ أفراد) وعايزين تطبخوا بنفسكم.
 - a *
 - b
-a: Sprachschule Lingua — Deutschkurse am Abend, Montag und Mittwoch, 18–20 Uhr.
-b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr.
-? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen.
+a: Sprachschule Lingua — Deutschkurse am Abend, Montag und Mittwoch, 18–20 Uhr. || أ: مدرسة لغات لينجوا — كورسات ألماني بالليل، الإتنين والأربع، ٦–٨.
+b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || ب: Volkshochschule (مركز تعليم الكبار) — كورسات ألماني الصبح، من الإتنين للجمعة، ٩–١٢.
+? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen. || حضرتك بتشتغل من ٨ لـ ٥ وعايز تتعلم ألماني.
 - a *
 - b
 ~~~`,
@@ -1802,19 +1802,19 @@ b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr
             { lvl: 'تطبيق', t: R`**Teil 3 زيادة:**
 
 ~~~read
-Am Bahnhof
-Toiletten: 0,50 €. Für Kinder kostenlos.
-? Kinder müssen für die Toilette nichts bezahlen.
+Am Bahnhof || في محطة القطر
+Toiletten: 0,50 €. Für Kinder kostenlos. || الحمامات: ٠٫٥٠ يورو. للأطفال ببلاش.
+? Kinder müssen für die Toilette nichts bezahlen. || الأطفال مش لازم يدفعوا حاجة للحمام.
 - Richtig *
 - Falsch
-In der Bibliothek
-Bitte nicht essen und trinken. Wasser ist erlaubt.
-? In der Bibliothek darf man Wasser trinken.
+In der Bibliothek || في المكتبة
+Bitte nicht essen und trinken. Wasser ist erlaubt. || لو سمحت ممنوع الأكل والشرب. المية مسموحة.
+? In der Bibliothek darf man Wasser trinken. || في المكتبة مسموح تشرب مية.
 - Richtig *
 - Falsch
-Im Park
-Hunde bitte an die Leine! Spielplatz: keine Hunde.
-? Hunde dürfen auf den Spielplatz.
+Im Park || في الجنينة العامة
+Hunde bitte an die Leine! Spielplatz: keine Hunde. || الكلاب لو سمحت بالسلسلة! الملعب: ممنوع الكلاب.
+? Hunde dürfen auf den Spielplatz. || الكلاب مسموحلها تدخل الملعب.
 - Richtig
 - Falsch *
 ~~~`,
@@ -1827,9 +1827,9 @@ Hunde bitte an die Leine! Spielplatz: keine Hunde.
               sol: R`**نسخة نموذجية:**
 
 ~~~read
-a: Wohnung in Bonn — 3 Zimmer, Küche, Balkon, 850 € warm. Haustiere nicht erlaubt.
-b: Wohnung in Bonn — 3 Zimmer, Küche, Garten, 870 € warm. Hunde und Katzen willkommen.
-? Sie suchen eine 3-Zimmer-Wohnung in Bonn. Sie haben einen Hund.
+a: Wohnung in Bonn — 3 Zimmer, Küche, Balkon, 850 € warm. Haustiere nicht erlaubt. || أ: شقة في بون — ٣ أوض، مطبخ، بلكونة، ٨٥٠ يورو شامل المصاريف. ممنوع الحيوانات الأليفة.
+b: Wohnung in Bonn — 3 Zimmer, Küche, Garten, 870 € warm. Hunde und Katzen willkommen. || ب: شقة في بون — ٣ أوض، مطبخ، جنينة، ٨٧٠ يورو شامل المصاريف. الكلاب والقطط مرحب بيها.
+? Sie suchen eine 3-Zimmer-Wohnung in Bonn. Sie haben einen Hund. || حضرتك بتدور على شقة ٣ أوض في بون. وعندك كلب.
 - a
 - b *
 ~~~

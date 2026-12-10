@@ -12,12 +12,12 @@ MORE("dea1", [
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Mein Vater ist Ingenieur. Er arbeitet bei einer Baufirma.
-Meine Mutter ist Lehrerin. Sie arbeitet in einer Grundschule.
-Mein Bruder arbeitet als Fahrer.
-Meine Schwester ist Studentin. Sie studiert Medizin.
-Mein Onkel hat ein Geschäft in Alexandria.
-Meine Freundin Nora ist Ärztin im Krankenhaus.
+Mein Vater ist Ingenieur. Er arbeitet bei einer Baufirma. || أبويا مهندس. بيشتغل في شركة مقاولات.
+Meine Mutter ist Lehrerin. Sie arbeitet in einer Grundschule. || أمي مدرسة. بتشتغل في مدرسة ابتدائي.
+Mein Bruder arbeitet als Fahrer. || أخويا شغال سواق. (als: «كـ»، بيشتغل إيه)
+Meine Schwester ist Studentin. Sie studiert Medizin. || أختي طالبة. بتدرس طب.
+Mein Onkel hat ein Geschäft in Alexandria. || عمي (أو خالي) عنده محل في إسكندرية.
+Meine Freundin Nora ist Ärztin im Krankenhaus. || صاحبتي نورا دكتورة في المستشفى.
 ~~~
 
 **ليه كده:** بعد [[ist]] الشغلانة من غير [[ein]] ([[Er ist Ingenieur]]). و [[Lehrerin]] و [[Studentin]] و [[Ärztin]] بـ [[-in]] للست، و [[Arzt]] ← [[Ärztin]] بياخد ¨ كمان. و [[als Fahrer]] = «بشغلانة سوّاق». و [[bei einer Baufirma]] و [[in einer Grundschule]]: بعد [[bei]] و [[in]] الأداة Dativ، فـ [[eine]] ← [[einer]] (زي [[in der]]).` },
@@ -32,12 +32,12 @@ Sa, So frei
 ~~~
 
 ~~~de
-Von Montag bis Donnerstag arbeite ich von acht bis halb fünf.
-Ich habe eine halbe Stunde Pause.
-Am Freitag arbeite ich nur bis eins.
-Am Samstag und am Sonntag habe ich frei.
-Ich arbeite siebenunddreißig Stunden in der Woche.
-Das ist eine Vollzeitstelle.
+Von Montag bis Donnerstag arbeite ich von acht bis halb fünf. || من الإتنين للخميس بشتغل من تمانية لأربعة ونص. (halb fünf = نص قبل خمسة)
+Ich habe eine halbe Stunde Pause. || عندي بريك نص ساعة.
+Am Freitag arbeite ich nur bis eins. || يوم الجمعة بشتغل لحد الساعة واحدة بس.
+Am Samstag und am Sonntag habe ich frei. || يوم السبت ويوم الحد أنا أجازة.
+Ich arbeite siebenunddreißig Stunden in der Woche. || بشتغل سبعة وتلاتين ساعة في الأسبوع.
+Das ist eine Vollzeitstelle. || دي وظيفة دوام كامل (فول تايم).
 ~~~
 
 **ليه كده:** الحساب: ٤ أيام × ٨ ساعات (٨:٠٠–١٦:٣٠ ناقص نص ساعة بريك) = ٣٢، والجمعة ٥ (٨:٠٠–١٣:٠٠)، يبقى المجموع ٣٧ ساعة: [[siebenunddreißig Stunden]]. و [[eine halbe Stunde]] = نص ساعة. و [[frei haben]] = يبقى عنده إجازة. و [[Vollzeit]] = دوام كامل (حوالي ٣٥–٤٠ ساعة)، و [[Teilzeit]] = نص دوام.` },
@@ -66,15 +66,15 @@ Ali: Gern, vielen Dank! || أكيد، شكرًا جدًا!
           sol: R`**نسخة نموذجية:**
 
 ~~~de
-Sehr geehrter Herr Busch,
-ich habe Ihre Anzeige gelesen und möchte gern im Café arbeiten.
-Ich heiße Mona Adel und bin vierundzwanzig Jahre alt.
-Ich habe in Kairo zwei Jahre in einem Restaurant gearbeitet.
-Ich kann gut mit Kunden sprechen und ich lerne Deutsch.
-Am Samstag und am Sonntag habe ich Zeit.
-Wie viele Stunden sind es pro Woche?
-Mit freundlichen Grüßen
-Mona Adel
+Sehr geehrter Herr Busch, || السيد بوش المحترم، (Sehr geehrter: افتتاحية الجوابات الرسمية)
+ich habe Ihre Anzeige gelesen und möchte gern im Café arbeiten. || قريت إعلان حضرتك وحابة أشتغل في الكافيه.
+Ich heiße Mona Adel und bin vierundzwanzig Jahre alt. || أنا اسمي منى عادل وعندي أربعة وعشرين سنة.
+Ich habe in Kairo zwei Jahre in einem Restaurant gearbeitet. || اشتغلت سنتين في مطعم في القاهرة.
+Ich kann gut mit Kunden sprechen und ich lerne Deutsch. || بعرف أتكلم مع الزباين كويس وبتعلم ألماني.
+Am Samstag und am Sonntag habe ich Zeit. || يوم السبت ويوم الحد أنا فاضية.
+Wie viele Stunden sind es pro Woche? || الشغل كام ساعة في الأسبوع؟
+Mit freundlichen Grüßen || مع خالص التحية (ختام الجوابات الرسمية)
+Mona Adel || منى عادل
 ~~~
 
 **ليه كده:** [[Sehr geehrter Herr …]] لما تكتب لحد رسمي متعرفوش (لست: [[Sehr geehrte Frau …]])، وفي الآخر [[Mit freundlichen Grüßen]]. و [[ich habe … gelesen]] و [[ich habe … gearbeitet]] Perfekt، وده الدرس الخامس. و [[(m/w/d)]] في أي إعلان ألماني = راجل أو ست أو غيرهم، يعني الوظيفة للكل. و [[Aushilfe]] = حد بيساعد بالساعة، و [[Deutschkenntnisse]] = مستوى الألماني.` },
@@ -247,19 +247,19 @@ Meine Schwester studiert Medizin. || أختي بتدرس طب.
 ## سمع: بيشتغلوا إيه؟
 
 ~~~hear
-f: Ich bin Ärztin. Ich arbeite in einer Praxis, nicht im Krankenhaus.
+f: Ich bin Ärztin. Ich arbeite in einer Praxis, nicht im Krankenhaus. || أنا دكتورة. بشتغل في عيادة، مش في المستشفى.
 ? Wo arbeitet die Frau? || الست بتشتغل فين؟
 - im Krankenhaus
 - in einer Praxis *
 - in einer Schule
 
-m: Mein Bruder ist Lehrer, aber er arbeitet jetzt als Taxifahrer.
+m: Mein Bruder ist Lehrer, aber er arbeitet jetzt als Taxifahrer. || أخويا مدرس، بس هو شغال دلوقتي سواق تاكسي.
 ? Was macht der Bruder jetzt? || الأخ بيعمل إيه دلوقتي؟
 - Er ist Lehrer.
 - Er fährt Taxi. *
 - Er ist arbeitslos.
 
-f: Ich studiere noch. Am Wochenende arbeite ich als Kellnerin in einem Café.
+f: Ich studiere noch. Am Wochenende arbeite ich als Kellnerin in einem Café. || أنا لسه بدرس. في الويك إند بشتغل جرسونة في كافيه.
 ? Was macht die Frau am Wochenende? || الست بتعمل إيه في الويك إند؟
 - Sie studiert.
 - Sie arbeitet im Café. *
@@ -482,19 +482,19 @@ Können Sie das noch einmal sagen? || ممكن تقول ده تاني؟
 ## سمع: إمتى؟
 
 ~~~hear
-m: Ich arbeite von Montag bis Donnerstag. Am Freitag habe ich frei.
+m: Ich arbeite von Montag bis Donnerstag. Am Freitag habe ich frei. || بشتغل من الإتنين للخميس. يوم الجمعة أنا أجازة.
 ? Wann hat der Mann frei? || الراجل إجازة إمتى؟
 - am Montag
 - am Donnerstag
 - am Freitag *
 
-f: Nächste Woche habe ich Spätschicht. Ich fange um vierzehn Uhr an.
+f: Nächste Woche habe ich Spätschicht. Ich fange um vierzehn Uhr an. || الأسبوع الجاي عندي الوردية المتأخرة. ببدأ الساعة اتنين الضهر. (fange … an: الفعل anfangen متقسم)
 ? Wann fängt die Frau an? || الست بتبدأ إمتى؟
 - um vier Uhr
 - um vierzehn Uhr *
 - um zwölf Uhr
 
-m: Ich arbeite Teilzeit, nur zwanzig Stunden. Aber ich verdiene genug.
+m: Ich arbeite Teilzeit, nur zwanzig Stunden. Aber ich verdiene genug. || بشتغل بارت تايم، عشرين ساعة بس. بس بكسب كفاية.
 ? Wie viele Stunden arbeitet der Mann? || الراجل بيشتغل كام ساعة؟
 - zwölf
 - zwanzig *
@@ -745,19 +745,19 @@ Okay, mache ich. || ماشي، هعمل كده.
 ## سمع: المطلوب إيه؟
 
 ~~~hear
-m: Frau Ali, schicken Sie bitte die E-Mail an Herrn Busch. Nicht an Frau Klein!
+m: Frau Ali, schicken Sie bitte die E-Mail an Herrn Busch. Nicht an Frau Klein! || يا مدام علي، لو سمحتي ابعتي الإيميل للأستاذ بوش. مش لمدام كلاين!
 ? An wen soll Frau Ali die E-Mail schicken? || مدام علي المفروض تبعت الإيميل لمين؟
 - an Frau Klein
 - an Herrn Busch *
 - an den Chef
 
-f: Kinder, seid bitte leise! Papa schläft.
+f: Kinder, seid bitte leise! Papa schläft. || يا ولاد، اسكتوا لو سمحتوا! بابا نايم.
 ? Was sollen die Kinder machen? || العيال المفروض يعملوا إيه؟
 - schlafen
 - leise sein *
 - spielen
 
-m: Nimm bitte nicht den Aufzug. Er ist kaputt. Nimm die Treppe.
+m: Nimm bitte nicht den Aufzug. Er ist kaputt. Nimm die Treppe. || لو سمحت متاخدش الأسانسير. عطلان. خد السلم.
 ? Was soll die Person machen? || الشخص المفروض يعمل إيه؟
 - den Aufzug nehmen
 - die Treppe nehmen *
@@ -1014,19 +1014,19 @@ Ich suche eine Stelle als Fahrer. || بدوّر على شغل سوّاق.
 ## سمع: عايزين إيه؟
 
 ~~~hear
-f: Ich arbeite jetzt als Verkäuferin, aber ich will Lehrerin werden.
+f: Ich arbeite jetzt als Verkäuferin, aber ich will Lehrerin werden. || أنا شغالة دلوقتي بيّاعة، بس عايزة أبقى مدرسة.
 ? Was will die Frau werden? || الست عايزة تبقى إيه؟
 - Verkäuferin
 - Lehrerin *
 - Ärztin
 
-m: Ich suche einen Job am Wochenende. In der Woche besuche ich einen Deutschkurs.
+m: Ich suche einen Job am Wochenende. In der Woche besuche ich einen Deutschkurs. || بدوّر على شغل في الويك إند. طول الأسبوع بحضر كورس ألماني.
 ? Wann will der Mann arbeiten? || الراجل عايز يشتغل إمتى؟
 - am Wochenende *
 - in der Woche
 - am Abend
 
-f: Die Firma sucht eine Sekretärin in Teilzeit. Sie müssen gut Englisch sprechen.
+f: Die Firma sucht eine Sekretärin in Teilzeit. Sie müssen gut Englisch sprechen. || الشركة بتدوّر على سكرتيرة بارت تايم. لازم حضرتك تتكلمي إنجليزي كويس.
 ? Was ist wichtig? || إيه المهم؟
 - Vollzeit
 - Englisch *
@@ -1101,17 +1101,17 @@ Ich lerne Deutsch und bin jetzt auf Niveau A1.
               sol: R`**أول المكالمة:**
 
 ~~~de
-Guten Tag, mein Name ist Lina Fawzi.
-Ich rufe wegen der Anzeige an. Ist die Stelle noch frei?
-Ich habe schon in einer Bäckerei gearbeitet und ich kann früh aufstehen.
+Guten Tag, mein Name ist Lina Fawzi. || نهارك سعيد، اسمي لينا فوزي.
+Ich rufe wegen der Anzeige an. Ist die Stelle noch frei? || بتصل بخصوص الإعلان. الوظيفة لسه متاحة؟
+Ich habe schon in einer Bäckerei gearbeitet und ich kann früh aufstehen. || اشتغلت قبل كده في مخبز وأقدر أصحى بدري.
 ~~~
 
 **أسئلة:**
 
 ~~~de
-Wie viele Stunden sind es pro Woche?
-Wie viel verdient man pro Stunde?
-Wann kann ich anfangen?
+Wie viele Stunden sind es pro Woche? || الشغل كام ساعة في الأسبوع؟
+Wie viel verdient man pro Stunde? || الواحد بياخد كام في الساعة؟
+Wann kann ich anfangen? || أقدر أبدأ إمتى؟
 ~~~
 
 **ليه كده:** الإعلان قال إن الشغل نص دوام وبدري والسبت، فمتسألش عنهم. اسأل عن اللي **مش** مكتوب: الساعات، والفلوس، وإمتى تبدأ. و [[Ist die Stelle noch frei?]] نفس سؤال الشقة. و [[ich kann früh aufstehen]] بيرد على [[Frühschicht ab 6 Uhr]] من غير ما تكرره، وده بيبيّن إنك فهمت الإعلان.` },
@@ -1260,19 +1260,19 @@ Was ist passiert? || إيه اللي حصل؟
 ## سمع: حصل إيه؟
 
 ~~~hear
-m: Gestern habe ich nicht gearbeitet. Ich war beim Arzt und bin dann zu Hause geblieben.
+m: Gestern habe ich nicht gearbeitet. Ich war beim Arzt und bin dann zu Hause geblieben. || إمبارح مشتغلتش. كنت عند الدكتور وبعدين فضلت في البيت.
 ? Was hat der Mann gestern gemacht? || الراجل عمل إيه امبارح؟
 - Er hat gearbeitet.
 - Er war beim Arzt. *
 - Er ist gefahren.
 
-f: Am Wochenende bin ich nach Hamburg gefahren. Dort habe ich meine Freundin besucht.
+f: Am Wochenende bin ich nach Hamburg gefahren. Dort habe ich meine Freundin besucht. || في الويك إند سافرت هامبورج. هناك زرت صاحبتي.
 ? Wen hat die Frau besucht? || الست زارت مين؟
 - ihre Eltern
 - ihre Freundin *
 - ihren Bruder
 
-m: Ich habe die E-Mail gelesen, aber ich habe sie nicht verstanden.
+m: Ich habe die E-Mail gelesen, aber ich habe sie nicht verstanden. || قريت الإيميل، بس مفهمتوش.
 ? Was ist das Problem? || المشكلة إيه؟
 - Er hat die E-Mail nicht gelesen.
 - Er hat die E-Mail nicht verstanden. *
@@ -1397,12 +1397,12 @@ Karim: Dann bin ich mit dem Taxi gefahren. Es tut mir sehr leid. || وبعدين
 **النموذج:**
 
 ~~~de
-Liebe Frau Berger,
-leider bin ich krank und kann morgen nicht zur Arbeit kommen.
-Der Arzt sagt, ich muss bis Freitag zu Hause bleiben.
-Mein Kollege Herr Klein kann meine Termine machen.
-Viele Grüße
-Karim Hassan
+Liebe Frau Berger, || مدام برجر العزيزة،
+leider bin ich krank und kann morgen nicht zur Arbeit kommen. || للأسف أنا عيان ومش هقدر آجي الشغل بكرة.
+Der Arzt sagt, ich muss bis Freitag zu Hause bleiben. || الدكتور بيقول لازم أفضل في البيت لحد الجمعة.
+Mein Kollege Herr Klein kann meine Termine machen. || زميلي الأستاذ كلاين يقدر يعمل مواعيدي.
+Viele Grüße || مع تحياتي
+Karim Hassan || كريم حسن
 ~~~
 
 **ليه ده بياخد ١٠:**
@@ -1437,25 +1437,25 @@ Der Bus ist nicht gekommen. Ich komme zwanzig Minuten später. || الأتوبي
 بتتسمع **مرتين**، وعلى كل واحدة سؤال و ٣ اختيارات. اقرا السؤال قبل الصوت، والسمع الأول للموقف، والتاني للتفصيلة (الساعة، اليوم، الرقم).
 
 ~~~hear Hören Teil 3
-f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen!
+f: Hallo Karim, hier ist Frau Berger. Morgen müssen Sie nicht um acht kommen, sondern erst um zehn. Wir haben am Morgen ein Meeting. Bis morgen! || أهلا يا كريم، أنا مدام برجر. بكرة مش لازم تيجي الساعة تمانية، لأ الساعة عشرة. عندنا اجتماع الصبح. أشوفك بكرة!
 ? Wann soll Karim morgen kommen? || كريم المفروض ييجي بكرة إمتى؟
 - um acht Uhr
 - um zehn Uhr *
 - am Nachmittag
 
-m: Guten Tag, Frau Ali. Hier ist die Firma Becker. Sie können am Donnerstag um vierzehn Uhr zum Gespräch kommen. Bitte bringen Sie Ihren Lebenslauf mit.
+m: Guten Tag, Frau Ali. Hier ist die Firma Becker. Sie können am Donnerstag um vierzehn Uhr zum Gespräch kommen. Bitte bringen Sie Ihren Lebenslauf mit. || نهارك سعيد يا مدام علي. معاكي شركة بيكر. تقدري تيجي المقابلة يوم الخميس الساعة اتنين الضهر. لو سمحتي هاتي معاكي السي في.
 ? Was soll Frau Ali mitbringen? || مدام علي المفروض تجيب إيه معاها؟
 - ihren Pass
 - ihren Lebenslauf *
 - ein Foto
 
-f: Hallo Omar, hier ist Lea. Ich bin heute krank. Kannst du bitte meine Spätschicht machen? Ruf mich bitte an. Danke!
+f: Hallo Omar, hier ist Lea. Ich bin heute krank. Kannst du bitte meine Spätschicht machen? Ruf mich bitte an. Danke! || أهلا يا عمر، أنا ليا. أنا عيانة النهارده. ممكن تشتغل الوردية المتأخرة بتاعتي؟ كلمني لو سمحت. شكرًا!
 ? Was möchte Lea? || ليا عايزة إيه؟
 - Omar soll zum Arzt gehen.
 - Omar soll ihre Schicht machen. *
 - Omar soll eine E-Mail schreiben.
 
-m: Hier ist die Praxis Doktor Wolf. Ihre Krankmeldung ist fertig. Sie können sie heute bis achtzehn Uhr abholen.
+m: Hier ist die Praxis Doktor Wolf. Ihre Krankmeldung ist fertig. Sie können sie heute bis achtzehn Uhr abholen. || معاك عيادة دكتور فولف. الإجازة المرضية بتاعتك جاهزة. تقدر تستلمها النهارده لحد الساعة ستة بالليل.
 ? Bis wann kann man die Krankmeldung abholen? || ممكن تاخد ورقة العيان لحد إمتى؟
 - bis acht Uhr
 - bis sechzehn Uhr
@@ -1513,7 +1513,7 @@ Mona Adel
             { lvl: 'تطبيق', t: R`**رسالة زيادة (اسمعها مرتين بس):**
 
 ~~~hear
-m: Hallo, hier ist Jonas aus dem Büro. Das Meeting ist nicht am Dienstag, sondern am Mittwoch. Die Uhrzeit bleibt gleich: neun Uhr. Bis dann!
+m: Hallo, hier ist Jonas aus dem Büro. Das Meeting ist nicht am Dienstag, sondern am Mittwoch. Die Uhrzeit bleibt gleich: neun Uhr. Bis dann! || أهلا، أنا يوناس من المكتب. الاجتماع مش يوم التلات، لأ يوم الأربع. الساعة زي ما هي: تسعة. سلام!
 ? Wann ist das Meeting? || الاجتماع إمتى؟
 - am Dienstag um neun
 - am Mittwoch um neun *
