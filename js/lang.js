@@ -6,7 +6,8 @@
                                       core.js registers them, so they join «اختبرني» and «عليك مراجعة» like the lessons.
      ~~~dictate [title]               one sentence a line («f: text» for the woman's voice): the reader hears it, types it, and it is checked here.
                                       «S, A, L, A, H => Salah» plays the left side and expects the right one.
-     ~~~hear [Lena=f] [title]         listening like the exam: the sound, then «? question», then «- option» lines (« *» marks the right one);
+     ~~~hear [Lena=f] [title]         listening like the exam: the sound, then «? question || عربي», then «- option * || عربي» lines (« *» marks the right one;
+                                      the option's Arabic shows once it is picked, all of them once the right one is);
                                       the transcript stays closed until asked for. Several blocks in one fence.
      ~~~read [title]                  reading like the exam (a note, an e-mail): the text lines («text || عربي», the translation stays closed),
                                       then «? statement» and «- option» lines like ~~~hear. No sound: reading is the skill. Several blocks.
@@ -64,8 +65,8 @@ const LANG_ICON = {
 const langIcon = k => '<svg class="li" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+LANG_ICON[k]+'"/></svg>';
 /* an answer option: «German», «German *» (the right one), «German || عربي», «German * || عربي».
    The translation shows under the option the reader picked, and under all of them once the right one is picked (.hq-ok),
-   so it never gives the answer away; «Richtig/Falsch» carry their meaning always (they frame the question, they aren't an answer). */
-const HQ_FIXED = {Richtig: 'صح', Falsch: 'غلط'};
+   so it never gives the answer away; «Richtig/Falsch», «Ja/Nein» carry their meaning always (they frame the question, they aren't an answer). */
+const HQ_FIXED = {Richtig: 'صح', Falsch: 'غلط', Ja: 'أيوه', Nein: 'لأ'};
 function hqOpt(s){
   const [d, ar = ''] = s.split(' || '), ok = / \*$/.test(d), t = d.replace(/ \*$/, '').trim();
   return {t, ok, ar: ar.trim(), fixed: !ar && HQ_FIXED[t] ? HQ_FIXED[t] : ''};

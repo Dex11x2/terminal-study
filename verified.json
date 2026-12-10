@@ -5675,19 +5675,19 @@
   "on": "PocketBase 0.40.4 + postgres:16-alpine in Docker; Supabase side docs: not run on a real project"
  },
  "dea1|Ach so! Stimmt genau.": {
-  "hash": "9741dbbc5a70",
+  "hash": "afcbab8097a6",
   "date": "2026-12-10",
-  "on": "docs: translation fixes after review"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Am Montag um acht": {
-  "hash": "765091f21c84",
+  "hash": "8672a0bfcff4",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "6645eea9be53",
+  "hash": "ca795ba2c671",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das Alphabet": {
   "hash": "dc4f57e0bfe1",
@@ -5695,34 +5695,34 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "af9aa0b88cb7",
+  "hash": "905b61134c6a",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das gefällt mir!": {
-  "hash": "c7802a9c53f7",
+  "hash": "5c83cfecb4e6",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "1956369ddb90",
+  "hash": "991e235b05ad",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Der Zug ist schneller als der Bus": {
-  "hash": "80fc3542a5e7",
+  "hash": "750592353266",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Die Aussprache": {
-  "hash": "e7cbe0710a44",
+  "hash": "9ce0d4a6f324",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Die Rechnung, bitte!": {
-  "hash": "58cbfa729924",
+  "hash": "c795d722b7f8",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Die Zahlen 0–100": {
   "hash": "1756952ae671",
@@ -5730,24 +5730,24 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
-  "hash": "c84a8332ba86",
+  "hash": "372479b9a6fc",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "29f1f85d3fe7",
+  "hash": "9d86d3eb76e6",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "5a7d06c3e78f",
+  "hash": "d034a9a17139",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Gehört das Ihnen?": {
-  "hash": "7c56f60268f4",
+  "hash": "3c58d0759459",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Grammatik auf einen Blick": {
   "hash": "dad3269e99fc",
@@ -5760,54 +5760,54 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "2f1fed09283c",
+  "hash": "19559900657c",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hast du am Samstag Zeit?": {
-  "hash": "4eb5e9ee5944",
+  "hash": "f3577d6e58a3",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hast du ein Haustier?": {
-  "hash": "947b9628d079",
+  "hash": "b6fdb6726b9b",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "cd7f28ff1b40",
+  "hash": "0ea58d1dc030",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "6095297dc89a",
+  "hash": "df98fa1fc8de",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich arbeite von acht bis fünf": {
-  "hash": "5808f22ac5dd",
+  "hash": "08c59205e56f",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich brauche einen Termin": {
-  "hash": "a8d6ae9ff229",
+  "hash": "34a3957955ea",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich esse gern Fisch": {
-  "hash": "36bae885216a",
+  "hash": "bee5039f7c6d",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich fahre mit dem Bus": {
-  "hash": "07d0bd322cb0",
+  "hash": "269641998bbc",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich habe eine neue Adresse": {
-  "hash": "3ce63208cd39",
+  "hash": "bdc8a6699d01",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich heiße …": {
   "hash": "54305abcc350",
@@ -5820,109 +5820,109 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich komme zur Beratung": {
-  "hash": "31cf452e551e",
+  "hash": "c01b1d2464a4",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich möchte einen Kaffee": {
-  "hash": "13810293dd10",
+  "hash": "067b71339b35",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "97635065a13a",
+  "hash": "f441e7721bd5",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
-  "hash": "354a6e534a24",
+  "hash": "1d09b6f2911a",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich suche das im Internet": {
-  "hash": "61df109bbd24",
+  "hash": "aa22d6fb7855",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich verstehe das Wichtigste": {
-  "hash": "2965bf1156ac",
+  "hash": "4ea4ec79bf4b",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich will Ärztin werden": {
-  "hash": "e8fe5e49b11b",
+  "hash": "0d8d526149d4",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich würde gern ein Konto eröffnen": {
-  "hash": "cc3412b7ad2e",
+  "hash": "8b4e20830701",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "2fdcd0737a1d",
+  "hash": "cf209a1beb36",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ist die Wohnung noch frei?": {
-  "hash": "2597444e08d2",
+  "hash": "83e22d838595",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Kannst du das kurz übersetzen?": {
-  "hash": "a9318fcff098",
+  "hash": "a9a334d9e1b0",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
-  "hash": "01cd418772c0",
+  "hash": "f8c42b781e2e",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "9e72dcc20e30",
+  "hash": "5685879d34a5",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Mein Sohn ist heute krank": {
-  "hash": "815a77297e18",
+  "hash": "2c646d035301",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Meine Wohnung hat drei Zimmer": {
-  "hash": "4062e1837e9e",
+  "hash": "e12f84413dc4",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "a3cf4b4ffb8b",
+  "hash": "928794522f7e",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 1": {
-  "hash": "400ac32c16c9",
+  "hash": "1dbecdd9faa8",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 2": {
-  "hash": "bd0738c93bdc",
+  "hash": "f5e2a48cf7ab",
   "date": "2026-12-10",
-  "on": "docs: translation fixes after review"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 3": {
-  "hash": "9602714cd4ab",
+  "hash": "52288b6248b6",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 4: ÖSD": {
-  "hash": "793d9581771b",
+  "hash": "d06b7dfe2147",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 5: telc": {
-  "hash": "0a4b149113d2",
+  "hash": "9b8d21a86d1c",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Freizeit und Medien": {
   "hash": "4acd1b4896cb",
@@ -5930,9 +5930,9 @@
   "on": "docs: translation fixes after review"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
-  "hash": "e273d3906ca1",
+  "hash": "5aa0022fda5a",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
   "hash": "20ff6d73537b",
@@ -5940,19 +5940,19 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
-  "hash": "4a04c1ddf96c",
+  "hash": "a906b41b2c72",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Kurs und Lernen": {
-  "hash": "cf3e1d248b7b",
+  "hash": "86c41bad6838",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
-  "hash": "da296a09db96",
+  "hash": "357ce156460c",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Lesen Teil 2 und 3": {
   "hash": "fe3d4b92114e",
@@ -5960,14 +5960,14 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "c4d14756b73f",
+  "hash": "bbd479f5d4d4",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Schule, Bank, Arbeit": {
-  "hash": "7b2902dcd51a",
+  "hash": "0d3df97f7046",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
   "hash": "adc9d85fa275",
@@ -5980,79 +5980,79 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "a5f3971b48a6",
+  "hash": "68919832c391",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
-  "hash": "693f31701d11",
+  "hash": "8fcd616ab957",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "b9a9d1417934",
+  "hash": "02da5563960d",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "886b065e971b",
+  "hash": "58605b62acc5",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Seit wann haben Sie das?": {
-  "hash": "675fc74cdbad",
+  "hash": "aa8ab11fb679",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|So lerne ich Wörter und Grammatik": {
-  "hash": "bf90af7db479",
+  "hash": "c7133d355319",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was hast du gestern gemacht?": {
-  "hash": "aa38ad510729",
+  "hash": "b417719ee9a1",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "66220d61c650",
+  "hash": "095658317592",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was kostet das?": {
-  "hash": "532f2f64eac9",
+  "hash": "21bc062a5551",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was machst du in deiner Freizeit?": {
-  "hash": "2c0c43d4aded",
+  "hash": "1f6d010fca7b",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was sind Sie von Beruf?": {
-  "hash": "8fbb4d3476aa",
+  "hash": "2b9e760d22c3",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "41353714860b",
+  "hash": "32f5a3cdb0dc",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
-  "hash": "c527fcfb1254",
+  "hash": "7984fcd1c9c3",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "cd40b04a84aa",
+  "hash": "f1bbe77bcaca",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "d74f44620073",
+  "hash": "b2ccfaa780b2",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie spät ist es?": {
   "hash": "f08d3b27c721",
@@ -6060,29 +6060,29 @@
   "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "9d43417035f6",
+  "hash": "17729b3557b3",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wohin gehst du? Ins Kino": {
-  "hash": "0cb20798ba39",
+  "hash": "fa969650a3c6",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "0e5c867c72e3",
+  "hash": "141e15cc002f",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
-  "hash": "20036c34273f",
+  "hash": "81ac766e8aab",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wollen wir uns duzen?": {
-  "hash": "fac204cb991b",
+  "hash": "f6cd7a646121",
   "date": "2026-12-10",
-  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
+  "on": "docs: answer-option translations (shown after answering); audio unchanged (de.js list 0 missing)"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
   "hash": "76dcafffbad3",

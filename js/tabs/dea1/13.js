@@ -459,16 +459,16 @@ Ruf mich bitte an!
 Mann: Entschuldigung, wann fährt der Bus zum Bahnhof? || الراجل: لو سمحتي، الأتوبيس للمحطة بيطلع إمتى؟
 Frau: Jede Viertelstunde. Der nächste kommt um zehn nach zwei. || الست: كل ربع ساعة. اللي جاي هييجي الساعة اتنين وعشرة.
 ? Wann kommt der nächste Bus? || الأتوبيس الجاي إمتى؟
-- um 14:00 Uhr
-- um 14:10 Uhr *
-- um 14:15 Uhr
+- um 14:00 Uhr || الساعة ٢:٠٠
+- um 14:10 Uhr * || الساعة ٢:١٠
+- um 14:15 Uhr || الساعة ٢:١٥
 
 Frau: Was möchtest du trinken? Kaffee oder Tee? || الست: تحب تشرب إيه؟ قهوة ولا شاي؟
 Mann: Heute lieber ein Wasser. Ich habe schon drei Kaffee getrunken. || الراجل: النهارده أفضّل مية. أنا شربت تلات قهاوي خلاص.
 ? Was trinkt der Mann? || الراجل هيشرب إيه؟
-- Kaffee
-- Tee
-- Wasser *
+- Kaffee || قهوة
+- Tee || شاي
+- Wasser * || مية
 
 Mann: Wie viel kosten die Äpfel? || الراجل: التفاح بكام؟
 Frau: Das Kilo kostet zwei Euro vierzig. Heute zwei Kilo für vier Euro. || الست: الكيلو بـ ٢ يورو و٤٠. النهارده الاتنين كيلو بأربعة يورو.
@@ -480,23 +480,23 @@ Frau: Das Kilo kostet zwei Euro vierzig. Heute zwei Kilo für vier Euro. || ال
 Frau: Wo ist denn mein Handy? Auf dem Tisch ist es nicht. || الست: هو موبايلي فين؟ مش على الترابيزة.
 Mann: Es liegt im Wohnzimmer, auf dem Sofa. || الراجل: في الصالة، على الكنبة.
 ? Wo ist das Handy? || الموبايل فين؟
-- auf dem Tisch
-- im Schlafzimmer
-- auf dem Sofa *
+- auf dem Tisch || على الترابيزة
+- im Schlafzimmer || في أوضة النوم
+- auf dem Sofa * || على الكنبة
 
 Mann: Kommst du am Samstag zu meiner Party? || الراجل: هتيجي حفلتي يوم السبت؟
 Frau: Am Samstag kann ich leider nicht. Ich besuche meine Eltern. Aber am Sonntag habe ich Zeit. || الست: يوم السبت للأسف مش هقدر. هزور أهلي. بس يوم الحد فاضية.
 ? Wann hat die Frau Zeit? || الست فاضية إمتى؟
-- am Freitag
-- am Samstag
-- am Sonntag *
+- am Freitag || يوم الجمعة
+- am Samstag || يوم السبت
+- am Sonntag * || يوم الحد
 
 Frau: Was sind Sie von Beruf? || الست: حضرتك بتشتغل إيه؟
 Mann: Ich bin Koch. Aber im Moment arbeite ich als Taxifahrer. || الراجل: أنا طباخ. بس دلوقتي شغال سواق تاكسي.
 ? Was macht der Mann jetzt? || الراجل بيشتغل إيه دلوقتي؟
-- Er kocht in einem Restaurant.
-- Er fährt Taxi. *
-- Er sucht Arbeit.
+- Er kocht in einem Restaurant. || بيطبخ في مطعم.
+- Er fährt Taxi. * || بيسوق تاكسي.
+- Er sucht Arbeit. || بيدوّر على شغل.
 ~~~
 
 ### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
@@ -528,33 +528,33 @@ m: Die U-Bahn Linie zwei fährt heute nur bis zum Marktplatz. Bitte steigen Sie 
 ~~~hear Hören Teil 3
 f: Hallo Omar, hier ist Lea. Wir treffen uns heute nicht um sieben, sondern um halb acht vor dem Kino. Bis später! || أهلا يا عمر، أنا ليا. النهارده مش هنتقابل الساعة سبعة، لأ الساعة سبعة ونص قدام السينما. أشوفك بعدين!
 ? Wann treffen sich Lea und Omar? || ليا وعمر هيتقابلوا إمتى؟
-- um 7:00 Uhr
-- um 7:30 Uhr *
-- um 8:30 Uhr
+- um 7:00 Uhr || الساعة ٧:٠٠
+- um 7:30 Uhr * || الساعة ٧:٣٠
+- um 8:30 Uhr || الساعة ٨:٣٠
 
 m: Guten Tag, hier ist die Praxis Doktor Wolf. Ihr Termin am Donnerstag ist um neun Uhr. Bitte bringen Sie Ihre Versichertenkarte mit. || نهارك سعيد، معاك عيادة دكتور فولف. ميعادك يوم الخميس الساعة تسعة. لو سمحت هات معاك كارت التأمين.
 ? Was soll man mitbringen? || المفروض تجيب إيه معاك؟
-- ein Rezept
-- die Versichertenkarte *
-- Geld
+- ein Rezept || روشتة
+- die Versichertenkarte * || كارت التأمين الصحي
+- Geld || فلوس
 
 m: Hallo Karim, hier ist Papa. Kannst du heute Brot und Milch kaufen? Eier haben wir noch. || أهلا يا كريم، أنا بابا. ممكن تشتري عيش ولبن النهارده؟ البيض لسه عندنا.
 ? Was soll Karim kaufen? || كريم المفروض يشتري إيه؟
-- Brot und Eier
-- Milch und Eier
-- Brot und Milch *
+- Brot und Eier || عيش وبيض
+- Milch und Eier || لبن وبيض
+- Brot und Milch * || عيش ولبن
 
 m: Hier ist die Volkshochschule. Der Deutschkurs am Montag fällt aus. Der nächste Kurs ist am Mittwoch. || معاك مركز تعليم الكبار. كورس الألماني يوم الإتنين اتلغى. الكورس الجاي يوم الأربع.
 ? Wann ist der nächste Kurs? || الكورس الجاي إمتى؟
-- am Montag
-- am Dienstag
-- am Mittwoch *
+- am Montag || يوم الإتنين
+- am Dienstag || يوم التلات
+- am Mittwoch * || يوم الأربع
 
 f: Guten Tag, Frau Ali, hier ist Ihr Vermieter, Herr Wagner. Der Techniker kommt morgen um zehn Uhr. Können Sie bitte zu Hause sein? || نهارك سعيد يا مدام علي، معاكي صاحب الشقة، الأستاذ فاجنر. الفني جاي بكرة الساعة عشرة. ممكن تبقي في البيت؟
 ? Was möchte Herr Wagner? || أستاذ فاجنر عايز إيه؟
-- Frau Ali soll morgen zu Hause sein. *
-- Frau Ali soll den Techniker anrufen.
-- Frau Ali soll um zehn ins Büro kommen.
+- Frau Ali soll morgen zu Hause sein. * || المفروض مدام علي تبقى في البيت بكرة.
+- Frau Ali soll den Techniker anrufen. || المفروض مدام علي تتصل بالفني.
+- Frau Ali soll um zehn ins Büro kommen. || المفروض مدام علي تيجي المكتب الساعة عشرة.
 ~~~
 
 ## Lesen (حوالي ٢٥ دقيقة)
@@ -789,30 +789,30 @@ Können Sie mir bitte die Speisekarte geben? Natürlich. || ممكن تديني 
 Mann: Wie alt ist dein Sohn jetzt? || الراجل: ابنك عنده كام سنة دلوقتي؟
 Frau: Er ist neun. Im Mai wird er zehn. Seine Schwester ist schon zwölf. || الست: عنده تسعة. في مايو هيكمّل عشرة. أخته عندها اتناشر خلاص.
 ? Wie alt ist der Sohn jetzt? || الابن عنده كام سنة دلوقتي؟
-- neun *
-- zehn
-- zwölf
+- neun * || تسعة
+- zehn || عشرة
+- zwölf || اتناشر
 
 Mann: Gehen wir heute Abend ins Kino? || الراجل: نروح السينما النهارده بالليل؟
 Frau: Kino? Nein, ich bin zu müde. Lass uns lieber zu Hause einen Film sehen. || الست: سينما؟ لأ، أنا تعبانة أوي. خلينا أحسن نتفرج على فيلم في البيت.
 ? Was machen die beiden heute Abend? || الاتنين هيعملوا إيه النهارده بالليل؟
-- Sie gehen ins Kino.
-- Sie sehen zu Hause einen Film. *
-- Sie gehen schlafen.
+- Sie gehen ins Kino. || هيروحوا السينما.
+- Sie sehen zu Hause einen Film. * || هيتفرجوا على فيلم في البيت.
+- Sie gehen schlafen. || هيروحوا يناموا.
 
 Frau: Was haben Sie denn? || الست: مالك بقى؟
 Mann: Ich habe seit drei Tagen Rückenschmerzen. Kopfschmerzen habe ich nicht. || الراجل: ضهري بيوجعني من تلات أيام. صداع معنديش.
 ? Was tut dem Mann weh? || إيه اللي بيوجع الراجل؟
-- der Kopf
-- der Rücken *
-- der Bauch
+- der Kopf || الدماغ
+- der Rücken * || الضهر
+- der Bauch || البطن
 
 Mann: Wie kommst du zur Arbeit? Mit dem Auto? || الراجل: بتروحي الشغل إزاي؟ بالعربية؟
 Frau: Nein, ich habe kein Auto. Im Sommer fahre ich mit dem Fahrrad, im Winter mit der Straßenbahn. || الست: لأ، معنديش عربية. في الصيف بروح بالعجلة، وفي الشتا بالترام.
 ? Wie fährt die Frau im Winter? || الست بتروح إزاي في الشتا؟
-- mit dem Auto
-- mit dem Fahrrad
-- mit der Straßenbahn *
+- mit dem Auto || بالعربية
+- mit dem Fahrrad || بالعجلة
+- mit der Straßenbahn * || بالترام
 
 Frau: Die Wohnung ist schön. Wie viel kostet sie? || الست: الشقة حلوة. بكام؟
 Mann: Fünfhundertachtzig Euro, mit Nebenkosten siebenhundert. || الراجل: خمسمية وتمانين يورو، وبالمصاريف الإضافية سبعمية.
@@ -824,9 +824,9 @@ Mann: Fünfhundertachtzig Euro, mit Nebenkosten siebenhundert. || الراجل: 
 Mann: Wo ist die Post, bitte? || الراجل: البوسطة فين لو سمحتي؟
 Frau: Gehen Sie hier geradeaus und dann links. Die Post ist neben der Apotheke. || الست: امشي هنا على طول وبعدين شمال. البوسطة جنب الصيدلية.
 ? Wo ist die Post? || البوستة فين؟
-- neben der Bank
-- neben der Apotheke *
-- rechts
+- neben der Bank || جنب البنك
+- neben der Apotheke * || جنب الصيدلية
+- rechts || يمين
 ~~~
 
 ### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
@@ -858,33 +858,33 @@ f: Achtung, eine Durchsage: Der kleine Jonas sucht seine Eltern. Er wartet an de
 ~~~hear Hören Teil 3
 m: Hallo Nora, hier ist Sami. Ich habe zwei Karten für das Konzert am Freitag. Hast du Zeit? Ruf mich bitte bis morgen an. || أهلا يا نورا، أنا سامي. معايا تذكرتين للحفلة يوم الجمعة. فاضية؟ كلميني لو سمحتي لحد بكرة.
 ? Was soll Nora machen? || نورا المفروض تعمل إيه؟
-- Karten kaufen
-- Sami anrufen *
-- am Freitag kommen
+- Karten kaufen || تشتري تذاكر
+- Sami anrufen * || تتصل بسامي
+- am Freitag kommen || تيجي يوم الجمعة
 
 f: Guten Tag, hier ist die Firma Becker. Ihr Vorstellungsgespräch ist nicht am Dienstag, sondern am Mittwoch um zehn Uhr. || نهارك سعيد، معاك شركة بيكر. مقابلة الشغل بتاعتك مش يوم التلات، لأ يوم الأربع الساعة عشرة.
 ? Wann ist das Gespräch? || المقابلة إمتى؟
-- am Dienstag um zehn
-- am Mittwoch um zehn *
-- am Mittwoch um zwei
+- am Dienstag um zehn || يوم التلات الساعة عشرة
+- am Mittwoch um zehn * || يوم الأربع الساعة عشرة
+- am Mittwoch um zwei || يوم الأربع الساعة اتنين
 
 m: Hier ist die Apotheke am Markt. Ihr Medikament ist jetzt da. Sie können es heute bis achtzehn Uhr abholen. || معاك صيدلية السوق. الدوا بتاعك وصل. تقدر تستلمه النهارده لحد الساعة ستة.
 ? Bis wann kann man das Medikament heute abholen? || ممكن تاخد الدوا النهارده لحد إمتى؟
-- bis 8 Uhr
-- bis 16 Uhr
-- bis 18 Uhr *
+- bis 8 Uhr || لحد الساعة ٨
+- bis 16 Uhr || لحد الساعة ٤ العصر (١٦)
+- bis 18 Uhr * || لحد الساعة ٦ بالليل (١٨)
 
 f: Hallo Karim, hier ist Lea. Ich kann heute nicht zum Kurs kommen. Mein Kind ist krank. Kannst du mir die Hausaufgaben schicken? || أهلا يا كريم، أنا ليا. مش هقدر آجي الكورس النهارده. طفلي عيان (Kind: ولد أو بنت). ممكن تبعتلي الواجب؟
 ? Warum kommt Lea nicht? || ليا مش جاية ليه؟
-- Sie ist krank.
-- Ihr Kind ist krank. *
-- Sie muss arbeiten.
+- Sie ist krank. || هي عيانة.
+- Ihr Kind ist krank. * || ابنها (أو بنتها) عيان.
+- Sie muss arbeiten. || لازم تشتغل.
 
 m: Guten Tag, Herr Hassan, hier ist das Bürgeramt. Für Ihren neuen Pass brauchen wir noch ein Foto. Bitte bringen Sie es diese Woche vorbei. || نهارك سعيد يا أستاذ حسن، معاك مكتب خدمة المواطنين. عشان الباسبور الجديد لسه محتاجين صورة. لو سمحت عدّي هاتها الأسبوع ده.
 ? Was braucht das Bürgeramt? || البلدية محتاجة إيه؟
-- ein Foto *
-- einen Brief
-- Geld
+- ein Foto * || صورة
+- einen Brief || جواب
+- Geld || فلوس
 ~~~
 
 ## Lesen (حوالي ٢٥ دقيقة)
@@ -1103,44 +1103,44 @@ Geben Sie mir bitte das Formular. Bitte schön. || لو سمحت إدّيني ا
 Frau: Wann beginnt der Film? Um acht? || الست: الفيلم بيبدأ إمتى؟ الساعة تمانية؟
 Mann: Nein, um Viertel nach acht. Aber wir treffen uns schon um acht vor dem Kino. || الراجل: لأ، الساعة تمانية وربع. بس هنتقابل من الساعة تمانية قدام السينما.
 ? Wann beginnt der Film? || الفيلم بيبدأ إمتى؟
-- um 8:00 Uhr
-- um 8:15 Uhr *
-- um 7:45 Uhr
+- um 8:00 Uhr || الساعة ٨:٠٠
+- um 8:15 Uhr * || الساعة ٨:١٥
+- um 7:45 Uhr || الساعة ٧:٤٥
 
 Mann: Was kaufen wir für das Abendessen? Fisch? || الراجل: نشتري إيه للعشا؟ سمك؟
 Frau: Fisch hatten wir gestern. Lass uns heute Hähnchen mit Reis machen. || الست: كلنا سمك إمبارح. خلينا النهارده نعمل فراخ برز.
 ? Was essen sie heute? || هياكلوا إيه النهارده؟
-- Fisch
-- Hähnchen mit Reis *
-- Pizza
+- Fisch || سمك
+- Hähnchen mit Reis * || فراخ برز
+- Pizza || بيتزا
 
 Frau: Hallo! Ist hier noch frei? || الست: أهلا! المكان ده فاضي؟
 Mann: Nein, leider nicht. Mein Kollege kommt gleich. Aber dort am Fenster ist noch ein Platz frei. || الراجل: لأ، للأسف. زميلي جاي حالًا. بس هناك جنب الشباك لسه فيه مكان فاضي.
 ? Wo kann die Frau sitzen? || الست تقعد فين؟
-- neben dem Mann
-- am Fenster *
-- an der Tür
+- neben dem Mann || جنب الراجل
+- am Fenster * || جنب الشباك
+- an der Tür || عند الباب
 
 Mann: Wie lange bleibst du in Kairo? || الراجل: هتقعدي في القاهرة قد إيه؟
 Frau: Drei Wochen. Ich fliege am ersten August und komme am zweiundzwanzigsten zurück. || الست: تلات أسابيع. هسافر يوم ١ أغسطس وهرجع يوم ٢٢.
 ? Wie lange bleibt die Frau in Kairo? || الست هتقعد في القاهرة قد إيه؟
-- eine Woche
-- zwei Wochen
-- drei Wochen *
+- eine Woche || أسبوع
+- zwei Wochen || أسبوعين
+- drei Wochen * || تلات أسابيع
 
 Frau: Entschuldigung, wo finde ich die Milch? || الست: لو سمحت، ألاقي اللبن فين؟
 Mann: Nicht hier bei den Getränken. Die Milch ist hinten links, neben dem Käse. || الراجل: مش هنا عند المشروبات. اللبن ورا على الشمال، جنب الجبنة.
 ? Wo ist die Milch? || اللبن فين؟
-- bei den Getränken
-- neben dem Käse *
-- vorne rechts
+- bei den Getränken || عند المشروبات
+- neben dem Käse * || جنب الجبنة
+- vorne rechts || قدام على اليمين
 
 Mann: Kannst du mir bitte helfen? Mein Computer funktioniert nicht. || الراجل: ممكن تساعديني لو سمحتي؟ الكمبيوتر بتاعي مش شغال.
 Frau: Heute habe ich keine Zeit. Aber morgen Nachmittag komme ich zu dir. || الست: النهارده معنديش وقت. بس بكرة بعد الضهر هاجيلك.
 ? Wann hilft die Frau? || الست هتساعد إمتى؟
-- heute
-- morgen Vormittag
-- morgen Nachmittag *
+- heute || النهارده
+- morgen Vormittag || بكرة الصبح
+- morgen Nachmittag * || بكرة بعد الضهر
 ~~~
 
 ### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
@@ -1172,9 +1172,9 @@ m: Das Schwimmbad ist heute wegen Reinigung geschlossen. Morgen sind wir ab sieb
 ~~~hear Hören Teil 3
 f: Hallo Sami, hier ist Mona. Das Treffen am Samstag ist nicht bei mir, sondern bei Karim. Seine Adresse schicke ich dir per SMS. || أهلا يا سامي، أنا منى. اللقاء يوم السبت مش عندي، لأ عند كريم. هبعتلك عنوانه في رسالة.
 ? Wo ist das Treffen? || المقابلة فين؟
-- bei Mona
-- bei Karim *
-- bei Sami
+- bei Mona || عند منى
+- bei Karim * || عند كريم
+- bei Sami || عند سامي
 
 m: Guten Tag, hier ist das Autohaus Weber. Ihr Auto ist fertig. Sie können es ab fünfzehn Uhr abholen. Es kostet dreihundertzwanzig Euro. || نهارك سعيد، معاك معرض عربيات فيبر. عربيتك جاهزة. تقدر تستلمها من الساعة تلاتة. الحساب تلتمية وعشرين يورو.
 ? Was kostet die Reparatur? || التصليح بكام؟
@@ -1184,21 +1184,21 @@ m: Guten Tag, hier ist das Autohaus Weber. Ihr Auto ist fertig. Sie können es a
 
 f: Hallo Paul, ich bin's, Lea. Ich stehe vor deiner Tür, aber du bist nicht da. Ich warte im Café an der Ecke. || أهلا يا بول، أنا ليا. أنا واقفة قدام بابك، بس انت مش موجود. هستناك في الكافيه اللي على الناصية.
 ? Wo wartet Lea? || ليا مستنية فين؟
-- vor der Tür
-- im Café *
-- zu Hause
+- vor der Tür || قدام الباب
+- im Café * || في الكافيه
+- zu Hause || في البيت
 
 m: Hier ist die Zahnarztpraxis Dr. Klein. Wir müssen Ihren Termin am Dienstag leider absagen. Bitte rufen Sie uns für einen neuen Termin an. || معاك عيادة أسنان دكتور كلاين. للأسف لازم نلغي ميعادك يوم التلات. لو سمحت كلمنا عشان ميعاد جديد.
 ? Was soll man machen? || المفروض تعمل إيه؟
-- am Dienstag kommen
-- anrufen *
-- eine E-Mail schreiben
+- am Dienstag kommen || ييجي يوم التلات
+- anrufen * || يتصل
+- eine E-Mail schreiben || يكتب إيميل
 
 f: Guten Morgen, hier ist Frau Becker aus der Schule. Ihre Tochter hat Fieber. Können Sie sie bitte um elf Uhr abholen? || صباح الخير، أنا مدام بيكر من المدرسة. بنتك عندها سخونية. ممكن تيجي تاخدها الساعة حداشر؟
 ? Was soll man um elf Uhr machen? || المفروض تعمل إيه الساعة ١١؟
-- zum Arzt gehen
-- die Tochter abholen *
-- die Lehrerin anrufen
+- zum Arzt gehen || تروح للدكتور
+- die Tochter abholen * || تيجي تاخد بنتها
+- die Lehrerin anrufen || تتصل بالمدرسة
 ~~~
 
 **[[ich bin's]] في رسالة ليا:** يعني [[ich bin es]] («ده أنا»)، والـ [['s]] هي [[es]] متختصرة زي [[Wie geht's?]] (درس التحية). في التليفون والرسايل الصوتية هتسمعها كتير: «أنا اللي بكلمك».
@@ -1370,21 +1370,21 @@ Situationen || المواقف
 ~~~hear telc Hören und antworten
 m: Wie geht es Ihnen? || عامل إيه؟ (بأدب، لحضرتك)
 ? Was antworten Sie? || ترد بإيه؟
-- Danke, gut. Und Ihnen? *
-- Ich heiße Karim.
-- Um acht Uhr.
+- Danke, gut. Und Ihnen? * || شكرًا، كويس. وحضرتك؟
+- Ich heiße Karim. || اسمي كريم.
+- Um acht Uhr. || الساعة تمانية.
 
 f: Möchten Sie etwas trinken? || تحب تشرب حاجة؟
 ? Was antworten Sie? || ترد بإيه؟
-- Ja, gern, einen Tee. *
-- Nein, ich wohne in Köln.
-- Das macht fünf Euro.
+- Ja, gern, einen Tee. * || أيوه، بكل سرور، شاي.
+- Nein, ich wohne in Köln. || لأ، أنا ساكن في كولونيا.
+- Das macht fünf Euro. || الحساب خمسة يورو.
 
 m: Wann haben Sie morgen Zeit? || حضرتك فاضي إمتى بكرة؟
 ? Was antworten Sie? || ترد بإيه؟
-- Am Nachmittag, ab drei. *
-- Ich habe kein Auto.
-- Das ist mein Bruder.
+- Am Nachmittag, ab drei. * || بعد الضهر، من الساعة تلاتة.
+- Ich habe kein Auto. || معنديش عربية.
+- Das ist mein Bruder. || ده أخويا.
 ~~~
 
 ### telc Sprachbausteine: كمّل الفراغ
@@ -1392,17 +1392,17 @@ m: Wann haben Sie morgen Zeit? || حضرتك فاضي إمتى بكرة؟
 ~~~read telc Sprachbausteine
 Liebe Sara, (1) ___ Samstag habe ich Geburtstag. Ich mache (2) ___ Party. Kommst du (3) ___ mir? || سارة العزيزة، (١) ___ السبت عيد ميلادي. هعمل (٢) ___ حفلة. هتيجي (٣) ___ ؟
 ? (1) || الفراغ الأول
-- Am *
-- Im
-- Um
+- Am * || يوم (am Samstag): am مع الأيام
+- Im || في (im Mai): im مع الشهور والفصول
+- Um || الساعة (um acht): um مع الوقت
 ? (2) || الفراغ التاني
-- einen
-- eine *
-- ein
+- einen || واحد: للمذكر بعد الفعل (Akkusativ)
+- eine * || واحدة: للمؤنث (die Party)
+- ein || واحد: للمحايد (das)
 ? (3) || الفراغ التالت
-- zu *
-- nach
-- in
+- zu * || لعند (zu mir = لعندي)
+- nach || لـ مدينة أو بلد، أو للبيت (nach Hause)
+- in || في، أو لجوه مكان
 ~~~
 
 **ليه:** (١) الأيام بـ [[am]]. (٢) [[die Party]] مؤنث مفعول ← [[eine]]. (٣) لعند شخص ← [[zu]] + Dativ ([[zu mir]]).
@@ -1743,38 +1743,38 @@ f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das 
 ~~~hear ÖSD Hören Aufgabe 3
 f: Am Wochenende? Ich lese gern, aber am liebsten treffe ich meine Freundinnen. Wir gehen oft zusammen ins Café. || في الويك إند؟ بحب أقرا، بس أكتر حاجة بحبها إني أقابل صاحباتي. بنروح الكافيه مع بعض كتير.
 ? Person 1: Was macht sie am liebsten? || الأولى بتحب تعمل إيه أكتر؟
-- Sport
-- Freunde treffen *
-- Lesen
-- Kochen
+- Sport || رياضة
+- Freunde treffen * || تقابل أصحاب
+- Lesen || القراية
+- Kochen || الطبخ
 
 m: Ich spiele jeden Samstag Fußball im Verein. Das ist für mich das Beste an der Woche. || بلعب كورة كل سبت في النادي. دي أحلى حاجة في الأسبوع بالنسبالي.
 ? Person 2: Was macht er am liebsten? || التاني بيحب يعمل إيه أكتر؟
-- Sport *
-- Freunde treffen
-- Lesen
-- Kochen
+- Sport * || رياضة
+- Freunde treffen || تقابل أصحاب
+- Lesen || القراية
+- Kochen || الطبخ
 
 f: Na ja, Sport mache ich nicht so gern. Am Sonntag koche ich für die ganze Familie. Das macht mir am meisten Spaß. || بصراحة، الرياضة مش بحبها أوي. يوم الحد بطبخ للعيلة كلها. ودي أكتر حاجة بتبسطني.
 ? Person 3: Was macht sie am liebsten? || التالتة بتحب تعمل إيه أكتر؟
-- Sport
-- Freunde treffen
-- Lesen
-- Kochen *
+- Sport || رياضة
+- Freunde treffen || تقابل أصحاب
+- Lesen || القراية
+- Kochen * || الطبخ
 
 m: In der Woche habe ich keine Zeit. Am Wochenende liege ich auf dem Sofa und lese ein gutes Buch. Herrlich! || طول الأسبوع معنديش وقت. في الويك إند بتمدد على الكنبة وبقرا كتاب حلو. تحفة!
 ? Person 4: Was macht er am liebsten? || الرابع بيحب يعمل إيه أكتر؟
-- Sport
-- Freunde treffen
-- Lesen *
-- Kochen
+- Sport || رياضة
+- Freunde treffen || تقابل أصحاب
+- Lesen * || القراية
+- Kochen || الطبخ
 
 f: Ich gehe gern ins Kino, aber am liebsten laufe ich im Park. Jeden Samstag zehn Kilometer! || بحب أروح السينما، بس أكتر حاجة بحبها الجري في الجنينة. كل سبت عشرة كيلو!
 ? Person 5: Was macht sie am liebsten? || الخامسة بتحب تعمل إيه أكتر؟
-- Sport *
-- Freunde treffen
-- Lesen
-- Kochen
+- Sport * || رياضة
+- Freunde treffen || تقابل أصحاب
+- Lesen || القراية
+- Kochen || الطبخ
 ~~~
 
 كل شخص بيقول حاجتين أو تلاتة، والإجابة هي اللي بعد [[am liebsten]] أو [[das Beste]] أو [[am meisten Spaß]]. والحاجات التانية ([[Ich lese gern, aber …]]، [[Sport mache ich nicht so gern]]) فخ.
@@ -1975,17 +1975,17 @@ Können Sie (3) ___ bitte die Hausaufgaben schicken? || ممكن حضرتك تب
 Vielen Dank und (4) ___ Grüße || شكرًا جدًا ومع خالص التحية
 Ali Hassan || علي حسن
 ? (1) || الفراغ ١
-- bin *
-- habe
+- bin * || أكون (من sein): ich bin krank = أنا عيان
+- habe || عندي (من haben): مش بتيجي مع krank
 ? (2) || الفراغ ٢
-- zum *
-- zur
+- zum * || لـ (zu dem): der Kurs مذكر
+- zur || لـ (zu der): للمؤنث بس
 ? (3) || الفراغ ٣
-- mich
-- mir *
+- mich || ني، زي «شايفني» (Akkusativ)
+- mir * || ليا (Dativ): تبعت لمين؟ ليا
 ? (4) || الفراغ ٤
-- freundlichen *
-- freundlich
+- freundlichen * || ودّية: النهاية ثابتة في mit freundlichen Grüßen
+- freundlich || ودّي من غير نهاية: مش بيتقال قبل Grüße
 Hallo Ali, || أهلًا يا علي،
 gute Besserung! Die Hausaufgaben (5) ___ im Buch auf Seite 34. || ألف سلامة! الواجب في الكتاب صفحة ٣٤.
 Am Freitag schreiben wir einen Test. (6) ___ du dann wieder da? || يوم الجمعة عندنا امتحان. هتكون موجود ساعتها؟
@@ -1994,23 +1994,23 @@ Ich wünsche dir (9) ___ Gute. || بتمنالك كل خير.
 (10) ___ bald! || أشوفك قريب!
 Thomas Klein || توماس كلاين
 ? (5) || الفراغ ٥
-- ist
-- sind *
+- ist || يكون: لحاجة واحدة
+- sind * || يكونوا: للجمع (Hausaufgaben جمع)
 ? (6) || الفراغ ٦
-- Bist *
-- Hast
+- Bist * || هتكون؟ (من sein)
+- Hast || عندك؟ (من haben)
 ? (7) || الفراغ ٧
-- bitte *
-- danke
+- bitte * || لو سمحت
+- danke || شكرًا
 ? (8) || الفراغ ٨
-- hast *
-- bist
+- hast * || معاك (من haben)
+- bist || إنت تكون (من sein)
 ? (9) || الفراغ ٩
-- alles *
-- viel
+- alles * || كل (alles Gute = كل خير)
+- viel || كتير
 ? (10) || الفراغ ١٠
-- Bis *
-- Um
+- Bis * || لحد (Bis bald = أشوفك قريب)
+- Um || الساعة (um acht)
 ~~~
 
 **الحاجات اللي بيختبرها الجزء ده:** [[sein]] ولا [[haben]] ([[ich bin krank]]، و [[Bist du da?]]، و [[Meine Nummer hast du]])، و [[zum]] ولا [[zur]] ([[der Kurs]] ← [[zum]])، و [[mir]] ولا [[mich]] (Dativ بعد [[schicken]]: تبعت لمين؟)، و [[Hausaufgaben]] جمع ← [[sind]]، والجمل الجاهزة ([[Mit freundlichen Grüßen]]، و [[alles Gute]]، و [[Bis bald!]]). كل ده اتعلمته في الوحدات.
@@ -2082,24 +2082,24 @@ Mann: Null eins fünf sieben, sechs acht drei, zwei null. || الراجل: ٠١�
 ~~~hear telc Hören und antworten Teil A
 m: Kannst du mir bitte kurz helfen? || ممكن تساعدني دقيقة لو سمحت؟
 ? Was antworten Sie? || ترد بإيه؟
-- a: Ach, das tut mir leid!
-- b: Für mich nicht, danke!
-- c: Gern, was soll ich tun? *
-- d: Vielen Dank, das ist sehr nett.
+- a: Ach, das tut mir leid! || أ: آه، معلش (ده بيأسفني)!
+- b: Für mich nicht, danke! || ب: مش ليا، شكرًا!
+- c: Gern, was soll ich tun? * || ج: بكل سرور، أعمل إيه؟
+- d: Vielen Dank, das ist sehr nett. || د: شكرًا جدًا، ذوق منك.
 
 f: Möchten Sie noch ein Stück Kuchen? || تحبي حتة كيكة كمان؟
 ? Was antworten Sie? || ترد بإيه؟
-- a: Ach, das tut mir leid!
-- b: Für mich nicht, danke! *
-- c: Gern, was soll ich tun?
-- d: Vielen Dank, das ist sehr nett.
+- a: Ach, das tut mir leid! || أ: آه، معلش (ده بيأسفني)!
+- b: Für mich nicht, danke! * || ب: مش ليا، شكرًا!
+- c: Gern, was soll ich tun? || ج: بكل سرور، أعمل إيه؟
+- d: Vielen Dank, das ist sehr nett. || د: شكرًا جدًا، ذوق منك.
 
 m: Meine Mutter ist im Krankenhaus. || أمي في المستشفى.
 ? Was antworten Sie? || ترد بإيه؟
-- a: Ach, das tut mir leid! *
-- b: Für mich nicht, danke!
-- c: Gern, was soll ich tun?
-- d: Vielen Dank, das ist sehr nett.
+- a: Ach, das tut mir leid! * || أ: آه، معلش (ده بيأسفني)!
+- b: Für mich nicht, danke! || ب: مش ليا، شكرًا!
+- c: Gern, was soll ich tun? || ج: بكل سرور، أعمل إيه؟
+- d: Vielen Dank, das ist sehr nett. || د: شكرًا جدًا، ذوق منك.
 ~~~
 
 ### Hören und antworten, Teil B: الرد المناسب (٤ كلامات، ٥ ردود)
@@ -2109,35 +2109,35 @@ m: Meine Mutter ist im Krankenhaus. || أمي في المستشفى.
 ~~~hear telc Hören und antworten Teil B
 f: Was möchten Sie trinken? || تحب تشرب إيه؟
 ? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen?
-- f: Nein, das ist nicht meine.
-- g: Ja, gern. Wann denn?
-- h: Einen Tee, bitte. *
-- i: Kein Problem!
+- e: Danke, gut. Und Ihnen? || هـ: شكرًا، تمام. وحضرتك؟
+- f: Nein, das ist nicht meine. || و: لأ، دي مش بتاعتي.
+- g: Ja, gern. Wann denn? || ز: أيوه، بكل سرور. إمتى؟
+- h: Einen Tee, bitte. * || ح: شاي لو سمحت.
+- i: Kein Problem! || ط: مفيش مشكلة!
 
 m: Ist das Ihre Tasche? || دي شنطة حضرتك؟
 ? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen?
-- f: Nein, das ist nicht meine. *
-- g: Ja, gern. Wann denn?
-- h: Einen Tee, bitte.
-- i: Kein Problem!
+- e: Danke, gut. Und Ihnen? || هـ: شكرًا، تمام. وحضرتك؟
+- f: Nein, das ist nicht meine. * || و: لأ، دي مش بتاعتي.
+- g: Ja, gern. Wann denn? || ز: أيوه، بكل سرور. إمتى؟
+- h: Einen Tee, bitte. || ح: شاي لو سمحت.
+- i: Kein Problem! || ط: مفيش مشكلة!
 
 m: Wollen wir zusammen Deutsch lernen? || نذاكر ألماني مع بعض؟
 ? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen?
-- f: Nein, das ist nicht meine.
-- g: Ja, gern. Wann denn? *
-- h: Einen Tee, bitte.
-- i: Kein Problem!
+- e: Danke, gut. Und Ihnen? || هـ: شكرًا، تمام. وحضرتك؟
+- f: Nein, das ist nicht meine. || و: لأ، دي مش بتاعتي.
+- g: Ja, gern. Wann denn? * || ز: أيوه، بكل سرور. إمتى؟
+- h: Einen Tee, bitte. || ح: شاي لو سمحت.
+- i: Kein Problem! || ط: مفيش مشكلة!
 
 m: Guten Morgen, Frau Hassan! Wie geht es Ihnen? || صباح الخير يا مدام حسن! عاملة إيه؟
 ? Was antworten Sie? || ترد بإيه؟
-- e: Danke, gut. Und Ihnen? *
-- f: Nein, das ist nicht meine.
-- g: Ja, gern. Wann denn?
-- h: Einen Tee, bitte.
-- i: Kein Problem!
+- e: Danke, gut. Und Ihnen? * || هـ: شكرًا، تمام. وحضرتك؟
+- f: Nein, das ist nicht meine. || و: لأ، دي مش بتاعتي.
+- g: Ja, gern. Wann denn? || ز: أيوه، بكل سرور. إمتى؟
+- h: Einen Tee, bitte. || ح: شاي لو سمحت.
+- i: Kein Problem! || ط: مفيش مشكلة!
 ~~~
 
 الرد الزيادة هو [[i: Kein Problem!]] (بترد بيه على [[Entschuldigung!]] أو [[Danke!]]). والفخ في الجزء ده: **متختارش الرد اللي فيه نفس الكلمة**. السؤال [[Was möchten Sie trinken?]] رده مشروب، مش حاجة فيها [[möchten]].

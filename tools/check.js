@@ -180,6 +180,13 @@ for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
       // (answer options «- …» and spelled letters «A, B, C» / «N, O, Punkt, at» need none)
       if (['de', 'hear', 'read'].includes(kind) && l.trim() && !l.includes('||') && !/^- /.test(l) && !/^(?:[A-ZÄÖÜ]|ß|Punkt|at)(?:, (?:[A-ZÄÖÜ]|ß|Punkt|at))*$/.test(l.trim()))
         err(at, `جملة ألماني من غير ترجمة: ضيف « || الترجمة» في آخرها: «${l.trim()}»`);
+      // an answer option «- German * || عربي» (js/lang.js shows it once the reader answers); none for A–D, numbers, times,
+      // links, spelled names, and Richtig/Falsch/Ja/Nein (the page gives their meaning itself, HQ_FIXED)
+      if (['hear', 'read'].includes(kind) && /^- /.test(l) && !l.includes(' || ')) {
+        const t = l.slice(2).replace(/ \*$/, '').trim();
+        if (!/^([A-Fa-f]|\d+|[A-ZÄÖÜ]\d*|Richtig|Falsch|Ja|Nein)$/.test(t) && !/^[\d:.,–\- ]+( Uhr| €| Euro)?$/.test(t) && !/^([a-z]: )?www\./.test(t) && !/^[A-ZÄÖÜ](-[A-ZÄÖÜ])+$/.test(t))
+          err(at, `اختيار من غير ترجمة: اكتبه «- الاختيار || الترجمة» (و « *» بعد الألماني لو هو الصح): «${l.trim()}»`);
+      }
     });
   }
 }

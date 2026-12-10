@@ -310,8 +310,8 @@ Das geht leider nicht. Vielleicht können wir am Montag arbeiten? || للأسف 
 ~~~hear
 f: Guten Tag, Herr Hassan. Ich bin Frau Schulz, Ihre neue Chefin. Herzlich willkommen! || نهارك سعيد يا أستاذ حسن. أنا مدام شولتس، مديرتك الجديدة. أهلا بيك!
 ? Was sagen Herr Hassan und Frau Schulz zueinander? || هيقولوا لبعض إيه؟
-- du || du (إنت، للقريبين)
-- Sie * || Sie (حضرتك، بأدب)
+- du || إنت (للقريبين)
+- Sie * || حضرتك (بأدب)
 - Sie weiß es nicht. || هي متعرفش.
 
 m: Hallo, ich bin Max, ich bin auch neu im Kurs. Und wie heißt du? || أهلا، أنا ماكس، أنا كمان جديد في الكورس. وانت اسمك إيه؟
