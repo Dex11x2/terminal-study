@@ -226,6 +226,14 @@ daneben | جنبه | m: Da ist die Bank, und daneben ist die Post. | هناك ا
 weiter | كمّل | Gehen Sie weiter geradeaus. | كمّل على طول. (رسمي)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+nah | قريب | m: Nein, das ist ganz nah. | لأ، قريب خالص.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -435,6 +443,16 @@ die Autobahn, die Autobahnen | الطريق السريع | Wir fahren auf der Au
 der Lkw, die Lkws | النقل (اللوري) | Auf der Autobahn fahren viele Lkws. | على الطريق السريع فيه عربيات نقل كتير.
 Rad fahren | يركب عجلة | Am Wochenende fahre ich Rad. | في الويك إند بركب عجلة.
 halten | يقف (المواصلة) | m: Der Bus hält vor der Schule. | الأتوبيس بيقف قدام المدرسة.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Rad | العجلة (البسكلتة) | Fährst du gern Rad? | بتحب تركب عجلة؟
+umsteigen | يغيّر (من مواصلة لمواصلة) | m: Muss ich umsteigen? | لازم أغيّر؟
+normalerweise | عادةً (في العادي) | Normalerweise frühstücke ich um sieben. | عادةً بفطر الساعة ٧.
 ~~~
 
 ## قول بصوتك
@@ -662,6 +680,16 @@ das Gepäck | الشنط | Wo kann ich mein Gepäck lassen? | أسيب شنطي 
 die Bahn, die Bahnen | القطر، السكة الحديد | Ich fahre gern mit der Bahn. | بحب أسافر بالقطر.
 die Fahrt, die Fahrten | الرحلة (بمواصلة) | Die Fahrt dauert zwei Stunden. | الرحلة بتاخد ساعتين.
 gültig | ساري، شغال | Die Fahrkarte ist heute gültig. | التذكرة سارية النهارده.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Regionalexpress | قطر إقليمي سريع (بين المدن القريبة) | m: Der Regionalexpress fährt jede Stunde. | القطر الإقليمي بيطلع كل ساعة.
+der ICE | أسرع قطر في ألمانيا | m: Der ICE fährt um acht Uhr ab. | قطر الـ ICE بيتحرك الساعة تمانية.
+lassen | يسيب | Wo kann ich mein Gepäck lassen? | أسيب شنطي فين؟
 ~~~
 
 [[umsteigen]] و [[die Verspätung]] (التأخير) مش في قايمة A1، بس مستحيل تركب قطر في ألمانيا من غيرهم.
@@ -892,6 +920,19 @@ besonders | خصوصًا | Ich mag Filme, besonders Komödien. | بحب الأف
 der Ruhetag, die Ruhetage | يوم القفلة | Montag ist Ruhetag. | الإتنين يوم القفلة.
 wandern | يتمشّى في الطبيعة | Wir wandern gern in den Bergen. | بنحب نتمشّى في الجبال.
 mitmachen | يشارك | Willst du mitmachen? | عايز تشارك؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Museum | المتحف | Kostet das Museum etwas? | المتحف بفلوس؟
+der Norden | الشمال | m: Hamburg liegt im Norden. | هامبورج في الشمال.
+der Süden | الجنوب | m: München liegt im Süden. | ميونخ في الجنوب.
+der Westen | الغرب | m: Köln liegt im Westen. | كولونيا في الغرب.
+der Osten | الشرق | m: Berlin liegt im Osten. | برلين في الشرق.
+die Mannschaft | الفريق (في الرياضة) | Unsere Mannschaft gewinnt. | فريقنا بيكسب.
 ~~~
 
 [[der See]] (البحيرة) غير [[die See]] (البحر في الشمال). وفي A1 البحر [[das Meer]].
@@ -1197,6 +1238,21 @@ der Zoll | الجمرك | Am Flughafen gibt es den Zoll. | في المطار ف�
 scheinen | تشرق (الشمس)، يبدو | Die Sonne scheint heute. | الشمس طالعة النهارده.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Schloss | القصر (وكمان القفل) | Das Schloss ist sehr alt. | القصر قديم جدًا.
+windig | فيه هوا | m: Im Herbst ist es windig. | في الخريف فيه هوا.
+schneien | تتلج | m: Im Winter schneit es manchmal. | في الشتا ساعات بتتلج.
+der Hafen | الميناء | m: Wir gehen heute zum Hafen. | رايحين الميناء النهارده.
+der Brunnen | النافورة | Wir treffen uns am Brunnen. | هنتقابل عند النافورة.
+bewölkt | غيم (السما مليانة سحاب) | m: Heute ist es bewölkt. | النهارده الدنيا غيم.
+überall | في كل حتة | Hier ist überall Schnee. | هنا فيه تلج في كل حتة.
+vergessen | ينسى | Vergiss deinen Pass nicht! | متنساش الباسبور بتاعك!
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1420,6 +1476,17 @@ wie | زي (في المقارنة) | m: Er ist so groß wie sein Bruder. | هو 
 mehr | أكتر | Ich möchte mehr Zeit. | عايز وقت أكتر.
 am meisten | الأكتر (في الكمية) | m: Er arbeitet am meisten. | هو أكتر واحد بيشتغل.
 das Flugzeug, die Flugzeuge | الطيارة | Das Flugzeug ist am schnellsten. | الطيارة هي الأسرع.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Pension | البنسيون (فندق صغير رخيص) | Die Pension ist klein, aber billig. | البنسيون صغير، بس رخيص.
+inklusive | شامل | Das Frühstück ist inklusive. | الفطار شامل.
+der Mantel | البالطو | Die Jacke kostet sechzig Euro, der Mantel neunzig. | الجاكت بستين يورو، والبالطو بتسعين.
+der Berg | الجبل | m: Der Berg ist sehr hoch. | الجبل عالي جدًا.
 ~~~
 
 ## اقرا: تلات فنادق
@@ -1647,7 +1714,24 @@ Zahlung:              ☐ bar  ☐ Kreditkarte   (5)
 4. ☒ [[ja]]
 5. ☒ [[Kreditkarte]]
 
-**الفخ:** [[Sie kommen mit dem Zug]] معلومة مالهاش خانة: الامتحان بيحط معلومات زيادة عشان تتلخبط. وخلي بالك من الخانة بتسأل عن إيه بالظبط: [[Anreise]] = يوم الوصول، و [[Abreise]] = يوم المشي.`,
+**الفخ:** [[Sie kommen mit dem Zug]] معلومة مالهاش خانة: الامتحان بيحط معلومات زيادة عشان تتلخبط. وخلي بالك من الخانة بتسأل عن إيه بالظبط: [[Anreise]] = يوم الوصول، و [[Abreise]] = يوم المشي.
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Gate | البوابة في المطار | m: Unser Flug geht von Gate B zwölf. | طيارتنا من بوابة B12.
+der Flug | الرحلة بالطيارة | Der Flug nach Kairo dauert vier Stunden. | الرحلة للقاهرة بتاخد ٤ ساعات.
+der Passagier | الراكب (في الطيارة) | Alle Passagiere sind im Flugzeug. | كل الركاب في الطيارة.
+der Intercity | قطر سريع بين المدن (IC) | m: Der Intercity hat Verspätung. | قطر الـ Intercity متأخر.
+die Jugendherberge | بيت الشباب (فندق رخيص للشباب والعيلات) | Wir schlafen in der Jugendherberge. | هننام في بيت الشباب.
+der Mietwagen | عربية إيجار | m: Wir nehmen einen Mietwagen. | هناخد عربية إيجار.
+der Fahrradverleih | تأجير العجل | Der Fahrradverleih ist am Bahnhof. | تأجير العجل عند المحطة.
+der Dom | الكاتدرائية (كنيسة كبيرة) | m: Zuerst gehe ich zum Dom. Er ist direkt am Bahnhof. | الأول هروح الكاتدرائية. هي جنب المحطة على طول.
+gratis | ببلاش | Der Stadtplan ist gratis. | خريطة البلد ببلاش.
+~~~
+`,
           deep: {
             why: R`السفر والمواصلات من أكتر المواضيع في امتحانات A1: إعلانات المحطة والمطار هي Hören Teil 2 نفسه، ومواقع السفر والفنادق في Lesen Teil 2، واستمارات الحجز في Schreiben Teil 1 (و ÖSD Schreiben Aufgabe 1 كانت استمارة فندق بأوضة فردي أو مزدوجة).`,
             how: R`Hören Teil 2: الجملة الأول، ومرة واحدة، والرقم أو الكلمة اللي بتقلب المعنى ([[fällt aus]]، [[Verspätung]]). Lesen Teil 2: الموقف ← الكلمة المفتاح ← التفصيلة. Schreiben Teil 1: المعلومة بس، والمعلومة الزيادة متتكتبش.`,

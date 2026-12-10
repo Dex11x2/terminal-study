@@ -688,6 +688,15 @@ später | بعدين، متأخر عن الميعاد | Wir sprechen später dar
 bald | قريب، كمان شوية | Bis bald! | أشوفك قريب!
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+spazieren gehen | يتمشّى | Ich gehe oft spazieren. | بتمشّى كتير.
+darüber | عن كده (في الموضوع ده) | Wir sprechen später darüber. | هنتكلم في الموضوع ده بعدين.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1096,6 +1105,15 @@ der Plan, die Pläne | الخطة | Hast du schon Pläne für Samstag? | عند�
 (sich) freuen | يفرح | Ich freue mich auf Samstag. | مستني يوم السبت بفارغ الصبر. (sich freuen auf: يفرح بحاجة جاية)
 schauen | يبص | m: Ich schaue mal in meinen Kalender. | هبص في الأچندة بتاعتي.
 entschuldigen | يعذر | Entschuldigen Sie bitte die Verspätung. | لو سمحت سامحني على التأخير. (رسمي)
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Verspätung | التأخير | Entschuldigen Sie bitte die Verspätung. | لو سمحت سامحني على التأخير. (رسمي)
+der Kalender | التقويم (الأچندة) | m: Ich schaue mal in meinen Kalender. | هبص في الأچندة بتاعتي.
 ~~~
 
 ## قول بصوتك

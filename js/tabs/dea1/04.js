@@ -250,6 +250,14 @@ der Mann, die Männer | الراجل، والجوز | Das ist mein Mann. | ده 
 die Frau, die Frauen | الست، والزوجة | Das ist meine Frau. | دي مراتي.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Ingenieur | المهندس | m: Mein Vater ist Ingenieur. | أبويا مهندس.
+~~~
+
 **[[Mann]] و [[Frau]] ليهم معنيين:** «راجل» و «ست»، و «جوز» و «زوجة». فـ [[mein Mann]] = جوزي، و [[meine Frau]] = مراتي. وفي الاستمارات بتلاقي الكلمات الرسمية [[der Ehemann]] و [[die Ehefrau]].
 
 **[[die Eltern]] و [[die Geschwister]] جمع بس.** مفيش «ein Eltern». ولو عايز تقول «أخ أو أخت» من غير ما تحدد، قول [[Geschwister]]: [[Ich habe drei Geschwister]] = عندي ٣ إخوات (ولاد وبنات).
@@ -491,6 +499,15 @@ geboren | اتولد | Ich bin in Kairo geboren. | أنا اتولدت في ال
 die Hausfrau, die Hausfrauen | ست البيت | Meine Mutter ist Hausfrau. | ماما ست بيت.
 der Hausmann, die Hausmänner | راجل البيت | Mein Onkel ist Hausmann. | خالي راجل بيت (هو اللي قاعد في البيت).
 der Kindergarten, die Kindergärten | الحضانة | Unsere Tochter geht in den Kindergarten. | بنتنا بتروح الحضانة.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+geschieden | مطلّق | m: Meine Schwester ist geschieden. | أختي مطلّقة.
+der Onkel | العم (الخال) | Mein Onkel ist Hausmann. | خالي راجل بيت (هو اللي قاعد في البيت).
 ~~~
 
 **[[das Mädchen]] محايد** رغم إنها بنت: كل كلمة بتخلص بـ [[-chen]] أداتها [[das]]. فبتقول [[mein Mädchen]]؟ لأ، الأحسن [[meine Tochter]] (بنتي). و [[das Mädchen]] لأي بنت صغيرة.
@@ -745,6 +762,14 @@ ihr / ihm / ihn | هي أو ليها، ليه، إياه | Ich gebe ihm das Buch
 sich | نفسه (ضمير منعكس) | Er freut sich über das Geschenk. | هو فرحان بالهدية.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+Spanisch | الإسباني (اللغة) | Und ihre Kinder sprechen Deutsch und Spanisch. | وولادها بيتكلموا ألماني وإسباني.
+~~~
+
 **[[kennen]] مش [[wissen]]:** [[kennen]] لشخص أو مكان ([[Ich kenne seine Schwester]])، و [[wissen]] لمعلومة ([[Ich weiß es nicht]]). و [[lieben]] للعيلة والحبيب، أما الأكل والحاجات فـ [[mögen]] أو [[gern]]: [[Ich mag Fisch]] أطبع من «Ich liebe Fisch».
 
 ## قول بصوتك
@@ -981,6 +1006,16 @@ lachen | يضحك | Das Baby lacht viel. | البيبي بيضحك كتير.
 erzählen | يحكي | Erzähl mal, wie war der Urlaub? | احكيلي، الإجازة كانت عاملة إيه؟
 beide | الاتنين | Ich habe zwei Brüder, beide wohnen in Kairo. | عندي أخين، الاتنين ساكنين في القاهرة.
 jemand | حد | Ist jemand zu Hause? | فيه حد في البيت؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+braun | بني | Seine Augen sind braun. | عينيه بني.
+blond | أشقر | Sie hat lange, blonde Haare. | شعرها طويل وأشقر.
+der Sänger | المغني | Der Sänger ist sehr bekannt. | المغني ده معروف جدًا.
 ~~~
 
 ## قول بصوتك
@@ -1255,6 +1290,17 @@ die Disco, die Discos | الديسكو | Am Samstag gehen wir in die Disco. | ي
 der Gast, die Gäste | الضيف | Viele Gäste kommen zur Party. | ضيوف كتير جايين الحفلة.
 der Besuch, die Besuche | الزيارة، الضيوف | Wir haben am Sonntag Besuch. | عندنا ضيوف يوم الحد.
 die Person, die Personen | الشخص | Wie viele Personen kommen? | كام شخص جاي؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+wünschen | يتمنى | m: Ich wünsche dir alles Gute zum Geburtstag! | بتمنالك كل خير في عيد ميلادك!
+gleichfalls | وإنت كمان (رد على أمنية) | m: Schönes Wochenende! – Danke, gleichfalls! | ويك إند سعيد! – شكرًا، وإنت كمان!
+Zum Wohl! | في صحتك! (وإنت بترفع كوبايتك) | m: Auf Mona! Zum Wohl! | في صحة منى! بالهنا والشفا!
+schenken | يدّي هدية | Ich schenke ihr eine CD. | هجيبلها سي دي هدية.
 ~~~
 
 [[gratulieren]] بعده [[dir]] أو [[Ihnen]] (Dativ): [[Ich gratuliere dir]] (بهنّيك). ولو مش فاكر، [[Herzlichen Glückwunsch!]] بتغنيك عنه.
@@ -1594,6 +1640,20 @@ die Sorge, die Sorgen | القلق | Keine Sorge! | متقلقش!
 versprechen | يوعد | Ich verspreche es dir. | أوعدك.
 bestimmt | أكيد | m: Ich komme bestimmt. | هاجي أكيد.
 stehen | يليق على (والشخص Dativ) | Das Kleid steht dir gut. | الفستان لايق عليكي.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+gar nicht | خالص (أبدًا) | m: Das gefällt mir gar nicht. | ده مش عاجبني خالص.
+egal | مش فارق | m: Das ist mir egal. | مش فارقة معايا.
+schaffen | يقدر يعمل الحاجة (ينجح فيها) | m: Keine Sorge, das schaffst du! | متقلقش، هتقدر!
+ausverkauft | خلص كله (اتباع كله) | m: Das Konzert ist ausverkauft? Schade! | تذاكر الحفلة خلصت؟ خسارة!
+das Mal | المرة | m: Nächstes Mal komme ich mit. | المرة الجاية هاجي معاكم.
+fühlen | يحس | m: Ich fühle mich heute nicht gut. | مش حاسس إني كويس النهارده.
+das Kleid | الفستان | Das Kleid steht dir gut. | الفستان لايق عليكي.
 ~~~
 
 ## اقرا: رأي في مطعم
@@ -2197,7 +2257,16 @@ Mann: Nein, um halb acht. Aber komm ruhig später. || الراجل: لأ، ال�
 - um 8:30 Uhr || الساعة ٨:٣٠
 ~~~
 
-**الفخاخ اللي فاتت:** (١) رقمين، كل واحد لحد. (٢) تلات أيام اتقالوا، ويوم الأخ بعد [[Nein, heute nicht]]. (٣) [[Kaffee]] اتقالت مرتين بس مع [[keinen]]. (٤) السعر بتاع الحتة، والحسبة بتاعة الحتتين فخ. (٥) [[Nein]] بيصحّح. (٦) [[halb acht]] = ٧:٣٠ (مش ٨:٣٠)، زي ما اتعلمت في وحدة الوقت.`,
+**الفخاخ اللي فاتت:** (١) رقمين، كل واحد لحد. (٢) تلات أيام اتقالوا، ويوم الأخ بعد [[Nein, heute nicht]]. (٣) [[Kaffee]] اتقالت مرتين بس مع [[keinen]]. (٤) السعر بتاع الحتة، والحسبة بتاعة الحتتين فخ. (٥) [[Nein]] بيصحّح. (٦) [[halb acht]] = ٧:٣٠ (مش ٨:٣٠)، زي ما اتعلمت في وحدة الوقت.
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Kuss | البوسة (وفي آخر رسالة بين القريبين) | Viele Küsse, deine Mama | بوسات كتير، ماما
+~~~
+`,
           deep: {
             why: R`القراية والسمع ٣٠ نقطة من ٦٠ في الجزء المكتوب. و Teil 1 في الاتنين أسهل جزء فيهم: نصوص وحوارات عن الحياة اليومية (عيلة، مواعيد، أكل، أسعار)، وده كل اللي اتعلمته في الأربع وحدات. وفي telc و ÖSD نفس المهارة (تقرا نص قصير وتقرر صح ولا غلط، وتسمع وتختار) بشكل تاني.`,
             how: R`القراية: الجمل الأول ← المكان في النص ← قارن التفصيلة (يوم، ساعة، مين، نفي). السمع: اقرا السؤال والاختيارات قبل الصوت، والسمع الأول للموقف، والتاني للتأكيد، وخلي بالك من [[nein]] و [[nicht]] و [[sondern]] والتصحيح.`,

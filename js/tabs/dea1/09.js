@@ -258,6 +258,17 @@ das Kreuz, die Kreuze | علامة X | Machen Sie hier ein Kreuz. | اعمل ع�
 klar | واضح، أكيد | Alles klar! | تمام! (حرفيًا: كل حاجة واضحة)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+dabei | معاك (معاه) | m: Haben Sie Ihren Ausweis dabei? | معاك البطاقة بتاعتك؟ (رسمي)
+die Bestätigung | التأكيد (ورقة بتثبت حاجة) | Sie bekommen die Bestätigung per E-Mail. | هيجيلك التأكيد على الإيميل.
+die Meldebescheinigung | ورقة تسجيل السكن من البلدية | Gern. Haben Sie Ihren Pass und Ihre Meldebescheinigung dabei? | أكيد. معاك الباسبور وورقة تسجيل السكن؟
+einziehen | يسكن في شقة جديدة (ينقل فيها) | m: Ihren Pass, bitte. Wann sind Sie eingezogen? | الباسبور لو سمحتي. سكنتي إمتى؟
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -490,6 +501,19 @@ geöffnet | مفتوح | Die Bank ist bis sechzehn Uhr geöffnet. | البنك �
 geschlossen | مقفول | Am Samstag ist die Bank geschlossen. | يوم السبت البنك مقفول.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die PIN | الرقم السري للكارت | Bitte geben Sie Ihre PIN ein. | لو سمحت دخّل الرقم السري.
+eröffnen | يفتح (حساب أو محل) | Ich möchte ein Konto eröffnen. | عايز أفتح حساب.
+abheben | يسحب فلوس من البنك | m: Ich möchte Geld abheben. | عايز أسحب فلوس.
+die Unterlagen | الورق (المستندات) | m: Welche Unterlagen brauche ich? | محتاج أنهي ورق؟
+einzahlen | يحط فلوس في الحساب | m: Ich möchte Geld einzahlen. | عايز أحط فلوس.
+sogar | كمان (حتى) | m: Am Donnerstag ist die Bank sogar bis achtzehn Uhr offen. | يوم الخميس البنك فاتح كمان لحد الساعة ٦.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -708,6 +732,17 @@ nichts | ولا حاجة | Danke, ich brauche nichts. | شكرًا، مش محت
 alles | كل حاجة | Das ist alles. | بس كده. (حرفيًا: ده كل حاجة)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Abholung | الاستلام (تروح تاخد الحاجة بنفسك) | Die Abholung ist ab morgen möglich. | الاستلام ممكن من بكرة.
+wertvoll | غالي (قيمته كبيرة) | Kleidung und Bücher. Nichts Wertvolles. | هدوم وكتب. مفيش حاجة غالية.
+bereit | جاهز | Ihr Paket liegt ab morgen für Sie bereit. | طردك هيبقى جاهز ليك من بكرة.
+der Werktag | يوم الشغل (من الإتنين للسبت) | Das Paket kommt in drei Werktagen. | الطرد هيوصل في ٣ أيام شغل.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -906,6 +941,23 @@ das Telefon, die Telefone | التليفون | Das Telefon klingelt. | التل�
 das Internet | الإنترنت | Hast du Internet? | عندك إنترنت؟
 die Polizei | البوليس | Rufen Sie die Polizei! | اطلب البوليس!
 weg | راح، مش موجود | Mein Pass ist weg! | الباسبور بتاعي راح!
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Laptop | اللابتوب | m: Mein Laptop liegt auf dem Schreibtisch. | اللابتوب بتاعي على المكتب.
+die Hülle | الجراب (غطا الموبايل) | m: Das Handy ist neu, es hat eine rote Hülle. | الموبايل جديد، وليه جراب أحمر.
+der Vertrag | العقد | m: Möchten Sie einen Vertrag oder eine Prepaid-Karte? | عايزة عقد ولا كارت مسبق الدفع؟
+blau | أزرق | m: Seine Augen sind blau. | عينيه زرق.
+darin | جواه (جواها) | m: Die Tasche ist schwarz. Mein Laptop ist darin. | الشنطة سودا. اللابتوب بتاعي جواها.
+das Portemonnaie | المحفظة | m: Mein Portemonnaie ist weg! | المحفظة بتاعتي راحت!
+stehlen | يسرق | m: Man hat mir meine Tasche gestohlen. | سرقوا شنطتي.
+rot | أحمر | Der Apfel ist rot. | التفاحة حمرا.
+die SIM-Karte | الشريحة | m: Ich brauche eine SIM-Karte. | محتاج شريحة.
+das Gigabyte | الجيجا (في باقة النت) | m: Zehn Gigabyte für zehn Euro im Monat. | ١٠ جيجا بـ ١٠ يورو في الشهر.
 ~~~
 
 ## قول بصوتك
@@ -1182,6 +1234,17 @@ wieder | تاني، من جديد | Morgen komme ich wieder. | بكرة هاجي
 man | الواحد (ضمير عام) | Wie sagt man das auf Deutsch? | دي بتتقال إزاي بالألماني؟ (حرفيًا: الواحد بيقول ده إزاي؟)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Amt | المصلحة الحكومية | m: Wann hast du einen Termin beim Amt? | ميعادك في المصلحة إمتى؟
+ergänzen | يكمّل (يملا الناقص) | Ergänzen Sie die Lücken. | املا الفراغات.
+die Lektion | الدرس (في الكتاب) | Wir lernen heute Lektion acht. | النهارده بنذاكر الدرس ٨.
+bestehen | ينجح (في امتحان) | m: Ich habe die Prüfung bestanden! | نجحت في الامتحان!
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1417,6 +1480,19 @@ erreichbar | ينفع توصله | m: Ich bin immer erreichbar. | أنا داي�
 hellblau | أزرق فاتح | Das Hemd ist hellblau. | القميص أزرق فاتح.
 dunkel | غامق، ضلمة | m: Das Zimmer ist sehr dunkel. | الأوضة ضلمة جدًا.
 der Reisende, die Reisenden | المسافر | Alle Reisenden steigen aus. | كل المسافرين بينزلوا.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Mitarbeiter | الموظف (في الشركة) | m: Kaffee und Brötchen sind für Mitarbeiter kostenlos. | القهوة والعيش الفينو ببلاش للموظفين.
+telefonisch | بالتليفون | m: Wir sind ab acht Uhr telefonisch erreichbar. | تقدر تكلمنا في التليفون من الساعة تمانية.
+dunkelgrün | أخضر غامق | m: Das Auto ist dunkelgrün. | العربية خضرا غامق.
+der Verkauf | البيع | m: Ich arbeite im Verkauf. | بشتغل في البيع.
+die Bewerbung | التقديم على شغل | Ich schreibe eine Bewerbung. | بكتب جواب تقديم على شغل.
+das Hemd | القميص | Das Hemd ist hellblau. | القميص أزرق فاتح.
 ~~~
 
 ## اقرا: إعلان شغل
@@ -1656,7 +1732,19 @@ Entschuldigung, können Sie die Frage bitte wiederholen? || لو سمحت، مم
 Ich verstehe die Aufgabe nicht. Können Sie das bitte erklären? || مش فاهم المطلوب. ممكن تشرحه؟
 ~~~
 
-ودي أهداف بالاسم في منهج الاندماج: «يسلّم على الممتحن ويعرّف نفسه صح، ويطلب يعيد السؤال».`,
+ودي أهداف بالاسم في منهج الاندماج: «يسلّم على الممتحن ويعرّف نفسه صح، ويطلب يعيد السؤال».
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Bürgeramt | مكتب خدمة المواطنين (تسجيل السكن والورق) | Ich habe morgen einen Termin beim Bürgeramt. | عندي ميعاد بكرة في مكتب خدمة المواطنين.
+buchen | يحجز | Ich buche die Reise im Reisebüro. | هحجز الرحلة من مكتب السفر.
+funktionieren | يشتغل (جهاز أو كارت) | Die Karte funktioniert nicht. | الكارت مش شغال.
+Sehr geehrte Damen und Herren | السادة المحترمين (أول جواب رسمي) | Sehr geehrte Damen und Herren, ich habe eine Frage. | السادة المحترمين، عندي سؤال.
+~~~
+`,
           deep: {
             why: R`الرسالة الرسمية (لمصلحة أو كورس) من أشهر مواقف Schreiben Teil 2، ورسايل المصالح من أشهر رسايل Hören Teil 3. ويوم الامتحان نفسه فيه حاجات بسيطة لو معرفتهاش بتوترك (التوقيت، والمجموعة، وإنك تقدر تطلب الإعادة).`,
             how: R`الرسمي: [[Sehr geehrte Damen und Herren]] ← النقط التلاتة ← [[Mit freundlichen Grüßen]]. Hören Teil 3: السؤال قبل الصوت، والتصحيح ([[nicht …, sondern …]]، [[fällt aus]]). Sprechen Teil 2: كلمة الكارت + الموضوع ← سؤال بفعل.`,

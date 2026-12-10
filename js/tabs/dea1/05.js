@@ -312,6 +312,14 @@ günstig | رخيص (سعر كويس) | Die Wohnung ist günstig. | الشقة �
 neu | جديد | Das Bad ist neu. | الحمّام جديد.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Flur | الطُرقة (الممر جوه البيت) | Der Flur ist dunkel. | الطُرقة ضلمة.
+~~~
+
 [[zu teuer]] = غالي **زيادة** (مش مناسب)، و [[sehr teuer]] = غالي جدًا بس. فـ [[Die Miete ist zu teuer]] معناها مش هاخدها.
 
 ## قول بصوتك
@@ -592,6 +600,15 @@ reparieren | يصلّح | Ich repariere das Fahrrad. | بصلّح العجلة.
 die Reparatur, die Reparaturen | التصليح | Die Reparatur dauert zwei Tage. | التصليح بياخد يومين.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Regal | الرف | m: Ich lege das Buch ins Regal. | بحط الكتاب في الرف.
+der Knopf | الزرار | Drücken Sie den Knopf. | دوس على الزرار. (رسمي)
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -813,6 +830,15 @@ frei | فاضي | Ist die Wohnung noch frei? | الشقة لسه فاضية؟
 sofort | حالًا، على طول | Die Wohnung ist ab sofort frei. | الشقة فاضية من دلوقتي.
 können | يقدر | Kann ich die Wohnung sehen? | ممكن أشوف الشقة؟
 der Strom | الكهربا | Der Strom ist nicht in der Miete. | الكهربا مش داخلة في الإيجار.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Nebenkosten | مصاريف الشقة فوق الإيجار (مية ونور وتدفئة) | Wie hoch sind die Nebenkosten? | المصاريف قد إيه؟
+die Kaution | التأمين (فلوس بتدفعها لصاحب الشقة وبترجعلك) | m: Wie hoch ist die Kaution? | التأمين قد إيه؟
 ~~~
 
 [[ab sofort]] = من دلوقتي، و [[ab März]] = من مارس. و [[ab]] زي اللي اتعلمته مع المواعيد ([[ab acht Uhr]]).
@@ -1049,6 +1075,16 @@ von | من، بتاع | Das Paket ist von meiner Tante. | الطرد من خال
 zu | لـ، عند، مقفول | Ich gehe zu meinem Nachbarn. | رايح عند جاري.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+annehmen | يستلم (يقبل) | Kannst du mein Paket annehmen? | ممكن تستلم الطرد بتاعي؟
+die Tante | العمة (الخالة) | Das Paket ist von meiner Tante. | الطرد من خالتي.
+aufhalten | يمسك الباب مفتوح لحد | Können Sie mir bitte die Tür aufhalten? | ممكن تمسكلي الباب لو سمحت؟
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1270,6 +1306,16 @@ die Vase, die Vasen | الفازة | m: Die Vase steht auf dem Tisch. | الفا
 baden | يستحمى (في البانيو) | Das Kind badet gern. | الطفل بيحب يستحمى في البانيو.
 (sich) duschen | ياخد دش | Ich dusche am Morgen. | باخد دش الصبح.
 (sich) waschen | يغسل، يغسل وشه وإيديه | Ich wasche mir die Hände. | بغسل إيديا.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Brille | النضارة | m: Wo ist meine Brille? | نضارتي فين؟
+die Schublade | الدرج | Die Schlüssel sind in der Schublade. | المفاتيح في الدرج.
+die Kiste | الصندوق (الكرتونة) | m: Die Bücher sind noch in der Kiste. | الكتب لسه في الصندوق.
 ~~~
 
 ## اقرا: رسالة العزال
@@ -1534,6 +1580,19 @@ erlauben | يسمح | m: Rauchen ist hier nicht erlaubt. | التدخين مش �
 die Zigarette, die Zigaretten | السيجارة | Hier darf man keine Zigarette rauchen. | هنا ممنوع تدخّن سجاير.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Haustür | باب العمارة (باب البيت) | m: Man muss die Haustür schließen. | لازم تقفل باب العمارة.
+der Hausmeister | المسؤول عن العمارة (البوّاب) | m: Der Hausmeister repariert die Tür. | المسؤول عن العمارة بيصلّح الباب.
+hinbringen | يودّي حاجة لمكان | m: Ah, okay. Und wo muss ich den Müll hinbringen? | آه، ماشي. والزبالة لازم أوديها فين؟
+die Mülltonne | صندوق الزبالة | Die Mülltonnen sind im Hof. Sie müssen den Müll trennen! | الصناديق في الحوش. لازم تفصل الزبالة!
+trennen | يفصل | m: Man muss den Müll trennen. | لازم تفصل الزبالة (ورق، بلاستيك، …).
+parken | يركن العربية | m: Hier darf man nicht parken. | ممنوع الركن هنا.
+~~~
+
 [[Alles in Ordnung?]] = كله تمام؟ — وده أشهر استخدام لكلمة [[Ordnung]]. و [[Bitte seien Sie leise!]] = اهدى لو سمحت (أمر مؤدّب، الأمر جاي في وحدة الصحة).
 
 ## قول بصوتك
@@ -1762,7 +1821,24 @@ Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5. || كورس ا�
 
 - **ÖSD Lesen Aufgabe 1:** ٥ مواقف و ٦ إعلانات (واحد زيادة): بتوصّل كل موقف بإعلان. نفس طريقة Teil 2.
 - **ÖSD Lesen Aufgabe 2:** نصوص قصيرة (زي إعلان شقة)، وعلى كل واحد سؤالين [[Ja]] ولا [[Nein]]، والأسئلة غالبًا [[Kann man …?]] و [[Darf man …?]] و [[Muss man …?]].
-- **telc Lesen Teil C:** إعلانات جرنال وتلاقي معلومة محددة.`,
+- **telc Lesen Teil C:** إعلانات جرنال وتلاقي معلومة محددة.
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Führerschein | رخصة السواقة | Hast du einen Führerschein? | معاك رخصة سواقة؟
+die Lieferung | التوصيل | Die Lieferung kommt morgen. | التوصيل هييجي بكرة.
+der Flohmarkt | سوق المستعمل | Am Sonntag gehe ich auf den Flohmarkt. | يوم الحد هروح سوق المستعمل.
+der Umzug | النقل من شقة لشقة | m: Kannst du mir beim Umzug helfen? | ممكن تساعدني في النقل؟
+klingeln | يرن (يضرب الجرس) | Das Telefon klingelt. | التليفون بيرن.
+möbliert | مفروش (شقة أو أوضة بالعفش) | Das Zimmer ist möbliert. | الأوضة مفروشة.
+die Vermietung | التأجير | m: Die Vermietung ist im ersten Stock. | مكتب التأجير في الدور الأول.
+vormittags | الصبح (قبل الضهر) | Ich arbeite nur vormittags. | بشتغل الصبح بس.
+nachmittags | بعد الضهر | m: Nachmittags gehe ich in den Kurs. | بعد الضهر بروح الكورس.
+~~~
+`,
           deep: {
             why: R`Teil 2 و Teil 3 مع بعض ١٠ نقط من ١٥ في القراية. والنصوص فيهم أقصر من Teil 1، بس محتاجة دقة: كلمة واحدة ([[kaufen]] ولا [[mieten]]، [[vormittags]] ولا [[nachmittags]]) بتغيّر الإجابة. وفي الحياة: دي بالظبط المهارة اللي محتاجها قدام أي يافطة أو إعلان في ألمانيا.`,
             how: R`Teil 2: الموقف الأول ← الكلمة المفتاح ← الإعلانين ← التفصيلة اللي بتفرّق. Teil 3: المكان ← الجملة ← ترجم اليافطة لجملة بـ [[man]] + [[müssen]]/[[dürfen]]/[[können]] ← قارن.`,

@@ -295,6 +295,15 @@ freihaben | عنده أجازة (من الشغل) | Am Samstag habe ich frei. | 
 beide | الاتنين | Wir möchten beide freihaben. | إحنا الاتنين عايزين ناخد إجازة.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+meistens | غالبًا | Ich fahre meistens mit dem Bus. | غالبًا بروح بالأتوبيس.
+die Pünktlichkeit | الالتزام بالمواعيد | Und Pünktlichkeit? Ist das bei euch wichtig? | والمواعيد؟ مهمة عندكم؟
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -588,6 +597,17 @@ das Ergebnis, die Ergebnisse | النتيجة | Das Ergebnis kommt per Post. | �
 der Dolmetscher, die Dolmetscher | المترجم (كلام) | Brauchen Sie einen Dolmetscher? | محتاج مترجم؟ (رسمي)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Position | المكان (الترتيب) | m: Das Verb steht auf Position zwei. | الفعل بيبقى في المكان التاني.
+die App | التطبيق (على الموبايل) | m: Gibt es auch eine gute App für Anfänger? | فيه كمان تطبيق كويس للمبتدئين؟
+die Liste | القايمة (الليستة) | Ja, ich schicke Ihnen morgen eine Liste. | آه، هبعتلك قايمة بكرة.
+das Heft | الكشكول | Schreiben Sie die Sätze ins Heft. | اكتبوا الجمل في الكشكول.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -842,6 +862,18 @@ das Beispiel, die Beispiele | المثال | Haben Sie noch ein Beispiel? | عن
 der Satz, die Sätze | الجملة | Schreiben Sie fünf Sätze. | اكتب خمس جمل.
 die Lücke, die Lücken | الفراغ (في تمرين) | Ergänzen Sie die Lücken. | املا الفراغات.
 auswendig lernen | يحفظ (صم) | Ich lerne den Satz auswendig. | بحفظ الجملة.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Original | الأصل | Vergleichen Sie mit dem Original. | قارن بالأصل.
+die Heizung | التدفئة (الدفاية في البيت) | Die Heizung ist kaputt. | التدفئة بايظة.
+dumm | غبي | m: Das war eine dumme Idee. | دي كانت فكرة غبية.
+die Tabelle | الجدول | Schreiben Sie die Verben in eine Tabelle. | اكتبوا الأفعال في جدول.
+auswendig | صَم (حفظ بالحرف) | Ich lerne den Satz auswendig. | بحفظ الجملة صَم.
 ~~~
 
 ## قول بصوتك
@@ -1101,6 +1133,14 @@ der Aushang, die Aushänge | الإعلان على الحيطة | Der Aushang h�
 zuerst | الأول | Zuerst höre ich, dann lese ich. | الأول بسمع، وبعدين بقرا.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+gelten | يبقى ساري (شغال لحد وقت معيّن) | Das Ticket gilt einen Tag. | التذكرة سارية يوم واحد.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1325,6 +1365,15 @@ traurig | حزين | Das Buch ist ein bisschen traurig. | الكتاب حزين 
 spannend | مشوّق | Der Film ist sehr spannend. | الفيلم مشوّق جدًا.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Zentrum | وسط البلد (المركز) | m: Mein Hotel ist im Zentrum, direkt am Hafen. | الفندق بتاعي في وسط البلد، على الميناء على طول.
+aufschreiben | يكتب (عشان ميتنساش) | Gut, dass du gefragt hast! Kannst du mir das aufschreiben? | كويس إنك سألت! ممكن تكتبهولي؟
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1521,6 +1570,14 @@ die Aussage, die Aussagen | الجملة اللي بتقول عليها صح و�
 das Thema, die Themen | الموضوع | Das Thema ist Deutsch lernen. | الموضوع: تعلّم الألماني.
 passend | مناسب | Wählen Sie die passende Antwort. | اختار الإجابة المناسبة.
 sich vorstellen | يعرّف نفسه | Bitte stellen Sie sich vor. | لو سمحت عرّف نفسك. (رسمي)
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Lerntreff | لقا للمذاكرة مع بعض | Der Lerntreff ist kostenlos. | لقا المذاكرة ببلاش.
 ~~~
 
 ## قول بصوتك

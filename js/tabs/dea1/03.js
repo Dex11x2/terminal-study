@@ -292,6 +292,18 @@ bitter | مر | Der Kaffee ist bitter. | القهوة مُرّة.
 riechen | يشم، ريحته | Das riecht gut! | ريحته حلوة!
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Lieblingsessen | الأكلة المفضلة | m: Mein Lieblingsessen ist Koschari. | أكلتي المفضلة الكشري.
+frisch | طازة (فريش) | Der Salat ist frisch. | السلطة فريش.
+die Schokolade | الشوكولاتة | m: Sie mag Schokolade. | هي بتحب الشوكولاتة.
+die Nudeln | المكرونة | m: Das ist Reis mit Nudeln und Linsen. | ده رز بمكرونة وعدس.
+die Linsen | العدس | m: Die Linsensuppe ist sehr gut. | شوربة العدس حلوة جدًا.
+~~~
+
 [[Ich habe Hunger]] = أنا جعان (حرفيًا «عندي جوع»)، زي [[Ich habe Zeit]]. ومتقولش [[Ich bin hungrig]] في الأول: صح، بس أقل استخدام في الكلام.
 
 ## مقارنة بالعربي: أكلنا بالألماني
@@ -555,6 +567,17 @@ brauchen | يحتاج | Ich brauche einen Kuli. | محتاج قلم.
 ~~~words في الكافيه
 anbieten | يعرض، يقدّم | Darf ich Ihnen einen Kaffee anbieten? | تحب أعملّك قهوة؟ (حرفيًا: ممكن أقدّم لحضرتك قهوة؟)
 die Pommes frites | بطاطس محمّرة (جمع) | m: Einmal Pommes frites, bitte. | واحد بطاطس محمّرة لو سمحت.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Pizza | البيتزا | m: Wir haben Pizza gegessen. | أكلنا بيتزا.
+der Zucker | السكر | m: Einen Tee ohne Zucker, bitte. | شاي من غير سكر لو سمحت.
+die Brezel | البريتزل (عيش ملفوف على شكل عقدة) | m: Ich hätte gern eine Brezel. | ممكن بريتزل؟
+die Pommes | البطاطس المحمّرة | Einmal Pommes, bitte. | واحد بطاطس محمّرة لو سمحت.
 ~~~
 
 ## مقارنة بالعربي
@@ -915,6 +938,18 @@ einfach | بسيط، سهل، رايح بس | Das Rezept ist sehr einfach. | ا�
 verschieden | مختلف | Wir haben verschiedene Farben. | عندنا ألوان مختلفة.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Markt | السوق | Der Markt verkauft frisches Obst. | السوق بيبيع فاكهة فريش.
+der Essig | الخل | m: Öl und Essig mischen. | اخلط الزيت والخل.
+die Gurke | الخيار | Die Gurken sind heute billig. | الخيار رخيص النهارده.
+der Pfeffer | الفلفل الأسود | m: Salz und Pfeffer, bitte. | ملح وفلفل لو سمحت.
+die Scheibe | الشريحة | m: Zwei Scheiben Käse, bitte. | شريحتين جبنة لو سمحت.
+~~~
+
 ## مقارنة بالعربي
 
 العربي عنده «مش» واحدة لكل حاجة («مش تفاحة»، «مش سخن»، «مش باكل»). الألماني عنده اتنين: [[kein]] قبل الاسم (زي «مفيش» و «ولا»)، و [[nicht]] لباقي الحاجات. وفكرة حلوة تفتكرها: [[kein]] = «[[k]] + [[ein]]»، يعني بيطلع بس مكان [[ein]].
@@ -1260,6 +1295,19 @@ die Farbe, die Farben | اللون | Welche Farbe möchten Sie? | حضرتك ع�
 das Gewicht | الوزن | Das Gewicht ist zwei Kilo. | الوزن ٢ كيلو.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Liter | اللتر | m: Ein Liter Milch kostet ein Euro neunzehn. | لتر اللبن بـ ١٫١٩ يورو.
+der Pullover | البلوفر | Der Pullover hat ein Loch. | البلوفر فيه خرم.
+das Gramm | الجرام | Dann hätte ich gern ein Kilo. Und zweihundert Gramm Käse. | طب عايزة كيلو. و ٢٠٠ جرام جبنة.
+das Viertelkilo | ربع كيلو | Ein Viertelkilo Käse, bitte. | ربع كيلو جبنة لو سمحت.
+anderthalb | واحد ونص | m: Ich brauche anderthalb Kilo Kartoffeln. | محتاج كيلو ونص بطاطس.
+der Kassenbon | الفاتورة (بون الكاشير) | Möchten Sie den Kassenbon? | عايز الفاتورة؟
+~~~
+
 ## مقارنة بالعربي
 
 «كيلو طماطم» و [[ein Kilo Tomaten]] نفس التركيب بالظبط، من غير «من». والسعر: إحنا بنقول «اتنين جنيه ونص» أو «اتنين وخمسين»، والألماني [[zwei Euro fünfzig]]: نفس الترتيب، الكبير وبعدين الصغير. والفرق الوحيد: الألماني مبيقولش «و» بين اليورو والسنتات.
@@ -1510,6 +1558,16 @@ kalt | بارد | Das Wasser ist kalt. | المية ساقعة.
 
 ~~~words رأيك في المكان
 zufrieden | راضي | Sind Sie mit dem Essen zufrieden? | حضرتك عاجبك الأكل؟ (حرفيًا: حضرتك راضي عن الأكل؟)
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Kellner | الجرسون | m: Der Kellner war unfreundlich. | الجرسون كان رخم.
+die Cola | الكولا | Eine Cola, bitte. | كولا لو سمحت.
+der Mittag | الضهر | m: Um zwölf Uhr essen wir zu Mittag. | الساعة اتناشر بنتغدى.
 ~~~
 
 ## مقارنة بالعربي

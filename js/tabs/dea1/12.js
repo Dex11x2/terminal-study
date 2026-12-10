@@ -686,6 +686,20 @@ der Mietvertrag, die Mietverträge | عقد الإيجار | Bringen Sie bitte d
 bekommen | ياخد، يستلم | Ich habe einen Brief bekommen. | جالي جواب. (حرفيًا: استلمت جواب)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der WBS | ورقة بتسمحلك تسكن في شقة مدعومة (Wohnberechtigungsschein) | m: Und wo bekomme ich den WBS? | وأجيب الـ WBS منين؟
+die Mathe | الرياضيات (اختصار Mathematik) | m: Mathe ist mein Lieblingsfach. | الرياضيات مادتي المفضلة.
+das Jobcenter | مكتب العمل (بيساعدك تلاقي شغل وبيصرف المساعدة) | m: Ich habe einen Termin beim Jobcenter. | عندي ميعاد في مكتب العمل.
+Türkisch | التركي (اللغة) | Meine Nachbarin spricht Türkisch. | جارتي بتتكلم تركي.
+reinkommen | يدخل (لجوه) | Guten Tag! Bitte kommen Sie rein. | أهلًا! اتفضل ادخل.
+die Kita | الحضانة | Mein Sohn geht in die Kita. | ابني بيروح الحضانة.
+vertraulich | سرّي (محدش هيعرف) | Die Beratung ist vertraulich. | الاستشارة سرية.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1012,6 +1026,18 @@ der Flyer, die Flyer | ورقة إعلان صغيرة | Hier ist ein Flyer zum S
 die Broschüre, die Broschüren | كتيّب معلومات | Kann ich die Broschüre mitnehmen? | ممكن آخد الكتيّب معايا؟
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Stadtwerke | شركة المدينة للمية والكهربا والغاز | m: Die Stadtwerke schicken die Rechnung. | شركة المدينة بتبعت الفاتورة.
+dazu | عن كده (معاه) | Haben Sie Informationen dazu? | عندكم معلومات عن كده؟
+der Berater | المستشار. والست: die Beraterin | m: Der Berater hilft Ihnen gern. | المستشار هيساعدك بكل سرور.
+zurückkommen | يرجع | m: Ich komme um sechs zurück. | هرجع الساعة ٦.
+leer | فاضي | m: Mein Akku ist leer. | بطاريتي خلصت.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1328,6 +1354,37 @@ erledigt | خلصان | Ich habe alles erledigt. | خلّصت كل حاجة.
 fertig | خلصان، جاهز | Bist du schon fertig? | خلصت خلاص؟
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Schraube | مسمار قلاووظ | Eine Packung Schrauben, bitte. | علبة مسامير قلاووظ لو سمحت.
+das Kabel | السلك (الكابل) | Das Kabel ist zu kurz. | السلك قصير أوي.
+der Gehörschutz | سماعات حماية للودن (في الشغل) | An der Säge brauchen Sie einen Gehörschutz. | عند المنشار محتاج سماعات حماية للودن.
+ausschalten | يقفل (جهاز أو مكنة) | m: Nach der Arbeit Maschine ausschalten. | بعد الشغل اقفل المكنة.
+der Stecker | الفيشة | m: Zieh bitte den Stecker. | شيل الفيشة لو سمحت.
+das Klebeband | شريط اللزق | m: Wir brauchen drei Eimer Farbe und zwei Rollen Klebeband. | محتاجين ٣ جرادل بوية و ٢ بكرة لزق.
+die Garage | الجراج | Die Leiter steht in der Garage. | السلّم في الجراج.
+die Rolle | البكرة (الرول) | Eine Rolle reicht nicht. | بكرة واحدة مش كفاية.
+der Kasten | الصندوق | m: Der Erste-Hilfe-Kasten ist neben der Tür. | شنطة الإسعافات الأولية جنب الباب.
+aufsetzen | يلبس على راسه (نضارة، خوذة، سماعات) | m: Vor der Arbeit Schutzbrille aufsetzen. | قبل الشغل البس النضارة.
+greifen | يمد إيده ويمسك | m: Nicht mit den Fingern in die Maschine greifen. | متدخلش صوابعك في المكنة.
+Erste Hilfe leisten | يعمل إسعافات أولية | Können Sie Erste Hilfe leisten? | تعرف تعمل إسعافات أولية؟
+der Meister | المعلّم (الأسطى المسؤول في الورشة) | m: Bei einem Unfall sofort den Meister rufen. | لو حصلت حادثة نادي المعلّم على طول.
+der Pinsel | الفرشة | m: Ich brauche einen kleinen Pinsel. | محتاج فرشة صغيرة.
+das Material | الخامات | Das Material ist im Lager. | الخامات في المخزن.
+die Folie | النايلون (اللي بتغطي بيه) | m: Leg die Folie auf den Boden. | حط النايلون على الأرض.
+abdecken | يغطّي | Bitte zuerst den Boden abdecken. | غطّي الأرض الأول لو سمحت.
+insgesamt | في المجموع | Das kostet insgesamt fünfzig Euro. | ده بخمسين يورو في المجموع.
+streichen | يدهن (حيطة أو باب) | m: Heute streichen wir die Wände. | النهارده هندهن الحيطان.
+fast | تقريبًا | Ich bin fast fertig. | أنا خلصت تقريبًا.
+der Container | الحاوية (صندوق زبالة كبير) | m: Der Müll ist noch nicht erledigt, der Container ist voll. | الزبالة لسه، الحاوية مليانة.
+die Bemerkung | الملاحظة | m: Ich schreibe es in die Bemerkung. | هكتبها في الملاحظة.
+kontrollieren | يتأكد (يراجع) | Bitte kontrollieren Sie die Temperatur. | لو سمحت اتأكد من درجة الحرارة.
+sauber | نضيف | Mein Arbeitsplatz ist sauber. | مكان شغلي نضيف.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1590,6 +1647,16 @@ die Anrede, die Anreden | التحية في أول الجواب | Die Anrede ist
 der Eingang, die Eingänge | المدخل | Der Geldautomat ist im Eingang. | مكنة الفلوس عند المدخل.
 der Zutritt | الدخول | Zutritt nur mit Sicherheitsschuhen! | الدخول بجزمة الأمان بس!
 der Kuli, die Kulis | القلم الجاف | Haben Sie einen Kuli für mich? | معاك قلم أستلفه؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Sicherheitsschuh | جزمة الأمان (في الشغل) | Zutritt nur mit Sicherheitsschuhen! | الدخول بجزمة الأمان بس!
+der Gabelstapler | الكلارك (عربية بشوكة بتشيل البالتات) | m: Ich darf den Gabelstapler fahren. | مسموحلي أسوق الكلارك.
+die Palette | البالتة (لوح خشب بتتشال عليه البضاعة) | m: Die Paletten stehen im Lager. | البالتات في المخزن.
 ~~~
 
 ## قول بصوتك

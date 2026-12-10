@@ -216,6 +216,15 @@ hören | يسمع | Ich höre schlecht. | سمعي ضعيف. (حرفيًا: بس
 sehen | يشوف | Ich sehe ohne Brille nicht gut. | من غير نضارة مبشوفش كويس.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+stark | قوي (شديد) | Ich habe starke Schmerzen. | عندي وجع شديد.
+der Schnupfen | الرشح (الزكام) | m: Ich habe Husten und Schnupfen. | عندي كحة ورشح.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -652,6 +661,17 @@ gesund | سليم، صحي | Bald sind Sie wieder gesund. | قريب هتبقى 
 krankschreiben | يكتب إجازة مرضي | Ich schreibe Sie krank. | هكتبلك إجازة مرضي.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+atmen | يتنفّس | m: Atmen Sie tief ein. | خد نفس عميق.
+tief | عميق (غويط) | Das Wasser ist hier sehr tief. | المية هنا غويطة أوي.
+wiederkommen | يرجع تاني | m: Soll ich morgen wiederkommen? | أرجع بكرة؟
+schlimm | وِحش (خطير) | Das ist nicht so schlimm. | مش وحشة أوي كده.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -875,6 +895,15 @@ vor | قبل | Vor dem Schlafen lese ich. | قبل النوم بقرا.
 gegen | ضد (عيا) | Haben Sie etwas gegen Husten? | عندك حاجة للكحة؟
 täglich | يومي، في اليوم | Nehmen Sie die Tropfen täglich. | خد النقط كل يوم.
 die Medizin | الدوا | Die Medizin hilft schnell. | الدوا بيجيب نتيجة بسرعة. (حرفيًا: بيساعد بسرعة)
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Löffel | المعلقة | Nehmen Sie einen Löffel am Abend. | خد معلقة بالليل.
+der Alkohol | الكحول | Nicht mit Alkohol nehmen. | متاخدوش مع الكحول.
 ~~~
 
 ## قول بصوتك
@@ -1128,6 +1157,21 @@ verletzt | متعوّر | m: Zum Glück ist niemand verletzt. | الحمد لل�
 die Notiz, die Notizen | الملاحظة | Ich mache mir Notizen. | بكتب ملاحظات لنفسي.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Ampel | إشارة المرور | m: Gehen Sie geradeaus bis zur Ampel. | امشي على طول لحد الإشارة. (zur = zu der)
+das Yoga | اليوجا | Ich mache jeden Morgen Yoga. | بعمل يوجا كل يوم الصبح.
+joggen | يجري (رياضة) | m: Am Sonntag gehe ich joggen. | يوم الحد بروح أجري.
+die Süßigkeiten | الحلويات | m: Ich esse manchmal Süßigkeiten. | ساعات باكل حلويات.
+der Notruf | رقم الطوارئ (١١٢ في ألمانيا) | m: Notruf, Feuerwehr und Rettungsdienst. Wo ist der Notfall? | الطوارئ، المطافي والإسعاف. الحالة فين؟
+die Feuerwehr | المطافي | m: Ruf schnell die Feuerwehr! | كلّم المطافي بسرعة!
+der Rettungsdienst | الإسعاف | Der Rettungsdienst kommt sofort. | الإسعاف جاي حالًا.
+niemand | محدش | m: Zum Glück ist niemand verletzt. | الحمد لله محدش اتعوّر.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1312,7 +1356,16 @@ Besuchszeit: täglich 14–18 Uhr. Kinder unter 12 Jahren nur mit Erwachsenen. |
 | شباك | [[Können Sie bitte das Fenster aufmachen?]] | [[Ja, natürlich.]] |
 | مناديل | [[Ein Taschentuch, bitte!]] | [[Hier, bitte.]] |
 
-**افتكر:** طلب، مش سؤال معلومة: [[Gibt es hier Wasser?]] سؤال معلومة، و [[Ein Glas Wasser, bitte!]] طلب.`,
+**افتكر:** طلب، مش سؤال معلومة: [[Gibt es hier Wasser?]] سؤال معلومة، و [[Ein Glas Wasser, bitte!]] طلب.
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Notdienst | خدمة الطوارئ (صيدلية أو دكتور فاتح بالليل) | Welche Apotheke hat heute Notdienst? | أنهي صيدلية نبطشية النهارده؟
+~~~
+`,
           deep: {
             why: R`الصحة موضوع ثابت في امتحانات A1: مواعيد العيادات في Hören و Lesen، وطلبات في Sprechen Teil 3. والأجزاء التلاتة دي مع بعض ١٠ نقط في السمع والقراية و ٦ في الكلام. والتكرار على مواضيع مختلفة هو اللي بيخلّي الطريقة أوتوماتيك يوم الامتحان.`,
             how: R`Hören Teil 1: السؤال والاختيارات قبل الصوت، والتصحيح ([[nicht …]]، [[Nein, …]]) بيغيّر الإجابة. Lesen Teil 3: المكان ← الجملة ← ترجم اليافطة لجملة بـ [[man]]. Sprechen Teil 3: الحاجة + [[bitte]] أو [[Können Sie …?]]، والرد [[Ja, gern]].`,

@@ -196,6 +196,15 @@ das Wiedersehen | المقابلة تاني | Auf Wiedersehen, Herr Klein! | م�
 das Wiederhören | نسمع بعض تاني (في التليفون) | Auf Wiederhören, Frau Weber! | مع السلامة يا مدام ڤيبر! (في التليفون: لحد ما نسمع بعض تاني)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Mama | ماما | Gute Nacht, Mama! | تصبحي على خير يا ماما!
+grüßen | يسلّم على | m: Grüß deine Eltern von mir! | سلّملي على أهلك!
+~~~
+
 ## القاعدة ١: التحية حسب الوقت
 
 | الوقت | التحية | مع صحابك |
@@ -971,7 +980,19 @@ Ich verstehe nicht.
 f: Die Straße ist lang.
 Heute ist Mittwoch.
 f: Das Buch liegt auf dem Tisch.
-~~~`,
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Staat | الدولة | Deutschland ist ein großer Staat. | ألمانيا دولة كبيرة.
+die Kirche | الكنيسة | Die Kirche ist sehr alt. | الكنيسة قديمة جدًا.
+die Kirsche | الكريز | m: Ich esse gern Kirschen. | بحب آكل كريز.
+der Ofen | الفرن | Die Pizza ist im Ofen. | البيتزا في الفرن.
+~~~
+`,
           deep: {
             why: R`الألماني بيتكتب قريب من نطقه، فلو اتعلمت القواعد دي تقدر تقرا أي كلمة جديدة لوحدك، وتكتب اللي بتسمعه في الإملا. وفي الامتحان (Sprechen) الممتحن بيقيّم النطق، وفي الحياة الغلطات زي [[Kirche]]/[[Kirsche]] و [[Mitte]]/[[Miete]] بتغيّر المعنى. ومنهج الاندماج بيطلب: يقلّد أصوات اللغة، وينطق كلمات محفوظة بشكل مفهوم.`,
             how: R`قبل ما تقرا كلمة: (١) الحرف المتحرك طويل ولا قصير؟ (حرفين ساكنين بعده = قصير، و h أو حرف مكرر أو ie = طويل). (٢) فيه [[ei]]/[[ie]]/[[eu]]/[[au]]؟ (٣) [[ch]] بعد a/o/u/au = خ، وغير كده خفيفة. (٤) [[st]]/[[sp]] في الأول = شت/شب. (٥) الضغط على أول مقطع، إلا [[be-]]/[[ver-]]/[[ge-]] والكلمات الأجنبية.`,
@@ -1124,6 +1145,15 @@ der Geburtsort, die Geburtsorte | مكان الميلاد | Mein Geburtsort ist 
 wann | إمتى | Wann kommst du nach Berlin? | هتيجي برلين إمتى؟
 warum | ليه | Warum lernst du Deutsch? | بتتعلم ألماني ليه؟
 was für ein | إيه نوع… | Was für ein Film ist das? | ده فيلم من أنهي نوع؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die USA | أمريكا (جمع: aus den USA) | m: Mein Kollege kommt aus den USA. | زميلي من أمريكا.
+Französisch | الفرنساوي (اللغة) | m: Ich komme aus der Schweiz. Ich spreche Französisch und Deutsch. | أنا من سويسرا. بتكلم فرنساوي وألماني.
 ~~~
 
 ## القاعدة ١: الأفعال العادية
@@ -1404,6 +1434,14 @@ hundert | مية | Ich zähle bis hundert. | بعدّ لحد مية.
 
 ~~~words السؤال عن العدد
 wie viel | كام، بكام | Wie viel kostet das? | ده بكام؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+zählen | يعدّ | Ich zähle bis hundert. | بعدّ لحد مية.
 ~~~
 
 ## النطق

@@ -283,6 +283,16 @@ interessant | ممتع، يشد الاهتمام | Das Buch ist sehr interessant
 selten | نادرًا | Ich gehe selten ins Theater. | نادرًا لما بروح المسرح.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Gitarre | الجيتار | Spielst du Gitarre? | بتلعب جيتار؟
+die Band | الفرقة الموسيقية | m: Ich spiele Gitarre in einer Band. Wir üben jeden Freitag. | بلعب جيتار في فرقة. بنتمرن كل جمعة.
+das Theater | المسرح | Ich gehe selten ins Theater. | نادرًا لما بروح المسرح.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -541,6 +551,17 @@ der Garten, die Gärten | الجنينة | Wir haben einen kleinen Garten. | ع�
 der Wald, die Wälder | الغابة | Am Sonntag gehen wir in den Wald. | يوم الحد هنروح الغابة.
 der Zoo, die Zoos | جنينة الحيوانات | Im Zoo gibt es Elefanten. | في جنينة الحيوانات فيه فيلة.
 wissen | يعرف (معلومة) | Weißt du, wo der Zoo ist? | تعرف جنينة الحيوانات فين؟
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Affe | القرد | Der Affe sitzt auf dem Baum. | القرد قاعد على الشجرة.
+die Mütze | الطاقية | m: Im Winter trage ich eine Mütze. | في الشتا بلبس طاقية.
+das Zuhause | البيت (المكان اللي بتعيش فيه) | Die Katze sucht ein neues Zuhause. | القطة بتدوّر على بيت جديد.
+der Elefant | الفيل | Im Zoo gibt es Elefanten. | في جنينة الحيوانات فيه فيلة.
 ~~~
 
 ## قول بصوتك
@@ -879,6 +900,25 @@ das Foto, die Fotos | الصورة | Schau mal, ein Foto von meinem Hund! | بص
 der Text, die Texte | النص | Lesen Sie den Text. | اقرا النص.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Krimi | فيلم أو رواية بوليسي | m: Ich sehe gern Krimis. | بحب أتفرج على الأفلام البوليسي.
+der Ball | الكورة | Der Hund spielt mit dem Ball. | الكلب بيلعب بالكورة.
+die Komödie | الفيلم الكوميدي | Ich mag Filme, besonders Komödien. | بحب الأفلام، خصوصًا الكوميدي.
+trocken | ناشف | Heute bleibt es trocken. | النهارده الجو هيفضل ناشف (من غير مطر).
+sonnig | مشمس | m: Das Wetter soll sonnig sein, zwanzig Grad. | بيقولوا الجو هيبقى مشمس، عشرين درجة.
+nerven | يزهّق (يضايق) | m: Die Werbung nervt! | الإعلانات بتزهّق!
+die Geschichte | القصة (وكمان التاريخ) | m: Die Geschichte finde ich ein bisschen langweilig. | القصة بلاقيها مملة شوية.
+der Joghurt | الزبادي | m: Neu! Der Joghurt mit Erdbeeren. Nur neunundneunzig Cent! | جديد! الزبادي بالفراولة. بـ ٩٩ سنت بس!
+die Erdbeere | الفراولة | Ich esse gern Erdbeeren. | بحب آكل فراولة.
+der Tod | الموت | m: Der Film heißt „Tod am See“. | الفيلم اسمه «موت عند البحيرة».
+der Hörer | المستمع (في الراديو). والست: die Hörerin | Liebe Hörerinnen und Hörer, guten Morgen! | مستمعينا الأعزاء، صباح الخير!
+statt | بدل | m: Ich trinke Tee statt Kaffee. | بشرب شاي بدل القهوة.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1178,6 +1218,15 @@ wofür | لإيه، عشان إيه | Wofür brauchst du das Geld? | محتاج 
 für | لـ، عشان | Das Geschenk ist für dich. | الهدية دي ليك.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+bestätigen | يأكّد | m: Bestätigen Sie Ihre E-Mail-Adresse. | أكّد الإيميل بتاعك.
+die Taste | الزرار (في الكيبورد أو التليفون) | Drücken Sie die Taste eins. | دوس على زرار واحد.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -1404,6 +1453,24 @@ das Lokal, die Lokale | المطعم، القهوة | Wir treffen uns im Lokal a
 mitnehmen | ياخد معاه | Nimm bitte eine Jacke mit! | خد معاك جاكت لو سمحت!
 draußen | برّه | Im Sommer essen wir draußen. | في الصيف بناكل برّه.
 die Idee, die Ideen | الفكرة | Das ist eine gute Idee! | دي فكرة حلوة!
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Anfänger | المبتدئ | m: Gibt es auch eine gute App für Anfänger? | فيه كمان تطبيق كويس للمبتدئين؟
+verlassen | يسيب (يطلع من مكان) | Bitte verlassen Sie jetzt das Wasser. | لو سمحتم اطلعوا من المية دلوقتي.
+das Hallenbad | حمام سباحة مغطّى | m: Im Winter schwimme ich im Hallenbad. | في الشتا بعوم في حمام السباحة المغطّى.
+das Freibad | حمام سباحة في الهوا الطلق | Im Sommer gehen wir ins Freibad. | في الصيف بنروح حمام السباحة المكشوف.
+dienstags | كل تلات | m: Dienstags habe ich Kurs. | كل تلات عندي كورس.
+das Klavier | البيانو | Meine Tochter spielt Klavier. | بنتي بتلعب بيانو.
+nach Absprache | بالاتفاق (الميعاد نتفق عليه) | m: Die Termine sind nach Absprache. | المواعيد بالاتفاق.
+das Stadttheater | مسرح المدينة | m: Heute Abend gehen wir ins Stadttheater. | النهارده بالليل رايحين مسرح المدينة.
+das Musical | المسرحية الغنائية | Das Musical beginnt um acht. | المسرحية الغنائية بتبدأ الساعة ٨.
+die Lesung | القراية (كاتب بيقرا من كتابه قدام الناس) | Am Freitag gibt es eine Lesung. | يوم الجمعة فيه قراية لكاتب.
+leihen | يستلف (أو يسلّف) | m: Kann ich dein Fahrrad leihen? | ممكن أستلف عجلتك؟
 ~~~
 
 ## قول بصوتك

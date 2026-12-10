@@ -232,6 +232,15 @@ kriegen | ياخد (عامية) | Wann kriege ich mein Geld? | هاخد فلوس
 die Maschine, die Maschinen | المكنة | Die Maschine ist sehr laut. | المكنة صوتها عالي جدًا.
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Pflegehelfer | مساعد التمريض. والست: die Pflegehelferin | m: Ich arbeite als Pflegehelfer im Krankenhaus. | بشتغل مساعد تمريض في المستشفى.
+beruflich | في الشغل | m: Was machst du beruflich? | شغلك إيه؟
+~~~
+
 [[studieren]] للجامعة بس. والمدرسة أو الكورس: [[lernen]] ([[Ich lerne Deutsch]]، [[Mein Sohn geht zur Schule]]). وده فخ للمصريين لأن «بدرس» عندنا للاتنين.
 
 ## قول بصوتك
@@ -465,6 +474,18 @@ schwer | صعب، تقيل | Die Arbeit ist schwer. | الشغل صعب.
 leicht | سهل، خفيف | Die Aufgabe ist leicht. | المهمة سهلة.
 der Kollege, die Kollegen | الزميل | Meine Kollegen sind nett. | زمايلي لطاف.
 der Computer, die Computer | الكمبيوتر | Ich arbeite am Computer. | بشتغل على الكمبيوتر.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Frühschicht | وردية الصبح | m: Am Montag hat Karim Frühschicht. | يوم الإتنين كريم عنده وردية الصبح.
+die Spätschicht | الوردية المتأخرة (بعد الضهر) | Diese Woche habe ich Spätschicht. | الأسبوع ده عندي الوردية المتأخرة.
+die Nachtschicht | وردية الليل | m: Mein Bruder arbeitet in der Nachtschicht. | أخويا بيشتغل وردية الليل.
+anstrengend | مُتعب | m: Die Arbeit ist anstrengend. | الشغل مُتعب.
+zuständig | المسؤول عن حاجة | m: Wer ist hier zuständig? | مين المسؤول هنا؟
 ~~~
 
 [[die Stunde]] = ساعة كمدة ([[acht Stunden]])، و [[die Uhr]] = الساعة كوقت أو الجهاز ([[um acht Uhr]]). في العربي كلمة واحدة، وفي الألماني اتنين.
@@ -732,6 +753,22 @@ antworten | يجاوب، يرد | Bitte antworten Sie schnell. | لو سمحت �
 bitten | يطلب بأدب | Ich bitte Sie um Hilfe. | لو سمحت ساعدني. (حرفيًا: بطلب من حضرتك مساعدة)
 ~~~
 
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+das Lager | المخزن | m: Okay, mache ich. Wo ist das Lager? | ماشي، هعمل كده. المخزن فين؟
+der Papa | بابا | Kinder, seid bitte leise! Papa schläft. | يا ولاد، اسكتوا لو سمحتوا! بابا نايم.
+der Karton | الكرتونة | m: Hier. Und pass auf, die Kartons sind schwer! | اتفضل. وخلي بالك، الكراتين تقيلة!
+nass | مبلول | m: Vorsicht, der Boden ist nass! | حاسب، الأرض مبلولة!
+Stopp! | قِف! (بس!) | m: Stopp! Nicht weiter! | قِف! متكمّلش!
+anfassen | يلمس | m: Bitte nicht anfassen! | لو سمحت متلمسش!
+erreichen | يوصل لحد (بالتليفون)، أو يلحق | m: Sie erreichen mich unter der Nummer null eins fünf sieben. | تقدر توصلّي على رقم ٠١٥٧.
+die Stufe | السلمة (درجة السلم) | Achtung, Stufe! | خلي بالك، فيه سلمة!
+die Leitung | الخط (في التليفون) | Die Leitung ist leider besetzt. | الخط للأسف مشغول.
+~~~
+
 ## قول بصوتك
 
 ~~~speak
@@ -997,6 +1034,19 @@ unterschreiben | يمضي | Bitte unterschreiben Sie hier. | لو سمحت ام�
 
 ~~~words الدراسة
 das Studium | الدراسة في الجامعة | Nach dem Studium arbeite ich als Ärztin. | بعد الجامعة هشتغل دكتورة.
+~~~
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+der Mechaniker | الميكانيكي | m: Ich will als Mechaniker arbeiten. | عايز أشتغل ميكانيكي.
+bieten | يقدّم (يعرض) | Wir bieten gutes Geld und ein nettes Team. | بنقدّم فلوس كويسة وفريق لطيف.
+der Deutsche | الألماني (الراجل). والست: die Deutsche | Viele Deutsche fahren mit dem Rad. | ألمان كتير بيركبوا عجل.
+das Team | الفريق (في الشغل) | m: Ich arbeite gern im Team. | بحب الشغل في فريق.
+die Ausbildung | التدريب المهني (دراسة وشغل عشان تتعلم مهنة) | Ich mache eine Ausbildung als Koch. | بعمل تدريب مهني عشان أبقى طبّاخ.
+die Sekretärin | السكرتيرة | Die Sekretärin macht einen Termin. | السكرتيرة بتحجز ميعاد.
 ~~~
 
 [[unterschreiben]] **مش** بيتقسم ([[Ich unterschreibe]])، عكس [[ausfüllen]] (يملا) اللي بيتقسم ([[Ich fülle das Formular aus]]). والفرق في النطق: [[UNterschreiben]]؟ لأ، النبرة على [[schreiben]]، وده بيقولك إنه مش بيتقسم.
@@ -1475,7 +1525,19 @@ Arbeitest du gern im Team? || كارت Kollegen
 Was machst du nach der Arbeit? || كارت Feierabend
 ~~~
 
-نفس قاعدة الوحدة التالتة: سؤال بفعل (W-Frage أو الفعل الأول)، عن الموضوع، والإجابة جملة كاملة.`,
+نفس قاعدة الوحدة التالتة: سؤال بفعل (W-Frage أو الفعل الأول)، عن الموضوع، والإجابة جملة كاملة.
+
+## كلمات زيادة: من جمل الدرس
+
+الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
+
+~~~words من جمل الدرس
+die Krankmeldung | ورقة الإجازة المرضية من الدكتور | m: Ich bringe die Krankmeldung am Montag. | هجيب ورقة الإجازة المرضية يوم الإتنين.
+das Meeting | الاجتماع | Wir haben um zehn Uhr ein Meeting. | عندنا اجتماع الساعة ١٠.
+der Lebenslauf | السي في (السيرة الذاتية) | Bitte schicken Sie uns Ihren Lebenslauf. | لو سمحت ابعتلنا السي في بتاعك.
+die Schicht | الوردية | m: Meine Schicht beginnt um sechs. | ورديتي بتبدأ الساعة ٦.
+~~~
+`,
           deep: {
             why: R`Schreiben Teil 2 بـ ١٠ نقط من ١٥ في الكتابة، والاعتذار للشغل أو للكورس من أشهر مواقفه. و Hören Teil 3 رسايله كتير من شغل أو عيادة أو شركة. وفي الحياة: لو عيان ومبلّغتش صح في ألمانيا، دي مشكلة حقيقية في الشغل.`,
             how: R`Schreiben: تحية مناسبة ← النقط التلاتة بالترتيب، جملة أو اتنين لكل واحدة ← ختام واسمك. Hören: السؤال قبل الصوت، والتفصيلة في السمع التاني. Sprechen Teil 2: كلمة الكارت + الموضوع ← سؤال بفعل.`,
