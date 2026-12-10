@@ -9,7 +9,9 @@
 //   node tools/de/de.js cb start|status|collect   remakes every file with Chatterbox in a detached container (hours)
 //   node tools/de/de.js prune           lists mp3s no line uses any more (deletes them with --yes)
 //   node tools/de/de.js export [dir]    writes CSV/TXT/JSON/ZIP of every unique German audio clip for external TTS tools
+//                                       (--missing: only the clips that have no mp3 yet)
 //   node tools/de/de.js import <src>    imports external audio files (.mp3/.wav/.m4a/.zip) by hash or index into audio/de/
+//                                       (--manifest <export>/de-audio-all.json: the numbers come from that export, e.g. an export --missing)
 // tools/check.js uses collect() so a line without its audio fails `npm run check`.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
@@ -227,9 +229,9 @@ function toNormalizedMp3(srcPath, dstPath, useLocalFfmpeg) {
 }
 
 /** Imports externally generated German audio files from a folder or zip into audio/de/ (or audio/de/slow with --slow). */
-function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow = false } = {}) {
+function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow = false, manifest = null } = {}) {
   if (!srcInput || !fs.existsSync(srcInput)) {
-    console.error('Usage: node tools/de/de.js import <folder-or-zip> [--dry-run] [--reencode] [--slow]');
+    console.error('Usage: node tools/de/de.js import <folder-or-zip> [--dry-run] [--reencode] [--slow] [--manifest <export>/de-audio-all.json]');
     process.exit(1);
   }
   const exts = new Set(['.mp3', '.wav', '.m4a', '.aac', '.ogg', '.opus', '.flac', '.webm']);
@@ -246,7 +248,10 @@ function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow 
     scanDir = tmpUnzip;
   }
   try {
-    const manifestPath = path.join(EXPORT_DIR, 'de-audio-all.json');
+    // a file named by its number («0003.mp3») is the number in the export it was recorded from: a partial export
+    // (export --missing) numbers from 1 again, so its import must name that export's json, or 0003 lands on the full list's line 3
+    const manifestPath = manifest ? path.resolve(manifest) : path.join(EXPORT_DIR, 'de-audio-all.json');
+    if (manifest && !fs.existsSync(manifestPath)) { console.error('No manifest at ' + manifestPath); process.exit(1); }
     const byHash = new Map(), byNum = new Map();
     for (const l of all) byHash.set(path.basename(l.file, '.mp3').toLowerCase(), l);
     if (fs.existsSync(manifestPath)) {
@@ -267,6 +272,7 @@ function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow 
     const needConvert = [...matched.values()].filter(m => reencode || path.extname(m.src).toLowerCase() !== '.mp3').length;
     console.log(`Found ${found.length} audio files -> ${matched.size} matched of ${all.length} expected, ${all.length - matched.size} uncovered, ${unmatched.length} unmatched, ${invalid.length} empty/tiny`);
     if (unmatched.length) console.log('  Sample unmatched:', unmatched.slice(0, 5).map(p => path.basename(p)).join(', '));
+    if (dryRun) for (const [fname, { src, target }] of [...matched].slice(0, 5)) console.log(`  ${path.basename(src)} -> ${fname}  ${target.text}`);
     if (dryRun || !matched.size) return;
 
     const outDir = slow ? path.join(AUDIO, 'slow') : AUDIO;
@@ -409,14 +415,17 @@ if (require.main === module) {
     console.log(`${n} files went back to Piper`);
   }
   if (cmd === 'export') {
-    const outDir = process.argv[3] ? path.resolve(process.argv[3]) : EXPORT_DIR;
-    exportAudioList(all, outDir);
+    // --missing: only the lines that have no mp3 yet (new cards or lines waiting for the owner's recordings)
+    const dirArg = process.argv.slice(3).find(a => !a.startsWith('--')), onlyMissing = process.argv.includes('--missing');
+    const outDir = dirArg ? path.resolve(dirArg) : EXPORT_DIR;
+    exportAudioList(onlyMissing ? all.filter(l => !fs.existsSync(path.join(ROOT, l.file))) : all, outDir);
   }
   if (cmd === 'import') {
     importAudioDir(all, process.argv[3], {
       dryRun: process.argv.includes('--dry-run'),
       reencode: process.argv.includes('--reencode'),
       slow: process.argv.includes('--slow'),
+      manifest: process.argv.includes('--manifest') ? process.argv[process.argv.indexOf('--manifest') + 1] : null,
     });
   }
   if (cmd === 'prune') {
