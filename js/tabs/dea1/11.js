@@ -282,17 +282,17 @@ Omar: Ja, das ist eine gute Idee. So machen wir das! Danke! || آه، فكرة �
 ## الكلمات
 
 ~~~words du و Sie والحلول
-duzen | يقول لحد «إنت» (du) | Wollen wir uns duzen?
-siezen | يقول لحد «حضرتك» (Sie) | Beim Arzt siezen wir uns.
-der Vorname, die Vornamen | الاسم الأول | Mein Vorname ist Fatma.
-der Nachname, die Nachnamen | اسم العيلة | Wie ist Ihr Nachname?
-der Chef, die Chefs | المدير | Zum Chef sage ich Sie.
-normal | عادي | Das ist bei uns normal.
-anders | مختلف | Bei uns ist das anders.
-die Lösung, die Lösungen | الحل | Das ist eine gute Lösung.
-einverstanden | موافق | Ich bin einverstanden.
-freihaben | عنده أجازة (من الشغل) | Am Samstag habe ich frei.
-beide | الاتنين | Wir möchten beide freihaben.
+duzen | يقول لحد «إنت» (du) | Wollen wir uns duzen? | نقول لبعض «إنت»؟ (يعني نشيل الرسميات)
+siezen | يقول لحد «حضرتك» (Sie) | Beim Arzt siezen wir uns. | عند الدكتور بنقول لبعض «حضرتك».
+der Vorname, die Vornamen | الاسم الأول | Mein Vorname ist Fatma. | اسمي الأول فاطمة.
+der Nachname, die Nachnamen | اسم العيلة | Wie ist Ihr Nachname? | اسم عيلتك إيه؟ (رسمي)
+der Chef, die Chefs | المدير | Zum Chef sage ich Sie. | للمدير بقول «حضرتك».
+normal | عادي | Das ist bei uns normal. | ده عادي عندنا.
+anders | مختلف | Bei uns ist das anders. | عندنا الموضوع مختلف.
+die Lösung, die Lösungen | الحل | Das ist eine gute Lösung. | ده حل كويس.
+einverstanden | موافق | Ich bin einverstanden. | أنا موافق.
+freihaben | عنده أجازة (من الشغل) | Am Samstag habe ich frei. | يوم السبت أنا إجازة.
+beide | الاتنين | Wir möchten beide freihaben. | إحنا الاتنين عايزين ناخد إجازة.
 ~~~
 
 ## قول بصوتك
@@ -575,17 +575,17 @@ Fatma: Danke, aber meine Tochter spricht sehr gut Deutsch. || شكرًا، بس 
 ## الكلمات
 
 ~~~words الكورس والمساعدة
-korrigieren | يصحّح | Können Sie mich bitte korrigieren?
-der Fehler, die Fehler | الغلطة | Ich mache noch viele Fehler.
-die Übung, die Übungen | التمرين | Machen Sie bitte Übung fünf.
-üben | يتمرّن | Ich übe jeden Tag zehn Minuten.
-der Tipp, die Tipps | النصيحة | Haben Sie einen Tipp für mich?
-der Unterricht | الحصة، الدراسة | Der Unterricht beginnt um neun.
-ausfallen | يتلغي | Am Montag fällt der Kurs aus.
-der Raum, die Räume | الأوضة، القاعة | Der Kurs ist in Raum 204.
-das Ergebnis, die Ergebnisse | النتيجة | Das Ergebnis kommt per Post.
-übersetzen | يترجم | Meine Tochter übersetzt für mich.
-der Dolmetscher, die Dolmetscher | المترجم (كلام) | Brauchen Sie einen Dolmetscher?
+korrigieren | يصحّح | Können Sie mich bitte korrigieren? | ممكن حضرتك تصحّحلي لو سمحت؟
+der Fehler, die Fehler | الغلطة | Ich mache noch viele Fehler. | لسه بغلط كتير. (حرفيًا: بعمل غلطات كتير)
+die Übung, die Übungen | التمرين | Machen Sie bitte Übung fünf. | لو سمحت حل تمرين ٥.
+üben | يتمرّن | Ich übe jeden Tag zehn Minuten. | بتمرّن كل يوم عشر دقايق.
+der Tipp, die Tipps | النصيحة | Haben Sie einen Tipp für mich? | عندك نصيحة ليا؟
+der Unterricht | الحصة، الدراسة | Der Unterricht beginnt um neun. | الحصة بتبدأ الساعة تسعة.
+ausfallen | يتلغي | Am Montag fällt der Kurs aus. | يوم الإتنين الكورس اتلغى.
+der Raum, die Räume | الأوضة، القاعة | Der Kurs ist in Raum 204. | الكورس في قاعة ٢٠٤.
+das Ergebnis, die Ergebnisse | النتيجة | Das Ergebnis kommt per Post. | النتيجة هتيجي بالبوستة.
+übersetzen | يترجم | Meine Tochter übersetzt für mich. | بنتي بتترجملي.
+der Dolmetscher, die Dolmetscher | المترجم (كلام) | Brauchen Sie einen Dolmetscher? | محتاج مترجم؟ (رسمي)
 ~~~
 
 ## قول بصوتك
@@ -832,16 +832,16 @@ Das Verb, das Verb, auf Platz Nummer zwei! || الفعل، الفعل، في ا�
 ## الكلمات
 
 ~~~words طرق التعلّم
-das Wörterbuch, die Wörterbücher | القاموس | Ich schreibe das Wort in mein Wörterbuch.
-die Karte, die Karten | الكارت | Ich lerne mit Karten.
-abschreiben | ينقل (من نص) | Schreiben Sie den Text ab.
-vergleichen | يقارن | Vergleichen Sie die Sätze.
-markieren | يعلّم على | Markieren Sie die Verben.
-die Regel, die Regeln | القاعدة | Die Regel ist nicht schwer.
-das Beispiel, die Beispiele | المثال | Haben Sie noch ein Beispiel?
-der Satz, die Sätze | الجملة | Schreiben Sie fünf Sätze.
-die Lücke, die Lücken | الفراغ (في تمرين) | Ergänzen Sie die Lücken.
-auswendig lernen | يحفظ (صم) | Ich lerne den Satz auswendig.
+das Wörterbuch, die Wörterbücher | القاموس | Ich schreibe das Wort in mein Wörterbuch. | بكتب الكلمة في القاموس بتاعي.
+die Karte, die Karten | الكارت | Ich lerne mit Karten. | بذاكر بكروت.
+abschreiben | ينقل (من نص) | Schreiben Sie den Text ab. | انقل النص.
+vergleichen | يقارن | Vergleichen Sie die Sätze. | قارن الجمل.
+markieren | يعلّم على | Markieren Sie die Verben. | علّم على الأفعال.
+die Regel, die Regeln | القاعدة | Die Regel ist nicht schwer. | القاعدة مش صعبة.
+das Beispiel, die Beispiele | المثال | Haben Sie noch ein Beispiel? | عندك مثال تاني؟
+der Satz, die Sätze | الجملة | Schreiben Sie fünf Sätze. | اكتب خمس جمل.
+die Lücke, die Lücken | الفراغ (في تمرين) | Ergänzen Sie die Lücken. | املا الفراغات.
+auswendig lernen | يحفظ (صم) | Ich lerne den Satz auswendig. | بحفظ الجملة.
 ~~~
 
 ## قول بصوتك
@@ -1090,15 +1090,15 @@ Das macht sie sehr gern. || ده بتحب تعمله جدًا.
 ## الكلمات
 
 ~~~words السمع والقراية
-erwarten | يتوقع | Was erwarten Sie im Text?
-das Wichtigste | أهم حاجة | Ich verstehe das Wichtigste.
-die Zahl, die Zahlen | الرقم | Hören Sie die Zahlen.
-der Hörtext, die Hörtexte | نص السمع | Ich höre jeden Tag einen Hörtext.
-der Untertitel, die Untertitel | الترجمة (تحت الفيديو) | Ich sehe den Film mit Untertiteln.
-die Überschrift, die Überschriften | العنوان (فوق النص) | Lesen Sie zuerst die Überschrift.
-die Anzeige, die Anzeigen | الإعلان (بيع أو شغل) | Ich lese die Anzeigen in der Zeitung.
-der Aushang, die Aushänge | الإعلان على الحيطة | Der Aushang hängt an der Tür.
-zuerst | الأول | Zuerst höre ich, dann lese ich.
+erwarten | يتوقع | Was erwarten Sie im Text? | حضرتك متوقع إيه في النص؟
+das Wichtigste | أهم حاجة | Ich verstehe das Wichtigste. | فاهم أهم حاجة.
+die Zahl, die Zahlen | الرقم | Hören Sie die Zahlen. | اسمع الأرقام.
+der Hörtext, die Hörtexte | نص السمع | Ich höre jeden Tag einen Hörtext. | بسمع نص كل يوم.
+der Untertitel, die Untertitel | الترجمة (تحت الفيديو) | Ich sehe den Film mit Untertiteln. | بتفرج على الفيلم بالترجمة.
+die Überschrift, die Überschriften | العنوان (فوق النص) | Lesen Sie zuerst die Überschrift. | اقرا العنوان الأول.
+die Anzeige, die Anzeigen | الإعلان (بيع أو شغل) | Ich lese die Anzeigen in der Zeitung. | بقرا الإعلانات في الجرنال.
+der Aushang, die Aushänge | الإعلان على الحيطة | Der Aushang hängt an der Tür. | الإعلان متعلّق على الباب.
+zuerst | الأول | Zuerst höre ich, dann lese ich. | الأول بسمع، وبعدين بقرا.
 ~~~
 
 ## قول بصوتك
@@ -1315,14 +1315,14 @@ Sorry, Information bitte: Bus Nummer zehn? || معلش، استعلامات لو
 ## الكلمات
 
 ~~~words الوساطة والتواصل
-die Situation, die Situationen | الموقف | In dieser Situation helfe ich dir.
-das Gespräch, die Gespräche | الحوار، المحادثة | Das Gespräch war sehr nett.
-übersetzen | يترجم | Kannst du das kurz übersetzen?
-die Lösung, die Lösungen | الحل | Wir finden zusammen eine Lösung.
-herzlich willkommen | أهلًا وسهلًا | Herzlich willkommen in Deutschland!
-froh | فرحان، مبسوط | Die Musik macht mich froh.
-traurig | حزين | Das Buch ist ein bisschen traurig.
-spannend | مشوّق | Der Film ist sehr spannend.
+die Situation, die Situationen | الموقف | In dieser Situation helfe ich dir. | في الموقف ده هساعدك.
+das Gespräch, die Gespräche | الحوار، المحادثة | Das Gespräch war sehr nett. | الكلام كان لطيف جدًا.
+übersetzen | يترجم | Kannst du das kurz übersetzen? | ممكن تترجم ده بسرعة؟
+die Lösung, die Lösungen | الحل | Wir finden zusammen eine Lösung. | هنلاقي حل مع بعض.
+herzlich willkommen | أهلًا وسهلًا | Herzlich willkommen in Deutschland! | أهلًا وسهلًا بيك في ألمانيا!
+froh | فرحان، مبسوط | Die Musik macht mich froh. | المزيكا بتبسطني. (حرفيًا: المزيكا بتخليني فرحان)
+traurig | حزين | Das Buch ist ein bisschen traurig. | الكتاب حزين شوية.
+spannend | مشوّق | Der Film ist sehr spannend. | الفيلم مشوّق جدًا.
 ~~~
 
 ## قول بصوتك
@@ -1508,19 +1508,19 @@ Wie lange lernst du schon Deutsch? Seit sechs Monaten. || كارت Kurs
 ## الكلمات
 
 ~~~words الامتحان والكورس
-die Sprechzeit, die Sprechzeiten | مواعيد المكتب | Die Sprechzeiten sind von neun bis eins.
-das Schwarze Brett | لوحة الإعلانات | Der Aushang hängt am Schwarzen Brett.
-kostenlos | ببلاش | Der Lerntreff ist kostenlos.
-stören | يزعج | Bitte nicht stören!
-die Lehrerin, die Lehrerinnen | المدرّسة | Unsere Lehrerin heißt Frau Krüger.
-die Hausaufgabe, die Hausaufgaben | الواجب | Ich mache die Hausaufgaben am Abend.
-bar | كاش | Ich bezahle bar.
-der Vormittag, die Vormittage | قبل الضهر | Ich lerne am Vormittag.
-das Schild, die Schilder | اليافطة | Lesen Sie das Schild an der Tür.
-die Aussage, die Aussagen | الجملة اللي بتقول عليها صح ولا غلط | Ist die Aussage richtig oder falsch?
-das Thema, die Themen | الموضوع | Das Thema ist Deutsch lernen.
-passend | مناسب | Wählen Sie die passende Antwort.
-sich vorstellen | يعرّف نفسه | Bitte stellen Sie sich vor.
+die Sprechzeit, die Sprechzeiten | مواعيد المكتب | Die Sprechzeiten sind von neun bis eins. | مواعيد المكتب من تسعة لواحدة.
+das Schwarze Brett | لوحة الإعلانات | Der Aushang hängt am Schwarzen Brett. | الإعلان متعلّق على لوحة الإعلانات.
+kostenlos | ببلاش | Der Lerntreff ist kostenlos. | مجموعة المذاكرة ببلاش.
+stören | يزعج | Bitte nicht stören! | ممنوع الإزعاج! (يافطة على الباب)
+die Lehrerin, die Lehrerinnen | المدرّسة | Unsere Lehrerin heißt Frau Krüger. | المدرّسة بتاعتنا اسمها مدام كروجر.
+die Hausaufgabe, die Hausaufgaben | الواجب | Ich mache die Hausaufgaben am Abend. | بعمل الواجب بالليل.
+bar | كاش | Ich bezahle bar. | هدفع كاش.
+der Vormittag, die Vormittage | قبل الضهر | Ich lerne am Vormittag. | بذاكر قبل الضهر.
+das Schild, die Schilder | اليافطة | Lesen Sie das Schild an der Tür. | اقرا اليافطة اللي على الباب.
+die Aussage, die Aussagen | الجملة اللي بتقول عليها صح ولا غلط | Ist die Aussage richtig oder falsch? | الجملة دي صح ولا غلط؟
+das Thema, die Themen | الموضوع | Das Thema ist Deutsch lernen. | الموضوع: تعلّم الألماني.
+passend | مناسب | Wählen Sie die passende Antwort. | اختار الإجابة المناسبة.
+sich vorstellen | يعرّف نفسه | Bitte stellen Sie sich vor. | لو سمحت عرّف نفسك. (رسمي)
 ~~~
 
 ## قول بصوتك

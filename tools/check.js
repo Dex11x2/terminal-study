@@ -164,6 +164,19 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
 // language tabs: every spoken German line (~~~de, ~~~words, ~~~dictate, ~~~speak, the sound of ~~~hear) needs its mp3 (node tools/de/de.js audio)
 for (const l of require('./de/de.js').sounded())
   if (!fs.existsSync(path.join(ROOT, l.file))) err(`${l.at}`, `مفيش صوت للسطر «${l.text}» (${l.file}): شغّل node tools/de/de.js audio`);
+// ~~~words: word | meaning | example | the example's translation (the reader reads the example and has to understand it)
+for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
+  const d = path.join(ROOT, 'js', 'tabs', dir);
+  if (!fs.statSync(d).isDirectory()) continue;
+  for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) {
+    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let inW = false;
+    L.forEach((l, i) => {
+      if (/^~~~words/.test(l)) { inW = true; return; }
+      if (inW && /^~~~\s*$/.test(l)) { inW = false; return; }
+      if (inW && l.trim() && l.split(' | ').length < 4) err(`js/tabs/${dir}/${f}:${i + 1}`, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
+    });
+  }
+}
 CMP.forEach((r, i) => { if (r.length !== 4) err(`CMP صف ${i + 1}`, 'لازم ٤ خانات: المهمة و bash و PowerShell و CMD'); });
 MISSIONS.forEach((m, i) => { if (!m.t || !m.d || !m.s) err(`تحدي ${i + 1}`, 'ناقصه t أو d أو s'); });
 

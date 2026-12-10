@@ -252,35 +252,35 @@ Lea: Gute Idee. Bis Dienstag! || فكرة حلوة. نتقابل الثلاث!
 ## الكلمات
 
 ~~~words الهوايات
-das Hobby, die Hobbys | الهواية | Mein Hobby ist Lesen.
-die Freizeit | وقت الفراغ | In der Freizeit lese ich viel.
-der Sport | الرياضة | Machst du Sport?
-der Fußball | كورة القدم | Ich spiele gern Fußball.
-spielen | يلعب | Spielst du Gitarre?
-schwimmen | يعوم | Ich gehe am Samstag schwimmen.
-das Schwimmbad, die Schwimmbäder | حمّام السباحة | Das Schwimmbad ist am Montag zu.
-tanzen | يرقص | Lea tanzt sehr gern.
-wandern | يتمشى مسافة طويلة في الطبيعة | Am Sonntag wandern wir.
-Rad fahren | يركب عجلة | Fährst du gern Rad?
-der Verein, die Vereine | النادي | Er spielt in einem Verein.
-Lieblings- | المفضّل | Was ist dein Lieblingsessen?
-die Lust | الرغبة، النفس في حاجة | Hast du Lust auf Kino?
+das Hobby, die Hobbys | الهواية | Mein Hobby ist Lesen. | هوايتي القراية.
+die Freizeit | وقت الفراغ | In der Freizeit lese ich viel. | في وقت فراغي بقرا كتير.
+der Sport | الرياضة | Machst du Sport? | بتعمل رياضة؟
+der Fußball | كورة القدم | Ich spiele gern Fußball. | بحب ألعب كورة.
+spielen | يلعب | Spielst du Gitarre? | بتعزف جيتار؟ (spielen: يلعب، ومع آلة مزيكا يعزف)
+schwimmen | يعوم | Ich gehe am Samstag schwimmen. | يوم السبت هروح أعوم.
+das Schwimmbad, die Schwimmbäder | حمّام السباحة | Das Schwimmbad ist am Montag zu. | حمّام السباحة مقفول يوم الإتنين.
+tanzen | يرقص | Lea tanzt sehr gern. | ليا بتحب الرقص جدًا.
+wandern | يتمشى مسافة طويلة في الطبيعة | Am Sonntag wandern wir. | يوم الحد هنتمشى في الطبيعة.
+Rad fahren | يركب عجلة | Fährst du gern Rad? | بتحب تركب عجلة؟
+der Verein, die Vereine | النادي | Er spielt in einem Verein. | هو بيلعب في نادي.
+Lieblings- | المفضّل | Was ist dein Lieblingsessen? | أكلتك المفضلة إيه؟
+die Lust | الرغبة، النفس في حاجة | Hast du Lust auf Kino? | نفسك تروح السينما؟ (حرفيًا: عندك رغبة في سينما؟)
 ~~~
 
 ## كلمات زيادة
 
 ~~~words الفراغ
-singen | يغني | Sie singt sehr schön.
-malen | يرسم (بالألوان) | Meine Tochter malt gern.
-fotografieren | يصوّر | Ich fotografiere gern Blumen.
-die Musik | المزيكا | Ich höre gern Musik.
-das Konzert, die Konzerte | الحفلة (مزيكا) | Das Konzert beginnt um acht.
-grillen | يشوي (برّه) | Im Sommer grillen wir im Garten.
-laufen | يجري | Ich laufe jeden Morgen.
-kennenlernen | يتعرّف على | Im Verein lerne ich viele Leute kennen.
-langweilig | ممل | Der Film ist langweilig.
-interessant | ممتع، يشد الاهتمام | Das Buch ist sehr interessant.
-selten | نادرًا | Ich gehe selten ins Theater.
+singen | يغني | Sie singt sehr schön. | صوتها حلو جدًا وهي بتغني.
+malen | يرسم (بالألوان) | Meine Tochter malt gern. | بنتي بتحب ترسم.
+fotografieren | يصوّر | Ich fotografiere gern Blumen. | بحب أصوّر ورد.
+die Musik | المزيكا | Ich höre gern Musik. | بحب أسمع مزيكا.
+das Konzert, die Konzerte | الحفلة (مزيكا) | Das Konzert beginnt um acht. | الحفلة بتبدأ الساعة تمانية.
+grillen | يشوي (برّه) | Im Sommer grillen wir im Garten. | في الصيف بنشوي في الجنينة.
+laufen | يجري | Ich laufe jeden Morgen. | بجري كل يوم الصبح.
+kennenlernen | يتعرّف على | Im Verein lerne ich viele Leute kennen. | في النادي بتعرّف على ناس كتير.
+langweilig | ممل | Der Film ist langweilig. | الفيلم ممل.
+interessant | ممتع، يشد الاهتمام | Das Buch ist sehr interessant. | الكتاب ممتع جدًا.
+selten | نادرًا | Ich gehe selten ins Theater. | نادرًا لما بروح المسرح.
 ~~~
 
 ## قول بصوتك
@@ -520,27 +520,27 @@ Weißt du, wo hier ein Tierarzt ist? || تعرف فين هنا دكتور بيط
 ## الكلمات
 
 ~~~words الحيوانات
-das Tier, die Tiere | الحيوان | Ich mag Tiere.
-das Haustier, die Haustiere | الحيوان الأليف (في البيت) | Hast du ein Haustier?
-der Hund, die Hunde | الكلب | Unser Hund heißt Bello.
-die Katze, die Katzen | القطة | Die Katze schläft auf dem Sofa.
-der Vogel, die Vögel | العصفورة، الطير | Im Garten singen die Vögel.
-das Pferd, die Pferde | الحصان | Das Pferd ist sehr groß.
-die Kuh, die Kühe | البقرة | Die Kuh gibt Milch.
-füttern | يأكّل (حيوان) | Kannst du die Katze füttern?
-der Tierarzt, die Tierärzte | الدكتور البيطري | Der Hund muss zum Tierarzt.
-die Angst | الخوف | Ich habe Angst vor Hunden.
+das Tier, die Tiere | الحيوان | Ich mag Tiere. | بحب الحيوانات.
+das Haustier, die Haustiere | الحيوان الأليف (في البيت) | Hast du ein Haustier? | عندك حيوان أليف؟
+der Hund, die Hunde | الكلب | Unser Hund heißt Bello. | كلبنا اسمه بيلّو.
+die Katze, die Katzen | القطة | Die Katze schläft auf dem Sofa. | القطة نايمة على الكنبة.
+der Vogel, die Vögel | العصفورة، الطير | Im Garten singen die Vögel. | العصافير بتغني في الجنينة.
+das Pferd, die Pferde | الحصان | Das Pferd ist sehr groß. | الحصان كبير جدًا.
+die Kuh, die Kühe | البقرة | Die Kuh gibt Milch. | البقرة بتدّي لبن.
+füttern | يأكّل (حيوان) | Kannst du die Katze füttern? | ممكن تأكّل القطة؟
+der Tierarzt, die Tierärzte | الدكتور البيطري | Der Hund muss zum Tierarzt. | الكلب لازم يروح للدكتور البيطري.
+die Angst | الخوف | Ich habe Angst vor Hunden. | بخاف من الكلاب. (حرفيًا: عندي خوف من الكلاب)
 ~~~
 
 ~~~words النباتات
-die Pflanze, die Pflanzen | النبات، الزرع | Die Pflanze braucht Licht.
-die Blume, die Blumen | الوردة | Ich kaufe Blumen für meine Mutter.
-der Baum, die Bäume | الشجرة | Vor dem Haus steht ein Baum.
-gießen | يسقي (زرع) | Gieß bitte die Blumen!
-der Garten, die Gärten | الجنينة | Wir haben einen kleinen Garten.
-der Wald, die Wälder | الغابة | Am Sonntag gehen wir in den Wald.
-der Zoo, die Zoos | جنينة الحيوانات | Im Zoo gibt es Elefanten.
-wissen | يعرف (معلومة) | Weißt du, wo der Zoo ist?
+die Pflanze, die Pflanzen | النبات، الزرع | Die Pflanze braucht Licht. | الزرعة محتاجة نور.
+die Blume, die Blumen | الوردة | Ich kaufe Blumen für meine Mutter. | هشتري ورد لماما.
+der Baum, die Bäume | الشجرة | Vor dem Haus steht ein Baum. | قدام البيت فيه شجرة.
+gießen | يسقي (زرع) | Gieß bitte die Blumen! | اسقي الورد لو سمحت!
+der Garten, die Gärten | الجنينة | Wir haben einen kleinen Garten. | عندنا جنينة صغيرة.
+der Wald, die Wälder | الغابة | Am Sonntag gehen wir in den Wald. | يوم الحد هنروح الغابة.
+der Zoo, die Zoos | جنينة الحيوانات | Im Zoo gibt es Elefanten. | في جنينة الحيوانات فيه فيلة.
+wissen | يعرف (معلومة) | Weißt du, wo der Zoo ist? | تعرف جنينة الحيوانات فين؟
 ~~~
 
 ## قول بصوتك
@@ -856,27 +856,27 @@ Ein Junge bringt den Ball zurück. Lina sagt: „Danke!“ || (٤) ولد بير
 ## الكلمات
 
 ~~~words التلفزيون والراديو
-das Fernsehen | التلفزيون (البرامج) | Was kommt heute im Fernsehen?
-der Fernseher, die Fernseher | التلفزيون (الجهاز) | Der Fernseher ist kaputt.
-fernsehen | يتفرّج على التلفزيون | Am Abend sehe ich fern.
-das Radio, die Radios | الراديو | Ich höre im Auto Radio.
-die Nachrichten | الأخبار | Um acht kommen die Nachrichten.
-der Film, die Filme | الفيلم | Der Film beginnt um Viertel nach acht.
-die Serie, die Serien | المسلسل | Ich sehe gern Serien.
-die Sendung, die Sendungen | البرنامج | Die Sendung ist sehr interessant.
-das Programm, die Programme | جدول البرامج، القناة | Was kommt im anderen Programm?
-die Werbung | الإعلانات | Die Werbung ist zu lang.
+das Fernsehen | التلفزيون (البرامج) | Was kommt heute im Fernsehen? | إيه اللي جاي في التلفزيون النهارده؟
+der Fernseher, die Fernseher | التلفزيون (الجهاز) | Der Fernseher ist kaputt. | التلفزيون بايظ.
+fernsehen | يتفرّج على التلفزيون | Am Abend sehe ich fern. | بالليل بتفرّج على التلفزيون.
+das Radio, die Radios | الراديو | Ich höre im Auto Radio. | في العربية بسمع راديو.
+die Nachrichten | الأخبار | Um acht kommen die Nachrichten. | الساعة تمانية الأخبار.
+der Film, die Filme | الفيلم | Der Film beginnt um Viertel nach acht. | الفيلم بيبدأ الساعة تمانية وربع.
+die Serie, die Serien | المسلسل | Ich sehe gern Serien. | بحب أتفرّج على مسلسلات.
+die Sendung, die Sendungen | البرنامج | Die Sendung ist sehr interessant. | البرنامج ممتع جدًا.
+das Programm, die Programme | جدول البرامج، القناة | Was kommt im anderen Programm? | إيه اللي جاي على القناة التانية؟
+die Werbung | الإعلانات | Die Werbung ist zu lang. | الإعلانات طويلة أوي.
 ~~~
 
 ~~~words القراية
-die Zeitung, die Zeitungen | الجرنال | Ich lese jeden Morgen die Zeitung.
-die Zeitschrift, die Zeitschriften | المجلة | Im Wartezimmer liegen Zeitschriften.
-das Buch, die Bücher | الكتاب | Was für ein Buch liest du?
-lesen | يقرا | Er liest gerade einen Krimi.
-die Bibliothek, die Bibliotheken | المكتبة (بتستلف منها) | Die Bibliothek ist am Sonntag zu.
-gerade | دلوقتي، حالًا | Ich habe gerade keine Zeit.
-das Foto, die Fotos | الصورة | Schau mal, ein Foto von meinem Hund!
-der Text, die Texte | النص | Lesen Sie den Text.
+die Zeitung, die Zeitungen | الجرنال | Ich lese jeden Morgen die Zeitung. | بقرا الجرنال كل يوم الصبح.
+die Zeitschrift, die Zeitschriften | المجلة | Im Wartezimmer liegen Zeitschriften. | في أوضة الانتظار فيه مجلات.
+das Buch, die Bücher | الكتاب | Was für ein Buch liest du? | بتقرا كتاب إيه؟ (حرفيًا: كتاب من أنهي نوع؟)
+lesen | يقرا | Er liest gerade einen Krimi. | هو بيقرا رواية بوليسية دلوقتي.
+die Bibliothek, die Bibliotheken | المكتبة (بتستلف منها) | Die Bibliothek ist am Sonntag zu. | المكتبة مقفولة يوم الحد.
+gerade | دلوقتي، حالًا | Ich habe gerade keine Zeit. | معنديش وقت دلوقتي.
+das Foto, die Fotos | الصورة | Schau mal, ein Foto von meinem Hund! | بص، صورة لكلبي!
+der Text, die Texte | النص | Lesen Sie den Text. | اقرا النص.
 ~~~
 
 ## قول بصوتك
@@ -1154,28 +1154,28 @@ Wofür ist dieser Knopf? Für das Licht. || الزرار ده بتاع إيه؟ 
 ## الكلمات
 
 ~~~words الإنترنت
-das Internet | الإنترنت | Ich suche die Adresse im Internet.
-suchen | يدوّر على | Ich suche einen Kinderarzt.
-klicken | يدوس (بالماوس) | Klicken Sie auf „Weiter“.
-die Webseite, die Webseiten | الموقع، صفحة النت | Die Öffnungszeiten stehen auf der Webseite.
-das Passwort, die Passwörter | كلمة السر | Ich habe mein Passwort vergessen.
-die E-Mail, die E-Mails | الإيميل | Ich schreibe dir eine E-Mail.
-bestellen | يطلب (أوردر) | Ich bestelle die Schuhe online.
-benutzen | يستخدم | Darf ich deinen Computer benutzen?
-öffnen | يفتح | Öffnen Sie die E-Mail.
-schließen | يقفل | Schließen Sie das Fenster.
-wählen | يختار، يطلب رقم | Wählen Sie die Eins.
+das Internet | الإنترنت | Ich suche die Adresse im Internet. | بدوّر على العنوان على النت.
+suchen | يدوّر على | Ich suche einen Kinderarzt. | بدوّر على دكتور أطفال.
+klicken | يدوس (بالماوس) | Klicken Sie auf „Weiter“. | دوس على «اللي بعده».
+die Webseite, die Webseiten | الموقع، صفحة النت | Die Öffnungszeiten stehen auf der Webseite. | مواعيد الفتح مكتوبة على الموقع.
+das Passwort, die Passwörter | كلمة السر | Ich habe mein Passwort vergessen. | نسيت كلمة السر بتاعتي.
+die E-Mail, die E-Mails | الإيميل | Ich schreibe dir eine E-Mail. | هكتبلك إيميل.
+bestellen | يطلب (أوردر) | Ich bestelle die Schuhe online. | هطلب الجزمة أونلاين.
+benutzen | يستخدم | Darf ich deinen Computer benutzen? | ممكن أستخدم الكمبيوتر بتاعك؟
+öffnen | يفتح | Öffnen Sie die E-Mail. | افتح الإيميل.
+schließen | يقفل | Schließen Sie das Fenster. | اقفل الشباك.
+wählen | يختار، يطلب رقم | Wählen Sie die Eins. | اختار رقم واحد. (زي رسالة خدمة العملاء)
 ~~~
 
 ~~~words تسأل وتدوّر
-zufrieden | مبسوط من، راضي | Bist du mit deiner Bank zufrieden?
-ungefähr | تقريبًا | Das kostet ungefähr zwanzig Euro.
-die Öffnungszeiten | مواعيد الفتح | Wie sind die Öffnungszeiten?
-die Postleitzahl, die Postleitzahlen | الرقم البريدي | Wie ist Ihre Postleitzahl?
-haltbar | بيعيش، صالح | Die Milch ist bis Freitag haltbar.
-zurück | راجع، رجوع | Ich bin um fünf zurück.
-wofür | لإيه، عشان إيه | Wofür brauchst du das Geld?
-für | لـ، عشان | Das Geschenk ist für dich.
+zufrieden | مبسوط من، راضي | Bist du mit deiner Bank zufrieden? | إنت مبسوط من البنك بتاعك؟
+ungefähr | تقريبًا | Das kostet ungefähr zwanzig Euro. | ده بحوالي عشرين يورو.
+die Öffnungszeiten | مواعيد الفتح | Wie sind die Öffnungszeiten? | مواعيد الفتح إيه؟
+die Postleitzahl, die Postleitzahlen | الرقم البريدي | Wie ist Ihre Postleitzahl? | الرقم البريدي بتاعك كام؟
+haltbar | بيعيش، صالح | Die Milch ist bis Freitag haltbar. | اللبن صالح لحد يوم الجمعة.
+zurück | راجع، رجوع | Ich bin um fünf zurück. | هرجع الساعة خمسة.
+wofür | لإيه، عشان إيه | Wofür brauchst du das Geld? | محتاج الفلوس دي ليه؟
+für | لـ، عشان | Das Geschenk ist für dich. | الهدية دي ليك.
 ~~~
 
 ## قول بصوتك
@@ -1396,14 +1396,14 @@ Mona
 ## الكلمات
 
 ~~~words الامتحان والفراغ
-die Durchsage, die Durchsagen | الإعلان الصوتي (في مكان عام) | Hören Sie die Durchsage.
-der Eintritt | الدخول، تمن التذكرة | Der Eintritt kostet vier Euro.
-der Ausflug, die Ausflüge | الرحلة (يوم) | Am Sonntag machen wir einen Ausflug.
-der Erwachsene, die Erwachsenen | الكبير (مش طفل) | Erwachsene zahlen zehn Euro.
-das Lokal, die Lokale | المطعم، القهوة | Wir treffen uns im Lokal am Markt.
-mitnehmen | ياخد معاه | Nimm bitte eine Jacke mit!
-draußen | برّه | Im Sommer essen wir draußen.
-die Idee, die Ideen | الفكرة | Das ist eine gute Idee!
+die Durchsage, die Durchsagen | الإعلان الصوتي (في مكان عام) | Hören Sie die Durchsage. | اسمع الإعلان.
+der Eintritt | الدخول، تمن التذكرة | Der Eintritt kostet vier Euro. | الدخول بأربعة يورو.
+der Ausflug, die Ausflüge | الرحلة (يوم) | Am Sonntag machen wir einen Ausflug. | يوم الحد هنطلع رحلة.
+der Erwachsene, die Erwachsenen | الكبير (مش طفل) | Erwachsene zahlen zehn Euro. | الكبار بيدفعوا عشرة يورو.
+das Lokal, die Lokale | المطعم، القهوة | Wir treffen uns im Lokal am Markt. | هنتقابل في المطعم اللي عند السوق.
+mitnehmen | ياخد معاه | Nimm bitte eine Jacke mit! | خد معاك جاكت لو سمحت!
+draußen | برّه | Im Sommer essen wir draußen. | في الصيف بناكل برّه.
+die Idee, die Ideen | الفكرة | Das ist eine gute Idee! | دي فكرة حلوة!
 ~~~
 
 ## قول بصوتك

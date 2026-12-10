@@ -375,19 +375,19 @@ Datum, Unterschrift eines Erziehungsberechtigten: ____________________
 ## الكلمات
 
 ~~~words المدرسة والغياب
-der Abschnitt, die Abschnitte | الجزء اللي بيتقص من الورقة | Bitte geben Sie den Abschnitt zurück.
-die Grundschule, die Grundschulen | المدرسة الابتدائي | Adam geht in die Grundschule am Park.
-die Klasse, die Klassen | الفصل، السنة الدراسية | Er ist in der Klasse 2b.
-die Klassenlehrerin, die Klassenlehrerinnen | مدرّسة الفصل | Die Klassenlehrerin heißt Frau Weber.
-das Sekretariat, die Sekretariate | السكرتارية | Ich rufe im Sekretariat an.
-die Entschuldigung, die Entschuldigungen | ورقة الغياب، الاعتذار | Bitte geben Sie eine Entschuldigung mit.
-fehlen | يغيب، يبقى ناقص | Adam fehlt heute.
-beginnen | يبدأ | Der Unterricht beginnt um acht Uhr.
-der Elternabend, die Elternabende | اجتماع أولياء الأمور | Der Elternabend beginnt um 19 Uhr.
-ankreuzen | يعلّم بعلامة X | Bitte kreuzen Sie an.
-teilnehmen | يشارك | Mein Kind nimmt am Ausflug teil.
-mitgeben | يبعت حاجة مع حد | Ich gebe meinem Sohn das Geld mit.
-zurückgeben | يرجّع | Bitte geben Sie den Abschnitt bis Mittwoch zurück.
+der Abschnitt, die Abschnitte | الجزء اللي بيتقص من الورقة | Bitte geben Sie den Abschnitt zurück. | لو سمحت رجّع الجزء اللي بيتقص.
+die Grundschule, die Grundschulen | المدرسة الابتدائي | Adam geht in die Grundschule am Park. | آدم بيروح المدرسة الابتدائي اللي عند الجنينة.
+die Klasse, die Klassen | الفصل، السنة الدراسية | Er ist in der Klasse 2b. | هو في فصل ٢ب.
+die Klassenlehrerin, die Klassenlehrerinnen | مدرّسة الفصل | Die Klassenlehrerin heißt Frau Weber. | مدرّسة الفصل اسمها مدام ڤيبر.
+das Sekretariat, die Sekretariate | السكرتارية | Ich rufe im Sekretariat an. | هتصل بالسكرتارية.
+die Entschuldigung, die Entschuldigungen | ورقة الغياب، الاعتذار | Bitte geben Sie eine Entschuldigung mit. | لو سمحت ابعت معاه ورقة غياب.
+fehlen | يغيب، يبقى ناقص | Adam fehlt heute. | آدم غايب النهارده.
+beginnen | يبدأ | Der Unterricht beginnt um acht Uhr. | الحصة بتبدأ الساعة تمانية.
+der Elternabend, die Elternabende | اجتماع أولياء الأمور | Der Elternabend beginnt um 19 Uhr. | اجتماع أولياء الأمور بيبدأ الساعة ٧ بالليل.
+ankreuzen | يعلّم بعلامة X | Bitte kreuzen Sie an. | لو سمحت علّم بعلامة X.
+teilnehmen | يشارك | Mein Kind nimmt am Ausflug teil. | ابني هيشارك في الرحلة.
+mitgeben | يبعت حاجة مع حد | Ich gebe meinem Sohn das Geld mit. | هبعت الفلوس مع ابني.
+zurückgeben | يرجّع | Bitte geben Sie den Abschnitt bis Mittwoch zurück. | لو سمحت رجّع الجزء اللي بيتقص لحد يوم الأربع.
 ~~~
 
 ## قول بصوتك
@@ -671,19 +671,19 @@ Beraterin: Ja, gern. Bringen Sie bitte Ihren Mietvertrag und Ihre Lohnabrechnung
 ## الكلمات
 
 ~~~words الاستشارة والسكن
-die Beratung, die Beratungen | الاستشارة | Die Beratung ist kostenlos.
-die Beratungsstelle, die Beratungsstellen | مكتب الاستشارة | Ich gehe zur Beratungsstelle.
-die Beraterin, die Beraterinnen | الموظفة المستشارة | Die Beraterin hilft mir mit dem Brief.
-das Alter | السن | Bitte schreiben Sie hier das Alter von Ihrem Kind.
-das Zeugnis, die Zeugnisse | الشهادة (نتيجة المدرسة) | Haben Sie die Zeugnisse aus Ägypten?
-der Wohnberechtigungsschein, die Wohnberechtigungsscheine | ورقة بتسمحلك تأجّر Sozialwohnung (WBS) | Haben Sie schon einen Wohnberechtigungsschein?
-die Lohnabrechnung, die Lohnabrechnungen | كشف المرتب | Bringen Sie bitte Ihre Lohnabrechnungen mit.
-niedrig | واطي، قليل | In einer Sozialwohnung ist die Miete niedriger.
-die Sozialwohnung, die Sozialwohnungen | شقة بإيجار قليل من الدولة | Mit dem WBS können Sie eine Sozialwohnung mieten.
-das Wohngeld | مساعدة الدولة في الإيجار | Vielleicht bekommen Sie Wohngeld.
-der Antrag, die Anträge | الطلب (ورق رسمي) | Können Sie mir mit dem Antrag helfen?
-der Mietvertrag, die Mietverträge | عقد الإيجار | Bringen Sie bitte den Mietvertrag mit.
-bekommen | ياخد، يستلم | Ich habe einen Brief bekommen.
+die Beratung, die Beratungen | الاستشارة | Die Beratung ist kostenlos. | الاستشارة ببلاش.
+die Beratungsstelle, die Beratungsstellen | مكتب الاستشارة | Ich gehe zur Beratungsstelle. | رايح مكتب الاستشارة.
+die Beraterin, die Beraterinnen | الموظفة المستشارة | Die Beraterin hilft mir mit dem Brief. | المستشارة بتساعدني في الجواب.
+das Alter | السن | Bitte schreiben Sie hier das Alter von Ihrem Kind. | لو سمحت اكتب هنا سن ابنك.
+das Zeugnis, die Zeugnisse | الشهادة (نتيجة المدرسة) | Haben Sie die Zeugnisse aus Ägypten? | معاك الشهادات من مصر؟
+der Wohnberechtigungsschein, die Wohnberechtigungsscheine | ورقة بتسمحلك تأجّر Sozialwohnung (WBS) | Haben Sie schon einen Wohnberechtigungsschein? | معاك ورقة WBS خلاص؟
+die Lohnabrechnung, die Lohnabrechnungen | كشف المرتب | Bringen Sie bitte Ihre Lohnabrechnungen mit. | لو سمحت هات معاك كشوف المرتب.
+niedrig | واطي، قليل | In einer Sozialwohnung ist die Miete niedriger. | في الشقق اللي من الدولة الإيجار أقل.
+die Sozialwohnung, die Sozialwohnungen | شقة بإيجار قليل من الدولة | Mit dem WBS können Sie eine Sozialwohnung mieten. | بورقة WBS تقدر تأجّر شقة من بتوع الدولة.
+das Wohngeld | مساعدة الدولة في الإيجار | Vielleicht bekommen Sie Wohngeld. | يمكن تاخد مساعدة في الإيجار.
+der Antrag, die Anträge | الطلب (ورق رسمي) | Können Sie mir mit dem Antrag helfen? | ممكن تساعدني في الطلب؟
+der Mietvertrag, die Mietverträge | عقد الإيجار | Bringen Sie bitte den Mietvertrag mit. | لو سمحت هات معاك عقد الإيجار.
+bekommen | ياخد، يستلم | Ich habe einen Brief bekommen. | جالي جواب. (حرفيًا: استلمت جواب)
 ~~~
 
 ## قول بصوتك
@@ -1000,16 +1000,16 @@ Bankangestellter: Ja, hier ist eine Broschüre. Sie können auch einen Termin be
 ## الكلمات
 
 ~~~words البنك والعنوان
-die Adressänderung, die Adressänderungen | تغيير العنوان | Ich schreibe der Bank eine Adressänderung.
-ändern | يغيّر | Bitte ändern Sie meine Adresse.
-die Überweisung, die Überweisungen | التحويل البنكي | Ich mache eine Überweisung.
-der Kontoinhaber, die Kontoinhaber | صاحب الحساب | Der Kontoinhaber unterschreibt die Überweisung.
-die IBAN, die IBANs | رقم الحساب الدولي | Wie ist Ihre IBAN?
-der Verwendungszweck, die Verwendungszwecke | سبب الدفع | Beim Verwendungszweck steht die Rechnungsnummer.
-die Rechnungsnummer, die Rechnungsnummern | رقم الفاتورة | Beim Verwendungszweck steht die Rechnungsnummer.
-die Versicherung, die Versicherungen | التأمين | Ich brauche eine Versicherung.
-der Flyer, die Flyer | ورقة إعلان صغيرة | Hier ist ein Flyer zum Sparkonto.
-die Broschüre, die Broschüren | كتيّب معلومات | Kann ich die Broschüre mitnehmen?
+die Adressänderung, die Adressänderungen | تغيير العنوان | Ich schreibe der Bank eine Adressänderung. | بكتب للبنك إني غيّرت عنواني.
+ändern | يغيّر | Bitte ändern Sie meine Adresse. | لو سمحت غيّر عنواني.
+die Überweisung, die Überweisungen | التحويل البنكي | Ich mache eine Überweisung. | بعمل تحويل.
+der Kontoinhaber, die Kontoinhaber | صاحب الحساب | Der Kontoinhaber unterschreibt die Überweisung. | صاحب الحساب بيمضي على التحويل.
+die IBAN, die IBANs | رقم الحساب الدولي | Wie ist Ihre IBAN? | رقم الحساب الدولي بتاعك إيه؟
+der Verwendungszweck, die Verwendungszwecke | سبب الدفع | Beim Verwendungszweck steht die Rechnungsnummer. | في خانة سبب الدفع مكتوب رقم الفاتورة.
+die Rechnungsnummer, die Rechnungsnummern | رقم الفاتورة | Beim Verwendungszweck steht die Rechnungsnummer. | في خانة سبب الدفع مكتوب رقم الفاتورة.
+die Versicherung, die Versicherungen | التأمين | Ich brauche eine Versicherung. | محتاج تأمين.
+der Flyer, die Flyer | ورقة إعلان صغيرة | Hier ist ein Flyer zum Sparkonto. | اتفضل ورقة عن حساب التوفير.
+die Broschüre, die Broschüren | كتيّب معلومات | Kann ich die Broschüre mitnehmen? | ممكن آخد الكتيّب معايا؟
 ~~~
 
 ## قول بصوتك
@@ -1311,21 +1311,21 @@ Ich schreibe es in die Bemerkung. || هكتبها في الملاحظة.
 ## الكلمات
 
 ~~~words الأمان والعِدّة
-die Werkstatt, die Werkstätten | الورشة | Ich arbeite in einer Werkstatt.
-der Arbeitsplatz, die Arbeitsplätze | مكان الشغل | Mein Arbeitsplatz ist sauber.
-die Schutzbrille, die Schutzbrillen | نضارة الحماية | An der Säge brauchen Sie eine Schutzbrille.
-der Handschuh, die Handschuhe | الجوانتي | Bitte Handschuhe tragen!
-tragen | يلبس، يشيل | Hier tragen Sie immer Sicherheitsschuhe.
-der Notausgang, die Notausgänge | مخرج الطوارئ | Der Notausgang ist hinten links.
-der Feuerlöscher, die Feuerlöscher | طفاية الحريق | Dort hängt der Feuerlöscher.
-die Gefahr, die Gefahren | الخطر | Vorsicht, Rutschgefahr!
-die Säge, die Sägen | المنشار | An der Säge brauchen Sie einen Gehörschutz.
-das Werkzeug, die Werkzeuge | العِدّة | Das Werkzeug ist im Schrank.
-die Leiter, die Leitern | السلّم (المتنقل) | Die Leiter steht in der Garage.
-der Eimer, die Eimer | الجردل | Wir brauchen drei Eimer Farbe.
-die Packung, die Packungen | الباكو، العلبة | Eine Packung Schrauben, bitte.
-erledigt | خلصان | Ich habe alles erledigt.
-fertig | خلصان، جاهز | Bist du schon fertig?
+die Werkstatt, die Werkstätten | الورشة | Ich arbeite in einer Werkstatt. | بشتغل في ورشة.
+der Arbeitsplatz, die Arbeitsplätze | مكان الشغل | Mein Arbeitsplatz ist sauber. | مكان شغلي نضيف.
+die Schutzbrille, die Schutzbrillen | نضارة الحماية | An der Säge brauchen Sie eine Schutzbrille. | على المنشار لازم تلبس نضارة حماية.
+der Handschuh, die Handschuhe | الجوانتي | Bitte Handschuhe tragen! | لو سمحت البس جوانتي!
+tragen | يلبس، يشيل | Hier tragen Sie immer Sicherheitsschuhe. | هنا لازم تلبس جزمة أمان على طول.
+der Notausgang, die Notausgänge | مخرج الطوارئ | Der Notausgang ist hinten links. | مخرج الطوارئ ورا على الشمال.
+der Feuerlöscher, die Feuerlöscher | طفاية الحريق | Dort hängt der Feuerlöscher. | طفاية الحريق متعلّقة هناك.
+die Gefahr, die Gefahren | الخطر | Vorsicht, Rutschgefahr! | حاسب، الأرض بتزحلق! (حرفيًا: خطر زحلقة)
+die Säge, die Sägen | المنشار | An der Säge brauchen Sie einen Gehörschutz. | على المنشار لازم تلبس سماعات حماية للودن.
+das Werkzeug, die Werkzeuge | العِدّة | Das Werkzeug ist im Schrank. | العِدّة في الدولاب.
+die Leiter, die Leitern | السلّم (المتنقل) | Die Leiter steht in der Garage. | السلّم في الجراج.
+der Eimer, die Eimer | الجردل | Wir brauchen drei Eimer Farbe. | محتاجين ٣ جرادل بوية.
+die Packung, die Packungen | الباكو، العلبة | Eine Packung Schrauben, bitte. | علبة مسامير لو سمحت.
+erledigt | خلصان | Ich habe alles erledigt. | خلّصت كل حاجة.
+fertig | خلصان، جاهز | Bist du schon fertig? | خلصت خلاص؟
 ~~~
 
 ## قول بصوتك
@@ -1582,14 +1582,14 @@ Fatma Ali
 ## الكلمات
 
 ~~~words الامتحان: المدرسة والبنك والشغل
-die Dolmetscherin, die Dolmetscherinnen | المترجمة (كلام) | Es gibt eine Dolmetscherin für Arabisch.
-die Filiale, die Filialen | فرع (بنك أو محل) | Die Filiale ist am Marktplatz.
-der Geldautomat, die Geldautomaten | مكنة الفلوس (ATM) | Der Geldautomat ist in der Bahnhofstraße.
-die Ferien | الأجازة (أجازة المدرسة) | In den Ferien ist die Schule geschlossen.
-die Anrede, die Anreden | التحية في أول الجواب | Die Anrede ist „Liebe Frau Weber“.
-der Eingang, die Eingänge | المدخل | Der Geldautomat ist im Eingang.
-der Zutritt | الدخول | Zutritt nur mit Sicherheitsschuhen!
-der Kuli, die Kulis | القلم الجاف | Haben Sie einen Kuli für mich?
+die Dolmetscherin, die Dolmetscherinnen | المترجمة (كلام) | Es gibt eine Dolmetscherin für Arabisch. | فيه مترجمة عربي.
+die Filiale, die Filialen | فرع (بنك أو محل) | Die Filiale ist am Marktplatz. | الفرع في ميدان السوق.
+der Geldautomat, die Geldautomaten | مكنة الفلوس (ATM) | Der Geldautomat ist in der Bahnhofstraße. | مكنة الفلوس في شارع المحطة.
+die Ferien | الأجازة (أجازة المدرسة) | In den Ferien ist die Schule geschlossen. | في الأجازة المدرسة مقفولة.
+die Anrede, die Anreden | التحية في أول الجواب | Die Anrede ist „Liebe Frau Weber“. | التحية: «عزيزتي مدام ڤيبر».
+der Eingang, die Eingänge | المدخل | Der Geldautomat ist im Eingang. | مكنة الفلوس عند المدخل.
+der Zutritt | الدخول | Zutritt nur mit Sicherheitsschuhen! | الدخول بجزمة الأمان بس!
+der Kuli, die Kulis | القلم الجاف | Haben Sie einen Kuli für mich? | معاك قلم أستلفه؟
 ~~~
 
 ## قول بصوتك
