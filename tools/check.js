@@ -169,11 +169,17 @@ for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
   const d = path.join(ROOT, 'js', 'tabs', dir);
   if (!fs.statSync(d).isDirectory()) continue;
   for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) {
-    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let inW = false;
+    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let kind = null;
     L.forEach((l, i) => {
-      if (/^~~~words/.test(l)) { inW = true; return; }
-      if (inW && /^~~~(?![A-Za-z])/.test(l)) { inW = false; return; }
-      if (inW && l.trim() && l.split(' | ').length < 4) err(`js/tabs/${dir}/${f}:${i + 1}`, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
+      const k = l.match(/^~~~(de|dictate|hear|read|speak|words)\b/);
+      if (k) { kind = k[1]; return; }
+      if (kind && /^~~~(?![A-Za-z])/.test(l)) { kind = null; return; }
+      const at = `js/tabs/${dir}/${f}:${i + 1}`;
+      if (kind === 'words' && l.trim() && l.split(' | ').length < 4) err(at, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
+      // ~~~de lines, the sound and questions of ~~~hear, the text and questions of ~~~read: «German || عربي»
+      // (answer options «- …» and spelled letters «A, B, C» / «N, O, Punkt, at» need none)
+      if (['de', 'hear', 'read'].includes(kind) && l.trim() && !l.includes('||') && !/^- /.test(l) && !/^(?:[A-ZÄÖÜ]|ß|Punkt|at)(?:, (?:[A-ZÄÖÜ]|ß|Punkt|at))*$/.test(l.trim()))
+        err(at, `جملة ألماني من غير ترجمة: ضيف « || الترجمة» في آخرها: «${l.trim()}»`);
     });
   }
 }

@@ -5675,79 +5675,79 @@
   "on": "PocketBase 0.40.4 + postgres:16-alpine in Docker; Supabase side docs: not run on a real project"
  },
  "dea1|Ach so! Stimmt genau.": {
-  "hash": "487237d8592b",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (جملتين اتغيّرت صياغتهم وسؤال سمع اتبدّل فيه المتكلم بعد ما whisper سمع mir ← dir و Kommst ← Konntest)"
+  "hash": "6705c7dfcc65",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Am Montag um acht": {
-  "hash": "6ac8e8a2a3af",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "765091f21c84",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Bitte Schutzbrille tragen!": {
-  "hash": "5d04f2a15fc2",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "6645eea9be53",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das Alphabet": {
-  "hash": "645552ae2f78",
-  "date": "2026-12-01",
-  "on": "docs: اتشال ذكر «موديل AI» من تمرينين (قرار صاحب المشروع ١ ديسمبر)، والتمرين بقى بصاحبك أو بصوت الموقع على سطور ليها صوت متسمّع قبل كده"
+  "hash": "dc4f57e0bfe1",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das Sofa steht im Wohnzimmer": {
-  "hash": "040735d6acef",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "af9aa0b88cb7",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das gefällt mir!": {
-  "hash": "d6e0cc7898b5",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (جملتين اتغيّرت صياغتهم وسؤال سمع اتبدّل فيه المتكلم بعد ما whisper سمع mir ← dir و Kommst ← Konntest)"
+  "hash": "c7802a9c53f7",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Das ist meine Mutter": {
-  "hash": "d94955bcdec0",
-  "date": "2026-12-01",
-  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
+  "hash": "1956369ddb90",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Der Zug ist schneller als der Bus": {
-  "hash": "359f1e5bb88f",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (الكلمات والجمل والأسئلة والقراية)، و Piper + whisper small على كل ملف صوت جديد («Ich lege» اتنقلت لصوت thorsten لأن kerstin قالتها liege)"
+  "hash": "80fc3542a5e7",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Die Aussprache": {
-  "hash": "df336004f34b",
+  "hash": "e7cbe0710a44",
   "date": "2026-12-10",
-  "on": "docs: notes on 's = es and -en reduction; audio files checked with ffmpeg (no clipping), Duden apostrophe rule"
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Die Rechnung, bitte!": {
-  "hash": "7a83ac030eb1",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "58cbfa729924",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Die Zahlen 0–100": {
-  "hash": "3fafaa7eb104",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "1756952ae671",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Dieses Paket geht nach Ägypten": {
-  "hash": "4a63b3401ee6",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "c84a8332ba86",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Dreimal am Tag nach dem Essen": {
-  "hash": "e877ed3115b3",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "29f1f85d3fe7",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Eine Fahrkarte nach Hamburg, bitte": {
-  "hash": "30b3d02f6ec1",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "5a7d06c3e78f",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Gehört das Ihnen?": {
-  "hash": "434166095d5e",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "7c56f60268f4",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Grammatik auf einen Blick": {
   "hash": "dad3269e99fc",
@@ -5755,334 +5755,334 @@
   "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
  },
  "dea1|Hallo! Guten Tag!": {
-  "hash": "c75bb512cb7f",
+  "hash": "62f3721f5b85",
   "date": "2026-12-10",
-  "on": "docs: notes on 's = es and -en reduction; audio files checked with ffmpeg (no clipping), Duden apostrophe rule"
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hast du Geschwister?": {
-  "hash": "7ffe6c1f1826",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "2f1fed09283c",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hast du am Samstag Zeit?": {
-  "hash": "c76c65e33ef7",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "4eb5e9ee5944",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hast du ein Haustier?": {
-  "hash": "f1567edd7569",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+  "hash": "947b9628d079",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Herzlichen Glückwunsch!": {
-  "hash": "433fb46ff46c",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "cd7f28ff1b40",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Hier darf man nicht rauchen": {
-  "hash": "d57f94b47a72",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "6095297dc89a",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich arbeite von acht bis fünf": {
-  "hash": "87486f1474ef",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "5808f22ac5dd",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich brauche einen Termin": {
-  "hash": "8840d68c7063",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "a8d6ae9ff229",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich esse gern Fisch": {
-  "hash": "c5da1c8d63e3",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "36bae885216a",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich fahre mit dem Bus": {
-  "hash": "524395fbb2f4",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "07d0bd322cb0",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich habe eine neue Adresse": {
-  "hash": "47984520df35",
-  "date": "2026-12-02",
-  "on": "LanguageTool على كل سطر جديد (الأسامي و «Mathe» بس)، و Chatterbox + whisper small على ٢٧٢ ملف جديد، و Piper للي سمعه أوضح (٢٥ جديد و ٤ قديم)، و Chromium 400px"
+  "hash": "3ce63208cd39",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich heiße …": {
-  "hash": "d50ba8ec4a4e",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "54305abcc350",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich komme aus …": {
-  "hash": "17403723116e",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "65f3d89d9c17",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich komme zur Beratung": {
-  "hash": "3204e6f6523e",
-  "date": "2026-12-02",
-  "on": "LanguageTool على كل سطر جديد (الأسامي و «Mathe» بس)، و Chatterbox + whisper small على ٢٧٢ ملف جديد، و Piper للي سمعه أوضح (٢٥ جديد و ٤ قديم)، و Chromium 400px"
+  "hash": "31cf452e551e",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich möchte einen Kaffee": {
-  "hash": "1d4136626dc1",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "13810293dd10",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich möchte mich anmelden": {
-  "hash": "001c0a1caeb6",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "97635065a13a",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich stehe um sieben Uhr auf": {
-  "hash": "59d24c81dbbe",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "354a6e534a24",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich suche das im Internet": {
-  "hash": "9a6f3113b039",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+  "hash": "61df109bbd24",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich verstehe das Wichtigste": {
-  "hash": "24ac2c565b67",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+  "hash": "2965bf1156ac",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich will Ärztin werden": {
-  "hash": "268c11255488",
-  "date": "2026-11-25",
-  "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
+  "hash": "e8fe5e49b11b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ich würde gern ein Konto eröffnen": {
-  "hash": "fb80052e4b27",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "cc3412b7ad2e",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Im Januar, im Sommer": {
-  "hash": "7920f0fe0aba",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "2fdcd0737a1d",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ist die Wohnung noch frei?": {
-  "hash": "9d35bf7d757d",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها)، و Chromium 400px (القراية والسمع والإملا)"
+  "hash": "2597444e08d2",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Kannst du das kurz übersetzen?": {
-  "hash": "1b6e7e3dcc1a",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, CB+Piper audio verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] post-edit"
+  "hash": "a9318fcff098",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Können Sie mich bitte korrigieren?": {
-  "hash": "2732a9239f3a",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+  "hash": "01cd418772c0",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Können Sie mir helfen?": {
-  "hash": "52e9f8209f06",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "9e72dcc20e30",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Mein Sohn ist heute krank": {
-  "hash": "76229f505b7b",
-  "date": "2026-12-02",
-  "on": "LanguageTool على كل سطر جديد (الأسامي و «Mathe» بس)، و Chatterbox + whisper small على ٢٧٢ ملف جديد، و Piper للي سمعه أوضح (٢٥ جديد و ٤ قديم)، و Chromium 400px"
+  "hash": "815a77297e18",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Meine Wohnung hat drei Zimmer": {
-  "hash": "7a54117a9c3a",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "4062e1837e9e",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Mir geht es nicht gut": {
-  "hash": "1cd123ca548a",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "a3cf4b4ffb8b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 1": {
-  "hash": "87fde02bfdef",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت، و Chromium 400px (عدد الأسئلة ١٥/١٥ في كل امتحان)"
+  "hash": "400ac32c16c9",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 2": {
-  "hash": "490a06d1afa7",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت، و Chromium 400px (عدد الأسئلة ١٥/١٥ في كل امتحان)"
+  "hash": "cac39b7fed42",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 3": {
-  "hash": "5bb9161f84fc",
+  "hash": "9602714cd4ab",
   "date": "2026-12-10",
-  "on": "docs: notes on 's = es and -en reduction; audio files checked with ffmpeg (no clipping), Duden apostrophe rule"
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 4: ÖSD": {
-  "hash": "d17eb8522b4f",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر ألماني (الحوارات والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (سؤال التهجّي اتنقل لصوت thorsten واختياراته بقت بالترتيب)، والدرجات وشروط النجاح من الوثيقتين الرسميتين (ÖSD ص ٢١–٣٣، و telc ص ٥ و ٢٧)"
+  "hash": "793d9581771b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Modelltest 5: telc": {
-  "hash": "41f8437fa64f",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر ألماني (الحوارات والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (سؤال التهجّي اتنقل لصوت thorsten واختياراته بقت بالترتيب)، والدرجات وشروط النجاح من الوثيقتين الرسميتين (ÖSD ص ٢١–٣٣، و telc ص ٥ و ٢٧)"
+  "hash": "0a4b149113d2",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Freizeit und Medien": {
-  "hash": "922af4e7e147",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "d47517af7a99",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Hören Teil 1, Lesen Teil 3, Sprechen Teil 3": {
-  "hash": "8add197cd8fd",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "e273d3906ca1",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Hören Teil 2, Lesen Teil 2, Schreiben Teil 1": {
-  "hash": "facab71d87b7",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "20ff6d73537b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Hören Teil 3, Schreiben Teil 2": {
-  "hash": "1158d91fe7c1",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "4a04c1ddf96c",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Kurs und Lernen": {
-  "hash": "226df1ef159e",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+  "hash": "cf3e1d248b7b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Lesen Teil 1, Hören Teil 1": {
-  "hash": "6bdf97d9746a",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "da296a09db96",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Lesen Teil 2 und 3": {
-  "hash": "df739f6e3f95",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "fe3d4b92114e",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Schreiben Teil 2, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "21e0becb7bb5",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "c4d14756b73f",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Schule, Bank, Arbeit": {
-  "hash": "a3a89a802095",
-  "date": "2026-12-02",
-  "on": "LanguageTool على كل سطر جديد (الأسامي و «Mathe» بس)، و Chatterbox + whisper small على ٢٧٢ ملف جديد، و Piper للي سمعه أوضح (٢٥ جديد و ٤ قديم)، و Chromium 400px"
+  "hash": "7b2902dcd51a",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Sprechen Teil 1": {
-  "hash": "b4c74d311d48",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "adc9d85fa275",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: Sprechen Teil 2 und 3, Hören Teil 2": {
-  "hash": "4e2c0de2e754",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "b9e9b170d4ac",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Prüfung: formeller Brief, Hören Teil 3, Sprechen Teil 2": {
-  "hash": "8bf616902a64",
-  "date": "2026-12-01",
-  "on": "docs: اتشال صندوق «صحّح بالـ AI» بس (قرار صاحب المشروع ١ ديسمبر)، و «صحّحها بالطلب الجاهز» بقت «قارنها بالنموذج». باقي الدرس زي آخر مراجعة، و npm run check نضيف"
+  "hash": "a5f3971b48a6",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Ruf schnell einen Krankenwagen!": {
-  "hash": "410bd93b18ed",
-  "date": "2026-11-25",
-  "on": "LanguageTool على الأقسام الجديدة (٦٩ سطر، ٠ ملاحظات)، و Piper + whisper small على كل ملف صوت جديد"
+  "hash": "693f31701d11",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Rufen Sie bitte an!": {
-  "hash": "71fc5a5396b2",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "b9a9d1417934",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Sein Bruder, ihre Schwester": {
-  "hash": "ec06eda733a2",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "886b065e971b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Seit wann haben Sie das?": {
-  "hash": "9a35234816fc",
-  "date": "2026-11-22",
-  "on": "LanguageTool على كل سطر ألماني (والأسئلة والاختيارات ونصوص القراية)، و Piper + whisper small على كل ملف صوت (والجمل اللي اتسمعت غلط اتعادت صياغتها أو اتنقلت لصوت الراجل)، و Chromium 400px"
+  "hash": "675fc74cdbad",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|So lerne ich Wörter und Grammatik": {
-  "hash": "31a8b5d9da2f",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+  "hash": "bf90af7db479",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was hast du gestern gemacht?": {
-  "hash": "567a5333919a",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "aa38ad510729",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was kommt heute im Fernsehen?": {
-  "hash": "c70e2226195c",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "66220d61c650",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was kostet das?": {
-  "hash": "3355449bc1f3",
-  "date": "2026-12-02",
-  "on": "LanguageTool، و قسم Rabatt وتمرين جديد، و Chatterbox + whisper small على السطور الجديدة، و Piper للي سمعه أوضح، و Chromium 400px"
+  "hash": "532f2f64eac9",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was machst du in deiner Freizeit?": {
-  "hash": "6e03d903678e",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي وبداية الجمل المقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٣١٦)، و Piper للي سمعه أوضح (٥٤ ملف)"
+  "hash": "2c0c43d4aded",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Was sind Sie von Beruf?": {
-  "hash": "bc4adfb00df2",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "8fbb4d3476aa",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie ist das Wetter?": {
-  "hash": "9c2c20ff76b8",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "41353714860b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie komme ich zum Bahnhof?": {
-  "hash": "e7386f8104f4",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "c527fcfb1254",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie sagt man das auf Deutsch?": {
-  "hash": "b144036a4a05",
-  "date": "2026-12-09",
-  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
+  "hash": "cd40b04a84aa",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie sieht sie aus?": {
-  "hash": "de219f2443df",
-  "date": "2026-12-01",
-  "on": "docs: كلمة «(Plural)» اتنقلت من الكارت للمعنى العربي (٢٦ نوفمبر)، والصوت اتعمل تاني بـ Chatterbox واتسمع بـ whisper"
+  "hash": "d74f44620073",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wie spät ist es?": {
-  "hash": "cc1f18326314",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "f08d3b27c721",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wo finde ich Reis?": {
-  "hash": "51aecf226c13",
-  "date": "2026-12-09",
-  "on": "LanguageTool على كل جملة ألماني جديدة (مفيش غلط)، والصوت كله من تسجيلات صاحب المشروع الموجودة، و npm run check، و Chrome headless"
+  "hash": "9d43417035f6",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wohin gehst du? Ins Kino": {
-  "hash": "8d9503dbb52c",
-  "date": "2026-11-25",
-  "on": "الكروت الجديدة: LanguageTool على كل كلمة وجملة، و Piper + whisper small على كل ملف صوت (الجمل اللي صوت kerstin غلط فيها اتنقلت لصوت thorsten واتسمعت تاني)"
+  "hash": "0cb20798ba39",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wohin stellen wir das Sofa?": {
-  "hash": "498f1924b1cc",
-  "date": "2026-12-02",
-  "on": "curriculum 100% (1292/1292), LanguageTool clean, 328 CB+Piper audio generated & verified (0 missing), npm run check 0/0, render-check 400px 81/81 problems=[] + 11.5/08/04/10 interactive UI check in Chrome"
+  "hash": "0e5c867c72e3",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wohnen, die Wohnung, der Bewohner": {
-  "hash": "b576bbdee879",
-  "date": "2026-11-25",
-  "on": "LanguageTool على كل سطر جديد (٠ ملاحظات غير الأسامي)، و Chatterbox + whisper small على كل ملف صوت جديد بالـ score الجديد اللي بيخصم الكلام الزيادة، و Piper للي Chatterbox كرّره (٨ ملفات)"
+  "hash": "20036c34273f",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "dea1|Wollen wir uns duzen?": {
-  "hash": "9a96d5d24105",
-  "date": "2026-12-01",
-  "on": "LanguageTool على كل سطر جديد (اتصلّح freihaben و «Er sagt Sie»، والباقي أسامي وبداية جمل مقطوعة)، و Chatterbox + whisper small على كل ملف صوت جديد (٢٢٣)، و Piper للي سمعه أوضح، وزراير الحروف اتجربت بـ Playwright في الإملا والملاحظة و«تمرّن»"
+  "hash": "fac204cb991b",
+  "date": "2026-12-10",
+  "on": "docs: translations of German lines and example sentences, notes; audio unchanged (de.js list 0 missing)"
  },
  "diag|/health بيقول 200 والدخول بايظ": {
   "hash": "76dcafffbad3",

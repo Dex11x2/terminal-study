@@ -69,12 +69,12 @@ Fehler: Test 1 Zahlen (fünfzehn/fünfzig), Test 2 «nicht … sondern», Test 3
           sol: R`**الرسالة:**
 
 ~~~de
-Sehr geehrte Damen und Herren,
-ich möchte im Juni die Prüfung Goethe-Zertifikat A1 machen.
-Gibt es im Juni noch freie Plätze?
-Und wann bekomme ich das Ergebnis?
-Mit freundlichen Grüßen
-Karim Hassan
+Sehr geehrte Damen und Herren, || السادة المحترمين،
+ich möchte im Juni die Prüfung Goethe-Zertifikat A1 machen. || حابب أدخل امتحان شهادة جوته A1 في يونيو.
+Gibt es im Juni noch freie Plätze? || لسه فيه أماكن فاضية في يونيو؟
+Und wann bekomme ich das Ergebnis? || وهاخد النتيجة إمتى؟
+Mit freundlichen Grüßen || مع خالص التحية
+Karim Hassan || كريم حسن
 ~~~
 
 **ليه كده:** شكل رسمي (Schreiben Teil 2 بالظبط). و [[freie Plätze]] = أماكن فاضية، و [[das Ergebnis]] = النتيجة. والمعلومات نفسها (السعر والمواعيد) بتفرق من بلد لبلد ومن مركز لمركز، فخدها من الموقع الرسمي بتاع المكان اللي هتمتحن فيه.` },
@@ -456,43 +456,43 @@ Ruf mich bitte an!
 ### Teil 1: اسمع مرتين، واختار a أو b أو c
 
 ~~~hear Frau=f Mann=m Hören Teil 1
-Mann: Entschuldigung, wann fährt der Bus zum Bahnhof?
-Frau: Jede Viertelstunde. Der nächste kommt um zehn nach zwei.
+Mann: Entschuldigung, wann fährt der Bus zum Bahnhof? || الراجل: لو سمحتي، الأتوبيس للمحطة بيطلع إمتى؟
+Frau: Jede Viertelstunde. Der nächste kommt um zehn nach zwei. || الست: كل ربع ساعة. اللي جاي هييجي الساعة اتنين وعشرة.
 ? Wann kommt der nächste Bus? || الأتوبيس الجاي إمتى؟
 - um 14:00 Uhr
 - um 14:10 Uhr *
 - um 14:15 Uhr
 
-Frau: Was möchtest du trinken? Kaffee oder Tee?
-Mann: Heute lieber ein Wasser. Ich habe schon drei Kaffee getrunken.
+Frau: Was möchtest du trinken? Kaffee oder Tee? || الست: تحب تشرب إيه؟ قهوة ولا شاي؟
+Mann: Heute lieber ein Wasser. Ich habe schon drei Kaffee getrunken. || الراجل: النهارده أفضّل مية. أنا شربت تلات قهاوي خلاص.
 ? Was trinkt der Mann? || الراجل هيشرب إيه؟
 - Kaffee
 - Tee
 - Wasser *
 
-Mann: Wie viel kosten die Äpfel?
-Frau: Das Kilo kostet zwei Euro vierzig. Heute zwei Kilo für vier Euro.
+Mann: Wie viel kosten die Äpfel? || الراجل: التفاح بكام؟
+Frau: Das Kilo kostet zwei Euro vierzig. Heute zwei Kilo für vier Euro. || الست: الكيلو بـ ٢ يورو و٤٠. النهارده الاتنين كيلو بأربعة يورو.
 ? Was kosten zwei Kilo Äpfel heute? || كيلوين التفاح النهارده بكام؟
 - 2,40 €
 - 4,00 € *
 - 4,80 €
 
-Frau: Wo ist denn mein Handy? Auf dem Tisch ist es nicht.
-Mann: Es liegt im Wohnzimmer, auf dem Sofa.
+Frau: Wo ist denn mein Handy? Auf dem Tisch ist es nicht. || الست: هو موبايلي فين؟ مش على الترابيزة.
+Mann: Es liegt im Wohnzimmer, auf dem Sofa. || الراجل: في الصالة، على الكنبة.
 ? Wo ist das Handy? || الموبايل فين؟
 - auf dem Tisch
 - im Schlafzimmer
 - auf dem Sofa *
 
-Mann: Kommst du am Samstag zu meiner Party?
-Frau: Am Samstag kann ich leider nicht. Ich besuche meine Eltern. Aber am Sonntag habe ich Zeit.
+Mann: Kommst du am Samstag zu meiner Party? || الراجل: هتيجي حفلتي يوم السبت؟
+Frau: Am Samstag kann ich leider nicht. Ich besuche meine Eltern. Aber am Sonntag habe ich Zeit. || الست: يوم السبت للأسف مش هقدر. هزور أهلي. بس يوم الحد فاضية.
 ? Wann hat die Frau Zeit? || الست فاضية إمتى؟
 - am Freitag
 - am Samstag
 - am Sonntag *
 
-Frau: Was sind Sie von Beruf?
-Mann: Ich bin Koch. Aber im Moment arbeite ich als Taxifahrer.
+Frau: Was sind Sie von Beruf? || الست: حضرتك بتشتغل إيه؟
+Mann: Ich bin Koch. Aber im Moment arbeite ich als Taxifahrer. || الراجل: أنا طباخ. بس دلوقتي شغال سواق تاكسي.
 ? Was macht der Mann jetzt? || الراجل بيشتغل إيه دلوقتي؟
 - Er kocht in einem Restaurant.
 - Er fährt Taxi. *
@@ -502,22 +502,22 @@ Mann: Ich bin Koch. Aber im Moment arbeite ich als Taxifahrer.
 ### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
 
 ~~~hear Hören Teil 2
-f: Liebe Fahrgäste, der Zug nach Hamburg fährt heute von Gleis sieben, nicht von Gleis drei.
+f: Liebe Fahrgäste, der Zug nach Hamburg fährt heute von Gleis sieben, nicht von Gleis drei. || ركابنا الأعزاء، القطر لهامبورج هيتحرك النهارده من رصيف سبعة، مش من رصيف تلاتة.
 ? Der Zug nach Hamburg fährt von Gleis drei. || قطر هامبورج بيطلع من رصيف ٣
 - Richtig
 - Falsch *
 
-m: Liebe Kundinnen und Kunden, heute sind alle Getränke zwanzig Prozent billiger.
+m: Liebe Kundinnen und Kunden, heute sind alle Getränke zwanzig Prozent billiger. || عملاءنا الأعزاء، النهارده كل المشروبات أرخص عشرين في المية.
 ? Getränke kosten heute weniger. || المشروبات أرخص النهارده
 - Richtig *
 - Falsch
 
-f: Achtung, der Flug nach Kairo hat eine Stunde Verspätung. Neue Abflugzeit: sechzehn Uhr dreißig.
+f: Achtung, der Flug nach Kairo hat eine Stunde Verspätung. Neue Abflugzeit: sechzehn Uhr dreißig. || انتباه، الرحلة للقاهرة متأخرة ساعة. ميعاد الإقلاع الجديد: أربعة ونص العصر.
 ? Das Flugzeug nach Kairo fliegt um 16:30 Uhr. || الطيارة للقاهرة هتطير الساعة ٤:٣٠
 - Richtig *
 - Falsch
 
-m: Die U-Bahn Linie zwei fährt heute nur bis zum Marktplatz. Bitte steigen Sie dort in den Bus um.
+m: Die U-Bahn Linie zwei fährt heute nur bis zum Marktplatz. Bitte steigen Sie dort in den Bus um. || مترو خط اتنين النهارده هيوصل لحد ميدان السوق بس. لو سمحتم انزلوا هناك واركبوا الأتوبيس.
 ? Die U-Bahn fährt heute bis zum Hauptbahnhof. || المترو النهارده رايح لحد المحطة الرئيسية
 - Richtig
 - Falsch *
@@ -526,31 +526,31 @@ m: Die U-Bahn Linie zwei fährt heute nur bis zum Marktplatz. Bitte steigen Sie 
 ### Teil 3: اسمع مرتين، واختار a أو b أو c
 
 ~~~hear Hören Teil 3
-f: Hallo Omar, hier ist Lea. Wir treffen uns heute nicht um sieben, sondern um halb acht vor dem Kino. Bis später!
+f: Hallo Omar, hier ist Lea. Wir treffen uns heute nicht um sieben, sondern um halb acht vor dem Kino. Bis später! || أهلا يا عمر، أنا ليا. النهارده مش هنتقابل الساعة سبعة، لأ الساعة سبعة ونص قدام السينما. أشوفك بعدين!
 ? Wann treffen sich Lea und Omar? || ليا وعمر هيتقابلوا إمتى؟
 - um 7:00 Uhr
 - um 7:30 Uhr *
 - um 8:30 Uhr
 
-m: Guten Tag, hier ist die Praxis Doktor Wolf. Ihr Termin am Donnerstag ist um neun Uhr. Bitte bringen Sie Ihre Versichertenkarte mit.
+m: Guten Tag, hier ist die Praxis Doktor Wolf. Ihr Termin am Donnerstag ist um neun Uhr. Bitte bringen Sie Ihre Versichertenkarte mit. || نهارك سعيد، معاك عيادة دكتور فولف. ميعادك يوم الخميس الساعة تسعة. لو سمحت هات معاك كارت التأمين.
 ? Was soll man mitbringen? || المفروض تجيب إيه معاك؟
 - ein Rezept
 - die Versichertenkarte *
 - Geld
 
-m: Hallo Karim, hier ist Papa. Kannst du heute Brot und Milch kaufen? Eier haben wir noch.
+m: Hallo Karim, hier ist Papa. Kannst du heute Brot und Milch kaufen? Eier haben wir noch. || أهلا يا كريم، أنا بابا. ممكن تشتري عيش ولبن النهارده؟ البيض لسه عندنا.
 ? Was soll Karim kaufen? || كريم المفروض يشتري إيه؟
 - Brot und Eier
 - Milch und Eier
 - Brot und Milch *
 
-m: Hier ist die Volkshochschule. Der Deutschkurs am Montag fällt aus. Der nächste Kurs ist am Mittwoch.
+m: Hier ist die Volkshochschule. Der Deutschkurs am Montag fällt aus. Der nächste Kurs ist am Mittwoch. || معاك مركز تعليم الكبار. كورس الألماني يوم الإتنين اتلغى. الكورس الجاي يوم الأربع.
 ? Wann ist der nächste Kurs? || الكورس الجاي إمتى؟
 - am Montag
 - am Dienstag
 - am Mittwoch *
 
-f: Guten Tag, Frau Ali, hier ist Ihr Vermieter, Herr Wagner. Der Techniker kommt morgen um zehn Uhr. Können Sie bitte zu Hause sein?
+f: Guten Tag, Frau Ali, hier ist Ihr Vermieter, Herr Wagner. Der Techniker kommt morgen um zehn Uhr. Können Sie bitte zu Hause sein? || نهارك سعيد يا مدام علي، معاكي صاحب الشقة، الأستاذ فاجنر. الفني جاي بكرة الساعة عشرة. ممكن تبقي في البيت؟
 ? Was möchte Herr Wagner? || أستاذ فاجنر عايز إيه؟
 - Frau Ali soll morgen zu Hause sein. *
 - Frau Ali soll den Techniker anrufen.
@@ -562,23 +562,23 @@ f: Guten Tag, Frau Ali, hier ist Ihr Vermieter, Herr Wagner. Der Techniker kommt
 ### Teil 1: نصين، صح ولا غلط
 
 ~~~read Lesen Teil 1
-Liebe Mona,
-nächsten Samstag feiere ich meinen Geburtstag. Die Party ist um acht Uhr bei mir.
-Meine Wohnung ist jetzt in der Rosenstraße 5, im dritten Stock.
-Kannst du einen Salat mitbringen? Getränke habe ich genug.
-Viele Grüße
-Lisa
+Liebe Mona, || منى العزيزة،
+nächsten Samstag feiere ich meinen Geburtstag. Die Party ist um acht Uhr bei mir. || السبت الجاي هحتفل بعيد ميلادي. الحفلة الساعة تمانية عندي.
+Meine Wohnung ist jetzt in der Rosenstraße 5, im dritten Stock. || شقتي دلوقتي في شارع روزن ٥، الدور التالت.
+Kannst du einen Salat mitbringen? Getränke habe ich genug. || ممكن تجيبي معاكي سلطة؟ المشروبات عندي كفاية.
+Viele Grüße || مع تحياتي
+Lisa || ليزا
 ? Die Party ist am Sonntag. || الحفلة يوم الحد
 - Richtig
 - Falsch *
 ? Mona soll einen Salat mitbringen. || منى المفروض تجيب سلطة
 - Richtig *
 - Falsch
-Hallo Herr Said,
-Frau Klein ist heute krank. Bitte rufen Sie die Kunden von Frau Klein an.
-Die Nummern liegen auf ihrem Schreibtisch.
-Das Meeting ist nicht heute, sondern morgen um neun.
-Gruß, Petra Lang
+Hallo Herr Said, || أهلا يا أستاذ سعيد،
+Frau Klein ist heute krank. Bitte rufen Sie die Kunden von Frau Klein an. || مدام كلاين عيانة النهارده. لو سمحت كلّم زباين مدام كلاين.
+Die Nummern liegen auf ihrem Schreibtisch. || الأرقام على مكتبها.
+Das Meeting ist nicht heute, sondern morgen um neun. || الاجتماع مش النهارده، لأ بكرة الساعة تسعة.
+Gruß, Petra Lang || تحياتي، بترا لانج
 ? Herr Said soll die Kunden anrufen. || أستاذ سعيد المفروض يكلّم الزباين
 - Richtig *
 - Falsch
@@ -593,28 +593,28 @@ Gruß, Petra Lang
 ### Teil 2: أنهي إعلان؟ a ولا b
 
 ~~~read Lesen Teil 2
-a: www.sprachschule-blau.de — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr.
-b: www.vhs-abendkurse.de — Deutschkurse am Abend, Dienstag und Donnerstag, 18–20 Uhr.
+a: www.sprachschule-blau.de — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || أ: موقع sprachschule-blau — كورسات ألماني الصبح، من الإتنين للجمعة، ٩–١٢.
+b: www.vhs-abendkurse.de — Deutschkurse am Abend, Dienstag und Donnerstag, 18–20 Uhr. || ب: موقع vhs-abendkurse — كورسات ألماني بالليل، التلات والخميس، ٦–٨.
 ? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen. || بتشتغل من ٨ لـ ٥ وعايز تتعلم ألماني
 - a
 - b *
-a: Möbel Günstig — Gebrauchte Möbel: Sofas, Tische, Betten. Abholung selbst.
-b: Möbelhaus Wohnen — Neue Möbel mit Lieferung nach Hause.
+a: Möbel Günstig — Gebrauchte Möbel: Sofas, Tische, Betten. Abholung selbst. || أ: موبيليا «جونستيج» — موبيليا مستعملة: كنب، ترابيزات، سراير. الاستلام عليك.
+b: Möbelhaus Wohnen — Neue Möbel mit Lieferung nach Hause. || ب: معرض موبيليا «فونين» — موبيليا جديدة بتوصيل للبيت.
 ? Sie brauchen ein neues Bett und haben kein Auto. || محتاج سرير جديد، ومعاكش عربية
 - a
 - b *
-a: Hotel Sonne — Doppelzimmer 95 €, mit Frühstück, im Zentrum.
-b: Pension Rosa — Einzelzimmer 45 €, Frühstück 8 €, am Bahnhof.
+a: Hotel Sonne — Doppelzimmer 95 €, mit Frühstück, im Zentrum. || أ: فندق زونه — أوضة دبل ٩٥ يورو، بالفطار، في وسط البلد.
+b: Pension Rosa — Einzelzimmer 45 €, Frühstück 8 €, am Bahnhof. || ب: بنسيون روزا — أوضة سنجل ٤٥ يورو، الفطار ٨ يورو، جنب المحطة.
 ? Sie reisen allein und möchten wenig bezahlen. || مسافر لوحدك وعايز تدفع قليل
 - a
 - b *
-a: Apotheke am Markt — Mo–Fr 8–18 Uhr, Sa 8–13 Uhr.
-b: Notdienst-Apotheke — heute bis morgen früh geöffnet.
+a: Apotheke am Markt — Mo–Fr 8–18 Uhr, Sa 8–13 Uhr. || أ: صيدلية السوق — الإتنين–الجمعة ٨–٦، السبت ٨–١.
+b: Notdienst-Apotheke — heute bis morgen früh geöffnet. || ب: صيدلية الطوارئ — فاتحة النهارده لحد بكرة الصبح.
 ? Sie brauchen am Sonntagabend ein Medikament. || محتاج دوا يوم الحد بالليل
 - a
 - b *
-a: Kino am Park — Filme für Kinder, nur am Nachmittag.
-b: Stadtkino — Filme für Erwachsene, 20 und 22 Uhr.
+a: Kino am Park — Filme für Kinder, nur am Nachmittag. || أ: سينما الجنينة — أفلام للأطفال، بعد الضهر بس.
+b: Stadtkino — Filme für Erwachsene, 20 und 22 Uhr. || ب: سينما المدينة — أفلام للكبار، الساعة ٨ و١٠.
 ? Sie möchten mit Ihrem Sohn (6 Jahre) ins Kino gehen. || عايز تروح السينما مع ابنك (٦ سنين)
 - a *
 - b
@@ -623,28 +623,28 @@ b: Stadtkino — Filme für Erwachsene, 20 und 22 Uhr.
 ### Teil 3: يافطات، صح ولا غلط
 
 ~~~read Lesen Teil 3
-Am Supermarkt
-Heute neue Öffnungszeiten: 7–22 Uhr.
+Am Supermarkt || في السوبرماركت
+Heute neue Öffnungszeiten: 7–22 Uhr. || مواعيد جديدة من النهارده: ٧–١٠ بالليل.
 ? Man kann heute um einundzwanzig Uhr einkaufen. || ممكن تشتري النهارده الساعة ٩ بالليل
 - Richtig *
 - Falsch
-An der Bürotür
-Herr Becker ist diese Woche im Urlaub. Bitte fragen Sie Frau Lang, Zimmer 12.
+An der Bürotür || على باب المكتب
+Herr Becker ist diese Woche im Urlaub. Bitte fragen Sie Frau Lang, Zimmer 12. || الأستاذ بيكر في أجازة الأسبوع ده. لو سمحت اسأل مدام لانج، أوضة ١٢.
 ? Diese Woche hilft Frau Lang. || الأسبوع ده مدام لانج هي اللي بتساعد
 - Richtig *
 - Falsch
-Im Schwimmbad
-Kinder unter 8 Jahren nur mit Erwachsenen.
+Im Schwimmbad || في حمام السباحة
+Kinder unter 8 Jahren nur mit Erwachsenen. || الأطفال تحت ٨ سنين مع كبار بس.
 ? Ein Kind mit sechs Jahren darf allein schwimmen. || عيل عنده ٦ سنين مسموح يعوم لوحده
 - Richtig
 - Falsch *
-Am Fahrkartenautomaten
-Nur Karte. Kein Bargeld.
+Am Fahrkartenautomaten || على مكنة التذاكر
+Nur Karte. Kein Bargeld. || بالكارت بس. مفيش كاش.
 ? Am Automaten kann man bar bezahlen. || ممكن تدفع كاش في المكنة
 - Richtig
 - Falsch *
-In der Sprachschule
-Der Kurs A1 ist heute in Raum 3, nicht in Raum 7.
+In der Sprachschule || في مدرسة اللغات
+Der Kurs A1 ist heute in Raum 3, nicht in Raum 7. || كورس A1 النهارده في أوضة ٣، مش في أوضة ٧.
 ? Der Kurs ist heute in Raum 3. || الكورس النهارده في أوضة ٣
 - Richtig *
 - Falsch
@@ -732,27 +732,27 @@ Omar
               sol: R`**Teil 1 (نموذج):**
 
 ~~~de
-Mein Name ist Karim Hassan. Ich bin achtundzwanzig Jahre alt.
-Ich komme aus Ägypten und wohne jetzt in Köln.
-Ich spreche Arabisch, Englisch und ein bisschen Deutsch.
-Ich bin Ingenieur. Mein Hobby ist Fußball.
-Mein Familienname: H, A, S, S, A, N. Meine Telefonnummer ist null eins sieben sechs, zwei drei vier, fünf sechs.
+Mein Name ist Karim Hassan. Ich bin achtundzwanzig Jahre alt. || اسمي كريم حسن. عندي تمانية وعشرين سنة.
+Ich komme aus Ägypten und wohne jetzt in Köln. || أنا من مصر وساكن دلوقتي في كولونيا.
+Ich spreche Arabisch, Englisch und ein bisschen Deutsch. || بتكلم عربي وإنجليزي وألماني شوية.
+Ich bin Ingenieur. Mein Hobby ist Fußball. || أنا مهندس. هوايتي الكورة.
+Mein Familienname: H, A, S, S, A, N. Meine Telefonnummer ist null eins sieben sechs, zwei drei vier, fünf sechs. || اسم عيلتي: H, A, S, S, A, N. رقم تليفوني ٠١٧٦، ٢٣٤، ٥٦.
 ~~~
 
 **Teil 2 (نموذج):**
 
 ~~~de
-Was isst du zum Frühstück? Ich esse Brot mit Käse.
-Was ist dein Lieblingsessen? Mein Lieblingsessen ist Koshari.
-Gehst du oft ins Restaurant? Nein, nur am Wochenende.
+Was isst du zum Frühstück? Ich esse Brot mit Käse. || بتاكل إيه على الفطار؟ باكل عيش بجبنة.
+Was ist dein Lieblingsessen? Mein Lieblingsessen ist Koshari. || إيه أكلتك المفضلة؟ أكلتي المفضلة الكشري.
+Gehst du oft ins Restaurant? Nein, nur am Wochenende. || بتروح المطعم كتير؟ لأ، في الويك إند بس.
 ~~~
 
 **Teil 3 (نموذج):**
 
 ~~~de
-Einen Kaffee, bitte! Ja, gern.
-Gib mir bitte das Salz! Hier, bitte.
-Können Sie mir bitte die Speisekarte geben? Natürlich.
+Einen Kaffee, bitte! Ja, gern. || قهوة لو سمحت! أيوه، بكل سرور.
+Gib mir bitte das Salz! Hier, bitte. || ادّيني الملح لو سمحت! اتفضل.
+Können Sie mir bitte die Speisekarte geben? Natürlich. || ممكن تديني المنيو لو سمحت؟ طبعًا.
 ~~~
 
 **التصحيح:** Teil 1: ٣ لو قلت المعلومات والتهجّي والرقم مفهومين. Teil 2: كل سؤال ٢ وكل إجابة ١. Teil 3: كل طلب ٢ وكل رد ١. وافتكر: الكلمة لوحدها بنبرة سؤال مش سؤال، والسؤال عن معلومة مش طلب.` },
@@ -786,43 +786,43 @@ Können Sie mir bitte die Speisekarte geben? Natürlich.
 ### Teil 1: اسمع مرتين، واختار a أو b أو c
 
 ~~~hear Frau=f Mann=m Hören Teil 1
-Mann: Wie alt ist dein Sohn jetzt?
-Frau: Er ist neun. Im Mai wird er zehn. Seine Schwester ist schon zwölf.
+Mann: Wie alt ist dein Sohn jetzt? || الراجل: ابنك عنده كام سنة دلوقتي؟
+Frau: Er ist neun. Im Mai wird er zehn. Seine Schwester ist schon zwölf. || الست: عنده تسعة. في مايو هيكمّل عشرة. أخته عندها اتناشر خلاص.
 ? Wie alt ist der Sohn jetzt? || الابن عنده كام سنة دلوقتي؟
 - neun *
 - zehn
 - zwölf
 
-Mann: Gehen wir heute Abend ins Kino?
-Frau: Kino? Nein, ich bin zu müde. Lass uns lieber zu Hause einen Film sehen.
+Mann: Gehen wir heute Abend ins Kino? || الراجل: نروح السينما النهارده بالليل؟
+Frau: Kino? Nein, ich bin zu müde. Lass uns lieber zu Hause einen Film sehen. || الست: سينما؟ لأ، أنا تعبانة أوي. خلينا أحسن نتفرج على فيلم في البيت.
 ? Was machen die beiden heute Abend? || الاتنين هيعملوا إيه النهارده بالليل؟
 - Sie gehen ins Kino.
 - Sie sehen zu Hause einen Film. *
 - Sie gehen schlafen.
 
-Frau: Was haben Sie denn?
-Mann: Ich habe seit drei Tagen Rückenschmerzen. Kopfschmerzen habe ich nicht.
+Frau: Was haben Sie denn? || الست: مالك بقى؟
+Mann: Ich habe seit drei Tagen Rückenschmerzen. Kopfschmerzen habe ich nicht. || الراجل: ضهري بيوجعني من تلات أيام. صداع معنديش.
 ? Was tut dem Mann weh? || إيه اللي بيوجع الراجل؟
 - der Kopf
 - der Rücken *
 - der Bauch
 
-Mann: Wie kommst du zur Arbeit? Mit dem Auto?
-Frau: Nein, ich habe kein Auto. Im Sommer fahre ich mit dem Fahrrad, im Winter mit der Straßenbahn.
+Mann: Wie kommst du zur Arbeit? Mit dem Auto? || الراجل: بتروحي الشغل إزاي؟ بالعربية؟
+Frau: Nein, ich habe kein Auto. Im Sommer fahre ich mit dem Fahrrad, im Winter mit der Straßenbahn. || الست: لأ، معنديش عربية. في الصيف بروح بالعجلة، وفي الشتا بالترام.
 ? Wie fährt die Frau im Winter? || الست بتروح إزاي في الشتا؟
 - mit dem Auto
 - mit dem Fahrrad
 - mit der Straßenbahn *
 
-Frau: Die Wohnung ist schön. Wie viel kostet sie?
-Mann: Fünfhundertachtzig Euro, mit Nebenkosten siebenhundert.
+Frau: Die Wohnung ist schön. Wie viel kostet sie? || الست: الشقة حلوة. بكام؟
+Mann: Fünfhundertachtzig Euro, mit Nebenkosten siebenhundert. || الراجل: خمسمية وتمانين يورو، وبالمصاريف الإضافية سبعمية.
 ? Was kostet die Wohnung mit Nebenkosten? || الشقة بالمصاريف بكام؟
 - 580 €
 - 700 € *
 - 780 €
 
-Mann: Wo ist die Post, bitte?
-Frau: Gehen Sie hier geradeaus und dann links. Die Post ist neben der Apotheke.
+Mann: Wo ist die Post, bitte? || الراجل: البوسطة فين لو سمحتي؟
+Frau: Gehen Sie hier geradeaus und dann links. Die Post ist neben der Apotheke. || الست: امشي هنا على طول وبعدين شمال. البوسطة جنب الصيدلية.
 ? Wo ist die Post? || البوستة فين؟
 - neben der Bank
 - neben der Apotheke *
@@ -832,22 +832,22 @@ Frau: Gehen Sie hier geradeaus und dann links. Die Post ist neben der Apotheke.
 ### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
 
 ~~~hear Hören Teil 2
-m: Liebe Kunden, unser Geschäft schließt heute schon um achtzehn Uhr, nicht um zwanzig Uhr.
+m: Liebe Kunden, unser Geschäft schließt heute schon um achtzehn Uhr, nicht um zwanzig Uhr. || عملاءنا الأعزاء، محلنا هيقفل النهارده بدري الساعة ستة، مش الساعة تمانية.
 ? Das Geschäft ist heute bis zwanzig Uhr offen. || المحل مفتوح النهارده لحد ٨ بالليل
 - Richtig
 - Falsch *
 
-f: Information für alle Reisenden: Der Regionalexpress nach Bonn fährt heute pünktlich um vierzehn Uhr zehn ab.
+f: Information für alle Reisenden: Der Regionalexpress nach Bonn fährt heute pünktlich um vierzehn Uhr zehn ab. || معلومة لكل المسافرين: القطر الإقليمي لبون هيتحرك النهارده في ميعاده الساعة اتنين وعشرة.
 ? Der Zug nach Bonn hat keine Verspätung. || قطر بون مش متأخر
 - Richtig *
 - Falsch
 
-m: Die Kinderabteilung finden Sie jetzt im zweiten Stock, nicht mehr im Erdgeschoss.
+m: Die Kinderabteilung finden Sie jetzt im zweiten Stock, nicht mehr im Erdgeschoss. || قسم الأطفال بقى دلوقتي في الدور التاني، مش في الدور الأرضي.
 ? Die Kinderabteilung ist im Erdgeschoss. || قسم العيال في الدور الأرضي
 - Richtig
 - Falsch *
 
-f: Achtung, eine Durchsage: Der kleine Jonas sucht seine Eltern. Er wartet an der Information.
+f: Achtung, eine Durchsage: Der kleine Jonas sucht seine Eltern. Er wartet an der Information. || انتباه، إعلان: الطفل يوناس بيدوّر على أهله. هو مستني عند الاستعلامات.
 ? Jonas wartet an der Kasse. || يوناس مستني عند الكاشير
 - Richtig
 - Falsch *
@@ -856,31 +856,31 @@ f: Achtung, eine Durchsage: Der kleine Jonas sucht seine Eltern. Er wartet an de
 ### Teil 3: اسمع مرتين، واختار a أو b أو c
 
 ~~~hear Hören Teil 3
-m: Hallo Nora, hier ist Sami. Ich habe zwei Karten für das Konzert am Freitag. Hast du Zeit? Ruf mich bitte bis morgen an.
+m: Hallo Nora, hier ist Sami. Ich habe zwei Karten für das Konzert am Freitag. Hast du Zeit? Ruf mich bitte bis morgen an. || أهلا يا نورا، أنا سامي. معايا تذكرتين للحفلة يوم الجمعة. فاضية؟ كلميني لو سمحتي لحد بكرة.
 ? Was soll Nora machen? || نورا المفروض تعمل إيه؟
 - Karten kaufen
 - Sami anrufen *
 - am Freitag kommen
 
-f: Guten Tag, hier ist die Firma Becker. Ihr Vorstellungsgespräch ist nicht am Dienstag, sondern am Mittwoch um zehn Uhr.
+f: Guten Tag, hier ist die Firma Becker. Ihr Vorstellungsgespräch ist nicht am Dienstag, sondern am Mittwoch um zehn Uhr. || نهارك سعيد، معاك شركة بيكر. مقابلة الشغل بتاعتك مش يوم التلات، لأ يوم الأربع الساعة عشرة.
 ? Wann ist das Gespräch? || المقابلة إمتى؟
 - am Dienstag um zehn
 - am Mittwoch um zehn *
 - am Mittwoch um zwei
 
-m: Hier ist die Apotheke am Markt. Ihr Medikament ist jetzt da. Sie können es heute bis achtzehn Uhr abholen.
+m: Hier ist die Apotheke am Markt. Ihr Medikament ist jetzt da. Sie können es heute bis achtzehn Uhr abholen. || معاك صيدلية السوق. الدوا بتاعك وصل. تقدر تستلمه النهارده لحد الساعة ستة.
 ? Bis wann kann man das Medikament heute abholen? || ممكن تاخد الدوا النهارده لحد إمتى؟
 - bis 8 Uhr
 - bis 16 Uhr
 - bis 18 Uhr *
 
-f: Hallo Karim, hier ist Lea. Ich kann heute nicht zum Kurs kommen. Mein Kind ist krank. Kannst du mir die Hausaufgaben schicken?
+f: Hallo Karim, hier ist Lea. Ich kann heute nicht zum Kurs kommen. Mein Kind ist krank. Kannst du mir die Hausaufgaben schicken? || أهلا يا كريم، أنا ليا. مش هقدر آجي الكورس النهارده. ابني عيان. ممكن تبعتلي الواجب؟
 ? Warum kommt Lea nicht? || ليا مش جاية ليه؟
 - Sie ist krank.
 - Ihr Kind ist krank. *
 - Sie muss arbeiten.
 
-m: Guten Tag, Herr Hassan, hier ist das Bürgeramt. Für Ihren neuen Pass brauchen wir noch ein Foto. Bitte bringen Sie es diese Woche vorbei.
+m: Guten Tag, Herr Hassan, hier ist das Bürgeramt. Für Ihren neuen Pass brauchen wir noch ein Foto. Bitte bringen Sie es diese Woche vorbei. || نهارك سعيد يا أستاذ حسن، معاك مكتب خدمة المواطنين. عشان الباسبور الجديد لسه محتاجين صورة. لو سمحت عدّي هاتها الأسبوع ده.
 ? Was braucht das Bürgeramt? || البلدية محتاجة إيه؟
 - ein Foto *
 - einen Brief
@@ -892,24 +892,24 @@ m: Guten Tag, Herr Hassan, hier ist das Bürgeramt. Für Ihren neuen Pass brauch
 ### Teil 1: نصين، صح ولا غلط
 
 ~~~read Lesen Teil 1
-Hallo Sara,
-ich bin ab Montag für zwei Wochen in Ägypten. Kannst du meine Blumen gießen?
-Der Schlüssel ist bei Frau Klein im Erdgeschoss.
-Die Post kannst du auf den Tisch legen.
-Danke und liebe Grüße
-Mona
+Hallo Sara, || أهلا يا سارة،
+ich bin ab Montag für zwei Wochen in Ägypten. Kannst du meine Blumen gießen? || أنا من يوم الإتنين هبقى في مصر أسبوعين. ممكن تسقي الورد بتاعي؟
+Der Schlüssel ist bei Frau Klein im Erdgeschoss. || المفتاح مع مدام كلاين في الدور الأرضي.
+Die Post kannst du auf den Tisch legen. || الجوابات ممكن تحطيها على الترابيزة.
+Danke und liebe Grüße || شكرًا ومع خالص حبي
+Mona || منى
 ? Mona ist zwei Wochen im Urlaub. || منى أجازة أسبوعين
 - Richtig *
 - Falsch
 ? Sara bekommt den Schlüssel von Mona. || سارة هتاخد المفتاح من منى
 - Richtig
 - Falsch *
-Liebe Eltern,
-am Freitag, den 12. Mai, machen wir einen Ausflug in den Zoo.
-Wir fahren um 8 Uhr mit dem Bus von der Schule ab und sind um 15 Uhr zurück.
-Bitte geben Sie Ihrem Kind Essen, Trinken und 5 Euro für den Eintritt mit.
-Mit freundlichen Grüßen
-Frau Becker, Klasse 2b
+Liebe Eltern, || أولياء الأمور الأعزاء،
+am Freitag, den 12. Mai, machen wir einen Ausflug in den Zoo. || يوم الجمعة ١٢ مايو هنعمل رحلة لجنينة الحيوانات.
+Wir fahren um 8 Uhr mit dem Bus von der Schule ab und sind um 15 Uhr zurück. || هنتحرك بالأتوبيس من المدرسة الساعة ٨ وهنرجع الساعة ٣.
+Bitte geben Sie Ihrem Kind Essen, Trinken und 5 Euro für den Eintritt mit. || لو سمحتم ابعتوا مع ابنكم أكل وشرب و٥ يورو للدخول.
+Mit freundlichen Grüßen || مع خالص التحية
+Frau Becker, Klasse 2b || مدام بيكر، فصل 2b
 ? Die Kinder fahren mit dem Zug. || العيال هيروحوا بالقطر
 - Richtig
 - Falsch *
@@ -924,28 +924,28 @@ Frau Becker, Klasse 2b
 ### Teil 2: أنهي إعلان؟ a ولا b
 
 ~~~read Lesen Teil 2
-a: www.zahnarzt-mueller.de — Zahnarztpraxis, Termine nur nach Vereinbarung, Mo–Fr.
-b: www.zahnnotdienst.de — Zahnärzte am Wochenende und in der Nacht.
+a: www.zahnarzt-mueller.de — Zahnarztpraxis, Termine nur nach Vereinbarung, Mo–Fr. || أ: موقع zahnarzt-mueller — عيادة أسنان، المواعيد بالاتفاق بس، الإتنين–الجمعة.
+b: www.zahnnotdienst.de — Zahnärzte am Wochenende und in der Nacht. || ب: موقع zahnnotdienst — دكاترة أسنان في الويك إند وبالليل.
 ? Sie haben am Samstag starke Zahnschmerzen. || عندك وجع سنان جامد يوم السبت
 - a
 - b *
-a: Fahrschule Schnell — Führerschein in 4 Wochen, Kurse auch auf Englisch.
-b: Fahrradschule Sicher — Fahrradfahren lernen für Erwachsene, kleine Gruppen.
+a: Fahrschule Schnell — Führerschein in 4 Wochen, Kurse auch auf Englisch. || أ: مدرسة سواقة «شنيل» — رخصة في ٤ أسابيع، والكورسات كمان بالإنجليزي.
+b: Fahrradschule Sicher — Fahrradfahren lernen für Erwachsene, kleine Gruppen. || ب: مدرسة عجل «زيشر» — تعليم ركوب العجل للكبار، جروبات صغيرة.
 ? Sie möchten Auto fahren lernen. || عايز تتعلم تسوق عربية
 - a *
 - b
-a: Wohnung Köln-Süd — 3 Zimmer, Balkon, 950 € warm, ab sofort frei.
-b: Wohnung Köln-Nord — 3 Zimmer, Garten, 980 € warm, frei ab 1. September.
+a: Wohnung Köln-Süd — 3 Zimmer, Balkon, 950 € warm, ab sofort frei. || أ: شقة كولونيا الجنوب — ٣ أوض، بلكونة، ٩٥٠ يورو شامل، فاضية حالًا.
+b: Wohnung Köln-Nord — 3 Zimmer, Garten, 980 € warm, frei ab 1. September. || ب: شقة كولونيا الشمال — ٣ أوض، جنينة، ٩٨٠ يورو شامل، فاضية من ١ سبتمبر.
 ? Sie suchen eine 3-Zimmer-Wohnung mit Garten für Ihre Kinder. || بتدوّر على شقة ٣ أوض بجنينة لعيالك
 - a
 - b *
-a: Stadtbibliothek — Bücher, Filme und Deutschkurse für Kinder, kostenlos.
-b: Buchhandlung Lesen — Bücher und Zeitungen, auch auf Arabisch und Englisch.
+a: Stadtbibliothek — Bücher, Filme und Deutschkurse für Kinder, kostenlos. || أ: مكتبة المدينة — كتب وأفلام وكورسات ألماني للأطفال، ببلاش.
+b: Buchhandlung Lesen — Bücher und Zeitungen, auch auf Arabisch und Englisch. || ب: مكتبة «ليزن» (محل كتب) — كتب وجرايد، وكمان بالعربي والإنجليزي.
 ? Sie möchten ein Buch auf Arabisch kaufen. || عايز تشتري كتاب بالعربي
 - a
 - b *
-a: Jobcenter — Beratung für Arbeitssuchende, Termin online.
-b: Bürgeramt — Anmeldung, Pass und Ausweis, Termin online.
+a: Jobcenter — Beratung für Arbeitssuchende, Termin online. || أ: مكتب العمل (Jobcenter) — استشارة للي بيدوروا على شغل، الميعاد أونلاين.
+b: Bürgeramt — Anmeldung, Pass und Ausweis, Termin online. || ب: مكتب خدمة المواطنين — تسجيل العنوان، والباسبور، والبطاقة، الميعاد أونلاين.
 ? Sie sind neu in der Stadt und müssen Ihre Wohnung anmelden. || إنت جديد في المدينة ولازم تسجّل شقتك
 - a
 - b *
@@ -954,28 +954,28 @@ b: Bürgeramt — Anmeldung, Pass und Ausweis, Termin online.
 ### Teil 3: يافطات، صح ولا غلط
 
 ~~~read Lesen Teil 3
-An der Arztpraxis
-Liebe Patienten, die Praxis ist vom 1. bis 14. August geschlossen. Vertretung: Dr. Lang, Marktstraße 3.
+An der Arztpraxis || على العيادة
+Liebe Patienten, die Praxis ist vom 1. bis 14. August geschlossen. Vertretung: Dr. Lang, Marktstraße 3. || المرضى الأعزاء، العيادة مقفولة من ١ لـ ١٤ أغسطس. البديل: دكتور لانج، شارع السوق ٣.
 ? Am fünften August kann man zu Dr. Lang gehen. || يوم ٥ أغسطس ممكن تروح لدكتور لانج
 - Richtig *
 - Falsch
-Im Bus
-Bitte vorne einsteigen und die Fahrkarte zeigen.
+Im Bus || في الأتوبيس
+Bitte vorne einsteigen und die Fahrkarte zeigen. || لو سمحت اطلع من قدام ووري التذكرة.
 ? Man kann hinten einsteigen. || ممكن تركب من ورا
 - Richtig
 - Falsch *
-Im Park
-Hunde bitte an der Leine führen. Spielplatz nur für Kinder.
+Im Park || في الجنينة العامة
+Hunde bitte an der Leine führen. Spielplatz nur für Kinder. || لو سمحت امشي بالكلب بالسلسلة. الملعب للأطفال بس.
 ? Hunde dürfen auf den Spielplatz. || الكلاب مسموح لها في الملعب
 - Richtig
 - Falsch *
-An der Bank
-Unser Geldautomat ist rund um die Uhr für Sie da.
+An der Bank || في البنك
+Unser Geldautomat ist rund um die Uhr für Sie da. || مكنة الصرّاف بتاعتنا شغالة ٢٤ ساعة.
 ? Man kann auch in der Nacht Geld abheben. || ممكن تسحب فلوس بالليل كمان
 - Richtig *
 - Falsch
-Im Hotel
-Frühstück von 6:30 bis 10:00 Uhr im Restaurant, 1. Stock.
+Im Hotel || في الفندق
+Frühstück von 6:30 bis 10:00 Uhr im Restaurant, 1. Stock. || الفطار من ٦:٣٠ لـ ١٠:٠٠ في المطعم، الدور الأول.
 ? Das Frühstück ist im Erdgeschoss. || الفطار في الدور الأرضي
 - Richtig
 - Falsch *
@@ -1054,17 +1054,17 @@ Karim
               sol: R`**Teil 2 (نموذج):**
 
 ~~~de
-Wie viele Zimmer hat deine Wohnung? Sie hat drei Zimmer.
-Kennst du deine Nachbarn? Ja, sie sind sehr nett.
-Ist deine Miete hoch? Ja, sie ist ein bisschen teuer.
+Wie viele Zimmer hat deine Wohnung? Sie hat drei Zimmer. || شقتك فيها كام أوضة؟ فيها تلات أوض.
+Kennst du deine Nachbarn? Ja, sie sind sehr nett. || تعرف جيرانك؟ أيوه، لطاف جدًا.
+Ist deine Miete hoch? Ja, sie ist ein bisschen teuer. || إيجارك عالي؟ أيوه، غالي شوية.
 ~~~
 
 **Teil 3 (نموذج):**
 
 ~~~de
-Gib mir bitte den Schlüssel! Hier, bitte.
-Kann ich bitte einen Kuli haben? Ja, natürlich.
-Geben Sie mir bitte das Formular. Bitte schön.
+Gib mir bitte den Schlüssel! Hier, bitte. || ادّيني المفتاح لو سمحت! اتفضل.
+Kann ich bitte einen Kuli haben? Ja, natürlich. || ممكن آخد قلم لو سمحت؟ أيوه، طبعًا.
+Geben Sie mir bitte das Formular. Bitte schön. || لو سمحت إدّيني الاستمارة. اتفضل.
 ~~~
 
 **التصحيح:** Teil 2: كل سؤال ٢ وإجابة ١. Teil 3: كل طلب ٢ ورد ١. و Teil 1 فيه تهجّي اسم الشارع: كل حرف بأسماء الحروف الألماني (الوحدة الأولى).` },
@@ -1100,43 +1100,43 @@ Geben Sie mir bitte das Formular. Bitte schön.
 ### Teil 1: اسمع مرتين، واختار a أو b أو c
 
 ~~~hear Frau=f Mann=m Hören Teil 1
-Frau: Wann beginnt der Film? Um acht?
-Mann: Nein, um Viertel nach acht. Aber wir treffen uns schon um acht vor dem Kino.
+Frau: Wann beginnt der Film? Um acht? || الست: الفيلم بيبدأ إمتى؟ الساعة تمانية؟
+Mann: Nein, um Viertel nach acht. Aber wir treffen uns schon um acht vor dem Kino. || الراجل: لأ، الساعة تمانية وربع. بس هنتقابل من الساعة تمانية قدام السينما.
 ? Wann beginnt der Film? || الفيلم بيبدأ إمتى؟
 - um 8:00 Uhr
 - um 8:15 Uhr *
 - um 7:45 Uhr
 
-Mann: Was kaufen wir für das Abendessen? Fisch?
-Frau: Fisch hatten wir gestern. Lass uns heute Hähnchen mit Reis machen.
+Mann: Was kaufen wir für das Abendessen? Fisch? || الراجل: نشتري إيه للعشا؟ سمك؟
+Frau: Fisch hatten wir gestern. Lass uns heute Hähnchen mit Reis machen. || الست: كلنا سمك إمبارح. خلينا النهارده نعمل فراخ برز.
 ? Was essen sie heute? || هياكلوا إيه النهارده؟
 - Fisch
 - Hähnchen mit Reis *
 - Pizza
 
-Frau: Hallo! Ist hier noch frei?
-Mann: Nein, leider nicht. Mein Kollege kommt gleich. Aber dort am Fenster ist noch ein Platz frei.
+Frau: Hallo! Ist hier noch frei? || الست: أهلا! المكان ده فاضي؟
+Mann: Nein, leider nicht. Mein Kollege kommt gleich. Aber dort am Fenster ist noch ein Platz frei. || الراجل: لأ، للأسف. زميلي جاي حالًا. بس هناك جنب الشباك لسه فيه مكان فاضي.
 ? Wo kann die Frau sitzen? || الست تقعد فين؟
 - neben dem Mann
 - am Fenster *
 - an der Tür
 
-Mann: Wie lange bleibst du in Kairo?
-Frau: Drei Wochen. Ich fliege am ersten August und komme am zweiundzwanzigsten zurück.
+Mann: Wie lange bleibst du in Kairo? || الراجل: هتقعدي في القاهرة قد إيه؟
+Frau: Drei Wochen. Ich fliege am ersten August und komme am zweiundzwanzigsten zurück. || الست: تلات أسابيع. هسافر يوم ١ أغسطس وهرجع يوم ٢٢.
 ? Wie lange bleibt die Frau in Kairo? || الست هتقعد في القاهرة قد إيه؟
 - eine Woche
 - zwei Wochen
 - drei Wochen *
 
-Frau: Entschuldigung, wo finde ich die Milch?
-Mann: Nicht hier bei den Getränken. Die Milch ist hinten links, neben dem Käse.
+Frau: Entschuldigung, wo finde ich die Milch? || الست: لو سمحت، ألاقي اللبن فين؟
+Mann: Nicht hier bei den Getränken. Die Milch ist hinten links, neben dem Käse. || الراجل: مش هنا عند المشروبات. اللبن ورا على الشمال، جنب الجبنة.
 ? Wo ist die Milch? || اللبن فين؟
 - bei den Getränken
 - neben dem Käse *
 - vorne rechts
 
-Mann: Kannst du mir bitte helfen? Mein Computer funktioniert nicht.
-Frau: Heute habe ich keine Zeit. Aber morgen Nachmittag komme ich zu dir.
+Mann: Kannst du mir bitte helfen? Mein Computer funktioniert nicht. || الراجل: ممكن تساعديني لو سمحتي؟ الكمبيوتر بتاعي مش شغال.
+Frau: Heute habe ich keine Zeit. Aber morgen Nachmittag komme ich zu dir. || الست: النهارده معنديش وقت. بس بكرة بعد الضهر هاجيلك.
 ? Wann hilft die Frau? || الست هتساعد إمتى؟
 - heute
 - morgen Vormittag
@@ -1146,22 +1146,22 @@ Frau: Heute habe ich keine Zeit. Aber morgen Nachmittag komme ich zu dir.
 ### Teil 2: اسمع مرة واحدة بس، صح ولا غلط
 
 ~~~hear Hören Teil 2
-f: Liebe Fahrgäste, wegen eines Unfalls fährt dieser Zug nur bis Köln. Bitte steigen Sie in Köln in den Bus nach Bonn um.
+f: Liebe Fahrgäste, wegen eines Unfalls fährt dieser Zug nur bis Köln. Bitte steigen Sie in Köln in den Bus nach Bonn um. || ركابنا الأعزاء، بسبب حادثة القطر ده هيوصل لحد كولونيا بس. لو سمحتم انزلوا في كولونيا واركبوا الأتوبيس لبون.
 ? Der Zug fährt heute bis Bonn. || القطر النهارده رايح لحد بون
 - Richtig
 - Falsch *
 
-m: Liebe Kundinnen und Kunden, an Kasse fünf können Sie jetzt auch mit Karte bezahlen.
+m: Liebe Kundinnen und Kunden, an Kasse fünf können Sie jetzt auch mit Karte bezahlen. || عملاءنا الأعزاء، على كاشير خمسة تقدروا دلوقتي تدفعوا بالكارت كمان.
 ? An Kasse fünf kann man mit Karte bezahlen. || في كاشير ٥ ممكن تدفع بالكارت
 - Richtig *
 - Falsch
 
-f: Information für die Passagiere nach Berlin: Ihr Flug ist nicht an Gate A neun, sondern an Gate C neun.
+f: Information für die Passagiere nach Berlin: Ihr Flug ist nicht an Gate A neun, sondern an Gate C neun. || معلومة للمسافرين لبرلين: رحلتكم مش من بوابة A9، لأ من بوابة C9.
 ? Der Flug nach Berlin geht von Gate C neun. || طيارة برلين من بوابة C9
 - Richtig *
 - Falsch
 
-m: Das Schwimmbad ist heute wegen Reinigung geschlossen. Morgen sind wir ab sieben Uhr wieder für Sie da.
+m: Das Schwimmbad ist heute wegen Reinigung geschlossen. Morgen sind wir ab sieben Uhr wieder für Sie da. || حمام السباحة مقفول النهارده عشان التنضيف. بكرة هنبقى فاتحين تاني من الساعة سبعة.
 ? Man kann heute schwimmen. || ممكن تعوم النهارده
 - Richtig
 - Falsch *
@@ -1170,31 +1170,31 @@ m: Das Schwimmbad ist heute wegen Reinigung geschlossen. Morgen sind wir ab sieb
 ### Teil 3: اسمع مرتين، واختار a أو b أو c
 
 ~~~hear Hören Teil 3
-f: Hallo Sami, hier ist Mona. Das Treffen am Samstag ist nicht bei mir, sondern bei Karim. Seine Adresse schicke ich dir per SMS.
+f: Hallo Sami, hier ist Mona. Das Treffen am Samstag ist nicht bei mir, sondern bei Karim. Seine Adresse schicke ich dir per SMS. || أهلا يا سامي، أنا منى. اللقاء يوم السبت مش عندي، لأ عند كريم. هبعتلك عنوانه في رسالة.
 ? Wo ist das Treffen? || المقابلة فين؟
 - bei Mona
 - bei Karim *
 - bei Sami
 
-m: Guten Tag, hier ist das Autohaus Weber. Ihr Auto ist fertig. Sie können es ab fünfzehn Uhr abholen. Es kostet dreihundertzwanzig Euro.
+m: Guten Tag, hier ist das Autohaus Weber. Ihr Auto ist fertig. Sie können es ab fünfzehn Uhr abholen. Es kostet dreihundertzwanzig Euro. || نهارك سعيد، معاك معرض عربيات فيبر. عربيتك جاهزة. تقدر تستلمها من الساعة تلاتة. الحساب تلتمية وعشرين يورو.
 ? Was kostet die Reparatur? || التصليح بكام؟
 - 230 €
 - 320 € *
 - 350 €
 
-f: Hallo Paul, ich bin's, Lea. Ich stehe vor deiner Tür, aber du bist nicht da. Ich warte im Café an der Ecke.
+f: Hallo Paul, ich bin's, Lea. Ich stehe vor deiner Tür, aber du bist nicht da. Ich warte im Café an der Ecke. || أهلا يا بول، أنا ليا. أنا واقفة قدام بابك، بس انت مش موجود. هستناك في الكافيه اللي على الناصية.
 ? Wo wartet Lea? || ليا مستنية فين؟
 - vor der Tür
 - im Café *
 - zu Hause
 
-m: Hier ist die Zahnarztpraxis Dr. Klein. Wir müssen Ihren Termin am Dienstag leider absagen. Bitte rufen Sie uns für einen neuen Termin an.
+m: Hier ist die Zahnarztpraxis Dr. Klein. Wir müssen Ihren Termin am Dienstag leider absagen. Bitte rufen Sie uns für einen neuen Termin an. || معاك عيادة أسنان دكتور كلاين. للأسف لازم نلغي ميعادك يوم التلات. لو سمحت كلمنا عشان ميعاد جديد.
 ? Was soll man machen? || المفروض تعمل إيه؟
 - am Dienstag kommen
 - anrufen *
 - eine E-Mail schreiben
 
-f: Guten Morgen, hier ist Frau Becker aus der Schule. Ihre Tochter hat Fieber. Können Sie sie bitte um elf Uhr abholen?
+f: Guten Morgen, hier ist Frau Becker aus der Schule. Ihre Tochter hat Fieber. Können Sie sie bitte um elf Uhr abholen? || صباح الخير، أنا مدام بيكر من المدرسة. بنتك عندها سخونية. ممكن تيجي تاخدها الساعة حداشر؟
 ? Was soll man um elf Uhr machen? || المفروض تعمل إيه الساعة ١١؟
 - zum Arzt gehen
 - die Tochter abholen *
@@ -1208,21 +1208,21 @@ f: Guten Morgen, hier ist Frau Becker aus der Schule. Ihre Tochter hat Fieber. K
 ### Teil 1: نصين، صح ولا غلط
 
 ~~~read Lesen Teil 1
-Liebe Nachbarn,
-am Samstag ziehen wir aus. Ab 8 Uhr steht ein großes Auto vor dem Haus.
-Es ist vielleicht ein bisschen laut. Das tut uns leid!
-Unsere Pflanzen schenken wir gern: Sie stehen im Hof.
-Familie Özdemir, 2. Stock
+Liebe Nachbarn, || جيراننا الأعزاء،
+am Samstag ziehen wir aus. Ab 8 Uhr steht ein großes Auto vor dem Haus. || يوم السبت هنعزّل. من الساعة ٨ هتبقى فيه عربية كبيرة قدام العمارة.
+Es ist vielleicht ein bisschen laut. Das tut uns leid! || ممكن تبقى في دوشة شوية. إحنا آسفين!
+Unsere Pflanzen schenken wir gern: Sie stehen im Hof. || الزرع بتاعنا هنديه هدية بكل سرور: هو في الحوش.
+Familie Özdemir, 2. Stock || عيلة أوزدمير، الدور التاني
 ? Familie Özdemir zieht am Samstag ein. || عيلة أوزدمير هتسكن يوم السبت
 - Richtig
 - Falsch *
 ? Die Nachbarn können Pflanzen bekommen. || الجيران ممكن ياخدوا نباتات
 - Richtig *
 - Falsch
-Hallo Jonas,
-ich bin heute im Büro bis 19 Uhr. Kannst du die Kinder um 16 Uhr vom Kindergarten abholen?
-Im Kühlschrank ist noch Suppe für heute Abend.
-Bis später, Anna
+Hallo Jonas, || أهلا يا يوناس،
+ich bin heute im Büro bis 19 Uhr. Kannst du die Kinder um 16 Uhr vom Kindergarten abholen? || أنا النهارده في المكتب لحد ٧. ممكن تجيب الأولاد من الحضانة الساعة ٤؟
+Im Kühlschrank ist noch Suppe für heute Abend. || في التلاجة لسه فيه شوربة للعشا النهارده.
+Bis später, Anna || أشوفك بعدين، آنا
 ? Anna arbeitet heute lange. || آنا بتشتغل النهارده لحد متأخر
 - Richtig *
 - Falsch
@@ -1237,28 +1237,28 @@ Bis später, Anna
 ### Teil 2: أنهي إعلان؟ a ولا b
 
 ~~~read Lesen Teil 2
-a: www.bahn-tickets.de — Zugtickets für ganz Deutschland, online kaufen.
-b: www.fernbus-reisen.de — Günstig mit dem Bus durch Europa, ab 9 €.
+a: www.bahn-tickets.de — Zugtickets für ganz Deutschland, online kaufen. || أ: موقع bahn-tickets — تذاكر قطر لكل ألمانيا، اشتريها أونلاين.
+b: www.fernbus-reisen.de — Günstig mit dem Bus durch Europa, ab 9 €. || ب: موقع fernbus-reisen — سفر رخيص بالأتوبيس في أوروبا، من ٩ يورو.
 ? Sie möchten billig mit dem Bus nach Paris fahren. || عايز تروح باريس بالأتوبيس ورخيص
 - a
 - b *
-a: Familienzentrum — Babykurse, Spielgruppen, Beratung für Eltern.
-b: Seniorenzentrum — Kurse und Kaffee für Menschen ab 60.
+a: Familienzentrum — Babykurse, Spielgruppen, Beratung für Eltern. || أ: مركز العيلة — كورسات للبيبيهات، جروبات لعب، استشارة للأهل.
+b: Seniorenzentrum — Kurse und Kaffee für Menschen ab 60. || ب: مركز كبار السن — كورسات وقهوة للناس من ٦٠ سنة.
 ? Sie haben ein Baby und suchen andere Eltern. || عندك بيبي وبتدوّر على أهالي تانيين
 - a *
 - b
-a: Restaurant Nil — Ägyptische Küche, Mo–So 12–23 Uhr.
-b: Café Morgen — Frühstück und Kuchen, Mo–Fr 7–14 Uhr.
+a: Restaurant Nil — Ägyptische Küche, Mo–So 12–23 Uhr. || أ: مطعم النيل — أكل مصري، كل يوم ١٢–١١ بالليل.
+b: Café Morgen — Frühstück und Kuchen, Mo–Fr 7–14 Uhr. || ب: كافيه مورجن — فطار وكيك، الإتنين–الجمعة ٧–٢.
 ? Sie möchten am Sonntagabend essen gehen. || عايز تاكل برّه يوم الحد بالليل
 - a *
 - b
-a: Sprachtandem Köln — Deutsch sprechen mit Deutschen, kostenlos, jeden Mittwoch.
-b: Sprachschule Plus — Deutschprüfung A1 und B1, Kurs 400 €.
+a: Sprachtandem Köln — Deutsch sprechen mit Deutschen, kostenlos, jeden Mittwoch. || أ: تبادل لغات كولونيا — اتكلم ألماني مع ألمان، ببلاش، كل أربع.
+b: Sprachschule Plus — Deutschprüfung A1 und B1, Kurs 400 €. || ب: مدرسة لغات بلس — امتحان ألماني A1 وB1، الكورس ٤٠٠ يورو.
 ? Sie möchten ohne Geld mit Deutschen sprechen. || عايز تتكلم مع ألمان من غير فلوس
 - a *
 - b
-a: Handyladen Mobil — Handys reparieren, schnell und günstig.
-b: Elektro-Markt — Neue Handys und Computer, große Auswahl.
+a: Handyladen Mobil — Handys reparieren, schnell und günstig. || أ: محل موبايلات «موبيل» — تصليح موبايلات، بسرعة وبسعر رخيص.
+b: Elektro-Markt — Neue Handys und Computer, große Auswahl. || ب: معرض إلكترونيات — موبايلات وكمبيوترات جديدة، اختيارات كتير.
 ? Ihr Handy ist kaputt und Sie möchten es reparieren lassen. || موبايلك بايظ وعايز تصلّحه
 - a *
 - b
@@ -1267,28 +1267,28 @@ b: Elektro-Markt — Neue Handys und Computer, große Auswahl.
 ### Teil 3: يافطات، صح ولا غلط
 
 ~~~read Lesen Teil 3
-Am Kino
-Heute alle Filme nur 6 Euro! Kinder 4 Euro.
+Am Kino || على السينما
+Heute alle Filme nur 6 Euro! Kinder 4 Euro. || النهارده كل الأفلام بـ ٦ يورو بس! الأطفال ٤ يورو.
 ? Erwachsene bezahlen heute sechs Euro. || الكبار بيدفعوا النهارده ٦ يورو
 - Richtig *
 - Falsch
-An der Tür der Bäckerei
-Wir machen Urlaub vom 3. bis 10. Juli. Ab 11. Juli sind wir wieder da.
+An der Tür der Bäckerei || على باب المخبز
+Wir machen Urlaub vom 3. bis 10. Juli. Ab 11. Juli sind wir wieder da. || إحنا في أجازة من ٣ لـ ١٠ يوليو. من ١١ يوليو هنرجع.
 ? Am achten Juli kann man hier Brot kaufen. || يوم ٨ يوليو ممكن تشتري عيش هنا
 - Richtig
 - Falsch *
-Im Treppenhaus
-Der Aufzug ist kaputt. Bitte die Treppe benutzen.
+Im Treppenhaus || على السلم
+Der Aufzug ist kaputt. Bitte die Treppe benutzen. || الأسانسير عطلان. لو سمحت استخدم السلم.
 ? Man kann heute mit dem Aufzug fahren. || ممكن تركب الأسانسير النهارده
 - Richtig
 - Falsch *
-Am Bürgeramt
-Termine nur online. Ohne Termin keine Anmeldung.
+Am Bürgeramt || في مكتب خدمة المواطنين
+Termine nur online. Ohne Termin keine Anmeldung. || المواعيد أونلاين بس. من غير ميعاد مفيش تسجيل.
 ? Für die Anmeldung braucht man einen Termin. || للتسجيل محتاج ميعاد
 - Richtig *
 - Falsch
-In der Bibliothek
-Bitte leise sein! Telefonieren nur im Eingang.
+In der Bibliothek || في المكتبة
+Bitte leise sein! Telefonieren nur im Eingang. || لو سمحت وطّي صوتك! التليفونات عند المدخل بس.
 ? Im Eingang darf man telefonieren. || عند المدخل مسموح تتكلم في التليفون
 - Richtig *
 - Falsch
@@ -1345,7 +1345,7 @@ D  Computerkurs für Anfänger, Montag 18 Uhr
 ~~~
 
 ~~~read ÖSD Lesen Aufgabe 1
-Situationen
+Situationen || المواقف
 ? Sie arbeiten in der Woche und möchten am Samstag Deutsch lernen. || بتشتغل طول الأسبوع وعايز تتعلم ألماني يوم السبت
 - A *
 - B
@@ -1368,19 +1368,19 @@ Situationen
 ### telc Hören und antworten: اسمع واختار الرد المناسب
 
 ~~~hear telc Hören und antworten
-m: Wie geht es Ihnen?
+m: Wie geht es Ihnen? || عامل إيه؟ (بأدب، لحضرتك)
 ? Was antworten Sie? || ترد بإيه؟
 - Danke, gut. Und Ihnen? *
 - Ich heiße Karim.
 - Um acht Uhr.
 
-f: Möchten Sie etwas trinken?
+f: Möchten Sie etwas trinken? || تحب تشرب حاجة؟
 ? Was antworten Sie? || ترد بإيه؟
 - Ja, gern, einen Tee. *
 - Nein, ich wohne in Köln.
 - Das macht fünf Euro.
 
-m: Wann haben Sie morgen Zeit?
+m: Wann haben Sie morgen Zeit? || حضرتك فاضي إمتى بكرة؟
 ? Was antworten Sie? || ترد بإيه؟
 - Am Nachmittag, ab drei. *
 - Ich habe kein Auto.
@@ -1390,7 +1390,7 @@ m: Wann haben Sie morgen Zeit?
 ### telc Sprachbausteine: كمّل الفراغ
 
 ~~~read telc Sprachbausteine
-Liebe Sara, (1) ___ Samstag habe ich Geburtstag. Ich mache (2) ___ Party. Kommst du (3) ___ mir?
+Liebe Sara, (1) ___ Samstag habe ich Geburtstag. Ich mache (2) ___ Party. Kommst du (3) ___ mir? || سارة العزيزة، (١) ___ السبت عيد ميلادي. هعمل (٢) ___ حفلة. هتيجي (٣) ___ ؟
 ? (1) || الفراغ الأول
 - Am *
 - Im
@@ -1451,17 +1451,17 @@ Mona Adel
               sol: R`**Teil 2 (نموذج):**
 
 ~~~de
-Was machst du am Wochenende? Ich besuche meine Freunde.
-Machst du gern Sport? Ja, ich spiele gern Fußball.
-Wohin fährst du im Urlaub? Ich fahre nach Ägypten.
+Was machst du am Wochenende? Ich besuche meine Freunde. || بتعمل إيه في الويك إند؟ بزور أصحابي.
+Machst du gern Sport? Ja, ich spiele gern Fußball. || بتحب الرياضة؟ أيوه، بحب ألعب كورة.
+Wohin fährst du im Urlaub? Ich fahre nach Ägypten. || هتسافر فين في الأجازة؟ هسافر مصر.
 ~~~
 
 **Teil 3 (نموذج):**
 
 ~~~de
-Eine Fahrkarte nach Bonn, bitte! Gern, das macht acht Euro.
-Ein Glas Wasser, bitte! Hier, bitte.
-Kann ich bitte kurz dein Handy haben? Ja, natürlich.
+Eine Fahrkarte nach Bonn, bitte! Gern, das macht acht Euro. || تذكرة لبون لو سمحت! بكل سرور، الحساب تمانية يورو.
+Ein Glas Wasser, bitte! Hier, bitte. || كوباية مية لو سمحت! اتفضل.
+Kann ich bitte kurz dein Handy haben? Ja, natürlich. || ممكن آخد موبايلك دقيقة؟ أيوه، طبعًا.
 ~~~
 
 **التصحيح:** Teil 2 كل سؤال ٢ وإجابة ١، و Teil 3 كل طلب ٢ ورد ١. و Teil 1 فيه تاريخ الميلاد: بالترتيبي ([[am dritten Juli neunzehnhundertneunzig]]).` },
@@ -1515,7 +1515,7 @@ Kann ich bitte kurz dein Handy haben? Ja, natürlich.
 ~~~
 
 ~~~read ÖSD Lesen Aufgabe 1
-Situationen
+Situationen || المواقف
 ? A: Sie arbeiten am Vormittag und möchten Deutsch lernen. || بتشتغل الصبح وعايز تتعلم ألماني
 - 1
 - 2 *
@@ -1659,8 +1659,8 @@ E: Mit dem Bus Nummer 7 sind Sie in 20 Minuten am Flughafen. || بأتوبيس �
 | F | 💻 حد قدام كمبيوتر في مكتب |
 
 ~~~hear Frau=f Mann=m ÖSD Hören Aufgabe 1
-Frau: Das macht zwölf Euro dreißig. Haben Sie eine Kundenkarte?
-Mann: Nein, leider nicht. Hier sind fünfzehn Euro.
+Frau: Das macht zwölf Euro dreißig. Haben Sie eine Kundenkarte? || الست: الحساب ١٢ يورو و٣٠. معاك كارت عميل؟
+Mann: Nein, leider nicht. Hier sind fünfzehn Euro. || الراجل: لأ، للأسف. اتفضلي ١٥ يورو.
 ? Welches Foto passt? || أنهي صورة؟
 - A *
 - B
@@ -1669,8 +1669,8 @@ Mann: Nein, leider nicht. Hier sind fünfzehn Euro.
 - E
 - F
 
-Mann: Ist es noch weit bis zur Hütte?
-Frau: Nein, noch eine halbe Stunde. Schau mal, die Berge sind so schön!
+Mann: Ist es noch weit bis zur Hütte? || الراجل: لسه فاضل كتير على الكوخ؟
+Frau: Nein, noch eine halbe Stunde. Schau mal, die Berge sind so schön! || الست: لأ، لسه نص ساعة. بص، الجبال حلوة أوي!
 ? Welches Foto passt? || أنهي صورة؟
 - A
 - B *
@@ -1679,8 +1679,8 @@ Frau: Nein, noch eine halbe Stunde. Schau mal, die Berge sind so schön!
 - E
 - F
 
-Frau: Die Tabletten nehmen Sie bitte zweimal am Tag, nach dem Essen.
-Mann: Gut, danke. Was kostet das?
+Frau: Die Tabletten nehmen Sie bitte zweimal am Tag, nach dem Essen. || الست: الحبوب خدها لو سمحت مرتين في اليوم، بعد الأكل.
+Mann: Gut, danke. Was kostet das? || الراجل: تمام، شكرًا. بكام؟
 ? Welches Foto passt? || أنهي صورة؟
 - A
 - B
@@ -1689,8 +1689,8 @@ Mann: Gut, danke. Was kostet das?
 - E
 - F
 
-Mann: Die Kartoffeln sind fertig. Kannst du bitte den Tisch decken?
-Frau: Moment, ich mache noch schnell den Salat.
+Mann: Die Kartoffeln sind fertig. Kannst du bitte den Tisch decken? || الراجل: البطاطس استوت. ممكن تحطي السفرة؟
+Frau: Moment, ich mache noch schnell den Salat. || الست: ثانية، هعمل السلطة بسرعة.
 ? Welches Foto passt? || أنهي صورة؟
 - A
 - B
@@ -1699,8 +1699,8 @@ Frau: Moment, ich mache noch schnell den Salat.
 - E
 - F
 
-Frau: Der Zug nach Salzburg hat zehn Minuten Verspätung.
-Mann: Oh nein, dann kommen wir zu spät!
+Frau: Der Zug nach Salzburg hat zehn Minuten Verspätung. || الست: القطر لسالزبورج متأخر عشر دقايق.
+Mann: Oh nein, dann kommen wir zu spät! || الراجل: يا خبر، كده هنتأخر!
 ? Welches Foto passt? || أنهي صورة؟
 - A
 - B
@@ -1741,35 +1741,35 @@ f: Guten Tag, hier spricht Sabine Kranz. Sie möchten mein Fahrrad ansehen. Das 
 المذيع بيسأل ٥ ناس نفس السؤال: [[Was machen Sie am Wochenende am liebsten?]] (بتحب تعمل إيه في الويك إند أكتر حاجة؟). لكل شخص إجابة واحدة.
 
 ~~~hear ÖSD Hören Aufgabe 3
-f: Am Wochenende? Ich lese gern, aber am liebsten treffe ich meine Freundinnen. Wir gehen oft zusammen ins Café.
+f: Am Wochenende? Ich lese gern, aber am liebsten treffe ich meine Freundinnen. Wir gehen oft zusammen ins Café. || في الويك إند؟ بحب أقرا، بس أكتر حاجة بحبها إني أقابل صاحباتي. بنروح الكافيه مع بعض كتير.
 ? Person 1: Was macht sie am liebsten? || الأولى بتحب تعمل إيه أكتر؟
 - Sport
 - Freunde treffen *
 - Lesen
 - Kochen
 
-m: Ich spiele jeden Samstag Fußball im Verein. Das ist für mich das Beste an der Woche.
+m: Ich spiele jeden Samstag Fußball im Verein. Das ist für mich das Beste an der Woche. || بلعب كورة كل سبت في النادي. دي أحلى حاجة في الأسبوع بالنسبالي.
 ? Person 2: Was macht er am liebsten? || التاني بيحب يعمل إيه أكتر؟
 - Sport *
 - Freunde treffen
 - Lesen
 - Kochen
 
-f: Na ja, Sport mache ich nicht so gern. Am Sonntag koche ich für die ganze Familie. Das macht mir am meisten Spaß.
+f: Na ja, Sport mache ich nicht so gern. Am Sonntag koche ich für die ganze Familie. Das macht mir am meisten Spaß. || بصراحة، الرياضة مش بحبها أوي. يوم الحد بطبخ للعيلة كلها. ودي أكتر حاجة بتبسطني.
 ? Person 3: Was macht sie am liebsten? || التالتة بتحب تعمل إيه أكتر؟
 - Sport
 - Freunde treffen
 - Lesen
 - Kochen *
 
-m: In der Woche habe ich keine Zeit. Am Wochenende liege ich auf dem Sofa und lese ein gutes Buch. Herrlich!
+m: In der Woche habe ich keine Zeit. Am Wochenende liege ich auf dem Sofa und lese ein gutes Buch. Herrlich! || طول الأسبوع معنديش وقت. في الويك إند بتمدد على الكنبة وبقرا كتاب حلو. تحفة!
 ? Person 4: Was macht er am liebsten? || الرابع بيحب يعمل إيه أكتر؟
 - Sport
 - Freunde treffen
 - Lesen *
 - Kochen
 
-f: Ich gehe gern ins Kino, aber am liebsten laufe ich im Park. Jeden Samstag zehn Kilometer!
+f: Ich gehe gern ins Kino, aber am liebsten laufe ich im Park. Jeden Samstag zehn Kilometer! || بحب أروح السينما، بس أكتر حاجة بحبها الجري في الجنينة. كل سبت عشرة كيلو!
 ? Person 5: Was macht sie am liebsten? || الخامسة بتحب تعمل إيه أكتر؟
 - Sport *
 - Freunde treffen
@@ -1884,10 +1884,10 @@ Hobby:           Schwimmen
               sol: R`**نموذج:**
 
 ~~~de
-Lieber Jonas,
-danke für die E-Mail! Ich komme am 12. Mai um 15 Uhr mit dem Zug an. Ich bleibe eine Woche. In Salzburg möchte ich die Altstadt sehen und viel spazieren gehen.
-Liebe Grüße
-Amira
+Lieber Jonas, || يوناس العزيز،
+danke für die E-Mail! Ich komme am 12. Mai um 15 Uhr mit dem Zug an. Ich bleibe eine Woche. In Salzburg möchte ich die Altstadt sehen und viel spazieren gehen. || شكرًا على الإيميل! هوصل يوم ١٢ مايو الساعة ٣ بالقطر. هقعد أسبوع. في سالزبورج حابة أشوف البلد القديمة وأتمشى كتير.
+Liebe Grüße || مع خالص حبي
+Amira || أميرة
 ~~~
 
 **ليه:** (١) [[Wann kommst du an?]] ← اليوم والساعة والمواصلة ([[ankommen]] بيتقسم: [[Ich komme … an]]). (٢) [[Wie lange?]] ← [[eine Woche]]. (٣) [[Was möchtest du machen?]] ← [[möchte … sehen]] والفعل في الآخر. و [[Lieber Jonas]] لأنه راجل، و [[Liebe Grüße]] في سطر لوحده والاسم تحته. حوالي ٣٥ كلمة. **الغلطة الشائعة:** تكتب عن الرحلة كلام كتير وتنسى سؤال من التلاتة.` },
@@ -1896,10 +1896,10 @@ Amira
               sol: R`**نموذج (Familie، Wohnort، Sprachen، Lieblingsessen):**
 
 ~~~de
-Familie: Ich bin verheiratet und habe zwei Kinder. Mein Sohn ist acht und meine Tochter ist fünf.
-Wohnort: Ich wohne in Alexandria. Die Stadt liegt am Meer, das gefällt mir sehr.
-Sprachen: Ich spreche Arabisch und Englisch. Deutsch lerne ich seit einem Jahr.
-Lieblingsessen: Mein Lieblingsessen ist Fisch mit Reis. Ich koche ihn oft am Freitag.
+Familie: Ich bin verheiratet und habe zwei Kinder. Mein Sohn ist acht und meine Tochter ist fünf. || العيلة: أنا متجوز وعندي طفلين. ابني عنده تمانية وبنتي عندها خمسة.
+Wohnort: Ich wohne in Alexandria. Die Stadt liegt am Meer, das gefällt mir sehr. || السكن: ساكن في إسكندرية. المدينة على البحر، ودي حاجة عاجباني جدًا.
+Sprachen: Ich spreche Arabisch und Englisch. Deutsch lerne ich seit einem Jahr. || اللغات: بتكلم عربي وإنجليزي. وبتعلم ألماني من سنة.
+Lieblingsessen: Mein Lieblingsessen ist Fisch mit Reis. Ich koche ihn oft am Freitag. || الأكلة المفضلة: أكلتي المفضلة سمك برز. بطبخه كتير يوم الجمعة.
 ~~~
 
 **ليه:** اختار المواضيع اللي عندك فيها كلام سهل، وسيب الصعب (لو مش بتشتغل، سيب [[Beruf]]). وكل موضوع جملة أساسية + تفصيلة ([[das gefällt mir sehr]]، [[seit einem Jahr]]): التفصيلة هي اللي بتفرق في الدرجة. والممتحن ممكن يسألك [[Wie alt sind Ihre Kinder?]]، فحضّر الأرقام.` },
@@ -1908,19 +1908,19 @@ Lieblingsessen: Mein Lieblingsessen ist Fisch mit Reis. Ich koche ihn oft am Fre
               sol: R`**الوصف:**
 
 ~~~de
-Ich sehe einen Mann und eine Frau. Das sind zwei Personen. Sie sind am Bahnhof, am Schalter. Der Mann kauft eine Fahrkarte, und die Frau arbeitet am Schalter.
+Ich sehe einen Mann und eine Frau. Das sind zwei Personen. Sie sind am Bahnhof, am Schalter. Der Mann kauft eine Fahrkarte, und die Frau arbeitet am Schalter. || شايف راجل وست. دول شخصين. هما في المحطة، عند الشباك. الراجل بيشتري تذكرة، والست شغالة على الشباك.
 ~~~
 
 **الرول بلاي:**
 
 ~~~de Ich=m Prüferin=f
-Ich: Guten Tag! Eine Fahrkarte nach Innsbruck, bitte.
-Prüferin: Gern. Einfach oder hin und zurück?
-Ich: Hin und zurück, bitte. Was kostet das?
-Prüferin: Achtundfünfzig Euro.
-Ich: Und von welchem Gleis fährt der Zug?
-Prüferin: Von Gleis vier, um zehn Uhr fünfzehn.
-Ich: Vielen Dank! Auf Wiedersehen!
+Ich: Guten Tag! Eine Fahrkarte nach Innsbruck, bitte. || أنا: نهارك سعيد! تذكرة لإنسبروك لو سمحتي.
+Prüferin: Gern. Einfach oder hin und zurück? || الممتحِنة: بكل سرور. ذهاب بس ولا ذهاب وعودة؟
+Ich: Hin und zurück, bitte. Was kostet das? || أنا: ذهاب وعودة لو سمحتي. بكام؟
+Prüferin: Achtundfünfzig Euro. || الممتحِنة: تمانية وخمسين يورو.
+Ich: Und von welchem Gleis fährt der Zug? || أنا: والقطر بيطلع من أنهي رصيف؟
+Prüferin: Von Gleis vier, um zehn Uhr fünfzehn. || الممتحِنة: من رصيف أربعة، الساعة عشرة وربع.
+Ich: Vielen Dank! Auf Wiedersehen! || أنا: شكرًا جدًا! مع السلامة!
 ~~~
 
 **ليه:** الوصف بيجاوب الأسئلة الأربعة بالترتيب، بجمل قصيرة وواضحة: [[Ich sehe …]]، والعدد، والمكان ([[am Bahnhof]])، والفعل ([[kauft]] و [[arbeitet]]). والرول بلاي من وحدة المواصلات: [[einfach oder hin und zurück]]، و [[von welchem Gleis]]. و [[Sie]] مش [[du]] لأنه موظف.` },
@@ -2020,22 +2020,22 @@ Thomas Klein || توماس كلاين
 ### Teil A: صح ولا غلط (٤ أسئلة)
 
 ~~~hear telc Hören Teil A
-f: Hallo, hier ist Nora. Ich kann heute leider nicht ins Kino kommen. Mein Sohn ist krank. Vielleicht am Samstag? Ruf mich an!
+f: Hallo, hier ist Nora. Ich kann heute leider nicht ins Kino kommen. Mein Sohn ist krank. Vielleicht am Samstag? Ruf mich an! || أهلا، أنا نورا. للأسف مش هقدر آجي السينما النهارده. ابني عيان. يمكن يوم السبت؟ كلمني!
 ? Situation: Nachricht auf der Mailbox. Nora kommt heute nicht ins Kino. || نورا مش جاية السينما النهارده
 - Richtig *
 - Falsch
 
-m: Liebe Kundinnen und Kunden, unser Markt schließt heute schon um achtzehn Uhr. Morgen sind wir wieder ab acht Uhr für Sie da.
+m: Liebe Kundinnen und Kunden, unser Markt schließt heute schon um achtzehn Uhr. Morgen sind wir wieder ab acht Uhr für Sie da. || عملاءنا الأعزاء، السوق بتاعنا هيقفل النهارده بدري الساعة ستة. بكرة هنبقى فاتحين تاني من الساعة تمانية.
 ? Situation: Durchsage im Supermarkt. Der Supermarkt ist heute bis 20 Uhr offen. || السوبرماركت فاتح النهارده لحد ٨
 - Richtig
 - Falsch *
 
-f: Achtung am Gleis fünf: Der Zug nach Köln fährt heute nicht von Gleis fünf, sondern von Gleis neun.
+f: Achtung am Gleis fünf: Der Zug nach Köln fährt heute nicht von Gleis fünf, sondern von Gleis neun. || انتباه على رصيف خمسة: القطر لكولونيا مش هيتحرك النهارده من رصيف خمسة، لأ من رصيف تسعة.
 ? Situation: Durchsage am Bahnhof. Der Zug nach Köln fährt von Gleis 9. || قطر كولونيا من رصيف ٩
 - Richtig *
 - Falsch
 
-m: Guten Tag, hier ist die Praxis Doktor Yilmaz. Ihr Termin am Dienstag ist leider nicht möglich. Bitte rufen Sie uns an.
+m: Guten Tag, hier ist die Praxis Doktor Yilmaz. Ihr Termin am Dienstag ist leider nicht möglich. Bitte rufen Sie uns an. || نهارك سعيد، معاك عيادة دكتور يلماز. ميعادك يوم التلات للأسف مش هينفع. لو سمحت كلمنا.
 ? Situation: Nachricht auf der Mailbox. Der Termin am Dienstag bleibt. || ميعاد الثلاث زي ما هو
 - Richtig
 - Falsch *
@@ -2044,32 +2044,32 @@ m: Guten Tag, hier ist die Praxis Doktor Yilmaz. Ihr Termin am Dienstag ist leid
 ### Teil B: أرقام وحروف (٥ أسئلة، a ولا b)
 
 ~~~hear Frau=f Mann=m telc Hören Teil B
-Frau: Was kostet die Jacke?
-Mann: Die Jacke kostet neunundvierzig Euro neunzig.
+Frau: Was kostet die Jacke? || الست: الجاكت بكام؟
+Mann: Die Jacke kostet neunundvierzig Euro neunzig. || الراجل: الجاكت بـ ٤٩ يورو و٩٠.
 ? Wie viel kostet die Jacke? || الجاكيت بكام؟
 - 49,90 € *
 - 94,90 €
 
-Mann: Wann beginnt der Kurs?
-Frau: Am Montag um Viertel nach neun.
+Mann: Wann beginnt der Kurs? || الراجل: الكورس بيبدأ إمتى؟
+Frau: Am Montag um Viertel nach neun. || الست: يوم الإتنين الساعة تسعة وربع.
 ? Wann beginnt der Kurs? || الكورس بيبدأ إمتى؟
 - 9:15 Uhr *
 - 8:45 Uhr
 
-Frau: Buchstabieren Sie bitte den Familiennamen.
-Mann: Gern. Badawi. B, A, D, A, W, I.
+Frau: Buchstabieren Sie bitte den Familiennamen. || الست: لو سمحت تهجّى اسم العيلة.
+Mann: Gern. Badawi. B, A, D, A, W, I. || الراجل: بكل سرور. بدوي. B, A, D, A, W, I.
 ? Wie schreibt man den Namen? || الاسم بيتكتب إزاي؟
 - B-A-D-A-W-I *
 - B-A-D-W-A-I
 
-Mann: In welchem Zimmer ist der Deutschkurs?
-Frau: Im Zimmer zweihundertdreizehn, im zweiten Stock.
+Mann: In welchem Zimmer ist der Deutschkurs? || الراجل: كورس الألماني في أنهي أوضة؟
+Frau: Im Zimmer zweihundertdreizehn, im zweiten Stock. || الست: في أوضة ٢١٣، في الدور التاني.
 ? Welches Zimmer? || أنهي أوضة؟
 - 230
 - 213 *
 
-Frau: Wie ist Ihre Telefonnummer?
-Mann: Null eins fünf sieben, sechs acht drei, zwei null.
+Frau: Wie ist Ihre Telefonnummer? || الست: رقم تليفونك كام؟
+Mann: Null eins fünf sieben, sechs acht drei, zwei null. || الراجل: ٠١٥٧، ٦٨٣، ٢٠.
 ? Wie ist die Telefonnummer? || رقم التليفون إيه؟
 - 0157 683 20 *
 - 0157 638 20
@@ -2080,21 +2080,21 @@ Mann: Null eins fünf sieben, sechs acht drei, zwei null.
 اقرا الردود a–d الأول: [[a: Ach, das tut mir leid!]]، [[b: Für mich nicht, danke!]]، [[c: Gern, was soll ich tun?]]، [[d: Vielen Dank, das ist sehr nett.]] (واحد منهم زيادة.)
 
 ~~~hear telc Hören und antworten Teil A
-m: Kannst du mir bitte kurz helfen?
+m: Kannst du mir bitte kurz helfen? || ممكن تساعدني دقيقة لو سمحت؟
 ? Was antworten Sie? || ترد بإيه؟
 - a: Ach, das tut mir leid!
 - b: Für mich nicht, danke!
 - c: Gern, was soll ich tun? *
 - d: Vielen Dank, das ist sehr nett.
 
-f: Möchten Sie noch ein Stück Kuchen?
+f: Möchten Sie noch ein Stück Kuchen? || تحبي حتة كيكة كمان؟
 ? Was antworten Sie? || ترد بإيه؟
 - a: Ach, das tut mir leid!
 - b: Für mich nicht, danke! *
 - c: Gern, was soll ich tun?
 - d: Vielen Dank, das ist sehr nett.
 
-m: Meine Mutter ist im Krankenhaus.
+m: Meine Mutter ist im Krankenhaus. || أمي في المستشفى.
 ? Was antworten Sie? || ترد بإيه؟
 - a: Ach, das tut mir leid! *
 - b: Für mich nicht, danke!
@@ -2107,7 +2107,7 @@ m: Meine Mutter ist im Krankenhaus.
 الردود: [[e: Danke, gut. Und Ihnen?]]، [[f: Nein, das ist nicht meine.]]، [[g: Ja, gern. Wann denn?]]، [[h: Einen Tee, bitte.]]، [[i: Kein Problem!]] (واحد زيادة.)
 
 ~~~hear telc Hören und antworten Teil B
-f: Was möchten Sie trinken?
+f: Was möchten Sie trinken? || تحب تشرب إيه؟
 ? Was antworten Sie? || ترد بإيه؟
 - e: Danke, gut. Und Ihnen?
 - f: Nein, das ist nicht meine.
@@ -2115,7 +2115,7 @@ f: Was möchten Sie trinken?
 - h: Einen Tee, bitte. *
 - i: Kein Problem!
 
-m: Ist das Ihre Tasche?
+m: Ist das Ihre Tasche? || دي شنطة حضرتك؟
 ? Was antworten Sie? || ترد بإيه؟
 - e: Danke, gut. Und Ihnen?
 - f: Nein, das ist nicht meine. *
@@ -2123,7 +2123,7 @@ m: Ist das Ihre Tasche?
 - h: Einen Tee, bitte.
 - i: Kein Problem!
 
-m: Wollen wir zusammen Deutsch lernen?
+m: Wollen wir zusammen Deutsch lernen? || نذاكر ألماني مع بعض؟
 ? Was antworten Sie? || ترد بإيه؟
 - e: Danke, gut. Und Ihnen?
 - f: Nein, das ist nicht meine.
@@ -2131,7 +2131,7 @@ m: Wollen wir zusammen Deutsch lernen?
 - h: Einen Tee, bitte.
 - i: Kein Problem!
 
-m: Guten Morgen, Frau Hassan! Wie geht es Ihnen?
+m: Guten Morgen, Frau Hassan! Wie geht es Ihnen? || صباح الخير يا مدام حسن! عاملة إيه؟
 ? Was antworten Sie? || ترد بإيه؟
 - e: Danke, gut. Und Ihnen? *
 - f: Nein, das ist nicht meine.
@@ -2296,10 +2296,10 @@ Telefon:             0621 457 330
               sol: R`**نموذج:**
 
 ~~~de
-Liebe Frau Weber,
-vielen Dank für Ihre Hilfe beim Umzug! Ich möchte Sie gern zum Essen einladen. Ich koche ägyptisch. Haben Sie am Samstag um 19 Uhr Zeit?
-Viele Grüße
-Karim Said
+Liebe Frau Weber, || مدام فيبر العزيزة،
+vielen Dank für Ihre Hilfe beim Umzug! Ich möchte Sie gern zum Essen einladen. Ich koche ägyptisch. Haben Sie am Samstag um 19 Uhr Zeit? || شكرًا جدًا على مساعدتك في النقل! حابب أعزمك على العشا. هطبخ أكل مصري. حضرتك فاضية يوم السبت الساعة ٧؟
+Viele Grüße || مع تحياتي
+Karim Said || كريم سعيد
 ~~~
 
 **ليه:** (١) الشكر: [[Danke für Ihre Hilfe]]، و [[Ihre]] بحرف كبير لأنها لحضرتك. (٢) العزومة: [[Ich möchte Sie … einladen]] ([[einladen]] بيتقسم والفعل في الآخر بعد [[möchte]]). (٣) الميعاد كسؤال: [[Haben Sie am Samstag um 19 Uhr Zeit?]]. و [[Sie]] مش [[du]] لأنها جارة بتقولها «مدام فيبر». حوالي ٣٠ كلمة.` },
@@ -2323,10 +2323,10 @@ Wohnst du gern in der Stadt?
 **إجابات:**
 
 ~~~de
-Am Wochenende besuche ich meine Familie.
-Meine Wohnung hat drei Zimmer.
-Ja, meine Nachbarn sind sehr nett.
-Nein, ich habe keinen Balkon.
+Am Wochenende besuche ich meine Familie. || في الويك إند بزور عيلتي.
+Meine Wohnung hat drei Zimmer. || شقتي فيها تلات أوض.
+Ja, meine Nachbarn sind sehr nett. || أيوه، جيراني لطاف جدًا.
+Nein, ich habe keinen Balkon. || لأ، معنديش بلكونة.
 ~~~
 
 **ليه:** الكارت كلمة واحدة، وإنت بتعمل منها سؤال طبيعي. أسهل طريقة: [[Was …?]] و [[Wie viele …?]] و [[Hast du …?]]. وفي telc بيقولوا لبعض [[du]] غالبًا لأنكم زمايل، بس لو الممتحن قال [[Sie]] امشي وراه. **الغلطة الشائعة:** تقول الكلمة بس بنبرة سؤال ([[Kino?]])، وده مش سؤال كامل.` },
