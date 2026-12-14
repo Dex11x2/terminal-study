@@ -1846,3 +1846,28 @@ body:not(.home) .hero .topline{display:none}
 .dtap-x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;padding:4px}
 .dtap-hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
 body.dtap-seen .dtap-hint{display:none}
+
+/* ---------- the account (js/sync.js): sign in with Google, progress kept in the account ---------- */
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px}
+.hs > .acct{grid-column:1/-1;margin:0;padding:12px 14px 8px;border-top:1.5px solid var(--line)}
+.acct[hidden]{display:none}
+.acct-in{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 18px 0 14px;border-radius:999px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-size:14.5px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.acct-in:hover{box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.acct-in:focus-visible,.acct-me summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.acct-why{margin:0;font-size:13px;color:var(--muted);flex:1 1 220px}
+.acct-note{margin:0;flex-basis:100%;font-size:13px;color:var(--muted)}
+.acct-note.bad{color:var(--danger)}
+.acct-me{position:relative}
+.acct-me summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.acct-me summary::-webkit-details-marker{display:none}
+.acct-me img,.acct-av{width:28px;height:28px;border-radius:50%;flex:none}
+.acct-av{display:inline-grid;place-items:center;background:var(--accent);color:var(--surface);font-weight:700;font-size:14px}
+.acct-nm{color:var(--ink);font-weight:600;font-size:14px;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-st{font-size:12px;color:var(--muted);padding-inline-start:8px;border-inline-start:1px solid var(--line)}
+.acct-st[data-s="saved"]{color:var(--ok)}
+.acct-st[data-s="saved"]::before{content:"✓ "}
+.acct-st[data-s="error"]{color:var(--danger)}
+.acct-pop{position:absolute;inset-inline-start:0;top:calc(100% + 6px);z-index:40;width:min(300px,calc(100vw - 32px));padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.14)}
+.acct-pop p{margin:0 0 8px;font-size:13.5px}
+.acct-pop p:first-child{font-weight:600;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.acct-out{all:unset;cursor:pointer;font-size:13.5px;color:var(--danger);padding:6px 0}

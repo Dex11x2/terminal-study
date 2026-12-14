@@ -17,8 +17,9 @@ const fmt = s => {
 };
 const store = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
-  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
-  del(k){ try{ localStorage.removeItem(k); }catch(e){} },
+  // syncMark (js/sync.js): a progress key that changed goes to the reader's account, when they signed in
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} if (typeof syncMark === 'function') syncMark(k); },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} if (typeof syncMark === 'function') syncMark(k); },
   keys(){ try{ return Object.keys(localStorage); }catch(e){ return []; } }
 };
 const isComment = l => /^\s*(#(?![A-Za-z_$][\w$]*\s*[=;(])|REM\b|\/\/)/.test(l);
@@ -1207,7 +1208,8 @@ function chkPass(box, t, c){
   updateProgress();
 }
 
-const BACKUP_KEYS = /^(done:|note:|fc:|srs:|exam:|chk:|code:|reveal:|shell$|level$|brief$|todo$|theme$)/;
+// the progress keys (the same list js/sync.js sends to the account: work:, pr:, dict:, hear:, read:, drill:, lp: were missing here) and the page settings
+const BACKUP_KEYS = /^(done:|note:|fc:|srs:|exam:|chk:|code:|reveal:|work:|pr:|dict:|hear:|read:|drill:|lp:|shell$|level$|brief$|todo$|theme$)/;
 function exportProgress(){
   const o = {}; store.keys().filter(k => BACKUP_KEYS.test(k)).forEach(k => o[k] = store.get(k));
   const a = document.createElement('a');
