@@ -15,7 +15,7 @@
      ~~~yt <id> [title]               a YouTube video (youtube-nocookie; the title says which channel), with the tasks written under it as the fence body.
    Every German line has an mp3 made once by tools/de/audio.js (Piper, then checked by whisper), named by deHash below;
    the same function is in that tool. Offline or in the single file, a missing file falls back to the hosted site, then to the browser's own German voice. */
-const DE_PAGES = 'https://dex11x2.github.io/terminal-study/';
+const DE_PAGES = 'https://learnup.cloud/';
 const DE_VOICES = {m: 'thorsten', f: 'kerstin'};
 /* FNV-1a over the code points of "voice|text": short, stable, and the same in node (tools/de/audio.js) */
 function deHash(s){ let h = 0x811c9dc5; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
