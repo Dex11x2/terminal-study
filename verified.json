@@ -8699,6 +8699,11 @@
   "date": "2026-10-28",
   "on": "git 2.56.0.windows.3 على ويندوز 11، في ريبو تجريبي في scratchpad"
  },
+ "git|git add -p: s و e و add -i": {
+  "hash": "55f4436323a3",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
  "git|git add / commit": {
   "hash": "a15972554315",
   "date": "2026-11-03",
@@ -8713,6 +8718,11 @@
   "hash": "db47199e24b1",
   "date": "2026-11-03",
   "on": "docs: cross-link to diag case only"
+ },
+ "git|git bundle": {
+  "hash": "1367c1bda3a4",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git clean": {
   "hash": "c030d060de0b",
@@ -8738,6 +8748,21 @@
   "hash": "20e5b4a42067",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + pwsh 7 + ps 5.1"
+ },
+ "git|git diff --word-diff و -w و --color-moved": {
+  "hash": "abc1f1766946",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git diff > x.patch و git apply": {
+  "hash": "ab5cfa44e6bd",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git format-patch و git am": {
+  "hash": "33e9db05b636",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git grep": {
   "hash": "f311a21f8a97",
@@ -8789,6 +8814,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56)"
  },
+ "git|git mv و git rm --cached و commit -a": {
+  "hash": "a4088851483c",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
  "git|git pull --rebase": {
   "hash": "43ede58131ce",
   "date": "2026-10-06",
@@ -8824,6 +8854,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56)"
  },
+ "git|git restore -p و reset -p": {
+  "hash": "1e85035a8e8f",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
  "git|git revert": {
   "hash": "ec2e0d964a31",
   "date": "2026-10-06",
@@ -8838,6 +8873,11 @@
   "hash": "004f82628358",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56)"
+ },
+ "git|git stash --keep-index و --staged و branch": {
+  "hash": "bf2e6c4d8db1",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git status": {
   "hash": "7b3a2a907a01",
