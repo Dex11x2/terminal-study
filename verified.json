@@ -8650,7 +8650,7 @@
   "on": "win11 Git Bash (Git 2.56) + ps 5.1"
  },
  "git|A..B و A...B و merge-base": {
-  "hash": "1dcc7c8a9543",
+  "hash": "defb1c8b5062",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
@@ -8740,7 +8740,7 @@
   "on": "win11 Git Bash (Git 2.56) + pwsh 7 + ps 5.1"
  },
  "git|git grep": {
-  "hash": "a3e917a3f449",
+  "hash": "f311a21f8a97",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
@@ -8770,7 +8770,7 @@
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
  "git|git log --stat --name-status --format": {
-  "hash": "b74f2b1814ee",
+  "hash": "506f5998cf4a",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
@@ -8830,7 +8830,7 @@
   "on": "win11 Git Bash (Git 2.56) local bare remote"
  },
  "git|git shortlog و .mailmap": {
-  "hash": "6079b5d883fc",
+  "hash": "aff5ed6b012d",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
