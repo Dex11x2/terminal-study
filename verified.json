@@ -8649,6 +8649,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + ps 5.1"
  },
+ "git|A..B و A...B و merge-base": {
+  "hash": "1dcc7c8a9543",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
+ },
  "git|Closes #12": {
   "hash": "7ddca861ce92",
   "date": "2026-10-06",
@@ -8658,6 +8663,11 @@
   "hash": "300d859089c0",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
+ },
+ "git|HEAD~2 و @{u} و commit:file": {
+  "hash": "e2bddae046b3",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
  "git|M والـ diff فاضي": {
   "hash": "7f9dde0f600c",
@@ -8729,6 +8739,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + pwsh 7 + ps 5.1"
  },
+ "git|git grep": {
+  "hash": "a3e917a3f449",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
+ },
  "git|git help -a و -g": {
   "hash": "c0f15a73eef0",
   "date": "2026-10-28",
@@ -8748,6 +8763,21 @@
   "hash": "0e53382006c0",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 on Windows + ubuntu:24.04 Docker (local bare repos); gh commands from docs"
+ },
+ "git|git log --since --author --grep": {
+  "hash": "e1be21a0bbd8",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git log --stat --name-status --format": {
+  "hash": "b74f2b1814ee",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git log -L و blame -w": {
+  "hash": "0580376a4d0b",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
  "git|git log -S / blame": {
   "hash": "28987bf431de",
@@ -8798,6 +8828,11 @@
   "hash": "ec2e0d964a31",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local bare remote"
+ },
+ "git|git shortlog و .mailmap": {
+  "hash": "6079b5d883fc",
+  "date": "2026-12-19",
+  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
  "git|git stash": {
   "hash": "004f82628358",

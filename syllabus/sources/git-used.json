@@ -1,0 +1,407 @@
+{
+ "about": "أسماء أوامر git و gh والـ flags اللي استخدمناها في شغلنا (أسماء بس، من غير أي بيانات). بيستخدمها tools/syllabus-gen/git.js.",
+ "built": "2026-12-19",
+ "git": {
+  "log": {
+   "flags": [
+    "--oneline",
+    "--format",
+    "-S",
+    "-Q",
+    "--date",
+    "--all",
+    "--pretty",
+    "--grep",
+    "--stat",
+    "-i",
+    "-s",
+    "--since",
+    "-L",
+    "--graph",
+    "-C",
+    "-G",
+    "--ancestry-path",
+    "--until",
+    "--reverse"
+   ]
+  },
+  "commit": {
+   "flags": [
+    "-q",
+    "-F",
+    "-m",
+    "--cpu-prof",
+    "--amend",
+    "--no-edit",
+    "-a",
+    "--commit",
+    "--reset-author",
+    "--missing",
+    "--manifest",
+    "--user-data-dir"
+   ]
+  },
+  "add": {
+   "flags": [
+    "-A",
+    "-f",
+    "-u",
+    "-p"
+   ]
+  },
+  "diff": {
+   "flags": [
+    "--stat",
+    "--cached",
+    "-U",
+    "--name-only",
+    "--ignore-cr-at-eol",
+    "--numstat",
+    "--quiet",
+    "--ignore-all-space",
+    "--no-index",
+    "-w"
+   ]
+  },
+  "status": {
+   "flags": [
+    "--short",
+    "-s",
+    "-b",
+    "--ignored",
+    "--porcelain"
+   ]
+  },
+  "push": {
+   "flags": [
+    "-q",
+    "-u",
+    "--force",
+    "--tags",
+    "--force-with-lease",
+    "--all"
+   ]
+  },
+  "show": {
+   "flags": [
+    "--stat",
+    "--format",
+    "--oneline",
+    "-s",
+    "--date",
+    "--name-status"
+   ]
+  },
+  "checkout": {
+   "flags": [
+    "-q",
+    "-b",
+    "--detach"
+   ]
+  },
+  "stash": {
+   "subs": [
+    "pop",
+    "push",
+    "list",
+    "-q",
+    "show",
+    "drop",
+    "apply"
+   ],
+   "flags": [
+    "-q",
+    "-p",
+    "--stat",
+    "--keep-index",
+    "-m"
+   ]
+  },
+  "ls-files": {
+   "flags": [
+    "--others",
+    "--exclude-standard",
+    "--ignored",
+    "--error-unmatch",
+    "--eol"
+   ]
+  },
+  "check-ignore": {
+   "flags": [
+    "-v",
+    "-q"
+   ]
+  },
+  "config": {
+   "flags": [
+    "--global",
+    "--get-regexp",
+    "--get",
+    "--unset"
+   ]
+  },
+  "branch": {
+   "flags": [
+    "--show-current",
+    "-a",
+    "-d",
+    "-v",
+    "-r",
+    "--contains",
+    "--list",
+    "-D",
+    "-M",
+    "-f",
+    "-S",
+    "-Q",
+    "--format",
+    "--merged",
+    "--no-merged",
+    "-m"
+   ]
+  },
+  "apply": {
+   "flags": [
+    "--cached",
+    "--check",
+    "--unidiff-zero",
+    "-R",
+    "--whitespace",
+    "--recount",
+    "--exclude"
+   ]
+  },
+  "fetch": {
+   "flags": [
+    "-q",
+    "--tags"
+   ]
+  },
+  "merge": {
+   "flags": [
+    "--ff-only",
+    "-q",
+    "--no-edit",
+    "-m",
+    "--no-ff",
+    "-F"
+   ]
+  },
+  "rev-parse": {
+   "flags": [
+    "--short",
+    "--abbrev-ref",
+    "--is-shallow-repository",
+    "--show-toplevel"
+   ]
+  },
+  "worktree": {
+   "subs": [
+    "list",
+    "add",
+    "remove",
+    "prune"
+   ],
+   "flags": [
+    "--force",
+    "-q",
+    "--detach",
+    "-b",
+    "-f",
+    "--no-track"
+   ]
+  },
+  "update-index": {
+   "flags": [
+    "--cacheinfo",
+    "--refresh"
+   ]
+  },
+  "remote": {
+   "subs": [
+    "-v",
+    "get-url",
+    "add",
+    "set-url"
+   ]
+  },
+  "reset": {
+   "flags": [
+    "-q",
+    "--mixed",
+    "--soft",
+    "--hard"
+   ]
+  },
+  "rev-list": {
+   "flags": [
+    "--count",
+    "--left-right",
+    "--format",
+    "-S"
+   ]
+  },
+  "switch": {
+   "flags": [
+    "-c",
+    "-q",
+    "--no-track"
+   ]
+  },
+  "clone": {
+   "flags": [
+    "--depth",
+    "-q",
+    "--branch",
+    "--filter",
+    "--sparse",
+    "-b",
+    "--bare"
+   ]
+  },
+  "merge-base": {
+   "flags": [
+    "--is-ancestor"
+   ]
+  },
+  "bisect": {
+   "subs": [
+    "reset",
+    "start",
+    "log",
+    "run"
+   ],
+   "flags": [
+    "-q"
+   ]
+  },
+  "ls-remote": {
+   "flags": [
+    "--heads",
+    "--tags"
+   ]
+  },
+  "rm": {
+   "flags": [
+    "-q",
+    "--cached",
+    "-r"
+   ]
+  },
+  "pull": {
+   "flags": [
+    "-q",
+    "--ff-only",
+    "--rebase"
+   ]
+  },
+  "grep": {
+   "flags": [
+    "-n",
+    "-i",
+    "--all"
+   ]
+  },
+  "mv": {},
+  "init": {
+   "flags": [
+    "-q",
+    "-b",
+    "--bare"
+   ]
+  },
+  "fsck": {
+   "flags": [
+    "--connectivity-only",
+    "--lost-found"
+   ]
+  },
+  "rebase": {
+   "flags": [
+    "-q"
+   ]
+  },
+  "reflog": {},
+  "blame": {
+   "flags": [
+    "-L"
+   ]
+  },
+  "update-ref": {
+   "flags": [
+    "-d"
+   ]
+  },
+  "for-each-ref": {},
+  "bundle": {
+   "subs": [
+    "create"
+   ]
+  },
+  "restore": {
+   "flags": [
+    "--source",
+    "--staged"
+   ]
+  },
+  "tag": {
+   "flags": [
+    "-f"
+   ]
+  },
+  "merge-tree": {
+   "flags": [
+    "--write-tree",
+    "--name-only"
+   ]
+  },
+  "ls-tree": {
+   "flags": [
+    "-r",
+    "--name-only"
+   ]
+  },
+  "cherry-pick": {},
+  "sparse-checkout": {
+   "subs": [
+    "set"
+   ],
+   "flags": [
+    "--no-cone"
+   ]
+  }
+ },
+ "gh": [
+  "run view",
+  "run list",
+  "api",
+  "run rerun",
+  "repo view",
+  "auth status",
+  "run watch",
+  "search code",
+  "repo list",
+  "repo create",
+  "search repos",
+  "pr view",
+  "release view",
+  "release download",
+  "pr create",
+  "pr",
+  "run cancel",
+  "release list",
+  "repo clone",
+  "pr merge"
+ ],
+ "config": [
+  "core.autocrlf",
+  "core.quotepath",
+  "core.safecrlf",
+  "user.name",
+  "user.email",
+  "safe.directory",
+  "core.hooksPath",
+  "core.longpaths",
+  "init.defaultBranch"
+ ]
+}

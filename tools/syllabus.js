@@ -114,6 +114,36 @@ function matcher(it, ELS) {
       else re = new RegExp(esc(n.replace(/ \([^)]*\)$/, '')), 'i');
       return { cmd: t => re.test(t), named: t => re.test(t), mention: t => re.test(t) };
     }
+    // ---- Git و GitHub (syllabus/git.json). `git -C x --no-pager log` counts as `git log`
+    case 'git-command': case 'git-sub': case 'gh': {
+      const [top, ...rest] = n.split(' ');
+      const re = new RegExp('(?<![\\w-])' + top + (top === 'git' ? '(?: -[cC] \\S+| --[\\w-]+)*' : '') + rest.map(r => ' +' + esc(r)).join('') + '(?![\\w-])');
+      // «git remote / push / pull» and a table of bare subcommands name them without git; only as code
+      const bare = rest.length && new RegExp('^' + esc(rest.join(' ')) + '(?![\\w-])'), slash = rest.length === 1 && new RegExp('^' + top + ' .*(?:/|و) ?' + esc(rest[0]) + '(?![\\w-])');
+      const about = l => l && (it.kind === 'git-sub' ? new RegExp('git ' + esc(rest[0])).test(l.cmd) : top === 'gh' && /\bgh\b/.test(l.cmd));
+      const bareSub = it.kind === 'git-sub' ? new RegExp('^' + esc(rest[1]) + '(?![\\w-])') : bare;
+      return { cmd: t => re.test(t) || (it.kind === 'git-command' && !!slash && slash.test(t)), named: (t, h, l) => re.test(t) || (about(l) && spans(t).some(s => bare.test(s) || bareSub.test(s))), mention: t => re.test(t) };
+    }
+    case 'git-option': {
+      if (!it.cmd) { const re = new RegExp('(?<![\\w-])git ' + esc(n.split(' ').pop()) + '(?![\\w-])'); return { cmd: t => re.test(t), named: t => re.test(t), mention: t => re.test(t) }; }
+      const fl = it.names || [n.split(' ').pop()];
+      const has = s => fl.some(f => f.startsWith('--') ? new RegExp('(?<![\\w-])' + esc(f) + '(?![\\w-])').test(s) : new RegExp('(?:^|\\s)-' + (f[1] >= 'a' ? '[a-zA-Z]*' : '') + esc(f[1]) + '(?![\\w-]*-)').test(s) && !/^--/.test(s.trim()));
+      const c = new RegExp('(?<![\\w-])git(?: -[cC] \\S+| --[\\w-]+)*' + (it.cmd ? ' +' + esc(it.cmd) + '(?![\\w-])' : ''));
+      // the flag next to its command, or alone in a lesson that is about that command
+      // only the command's own arguments: up to a pipe, && or ;, and not inside quotes (git diff … || git commit -m is not diff -m)
+      const args = s => s.replace(/'[^']*'|"[^"]*"/g, 'Q').split(/\\?\||&&|;|\$\(/).filter(x => c.test(x)).map(x => x.slice(x.search(c)).replace(c, ''));
+      const ok = (t, l) => spans(t).concat(/\[\[/.test(t) ? [] : [t]).some(s => c.test(s) ? args(s).some(has) : /^-/.test(s.trim()) && has(s) && l && c.test(l.cmd));
+      const longs = fl.filter(f => f.startsWith('--')), m = new RegExp('git(?: -[cC] \\S+)* +' + esc(it.cmd || '') + '[^\\n"|&;]*(?<![\\w-])(' + (longs.length ? longs : fl).map(esc).join('|') + ')(?![\\w-])');
+      return { cmd: t => args(t).some(has), named: (t, h, l) => ok(t, l), mention: t => m.test(t) };
+    }
+    case 'git-config': {
+      const re = new RegExp('(?<![\\w.])' + esc(n).replace(/<[^>]+>/g, '[^\\s=]+').replace(/\\\*$/, '\\w+') + '(?![\\w-])', 'i');
+      return { cmd: t => re.test(t), named: t => re.test(t), mention: t => re.test(t) };
+    }
+    case 'git-syntax': case 'git-concept': { // names like text, diff, @: only the exact code, the rest is mapped by hand (at)
+      const env = /^GIT_|^[a-z]+-[a-z-]+$/.test(n), re = env && new RegExp('(?<![\\w-])' + esc(n) + '(?![\\w-])');
+      return { cmd: t => env && re.test(t), named: t => env ? re.test(t) : false, mention: t => env ? re.test(t) : false };
+    }
     default: return { cmd: () => false, named: () => false, mention: () => false };
   }
 }
@@ -167,7 +197,7 @@ function summary(tab) {
   return { syl, res, bad, lessons, kinds };
 }
 
-const KIND = { builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (MDN Curriculum)' };
+const KIND = { 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
 
 function report(tab, all) {
   const { syl, res, bad, lessons, kinds } = summary(tab);
@@ -212,7 +242,9 @@ if (require.main === module) {
   if (!fs.existsSync(DIR)) { console.log('مفيش فولدر syllabus/ لسه'); process.exit(0); }
   if (!tab) {
     for (const f of fs.readdirSync(DIR).filter(f => f.endsWith('.json')).sort()) {
-      const t = f.replace('.json', ''), { kinds, bad } = summary(t);
+      const t = f.replace('.json', '');
+      if (!L.tabFiles()[t]) continue; // de-a1 has its own measure (tools/de)
+      const { kinds, bad } = summary(t);
       let IN = 0, OK = 0; for (const k of Object.values(kinds)) { IN += k.in; OK += k.ok; }
       console.log(t.padEnd(10), String(OK).padStart(5), '/', String(IN).padEnd(5), Math.floor(OK / IN * 100) + '٪', bad.length ? `  (${bad.length} خطأ في at)` : '');
     }
