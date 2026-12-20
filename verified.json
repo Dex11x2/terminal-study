@@ -8735,9 +8735,9 @@
   "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|commit لملفاتك بس": {
-  "hash": "c4d69810825d",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "e1d99160dd4b",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|core.autocrlf و fileMode و ignoreCase و longPaths": {
   "hash": "8e4d64d84173",
@@ -9290,19 +9290,19 @@
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|أداة من GitHub Releases بـ checksum": {
-  "hash": "8bd3cb464482",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "6205bc865c42",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|أول ريبو على GitHub من فولدر": {
-  "hash": "a7a11b240b17",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "541092a69e84",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|إيميل الـ commit غلط والنشر اتقفل": {
-  "hash": "8b773a3a3262",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "d71b103b431f",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|الـ conflicts": {
   "hash": "b98965f356dd",
@@ -9310,9 +9310,9 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|الـ diff بيقول الملف كله اتغيّر": {
-  "hash": "1a09377db9ae",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "ea4f8e4fd57e",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|المعاينة في git: -n و --dry-run": {
   "hash": "af6dc501f18d",
@@ -9335,19 +9335,19 @@
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
  },
  "git|سكربت Python يعدّل ملف CRLF": {
-  "hash": "26f3ddd4958a",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "fec7bedfbb47",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|شغل في المشروع الغلط": {
-  "hash": "64a9fe7fd5f9",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "ac609130c62d",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|فحص أسرار قبل الـ commit": {
-  "hash": "66b6071aa129",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "2ef65a1b0d90",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|فولدر ZIP لريبو git": {
   "hash": "82d624f7fcf7",
@@ -9385,9 +9385,9 @@
   "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|ورا ولا قدام الـ remote؟": {
-  "hash": "35f03888ac22",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+  "hash": "d93af76ada01",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "glossary|0.0.0.0": {
   "hash": "e4feefd93545",
