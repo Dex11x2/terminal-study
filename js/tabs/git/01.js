@@ -748,6 +748,41 @@ fatal: not a git repository (or any of the parent directories): .git
 حد عمل [[git init]] في فولدر كبير فوق [[shop]]، و Git بيمشي لفوق لحد أول [[.git]]. الحل في درس «git init / clone»: تتأكد إن الـ repo الكبير ده مفيهوش commits مهمة، وتشيل [[.git]] بتاعه هو، وبعدين [[git init]] جوه [[shop]].
 
 **الغلط الشائع:** تعمل [[git init]] في (أ) وتكمّل. هيشتغل، بس هيبقى مشروع من غير تاريخ ومالوش علاقة باللي على GitHub.` },
+            { lvl: 'تحدي', t: R`لابتوب اتسرق، والشغل كان في تلات حالات: commit اتعمله push، و commit لسه على الجهاز، وسطر مكتوب من غير commit. قلّدها في معمل من غير GitHub خالص (repo فاضي بـ [[git init --bare]] هيمثّل السيرفر)، واكتب توقعك الأول: إيه اللي هيرجع؟`, done: R`عرفت من [[git status -sb]] **قبل** ما تمسح الفولدر إيه بالظبط اللي هيضيع.`, sol: R`~~~bash
+git init -q --bare github.git            # ده اللي بيمثّل السيرفر
+git clone -q github.git laptop
+cd laptop
+echo "# shop" > README.md; git add .; git commit -qm "docs: readme"
+git push -q origin HEAD                  # ١. ده وصل السيرفر
+echo "line 2" >> README.md; git commit -qam "docs: line 2"   # ٢. على الجهاز بس
+echo "line 3" >> README.md               # ٣. ولا commit حتى
+~~~
+
+~~~text git status -sb; git log --oneline --decorate
+## main...origin/main [ahead 1]
+ M README.md
+6e314e0 (HEAD -> main) docs: line 2
+661b0d6 (origin/main) docs: readme
+~~~
+
+الناتج ده لوحده بيجاوب: [[ahead 1]] يعني commit واحد عندك والسيرفر ميعرفوش. و [[M README.md]] يعني فيه تعديل مش في أي commit. و [[origin/main]] واقف عند آخر حاجة وصلت السيرفر، وكل اللي فوقه هيضيع.
+
+دلوقتي «اسرق» اللابتوب ونزّل من جديد:
+
+~~~text cd ..; rm -rf laptop; git clone -q github.git laptop2; cat laptop2/README.md; git -C laptop2 log --oneline
+# shop
+661b0d6 docs: readme
+~~~
+
+سطر واحد من تلاتة. الهاشات عندك هتختلف، بس النتيجة واحدة.
+
+| الحالة | محمي من إيه | رجع؟ |
+|---|---|---|
+| من غير commit | ولا حاجة | لأ |
+| commit من غير push | غلطاتك انت (مسحت ملف، بوّظت سطر) | لأ: الفولدر راح و [[.git]] جواه |
+| commit واتعمله push | غلطاتك، والجهاز كمان | أيوه |
+
+**تعمل إيه كل يوم؟** قبل ما تقفل الجهاز: [[git status -sb]]. لو شفت [[ahead]]، ارفع. شغلك لسه ناقص؟ ارفعه على branch باسمك، مش لازم يكون خلصان عشان يبقى في أمان.` },
           ],
         },
         {

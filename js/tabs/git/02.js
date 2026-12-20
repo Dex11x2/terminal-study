@@ -2133,6 +2133,40 @@ Load key "id_lab": bad permissions
 ssh بيرفض مفتاح خاص غيرك يقدر يقراه. الحل [[chmod 600 id_lab]].
 
 **الغلط الشائع:** تعمل مفتاح جديد من أول مرة. بقى عندك اتنين ولسه مش عارف السبب.` },
+            { lvl: 'تطبيق', t: R`مفتاحك معمول من غير باسورد، واللابتوب بيخرج معاك كل يوم. على مفتاح تجربة: إزاي **تعرف** إنه من غير باسورد؟ وزوّد واحد من غير ما تعمل مفتاح جديد. هل لازم تغيّر حاجة على GitHub بعدها؟`, done: R`[[ssh-keygen -y -P ""]] كان بيطبع المفتاح، وبقى يرد بـ [[incorrect passphrase]]، والبصمة زي ما هي.`, sol: R`[[ssh-keygen -y]] بيفتح المفتاح الخاص ويطبع العام منه، و [[-P ""]] يعني «جرّب من غير باسورد». لو نجح يبقى أي حد نسخ الملف يقدر يستخدمه:
+
+~~~text
+$ ssh-keygen -y -P "" -f id_lab > /dev/null && echo "open: no passphrase"
+open: no passphrase
+~~~
+
+زوّد الباسورد بـ [[-p]] (هيسألك على القديم والجديد):
+
+~~~text ssh-keygen -p -f id_lab
+Key has comment 'ahmed@example.com'
+Your identification has been saved with the new passphrase.
+~~~
+
+واتأكد:
+
+~~~text ssh-keygen -y -P "" -f id_lab
+Load key "id_lab": incorrect passphrase supplied to decrypt private key
+~~~
+
+**على GitHub مفيش حاجة تتغيّر.** الباسورد بيقفل الملف اللي على جهازك بس، والمفتاح جواه هو هو. قارن البصمة قبل وبعد:
+
+~~~text ssh-keygen -lf id_lab     (قبل وبعد: نفس السطر)
+256 SHA256:EmYFszPuanC3A2tsbUI4sTIWIzYUfJPp7hLCip3b09w ahmed@example.com (ED25519)
+~~~
+
+وعشان متكتبوش مع كل [[push]]، فيه برنامج اسمه [[ssh-agent]] بيفتكر المفتاح المفتوح لحد ما تقفل الجلسة:
+
+~~~text eval "$(ssh-agent -s)"; ssh-add id_lab; ssh-add -l
+Identity added: id_lab (ahmed@example.com)
+256 SHA256:EmYFszPuanC3A2tsbUI4sTIWIzYUfJPp7hLCip3b09w ahmed@example.com (ED25519)
+~~~
+
+**الغلط الشائع:** تكتب الباسورد جوه الأمر ([[-N "..."]]) على مفتاحك الحقيقي، فيفضل في [[history]] بتاع الترمنال. سيبه يسألك. ولو المفتاح كان مكشوف واللابتوب ضاع فعلًا، الباسورد مش هينفع بأثر رجعي: امسح المفتاح من صفحة SSH keys على GitHub من جهاز تاني، على طول.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`ssh-keygen -q -t ed25519 -C ahmed@example.com -f ./id_lab -N ''; head -1 id_lab; cut -d' ' -f1 id_lab.pub

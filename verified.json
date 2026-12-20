@@ -9265,9 +9265,9 @@
   "on": "Windows 11 (Git Bash) + ubuntu:24.04 (sshd, actionlint); docs: GitHub protection, rulesets, CODEOWNERS, Actions events"
  },
  "git|ssh key لـ GitHub": {
-  "hash": "a3697bd50dd6",
+  "hash": "ea90d19d70dc",
   "date": "2026-12-20",
-  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|submodule و lfs": {
   "hash": "ec2376a8d150",
@@ -9375,9 +9375,9 @@
   "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|مقدمة Git و GitHub": {
-  "hash": "bd9e7a574521",
+  "hash": "9852e6488172",
   "date": "2026-12-20",
-  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|ملف كبير في التاريخ: تلاقيه وتشيله": {
   "hash": "a050b7a52baf",
