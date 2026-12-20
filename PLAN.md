@@ -79,6 +79,8 @@
 
 **الوحدة ٣ ✓ (٢٠ ديسمبر): «إعادة كتابة التاريخ من غير خوف»** (`js/tabs/git/13.js`): ١٠ دروس، و ٥٠ تمرين، و ٦ مشاريع بحلولها (safe-rebase، و hook الـ pre-push، و each-commit، و autofix، و tidy.py بـ ١٠ اختبارات، و backport). المنهج ٤٣٠ ← ٤٨٠. كل الأوامر على Git 2.56 (ويندوز) و 2.43 (أوبنتو). اتكشف وهو بيتكتب واتكتب جوه الدروس: `--update-refs` بيحرّك الـ branch اللي عملته نسخة احتياطية (استخدم tag أو `refs/backup/`)، و `git notes merge origin` بيدمج فرع main بدل الملاحظات، و `--autosquash` من غير `-i` ساكت على 2.43، و `git status` نضيف مع إن object ناقص.
 
+**الوحدة ٤ ✓ (٢٠ ديسمبر): «الدمج المتقدم: افهم الـ conflict قبل ما تحلّه»** (`js/tabs/git/14.js`): ٩ دروس، و ٤٦ تمرين، و ٦ مشاريع بحلولها (الكبير: merge driver لـ `package.json` بـ ١٢ اختبار). المنهج ٥٣٥. من الـ docs بس: شاشات VS Code merge editor، وزراير Revert و squash على GitHub.
+
 - **المعمل:** ريبو `shop` بهاشات ثابتة (السكربت `make.sh` جوه أول درس). أي وحدة جاية محتاجة تاريخ جاهز تبدأ منه.
 - **القياس:** بند الـ flag بيتحسب لو ليه عنوان أو صف جدول أو اسم درس. اللي متشرح في جملة يتربط بـ `tools/syllabus-at.js` بقسمه، وصيغ gitrevisions و Pro Git كلها بالربط.
 - **اتكشف وهو بيتكتب:** كود فيه عربي جوه `[[ ]]` بيتقلب في العرض (`:/text` مش `:/نص`)، فأي placeholder جوه كود يبقى إنجليزي.
@@ -88,7 +90,7 @@
 
 - [x] ٢. الـ commit بالحتة: `add -p` و `apply --cached` و `format-patch`/`am` و `stash --keep-index/--staged` و `bundle`.
 - [x] ٣. إعادة كتابة التاريخ: `rebase -i` و autosquash و `--onto` و `--update-refs` و `git history` و تقسيم commit و `range-diff`.
-- [ ] ٤. الدمج المتقدم: الـ strategies و `conflictStyle` و `mergetool` و `merge-tree` و `log --merge` و `checkout --conflict`.
+- [x] ٤. الدمج المتقدم: الـ strategies و `conflictStyle` و `mergetool` و `merge-tree` و `log --merge` و `checkout --conflict`.
 - [ ] ٥. إدارة الـ branches والـ remotes والـ tags والـ refspecs، و `worktree` مع مشروع Node (حالة «فروع متوازية» في ٤د).
 - [ ] ٦. الإعدادات والـ attributes، والتوقيع والـ credentials.
 - [ ] ٧. submodules بعمق، و plumbing والـ maintenance ومتغيّرات البيئة والبروتوكولات.
