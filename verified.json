@@ -8780,9 +8780,9 @@
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh pr": {
-  "hash": "01e81faf35c6",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + gh --version; docs: gh auth/pr"
+  "hash": "fd8a4357d01e",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|gh pr checks و ready و update-branch": {
   "hash": "e9c830e0b55c",
@@ -9005,9 +9005,9 @@
   "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|git merge": {
-  "hash": "c139f6e32de2",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "44a66e5111ae",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git merge --no-commit و -m و --squash": {
   "hash": "d37cd2cd686b",
@@ -9050,9 +9050,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git pull --rebase": {
-  "hash": "43ede58131ce",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote; docs: --global writes"
+  "hash": "54a8e2c89c3e",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git push --delete و src:dst و push.default": {
   "hash": "15d5e62c1c5e",
@@ -9100,9 +9100,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git remote / push / pull": {
-  "hash": "245c847276c3",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote + ubuntu-24.04"
+  "hash": "9ad044730c29",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git remote show و set-url و rename": {
   "hash": "9841e08db5a9",
@@ -9110,9 +9110,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git rerere": {
-  "hash": "9bc92ff2aa8b",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) repo-local config; docs: --global writes"
+  "hash": "554c719896fa",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git reset": {
   "hash": "631a4fa41cc5",
@@ -9145,9 +9145,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: VS Code merge editor, GitHub buttons"
  },
  "git|git stash": {
-  "hash": "004f82628358",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "356f4eab5a78",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git stash --keep-index و --staged و branch": {
   "hash": "bf2e6c4d8db1",
@@ -9180,9 +9180,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git switch / branch": {
-  "hash": "35d2d975317c",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote"
+  "hash": "660e287dc0de",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git tag -l و -d و --sort و describe": {
   "hash": "18fe5e0e1fc5",
@@ -9235,14 +9235,14 @@
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|ours و theirs في rebase": {
-  "hash": "932555dfa5c2",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "6695caa64c06",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|rebase --continue / --abort": {
-  "hash": "d72d2cc2d521",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + pwsh 7"
+  "hash": "47a8bcb6aab6",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|reset ولا checkout ولا restore": {
   "hash": "325fd54dab41",
@@ -9265,9 +9265,9 @@
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
  },
  "git|ssh key لـ GitHub": {
-  "hash": "fbf04e599c8c",
-  "date": "2026-10-06",
-  "on": "win11 ssh-keygen temp + unregistered key; docs: success reply"
+  "hash": "a3697bd50dd6",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|submodule و lfs": {
   "hash": "4a2fd46658c5",
@@ -9305,9 +9305,9 @@
   "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
  },
  "git|الـ conflicts": {
-  "hash": "723651aa3309",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "b98965f356dd",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|الـ diff بيقول الملف كله اتغيّر": {
   "hash": "1a09377db9ae",
@@ -9325,9 +9325,9 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|تحديث PR قديم": {
-  "hash": "1323e13fc26e",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote; docs: GitHub PR page"
+  "hash": "3b184652ef70",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|جوه .git/: objects و refs و HEAD": {
   "hash": "81e9048f320b",
