@@ -18,12 +18,422 @@ MORE("git", [
       },
       lab: R`mkdir -p ~/lab/gitcases && cd ~/lab/gitcases`,
       projects: [
-        { lvl: 'صغير', t: R`سكربت «فولدري أنهي commit؟»`, what: R`[[which-commit.sh <clone> <folder>]]: بيلف على [[git rev-list]] ويطبع لكل commit عدد الملفات المختلفة، وفي الآخر سطر [[best: <hash>]] بأقل رقم. من درس «فولدر ZIP لريبو git».`, done: R`على معمل الدرس بيطبع [[best: 170fc98]] (أو الهاش اللي عندك لـ «server v2»)، ولو الفولدر مطابق لآخر commit بيطبعه هو.` },
-        { lvl: 'صغير', t: R`[[snapshot.sh]]: نسخة تجربة بأمر واحد`, what: R`بياخد اسم فولدر، ويعمله لو مش موجود، وينسخ فيه الملفات المتتبّعة بس بـ [[git ls-files -z]]، ويرفض لو الفولدر جوه الريبو نفسه. من درس «انسخ الملفات المتتبّعة بس».`, done: R`[[find <copy> -type f | wc -l]] بيساوي [[git ls-files | wc -l]]، ومفيش [[.git]] ولا [[node_modules]] في النسخة، وتشغيله مرتين ميعملش نسخة جوه نسخة.` },
-        { lvl: 'متوسط', t: R`كاشف الـ M الوهمي`, what: R`سكربت بيلف على الملفات اللي [[git status --porcelain -z]] بيقول عليها [[M]]، ويقسمها لتلات: «محتوى زي HEAD» (هاش واحد)، و «فرق نهايات سطور بس» ([[git diff --ignore-cr-at-eol --quiet]])، و «تعديل حقيقي». ومبيغيّرش حاجة إلا لو اديته [[--fix]]. من درس «M والـ diff فاضي».`, done: R`على المعمل بيطبع [[package.json: same as HEAD]] و [[config.env: real change]]، و [[--fix]] بيخلّي [[git status --short]] فيه [[config.env]] بس.` },
-        { lvl: 'متوسط', t: R`جدول «إيه اللي اختلف» بين فولدرين`, what: R`سكربت بياخد فولدرين ويطبع جدول: ملف موجود هنا بس، وموجود هناك بس، ومختلف، ومختلف في نهايات السطور بس. استخدم [[diff -rq -x .git]] و [[cmp]] و [[tr -d '\r']]. من درس «فولدر ZIP لريبو git».`, done: R`على [[shop-api-main]] و [[fresh]] بيطلّع [[notes.txt]] «هنا بس» و [[routes/orders.js]] «هناك بس» وباقي الملفات في الخانة الصح، والتشغيل على نفس الفولدر مرتين بيطلّع «مفيش فرق».` },
-        { lvl: 'كبير', t: R`[[adopt-zip.sh]]: حوّل أي فولدر ZIP لريبو بأمان`, what: R`أداة كاملة: بتاخد رابط الريبو والفولدر. (١) ترفض لو الفولدر فيه [[.git]] أصلًا. (٢) تعمل clone في فولدر مؤقت بـ [[mktemp -d]]. (٣) تلاقي أقرب commit. (٤) تعمل نسخة احتياطي من الفولدر قبل أي تغيير. (٥) تنقل [[.git]] و [[git reset]] على الـ commit ده. (٦) تصلّح الـ M الوهمي بس للملفات اللي الهاش بتاعها زي HEAD. (٧) تجرّب [[git merge --ff-only]] ولو فشل تقول ليه وتسيب كل حاجة زي ما هي. وكل خطوة بتتكتب في لوج، و [[--dry-run]] بيعرض الخطة من غير ما ينفّذ.`, done: R`على معمل الدرس: [[git status -sb]] في الآخر [[## main...origin/main]] ومفيش غير [[config.env]] و [[notes.txt]]، والاحتياطي موجود، وتشغيلها تاني بترفض بـ «already a git repo». ولو عدّلت [[README.md]] في الفولدر قبل التشغيل، بتقف عند الـ merge وتطبع اسم الملف ومبتخسرش التعديل.`, ext: R`خليها تشتغل من PowerShell كمان، أو تدعم branch غير main (من اسم فولدر الـ ZIP: [[shop-api-dev]] يبقى [[dev]])، أو تقترح [[git stash]] بدل ما تقف.` },
-        { lvl: 'فكرة', t: R`دليل «مشاكل git الغريبة» بتاعك`, what: R`كل ما تقابل حاجة غريبة في git، اعملها في معمل بأسامي مخترعة واكتبها بنفس شكل الدروس دي: العَرَض بنص الرسالة، والفحوصات بالترتيب، والسبب، والحل، والبدايل اللي رفضتها وليه، وأمر التأكيد. انت اللي بتختار الشكل (ملف markdown، أو صفحة، أو repo).`, done: R`فيه ٣ حالات على الأقل، وكل واحدة فيها سكربت معمل بيعيد المشكلة من الصفر، وزميل قدر يمشي على واحدة منهم لوحده ويوصل لنفس الحل.`, ext: R`حوّل كل حالة لاختبار: سكربت المعمل + سكربت الحل + سطر [[test]] بيتأكد إن المشكلة اتحلّت، وشغّلهم في GitHub Actions.` },
+        { lvl: 'صغير', t: R`سكربت «فولدري أنهي commit؟»`, what: R`[[which-commit.sh <clone> <folder>]]: بيلف على [[git rev-list]] ويطبع لكل commit عدد الملفات المختلفة، وفي الآخر سطر [[best: <hash>]] بأقل رقم. من درس «فولدر ZIP لريبو git».`, done: R`على معمل الدرس بيطبع [[best: 170fc98]] (أو الهاش اللي عندك لـ «server v2»)، ولو الفولدر مطابق لآخر commit بيطبعه هو.`, sol: R`## الكود
+
+~~~bash which-commit.sh
+#!/usr/bin/env bash
+# which-commit.sh CLONE FOLDER: which commit does this folder look like?
+set -euo pipefail
+clone=$__{1:?clone} folder=$__{2:?folder}
+[ -d "$clone/.git" ] && [ -d "$folder" ] || { echo "usage: which-commit.sh CLONE FOLDER" >&2; exit 2; }
+
+best='' least=''
+while read -r hash subject; do
+  n=$(git --git-dir="$clone/.git" --work-tree="$folder" diff --name-only "$hash" 2>/dev/null | wc -l)
+  printf '%3d  %s  %s\n' "$n" "$hash" "$subject"
+  if [ -z "$best" ] || [ "$n" -lt "$least" ]; then best=$hash least=$n; fi
+done < <(git -C "$clone" log --format='%h %s' main)
+
+if [ "$least" -eq 0 ]; then echo "exact match: $best"
+else echo "best: $best ($((least)) files)"; fi
+~~~
+
+## شغّله
+
+~~~text bash which-commit.sh fresh shop-api-main
+  4  d421a66  server v3
+  3  c10a4ea  orders route
+  2  64b8703  README: how to run
+  1  170fc98  server v2
+  2  bda0211  first version
+best: 170fc98 (1 files)
+~~~
+
+~~~text bash which-commit.sh fresh fresh
+  0  d421a66  server v3
+  1  c10a4ea  orders route
+  2  64b8703  README: how to run
+  3  170fc98  server v2
+  3  bda0211  first version
+exact match: d421a66
+~~~
+
+الأرقام شكلها زي حرف V: بتقل لحد نسختك وبتزيد بعدها. لو مفيش نقطة واضحة (كل الأرقام كبيرة)، غالبًا ده مش الريبو الصح.
+
+## الشرح
+
+- **مبيغيّرش أي حاجة:** لا في الـ clone ولا في الفولدر. [[git diff]] بيقرا بس، فتقدر تشغّله على سيرفر شغّال.
+- **أول سطور الفحص:** لو الفولدر مش موجود، [[git diff]] كان هيطلّع أرقام غلط شكلها طبيعي. رقم الخروج ٢ معناه «استخدمته غلط».
+- **[[best]] و [[least]] اتنين متغيّرات:** الهاش والرقم بتاعه. وأول لفة بتدخل بسبب [[-z "$best"]] (لسه فاضي).
+
+## كمّل عليه
+
+ريبو فيه ١٠ آلاف commit؟ كل لفة بتشغّل [[git diff]]، فهياخد دقايق. ضيف [[-n 200]] لـ [[git log]]، أو ابدأ من تاريخ الـ ZIP: [[--before=2026-10-06]].` },
+        { lvl: 'صغير', t: R`[[snapshot.sh]]: نسخة تجربة بأمر واحد`, what: R`بياخد اسم فولدر، ويعمله لو مش موجود، وينسخ فيه الملفات المتتبّعة بس بـ [[git ls-files -z]]، ويرفض لو الفولدر جوه الريبو نفسه. من درس «انسخ الملفات المتتبّعة بس».`, done: R`[[find <copy> -type f | wc -l]] بيساوي [[git ls-files | wc -l]]، ومفيش [[.git]] ولا [[node_modules]] في النسخة، وتشغيله مرتين ميعملش نسخة جوه نسخة.`, sol: R`## الكود
+
+~~~bash snapshot.sh
+#!/usr/bin/env bash
+# snapshot.sh DIR: copy only the tracked files of this repo into DIR
+set -euo pipefail
+target=$__{1:?usage: snapshot.sh DIR}
+top=$(git rev-parse --show-toplevel)
+
+parent=$(cd "$(dirname "$target")" 2>/dev/null && pwd) || { echo "no such folder: $(dirname "$target")" >&2; exit 1; }
+target=$parent/$(basename "$target")                  # مسار كامل: هننقل على جذر الريبو بعد شوية
+if [ "$(git -C "$parent" rev-parse --show-toplevel 2>/dev/null || true)" = "$top" ]; then
+  echo "refused: $1 is inside the repo" >&2; exit 1
+fi
+[ -z "$(ls -A "$target" 2>/dev/null)" ] || { echo "refused: $1 is not empty" >&2; exit 1; }
+
+cd "$top"; mkdir -p "$target"
+if cp --version 2>/dev/null | grep -q GNU; then
+  git ls-files -z | xargs -0 cp --parents -t "$target"
+else
+  echo "no GNU cp: copying the last commit, without your uncommitted changes" >&2
+  git archive HEAD | tar -x -C "$target"
+fi
+echo "copied $(find "$target" -type f | wc -l | tr -d ' ') of $(git ls-files | wc -l | tr -d ' ') tracked files to $1"
+~~~
+
+## شغّله
+
+~~~text
+$ bash snapshot.sh ../snap
+copied 5 of 5 tracked files to ../snap
+
+$ find ../snap -type f | sort
+../snap/.gitignore
+../snap/config.env
+../snap/docs/user guide.md
+../snap/docs/ملاحظات.md
+../snap/src/server.js
+~~~
+
+لا [[.git]] ولا [[node_modules]] ولا [[.env]]. والاسم اللي فيه مسافة والاسم العربي وصلوا سليم. وتشغيله تاني بيقول [[refused: ../snap is not empty]].
+
+## الشرح
+
+- **النسخة بتاخد تعديلاتك اللي لسه متسجّلتش:** [[ls-files]] بيدّي الأسامي، و [[cp]] بياخد المحتوى من الديسك. وده الفرق عن [[git archive]] اللي بياخد من آخر commit.
+- **[[set -euo pipefail]]:** [[pipefail]] مهم هنا: لو [[git ls-files]] فشل، الـ pipe كله يتحسب فاشل، بدل ما يطلع فولدر فاضي ورسالة نجاح.
+- **الرفض لو مش فاضي:** ملف قديم من نسخة امبارح هيفضل جنب الجديد، وتجرّب على خليط مش موجود في أي commit.
+
+## الاستخدام
+
+قبل تجربة بتكتب ملفات كتير (codemod، أو ترقية مكتبة): خد نسخة، وجرّب فيها، وقارنها بعدها بمشروعك بـ [[folders.sh]] بتاع المشروع الرابع.` },
+        { lvl: 'متوسط', t: R`كاشف الـ M الوهمي`, what: R`سكربت بيلف على الملفات اللي [[git status --porcelain -z]] بيقول عليها [[M]]، ويقسمها لتلات: «محتوى زي HEAD» (هاش واحد)، و «فرق نهايات سطور بس» ([[git diff --ignore-cr-at-eol --quiet]])، و «تعديل حقيقي». ومبيغيّرش حاجة إلا لو اديته [[--fix]]. من درس «M والـ diff فاضي».`, done: R`على المعمل بيطبع [[package.json: same as HEAD]] و [[config.env: real change]]، و [[--fix]] بيخلّي [[git status --short]] فيه [[config.env]] بس.`, sol: R`## الكود
+
+~~~bash phantom.sh
+#!/usr/bin/env bash
+# phantom.sh [--fix]: which "modified" files are really modified?
+set -euo pipefail
+fix=$__{1:-}
+cd "$(git rev-parse --show-toplevel)"
+real=0
+
+while IFS= read -r -d '' entry; do
+  state=$__{entry:0:2} file=$__{entry:3}
+  case $state in R*|C*) IFS= read -r -d '' _ ;; esac       # rename: الاسم القديم بييجي لوحده بعده
+  [ "$state" = ' M' ] || continue
+  if [ "$(git hash-object -- "$file" 2>/dev/null)" = "$(git rev-parse "HEAD:$file")" ]; then
+    echo "$file: same as HEAD"
+    [ "$fix" != --fix ] || { git checkout -q -- "$file"; echo "  fixed"; }
+  elif git diff --ignore-cr-at-eol --quiet -- "$file" 2>/dev/null; then
+    echo "$file: line endings only"
+  else
+    echo "$file: real change"; real=$((real + 1))
+  fi
+done < <(git status --porcelain -z)
+echo "real changes: $real"
+~~~
+
+## شغّله على المعمل
+
+~~~text bash phantom.sh --fix
+config.env: real change
+my notes.md: real change
+package.json: same as HEAD
+  fixed
+real changes: 2
+~~~
+
+~~~text git status --short (بعده)
+ M config.env
+ M "my notes.md"
+?? notes.txt
+~~~
+
+والحالة التالتة (بعد ما كتبنا [[server.js]] بـ CRLF وقفلنا [[autocrlf]]):
+
+~~~text bash phantom.sh
+config.env: real change
+my notes.md: real change
+package.json: real change
+server.js: line endings only
+real changes: 3
+~~~
+
+[[package.json]] المرة دي [[real change]] مع إنه CRLF كمان، لأن رقم الإصدار جواه اتغيّر. الأداة قالت الصح: فيه تغيير حقيقي وسط تغيير نهايات السطور.
+
+## الشرح
+
+- **الترتيب من الأكيد للأضعف:** الهاش الأول (نفس الهاش = نفس المحتوى قطعًا)، وبعده [[--ignore-cr-at-eol --quiet]] (رقم خروج ٠ = مفيش فرق غير [[\r]])، وأي حاجة غيرهم تتعامل على إنها حقيقية.
+- **[[--fix]] بيلمس النوع الأول بس.** «نهايات سطور بس» تغيير فعلي في الملف، ومش شغل الأداة تقرر ترميه.
+- **[[case $state in R*|C*]]:** مع [[-z]]، الملف اللي اتغيّر اسمه بياخد خانتين: الجديد والقديم. لو مقريتش التاني ورميته، كل اللي بعده هيتقري غلط.
+- **من غير [[--fix]] مبيغيّرش حاجة:** أي أداة بتصلّح، خلّي الافتراضي فيها إنها تعرض.` },
+        { lvl: 'متوسط', t: R`جدول «إيه اللي اختلف» بين فولدرين`, what: R`سكربت بياخد فولدرين ويطبع جدول: ملف موجود هنا بس، وموجود هناك بس، ومختلف، ومختلف في نهايات السطور بس. استخدم [[diff -rq -x .git]] و [[cmp]] و [[tr -d '\r']]. من درس «فولدر ZIP لريبو git».`, done: R`على [[shop-api-main]] و [[fresh]] بيطلّع [[notes.txt]] «هنا بس» و [[routes/orders.js]] «هناك بس» وباقي الملفات في الخانة الصح، ولو اديته نفس الفولدر مرتين بيطلّع «مفيش فرق» ورقم الخروج ٠.`, sol: R`## الكود
+
+~~~bash folders.sh
+#!/usr/bin/env bash
+# folders.sh A B: what is different between two folders (.git is ignored)
+set -euo pipefail
+a=$__{1:?folder A} b=$__{2:?folder B}
+[ -d "$a" ] && [ -d "$b" ] || { echo "usage: folders.sh A B" >&2; exit 2; }
+list() { (cd "$1" && find . -name .git -prune -o -type f -print | sed 's|^\./||' | LC_ALL=C sort); }
+row() { printf '%-18s %s\n' "$1" "$2"; found=1; }
+found=0
+
+while IFS= read -r f; do
+  if   [ ! -e "$b/$f" ]; then row "only in A" "$f"
+  elif [ ! -e "$a/$f" ]; then row "only in B" "$f"
+  elif cmp -s "$a/$f" "$b/$f"; then :
+  elif cmp -s <(tr -d '\r' < "$a/$f") <(tr -d '\r' < "$b/$f"); then row "line endings only" "$f"
+  else row "different" "$f"; fi
+done < <({ list "$a"; list "$b"; } | LC_ALL=C sort -u)
+
+[ "$found" = 1 ] || echo "no difference"
+exit "$found"
+~~~
+
+## شغّله
+
+~~~text bash folders.sh shop-api-main fresh
+different          README.md
+different          config.env
+only in A          notes.txt
+line endings only  package.json
+only in B          routes/orders.js
+different          server.js
+~~~
+
+~~~text bash folders.sh fresh fresh
+no difference
+~~~
+
+ورقم الخروج ١ في الأولى و ٠ في التانية، زي [[diff]] و [[cmp]]. فينفع تكتب [[folders.sh a b && echo same]].
+
+## الشرح
+
+- **[[list]]:** كل ملفات الفولدر بمسارها من جواه. [[-name .git -prune]] بيخلّي [[find]] ميدخلش [[.git]] خالص، وده أسرع من إنك تدخله وترمي الناتج. والأقواس [[( … )]] بتعمل shell فرعي، فـ [[cd]] مش بيأثر على باقي السكربت.
+- **[[sort -u]] على القايمتين سوا:** كل اسم مرة واحدة، سواء هنا أو هناك أو في الاتنين.
+- **[[LC_ALL=C]]:** الترتيب بيختلف من جهاز لجهاز حسب اللغة (الماك بالذات). دي بتثبّته، فالناتج ينفع يتقارن.
+- **[[cmp -s <(tr -d '\r' < …) …]]:** بيقارن النسختين بعد ما يشيل [[\r]] من الاتنين. [[<( )]] بيدّي الناتج كأنه ملف، فمفيش ملفات مؤقتة.
+- **الترتيب جوه الـ [[if]]:** «مش موجود» الأول، وبعده «متطابق»، وبعده «نهايات سطور»، والباقي «مختلف». لو قدّمت الأخيرة، كل الملفات هتقع فيها.
+
+## ليه مش [[diff -rq]] وخلاص
+
+[[diff -rq -x .git a b]] كويسة وسريعة لأول نظرة، بس كل الفروق عندها [[differ]]. مش بتفرّق بين ملف اتغيّر وملف اتحفظ CRLF، ودي بالظبط المعلومة اللي ناقصاك في الحالة دي.` },
+        { lvl: 'كبير', t: R`[[adopt-zip.sh]]: حوّل أي فولدر ZIP لريبو بأمان`, what: R`أداة كاملة: بتاخد رابط الريبو والفولدر. (١) ترفض لو الفولدر فيه [[.git]] أصلًا. (٢) تعمل clone في فولدر مؤقت بـ [[mktemp -d]]. (٣) تلاقي أقرب commit. (٤) تعمل نسخة احتياطي من الفولدر قبل أي تغيير. (٥) تنقل [[.git]] و [[git reset]] على الـ commit ده. (٦) تصلّح الـ M الوهمي بس للملفات اللي الهاش بتاعها زي HEAD. (٧) تجرّب [[git merge --ff-only]] ولو فشل تقول ليه وتسيب كل حاجة زي ما هي. وكل خطوة بتتكتب في لوج، و [[--dry-run]] بيعرض الخطة من غير ما ينفّذ.`, done: R`على معمل الدرس: [[git status -sb]] في الآخر [[## main...origin/main]] ومفيش غير [[config.env]] و [[notes.txt]]، والاحتياطي موجود، وتشغيلها تاني بترفض بـ «already a git repo». ولو عدّلت [[server.js]] في الفولدر قبل التشغيل (والفريق عدّله هو كمان)، بتقف عند الـ merge وتطبع اسم الملف ومبتخسرش التعديل.`, ext: R`خليها تشتغل من PowerShell كمان، أو تدعم branch غير main (من اسم فولدر الـ ZIP: [[shop-api-dev]] يبقى [[dev]])، أو تقترح [[git stash]] بدل ما تقف.`, sol: R`## شكله وهو شغّال
+
+الخطة الأول، من غير أي تغيير:
+
+~~~text bash adopt-zip.sh --dry-run origin/shop-api.git shop-api-main
+closest commit: 170fc98 server v2 (1 files differ)
+plan: copy the folder to shop-api-main.backup-20261220-024913, add .git, reset to 170fc98, merge origin/main
+~~~
+
+والتنفيذ:
+
+~~~text bash adopt-zip.sh origin/shop-api.git shop-api-main
+closest commit: 170fc98 server v2 (1 files differ)
+backup: shop-api-main.backup-20261220-024914
+history added
+not really changed: package.json
+up to date with origin/main
+## main...origin/main
+ M config.env
+?? notes.txt
+~~~
+
+## الكود
+
+~~~bash adopt-zip.sh
+#!/usr/bin/env bash
+# adopt-zip.sh [--dry-run] URL FOLDER: turn a downloaded ZIP folder into a clone, and keep every local change
+set -euo pipefail
+dry=0; [ "$__{1:-}" != --dry-run ] || { dry=1; shift; }
+url=$__{1:?usage: adopt-zip.sh [--dry-run] URL FOLDER} folder=$__{2:?folder}
+branch=$__{BRANCH:-main}
+[ -d "$folder" ] || { echo "no such folder: $folder" >&2; exit 2; }
+folder=$(cd "$folder" && pwd -P)
+log=$folder.adopt.log
+say()  { if [ "$dry" = 1 ]; then echo "$*"; else echo "$*" | tee -a "$log"; fi; }
+stop() { say "STOP: $*"; exit 1; }
+g()    { git -C "$folder" "$@"; }
+
+# ١) ارفض لو ريبو أصلًا
+[ ! -e "$folder/.git" ] || { echo "STOP: already a git repo: $folder" >&2; exit 1; }
+
+# ٢) نسخة مؤقتة نضيفة بره الفولدر
+tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
+git clone -q --branch "$branch" "$url" "$tmp/fresh" 2>/dev/null || stop "cannot clone $url ($branch)"
+
+# ٣) أقرب commit
+best='' least=''
+while read -r hash; do
+  n=$(git --git-dir="$tmp/fresh/.git" --work-tree="$folder" diff --name-only "$hash" 2>/dev/null | wc -l)
+  if [ -z "$best" ] || [ "$n" -lt "$least" ]; then best=$hash least=$n; fi
+done < <(git -C "$tmp/fresh" rev-list "$branch")
+say "closest commit: $(git -C "$tmp/fresh" log -1 --format='%h %s' "$best") ($((least)) files differ)"
+all=$(git -C "$tmp/fresh" ls-tree -r --name-only "$best" | wc -l)
+[ $((least * 2)) -le "$all" ] || stop "more than half of the files differ: is this the right repo?"
+
+backup=$folder.backup-$(date +%Y%m%d-%H%M%S)
+if [ "$dry" = 1 ]; then
+  say "plan: copy the folder to $(basename "$backup"), add .git, reset to $(git -C "$tmp/fresh" rev-parse --short "$best"), merge origin/$branch"
+  exit 0
+fi
+
+# ٤) احتياطي، و ٥) التاريخ
+cp -rp -- "$folder" "$backup"; say "backup: $(basename "$backup")"
+mv -- "$tmp/fresh/.git" "$folder/.git"
+g reset -q "$best" 2>/dev/null || true
+say "history added"
+
+# ٦) M وهمي: بس اللي الهاش بتاعه زي HEAD
+g ls-files -z -m | while IFS= read -r -d '' f; do
+  [ -f "$folder/$f" ] || continue
+  if [ "$(cd "$folder" && git hash-object -- "$f" 2>/dev/null)" = "$(g rev-parse "HEAD:$f")" ]; then g add -- "$f" 2>/dev/null; say "not really changed: $f"; fi
+done
+
+# ٧) الجديد، لو من غير ما يلمس شغلك
+if out=$(g merge --ff-only "origin/$branch" 2>&1); then say "up to date with origin/$branch"
+else
+  say "$out"
+  say "your changes are safe, and nothing was merged. Next: git stash; git merge --ff-only origin/$branch; git stash pop"
+  exit 3
+fi
+g status -sb 2>/dev/null | tee -a "$log"
+~~~
+
+## الحالات اللي لازم ترفض فيها
+
+~~~text تشغيل تاني على نفس الفولدر
+STOP: already a git repo: /home/ali/lab/shop-api-main
+~~~
+
+~~~text رابط غلط
+STOP: cannot clone origin/nope.git (main)
+~~~
+
+~~~text فولدر مشروع تاني خالص
+closest commit: 64b8703 README: how to run (4 files differ)
+STOP: more than half of the files differ: is this the right repo?
+~~~
+
+ولو انت والفريق عدّلتوا نفس الملف ([[server.js]] هنا)، رقم الخروج ٣:
+
+~~~text
+closest commit: 170fc98 server v2 (2 files differ)
+backup: shop-api-main.backup-20261220-065020
+history added
+not really changed: package.json
+error: Your local changes to the following files would be overwritten by merge:
+	server.js
+Please commit your changes or stash them before you merge.
+Aborting
+Updating 170fc98..d421a66
+your changes are safe, and nothing was merged. Next: git stash; git merge --ff-only origin/main; git stash pop
+~~~
+
+الفولدر بقى ريبو واقف على نسختك، و [[git status -sb]] بيقول [[behind 3]]، وتعديلك مكانه. فاضلك قرار واحد تاخده انت.
+
+## الشرح
+
+- **الترتيب هو الأمان:** كل اللي ممكن يفشل (الرابط، والريبو الغلط) بيحصل **قبل** أول تغيير في الفولدر. وأول تغيير بعده الاحتياطي على طول.
+- **[[trap 'rm -rf -- "$tmp"' EXIT]]:** الـ clone المؤقت بيتمسح في كل الطرق، حتى مع الرفض.
+- **شرط «أكتر من النص مختلف»:** أقرب commit موجود دايمًا، حتى لو الفولدر ملوش علاقة بالريبو. «الأقرب» مش معناها «قريب»، فلازم حد أقصى.
+- **[[if out=$(g merge … 2>&1)]]:** بياخد الرسالة ورقم الخروج في سطر واحد، و [[set -e]] مش بيوقف السكربت لأن الأمر جوه [[if]].
+- **[[git add]] بدل [[checkout]] للـ M الوهمي:** بيحدّث أرقام الـ index بس، وملف الديسك ميتلمسش خالص.
+
+## غلطة وقعنا فيها وإحنا بنكتبها
+
+أول نسخة كانت بتعمل [[git clone --no-checkout]] عشان توفّر وقت. وكل الـ commits طلعت «كل الملفات مختلفة». السبب: من غير checkout الـ index فاضي، و [[git diff <commit>]] بيعدّي على ملفات الـ index والـ commit، فاعتبر كل الملفات ممسوحة.
+
+اللي وقّف الضرر كان شرط «أكتر من النص»: السكربت رفض، بدل ما يختار commit عشوائي ويكمّل. **الفحص اللي حطيته عشان غلطة المستخدم مسك غلطتنا إحنا.**` },
+        { lvl: 'فكرة', t: R`دليل «مشاكل git الغريبة» بتاعك`, what: R`كل ما تقابل حاجة غريبة في git، اعملها في معمل بأسامي مخترعة واكتبها بنفس شكل الدروس دي: العَرَض بنص الرسالة، والفحوصات بالترتيب، والسبب، والحل، والبدايل اللي رفضتها وليه، وأمر التأكيد. انت اللي بتختار الشكل (ملف markdown، أو صفحة، أو repo).`, done: R`فيه ٣ حالات على الأقل، وكل واحدة فيها سكربت معمل بيعيد المشكلة من الصفر، وزميل قدر يمشي على واحدة منهم لوحده ويوصل لنفس الحل.`, ext: R`حوّل كل حالة لاختبار: سكربت المعمل + سكربت الحل + سطر [[test]] بيتأكد إن المشكلة اتحلّت، وشغّلهم في GitHub Actions.`, sol: R`## حالة جاهزة تبدأ بيها
+
+ده شكل حالة كاملة، وبعدها السكربت اللي بيعيدها. غيّر فيهم براحتك:
+
+~~~markdown phantom-m.md
+# git بيقول M والـ diff فاضي
+
+**العَرَض:** $__btgit status$__bt فيه $__bt M package.json$__bt، و $__btgit diff package.json$__bt مبيطبعش حاجة.
+
+**الفحوصات بالترتيب**
+1. $__btgit hash-object package.json$__bt و $__btgit rev-parse HEAD:package.json$__bt: نفس الهاش، يبقى المحتوى واحد.
+2. $__btgit ls-files --debug package.json$__bt: الـ size 51، و $__btwc -c$__bt بيقول 47.
+
+**السبب:** الـ index فيه حجم نسخة CRLF، والملف على الديسك LF.
+
+**الحل:** $__btgit checkout -- package.json$__bt (بعد مطابقة الهاش بس).
+
+**اللي رفضته:** $__btgit reset --hard$__bt، لأنه بيمسح باقي التعديلات.
+
+**التأكيد:** $__btbash test-phantom.sh$__bt بيطبع PASS.
+
+**الوقاية:** $__bt.gitattributes$__bt فيه $__bt* text=auto eol=lf$__bt.
+~~~
+
+~~~bash test-phantom.sh
+#!/usr/bin/env bash
+# test-phantom.sh [--no-fix]: build the case, check the phantom M shows up, fix it, check only real changes are left
+set -euo pipefail
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
+lab=$(mktemp -d); trap 'rm -rf -- "$lab"' EXIT; cd "$lab"
+fail() { echo "FAIL: $1"; exit 1; }
+
+git init -q -b main team && cd team
+printf '{\n  "name": "shop-api"\n}\n' > package.json; echo PORT=3000 > config.env; echo v1 > server.js
+git add . && git commit -qm one; echo v2 > server.js; git commit -qam two; git tag zip-day; echo v3 > server.js; git commit -qam three
+cd .. && mkdir shop && git -C team archive zip-day | tar -x -C shop
+echo PORT=8080 > shop/config.env; echo mine > shop/notes.txt
+
+git clone -q -c core.autocrlf=true team fresh
+mv fresh/.git shop/ && cd shop && git reset -q "$(git rev-parse zip-day)" 2>/dev/null
+git status --porcelain 2>/dev/null | grep -q '^ M package.json$' || fail "the phantom M did not show up, so this test proves nothing"
+
+if [ "$__{1:-}" != --no-fix ]; then
+  for f in package.json; do [ "$(git hash-object "$f")" = "$(git rev-parse "HEAD:$f")" ] && git checkout -q -- "$f"; done
+fi
+got=$(git status --porcelain 2>/dev/null)
+[ "$got" = $' M config.env\n?? notes.txt' ] || fail "left over: $(echo $got)"
+echo PASS
+~~~
+
+## إيه اللي بيخلّي الحالة مفيدة بعد ٦ شهور
+
+- **العَرَض بنص الرسالة**، لأنك هتدوّر بيه. «git بيخرّف» مش هتلاقيها تاني.
+- **اللي رفضته وليه:** دي أكتر حتة بتوفّر وقت. من غيرها هتجرّب [[reset --hard]] تاني بعد سنة.
+- **سكربت بيعيد المشكلة من الصفر:** لو مقدرتش تعيدها، يبقى لسه معرفتش السبب.
+- **أسامي مخترعة:** عشان تقدر تبعتها لأي حد أو تنشرها.
+
+## كل حالة اختبار على GitHub Actions
+
+~~~yaml .github/workflows/cases.yml
+name: cases
+on: [push]
+jobs:
+  test:
+    strategy:
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    runs-on: $__{{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: for t in cases/test-*.sh; do echo "== $t"; bash "$t" || exit 1; done
+~~~
+
+السكربت نفسه اتجرّب على ويندوز وUbuntu. ملف الـ workflow مكتوب من توثيق GitHub Actions.` },
       ],
       n: R`حالات حصلت فعلًا واتعادت في معمل بأسامي مخترعة: فولدر نازل ZIP عايز يبقى ريبو من غير ما يخسر تعديل، وملف git بيقول إنه اتغيّر وهو مااتغيّرش، ونسخة تجربة فيها ملفات الريبو بس. كل حالة: العَرَض، والفحوصات بالترتيب، والسبب، والحل، والبدايل اللي اترفضت، والتأكيد، والوقاية`,
       items: [
@@ -348,6 +758,13 @@ Remove-Item -Recurse -Force fresh
 | اتأكد | [[git status -sb]] | [[## main...origin/main]] |
 
 > [[reset --hard]] عمره ما يكون أول خطوة في فولدر فيه شغل مش متسجّل.`,
+          ref: [
+            { t: R`git-reset`, url: "https://git-scm.com/docs/git-reset" },
+            { t: R`git: --git-dir و --work-tree`, url: "https://git-scm.com/docs/git#Documentation/git.txt---work-treeltpathgt" },
+            { t: R`git-merge: --ff-only`, url: "https://git-scm.com/docs/git-merge" },
+            { t: R`GitHub Docs: Downloading source code archives`, url: "https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives" },
+          ],
+          pre: [{ to: "git/git reset", why: R`الفرق بين [[--soft]] والعادي و [[--hard]] هو قلب الحل` }, "git/git remote / push / pull", "git/git diff"],
           deep: {
             why: R`الـ ZIP بيديك الملفات من غير تاريخ، والتاريخ هو اللي بيخلّي git يعرف إيه اللي انت غيّرته وإيه اللي الفريق غيّره. من غيره أي «تحديث» هو تخمين، وأغلب التخمينات بتمسح حاجة: يا شغلك ([[reset --hard]]) يا شغل الفريق (نسخ فوق الـ clone).`,
             how: R`git بيفصل تلات حاجات: الـ objects (التاريخ في [[.git]])، والـ index (اللقطة الجاية)، والـ working tree (الملفات). [[--git-dir]] و [[--work-tree]] بيخلّوك تركّب أي تاريخ على أي فولدر ملفات. و [[git reset]] ليه ٣ درجات: [[--soft]] بيحرّك الـ HEAD بس، و [[--mixed]] (الافتراضي) الـ HEAD والـ index، و [[--hard]] التلاتة ومنهم ملفاتك. إحنا محتاجين الـ HEAD والـ index يقفوا على نسختك، والملفات زي ما هي، فـ mixed بالظبط.`,
@@ -360,12 +777,242 @@ Remove-Item -Recurse -Force fresh
 
 بعد [[git merge --ff-only origin/main]]: [[Fast-forward]]، و [[git status -sb]] أول سطر [[## main...origin/main]]، و [[cat config.env]] لسه [[PORT=8080]]، و [[ls routes]] فيه [[orders.js]] اللي نزل جديد.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تشغّل: [[git reset --soft]] و [[git reset]] و [[git reset --hard]]، كل واحد بيغيّر أنهي من التلاتة (HEAD، والـ index، والملفات)؟ وأنهي فيهم ينفع في الحالة دي وليه؟ وبعدين اتأكد من [[git reset -h]].`, done: R`كتبت جدول ٣×٣ صح ([[--soft]] HEAD بس، والعادي HEAD والـ index، و [[--hard]] التلاتة)، واخترت العادي لأنه الوحيد اللي بيوقّف الـ index على نسختك من غير ما يلمس الملفات.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في المعمل، لو عملت [[mv]] و [[git reset c10a4ea]] (commit «orders route») بدل [[170fc98]]، [[git status --short]] هيطلّع إيه؟ اكتب توقعك سطر سطر، وبعدين ابني المعمل تاني وجرّب.`, done: R`توقعت إن [[README.md]] هيظهر [[M]] و [[routes/orders.js]] [[D]] (لأن الـ commit ده فيه حاجات فولدرك مفيهاش) جنب [[config.env]]، و [[server.js]] **مش** هيظهر (لسه v2 في الـ commit ده)، وعلى ويندوز [[package.json]] الوهمي، والناتج طابق، وتقدر تقول ليه الـ commit ده غلط من غير ما تبص على اللوب.` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت البايظ ده: بيعمل clone **جوه** الفولدر، وبيعمل [[reset --hard]]: [[cd shop-api-main && git clone ../origin/shop-api.git . 2>/dev/null; git init && git remote add origin ../origin/shop-api.git && git fetch && git reset --hard origin/main]]. اكتب نسخة آمنة بنفس فكرة الدرس.`, done: R`النسخة بتاعتك بتعمل الـ clone في فولدر جنب الفولدر، وبتلاقي الـ commit باللوب، وبتعمل reset من غير [[--hard]]. وعلى معمل جديد [[cat config.env]] في الآخر بيطبع [[PORT=8080]]، والسكربت القديم بيطبع [[PORT=3000]].` },
-            { lvl: 'تطبيق', t: R`حالة «الفريق عدّل نفس الملف»: في المعمل، قبل خطوة ٥ عدّل [[README.md]] في فولدرك. شغّل [[git merge --ff-only origin/main]] واقرا الرسالة، وبعدين وصّل لآخر نسخة **وتعديلك موجود** بـ [[git stash]].`, done: R`شفت [[would be overwritten by merge]] بنص الرسالة، وبعد [[stash]] و [[merge]] و [[stash pop]] حليت الـ conflict في [[README.md]] وفيه السطرين، و [[git stash list]] فاضي بعد ما عملت [[git stash drop]].` },
-            { lvl: 'تحدي', t: R`ابني [[which-commit.sh <clone> <folder>]]: بيطبع لكل commit عدد الملفات المختلفة (من [[--shortstat]] أو [[--name-only | wc -l]])، وفي الآخر [[best: <hash> (<n> files)]] بأقل رقم. ولو فيه commit فرقه صفر يطبع [[exact match]].`, done: R`على المعمل بيطبع [[best: 170fc98 (1 files)]] (بالهاش بتاعك)، ولو رجّعت [[config.env]] لـ [[PORT=3000]] بيطبع [[exact match]] على نفس الـ commit.` },
-            { lvl: 'تحدي', t: R`اشرحها لزميل في ٥ سطور: ليه [[git status]] بعد [[mv]] على طول قال [[Your branch is up to date]] مع إن الفولدر قديم ٣ commits؟ وإيه اللي كان هيحصل لو عمل [[git commit -a && git push]]؟`, done: R`الشرح فيه: [[.git]] جاي من clone واقف على آخر commit، فـ «up to date» بتقارن الـ branch بالـ remote مش الملفات بالـ branch؛ والملفات القديمة ظاهرة كتعديلات بترجّع الكود لورا؛ والـ push كان هيعمل commit بيلغي شغل الفريق ويمسح [[routes/orders.js]].` },
+            { lvl: 'سريع', t: R`من غير ما تشغّل: [[git reset --soft]] و [[git reset]] و [[git reset --hard]]، كل واحد بيغيّر أنهي من التلاتة (HEAD، والـ index، والملفات)؟ وأنهي فيهم ينفع في الحالة دي وليه؟ وبعدين اتأكد من [[git reset -h]].`, done: R`كتبت جدول ٣×٣ صح ([[--soft]] HEAD بس، والعادي HEAD والـ index، و [[--hard]] التلاتة)، واخترت العادي لأنه الوحيد اللي بيوقّف الـ index على نسختك من غير ما يلمس الملفات.`, sol: R`## الجدول
+
+| الأمر | HEAD (وانت واقف على أنهي commit) | الـ index (اللقطة الجاية) | الملفات على الديسك |
+|---|---|---|---|
+| [[git reset --soft <commit>]] | بيتنقل | زي ما هو | زي ما هي |
+| [[git reset <commit>]] (اسمه الكامل [[--mixed]]) | بيتنقل | بيبقى زي الـ commit | زي ما هي |
+| [[git reset --hard <commit>]] | بيتنقل | بيبقى زي الـ commit | **بتتكتب من جديد، وتعديلاتك بتضيع** |
+
+والتأكيد من git نفسه:
+
+~~~text git reset -h
+    --mixed               reset HEAD and index
+    --soft                reset only HEAD
+    --hard                reset HEAD, index and working tree
+~~~
+
+## ليه العادي هو الصح هنا
+
+بعد [[mv]] الـ HEAD والـ index واقفين على **آخر** نسخة، وملفاتك من نسخة **أقدم**. إحنا عايزين الاتنين يرجعوا لنسختك، من غير ما حد يلمس الملفات.
+
+- **[[--soft]] ميكفيش:** الـ HEAD هيرجع، بس الـ index لسه فيه آخر نسخة. فهتلاقي شغل الفريق كله ظاهر كأنه تعديلات انت جهّزتها للـ commit.
+- **[[--hard]] بيمسح:** بيكتب ملفات الـ commit فوق ملفاتك، و [[PORT=8080]] بيرجع [[PORT=3000]]. وملف متعدّل عمره ما دخل commit ولا [[add]] مفيش حاجة في git بترجّعه.
+- **العادي:** الاتنين بيرجعوا، والملفات متتلمسش. فالفرق اللي بيظهر بعده هو تعديلاتك انت وبس.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في المعمل، لو عملت [[mv]] و [[git reset c10a4ea]] (commit «orders route») بدل [[170fc98]]، [[git status --short]] هيطلّع إيه؟ اكتب توقعك سطر سطر، وبعدين ابني المعمل تاني وجرّب.`, done: R`توقعت إن [[README.md]] هيظهر [[M]] و [[routes/orders.js]] [[D]] (لأن الـ commit ده فيه حاجات فولدرك مفيهاش) جنب [[config.env]]، و [[server.js]] **مش** هيظهر (لسه v2 في الـ commit ده)، وعلى ويندوز [[package.json]] الوهمي، والناتج طابق، وتقدر تقول ليه الـ commit ده غلط من غير ما تبص على اللوب.`, sol: R`## الناتج
+
+~~~text git status --short
+ M README.md
+ M config.env
+ M package.json
+ D routes/orders.js
+?? notes.txt
+~~~
+
+(سطر [[package.json]] على ويندوز بس، وده الـ M الوهمي بتاع الدرس اللي بعد ده.)
+
+## سطر سطر
+
+- **[[ M README.md]]:** الـ commit ده فيه سطر [[Run: node server.js]]، وفولدرك أقدم منه ومفيهوش السطر. git شايفها إنك **شلت** السطر.
+- **[[ D routes/orders.js]]:** الملف اتضاف في الـ commit ده، وفولدرك عمره ما كان فيه. git شايفها إنك **مسحته**.
+- **[[ M config.env]]:** تعديلك الحقيقي.
+- **[[?? notes.txt]]:** ملفك الجديد.
+- **[[server.js]] مش موجود في القايمة:** الـ commit ده لسه فيه v2، وده اللي عندك. v3 جه في الـ commit اللي بعده.
+
+## تعرف منين إن الـ commit غلط
+
+السؤال اللي بيكشفها: **«أنا عملت التعديلات دي؟»** انت ممسحتش [[routes/orders.js]]، ولا تعرف بيه أصلًا. أي سطر [[D]] على ملف عمرك ما شفته معناه إنك واقف على commit أحدث من نسختك.
+
+والخطر لو كمّلت: [[git commit -a]] هيسجّل إنك مسحت شغل زميلك.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت البايظ ده: بيعمل clone **جوه** الفولدر، وبيعمل [[reset --hard]]: [[cd shop-api-main && git clone ../origin/shop-api.git . 2>/dev/null; git init && git remote add origin ../origin/shop-api.git && git fetch && git reset --hard origin/main]]. اكتب نسخة آمنة بنفس فكرة الدرس.`, done: R`النسخة بتاعتك بتعمل الـ clone في فولدر جنب الفولدر، وبتلاقي الـ commit باللوب، وبتعمل reset من غير [[--hard]]. وعلى معمل جديد [[cat config.env]] في الآخر بيطبع [[PORT=8080]]، والسكربت القديم بيطبع [[PORT=3000]].`, sol: R`## القديم بيعمل إيه
+
+~~~text cat config.env (بعد السكربت القديم)
+PORT=3000
+DB_HOST=localhost
+~~~
+
+[[PORT=8080]] راح. والمشكلة حصلت على خطوتين:
+
+- **[[git clone … .]] جوه فولدر فيه ملفات:** بيرفض، والرفض مستخبي ورا [[2>/dev/null]]. وبعده [[;]] مش [[&&]]، فالسكربت كمّل كأن مفيش حاجة.
+- **[[git init]] بعده [[reset --hard origin/main]]:** كتب آخر نسخة فوق كل ملفاتك.
+
+## النسخة الآمنة
+
+~~~bash safe.sh
+set -e
+git clone -q origin/shop-api.git fresh                    # جنب الفولدر، مش جواه
+best=$(for c in $(git -C fresh rev-list main); do
+  echo "$(git --git-dir=fresh/.git --work-tree=shop-api-main diff --name-only "$c" 2>/dev/null | wc -l) $c"
+done | sort -n | head -1 | cut -d' ' -f2)                # أقل فرق
+mv fresh/.git shop-api-main/ && rm -rf ./fresh
+cd shop-api-main
+git reset "$best"                                         # من غير --hard
+git merge --ff-only origin/main
+~~~
+
+الناتج على معمل جديد:
+
+~~~text bash safe.sh
+Unstaged changes after reset:
+M	config.env
+M	package.json
+Updating 170fc98..d421a66
+Fast-forward
+ README.md        | 1 +
+ routes/orders.js | 1 +
+ server.js        | 2 +-
+ 3 files changed, 3 insertions(+), 1 deletion(-)
+ create mode 100644 routes/orders.js
+~~~
+
+و [[cat shop-api-main/config.env]] بيطبع [[PORT=8080]].
+
+## الشرح
+
+- **[[set -e]]:** أول أمر يفشل يوقف السكربت. ده اللي كان ناقص في القديم.
+- **اللوب:** بيطبع سطر لكل commit: عدد الملفات المختلفة وبعده الهاش. [[sort -n]] بيرتّب بالرقم، و [[head -1]] بياخد الأقل، و [[cut -d' ' -f2]] بياخد الهاش من السطر.
+- **[[git reset "$best"]]** من غير [[--hard]]: بيحرّك الـ HEAD والـ index بس.
+- **[[merge --ff-only]]:** لو فيه ملف انت عدّلته والفريق عدّله، بيرفض وبيسيب كل حاجة مكانها.
+
+**الغلط المشهور:** [[2>/dev/null]] على أمر ممكن يفشل. بتخفي الرسالة الوحيدة اللي كانت هتقولك إن فيه مشكلة. استخدمها بس لما تكون عارف بالظبط إيه اللي بتخفيه.` },
+            { lvl: 'تطبيق', t: R`حالة «الفريق عدّل نفس الملف»: في المعمل، قبل خطوة ٥ عدّل [[README.md]] في فولدرك. شغّل [[git merge --ff-only origin/main]] واقرا الرسالة، وبعدين وصّل لآخر نسخة **وتعديلك موجود** بـ [[git stash]].`, done: R`شفت [[would be overwritten by merge]] بنص الرسالة، وبعد [[stash]] و [[merge]] و [[stash pop]] حليت الـ conflict في [[README.md]] وفيه السطرين، و [[git stash list]] فاضي بعد ما عملت [[git stash drop]].`, sol: R`## الرفض
+
+~~~text git merge --ff-only origin/main
+error: Your local changes to the following files would be overwritten by merge:
+	README.md
+Please commit your changes or stash them before you merge.
+Aborting
+Updating 170fc98..d421a66
+~~~
+
+git بيقول اسم الملف بالظبط، و [[Aborting]] معناها إن مفيش أي ملف اتغيّر. ده سلوك مفيد مش عطل: الفريق غيّر [[README.md]] وانت غيّرته، ولو كمّل كان هيكتب فوق تعديلك.
+
+## الوصول لآخر نسخة وتعديلك موجود
+
+~~~bash
+git stash                           # شيل تعديلاتك على جنب
+git merge --ff-only origin/main     # دلوقتي مفيش حاجة تتعارض
+git stash pop                       # رجّع تعديلاتك فوق الجديد
+~~~
+
+الأخير قال:
+
+~~~text
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+…
+The stash entry is kept in case you need it again.
+~~~
+
+و [[README.md]] بقى فيه النسختين:
+
+~~~text README.md
+# shop-api
+<<<<<<< Updated upstream
+Run: node server.js
+=======
+Ask Ali for the password.
+>>>>>>> Stashed changes
+~~~
+
+[[Updated upstream]] هي نسخة الفريق، و [[Stashed changes]] هي بتاعتك. الاتنين مطلوبين، فامسح سطور العلامات التلاتة وسيب السطرين، وبعدها:
+
+~~~bash
+git restore --staged README.md      # الـ conflict اتحل
+git stash drop                      # النسخة اللي git سابها احتياطي
+git stash list                      # مش بيطبع حاجة
+~~~
+
+~~~text
+Dropped refs/stash@{0} (2c22d25f82c7641b0d05f17243fd051a83f44e5c)
+ M README.md
+M  config.env
+?? notes.txt
+~~~
+
+## حاجتين تاخد بالك منهم
+
+- **[[stash pop]] مسحش الـ stash المرة دي.** لما يحصل conflict، git بيسيب النسخة احتياطي. عشان كده بتعمل [[drop]] بإيدك، بس **بعد** ما تتأكد إن الملف مظبوط.
+- **[[M ]] قدام [[config.env]]** (الحرف في العمود الأول) معناها متجهّز للـ commit. ده من [[pop]] لما بيحصل conflict. لو مش عايزه كده: [[git restore --staged config.env]].` },
+            { lvl: 'تحدي', t: R`ابني [[which-commit.sh <clone> <folder>]]: بيطبع لكل commit عدد الملفات المختلفة (من [[--shortstat]] أو [[--name-only | wc -l]])، وفي الآخر [[best: <hash> (<n> files)]] بأقل رقم. ولو فيه commit فرقه صفر يطبع [[exact match]].`, done: R`على المعمل بيطبع [[best: 170fc98 (1 files)]] (بالهاش بتاعك)، ولو رجّعت [[config.env]] لـ [[PORT=3000]] بيطبع [[exact match]] على نفس الـ commit.`, sol: R`## الكود
+
+~~~bash which-commit.sh
+#!/usr/bin/env bash
+# which-commit.sh CLONE FOLDER: which commit does this folder look like?
+set -euo pipefail
+clone=$__{1:?clone} folder=$__{2:?folder}
+[ -d "$clone/.git" ] && [ -d "$folder" ] || { echo "usage: which-commit.sh CLONE FOLDER" >&2; exit 2; }
+
+best='' least=''
+while read -r hash subject; do
+  n=$(git --git-dir="$clone/.git" --work-tree="$folder" diff --name-only "$hash" 2>/dev/null | wc -l)
+  printf '%3d  %s  %s\n' "$n" "$hash" "$subject"
+  if [ -z "$best" ] || [ "$n" -lt "$least" ]; then best=$hash least=$n; fi
+done < <(git -C "$clone" log --format='%h %s' main)
+
+if [ "$least" -eq 0 ]; then echo "exact match: $best"
+else echo "best: $best ($((least)) files)"; fi
+~~~
+
+## الناتج
+
+~~~text bash which-commit.sh fresh shop-api-main
+  4  d421a66  server v3
+  3  c10a4ea  orders route
+  2  64b8703  README: how to run
+  1  170fc98  server v2
+  2  bda0211  first version
+best: 170fc98 (1 files)
+~~~
+
+ولو رجّعت [[config.env]] لـ [[PORT=3000]]، كل الأرقام بتقل واحد، والسطر الأخير [[exact match: 170fc98]].
+
+## الشرح
+
+- **[[--git-dir]] و [[--work-tree]]:** التاريخ من الـ clone، والملفات من فولدرك. فبتقارن الاتنين من غير ما تنقل حاجة.
+- **[[done < <(git log …)]]** مش [[git log … | while]]: مع الـ pipe، اللوب بيشتغل في shell لوحده، و [[best]] و [[least]] بيضيعوا أول ما يخلص.
+- **[[$((least))]]:** [[wc -l]] على الماك بيطبع الرقم بمسافات قبله، والعملية الحسابية بتشيلها.
+- **[[-lt]] مش [[-le]]:** لو اتنين commits ليهم نفس الفرق، بياخد أول واحد قابله، يعني الأحدث.
+
+## جرّبها غلط
+
+الملفات الجديدة (untracked) زي [[notes.txt]] مش محسوبة، لأن [[git diff]] مش بيشوفها. وده المطلوب: هي ملفاتك انت، وموجودة قدام كل commit بنفس الشكل، فمش هتفرّق بين واحد والتاني.` },
+            { lvl: 'تحدي', t: R`اشرحها لزميل في ٥ سطور: ليه [[git status]] بعد [[mv]] على طول قال [[Your branch is up to date]] مع إن الفولدر قديم ٣ commits؟ وإيه اللي كان هيحصل لو عمل [[git commit -a && git push]]؟`, done: R`الشرح فيه: [[.git]] جاي من clone واقف على آخر commit، فـ «up to date» بتقارن الـ branch بالـ remote مش الملفات بالـ branch؛ والملفات القديمة ظاهرة كتعديلات بترجّع الكود لورا؛ والـ push كان هيعمل commit بيلغي شغل الفريق ويمسح [[routes/orders.js]].`, sol: R`## الخمس سطور
+
+1. [[.git]] اللي نقلته جاي من clone لسه نازل، يعني الـ branch بتاعه واقف على آخر commit.
+2. «up to date with origin/main» بتقارن حاجتين جوه [[.git]]: [[main]] و [[origin/main]]. ملفاتك مش داخلة في المقارنة دي خالص.
+3. الفرق الحقيقي ظاهر تحتها: الملفات القديمة مكتوبة كأنها تعديلات منك.
+4. [[git commit -a]] كان هيسجّل الفرق ده، يعني commit بيرجّع الكود لورا.
+5. و [[git push]] كان هيعدّي من غير أي رفض، لأن الـ commit جديد فوق آخر واحد. والفريق يصحى يلاقي شغله اتشال.
+
+## الدليل من المعمل
+
+بعد [[mv]] على طول، من غير reset:
+
+~~~text git status -sb
+## main...origin/main
+ M README.md
+ M config.env
+ M package.json
+ D routes/orders.js
+ M server.js
+?? notes.txt
+~~~
+
+ولو عملت [[git commit -am 'my change']]:
+
+~~~text git show --stat HEAD
+my change
+
+ README.md        | 1 -
+ config.env       | 2 +-
+ routes/orders.js | 1 -
+ server.js        | 2 +-
+ 4 files changed, 2 insertions(+), 4 deletions(-)
+~~~
+
+انت غيّرت سطر واحد في [[config.env]]، والـ commit بيمسح ملف ويرجّع اتنين لورا. **العادة اللي بتحميك:** [[git show --stat]] قبل أي push، وتسأل على كل سطر «أنا عملت ده؟».` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -606,6 +1253,14 @@ wc -c package.json                              # = الحجم الحقيقي
 | [[size]] في [[--debug]] ≠ [[wc -c]] | الـ index متسجّل فيه حجم قديم | ده سبب الـ M |
 
 > متصلّحش «ملف متغيّر» قبل ما تعرف هو متغيّر فعلًا ولا لأ. الهاش هو الحكم.`,
+          ref: [
+            { t: R`git-hash-object`, url: "https://git-scm.com/docs/git-hash-object" },
+            { t: R`git-ls-files: --eol و --debug`, url: "https://git-scm.com/docs/git-ls-files" },
+            { t: R`git-update-index: --refresh`, url: "https://git-scm.com/docs/git-update-index" },
+            { t: R`gitattributes: text و eol`, url: "https://git-scm.com/docs/gitattributes" },
+            { t: R`git racy: الـ index ووقت الملفات`, url: "https://git-scm.com/docs/racy-git" },
+          ],
+          pre: ["git/git status", { to: "git/.gitattributes", why: R`منه تعرف يعني إيه [[text=auto]] و [[eol=lf]]` }, { to: "git/فولدر ZIP لريبو git", why: R`المعمل هنا بيكمّل على معمله` }],
           deep: {
             why: R`عشان git يبقى سريع في مشروع فيه عشرات الآلاف من الملفات، مبيقراش كل ملف مع كل [[status]]. بيسجّل في الـ index حجم كل ملف ووقت تعديله، ولو الاتنين زي ما هما يعتبر الملف مااتغيّرش. والكاش ده ممكن يبقى غلط في الاتجاهين، وده اللي بيعمل M وهمي.`,
             how: R`لكل ملف في الـ index: الهاش (اللي بيحدد المحتوى)، والـ stat (الحجم ووقت التعديل). [[status]] بيقارن الـ stat الأول: لو الحجم مختلف ومش صفر بيقول «اتغيّر» على طول. لو الوقت بس مختلف بيقرا المحتوى ويقارن بالهاش. و [[diff]] بيقرا المحتوى دايمًا قبل ما يطبع، فلو مفيش فرق ميطبعش حاجة. و [[core.autocrlf=true]] بيخلّي الملف على الديسك CRLF وجوه git LF، فنفس المحتوى ليه حجمين.`,
@@ -622,12 +1277,190 @@ wc -c package.json                              # = الحجم الحقيقي
 
 على Ubuntu [[package.json]] مظهرش أصلًا: [[size: 47]] زي الملف.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تشغّل: ملف فيه ١٠ سطور، حجمه LF ٢٠٠ بايت. لو اتكتب CRLF هيبقى كام؟ ولو [[git ls-files --debug]] قال [[size: 210]] و [[wc -c]] قال [[200]]، تتوقع [[git status]] يقول إيه؟`, done: R`كتبت ٢١٠ (سطر = [[\r]] زيادة)، وتوقعت [[M]] رغم إن المحتوى واحد، وتقدر تقول ليه [[git diff]] مش هيطبع حاجة.` },
-            { lvl: 'سريع', t: R`دوّر بنفسك: من [[git diff -h]] أو [[git help diff]] لاقي الفرق بين [[--ignore-cr-at-eol]] و [[--ignore-space-at-eol]] و [[-w]]. وأنهي فيهم ممكن يخبّي تعديل حقيقي؟`, done: R`كتبت سطر لكل خيار بمثال، وعرفت إن [[-w]] بيتجاهل كل المسافات فممكن يخبّي تعديل في Python أو YAML المسافات فيه ليها معنى.` },
-            { lvl: 'تطبيق', t: R`في المعمل، جرّب البدايل الخمسة اللي في جدول الدرس واحدة واحدة (كل مرة على معمل جديد)، وسجّل لكل واحدة: [[package.json]] لسه [[M]]؟ و [[config.env]] لسه فيه [[PORT=8080]]؟`, done: R`جدولك مطابق لجدول الدرس: [[update-index --refresh]] و [[-c core.autocrlf=false]] مصلّحوش، و [[reset --hard]] مسح [[PORT=8080]]، و [[add]] و [[checkout --]] صلّحوا من غير ما يلمسوا [[config.env]].` },
-            { lvl: 'تطبيق', t: R`صلّح اللوب البايظ ده: [[for f in $(git status --short | cut -c4-); do git checkout -- $f; done]]. فيه مشكلتين: بيمسح تعديلات حقيقية، وبيقع مع اسم فيه مسافة. اعمل في المعمل ملف متتبّع اسمه [[my notes.md]] وعدّله، وتأكد إن نسختك مبتلمسهوش.`, done: R`نسختك بتفحص الهاش قبل [[checkout]]، وبتقرا الأسامي صح (بـ [[git status --porcelain -z]] و [[while IFS= read -r -d '']])، وبعد ما تشغّلها [[my notes.md]] و [[config.env]] لسه متعدّلين و [[package.json]] اختفى.` },
-            { lvl: 'تحدي', t: R`اكتب اختبار: سكربت [[test-phantom.sh]] بيبني المعمل من الصفر، ويتأكد إن الـ M الوهمي ظهر (على ويندوز)، ويشغّل الحل، ويتأكد إن [[git status --porcelain]] فيه [[config.env]] و [[notes.txt]] بس، ويطبع [[PASS]] أو [[FAIL]] برقم خروج ٠ أو ١. وعشان يشتغل على Ubuntu كمان: اعمل الـ clone بـ [[git clone -c core.autocrlf=true]].`, done: R`بيطبع [[PASS]] ورقم الخروج [[0]] على Git Bash وعلى [[ubuntu:24.04]] في Docker، ولو شلت خطوة الحل بيطبع [[FAIL]] و [[1]].` },
-            { lvl: 'تحدي', t: R`قارن وقيس: الوقاية بـ [[.gitattributes]]. ابني المعمل مرتين: مرة عادي، ومرة الفريق عامل commit لـ [[.gitattributes]] فيه [[* text=auto eol=lf]] في أول commit. قارن [[git ls-files --eol]] في الـ clone، وعدد ملفات الـ M الوهمي في الحالتين.`, done: R`من غير الملف: [[w/crlf]] في الـ clone و [[package.json]] ظاهر [[M]]. بالملف: [[w/lf]] و [[attr/text=auto eol=lf]]، و [[git status --short]] فيه [[config.env]] و [[notes.txt]] بس.` },
+            { lvl: 'سريع', t: R`من غير ما تشغّل: ملف فيه ١٠ سطور، حجمه LF ٢٠٠ بايت. لو اتكتب CRLF هيبقى كام؟ ولو [[git ls-files --debug]] قال [[size: 210]] و [[wc -c]] قال [[200]]، تتوقع [[git status]] يقول إيه؟`, done: R`كتبت ٢١٠ (سطر = [[\r]] زيادة)، وتوقعت [[M]] رغم إن المحتوى واحد، وتقدر تقول ليه [[git diff]] مش هيطبع حاجة.`, sol: R`## الإجابة
+
+**٢١٠ بايت.** كل سطر في CRLF نهايته حرفين ([[\r\n]]) بدل حرف ([[\n]])، يعني بايت زيادة لكل سطر: ٢٠٠ + ١٠.
+
+**[[git status]] هيقول [[M]]**، والمحتوى واحد.
+
+## ليه
+
+git مش بيقرا كل ملفات المشروع في كل [[status]]. بيقارن الأول حجم الملف ووقته بالأرقام المتسجّلة في الـ index:
+
+- الـ index فيه ٢١٠، لأنه اتسجّل وقت ما الملف كان CRLF.
+- الديسك فيه ٢٠٠، لأن نسختك LF.
+- الحجم مختلف، فـ [[status]] بيعتبره متغيّر.
+
+أما [[git diff]] فبيقرا المحتوى نفسه، وبيحوّل نهايات السطور زي ما هتتخزّن، ويلاقي الاتنين نفس الحاجة. فمفيش سطر يطبعه.
+
+القاعدة: **[[M]] = «شكله اتغيّر»، و [[diff]] = «ده اللي اتغيّر».** ولما يختلفوا، الحكم للهاش: [[git hash-object]] قصاد [[git rev-parse HEAD:<ملف>]].` },
+            { lvl: 'سريع', t: R`دوّر بنفسك: من [[git diff -h]] أو [[git help diff]] لاقي الفرق بين [[--ignore-cr-at-eol]] و [[--ignore-space-at-eol]] و [[-w]]. وأنهي فيهم ممكن يخبّي تعديل حقيقي؟`, done: R`كتبت سطر لكل خيار بمثال، وعرفت إن [[-w]] بيتجاهل كل المسافات فممكن يخبّي تعديل في Python أو YAML المسافات فيه ليها معنى.`, sol: R`## التلاتة بمثال
+
+الملف الأصلي فيه سطرين Python: [[if ok:]] وتحته [[run()]] بأربع مسافات. وغيّرناه ٣ مرات، كل مرة بطريقة:
+
+| التغيير | [[git diff]] | [[--ignore-cr-at-eol]] | [[--ignore-space-at-eol]] | [[-w]] |
+|---|---|---|---|---|
+| نهايات السطور بقت CRLF | ظاهر | مختفي | مختفي | مختفي |
+| ٣ مسافات في **آخر** السطر | ظاهر | ظاهر | مختفي | مختفي |
+| مسح المسافات اللي في **أول** [[run()]] | ظاهر | ظاهر | ظاهر | **مختفي** |
+
+## كل واحد بيتجاهل إيه
+
+- **[[--ignore-cr-at-eol]]:** حرف [[\r]] اللي في آخر السطر بس. أضيق واحد، وهو المناسب لسؤال «الفرق ده نهايات سطور؟».
+- **[[--ignore-space-at-eol]]:** أي مسافات في آخر السطر، و [[\r]] منهم.
+- **[[-w]]** (الاسم الكامل [[--ignore-all-space]]): كل المسافات في أي مكان في السطر.
+
+## الخطير فيهم
+
+[[-w]]. آخر صف في الجدول كود Python **بايظ**: [[run()]] خرجت بره الـ [[if]] والبرنامج مش هيشتغل أصلًا، و [[git diff -w]] بيقول مفيش فرق. ونفس الكلام في YAML، لأن المسافات هناك هي اللي بتحدد مين جوه مين.
+
+استخدم [[-w]] عشان **تقرا** diff كبير فيه تظبيط مسافات، ومتستخدمهاش عشان **تقرر** إن الملف مااتغيّرش.` },
+            { lvl: 'تطبيق', t: R`في المعمل، جرّب البدايل الخمسة اللي في جدول الدرس واحدة واحدة (كل مرة على معمل جديد)، وسجّل لكل واحدة: [[package.json]] لسه [[M]]؟ و [[config.env]] لسه فيه [[PORT=8080]]؟`, done: R`جدولك مطابق لجدول الدرس: [[update-index --refresh]] و [[-c core.autocrlf=false]] مصلّحوش، و [[reset --hard]] مسح [[PORT=8080]]، و [[add]] و [[checkout --]] صلّحوا من غير ما يلمسوا [[config.env]].`, sol: R`## الجدول
+
+| اللي جرّبته | [[package.json]] لسه [[M]]؟ | [[config.env]] | حجم [[package.json]] |
+|---|---|---|---|
+| [[git update-index -q --refresh]] | **أيوه** | [[PORT=8080]] | ٤٧ |
+| [[git -c core.autocrlf=false status]] | **أيوه** | [[PORT=8080]] | ٤٧ |
+| [[git reset --hard]] | لأ | **[[PORT=3000]]** | ٥١ |
+| [[git add package.json]] | لأ | [[PORT=8080]] | ٤٧ |
+| [[git checkout -- package.json]] | لأ | [[PORT=8080]] | ٥١ |
+
+## القراية
+
+- **أول اتنين مصلّحوش:** [[--refresh]] بيحدّث أرقام الملفات اللي git شايفها زي اللي عنده، والملف ده حجمه نفسه مختلف. وتغيير [[autocrlf]] لأمر واحد مش بيغيّر الرقم المتسجّل في الـ index.
+- **[[reset --hard]] صلّح وخرّب:** الـ M اختفى، ومعاه شغلك. لو كنت بتبص على [[status]] بس كنت هتفتكره نجح. عشان كده في الجدول عمود لـ [[config.env]].
+- **[[add]]:** كتب أرقام الملف الحالي في الـ index، والملف نفسه فضل ٤٧ بايت (LF).
+- **[[checkout --]]:** كتب الملف من جديد، فبقى ٥١ بايت (٤ سطور، ٤ بايت [[\r]] زيادة) وطابق الـ index.
+
+الاتنين الأخرانيين آمنين هنا **لأنك أثبتّ بالهاش** إن الملف زي HEAD. من غير الإثبات ده، [[checkout --]] بيمسح تعديلات حقيقية من غير ما يسأل.` },
+            { lvl: 'تطبيق', t: R`صلّح اللوب البايظ ده: [[for f in $(git status --short | cut -c4-); do git checkout -- $f; done]]. فيه مشكلتين: بيمسح تعديلات حقيقية، وبيقع مع اسم فيه مسافة. اعمل في المعمل ملف متتبّع اسمه [[my notes.md]] وعدّله، وتأكد إن نسختك مبتلمسهوش.`, done: R`نسختك بتفحص الهاش قبل [[checkout]]، وبتقرا الأسامي صح (بـ [[git status --porcelain -z]] و [[while IFS= read -r -d '']])، وبعد ما تشغّلها [[my notes.md]] و [[config.env]] لسه متعدّلين و [[package.json]] اختفى.`, sol: R`## القديم بيعمل إيه
+
+~~~text اللوب القديم
+error: pathspec '"my' did not match any file(s) known to git
+error: pathspec 'notes.md"' did not match any file(s) known to git
+error: pathspec 'notes.txt' did not match any file(s) known to git
+ M "my notes.md"
+?? notes.txt
+~~~
+
+- **[[config.env]] اختفى من القايمة:** يعني [[PORT=8080]] اتمسح. اللوب بيرجّع أي ملف من غير ما يسأل اتغيّر فعلًا ولا لأ.
+- **[[my notes.md]] اتقسم نصين** عند المسافة، وعلامات التنصيص بقت جزء من الاسم. نجا بالصدفة.
+
+## الصح
+
+~~~bash
+git status --porcelain -z | while IFS= read -r -d '' entry; do
+  state=$__{entry:0:2} file=$__{entry:3}                    # أول حرفين الحالة، ومن الحرف الرابع الاسم
+  [ "$state" = ' M' ] || continue                       # المتعدّل على الديسك بس
+  if [ "$(git hash-object -- "$file" 2>/dev/null)" = "$(git rev-parse "HEAD:$file")" ]; then
+    git checkout -q -- "$file"; echo "fixed: $file"     # المحتوى زي HEAD: مفيش حاجة تضيع
+  fi
+done
+~~~
+
+بعد التشغيل:
+
+~~~text git status --short
+ M config.env
+ M "my notes.md"
+?? notes.txt
+~~~
+
+## الشرح
+
+- **[[--porcelain -z]]:** ناتج شكله ثابت ومعمول للسكربتات، وكل ملف بينتهي بـ NUL بدل سطر جديد، والأسامي مكتوبة خام من غير علامات تنصيص.
+- **[[read -r -d '']]:** بيقرا لحد الـ NUL. و [[IFS=]] بيحافظ على المسافة اللي في أول [[ M]]، ومن غيرها الحالة تتقري غلط.
+- **مقارنة الهاش قبل [[checkout]]:** دي اللي بتفرّق بين الوهمي والحقيقي. و [[git hash-object]] بيطبّق نفس تحويل نهايات السطور اللي [[git add]] بيطبّقه.
+- **[[--]]:** أي حاجة بعدها اسم ملف، حتى لو بيبدأ بشرطة.
+
+النسخة الكاملة بـ [[--fix]] وبتفصيل «نهايات سطور بس» في مشروع «كاشف الـ M الوهمي».` },
+            { lvl: 'تحدي', t: R`اكتب اختبار: سكربت [[test-phantom.sh]] بيبني المعمل من الصفر، ويتأكد إن الـ M الوهمي ظهر (على ويندوز)، ويشغّل الحل، ويتأكد إن [[git status --porcelain]] فيه [[config.env]] و [[notes.txt]] بس، ويطبع [[PASS]] أو [[FAIL]] برقم خروج ٠ أو ١. وعشان يشتغل على Ubuntu كمان: اعمل الـ clone بـ [[git clone -c core.autocrlf=true]].`, done: R`بيطبع [[PASS]] ورقم الخروج [[0]] على Git Bash وعلى [[ubuntu:24.04]] في Docker، ولو شلت خطوة الحل بيطبع [[FAIL]] و [[1]].`, sol: R`## الكود
+
+~~~bash test-phantom.sh
+#!/usr/bin/env bash
+# test-phantom.sh [--no-fix]: build the case, check the phantom M shows up, fix it, check only real changes are left
+set -euo pipefail
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
+lab=$(mktemp -d); trap 'rm -rf -- "$lab"' EXIT; cd "$lab"
+fail() { echo "FAIL: $1"; exit 1; }
+
+git init -q -b main team && cd team
+printf '{\n  "name": "shop-api"\n}\n' > package.json; echo PORT=3000 > config.env; echo v1 > server.js
+git add . && git commit -qm one; echo v2 > server.js; git commit -qam two; git tag zip-day; echo v3 > server.js; git commit -qam three
+cd .. && mkdir shop && git -C team archive zip-day | tar -x -C shop
+echo PORT=8080 > shop/config.env; echo mine > shop/notes.txt
+
+git clone -q -c core.autocrlf=true team fresh
+mv fresh/.git shop/ && cd shop && git reset -q "$(git rev-parse zip-day)" 2>/dev/null
+git status --porcelain 2>/dev/null | grep -q '^ M package.json$' || fail "the phantom M did not show up, so this test proves nothing"
+
+if [ "$__{1:-}" != --no-fix ]; then
+  for f in package.json; do [ "$(git hash-object "$f")" = "$(git rev-parse "HEAD:$f")" ] && git checkout -q -- "$f"; done
+fi
+got=$(git status --porcelain 2>/dev/null)
+[ "$got" = $' M config.env\n?? notes.txt' ] || fail "left over: $(echo $got)"
+echo PASS
+~~~
+
+## الناتج
+
+~~~text
+$ bash test-phantom.sh; echo $?
+PASS
+0
+$ bash test-phantom.sh --no-fix; echo $?
+FAIL: left over: M config.env M package.json ?? notes.txt
+1
+~~~
+
+نفس الناتج على Git Bash وعلى Ubuntu 24.04.
+
+## الشرح
+
+- **[[mktemp -d]] و [[trap … EXIT]]:** فولدر جديد كل مرة، وبيتمسح في كل الحالات، حتى لو السكربت وقع في النص.
+- **[[GIT_CONFIG_GLOBAL=/dev/null]]:** الاختبار مش بيقرا إعداداتك. من غيرها ممكن ينجح عندك ويفشل عند زميلك عشان [[autocrlf]] مختلف.
+- **[[git clone -c core.autocrlf=true]]:** بيكتب الإعداد جوه الـ clone نفسه، فالمشكلة بتظهر على Ubuntu زي ويندوز.
+- **أول [[fail]] هو أهم سطر:** بيتأكد إن المشكلة **ظهرت** قبل الحل. من غيره، لو الـ M مظهرش أصلًا، الاختبار هيقول [[PASS]] وهو مأثبتش حاجة.
+- **[[--no-fix]]:** بيتأكد إن الاختبار نفسه بيعرف يقول لأ. اختبار عمرك ما شفته بيفشل مش اختبار.
+- **[[$' M config.env\n?? notes.txt']]:** الشكل [[$'…']] بيحوّل [[\n]] لسطر جديد حقيقي.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: الوقاية بـ [[.gitattributes]]. ابني المعمل مرتين: مرة عادي، ومرة الفريق عامل commit لـ [[.gitattributes]] فيه [[* text=auto eol=lf]] في أول commit. قارن [[git ls-files --eol]] في الـ clone، وعدد ملفات الـ M الوهمي في الحالتين.`, done: R`من غير الملف: [[w/crlf]] في الـ clone و [[package.json]] ظاهر [[M]]. بالملف: [[w/lf]] و [[attr/text=auto eol=lf]]، و [[git status --short]] فيه [[config.env]] و [[notes.txt]] بس.`, sol: R`## من غير [[.gitattributes]]
+
+~~~text git ls-files --eol (في الـ clone)
+i/lf    w/crlf  attr/                 	README.md
+i/lf    w/crlf  attr/                 	config.env
+i/lf    w/crlf  attr/                 	package.json
+i/lf    w/crlf  attr/                 	routes/orders.js
+i/lf    w/crlf  attr/                 	server.js
+~~~
+
+~~~text git status --short (بعد ما ركّبته على الفولدر)
+ M config.env
+ M package.json
+?? notes.txt
+~~~
+
+## بـ [[* text=auto eol=lf]] من أول commit
+
+~~~text git ls-files --eol
+i/lf    w/lf    attr/text=auto eol=lf 	.gitattributes
+i/lf    w/lf    attr/text=auto eol=lf 	README.md
+i/lf    w/lf    attr/text=auto eol=lf 	config.env
+i/lf    w/lf    attr/text=auto eol=lf 	package.json
+…
+~~~
+
+~~~text git status --short
+ M config.env
+?? notes.txt
+~~~
+
+## القراية
+
+- **[[i/]]** = اللي متخزّن في الـ index، و **[[w/]]** = اللي على الديسك، و **[[attr/]]** = القاعدة اللي اتطبّقت على الملف.
+- في الحالتين المتخزّن LF. الفرق في الديسك: من غير الملف، [[autocrlf=true]] بتاع جهازك كتب CRLF، وبالملف، القاعدة [[eol=lf]] كسبت إعداد جهازك.
+- ملفات الـ ZIP نفسها LF. فلما الـ clone كمان LF، الأحجام اتطابقت والـ M الوهمي مظهرش من الأساس: **صفر بدل واحد**.
+
+[[.gitattributes]] بيتسجّل في الريبو، فكل الفريق بياخد نفس النتيجة من غير ما حد يظبط جهازه. وده الفرق بين إنك تصلّح الحالة وإنك تمنعها.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -842,6 +1675,14 @@ mkdir -p ../s4 && git archive HEAD | tar -x -C ../s4
 - **دايمًا [[-z]] مع [[-0]]** لما الأسامي داخلة على [[xargs]]: مسافات وعربي.
 - [[cp --parents -t]] = نفس الشجرة وأمر واحد.
 - فولدر التجربة **بره** الريبو، و [[git status]] في الأصل فاضي بعدها.`,
+          ref: [
+            { t: R`git-ls-files`, url: "https://git-scm.com/docs/git-ls-files" },
+            { t: R`git-config: core.quotePath`, url: "https://git-scm.com/docs/git-config" },
+            { t: R`git-archive`, url: "https://git-scm.com/docs/git-archive" },
+            { t: R`cp(1): --parents و -t`, url: "https://man7.org/linux/man-pages/man1/cp.1.html" },
+            { t: R`xargs(1): -0 و -I`, url: "https://man7.org/linux/man-pages/man1/xargs.1.html" },
+          ],
+          pre: ["git/.gitignore", "git/git add / commit"],
           deep: {
             why: R`نسخ الفولدر كله بيجيب معاه أسرار ([[.env]])، وتاريخ ممكن تعمل منه push بالغلط، ومكتبات بالميجات. و git عنده بالفعل لستة دقيقة بملفات المشروع، فبنستخدمها بدل ما نكتب لستة استبعاد بإيدنا.`,
             how: R`[[git ls-files]] بيقرا الـ index ويطبع المسارات. الـ shell بيبعت الناتج لـ [[xargs]] اللي بيبني منه أوامر. والفاصل هو أصل المشكلة: السطر الجديد والمسافة ممكن يبقوا جوه اسم ملف، أما NUL مستحيل. فـ [[-z]] في الناحيتين بيخلّي كل اسم يوصل زي ما هو. و [[cp --parents]] بيعمل الفولدرات اللي في المسار جوه الهدف.`,
@@ -854,12 +1695,169 @@ mkdir -p ../s4 && git archive HEAD | tar -x -C ../s4
 
 لو شلت [[-z]] و [[-0]]: [[cp: cannot stat 'docs/user': No such file or directory]] ونفسها لـ [[guide.md]] وللاسم العربي بالأرقام.`,
           practice: [
-            { lvl: 'سريع', t: R`توقّع قبل ما تشغّل: في المعمل، [[git ls-files | wc -l]] و [[git ls-files -z | tr '\0' '\n' | wc -l]] و [[find . -type f -not -path './.git/*' | wc -l]]، كل واحد هيطلّع كام؟ وليه التالت مختلف؟`, done: R`توقعت ٥ و ٥ و ٧ (التالت فيه [[.env]] و [[node_modules/express/index.js]])، والناتج طابق.` },
-            { lvl: 'تطبيق', t: R`صلّح الأمر البايظ: [[git ls-files | xargs -I{} cp {} ../scratch/]]. فيه ٣ مشاكل: المسافات، والعربي، وإن كل الملفات بتتحط في فولدر واحد من غير مساراتها (وملفين بنفس الاسم في فولدرين هيكتبوا فوق بعض). جرّبه الأول على المعمل بعد ما تضيف [[src/README.md]] و [[docs/README.md]].`, done: R`القديم طلّع [[cannot stat]] وفي [[../scratch]] [[README.md]] واحد بس. نسختك فيها [[-z]] و [[-0]] و [[--parents]] و [[-t]]، و [[find ../scratch -name README.md]] بيطلّع الاتنين في مكانهم.` },
-            { lvl: 'تطبيق', t: R`بيانات حقيقية: في أي ريبو عندك فيه [[node_modules]]، قيس حجم النسخة بالطريقتين: [[du -sh]] لنسخة [[cp -r]] كاملة، ولنسخة [[git ls-files]]. وعدد الملفات في الاتنين بـ [[find -type f | wc -l]].`, done: R`عندك ٤ أرقام مكتوبين (حجمين وعددين)، والفرق ظاهر (عادةً آلاف الملفات ومئات الميجات في [[node_modules]]).` },
-            { lvl: 'تطبيق', t: R`قارن وقيس: اعمل ريبو فيه ١٠٠٠ ملف ([[for i in $(seq 1 1000); do echo $i > a/f$i.txt; done]]) وقيس بـ [[time]] الطريقتين: [[xargs -0 -I{} cp --parents "{}"]] و [[xargs -0 cp --parents -t]].`, done: R`عندك رقمين، و [[-t]] أسرع بكتير (في المعمل ١٤ مرة على ويندوز و ١٩ مرة على Ubuntu)، وتقدر تقول ليه في جملة: عدد مرات تشغيل [[cp]].` },
-            { lvl: 'تحدي', t: R`ابني [[snapshot.sh <dir>]]: بيرفض لو [[<dir>]] جوه الريبو (قارن [[realpath]] بـ [[git rev-parse --show-toplevel]])، وبيرفض لو موجود ومش فاضي، وبينسخ بـ [[-z]] و [[--parents -t]]، ولو على الماك (مفيش [[cp --parents]]) يستخدم [[git archive HEAD | tar -x]] ويقول إن التعديلات اللي مش متسجّلة مش هتيجي.`, done: R`[[./snapshot.sh ./inside]] بيرفض برسالة، و [[./snapshot.sh ../snap]] بيعمل نسخة عدد ملفاتها = [[git ls-files | wc -l]]، وتشغيله تاني على نفس الفولدر بيرفض بدل ما يخلط.` },
-            { lvl: 'تحدي', t: R`اشرحها لزميل في ٤ سطور: ليه [[git ls-files]] كتب [[docs/ملاحظات.md]] أرقام بين علامات تنصيص، وليه [[-z]] صلّحها، وليه NUL بالذات هو الفاصل الآمن.`, done: R`الشرح فيه: [[core.quotePath]] بيكتب البايتات اللي فوق ١٢٧ octal بين [[" "]] في الناتج العادي؛ و [[-z]] بيطبع الأسامي خام من غير تنصيص؛ و NUL الحرف الوحيد (مع [[/]]) اللي مستحيل يبقى في اسم ملف على لينكس.` },
+            { lvl: 'سريع', t: R`توقّع قبل ما تشغّل: في المعمل، [[git ls-files | wc -l]] و [[git ls-files -z | tr '\0' '\n' | wc -l]] و [[find . -type f -not -path './.git/*' | wc -l]]، كل واحد هيطلّع كام؟ وليه التالت مختلف؟`, done: R`توقعت ٥ و ٥ و ٧ (التالت فيه [[.env]] و [[node_modules/express/index.js]])، والناتج طابق.`, sol: R`## الناتج
+
+~~~text
+5
+5
+7
+~~~
+
+- **الأول والتاني ٥:** الملفات المتتبّعة: [[.gitignore]] و [[config.env]] و [[docs/user guide.md]] و [[docs/ملاحظات.md]] و [[src/server.js]].
+- **التالت ٧:** [[find]] ميعرفش git ولا [[.gitignore]]. بيعدّ كل ملف على الديسك، فزاد عليهم [[.env]] و [[node_modules/express/index.js]].
+
+## ليه الأول والتاني زي بعض، وواحد فيهم بـ [[-z]]
+
+الأول بيعدّ السطور، والتاني بيحوّل كل NUL لسطر جديد ويعدّ. طول ما مفيش اسم ملف فيه سطر جديد **جواه** (مسموح على لينكس)، الرقمين واحد.
+
+الفرق بين ٥ و ٧ هو بالظبط اللي بيخلّي [[cp -r]] فكرة وحشة لنسخة تبعتها لحد: الزيادة فيها كلمة السر.` },
+            { lvl: 'تطبيق', t: R`صلّح الأمر البايظ: [[git ls-files | xargs -I{} cp {} ../scratch/]]. فيه ٣ مشاكل: المسافات، والعربي، وإن كل الملفات بتتحط في فولدر واحد من غير مساراتها (وملفين بنفس الاسم في فولدرين هيكتبوا فوق بعض). جرّبه الأول على المعمل بعد ما تضيف [[src/README.md]] و [[docs/README.md]].`, done: R`القديم طلّع [[cannot stat]] وفي [[../scratch]] [[README.md]] واحد بس. نسختك فيها [[-z]] و [[-0]] و [[--parents]] و [[-t]]، و [[find ../scratch -name README.md]] بيطلّع الاتنين في مكانهم.`, sol: R`## القديم
+
+~~~text git ls-files | xargs -I{} cp {} ../scratch/
+cp: cannot stat 'docs/\331\205\331\204\330\247\330\255\330\270\330\247\330\252.md': No such file or directory
+~~~
+
+~~~text find ../scratch -name README.md
+../scratch/README.md
+~~~
+
+ملفين اسمهم [[README.md]] (واحد في [[src]] وواحد في [[docs]])، ووصل واحد بس: التاني اتكتب فوق الأول من غير أي رسالة. ودي أخطر من الخطأ اللي فوق، لأن الخطأ بيتشاف.
+
+## الصح
+
+~~~bash
+mkdir ../scratch2
+git ls-files -z | xargs -0 cp --parents -t ../scratch2
+find ../scratch2 -name README.md
+~~~
+
+~~~text
+../scratch2/docs/README.md
+../scratch2/src/README.md
+~~~
+
+## كل جزء بيصلّح إيه
+
+| الجزء | المشكلة اللي بيحلّها |
+|---|---|
+| [[ls-files -z]] | الاسم العربي بيطلع بحروفه، مش أرقام زي [[\331\205]] |
+| [[xargs -0]] | بيفصل عند NUL، فالمسافة اللي جوه الاسم عادية |
+| [[cp --parents]] | بيعمل الفولدرات ([[docs/]] و [[src/]]) وبيحط كل ملف في مكانه |
+| [[cp -t <فولدر>]] | المكان بيتكتب الأول، فـ [[xargs]] يحط كل الأسامي ورا بعض في أمر واحد |
+
+**على الماك:** [[cp]] هناك مفيهوش [[--parents]] ولا [[-t]]. البديل [[git archive HEAD | tar -x -C ../scratch2]]، وده بياخد آخر commit من غير تعديلاتك اللي متسجّلتش.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: في أي ريبو عندك فيه [[node_modules]]، قيس حجم النسخة بالطريقتين: [[du -sh]] لنسخة [[cp -r]] كاملة، ولنسخة [[git ls-files]]. وعدد الملفات في الاتنين بـ [[find -type f | wc -l]].`, done: R`عندك ٤ أرقام مكتوبين (حجمين وعددين)، والفرق ظاهر (عادةً آلاف الملفات ومئات الميجات في [[node_modules]]).`, sol: R`## الأوامر
+
+~~~bash
+cd ~/code/my-app
+cp -r . /tmp/full                                        # الطريقة الأولى: كل حاجة
+mkdir /tmp/tracked
+git ls-files -z | xargs -0 cp --parents -t /tmp/tracked  # التانية: المتتبّع بس
+
+du -sh /tmp/full /tmp/tracked
+find /tmp/full -type f | wc -l
+find /tmp/tracked -type f | wc -l
+~~~
+
+## تقرا الأرقام إزاي
+
+الأرقام بتاعتك هتختلف عن أي حد، والمهم تعرف كل فرق جه منين:
+
+- **[[node_modules]]** هو أغلب الفرق في **العدد**: آلاف الملفات الصغيرة.
+- **[[.git]]** جزء من الفرق في **الحجم**: تاريخ المشروع كله. شوفه لوحده بـ [[du -sh .git]].
+- **فولدرات الـ build** زي [[dist]] و [[.next]]: بتطلع تاني بأمر، فمفيش داعي تتنقل.
+
+ولو الرقمين قريبين من بعض، دي معلومة مهمة: يا المشروع مفيهوش مكتبات، يا [[node_modules]] متتبّع في git بالغلط. اتأكد بـ [[git ls-files node_modules | wc -l]]: لازم يطبع [[0]].
+
+امسح النسختين لما تخلص، والنسخة الكاملة بالذات، لأن فيها [[.env]].` },
+            { lvl: 'تطبيق', t: R`قارن وقيس: اعمل ريبو فيه ١٠٠٠ ملف ([[for i in $(seq 1 1000); do echo $i > a/f$i.txt; done]]) وقيس بـ [[time]] الطريقتين: [[xargs -0 -I{} cp --parents "{}"]] و [[xargs -0 cp --parents -t]].`, done: R`عندك رقمين، و [[-t]] أسرع بكتير (في المعمل ١٤ مرة على ويندوز و ١٩ مرة على Ubuntu)، وتقدر تقول ليه في جملة: عدد مرات تشغيل [[cp]].`, sol: R`## القياس
+
+~~~bash
+mkdir ../one ../all
+time git ls-files -z | xargs -0 -I{} cp --parents "{}" ../one/
+time git ls-files -z | xargs -0 cp --parents -t ../all
+~~~
+
+| | [[-I{}]] (أمر لكل ملف) | [[-t]] (أمر لكل المجموعة) | الفرق |
+|---|---|---|---|
+| Windows (Git Bash) | ٢٤٫٩ ثانية | ١٫٨ ثانية | ١٤ مرة |
+| Ubuntu 24.04 | ٢٫٤ ثانية | ٠٫٠٦ ثانية | حوالي ٤٠ مرة |
+
+الرقم بيتغيّر مع كل تشغيل ومع كل جهاز (في مرات تانية طلع ١٩ و ٢٢ مرة على Ubuntu)، والترتيب ثابت.
+
+## السبب في جملة
+
+[[-I{}]] بيشغّل برنامج [[cp]] **١٠٠٠ مرة**، و [[-t]] بيشغّله مرة واحدة ويديله الألف اسم.
+
+نسخ ملف فيه رقم مش بياخد وقت. اللي بياخد هو إن نظام التشغيل يفتح برنامج جديد ويقفله. وعلى ويندوز العملية دي أغلى بكتير، عشان كده الرقم هناك ٢٤ ثانية.
+
+دي قاعدة هتقابلها في كل السكربتات: **شغّل الأمر مرة على مجموعة، مش مرة لكل عنصر.** [[find -exec … +]] بدل [[find -exec … \;]] نفس الفكرة بالظبط.` },
+            { lvl: 'تحدي', t: R`ابني [[snapshot.sh <dir>]]: بيرفض لو [[<dir>]] جوه الريبو (قارن [[realpath]] بـ [[git rev-parse --show-toplevel]])، وبيرفض لو موجود ومش فاضي، وبينسخ بـ [[-z]] و [[--parents -t]]، ولو على الماك (مفيش [[cp --parents]]) يستخدم [[git archive HEAD | tar -x]] ويقول إن التعديلات اللي مش متسجّلة مش هتيجي.`, done: R`[[./snapshot.sh ./inside]] بيرفض برسالة، و [[./snapshot.sh ../snap]] بيعمل نسخة عدد ملفاتها = [[git ls-files | wc -l]]، وتشغيله تاني على نفس الفولدر بيرفض بدل ما يخلط.`, sol: R`## الكود
+
+~~~bash snapshot.sh
+#!/usr/bin/env bash
+# snapshot.sh DIR: copy only the tracked files of this repo into DIR
+set -euo pipefail
+target=$__{1:?usage: snapshot.sh DIR}
+top=$(git rev-parse --show-toplevel)
+
+parent=$(cd "$(dirname "$target")" 2>/dev/null && pwd) || { echo "no such folder: $(dirname "$target")" >&2; exit 1; }
+target=$parent/$(basename "$target")                  # مسار كامل: هننقل على جذر الريبو بعد شوية
+if [ "$(git -C "$parent" rev-parse --show-toplevel 2>/dev/null || true)" = "$top" ]; then
+  echo "refused: $1 is inside the repo" >&2; exit 1
+fi
+[ -z "$(ls -A "$target" 2>/dev/null)" ] || { echo "refused: $1 is not empty" >&2; exit 1; }
+
+cd "$top"; mkdir -p "$target"
+if cp --version 2>/dev/null | grep -q GNU; then
+  git ls-files -z | xargs -0 cp --parents -t "$target"
+else
+  echo "no GNU cp: copying the last commit, without your uncommitted changes" >&2
+  git archive HEAD | tar -x -C "$target"
+fi
+echo "copied $(find "$target" -type f | wc -l | tr -d ' ') of $(git ls-files | wc -l | tr -d ' ') tracked files to $1"
+~~~
+
+## الناتج
+
+~~~text
+$ bash snapshot.sh ./inside
+refused: ./inside is inside the repo
+$ bash snapshot.sh ../snap
+copied 5 of 5 tracked files to ../snap
+$ bash snapshot.sh ../snap
+refused: ../snap is not empty
+~~~
+
+وعلى جهاز مفيهوش GNU [[cp]]:
+
+~~~text
+no GNU cp: copying the last commit, without your uncommitted changes
+copied 5 of 5 tracked files to ../mac
+~~~
+
+## الشرح
+
+- **الرفض الأول:** بيسأل git نفسه «الفولدر اللي هتحط فيه ده تبع أنهي ريبو؟» ([[git -C "$parent" rev-parse --show-toplevel]]). لو نفس الريبو، يرفض.
+- **ليه مش مقارنة المسارات بـ [[realpath]]؟** جرّبناها الأول، واشتغلت على Ubuntu **ومرفضتش على ويندوز**: git بيكتب المسار [[C:/Users/…]]، و Git Bash بيكتبه [[/c/Users/…]]. نفس الفولدر بنصّين مختلفين، فالمقارنة قالت «مش هو». لما git يجاوب على السؤالين، الشكل واحد.
+- **[[target]] بيتحوّل لمسار كامل قبل [[cd "$top"]]:** من غير كده، [[../snap]] من جوه فولدر فرعي هتشاور على مكان تاني بعد النقل.
+- **[[cp --version | grep GNU]]:** بيسأل عن القدرة نفسها، مش عن اسم النظام. فلو حد على الماك مسطّب GNU coreutils، هياخد الطريق الكامل.
+- **آخر سطر بيطبع العددين:** لو مش متساويين، تعرف في ساعتها.` },
+            { lvl: 'تحدي', t: R`اشرحها لزميل في ٤ سطور: ليه [[git ls-files]] كتب [[docs/ملاحظات.md]] أرقام بين علامات تنصيص، وليه [[-z]] صلّحها، وليه NUL بالذات هو الفاصل الآمن.`, done: R`الشرح فيه: [[core.quotePath]] بيكتب البايتات اللي فوق ١٢٧ octal بين [[" "]] في الناتج العادي؛ و [[-z]] بيطبع الأسامي خام من غير تنصيص؛ و NUL الحرف الوحيد (مع [[/]]) اللي مستحيل يبقى في اسم ملف على لينكس.`, sol: R`## الأربع سطور
+
+1. git بيطبع أسامي الملفات افتراضيًا بشكل آمن لأي ترمنال: أي بايت فوق ١٢٧ بيتكتب رقم octal، والاسم كله بين علامتين تنصيص. الإعداد ده اسمه [[core.quotePath]].
+2. الحروف العربي في UTF-8 كلها فوق ١٢٧ (كل حرف بايتين)، فـ [[م]] بقت [[\331\205]]. الملف على الديسك اسمه سليم، اللي اتغيّر هو الطباعة.
+3. [[-z]] بيقول لـ git «اللي هيقرا ده برنامج»، فبيطبع الأسامي خام زي ما هي، وبيحط بعد كل اسم NUL بدل سطر جديد.
+4. NUL فاصل آمن لأن اسم الملف مينفعش يبقى فيه NUL ولا [[/]]، وأي حرف تاني مسموح، حتى المسافة والسطر الجديد.
+
+## جرّبها
+
+~~~bash
+git ls-files docs                              # "docs/\331\205\331\204…"
+git -c core.quotePath=false ls-files docs      # docs/ملاحظات.md
+~~~
+
+[[core.quotePath=false]] كويس عشان **انت** تقرا. وفي السكربتات استخدم [[-z]]، لأن الاسم اللي فيه مسافة أو سطر جديد لسه بيكسر أي فاصل تاني.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`git init -q -b main shop-api && cd shop-api

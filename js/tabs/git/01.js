@@ -33,6 +33,445 @@ git init`,
       t: "أول مرة وأساس الشغل",
       l: 1,
       n: "Git بيشتغل بنفس الأوامر بالظبط في bash و PowerShell و CMD و zsh",
+      time: R`حوالي ٩ ساعات (٨ دروس، وتمارينهم، و ٦ مشاريع بحلولها)`,
+      goal: [
+        R`تحوّل أي فولدر لـ repo، وتحفظ شغلك نقطة نقطة برسايل تتفهم بعد سنة.`,
+        R`تقرا [[git status -s]] من غير ما تقف عند أي حرف، وتعرف بالظبط إيه اللي هيدخل الـ commit الجاي.`,
+        R`تلاقي أي commit قديم، وتشوف إيه اللي اتغيّر فيه، وتجيب ملف بالشكل اللي كان عليه.`,
+        R`تمنع [[.env]] و [[node_modules]] من الدخول، وتخرّجهم لو دخلوا بالغلط.`,
+        R`تقرا رسايل Git المشهورة وتعرف المطلوب، بدل ما تمسح الفولدر وتبدأ من الأول.`,
+      ],
+      use: {
+        work: R`كل يوم: [[status]]، و [[diff]]، و [[add]]، و [[commit]]. وأول سؤال في أي مشكلة («إيه اللي اتغيّر؟») إجابته هنا.`,
+        cs: R`فكرة الـ snapshot: بدل ما تخزّن «الحالة دلوقتي»، تخزّن سلسلة حالات، كل واحدة ليها بصمة محسوبة من محتواها. نفس الفكرة في النسخ الاحتياطي وقواعد البيانات و Docker images.`,
+        prog: R`هتكتب ٥ سكربتات صغيرة فوق Git: يوميات، وبداية مشروع نضيفة، وحفظ لإعدادات جهازك، وكل نسخ ملف واحد، وبرنامج نسخ لفولدر ورق فيه ١٣ فحص.`,
+      },
+      lab: R`mkdir -p ~/lab/git1 && cd ~/lab/git1
+# كل تمرين في فولدر لوحده جوه هنا، عشان متجرّبش على مشروع حقيقي
+mkdir try1 && cd try1 && git init
+# السكربتات بتشتغل في bash: Git Bash على ويندوز، والترمنال على لينكس والماك
+# الـ hashes اللي هتطلعلك غير اللي في الحلول: بتتحسب من اسمك والوقت كمان`,
+      pre: [
+        { to: "bash/cd", why: R`تدخل فولدر وتعرف انت فين` },
+        { to: "bash/mkdir", why: R`تعمل فولدرات التجارب` },
+        { to: "bash/echo", why: R`[[echo x > file]] بتستخدم في كل تمرين عشان تعمل ملف` },
+      ],
+      projects: [
+        { lvl: 'صغير', t: R`[[day.sh]]: يومياتك في commits`, what: R`أمر واحد بيكتب سطر «عملت إيه» في ملف الشهر وبيحفظه. آخر اليوم تكتبه من غير كلام يعرضلك اللي عملته، وآخر الشهر معاك ملف جاهز للتقرير. من دروس «git add / commit» و «git log».`, done: R`سطرين اتسجلوا بأمرين، و [[bash day.sh]] من غير كلام بيعرضهم، و [[git log --oneline]] في فولدر اليوميات فيه ٢ commits.`, sol: R`## الشكل النهائي
+
+~~~text
+$ bash day.sh 'Read the git log lesson'
+saved: Read the git log lesson
+$ bash day.sh 'Fixed the cart total, 2 hours'
+saved: Fixed the cart total, 2 hours
+$ bash day.sh
+02:49  Read the git log lesson
+02:49  Fixed the cart total, 2 hours
+~~~
+
+وملف الشهر:
+
+~~~text cat ~/diary/2026-12.md
+# 2026-12
+- 20 02:49 Read the git log lesson
+- 20 02:49 Fixed the cart total, 2 hours
+~~~
+
+## الكود
+
+~~~bash day.sh
+#!/usr/bin/env bash
+# day.sh "what I did": add a line to my diary and commit it. Without text: show today
+dir=$__{DIARY:-$HOME/diary}
+[ -d "$dir/.git" ] || git init -q "$dir"
+cd "$dir" || exit 1
+
+if [ $# -eq 0 ]; then
+  git log --since=midnight --reverse --format='%ad  %s' --date=format:%H:%M
+  exit
+fi
+
+file=$(date +%Y-%m).md
+[ -f "$file" ] || echo "# $(date +%Y-%m)" > "$file"
+echo "- $(date '+%d %H:%M') $*" >> "$file"
+git add "$file" && git commit -qm "$*" && echo "saved: $*"
+~~~
+
+## الشرح
+
+- **[[$__{DIARY:-$HOME/diary}]]:** لو فيه متغيّر اسمه [[DIARY]] استخدمه، وإلا [[diary]] في الـ home. كده تجرّب في فولدر تاني من غير ما تعدّل السكربت: [[DIARY=/tmp/d bash day.sh 'test']].
+- **[[[ -d "$dir/.git" ] || git init]]:** الفولدر مش repo؟ اعمله. repo خلاص؟ متعملش حاجة. عشان كده أول مرة زي المرة المية.
+- **[[$#]]:** عدد الكلمات اللي اتكتبت بعد السكربت. صفر يبقى انت عايز تتفرج مش تكتب.
+- **[[$*]]:** كل الكلام في سطر واحد، حتى لو كتبته من غير علامات تنصيص.
+- **[[git add "$file"]] مش [[git add .]]:** السكربت بيحفظ الملف اللي كتبه هو بس. لو عندك ملف تاني في الفولدر مش هيدخل في سكات.
+- **[[--since=midnight]]:** من أول النهارده. و [[--reverse]] بيخلي الأقدم فوق، زي ما بتتقرا اليوميات.
+
+**الغلط الشائع:** تحط اليوميات جوه repo الشغل. دي حاجة شخصية، ومكانها repo لوحدها على جهازك.` },
+        { lvl: 'صغير', t: R`[[start-project.sh]]: مشروع جديد يبدأ نضيف`, what: R`كل مشروع جديد محتاج نفس الخمس حاجات: فولدر، و README، و [[.gitignore]]، و [[git init]]، وأول commit. سكربت بيعملهم في ثانية، وبيرفض لو الاسم غلط أو الفولدر موجود أو انت واقف جوه repo تاني.`, done: R`[[bash start-project.sh menu]] بيطلّع فولدر فيه commit واحد بملفين، وتشغيله تاني بيرفض من غير ما يلمس حاجة.`, sol: R`## الشكل النهائي
+
+~~~text bash start-project.sh menu 'Menu page for a small cafe'
+ready: cd menu
+094ba9c Start menu
+ .gitignore | 14 ++++++++++++++
+ README.md  |  7 +++++++
+ 2 files changed, 21 insertions(+)
+~~~
+
+~~~text التلات رفضات
+$ bash start-project.sh menu
+menu is already here, nothing was touched
+$ bash start-project.sh 'My Shop'
+usage: start-project.sh NAME   (small letters, numbers and -)
+$ cd menu; bash ../start-project.sh x
+you are inside another repo: /home/ahmed/lab/menu
+~~~
+
+## الكود
+
+~~~bash start-project.sh
+#!/usr/bin/env bash
+# start-project.sh NAME ["one line about it"]: a new folder that starts clean, with its first commit
+name=$1 about=$__{2:-"TODO: one line about this project"}
+case $name in
+  "" | *[!a-z0-9-]*) echo "usage: start-project.sh NAME   (small letters, numbers and -)"; exit 1 ;;
+esac
+[ -e "$name" ] && { echo "$name is already here, nothing was touched"; exit 1; }
+git rev-parse --show-toplevel > /dev/null 2>&1 && { echo "you are inside another repo: $(git rev-parse --show-toplevel)"; exit 1; }
+
+mkdir "$name" && cd "$name" || exit 1
+printf '# %s\n\n%s\n\n## Run\n\nTODO\n' "$name" "$about" > README.md
+printf '%s\n' '# secrets' '.env' '.env.*' '!.env.example' '' '# can be rebuilt' 'node_modules/' 'dist/' 'coverage/' '' '# noise' '*.log' '.DS_Store' 'Thumbs.db' > .gitignore
+git init -q && git add . && git commit -qm "Start $name" || { echo "no commit: check git config user.name and user.email"; exit 1; }
+echo "ready: cd $name"
+git log --oneline --stat
+~~~
+
+## الشرح
+
+- **الاسم:** [[*[!a-z0-9-]*]] معناها «فيه أي حرف غير الصغير والأرقام والشرطة». مسافة أو حرف كبير في اسم فولدر بيعمل مشاكل بعدين في الروابط وعلى لينكس.
+- **[[[ -e "$name" ] ]] قبل أي حاجة:** كل الفحوصات فوق [[mkdir]]. لو فيه رفض، مفيش نص فولدر اتعمل.
+- **[[git rev-parse --show-toplevel]]:** بيطبع الفولدر الأساسي للـ repo اللي انت جواه، وبيفشل لو انت برا. هنا الفشل هو المطلوب.
+- **[[.env.*]] وبعدها [[!.env.example]]:** امنع كل ملفات الأسرار، واسمح بالنموذج الفاضي اللي بيوري زميلك المتغيّرات المطلوبة.
+- **ليه [[.gitignore]] في أول commit؟** لأنه مبيأثرش على ملف دخل خلاص. أرخص وقت تكتبه قبل أول [[git add .]].
+
+**الغلط الشائع:** تنسخ [[.gitignore]] من النت فيه ٢٠٠ سطر لكل لغات الدنيا. ١٠ سطور فاهمهم أحسن، وبتزوّد لما تحتاج.` },
+        { lvl: 'متوسط', t: R`[[save-dots.sh]]: إعدادات جهازك في repo`, what: R`[[.bashrc]] و [[.gitconfig]] وإعدادات VS Code: بتتعب فيهم شهور وبيضيعوا مع أول فورمات. سكربت بينسخهم من لستة لـ repo، وبيوريك اللي اتغيّر من آخر مرة، وبيرفض ينسخ ملف فيه token.`, done: R`أول تشغيلة بتحفظ، والتانية بتقول [[nothing changed]]، ولما تعدّل سطر في [[.bashrc]] التالتة بتوري السطر ده بس. والملف اللي فيه [[API_TOKEN=]] مدخلش.`, sol: R`## الشكل النهائي
+
+~~~text أول مرة
+skip   .vimrc (not on this machine)
+REFUSE .profile (there is a secret in it)
+ files.txt                      |  6 ++++++
+ home/.bashrc                   |  1 +
+ home/.config/app/settings.json |  1 +
+ home/.gitconfig                |  2 ++
+ save-dots.sh                   | 18 ++++++++++++++++++
+ 5 files changed, 28 insertions(+)
+saved
+~~~
+
+~~~text تاني مرة، من غير تعديل
+skip   .vimrc (not on this machine)
+REFUSE .profile (there is a secret in it)
+nothing changed
+~~~
+
+وبعد ما زوّدنا alias في [[.bashrc]] وشغّلناه تالت مرة:
+
+~~~text git show --format=%s
+Settings from laptop, 2026-12-20
+
+diff --git a/home/.bashrc b/home/.bashrc
+index 7cc1bf6..127ce24 100644
+--- a/home/.bashrc
++++ b/home/.bashrc
+@@ -1 +1,2 @@
+ alias ll='ls -la'
++alias gs='git status -s'
+~~~
+
+## الملفات
+
+~~~text
+dots/
+  save-dots.sh
+  files.txt          اللي هيتنسخ، سطر لكل ملف
+  home/              السكربت بيعمله: النسخ بنفس الترتيب
+~~~
+
+~~~text files.txt
+# paths from the home folder
+.bashrc
+.gitconfig
+.config/app/settings.json
+.vimrc
+.profile
+~~~
+
+~~~bash save-dots.sh
+#!/usr/bin/env bash
+# save-dots.sh: copy my settings files into this repo, show what changed, and commit
+# files.txt: one path per line, starting from the home folder
+cd "$(dirname "$0")" || exit 1
+[ -d .git ] || git init -q
+
+while read -r path; do
+  case $path in "" | "#"*) continue ;; esac
+  if [ ! -f "$HOME/$path" ]; then echo "skip   $path (not on this machine)"; continue; fi
+  if grep -qE 'PRIVATE KEY|(TOKEN|PASSWORD|SECRET)[A-Z_]*=.' "$HOME/$path"; then echo "REFUSE $path (there is a secret in it)"; continue; fi
+  mkdir -p "home/$(dirname "$path")"
+  cp "$HOME/$path" "home/$path"
+done < files.txt
+
+git add .
+if git diff --staged --quiet; then echo "nothing changed"; exit; fi
+git diff --staged --stat
+git commit -qm "Settings from $(hostname), $(date +%F)" && echo "saved"
+~~~
+
+## الشرح
+
+- **اللستة في ملف لوحدها:** عشان تزوّد ملف من غير ما تلمس الكود. و [[case $path in "" | "#"*)]] بيعدّي السطر الفاضي والتعليق.
+- **الفحص قبل النسخ:** [[grep -q]] بيدوّر وميطبعش، بيرد بنجح أو فشل بس. لاحظ إنه بيقول **اسم** الملف ومبيطبعش السطر اللي فيه السر.
+- **[[git diff --staged --quiet]]:** بيرد «فيه فرق ولا لأ» من غير كلام. من غيره، [[git commit]] هيقع كل مرة مفيش فيها جديد.
+- **[[git add .]] مرة واحدة في الآخر:** Git هو اللي بيعرف إيه اتغيّر. السكربت بينسخ كل حاجة كل مرة ومبيقارنش بنفسه.
+- **الرجوع على جهاز جديد:** [[cp home/.bashrc ~/]]. مقصود يفضل بإيدك: سكربت بيكتب فوق إعدادات جهاز شغال محتاج حذر أكتر.
+
+جرّبه الأول بفولدر home وهمي زي اللي فوق: [[HOME=$PWD/home bash dots/save-dots.sh]] بتغيّر الـ home للأمر ده بس.
+
+**الغلط الشائع:** تضيف [[.ssh]] كله للستة. المفتاح الخاص ميتحطش في repo، حتى لو private. السكربت بيرفضه ([[PRIVATE KEY]])، بس متعتمدش على السكربت لوحده.` },
+        { lvl: 'متوسط', t: R`[[all-versions.sh]]: كل نسخ ملف واحد، لحد ميعرفش Git`, what: R`العميل أو المدير بيقول «ابعتلي كل نسخ العرض ده». هو معندوش Git ومش هيفتح [[git log]]. سكربت بيطلّع كل نسخة ملف عادي، مترقّم، وفي اسمه التاريخ والرسالة.`, done: R`ملف اتعدّل ٣ مرات واتمسح مرة بيطلع ٣ ملفات وسطر بيقول اتمسح إمتى، وكل ملف محتواه نسخته بالظبط.`, sol: R`## الشكل النهائي
+
+~~~text bash ../all-versions.sh offer.txt
+01-2026-12-20-First-offer.txt
+02-2026-12-20-Discount-after-the-call.txt
+03-2026-12-20: deleted here (Offer is closed)
+04-2026-12-20-Offer-is-open-again.txt
+~~~
+
+~~~text cat versions/02*
+Price: 900
+~~~
+
+## الكود
+
+~~~bash all-versions.sh
+#!/usr/bin/env bash
+# all-versions.sh FILE: every version of one file, as normal files anybody can open
+file=$1
+[ -n "$(git log --oneline -- "$file" 2> /dev/null)" ] || { echo "no history for: $file"; exit 1; }
+mkdir -p versions
+ext=$__{file##*.}
+n=0
+git log --reverse --format='%h %ad %s' --date=short -- "$file" | while read -r hash day message; do
+  n=$((n + 1)); number=$(printf %02d "$n")
+  if ! git cat-file -e "$hash:./$file" 2> /dev/null; then echo "$number-$day: deleted here ($message)"; continue; fi
+  name="$number-$day-$(echo "$message" | tr ' /:' '---' | cut -c1-30).$ext"
+  git show "$hash:./$file" > "versions/$name" && echo "$name"
+done
+~~~
+
+## الشرح
+
+- **[[git log -- FILE]]:** الـ commits اللي لمست الملف ده بس. الـ commit بتاع [[other.txt]] مظهرش. و [[--]] بتفصل الخيارات عن أسامي الملفات، فاسم غريب للملف ميتفهمش غلط.
+- **[[git show HASH:./FILE]]:** محتوى الملف زي ما كان في الـ commit ده. النقطتين بين الـ hash والمسار. و [[./]] معناها «من الفولدر اللي أنا فيه»، من غيرها المسار بيتحسب من أول الـ repo.
+- **[[git cat-file -e]]:** «موجود؟» من غير ما يطبع. الـ commit اللي مسح الملف بيظهر في التاريخ، بس الملف مش جواه، ومن غير الفحص ده هيطلعلك ملف فاضي اسمه نسخة.
+- **[[read -r hash day message]]:** أول كلمة، تاني كلمة، والباقي كله في آخر متغيّر. عشان كده الرسالة في آخر الـ [[--format]].
+- **[[tr ' /:' '---']]:** المسافة والـ [[/]] والـ [[:]] مينفعوش في اسم ملف على ويندوز.
+
+**الغلط الشائع:** تنسى إن فولدر [[versions]] نفسه ممكن يتعمله commit. زوّده في [[.gitignore]].` },
+        { lvl: 'كبير', t: R`[[snap.sh]]: نسخ لفولدر الورق، لحد مش مبرمج`, what: R`حد من العيلة أو المكتب عنده فولدر عروض وعقود وبيحفظ [[final]] و [[final2]]. اعمله برنامج بأربع أوامر بس: احفظ نسخة، وإيه اللي اتغيّر، وهات اللستة، ورجّعلي الملف زي ما كان في نسخة رقم كذا. تحته Git، وهو ميشوفوش.`, done: R`[[bash test.sh]] بيقول [[13 passed, 0 failed]]، و [[get]] بيجيب النسخة القديمة جنب الحالية من غير ما يلمسها، وملفات Word المؤقتة ([[~$]]) مبتتحفظش.`, ext: R`زوّد [[snap.sh diff N FILE]] للملفات النصية، وبعد ما تخلص مستوى الـ remote خليه يرفع نسخة على فلاشة.`, sol: R`## الشكل النهائي
+
+~~~text يوم شغل عادي
+$ bash ../snap.sh save 'first offer'
+version 1 saved (2 files)
+$ bash ../snap.sh changed
+changed offer.txt
+new     notes.txt
+$ bash ../snap.sh save
+version 2 saved (2 files)
+$ bash ../snap.sh list
+1  2026-12-20 02:49  first offer
+2  2026-12-20 02:49  notes.txt, offer.txt
+3  2026-12-20 02:49  remove notes
+$ bash ../snap.sh get 1 offer.txt; cat 'offer (v1).txt'
+offer (v1).txt
+price 100
+~~~
+
+~~~text bash test.sh
+13 passed, 0 failed
+~~~
+
+## ترتيب البناء
+
+1. [[save]] لوحده: [[git init]] لو أول مرة، و [[add]]، و [[commit]]. جرّبه.
+2. [[list]]: الترقيم من الأقدم، عشان «نسخة ٢» تفضل نسخة ٢ للأبد.
+3. [[get]]: يكتب ملف **جديد** جنب الحالي. مفيش أمر هنا بيكتب فوق شغل.
+4. الرفض: home كله، أو جوه repo تاني، أو ملف فوق ٥٠ ميجا.
+5. [[test.sh]] بعد كل خطوة.
+
+~~~text
+tools/
+  snap.sh
+  test.sh
+~~~
+
+~~~bash snap.sh
+#!/usr/bin/env bash
+# snap.sh: versions of a normal folder (offers, contracts, reports), with git underneath
+#   snap.sh save ["what changed"]    keep a version
+#   snap.sh changed                  what is different since the last version
+#   snap.sh list [FILE]              all versions, or the versions that touched FILE
+#   snap.sh get N FILE               bring FILE as it was in version N, next to the current one
+g() { git -c core.quotePath=false "$@"; }
+stop() { echo "snap: $1" >&2; exit 1; }
+versions() { g log --reverse --format=%h; }
+
+start() {                                  # first time here: make the repo
+  [ "$PWD" != "$HOME" ] || stop "this is your whole home folder. Go into the folder you want to keep"
+  git init -q || stop "git init failed"
+  printf '%s\n' '~$*' '*.tmp' '.DS_Store' 'Thumbs.db' 'desktop.ini' > .gitignore
+}
+
+case $1 in save | changed | list | get) ;; *) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 1 ;; esac
+if git rev-parse --show-prefix > /dev/null 2>&1; then
+  [ -z "$(git rev-parse --show-prefix)" ] || stop "this folder is inside another repo: $(git rev-parse --show-toplevel)"
+elif [ "$1" = save ]; then start
+else stop "no versions here yet. Start with: snap.sh save"; fi
+
+case $1 in
+  save)
+    big=$(find . -path ./.git -prune -o -type f -size +50M -print)
+    [ -z "$big" ] || stop "too big to keep every version of: $big"
+    g add -A
+    count=$(g diff --staged --name-only | wc -l)
+    [ "$count" -gt 0 ] || { echo "nothing changed"; exit 0; }
+    g commit -qm "$__{2:-$(g diff --staged --name-only | head -3 | paste -sd, - | sed 's/,/, /g')}" || stop "not saved: run git config --global user.name and user.email first"
+    echo "version $(($(versions | wc -l))) saved ($((count)) files)" ;;
+  changed)
+    g status -s | sed -e 's/^??/new    /' -e 's/^ M/changed/' -e 's/^ D/deleted/' ;;
+  list)
+    n=0
+    touched=" $(g log --format=%h -- $__{2:+"$2"} | paste -sd' ' -) "
+    versions | while read -r hash; do
+      n=$((n + 1))
+      case $touched in *" $hash "*) echo "$n  $(g log -1 --format='%ad  %s' --date=format:'%Y-%m-%d %H:%M' "$hash")" ;; esac
+    done ;;
+  get)
+    hash=$(versions | sed -n "$__{2}p" 2> /dev/null)
+    [ -n "$hash" ] && [ -n "$3" ] || stop "usage: snap.sh get N FILE   (N from snap.sh list)"
+    g cat-file -e "$hash:$3" 2> /dev/null || stop "$3 was not there in version $2"
+    copy="$__{3%.*} (v$2).$__{3##*.}"
+    [ ! -e "$copy" ] || stop "$copy is already here"
+    g show "$hash:$3" > "$copy" && echo "$copy" ;;
+esac
+~~~
+
+~~~bash test.sh
+#!/usr/bin/env bash
+# test.sh: tries snap.sh in an empty temporary folder
+snap="$(cd "$(dirname "$0")" && pwd)/snap.sh"
+work=$(mktemp -d) && cd "$work" || exit 1
+pass=0 fail=0
+check() {                                  # check "name" "what we got" "what we want in it"
+  case $2 in *"$3"*) pass=$((pass + 1)) ;; *) fail=$((fail + 1)); echo "FAIL $1: got [$2]" ;; esac
+}
+
+check "list before save"    "$(bash "$snap" list 2>&1)"                "no versions here yet"
+echo "price 100" > offer.txt; echo lock > '~$offer.docx'
+check "first save"          "$(bash "$snap" save 'first offer')"       "version 1 saved (2 files)"
+check "nothing changed"     "$(bash "$snap" save)"                     "nothing changed"
+echo "price 90" > offer.txt; echo notes > "ملاحظات العميل.txt"
+check "changed"             "$(bash "$snap" changed)"                  "changed offer.txt"
+check "arabic name"         "$(bash "$snap" changed)"                  "ملاحظات العميل.txt"
+check "second save"         "$(bash "$snap" save)"                     "version 2 saved"
+check "list one file"       "$(bash "$snap" list offer.txt | wc -l)"   "2"
+bash "$snap" get 1 offer.txt > /dev/null
+check "old version"         "$(cat 'offer (v1).txt')"                  "price 100"
+check "current is the same" "$(cat offer.txt)"                         "price 90"
+check "no overwrite"        "$(bash "$snap" get 1 offer.txt 2>&1)"     "already here"
+check "file not there"      "$(bash "$snap" get 1 'ملاحظات العميل.txt' 2>&1)" "was not there in version 1"
+check "bad number"          "$(bash "$snap" get 9 offer.txt 2>&1)"     "usage"
+case $(git ls-files) in *'~$'*) fail=$((fail + 1)); echo "FAIL the lock file was saved" ;; *) pass=$((pass + 1)) ;; esac
+echo "$pass passed, $fail failed   (folder: $work)"
+[ "$fail" -eq 0 ]
+~~~
+
+## الشرح
+
+- **[[g()]]:** كل أوامر git بتعدّي من هنا عشان [[core.quotePath=false]]. من غيرها اسم ملف عربي بيطلع [[\331\205...]].
+- **[[versions | sed -n "$__{2}p"]]:** قايمة الـ hashes من الأقدم، وخد السطر رقم N. كده الشخص بيقول «٢» ومش محتاج يعرف يعني إيه hash.
+- **[[git rev-parse --show-prefix]]:** مسارك من أول الـ repo. فاضي يعني انت في أوله، وده المطلوب. مش فاضي يعني الفولدر ده جزء من repo أكبر، ولو كمّلنا هنحفظ حاجات مش بتاعتنا.
+- **[[git add -A]]:** الجديد والمتعدّل والمتمسح. برنامج نسخ لازم يسجّل المسح كمان.
+- **الرسالة التلقائية:** مكتبش حاجة؟ أول ٣ أسامي ملفات. أحسن من [[update]].
+- **[['~$*']]:** ملف القفل اللي Word بيعمله وهو مفتوح. بين علامتين مفردتين عشان الشل ميلمسش [[$*]].
+- **الاختبار في [[mktemp -d]]:** فولدر مؤقت جديد كل مرة، فعمره ما يلمس شغلك. وبيطبع مكانه عشان تبص فيه لو حاجة وقعت.
+
+## خلي بالك وانت بتبني
+
+- **اسم الأمر بيتفحص الأول.** أول نسخة كانت بتفحص الـ repo قبله، فـ [[snap.sh]] من غير أمر في فولدر جديد كان هيقول «no versions here yet» بدل ما يعرض الاستخدام.
+- **[[paste -sd, -]]:** الـ [[-]] في الآخر معناها «اقرا من الـ pipe». على لينكس ممكن تنساها، وعلى الماك لازمة.
+- **اختبار «ميكتبش فوق ملف» اتنين مش واحد:** الرسالة طلعت، والملف الحالي محتواه زي ما هو. الرسالة لوحدها مش دليل.
+
+**حدوده:** Git بيخزّن نسخة كاملة تقريبًا من كل ملف Word أو صورة في كل حفظ، فهو مناسب لورق ومستندات، مش لفيديوهات. وده نسخ على **نفس الجهاز**: الهارد يبوظ، كله يروح. نسخة على فلاشة أو سيرفر آخر تمرين في درس «git remote / push / pull».` },
+        { lvl: 'فكرة', t: R`الـ CV بتاعك بتاريخه`, what: R`كل شركة بتبعتلها نسخة متعدّلة من الـ CV، وبعد شهر بيكلموك ومش فاكر بعتلهم أنهي واحدة. اكتبه Markdown في repo، وخلي كل تقديم متسجّل معاه الـ hash. انت اللي تقرر الشكل والملفات.`, done: R`تقدر ترد على «أنا بعت إيه للشركة دي؟» و «إيه اللي اتغيّر من ساعتها؟» بأمرين.`, ext: R`طلّعه PDF بـ [[pandoc]] أو من المتصفح، واكتب الـ hash بخط صغير في آخر الصفحة.`, sol: R`## نسخة نموذجية
+
+ملفين: [[cv.md]] فيه الـ CV، و [[sent.md]] سطر لكل تقديم.
+
+~~~text كل كلمة اتغيّرت عشان شركة معيّنة: git diff --word-diff cv.md
+diff --git a/cv.md b/cv.md
+index 73dc558..24df57a 100644
+--- a/cv.md
++++ b/cv.md
+@@ -1,7 +1,7 @@
+# Ahmed Ali
+
+[-Frontend-]{+React+} developer, 2 years.
+
+## Skills
+
+[-HTML, CSS, JavaScript-]{+React, JavaScript, Git+}
+~~~
+
+~~~bash لما تقدّم على شركة
+git commit -am 'CV for Nour Cafe: React first'
+echo "2026-12-20 | Nour Cafe | $(git rev-parse --short HEAD)" >> sent.md
+git add sent.md && git commit -m 'Sent to Nour Cafe'
+~~~
+
+~~~text sent.md
+2026-12-20 | Nour Cafe | 3798c6c
+~~~
+
+بعد شهر اتصلوا، وانت عدّلت الـ CV تاني:
+
+~~~text أنا بعت إيه؟ git show 3798c6c:cv.md
+# Ahmed Ali
+
+React developer, 2 years.
+
+## Skills
+
+React, JavaScript, Git
+~~~
+
+~~~text وإيه اللي اتغيّر من ساعتها؟ git diff --word-diff 3798c6c HEAD -- cv.md
+React developer, [-2-]{+3+} years.
+
+## Skills
+
+React, [-JavaScript,-]{+TypeScript,+} Git
+~~~
+
+## ليه التصميم ده؟
+
+- **ملف واحد بيتغيّر، مش فولدر لكل شركة:** نسخة لكل شركة معناها إن تصليح رقم التليفون محتاج يتعمل ١٠ مرات. التاريخ هو اللي شايل النسخ.
+- **الـ hash في ملف، مش في دماغك:** الـ commit بتاع الـ CV الأول، وبعده السطر اللي بيشاور عليه. مينفعش العكس: الـ hash مبيتعرفش قبل الـ commit.
+- **[[--word-diff]]:** الـ diff العادي بيوريك السطر كله مرتين. هنا الكلمة نفسها: [[[-old-] ]] و [[{+new+}]].
+- **Markdown مش Word:** [[git diff]] على docx بيقول [[Binary files differ]].
+
+لو رفعته على GitHub خليه private: فيه تليفونك وعنوانك.` },
+      ],
       items: [
         {
           cmd: "مقدمة Git و GitHub",
@@ -234,7 +673,82 @@ git log         التاريخ، والـ hash بصمة كل commit
 [[7fd1a60 Merge pull request #6 from Spaceghost/patch-1]]
 [[7629413 New line at end of file. --Signed off by Spaceghost]]
 [[553c207 first commit]]
-الأحدث فوق. ونفس الـ hashes دي هتلاقيها على صفحة الـ commits في GitHub، لأنها نفس الـ commits بالظبط.`
+الأحدث فوق. ونفس الـ hashes دي هتلاقيها على صفحة الـ commits في GitHub، لأنها نفس الـ commits بالظبط.`,
+          ref: [
+            { t: "Pro Git: What is Git?", url: "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F" },
+            { t: "git-scm: gitglossary", url: "https://git-scm.com/docs/gitglossary" },
+            { t: "GitHub Docs: About GitHub and Git", url: "https://docs.github.com/en/get-started/start-your-journey/about-github-and-git" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`صح ولا غلط، وليه: (١) من غير نت مينفعش أعمل commit. (٢) مسحت فولدر [[.git]]، فملفات المشروع راحت. (٣) [[git clone]] بينزّل آخر نسخة بس. (٤) عملت commit، فلو اللابتوب اتسرق شغلي في أمان.`, done: R`أربع إجابات كلها «غلط»، وكل واحدة جنبها السبب في سطر.`, sol: R`1. **غلط.** الـ commit بيتكتب في [[.git]] على جهازك. النت محتاجينه للرفع والتنزيل بس.
+2. **غلط.** الملفات بتفضل، التاريخ هو اللي بيروح:
+
+~~~text ls -a بعد مسح .git، وبعدها git log
+.
+..
+README
+fatal: not a git repository (or any of the parent directories): .git
+~~~
+
+3. **غلط.** بينزّل التاريخ كله. عشان كده [[git log]] بيشتغل بعده من غير نت.
+4. **غلط، ودي أغلى واحدة.** الـ commit على نفس الهارد. النسخة اللي بتنقذك هي اللي اترفعت على GitHub أو على أي جهاز تاني.` },
+            { lvl: 'سريع', t: R`اعمل repo فيه [[README.md]]، وبعد كل خطوة من الأربعة قول الملف في أنهي مكان (working directory ولا staging ولا repository) **قبل** ما تكتب [[git status -s]]: عملته، [[git add]]، [[git commit]]، عدّلت فيه سطر.`, done: R`توقعاتك الأربعة طلعت زي اللي [[git status -s]] قاله.`, sol: R`~~~text
+$ echo hi > README.md
+?? README.md
+$ git add README.md
+A  README.md
+$ git commit -m 'first'
+$ echo more >> README.md
+ M README.md
+~~~
+
+| بعد | مكانه |
+|---|---|
+| عملته | working directory بس، و Git ميعرفوش ([[??]]) |
+| [[git add]] | نسخة منه في الـ staging ([[A]] في العمود الأول) |
+| [[git commit]] | في الـ repository، و [[git status -s]] مبيطبعش حاجة |
+| عدّلت | النسخة القديمة محفوظة، والجديدة في الـ working directory ([[M]] في العمود التاني) |
+
+السكوت بعد الـ commit هو الإجابة الصح: مفيش فرق بين التلات أماكن.` },
+            { lvl: 'تطبيق', t: R`نزّل [[https://github.com/octocat/Hello-World]] وجاوب من الترمنال بس: كام commit؟ وأول commit رسالته إيه؟ وآخر واحد مين عمله وإمتى؟ والمشروع نازل منين؟`, done: R`أربع إجابات، وفتحت صفحة الـ commits على GitHub ولقيت نفس الكلام.`, sol: R`~~~text
+$ git log --oneline | wc -l
+3
+$ git log --oneline | tail -1
+553c207 first commit
+$ git log -1 --format='%an, %ad' --date=short
+The Octocat, 2012-03-06
+$ git remote -v
+origin	https://github.com/octocat/Hello-World (fetch)
+origin	https://github.com/octocat/Hello-World (push)
+~~~
+
+- [[wc -l]] بيعد السطور، و [[--oneline]] بيخلي كل commit سطر.
+- الأحدث فوق، فالأقدم في آخر سطر: [[tail -1]].
+- [[%an]] اسم الكاتب، و [[%ad]] التاريخ.
+- في PowerShell: [[(git log --oneline).Count]] و [[git log --oneline | Select-Object -Last 1]].
+
+الأربعة اشتغلوا من غير نت، ماعدا الـ clone نفسه.` },
+            { lvl: 'تطبيق', t: R`حالتين، شخّصهم: (أ) زميلك نزّل المشروع من زرار «Download ZIP» وبيقول [[git status]] مبيشتغلش. (ب) انت في فولدر [[shop]] وكاتب [[git status -s]] فطالعلك أغاني من [[../../Music]]. قلّدهم في معمل، وقول السبب والحل لكل واحدة.`, done: R`عرفت بأمر واحد أنهي فولدر هو الـ repo في كل حالة، والحل مكتوب من غير مسح أي ملف شغل.`, sol: R`السؤال واحد في الحالتين: «الـ repo فين؟».
+
+~~~text (أ) git rev-parse --show-toplevel جوه فولدر الـ ZIP
+fatal: not a git repository (or any of the parent directories): .git
+~~~
+
+الـ ZIP فيه الملفات من غير [[.git]]، فمفيش تاريخ. الحل: [[git clone]] في فولدر جديد، ولو عدّل في نسخة الـ ZIP ينقل ملفاته المعدّلة جواه ويبص على [[git diff]].
+
+~~~text (ب) git rev-parse --show-toplevel جوه shop
+/home/ahmed/lab/outer
+~~~
+
+~~~text git status -s
+?? ../../Music/
+?? ../
+~~~
+
+حد عمل [[git init]] في فولدر كبير فوق [[shop]]، و Git بيمشي لفوق لحد أول [[.git]]. الحل في درس «git init / clone»: تتأكد إن الـ repo الكبير ده مفيهوش commits مهمة، وتشيل [[.git]] بتاعه هو، وبعدين [[git init]] جوه [[shop]].
+
+**الغلط الشائع:** تعمل [[git init]] في (أ) وتكمّل. هيشتغل، بس هيبقى مشروع من غير تاريخ ومالوش علاقة باللي على GitHub.` },
+          ],
         },
         {
           cmd: "git config",
@@ -417,7 +931,7 @@ fatal: not in a git directory
             "أي مشروع جديد يبدأ بـ branch اسمه main.",
             "لما Git يحتاج يفتح محرر، يفتح VS Code ويستنى تقفله.",
             "لو الفرعين اتفرّعوا، pull يعمل merge بدل ما يقف بـ «divergent branches».",
-            "اعرض كل الإعدادات."
+            R`اعرض كل الإعدادات اللي Git شايفها من التلات ملفات. لو إعداد ظهر مرتين، الأخير هو اللي ماشي.`
           ],
           sol: R`[[git config --list]] المفروض يطلّع سطورك انت وسط غيرها، بالشكل ده بالظبط: [[user.name=Your Name]] و [[user.email=you@example.com]] و [[init.defaultbranch=main]] و [[pull.rebase=false]] و [[core.editor=code --wait]]. لاحظ إن [[defaultBranch]] بيظهر [[defaultbranch]] بحروف صغيرة، وده طبيعي لأن أسماء المفاتيح مش حساسة لحالة الحروف.
 
@@ -428,7 +942,159 @@ fatal: not in a git directory
 git config --global user.email "you@example.com"
 git config --global init.defaultBranch main
 git config --global pull.rebase false
-git config --list --show-origin`
+git config --list --show-origin`,
+          ref: [
+            { t: "git-scm: git-config", url: "https://git-scm.com/docs/git-config" },
+            { t: "Pro Git: First-Time Git Setup", url: "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup" },
+            { t: "GitHub Docs: Setting your commit email address", url: "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address" },
+          ],
+          pre: ["git/مقدمة Git و GitHub"],
+          practice: [
+            { lvl: 'سريع', t: R`إيميلك الـ global هو [[ahmed@example.com]]. دخلت مشروع الشغل وكتبت [[git config user.email ahmed@company.example]] من غير [[--global]]. توقّع: [[git config user.email]] هيطبع إيه جوه المشروع؟ وبرّاه؟ وليه؟`, done: R`كتبت توقعك، وجرّبته في معمل، وعرفت كل قيمة متكتوبة في أنهي ملف.`, sol: R`~~~text git config user.email; cd ..; git config user.email
+ahmed@company.example
+ahmed@example.com
+~~~
+
+من غير [[--global]] القيمة بتتكتب في [[.git/config]] بتاع المشروع ده، والأقرب بيكسب. مين جاي منين:
+
+~~~text git config --list --show-origin | grep user
+file:/home/ahmed/gitconfig	user.name=Ahmed
+file:/home/ahmed/gitconfig	user.email=ahmed@example.com
+file:.git/config	user.email=ahmed@company.example
+~~~
+
+الإيميل ظاهر مرتين، والأخير هو اللي ماشي. [[user.name]] مرة واحدة، فبييجي من ملفك العام.` },
+            { lvl: 'تطبيق', t: R`جهّز مشروع شغل بإيميل الشركة وباقي مشاريعك بالشخصي، واعمل commit، واتأكد من الـ commit نفسه مش من الإعدادات.`, done: R`[[git log -1 --format='%an <%ae>']] في المشروع فيه إيميل الشركة، وفي أي مشروع تاني الشخصي.`, sol: R`~~~bash
+cd ~/work/shop
+git config user.email ahmed@company.example
+git commit -m 'first'
+git log -1 --format='%an <%ae>'
+~~~
+
+~~~text الناتج
+Ahmed <ahmed@company.example>
+~~~
+
+- [[%an]] الاسم و [[%ae]] الإيميل **المحفوظين جوه الـ commit**. دي الحقيقة اللي GitHub هيشوفها.
+- الإعداد الجديد بيمشي على اللي جاي بس. commit قديم بإيميل غلط مبيتغيّرش لما تغيّر الإعداد.
+
+عندك عشر مشاريع شغل في فولدر واحد؟ سطر واحد بيعملهم كلهم: درس «includeIf».` },
+            { lvl: 'تطبيق', t: R`صلّح: حد كتب الأمرين دول وبيقول «أنا معرّف الإيميل و Git لسه بيقولي who are you». لاقي السبب بأمر، وصلّحه.
+
+~~~bash
+git config --global user.name 'Ahmed'
+git config --global user.emial ahmed@example.com
+~~~`, done: R`لقيت السطر الغلط في ناتج أمر مش بعينك في الكلام، وشلته، والـ commit اشتغل.`, sol: R`~~~text git config --global --list
+init.defaultbranch=main
+user.name=Ahmed
+user.emial=ahmed@example.com
+~~~
+
+[[emial]] بدل [[email]]. Git قبلها من غير ولا كلمة، لأنه بيسمح بأي اسم (برامج تانية بتخزّن إعداداتها هنا). وساعة الـ commit:
+
+~~~text git commit -m first (Ubuntu، آخر سطر)
+fatal: unable to auto-detect email address (got 'root@7f2b694c3359.(none)')
+~~~
+
+~~~bash
+git config --global --unset user.emial
+git config --global user.email ahmed@example.com
+git config --global --list
+~~~
+
+~~~text الناتج
+init.defaultbranch=main
+user.name=Ahmed
+user.email=ahmed@example.com
+~~~
+
+**القاعدة:** إعداد كتبته ومأثّرش؟ أول حاجة [[--list]] واقرا **الاسم** حرف حرف. السكوت من Git معناه «كتبته»، مش «فهمته».` },
+            { lvl: 'تطبيق', t: R`حالة: كتبت [[git commit]] فطلعلك الخطأ اللي تحت. الـ commit اتعمل ولا لأ؟ اعمله دلوقتي من غير ما تصلّح المحرر، وبعدين صلّح المحرر.
+
+~~~text
+cod --wait: 1: cod: not found
+error: There was a problem with the editor 'cod --wait'.
+Please supply the message using either -m or -F option.
+~~~`, done: R`أثبتّ إن مفيش commit اتعمل، وعملته بـ [[-m]]، و [[core.editor]] بقى اسم برنامج موجود.`, sol: R`~~~text git log --oneline
+fatal: your current branch 'main' does not have any commits yet
+~~~
+
+متعملش. Git محتاج رسالة، وملقاش محرر اسمه [[cod]] (ناقص حرف). شغلك لسه في الـ staging زي ما هو.
+
+~~~bash
+git commit -m 'first'                            # الرسالة في السطر، مش محتاج محرر
+git config --global core.editor 'code --wait'    # VS Code
+git config --global core.editor nano             # أو محرر جوه الترمنال
+~~~
+
+[[code]] نفسه مش شغال؟ جرّب [[code --version]]. لو [[command not found]]، من VS Code: Ctrl+Shift+P ثم «Shell Command: Install 'code' command» (الماك)، أو سطّبه تاني وعلّم على «Add to PATH» (ويندوز).
+
+ومن غير [[--wait]] هتشوف حاجة تانية: المحرر بيفتح، والترمنال يقول [[Aborting commit due to empty commit message]]، لأن Git مستناش تكتب.` },
+            { lvl: 'تحدي', t: R`اكتب [[git-setup.sh]] لأي جهاز جديد: ياخد الاسم والإيميل، ويظبط الخمس إعدادات بتوع الدرس، **ومن غير ما يغيّر حاجة متظبطة قبل كده**، ويرفض إيميل شكله غلط.`, done: R`أول تشغيلة كلها [[set]]، والتانية كلها [[keep]]، و [[git-setup.sh Ahmed ahmed]] بيرفض.`, sol: R`~~~bash git-setup.sh
+#!/usr/bin/env bash
+# git-setup.sh "NAME" EMAIL: settings for a new machine. Never overwrites what is already there
+name=$1 email=$2
+case $email in *@*.*) ;; *) echo "not an email: $email"; exit 1 ;; esac
+
+set_once() {                       # set_once KEY VALUE
+  old=$(git config --global "$1")
+  if [ -n "$old" ]; then echo "keep  $1 = $old"
+  else git config --global "$1" "$2" && echo "set   $1 = $2"; fi
+}
+
+set_once user.name "$name"
+set_once user.email "$email"
+set_once init.defaultBranch main
+set_once pull.rebase false
+set_once core.editor "code --wait"
+~~~
+
+~~~text أول مرة
+set   user.name = Ahmed
+set   user.email = ahmed@example.com
+set   init.defaultBranch = main
+set   pull.rebase = false
+set   core.editor = code --wait
+~~~
+
+~~~text تاني مرة
+keep  user.name = Ahmed
+keep  user.email = ahmed@example.com
+keep  init.defaultBranch = main
+keep  pull.rebase = false
+keep  core.editor = code --wait
+~~~
+
+- **[[set_once]]:** اقرا الأول، واكتب لو فاضي بس. سكربت إعدادات بيكتب فوق اختيارات الناس محدش هيشغّله مرتين.
+- **[[*@*.*]]:** فيه [[@]] وبعدها نقطة. فحص بسيط بيمسك أشهر غلطة: كتبت اليوزر بدل الإيميل.
+- **جرّبه من غير ما تلمس إعداداتك:** [[GIT_CONFIG_GLOBAL=/tmp/test bash git-setup.sh Ahmed ahmed@example.com]]. المتغيّر ده بيخلي Git يستخدم ملف تاني مكان [[~/.gitconfig]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/g" GIT_CONFIG_NOSYSTEM=1
+cat > s.sh <<'X'
+#!/usr/bin/env bash
+# git-setup.sh "NAME" EMAIL: settings for a new machine. Never overwrites what is already there
+name=$1 email=$2
+case $email in *@*.*) ;; *) echo "not an email: $email"; exit 1 ;; esac
+
+set_once() {                       # set_once KEY VALUE
+  old=$(git config --global "$1")
+  if [ -n "$old" ]; then echo "keep  $1 = $old"
+  else git config --global "$1" "$2" && echo "set   $1 = $2"; fi
+}
+
+set_once user.name "$name"
+set_once user.email "$email"
+set_once init.defaultBranch main
+set_once pull.rebase false
+set_once core.editor "code --wait"
+X
+bash s.sh Ahmed ahmed@example.com | head -2; bash s.sh Ahmed other@example.com | sed -n 2p; bash s.sh Ahmed ahmed
+git init -q shop; cd shop; git config user.email ahmed@company.example; git config user.email; cd ..; git config user.email
+git config --global user.emial x; git config --global --list | grep -c emial`, expect: [R`set   user.name = Ahmed`, R`keep  user.email = ahmed@example.com`, R`not an email: ahmed`, R`ahmed@company.example
+ahmed@example.com
+1`] },
+          ],
         },
         {
           cmd: "git init / clone",
@@ -605,7 +1271,145 @@ git status
           solCode: R`mkdir -p ~/lab/myapp && cd ~/lab/myapp
 git init
 ls -a
-git status`
+git status`,
+          ref: [
+            { t: "git-scm: git-init", url: "https://git-scm.com/docs/git-init" },
+            { t: "git-scm: git-clone", url: "https://git-scm.com/docs/git-clone" },
+            { t: "Pro Git: Getting a Git Repository", url: "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository" },
+            { t: "GitHub Docs: Cloning a repository", url: "https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository" },
+          ],
+          pre: ["git/git config", { to: "bash/pwd", why: R`تتأكد انت فين قبل [[git init]]` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع: عندك repo فيه commits، وكتبت [[git init]] فيه تاني بالغلط. التاريخ هيروح؟ وإيه الكلمة اللي هتفرق في الرسالة؟`, done: R`توقّعت صح، و [[git log --oneline]] بعدها لسه فيه الـ commit.`, sol: R`~~~text git init; git log --oneline
+Reinitialized existing Git repository in /home/ahmed/lab/.git/
+bfdd677 first
+~~~
+
+[[Reinitialized existing]] بدل [[Initialized empty]]: لقى repo موجود، ومسحش ولا غيّر حاجة.
+
+الكلمة دي مفيدة كمان بالعكس: لو انت فاكر إنك بتبدأ مشروع جديد وطلعلك [[Reinitialized]]، يبقى الفولدر ده كان repo أصلًا. بص على [[git log]] قبل ما تكمّل.` },
+            { lvl: 'تطبيق', t: R`عندك فولدر ملاحظات من شهور فيه ملفات ومش repo. حوّله لـ repo وخلي كل اللي فيه أول نقطة في التاريخ.`, done: R`[[git log --oneline]] فيه commit واحد، و [[git status]] بيقول [[working tree clean]]، والملفات مكانها.`, sol: R`~~~text git init; git status
+Initialized empty Git repository in /home/ahmed/lab/notes/.git/
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	one.md
+	two.md
+
+nothing added to commit but untracked files present (use "git add" to track)
+~~~
+
+~~~text git add .; git commit -m 'Add my old notes'
+[main (root-commit) 8e6fa3b] Add my old notes
+ 2 files changed, 2 insertions(+)
+ create mode 100644 one.md
+ create mode 100644 two.md
+~~~
+
+- [[No commits yet]] طبيعية: [[git init]] عمل [[.git]] بس، ومحفظش ملفاتك. دول خطوتين.
+- [[root-commit]]: أول commit خالص، مفيش حاجة قبله.
+- **قبل [[git add .]] بص على لستة الـ Untracked.** فيها حاجة كبيرة أو سرية؟ [[.gitignore]] الأول. دي أرخص لحظة تعمل ده.` },
+            { lvl: 'تطبيق', t: R`حالة: كتبت [[git init]] وانت واقف على الـ Desktop كله. كل فولدراتك بقت [[??]]. الغي ده من غير ما يتمسح أي ملف من شغلك، وقول إيه أمر التأكد اللي لازم ييجي **قبل** المسح وليه.`, done: R`[[git status]] على الـ Desktop بيقول [[not a git repository]]، و [[ls]] لسه فيه كل حاجتك.`, sol: R`~~~text git status -s
+?? notes.txt
+?? photos/
+?? shop/
+~~~
+
+التأكد الأول، سؤالين:
+
+~~~text git rev-parse --show-toplevel : أنهي فولدر هو الـ repo؟
+/home/ahmed/lab/Desktop
+~~~
+
+~~~text git log --oneline : فيه تاريخ هيضيع؟
+fatal: your current branch 'main' does not have any commits yet
+~~~
+
+مفيش ولا commit، والمكان هو الـ Desktop. يبقى [[.git]] ده فاضي وينفع يتشال:
+
+~~~text ls -d .git; rm -r .git; git status; ls
+.git
+fatal: not a git repository (or any of the parent directories): .git
+notes.txt
+photos
+shop
+~~~
+
+لو كان [[git log]] طبع commits، **متمسحش**: ده repo حقيقي عملته قبل كده.
+
+[[rm -r .git]] بالاسم بالظبط، من غير [[*]] ومن غير [[-f]]. لو على ويندوز وسأل عن ملفات read-only، وافق، أو امسح الفولدر من File Explorer (فعّل Show hidden items).` },
+            { lvl: 'تطبيق', t: R`من repo محلي فيه ٤ commits: اعمل نسخة كاملة باسم [[shop-test]]، ونسخة فيها آخر commit بس. قارن عدد الـ commits، وجرّب clone تاني لنفس الاسم واقرا الرسالة.`, done: R`نسخة بـ ٤ ونسخة بـ ١، وعرفت معنى [[already exists and is not an empty directory]].`, sol: R`~~~text git clone shop shop-test; git -C shop-test log --oneline
+Cloning into 'shop-test'...
+done.
+04d3334 step 4
+9aa60ef step 3
+086d206 step 2
+177754c step 1
+~~~
+
+~~~bash
+git clone --depth 1 "file://$PWD/shop" shop-last
+git -C shop-last log --oneline
+~~~
+
+~~~text الناتج
+04d3334 step 4
+~~~
+
+- **الكلمة اللي بعد الرابط = اسم الفولدر.** من غيرها بياخد اسم الـ repo.
+- **[[--depth 1]]:** آخر حالة بس. ممتاز لمشروع ضخم عايز تشغّله، ووحش لو هتشتغل عليه، لأن [[git log]] مفيهوش قصة.
+- **[[file://]]:** مع مسار عادي على نفس الجهاز Git بيتجاهل [[--depth]] وبيطبع تحذير.
+- **[[git -C FOLDER]]:** شغّل الأمر كأنك جوه الفولدر ده، من غير [[cd]].
+
+~~~text git clone shop shop-test تاني
+fatal: destination path 'shop-test' already exists and is not an empty directory.
+~~~
+
+Git مش هيكتب فوق فولدر فيه حاجة. لو عندك المشروع خلاص، اللي انت عايزه [[git pull]] مش [[clone]].` },
+            { lvl: 'تحدي', t: R`حالة: جوه repo [[shop]] حد عمل [[git init]] في فولدر [[api]] كمان. [[git add .]] طبع تحذير، وعلى GitHub الفولدر [[api]] بان فاضي. قلّدها، واعرف Git خزّن إيه مكان الفولدر، وصلّحها.`, done: R`[[git status -s]] بيقول [[A  api/app.js]] (الملف نفسه) مش [[A  api]].`, sol: R`~~~text git add . (أول سطرين)
+warning: adding embedded git repository: api
+hint: You've added another git repository inside your current repository.
+~~~
+
+~~~text git diff --staged : اللي اتخزّن فعلًا
+diff --git a/api b/api
+new file mode 160000
+index 0000000..cf7202f
+--- /dev/null
++++ b/api
+@@ -0,0 +1 @@
++Subproject commit cf7202ff32d2cf0dbac21d09ce7fae61604e9abf
+~~~
+
+مش ملفات: سطر واحد فيه hash. Git شاف [[.git]] جوه [[api]] فاعتبره مشروع تاني، وحفظ «المشروع ده كان عند الـ commit الفلاني» وبس. عشان كده اللي يعمل clone بياخد فولدر فاضي.
+
+لو [[api]] المفروض جزء عادي من المشروع:
+
+~~~bash
+cd api && git log --oneline && cd ..   # فيه تاريخ يهمك؟ لو آه، انقل الـ repo ده كله لمكان تاني الأول
+git rm --cached -f api                 # شيل السطر الغلط من الـ staging
+mv api/.git ../api-old-history         # الفولدر بقى عادي، والتاريخ القديم مرمي على جنب مش ممسوح
+git add . && git status -s
+~~~
+
+~~~text الناتج
+A  api/app.js
+~~~
+
+ولو مقصود إنهم مشروعين، ده اسمه submodule وليه درس لوحده.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/g" GIT_CONFIG_NOSYSTEM=1 LC_ALL=C; git config --global user.name ali; git config --global user.email ali@example.com; git config --global init.defaultBranch main
+git init -q shop; cd shop; for i in 1 2 3; do echo $i >> a; git add a; git commit -qm "step $i"; done; git init | cut -d' ' -f1
+cd ..; git clone -q shop copy; git clone -q --depth 1 "file://$PWD/shop" last; echo "$(git -C copy log --oneline | wc -l) and $(git -C last log --oneline | wc -l)" | tr -s ' '
+git clone shop copy 2>&1 | grep -o 'already exists and is not an empty directory'
+cd shop; mkdir api; (cd api; git init -q; echo 1 > app.js; git add .; git commit -qm api); git add . 2>&1 | head -1; git status -s
+git rm -q -f --cached api; mv api/.git ../old; git add .; git status -s`, expect: [R`Reinitialized`, R`3 and 1`, R`already exists and is not an empty directory`, R`adding embedded git repository: api`, R`A  api
+A  api/app.js`] },
+          ],
         },
         {
           cmd: "git status",
@@ -753,7 +1557,146 @@ git status -s   سطر لكل ملف: عمود التحضير ثم عمود مل
 
 [[ M old.txt]] (الـ M في العمود التاني: اتعدّل ولسه مش staged) و [[?? new.txt]] (جديد و Git مش متابعه).
 
-بعد [[git add old.txt]] الـ M بتنقل للعمود الأول: [[M  old.txt]]، ومعناها staged. لو ملف ظهر [[MM]] يبقى عملت add وبعدين عدّلت تاني، فجزء متجهز وجزء لأ. ولو الملف الجديد مش ظاهر خالص، غالبًا متسمّي في [[.gitignore]].`
+بعد [[git add old.txt]] الـ M بتنقل للعمود الأول: [[M  old.txt]]، ومعناها staged. لو ملف ظهر [[MM]] يبقى عملت add وبعدين عدّلت تاني، فجزء متجهز وجزء لأ. ولو الملف الجديد مش ظاهر خالص، غالبًا متسمّي في [[.gitignore]].`,
+          ref: [
+            { t: "git-scm: git-status", url: "https://git-scm.com/docs/git-status" },
+            { t: "Pro Git: Recording Changes to the Repository", url: "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository" },
+          ],
+          pre: ["git/git init / clone"],
+          practice: [
+            { lvl: 'سريع', t: R`ترجم الست سطور دول لكلام، وقول أنهي ملفات هتدخل لو كتبت [[git commit]] دلوقتي:
+
+~~~text git status -s
+MM both.txt
+ M edited.txt
+ D gone.txt
+A  new-staged.txt
+M  ready.txt
+?? new.txt
+~~~`, done: R`ست جمل، وأربع أسامي في الـ commit، وواحد منهم هيدخل نصه بس.`, sol: R`| السطر | معناه | هيدخل؟ |
+|---|---|---|
+| [[MM both.txt]] | جزء متجهز، وعدّلت تاني بعد الـ add | الجزء الأول بس |
+| [[ M edited.txt]] | اتعدّل ومتجهزش | لأ |
+| [[ D gone.txt]] | اتمسح من الفولدر، والمسح متجهزش | لأ |
+| [[A  new-staged.txt]] | ملف جديد اتجهز | آه |
+| [[M  ready.txt]] | اتعدّل واتجهز | آه |
+| [[?? new.txt]] | جديد و Git ميعرفوش | لأ |
+
+يعني تلات أسامي: [[both.txt]] (نصه)، و [[new-staged.txt]]، و [[ready.txt]]. لو قلت أربعة، غالبًا عدّيت [[gone.txt]]: العمود الأول عنده فاضي.
+
+~~~text بعد git commit
+ M both.txt
+ M edited.txt
+ D gone.txt
+?? new.txt
+~~~
+
+القاعدة: **العمود الأول هو الـ commit الجاي.** فاضي أو [[?]] يبقى مش داخل.` },
+            { lvl: 'تطبيق', t: R`اعمل في معمل واحد الست حالات: [[ M]] و [[M ]] و [[MM]] و [[ D]] و [[A ]] و [[??]]. كل حالة في ملف اسمه بيقول هو إيه.`, done: R`[[git status -s]] بيطبع ٦ سطور، كل حالة مرة واحدة.`, sol: R`~~~bash
+echo 1 > edited.txt; echo 1 > ready.txt; echo 1 > both.txt; echo 1 > gone.txt
+git add . && git commit -m 'first'
+
+echo 2 >> edited.txt                                              # ' M'
+echo 2 >> ready.txt; git add ready.txt                            # 'M '
+echo 2 >> both.txt;  git add both.txt; echo 3 >> both.txt         # 'MM'
+rm gone.txt                                                       # ' D'
+echo n > new-staged.txt; git add new-staged.txt                   # 'A '
+echo n > new.txt                                                  # '??'
+git status -s
+~~~
+
+~~~text الناتج
+MM both.txt
+ M edited.txt
+ D gone.txt
+A  new-staged.txt
+M  ready.txt
+?? new.txt
+~~~
+
+أول سطرين مهمين: لازم الملف يبقى متحفظ قبل كده عشان Git يقول «اتعدّل». ملف جديد عدّلته عشر مرات لسه [[??]].` },
+            { lvl: 'تطبيق', t: R`فهم: في [[shop.js]] السعر المحفوظ 10. غيّرته 12 وعملت [[git add]]، وبعدين غيّرته 99 وعملت [[git commit]] من غير add تاني. السعر كام في الـ commit؟ وكام في الملف؟ وإزاي كنت تعرف قبل ما تعمل commit؟`, done: R`جاوبت 12 و 99 قبل ما تجرّب، وعرفت الأمر اللي بيوري اللي داخل.`, sol: R`~~~text قبل الـ commit: git status -s
+MM shop.js
+~~~
+
+~~~text git diff --staged : اللي داخل بالظبط
+diff --git a/shop.js b/shop.js
+index b4a49e7..08da475 100644
+--- a/shop.js
++++ b/shop.js
+@@ -1 +1 @@
+-price = 10
++price = 12
+~~~
+
+~~~text git commit -m 'New price' وبعدها git show HEAD:shop.js; cat shop.js
+price = 12
+price = 99
+~~~
+
+[[git add]] بياخد **نسخة من المحتوى لحظتها**، مش بيعلّم على اسم الملف. أي تعديل بعده محتاج add تاني.
+
+[[MM]] هي الإنذار. شفتها قبل commit؟ يا إما [[git add]] تاني، يا إما انت قاصد تقسمهم.` },
+            { lvl: 'تطبيق', t: R`صلّح: عملت [[app.log]] وفولدر فاضي [[uploads]]، و [[git status -s]] مبيوريش ولا واحد. اعرف سبب كل واحد، وخلي فولدر [[uploads]] يدخل الـ repo.`, done: R`عرفت السطر اللي مخبّي [[app.log]]، و [[uploads/]] ظهر في الـ status.`, sol: R`~~~text git check-ignore -v app.log
+.gitignore:1:*.log	app.log
+~~~
+
+الأول متخبي بقاعدة: الملف [[.gitignore]]، السطر 1، القاعدة [[*.log]]. وده غالبًا مقصود.
+
+~~~text git status -s --ignored
+?? .gitignore
+!! app.log
+~~~
+
+[[!!]] = متخبي. و [[uploads]] مش ظاهر حتى هنا، لأن سببه مختلف: **Git بيحفظ ملفات، مش فولدرات.** فولدر فاضي مالوش وجود عنده.
+
+~~~text touch uploads/.gitkeep; git status -s
+?? .gitignore
+?? uploads/
+~~~
+
+[[.gitkeep]] مجرد اسم الناس متفقة عليه لملف فاضي. أي اسم هينفع.
+
+وفيه سبب تالت مبيبانش في أي أمر: الملف اتحفظ في فولدر تاني، أو لسه متحفظش في المحرر (النقطة جنب اسمه في VS Code).` },
+            { lvl: 'تحدي', t: R`آخر اليوم وعندك ١٠ مشاريع جوه [[~/projects]]. اكتب [[all-status.sh]] يقولك أنهي واحد فيه شغل متحفظش، وكام ملف.`, done: R`سطر لكل repo، والفولدرات اللي مش repo مبتظهرش، والأرقام زي [[git status -s]] جوه كل واحد.`, sol: R`~~~bash all-status.sh
+#!/usr/bin/env bash
+# all-status.sh FOLDER: which of my projects still have work that is not committed?
+cd "$__{1:-.}" || exit 1
+for dir in */; do
+  [ -d "$dir/.git" ] || continue
+  changes=$(git -C "$dir" status -s | wc -l)
+  if [ "$changes" -eq 0 ]; then echo "ok       $dir"
+  else echo "$changes to save $dir"; fi
+done
+~~~
+
+~~~text bash all-status.sh .
+ok       blog/
+ok       empty/
+ok       notes/
+2 to save shop/
+~~~
+
+- **[[*/]]:** الفولدرات بس، مش الملفات.
+- **[[[ -d "$dir/.git" ] || continue]]:** مش repo؟ عدّي. من غيرها [[git -C photos status]] ممكن يطلع لفوق ويلاقي repo تاني ويكدب عليك.
+- **[[git status -s | wc -l]]:** سطر لكل ملف، فعدد السطور هو عدد الملفات. عشان كده الشكل المختصر أنفع في السكربتات.
+
+حدوده: «ok» معناها كل حاجة اتعملها commit، مش إنها اترفعت. دي تتزوّد لما توصل لدرس «git remote / push / pull».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/g" GIT_CONFIG_NOSYSTEM=1; git config --global user.name ali; git config --global user.email ali@example.com
+git init -q shop; cd shop; for f in edited ready both gone; do echo 1 > $f; done; git add .; git commit -qm first
+echo 2 >> edited; echo 2 >> ready; git add ready; echo 2 >> both; git add both; echo 3 >> both; rm gone; echo n > news; git add news; echo n > new; mkdir empty
+git status -s
+git commit -qm second; git show HEAD:both | tail -1; echo '*.log' > .gitignore; echo x > a.log; git status -s --ignored | grep '!!'`, expect: [R`MM both
+ M edited
+ D gone
+A  news
+M  ready
+?? new
+2
+!! a.log`] },
+          ],
         },
         {
           cmd: "git add / commit",
@@ -822,11 +1765,11 @@ git commit -m "add login validation"`,
 | الحرف | معناه |
 |---|---|
 | [[y]] | yes، ضيف الحتة دي |
-| [[n]] | no، سيبها |
+| [[n]] | no، سيبها في ملفك ومتدخلهاش الـ commit الجاي |
 | [[q]] | quit، اخرج وسيب الباقي |
 | [[a]] | ضيف دي وكل اللي بعدها في الملف |
 | [[s]] | split، قسّم الحتة لأصغر (بيظهر لما ينفع) |
-| [[?]] | اشرحلي كل حرف |
+| [[?]] | اطبعلي معنى كل حرف من دول وكمّل السؤال |
 
 بعدها [[git status -s]] بيقول [[MM p.txt]]: الإصلاح متجهز والميزة لأ. كده تعمل commit للإصلاح لوحده.
 
@@ -919,9 +1862,9 @@ git log --oneline
 
 | الأمر | بيضيف إيه |
 |---|---|
-| [[git add FILE]] | الملف ده |
+| [[git add FILE]] | الملف ده لوحده، بالشكل اللي هو عليه دلوقتي |
 | [[git add .]] | كل حاجة تحت الفولدر الحالي |
-| [[git add -A]] | كل حاجة في الـ repo |
+| [[git add -A]] | كل حاجة في الـ repo كله، حتى لو انت واقف في فولدر جواه |
 | [[git add -p]] | حتت بتختارها انت |
 | [[git commit -m "..."]] | يحفظ اللي في التحضير بس |
 
@@ -940,7 +1883,142 @@ commit = حاجة واحدة ورسالة بتقول عملت إيه.`,
           solCode: R`echo a > a.txt && git add a.txt && git commit -m "add a"
 echo b > b.txt && git add b.txt && git commit -m "add b"
 echo a2 >> a.txt && git add a.txt && git commit -m "update a"
-git log --oneline`
+git log --oneline`,
+          ref: [
+            { t: "git-scm: git-add", url: "https://git-scm.com/docs/git-add" },
+            { t: "git-scm: git-commit", url: "https://git-scm.com/docs/git-commit" },
+            { t: "Pro Git: Recording Changes to the Repository", url: "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository" },
+            { t: "Pro Git: Commit Guidelines", url: "https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#_commit_guidelines" },
+          ],
+          pre: ["git/git status", "git/git config"],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع: [[app.js]] قديم وعدّلته، و [[login.js]] ملف جديد. كتبت [[git commit -am 'Add login']]. إيه اللي دخل؟`, done: R`جاوبت «[[app.js]] بس»، وشفت [[?? login.js]] لسه موجود.`, sol: R`~~~text git commit -am 'Add login'
+[main 44256a7] Add login
+ 1 file changed, 1 insertion(+)
+~~~
+
+~~~text git status -s
+?? login.js
+~~~
+
+[[-a]] بتجهّز الملفات اللي **Git متابعها أصلًا**. الجديد مش منهم. النتيجة commit اسمه «Add login» ومفيهوش login: اللي هينزّله عنده هيقع.
+
+[[-am]] مريح لتعديل في ملفات موجودة. أول ما يبقى فيه ملف جديد: [[git status]]، وبعدين [[git add]] بالاسم.` },
+            { lvl: 'تطبيق', t: R`عدّلت في نفس القعدة تلات حاجات مالهاش علاقة ببعض: فحص الباسورد في [[login.js]]، وحساب السلة في [[cart.js]]، وشرح في [[README.md]]. احفظهم تلات commits برسايل تتفهم.`, done: R`[[git log --oneline --stat]] فيه تلات commits، كل واحد ملف واحد.`, sol: R`~~~bash
+git status -s
+git add login.js  && git commit -m 'Check the password before login'
+git add cart.js   && git commit -m 'Fix the cart total'
+git add README.md && git commit -m 'README: how to run the shop'
+git log --oneline --stat
+~~~
+
+~~~text الناتج
+3a76fd3 README: how to run the shop
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)
+961d9d0 Fix the cart total
+ cart.js | 1 +
+ 1 file changed, 1 insertion(+)
+7e45b4b Check the password before login
+ login.js | 1 +
+ 1 file changed, 1 insertion(+)
+7a56cc5 first version
+ README.md | 1 +
+ cart.js   | 1 +
+ login.js  | 1 +
+ 3 files changed, 3 insertions(+)
+~~~
+
+ليه التعب ده؟ بكرة حساب السلة يطلع غلط، وعايز ترجّعه لوحده. لو التلاتة في commit واحد اسمه [[updates]]، هترجّع فحص الباسورد معاه.
+
+التعديلين في **نفس الملف**؟ [[git add -p]] بيسألك على كل حتة لوحدها (في الشرح فوق).` },
+            { lvl: 'تطبيق', t: R`صلّح: مشروع جديد، كتبت [[git add .]] و [[.env]] دخل الـ staging. [[git restore --staged .env]] طلّع خطأ. ليه؟ شيله من غير ما يتمسح من جهازك، وامنعه يرجع.`, done: R`[[.env]] لسه على جهازك، و [[git status -s]] فيه [[.gitignore]] و [[app.js]] بس.`, sol: R`~~~text git restore --staged .env
+fatal: could not resolve HEAD
+~~~
+
+[[restore --staged]] معناها «رجّع الـ staging زي آخر commit»، ولسه مفيش ولا commit ([[HEAD]] اسمه آخر commit). في الحالة دي:
+
+~~~text git rm --cached .env; git status -s
+rm '.env'
+A  app.js
+?? .env
+~~~
+
+~~~text echo .env > .gitignore; git add .; git status -s
+A  .gitignore
+A  app.js
+~~~
+
+**[[--cached]] أهم كلمة هنا:** شيله من الـ staging بس. من غيرها [[git rm]] عايز يمسح الملف نفسه.
+
+وبعد أول commit، [[git restore --staged]] بيشتغل عادي:
+
+~~~text git add .; git restore --staged notes.txt; git status -s
+M  app.js
+?? notes.txt
+~~~` },
+            { lvl: 'تطبيق', t: R`أربع رسايل من Git، اعملهم بإيدك واكتب سبب كل واحدة وحلها: [[nothing added to commit but untracked files present]]، و [[nothing to commit, working tree clean]]، و [[pathspec 'aap.js' did not match any files]]، و [[pathspec 'login' did not match any file(s) known to git]].`, done: R`الأربع رسايل طلعولك بالقصد، وكل واحدة جنبها الأمر الصح.`, sol: R`~~~text ١. git commit -m 'first' والملف جديد (آخر سطر)
+nothing added to commit but untracked files present (use "git add" to track)
+~~~
+
+نسيت [[git add]]. الحل مكتوب بين القوسين في الرسالة نفسها.
+
+~~~text ٢. git commit تاني على طول
+On branch main
+nothing to commit, working tree clean
+~~~
+
+مش خطأ: كل حاجة محفوظة. لو متأكد إنك عدّلت، الملف متحفظش في المحرر، أو انت في فولدر تاني.
+
+~~~text ٣. git add aap.js
+fatal: pathspec 'aap.js' did not match any files
+~~~
+
+غلطة في اسم الملف، أو انت في فولدر تاني. اكتب أول حرفين و Tab والترمنال يكمّل.
+
+~~~text ٤. git commit -m Add login page
+error: pathspec 'login' did not match any file(s) known to git
+error: pathspec 'page' did not match any file(s) known to git
+~~~
+
+نسيت علامات التنصيص. [[-m]] خدت [[Add]] بس، و [[login]] و [[page]] اتفهموا أسامي ملفات. الصح: [[git commit -m "Add login page"]].` },
+            { lvl: 'تحدي', t: R`رسالة تتفهم بعد سنة. (١) صلّح الخمس رسايل: [[fix]]، و [[updates]]، و [[asdf]]، و [[fixed the bug in the cart that mona told me about yesterday]]، و [[changed cart.js]]. (٢) غيّرت الضريبة من 14% لـ 15%: اكتب commit بعنوان وشرح للسبب، من غير ما تفتح محرر.`, done: R`كل عنوان تحت ٥٠ حرف وبيقول النتيجة مش اسم الملف، و [[git log -1]] فيه عنوان وفقرة.`, sol: R`| قبل | بعد |
+|---|---|
+| [[fix]] | [[Fix cart total when the coupon is empty]] |
+| [[updates]] | تتقسم: [[Add the search page]] و [[Update the phone number]] |
+| [[asdf]] | [[Show an error when login fails]] |
+| [[fixed the bug ... mona told me about]] | [[Keep the cart after a page refresh]]، وكلام منى في الشرح |
+| [[changed cart.js]] | [[Round prices to two digits]] |
+
+اسم الملف والتاريخ واسمك مسجّلين لوحدهم. الرسالة للحاجة اللي Git ميعرفهاش: **ليه**.
+
+~~~bash
+git add cart.js
+git diff --staged --stat                 # آخر بصّة
+git commit -m 'Raise the tax to 15%' -m 'The new rate starts in January. Old invoices keep the tax saved inside them.'
+~~~
+
+~~~text git log -1
+commit c27e8c557e98fc8724d9a81f298c9eafd3ac4b20
+Author: Ahmed <ahmed@example.com>
+Date:   Sun Dec 20 09:02:00 2026 +0200
+
+    Raise the tax to 15%
+
+    The new rate starts in January. Old invoices keep the tax saved inside them.
+~~~
+
+كل [[-m]] فقرة. الأولى العنوان، وهو اللي بيظهر في [[--oneline]] وعلى GitHub. اختبار سريع للعنوان: كمّل جملة «لو طبّقت الـ commit ده هو هـ…».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/g" GIT_CONFIG_NOSYSTEM=1 LC_ALL=C; git config --global user.name ali; git config --global user.email ali@example.com
+git init -q shop; cd shop; echo 1 > app.js; echo P=1 > .env; git add .; git restore --staged .env 2>&1 | grep -o 'could not resolve .*HEAD'; git rm -q --cached .env; git status -s; ls -A | grep env
+echo .env > .gitignore; git add .; git commit -qm first; echo 2 >> app.js; echo n > login.js; git commit -qam 'Add login'; git status -s
+git commit -m Add login page 2>&1 | head -1; git commit -m x 2>&1 | tail -1
+git add .; git commit -qm 'Title' -m 'Body text.'; git log -1 --format='%s|%b'`, expect: [R`could not resolve`, R`A  app.js
+?? .env
+.env`, R`?? login.js`, R`error: pathspec 'login' did not match`, R`nothing added to commit but untracked files present`, R`Title|Body text.`] },
+          ],
         },
         {
           cmd: "git log",
@@ -1205,12 +2283,178 @@ fatal: ambiguous argument 'A..HEAD': unknown revision or path not in the working
 
 وبعد أي [[git pull]]: [[git log --oneline ORIG_HEAD..HEAD]] بيطلّع اللي نزل بس (نفس الرقمين اللي في سطر [[Updating]])، و [[git rev-list --count ORIG_HEAD..HEAD]] عددهم.`,
           practice: [
-            { lvl: 'سريع', t: R`في أي ريبو عندك: اطبع آخر ٥ commits بالشكل [[hash تاريخ رسالة]] في سطر لكل واحد من غير ما تفتح الـ pager. وبعدين نفس الحاجة بس للـ commits اللي عملتها انت بس ([[--author]]).`, done: R`أمرين بيطبعوا ٥ سطور بالظبط بالشكل [[1bfa2a2 2026-10-19 README: how to run]]، والتاني فيه اسمك بس.` },
-            { lvl: 'سريع', t: R`اقرا وتوقّع: [[git status -sb]] طبع [[## main...origin/main [ahead 2, behind 3] ]]. كام commit هيطلع في [[git log --oneline origin/main..HEAD]]؟ وفي [[HEAD..origin/main]]؟ وفي [[HEAD...origin/main]]؟ وليه [[git pull --ff-only]] هيرفض هنا؟`, done: R`كتبت ٢ و ٣ و ٥، وإن [[--ff-only]] بيرفض لأن الفرعين اتفرّعوا (فيه commits عندك مش على السيرفر)، وجرّبتها في معمل واتطابقت.` },
-            { lvl: 'تطبيق', t: R`ابني معمل الدرس (ريبو bare و clone لـ [[sara]] و clone ليك). سارة ترفع ٣ commits. قبل الـ pull اطبع اللي هينزل، وبعده اطبعه تاني بطريقتين مختلفتين ([[ORIG_HEAD]] و [[HEAD@{1}]]) واتأكد إن الـ ٣ طرق نفس السطور.`, done: R`التلات أوامر بيطلّعوا نفس الـ ٣ سطور بنفس الترتيب، و [[git rev-list --count]] بيطبع [[3]].` },
-            { lvl: 'تطبيق', t: R`صلّح الغلط: حد عمل [[git pull]] وبعدين [[git reset --soft HEAD~1]] (عشان يعدّل آخر commit)، وبعدين سأل [[git log ORIG_HEAD..HEAD]] عشان يعرف اللي نزل، وطلعله فاضي. جرّبها في المعمل، وقول ليه، وإيه اللي كان المفروض يعمله قبل الـ pull.`, done: R`شفت الناتج الفاضي، وعرفت إن الـ [[reset]] كتب فوق [[ORIG_HEAD]] (بقى الـ commit اللي قبل الـ reset)، والحل تخزّن [[before=$(git rev-parse HEAD)]] قبل الـ pull، أو تلاقي المكان القديم في [[git reflog]].` },
-            { lvl: 'تحدي', t: R`ابني [[whatsnew.sh]]: بيعمل [[git fetch]]، ولو مفيش جديد يطبع [[up to date]] ويخرج. ولو فيه، يطبع عدد الـ commits واللستة بالتاريخ والكاتب ([[%an]])، وعدد الملفات اللي هتتغير ([[git diff --stat HEAD origin/main]])، ويسأل «أعمل pull؟». ولو الفرعين متفرّعين يقول كده بدل ما يحاول.`, done: R`على المعمل بيطبع [[3 new commits]] واللستة و [[3 files changed]]، وبعد الـ pull تشغيله تاني بيطبع [[up to date]]، ولو عملت commit محلي وسارة عملت commit بيطبع إنهم متفرّعين ومبيعملش pull.` },
-            { lvl: 'تحدي', t: R`اشرحها لزميل في ٣ سطور: ليه [[git status -sb]] قال [[## main...origin/main]] (من غير behind) مع إن فيه ٣ commits على السيرفر، وإيه اللي خلّاه يقول [[[behind 3] ]] بعدها.`, done: R`الشرح فيه إن [[origin/main]] نسخة محلية بتتحدّث بس مع [[fetch]] أو [[pull]]، و [[status]] مبيكلّمش السيرفر، فالرقم «من آخر مرة سألت».` },
+            { lvl: 'سريع', t: R`في أي ريبو عندك: اطبع آخر ٥ commits بالشكل [[hash تاريخ رسالة]] في سطر لكل واحد من غير ما تفتح الـ pager. وبعدين نفس الحاجة بس للـ commits اللي عملتها انت بس ([[--author]]).`, done: R`أمرين بيطبعوا ٥ سطور بالظبط بالشكل [[1bfa2a2 2026-10-19 README: how to run]]، والتاني فيه اسمك بس.`, sol: R`~~~text git --no-pager log -5 --format='%h %ad %s' --date=short
+841ae7b 2026-12-20 Fix the helper
+52159eb 2026-12-20 Add a helper
+c2a26e2 2026-12-20 README: how to run
+22de4ad 2026-12-20 Fix cart total
+dde1d43 2026-12-20 Add login page
+~~~
+
+~~~text git --no-pager log -5 --author=Ahmed --format='%h %ad %s' --date=short
+841ae7b 2026-12-20 Fix the helper
+52159eb 2026-12-20 Add a helper
+~~~
+
+- **[[--no-pager]]** قبل [[log]] مش بعدها: ده خيار بتاع [[git]] نفسه. من غيره ممكن يفتحلك [[less]] وتخرج بـ [[q]].
+- [[%h]] الـ hash المختصر، و [[%ad]] التاريخ، و [[%s]] أول سطر في الرسالة. و [[--date=short]] بيخلي التاريخ [[2026-12-20]] بس.
+- التاني طبع سطرين مع إنه مكتوب [[-5]]: الفلتر بيتطبّق الأول وبعدين العد، وأحمد عنده commits اتنين بس هنا.
+- [[--author]] بيدوّر بجزء من الاسم أو الإيميل، وبيفرق معاه الحرف الكبير. كتبت [[ahmed]] وطلع فاضي؟ زوّد [[-i]].` },
+            { lvl: 'سريع', t: R`اقرا وتوقّع: [[git status -sb]] طبع [[## main...origin/main [ahead 2, behind 3] ]]. كام commit هيطلع في [[git log --oneline origin/main..HEAD]]؟ وفي [[HEAD..origin/main]]؟ وفي [[HEAD...origin/main]]؟ وليه [[git pull --ff-only]] هيرفض هنا؟`, done: R`كتبت ٢ و ٣ و ٥، وإن [[--ff-only]] بيرفض لأن الفرعين اتفرّعوا (فيه commits عندك مش على السيرفر)، وجرّبتها في معمل واتطابقت.`, sol: R`~~~text git status -sb
+## main...origin/main [ahead 2, behind 3]
+~~~
+
+| الأمر | معناه | العدد |
+|---|---|---|
+| [[origin/main..HEAD]] | اللي عندي ومش على السيرفر (ahead) | ٢ |
+| [[HEAD..origin/main]] | اللي على السيرفر ومش عندي (behind) | ٣ |
+| [[HEAD...origin/main]] | اللي عند واحد منهم بس | ٥ |
+
+~~~text git log --oneline HEAD...origin/main
+4dec76a mine 2
+8923d18 mine 1
+c2a26e2 README: how to run
+22de4ad Fix cart total
+dde1d43 Add login page
+~~~
+
+اقراها: [[A..B]] = «B من غير A». ولو نسيت أنهي ناحية، جرّب الاتنين: واحدة فيها رسايلك انت.
+
+~~~text git pull --ff-only (أول سطر وآخر سطر)
+hint: Diverging branches can't be fast-forwarded, you need to either:
+fatal: Not possible to fast-forward, aborting.
+~~~
+
+fast-forward معناها «حرّك main لقدام على نفس الخط». هنا فيه خطين: ٢ عندك و ٣ عندهم، فلازم دمج، و [[--ff-only]] وعدك إنه مش هيعمل دمج من غير ما يسألك. الحل: [[git pull]] عادي، أو [[git pull --rebase]] (درس «git pull --rebase»).` },
+            { lvl: 'تطبيق', t: R`ابني معمل الدرس (ريبو bare و clone لـ [[sara]] و clone ليك). سارة ترفع ٣ commits. قبل الـ pull اطبع اللي هينزل، وبعده اطبعه تاني بطريقتين مختلفتين ([[ORIG_HEAD]] و [[HEAD@{1}]]) واتأكد إن الـ ٣ طرق نفس السطور.`, done: R`التلات أوامر بيطلّعوا نفس الـ ٣ سطور بنفس الترتيب، و [[git rev-list --count]] بيطبع [[3]].`, sol: R`~~~bash
+git init -q --bare origin.git                 # السيرفر
+git clone -q origin.git sara && cd sara
+git config user.name Sara && git config user.email sara@example.com
+echo v1 > app.js && git add . && git commit -qm 'first version' && git push -q origin main
+cd .. && git clone -q origin.git ali && cd sara
+echo x > login.js  && git add . && git commit -qm 'Add login page'
+echo x > cart.js   && git add . && git commit -qm 'Fix cart total'
+echo x > README.md && git add . && git commit -qm 'README: how to run'
+git push -q origin main && cd ../ali
+~~~
+
+~~~text قبل الـ pull: git fetch -q; git log --oneline HEAD..origin/main
+c2a26e2 README: how to run
+22de4ad Fix cart total
+dde1d43 Add login page
+~~~
+
+~~~text بعده: git pull -q; git log --oneline ORIG_HEAD..HEAD
+c2a26e2 README: how to run
+22de4ad Fix cart total
+dde1d43 Add login page
+~~~
+
+~~~text git log --oneline 'HEAD@{1}..HEAD' ثم git rev-list --count ORIG_HEAD..HEAD
+c2a26e2 README: how to run
+22de4ad Fix cart total
+dde1d43 Add login page
+3
+~~~
+
+- **[[HEAD..origin/main]] قبل:** محتاج [[fetch]] الأول، لأن [[origin/main]] نسخة على جهازك.
+- **[[ORIG_HEAD]] بعد:** Git كتب فيه مكانك قبل الـ pull.
+- **[[HEAD@{1}]]:** «HEAD كان فين قبل آخر حركة». العلامات حواليه لازمة في PowerShell، لأن [[{}]] ليها معنى عنده.
+
+الفرق بين آخر اتنين في التمرين الجاي.` },
+            { lvl: 'تطبيق', t: R`صلّح الغلط: حد عمل [[git pull]] وبعدين [[git reset --soft HEAD~1]] (عشان يعدّل آخر commit)، وبعدين سأل [[git log ORIG_HEAD..HEAD]] عشان يعرف اللي نزل، وطلعله فاضي. جرّبها في المعمل، وقول ليه، وإيه اللي كان المفروض يعمله قبل الـ pull.`, done: R`شفت الناتج الفاضي، وعرفت إن الـ [[reset]] كتب فوق [[ORIG_HEAD]] (بقى الـ commit اللي قبل الـ reset)، والحل تخزّن [[before=$(git rev-parse HEAD)]] قبل الـ pull، أو تلاقي المكان القديم في [[git reflog]].`, sol: R`~~~text git rev-parse --short HEAD; git pull -q; git reset --soft HEAD~1; git log --oneline ORIG_HEAD..HEAD
+7329aa2
+~~~
+
+طلع الـ hash القديم بس، واللستة فاضية. [[ORIG_HEAD]] مكان واحد، وكل أمر بيحرّك HEAD حركة كبيرة ([[pull]] و [[merge]] و [[reset]]) بيكتب فوقه. بعد الـ reset بقى هو آخر commit نزل، و [[HEAD]] وراه بواحد، فمفيش حاجة في HEAD مش في ORIG_HEAD.
+
+الحركات كلها لسه متسجّلة:
+
+~~~text git reflog
+22de4ad HEAD@{0}: reset: moving to HEAD~1
+c2a26e2 HEAD@{1}: pull -q: Fast-forward
+7329aa2 HEAD@{2}: clone: from /home/ahmed/lab/origin.git
+~~~
+
+اقراها من تحت: كنت عند [[7329aa2]]، الـ pull ودّاك [[c2a26e2]]، والـ reset رجّعك واحد. يبقى اللي نزل هو من الخطوة ٢ للخطوة ١:
+
+~~~text git log --oneline 'HEAD@{2}..HEAD@{1}'
+c2a26e2 README: how to run
+22de4ad Fix cart total
+dde1d43 Add login page
+~~~
+
+والأضمن في سكربت: خزّن المكان بنفسك.
+
+~~~bash
+before=$(git rev-parse HEAD)
+git pull -q
+git log --oneline "$before..HEAD"      # مهما حصل بعد كده، $before ثابت
+~~~` },
+            { lvl: 'تحدي', t: R`ابني [[whatsnew.sh]]: بيعمل [[git fetch]]، ولو مفيش جديد يطبع [[up to date]] ويخرج. ولو فيه، يطبع عدد الـ commits واللستة بالتاريخ والكاتب ([[%an]])، وعدد الملفات اللي هتتغير ([[git diff --stat HEAD origin/main]])، ويسأل «أعمل pull؟». ولو الفرعين متفرّعين يقول كده بدل ما يحاول.`, done: R`على المعمل بيطبع [[3 new commits]] واللستة و [[3 files changed]]، وبعد الـ pull تشغيله تاني بيطبع [[up to date]]، ولو عملت commit محلي وسارة عملت commit بيطبع إنهم متفرّعين ومبيعملش pull.`, sol: R`~~~bash whatsnew.sh
+#!/usr/bin/env bash
+# whatsnew.sh: what would "git pull" bring? Looks first, then asks
+git fetch -q || { echo "cannot reach the server"; exit 1; }
+mine=$(git rev-list --count origin/main..HEAD)
+theirs=$(git rev-list --count HEAD..origin/main)
+
+if [ "$theirs" -eq 0 ]; then echo "up to date"; exit 0; fi
+if [ "$mine" -gt 0 ]; then
+  echo "split: $mine commits only here, $theirs only on the server"
+  git log --oneline --graph HEAD origin/main -n 10
+  exit 2
+fi
+
+echo "$theirs new commits:"
+git log --format='  %h %ad %an: %s' --date=short HEAD..origin/main
+git diff --stat HEAD origin/main | tail -1
+read -r -p "pull now? [y/N] " answer
+[ "$answer" = y ] && git pull -q --ff-only && echo "done"
+~~~
+
+~~~text فيه جديد، ورديت y
+3 new commits:
+  c2a26e2 2026-12-20 Sara: README: how to run
+  22de4ad 2026-12-20 Sara: Fix cart total
+  dde1d43 2026-12-20 Sara: Add login page
+ 3 files changed, 3 insertions(+)
+done
+~~~
+
+~~~text تاني مرة
+up to date
+~~~
+
+~~~text سارة رفعت، وانت عندك commit (رقم الخروج 2)
+split: 1 commits only here, 1 only on the server
+* 48d29b7 mine
+| * 2939437 Add z
+|/
+* c2a26e2 README: how to run
+* 22de4ad Fix cart total
+* dde1d43 Add login page
+* 7329aa2 first version
+~~~
+
+- **رقمين بيقولوا كل حاجة:** [[mine]] و [[theirs]]. [[theirs]] صفر = مفيش جديد. الاتنين فوق الصفر = اتفرّعتوا.
+- **[[git diff --stat HEAD origin/main]] قبل الـ pull:** بيوريك أنهي ملفات هتتغيّر عندك وانت لسه ملمستش حاجة.
+- **[[--ff-only]] مع إننا متأكدين:** لو حد رفع حاجة في الثانية اللي بين السؤال والإجابة، أسوأ حاجة هتحصل إنه يرفض.
+- **أرقام خروج مختلفة:** 0 تمام، و 1 السيرفر مش واصل، و 2 متفرّعين. كده سكربت تاني يقدر يبني عليه.
+
+**الغلط الشائع:** تنسى [[git fetch]] في الأول. السكربت هيقول [[up to date]] دايمًا، بثقة.` },
+            { lvl: 'تحدي', t: R`اشرحها لزميل في ٣ سطور: ليه [[git status -sb]] قال [[## main...origin/main]] (من غير behind) مع إن فيه ٣ commits على السيرفر، وإيه اللي خلّاه يقول [[[behind 3] ]] بعدها.`, done: R`الشرح فيه إن [[origin/main]] نسخة محلية بتتحدّث بس مع [[fetch]] أو [[pull]]، و [[status]] مبيكلّمش السيرفر، فالرقم «من آخر مرة سألت».`, sol: R`إجابة نموذجية:
+
+> «[[origin/main]] مش السيرفر، دي ورقة على جهازك مكتوب فيها آخر مرة شفت السيرفر كان فين. [[git status]] بيقارن بالورقة ومبيكلّمش النت خالص، فقال «زي بعض» وهو صادق من ناحيته. [[git fetch]] راح سأل وحدّث الورقة، فنفس الأمر قال [[[behind 3] ]].»
+
+~~~text قبل الـ fetch
+## main...origin/main
+~~~
+
+~~~text بعده
+## main...origin/main [behind 3]
+~~~
+
+الشرح يبقى ناقص لو مقلتش **مين بيحدّث الورقة**: [[fetch]] و [[pull]] و [[push]]. وعشان كده [[up to date]] في [[git status]] معناها «من آخر مرة سألت»، ممكن تكون من أسبوع.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -1228,6 +2472,13 @@ git log --format="%s" ORIG_HEAD..HEAD
 echo "count=$(git rev-list --count ORIG_HEAD..HEAD)"
 git status -sb`, expect: [R`## main...origin/main [behind 2]`, R`Fix cart total`, R`Add login page`, R`count=2`] },
           ],
+          ref: [
+            { t: "git-scm: git-log", url: "https://git-scm.com/docs/git-log" },
+            { t: "git-scm: git-show", url: "https://git-scm.com/docs/git-show" },
+            { t: "Pro Git: Viewing the Commit History", url: "https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History" },
+            { t: "Pro Git: Revision Selection", url: "https://git-scm.com/book/en/v2/Git-Tools-Revision-Selection" },
+          ],
+          pre: ["git/git add / commit"],
         },
         {
           cmd: "git diff",
@@ -1347,13 +2598,138 @@ git diff A...B              نقطة التفرّع ضد  آخر B         (شغ
           lines: [
             "الفرق في التعديلات اللي لسه متجهزتش.",
             "الفرق في التعديلات اللي جهزتها بـ add.",
-            "الفرق بين branchين."
+            R`إيه اللي في [[feature/login]] ومختلف عن [[main]]. السطور [[+]] من الـ branch التاني.`
           ],
           sol: R`بعد التعديل: [[git diff]] بيوري السطر الجديد بـ [[+]] (زي [[+c]])، و [[git diff --staged]] فاضي.
 
 بعد [[git add]] بتتقلب: [[git diff]] بقى فاضي (مفيش حاجة مش متجهزة)، و [[git diff --staged]] هو اللي بيوري نفس الـ [[+c]]. يعني [[diff]] = الشغل اللي لسه مجهزتوش، و [[--staged]] = اللي هيدخل الـ commit الجاي.
 
-الغلط الشائع إنك تعمل add وبعدين [[git diff]] يطلع فاضي فتفتكر التعديل ضاع. هو موجود في الـ staging، شوفه بـ [[--staged]].`
+الغلط الشائع إنك تعمل add وبعدين [[git diff]] يطلع فاضي فتفتكر التعديل ضاع. هو موجود في الـ staging، شوفه بـ [[--staged]].`,
+          ref: [
+            { t: "git-scm: git-diff", url: "https://git-scm.com/docs/git-diff" },
+            { t: "Pro Git: Viewing Your Staged and Unstaged Changes", url: "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_git_diff_staged" },
+          ],
+          pre: ["git/git add / commit"],
+          practice: [
+            { lvl: 'سريع', t: R`[[a.txt]] متحفظ فيه سطر [[one]]. زوّدت [[two]] وعملت [[git add]]، وزوّدت [[three]] ومعملتش. توقّع السطور اللي هتطلع بـ [[+]] في: [[git diff]]، و [[git diff --staged]]، و [[git diff HEAD]].`, done: R`تلات إجابات اتطابقوا مع الترمنال.`, sol: R`~~~text
+$ git diff
++three
+$ git diff --staged
++two
+$ git diff HEAD
++two
++three
+~~~
+
+| الأمر | بيقارن |
+|---|---|
+| [[git diff]] | الـ staging بملفاتك: اللي **لسه متجهزش** |
+| [[git diff --staged]] | آخر commit بالـ staging: اللي **داخل** |
+| [[git diff HEAD]] | آخر commit بملفاتك: كل اللي عملته |
+
+قبل أي commit، الأمر اللي يهمك هو التاني.` },
+            { lvl: 'تطبيق', t: R`اقرا الـ diff ده وجاوب: الملف بقى أطول ولا أقصر، وبكام سطر؟ إيه التعديلين في الحساب؟ وفيه bug دخل معاهم: إيه هو؟
+
+~~~text git diff cart.js
+diff --git a/cart.js b/cart.js
+index 307c87d..7b4740a 100644
+--- a/cart.js
++++ b/cart.js
+@@ -1,11 +1,10 @@
+-const tax = 0.14
+
+ function total(items) {
+   let sum = 0
+   for (const item of items) {
+-    sum += item.price
++    sum += item.price * item.qty
+   }
+-  return sum
++  return sum * (1 + tax)
+ }
+
+ module.exports = { total }
+~~~`, done: R`لقيت الـ bug من الـ diff لوحده، من غير ما تشغّل الكود.`, sol: R`- **[[@@ -1,11 +1,10 @@]]:** القديم ١١ سطر من أول سطر ١، والجديد ١٠. أقصر بواحد.
+- **تعديلين:** السعر بقى مضروب في الكمية، والمجموع بيتضرب في [[(1 + tax)]].
+- **الـ bug:** السطر [[-const tax = 0.14]] اتمسح، والكود الجديد بيستخدم [[tax]]. أول تشغيل: [[ReferenceError: tax is not defined]].
+
+السطور اللي من غير علامة هي السياق، اتحطت عشان تعرف انت فين. سطر متعدّل بيظهر مرتين: [[-]] القديم وبعده [[+]] الجديد.
+
+عادة تنفع: اقرا السطور [[-]] لوحدها الأول، واسأل على كل واحد «مين كان بيستخدم ده؟». المسح بيستخبى، الإضافة لأ.` },
+            { lvl: 'تطبيق', t: R`صلّح: زميلك بيقول «[[git diff]] فاضي وانا معدّل ملف وعامل ملف جديد». اعمل الحالة، وقول ليه كل ملف مش باين، واعرضهم الاتنين.`, done: R`عرفت سبب لكل ملف، وشفت محتوى الاتنين في diff.`, sol: R`~~~text git status -s : دايمًا ابدأ بيه
+M  old.js
+?? new.js
+~~~
+
+- [[old.js]]: العمود الأول فيه [[M]]، يعني اتعمله add. [[git diff]] بيعرض اللي **لسه متجهزش** بس. الأمر: [[git diff --staged]].
+- [[new.js]]: [[??]]، ومفيش نسخة قديمة يقارن بيها.
+
+~~~text git diff --staged --stat
+ old.js | 1 +
+ 1 file changed, 1 insertion(+)
+~~~
+
+~~~text git add -N new.js; git diff
+diff --git a/new.js b/new.js
+new file mode 100644
+index 0000000..8ba3a16
+--- /dev/null
++++ b/new.js
+@@ -0,0 +1 @@
++n
+~~~
+
+[[-N]] (intent to add): «خلي بالك من الملف ده» من غير ما تجهّز محتواه. بعدها بيظهر في [[git diff]] زي أي ملف. أو ببساطة اعمله [[git add]] وشوفه بـ [[--staged]].
+
+سبب تالت: الملف متحفظش في المحرر. Git بيقرا من الديسك، مش من VS Code.` },
+            { lvl: 'تطبيق', t: R`تلات commits. بين الأول والأخير: أنهي ملفات اتغيّرت؟ وإيه اللي اتغيّر في [[README.md]] بالكلمة مش بالسطر؟ وإيه اللي بيحصل لو قلبت الترتيب؟`, done: R`تلات أوامر، وعرفت تقرا [[[-9-]{+10+} ]]، وقلت ليه القلب بيبدّل العلامات.`, sol: R`~~~text git diff --stat HEAD~2 HEAD
+ README.md | 2 +-
+ app.js    | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+~~~
+
+[[HEAD~2]] = «الـ commit اللي قبل الأخير بواحد كمان». القديم الأول وبعده الجديد.
+
+~~~text git diff --word-diff HEAD~2 HEAD -- README.md (آخر سطر)
+Open from [-9-]{+10+} to [-5.-]{+6, every day.+}
+~~~
+
+[[[-old-] ]] اتشالت و [[{+new+}]] اتحطت، كلمة كلمة. أحسن حاجة للنصوص والـ README. و [[--]] قبل اسم الملف بتقول «اللي جاي ملفات».
+
+~~~text مقلوب: git diff HEAD HEAD~2 -- README.md
+-Open from 10 to 6, every day.
++Open from 9 to 5.
+~~~
+
+[[git diff A B]] بيجاوب على «أعمل إيه عشان أوصل من A لـ B؟». قلبتهم، فالإجابة بقت خطوات الرجوع. لو شفت diff بيقول إنك مسحت شغلك كله، غالبًا الترتيب مقلوب.` },
+            { lvl: 'تحدي', t: R`قبل كل commit: لاقي في اللي داخل بس (مش المشروع كله) أي [[console.log]] أو [[TODO]] زوّدته انت، وأي مسافة زيادة في آخر سطر. بأمرين.`, done: R`طلعوا تلات سطور وتحذير مسافة، ولو الـ [[console.log]] قديم ومتلمسش مبيطلعش.`, sol: R`~~~text git diff --staged | grep -nE '^\+.*(console\.log|TODO)'
+8:+console.log('here', a)
+9:+// TODO remove
+16:+console.log('started')
+~~~
+
+~~~text git diff --staged --check   (رقم الخروج 2)
+app.js:1: trailing whitespace.
++const a = 2
+~~~
+
+- **[[^\+]]:** السطور اللي بتبدأ بـ [[+]]، يعني اللي زوّدته. من غيرها هتلاقي السطور القديمة والممسوحة كمان.
+- **[[\.]]:** نقطة حقيقية. في [[grep -E]] النقطة لوحدها معناها «أي حرف».
+- **[[--check]]:** جاهز في Git: مسافات في آخر السطر، وعلامات conflict منسية. ومن غير أي كلام لو نضيف.
+
+الرقم في أول كل سطر رقمه **في الـ diff** مش في الملف. وعايزه يحصل لوحده كل مرة؟ ده اسمه pre-commit hook، ومشروع [[no-debug.sh]] في وحدة «الـ commit بالحتة».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/g" GIT_CONFIG_NOSYSTEM=1 GIT_PAGER=cat; git config --global user.name ali; git config --global user.email ali@example.com
+git init -q shop; cd shop; echo one > a.txt; git add .; git commit -qm first; echo two >> a.txt; git add .; echo three >> a.txt
+p() { grep '^+[^+]' | tr '\n' ' '; echo; }; git diff | p; git diff --staged | p; git diff HEAD | p
+git commit -qam second; printf 'one 5\n' > a.txt; git commit -qam third; git diff --stat HEAD~2 HEAD | head -1
+printf "console.log(1)\nx = 2  \n" > b.js; git diff; git add -N b.js; git diff | grep -c '^+[^+]'; git add .; git diff --staged | grep -cE '^\+.*console\.log'; git diff --staged --check | head -1`, expect: [R`+three
++two
++two +three`, R`a.txt | 2 +-`, R`2
+1
+b.js:2: trailing whitespace.`] },
+          ],
         },
         {
           cmd: ".gitignore",
@@ -1519,7 +2895,7 @@ Set-Content .gitignore 'node_modules/', '.env', 'dist/', '*.log'
             R`اعمل ملف .gitignore فيه ٤ سطور. [[\n]] معناها سطر جديد.`,
             "اتأكد إن Git مبقاش شايف الملفات دي.",
             "لو .env اتضاف قبل كده بالغلط: شيله من Git ([[--cached]]) وسيبه على جهازك.",
-            "احفظ التغيير ده."
+            R`احفظ في commit إن الملف بطّل يتتابع. النسخ القديمة منه لسه في التاريخ.`
           ],
           sol: R`[[git status -s]] المفروض يوري [[?? .gitignore]] بس، ومايظهرش [[.env]] ولا [[app.log]].
 
@@ -1529,7 +2905,142 @@ Set-Content .gitignore 'node_modules/', '.env', 'dist/', '*.log'
           solCode: R`printf "node_modules/\n.env\ndist/\n*.log\n" > .gitignore
 echo SECRET=1 > .env && echo x > app.log
 git status -s
-git check-ignore -v .env app.log`
+git check-ignore -v .env app.log`,
+          ref: [
+            { t: "git-scm: gitignore", url: "https://git-scm.com/docs/gitignore" },
+            { t: "git-scm: git-check-ignore", url: "https://git-scm.com/docs/git-check-ignore" },
+            { t: "GitHub Docs: Ignoring files", url: "https://docs.github.com/en/get-started/git-basics/ignoring-files" },
+            { t: "GitHub Docs: Removing sensitive data from a repository", url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" },
+          ],
+          pre: ["git/git add / commit", "git/git status"],
+          practice: [
+            { lvl: 'سريع', t: R`[[.gitignore]] فيه الخمس سطور دول بالترتيب: [[node_modules/]]، و [[*.log]]، و [[/build]]، و [[!keep.log]]، و [[secret.txt]]. مين من دول Git هيشوفه؟ [[api/node_modules/i.js]]، و [[logs/app.log]]، و [[keep.log]]، و [[build/a.js]]، و [[api/build/a.js]]، و [[docs/secret.txt]]، و [[secret.txt.bak]].`, done: R`تلات أسامي بس، واتأكدت بـ [[git status -s -uall]].`, sol: R`~~~text git status -s -uall
+?? .gitignore
+?? api/build/a.js
+?? keep.log
+?? secret.txt.bak
+~~~
+
+~~~text والمتخبيين، وكل واحد بسبب إيه: git check-ignore -v ...
+.gitignore:1:node_modules/	api/node_modules/i.js
+.gitignore:2:*.log	logs/app.log
+.gitignore:5:secret.txt	docs/secret.txt
+.gitignore:3:/build	build/a.js
+~~~
+
+| القاعدة | معناها |
+|---|---|
+| [[node_modules/]] | أي فولدر بالاسم ده، في أي مكان |
+| [[*.log]] | أي ملف آخره [[.log]]، في أي مكان |
+| [[/build]] | اللي في أول الـ repo بس، فـ [[api/build]] ظاهر |
+| [[!keep.log]] | استثناء، ولازم ييجي **بعد** القاعدة اللي خبّته |
+| [[secret.txt]] | الاسم بالظبط، في أي مكان. [[secret.txt.bak]] اسم تاني |
+
+[[-uall]] بتعرض الملفات جوه الفولدرات الجديدة بدل اسم الفولدر بس.` },
+            { lvl: 'تطبيق', t: R`مشروع Node فيه: [[node_modules]]، و [[dist]]، و [[.env]] (فيه مفتاح)، و [[.env.example]] (فاضي، للفريق)، و [[npm-debug.log]]، و [[src/app.js]]. اكتب [[.gitignore]] يدخّل اللي لازم يدخل بس.`, done: R`بعد [[git add .]] الـ staging فيه تلات ملفات بالظبط.`, sol: R`~~~text .gitignore
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.log
+~~~
+
+~~~text git add .; git status -s
+A  .env.example
+A  .gitignore
+A  src/app.js
+~~~
+
+إزاي تقرر لأي ملف؟ تلات أسئلة:
+
+1. **فيه سر؟** برا، دايمًا.
+2. **ينفع يتعمل تاني بأمر؟** ([[npm install]] أو [[npm run build]]) برا.
+3. **بتاع جهازي أنا؟** (لوج، أو [[.DS_Store]]) برا.
+
+أي حاجة غير كده جوه. و [[package-lock.json]] جوه: بيتعمل بأمر، بس هو اللي بيضمن إن الكل عنده نفس النسخ.` },
+            { lvl: 'تطبيق', t: R`صلّح: عايز فولدر [[logs]] يبقى موجود في الـ repo فاضي، والملفات اللي جواه متدخلش. كتبت كده ومشتغلش، [[.gitkeep]] مش ظاهر:
+
+~~~text .gitignore
+logs/
+!logs/.gitkeep
+~~~`, done: R`[[git status -s -uall]] فيه [[logs/.gitkeep]] ومفيهوش [[logs/app.log]].`, sol: R`~~~text git check-ignore -v logs/.gitkeep
+.gitignore:1:logs/	logs/.gitkeep
+~~~
+
+السطر الأول هو اللي كسب، مش الاستثناء. [[logs/]] قالت «الفولدر كله مش موجود»، فـ Git مدخلوش أصلًا عشان يشوف فيه استثناء. مكتوبة كده في الوثائق: مينفعش ترجّع ملف فولدره الأب متخبي.
+
+~~~text الحل: logs/* بدل logs/
+?? .gitignore
+?? logs/.gitkeep
+~~~
+
+[[logs/*]] = «كل اللي **جوه** الفولدر». الفولدر نفسه لسه متشاف، فالاستثناء بيشتغل.` },
+            { lvl: 'تطبيق', t: R`حالة: [[.env]] فيه باسورد حقيقي دخل commit من أسبوع واترفع على GitHub. رتّب اللي هتعمله بالأهم، ونفّذ الجزء اللي على جهازك، واثبت إن الباسورد **لسه** متشاف بعدها.`, done: R`أول خطوة عندك مش أمر Git، وعرفت تطلّع الباسورد من التاريخ بأمر.`, sol: R`**١. غيّر الباسورد من المكان بتاعه (قاعدة البيانات أو الخدمة). دلوقتي، قبل أي أمر Git.** اعتبره اتسرق: فيه برامج بتلف على GitHub بتدوّر على الأسرار طول الوقت.
+
+**٢. وقّف متابعة الملف:**
+
+~~~text git rm --cached .env; echo .env >> .gitignore; git add .gitignore; git commit -m 'Stop tracking .env'
+rm '.env'
+~~~
+
+**٣. اثبت إن ده مش كفاية:**
+
+~~~text git log --oneline -- .env
+f2cbd42 Stop tracking .env
+0041332 first
+~~~
+
+~~~text git show HEAD~1:.env
+PASS=abc123
+~~~
+
+أي حد معاه نسخة من الـ repo يقدر يكتب الأمر ده. الـ commit الجديد بيقول «اتشال»، والقديم لسه زي ما هو.
+
+**٤.** لو لازم يختفي من التاريخ (repo عام مثلًا): فيه أداة لكده ([[git filter-repo]])، وبتغيّر كل الـ hashes وبتحتاج الفريق كله يعيد الـ clone. بس بعد الخطوة ١ الباسورد القديم بقى ملوش قيمة.
+
+**الغلط الشائع:** تبدأ بالخطوة ٤ وتنسى الأولى.` },
+            { lvl: 'تحدي', t: R`مشروع قديم اتعمله [[.gitignore]] متأخر: [[dist]] و [[node_modules]] و [[my notes.log]] لسه بيظهروا في كل commit. لاقي كل الملفات اللي المفروض متخبية ولسه متتابعة بأمر واحد، ووقّف متابعتهم كلهم من غير ما يتمسحوا من جهازك.`, done: R`[[git ls-files -ci --exclude-standard]] مبيطبعش حاجة، و [[ls]] لسه فيه الفولدرات.`, sol: R`~~~text git ls-files -ci --exclude-standard
+dist/a.js
+my notes.log
+node_modules/x/i.js
+~~~
+
+[[-c]] المتتابعة، و [[-i]] اللي تنطبق عليها قاعدة، و [[--exclude-standard]] = «استخدم الـ [[.gitignore]] العادي».
+
+~~~text git rm -r -q --cached . ثم git add . ثم git status -s
+D  dist/a.js
+D  "my notes.log"
+D  node_modules/x/i.js
+~~~
+
+الفكرة: فضّي الـ staging كله، وزوّده من الأول، والمرة دي الـ [[.gitignore]] موجود. اللي فضل [[D]] هو اللي اتشال من المتابعة.
+
+~~~text بعد الـ commit: git ls-files ثم ls
+.gitignore
+app.js
+app.js
+dist
+my notes.log
+node_modules
+~~~
+
+[[app.js]] مرتين لأن الأول من [[git ls-files]] والتاني من [[ls]]: الملفات كلها لسه عندك.
+
+> **قبل ما تشغّلها:** [[git status]] لازم يبقى نضيف، عشان ميدخلش تعديل تاني معاها. وبلّغ الفريق: الـ commit ده لما ينزل عندهم بـ [[git pull]]، Git **هيمسح** الملفات دي من أجهزتهم، لأنها عندهم كانت متتابعة. [[node_modules]] و [[dist]] بيرجعوا بأمر. ملف إعدادات محلي لأ.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_CONFIG_GLOBAL="$PWD/g" GIT_CONFIG_NOSYSTEM=1; git config --global user.name ali; git config --global user.email ali@example.com
+git init -q shop; cd shop; printf 'node_modules/\n*.log\n/build\n!keep.log\n' > .gitignore; mkdir -p api/node_modules build api/build; for f in api/node_modules/i.js a.log keep.log build/a.js api/build/a.js; do echo 1 > $f; done; git status -s -uall
+printf 'logs/\n!logs/.gitkeep\n' > .gitignore; mkdir logs; touch logs/.gitkeep logs/a.log; git status -s -uall logs; echo --; printf 'logs/*\n!logs/.gitkeep\n' > .gitignore; git status -s -uall logs
+git add -f logs/a.log .; git commit -qm first; git ls-files -ci --exclude-standard; git rm -r -q --cached .; git add .; git status -s; ls logs`, expect: [R`?? .gitignore
+?? api/build/a.js
+?? keep.log`, R`--
+?? logs/.gitkeep
+logs/a.log
+D  logs/a.log
+a.log`] },
+          ],
         }
       ]
     }
