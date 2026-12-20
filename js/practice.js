@@ -5,26 +5,21 @@
      listen and type, fill the gap in the card's example, put the sentence in order (Arabic shown, German tiles), match 5 pairs.
    Every answer moves the word in the review boxes of «اختبرني» (srsRate, key <tab>:w:<word>), so a missed word comes back in
    «عليك مراجعة». XP and the day streak are per tab: pr:<tab> = {xp, days, last}. Nothing leaves the device. */
-const LANG_INFO = {dea1: {code: 'de', name: 'الألماني', articles: ['der', 'die', 'das']}};
 const PR_ROUNDS = 10;
 const prShuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const prPick = (a, n) => prShuffle(a).slice(0, n);
-/* "der Bruder, die Brüder" -> {base: "der Bruder", art: "der", noun: "Bruder", plural: "Brüder"}; "die Eltern (Plural)" -> base "die Eltern" */
-function prForm(w){
-  const clean = w.replace(/\s*\([^)]*\)\s*/g, ' ').trim(), [first, second] = clean.split(/,\s*/);
-  const m = first.match(/^(der|die|das)\s+(.+)$/), p = second && second.match(/^(?:die\s+)?(.+)$/);
-  return {base: first.trim(), art: m ? m[1] : '', noun: m ? m[2] : '', plural: p ? p[1].trim() : '', isNoun: !!m};
-}
+/* a card's word in parts, {base, art, noun, plural, isNoun}, by the tab's language (LANGS in lang.js) */
+const prForm = w => langOf().form(w);
 /* the answer as typed: case, ä→ae and the full stop don't fail it, but they are pointed out */
-const prNorm = s => deAscii(deNorm(s)).toLowerCase().replace(/[!?.,]/g, '').replace(/\s+/g, ' ').trim();
-/* the sentences with a translation in a lesson's ~~~de and ~~~speak fences (dialogue speakers dropped), 3 to 9 words */
+const prNorm = s => langOf().ascii(langOf().norm(s)).toLowerCase().replace(/[!?.,]/g, '').replace(/\s+/g, ' ').trim();
+/* the sentences with a translation in a lesson's ~~~de / ~~~en and ~~~speak fences (dialogue speakers dropped), 3 to 9 words */
 function prSentences(tab, cmd){
   const t = TEACH[tab+'|'+cmd] || '', out = [];
-  for (const m of t.matchAll(/^~~~(de|speak)([^\n]*)\n([\s\S]*?)^~~~[ \t]*$/gm)){
+  for (const m of t.matchAll(/^~~~(de|en|speak)([^\n]*)\n([\s\S]*?)^~~~[ \t]*$/gm)){
     const sp = deSpeakers(m[2]);
     for (const raw of m[3].split('\n')){
       if (!raw.includes(' || ')) continue;
-      const x = deLine(raw.trim(), m[1] === 'de' ? sp : {}), n = x.de.split(/\s+/).length;
+      const x = deLine(raw.trim(), m[1] !== 'speak' ? sp : {}), n = x.de.split(/\s+/).length;
       /* not a sentence: a list («ich bin, du bist, er ist», «Montag, Dienstag, …») or spelled letters («M, A, N.») */
       const list = (x.de.match(/, /g) || []).length >= 2 && !/[.!?]$/.test(x.de) || /^(?:[A-ZÄÖÜ], )+[A-ZÄÖÜ]\.?$/.test(x.de);
       /* the lesson's notes «(حرفيًا: …)» / «(Doch: …)» stay in the lesson: in the game they would give the German away */
@@ -111,7 +106,7 @@ function prGap(w){
   const forms = f.isNoun ? [f.noun, f.plural].filter(Boolean) : [f.base];
   let at = toks.findIndex(x => forms.some(fm => plain(x) === plain(fm)));
   if (at < 0 && !f.isNoun && !/\s/.test(f.base)){
-    const stem = plain(f.base).replace(/(en|n)$/, '');
+    const stem = langOf().stem(plain(f.base));
     if (stem.length >= 3) at = toks.findIndex(x => plain(x).startsWith(stem));
   }
   if (at < 0) return null;
@@ -120,7 +115,7 @@ function prGap(w){
 function prStart(){
   const {words, sents} = prPool();
   if (words.length < 4){ $pr('.pr-foot').insertAdjacentHTML('afterbegin', '<p class="pr-warn">محتاج ٤ كلمات على الأقل. اختار وحدة كمان أو خلّص درس تاني.</p>'); return; }
-  const ws = prOrderWords(words), nouns = ws.filter(w => prForm(w.w).isNoun), gaps = ws.filter(w => prGap(w));
+  const ws = prOrderWords(words), nouns = ws.filter(w => langOf().articles.includes(prForm(w.w).art)), gaps = ws.filter(w => prGap(w));
   // the plan mixes the kinds so no two rounds in a row are the same game; a kind with nothing to ask is skipped
   let plan = ['meaning', 'article', 'word', 'type', 'gap', 'match', 'listen', 'order', 'type', 'order'];
   // a new order every session, never the same game twice in a row; the first round stays an easy pick
@@ -161,36 +156,36 @@ function prRound(){
   const f = r.w && prForm(r.w.w);
   let h = '', check = false;
   if (r.kind === 'meaning'){
-    h = '<p class="pr-ask">معناها إيه؟</p><div class="pr-de" dir="ltr" lang="de">'+prSay(r.w.w)+'<span>'+deArt(f.base)+'</span></div>'+
+    h = '<p class="pr-ask">معناها إيه؟</p><div class="pr-de" dir="ltr" lang="'+langCode()+'">'+prSay(r.w.w)+'<span>'+deArt(f.base)+'</span></div>'+
       prOptions([...new Set([r.w, ...prDistract(r.w, 'ar')].map(x => fmt(prMeaning(x))))], fmt(prMeaning(r.w)));
     setTimeout(() => deSay(r.w.w, 'm'), 250);
   } else if (r.kind === 'word'){
-    h = '<p class="pr-ask">اختار الكلمة بالألماني</p><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'+
-      prOptions([...new Set([r.w, ...prDistract(r.w, 'w')].map(x => '<span dir="ltr" lang="de">'+deArt(prForm(x.w).base)+'</span>'))], '<span dir="ltr" lang="de">'+deArt(f.base)+'</span>');
+    h = '<p class="pr-ask">اختار الكلمة '+LANG_INFO[pr.tab].by+'</p><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'+
+      prOptions([...new Set([r.w, ...prDistract(r.w, 'w')].map(x => '<span dir="ltr" lang="'+langCode()+'">'+deArt(prForm(x.w).base)+'</span>'))], '<span dir="ltr" lang="'+langCode()+'">'+deArt(f.base)+'</span>');
   } else if (r.kind === 'article'){
-    h = '<p class="pr-ask">der ولا die ولا das؟</p><div class="pr-de" dir="ltr" lang="de"><span class="pr-blank">___</span> <span>'+esc(f.noun)+'</span></div><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'+
-      '<div class="pr-opts pr-arts">'+LANG_INFO[pr.tab].articles.map(a => '<button type="button" class="pr-o art-'+a+'" data-pr="pick" data-ok="'+(a === f.art ? 1 : 0)+'">'+a+'</button>').join('')+'</div>';
+    h = '<p class="pr-ask">'+langOf().articles.join(' ولا ')+'؟</p><div class="pr-de" dir="ltr" lang="'+langCode()+'"><span class="pr-blank">___</span> <span>'+esc(f.noun)+'</span></div><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'+
+      '<div class="pr-opts pr-arts">'+langOf().articles.map(a => '<button type="button" class="pr-o art-'+a+'" data-pr="pick" data-ok="'+(a === f.art ? 1 : 0)+'">'+a+'</button>').join('')+'</div>';
   } else if (r.kind === 'type' || r.kind === 'listen'){
     check = true;
     h = r.kind === 'type'
-      ? '<p class="pr-ask">اكتبها بالألماني'+(f.isNoun ? ' بأداتها' : '')+'</p><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'
+      ? '<p class="pr-ask">اكتبها '+LANG_INFO[pr.tab].by+(f.isNoun ? ' بأداتها' : '')+'</p><p class="pr-ar">'+fmt(prMeaning(r.w))+'</p>'
       : '<p class="pr-ask">اسمع واكتب الكلمة'+(f.isNoun ? ' بأداتها (الجمع مش لازم)' : '')+'</p><div class="pr-de">'+prSay(r.w.w)+prSay(r.w.w, 'm').replace('data-pr="say"', 'data-pr="slow"').replace('🔊', '🐢')+'</div>';
-    h += '<input class="pr-in" type="text" dir="ltr" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابتك">'+deKeys();
+    h += '<input class="pr-in" type="text" dir="ltr" lang="'+langCode()+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="إجابتك">'+deKeys();
     if (r.kind === 'listen') setTimeout(() => deSay(r.w.w, 'm'), 250);
   } else if (r.kind === 'gap'){
     const g = prGap(r.w); r.g = g;
     const opts = [g.answer, ...prDistract(r.w, 'w').map(x => { const y = prForm(x.w); return y.isNoun ? y.noun : y.base; })];
-    h = '<p class="pr-ask">كمّل الجملة</p><div class="pr-sent" dir="ltr" lang="de">'+esc(g.before)+'<span class="pr-blank">____</span>'+esc(g.after)+'</div><p class="pr-ar">('+fmt(prMeaning(r.w))+')</p>'+
-      prOptions([...new Set(opts)].map(x => '<span dir="ltr" lang="de">'+esc(x)+'</span>'), '<span dir="ltr" lang="de">'+esc(g.answer)+'</span>');
+    h = '<p class="pr-ask">كمّل الجملة</p><div class="pr-sent" dir="ltr" lang="'+langCode()+'">'+esc(g.before)+'<span class="pr-blank">____</span>'+esc(g.after)+'</div><p class="pr-ar">('+fmt(prMeaning(r.w))+')</p>'+
+      prOptions([...new Set(opts)].map(x => '<span dir="ltr" lang="'+langCode()+'">'+esc(x)+'</span>'), '<span dir="ltr" lang="'+langCode()+'">'+esc(g.answer)+'</span>');
   } else if (r.kind === 'order'){
     check = true;
     r.toks = r.s.de.replace(/[.!?]+$/, '').split(/\s+/);
-    h = '<p class="pr-ask">رتّب الجملة</p><p class="pr-ar">'+fmt(r.s.ar)+'</p><div class="pr-line" dir="ltr" lang="de" aria-label="جملتك"></div>'+
-      '<div class="pr-tiles" dir="ltr" lang="de">'+prShuffle(r.toks.map((t, i) => [t, i])).map(([t, i]) => '<button type="button" class="pr-tile" data-pr="tile" data-i="'+i+'">'+esc(t)+'</button>').join('')+'</div>';
+    h = '<p class="pr-ask">رتّب الجملة</p><p class="pr-ar">'+fmt(r.s.ar)+'</p><div class="pr-line" dir="ltr" lang="'+langCode()+'" aria-label="جملتك"></div>'+
+      '<div class="pr-tiles" dir="ltr" lang="'+langCode()+'">'+prShuffle(r.toks.map((t, i) => [t, i])).map(([t, i]) => '<button type="button" class="pr-tile" data-pr="tile" data-i="'+i+'">'+esc(t)+'</button>').join('')+'</div>';
   } else if (r.kind === 'match'){
     r.left = 5;
     const L = prShuffle(r.ws), Rr = prShuffle(r.ws);
-    h = '<p class="pr-ask">وصّل كل كلمة بمعناها</p><div class="pr-match"><div dir="ltr" lang="de">'+L.map(w => '<button type="button" class="pr-m" data-pr="m" data-side="de" data-w="'+esc(w.w)+'">'+deArt(prForm(w.w).base)+'</button>').join('')+'</div>'+
+    h = '<p class="pr-ask">وصّل كل كلمة بمعناها</p><div class="pr-match"><div dir="ltr" lang="'+langCode()+'">'+L.map(w => '<button type="button" class="pr-m" data-pr="m" data-side="de" data-w="'+esc(w.w)+'">'+deArt(prForm(w.w).base)+'</button>').join('')+'</div>'+
       '<div>'+Rr.map(w => '<button type="button" class="pr-m" data-pr="m" data-side="ar" data-w="'+esc(w.w)+'">'+fmt(prMeaning(w))+'</button>').join('')+'</div></div>';
   }
   body.innerHTML = h;
@@ -208,7 +203,7 @@ function prResult(ok, right, note){
   // the word card's own text (it has an mp3), or the sentence in its speaker's voice
   const say = r.s ? [r.s.de, r.s.voice] : r.w ? [r.w.w, 'm'] : null;
   $pr('.pr-foot').innerHTML = '<div class="pr-res '+(ok ? 'ok' : 'no')+'" role="status"><b>'+(ok ? (pr.streak >= 3 ? 'ممتاز! '+AR(pr.streak)+' ورا بعض' : 'صح!') : 'الإجابة الصح:')+'</b>'+
-    (right ? '<span dir="ltr" lang="de">'+right+'</span>' : '')+(note ? '<small>'+note+'</small>' : '')+'</div>'+
+    (right ? '<span dir="ltr" lang="'+langCode()+'">'+right+'</span>' : '')+(note ? '<small>'+note+'</small>' : '')+'</div>'+
     '<button type="button" class="pr-go" data-pr="next">'+(pr.n + 1 < PR_ROUNDS ? 'كمّل' : 'النتيجة')+'</button>';
   $pr('.pr-xp').textContent = AR(pr.xp)+' نقطة';
   if (say) deSay(say[0], say[1]);
@@ -229,8 +224,8 @@ function prCheck(){
   // a noun without its article is half right: the word is known, the gender isn't
   const noArt = f.isNoun && got === prNorm(f.noun);
   let note = '';
-  if (ok && deNorm(raw).replace(/[.!?]$/, '') !== want) note = 'صح، بس اكتبها كده بالظبط: الحروف الكبيرة و ä ö ü ß بتفرق.';
-  if (noArt) note = 'الكلمة صح، بس الأداة ناقصة. الاسم بيتحفظ بأداته.';
+  if (ok && langOf().norm(raw).replace(/[.!?]$/, '') !== want) note = 'صح، بس اكتبها كده بالظبط: '+langOf().exactNote;
+  if (noArt) note = 'الكلمة صح، بس '+langOf().artNote;
   inp.disabled = true;
   prResult(ok, ok ? '' : deArt(want), note);
 }
@@ -241,7 +236,7 @@ function prNext(){
   $pr('.pr-bar i').style.width = '100%';
   $pr('.pr-body').innerHTML = '<h2>'+(pct >= 80 ? 'شغل عالي!' : pct >= 50 ? 'كويس، كمّل' : 'محتاج تراجع')+'</h2>'+
     '<div class="pr-stats"><div><b>'+AR(pr.ok)+' / '+AR(PR_ROUNDS)+'</b><span>إجابة صح</span></div><div><b>+'+AR(pr.xp)+'</b><span>نقطة</span></div><div><b>'+AR(s.days)+'</b><span>يوم ورا بعض</span></div></div>'+
-    (pr.missed.length ? '<h3 class="pr-h3">راجع دول (هيرجعولك في «عليك مراجعة»)</h3><ul class="pr-miss">'+pr.missed.map(w => '<li><span dir="ltr" lang="de">'+prSay(w.w)+deArt(prForm(w.w).base)+'</span><span>'+fmt(w.ar)+'</span></li>').join('')+'</ul>' : '<p class="pr-note">مغلطتش في ولا كلمة. الكلمات دي هتظهرلك تاني بعد كام يوم عشان تثبت.</p>');
+    (pr.missed.length ? '<h3 class="pr-h3">راجع دول (هيرجعولك في «عليك مراجعة»)</h3><ul class="pr-miss">'+pr.missed.map(w => '<li><span dir="ltr" lang="'+langCode()+'">'+prSay(w.w)+deArt(prForm(w.w).base)+'</span><span>'+fmt(w.ar)+'</span></li>').join('')+'</ul>' : '<p class="pr-note">مغلطتش في ولا كلمة. الكلمات دي هتظهرلك تاني بعد كام يوم عشان تثبت.</p>');
   $pr('.pr-foot').innerHTML = '<button type="button" class="pr-go" data-pr="again">جولة تانية</button><button type="button" class="pr-go pr-sec" data-pr="home">ارجع للاختيار</button>';
 }
 function prClick(e){

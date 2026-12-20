@@ -15,6 +15,7 @@ import sys, os, re, json, glob, subprocess, difflib, numpy as np
 rows = json.load(open(sys.argv[1], encoding='utf-8'))
 out = sys.argv[2]
 VERIFY = '--verify' in sys.argv
+LANG = sys.argv[sys.argv.index('--lang') + 1] if '--lang' in sys.argv else 'de'   # the language whisper writes (--lang en)
 WORDS_ONLY = '--words-only' in sys.argv   # only write what whisper heard (words-*.json); tools/de/split.js does the cutting
 os.makedirs(out, exist_ok=True)
 _model = None
@@ -71,7 +72,7 @@ def heard_words(files, kind):
         a = read16k(f); audio.append(a)
         key = os.path.basename(f) + ':' + str(os.path.getsize(f))
         if key not in cache:
-            segs, _ = model().transcribe(a, language='de', beam_size=5, word_timestamps=True)
+            segs, _ = model().transcribe(a, language=LANG, beam_size=5, word_timestamps=True)
             cache[key] = [[w.word, w.start, w.end] for s in segs for w in s.words]
             json.dump(cache, open(cache_p, 'w', encoding='utf-8'), ensure_ascii=False)
         for w, s, e in cache[key]:
@@ -141,7 +142,7 @@ def run(kind):
                         '-af', 'afade=t=in:d=0.015,areverse,afade=t=in:d=0.03,areverse', '-ac', '1', '-b:a', '48k', dst], check=True)
         heard = ''
         if VERIFY:
-            segs, _ = model().transcribe(read16k(dst), language='de', beam_size=5)
+            segs, _ = model().transcribe(read16k(dst), language=LANG, beam_size=5)
             heard = ' '.join(x.text.strip() for x in segs)
         rep.append([rows[ri]['num'], rows[ri]['file'], os.path.basename(files[fi]), f'{start:.2f}-{end:.2f}', f'{good.get(ri, 0)}/{total[ri]}', rows[ri]['tts_text'], heard])
     with open(os.path.join(out, kind + '-report.tsv'), 'w', encoding='utf-8') as f:

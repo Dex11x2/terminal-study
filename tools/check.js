@@ -161,9 +161,16 @@ if (DATA.glossary) DATA.glossary.forEach(cat => cat.items.forEach(it => {
   if (m[2] && !DATA[tab].some(c => c.items.some(x => x[0] === m[2]))) err(`glossary › ${it[0]}`, `المرجع بيشاور على درس مش موجود: «${ref}»`);
 }));
 
-// language tabs: every spoken German line (~~~de, ~~~words, ~~~dictate, ~~~speak, the sound of ~~~hear) needs its mp3 (node tools/de/de.js audio)
-for (const l of require('./de/de.js').sounded())
-  if (!fs.existsSync(path.join(ROOT, l.file))) err(`${l.at}`, `مفيش صوت للسطر «${l.text}» (${l.file}): شغّل node tools/de/de.js audio`);
+// language tabs: every spoken line (~~~de / ~~~en, ~~~words, ~~~dictate, ~~~speak, the sound of ~~~hear) needs its mp3: the owner's
+// recording (node tools/de/de.js export --missing --lang <code>, then split and import). LANG_DRAFT=en: a course still being written
+// on its own branch counts its missing lines in one note instead; CI never sets it, so main can't take a line without sound.
+const DRAFT = (process.env.LANG_DRAFT || '').split(','), silent = {};
+for (const l of require('./de/de.js').sounded()) {
+  if (fs.existsSync(path.join(ROOT, l.file))) continue;
+  if (DRAFT.includes(l.code)) silent[l.code] = (silent[l.code] || new Set()).add(l.file);
+  else err(`${l.at}`, `مفيش صوت للسطر «${l.text}» (${l.file}): node tools/de/de.js export --missing --lang ${l.code}، والتسجيل، وبعده import`);
+}
+for (const [code, set] of Object.entries(silent)) console.log(`مسودة ${code}: ${set.size} ملف صوت لسه متسجّلش`);
 // ~~~words: word | meaning | example | the example's translation (the reader reads the example and has to understand it)
 for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
   const d = path.join(ROOT, 'js', 'tabs', dir);
@@ -171,21 +178,21 @@ for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
   for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) {
     const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let kind = null;
     L.forEach((l, i) => {
-      const k = l.match(/^~~~(de|dictate|hear|read|speak|words)\b/);
-      if (k) { kind = k[1]; return; }
+      const k = l.match(/^~~~(de|en|dictate|hear|read|speak|words)\b/);
+      if (k) { kind = k[1] === 'en' ? 'de' : k[1]; return; }
       if (kind && /^~~~(?![A-Za-z])/.test(l)) { kind = null; return; }
       const at = `js/tabs/${dir}/${f}:${i + 1}`;
       if (kind === 'words' && l.trim() && l.split(' | ').length < 4) err(at, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
       // ~~~de lines, the sound and questions of ~~~hear, the text and questions of ~~~read: «German || عربي»
       // (answer options «- …» and spelled letters «A, B, C» / «N, O, Punkt, at» need none)
-      if (['de', 'hear', 'read'].includes(kind) && l.trim() && !l.includes('||') && !/^- /.test(l) && !/^(?:[A-ZÄÖÜ]|ß|Punkt|at)(?:, (?:[A-ZÄÖÜ]|ß|Punkt|at))*$/.test(l.trim()))
-        err(at, `جملة ألماني من غير ترجمة: ضيف « || الترجمة» في آخرها: «${l.trim()}»`);
+      if (['de', 'hear', 'read'].includes(kind) && l.trim() && !l.includes('||') && !/^- /.test(l) && !/^(?:[A-ZÄÖÜ]|ß|Punkt|at|dot)(?:, (?:[A-ZÄÖÜ]|ß|Punkt|at|dot))*$/.test(l.trim()))
+        err(at, `جملة من غير ترجمة: ضيف « || الترجمة» في آخرها: «${l.trim()}»`);
       // an answer option «- German * || عربي» (js/lang.js shows it once the reader answers); none for A–D, numbers, times,
-      // links, spelled names, and Richtig/Falsch/Ja/Nein (the page gives their meaning itself, HQ_FIXED)
+      // links, spelled names, and Richtig/Falsch/Ja/Nein, True/False/Yes/No (the page gives their meaning itself, LANGS.<code>.fixed)
       if (['hear', 'read'].includes(kind) && /^- /.test(l) && !l.includes(' || ')) {
         const t = l.slice(2).replace(/ \*$/, '').trim();
-        if (!/^([A-Fa-f]|\d+|[A-ZÄÖÜ]\d*|Richtig|Falsch|Ja|Nein)$/.test(t) && !/^[\d:.,–\- ]+( Uhr| €| Euro)?$/.test(t) && !/^([a-z]: )?www\./.test(t) && !/^[A-ZÄÖÜ](-[A-ZÄÖÜ])+$/.test(t))
-          err(at, `اختيار من غير ترجمة: اكتبه «- الاختيار || الترجمة» (و « *» بعد الألماني لو هو الصح): «${l.trim()}»`);
+        if (!/^([A-Fa-f]|\d+|[A-ZÄÖÜ]\d*|Richtig|Falsch|Ja|Nein|True|False|Yes|No)$/.test(t) && !/^[\d:.,–\- ]+( Uhr| €| Euro| am| pm| p)?$/.test(t) && !/^([a-z]: )?www\./.test(t) && !/^[A-ZÄÖÜ](-[A-ZÄÖÜ])+$/.test(t))
+          err(at, `اختيار من غير ترجمة: اكتبه «- الاختيار || الترجمة» (و « *» بعد الاختيار لو هو الصح): «${l.trim()}»`);
       }
     });
   }

@@ -197,7 +197,7 @@ function lpBuild(){
     '<li class="lpk-'+s.kind+'"><span class="lp-pi">'+lpIcon(s.kind, 16)+'</span>'+esc(s.title)+'</li>').join('')+'</ol></div>');
   // 5. the finish: the lesson is marked done when you get here; the references, your note and «قولّنا» stay at the bottom
   const seq = lessonSeq(), at = seq.findIndex(x => x[1][0] === c), next = seq[at+1];
-  const nameAttr = lang ? ' lang="de" dir="ltr"' : ' dir="ltr"';
+  const nameAttr = lang ? ' lang="'+langCode()+'" dir="ltr"' : ' dir="ltr"';
   const fin = mk('done', 'خلّصت الدرس', []);
   fin.innerHTML = '<div class="lp-win"><div class="lp-cup">'+lpIcon('done', 56)+'</div><h3>عاش! خلّصت الدرس</h3>'+
     '<p class="lp-wde"'+nameAttr+'>'+esc(c)+'</p><div class="lp-wstats"></div><div class="lp-wunit"></div>'+
@@ -318,12 +318,12 @@ function lpPath(cat, items){
   return lpUnitBar(cat, u)+
     '<ol class="lpath" style="--u:'+u+'">'+items.map(it => {
       const [c, t] = it, n = cat.items.indexOf(it) + 1, d = lpDone(c), now = next && next[1] === it;
-      const exam = /^(Prüfung|Modelltest)/.test(c), at = +(store.get('lp:at:'+shell+':'+c) || 0);
+      const exam = /^(Prüfung|Modelltest|Exam|Mock exam)/.test(c), at = +(store.get('lp:at:'+shell+':'+c) || 0);
       return '<li class="lpn'+(d ? ' is-done' : '')+(now ? ' is-now' : '')+(exam ? ' is-exam' : '')+'">'+
         '<button type="button" class="lpn-b" data-open="'+esc(c)+'" aria-label="الدرس '+AR(n)+': '+esc(c)+(d ? ' (خلّصته)' : now ? ' (الدرس الجاي)' : '')+'">'+
         (d ? '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : exam ? lpIcon('done', 28) : '<b>'+AR(n)+'</b>')+'</button>'+
         (now ? '<span class="lpn-now">'+(at ? 'كمّل من مكانك' : 'ابدأ هنا')+'</span>' : '')+
-        '<span class="lpn-t"><span class="lpn-de" lang="de" dir="ltr">'+esc(c)+'</span><span class="lpn-ar">'+esc(t || '')+'</span></span></li>';
+        '<span class="lpn-t"><span class="lpn-de" lang="'+langCode()+'" dir="ltr">'+esc(c)+'</span><span class="lpn-ar">'+esc(t || '')+'</span></span></li>';
     }).join('')+'</ol>';
 }
 /* a coding unit: equal tiles, each a numbered node, the lesson's name and title, and what you learn in it */
@@ -350,7 +350,7 @@ function lpStats(){
     '<div class="lps-c lps-fire'+(st.n ? ' on' : '')+'"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg><b>'+AR(st.n || 0)+'</b><span>'+(st.n === 1 ? 'يوم' : 'أيام ورا بعض')+'</span></div>'+
     '<div class="lps-c lps-goal" style="--p:'+pct+'%"><span class="lps-ring"><b>'+AR(today)+'</b></span><span>من '+AR(LP_GOAL)+' نقطة النهارده</span></div>'+
     '<div class="lps-c"><b>'+AR(done)+'<small>/'+AR(total)+'</small></b><span>درس خلّصته</span></div>'+
-    (next ? '<button type="button" class="lps-go" data-open="'+esc(next[1][0])+'"><small>'+(done ? 'كمّل' : 'ابدأ')+'</small><b'+(lang ? ' lang="de" dir="ltr"' : lpAr(next[1][0]) ? ' class="ar"' : ' dir="ltr"')+'>'+esc(next[1][0])+'</b></button>' : '')+
+    (next ? '<button type="button" class="lps-go" data-open="'+esc(next[1][0])+'"><small>'+(done ? 'كمّل' : 'ابدأ')+'</small><b'+(lang ? ' lang="'+langCode()+'" dir="ltr"' : lpAr(next[1][0]) ? ' class="ar"' : ' dir="ltr"')+'>'+esc(next[1][0])+'</b></button>' : '')+
   '</div>';
 }
 /* the course's header on its map: its sign, family, name, line of code, and how far you got */

@@ -11,13 +11,15 @@ function render(DATA, SHELLS) {
     meta[k] = { label: SHELLS[k].label, prompt: SHELLS[k].prompt, n: DATA[k].reduce((a, c) => a + c.items.length, 0) };
     index[k] = DATA[k].flatMap(c => c.items.map(it => [it[0], it[1] || '']));
   }
-  const slowDir = path.join(ROOT, 'audio', 'de', 'slow');
-  const slowHashes = fs.existsSync(slowDir)
-    ? fs.readdirSync(slowDir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort()
-    : [];
+  // the clips that have a slow recording too, per language (audio/<code>/slow)
+  const audio = path.join(ROOT, 'audio'), slow = [];
+  for (const code of fs.readdirSync(audio).sort()) {
+    const dir = path.join(audio, code, 'slow');
+    if (fs.existsSync(dir)) slow.push(code + ': new Set(' + JSON.stringify(fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort()) + ')');
+  }
   return {
     meta: '// اتولّد بـ tools/meta.js من ملفات التابات، متعدلوش بإيدك\nconst TAB_META = ' + JSON.stringify(meta) + ';\n' +
-      'const DE_SLOW = new Set(' + JSON.stringify(slowHashes) + ');\n',
+      'const LANG_SLOW = {' + slow.join(', ') + '};\n',
     index: '// اتولّد بـ tools/meta.js من ملفات التابات، متعدلوش بإيدك\nconst SEARCH_INDEX = ' + JSON.stringify(index) + ';\n',
   };
 }

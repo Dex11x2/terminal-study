@@ -1,4 +1,4 @@
-/* Tap a German word in a lesson (a dialogue line, a reading text, the listening transcript, a card's example, a question)
+/* Tap a foreign word in a lesson of a language tab (German here; English's lookup is in js/lang-en.js: LANGS.en.resolve) (a dialogue line, a reading text, the listening transcript, a card's example, a question)
    and a small card opens: what the word means, its base form when it is a changed one (geht ← gehen), the lesson that teaches it,
    and the meaning of the whole sentence, so a word with two meanings is read in its context.
    Order of the lookup, so a guess never beats a known answer: the word cards (WORDS, from ~~~words) → the table below
@@ -855,22 +855,23 @@ function deResolve(tab, tok, initial, prev){
   if (cap){ if (ix.exact.has(lo)) return card(ix.exact.get(lo)); if (DE_FIX.has(lo)) return {word: tok, ...DE_FIX.get(lo), how: 'fix'}; }
   return null;
 }
+if (typeof LANGS !== 'undefined') Object.assign(LANGS.de, {resolve: deResolve, wordRe: /[A-Za-zÄÖÜäöüß]/, minWord: 2, strip: /^(der|die|das|sich)\s+/, prevRe: /([A-Za-zÄÖÜäöüß]+) $/, whoRe: /^[A-Za-zÄÖÜäöüß_]+:\s*$/});
 if (typeof module !== 'undefined') module.exports = {deResolve, deNumber, DE_FIX, deIndex};
 
 /* ---------- the page: which text can be tapped, the word under the finger, the card ---------- */
 /* only these: a dialogue line, a reading text line, a transcript line, a card's example, a question. Not the options (a tap
    there answers), not the Arabic, not «تمرّن» / «اختبرني» / dictation (their own markup isn't listed here) */
-const DT_SEL = '.de-t, .read-t > p, .hear-t [lang="de"] > p, .de-wxt, .hq-q > [lang="de"]';
-const DT_W = /[A-Za-zÄÖÜäöüß]/;
+const DT_SEL = '.de-t, .read-t > p, .hear-t [dir="ltr"] > p, .de-wxt, .hq-q > [dir="ltr"]';
 function dtWordAt(x, y){
   let node, off;
   if (document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(x, y); if (!p) return null; node = p.offsetNode; off = p.offset; }
   else if (document.caretRangeFromPoint){ const r = document.caretRangeFromPoint(x, y); if (!r) return null; node = r.startContainer; off = r.startOffset; }
   if (!node || node.nodeType !== 3) return null;
+  const DT_W = langOf().wordRe;
   const t = node.data; let a = off, b = off;
   while (a > 0 && DT_W.test(t[a-1])) a--;
   while (b < t.length && DT_W.test(t[b])) b++;
-  if (b - a < 2) return null;
+  if (b - a < langOf().minWord) return null;
   // a link or an e-mail («www.wohnen-heute.de»): not a word to look up
   let ca = a, cb = b; while (ca > 0 && /\S/.test(t[ca-1])) ca--; while (cb < t.length && /\S/.test(t[cb])) cb++;
   if (/www|@|\.de\b|\.com\b/.test(t.slice(ca, cb))) return null;
@@ -892,27 +893,27 @@ let dtAt = null;   // the word's range and where it sat when the card opened: a 
 function dtClose(){ const p = document.querySelector('.dtap'); if (p) p.remove(); if (window.CSS && CSS.highlights) CSS.highlights.delete('dtap'); }
 function dtOpen(el, hit){
   dtClose();
-  const tab = typeof shell !== 'undefined' ? shell : 'dea1';
+  const tab = typeof shell !== 'undefined' ? shell : 'dea1', L = langOf(), code = langCode();
   const pre = document.createRange(); pre.setStart(el, 0); pre.setEnd(hit.node, hit.a);
-  const before = pre.toString(), prev = (before.match(/([A-Za-zÄÖÜäöüß]+) $/) || [])[1] || '';
-  const initial = !/\S/.test(before) || /[.!?:—–]\s*["„«]?\s*$/.test(before) || /^[A-Za-zÄÖÜäöüß_]+:\s*$/.test(before.trim() + ' ');
-  const r = deResolve(tab, hit.word, initial, prev), sent = dtSentenceAr(el);
+  const before = pre.toString(), prev = (before.match(L.prevRe) || [])[1] || '';
+  const initial = !/\S/.test(before) || /[.!?:—–]\s*["„«]?\s*$/.test(before) || L.whoRe.test(before.trim() + ' ');
+  const r = L.resolve(tab, hit.word, initial, prev), sent = dtSentenceAr(el);
   /* the word as the cards write it: «die Entschuldigung» with its plural under it, or the tapped form and the card it comes from.
      «Entschuldigung ← die Entschuldigung, die Entschuldigungen» wrapped into three lines that read as the word twice (owner, 10 Dec) */
   const art = s => typeof deArt === 'function' ? deArt(s) : esc(s);
   const parts = r && r.base && r.how !== 'num' && r.how !== 'name' ? r.base.split(/,\s*/) : [], head = parts[0] || '';
-  const bare = head.replace(/^(der|die|das|sich)\s+/, '');
+  const bare = head.replace(L.strip, '');
   let h;
   if (parts.length && (bare === hit.word || bare.toLowerCase() === hit.word.toLowerCase())){
-    h = '<div class="dtap-w" dir="ltr" lang="de"><b>'+art(head)+'</b></div>';
-    if (parts.length > 1) h += '<div class="dtap-from"><span>'+(/^(der|die|das)\s/.test(parts[1]) ? 'الجمع:' : 'وكمان:')+'</span> <span dir="ltr" lang="de">'+art(parts.slice(1).join(', '))+'</span></div>';
+    h = '<div class="dtap-w" dir="ltr" lang="'+code+'"><b>'+art(head)+'</b></div>';
+    if (parts.length > 1) h += '<div class="dtap-from"><span>'+((L.isPlural ? L.isPlural(parts) : /^(der|die|das)\s/.test(parts[1])) ? 'الجمع:' : 'وكمان:')+'</span> <span dir="ltr" lang="'+code+'">'+art(parts.slice(1).join(', '))+'</span></div>';
   } else {
-    h = '<div class="dtap-w" dir="ltr" lang="de"><b>'+esc(hit.word)+'</b></div>';
-    if (parts.length) h += '<div class="dtap-from"><span>'+(r.how === 'compound' ? 'آخرها:' : 'أصلها في الكروت:')+'</span> <span dir="ltr" lang="de">'+art(r.base)+'</span></div>';
+    h = '<div class="dtap-w" dir="ltr" lang="'+code+'"><b>'+esc(hit.word)+'</b></div>';
+    if (parts.length) h += '<div class="dtap-from"><span>'+(r.how === 'compound' ? 'آخرها:' : 'أصلها في الكروت:')+'</span> <span dir="ltr" lang="'+code+'">'+art(r.base)+'</span></div>';
   }
   h += r ? '<div class="dtap-m">'+(typeof fmt === 'function' ? fmt(r.ar) : esc(r.ar))+'</div>'
          : '<div class="dtap-m dtap-none">الكلمة دي لسه مش في كروت الكورس. معنى الجملة كلها تحت.</div>';
-  if (r && (r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.how === 'verb' ? 'الفعل متصرّف (نهايته اتغيرت حسب مين بيعمل الحاجة)' : 'الصفة نهايتها اتغيرت حسب الكلمة اللي بعدها')+'</div>';
+  if (r && (r.how === 'verb' || r.how === 'adj')) h += '<div class="dtap-n">'+(r.note || (r.how === 'verb' ? 'الفعل متصرّف (نهايته اتغيرت حسب مين بيعمل الحاجة)' : 'الصفة نهايتها اتغيرت حسب الكلمة اللي بعدها'))+'</div>';
   if (r && r.card && r.card.lesson) h += '<a class="dtap-l" href="#'+tab+'/'+encodeURIComponent(r.card.lesson)+'">الكلمة في درس «'+esc(r.card.lesson)+'»</a>';
   if (sent) h += '<div class="dtap-s"><span>معنى الجملة:</span> '+(typeof fmt === 'function' ? fmt(sent) : esc(sent))+'</div>';
   const box = document.createElement('div');

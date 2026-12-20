@@ -73,7 +73,7 @@ function termHTML(code, shell, script, label, prOverride){
 let shell = 'bash';
 const lvInfo = l => (LEVEL_TAB[shell] && LEVEL_TAB[shell][l]) || LEVEL_INFO[l];
 const LESSON_TABS = ['start','vue','pydata','web','sec','glossary','real','os','tools','vscode','js','ts','css','react','next','api','data','pyapi','php','flutter','ai','arch','interview','dsa','sweng','apis','cloud','projects','career','english','dotnet','angular','spring','rn','speak','cpp','kotlin','swift','go','symbols','files','net','re'];
-/* the language courses (German now, English later) get their own look, words and practice games: body.lang */
+/* the language courses (German, English) get their own look, words and practice games: body.lang */
 const isLang = s => typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(s);
 function countLabel(n){
   const lesson = LESSON_TABS.includes(shell) || isLang(shell);
@@ -470,7 +470,7 @@ function articleHTML(it){
   const lang = isLang(shell), cat = lang && catOf(c), nth = cat ? cat.items.findIndex(x => x[0] === c) + 1 : 0;
   return '<article class="cmd'+(done?' is-done':'')+'" data-c="'+esc(c)+'">'+
     // a language lesson: «الدرس ٢ من ٦», the German sentence it is named after, the Arabic title, and what it trains
-    '<div class="cmd-h">'+(lang ? '<span class="lnum">الدرس '+AR(nth)+' من '+AR(cat.items.length)+'</span>' : '')+'<span class="name"'+(lang ? ' lang="de"' : '')+'>'+esc(c)+'</span>'+(t?'<span class="title">'+esc(t)+'</span>':'')+(/\bdanger\b/.test(flag||'')?'<span class="tag-danger">خطر: اقرا الشرح قبل ما تنفّذ</span>':'')+osBadge(c)+'</div>'+
+    '<div class="cmd-h">'+(lang ? '<span class="lnum">الدرس '+AR(nth)+' من '+AR(cat.items.length)+'</span>' : '')+'<span class="name"'+(lang ? ' lang="'+langCode()+'"' : '')+'>'+esc(c)+'</span>'+(t?'<span class="title">'+esc(t)+'</span>':'')+(/\bdanger\b/.test(flag||'')?'<span class="tag-danger">خطر: اقرا الشرح قبل ما تنفّذ</span>':'')+osBadge(c)+'</div>'+
     (lang && typeof skillsHTML === 'function' ? skillsHTML(TEACH[shell+'|'+c]) : '')+
     preHTML(typeof PRE !== 'undefined' && PRE[shell+'|'+c])+nameHTML(c)+(d?descHTML(d):'')+teachHTML(c)+deepHTML(c)+useHTML(c)+osNote(c)+
     (ex ? termBlock(ex, c, flag)+exShowHTML(ex) : '')+breakHTML(c, ex)+
@@ -583,7 +583,7 @@ function unitFoot(cat, id){
   // ext: ways to make it your own; a كبير project also says how to put it in your portfolio
   const LV = {'صغير': 1, 'متوسط': 2, 'كبير': 3, 'فكرة': 4}, lang = typeof LANG_TABS !== 'undefined' && LANG_TABS.includes(shell);
   const projs = cat.projects ? cat.projects.slice().sort((a, b) => (LV[a.lvl] || 2) - (LV[b.lvl] || 2)) : [];
-  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد ما تخلص الدروس، دي مهام حقيقية تعملها بالألماني (تكتبها أو تقولها وتسجّلها)، من الصغير للكبير. و«فكرة» مهمة مفتوحة: انت اللي بتقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
+  const pr = cat.projects ? '<div class="projbox"><h4 class="uf-h">مشاريع القسم</h4><p class="uf-p">'+(lang ? 'بعد ما تخلص الدروس، دي مهام حقيقية تعملها '+LANG_INFO[shell].by+' (تكتبها أو تقولها وتسجّلها)، من الصغير للكبير. و«فكرة» مهمة مفتوحة: انت اللي بتقرر تفاصيلها.' : 'بعد ما تخلص الدروس، دي حاجات تبنيها بإيدك من اللي اتعلمته، من الصغير للكبير. و«فكرة» مشروع مفتوح: انت اللي بتقرر تفاصيله.')+'</p><ol class="projlist">'+
     projs.map(p => '<li>'+(p.lvl?'<em class="lv lv'+(LV[p.lvl]||2)+'">'+esc(p.lvl)+'</em>':'')+'<b>'+fmt(p.t)+'</b>'+(p.what?'<span>'+(p.dir?'<b class="plbl">المطلوب:</b> ':'')+fmt(p.what)+'</span>':'')+
       projShowHTML(p)+projStartHTML(p)+
       (p.done?'<span class="pdone"><b>تعرف إنك خلصت لما:</b> '+fmt(p.done)+'</span>':'')+
@@ -600,7 +600,7 @@ function mapTable(cat, items){
     const [c, t] = it, n = cat.items.indexOf(it) + 1, d = store.get('done:'+shell+':'+c)==='1';
     const sk = typeof langSkills === 'function' ? langSkills(TEACH[shell+'|'+c]).map(([k, , l]) => '<span class="sk sk-'+k+'">'+langIcon(k)+l+'</span>').join('') : '';
     return '<li class="lcard'+(d?' is-done':'')+'" data-open="'+esc(c)+'" tabindex="0" role="link"><span class="lc-n">'+(d ? '✓' : AR(n))+'</span>'+
-      '<span class="lc-de" lang="de" dir="ltr">'+esc(c)+'</span><span class="lc-t">'+esc(t || '')+'</span>'+(sk ? '<span class="skills">'+sk+'</span>' : '')+'</li>';
+      '<span class="lc-de" lang="'+langCode()+'" dir="ltr">'+esc(c)+'</span><span class="lc-t">'+esc(t || '')+'</span>'+(sk ? '<span class="skills">'+sk+'</span>' : '')+'</li>';
   }).join('')+'</ol>';
   const out = items.some(it => (CARD[shell+'|'+it[0]] || {}).out);
   let h = '<table class="map"><thead><tr><th>#</th><th>الدرس</th><th>هتتعلم إيه</th>'+(out?'<th>النتيجة العملية</th>':'')+'</tr></thead><tbody>';
@@ -901,7 +901,7 @@ function setShell(s, cmd){
   // a language course reads as a course, not a terminal: its own look (body.lang), words in the search box, and the practice button
   const lang = isLang(s);
   document.body.classList.toggle('lang', lang);
-  $('#q').placeholder = lang ? 'دوّر على كلمة أو درس… مثلًا Familie أو العيلة' : 'دوّر على أمر أو شرح… مثلًا grep أو بورت';
+  $('#q').placeholder = lang ? 'دوّر على كلمة أو درس… مثلًا '+LANG_INFO[s].q : 'دوّر على أمر أو شرح… مثلًا grep أو بورت';
   $('#q').setAttribute('aria-label', lang ? 'بحث في الدروس' : 'بحث في الأوامر');
   $('#prBtn').hidden = !lang;
   $('#quizBtn').hidden = lang;
@@ -1006,7 +1006,7 @@ function fcNext(){
   const st = fcStats(x.key), cross = fc.mode==='weak' || fc.mode==='due', N = AR(fc.pool.length);
   $('#fcMeta').textContent = fc.mode==='exam' ? 'امتحان المستوى '+AR(fc.exam)+' · سؤال '+AR(fc.n+1)+' من '+N : (cross ? tabName(x.tab)+' › ' : '') + x.cat + (st.m ? ' · نسيتها '+AR(st.m)+' مرة' : '');
   $('#fcQ').textContent = x.t || x.c;
-  $('#fcHint').textContent = x.word ? 'قول الكلمة بالألماني بصوت عالي: بأداتها (der أو die أو das) وجمعها لو اسم، وبعدين اكشف واسمعها.'
+  $('#fcHint').textContent = x.word ? 'قول الكلمة '+LANG_INFO[x.tab].by+' بصوت عالي'+langOf(langCode(x.tab)).sayHint+'، وبعدين اكشف واسمعها.'
     : x.tab==='glossary' ? 'إيه المصطلح ده، وبيعمل إيه؟' : 'إيه الأمر اللي بيعمل كده؟ قوله بصوت عالي أو اكتبه في دماغك، وبعدين اكشف.';
   $('#fcAns').hidden = true; $('#fcShow').hidden = false; $('#fcKnow').hidden = $('#fcMiss').hidden = true;
   const keys = 'مسافة تكشف، و 1 عرفتها، و 2 لسه.';
@@ -1021,8 +1021,9 @@ function fcNext(){
 function fcReveal(){
   const x = fc.cur, sum = x.d ? x.d.split(/\n\s*\n/)[0] : '', sol = fc.mode==='exam' && SOL[x.tab+'|'+x.c];
   if (x.word){
-    $('#fcAns').innerHTML = '<div class="fc-word" dir="ltr" lang="de">'+sayBtns(x.word.w, 'm')+' <span class="de-w">'+deArt(x.word.w)+'</span></div>'+
-      (x.word.ex ? '<div class="fc-word-ex" dir="ltr" lang="de">'+sayBtns(x.word.ex, x.word.exV || 'f')+' '+esc(x.word.ex)+'</div>' : '')+'<p class="fc-word-from">من درس «'+esc(x.word.lesson)+'»</p>';
+    const wc = langCode(x.tab);   // the card may come from another tab's review
+    $('#fcAns').innerHTML = '<div class="fc-word" dir="ltr" lang="'+wc+'">'+sayBtns(x.word.w, 'm', wc)+' <span class="de-w">'+deArt(x.word.w, wc)+'</span></div>'+
+      (x.word.ex ? '<div class="fc-word-ex" dir="ltr" lang="'+wc+'">'+sayBtns(x.word.ex, x.word.exV || 'f', wc)+' '+esc(x.word.ex)+'</div>' : '')+'<p class="fc-word-from">من درس «'+esc(x.word.lesson)+'»</p>';
   } else
   $('#fcAns').innerHTML = '<span class="name">'+esc(x.c)+'</span>'+(sum ? '<p>'+fmt(sum)+'</p>' : '')+(x.ex ? withTab(x.tab, () => termBlock(x.ex, x.c, x.flag)) : '')+
     (sol ? '<div class="fc-sol"><b>حل التجربة:</b>'+descHTML(sol.text)+'</div>' : '');

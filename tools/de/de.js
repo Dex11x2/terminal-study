@@ -1,4 +1,5 @@
-// The German course's checks and audio. Reads every German line of the language tabs (the ~~~de, ~~~words,
+// The language courses' checks and audio (German, and English with --lang en). Reads every foreign line of the language tabs
+// (LANG_INFO in js/lang.js says which tabs; the ~~~de / ~~~en, ~~~words,
 // ~~~dictate, ~~~speak, ~~~hear and ~~~read fences in js/tabs/dea1/), the same way js/lang.js reads them on the page.
 // Lines with no sound (the questions and options of ~~~hear, every line of ~~~read) come back with audio: false: lt checks them, audio skips them.
 //   node tools/de/de.js list            every line, its voice and its audio file (and which files are missing)
@@ -12,27 +13,32 @@
 //                                       (--missing: only the clips that have no mp3 yet)
 //   node tools/de/de.js import <src>    imports external audio files (.mp3/.wav/.m4a/.zip) by hash or index into audio/de/
 //                                       (--manifest <export>/de-audio-all.json: the numbers come from that export, e.g. an export --missing)
+//   node tools/de/de.js list --lang en     the same commands for another language: its tabs, audio/en, .cache/en, en-audio-all.*
 // tools/check.js uses collect() so a line without its audio fails `npm run check`.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
-const TABS = ['dea1'];
-const AUDIO = path.join(ROOT, 'audio', 'de'), INDEX = path.join(AUDIO, 'index.json');
+const li = process.argv.indexOf('--lang');
+const CODE = li > 0 ? process.argv.splice(li, 2)[1] : 'de';
+const AUDIO = path.join(ROOT, 'audio', CODE), INDEX = path.join(AUDIO, 'index.json');
 
 // deHash, deLine, deSpeakers and deFile come from js/lang.js itself, so the file names can't drift apart
 const ctx = { console };
-vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js', 'lang.js'), 'utf8') + '\n;this.L = {deHash, deLine, deSpeakers, deFile, deSpeech, deExample};', ctx);
-const { deLine, deSpeakers, deFile, deSpeech, deExample } = ctx.L;
+vm.runInNewContext(['lang.js', 'lang-en.js'].map(f => path.join(ROOT, 'js', f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n') + '\n;this.L = {deHash, deLine, deSpeakers, deFile, deExample, langOf, LANG_INFO};', ctx);
+const { deLine, deSpeakers, deFile, deExample, langOf, LANG_INFO } = ctx.L;
+if (!Object.values(LANG_INFO).some(i => i.code === CODE)) { console.error(`no tab speaks «${CODE}» (LANG_INFO in js/lang.js)`); process.exit(1); }
+const speech = langOf(CODE).speech;
 
 function collect() {
   const lines = [];
-  for (const tab of TABS) {
+  for (const [tab, { code }] of Object.entries(LANG_INFO)) {
+    const from = lines.length;
     const dir = path.join(ROOT, 'js', 'tabs', tab);
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) {
       const src = fs.readFileSync(path.join(dir, f), 'utf8');
       // a fence can close right before the template's backtick («~~~`,»): that line ends it too
-      for (const m of src.matchAll(/^[ \t]*~~~(de|words|dictate|speak|hear)([^\n]*)\n([\s\S]*?)^[ \t]*~~~[ \t]*(?:`.*)?$/gm)) {
-        const kind = m[1], head = m[2].trim(), sp = deSpeakers(head), at = f + ':' + (src.slice(0, m.index).split('\n').length + 1);
+      for (const m of src.matchAll(/^[ \t]*~~~(de|en|words|dictate|speak|hear)([^\n]*)\n([\s\S]*?)^[ \t]*~~~[ \t]*(?:`.*)?$/gm)) {
+        const kind = m[1] === 'en' ? 'de' : m[1], head = m[2].trim(), sp = deSpeakers(head), at = f + ':' + (src.slice(0, m.index).split('\n').length + 1);
         for (const raw of m[3].split('\n')) {
           const l = raw.trim();
           if (!l) continue;
@@ -55,8 +61,8 @@ function collect() {
         }
       }
     }
+    for (const l of lines.slice(from)) { l.code = code; if (l.audio !== false) l.file = deFile(l.text, l.voice, code); }
   }
-  for (const l of lines) if (l.audio !== false) l.file = deFile(l.text, l.voice);
   return lines;
 }
 const unique = lines => {
@@ -123,7 +129,7 @@ function piperFallback(idx) {
   if (!weak.length) return 0;
   const dir = path.join(ROOT, '.cache', 'de', 'fallback');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'jobs.json'), JSON.stringify(weak.map(([f, r]) => ({ text: deSpeech(r.text), voice: r.voice, out: '.cache/de/fallback/' + f }))));
+  fs.writeFileSync(path.join(dir, 'jobs.json'), JSON.stringify(weak.map(([f, r]) => ({ text: speech(r.text), voice: r.voice, out: '.cache/de/fallback/' + f }))));
   console.log(`${weak.length} Chatterbox files under 0.9: trying Piper on them…`);
   const res = JSON.parse(execFileSync('docker', ['run', '--rm', '-v', ROOT + ':/w', '-w', '/w', 'de-tools', 'python', 'tools/de/tts.py', '.cache/de/fallback/jobs.json'],
     { encoding: 'utf8', maxBuffer: 64 << 20, env: { ...process.env, MSYS_NO_PATHCONV: '1' }, stdio: ['ignore', 'pipe', 'ignore'] }));
@@ -147,16 +153,16 @@ const csvCell = v => '"' + String(v ?? '').replace(/[\r\n]+/g, ' ').replace(/"/g
 const flatCell = v => String(v ?? '').replace(/[\r\n\t]+/g, ' ').trim();
 const psQuote = s => String(s).replace(/'/g, "''");
 const refreshOk = idx => { for (const r of Object.values(idx)) r.ok = r.engine === 'external' && !r.heard ? true : norm(r.heard) === norm(r.text); };
-const EXPORT_DIR = path.join(ROOT, '.cache', 'de', 'whatsapp-export');
+const EXPORT_DIR = path.join(ROOT, '.cache', CODE, 'whatsapp-export');
 
-/** Exports all unique sounded German lines to CSV, TSV (.txt), JSON, and ZIP for external TTS generation. */
+/** Exports all unique sounded lines of the language to CSV, TSV (.txt), JSON, and ZIP for external TTS generation. */
 function exportAudioList(all, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const rows = all.map((l, i) => ({
     num: String(i + 1).padStart(4, '0'),
     file: path.basename(l.file),
     voice: l.voice,
-    tts_text: deSpeech(l.text),
+    tts_text: speech(l.text),
     display_text: l.text,
     ar: l.ar || '',
     kind: l.kind,
@@ -165,10 +171,10 @@ function exportAudioList(all, outDir) {
   const cols = ['num', 'file', 'voice', 'tts_text', 'display_text', 'ar', 'kind', 'at'];
   const csv = '\uFEFF' + [cols.join(','), ...rows.map(r => cols.map(k => csvCell(r[k])).join(','))].join('\r\n') + '\r\n';
   const tsv = [cols.join('\t'), ...rows.map(r => cols.map(k => flatCell(r[k])).join('\t'))].join('\n') + '\n';
-  const jsonPath = path.join(outDir, 'de-audio-all.json');
-  const csvPath = path.join(outDir, 'de-audio-all.csv');
-  const txtPath = path.join(outDir, 'de-audio-all.txt');
-  const zipPath = path.join(outDir, 'de-audio-export.zip');
+  const jsonPath = path.join(outDir, CODE + '-audio-all.json');
+  const csvPath = path.join(outDir, CODE + '-audio-all.csv');
+  const txtPath = path.join(outDir, CODE + '-audio-all.txt');
+  const zipPath = path.join(outDir, CODE + '-audio-export.zip');
   fs.writeFileSync(csvPath, csv, 'utf8');
   fs.writeFileSync(txtPath, tsv, 'utf8');
   fs.writeFileSync(jsonPath, JSON.stringify(rows, null, 2) + '\n', 'utf8');
@@ -181,11 +187,11 @@ function exportAudioList(all, outDir) {
     }
   } catch (e) { /* zip optional; CSV and TXT already written */ }
   const m = rows.filter(r => r.voice === 'm').length, f = rows.length - m;
-  console.log(`Exported ${rows.length} unique German audio clips (${m} male m, ${f} female f) to ${outDir}:`);
-  console.log('  - de-audio-all.txt  (TSV plain text, WhatsApp-safe on all devices)');
-  console.log('  - de-audio-all.csv  (UTF-8 BOM Excel CSV)');
-  console.log('  - de-audio-all.json (structured JSON)');
-  if (fs.existsSync(zipPath)) console.log('  - de-audio-export.zip (bundle of CSV + TXT + JSON for WhatsApp)');
+  console.log(`Exported ${rows.length} unique ${CODE} audio clips (${m} male m, ${f} female f) to ${outDir}:`);
+  console.log('  - ' + CODE + '-audio-all.txt  (TSV plain text, WhatsApp-safe on all devices)');
+  console.log('  - ' + CODE + '-audio-all.csv  (UTF-8 BOM Excel CSV)');
+  console.log('  - ' + CODE + '-audio-all.json (structured JSON)');
+  if (fs.existsSync(zipPath)) console.log('  - ' + CODE + '-audio-export.zip (bundle of CSV + TXT + JSON for WhatsApp)');
 }
 
 function walkFiles(dir, acc = []) {
@@ -216,19 +222,19 @@ function toNormalizedMp3(srcPath, dstPath, useLocalFfmpeg) {
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', srcPath, '-ac', '1', '-b:a', '48k', dstPath], { stdio: 'inherit' });
     return;
   }
-  const stage = path.join(ROOT, '.cache', 'de', 'import-conv');
+  const stage = path.join(ROOT, '.cache', CODE, 'import-conv');
   fs.mkdirSync(stage, { recursive: true });
   const tmpIn = path.join(stage, 'in' + path.extname(srcPath).toLowerCase());
   const tmpOut = path.join(stage, 'out.mp3');
   fs.copyFileSync(srcPath, tmpIn);
   execFileSync('docker', ['run', '--rm', '-v', ROOT + ':/w', '-w', '/w', 'de-tools', 'ffmpeg', '-loglevel', 'error', '-y',
-    '-i', '.cache/de/import-conv/' + path.basename(tmpIn), '-ac', '1', '-b:a', '48k', '.cache/de/import-conv/out.mp3'],
+    '-i', `.cache/${CODE}/import-conv/` + path.basename(tmpIn), '-ac', '1', '-b:a', '48k', `.cache/${CODE}/import-conv/out.mp3`],
     { env: { ...process.env, MSYS_NO_PATHCONV: '1' }, stdio: 'inherit' });
   fs.copyFileSync(tmpOut, dstPath);
   fs.rmSync(stage, { recursive: true, force: true });
 }
 
-/** Imports externally generated German audio files from a folder or zip into audio/de/ (or audio/de/slow with --slow). */
+/** Imports recorded audio files from a folder or zip into audio/<code>/ (or audio/<code>/slow with --slow). */
 function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow = false, manifest = null } = {}) {
   if (!srcInput || !fs.existsSync(srcInput)) {
     console.error('Usage: node tools/de/de.js import <folder-or-zip> [--dry-run] [--reencode] [--slow] [--manifest <export>/de-audio-all.json]');
@@ -237,7 +243,7 @@ function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow 
   const exts = new Set(['.mp3', '.wav', '.m4a', '.aac', '.ogg', '.opus', '.flac', '.webm']);
   let scanDir = path.resolve(srcInput), tmpUnzip = null;
   if (fs.statSync(scanDir).isFile() && /\.zip$/i.test(scanDir)) {
-    tmpUnzip = path.join(ROOT, '.cache', 'de', 'import-tmp');
+    tmpUnzip = path.join(ROOT, '.cache', CODE, 'import-tmp');
     fs.rmSync(tmpUnzip, { recursive: true, force: true });
     fs.mkdirSync(tmpUnzip, { recursive: true });
     if (process.platform === 'win32') {
@@ -250,7 +256,7 @@ function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow 
   try {
     // a file named by its number («0003.mp3») is the number in the export it was recorded from: a partial export
     // (export --missing) numbers from 1 again, so its import must name that export's json, or 0003 lands on the full list's line 3
-    const manifestPath = manifest ? path.resolve(manifest) : path.join(EXPORT_DIR, 'de-audio-all.json');
+    const manifestPath = manifest ? path.resolve(manifest) : path.join(EXPORT_DIR, CODE + '-audio-all.json');
     if (manifest && !fs.existsSync(manifestPath)) { console.error('No manifest at ' + manifestPath); process.exit(1); }
     const byHash = new Map(), byNum = new Map();
     for (const l of all) byHash.set(path.basename(l.file, '.mp3').toLowerCase(), l);
@@ -292,7 +298,7 @@ function importAudioDir(all, srcInput, { dryRun = false, reencode = false, slow 
       }
     }
     fs.writeFileSync(INDEX, JSON.stringify(Object.fromEntries(Object.entries(idx).sort()), null, 1) + '\n');
-    console.log(`Imported ${matched.size} files into ${path.relative(ROOT, outDir)} and updated audio/de/index.json.`);
+    console.log(`Imported ${matched.size} files into ${path.relative(ROOT, outDir)} and updated audio/${CODE}/index.json.`);
   } finally {
     if (tmpUnzip) fs.rmSync(tmpUnzip, { recursive: true, force: true });
   }
@@ -304,7 +310,9 @@ module.exports = { collect, sounded };
 
 if (require.main === module) {
   const cmd = process.argv[2] || 'list';
-  const every = collect(), lines = every.filter(l => l.audio !== false), all = unique(lines);
+  // the generated voices were tuned for German; every course since then is the owner's recordings only
+  if (CODE !== 'de' && ['audio', 'cb', 'fallback'].includes(cmd)) { console.error(`«${cmd}» makes German voices. ${CODE}: export --missing, record, split, import.`); process.exit(1); }
+  const every = collect().filter(l => l.code === CODE), lines = every.filter(l => l.audio !== false), all = unique(lines);
   if (cmd === 'list') {
     for (const l of all) console.log((fs.existsSync(path.join(ROOT, l.file)) ? '  ' : '✗ ') + l.voice + ' ' + path.basename(l.file) + '  ' + l.text);
     console.log(`${lines.length} lines, ${all.length} audio files, ${all.filter(l => !fs.existsSync(path.join(ROOT, l.file))).length} missing`);
@@ -318,7 +326,7 @@ if (require.main === module) {
     if (todo.length) {
       const jobs = path.join(ROOT, '.cache', 'de', 'tts-jobs.json');
       fs.mkdirSync(path.dirname(jobs), { recursive: true });
-      fs.writeFileSync(jobs, JSON.stringify(todo.map(l => ({ text: deSpeech(l.text), voice: l.voice, out: l.file }))));
+      fs.writeFileSync(jobs, JSON.stringify(todo.map(l => ({ text: speech(l.text), voice: l.voice, out: l.file }))));
       console.log(`making ${todo.length} files…`);
       // --cb: Chatterbox on the GPU (the course voice since 25 Nov), else Piper
       const cb = process.argv.includes('--cb');
@@ -354,7 +362,7 @@ if (require.main === module) {
       // «lt 04.js» checks one file's lines only (a new unit), the whole course takes about 12 minutes
       const only = process.argv[3], texts = [...new Map(every.filter(l => !only || l.at.startsWith(only + ':')).map(l => [l.text, l])).values()];
       for (const l of texts) {
-        const body = new URLSearchParams({ text: l.text, language: 'de-DE' });
+        const body = new URLSearchParams({ text: l.text, language: CODE === 'de' ? 'de-DE' : 'en-GB' });
         const r = await (await fetch('http://127.0.0.1:8010/v2/check', { method: 'POST', body })).json();
         for (const m of r.matches) { n++; console.log(`${l.at}  «${l.text}»\n    ${m.rule.id}: ${m.message}  -> ${m.replacements.slice(0, 3).map(x => x.value).join(' / ')}`); }
       }
@@ -381,7 +389,7 @@ if (require.main === module) {
         fs.appendFileSync(logF.replace(/\.jsonl$/, '.archive.jsonl'), rows.filter(taken).map(r => JSON.stringify(r) + '\n').join(''));
         fs.writeFileSync(logF, rows.filter(r => !taken(r)).map(r => JSON.stringify(r) + '\n').join(''));
       }
-      fs.writeFileSync(jobsF, JSON.stringify(todo.map(l => ({ text: deSpeech(l.text), voice: l.voice, out: l.file }))));
+      fs.writeFileSync(jobsF, JSON.stringify(todo.map(l => ({ text: speech(l.text), voice: l.voice, out: l.file }))));
       const env = { ...process.env, MSYS_NO_PATHCONV: '1' };
       try { execFileSync('docker', ['rm', '-f', 'de-cb-run'], { env, stdio: 'ignore' }); } catch (e) { /* not there */ }
       execFileSync('docker', ['run', '-d', '--name', 'de-cb-run', '--restart', 'on-failure:40', '--gpus', 'all', ...CB_KEEP, '-v', ROOT + ':/w', '-w', '/w', 'de-cb',
