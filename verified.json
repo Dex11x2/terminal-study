@@ -8640,9 +8640,9 @@
   "on": "docker ubuntu-24.04 sshd container"
  },
  "git|.gitattributes": {
-  "hash": "66cc3a1d3eb9",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04"
+  "hash": "19e62963a127",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash) + ubuntu:24.04; safe.directory on ubuntu only; docs: safe.directory prefix, gh pr checkout, Actions snippets"
  },
  "git|.gitignore": {
   "hash": "d3feab9c73f7",
@@ -8665,9 +8665,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: VS Code merge editor, GitHub buttons"
  },
  "git|Closes #12": {
-  "hash": "7ddca861ce92",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56); docs: gh issue, closing keywords"
+  "hash": "72703ee4b73b",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash) + ubuntu:24.04; safe.directory on ubuntu only; docs: safe.directory prefix, gh pr checkout, Actions snippets"
  },
  "git|Conventional Commits": {
   "hash": "300d859089c0",
@@ -8755,9 +8755,9 @@
   "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|fork و upstream": {
-  "hash": "0fbe84d2f32a",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local repos; docs: gh repo fork"
+  "hash": "8a54cae5bd35",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash) + ubuntu:24.04; safe.directory on ubuntu only; docs: safe.directory prefix, gh pr checkout, Actions snippets"
  },
  "git|fork ولا template، و InnerSource": {
   "hash": "7d6cef5374c3",
@@ -8910,9 +8910,9 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git diff --quiet": {
-  "hash": "20e5b4a42067",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + pwsh 7 + ps 5.1"
+  "hash": "a105267ed53e",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash) + ubuntu:24.04; safe.directory on ubuntu only; docs: safe.directory prefix, gh pr checkout, Actions snippets"
  },
  "git|git diff --word-diff و -w و --color-moved": {
   "hash": "abc1f1766946",
@@ -9255,9 +9255,9 @@
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|safe.directory": {
-  "hash": "ef7f510da826",
-  "date": "2026-10-06",
-  "on": "ubuntu-24.04 (Git 2.43); docs: Windows variant"
+  "hash": "eb964462e269",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash) + ubuntu:24.04; safe.directory on ubuntu only; docs: safe.directory prefix, gh pr checkout, Actions snippets"
  },
  "git|shallow clone و sparse-checkout": {
   "hash": "b55e8bba02b7",
@@ -9270,9 +9270,9 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|submodule و lfs": {
-  "hash": "4a2fd46658c5",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56), git-lfs 3.8"
+  "hash": "ec2376a8d150",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash) + ubuntu:24.04; safe.directory on ubuntu only; docs: safe.directory prefix, gh pr checkout, Actions snippets"
  },
  "git|trunk-based ولا git flow": {
   "hash": "94cfe5374794",
