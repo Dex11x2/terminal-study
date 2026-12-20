@@ -8830,9 +8830,9 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git alias": {
-  "hash": "055910d0d873",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) via -c + pwsh 7 + ubuntu-24.04; docs: --global write"
+  "hash": "e7f545d476a7",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git archive و export-ignore و export-subst": {
   "hash": "db0a9de17b0e",
@@ -8840,9 +8840,9 @@
   "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|git bisect": {
-  "hash": "db47199e24b1",
-  "date": "2026-11-03",
-  "on": "docs: cross-link to diag case only"
+  "hash": "44ef8162372c",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git branch -vv و --sort و -m": {
   "hash": "8815bad48d82",
@@ -8865,9 +8865,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git clean": {
-  "hash": "c030d060de0b",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04 + pwsh 7"
+  "hash": "617a7038cad8",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git clone --branch و --single-branch و --mirror": {
   "hash": "8bf60d8e3c2c",
@@ -8875,9 +8875,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git commit --amend": {
-  "hash": "c30553726087",
-  "date": "2026-11-03",
-  "on": "docs: cross-link to the new git/09 cases only"
+  "hash": "8b70b4ac0cec",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git commit --fixup و rebase --autosquash": {
   "hash": "c6c888d22d14",
@@ -8995,9 +8995,9 @@
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
  "git|git log -S / blame": {
-  "hash": "28987bf431de",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "43f2b5280bf4",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git maintenance و backfill و sparse-checkout add": {
   "hash": "eb456cc08905",
@@ -9070,9 +9070,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: VS Code merge editor, GitHub buttons"
  },
  "git|git rebase": {
-  "hash": "714843fe2f9c",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote"
+  "hash": "2a4b82405ca1",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git rebase --onto": {
   "hash": "cce02d171409",
@@ -9090,9 +9090,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git reflog": {
-  "hash": "97c76e528411",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + pwsh 7 + ps 5.1"
+  "hash": "a762d6ccf466",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git reflog show و expire و fsck --lost-found": {
   "hash": "952afefe8785",
@@ -9115,14 +9115,14 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git reset": {
-  "hash": "631a4fa41cc5",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + cmd caret"
+  "hash": "1e65011ebdc0",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git restore": {
-  "hash": "96688e8db10a",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "56159cb03c11",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git restore -p و reset -p": {
   "hash": "1e85035a8e8f",
@@ -9130,9 +9130,9 @@
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git revert": {
-  "hash": "ec2e0d964a31",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote"
+  "hash": "2e4b7495d2e0",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git shortlog و .mailmap": {
   "hash": "aff5ed6b012d",
@@ -9190,14 +9190,14 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git tag / cherry-pick": {
-  "hash": "6ee72d79d3c4",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) local bare remote"
+  "hash": "9f67f1686e95",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git worktree": {
-  "hash": "e2ec9d4d671b",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + cmd"
+  "hash": "3efbfcef0aa6",
+  "date": "2026-12-20",
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git worktree move و lock و node_modules": {
   "hash": "7abc6f630219",
