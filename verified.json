@@ -8649,6 +8649,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + ps 5.1"
  },
+ "git|2FA و passkeys و tokens": {
+  "hash": "496e4dd7a68f",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
  "git|A..B و A...B و merge-base": {
   "hash": "defb1c8b5062",
   "date": "2026-12-19",
@@ -8669,6 +8674,31 @@
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
  },
+ "git|Copilot و Codespaces و github.dev": {
+  "hash": "62358c5995bf",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
+ "git|GIT_DIR و GIT_WORK_TREE و GIT_INDEX_FILE": {
+  "hash": "5308fd07b03f",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
+ "git|GIT_TRACE و GIT_SSH_COMMAND": {
+  "hash": "091f6a803a00",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
+ "git|GitHub Flavored Markdown": {
+  "hash": "a093dc50d44d",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
+ "git|GitHub Pages و custom domain": {
+  "hash": "94b753d0ef91",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
  "git|HEAD~2 و @{u} و commit:file": {
   "hash": "e2bddae046b3",
   "date": "2026-12-19",
@@ -8684,10 +8714,20 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: VS Code merge editor, GitHub buttons"
  },
+ "git|README و CONTRIBUTING و .github": {
+  "hash": "68c5893e7141",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
  "git|branch protection و CODEOWNERS": {
   "hash": "aed230afafc2",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
+ },
+ "git|centralized workflow و رقم البناء": {
+  "hash": "77f24e9e06ff",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|color.ui و core.pager و core.whitespace و help.autoCorrect": {
   "hash": "3d3945ad247f",
@@ -8718,6 +8758,11 @@
   "hash": "0fbe84d2f32a",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local repos; docs: gh repo fork"
+ },
+ "git|fork ولا template، و InnerSource": {
+  "hash": "7d6cef5374c3",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|gh api و --json و --jq": {
   "hash": "0a586745e85a",
@@ -8889,10 +8934,20 @@
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
+ "git|git gc و repack و verify-pack": {
+  "hash": "ed76aecef992",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
  "git|git grep": {
   "hash": "f311a21f8a97",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git hash-object و write-tree و commit-tree": {
+  "hash": "1234bc713b5b",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|git help -a و -g": {
   "hash": "c0f15a73eef0",
@@ -8908,6 +8963,11 @@
   "hash": "00d668643c45",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
+ },
+ "git|git init --bare --shared و git daemon": {
+  "hash": "d0641d6e13f6",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|git init / clone": {
   "hash": "145a518cee16",
@@ -8938,6 +8998,11 @@
   "hash": "28987bf431de",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56)"
+ },
+ "git|git maintenance و backfill و sparse-checkout add": {
+  "hash": "eb456cc08905",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|git merge": {
   "hash": "c139f6e32de2",
@@ -9094,6 +9159,21 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56)"
  },
+ "git|git submodule sync و deinit و إعدادات .gitmodules": {
+  "hash": "08640b9d4e28",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
+ "git|git submodule update --remote و push --recurse-submodules": {
+  "hash": "f08cbdc845de",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
+ "git|git submodule update و foreach و status": {
+  "hash": "ace2cbf4def8",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
  "git|git switch --detach و --track و -C": {
   "hash": "f256a8ebc7ab",
   "date": "2026-12-20",
@@ -9144,6 +9224,16 @@
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
  },
+ "git|issues و labels و Projects": {
+  "hash": "ce8538888091",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
+ "git|local و centralized و distributed": {
+  "hash": "b1f1645434f2",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
+ },
  "git|ours و theirs في rebase": {
   "hash": "932555dfa5c2",
   "date": "2026-10-06",
@@ -9158,6 +9248,11 @@
   "hash": "325fd54dab41",
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+ },
+ "git|roles و teams و rulesets": {
+  "hash": "4e25e612a284",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|safe.directory": {
   "hash": "ef7f510da826",
@@ -9183,6 +9278,16 @@
   "hash": "94cfe5374794",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
+ },
+ "git|update و post-receive و push --push-option": {
+  "hash": "e502b8c73cd2",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+ },
+ "git|webhooks و REST API": {
+  "hash": "36734c4cda90",
+  "date": "2026-12-20",
+  "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|أداة من GitHub Releases بـ checksum": {
   "hash": "8bd3cb464482",
@@ -9273,6 +9378,11 @@
   "hash": "813e9ccb1874",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04 (Git 2.43)"
+ },
+ "git|ملف كبير في التاريخ: تلاقيه وتشيله": {
+  "hash": "a050b7a52baf",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|ورا ولا قدام الـ remote؟": {
   "hash": "35f03888ac22",
