@@ -9265,7 +9265,7 @@
   "on": "Windows 11 (Git Bash) + ubuntu:24.04 (sshd, actionlint); docs: GitHub protection, rulesets, CODEOWNERS, Actions events"
  },
  "git|ssh key لـ GitHub": {
-  "hash": "ea90d19d70dc",
+  "hash": "f5bb551585e7",
   "date": "2026-12-20",
   "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },

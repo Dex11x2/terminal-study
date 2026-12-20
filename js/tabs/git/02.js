@@ -2140,12 +2140,16 @@ $ ssh-keygen -y -P "" -f id_lab > /dev/null && echo "open: no passphrase"
 open: no passphrase
 ~~~
 
-زوّد الباسورد بـ [[-p]] (هيسألك على القديم والجديد):
+زوّد الباسورد بـ [[-p]]. بيطلب الجديد مرتين، واللي بتكتبه مبيظهرش على الشاشة:
 
 ~~~text ssh-keygen -p -f id_lab
 Key has comment 'ahmed@example.com'
+Enter new passphrase (empty for no passphrase): 
+Enter same passphrase again: 
 Your identification has been saved with the new passphrase.
 ~~~
+
+(لو المفتاح عليه باسورد أصلًا، أول سؤال بيبقى [[Enter old passphrase:]]. غياب السؤال ده لوحده دليل إنه كان مكشوف.)
 
 واتأكد:
 
@@ -2153,7 +2157,7 @@ Your identification has been saved with the new passphrase.
 Load key "id_lab": incorrect passphrase supplied to decrypt private key
 ~~~
 
-**على GitHub مفيش حاجة تتغيّر.** الباسورد بيقفل الملف اللي على جهازك بس، والمفتاح جواه هو هو. قارن البصمة قبل وبعد:
+**على GitHub مفيش حاجة تتغيّر.** الباسورد بيقفل الملف اللي على جهازك بس، والمفتاح جواه هو هو. قارن البصمة قبل وبعد (ده مفتاح تجربة جديد، فبصمته غير بتاعة التمرين الأول):
 
 ~~~text ssh-keygen -lf id_lab     (قبل وبعد: نفس السطر)
 256 SHA256:EmYFszPuanC3A2tsbUI4sTIWIzYUfJPp7hLCip3b09w ahmed@example.com (ED25519)
