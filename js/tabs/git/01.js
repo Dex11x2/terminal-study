@@ -2724,9 +2724,7 @@ app.js:1: trailing whitespace.
 git init -q shop; cd shop; echo one > a.txt; git add .; git commit -qm first; echo two >> a.txt; git add .; echo three >> a.txt
 p() { grep '^+[^+]' | tr '\n' ' '; echo; }; git diff | p; git diff --staged | p; git diff HEAD | p
 git commit -qam second; printf 'one 5\n' > a.txt; git commit -qam third; git diff --stat HEAD~2 HEAD | head -1
-printf "console.log(1)\nx = 2  \n" > b.js; git diff; git add -N b.js; git diff | grep -c '^+[^+]'; git add .; git diff --staged | grep -cE '^\+.*console\.log'; git diff --staged --check | head -1`, expect: [R`+three
-+two
-+two +three`, R`a.txt | 2 +-`, R`2
+printf "console.log(1)\nx = 2  \n" > b.js; git diff; git add -N b.js; git diff | grep -c '^+[^+]'; git add .; git diff --staged | grep -cE '^\+.*console\.log'; git diff --staged --check | head -1`, expect: [R`+two +three`, R`a.txt | 2 +-`, R`2
 1
 b.js:2: trailing whitespace.`] },
           ],

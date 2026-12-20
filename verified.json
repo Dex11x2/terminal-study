@@ -8645,9 +8645,9 @@
   "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04"
  },
  "git|.gitignore": {
-  "hash": "1394a834b5c0",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + ps 5.1"
+  "hash": "d3feab9c73f7",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|2FA و passkeys و tokens": {
   "hash": "496e4dd7a68f",
@@ -8825,9 +8825,9 @@
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git add / commit": {
-  "hash": "a15972554315",
-  "date": "2026-11-03",
-  "on": "docs: cross-link to the new git/09 cases only"
+  "hash": "62ac044fd4cb",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git alias": {
   "hash": "055910d0d873",
@@ -8890,9 +8890,9 @@
   "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|git config": {
-  "hash": "18be5c885584",
-  "date": "2026-11-03",
-  "on": "docs: cross-link to the new git/09 cases only"
+  "hash": "526106a890a7",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git config --show-scope و --file و include.path": {
   "hash": "795b15e3d856",
@@ -8905,9 +8905,9 @@
   "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|git diff": {
-  "hash": "e69e62a9844b",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "19f61ece2b0e",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git diff --quiet": {
   "hash": "20e5b4a42067",
@@ -8970,14 +8970,14 @@
   "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|git init / clone": {
-  "hash": "145a518cee16",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04; docs: SSH clone"
+  "hash": "017e3096edd3",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git log": {
-  "hash": "0e53382006c0",
-  "date": "2026-11-03",
-  "on": "Git Bash 2.56 on Windows + ubuntu:24.04 Docker (local bare repos); gh commands from docs"
+  "hash": "18103c00aff2",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git log --since --author --grep": {
   "hash": "e1be21a0bbd8",
@@ -9155,9 +9155,9 @@
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git status": {
-  "hash": "7b3a2a907a01",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56)"
+  "hash": "3014d3e93128",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|git submodule sync و deinit و إعدادات .gitmodules": {
   "hash": "08640b9d4e28",
@@ -9375,9 +9375,9 @@
   "on": "git 2.56.0.windows.3 — release.sh اتبنى واتشغّل بالكامل في ريبو تجريبي: الأربع حالات رفض، والمعاينة، والإصدار، والتراجع"
  },
  "git|مقدمة Git و GitHub": {
-  "hash": "813e9ccb1874",
-  "date": "2026-10-06",
-  "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04 (Git 2.43)"
+  "hash": "bd9e7a574521",
+  "date": "2026-12-20",
+  "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|ملف كبير في التاريخ: تلاقيه وتشيله": {
   "hash": "a050b7a52baf",
