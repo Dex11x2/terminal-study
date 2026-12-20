@@ -77,6 +77,8 @@
 
 **الوحدة ٢ ✓ (٢٠ ديسمبر): «الـ commit بالحتة، والشغل اللي بيتنقل كملف»** (`js/tabs/git/12.js`): ٨ دروس، و ٤٠ تمرين، و ٦ مشاريع بحلولها (no-debug، backup-work، staged-test، pack/unpack، patchbox.py بـ ٩ اختبارات، wip). المنهج ٣٥٣ ← ٤٣٠ من ١٠٠١. كل الأوامر اتشغّلت على Git 2.56 (ويندوز) و 2.43 (أوبنتو)، والفروق مكتوبة جوه الدروس. ملاحظة للوحدات الجاية: أي ناتج `@@` لازم يتقرا في سياقه قبل النشر (واحد كان متسجّل بعد ما الملف اتمسح، فكان بيوري حاجة غلط).
 
+**الوحدة ٣ ✓ (٢٠ ديسمبر): «إعادة كتابة التاريخ من غير خوف»** (`js/tabs/git/13.js`): ١٠ دروس، و ٥٠ تمرين، و ٦ مشاريع بحلولها (safe-rebase، و hook الـ pre-push، و each-commit، و autofix، و tidy.py بـ ١٠ اختبارات، و backport). المنهج ٤٣٠ ← ٤٨٠. كل الأوامر على Git 2.56 (ويندوز) و 2.43 (أوبنتو). اتكشف وهو بيتكتب واتكتب جوه الدروس: `--update-refs` بيحرّك الـ branch اللي عملته نسخة احتياطية (استخدم tag أو `refs/backup/`)، و `git notes merge origin` بيدمج فرع main بدل الملاحظات، و `--autosquash` من غير `-i` ساكت على 2.43، و `git status` نضيف مع إن object ناقص.
+
 - **المعمل:** ريبو `shop` بهاشات ثابتة (السكربت `make.sh` جوه أول درس). أي وحدة جاية محتاجة تاريخ جاهز تبدأ منه.
 - **القياس:** بند الـ flag بيتحسب لو ليه عنوان أو صف جدول أو اسم درس. اللي متشرح في جملة يتربط بـ `tools/syllabus-at.js` بقسمه، وصيغ gitrevisions و Pro Git كلها بالربط.
 - **اتكشف وهو بيتكتب:** كود فيه عربي جوه `[[ ]]` بيتقلب في العرض (`:/text` مش `:/نص`)، فأي placeholder جوه كود يبقى إنجليزي.
@@ -85,7 +87,7 @@
 **الباقي بالترتيب** (كل واحدة وحدة لوحدها، بنفس الطريقة):
 
 - [x] ٢. الـ commit بالحتة: `add -p` و `apply --cached` و `format-patch`/`am` و `stash --keep-index/--staged` و `bundle`.
-- [ ] ٣. إعادة كتابة التاريخ: `rebase -i` و autosquash و `--onto` و `--update-refs` و `git history` و تقسيم commit و `range-diff`.
+- [x] ٣. إعادة كتابة التاريخ: `rebase -i` و autosquash و `--onto` و `--update-refs` و `git history` و تقسيم commit و `range-diff`.
 - [ ] ٤. الدمج المتقدم: الـ strategies و `conflictStyle` و `mergetool` و `merge-tree` و `log --merge` و `checkout --conflict`.
 - [ ] ٥. إدارة الـ branches والـ remotes والـ tags والـ refspecs، و `worktree` مع مشروع Node (حالة «فروع متوازية» في ٤د).
 - [ ] ٦. الإعدادات والـ attributes، والتوقيع والـ credentials.

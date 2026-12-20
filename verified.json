@@ -8724,6 +8724,11 @@
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
+ "git|git cherry-pick -x و -n و A..B": {
+  "hash": "c4c75f3dfdd3",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+ },
  "git|git clean": {
   "hash": "c030d060de0b",
   "date": "2026-10-06",
@@ -8733,6 +8738,11 @@
   "hash": "c30553726087",
   "date": "2026-11-03",
   "on": "docs: cross-link to the new git/09 cases only"
+ },
+ "git|git commit --fixup و rebase --autosquash": {
+  "hash": "c6c888d22d14",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git config": {
   "hash": "18be5c885584",
@@ -8773,6 +8783,11 @@
   "hash": "c0f15a73eef0",
   "date": "2026-10-28",
   "on": "git 2.56.0.windows.3 على ويندوز 11، في ريبو تجريبي في scratchpad"
+ },
+ "git|git history": {
+  "hash": "ac2e933f3a44",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git hooks": {
   "hash": "00d668643c45",
@@ -8819,20 +8834,50 @@
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
+ "git|git notes و git replace": {
+  "hash": "4cb36821b3e1",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+ },
  "git|git pull --rebase": {
   "hash": "43ede58131ce",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local bare remote; docs: --global writes"
+ },
+ "git|git range-diff": {
+  "hash": "8a123885800f",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git rebase": {
   "hash": "714843fe2f9c",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local bare remote"
  },
+ "git|git rebase --onto": {
+  "hash": "cce02d171409",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+ },
+ "git|git rebase --update-refs": {
+  "hash": "5760e92744d5",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+ },
+ "git|git rebase -i: رتّب واحذف وقسّم": {
+  "hash": "0864fd3ad9a9",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+ },
  "git|git reflog": {
   "hash": "97c76e528411",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + pwsh 7 + ps 5.1"
+ },
+ "git|git reflog show و expire و fsck --lost-found": {
+  "hash": "952afefe8785",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|git remote / push / pull": {
   "hash": "245c847276c3",
@@ -8923,6 +8968,11 @@
   "hash": "d72d2cc2d521",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + pwsh 7"
+ },
+ "git|reset ولا checkout ولا restore": {
+  "hash": "325fd54dab41",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
  "git|safe.directory": {
   "hash": "ef7f510da826",
