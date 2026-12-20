@@ -15,7 +15,7 @@ for (const f of files) { try { vm.runInContext(fs.readFileSync(path.join(root, f
 const CI = vm.runInContext('typeof CI !== "undefined" ? CI : {}', ctx);
 
 const here = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'ubuntu';
-const args = process.argv.slice(2), onlyTab = args.find(a => !a.startsWith('--'));
+const args = process.argv.slice(2), [onlyTab, onlyCmd] = args.filter(a => !a.startsWith('--'));
 const all = Object.entries(CI).flatMap(([id, list]) => (Array.isArray(list) ? list : [list]).map((c, i) => ({ id, i, ...c })));
 
 if (args.includes('--list')) {
@@ -38,7 +38,7 @@ const SH = {
   python: ['.py', f => [here === 'windows' ? 'python' : 'python3', [f]]],
 };
 
-const mine = all.filter(c => (c.os || []).includes(here) && (!onlyTab || c.id.startsWith(onlyTab + '|')));
+const mine = all.filter(c => (c.os || []).includes(here) && (!onlyTab || c.id.startsWith(onlyTab + '|')) && (!onlyCmd || c.id.includes(onlyCmd)));
 let fail = 0;
 for (const c of mine) {
   const name = c.id.replace('|', ' › ') + (c.i ? ' #' + (c.i + 1) : '');

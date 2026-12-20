@@ -1176,6 +1176,18 @@ git push --no-verify origin main           # بيتخطى pre-push
 git -c core.hooksPath=/dev/null commit -m "x"   # بيلغي كل الـ hooks لأمر واحد
 ~~~
 
+والعكس موجود: [[git commit --verify]] يعني «شغّل الـ hooks». ده الافتراضي، فمش هتحتاجه غير لما الأمر جواه [[--no-verify]] مخفية. مثلًا عندك [[git config alias.wip 'commit --no-verify']] للحفظ السريع، وعايز المرة دي الفحص يشتغل:
+
+~~~text
+$ git wip -am "wip: one"
+[main 06d0a3f] wip: one
+$ git wip --verify -am "wip: two"
+pre-commit: checked
+[main 2a72837] wip: two
+~~~
+
+آخر واحدة مكتوبة من الاتنين هي اللي بتكسب. ونفس القاعدة في أغلب خيارات git اللي ليها [[--no-]].
+
 في المعمل التالت عدّى برسالة [[bad msg 2]] مع إن [[commit-msg]] بيرفضها. يعني: **الـ hook بيساعد اللي عايز يلتزم، مبيمنعش اللي عايز يتخطى**. اللي بيمنع فعلًا على السيرفر: [[pre-receive]] على ريبو بتاعك، أو branch protection و CI على GitHub (درسين «branch protection و CODEOWNERS» و «git و GitHub Actions»).
 
 ---

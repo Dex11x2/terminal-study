@@ -1291,7 +1291,7 @@ Submodule path 'libs/ui': checked out 'dc53aee3fa73dba6851d9d2549519cf2b3af30e0'
 - الـ CI لازم ينزّل المكتبات: [[submodules: recursive]] في [[actions/checkout]].`,
           deep: {
             why: R`الموقع بيشتغل بنسخة معيّنة من المكتبة، مش «آخر حاجة». لو سارة كسرت حاجة النهارده، موقع أحمد مش هيتأثر لحد ما هو يقرر ينقل المؤشر. الثمن إن فيه رقم لازم يتنقل ويتحدّث عند كل واحد.`,
-            how: R`كل submodule ريبو كامل بمخزن في [[.git/modules/NAME]]، والمشروع حاطط في الـ tree صف نوعه [[160000]] فيه hash الـ commit. [[submodule update]] بيقرا الرقم من الـ **index** بتاع المشروع، ويعمل [[fetch]] لو مش موجود، وبعدين [[checkout]] ليه. عشان كده بيطلع detached: ده رقم مش فرع.`,
+            how: R`كل submodule ريبو كامل بمخزن في [[.git/modules/NAME]]، والمشروع حاطط في الـ tree صف نوعه [[160000]] فيه hash الـ commit. [[submodule update]] بيقرا الرقم من الـ **index** بتاع المشروع، ويعمل [[fetch]] لو مش موجود، وبعدين [[checkout]] ليه. عشان كده بيطلع detached: ده رقم مش فرع، ومفيش اسم يتحرك لما تعمل commit هناك.`,
             when: R`الأوامر دي كل يوم لأي حد في مشروع فيه submodules، حتى لو عمره ما هيعدّل المكتبة. [[foreach]] لما يبقوا أكتر من اتنين. ولو انت بتختار من الأول، قارن بالبدائل في آخر درس submodules.`,
             mistakes: R`**[[git add .]] بعد pull من غير update:** بيرجّع المكتبة لورا في صمت.
 
@@ -2479,11 +2479,11 @@ fatal: update_ref failed for ref 'refs/heads/main': cannot lock ref 'refs/heads/
 | الأمر | بيعمل إيه |
 |---|---|
 | [[git update-ref REF NEW OLD]] | يحرّك الـ ref لو قيمته القديمة هي OLD |
-| [[git update-ref -d]] | يمسح ref |
+| [[git update-ref -d]] | يمسح الـ ref نفسه. الـ commits بتفضل لحد الـ [[gc]] |
 | [[git update-ref --stdin]] | كذا تغيير مرة واحدة: كلهم ينجحوا أو ولا واحد |
 | [[git symbolic-ref HEAD]] | HEAD بيشاور على أنهي فرع |
 | [[git symbolic-ref HEAD refs/heads/NAME]] | غيّر ده، من غير ما تلمس ملف |
-| [[git symbolic-ref --short]] | الاسم القصير |
+| [[git symbolic-ref --short]] | الاسم القصير: [[main]] بدل [[refs/heads/main]] |
 
 ~~~text git symbolic-ref HEAD refs/heads/empty ثم git status ثم git log
 On branch empty
@@ -2517,8 +2517,8 @@ run.sh
 | الأمر | بيطبع إيه |
 |---|---|
 | [[git ls-tree -r]] | ادخل المجلدات كلها |
-| [[git ls-tree --name-only]] | المسارات بس |
-| [[git ls-tree -l]] | ومعاهم الحجم |
+| [[git ls-tree --name-only]] | المسارات بس، سطر لكل ملف، من غير الصلاحيات والـ hash |
+| [[git ls-tree -l]] | يزوّد عمود الحجم بالبايت لكل ملف |
 | [[git show-ref]] | كل الـ refs والـ hash بتاع كل واحد |
 | [[git rev-list --all]] | hash كل commit يوصله أي ref |
 | [[git rev-list --reverse]] | من القديم للجديد |

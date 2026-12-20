@@ -2484,6 +2484,58 @@ Use (m)odified or (d)eleted file, or (a)bort?
 
 في PowerShell 7 علامات التنصيص المفردة اللي فوق بتشتغل زي ما هي. في **PowerShell 5.1** العلامات المزدوجة اللي جوه بتتشال، وجرّبتها: اللي اتحفظ في الـ config كان [[$LOCAL $BASE]] من غير [["]]. هتشتغل لحد أول ملف في اسمه مسافة. اكتب الأمر ده من Git Bash، أو عدّل الملف بإيدك: [[git config --global --edit]].
 
+## ٨. [[git difftool]]: نفس البرنامج، بس للفرجة
+
+[[mergetool]] للملفات الواقفة في merge. لو عايز **تشوف فرق** في نفس البرنامج، من غير تعارض ومن غير ما git يكتب حاجة، الأمر هو [[git difftool]]. بياخد نفس اللي [[git diff]] بياخده: من غير حاجة، أو [[HEAD]]، أو commitين، أو مسار.
+
+~~~bash
+git difftool --tool-help                          # البرامج اللي git يعرفها، واللي متسطّب منها فوق
+git config --global diff.tool vscode              # البرنامج العادي
+git config --global difftool.vscode.cmd 'code --wait --diff "$LOCAL" "$REMOTE"'
+git config --global difftool.prompt false         # من غير «دوس Enter» قبل كل ملف
+git difftool HEAD~1 HEAD -- src/price.js          # ملف واحد بين commitين
+~~~
+
+([[vscode]] بقى جاهز لوحده في النسخ الجديدة: في Git 2.56 على ويندوز ظهر في [[--tool-help]] من غير سطر [[cmd]]. السطر لازم في نسخة قديمة زي 2.43 اللي على Ubuntu 24.04.)
+
+عشان نشوف git بيدّي البرنامج إيه، هنعمل أداة بتطبع بدل ما تفتح شاشة:
+
+~~~bash
+cat > ../show.sh <<'END'
+echo "== $3"; diff "$1" "$2"
+END
+git config difftool.show.cmd 'sh ../show.sh "$LOCAL" "$REMOTE" "$MERGED"'
+git config diff.tool show
+git difftool -y
+~~~
+
+~~~text git difftool -y
+== notes.txt
+1c1
+< hi
+---
+> hi all
+== src/price.js
+1c1
+< export const price = 10;
+---
+> export const price = 12;
+~~~
+
+الأداة اتفتحت **مرة لكل ملف**، ورا بعض. [[$LOCAL]] هو القديم، و [[$REMOTE]] هو الجديد (مالوش علاقة بـ remote السيرفر)، و [[$MERGED]] مسار الملف في المشروع. ولو الجديد هو الملف اللي على الديسك، [[$REMOTE]] بيبقى الملف الحقيقي نفسه، فاللي تعدّله في البرنامج بيتحفظ عندك. بين commitين الاتنين نسخ مؤقتة، وأي تعديل فيهم بيضيع.
+
+| الخيار | بيعمل إيه |
+|---|---|
+| [[git difftool -y]] أو [[--no-prompt]] | يفتح على طول. من غيرها بيسأل قبل كل ملف: [[Launch 'show']] |
+| [[git difftool -t meld]] أو [[--tool=meld]] | برنامج تاني المرة دي بس |
+| [[git difftool -d]] أو [[--dir-diff]] | يجمّع كل الملفات في فولدرين [[left]] و [[right]] ويفتح البرنامج مرة واحدة. ده المريح لو الفرق ٢٠ ملف |
+| [[git difftool -x 'diff --brief']] | أمر على طول من غير إعداد: git بيزوّد عليه مساري الملفين |
+| [[git difftool --trust-exit-code]] | لو الأداة خرجت بغلط، اقف. من غيرها الأمر بيرجّع 0 حتى لو الأداة وقعت |
+
+ولو مفيش [[diff.tool]] متظبط، git بيقولك [['diff.tool' is not configured]] وبيجرّب اللي يلاقيه، وغالبًا هيفتحلك vimdiff. الخروج منه: [[:qa]].
+
+---
+
 ## الخلاصة
 
 - مرة واحدة: [[merge.tool]]، والـ [[cmd]] لو git قديم، و [[keepBackup false]].

@@ -8790,9 +8790,9 @@
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh pr review و gh status": {
-  "hash": "4a2a82090088",
+  "hash": "5bf7b70ac397",
   "date": "2026-12-20",
-  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|gh release و gh gist": {
   "hash": "0b3236354a0c",
@@ -8815,9 +8815,9 @@
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|git <أمر> -h": {
-  "hash": "3a299909167a",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 على ويندوز 11، في ريبو تجريبي في scratchpad"
+  "hash": "6e638f723aab",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git add -p: s و e و add -i": {
   "hash": "55f4436323a3",
@@ -8880,9 +8880,9 @@
   "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git commit --fixup و rebase --autosquash": {
-  "hash": "c6c888d22d14",
+  "hash": "54ccfa84f60b",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git commit -S و git tag -s و verify-commit": {
   "hash": "54f877b8d222",
@@ -8945,24 +8945,24 @@
   "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
  },
  "git|git hash-object و write-tree و commit-tree": {
-  "hash": "1234bc713b5b",
+  "hash": "5877ba29ad48",
   "date": "2026-12-20",
-  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git help -a و -g": {
-  "hash": "c0f15a73eef0",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 على ويندوز 11، في ريبو تجريبي في scratchpad"
+  "hash": "f774a664cb46",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git history": {
-  "hash": "ac2e933f3a44",
+  "hash": "83235bbadb3b",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git hooks": {
-  "hash": "d39eec7efff3",
+  "hash": "39e5fe108bcd",
   "date": "2026-12-20",
-  "on": "Windows 11 (Git Bash) + ubuntu:24.04 (sshd, actionlint); docs: GitHub protection, rulesets, CODEOWNERS, Actions events"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git init --bare --shared و git daemon": {
   "hash": "d0641d6e13f6",
@@ -9030,9 +9030,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: VS Code merge editor, GitHub buttons"
  },
  "git|git mergetool": {
-  "hash": "fad835f95b0c",
+  "hash": "9dd4adb401ec",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: VS Code merge editor, GitHub buttons"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git mv و git rm --cached و commit -a": {
   "hash": "a4088851483c",
@@ -9040,9 +9040,9 @@
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
  },
  "git|git notes و git replace": {
-  "hash": "4cb36821b3e1",
+  "hash": "6d8a849f11cc",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git pull --ff-only و --autostash": {
   "hash": "978a7c9680dd",
@@ -9075,19 +9075,19 @@
   "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git rebase --onto": {
-  "hash": "cce02d171409",
+  "hash": "08f6b1a8108e",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git rebase --update-refs": {
-  "hash": "5760e92744d5",
+  "hash": "2e8c1dc76d01",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git rebase -i: رتّب واحذف وقسّم": {
-  "hash": "0864fd3ad9a9",
+  "hash": "f4b6a0f73e99",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git reflog": {
   "hash": "a762d6ccf466",
@@ -9135,9 +9135,9 @@
   "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git shortlog و .mailmap": {
-  "hash": "aff5ed6b012d",
-  "date": "2026-12-19",
-  "on": "Git Bash 2.56 + pwsh 7 + ubuntu:24.04 (git 2.43)"
+  "hash": "b866e7abf54f",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git show :1: و zdiff3 و log --merge": {
   "hash": "3b45457f3b9c",
@@ -9170,9 +9170,9 @@
   "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
  },
  "git|git submodule update و foreach و status": {
-  "hash": "ace2cbf4def8",
+  "hash": "82b163554065",
   "date": "2026-12-20",
-  "on": "git 2.56 (windows) and 2.43 (ubuntu-24.04); servers, filter-repo and maintenance start on ubuntu only; docs: maintenance scheduler on windows/mac, schannel"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git switch --detach و --track و -C": {
   "hash": "f256a8ebc7ab",
@@ -9205,9 +9205,9 @@
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git بيقترح عليك الأمر": {
-  "hash": "753f9e03ec14",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 على ويندوز 11، في ريبو تجريبي في scratchpad"
+  "hash": "eda51175b18e",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|git و GitHub Actions": {
   "hash": "0fe2b833eab6",
@@ -9245,9 +9245,9 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|reset ولا checkout ولا restore": {
-  "hash": "325fd54dab41",
+  "hash": "9ee938cb3382",
   "date": "2026-12-20",
-  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|roles و teams و rulesets": {
   "hash": "4e25e612a284",
@@ -9315,9 +9315,9 @@
   "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
  "git|المعاينة في git: -n و --dry-run": {
-  "hash": "af6dc501f18d",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 على ويندوز 11، في ريبو تجريبي في scratchpad"
+  "hash": "138d93791037",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|انسخ الملفات المتتبّعة بس": {
   "hash": "053427ac3591",
@@ -9355,24 +9355,24 @@
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
  "git|مشروع — الشجرة جاهزة؟": {
-  "hash": "a32114761f2c",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 — release.sh اتبنى واتشغّل بالكامل في ريبو تجريبي: الأربع حالات رفض، والمعاينة، والإصدار، والتراجع"
+  "hash": "95c3f6ddbe21",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|مشروع — الـ changelog والـ tag": {
-  "hash": "55accf3b9725",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 — release.sh اتبنى واتشغّل بالكامل في ريبو تجريبي: الأربع حالات رفض، والمعاينة، والإصدار، والتراجع"
+  "hash": "3e3c9cfde648",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|مشروع — المعاينة والتراجع": {
-  "hash": "6a7996348673",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 — release.sh اتبنى واتشغّل بالكامل في ريبو تجريبي: الأربع حالات رفض، والمعاينة، والإصدار، والتراجع"
+  "hash": "0581068fb524",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|مشروع — من آخر tag لحد دلوقتي": {
-  "hash": "adfba84dc9e7",
-  "date": "2026-10-28",
-  "on": "git 2.56.0.windows.3 — release.sh اتبنى واتشغّل بالكامل في ريبو تجريبي: الأربع حالات رفض، والمعاينة، والإصدار، والتراجع"
+  "hash": "e5e9bfc3d3ee",
+  "date": "2026-12-20",
+  "on": "Windows 11 Git Bash (git 2.56.1) + ubuntu:24.04 (git 2.43)"
  },
  "git|مقدمة Git و GitHub": {
   "hash": "bd9e7a574521",
