@@ -8790,7 +8790,7 @@
   "on": "win11 Git Bash (Git 2.56) via -c + pwsh 7 + ubuntu-24.04; docs: --global write"
  },
  "git|git archive و export-ignore و export-subst": {
-  "hash": "fc8f60348edb",
+  "hash": "db0a9de17b0e",
   "date": "2026-12-20",
   "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },

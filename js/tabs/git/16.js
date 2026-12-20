@@ -3560,7 +3560,7 @@ git add .; git commit -qm one; git tag -a v1.0.0 -m v1.0.0
 git archive HEAD | tar -tf - | grep -c tests/t.js
 printf 'tests/ export-ignore\n.git* export-ignore\nVERSION export-subst\n' > .gitattributes; git check-attr --cached export-ignore .gitignore; git add .; git check-attr --cached export-ignore .gitignore
 git commit -qm two; git tag -a v1.1.0 -m v1.1.0; echo draft >> src/a.js
-git archive --prefix=shop/dist/ --add-file=dist/app.js --prefix=shop/ --output=../s.tar v1.1.0; tar -tf ../s.tar | grep -v '/$' | sort | tr '\n' ' '; echo
+git archive --prefix=shop/dist/ --add-file=dist/app.js --prefix=shop/ --output=../s.tar v1.1.0; tar -tf ../s.tar | grep -v '/$' | LC_ALL=C sort | tr '\n' ' '; echo
 tar -xOf ../s.tar shop/VERSION; tar -xOf ../s.tar shop/src/a.js; [ "$(git get-tar-commit-id < ../s.tar)" = "$(git rev-parse v1.1.0^{commit})" ] && echo id-ok
 git archive --format=zip -o ../s.zip HEAD; head -c 2 ../s.zip; echo
 a=$(git archive --format=tar HEAD | git hash-object --stdin); sleep 1; [ "$a" = "$(git archive --format=tar HEAD | git hash-object --stdin)" ] && echo stable
