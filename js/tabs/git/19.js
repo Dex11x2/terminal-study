@@ -686,7 +686,7 @@ github.localhost
 | [[Logged in to ... account ahmed]] | الحساب، وبين قوسين الـ token محفوظ فين |
 | [[Active account: true]] | ده اللي الأوامر ماشية بيه |
 | [[Git operations protocol]] | [[gh repo clone]] هيستخدم HTTPS ولا SSH |
-| [[Token scopes]] | الصلاحيات |
+| [[Token scopes]] | الصلاحيات اللي الـ token ده يقدر يعملها، ومشروحة تحت |
 
 الـ token مخفي. [[gh auth status --show-token]] و [[gh auth token]] بيطبعوه كامل، فمتشغّلهمش وانت بتشارك الشاشة.
 
@@ -698,7 +698,7 @@ github.localhost
 |---|---|
 | [[repo]] | الريبوهات: قراية وكتابة، الـ private كمان |
 | [[workflow]] | ترفع ملفات جوه [[.github/workflows]] |
-| [[gist]] | تعمل gists |
+| [[gist]] | تعمل وتعدّل وتمسح gists بحسابك |
 | [[read:org]] | تقرا الفرق في الـ organization |
 | [[delete_repo]] | تمسح ريبو. **مش موجود في الأول**، وده مقصود |
 
@@ -739,7 +739,7 @@ github.localhost
 |---|---|
 | [[gh auth switch]] | اقلب. لو أكتر من اتنين بيسألك |
 | [[gh auth switch -u sara]] | روح لحساب بعينه. لو مش داخل بيه: [[not logged in to ... account]] |
-| [[gh auth status --active]] | النشط بس |
+| [[gh auth status --active]] | الحساب النشط لوحده: اللي الأوامر الجاية هتمشي بيه |
 | [[gh auth logout -u sara]] | اخرج من واحد منهم |
 
 **فخ مهم:** الـ switch بيغيّر **مين بيكلّم GitHub**، مش **مين كاتب الـ commit**.
@@ -1054,7 +1054,7 @@ ahmed/notes  My notes app  private  about 1 hour ago
 | [[gh repo view --web]] | افتحه في المتصفح |
 | [[gh repo list]] | ريبوهاتك. [[gh repo list sara]] لحد تاني |
 | [[--limit 200]] | الافتراضي ٣٠ بس |
-| [[--visibility private]] و [[--language go]] و [[--topic nodejs]] و [[--no-archived]] | فلترة |
+| [[--visibility private]] و [[--language go]] و [[--topic nodejs]] و [[--no-archived]] | فلاتر بتتجمع مع بعض: الظهور، واللغة، والموضوع، ومن غير المؤرشف |
 
 وفي سكربت: [[gh repo view --json visibility --jq .visibility]].
 
@@ -1162,12 +1162,12 @@ http://github.localhost/ahmed/shop/blob/main/src/cart.js?plain=1#L1-L2
 
 | الأمر | بيفتح |
 |---|---|
-| [[gh browse]] | صفحة الريبو |
+| [[gh browse]] | الصفحة الأساسية للريبو اللي انت جواه |
 | [[gh browse 3]] | issue أو PR رقم ٣ |
 | [[gh browse src/cart.js:12]] | الملف على السطر |
 | [[gh browse src/cart.js:12 --blame]] | مين كتب السطر |
 | [[gh browse --commit]] | الملفات عند آخر commit. رابط ثابت مبيتغيّرش لما main يتحرك |
-| [[gh browse --settings]] و [[--releases]] و [[--actions]] | الصفحات دي |
+| [[gh browse --settings]] و [[--releases]] و [[--actions]] | صفحة الإعدادات، أو النسخ المنشورة، أو الـ CI على طول |
 
 هتبعت رابط سطر لزميل؟ خليه بالـ commit: [[gh browse -n src/cart.js:12 --commit]]. رابط على main ممكن بكرة يشاور على سطر تاني.
 
@@ -1181,7 +1181,7 @@ http://github.localhost/ahmed/shop/blob/main/src/cart.js?plain=1#L1-L2
 - [[sync --force]] بيمسح.`,
           deep: {
             why: R`أكتر سر بيتسرّب بيطلع في أول [[git add .]] لمشروع جديد. والإعدادات اللي بتتظبط بإيدك من الموقع بتختلف من ريبو لريبو من غير ما حد ياخد باله. الأمر المكتوب بيتعاد بنفس الشكل كل مرة.`,
-            how: R`[[gh]] بيعرف انت في أنهي ريبو من [[git remote -v]]. لو remote واحد، خلاص. لو أكتر من واحد، بيدوّر على سطر [[gh-resolved]] في [[.git/config]]، وده اللي [[set-default]] بيكتبه. و [[-R OWNER/REPO]] أو [[GH_REPO]] بيتخطوا ده كله، فينفعوا من أي فولدر.`,
+            how: R`[[gh]] بيعرف انت في أنهي ريبو من [[git remote -v]]. لو remote واحد، خلاص. لو أكتر من واحد، بيدوّر على سطر [[gh-resolved]] في [[.git/config]]، وده اللي [[set-default]] بيكتبه. و [[-R OWNER/REPO]] أو [[GH_REPO]] بيتخطوا ده كله، فينفعوا من أي فولدر. عشان كده نفس الأمر ممكن يروح لريبوهين مختلفين من فولدرين، وأول حاجة تتأكد منها لما النتيجة تبقى غريبة هي [[gh repo view]]: اسم الريبو في أول سطر.`,
             when: R`[[create --source]] لمشروع موجود. و [[create --clone --add-readme]] لحاجة جديدة من الصفر. و [[--template]] لو الفريق عنده هيكل ثابت.`,
             mistakes: R`تعمل [[git add .]] قبل الـ [[.gitignore]]. وتفتح PR على الـ fork بتاعك بدل الأصلي. وتكتب [[--enable-wiki]] وانت عايز تقفله. وتعمل ريبو من الموقع بـ README وبعدين تحاول ترفع عليه فولدر فيه تاريخ، فالـ push يترفض. وتفتكر إن [[gh repo list]] عرضلك كل حاجة وهو واقف عند ٣٠.`,
           },
@@ -1336,7 +1336,7 @@ gh label clone ahmed/shop -R ahmed/cafe`,
             R`زوّد label واستلمها. [[@me]] يعني حسابك.`,
             R`علّق من غير ما تفتح المتصفح.`,
             R`اقفلها بسبب «مش هنعملها»، مش «خلصت».`,
-            R`افتحها تاني.`,
+            R`افتحها تاني لو المشكلة رجعت. التعليقات القديمة بتفضل.`,
             R`label جديدة باللون ده.`,
             R`انسخ كل الـ labels من ريبو لريبو.`,
           ],
@@ -1365,12 +1365,12 @@ ID  TITLE                               LABELS                           UPDATED
 
 | الخيار | بيجيب |
 |---|---|
-| [[--assignee @me]] | اللي عليك |
+| [[--assignee @me]] | اللي متحطة باسمك. [[@me]] بتتبدّل بحسابك النشط |
 | [[--author sara]] | اللي سارة فتحتها |
 | [[--label bug --label checkout]] | اللي عليها الاتنين مع بعض |
 | [[--state closed]] و [[--state all]] | الافتراضي المفتوح بس |
-| [[--milestone v2]] | تبع إصدار |
-| [[--limit 200]] | الافتراضي ٣٠ |
+| [[--milestone v2]] | اللي مربوطة بالإصدار ده، بالاسم أو الرقم |
+| [[--limit 200]] | لحد كام نتيجة. من غيرها ٣٠ بس، ومن غير ما يقولك إن فيه باقي |
 | [[--search '...']] | أي حاجة تانية |
 
 جوه [[--search]] نفس اللي بتكتبه في خانة البحث في الموقع:
@@ -1386,10 +1386,10 @@ ID  TITLE                               LABELS       UPDATED
 
 | الكلمة | معناها |
 |---|---|
-| [[no:assignee]] و [[no:label]] | ناقصها |
+| [[no:assignee]] و [[no:label]] | اللي محدش ماسكها، واللي من غير تصنيف |
 | [[-label:bug]] | مش عليها الـ label دي |
-| [[created:>2026-12-01]] و [[updated:<2026-09-01]] | تاريخ |
-| [[sort:created-asc]] و [[sort:reactions-desc]] | الترتيب |
+| [[created:>2026-12-01]] و [[updated:<2026-09-01]] | اتفتحت بعد يوم معيّن، أو محدش لمسها من قبل يوم معيّن |
+| [[sort:created-asc]] و [[sort:reactions-desc]] | الأقدم الأول، أو اللي عليها تفاعل أكتر الأول |
 | [[coupon in:title]] | الكلمة في العنوان |
 
 **على PowerShell** اكتب [["@me"]] بين علامتين. من غيرهم PowerShell بيفهم [[@me]] على إنها متغيّر، وبيبعت ولا حاجة:
@@ -1441,9 +1441,9 @@ http://github.localhost/ahmed/shop/issues/1
 | الخيار | بيعمل إيه |
 |---|---|
 | [[--add-label a,b]] و [[--remove-label a]] | زوّد وشيل. اسم فيه مسافة: كله بين علامتين |
-| [[--add-assignee]] و [[--remove-assignee]] | مين ماسكها |
-| [[--title]] و [[--body]] و [[--body-file]] | النص |
-| [[--milestone]] و [[--remove-milestone]] | الإصدار |
+| [[--add-assignee]] و [[--remove-assignee]] | حط حد عليها أو شيله، ومن غير ما تلمس الباقيين |
+| [[--title]] و [[--body]] و [[--body-file]] | عنوان جديد، أو وصف جديد بيكتب فوق القديم كله (من ملف لو طويل) |
+| [[--milestone]] و [[--remove-milestone]] | اربطها بإصدار، أو فكّها منه |
 | [[gh issue edit 2 4 7 ...]] | كذا واحدة بنفس التعديل |
 
 ---
@@ -1474,7 +1474,7 @@ gh issue comment 1 --edit-last --body '...' # صلّح آخر تعليق ليك
 | [[--reason 'not planned']] | مش هنعملها، أو مش عطل |
 | [[--duplicate-of 1]] | مكررة، وبيربطها بالأصلية |
 | [[--comment '...']] | السبب بالكلام. دايمًا اكتبه |
-| [[gh issue reopen 4]] | رجّعها |
+| [[gh issue reopen 4]] | المشكلة رجعت تاني، أو اتقفلت بالغلط |
 
 الفرق بيبان في العلامة: [[completed]] بنفسجي، و [[not planned]] رمادي. ولما حد يعدّ «خلّصنا كام»، المكرر ميتحسبش:
 
@@ -1512,7 +1512,7 @@ wontfix           This will not be worked on                  #ffffff
 | [[gh label create NAME ... --force]] | لو موجودة، حدّث لونها ووصفها بدل ما يقف |
 | [[gh label edit OLD --name NEW]] | غيّر الاسم. كل الـ issues اللي عليها بتتغيّر معاها |
 | [[gh label delete NAME --yes]] | امسحها، وبتتشال من كل issue |
-| [[gh label list --search pay]] و [[--sort name]] | دوّر ورتّب |
+| [[gh label list --search pay]] و [[--sort name]] | الـ labels اللي فيها الكلمة دي، أو كلهم بالترتيب الأبجدي |
 | [[gh label clone FROM -R TO]] | انسخ الناقص. [[--force]] يبدّل الموجود كمان |
 
 موجودة قبل كده؟
@@ -1721,7 +1721,7 @@ gh pr create --draft --title 'Fix: coupon changes the total' --body 'Closes #1' 
 | [[--fill-first]] و [[--fill-verbose]] | أول commit بس، أو الـ commits بوصفها الكامل |
 | [[--draft]] | لسه مش جاهز: مينفعش يندمج |
 | [[--base v1]] | ادخل فرع غير الأساسي |
-| [[--reviewer sara,mona]] و [[--assignee @me]] | ناس |
+| [[--reviewer sara,mona]] و [[--assignee @me]] | اطلب مراجعة من مين، والـ PR مسؤولية مين |
 | [[--template FILE]] و [[--body-file FILE]] | الوصف من ملف |
 | [[--attach shot.png]] | صورة في الوصف |
 | [[--dry-run]] | وريني هتعمل إيه |
@@ -1773,7 +1773,7 @@ Requesting a code review from you
 | [[gh pr edit --base main]] | غيّر الفرع اللي داخل فيه، من غير ما تقفل وتفتح |
 | [[gh pr comment --body 'Ready: one test still missing.']] | تعليق عادي في المحادثة. [[--edit-last]] يصلّح آخر واحد كتبته |
 | [[gh pr ready]] | من draft لجاهز، وبيوصل للمراجعين |
-| [[gh pr ready --undo]] | رجّعه draft |
+| [[gh pr ready --undo]] | رجّعه draft: لقيت إن لسه فيه شغل، فمحدش يراجع دلوقتي |
 
 ---
 
@@ -1799,16 +1799,16 @@ X  ci/test (pull_request)                        http://github.localhost/ahmed/s
 
 | رقم الخروج | معناه |
 |---|---|
-| 0 | كله أخضر |
+| 0 | كل الفحوصات خلصت ونجحت، أو اتخطت |
 | 1 | فيه فحص وقع، أو مفيش فحوصات أصلًا |
-| 8 | لسه شغال |
+| 8 | فيه فحص لسه مخلصش، ومفيش حاجة وقعت لحد دلوقتي |
 
 | الخيار | بيعمل إيه |
 |---|---|
 | [[--watch]] | يفضل يحدّث لحد ما يخلصوا. [[--interval 20]] كل كام ثانية |
 | [[--fail-fast]] | مع [[--watch]]: اقف مع أول أحمر |
-| [[--required]] | الإجبارية بس |
-| [[--web]] | صفحة الفحوصات |
+| [[--required]] | الفحوصات اللي الدمج واقف عليها بس. الباقي ممكن يقع وتدمج |
+| [[--web]] | افتح صفحة الفحوصات في المتصفح، لما تحتاج اللوج كله |
 
 وقع ليه؟ رقم الـ run في آخر الرابط: [[gh run view RUN --log-failed]]، وده درس «gh run».
 
@@ -2064,10 +2064,10 @@ gh pr merge 4 --squash --auto`,
           lines: [
             R`كل اللي مستنيك في كل الريبوهات في شاشة واحدة.`,
             R`أنهي ملفات اتغيّرت: تعرف حجم المراجعة قبل ما تبدأ.`,
-            R`الفرق كله.`,
+            R`الفرق كله بين الـ PR وفرع main، في الترمنال.`,
             R`نزّل فرع الـ PR عندك وشغّله.`,
             R`اطلب تعديل: الدمج بيتمنع لحد ما توافق (لو الريبو محمي).`,
-            R`وافق.`,
+            R`وافق باسمك. لو الريبو طالب موافقة، دي اللي بتفتح الدمج.`,
             R`اندمج لوحدك لما الفحوصات تكمل.`,
           ],
           try: R`خد أي PR مفتوح في مشروع open source صغير، ومن غير ما تكتب أي حاجة: اعرف ملفاته، واقرا الفرق، ونزّله عندك، وشغّل الاختبارات.`,
@@ -2169,7 +2169,7 @@ index 9d2cdea..293cca6 100644
 | [[--name-only]] | أسامي الملفات بس |
 | [[--patch]] | كـ commits منفصلة، بالأسامي والتواريخ. ينفع مع [[git am]] |
 | [[--exclude '*.lock']] | سيب الملفات المولّدة |
-| [[--color never]] | للـ pipe |
+| [[--color never]] | من غير ألوان، لما الناتج رايح لملف أو لبرنامج تاني |
 
 قراية أحسن: [[gh pr checkout 4]] وبعدها [[git diff -w main...]]، وكل أدوات git بقت معاك.
 
@@ -2450,7 +2450,7 @@ gh run cancel 7004`,
             R`اللوج بتاع الخطوات الواقعة بس.`,
             R`استنى لحد ما يخلص، ورقم الخروج 1 لو وقع.`,
             R`أعد الـ jobs الواقعة بس، مش كله.`,
-            R`وقّف run شغال.`,
+            R`وقّف run لسه شغال أو معلّق. ده طلب، ومبيتنفّذش في نفس اللحظة.`,
           ],
           try: R`على ريبو التدريب: اكسر اختبار وارفع، واعرف من الترمنال أنهي job وأنهي خطوة والسبب، وصلّح وارفع واستنى الأخضر.`,
           sol: R`~~~bash
@@ -2537,7 +2537,7 @@ test	Run node --test	2026-12-20T01:48:59.0000000Z ##[error]Process completed wit
 | [[--attempt 1]] | محاولة قديمة بعد rerun |
 | [[--verbose]] | كل الخطوات حتى الناجحة |
 | [[--exit-status]] | رقم خروج 1 لو الـ run واقع. من غيره 0 دايمًا |
-| [[--web]] | الصفحة |
+| [[--web]] | افتح صفحة الـ run في المتصفح |
 
 الأعمدة الأولى بتزحم؟ [[gh run view 7002 --log-failed | cut -f3- | cut -c30-]].
 
@@ -2880,7 +2880,7 @@ jq لغة صغيرة لفلترة JSON، و [[gh]] فيه نسخة جواه، ف
 
 | الحتة | بتعمل إيه |
 |---|---|
-| [[.title]] | حقل |
+| [[.title]] | قيمة الحقل ده من الـ object اللي واقف عليه |
 | [[.[]]] | فك القايمة: عنصر عنصر |
 | [[|]] | ناتج ده يدخل على اللي بعده |
 | [[select(شرط)]] | سيب اللي ينطبق عليه بس |
@@ -3011,13 +3011,13 @@ http://github.localhost/ahmed/shop/issues/1#issuecomment-1035
 
 | الخيار | بيبعت |
 |---|---|
-| [[-f key=value]] | نص دايمًا |
+| [[-f key=value]] | نص دايمًا، حتى لو كتبت رقم أو [[true]] |
 | [[-F key=value]] | [[true]] و [[false]] و [[null]] والأرقام بنوعها، و [[@file]] محتوى ملف |
-| [[-f 'labels[]=bug' -f 'labels[]=docs']] | قايمة |
+| [[-f 'labels[]=bug' -f 'labels[]=docs']] | قايمة: كل تكرار لنفس الاسم وبعده قوسين فاضيين بيزوّد عنصر |
 | [[-f 'a[b]=1']] | object جوه object |
 | [[--input body.json]] | الـ JSON كله جاهز، أو [[-]] من الـ pipe |
-| [[-X PATCH]] و [[PUT]] و [[DELETE]] | نوع الطلب |
-| [[-H 'Accept: ...']] | header |
+| [[-X PATCH]] و [[PUT]] و [[DELETE]] | نوع الطلب بإيدك: تعديل جزء، أو حط كامل، أو مسح |
+| [[-H 'Accept: ...']] | header زيادة، زي طلب شكل مختلف للرد |
 | [[--cache 1h]] | متطلبش تاني لمدة ساعة |
 
 [[-f has_wiki=false]] بيبعت النص [["false"]]. استخدم [[-F]] لأي حاجة مش نص.
@@ -3060,7 +3060,7 @@ query($owner: String!, $name: String!, $endCursor: String) {
 | [[-F query=@FILE]] | السؤال من ملف |
 | [[$owner: String!]] | متغيّر إجباري، وقيمته من [[-F owner=...]] |
 | [[$endCursor]] و [[pageInfo]] | **لازم بالاسم ده** عشان [[--paginate]] يشتغل |
-| [[nodes]] | العناصر |
+| [[nodes]] | العناصر نفسها في الصفحة دي، وجواها الحقول اللي طلبتها |
 
 حقل غلط بيرد بـ [[Field 'color' doesn't exist on type 'User']]. جرّب من [[docs.github.com/graphql]]، الحقول بتظهرلك وانت بتكتب.
 
@@ -3227,7 +3227,7 @@ gh gist create total.js --desc 'Cart total in one line'`,
             R`الـ tag الأول، ومرفوع.`,
             R`release مخفي لسه ([[--draft]])، فيه ملفات [[dist]]، وملاحظات من الـ PRs اللي اندمجت.`,
             R`راجعه قبل ما يتنشر.`,
-            R`انشره.`,
+            R`انشره: من دلوقتي ظاهر للناس، والـ tag اتعمل لو مكانش موجود.`,
             R`بدّل ملف مرفوع بنفس الاسم.`,
             R`نزّل الملفات زي أي مستخدم، في فولدر [[dl]].`,
             R`شارك ملف واحد برابط. سري في الأول.`,
@@ -3275,7 +3275,7 @@ http://github.localhost/ahmed/shop/releases/tag/v1.1.0
 | [[--draft]] | محدش شايفه غير الفريق |
 | [[--generate-notes]] | ملاحظات من عناوين الـ PRs اللي اندمجت |
 | [[--notes-start-tag v1.0.0]] | من أول أنهي نسخة |
-| [[--notes '...']] و [[--notes-file CHANGES.md]] | ملاحظاتك انت |
+| [[--notes '...']] و [[--notes-file CHANGES.md]] | ملاحظات كتبتها بإيدك، في السطر أو من ملف Markdown |
 | [[--notes-from-tag]] | رسالة الـ annotated tag |
 | [[--prerelease]] | تجريبي: مبيبقاش Latest |
 | [[--latest=false]] | إصلاح لنسخة قديمة: متخليهوش Latest |
@@ -3335,7 +3335,7 @@ Successfully uploaded 2 assets to v1.1.0
 | [[gh release edit TAG]] | العنوان والملاحظات والحالة |
 | [[gh release delete TAG --yes]] | الصفحة والملفات. **الـ tag بيفضل** |
 | [[gh release delete TAG --cleanup-tag]] | ومعاه الـ tag من السيرفر |
-| [[gh release delete-asset TAG FILE]] | ملف واحد |
+| [[gh release delete-asset TAG FILE]] | امسح ملف مرفوع واحد، والـ release يفضل زي ما هو |
 
 ---
 
@@ -3372,15 +3372,15 @@ ID                                DESCRIPTION             FILES   VISIBILITY  UP
 
 | الأمر | بيعمل إيه |
 |---|---|
-| [[gh gist create a.js b.md]] | كذا ملف |
+| [[gh gist create a.js b.md]] | gist واحد فيه الملفات دي كلها، برابط واحد |
 | [[cmd | gh gist create -f out.txt]] | من الـ pipe، لازم اسم بـ [[-f]] |
 | [[--public]] | يظهر في البحث وفي صفحتك |
 | [[gh gist view ID]] | اعرضه. [[--files]] الأسامي، و [[-r]] من غير تنسيق |
 | [[gh gist edit ID total.js]] | بدّل المحتوى بملفك المحلي |
 | [[gh gist edit ID --add how.md]] و [[--remove how.md]] | زوّد وشيل ملف |
-| [[gh gist rename ID old.md new.md]] | اسم ملف |
+| [[gh gist rename ID old.md new.md]] | غيّر اسم ملف جواه. الرابط مبيتغيّرش |
 | [[gh gist clone ID]] | ريبو git كامل بتاريخه |
-| [[gh gist delete ID --yes]] | امسح |
+| [[gh gist delete ID --yes]] | امسحه نهائي من غير ما يسأل. مفيش سلة محذوفات |
 
 تشغيل على طول: [[gh gist view ID -f total.js | node -]] طبع [[12]].
 
@@ -3582,12 +3582,12 @@ nodejs/node	122625
 
 | الخيار | مثال |
 |---|---|
-| [[--language rust]] و [[--topic cli]] و [[--license mit]] | النوع |
+| [[--language rust]] و [[--topic cli]] و [[--license mit]] | لغة الكود، أو موضوع صاحب الريبو حاطه، أو الرخصة |
 | [[--stars '>1000']] و [[--stars 10..50]] | أكبر من، أو بين |
 | [[--good-first-issues '>10']] | ريبوهات بترحّب بالمبتدئين |
-| [[--updated '>2026-11-01']] و [[--archived=false]] | لسه عايش |
-| [[--owner cli]] | حساب واحد |
-| [[--sort stars]] و [[--limit 50]] | الترتيب والعدد |
+| [[--updated '>2026-11-01']] و [[--archived=false]] | لسه عايش: حد حدّثه بعد التاريخ ده، ومش مقفول للقراية بس |
+| [[--owner cli]] | في ريبوهات الحساب أو المؤسسة دي بس |
+| [[--sort stars]] و [[--limit 50]] | الأكتر نجوم الأول، ولحد ٥٠ نتيجة بدل ٣٠ |
 
 ### فخ [[>]]
 
@@ -3620,7 +3620,7 @@ ahmed/shop  #1  Cart total ignores coupon  bug     about 5 days ago
 | [[gh search prs --review-requested=@me --state=open]] | مين مستني مراجعتي |
 | [[gh search prs --author=@me --merged --merged-at '>2026-12-01']] | أنا خلّصت إيه الشهر ده |
 | [[gh search issues 'ECONNRESET' --repo nodejs/node --match title]] | حد قابل نفس الخطأ؟ |
-| [[gh search issues --label 'good first issue' --language python --no-assignee]] | أول مساهمة |
+| [[gh search issues --label 'good first issue' --language python --no-assignee]] | أبدأ أساهم منين؟ سهلة، وبلغتي، ومحدش ماسكها |
 
 الفرق عن [[gh issue list]]: ده لكل GitHub، والتاني للريبو اللي انت فيه.
 
@@ -3761,7 +3761,7 @@ X Could not import alias co: name already taken
 
 | القاعدة | معناها |
 |---|---|
-| [[deletion]] | مينفعش يتمسح |
+| [[deletion]] | محدش يقدر يمسح الفرع، ولا بالغلط |
 | [[non_fast_forward]] | مفيش force push |
 | [[pull_request]] | مفيش push مباشر: لازم PR، وكام موافقة |
 | [[required_status_checks]] | فحوصات لازم تخضر |

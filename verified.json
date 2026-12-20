@@ -8689,10 +8689,30 @@
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
  },
+ "git|color.ui و core.pager و core.whitespace و help.autoCorrect": {
+  "hash": "3d3945ad247f",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
+ },
  "git|commit لملفاتك بس": {
   "hash": "c4d69810825d",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 (git 2.43) with local bare repos; gh read-only on a public repo; platform rules and filter-repo from docs"
+ },
+ "git|core.autocrlf و fileMode و ignoreCase و longPaths": {
+  "hash": "8e4d64d84173",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
+ },
+ "git|diff.<driver>.textconv و xfuncname و wordRegex": {
+  "hash": "a005ceaa8089",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
+ },
+ "git|filter.<driver>.clean و smudge و ident": {
+  "hash": "c0c6bc88da85",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|fork و upstream": {
   "hash": "0fbe84d2f32a",
@@ -8700,17 +8720,17 @@
   "on": "win11 Git Bash (Git 2.56) local repos; docs: gh repo fork"
  },
  "git|gh api و --json و --jq": {
-  "hash": "874955906323",
+  "hash": "0a586745e85a",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh auth": {
-  "hash": "6b57c46bc60b",
+  "hash": "6ce4e3fd1fc2",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh issue و gh label": {
-  "hash": "570f6c0d99a2",
+  "hash": "e8b79ac0e4e3",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
@@ -8720,32 +8740,32 @@
   "on": "win11 Git Bash (Git 2.56) + gh --version; docs: gh auth/pr"
  },
  "git|gh pr checks و ready و update-branch": {
-  "hash": "a03b748928fd",
+  "hash": "e9c830e0b55c",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh pr review و gh status": {
-  "hash": "79ca0edf4ec7",
+  "hash": "4a2a82090088",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh release و gh gist": {
-  "hash": "892dbc893a4c",
+  "hash": "0b3236354a0c",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh repo و gh browse": {
-  "hash": "cf5c22503173",
+  "hash": "70cfcbd3fc88",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh run": {
-  "hash": "66d32f2183d8",
+  "hash": "d2cdd6bd23a5",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|gh search و alias و ruleset": {
-  "hash": "38a4ef22ac99",
+  "hash": "c6a2fc0ea858",
   "date": "2026-12-20",
   "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
@@ -8769,6 +8789,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) via -c + pwsh 7 + ubuntu-24.04; docs: --global write"
  },
+ "git|git archive و export-ignore و export-subst": {
+  "hash": "fc8f60348edb",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
+ },
  "git|git bisect": {
   "hash": "db47199e24b1",
   "date": "2026-11-03",
@@ -8783,6 +8808,11 @@
   "hash": "1367c1bda3a4",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git check-ignore -v و ls-files --others": {
+  "hash": "c9510aa435b4",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|git cherry-pick -x و -n و A..B": {
   "hash": "c4c75f3dfdd3",
@@ -8809,10 +8839,25 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
+ "git|git commit -S و git tag -s و verify-commit": {
+  "hash": "54f877b8d222",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
+ },
  "git|git config": {
   "hash": "18be5c885584",
   "date": "2026-11-03",
   "on": "docs: cross-link to the new git/09 cases only"
+ },
+ "git|git config --show-scope و --file و include.path": {
+  "hash": "795b15e3d856",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
+ },
+ "git|git credential و credential.helper": {
+  "hash": "fc250934e6ae",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|git diff": {
   "hash": "e69e62a9844b",
@@ -9088,6 +9133,11 @@
   "hash": "f48d24682b12",
   "date": "2026-11-03",
   "on": "Git Bash 2.56 + ubuntu:24.04 git 2.43 labs, fixed dates for stable hashes; GitHub rulesets/GH006/Actions events from docs"
+ },
+ "git|gpg.format ssh و allowed_signers": {
+  "hash": "7173a5c4ff97",
+  "date": "2026-12-20",
+  "on": "git 2.56 (windows, Git Bash) and 2.43 (ubuntu-24.04); docs: GCM, osxkeychain, libsecret, GitHub Verified badge"
  },
  "git|includeIf": {
   "hash": "49bed7607a30",
