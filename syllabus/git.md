@@ -1,6 +1,6 @@
-# منهج Git و GitHub (git): 626 من 1001 بند متغطي (62٪)
+# منهج Git و GitHub (git): 694 من 1001 بند متغطي (69٪)
 
-اتبنى 2026-12-19 من: [وثائق git الرسمية (2.56)](https://git-scm.com/docs)، [Pro Git (الطبعة التانية)](https://git-scm.com/book/en/v2)، [GitHub Foundations (GH-900)](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-900)، [gh manual](https://cli.github.com/manual). الكورس فيه 109 درس. الملف ده بيتولّد بـ `node tools/syllabus.js git --write`، متعدّلوش بإيدك.
+اتبنى 2026-12-19 من: [وثائق git الرسمية (2.56)](https://git-scm.com/docs)، [Pro Git (الطبعة التانية)](https://git-scm.com/book/en/v2)، [GitHub Foundations (GH-900)](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-900)، [gh manual](https://cli.github.com/manual). الكورس فيه 118 درس. الملف ده بيتولّد بـ `node tools/syllabus.js git --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@
 | صيغ و hooks و env | 87 | 41 | 3 | 43 | 27 |
 | مفاهيم (Pro Git) | 201 | 136 | 0 | 65 | 67 |
 | مهارات (أهداف رسمية) | 36 | 3 | 0 | 33 | 0 |
-| GitHub CLI | 81 | 12 | 8 | 61 | 109 |
+| GitHub CLI | 81 | 80 | 1 | 0 | 109 |
 
 ## أوامر git: ناقص 17
 
@@ -19,24 +19,24 @@
 - **أوامر مساعدة: بتعرض** ناقص: `git difftool` `git verify-commit` `git verify-tag`. مذكور من غير شرح: `git count-objects` (1) `git version` (1)
 - **أوامر مساعدة: بتغيّر** ناقص: `git prune` `git repack`. مذكور من غير شرح: `git pack-refs` (1) `git refs` (2)
 - **plumbing: بيقرا** ناقص: `git verify-pack`. مذكور من غير شرح: `git cat-file` (8)
-- **plumbing: مساعدين** مذكور من غير شرح: `git check-ignore` (3) `git credential` (1)
+- **plumbing: مساعدين** مذكور من غير شرح: `git check-ignore` (4) `git credential` (1)
 
 ## flags: ناقص 64
 
-- **git archive** ناقص: `git archive --output` `git archive --add-file`. مذكور من غير شرح: `git archive --format` (1) `git archive --prefix` (1)
+- **git archive** ناقص: `git archive --output` `git archive --add-file`. مذكور من غير شرح: `git archive --format` (2) `git archive --prefix` (2)
 - **git check-attr** ناقص: `git check-attr --cached`
 - **git check-ignore** ناقص: `git check-ignore --quiet` `git check-ignore --verbose`
 - **git checkout** ناقص: `git checkout --recurse-submodules`
 - **git clean** ناقص: `git clean -X`
 - **git commit** ناقص: `git commit --gpg-sign`. مذكور من غير شرح: `git commit --verify` (2)
-- **git config** ناقص: `git config --system` `git config --local`. مذكور من غير شرح: `git config --file` (1) `git config --get` (3) `git config --get-regexp` (5) `git config --unset` (3)
+- **git config** ناقص: `git config --system` `git config --local`. مذكور من غير شرح: `git config --file` (1) `git config --get` (3) `git config --get-regexp` (6) `git config --unset` (3)
 - **git count-objects** ناقص: `git count-objects --verbose`
 - **git diff** ناقص: `git diff --submodule`
 - **git diff-tree** ناقص: `git diff-tree --no-stat` `git diff-tree --stdin`
 - **git difftool** ناقص: `git difftool --tool-help`
 - **git gc** ناقص: `git gc --auto`
 - **git hash-object** ناقص: `git hash-object --stdin`. مذكور من غير شرح: `git hash-object -w` (2)
-- **git init** ناقص: `git init --quiet` `git init --initial-branch` `git init --shared`. مذكور من غير شرح: `git init --bare` (20)
+- **git init** ناقص: `git init --quiet` `git init --initial-branch` `git init --shared`. مذكور من غير شرح: `git init --bare` (22)
 - **git log** ناقص: `git log --show-signature` `git log --no-patch` `git log --submodule` `git log --find-copies`. مذكور من غير شرح: `git log --no-decorate` (4)
 - **git ls-files** ناقص: `git ls-files --error-unmatch` `git ls-files --recurse-submodules`. مذكور من غير شرح: `git ls-files --others` (2) `git ls-files --ignored` (1) `git ls-files --exclude-standard` (3)
 - **git merge** ناقص: `git merge --gpg-sign` `git merge --verify-signatures`
@@ -176,23 +176,9 @@
 - `out:gh900/7.6` Recognize when to use forks, templates, and discoverable repositories to promote collaboration.
 
 
-## GitHub CLI: ناقص 69
+## GitHub CLI: ناقص 1
 
-- **gh alias** ناقص: `gh alias delete` `gh alias import` `gh alias list` `gh alias set`
-- **gh auth** ناقص: `gh auth logout` `gh auth refresh` `gh auth setup-git` `gh auth switch`. مذكور من غير شرح: `gh auth status` (1)
-- **gh browse** ناقص: `gh browse`
-- **gh gist** ناقص: `gh gist clone` `gh gist create` `gh gist delete` `gh gist edit` `gh gist list` `gh gist rename` `gh gist view`
-- **gh issue** ناقص: `gh issue close` `gh issue comment` `gh issue edit` `gh issue reopen` `gh issue status`
-- **gh label** ناقص: `gh label clone` `gh label create` `gh label delete` `gh label edit` `gh label list`
-- **gh pr** ناقص: `gh pr checks` `gh pr close` `gh pr comment` `gh pr diff` `gh pr edit` `gh pr ready` `gh pr reopen` `gh pr revert` `gh pr review` `gh pr status` `gh pr update-branch` `gh pr view`
-- **gh release** ناقص: `gh release create` `gh release delete` `gh release edit` `gh release upload`. مذكور من غير شرح: `gh release list` (1)
-- **gh repo** ناقص: `gh repo create` `gh repo edit` `gh repo set-default` `gh repo view`. مذكور من غير شرح: `gh repo clone` (1) `gh repo list` (1) `gh repo sync` (1)
-- **gh ruleset** ناقص: `gh ruleset view`. مذكور من غير شرح: `gh ruleset check` (1) `gh ruleset list` (1)
-- **gh run** ناقص: `gh run cancel` `gh run list` `gh run rerun` `gh run view` `gh run watch`
-- **gh search** ناقص: `gh search code` `gh search commits` `gh search issues` `gh search prs` `gh search repos`
-- **gh ssh-key** ناقص: `gh ssh-key add` `gh ssh-key delete` `gh ssh-key list`
-- **gh status** ناقص: `gh status`
-- **gh api** مذكور من غير شرح: `gh api` (2)
+- **gh search** مذكور من غير شرح: `gh search repos` (1)
 
 ## مستبعد بقرار يدوي
 
@@ -233,8 +219,8 @@
 - **نادر: في gh help issue.** (7): `gh issue artifact` `gh issue delete` `gh issue lock` `gh issue pin` `gh issue transfer` `gh issue unlock` `gh issue unpin`
 - **نادر: في gh help pr.** (2): `gh pr lock` `gh pr unlock`
 - **الـ Projects من الموقع داخلة بأهداف GitHub Foundations؛ أوامر gh بتاعتها في gh help.** (19): `gh project close` `gh project copy` `gh project create` `gh project delete` `gh project edit` `gh project field-create` `gh project field-delete` `gh project field-list` `gh project item-add` `gh project item-archive` `gh project item-create` `gh project item-delete` `gh project item-edit` `gh project item-list` `gh project link` `gh project list` `gh project mark-template` `gh project unlink` `gh project view`
-- **نادر: في gh help release.** (3): `gh release delete-asset` `gh release verify` `gh release verify-asset`
-- **نادر: في gh help repo.** (10): `gh repo archive` `gh repo autolink` `gh repo delete` `gh repo deploy-key` `gh repo gitignore` `gh repo license` `gh repo read-dir` `gh repo read-file` `gh repo rename` `gh repo unarchive`
+- **نادر: في gh help release.** (3): `gh release delete-asset`✓ `gh release verify` `gh release verify-asset`
+- **نادر: في gh help repo.** (10): `gh repo archive`✓ `gh repo autolink` `gh repo delete`✓ `gh repo deploy-key` `gh repo gitignore` `gh repo license` `gh repo read-dir` `gh repo read-file` `gh repo rename`✓ `gh repo unarchive`
 
 ✓ = مستبعد من المنهج بس مشروح في الكورس برضه.
 

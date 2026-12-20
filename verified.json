@@ -8699,10 +8699,55 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local repos; docs: gh repo fork"
  },
+ "git|gh api و --json و --jq": {
+  "hash": "874955906323",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh auth": {
+  "hash": "6b57c46bc60b",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh issue و gh label": {
+  "hash": "570f6c0d99a2",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
  "git|gh pr": {
   "hash": "01e81faf35c6",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + gh --version; docs: gh auth/pr"
+ },
+ "git|gh pr checks و ready و update-branch": {
+  "hash": "a03b748928fd",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh pr review و gh status": {
+  "hash": "79ca0edf4ec7",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh release و gh gist": {
+  "hash": "892dbc893a4c",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh repo و gh browse": {
+  "hash": "cf5c22503173",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh run": {
+  "hash": "66d32f2183d8",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
+ },
+ "git|gh search و alias و ruleset": {
+  "hash": "38a4ef22ac99",
+  "date": "2026-12-20",
+  "on": "ubuntu-24.04 gh 2.103.2 (lab server imitating the GitHub API), windows gh + pwsh 7/5.1; docs: GitHub-side rules and limits"
  },
  "git|git <أمر> -h": {
   "hash": "3a299909167a",
