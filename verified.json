@@ -8729,6 +8729,11 @@
   "date": "2026-11-03",
   "on": "docs: cross-link to diag case only"
  },
+ "git|git branch -vv و --sort و -m": {
+  "hash": "8815bad48d82",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
+ },
  "git|git bundle": {
   "hash": "1367c1bda3a4",
   "date": "2026-12-19",
@@ -8743,6 +8748,11 @@
   "hash": "c030d060de0b",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + ubuntu-24.04 + pwsh 7"
+ },
+ "git|git clone --branch و --single-branch و --mirror": {
+  "hash": "8bf60d8e3c2c",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git commit --amend": {
   "hash": "c30553726087",
@@ -8778,6 +8788,11 @@
   "hash": "ab5cfa44e6bd",
   "date": "2026-12-19",
   "on": "Git Bash 2.56 + pwsh 7 + PowerShell 5.1 + ubuntu:24.04 (git 2.43)"
+ },
+ "git|git fetch و الـ refspec": {
+  "hash": "41100c758e86",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git format-patch و git am": {
   "hash": "33e9db05b636",
@@ -8874,10 +8889,20 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43"
  },
+ "git|git pull --ff-only و --autostash": {
+  "hash": "978a7c9680dd",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
+ },
  "git|git pull --rebase": {
   "hash": "43ede58131ce",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local bare remote; docs: --global writes"
+ },
+ "git|git push --delete و src:dst و push.default": {
+  "hash": "15d5e62c1c5e",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git range-diff": {
   "hash": "8a123885800f",
@@ -8923,6 +8948,11 @@
   "hash": "245c847276c3",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local bare remote + ubuntu-24.04"
+ },
+ "git|git remote show و set-url و rename": {
+  "hash": "9841e08db5a9",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git rerere": {
   "hash": "9bc92ff2aa8b",
@@ -8974,10 +9004,20 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56)"
  },
+ "git|git switch --detach و --track و -C": {
+  "hash": "f256a8ebc7ab",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
+ },
  "git|git switch / branch": {
   "hash": "35d2d975317c",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) local bare remote"
+ },
+ "git|git tag -l و -d و --sort و describe": {
+  "hash": "18fe5e0e1fc5",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git tag / cherry-pick": {
   "hash": "6ee72d79d3c4",
@@ -8988,6 +9028,11 @@
   "hash": "e2ec9d4d671b",
   "date": "2026-10-06",
   "on": "win11 Git Bash (Git 2.56) + cmd"
+ },
+ "git|git worktree move و lock و node_modules": {
+  "hash": "7abc6f630219",
+  "date": "2026-12-20",
+  "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
  "git|git بيقترح عليك الأمر": {
   "hash": "753f9e03ec14",
