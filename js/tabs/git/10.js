@@ -20,14 +20,953 @@ MORE("git", [
         prog: R`كل درس فيه سكربت حقيقي اتجرّب: hook بيرفض [[.env]]، وأداة بتطلّع صاحب كل ملف من CODEOWNERS، وسكربت رقم الإصدار من الـ commits، وcommit معمول بالـ plumbing.`,
       },
       lab: R`mkdir -p ~/lab/gitteam && cd ~/lab/gitteam`,
+      pre: [
+        { to: "git/git remote / push / pull", why: R`كل الوحدة عن ريبو مشترك بين ناس، فلازم الـ push والـ fetch يبقوا عاديين عندك` },
+        { to: "git/git tag / cherry-pick", why: R`الإصدارات والـ hotfix مبنيين عليهم` },
+        { to: "git/A..B و A...B و merge-base", why: R`الفحوصات في الـ hooks والـ CI كلها بتقارن بين commitين` },
+      ],
       projects: [
-        { lvl: 'صغير', t: R`[[hooks/]] مشترك للفريق`, what: R`فولدر [[.githooks/]] في الريبو فيه [[pre-commit]] (يرفض [[.env]] وملفات أكبر من 5MB وأي [[console.log]] جديد في [[src/]])، و [[commit-msg]] (Conventional Commits)، و [[pre-push]] (يرفض push مباشر على main). وسكربت [[setup.sh]] بيعمل [[git config core.hooksPath .githooks]]. من درسين «git hooks» و «Conventional Commits».`, done: R`على ريبو جديد بعد [[sh setup.sh]]: commit فيه [[.env]] بيترفض، ورسالة [[updated stuff]] بتترفض، و [[git push origin main]] بيترفض والـ push لـ branch بيعدّي، والـ hooks بتشتغل نفس الشكل في Git Bash و Linux.` },
-        { lvl: 'صغير', t: R`[[who-owns]]: صاحب كل ملف`, what: R`سكربت Python بياخد ملف CODEOWNERS ويطبع لكل ملف في [[git ls-files]] أصحابه (آخر سطر بيطابق بيكسب)، و [[--unowned]] يطبع الملفات اللي ملهاش حد بس، و [[--diff main]] يطبع أصحاب الملفات اللي اتغيّرت في الـ branch بس. من درس «branch protection و CODEOWNERS».`, done: R`على ملف المعمل بيطبع [[src/payments/README.md]] لـ [[@acme-co/docs]] مش لفريق الـ payments، و [[--unowned]] بيطبع [[package.json]]، و [[--diff main]] على branch غيّر ملف واحد بيطبع سطر واحد.` },
-        { lvl: 'متوسط', t: R`[[release.sh]] من Conventional Commits`, what: R`سكربت بيقرا الـ commits من آخر tag، ويطلّع رقم الإصدار الجاي (major و minor و patch)، ويكتب [[CHANGELOG.md]] مقسوم (Features و Fixes و Breaking)، ويعمل tag عليه رسالة. ويرفض لو فيه commit رسالته مش على الشكل، ويطبعها. و [[--dry-run]] يطبع بس. من درس «Conventional Commits».`, done: R`على معمل الدرس بيطبع [[v1.4.2 -> v2.0.0 (major)]] ويرفض بسبب [[update stuff]]، وبعد ما تشيل الـ commit ده بـ [[rebase]] بيكتب الـ changelog والـ tag، وتشغيله تاني مبيعملش tag مكرر.` },
-        { lvl: 'متوسط', t: R`[[clone-smart]]: أسرع clone للشغل اللي محتاجه`, what: R`سكربت بياخد URL ومسارات ([[apps/api docs]])، ويعمل [[clone --filter=blob:none --sparse]] و [[sparse-checkout set]]، ويطبع الحجم والوقت قبل وبعد مقارنة بـ clone كامل. و [[--ci]] يعمل [[--depth 1]] بدل كده. من درس «shallow clone و sparse-checkout».`, done: R`على ريبو المعمل (٣٠ commit وملف 200KB بيتغيّر كل مرة) بيطبع جدول فيه الكامل حوالي 6MB والـ sparse أقل من 200KB، ووقت كل واحد، و [[git status]] بيقول [[sparse checkout with]] ونسبة الملفات.` },
-        { lvl: 'كبير', t: R`سيرفر git صغير بحماية main`, what: R`ريبو bare على سيرفر (أو كونتينر) فيه: [[receive.denyNonFastForwards]] و [[receive.denyDeletes]]، و [[pre-receive]] بيرفض push مباشر على main إلا من يوزر [[release-bot]] (عن طريق متغيّر بيتحط في [[authorized_keys]] أو [[GIT_PUSH_OPTIONS]])، وبيرفض commits رسايلها مش Conventional، وبيرفض ملفات أكبر من حد. و [[post-receive]] بيكتب سطر لوج (مين، أنهي ref، من هاش لهاش). من دروس «git hooks» و «branch protection و CODEOWNERS».`, done: R`على المعمل: [[push --force]] على main بيطلّع [[(non-fast-forward)]]، و push عادي على main بيطلّع [[(pre-receive hook declined)]] برسالتك، و push من [[release-bot]] بيعدّي، وملف كبير بيترفض باسمه، واللوج فيه سطر لكل push نجح بس.`, ext: R`زوّد CODEOWNERS حقيقي: [[pre-receive]] بيقرا [[.github/CODEOWNERS]] من الـ commit الجديد، ويرفض تعديل ملفات فريق الـ payments من غير trailer [[Approved-by:]] من حد في الفريق ده.` },
-        { lvl: 'كبير', t: R`[[git-inspect]]: اقرا ريبو من جوه`, what: R`أداة Python من غير مكتبات بتقرا [[.git/]] مباشرة: [[HEAD]] والـ refs (من الملفات و [[packed-refs]])، وتفك أي loose object بـ [[zlib]] وتطبع نوعه وحجمه ومحتواه، وتمشي على تاريخ main من الـ [[parent]]. وتقارن ناتجها بـ [[git cat-file -p]] و [[git log --format=%H]]. من درس «جوه .git/».`, done: R`على معمل الدرس بالتواريخ الثابتة بتطبع نفس الهاشات ([[7b4a021]] و [[b7673e5]]) ونفس محتوى [[git cat-file -p HEAD]] حرف بحرف، وبعد [[git gc]] بتقول «object موجود في pack» بدل ما تقع.`, ext: R`زوّد قراية ملفات الـ pack ([[.idx]] و [[.pack]]) وفك الـ deltas، أو اعمل [[git-inspect fsck]] يتأكد إن كل object هاشه بيطابق محتواه.` },
-        { lvl: 'فكرة', t: R`دليل git للفريق بتاعك`, what: R`صفحة واحدة (أو [[CONTRIBUTING.md]]) بتقول: طريقة الـ branches (trunk ولا flow وليه)، وشكل الرسالة، والـ hooks وإزاي تتسطّب، ومين يراجع إيه، وإزاي تعمل release، وإيه اللي ممنوع على main. وكل قاعدة جنبها الأداة اللي بتفرضها (hook، أو CI، أو حماية).`, done: R`زميل جديد قدر يعمل أول PR من غير ما يسأل حد، وكل قاعدة في الدليل ليها أداة بتمسكها لو اتنست، ومفيش قاعدة «بنفتكرها وخلاص».`, ext: R`اعمل منه template ريبو على GitHub فيه الـ hooks والـ workflow والـ CODEOWNERS جاهزين، وأي مشروع جديد يبدأ منه.` },
+        { lvl: 'صغير', t: R`[[hooks/]] مشترك للفريق`, what: R`فولدر [[.githooks/]] في الريبو فيه [[pre-commit]] (يرفض [[.env]] وملفات أكبر من 5MB وأي [[console.log]] جديد في [[src/]])، و [[commit-msg]] (Conventional Commits)، و [[pre-push]] (يرفض push مباشر على main). وسكربت [[setup.sh]] بيعمل [[git config core.hooksPath .githooks]]. من درسين «git hooks» و «Conventional Commits».`, done: R`على ريبو جديد بعد [[sh setup.sh]]: commit فيه [[.env]] بيترفض، ورسالة [[updated stuff]] بتترفض، و [[git push origin main]] بيترفض والـ push لـ branch بيعدّي، والـ hooks بتشتغل نفس الشكل في Git Bash و Linux.`, sol: R`## شكل الفولدر
+
+~~~text المشروع
+shop-api/
+├── .githooks/
+│   ├── pre-commit      الأسرار والملفات الكبيرة و console.log
+│   ├── commit-msg      شكل الرسالة
+│   └── pre-push        ممنوع push على main
+├── setup.sh            مرة واحدة بعد الـ clone
+└── src/
+~~~
+
+الأسامي من غير امتداد ([[pre-commit]] مش [[pre-commit.sh]])، لأن git بيدوّر على الاسم ده بالحرف.
+
+## الملفات
+
+~~~bash .githooks/pre-commit
+#!/bin/sh
+# الأسرار والملفات الكبيرة و console.log الجديد. بيفحص اللي داخل الـ commit بس
+max=$((5 * 1024 * 1024)) bad=0
+say() { echo "pre-commit: $*" >&2; bad=1; }
+
+list=$(mktemp); trap 'rm -f "$list"' EXIT
+git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR > "$list"
+
+while IFS= read -r f; do
+  case $__{f##*/} in
+    .env.example) ;;
+    .env|.env.*) say "$f مش هيدخل الـ commit" ;;
+  esac
+  size=$(git cat-file -s ":$f")                             # حجم النسخة اللي في الـ index
+  [ "$size" -le "$max" ] || say "$f حجمه $((size / 1048576))MB (الحد 5MB)"
+done < "$list"
+
+added=$(git diff --cached -U0 -- src | grep '^+[^+]' | grep -F 'console.log')
+[ -z "$added" ] || { say "console.log جديد في src:"; printf '%s\n' "$added" >&2; }
+exit $bad
+~~~
+
+~~~bash .githooks/commit-msg
+#!/bin/sh
+first=$(head -n 1 "$1")
+case $first in 'Merge '*|'Revert "'*|'fixup! '*|'squash! '*) exit 0 ;; esac    # رسايل git الجاهزة
+types='feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert'
+printf '%s\n' "$first" | grep -qE "^($types)(\([a-z0-9-]+\))?!?: .+" && exit 0
+echo "commit-msg: الرسالة لازم تبقى زي: fix(cart): round totals" >&2
+echo "  اللي كتبته: $first" >&2
+exit 1
+~~~
+
+~~~bash .githooks/pre-push
+#!/bin/sh
+while read -r _ _ remote_ref _; do
+  [ "$remote_ref" != refs/heads/main ] || { echo "pre-push: ممنوع push مباشر على main، ارفع branch وافتح PR" >&2; exit 1; }
+done
+~~~
+
+~~~bash setup.sh
+#!/bin/sh
+# setup.sh: مرة واحدة بعد الـ clone
+set -e
+cd "$(git rev-parse --show-toplevel)"
+old=$(git config --get core.hooksPath || true)
+[ -z "$old" ] || [ "$old" = .githooks ] || { echo "core.hooksPath متظبط على $old: شيله الأول" >&2; exit 1; }
+chmod +x .githooks/*
+git config core.hooksPath .githooks
+echo "hooks: $(ls .githooks | tr '\n' ' ')"
+~~~
+
+## الشرح
+
+- **[[list]] في ملف مؤقت مش pipe:** [[git diff … | while read]] بيشغّل اللوب في shell تاني، فـ [[bad=1]] جواه كانت هتضيع والـ hook يعدّي كل حاجة.
+- **[[case $__{f##*/}]]:** الاسم من غير المسار. كده [[src/.env.local]] بيتمسك زي [[.env]]، و [[.env.example]] بيعدّي لأنه مكتوب قبلهم.
+- **[[git cat-file -s ":$f"]]:** حجم النسخة اللي في الـ index. [[wc -c "$f"]] كان هيقيس اللي على الديسك، وممكن تكون غيّرته بعد الـ [[add]].
+- **[[git diff --cached -U0 -- src | grep '^+[^+]']]:** السطور **المتضافة** بس. [[console.log]] القديم مش ذنبك انت، و [[[^+]]] بيشيل سطر [[+++ b/src/app.js]].
+- **[[commit-msg]] بيستثني [[Merge]] و [[Revert]] و [[fixup!]]:** رسايل git بيكتبها بنفسه، ورفضها كان هيكسر [[git merge]] و [[rebase --autosquash]].
+- **[[setup.sh]] بيرفض لو [[core.hooksPath]] متظبط على حاجة تانية:** (husky مثلًا). الكتابة فوقه كانت هتوقّف hooks الفريق من غير ما حد يعرف.
+
+## التشغيل والناتج
+
+~~~text sh setup.sh
+hooks: commit-msg pre-commit pre-push
+~~~
+
+| جرّبت | الناتج |
+|---|---|
+| commit فيه [[.env]] | [[pre-commit: .env مش هيدخل الـ commit]]، رقم الخروج ١ |
+| commit فيه [[.env.example]] | عدّى |
+| ملف ٧ ميجا و [[console.log(a)]] جديد | السطرين مع بعض: [[big.bin حجمه 7MB (الحد 5MB)]] و [[console.log جديد في src:]] |
+| رسالة [[updated stuff]] | [[commit-msg: الرسالة لازم تبقى زي: fix(cart): round totals]] |
+| رسالة [[feat(app): b]] | عدّت |
+| [[git push origin main]] | [[pre-push: ممنوع push مباشر على main، ارفع branch وافتح PR]] |
+| [[git push origin feature/b]] | عدّى، و [[git ls-remote --heads origin]] فيه الـ branch ده بس |
+
+نفس النتايج بالحرف على Git Bash و Ubuntu.
+
+## فخ بيظهر بعد الـ clone على Linux
+
+~~~text git ls-files -s .githooks (اتعمله commit من ويندوز)
+100644 …	.githooks/commit-msg
+100644 …	.githooks/pre-commit
+100644 …	.githooks/pre-push
+~~~
+
+[[100644]] = مش executable. ويندوز مبيفرّقش، بس على Linux و Mac git بيتجاهل الـ hook اللي مش executable. [[setup.sh]] بيعمل [[chmod +x]] فبيشتغل، بس الـ [[chmod]] ده نفسه هيخلّي التلات ملفات ظاهرين [[ M]] في [[git status]] عند كل واحد. الحل مرة واحدة من جهازك:
+
+~~~bash
+git update-index --chmod=+x .githooks/*
+git commit -m "chore: make the hooks executable"
+~~~
+
+## متنساش
+
+دي راحة مش حماية: [[--no-verify]] بيتخطاهم. نفس الفحوصات محتاجة تبقى في الـ CI (مشروع «دليل git للفريق بتاعك» فيه الـ workflow جاهز).` },
+        { lvl: 'صغير', t: R`[[who-owns]]: صاحب كل ملف`, what: R`سكربت Python بياخد ملف CODEOWNERS ويطبع لكل ملف في [[git ls-files]] أصحابه (آخر سطر بيطابق بيكسب)، و [[--unowned]] يطبع الملفات اللي ملهاش حد بس، و [[--diff main]] يطبع أصحاب الملفات اللي اتغيّرت في الـ branch بس. من درس «branch protection و CODEOWNERS».`, done: R`على ملف المعمل بيطبع [[src/payments/README.md]] لـ [[@acme-co/docs]] مش لفريق الـ payments، و [[--unowned]] بيطبع [[package.json]]، و [[--diff main]] على branch غيّر ملف واحد بيطبع سطر واحد.`, sol: R`## الكود
+
+~~~python who_owns.py
+#!/usr/bin/env python3
+"""who_owns.py [--unowned] [--diff BASE] [PATH...]: owners of each tracked file, from CODEOWNERS"""
+import argparse, pathlib, re, subprocess, sys
+
+sys.stdout.reconfigure(encoding="utf-8")
+cli = argparse.ArgumentParser()
+cli.add_argument("paths", nargs="*")
+cli.add_argument("--unowned", action="store_true", help="only files without an owner, exit 1 if any")
+cli.add_argument("--diff", metavar="BASE", help="only files changed since BASE")
+cli = cli.parse_args()
+
+
+def git(*cmd):
+    done = subprocess.run(["git", *cmd], capture_output=True)
+    if done.returncode:
+        sys.exit(done.stderr.decode("utf-8", "replace").strip())
+    return done.stdout.decode("utf-8")
+
+
+def to_regex(pat):
+    anchored = "/" in pat.rstrip("/")          # فيه / في الأول أو النص = من أول الريبو
+    body = re.escape(pat.strip("/"))
+    body = body.replace(r"\*\*/", "(?:.*/)?").replace(r"\*\*", ".*").replace(r"\*", "[^/]*").replace(r"\?", "[^/]")
+    if pat.endswith("/"):
+        tail = "/.+"                           # فولدر: كل اللي جواه
+    elif pat.endswith("/*"):
+        tail = ""                              # docs/* = الملفات المباشرة بس
+    else:
+        tail = "(?:/.+)?"                      # الاسم ممكن يبقى ملف أو فولدر
+    return re.compile(("" if anchored else "(?:.*/)?") + body + tail)
+
+
+top = pathlib.Path(git("rev-parse", "--show-toplevel").strip())
+for place in (".github", ".", "docs"):         # نفس ترتيب GitHub: أول واحد موجود
+    source = top / place / "CODEOWNERS"
+    if source.exists():
+        break
+else:
+    sys.exit("no CODEOWNERS file")
+
+rules = []
+for n, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+    words = line.split("#", 1)[0].split()
+    if not words:
+        continue
+    if words[0].startswith("!") or "[" in words[0]:
+        print(f"CODEOWNERS:{n}: '{words[0]}' is not supported on GitHub, skipped", file=sys.stderr)
+        continue
+    rules.append((n, to_regex(words[0]), words[1:]))
+
+if cli.diff:
+    names = git("-C", str(top), "diff", "--name-only", "--diff-filter=d", "-z", f"{cli.diff}...HEAD")
+else:
+    names = git("-C", str(top), "ls-files", "-z", "--", *cli.paths)
+
+orphans = 0
+for path in filter(None, names.split("\0")):
+    line, who = 0, []
+    for n, rule, people in rules:              # آخر سطر بيطابق بيكسب
+        if rule.fullmatch(path):
+            line, who = n, people
+    if not who:
+        orphans += 1
+    if not cli.unowned or not who:
+        print(f"{path:30} {' '.join(who) or '(no owner)':34} {f'line {line}' if line else 'no rule'}")
+sys.exit(1 if cli.unowned and orphans else 0)
+~~~
+
+## الفكرة
+
+من كل سطر في CODEOWNERS بنعمل regex، وكل ملف بنجرّبه على السطور **بالترتيب**، وآخر واحد طابق بيكسب.
+
+| السطر | الـ regex بيطابق |
+|---|---|
+| [[*]] | أي ملف |
+| [[*.md]] | أي [[.md]] في أي عمق: مفيش [[/]]، فبنسمح بأي مسار قبله |
+| [[/src/payments/]] | كل اللي جوه الفولدر ده، من أول الريبو |
+| [[docs/*]] | اللي في [[docs/]] على طول بس، و [[docs/deep/b.txt]] لأ |
+| [[apps/]] | فولدر [[apps]] في أي مكان |
+| [[**/logs]] | [[logs]] في أي عمق |
+
+## أهم الأجزاء
+
+- **[[anchored = "/" in pat.rstrip("/")]]:** قاعدة gitignore: [[/]] في الأول أو النص بتثبّت السطر على أول الريبو، و [[/]] في الآخر لوحدها لأ.
+- **[[re.escape]] الأول:** عشان النقطة في [[.md]] تبقى نقطة مش «أي حرف»، وبعدين بنرجّع معنى [[*]] و [[**]] و [[?]].
+- **[[*]] بتبقى [[[^/]*]]:** أي حاجة ما عدا [[/]]، فمبتعدّيش فولدر.
+- **[[for place in (".github", ".", "docs")]]:** نفس ترتيب GitHub، وأول واحد موجود بس هو اللي بيتقري.
+- **[[!]] و [[[ ]]]:** GitHub مش بيدعمهم وبيتخطى السطر، فإحنا بنتخطاه وبنقول على stderr.
+- **[[-z]]:** الأسامي مفصولة ببايت صفر، فالمسافات والعربي سلام.
+- **رقم السطر في الناتج:** بيجاوب «ليه الملف ده راح لهم؟» من غير ما تعيد القراية.
+
+## الناتج
+
+~~~text python who_owns.py
+.github/CODEOWNERS             @acme-co/web                       line 2
+.github/workflows.yml          @acme-co/web                       line 2
+docs/setup.md                  @acme-co/docs                      line 5
+package.json                   (no owner)                         line 6
+prisma/migrations/001.sql      @acme-co/backend                   line 4
+src/cart/cart.js               @acme-co/web                       line 2
+src/payments/README.md         @acme-co/docs                      line 5
+src/payments/charge.js         @acme-co/payments @mona            line 3
+~~~
+
+~~~text python who_owns.py --unowned (رقم الخروج 1)
+package.json                   (no owner)                         line 6
+~~~
+
+~~~text python who_owns.py --diff main
+src/cart/cart.js               @acme-co/web                       line 2
+~~~
+
+[[package.json]] عليه [[line 6]] مش [[no rule]]: فيه سطر طابقه عن قصد ومن غير أصحاب. [[no rule]] معناها إن مفيش ولا سطر وصل للملف، وده غالبًا نسيان.
+
+وعلى ملف فيه سطور صعبة:
+
+~~~text stderr
+CODEOWNERS:7: '!x' is not supported on GitHub, skipped
+CODEOWNERS:8: 'src/[ab].js' is not supported on GitHub, skipped
+~~~
+
+و [[x/my file.ts]] و [[x/عربي.ts]] اتطبعوا كل واحد في سطره وبصاحبه.
+
+## حدوده
+
+بيعرف المطابقة بس. مبيعرفش إن [[@acme-co/payments]] موجود فعلًا وعنده write على الريبو (شرط GitHub). دي تتشاف في صفحة الملف على GitHub، أو من [[gh api repos/OWNER/REPO/codeowners/errors]] (من وثائق GitHub).` },
+        { lvl: 'متوسط', t: R`[[release.sh]] من Conventional Commits`, what: R`سكربت بيقرا الـ commits من آخر tag، ويطلّع رقم الإصدار الجاي (major و minor و patch)، ويكتب [[CHANGELOG.md]] مقسوم (Features و Fixes و Breaking)، ويعمل tag عليه رسالة. ويرفض لو فيه commit رسالته مش على الشكل، ويطبعها. و [[--dry-run]] يطبع بس. من درس «Conventional Commits».`, done: R`على معمل الدرس بيطبع [[v1.4.2 -> v2.0.0 (major)]] ويرفض بسبب [[update stuff]]، وبعد ما تشيل الـ commit ده بـ [[rebase]] بيكتب الـ changelog والـ tag، وتشغيله تاني مبيعملش tag مكرر.`, sol: R`## الملفين
+
+[[changelog.sh]] هو حل تمرين الدرس، و [[release.sh]] بيناديه. حطهم جنب بعض.
+
+~~~bash release.sh
+#!/usr/bin/env bash
+# release.sh [--dry-run]: رقم الإصدار الجاي و CHANGELOG.md والـ tag من الـ commits
+set -euo pipefail
+dry=0; [ "$__{1:-}" != --dry-run ] || dry=1
+here=$(cd "$(dirname "$0")" && pwd)
+cd "$(git rev-parse --show-toplevel)"
+
+last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null) || { echo "no tag yet: git tag -a v0.1.0 -m v0.1.0" >&2; exit 1; }
+range=$last..HEAD
+
+# ١) الزيادة: أكبر واحدة بتكسب
+subjects=$(git log --no-merges --format=%s "$range")
+has() { grep -qE "$1" <<< "$2"; }
+if   has '^[a-z]+(\([^)]*\))?!: ' "$subjects" || has '^BREAKING[ -]CHANGE: ' "$(git log --format=%b "$range")"; then bump=major
+elif has '^feat(\([^)]*\))?: ' "$subjects"; then bump=minor
+elif has '^(fix|perf)(\([^)]*\))?: ' "$subjects"; then bump=patch
+else echo "$last: no feat or fix since, nothing to release"; exit 0; fi
+
+IFS=. read -r major minor patch <<< "$__{last#v}"
+case $bump in
+  major) next=v$((major + 1)).0.0 ;;
+  minor) next=v$major.$((minor + 1)).0 ;;
+  patch) next=v$major.$minor.$((patch + 1)) ;;
+esac
+echo "$last -> $next ($bump)"
+
+# ٢) الرسايل الغلط: بترفض قبل أي تغيير
+bad=$(git log --no-merges --format='  %h %s' "$range" | grep -vE '^  [0-9a-f]+ [a-z]+(\([a-z0-9-]+\))?!?: .' || true)
+[ -z "$bad" ] || { printf 'refused, not Conventional Commits:\n%s\n' "$bad" >&2; exit 1; }
+
+notes=$(VERSION=$next bash "$here/changelog.sh" "$last" HEAD)
+if [ "$dry" = 1 ]; then printf '%s\n' "$notes"; exit 0; fi
+
+# ٣) الكتابة
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "refused: commit or stash your changes first" >&2; exit 1; }
+old=$(tail -n +3 CHANGELOG.md 2>/dev/null || true)          # من غير العنوان والسطر الفاضي
+{ printf '# Changelog\n\n%s\n' "$notes"; [ -z "$old" ] || printf '\n%s\n' "$old"; } > CHANGELOG.md.new
+mv CHANGELOG.md.new CHANGELOG.md
+git add CHANGELOG.md
+git commit -qm "chore(release): $next"
+git tag -a "$next" -m "$notes" --cleanup=verbatim
+echo "tagged $next. Next: git push --follow-tags"
+~~~
+
+~~~bash changelog.sh
+#!/usr/bin/env bash
+# changelog.sh FROM TO: قسم CHANGELOG من الـ commits اللي بينهم
+set -euo pipefail
+from=$__{1:?usage: changelog.sh FROM TO} to=$__{2:?usage: changelog.sh FROM TO}
+breaking='' features='' fixes='' performance=''
+shape='^([a-z]+)(\(([a-z0-9-]+)\))?(!?): (.+)$'
+
+while read -r hash subject; do
+  [[ $subject =~ $shape ]] || continue                      # مش على الشكل: مش بيدخل
+  type=$__{BASH_REMATCH[1]} scope=$__{BASH_REMATCH[3]} bang=$__{BASH_REMATCH[4]} text=$__{BASH_REMATCH[5]}
+  line="- $__{scope:+**$scope:** }$text ($hash)"$'\n'
+  note=$(git log -1 --format=%b "$hash" | sed -nE 's/^BREAKING[ -]CHANGE: //p' | head -n 1)
+
+  if [ -n "$bang$note" ]; then breaking+=$line; [ -z "$note" ] || breaking+="  - $note"$'\n'; fi
+  case $type in
+    feat) features+=$line ;;
+    fix)  fixes+=$line ;;
+    perf) performance+=$line ;;
+  esac
+done < <(git log --no-merges --format='%h %s' "$from..$to")
+
+section() { [ -z "$2" ] || printf '\n### %s\n\n%s' "$1" "$2"; }
+echo "## $__{VERSION:-$to} ($(git log -1 --format=%cs "$to"))"
+section '⚠ BREAKING CHANGES' "$breaking"
+section 'Features' "$features"
+section 'Bug Fixes' "$fixes"
+section 'Performance' "$performance"
+~~~
+
+## الترتيب هو أهم حاجة
+
+| الخطوة | ليه هنا |
+|---|---|
+| ١) احسب الرقم واطبعه | من غير أي كتابة |
+| ٢) ارفض لو فيه رسالة غلط | قبل ما أي ملف يتلمس، فالرفض مبيسيبش حاجة نص معمولة |
+| [[--dry-run]] بيقف هنا | اتفحص زي الحقيقي بالظبط، وطبع بدل ما يكتب |
+| ٣) ارفض لو فيه تعديلات مش متعملها commit | عشان الـ commit بتاع الإصدار يبقى فيه [[CHANGELOG.md]] بس |
+| اكتب، commit، tag | الـ tag آخر حاجة: لو أي حاجة قبله وقعت مفيش إصدار |
+
+## الشرح
+
+- **[[git describe --tags --abbrev=0 --match 'v[0-9]*']]:** اسم آخر tag وبس، ومن الـ tags اللي شكلها رقم إصدار.
+- **[[has]]:** [[grep -q]] على نص في متغيّر. الترتيب major ثم minor ثم patch، وأول واحد يتحقق هو الأكبر.
+- **[[IFS=. read -r major minor patch]]:** بيقسّم [[1.4.2]] على النقطة لتلات متغيّرات.
+- **[[$((minor + 1))]]:** حساب مش نص. لو [[1.9.0]] الجاي [[1.10.0]] مش [[2.0.0]].
+- **[[tail -n +3]]:** محتوى الـ changelog القديم من غير عنوانه والسطر الفاضي، والجديد بيتحط فوقه.
+- **[[--cleanup=verbatim]]:** من غيرها git بيمسح أي سطر أوله [[#]] من رسالة الـ tag، يعني كل عناوين الـ markdown.
+- **[[chore(release): v2.0.0]]:** نوعه مبيزوّدش رقم، فالتشغيلة الجاية مبتشوفوش كتغيير.
+
+## الناتج
+
+~~~text bash release.sh --dry-run (رقم الخروج 1)
+v1.4.2 -> v2.0.0 (major)
+refused, not Conventional Commits:
+  864a64b update stuff
+~~~
+
+شيل الـ commit ده. [[git rebase -i v1.4.2]] واكتب [[drop]] قدامه، أو [[reword]] لو شغله مهم:
+
+~~~text git log --oneline -2
+1d2fb63 refactor(db): pool
+bde8a7b fix(api)!: rename /order to /orders
+~~~
+
+~~~text bash release.sh
+v1.4.2 -> v2.0.0 (major)
+tagged v2.0.0. Next: git push --follow-tags
+~~~
+
+~~~markdown CHANGELOG.md
+# Changelog
+
+## v2.0.0 (2026-11-03)
+
+### ⚠ BREAKING CHANGES
+
+- **db:** pool (1d2fb63)
+  - DB_URL replaces DB_HOST and DB_PORT
+- **api:** rename /order to /orders (bde8a7b)
+
+### Features
+
+- **cart:** coupon codes (06771a2)
+
+### Bug Fixes
+
+- **api:** rename /order to /orders (bde8a7b)
+- **cart:** round totals to 2 decimals (e9f5087)
+~~~
+
+| بعدها | الناتج |
+|---|---|
+| شغّله تاني على طول | [[v2.0.0: no feat or fix since, nothing to release]]، ومفيش tag جديد |
+| ملف متعدّل ومش متعمله commit | [[refused: commit or stash your changes first]]، رقم الخروج ١ |
+| [[fix(cart): empty cart]] وشغّله | [[v2.0.0 -> v2.0.1 (patch)]]، والقسم الجديد فوق القديم في الملف |
+
+## ليه مبيعملش push
+
+الـ tag لما يترفع ممكن يشغّل deploy (درس «git و GitHub Actions»)، وسحبه بعد كده صعب. فالسكربت بيوقف عند آخر حاجة تقدر تتراجع عنها: [[git tag -d v2.0.0 && git reset --hard HEAD~1]].` },
+        { lvl: 'متوسط', t: R`[[clone-smart]]: أسرع clone للشغل اللي محتاجه`, what: R`سكربت بياخد URL ومسارات ([[apps/api docs]])، ويعمل [[clone --filter=blob:none --sparse]] و [[sparse-checkout set]]، ويطبع الحجم والوقت قبل وبعد مقارنة بـ clone كامل. و [[--ci]] يعمل [[--depth 1]] بدل كده. من درس «shallow clone و sparse-checkout».`, done: R`على ريبو المعمل (٣٠ commit وملف 200KB بيتغيّر كل مرة) بيطبع جدول فيه الكامل حوالي 6MB والـ sparse أقل من 200KB، ووقت كل واحد، و [[git status]] بيقول [[sparse checkout with]] ونسبة الملفات.`, sol: R`## الكود
+
+~~~bash clone-smart.sh
+#!/usr/bin/env bash
+# clone-smart.sh [--ci] [--compare] URL DIR [PATH...]: انسخ أقل حاجة تكفي شغلك
+set -euo pipefail
+ci=0 compare=0
+while [[ $__{1:-} == --* ]]; do
+  case $1 in --ci) ci=1 ;; --compare) compare=1 ;; *) echo "unknown option: $1" >&2; exit 2 ;; esac; shift
+done
+url=$__{1:?usage: clone-smart.sh [--ci] [--compare] URL DIR [PATH...]} dir=$__{2:?DIR}; shift 2
+[ ! -e "$dir" ] || { echo "refused: $dir exists" >&2; exit 1; }
+
+size() { local k; k=$(du -sk "$1/.git" | cut -f1); echo "$__{k}K"; }
+ms()   { if [[ $(date +%N) == *N* ]]; then echo $(( $(date +%s) * 1000 )); else echo $(( $(date +%s%N) / 1000000 )); fi; }
+row()  { printf '%-9s %8s %8s  %s\n' "$@"; }
+report() { row "$1" "$(size "$2")" "$(( $(ms) - start ))ms" "$(git -C "$2" rev-list --count HEAD)"; }
+
+row CLONE .git TIME COMMITS
+if [ "$compare" = 1 ]; then
+  tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
+  start=$(ms); git clone -q "$url" "$tmp/full"; report full "$tmp/full"
+fi
+
+start=$(ms)
+if [ "$ci" = 1 ]; then
+  git clone -q --depth 1 "$url" "$dir"; report ci "$dir"
+else
+  out=$(git clone -q --filter=blob:none --sparse "$url" "$dir" 2>&1) || { echo "$out" >&2; exit 1; }
+  case $out in *'not recognized'*) echo "note: the server ignored --filter, so all the old content came down" >&2 ;; esac
+  [ $# = 0 ] || git -C "$dir" sparse-checkout set "$@"
+  report smart "$dir"
+fi
+git -C "$dir" status | grep 'sparse checkout' || true
+~~~
+
+## الشرح
+
+- **[[--ci]] بيعمل [[--depth 1]]:** الـ runner بيتمسح بعد الـ job، فالتاريخ ملوش لازمة. من غيره [[--filter=blob:none --sparse]]: تاريخ كامل، ومحتوى اللي انت محتاجه بس.
+- **[[sparse-checkout set "$@"]]:** المسارات اللي فاضلة بعد الـ URL والفولدر.
+- **[[--compare]] في [[mktemp -d]]:** الـ clone الكامل بيتعمل في فولدر مؤقت بيتمسح لوحده بـ [[trap … EXIT]]، حتى لو السكربت وقع.
+- **[[refused: … exists]]:** مبيكتبش فوق فولدر موجود أبدًا.
+- **[[ms]]:** [[date +%N]] (النانو ثانية) مش موجودة في كل نسخ [[date]] على Mac، فلو مش مدعومة بيحسب بالثواني.
+- **[[not recognized]]:** السيرفر اللي مش مفعّل [[uploadpack.allowFilter]] بيتجاهل [[--filter]] وبيبعت كل حاجة، و git بيحذّر بس. السكربت بيقولهالك بوضوح بدل ما تستغرب من الحجم.
+
+## الناتج
+
+~~~text bash clone-smart.sh --compare "$URL" small apps/api docs
+CLONE         .git     TIME  COMMITS
+full         5964K   1885ms  30
+smart         109K    645ms  30
+You are in a sparse checkout with 67% of tracked files present.
+~~~
+
+~~~text bash clone-smart.sh --ci "$URL" small-ci
+CLONE         .git     TIME  COMMITS
+ci            274K    444ms  1
+~~~
+
+على Ubuntu: 6068K في 390ms، و 228K في 119ms. الوقت هنا من القرص. على سيرفر بعيد الفرق بيكبر، لأن اللي بيتوفّر هو اللي كان هينزل من الشبكة.
+
+## التأكيد إن النسخة الصغيرة شغّالة
+
+~~~text git -C small log --oneline | wc -l ثم الملفات اللي على الديسك
+30
+small/apps/api/server.js
+small/docs/guide.md
+~~~
+
+الـ ٣٠ commit كلهم موجودين، والملف الكبير اللي برة المسارات لأ.
+
+## لو السيرفر مش بيدعم الفلتر
+
+~~~text
+note: the server ignored --filter, so all the old content came down
+smart        5967K   2035ms  30
+~~~
+
+الـ sparse اشتغل (الفولدر صغير)، بس الـ [[.git]] كامل. GitHub و GitLab بيدعموه. على سيرفرك: [[git -C repo.git config uploadpack.allowFilter true]].` },
+        { lvl: 'كبير', t: R`سيرفر git صغير بحماية main`, what: R`ريبو bare على سيرفر (أو كونتينر) فيه: [[receive.denyNonFastForwards]] و [[receive.denyDeletes]]، و [[pre-receive]] بيرفض push مباشر على main إلا من يوزر [[release-bot]] (عن طريق متغيّر السيرفر بيحطه من [[authorized_keys]] لكل مفتاح)، وبيرفض commits رسايلها مش Conventional، وبيرفض ملفات أكبر من حد. و [[post-receive]] بيكتب سطر لوج (مين، أنهي ref، من هاش لهاش). من دروس «git hooks» و «branch protection و CODEOWNERS».`, done: R`على المعمل: أي push على main من يوزر عادي (حتى بـ [[--force]]) بيطلّع [[(pre-receive hook declined)]] برسالتك، و push عادي من [[release-bot]] بيعدّي، و [[push --force]] منه هو كمان بيطلّع [[(non-fast-forward)]]، وملف كبير بيترفض باسمه، واللوج فيه سطر لكل push نجح بس.`, ext: R`زوّد CODEOWNERS حقيقي: [[pre-receive]] بيقرا [[.github/CODEOWNERS]] من الـ commit الجديد، ويرفض تعديل ملفات فريق الـ payments من غير trailer [[Approved-by:]] من حد في الفريق ده.`, sol: R`## الملفات
+
+~~~text
+hub-init.sh         بيعمل الريبو ويظبطه
+git-key.sh          بيطلّع سطر authorized_keys لكل واحد
+hub/pre-receive     القواعد: قبل القبول
+hub/post-receive    اللوج: بعد القبول
+~~~
+
+~~~bash hub-init.sh
+#!/bin/sh
+# hub-init.sh DIR: ريبو bare بقواعد على main
+set -eu
+dir=$__{1:?usage: hub-init.sh DIR} here=$(cd "$(dirname "$0")" && pwd)
+git init -q --bare -b main "$dir"
+git -C "$dir" config receive.denyNonFastForwards true
+git -C "$dir" config receive.denyDeletes true
+git -C "$dir" config hub.maxFile 1m
+cp "$here/hub/pre-receive" "$here/hub/post-receive" "$dir/hooks/"
+chmod +x "$dir/hooks/pre-receive" "$dir/hooks/post-receive"
+echo "ready: $dir"
+~~~
+
+~~~bash hub/pre-receive
+#!/bin/sh
+# pre-receive: بيتشغّل مرة واحدة قبل ما أي ref يتغيّر. أي رفض = الـ push كله مرفوض
+user=$__{PUSHER:-unknown} bad=0
+max=$(git config --type=int --get hub.maxFile || echo 5242880)
+types='feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert'
+no() { echo "refused: $*" >&2; bad=1; }
+
+while read -r old new ref; do
+  case $new in *[!0]*) ;; *) continue ;; esac               # مسح: receive.denyDeletes بيتصرف فيه
+  [ "$ref" != refs/heads/main ] || [ "$user" = release-bot ] ||
+    no "$user مينفعش يعمل push على main: ارفع branch وافتح PR"
+
+  for c in $(git rev-list --no-merges "$new" --not --all); do         # الـ commits الجديدة على السيرفر بس
+    subject=$(git log -1 --format=%s "$c")
+    printf '%s\n' "$subject" | grep -qE "^($types)(\([a-z0-9-]+\))?!?: .+" ||
+      no "$(git rev-parse --short "$c") رسالته مش على الشكل: $subject"
+  done
+
+  big=$(git rev-list --objects "$new" --not --all |
+    git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' |
+    awk -v max="$max" '$1 == "blob" && $2 > max { size = $2; sub(/^[^ ]+ [^ ]+ /, ""); printf "%s (%d KB) ", $0, size / 1024 }')
+  [ -z "$big" ] || no "ملفات أكبر من $((max / 1024)) KB: $big"
+done
+exit $bad
+~~~
+
+~~~bash hub/post-receive
+#!/bin/sh
+# post-receive: بيتشغّل بعد القبول، وبياخد الـ refs اللي اتغيّرت فعلًا بس
+while read -r old new ref; do
+  printf '%s %s %s %.7s..%.7s\n' "$(date '+%F %T')" "$__{PUSHER:-unknown}" "$ref" "$old" "$new" >> push.log
+done
+~~~
+
+~~~bash git-key.sh
+#!/bin/sh
+# git-key.sh NAME < key.pub: سطر authorized_keys بيثبّت الاسم على المفتاح
+name=$__{1:?usage: git-key.sh NAME < key.pub}
+read -r key
+printf 'restrict,command="PUSHER=%s git-shell -c \\"$SSH_ORIGINAL_COMMAND\\"" %s\n' "$name" "$key"
+~~~
+
+## السيرفر يعرف مين بيعمل push إزاي؟
+
+الكل بيدخل بيوزر واحد اسمه [[git]]، فاسم اليوزر مش كفاية. اللي بيفرّق هو **المفتاح**. كل مفتاح في [[authorized_keys]] ليه سطر بيفرض أمر معين:
+
+~~~text ~git/.ssh/authorized_keys
+restrict,command="PUSHER=ali git-shell -c \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA... ali@laptop
+restrict,command="PUSHER=release-bot git-shell -c \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA... bot
+~~~
+
+- **[[command="…"]]:** مهما طلب العميل، السيرفر بيشغّل ده. وهو اللي بيحط [[PUSHER]]، مش العميل.
+- **[[$SSH_ORIGINAL_COMMAND]]:** اللي العميل طلبه فعلًا ([[git-receive-pack 'shop.git']]).
+- **[[git-shell]]:** بيشغّل أوامر git بس. لو سُرق المفتاح مش هيدّي حد shell.
+- **[[restrict]]:** قافل الـ port forwarding والـ agent والـ terminal.
+
+ليه مش [[git push -o user=release-bot]]؟ لأن [[GIT_PUSH_OPTIONS]] **العميل** هو اللي بيكتبها، فأي حد يقول إنه الـ bot. مناسبة لملاحظات زي [[-o skip-ci]]، مش لإثبات هوية.
+
+## شرح [[pre-receive]]
+
+- **[[git rev-list --no-merges "$new" --not --all]]:** الـ commits اللي لسه مش على السيرفر. شغّالة مع branch جديد وقديم من غير فرق.
+- **[[git rev-list --objects … | git cat-file --batch-check]]:** كل الملفات اللي في الـ commits الجديدة وأحجامها. بيمسك ملف كبير اتضاف في commit واتمسح في اللي بعده، لأنه لسه هيدخل التاريخ.
+- **[[%(rest)]] و [[sub()]] في awk:** اسم الملف كامل حتى لو فيه مسافات.
+- **[[hub.maxFile]]:** الحد في إعدادات الريبو، فكل ريبو ليه حد من غير ما تعدّل السكربت.
+- **[[post-receive]]** بياخد الـ refs اللي اتغيّرت **فعلًا** بس، عشان كده اللوج مفيهوش محاولات مرفوضة.
+
+## الناتج
+
+~~~text ali: git push origin main
+remote: refused: ali مينفعش يعمل push على main: ارفع branch وافتح PR
+ ! [remote rejected] main -> main (pre-receive hook declined)
+~~~
+
+~~~text ali: push لـ feature/x فيه رسالة غلط وملف 2MB
+remote: refused: 3714e7c رسالته مش على الشكل: updated stuff
+remote: refused: ملفات أكبر من 1024 KB: my video.mp4 (1953 KB)
+ ! [remote rejected] feature/x -> feature/x (pre-receive hook declined)
+~~~
+
+~~~text release-bot: git push --force origin main
+remote: error: denying non-fast-forward refs/heads/main (you should pull first)
+ ! [remote rejected] main -> main (non-fast-forward)
+~~~
+
+| جرّبت | النتيجة |
+|---|---|
+| [[release-bot]] بيعمل push عادي على main | عدّى |
+| [[ali]] بيعمل [[push --force]] على main | [[(pre-receive hook declined)]]: الـ hook بيتشغّل **قبل** فحص الـ fast-forward |
+| مسح [[feature/x]] | [[(deletion prohibited)]] حتى من الـ bot |
+| [[ali]] عنده [[PUSHER=release-bot]] على جهازه | اترفض برضه: [[refused: ali …]] |
+| [[ssh git@server ls]] | [[fatal: unrecognized command 'ls']] |
+
+~~~text push.log
+2026-12-20 10:15:00 release-bot refs/heads/main 0000000..7db67cd
+2026-12-20 10:15:00 ali refs/heads/feature/x 0000000..50cc767
+2026-12-20 10:15:00 release-bot refs/heads/main 7db67cd..7e2e0bc
+~~~
+
+٣ push نجحوا = ٣ سطور.
+
+## اتجرّب فين
+
+القواعد اتجرّبت على Git Bash و Ubuntu بريبو على الديسك (و [[PUSHER]] بإيدنا). وسطور [[authorized_keys]] ومحاولة انتحال الاسم اتجرّبوا بـ sshd حقيقي في كونتينر Ubuntu.
+
+## خد بالك
+
+[[git revert]] بيكتب [[Revert "…"]] والـ hook هيرفضها. عدّل الرسالة لـ [[revert: …]]. وادمج على main بيوزر [[release-bot]] من سكربت بيتأكد إن الاختبارات عدّت، وإلا الـ bot بقى باب خلفي.` },
+        { lvl: 'كبير', t: R`[[git-inspect]]: اقرا ريبو من جوه`, what: R`أداة Python من غير مكتبات بتقرا [[.git/]] مباشرة: [[HEAD]] والـ refs (من الملفات و [[packed-refs]])، وتفك أي loose object بـ [[zlib]] وتطبع نوعه وحجمه ومحتواه، وتمشي على تاريخ main من الـ [[parent]]. وتقارن ناتجها بـ [[git cat-file -p]] و [[git log --format=%H]]. من درس «جوه .git/».`, done: R`على معمل الدرس بالتواريخ الثابتة بتطبع نفس الهاشات ([[7b4a021]] و [[b7673e5]]) ونفس محتوى [[git cat-file -p HEAD]] حرف بحرف، وبعد [[git gc]] بتقول «object موجود في pack» بدل ما تقع.`, ext: R`زوّد قراية ملفات الـ pack ([[.idx]] و [[.pack]]) وفك الـ deltas، أو اعمل [[git-inspect fsck]] يتأكد إن كل object هاشه بيطابق محتواه.`, sol: R`## الكود
+
+~~~python git-inspect.py
+"""git-inspect: اقرا ريبو من .git مباشرة، من غير أمر git.
+
+git-inspect.py head            HEAD فين
+git-inspect.py refs            كل الـ refs (ملفات و packed-refs)
+git-inspect.py show NAME       نوع وحجم ومحتوى object (هاش، أو branch، أو HEAD)
+git-inspect.py cat NAME        المحتوى بس، زي git cat-file -p
+git-inspect.py log [NAME]      الهاشات من NAME لأول commit
+"""
+import re
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+
+class Packed(Exception):
+    """الـ object موجود، بس جوه packfile."""
+
+
+def find_git_dir() -> Path:
+    here = Path.cwd()
+    for folder in (here, *here.parents):
+        git = folder / ".git"
+        if git.is_dir():
+            return git
+        if git.is_file():                                  # worktree أو submodule: سطر «gitdir: المسار»
+            return (folder / git.read_text().split(":", 1)[1].strip()).resolve()
+    sys.exit("not inside a git repository")
+
+
+GIT = find_git_dir()
+COMMON = GIT                                               # الـ refs والـ objects في الريبو الأصلي لو ده worktree
+if (GIT / "commondir").is_file():
+    COMMON = (GIT / (GIT / "commondir").read_text().strip()).resolve()
+
+
+def all_refs() -> dict:
+    refs = {}
+    packed = COMMON / "packed-refs"
+    if packed.is_file():
+        for line in packed.read_text().splitlines():
+            if line and line[0] not in "#^":               # # عنوان، و ^ الـ commit اللي تحت tag annotated
+                sha, name = line.split(" ", 1)
+                refs[name] = sha
+    for path in (COMMON / "refs").rglob("*"):              # الملف أحدث من packed-refs، فبيغلبه
+        if path.is_file():
+            value = path.read_text().strip()
+            refs[path.relative_to(COMMON).as_posix()] = value
+    return refs
+
+
+def resolve(name: str) -> str:
+    if name == "HEAD":
+        value = (GIT / "HEAD").read_text().strip()
+        return resolve(value[5:]) if value.startswith("ref: ") else value
+    refs = all_refs()
+    for full in (name, f"refs/heads/{name}", f"refs/tags/{name}", f"refs/remotes/{name}"):
+        if full in refs:
+            value = refs[full]
+            return resolve(value[5:]) if value.startswith("ref: ") else value
+    if re.fullmatch(r"[0-9a-f]{4,40}", name):
+        found = set()
+        if len(name) == 40:
+            return name
+        for path in (COMMON / "objects" / name[:2]).glob(name[2:] + "*"):
+            found.add(name[:2] + path.name)
+        for idx in (COMMON / "objects" / "pack").glob("*.idx"):
+            found.update(sha for sha in idx_hashes(idx) if sha.startswith(name))
+        if len(found) == 1:
+            return found.pop()
+        if found:
+            sys.exit(f"ambiguous: {name} matches {len(found)} objects")
+    if name.startswith("refs/heads/"):
+        sys.exit(f"no commit yet on {name}")
+    sys.exit(f"unknown name: {name}")
+
+
+def idx_hashes(path: Path) -> list:
+    """هاشات ملف idx نسخة 2: توقيع 8 بايت، وجدول 256 رقم، وبعده الهاشات مرتبة (20 بايت للواحد)."""
+    data = path.read_bytes()
+    if data[:8] != b"\xfftOc\x00\x00\x00\x02":
+        return []
+    count = struct.unpack(">I", data[8 + 255 * 4:8 + 256 * 4])[0]
+    start = 8 + 256 * 4
+    return [data[start + i * 20:start + (i + 1) * 20].hex() for i in range(count)]
+
+
+def read_object(sha: str) -> tuple:
+    path = COMMON / "objects" / sha[:2] / sha[2:]
+    if not path.is_file():
+        for idx in (COMMON / "objects" / "pack").glob("*.idx"):
+            if sha in idx_hashes(idx):
+                raise Packed(f"{sha}: object موجود في pack: {idx.with_suffix('.pack').name}")
+        sys.exit(f"missing object: {sha}")
+    header, _, body = zlib.decompress(path.read_bytes()).partition(b"\0")
+    kind, size = header.decode().split(" ")
+    if int(size) != len(body):
+        sys.exit(f"corrupt object: {sha} says {size} bytes, has {len(body)}")
+    return kind, body
+
+
+def pretty(kind: str, body: bytes) -> bytes:
+    """نفس شكل git cat-file -p: الـ tree بس هو اللي binary ومحتاج ترجمة."""
+    if kind != "tree":
+        return body
+    out, at = [], 0
+    while at < len(body):
+        space = body.index(b" ", at)
+        zero = body.index(b"\0", space)
+        mode, name, sha = body[at:space], body[space + 1:zero], body[zero + 1:zero + 21].hex()
+        what = {b"40000": b"tree", b"160000": b"commit"}.get(mode, b"blob")
+        out.append(b"%s %s %s\t%s\n" % (mode.rjust(6, b"0"), what, sha.encode(), name))
+        at = zero + 21
+    return b"".join(out)
+
+
+def history(sha: str):
+    """بيمشي على أول parent بس (زي git log --first-parent)."""
+    while sha:
+        yield sha
+        kind, body = read_object(sha)
+        if kind != "commit":
+            sys.exit(f"{sha} is a {kind}, not a commit")
+        head = body.split(b"\n\n", 1)[0].decode(errors="replace")
+        parents = [line[7:] for line in head.splitlines() if line.startswith("parent ")]
+        sha = parents[0] if parents else None
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    args = sys.argv[1:]
+    if not args or args[0] not in {"head", "refs", "show", "cat", "log"}:
+        sys.exit(__doc__)
+    command, name = args[0], args[1] if len(args) > 1 else "HEAD"
+    try:
+        if command == "head":
+            value = (GIT / "HEAD").read_text().strip()
+            print(value if value.startswith("ref: ") else f"detached: {value}")
+            print(resolve("HEAD"))
+        elif command == "refs":
+            for ref, sha in sorted(all_refs().items()):
+                print(sha, ref)
+        elif command == "log":
+            for sha in history(resolve(name)):
+                print(sha)
+        else:
+            kind, body = read_object(resolve(name))
+            if command == "show":
+                print(f"{kind}, {len(body)} bytes")
+                sys.stdout.flush()
+            sys.stdout.buffer.write(pretty(kind, body))
+    except Packed as where:
+        print(where)
+
+
+main()
+~~~
+
+## ماشي إزاي
+
+**١) [[find_git_dir]]:** بيطلع فولدر فولدر لحد ما يلاقي [[.git]]. ولو [[.git]] **ملف** مش فولدر (worktree أو submodule) بيقرا منه المكان الحقيقي. و [[commondir]] بيقول الـ objects المشتركة فين.
+
+**٢) [[all_refs]]:** بيقرا [[packed-refs]] الأول، وبعده ملفات [[refs/]]. الترتيب مقصود: لو نفس الـ ref في الاتنين، الملف هو الأحدث. وسطر [[^…]] في [[packed-refs]] هو الـ commit اللي تحت tag annotated، مش ref.
+
+**٣) [[resolve]]:** من اسم لهاش. [[HEAD]] بيشاور على ref، والـ ref على هاش. ولو الاسم هاش مختصر بيدوّر في الـ objects وفي فهارس الـ packs.
+
+**٤) [[read_object]]:** بيفك الملف بـ [[zlib]]، ويقسمه عند أول بايت صفر: الراس ([[commit 200]]) والمحتوى، ويتأكد إن الطول المكتوب هو الطول الحقيقي.
+
+**٥) [[pretty]]:** الـ blob والـ commit والـ tag نصهم زي ما هو. الـ tree بس اللي binary: [[mode مسافة اسم صفر]] وبعدهم ٢٠ بايت هاش، من غير فواصل بين العناصر.
+
+**٦) [[idx_hashes]]:** ملف [[.idx]]: توقيع ٨ بايت، وجدول ٢٥٦ رقم (آخرهم = عدد الـ objects)، وبعده الهاشات مرتبة. [[struct.unpack(">I")]] = رقم ٤ بايت، الكبير الأول.
+
+## الناتج
+
+~~~text python git-inspect.py show HEAD
+commit, 200 bytes
+tree 8ddef1cb5ecc3a2e9c1d910413c9fe0f81b1aae9
+parent 7b4a021b26c76d9f5fe4a8960cb954cf470dd689
+author ali <ali@example.com> 1793520300 +0200
+committer ali <ali@example.com> 1793520300 +0200
+
+docs copy
+~~~
+
+~~~text python git-inspect.py show 8ddef1c
+tree, 102 bytes
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	README.md
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	docs.md
+040000 tree 6bf39f886ffb9362a2d2c1fae780940353ea5bb5	src
+~~~
+
+## المقارنة بـ git نفسه، بايت بايت
+
+~~~bash
+for x in HEAD 7b4a 8ddef1 6bf39f ce0136 e14c; do
+  python git-inspect.py cat $x | cmp - <(git cat-file -p $x) && echo "same $x"
+done
+diff <(python git-inspect.py log) <(git log --format=%H) && echo "same log"
+~~~
+
+الستة طبعوا [[same]] (٢ commits و ٢ trees و ٢ blobs)، والـ log كمان: [[b7673e5…]] و [[7b4a021…]].
+
+لاحظ إن git كاتب [[040000]] في الناتج، والمتخزن جوه الـ tree [[40000]] من غير الصفر. [[rjust(6, b"0")]] هي اللي بتخلّي المقارنة تنجح.
+
+## بعد [[git gc]]
+
+~~~text python git-inspect.py show HEAD
+b7673e599b38ca3cbcadbdd5a76cab6dc097d558: object موجود في pack: pack-bdd87b79….pack
+~~~
+
+و [[python git-inspect.py refs]] لسه بيطبع نفس [[git show-ref]]، من [[packed-refs]]. وهاش مش موجود خالص بيطلّع [[missing object: 1111…]] ورقم الخروج ١: فيه فرق بين «موجود ومش عارف أفكه» و «ضايع».
+
+## حدوده
+
+[[log]] ماشي على أول parent بس، فعلى تاريخ فيه merges هيطابق [[git log --first-parent]] مش [[git log]]. ومبيقراش ريبوهات SHA-256 ولا [[reftable]]. فك الـ deltas في الـ packs هو الجزء اللي في «زوّد عليه».` },
+        { lvl: 'فكرة', t: R`دليل git للفريق بتاعك`, what: R`صفحة واحدة (أو [[CONTRIBUTING.md]]) بتقول: طريقة الـ branches (trunk ولا flow وليه)، وشكل الرسالة، والـ hooks وإزاي تتسطّب، ومين يراجع إيه، وإزاي تعمل release، وإيه اللي ممنوع على main. وكل قاعدة جنبها الأداة اللي بتفرضها (hook، أو CI، أو حماية).`, done: R`زميل جديد قدر يعمل أول PR من غير ما يسأل حد، وكل قاعدة في الدليل ليها أداة بتمسكها لو اتنست، ومفيش قاعدة «بنفتكرها وخلاص».`, ext: R`اعمل منه template ريبو على GitHub فيه الـ hooks والـ workflow والـ CODEOWNERS جاهزين، وأي مشروع جديد يبدأ منه.`, sol: R`## الدليل
+
+~~~markdown CONTRIBUTING.md
+# إزاي بنشتغل على shop-api
+
+## أول يوم
+    git clone git@github.com:acme-co/shop-api.git && cd shop-api
+    sh setup.sh            # بيشغّل الـ hooks
+    npm ci && npm test     # لازم يعدّوا قبل ما تبدأ
+
+## الـ branches: GitHub flow
+- $__btmain$__bt دايمًا قابل للنشر. مفيش develop.
+- branch من آخر main، عمره يومين بالكتير: $__btali/SHOP-142-coupons$__bt.
+- ليه مش git flow: بننشر كل يوم، ومفيش غير إصدار واحد شغّال.
+
+## الرسالة
+$__btنوع(مكان): وصف$__bt زي $__btfix(cart): round totals to 2 decimals$__bt.
+حاجة هتكسر العميل: $__bt!$__bt قبل النقطتين، وسطر $__btBREAKING CHANGE:$__bt في الآخر.
+
+## الـ PR
+- أقل من ٤٠٠ سطر، وفيه إيه اتغيّر وإزاي اتجرّب.
+- المراجع بيتحدد لوحده من $__bt.github/CODEOWNERS$__bt.
+- الدمج بـ Squash and merge، وعنوان الـ PR هو رسالة الـ commit.
+
+## الإصدار
+من main وهو نضيف: $__btbash release.sh --dry-run$__bt، وبعدين من غيرها، وبعدين $__btgit push --follow-tags$__bt.
+
+## اتسرّب سر؟
+غيّره من مصدره **الأول**، وبعدين قول للفريق. مسحه من git مش كفاية.
+~~~
+
+## كل قاعدة والأداة اللي بتمسكها
+
+| القاعدة | على جهازك (بيتخطى) | على السيرفر (مبيتخطاش) |
+|---|---|---|
+| ممنوع push على main | [[.githooks/pre-push]] | Require a pull request |
+| شكل الرسالة | [[.githooks/commit-msg]] | [[check-subjects.sh]] في الـ CI |
+| مفيش [[.env]] ولا ملف أكبر من 5MB | [[.githooks/pre-commit]] | [[check-files.sh]] في الـ CI |
+| صاحب الملف يراجع | مفيش | CODEOWNERS و Require review from Code Owners |
+| كل ملف جديد ليه صاحب | مفيش | [[who_owns.py --unowned --diff]] في الـ CI |
+| التاريخ مبيتغيّرش | مفيش | Block force pushes |
+| main مش بايظ | مفيش | Require status checks |
+
+**الاختبار:** قاعدة مالهاش خانة في العمود الأخير هتتنسى. يا تلاقي لها أداة، يا تشيلها من الدليل. وعشان كده «أقل من ٤٠٠ سطر» مكتوبة كنصيحة بس مش في الجدول.
+
+## الـ workflow
+
+~~~yaml .github/workflows/team-rules.yml
+name: Team rules
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    env:
+      BASE: $__{{ github.base_ref }}
+      HEAD_SHA: $__{{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Commit messages
+        run: bash scripts/check-subjects.sh "origin/$BASE" "$HEAD_SHA"
+      - name: Every changed file has an owner
+        run: python3 scripts/who_owns.py --unowned --diff "origin/$BASE"
+      - name: No secrets and no big files
+        run: bash scripts/check-files.sh "origin/$BASE" "$HEAD_SHA"
+~~~
+
+~~~bash scripts/check-subjects.sh
+#!/usr/bin/env bash
+# check-subjects.sh BASE HEAD: كل رسالة جديدة لازم تبقى Conventional Commits
+set -euo pipefail
+types='feat|fix|docs|refactor|perf|test|build|ci|chore|style|revert'
+bad=$(git log --no-merges --format='%h %s' "$1..$2" | grep -vE "^[0-9a-f]+ ($types)(\([a-z0-9-]+\))?!?: .+" || true)
+[ -n "$bad" ] || { echo "messages: ok"; exit 0; }
+echo "::error::these commit messages are not Conventional Commits"
+printf '%s\n' "$bad"; exit 1
+~~~
+
+~~~bash scripts/check-files.sh
+#!/usr/bin/env bash
+# check-files.sh BASE HEAD: مفيش .env ولا ملف أكبر من 5MB في أي commit جديد، حتى لو اتمسح بعدها
+set -euo pipefail
+bad=$(git rev-list --objects "$1..$2" |
+  git cat-file --batch-check='%(objecttype) %(objectsize) %(rest)' |
+  awk '$1 == "blob" { size = $2; sub(/^[^ ]+ [^ ]+ /, "")
+         if ($0 ~ /(^|\/)\.env(\.|$)/ && $0 !~ /\.env\.example$/) print "secret file: " $0
+         else if (size > 5 * 1024 * 1024) printf "too big: %s (%d MB)\n", $0, size / 1048576 }')
+[ -n "$bad" ] || { echo "files: ok"; exit 0; }
+echo "::error::files that must not enter the history"
+printf '%s\n' "$bad"; exit 1
+~~~
+
+([[who_owns.py]] من مشروع [[who-owns]].)
+
+- **[[fetch-depth: 0]]:** التلات فحوصات محتاجين التاريخ من [[origin/main]].
+- **[[github.event.pull_request.head.sha]]:** آخر commit بتاع الـ branch، مش الـ merge التجريبي.
+- **القيم في [[env]] مش جوه [[run]]:** اسم branch فيه أوامر shell ميتنفذش.
+- **[[check-files.sh]] بيفحص كل الـ commits مش آخر نسخة:** [[.env]] اتضاف واتمسح في نفس الـ PR لسه في التاريخ.
+
+## اتجرّب
+
+الفحوصات على branch سليم: [[messages: ok]] و [[files: ok]] ورقم الخروج ٠. وعلى branch فيه كل الغلطات:
+
+~~~text
+::error::these commit messages are not Conventional Commits
+8625b39 stuff
+infra/main.tf                  (no owner)                         line 2
+::error::files that must not enter the history
+too big: src/my big.bin (6 MB)
+secret file: .env
+~~~
+
+[[.env]] هنا اتمسح في commit بعده، واتمسك برضه. السكربتات اتشغّلت على Git Bash و Ubuntu، والـ workflow عدّى actionlint من غير أخطاء. تشغيله على GitHub نفسه، وقواعد الحماية اللي في الجدول، من الوثائق.
+
+## إزاي تعرف إن الدليل نجح
+
+ادّيه لحد جديد وقوله «اعمل PR يصلّح غلطة في README»، ومتردش على أي سؤال. كل سؤال سأله = سطر ناقص. ضيف السطر مش الإجابة.` },
       ],
       n: R`الحاجات اللي بتظهر لما تشتغل في فريق أو ريبو كبير: git hooks، و shallow clone و sparse-checkout، وحماية main و CODEOWNERS، و includeIf للهوية، و Conventional Commits، و trunk-based ولا git flow، وجوه فولدر .git، و git مع GitHub Actions`,
       items: [
@@ -260,6 +1199,8 @@ git add .githooks && git commit -m "chore: shared hooks"
 
 وكل واحد في الفريق بعد الـ clone بيكتب [[git config core.hooksPath .githooks]] مرة (حطها في [[README]] أو سكربت [[setup]] أو [[npm]] script اسمه [[prepare]]). وخد بالك: بعد [[core.hooksPath]] git **مبيبصش** في [[.git/hooks]] خالص، فأي hook قديم هناك بطّل يشتغل.
 
+ولو بتعمل الـ commit من ويندوز: الملفات بتتسجّل [[100644]] (مش executable)، وعلى لينكس والماك git هيتجاهلها. سجّل الصلاحية في git نفسه مرة واحدة: [[git update-index --chmod=+x .githooks/*]] وبعدها commit. اتأكد بـ [[git ls-files -s .githooks]]: لازم يبقى [[100755]].
+
 ---
 
 ## ٨. [[git hook run]]: جرّب الـ hook من غير commit
@@ -313,6 +1254,13 @@ w.txt:1: trailing whitespace.
 | تمنع push على main | [[pre-push]] بيقرا الـ stdin |
 | الفريق كله | [[.githooks/]] في الريبو و [[core.hooksPath]] |
 | ضمان حقيقي | على السيرفر: [[pre-receive]] أو حماية GitHub و CI |`,
+          ref: [
+            { t: R`githooks: كل الـ hooks ومعاملاتها`, url: "https://git-scm.com/docs/githooks" },
+            { t: R`git-config: core.hooksPath`, url: "https://git-scm.com/docs/git-config" },
+            { t: R`Pro Git: Git Hooks`, url: "https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks" },
+            { t: R`git-interpret-trailers`, url: "https://git-scm.com/docs/git-interpret-trailers" },
+          ],
+          pre: ["git/git add / commit", { to: "git/git diff", why: R`الـ hook بيفحص [[git diff --cached]]، يعني اللي داخل الـ commit بس` }, { to: "git/فحص أسرار قبل الـ commit", why: R`أول hook مفيد فعلًا` }],
           deep: {
             why: R`الغلطات اللي بتتكرر (سر في commit، رسالة ملهاش معنى، push على main الساعة ٢ بالليل) مبتتحلش بـ «خد بالك». الـ hook بيمسكها في ثانية على جهاز اللي بيغلط، قبل ما توصل لحد تاني، ومن غير ما حد يراجع يدوي.`,
             how: R`git بيدوّر على ملف executable بالاسم ده في [[core.hooksPath]] (أو [[.git/hooks]] لو مش متحدد)، ويشغّله وفولدر الشغل هو أول الريبو. الـ arguments والـ stdin بيختلفوا حسب الـ hook: [[commit-msg]] بياخد مسار ملف الرسالة، و [[pre-push]] بياخد اسم الـ remote والـ URL وسطر لكل ref على الـ stdin، و [[pre-receive]] على السيرفر بياخد سطور [[old new ref]]. ولو الـ hook خرج برقم غير صفر في hook من النوع اللي «يقدر يوقف»، git بيلغي العملية ومبيغيّرش حاجة. وعلى ويندوز Git for Windows بيقرا أول سطر ([[#!/bin/sh]] أو [[#!/usr/bin/env python3]]) ويشغّل البرنامج ده من الـ sh بتاعه.`,
@@ -323,12 +1271,240 @@ w.txt:1: trailing whitespace.
 
 اتجرّب على Git Bash (Git 2.56) و PowerShell 7.6 على ويندوز، وعلى [[ubuntu:24.04]] (Git 2.43): رسالة الـ hint بتاعة الـ hook اللي مش executable، و [[cannot exec]] بتاعة الـ CRLF، وناتج [[pre-commit.sample]].`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: اكتب ٤ hooks وكل واحد بيتشغّل إمتى، وأنهي واحد فيهم بياخد الرسالة كمسار ملف، وأنهي واحد بيقرا سطور من الـ stdin.`, done: R`كتبت [[pre-commit]] و [[commit-msg]] و [[pre-push]] و [[post-merge]] صح، وقلت إن [[commit-msg]] بياخد [[$1]] مسار ملف، و [[pre-push]] بيقرا [[local_ref local_sha remote_ref remote_sha]] من الـ stdin.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: hook [[pre-commit]] فيه [[ls *.env]] بدل [[git diff --cached]]. عملت [[git add app.js]] بس، و [[.env]] موجود في الفولدر ومش متعمله add. الـ commit هيعدّي؟ وبعدين العكس: [[.env]] staged واتمسح من الفولدر بـ [[rm]]. جرّب الحالتين.`, done: R`توقعت إن الأولى بترفض غلط (الملف مش داخل أصلًا) والتانية بتعدّي غلط ([[.env]] داخل الـ commit)، والمعمل أكد ده، وصلّحت الـ hook بـ [[git diff --cached --name-only]] فالحالتين اتعكسوا صح.` },
-            { lvl: 'تطبيق', t: R`ابني [[prepare-commit-msg]]: لو اسم الـ branch زي [[feature/SHOP-142-coupons]]، يحط [[SHOP-142]] في آخر الرسالة لوحده لو مش موجود. (اسم الـ branch من [[git symbolic-ref --short HEAD]]، والـ hook بياخد مسار ملف الرسالة في [[$1]].)`, done: R`على branch [[feature/SHOP-142-coupons]]: [[git commit -m "feat(cart): coupons"]] بيعمل رسالة آخرها [[SHOP-142]]، وتشغيله مرتين مبيكررش الرقم، وعلى main مبيضيفش حاجة، وعلى detached HEAD مبيقعش.` },
-            { lvl: 'تطبيق', t: R`صلّح الـ hook ده: [[#!/bin/sh]] ثم [[npm test]] ثم [[echo done]]. المشكلة إن التستات لما تفشل الـ commit بيعدّي برضه. ليه؟ وصلّحه، وجرّبه بتست بيفشل (أي أمر بيرجّع ١، زي [[false]] مكان [[npm test]]).`, done: R`عرفت إن رقم خروج السكربت = رقم خروج **آخر** أمر ([[echo done]] = 0)، وصلّحته بـ [[set -e]] أو [[npm test || exit 1]]، ومع [[false]] الـ commit بيترفض ومن غيره بيعدّي.` },
-            { lvl: 'تحدي', t: R`ابني [[pre-push]] بيشغّل [[sh check.sh]] على الـ commits الجديدة بس: من الـ stdin خد [[remote_sha]] و [[local_sha]]، ولو [[remote_sha]] أصفار استخدم [[git rev-list local_sha --not --remotes]]، وإلا [[remote_sha..local_sha]]، وارفض لو أي commit رسالته فيها [[WIP]].`, done: R`push فيه commit رسالته [[WIP: half]] بيترفض ويطبع الهاش والرسالة، و push من غيره بيعدّي، وأول push لـ branch جديد بيفحص الـ commits اللي مش على أي remote بس، و push بيمسح branch (أصفار في [[local_sha]]) مبيقعش.` },
-            { lvl: 'تحدي', t: R`اشرحها لزميل في ٤ سطور: ليه git مبينسخش الـ hooks مع الـ clone؟ وإزاي الفريق يتأكد إن الفحص ده بيحصل فعلًا حتى لو حد عمل [[--no-verify]]؟`, done: R`الشرح فيه: لو اتنسخت أي ريبو تنزّله يقدر يشغّل كود على جهازك (أمان)، والمشاركة بـ [[core.hooksPath]] اختيارية، والضمان بنفس الفحص في CI وحماية main على السيرفر، و [[--no-verify]] بيتخطى الجهاز المحلي بس.` },
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب ٤ hooks وكل واحد بيتشغّل إمتى، وأنهي واحد فيهم بياخد الرسالة كمسار ملف، وأنهي واحد بيقرا سطور من الـ stdin.`, done: R`كتبت [[pre-commit]] و [[commit-msg]] و [[pre-push]] و [[post-merge]] صح، وقلت إن [[commit-msg]] بياخد [[$1]] مسار ملف، و [[pre-push]] بيقرا [[local_ref local_sha remote_ref remote_sha]] من الـ stdin.`, sol: R`## الأربعة
+
+| الـ hook | بيتشغّل إمتى | بياخد إيه | لو رجّع رقم غير صفر |
+|---|---|---|---|
+| [[pre-commit]] | أول ما تكتب [[git commit]]، قبل الرسالة | ولا حاجة | الـ commit بيقف |
+| [[commit-msg]] | بعد ما الرسالة اتكتبت | [[$1]] = مسار ملف فيه الرسالة | الـ commit بيقف |
+| [[pre-push]] | قبل ما أي حاجة تتبعت للـ remote | [[$1]] اسم الـ remote و [[$2]] الـ URL، وعلى الـ stdin سطر لكل ref | الـ push بيقف |
+| [[post-merge]] | بعد ما [[git merge]] أو [[git pull]] يخلص بنجاح | [[$1]] = ١ لو كان squash | ولا حاجة، الدمج حصل خلاص |
+
+**اللي بياخد الرسالة كمسار:** [[commit-msg]]. [[$1]] فيه حاجة زي [[.git/COMMIT_EDITMSG]]، مش نص الرسالة. فالفحص بيبقى [[head -n 1 "$1"]] (اقرا أول سطر من الملف) مش [[echo "$1"]].
+
+**اللي بيقرا سطور من الـ stdin:** [[pre-push]]. كل سطر ٤ كلمات:
+
+~~~text سطر واحد
+refs/heads/feature/pay 5f3c… refs/heads/feature/pay 0000…
+└ local_ref             └ local_sha └ remote_ref     └ remote_sha
+~~~
+
+## إزاي تفتكرهم
+
+اللي اسمه [[pre-]] بيتشغّل **قبل** الحاجة ويقدر يمنعها. واللي اسمه [[post-]] بيتشغّل **بعدها** فمبيمنعش، وبنستخدمه للتنبيه أو لتشغيل حاجة زي [[npm ci]]. و [[commit-msg]] شاذ في الاسم بس بيمنع زي الـ [[pre-]].` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: hook [[pre-commit]] بيرفض لو [[ls .env]] لقى الملف، بدل ما يبص في [[git diff --cached]]. عملت [[git add app.js]] بس، و [[.env]] موجود في الفولدر ومش متعمله add. الـ commit هيعدّي؟ وبعدين العكس: [[.env]] staged واتمسح من الفولدر بـ [[rm]]. جرّب الحالتين، وبعدهم جرّب [[ls *.env]] وشوف بيلاقي [[.env]] ولا لأ.`, done: R`توقعت إن الأولى بترفض غلط (الملف مش داخل أصلًا) والتانية بتعدّي غلط ([[.env]] داخل الـ commit)، والمعمل أكد ده، وصلّحت الـ hook بـ [[git diff --cached --name-only]] فالحالتين اتعكسوا صح، وعرفت إن [[*.env]] مبتطابقش [[.env]] لأن النجمة بتتخطى الملفات اللي أولها نقطة.`, sol: R`## الحالة الأولى: الملف موجود ومش داخل الـ commit
+
+الـ hook:
+
+~~~bash .git/hooks/pre-commit (الغلط)
+#!/bin/sh
+ls .env >/dev/null 2>&1 && { echo "pre-commit: .env موجود" >&2; exit 1; }
+exit 0
+~~~
+
+~~~text git add app.js && git commit -m 'feat: one'
+pre-commit: .env موجود
+~~~
+
+اترفض، مع إن [[.env]] مش هيدخل الـ commit أصلًا. **رفض غلط.**
+
+## الحالة التانية: staged واتمسح من الفولدر
+
+~~~text git add -f .env && rm .env && git status --short
+AD .env
+M  app.js
+~~~
+
+[[A]] = متضاف في الـ index، و [[D]] = مش موجود على الديسك. الـ commit عدّى، وبص جواه إيه:
+
+~~~text git show --name-only --format=%s HEAD
+feat: two
+
+.env
+app.js
+~~~
+
+السر دخل التاريخ والـ hook سكت. **قبول غلط**، وده الأخطر.
+
+## السبب
+
+[[ls]] بيبص على **الفولدر**، والـ commit بياخد من **الـ index**. الاتنين ممكن يبقوا مختلفين تمامًا، فالسؤال الصح «إيه اللي داخل؟» مش «إيه اللي موجود؟».
+
+## التصليح
+
+~~~bash .git/hooks/pre-commit
+#!/bin/sh
+if git diff --cached --name-only | grep -qE '(^|/)\.env$'; then
+  echo "pre-commit: .env داخل الـ commit" >&2
+  exit 1
+fi
+~~~
+
+- [[git diff --cached --name-only]]: أسماء الملفات اللي في الـ index ومختلفة عن آخر commit.
+- [[(^|/)\.env$]]: [[.env]] في أول الريبو أو جوه أي فولدر، ومش [[my.env]].
+
+بعدها الحالة الأولى عدّت والتانية اترفضت بـ [[pre-commit: .env داخل الـ commit]].
+
+## فخ في نفس الحتة: [[ls *.env]]
+
+لو كتبتها [[ls *.env]] الـ hook مش هيشتغل خالص:
+
+~~~text ls *.env (و .env موجود)
+ls: cannot access '*.env': No such file or directory
+~~~
+
+النجمة في الـ shell **مبتطابقش** الملفات اللي أولها نقطة. فـ [[*.env]] بتلاقي [[prod.env]] ومبتلاقيش [[.env]]، وده بالظبط الملف اللي فيه الأسرار.` },
+            { lvl: 'تطبيق', t: R`ابني [[prepare-commit-msg]]: لو اسم الـ branch زي [[feature/SHOP-142-coupons]]، يحط [[SHOP-142]] في آخر الرسالة لوحده لو مش موجود. (اسم الـ branch من [[git symbolic-ref --short HEAD]]، والـ hook بياخد مسار ملف الرسالة في [[$1]].)`, done: R`على branch [[feature/SHOP-142-coupons]]: [[git commit -m "feat(cart): coupons"]] بيعمل رسالة آخرها [[SHOP-142]]، وتشغيله مرتين مبيكررش الرقم، وعلى main مبيضيفش حاجة، وعلى detached HEAD مبيقعش.`, sol: R`## الكود
+
+~~~bash .git/hooks/prepare-commit-msg
+#!/bin/sh
+# prepare-commit-msg: رقم التذكرة من اسم الـ branch في آخر الرسالة
+file=$1
+case $__{2:-} in merge|squash) exit 0 ;; esac                  # رسايل git الجاهزة مبنلمسهاش
+
+branch=$(git symbolic-ref --short -q HEAD) || exit 0        # detached HEAD: مفيش اسم
+ticket=$(printf '%s\n' "$branch" | grep -oE '[A-Z][A-Z0-9]*-[0-9]+' | head -n 1)
+[ -n "$ticket" ] || exit 0                                  # main مثلًا: مفيش رقم في الاسم
+grep -v '^#' "$file" | grep -qwF -- "$ticket" && exit 0     # الرقم مكتوب أصلًا
+
+git interpret-trailers --in-place --trailer "Refs: $ticket" "$file"
+~~~
+
+وبعدها [[chmod +x .git/hooks/prepare-commit-msg]].
+
+## الشرح
+
+- **[[case $__{2:-}]]:** [[$2]] بيقول الرسالة جاية منين. [[merge]] و [[squash]] رسايل git كتبها بنفسه، فبنسيبها.
+- **[[git symbolic-ref --short -q HEAD]]:** اسم الـ branch. في detached HEAD مفيش اسم، و [[-q]] بيخليه يرجّع ١ من غير رسالة، و [[|| exit 0]] بيعدّي الـ commit عادي.
+- **[[grep -oE '[A-Z][A-Z0-9]*-[0-9]+']]:** [[-o]] بيطبع الجزء اللي طابق بس. من [[feature/SHOP-142-coupons]] بيطلع [[SHOP-142]].
+- **[[grep -v '^#' | grep -qwF]]:** شيل سطور التعليقات اللي git بيحطها (فيها اسم الـ branch، فالرقم هيتلاقى فيها غلط)، ودوّر على الرقم ككلمة كاملة ([[-w]]) عشان [[SHOP-14]] ميطابقش [[SHOP-142]].
+- **[[git interpret-trailers --in-place]]:** بيضيف السطر في آخر الرسالة بالشكل الرسمي (سطر فاضي قبله، وقبل التعليقات). أنضف من [[echo >>]] اللي ممكن يحطه بعد التعليقات فيتمسح معاها.
+
+## الناتج
+
+~~~text feature/SHOP-142-coupons: git commit -am 'feat(cart): coupons'
+feat(cart): coupons
+
+Refs: SHOP-142
+~~~
+
+| جرّبت | الرسالة |
+|---|---|
+| [[git commit --amend --no-edit]] بعدها | الرقم ظهر مرة واحدة ([[grep -c SHOP-142]] = 1) |
+| الرقم مكتوب أصلًا: [[fix(cart): SHOP-142 rounding]] | فضلت زي ما هي |
+| على [[main]] | فضلت زي ما هي |
+| detached HEAD | فضلت زي ما هي، والـ commit نجح |
+
+## ليه [[prepare-commit-msg]] مش [[commit-msg]]
+
+[[prepare-commit-msg]] بيتشغّل **قبل** ما المحرر يتفتح، فانت بتشوف السطر وتقدر تغيّره. و [[commit-msg]] بعد ما تقفل المحرر، فمكانه الفحص مش التعديل. وخد بالك: [[--no-verify]] **مبيتخطاش** [[prepare-commit-msg]] (من وثائق githooks).` },
+            { lvl: 'تطبيق', t: R`صلّح الـ hook ده: [[#!/bin/sh]] ثم [[npm test]] ثم [[echo done]]. المشكلة إن التستات لما تفشل الـ commit بيعدّي برضه. ليه؟ وصلّحه، وجرّبه بتست بيفشل (أي أمر بيرجّع ١، زي [[false]] مكان [[npm test]]).`, done: R`عرفت إن رقم خروج السكربت = رقم خروج **آخر** أمر ([[echo done]] = 0)، وصلّحته بـ [[set -e]] أو [[npm test || exit 1]]، ومع [[false]] الـ commit بيترفض ومن غيره بيعدّي.`, sol: R`## ليه بيعدّي
+
+رقم خروج أي سكربت هو رقم خروج **آخر أمر فيه**. آخر أمر هنا [[echo done]]، و [[echo]] بينجح دايمًا، فالـ hook بيرجّع ٠ و git فاهم إن كله تمام. مع [[false]] مكان [[npm test]]:
+
+~~~text git commit -m one
+done
+~~~
+
+والـ commit اتعمل ([[git log --oneline | wc -l]] = 1).
+
+## التصليح: طريقتين
+
+~~~bash الأولى: set -e
+#!/bin/sh
+set -e
+npm test
+echo done
+~~~
+
+~~~bash التانية: || exit 1
+#!/bin/sh
+npm test || exit 1
+echo done
+~~~
+
+- [[set -e]]: السكربت بيقف عند **أول** أمر يفشل، وبيرجّع رقمه. مناسبة لو فيه ٣ أو ٤ فحوصات ورا بعض.
+- [[|| exit 1]]: بتتكتب على السطر اللي يهمك بس، وبتقدر تزوّد رسالة: [[npm test || { echo "التستات وقعت" >&2; exit 1; }]].
+
+## التأكيد
+
+| الأمر جوه الـ hook | [[git commit]] رجّع | الـ commit اتعمل؟ |
+|---|---|---|
+| [[false]] مع [[set -e]] | 1 | لأ، ومفيش [[done]] |
+| [[false || exit 1]] | 1 | لأ |
+| [[true]] مع [[set -e]] | 0 | أيوه، و [[done]] اتطبعت |
+
+## الفخ في [[set -e]]
+
+[[set -e]] **مبيقفش** على أمر جوه [[if]] أو قبل [[&&]] أو [[||]] أو في أول pipe. يعني [[npm test | tee log.txt]] هيعدّي حتى لو التستات وقعت، لأن رقم الـ pipe هو رقم [[tee]]. في الحالة دي اكتب [[npm test > log.txt 2>&1 || { cat log.txt; exit 1; }]].` },
+            { lvl: 'تحدي', t: R`ابني [[pre-push]] بيشغّل [[sh check.sh]] على الـ commits الجديدة بس: من الـ stdin خد [[remote_sha]] و [[local_sha]]، ولو [[remote_sha]] أصفار استخدم [[git rev-list local_sha --not --remotes]]، وإلا [[remote_sha..local_sha]]، وارفض لو أي commit رسالته فيها [[WIP]].`, done: R`push فيه commit رسالته [[WIP: half]] بيترفض ويطبع الهاش والرسالة، و push من غيره بيعدّي، وأول push لـ branch جديد بيفحص الـ commits اللي مش على أي remote بس، و push بيمسح branch (أصفار في [[local_sha]]) مبيقعش.`, sol: R`## الكود
+
+~~~bash .git/hooks/pre-push
+#!/bin/sh
+# pre-push: شغّل check.sh على كل commit جديد، وارفض لو واحد فيهم وقع
+remote=$1 bad=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case $local_sha in *[!0]*) ;; *) continue ;; esac         # كله أصفار: بتمسح branch
+  if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    new=$(git rev-list "$remote_sha..$local_sha")
+  else                                                      # branch جديد، أو السيرفر عليه commit مش عندك
+    new=$(git rev-list "$local_sha" --not --remotes="$remote")
+  fi
+  echo "pre-push: $(printf '%s' "$new" | grep -c .) new commit(s) for $__{remote_ref#refs/heads/}" >&2
+  for c in $new; do
+    sh check.sh "$c" || { echo "pre-push: rejected $(git log -1 --format='%h %s' "$c")" >&2; bad=1; }
+  done
+done
+exit $bad
+~~~
+
+~~~bash check.sh
+#!/bin/sh
+# check.sh COMMIT: رقم خروج غير صفر لو الـ commit ده مينفعش يترفع
+case $(git log -1 --format=%s "$1") in WIP*|wip*) exit 1 ;; esac
+~~~
+
+## الشرح سطر سطر
+
+- **[[while read -r local_ref local_sha remote_ref remote_sha]]:** سطر لكل branch أو tag في الـ push. لو عملت [[git push --all]] هيبقى فيه كذا سطر.
+- **[[case $local_sha in *[!0]*) ;; *) continue]]:** [[*[!0]*]] يعني «فيه حرف واحد على الأقل مش صفر». لو كله أصفار يبقى بتمسح branch، ومفيش commits نفحصها.
+- **[[git cat-file -e "$remote_sha^{commit}"]]:** عندي الـ commit اللي على السيرفر؟ أيوه ← الجديد = [[remote_sha..local_sha]]. لأ (أصفار يعني branch جديد، أو حد رفع حاجة ومعملتش fetch) ← الجديد = اللي مش على أي branch من الـ remote.
+- **[[--not --remotes=origin]]:** شيل كل اللي [[origin/*]] واصله. من غيرها أول push لـ branch جديد هيفحص تاريخ المشروع كله.
+- **[[bad=1]] ونكمّل:** بيطبع كل الـ commits الغلط مرة واحدة بدل ما تصلّح واحد وتكتشف التاني.
+
+## الناتج
+
+~~~text git push origin feature/pay (فيه commit رسالته WIP: half)
+pre-push: 2 new commit(s) for feature/pay
+pre-push: rejected d59b702 WIP: half
+error: failed to push some refs to '/home/ali/lab/d.git'
+~~~
+
+| الحالة | الناتج |
+|---|---|
+| branch جديد بعد ما صلّحت الرسالة | [[2 new commit(s)]] وعدّى. الريبو فيه أكتر، والـ ٢ دول بس اللي مش على السيرفر |
+| commit زيادة على نفس الـ branch | [[1 new commit(s)]] وعدّى |
+| [[git push origin --delete feature/pay]] | عدّى من غير أي سطر |
+
+## ليه [[check.sh]] ملف لوحده
+
+الـ hook شغله يطلّع **أنهي** commits جديدة، و [[check.sh]] شغله يقول الـ commit ده **سليم ولا لأ**. بكده نفس [[check.sh]] بيتشغّل في الـ CI من غير تعديل، وده اللي بيضمن الفحص حتى لو حد عمل [[--no-verify]].` },
+            { lvl: 'تحدي', t: R`اشرحها لزميل في ٤ سطور: ليه git مبينسخش الـ hooks مع الـ clone؟ وإزاي الفريق يتأكد إن الفحص ده بيحصل فعلًا حتى لو حد عمل [[--no-verify]]؟`, done: R`الشرح فيه: لو اتنسخت أي ريبو تنزّله يقدر يشغّل كود على جهازك (أمان)، والمشاركة بـ [[core.hooksPath]] اختيارية، والضمان بنفس الفحص في CI وحماية main على السيرفر، و [[--no-verify]] بيتخطى الجهاز المحلي بس.`, sol: R`## الشرح في ٤ سطور
+
+> الـ hooks برامج بتشتغل على جهازك بصلاحياتك. لو كانت بتتنسخ مع الـ clone، أي ريبو تنزّله من النت كان هيشغّل كود عندك مع أول [[git commit]]، فـ git بيسيبها برة.
+> عشان الفريق يتشارك فيها بنحطها في فولدر عادي جوه الريبو ([[.githooks/]]) وكل واحد يشغّل [[git config core.hooksPath .githooks]] **مرة** بإيده. يعني بيوافق بنفسه.
+> [[--no-verify]] بيتخطى اللي على الجهاز بس. فالـ hook فايدته إنه يقولك بسرعة، مش إنه يحمي.
+> اللي بيضمن هو السيرفر: نفس السكربت في الـ CI كـ required check، و main محمي فمحدش يدخّل حاجة من غير ما الـ check يعدّي.
+
+## لو سألك: «طب ليه نتعب في الـ hook؟»
+
+| | الـ hook على جهازك | الـ CI على السيرفر |
+|---|---|---|
+| بيرد عليك بعد | ثانية | دقايق بعد الـ push |
+| ينفع يتخطى؟ | أيوه، بـ [[--no-verify]] أو لو متسطّبش | لأ، طول ما الـ check مطلوب |
+| السر ([[.env]]) | بيتمسك **قبل** ما يطلع من جهازك | بيتمسك بعد ما اترفع، يعني لازم تغيّره |
+
+الصف الأخير هو السبب: الـ CI بيمنع الدمج، بس السر خرج خلاص. فمحتاج الاتنين.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -623,6 +1799,13 @@ fatal: specify directories rather than patterns.  If your directory really has a
 ## على PowerShell
 
 نفس أوامر git بالظبط. بس الـ URL المحلي: [[file:///C:/lab/gitteam/sh/origin.git]] (تلات [[/]] و [[/]] مش [[\]])، والحجم بـ [[(Get-ChildItem -Recurse -File .git | Measure-Object Length -Sum).Sum]] بدل [[du]].`,
+          ref: [
+            { t: R`git-clone: --depth و --filter و --sparse`, url: "https://git-scm.com/docs/git-clone" },
+            { t: R`git-sparse-checkout`, url: "https://git-scm.com/docs/git-sparse-checkout" },
+            { t: R`git-fetch: --deepen و --unshallow`, url: "https://git-scm.com/docs/git-fetch" },
+            { t: R`partial clone من جوه`, url: "https://git-scm.com/docs/partial-clone" },
+          ],
+          pre: ["git/git init / clone", "git/git remote / push / pull", { to: "git/A..B و A...B و merge-base", why: R`الـ shallow clone بيكسر [[merge-base]]، فلازم تبقى عارف هو إيه` }],
           deep: {
             why: R`ريبوهات الشركات بتكبر بسرعة: ملفات build اترفعت بالغلط، وصور، و monorepo فيه ٥٠ مشروع. clone كامل في كل CI job بيضيّع دقايق ومساحة، و clone كامل على لابتوب لفولدر واحد بتشتغل فيه مالوش لازمة. الطرق التلاتة بتخليك تدفع بس تمن اللي بتستخدمه.`,
             how: R`الـ shallow clone بيكتب الهاشات اللي التاريخ مقطوع عندها في [[.git/shallow]]، وأي أمر بيمشي في الـ parents بيقف عندها كأنها أول commit. الـ partial clone بيطلب من السيرفر (protocol v2) pack من غير blobs، وبيعلّم الـ remote إنه [[promisor]]: أي object ناقص git بيطلبه لوحده وقت الحاجة. و sparse-checkout بيأثر على الـ working tree والـ index بس: الملفات اللي برة الـ cone بتتعلم [[skip-worktree]] في الـ index، فالـ commit بيحتفظ بيهم من غير ما يبقوا على الديسك. والتلاتة ممكن يتجمعوا.`,
@@ -633,12 +1816,212 @@ fatal: specify directories rather than patterns.  If your directory really has a
 
 الأحجام ممكن تختلف شوية عندك (الضغط والـ filesystem)، بس النسبة نفسها. اتجرّب على Git Bash (Git 2.56) في ويندوز.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تشغّل: كل واحد من دول بيقص إيه (التاريخ ولا محتوى الملفات القديمة ولا الفولدرات): [[--depth 1]]، و [[--filter=blob:none]]، و [[sparse-checkout set apps/api]]، و [[--single-branch]]؟`, done: R`كتبت: التاريخ، ومحتوى الملفات القديمة، والفولدرات على الديسك، و branches تانية. وقلت إن [[--depth]] بيعمل [[--single-branch]] ضمنيًا.` },
-            { lvl: 'تطبيق', t: R`قارن وقيس: على ريبو المعمل قيس الوقت والحجم لأربع طرق ([[time git clone ...]] و [[du -sh .git]]): عادي، و [[--depth 1]]، و [[--filter=blob:none]]، و [[--filter=blob:none --sparse]] بعد [[set apps/api]]. واعمل جدول.`, done: R`الجدول فيه ٤ صفوف بالحجم والوقت، والـ shallow والـ sparse الأصغر، والعادي حوالي 6MB، وكتبت جملة: أنهي واحد هتختاره لـ CI وأنهي لجهازك وليه.` },
-            { lvl: 'تطبيق', t: R`صلّح الـ CI البايظ ده: خطوة بتعمل [[git clone --depth 1 "$URL" app && cd app && git describe --tags > VERSION]] وبتقع. اكتب ٣ طرق تصلّحها، وجرّب كل واحدة على المعمل، وقول أنهي أخف.`, done: R`الطرق: [[--unshallow]] بعد الـ clone، و clone بـ [[--filter=blob:none]] بدل [[--depth]]، و [[git fetch --depth=1 origin "refs/tags/*:refs/tags/*"]] مع حساب الرقم بطريقة تانية. التلاتة اشتغلوا (أو كتبت ليه التالتة بتدّي tag من غير عدد الـ commits)، واخترت [[--filter=blob:none]] بالحجم.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في shallow clone بعمق ١ من غير [[--no-single-branch]]، توقّع ناتج: [[git branch -r]]، و [[git log --oneline | wc -l]]، و [[git switch feature/pay]]. وبعدين نفّذ.`, done: R`توقعت: [[origin/main]] بس، و [[1]]، و [[switch]] بيقول إنه مش لاقي [[feature/pay]] (رسالة [[invalid reference]])، والنتيجة طابقت، وبعد [[remote set-branches origin '*']] و [[fetch]] الـ switch اشتغل.` },
-            { lvl: 'تحدي', t: R`ابني [[changed-in-pr.sh <base-branch>]] بيطبع الملفات اللي اتغيّرت في الـ branch الحالي مقارنة بالـ base، ويشتغل صح حتى في shallow clone: لو [[git merge-base]] فشل، يعمل [[git fetch --deepen 50]] ويحاول تاني، لحد ٥ مرات، وبعدين [[--unshallow]].`, done: R`على clone بعمق ١ فيه [[fix/old]] (اتفرع قبل main بـ ١٠) بيطبع [[apps/api/fix.js]] بس، وبيطبع على stderr كام مرة عمل deepen، وعلى clone كامل مبيعملش fetch خالص.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[git help clone]] و [[git help sparse-checkout]]: إيه الفرق بين [[--filter=blob:none]] و [[--filter=tree:0]]؟ وإيه اللي [[git sparse-checkout reapply]] بيعمله؟ جرّب الاتنين على المعمل.`, done: R`كتبت إن [[tree:0]] كمان مبينزّلش الـ trees القديمة (أخف بس [[git log -- path]] بيبقى أبطأ لأنه بينزّل trees)، وجرّبته وقست الحجم، وإن [[reapply]] بيطبّق القواعد تاني على الملفات بعد merge أو تغيير يدوي.` },
+            { lvl: 'سريع', t: R`من غير ما تشغّل: كل واحد من دول بيقص إيه (التاريخ ولا محتوى الملفات القديمة ولا الفولدرات): [[--depth 1]]، و [[--filter=blob:none]]، و [[sparse-checkout set apps/api]]، و [[--single-branch]]؟`, done: R`كتبت: التاريخ، ومحتوى الملفات القديمة، والفولدرات على الديسك، و branches تانية. وقلت إن [[--depth]] بيعمل [[--single-branch]] ضمنيًا.`, sol: R`## الإجابة
+
+| الخيار | بيقص إيه | اللي فاضل عندك |
+|---|---|---|
+| [[--depth 1]] | **التاريخ**: الـ commits القديمة كلها | آخر commit بملفاته كاملة، و branch واحد |
+| [[--filter=blob:none]] | **محتوى الملفات القديمة** | كل الـ commits والـ trees، والمحتوى القديم بينزل لما تطلبه |
+| [[sparse-checkout set apps/api]] | **الفولدرات على الديسك** | التاريخ كامل، بس الشغل ظاهر فيه [[apps/api]] والملفات اللي في أول الريبو |
+| [[--single-branch]] | **الـ branches التانية** | تاريخ branch واحد كامل |
+
+[[--depth]] بيشغّل [[--single-branch]] ضمنيًا. لو عايز كل الـ branches بعمق ١: [[--depth 1 --no-single-branch]].
+
+## الفرق اللي بيتلخبط فيه الناس
+
+[[--filter]] بيقلّل **اللي بينزل من الشبكة**، و [[sparse-checkout]] بيقلّل **اللي بيتكتب على الديسك**. لوحده، sparse-checkout بعد clone عادي مبيوفّرش ميجا واحدة من [[.git]]. مع بعض ([[--filter=blob:none --sparse]]) بيوفّروا في الاتنين: محتوى الفولدرات اللي مش محتاجها مبينزلش أصلًا.` },
+            { lvl: 'تطبيق', t: R`قارن وقيس: على ريبو المعمل قيس الوقت والحجم لأربع طرق ([[time git clone ...]] و [[du -sh .git]]): عادي، و [[--depth 1]]، و [[--filter=blob:none]]، و [[--filter=blob:none --sparse]] بعد [[set apps/api]]. واعمل جدول.`, done: R`الجدول فيه ٤ صفوف بالحجم والوقت، والـ shallow والـ sparse الأصغر، والعادي حوالي 6MB، وكتبت جملة: أنهي واحد هتختاره لـ CI وأنهي لجهازك وليه.`, sol: R`## الأوامر
+
+~~~bash
+U="file://$PWD/mono"                 # file:// مهم: من غيره git بينسخ الملفات ويتجاهل --depth
+time git clone -q "$U" full
+time git clone -q --depth 1 "$U" shallow
+time git clone -q --filter=blob:none "$U" partial
+time git clone -q --filter=blob:none --sparse "$U" sparse && git -C sparse sparse-checkout set apps/api
+du -sk full/.git shallow/.git partial/.git sparse/.git
+~~~
+
+## الجدول
+
+| الطريقة | حجم [[.git]] على ويندوز | الوقت على ويندوز | على Ubuntu | الـ commits |
+|---|---|---|---|---|
+| عادي | 5964K | 2.1s | 6068K في 0.38s | 30 |
+| [[--depth 1]] | 274K | 0.4s | 384K في 0.05s | 1 |
+| [[--filter=blob:none]] | 302K | 0.7s | 412K في 0.10s | 30 |
+| [[--filter=blob:none --sparse]] و [[set apps/api]] | 109K | 0.7s | 228K في 0.10s | 30 |
+
+(الوقت بيتغيّر من تشغيلة للتانية، والحجم ثابت تقريبًا. وفرق الـ 100K بين النظامين ملفات الـ hooks الجاهزة اللي git بيحطها.)
+
+## ليه العادي ٦ ميجا والباقي مش كده
+
+المعمل فيه ملف 200KB **بيتغيّر كله** في كل commit، و ٣٠ commit × ٢٠٠KB ≈ ٦MB. العادي بياخد الـ ٣٠ نسخة. التلاتة التانيين بياخدوا نسخة واحدة، والـ sparse مبياخدش ولا واحدة لأن الملف مش في [[apps/api]].
+
+## أختار إيه
+
+- **CI بيبني ويختبر بس:** [[--depth 1]]. أسرع واحد، والفولدر بيتمسح بعدها فالتاريخ الناقص مش مشكلة.
+- **جهازي:** [[--filter=blob:none]]، ومعاه [[--sparse]] لو الريبو monorepo. الـ ٣٠ commit موجودين، فـ [[log]] و [[merge-base]] و [[describe]] شغّالين عادي.` },
+            { lvl: 'تطبيق', t: R`صلّح الـ CI البايظ ده: خطوة بتعمل [[git clone --depth 1 "$URL" app && cd app && git describe --tags > VERSION]] وبتقع. اكتب ٣ طرق تصلّحها، وجرّب كل واحدة على المعمل، وقول أنهي أخف.`, done: R`الطرق: [[--unshallow]] بعد الـ clone، و clone بـ [[--filter=blob:none]] بدل [[--depth]]، و [[git fetch --depth=1 origin "refs/tags/*:refs/tags/*"]] مع حساب الرقم بطريقة تانية. التلاتة اشتغلوا (أو كتبت ليه التالتة بتدّي tag من غير عدد الـ commits)، واخترت [[--filter=blob:none]] بالحجم.`, sol: R`## العطل
+
+~~~text git clone -q --depth 1 "$URL" app && cd app && git describe --tags > VERSION
+fatal: No names found, cannot describe anything.
+~~~
+
+[[describe]] بيمشي من HEAD لورا لحد ما يلاقي tag. هنا مفيش ورا، ومفيش tags نزلت.
+
+## التلات طرق
+
+~~~bash الأولى: كمّل التاريخ
+git clone -q --depth 1 "$URL" app && cd app
+git fetch -q --unshallow
+git describe --tags                                  # v2.0.0-5-g6b948fa
+~~~
+
+~~~bash التانية: التاريخ من غير المحتوى القديم
+git clone -q --filter=blob:none "$URL" app && cd app
+git describe --tags                                  # v2.0.0-5-g6b948fa
+~~~
+
+~~~bash التالتة: الـ tags بس
+git clone -q --depth 1 "$URL" app && cd app
+git fetch -q --depth=1 origin "refs/tags/*:refs/tags/*"
+git tag --sort=-v:refname | head -n 1                # v2.0.0
+~~~
+
+## المقارنة
+
+| الطريقة | [[describe]] | حجم [[.git]] |
+|---|---|---|
+| [[--unshallow]] | [[v2.0.0-5-g6b948fa]] | 5972K (كأنك معملتش shallow) |
+| [[--filter=blob:none]] | [[v2.0.0-5-g6b948fa]] | **302K** |
+| الـ tags بعمق ١ | بيقع: [[No tags can describe '6b948fa…']] | 689K |
+
+**التالتة مبتصلّحش [[describe]]:** الـ tags نزلت، بس السلسلة بينها وبين HEAD مقطوعة، فـ git مش عارف إن HEAD بعد [[v2.0.0]] بـ ٥ commits. بتديك اسم آخر tag بس، ومن غير عدد الـ commits. ينفع تكتب بيها [[v2.0.0+g$(git rev-parse --short HEAD)]] لو ده كفاية.
+
+**اختياري: التانية.** الرقم الصح بـ ٥٪ من الحجم. ولو الخطوة محتاجة الرقم بس ومش الملفات: زوّد [[--no-checkout]] وهينزل 100K.
+
+## في GitHub Actions
+
+[[actions/checkout]] بياخد [[fetch-depth: 0]] (زي الأولى)، ومعاها [[filter: blob:none]] بتبقى زي التانية.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في shallow clone بعمق ١ من غير [[--no-single-branch]]، توقّع ناتج: [[git branch -r]]، و [[git log --oneline | wc -l]]، و [[git switch feature/pay]]. وبعدين نفّذ.`, done: R`توقعت: [[origin/main]] بس، و [[1]]، و [[switch]] بيقول إنه مش لاقي [[feature/pay]] (رسالة [[invalid reference]])، والنتيجة طابقت، وبعد [[remote set-branches origin '*']] و [[fetch]] الـ switch اشتغل.`, sol: R`## الناتج
+
+~~~text git branch -r
+  origin/HEAD -> origin/main
+  origin/main
+~~~
+
+~~~text git log --oneline | wc -l
+1
+~~~
+
+~~~text git switch feature/pay
+fatal: invalid reference: feature/pay
+~~~
+
+## ليه
+
+[[--depth 1]] شغّل [[--single-branch]]، وده مش بس مجابش الـ branches التانية. ده **كتب في الإعدادات** إنه يجيب main بس:
+
+~~~text git config remote.origin.fetch
++refs/heads/main:refs/remotes/origin/main
+~~~
+
+فحتى [[git fetch]] بعدها مش هيجيب [[feature/pay]]. و [[git switch]] بيدوّر على branch محلي أو على [[origin/feature/pay]]، ومفيش ده ولا ده.
+
+## التصليح
+
+~~~bash
+git remote set-branches origin '*'     # رجّع الإعداد لكل الـ branches
+git fetch -q
+git switch feature/pay
+~~~
+
+~~~text الناتج
+Switched to a new branch 'feature/pay'
+branch 'feature/pay' set up to track 'origin/feature/pay'.
+~~~
+
+[[set-branches]] غيّر السطر اللي في الإعدادات لـ [[+refs/heads/*:refs/remotes/origin/*]]، و [[fetch]] جاب الباقي بنفس العمق. ولو عايز branch واحد بس زيادة: [[git remote set-branches --add origin feature/pay]].` },
+            { lvl: 'تحدي', t: R`ابني [[changed-in-pr.sh <base-branch>]] بيطبع الملفات اللي اتغيّرت في الـ branch الحالي مقارنة بالـ base، ويشتغل صح حتى في shallow clone: لو [[git merge-base]] فشل، يعمل [[git fetch --deepen 50]] ويحاول تاني، لحد ٥ مرات، وبعدين [[--unshallow]].`, done: R`على clone بعمق ١ فيه [[fix/old]] (اتفرع قبل main بـ ١٠) بيطبع [[apps/api/fix.js]] بس، وبيطبع على stderr كام مرة عمل deepen، وعلى clone كامل مبيعملش fetch خالص.`, sol: R`## الكود
+
+~~~bash changed-in-pr.sh
+#!/bin/sh
+# changed-in-pr.sh BASE: الملفات اللي الـ branch الحالي غيّرها من ساعة ما اتفرع من BASE، حتى في shallow clone
+set -eu
+base=$__{1:?usage: changed-in-pr.sh BASE} step=$__{STEP:-50} n=0
+ref=refs/remotes/origin/$base
+want="+refs/heads/$base:$ref"                              # الـ shallow clone مبيجيبش الـ base لوحده
+here=$(git rev-parse HEAD)
+
+more() { git fetch -q "$@" origin "$want"; git fetch -q "$@" origin "$here"; }   # كل طرف لوحده
+
+git rev-parse -q --verify "$ref" >/dev/null || git fetch -q --depth 1 origin "$want"
+until git merge-base "$ref" HEAD >/dev/null; do
+  [ "$(git rev-parse --is-shallow-repository)" = true ] || { echo "no common history with $base" >&2; exit 1; }
+  n=$((n + 1))
+  if [ "$n" -le 5 ]; then more --deepen "$step"; else git fetch -q --unshallow origin "$want"; fi
+done
+[ "$n" = 0 ] || echo "deepened $n time(s), $(git rev-list --count HEAD) commits here now" >&2
+git -c core.quotePath=false diff --name-only "$ref...HEAD"
+~~~
+
+## الشرح
+
+- **[[want="+refs/heads/$base:$ref"]]:** «هات [[main]] من السيرفر وحطه في [[origin/main]]». لازم نكتبه صريح، لأن الـ shallow clone إعداداته بتجيب الـ branch بتاعه بس. من غيره [[git diff origin/main...HEAD]] بيقع بـ [[unknown revision]].
+- **[[until git merge-base …]]:** [[merge-base]] بيطبع الـ commit اللي الاتنين اتفرعوا منه، وبيرجّع ١ لو مش عندك. فاللوب معناه «كمّل لحد ما نقطة التفرّع تنزل».
+- **[[--deepen]]:** زوّد الـ عدد ده من الـ commits على اللي عندك. [[--depth 50]] معناه «٥٠ من آخر الـ branch»، و [[--deepen 50]] معناه «٥٠ كمان تحت اللي معايا».
+- **[[--is-shallow-repository]] جوه اللوب:** لو التاريخ بقى كامل ولسه مفيش أصل مشترك، يبقى الاتنين مالهمش علاقة. من غير السطر ده اللوب مش هيخلص.
+- **[[diff A...B]] بـ ٣ نقط:** من نقطة التفرّع لـ B، يعني شغل الـ branch بس مش اللي زاد على main من ساعتها.
+
+## الناتج
+
+| التشغيل | stderr | stdout |
+|---|---|---|
+| shallow بعمق ١ | [[deepened 1 time(s), 21 commits here now]] | [[apps/api/fix.js]] |
+| نفسه بـ [[STEP=3]] | [[deepened 4 time(s)]] على ويندوز، و [[2]] على Ubuntu | [[apps/api/fix.js]] |
+| التشغيلة اللي بعدها على نفس الفولدر | مفيش | [[apps/api/fix.js]] |
+| clone كامل | مفيش، و [[GIT_TRACE=1]] بيأكد إن عدد الـ fetch صفر | [[apps/api/fix.js]] |
+
+الرسالة على **stderr** عشان [[files=$(changed-in-pr.sh main)]] ياخد أسماء الملفات بس.
+
+## الفخ اللي اتقابل: [[--deepen]] مش بيتصرف زي بعضه
+
+أول نسخة كانت بتجيب الطرفين في [[fetch]] واحد. على Git 2.43 الطرفين نزلوا أعمق مع بعض، وعلى Git 2.56 **طرف واحد** بس اتعمّق كل مرة والتاني فضل على ١، فكل التشغيلات وصلت لـ [[--unshallow]]. الحل: [[more()]] بتعمل [[fetch]] لكل طرف لوحده. عشان كده عدد المرات مختلف بين النظامين، والنتيجة واحدة.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[git help clone]] و [[git help sparse-checkout]]: إيه الفرق بين [[--filter=blob:none]] و [[--filter=tree:0]]؟ وإيه اللي [[git sparse-checkout reapply]] بيعمله؟ جرّب الاتنين على المعمل.`, done: R`كتبت إن [[tree:0]] كمان مبينزّلش الـ trees القديمة (أخف بس [[git log -- path]] بيبقى أبطأ لأنه بينزّل trees)، وجرّبته وقست الحجم، وإن [[reapply]] بيطبّق القواعد تاني على الملفات بعد merge أو تغيير يدوي.`, sol: R`## [[blob:none]] ولا [[tree:0]]
+
+- [[--filter=blob:none]]: كل الـ commits وكل الـ trees (أسامي الملفات في كل commit)، ومن غير محتوى الملفات القديمة.
+- [[--filter=tree:0]]: كل الـ commits بس. لا trees ولا محتوى، غير بتوع آخر commit اللي الـ checkout احتاجه.
+
+| على ريبو المعمل | [[blob:none]] | [[tree:0]] |
+|---|---|---|
+| حجم [[.git]] بعد الـ clone | 302K | 293K |
+| عدد الـ trees اللي نزلت | 156 | 5 |
+| مرات الاتصال بالسيرفر في [[git log -- docs/guide.md]] | 0 | **29** |
+| الحجم بعد الأمر ده | 302K | 527K |
+
+عشان git يعرف «الـ commit ده غيّر الملف ولا لأ» لازم يقارن trees. مع [[tree:0]] الـ trees مش موجودة، فبيروح يجيبها **commit ورا commit**. على سيرفر بعيد كل مرة فيهم مشوار شبكة، والتوفير كان ٩K بس. فهو مناسب لـ CI بيبني آخر commit ويمشي، مش لجهاز بتشتغل عليه كل يوم.
+
+(المعدود بـ [[GIT_TRACE=1 git log --oneline -- docs/guide.md 2>&1 | grep -c "built-in: git fetch"]].)
+
+## [[git sparse-checkout reapply]]
+
+بيطبّق القواعد تاني على الفولدر، من غير ما يغيّر القواعد. بتحتاجه لما ملف برة القواعد يظهر: بعد merge أو rebase فيه conflict، أو لما تكتبه بإيدك.
+
+~~~bash ملف رجع بنفس محتواه
+git show HEAD:docs/guide.md > docs/guide.md      # docs مش في القواعد
+git sparse-checkout reapply
+ls                                               # apps بس: docs اختفى
+~~~
+
+ولو الملف **متعدّل** مش بيمسحه:
+
+~~~text echo mine > docs/guide.md; git sparse-checkout reapply
+warning: The following paths are not up to date and were left despite sparse patterns:
+	docs/guide.md
+
+After fixing the above paths, you may want to run $__btgit sparse-checkout reapply$__bt.
+~~~
+
+يعني شغلك آمن: بيشيل اللي git يقدر يرجّعه بس. اعمل commit أو [[git restore docs/guide.md]]، وشغّله تاني.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -718,6 +2101,8 @@ remote: error: Changes must be made through a pull request.
 
 ومع الـ rulesets الكود [[GH013]] و [[Repository rule violations found for refs/heads/main]]. لاحظ [[hook declined]]: GitHub من جوه بيعمل نفس اللي هنعمله تحت بـ [[pre-receive]].
 
+والاتنين ممكن يشتغلوا مع بعض على نفس الـ branch: القواعد بتتجمع، ولو نفس القاعدة مكتوبة برقمين (approval واحد هنا واتنين هناك) **الأشد** هو اللي بيمشي. وميزة الـ rulesets إن أي حد عنده read يقدر يشوفها، وتقدر توقّفها مؤقتًا من غير ما تمسحها.
+
 ومن الترمنال: [[gh ruleset list]] و [[gh ruleset check main]] بيطبعوا القواعد. ولو انت لوحدك في الريبو و «Required approvals» = ١، هتقفل على نفسك لأن GitHub مبيسمحش تعمل approve لـ PR بتاعك (تفاصيل في درس «CODEOWNERS و rulesets» في تاب هندسة البرمجيات).
 
 ---
@@ -789,6 +2174,7 @@ src/payments/charge.js           @acme-co/payments @mona
 - الأصحاب لازم يبقى عندهم صلاحية write على الريبو، وإلا السطر بيتجاهَل.
 - [[!]] (النفي) و [[[a-z]]] مش مدعومين في CODEOWNERS، مع إنهم شغّالين في [[.gitignore]].
 - CODEOWNERS لوحده **بيطلب** المراجعة بس. اللي **بيفرضها** قاعدة «Require review from Code Owners».
+- GitHub بيقرا الملف من الـ **base branch** مش من الـ branch بتاع الـ PR، فتعديله جوه PR مبيغيّرش مراجعين نفس الـ PR.
 - الملف نفسه ليه صاحب ([[@acme-co/web]] هنا)، وده مهم: اللي يقدر يعدّل CODEOWNERS يقدر يشيل نفسه من أي حماية.
 
 ---
@@ -857,7 +2243,7 @@ error: failed to push some refs to '.../hub.git'
 - فيه كمان [[update]]: بيتشغّل مرة لكل ref لوحده، فتقدر ترفض واحد وتقبل الباقي.
 - و [[post-receive]] بعد القبول: مكان الـ deploy أو الإشعار، ومبيقدرش يرفض.
 
-وفي [[pre-receive]] حقيقي بتسمح لحد معين (bot الـ release مثلًا): متغيّر بيتحط من [[authorized_keys]] ([[command="..."]] أو [[environment=]])، أو [[git push -o]] و [[GIT_PUSH_OPTIONS]] لو السيرفر مفعّل [[receive.advertisePushOptions]].
+وفي [[pre-receive]] حقيقي بتسمح لحد معين (bot الـ release مثلًا): متغيّر السيرفر بيحطه من [[authorized_keys]] لكل مفتاح ([[command="..."]]). أما [[git push -o]] و [[GIT_PUSH_OPTIONS]] (محتاجين [[receive.advertisePushOptions]]) فاللي بيعمل push هو اللي بيكتبهم، فينفعوا كملاحظة مش كإثبات هوية.
 
 ---
 
@@ -883,6 +2269,14 @@ error: failed to push some refs to '.../hub.git'
 | push مباشر | Require a pull request | [[pre-receive]] يرفض [[refs/heads/main]] |
 | دمج والـ CI أحمر | Require status checks | [[pre-receive]] يشغّل الفحص (أبطأ) |
 | مراجعة صاحب الملف | CODEOWNERS و Require review from Code Owners | trailer [[Approved-by:]] يتفحص في [[pre-receive]] |`,
+          ref: [
+            { t: R`GitHub Docs: About code owners`, url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners" },
+            { t: R`GitHub Docs: About protected branches`, url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" },
+            { t: R`GitHub Docs: About rulesets`, url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets" },
+            { t: R`GitHub Docs: Available rules for rulesets`, url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets" },
+            { t: R`git-receive-pack: pre-receive و update`, url: "https://git-scm.com/docs/git-receive-pack" },
+          ],
+          pre: [{ to: "git/git hooks", why: R`الفرق بين hook على جهازك و hook على السيرفر هو فكرة الدرس` }, "git/git remote / push / pull", "git/gh pr"],
           deep: {
             why: R`أي قاعدة على جهاز المطوّر (hook، أو [[alias]]، أو «خلي بالك») ممكن تتخطى بالغلط أو عمدًا. الـ branch اللي بيتعمل منه deploy أو release لازم يكون محمي في المكان الوحيد اللي كل push لازم يعدّي عليه: السيرفر. و CODEOWNERS بيحل مشكلة تانية: إن الشخص الصح يشوف التغيير قبل ما يدخل، من غير ما حد يفتكر يضيفه.`,
             how: R`لما تعمل push، الـ client بيبعت للسيرفر لستة «غيّر الـ ref ده من الهاش ده للهاش ده» ومعاها الـ objects. السيرفر قبل ما يحدّث أي ref بيشغّل الفحوصات: [[receive.denyNonFastForwards]] بيتأكد إن الهاش القديم ancestor للجديد، و [[pre-receive]] بياخد كل السطور مرة واحدة ولو خرج بغير صفر مفيش ولا ref بيتحدّث، و [[update]] لكل ref لوحده. والرد بيرجع للـ client كـ [[remote rejected]] مع السبب، وأي حاجة الـ hook كتبها على stdout أو stderr بتظهر عندك قبلها [[remote:]]. و GitHub بيعمل نفس الحكاية من جوه ومعاها بيانات الـ PR والـ checks والـ reviews.`,
@@ -893,12 +2287,235 @@ error: failed to push some refs to '.../hub.git'
 
 اتجرّب على Git Bash (Git 2.56) و Python 3.14 على ويندوز. شاشات GitHub ورسايل [[GH006]] و [[GH013]] و [[gh ruleset]] من وثائق GitHub الرسمية ومش متجرّبة (محتاجة ريبو على حساب).`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تشغّل: في الملف ده مين صاحب [[src/payments/README.md]] و [[src/payments/charge.js]] و [[docs/api.md]]؟ [[*.md @docs]] ثم [[* @web]] ثم [[/src/payments/ @pay]].`, done: R`كتبت التلاتة [[@pay]] و [[@pay]] و [[@web]]، وقلت ليه: [[*]] جه بعد [[*.md]] فكسب عليه في [[docs/api.md]]، و [[/src/payments/]] آخر واحد فكسب في الاتنين التانيين، وكتبت الترتيب الصح.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: على [[hub.git]] بـ [[denyNonFastForwards]]، توقّع إيه اللي هيحصل في كل واحدة: (١) [[git revert HEAD]] و push، (٢) [[git reset --hard HEAD~1]] و [[push --force]]، (٣) [[git push --force-with-lease]] بعد [[--amend]]. وجرّب.`, done: R`توقعت (١) بيعدّي لأن الـ revert commit جديد فوق القديم، و (٢) و (٣) بيترفضوا بـ [[non-fast-forward]] لأن [[--force-with-lease]] بيحمي من الـ overwrite على جهازك بس مش بيتخطى السيرفر، والنتيجة طابقت.` },
-            { lvl: 'تطبيق', t: R`ابني [[pre-receive]] بيرفض أي commit جديد رسالته مش Conventional Commits، على أي branch. (لكل سطر [[old new ref]]: الـ commits الجديدة [[git rev-list old..new]]، ولو [[old]] أصفار: [[git rev-list new --not --all]].) ويطبع الهاش والرسالة الغلط.`, done: R`push فيه commit [[updated stuff]] بيترفض و [[remote:]] بيطبع الهاش المختصر والرسالة، و push برسايل سليمة بيعدّي، وأول push لـ branch جديد بيفحص الـ commits الجديدة بس مش التاريخ كله.` },
-            { lvl: 'تطبيق', t: R`صلّح CODEOWNERS ده عشان الـ payments تروح لفريقها حتى ملفات [[.md]] جواها، وملف [[package.json]] يبقى لفريق [[@acme-co/platform]]: [[/src/payments/ @acme-co/payments]] ثم [[*.md @acme-co/docs]] ثم [[* @acme-co/web]]. واتأكد بـ [[owners.py]].`, done: R`الترتيب الجديد: [[*]] الأول، وبعده [[*.md]]، وبعده [[/src/payments/]]، و [[/package.json @acme-co/platform]]. و [[owners.py]] بيطبع [[src/payments/README.md]] لـ [[@acme-co/payments]] و [[package.json]] لـ [[@acme-co/platform]].` },
-            { lvl: 'تحدي', t: R`زوّد [[owners.py]]: [[--diff <base>]] يطبع أصحاب الملفات اللي اتغيّرت بس ([[git diff --name-only base...HEAD]])، ومن غير تكرار، و [[--unowned]] يخرج بـ ١ لو فيه ملف جديد ملوش صاحب (عشان يتشغّل في CI).`, done: R`على branch غيّر [[src/payments/charge.js]] و [[docs/setup.md]]: [[--diff main]] بيطبع [[@acme-co/payments @mona @acme-co/docs]]، و [[--unowned]] بعد ما تزوّد ملف تحت [[/package.json]]-style rule فاضية بيخرج بـ ١ ويطبع اسمه.` },
-            { lvl: 'تحدي', t: R`اشرحها لزميل في ٥ سطور: الفرق بين hook [[pre-push]] على جهازه و [[pre-receive]] على السيرفر و «Require a pull request» على GitHub، ومين فيهم يقدر يتخطاه وإزاي.`, done: R`الشرح فيه: [[pre-push]] بيتخطى بـ [[--no-verify]] أو بمسحه، و [[pre-receive]] مبيتخطاش غير من حد عنده صلاحية على السيرفر نفسه، وقاعدة GitHub بتتخطى بالـ bypass لو مسموح، والضمان الحقيقي في الاتنين اللي على السيرفر.` },
+            { lvl: 'سريع', t: R`من غير ما تشغّل: في الملف ده مين صاحب [[src/payments/README.md]] و [[src/payments/charge.js]] و [[docs/api.md]]؟ [[*.md @docs]] ثم [[* @web]] ثم [[/src/payments/ @pay]].`, done: R`كتبت التلاتة [[@pay]] و [[@pay]] و [[@web]]، وقلت ليه: [[*]] جه بعد [[*.md]] فكسب عليه في [[docs/api.md]]، و [[/src/payments/]] آخر واحد فكسب في الاتنين التانيين، وكتبت الترتيب الصح.`, sol: R`## الإجابة
+
+الملف بالترتيب:
+
+~~~text CODEOWNERS
+*.md                @docs
+*                   @web
+/src/payments/      @pay
+~~~
+
+| الملف | السطور اللي بتطابق | اللي كسب (آخر واحد) |
+|---|---|---|
+| [[src/payments/README.md]] | ١ و ٢ و ٣ | [[@pay]] |
+| [[src/payments/charge.js]] | ٢ و ٣ | [[@pay]] |
+| [[docs/api.md]] | ١ و ٢ | [[@web]] |
+
+القاعدة: **آخر سطر بيطابق**، مش أول واحد ومش الأدق. [[docs/api.md]] راح لـ [[@web]] مع إن [[*.md]] أدق، لأن [[*]] جه بعده وبيطابق كل حاجة. يعني السطر الأول هنا ميّت: مفيش ملف في الدنيا هيوصل لـ [[@docs]].
+
+## الترتيب الصح
+
+~~~text CODEOWNERS
+*                   @web
+*.md                @docs
+/src/payments/      @pay
+~~~
+
+من العام للخاص. كده [[docs/api.md]] لـ [[@docs]]، وكل اللي تحت payments لـ [[@pay]] حتى الـ [[.md]]. وده اتأكد بتشغيل [[owners.py]] على الملف.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: على [[hub.git]] بـ [[denyNonFastForwards]]، توقّع إيه اللي هيحصل في كل واحدة: (١) [[git revert HEAD]] و push، (٢) [[git reset --hard HEAD~1]] و [[push --force]]، (٣) [[git push --force-with-lease]] بعد [[--amend]]. وجرّب.`, done: R`توقعت (١) بيعدّي لأن الـ revert commit جديد فوق القديم، و (٢) و (٣) بيترفضوا بـ [[non-fast-forward]] لأن [[--force-with-lease]] بيحمي من الـ overwrite على جهازك بس مش بيتخطى السيرفر، والنتيجة طابقت.`, sol: R`## (١) [[git revert HEAD]] و push: بيعدّي
+
+~~~text git log --oneline
+df4f454 Revert "feat: v2"
+72d6e14 feat: v2
+e39c1f5 feat: v1
+~~~
+
+الـ revert commit **جديد فوق** القديم. اللي على السيرفر ([[72d6e14]]) لسه جد للجديد، فده fast-forward ومفيش حاجة اتمسحت.
+
+## (٢) [[git reset --hard HEAD~1]] و [[push --force]]: بيترفض
+
+~~~text الناتج
+remote: error: denying non-fast-forward refs/heads/main (you should pull first)
+ ! [remote rejected] main -> main (non-fast-forward)
+~~~
+
+انت بتطلب من السيرفر يرجّع main لورا، يعني commit هيختفي. [[denyNonFastForwards]] بيقارن: الهاش القديم جد للجديد؟ لأ، فبيرفض.
+
+## (٣) [[--force-with-lease]] بعد [[--amend]]: بيترفض بنفس الرسالة
+
+[[--amend]] عمل commit بديل بهاش جديد، فالقديم مبقاش جد ليه.
+
+[[--force-with-lease]] بيسأل سؤال **تاني خالص**: «main على السيرفر لسه زي آخر مرة عملت fetch؟». أيوه، فالشرط ده عدّى. بعدها السيرفر طبّق قاعدته هو ورفض. يعني:
+
+| | بيحمي مين | القرار فين |
+|---|---|---|
+| [[--force-with-lease]] | شغل زمايلك من إنك تدوس عليه من غير ما تعرف | في طلبك انت |
+| [[denyNonFastForwards]] | التاريخ من أي حد | على السيرفر، ومفيش خيار عندك بيتخطاه |
+
+**الخلاصة:** على branch محمي التراجع بيبقى بـ [[git revert]] دايمًا.` },
+            { lvl: 'تطبيق', t: R`ابني [[pre-receive]] بيرفض أي commit جديد رسالته مش Conventional Commits، على أي branch. (لكل سطر [[old new ref]]: الـ commits الجديدة [[git rev-list old..new]]، ولو [[old]] أصفار: [[git rev-list new --not --all]].) ويطبع الهاش والرسالة الغلط.`, done: R`push فيه commit [[updated stuff]] بيترفض و [[remote:]] بيطبع الهاش المختصر والرسالة، و push برسايل سليمة بيعدّي، وأول push لـ branch جديد بيفحص الـ commits الجديدة بس مش التاريخ كله.`, sol: R`## الكود
+
+~~~bash hub.git/hooks/pre-receive
+#!/bin/sh
+bad=0
+while read -r old new ref; do
+  case $new in *[!0]*) ;; *) continue ;; esac               # مسح branch: مفيش commits نفحصها
+  case $old in
+    *[!0]*) commits=$(git rev-list "$old..$new") ;;
+    *)      commits=$(git rev-list "$new" --not --all) ;;   # branch جديد: اللي مش على السيرفر أصلًا
+  esac
+  for c in $commits; do
+    git log -1 --format=%s "$c" | grep -qE '^[a-z]+(\([a-z0-9-]+\))?!?: .+' && continue
+    echo "رسالة مش على الشكل: $(git log -1 --format='%h %s' "$c")" >&2; bad=1
+  done
+done
+exit $bad
+~~~
+
+وبعدها [[chmod +x hub.git/hooks/pre-receive]].
+
+## الشرح
+
+- **[[case $new in *[!0]*]]:** لو الهاش الجديد كله أصفار، ده طلب مسح branch. [[continue]] لأن مفيش commits جديدة (المسح بيتصرف فيه [[receive.denyDeletes]]).
+- **branch موجود:** [[old..new]] = اللي زاد في الـ push ده.
+- **branch جديد:** [[old]] أصفار، ومينفعش نكتب [[0000..new]]. [[git rev-list "$new" --not --all]] = «كل اللي الجديد واصله، ناقص كل اللي أي ref على السيرفر واصله». فلو الـ branch طالع من main مبيفحصش تاريخ main.
+- **[[grep … && continue]]:** سليم؟ كمّل. مش سليم؟ اطبع الهاش والرسالة على stderr، وعلّم [[bad=1]].
+- **[[exit $bad]] في الآخر مش [[exit 1]] جوه اللوب:** عشان اللي بيعمل push يشوف **كل** الرسايل الغلط مرة واحدة.
+
+## الناتج
+
+~~~text git push origin main (فيه commit اسمه updated stuff)
+remote: رسالة مش على الشكل: 614cdd7 updated stuff
+ ! [remote rejected] main -> main (pre-receive hook declined)
+~~~
+
+| جرّبت | النتيجة |
+|---|---|
+| push برسايل سليمة على main | عدّى |
+| أول push لـ [[feature/x]] من main، و main فيه commits قديمة رسايلها غلط | عدّى: القديم على السيرفر أصلًا |
+| commit اسمه [[WIP]] على [[feature/x]] | اترفض بـ [[رسالة مش على الشكل: 620060f WIP]] |
+
+## خد بالك
+
+[[Revert "feat: v2"]] (اللي [[git revert]] بيكتبها) و [[Merge branch ...]] مش على الشكل، فهيترفضوا. يا تغيّر الرسالة لـ [[revert: feat v2]]، يا تستثنيهم: [[--no-merges]] في الـ [[rev-list]]، وسطر [[case]] للـ Revert. قرّر واحدة واكتبها للفريق.` },
+            { lvl: 'تطبيق', t: R`صلّح CODEOWNERS ده عشان الـ payments تروح لفريقها حتى ملفات [[.md]] جواها، وملف [[package.json]] يبقى لفريق [[@acme-co/platform]]: [[/src/payments/ @acme-co/payments]] ثم [[*.md @acme-co/docs]] ثم [[* @acme-co/web]]. واتأكد بـ [[owners.py]].`, done: R`الترتيب الجديد: [[*]] الأول، وبعده [[*.md]]، وبعده [[/src/payments/]]، و [[/package.json @acme-co/platform]]. و [[owners.py]] بيطبع [[src/payments/README.md]] لـ [[@acme-co/payments]] و [[package.json]] لـ [[@acme-co/platform]].`, sol: R`## الملف الصح
+
+~~~text .github/CODEOWNERS
+# العام الأول، والخاص في الآخر
+*                @acme-co/web
+*.md             @acme-co/docs
+/src/payments/   @acme-co/payments
+/package.json    @acme-co/platform
+~~~
+
+## قبل وبعد
+
+| الملف | الملف القديم | الملف الجديد |
+|---|---|---|
+| [[docs/setup.md]] | [[@acme-co/web]] | [[@acme-co/docs]] |
+| [[package.json]] | [[@acme-co/web]] | [[@acme-co/platform]] |
+| [[src/payments/README.md]] | [[@acme-co/web]] | [[@acme-co/payments]] |
+| [[src/payments/charge.js]] | [[@acme-co/web]] | [[@acme-co/payments]] |
+
+(من [[python owners.py .github/CODEOWNERS]] في الحالتين.)
+
+## ليه القديم كان بايظ بالكامل
+
+[[*]] في آخر سطر بيطابق كل الملفات، فبيكسب دايمًا. السطرين اللي قبله مالهمش أي تأثير. والأسوأ إن الملف **شكله سليم**: GitHub مش هيعلّم غلط، لأن مفيش غلط في الكتابة. الـ PR بتاع الـ payments كان هيروح لفريق الويب ومحدش هياخد باله، فشغّل [[owners.py]] بعد أي تعديل.
+
+## ليه [[/src/payments/]] بعد [[*.md]]
+
+عشان [[src/payments/README.md]] بيطابق الاتنين، وعايزينه يروح للـ payments. لو عكستهم هيروح لـ docs (وده بالظبط الفخ اللي في معمل الدرس).` },
+            { lvl: 'تحدي', t: R`زوّد [[owners.py]]: [[--diff <base>]] يطبع أصحاب الملفات اللي اتغيّرت بس ([[git diff --name-only base...HEAD]])، ومن غير تكرار، و [[--unowned]] يخرج بـ ١ لو فيه ملف جديد ملوش صاحب (عشان يتشغّل في CI).`, done: R`على branch غيّر [[src/payments/charge.js]] و [[docs/setup.md]]: [[--diff main]] بيطبع [[@acme-co/docs @acme-co/payments @mona]]، وبعد ما تزوّد في CODEOWNERS سطر [[/infra/]] من غير أصحاب وملف [[infra/main.tf]]، [[--unowned]] بيطبع [[no owner: infra/main.tf]] ويخرج بـ ١.`, sol: R`## الكود
+
+~~~python owners.py
+import argparse, fnmatch, subprocess, sys
+
+args = argparse.ArgumentParser()
+args.add_argument("codeowners")
+args.add_argument("--diff", metavar="BASE", help="owners of the files changed since BASE")
+args.add_argument("--unowned", action="store_true", help="exit 1 if a file has no owner")
+args = args.parse_args()
+
+def match(pat, path):
+    anchored = pat.startswith("/")
+    pat = pat.lstrip("/")
+    if pat.endswith("/"):                     # فولدر: كل اللي جواه
+        return path.startswith(pat) if anchored else ("/" + pat) in "/" + path
+    if "/" not in pat:                         # اسم أو *.md: في أي مكان
+        return fnmatch.fnmatch(path.rsplit("/", 1)[-1], pat)
+    return fnmatch.fnmatch(path, pat)
+
+rules = []
+for line in open(args.codeowners, encoding="utf-8"):
+    line = line.split("#", 1)[0].split()
+    if line:
+        rules.append((line[0], line[1:]))
+
+def git(*cmd):
+    out = subprocess.run(["git", *cmd, "-z"], capture_output=True, check=True).stdout
+    return [f for f in out.decode("utf-8").split("\0") if f]
+
+def owners(path):
+    found = []
+    for pat, who in rules:                     # آخر واحد بيطابق بيكسب
+        if match(pat, path):
+            found = who
+    return found
+
+if args.diff:
+    files = git("diff", "--name-only", "--diff-filter=d", f"{args.diff}...HEAD")
+else:
+    files = git("ls-files", "--others", "--cached", "--exclude-standard")
+
+if args.unowned:
+    orphans = [f for f in files if not owners(f)]
+    for f in orphans:
+        print(f"no owner: {f}", file=sys.stderr)
+    sys.exit(1 if orphans else 0)
+if args.diff:
+    print(*dict.fromkeys(who for f in files for who in owners(f)))     # من غير تكرار، وبنفس الترتيب
+else:
+    for f in sorted(files):
+        print(f"{f:32} {' '.join(owners(f)) or '(no owner)'}")
+~~~
+
+## الجديد عن نسخة الدرس
+
+- **[[argparse]]:** بيقرا الخيارات ويعمل [[--help]] لوحده.
+- **[[git diff --name-only BASE...HEAD]]:** ٣ نقط = اللي اتغيّر في الـ branch من ساعة ما اتفرع. و [[--diff-filter=d]] (حرف صغير) = من غير الملفات الممسوحة.
+- **[[-z]] و [[split("\0")]]:** git بيفصل الأسامي ببايت صفر، فملف اسمه فيه مسافة أو عربي بيتقري صح. نسخة الدرس بـ [[.split()]] كانت بتقسّم [[my file.ts]] لاتنين.
+- **[[dict.fromkeys(...)]]:** بيشيل التكرار وبيحافظ على الترتيب. [[set]] كان هيلخبط الترتيب كل مرة.
+- **[[sys.exit(1 if orphans else 0)]]:** الـ CI بيبص على رقم الخروج. وأسامي الملفات على stderr.
+
+## الناتج
+
+الـ branch غيّر [[docs/setup.md]] و [[src/payments/charge.js]]:
+
+~~~text python owners.py .github/CODEOWNERS --diff main
+@acme-co/docs @acme-co/payments @mona
+~~~
+
+وبعدين زوّدنا في CODEOWNERS سطر [[/infra/]] من غير أصحاب، وملف [[infra/main.tf]]:
+
+~~~text python owners.py .github/CODEOWNERS --unowned --diff main
+no owner: infra/main.tf
+~~~
+
+رقم الخروج ١. وقبلها كان ٠ ومن غير ناتج.
+
+## ليه [[--unowned]] مع [[--diff]] في الـ CI
+
+لوحده [[--unowned]] بيفحص الريبو كله، فهيقع على [[package.json]] القديم في كل PR ومحدش هيعرف يدمج. مع [[--diff]] بيسأل عن الملفات اللي الـ PR ده لمسها بس، فالوضع بيتحسن بالتدريج من غير ما يقفل على الناس.` },
+            { lvl: 'تحدي', t: R`اشرحها لزميل في ٥ سطور: الفرق بين hook [[pre-push]] على جهازه و [[pre-receive]] على السيرفر و «Require a pull request» على GitHub، ومين فيهم يقدر يتخطاه وإزاي.`, done: R`الشرح فيه: [[pre-push]] بيتخطى بـ [[--no-verify]] أو بمسحه، و [[pre-receive]] مبيتخطاش غير من حد عنده صلاحية على السيرفر نفسه، وقاعدة GitHub بتتخطى بالـ bypass لو مسموح، والضمان الحقيقي في الاتنين اللي على السيرفر.`, sol: R`## الشرح في ٥ سطور
+
+> [[pre-push]] سكربت على **جهازك**. بيتخطى بـ [[git push --no-verify]]، أو بمسح الملف، أو بإنك متسطّبوش أصلًا. فايدته إنه ينبّهك بسرعة.
+> [[pre-receive]] نفس الفكرة بس على **السيرفر**. مفيش خيار في [[git push]] بيتخطاه. اللي يقدر هو اللي عنده دخول على السيرفر نفسه ويعدّل الملف.
+> «Require a pull request» على GitHub قاعدة على السيرفر برضه، بس من غير سكربت: GitHub بيرفض الـ push المباشر ويطلب PR.
+> دي بتتخطى بالـ bypass: الأدمن مسموحله افتراضيًا في الـ branch protection، إلا لو شغّلت «Do not allow bypassing the above settings».
+> فالضمان في الاتنين اللي على السيرفر، والـ hook المحلي راحة بس.
+
+## في جدول
+
+| | مكانه | مين يتخطاه | إزاي |
+|---|---|---|---|
+| [[pre-push]] | جهازك | أي حد | [[--no-verify]] أو ميسطّبوش |
+| [[pre-receive]] | السيرفر | أدمن السيرفر | يعدّل الملف أو يكتب في الريبو الـ bare مباشرة |
+| قاعدة GitHub | GitHub | اللي في لستة الـ bypass، أو الأدمن | زرار الدمج من غير شروط، أو تعديل القاعدة |
+
+(الجزء بتاع GitHub من وثائق «About protected branches». الاتنين التانيين اتجرّبوا في المعمل.)` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -932,7 +2549,7 @@ git push -q origin HEAD:fix/v2 && echo "branch push ok"`, expect: [R`non-fast-fo
 
 الشروط المتاحة: [[gitdir:]] (مكان الريبو)، و [[gitdir/i:]] (من غير فرق كابيتال وسمول)، و [[onbranch:]] (اسم الـ branch)، و [[hasconfig:remote.*.url:]] (عنوان الـ remote، من Git 2.36).
 
-والمهم إن الشرط لو مااتطابقش **git مبيقولش حاجة**: لا غلط ولا تحذير. فأي حرف غلط (من غير [[/]] في الآخر، أو [[Work]] بدل [[work]]، أو اسم ملف غلط) = الإيميل الشخصي هو اللي هيشتغل بهدوء. و [[git config --show-origin]] هو اللي بيكشف ده.`,
+والمهم إن الشرط لو مااتطابقش **git مبيقولش حاجة**: لا غلط ولا تحذير. فأي حرف غلط (من غير [[/]] في الآخر، أو [[Work]] بدل [[work]]، أو اسم ملف غلط) = الإيميل الشخصي هو اللي هيشتغل بهدوء. الاستثناء الوحيد [[\]] زي [[path = ~\.gitconfig-work]]: دي بتوقّف git كله بـ [[fatal: bad config line]]. و [[git config --show-origin]] هو اللي بيكشف ده.`,
           example: R`git config --global user.email ali@personal.example
 git config --global includeIf."gitdir:~/work/".path "~/.gitconfig-work"
 git config --file ~/.gitconfig-work user.email ali@acme-co.example
@@ -1028,7 +2645,7 @@ ali@personal.example
 | الحالة | الإيميل | ليه |
 |---|---|---|
 | [[includeIf]] **قبل** [[[user]]] | personal | الملف اتقري الأول، وبعده [[[user]]] كتب فوقه |
-| [[gitdir:~/work]] من غير [[/]] | personal | من غير [[/]] بيطابق ريبو [[.git]] بتاعه هو [[~/work]] نفسه بس |
+| [[gitdir:~/work]] من غير [[/]] | personal | من غير [[/]] الشرط بيطابق [[.git]] مساره هو [[~/work]] بالحرف (ريبو bare هناك مثلًا)، مش الريبوهات اللي جواه. وحتى ريبو عادي في [[~/work]] نفسه مبيطابقش، لأن مساره [[~/work/.git]] |
 | [[gitdir:~/Work/]] (W كابيتال) | personal | المقارنة حساسة لحالة الحروف، **حتى على ويندوز** |
 | [[gitdir/i:~/Work/]] | work ✓ | [[/i]] = من غير فرق كابيتال وسمول |
 | [[gitdir:C:\Users\...\work\]] بـ backslash | personal | [[\]] في ملف الإعدادات escape، فالمسار باظ |
@@ -1103,6 +2720,11 @@ git config --show-origin --show-scope user.email
 | حسب الـ remote | [[hasconfig:remote.*.url:https://github.com/acme-co/**]] |
 | تتأكد | [[git config --show-origin --show-scope user.email]] و [[git var GIT_AUTHOR_IDENT]] |
 | ترتيب | [[includeIf]] بعد [[[user]]] في الملف |`,
+          ref: [
+            { t: R`git-config: Conditional includes`, url: "https://git-scm.com/docs/git-config#_conditional_includes" },
+            { t: R`git-var: GIT_AUTHOR_IDENT`, url: "https://git-scm.com/docs/git-var" },
+          ],
+          pre: [{ to: "git/git config", why: R`أول مرة بنشوف [[--global]] و [[--show-origin]]` }, { to: "git/ssh key لـ GitHub", why: R`لتمرين المفتاح التاني` }],
           deep: {
             why: R`الهوية الغلط في commit مش بس شكل: منصات النشر بتقفل الـ deploy، والـ commits مبتتربطش بحسابك، وإيميلك الشخصي بيتنشر في تاريخ ريبو الشركة للأبد. [[includeIf]] بيخلّي القرار أوتوماتيك حسب المكان، فمش محتاج تفتكر [[git config user.email]] في كل ريبو جديد.`,
             how: R`git بيقرا ملفات الإعدادات بالترتيب: system ثم global ([[~/.gitconfig]] أو [[~/.config/git/config]]) ثم local ([[.git/config]]) ثم worktree. وجوه أي ملف، أول ما يقابل [[[include]]] أو [[[includeIf]]] شرطه اتحقق، بيقرا الملف التاني **في المكان ده** كأنه مكتوب هناك. وأي key بيتقري تاني بيكتب فوق اللي قبله. [[gitdir:]] بيتقارن بمسار فولدر [[.git]] (بعد ما يحوّل [[~]] ويضيف [[**]] لو الشرط آخره [[/]])، و [[onbranch:]] باسم الـ branch الحالي، و [[hasconfig:]] بقيم الإعدادات اللي اتقرت لحد دلوقتي. ولو الملف مش موجود، الـ include بيتجاهَل عمدًا (عشان نفس [[~/.gitconfig]] يشتغل على أجهزة مختلفة).`,
@@ -1113,11 +2735,230 @@ git config --show-origin --show-scope user.email
 
 اتجرّب على Git Bash (Git 2.56) على ويندوز بـ [[HOME]] مزيّف و [[GIT_CONFIG_NOSYSTEM=1]].`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تشغّل: اكتب الـ ٤ شروط بتاعة [[includeIf]] ومثال لكل واحد، وقول أنهي واحد بيشتغل في ريبوهات الشغل اللي متفرّقة في فولدرات كتير.`, done: R`كتبت [[gitdir:]] و [[gitdir/i:]] و [[onbranch:]] و [[hasconfig:remote.*.url:]] بمثال صح لكل واحد، واخترت [[hasconfig]] للريبوهات المتفرّقة، وقلت إنه من Git 2.36.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[~/.gitconfig]] فيه بالترتيب: [[[includeIf "gitdir:~/work/"]]] بـ path، ثم [[[user]]] بالإيميل الشخصي. والريبو [[~/work/shop-api]] فيه [[git config user.email local@x.example]] (local). الإيميل إيه؟ ولو شلت الـ local؟ جرّب في المعمل.`, done: R`توقعت [[local@x.example]] (الـ local بيتقري بعد الـ global) وبعد [[git config --unset user.email]] الإيميل الشخصي (لأن الـ include قبل [[[user]]])، والنتيجة طابقت، و [[--show-scope]] بيوري [[local]] في الأولى.` },
-            { lvl: 'تطبيق', t: R`صلّح الملف ده عشان ريبوهات [[C:\Users\ali\Work\clients\]] تاخد إيميل العملاء: [[[includeIf "gitdir:C:\Users\ali\Work\clients"]]] و [[path = ~\.gitconfig-clients]]. فيه ٣ مشاكل على الأقل.`, done: R`لقيت: backslashes في المسار، ومفيش [[/]] في الآخر، و [[Work]] لازم [[gitdir/i:]] أو نفس الحالة بالظبط، و [[~\]] في الـ path. والنسخة بتاعتك [[gitdir/i:C:/Users/ali/Work/clients/]] و [[path = ~/.gitconfig-clients]]، واتأكدت بـ [[--show-origin]] على ريبو تجربة.` },
-            { lvl: 'تطبيق', t: R`ابني [[whoami-git.sh]] (أو PowerShell): جوه أي ريبو يطبع الهوية الفعلية ([[git var GIT_AUTHOR_IDENT]] من غير الوقت)، وكل الأماكن اللي [[user.email]] متعرّف فيها بـ [[--show-origin --show-scope --get-all]]، ويحذّر لو الإيميل مش في لستة مسموحة في ملف.`, done: R`في [[work/shop-api]] بيطبع [[Ali <ali@acme-co.example>]] وسطرين (global من الملفين)، وفي [[work2]] بيحذّر لو اللستة فيها إيميل الشغل بس، ورقم الخروج ١ في الحالة دي.` },
-            { lvl: 'تحدي', t: R`زوّد على المعمل: ريبوهات تحت [[~/oss/]] تاخد إيميل [[ali@users.noreply.example]] **ومفتاح SSH تاني** ([[core.sshCommand]])، وريبوهات الشغل على أي فولدر لو الـ remote على [[acme-co]]. اكتب الإعدادات، واتأكد من الـ ٣ حالات بـ [[git config --show-origin core.sshCommand]] و [[user.email]].`, done: R`٣ ريبوهات تجربة (oss، و شغل في فولدر عشوائي بـ remote على acme-co، وشخصي) كل واحد بيطبع الإيميل والـ sshCommand الصح ومنين جم، ومفيش ريبو بياخد إعدادات اتنين مع بعض.` },
+            { lvl: 'سريع', t: R`من غير ما تشغّل: اكتب الـ ٤ شروط بتاعة [[includeIf]] ومثال لكل واحد، وقول أنهي واحد بيشتغل في ريبوهات الشغل اللي متفرّقة في فولدرات كتير.`, done: R`كتبت [[gitdir:]] و [[gitdir/i:]] و [[onbranch:]] و [[hasconfig:remote.*.url:]] بمثال صح لكل واحد، واخترت [[hasconfig]] للريبوهات المتفرّقة، وقلت إنه من Git 2.36.`, sol: R`## الشروط
+
+~~~ini ~/.gitconfig
+# ١) مكان الريبو
+[includeIf "gitdir:~/work/"]
+	path = ~/.gitconfig-work
+
+# ٢) نفسه، من غير فرق بين الكابيتال والسمول (مهم على ويندوز وماك)
+[includeIf "gitdir/i:C:/Users/ali/Work/"]
+	path = ~/.gitconfig-work
+
+# ٣) اسم الـ branch اللي انت واقف عليه
+[includeIf "onbranch:release/**"]
+	path = ~/.gitconfig-release
+
+# ٤) رابط أي remote في الريبو (من Git 2.36)
+[includeIf "hasconfig:remote.*.url:git@github.com:acme-co/**"]
+	path = ~/.gitconfig-work
+~~~
+
+## للريبوهات المتفرّقة: [[hasconfig:remote.*.url:]]
+
+[[gitdir:]] بيسأل «الريبو **فين**؟»، فلو شغلك في ٥ فولدرات محتاج ٥ شروط، وأول ريبو تنزّله في مكان سادس بياخد الإيميل الشخصي. [[hasconfig]] بيسأل «الريبو **بتاع مين**؟» من الرابط، ومكانه على الديسك ميفرقش.
+
+عيبه: ريبو لسه معمول بـ [[git init]] ومن غير remote مش هيطابق، فأول commit فيه بياخد الإيميل العام. عشان كده ناس كتير بتستخدم الاتنين مع بعض.
+
+ومن قواعده (من وثائق [[git config]]): الملف اللي [[hasconfig]] بيضيفه ممنوع يكون فيه remote URLs هو نفسه.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[~/.gitconfig]] فيه بالترتيب: [[[includeIf "gitdir:~/work/"]]] بـ path، ثم [[[user]]] بالإيميل الشخصي. والريبو [[~/work/shop-api]] فيه [[git config user.email local@x.example]] (local). الإيميل إيه؟ ولو شلت الـ local؟ جرّب في المعمل.`, done: R`توقعت [[local@x.example]] (الـ local بيتقري بعد الـ global) وبعد [[git config --unset user.email]] الإيميل الشخصي (لأن الـ include قبل [[[user]]])، والنتيجة طابقت، و [[--show-scope]] بيوري [[local]] في الأولى.`, sol: R`## الناتج
+
+~~~text git config --show-scope --show-origin user.email
+local	file:.git/config	local@x.example
+~~~
+
+وبعد [[git config --unset user.email]]:
+
+~~~text git config --show-scope --show-origin user.email
+global	file:~/.gitconfig	ali@personal.example
+~~~
+
+الشخصي، مع إن الريبو جوه [[~/work/]] والشرط **طابق**!
+
+## ليه
+
+~~~text git config --show-scope --show-origin --get-all user.email
+global	file:~/.gitconfig-work	ali@acme-co.example
+global	file:~/.gitconfig	ali@personal.example
+~~~
+
+[[--get-all]] بيطبع كل القيم بترتيب القراية، و git بياخد **الأخيرة**. الـ [[includeIf]] مكتوب فوق [[[user]]]، فملف الشغل اتقري الأول، وبعده [[[user]]] داس عليه.
+
+وقبل الـ unset، [[.git/config]] (الـ local) بيتقري بعد الـ global كله، فكسب على الاتنين.
+
+## التصليح
+
+انقل الـ [[includeIf]] **تحت** [[[user]]]:
+
+~~~ini ~/.gitconfig
+[user]
+	name = Ali
+	email = ali@personal.example
+[includeIf "gitdir:~/work/"]
+	path = ~/.gitconfig-work
+~~~
+
+بعدها [[git -C work/shop-api config user.email]] طبع [[ali@acme-co.example]]. القاعدة: الافتراضي فوق، والاستثناءات في آخر الملف.` },
+            { lvl: 'تطبيق', t: R`صلّح الملف ده عشان ريبوهات [[C:\Users\ali\Work\clients\]] تاخد إيميل العملاء: [[[includeIf "gitdir:C:\Users\ali\Work\clients"]]] و [[path = ~\.gitconfig-clients]]. فيه ٣ مشاكل على الأقل.`, done: R`لقيت: backslashes في المسار، ومفيش [[/]] في الآخر، و [[Work]] لازم [[gitdir/i:]] أو نفس الحالة بالظبط، و [[~\]] في الـ path (ودي لوحدها بتطلّع [[fatal: bad config line]]، والباقي ساكتين). والنسخة بتاعتك [[gitdir/i:C:/Users/ali/Work/clients/]] و [[path = ~/.gitconfig-clients]]، واتأكدت بـ [[--show-origin]] على ريبو تجربة.`, sol: R`## المشاكل
+
+| المكتوب | المشكلة | اللي حصل لما جرّبتها لوحدها |
+|---|---|---|
+| [[path = ~\.gitconfig-clients]] | [[\.]] مش escape معروف في ملفات git | [[fatal: bad config line 4 in file ~/.gitconfig]]، و**كل** أوامر git بتقف |
+| [[clients]] من غير [[/]] في الآخر | بيطابق [[.git]] اسمه كده بالظبط، مش اللي جوه الفولدر | الإيميل الشخصي، من غير أي رسالة |
+| [[\]] في مسار الشرط | git بيقارن المسار بـ [[/]] حتى على ويندوز | الإيميل الشخصي، حتى لما كتبتها [[\\]] |
+| [[gitdir:]] والفولدر مكتوب بحالة تانية ([[work]] و [[Work]]) | المقارنة حساسة لحالة الحروف | الإيميل الشخصي |
+
+أول مشكلة بتصرخ، والتلاتة الباقيين **ساكتين**: الـ commits بتطلع بالإيميل الغلط ومحدش بيقولك.
+
+## النسخة الصح
+
+~~~ini C:\Users\ali\.gitconfig
+[user]
+	name = Ali
+	email = ali@personal.example
+[includeIf "gitdir/i:C:/Users/ali/Work/clients/"]
+	path = ~/.gitconfig-clients
+~~~
+
+~~~ini C:\Users\ali\.gitconfig-clients
+[user]
+	email = ali@clients.example
+~~~
+
+- [[/]] في كل حتة، وواحدة في الآخر (git بيزوّد [[**]] بعدها، يعني أي عمق).
+- [[gitdir/i:]] بيتجاهل حالة الحروف، ومناسب لويندوز لأن الفولدر هناك بيتفتح بأي حالة.
+- [[~/]] بتشتغل على ويندوز عادي، وممكن تكتب بيها الشرط كمان: [[gitdir/i:~/Work/clients/]].
+
+## التأكيد
+
+لازم من **جوه ريبو** (الشرط بيتقيّم على [[.git]]):
+
+~~~text cd Work/clients/acme && git config --show-origin user.email
+file:C:/Users/ali/.gitconfig-clients	ali@clients.example
+~~~` },
+            { lvl: 'تطبيق', t: R`ابني [[whoami-git.sh]] (أو PowerShell): جوه أي ريبو يطبع الهوية الفعلية ([[git var GIT_AUTHOR_IDENT]] من غير الوقت)، وكل الأماكن اللي [[user.email]] متعرّف فيها بـ [[--show-origin --show-scope --get-all]]، ويحذّر لو الإيميل مش في لستة مسموحة في ملف.`, done: R`في [[work/shop-api]] بيطبع [[Ali <ali@acme-co.example>]] وسطرين (global من الملفين)، وفي [[work2]] بيحذّر لو اللستة فيها إيميل الشغل بس، ورقم الخروج ١ في الحالة دي.`, sol: R`## الكود
+
+~~~bash whoami-git.sh
+#!/usr/bin/env bash
+# whoami-git.sh: أنا هعمل commit بأنهي هوية، وجاية منين؟
+set -euo pipefail
+allowed=$__{ALLOWED:-$HOME/.allowed-emails}
+git rev-parse --git-dir > /dev/null                         # برة ريبو: git بيقول السبب ويقف
+
+ident=$(git var GIT_AUTHOR_IDENT)                           # Ali <ali@x.example> 1793520000 +0200
+who=$__{ident% * *}                                           # شيل الوقت والمنطقة
+email=$__{who##*<}; email=$__{email%>}
+echo "you are: $who"
+[ -z "$__{GIT_AUTHOR_EMAIL:-}" ] || echo "from:    the GIT_AUTHOR_EMAIL variable"
+git config --show-scope --show-origin --get-all user.email | sed 's/^/  /' || true
+
+[ -f "$allowed" ] || { echo "no list at $allowed, nothing to compare" >&2; exit 0; }
+grep -qixF -- "$email" "$allowed" && exit 0
+echo "WARN: $email is not in $allowed" >&2
+exit 1
+~~~
+
+واللستة المسموحة، إيميل في كل سطر:
+
+~~~text ~/.allowed-emails
+ali@acme-co.example
+~~~
+
+## الشرح
+
+- **[[git var GIT_AUTHOR_IDENT]]:** الهوية اللي git هيكتبها **فعلًا** في الـ commit، بعد كل الإعدادات ومتغيّرات البيئة. أدق من [[git config user.email]]، لأن [[GIT_AUTHOR_EMAIL]] بيكسب على الإعدادات.
+- **[[$__{ident% * *}]]:** شيل آخر كلمتين من الآخر (الوقت والمنطقة الزمنية).
+- **[[$__{who##*<}]] وبعدها [[$__{email%>}]]:** خد اللي بعد آخر [[<]]، وشيل [[>]] من الآخر.
+- **[[--get-all]] مع [[--show-scope --show-origin]]:** كل مكان الإيميل متعرّف فيه. آخر سطر هو اللي كسب.
+- **[[grep -qixF]]:** [[-x]] السطر كله مش جزء منه، و [[-F]] النقطة نقطة مش «أي حرف»، و [[-i]] لأن حالة الحروف في الإيميل مش مهمة هنا.
+
+## الناتج
+
+~~~text work/shop-api
+you are: Ali <ali@acme-co.example>
+  global	file:~/.gitconfig	ali@personal.example
+  global	file:~/.gitconfig-work	ali@acme-co.example
+~~~
+
+~~~text work2 (برة الفولدر اللي في الشرط)، رقم الخروج 1
+you are: Ali <ali@personal.example>
+  global	file:~/.gitconfig	ali@personal.example
+WARN: ali@personal.example is not in ~/.allowed-emails
+~~~
+
+~~~text GIT_AUTHOR_EMAIL=x@y.example bash ~/whoami-git.sh، رقم الخروج 1
+you are: Ali <x@y.example>
+from:    the GIT_AUTHOR_EMAIL variable
+  global	file:~/.gitconfig	ali@personal.example
+  global	file:~/.gitconfig-work	ali@acme-co.example
+WARN: x@y.example is not in ~/.allowed-emails
+~~~
+
+الحالة التالتة هي سبب استخدام [[git var]]: الإعدادات كلها سليمة، والـ commit كان هيطلع بإيميل تاني.
+
+## استخدمه فين
+
+كـ [[pre-commit]] عام: رقم الخروج ١ بيوقف الـ commit قبل ما يتعمل بالإيميل الغلط.` },
+            { lvl: 'تحدي', t: R`زوّد على المعمل: ريبوهات تحت [[~/oss/]] تاخد إيميل [[ali@users.noreply.example]] **ومفتاح SSH تاني** ([[core.sshCommand]])، وريبوهات الشغل على أي فولدر لو الـ remote على [[acme-co]]. اكتب الإعدادات، واتأكد من الـ ٣ حالات بـ [[git config --show-origin core.sshCommand]] و [[user.email]].`, done: R`٣ ريبوهات تجربة (oss، و شغل في فولدر عشوائي بـ remote على acme-co، وشخصي) كل واحد بيطبع الإيميل والـ sshCommand الصح ومنين جم، ومفيش ريبو بياخد إعدادات اتنين مع بعض.`, sol: R`## الإعدادات
+
+~~~ini ~/.gitconfig
+[user]
+	name = Ali
+	email = ali@personal.example
+[includeIf "gitdir:~/oss/"]
+	path = ~/.gitconfig-oss
+[includeIf "hasconfig:remote.*.url:https://github.com/acme-co/**"]
+	path = ~/.gitconfig-work
+[includeIf "hasconfig:remote.*.url:git@github.com:acme-co/**"]
+	path = ~/.gitconfig-work
+~~~
+
+~~~ini ~/.gitconfig-oss
+[user]
+	email = ali@users.noreply.example
+[core]
+	sshCommand = ssh -i ~/.ssh/id_oss -o IdentitiesOnly=yes
+~~~
+
+~~~ini ~/.gitconfig-work
+[user]
+	email = ali@acme-co.example
+[core]
+	sshCommand = ssh -i ~/.ssh/id_work -o IdentitiesOnly=yes
+~~~
+
+- **شرطين للشغل:** نفس الريبو ممكن يتنزّل بـ HTTPS أو بـ SSH، والرابطين شكلهم مختلف.
+- **[[core.sshCommand]]:** الأمر اللي git بيشغّله بدل [[ssh]] في أي fetch أو push.
+- **[[IdentitiesOnly=yes]]:** جرّب المفتاح ده بس. من غيرها الـ ssh-agent ممكن يقدّم مفتاح تاني الأول، و GitHub يقبله ويدخّلك بالحساب الغلط.
+
+## التأكيد
+
+~~~text git config --show-origin user.email و core.sshCommand في كل ريبو
+== oss/lib
+file:~/.gitconfig-oss	ali@users.noreply.example
+file:~/.gitconfig-oss	ssh -i ~/.ssh/id_oss -o IdentitiesOnly=yes
+== code/app
+file:~/.gitconfig-work	ali@acme-co.example
+file:~/.gitconfig-work	ssh -i ~/.ssh/id_work -o IdentitiesOnly=yes
+== personal/blog
+file:~/.gitconfig	ali@personal.example
+(default ssh)
+~~~
+
+[[code/app]] مكانه عشوائي وملوش علاقة بأي [[gitdir]]، واتعرف من الـ remote [[git@github.com:acme-co/app.git]].
+
+## الحالة اللي بتلخبط: ريبو بيطابق الاتنين
+
+لو ريبو تحت [[~/oss/]] والـ remote بتاعه على [[acme-co]]، الشرطين بيطابقوا:
+
+~~~text git -C oss/lib config --show-origin --get-all user.email
+file:~/.gitconfig	ali@personal.example
+file:~/.gitconfig-oss	ali@users.noreply.example
+file:~/.gitconfig-work	ali@acme-co.example
+~~~
+
+الأخير بيكسب: الشغل. وده غالبًا اللي انت عايزه (شغل الشركة يطلع بإيميل الشركة حتى لو نزّلته في الفولدر الغلط)، فخلّي شرط الشغل **آخر واحد** في الملف عن قصد. والاتنين مبيتخلطوش لأن كل ملف فيهم بيحدد نفس الحاجتين؛ لو ملف الشغل ناقص فيه [[sshCommand]] كان هياخد مفتاح الـ oss.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export HOME="$(pwd)/home" GIT_CONFIG_NOSYSTEM=1
@@ -1360,6 +3201,13 @@ v1.4.2: no feat or fix since, no release   ← branch فيه docs بس
 | [[fix(api): rename /order]] (بيكسر العملاء) | مفيش [[!]]، فالإصدار هيبقى patch والناس هتتكسر | [[fix(api)!: rename /order to /orders]] |
 
 الوصف بصيغة الأمر ([[add]] مش [[added]])، لأنه بيكمّل جملة «لو اتطبّق، الـ commit ده هيـ...».`,
+          ref: [
+            { t: R`Conventional Commits 1.0.0`, url: "https://www.conventionalcommits.org/en/v1.0.0/" },
+            { t: R`Semantic Versioning 2.0.0`, url: "https://semver.org/" },
+            { t: R`git-describe`, url: "https://git-scm.com/docs/git-describe" },
+            { t: R`git-log: pretty formats و trailers`, url: "https://git-scm.com/docs/git-log#_pretty_formats" },
+          ],
+          pre: ["git/git add / commit", { to: "git/git tag / cherry-pick", why: R`الرقم الجديد بيتحسب من آخر tag` }, { to: "git/git hooks", why: R`[[commit-msg]] هو اللي بيفرض الشكل` }],
           deep: {
             why: R`رسالة الـ commit هي الوحيدة اللي بتشرح التغيير لحد بعد سنة. لما ليها شكل ثابت، الآلة كمان تقدر تقراها: رقم الإصدار يتحسب بدل ما حد يخمّنه، والـ changelog يتكتب لوحده، و «فيه حاجة بتكسر؟» بقى [[grep]]. وفي المكتبات اللي ناس تانية بتستخدمها، major غلط أو ناقص بيكسر مشاريع غيرك.`,
             how: R`المواصفة بتحدد العنوان ([[type(scope)!: description]]) والـ footer (سطور [[token: value]] أو [[token #value]] في آخر الرسالة بعد سطر فاضي)، وإن [[BREAKING CHANGE]] الـ token الوحيد اللي ينفع فيه مسافة. والأدوات بتمشي على الـ commits من آخر tag ([[git describe --tags --abbrev=0]] ثم [[git log tag..HEAD]])، وتصنّف كل واحد بالـ regex، وتاخد أعلى زيادة (major فوق minor فوق patch). و git نفسه مبيعرفش حاجة عن الاتفاق ده: كله نص في الرسالة، والفرض بالـ hooks والـ CI.`,
@@ -1370,12 +3218,233 @@ v1.4.2: no feat or fix since, no release   ← branch فيه docs بس
 
 اتجرّب على Git Bash (Git 2.56) على ويندوز.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: كل رسالة من دول هتزوّد أنهي رقم في [[1.4.2]]؟ [[docs: typo]]، و [[feat(api): add /coupons]]، و [[perf(db): index orders]]، و [[chore!: drop node 18]]، و [[fix: x]] وفي الـ body [[BREAKING CHANGE: y]].`, done: R`كتبت: ولا حاجة، و [[1.5.0]]، و [[1.4.3]]، و [[2.0.0]]، و [[2.0.0]]، وقلت إن [[!]] و [[BREAKING CHANGE]] بيكسبوا على أي نوع.` },
-            { lvl: 'تطبيق', t: R`refactor: الـ ٥ رسايل دي اكتبها من جديد على الشكل: [[fixed the cart]]، و [[Added coupons + fixed rounding]]، و [[WIP]]، و [[update README]]، و [[changed /order endpoint to /orders]] (العملاء بيكلّموه).`, done: R`[[fix(cart): ...]] بوصف حقيقي، والتانية اتقسمت لـ commitين [[feat]] و [[fix]]، و [[WIP]] اتشالت أو بقت جزء من commit، و [[docs: ...]]، و [[fix(api)!: rename /order to /orders]] أو [[feat(api)!]]، والـ regex بتاع الدرس بيقبل الكل.` },
-            { lvl: 'تطبيق', t: R`بيانات حقيقية الشكل: اعمل ملف [[subjects.txt]] فيه ٣٠ عنوان commit (أي أنواع، وفيهم ٤ مش على الشكل و ٢ فيهم [[!]]). طلّع بأمر واحد عدد كل نوع مرتّب من الأكتر للأقل، وبأمر تاني العناوين الغلط بأرقام سطورها.`, done: R`الأمر الأول ([[grep -oE '^[a-z]+' | sort | uniq -c | sort -rn]] أو شبهه) بيطبع جدول الأعداد والمجموع ٢٦، والتاني ([[grep -nvE]]) بيطبع الـ ٤ بأرقام سطورهم.` },
-            { lvl: 'تطبيق', t: R`صلّح الـ regex ده اللي في hook [[commit-msg]]: [[^(feat|fix|docs)(.*): .*]]. جرّبه على: [[feat: ]] (فاضي)، و [[fix(): x]]، و [[feature: x]]، و [[docs(api) x]]، و [[fix(api)!: x]]، وقول مين لازم يتقبل ومين يترفض وصلّح.`, done: R`الأصلي بيقبل [[feat: ]] و [[fix(): x]] غلط وبيرفض [[fix(api)!: x]] غلط. والـ regex بتاعك ([[^(feat|fix|docs)(\([a-z0-9-]+\))?!?: .+]]) بيقبل [[fix(api)!: x]] بس من الحالات الغلط، واتجرّب بـ [[printf ... | grep -E]] على الخمسة.` },
-            { lvl: 'تحدي', t: R`ابني [[changelog.sh <from> <to>]] بيكتب markdown: عنوان [[## v1.5.0 (2026-11-03)]]، وتحته أقسام [[### ⚠ BREAKING CHANGES]] (العنوان مع سطر الـ footer لو موجود)، و [[### Features]]، و [[### Bug Fixes]]، وكل سطر فيه الـ scope بـ bold والهاش. والقسم الفاضي ميظهرش.`, done: R`على المعمل بيطبع ٣ أقسام، والـ breaking فيه الاتنين (واحد بـ [[!]] وواحد بـ footer ومعاه نص الـ footer)، و [[docs]] و [[update stuff]] مش ظاهرين، ومفيش [[### Performance]] فاضي.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[git help log]] (جزء [[trailers]]) و [[git help interpret-trailers]]: إزاي تضيف [[Refs: #142]] لآخر رسالة بأمر واحد من غير ما تفتح محرر؟ وإزاي تطبع قيمة [[Refs]] بس من آخر ١٠ commits؟`, done: R`الأمر [[git commit --amend --trailer "Refs: #142" --no-edit]] اشتغل و [[git log -1]] فيه السطر في الآخر، و [[git log -10 --format='%(trailers:key=Refs,valueonly)']] بيطبع [[#142]] بس.` },
+            { lvl: 'سريع', t: R`من غير ما تبص: كل رسالة من دول هتزوّد أنهي رقم في [[1.4.2]]؟ [[docs: typo]]، و [[feat(api): add /coupons]]، و [[perf(db): index orders]]، و [[chore!: drop node 18]]، و [[fix: x]] وفي الـ body [[BREAKING CHANGE: y]].`, done: R`كتبت: ولا حاجة، و [[1.5.0]]، و [[1.4.3]]، و [[2.0.0]]، و [[2.0.0]]، وقلت إن [[!]] و [[BREAKING CHANGE]] بيكسبوا على أي نوع.`, sol: R`## الإجابة
+
+| الرسالة | الزيادة | من [[1.4.2]] لـ |
+|---|---|---|
+| [[docs: typo]] | مفيش إصدار | [[1.4.2]] |
+| [[feat(api): add /coupons]] | minor: ميزة جديدة والقديم شغّال | [[1.5.0]] |
+| [[perf(db): index orders]] | patch: أسرع ونفس السلوك | [[1.4.3]] |
+| [[chore!: drop node 18]] | major: الـ [[!]] | [[2.0.0]] |
+| [[fix: x]] والـ body فيه [[BREAKING CHANGE: y]] | major: الـ footer | [[2.0.0]] |
+
+اتأكدت بعمل ريبو فيه tag [[v1.4.2]] وتشغيل [[next-version.sh]] بتاع الدرس على كل رسالة لوحدها، والخمسة طلعوا كده.
+
+## القواعد
+
+- **[[!]] و [[BREAKING CHANGE]] بيكسبوا على النوع.** حتى [[chore]] أو [[docs]] لو معاهم [[!]] يبقوا major. لأن السؤال «هل حد بيستخدم المشروع هيتكسر؟» مش «نوع الشغل إيه؟».
+- **لما رقم يزيد، اللي على يمينه بيتصفّر:** [[1.4.2]] مع minor بقت [[1.5.0]] مش [[1.5.2]].
+- **[[feat]] و [[fix]] بس اللي المواصفة بتربطهم برقم.** إن [[perf]] = patch ده اختيار أدوات زي semantic-release، والدرس ماشي عليه.` },
+            { lvl: 'تطبيق', t: R`refactor: الـ ٥ رسايل دي اكتبها من جديد على الشكل: [[fixed the cart]]، و [[Added coupons + fixed rounding]]، و [[WIP]]، و [[update README]]، و [[changed /order endpoint to /orders]] (العملاء بيكلّموه).`, done: R`[[fix(cart): ...]] بوصف حقيقي، والتانية اتقسمت لـ commitين [[feat]] و [[fix]]، و [[WIP]] اتشالت أو بقت جزء من commit، و [[docs: ...]]، و [[fix(api)!: rename /order to /orders]] أو [[feat(api)!]]، والـ regex بتاع الدرس بيقبل الكل.`, sol: R`## قبل وبعد
+
+| قبل | بعد | ليه |
+|---|---|---|
+| [[fixed the cart]] | [[fix(cart): round totals to 2 decimals]] | «fixed» مبتقولش إيه اللي اتصلّح. الوصف لازم يتفهم من غير ما تفتح الـ diff |
+| [[Added coupons + fixed rounding]] | commitين: [[feat(cart): add coupon codes]] و [[fix(cart): stop negative totals]] | حاجتين مختلفتين. لو الـ coupons طلعت بايظة، [[revert]] كان هيشيل التصليح معاها |
+| [[WIP]] | بتختفي | مش حاجة حد هيحتاجها. [[git commit --amend]] أو [[--fixup]] جوه الـ commit بتاعها قبل الدمج |
+| [[update README]] | [[docs: explain how to run locally]] | النوع [[docs]]، والوصف بيقول اتحدّث إيه |
+| [[changed /order endpoint to /orders]] | [[fix(api)!: rename /order to /orders]] | العملاء بيكلّموا [[/order]]، فأول ما ننشر هيتكسروا. لازم [[!]] |
+
+وللأخيرة زوّد footer بيقول للعميل يعمل إيه:
+
+~~~text الرسالة كاملة
+fix(api)!: rename /order to /orders
+
+BREAKING CHANGE: clients must call /orders, /order returns 404
+~~~
+
+## التأكيد بالـ regex
+
+~~~text grep -cE '^(feat|fix|docs|chore|refactor|test)(\([a-z0-9-]+\))?!?: .+' messages.txt
+5
+~~~
+
+الملف فيه الخمسة الجداد ومعاهم [[fixed the cart]] و [[WIP]] القدام. [[grep -c]] عدّ ٥، و [[grep -v]] طبع القديمين بس.
+
+## إزاي تقسم commit واحد فيه شغلين
+
+[[git reset HEAD~1]] (الملفات بتفضل)، وبعدين [[git add -p]] لكل جزء و commit. التفاصيل في درس «git add -p».` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية الشكل: اعمل ملف [[subjects.txt]] فيه ٣٠ عنوان commit (أي أنواع، وفيهم ٤ مش على الشكل و ٢ فيهم [[!]]). طلّع بأمر واحد عدد كل نوع مرتّب من الأكتر للأقل، وبأمر تاني العناوين الغلط بأرقام سطورها.`, done: R`الأمر الأول (فلتر العناوين السليمة بـ [[grep -E]] الأول، وبعدين [[grep -oE '^[a-z]+' | sort | uniq -c | sort -rn]]) بيطبع جدول الأعداد والمجموع ٢٦، والتاني ([[grep -nvE]]) بيطبع الـ ٤ بأرقام سطورهم.`, sol: R`## الأمرين
+
+~~~bash
+ok='^[a-z]+(\([a-z0-9-]+\))?!?: .+'
+grep -E "$ok" subjects.txt | grep -oE '^[a-z]+' | sort | uniq -c | sort -k1,1nr -k2
+grep -nvE "$ok" subjects.txt
+~~~
+
+~~~text الأول: عدد كل نوع
+      9 fix
+      5 feat
+      3 chore
+      3 docs
+      2 refactor
+      2 test
+      1 ci
+      1 perf
+~~~
+
+~~~text التاني: الغلط بأرقام سطورها
+5:updated stuff
+12:Fix: typo
+21:WIP
+29:feat add search
+~~~
+
+٢٦ + ٤ = ٣٠، وده نفس [[wc -l < subjects.txt]]. و [[grep -cE '^[a-z]+(\([a-z0-9-]+\))?!: ' subjects.txt]] طبع ٢: الـ breaking.
+
+## الشرح
+
+- **[[grep -E "$ok"]] الأول:** العناوين السليمة بس. لو بدأت بـ [[grep -oE '^[a-z]+']] على طول، [[updated stuff]] هتتعد كنوع اسمه [[updated]]، و [[feat add search]] هتزوّد [[feat]] واحد وهي غلط. المجموع كان هيطلع ٢٨ بدل ٢٦.
+- **[[sort | uniq -c]]:** [[uniq]] بيعدّ السطور المتكررة **اللي ورا بعض**، فلازم [[sort]] قبله.
+- **[[sort -k1,1nr -k2]]:** رتّب بالعدد من الكبير للصغير، ولو اتساووا بالاسم. كده الترتيب ثابت كل مرة.
+- **[[grep -nv]]:** [[-v]] اللي **مش** مطابق، و [[-n]] رقم السطر.
+
+## ليه الأربعة غلط
+
+[[updated stuff]] و [[WIP]] مفيهمش [[:]]. و [[Fix: typo]] حرفها كابيتال، والفريق متفق على السمول. و [[feat add search]] ناسية الـ [[:]]، ودي أخطر واحدة لأن شكلها سليم في عينك.
+
+وعلى ريبو حقيقي بدل الملف: [[git log --no-merges --format=%s]].` },
+            { lvl: 'تطبيق', t: R`صلّح الـ regex ده اللي في hook [[commit-msg]]: [[^(feat|fix|docs)(.*): .*]]. جرّبه على: [[feat: ]] (فاضي)، و [[fix(): x]]، و [[feature: x]]، و [[docs(api) x]]، و [[fix(api)!: x]]، وقول مين لازم يتقبل ومين يترفض وصلّح.`, done: R`الأصلي بيقبل ٣ غلط: [[feat: ]] و [[fix(): x]] و [[feature: x]]، وبيقبل [[fix(api)!: x]] بالصدفة عشان [[.*]] بتاخد أي حاجة. والـ regex بتاعك ([[^(feat|fix|docs)(\([a-z0-9-]+\))?!?: .+]]) بيقبل [[fix(api)!: x]] بس ويرفض الأربعة الباقيين، واتجرّب بـ [[printf ... | grep -E]] على الخمسة.`, sol: R`## الأصلي بيعمل إيه
+
+[[^(feat|fix|docs)(.*): .*]] على الخمسة:
+
+| الرسالة | المفروض | الأصلي | الجديد |
+|---|---|---|---|
+| [[feat: ]] (فاضي) | يترفض | **بيقبل** | بيرفض |
+| [[fix(): x]] | يترفض | **بيقبل** | بيرفض |
+| [[feature: x]] | يترفض | **بيقبل** | بيرفض |
+| [[docs(api) x]] | يترفض | بيرفض | بيرفض |
+| [[fix(api)!: x]] | يتقبل | بيقبل | بيقبل |
+
+## ليه
+
+[[(.*)]] معناها «**أي حاجة**، وممكن ولا حاجة». فهي مش «scope اختياري». في [[feature: x]] الـ [[feat]] طابقت، والـ [[.*]] بلعت [[ure]]. وفي [[fix(api)!]] بلعت [[(api)!]]، فقبلت الصح بالصدفة. و [[.*]] اللي في الآخر بتقبل وصف فاضي.
+
+## الجديد
+
+~~~bash
+re='^(feat|fix|docs)(\([a-z0-9-]+\))?!?: .+'
+printf 'fix(api)!: x' | grep -qE "$re" && echo yes || echo no
+~~~
+
+- [[(\([a-z0-9-]+\))?]]: قوس **حقيقي** ([[\(]]) وجواه حرف على الأقل، والكل اختياري بـ [[?]] مرة واحدة. فـ [[()]] الفاضية بتترفض.
+- [[!?]]: علامة تعجب واحدة أو ولا واحدة.
+- [[: .+]]: نقطتين ومسافة وحرف واحد على الأقل.
+
+## الدرس
+
+اختبر الـ regex على اللي المفروض **يترفض** زي ما بتختبره على اللي يتقبل. الأصلي كان هيعدّي أي تجربة برسايل سليمة، والتلاتة الغلط اللي عدّوا هم اللي كشفوه.` },
+            { lvl: 'تحدي', t: R`ابني [[changelog.sh <from> <to>]] بيكتب markdown: عنوان [[## v1.5.0 (2026-11-03)]]، وتحته أقسام [[### ⚠ BREAKING CHANGES]] (العنوان مع سطر الـ footer لو موجود)، و [[### Features]]، و [[### Bug Fixes]]، وكل سطر فيه الـ scope بـ bold والهاش. والقسم الفاضي ميظهرش.`, done: R`على المعمل بيطبع ٣ أقسام، والـ breaking فيه الاتنين (واحد بـ [[!]] وواحد بـ footer ومعاه نص الـ footer)، و [[docs]] و [[update stuff]] مش ظاهرين، ومفيش [[### Performance]] فاضي.`, sol: R`## الكود
+
+~~~bash changelog.sh
+#!/usr/bin/env bash
+# changelog.sh FROM TO: قسم CHANGELOG من الـ commits اللي بينهم
+set -euo pipefail
+from=$__{1:?usage: changelog.sh FROM TO} to=$__{2:?usage: changelog.sh FROM TO}
+breaking='' features='' fixes='' performance=''
+shape='^([a-z]+)(\(([a-z0-9-]+)\))?(!?): (.+)$'
+
+while read -r hash subject; do
+  [[ $subject =~ $shape ]] || continue                      # مش على الشكل: مش بيدخل
+  type=$__{BASH_REMATCH[1]} scope=$__{BASH_REMATCH[3]} bang=$__{BASH_REMATCH[4]} text=$__{BASH_REMATCH[5]}
+  line="- $__{scope:+**$scope:** }$text ($hash)"$'\n'
+  note=$(git log -1 --format=%b "$hash" | sed -nE 's/^BREAKING[ -]CHANGE: //p' | head -n 1)
+
+  if [ -n "$bang$note" ]; then breaking+=$line; [ -z "$note" ] || breaking+="  - $note"$'\n'; fi
+  case $type in
+    feat) features+=$line ;;
+    fix)  fixes+=$line ;;
+    perf) performance+=$line ;;
+  esac
+done < <(git log --no-merges --format='%h %s' "$from..$to")
+
+section() { [ -z "$2" ] || printf '\n### %s\n\n%s' "$1" "$2"; }
+echo "## $__{VERSION:-$to} ($(git log -1 --format=%cs "$to"))"
+section '⚠ BREAKING CHANGES' "$breaking"
+section 'Features' "$features"
+section 'Bug Fixes' "$fixes"
+section 'Performance' "$performance"
+~~~
+
+## الشرح
+
+- **[[shape]] و [[=~]]:** bash بيطبّق الـ regex وبيحط كل قوس في [[BASH_REMATCH]]: ١ النوع، و ٣ الـ scope من غير أقواسه، و ٤ الـ [[!]]، و ٥ الوصف. والـ regex في متغيّر عشان bash ميفهمش الأقواس غلط لو اتكتبت جوه الشرط على طول.
+- **[[$__{scope:+**$scope:** }]]:** لو فيه scope اطبعه bold ووراه مسافة، ولو مفيش متطبعش حاجة.
+- **[[note]]:** نص الـ footer من الـ body. [[sed -nE 's/…//p']] بيطبع السطر اللي اتغيّر بس.
+- **breaking مش بدل النوع:** [[fix(api)!]] بيظهر في القسمين. ده مقصود: اللي بيرقّي يبص على الـ breaking، واللي بيدوّر على تصليح يلاقيه في مكانه.
+- **[[section]]:** بيطبع العنوان لو فيه محتوى بس، فمفيش [[### Performance]] فاضي.
+- **[[< <(git log …)]]** مش [[git log … | while]]: الـ pipe بيشغّل اللوب في shell تاني، والمتغيّرات كانت هترجع فاضية.
+
+## الناتج
+
+~~~markdown bash changelog.sh v1.4.2 v2.0.0
+## v2.0.0 (2026-11-03)
+
+### ⚠ BREAKING CHANGES
+
+- **db:** pool (1d2fb63)
+  - DB_URL replaces DB_HOST and DB_PORT
+- **api:** rename /order to /orders (bde8a7b)
+
+### Features
+
+- **cart:** coupon codes (06771a2)
+
+### Bug Fixes
+
+- **api:** rename /order to /orders (bde8a7b)
+- **cart:** round totals to 2 decimals (e9f5087)
+~~~
+
+[[docs: how to run]] و [[update stuff]] مش موجودين: الأول نوعه مبيهمش المستخدم، والتاني مش على الشكل أصلًا. و [[refactor(db): pool]] ظهر في الـ breaking **بس**، لأن الـ footer بتاعه بيكسر العملاء.
+
+لاحظ إن [[pool]] وصف ضعيف، وفي الـ changelog بان. رسالة الـ commit هنا بقت كلام بيقراه المستخدم.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[git help log]] (جزء [[trailers]]) و [[git help interpret-trailers]]: إزاي تضيف [[Refs: #142]] لآخر رسالة بأمر واحد من غير ما تفتح محرر؟ وإزاي تطبع قيمة [[Refs]] بس من آخر ١٠ commits؟`, done: R`الأمر [[git commit --amend --trailer "Refs: #142" --no-edit]] اشتغل و [[git log -1]] فيه السطر في الآخر، و [[git log -10 --format='%(trailers:key=Refs,valueonly)' | grep .]] بيطبع [[#142]] بس (من غير [[grep .]] بيطلع سطر فاضي لكل commit مالوش Refs).`, sol: R`## إضافة الـ trailer
+
+~~~bash
+git commit --amend --trailer "Refs: #142" --no-edit
+~~~
+
+~~~text git log -1 --format=%B
+update stuff
+
+Refs: #142
+~~~
+
+- [[--trailer]] بيحط السطر في آخر الرسالة وقبله سطر فاضي.
+- [[--no-edit]]: سيب باقي الرسالة ومتفتحش المحرر.
+- [[--amend]] بيعمل commit **جديد** بهاش جديد، فاعملها قبل الـ push بس.
+
+## قراية القيمة
+
+~~~bash
+git log -10 --format='%(trailers:key=Refs,valueonly)'
+~~~
+
+بيطبع [[#142]]، **وسطر فاضي لكل commit مالوش Refs**. عشان تشيلهم زوّد [[| grep .]] (أي سطر فيه حرف):
+
+~~~text git log -10 --format='%(trailers:key=Refs,valueonly)' | grep .
+#142
+~~~
+
+ولو عايز تعرف الرقم ده بتاع أنهي commit:
+
+~~~text git log -10 --format='%h%x09%(trailers:key=Refs,valueonly,separator=%x2C)' | grep '#'
+32ecacc	#142
+~~~
+
+- [[key=Refs]]: المفتاح ده بس. و [[valueonly]]: القيمة من غير [[Refs: ]].
+- [[separator=%x2C]]: لو الـ commit فيه كذا Refs، افصلهم بفاصلة بدل سطر جديد. [[%x2C]] هي الفاصلة بالـ hex، لأن الفاصلة العادية بتفصل الخيارات. و [[%x09]] tab.
+
+## من برة commit
+
+~~~text printf 'fix: x\n' | git interpret-trailers --trailer 'Refs: #9'
+fix: x
+
+Refs: #9
+~~~
+
+نفس الشغل على أي نص، وده اللي بنستخدمه جوه hook (درس «git hooks»، تمرين [[prepare-commit-msg]]). و [[#142]] لوحدها في آخر الرسالة على GitHub بتبقى لينك للـ issue، بس مبتقفلوش؛ للقفل اكتب [[Closes #142]].` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -1604,6 +3673,13 @@ function applyCoupon(cart, code) {
 | الـ release | [[release/*]] من [[develop]] | كل merge = deploy | tag على main، و [[release/*]] لو محتاج |
 | الـ hotfix | [[hotfix/*]] من main ويرجع للاتنين | branch و PR عادي | على main و [[cherry-pick -x]] |
 | الرسم | merges كتير | merges قصيرة | خط واحد |`,
+          ref: [
+            { t: R`A successful Git branching model (Vincent Driessen)`, url: "https://nvie.com/posts/a-successful-git-branching-model/" },
+            { t: R`GitHub Docs: GitHub flow`, url: "https://docs.github.com/en/get-started/using-github/github-flow" },
+            { t: R`trunkbaseddevelopment.com`, url: "https://trunkbaseddevelopment.com/" },
+            { t: R`git-merge-tree`, url: "https://git-scm.com/docs/git-merge-tree" },
+          ],
+          pre: ["git/git switch / branch", { to: "git/git merge", why: R`الفرق بين [[--no-ff]] و [[--ff-only]] و [[--squash]]` }, "git/git tag / cherry-pick", "git/الـ conflicts"],
           deep: {
             why: R`كل branch بيعيش لوحده بيبعد عن الباقي، وتمن الدمج بيكبر مع الوقت مش بشكل ثابت. الطرق دي في الحقيقة إجابات مختلفة على سؤال «نسيب الكود يبعد قد إيه قبل ما نجمّعه؟». git flow بيقبل بعد كبير مقابل إصدارات مرتبة، و trunk-based بيدمج كل يوم مقابل إنه محتاج CI قوي و feature flags.`,
             how: R`الفرق كله في الأوامر اللي بتتكرر: git flow بيعتمد على [[merge --no-ff]] عشان كل feature و release يفضل باين كـ merge commit، وعلى tags على main. و trunk-based بيعتمد على [[merge --ff-only]] أو [[--squash]] أو rebase فالتاريخ يبقى خطي، وعلى [[cherry-pick -x]] لتصليح الإصدارات. وقياس البعد: [[git rev-list --left-right --count A...B]]، وقياس الـ conflicts قبل ما تحصل: [[git merge-tree --write-tree A B]] (Git 2.38+) بيعمل merge في الذاكرة ويطبع الـ conflicts من غير ما يلمس الفولدر.`,
@@ -1614,12 +3690,252 @@ function applyCoupon(cart, code) {
 
 اتجرّب على Git Bash (Git 2.56) على ويندوز. ملاحظة Vincent Driessen من صفحة المقال الأصلي (nvie.com)، و [[merge-tree --write-tree]] من وثائق git.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: في git flow، الـ hotfix بيتعمل من أنهي branch وبيرجع لأنهي branches؟ وفي trunk-based التصليح لإصدار قديم بيتعمل فين الأول وإزاي بيوصل للإصدار؟`, done: R`كتبت: من main ويرجع main و develop (وأي release مفتوح)، و في trunk-based على main الأول وبعدين [[cherry-pick -x]] على [[release/*]] من الـ tag.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في معمل [[gitflow]]، [[git rev-list --left-right --count main...develop]] هيطبع إيه؟ وبعد ما تعمل commit على [[develop]] من غير ما يتدمج؟ وجرّب.`, done: R`توقعت الأرقام قبل التشغيل وطابقت، وشرحت إن الرقم الشمال commits main اللي مش في develop (الـ merge commits بتاعة main)، وإن الـ commit الجديد زوّد اليمين بواحد.` },
-            { lvl: 'تطبيق', t: R`ابني محاكاة: سكربت بيعمل ريبو وفريق من ٣ (ali و mona و sara)، كل واحد بيعدّل ملف [[config.json]] مشترك في سطور مختلفة على مدار ١٠ «أيام». مرة كل واحد بيدمج كل يوم (trunk)، ومرة كل واحد بيدمج يوم ١٠ بس (branches طويلة). اعدّ الـ conflicts في كل حالة.`, done: R`السكربت بيطبع عدد الـ conflicts في الحالتين (الطويلة أكتر بوضوح)، وتشغيله تاني بيدّي نفس الأرقام، وكتبت جملة بتفسّر الفرق.` },
-            { lvl: 'تطبيق', t: R`صلّح الموقف: فريق trunk-based صلّح bug على [[release/1.1]] مباشرة وعمل [[v1.1.1]]، ونسي main. الإصدار [[v1.2.0]] رجّع الـ bug. اعمل الحالة في المعمل، ورجّع التصليح لـ main صح، واكتب قاعدة تمنعها.`, done: R`عملت [[cherry-pick -x]] من [[release/1.1]] لـ main (أو العكس صح في المرة الجاية)، و [[git log --grep "cherry picked"]] بيوري الأصل، و [[git branch --contains <hash>]] بيطبع الاتنين، والقاعدة مكتوبة: التصليح على main الأول.` },
-            { lvl: 'تحدي', t: R`قارن وقيس: بـ [[git merge-tree --write-tree]] (Git 2.38+) اكتب [[will-conflict.sh <branch>]] بيقول قبل ما تعمل merge لو الـ branch هيعمل conflict مع main وفي أنهي ملفات، من غير ما يلمس فولدرك. جرّبه على branch بيلمس نفس السطر وعلى branch نضيف.`, done: R`على الـ branch اللي فيه conflict بيطبع اسم الملف ويخرج بـ ١، وعلى النضيف [[clean]] ويخرج بـ ٠، و [[git status]] بعده فاضي في الحالتين.` },
-            { lvl: 'تحدي', t: R`اشرحها لمدير فريق في ٦ سطور: الفريق ٥ أشخاص، وموقع بينشر كل يوم، ومفيش اختبارات أوتوماتيك، وعايزين git flow «عشان يبقى منظم». تنصح بإيه وليه، وإيه أول خطوة؟`, done: R`النصيحة فيها: GitHub flow أو trunk-based، وإن git flow هيزوّد خطوات من غير ما يحل مشكلتهم، وإن أول خطوة CI بيشغّل اختبارات على كل PR، وإن main محمي (درس «branch protection و CODEOWNERS»)، وسبب واحد على الأقل بالأرقام (عدد الـ merges أو الـ conflicts من المعمل).` },
+            { lvl: 'سريع', t: R`من غير ما تبص: في git flow، الـ hotfix بيتعمل من أنهي branch وبيرجع لأنهي branches؟ وفي trunk-based التصليح لإصدار قديم بيتعمل فين الأول وإزاي بيوصل للإصدار؟`, done: R`كتبت: من main ويرجع main و develop (وأي release مفتوح)، و في trunk-based على main الأول وبعدين [[cherry-pick -x]] على [[release/*]] من الـ tag.`, sol: R`## الإجابة
+
+**git flow:** الـ [[hotfix/*]] بيتعمل من [[main]] (عشان ياخد الكود اللي في الإنتاج بالظبط، مش شغل [[develop]] اللي لسه مخلصش)، وبيرجع لـ [[main]] **و** [[develop]]. ولو فيه [[release/*]] مفتوح، بيرجع له بدل [[develop]]، لأن الـ release نفسه هيرجع لـ [[develop]] بعدين (من مقال git flow الأصلي).
+
+**trunk-based:** التصليح بيتعمل على [[main]] **الأول**، وبعدين [[git cherry-pick -x]] على [[release/*]] اللي اتعمل من الـ tag.
+
+## ليه الاتجاه مختلف
+
+| | لو نسيت الخطوة التانية |
+|---|---|
+| git flow: نسيت ترجّع لـ [[develop]] | الإصدار الجاي بيرجّع الـ bug |
+| trunk-based: نسيت الـ cherry-pick | الإصدار القديم لسه فيه الـ bug، بس العميل لسه بيشتكي فهتفتكر |
+
+في trunk-based النسيان **بيبان على طول**. في git flow بيستخبى لحد الإصدار الجاي، وده أوحش وقت تكتشفه فيه.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في معمل [[gitflow]]، [[git rev-list --left-right --count main...develop]] هيطبع إيه؟ وبعد ما تعمل commit على [[develop]] من غير ما يتدمج؟ وجرّب.`, done: R`توقعت الأرقام قبل التشغيل وطابقت، وشرحت إن الرقم الشمال commits main اللي مش في develop (١ بس: الـ merge بتاع الـ hotfix، لأن merge الـ release وصل develop مع الـ hotfix)، وإن الـ commit الجديد زوّد اليمين بواحد ([[1 2]] بقت [[1 3]]).`, sol: R`## الناتج
+
+~~~text git rev-list --left-right --count main...develop
+1	2
+~~~
+
+وبعد commit على develop:
+
+~~~text
+1	3
+~~~
+
+## إيه هم بالظبط
+
+~~~text git log --left-right --format='%m %s' main...develop
+< Merge branch 'hotfix/1.1.1'
+> Merge branch 'hotfix/1.1.1' into develop
+> Merge branch 'release/1.1.0' into develop
+~~~
+
+- [[<]] في main بس، و [[>]] في develop بس.
+- **الشمال ١ مش ٢:** main فيه merge commitين، بس الأول ([[Merge branch 'release/1.1.0']]) **وصل** لـ develop: [[hotfix/1.1.1]] اتعمل من main بعده، ولما اتدمج في develop جاب معاه كل اللي قبله. أغلب الناس بتتوقع ٢ هنا.
+- **اليمين ٢:** الـ merge commits اللي اتعملت على develop نفسه.
+
+## المهم
+
+~~~text git rev-list --no-merges --left-right --count main...develop (بعد الـ commit الجديد)
+0	1
+~~~
+
+من غير الـ merges: main مفيهوش أي شغل ناقص من develop، و develop سابق بـ commit واحد حقيقي. يعني الأرقام الأولى كانت مراسم git flow مش اختلاف في الكود. لو الشمال هنا بقى أكبر من صفر، ده **hotfix اتنسى** ومرجعش لـ develop، وده أحسن استخدام للأمر ده في CI.` },
+            { lvl: 'تطبيق', t: R`ابني محاكاة: سكربت بيعمل ريبو وفريق من ٣ (ali و mona و sara)، كل واحد بيعدّل ملف [[config.json]] مشترك في سطور مختلفة على مدار ١٠ «أيام». مرة كل واحد بيدمج كل يوم (trunk)، ومرة كل واحد بيدمج يوم ١٠ بس (branches طويلة). اعدّ الـ conflicts في كل حالة، وكام سطر جواها.`, done: R`السكربت بيطبع عدد الـ conflicts في الحالتين (الطويلة أكتر بوضوح)، وتشغيله تاني بيدّي نفس الأرقام، وكتبت جملة بتفسّر الفرق.`, sol: R`## الكود
+
+~~~bash sim-conflicts.sh
+#!/usr/bin/env bash
+# sim-conflicts.sh: نفس التعديلات مرتين، مرة بدمج كل يوم ومرة بدمج في آخر يوم
+set -euo pipefail
+people=(ali mona sara) days=10 keys=24
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+export GIT_AUTHOR_NAME=sim GIT_AUTHOR_EMAIL=sim@example.com GIT_COMMITTER_NAME=sim GIT_COMMITTER_EMAIL=sim@example.com
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
+
+new_repo() {                                   # config.json فيه 24 مفتاح، كل واحد في سطر
+  git init -q -b main "$work/$1"; cd "$work/$1"
+  { echo '{'; for ((k = 0; k < keys; k++)); do printf '  "key%02d": "start",\n' "$k"; done; echo '  "end": true'; echo '}'; } > config.json
+  git add . && git commit -qm init
+}
+edit() {                                       # edit DAY PERSON: سطر واحد، مكانه ثابت في الحالتين
+  local k=$(( ($1 * 7 + $2 * 5) % keys ))
+  sed "s/\"key$(printf %02d $k)\": .*/\"key$(printf %02d $k)\": \"$__{people[$2]}-day$1\",/" config.json > c.tmp
+  mv c.tmp config.json; git commit -qam "day $1: $__{people[$2]}"
+}
+merge() {                                      # بيزوّد merges و stops و blocks و lines
+  merges=$((merges + 1))
+  git merge -q --no-edit "$1" >/dev/null 2>&1 && return
+  stops=$((stops + 1)); blocks=$((blocks + $(grep -c '^<<<<<<<' config.json)))
+  lines=$((lines + $(sed -n '/^<<<<<<</,/^>>>>>>>/p' config.json | grep -c '"key')))     # سطور لازم إنسان يقارنها
+  git merge --abort; git merge -q --no-edit -X theirs "$1" >/dev/null   # حل آلي عشان المحاكاة تكمّل
+}
+report() { printf '%-22s merges=%-3s stopped=%-3s blocks=%-3s lines to compare=%s\n' "$1" "$merges" "$stops" "$blocks" "$lines"; }
+
+merges=0 stops=0 blocks=0 lines=0; new_repo daily
+for ((d = 1; d <= days; d++)); do
+  for p in 0 1 2; do git switch -qc "d$d-$__{people[$p]}" main; edit $d $p; done   # التلاتة بدأوا الصبح من نفس main
+  git switch -q main
+  for p in 0 1 2; do merge "d$d-$__{people[$p]}"; done
+done
+report 'merge every day'
+
+merges=0 stops=0 blocks=0 lines=0; new_repo long
+for p in 0 1 2; do
+  git switch -qc "$__{people[$p]}" main
+  for ((d = 1; d <= days; d++)); do edit $d $p; done
+done
+git switch -q main
+for p in 0 1 2; do merge "$__{people[$p]}"; done
+report "merge on day $days only"
+~~~
+
+## الشرح
+
+- **نفس التعديلات في الحالتين:** [[edit]] بيحسب السطر من رقم اليوم والشخص بس ([[(day * 7 + person * 5) % 24]]). لو استخدمنا [[$RANDOM]] كل تشغيلة هتطلع برقم ومش هنعرف الفرق من طريقة الدمج ولا من الحظ.
+- **[[merge every day]]:** الصبح التلاتة بياخدوا branch من نفس main، وآخر اليوم بيدمجوا واحد ورا التاني.
+- **[[merge on day 10 only]]:** كل واحد على branch لوحده ١٠ أيام، والدمج كله في الآخر.
+- **[[merge]]:** لو وقف، بيعدّ بلوكات [[<<<<<<<]] والسطور اللي جواها، وبعدين [[-X theirs]] بيحلها آليًا عشان المحاكاة تكمّل. في الحقيقة ده شغل إنسان.
+- **[[GIT_CONFIG_COUNT]]:** إعداد لـ git من متغيّرات البيئة، فالسكربت مبيلمسش إعداداتك.
+
+## الناتج (نفسه كل تشغيلة، ونفسه على Ubuntu)
+
+~~~text bash sim-conflicts.sh
+merge every day        merges=30  stopped=0   blocks=0   lines to compare=0
+merge on day 10 only   merges=3   stopped=2   blocks=2   lines to compare=90
+~~~
+
+## التفسير
+
+git بيعمل conflict لما اتنين يعدّلوا نفس السطر **أو سطور لازقة في بعض**. في يوم واحد ٣ تعديلات في ملف من ٢٤ سطر نادر يلزقوا. بعد ١٠ أيام كل واحد غيّر ١٠ سطور، فبقى شبه مستحيل ميلزقوش.
+
+وبص على **السطور** مش على عدد الوقفات:
+
+| يوم الدمج | وقفات | بلوكات | سطور للمقارنة |
+|---|---|---|---|
+| كل يوم | 0 | 0 | 0 |
+| يوم ٥ | 2 | 4 | 16 |
+| يوم ١٠ | 2 | 2 | 90 |
+
+من ٥ أيام لـ ١٠، البلوكات **قلّت** لأنها لزقت في بعض وبقت بلوك واحد كبير، والسطور زادت ٥ مرات ونص. ضعف الوقت مش بيعمل ضعف الوجع، بيعمل أكتر بكتير. ودي محاكاة: رقمها مش رقم فريقك، بس اتجاهها هو هو.` },
+            { lvl: 'تطبيق', t: R`صلّح الموقف: فريق trunk-based صلّح bug على [[release/1.1]] مباشرة وعمل [[v1.1.1]]، ونسي main. الإصدار [[v1.2.0]] رجّع الـ bug. اعمل الحالة في المعمل، ورجّع التصليح لـ main صح، واكتب قاعدة تمنعها.`, done: R`عملت [[cherry-pick -x]] من [[release/1.1]] لـ main (أو العكس صح في المرة الجاية)، و [[git log --grep "cherry picked"]] بيوري الأصل، و [[git cherry -v main release/1.1]] بقى أول السطر فيه [[-]] بدل [[+]] (مش [[git branch --contains]]: الـ cherry-pick هاشه جديد)، والقاعدة مكتوبة: التصليح على main الأول.`, sol: R`## الحالة
+
+~~~text التصليح على الإصدار القديم بس
+git show v1.1.1:total.js    →  round=half-up     (متصلّح)
+git show v1.2.0:total.js    →  round=floor       (الـ bug رجع)
+~~~
+
+## لاقي اللي ناقص من main
+
+~~~text git cherry -v main release/1.1
++ f038dd75e5c5e16ece6def36ac46a5cc488b1d37 fix(cart): round totals
+~~~
+
+[[git cherry]] بيقارن **محتوى** التغيير مش الهاش: [[+]] يعني مفيش زيه على main، و [[-]] يعني موجود.
+
+## رجّعه
+
+~~~bash
+git switch main
+git cherry-pick -x release/1.1
+git tag v1.2.1
+~~~
+
+~~~text git log -1 --format=%B
+fix(cart): round totals
+
+(cherry picked from commit f038dd75e5c5e16ece6def36ac46a5cc488b1d37)
+~~~
+
+[[total.js]] بقى [[round=half-up]]، و [[git log --oneline --grep 'cherry picked' main]] بيطبع الـ commit ده، ومنه تعرف أصله.
+
+## التأكيد، وفخ فيه
+
+~~~text git cherry -v main release/1.1
+- f038dd75e5c5e16ece6def36ac46a5cc488b1d37 fix(cart): round totals
+~~~
+
+بقت [[-]]: التصليح وصل main.
+
+**متستخدمش [[git branch --contains f038dd7]] للتأكيد.** طبع [[release/1.1]] بس، حتى بعد ما رجّعنا التصليح، لأن الـ cherry-pick عمل commit تاني **بهاش تاني**. [[--contains]] بيدوّر على الهاش نفسه، و [[git cherry]] على التغيير.
+
+## القاعدة
+
+> أي تصليح بيدخل main الأول بـ PR، وبعدين [[cherry-pick -x]] على [[release/*]]. ومينفعش tag على [[release/*]] و [[git cherry main release/*]] فيه سطر أوله [[+]].
+
+والجزء التاني بيتفرض أوتوماتيك في CI قبل الـ tag:
+
+~~~bash
+if git cherry origin/main HEAD | grep '^+'; then
+  echo "التصليحات دي مش على main" >&2; exit 1
+fi
+~~~
+
+لو التصليح اتعدّل وهو بيتنقل (كان فيه conflict)، التغيير مبقاش متطابق و [[git cherry]] هيقول [[+]] بالغلط. ساعتها سطر [[cherry picked from]] هو الدليل.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: بـ [[git merge-tree --write-tree]] (Git 2.38+) اكتب [[will-conflict.sh <branch>]] بيقول قبل ما تعمل merge لو الـ branch هيعمل conflict مع main وفي أنهي ملفات، من غير ما يلمس فولدرك. جرّبه على branch بيلمس نفس السطر وعلى branch نضيف.`, done: R`على الـ branch اللي فيه conflict بيطبع اسم الملف ويخرج بـ ١، وعلى النضيف [[clean]] ويخرج بـ ٠، و [[git status]] بعده فاضي في الحالتين.`, sol: R`## الكود
+
+~~~bash will-conflict.sh
+#!/usr/bin/env bash
+# will-conflict.sh BRANCH [BASE]: هل دمج BRANCH في BASE هيعمل conflict؟ من غير ما يلمس الفولدر
+set -uo pipefail
+branch=$__{1:?usage: will-conflict.sh BRANCH [BASE]} base=$__{2:-main}
+for ref in "$branch" "$base"; do
+  git rev-parse -q --verify "$ref^{commit}" >/dev/null || { echo "no such branch: $ref" >&2; exit 2; }
+done
+
+out=$(git merge-tree --write-tree --name-only --no-messages "$base" "$branch"); code=$?
+case $code in
+  0) echo "clean: $branch merges into $base" ;;
+  1) echo "conflict: $branch into $base"; tail -n +2 <<< "$out" | sed 's/^/  /'; exit 1 ;;
+  *) echo "git merge-tree failed ($code), it needs git 2.38 or newer" >&2; exit 2 ;;
+esac
+~~~
+
+## الشرح
+
+- **[[git merge-tree --write-tree BASE BRANCH]]:** بيعمل الدمج كامل في [[.git/objects]] بس، من غير ما يلمس فولدرك ولا الـ index ولا أي branch. بيرجّع ٠ لو نضيف، و ١ لو فيه conflict، وأي رقم تاني يعني الأمر نفسه فشل.
+- **[[--name-only]]:** من الملفات اللي فيها conflict اطبع الاسم بس. و [[--no-messages]]: من غير سطور [[CONFLICT (content)]].
+- **[[tail -n +2]]:** أول سطر هاش الـ tree الناتج، وإحنا عايزين الأسامي اللي بعده.
+- **[[out=$(…); code=$?]]:** لازم ناخد الرقم فورًا. ومن غير [[set -e]] هنا، لأن ١ نتيجة عادية مش عطل.
+- **رقم ٢ لأخطاء الاستخدام:** عشان اللي بينادي السكربت يفرّق بين «فيه conflict» و «اسم الـ branch غلط».
+
+## الناتج
+
+~~~text bash will-conflict.sh mona/total
+conflict: mona/total into main
+  total.js
+~~~
+
+~~~text bash will-conflict.sh sara/docs
+clean: sara/docs merges into main
+~~~
+
+~~~text bash will-conflict.sh nope
+no such branch: nope
+~~~
+
+أرقام الخروج: ١ و ٠ و ٢. و [[git status --short]] بعدهم فاضي، و main على نفس الـ commit.
+
+## على كل الـ branches المفتوحة
+
+~~~bash
+for b in $(git for-each-ref --format='%(refname:short)' refs/heads --no-merged main); do
+  bash will-conflict.sh "$b"
+done
+~~~
+
+كل يوم الصبح كده بيقولك مين محتاج يحدّث branch بتاعه قبل ما المشكلة تكبر.
+
+**حدوده:** بيمسك conflict النص بس. لو منى غيّرت اسم دالة وسارة ندهت عليها بالاسم القديم في ملف تاني، git هيقول [[clean]] والكود هيتكسر. ده شغل الاختبارات.` },
+            { lvl: 'تحدي', t: R`اشرحها لمدير فريق في ٦ سطور: الفريق ٥ أشخاص، وموقع بينشر كل يوم، ومفيش اختبارات أوتوماتيك، وعايزين git flow «عشان يبقى منظم». تنصح بإيه وليه، وإيه أول خطوة؟`, done: R`النصيحة فيها: GitHub flow أو trunk-based، وإن git flow هيزوّد خطوات من غير ما يحل مشكلتهم، وإن أول خطوة CI بيشغّل اختبارات على كل PR، وإن main محمي (درس «branch protection و CODEOWNERS»)، وسبب واحد على الأقل بالأرقام (عدد الـ merges أو الـ conflicts من المعمل).`, sol: R`## الرد
+
+> أنصح بـ GitHub flow: [[main]] واحد دايمًا قابل للنشر، و branch قصير (يوم أو اتنين) لكل تغيير، و PR، وبعد الدمج بننشر.
+> git flow معمول لمنتج بيطلع بإصدارات ليها أرقام وبيدعم القديم. إحنا بننشر كل يوم ومفيش غير إصدار واحد، فـ [[develop]] و [[release/*]] هيبقوا خطوات زيادة من غير فايدة.
+> بالأرقام: في تجربة صغيرة، ميزة واحدة وإصدار و hotfix احتاجوا ٥ عمليات دمج لـ ٣ تغييرات. نفس الشغل بالطريقة التانية: صفر.
+> والـ branches الطويلة هي اللي بتوجع: محاكاة لـ ٣ أشخاص، الدمج كل يوم = صفر تعارض، والدمج بعد ١٠ أيام = ٩٠ سطر حد لازم يراجعهم بعينه.
+> بس فيه مشكلة أكبر: مفيش اختبارات، وأي طريقة من غيرها هتطلّع main بايظ. فأول خطوة الأسبوع ده: اختبار واحد لأهم مسار (الدفع) بيتشغّل على كل PR.
+> وتاني خطوة: نحمي main، فمحدش يدخّل حاجة من غير PR والاختبار أخضر. وبعد شهر نبص: كام مرة رجّعنا نشر؟
+
+## ليه الرد ده بيقنع مدير
+
+- **بدأ بالنصيحة** في أول سطر، والأسباب بعدها.
+- **مقالش «git flow وحش»:** قال هو معمول لإيه، وإحنا مش كده.
+- **أرقام من تجربة**، ومسمّيها تجربة ومحاكاة مش حقيقة مطلقة.
+- **رد على اللي هو عايزه فعلًا.** هو قال «منظم»، والنظام اللي محتاجه هو اختبارات وحماية، مش أسامي branches أكتر.
+- **أول خطوة صغيرة وليها معاد**، ومعاها رقم نقيس بيه.` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -1955,6 +4271,14 @@ b7673e599b38ca3cbcadbdd5a76cab6dc097d558 refs/heads/feature/x
 | [[--is-inside-work-tree]] | [[true]] لو انت جوه ريبو | أول سطر في أي سكربت git |
 
 وفيه ريبوهات بـ SHA-256 ([[git init --object-format=sha256]])، هاشاتها ٦٤ حرف. نفس الأفكار، بس لسه مش منتشرة على GitHub.`,
+          ref: [
+            { t: R`Pro Git: Git Objects`, url: "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects" },
+            { t: R`Pro Git: Git References`, url: "https://git-scm.com/book/en/v2/Git-Internals-Git-References" },
+            { t: R`gitrepository-layout: كل ملف في .git`, url: "https://git-scm.com/docs/gitrepository-layout" },
+            { t: R`git-cat-file`, url: "https://git-scm.com/docs/git-cat-file" },
+            { t: R`شكل ملفات pack و idx`, url: "https://git-scm.com/docs/gitformat-pack" },
+          ],
+          pre: ["git/git add / commit", "git/git switch / branch", { to: "git/git reflog", why: R`في آخر الدرس هتشوف الملف اللي [[reflog]] بيقراه` }],
           deep: {
             why: R`لما تشوف git كقاعدة بيانات بسيطة (objects بالهاش و refs بأسامي)، الأوامر اللي كانت سحر بتبقى منطقية: [[reset]] بيحرّك ref، و [[reflog]] لوج حركة الـ refs، و [[rebase]] بيعمل commits جديدة لأن الـ parent اتغيّر، و [[gc]] بيمسح الـ objects اللي محدش بيشاور عليها، و shallow clone بيقطع سلسلة الـ parents. وده اللي بيخليك تنقذ ريبو بايظ بدل ما تمسحه.`,
             how: R`كل object بيتخزن كـ «النوع مسافة الحجم بايت-صفر المحتوى» مضغوط بـ zlib، واسمه SHA-1 للكلام ده قبل الضغط (أو SHA-256 في الريبوهات الجديدة بالخيار ده). الـ tree فيه سطر لكل عنصر: mode واسم وهاش (binary). والـ commit نص: [[tree]] وصفر أو أكتر [[parent]] و [[author]] و [[committer]] ورسالة. والـ refs ملفات نصية أو سطور في [[packed-refs]] (وفي Git الجديد ممكن reftable، ملف binary). و [[git gc]] بيعمل packfiles: objects كتير في ملف واحد، والنسخ المتشابهة متخزنة كـ delta من بعض. وأي object مش موصول بأي ref أو reflog بيتمسح بعد مدة ([[gc.pruneExpire]]، الافتراضي أسبوعين).`,
@@ -1965,12 +4289,232 @@ b7673e599b38ca3cbcadbdd5a76cab6dc097d558 refs/heads/feature/x
 
 اتجرّب على Git Bash (Git 2.56) و Python 3.14 على ويندوز، و [[ubuntu:24.04]] (Git 2.43) بنفس الهاشات.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: إيه الـ ٤ أنواع objects، وكل واحد فيه إيه؟ واسم الملف بيتخزن في أنهي واحد؟`, done: R`كتبت blob (المحتوى بس) و tree (أسامي و modes وهاشات) و commit (tree و parents و author و committer ورسالة) و tag (annotated: الـ object والاسم واللي عمله ورسالة)، والاسم في الـ tree.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في معمل الدرس لو عملت [[printf 'hello\n' > a.txt && git add a.txt]]، عدد الملفات في [[.git/objects]] (قبل [[gc]]) هيزيد كام؟ وبعد [[git commit]]؟ ولو [[a.txt]] محتواه [[hello]] من غير سطر جديد؟`, done: R`توقعت صفر بعد الـ add (نفس blob [[ce01362]])، و ٢ بعد الـ commit (tree و commit)، و ١ زيادة لو من غير سطر جديد (blob تاني لأن المحتوى ٥ بايت)، وجرّبت ونفس الأرقام.` },
-            { lvl: 'تطبيق', t: R`مسألة: اكتب [[blobhash.py <file>]] بيحسب هاش الـ blob بنفسه بـ [[hashlib]] (من غير git) ويقارنه بـ [[git hash-object]]. جرّبه على ملف فاضي، وملف عربي، وملف binary.`, done: R`الملف الفاضي بيطلّع [[e69de29bb2d1d6434b8b29ae775ad8c2e48c5391]] زي git، والملفين التانيين نفس هاش [[git hash-object]]، والسكربت بيقرا الملف bytes مش text (وإلا العربي و CRLF هيختلفوا).` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيطبع الـ branch الحالي وهاشه: [[cat .git/HEAD | cut -d/ -f3]] و [[cat .git/refs/heads/$b]]. جرّبه بعد [[git gc]] وعلى branch اسمه [[feature/x]] وعلى detached HEAD، واكتبه بـ plumbing.`, done: R`لقيت ٣ مشاكل (بعد gc الملف مش موجود، و [[feature/x]] بيطلع [[feature]]، و detached بيطبع هاش غلط)، والنسخة بتاعتك [[git rev-parse --abbrev-ref HEAD]] و [[git rev-parse HEAD]] شغّالة في التلات حالات.` },
-            { lvl: 'تحدي', t: R`ابني commit فيه ملفين من غير [[git add]] ولا [[git commit]]: [[git hash-object -w]] لكل ملف، و [[git mktree]] (بياخد سطور زي ناتج [[ls-tree]])، و [[commit-tree]]، و [[update-ref]]. وبعدين [[git checkout]] الـ branch واتأكد إن الملفين ظاهرين.`, done: R`[[git log --stat -1]] على الـ branch الجديد فيه الملفين، و [[git fsck]] مبيطبعش errors، و [[git cat-file -p HEAD^{tree}]] فيه سطرين بالهاشات اللي [[hash-object]] طبعها.` },
-            { lvl: 'تحدي', t: R`اشرحها لزميل في ٥ سطور: عمل [[git reset --hard HEAD~3]] بالغلط. ليه الـ commits مااتمسحتش فعلًا؟ وفين git فاكر هاشاتها؟ وإمتى هتتمسح بجد؟`, done: R`الشرح فيه: [[reset]] حرّك ref بس، والـ objects لسه في [[.git/objects]]، والهاشات في [[.git/logs/HEAD]] و [[logs/refs/heads/main]] (الـ reflog)، وبتتمسح بعد ما الـ reflog يخلص (٩٠ يوم للموصول و ٣٠ لغيره افتراضيًا) و [[gc]] يشتغل، والحل [[git reset --hard HEAD@{1}]].` },
+            { lvl: 'سريع', t: R`من غير ما تبص: إيه الـ ٤ أنواع objects، وكل واحد فيه إيه؟ واسم الملف بيتخزن في أنهي واحد؟`, done: R`كتبت blob (المحتوى بس) و tree (أسامي و modes وهاشات) و commit (tree و parents و author و committer ورسالة) و tag (annotated: الـ object والاسم واللي عمله ورسالة)، والاسم في الـ tree.`, sol: R`## الأربعة
+
+| النوع | جواه إيه | شوفه بـ |
+|---|---|---|
+| [[blob]] | محتوى ملف، والمحتوى **بس** | [[git cat-file -p HEAD:README.md]] |
+| [[tree]] | فولدر: سطر لكل عنصر فيه الـ mode والاسم والهاش (لـ blob أو لـ tree تاني) | [[git cat-file -p 'HEAD^{tree}']] |
+| [[commit]] | هاش الـ tree، وهاشات الـ parents، والـ author والـ committer بالوقت، والرسالة | [[git cat-file -p HEAD]] |
+| [[tag]] | (الـ annotated بس) هاش الـ object اللي عليه ونوعه، واسم الـ tag، ومين عمله، ورسالته | [[git cat-file -p v1.0.0]] |
+
+## اسم الملف فين؟
+
+في الـ **tree**، مش في الـ blob. وده بيفسّر ٣ حاجات:
+
+- ملفين بنفس المحتوى وأسامي مختلفة = blob **واحد**.
+- [[git mv a.txt b.txt]] مبيعملش blob جديد، بيعمل tree جديد بس. عشان كده git مبيسجّلش «إعادة تسمية»، بيستنتجها من إن نفس الهاش ظهر باسم تاني.
+- [[HEAD:src/app.js]] معناها امشي: commit ← tree ← tree اسمه [[src]] ← السطر اللي اسمه [[app.js]].
+
+والـ tag العادي ([[git tag v1]] من غير [[-a]]) **مش object**: ملف في [[refs/tags/]] فيه هاش الـ commit على طول.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: في معمل الدرس لو عملت [[printf 'hello\n' > a.txt && git add a.txt]]، عدد الملفات في [[.git/objects]] (قبل [[gc]]) هيزيد كام؟ وبعد [[git commit]]؟ ولو [[a.txt]] محتواه [[hello]] من غير سطر جديد؟`, done: R`توقعت صفر بعد الـ add (نفس blob [[ce01362]])، و ٢ بعد الـ commit (tree و commit)، و ١ زيادة لو من غير سطر جديد (blob تاني لأن المحتوى ٥ بايت)، وجرّبت ونفس الأرقام.`, sol: R`## الناتج
+
+| الخطوة | عدد الملفات في [[.git/objects]] | الزيادة |
+|---|---|---|
+| البداية | 7 | |
+| [[printf 'hello\n' > a.txt && git add a.txt]] | 7 | **صفر** |
+| [[git commit -m a]] | 9 | ٢ |
+| [[printf 'hello' > b.txt && git add b.txt]] (من غير سطر جديد) | 10 | ١ |
+
+## ليه
+
+**صفر:** الهاش من المحتوى بس، و [[hello]] بسطر جديد متخزن من أيام [[README.md]]:
+
+~~~text git ls-files -s a.txt
+100644 ce013625030ba8dba906f756967f9e9ca394464a 0	a.txt
+~~~
+
+الـ index اتغيّر (بقى فيه سطر لـ [[a.txt]])، والـ objects لأ.
+
+**٢:** tree جديد (فيه السطر الجديد) و commit جديد. الـ tree بتاع [[src]] متغيّرش فمتعملش تاني.
+
+**١:** [[hello]] من غير [[\n]] = ٥ بايت مش ٦، يعني محتوى تاني وهاش تاني:
+
+~~~text git ls-files -s b.txt
+100644 b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0 0	b.txt
+~~~
+
+يعني الفرق اللي [[git diff]] بيقول عليه [[\ No newline at end of file]] بيعمل object كامل جديد.
+
+## عدّهم بنفسك
+
+[[find .git/objects -type f | wc -l]]، أو [[git count-objects]]. بعد [[git gc]] الاتنين هيقولوا أرقام تانية، لأن الكل بقى جوه ملف pack واحد.` },
+            { lvl: 'تطبيق', t: R`مسألة: اكتب [[blobhash.py <file>]] بيحسب هاش الـ blob بنفسه بـ [[hashlib]] (من غير git) ويقارنه بـ [[git hash-object]]. جرّبه على ملف فاضي، وملف عربي، وملف binary.`, done: R`الملف الفاضي بيطلّع [[e69de29bb2d1d6434b8b29ae775ad8c2e48c5391]] زي git، والملفين التانيين نفس هاش [[git hash-object]]، والسكربت بيقرا الملف bytes مش text (وإلا العربي و CRLF هيختلفوا).`, sol: R`## الكود
+
+~~~python blobhash.py
+"""blobhash.py FILE...: هاش الـ blob من غير git، ومقارنته بـ git hash-object."""
+import hashlib
+import subprocess
+import sys
+
+
+def blob_hash(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+if len(sys.argv) < 2:
+    sys.exit("usage: blobhash.py FILE...")
+bad = 0
+for path in sys.argv[1:]:
+    with open(path, "rb") as f:                    # rb: البايتات زي ما هي، من غير ترجمة سطور ولا encoding
+        data = f.read()
+    mine = blob_hash(data)
+    git = subprocess.run(["git", "hash-object", "--no-filters", "--", path],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    same = mine == git
+    bad += not same
+    print(f"{mine}  {len(data):>5} bytes  {'same as git' if same else 'git says ' + git}  {path}")
+sys.exit(1 if bad else 0)
+~~~
+
+## الشرح
+
+- **[[b"blob %d\0" % len(data)]]:** الراس اللي git بيحطه: كلمة [[blob]] ومسافة والطول وبايت صفر. [[len]] على [[bytes]] بيعدّ البايتات.
+- **[[open(path, "rb")]]:** [[b]] يعني هات البايتات زي ما هي.
+- **[[--no-filters]]:** من غيرها [[git hash-object]] بيطبّق إعدادات الريبو الأول. على ويندوز ([[core.autocrlf=true]]) بيحوّل CRLF لـ LF قبل الحساب، فالهاش بيطلع مختلف مع إن حسابك صح.
+
+## الناتج
+
+~~~text python blobhash.py empty.txt ar.txt bin.dat crlf.txt
+e69de29bb2d1d6434b8b29ae775ad8c2e48c5391      0 bytes  same as git  empty.txt
+b736254a28d32f2479e4cb632d0cebc41333e3ab     21 bytes  same as git  ar.txt
+73318755de24e2ef93aa67f4f552807292c660c4   2000 bytes  same as git  bin.dat
+c30dea8a3641ea99b125d04d599d843712292759      6 bytes  same as git  crlf.txt
+~~~
+
+[[e69de29…]] هتشوفها كتير: أي ملف فاضي في أي ريبو في الدنيا.
+
+## لو قريته كنص بيحصل إيه
+
+~~~python wrong.py
+import sys, hashlib
+d = open(sys.argv[1], encoding="utf-8").read()
+print(hashlib.sha1(("blob %d\0" % len(d) + d).encode()).hexdigest())
+~~~
+
+| الملف | [[wrong.py]] | الصح |
+|---|---|---|
+| [[ar.txt]] | [[4733b799…]] | [[b736254a…]] |
+| [[crlf.txt]] | [[422c2b7a…]] | [[c30dea8a…]] |
+
+- **العربي:** [[سلام يا منى]] وسطر جديد = ١٢ حرف بس **٢١ بايت** (كل حرف عربي بايتين في UTF-8). [[len]] على نص بيعدّ الحروف، فالراس بقى [[blob 12]] بدل [[blob 21]].
+- **CRLF:** Python بيحوّل [[\r\n]] لـ [[\n]] وهو بيقرا نص. ونفس الهاش الغلط [[422c2b7a…]] هو اللي [[git -c core.autocrlf=true hash-object crlf.txt]] بيطبعه، لأنه عمل نفس التحويل.
+- **[[bin.dat]]:** مش هيتقري أصلًا، [[UnicodeDecodeError]].` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيطبع الـ branch الحالي وهاشه: [[cat .git/HEAD | cut -d/ -f3]] و [[cat .git/refs/heads/$b]]. جرّبه بعد [[git gc]] وعلى branch اسمه [[feature/x]] وعلى detached HEAD، واكتبه بـ plumbing.`, done: R`لقيت ٣ مشاكل (بعد gc الملف مش موجود، و [[feature/x]] بيطلع [[feature]]، و detached بيطبع الهاش مكان اسم الـ branch وبعده غلط)، والنسخة بتاعتك [[git rev-parse --abbrev-ref HEAD]] و [[git rev-parse HEAD]] شغّالة في التلات حالات.`, sol: R`## المشاكل
+
+السكربت القديم:
+
+~~~bash old.sh
+b=$(cat .git/HEAD | cut -d/ -f3)
+echo "$b $(cat .git/refs/heads/$b)"
+~~~
+
+| الحالة | اللي بيطبعه | السبب |
+|---|---|---|
+| بعد [[git gc]] | [[cat: .git/refs/heads/main: No such file or directory]] | الـ ref اتنقل لـ [[packed-refs]] |
+| على [[feature/x]] | [[cat: .git/refs/heads/feature: Is a directory]] والاسم [[feature]] | [[cut -f3]] بياخد لحد أول [[/]] بعد [[heads]] |
+| detached HEAD | الهاش مكان **اسم الـ branch**، وبعده [[No such file or directory]] | [[HEAD]] فيه هاش على طول ومفيهوش [[/]]، فـ [[cut]] رجّع السطر كله |
+| من جوه [[src/]] | [[cat: .git/HEAD: No such file or directory]] | المسار نسبي لأول الريبو |
+
+## النسخة بالـ plumbing
+
+~~~bash where.sh
+#!/bin/sh
+hash=$(git rev-parse -q --verify HEAD) || { echo "$(git symbolic-ref --short HEAD) (no commits yet)"; exit 0; }
+branch=$(git symbolic-ref -q --short HEAD) || branch="(detached)"
+echo "$branch $hash"
+~~~
+
+~~~text الناتج في نفس الحالات
+main b7673e599b38ca3cbcadbdd5a76cab6dc097d558            بعد gc
+feature/x b7673e599b38ca3cbcadbdd5a76cab6dc097d558
+(detached) 7b4a021b26c76d9f5fe4a8960cb954cf470dd689      detached، ومن جوه src كمان
+main (no commits yet)                                    ريبو جديد
+~~~
+
+## ليه [[symbolic-ref]] مش [[rev-parse --abbrev-ref]]
+
+[[git rev-parse --abbrev-ref HEAD]] صح في التلات حالات، وكفاية في أغلب السكربتات. بس:
+
+- في detached بيطبع كلمة [[HEAD]] وبيرجّع ٠، فلازم تقارن بالكلمة. و [[symbolic-ref -q]] بيرجّع ١، فـ [[||]] بتشتغل.
+- في ريبو من غير ولا commit بيقع بـ [[fatal: ambiguous argument 'HEAD']]، و [[symbolic-ref]] بيقول [[main]].
+
+والقاعدة: متقراش ملفات [[.git/]] في سكربت. شكلها ممكن يتغيّر (زي [[reftable]])، وأوامر git بتفضل زي ما هي.` },
+            { lvl: 'تحدي', t: R`ابني commit فيه ملفين من غير [[git add]] ولا [[git commit]]: [[git hash-object -w]] لكل ملف، و [[git mktree]] (بياخد سطور زي ناتج [[ls-tree]])، و [[commit-tree]]، و [[update-ref]]. وبعدين [[git checkout]] الـ branch واتأكد إن الملفين ظاهرين.`, done: R`[[git log --stat -1]] على الـ branch الجديد فيه الملفين، و [[git fsck]] مبيطبعش errors، و [[git cat-file -p HEAD^{tree}]] فيه سطرين بالهاشات اللي [[hash-object]] طبعها.`, sol: R`## الخطوات
+
+~~~bash
+A=$(printf 'hello\n'     | git hash-object -w --stdin)     # ١) blob لكل ملف
+B=$(printf 'port=3000\n' | git hash-object -w --stdin)
+T=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\tapp.conf\n' "$A" "$B" | git mktree)   # ٢) tree
+C=$(echo 'feat: built by hand' | git commit-tree "$T")     # ٣) commit من غير parent
+git update-ref refs/heads/by-hand "$C"                     # ٤) branch
+git checkout by-hand
+~~~
+
+## الشرح
+
+- **[[-w]]:** اكتبه في [[.git/objects]]. من غيرها بيطبع الهاش بس، و [[mktree]] هيقع بعدها.
+- **[[mktree]]:** كل سطر [[mode نوع هاش<TAB>اسم]]. قبل الاسم **tab** مش مسافة، عشان كده [[printf]] بـ [[\t]].
+- **[[commit-tree]] من غير [[-p]]:** commit من غير أصل، فالـ branch تاريخه منفصل عن main. لو عايزه فوق main: [[-p main]].
+- **[[update-ref]]:** أحسن من [[echo > .git/refs/heads/by-hand]]: بيتأكد إن الهاش موجود، وبيكتب في الـ reflog، وشغّال مع أي شكل تخزين.
+
+لاحظ إن مفيش ولا أمر لمس الفولدر ولا الـ index لحد [[checkout]].
+
+## التأكيد
+
+~~~text git log --stat -1 --format='%h %s' by-hand
+89003e2 feat: built by hand
+
+ README.md | 1 +
+ app.conf  | 1 +
+ 2 files changed, 2 insertions(+)
+~~~
+
+~~~text git cat-file -p 'HEAD^{tree}'
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	README.md
+100644 blob 8555dab80c5869d5431ea36cb44ab1892baaf0b4	app.conf
+~~~
+
+نفس الهاشات اللي [[hash-object]] طبعها (و [[ce01362]] هو [[hello]] بتاع الدرس). و [[git fsck]] خرج بـ ٠ من غير كلام، و [[git status --short]] فاضي، والملفين في الفولدر.
+
+## لو الهاش غلط
+
+~~~text printf '100644 blob 1111111111111111111111111111111111111111\tx\n' | git mktree
+fatal: entry 'x' object 1111111111111111111111111111111111111111 is unavailable
+~~~
+
+[[mktree]] بيتأكد إن كل object موجود، فمش هتعمل بالغلط tree بيشاور على حاجة ناقصة (إلا لو طلبت ده صريح بـ [[--missing]]).` },
+            { lvl: 'تحدي', t: R`اشرحها لزميل في ٥ سطور: عمل [[git reset --hard HEAD~3]] بالغلط. ليه الـ commits مااتمسحتش فعلًا؟ وفين git فاكر هاشاتها؟ وإمتى هتتمسح بجد؟`, done: R`الشرح فيه: [[reset]] حرّك ref بس، والـ objects لسه في [[.git/objects]]، والهاشات في [[.git/logs/HEAD]] و [[logs/refs/heads/main]] (الـ reflog)، وبتتمسح بعد ما الـ reflog يخلص (٩٠ يوم للموصول و ٣٠ لغيره افتراضيًا) و [[gc]] يشتغل، والحل [[git reset --hard HEAD@{1}]].`, sol: R`## الشرح في ٥ سطور
+
+> الـ branch ملف فيه هاش واحد. [[git reset --hard HEAD~3]] كتب فيه هاش أقدم ورجّع الملفات لشكله، وبس. الـ ٣ commits لسه في [[.git/objects]] زي ما كانوا.
+> اللي ضاع هو **الطريق** ليهم: [[git log]] بيبدأ من الـ branch وبيمشي لورا، فمش هيعدّي عليهم.
+> git كاتب كل حركة في الـ reflog: [[.git/logs/HEAD]] و [[.git/logs/refs/heads/main]]، وكل سطر فيه «من هاش لهاش وليه».
+> فالرجوع: [[git reflog]]، وبعدين [[git reset --hard HEAD@{1}]] (مكان HEAD قبل آخر حركة).
+> هيتمسحوا بجد لما سطر الـ reflog يخلص (٣٠ يوم لـ commit محدش واصله من الـ branch، و ٩٠ للباقي) **وبعدها** [[git gc]] يشتغل. وقبل ده كله متشغّلش [[git gc --prune=now]].
+
+## الدليل
+
+~~~text git reflog (بعد الـ reset)
+b7673e5 HEAD@{0}: reset: moving to HEAD~3
+f3aac61 HEAD@{1}: commit: c5
+50eae4e HEAD@{2}: commit: c4
+~~~
+
+~~~text git cat-file -t HEAD@{1}
+commit
+~~~
+
+~~~text git reset --hard HEAD@{1} ثم git log --oneline -1
+f3aac61 c5
+~~~
+
+رجعوا التلاتة، بنفس هاشاتهم وملفاتهم.
+
+## اللي مش هيرجع
+
+التعديلات اللي **مكانتش commit**. [[--hard]] داس على الملفات، والـ reflog بيسجّل commits بس. لو كنت عملت [[git add]] على ملف، الـ blob بتاعه لسه موجود و [[git fsck --lost-found]] بيلاقيه؛ ولو لأ، خلاص.
+
+والـ reflog **على جهازك بس**: مش بيتنسخ مع clone ومش بيترفع مع push. (المدد من وثائق [[git gc]]: [[gc.reflogExpire]] و [[gc.reflogExpireUnreachable]].)` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
@@ -2046,14 +4590,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: git log --oneline -3
       - run: git describe --tags
 ~~~
 
-- [[actions/checkout@v4]]: بيعمل clone للريبو على الـ runner. من غيره الفولدر فاضي.
+- [[actions/checkout@v7]]: بيعمل clone للريبو على الـ runner. من غيره الفولدر فاضي.
 - [[fetch-depth: 0]]: كل التاريخ والـ tags. **الافتراضي ١** (shallow).
 - [[git describe --tags]]: محتاج tag في التاريخ. مع العمق الافتراضي بيقع.
 
@@ -2096,7 +4640,7 @@ actionlint بيدوّر على أول الريبو عشان يلاقي [[.github
 
 ## ٤. [[[skip ci]]] والـ paths
 
-- رسالة الـ commit (أو أي commit في الـ push) فيها [[[skip ci]]] أو [[[ci skip]]] أو [[[no ci]]] أو [[[skip actions]]] أو [[[actions skip]]]: الـ workflows على [[push]] و [[pull_request]] متتشغّلش. (من وثائق GitHub. وخد بالك: لو check مطلوب في الحماية، الـ PR هيفضل مستنيه.)
+- رسالة الـ commit في الـ push (وفي الـ PR رسالة آخر commit في الـ branch) فيها [[[skip ci]]] أو [[[ci skip]]] أو [[[no ci]]] أو [[[skip actions]]] أو [[[actions skip]]]: الـ workflows على [[push]] و [[pull_request]] متتشغّلش. (من وثائق GitHub. وخد بالك: لو check مطلوب في الحماية، الـ PR هيفضل مستنيه على [[Pending]]. ومبيأثرش على [[pull_request_target]] ولا [[schedule]].)
 - [[on: push: paths: ['src/**']]]: اشتغل بس لو ملف تحت [[src/]] اتغيّر. GitHub بيقارن ملفات الـ push، مش محتاج تاريخ عندك.
 
 ---
@@ -2121,6 +4665,13 @@ actionlint بيدوّر على أول الريبو عشان يلاقي [[.github
 | نشر لما tag يترفع | «deploy على tag» |
 | تجرّب الـ workflow على جهازك | «act» |
 | تفحص الـ YAML | «actionlint» |`,
+          ref: [
+            { t: R`GitHub Docs: Events that trigger workflows`, url: "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows" },
+            { t: R`GitHub Docs: Skipping workflow runs`, url: "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs" },
+            { t: R`actions/checkout`, url: "https://github.com/actions/checkout" },
+            { t: R`actionlint`, url: "https://github.com/rhysd/actionlint" },
+          ],
+          pre: [{ to: "git/shallow clone و sparse-checkout", why: R`كل أعطال الدرس ده سببها clone بعمق ١` }, "git/gh pr", { to: "gha/المفاهيم", why: R`يعني إيه workflow و job و step و runner` }],
           deep: {
             why: R`أغلب مشاكل CI اللي «بتشتغل عندي ومش بتشتغل هناك» مش في الـ YAML، في إن الـ runner شايف ريبو مختلف: تاريخ ناقص، أو commit تاني (الـ merge التجريبي)، أو من غير إعدادات. لما تعرف ده، بتصلّح في دقيقة بدل ما تجرّب ١٠ commits [[fix ci]].`,
             how: R`لما حدث يحصل، GitHub بيقرا الـ workflows من الـ commit بتاع الحدث (في [[pull_request]] من الـ merge commit التجريبي، فتعديل الـ workflow في الـ PR بيتجرّب في نفس الـ PR)، ويقيّم [[on]] والفلاتر ([[branches]] و [[tags]] و [[paths]])، ويشغّل الـ jobs على runners جديدة. و [[actions/checkout]] بيعمل [[git init]] و [[git fetch --depth=1 origin <sha>]] (أو العمق اللي انت قايله) و [[git checkout]] للهاش ده، ومعاه token في الإعدادات للـ fetch والـ push. ومتغيّرات زي [[GITHUB_SHA]] و [[GITHUB_REF]] و [[GITHUB_HEAD_REF]] بتقولك انت فين.`,
@@ -2131,11 +4682,190 @@ actionlint بيدوّر على أول الريبو عشان يلاقي [[.github
 
 actionlint 1.7.12 في Docker على ويندوز، و git 2.56. جدول الأحداث و [[[skip ci]]] و [[refs/pull/N/merge]] من وثائق GitHub Actions الرسمية (مش متجرّبين على حساب).`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: في PR، الـ commit اللي بيتختبر هو أنهي واحد؟ و [[fetch-depth]] الافتراضي كام؟ وإزاي commit يمنع الـ workflow؟`, done: R`كتبت: merge commit تجريبي بين الـ branch والـ base ([[refs/pull/N/merge]])، والعمق ١، و [[[skip ci]]] (أو [[[ci skip]]] و [[[no ci]]]) في الرسالة.` },
-            { lvl: 'تطبيق', t: R`صلّح الـ workflow ده بـ actionlint لحد ما يعدّي من غير ما تغيّر غرضه: [[on: [push, pull_requests]]]، و job فيه [[runs_on: ubuntu-latest]]، و [[steps:]] فيها [[- uses: actions/checkout@v4]] و [[- run: git describe --tags]].`, done: R`actionlint طبع الأخطاء (الحدث و [[runs_on]])، والنسخة بتاعتك فيها [[pull_request]] و [[runs-on]] و [[fetch-depth: 0]]، و actionlint بيخرج بـ ٠.` },
-            { lvl: 'تطبيق', t: R`محاكاة محلي: اعمل اللي [[actions/checkout]] بيعمله بإيدك على ريبو المعمل: [[git init]] فولدر فاضي، و [[git fetch --depth=1 <url> <sha>]]، و [[git checkout FETCH_HEAD]]. وبعدين شغّل الـ ٣ خطوات اللي في الجدول ([[describe]] و [[diff A...B]] و [[log tag..HEAD]]) واكتب ناتج كل واحدة.`, done: R`التلاتة وقعوا بالرسايل اللي في الجدول بالظبط، وبعد [[git fetch --unshallow --tags]] التلاتة اشتغلوا، و [[git rev-parse --abbrev-ref HEAD]] طبع [[HEAD]] (detached).` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: workflow فيه [[on: push: branches: [main]]] و [[paths: ['src/**']]]. ٤ حالات: push على main غيّر [[README.md]] بس، و push على main غيّر [[src/app.js]]، و push على [[feature/x]] غيّر [[src/app.js]]، و PR من [[feature/x]]. أنهي واحدة بتشغّله؟`, done: R`كتبت: لأ، أيوه، لأ، لأ (مفيش [[pull_request]] في [[on]])، وشرحت الفلترين، ولو عندك ريبو على GitHub جرّبت حالتين على الأقل وشفت تبويب Actions.` },
-            { lvl: 'تحدي', t: R`ابني [[ci-git-check.sh]] يتشغّل كأول خطوة في أي workflow: يطبع [[--is-shallow-repository]]، وعدد الـ tags، واسم الـ branch من [[GITHUB_HEAD_REF]] أو [[GITHUB_REF_NAME]] أو [[git rev-parse --abbrev-ref HEAD]]، والهوية لو موجودة، وينبّه بـ [[::warning::]] لو الريبو shallow ومفيش tags. جرّبه محلي على clone عادي و clone بعمق ١.`, done: R`على clone بعمق ١ بيطبع [[shallow=true tags=0]] وسطر [[::warning::]]، وعلى clone كامل [[shallow=false]] وعدد الـ tags الصح، ومبيقعش لو المتغيّرات مش موجودة (محلي).` },
+            { lvl: 'سريع', t: R`من غير ما تبص: في PR، الـ commit اللي بيتختبر هو أنهي واحد؟ و [[fetch-depth]] الافتراضي كام؟ وإزاي commit يمنع الـ workflow؟`, done: R`كتبت: merge commit تجريبي بين الـ branch والـ base ([[refs/pull/N/merge]])، والعمق ١، و [[[skip ci]]] (أو [[[ci skip]]] و [[[no ci]]]) في الرسالة.`, sol: R`## الإجابة
+
+- **الـ commit في الـ PR:** merge commit تجريبي بيعمله GitHub بين الـ branch والـ base، اسمه [[refs/pull/N/merge]]. يعني بتختبر «لو دمجنا دلوقتي هيحصل إيه»، مش الـ branch لوحده. ولو فيه conflict مفيش merge commit، فالـ workflow **مبيشتغلش أصلًا**.
+- **[[fetch-depth]] الافتراضي:** ١. commit واحد ومن غير tags.
+- **commit يمنع الـ workflow:** [[[skip ci]]] أو [[[ci skip]]] أو [[[no ci]]] أو [[[skip actions]]] أو [[[actions skip]]] في الرسالة. في الـ PR اللي بيتبص عليه رسالة **آخر** commit في الـ branch.
+
+## اللي بيلخبط في التالتة
+
+الـ check اللي اتمنع بيفضل [[Pending]]، مش أخضر. فلو الـ check ده مطلوب للدمج، الـ PR هيقف لحد ما ترفع commit تاني من غير الكلمة دي. وده بيشتغل على [[push]] و [[pull_request]] بس: [[pull_request_target]] و [[schedule]] مبيتأثروش.
+
+(من وثائق GitHub: «Events that trigger workflows» و «Skipping workflow runs».)` },
+            { lvl: 'تطبيق', t: R`صلّح الـ workflow ده بـ actionlint لحد ما يعدّي من غير ما تغيّر غرضه: [[on: [push, pull_requests]]]، و job فيه [[runs_on: ubuntu-latest]]، و [[steps:]] فيها [[- uses: actions/checkout@v7]] و [[- run: git describe --tags]].`, done: R`actionlint طبع الأخطاء (الحدث و [[runs_on]])، والنسخة بتاعتك فيها [[pull_request]] و [[runs-on]] و [[fetch-depth: 0]]، و actionlint بيخرج بـ ٠.`, sol: R`## الأخطاء
+
+~~~text actionlint -no-color -oneline (رقم الخروج 1)
+.github/workflows/ci.yml:2:12: unknown Webhook event "pull_requests". see https://docs.github.com/… [events]
+.github/workflows/ci.yml:4:3: "runs-on" section is missing in job "test" [syntax-check]
+.github/workflows/ci.yml:5:5: unexpected key "runs_on" for "job" section. expected one of "concurrency", "container", … [syntax-check]
+~~~
+
+٣ سطور لغلطتين: [[runs_on]] بالـ underscore طلّعت اتنين، «المفتاح ده مش معروف» و «[[runs-on]] ناقص». لما تلاقي غلطتين في نفس الـ job بص عليهم مع بعض الأول.
+
+اقراها كده: [[الملف:السطر:العمود: المشكلة [اسم الفحص]]].
+
+## النسخة الصح
+
+~~~yaml .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git describe --tags
+~~~
+
+actionlint خرج بـ ٠ ومن غير ناتج.
+
+## الغلطة اللي actionlint مش هيقولها
+
+[[fetch-depth: 0]]. الملف من غيرها **سليم تمامًا** كـ YAML و actionlint بيعدّيه، بس على الـ runner خطوة [[git describe --tags]] هتقع بـ [[fatal: No names found, cannot describe anything.]] لأن الـ checkout بعمق ١. ده الفرق بين «الملف مكتوب صح» و «الملف بيعمل اللي أنا عايزه».
+
+ولو الريبو مفيهوش ولا tag لسه، هيقع حتى مع [[fetch-depth: 0]]: [[git describe --tags --always]] بيطبع الهاش بدل ما يقع.` },
+            { lvl: 'تطبيق', t: R`محاكاة محلي: اعمل اللي [[actions/checkout]] بيعمله بإيدك على ريبو المعمل: [[git init]] فولدر فاضي، و [[git fetch --depth=1 <url> <sha>]]، و [[git checkout FETCH_HEAD]]. وبعدين شغّل الـ ٣ خطوات اللي في الجدول ([[describe]] و [[diff A...B]] و [[log tag..HEAD]]) واكتب ناتج كل واحدة.`, done: R`التلاتة وقعوا بالرسايل اللي في الجدول بالظبط، وبعد [[git fetch --unshallow --tags]] التلاتة اشتغلوا، و [[git rev-parse --abbrev-ref HEAD]] طبع [[HEAD]] (detached).`, sol: R`## اعمل زي الـ checkout
+
+~~~bash
+SHA=$(git -C ../src rev-parse feature/x)
+mkdir runner && cd runner && git init -q
+git fetch -q --depth=1 "$URL" "$SHA"
+git checkout -q FETCH_HEAD
+~~~
+
+~~~text git log --oneline ثم git rev-parse --is-shallow-repository --abbrev-ref HEAD
+ba8a08c feat: n
+true
+HEAD
+~~~
+
+commit واحد، و shallow، و detached ([[HEAD]] بدل اسم branch).
+
+## التلات خطوات
+
+الـ diff محتاج [[origin/main]]، فجبناه بعمق ١ زي ما بيحصل في CI: [[git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main]].
+
+~~~text git describe --tags
+fatal: No names found, cannot describe anything.
+~~~
+
+~~~text git diff --name-only origin/main...HEAD
+fatal: origin/main...HEAD: no merge base
+~~~
+
+~~~text git log --oneline v1.1.0..HEAD
+fatal: ambiguous argument 'v1.1.0..HEAD': unknown revision or path not in the working tree.
+~~~
+
+التلاتة رقم خروجهم ١٢٨، والسبب واحد: ناقصهم تاريخ. الأولى محتاجة tags، والتانية نقطة التفرّع، والتالتة الاتنين.
+
+## بعد ما التاريخ يكمل
+
+~~~bash
+git fetch -q --unshallow --tags origin '+refs/heads/*:refs/remotes/origin/*'
+~~~
+
+~~~text الناتج
+v1.1.0-2-gba8a08c          ← describe: بعد v1.1.0 بـ ٢ commits
+n                          ← diff: الملف اللي الـ branch زوّده
+ba8a08c feat: n            ← log من v1.1.0
+74c77ff feat: c3
+~~~
+
+و [[git rev-parse --abbrev-ref HEAD]] **لسه** بيطبع [[HEAD]]. العمق ملوش علاقة بالـ detached: ده بسبب إننا عملنا checkout لهاش. اسم الـ branch في CI بييجي من [[GITHUB_HEAD_REF]] مش من git.
+
+[[fetch-depth: 0]] بيعمل الخطوة الأخيرة دي من الأول، فالتلاتة بيشتغلوا.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: workflow فيه [[on: push: branches: [main]]] و [[paths: ['src/**']]]. ٤ حالات: push على main غيّر [[README.md]] بس، و push على main غيّر [[src/app.js]]، و push على [[feature/x]] غيّر [[src/app.js]]، و PR من [[feature/x]]. أنهي واحدة بتشغّله؟`, done: R`كتبت: لأ، أيوه، لأ، لأ (مفيش [[pull_request]] في [[on]])، وشرحت الفلترين، ولو عندك ريبو على GitHub جرّبت حالتين على الأقل وشفت تبويب Actions.`, sol: R`## الإجابة
+
+| الحالة | الفرع [[main]]؟ | ملف تحت [[src/]]؟ | بيشتغل؟ |
+|---|---|---|---|
+| push على main غيّر [[README.md]] | أيوه | لأ | **لأ** |
+| push على main غيّر [[src/app.js]] | أيوه | أيوه | **أيوه** |
+| push على [[feature/x]] غيّر [[src/app.js]] | لأ | أيوه | **لأ** |
+| PR من [[feature/x]] | مفيش [[pull_request]] في [[on]] | مش مهم | **لأ** |
+
+## القواعد
+
+- [[branches]] و [[paths]] مع بعض = الاتنين **لازم** يتحققوا.
+- [[paths]] بيعدّي لو ملف **واحد** على الأقل طابق. push فيه [[README.md]] و [[src/app.js]] بيشغّله.
+- حدث مش مكتوب في [[on]] = مش موجود. فلترة [[push]] مالهاش أي تأثير على الـ PRs.
+
+## الفخ
+
+النتيجة هنا إن الاختبارات بتشتغل **بعد** الدمج على main، مش على الـ PR. يعني بتعرف إن الكود بايظ بعد ما دخل. الشكل المعتاد:
+
+~~~yaml
+on:
+  push:
+    branches: [main]
+  pull_request:
+~~~
+
+ومن غير [[paths]] لو الـ check مطلوب للدمج: workflow اتفلتر بيسيب الـ check على [[Pending]]، و PR غيّر [[README.md]] بس مش هيتدمج أبدًا.
+
+(من وثائق GitHub لصيغة الـ workflow و «Skipping workflow runs». actionlint بيفحص كتابة الفلاتر مش نتيجتها، فالطريقة الوحيدة تتأكد منها عمليًا ريبو تجربة وتبويب Actions.)` },
+            { lvl: 'تحدي', t: R`ابني [[ci-git-check.sh]] يتشغّل كأول خطوة في أي workflow: يطبع [[--is-shallow-repository]]، وعدد الـ tags، واسم الـ branch من [[GITHUB_HEAD_REF]] أو [[GITHUB_REF_NAME]] أو [[git rev-parse --abbrev-ref HEAD]]، والهوية لو موجودة، وينبّه بـ [[::warning::]] لو الريبو shallow ومفيش tags. جرّبه محلي على clone عادي و clone بعمق ١.`, done: R`على clone بعمق ١ بيطبع [[shallow=true tags=0]] وسطر [[::warning::]]، وعلى clone كامل [[shallow=false]] وعدد الـ tags الصح، ومبيقعش لو المتغيّرات مش موجودة (محلي).`, sol: R`## الكود
+
+~~~bash ci-git-check.sh
+#!/usr/bin/env bash
+# ci-git-check.sh: أول خطوة بعد checkout: الـ runner شايف الريبو إزاي؟
+set -euo pipefail
+shallow=$(git rev-parse --is-shallow-repository)
+tags=$(git tag | wc -l | tr -d ' ')
+commits=$(git rev-list --count HEAD)
+
+# في الـ PR: GITHUB_HEAD_REF فيه اسم الـ branch. في الـ push بيبقى فاضي و GITHUB_REF_NAME هو اللي فيه الاسم
+branch=$__{GITHUB_HEAD_REF:-$__{GITHUB_REF_NAME:-$(git symbolic-ref -q --short HEAD || echo detached)}}
+
+name=$(git config user.name || true)
+echo "shallow=$shallow tags=$tags commits=$commits"
+echo "branch=$branch head=$(git rev-parse --short HEAD) event=$__{GITHUB_EVENT_NAME:-local}"
+echo "identity=$__{name:-none}"
+
+if [ "$shallow" = true ] && [ "$tags" = 0 ]; then
+  echo "::warning title=Shallow clone::history is cut and there are no tags: git describe, changelogs and A...B diffs will fail. Set fetch-depth: 0 on actions/checkout"
+fi
+if [ -z "$name" ]; then
+  echo "::notice::no git identity: a git commit in this job needs git config user.name and user.email first"
+fi
+~~~
+
+## الشرح
+
+- **[[$__{GITHUB_HEAD_REF:-$__{GITHUB_REF_NAME:-…}}]]:** أول قيمة **مش فاضية**. [[:-]] مهمة: في الـ push المتغيّر الأول موجود بس فاضي. وفي الـ PR الـ [[GITHUB_REF_NAME]] بيبقى [[12/merge]]، عشان كده الـ HEAD_REF الأول.
+- **[[|| echo detached]] و [[|| true]]:** [[set -e]] كان هيوقّف السكربت لو مفيش branch أو مفيش [[user.name]].
+- **[[::warning title=…::نص]]:** سطر عادي على جهازك، وعلى GitHub بيظهر كتنبيه أصفر في صفحة الـ run. و [[::notice::]] أزرق. (من وثائق workflow commands.)
+- **بينبّه ومبيوقّعش الـ job:** فيه jobs مش محتاجة تاريخ أصلًا.
+
+## الناتج
+
+~~~text clone بعمق ١، ومتغيّرات PR
+shallow=true tags=0 commits=1
+branch=feature/x head=ba8a08c event=pull_request
+identity=none
+::warning title=Shallow clone::history is cut and there are no tags: git describe, changelogs and A...B diffs will fail. Set fetch-depth: 0 on actions/checkout
+::notice::no git identity: a git commit in this job needs git config user.name and user.email first
+~~~
+
+~~~text clone كامل على جهازك، من غير أي متغيّر
+shallow=false tags=1 commits=4
+branch=main head=0cb87ee event=local
+identity=ali
+~~~
+
+وعلى الـ clone السطحي من غير المتغيّرات [[branch=detached]]، ومقعش.
+
+## في الـ workflow
+
+~~~yaml
+      - uses: actions/checkout@v7
+      - run: bash ci-git-check.sh
+~~~
+
+(المتغيّرات اتحطت بإيدنا محلي، وقيمها من وثائق GitHub. السكربت نفسه اتجرّب على Git Bash و Ubuntu.)` },
           ],
           ci: [
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
