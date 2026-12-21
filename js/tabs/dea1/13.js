@@ -697,10 +697,10 @@ Zahlung:            ☐ bar  ☐ Überweisung   (5)
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Techniker | الفني | m: Der Techniker kommt morgen um zehn. | الفني جاي بكرة الساعة ١٠.
-die Linie | الخط (خط الأتوبيس أو الترام) | Nehmen Sie die Linie drei. | اركب خط تلاتة.
-gebraucht | مستعمل | Ich kaufe ein gebrauchtes Fahrrad. | هشتري عجلة مستعملة.
-selbst | بنفسه (بنفسك) | m: Das mache ich selbst. | ده هعمله بنفسي.
+der Techniker | الفنّي | m: Der Techniker kommt morgen um zehn. | الفنّي سيأتي غدًا في الساعة ١٠.
+die Linie | الخط (خط الحافلة أو الترام) | Nehmen Sie die Linie drei. | اركب الخط ثلاثة.
+gebraucht | مستعمل | Ich kaufe ein gebrauchtes Fahrrad. | سأشتري دراجة مستعملة.
+selbst | بنفسه (بنفسك) | m: Das mache ich selbst. | سأفعل هذا بنفسي.
 ~~~
 `,
           deep: {
@@ -1032,14 +1032,14 @@ Telefon:            (5) ______
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Patient | المريض | Der Patient wartet im Wartezimmer. | المريض مستني في أوضة الانتظار.
-die Leine | سلسلة الكلب | Hunde bitte an der Leine führen. | لو سمحت امشي بالكلب بالسلسلة.
-vorbeikommen | يعدّي (ييجي زيارة قصيرة) | Kommen Sie bitte morgen vorbei. | لو سمحت عدّي علينا بكرة.
-nach Vereinbarung | بالاتفاق (الميعاد نتفق عليه) | Termine nur nach Vereinbarung. | المواعيد بالاتفاق بس.
-die Buchhandlung | محل الكتب | m: Die Buchhandlung ist neben der Post. | محل الكتب جنب البوستة.
-die Vertretung | البديل (دكتور مكان دكتور) | Dr. Lang ist die Vertretung. | دكتور لانج هو البديل.
-führen | يمشّي (يقود) | Hunde bitte an der Leine führen. | لو سمحت امشي بالكلب بالسلسلة.
-rund um die Uhr | ٢٤ ساعة | m: Die Apotheke ist rund um die Uhr offen. | الصيدلية فاتحة ٢٤ ساعة.
+der Patient | المريض | Der Patient wartet im Wartezimmer. | المريض ينتظر في غرفة الانتظار.
+die Leine | مِقوَد الكلب (السلسلة) | Hunde bitte an der Leine führen. | من فضلك امشِ بالكلب مربوطًا بالمِقوَد.
+vorbeikommen | يمرّ (يأتي في زيارة قصيرة) | Kommen Sie bitte morgen vorbei. | من فضلك مُرّ علينا غدًا.
+nach Vereinbarung | بالاتفاق (نتفق على الموعد) | Termine nur nach Vereinbarung. | المواعيد بالاتفاق فقط.
+die Buchhandlung | متجر الكتب | m: Die Buchhandlung ist neben der Post. | متجر الكتب بجانب مكتب البريد.
+die Vertretung | البديل (طبيب يحلّ محلّ طبيب) | Dr. Lang ist die Vertretung. | الدكتور لانج هو البديل.
+führen | يقود | Hunde bitte an der Leine führen. | من فضلك امشِ بالكلب مربوطًا بالمِقوَد.
+rund um die Uhr | على مدار ٢٤ ساعة | m: Die Apotheke ist rund um die Uhr offen. | الصيدلية مفتوحة على مدار ٢٤ ساعة.
 ~~~
 `,
           deep: {
@@ -1444,9 +1444,9 @@ Liebe Sara, (1) ___ Samstag habe ich Geburtstag. Ich mache (2) ___ Party. Kommst
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Reinigung | التنضيف (وكمان محل التنضيف الجاف) | Heute ist das Bad wegen Reinigung geschlossen. | حمام السباحة النهارده مقفول عشان التنضيف.
-die SMS | رسالة الموبايل | m: Ich schicke dir eine SMS. | هبعتلك رسالة.
-die Auswahl | الاختيارات | Der Laden hat eine große Auswahl. | المحل فيه اختيارات كتير.
+die Reinigung | التنظيف (وأيضًا محل التنظيف الجاف) | Heute ist das Bad wegen Reinigung geschlossen. | المسبح مغلق اليوم بسبب التنظيف.
+die SMS | الرسالة النصية (على الهاتف المحمول) | m: Ich schicke dir eine SMS. | سأرسل لك رسالة نصية.
+die Auswahl | الاختيارات، التشكيلة | Der Laden hat eine große Auswahl. | في المتجر تشكيلة كبيرة.
 ~~~
 `,
           deep: {
@@ -1894,12 +1894,12 @@ Hobby:           (10) ____________
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Besichtigung | معاينة الشقة | m: Die Besichtigung ist am Dienstag. | المعاينة يوم التلات.
-die Hütte | الكوخ | m: Ist es noch weit bis zur Hütte? | لسه فاضل كتير على الكوخ؟
-den Tisch decken | يحط السفرة | m: Die Kartoffeln sind fertig. Kannst du bitte den Tisch decken? | البطاطس استوت. ممكن تحطي السفرة؟
-ganz | خالص (أو كلّه) | Das Rezept ist ganz einfach. | الوصفة سهلة خالص.
-der Spaß | المتعة | m: Kochen macht mir Spaß. | الطبخ بيبسطني.
-herrlich | تحفة (رائع) | Das Wetter ist herrlich! | الجو تحفة!
+die Besichtigung | معاينة الشقة | m: Die Besichtigung ist am Dienstag. | المعاينة يوم الثلاثاء.
+die Hütte | الكوخ | m: Ist es noch weit bis zur Hütte? | هل ما زال الطريق إلى الكوخ طويلًا؟
+den Tisch decken | يُعدّ المائدة | m: Die Kartoffeln sind fertig. Kannst du bitte den Tisch decken? | البطاطس نضجت. هل يمكنكِ أن تُعدّي المائدة من فضلك؟
+ganz | تمامًا (أو كلّه) | Das Rezept ist ganz einfach. | الوصفة سهلة تمامًا.
+der Spaß | المتعة | m: Kochen macht mir Spaß. | الطبخ يُمتعني.
+herrlich | رائع | Das Wetter ist herrlich! | الطقس رائع!
 ~~~
 `,
           deep: {
@@ -2325,11 +2325,11 @@ Telefon:             (5) ____________
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Mailbox | البريد الصوتي في الموبايل | Ich spreche dir auf die Mailbox. | هسيبلك رسالة صوتية.
-der Kinderwagen | عربية الأطفال | Im Bus ist Platz für Kinderwagen. | في الأتوبيس فيه مكان لعربيات الأطفال.
-ideal | مثالي (مناسب جدًا) | m: Die Wohnung ist ideal für Studenten. | الشقة مناسبة جدًا للطلبة.
+die Mailbox | البريد الصوتي في الهاتف المحمول | Ich spreche dir auf die Mailbox. | سأترك لك رسالة صوتية.
+der Kinderwagen | عربة الأطفال | Im Bus ist Platz für Kinderwagen. | في الحافلة مكان لعربات الأطفال.
+ideal | مثالي (مناسب جدًا) | m: Die Wohnung ist ideal für Studenten. | الشقة مثالية للطلاب.
 die Nähe | القُرب: in der Nähe = قريب | Die Schule ist in der Nähe. | المدرسة قريبة.
-ärztlich | بتاع الدكاترة (طبّي) | Der ärztliche Notdienst hilft auch nachts. | طوارئ الدكاترة بتساعد بالليل كمان.
+ärztlich | طبّي (خاص بالأطباء) | Der ärztliche Notdienst hilft auch nachts. | خدمة الطوارئ الطبية تساعد ليلًا أيضًا.
 ~~~
 `,
           deep: {

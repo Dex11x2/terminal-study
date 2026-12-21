@@ -240,45 +240,45 @@ das Abendessen: Zum Abendessen esse ich Brot. || العشا: على العشا �
 ## الكلمات: أكل
 
 ~~~words أكل
-das Brot, die Brote | العيش (الرغيف) | Ich esse Brot mit Käse. | باكل عيش بالجبنة.
-das Brötchen, die Brötchen | عيش صغير (الفينو الألماني) | Zum Frühstück esse ich zwei Brötchen. | على الفطار باكل رغيفين فينو.
-die Butter | الزبدة | Ich esse Brot mit Butter. | باكل عيش بالزبدة.
-der Käse | الجبنة | Der Käse ist gut. | الجبنة حلوة.
-das Ei, die Eier | البيضة | Ich esse ein Ei. | باكل بيضة.
-das Fleisch | اللحمة | Ich esse nicht gern Fleisch. | مبحبش آكل لحمة.
-das Hähnchen, die Hähnchen | الفراخ | Ich esse gern Hähnchen mit Reis. | بحب آكل فراخ برز.
-der Fisch, die Fische | السمك | Isst du gern Fisch? | بتحب تاكل سمك؟
-der Reis | الرز | Wir essen oft Reis. | بناكل رز كتير.
-die Kartoffel, die Kartoffeln | البطاطس | Ich esse gern Kartoffeln. | بحب آكل بطاطس.
-das Gemüse | الخضار | Gemüse ist gesund. | الخضار مفيد للصحة.
-das Obst | الفاكهة | Ich esse viel Obst. | باكل فاكهة كتير.
-der Apfel, die Äpfel | التفاحة | Der Apfel ist rot. | التفاحة حمرا.
-die Banane, die Bananen | الموزة | Ich esse eine Banane. | باكل موزة.
-die Tomate, die Tomaten | الطماطماية | Ich brauche Tomaten. | محتاج طماطم.
-der Salat, die Salate | السلطة | Der Salat ist frisch. | السلطة فريش.
-die Suppe, die Suppen | الشوربة | Die Suppe ist heiß. | الشوربة سخنة.
-der Kuchen, die Kuchen | الكيكة | Der Kuchen ist sehr gut. | الكيكة حلوة جدًا.
+das Brot, die Brote | الخبز (الرغيف) | Ich esse Brot mit Käse. | آكل الخبز بالجبن.
+das Brötchen, die Brötchen | خبز صغير (رغيف صغير مستدير) | Zum Frühstück esse ich zwei Brötchen. | في الفطور آكل رغيفين صغيرين.
+die Butter | الزبدة | Ich esse Brot mit Butter. | آكل الخبز بالزبدة.
+der Käse | الجبن | Der Käse ist gut. | الجبن جيد.
+das Ei, die Eier | البيضة | Ich esse ein Ei. | آكل بيضة.
+das Fleisch | اللحم | Ich esse nicht gern Fleisch. | لا أحب أكل اللحم.
+das Hähnchen, die Hähnchen | الدجاج | Ich esse gern Hähnchen mit Reis. | أحب أكل الدجاج بالأرز.
+der Fisch, die Fische | السمك | Isst du gern Fisch? | هل تحب أكل السمك؟
+der Reis | الأرز | Wir essen oft Reis. | نأكل الأرز كثيرًا.
+die Kartoffel, die Kartoffeln | البطاطس | Ich esse gern Kartoffeln. | أحب أكل البطاطس.
+das Gemüse | الخضروات | Gemüse ist gesund. | الخضروات مفيدة للصحة.
+das Obst | الفاكهة | Ich esse viel Obst. | آكل الكثير من الفاكهة.
+der Apfel, die Äpfel | التفاحة | Der Apfel ist rot. | التفاحة حمراء.
+die Banane, die Bananen | الموزة | Ich esse eine Banane. | آكل موزة.
+die Tomate, die Tomaten | حبة الطماطم | Ich brauche Tomaten. | أحتاج إلى طماطم.
+der Salat, die Salate | السلطة | Der Salat ist frisch. | السلطة طازجة.
+die Suppe, die Suppen | الحساء | Die Suppe ist heiß. | الحساء ساخن.
+der Kuchen, die Kuchen | الكعكة | Der Kuchen ist sehr gut. | الكعكة لذيذة جدًا.
 ~~~
 
 ## الكلمات: شرب ووجبات
 
 ~~~words شرب ووجبات
-das Wasser | المية | Ich trinke viel Wasser. | بشرب مية كتير.
-der Kaffee | القهوة | Trinkst du Kaffee? | بتشرب قهوة؟
-der Tee | الشاي | Ich trinke lieber Tee. | بفضّل الشاي. (حرفيًا: بشرب الشاي أحسن)
-die Milch | اللبن | Ich trinke Kaffee mit Milch. | بشرب القهوة باللبن.
-der Saft, die Säfte | العصير | Am liebsten trinke ich Saft. | أكتر حاجة بحب أشربها العصير.
-das Bier | البيرة | Er trinkt kein Bier. | هو مبيشربش بيرة.
-der Wein | النبيت | Ich trinke keinen Wein. | مبشربش نبيت.
-das Getränk, die Getränke | المشروب | Was ist dein Lieblingsgetränk? | إيه مشروبك المفضل؟
-das Frühstück | الفطار | Das Frühstück ist um sieben Uhr. | الفطار الساعة سبعة.
-essen | ياكل (du isst، er isst) | Was isst du gern? | بتحب تاكل إيه؟
-trinken | يشرب | Ich trinke gern Tee. | بحب أشرب شاي.
-mögen | يحب (ich mag، du magst) | Magst du Fisch? | بتحب السمك؟
-gern | بحب (أعمل كذا) | Ich koche gern. | بحب أطبخ.
-lieber | أحسن، بحب أكتر | Ich trinke lieber Wasser. | بفضّل المية. (حرفيًا: بشرب مية أحسن)
-der Hunger | الجوع | Ich habe Hunger. | أنا جعان. (حرفيًا: عندي جوع)
-der Durst | العطش | Hast du auch Durst? | إنت عطشان كمان؟ (حرفيًا: عندك عطش كمان؟)
+das Wasser | الماء | Ich trinke viel Wasser. | أشرب الكثير من الماء.
+der Kaffee | القهوة | Trinkst du Kaffee? | هل تشرب القهوة؟
+der Tee | الشاي | Ich trinke lieber Tee. | أفضّل الشاي. (حرفيًا: أشرب الشاي أفضل)
+die Milch | الحليب | Ich trinke Kaffee mit Milch. | أشرب القهوة بالحليب.
+der Saft, die Säfte | العصير | Am liebsten trinke ich Saft. | أكثر ما أحب أن أشربه العصير.
+das Bier | البيرة | Er trinkt kein Bier. | هو لا يشرب البيرة.
+der Wein | النبيذ | Ich trinke keinen Wein. | لا أشرب النبيذ.
+das Getränk, die Getränke | المشروب | Was ist dein Lieblingsgetränk? | ما مشروبك المفضل؟
+das Frühstück | الفطور | Das Frühstück ist um sieben Uhr. | الفطور في الساعة السابعة.
+essen | يأكل (du isst، er isst) | Was isst du gern? | ماذا تحب أن تأكل؟
+trinken | يشرب | Ich trinke gern Tee. | أحب شرب الشاي.
+mögen | يحب (ich mag، du magst) | Magst du Fisch? | هل تحب السمك؟
+gern | بسرور، عن رغبة (يحب أن يفعل كذا) | Ich koche gern. | أحب الطبخ.
+lieber | أفضل، بتفضيل أكبر | Ich trinke lieber Wasser. | أفضّل الماء. (حرفيًا: أشرب الماء أفضل)
+der Hunger | الجوع | Ich habe Hunger. | أنا جائعة. (حرفيًا: لديّ جوع)
+der Durst | العطش | Hast du auch Durst? | هل أنت عطشان أيضًا؟ (حرفيًا: هل لديك عطش أيضًا؟)
 ~~~
 
 ## كلمات زيادة: أكل وطعم
@@ -286,10 +286,10 @@ der Durst | العطش | Hast du auch Durst? | إنت عطشان كمان؟ (ح�
 [[riechen]] بتستخدمها للحاجة اللي ريحتها: [[Das riecht gut!]] = ريحته حلوة. و [[bitter]] = مر.
 
 ~~~words أكل وطعم
-die Birne, die Birnen | الكمترى | m: Ich esse gern Birnen. | بحب آكل كمترى.
-der Schinken, die Schinken | لحم مدخّن (جامبون) | m: Ich esse keinen Schinken. | مباكلش جامبون.
-bitter | مر | Der Kaffee ist bitter. | القهوة مُرّة.
-riechen | يشم، ريحته | Das riecht gut! | ريحته حلوة!
+die Birne, die Birnen | الكمثرى | m: Ich esse gern Birnen. | أحب أكل الكمثرى.
+der Schinken, die Schinken | لحم مدخّن (غالبًا من لحم الخنزير) | m: Ich esse keinen Schinken. | لا آكل اللحم المدخّن.
+bitter | مُرّ | Der Kaffee ist bitter. | القهوة مُرّة.
+riechen | يشمّ، تكون رائحته | Das riecht gut! | رائحته طيبة!
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -298,10 +298,10 @@ riechen | يشم، ريحته | Das riecht gut! | ريحته حلوة!
 
 ~~~words من جمل الدرس
 das Lieblingsessen | الأكلة المفضلة | m: Mein Lieblingsessen ist Koschari. | أكلتي المفضلة الكشري.
-frisch | طازة (فريش) | Der Salat ist frisch. | السلطة فريش.
-die Schokolade | الشوكولاتة | m: Sie mag Schokolade. | هي بتحب الشوكولاتة.
-die Nudeln | المكرونة | m: Das ist Reis mit Nudeln und Linsen. | ده رز بمكرونة وعدس.
-die Linsen | العدس | m: Die Linsensuppe ist sehr gut. | شوربة العدس حلوة جدًا.
+frisch | طازج | Der Salat ist frisch. | السلطة طازجة.
+die Schokolade | الشوكولاتة | m: Sie mag Schokolade. | هي تحب الشوكولاتة.
+die Nudeln | المعكرونة | m: Das ist Reis mit Nudeln und Linsen. | هذا أرز بالمعكرونة والعدس.
+die Linsen | العدس | m: Die Linsensuppe ist sehr gut. | حساء العدس لذيذ جدًا.
 ~~~
 
 [[Ich habe Hunger]] = أنا جعان (حرفيًا «عندي جوع»)، زي [[Ich habe Zeit]]. ومتقولش [[Ich bin hungrig]] في الأول: صح، بس أقل استخدام في الكلام.
@@ -546,18 +546,18 @@ Ich komme nicht ohne dich! || مش هاجي من غيرك!
 ## الكلمات
 
 ~~~words في المخبز والكافيه
-die Bäckerei, die Bäckereien | المخبز | Die Bäckerei öffnet um sechs. | المخبز بيفتح الساعة ستة.
-das Café, die Cafés | الكافيه | Wir gehen ins Café. | رايحين الكافيه.
-möchten | عايز (ich möchte، du möchtest) | Ich möchte einen Tee. | عايز شاي لو سمحت. (möchte: «عايز» بأدب)
-nehmen | ياخد (du nimmst، er nimmt) | Ich nehme ein Brötchen. | هاخد رغيف فينو.
-das Glas, die Gläser | الكوباية (الإزاز) | Ein Glas Wasser, bitte. | كوباية مية لو سمحت.
-die Flasche, die Flaschen | الإزازة | Eine Flasche Wasser, bitte. | إزازة مية لو سمحت.
-das Stück, die Stücke | الحتة | Ein Stück Kuchen, bitte. | حتة كيكة لو سمحت.
-noch | كمان، لسه | Noch einen Kaffee, bitte. | قهوة كمان واحدة لو سمحت.
-etwas | حاجة | Sonst noch etwas? | عايز حاجة تانية؟
-alles | كل حاجة | Das ist alles. | بس كده. (حرفيًا: ده كل حاجة)
-kaufen | يشتري | Ich kaufe Brot. | بشتري عيش.
-brauchen | يحتاج | Ich brauche einen Kuli. | محتاج قلم.
+die Bäckerei, die Bäckereien | المخبز | Die Bäckerei öffnet um sechs. | يفتح المخبز في الساعة السادسة.
+das Café, die Cafés | المقهى | Wir gehen ins Café. | نذهب إلى المقهى.
+möchten | يريد، يودّ (ich möchte، du möchtest) | Ich möchte einen Tee. | أريد شايًا من فضلك. (möchte: «أريد» بأسلوب مهذب)
+nehmen | يأخذ (du nimmst، er nimmt) | Ich nehme ein Brötchen. | سآخذ رغيفًا صغيرًا.
+das Glas, die Gläser | الكوب (الزجاجي) | Ein Glas Wasser, bitte. | كوب ماء من فضلك.
+die Flasche, die Flaschen | الزجاجة | Eine Flasche Wasser, bitte. | زجاجة ماء من فضلك.
+das Stück, die Stücke | القطعة | Ein Stück Kuchen, bitte. | قطعة كعك من فضلك.
+noch | أيضًا، ما زال | Noch einen Kaffee, bitte. | قهوة أخرى من فضلك.
+etwas | شيء | Sonst noch etwas? | هل تريد شيئًا آخر؟
+alles | كل شيء | Das ist alles. | هذا كل شيء.
+kaufen | يشتري | Ich kaufe Brot. | أشتري الخبز.
+brauchen | يحتاج | Ich brauche einen Kuli. | أحتاج إلى قلم.
 ~~~
 
 ## كلمات زيادة: في الكافيه
@@ -565,8 +565,8 @@ brauchen | يحتاج | Ich brauche einen Kuli. | محتاج قلم.
 [[anbieten]] فعل بينفصل: [[Darf ich Ihnen etwas anbieten?]] = أقدّم لحضرتك حاجة؟ و [[Pommes frites]] جمع دايمًا، وفي الكلام بيقولوا [[Pommes]] بس.
 
 ~~~words في الكافيه
-anbieten | يعرض، يقدّم | Darf ich Ihnen einen Kaffee anbieten? | تحب أعملّك قهوة؟ (حرفيًا: ممكن أقدّم لحضرتك قهوة؟)
-die Pommes frites | بطاطس محمّرة (جمع) | m: Einmal Pommes frites, bitte. | واحد بطاطس محمّرة لو سمحت.
+anbieten | يعرض، يقدّم | Darf ich Ihnen einen Kaffee anbieten? | هل يمكنني أن أقدّم لحضرتك قهوة؟
+die Pommes frites | بطاطس مقلية (جمع) | m: Einmal Pommes frites, bitte. | طبق بطاطس مقلية من فضلك.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -575,9 +575,9 @@ die Pommes frites | بطاطس محمّرة (جمع) | m: Einmal Pommes frites, 
 
 ~~~words من جمل الدرس
 die Pizza | البيتزا | m: Wir haben Pizza gegessen. | أكلنا بيتزا.
-der Zucker | السكر | m: Einen Tee ohne Zucker, bitte. | شاي من غير سكر لو سمحت.
-die Brezel | البريتزل (عيش ملفوف على شكل عقدة) | m: Ich hätte gern eine Brezel. | ممكن بريتزل؟
-die Pommes | البطاطس المحمّرة | Einmal Pommes, bitte. | واحد بطاطس محمّرة لو سمحت.
+der Zucker | السكر | m: Einen Tee ohne Zucker, bitte. | شاي بدون سكر من فضلك.
+die Brezel | البريتزل (خبز ملفوف على شكل عقدة) | m: Ich hätte gern eine Brezel. | أودّ قطعة بريتزل من فضلك.
+die Pommes | البطاطس المقلية | Einmal Pommes, bitte. | طبق بطاطس مقلية من فضلك.
 ~~~
 
 ## مقارنة بالعربي
@@ -883,36 +883,36 @@ Zutaten: 1 Kilo Kartoffeln, 1 Zwiebel, 2 Gurken, 4 Esslöffel Öl, 2 Esslöffel 
 - [[der Esslöffel]] (معلقة أكل) = [[EL]] في الوصفات، و [[der Teelöffel]] (معلقة شاي) = [[TL]]. و [[eine Prise Salz]] = رشة ملح.
 
 ~~~words الوصفة
-das Rezept, die Rezepte | الوصفة | Das Rezept ist ganz einfach. | الوصفة سهلة خالص.
-die Zutat, die Zutaten | المكوّن | m: Wir brauchen nur fünf Zutaten. | محتاجين خمس مكوّنات بس.
-kochen | يطبخ، يسلق | Die Kartoffeln kochen zwanzig Minuten. | البطاطس بتتسلق عشرين دقيقة.
-schneiden | يقطّع | m: Ich schneide die Zwiebel. | بقطّع البصلة.
-schälen | يقشّر | Die Kartoffeln schälen. | قشّر البطاطس. (في الوصفات الفعل بيجي في الآخر)
+das Rezept, die Rezepte | الوصفة | Das Rezept ist ganz einfach. | الوصفة بسيطة جدًا.
+die Zutat, die Zutaten | المكوّن | m: Wir brauchen nur fünf Zutaten. | نحتاج إلى خمسة مكونات فقط.
+kochen | يطبخ، يسلق | Die Kartoffeln kochen zwanzig Minuten. | تُسلق البطاطس عشرين دقيقة.
+schneiden | يقطّع | m: Ich schneide die Zwiebel. | أقطّع البصلة.
+schälen | يقشّر | Die Kartoffeln schälen. | قشّر البطاطس. (في الوصفات يأتي الفعل في آخر الجملة)
 mischen | يخلط | m: Öl und Essig mischen. | اخلط الزيت والخل.
-die Zwiebel, die Zwiebeln | البصلة | Ich brauche eine Zwiebel. | محتاج بصلة.
-der Esslöffel, die Esslöffel | المعلقة الكبيرة | m: Zwei Esslöffel Öl, bitte. | معلقتين كبار زيت لو سمحت.
-die Schüssel, die Schüsseln | الطبق العميق، البولة | Alles in eine Schüssel geben. | حط كل حاجة في بولة.
+die Zwiebel, die Zwiebeln | البصلة | Ich brauche eine Zwiebel. | أحتاج إلى بصلة.
+der Esslöffel, die Esslöffel | ملعقة الطعام (الملعقة الكبيرة) | m: Zwei Esslöffel Öl, bitte. | ملعقتان كبيرتان من الزيت من فضلك.
+die Schüssel, die Schüsseln | الوعاء العميق | Alles in eine Schüssel geben. | ضع كل شيء في وعاء.
 ~~~
 
 ## الكلمات
 
 ~~~words في السوبرماركت
-der Supermarkt, die Supermärkte | السوبرماركت | Ich gehe in den Supermarkt. | رايح السوبرماركت.
-das Geschäft, die Geschäfte | المحل | Das Geschäft ist geschlossen. | المحل مقفول.
-der Laden, die Läden | المحل الصغير | Der Laden ist klein. | المحل صغير.
-der Kiosk, die Kioske | الكشك | Am Kiosk gibt es Zeitungen. | في الكشك فيه جرايد.
-die Lebensmittel | المواد الغذائية | Lebensmittel kaufe ich im Supermarkt. | المواد الغذائية بشتريها من السوبرماركت.
-finden | يلاقي | Ich finde den Reis nicht. | مش لاقي الرز.
-suchen | يدوّر على | Ich suche die Milch. | بدوّر على اللبن.
-kein | مفيش، مش (مع الاسم) | Ich habe keine Zeit. | معنديش وقت.
-nicht | مش (مع الفعل والصفة) | Ich koche nicht. | مبطبخش.
-mehr | تاني، أكتر | Wir haben keinen Reis mehr. | الرز خلص عندنا. (keinen … mehr: «مبقاش فيه»)
-es gibt | فيه | Es gibt heute Fisch. | النهارده فيه سمك.
-das Öl | الزيت | Wir brauchen Öl. | محتاجين زيت.
-das Salz | الملح | Ich brauche Salz und Öl. | محتاج ملح وزيت.
-der Kühlschrank, die Kühlschränke | التلاجة | Die Milch ist im Kühlschrank. | اللبن في التلاجة.
-links | شمال | Der Reis ist links. | الرز على الشمال.
-rechts | يمين | Die Eier sind rechts. | البيض على اليمين.
+der Supermarkt, die Supermärkte | السوبرماركت | Ich gehe in den Supermarkt. | أذهب إلى السوبرماركت.
+das Geschäft, die Geschäfte | المتجر | Das Geschäft ist geschlossen. | المتجر مغلق.
+der Laden, die Läden | المتجر الصغير، الدكان | Der Laden ist klein. | الدكان صغير.
+der Kiosk, die Kioske | الكشك | Am Kiosk gibt es Zeitungen. | في الكشك توجد جرائد.
+die Lebensmittel | المواد الغذائية | Lebensmittel kaufe ich im Supermarkt. | أشتري المواد الغذائية من السوبرماركت.
+finden | يجد | Ich finde den Reis nicht. | لا أجد الأرز.
+suchen | يبحث عن | Ich suche die Milch. | أبحث عن الحليب.
+kein | لا، ليس (مع الاسم) | Ich habe keine Zeit. | ليس لديّ وقت.
+nicht | لا، ليس (مع الفعل والصفة) | Ich koche nicht. | لا أطبخ.
+mehr | بعد الآن، أكثر | Wir haben keinen Reis mehr. | نفد الأرز عندنا. (keinen … mehr: «لم يعد هناك»)
+es gibt | يوجد | Es gibt heute Fisch. | اليوم يوجد سمك.
+das Öl | الزيت | Wir brauchen Öl. | نحتاج إلى زيت.
+das Salz | الملح | Ich brauche Salz und Öl. | أحتاج إلى ملح وزيت.
+der Kühlschrank, die Kühlschränke | الثلاجة | Die Milch ist im Kühlschrank. | الحليب في الثلاجة.
+links | يسار، على اليسار | Der Reis ist links. | الأرز على اليسار.
+rechts | يمين، على اليمين | Die Eier sind rechts. | البيض على اليمين.
 ~~~
 
 ## كلمات زيادة: السوق والكمية والربط
@@ -920,22 +920,22 @@ rechts | يمين | Die Eier sind rechts. | البيض على اليمين.
 في الشراء بتقول [[ein bisschen Käse]] (شوية جبنة، من غير أداة)، و [[viel]] (كتير) قصاد [[wenig]] (قليل). و [[jeder]] بتتغيّر حسب الاسم اللي بعدها ([[jeden Tag]] في الوقت، [[jede Woche]]). و [[einfach]] معناها «سهل» وكمان «رايح بس» في تذكرة القطر.
 
 ~~~words السوق والكمية والربط
-verkaufen | يبيع | Der Markt verkauft frisches Obst. | السوق بيبيع فاكهة فريش.
-viel | كتير | Wir brauchen viel Wasser. | محتاجين مية كتير.
-wenig | قليل | Ich habe wenig Zeit. | معايا وقت قليل.
-bisschen | شوية | Ich möchte ein bisschen Käse. | عايز شوية جبنة.
-sehr | جدًا | Das Essen ist sehr gut. | الأكل حلو جدًا.
-voll | مليان | Der Supermarkt ist voll. | السوبرماركت زحمة. (حرفيًا: مليان)
-nur | بس، فقط | Ich brauche nur ein Kilo. | محتاج كيلو واحد بس.
-auch | كمان، برضه | Ich nehme auch ein Brot. | هاخد رغيف كمان.
-oder | أو، ولا | Kaffee oder Tee? | قهوة ولا شاي؟
-aber | بس، لكن | Der Fisch ist gut, aber teuer. | السمك حلو، بس غالي.
-so | كده، أوي | Das ist so lecker! | ده طعمه حلو أوي!
-sonst | وإلا، حاجة تانية | Sonst noch etwas? | عايز حاجة تانية؟
-vielleicht | يمكن، ربما | Vielleicht kaufe ich auch Fisch. | يمكن أشتري سمك كمان.
-jeder, jede, jedes | كل (واحد) | Jeden Tag trinke ich Kaffee. | كل يوم بشرب قهوة.
-einfach | بسيط، سهل، رايح بس | Das Rezept ist sehr einfach. | الوصفة سهلة جدًا.
-verschieden | مختلف | Wir haben verschiedene Farben. | عندنا ألوان مختلفة.
+verkaufen | يبيع | Der Markt verkauft frisches Obst. | يبيع السوق فاكهة طازجة.
+viel | كثير | Wir brauchen viel Wasser. | نحتاج إلى الكثير من الماء.
+wenig | قليل | Ich habe wenig Zeit. | لديّ وقت قليل.
+bisschen | قليل، قليلًا | Ich möchte ein bisschen Käse. | أريد قليلًا من الجبن.
+sehr | جدًا | Das Essen ist sehr gut. | الطعام لذيذ جدًا.
+voll | ممتلئ | Der Supermarkt ist voll. | السوبرماركت مزدحم. (حرفيًا: ممتلئ)
+nur | فقط | Ich brauche nur ein Kilo. | أحتاج إلى كيلو واحد فقط.
+auch | أيضًا | Ich nehme auch ein Brot. | سآخذ رغيف خبز أيضًا.
+oder | أو، أم | Kaffee oder Tee? | قهوة أم شاي؟
+aber | لكن | Der Fisch ist gut, aber teuer. | السمك جيد، لكنه غالٍ.
+so | هكذا، جدًا | Das ist so lecker! | هذا لذيذ جدًا!
+sonst | وإلا، شيء آخر | Sonst noch etwas? | هل تريد شيئًا آخر؟
+vielleicht | ربما | Vielleicht kaufe ich auch Fisch. | ربما أشتري سمكًا أيضًا.
+jeder, jede, jedes | كل (واحد) | Jeden Tag trinke ich Kaffee. | أشرب القهوة كل يوم.
+einfach | بسيط، سهل، ذهاب فقط (للتذكرة) | Das Rezept ist sehr einfach. | الوصفة بسيطة جدًا.
+verschieden | مختلف | Wir haben verschiedene Farben. | لدينا ألوان مختلفة.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -943,11 +943,11 @@ verschieden | مختلف | Wir haben verschiedene Farben. | عندنا ألوا�
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Markt | السوق | Der Markt verkauft frisches Obst. | السوق بيبيع فاكهة فريش.
+der Markt | السوق | Der Markt verkauft frisches Obst. | يبيع السوق فاكهة طازجة.
 der Essig | الخل | m: Öl und Essig mischen. | اخلط الزيت والخل.
-die Gurke | الخيار | Die Gurken sind heute billig. | الخيار رخيص النهارده.
-der Pfeffer | الفلفل الأسود | m: Salz und Pfeffer, bitte. | ملح وفلفل لو سمحت.
-die Scheibe | الشريحة | m: Zwei Scheiben Käse, bitte. | شريحتين جبنة لو سمحت.
+die Gurke | الخيار | Die Gurken sind heute billig. | الخيار رخيص اليوم.
+der Pfeffer | الفلفل الأسود | m: Salz und Pfeffer, bitte. | ملح وفلفل من فضلك.
+die Scheibe | الشريحة | m: Zwei Scheiben Käse, bitte. | شريحتان من الجبن من فضلك.
 ~~~
 
 ## مقارنة بالعربي
@@ -1264,26 +1264,26 @@ f: Der Fernseher kostet neunhundertneunundneunzig Euro. => 999
 ## الكلمات
 
 ~~~words أسعار وكميات ودفع
-kosten | يتكلف، سعره | Was kostet das? | ده بكام؟
-der Preis, die Preise | السعر | Der Preis ist gut. | السعر كويس.
-teuer | غالي | Das ist zu teuer. | ده غالي أوي.
+kosten | يكلّف، سعره | Was kostet das? | بكم هذا؟
+der Preis, die Preise | السعر | Der Preis ist gut. | السعر جيد.
+teuer | غالٍ | Das ist zu teuer. | هذا غالٍ جدًا.
 billig | رخيص | Die Bananen sind billig. | الموز رخيص.
-das Angebot, die Angebote | العرض | Die Äpfel sind im Angebot. | التفاح عليه عرض.
-der Rabatt, die Rabatte | الخصم | Gibt es da einen Rabatt? | فيه خصم عليه؟
-das Loch, die Löcher | الخرم | Der Pullover hat ein Loch. | البلوفر فيه خرم.
-reduziert | مخفّض (السعر) | Die Jacke ist reduziert. | الجاكت عليه تخفيض.
-das Geld | الفلوس | Ich habe kein Geld mehr. | مبقاش معايا فلوس.
-bar | كاش | Ich zahle bar. | هدفع كاش.
-die Karte, die Karten | الكارت | Kann ich mit Karte zahlen? | ينفع أدفع بالكارت؟
-die Kasse, die Kassen | الكاشير | Bitte zahlen Sie an der Kasse. | لو سمحت ادفع عند الكاشير.
-zahlen | يدفع | Wir zahlen zusammen. | هندفع مع بعض.
-bezahlen | يدفع (حاجة معيّنة) | Ich bezahle den Kaffee. | أنا هدفع القهوة. (bezahlen + الحاجة اللي بتدفع تمنها)
-halb | نص | Ich nehme ein halbes Kilo. | هاخد نص كيلو.
-die Kleidung | اللبس | Die Kleidung ist hier billig. | اللبس هنا رخيص.
-die Jacke, die Jacken | الجاكت | Die Jacke ist schwarz. | الجاكت إسود.
-der Schuh, die Schuhe | الجزمة (الفردة) | Die Schuhe sind neu. | الجزمة جديدة.
-die Größe, die Größen | المقاس | Welche Größe haben Sie? | حضرتك مقاسك كام؟ (حرفيًا: أنهي مقاس عند حضرتك؟)
-die Farbe, die Farben | اللون | Welche Farbe möchten Sie? | حضرتك عايز أنهي لون؟
+das Angebot, die Angebote | العرض | Die Äpfel sind im Angebot. | التفاح ضمن العروض.
+der Rabatt, die Rabatte | الخصم | Gibt es da einen Rabatt? | هل يوجد عليه خصم؟
+das Loch, die Löcher | الثقب | Der Pullover hat ein Loch. | في السترة الصوفية ثقب.
+reduziert | مخفَّض (السعر) | Die Jacke ist reduziert. | سعر السترة مخفَّض.
+das Geld | المال، النقود | Ich habe kein Geld mehr. | لم يعد معي مال.
+bar | نقدًا | Ich zahle bar. | سأدفع نقدًا.
+die Karte, die Karten | البطاقة | Kann ich mit Karte zahlen? | هل يمكنني الدفع بالبطاقة؟
+die Kasse, die Kassen | الخزينة (مكان الدفع) | Bitte zahlen Sie an der Kasse. | من فضلك ادفع عند الخزينة.
+zahlen | يدفع | Wir zahlen zusammen. | سندفع معًا.
+bezahlen | يدفع (ثمن شيء معيّن) | Ich bezahle den Kaffee. | سأدفع أنا ثمن القهوة. (bezahlen + الشيء الذي تدفع ثمنه)
+halb | نصف | Ich nehme ein halbes Kilo. | سآخذ نصف كيلو.
+die Kleidung | الملابس | Die Kleidung ist hier billig. | الملابس هنا رخيصة.
+die Jacke, die Jacken | السترة | Die Jacke ist schwarz. | السترة سوداء.
+der Schuh, die Schuhe | الحذاء (الفردة) | Die Schuhe sind neu. | الحذاء جديد.
+die Größe, die Größen | المقاس | Welche Größe haben Sie? | ما مقاس حضرتك؟ (حرفيًا: أي مقاس لدى حضرتك؟)
+die Farbe, die Farben | اللون | Welche Farbe möchten Sie? | أي لون تريد حضرتك؟
 ~~~
 
 ## كلمات زيادة: لبس ووزن
@@ -1291,7 +1291,7 @@ die Farbe, die Farben | اللون | Welche Farbe möchten Sie? | حضرتك ع�
 [[sich anziehen]] = يلبس هدومه، و [[etwas anziehen]] = يلبس حاجة: [[Ich ziehe eine Jacke an]]. والفعل بينفصل زي [[aufstehen]].
 
 ~~~words لبس ووزن
-(sich) anziehen | يلبس | Ich ziehe eine Jacke an. | هلبس جاكت.
+(sich) anziehen | يلبس، يرتدي | Ich ziehe eine Jacke an. | أرتدي سترة.
 das Gewicht | الوزن | Das Gewicht ist zwei Kilo. | الوزن ٢ كيلو.
 ~~~
 
@@ -1300,12 +1300,12 @@ das Gewicht | الوزن | Das Gewicht ist zwei Kilo. | الوزن ٢ كيلو.
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Liter | اللتر | m: Ein Liter Milch kostet ein Euro neunzehn. | لتر اللبن بـ ١٫١٩ يورو.
-der Pullover | البلوفر | Der Pullover hat ein Loch. | البلوفر فيه خرم.
-das Gramm | الجرام | Dann hätte ich gern ein Kilo. Und zweihundert Gramm Käse. | طب عايزة كيلو. و ٢٠٠ جرام جبنة.
-das Viertelkilo | ربع كيلو | Ein Viertelkilo Käse, bitte. | ربع كيلو جبنة لو سمحت.
-anderthalb | واحد ونص | m: Ich brauche anderthalb Kilo Kartoffeln. | محتاج كيلو ونص بطاطس.
-der Kassenbon | الفاتورة (بون الكاشير) | Möchten Sie den Kassenbon? | عايز الفاتورة؟
+der Liter | اللتر | m: Ein Liter Milch kostet ein Euro neunzehn. | لتر الحليب بـ ١٫١٩ يورو.
+der Pullover | السترة الصوفية | Der Pullover hat ein Loch. | في السترة الصوفية ثقب.
+das Gramm | الجرام | Dann hätte ich gern ein Kilo. Und zweihundert Gramm Käse. | إذن أريد كيلو. و ٢٠٠ جرام من الجبن.
+das Viertelkilo | ربع كيلو | Ein Viertelkilo Käse, bitte. | ربع كيلو جبن من فضلك.
+anderthalb | واحد ونصف | m: Ich brauche anderthalb Kilo Kartoffeln. | أحتاج إلى كيلو ونصف من البطاطس.
+der Kassenbon | إيصال الدفع (الفاتورة) | Möchten Sie den Kassenbon? | هل تريد حضرتك الإيصال؟
 ~~~
 
 ## مقارنة بالعربي
@@ -1533,23 +1533,23 @@ Am Abend essen wir zu Abend. || بالليل بنتعشى.
 
 ~~~words في المطعم
 das Restaurant, die Restaurants | المطعم | Das Restaurant ist neu. | المطعم جديد.
-die Speisekarte, die Speisekarten | المنيو | Die Speisekarte, bitte. | المنيو لو سمحت.
-der Tisch, die Tische | الترابيزة | Ein Tisch für zwei, bitte. | ترابيزة لاتنين لو سمحت.
-frei | فاضي | Ist hier noch frei? | المكان ده فاضي؟
-der Platz, die Plätze | المكان، الكرسي | Hier ist ein Platz frei. | فيه كرسي فاضي هنا.
-bestellen | يطلب (أوردر) | Wir möchten bestellen. | عايزين نطلب.
-empfehlen | ينصح بـ | Was können Sie empfehlen? | حضرتك تنصحنا بإيه؟
-schmecken | طعمه | Das schmeckt sehr gut. | طعمه حلو جدًا.
-lecker | جميل الطعم | Der Kuchen ist lecker. | الكيكة طعمها حلو.
-der Appetit | الشهية | Guten Appetit! | بالهنا والشفا! (بتتقال قبل الأكل)
-die Rechnung, die Rechnungen | الحساب، الفاتورة | Die Rechnung, bitte! | الحساب لو سمحت!
-zusammen | مع بعض | Zahlen Sie zusammen? | هتدفعوا مع بعض؟ (سؤال الجرسون)
-getrennt | كل واحد لوحده | Wir zahlen bitte getrennt. | هندفع كل واحد لوحده لو سمحت.
-das Mittagessen | الغدا | Das Mittagessen ist um zwölf. | الغدا الساعة اتناشر.
-das Abendessen | العشا | Zum Abendessen gibt es Fisch. | على العشا فيه سمك.
-kochen | يطبخ | Ich koche gern. | بحب أطبخ.
-heiß | سخن | Der Tee ist heiß. | الشاي سخن.
-kalt | بارد | Das Wasser ist kalt. | المية ساقعة.
+die Speisekarte, die Speisekarten | قائمة الطعام | Die Speisekarte, bitte. | قائمة الطعام من فضلك.
+der Tisch, die Tische | الطاولة | Ein Tisch für zwei, bitte. | طاولة لشخصين من فضلك.
+frei | فارغ، شاغر | Ist hier noch frei? | هل هذا المكان شاغر؟
+der Platz, die Plätze | المكان، المقعد | Hier ist ein Platz frei. | يوجد مقعد شاغر هنا.
+bestellen | يطلب (طعامًا مثلًا) | Wir möchten bestellen. | نريد أن نطلب.
+empfehlen | ينصح بـ | Was können Sie empfehlen? | بماذا تنصحنا حضرتك؟
+schmecken | يكون طعمه | Das schmeckt sehr gut. | طعمه لذيذ جدًا.
+lecker | لذيذ | Der Kuchen ist lecker. | الكعكة لذيذة.
+der Appetit | الشهية | Guten Appetit! | بالهناء والشفاء! (تُقال قبل الأكل)
+die Rechnung, die Rechnungen | الحساب، الفاتورة | Die Rechnung, bitte! | الحساب من فضلك!
+zusammen | معًا | Zahlen Sie zusammen? | هل ستدفعون معًا؟ (سؤال النادل)
+getrennt | كل واحد على حدة | Wir zahlen bitte getrennt. | سندفع كل واحد على حدة من فضلك.
+das Mittagessen | الغداء | Das Mittagessen ist um zwölf. | الغداء في الساعة الثانية عشرة.
+das Abendessen | العشاء | Zum Abendessen gibt es Fisch. | في العشاء يوجد سمك.
+kochen | يطبخ | Ich koche gern. | أحب الطبخ.
+heiß | ساخن | Der Tee ist heiß. | الشاي ساخن.
+kalt | بارد | Das Wasser ist kalt. | الماء بارد.
 ~~~
 
 ## كلمات زيادة: رأيك في المكان
@@ -1557,7 +1557,7 @@ kalt | بارد | Das Wasser ist kalt. | المية ساقعة.
 [[zufrieden mit]] + Dativ = راضي عن: [[Sind Sie mit dem Essen zufrieden?]]
 
 ~~~words رأيك في المكان
-zufrieden | راضي | Sind Sie mit dem Essen zufrieden? | حضرتك عاجبك الأكل؟ (حرفيًا: حضرتك راضي عن الأكل؟)
+zufrieden | راضٍ | Sind Sie mit dem Essen zufrieden? | هل أعجب حضرتك الطعام؟ (حرفيًا: هل حضرتك راضٍ عن الطعام؟)
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -1565,9 +1565,9 @@ zufrieden | راضي | Sind Sie mit dem Essen zufrieden? | حضرتك عاجبك
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Kellner | الجرسون | m: Der Kellner war unfreundlich. | الجرسون كان رخم.
-die Cola | الكولا | Eine Cola, bitte. | كولا لو سمحت.
-der Mittag | الضهر | m: Um zwölf Uhr essen wir zu Mittag. | الساعة اتناشر بنتغدى.
+der Kellner | النادل | m: Der Kellner war unfreundlich. | كان النادل غير لطيف.
+die Cola | الكولا | Eine Cola, bitte. | كولا من فضلك.
+der Mittag | الظهر | m: Um zwölf Uhr essen wir zu Mittag. | في الساعة الثانية عشرة نتناول الغداء.
 ~~~
 
 ## مقارنة بالعربي

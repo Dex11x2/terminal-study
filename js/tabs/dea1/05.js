@@ -269,32 +269,32 @@ Bis zum Bahnhof sind es zwei Kilometer. || لحد المحطة ٢ كيلو.
 - وفي إعلان الشقة هتشوف [[70 m²]] أو [[70 qm]]، والاتنين = [[Quadratmeter]].
 
 ~~~words المقاسات
-der Meter, die Meter | المتر | m: Das Zimmer ist vier Meter lang. | الأوضة طولها ٤ متر.
-der Zentimeter, die Zentimeter | السنتيمتر | Das Bett ist neunzig Zentimeter breit. | السرير عرضه ٩٠ سنتي.
-der Kilometer, die Kilometer | الكيلومتر | m: Der Bahnhof ist zwei Kilometer weit. | المحطة على بعد ٢ كيلو.
-der Quadratmeter, die Quadratmeter | المتر المربع | Die Wohnung hat siebzig Quadratmeter. | الشقة مساحتها ٧٠ متر. (حرفيًا: الشقة عندها ٧٠ متر مربع)
-lang | طويل، طوله | m: Der Tisch ist zwei Meter lang. | الترابيزة طولها ٢ متر.
-breit | عريض، عرضه | Das Fenster ist ein Meter breit. | الشباك عرضه متر.
+der Meter, die Meter | المتر | m: Das Zimmer ist vier Meter lang. | الغرفة طولها ٤ أمتار.
+der Zentimeter, die Zentimeter | السنتيمتر | Das Bett ist neunzig Zentimeter breit. | عرض السرير ٩٠ سنتيمترًا.
+der Kilometer, die Kilometer | الكيلومتر | m: Der Bahnhof ist zwei Kilometer weit. | المحطة على بُعد ٢ كيلومتر.
+der Quadratmeter, die Quadratmeter | المتر المربع | Die Wohnung hat siebzig Quadratmeter. | مساحة الشقة ٧٠ مترًا. (حرفيًا: الشقة لديها ٧٠ مترًا مربعًا)
+lang | طويل، بطول | m: Der Tisch ist zwei Meter lang. | طول الطاولة ٢ متر.
+breit | عريض، بعرض | Das Fenster ist ein Meter breit. | عرض النافذة متر واحد.
 ~~~
 
 ## الكلمات: البيت والأوض
 
 ~~~words البيت والأوض
 die Wohnung, die Wohnungen | الشقة | Meine Wohnung ist klein. | شقتي صغيرة.
-das Haus, die Häuser | البيت | Das Haus hat vier Stockwerke. | البيت ٤ أدوار.
-das Zimmer, die Zimmer | الأوضة | Die Wohnung hat drei Zimmer. | الشقة فيها ٣ أوض. (حرفيًا: الشقة عندها)
-das Wohnzimmer, die Wohnzimmer | الصالة، أوضة القعدة | Das Wohnzimmer ist groß. | الصالة كبيرة.
-das Schlafzimmer, die Schlafzimmer | أوضة النوم | Das Schlafzimmer ist ruhig. | أوضة النوم هادية.
+das Haus, die Häuser | البيت، المنزل | Das Haus hat vier Stockwerke. | يتكوّن البيت من ٤ طوابق.
+das Zimmer, die Zimmer | الغرفة | Die Wohnung hat drei Zimmer. | في الشقة ٣ غرف. (حرفيًا: الشقة لديها)
+das Wohnzimmer, die Wohnzimmer | غرفة المعيشة | Das Wohnzimmer ist groß. | غرفة المعيشة كبيرة.
+das Schlafzimmer, die Schlafzimmer | غرفة النوم | Das Schlafzimmer ist ruhig. | غرفة النوم هادئة.
 die Küche, die Küchen | المطبخ | Die Küche ist neu. | المطبخ جديد.
 das Bad, die Bäder | الحمّام | Das Bad ist klein. | الحمّام صغير.
-die Toilette, die Toiletten | التواليت | Wo ist die Toilette? | التواليت فين؟
-die Dusche, die Duschen | الدُش | Das Bad hat eine Dusche. | الحمّام فيه دُش.
-der Balkon, die Balkone | البلكونة | Wir haben einen Balkon. | عندنا بلكونة.
-der Garten, die Gärten | الجنينة | Der Garten ist schön. | الجنينة حلوة.
-der Stock, die Stockwerke | الدور | Ich wohne im zweiten Stock. | أنا ساكن في الدور التاني.
-das Erdgeschoss, die Erdgeschosse | الدور الأرضي | Die Wohnung ist im Erdgeschoss. | الشقة في الدور الأرضي.
-der Aufzug, die Aufzüge | الأسانسير | Es gibt keinen Aufzug. | مفيش أسانسير.
-die Treppe, die Treppen | السلم | Die Treppe ist rechts. | السلم على اليمين.
+die Toilette, die Toiletten | المرحاض، دورة المياه | Wo ist die Toilette? | أين المرحاض؟
+die Dusche, die Duschen | الدُّش | Das Bad hat eine Dusche. | في الحمّام دُش.
+der Balkon, die Balkone | الشرفة | Wir haben einen Balkon. | لدينا شرفة.
+der Garten, die Gärten | الحديقة | Der Garten ist schön. | الحديقة جميلة.
+der Stock, die Stockwerke | الطابق | Ich wohne im zweiten Stock. | أسكن في الطابق الثاني.
+das Erdgeschoss, die Erdgeschosse | الطابق الأرضي | Die Wohnung ist im Erdgeschoss. | الشقة في الطابق الأرضي.
+der Aufzug, die Aufzüge | المصعد | Es gibt keinen Aufzug. | لا يوجد مصعد.
+die Treppe, die Treppen | السُّلَّم، الدَّرَج | Die Treppe ist rechts. | السُّلَّم على اليمين.
 ~~~
 
 **[[der Stock]] في الجمع [[die Stockwerke]]** (من [[das Stockwerk]]). وفي الكلام بنقول عدد الأدوار كده: [[Das Haus hat vier Stockwerke]].
@@ -302,13 +302,13 @@ die Treppe, die Treppen | السلم | Die Treppe ist rechts. | السلم عل�
 ## الكلمات: الوصف
 
 ~~~words وصف السكن
-hell | منوّر | Die Küche ist sehr hell. | المطبخ منوّر جدًا.
-dunkel | ضلمة | Der Flur ist dunkel. | الطُرقة ضلمة.
-ruhig | هادي | Die Straße ist ruhig. | الشارع هادي.
-laut | دوشة، صوته عالي | Die Wohnung ist leider laut. | الشقة للأسف دوشة.
-teuer | غالي | Die Miete ist zu teuer. | الإيجار غالي أوي.
-billig | رخيص | Das Zimmer ist billig. | الأوضة رخيصة.
-günstig | رخيص (سعر كويس) | Die Wohnung ist günstig. | الشقة سعرها كويس.
+hell | مضيء | Die Küche ist sehr hell. | المطبخ مضيء جدًا.
+dunkel | مظلم | Der Flur ist dunkel. | الممر مظلم.
+ruhig | هادئ | Die Straße ist ruhig. | الشارع هادئ.
+laut | صاخب، عالي الصوت | Die Wohnung ist leider laut. | الشقة للأسف صاخبة.
+teuer | غالٍ | Die Miete ist zu teuer. | الإيجار غالٍ أكثر من اللازم.
+billig | رخيص | Das Zimmer ist billig. | الغرفة رخيصة.
+günstig | رخيص (سعره مناسب) | Die Wohnung ist günstig. | سعر الشقة مناسب.
 neu | جديد | Das Bad ist neu. | الحمّام جديد.
 ~~~
 
@@ -317,7 +317,7 @@ neu | جديد | Das Bad ist neu. | الحمّام جديد.
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Flur | الطُرقة (الممر جوه البيت) | Der Flur ist dunkel. | الطُرقة ضلمة.
+der Flur | الممر (داخل البيت) | Der Flur ist dunkel. | الممر مظلم.
 ~~~
 
 [[zu teuer]] = غالي **زيادة** (مش مناسب)، و [[sehr teuer]] = غالي جدًا بس. فـ [[Die Miete ist zu teuer]] معناها مش هاخدها.
@@ -533,29 +533,29 @@ Der Stuhl ist aus Plastik. || الكرسي بلاستيك.
 [[aus]] = من، وهنا بمعنى **معمول من** (الخامة). وبعده الخامة **من غير أداة**: [[aus Holz]]، مش [[aus dem Holz]]. وده نفس [[aus]] اللي اتعلمته في [[Ich komme aus Ägypten]]: الحاجة «جاية من» الخامة دي.
 
 ~~~words الخامات
-das Holz | الخشب | Der Tisch ist aus Holz. | الترابيزة خشب. (aus Holz: معمولة من الخشب)
-das Glas | الإزاز | m: Die Flasche ist aus Glas. | الإزازة معمولة من الإزاز.
-das Plastik | البلاستيك | Der Stuhl ist aus Plastik. | الكرسي بلاستيك.
-das Leder | الجلد | m: Die Tasche ist aus Leder. | الشنطة جلد.
+das Holz | الخشب | Der Tisch ist aus Holz. | الطاولة من الخشب. (aus Holz: مصنوعة من الخشب)
+das Glas | الزجاج | m: Die Flasche ist aus Glas. | الزجاجة مصنوعة من الزجاج.
+das Plastik | البلاستيك | Der Stuhl ist aus Plastik. | الكرسي من البلاستيك.
+das Leder | الجلد | m: Die Tasche ist aus Leder. | الحقيبة من الجلد.
 ~~~
 
 ## الكلمات: العفش والحاجات
 
 ~~~words العفش
-die Möbel | العفش (جمع بس) | Die Möbel sind neu. | العفش جديد.
-der Tisch, die Tische | الترابيزة | Der Tisch steht in der Küche. | الترابيزة في المطبخ. (حرفيًا: واقفة في المطبخ)
+die Möbel | الأثاث (بصيغة الجمع فقط) | Die Möbel sind neu. | الأثاث جديد.
+der Tisch, die Tische | الطاولة | Der Tisch steht in der Küche. | الطاولة في المطبخ. (حرفيًا: واقفة في المطبخ)
 der Stuhl, die Stühle | الكرسي | Die Stühle stehen in der Küche. | الكراسي في المطبخ.
-das Bett, die Betten | السرير | Das Bett steht im Schlafzimmer. | السرير في أوضة النوم.
-der Schrank, die Schränke | الدولاب | Der Schrank ist sehr groß. | الدولاب كبير جدًا.
-das Sofa, die Sofas | الكنبة | Das Sofa steht im Wohnzimmer. | الكنبة في الصالة.
-der Kühlschrank, die Kühlschränke | التلاجة | Die Milch ist im Kühlschrank. | اللبن في التلاجة.
-der Herd, die Herde | البوتاجاز | Der Herd ist in der Küche. | البوتاجاز في المطبخ.
-die Lampe, die Lampen | اللمبة، الأباجورة | Die Lampe steht neben dem Bett. | الأباجورة جنب السرير.
-das Bild, die Bilder | الصورة، اللوحة | Das Bild hängt an der Wand. | الصورة متعلّقة على الحيطة.
-das Fenster, die Fenster | الشباك | Der Tisch steht am Fenster. | الترابيزة جنب الشباك.
+das Bett, die Betten | السرير | Das Bett steht im Schlafzimmer. | السرير في غرفة النوم.
+der Schrank, die Schränke | الخزانة | Der Schrank ist sehr groß. | الخزانة كبيرة جدًا.
+das Sofa, die Sofas | الأريكة | Das Sofa steht im Wohnzimmer. | الأريكة في غرفة المعيشة.
+der Kühlschrank, die Kühlschränke | الثلاجة | Die Milch ist im Kühlschrank. | الحليب في الثلاجة.
+der Herd, die Herde | الموقد | Der Herd ist in der Küche. | الموقد في المطبخ.
+die Lampe, die Lampen | المصباح | Die Lampe steht neben dem Bett. | المصباح بجانب السرير.
+das Bild, die Bilder | الصورة، اللوحة | Das Bild hängt an der Wand. | الصورة معلّقة على الحائط.
+das Fenster, die Fenster | النافذة | Der Tisch steht am Fenster. | الطاولة بجانب النافذة.
 die Tür, die Türen | الباب | Die Tür ist offen. | الباب مفتوح.
-die Wand, die Wände | الحيطة | Das Bild hängt an der Wand. | الصورة متعلّقة على الحيطة.
-die Ecke, die Ecken | الركن | Der Schrank steht in der Ecke. | الدولاب في الركن.
+die Wand, die Wände | الحائط، الجدار | Das Bild hängt an der Wand. | الصورة معلّقة على الحائط.
+die Ecke, die Ecken | الزاوية، الركن | Der Schrank steht in der Ecke. | الخزانة في الزاوية.
 ~~~
 
 [[die Möbel]] جمع بس (زي [[die Eltern]]): [[Die Möbel sind neu]]. ولقطعة واحدة: [[das Möbelstück]]. و [[der Stuhl]] و [[die Lampe]] و [[das Fenster]] و [[die Tür]] و [[die Wand]] مش في قايمة Goethe، بس مستحيل توصف أوضة من غيرهم.
@@ -563,14 +563,14 @@ die Ecke, die Ecken | الركن | Der Schrank steht in der Ecke. | الدولا
 ## الكلمات: المكان
 
 ~~~words فين؟
-stehen | واقف (حاجة واقفة) | Das Sofa steht im Wohnzimmer. | الكنبة في الصالة. (الكنبة «واقفة» على رجليها، فبنقول steht)
-liegen | نايم (حاجة نايمة) | Das Handy liegt auf dem Tisch. | الموبايل على الترابيزة. (الموبايل «نايم» على وشه، فبنقول liegt)
-oben | فوق | Das Bad ist oben. | الحمّام فوق.
-unten | تحت | Die Küche ist unten. | المطبخ تحت.
-links | على الشمال | Das Bett steht links. | السرير على الشمال.
-rechts | على اليمين | Der Schrank steht rechts. | الدولاب على اليمين.
-die Mitte | النص | Der Tisch steht in der Mitte. | الترابيزة في النص.
-unter | تحت (حاجة) | Die Tasche liegt unter dem Tisch. | الشنطة تحت الترابيزة.
+stehen | يقف، يكون موضوعًا واقفًا (للأشياء) | Das Sofa steht im Wohnzimmer. | الأريكة في غرفة المعيشة. (الأريكة «واقفة» على أرجلها، لذلك نقول steht)
+liegen | يستلقي، يكون موضوعًا مُمدَّدًا (للأشياء) | Das Handy liegt auf dem Tisch. | الهاتف المحمول على الطاولة. (الهاتف «مُمدَّد» على وجهه، لذلك نقول liegt)
+oben | في الأعلى، فوق | Das Bad ist oben. | الحمّام في الأعلى.
+unten | في الأسفل، تحت | Die Küche ist unten. | المطبخ في الأسفل.
+links | على اليسار | Das Bett steht links. | السرير على اليسار.
+rechts | على اليمين | Der Schrank steht rechts. | الخزانة على اليمين.
+die Mitte | المنتصف، الوسط | Der Tisch steht in der Mitte. | الطاولة في المنتصف.
+unter | تحت (شيء) | Die Tasche liegt unter dem Tisch. | الحقيبة تحت الطاولة.
 ~~~
 
 ## كلمات زيادة: شغّال ولا مقفول؟
@@ -578,26 +578,26 @@ unter | تحت (حاجة) | Die Tasche liegt unter dem Tisch. | الشنطة ت�
 أربع جمل قصيرة في البيت: [[an sein]] = شغّال (النور، التلفزيون)، و [[aus sein]] = طافي، و [[auf sein]] = مفتوح (الباب، الشباك)، و [[zu sein]] = مقفول. ودول كلام عادي بتسمعه كل يوم؛ في الكتابة الرسمية بيكتبوا [[offen]] و [[geschlossen]]: [[Die Apotheke ist geöffnet]]. والفعل [[sein]] بيتصرّف عادي: [[Das Licht ist an]].
 
 ~~~words شغّال ولا مقفول؟
-das Licht | النور | Mach bitte das Licht an. | ولّع النور لو سمحت.
-anmachen | يشغّل | Kannst du das Radio anmachen? | ممكن تشغّل الراديو؟
-an sein | شغّال | Das Licht ist noch an. | النور لسه والع.
-aus sein | طافي | Der Fernseher ist aus. | التلفزيون مقفول.
-auf sein | مفتوح | Das Fenster ist auf. | الشباك مفتوح.
-zu sein | مقفول | Die Tür ist zu. | الباب مقفول.
-drücken | يدوس، يزق | Drücken Sie den Knopf. | دوس على الزرار. (رسمي)
+das Licht | النور، الضوء | Mach bitte das Licht an. | أشعل النور من فضلك.
+anmachen | يُشغّل | Kannst du das Radio anmachen? | هل يمكنك أن تُشغّل الراديو؟
+an sein | يكون مُشغَّلًا، يكون مُضاءً | Das Licht ist noch an. | النور ما زال مُضاءً.
+aus sein | يكون مُطفأً | Der Fernseher ist aus. | التلفاز مُطفأ.
+auf sein | يكون مفتوحًا | Das Fenster ist auf. | النافذة مفتوحة.
+zu sein | يكون مغلقًا | Die Tür ist zu. | الباب مغلق.
+drücken | يضغط، يدفع | Drücken Sie den Knopf. | اضغط على الزر. (رسمي)
 breit | عريض | Das Bett ist sehr breit. | السرير عريض جدًا.
-die Wäsche | الغسيل | Ich wasche heute die Wäsche. | النهارده هغسل الغسيل.
-an | على (عمودي)، عند | Das Bild hängt an der Wand. | الصورة متعلّقة على الحيطة.
-auf | على (أفقي) | Das Buch liegt auf dem Tisch. | الكتاب على الترابيزة.
-in | في، جوه | Der Tisch steht in der Küche. | الترابيزة في المطبخ.
-hier | هنا | Hier wohne ich. | هنا أنا ساكن.
+die Wäsche | الغسيل | Ich wasche heute die Wäsche. | أغسل الغسيل اليوم.
+an | على (سطح عمودي)، عند | Das Bild hängt an der Wand. | الصورة معلّقة على الحائط.
+auf | على (سطح أفقي) | Das Buch liegt auf dem Tisch. | الكتاب على الطاولة.
+in | في، داخل | Der Tisch steht in der Küche. | الطاولة في المطبخ.
+hier | هنا | Hier wohne ich. | هنا أسكن.
 da | هناك، هنا | Der Schlüssel liegt da. | المفتاح هناك.
-dort, dorther, dorthin | هناك، من هناك، لهناك | Dort steht ein Stuhl. | هناك فيه كرسي.
-hinten | ورا | Die Küche ist hinten. | المطبخ ورا.
-ausmachen | يطفي (النور، الجهاز) | Mach bitte das Licht aus. | اطفي النور لو سمحت.
-kaputt | بايظ، مكسور | Die Lampe ist kaputt. | اللمبة بايظة.
-reparieren | يصلّح | Ich repariere das Fahrrad. | بصلّح العجلة.
-die Reparatur, die Reparaturen | التصليح | Die Reparatur dauert zwei Tage. | التصليح بياخد يومين.
+dort, dorther, dorthin | هناك، من هناك، إلى هناك | Dort steht ein Stuhl. | يوجد كرسي هناك.
+hinten | في الخلف | Die Küche ist hinten. | المطبخ في الخلف.
+ausmachen | يُطفئ (النور، الجهاز) | Mach bitte das Licht aus. | أطفئ النور من فضلك.
+kaputt | معطّل، مكسور | Die Lampe ist kaputt. | المصباح معطّل.
+reparieren | يُصلح | Ich repariere das Fahrrad. | أُصلح الدراجة.
+die Reparatur, die Reparaturen | الإصلاح | Die Reparatur dauert zwei Tage. | يستغرق الإصلاح يومين.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -605,8 +605,8 @@ die Reparatur, die Reparaturen | التصليح | Die Reparatur dauert zwei Tage
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-das Regal | الرف | m: Ich lege das Buch ins Regal. | بحط الكتاب في الرف.
-der Knopf | الزرار | Drücken Sie den Knopf. | دوس على الزرار. (رسمي)
+das Regal | الرف | m: Ich lege das Buch ins Regal. | أضع الكتاب على الرف.
+der Knopf | الزر | Drücken Sie den Knopf. | اضغط على الزر. (رسمي)
 ~~~
 
 ## قول بصوتك
@@ -821,15 +821,15 @@ Können Sie das bitte wiederholen? || ممكن تعيد ده لو سمحت؟
 ## الكلمات
 
 ~~~words الإيجار
-die Miete, die Mieten | الإيجار | Die Miete ist hoch. | الإيجار عالي.
-mieten | يأجّر (ساكن) | Wir möchten eine Wohnung mieten. | عايزين نأجّر شقة.
-vermieten | يأجّر لحد | Herr Wagner vermietet eine Wohnung. | الأستاذ ڤاجنر بيأجّر شقة.
-der Vermieter, die Vermieter | صاحب الشقة | Der Vermieter heißt Wagner. | صاحب الشقة اسمه ڤاجنر.
-die Anzeige, die Anzeigen | الإعلان | Ich lese die Anzeigen. | بقرا الإعلانات.
-frei | فاضي | Ist die Wohnung noch frei? | الشقة لسه فاضية؟
-sofort | حالًا، على طول | Die Wohnung ist ab sofort frei. | الشقة فاضية من دلوقتي.
-können | يقدر | Kann ich die Wohnung sehen? | ممكن أشوف الشقة؟
-der Strom | الكهربا | Der Strom ist nicht in der Miete. | الكهربا مش داخلة في الإيجار.
+die Miete, die Mieten | الإيجار | Die Miete ist hoch. | الإيجار مرتفع.
+mieten | يستأجر | Wir möchten eine Wohnung mieten. | نريد أن نستأجر شقة.
+vermieten | يُؤجِّر لشخص | Herr Wagner vermietet eine Wohnung. | السيد ڤاجنر يُؤجِّر شقة.
+der Vermieter, die Vermieter | صاحب الشقة، المُؤجِّر | Der Vermieter heißt Wagner. | اسم صاحب الشقة ڤاجنر.
+die Anzeige, die Anzeigen | الإعلان | Ich lese die Anzeigen. | أقرأ الإعلانات.
+frei | شاغر، فارغ | Ist die Wohnung noch frei? | هل ما زالت الشقة شاغرة؟
+sofort | فورًا، حالًا | Die Wohnung ist ab sofort frei. | الشقة شاغرة ابتداءً من الآن.
+können | يستطيع | Kann ich die Wohnung sehen? | هل يمكنني أن أرى الشقة؟
+der Strom | الكهرباء | Der Strom ist nicht in der Miete. | الكهرباء ليست ضمن الإيجار.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -837,8 +837,8 @@ der Strom | الكهربا | Der Strom ist nicht in der Miete. | الكهربا 
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Nebenkosten | مصاريف الشقة فوق الإيجار (مية ونور وتدفئة) | Wie hoch sind die Nebenkosten? | المصاريف قد إيه؟
-die Kaution | التأمين (فلوس بتدفعها لصاحب الشقة وبترجعلك) | m: Wie hoch ist die Kaution? | التأمين قد إيه؟
+die Nebenkosten | تكاليف السكن الإضافية فوق الإيجار (الماء والكهرباء والتدفئة) | Wie hoch sind die Nebenkosten? | كم تبلغ التكاليف الإضافية؟
+die Kaution | التأمين (مبلغ تدفعه لصاحب الشقة ويُرَدّ إليك) | m: Wie hoch ist die Kaution? | كم يبلغ التأمين؟
 ~~~
 
 [[ab sofort]] = من دلوقتي، و [[ab März]] = من مارس. و [[ab]] زي اللي اتعلمته مع المواعيد ([[ab acht Uhr]]).
@@ -1054,13 +1054,13 @@ Jonas Becker || يوناس بيكر
 
 ~~~words الجيران والعزال
 der Nachbar, die Nachbarn | الجار | Mein Nachbar ist sehr nett. | جاري لطيف جدًا.
-die Nachbarin, die Nachbarinnen | الجارة | Die Nachbarin heißt Frau Lang. | الجارة اسمها مدام لانج.
-helfen | يساعد (+ Dativ) | Kannst du mir helfen? | ممكن تساعدني؟
-danken | يشكر (+ Dativ) | Ich danke Ihnen. | شكرًا لحضرتك.
-umziehen | ينقل (من سكن لسكن) | Wir ziehen im Mai um. | هننقل في مايو.
-der Schlüssel, die Schlüssel | المفتاح | Hier ist Ihr Schlüssel. | اتفضل المفتاح بتاعك.
-das Paket, die Pakete | الطرد | Ich habe ein Paket für Sie. | معايا طرد لحضرتك.
-willkommen | أهلًا بيك | Herzlich willkommen! | أهلًا وسهلًا!
+die Nachbarin, die Nachbarinnen | الجارة | Die Nachbarin heißt Frau Lang. | اسم الجارة السيدة لانج.
+helfen | يساعد (+ Dativ) | Kannst du mir helfen? | هل يمكنك أن تساعدني؟
+danken | يشكر (+ Dativ) | Ich danke Ihnen. | أشكرك. (رسمي)
+umziehen | ينتقل (من مسكن إلى آخر) | Wir ziehen im Mai um. | سننتقل في مايو.
+der Schlüssel, die Schlüssel | المفتاح | Hier ist Ihr Schlüssel. | تفضّل، هذا مفتاحك.
+das Paket, die Pakete | الطرد | Ich habe ein Paket für Sie. | معي طرد لك.
+willkommen | مرحبًا بك، أهلًا بك | Herzlich willkommen! | أهلًا وسهلًا!
 ~~~
 
 ## كلمات زيادة: الحروف اللي بتربط
@@ -1068,11 +1068,11 @@ willkommen | أهلًا بيك | Herzlich willkommen! | أهلًا وسهلًا!
 حروف الجر [[aus]] و [[bei]] و [[von]] و [[zu]] دايمًا بعدها Dativ (زي [[mit]] و [[nach]] و [[seit]]). أما [[durch]] فدايمًا بعدها Akkusativ ([[durch den Park]]).
 
 ~~~words الحروف اللي بتربط
-aus | من، برّه | Ich komme aus der Tür. | خارج من الباب.
-bei | عند، في | Ich wohne bei meinen Eltern. | أنا ساكن عند أهلي.
-durch | من خلال، عبر | Wir gehen durch den Park. | بنمشي في الجنينة (من أولها لآخرها).
-von | من، بتاع | Das Paket ist von meiner Tante. | الطرد من خالتي.
-zu | لـ، عند، مقفول | Ich gehe zu meinem Nachbarn. | رايح عند جاري.
+aus | من، خارج | Ich komme aus der Tür. | أخرج من الباب.
+bei | عند، لدى | Ich wohne bei meinen Eltern. | أسكن عند والديّ.
+durch | من خلال، عبر | Wir gehen durch den Park. | نمشي عبر الحديقة (من أولها إلى آخرها).
+von | من، الخاص بـ | Das Paket ist von meiner Tante. | الطرد من خالتي.
+zu | إلى، عند، مغلق | Ich gehe zu meinem Nachbarn. | أذهب إلى جاري.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -1080,9 +1080,9 @@ zu | لـ، عند، مقفول | Ich gehe zu meinem Nachbarn. | رايح عند
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-annehmen | يستلم (يقبل) | Kannst du mein Paket annehmen? | ممكن تستلم الطرد بتاعي؟
-die Tante | العمة (الخالة) | Das Paket ist von meiner Tante. | الطرد من خالتي.
-aufhalten | يمسك الباب مفتوح لحد | Können Sie mir bitte die Tür aufhalten? | ممكن تمسكلي الباب لو سمحت؟
+annehmen | يستلم، يقبل | Kannst du mein Paket annehmen? | هل يمكنك أن تستلم طردي؟
+die Tante | العمة، الخالة | Das Paket ist von meiner Tante. | الطرد من خالتي.
+aufhalten | يُبقي الباب مفتوحًا لشخص | Können Sie mir bitte die Tür aufhalten? | هل يمكنك أن تُبقي الباب مفتوحًا لي من فضلك؟
 ~~~
 
 ## قول بصوتك
@@ -1282,19 +1282,19 @@ Die Jacke hängt an der Tür. || الجاكيت متعلّق على الباب.
 ## الكلمات
 
 ~~~words تحط فين؟
-stellen | يحط (واقف) | Ich stelle die Vase auf den Tisch. | بحط الفازة على الترابيزة. (stellen: بتحطها واقفة)
-legen | يحط (نايم) | m: Ich lege das Buch ins Regal. | بحط الكتاب في الرف. (legen: بتحطه نايم)
-hängen | يعلّق، متعلّق | Das Bild hängt an der Wand. | الصورة متعلّقة على الحيطة.
-setzen | يقعّد | Ich setze mich auf das Sofa. | بقعد على الكنبة. (حرفيًا: بقعّد نفسي)
-sitzen | قاعد | m: Ich sitze auf dem Stuhl. | أنا قاعد على الكرسي.
-über | فوق | Die Lampe hängt über dem Tisch. | اللمبة متعلّقة فوق الترابيزة.
-unter | تحت | m: Die Katze liegt unter dem Bett. | القطة نايمة تحت السرير.
-vor | قدام | Das Auto steht vor dem Haus. | العربية قدام البيت.
-hinter | ورا | m: Der Garten ist hinter dem Haus. | الجنينة ورا البيت.
-der Boden | الأرض (جوّه البيت) | Die Tasche liegt auf dem Boden. | الشنطة على الأرض.
-der Spiegel, die Spiegel | المراية | m: Der Spiegel hängt im Bad. | المراية متعلّقة في الحمّام.
-der Teppich, die Teppiche | السجادة | Der Teppich liegt vor dem Sofa. | السجادة قدام الكنبة.
-die Vase, die Vasen | الفازة | m: Die Vase steht auf dem Tisch. | الفازة على الترابيزة.
+stellen | يضع (واقفًا) | Ich stelle die Vase auf den Tisch. | أضع المزهرية على الطاولة. (stellen: تضعها واقفة)
+legen | يضع (مُمدَّدًا) | m: Ich lege das Buch ins Regal. | أضع الكتاب على الرف. (legen: تضعه مُمدَّدًا)
+hängen | يُعلّق، يكون معلّقًا | Das Bild hängt an der Wand. | الصورة معلّقة على الحائط.
+setzen | يُجلِس | Ich setze mich auf das Sofa. | أجلس على الأريكة. (حرفيًا: أُجلِس نفسي)
+sitzen | يجلس | m: Ich sitze auf dem Stuhl. | أنا جالس على الكرسي.
+über | فوق | Die Lampe hängt über dem Tisch. | المصباح معلّق فوق الطاولة.
+unter | تحت | m: Die Katze liegt unter dem Bett. | القطة مستلقية تحت السرير.
+vor | أمام | Das Auto steht vor dem Haus. | السيارة أمام البيت.
+hinter | خلف، وراء | m: Der Garten ist hinter dem Haus. | الحديقة خلف البيت.
+der Boden | الأرض (داخل البيت) | Die Tasche liegt auf dem Boden. | الحقيبة على الأرض.
+der Spiegel, die Spiegel | المرآة | m: Der Spiegel hängt im Bad. | المرآة معلّقة في الحمّام.
+der Teppich, die Teppiche | السجادة | Der Teppich liegt vor dem Sofa. | السجادة أمام الأريكة.
+die Vase, die Vasen | المزهرية | m: Die Vase steht auf dem Tisch. | المزهرية على الطاولة.
 ~~~
 
 ## كلمات زيادة: في البيت كل يوم
@@ -1302,10 +1302,10 @@ die Vase, die Vasen | الفازة | m: Die Vase steht auf dem Tisch. | الفا
 الأفعال دي كتير بتيجي بـ [[sich]] (يعمل الحاجة لنفسه): [[Ich dusche mich]] / [[Ich ziehe mir die Schuhe aus]] / [[Ich wasche mir die Hände]]. و [[ausziehen]] بيتقسم زي [[anziehen]].
 
 ~~~words في البيت كل يوم
-(sich) ausziehen | يقلع (هدومه أو جزمته) | Bitte ziehen Sie die Schuhe aus. | لو سمحت اقلع الجزمة.
-baden | يستحمى (في البانيو) | Das Kind badet gern. | الطفل بيحب يستحمى في البانيو.
-(sich) duschen | ياخد دش | Ich dusche am Morgen. | باخد دش الصبح.
-(sich) waschen | يغسل، يغسل وشه وإيديه | Ich wasche mir die Hände. | بغسل إيديا.
+(sich) ausziehen | يخلع (ملابسه أو حذاءه) | Bitte ziehen Sie die Schuhe aus. | من فضلك اخلع الحذاء.
+baden | يستحم (في حوض الاستحمام) | Das Kind badet gern. | يحب الطفل أن يستحم في حوض الاستحمام.
+(sich) duschen | يستحم بالدُّش | Ich dusche am Morgen. | أستحم بالدُّش في الصباح.
+(sich) waschen | يغسل، يغسل وجهه ويديه | Ich wasche mir die Hände. | أغسل يديّ.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -1313,9 +1313,9 @@ baden | يستحمى (في البانيو) | Das Kind badet gern. | الطفل �
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Brille | النضارة | m: Wo ist meine Brille? | نضارتي فين؟
-die Schublade | الدرج | Die Schlüssel sind in der Schublade. | المفاتيح في الدرج.
-die Kiste | الصندوق (الكرتونة) | m: Die Bücher sind noch in der Kiste. | الكتب لسه في الصندوق.
+die Brille | النظارة | m: Wo ist meine Brille? | أين نظارتي؟
+die Schublade | الدُّرْج | Die Schlüssel sind in der Schublade. | المفاتيح في الدُّرْج.
+die Kiste | الصندوق | m: Die Bücher sind noch in der Kiste. | ما زالت الكتب في الصندوق.
 ~~~
 
 ## اقرا: رسالة العزال
@@ -1559,16 +1559,16 @@ Kinder dürfen im Hof spielen. || العيال مسموح لهم يلعبوا ف
 ## الكلمات
 
 ~~~words قواعد العمارة
-müssen | لازم | Ich muss heute arbeiten. | لازم أشتغل النهارده.
-dürfen | مسموح | Darf man hier rauchen? | مسموح التدخين هنا؟ (حرفيًا: الواحد مسموح له يدخّن هنا؟)
-rauchen | يدخّن | Hier darf man nicht rauchen. | ممنوع التدخين هنا.
+müssen | يجب عليه، يلزمه | Ich muss heute arbeiten. | يجب أن أعمل اليوم.
+dürfen | يُسمح له | Darf man hier rauchen? | هل التدخين مسموح هنا؟ (حرفيًا: هل يُسمح للمرء أن يدخّن هنا؟)
+rauchen | يُدخّن | Hier darf man nicht rauchen. | التدخين ممنوع هنا.
 verboten | ممنوع | Rauchen ist hier verboten. | التدخين ممنوع هنا.
-die Ordnung | النظام | Hier muss alles in Ordnung sein. | هنا لازم كل حاجة تبقى مظبوطة.
-leise | هادي، بصوت واطي | Bitte seien Sie leise! | لو سمحت وطّي صوتك! (رسمي)
-der Müll | الزبالة | Wo ist der Müll? | الزبالة فين؟
-die Hausordnung, die Hausordnungen | قواعد العمارة | Die Hausordnung hängt im Flur. | قواعد العمارة متعلّقة في الطُرقة.
-der Hof, die Höfe | الحوش | Die Kinder spielen im Hof. | العيال بيلعبوا في الحوش.
-putzen | يمسح، ينضّف | Wir putzen die Treppe. | بننضّف السلم.
+die Ordnung | النظام | Hier muss alles in Ordnung sein. | يجب أن يكون كل شيء هنا منظّمًا.
+leise | هادئ، بصوت منخفض | Bitte seien Sie leise! | من فضلك اخفض صوتك! (رسمي)
+der Müll | القمامة | Wo ist der Müll? | أين القمامة؟
+die Hausordnung, die Hausordnungen | قواعد العمارة | Die Hausordnung hängt im Flur. | قواعد العمارة معلّقة في الممر.
+der Hof, die Höfe | الفناء | Die Kinder spielen im Hof. | الأطفال يلعبون في الفناء.
+putzen | يمسح، ينظّف | Wir putzen die Treppe. | ننظّف السُّلَّم.
 ~~~
 
 ## كلمات زيادة: مسموح ولا ممنوع
@@ -1576,8 +1576,8 @@ putzen | يمسح، ينضّف | Wir putzen die Treppe. | بننضّف السل�
 [[erlaubt]] = مسموح، و [[nicht erlaubt]] = ممنوع، وبتشوفهم على اليافطات جنب [[verboten]].
 
 ~~~words مسموح ولا ممنوع
-erlauben | يسمح | m: Rauchen ist hier nicht erlaubt. | التدخين مش مسموح هنا.
-die Zigarette, die Zigaretten | السيجارة | Hier darf man keine Zigarette rauchen. | هنا ممنوع تدخّن سجاير.
+erlauben | يسمح | m: Rauchen ist hier nicht erlaubt. | التدخين غير مسموح هنا.
+die Zigarette, die Zigaretten | السيجارة | Hier darf man keine Zigarette rauchen. | ممنوع تدخين السجائر هنا.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -1585,12 +1585,12 @@ die Zigarette, die Zigaretten | السيجارة | Hier darf man keine Zigarette
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Haustür | باب العمارة (باب البيت) | m: Man muss die Haustür schließen. | لازم تقفل باب العمارة.
-der Hausmeister | المسؤول عن العمارة (البوّاب) | m: Der Hausmeister repariert die Tür. | المسؤول عن العمارة بيصلّح الباب.
-hinbringen | يودّي حاجة لمكان | m: Ah, okay. Und wo muss ich den Müll hinbringen? | آه، ماشي. والزبالة لازم أوديها فين؟
-die Mülltonne | صندوق الزبالة | Die Mülltonnen sind im Hof. Sie müssen den Müll trennen! | الصناديق في الحوش. لازم تفصل الزبالة!
-trennen | يفصل | m: Man muss den Müll trennen. | لازم تفصل الزبالة (ورق، بلاستيك، …).
-parken | يركن العربية | m: Hier darf man nicht parken. | ممنوع الركن هنا.
+die Haustür | باب العمارة (باب البيت) | m: Man muss die Haustür schließen. | يجب إغلاق باب العمارة.
+der Hausmeister | المسؤول عن العمارة (البوّاب) | m: Der Hausmeister repariert die Tür. | المسؤول عن العمارة يُصلح الباب.
+hinbringen | يأخذ شيئًا إلى مكان | m: Ah, okay. Und wo muss ich den Müll hinbringen? | آه، حسنًا. وإلى أين يجب أن آخذ القمامة؟
+die Mülltonne | صندوق القمامة | Die Mülltonnen sind im Hof. Sie müssen den Müll trennen! | الصناديق في الفناء. يجب أن تفرز القمامة!
+trennen | يفصل، يفرز | m: Man muss den Müll trennen. | يجب فرز القمامة (ورق، بلاستيك، …).
+parken | يركن السيارة، يُوقِفها | m: Hier darf man nicht parken. | ممنوع ركن السيارات هنا.
 ~~~
 
 [[Alles in Ordnung?]] = كله تمام؟ — وده أشهر استخدام لكلمة [[Ordnung]]. و [[Bitte seien Sie leise!]] = اهدى لو سمحت (أمر مؤدّب، الأمر جاي في وحدة الصحة).
@@ -1828,15 +1828,15 @@ Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5. || كورس ا�
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Führerschein | رخصة السواقة | Hast du einen Führerschein? | معاك رخصة سواقة؟
-die Lieferung | التوصيل | Die Lieferung kommt morgen. | التوصيل هييجي بكرة.
-der Flohmarkt | سوق المستعمل | Am Sonntag gehe ich auf den Flohmarkt. | يوم الحد هروح سوق المستعمل.
-der Umzug | النقل من شقة لشقة | m: Kannst du mir beim Umzug helfen? | ممكن تساعدني في النقل؟
-klingeln | يرن (يضرب الجرس) | Das Telefon klingelt. | التليفون بيرن.
-möbliert | مفروش (شقة أو أوضة بالعفش) | Das Zimmer ist möbliert. | الأوضة مفروشة.
-die Vermietung | التأجير | m: Die Vermietung ist im ersten Stock. | مكتب التأجير في الدور الأول.
-vormittags | الصبح (قبل الضهر) | Ich arbeite nur vormittags. | بشتغل الصبح بس.
-nachmittags | بعد الضهر | m: Nachmittags gehe ich in den Kurs. | بعد الضهر بروح الكورس.
+der Führerschein | رخصة القيادة | Hast du einen Führerschein? | هل لديك رخصة قيادة؟
+die Lieferung | التوصيل، الشحنة | Die Lieferung kommt morgen. | تصل الشحنة غدًا.
+der Flohmarkt | سوق الأشياء المستعملة | Am Sonntag gehe ich auf den Flohmarkt. | يوم الأحد أذهب إلى سوق الأشياء المستعملة.
+der Umzug | الانتقال من شقة إلى أخرى | m: Kannst du mir beim Umzug helfen? | هل يمكنك أن تساعدني في الانتقال؟
+klingeln | يرنّ (يدقّ الجرس) | Das Telefon klingelt. | الهاتف يرنّ.
+möbliert | مفروش (شقة أو غرفة بالأثاث) | Das Zimmer ist möbliert. | الغرفة مفروشة.
+die Vermietung | التأجير | m: Die Vermietung ist im ersten Stock. | مكتب التأجير في الطابق الأول.
+vormittags | صباحًا (قبل الظهر) | Ich arbeite nur vormittags. | أعمل صباحًا فقط.
+nachmittags | بعد الظهر | m: Nachmittags gehe ich in den Kurs. | بعد الظهر أذهب إلى الدورة.
 ~~~
 `,
           deep: {

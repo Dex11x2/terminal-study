@@ -190,17 +190,17 @@ Können Sie mir das auf der Karte zeigen? || ممكن توريني ده على �
 ## الكلمات: أماكن المدينة
 
 ~~~words أماكن المدينة
-die Stadt, die Städte | المدينة | Die Stadt ist sehr schön. | المدينة حلوة جدًا.
-der Bahnhof, die Bahnhöfe | محطة القطر | Wie komme ich zum Bahnhof? | أروح محطة القطر إزاي؟ (حرفيًا: أوصل للمحطة إزاي؟)
-die Haltestelle, die Haltestellen | محطة الأتوبيس | m: Die Haltestelle ist da vorne. | المحطة هناك قدام.
-die Straße, die Straßen | الشارع | Ich wohne in der Goethestraße. | أنا ساكن في شارع جوته.
-der Platz, die Plätze | الميدان | Der Markt ist auf dem Marktplatz. | السوق في ميدان السوق.
-die Post | البوسطة | Die Post ist gegenüber. | البوسطة قصادنا.
-die Bank, die Banken | البنك | m: Die Bank ist an der Ecke. | البنك على الناصية.
-das Kino, die Kinos | السينما | Gehen wir ins Kino? | نروح السينما؟
-der Park, die Parks | الجنينة العامة | Der Park ist sehr groß. | الجنينة كبيرة جدًا.
-das Hotel, die Hotels | الفندق | Wie komme ich zum Hotel? | أروح الفندق إزاي؟
-das Dorf, die Dörfer | القرية | Meine Eltern wohnen in einem Dorf. | أهلي ساكنين في قرية.
+die Stadt, die Städte | المدينة | Die Stadt ist sehr schön. | المدينة جميلة جدًا.
+der Bahnhof, die Bahnhöfe | محطة القطار | Wie komme ich zum Bahnhof? | كيف أذهب إلى محطة القطار؟ (حرفيًا: كيف أصل إلى المحطة؟)
+die Haltestelle, die Haltestellen | محطة الحافلات، الموقف | m: Die Haltestelle ist da vorne. | المحطة هناك في الأمام.
+die Straße, die Straßen | الشارع | Ich wohne in der Goethestraße. | أسكن في شارع جوته.
+der Platz, die Plätze | الميدان، الساحة | Der Markt ist auf dem Marktplatz. | السوق في ساحة السوق.
+die Post | مكتب البريد | Die Post ist gegenüber. | مكتب البريد في الجهة المقابلة.
+die Bank, die Banken | البنك، المصرف | m: Die Bank ist an der Ecke. | البنك عند زاوية الشارع.
+das Kino, die Kinos | السينما | Gehen wir ins Kino? | هل نذهب إلى السينما؟
+der Park, die Parks | الحديقة العامة | Der Park ist sehr groß. | الحديقة كبيرة جدًا.
+das Hotel, die Hotels | الفندق | Wie komme ich zum Hotel? | كيف أذهب إلى الفندق؟
+das Dorf, die Dörfer | القرية | Meine Eltern wohnen in einem Dorf. | يسكن والداي في قرية.
 ~~~
 
 [[die Bank, die Banken]] = البنك (الفلوس). و [[die Bank, die Bänke]] = الدكة (اللي بتقعد عليها في الجنينة). نفس الكلمة بجمعين ومعنيين.
@@ -208,12 +208,12 @@ das Dorf, die Dörfer | القرية | Meine Eltern wohnen in einem Dorf. | أه
 ## الكلمات: الاتجاه
 
 ~~~words الاتجاه
-geradeaus | على طول | Gehen Sie geradeaus. | امشي على طول. (رسمي)
-links | شمال | Dann gehen Sie links. | وبعدين خش شمال.
+geradeaus | إلى الأمام مباشرةً | Gehen Sie geradeaus. | امشِ إلى الأمام مباشرةً. (رسمي)
+links | يسار | Dann gehen Sie links. | ثم اتجه يسارًا.
 rechts | يمين | Das Hotel ist rechts. | الفندق على اليمين.
-weit | بعيد | Ist das weit? | ده بعيد؟
-die Ecke, die Ecken | الناصية | m: Die Bank ist an der Ecke. | البنك على الناصية.
-der Weg, die Wege | الطريق | Ich kenne den Weg nicht. | مش عارف الطريق.
+weit | بعيد | Ist das weit? | هل هذا بعيد؟
+die Ecke, die Ecken | زاوية الشارع | m: Die Bank ist an der Ecke. | البنك عند زاوية الشارع.
+der Weg, die Wege | الطريق | Ich kenne den Weg nicht. | لا أعرف الطريق.
 ~~~
 
 ## كلمات زيادة: فين بالظبط؟
@@ -221,9 +221,9 @@ der Weg, die Wege | الطريق | Ich kenne den Weg nicht. | مش عارف ال
 [[zwischen]] زي [[neben]]: للمكان بعده Dativ. و [[daneben]] = جنبه (من غير ما تكرر الاسم).
 
 ~~~words فين بالظبط؟
-zwischen | بين | m: Die Post ist zwischen der Bank und dem Café. | البوسطة بين البنك والكافيه.
-daneben | جنبه | m: Da ist die Bank, und daneben ist die Post. | هناك البنك، وجنبه البوسطة.
-weiter | كمّل | Gehen Sie weiter geradeaus. | كمّل على طول. (رسمي)
+zwischen | بين | m: Die Post ist zwischen der Bank und dem Café. | مكتب البريد بين البنك والمقهى.
+daneben | بجانبه | m: Da ist die Bank, und daneben ist die Post. | هناك البنك، وبجانبه مكتب البريد.
+weiter | استمر، إلى الأمام | Gehen Sie weiter geradeaus. | استمر إلى الأمام مباشرةً. (رسمي)
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -231,7 +231,7 @@ weiter | كمّل | Gehen Sie weiter geradeaus. | كمّل على طول. (رس�
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-nah | قريب | m: Nein, das ist ganz nah. | لأ، قريب خالص.
+nah | قريب | m: Nein, das ist ganz nah. | لا، إنه قريب جدًا.
 ~~~
 
 ## قول بصوتك
@@ -417,21 +417,21 @@ Das Ticket kostet unter zehn Euro. || التذكرة بأقل من ١٠ يورو
 ## الكلمات
 
 ~~~words المواصلات
-der Bus, die Busse | الأتوبيس | Ich fahre mit dem Bus. | بروح بالأتوبيس.
-der Zug, die Züge | القطر | Der Zug fährt um acht Uhr. | القطر بيقوم الساعة تمانية.
-die U-Bahn, die U-Bahnen | المترو | Ich nehme die U-Bahn. | باخد المترو.
-die S-Bahn, die S-Bahnen | قطر المدينة | Die S-Bahn fährt zum Flughafen. | قطر المدينة رايح المطار.
-die Straßenbahn, die Straßenbahnen | الترام | Die Straßenbahn ist voll. | الترام زحمة. (حرفيًا: مليان)
-das Auto, die Autos | العربية | Wir fahren mit dem Auto. | رايحين بالعربية.
-das Fahrrad, die Fahrräder | العجلة | Ich fahre gern Fahrrad. | بحب أركب عجلة.
-das Taxi, die Taxis | التاكسي | Nehmen wir ein Taxi? | ناخد تاكسي؟
-das Flugzeug, die Flugzeuge | الطيارة | Das Flugzeug ist pünktlich. | الطيارة في ميعادها.
-der Flughafen, die Flughäfen | المطار | Wie komme ich zum Flughafen? | أروح المطار إزاي؟
-fahren | يركب، يسوق، يروح بحاجة | Ich fahre nach Berlin. | مسافر برلين.
-fliegen | يطير، يسافر بالطيارة | Wir fliegen nach Kairo. | هنسافر القاهرة بالطيارة.
-dauern | ياخد (وقت) | Die Fahrt dauert eine Stunde. | المشوار بياخد ساعة.
-mit | بـ، مع | Ich fahre mit dem Zug. | رايح بالقطر.
-ohne | من غير | Ich fahre ohne Auto. | رايح من غير عربية.
+der Bus, die Busse | الحافلة | Ich fahre mit dem Bus. | أذهب بالحافلة.
+der Zug, die Züge | القطار | Der Zug fährt um acht Uhr. | يغادر القطار في الساعة الثامنة.
+die U-Bahn, die U-Bahnen | المترو | Ich nehme die U-Bahn. | أركب المترو.
+die S-Bahn, die S-Bahnen | قطار المدينة | Die S-Bahn fährt zum Flughafen. | قطار المدينة يذهب إلى المطار.
+die Straßenbahn, die Straßenbahnen | الترام | Die Straßenbahn ist voll. | الترام مزدحم. (حرفيًا: ممتلئ)
+das Auto, die Autos | السيارة | Wir fahren mit dem Auto. | نذهب بالسيارة.
+das Fahrrad, die Fahrräder | الدراجة | Ich fahre gern Fahrrad. | أحب ركوب الدراجة.
+das Taxi, die Taxis | سيارة الأجرة | Nehmen wir ein Taxi? | هل نأخذ سيارة أجرة؟
+das Flugzeug, die Flugzeuge | الطائرة | Das Flugzeug ist pünktlich. | الطائرة في موعدها.
+der Flughafen, die Flughäfen | المطار | Wie komme ich zum Flughafen? | كيف أذهب إلى المطار؟
+fahren | يركب، يقود، يذهب بوسيلة نقل | Ich fahre nach Berlin. | أسافر إلى برلين.
+fliegen | يطير، يسافر بالطائرة | Wir fliegen nach Kairo. | سنسافر إلى القاهرة بالطائرة.
+dauern | يستغرق (وقتًا) | Die Fahrt dauert eine Stunde. | تستغرق الرحلة ساعة.
+mit | بـ، مع | Ich fahre mit dem Zug. | أذهب بالقطار.
+ohne | من دون، بدون | Ich fahre ohne Auto. | أذهب من دون سيارة.
 ~~~
 
 ## كلمات زيادة: العربيات والعجل
@@ -439,10 +439,10 @@ ohne | من غير | Ich fahre ohne Auto. | رايح من غير عربية.
 [[Rad fahren]] بتتكتب كلمتين، و [[Rad]] بحرف كبير: [[Ich fahre Rad]].
 
 ~~~words العربيات والعجل
-die Autobahn, die Autobahnen | الطريق السريع | Wir fahren auf der Autobahn. | ماشيين على الطريق السريع.
-der Lkw, die Lkws | النقل (اللوري) | Auf der Autobahn fahren viele Lkws. | على الطريق السريع فيه عربيات نقل كتير.
-Rad fahren | يركب عجلة | Am Wochenende fahre ich Rad. | في الويك إند بركب عجلة.
-halten | يقف (المواصلة) | m: Der Bus hält vor der Schule. | الأتوبيس بيقف قدام المدرسة.
+die Autobahn, die Autobahnen | الطريق السريع | Wir fahren auf der Autobahn. | نسير على الطريق السريع.
+der Lkw, die Lkws | الشاحنة | Auf der Autobahn fahren viele Lkws. | على الطريق السريع شاحنات كثيرة.
+Rad fahren | يركب الدراجة | Am Wochenende fahre ich Rad. | في عطلة نهاية الأسبوع أركب الدراجة.
+halten | يتوقف (وسيلة النقل) | m: Der Bus hält vor der Schule. | تتوقف الحافلة أمام المدرسة.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -450,9 +450,9 @@ halten | يقف (المواصلة) | m: Der Bus hält vor der Schule. | الأت
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-das Rad | العجلة (البسكلتة) | Fährst du gern Rad? | بتحب تركب عجلة؟
-umsteigen | يغيّر المواصلة (من قطر لقطر أو لأتوبيس) | m: Muss ich umsteigen? | لازم أغيّر المواصلة؟
-normalerweise | عادةً (في العادي) | Normalerweise frühstücke ich um sieben. | عادةً بفطر الساعة ٧.
+das Rad | الدراجة | Fährst du gern Rad? | هل تحب ركوب الدراجة؟
+umsteigen | يغيّر وسيلة النقل (من قطار إلى قطار أو إلى حافلة) | m: Muss ich umsteigen? | هل يجب أن أغيّر وسيلة النقل؟
+normalerweise | عادةً | Normalerweise frühstücke ich um sieben. | عادةً أتناول الفطور في الساعة ٧.
 ~~~
 
 ## قول بصوتك
@@ -651,19 +651,19 @@ Wie viel Verspätung hat der Zug? || القطر متأخر قد إيه؟
 ## الكلمات
 
 ~~~words المحطة
-die Fahrkarte, die Fahrkarten | التذكرة | Eine Fahrkarte nach Bonn, bitte. | تذكرة لبون لو سمحت.
-das Ticket, die Tickets | التذكرة | Hast du ein Ticket? | معاك تذكرة؟
-das Gleis, die Gleise | الرصيف | Der Zug fährt von Gleis drei. | القطر بيقوم من رصيف ٣.
-die Abfahrt, die Abfahrten | المغادرة | Die Abfahrt ist um zehn Uhr. | القيام الساعة عشرة.
-die Ankunft, die Ankünfte | الوصول | Die Ankunft ist um zwölf Uhr. | الوصول الساعة اتناشر.
-abfahren | يطلع، يمشي (مواصلة) | Der Zug fährt gleich ab. | القطر هيقوم حالًا.
-ankommen | يوصل | Wann kommen wir an? | هنوصل إمتى؟
-einsteigen | يركب | Bitte schnell einsteigen! | لو سمحتم اركبوا بسرعة!
-aussteigen | ينزل | Ich steige hier aus. | هنزل هنا.
-der Schalter, die Schalter | الشباك | m: Der Schalter ist geschlossen. | الشباك مقفول.
-der Automat, die Automaten | المكنة | m: Kauf die Fahrkarte am Automaten. | اشتري التذكرة من المكنة.
-pünktlich | في معاده | Der Zug ist pünktlich. | القطر في ميعاده.
-die Reise, die Reisen | الرحلة | Gute Reise! | رحلة سعيدة!
+die Fahrkarte, die Fahrkarten | التذكرة | Eine Fahrkarte nach Bonn, bitte. | تذكرة إلى بون من فضلك.
+das Ticket, die Tickets | التذكرة | Hast du ein Ticket? | هل معك تذكرة؟
+das Gleis, die Gleise | الرصيف | Der Zug fährt von Gleis drei. | يغادر القطار من الرصيف ٣.
+die Abfahrt, die Abfahrten | المغادرة | Die Abfahrt ist um zehn Uhr. | المغادرة في الساعة العاشرة.
+die Ankunft, die Ankünfte | الوصول | Die Ankunft ist um zwölf Uhr. | الوصول في الساعة الثانية عشرة.
+abfahren | يغادر، ينطلق (وسيلة نقل) | Der Zug fährt gleich ab. | سيغادر القطار حالًا.
+ankommen | يصل | Wann kommen wir an? | متى سنصل؟
+einsteigen | يركب، يصعد | Bitte schnell einsteigen! | من فضلكم اركبوا بسرعة!
+aussteigen | ينزل | Ich steige hier aus. | أنزل هنا.
+der Schalter, die Schalter | الشبّاك (شبّاك الخدمة) | m: Der Schalter ist geschlossen. | الشبّاك مغلق.
+der Automat, die Automaten | الآلة (آلة البيع) | m: Kauf die Fahrkarte am Automaten. | اشترِ التذكرة من الآلة.
+pünktlich | في موعده، دقيق في المواعيد | Der Zug ist pünktlich. | القطار في موعده.
+die Reise, die Reisen | الرحلة، السفر | Gute Reise! | رحلة سعيدة!
 ~~~
 
 ## كلمات زيادة: المحطة والمطار
@@ -671,15 +671,15 @@ die Reise, die Reisen | الرحلة | Gute Reise! | رحلة سعيدة!
 [[abfliegen]] بينفصل زي [[abfahren]]: [[Wir fliegen um sechs Uhr ab]]. و [[der Anschluss]] = القطر أو الطيارة اللي هتركبها بعد كده.
 
 ~~~words المحطة والمطار
-der Bahnsteig, die Bahnsteige | الرصيف | Der Zug fährt von Bahnsteig drei. | القطر بيقوم من رصيف ٣.
-der Anschluss, die Anschlüsse | التوصيلة (القطر اللي بعده) | In Köln haben Sie Anschluss nach Bonn. | في كولونيا فيه قطر يكمّل بيك لبون.
-die Halle, die Hallen | الصالة | m: Treffen wir uns in der Halle? | نتقابل في الصالة؟
-abfliegen | الطيارة تقوم | Wir fliegen um sechs Uhr ab. | طيارتنا هتقوم الساعة ستة.
-der Abflug, die Abflüge | ميعاد قيام الطيارة | Der Abflug ist um sechs Uhr. | ميعاد قيام الطيارة الساعة ستة.
-das Gepäck | الشنط | Wo kann ich mein Gepäck lassen? | أسيب شنطي فين؟
-die Bahn, die Bahnen | القطر، السكة الحديد | Ich fahre gern mit der Bahn. | بحب أسافر بالقطر.
-die Fahrt, die Fahrten | الرحلة (بمواصلة) | Die Fahrt dauert zwei Stunden. | الرحلة بتاخد ساعتين.
-gültig | ساري، شغال | Die Fahrkarte ist heute gültig. | التذكرة سارية النهارده.
+der Bahnsteig, die Bahnsteige | الرصيف | Der Zug fährt von Bahnsteig drei. | يغادر القطار من الرصيف ٣.
+der Anschluss, die Anschlüsse | القطار الموصِّل (القطار التالي) | In Köln haben Sie Anschluss nach Bonn. | في كولونيا لديك قطار يُكمل بك إلى بون.
+die Halle, die Hallen | الصالة، القاعة | m: Treffen wir uns in der Halle? | هل نلتقي في الصالة؟
+abfliegen | تُقلع (الطائرة) | Wir fliegen um sechs Uhr ab. | تُقلع طائرتنا في الساعة السادسة.
+der Abflug, die Abflüge | موعد إقلاع الطائرة | Der Abflug ist um sechs Uhr. | موعد إقلاع الطائرة في الساعة السادسة.
+das Gepäck | الأمتعة | Wo kann ich mein Gepäck lassen? | أين يمكنني أن أترك أمتعتي؟
+die Bahn, die Bahnen | القطار، السكة الحديدية | Ich fahre gern mit der Bahn. | أحب السفر بالقطار.
+die Fahrt, die Fahrten | الرحلة (بوسيلة نقل) | Die Fahrt dauert zwei Stunden. | تستغرق الرحلة ساعتين.
+gültig | سارٍ، صالح | Die Fahrkarte ist heute gültig. | التذكرة سارية اليوم.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -687,9 +687,9 @@ gültig | ساري، شغال | Die Fahrkarte ist heute gültig. | التذكر�
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Regionalexpress | قطر إقليمي سريع (بين المدن القريبة) | m: Der Regionalexpress fährt jede Stunde. | القطر الإقليمي بيطلع كل ساعة.
-der ICE | أسرع قطر في ألمانيا | m: Der ICE fährt um acht Uhr ab. | قطر الـ ICE بيتحرك الساعة تمانية.
-lassen | يسيب | Wo kann ich mein Gepäck lassen? | أسيب شنطي فين؟
+der Regionalexpress | قطار إقليمي سريع (بين المدن القريبة) | m: Der Regionalexpress fährt jede Stunde. | ينطلق القطار الإقليمي كل ساعة.
+der ICE | أسرع قطار في ألمانيا | m: Der ICE fährt um acht Uhr ab. | ينطلق قطار الـ ICE في الساعة الثامنة.
+lassen | يترك | Wo kann ich mein Gepäck lassen? | أين يمكنني أن أترك أمتعتي؟
 ~~~
 
 [[umsteigen]] و [[die Verspätung]] (التأخير) مش في قايمة A1، بس مستحيل تركب قطر في ألمانيا من غيرهم.
@@ -894,15 +894,15 @@ Berlin liegt im Osten. || برلين في الشرق.
 ## الكلمات
 
 ~~~words فين ولفين
-wohin | لفين | Wohin fährst du? | رايح فين؟
-woher | منين | Woher kommst du? | إنت منين؟
-nach Hause | للبيت | Ich gehe jetzt nach Hause. | أنا روّح دلوقتي. (nach Hause: رايح للبيت)
-zu Hause | في البيت | m: Bist du heute zu Hause? | إنت في البيت النهارده؟ (zu Hause: موجود في البيت)
-das Land, die Länder | البلد | Ägypten ist ein schönes Land. | مصر بلد حلوة.
-das Ausland | برّه البلد | Ich arbeite im Ausland. | بشتغل برّه البلد.
-das Meer, die Meere | البحر | Wir fahren ans Meer. | رايحين البحر.
-der See, die Seen | البحيرة | Der See ist sehr schön. | البحيرة حلوة جدًا.
-gehen | يروح، يمشي | Wir gehen ins Kino. | رايحين السينما.
+wohin | إلى أين | Wohin fährst du? | إلى أين أنت ذاهب؟
+woher | من أين | Woher kommst du? | من أين أنت؟
+nach Hause | إلى البيت | Ich gehe jetzt nach Hause. | أعود إلى البيت الآن. (nach Hause: ذاهب إلى البيت)
+zu Hause | في البيت | m: Bist du heute zu Hause? | هل أنت في البيت اليوم؟ (zu Hause: موجود في البيت)
+das Land, die Länder | البلد | Ägypten ist ein schönes Land. | مصر بلد جميل.
+das Ausland | الخارج (خارج البلد) | Ich arbeite im Ausland. | أعمل في الخارج.
+das Meer, die Meere | البحر | Wir fahren ans Meer. | نذهب إلى البحر.
+der See, die Seen | البحيرة | Der See ist sehr schön. | البحيرة جميلة جدًا.
+gehen | يذهب، يمشي | Wir gehen ins Kino. | نذهب إلى السينما.
 ~~~
 
 ## كلمات زيادة: الفُسح والهوايات
@@ -910,16 +910,16 @@ gehen | يروح، يمشي | Wir gehen ins Kino. | رايحين السينما.
 [[interessieren]]: الحاجة هي الفاعل وإنت المفعول: [[Fußball interessiert mich]] = الكورة تهمّني. و [[Interesse an]] + Dativ: [[Ich habe Interesse an Musik]].
 
 ~~~words الفُسح والهوايات
-das Spiel, die Spiele | الماتش، اللعبة | Das Spiel beginnt um drei. | الماتش بيبدأ الساعة ٣.
-gewinnen | يكسب | Unsere Mannschaft gewinnt. | فريقنا بيكسب.
-der Verein, die Vereine | النادي | Ich spiele Fußball im Verein. | بلعب كورة في نادي.
-der Besucher, die Besucher | الزائر | Das Museum hat viele Besucher. | المتحف بيجيله زوّار كتير.
-das Interesse, die Interessen | الاهتمام | Hast du Interesse an Musik? | مهتم بالمزيكا؟ (حرفيًا: عندك اهتمام بالمزيكا؟)
-interessieren | يهم | Fußball interessiert mich nicht. | الكورة متهمّنيش. (الكورة هي الفاعل: «الكورة مش بتهمّني»)
-besonders | خصوصًا | Ich mag Filme, besonders Komödien. | بحب الأفلام، خصوصًا الكوميدي.
-der Ruhetag, die Ruhetage | يوم القفلة | Montag ist Ruhetag. | الإتنين يوم القفلة.
-wandern | يتمشّى في الطبيعة | Wir wandern gern in den Bergen. | بنحب نتمشّى في الجبال.
-mitmachen | يشارك | Willst du mitmachen? | عايز تشارك؟
+das Spiel, die Spiele | المباراة، اللعبة | Das Spiel beginnt um drei. | تبدأ المباراة في الساعة ٣.
+gewinnen | يفوز، يربح | Unsere Mannschaft gewinnt. | فريقنا يفوز.
+der Verein, die Vereine | النادي | Ich spiele Fußball im Verein. | ألعب كرة القدم في نادٍ.
+der Besucher, die Besucher | الزائر | Das Museum hat viele Besucher. | للمتحف زوّار كثيرون.
+das Interesse, die Interessen | الاهتمام | Hast du Interesse an Musik? | هل أنت مهتم بالموسيقى؟ (حرفيًا: هل لديك اهتمام بالموسيقى؟)
+interessieren | يهمّ | Fußball interessiert mich nicht. | كرة القدم لا تهمّني. (كرة القدم هي الفاعل)
+besonders | خصوصًا | Ich mag Filme, besonders Komödien. | أحب الأفلام، خصوصًا الكوميدية.
+der Ruhetag, die Ruhetage | يوم الإغلاق | Montag ist Ruhetag. | الاثنين يوم الإغلاق.
+wandern | يتنزّه سيرًا في الطبيعة | Wir wandern gern in den Bergen. | نحب التنزّه في الجبال.
+mitmachen | يشارك | Willst du mitmachen? | هل تريد أن تشارك؟
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -927,12 +927,12 @@ mitmachen | يشارك | Willst du mitmachen? | عايز تشارك؟
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-das Museum | المتحف | Kostet das Museum etwas? | المتحف بفلوس؟
-der Norden | الشمال | m: Hamburg liegt im Norden. | هامبورج في الشمال.
-der Süden | الجنوب | m: München liegt im Süden. | ميونخ في الجنوب.
-der Westen | الغرب | m: Köln liegt im Westen. | كولونيا في الغرب.
-der Osten | الشرق | m: Berlin liegt im Osten. | برلين في الشرق.
-die Mannschaft | الفريق (في الرياضة) | Unsere Mannschaft gewinnt. | فريقنا بيكسب.
+das Museum | المتحف | Kostet das Museum etwas? | هل دخول المتحف بمقابل؟
+der Norden | الشمال | m: Hamburg liegt im Norden. | تقع هامبورج في الشمال.
+der Süden | الجنوب | m: München liegt im Süden. | تقع ميونخ في الجنوب.
+der Westen | الغرب | m: Köln liegt im Westen. | تقع كولونيا في الغرب.
+der Osten | الشرق | m: Berlin liegt im Osten. | تقع برلين في الشرق.
+die Mannschaft | الفريق (في الرياضة) | Unsere Mannschaft gewinnt. | فريقنا يفوز.
 ~~~
 
 [[der See]] (البحيرة) غير [[die See]] (البحر في الشمال). وفي A1 البحر [[das Meer]].
@@ -1191,28 +1191,28 @@ f: Guten Tag, liebe Gäste! Das Museum links ist jeden Tag von neun bis siebzehn
 ## الكلمات: الطقس
 
 ~~~words الطقس
-das Wetter | الطقس | Wie ist das Wetter heute? | الجو عامل إيه النهارده؟
-die Sonne | الشمس | Die Sonne scheint. | الشمس طالعة.
-der Regen | المطر | Ich mag keinen Regen. | مبحبش المطر.
-regnen | تمطر | Es regnet schon wieder. | الدنيا بتمطر تاني. (es regnet: الـ es هنا مالهاش معنى، الفعل محتاج فاعل)
-der Wind, die Winde | الهوا، الريح | Der Wind ist stark. | الهوا شديد.
-kalt | برد | Im Winter ist es kalt. | في الشتا الجو برد.
-heiß | حر | Im Sommer ist es sehr heiß. | في الصيف الجو حر جدًا.
-warm | دافي | Heute ist es warm. | النهارده الجو دافي.
+das Wetter | الطقس | Wie ist das Wetter heute? | كيف الطقس اليوم؟
+die Sonne | الشمس | Die Sonne scheint. | الشمس مشرقة.
+der Regen | المطر | Ich mag keinen Regen. | لا أحب المطر.
+regnen | تمطر | Es regnet schon wieder. | إنها تمطر مرة أخرى. (es regnet: كلمة es هنا بلا معنى، لكن الفعل يحتاج إلى فاعل)
+der Wind, die Winde | الريح، الهواء | Der Wind ist stark. | الريح شديدة.
+kalt | بارد | Im Winter ist es kalt. | في الشتاء يكون الجو باردًا.
+heiß | حارّ | Im Sommer ist es sehr heiß. | في الصيف يكون الجو حارًّا جدًا.
+warm | دافئ | Heute ist es warm. | الجو دافئ اليوم.
 der Grad, die Grade | الدرجة (حرارة) | Es sind fünfundzwanzig Grad. | الحرارة ٢٥ درجة.
 ~~~
 
 ## الكلمات: السفر والفندق
 
 ~~~words السفر والفندق
-der Urlaub | الأجازة | Wir machen Urlaub in Spanien. | هنقضّي الإجازة في إسبانيا.
+der Urlaub | الإجازة | Wir machen Urlaub in Spanien. | سنقضي الإجازة في إسبانيا.
 das Hotel, die Hotels | الفندق | Das Hotel ist am Meer. | الفندق على البحر.
-das Einzelzimmer, die Einzelzimmer | أوضة لفرد | Ich brauche ein Einzelzimmer. | محتاج أوضة لفرد.
-das Doppelzimmer, die Doppelzimmer | أوضة لاتنين | Wir nehmen ein Doppelzimmer. | هناخد أوضة لاتنين.
-die Halbpension | فطار وعشا | Das Zimmer ist mit Halbpension. | الأوضة بالفطار والعشا.
-der Koffer, die Koffer | الشنطة (سفر) | Mein Koffer ist zu schwer. | شنطتي تقيلة أوي.
-der Pass, die Pässe | الباسبور | Vergiss deinen Pass nicht! | متنساش الباسبور بتاعك!
-reisen | يسافر | m: Ich reise sehr gern. | بحب السفر جدًا.
+das Einzelzimmer, die Einzelzimmer | غرفة لشخص واحد | Ich brauche ein Einzelzimmer. | أحتاج إلى غرفة لشخص واحد.
+das Doppelzimmer, die Doppelzimmer | غرفة لشخصين | Wir nehmen ein Doppelzimmer. | سنأخذ غرفة لشخصين.
+die Halbpension | الإفطار والعشاء (نصف إقامة) | Das Zimmer ist mit Halbpension. | الغرفة مع الإفطار والعشاء.
+der Koffer, die Koffer | حقيبة السفر | Mein Koffer ist zu schwer. | حقيبتي ثقيلة جدًا.
+der Pass, die Pässe | جواز السفر | Vergiss deinen Pass nicht! | لا تنسَ جواز سفرك!
+reisen | يسافر | m: Ich reise sehr gern. | أحب السفر كثيرًا.
 ~~~
 
 ## كلمات زيادة: الطبيعة والرحلات
@@ -1220,22 +1220,22 @@ reisen | يسافر | m: Ich reise sehr gern. | بحب السفر جدًا.
 [[besichtigen]] = تزور مكان عشان تتفرج عليه (متحف، كنيسة)، و [[besuchen]] للناس والأماكن. و [[der Reiseführer]] ليها معنيين: المرشد، والكتاب.
 
 ~~~words الطبيعة والرحلات
-die Temperatur, die Temperaturen | درجة الحرارة | Die Temperatur ist heute zwanzig Grad. | درجة الحرارة النهارده عشرين.
-der Baum, die Bäume | الشجرة | Vor dem Haus steht ein großer Baum. | قدام البيت فيه شجرة كبيرة.
-die Blume, die Blumen | الوردة | Ich kaufe Blumen für meine Mutter. | هشتري ورد لماما.
-tot | ميت | Die Pflanze ist leider tot. | الزرعة للأسف ماتت.
-das Reisebüro, die Reisebüros | مكتب السفر | Ich buche die Reise im Reisebüro. | هحجز الرحلة من مكتب السفر.
-der Reiseführer, die Reiseführer | المرشد السياحي | Der Reiseführer erklärt alles. | المرشد السياحي بيشرح كل حاجة.
-die Sehenswürdigkeit, die Sehenswürdigkeiten | مكان سياحي | Berlin hat viele Sehenswürdigkeiten. | برلين فيها أماكن سياحية كتير.
-besichtigen | يزور ويتفرج | Morgen besichtigen wir das Museum. | بكرة هنزور المتحف.
-die Führung, die Führungen | جولة بمرشد | Die Führung beginnt um zehn Uhr. | الجولة بتبدأ الساعة عشرة.
-der Prospekt, die Prospekte | البروشور | Im Prospekt stehen alle Preise. | في البروشور كل الأسعار مكتوبة.
-der Blick | المنظر | Das Zimmer hat einen Blick aufs Meer. | الأوضة بتطل على البحر. (حرفيًا: الأوضة عندها منظر على البحر)
-das Apartment, die Apartments | شقة صغيرة مفروشة | m: Wir mieten ein Apartment am Meer. | هنأجّر شقة صغيرة على البحر.
-die Rezeption | الاستقبال (في فندق) | Fragen Sie bitte an der Rezeption. | لو سمحت اسأل في الاستقبال.
-übernachten | يبات (في فندق) | Wir übernachten in Hamburg. | هنبات في هامبورج.
-der Zoll | الجمرك | Am Flughafen gibt es den Zoll. | في المطار فيه جمرك.
-scheinen | تشرق (الشمس)، يبدو | Die Sonne scheint heute. | الشمس طالعة النهارده.
+die Temperatur, die Temperaturen | درجة الحرارة | Die Temperatur ist heute zwanzig Grad. | درجة الحرارة اليوم عشرون.
+der Baum, die Bäume | الشجرة | Vor dem Haus steht ein großer Baum. | أمام البيت شجرة كبيرة.
+die Blume, die Blumen | الزهرة، الوردة | Ich kaufe Blumen für meine Mutter. | أشتري زهورًا لأمي.
+tot | ميت | Die Pflanze ist leider tot. | النبتة ماتت للأسف.
+das Reisebüro, die Reisebüros | مكتب السفر | Ich buche die Reise im Reisebüro. | أحجز الرحلة في مكتب السفر.
+der Reiseführer, die Reiseführer | المرشد السياحي | Der Reiseführer erklärt alles. | المرشد السياحي يشرح كل شيء.
+die Sehenswürdigkeit, die Sehenswürdigkeiten | مَعلَم سياحي | Berlin hat viele Sehenswürdigkeiten. | في برلين معالم سياحية كثيرة.
+besichtigen | يزور ويتفرّج على | Morgen besichtigen wir das Museum. | غدًا سنزور المتحف.
+die Führung, die Führungen | جولة بمرشد | Die Führung beginnt um zehn Uhr. | تبدأ الجولة في الساعة العاشرة.
+der Prospekt, die Prospekte | النشرة الإعلانية | Im Prospekt stehen alle Preise. | كل الأسعار مكتوبة في النشرة.
+der Blick | المنظر، الإطلالة | Das Zimmer hat einen Blick aufs Meer. | الغرفة تطل على البحر. (حرفيًا: للغرفة منظر على البحر)
+das Apartment, die Apartments | شقة صغيرة مفروشة | m: Wir mieten ein Apartment am Meer. | سنستأجر شقة صغيرة على البحر.
+die Rezeption | الاستقبال (في فندق) | Fragen Sie bitte an der Rezeption. | من فضلك اسأل في الاستقبال.
+übernachten | يبيت (في فندق) | Wir übernachten in Hamburg. | سنبيت في هامبورج.
+der Zoll | الجمارك | Am Flughafen gibt es den Zoll. | في المطار توجد جمارك.
+scheinen | تُشرق (الشمس)، يبدو | Die Sonne scheint heute. | الشمس مشرقة اليوم.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -1243,14 +1243,14 @@ scheinen | تشرق (الشمس)، يبدو | Die Sonne scheint heute. | الش�
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-das Schloss | القصر (وكمان القفل) | Das Schloss ist sehr alt. | القصر قديم جدًا.
-windig | فيه هوا | m: Im Herbst ist es windig. | في الخريف فيه هوا.
-schneien | تتلج | m: Im Winter schneit es manchmal. | في الشتا ساعات بتتلج.
-der Hafen | الميناء | m: Wir gehen heute zum Hafen. | رايحين الميناء النهارده.
-der Brunnen | النافورة | Wir treffen uns am Brunnen. | هنتقابل عند النافورة.
-bewölkt | غيم (السما مليانة سحاب) | m: Heute ist es bewölkt. | النهارده الدنيا غيم.
-überall | في كل حتة | Hier ist überall Schnee. | هنا فيه تلج في كل حتة.
-vergessen | ينسى | Vergiss deinen Pass nicht! | متنساش الباسبور بتاعك!
+das Schloss | القصر (وأيضًا القُفل) | Das Schloss ist sehr alt. | القصر قديم جدًا.
+windig | عاصف، كثير الرياح | m: Im Herbst ist es windig. | في الخريف يكون الجو عاصفًا.
+schneien | تُثلج | m: Im Winter schneit es manchmal. | في الشتاء تُثلج أحيانًا.
+der Hafen | الميناء | m: Wir gehen heute zum Hafen. | سنذهب إلى الميناء اليوم.
+der Brunnen | النافورة | Wir treffen uns am Brunnen. | سنلتقي عند النافورة.
+bewölkt | غائم (السماء مليئة بالسحب) | m: Heute ist es bewölkt. | الجو غائم اليوم.
+überall | في كل مكان | Hier ist überall Schnee. | يوجد ثلج هنا في كل مكان.
+vergessen | ينسى | Vergiss deinen Pass nicht! | لا تنسَ جواز سفرك!
 ~~~
 
 ## قول بصوتك
@@ -1468,14 +1468,14 @@ Hamburg ist größer als Bremen, aber Berlin ist am größten. || هامبورج
 ## الكلمات
 
 ~~~words قارن
-schnell | سريع | m: Der Zug ist sehr schnell. | القطر سريع جدًا.
-bequem | مريح | Das Sofa ist bequem. | الكنبة مريحة.
-hoch | عالي | m: Der Berg ist sehr hoch. | الجبل عالي جدًا.
-als | من (في المقارنة) | Der Zug ist schneller als der Bus. | القطر أسرع من الأتوبيس.
-wie | زي (في المقارنة) | m: Er ist so groß wie sein Bruder. | هو طويل قد أخوه.
-mehr | أكتر | Ich möchte mehr Zeit. | عايز وقت أكتر.
-am meisten | الأكتر (في الكمية) | m: Er arbeitet am meisten. | هو أكتر واحد بيشتغل.
-das Flugzeug, die Flugzeuge | الطيارة | Das Flugzeug ist am schnellsten. | الطيارة هي الأسرع.
+schnell | سريع | m: Der Zug ist sehr schnell. | القطار سريع جدًا.
+bequem | مريح | Das Sofa ist bequem. | الأريكة مريحة.
+hoch | عالٍ، مرتفع | m: Der Berg ist sehr hoch. | الجبل عالٍ جدًا.
+als | من (في المقارنة) | Der Zug ist schneller als der Bus. | القطار أسرع من الحافلة.
+wie | مثل (في المقارنة) | m: Er ist so groß wie sein Bruder. | هو طويل مثل أخيه.
+mehr | أكثر | Ich möchte mehr Zeit. | أريد وقتًا أكثر.
+am meisten | الأكثر (في الكمية) | m: Er arbeitet am meisten. | هو أكثر من يعمل.
+das Flugzeug, die Flugzeuge | الطائرة | Das Flugzeug ist am schnellsten. | الطائرة هي الأسرع.
 ~~~
 
 ## كلمات زيادة: من جمل الدرس
@@ -1483,10 +1483,10 @@ das Flugzeug, die Flugzeuge | الطيارة | Das Flugzeug ist am schnellsten. 
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Pension | البنسيون (فندق صغير رخيص) | Die Pension ist klein, aber billig. | البنسيون صغير، بس رخيص.
-inklusive | شامل | Das Frühstück ist inklusive. | الفطار شامل.
-der Mantel | البالطو | Die Jacke kostet sechzig Euro, der Mantel neunzig. | الجاكت بستين يورو، والبالطو بتسعين.
-der Berg | الجبل | m: Der Berg ist sehr hoch. | الجبل عالي جدًا.
+die Pension | النُّزُل (فندق صغير رخيص) | Die Pension ist klein, aber billig. | النُّزُل صغير، لكنه رخيص.
+inklusive | شامل | Das Frühstück ist inklusive. | الإفطار مشمول.
+der Mantel | المعطف | Die Jacke kostet sechzig Euro, der Mantel neunzig. | السترة بستين يورو، والمعطف بتسعين.
+der Berg | الجبل | m: Der Berg ist sehr hoch. | الجبل عالٍ جدًا.
 ~~~
 
 ## اقرا: تلات فنادق
@@ -1721,15 +1721,15 @@ Zahlung:              ☐ bar  ☐ Kreditkarte   (5)
 الكلمات دي جت في جمل الدرس ومكانش ليها كارت. دوس ▶ تسمع الكلمة، و 🐢 تسمعها أبطأ.
 
 ~~~words من جمل الدرس
-das Gate | البوابة في المطار | m: Unser Flug geht von Gate B zwölf. | طيارتنا من بوابة B12.
-der Flug | الرحلة بالطيارة | Der Flug nach Kairo dauert vier Stunden. | الرحلة للقاهرة بتاخد ٤ ساعات.
-der Passagier | الراكب (في الطيارة) | Alle Passagiere sind im Flugzeug. | كل الركاب في الطيارة.
-der Intercity | قطر سريع بين المدن (IC) | m: Der Intercity hat Verspätung. | قطر الـ Intercity متأخر.
-die Jugendherberge | بيت الشباب (فندق رخيص للشباب والعيلات) | Wir schlafen in der Jugendherberge. | هننام في بيت الشباب.
-der Mietwagen | عربية إيجار | m: Wir nehmen einen Mietwagen. | هناخد عربية إيجار.
-der Fahrradverleih | تأجير العجل | Der Fahrradverleih ist am Bahnhof. | تأجير العجل عند المحطة.
-der Dom | الكاتدرائية (كنيسة كبيرة) | m: Zuerst gehe ich zum Dom. Er ist direkt am Bahnhof. | الأول هروح الكاتدرائية. هي جنب المحطة على طول.
-gratis | ببلاش | Der Stadtplan ist gratis. | خريطة البلد ببلاش.
+das Gate | البوابة في المطار | m: Unser Flug geht von Gate B zwölf. | رحلتنا من البوابة B12.
+der Flug | الرحلة الجوية | Der Flug nach Kairo dauert vier Stunden. | تستغرق الرحلة إلى القاهرة ٤ ساعات.
+der Passagier | الراكب (في الطائرة) | Alle Passagiere sind im Flugzeug. | كل الركاب في الطائرة.
+der Intercity | قطار سريع بين المدن (IC) | m: Der Intercity hat Verspätung. | قطار الـ Intercity متأخر.
+die Jugendherberge | بيت الشباب (فندق رخيص للشباب والعائلات) | Wir schlafen in der Jugendherberge. | سننام في بيت الشباب.
+der Mietwagen | سيارة مستأجرة | m: Wir nehmen einen Mietwagen. | سنأخذ سيارة مستأجرة.
+der Fahrradverleih | تأجير الدراجات | Der Fahrradverleih ist am Bahnhof. | مكتب تأجير الدراجات عند المحطة.
+der Dom | الكاتدرائية (كنيسة كبيرة) | m: Zuerst gehe ich zum Dom. Er ist direkt am Bahnhof. | أولًا سأذهب إلى الكاتدرائية. إنها بجانب المحطة مباشرةً.
+gratis | مجّانًا | Der Stadtplan ist gratis. | خريطة المدينة مجّانية.
 ~~~
 `,
           deep: {

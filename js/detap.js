@@ -9,228 +9,228 @@
 
 /* «form form … | base | meaning» (the base is what the card would be under; «-» = the form is its own base) */
 const DE_FIX_SRC = `
-der | - | الـ (للمذكر). وبعد حرف جر بيبقى للمؤنث: mit der Mutter
-die | - | الـ (للمؤنث وللجمع)
-das | - | الـ (للمحايد)، أو «ده/دي»: Das ist mein Bruder = ده أخويا
-den | der | الـ للمذكر وهو مفعول (Akkusativ): Ich nehme den Bus
-dem | der | الـ بعد حرف جر زي mit/in/bei (Dativ): mit dem Bus
-des | der | بتاع الـ (Genitiv، نادر في A1)
-ein | - | واحد / ـة (أداة النكرة للمذكر والمحايد): ein Kaffee = قهوة
-eine | ein | واحدة (أداة النكرة للمؤنث): eine Tasche = شنطة
-einen | ein | واحد، للمذكر وهو مفعول (Akkusativ): Ich habe einen Bruder
-einem | ein | واحد بعد حرف جر (Dativ): in einem Restaurant
-einer | ein | واحدة بعد حرف جر (Dativ): in einer Schule
-kein | - | مفيش / مش (نفي الاسم): kein Problem = مفيش مشكلة
-keine keinen keinem keiner | kein | مفيش / مش (نفي الاسم، بنهاية حسب النوع): Ich habe keine Zeit = معنديش وقت
+der | - | أداة التعريف للمذكر، وبعد حرف الجر تكون للمؤنث: mit der Mutter
+die | - | أداة التعريف (للمؤنث وللجمع)
+das | - | أداة التعريف (للمحايد)، أو «هذا/هذه»: Das ist mein Bruder = هذا أخي
+den | der | أداة التعريف للمذكر حين يكون مفعولًا به (Akkusativ): Ich nehme den Bus
+dem | der | أداة التعريف بعد حرف جر مثل mit/in/bei (Dativ): mit dem Bus
+des | der | أداة التعريف للملكية (Genitiv، نادرة في A1)
+ein | - | أداة النكرة للمذكر والمحايد (بمعنى: واحد): ein Kaffee = قهوة
+eine | ein | أداة النكرة للمؤنث (بمعنى: واحدة): eine Tasche = حقيبة
+einen | ein | أداة النكرة للمذكر حين يكون مفعولًا به (Akkusativ): Ich habe einen Bruder
+einem | ein | أداة النكرة بعد حرف جر (Dativ): in einem Restaurant
+einer | ein | أداة النكرة للمؤنث بعد حرف جر (Dativ): in einer Schule
+kein | - | لا / ليس (نفي الاسم): kein Problem = لا مشكلة
+keine keinen keinem keiner | kein | لا / ليس (نفي الاسم، بنهاية حسب الجنس والحالة): Ich habe keine Zeit = ليس لديّ وقت
 ich | - | أنا
-du | - | إنت (للقريبين)
+du | - | أنتَ / أنتِ (للمقرّبين)
 er | - | هو
-sie | - | هي، أو هما (الجمع). لو مكتوبة Sie بحرف كبير في نص الجملة = حضرتك
-es | - | هو/هي لحاجة محايدة، أو مالوش ترجمة: Es regnet = بتمطر
-wir | - | إحنا
-ihr | - | إنتو، أو «بتاعها»: ihr Mann = جوزها
-Sie | - | حضرتك (بأدب)، وفي أول الجملة ممكن تكون «هي» أو «هما»
-mich | ich | ني (أنا كمفعول): Er sieht mich = بيشوفني
-mir | ich | ليا (Dativ): Gib mir das = إديني ده
-dich | du | ك (إنت كمفعول)
-dir | du | ليك (Dativ): Wie geht es dir? = عامل إيه؟
-ihn | er | ـه (هو كمفعول): Ich kenne ihn = أعرفه
-ihm | er | ليه (Dativ)
-uns | wir | ـنا / لينا
-euch | ihr | ـكم / ليكم
-Ihnen | Sie | لحضرتك (Dativ): Wie geht es Ihnen? = حضرتك عامل إيه؟
-mein meine meinen meinem meiner meins | mein | بتاعي: mein Bruder = أخويا
-dein deine deinen deinem deiner | dein | بتاعك: dein Handy = موبايلك
-sein seine seinen seinem seiner | sein | بتاعه: sein Auto = عربيته (وsein لوحدها ممكن تكون الفعل «يكون»)
-ihre ihren ihrem ihrer | ihr | بتاعها أو بتاعهم: ihre Tochter = بنتها
-Ihr Ihre Ihren Ihrem Ihrer | Ihr | بتاع حضرتك: Ihr Name = اسم حضرتك
-unser unsere unseren unserem unserer | unser | بتاعنا
-euer eure euren eurem | euer | بتاعكم
+sie | - | هي، أو هم (الجمع). وإذا كُتبت Sie بحرف كبير في وسط الجملة = حضرتك
+es | - | هو/هي لشيء محايد، أو لا تُترجم: Es regnet = إنها تمطر
+wir | - | نحن
+ihr | - | أنتم، أو «ـها» للملكية: ihr Mann = زوجها
+Sie | - | حضرتك (للاحترام)، وفي أول الجملة قد تعني «هي» أو «هم»
+mich | ich | ـني (أنا مفعولًا به): Er sieht mich = هو يراني
+mir | ich | لي (Dativ): Gib mir das = أعطني هذا
+dich | du | ـكَ (أنت مفعولًا به)
+dir | du | لك (Dativ): Wie geht es dir? = كيف حالك؟
+ihn | er | ـه (هو مفعولًا به): Ich kenne ihn = أعرفه
+ihm | er | له (Dativ)
+uns | wir | ـنا / لنا
+euch | ihr | ـكم / لكم
+Ihnen | Sie | لحضرتك (Dativ): Wie geht es Ihnen? = كيف حال حضرتك؟
+mein meine meinen meinem meiner meins | mein | ـي (الخاص بي): mein Bruder = أخي
+dein deine deinen deinem deiner | dein | ـكَ (الخاص بك): dein Handy = هاتفك المحمول
+sein seine seinen seinem seiner | sein | ـه (الخاص به): sein Auto = سيارته (وsein وحدها قد تكون الفعل «يكون»)
+ihre ihren ihrem ihrer | ihr | ـها أو ـهم (الخاص بها أو بهم): ihre Tochter = ابنتها
+Ihr Ihre Ihren Ihrem Ihrer | Ihr | الخاص بحضرتك: Ihr Name = اسم حضرتك
+unser unsere unseren unserem unserer | unser | ـنا (الخاص بنا)
+euer eure euren eurem | euer | ـكم (الخاص بكم)
 bin | sein | أكون (أنا): Ich bin Karim = أنا كريم
-bist | sein | تكون (إنت)
-ist | sein | يكون (هو/هي)، وغالبًا مالوش ترجمة: Das ist gut = ده كويس
-sind | sein | يكونوا، أو حضرتك تكون
-seid | sein | تكونوا (إنتو)
-war | sein | كان / كنت
-warst | sein | كنت (إنت)
-waren | sein | كانوا / كنا
-habe | haben | عندي
-hast | haben | عندك
-hat | haben | عنده / عندها
-habt | haben | عندكم
-hatte | haben | كان عندي / كان عنده
-hatten | haben | كان عندنا / عندهم
-hätte | haben | كان نفسي في (بأدب): Ich hätte gern … = عايز … لو سمحت
-kann | können | أقدر / يقدر
-kannst | können | تقدر
-können | - | يقدر، ممكن
-muss | müssen | لازم (أنا/هو)
-musst | müssen | لازم (إنت)
-müssen | - | لازم
-darf | dürfen | مسموح لي/له
-darfst | dürfen | مسموح لك
-dürfen | - | مسموح
-will | wollen | عايز (أنا/هو)
-willst | wollen | عايز (إنت)
-wollen | - | عايز، ناوي
-soll | sollen | المفروض (أنا/هو)
-sollst | sollen | المفروض (إنت)
-sollen | - | المفروض
-mag | mögen | بحب / بيحب
-möchte | möchten | عايز (بأدب)
-möchtest | möchten | عايز (إنت، بأدب)
-möchten | - | عايزين، أو حضرتك عايز
+bist | sein | تكون (أنت)
+ist | sein | يكون (هو/هي)، وغالبًا لا يُترجم: Das ist gut = هذا جيد
+sind | sein | يكونون، أو حضرتك تكون
+seid | sein | تكونون (أنتم)
+war | sein | كان / كنتُ
+warst | sein | كنتَ (أنت)
+waren | sein | كانوا / كنّا
+habe | haben | لديّ، عندي
+hast | haben | لديك، عندك
+hat | haben | لديه / لديها
+habt | haben | لديكم
+hatte | haben | كان لديّ / كان لديه
+hatten | haben | كان لدينا / كان لديهم
+hätte | haben | كنتُ أودّ (بأدب): Ich hätte gern … = أريد … من فضلك
+kann | können | أستطيع / يستطيع
+kannst | können | تستطيع
+können | - | يستطيع، يمكن
+muss | müssen | يجب (عليّ / عليه)
+musst | müssen | يجب (عليك)
+müssen | - | يجب
+darf | dürfen | يُسمح لي / له
+darfst | dürfen | يُسمح لك
+dürfen | - | يُسمح
+will | wollen | أريد / يريد
+willst | wollen | تريد (أنت)
+wollen | - | يريد، ينوي
+soll | sollen | ينبغي (لي / له)
+sollst | sollen | ينبغي (لك)
+sollen | - | ينبغي
+mag | mögen | أحب / يحب
+möchte | möchten | أودّ / يودّ (بأدب)
+möchtest | möchten | تودّ (أنت، بأدب)
+möchten | - | نودّ، أو حضرتك تودّ
 weiß | wissen | أعرف / يعرف (معلومة)
 weißt | wissen | تعرف (معلومة)
-wird | werden | هيبقى / بيبقى
-würde | werden | كنت هـ… (بأدب): Ich würde gern … = حابب …
-gibt | geben | يدي، و es gibt = فيه / موجود
-gib | geben | إدّي (أمر)
-fährt fährst | fahren | بيروح بمواصلة / بيسوق
-nimmt nimmst nimm | nehmen | بياخد
-sieht siehst | sehen | بيشوف
-isst | essen | بياكل
-liest | lesen | بيقرا
-spricht sprichst | sprechen | بيتكلم
-schläft schläfst | schlafen | بينام
-trifft | treffen | بيقابل
-hilft | helfen | بيساعد
-fällt | fallen | بيقع، و fällt aus = اتلغى
-fängt fängst | anfangen | بيبدأ (الفعل anfangen متقسم: fängt … an)
-lädt | einladen | بيعزم (lädt … ein)
-läuft | laufen | بيجري / بيمشي
-tut | tun | بيعمل، و tut weh = بيوجع، و tut mir leid = آسف
-frisst | fressen | بياكل (للحيوانات)
-gefällt | gefallen | عاجب: Das gefällt mir = ده عاجبني
-gemacht | machen | عمل (اسم المفعول: hat gemacht)
-gelernt | lernen | اتعلم (hat gelernt)
+wird | werden | سيصبح / يصبح
+würde | werden | كنتُ سـ… (بأدب): Ich würde gern … = أودّ …
+gibt | geben | يُعطي، و es gibt = يوجد
+gib | geben | أعطِ (أمر)
+fährt fährst | fahren | يذهب بوسيلة مواصلات / يقود
+nimmt nimmst nimm | nehmen | يأخذ
+sieht siehst | sehen | يرى
+isst | essen | يأكل
+liest | lesen | يقرأ
+spricht sprichst | sprechen | يتكلم
+schläft schläfst | schlafen | ينام
+trifft | treffen | يقابل
+hilft | helfen | يساعد
+fällt | fallen | يسقط، و fällt aus = أُلغي
+fängt fängst | anfangen | يبدأ (الفعل anfangen منفصل: fängt … an)
+lädt | einladen | يدعو (lädt … ein)
+läuft | laufen | يجري / يمشي
+tut | tun | يفعل، و tut weh = يؤلم، و tut mir leid = أنا آسف
+frisst | fressen | يأكل (للحيوانات)
+gefällt | gefallen | يُعجب: Das gefällt mir = هذا يعجبني
+gemacht | machen | فعل (اسم المفعول: hat gemacht)
+gelernt | lernen | تعلّم (hat gelernt)
 gegessen | essen | أكل (hat gegessen)
-gearbeitet | arbeiten | اشتغل (hat gearbeitet)
-gelesen | lesen | قرا (hat gelesen)
-geblieben | bleiben | فضل (ist geblieben)
+gearbeitet | arbeiten | عمل (hat gearbeitet)
+gelesen | lesen | قرأ (hat gelesen)
+geblieben | bleiben | بقي (ist geblieben)
 verstanden | verstehen | فهم (hat verstanden)
-verloren | verlieren | ضيّع (hat verloren)
-gefunden | finden | لقى (hat gefunden)
-genommen | nehmen | أخد (hat genommen)
-am | - | am = an dem: يوم (am Montag)، أو عند/على (am Fenster). جدول الكلمات الملزوقة في درس «Am Montag um acht»
+verloren | verlieren | أضاع، فقد (hat verloren)
+gefunden | finden | وجد (hat gefunden)
+genommen | nehmen | أخذ (hat genommen)
+am | - | am = an dem: يوم (am Montag)، أو عند/على (am Fenster). جدول الكلمات المدمجة في درس «Am Montag um acht»
 im | - | im = in dem: في (im Mai، im Kino)
-ins | - | ins = in das: لـ (ins Kino = للسينما)
-zum | - | zum = zu dem: لـ (zum Arzt = للدكتور)
-zur | - | zur = zu der: لـ (zur Arbeit = للشغل)
-beim | - | beim = bei dem: عند (beim Arzt = عند الدكتور)
+ins | - | ins = in das: إلى (ins Kino = إلى السينما)
+zum | - | zum = zu dem: إلى (zum Arzt = إلى الطبيب)
+zur | - | zur = zu der: إلى (zur Arbeit = إلى العمل)
+beim | - | beim = bei dem: عند (beim Arzt = عند الطبيب)
 vom | - | vom = von dem: من (vom Bahnhof)
-in | - | في، أو لجوه
-an | - | على / عند، أو آخر فعل متقسم (rufe … an)
-auf | - | على (فوق)، أو آخر فعل متقسم (stehe … auf)
-aus | - | من (بلد)، أو آخر فعل متقسم (fällt … aus)
+in | - | في، أو إلى الداخل
+an | - | على / عند، أو آخر فعل منفصل (rufe … an)
+auf | - | على (فوق)، أو آخر فعل منفصل (stehe … auf)
+aus | - | من (بلد)، أو آخر فعل منفصل (fällt … aus)
 bei | - | عند
-mit | - | مع، أو بـ (mit dem Bus = بالأتوبيس)
-nach | - | لـ (مدينة/بلد)، أو بعد (nach dem Essen)
-von | - | من، أو بتاع
-zu | - | لـ (لعند حد)، أو «أوي» قبل صفة: zu teuer = غالي أوي
-für | - | عشان / لـ: für dich = عشانك
-um | - | الساعة (um acht)، أو حوالين
-bis | - | لحد: bis morgen = أشوفك بكرة
-seit | - | من (مدة لسه مستمرة): seit zwei Jahren = من سنتين
-ab | - | من (وطالع): ab Montag = من يوم الإتنين
-neben | - | جنب
-vor | - | قدام، أو قبل، أو «إلا» في الساعة: zehn vor acht = تمانية إلا عشرة
-hinter | - | ورا
+mit | - | مع، أو بـ (mit dem Bus = بالحافلة)
+nach | - | إلى (مدينة/بلد)، أو بعد (nach dem Essen)
+von | - | من، أو للملكية
+zu | - | إلى (إلى شخص)، أو «جدًا / أكثر من اللازم» قبل الصفة: zu teuer = غالٍ جدًا
+für | - | من أجل / لـ: für dich = من أجلك
+um | - | في الساعة (um acht)، أو حول
+bis | - | حتى: bis morgen = أراك غدًا
+seit | - | منذ (لمدة ما زالت مستمرة): seit zwei Jahren = منذ سنتين
+ab | - | ابتداءً من: ab Montag = ابتداءً من يوم الاثنين
+neben | - | بجانب
+vor | - | أمام، أو قبل، أو «إلا» في الساعة: zehn vor acht = الثامنة إلا عشر دقائق
+hinter | - | خلف، وراء
 über | - | فوق، أو عن
 unter | - | تحت، أو أقل من
 zwischen | - | بين
-gegenüber | - | قصاد
-ohne | - | من غير
-pro | - | في الـ: pro Woche = في الأسبوع
-per | - | بـ (طريقة): per E-Mail = بالإيميل
+gegenüber | - | مقابل
+ohne | - | بدون
+pro | - | في الـ (لكل): pro Woche = في الأسبوع
+per | - | بـ (وسيلة): per E-Mail = بالبريد الإلكتروني
 und | - | و
-oder | - | ولا / أو
-aber | - | بس / لكن
-denn | - | عشان، وفي السؤال بتلطّفه: Was ist denn los? = هو فيه إيه؟
-sondern | - | لأ … (بعد نفي): nicht heute, sondern morgen = مش النهارده، لأ بكرة
-dass | - | إن: Ich glaube, dass … = أظن إن …
-wenn | - | لو / لما
-weil | - | عشان
-also | - | يعني / يبقى
-dann | - | بعدين، أو يبقى
-nicht | - | مش / ما…ش
-nichts | - | ولا حاجة
-noch | - | لسه، أو كمان: noch einmal = مرة كمان
-schon | - | خلاص / بالفعل
-auch | - | كمان
-nur | - | بس (فقط)
+oder | - | أم / أو
+aber | - | لكن
+denn | - | لأنّ، وفي السؤال يلطّفه: Was ist denn los? = ماذا حدث إذن؟
+sondern | - | بل (بعد نفي): nicht heute, sondern morgen = ليس اليوم، بل غدًا
+dass | - | أنّ: Ich glaube, dass … = أظن أنّ …
+wenn | - | إذا / عندما
+weil | - | لأنّ
+also | - | أي / إذن
+dann | - | ثم، أو إذن
+nicht | - | لا / ليس
+nichts | - | لا شيء
+noch | - | ما زال، أو أيضًا: noch einmal = مرة أخرى
+schon | - | بالفعل / قد
+auch | - | أيضًا
+nur | - | فقط
 sehr | - | جدًا
-ganz | - | خالص / كله
-gern | - | بحب، بكل سرور
-lieber | gern | أفضّل: Ich trinke lieber Tee = أفضّل أشرب شاي. وفي أول جواب: Lieber Paul = بول العزيز
-liebsten | gern | أكتر حاجة بحبها: am liebsten
-Liebe | lieb | العزيزة/الأعزاء (أول الجواب): Liebe Mona = منى العزيزة
-liebe | lieb | عزيز، أو «بحب» (ich liebe)، و liebe Grüße = مع حبي
-doch | - | لأ بالعكس (رد على سؤال منفي)، أو بيأكّد: Komm doch! = ما تيجي!
-mal | - | مرة، أو بتلطّف الأمر: Schau mal! = بص كده!
-ja | - | أيوه، أو بتأكد: Du weißt ja = إنت عارف أصلًا
-nein | - | لأ
-bitte | - | لو سمحت، أو اتفضل
+ganz | - | تمامًا / كله
+gern | - | بسرور، عن رغبة
+lieber | gern | أفضّل: Ich trinke lieber Tee = أفضّل شرب الشاي. وفي أول الرسالة: Lieber Paul = عزيزي بول
+liebsten | gern | أكثر ما أحبه: am liebsten
+Liebe | lieb | العزيزة/الأعزاء (في أول الرسالة): Liebe Mona = عزيزتي منى
+liebe | lieb | عزيز، أو «أحب» (ich liebe)، و liebe Grüße = مع حبي
+doch | - | بلى (ردًّا على سؤال منفي)، أو للتأكيد: Komm doch! = تعالَ إذن!
+mal | - | مرة، أو يلطّف الأمر: Schau mal! = انظر!
+ja | - | نعم، أو للتأكيد: Du weißt ja = أنت تعرف أصلًا
+nein | - | لا
+bitte | - | من فضلك، أو تفضّل
 danke | - | شكرًا
 Hallo | - | أهلًا / ألو
-Tschüss | - | سلام (مع السلامة)
-Okay okay | - | تمام / أوكي
-Oh Ach Ah Hm Na | - | آه / امم (تعجب)
-Entschuldigung | - | لو سمحت / آسف
+Tschüss | - | مع السلامة
+Okay okay | - | حسنًا
+Oh Ach Ah Hm Na | - | آه / همم (تعجب)
+Entschuldigung | - | عفوًا / آسف
 hier | - | هنا
-dort da | - | هناك، و da ممكن «موجود»: Ist er da? = هو موجود؟
-heute | - | النهارده
-morgen | - | بكرة، و Morgen بحرف كبير = الصبح
-gestern | - | إمبارح
-jetzt | - | دلوقتي
-immer | - | دايمًا
-oft | - | كتير (غالبًا)
-manchmal | - | ساعات
+dort da | - | هناك، و da قد تعني «موجود»: Ist er da? = هل هو موجود؟
+heute | - | اليوم
+morgen | - | غدًا، و Morgen بحرف كبير = الصباح
+gestern | - | أمس
+jetzt | - | الآن
+immer | - | دائمًا
+oft | - | كثيرًا (غالبًا)
+manchmal | - | أحيانًا
 nie | - | أبدًا
-wieder | - | تاني
-zusammen | - | مع بعض
-allein | - | لوحدي
-alle | - | كل الناس / الكل
-alles | - | كل حاجة
-viel viele vielen | viel | كتير
-wer | - | مين
-was | - | إيه
-wo | - | فين
-wohin | - | على فين
-woher | - | منين
-wann | - | إمتى
-wie | - | إزاي، أو زي
-warum | - | ليه
-welche welcher welches welchem welchen | welch- | أنهي: Welche Farbe? = أنهي لون؟
-dieser diese dieses diesen diesem | dies- | ده / دي (القريب): diese Woche = الأسبوع ده
-man | - | الواحد / الناس (كلام عام): Man darf hier nicht rauchen = ممنوع التدخين هنا
-Herr Herrn | Herr | الأستاذ / السيد
-Frau | - | مدام / الست / الزوجة
+wieder | - | مرة أخرى
+zusammen | - | معًا
+allein | - | وحدي
+alle | - | كل الناس / الجميع
+alles | - | كل شيء
+viel viele vielen | viel | كثير
+wer | - | مَن
+was | - | ماذا، ما
+wo | - | أين
+wohin | - | إلى أين
+woher | - | من أين
+wann | - | متى
+wie | - | كيف، أو مثل
+warum | - | لماذا
+welche welcher welches welchem welchen | welch- | أيّ: Welche Farbe? = أيّ لون؟
+dieser diese dieses diesen diesem | dies- | هذا / هذه (للقريب): diese Woche = هذا الأسبوع
+man | - | المرء / الناس (كلام عام): Man darf hier nicht rauchen = التدخين ممنوع هنا
+Herr Herrn | Herr | السيد
+Frau | - | السيدة / المرأة / الزوجة
 Euro | - | يورو
 Cent | - | سنت (١٠٠ سنت = يورو)
 Kilo | - | كيلو
-Uhr | - | الساعة: um acht Uhr = الساعة تمانية
+Uhr | - | الساعة: um acht Uhr = في الساعة الثامنة
 Tag Tage Tagen | der Tag | اليوم، و Guten Tag = نهارك سعيد
-Jahr Jahre Jahren | das Jahr | السنة: zehn Jahre alt = عنده عشر سنين
+Jahr Jahre Jahren | das Jahr | السنة: zehn Jahre alt = عمره عشر سنوات
 Woche Wochen | die Woche | الأسبوع
 Monat Monate Monaten | der Monat | الشهر
 Stunde Stunden | die Stunde | الساعة (مدة)
 Minute Minuten | die Minute | الدقيقة
-Hause | Haus | البيت: zu Hause = في البيت، nach Hause = للبيت
+Hause | Haus | البيت: zu Hause = في البيت، nach Hause = إلى البيت
 Guten | gut | Guten Tag = نهارك سعيد، Guten Morgen = صباح الخير
-Vielen | viel | Vielen Dank = شكرًا جدًا
+Vielen | viel | Vielen Dank = شكرًا جزيلًا
 Grüße Grüßen | der Gruß | تحيات: Viele Grüße = مع تحياتي
-Besserung | - | Gute Besserung = ألف سلامة
-weh | - | tut weh = بيوجع
-leid | - | tut mir leid = آسف
-Montag | - | الإتنين
-Dienstag | - | التلات
-Mittwoch | - | الأربع
+Besserung | - | Gute Besserung = أتمنى لك الشفاء العاجل
+weh | - | tut weh = يؤلم
+leid | - | tut mir leid = أنا آسف
+Montag | - | الاثنين
+Dienstag | - | الثلاثاء
+Mittwoch | - | الأربعاء
 Donnerstag | - | الخميس
 Freitag | - | الجمعة
 Samstag | - | السبت
-Sonntag | - | الحد
-Wochenende | - | الويك إند (السبت والحد)
+Sonntag | - | الأحد
+Wochenende | - | عطلة نهاية الأسبوع (السبت والأحد)
 Januar | - | يناير
 Februar | - | فبراير
 März | - | مارس
@@ -246,14 +246,14 @@ Dezember | - | ديسمبر
 Frühling | - | الربيع
 Sommer | - | الصيف
 Herbst | - | الخريف
-Winter | - | الشتا
-Vormittag | - | الصبح (قبل الضهر)
-Nachmittag | - | بعد الضهر
-Abend | - | المسا / بالليل
-morgens | - | الصبح (كل يوم)
-abends | - | بالليل (كل يوم)
+Winter | - | الشتاء
+Vormittag | - | الصباح (قبل الظهر)
+Nachmittag | - | بعد الظهر
+Abend | - | المساء / الليل
+morgens | - | صباحًا (كل يوم)
+abends | - | مساءً (كل يوم)
 Deutschland | - | ألمانيا
-Deutsch | - | ألماني (اللغة)
+Deutsch | - | الألمانية (اللغة)
 Ägypten | - | مصر
 Kairo | - | القاهرة
 Wien | - | فيينا
@@ -261,506 +261,506 @@ Köln | - | كولونيا
 München | - | ميونخ
 Seite | - | الصفحة: auf Seite 34 = في صفحة ٣٤
 wegen | - | بسبب
-Koch | - | الطباخ (كاسم). والفعل kochen = يطبخ
-Halt | - | قِف! / وقفة
-Café Caf | - | الكافيه
-online | - | أونلاين
+Koch | - | الطبّاخ (اسمًا). والفعل kochen = يطبخ
+Halt | - | قِف! / توقّف
+Café Caf | - | المقهى
+online | - | عبر الإنترنت
 lieb | - | عزيز / لطيف
-Essen | essen | الأكل (كاسم بحرف كبير). والفعل essen = ياكل
+Essen | essen | الطعام (اسمًا بحرف كبير). والفعل essen = يأكل
 jeder jede jedes jeden jedem | jed- | كل: jeden Tag = كل يوم
-passt passen | passen | يناسب / ينفع: Das passt = تمام، ينفع
-rufe rufst ruft rufen Ruf | anrufen | يتصل (anrufen بيتقسم: Ich rufe dich an = هكلمك)
-ziehe ziehst zieht ziehen | ziehen | يشد / ينقل: zieht ein = بينقل في شقة، zieht aus = بيسيب الشقة
-fern | fernsehen | fernsehen بيتقسم: Er sieht fern = بيتفرج على التلفزيون
-los | - | Was ist los? = فيه إيه؟
+passt passen | passen | يناسب / يصلح: Das passt = هذا مناسب
+rufe rufst ruft rufen Ruf | anrufen | يتصل (anrufen فعل منفصل: Ich rufe dich an = سأتصل بك)
+ziehe ziehst zieht ziehen | ziehen | يسحب / ينتقل: zieht ein = ينتقل إلى شقة، zieht aus = يترك الشقة
+fern | fernsehen | fernsehen فعل منفصل: Er sieht fern = يشاهد التلفاز
+los | - | Was ist los? = ماذا حدث؟
 offen | - | مفتوح
 schwarz | - | أسود
 rot | - | أحمر
-extra | - | زيادة (على الحساب)
+extra | - | إضافي (على الحساب)
 circa | - | حوالي
 natürlich | - | طبعًا
-direkt | - | على طول / مباشرة
-genug | - | كفاية
-erst | - | لسه / مش قبل: erst um zehn = مش قبل الساعة عشرة
-danach | - | بعد كده
-vorne | - | قدام
-anderen andere anderer anderes | ander- | التاني / التانيين
-nächsten nächste nächster nächstes | nächst- | الجاي: nächste Woche = الأسبوع الجاي
-dreimal zweimal einmal viermal | -mal | مرة/مرات: einmal = مرة، zweimal = مرتين، dreimal = تلات مرات
+direkt | - | مباشرة
+genug | - | كافٍ، بما يكفي
+erst | - | لم … إلا / ليس قبل: erst um zehn = ليس قبل الساعة العاشرة
+danach | - | بعد ذلك
+vorne | - | في الأمام
+anderen andere anderer anderes | ander- | الآخر / الآخرون
+nächsten nächste nächster nächstes | nächst- | القادم: nächste Woche = الأسبوع القادم
+dreimal zweimal einmal viermal | -mal | مرة/مرات: einmal = مرة، zweimal = مرتين، dreimal = ثلاث مرات
 Dr | - | دكتور (لقب)
-Mail | E-Mail | إيميل
-Mo Di Mi Do Fr Sa So | - | اختصار يوم: Mo = الإتنين، Di = التلات، Mi = الأربع، Do = الخميس، Fr = الجمعة، Sa = السبت، So = الحد
-Verspätung Verspätungen | die Verspätung | التأخير: Der Zug hat Verspätung = القطر متأخر
+Mail | E-Mail | البريد الإلكتروني
+Mo Di Mi Do Fr Sa So | - | اختصار اسم اليوم: Mo = الاثنين، Di = الثلاثاء، Mi = الأربعاء، Do = الخميس، Fr = الجمعة، Sa = السبت، So = الأحد
+Verspätung Verspätungen | die Verspätung | التأخير: Der Zug hat Verspätung = القطار متأخر
 Markt Märkte Markts | der Markt | السوق
 Regal Regale Regalen | das Regal | الرف
-Nebenkosten | die Nebenkosten | مصاريف البيت فوق الإيجار (مية ونور وتدفئة)
+Nebenkosten | die Nebenkosten | تكاليف السكن الإضافية فوق الإيجار (الماء والكهرباء والتدفئة)
 Lager Lagers | das Lager | المخزن
-Amt Ämter Amts | das Amt | المصلحة الحكومية
-Pizza Pizzen Pizzas | die Pizza | بيتزا
-Führerschein Führerscheine | der Führerschein | رخصة السواقة
-Rad Räder | das Rad | العجلة (البسكلتة): Rad fahren = يركب عجلة
+Amt Ämter Amts | das Amt | الدائرة الحكومية
+Pizza Pizzen Pizzas | die Pizza | البيتزا
+Führerschein Führerscheine | der Führerschein | رخصة القيادة
+Rad Räder | das Rad | الدراجة: Rad fahren = يركب الدراجة
 Museum Museen | das Museum | المتحف
 Ampel Ampeln | die Ampel | إشارة المرور
-Gate Gates | das Gate | بوابة الطيارة في المطار
-Mitarbeiter Mitarbeiterin Mitarbeiterinnen Mitarbeitern | der Mitarbeiter | الموظف / الزميل في الشغل
-Bürgeramt Bürgeramts | das Bürgeramt | مكتب خدمة المواطنين (تسجيل السكن والورق)
+Gate Gates | das Gate | بوابة الطائرة في المطار
+Mitarbeiter Mitarbeiterin Mitarbeiterinnen Mitarbeitern | der Mitarbeiter | الموظف / الزميل في العمل
+Bürgeramt Bürgeramts | das Bürgeramt | مكتب خدمة المواطنين (تسجيل السكن والأوراق)
 Gitarre Gitarren | die Gitarre | الجيتار
-Krimi Krimis | der Krimi | فيلم أو رواية بوليسي
-Position Positionen | die Position | المكان / الترتيب: Position zwei = المكان التاني
+Krimi Krimis | der Krimi | فيلم أو رواية بوليسية
+Position Positionen | die Position | المكان / الترتيب: Position zwei = المكان الثاني
 Verb Verben | das Verb | الفعل (في القواعد)
-Schraube Schrauben | die Schraube | مسمار قلاووظ
-spazieren | - | يتمشّى: spazieren gehen = يروح يتمشّى
-Mitnehmen mitnehmen | mitnehmen | ياخد معاه: zum Mitnehmen = تيك أواي
-Kellner Kellnerin Kellnerinnen | der Kellner | الجرسون / الجرسونة
+Schraube Schrauben | die Schraube | المسمار الملولب
+spazieren | - | يتمشّى: spazieren gehen = يذهب للتمشية
+Mitnehmen mitnehmen | mitnehmen | يأخذ معه: zum Mitnehmen = طعام يُؤخذ خارج المطعم
+Kellner Kellnerin Kellnerinnen | der Kellner | النادل / النادلة
 Kundin Kundinnen | der Kunde | الزبونة / الزبونات: Liebe Kundinnen und Kunden = عملاءنا الأعزاء
-Kollegin Kolleginnen | der Kollege | الزميلة في الشغل
-Gute | gut | كويس، وفي Alles Gute = كل خير / كل سنة وإنت طيب. وGute Nacht = تصبح على خير
-Flur Flure | der Flur | الطُرقة (الممر جوه البيت)
+Kollegin Kolleginnen | der Kollege | الزميلة في العمل
+Gute | gut | جيد، وفي Alles Gute = أطيب التمنيات / كل عام وأنت بخير. وGute Nacht = تصبح على خير
+Flur Flure | der Flur | الممر (داخل البيت)
 Mechaniker Mechanikerin | der Mechaniker | الميكانيكي
-bieten bietet bietest biete | bieten | يقدّم / يعرض: Wir bieten … = بنقدّم …
-Deutschen Deutsche Deutscher | der/die Deutsche | الألماني / الألمان (الناس). وكمان صفة: die deutsche Sprache = اللغة الألمانية
-füllen Füllen fülle füllt | füllen | يملا: Füllen Sie das Formular aus = املا الاستمارة (ausfüllen = يملا ورقة، متقسم و aus في الآخر)
+bieten bietet bietest biete | bieten | يقدّم / يعرض: Wir bieten … = نقدّم …
+Deutschen Deutsche Deutscher | der/die Deutsche | الألماني / الألمان (الناس). وأيضًا صفة: die deutsche Sprache = اللغة الألمانية
+füllen Füllen fülle füllt | füllen | يملأ: Füllen Sie das Formular aus = املأ الاستمارة (ausfüllen = يملأ ورقة، فعل منفصل و aus في الآخر)
 Norden | der Norden | الشمال
 Süden | der Süden | الجنوب
-Pension Pensionen | die Pension | بنسيون (فندق صغير رخيص)
-Flug Flüge Fluges | der Flug | الرحلة بالطيارة
-steigen steigt steige | steigen | يطلع، ومع حتة في الآخر: umsteigen = يغيّر، einsteigen = يركب، aussteigen = ينزل: Steigen Sie in den Bus um = غيّر واركب الأتوبيس
-dabei | - | معاك / معاه: Haben Sie Ihren Ausweis dabei? = البطاقة معاك؟
-PIN | die PIN | الرقم السري للكارت
-Ball Bälle | der Ball | الكورة
-WBS | der WBS | اختصار Wohnberechtigungsschein: ورقة بتسمحلك تسكن في شقة مدعومة من الحكومة
-Wohnberechtigungsschein | der Wohnberechtigungsschein | ورقة بتسمحلك تسكن في شقة مدعومة من الحكومة (WBS)
+Pension Pensionen | die Pension | نُزُل (فندق صغير رخيص)
+Flug Flüge Fluges | der Flug | الرحلة بالطائرة
+steigen steigt steige | steigen | يصعد، ومع جزء في الآخر: umsteigen = يغيّر، einsteigen = يركب، aussteigen = ينزل: Steigen Sie in den Bus um = غيّر واركب الحافلة
+dabei | - | معك / معه: Haben Sie Ihren Ausweis dabei? = هل بطاقة الهوية معك؟
+PIN | die PIN | الرقم السري للبطاقة
+Ball Bälle | der Ball | الكرة
+WBS | der WBS | اختصار Wohnberechtigungsschein: وثيقة تسمح لك بالسكن في شقة مدعومة من الحكومة
+Wohnberechtigungsschein | der Wohnberechtigungsschein | وثيقة تسمح لك بالسكن في شقة مدعومة من الحكومة (WBS)
 Kabel | das Kabel | السلك / الكابل
-Mama | die Mama | ماما
-Papa | der Papa | بابا
+Mama | die Mama | ماما (الأم بأسلوب عائلي)
+Papa | der Papa | بابا (الأب بأسلوب عائلي)
 Staat Staaten | der Staat | الدولة
 Kirche Kirchen | die Kirche | الكنيسة
-Kirsche Kirschen | die Kirsche | الكريز
+Kirsche Kirschen | die Kirsche | الكرز
 Essig | der Essig | الخل
 Liter | der Liter | لتر
-lade lädt lädst laden | einladen | يعزم: Ich lade dich ein = أنا عازمك (ein في الآخر). ومن غير ein: laden = يشحن (موبايل) / يحمّل
+lade lädt lädst laden | einladen | يدعو: Ich lade dich ein = أنا أدعوك (ein في الآخر). وبدون ein: laden = يشحن (الهاتف) / يحمّل
 Hund Hunde Hunden | der Hund | الكلب / الكلاب
-Brille Brillen | die Brille | النضارة
+Brille Brillen | die Brille | النظارة
 Schnell | schnell | سريع (هنا اسم شركة نقل)
-Team Teams | das Team | الفريق (في الشغل)
-Krankmeldung Krankmeldungen | die Krankmeldung | ورقة الإجازة المرضية من الدكتور
+Team Teams | das Team | الفريق (في العمل)
+Krankmeldung Krankmeldungen | die Krankmeldung | ورقة الإجازة المرضية من الطبيب
 Meeting Meetings | das Meeting | الاجتماع
-starke stark starken starker | stark | قوي / شديد: starke Schmerzen = وجع شديد
-hin | - | لهناك (اتجاه بعيد عنك): Legen Sie sich hin = نام / افرد جسمك
+starke stark starken starker | stark | قوي / شديد: starke Schmerzen = ألم شديد
+hin | - | إلى هناك (اتجاه بعيد عنك): Legen Sie sich hin = استلقِ
 Schlafen | schlafen | النوم: vor dem Schlafen = قبل النوم
-besten beste bester | gut | الأحسن: am besten = الأحسن إنك …
-Notdienst | der Notdienst | خدمة الطوارئ / النبطشية (صيدلية أو دكتور فاتح بالليل)
-umsteigen | - | يغيّر (من مواصلة لمواصلة): Ich muss einmal umsteigen = لازم أغيّر مرة
-Regionalexpress | der Regionalexpress | قطر إقليمي سريع (بين المدن القريبة)
-wärmer | warm | أدفى (مقارنة warm)
-Bestätigung Bestätigungen | die Bestätigung | التأكيد / ورقة بتثبت حاجة
-eröffnen | - | يفتح (حساب أو محل): ein Konto eröffnen = يفتح حساب
-abheben | - | يسحب فلوس من البنك
-Wem | wer | لمين / بتاع مين: Wem gehört das? = ده بتاع مين؟
-Prepaid | - | مسبق الدفع (كارت موبايل بتشحنه)
+besten beste bester | gut | الأفضل: am besten = الأفضل أن …
+Notdienst | der Notdienst | خدمة الطوارئ / المناوبة (صيدلية أو طبيب يعمل ليلًا)
+umsteigen | - | يغيّر (من وسيلة مواصلات إلى أخرى): Ich muss einmal umsteigen = يجب أن أغيّر مرة واحدة
+Regionalexpress | der Regionalexpress | قطار إقليمي سريع (بين المدن القريبة)
+wärmer | warm | أدفأ (تفضيل warm)
+Bestätigung Bestätigungen | die Bestätigung | التأكيد / ورقة تُثبت شيئًا
+eröffnen | - | يفتح (حسابًا أو متجرًا): ein Konto eröffnen = يفتح حسابًا
+abheben | - | يسحب نقودًا من البنك
+Wem | wer | لِمَن: Wem gehört das? = لِمَن هذا؟
+Prepaid | - | مسبق الدفع (بطاقة هاتف تُشحن)
 buchen bucht buche | buchen | يحجز
-funktioniert funktionieren funktioniere | funktionieren | يشتغل (جهاز أو كارت): Das funktioniert nicht = ده مش شغال
+funktioniert funktionieren funktioniere | funktionieren | يعمل (جهاز أو بطاقة): Das funktioniert nicht = هذا لا يعمل
 Anfänger Anfängerin | der Anfänger | المبتدئ
-Gehörschutz | der Gehörschutz | سماعات حماية للودن (في الشغل)
+Gehörschutz | der Gehörschutz | واقيات الأذن (في العمل)
 USA | die USA | أمريكا
-Magst | mögen | بتحب: Magst du Fisch? = بتحب السمك؟
+Magst | mögen | تحب: Magst du Fisch? = هل تحب السمك؟
 Lieblingsessen | das Lieblingsessen | الأكلة المفضلة
-frisch frische frischen frisches | frisch | طازة / فريش
+frisch frische frischen frisches | frisch | طازج
 Zucker | der Zucker | السكر
 Gurke Gurken | die Gurke | الخيار
 Pfeffer | der Pfeffer | الفلفل الأسود
-Pullover Pulli | der Pullover | البلوفر
-Cola | die Cola | كولا
+Pullover Pulli | der Pullover | السترة الصوفية
+Cola | die Cola | الكولا
 Ingenieur Ingenieurin | der Ingenieur | المهندس
-braun braune braunen | braun | بني
-wünsche wünschen wünscht | wünschen | يتمنى: Ich wünsche dir alles Gute = بتمنالك كل خير
-Versprochen versprechen | versprechen | وعد: Versprochen! = وعد!
-gar | - | خالص (مع النفي): gar nicht = خالص / أبدًا
-allem alles alle | alles | كل حاجة: mit allem = بكل حاجة
-Knopf Knöpfe | der Knopf | الزرار
-annehmen | - | يستلم / يقبل: ein Paket annehmen = يستلم طرد
+braun braune braunen | braun | بنّي
+wünsche wünschen wünscht | wünschen | يتمنى: Ich wünsche dir alles Gute = أتمنى لك كل خير
+Versprochen versprechen | versprechen | وَعَد: Versprochen! = أعدك!
+gar | - | إطلاقًا (مع النفي): gar nicht = إطلاقًا / أبدًا
+allem alles alle | alles | كل شيء: mit allem = بكل شيء
+Knopf Knöpfe | der Knopf | الزر
+annehmen | - | يستلم / يقبل: ein Paket annehmen = يستلم طردًا
 Schublade Schubladen | die Schublade | الدرج
 Haustür Haustüren | die Haustür | باب العمارة / باب البيت
 Hausmeister Hausmeisterin | der Hausmeister | البوّاب / المسؤول عن العمارة
 Lieferung Lieferungen | die Lieferung | التوصيل
-Flohmarkt Flohmärkte | der Flohmarkt | سوق المستعمل (سوق الحاجات القديمة)
-Umzug Umzüge Umzugs | der Umzug | النقل من شقة لشقة
-klingeln klingelt klingle | klingeln | يضرب الجرس / يرن
-Frühschicht | die Frühschicht | وردية الصبح
-Spätschicht | die Spätschicht | الوردية المتأخرة (بعد الضهر)
-Nachtschicht | die Nachtschicht | وردية الليل
-fange fängt fängst anfangen | anfangen | يبدأ: Ich fange um acht an = ببدأ الساعة ٨ (an في الآخر). ومن غير an: fangen = يمسك / يلقف
-Karton Kartons | der Karton | الكرتونة
-nass nasse | nass | مبلول
-Stopp | - | قِف! / بس!
-gesagt | sagen | قال (sagen في الماضي): Was hat er gesagt? = قال إيه؟
-Kinder Kindern | das Kind | العيال / الأطفال: mit Kindern = مع العيال
-geschlafen | schlafen | نام (schlafen في الماضي): Ich habe lange geschlafen = نمت كتير
+Flohmarkt Flohmärkte | der Flohmarkt | سوق الأشياء المستعملة
+Umzug Umzüge Umzugs | der Umzug | الانتقال من شقة إلى أخرى
+klingeln klingelt klingle | klingeln | يقرع الجرس / يرنّ
+Frühschicht | die Frühschicht | نوبة العمل الصباحية
+Spätschicht | die Spätschicht | نوبة العمل المتأخرة (بعد الظهر)
+Nachtschicht | die Nachtschicht | نوبة العمل الليلية
+fange fängt fängst anfangen | anfangen | يبدأ: Ich fange um acht an = أبدأ في الساعة ٨ (an في الآخر). وبدون an: fangen = يمسك / يلتقط
+Karton Kartons | der Karton | الصندوق الكرتوني
+nass nasse | nass | مبلول، رطب
+Stopp | - | قِف! / كفى!
+gesagt | sagen | قال (sagen في الماضي): Was hat er gesagt? = ماذا قال؟
+Kinder Kindern | das Kind | الأطفال: mit Kindern = مع الأطفال
+geschlafen | schlafen | نام (schlafen في الماضي): Ich habe lange geschlafen = نمت طويلًا
 gefragt | fragen | سأل (fragen في الماضي)
-Lebenslauf | der Lebenslauf | السي في (السيرة الذاتية)
-länger | lang | أطول / أكتر (وقت): nicht länger als = مش أكتر من
-Yoga | das Yoga | يوجا
+Lebenslauf | der Lebenslauf | السيرة الذاتية
+länger | lang | أطول / أكثر (وقتًا): nicht länger als = ليس أكثر من
+Yoga | das Yoga | اليوجا
 joggen | - | يجري (رياضة)
 Stern Sterne | der Stern | النجمة (هنا اسم صيدلية)
-ICE | der ICE | أسرع قطر في ألمانيا (بين المدن الكبيرة)
-lassen lässt lasse | lassen | يسيب: Wo kann ich mein Gepäck lassen? = أسيب شنطي فين؟
-ans | an das | لـ / على (an + das): ans Meer = على البحر
-Schloss Schlösser | das Schloss | القصر (وكمان القفل)
+ICE | der ICE | أسرع قطار في ألمانيا (بين المدن الكبيرة)
+lassen lässt lasse | lassen | يترك: Wo kann ich mein Gepäck lassen? = أين يمكنني أن أترك أمتعتي؟
+ans | an das | إلى / على (an + das): ans Meer = إلى البحر
+Schloss Schlösser | das Schloss | القصر (وأيضًا القفل)
 schnellsten | schnell | الأسرع: am schnellsten = الأسرع
 teuersten | teuer | الأغلى: am teuersten = الأغلى
 älter | alt | أكبر (في السن) / أقدم: älter als ich = أكبر مني
 Krone | die Krone | التاج (هنا اسم فندق)
-inklusive | - | شامل: Frühstück inklusive = الفطار شامل
+inklusive | - | شامل: Frühstück inklusive = الفطور مشمول
 jüngsten jünger | jung | الأصغر: am jüngsten = الأصغر
-Mantel Mäntel | der Mantel | البالطو
+Mantel Mäntel | der Mantel | المعطف
 Berg Berge | der Berg | الجبل
-Passagier Passagiere | der Passagier | الراكب (في الطيارة)
-Meldebescheinigung | die Meldebescheinigung | ورقة تسجيل السكن من البلدية
-Kreuzen kreuzen | ankreuzen | يعلّم بعلامة ✗: Kreuzen Sie … an = علّم على … (an في الآخر)
-Abholung | die Abholung | الاستلام (تروح تاخد الحاجة بنفسك)
-Laptop Laptops | der Laptop | اللابتوب
-Hülle Hüllen | die Hülle | الجراب (غطا الموبايل)
+Passagier Passagiere | der Passagier | الراكب (في الطائرة)
+Meldebescheinigung | die Meldebescheinigung | شهادة تسجيل السكن من البلدية
+Kreuzen kreuzen | ankreuzen | يضع علامة ✗: Kreuzen Sie … an = ضع علامة على … (an في الآخر)
+Abholung | die Abholung | الاستلام (تذهب لتأخذ الشيء بنفسك)
+Laptop Laptops | der Laptop | الحاسوب المحمول
+Hülle Hüllen | die Hülle | الغلاف (غطاء الهاتف المحمول)
 Vertrag Verträge | der Vertrag | العقد
 blaue blau blauen blauer blaues | blau | أزرق
-Ergänzen ergänzen ergänzt | ergänzen | يكمّل / يملا: Ergänzen Sie die Lücken = املا الفراغات
-telefonisch | - | بالتليفون
+Ergänzen ergänzen ergänzt | ergänzen | يكمّل / يملأ: Ergänzen Sie die Lücken = املأ الفراغات
+telefonisch | - | بالهاتف
 Band Bands | die Band | الفرقة الموسيقية
-Lesen | lesen | القراية
+Lesen | lesen | القراءة
 Affe Affen | der Affe | القرد
-Mütze Mützen | die Mütze | الطاقية
+Mütze Mützen | die Mütze | القبعة الصوفية
 Komödie Komödien | die Komödie | فيلم كوميدي
-trocken | - | ناشف (جو من غير مطر)
+trocken | - | جاف (جو بلا مطر)
 sonnig | - | مشمس
-Nord | der Norden | شمال (في اسم مكان): Hallenbad Nord = حمام سباحة الشمال
-verlassen verlässt | verlassen | يسيب / يطلع من مكان: Bitte verlassen Sie das Wasser = اطلعوا من المية
-meistens | - | غالبًا / في الغالب
-App Apps | die App | تطبيق موبايل
+Nord | der Norden | شمال (في اسم مكان): Hallenbad Nord = مسبح الشمال
+verlassen verlässt | verlassen | يترك / يغادر مكانًا: Bitte verlassen Sie das Wasser = اخرجوا من الماء من فضلكم
+meistens | - | غالبًا / في أغلب الأحيان
+App Apps | die App | تطبيق على الهاتف المحمول
 Original | das Original | الأصل
-Tel | das Telefon | اختصار Telefon: رقم التليفون
-gilt gelten | gelten | ساري / شغال: Das Angebot gilt bis 18 Uhr = العرض لحد الساعة ٦
-Zentrum Zentren | das Zentrum | وسط البلد / المركز
-Sorry | - | معلش / آسف (كلمة إنجليزي بيقولوها في الكلام العادي)
+Tel | das Telefon | اختصار Telefon: رقم الهاتف
+gilt gelten | gelten | ساري المفعول: Das Angebot gilt bis 18 Uhr = العرض سارٍ حتى الساعة ٦ مساءً
+Zentrum Zentren | das Zentrum | وسط المدينة / المركز
+Sorry | - | آسف (كلمة إنجليزية تُستعمل في الكلام اليومي)
 Schwarzen | schwarz | أسود: das Schwarze Brett = لوحة الإعلانات
 Brett Bretter | das Brett | اللوح: das Schwarze Brett = لوحة الإعلانات
-Lerntreff | der Lerntreff | لقا للمذاكرة مع بعض
+Lerntreff | der Lerntreff | لقاء للمذاكرة الجماعية
 Fehlen | fehlen | الغياب: sein Fehlen = غيابه
-fangen | - | يبدأ لو معاها an في الآخر (anfangen): Wir fangen mit der Schule an = نبدأ بالمدرسة. ومن غير an = يمسك / يلقف
+fangen | - | يبدأ إذا جاءت معه an في الآخر (anfangen): Wir fangen mit der Schule an = نبدأ بالمدرسة. وبدون an = يمسك / يلتقط
 Mathe | die Mathe | الرياضيات (اختصار Mathematik)
 Wohnen | wohnen | السكن: das Amt für Wohnen = مكتب السكن
-Jobcenter | das Jobcenter | مكتب العمل (اللي بيساعدك تلاقي شغل وبيصرف المساعدة)
-Türkisch | - | تركي (اللغة)
-Schutzhaube | die Schutzhaube | غطا الحماية (على المكنة)
-ausschalten | - | يقفل (جهاز أو مكنة)
-Stecker | der Stecker | الفيشة
-Klebeband | das Klebeband | شريط لزق
-Garage Garagen | die Garage | الجراج
-Rolle Rollen | die Rolle | بكرة / رول
-Sicherheitsschuhe Sicherheitsschuhen | der Sicherheitsschuh | جزمة الأمان (في الشغل)
-Gabelstapler | der Gabelstapler | الكلارك (عربية بشوكة بتشيل البالتات)
+Jobcenter | das Jobcenter | مكتب العمل (الذي يساعدك في إيجاد عمل ويصرف المساعدة)
+Türkisch | - | التركية (اللغة)
+Schutzhaube | die Schutzhaube | غطاء الحماية (على الآلة)
+ausschalten | - | يُطفئ (جهازًا أو آلة)
+Stecker | der Stecker | القابس
+Klebeband | das Klebeband | شريط لاصق
+Garage Garagen | die Garage | المرآب
+Rolle Rollen | die Rolle | لفّة، بَكَرة
+Sicherheitsschuhe Sicherheitsschuhen | der Sicherheitsschuh | حذاء الأمان (في العمل)
+Gabelstapler | der Gabelstapler | الرافعة الشوكية (مركبة بشوكة ترفع المنصّات)
 Techniker Technikerin | der Techniker | الفني
-Lass lasst | lassen | يلّا / خلّينا: Lass uns … = يلّا بينا …
+Lass lasst | lassen | هيّا / دعنا: Lass uns … = هيّا بنا …
 Kinderabteilung | die Kinderabteilung | قسم الأطفال
 Patient Patienten Patientin | der Patient | المريض / المرضى
-Leine | die Leine | سلسلة الكلب (اللي بتمسكه بيها)
+Leine | die Leine | مِقود الكلب (الحبل الذي تمسكه به)
 Getränk Getränke Getränken | das Getränk | المشروب
 Treffen | das Treffen | اللقاء / المقابلة
-Mailbox | die Mailbox | البريد الصوتي في الموبايل
-Grüß | grüßen | سلّم: Grüß Gott = السلام عليكم (جنوب ألمانيا والنمسا)
-Gott | der Gott | ربنا: Grüß Gott = السلام عليكم (جنوب ألمانيا والنمسا)
-Servus | - | أهلًا، وكمان باي (جنوب ألمانيا والنمسا، مع الصحاب)
+Mailbox | die Mailbox | البريد الصوتي في الهاتف المحمول
+Grüß | grüßen | سلِّم: Grüß Gott = السلام عليكم (جنوب ألمانيا والنمسا)
+Gott | der Gott | الله: Grüß Gott = السلام عليكم (جنوب ألمانيا والنمسا)
+Servus | - | أهلًا، وأيضًا مع السلامة (جنوب ألمانيا والنمسا، بين الأصدقاء)
 Grüezi | - | السلام عليكم (سويسرا)
 Ofen Öfen | der Ofen | الفرن
-Französisch | - | فرنساوي (اللغة)
+Französisch | - | الفرنسية (اللغة)
 Länder Ländern | das Land | البلاد
-zähle zählen zählt | zählen | يعدّ: Ich zähle bis hundert = بعدّ لحد مية
-gewohnt | wohnen | سكن (wohnen في الماضي): Ich habe in Kairo gewohnt = كنت ساكن في القاهرة
-darüber Darüber | - | عن كده / في الموضوع ده
-Aufstehen | aufstehen | الصحيان: nach dem Aufstehen = بعد ما يصحى
-Kalender | der Kalender | التقويم / الأچندة
+zähle zählen zählt | zählen | يعدّ: Ich zähle bis hundert = أعدّ حتى مئة
+gewohnt | wohnen | سكن (wohnen في الماضي): Ich habe in Kairo gewohnt = كنت أسكن في القاهرة
+darüber Darüber | - | عن ذلك / في هذا الموضوع
+Aufstehen | aufstehen | الاستيقاظ: nach dem Aufstehen = بعد الاستيقاظ
+Kalender | der Kalender | التقويم / المفكرة
 Schokolade | die Schokolade | الشوكولاتة
-Koschari | - | كشري
-Nudeln | die Nudel | المكرونة
+Koschari | - | الكشري
+Nudeln | die Nudel | المعكرونة
 Linsen | die Linse | العدس
-Ful | - | فول
-Brezel Brezeln | die Brezel | بريتزل (عيش ملفوف على شكل عقدة)
-Pommes frites | die Pommes | بطاطس محمّرة
-Scheibe Scheiben | die Scheibe | شريحة: in Scheiben schneiden = يقطّع شرايح
-frisches | frisch | طازة / فريش
-verschiedene verschieden verschiedenen | verschieden | مختلف / كذا نوع: Das ist verschieden = بيفرق
+Ful | - | الفول
+Brezel Brezeln | die Brezel | البريتزل (خبز ملفوف على شكل عقدة)
+Pommes frites | die Pommes | بطاطس مقلية
+Scheibe Scheiben | die Scheibe | شريحة: in Scheiben schneiden = يقطّع شرائح
+frisches | frisch | طازج
+verschiedene verschieden verschiedenen | verschieden | مختلف / متنوع: Das ist verschieden = هذا يختلف
 Gramm | das Gramm | جرام
 Viertelkilo | das Viertelkilo | ربع كيلو
-anderthalb | - | واحد ونص: anderthalb Kilo = كيلو ونص
-Kassenbon | der Kassenbon | الفاتورة / بون الكاشير
+anderthalb | - | واحد ونصف: anderthalb Kilo = كيلو ونصف
+Kassenbon | der Kassenbon | إيصال الدفع (الفاتورة)
 Schwarz | schwarz | أسود (اللون): in Schwarz = باللون الأسود
-Mittag | der Mittag | الضهر: zu Mittag essen = يتغدى
+Mittag | der Mittag | الظهر: zu Mittag essen = يتناول الغداء
 geschieden | - | مطلّق
 Onkel | der Onkel | العم / الخال
 Tante Tanten | die Tante | العمة / الخالة
-Spanisch | - | إسباني (اللغة)
-Bekannter Bekannte Bekannten | der/die Bekannte | واحد/واحدة أعرفه
+Spanisch | - | الإسبانية (اللغة)
+Bekannter Bekannte Bekannten | der/die Bekannte | شخص أعرفه (من معارفي)
 blond blonde | blond | أشقر
 Sänger Sängerin | der Sänger | المغني / المغنية
-gleichfalls | - | وإنت كمان (رد على أمنية)
+gleichfalls | - | وأنت أيضًا (ردًّا على تمنٍّ)
 Wohl | das Wohl | الصحة: Zum Wohl! = في صحتك!
-schenke schenken schenkt | schenken | يدّي هدية
-egal | - | مش فارق: Das ist mir egal = مش فارقة معايا
-schaffst schaffen schafft schaffe | schaffen | يقدر يعمل الحاجة / ينجح فيها: Das schaffst du! = هتقدر!
-ausverkauft | - | خلص كله (اتباع كله)
-Mal | das Mal | مرة: nächstes Mal = المرة الجاية
-fühlt fühlen fühle fühlst | fühlen | يحس: Wie fühlst du dich? = حاسس بإيه؟
+schenke schenken schenkt | schenken | يُهدي
+egal | - | سيّان: Das ist mir egal = هذا لا يهمّني
+schaffst schaffen schafft schaffe | schaffen | ينجح في إنجاز الشيء: Das schaffst du! = ستنجح في ذلك!
+ausverkauft | - | نفد بالكامل (بيع كله)
+Mal | das Mal | مرة: nächstes Mal = المرة القادمة
+fühlt fühlen fühle fühlst | fühlen | يشعر: Wie fühlst du dich? = بماذا تشعر؟
 Kleid Kleider | das Kleid | الفستان
-Kuss Küsse | der Kuss | بوسة (آخر رسالة بين القريبين)
-Kaution | die Kaution | التأمين (فلوس بتدفعها لصاحب الشقة وبترجعلك)
-aufhalten | - | يمسك الباب مفتوح لحد
-Kiste Kisten | die Kiste | الصندوق / الكرتونة
-hinbringen | - | يودّي حاجة لمكان
-Mülltonne Mülltonnen | die Mülltonne | صندوق الزبالة
-trennen trennt | trennen | يفصل: den Müll trennen = يفصل الزبالة (ورق وبلاستيك وغيره)
-parken parkt | parken | يركن العربية
-seien | sein | كن / خلّيك (أمر بأدب مع Sie): Seien Sie leise = وطّي صوتك
-möblierte möbliert | möbliert | مفروش (شقة أو أوضة بالعفش)
-Kraft | die Kraft | القوة (هنا اسم محل موبيليا)
-Vermietung | die Vermietung | التأجير: Auto-Vermietung = تأجير عربيات
-vormittags | - | الصبح (قبل الضهر)
-nachmittags | - | بعد الضهر
-Freitagnachmittag | der Freitagnachmittag | الجمعة بعد الضهر
+Kuss Küsse | der Kuss | قُبلة (في آخر رسالة بين المقرّبين)
+Kaution | die Kaution | مبلغ التأمين (مال تدفعه لصاحب الشقة ويُرَدّ إليك)
+aufhalten | - | يُمسك الباب مفتوحًا لشخص
+Kiste Kisten | die Kiste | الصندوق
+hinbringen | - | يوصل شيئًا إلى مكان
+Mülltonne Mülltonnen | die Mülltonne | صندوق القمامة
+trennen trennt | trennen | يفصل: den Müll trennen = يفرز القمامة (ورق وبلاستيك وغير ذلك)
+parken parkt | parken | يركن السيارة
+seien | sein | كن (أمر مهذب مع Sie): Seien Sie leise = اخفض صوتك من فضلك
+möblierte möbliert | möbliert | مفروش (شقة أو غرفة بالأثاث)
+Kraft | die Kraft | القوة (هنا اسم متجر أثاث)
+Vermietung | die Vermietung | التأجير: Auto-Vermietung = تأجير السيارات
+vormittags | - | صباحًا (قبل الظهر)
+nachmittags | - | بعد الظهر
+Freitagnachmittag | der Freitagnachmittag | الجمعة بعد الظهر
 Pflegehelferin Pflegehelfer | der Pflegehelfer | مساعد / مساعدة تمريض
-beruflich | - | في الشغل: Was machst du beruflich? = شغلك إيه؟
-anstrengend | - | مُتعب
-zuständig | - | المسؤول عن: Wer ist zuständig? = مين المسؤول؟
-anfassen | - | يلمس: Nicht anfassen! = متلمسش!
-erreichen erreicht | erreichen | يوصل لحد (بالتليفون) / يلحق: Sie erreichen mich unter … = تقدر توصلّي على …
-wen | wer | مين (كمفعول): An wen? = لمين؟
-Stufe Stufen | die Stufe | السلمة (درجة السلم)
-Leitung Leitungen | die Leitung | الخط (في التليفون): Die Leitung ist besetzt = الخط مشغول
-Ausbildung | die Ausbildung | التدريب المهني (دراسة وشغل مع بعض عشان تتعلم مهنة)
-Kfz | das Kfz | اختصار Kraftfahrzeug: عربية: Kfz-Werkstatt = ورشة عربيات
+beruflich | - | في العمل، مهنيًّا: Was machst du beruflich? = ما عملك؟
+anstrengend | - | مُتعِب
+zuständig | - | المسؤول عن: Wer ist zuständig? = مَن المسؤول؟
+anfassen | - | يلمس: Nicht anfassen! = لا تلمس!
+erreichen erreicht | erreichen | يتصل بشخص (بالهاتف) / يلحق: Sie erreichen mich unter … = يمكنك الاتصال بي على …
+wen | wer | مَن (مفعولًا به): An wen? = إلى مَن؟
+Stufe Stufen | die Stufe | الدرجة (درجة السلم)
+Leitung Leitungen | die Leitung | الخط (في الهاتف): Die Leitung ist besetzt = الخط مشغول
+Ausbildung | die Ausbildung | التدريب المهني (دراسة وعمل معًا لتعلّم مهنة)
+Kfz | das Kfz | اختصار Kraftfahrzeug: سيارة: Kfz-Werkstatt = ورشة سيارات
 Sekretärin Sekretär | die Sekretärin | السكرتيرة
-gesehen | sehen | شاف (sehen في الماضي): einen Film gesehen = اتفرج على فيلم
-Wen | wer | مين (كمفعول): Wen hat sie besucht? = زارت مين؟
-Letzte Letztes Letzten letzte letztes letzten letzter | letzt- | اللي فات / الأخير: letzte Woche = الأسبوع اللي فات
+gesehen | sehen | رأى (sehen في الماضي): einen Film gesehen = شاهد فيلمًا
+Wen | wer | مَن (مفعولًا به): Wen hat sie besucht? = مَن زارت؟
+Letzte Letztes Letzten letzte letztes letzten letzter | letzt- | الماضي / الأخير: letzte Woche = الأسبوع الماضي
 geglaubt | glauben | صدّق (glauben في الماضي)
-gekommen | kommen | جه (kommen في الماضي): Der Bus ist nicht gekommen = الأتوبيس مجاش
-Schicht Schichten | die Schicht | الوردية
-Schnupfen | der Schnupfen | الرشح / الزكام
-hohes hohe hohen hoher | hoch | عالي: hohes Fieber = سخونية عالية
-Mittwochnachmittag | der Mittwochnachmittag | الأربع بعد الضهر
-Aaah | - | آآآه (الصوت اللي بتقوله عند الدكتور وبُقك مفتوح)
-Atmen atmen atmet | atmen | يتنفّس: Atmen Sie tief ein = خد نفس عميق (einatmen = ياخد نفس، الفعل بيتقسم و ein في الآخر)
-tief | - | عميق / غويط
-wiederkommen | - | يرجع تاني
-schlimmer | schlimm | أوحش / الوجع زاد
-Löffel | der Löffel | المعلقة
-krankgeschrieben | krankschreiben | واخد إجازة مرضي بورقة من الدكتور
+gekommen | kommen | جاء (kommen في الماضي): Der Bus ist nicht gekommen = لم تأتِ الحافلة
+Schicht Schichten | die Schicht | نوبة العمل
+Schnupfen | der Schnupfen | الزكام
+hohes hohe hohen hoher | hoch | عالٍ، مرتفع: hohes Fieber = حمّى شديدة
+Mittwochnachmittag | der Mittwochnachmittag | الأربعاء بعد الظهر
+Aaah | - | آآآه (الصوت الذي تقوله عند الطبيب وفمك مفتوح)
+Atmen atmen atmet | atmen | يتنفّس: Atmen Sie tief ein = خذ نفسًا عميقًا (einatmen = يأخذ نفسًا، فعل منفصل و ein في الآخر)
+tief | - | عميق
+wiederkommen | - | يعود مرة أخرى
+schlimmer | schlimm | أسوأ / ازداد الألم
+Löffel | der Löffel | الملعقة
+krankgeschrieben | krankschreiben | في إجازة مرضية بورقة من الطبيب
 Alkohol | der Alkohol | الكحول
 Süßigkeiten | die Süßigkeit | الحلويات
 Notruf | der Notruf | رقم الطوارئ (١١٢ في ألمانيا)
-Feuerwehr | die Feuerwehr | المطافي
+Feuerwehr | die Feuerwehr | الإطفاء
 Rettungsdienst | der Rettungsdienst | الإسعاف
-Rot | rot | الأحمر: bei Rot = والإشارة حمرا
-niemand | - | محدش
-schalten | - | يشغّل أو يقفل حسب الحتة اللي في الآخر: ausschalten = يقفل، einschalten = يشغّل: Schalten Sie Ihr Handy aus = اقفل الموبايل
+Rot | rot | الأحمر: bei Rot = عندما تكون الإشارة حمراء
+niemand | - | لا أحد
+schalten | - | يشغّل أو يُطفئ حسب الجزء الذي في الآخر: ausschalten = يُطفئ، einschalten = يشغّل: Schalten Sie Ihr Handy aus = أطفئ هاتفك المحمول
 nah nahe | nah | قريب
-Normalerweise normalerweise | - | عادةً / في العادي
-hält Hält halten halte | halten | يقف (أتوبيس أو قطر): Der Bus hält hier = الأتوبيس بيقف هنا
+Normalerweise normalerweise | - | عادةً
+hält Hält halten halte | halten | يتوقف (حافلة أو قطار): Der Bus hält hier = تتوقف الحافلة هنا
 Westen | der Westen | الغرب
 Osten | der Osten | الشرق
 Mannschaft Mannschaften | die Mannschaft | الفريق (في الرياضة)
 Bergen | der Berg | الجبال: in den Bergen = في الجبال
-windig | - | فيه هوا
-schneit schneien | schneien | بتتلج: Es schneit = الدنيا بتتلج
+windig | - | عاصف، فيه رياح
+schneit schneien | schneien | يتساقط الثلج: Es schneit = الثلج يتساقط
 Hafen Häfen | der Hafen | الميناء
-Brunnen | der Brunnen | النافورة / البير
-bewölkt | - | غيم (السما مليانة سحاب)
-überall | - | في كل حتة
+Brunnen | der Brunnen | النافورة / البئر
+bewölkt | - | غائم (السماء مليئة بالسحب)
+überall | - | في كل مكان
 stark | - | قوي / شديد
-Vergiss vergiss vergessen vergesse vergisst | vergessen | ينسى: Vergiss … nicht! = متنساش …!
-aufs | auf das | على (auf + das): Blick aufs Meer = منظر على البحر
+Vergiss vergiss vergessen vergesse vergisst | vergessen | ينسى: Vergiss … nicht! = لا تنسَ …!
+aufs | auf das | على (auf + das): Blick aufs Meer = إطلالة على البحر
 kälter | kalt | أبرد
 größer größten | groß | أكبر: am größten = الأكبر
 teurer | teuer | أغلى
-heißesten | heiß | الأسخن: am heißesten = أسخن وقت
-heißer | heiß | أسخن / الجو أحرّ (مقارنة heiß)
-Intercity | der Intercity | قطر سريع بين المدن (IC)
-gebeten | bitten | اتطلب منه (bitten في الماضي): Sie werden gebeten … = مطلوب منكم …
-Linie Linien | die Linie | الخط (خط الأتوبيس أو الترام)
-Jugendherberge | die Jugendherberge | بيت شباب (فندق رخيص للشباب والعيلات)
-Mietwagen | der Mietwagen | عربية إيجار
-Fahrradverleih | der Fahrradverleih | تأجير العجل
+heißesten | heiß | الأشدّ حرارة: am heißesten = أشدّ الأوقات حرارة
+heißer | heiß | أشدّ حرارة / الجو أحرّ (تفضيل heiß)
+Intercity | der Intercity | قطار سريع بين المدن (IC)
+gebeten | bitten | طُلب منه (bitten في الماضي): Sie werden gebeten … = يُرجى منكم …
+Linie Linien | die Linie | الخط (خط الحافلة أو الترام)
+Jugendherberge | die Jugendherberge | بيت الشباب (فندق رخيص للشباب والعائلات)
+Mietwagen | der Mietwagen | سيارة مستأجرة
+Fahrradverleih | der Fahrradverleih | تأجير الدراجات
 Dom | der Dom | الكاتدرائية (كنيسة كبيرة)
-gratis | - | ببلاش
+gratis | - | مجانًا
 eingezogen | einziehen | سكن في شقة جديدة (einziehen في الماضي)
-Würden würden würde | werden | طلب بأدب أو أمنية: Würden Sie mir helfen? = ممكن تساعدني؟ / Ich würde gern … = كنت عايز …
-Unterlagen | die Unterlagen | الورق / المستندات
-einzahlen | - | يحط فلوس في الحساب
-sogar | - | كمان / حتى: sogar bis 18 Uhr = وكمان لحد الساعة ٦
-Wertvolles wertvoll | wertvoll | حاجة غالية: nichts Wertvolles = مفيش حاجة غالية
-bereit | - | جاهز
-Werktag Werktage | der Werktag | يوم شغل (من الإتنين للسبت)
-darin | - | جواه / جواها
+Würden würden würde | werden | طلب مهذب أو أمنية: Würden Sie mir helfen? = هل يمكنك مساعدتي؟ / Ich würde gern … = كنت أودّ …
+Unterlagen | die Unterlagen | الأوراق / المستندات
+einzahlen | - | يودع مالًا في الحساب
+sogar | - | أيضًا / حتى: sogar bis 18 Uhr = بل حتى الساعة ٦ مساءً
+Wertvolles wertvoll | wertvoll | شيء ثمين: nichts Wertvolles = لا شيء ثمين
+bereit | - | مستعد، جاهز
+Werktag Werktage | der Werktag | يوم عمل (من الاثنين إلى السبت)
+darin | - | فيه / فيها
 Portemonnaie | das Portemonnaie | المحفظة
-gestohlen | stehlen | اتسرق (stehlen في الماضي)
+gestohlen | stehlen | سُرق (stehlen في الماضي)
 rote rot roten roter rotes | rot | أحمر
-SIM | die SIM-Karte | الشريحة: SIM-Karte = شريحة الموبايل
-Gigabyte | das Gigabyte | جيجا (باقة نت)
+SIM | die SIM-Karte | الشريحة: SIM-Karte = شريحة الهاتف المحمول
+Gigabyte | das Gigabyte | جيجابايت (باقة إنترنت)
 Lektion Lektionen | die Lektion | الدرس (في الكتاب)
-melde melden meldet | melden | يبلّغ / يتواصل، وفي sich anmelden = يسجّل نفسه: Ich melde mich an = بسجّل نفسي (an في الآخر)
+melde melden meldet | melden | يبلّغ / يتواصل، وفي sich anmelden = يسجّل نفسه: Ich melde mich an = أسجّل نفسي (an في الآخر)
 bestanden | bestehen | نجح (في امتحان): Ich habe bestanden = نجحت
 rechnen | - | يحسب
 erfahren | - | يعرف / يعرف بالتجربة
 lehren | - | يدرّس / يعلّم
 Arbeiter Arbeiterin | der Arbeiter | العامل
-unglücklich | - | تعيس / مش مبسوط
-dunkelgrün | - | أخضر غامق
+unglücklich | - | تعيس / غير سعيد
+dunkelgrün | - | أخضر داكن
 Verkauf | der Verkauf | البيع
-Bewerbung Bewerbungen | die Bewerbung | التقديم على شغل
+Bewerbung Bewerbungen | die Bewerbung | التقدّم لوظيفة
 Hemd Hemden | das Hemd | القميص
-geehrte geehrter | - | المحترم: Sehr geehrte Damen und Herren = السادة المحترمين
+geehrte geehrter | - | المحترم: Sehr geehrte Damen und Herren = السادة المحترمون
 Herren | der Herr | السادة: Damen und Herren = السيدات والسادة
 Monats | der Monat | الشهر: Ende des Monats = آخر الشهر
 Fotografieren | fotografieren | التصوير
 Wandern | wandern | المشي في الطبيعة / الجبال
 Theater | das Theater | المسرح
-Letztes | letzt- | اللي فات: letztes Jahr = السنة اللي فاتت
-Zuhause | das Zuhause | البيت (المكان اللي بتعيش فيه): ein neues Zuhause = بيت جديد
+Letztes | letzt- | الماضي: letztes Jahr = العام الماضي
+Zuhause | das Zuhause | البيت (المكان الذي تعيش فيه): ein neues Zuhause = بيت جديد
 Elefant Elefanten | der Elefant | الفيل
-nervt nerven | nerven | يزهّق / يضايق
-Geschichte Geschichten | die Geschichte | القصة (وكمان التاريخ)
-Joghurt | der Joghurt | الزبادي
+nervt nerven | nerven | يُضجر / يزعج
+Geschichte Geschichten | die Geschichte | القصة (وأيضًا التاريخ)
+Joghurt | der Joghurt | اللبن الزبادي
 Erdbeere Erdbeeren | die Erdbeere | الفراولة
-Verkehrsfunk | der Verkehrsfunk | أخبار المرور في الراديو
+Verkehrsfunk | der Verkehrsfunk | أخبار المرور في الإذاعة
 Tod | der Tod | الموت
-Hörer Hörerin Hörerinnen | der Hörer | المستمع (في الراديو)
-statt | - | بدل: statt Tee = بدل الشاي. وفي Es findet statt = بيتعمل / بيحصل (الفعل stattfinden متقسم)
-Bestätigen bestätigen | bestätigen | يأكّد
-Taste Tasten | die Taste | الزرار (في الكيبورد أو التليفون)
-Neuer neuer | neu | جديد: Neuer Termin = ميعاد جديد
-Weiter | weiter | التالي / اللي بعده (زرار في موقع)
-Hallenbad | das Hallenbad | حمام سباحة داخلي (مغطّى)
-Freibad | das Freibad | حمام سباحة في الهوا الطلق
-dienstags montags mittwochs donnerstags freitags samstags sonntags | - | كل يوم (تلات، إتنين، …): dienstags = كل تلات
+Hörer Hörerin Hörerinnen | der Hörer | المستمع (في الإذاعة)
+statt | - | بدلًا من: statt Tee = بدلًا من الشاي. وفي Es findet statt = يُقام / يحدث (الفعل stattfinden منفصل)
+Bestätigen bestätigen | bestätigen | يؤكّد
+Taste Tasten | die Taste | الزر (في لوحة المفاتيح أو الهاتف)
+Neuer neuer | neu | جديد: Neuer Termin = موعد جديد
+Weiter | weiter | التالي (زر في موقع إلكتروني)
+Hallenbad | das Hallenbad | مسبح داخلي (مغطّى)
+Freibad | das Freibad | مسبح في الهواء الطلق
+dienstags montags mittwochs donnerstags freitags samstags sonntags | - | كل يوم (ثلاثاء، اثنين، …): dienstags = كل ثلاثاء
 Klang | der Klang | الصوت / النغمة (هنا اسم مدرسة موسيقى)
 Klavier | das Klavier | البيانو
 Absprache | die Absprache | الاتفاق: nach Absprache = بالاتفاق
 Astoria | - | اسم سينما
 Stadttheater | das Stadttheater | مسرح المدينة
 Musical Musicals | das Musical | مسرحية غنائية
-Lesung Lesungen | die Lesung | قراءة (كاتب بيقرا من كتابه قدام الناس)
-leihen leiht | leihen | يستلف / يسلّف
+Lesung Lesungen | die Lesung | قراءة (كاتب يقرأ من كتابه أمام الجمهور)
+leihen leiht | leihen | يستعير / يُعير
 Pünktlichkeit | die Pünktlichkeit | الالتزام بالمواعيد
-Freunden | der Freund | الصحاب: bei Freunden = مع الصحاب
+Freunden | der Freund | الأصدقاء: bei Freunden = عند الأصدقاء
 Chefin | der Chef | المديرة
-zueinander | - | لبعض
-ältere älteren | alt | الأكبر في السن: ältere Kollegen = الزمايل الأكبر
-Liste Listen | die Liste | القايمة / الليستة
-trennbaren trennbar trennbare | trennbar | بيتقسم: trennbare Verben = أفعال بتتقسم (anrufen → rufe … an)
-Heft Hefte | das Heft | الكشكول
-Zuwanderer | der Zuwanderer | المهاجر (اللي جه يعيش في البلد)
-Heizung Heizungen | die Heizung | التدفئة (الدفاية في البيت)
+zueinander | - | لبعضهم بعضًا
+ältere älteren | alt | الأكبر سنًّا: ältere Kollegen = الزملاء الأكبر سنًّا
+Liste Listen | die Liste | القائمة
+trennbaren trennbar trennbare | trennbar | قابل للفصل: trennbare Verben = أفعال منفصلة (anrufen → rufe … an)
+Heft Hefte | das Heft | الدفتر
+Zuwanderer | der Zuwanderer | المهاجر (الذي جاء ليعيش في البلد)
+Heizung Heizungen | die Heizung | التدفئة (المدفأة في البيت)
 Akkusativ | der Akkusativ | حالة المفعول به (den/einen …)
 Dativ | der Dativ | الحالة بعد mit/bei/zu … (dem/einer …)
 dumm | - | غبي
 Tabelle Tabellen | die Tabelle | الجدول
 Nomen | das Nomen | الاسم (في القواعد)
-auswendig | - | صَم (حفظ بالحرف): auswendig lernen = يحفظ صَم
-Untertitel Untertiteln | der Untertitel | الترجمة المكتوبة تحت الفيلم
-aufschreiben | - | يكتب (عشان ميتنساش)
-kreuzen | ankreuzen | يعلّم بعلامة ✗: Kreuzen Sie an = علّم (an في الآخر)
-rein | herein | جوه: Kommen Sie rein = اتفضل ادخل
+auswendig | - | عن ظهر قلب (حفظ حرفي): auswendig lernen = يحفظ عن ظهر قلب
+Untertitel Untertiteln | der Untertitel | الترجمة المكتوبة أسفل الفيلم
+aufschreiben | - | يكتب (حتى لا ينساه)
+kreuzen | ankreuzen | يضع علامة ✗: Kreuzen Sie an = ضع علامة (an في الآخر)
+rein | herein | إلى الداخل: Kommen Sie rein = تفضّل بالدخول
 angefangen | anfangen | بدأ (anfangen في الماضي)
-aufgehört | aufhören | خلص / بطّل (aufhören في الماضي)
-mitgebracht | mitbringen | جاب معاه (mitbringen في الماضي)
-Briefen | der Brief | الجوابات: bei Briefen = في الجوابات
-Ämtern | das Amt | المصالح الحكومية
-Kita Kitas | die Kita | الحضانة
-vertraulich | - | سرّي (محدش هيعرف)
+aufgehört | aufhören | انتهى / توقّف (aufhören في الماضي)
+mitgebracht | mitbringen | أحضر معه (mitbringen في الماضي)
+Briefen | der Brief | الرسائل: bei Briefen = في الرسائل
+Ämtern | das Amt | الدوائر الحكومية
+Kita Kitas | die Kita | روضة الأطفال
+vertraulich | - | سرّي (لن يعرفه أحد)
 Lindenweg | - | اسم شارع (Weg = طريق)
-Stadtwerke | die Stadtwerke | شركة المدينة للمية والكهربا والغاز
-dazu | - | عن كده / معاه: Haben Sie Informationen dazu? = عندكم معلومات عن كده؟
+Stadtwerke | die Stadtwerke | شركة المدينة للماء والكهرباء والغاز
+dazu | - | عن ذلك / معه: Haben Sie Informationen dazu? = هل لديكم معلومات عن ذلك؟
 Berater Beraterin | der Berater | المستشار
-zurückgekommen | zurückkommen | رجع (zurückkommen في الماضي)
-leer | - | فاضي
-Kasten | der Kasten | الصندوق: Erste-Hilfe-Kasten = شنطة الإسعافات الأولية
-aufsetzen | - | يلبس على راسه (نضارة، خوذة، سماعات)
-Händen Hände | die Hand | الإيدين
-laufende laufend | laufen | شغال (مكنة): die laufende Säge = المنشار وهو شغال
-greifen | - | يمد إيده ويمسك
-leisten | - | يعمل / يقدّم: Erste Hilfe leisten = يعمل إسعافات أولية
-Meister Meisterin | der Meister | المعلّم (الأسطى المسؤول في الورشة)
-Abdeckfolie | die Abdeckfolie | نايلون التغطية (وقت الدهان)
-Farbrolle Farbrollen | die Farbrolle | رولة الدهان
-Pinsel | der Pinsel | الفرشة
-Material Materialien | das Material | الخامات
-Folie | die Folie | النايلون (اللي بتغطي بيه)
+zurückgekommen | zurückkommen | عاد (zurückkommen في الماضي)
+leer | - | فارغ
+Kasten | der Kasten | الصندوق: Erste-Hilfe-Kasten = حقيبة الإسعافات الأولية
+aufsetzen | - | يضع على رأسه (نظارة، خوذة، سماعات)
+Händen Hände | die Hand | اليدان
+laufende laufend | laufen | يعمل (آلة): die laufende Säge = المنشار وهو يعمل
+greifen | - | يمدّ يده ويمسك
+leisten | - | يقدّم: Erste Hilfe leisten = يقدّم الإسعافات الأولية
+Meister Meisterin | der Meister | المعلّم (الحِرفي المسؤول في الورشة)
+Abdeckfolie | die Abdeckfolie | غطاء بلاستيكي (وقت الطلاء)
+Farbrolle Farbrollen | die Farbrolle | أسطوانة الطلاء
+Pinsel | der Pinsel | الفرشاة
+Material Materialien | das Material | المواد
+Folie | die Folie | الغطاء البلاستيكي
 abdecken | - | يغطّي
 insgesamt | - | في المجموع / الإجمالي
-streichen | - | يدهن (حيطة أو باب)
+streichen | - | يطلي (جدارًا أو بابًا)
 Fast fast | fast | تقريبًا
-Container | der Container | صندوق زبالة كبير / حاوية
+Container | der Container | حاوية قمامة كبيرة
 Bemerkung Bemerkungen | die Bemerkung | الملاحظة
 kontrollieren | - | يتأكد / يراجع
-sauber | - | نضيف
-Schuhen Schuhe | der Schuh | الجزم
-Palette Paletten | die Palette | البالتة (لوح خشب بيتشال عليه البضاعة)
-Handschuhe Handschuhen | der Handschuh | الجوانتي
+sauber | - | نظيف
+Schuhen Schuhe | der Schuh | الأحذية
+Palette Paletten | die Palette | المنصّة الخشبية (لوح خشب تُحمل عليه البضائع)
+Handschuhe Handschuhen | der Handschuh | القفازات
 getrunken | trinken | شرب (trinken في الماضي)
-Günstig | günstig | رخيص (هنا اسم محل)
+Günstig | günstig | رخيص (هنا اسم متجر)
 Gebrauchte gebraucht gebrauchte | gebraucht | مستعمل
 selbst | - | بنفسك: Abholung selbst = الاستلام عليك
-Rosa | - | اسم بنسيون (وكمان روز اللون)
+Rosa | - | اسم نُزُل (وأيضًا اللون الوردي)
 Bürotür | die Bürotür | باب المكتب
-beiden beide | beide | الاتنين: die beiden = الاتنين دول
-vorbei | vorbeibringen / vorbeikommen | يعدّي: Bringen Sie es vorbei = عدّي هاته
-Trinken | trinken | الشرب: Essen und Trinken = أكل وشرب
+beiden beide | beide | الاثنان: die beiden = هذان الاثنان
+vorbei | vorbeibringen / vorbeikommen | يمرّ: Bringen Sie es vorbei = مُرّ وأحضره
+Trinken | trinken | الشرب: Essen und Trinken = طعام وشراب
 Vereinbarung | die Vereinbarung | الاتفاق: nach Vereinbarung = بالاتفاق
 Sicher | sicher | أمان (هنا اسم مدرسة)
-Fahrradfahren | das Fahrradfahren | ركوب العجل
+Fahrradfahren | das Fahrradfahren | ركوب الدراجات
 Süd | der Süden | جنوب (في اسم مكان): Köln-Süd = جنوب كولونيا
-Buchhandlung | die Buchhandlung | محل كتب
-Arbeitssuchende | der/die Arbeitssuchende | اللي بيدوّر على شغل
-Vertretung | die Vertretung | البديل (دكتور مكان دكتور)
-führen | - | يمشّي / يقود: an der Leine führen = يمشّي الكلب بالسلسلة
-rund | - | حوالين: rund um die Uhr = ٢٤ ساعة
-eines | ein | واحد (Genitiv): wegen eines Unfalls = بسبب حادثة
+Buchhandlung | die Buchhandlung | متجر كتب، مكتبة
+Arbeitssuchende | der/die Arbeitssuchende | الباحث عن عمل
+Vertretung | die Vertretung | البديل (طبيب مكان طبيب)
+führen | - | يقود: an der Leine führen = يقود الكلب بالمِقود
+rund | - | حول: rund um die Uhr = على مدار ٢٤ ساعة
+eines | ein | أداة النكرة في حالة الملكية (Genitiv): wegen eines Unfalls = بسبب حادثة
 Unfalls | der Unfall | الحادثة: wegen eines Unfalls = بسبب حادثة
-Reinigung | die Reinigung | التنضيف (وكمان محل التنضيف الجاف)
-SMS | die SMS | رسالة موبايل
-schenken | - | يدّي هدية
-Familienzentrum | das Familienzentrum | مركز العيلة
+Reinigung | die Reinigung | التنظيف (وأيضًا محل التنظيف الجاف)
+SMS | die SMS | رسالة نصية على الهاتف المحمول
+schenken | - | يُهدي
+Familienzentrum | das Familienzentrum | مركز العائلة
 Seniorenzentrum | das Seniorenzentrum | مركز كبار السن
 Nil | der Nil | النيل
-Sprachtandem | das Sprachtandem | تبادل لغات (تعلّمه لغتك ويعلّمك لغته)
+Sprachtandem | das Sprachtandem | تبادل لغوي (تعلّمه لغتك ويعلّمك لغته)
 Plus | - | زائد (هنا اسم مدرسة)
-Mobil | mobil | موبايل (هنا اسم محل)
-Elektro | - | كهربائي / إلكترونيات: Elektro-Markt = معرض إلكترونيات
+Mobil | mobil | هاتف محمول (هنا اسم متجر)
+Elektro | - | كهربائي / إلكترونيات: Elektro-Markt = متجر إلكترونيات
 Auswahl | die Auswahl | الاختيارات
-Mails | die E-Mail | إيميلات
-Kochen | kochen | الطبخ: zum Kochen = إنك تطبخ
-Stadtbad | das Stadtbad | حمام سباحة المدينة
+Mails | die E-Mail | رسائل البريد الإلكتروني
+Kochen | kochen | الطبخ: zum Kochen = للطبخ
+Stadtbad | das Stadtbad | مسبح المدينة
 CHF | - | فرنك سويسري
 Besichtigung | die Besichtigung | معاينة الشقة
 Patientinnen | der Patient | المريضات: Liebe Patientinnen und Patienten = حضرات المرضى
-Parkverwaltung | die Parkverwaltung | إدارة الجنينة
-Mittagsmenü | das Mittagsmenü | وجبة الغدا
+Parkverwaltung | die Parkverwaltung | إدارة الحديقة العامة
+Mittagsmenü | das Mittagsmenü | وجبة الغداء
 Hütte Hütten | die Hütte | الكوخ
 Berge | der Berg | الجبال
-decken | - | يغطّي: den Tisch decken = يحط السفرة
-Beste | gut | الأحسن / أحلى حاجة: das Beste = أحلى حاجة
-ganze ganz ganzen | ganz | كلّه: die ganze Familie = العيلة كلها
-Spaß | der Spaß | المتعة: Das macht Spaß = ده بيبسط
-Herrlich herrlich | herrlich | تحفة / رائع
-ruf | anrufen | كلّم: Ruf mich an = كلّمني (an في الآخر)
-leiser | leise | أهدى (صوت أوطى)
-Kinderwagen | der Kinderwagen | عربية الأطفال
+decken | - | يغطّي: den Tisch decken = يجهّز المائدة
+Beste | gut | الأفضل / أجمل شيء: das Beste = أجمل شيء
+ganze ganz ganzen | ganz | كلّه: die ganze Familie = العائلة كلها
+Spaß | der Spaß | المتعة: Das macht Spaß = هذا ممتع
+Herrlich herrlich | herrlich | رائع
+ruf | anrufen | اتصل: Ruf mich an = اتصل بي (an في الآخر)
+leiser | leise | أهدأ (صوت أخفض)
+Kinderwagen | der Kinderwagen | عربة الأطفال
 Stadtmuseum | das Stadtmuseum | متحف المدينة
 Schulleitung | die Schulleitung | إدارة المدرسة
 ideal | - | مثالي / مناسب جدًا
-Nähe | die Nähe | القُرب: in der Nähe = قريب
-Ärztlicher ärztlich | ärztlich | بتاع الدكاترة: Ärztlicher Notdienst = طوارئ الدكاترة
-je | - | لكل واحد: je 10 Liter = كل واحد ١٠ لتر. وje Kilo = للكيلو
+Nähe | die Nähe | القُرب: in der Nähe = بالقرب
+Ärztlicher ärztlich | ärztlich | طبّي، خاص بالأطباء: Ärztlicher Notdienst = طوارئ الأطباء
+je | - | لكل واحد: je 10 Liter = لكل واحد ١٠ لترات. وje Kilo = للكيلو
 kg | das Kilogramm | كيلو (اختصار)
-LH | - | كود شركة الطيران في رقم الرحلة
-DE | - | كود ألمانيا (في أول رقم الحساب IBAN)
+LH | - | رمز شركة الطيران في رقم الرحلة
+DE | - | رمز ألمانيا (في أول رقم الحساب IBAN)
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
