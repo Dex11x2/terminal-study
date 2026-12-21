@@ -176,11 +176,17 @@ for (const dir of fs.readdirSync(path.join(ROOT, 'js', 'tabs'))) {
   const d = path.join(ROOT, 'js', 'tabs', dir);
   if (!fs.statSync(d).isDirectory()) continue;
   for (const f of fs.readdirSync(d).filter(x => x.endsWith('.js'))) {
-    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let kind = null;
+    const L = fs.readFileSync(path.join(d, f), 'utf8').split('\n'); let q = null, kind = null;
+    const qz = () => { if (q && (q.n < 2 || q.ok !== 1)) err(q.at, `سؤال «اختار» لازم يبقى فيه اختيارين أو أكتر وواحد بس عليه « *» (فيه ${q.n} اختيار و ${q.ok} صح)`); q = null; };
     L.forEach((l, i) => {
-      const k = l.match(/^~~~(de|en|dictate|hear|read|speak|words)\b/);
-      if (k) { kind = k[1] === 'en' ? 'de' : k[1]; return; }
-      if (kind && /^~~~(?![A-Za-z])/.test(l)) { kind = null; return; }
+      const k = l.match(/^~~~(de|en|dictate|hear|read|speak|words|quiz|order|fill)\b/);
+      if (k) { qz(); kind = k[1] === 'en' ? 'de' : k[1]; return; }
+      if (kind && /^~~~(?![A-Za-z])/.test(l)) { qz(); kind = null; return; }
+      // ~~~quiz: every «? question» has 2+ options and exactly one « *»; ~~~order: «piece / piece || عربي»; ~~~fill: «… [answer] … || عربي»
+      if (kind === 'quiz' && l.trim().startsWith('? ')) { qz(); q = {at: `js/tabs/${dir}/${f}:${i + 1}`, n: 0, ok: 0}; }
+      if (kind === 'quiz' && q && l.trim().startsWith('- ')) { q.n++; if (/ \*( \|\||$)/.test(l.trim())) q.ok++; }
+      if (kind === 'fill' && l.trim() && !(/\[[^\]\/]+(\/[^\]\/]+)*\]/.test(l) && l.includes(' || '))) err(`js/tabs/${dir}/${f}:${i + 1}`, `سطر «أكمل» لازم يبقى «جملة فيها [الإجابة] || المعنى»: «${l.trim()}»`);
+      if (kind === 'order' && l.trim() && !(l.includes(' / ') && l.includes(' || '))) err(`js/tabs/${dir}/${f}:${i + 1}`, `سطر «رتّب» لازم يبقى «كلمة / كلمة || المعنى»: «${l.trim()}»`);
       const at = `js/tabs/${dir}/${f}:${i + 1}`;
       if (kind === 'words' && l.trim() && l.split(' | ').length < 4) err(at, `كارت الكلمة ناقصه ترجمة المثال (العمود الرابع): «${l.trim()}»`);
       // ~~~de lines, the sound and questions of ~~~hear, the text and questions of ~~~read: «German || عربي»

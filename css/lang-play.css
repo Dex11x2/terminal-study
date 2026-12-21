@@ -1,0 +1,62 @@
+/* Things to do inside a language lesson (js/lang.js, js/steps.js): ~~~quiz, ~~~order, the word cards one at a time
+   and the game built from them. The owner (21 Dec): «مفيش تفاعل فعلي طول الوقت بدوس نيكست نيكست». */
+:root{--k-quiz:#2563eb;--k-order:#9333ea;--k-fill:#0d9488}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k-quiz:#93c5fd;--k-order:#d8b4fe;--k-fill:#5eead4}}
+:root[data-theme="dark"]{--k-quiz:#93c5fd;--k-order:#d8b4fe;--k-fill:#5eead4}
+.de-quiz{--k:var(--k-quiz)}.de-fill{--k:var(--k-fill)}.de-order{--k:var(--k-order)}
+.hq-os{display:flex;flex-wrap:wrap;gap:2px}
+.hq-o.hq-ar{font-family:inherit}
+.qz-why{margin-top:6px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--lp-ok,#16a34a) 10%,transparent);border-inline-start:4px solid var(--lp-ok,#16a34a)}
+.qz + .qz{border-top:1px dashed var(--lp-line,var(--line));padding-top:10px}
+
+/* ~~~order: the pieces as tiles, a line to drop them on */
+.ord-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.ord-q{margin:0 0 6px;font-weight:600}
+.ord-a{min-height:52px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:2px solid var(--lp-line,var(--line));margin-bottom:10px}
+.ord-a:empty::before{content:"…";color:var(--lp-mut,var(--muted))}
+.ord-b{display:flex;flex-wrap:wrap;gap:6px;min-height:46px}
+.ord-t{font:inherit;font-family:var(--de);font-size:17px;padding:8px 14px;border-radius:12px;border:2px solid var(--lp-line,var(--line));border-bottom-width:4px;background:var(--lp-card,var(--bg));color:var(--lp-ink,var(--ink));cursor:pointer}
+.ord-t:hover{border-color:var(--k)}
+.ord-t:active{transform:translateY(2px)}
+.ord.ok .ord-a{border-color:var(--lp-ok,#16a34a)}
+.ord.ok .ord-a .ord-t{background:var(--lp-ok,#16a34a);border-color:color-mix(in srgb,var(--lp-ok,#16a34a) 70%,#000);color:#fff;cursor:default;animation:lpPop .3s}
+.ord.bad .ord-a{border-color:var(--danger);animation:lpShake .35s}
+.ord-show{font:inherit;font-size:14px;margin-top:6px;background:none;border:0;color:var(--k);text-decoration:underline;cursor:pointer}
+
+/* word cards one at a time: the current one big, its sound, «الكارت الجاي» */
+.de-wl.wc-one{display:block!important}
+.de-wl.wc-one > .de-wi{display:none!important}
+.de-wl.wc-one > .de-wi.wc-cur{display:flex!important;align-items:center;text-align:center;gap:10px;padding:22px 18px!important;min-height:220px;justify-content:center;animation:lpPop .25s}
+.de-wl.wc-one .wc-cur .de-wd{justify-content:center}
+.de-wl.wc-one .wc-cur .de-w{font-size:30px!important}
+.de-wl.wc-one .wc-cur .de-wa{font-size:20px!important}
+.de-wl.wc-one .wc-cur .de-wx,.de-wl.wc-one .wc-cur .de-wxa{font-size:15.5px}
+.wc-pic{font-size:64px;line-height:1}
+.wc-nav{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.wc-n{font-weight:600;color:var(--lp-mut,var(--muted));min-width:4.5em;text-align:center}
+.wc-b,.wc-all{font:inherit;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:14px;border:2px solid var(--lp-line,var(--line));border-bottom-width:4px;background:var(--lp-card,var(--bg));color:var(--lp-ink,var(--ink));cursor:pointer}
+.wc-next{background:var(--u,var(--accent));border-color:color-mix(in srgb,var(--u,var(--accent)) 70%,#000);color:#fff;font-weight:600}
+.wc-b:disabled{opacity:.4;cursor:default}
+.wc-all{margin-inline-start:auto;font-size:14px;padding:7px 12px}
+.de-wl:not(.wc-one) .wc-pic{font-size:34px}
+
+/* the game after the cards */
+.wg-box{margin-top:16px;padding:14px;border-radius:16px;background:var(--lp-soft,color-mix(in srgb,var(--k) 6%,transparent));border:1px solid var(--lp-line,var(--line))}
+.wg-h{display:flex;align-items:center;gap:6px;font-weight:700;margin-bottom:6px;color:var(--k)}
+.wg + .wg{border-top:1px dashed var(--lp-line,var(--line));padding-top:10px}
+
+/* ~~~fill: the sentence with its gaps typed in place */
+.fl-s{margin:0 0 4px;font-family:var(--de);font-size:18px;line-height:2.1}
+.fl-g{font:inherit;font-size:17px;padding:2px 8px;margin:0 4px;border:0;border-bottom:3px solid var(--k);border-radius:8px 8px 0 0;background:color-mix(in srgb,var(--k) 9%,transparent);color:var(--lp-ink,var(--ink));text-align:center;max-width:60vw}
+.fl-g:focus{outline:2px solid var(--k);outline-offset:1px}
+.fl-g.no{border-bottom-color:var(--danger);animation:lpShake .35s}
+.fl.ok .fl-g{border-bottom-color:var(--lp-ok,#16a34a);background:color-mix(in srgb,var(--lp-ok,#16a34a) 14%,transparent)}
+.fl-go{font:inherit;font-size:15px;font-weight:700;padding:6px 16px;border-radius:12px;border:2px solid var(--k);border-bottom-width:4px;background:var(--lp-card,var(--bg));color:var(--k);cursor:pointer;margin-inline-end:8px}
+.fl.ok .fl-go{display:none}
+.fl .hq-r{display:inline-block;margin-top:6px}
+/* a textbook rubric as a box title: «Choose the correct answer.» with its Arabic under it */
+.de-rub{display:block;font-family:var(--de);unicode-bidi:isolate}
+.de-rub-ar{display:block;font-size:.85em;font-weight:500;color:var(--lp-mut,var(--muted))}
+/* a quiz question: the English sentence on its own line, left to right, and the Arabic under it */
+.qz .hq-q > span[dir="ltr"]{display:block;text-align:left;font-family:var(--de);font-size:18px}
+.qz .hq-q > .de-ar{display:block;margin-top:2px}
