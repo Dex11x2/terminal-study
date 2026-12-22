@@ -1670,6 +1670,230 @@ K=40 All:0.860556
 - بعد ما تلاقي الإزاحة التقريبية، جرّب ٢٧ لـ ٣٣ واحد واحد. وبعدها أي مقارنة جودة لازم تكون بالإزاحة دي.` },
           ],
         },
+        {
+          cmd: "نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile",
+          title: "تنزّل مقطع عام وتحلله من الترمنال من غير ما تلمس Python الجهاز: pip install --target، و PYTHONPATH، و yt-dlp -F و --print و -f و -o، وبعدين ffprobe وصفحة كادرات. وفخ: python -I بيتجاهل PYTHONPATH فيشغّل نسخة تانية",
+          learn: R`تسطّب أداة Python في فولدر مؤقت بـ [[pip install --target]] وتشغّلها منه بـ [[PYTHONPATH]]، فتتمسح بمسح الفولدر. تعرض صيغ مقطع بـ [[yt-dlp -F]]، وتقرا بياناته من غير تنزيل بـ [[--skip-download --print]]، وتنزّل صيغة واحدة باسم مضبوط بـ [[-f]] و [[-o]]، وتحلل الملف بـ [[ffprobe -count_packets]] و [[tile]]. وتعرف إن [[-I]] بيتجاهل [[PYTHONPATH]]، فلو الأداة متسطبة على الجهاز كمان هتشتغل النسخة الغلط من غير أي خطأ.`,
+          out: R`[[PYTHONPATH=tools py -m yt_dlp --version]] = [[2026.12.12]] (النسخة اللي في الفولدر)، و [[py -I -m yt_dlp --version]] = [[2026.10.26]] (نسخة الجهاز). [[--print]] طبع [[talk | NA | mp4]]، والتنزيل [[dl/mp4.mp4]]، و [[nb_read_packets=240]]، وصفحة ٢٤ كادر متتالي [[1278,480]].`,
+          desc: R`محتاج تحلل مقطع منشور (عدد الكادرات، الحركة كادر بكادر) ومش عايز تسطّب أدوات على Python الجهاز.
+1. **الأداة في فولدر لوحده:** [[py -m pip install --target tools yt-dlp]]: كل ملفاتها في [[tools/]]، ومسحه = مسحها.
+2. **تشغيلها:** [[PYTHONPATH=tools py -m yt_dlp …]]: Python بيدوّر في [[tools]] الأول.
+3. **قبل التنزيل:** [[-F]] الصيغ المتاحة، و [[--skip-download --print]] البيانات بس.
+4. **التنزيل:** [[--no-playlist -f ID -o "dl/%(format_id)s.%(ext)s"]]: صيغة واحدة، في فولدر لوحده، باسم مضبوط.
+5. **التحليل:** [[ffprobe -count_packets]] للعدد، و [[-ss T … tile=6x4]] لكادرات متتالية.
+6. **الفخ:** [[-I]] (وضع معزول) بيتجاهل [[PYTHONPATH]]: لو yt-dlp متسطب على الجهاز، هتشتغل نسخته وانت فاكر إنها نسختك.`,
+          example: R`py -m pip install -q --target tools yt-dlp
+PYTHONPATH=tools py -m yt_dlp -F "$URL"
+PYTHONPATH=tools py -m yt_dlp --skip-download --print "%(id)s | %(duration)s | %(ext)s" "$URL"
+PYTHONPATH=tools py -m yt_dlp -q --no-playlist -f "b[ext=mp4]" -o "dl/%(format_id)s.%(ext)s" "$URL"
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 dl/mp4.mp4
+ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png`,
+          lines: [
+            R`بيسطّب yt-dlp في فولدر [[tools]] بدل مكتبات Python العامة. [[py]] هو مشغّل Python على ويندوز (على لينكس [[python3]]). [[-q]] بيسكّت الناتج.`,
+            R`[[PYTHONPATH=tools]] قبل الأمر = متغير بيئة للأمر ده بس: Python بيدوّر على المكتبات في [[tools]] الأول. [[-m yt_dlp]] بيشغّل المكتبة كبرنامج. [[-F]] بيعرض جدول الصيغ.`,
+            R`[[--skip-download]] = متنزّلش، و [[--print]] بيطبع قالب من بيانات المقطع: [[id]] و [[duration]] (بالثواني، و [[NA]] لو الموقع مبيقولهاش) و [[ext]].`,
+            R`[[--no-playlist]]: لو الرابط جوه قايمة، المقطع ده بس. [[-f]] الصيغة (هنا «أحسن صيغة فيها صوت وصورة وامتدادها mp4»). [[-o]] الاسم: فولدر [[dl/]] واسم الصيغة والامتداد.`,
+            R`[[-count_packets]] بيعدّ الحزم من غير فك (أسرع من [[-count_frames]])، و [[r_frame_rate]] الكادرات في الثانية. [[240]] على [[30/1]] = ٨ ثواني.`,
+            R`من الثانية ٣، أول ٢٤ كادر ورا بعض (من غير [[fps]] = كل كادر) في شبكة ٦×٤: تشوف الحركة كادر بكادر في صورة واحدة.`,
+          ],
+          try: R`صوّر مقطع قصير بموبايلك (أو اعمل واحد بـ [[testsrc2]])، وحطه في فولدر وشغّل [[py -m http.server 8790]] جواه. نزّله بـ yt-dlp من [[http://127.0.0.1:8790/…]] وحلّله. وبعدين شغّل [[py -I -m yt_dlp --version]]: نفس الرقم؟`,
+          teach: R`## ١. المعمل
+
+عشان نجرّب كل حاجة من غير ما نعتمد على موقع بعينه، المقطع على سيرفر محلي (مقطع من عملك انت، أو مولّد بـ [[testsrc2]] زي الدرس اللي قبله):
+
+~~~bash
+mkdir -p site dl tools && cp in.mp4 site/talk.mp4
+(cd site && py -m http.server 8790 &)
+URL=http://127.0.0.1:8790/talk.mp4
+~~~
+
+**قاعدة الفولدرات:** الأداة في [[tools/]]، والتنزيلات في [[dl/]] لوحدها، والسكربتات بتاعتك بره الاتنين. الملف اللي نزل من النت ميبقاش جنب كود هيتشغّل.
+
+## ٢. الأداة في فولدر لوحده
+
+~~~bash
+py -m pip install -q --target tools yt-dlp
+ls tools
+PYTHONPATH=tools py -m yt_dlp --version
+~~~
+
+~~~text
+bin
+share
+yt_dlp
+yt_dlp-2026.12.12.dist-info
+2026.12.12
+~~~
+
+- [[--target tools]]: بدل ما pip يحطها في [[site-packages]] بتاع Python الجهاز (اللي كل البرامج بتشوفه)، بيحطها هنا. خلصت؟ [[rm -rf tools]].
+- [[PYTHONPATH=tools]]: Python بيضيف [[tools]] لأول قايمة الأماكن اللي بيدوّر فيها على [[import yt_dlp]].
+- لو عايز كاش pip نفسه ميكبرش على الجهاز: [[PIP_CACHE_DIR=./pipcache]] قبل الأمر.
+
+## ٣. الفخ: [[-I]] بيشغّل نسخة تانية
+
+القاعدة الكويسة: Python اللي بيقرا ملفات نازلة من النت يشتغل بـ [[-I]] (isolated): مبيقراش [[PYTHONPATH]] ولا الفولدر الحالي، فملف اسمه [[json.py]] في فولدر التنزيلات ميتحمّلش بدل المكتبة. بس شوف:
+
+~~~bash
+PYTHONPATH=tools py -m yt_dlp --version
+PYTHONPATH=tools py -I -m yt_dlp --version
+py -c "import yt_dlp; print(yt_dlp.__file__)"
+~~~
+
+~~~text
+2026.12.12
+2026.10.26
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dlp\__init__.py
+~~~
+
+مفيش خطأ. [[-I]] اتجاهل [[PYTHONPATH]]، ولقى yt-dlp قديم متسطب على الجهاز من زمان، فشغّله. لو مكانش متسطب كان هيقول [[No module named yt_dlp]] وكنت هتاخد بالك. الخطر إنه **موجود**.
+
+الحل لما محتاج الاتنين (عزل + فولدرك):
+
+~~~bash
+py -I -c "import sys; sys.path.insert(0, 'tools'); import yt_dlp; print(yt_dlp.version.__version__)"
+~~~
+
+~~~text
+2026.12.12
+~~~
+
+[[-I]] شال كل الأماكن «الضمنية»، وانت ضفت فولدرك بإيدك بمسار معروف. وفي حالتنا هنا (yt-dlp بيكتب ملف فيديو ومبيعملوش import) [[PYTHONPATH]] من غير [[-I]] كفاية لو شغّلت الأمر من فولدر مفيهوش ملفات نازلة.
+
+## ٤. قبل التنزيل: الصيغ والبيانات
+
+~~~bash
+PYTHONPATH=tools py -m yt_dlp -F "$URL"
+PYTHONPATH=tools py -m yt_dlp --skip-download --print "%(id)s | %(duration)s | %(ext)s" "$URL"
+~~~
+
+~~~text
+[generic] Extracting URL: http://127.0.0.1:8790/talk.mp4
+[info] Available formats for talk:
+ID  EXT RESOLUTION | PROTO | VCODEC  ACODEC
+--------------------------------------------
+mp4 mp4 unknown    | http  | unknown unknown
+talk | NA | mp4
+~~~
+
+- **[[-F]]:** جدول الصيغ. هنا صيغة واحدة ([[mp4]]) لأنه ملف مباشر. في مواقع الفيديو الكبيرة الجدول طويل: صيغ فيديو بس (video only) بكل مقاس، وصيغ صوت بس، وكل واحدة ليها [[ID]] رقم (مثلًا في يوتيوب [[136]] = فيديو 720p mp4 من غير صوت، حسب وثائق yt-dlp؛ الأرقام بتاعة الموقع مش ثابتة بين المواقع).
+- **[[--print]]:** قالب بأسماء الحقول بين [[%(…)s]]. [[NA]] = الحقل مش متاح (السيرفر المحلي مبيقولش المدة). عشان تعرف الحقول المتاحة: [[--dump-json]] بيطبع كل البيانات JSON.
+
+## ٥. التنزيل
+
+~~~bash
+PYTHONPATH=tools py -m yt_dlp -q --no-playlist -f "b[ext=mp4]" -o "dl/%(format_id)s.%(ext)s" "$URL"; echo "exit=$?"
+ls dl
+~~~
+
+~~~text
+exit=0
+mp4.mp4
+~~~
+
+- [[-f "b[ext=mp4]"]]: [[b]] = best (أحسن صيغة فيها صوت وصورة)، واللي بين الأقواس المربعة فلتر: امتدادها [[mp4]]. لو كتبت [[-f mp4]] بس، yt-dlp بيحذّر: [[WARNING: "-f mp4" selects the best pre-merged mp4 format which is often not what's intended.]] وبيقترح الشكل ده.
+- لصيغة فيديو بس برقمها: [[-f 136]]. لفيديو وصوت منفصلين يتدمجوا: [[-f "136+140"]] (محتاج ffmpeg).
+- [[-o "dl/%(format_id)s.%(ext)s"]]: الاسم من البيانات. الافتراضي العنوان وبعده الـ id بين أقواس مربعة، وفيه مسافات وحروف غريبة بتتعبك في الأوامر اللي بعدها.
+
+## ٦. التحليل
+
+~~~bash
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 dl/mp4.mp4
+ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 run.png
+~~~
+
+~~~text
+r_frame_rate=30/1|nb_read_packets=240
+1278,480
+~~~
+
+- [[240]] حزمة على [[30]] في الثانية = ٨ ثواني، حتى لو [[duration]] كانت [[NA]] في yt-dlp.
+- [[-ss 3]] قبل [[-i]]: ابدأ من الثانية ٣. ومن غير [[fps]]، [[tile=6x4]] بياخد ٢٤ كادر **ورا بعض** = ٠.٨ ثانية. ده اللي تحتاجه لما تحلل حركة سريعة.
+- لصفحة للمقطع كله: [[-vf "fps=RATE,scale=426:-1,tile=4x6"]] (الدرس اللي قبله بيحسب [[RATE]] من المدة).
+
+## ٧. التنضيف
+
+~~~bash
+rm -rf tools dl pipcache
+~~~
+
+مفيش حاجة اتسطبت على الجهاز، فمفيش حاجة تتشال من مكان تاني.
+
+## ٨. حدود
+
+- نزّل اللي من حقك تنزّله: مقطع منشور تحليله مسموح، أو بتاعك. شروط المواقع بتختلف.
+- مواقع الفيديو الكبيرة بتغيّر طريقتها كل فترة، و yt-dlp بيتحدّث بسرعة. لو وقع بخطأ غريب: [[py -m pip install --target tools -U yt-dlp]] الأول.`,
+          deep: {
+            why: R`[[pip install]] العادي بيعدّل Python اللي كل البرامج على الجهاز بتستخدمه، فممكن يكسر أداة تانية محتاجة نسخة تانية من نفس المكتبة، ونسخة الأداة بتفضل على الجهاز بعد ما تخلص. [[--target]] + [[PYTHONPATH]] = الأداة موجودة للأمر ده بس. و [[-I]] بيحميك من ملفات في الفولدر الحالي، بس بنفس الطريقة بيقفل الباب على [[PYTHONPATH]]، فالاتنين لازم يتفهموا مع بعض.`,
+            how: R`(١) فولدرات: [[tools]] و [[dl]] والسكربتات بره. (٢) [[pip install --target tools]]. (٣) اتأكد من النسخة: [[PYTHONPATH=tools py -m yt_dlp --version]] = النسخة اللي لسه مسطّبها. (٤) [[-F]] و [[--print]] قبل أي تنزيل. (٥) [[-f]] و [[-o]] بأسماء بسيطة. (٦) [[ffprobe]] و [[ffmpeg]] على الملف. (٧) امسح الفولدرات. ولو هتستخدم [[-I]]: [[sys.path.insert(0, 'tools')]] جوه الكود بدل [[PYTHONPATH]]. وأهم خطوة فيهم التالتة: لو رقم النسخة اللي طلع مش اللي لسه مسطّبها، يبقى فيه نسخة تانية بتتحمّل قبلها، ووقف هنا ودوّر عليها قبل ما تكمّل، لأن كل اللي بعد كده هيتبني على أداة غير اللي فاكرها.`,
+            when: R`تحليل حركة أو أداء في مقطع (كادر بكادر)، وأداة CLI مكتوبة بـ Python محتاجها مرة واحدة، وجهاز مش عايز تعدّل فيه حاجة، وCI بيسطّب أداة لخطوة واحدة.`,
+            mistakes: R`- [[pip install yt-dlp]] على Python الجهاز وتنساها، وبعد سنة نسخة قديمة بتشتغل بدل الجديدة (زي اللي ظهر هنا).
+- [[-I]] مع [[PYTHONPATH]] وتفتكر انت بتشغّل نسختك.
+- التنزيل في نفس فولدر السكربتات.
+- [[-f mp4]] وتستغرب إن الجودة أقل: دي «أحسن mp4 جاهز» مش «أحسن جودة».`,
+          },
+          sol: R`اتجرّب على ويندوز من Git Bash: Python 3.14 عن طريق [[py]]، و yt-dlp 2026.12.12 في فولدر المعمل، والمقطع فيديو مولّد بـ [[testsrc2]] على [[py -m http.server]] محلي. أرقام صيغ يوتيوب ([[136]] و [[140]]) من وثائق yt-dlp، مش من تنزيل. مسار نسخة الجهاز اتغيّر اسم المستخدم فيه لـ [[student]].`,
+          ref: [
+            { t: "pip install (--target)", url: "https://pip.pypa.io/en/stable/cli/pip_install/" },
+            { t: "Python command line (-I, PYTHONPATH)", url: "https://docs.python.org/3/using/cmdline.html" },
+            { t: "yt-dlp README (format selection, output template)", url: "https://github.com/yt-dlp/yt-dlp#readme" },
+            { t: "ffprobe", url: "https://ffmpeg.org/ffprobe.html" },
+          ],
+          pre: [{ to: "bash/ffmpeg: افحص فيديو من غير ما تتفرج عليه", why: R`صفحة الكادرات وعد الكادرات اللي هنا بيتشرحوا هناك بالتفصيل` }],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تشغّل: [[PYTHONPATH=tools py -I -m yt_dlp --version]] هيطبع إيه لو yt-dlp **مش** متسطب على الجهاز؟ ولو متسطب نسخة قديمة؟ وبعدين اعرف عندك إيه بـ [[py -c "import yt_dlp; print(yt_dlp.__file__)"]].`, done: R`عرفت إن الأولى خطأ والتانية النسخة القديمة من غير خطأ، وعرفت مكان نسخة جهازك (أو إنها مش موجودة).`, sol: R`**الإجابة:**
+
+- مش متسطب: [[-I]] بيتجاهل [[PYTHONPATH]]، فمش هيلاقي المكتبة: [[...python.exe: No module named yt_dlp]] (نفس شكل [[py -I -m no_such_tool_xyz]] اللي جرّبته). خطأ واضح، وده الأحسن.
+- متسطب قديم: بيطبع رقم النسخة القديمة ويكمّل عادي. ده الخطير.
+
+~~~bash
+py -c "import yt_dlp; print(yt_dlp.__file__)"
+PYTHONPATH=tools py -c "import yt_dlp; print(yt_dlp.__file__)"
+~~~
+
+~~~text
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dlp\__init__.py
+C:\Users\student\...\l7\tools\yt_dlp\__init__.py
+~~~
+
+- [[__file__]] بيقولك المكتبة اتحمّلت منين فعلًا. اسأله كل ما تشك في النسخة.` },
+            { lvl: 'تطبيق', t: R`اكتب [[grab.sh URL]]: بيسطّب yt-dlp في فولدر مؤقت لو مش موجود، ويطبع [[id]] و [[ext]] من غير تنزيل، وينزّل في [[dl/]] باسم [[ID.ext]]، ويطبع عدد الكادرات من ffprobe. جرّبه على السيرفر المحلي.`, done: R`طبع [[talk | mp4]] وبعدين [[dl/talk.mp4]] و [[240]].`, sol: R`~~~bash grab.sh
+set -eu
+url=$__{1:?usage: grab.sh URL}
+[ -d tools/yt_dlp ] || py -m pip install -q --target tools yt-dlp
+yt() { PYTHONPATH=tools py -m yt_dlp "$@"; }
+yt --skip-download --print "%(id)s | %(ext)s" "$url"
+yt -q --no-playlist -f "b[ext=mp4]" -o "dl/%(id)s.%(ext)s" --print after_move:filepath "$url"
+f=$(ls -t dl/* | head -1)
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$f"
+~~~
+
+~~~text bash grab.sh http://127.0.0.1:8790/talk.mp4
+talk | mp4
+C:\Users\student\...\dl\talk.mp4
+240
+~~~
+
+- سطر [[test -d tools/yt_dlp]] (مكتوب بالأقواس المربعة): بيسطّب مرة واحدة بس، والتشغيلة التانية أسرع.
+- [[yt()]]: function صغيرة عشان [[PYTHONPATH]] متتكررش في كل سطر.
+- [[--print after_move:filepath]]: بيطبع المسار الكامل للملف النهائي بعد التنزيل (على ويندوز بـ [[\]]). أنا استخدمت [[ls -t]] بعده كطريقة تانية تجيب أحدث ملف.
+- [[nk=1]]: الرقم بس من غير [[nb_read_packets=]].` },
+            { lvl: 'تحدي', t: R`مقطع فيه حركة سريعة في الثانية ٣ تقريبًا. طلّع صفحتين: واحدة للمقطع كله (١٦ كادر)، وواحدة لكل كادر من [[2.8]] لحد [[3.6]] ثانية. وقول كل صفحة فيها كام كادر ومقاسها.`, done: R`الأولى [[1280,180]] بـ ١٦ كادر، والتانية ٢٤ كادر [[1278,480]].`, sol: R`~~~bash
+ffmpeg -y -v error -i dl/mp4.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 all.png
+ffmpeg -y -v error -ss 2.8 -i dl/mp4.mp4 -t 0.8 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
+for f in all.png run.png; do echo "$f $(ffprobe -v error -show_entries stream=width,height -of csv=p=0 $f)"; done
+~~~
+
+~~~text
+all.png 1280,180
+run.png 1278,480
+~~~
+
+- الأولى: ٨ ثواني × [[fps=2]] = ١٦، في ٨×٢، كل واحد ١٦٠×٩٠.
+- التانية: ٠.٨ ثانية × ٣٠ = ٢٤ كادر ورا بعض، في ٦×٤، كل واحد ٢١٣×١٢٠.
+- [[-t 0.8]] بيضمن إن الشبكة متتملاش بكادرات من بعد اللحظة اللي عايزها. ولو المقطع ٦٠ كادر في الثانية، نفس الـ [[0.8]] = ٤٨ كادر، فكبّر الشبكة لـ [[8x6]].` },
+          ],
+        },
       ]
     }
 ]);

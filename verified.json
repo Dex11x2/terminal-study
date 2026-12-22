@@ -2819,6 +2819,11 @@
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
+ "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
+  "hash": "7ae768220169",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows, py 3.14, yt-dlp 2026.12.12 via pip --target, local http.server with a testsrc2 clip, ffmpeg 9.0.2"
+ },
  "career|ATS": {
   "hash": "77260d3a217c",
   "date": "2026-10-08",
