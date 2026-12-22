@@ -8954,6 +8954,11 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
+ "git|git clone بيقع في النص: RPC failed; curl 18": {
+  "hash": "c1c97a334c35",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows (git 2.56.1) via lab smart-HTTP server (git http-backend + Node) cutting the pack; node:22-alpine git 2.56.1"
+ },
  "git|git commit --amend": {
   "hash": "8b70b4ac0cec",
   "date": "2026-12-20",
