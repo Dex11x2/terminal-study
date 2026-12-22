@@ -3929,6 +3929,318 @@ git -C ../e2 fetch -q ../cut.bundle main > /dev/null 2>&1 && echo fetched || ech
 git bundle list-heads ../new.bundle | cut -d' ' -f2`, expect: [R`same-hash`, R`hash=128`, R`missing=1`, R`verify cut=0`, R`fetch failed`, R`refs/heads/main`] },
           ],
         },
+        {
+          cmd: "انقل commit لـ worktree فيه شغل مش متحفظ",
+          title: "عايز تعديل من فرع ui يوصل worktree تاني فيه تعديلات مش متعملها commit في نفس الملف، و cherry-pick رافض: patch لفرق الـ commit بس، و git apply --check",
+          learn: R`تنقل تعديل commit واحد لفولدر شغل تاني من غير ما تلمس الشغل اللي مش متحفظ فيه: [[git diff A B > x.patch]] (فرق الـ commit مش الفرع كله)، و [[git apply --check]] قبل التطبيق، وتعرف ليه [[cherry-pick]] رافض، وإيه اللي بيحصل لما السطور اللي حوالين التعديل تتغيّر ([[patch does not apply]])، وليه [[--3way]] رفض ([[does not match index]]) وإزاي يشتغل. وكمان تعرف إنت في أنهي worktree من سكربت من غير ما تقارن [[pwd]] بـ [[git rev-parse --show-toplevel]] كنص.`,
+          out: R`في الـ worktree التاني [[git diff --stat]] فيه تعديل الـ commit فوق التعديلات القديمة، و [[git status --short]] فيه [[?? badge.js]] (الملف الجديد)، و [[node --check]] نجح، ولما الفرعين اتدمجوا بعدين [[git merge]] عدّى من غير conflict.`,
+          desc: R`ريبو فيه فولدرين شغل ([[git worktree]]): [[shop]] على فرع [[ui]]، و [[shop-feature]] على فرع [[feature]] وفيه تعديلات **مش متعملها commit** في [[cart.js]] (حد شغال فيها، أو إنت سايبها في النص). عايز تعديل commit واحد من [[ui]] يوصل [[shop-feature]] دلوقتي.
+[[git cherry-pick ui]] رفض: [[Your local changes to the following files would be overwritten by merge: cart.js]].
+الحل: اعمل التعديل ملف:
+1. [[git diff ui~1 ui > ../ui.patch]]: فرق الـ commit ده بس (مش [[git diff main ui]] اللي فيه كل الفرع).
+2. في الـ worktree التاني: [[git apply --check ../ui.patch]]، والسكوت = هيتطبّق نضيف.
+3. [[git apply ../ui.patch]]، وبعدين [[git status --short]] و [[git diff --stat]] و [[node --check]].
+ولو [[--check]] قال [[patch does not apply]] لأن السطور اللي **حوالين** التعديل اتغيّرت: [[--3way]] بعد ما تعمل [[git add]] للملف ده (عشان الـ index يطابق الملف).`,
+          example: R`git -C ../shop-feature cherry-pick ui
+git diff ui~1 ui --stat
+git diff ui~1 ui > ../ui.patch
+cd ../shop-feature && git apply --check ../ui.patch && git apply ../ui.patch
+git status --short && git diff --stat
+git rev-parse --show-prefix`,
+          lines: [
+            R`[[-C dir]] = شغّل git كأنك في الفولدر ده. التجربة الأولى: [[cherry-pick]] بيرفض لأن [[cart.js]] فيه تعديلات مش متحفظة، والـ commit بيغيّر نفس الملف.`,
+            R`[[ui~1]] = الـ commit اللي قبل آخر commit في [[ui]]. يعني الفرق بين [[ui~1]] و [[ui]] = اللي آخر commit عمله بس. [[--stat]] يوريك الملفات قبل ما تعمل الملف.`,
+            R`نفس الفرق في ملف. حطيته بره الفولدرين ([[../]]) عشان ميبانش كملف جديد في أي واحد فيهم.`,
+            R`[[--check]] = جرّب من غير ما تغيّر حاجة. لو سكت والكود [[0]]، [[&&]] بيكمّل ويطبّق فعلًا. التطبيق بيغيّر الملفات بس: مفيش commit، ومفيش حاجة في الـ index.`,
+            R`[[status --short]] بيوري الملفات الجديدة ([[??]])، و [[diff --stat]] مبيوريهاش لأنها لسه مش متتبعة. لازم الاتنين.`,
+            R`المسار من أول الريبو للفولدر اللي إنت فيه. فاضي = إنت في أول الـ worktree. أضمن من مقارنة [[pwd]] بـ [[--show-toplevel]] (تحت).`,
+          ],
+          try: R`ابني ريبو فيه [[cart.js]] (١٥ سطر) و [[ui.css]]. فرع [[ui]] بـ commit بيغيّر [[return sum;]] ويضيف [[badge.js]]. اعمل [[git worktree add -b feature ../shop-feature main]] وعدّل فيه سطر تاني في [[cart.js]] من غير commit. جرّب [[cherry-pick]]، وبعدين الـ patch. وبعدين ارجع وعدّل سطر **جنب** [[return sum;]] وجرّب تاني: [[--check]]، و [[--3way]]، و [[git add]] وبعده [[--3way]].`,
+          teach: R`## الموقف
+
+~~~text git worktree list (المسار متقصّر)
+.../shop          [ui]
+.../shop-feature  [feature]
+~~~
+
+- [[shop]] على فرع [[ui]]، وفيه commit [[ui: round total, add badge]]: غيّر سطر في [[cart.js]] وضاف [[badge.js]].
+- [[shop-feature]] على فرع [[feature]]، وفيه تعديلات مش متحفظة:
+
+~~~text git -C ../shop-feature status --short
+ M cart.js
+ M ui.css
+~~~
+
+> المعمل في Git Bash، والريبو عامل [[core.autocrlf false]] عشان ميطبعش [[LF will be replaced by CRLF]] مع كل أمر. التحذير ده مش خطأ: معناه إن git هيحوّل نهايات السطور حسب إعداد الجهاز.
+
+---
+
+## ١. ليه [[cherry-pick]] رفض؟
+
+~~~text git -C ../shop-feature cherry-pick ui
+error: Your local changes to the following files would be overwritten by merge:
+	cart.js
+Please commit your changes or stash them before you merge.
+Aborting
+fatal: cherry-pick failed
+~~~
+
+الكود [[128]]. [[cherry-pick]] بيعمل commit، والـ commit لازم يبدأ من ملفات نضيفة. وفي ملف عليه تعديلات مش متحفظة والـ commit بيغيّره. git مش هيخلط الاتنين ويعمل commit فيه حاجة إنت ما اخترتهاش.
+
+الاقتراح بتاعه ([[commit]] أو [[stash]]) مش مناسب هنا:
+
+| البديل | ليه لأ هنا |
+|---|---|
+| [[git stash]] وبعدين [[cherry-pick]] وبعدين [[stash pop]] | فيه حد شغّال في الفولدر ده دلوقتي. [[stash]] بيسحب الملفات من تحت إيده، ولو حفظ حاجة في النص هتتلخبط |
+| [[commit]] للشغل اللي في النص | شغل مش خلصان يدخل التاريخ، وممكن مش بتاعك أصلًا |
+| تنسخ [[cart.js]] من [[shop]] | هيمسح التعديلات اللي في [[shop-feature]] على نفس الملف |
+
+---
+
+## ٢. التعديل كملف: فرق الـ commit بس
+
+~~~text git diff ui~1 ui --stat
+ badge.js | 1 +
+ cart.js  | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+~~~
+
+~~~bash
+git diff ui~1 ui > ../ui.patch
+~~~
+
+**ليه [[ui~1 ui]] مش [[main ui]]؟** لو [[ui]] فيه commits تانية قبل الـ commit ده، [[main ui]] هيجيبهم كلهم. إنت عايز commit واحد. ولو عايز ملفات معيّنة بس: [[git diff ui~1 ui -- cart.js > ../ui.patch]].
+
+---
+
+## ٣. جرّب، وبعدين طبّق
+
+~~~bash
+cd ../shop-feature
+git apply --check ../ui.patch; echo "check exit=$?"
+git apply ../ui.patch
+git status --short
+git diff --stat
+node --check cart.js && node --check badge.js && echo "syntax ok"
+~~~
+
+~~~text
+check exit=0
+ M cart.js
+ M ui.css
+?? badge.js
+ cart.js | 4 ++--
+ ui.css  | 1 +
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+syntax ok
+~~~
+
+- [[--check]] سكت والكود [[0]]: كل التعديلات لقت مكانها.
+- [[cart.js]] بقى فيه **التعديلين**: بتاع الـ worktree ([[isEmpty]]) وبتاع الـ commit ([[Math.round]]). [[git diff cart.js]] بيوريهم الاتنين في hunks منفصلة.
+- [[badge.js]] اتعمل، بس [[??]] (مش متتبع). [[git diff --stat]] **مبيعدّهوش**. لو اعتمدت على [[--stat]] بس هتفتكر إن الملف الجديد ما وصلش.
+- [[node --check]] = اقرا الملف واتأكد إن الـ syntax سليم من غير ما تشغّله.
+
+---
+
+## ٤. لما السطور اللي حوالين التعديل تتغيّر
+
+الـ patch مش بيحفظ «السطر رقم ٦». بيحفظ التعديل ومعاه ٣ سطور قبله و ٣ بعده (السياق)، وبيدوّر عليهم. رجّعت الـ worktree، وعدّلت فيه سطر **جنب** [[return sum;]]:
+
+~~~text sed -n 3,7p cart.js (في shop-feature)
+export function total(items) {
+  let sum = 0; // piasters later
+  for (const i of items) sum += i.price;
+  return sum;
+}
+~~~
+
+~~~text git apply --check ../ui.patch; echo "check exit=$?"
+error: patch failed: cart.js:3
+error: cart.js: patch does not apply
+check exit=1
+~~~
+
+السطر [[let sum = 0;]] جزء من سياق التعديل، واتغيّر، فـ git مش متأكد إن ده نفس المكان.
+
+### [[--3way]] رفض الأول
+
+~~~text git apply --3way ../ui.patch
+Falling back to direct application...
+error: cart.js: does not match index
+~~~
+
+[[--3way]] بيدمج زي [[merge]]: بيجيب النسخة الأصلية من الريبو (رقمها مكتوب في سطر [[index ...]] في الـ patch) ويدمج. بس عشان يعمل كده محتاج الملف على الديسك **يطابق الـ index**. وهنا التعديل اللي في النص مش في الـ index.
+
+### الحل: [[git add]] للملف ده، وبعدين [[--3way]]
+
+~~~bash
+git add cart.js
+git apply --3way ../ui.patch
+git status --short
+~~~
+
+~~~text
+Falling back to direct application...
+Applied patch to 'cart.js' cleanly.
+A  badge.js
+M  cart.js
+ M ui.css
+~~~
+
+~~~text sed -n 3,7p cart.js
+export function total(items) {
+  let sum = 0; // piasters later
+  for (const i of items) sum += i.price;
+  return Math.round(sum * 100) / 100;
+}
+~~~
+
+التعديلين مع بعض. لاحظ إن [[--3way]] حط النتيجة في الـ index ([[A]] و [[M]] في العمود الأول). لو عايز الـ worktree يرجع زي ما كان (التعديلات على الديسك بس):
+
+~~~text git restore --staged cart.js badge.js && git status --short
+ M cart.js
+ M ui.css
+?? badge.js
+~~~
+
+[[git add]] هنا مش commit: الشغل لسه مش في التاريخ، و [[restore --staged]] بيرجّعه زي ما كان. بس لو حد تاني شغّال في الفولدر، قوله إن الـ index اتلمس.
+
+> **مش حل:** [[git apply -C1]] (قلّل السياق لسطر). في المعمل ركب ([[Context reduced to (2/2)]])، بس ممكن يركب في مكان غلط من غير ما يقول. مشروح في درس «git diff > x.patch و git apply».
+
+---
+
+## ٥. لما الفرعين يتجمعوا
+
+بعدين [[feature]] اتعمله commit (وفيه تعديل الـ patch)، و [[git merge ui]]:
+
+~~~text
+Auto-merging cart.js
+Merge made by the 'ort' strategy.
+~~~
+
+من غير conflict: نفس السطر اتغيّر بنفس الشكل في الفرعين، و [[badge.js]] نفس المحتوى، فـ git شايفهم تغيير واحد. لو كنت عدّلت السطر تاني بعد الـ patch، كان هيبقى conflict عادي.
+
+---
+
+## جنب الموضوع: إنت في أنهي worktree؟
+
+لما تكتب سكربت بيلف على الـ worktrees، أول فكرة: قارن [[pwd]] بـ [[git rev-parse --show-toplevel]]. في Git Bash (المسار متقصّر):
+
+~~~text
+toplevel: C:/Users/me/projects/lab-shop
+pwd:      /c/Users/me/projects/lab-shop
+DIFFERENT
+~~~
+
+نفس الفولدر، ومقارنة النص فشلت. git بيطبع مسار ويندوز ([[C:/]])، و bash بيطبع مسار Git Bash ([[/c/]]).
+
+الحلول، وجرّبتها:
+
+| الطريقة | النتيجة |
+|---|---|
+| [[git rev-parse --show-prefix]] | فاضي في أول الريبو، و [[src/]] لو إنت في [[src]]. **مفيش مقارنة مسارات خالص**، فده الأضمن |
+| [[pwd -W]] (Git Bash بس) | بيطبع [[C:/Users/me/projects/lab-shop]]، زي git بالظبط |
+| [[cygpath -u "$top"]] | في ريبو على [[D:]]: [[/d/work/shop]] = [[pwd]]. بس في فولدر جوه [[%TEMP%]] طلّع [[/tmp/...]] لأن Git Bash راكب [[/tmp]] على فولدر الـ Temp ([[mount]] بيقول [[C:/Users/me/AppData/Local/Temp on /tmp]])، فالمقارنة فشلت برضه |
+
+وعشان تعرف الـ worktree ده تبع أنهي ريبو: [[git rev-parse --git-common-dir]] بيطبع [[.../shop/.git]] (المخزن المشترك)، و [[--git-dir]] بيطبع [[.../shop/.git/worktrees/shop-feature]] (الخاص بالفولدر ده).`,
+          deep: {
+            why: R`الـ worktrees بتخليك تشتغل على فرعين في نفس الوقت، بس ده معناه إن ممكن يبقى في شغل مش متحفظ في فولدر وإنت محتاج تحط فيه تعديل من فولدر تاني. [[cherry-pick]] و [[merge]] بيرفضوا (وده صح)، و [[stash]] بيلمس شغل حد تاني. الـ patch بينقل التعديل بس، وبيسيب كل اللي حواليه زي ما هو.`,
+            how: R`[[git diff A B]] بيطلّع hunks: كل واحد فيه رقم السطر وسياق ٣ سطور والسطور اللي اتشالت واتضافت، وفي أول كل ملف [[index <قبل>..<بعد>]] بأرقام الـ blobs. [[git apply]] بيدوّر على السياق في الملف (ممكن يلاقيه في سطر تاني لو الملف اتحرّك)، ولو مالقاهوش بيرفض. [[--3way]] بيجيب الـ blob بتاع [[<قبل>]] من المخزن (لازم يكون موجود، وفي الـ worktrees المخزن مشترك فموجود) ويعمل merge تلاتي، بس بيشترط إن الملف يطابق الـ index عشان ميخسرش حاجة. والـ worktrees كلها بتشارك [[.git]] واحد ([[--git-common-dir]])، وكل واحد ليه HEAD و index لوحده ([[--git-dir]]).`,
+            when: R`لما تحتاج تصليح من فرع في فرع تاني فيه شغل مش متحفظ، أو تبعت تعديل لحد ([[x.patch]])، أو تجرّب تعديل في فولدر من غير ما تعمل commit، أو تكتب سكربت بيلف على الـ worktrees ولازم يعرف هو فين.`,
+            mistakes: R`تعمل [[git diff main ui]] فتنقل الفرع كله. وتطبّق من غير [[--check]]. وتتأكد بـ [[git diff --stat]] بس فتفتكر إن الملف الجديد ما وصلش. وتستخدم [[-C1]] عشان تعدّي الرفض. وتعمل [[stash]] في فولدر حد تاني شغّال فيه. وتنسى إن [[--3way]] بيحط النتيجة في الـ index. وتقارن [[pwd]] بـ [[--show-toplevel]] كنص في Git Bash. وتحط الـ patch جوه الريبو فيدخل في commit.`,
+          },
+          sol: R`المعمل في Git Bash (git 2.56.1) بريبو [[shop]] وworktree [[shop-feature]]: [[cherry-pick]] = [[Your local changes ... would be overwritten]] و [[exit=128]]. [[git diff ui~1 ui --stat]] = [[badge.js]] و [[cart.js]]. [[apply --check]] سكت بكود 0، والتطبيق: [[ M cart.js]] و [[?? badge.js]]، و [[--stat]] من غير [[badge.js]]، و [[node --check]] نجح. بعد تعديل سطر السياق: [[patch failed: cart.js:3]]، و [[--3way]] = [[does not match index]]، وبعد [[git add cart.js]] = [[Applied patch to 'cart.js' cleanly.]]، و [[restore --staged]] رجّع الـ index. [[-C1]] على نسخة تانية: [[Context reduced to (2/2)]]. [[git merge ui]] بعدين: [[Merge made by the 'ort' strategy.]] من غير conflict. [[--show-toplevel]] [[C:/...]] و [[pwd]] [[/c/...]]، و [[pwd -W]] طابق، و [[cygpath -u]] طابق على [[D:]] وطلّع [[/tmp/...]] جوه Temp، و [[--show-prefix]] فاضي و [[src/]]. المسارات اتقصّرت والأسماء مخترعة.`,
+          ref: [
+            { t: "Git docs: git-apply (--check, --3way)", url: "https://git-scm.com/docs/git-apply" },
+            { t: "Git docs: git-diff", url: "https://git-scm.com/docs/git-diff" },
+            { t: "Git docs: git-worktree", url: "https://git-scm.com/docs/git-worktree" },
+            { t: "Git docs: git-rev-parse (--show-prefix, --show-toplevel, --git-common-dir)", url: "https://git-scm.com/docs/git-rev-parse" },
+            { t: "Cygwin: cygpath", url: "https://cygwin.com/cygwin-ug-net/cygpath.html" },
+          ],
+          pre: ["git/git worktree", "git/git diff > x.patch و git apply"],
+          practice: [
+            { lvl: 'سريع', t: R`فرع [[ui]] فيه ٣ commits فوق [[main]]، وعايز آخر واحد بس. أنهي أمر صح: (أ) [[git diff main ui]] (ب) [[git diff ui~1 ui]] (ج) [[git show ui]] (د) [[git diff ui ui~1]]؟ وإيه الفرق بين (ب) و (د)؟`, done: R`(ب) صح و (ج) قريب منه، و (أ) بيجيب التلاتة، و (د) معكوس.`, sol: R`- (أ) **لأ**: الفرق بين [[main]] و [[ui]] = التلات commits.
+- (ب) **أيوه**: فرق آخر commit بس. ده اللي اتعمل في الدرس.
+- (ج) **تقريبًا**: [[git show ui]] بيطبع رسالة الـ commit والكاتب **وبعدين** نفس الفرق. [[git apply]] بيتجاهل الكلام اللي قبل [[diff --git]] فبيشتغل. بس لو عايز الرسالة تتنقل كمان: [[git format-patch -1 ui]] و [[git am]] (بيعمل commit، يعني مش مناسب لفولدر فيه شغل مش متحفظ).
+- (د) **معكوس**: من [[ui]] لـ [[ui~1]]، يعني بيشيل التعديل بدل ما يضيفه. لو طبقته على ملف فيه التعديل هيرجّعه. وهو نفسه [[git apply -R]] على (ب).
+
+في المعمل (ب) طلّع [[badge.js | 1 +]] و [[cart.js | 2 +-]]، و [[git show ui > ../show.patch]] ثم [[git apply --check ../show.patch]] سكت بكود [[0]] (يعني فعلًا بيتجاهل سطور الرسالة).` },
+            { lvl: 'تطبيق', t: R`ابني المعمل وطبّق الـ patch في [[shop-feature]]. اثبت بأمرين إن الملف الجديد وصل، وبأمر إن الملفات سليمة، وبأمر إن مفيش حاجة اتحطت في الـ index.`, done: R`[[status --short]] فيه [[?? badge.js]]، و [[node --check]] نجح، و [[git diff --cached --stat]] فاضي.`, sol: R`~~~bash
+git diff ui~1 ui > ../ui.patch
+cd ../shop-feature
+git apply --check ../ui.patch && git apply ../ui.patch
+git status --short
+ls badge.js
+node --check cart.js && node --check badge.js && echo "syntax ok"
+git diff --cached --stat; echo "cached lines: $(git diff --cached --stat | wc -l)"
+~~~
+
+~~~text اللي طلع في المعمل
+ M cart.js
+ M ui.css
+?? badge.js
+badge.js
+syntax ok
+cached lines: 0
+~~~
+
+- [[?? badge.js]] = الملف موجود ومش متتبع. [[ls]] بيأكد إنه على الديسك.
+- [[git diff --cached]] = الفرق بين الـ index والـ HEAD. [[git apply]] من غير [[--index]] أو [[--3way]] مبيلمسش الـ index، فالناتج فاضي ([[cached lines: 0]]).
+- لو عايز التطبيق يحط في الـ index كمان: [[git apply --index]] (بيشترط إن الملفات تطابق الـ index، زي [[--3way]]).` },
+            { lvl: 'تطبيق', t: R`اكتب [[where.sh]] بيطبع: أول الـ worktree بشكل bash ([[/c/...]] على Git Bash)، والمسار جواه ([[--show-prefix]])، واسم الفرع، ومخزن الـ git المشترك، ويقول [[at top]] لو إنت في أول الـ worktree. من غير أي مقارنة بين [[pwd]] و [[--show-toplevel]].`, done: R`من أول الـ worktree بيطبع [[at top]]، ومن [[src/]] بيطبع [[inside: src/]]، والسكربت شغّال على Git Bash ولينكس.`, sol: R`~~~bash where.sh
+#!/usr/bin/env bash
+# where.sh: إنت فين في الريبو، من غير مقارنة مسارات
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "not in a git work tree"; exit 1; }
+cdup=$(git rev-parse --show-cdup); prefix=$(git rev-parse --show-prefix)
+top=$(cd "./$cdup" && pwd)
+echo "top:    $top"
+echo "branch: $(git branch --show-current)"
+echo "store:  $(git rev-parse --git-common-dir)"
+if [ -z "$prefix" ]; then echo "at top"; else echo "inside: $prefix"; fi
+~~~
+
+- [[--show-cdup]] = كام [[../]] لحد أول الـ worktree (فاضي لو إنت فيه، و [[../]] من [[src]]). [[cd "./$cdup" && pwd]] جوه [[$(...)]] بيدّيك المسار **بشكل bash** من غير ما تحوّل حاجة، ومن غير ما يغيّر مكانك.
+- [[--show-prefix]]: فاضي = أول الـ worktree.
+- [[--is-inside-work-tree]]: لو برّه أي ريبو يطلع برسالة واضحة.
+
+~~~text من أول shop-feature، وبعدين من src، وبعدين من / (المسارات متقصّرة)
+top:    /tmp/.../wt2/shop-feature
+branch: feature
+store:  C:/Users/me/projects/wt2/shop/.git
+at top
+inside: src/
+not in a git work tree
+~~~
+
+- [[top]] طلع بشكل bash. هنا [[/tmp/...]] لأن المعمل كان جوه فولدر الـ Temp (اللي Git Bash راكبه على [[/tmp]])، وفي فولدر عادي هيطلع [[/c/...]] أو [[/d/...]].
+- [[store]] طالع من git، فشكله ويندوز ([[C:/]]). لو هتقارنه بحاجة، حوّله الأول أو قارن بحاجة طالعة من git برضه.
+- من [[/]] طلع [[not in a git work tree]] بكود [[1]].` },
+            { lvl: 'تحدي', t: R`في المعمل: عدّل في [[shop-feature]] سطر جنب التعديل (زي [[let sum = 0;]])، وخلي [[--check]] يفشل. وصّل التعديل من غير [[-C1]]، ومن غير ما الشغل اللي مش متحفظ يدخل commit، وفي الآخر الـ index يرجع زي ما كان. ولو [[--3way]] طلع conflict، هتعرف إزاي؟`, done: R`[[cart.js]] فيه الاتنين، و [[status --short]] [[ M cart.js]] و [[?? badge.js]] (مش [[M ]] ولا [[A ]])، وعارف شكل الـ conflict.`, sol: R`~~~bash
+git apply --check ../ui.patch          # patch failed: cart.js:3
+git add cart.js                        # الـ index يطابق الملف (مش commit)
+git apply --3way ../ui.patch
+git restore --staged cart.js badge.js  # رجّع الـ index
+git status --short
+~~~
+
+ده بالظبط القسم ٤ في الدرس، والنواتج: [[patch failed: cart.js:3]]، وبعدين [[Applied patch to 'cart.js' cleanly.]]، وبعد [[restore --staged]]: [[ M cart.js]] و [[ M ui.css]] و [[?? badge.js]].
+
+**لو في conflict:** [[--3way]] بيحط علامات [[<<<<<<<]] و [[=======]] و [[>>>>>>>]] جوه الملف زي [[merge]]، وبيطبع إن الملف فيه conflicts، و [[git status]] بيقول [[UU]] (من وثائق [[git apply]]: «When a conflict happens, leave conflict markers»). صلّح بإيدك، وبعدين [[git add]] و [[git restore --staged]] لو عايز الـ index يرجع. ومتعملش commit غير لما الشغل اللي كان في النص يخلص.
+
+**ليه مش [[-C1]]؟** في المعمل كان هيركب ([[Context reduced to (2/2)]])، بس السياق هو الضمان الوحيد إن التعديل في المكان الصح. [[--3way]] بيستخدم النسخة الأصلية فعلًا، فلو مش متأكد بيقول conflict بدل ما يخمّن.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`git init -q -b main r && cd r && git config user.email me@example.test && git config user.name me && git config core.autocrlf false
+printf 'a\nb\nc\nd\ne\nf\ng\nh\ni\n' > f.txt && git add f.txt && git commit -qm base
+git switch -qc ui && sed 's/^b$/B/' f.txt > t && mv t f.txt && git commit -qam ui
+git switch -q main && git worktree add -q -b feature ../w main
+cd ../w && sed 's/^h$/H/' f.txt > t && mv t f.txt
+git diff ui~1 ui > ../ui.patch
+git apply --check ../ui.patch && git apply ../ui.patch && echo applied
+tr -d '\n' < f.txt; echo
+echo "prefix=[$(git rev-parse --show-prefix)]"`, expect: [R`applied`, R`aBcdefgHi`, R`prefix=[]`] },
+          ],
+        },
       ],
     },
 ]);
