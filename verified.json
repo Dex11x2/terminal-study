@@ -2544,6 +2544,11 @@
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
+ "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
+  "hash": "263831bb8a8e",
+  "date": "2026-12-22",
+  "on": "Git Bash (GNU sort 9.0) + ubuntu:24.04 docker + pwsh 7.7"
+ },
  "bash|sort و uniq": {
   "hash": "601b22fee925",
   "date": "2026-11-03",

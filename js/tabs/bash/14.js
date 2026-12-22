@@ -1386,6 +1386,219 @@ sed -b -i 's/a/A/' f
 echo "CR=$(tr -cd '\r' < f | wc -c)"
 head -1 f | tr -d '\r'`, expect: [R`CR=2`, R`A`] },
           ],
+        },
+        {
+          cmd: "sort بيرتّب غير على جهاز تاني: LC_ALL=C",
+          title: "فحص CI بينجح على لينكس وويندوز ويقع على الماك: sort و ls بيرتّبوا حسب الـ locale، و LC_ALL=C بيثبّت الترتيب في كل مكان",
+          learn: R`تعرف إن [[sort]] و [[ls]] و [[comm]] بيرتّبوا حسب [[LC_COLLATE]] (لغة الجهاز)، فنفس الأسامي بتطلع بترتيب مختلف على جهاز تاني: في [[C]] الكابيتال الأول ([[A README.md VERSION a app.js]])، وفي [[en_US.UTF-8]] ترتيب قاموس ([[a A app.js README.md VERSION]]). تثبّت الترتيب بـ [[LC_ALL=C]] قدام أي [[sort]] ناتجه هيتقارن أو يتحفظ، وتعرف إن [[Sort-Object]] في PowerShell ليه ترتيب تالت.`,
+          out: R`[[printf 'b\nA\na\n' | LC_ALL=en_US.UTF-8 sort]] = [[a A b]]، و [[LC_ALL=C sort]] = [[A a b]]. و [[diff]] بين لستتين اترتّبوا بـ locale مختلف = [[exit=1]]، وبـ [[LC_ALL=C]] في الناحيتين = [[exit=0]].`,
+          desc: R`فحص في CI بيقارن لستة ملفات بلستة محفوظة. نجح على لينكس وويندوز، ووقع على الماك: نفس الأسامي بالظبط، بس [[VERSION]] جه بعد [[src]].
+1. **العَرَض:** [[diff]] بيقول سطور اتشالت واتضافت، والأسامي هي هي.
+2. **التضييق:** [[sort | uniq]] على الاتنين بيطلّع نفس الأسامي، يبقى الفرق ترتيب مش محتوى. [[locale]] على كل جهاز بيطلّع لغة مختلفة.
+3. **السبب:** [[sort]] بيرتّب حسب [[LC_COLLATE]]. لغة [[C]] = ترتيب البايتات (الكابيتال قبل السمول). [[en_US.UTF-8]] = ترتيب قاموس (الحرف الأول، وبعدين الكابيتال).
+4. **الحل:** [[LC_ALL=C sort]] في السكربت، في الناحيتين (اللي عمل الملف المحفوظ، واللي بيقارن).
+5. **التأكيد:** نفس الأمر بالطريقتين على نفس المدخل.
+6. **المنع:** أي [[sort]] أو [[ls]] أو [[comm]] أو [[join]] في سكربت ناتجه هيتقارن: [[LC_ALL=C]] قدامه.`,
+          example: R`printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
+sort names.txt | tr '\n' ' '; echo
+LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
+LC_ALL=C sort names.txt | tr '\n' ' '; echo`,
+          lines: [
+            R`بيكتب ٧ أسامي في ملف، فيهم كابيتال وسمول.`,
+            R`بيرتّب بلغة الجهاز الحالية، و [[tr '\n' ' ']] بيحط الناتج في سطر واحد عشان المقارنة تبقى بالعين، و [[echo]] بيقفل السطر.`,
+            R`نفس الترتيب بلغة [[en_US.UTF-8]] (زي ماك أو أوبونتو Desktop): ترتيب قاموس.`,
+            R`نفس الترتيب بلغة [[C]]: ترتيب البايتات، وده نفس الناتج على أي جهاز.`,
+          ],
+          try: R`شغّل [[locale]] (أو [[echo "$LANG"]]) في Git Bash وفي [[docker run --rm ubuntu:24.04]] وعلى أي ماك أو لينكس Desktop عندك. وبعدين رتّب [[b A a]] بـ [[sort]] على كل واحد. مين طلّع [[A a b]] ومين [[a A b]]؟`,
+          teach: R`## ١. نفس الأسامي، ترتيبين
+
+~~~bash
+printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
+sort names.txt | tr '\n' ' '; echo
+LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
+LC_ALL=C sort names.txt | tr '\n' ' '; echo
+~~~
+
+~~~text Git Bash (GNU sort 9.0، و LANG فاضي)
+A README.md VERSION a app.js b src
+a A app.js b README.md src VERSION
+A README.md VERSION a app.js b src
+~~~
+
+- السطر الأول (من غير ما تحدد لغة) زي [[C]]، لأن [[LANG]] في Git Bash عندي فاضي.
+- السطر التاني: [[VERSION]] بقى **آخر حاجة**، بعد [[src]]. ده بالظبط اللي حصل على الماك.
+
+وفي [[docker run --rm ubuntu:24.04]]: [[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]]، و [[sort]] و [[LC_ALL=C.UTF-8 sort]] طلّعوا [[A README.md VERSION a app.js b src]].
+
+## ٢. ليه؟
+
+**[[LC_COLLATE]]** هو جزء الـ locale اللي بيقول «مين قبل مين».
+
+| اللغة | القاعدة | [[b A a]] بيبقى |
+|---|---|---|
+| [[C]] / [[POSIX]] | رقم البايت: [[A]]=65 قبل [[a]]=97 | [[A a b]] |
+| [[C.UTF-8]] | رقم الحرف في Unicode، فنفس [[C]] للإنجليزي | [[A a b]] |
+| [[en_US.UTF-8]] | قاموس: الحرف الأول، والكابيتال يفرق في الآخر بس | [[a A b]] |
+
+والأولوية: [[LC_ALL]] فوق [[LC_COLLATE]] فوق [[LANG]]. عشان كده [[LC_ALL=C]] هو اللي بيكسب دايمًا.
+
+**ليه الماك؟** الترمينال على الماك عادة [[LANG=en_US.UTF-8]] (من إعدادات اللغة)، وأوبونتو في Docker وفي كتير من الـ CI من غير لغة أو [[C.UTF-8]]. ده من الوثائق والحالة الأصلية، والمعمل هنا بيقلّده بـ [[LC_ALL=en_US.UTF-8]].
+
+## ٣. الفحص اللي وقع
+
+~~~bash
+printf 'src\nVERSION\nREADME.md\napp.js\n' > files.txt
+LC_ALL=en_US.UTF-8 sort files.txt > expected.txt   # اتعمل على الماك
+ls_out=$(printf 'src\nVERSION\nREADME.md\napp.js\n' | LC_ALL=C sort)
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+~~~
+
+~~~text
+1d0
+< app.js
+3d1
+< src
+4a3,4
+> app.js
+> src
+diff exit=1
+~~~
+
+[[diff]] بيقول [[app.js]] و [[src]] «اتشالوا واتضافوا»، مع إن الأسامي هي هي.
+
+والأسوأ [[comm]]: هو **محتاج** المدخل مترتّب بنفس اللغة اللي بيشتغل بيها:
+
+~~~text LC_ALL=C comm -3 a.txt b.txt (a بـ en_US و b بـ C)
+	README.md
+	VERSION
+comm: file 1 is not in sorted order
+README.md
+VERSION
+comm: input is not in sorted order
+exit=1
+~~~
+
+## ٤. الحل
+
+~~~bash
+LC_ALL=C sort files.txt > expected.txt
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+~~~
+
+~~~text
+diff exit=0
+~~~
+
+[[LC_ALL=C]] قدام **الأمر نفسه** بيغيّر اللغة للأمر ده بس. وفي سكربت طويل ممكن [[export LC_ALL=C]] في أوله.
+
+## ٥. PowerShell: ترتيب تالت
+
+~~~powershell
+$n = 'src','VERSION','b','A','a','README.md','app.js'
+($n | Sort-Object) -join ' '
+($n | Sort-Object -CaseSensitive) -join ' '
+$a = [string[]]$n; [Array]::Sort($a, [StringComparer]::Ordinal); $a -join ' '
+~~~
+
+~~~text pwsh 7.7، Get-Culture = en-US
+A a app.js b README.md src VERSION
+a A app.js b README.md src VERSION
+A README.md VERSION a app.js b src
+~~~
+
+- [[Sort-Object]] من غير حاجة: مبيفرقش بين الكابيتال والسمول خالص، فـ [[A]] و [[a]] فضلوا بترتيب الدخول.
+- [[-CaseSensitive]]: زي [[en_US.UTF-8]].
+- [[[StringComparer]::Ordinal]]: رقم الحرف، زي [[LC_ALL=C]]. ده اللي تستخدمه لو ناتج PowerShell هيتقارن بناتج bash.
+
+## ٦. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تعدّل الملف المحفوظ على الماك بإيدك | هيقع على لينكس بدل الماك. |
+| [[sort -f]] (تجاهل الكابيتال) في الناحيتين | أحسن، بس الترتيب جوه نفس الحرف لسه بيعتمد على الـ locale. |
+| تقارن من غير ترتيب ([[sort | uniq]] مرة واحدة في الآخر) | بيخبّي مشكلة الترتيب ومش بيحلّها لو الترتيب نفسه جزء من الناتج. |
+| [[LANG=C]] | أي [[LC_ALL]] أو [[LC_COLLATE]] متظبط في البيئة هيغلبه. [[LC_ALL]] هو الأعلى. |
+
+## ٧. المنع
+
+- [[LC_ALL=C]] قدام [[sort]] و [[ls]] و [[comm]] و [[join]] و [[uniq]] في كل سكربت أو CI ناتجه هيتحفظ أو يتقارن.
+- وأنت بتكتب الفحص، شغّله مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]: لو الاتنين نجحوا، مش معتمد على لغة الجهاز.`,
+          deep: {
+            why: R`الترتيب «الطبيعي» للبني آدم بيختلف من لغة للغة، فـ [[sort]] بيحترم لغة الجهاز. ده كويس لعرض قايمة لحد، ووحش لأي حاجة هتتقارن آليًا بين جهازين.`,
+            how: R`[[LC_ALL=C]] قدام الأمر بيخلّي الترتيب برقم البايت، وده واحد على كل الأنظمة. وفي سكربت كامل [[export LC_ALL=C]] في أوله. وفي PowerShell [[[StringComparer]::Ordinal]]. وتتأكد إنك مش معتمد على اللغة بإنك تشغّل الفحص بلغتين مختلفتين وتشوف الاتنين بينجحوا. والمهم إن الإعداد يكون في **الناحيتين**: الأمر اللي عمل الملف المحفوظ (أو الـ snapshot)، والأمر اللي بيطلّع الناتج الجديد وقت الفحص. ولو حد عايز يشوف القايمة مرتّبة بلغته، اعرضها له من غير [[LC_ALL=C]]، بس متخزّنهاش كده.`,
+            when: R`أي لستة محفوظة في ريبو (لستة ملفات، أو أسامي، أو ناتج متوقع)، وأي [[comm]] أو [[join]]، وأي مقارنة بين ناتج جهازين أو نظامين.`,
+            mistakes: R`- تصلّح الملف المحفوظ على جهاز واحد، فيقع على التاني.
+- تحط [[LC_ALL=C]] في ناحية واحدة بس (المقارنة) وتنسى الأمر اللي عمل الملف المحفوظ.
+- تكتب [[LANG=C]] وفي البيئة [[LC_ALL]] متظبط، فمفيش حاجة تتغير.
+- تقارن ناتج [[Sort-Object]] بناتج [[sort]] وتفتكر إن واحد منهم غلط.`,
+          },
+          sol: R`اتجرّب في Git Bash (GNU sort 9.0) بـ [[LC_ALL=C]] و [[LC_ALL=en_US.UTF-8]]، وفي [[ubuntu:24.04]] على Docker ([[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]])، وفي pwsh 7.7. ترتيب الماك واللغة اللي بيشتغل بيها الترمينال هناك من الوثائق ومن الحالة الأصلية، مش من جهاز ماك عندي. فحص الـ ci بيشتغل على ماك فعلًا بـ [[LC_ALL=C]].`,
+          ref: [
+            { t: "GNU coreutils: sort invocation", url: "https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html" },
+            { t: "POSIX: Locale (LC_COLLATE)", url: "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap07.html" },
+            { t: "PowerShell: Sort-Object", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/sort-object" },
+          ],
+          pre: ["bash/sort و uniq"],
+          practice: [
+            { lvl: 'سريع', t: R`رتّب [[b A a]] مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]. وقول ليه [[A]] جه الأول في التانية.`, done: R`[[a A b]] ثم [[A a b]].`, sol: R`~~~bash
+printf 'b\nA\na\n' | LC_ALL=en_US.UTF-8 sort | tr '\n' ' '; echo
+printf 'b\nA\na\n' | LC_ALL=C sort | tr '\n' ' '; echo
+~~~
+
+~~~text Git Bash
+a A b
+A a b
+~~~
+
+- في [[en_US.UTF-8]]: [[a]] و [[A]] نفس الحرف في الترتيب الأول، والسمول قبل الكابيتال في الآخر، فـ [[a A]] وبعدهم [[b]].
+- في [[C]]: [[A]] بايت رقم 65، و [[a]] 97، و [[b]] 98. الرقم الأصغر الأول.` },
+            { lvl: 'تطبيق', t: R`اعمل [[expected.txt]] بـ [[LC_ALL=en_US.UTF-8 sort]] (كأنه اتعمل على ماك)، وقارنه بناتج [[LC_ALL=C sort]] لنفس الأسامي ([[src VERSION README.md app.js]]). شوف الـ diff، وبعدين صلّح ناحية الملف المحفوظ لحد ما [[diff]] يرجّع [[0]].`, done: R`الأول [[diff exit=1]] وفيه [[app.js]] و [[src]]، والتاني [[diff exit=0]].`, sol: R`~~~bash
+printf 'src\nVERSION\nREADME.md\napp.js\n' > files.txt
+LC_ALL=en_US.UTF-8 sort files.txt > expected.txt
+ls_out=$(printf 'src\nVERSION\nREADME.md\napp.js\n' | LC_ALL=C sort)
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+LC_ALL=C sort files.txt > expected.txt
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+~~~
+
+~~~text Git Bash
+1d0
+< app.js
+3d1
+< src
+4a3,4
+> app.js
+> src
+diff exit=1
+diff exit=0
+~~~
+
+- [[1d0]]: سطر ١ في الملف الأول ([[app.js]]) «اتشال». و [[4a3,4]]: اتضاف [[app.js]] و [[src]] بعد سطر ٤. نفس الأسامي في أماكن تانية.
+- [[<( )]]: بيدّي ناتج أمر لـ [[diff]] كأنه ملف.
+- الحل في **الناحيتين**: الملف المحفوظ اتعمل تاني بـ [[LC_ALL=C]]، والمقارنة أصلًا بـ [[LC_ALL=C]].` },
+            { lvl: 'تحدي', t: R`في pwsh: عندك نفس الـ ٧ أسامي ([[src VERSION b A a README.md app.js]]). طلّع ترتيب [[Sort-Object]] و [[Sort-Object -CaseSensitive]]، وبعدين طلّع ترتيب **مطابق** لـ [[LC_ALL=C sort]] في bash.`, done: R`التالت طلع [[A README.md VERSION a app.js b src]]، زي bash بالظبط.`, sol: R`~~~powershell
+$n = 'src','VERSION','b','A','a','README.md','app.js'
+"Sort-Object:    " + (($n | Sort-Object) -join ' ')
+"-CaseSensitive: " + (($n | Sort-Object -CaseSensitive) -join ' ')
+$a = [string[]]$n; [Array]::Sort($a, [StringComparer]::Ordinal); "Ordinal:        " + ($a -join ' ')
+~~~
+
+~~~text pwsh 7.7 (en-US)
+Sort-Object:    A a app.js b README.md src VERSION
+-CaseSensitive: a A app.js b README.md src VERSION
+Ordinal:        A README.md VERSION a app.js b src
+~~~
+
+- [[Sort-Object]] مبيفرقش بين الكابيتال والسمول، فـ [[A]] و [[a]] «متساويين» وفضلوا بترتيب الدخول ([[A]] كان قبل [[a]] في اللستة).
+- [[-CaseSensitive]] بيفرق، بس بقواعد لغة [[en-US]]، فطلع زي [[en_US.UTF-8]] في bash.
+- [[[Array]::Sort]] مع [[[StringComparer]::Ordinal]]: مقارنة برقم الحرف، زي [[LC_ALL=C]]. التحويل لـ string array لازم عشان [[Sort]] بيرتّب الـ array نفسه في مكانه.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' | LC_ALL=C sort | tr '\n' ' '; echo
+printf 'src\nVERSION\nREADME.md\napp.js\n' > f.txt
+LC_ALL=C sort f.txt > a.txt; LC_ALL=C sort f.txt > b.txt
+LC_ALL=C comm -3 a.txt b.txt; echo "comm exit=$?"`, expect: [R`A README.md VERSION a app.js b src`, R`comm exit=0`] },
+          ],
         }
       ]
     }
