@@ -762,6 +762,279 @@ not required on a system that users do not log into.
 Get-CimClass -ClassName *Battery*        # CIM_Battery, Win32_Battery, Win32_PortableBattery, CIM_AssociatedBattery
 Get-Help Format-Volume -Examples         # ... It is displaying only partial help.
 # لينكس:  compgen -c | grep -i disk  ->  blkid fsck.ext4 e2fsck ...`
+        },
+        {
+          cmd: "اقرا كود المكتبة",
+          title: "قبل ما تعتمد على مكتبة في حاجة مهمة: اعرف جت منين، وآخر إصدار، ودوّر في كودها",
+          learn: R`تعرف مكتبة دخلت مشروعك منين بـ [[cargo tree -i]]، وآخر إصدار بـ [[cargo search]]، ومكان كودها على جهازك ([[~/.cargo/registry/src]] لـ Rust و [[pip show]] لبايثون)، وتدوّر جواه بـ [[grep -rn]] أو [[Select-String]]، وتفرّق بين نتيجة بتقول «الخاصية دي مش موجودة» ونتيجة شبهها في الكلام بس.`,
+          out: R`[[harfrust v0.12.0 └── epaint v0.37.0]]، و [[epaint = "0.38.1"]]، وسطرين من كود المكتبة: [[need script-aware splitting once RTL/bidi support is added]] و [[TODO(emilk): heed bidi characters]].`,
+          desc: R`عايز تعتمد على مكتبة في حاجة معيّنة: مثلًا مكتبة واجهة تعرض نص عربي صح (الحروف متشكّلة **والاتجاه من اليمين**). الـ README بيقول «بتدعم الخطوط والنصوص»، وتجربة سريعة بكلمة واحدة شكلها كويس. بس جملة فيها عربي وإنجليزي وأرقام ممكن تطلع مقلوبة.
+
+قبل ما تبني عليها: المكتبة على جهازك أصلًا (الـ package manager نزّلها كود)، فاقرا الكود ده. ٤ أوامر بتقولك جت منين، وإنت على أنهي إصدار، والأحدث إيه، والكود نفسه بيقول إيه عن الحاجة اللي محتاجها. كده القرار مبني على اللي في الكود مش على إحساس من تجربة واحدة.`,
+          pre: ["bash/grep", "python/pip install -r requirements.txt"],
+          example: R`# Linux و Mac و Git Bash:
+cargo tree -i harfrust
+cargo search epaint --limit 1
+ls -d ~/.cargo/registry/src/*/epaint-*
+grep -rniE "bidi|right.to.left" ~/.cargo/registry/src/*/epaint-0.37.0/src`,
+          lines: [
+            R`[[-i]] = inverted: بدل «مشروعي بيعتمد على إيه» بيقول «مين جاب المكتبة دي». [[harfrust]] (محرك تشكيل الحروف) دخل عن طريق [[epaint]] (مكتبة الرسم بتاعة الواجهة)، ومشروعنا [[textlab]] هو اللي طلب [[epaint]]. لازم تشغّله جوه فولدر المشروع.`,
+            R`آخر إصدار منشور على crates.io: [[0.38.1]]، واحنا على [[0.37.0]]. يعني قبل ما تحكم، بص على الـ CHANGELOG بتاع الأحدث: يمكن الخاصية اتضافت.`,
+            R`فين كود الإصدار ده على جهازك: cargo بيفك كل مكتبة نزّلها هنا باسمها ورقم إصدارها. [[*]] مكان اسم الـ registry (رقم طويل).`,
+            R`دوّر في الكود: [[-r]] جوه الفولدرات، و [[-n]] رقم السطر، و [[-i]] من غير فرق حروف كبيرة وصغيرة، و [[-E]] عشان [[|]] تبقى «أو». الكلمتين: [[bidi]] (اسم خوارزمية الاتجاه في يونيكود) و [[right.to.left]].`,
+          ],
+          try: R`في أي مشروع Rust عندك: [[cargo tree -i]] على مكتبة مش فاكر ضفتها إمتى. وفي بايثون: [[python -m pip show]] على مكتبة عندك، وبعدين [[python -c "import X, os; print(os.path.dirname(X.__file__))"]] وافتح الفولدر.`,
+          teach: R`## الفكرة
+
+الـ README والصفحة الرسمية بيقولوا المكتبة **ناوية** تعمل إيه. الكود بيقول هي **بتعمل** إيه دلوقتي، والمبرمجين بيسيبوا فيه ملاحظات صريحة: [[TODO]]، و «not yet»، و «once X is added». والكود ده نازل عندك على الجهاز، فالموضوع أوامر بحث عادية.
+
+المثال من حالة حقيقية (المشروع اسمه هنا [[textlab]]): برنامج سطح مكتب واجهته بمكتبة Rust، ومحتاجين نص عربي بالاتجاه الصح.
+
+---
+
+## ١. المكتبة دي جت منين؟ [[cargo tree -i]]
+
+~~~text الناتج
+harfrust v0.12.0
+└── epaint v0.37.0
+    └── textlab v0.1.0 (C:\lab\textlab)
+~~~
+
+اقراه من تحت لفوق: [[textlab]] طلب [[epaint]]، و [[epaint]] طلب [[harfrust]]. ده مهم لأن:
+- [[harfrust]] ده نسخة Rust من HarfBuzz، محرك **تشكيل** الحروف (العربي بيتوصّل، الـ [[ل]] و [[ا]] بيبقوا [[لا]]). فالتشكيل موجود.
+- بس المكتبة اللي بتقرر **الترتيب** على السطر هي [[epaint]]، مش [[harfrust]]. فلازم ندوّر في [[epaint]].
+- لو مكتبة مش لاقيها: [[error: package ID specification ... did not match any packages]] = مش في مشروعك خالص.
+
+---
+
+## ٢. أنا على أنهي إصدار، والأحدث إيه؟
+
+~~~text الناتج
+epaint = "0.38.1"    # Minimal 2D graphics library for GUI work
+... and 25 crates more (use --limit N to see more)
+note: to learn more about a package, run $__btcargo info <name>$__bt
+~~~
+
+[[cargo search]] بيسأل crates.io (محتاج نت، وقراية بس). [[cargo tree]] قال [[v0.37.0]]، والأحدث [[0.38.1]]. فأي حاجة هتلاقيها في كود [[0.37.0]] اعتبرها «كده في نسختي»، وقبل القرار النهائي اقرا الـ CHANGELOG أو الـ release notes بتاعة اللي بعدها.
+
+---
+
+## ٣. الكود فين؟
+
+~~~text الناتج
+~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/epaint-0.37.0
+~~~
+
+| اللغة | الكود فين | الأمر |
+|---|---|---|
+| Rust | [[~/.cargo/registry/src/<registry>/<name>-<version>/]] | [[ls -d ~/.cargo/registry/src/*/epaint-*]] |
+| Python | [[site-packages/<module>]] | [[python -m pip show -f <pkg>]] أو [[python -c "import X, os; print(os.path.dirname(X.__file__))"]] |
+| Node | [[node_modules/<pkg>/]] جوه المشروع | [[npm ls <pkg>]] (مين جابها، زي [[cargo tree -i]]) (من وثائق npm) |
+
+---
+
+## ٤. دوّر في الكود، واقرا كل نتيجة
+
+~~~text الناتج (Git Bash)
+.../epaint-0.37.0/src/text/text_layout.rs:1500:/// need script-aware splitting once RTL/bidi support is added.
+.../epaint-0.37.0/src/text/unicode.rs:15:    // TODO(emilk): heed bidi characters
+.../epaint-0.37.0/src/text/unicode.rs:23:            | '\u{200F}' // RIGHT-TO-LEFT MARK
+.../epaint-0.37.0/src/text/unicode.rs:25:            | '\u{202B}' // RIGHT-TO-LEFT EMBEDDING
+.../epaint-0.37.0/src/text/unicode.rs:28:            | '\u{202E}' // RIGHT-TO-LEFT OVERRIDE
+.../epaint-0.37.0/src/text/unicode.rs:35:            | '\u{2067}' // RIGHT-TO-LEFT ISOLATE
+~~~
+
+متعدّش النتايج؛ افتح كل واحدة واقرا اللي حواليها:
+
+- **[[text_layout.rs:1500]]**: [[would need script-aware splitting once RTL/bidi support is added]] = «لما دعم الاتجاه **يتضاف**». يعني مش موجود في النسخة دي.
+- **[[unicode.rs:15]]**: [[TODO(emilk): heed bidi characters]] = «لسه: خد بالك من حروف الاتجاه». واللي تحتها (سطور 23 لـ 35) جوه دالة اسمها [[invisible_char]]: علامات الاتجاه دي ([[RIGHT-TO-LEFT MARK]] وغيرها) بتتعامل كحروف **مخفية** بتتشال، مش أوامر بتتنفذ.
+
+يعني: التشكيل موجود (عن طريق [[harfrust]])، والاتجاه لأ. والدليل سطرين من الكود نفسه، مش انطباع من تجربة كلمة.
+
+### فخ: نتيجة شبه اللي بتدوّر عليه في الكلام بس
+
+لما دوّرنا في مكتبة الواجهة اللي فوق [[epaint]] ([[egui]]) بنفس الكلمات:
+
+~~~text الناتج (مختصر)
+egui-0.37.0/src/containers/sides.rs:24:/// The right widgets are added right-to-left.
+egui-0.37.0/src/grid.rs:109:            "Grid not yet available for right-to-left layouts"
+egui-0.37.0/src/layout.rs:156:    pub fn right_to_left(valign: Align) -> Self {
+~~~
+
+[[Layout::right_to_left]] موجودة، فممكن تفتكر «تمام، فيه دعم». بس دي ترتيب **العناصر** في الصف (زرار جنب زرار من اليمين)، مش اتجاه **النص** جوه الخانة. و [[grid.rs:109]] بتقول إن الـ Grid نفسه «not yet available» في الوضع ده. الكلمة واحدة والمعنى مختلف؛ عشان كده بتقرا السطر وتشوف هو جوه دالة بتعمل إيه.
+
+### نفس البحث من PowerShell
+
+~~~powershell
+Get-ChildItem "$env:USERPROFILE\.cargo\registry\src\*\epaint-0.37.0\src" -Recurse -Filter *.rs |
+  Select-String -Pattern "bidi|right.to.left" |
+  ForEach-Object { "{0}:{1}: {2}" -f $_.Filename, $_.LineNumber, $_.Line.Trim() }
+~~~
+
+~~~text الناتج (pwsh 7.7)
+text_layout.rs:1500: /// need script-aware splitting once RTL/bidi support is added.
+unicode.rs:15: // TODO(emilk): heed bidi characters
+unicode.rs:23: | '\u{200F}' // RIGHT-TO-LEFT MARK
+unicode.rs:25: | '\u{202B}' // RIGHT-TO-LEFT EMBEDDING
+unicode.rs:28: | '\u{202E}' // RIGHT-TO-LEFT OVERRIDE
+unicode.rs:35: | '\u{2067}' // RIGHT-TO-LEFT ISOLATE
+~~~
+
+[[Select-String]] من غير فرق حروف كبيرة وصغيرة افتراضيًا (زي [[grep -i]])، ومبيدخلش فولدرات لوحده، فبنديله الملفات من [[Get-ChildItem -Recurse]].
+
+---
+
+## ٥. القرار
+
+الكود قال إن الاتجاه مش مدعوم في النسخة دي، فـ:
+- **متعتمدش** على المكتبة إنها ترسم النص النهائي بالعربي.
+- خلّي خانتها **مدخل** بس (اليوزر بيكتب فيها، وحتى لو شكلها مش مظبوط وهو بيكتب)، والنتيجة الحقيقية تترسم في **معاينة منفصلة** بطريقة بتعمل الاتجاه صح.
+- واكتب في الكود سبب القرار (الملف ورقم السطر والإصدار)، عشان لما تحدّث المكتبة تعرف تدوّر على إيه.
+
+**بدائل رفضناها:** «نجرّب كلمة ونشوف»: كلمة واحدة عربي بس بتطلع صح حتى من غير دعم الاتجاه؛ اللي بيبوّظ جملة فيها إنجليزي وأرقام. «نسأل في issue ونستنى»: ممكن تاخد شهور، والكود بيجاوب دلوقتي. «نعكس النص بإيدنا قبل ما نديه للمكتبة»: بيكسر الأرقام والكلام الإنجليزي جوه الجملة، وبيكسر النسخ واللصق.
+
+---
+
+## نفس الطريقة في بايثون
+
+~~~bash
+python -m pip show arabic-reshaper
+python -c "import arabic_reshaper, os; print(os.path.dirname(arabic_reshaper.__file__))"
+grep -rniE "bidi|direction|right.to.left" <الفولدر> --include=*.py
+~~~
+
+~~~text الناتج (مختصر)
+Name: arabic-reshaper
+Version: 3.0.0
+Summary: Reconstruct Arabic sentences to be used in applications that do not support Arabic
+...\site-packages\arabic_reshaper
+~~~
+
+و [[grep]] في كود المكتبة مطلعش **ولا سطر**. صفر نتايج معلومة كمان: المكتبة دي بتشكّل الحروف بس ومبتلمسش الاتجاه خالص. والـ README بتاعها (جوه [[arabic_reshaper-3.0.0.dist-info/METADATA]]) بيقولها صريحة:
+
+~~~text METADATA:50-57
+We have two problems here, first, the characters are in the isolated form,
+...
+and second is that the text is written from left to right.
+
+To solve the latter issue all we have to do is to use the
+[Unicode bidirectional algorithm](http://unicode.org/reports/tr9/), which is
+implemented purely in Python in
+[python-bidi](https://github.com/MeirKriheli/python-bidi).
+~~~
+
+يعني محتاج مكتبتين: واحدة للتشكيل وواحدة للاتجاه. ونفس الدرس: التشكيل والاتجاه مشكلتين منفصلتين، وكل مكتبة بتحل واحدة أو الاتنين أو ولا حاجة، والكود هو اللي بيقولك.
+
+---
+
+## الخلاصة
+
+1. [[cargo tree -i X]] (أو [[npm ls X]]): مين جاب المكتبة، عشان تدوّر في **المكتبة الصح**.
+2. [[cargo search X --limit 1]] (أو [[pip index versions X]]): الأحدث، عشان متحكمش على نسخة قديمة.
+3. [[~/.cargo/registry/src]] أو [[pip show]] و [[__file__]]: الكود على جهازك.
+4. [[grep -rniE]] أو [[Select-String]] بكلمات الخاصية، **واقرا كل نتيجة في مكانها** ([[TODO]]، «not yet»، «once ... is added»).
+5. القرار مكتوب ومعاه الملف والسطر والإصدار.`,
+          deep: {
+            why: R`أغلى غلطة في اختيار مكتبة إنك تكتشف بعد أسبوعين شغل إنها مبتعملش الحاجة الأساسية اللي اخترتها عشانها. ربع ساعة قراية في الكود قبلها بتوفّر ده. والكود عندك بالفعل لأن الـ package managers بتنزّل المصدر (cargo و pip للمكتبات المكتوبة بايثون و npm).`,
+            how: R`cargo بينزّل كل crate كملف [[.crate]] في [[~/.cargo/registry/cache]] وبيفكّه في [[~/.cargo/registry/src/<registry>/<name>-<version>]]، و [[Cargo.lock]] بيحدد الإصدار بالظبط. و [[cargo tree]] بيقرا الـ lock والـ metadata من غير ما يبني حاجة، فبيشتغل [[--offline]] لو كله متنزّل. و pip بيحط المكتبة في [[site-packages]] و [[pip show -f]] بيقرا قايمة ملفاتها من [[RECORD]] جوه [[.dist-info]]. وفي المكتبات اللي جواها كود C أو Rust متترجم (wheels)، اللي هتلاقيه ممكن يبقى [[.pyd]] أو [[.so]] من غير مصدر، وساعتها بتدوّر في الـ repo بتاعها.`,
+            when: R`قبل ما تختار مكتبة لحاجة أساسية في مشروعك (عرض نص بلغة معيّنة، أو تشفير، أو صيغة ملف)، ولما المكتبة بتتصرف بشكل غريب والوثائق ساكتة، ولما تحدّث لإصدار جديد وعايز تعرف الخاصية اللي مستنيها اتضافت ولا لأ.`,
+            mistakes: R`تحكم من تجربة كلمة واحدة. وتدوّر في المكتبة اللي فوق ومتعرفش إن الشغل الحقيقي في مكتبة تحتها (أو العكس). وتعدّ نتايج [[grep]] من غير ما تقرا كل سطر ([[right_to_left]] بتاع ترتيب العناصر مش اتجاه النص). وتقرا كود إصدار غير اللي مشروعك بيستخدمه (مثلًا الـ main على GitHub). وتعتبر صفر نتايج «مفيش مشكلة» وهي ممكن تعني إن المكتبة مبتلمسش الموضوع خالص.`,
+          },
+          sol: R`Git Bash (مشروع تجربة [[textlab]] بيعتمد على [[epaint = "0.37"]]): [[cargo tree -i harfrust]] طلّع [[harfrust v0.12.0]] ثم [[└── epaint v0.37.0]] ثم [[└── textlab v0.1.0]]. [[cargo search epaint --limit 1]]: [[epaint = "0.38.1"]]. و [[ls -d]] طلّع فولدر [[epaint-0.37.0]]. و [[grep]] طلّع ٦ سطور، أهمهم [[text_layout.rs:1500]] و [[unicode.rs:15]]. ونفس الـ ٦ من [[Select-String]] في pwsh 7.7. و [[pip show arabic-reshaper]]: [[Version: 3.0.0]]، و [[grep]] في كودها صفر نتايج، والـ METADATA بيحيل لـ [[python-bidi]].`,
+          practice: [
+            { lvl: 'سريع', t: R`اقرا وفرّق: النتايج دي طلعت من [[grep -rniE "bidi|right.to.left"]] في مكتبتين واجهة. لكل سطر قول: بيقول إيه عن **اتجاه النص** (مدعوم، مش مدعوم، ملوش علاقة)؟
+
+~~~text
+text_layout.rs:1500:/// need script-aware splitting once RTL/bidi support is added.
+unicode.rs:15:    // TODO(emilk): heed bidi characters
+unicode.rs:23:            | '\u{200F}' // RIGHT-TO-LEFT MARK
+sides.rs:24:/// The right widgets are added right-to-left.
+grid.rs:109:            "Grid not yet available for right-to-left layouts"
+layout.rs:156:    pub fn right_to_left(valign: Align) -> Self {
+~~~`, done: R`٢ «مش مدعوم» صريحين، و ١ «علامات الاتجاه بتتشال»، و ٣ عن ترتيب العناصر ملهمش علاقة باتجاه النص.`, sol: R`| السطر | بيقول إيه | ليه |
+|---|---|---|
+| [[text_layout.rs:1500]] | مش مدعوم | «once RTL/bidi support is added» = لسه هيتضاف |
+| [[unicode.rs:15]] | مش مدعوم | [[TODO]] = شغل لسه متعملش |
+| [[unicode.rs:23]] | علامات الاتجاه بتتشال | السطر جوه [[invisible_char]]: الحرف بيتعامل كمخفي، مش كأمر اتجاه |
+| [[sides.rs:24]] | ملوش علاقة | ترتيب الأزرار في الصف |
+| [[grid.rs:109]] | ملوش علاقة بالنص (وبيقول إن الـ Grid مش متاح في الوضع ده) | [[right-to-left layouts]] = ترتيب العناصر |
+| [[layout.rs:156]] | ملوش علاقة | دالة بتعمل Layout للعناصر من اليمين |
+
+اتجاه **النص** ([[bidi]]) و اتجاه **ترتيب العناصر** ([[right_to_left]] layout) حاجتين مختلفتين، والكلمة الإنجليزية واحدة.
+
+الغلطة الشائعة: تشوف [[pub fn right_to_left]] وتقول «فيه دعم» من غير ما تقرا الدالة دي بتاخد إيه وبترجّع إيه.` },
+            { lvl: 'تطبيق', t: R`على مكتبة بايثون عندك (أو [[arabic-reshaper]] لو متسطّبة): هات الإصدار وفولدر الكود، ودوّر فيه على [[bidi|direction|right.to.left]]، ولو مطلعش حاجة دوّر في الـ [[METADATA]]. واكتب في سطر: المكتبة دي بتعمل الاتجاه ولا لأ، والدليل إيه.`, done: R`عندك الإصدار والفولدر، وعدد النتايج في الكود، وسطر من الـ METADATA أو الكود هو الدليل.`, sol: R`~~~bash
+python -m pip show arabic-reshaper | grep -E "^(Name|Version|Summary)"
+d=$(python -c "import arabic_reshaper, os; print(os.path.dirname(arabic_reshaper.__file__))")
+ls "$d"
+grep -rniE "bidi|direction|right.to.left" "$d" --include=*.py | wc -l
+grep -niE "bidi" "$(dirname "$d")"/arabic_reshaper-*.dist-info/METADATA | head -3
+~~~
+
+~~~text الناتج (Git Bash، بايثون 3.14)
+Name: arabic-reshaper
+Version: 3.0.0
+Summary: Reconstruct Arabic sentences to be used in applications that do not support Arabic
+__init__.py
+__pycache__
+__version__.py
+arabic_reshaper.py
+letters.py
+ligatures.py
+reshaper_config.py
+0
+55:[Unicode bidirectional algorithm](http://unicode.org/reports/tr9/), which is
+57:[python-bidi](https://github.com/MeirKriheli/python-bidi).
+90:For this example to work you need to run $__btpip install --upgrade arabic-reshaper python-bidi pillow$__bt
+~~~
+
+**الخلاصة:** [[arabic-reshaper 3.0.0]] بتشكّل الحروف بس؛ مفيش ولا سطر عن الاتجاه في كودها، والـ README بتاعها بيقول استخدم [[python-bidi]] للاتجاه. (و [[python]] هنا هو بايثون الحقيقي؛ لو ويندوز فتحلك الـ Store، استخدم [[py]] أو المسار الكامل.)
+
+**ليه كده:** [[os.path.dirname(X.__file__)]] بيديك فولدر الموديول نفسه (المكان اللي بايثون بيحمّل منه فعلًا، حتى لو عندك أكتر من بايثون). و [[dirname]] تاني بيطلعك [[site-packages]] اللي جنبه [[.dist-info]] فيه الـ README.
+
+الغلطة الشائعة: [[pip show]] من [[pip]] تبع بايثون تاني غير اللي بتشغّل بيه البرنامج، فتقرا إصدار غلط. [[python -m pip]] بيضمن إنهم نفس البايثون.` },
+            { lvl: 'تحدي', t: R`اكتب [[libgrep.sh CRATE PATTERN]]: يجيب إصدار المكتبة اللي مشروعك بيستخدمه فعلًا (من [[cargo tree]])، ويلاقي فولدرها في الـ registry، ويدوّر جواه. ويقول بوضوح لو المكتبة مش في المشروع، أو لو فيه منها أكتر من إصدار، أو لو البحث مطلعش حاجة. جرّبه على مكتبة موجودة بكلمة موجودة، وعلى مكتبة مش في المشروع، وعلى كلمة مش موجودة.`, done: R`٣ تشغيلات: سطور بأرقامها، و [[not in this project]] بكود 1، و [[no match for]].`, sol: R`~~~bash libgrep.sh
+#!/usr/bin/env bash
+# libgrep.sh CRATE PATTERN : دوّر في كود المكتبة بالإصدار اللي مشروعك بيستخدمه فعلًا
+set -euo pipefail
+crate=$1; pattern=$2
+versions=$(cargo tree --offline -i "$crate" --depth 0 -e normal 2>/dev/null | awk '{print $2}' | sort -u) || true
+[ -n "$versions" ] || { echo "not in this project: $crate"; exit 1; }
+[ "$(wc -l <<<"$versions")" -eq 1 ] || { echo "more than one version of $crate:"; echo "$versions"; exit 1; }
+dir=$(ls -d ~/.cargo/registry/src/*/"$crate-$__{versions#v}" | head -n 1)
+echo "$crate $versions -> $__{dir##*/}"
+grep -rnE "$pattern" "$dir/src" | sed "s#^$dir/##" || echo "no match for: $pattern"
+~~~
+
+~~~text الناتج (Git Bash، جوه textlab)
+$ bash libgrep.sh epaint 'bidi|RTL'
+epaint v0.37.0 -> epaint-0.37.0
+src/text/text_layout.rs:1500:/// need script-aware splitting once RTL/bidi support is added.
+src/text/unicode.rs:15:    // TODO(emilk): heed bidi characters
+$ bash libgrep.sh harfrust 'fn set_direction'
+harfrust v0.12.0 -> harfrust-0.12.0
+src/hb/buffer.rs:1921:    pub fn set_direction(&mut self, direction: Direction) {
+$ bash libgrep.sh serde 'x'
+not in this project: serde          (exit=1)
+$ bash libgrep.sh epaint 'no_such_thing_here'
+epaint v0.37.0 -> epaint-0.37.0
+no match for: no_such_thing_here
+~~~
+
+**ليه كده:** [[cargo tree -i X --depth 0]] بيطبع سطر المكتبة نفسها بس ([[epaint v0.37.0]])، و [[awk '{print $2}']] بياخد الإصدار. و [[|| true]] ضروري: لما المكتبة مش موجودة [[cargo tree]] بيفشل بكود 101، ومع [[pipefail]] و [[-e]] السكربت كان بيقفل **ساكت** من غير رسالة (أول نسخة عملت كده بالظبط). و [[$__{versions#v}]] بيشيل الـ [[v]] عشان اسم الفولدر [[epaint-0.37.0]]. وفرع «أكتر من إصدار» موجود لأن نفس المكتبة ممكن تدخل بإصدارين من طريقين مختلفين، وساعتها لازم تختار انت أنهي واحد تقراه (السكربت مش هيخمّن).
+
+ولاحظ النتيجة التانية: محرك التشكيل [[harfrust]] **عنده** [[set_direction]]، يعني يقدر يشكّل جملة من اليمين لو حد قاله الاتجاه. اللي ناقص في [[epaint]] هو الخطوة اللي قبله: تقسيم السطر لقطع حسب الاتجاه (خوارزمية bidi) وتديها للمحرك.
+
+الغلطة الشائعة: تدوّر في [[ls -d ~/.cargo/registry/src/*/epaint-*]] كلهم مرة واحدة: لو عندك إصدارات من مشاريع تانية هتخلط نتايج إصدار مش بتاعك.` },
+          ],
+          ref: [
+            { t: "The Cargo Book: cargo tree (--invert)", url: "https://doc.rust-lang.org/cargo/commands/cargo-tree.html" },
+            { t: "The Cargo Book: cargo search", url: "https://doc.rust-lang.org/cargo/commands/cargo-search.html" },
+            { t: "The Cargo Book: Cargo Home (registry/src)", url: "https://doc.rust-lang.org/cargo/guide/cargo-home.html" },
+            { t: "pip documentation: pip show", url: "https://pip.pypa.io/en/stable/cli/pip_show/" },
+            { t: "npm Docs: npm ls", url: "https://docs.npmjs.com/cli/commands/npm-ls" },
+            { t: "Unicode: UAX #9 Unicode Bidirectional Algorithm", url: "https://unicode.org/reports/tr9/" },
+          ],
         }
       ]
     }
