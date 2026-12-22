@@ -9414,6 +9414,11 @@
   "date": "2026-12-20",
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
  },
+ "git|تعارض في ملفات متولّدة بس، وبعده git branch -d رافض": {
+  "hash": "e5e63333e8b5",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows (git 2.56.1) + node:22-alpine (git 2.56.1), isolated git config"
+ },
  "git|جوه .git/: objects و refs و HEAD": {
   "hash": "73db7e72ed52",
   "date": "2026-12-20",
