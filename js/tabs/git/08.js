@@ -1878,6 +1878,251 @@ mkdir -p ../s4 && git archive HEAD | tar -x -C ../s4
 find ../s4 -type f | sort`, expect: [R`../s4/src/a b.js`, R`../s4/.gitignore`] },
           ],
         },
+        {
+          cmd: "الـ ZIP قديم والشغل على فرع تاني",
+          title: "نزّلت المشروع ZIP من GitHub: كل الملفات بتاريخ قديم، والـ login «بيقبل أي حاجة». الـ ZIP اتعمل من الفرع الافتراضي، والشغل الحقيقي على فرع تاني",
+          learn: R`تعرف الـ ZIP ده اتعمل من أنهي commit ([[unzip -z]] بيطبع الـ SHA اللي GitHub و [[git archive]] بيحطوه في تعليق الملف)، وإن التواريخ جواه تاريخ الـ commit مش تاريخ التحميل ([[unzip -l]])، وتعرف الفرع الافتراضي ([[git ls-remote --symref]]) وكل الفروع وآخر commit في كل واحد ([[ls-remote --heads]] و [[for-each-ref --sort=-committerdate]])، وتجيب الفرع الصح بس بـ [[git clone --branch --depth]]، وتقرا رسايل الـ commits عشان تفهم إيه اللي مش عندك.`,
+          out: R`[[git -C rx log --oneline]] بيطلّع آخر commit في [[release-x]] بتاريخ ديسمبر، و [[lib/login.dart]] فيه نداء الـ API، و [[git merge-base --is-ancestor <sha الـ ZIP> origin/release-x]] بيقول إن الفرع الجديد مبني على نفس الـ commit اللي في الـ ZIP.`,
+          desc: R`استلمت مشروع (تطبيق موبايل مثلًا) كـ ZIP من صفحة الريبو على GitHub. فتحته: كل الملفات بتاريخ واحد من ٨ شهور، وشاشة الدخول بتقبل أي إيميل وباسورد، ومفيش أي نداء لـ API. هل المشروع ده فعلًا كده؟
+لأ. زرار «Download ZIP» بيعمل الـ ZIP من **الفرع الافتراضي** بس، والشغل الحقيقي كان على فرع تاني.
+الترتيب:
+1. [[unzip -z file.zip]]: GitHub بيحط SHA الـ commit في تعليق الـ ZIP. ده الـ commit اللي معاك.
+2. [[unzip -l file.zip]]: التواريخ = تاريخ الـ commit ده، مش تاريخ التحميل.
+3. [[git ls-remote --symref URL HEAD]] و [[git ls-remote --heads URL]]: الفرع الافتراضي، وكل الفروع.
+4. [[git clone]] و [[git for-each-ref --sort=-committerdate refs/remotes]]: أحدث فرع.
+5. [[git clone --branch <الفرع> --depth 60 URL dir]]، و [[git log --format='%h %ad %an %s' --date=short]].`,
+          example: R`unzip -z fieldapp-main.zip
+unzip -l fieldapp-main.zip
+git ls-remote --symref fieldapp.git HEAD
+git ls-remote --heads fieldapp.git
+git -C full for-each-ref --sort=-committerdate refs/remotes --format='%(committerdate:short) %(refname:short)'
+git clone -q --branch release-x --depth 60 file:///tmp/fieldapp.git rx`,
+          lines: [
+            R`[[-z]] = اطبع تعليق الـ ZIP بس. GitHub (و [[git archive]]) بيكتبوا فيه الـ SHA الكامل للـ commit اللي الملف اتعمل منه.`,
+            R`[[-l]] = اعرض الملفات من غير ما تفك. عمود [[Date]] هنا = تاريخ الـ commit، لأن الأرشيف بيدّي كل الملفات وقت الـ commit.`,
+            R`[[--symref ... HEAD]] = الـ HEAD بتاع الريبو البعيد بيشاور على أنهي فرع ([[ref: refs/heads/main]]). ده الفرع الافتراضي، واللي زرار الـ ZIP بياخد منه.`,
+            R`[[--heads]] = كل الفروع وآخر commit في كل واحد، من غير clone. لو SHA فرع غير اللي في الـ ZIP، يبقى فيه شغل مش عندك.`,
+            R`بعد clone عادي: كل الفروع البعيدة مترتبة من الأحدث للأقدم بتاريخ آخر commit. [[%(committerdate:short)]] = التاريخ من غير ساعة، و [[%(refname:short)]] = الاسم.`,
+            R`[[--branch]] = الفرع ده بس يبقى الحالي، و [[--depth 60]] = آخر ٦٠ commit بس، فالتحميل أسرع بكتير لريبو فيه صور وفيديوهات. [[file://]] = اعتبره ريبو بعيد (من غيرها git بيتجاهل [[--depth]] للمسارات المحلية).`,
+          ],
+          try: R`في [[docker run --rm alpine:3.20]] (مع [[apk add git unzip]]): اعمل ريبو bare [[fieldapp.git]] فيه [[main]] بـ commit من أبريل ([[GIT_COMMITTER_DATE]])، و [[release-x]] فيه commitين في نوفمبر وديسمبر. اعمل [[git archive --format=zip --prefix=fieldapp-main/ main > fieldapp-main.zip]] (زي زرار GitHub)، وامشي على الخطوات الخمسة.`,
+          teach: R`## العَرَض
+
+الـ ZIP:
+
+~~~text unzip -l fieldapp-main.zip
+Archive:  fieldapp-main.zip
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  04-10-2026 10:00   fieldapp-main/
+        0  04-10-2026 10:00   fieldapp-main/lib/
+       43  04-10-2026 10:00   fieldapp-main/lib/login.dart
+---------                     -------
+       43                     3 files
+~~~
+
+كل الملفات [[04-10-2026 10:00]]: نفس الدقيقة بالظبط. والكود:
+
+~~~dart lib/login.dart (من الـ ZIP)
+bool login(u, p) => true; // TODO real API
+~~~
+
+الـ login بيرجّع [[true]] لأي حاجة.
+
+> المعمل: [[alpine:3.20]] فيه [[git]] و [[unzip]]، وريبو bare محلي [[fieldapp.git]] مكان GitHub، و [[git archive]] مكان زرار «Download ZIP» (GitHub نفسه بيعمل الـ ZIP بنفس الطريقة، ومن هنا اسم الفولدر [[fieldapp-main/]] = اسم الريبو والفرع).
+
+---
+
+## ١. الـ ZIP ده من أنهي commit؟
+
+~~~text unzip -z fieldapp-main.zip
+Archive:  fieldapp-main.zip
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa
+~~~
+
+السطر التاني = تعليق الـ ZIP = SHA الـ commit. ده أهم معلومة في الملف: من غيرها مش هتعرف الـ ZIP ده يطابق أنهي نقطة في التاريخ.
+
+## ٢. التواريخ دي تاريخ إيه؟
+
+نفس الدقيقة لكل الملفات = مش تاريخ تعديل كل ملف، ده **تاريخ الـ commit** ([[First UI screens]] في ١٠ أبريل). يعني الـ ZIP ده صورة من المشروع في أبريل، حتى لو نزّلته النهارده.
+
+---
+
+## ٣. الريبو فيه إيه تاني؟
+
+الفرع الافتراضي:
+
+~~~text git ls-remote --symref fieldapp.git HEAD
+ref: refs/heads/main	HEAD
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa	HEAD
+~~~
+
+[[main]]، وآخر commit فيه هو نفسه اللي في الـ ZIP. كل الفروع:
+
+~~~text git ls-remote --heads fieldapp.git
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa	refs/heads/main
+5d05703d2c0107147f6dfd4d2aec4638e285962d	refs/heads/release-x
+~~~
+
+في فرع تاني بـ SHA مختلف.
+
+## ٤. أنهي فرع أحدث؟
+
+[[ls-remote]] مبيقولش تواريخ. بعد [[git clone]]:
+
+~~~text git -C full for-each-ref --sort=-committerdate refs/remotes --format='%(committerdate:short) %(refname:short)'
+2026-12-15 origin/release-x
+2026-04-10 origin
+2026-04-10 origin/main
+~~~
+
+[[release-x]] آخر commit فيه من ٧ أيام. [[main]] من ٨ شهور. (السطر [[origin]] لوحده = [[origin/HEAD]]، اللي بيشاور على [[origin/main]].)
+
+> **على GitHub نفسه** (من وثائق [[gh api]]، مش متجرّب هنا لأن الريبو مخترع): [[gh api repos/OWNER/REPO --jq '{default_branch,pushed_at}']] بيدّيك الفرع الافتراضي وآخر push على **أي** فرع. لو [[pushed_at]] أحدث بكتير من تاريخ الـ ZIP، في شغل على فرع تاني. و [[gh api repos/OWNER/REPO/branches --jq '.[].name']] بيطلّع أسامي الفروع من غير clone.
+
+---
+
+## ٥. هات الفرع الصح بس
+
+~~~bash
+git clone -q --branch release-x --depth 60 file:///tmp/fieldapp.git rx
+git -C rx log --format='%h %ad %an %s' --date=short
+~~~
+
+~~~text
+5d05703 2026-12-15 dev Remove broad media permissions to comply with store policy
+b3b8303 2026-11-02 dev Connect login to the API
+e4c1c9c 2026-04-10 dev First UI screens
+~~~
+
+- [[%h]] الـ hash القصير، و [[%ad]] تاريخ الكاتب، و [[%an]] اسمه، و [[%s]] أول سطر من الرسالة. [[--date=short]] = [[YYYY-MM-DD]].
+- **اقرا الرسايل:** [[Connect login to the API]] = ده اللي ناقص الـ ZIP. و [[Remove broad media permissions to comply with store policy]] = في سبب خارجي (سياسة متجر التطبيقات) ورا تغيير في الصلاحيات. معلومة زي دي مش هتلاقيها في الكود.
+
+~~~text cat rx/lib/login.dart
+Future<bool> login(u, p) => api.post("/auth/login", {u, p});
+~~~
+
+### إيه بالظبط اللي مش في الـ ZIP؟
+
+~~~text git -C full log --oneline origin/main..origin/release-x
+5d05703 Remove broad media permissions to comply with store policy
+b3b8303 Connect login to the API
+~~~
+
+~~~text git -C full diff --stat origin/main origin/release-x
+ lib/login.dart | 2 +-
+ perms.yaml     | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+~~~
+
+[[A..B]] = الـ commits اللي في [[B]] ومش في [[A]].
+
+### الفرع الجديد مبني على الـ ZIP؟
+
+~~~bash
+c=$(unzip -z fieldapp-main.zip | tail -1)
+git -C full merge-base --is-ancestor $c origin/release-x && echo "yes: release-x starts from the zip commit"
+~~~
+
+~~~text
+yes: release-x starts from the zip commit
+~~~
+
+[[merge-base --is-ancestor A B]] بيرجّع [[0]] لو [[A]] موجود في تاريخ [[B]]. يعني [[release-x]] = الـ ZIP + commitين. لو كنت اشتغلت على الـ ZIP، شغلك ممكن يتحط فوق [[release-x]] (درس «فولدر ZIP لريبو git»).
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تكمّل على الـ ZIP وتكتب الـ API بنفسك | الشغل ده موجود فعلًا على [[release-x]]. هتعيده وتعمل conflict معاه |
+| تختار الـ fork الأحدث على GitHub على طول | الأحدث مش معناه الصح. قارن الفروع والـ forks بالـ SHA والرسايل، وأسأل صاحب المشروع |
+| [[git clone]] كامل لريبو فيه صور وفيديوهات تقيلة | ممكن يبقى جيجات. [[--branch --depth]] بياخد اللي محتاجه |
+| تحكم من تاريخ الملفات في الـ ZIP | ده تاريخ commit واحد، ومبيقولش حاجة عن الفروع التانية |
+
+---
+
+## المنع
+
+١. أول ما تستلم ZIP: [[unzip -z]] واكتب الـ SHA.
+٢. لو عندك الرابط: [[git ls-remote --heads]] قبل ما تبدأ، وشوف كام فرع.
+٣. اسأل «إنهي فرع شغّال عليه؟» قبل أي سطر كود.
+٤. اشتغل من [[git clone]] مش من ZIP، عشان التاريخ والفروع يبقوا معاك.`,
+          deep: {
+            why: R`الـ ZIP بيشيل التاريخ والفروع، فبيبان كأنه «المشروع». ولو الفرع الافتراضي متساب من شهور والشغل على فرع تاني (حاجة شائعة جدًا: [[develop]] أو [[release]] أو فرع باسم المطور)، هتبني على نسخة قديمة وتعيد شغل موجود. خمس أوامر بيقولولك الحقيقة في دقيقة.`,
+            how: R`[[git archive]] بيكتب الـ SHA في تعليق الـ ZIP (الـ comment field في نهاية الملف) لما الأرشيف يتعمل من commit، و GitHub بيستخدم نفس الآلية لـ [[/archive/refs/heads/<branch>.zip]]، وبيدّي كل الملفات وقت الـ commit. [[ls-remote]] بيسأل السيرفر عن الـ refs من غير ما ينزّل objects. و [[--symref]] بيطبع لو [[HEAD]] بيشاور على ref تاني. و [[clone --depth]] بيعمل shallow clone (ملف [[.git/shallow]] بيحدد آخر commit عنده)، و [[--branch]] بيخلّي الفرع ده هو الـ HEAD المحلي.`,
+            when: R`أي مشروع وصلك كـ ZIP، أو ريبو مش عارف تاريخه، أو لما الكود «ناقص» حاجة الناس بتقول إنها موجودة، أو قبل ما تعمل fork وتبدأ عليه.`,
+            mistakes: R`تحكم على المشروع من الفرع الافتراضي. وتفتكر تاريخ الملفات في الـ ZIP تاريخ آخر تعديل. وتعمل clone كامل لريبو تقيل وإنت محتاج فرع واحد. وتختار أحدث fork من غير ما تقارن. وتنسى [[file://]] مع [[--depth]] لريبو محلي فيتعمل clone كامل. وتبدأ تكتب كود قبل ما تسأل الشغل على أنهي فرع.`,
+          },
+          sol: R`المعمل في [[alpine:3.20]] بـ git و unzip، وريبو bare محلي بفرعين بتواريخ ثابتة ([[GIT_AUTHOR_DATE]] و [[GIT_COMMITTER_DATE]]): [[unzip -z]] طبع [[e4c1c9c...]]، و [[unzip -l]] كل الملفات [[04-10-2026 10:00]]. [[ls-remote --symref]] = [[ref: refs/heads/main]]، و [[--heads]] فرعين. [[for-each-ref]]: [[2026-12-15 origin/release-x]] الأول. [[clone --branch --depth 60]] و [[git log]]: ٣ commits بالرسايل. [[main..release-x]] = commitين، و [[diff --stat]] = [[login.dart]] و [[perms.yaml]]. [[merge-base --is-ancestor]] = [[yes]]. أوامر [[gh api]] من وثائق GitHub CLI و REST API، مش متجرّبة لأن الريبو مخترع. الأسماء والتواريخ مخترعة.`,
+          ref: [
+            { t: "Git docs: git-archive (commit ID in the ZIP comment)", url: "https://git-scm.com/docs/git-archive" },
+            { t: "Git docs: git-ls-remote (--heads, --symref)", url: "https://git-scm.com/docs/git-ls-remote" },
+            { t: "Git docs: git-for-each-ref (--sort, --format)", url: "https://git-scm.com/docs/git-for-each-ref" },
+            { t: "Git docs: git-clone (--branch, --depth)", url: "https://git-scm.com/docs/git-clone" },
+            { t: "GitHub REST API: Get a repository (default_branch, pushed_at)", url: "https://docs.github.com/en/rest/repos/repos#get-a-repository" },
+          ],
+          pre: ["git/فولدر ZIP لريبو git", { to: "git/git archive و export-ignore و export-subst", why: R`لو عايز تفهم [[git archive]] بيعمل الـ ZIP إزاي` }],
+          practice: [
+            { lvl: 'سريع', t: R`زميلك بعتلك [[shop-api-develop.zip]]. من الاسم بس: الـ ZIP ده اتعمل من أنهي فرع غالبًا؟ وإيه الأمر اللي يأكد ده ويقولك الـ commit؟ ولو [[unzip -l]] كل التواريخ فيه من ٣ أيام، ده معناه إيه؟`, done: R`فرع [[develop]]، و [[unzip -z]] للـ SHA، والتواريخ = تاريخ الـ commit (آخر commit على الفرع ده من ٣ أيام).`, sol: R`- **الاسم:** GitHub بيسمّي الـ ZIP والفولدر اللي جواه [[<الريبو>-<الفرع>]]، فـ [[shop-api-develop]] = ريبو [[shop-api]] فرع [[develop]] (في المعمل [[fieldapp-main/]] = ريبو [[fieldapp]] فرع [[main]]). بس الاسم ممكن يتغيّر بإيد اللي بعته، فمتعتمدش عليه.
+- **التأكيد:** [[unzip -z shop-api-develop.zip]] بيطبع الـ SHA، وبعدين [[git ls-remote --heads <URL>]] وشوف الـ SHA ده آخر commit في أنهي فرع (أو [[git branch -r --contains <sha>]] بعد clone).
+- **التواريخ:** كلها نفس الوقت = تاريخ الـ commit اللي الـ ZIP اتعمل منه. من ٣ أيام = الـ ZIP ده حديث. بس ده مش معناه إن مفيش فروع أحدث.
+
+في المعمل: [[unzip -z]] طلّع [[e4c1c9c...]]، و [[ls-remote --heads]] بيّن إن ده [[refs/heads/main]] بالظبط.` },
+            { lvl: 'تطبيق', t: R`ابني المعمل، وبعدين اعمل clone لـ [[release-x]] مرة بـ [[file://]] و [[--depth 1]] ومرة بمسار عادي و [[--depth 1]]. عدّ الـ commits في كل واحد بـ [[git rev-list --count HEAD]]. ليه مختلفين؟`, done: R`بـ [[file://]] الرقم [[1]]، ومن غيره [[3]] مع تحذير إن [[--depth]] اتجاهل.`, sol: R`~~~bash
+git clone -q --branch release-x --depth 1 file:///tmp/fieldapp.git a
+git -C a rev-list --count HEAD
+git clone -q --branch release-x --depth 1 /tmp/fieldapp.git b
+git -C b rev-list --count HEAD
+~~~
+
+~~~text
+1
+warning: --depth is ignored in local clones; use file:// instead.
+3
+~~~
+
+- مع مسار محلي عادي، git بيعمل clone «محلي» سريع (بينسخ أو يعمل hardlinks للـ objects)، فبيتجاهل [[--depth]] وبيقولك.
+- [[file://]] بيخليه يستخدم البروتوكول العادي زي أي ريبو بعيد، فـ [[--depth]] بيشتغل.
+- على GitHub ([[https://]]) المشكلة دي مش موجودة: [[--depth]] دايمًا بيشتغل.` },
+            { lvl: 'تحدي', t: R`اكتب [[zip-vs-branches.sh <zip> <repo-url>]]: بيطلّع الـ SHA من الـ ZIP، ويقول هو آخر commit في أنهي فرع (أو «مش آخر commit في أي فرع»)، ويطبع كل الفروع مترتبة بالتاريخ، وكام commit في كل فرع مش موجود في الـ ZIP.`, done: R`على المعمل: [[zip = main (e4c1c9c)]]، وتحتها [[release-x: 2 commits not in zip]] و [[main: 0 commits not in zip]].`, sol: R`~~~bash zip-vs-branches.sh
+#!/bin/sh
+# zip-vs-branches.sh <zip> <repo-url>: الـ ZIP ده من أنهي فرع، والفروع التانية فيها إيه زيادة
+zip=$1; url=$2
+sha=$(unzip -z "$zip" | tail -1)
+match=$(git ls-remote --heads "$url" | awk -v s="$sha" '$1==s {sub("refs/heads/","",$2); print $2}')
+echo "zip = $__{match:-not the tip of any branch} ($(echo "$sha" | cut -c1-7))"
+tmp=$(mktemp -d); git clone -q --bare "$url" "$tmp/r.git"
+git -C "$tmp/r.git" for-each-ref --sort=-committerdate refs/heads --format='%(committerdate:short) %(refname:short)' |
+while read -r d b; do
+  n=$(git -C "$tmp/r.git" rev-list --count "$sha..$b")
+  echo "$d $b: $n commits not in zip"
+done
+rm -rf "$tmp"
+~~~
+
+~~~text sh zip-vs-branches.sh fieldapp-main.zip /tmp/fieldapp.git
+zip = main (e4c1c9c)
+2026-12-15 release-x: 2 commits not in zip
+2026-04-10 main: 0 commits not in zip
+~~~
+
+- [[awk -v s="$sha" '$1==s ...']] = السطر اللي الـ hash فيه = SHA الـ ZIP، وشيل [[refs/heads/]] من الاسم.
+- [[git clone --bare]] = من غير ملفات شغل، الفروع بتبقى [[refs/heads]] على طول (مش [[refs/remotes]]).
+- [[rev-list --count A..B]] = عدد الـ commits اللي في [[B]] ومش في [[A]].
+- [[mktemp -d]] و [[rm -rf "$tmp"]] = فولدر مؤقت يتمسح في الآخر.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`git init -q --bare -b main app.git && git init -q -b main w && cd w && git config user.email me@example.test && git config user.name me
+echo v1 > f.txt && git add f.txt && git commit -qm one && git push -q ../app.git main
+git switch -qc release-x && echo v2 > f.txt && git commit -qam two && git push -q ../app.git release-x
+cd .. && git ls-remote --symref app.git HEAD | head -1
+git -C app.git archive --format=tar main | tar -tf -
+git -C app.git rev-list --count main..release-x`, expect: [R`ref: refs/heads/main`, R`f.txt`, R`1`] },
+          ],
+        },
       ]
     }
 ]);

@@ -9334,6 +9334,11 @@
   "date": "2026-12-20",
   "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
+ "git|الـ ZIP قديم والشغل على فرع تاني": {
+  "hash": "307bf8c23074",
+  "date": "2026-12-22",
+  "on": "alpine:3.20 + git + unzip, local bare repo + git archive zip; ci in Git Bash; docs: gh api"
+ },
  "git|الـ conflicts": {
   "hash": "b98965f356dd",
   "date": "2026-12-20",
