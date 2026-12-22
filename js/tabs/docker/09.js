@@ -1780,16 +1780,56 @@ stopped
 | [[docker logout]] و [[docker login]] | الطلب نفسه مش بيوصل في الوقت. الـ login هيقع بنفس الطريقة |
 | تعيد تشغيل Docker Desktop على طول | ممكن يساعد لو المشكلة في DNS أو proxy جوه Docker، بس جرّب الأول: [[curl]] للـ registry من جهازك، وإعادة المحاولة |
 | تلغي [[apt-get]] اللي «واقف» وتعيد | لو كان بطيء بس، بتضيّع اللي اتحمّل وبتبدأ تاني على نفس الشبكة |
-| loop من غير ما تفحص النتيجة | بيرجّع [[0]] بعد آخر فشل |`,
+| loop من غير ما تفحص النتيجة | بيرجّع [[0]] بعد آخر فشل |
+
+## نفس الخطأ مع [[docker run]]: الطبقات نزلت والكونتينر متعملش
+
+[[docker run]] لصورة مش عندك بيعمل [[pull]] الأول. ممكن تشوف [[Pull complete]] لكل الطبقات، وبعدين يقع في طلب أخير للـ registry (في الحالة الأصلية كان طلب [[/referrers/sha256:…]] بعد التحميل) بـ [[TLS handshake timeout]] و **[[exit 125]]**.
+
+**[[125]] معناه إن Docker نفسه وقع قبل ما الكونتينر يبدأ**، مش البرنامج اللي جواه. الأكواد دي اتقاست هنا (Docker 29.6):
+
+~~~bash
+docker run --rm alpine:3.20 sh -c 'exit 3'; echo "exit=$?"
+docker run --rm alpine:3.20 no-such-cmd; echo "exit=$?"
+MSYS_NO_PATHCONV=1 docker run --rm alpine:3.20 /etc/hosts; echo "exit=$?"
+docker run -d --name lab-x alpine:3.20 sleep 60
+docker run -d --name lab-x alpine:3.20 sleep 60; echo "exit=$?"
+docker rm -f lab-x
+~~~
+
+~~~text Git Bash (الرسايل متقصّرة)
+exit=3
+docker: Error response from daemon: ... exec: "no-such-cmd": executable file not found in $PATH
+exit=127
+docker: Error response from daemon: ... exec: "/etc/hosts": permission denied
+exit=126
+docker: Error response from daemon: Conflict. The container name "/lab-x" is already in use by container "0eb2…". You have to remove (or rename) that container to be able to reuse that name.
+exit=125
+~~~
+
+| الكود | مين وقع |
+|---|---|
+| [[125]] | Docker نفسه: شبكة، أو اسم محجوز، أو flag غلط ([[unknown flag]] طلّع [[125]] برضه) |
+| [[126]] | الأمر موجود بس مينفعش يتشغّل (مش executable) |
+| [[127]] | الأمر مش موجود جوه الصورة |
+| أي رقم تاني | كود البرنامج اللي جوه الكونتينر نفسه |
+
+([[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلش [[/etc/hosts]] لمسار ويندوز.)
+
+**الترتيب بعد [[exit 125]] مع timeout:**
+1. [[docker images <image>]]: الصورة نزلت؟ لو أيوه، الطبقات اتخزّنت والمحاولة الجاية هتبقى ثواني.
+2. [[docker ps -a --filter name=<name>]]: لو الاسم اتحجز بكونتينر متعملش صح، [[docker rm -f <name>]] قبل الإعادة، وإلا هتاخد [[Conflict]] و [[125]] تاني لسبب مختلف.
+3. أعد نفس الأمر. في الحالة الأصلية المرة التانية خلصت في ثواني.`,
           deep: {
             why: R`أخطاء الشبكة المؤقتة من أكتر الحاجات اللي بتوقّع سكربتات النشر و CI، وأسهل حاجة تعملها غلط: إما تدوّر في المكان الغلط (الصورة، Docker، الحساب)، أو تحط retry بيخبّي الفشل. قراية الرسالة صح بتوفّر وقت، والـ retry الصح بيخلي السكربت يصبر على الشبكة من غير ما يكدب.`,
             how: R`[[docker pull]] بيطلب token من [[auth.docker.io]] (OAuth، حتى للصور العامة)، وبعدين بيطلب الـ manifest من [[registry-1.docker.io]]، وبعدين بيحمّل الطبقات. كل خطوة اتصال HTTPS، والـ TLS handshake ليه timeout (في Go، اللي Docker مكتوب بيها، [[TLSHandshakeTimeout]] حوالي ١٠ ثواني افتراضيًا، من وثائق Go [[net/http]]). وكود خروج أي loop أو compound command في bash = كود آخر أمر اتنفّذ جواه، و [[break]] نفسه بيرجّع [[0]].`,
             when: R`أي [[docker pull]] أو [[npm ci]] أو [[apt-get]] أو [[curl]] في سكربت نشر أو CI، وأي شبكة بطيئة أو فيها VPN أو proxy، وأي أمر تحميل طويل شكله واقف.`,
             mistakes: R`تغيّر اسم الصورة. وتكتب retry loop ومتفحصش نتيجته. وتعيد المحاولة على طول من غير انتظار. وتلغي تحميل بطيء وتبدأ من الأول. وتقيس الفولدر الغلط ([[archives]] وانت في [[update]]). وتحط [[rc=$?]] بعد [[echo]] فتاخد كود الـ echo. وتعمل retry لأمر مش آمن يتعاد (زي [[INSERT]] من غير شرط) بنفس الطريقة.`,
           },
-          sol: R`الخطأ الحقيقي ونجاح المحاولة التالتة اتسجّلوا في جلسة حقيقية في Git Bash ([[docker pull -q rhysd/actionlint:latest]]: [[try 1]] و [[try 2]] بـ [[TLS handshake timeout]]، و [[try 3]] نجح و [[exit=0]]). [[curl]] للـ registry: [[401 15.960768]]. فخ الـ loop بـ [[false]]: [[exit=0]]، والعلامة: [[gave up after 3 tries]] و [[exit=1]]. [[retry.sh]]: [[exit=7]] بعد ٣ محاولات، ومحاولة تانية ناجحة [[exit=0]]. [[ubuntu:24.04]]: [[du -s /var/lib/apt/lists]] من [[300K]] لـ [[4880K]] في ٣٠ ثانية. قيمة [[TLSHandshakeTimeout]] من وثائق Go.`,
+          sol: R`الخطأ الحقيقي ونجاح المحاولة التالتة اتسجّلوا في جلسة حقيقية في Git Bash ([[docker pull -q rhysd/actionlint:latest]]: [[try 1]] و [[try 2]] بـ [[TLS handshake timeout]]، و [[try 3]] نجح و [[exit=0]]). [[curl]] للـ registry: [[401 15.960768]]. فخ الـ loop بـ [[false]]: [[exit=0]]، والعلامة: [[gave up after 3 tries]] و [[exit=1]]. [[retry.sh]]: [[exit=7]] بعد ٣ محاولات، ومحاولة تانية ناجحة [[exit=0]]. [[ubuntu:24.04]]: [[du -s /var/lib/apt/lists]] من [[300K]] لـ [[4880K]] في ٣٠ ثانية. قيمة [[TLSHandshakeTimeout]] من وثائق Go. أكواد [[docker run]] ([[3]] و [[127]] و [[126]] و [[125]] للاسم المحجوز وللـ flag الغلط) اتقاست على Docker 29.6 في Git Bash. خطوة [[referrers]] اللي وقعت بعد التحميل من الحالة الأصلية، ومعنى الأكواد من وثائق [[docker run]].`,
           ref: [
             { t: "Docker docs: docker image pull", url: "https://docs.docker.com/reference/cli/docker/image/pull/" },
+            { t: "Docker docs: docker run exit status", url: "https://docs.docker.com/reference/cli/docker/container/run/#exit-status" },
             { t: "Docker docs: Registry token authentication", url: "https://distribution.github.io/distribution/spec/auth/token/" },
             { t: "GNU Bash manual: Exit Status", url: "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
             { t: "Go net/http: Transport (TLSHandshakeTimeout)", url: "https://pkg.go.dev/net/http#Transport" },
