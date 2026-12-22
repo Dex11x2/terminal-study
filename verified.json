@@ -2754,6 +2754,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|طبقات الـ escape: الـ backslash بيتاكل في السكة": {
+  "hash": "e87adc2aaa4f",
+  "date": "2026-12-22",
+  "on": "Git Bash + pwsh 7.7 + powershell 5.1 on Windows (Node 24.22.1); ubuntu:24.04 bash 5.2.21; node:22-alpine"
+ },
  "bash|مشروع ٢ — trap: نضّف مهما حصل": {
   "hash": "26c9f84d9ece",
   "date": "2026-10-29",

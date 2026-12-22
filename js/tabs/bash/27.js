@@ -1272,7 +1272,322 @@ c="console.log('ok');"; while [ $__{#c} -lt 40000 ]; do c="$c;;;;;;;;;;;;;;;;;;;
 echo "len=$__{#c}"; run_js "$c"
 run_js 'console.log("100%")'`, expect: [R`ok`, R`100%`] },
           ],
-        }
+        },
+        {
+          cmd: "طبقات الـ escape: الـ backslash بيتاكل في السكة",
+          title: "كود بيكتب كود: الـ backslash بيضيع في طبقة من الطبقات (bash، PowerShell، string في JS، regex)، فيطلع «Invalid regular expression flags» أو حرف غريب أو نتيجة غلط من غير خطأ",
+          learn: R`تعدّ الطبقات اللي النص بيعدّي عليها قبل ما يوصل للبرنامج الأخير، وتعرف كل طبقة بتعمل إيه في الـ backslash: double quotes في bash، و PowerShell 5.1 مع البرامج الخارجية، والـ string و template literal في JavaScript، و [[new RegExp]]. وتحل المشكلة بإنك تشيل طبقات مش بإنك تزوّد backslashes: ملف، أو heredoc مقفول، أو [[String.raw]]. وتتأكد بـ [[od -c]] و [[grep -o '\\']].`,
+          out: R`سكربت بيولّد [[out.js]]: [[SyntaxError: Invalid regular expression flags]]، و [[cat out.js]] بيبيّن [[/^/api/(w+)/]] من غير ولا backslash. بعد [[String.raw]]: [[users]] و ٣ backslashes في الملف.`,
+          desc: R`سكربت Node بيكتب ملف JavaScript تاني فيه regex: [[/^\/api\/(\w+)/]]. الملف الناتج وقع بـ [[SyntaxError: Invalid regular expression flags]].
+1. **العَرَض:** الخطأ في الملف **المتولّد**، والسطر اللي في الخطأ مفيهوش ولا [[\]].
+2. **التضييق:** [[grep -o '\\' out.js | wc -l]] = [[0]]. الـ backslashes ضاعت قبل ما الملف يتكتب.
+3. **السبب:** الكود المتولّد كان جوه template literal، و JavaScript بيقرا [[\/]] كـ [[/]] و [[\w]] كـ [[w]]. فبقى [[/^/api/(w+)/]]: regex [[/^/]] وبعدها [[api]] كـ flags.
+4. **الحل:** [[String.raw$__bt...$__bt]] (بيسيب الـ backslash زي ما هو)، أو تقرا الكود من ملف، أو تكتبه بـ heredoc مقفول.
+5. **التأكيد:** [[grep]] بيعدّ ٣، و [[node out.js]] بيطبع [[users]].
+6. **المنع:** متحطش كود جوه كود جوه أمر. كل طبقة بتشيلها = مكان أقل للغلط.`,
+          example: R`node gen.js && node out.js
+grep -o '\\' out.js | wc -l
+printf '%s\n' "a\\tb" 'a\\tb'
+node -e "console.log('a\\tb')" | od -c
+node -e 'process.stdout.write($__btx\u00a0y$__bt)' | od -c
+node fix1.js && node out.js`,
+          lines: [
+            R`بيشغّل المولّد، وبعدين الملف اللي اتولّد. التاني بيقع بـ [[SyntaxError: Invalid regular expression flags]].`,
+            R`[[grep -o]] بيطبع كل backslash لوحده في سطر، و [[wc -l]] بيعدّهم. [[0]] = ضاعوا كلهم. ([[\\]] جوه single quotes = backslash واحد لـ grep، لأن grep نفسه طبقة.)`,
+            R`نفس النص مرتين: جوه double quotes bash بيحوّل [[\\]] لـ [[\]] فيطبع [[a\tb]]. وجوه single quotes مبيلمسش حاجة فيطبع [[a\\tb]].`,
+            R`bash خلّى [[\\t]] بقت [[\t]]، و JavaScript قرا [[\t]] كـ tab. [[od -c]] بيبيّن الحرف الحقيقي: [[a  \t  b]].`,
+            R`template literal: [[\u00a0]] بقى الحرف نفسه (non-breaking space)، و [[od -c]] بيبيّنه كـ بايتين [[302 240]] (UTF-8).`,
+            R`نفس المولّد بس بـ [[String.raw]]: الملف فيه الـ regex صح، والناتج [[users]].`,
+          ],
+          try: R`اكتب سكربت Node بيكتب ملف فيه [[console.log("a\tb")]] باستخدام template literal عادي، وبعدين بـ [[String.raw]]. شغّل الملفين واعمل [[od -c]] على كل واحد: فين الـ tab الحقيقي وفين الـ [[\t]] المكتوبة؟`,
+          teach: R`## ١. القضية
+
+~~~js gen.js
+const fs = require('fs');
+const code = $__btconst m = "/api/users".match(/^\/api\/(\w+)/);
+console.log(m[1]);
+$__bt;
+fs.writeFileSync('out.js', code);
+~~~
+
+~~~bash
+node gen.js
+cat out.js
+node out.js
+~~~
+
+~~~text Git Bash
+const m = "/api/users".match(/^/api/(w+)/);
+console.log(m[1]);
+.../out.js:1
+const m = "/api/users".match(/^/api/(w+)/);
+                             ^
+
+SyntaxError: Invalid regular expression flags
+~~~
+
+الملف اللي اتكتب مفيهوش ولا backslash. JavaScript قرا [[/^/]] كـ regex كاملة، وبعدها [[api]] على إنها flags (زي [[g]] و [[i]])، و [[a]] و [[p]] مش flags، فالخطأ.
+
+## ٢. القاعدة: كل حد بيقرا النص بيفك الـ escapes بتاعته
+
+النص بيعدّي على كذا «قارئ» قبل ما يوصل. كل قارئ بيشيل backslashes حسب قواعده، ويسلّم الباقي للي بعده:
+
+| الطبقة | بتعمل إيه في [[\]] |
+|---|---|
+| bash، double quotes | بتشيل الـ [[\]] قبل [[$]] و [[$__bt]] و [[" ]] و [[\]] بس. [[\\]] → [[\]]، و [[\s]] بتفضل زي ما هي. |
+| bash، single quotes | ولا حاجة. كل حرف بيوصل زي ما هو. |
+| bash، heredoc مقفول ([[<<'EOF']]) | ولا حاجة. |
+| PowerShell 5.1 → برنامج خارجي | الـ [[\]] بيعدّي، بس علامات [["]] اللي جوه النص **بتتشال**. |
+| string أو template literal في JS | [[\t]] → tab، و [[\n]] → سطر جديد، و [[\u00a0]] → الحرف، وأي حرف تاني ([[\w]] و [[\/]] و [[\d]]) → الحرف من غير الـ [[\]]. |
+| [[new RegExp("...")]] | الـ string اتفك الأول (الطبقة اللي فوق)، والـ regex بيفك اللي فضل. |
+
+## ٣. الطبقة الأولى: bash
+
+~~~bash
+printf '%s\n' "a\\tb" 'a\\tb' "a\sb"
+~~~
+
+~~~text
+a\tb
+a\\tb
+a\sb
+~~~
+
+- [["a\\tb"]]: double quotes حوّلت [[\\]] لـ [[\]].
+- [['a\\tb']]: single quotes سابت الاتنين.
+- [["a\sb"]]: [[\s]] مش من الأربعة اللي double quotes بتفكهم، فعدّت.
+
+ولما الطبقة اللي بعدها JavaScript:
+
+~~~bash
+node -e "console.log('a\\tb')" | od -c
+node -e 'console.log("a\\tb")'
+~~~
+
+~~~text
+0000000   a  \t   b  \n
+a\tb
+~~~
+
+الأول: bash سلّم [[a\tb]]، و JS حوّلها tab. التاني: bash سلّم [[a\\tb]]، و JS حوّلها [[\]] واحدة فطبع [[a\tb]] بالحروف.
+
+## ٤. طبقة JavaScript: [[\u00a0]] بيبقى حرف
+
+~~~bash
+node -e 'process.stdout.write($__btx\u00a0y$__bt)' | od -c
+node -e 'process.stdout.write(String.raw$__btx\u00a0y$__bt)'
+~~~
+
+~~~text
+0000000   x 302 240   y
+x\u00a0y
+~~~
+
+لو بتكتب صفحة توثيق المفروض تعرض النص [[\u00a0]] للقارئ، template literal هيحط الحرف نفسه (مسافة مش باينة)، والقارئ مش هيشوف حاجة. [[String.raw]] بيسيب الـ ٦ حروف زي ما هم. و [[od -c]] هو اللي بيكشف الفرق، لأن المسافة العادية والـ non-breaking space شكلهم واحد على الشاشة.
+
+## ٥. أخطر حالة: مفيش خطأ خالص
+
+~~~js gen-date.js
+const fs = require('fs');
+fs.writeFileSync('check-date.js', $__btconst ok = /^\d{4}-\d{2}$/.test(process.argv[2]);
+console.log(process.argv[2], ok ? "ok" : "bad");
+$__bt);
+~~~
+
+~~~text node gen-date.js && cat check-date.js && node check-date.js 2026-12
+const ok = /^d{4}-d{2}$/.test(process.argv[2]);
+console.log(process.argv[2], ok ? "ok" : "bad");
+2026-12 bad
+~~~
+
+[[\d]] بقت [[d]]، و [[/^d{4}-d{2}$/]] regex سليمة (بتدوّر على [[dddd-dd]])، فمفيش [[SyntaxError]]. التاريخ الصح بيترفض وخلاص. لولا إنك جرّبت قيمة صح كنت هتفتكر الفحص شغال.
+
+## ٦. الحل: شيل طبقات، متزوّدش backslashes
+
+**(أ) [[String.raw]] للكود اللي بتولّده:**
+
+~~~js fix1.js
+const fs = require('fs');
+const code = String.raw$__btconst m = "/api/users".match(/^\/api\/(\w+)/);
+console.log(m[1]);
+$__bt;
+fs.writeFileSync('out.js', code);
+~~~
+
+~~~text node fix1.js && node out.js && grep -o '\\' out.js | wc -l
+users
+3
+~~~
+
+**(ب) الكود في ملف بـ heredoc مقفول:** [[<<'EOF']] (علامات التنصيص حوالين [[EOF]]) معناها bash ميلمسش ولا حرف:
+
+~~~bash
+cat > out2.js <<'EOF'
+const m = "/api/users".match(/^\/api\/(\w+)/);
+console.log("it's", m[1]);
+EOF
+node out2.js
+~~~
+
+~~~text
+it's users
+~~~
+
+**(ج) لو لازم تزوّد backslashes:** عدّ الطبقات. عايز regex [[\.]] (نقطة حرفية) من [[new RegExp]] جوه [[node -e "..."]]:
+
+~~~bash
+node -e "console.log('a.b.c'.replace(new RegExp('\\\\.', 'g'), '-'))"
+node -e "console.log('a.b.c'.replace(new RegExp('\\.', 'g'), '-'))"
+~~~
+
+~~~text
+a-b-c
+-----
+~~~
+
+أربعة: bash بيخليهم اتنين، والـ string بيخليهم واحد، والـ regex بياخد [[\.]]. باتنين بس: bash خلاها واحدة، والـ string شالها، فالـ regex بقت [[.]] = أي حرف، فكل حرف اتبدّل. الطريقة دي شغالة بس سهل تغلط فيها؛ (أ) و (ب) أحسن.
+
+## ٧. فخ: heredoc جوه [[bash -c '...']]
+
+~~~bash wrap.sh
+bash -c 'cat > note.js <<"EOF"
+console.log("it's fine");
+EOF
+node note.js'
+~~~
+
+~~~text
+wrap.sh: line 2: unexpected EOF while looking for matching $__bt"'
+~~~
+
+الـ heredoc نفسه مقفول صح، بس هو جوه single quotes بتاعة [[bash -c]]. الـ [[']] في [[it's]] قفلت الـ single quotes بدري، والباقي اتقرا غلط. يعني طبقة زيادة تانية. الحل: اكتب الملف مباشرة (زي (ب)) من غير [[bash -c]] حواليه.
+
+## ٨. PowerShell: الطبقة بتاكل علامات التنصيص مش الـ backslash
+
+~~~powershell q.ps1
+node -e 'console.log("a\tb")'
+node -e 'console.log("hi")'
+"exit=$LASTEXITCODE"
+~~~
+
+~~~text pwsh -NoProfile -File q.ps1 (PowerShell 7.7)
+a	b
+hi
+exit=0
+~~~
+
+~~~text powershell -NoProfile -File q.ps1 (Windows PowerShell 5.1)
+[eval]:1
+console.log(a\tb)
+            ^^
+Expected unicode escape
+SyntaxError: Invalid or unexpected token
+...
+console.log(hi)
+            ^
+ReferenceError: hi is not defined
+exit=1
+~~~
+
+في 5.1، علامات [["]] اللي جوه النص مبتوصلش لـ node، فـ [["hi"]] بقت [[hi]] (اسم متغير). PowerShell 7.3 وأحدث بيبعتهم صح. الحل في الاتنين: الكود في ملف [[.js]] و [[node file.js]].
+
+## ٩. على لينكس
+
+في [[ubuntu:24.04]] (bash 5.2.21): [[printf]] طلّع نفس الناتج، و [[wrap.sh]] نفس [[unexpected EOF while looking for matching]]. وفي [[node:22-alpine]]: [[gen.js]] نفس [[SyntaxError: Invalid regular expression flags]].`,
+          deep: {
+            why: R`الـ backslash معناه «الحرف اللي بعدي مختلف». كل لغة ليها قايمة مختلفة للحروف دي، وكل لغة بتفك اللي تعرفه وبتسلّم الباقي. فالنص اللي بيعدّي على ٣ لغات بيتفك ٣ مرات، والنتيجة بتعتمد على ترتيبهم.`,
+            how: R`اكتب الطبقات بالترتيب على ورقة: (١) الشيل (bash/PowerShell)، (٢) اللغة اللي بتقرا الأمر، (٣) الـ string اللي بتولّد كود، (٤) الـ regex. لكل واحدة: بتفك إيه؟ وبعدين اشيل اللي تقدر عليه: ملف بدل [[-e]]، heredoc مقفول بدل double quotes، [[String.raw]] بدل template literal عادي، و regex literal [[/.../]] بدل [[new RegExp("...")]]. وفي الآخر اتأكد من الملف الناتج نفسه: [[cat]] و [[od -c]] و [[grep -o '\\' | wc -l]].`,
+            when: R`سكربت بيولّد كود أو HTML أو SQL، و [[node -e]] و [[python -c]] و [[ssh host "..."]] و [[docker exec ... sh -c "..."]]، وأي أمر جوه [[bash -c '...']]، وأي regex في ملف إعدادات JSON (JSON طبقة كمان: [[\\d]] في JSON = [[\d]]).`,
+            mistakes: R`- تزوّد backslashes بالتجربة لحد ما يشتغل، فالسطر يبقى مش مفهوم وينكسر تاني لو طبقة اتغيرت.
+- تتأكد من الأمر اللي كتبته مش من الملف اللي اتولّد.
+- تفتكر إن عدم وجود خطأ = النتيجة صح ([[\d]] → [[d]] مبتطلعش خطأ).
+- تجرّب في PowerShell 7 وتسلّم سكربت هيشتغل على 5.1.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (Node 24.22.1)، و [[pwsh -NoProfile]] (7.7.1) و [[powershell -NoProfile]] (5.1)، وفي Docker: [[ubuntu:24.04]] للـ bash و [[node:22-alpine]] للـ Node. أسماء الملفات والمسارات مخترعة.`,
+          ref: [
+            { t: "Bash manual: Quoting", url: "https://www.gnu.org/software/bash/manual/html_node/Quoting.html" },
+            { t: "Bash manual: Here Documents", url: "https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Here-Documents" },
+            { t: "MDN: String.raw()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/raw" },
+            { t: "MDN: Template literals (escape sequences)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals" },
+            { t: "about_Quoting_Rules (PowerShell)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules" },
+          ],
+          pre: [{ to: "bash/backticks جوه double quotes", why: R`نفس العيلة: double quotes في bash بتغيّر كود JavaScript قبل ما يوصل لـ node` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع الأول، وبعدين شغّل: [[printf '%s|' "x\\y" 'x\\y' "x\y" 'x\y' "x\$y"; echo]]. كام backslash في كل واحدة؟`, done: R`توقّعك طابق الناتج، وعرفت ليه [["x\y"]] فضلت زي ما هي.`, sol: R`~~~bash
+printf '%s|' "x\\y" 'x\\y' "x\y" 'x\y' "x\$y"; echo
+~~~
+
+~~~text
+x\y|x\\y|x\y|x\y|x$y|
+~~~
+
+- [["x\\y"]] → واحدة: double quotes بتفك [[\\]].
+- [['x\\y']] → اتنين: single quotes مبتفكش حاجة.
+- [["x\y"]] → واحدة: [[\y]] مش من الحروف اللي double quotes بتفكها ([[$ $__bt " \]] والسطر الجديد)، فالـ [[\]] فضل.
+- [['x\y']] → واحدة: زي ما هي.
+- [["x\$y"]] → [[x$y]]: [[\$]] اتفكت لـ [[$]]، فمفيش متغير اتقرا.
+- الغلطة الشائعة: تفتكر إن double quotes بتاكل أي [[\]]. هي بتاكلها قبل ٤ حروف بس.` },
+            { lvl: 'تطبيق', t: R`صلّح [[gen-date.js]] اللي في الشرح (بيكتب فحص تاريخ [[/^\d{4}-\d{2}$/]] والتاريخ الصح بيترفض)، وأثبت إن الفحص بقى بيقبل [[2026-12]] ويرفض [[26-1]].`, done: R`[[2026-12 ok]] و [[26-1 bad]]، و [[cat check-date.js]] فيه [[\d]].`, sol: R`~~~js gen-date.js
+const fs = require('fs');
+fs.writeFileSync("check-date.js", String.raw$__btconst ok = /^\d{4}-\d{2}$/.test(process.argv[2]);
+console.log(process.argv[2], ok ? "ok" : "bad");
+$__bt);
+~~~
+
+~~~text node gen-date.js && node check-date.js 2026-12 && node check-date.js 26-1
+2026-12 ok
+26-1 bad
+~~~
+
+- [[String.raw]] قبل الـ template literal بيسيب كل [[\]] زي ما هو، فـ [[\d]] بتوصل للملف.
+- لاحظ إن السطر القديم مكانش بيطلّع خطأ خالص: [[/^d{4}-d{2}$/]] regex سليمة بتدوّر على حرف [[d]]. عشان كده لازم تجرّب **قيمة صح** وقيمة غلط، مش غلط بس.
+- [[String.raw]] بيسيب [[$__{...}]] شغالة، فتقدر تحط قيم جوه الكود المتولّد عادي.` },
+            { lvl: 'تطبيق', t: R`عايز صفحة توثيق [[doc.html]] تعرض للقارئ النص [[\u00a0]] بالحروف جوه [[<code>]]. اكتبها من [[node -e]] مرة بـ template literal عادي ومرة بـ [[String.raw]]، وأثبت الفرق بـ [[od -c]] و [[grep -c]].`, done: R`الأولى فيها [[302 240]] مكان النص، والتانية فيها [[\u00a0]] و [[grep -c u00a0]] = [[1]].`, sol: R`~~~bash
+node -e 'require("fs").writeFileSync("doc.html", $__bt<p>use <code>\u00a0</code></p>\n$__bt)'
+od -c doc.html | head -3
+node -e 'require("fs").writeFileSync("doc.html", String.raw$__bt<p>use <code>\u00a0</code></p>$__bt + "\n")'
+cat doc.html; grep -c 'u00a0' doc.html
+~~~
+
+~~~text
+0000000   <   p   >   u   s   e       <   c   o   d   e   > 302 240   <
+0000020   /   c   o   d   e   >   <   /   p   >  \n
+<p>use <code>\u00a0</code></p>
+1
+~~~
+
+- في الأولى، [[\u00a0]] بقت الحرف U+00A0، و UTF-8 بيكتبه بايتين [[302 240]] (بالـ octal = [[C2 A0]]). المتصفح هيعرض مسافة، والقارئ مش هيشوف حاجة.
+- single quotes حوالين الكود في bash خلّت bash ميلمسش حاجة، فالطبقة الوحيدة هنا JavaScript.
+- في التانية الـ [[\n]] اتكتب بره [[String.raw]] (في string عادي) عشان يبقى سطر جديد حقيقي. [[String.raw]] كان هيكتبه [[\n]] بالحروف.` },
+            { lvl: 'تحدي', t: R`من Git Bash، بسطر [[node -e "..."]] واحد (double quotes)، بدّل كل نقطة في [[a.b.c]] بـ [[-]] باستخدام [[new RegExp]]. عدّ الطبقات واكتب عدد الـ backslashes الصح من أول مرة، وبعدين بيّن إيه اللي بيحصل لو كتبت نص العدد.`, done: R`[[a-b-c]] بالعدد الصح، و [[-----]] بالنص.`, sol: R`~~~bash
+node -e "console.log('a.b.c'.replace(new RegExp('\\\\.', 'g'), '-'))"
+node -e "console.log('a.b.c'.replace(new RegExp('\\.', 'g'), '-'))"
+node -e 'console.log("a.b.c".replace(new RegExp("\\.", "g"), "-"))'
+~~~
+
+~~~text
+a-b-c
+-----
+a-b-c
+~~~
+
+- الطبقات: bash (double quotes) ← string في JS ← regex. الـ regex محتاجة [[\.]]، يعني backslash واحد. الـ string بيقسم على ٢، فلازم يستلم ٢. و bash بيقسم على ٢، فلازم تكتب ٤.
+- بـ ٢ بس: bash سلّم واحد، والـ string شاله ([[\.]] مش escape معروف)، والـ regex استلمت [[.]] = أي حرف، فالخمس حروف اتبدّلوا.
+- السطر التالت: single quotes شالت طبقة bash، فـ ٢ كفاية. وأحسن منهم كلهم: [[/\./g]] (regex literal) في ملف، من غير ولا طبقة زيادة.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > gen.js <<'EOF'
+const fs = require('fs');
+fs.writeFileSync('out.js', $__btconsole.log("/api/users".match(/^\/api\/(\w+)/)[1]);$__bt);
+fs.writeFileSync('out2.js', String.raw$__btconsole.log("/api/users".match(/^\/api\/(\w+)/)[1]);$__bt);
+EOF
+node gen.js
+node out.js 2>&1 | grep -o 'Invalid regular expression flags' | head -1
+node out2.js
+echo "bs=$(grep -o '\\' out2.js | wc -l | tr -d ' ')"
+printf '%s|' "a\\tb" 'a\\tb'; echo`, expect: [R`Invalid regular expression flags`, R`users`, R`bs=3`, R`a\tb|a\\tb|`] },
+          ],
+        },
       ]
     }
 ]);
