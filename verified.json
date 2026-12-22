@@ -2274,6 +2274,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|ln -s في Git Bash عمل نسخة مش link": {
+  "hash": "2b5c4fdccaa3",
+  "date": "2026-12-22",
+  "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
+ },
  "bash|log() والألوان": {
   "hash": "4cb32a95d495",
   "date": "2026-10-29",

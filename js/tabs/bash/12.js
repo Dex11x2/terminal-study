@@ -841,6 +841,230 @@ for i in $(seq 1 30); do tasklist | grep -qi vpnlab || break; sleep 2; done
 & $gb -c 'MSYS_NO_PATHCONV=1 cmd /c echo /FI'
 & $gb -c 'taskkill //PID 99999 //F 2>&1'`, expect: [R`"C:/Program Files/Git/FI" /PID C:/x`, R`Invalid argument/option - 'C:/Program Files/Git/FI'`, R`exit=1`, R`INFO: No tasks are running which match the specified criteria.`, R`exit=0`, R`/FI`, R`ERROR: The process "99999" not found.`] },
           ],
+        },
+        {
+          cmd: "ln -s في Git Bash عمل نسخة مش link",
+          title: "ln -s في Git Bash على ويندوز: من غير إعداد بينسخ الفولدر كله، و winsymlinks:native ممكن يعمل link برامج ويندوز مبتعرفش تفتحه. ls -ld و du و dir بيكشفوا، والـ Junction هو اللي نفع",
+          learn: R`تعرف إن [[ln -s]] في Git Bash (MSYS2) من غير إعداد بيعمل **نسخة** كاملة من الفولدر و [[exit 0]]، وتكشفها بـ [[ls -ld]] ([[drwx]] مش [[lrwx]]) و [[du -sh]] و [[test -L]]. وتعرف إن [[MSYS=winsymlinks:nativestrict]] بيرفض من غير Developer Mode أو أدمن، وإن [[winsymlinks:native]] ممكن يعمل link شكله سليم في bash بس [[node]] بيقول [[EACCES]]. والحل اللي اشتغل لفولدر: [[New-Item -ItemType Junction]] في pwsh.`,
+          out: R`[[ls -ld]] = [[drwxr-xr-x]] و [[du -sh]] = [[2.0M]] و [[not a symlink]]. بعد الـ Junction: [[node readdir: [ 'pkg' ]]] و [[LinkType=Junction]].`,
+          desc: R`عملت [[ln -sf ../site/node_modules node_modules_site]] في Git Bash عشان أداة تشوف فولدر مشروع تاني. الأمر نجح، وبعدين الأداة (Tailwind مثلًا) قرت الملفات اللي جواه كأنها ملفاتك، والفولدر بقى 21MB.
+1. **العَرَض:** مفيش أي error، والمساحة زادت، وأي تعديل في الأصل مبيبانش في «اللينك».
+2. **التضييق:** [[ls -ld]] = [[drwx]] (فولدر) مش [[lrwx]] (link)، و [[du -sh]] = الحجم كله، و [[test -L]] = لأ.
+3. **السبب:** MSYS2 من غير [[winsymlinks]] بيعمل نسخة (ويندوز محتاج صلاحية عشان symlink حقيقي).
+4. **الحل:** فولدر: [[New-Item -ItemType Junction]] في pwsh (من غير أدمن). ملف أو symlink حقيقي: Developer Mode + [[MSYS=winsymlinks:nativestrict]]. أو متعملش link خالص (مسار في الإعدادات).
+5. **التأكيد:** [[cmd /c dir]] = [[<JUNCTION>]]، و [[node]] بيقرا جواه، و [[du]] على الأب مزادش.
+6. **المنع:** بعد أي [[ln -s]] في Git Bash: [[ls -ld]].`,
+          example: R`ln -sf ../site/node_modules node_modules_site
+ls -ld node_modules_site
+du -sh node_modules_site
+test -L node_modules_site && echo "is symlink" || echo "not a symlink"`,
+          lines: [
+            R`بيحاول يعمل link اسمه [[node_modules_site]] بيشاور على [[../site/node_modules]]. [[-f]] بيكتب فوق لو الاسم موجود. في Git Bash بيرجّع [[0]] حتى لو عمل نسخة.`,
+            R`أول حرف بيقول النوع: [[d]] فولدر حقيقي، [[l]] link. هنا [[drwxr-xr-x]]: نسخة.`,
+            R`حجم اللي جواه: [[2.0M]] (حجم الأصل كله). الـ link الحقيقي على لينكس [[0]].`,
+            R`[[test -L]] بيرجّع نجاح لو الاسم symlink. هنا [[not a symlink]].`,
+          ],
+          try: R`في Git Bash: اعمل فولدر فيه ملف 2MB ([[head -c 2000000 /dev/zero > big.bin]])، وجرّب [[ln -s]] عليه، وشوف [[ls -ld]] و [[du -sh]]. وبعدين جرّبه في [[docker run --rm ubuntu:24.04]] وقارن.`,
+          teach: R`## ١. المعمل
+
+~~~bash
+mkdir -p site/node_modules/pkg tool
+head -c 2000000 /dev/zero > site/node_modules/pkg/big.bin
+cd tool
+echo "MSYS=[$MSYS]"
+ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
+ls -ld node_modules_site
+du -sh node_modules_site
+test -L node_modules_site && echo "is symlink" || echo "not a symlink"
+~~~
+
+~~~text Git Bash (MSYS 3.6)
+MSYS=[]
+exit=0
+drwxr-xr-x 1 me 197609 0 Dec 22 23:48 node_modules_site
+2.0M	node_modules_site
+not a symlink
+~~~
+
+ونفس الأوامر في [[ubuntu:24.04]]:
+
+~~~text Linux
+lrwxrwxrwx 1 root root 20 Dec 22 21:49 node_modules_site -> ../site/node_modules
+0	node_modules_site
+is symlink
+~~~
+
+## ٢. ليه؟
+
+symlink حقيقي في ويندوز محتاج صلاحية [[SeCreateSymbolicLinkPrivilege]]: يا أدمن، يا **Developer Mode** متفعّل. MSYS2 (اللي Git Bash مبني عليه) مش عايز [[ln -s]] يقع، فبيعمل **نسخة كاملة** (deepcopy) ويرجّع نجاح. الإعداد ده اسمه [[winsymlinks]] جوه متغير البيئة [[MSYS]] (من وثائق MSYS2):
+
+| [[MSYS=winsymlinks:...]] | بيعمل إيه |
+|---|---|
+| (فاضي) | نسخة. |
+| [[nativestrict]] | symlink ويندوز حقيقي، ولو مفيش صلاحية **يقع**. |
+| [[native]] | يحاول symlink ويندوز، ولو مفيش صلاحية يرجع لحاجة تانية. |
+
+## ٣. التلاتة على جهاز من غير Developer Mode
+
+~~~bash
+MSYS=winsymlinks:nativestrict ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
+MSYS=winsymlinks:native ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
+ls -ld node_modules_site
+~~~
+
+~~~text
+ln: failed to create symbolic link 'node_modules_site': Operation not permitted
+exit=1
+exit=0
+lrwxrwxrwx 1 me 197609 20 Dec 22 23:48 node_modules_site -> ../site/node_modules
+~~~
+
+[[nativestrict]] رفض بصراحة، وده كويس. [[native]] نجح و [[ls]] بيقول [[lrwx]]. بس اسأل ويندوز:
+
+~~~bash
+cmd //c "dir /a" | grep -i node_modules
+cmd //c "fsutil reparsepoint query node_modules_site" | head -1
+node -e 'try{require("fs").readdirSync("node_modules_site")}catch(e){console.log("node:",e.code)}'
+~~~
+
+~~~text
+12/22/2026  11:48 PM    <JUNCTION>     node_modules_site [...]
+Reparse Tag Value : 0xa000001d
+node: EACCES
+~~~
+
+الـ tag [[0xa000001d]] هو نوع link بتاع لينكس-على-ويندوز (WSL)، مش symlink ويندوز ([[0xa000000c]]). أدوات Git Bash بتفهمه، و [[node.exe]] (وأي برنامج ويندوز) مبيقدرش يفتحه. **«[[ls]] قال link» مش دليل إن البرنامج اللي هيستخدمه شايفه.**
+
+## ٤. اللي نفع: Junction
+
+**Junction** نوع link قديم في ويندوز للفولدرات بس، ومش محتاج أدمن:
+
+~~~powershell
+New-Item -ItemType SymbolicLink -Path nm_sym -Target ..\site\node_modules
+New-Item -ItemType Junction -Path nm_junc -Target (Resolve-Path ..\site\node_modules)
+(Get-Item nm_junc).LinkType
+node -e "console.log('node readdir:', require('fs').readdirSync('nm_junc'))"
+~~~
+
+~~~text pwsh 7.7
+New-Item: Administrator privilege required for this operation.
+Junction
+node readdir: [ 'pkg' ]
+~~~
+
+- [[SymbolicLink]] رفض من غير أدمن (نفس سبب MSYS).
+- [[Junction]] اشتغل، و [[node]] قرا اللي جواه.
+- [[Resolve-Path]]: الـ Junction بيتخزّن بمسار كامل، فإدّيله مسار كامل.
+- من Git Bash: [[ls -ld nm_junc]] = [[lrwxrwxrwx ... nm_junc -> /tmp/lab-ln/site/node_modules]] و [[du -sh nm_junc]] = [[29]] بايت (حجم الـ link نفسه).
+
+**مسح Junction:** [[rm nm_junc]] في Git Bash (من غير [[-r]]) شال الـ link بس، والأصل فضل ([[ls site/node_modules/pkg]] = [[big.bin]]). في pwsh [[Remove-Item nm_junc]] من غير [[-Recurse]].
+
+## ٥. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[ln -s]] من غير إعداد | نسخة صامتة. الأداة قرت الملفات كأنها جزء من مشروعك. |
+| [[winsymlinks:native]] | link بيشتغل في bash بس، و [[node]] بيقول [[EACCES]]. أسوأ من الفشل الصريح. |
+| تشغيل الترمنال أدمن | بيحل الصلاحية، بس كل حاجة تانية في الجلسة بقت أدمن عشان link واحد. |
+| [[mklink /J]] في cmd | نفس الـ Junction بالظبط. تمام لو انت في cmd. |
+| إعداد في الأداة نفسها (مسار مباشر) | **غالبًا الأحسن:** مفيش link خالص. لو الأداة بتقبل مسار، اديها [[../site/node_modules]]. |
+
+## ٦. المنع
+
+- بعد أي [[ln -s]] في Git Bash: [[ls -ld]]. لو [[d]]، ده نسخة: امسحها.
+- لو محتاج symlinks حقيقية دايمًا: فعّل Developer Mode، وحط [[export MSYS=winsymlinks:nativestrict]] في [[~/.bashrc]]، فأي فشل يبان.
+- في git: الـ symlinks اللي في الريبو بتطلع ملفات نصية فيها المسار لو [[core.symlinks=false]] (الافتراضي في Git for Windows من غير Developer Mode، من الوثائق).`,
+          deep: {
+            why: R`ويندوز ولينكس الاتنين فيهم symlinks، بس ويندوز بيحميها بصلاحية. MSYS2 بيختار إن [[ln -s]] ميقعش، فبيعمل حاجة تانية (نسخة أو link من نوع تاني) ويرجّع نجاح. والنتيجة: أمر «نجح» وعمل حاجة غير اللي انت فاكره، وده أخطر من أمر وقع.`,
+            how: R`[[ls -ld]] أول حرف ([[d]] ولا [[l]])، و [[du -sh]] (link = تقريبًا صفر)، و [[test -L]]. ولأن [[ls]] ممكن يقول [[l]] لـ link برامج ويندوز مش فاهماه، اسأل ويندوز كمان: [[cmd //c "dir /a"]] (بيكتب [[<SYMLINKD>]] أو [[<JUNCTION>]])، و [[fsutil reparsepoint query]]، والأهم: البرنامج اللي هيستخدمه ([[node -e "fs.readdirSync(...)"]]). ولو محتاج link لفولدر من غير صلاحيات، [[New-Item -ItemType Junction]] بمسار كامل، واختبره بنفس البرنامج.`,
+            when: R`أي [[ln -s]] في Git Bash، وأي سكربت مكتوب للينكس وبيتشغّل على ويندوز، وأي أداة بتمشي على الفولدرات (Tailwind، أو bundler، أو [[du]]، أو backup) وفجأة بقت تشوف ملفات زيادة.`,
+            mistakes: R`- تصدّق [[exit 0]] من [[ln -s]].
+- تصدّق [[ls]] لما قال [[lrwx]] من غير ما تجرّب البرنامج الحقيقي.
+- تمسح «اللينك» بـ [[rm -rf]] وهو Junction (ابدأ بـ [[rm]] من غير [[-r]]: لو فولدر حقيقي هيرفض).
+- تعمل Junction بمسار نسبي.
+- تشغّل كل حاجة أدمن عشان link.`,
+          },
+          sol: R`اتجرّب في Git Bash (MSYS 3.6، من غير Developer Mode): نسخة و [[2.0M]]، و [[nativestrict]] = [[Operation not permitted]]، و [[native]] = link بـ tag [[0xa000001d]] و [[node]] = [[EACCES]]. pwsh 7.7: [[SymbolicLink]] = [[Administrator privilege required for this operation.]]، و [[Junction]] اشتغل و [[node]] قرا [[pkg]]. لينكس في [[ubuntu:24.04]]: [[lrwx]] و [[0]]. جدول [[winsymlinks]] و [[core.symlinks]] من وثائق MSYS2 و Git for Windows. رقم الـ tag [[0xa000000c]] لـ symlink ويندوز من وثائق Microsoft.`,
+          ref: [
+            { t: "MSYS2: Symlinks", url: "https://www.msys2.org/docs/symlinks/" },
+            { t: "Cygwin: Symbolic links (winsymlinks modes)", url: "https://cygwin.com/cygwin-ug-net/using.html#pathnames-symlinks" },
+            { t: "Microsoft: New-Item (SymbolicLink, Junction)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/new-item" },
+            { t: "Microsoft: Reparse point tags", url: "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/c8e77b37-3909-4fe6-a4ea-2b9d423b1ee4" },
+            { t: "Git for Windows: Symbolic Links", url: "https://github.com/git-for-windows/git/wiki/Symbolic-Links" },
+          ],
+          pre: ["bash/ln -s", "bash/Git Bash و سويتشات ويندوز"],
+          practice: [
+            { lvl: 'سريع', t: R`في Git Bash اعمل [[ln -s]] لفولدر فيه ملف 2MB، وقول بتلات أوامر مختلفة إن ده نسخة مش link.`, done: R`[[drwxr-xr-x]]، و [[2.0M]]، و [[not a symlink]].`, sol: R`~~~bash
+mkdir -p site/node_modules/pkg tool
+head -c 2000000 /dev/zero > site/node_modules/pkg/big.bin
+cd tool && ln -sf ../site/node_modules node_modules_site
+ls -ld node_modules_site
+du -sh node_modules_site
+test -L node_modules_site && echo "is symlink" || echo "not a symlink"
+~~~
+
+~~~text Git Bash
+drwxr-xr-x 1 me 197609 0 Dec 22 23:48 node_modules_site
+2.0M	node_modules_site
+not a symlink
+~~~
+
+- [[head -c 2000000 /dev/zero]]: ملف ٢ مليون بايت أصفار، عشان الحجم يبان.
+- تلات أدلة مستقلة: النوع ([[d]])، والحجم (كله)، و [[test -L]]. واحد لوحده ممكن يغشّك (زي ما [[ls]] غشّ مع [[native]]).` },
+            { lvl: 'تطبيق', t: R`جرّب [[MSYS=winsymlinks:native]] و [[MSYS=winsymlinks:nativestrict]]. مين نجح؟ وبعدين اسأل ويندوز و [[node]] عن اللي اتعمل: link بجد ولا لأ؟`, done: R`[[nativestrict]] = [[Operation not permitted]] و [[exit=1]]. [[native]] = [[lrwx]] في bash، و [[0xa000001d]] في [[fsutil]]، و [[node: EACCES]].`, sol: R`~~~bash
+rm -rf node_modules_site
+MSYS=winsymlinks:nativestrict ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
+MSYS=winsymlinks:native ln -sf ../site/node_modules node_modules_site; echo "exit=$?"
+ls -ld node_modules_site
+cmd //c "fsutil reparsepoint query node_modules_site" | head -1
+node -e 'try{require("fs").readdirSync("node_modules_site")}catch(e){console.log("node:",e.code)}'
+~~~
+
+~~~text Git Bash، من غير Developer Mode
+ln: failed to create symbolic link 'node_modules_site': Operation not permitted
+exit=1
+exit=0
+lrwxrwxrwx 1 me 197609 20 Dec 22 23:48 node_modules_site -> ../site/node_modules
+Reparse Tag Value : 0xa000001d
+node: EACCES
+~~~
+
+- [[MSYS=... ln]]: المتغير للأمر ده بس.
+- [[cmd //c]]: الـ [[//]] عشان Git Bash ميحوّلش [[/c]] لمسار [[C:\]].
+- [[0xa000001d]] = link من نوع WSL. ويندوز نفسه مبيعرفش يمشي فيه، فـ [[node.exe]] اترفض.
+- الخلاصة: [[nativestrict]] أصدق، لأنه بيقع بدل ما يعمل حاجة نص نص.` },
+            { lvl: 'تحدي', t: R`اعمل link للفولدر **يشتغل** مع [[node]] من غير أدمن ومن غير Developer Mode. أثبت إن [[node]] شايف اللي جواه، وإن مسح الـ link مش هيمسح الأصل.`, done: R`[[LinkType=Junction]]، و [[node readdir: [ 'pkg' ]]]، و [[rm nm_junc]] سابت [[big.bin]] في الأصل.`, sol: R`~~~powershell
+New-Item -ItemType Junction -Path nm_junc -Target (Resolve-Path ..\site\node_modules) | Out-Null
+(Get-Item nm_junc).LinkType
+node -e "console.log('node readdir:', require('fs').readdirSync('nm_junc'))"
+~~~
+
+~~~text pwsh 7.7
+Junction
+node readdir: [ 'pkg' ]
+~~~
+
+~~~bash
+ls -ld nm_junc
+rm nm_junc; echo "exit=$?"
+ls ../site/node_modules/pkg
+~~~
+
+~~~text Git Bash
+lrwxrwxrwx 1 me 197609 29 Dec 22 23:49 nm_junc -> /tmp/lab-ln/site/node_modules
+exit=0
+big.bin
+~~~
+
+- [[Junction]]: للفولدرات بس، ومش محتاج صلاحية خاصة. لملف واحد مش هينفع.
+- [[(Resolve-Path ...)]]: مسار كامل، لأن الـ Junction بيتخزّن كده.
+- [[| Out-Null]]: يسكّت جدول [[New-Item]].
+- [[rm]] من غير [[-r]]: لو الاسم link بيتشال، ولو فولدر حقيقي هيرفض ([[Is a directory]])، فده أمان. [[rm -rf]] على link لفولدر **من غير** [[/]] في الآخر بيشيل الـ link بس، بس غلطة [[/]] واحدة ممكن تمسح اللي جواه، فمتعوّدش عليه.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`], sh: R`bash`, run: R`mkdir -p site/nm/pkg tool && echo x > site/nm/pkg/a && cd tool && ln -sf ../site/nm link && ls -ld link | cut -c1 && test -L link && echo "is symlink"`, expect: [R`l`, R`is symlink`] },
+            { os: [R`windows`], sh: R`bash`, run: R`mkdir -p site/nm/pkg tool && echo x > site/nm/pkg/a && cd tool && MSYS= ln -sf ../site/nm link; test -L link && echo "is symlink" || echo "not a symlink"; ls -ld link | cut -c1`, expect: [R`not a symlink`, R`d`] },
+          ],
         }
       ]
     }
