@@ -3801,6 +3801,244 @@ wait $job; echo "job exit=$?"
 cat out.txt`, expect: [R`job exit=0`, R`summary saved`] },
           ],
         },
+        {
+          cmd: "الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)",
+          title: "الدرايف C فاضل فيه ٧ جيجا ومحدش فاهم ليه: سكربت بيحسب حجم كل فولدر فرعي بسرعة (EnumerationOptions)، ومبيعدّش الـ junction مرتين، وبيبيّن الملفات اللي على الجذر نفسه، وتنزل طبقة طبقة على الأكبر بس. وفخ @() و op_Addition",
+          learn: R`تعرف مين واخد المساحة قبل ما تمسح أي حاجة: حجم كل فولدر فرعي بسكربت أسرع من [[Get-ChildItem -Recurse]] (حوالي ٦ مرات في القياس)، بـ [[IgnoreInaccessible]] (الفولدرات المقفولة متوقفش السكربت) و [[AttributesToSkip = ReparsePoint]] (الـ junction ميتعدّش مرتين)، وسطر [[(files here)]] للملفات اللي على الجذر (زي [[pagefile.sys]]). وتعرف ليه [[$x = foreach …]] بيقع بـ [[op_Addition]] لما الناتج عنصر واحد، وليه السكربت ده مبيشتغلش في Windows PowerShell 5.1.`,
+          out: R`في الدرايف المعمل: [[Users 88.00]] و [[(files here) 60.00]] و [[Windows 25.00]]، ولما تنزل لـ [[AppData\Local]]: [[uv 40.00]] و [[npm-cache 20.00]] و [[Temp 12.00]]. من غير [[AttributesToSkip]]: [[ali 128.00]] (٤٠ ميجا زيادة من الـ junction). ومن غير [[@()]]: [[Method invocation failed because [System.Management.Automation.PSObject] does not contain a method named 'op_Addition'.]]`,
+          desc: R`الدرايف C شبه مليان. الإغراء: تمسح [[%TEMP%]] كله أو تشغّل أي «منظّف». الصح: تعرف الأول **مين** واخد المساحة.
+1. **الحجم الكلي:** [[Get-PSDrive -PSProvider FileSystem]] (درس «تقرير الديسكات» في السكربتات الجاهزة).
+2. **حجم كل فولدر فرعي** في الجذر، ومعاه سطر للملفات اللي على الجذر نفسه.
+3. **انزل على الأكبر بس:** [[Users]] ← المستخدم ← [[AppData]] ← [[Local]] ← … لحد ما توصل لحاجة ليها اسم مفهوم (كاش أداة، تنزيلات، بقايا فك ضغط).
+4. **فخ ١:** الـ junction (فولدر بيشاور على فولدر تاني) لو اتعدّ، نفس الملفات بتتحسب مرتين.
+5. **فخ ٢:** فولدر فيه فولدر فرعي واحد بس = السكربت وقع بـ [[op_Addition]]. الحل [[@(…)]].
+6. **بعد ما تعرف:** الدرس اللي بعده (تنضيف كل حاجة بأمر صاحبها).`,
+          example: R`$opt = [System.IO.EnumerationOptions]::new()
+$opt.RecurseSubdirectories = $true; $opt.IgnoreInaccessible = $true
+$opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+$rows = @(foreach ($d in Get-ChildItem -LiteralPath $Path -Directory -Force -Attributes !ReparsePoint) { … })
+pwsh -NoProfile -File sizes.ps1 labC
+pwsh -NoProfile -File sizes.ps1 labC\Users\ali\AppData\Local`,
+          lines: [
+            R`إعدادات التعداد في .NET: object واحد بتديه لكل [[EnumerateFiles]].`,
+            R`[[RecurseSubdirectories]]: ادخل كل الفولدرات اللي جوه. [[IgnoreInaccessible]]: فولدر ممنوع عليك (زي [[System Volume Information]]) يتساب بدل ما يرمي خطأ ويوقّف العد.`,
+            R`[[ReparsePoint]] = junctions و symlinks. متدخلهاش، عشان متعدّش فولدر مرتين ولا تلف في دايرة لو link بيشاور على أبوه.`,
+            R`لكل فولدر فرعي (من غير الـ junctions نفسها: [[-Attributes !ReparsePoint]])، احسب مجموعه. [[@(…)]] بيضمن إن الناتج array حتى لو فولدر واحد.`,
+            R`شغّل السكربت على جذر الدرايف المعمل.`,
+            R`انزل على الأكبر: نفس السكربت على فولدر أعمق.`,
+          ],
+          try: R`شغّل السكربت اللي في الشرح على فولدر المستخدم بتاعك ([[$HOME]]) من غير ما تمسح حاجة. أكبر ٣ فولدرات إيه؟ انزل على الأكبر لحد ما توصل لاسم أداة تعرفها.`,
+          teach: R`## ١. المعمل: درايف مخترع
+
+مش هنجرّب على C الحقيقي. فولدر [[labC]] شكله زي درايف، والملفات اتعملت بحجم من غير ما نكتب بيانات:
+
+~~~powershell mklab.ps1
+$root = Join-Path $PWD 'labC'
+if (Test-Path $root) { Remove-Item $root -Recurse -Force }
+function New-Big($path, $mb) { New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null; $f = [IO.File]::Create($path); $f.SetLength($mb * 1MB); $f.Close() }
+New-Big "$root\pagefile.sys" 60
+New-Big "$root\Users\ali\AppData\Local\uv\cache\archive-v0\wheels.bin" 40
+New-Big "$root\Users\ali\AppData\Local\npm-cache\_npx\a1b2\node_modules\pkg.bin" 15
+New-Big "$root\Users\ali\AppData\Local\npm-cache\_cacache\content.bin" 5
+New-Big "$root\Users\ali\AppData\Local\Temp\Rar$__bt$EXa1.234\setup-extracted.bin" 12
+New-Big "$root\Users\ali\Downloads\tool.zip" 8
+New-Big "$root\Users\ali\Downloads\tool\tool.exe.bin" 8
+New-Big "$root\Windows\WinSxS\pkg.bin" 25
+New-Item -ItemType Directory -Force "$root\ProgramData" | Out-Null
+New-Item -ItemType Junction -Path "$root\Users\ali\uv-link" -Target "$root\Users\ali\AppData\Local\uv" | Out-Null
+~~~
+
+- [[[IO.File]::Create(…).SetLength(…)]]: ملف بالحجم ده من غير ما تكتبه بايت بايت (وبيحجز المساحة فعلًا، فخلّي الأرقام صغيرة). بديل [[fsutil file createnew]] محتاج Admin.
+- [[New-Item -ItemType Junction]]: فولدر [[uv-link]] بيشاور على [[uv]]. ده اللي هيكشف فخ العد المزدوج. (مش محتاج Admin، بعكس symlink.)
+- الأسماء زي اللي بتلاقيها على أجهزة حقيقية: كاش [[uv]] و [[npm]] و [[_npx]]، وبقايا فك WinRAR في [[Temp\Rar$EX…]]، وتنزيل [[zip]] جنب نسخته المفكوكة.
+
+## ٢. السكربت
+
+~~~powershell sizes.ps1
+param([string]$Path = '.')
+$opt = [System.IO.EnumerationOptions]::new()
+$opt.RecurseSubdirectories = $true
+$opt.IgnoreInaccessible = $true
+$opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+$rows = @(foreach ($d in Get-ChildItem -LiteralPath $Path -Directory -Force -Attributes !ReparsePoint) {
+  $sum = 0
+  foreach ($f in $d.EnumerateFiles('*', $opt)) { $sum += $f.Length }
+  [pscustomobject]@{ Name = $d.Name; MB = [math]::Round($sum / 1MB, 1) }
+})
+$here = (Get-ChildItem -LiteralPath $Path -File -Force | Measure-Object Length -Sum).Sum
+$rows += [pscustomobject]@{ Name = '(files here)'; MB = [math]::Round($here / 1MB, 1) }
+$rows | Sort-Object MB -Descending | Format-Table -AutoSize
+~~~
+
+- **[[-Force]]:** الفولدرات والملفات المخفية ([[AppData]] و [[pagefile.sys]] مخفيين). من غيرها أكبر حاجتين في الدرايف مش هيظهروا.
+- **[[$d.EnumerateFiles('*', $opt)]]:** بيرجّع الملفات واحد واحد وانت بتجمع، من غير ما يبني objects PowerShell تقيلة لكل ملف زي [[Get-ChildItem]].
+- **[[(files here)]]:** الملفات اللي على الجذر نفسه مش جوه أي فولدر فرعي. على C الحقيقي ده اللي كشف [[pagefile.sys]] (٢٥.٨ جيجا).
+- **[[Sort-Object MB -Descending]]:** الأكبر فوق.
+
+~~~text pwsh -NoProfile -File sizes.ps1 labC
+Name            MB
+----            --
+Users        88.00
+(files here) 60.00
+Windows      25.00
+ProgramData   0.00
+~~~
+
+## ٣. انزل على الأكبر بس
+
+~~~text pwsh -NoProfile -File sizes.ps1 labC\Users\ali\AppData\Local
+Name            MB
+----            --
+uv           40.00
+npm-cache    20.00
+Temp         12.00
+(files here)  0.00
+~~~
+
+بدل ما تفتح كل فولدر، كل مرة خد الأكبر وانزل. في تلات أربع خطوات بتوصل لأسامي ليها معنى: [[uv]] (كاش أداة Python)، و [[npm-cache]] (كاش npm)، و [[Temp]] (فيه [[Rar$EX…]]: بقايا WinRAR لما بتفتح ملف من جوه أرشيف). المرحلة دي **بتعرّف** بس؛ قبل المسح لازم تعرف كل واحدة صاحبها مين وبتتعمل تاني ولا لأ (الدرس الجاي).
+
+## ٤. فخ ١: الـ junction بيتعدّ مرتين
+
+نفس السكربت من غير سطر [[AttributesToSkip]]:
+
+~~~text pwsh -NoProfile -File sizes-nojunc.ps1 labC\Users
+Name             MB
+----             --
+ali          128.00
+(files here)   0.00
+~~~
+
+[[128]] بدل [[88]]: الـ ٤٠ ميجا بتوع [[uv]] اتحسبوا مرتين، مرة من مكانهم ومرة من [[uv-link]]. على جهاز حقيقي فيه junctions كتير (ويندوز نفسه بيعمل junctions زي [[Application Data]] جوه البروفايل)، الأرقام بتبقى أكبر من حجم الدرايف نفسه. و [[Get-ChildItem -Recurse]] مبيدخلش الـ junctions لوحده (طلّع [[88.0 MB]] في 7.7 و 5.1)، بس أبطأ.
+
+## ٥. فخ ٢: [[op_Addition]]
+
+نفس السكربت من غير [[@(…)]] حوالين الـ [[foreach]]، على فولدر فيه فولدر فرعي **واحد** بس:
+
+~~~text pwsh -NoProfile -File sizes-noarr.ps1 labC\Users
+InvalidOperation: …\sizes-noarr.ps1:12
+Line |
+  12 |  $rows += [pscustomobject]@{ Name = '(files here)'; MB = [math]::Round …
+     | Method invocation failed because [System.Management.Automation.PSObject] does not contain a method named
+     | 'op_Addition'.
+~~~
+
+[[$x = foreach {…}]] بيرجّع array لو الناتج أكتر من عنصر، و**العنصر نفسه** لو واحد. و [[+=]] على object مش array = PowerShell بيدوّر على عملية جمع للـ object ده ([[op_Addition]]) ومش بيلاقيها. على الجذر (٤ فولدرات) شغال، وعلى [[Users]] (فولدر واحد) بيقع. [[@(…)]] بيخلّي الناتج array دايمًا.
+
+## ٦. في Windows PowerShell 5.1؟
+
+~~~text powershell -NoProfile -File sizes.ps1 labC
+Unable to find type [System.IO.EnumerationOptions].
+At …\sizes.ps1:2 char:8
++ $opt = [System.IO.EnumerationOptions]::new()
+~~~
+
+[[EnumerationOptions]] موجود في .NET الحديث (اللي تحت [[pwsh]] 7) ومش موجود في .NET Framework (اللي تحت 5.1). في 5.1 استخدم [[Get-ChildItem -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum]] (أبطأ)، أو شغّل السكربت بـ [[pwsh]].
+
+## ٧. أسرع بكام؟
+
+~~~text pwsh -NoProfile -File speed.ps1 (على فولدر فيه 1992 ملف، مرتين)
+files: 1992  gci: 419 ms  enumerate: 76 ms  same total: True
+files: 1992  gci: 312 ms  enumerate: 51 ms  same total: True
+~~~
+
+نفس المجموع بالظبط، وأسرع حوالي ٦ مرات. على درايف فيه مليون ملف الفرق بين دقيقة وست دقايق.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تمسح [[%TEMP%]] أو [[AppData]] بالجملة | فيه ملفات برامج شغالة دلوقتي، وإعدادات وبيانات مش كاش. |
+| «Storage Sense» أو منظّف من غير ما تعرف السبب | بيمسح اللي هو عارفه بس، والمشكلة ممكن تكون في حاجة مش في قايمته (كاش أداة برمجة، موديل AI، بقايا فك). وهترجع تتملا ومش عارف ليه. |
+| [[Get-ChildItem -Recurse]] على الدرايف كله في أمر واحد | بطيء جدًا، وبيطبع أخطاء الفولدرات الممنوعة، ومبيقولكش «فين». فولدر فولدر أسرع وأوضح. |`,
+          deep: {
+            why: R`الدرايف المليان نادرًا ما يكون حاجة واحدة. لو مسحت أول حاجة كبيرة شفتها، ممكن تمسح حاجة مهمة وتسيب السبب الحقيقي. والقياس فولدر بفولدر بيخليك تشوف الحجم وتسأل «ده بتاع مين؟» قبل أي قرار. والأرقام لازم تكون صح: عدّ مزدوج من junction ممكن يوديك لفولدر صغير.`,
+            how: R`(١) [[Get-PSDrive]] للحجم الكلي والفاضي. (٢) [[sizes.ps1]] على الجذر بـ [[-Force]]. (٣) خد الأكبر وكرر لحد ما توصل لاسم مفهوم. (٤) لكل مرشّح: صاحبه مين، وتاريخه ([[Get-Item … | Select Name, LastWriteTime]])، والبرنامج شغال ولا لأ ([[Get-Process]]). (٥) سجّل الأرقام عشان تقيس الفرق بعد التنضيف ([[$before = (Get-PSDrive C).Free]]). الترتيب ده مهم لأنه بيمنعك تمسح على التخمين: كل خطوة بتضيّق المكان اللي بتدوّر فيه، ومفيش حاجة بتتمسح قبل ما تعرف هي إيه وبتتعمل تاني لوحدها ولا لأ، وبعدين تقيس الفرق بالأرقام مش بالإحساس.`,
+            when: R`«الدرايف قرّب يخلص»، وجهاز شغال عليه أدوات برمجة كتير (كل واحدة ليها كاش)، وقبل ما تنقل حاجات لدرايف تاني، وسيرفر ويندوز اللوجات بتاعته بتكبر.`,
+            mistakes: R`- تنسى [[-Force]] فـ [[AppData]] و [[pagefile.sys]] ميظهروش.
+- تعدّ الـ junctions فالأرقام تطلع أكبر من الحقيقة.
+- [[$x = foreach]] من غير [[@()]] وتجرّب على فولدر فيه فولدرات كتير بس، فالغلطة متظهرش غير عند حد تاني.
+- تمسح وانت لسه في مرحلة القياس.`,
+          },
+          sol: R`اتجرّب في [[pwsh -NoProfile]] 7.7 و [[powershell -NoProfile]] 5.1 على ويندوز، على فولدر معمل [[labC]] جوه scratchpad بملفات مخترعة بـ [[SetLength]] (بالميجا مش بالجيجا) و junction. أرقام الجهاز الحقيقي ([[pagefile.sys]] ٢٥.٨ جيجا) من الحالة الأصلية. قياس السرعة على [[C:\Program Files\nodejs]] (قراية بس).`,
+          ref: [
+            { t: "System.IO.EnumerationOptions", url: "https://learn.microsoft.com/en-us/dotnet/api/system.io.enumerationoptions" },
+            { t: "DirectoryInfo.EnumerateFiles", url: "https://learn.microsoft.com/en-us/dotnet/api/system.io.directoryinfo.enumeratefiles" },
+            { t: "about_Arrays (@() array subexpression)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_arrays" },
+            { t: "New-Item (-ItemType Junction)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/new-item" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع قبل ما تشغّل: [[$x = foreach ($i in 1) { $i }; $x.GetType().Name; $y = @(foreach ($i in 1) { $i }); $y.GetType().Name; $x += 5; $x]].`, done: R`[[Int32]] ثم [[Object[]]]، و [[$x += 5]] طلّع [[6]] مش قايمة.`, sol: R`~~~powershell
+$x = foreach ($i in 1) { $i }; $x.GetType().Name
+$y = @(foreach ($i in 1) { $i }); $y.GetType().Name
+$x += 5; $x
+~~~
+
+~~~text
+Int32
+Object[]
+6
+~~~
+
+- عنصر واحد = العنصر نفسه ([[Int32]])، مش array.
+- [[@(…)]] = array دايمًا ([[Object[]]]).
+- المفاجأة: [[$x += 5]] **مقعش** هنا، لأن [[Int32]] ليه جمع: [[1 + 5 = 6]]. يعني نفس الغلطة مع أرقام بتدي نتيجة غلط في صمت، ومع objects بتقع بـ [[op_Addition]]. الاتنين نفس الحل: [[@()]].` },
+            { lvl: 'تطبيق', t: R`عدّل [[sizes.ps1]] يطبع كمان عدد الملفات في كل فولدر، وأقدم وأحدث تاريخ تعديل فيه. شغّله على [[labC\Users\ali\AppData\Local]].`, done: R`كل سطر فيه [[MB]] و [[Files]] و [[Newest]]، و [[uv]] فوق.`, sol: R`~~~powershell sizes2.ps1
+param([string]$Path = '.')
+$opt = [System.IO.EnumerationOptions]::new()
+$opt.RecurseSubdirectories = $true; $opt.IgnoreInaccessible = $true
+$opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+$rows = @(foreach ($d in Get-ChildItem -LiteralPath $Path -Directory -Force -Attributes !ReparsePoint) {
+  $sum = 0; $n = 0; $newest = [datetime]::MinValue
+  foreach ($f in $d.EnumerateFiles('*', $opt)) {
+    $sum += $f.Length; $n++
+    if ($f.LastWriteTime -gt $newest) { $newest = $f.LastWriteTime }
+  }
+  [pscustomobject]@{ Name = $d.Name; MB = [math]::Round($sum / 1MB, 1); Files = $n; Newest = if ($n) { $newest.ToString('yyyy-MM-dd') } else { '-' } }
+})
+$rows | Sort-Object MB -Descending | Format-Table -AutoSize
+~~~
+
+~~~text pwsh -NoProfile -File sizes2.ps1 labC\Users\ali\AppData\Local
+Name         MB Files Newest
+----         -- ----- ------
+uv        40.00     1 2026-12-23
+npm-cache 20.00     2 2026-12-23
+Temp      12.00     1 2026-12-23
+~~~
+
+- عدد الملفات بيفرّق بين «ملف واحد ضخم» (موديل، ISO) و «ملايين ملفات صغيرة» (كاش، [[node_modules]]): الاتنين بيتمسحوا بطرق مختلفة.
+- أحدث تاريخ بيقولك الحاجة دي لسه بتتستخدم ولا متسابة من شهور. في المعمل كله النهارده لأن الملفات لسه معمولة.
+- [[if ($n) {…} else {'-'}]]: فولدر فاضي ميطبعش [[0001-01-01]].` },
+            { lvl: 'تحدي', t: R`اكتب [[drill.ps1 PATH DEPTH]]: بيبدأ من [[PATH]] وبينزل لوحده في أكبر فولدر [[DEPTH]] مرات، ويطبع المسار والحجم في كل خطوة. جرّبه على [[labC]] بعمق ٤.`, done: R`طبع السلسلة [[Users]] ← [[ali]] ← [[AppData]] ← [[Local]] بأحجامها.`, sol: R`~~~powershell drill.ps1
+param([string]$Path = '.', [int]$Depth = 3)
+$opt = [System.IO.EnumerationOptions]::new()
+$opt.RecurseSubdirectories = $true; $opt.IgnoreInaccessible = $true
+$opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+$cur = Get-Item -LiteralPath $Path -Force
+for ($i = 1; $i -le $Depth; $i++) {
+  $best = @(foreach ($d in $cur.GetDirectories('*', [System.IO.EnumerationOptions]@{ AttributesToSkip = 'ReparsePoint' })) {
+    $s = 0; foreach ($f in $d.EnumerateFiles('*', $opt)) { $s += $f.Length }
+    [pscustomobject]@{ Dir = $d; MB = [math]::Round($s / 1MB, 1) }
+  }) | Sort-Object MB -Descending | Select-Object -First 1
+  if (-not $best) { break }
+  "{0}{1}  {2} MB" -f ('  ' * ($i - 1)), $best.Dir.Name, $best.MB
+  $cur = $best.Dir
+}
+~~~
+
+~~~text pwsh -NoProfile -File drill.ps1 labC 4
+Users  88 MB
+  ali  88 MB
+    AppData  72 MB
+      Local  72 MB
+~~~
+
+- [[GetDirectories(…, @{ AttributesToSkip = 'ReparsePoint' })]]: الفولدرات الفرعية من غير الـ junctions، فـ [[uv-link]] متتختارش.
+- [[[System.IO.EnumerationOptions]@{…}]]: PowerShell بيعمل الـ object من hashtable بالخصايص.
+- [[if (-not $best) { break }]]: لو وصلت لفولدر مفيهوش فولدرات، اقف.
+- [[Downloads]] (١٦) أصغر من [[AppData]] (٧٢)، فالسكربت نزل في [[AppData]]. خطوة واحدة كمان كانت هتجيب [[uv]].` },
+          ],
+        },
       ],
     }
 ]);

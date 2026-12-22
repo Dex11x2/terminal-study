@@ -15479,6 +15479,11 @@
   "date": "2026-12-22",
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: \"$f:\" section + drill: pwsh-7.7 + powershell-5.1 (rest as before)"
  },
+ "ps|الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)": {
+  "hash": "7a5ce6142e23",
+  "date": "2026-12-22",
+  "on": "Windows pwsh 7.7 + powershell 5.1 (scratchpad lab labC)"
+ },
  "ps|تجربة أدمن بتغيّر الشبكة": {
   "hash": "144b0ca4ea1c",
   "date": "2026-11-03",
