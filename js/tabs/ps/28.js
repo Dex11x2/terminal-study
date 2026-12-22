@@ -1989,6 +1989,362 @@ $ev = Wait-Event -SourceIdentifier t.c -Timeout 5
 "got=$($ev.SourceEventArgs.Name)"`, expect: [R`flag=False`, R`got=a.json`] },
           ],
         },
+        {
+          cmd: "Test summary not detected",
+          title: "«Test summary not detected» والاختبارات سليمة: برنامج مش موجود وخطأ null في سطر بعيد",
+          learn: R`تقرا رسالة [[null-valued expression]] وترجع للسطر اللي فشل قبلها بجد، وتلاقي البرنامج بـ [[Test-Path]] على لستة مسارات، وتخلّي الفشل يقول السبب، وتطلّع ناتج Chrome أو Edge الـ headless بـ redirect لأن [[&]] مرجّعش حاجة.`,
+          out: R`السكربت القديم: [[Exception calling "Start"]] وبعده [[You cannot call a method on a null-valued expression.]] وبعده [[Test summary not detected]]. والجديد: [[Browser: msedge.exe]] و [[Tests: 3 / 3 passed.]]، ولو مفيش متصفح: لستة المسارات اللي اتجربت و [[exit 1]].`,
+          desc: R`سكربت [[run_tests.ps1]] بيفتح صفحة اختبارات في متصفح headless ويقرا سطر [[TEST_SUMMARY]] من الـ console. على جهاز جديد قال [[Test summary not detected]] والاختبارات نفسها سليمة. السبب: مسار المتصفح مكتوب ثابت والمتصفح ده مش متسطّب، فـ [[Process.Start]] رمى خطأ، والسكربت **كمّل**، و [[$proc]] فضل فاضي، والخطأ اللي باين هو [[null-valued expression]] في سطر بعدها، وآخر سطر بيلوم الاختبارات.
+
+الحل: لستة مسارات مرشّحة وأول واحد موجود ([[Test-Path]])، ولو مفيش: رسالة فيها المسارات اللي اتجربت و [[exit 1]]. و [[$ErrorActionPreference = 'Stop']] عشان أي خطأ يوقف السكربت في مكانه.`,
+          pre: ["ps/Test-Path", "ps/try / catch", "ps/Start-Process"],
+          example: R`# Windows (PowerShell):
+$candidates = "$env:ProgramFiles\Lab\LabBrowser\Application\labbrowser.exe", "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+$candidates | ForEach-Object { '{0,-6} {1}' -f (Test-Path $_), $_ }
+$browser = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+Start-Process $browser -ArgumentList '--headless=new', "--user-data-dir=$__bt"$PWD\prof$__bt"", '--enable-logging=stderr', '--v=0', '--dump-dom', "$__bt"$PWD\tests.html$__bt"" -Wait -NoNewWindow -RedirectStandardError err.txt -RedirectStandardOutput dom.txt
+Select-String -Path err.txt -Pattern 'TEST_SUMMARY: (.+?)"' | ForEach-Object { $_.Matches[0].Groups[1].Value }`,
+          lines: [
+            R`لستة المسارات المحتملة بالترتيب اللي تفضّله. [[$env:ProgramFiles]] بدل [[C:\Program Files]] عشان ويندوز ممكن يكون على درايف تاني. و [[$__{env:ProgramFiles(x86)}]] بين أقواس معقوفة لأن الاسم فيه [[(]] و [[)]]، ومن غيرها PowerShell بيقرا [[$env:ProgramFiles]] وبعدها [[(x86)]] كلام.`,
+            R`اطبع كل مسار وجنبه موجود ولا لأ. ده الفحص اللي كان هيوفّر ساعة: أول سطر [[False]] هو المسار اللي السكربت القديم كان مكتوب فيه.`,
+            R`أول مسار موجود. [[Where-Object]] بيسيب الموجودين بس، و [[Select-Object -First 1]] أولهم. لو مفيش ولا واحد [[$browser]] بيبقى [[$null]]، وده اللي السكربت الكامل بيفحصه.`,
+            R`شغّل المتصفح headless واستنى يخلص ([[-Wait]])، والـ stderr في ملف والـ stdout (الـ DOM بعد الـ scripts) في ملف. [[--user-data-dir]] فولدر بروفايل للتجربة بس، عشان ميلمسش بروفايل المتصفح بتاعك. و [[--enable-logging=stderr --v=0]] بيخلي [[console.log]] بتاع الصفحة يطلع في الـ stderr.`,
+            R`دوّر في الـ stderr على [[TEST_SUMMARY:]] وخد اللي بعدها لحد علامة التنصيص (السطر شكله [[...CONSOLE:6] "TEST_SUMMARY: 3 / 3 passed.", source: ...]]). طبع [[3 / 3 passed.]].`,
+          ],
+          try: R`اعمل [[tests.html]] من الشرح، وشغّل [[run_tests_old.ps1]] (المسار الغلط) في 7 و 5.1 واقرا أول خطأ مش آخر واحد. وبعدين المثال. وبعدين غيّر لستة المسارات لمسارات مش موجودة كلها واتأكد إن الرسالة بتقول جرّبت إيه.`,
+          teach: R`## العَرَض
+
+مشروع ويب فيه صفحة اختبارات: [[tests.html]] بتشغّل الاختبارات وتكتب في الـ console سطر زي [[TEST_SUMMARY: 3 / 3 passed.]]. وسكربت [[run_tests.ps1]] بيفتحها في متصفح headless ويقرا السطر ده. على جهاز زميل جديد:
+
+~~~text
+Test summary not detected
+~~~
+
+والاختبارات نفسها سليمة (في المتصفح العادي كلها خضرا). يعني المشكلة في السكربت أو في الجهاز، مش في الكود.
+
+~~~html tests.html
+<!doctype html><meta charset="utf-8"><title>lab tests</title>
+<script>
+const tests = [ ['add', 1 + 1 === 2], ['upper', 'ab'.toUpperCase() === 'AB'], ['slice', [1,2,3].slice(1).length === 2] ];
+const passed = tests.filter(t => t[1]).length;
+document.title = 'done';
+console.log($__btTEST_SUMMARY: $__{passed} / $__{tests.length} passed.$__bt);
+</script>
+~~~
+
+~~~powershell run_tests_old.ps1
+$browser = 'C:\Program Files (x86)\Lab\LabBrowser\Application\labbrowser.exe'
+$page = Join-Path $PSScriptRoot 'tests.html'
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $browser
+$psi.Arguments = "--headless=new --enable-logging=stderr --v=0 --dump-dom $__bt"$page$__bt""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardError = $true
+$proc = [Diagnostics.Process]::Start($psi)
+$summary = $null
+while (($line = $proc.StandardError.ReadLine()) -ne $null) {
+    if ($line -match 'TEST_SUMMARY: (.+)') { $summary = $Matches[1] }
+}
+if (-not $summary) { Write-Host 'Test summary not detected'; exit 1 }
+"Tests: $summary"
+~~~
+
+---
+
+## ١. اقرا الأخطاء من **فوق**
+
+السكربت كاملًا طلّع ٣ حاجات، والزميل شاف الأخيرة بس:
+
+~~~text الناتج (PowerShell 7.7، المسارات اتقصّرت)
+MethodInvocationException: ...\run_tests_old.ps1:8
+Line |
+   8 |  $proc = [Diagnostics.Process]::Start($psi)
+     | Exception calling "Start" with "1" argument(s): "An error occurred trying to start process 'C:\Program Files
+     | (x86)\Lab\LabBrowser\Application\labbrowser.exe' with working directory '...\tsum'. The system cannot find the file
+     | specified."
+
+InvalidOperation: ...\run_tests_old.ps1:10
+Line |
+  10 |  while (($line = $proc.StandardError.ReadLine()) -ne $null) {
+     | You cannot call a method on a null-valued expression.
+
+Test summary not detected
+~~~
+
+~~~text الناتج (Windows PowerShell 5.1)
+Exception calling "Start" with "1" argument(s): "The system cannot find the file specified"
+    + FullyQualifiedErrorId : Win32Exception
+You cannot call a method on a null-valued expression.
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+Test summary not detected
+~~~
+
+الترتيب الحقيقي:
+
+١. السطر ٨: [[Process.Start]] **رمى خطأ** (الملف مش موجود). مش رجّع [[$null]]: رمى exception.
+٢. الخطأ ده في PowerShell **بيوقف السطر بس، مش السكربت** (statement-terminating). فالسكربت كمّل للسطر اللي بعده، و [[$proc]] متعيّنش أصلًا فهو [[$null]].
+٣. السطر ١٠: [[$proc.StandardError]] على [[$null]] = [[You cannot call a method on a null-valued expression.]] وده كمان وقف السطر بس، فالـ [[while]] اتلغت و [[$summary]] فضل فاضي.
+٤. آخر سطر لام الاختبارات.
+
+القاعدة: **أول خطأ هو السبب، والباقي نتايج**. و [[null-valued expression]] معناها دايمًا «متغير فاضي اتستخدم»، فالسؤال: مين كان المفروض يملاه، وليه ممَلاهوش؟
+
+---
+
+## ٢. البرنامج موجود؟
+
+~~~powershell
+$candidates = "$env:ProgramFiles\Lab\LabBrowser\Application\labbrowser.exe", "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+$candidates | ForEach-Object { '{0,-6} {1}' -f (Test-Path $_), $_ }
+~~~
+
+~~~text الناتج (الجهاز ده)
+False  C:\Program Files\Lab\LabBrowser\Application\labbrowser.exe
+True   C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+True   C:\Program Files\Google\Chrome\Application\chrome.exe
+~~~
+
+في الحالة الأصلية المتصفح اللي في المسار الثابت مكانش متسطّب، ومتصفح تاني موجود. و [[$__{env:ProgramFiles(x86)}]]: اسم متغير البيئة فيه أقواس، فلازم [[$__{ }]] حوالين الاسم كله.
+
+---
+
+## ٣. فخ تاني: [[&]] مرجّعش أي ناتج
+
+أول فكرة: نشغّل المتصفح بـ [[&]] ونمسك الناتج:
+
+~~~powershell
+$out = & $chrome --headless=new --user-data-dir="$prof" --enable-logging=stderr --v=0 --dump-dom "$page" 2>&1
+"lines via & : $(@($out).Count)"
+~~~
+
+~~~text الناتج (7.7، Chrome)
+lines via & : 0
+~~~
+
+صفر سطور، ولا حتى الـ DOM. [[chrome.exe]] و [[msedge.exe]] برامج واجهة (GUI)، و [[&]] رجع فورًا من غير ما يستناهم (في تمرين «قارن وقيس» تحت الوقت طلع [[0.00]] ثانية). اللي اشتغل فعلًا: إنك تشغّله وتربط الـ stderr بنفسك، إما بـ [[Start-Process -RedirectStandardError]] لملف (المثال فوق)، أو بـ [[ProcessStartInfo]] و [[RedirectStandardError]] وتقرا سطر سطر (السكربت الكامل تحت). الاتنين طلّعوا [[3 / 3 passed.]] من Chrome ومن Edge.
+
+والسطر الحقيقي في الـ stderr شكله كده (فيه رقم العملية والوقت ومستوى اللوج):
+
+~~~text
+[31396:5100:1222/210342.168:INFO:CONSOLE:6] "TEST_SUMMARY: 3 / 3 passed.", source: file:///.../tests.html (6)
+~~~
+
+فالـ regex [['TEST_SUMMARY: (.+?)"']] بياخد لحد علامة التنصيص بس، مش باقي السطر.
+
+---
+
+## ٤. السكربت بعد التصليح
+
+~~~powershell run_tests.ps1
+$ErrorActionPreference = 'Stop'
+$candidates = @(
+    "$env:ProgramFiles\Lab\LabBrowser\Application\labbrowser.exe"
+    "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+)
+$browser = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $browser) {
+    Write-Host 'No browser found. Tried:'
+    $candidates | ForEach-Object { Write-Host "  $_" }
+    exit 1
+}
+Write-Host "Browser: $(Split-Path $browser -Leaf)"
+$page = Join-Path $PSScriptRoot 'tests.html'
+$prof = Join-Path ([IO.Path]::GetTempPath()) ('tsum_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $browser
+$psi.Arguments = "--headless=new --user-data-dir=$__bt"$prof$__bt" --enable-logging=stderr --v=0 --dump-dom $__bt"$page$__bt""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardError = $true
+$psi.RedirectStandardOutput = $true
+$proc = [Diagnostics.Process]::Start($psi)
+$outTask = $proc.StandardOutput.ReadToEndAsync()
+$summary = $null
+while ($null -ne ($line = $proc.StandardError.ReadLine())) {
+    if ($line -match 'TEST_SUMMARY: (.+?)"') { $summary = $Matches[1] }
+}
+$proc.WaitForExit()
+Remove-Item $prof -Recurse -Force -ErrorAction SilentlyContinue
+if (-not $summary) { Write-Host 'Test summary not detected'; exit 1 }
+"Tests: $summary"
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[$ErrorActionPreference = 'Stop']] | أي خطأ يوقف السكربت **في مكانه**. لو [[Start]] فشل لأي سبب تاني، الرسالة هتبقى عن [[Start]] مش عن [[null]] بعد سطرين (اتجرّب: [[this line never runs]] متطبعتش وكود الخروج 1) |
+| لستة [[$candidates]] | مفيش جهازين زي بعض. ومحطوطة بترتيب التفضيل |
+| [[exit 1]] ورسالة بالمسارات | اللي بيقرا يعرف فورًا إيه اللي ناقص ويسطّب إيه |
+| [[--user-data-dir]] في فولدر مؤقت | المتصفح الـ headless ميلمسش بروفايلك، ومش بيتخانق مع نافذة مفتوحة |
+| [[ReadToEndAsync()]] للـ stdout | لو قريت الـ stderr بس والـ stdout اتملى (الـ DOM ممكن يكون كبير)، البرنامج يستنى حد يقرا والسكربت يستنى الـ stderr يخلص: الاتنين واقفين (deadlock). القراية في الخلفية بتمنع ده |
+| [[$null -ne (...)]] | المقارنة بـ [[$null]] على الشمال هي الشكل اللي PSScriptAnalyzer بيطلبه |
+
+~~~text الناتج (7.7 و 5.1)
+Browser: msedge.exe
+Tests: 3 / 3 passed.
+~~~
+
+~~~text ولو مفيش ولا مسار موجود (لستة كلها مسارات وهمية)
+No browser found. Tried:
+  C:\Program Files\Lab\LabBrowser\Application\labbrowser.exe
+  C:\Program Files\Lab\Other\other.exe
+~~~
+
+وكود الخروج 1، فأي CI أو سكربت بينادي عليه يعرف إنه فشل.
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تغيّر المسار الثابت للمتصفح اللي عندك | هيقع على الجهاز اللي بعده |
+| [[try { } catch { }]] حوالين [[Start]] بس | صح، بس لازم يبقى فيه [[exit 1]] ورسالة، وإلا نفس الحكاية. و [[Stop]] بيغطي كل السطور مرة واحدة |
+| [[&]] ومسك الناتج | رجّع صفر سطور (فوق) |
+
+---
+
+## ٥. إزاي تتأكد وإزاي تمنعها
+
+- التأكيد: على الجهاز اللي فشل: [[Browser: ...]] و [[Tests: 3 / 3 passed.]]. ولستة وهمية: الرسالة و [[exit 1]].
+- المنع: أي سكربت بيشغّل برنامج خارجي يتأكد إنه موجود **قبل** ما يشغّله ([[Test-Path]] أو [[Get-Command -ErrorAction SilentlyContinue]] لو في الـ PATH)، ويقول إيه اللي ناقص. و [[$ErrorActionPreference = 'Stop']] في أول أي سكربت مش تفاعلي.
+
+---
+
+## الخلاصة
+
+| شفت | معناه |
+|---|---|
+| [[You cannot call a method on a null-valued expression.]] | متغير فاضي. دوّر **فوق** على السطر اللي كان المفروض يملاه |
+| [[Exception calling "Start"... cannot find the file]] | البرنامج مش في المسار ده |
+| السكربت كمّل بعد خطأ | أخطاء الـ methods بتوقف السطر بس. [[$ErrorActionPreference = 'Stop']] |
+| [[&]] على Chrome/Edge مرجّعش حاجة | [[Start-Process -RedirectStandardError]] أو [[ProcessStartInfo]] |`,
+          deep: {
+            why: R`رسالة الخطأ الأخيرة بتلوم الحاجة الغلط (الاختبارات)، والرسالة اللي قبلها بتلوم [[null]]. لو مقريتش من فوق هتصلّح في المكان الغلط. وده بيتكرر في أي سكربت بيشغّل برنامج خارجي على أجهزة ناس تانية.`,
+            how: R`في PowerShell فيه نوعين أخطاء: non-terminating (الأمر بيكمّل، زي [[Get-ChildItem]] على ملف مش موجود من لستة)، و statement-terminating (السطر نفسه بيتلغي والسكربت بيكمّل للسطر اللي بعده). Exception من method في .NET من النوع التاني. [[$ErrorActionPreference = 'Stop']] بيحوّل الاتنين لـ terminating، فالسكربت بيقف (أو [[catch]] بيمسكه). ولما تعمل [[RedirectStandardError]] و [[RedirectStandardOutput]] الاتنين، كل واحد ليه buffer محدود، فلازم تقراهم مع بعض (واحد في الخلفية) عشان البرنامج ميقفش مستني.`,
+            when: R`سكربت اختبارات أو build بيشغّل متصفح أو [[node]] أو [[git]] أو [[ffmpeg]] من مسار. وأي سكربت هيتشغّل على جهاز غير جهازك أو في CI. وأي مرة تشوف [[null-valued expression]].`,
+            mistakes: R`مسار ثابت لبرنامج. وتقرا آخر خطأ بس. وتفتكر إن [[Process.Start]] بيرجّع [[$null]] لما يفشل (هو بيرمي). ورسالة فشل بتقول النتيجة («summary not detected») مش السبب. ومتصفح headless من غير [[--user-data-dir]] فبيتخانق مع بروفايلك. وتقرا الـ stderr بس وانت عامل redirect للـ stdout كمان.`,
+          },
+          sol: R`[[run_tests_old.ps1]] في 7.7: [[Exception calling "Start" with "1" argument(s): "An error occurred trying to start process '...labbrowser.exe' with working directory '...'. The system cannot find the file specified."]] وبعده [[You cannot call a method on a null-valued expression.]] وبعده [[Test summary not detected]]. وفي 5.1: [["The system cannot find the file specified"]] و [[Win32Exception]] ونفس الباقي. والمثال: [[False]] للمسار الوهمي و [[True]] لـ Edge و Chrome، و [[3 / 3 passed.]]. و [[&]] على Chrome: [[lines via & : 0]]. و [[run_tests.ps1]]: [[Browser: msedge.exe]] و [[Tests: 3 / 3 passed.]] في 7.7 و 5.1، ومع Chrome بس [[Browser: chrome.exe]] ونفس النتيجة.
+
+اتجرّب على ويندوز 11 (Edge و Chrome متسطّبين) بفولدر بروفايل مؤقت، ومفيش عمليات متصفح فضلت بعد التجربة.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: رتّب الرسايل دي من السبب للنتيجة، وقول أنهي واحدة كانت لازم توقف السكربت: [[Test summary not detected]]، و [[You cannot call a method on a null-valued expression.]]، و [[Exception calling "Start" ... cannot find the file specified]].`, done: R`الترتيب: Start ثم null ثم summary، والأولى هي اللي لازم توقف، والسطر اللي يوقفها [[$ErrorActionPreference = 'Stop']].`, sol: R`١. [[Exception calling "Start" ... cannot find the file specified]]: **السبب**. المتصفح مش في المسار.
+٢. [[You cannot call a method on a null-valued expression.]]: نتيجة. [[$proc]] فاضي لأن [[Start]] فشل والسكربت كمّل.
+٣. [[Test summary not detected]]: نتيجة النتيجة. مفيش سطور اتقرت.
+
+اللي كان لازم يوقف السكربت هو الأول. والسطر اللي بيعمل كده:
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+~~~
+
+وأحسن منه إنك متوصلش لـ [[Start]] أصلًا من غير ما تتأكد إن الملف موجود ([[Test-Path]]).
+
+الغلطة الشائعة: تبدأ من آخر رسالة لأنها اللي قدامك في الشاشة.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: السكربت ده بيطبع [[ok]] حتى لما الملف مش موجود. خليه يقف على أول خطأ بكود 1 ومن غير ما يطبع [[ok]]، من غير ما تغيّر سطر [[ReadAllText]].
+
+~~~powershell readcfg.ps1
+$text = [IO.File]::ReadAllText("$PSScriptRoot\missing.json")
+$cfg = $text | ConvertFrom-Json
+"port: $($cfg.port)"
+'ok'
+~~~`, done: R`قبل التصليح بيطبع خطأين وبعدهم [[port: ]] و [[ok]] وكود 0. بعد التصليح بيطبع خطأ واحد بس وكود 1، في 7 و 5.1.`, sol: R`~~~powershell readcfg.ps1
+$ErrorActionPreference = 'Stop'
+$text = [IO.File]::ReadAllText("$PSScriptRoot\missing.json")
+$cfg = $text | ConvertFrom-Json
+"port: $($cfg.port)"
+'ok'
+~~~
+
+~~~text قبل (7.7، و pwsh -File خرج بكود 0)
+MethodInvocationException: ...\readcfg.ps1:1
+     | Exception calling "ReadAllText" with "1" argument(s): "Could not find file '...\missing.json'."
+ConvertFrom-Json: ...\readcfg.ps1:2
+     | Cannot bind argument to parameter 'InputObject' because it is null.
+port:
+ok
+~~~
+
+~~~text بعد (7.7، وكود الخروج 1)
+ParentContainsErrorRecordException: ...\readcfg.ps1:2
+     | Exception calling "ReadAllText" with "1" argument(s): "Could not find file '...\missing.json'."
+~~~
+
+**ليه:** exception من method في .NET بيوقف السطر بس. [[$text]] فضل [[$null]]، و [[ConvertFrom-Json]] رمى خطأ تاني ([[because it is null]])، وده كمان وقف السطر بس، فـ [[$cfg.port]] فاضي والسكربت خلص بـ [[ok]] وكود 0. يعني خطأين أحمر والسكربت «نجح». مع [[Stop]] أول خطأ بيوقف كل حاجة وكود الخروج 1 (وفي 5.1 كمان كود 1).
+
+الغلطة الشائعة: تحط [[-ErrorAction Stop]] على [[ConvertFrom-Json]]: الخطأ مش هناك، ده في سطر .NET قبله، و [[-ErrorAction]] مبيشتغلش على methods.` },
+            { lvl: 'تطبيق', t: R`ابني دالة [[Find-Tool]] بتاخد اسم برنامج ولستة مسارات: ترجّع أول مسار موجود، ولو مفيش تدوّر في الـ PATH بـ [[Get-Command]]، ولو مفيش ترمي خطأ فيه كل اللي اتجرب. جرّبها على [[git]] و [[node]] وبرنامج وهمي [[labtool]].`, done: R`[[Find-Tool git]] بيرجّع مسار [[git.exe]]، و [[labtool]] بيرمي خطأ فيه المسارات اللي اتجربت و [[PATH]]، في 7 و 5.1.`, sol: R`~~~powershell find-tool.ps1
+function Find-Tool {
+    param([Parameter(Mandatory)][string]$Name, [string[]]$Candidates = @())
+    $hit = $Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($hit) { return $hit }
+    $cmd = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    $tried = (@($Candidates) + "PATH ($Name)") -join '; '
+    throw "Find-Tool: '$Name' not found. Tried: $tried"
+}
+Find-Tool git
+Find-Tool node -Candidates "$env:ProgramFiles\Lab\node.exe"
+try { Find-Tool labtool -Candidates 'C:\Lab\labtool.exe', 'D:\Tools\labtool.exe' } catch { "ERR: $_" }
+~~~
+
+~~~text الناتج (7.7 و 5.1، من Git Bash فأول مسار من الـ PATH بتاعه)
+C:\Program Files\Git\ucrt64\bin\git.exe
+C:\Program Files\nodejs\node.exe
+ERR: Find-Tool: 'labtool' not found. Tried: C:\Lab\labtool.exe; D:\Tools\labtool.exe; PATH (labtool)
+~~~
+
+**ليه:** المسارات المحددة الأول (لو عايز نسخة بعينها)، وبعدين الـ PATH. [[-CommandType Application]] عشان ميرجّعش alias أو دالة بنفس الاسم (زي [[where]] في PowerShell). و [[throw]] برسالة فيها كل اللي اتجرب، فاللي بينادي يقرر: يوقف، أو [[catch]] ويكمّل.
+
+الغلطة الشائعة: ترجّع [[$null]] لما متلاقيش، فترجع لنفس مشكلة الدرس: null بيظهر بعدين في سطر بعيد.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: شغّل صفحة الاختبارات بـ ٣ طرق: [[&]] مع [[2>&1]]، و [[Start-Process -RedirectStandardError]]، و [[ProcessStartInfo]]. لكل طريقة: لقيت [[TEST_SUMMARY]] ولا لأ، وخدت كام ثانية ([[Measure-Command]]). واستخدم فولدر بروفايل مؤقت في كل مرة.`, done: R`جدول ٣ سطور: [[&]] مالقاش، والتانيين لقوا [[3 / 3 passed.]]، والوقت لكل واحد بالثانية، ومفيش عمليات متصفح فضلت بعد التجربة.`, sol: R`~~~powershell compare-runs.ps1
+$b = "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+$page = Join-Path $PSScriptRoot 'tests.html'
+function New-Prof { Join-Path ([IO.Path]::GetTempPath()) ('p_' + [guid]::NewGuid().ToString('N').Substring(0, 6)) }
+$rows = @()
+$p = New-Prof; $found = $null
+$t = Measure-Command { $out = & $b --headless=new --user-data-dir="$p" --enable-logging=stderr --v=0 --dump-dom "$page" 2>&1; $found = ($out | Select-String 'TEST_SUMMARY') -ne $null }
+$rows += [pscustomobject]@{ Way = '&'; Found = [bool]$found; Sec = [math]::Round($t.TotalSeconds, 1) }
+$p = New-Prof
+$t = Measure-Command { Start-Process $b -ArgumentList '--headless=new', "--user-data-dir=$__bt"$p$__bt"", '--enable-logging=stderr', '--v=0', '--dump-dom', "$__bt"$page$__bt"" -Wait -NoNewWindow -RedirectStandardError err.txt -RedirectStandardOutput dom.txt }
+$rows += [pscustomobject]@{ Way = 'Start-Process'; Found = [bool](Select-String -Path err.txt 'TEST_SUMMARY' -Quiet); Sec = [math]::Round($t.TotalSeconds, 1) }
+$p = New-Prof
+$t = Measure-Command {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo $b, "--headless=new --user-data-dir=$__bt"$p$__bt" --enable-logging=stderr --v=0 --dump-dom $__bt"$page$__bt""
+    $psi.UseShellExecute = $false; $psi.RedirectStandardError = $true; $psi.RedirectStandardOutput = $true
+    $proc = [Diagnostics.Process]::Start($psi); $null = $proc.StandardOutput.ReadToEndAsync()
+    $err = $proc.StandardError.ReadToEnd(); $proc.WaitForExit()
+}
+$rows += [pscustomobject]@{ Way = 'ProcessStartInfo'; Found = $err -match 'TEST_SUMMARY'; Sec = [math]::Round($t.TotalSeconds, 1) }
+$rows | Format-Table -AutoSize
+~~~
+
+~~~text الناتج (7.7، Edge، الأرقام بتختلف من جهاز لجهاز)
+Way              Found  Sec
+---              -----  ---
+&                False 0.00
+Start-Process     True 1.60
+ProcessStartInfo  True 1.30
+~~~
+
+**ليه:** الـ [[0.00]] هي الدليل: [[&]] مع برنامج GUI زي Edge **مستناش** البرنامج يخلص ولا ربط الـ stderr بتاعه بالسكربت، فرجع فورًا من غير ولا سطر (والمتصفح كمّل لوحده في الخلفية وخلص). والطريقتين التانيين بيستنوا وبيفتحوا الـ stderr بنفسهم، ووقتهم قريب من بعض، فاختار حسب الاستخدام: [[Start-Process]] لملف تقراه بعدين، و [[ProcessStartInfo]] لو عايز تقرا سطر سطر وهو شغّال.
+
+الغلطة الشائعة: نفس الـ [[--user-data-dir]] في التلاتة ورا بعض: لو عملية لسه مقفلتش، اللي بعدها بيتخانق معاها على البروفايل.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: about_Preference_Variables ($ErrorActionPreference)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_preference_variables" },
+            { t: "Microsoft Learn: Process.Start(ProcessStartInfo)", url: "https://learn.microsoft.com/dotnet/api/system.diagnostics.process.start" },
+            { t: "Microsoft Learn: ProcessStartInfo.RedirectStandardError (deadlock note)", url: "https://learn.microsoft.com/dotnet/api/system.diagnostics.processstartinfo.redirectstandarderror" },
+            { t: "Chrome for Developers: Headless Chrome", url: "https://developer.chrome.com/docs/chromium/headless" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$psi = New-Object System.Diagnostics.ProcessStartInfo 'C:\Lab\NoSuch\labbrowser.exe'
+$psi.UseShellExecute = $false
+$proc = [Diagnostics.Process]::Start($psi)
+"after start, proc is null: $($null -eq $proc)"
+$candidates = 'C:\Lab\a.exe', 'C:\Lab\b.exe'
+$hit = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+"hit is null: $($null -eq $hit)"`, expect: [R`after start, proc is null: True`, R`hit is null: True`] },
+          ],
+        },
       ],
     }
 ]);
