@@ -1614,6 +1614,245 @@ $ docker ps -a --format '{{.Image}} {{.Command}}' | grep -c "sleep 600"
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`mkdir -p src/js && echo 'x' > src/js/a.js && echo 'y' > src/b.txt
 (cd src && tar cf - js b.txt) | (mkdir -p dst && cd dst && tar xf - && find . -type f | sort)`, expect: [R`./b.txt`, R`./js/a.js`] },
           ],
+        },
+        {
+          cmd: "docker pull: TLS handshake timeout",
+          title: "docker pull وقع بـ TLS handshake timeout: المشكلة في الشبكة مش في الصورة. إعادة محاولة صح، وإزاي تعرف إن الأمر بطيء مش واقف",
+          learn: R`تقرا رسالة [[failed to fetch oauth token ... TLS handshake timeout]] وتعرف إنها وقعت عند تسجيل الدخول لـ Docker Hub قبل أي تحميل، فالحل إعادة المحاولة مش تغيير الصورة. وتكتب loop إعادة محاولة بانتظار بيزيد، وتتجنب فخ إن الـ loop بيرجّع [[0]] حتى لو كل المحاولات فشلت. وتفرّق بين أمر بطيء وأمر واقف بإنك تقيس حاجة بتكبر (حجم فولدر التحميل) مرتين.`,
+          out: R`الـ loop بيطبع [[try 1]] و [[try 2]] بالخطأ، و [[try 3]] بينجح والكود [[0]]. ولو كل المحاولات فشلت، السكربت بيرجّع كود غير صفر بدل ما يكمّل.`,
+          desc: R`[[docker pull]] وقع:
+[[Error response from daemon: failed to resolve reference "docker.io/...": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout]]
+اقرا الرسالة من الآخر: [[TLS handshake timeout]] = بدأ اتصال HTTPS ومخلصش التعارف في الوقت. وده كان على [[auth.docker.io/token]]: يعني لسه بياخد إذن التحميل، قبل ما يوصل للصورة أصلًا. فالمشكلة في الشبكة (بطيئة، أو مزحومة، أو فيها VPN أو proxy)، مش في اسم الصورة ولا في Docker.
+الحل: إعادة محاولة بانتظار:
+[[for i in 1 2 3 4 5; do docker pull IMAGE && break; sleep $((i*5)); done]]
+بس خلي بالك: لو كل المحاولات فشلت، الـ loop ده بيرجّع [[0]]. استخدم علامة نجاح، أو سكربت [[retry.sh]].
+ولو أمر تحميل (زي [[apt-get]]) شكله واقف: قيس حجم الفولدر اللي بيحمّل فيه مرتين بينهم ثواني. بيكبر = بطيء، سيبه.`,
+          example: R`for i in 1 2 3 4 5; do echo "try $i"; docker pull -q rhysd/actionlint:latest && break; sleep $((i*5)); done
+ok=; for i in 1 2 3; do docker pull -q IMAGE && { ok=1; break; }; sleep $((i*5)); done; [ -n "$ok" ] || exit 1
+bash retry.sh 5 docker pull ubuntu:24.04
+du -s /var/lib/apt/lists; sleep 5; du -s /var/lib/apt/lists`,
+          lines: [
+            R`جرّب لحد ٥ مرات: [[&& break]] = لو نجح اطلع من الـ loop. لو فشل، [[sleep $((i*5))]] = استنى ٥ ثواني بعد الأولى و ١٠ بعد التانية وهكذا (الانتظار بيزيد عشان الشبكة تاخد فرصة). [[-q]] = اطبع اسم الصورة بس من غير شريط التقدم.`,
+            R`نفس الفكرة بعلامة: [[ok=1]] بيتحط بس لما الـ pull ينجح. بعد الـ loop: لو [[ok]] فاضي، كل المحاولات فشلت، فاخرج بـ [[1]]. من غير السطر ده السكربت هيكمّل كأن كل حاجة تمام.`,
+            R`سكربت صغير (تحت) بياخد عدد المحاولات والأمر، وبيرجّع كود آخر محاولة. أوضح لو هتستخدمه في أكتر من مكان.`,
+            R`[[du -s]] = الحجم الكلي للفولدر بالكيلو. مرتين بينهم ٥ ثواني: لو الرقم بيكبر، التحميل شغّال بس بطيء. لو ثابت دقايق، يبقى واقف فعلًا.`,
+          ],
+          try: R`جرّب فخ الـ loop من غير نت: [[for i in 1 2 3; do echo "try $i"; false && break; sleep 1; done; echo "exit=$?"]]. وبعدين النسخة بالعلامة. وبعدين في [[docker run --rm ubuntu:24.04]] شغّل [[apt-get update]] في الخلفية وقيس [[du -s /var/lib/apt/lists]] كل ٥ ثواني.`,
+          teach: R`## العَرَض
+
+~~~text docker pull rhysd/actionlint:latest
+Error response from daemon: failed to resolve reference "docker.io/rhysd/actionlint:latest": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout
+~~~
+
+---
+
+## اقرا الرسالة من الآخر للأول
+
+| الجزء | معناه |
+|---|---|
+| [[net/http: TLS handshake timeout]] | فتح اتصال HTTPS، والتعارف (الشهادات والتشفير) مخلصش في الوقت |
+| [[Post "https://auth.docker.io/token"]] | الطلب ده رايح لسيرفر تسجيل الدخول بتاع Docker Hub |
+| [[failed to fetch oauth token]] | مقدرش ياخد token (حتى الصور العامة محتاجة token مؤقت) |
+| [[failed to resolve reference]] | فبالتالي مقدرش يعرف الصورة دي فين |
+
+يعني الوقوع حصل في **أول خطوة** خالص، قبل أي بايت من الصورة. اسم الصورة صح، و Docker شغّال. الشبكة اللي بطيئة أو بتقطع.
+
+قبل ما تغيّر أي حاجة، اتأكد إن الشبكة هي:
+
+~~~text curl -s -o /dev/null -w "%{http_code} %{time_total}\n" -m 20 https://registry-1.docker.io/v2/
+401 15.960768
+~~~
+
+[[401]] = السيرفر رد (ومحتاج token، وده طبيعي). بس الرد أخد **١٦ ثانية**. السيرفر شغّال، والطريق ليه بطيء جدًا. (ده قياس حقيقي في نفس الجلسة: كان في تحميل كبير شغّال على نفس الخط.)
+
+---
+
+## إعادة المحاولة
+
+~~~bash
+for i in 1 2 3 4 5; do echo "try $i"; docker pull -q rhysd/actionlint:latest && break; sleep $((i*5)); done; echo "exit=$?"
+~~~
+
+~~~text
+try 1
+Error response from daemon: failed to resolve reference "docker.io/rhysd/actionlint:latest": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout
+try 2
+failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout
+try 3
+docker.io/rhysd/actionlint:latest
+exit=0
+~~~
+
+التالتة نجحت. الانتظار بيزيد ([[5]] ثم [[10]]) لأن لو الشبكة مزحومة، إعادة المحاولة على طول بتزوّد الزحمة.
+
+### الفخ: الـ loop بيقول [[0]] حتى لو كله فشل
+
+جرّبه من غير نت، بـ [[false]] مكان [[docker pull]]:
+
+~~~text for i in 1 2 3; do echo "try $i"; false && break; sleep 1; done; echo "exit=$?"
+try 1
+try 2
+try 3
+exit=0
+~~~
+
+كود الـ loop = كود آخر أمر اتنفّذ جواه، وده [[sleep]] (نجح). يعني سكربت النشر هيكمّل ويحاول يشغّل صورة مش موجودة، والغلط هيظهر بعدين بشكل تاني خالص.
+
+**الحل ١: علامة نجاح**
+
+~~~text ok=; for i in 1 2 3; do echo "try $i"; false && { ok=1; break; }; sleep 1; done; [ -n "$ok" ] || { echo "gave up after 3 tries"; exit 1; }
+try 1
+try 2
+try 3
+gave up after 3 tries
+~~~
+
+والكود [[1]].
+
+**الحل ٢: سكربت بيرجّع كود آخر محاولة**
+
+~~~bash retry.sh
+#!/usr/bin/env bash
+# retry.sh <tries> <cmd...>: جرّب الأمر لحد ما ينجح، بانتظار بيزيد، وارجع بكود آخر محاولة
+n=$1; shift
+for i in $(seq 1 "$n"); do
+  "$@" && exit 0
+  rc=$?
+  echo "try $i/$n failed (exit $rc)" >&2
+  [ "$i" -lt "$n" ] && sleep $((i*2))
+done
+exit $rc
+~~~
+
+~~~text
+$ bash retry.sh 3 sh -c 'exit 7'; echo "exit=$?"
+try 1/3 failed (exit 7)
+try 2/3 failed (exit 7)
+try 3/3 failed (exit 7)
+exit=7
+$ bash retry.sh 3 sh -c '[ -f /tmp/okflag ] || { touch /tmp/okflag; exit 1; }; echo pulled'; echo "exit=$?"
+try 1/3 failed (exit 1)
+pulled
+exit=0
+~~~
+
+- [[shift]] = شيل أول وسيط (العدد)، والباقي ([[$@]]) هو الأمر.
+- [[$@]] بين علامات تنصيص = الأمر بوسائطه زي ما هي، حتى لو فيها مسافات.
+- [[rc=$?]] لازم على طول بعد الأمر، قبل أي أمر تاني.
+- التجربة التانية بتمثّل شبكة بتنجح في المحاولة التانية (ملف علامة).
+- آخر محاولة مفيش بعدها [[sleep]] على الفاضي.
+
+---
+
+## بطيء ولا واقف؟
+
+نفس الشبكة البطيئة بتخلّي [[apt-get]] جوه container شكله واقف: مفيش أي سطر جديد بقاله دقيقة. قبل ما تلغيه، قيس حاجة **المفروض تكبر** لو شغّال:
+
+~~~bash
+docker run --rm ubuntu:24.04 bash -c '(apt-get update -qq >/dev/null 2>&1; echo "update finished exit=$?") & for t in 1 2 3 4 5 6; do sleep 5; echo "t=$((t*5))s lists=$(du -s /var/lib/apt/lists | cut -f1)K"; done; kill %1 2>/dev/null; echo stopped'
+~~~
+
+~~~text
+t=5s lists=300K
+t=10s lists=388K
+t=15s lists=784K
+t=20s lists=1372K
+t=25s lists=2024K
+t=30s lists=4880K
+stopped
+~~~
+
+بيكبر كل ٥ ثواني: التحميل شغّال، بس بطيء (حوالي ١٥٠ كيلو في الثانية في المتوسط). لو كنت لغيته وعدته، كنت هتبدأ من الأول.
+
+- [[apt-get update]] بيحمّل قوايم الباكدجات في [[/var/lib/apt/lists]]، و [[apt-get install]] بيحمّل الباكدجات نفسها في [[/var/cache/apt/archives]]. قيس الفولدر اللي يخص الخطوة اللي واقف فيها.
+- [[(...) &]] = شغّل الأمر في الخلفية، والـ loop في المقدمة بيقيس.
+- [[kill %1]] = وقّف أول job في الخلفية (هنا وقّفناه بعد ٣٠ ثانية لأن ده معمل).
+
+ولو [[docker pull]] نفسه شكله واقف: من غير [[-q]] بيطبع شريط تقدم لكل طبقة. لو الأرقام بتتحرك، استنى.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تغيّر الصورة أو الـ tag | الصورة مش المشكلة: الوقوع حصل عند الـ token |
+| [[docker logout]] و [[docker login]] | الطلب نفسه مش بيوصل في الوقت. الـ login هيقع بنفس الطريقة |
+| تعيد تشغيل Docker Desktop على طول | ممكن يساعد لو المشكلة في DNS أو proxy جوه Docker، بس جرّب الأول: [[curl]] للـ registry من جهازك، وإعادة المحاولة |
+| تلغي [[apt-get]] اللي «واقف» وتعيد | لو كان بطيء بس، بتضيّع اللي اتحمّل وبتبدأ تاني على نفس الشبكة |
+| loop من غير ما تفحص النتيجة | بيرجّع [[0]] بعد آخر فشل |`,
+          deep: {
+            why: R`أخطاء الشبكة المؤقتة من أكتر الحاجات اللي بتوقّع سكربتات النشر و CI، وأسهل حاجة تعملها غلط: إما تدوّر في المكان الغلط (الصورة، Docker، الحساب)، أو تحط retry بيخبّي الفشل. قراية الرسالة صح بتوفّر وقت، والـ retry الصح بيخلي السكربت يصبر على الشبكة من غير ما يكدب.`,
+            how: R`[[docker pull]] بيطلب token من [[auth.docker.io]] (OAuth، حتى للصور العامة)، وبعدين بيطلب الـ manifest من [[registry-1.docker.io]]، وبعدين بيحمّل الطبقات. كل خطوة اتصال HTTPS، والـ TLS handshake ليه timeout (في Go، اللي Docker مكتوب بيها، [[TLSHandshakeTimeout]] حوالي ١٠ ثواني افتراضيًا، من وثائق Go [[net/http]]). وكود خروج أي loop أو compound command في bash = كود آخر أمر اتنفّذ جواه، و [[break]] نفسه بيرجّع [[0]].`,
+            when: R`أي [[docker pull]] أو [[npm ci]] أو [[apt-get]] أو [[curl]] في سكربت نشر أو CI، وأي شبكة بطيئة أو فيها VPN أو proxy، وأي أمر تحميل طويل شكله واقف.`,
+            mistakes: R`تغيّر اسم الصورة. وتكتب retry loop ومتفحصش نتيجته. وتعيد المحاولة على طول من غير انتظار. وتلغي تحميل بطيء وتبدأ من الأول. وتقيس الفولدر الغلط ([[archives]] وانت في [[update]]). وتحط [[rc=$?]] بعد [[echo]] فتاخد كود الـ echo. وتعمل retry لأمر مش آمن يتعاد (زي [[INSERT]] من غير شرط) بنفس الطريقة.`,
+          },
+          sol: R`الخطأ الحقيقي ونجاح المحاولة التالتة اتسجّلوا في جلسة حقيقية في Git Bash ([[docker pull -q rhysd/actionlint:latest]]: [[try 1]] و [[try 2]] بـ [[TLS handshake timeout]]، و [[try 3]] نجح و [[exit=0]]). [[curl]] للـ registry: [[401 15.960768]]. فخ الـ loop بـ [[false]]: [[exit=0]]، والعلامة: [[gave up after 3 tries]] و [[exit=1]]. [[retry.sh]]: [[exit=7]] بعد ٣ محاولات، ومحاولة تانية ناجحة [[exit=0]]. [[ubuntu:24.04]]: [[du -s /var/lib/apt/lists]] من [[300K]] لـ [[4880K]] في ٣٠ ثانية. قيمة [[TLSHandshakeTimeout]] من وثائق Go.`,
+          ref: [
+            { t: "Docker docs: docker image pull", url: "https://docs.docker.com/reference/cli/docker/image/pull/" },
+            { t: "Docker docs: Registry token authentication", url: "https://distribution.github.io/distribution/spec/auth/token/" },
+            { t: "GNU Bash manual: Exit Status", url: "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
+            { t: "Go net/http: Transport (TLSHandshakeTimeout)", url: "https://pkg.go.dev/net/http#Transport" },
+          ],
+          pre: [{ to: "docker/images / tags / rmi", why: R`لو مش عارف الصورة والـ tag يعني إيه` }],
+          practice: [
+            { lvl: 'سريع', t: R`كل رسالة من دول المشكلة فين؟ (١) [[failed to fetch oauth token ... TLS handshake timeout]] (٢) [[manifest for shop/api:2.0 not found: manifest unknown]] (٣) [[pull access denied for shop/private, repository does not exist or may require 'docker login']] (٤) [[toomanyrequests: You have reached your pull rate limit]]`, done: R`(١) شبكة، (٢) tag غلط، (٣) اسم غلط أو صلاحية، (٤) حد السحب. وعرفت إن (١) بس اللي إعادة المحاولة بتحلّها على طول.`, sol: R`| الرسالة | المشكلة | الحل |
+|---|---|---|
+| (١) TLS handshake timeout | الشبكة، قبل أي تحميل | إعادة محاولة بانتظار |
+| (٢) manifest unknown | الصورة موجودة، الـ tag ده لأ | [[docker search]] أو صفحة الصورة، واختار tag موجود. إعادة المحاولة مش هتفيد |
+| (٣) pull access denied | الاسم غلط، أو ريبو خاص | صحّح الاسم، أو [[docker login]] |
+| (٤) toomanyrequests | عدّيت حد السحب لـ Docker Hub | استنى، أو سجّل دخول (الحد أعلى)، أو mirror. إعادة المحاولة السريعة بتزوّد المشكلة |
+
+(١) هي اللي اتشافت في الدرس. (٢) و (٣) و (٤) صيغها من وثائق Docker Hub ورسايل الـ registry (الأسماء مخترعة)، ومش اتجرّبت هنا. القاعدة: اقرا الرسالة قبل ما تحط retry، لأن retry على غلط ثابت بيضيّع وقت ويخبّي السبب.` },
+            { lvl: 'تطبيق', t: R`السكربت ده بيرجّع إيه لو [[curl]] فشل التلات مرات؟ [[for i in 1 2 3; do curl -sf -o /dev/null http://127.0.0.1:9/ && break; sleep 1; done; echo "exit=$?"]]. توقّع، وشغّل، وصلّحه بحيث يرجّع كود curl.`, done: R`توقّعت [[exit=0]] وطابق، والتصليح رجّع [[7]].`, sol: R`~~~bash
+for i in 1 2 3; do curl -sf -o /dev/null http://127.0.0.1:9/ && break; sleep 1; done; echo "exit=$?"
+for i in 1 2 3; do curl -sf -o /dev/null http://127.0.0.1:9/ && break; rc=$?; sleep 1; done; echo "exit=$__{rc:-0}"
+~~~
+
+~~~text Git Bash
+exit=0
+exit=7
+~~~
+
+- الأول: آخر أمر = [[sleep 1]]، فـ [[0]].
+- التاني: [[rc=$?]] بعد curl على طول (قبل [[sleep]]). [[7]] = curl مقدرش يتصل (مفيش حد على بورت 9). [[$__{rc:-0}]] = لو [[rc]] مش متعرّف (يعني نجح من أول مرة) اطبع [[0]].
+- ملاحظة: لو نجح بعد ما فشل مرة، [[rc]] هيفضل بقيمة الفشل القديم. في سكربت حقيقي استخدم [[retry.sh]] أو علامة [[ok]]، زي الدرس.` },
+            { lvl: 'تحدي', t: R`طوّر [[retry.sh]]: (أ) متغيّر [[RETRY_MAX_WAIT]] حد أقصى للانتظار، (ب) يطبع الوقت قبل كل محاولة، (ج) ميعيدش لو الكود من قايمة أكواد «مش هتتصلح بإعادة المحاولة» بتديها له في [[RETRY_FATAL]] (مثلًا [[22]] في curl = 4xx). جرّبه على [[sh -c 'exit 22']] مع [[RETRY_FATAL=22]].`, done: R`مع [[RETRY_FATAL=22]] بيقف بعد أول محاولة ويرجّع [[22]] من غير انتظار، ومن غيره بيعيد.`, sol: R`~~~bash retry.sh
+#!/usr/bin/env bash
+# retry.sh <tries> <cmd...>  (RETRY_MAX_WAIT=ثواني، RETRY_FATAL="22 126")
+n=$1; shift; max=$__{RETRY_MAX_WAIT:-30}
+for i in $(seq 1 "$n"); do
+  echo "[$(date +%T)] try $i/$n: $*" >&2
+  "$@" && exit 0
+  rc=$?
+  for f in $RETRY_FATAL; do
+    [ "$rc" = "$f" ] && { echo "exit $rc is fatal, not retrying" >&2; exit $rc; }
+  done
+  w=$((i*2)); [ "$w" -gt "$max" ] && w=$max
+  [ "$i" -lt "$n" ] && sleep "$w"
+done
+exit $rc
+~~~
+
+~~~text Git Bash
+$ RETRY_FATAL=22 bash retry.sh 3 sh -c 'exit 22'; echo "exit=$?"
+[23:11:47] try 1/3: sh -c exit 22
+exit 22 is fatal, not retrying
+exit=22
+$ bash retry.sh 2 sh -c 'exit 22'; echo "exit=$?"
+[23:11:47] try 1/2: sh -c exit 22
+[23:11:49] try 2/2: sh -c exit 22
+exit=22
+~~~
+
+- [[$*]] في الرسالة = الأمر كنص واحد للطباعة بس. والتنفيذ بـ [[$@]].
+- [[for f in $RETRY_FATAL]] من غير تنصيص عن قصد: عشان القايمة تتقسم على المسافات.
+- [[curl -f]] بيرجّع [[22]] لأي رد 4xx أو 5xx. 4xx (زي 404) مش هيتصلح بإعادة المحاولة، بس 5xx ممكن، فلو عايز تفرّق محتاج تقرا الكود من [[-w '%{http_code}']].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`for i in 1 2 3; do false && break; sleep 0; done; echo "plain=$?"
+ok=; for i in 1 2 3; do false && { ok=1; break; }; done; [ -n "$ok" ] && echo "ok" || echo "gave up"`, expect: [R`plain=0`, R`gave up`] },
+          ],
         }
       ]
     }
