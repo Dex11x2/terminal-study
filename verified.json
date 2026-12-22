@@ -2470,9 +2470,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
-  "hash": "8bb16c0b2684",
+  "hash": "42ec25a26a1a",
   "date": "2026-12-22",
-  "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04 docker; git repo lab"
+  "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04; recheck of s/$/\\r/ with od -c"
  },
  "bash|select و confirm": {
   "hash": "4efbb7c7ec55",
