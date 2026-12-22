@@ -3527,6 +3527,273 @@ public static class CiWin {
 "lParam(50,60) = 0x{0:X}" -f [int64][CiWin]::MakeLParam(50, 60)`, expect: [R`dollar-null becomes: empty`, R`NullString becomes: null`, R`lParam(50,60) = 0x3C0032`] },
           ],
         },
+        {
+          cmd: "اقفل مصدر البيانات",
+          title: "توقّف شغل طويل من غير ما تخسر اللي اتعمل: اقفل اللي بيغذّيه مش البرنامج نفسه",
+          learn: R`تلاقي العملية اللي بتغذّي برنامج بالـ pipe بـ [[Get-CimInstance Win32_Process]] و [[ParentProcessId]]، وتتأكد إنها بتاعتك، وتوقّفها بـ [[Stop-Process -Id]]، فالبرنامج ياخد «نهاية الدخل» ويخلّص ويحفظ لوحده. وتعرف ليه الإيقاف بالاسم غلط، وإيه اللي بيحصل لو قتلت البرنامج بدل المصدر (على ويندوز ولينكس).`,
+          out: R`[[Stop-Process]] على [[PING.EXE]] بتاع الشغلانة بس، و [[True]] من [[WaitForExit]]، والملخص اتحفظ: [[lines=8 replies=6 max=1ms]]. ولو قتلت البرنامج: [[summary: (none)]] والـ ping لسه شغّال.`,
+          desc: R`عندك شغلانة طويلة فيها اتنين في pipe: **مصدر** بيطلّع بيانات (برنامج بيقرا كاميرا، أو [[ping]]، أو سكربت بيطلّع صور) و **برنامج** بياكلها وبيكتب النتيجة في الآخر (فيديو، أو ملخص، أو تقرير). عايز توقّف بدري وتاخد اللي اتعمل لحد دلوقتي.
+
+لو قتلت البرنامج: بيموت في النص ومبيكتبش النهاية (الفيديو مبيتقفلش صح، والملخص مبيتكتبش). الأحسن: **اقفل المصدر**. البرنامج بيشوف إن الدخل خلص (زي آخر الملف)، فبيخلّص اللي في إيده ويحفظ ويخرج لوحده. والمصدر بتلاقيه بأبوه ([[ParentProcessId]])، مش باسمه.`,
+          pre: ["ps/Get-Process / Stop-Process", "ps/Start-Process", "bash/kill"],
+          example: R`# Windows (PowerShell):
+$job = Start-Process cmd -ArgumentList '/c', 'ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1 > out.txt' -WindowStyle Hidden -PassThru
+Start-Sleep 5
+Get-CimInstance Win32_Process -Filter "Name='PING.EXE'" | Select-Object ProcessId, ParentProcessId, CommandLine
+$feeder = Get-CimInstance Win32_Process -Filter "Name='PING.EXE' AND ParentProcessId=$($job.Id)"
+Stop-Process -Id $feeder.ProcessId
+$job.WaitForExit(10000)
+Get-Content .\summary.txt`,
+          lines: [
+            R`شغّل الشغلانة: [[cmd /c]] بيشغّل الاتنين في pipe: [[ping -n 60]] (المصدر، ٦٠ ثانية) و [[consumer.ps1]] (البرنامج اللي بيعد الردود ويكتب الملخص في الآخر). [[-PassThru]] بيرجّع الـ process بتاع [[cmd]]، وده «أبو» الاتنين.`,
+            R`سيبه يشتغل شوية (في الحقيقة: لحد ما تقرر توقّف).`,
+            R`كل الـ [[PING.EXE]] على الجهاز: طلعوا اتنين. واحد أبوه الشغلانة بتاعتنا، والتاني ([[127.0.0.2]]) أبوه حاجة تانية خالص. ده اللي كان هيموت لو وقّفت بالاسم.`,
+            R`المصدر بتاعنا بس: الاسم **و** الأب = [[$job.Id]]. [[Get-Process]] مفيهوش رقم الأب، عشان كده [[Win32_Process]].`,
+            R`وقّف المصدر برقمه بالظبط. الـ pipe بيتقفل، فالبرنامج بياخد نهاية الدخل.`,
+            R`استنى الشغلانة تخلص لوحدها، بحد أقصى ١٠ ثواني. طبع [[True]]: خلصت.`,
+            R`الملخص اتكتب: [[lines=8 replies=6 max=1ms]]. البرنامج لحق يقفل صح.`,
+          ],
+          try: R`احفظ [[consumer.ps1]] من الشرح، وشغّل المثال. وبعدين جرّب تقتل [[pwsh.exe]] اللي تحت الشغلانة بدل [[PING.EXE]]، وشوف [[summary.txt]] وشوف الـ ping لسه شغّال ولا لأ (ووقّفه برقمه بعدها).`,
+          teach: R`## الفكرة
+
+برنامج بيقرا من pipe بيفضل يقرا لحد ما الدخل **يخلص**. «الدخل خلص» معناها إن اللي بيكتب في الطرف التاني قفل الـ pipe، وده بيحصل أوتوماتيك لما العملية اللي بتكتب تموت. فعندك طريقتين توقّف بيهم:
+
+| توقّف مين | اللي بيحصل |
+|---|---|
+| البرنامج (اللي بياكل) | بيموت في نص سطر. مبيكتبش الملخص، ولا بيقفل الفيديو، ولا بيمسح ملفاته المؤقتة. والمصدر ممكن يفضل شغّال |
+| المصدر (اللي بيغذّي) | البرنامج بياخد نهاية الدخل، فبيكمّل الكود اللي بعد اللفّة: يحفظ ويخرج بكود عادي |
+
+---
+
+## ١. المعمل
+
+~~~powershell consumer.ps1
+# بياخد سطور من stdin، ويعد الردود، ويكتب الملخص لما الدخل يخلص
+$n = 0; $times = @()
+while ($null -ne ($line = [Console]::In.ReadLine())) {
+    $n++
+    if ($line -match 'time[=<](\d+)ms') { $times += [int]$Matches[1] }
+}
+"lines=$n replies=$($times.Count) max=$(($times | Measure-Object -Maximum).Maximum)ms" | Set-Content "$PSScriptRoot\summary.txt"
+'summary saved'
+~~~
+
+- [[[Console]::In.ReadLine()]]: بيقرا سطر من الـ stdin. بيرجّع [[$null]] **بس** لما الدخل يخلص (مش لما السطر فاضي). ده بالظبط «الدخل خلص».
+- اللي بعد الـ [[while]] هو «الحفظ في الآخر»: مبيشتغلش غير لو اللفّة خلصت طبيعي.
+
+والشغلانة: [[ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1 > out.txt]] جوه [[cmd /c]]، و [[cmd]] ده أبو الاتنين. (برنامج حقيقي زي ده: سكربت بيطلّع صور وبرنامج بيعمل منها فيديو، أو قارئ حساس وبرنامج بيلخّص.)
+
+---
+
+## ٢. لاقي المصدر بأبوه
+
+~~~text الناتج (7.7، فيه ping تاني شغّال لحد تاني)
+ProcessId ParentProcessId CommandLine
+--------- --------------- -----------
+     6476           32620 "C:\WINDOWS\system32\PING.EXE" -n 40 127.0.0.2
+    36648           15052 ping  -n 60 127.0.0.1
+~~~
+
+اتنين [[PING.EXE]]. بتاعنا اللي أبوه [[15052]] = [[$job.Id]]. و [[Stop-Process -Name ping]] كان هيقتل الاتنين، والتاني ممكن يكون شغل حد تاني (أو سكربت مراقبة بتاعك نسيته). اتأكد من حاجتين قبل ما توقّف:
+
+1. **الأب**: [[ParentProcessId]] = رقم الشغلانة اللي انت شغّلتها.
+2. **الأمر**: [[CommandLine]] هو اللي انت متوقعه (هنا [[-n 60 127.0.0.1]]).
+
+وفي الحالات اللي معندكش فيها [[$job]] (الشغلانة اتشغّلت من نافذة تانية): ابدأ من البرنامج اللي بياكل (اسمه وأمره معروفين)، وخد [[ParentProcessId]] بتاعه، ودوّر على اخواته اللي ليهم نفس الأب:
+
+~~~powershell
+$eater = Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object CommandLine -like '*consumer.ps1*'
+Get-CimInstance Win32_Process -Filter "ParentProcessId=$($eater.ParentProcessId)" | Select-Object ProcessId, Name, CommandLine
+~~~
+
+~~~text الناتج (الشغلانة متشغّلة من نافذة تانية)
+ProcessId Name        CommandLine
+--------- ----        -----------
+    11420 conhost.exe \??\C:\WINDOWS\system32\conhost.exe 0x4
+    10332 PING.EXE    ping  -n 60 127.0.0.1
+    33056 pwsh.exe    pwsh  -NoProfile -File consumer.ps1
+~~~
+
+([[conhost.exe]] ده الـ console اللي ويندوز بيعمله للـ [[cmd]] المستخبي؛ متلمسوش.)
+
+---
+
+## ٣. وقّف المصدر
+
+~~~text الناتج
+stopping feeder pid 37928 (parent 28696 = job 28696: True)
+job exited in 10s: True
+out.txt: summary saved
+summary: lines=8 replies=6 max=1ms
+~~~
+
+[[ping]] مات، والـ pipe اتقفل، و [[ReadLine()]] رجّع [[$null]]، فالبرنامج خرج من اللفّة وكتب الملخص وطبع [[summary saved]]، و [[cmd]] خلص لأن الاتنين خلصوا.
+
+### والعكس: لو قتلت البرنامج
+
+~~~text الناتج (Stop-Process على pwsh.exe اللي تحت الشغلانة)
+stopping consumer pid 7692 (parent 30504 = job 30504: True)
+job exited in 10s: False
+out.txt:
+summary: (none)
+~~~
+
+ومش بس الملخص ضاع: بعدها بثواني الـ [[PING.EXE]] كان لسه شغّال تحت [[cmd]] (و [[cmd]] نفسه لسه عايش مستنيه). [[ping]] بيكتب في pipe محدش بيقرا منه، والكتابة بتفشل، وهو مكمّل لحد الـ ٦٠ ردّ. فاضطرينا نوقّفه برقمه هو كمان. الدرس: اللي بيقتل البرنامج بيسيب وراه نص شغلانة.
+
+---
+
+## ٤. نفس الفكرة على لينكس (و WSL)
+
+~~~bash
+cd /tmp
+printf "%s\n" "for i in \$(seq 1 600); do echo tick \$i; sleep 0.1; done" > feeder.sh
+printf "%s\n" "n=0; while read -r line; do n=\$((n+1)); done" "echo lines=\$n > summary.txt; echo summary saved" > consumer.sh
+bash -c "bash feeder.sh | bash consumer.sh > out.txt" &
+job=$!
+sleep 2
+ps -o pid,ppid,args --ppid $job
+feeder=$(pgrep -P $job -f feeder.sh)
+kill $feeder
+wait $job; echo "job exit=$?"
+cat out.txt summary.txt
+~~~
+
+~~~text الناتج (ubuntu:24.04)
+    PID    PPID COMMAND
+     10       8 bash feeder.sh
+     11       8 bash consumer.sh
+job exit=0
+summary saved
+lines=20
+~~~
+
+- [[ps -o pid,ppid,args --ppid $job]]: العمليات اللي أبوها الشغلانة، بأوامرها. نفس [[Win32_Process]] و [[ParentProcessId]].
+- [[pgrep -P $job -f feeder.sh]]: رقم العملية اللي أبوها [[$job]] **و** أمرها فيه [[feeder.sh]]. [[-P]] = الأب، و [[-f]] = دوّر في الأمر كله مش الاسم بس.
+- [[kill]] من غير رقم إشارة = [[SIGTERM]]: «اقفل لو سمحت».
+- [[job exit=0]]: كود الـ pipe هو كود **آخر** أمر فيه (البرنامج)، وهو خلص عادي.
+
+والعكس على لينكس مختلف عن ويندوز: لما قتلنا [[consumer.sh]]، [[$__{PIPESTATUS[*]}]] طلّع [[141 143]]. [[143]] = 128 + 15 ([[SIGTERM]]، احنا قتلناه)، و [[141]] = 128 + 13 ([[SIGPIPE]]): المصدر مات لوحده أول ما حاول يكتب في pipe مقفول. على لينكس الكتابة في pipe مقفول بتموّت الكاتب افتراضيًا؛ على ويندوز بترجّع خطأ والبرنامج يقرر، و [[ping]] قرر يكمّل.
+
+---
+
+## الخلاصة
+
+1. ارسم الشغلانة: مين بيغذّي مين، ومين بيكتب النتيجة في الآخر.
+2. لاقي المصدر بـ **الأب والأمر** ([[Win32_Process]] و [[ParentProcessId]] و [[CommandLine]] على ويندوز، و [[pgrep -P]] و [[ps --ppid]] على لينكس)، مش بالاسم.
+3. وقّفه **برقمه** ([[Stop-Process -Id]] أو [[kill]]).
+4. استنى الشغلانة تخلص لوحدها ([[WaitForExit]] أو [[wait]]) بحد أقصى، واتأكد إن النتيجة اتكتبت.
+5. لو البرنامج مخلصش في الوقت: ساعتها بس توقّفه هو، وتعرف إن الناتج ممكن يكون ناقص.`,
+          deep: {
+            why: R`الشغل الطويل اللي بيتوقّف بدري حاجة يومية: تسجيل شاشة، أو تحويل فيديو، أو سكربت بيجمع بيانات من جهاز. وبرامج كتير (ffmpeg مثلًا) مبتكتبش «الفهرس» أو «الملخص» غير في الآخر، فلو ماتت في النص الملف كله ممكن يبقى بايظ. إنك تقفل المصدر بيدّيك نهاية طبيعية من غير ما البرنامج يكون عنده زرار «وقّف واحفظ».`,
+            how: R`الـ pipe عبارة عن طرفين: واحد للكتابة وواحد للقراية. لما كل اللي ماسكين طرف الكتابة يقفلوه (والموت بيقفله)، القراية بترجّع «نهاية» (0 bytes): [[ReadLine()]] بترجّع [[$null]] في .NET، و [[read]] بترجّع كود غلط في bash. ولما العكس يحصل (القارئ مات)، الكاتب بياخد [[SIGPIPE]] على لينكس (بيموت افتراضيًا)، و [[ERROR_NO_DATA]] على ويندوز (البرنامج يقرر). و [[Win32_Process.ParentProcessId]] بيتسجّل وقت إنشاء العملية ومبيتغيّرش، فلو الأب مات ممكن الرقم ده يتدّي لعملية جديدة؛ عشان كده بتتأكد من الأب **و** الأمر **و** إن الأب لسه عايش.`,
+            when: R`توقّف تسجيل أو تحويل في النص وعايز الملف يتقفل صح، أو سكربت بيغذّي أداة تلخيص وعايز التقرير، أو بتختبر برنامج وعايز تشوف بيعمل إيه لما الدخل يخلص فجأة.`,
+            mistakes: R`[[Stop-Process -Name]] أو [[taskkill /IM]] أو [[pkill name]] فيموت شغل حد تاني بنفس الاسم. وتقتل البرنامج بدل المصدر فتخسر الملخص ويفضل المصدر شغّال. وتعتمد على [[ParentProcessId]] لوحده من غير ما تشوف [[CommandLine]] وإن الأب لسه عايش. و [[pgrep -f]] بكلمة موجودة في أمر الأب كمان ([[pgrep -f feeder.sh]] من غير [[-P]] بيلاقي [[bash -c "bash feeder.sh | ..."]] نفسه). ومتستناش بعد ما توقّف، فتقرا الملف قبل ما يتكتب.`,
+          },
+          sol: R`المثال في 7.7 و 5.1: جدول فيه [[PING.EXE]] اتنين (واحد [[127.0.0.2]] أبوه مختلف و [[ping  -n 60 127.0.0.1]] أبوه الشغلانة)، و [[True]]، و [[lines=8 replies=6 max=1ms]]، والـ ping التاني فضل شغّال ([[other still running: True]]) ووقّفناه برقمه بعدها. قتل البرنامج بدل المصدر: [[job exited in 10s: False]] و [[summary: (none)]] والـ ping لسه تحت [[cmd]]. لينكس (ubuntu:24.04 في Docker): [[feeder=10]] ثم [[job exit=0]] و [[lines=20]]، وقتل البرنامج طلّع [[pipestatus=141 143]].`,
+          practice: [
+            { lvl: 'سريع', t: R`اقرا وتوقّع: في الشغلانة [[ping -n 60 127.0.0.1 | pwsh -File consumer.ps1]] على ويندوز، بعد ٥ ثواني، قول اللي هيحصل في كل حالة: (أ) [[Stop-Process]] على [[PING.EXE]] بتاعها، (ب) [[Stop-Process]] على [[pwsh.exe]] بتاعها، (ج) [[Stop-Process -Name ping]]، (د) نفس (ب) بس على لينكس بـ [[feeder.sh]] و [[consumer.sh]].`, done: R`لكل حالة: مين هيموت، والملخص هيتكتب ولا لأ، والمصدر هيفضل شغّال ولا لأ.`, sol: R`| الحالة | النتيجة | ليه |
+|---|---|---|
+| (أ) المصدر | الملخص اتكتب [[lines=8 replies=6 max=1ms]] والشغلانة خلصت ([[True]]) | الـ pipe اتقفل، و [[ReadLine()]] رجّع [[$null]] |
+| (ب) البرنامج | [[summary: (none)]] و [[job exited in 10s: False]]، والـ ping لسه شغّال | ويندوز: الكتابة في pipe مقفول بترجّع خطأ، و [[ping]] بيكمّل |
+| (ج) بالاسم | زي (أ) للشغلانة، **بس** كل ping تاني على الجهاز مات معاه | [[-Name]] بيوقّف كل العمليات اللي بالاسم ده |
+| (د) لينكس | البرنامج [[143]] والمصدر مات لوحده [[141]] | [[SIGPIPE]] بيموّت الكاتب افتراضيًا |
+
+الغلطة الشائعة: تفتكر إن (ب) زي (أ) «لأن الاتنين بيوقّفوا الشغلانة». (ب) بتوقّف النتيجة وبتسيب المصدر.` },
+            { lvl: 'تطبيق', t: R`ابني [[Stop-Feeder]]: دالة بتاخد رقم الشغلانة واسم المصدر، وترفض لو الشغلانة مش شغّالة، أو لو لقت تحتها صفر أو أكتر من عملية بالاسم ده، وإلا توقّفها برقمها وتستنى الشغلانة تخلص (بحد أقصى). جرّبها ٣ مرات: باسم غلط، وبالاسم الصح، وتاني بعد ما الشغلانة خلصت.`, done: R`أول مرة ترفض ([[found 0]])، والتانية توقّف وتطبع [[job finished]] والملخص بيتكتب، والتالتة ترفض ([[is not running]])، في 7 و 5.1.`, sol: R`~~~powershell stop-feeder.ps1
+function Stop-Feeder([int]$JobId, [string]$Name, [int]$TimeoutSec = 10) {
+    $job = Get-Process -Id $JobId -ErrorAction SilentlyContinue
+    if (-not $job) { throw "job $JobId is not running" }
+    $kids = @(Get-CimInstance Win32_Process -Filter "Name='$Name' AND ParentProcessId=$JobId")
+    if ($kids.Count -ne 1) { throw "expected 1 '$Name' under job $JobId, found $($kids.Count)" }
+    "stopping $($kids[0].ProcessId): $($kids[0].CommandLine.Trim())"
+    Stop-Process -Id $kids[0].ProcessId
+    if (-not $job.WaitForExit($TimeoutSec * 1000)) { throw "job $JobId did not finish in $TimeoutSec s" }
+    'job finished'
+}
+Set-Location $PSScriptRoot; Remove-Item summary.txt -ErrorAction SilentlyContinue
+$job = Start-Process cmd -ArgumentList '/c', 'ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1 > out.txt' -WindowStyle Hidden -PassThru
+Start-Sleep 4
+try { Stop-Feeder -JobId $job.Id -Name 'ffmpeg.exe' } catch { "refused: $_" }
+Stop-Feeder -JobId $job.Id -Name 'PING.EXE'
+Get-Content summary.txt
+try { Stop-Feeder -JobId $job.Id -Name 'PING.EXE' } catch { "refused: $_" }
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الشكل؛ الأرقام بتتغير كل مرة فكتبناها <pid>)
+refused: expected 1 'ffmpeg.exe' under job <pid>, found 0
+stopping <pid>: ping  -n 60 127.0.0.1
+job finished
+lines=7 replies=5 max=1ms
+refused: job <pid> is not running
+~~~
+
+**ليه كده:** [[@(...)]] بيخلي النتيجة array حتى لو عنصر واحد أو مفيش، فـ [[.Count]] مضمون. والرفض لو أكتر من واحد مهم: لو الشغلانة فيها مصدرين بنفس الاسم، اختيار واحد عشوائي ممكن يوقّف الغلط. و [[.Trim()]] لأن [[CommandLine]] بتاع [[cmd]] بيسيب مسافة في الآخر. والتحقق إن الشغلانة عايشة في الأول بيحمي من رقم قديم اتدّى لعملية تانية.
+
+الغلطة الشائعة: [[Get-CimInstance ... | Stop-Process]] على طول من غير ما تعد النتايج: لو الفلتر طلع أوسع من اللي فاكره هيوقّف كله.` },
+            { lvl: 'تحدي', t: R`على لينكس (Docker [[ubuntu:24.04]]): ابني نفس المعمل بـ [[feeder.sh]] و [[consumer.sh]]، ووقّف المصدر بـ [[pgrep -P]]، واطبع كود الشغلانة والملخص. وبعدين جرّب العكس (اقتل [[consumer.sh]]) واطبع [[$__{PIPESTATUS[*]}]] جوه الشغلانة، وفسّر الرقمين.`, done: R`الحالة الأولى: [[job exit=0]] والملخص فيه رقم أقل من 600. التانية: [[pipestatus=141 143]] ومفيش [[summary.txt]]، وعارف ليه 141 و 143.`, sol: R`~~~bash
+docker run --rm ubuntu:24.04 bash -c '
+cd /tmp
+printf "%s\n" "for i in \$(seq 1 600); do echo tick \$i; sleep 0.1; done" > feeder.sh
+printf "%s\n" "n=0; while read -r line; do n=\$((n+1)); done" "echo lines=\$n > summary.txt; echo summary saved" > consumer.sh
+bash -c "bash feeder.sh | bash consumer.sh > out.txt; echo pipestatus=\$__{PIPESTATUS[*]}" &
+job=$!
+sleep 2
+kill $(pgrep -P $job -f consumer.sh)
+wait $job; echo "job exit=$?"
+cat summary.txt'
+~~~
+
+~~~text الناتج: قتل البرنامج
+pipestatus=141 143
+job exit=0
+cat: summary.txt: No such file or directory
+~~~
+
+(والحالة الأولى هي سكربت القسم ٤ في الشرح: [[feeder=10]] و [[job exit=0]] و [[summary saved]] و [[lines=20]].)
+
+**ليه كده:** كود العملية اللي ماتت بإشارة = 128 + رقم الإشارة. [[143]] = 128 + 15 ([[SIGTERM]] من [[kill]] بتاعنا على [[consumer.sh]]). [[141]] = 128 + 13 ([[SIGPIPE]]): [[feeder.sh]] كتب السطر الجاي في pipe ملوش قارئ فالنظام موّته. و [[job exit=0]] لأن آخر أمر في [[bash -c]] هو [[echo]] نفسه.
+
+الغلطة الشائعة: [[pgrep -f feeder.sh]] من غير [[-P]]: أمر الشغلانة نفسه ([[bash -c "bash feeder.sh | ..."]]) فيه [[feeder.sh]]، فممكن تلاقيه هو كمان.` },
+            { lvl: 'تطبيق', t: R`عندك شغلانة شغّالة من نافذة تانية (مفيش [[$job]] في إيدك): [[ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1]]. اكتب الأوامر اللي توصل بيها لرقم المصدر ابتداءً من البرنامج اللي بياكل، وتتأكد إن أبوهم واحد وعايش، وبعدين توقّف المصدر.`, done: R`طلعت رقم [[PING.EXE]] اللي أبوه هو أبو [[consumer.ps1]]، واتأكدت إن الأب عايش، ووقّفته، والملخص اتكتب.`, sol: R`~~~powershell find-feeder.ps1
+$eater = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object CommandLine -like '*consumer.ps1*')
+if ($eater.Count -ne 1) { throw "expected 1 consumer, found $($eater.Count)" }
+$parentId = $eater[0].ParentProcessId
+if (-not (Get-Process -Id $parentId -ErrorAction SilentlyContinue)) { throw "parent $parentId is gone" }
+$feeder = @(Get-CimInstance Win32_Process -Filter "Name='PING.EXE' AND ParentProcessId=$parentId")
+"consumer $($eater[0].ProcessId), parent $parentId, feeder $($feeder.ProcessId): $($feeder.CommandLine.Trim())"
+Stop-Process -Id $feeder[0].ProcessId
+(Get-Process -Id $parentId).WaitForExit(10000)
+Get-Content .\summary.txt
+~~~
+
+~~~text الناتج (7.7، الشغلانة متشغّلة من عملية تانية قبلها بـ ٥ ثواني)
+consumer 33056, parent 28144, feeder 10332: ping  -n 60 127.0.0.1
+True
+lines=8 replies=6 max=1ms
+~~~
+
+**ليه كده:** البرنامج اللي بياكل سهل تلاقيه بأمره ([[consumer.ps1]] مميز)، والمصدر ابن **نفس الأب** (الاتنين اتعملوا من نفس [[cmd]]). التأكد إن الأب عايش بيحمي من حالة إن الأب مات ورقمه اتدّى لحد تاني، فتلاقي «اخوات» مالهمش علاقة. ومفيش في إيدك process object للشغلانة، فـ [[(Get-Process -Id $parentId).WaitForExit(10000)]] بيجيبه من رقم الأب ويستنى ([[True]]: خلصت).
+
+الغلطة الشائعة: [[Where-Object CommandLine -like '*ping*']] على كل العمليات: هيطلع معاك أي حاجة في أمرها كلمة ping، حتى سكربتات اسمها فيه الكلمة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Win32_Process class", url: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-process" },
+            { t: "Microsoft Learn: Stop-Process", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.management/stop-process" },
+            { t: "Microsoft Learn: Pipes (Win32)", url: "https://learn.microsoft.com/windows/win32/ipc/pipes" },
+            { t: "man7: pipe(7) (SIGPIPE, end of file)", url: "https://man7.org/linux/man-pages/man7/pipe.7.html" },
+            { t: "man7: pgrep(1)", url: "https://man7.org/linux/man-pages/man1/pgrep.1.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`], sh: R`bash`, run: R`printf "%s\n" "for i in \$(seq 1 600); do echo tick \$i; sleep 0.1; done" > feeder.sh
+printf "%s\n" "n=0; while read -r line; do n=\$((n+1)); done" "echo lines=\$n > summary.txt; echo summary saved" > consumer.sh
+bash -c "bash feeder.sh | bash consumer.sh > out.txt" &
+job=$!
+sleep 2
+kill $(pgrep -P $job -f feeder.sh)
+wait $job; echo "job exit=$?"
+cat out.txt`, expect: [R`job exit=0`, R`summary saved`] },
+          ],
+        },
       ],
     }
 ]);
