@@ -2123,6 +2123,241 @@ git -C app.git archive --format=tar main | tar -tf -
 git -C app.git rev-list --count main..release-x`, expect: [R`ref: refs/heads/main`, R`f.txt`, R`1`] },
           ],
         },
+        {
+          cmd: "clone --no-checkout و git diff: كل الملفات ممسوحة",
+          title: "بعد git clone --no-checkout، الأمر git diff <commit> بيقول كل الملفات ممسوحة: الـ index فاضي، و git read-tree HEAD بيرجّع المقارنة صح",
+          learn: R`تفهم إن [[git diff <commit>]] بيقارن الـ commit بالملفات **اللي git متابعها** (اللي في الـ index) بس، فلما الـ index يبقى فاضي بعد [[git clone --no-checkout]] كل ملف بيبان ممسوح حتى لو موجود على الديسك. تكشفها بـ [[git ls-files | wc -l]]، وتصلّحها بـ [[git read-tree HEAD]] أو [[git reset -q]] من غير ما تلمس ملفاتك، وتحط فحص في سكربتك يرفض لما «أكتر من النص مختلف».`,
+          out: R`[[git ls-files | wc -l]] بيقول [[0]]، و [[git diff HEAD --stat]] بيقول [[4 files changed, 5 deletions(-)]]. بعد [[git read-tree HEAD]] الرقم [[4]]، والـ diff بيبيّن تعديلك الحقيقي بس: [[style.css | 1 +]].`,
+          desc: R`عندك فولدر من ZIP (من غير [[.git]])، وعايز تعرف هو أقرب لأنهي commit. عشان توفّر وقت عملت [[git clone --no-checkout]] ونقلت الـ [[.git]] جوه الفولدر. أي [[git diff]] بيقول **كل** الملفات ممسوحة، مع إن الملفات قدامك.
+1. **العَرَض:** [[git diff HEAD --stat]] = كل الملفات [[deletions]]، و [[git status --short]] بيطلّع كل ملف مرتين: [[D]] و [[??]].
+2. **التضييق:** [[git ls-files | wc -l]] = [[0]]. git مش متابع ولا ملف.
+3. **السبب:** [[--no-checkout]] مبيملاش الـ index. و [[git diff <commit>]] بيقارن الـ commit بالملفات اللي في الـ index، فالملفات اللي مش فيه «مش موجودة» بالنسباله.
+4. **الحل:** [[git read-tree HEAD]] (أو [[git reset -q]]): بيملا الـ index من الـ commit ومبيلمسش الديسك.
+5. **التأكيد:** [[git ls-files | wc -l]] = عدد ملفات الـ commit، والـ diff فيه تعديلك بس.
+6. **المنع:** سكربت المقارنة يرفض لو أكتر من نص الملفات مختلف.`,
+          example: R`git clone -q --no-checkout shop tmp && mv tmp/.git zipdir/ && rmdir tmp
+cd zipdir
+git ls-files | wc -l
+git diff HEAD --stat
+git read-tree HEAD
+git ls-files | wc -l
+git diff HEAD --stat`,
+          lines: [
+            R`بينزّل تاريخ الريبو [[shop]] من غير ما يطلّع ملفات ([[--no-checkout]])، وبينقل الـ [[.git]] جوه فولدر الـ ZIP، وبيمسح الفولدر المؤقت الفاضي.`,
+            R`بيدخل فولدر الـ ZIP، اللي بقى ريبو.`,
+            R`بيعدّ الملفات اللي في الـ index (اللي git متابعها): [[0]].`,
+            R`بيقارن الـ commit بالفولدر: كل الملفات [[deletions]]، لأن الـ index فاضي.`,
+            R`بيملا الـ index من الـ commit اللي عليه [[HEAD]]، من غير ما يكتب أي ملف على الديسك.`,
+            R`بيعدّ تاني: [[4]]، زي عدد ملفات الـ commit.`,
+            R`المقارنة دلوقتي حقيقية: [[style.css]] بس، وهو الملف اللي عدّلته.`,
+          ],
+          try: R`اعمل ريبو فيه ٤ ملفات و commit، وانسخ ملفاته لفولدر تاني وعدّل ملف واحد. اعمل [[git clone --no-checkout]] وانقل الـ [[.git]] للفولدر. شغّل [[git status --short]]: ليه كل ملف طالع مرتين؟ وبعد [[git read-tree HEAD]]؟`,
+          teach: R`## ١. المعمل
+
+ريبو [[shop]] فيه ٤ ملفات و commitين ([[v2]] زوّد سطر في [[app.js]]). وفولدر [[zipdir]] فيه نفس ملفات [[v2]]، وزيادة سطر في [[style.css]] (ده «تعديلك»).
+
+~~~bash
+git clone -q --no-checkout shop tmp && mv tmp/.git zipdir/ && rmdir tmp
+cd zipdir
+git diff HEAD --stat
+git status --short
+~~~
+
+~~~text Git Bash
+ README.md  | 1 -
+ app.js     | 2 --
+ index.html | 1 -
+ style.css  | 1 -
+ 4 files changed, 5 deletions(-)
+D  README.md
+D  app.js
+D  index.html
+D  style.css
+?? README.md
+?? app.js
+?? index.html
+?? style.css
+~~~
+
+**كل ملف طالع مرتين:** [[D]] في العمود الأول (الـ index فاضي، فبالنسبة للـ commit الملف «اتشال من الـ staging»)، و [[??]] (الملف على الديسك بس git مش متابعه). ده التوقيع بتاع المشكلة.
+
+## ٢. التضييق: سؤال واحد
+
+~~~bash
+git ls-files | wc -l
+~~~
+
+~~~text
+0
+~~~
+
+[[git ls-files]] بيطبع الملفات اللي في الـ index. [[0]] يعني git مش متابع حاجة.
+
+## ٣. السبب
+
+git بيشتغل على تلات حاجات: **الـ commit** (التاريخ)، و**الـ index** (قايمة الملفات المتابعة بأرقامها)، و**الفولدر** (الملفات على الديسك).
+
+- [[git clone]] العادي بينزّل التاريخ، **وبيملا الـ index**، وبيكتب الملفات.
+- [[git clone --no-checkout]] (أو [[-n]]) بينزّل التاريخ بس. الـ index فاضي.
+- [[git diff <commit>]] بيقارن الـ commit بالفولدر، **لكن بس للملفات اللي في الـ index**. الملف اللي مش في الـ index مش بيتقرا، فبالنسبة للمقارنة هو مش موجود.
+
+## ٤. الحل
+
+~~~bash
+git read-tree HEAD
+git ls-files | wc -l
+git diff HEAD --stat
+git status --short
+~~~
+
+~~~text Git Bash
+4
+ style.css | 1 +
+ 1 file changed, 1 insertion(+)
+ M style.css
+~~~
+
+- **[[git read-tree HEAD]]:** بيقرا شجرة الملفات بتاعة الـ commit ويحطها في الـ index. مبيكتبش على الديسك.
+- **[[git reset -q]]** (من غير [[--hard]]) بيعمل نفس النتيجة هنا: رجّع الـ index لـ [[HEAD]] وسيب الملفات. جرّبته وطلّع [[ M style.css]] بالظبط.
+
+ودلوقتي أي مقارنة حقيقية:
+
+~~~bash
+git diff HEAD~1 --stat
+~~~
+
+~~~text
+ app.js    | 1 +
+ style.css | 1 +
+ 2 files changed, 2 insertions(+)
+~~~
+
+الفولدر أقرب لـ [[HEAD]] (ملف واحد مختلف) منه لـ [[HEAD~1]] (ملفين).
+
+## ٥. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[git checkout main]] | رفض: [[error: The following untracked working tree files would be overwritten by checkout]]. ولو عدّى (بـ [[-f]]) هيكتب فوق تعديلك. |
+| [[git reset --hard]] | بيكتب نسخة الـ commit فوق الملفات، فتعديلك في [[style.css]] يضيع. |
+| [[git add -A]] | بيملا الـ index من **الديسك**، فالـ diff بين الـ commit والـ index هيبقى صح، بس انت كده عملت staging لحاجات مكنتش ناوي عليها. |
+| clone عادي | صح وآمن، بس بيكتب نسخة تانية من الملفات. [[read-tree]] أسرع لما الفولدر موجود أصلًا. |
+
+## ٦. المنع: فحص «أكتر من النص»
+
+أي سكربت بيقارن فولدر بـ commits يرفض لو الفرق كبير بشكل مش منطقي:
+
+~~~bash guard-diff.sh
+c=$__{1:-HEAD}
+total=$(git ls-tree -r --name-only "$c" | wc -l)
+changed=$(git diff --name-only "$c" | wc -l)
+echo "$changed of $total differ from $c"
+if [ $((changed * 2)) -gt "$total" ]; then echo "refusing: more than half differ, check the index first (git ls-files | wc -l)"; exit 1; fi
+echo ok
+~~~
+
+~~~text قبل read-tree، وبعده
+4 of 4 differ from HEAD~1
+refusing: more than half differ, check the index first (git ls-files | wc -l)
+exit=1
+2 of 4 differ from HEAD~1
+ok
+exit=0
+~~~
+
+الفحص ده كان معمول عشان غلطة تانية (فولدر ملوش علاقة بالريبو)، ومسك الغلطة دي كمان.
+
+## ٧. على لينكس
+
+نفس المعمل في Docker (git 2.45.4): [[files in index: 0]] و [[4 files changed, 5 deletions(-)]]، وبعد [[read-tree]] [[files in index: 4]] و [[style.css | 1 +]].`,
+          deep: {
+            why: R`git بيقارن اللي **متابعه**. الـ index هو القايمة دي. أي حاجة بتفضّي الـ index ([[--no-checkout]]، أو [[git rm --cached -r .]]، أو إنك تنقل [[.git]] من مكان لمكان) بتخلّي الملفات اللي على الديسك «غريبة» عن git.`,
+            how: R`[[git ls-files | wc -l]] أول سؤال، وقارنه بـ [[git ls-tree -r --name-only HEAD | wc -l]]. لو الأول [[0]] والتاني أكبر: [[git read-tree HEAD]].`,
+            when: R`كل ما تركّب [[.git]] على فولدر موجود: ZIP، أو نسخة من سيرفر، أو backup. وكل ما الـ diff يطلع كله [[D]] أو كل ملف يطلع [[D]] و [[??]] مع بعض.`,
+            mistakes: R`- تصدّق الـ diff وتقول «الفولدر ملوش علاقة بالريبو».
+- تعمل [[git checkout -f]] أو [[reset --hard]] عشان «تظبط» وتمسح تعديلك.
+- تفتكر [[--no-checkout]] بيوفّر وقت في كل حالة: هو بيوفّر كتابة الملفات، بس محتاج [[read-tree]] بعده لو هتقارن.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (مع [[core.autocrlf=false]] عشان رسايل CRLF متدخلش في الناتج)، وفي Docker على لينكس بـ git 2.45.4: نفس الأرقام. الريبو والملفات مخترعة.`,
+          ref: [
+            { t: "git clone (--no-checkout)", url: "https://git-scm.com/docs/git-clone" },
+            { t: "git diff", url: "https://git-scm.com/docs/git-diff" },
+            { t: "git read-tree", url: "https://git-scm.com/docs/git-read-tree" },
+            { t: "git ls-files", url: "https://git-scm.com/docs/git-ls-files" },
+          ],
+          pre: [{ to: "git/فولدر ZIP لريبو git", why: R`نفس المعمل: فولدر من غير .git وعايز تعرف هو أنهي نسخة` }],
+          practice: [
+            { lvl: 'سريع', t: R`اعمل [[git clone --no-checkout]] لأي ريبو صغير عندك، وادخله، وشغّل [[ls -A]] و [[git ls-files | wc -l]] و [[git status --short | head -4]]. فسّر اللي ظهر.`, done: R`شفت إن الفولدر فيه [[.git]] بس، والـ index [[0]]، وكل ملف [[D]].`, sol: R`~~~bash
+git clone -q --no-checkout shop copy && cd copy
+ls -A
+git ls-files | wc -l
+git status --short | head -4
+~~~
+
+~~~text Git Bash
+.git
+0
+D  README.md
+D  app.js
+D  index.html
+D  style.css
+~~~
+
+- الفولدر فاضي غير [[.git]]: [[--no-checkout]] ما كتبش ملفات.
+- الـ index [[0]]، فـ git شايف إن كل ملف في الـ commit «اتشال».
+- مفيش [[??]] هنا، لأن الديسك فاضي فعلًا. في فولدر الـ ZIP كان فيه [[??]] كمان لكل ملف.` },
+            { lvl: 'تطبيق', t: R`في فولدر الـ ZIP بعد ما نقلت فيه [[.git]] من clone بـ [[--no-checkout]]: صلّح المقارنة بطريقتين مختلفتين ([[read-tree]] و [[reset -q]]) على نسختين من الفولدر، وأثبت إن الاتنين طلّعوا نفس الناتج، وإن تعديلك فضل على الديسك.`, done: R`الاتنين طلّعوا [[ M style.css]]، و [[tail -1 style.css]] لسه فيه سطرك.`, sol: R`~~~bash
+cd zipdir && git read-tree HEAD && git status --short && tail -1 style.css && cd ..
+cd z2 && git reset -q && git status --short && tail -1 style.css
+~~~
+
+~~~text Git Bash
+ M style.css
+my change
+ M style.css
+my change
+~~~
+
+- [[read-tree HEAD]]: بيكتب الـ index من شجرة الـ commit.
+- [[reset -q]] من غير [[--hard]] = [[--mixed]]: بيرجّع الـ index لـ [[HEAD]] ومبيلمسش الفولدر. [[-q]] بيسكّت قايمة «Unstaged changes».
+- [[ M]] (مسافة قبل الـ M) = الملف متغير على الديسك ومش متعمله staging. ده الصح.
+- ولو جرّبت [[git checkout main]] قبل التصليح: [[error: The following untracked working tree files would be overwritten by checkout]] و [[exit=1]]. git نفسه رفض يكتب فوق ملفاتك.` },
+            { lvl: 'تحدي', t: R`اكتب [[guard-diff.sh <commit>]]: بيعدّ ملفات الـ commit والملفات المختلفة عنه، ويرفض بـ [[exit 1]] لو أكتر من النص مختلف، ويقول للمستخدم يشيك على إيه. جرّبه قبل [[read-tree]] وبعده.`, done: R`قبل: [[4 of 4]] و [[refusing]] و [[exit=1]]. بعد: [[2 of 4]] و [[ok]] و [[exit=0]].`, sol: R`~~~bash guard-diff.sh
+c=$__{1:-HEAD}
+total=$(git ls-tree -r --name-only "$c" | wc -l)
+changed=$(git diff --name-only "$c" | wc -l)
+echo "$changed of $total differ from $c"
+if [ $((changed * 2)) -gt "$total" ]; then echo "refusing: more than half differ, check the index first (git ls-files | wc -l)"; exit 1; fi
+echo ok
+~~~
+
+~~~text bash guard-diff.sh HEAD~1; echo "exit=$?" (قبل read-tree ثم بعده)
+4 of 4 differ from HEAD~1
+refusing: more than half differ, check the index first (git ls-files | wc -l)
+exit=1
+2 of 4 differ from HEAD~1
+ok
+exit=0
+~~~
+
+- [[$__{1:-HEAD}]]: أول وسيط، ولو مفيش يبقى [[HEAD]].
+- [[git ls-tree -r --name-only]]: ملفات الـ commit نفسه (مش الـ index)، فالعدد صح حتى لو الـ index فاضي.
+- [[git diff --name-only "$c"]]: اسم كل ملف مختلف، و [[wc -l]] بيعدّهم.
+- [[changed * 2 > total]] بدل القسمة: الحساب في bash أرقام صحيحة بس.
+- رسالة الرفض بتقول **الخطوة الجاية** ([[git ls-files | wc -l]])، مش «فيه مشكلة» وخلاص.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`g() { git -c user.name=me -c user.email=me@lab.test -c core.autocrlf=false -c init.defaultBranch=main "$@"; }
+g init -q shop && for f in a.txt b.txt; do echo "v1 $f" > shop/$f; done && g -C shop add . && g -C shop commit -qm v1
+mkdir zipdir && cp shop/*.txt zipdir/ && echo more >> zipdir/b.txt
+g clone -q --no-checkout shop tmp && mv tmp/.git zipdir/ && rmdir tmp && cd zipdir
+echo "index=$(git ls-files | wc -l | tr -d ' ')"
+echo "before=$(git diff --name-only HEAD | wc -l | tr -d ' ')"
+git read-tree HEAD
+echo "index=$(git ls-files | wc -l | tr -d ' ')"
+echo "after=$(git diff --name-only HEAD | tr -d '\n')"`, expect: [R`index=0`, R`before=2`, R`index=2`, R`after=b.txt`] },
+          ],
+        },
       ]
     }
 ]);

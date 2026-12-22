@@ -8784,6 +8784,11 @@
   "date": "2026-12-20",
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
+ "git|clone --no-checkout و git diff: كل الملفات ممسوحة": {
+  "hash": "3f985cbf2706",
+  "date": "2026-12-22",
+  "on": "Git Bash 2.x (Windows) + lab-git docker (git 2.45.4)"
+ },
  "git|color.ui و core.pager و core.whitespace و help.autoCorrect": {
   "hash": "3d3945ad247f",
   "date": "2026-12-20",
