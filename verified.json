@@ -6714,6 +6714,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11), Compose v5.3.0"
  },
+ "docker|أداة مش مسموح تشغّلها على جهازك: Docker و sha256sum -c و npm pack": {
+  "hash": "dfb13fed8f1f",
+  "date": "2026-12-22",
+  "on": "Docker Desktop 29.6.1 on Windows (alpine:3.20, BuildKit ADD --checksum), Git Bash sha256sum, pwsh Get-FileHash, npm 11.19.1"
+ },
  "docker|أسرار وقت الـ build": {
   "hash": "e510e54e3bdd",
   "date": "2026-10-06",

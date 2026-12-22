@@ -2182,7 +2182,297 @@ guard shop_test; guard shop; echo "rc=$?"
 printf 'a int\nb varchar\n' > e.txt; printf 'b varchar\na int\n' > r.txt
 diff <(sort e.txt) <(sort r.txt) && echo "same columns"`, expect: [R`ok shop_test`, R`refusing shop`, R`rc=1`, R`same columns`] },
           ],
-        }
+        },
+        {
+          cmd: "أداة مش مسموح تشغّلها على جهازك: Docker و sha256sum -c و npm pack",
+          title: "محتاج أداة جاهزة (binary) أو حزمة npm، وتشغيلها على جهازك مش مسموح أو مش واثق فيها: نزّلها جوه Dockerfile بيتأكد من الـ checksum (sha256sum -c أو ADD --checksum)، واقرا الحزمة بـ npm pack قبل ما سكربتاتها تشتغل",
+          learn: R`تبدّل خطوة ممنوعة («نزّل exe وشغّله») بطريقة أأمن: الأداة بتتنزّل وتشتغل جوه container، والـ build بيقع لو البايتات مش هي اللي الناشر قال عليها ([[sha256sum -c]] أو [[ADD --checksum]]). وتعرف إن [[npm install]] بيشغّل سكربتات الحزمة ([[postinstall]])، وإن [[npm pack]] بينزّل نفس الملف من غير ما يشغّل حاجة، فتقراه وتقارن الـ [[integrity]] بتاعه.`,
+          out: R`الـ build السليم: [[3]] من [[jq]] جوه الـ container. بـ checksum غلط: [[/usr/local/bin/jq: FAILED]] و [[did not complete successfully: exit code: 1]]. و [[ADD --checksum]] الغلط: [[ERROR: digest mismatch]]. و [[npm pack esbuild@0.24.0]] بيطلّع [[esbuild-0.24.0.tgz]] وجواه [[\"postinstall\": \"node install.js\"]] من غير ما يشغّله.`,
+          desc: R`محتاج [[jq]] (أو أي أداة) في سكربت، وسياسة الجهاز (أو عقلك) بتقول: متنزّلش برنامج من النت وتشغّله هنا.
+1. **الخطوة الممنوعة:** [[curl -O tool.exe && ./tool.exe]] على جهازك.
+2. **البديل:** Dockerfile بينزّل الأداة **جوه الـ image**، ويقارن الـ SHA-256 بتاعها بالرقم المنشور، وبيقع لو مختلف. الأداة بتشتغل في container معزول.
+3. **الـ checksum ده بيضمن إيه:** إن الملف هو هو اللي الناشر نشره (مش ناقص ولا متغيّر في السكة). مش بيضمن إن الناشر نفسه أمين.
+4. **حزم npm:** [[npm install]] بيشغّل [[preinstall]]/[[install]]/[[postinstall]] بتوع الحزمة على جهازك. [[npm pack NAME@VER]] بينزّل الـ tarball بس، فتقرا [[package.json]] بتاعها وتقارن الـ integrity بـ [[npm view]].
+5. **التأكيد:** الـ build بيقع بـ checksum غلط (اتجرّب)، والـ integrity المحسوبة = المنشورة.`,
+          example: R`grep "jq-linux-amd64$" sums.txt
+docker build -q -t lab-jq:1 .
+echo '{"shop":{"items":3}}' | docker run --rm -i lab-jq:1 .shop.items
+docker build --build-arg JQ_SHA=0000000000000000000000000000000000000000000000000000000000000000 -t lab-jq:bad .
+npm pack esbuild@0.24.0
+tar -xOzf esbuild-0.24.0.tgz package/package.json | grep -A2 '"scripts"'`,
+          lines: [
+            R`بياخد الرقم المنشور للملف من [[sha256sum.txt]] بتاع الإصدار (الناشر بيحطه جنب الملفات): [[5942c9b0…8ff5  jq-linux-amd64]].`,
+            R`بيبني الـ image من الـ Dockerfile اللي تحت: تنزيل، وفحص، و [[chmod]]. [[-q]] بيطبع رقم الـ image بس.`,
+            R`بيشغّل [[jq]] جوه container ويبعتله JSON من stdin ([[-i]])، و [[--rm]] بيمسح الـ container بعدها. الناتج [[3]].`,
+            R`نفس الـ build برقم غلط عن قصد: [[sha256sum -c]] بيطبع [[FAILED]] والـ build بيقع. ده الاختبار إن الفحص شغال فعلًا.`,
+            R`بينزّل ملف الحزمة ([[.tgz]]) من الـ registry للفولدر الحالي، من غير ما يفكه في [[node_modules]] ولا يشغّل أي سكربت.`,
+            R`بيقرا [[package.json]] من جوه الـ tarball على الـ stdout ([[-O]]) من غير ما يفك حاجة على الديسك، و [[grep]] بيوري السكربتات: [[postinstall]].`,
+          ],
+          try: R`خد أي أداة بتنشر [[sha256sum.txt]] أو [[SHA256SUMS]] مع إصداراتها. اكتب Dockerfile بينزّلها ويتأكد منها، وابنيه مرة بالرقم الصح ومرة بعد ما تغيّر حرف واحد في الرقم.`,
+          teach: R`## ١. الفكرة
+
+الخطوة اللي مش مسموحة: ملف تنفيذي من النت بيشتغل على جهازك بصلاحياتك. البديل مش «متعملش»؛ البديل إنك تشيل الخطرين:
+
+| الخطر | البديل |
+|---|---|
+| الملف اتغيّر في السكة، أو نسخة تانية غير اللي فاكرها | [[sha256sum -c]] برقم الناشر، والـ build بيقع لو مختلف |
+| البرنامج بيلمس ملفاتك وإعداداتك | بيشتغل في container، ومش شايف غير اللي انت بتديهوله |
+
+## ٢. الرقم المنشور
+
+~~~bash
+curl -sSfL -o sums.txt https://github.com/jqlang/jq/releases/download/jq-1.7.1/sha256sum.txt
+grep "jq-linux-amd64$" sums.txt
+~~~
+
+~~~text
+5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5  jq-linux-amd64
+~~~
+
+- [[-f]]: لو الرابط رجّع 404 يبقى خطأ، مش صفحة HTML متحفظة باسم الملف.
+- [[$]] في الـ grep: آخر السطر، عشان [[jq-linux-amd64]] بس مش أي اسم بيبدأ بيه.
+- الشكل: الـ hash، مسافتين، اسم الملف. ده الشكل اللي [[sha256sum -c]] بيقراه.
+
+## ٣. الـ Dockerfile
+
+~~~dockerfile Dockerfile
+FROM alpine:3.20
+ARG JQ_SHA=5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5
+RUN wget -q -O /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64 \
+ && echo "$JQ_SHA  /usr/local/bin/jq" | sha256sum -c - \
+ && chmod +x /usr/local/bin/jq
+ENTRYPOINT ["jq"]
+~~~
+
+- **[[ARG JQ_SHA=…]]:** الرقم في متغير ليه قيمة افتراضية، وتقدر تغيّره من [[--build-arg]] (هنستخدمه عشان نختبر الفشل).
+- **[[echo "$JQ_SHA  /usr/local/bin/jq" | sha256sum -c -]]:** بيعمل سطر بنفس شكل [[sha256sum.txt]] ويبعته لـ [[sha256sum -c]]، و [[-]] = «اقرا القايمة من stdin». بيحسب الـ hash للملف ويقارن. مختلف = exit 1.
+- **[[&&]] بين التلاتة:** لو الفحص فشل، الـ [[chmod]] مبيحصلش والـ [[RUN]] كله بيفشل، فالـ build بيقف. لو كتبتهم بـ [[;]] الـ build كان هيعدّي بملف مش متأكد منه.
+- **مسافتين** بين الـ hash والاسم: ده الشكل الرسمي (مسافة + علامة نوع القراية). bash بيسيبهم زي ما هم جوه double quotes.
+
+~~~bash
+docker build -q -t lab-jq:1 .
+echo '{"shop":{"items":3}}' | docker run --rm -i lab-jq:1 .shop.items
+docker run --rm lab-jq:1 --version
+~~~
+
+~~~text
+sha256:80d993ea6f3c…
+3
+jq-1.7.1
+~~~
+
+## ٤. اختبر إن الفحص بيمسك فعلًا
+
+فحص عمرك ما شفته بيفشل مش فحص. غيّر الرقم:
+
+~~~bash
+docker build --progress=plain -t lab-jq:bad --build-arg JQ_SHA=0000000000000000000000000000000000000000000000000000000000000000 .
+~~~
+
+~~~text
+#5 20.19 /usr/local/bin/jq: FAILED
+#5 20.19 sha256sum: WARNING: 1 of 1 computed checksums did NOT match
+#5 ERROR: process "/bin/sh -c wget -q -O /usr/local/bin/jq … | sha256sum -c -  && chmod +x /usr/local/bin/jq" did not complete successfully: exit code: 1
+~~~
+
+[[--progress=plain]] بيطبع ناتج كل خطوة كامل (من غيره Docker بيختصر الناتج). والـ image [[lab-jq:bad]] ماتعملتش.
+
+## ٥. نفس الفكرة أقصر: [[ADD --checksum]]
+
+~~~dockerfile add/Dockerfile
+# syntax=docker/dockerfile:1
+FROM alpine:3.20
+ADD --checksum=sha256:5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5 --chmod=755 https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64 /usr/local/bin/jq
+ENTRYPOINT ["jq"]
+~~~
+
+~~~text echo '[1,2]' | docker run --rm -i lab-jq:add length
+2
+~~~
+
+وبرقم غلط:
+
+~~~text
+#6 ERROR: digest mismatch sha256:5942c9b0…8ff5: sha256:0042c9b0…8ff5
+~~~
+
+- [[# syntax=docker/dockerfile:1]] أول سطر: بيقول لـ BuildKit يستخدم أحدث نسخة من قواعد الـ Dockerfile، وفيها [[--checksum]] للروابط. أول مرة بينزّلها، فالـ build أبطأ شوية.
+- [[--chmod=755]]: بيخلي الملف قابل للتشغيل من غير [[RUN chmod]].
+- الفرق: [[ADD]] مش محتاج [[wget]] ولا [[sha256sum]] جوه الـ image. و [[RUN]] بيشتغل في أي نسخة Docker قديمة.
+
+## ٦. على ويندوز من غير Docker: اتأكد بس، متشغّلش
+
+لو نزّلت الملف على الجهاز عشان تفحصه أو تنقله:
+
+~~~bash
+sha256sum -c --ignore-missing sums.txt
+~~~
+
+~~~text Git Bash
+jq-linux-amd64: OK
+~~~
+
+~~~powershell
+(Get-FileHash jq-linux-amd64 -Algorithm SHA256).Hash.ToLower() -eq "5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5"
+~~~
+
+~~~text
+True
+~~~
+
+- [[--ignore-missing]]: الملف فيه أرقام لكل الإصدارات (ويندوز وماك ولينكس…)، فاتجاهل اللي مش عندك.
+- [[Get-FileHash]] بيرجّع الرقم بحروف كبيرة، و [[.ToLower()]] عشان المقارنة تبقى بنفس الشكل. (في PowerShell [[-eq]] على النصوص مش بيفرّق بين الكبير والصغير أصلًا، بس الـ [[ToLower]] بيخلي الرقم يتطبع زي المنشور لو هتنسخه.)
+- ولو غيّرت بايت واحد ([[echo x >> jq-linux-amd64]]): [[jq-linux-amd64: FAILED]] و [[WARNING: 1 computed checksum did NOT match]] و [[exit=1]].
+
+## ٧. حزم npm: [[npm pack]] قبل [[npm install]]
+
+[[npm install]] بيشغّل سكربتات الحزمة على جهازك (وأي حزمة هي محتاجاها). [[npm pack]] بينزّل نفس الملف ويقف:
+
+~~~bash
+npm pack esbuild@0.24.0
+tar -tzf esbuild-0.24.0.tgz | head -4
+tar -xOzf esbuild-0.24.0.tgz package/package.json | grep -A2 '"scripts"'
+~~~
+
+~~~text
+esbuild-0.24.0.tgz
+package/bin/esbuild
+package/install.js
+package/lib/main.js
+package/package.json
+  "scripts": {
+    "postinstall": "node install.js"
+  },
+~~~
+
+يعني [[npm install esbuild]] هيشغّل [[node install.js]] على جهازك. دلوقتي تقدر تقرا [[install.js]] قبلها ([[tar -xOzf esbuild-0.24.0.tgz package/install.js | less]]).
+
+وتتأكد إن الملف هو هو اللي في الـ registry:
+
+~~~bash
+npm view esbuild@0.24.0 dist.integrity
+node -e "const c=require('crypto'),fs=require('fs');console.log('sha512-'+c.createHash('sha512').update(fs.readFileSync('esbuild-0.24.0.tgz')).digest('base64'))"
+~~~
+
+~~~text
+sha512-FuLPevChGDshgSicjisSooU0cemp/sGXR841D5LHMB7mTVOmsEHcAxaH3irL53+8YDIeVNQEySh4DaYU/iuPqQ==
+sha512-FuLPevChGDshgSicjisSooU0cemp/sGXR841D5LHMB7mTVOmsEHcAxaH3irL53+8YDIeVNQEySh4DaYU/iuPqQ==
+~~~
+
+الـ integrity = SHA-512 للـ tarball بـ base64. ده نفس الرقم اللي بيتكتب في [[package-lock.json]] وبيتفحص في كل install.
+
+ولو قررت تنزّلها من غير السكربتات: [[npm install --ignore-scripts ./esbuild-0.24.0.tgz]]. خد بالك إن حزم كتير محتاجة السكربت ده عشان تشتغل (بينزّل binary مناسب لجهازك)، فـ [[--ignore-scripts]] قرار، مش زرار أمان مجاني.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تشغّلها على الجهاز «مرة واحدة بس» | المرة الواحدة كفاية لو الملف متغيّر. |
+| تتأكد من الحجم أو الاسم | ملف متغيّر ممكن يبقى بنفس الحجم والاسم. الـ hash بس هو اللي بيتغيّر مع أي بايت. |
+| الـ checksum جنب الملف على نفس السيرفر وخلاص | بيمسك التنزيل البايظ، بس لو السيرفر نفسه اتخترق الاتنين بيتغيّروا مع بعض. الأقوى: توقيع (GPG أو Sigstore) لو الناشر بيعمله. |
+| [[docker run]] بـ [[-v $HOME:/h]] | رجّعت للـ container كل ملفاتك. اديله الفولدر اللي محتاجه بس. |`,
+          deep: {
+            why: R`أي ملف بيتنزّل بيعدّي على سيرفرات وكاشات وبروكسيات، وأي واحد منهم ممكن يغيّره أو يقطعه. الـ SHA-256 بيتغيّر كله لو بايت واحد اتغيّر، فمقارنته برقم الناشر بتقول «ده نفس الملف بالظبط». والـ container بيحط حدود: البرنامج مش شايف ملفاتك ولا إعداداتك إلا اللي انت بتربطه.`,
+            how: R`(١) هات الرقم من صفحة الإصدار نفسها ([[SHA256SUMS]] أو [[sha256sum.txt]] أو [[.sha256]] جنب الملف). (٢) حطه في الـ Dockerfile ثابت (أو [[ARG]] بقيمة افتراضية)، مش تحسبه من الملف اللي نزّلته (كده بتقارن الملف بنفسه). (٣) [[wget … && echo "SHA  path" | sha256sum -c - && chmod]] أو [[ADD --checksum]]. (٤) ابني مرة برقم غلط واتأكد إنه وقع. (٥) لـ npm: [[npm pack]] و [[tar -xOzf … package/package.json]] و [[npm view … dist.integrity]].`,
+            when: R`جهاز شغل عليه سياسة «مفيش برامج من بره»، وأدوات CLI في CI، وأي Dockerfile بينزّل binary من GitHub releases، وأي حزمة npm جديدة أو مش مشهورة قبل ما تدخل المشروع.`,
+            mistakes: R`- تحسب الـ hash للملف اللي نزّلته وتحطه في الـ Dockerfile: بتثبّت أي حاجة نزلت، حتى لو متغيرة.
+- [[;]] بدل [[&&]] في الـ [[RUN]]: الفحص يفشل والـ build يكمّل.
+- مسافة واحدة بين الـ hash والاسم في نسخ قديمة من [[sha256sum]] = [[no properly formatted checksum lines found]]. اكتب اتنين.
+- تفتكر [[npm pack]] بيشغّل الحزمة: هو بينزّل بس. و [[npm install]] من الـ tarball بيشغّل السكربتات عادي.`,
+          },
+          sol: R`اتجرّب على ويندوز بـ Docker Desktop (Engine 29.6.1) و [[alpine:3.20]]، و Git Bash و [[pwsh]] لـ [[sha256sum]] و [[Get-FileHash]]، و npm 11.19.1 بكاش في فولدر المعمل. [[jq]] و [[esbuild]] حزم عامة حقيقية بأرقامها المنشورة؛ أسماء الـ images مخترعة واتمسحت بعد المعمل. جملة «مسافة واحدة في نسخ قديمة» من وثائق coreutils مش من تشغيل.`,
+          ref: [
+            { t: "sha256sum (GNU coreutils)", url: "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html" },
+            { t: "Dockerfile reference: ADD --checksum", url: "https://docs.docker.com/reference/dockerfile/#add---checksum" },
+            { t: "Get-FileHash", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash" },
+            { t: "npm pack", url: "https://docs.npmjs.com/cli/commands/npm-pack" },
+            { t: "npm scripts (install lifecycle)", url: "https://docs.npmjs.com/cli/using-npm/scripts" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تشغّل حاجة: إيه اللي هيحصل للـ build لو الـ [[RUN]] اتكتب بـ [[;]] بدل [[&&]] والـ checksum غلط؟ وبعدين جرّبها.`, done: R`الـ build نجح والـ image اتعملت رغم [[FAILED]]، وعرفت ليه.`, sol: R`~~~dockerfile Dockerfile.semi
+FROM alpine:3.20
+ARG JQ_SHA=0000000000000000000000000000000000000000000000000000000000000000
+RUN wget -q -O /usr/local/bin/jq https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64 ; \
+    echo "$JQ_SHA  /usr/local/bin/jq" | sha256sum -c - ; \
+    chmod +x /usr/local/bin/jq
+~~~
+
+~~~text docker build --progress=plain -f Dockerfile.semi -t lab-jq:semi . 2>&1 | grep -E "FAILED|DONE|naming"
+#5 24.03 /usr/local/bin/jq: FAILED
+#5 DONE 24.1s
+#6 naming to docker.io/library/lab-jq:semi done
+~~~
+
+- الـ [[RUN]] كله بيتحكم عليه بكود **آخر** أمر فيه. آخر أمر [[chmod]] ونجح، فالخطوة «نجحت».
+- الـ [[FAILED]] اتطبع واتنسى، والـ image فيها ملف مش متأكد منه.
+- [[&&]] بتخلّي أي فشل يوقف السلسلة، فالخطوة تفشل والـ build يقف.` },
+            { lvl: 'تطبيق', t: R`حمّل أي ملف من إصدار على GitHub بينشر [[sha256sum.txt]]، واتأكد منه بطريقتين: [[sha256sum -c --ignore-missing]] في Git Bash و [[Get-FileHash]] في PowerShell. وبعدين زوّد بايت واحد للملف وكرر.`, done: R`[[OK]] و [[True]] قبل التغيير، و [[FAILED]] و [[False]] بعده.`, sol: R`~~~bash
+curl -sSfL -o sums.txt https://github.com/jqlang/jq/releases/download/jq-1.7.1/sha256sum.txt
+curl -sSfL -o jq-linux-amd64 https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64
+sha256sum -c --ignore-missing sums.txt
+pwsh -NoProfile -Command '(Get-FileHash jq-linux-amd64).Hash.ToLower() -eq "5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5"'
+echo x >> jq-linux-amd64
+sha256sum -c --ignore-missing sums.txt; echo "exit=$?"
+~~~
+
+~~~text
+jq-linux-amd64: OK
+True
+jq-linux-amd64: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+sha256sum: sums.txt: no file was verified
+exit=1
+~~~
+
+- [[Get-FileHash]] من غير [[-Algorithm]] بيستخدم SHA256 افتراضيًا.
+- بايت واحد ([[x]] وسطر جديد) غيّر الرقم كله، مع إن الملف شكله نفس الحجم تقريبًا ونفس الاسم.
+- [[no file was verified]]: مع [[--ignore-missing]]، الملف الوحيد اللي اتفحص فشل، فمفيش ولا ملف «اتأكد منه».
+- الملف ده لينكس، فمش هتقدر تشغّله على ويندوز أصلًا. احنا بنفحصه بس.` },
+            { lvl: 'تطبيق', t: R`قبل ما تضيف حزمة npm جديدة لمشروع: نزّلها بـ [[npm pack]]، واطبع سكربتات الـ install بتاعتها (لو فيه)، واطبع عدد ملفاتها، وقارن الـ integrity بالـ registry. جرّب على [[esbuild@0.24.0]].`, done: R`شفت [[postinstall]]، و [[7]] ملفات، والرقمين متطابقين.`, sol: R`~~~bash
+npm pack esbuild@0.24.0 >/dev/null 2>&1
+tar -xOzf esbuild-0.24.0.tgz package/package.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const p=JSON.parse(s);console.log(p.scripts||'no scripts')})"
+tar -tzf esbuild-0.24.0.tgz | wc -l
+[ "$(npm view esbuild@0.24.0 dist.integrity)" = "sha512-$(openssl dgst -sha512 -binary esbuild-0.24.0.tgz | base64 -w0)" ] && echo "integrity ok"
+~~~
+
+~~~text
+{ postinstall: 'node install.js' }
+7
+integrity ok
+~~~
+
+- [[JSON.parse]] بدل [[grep]]: بيطبع الـ [[scripts]] كلها حتى لو متقسمة على سطور.
+- [[openssl dgst -sha512 -binary | base64 -w0]]: نفس الحساب اللي npm بيعمله (SHA-512 خام بعدين base64)، من غير node. ([[-w0]] = من غير ما يكسر السطر.)
+- الخطوة الجاية لو فيه [[postinstall]]: اقرا الملف ([[tar -xOzf esbuild-0.24.0.tgz package/install.js]]) قبل ما تقرر.` },
+            { lvl: 'تحدي', t: R`اعمل Dockerfile لأداة تانية من اختيارك بطريقة [[ADD --checksum]]، وخلّي الـ container يشتغل بمستخدم مش root، وشغّله على فولدر واحد بس من جهازك (مش الـ home كله). أثبت إن الأداة مش شايفة ملفات بره الفولدر.`, done: R`الأداة اشتغلت، و [[id -u]] جوه مش [[0]]، و [[ls /h]] مش موجود.`, sol: R`~~~dockerfile Dockerfile
+# syntax=docker/dockerfile:1
+FROM alpine:3.20
+ADD --checksum=sha256:5942c9b0934e510ee61eb3e30273f1b3fe2590df93933a93d7c58b81d19c8ff5 --chmod=755 https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-amd64 /usr/local/bin/jq
+USER 1000:1000
+WORKDIR /data
+ENTRYPOINT ["jq"]
+~~~
+
+~~~bash
+docker build -q -t lab-jq:user .
+mkdir -p data && echo '{"n":5}' > data/in.json
+docker run --rm -v "$(pwd -W)/data":/data lab-jq:user .n in.json
+docker run --rm -v "$(pwd -W)/data":/data --entrypoint sh lab-jq:user -c 'id -u; ls /data; ls /h 2>&1'
+~~~
+
+~~~text
+5
+1000
+in.json
+ls: /h: No such file or directory
+~~~
+
+- [[USER 1000:1000]]: الأداة مش root جوه الـ container، فحتى جوه مش هتقدر تعدّل ملفات النظام.
+- [[-v ".../data":/data]]: الفولدر ده بس متربط. باقي الجهاز مش موجود بالنسبالها.
+- [[$(pwd -W)]] في Git Bash عشان Docker يستلم مسار ويندوز ([[C:/…]]) بدل [[/c/…]].
+- [[--entrypoint sh]]: بدل [[jq]] عشان نفحص من جوه.` },
+          ],
+        },
       ]
     }
 ]);
