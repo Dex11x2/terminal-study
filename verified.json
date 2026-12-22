@@ -20739,6 +20739,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container (simulated VPS) + client"
  },
+ "vps|موقع ثابت على container nginx: تلات مفاجآت": {
+  "hash": "db000c0da53f",
+  "date": "2026-12-22",
+  "on": "Docker Desktop VM bind mounts: nginx:1.27-alpine + alpine rsync helper; Chrome headless (module MIME error); Git Bash; ubuntu:24.04 (inode ci)"
+ },
  "vps|موقع ثابت كبير: tar على ssh": {
   "hash": "7c52411a85ee",
   "date": "2026-12-22",

@@ -2858,6 +2858,470 @@ cp -p lf.js lf.js.bak && [ ! lf.js.bak -nt lf.js ] && [ ! lf.js -nt lf.js.bak ] 
 body='{"id":1}'; s1=$(printf '%s' "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}'); s2=$(echo "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}')
 [ "$s1" != "$s2" ] && echo "echo adds a newline: different HMAC"`, expect: [R`LF and CRLF differ`, R`same after tr`, R`cp -p kept mtime`, R`echo adds a newline: different HMAC`] },
           ],
+        },
+        {
+          cmd: "موقع ثابت على container nginx: تلات مفاجآت",
+          title: "رفعت نسخة جديدة لموقع ثابت جوه container nginx: الموقع لسه بيعرض القديم، وملف .mjs المتصفح رافضه، وتعديل الإعداد مش بيتقري",
+          learn: R`تفهم إن الـ bind mount في Docker مربوط بالفولدر أو الملف نفسه (الـ inode)، مش بالاسم، فـ [[mv]] لفولدر و [[sed -i]] لملف بيخلّوا الـ container شايف القديم. تحدّث المحتوى في مكانه بـ [[rsync -a --checksum --delete]] بعد [[--dry-run --itemize-changes]] وتقرا رموزه، وتعرف ليه [[--checksum]] مهم، وتكشف نوع الملف اللي السيرفر بيبعته بـ [[curl -w "%{content_type}"]] وتصلّح [[.mjs]] في nginx، وتعرف إن كاش المتصفح ممكن يخبّي التصليح.`,
+          out: R`[[curl]] بيرجّع النسخة الجديدة من غير restart، و [[viewer.mjs]] بيرجع [[application/javascript]]، و Chrome بيحمّل الـ module ([[loaded 1]])، و [[stat -c %i]] للملف بره وجوه الـ container نفس الرقم.`,
+          desc: R`موقع ثابت (HTML و CSS و JS) شغّال على [[nginx:1.27-alpine]]، والفولدر [[public/]] متركّب جواه بـ [[-v]]، وملف الإعداد متركّب لوحده. رفعت نسخة جديدة، وطلعت تلات مشاكل محدش شافها على الجهاز:
+1. **[[mv public public.old && mv new public]]**: الفولدر الجديد مكانه، و [[curl]] لسه بيرجّع القديم. الـ container مربوط بالفولدر **نفسه** اللي بقى اسمه [[public.old]]. الحل: تحدّث المحتوى جوه نفس الفولدر بـ [[rsync]].
+2. **[[viewer.mjs]]**: nginx بيبعته [[application/octet-stream]]، و Chrome بيرفض يشغّل module بالنوع ده. على الجهاز كان شغّال لأن سيرفر التطوير بيبعته JavaScript. الحل: [[types { application/javascript mjs; }]] في الإعداد.
+3. **[[sed -i]] على ملف الإعداد عشان تضيف السطر ده**: الملف اتعدّل بره، وجوه الـ container لسه القديم. [[sed -i]] بيعمل ملف جديد (inode جديد). الحل: [[docker restart]] مرة، وبعد كده التعديل بـ [[cat new > file]].
+والدرس: بعد أي رفع، [[curl]] على الصفحات والملفات ونوعها على الدومين الحقيقي، مش فتح الموقع على جهازك.`,
+          example: R`docker inspect -f '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{end}}' lab-shop-web
+stat -c "%i %n" public public.old; docker exec lab-shop-web stat -c "%i %n" /usr/share/nginx/html
+rsync -a --checksum --delete --dry-run --itemize-changes staging/ public/
+cp -a public backup-20261222 && rsync -a --checksum --delete staging/ public/
+curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8088/viewer.mjs
+sed "s/old/new/" default.conf > /tmp/new.conf && cat /tmp/new.conf > default.conf`,
+          lines: [
+            R`بيطبع كل mount في الـ container: المصدر على السيرفر ومكانه جوه. **فخ:** بيطبع المسار اللي اتكتب في [[-v]]، مش الفولدر اللي الـ container ماسكه فعلًا. بعد [[mv]] المسار ده بقى فولدر تاني.`,
+            R`[[stat -c "%i %n"]] = رقم الـ inode (هوية الملف أو الفولدر على الديسك) والاسم. بتقارن رقم الفولدر بره بالرقم جوه الـ container: لو مختلفين، الـ container شايف فولدر تاني.`,
+            R`[[-a]] = انسخ زي ما هو (الصلاحيات والوقت والفولدرات جوه بعض). [[--checksum]] = قارن المحتوى مش الحجم والوقت بس. [[--delete]] = امسح من [[public/]] اللي مش موجود في [[staging/]]. [[--dry-run]] = قول هتعمل إيه من غير ما تعمل. [[--itemize-changes]] = سطر لكل ملف بالسبب. [[/]] في آخر [[staging/]] = محتوى الفولدر، مش الفولدر نفسه.`,
+            R`نسخة احتياطية الأول ([[cp -a]] بيحافظ على كل حاجة)، و [[&&]] = لو النسخ فشل متكمّلش. وبعدين نفس الأمر من غير [[--dry-run]]. الملفات بتتكتب **جوه** [[public/]] نفسه، فالـ inode بتاعه مبيتغيّرش.`,
+            R`[[%{content_type}]] = النوع اللي السيرفر قال عليه في هيدر [[Content-Type]]. ده اللي المتصفح بيصدّقه، مش امتداد الملف.`,
+            R`تعديل ملف متركّب لوحده من غير ما الـ inode يتغيّر: [[sed]] من غير [[-i]] يكتب النسخة الجديدة في ملف مؤقت، و [[cat ... >]] يكتب المحتوى **جوه** الملف الأصلي (نفس الـ inode) بدل ما يبدّله.`,
+          ],
+          try: R`اعمل فولدر [[public/]] فيه [[index.html]] (v1) و [[old.html]]، و [[staging/]] فيه [[index.html]] (v2) و [[viewer.mjs]]، وشغّل [[nginx:1.27-alpine]] بـ [[-v .../public:/usr/share/nginx/html:ro]] و [[-v .../default.conf:/etc/nginx/conf.d/default.conf:ro]]. جرّب [[mv]] وشوف [[curl]] والـ inodes، ورجّع، وجرّب [[rsync --dry-run]] بـ [[--checksum]] ومن غيره، وبعدين الرفع. وبعدين [[sed -i]] على الإعداد مقابل [[cat >]]. وبعدين [[curl -w "%{content_type}"]] على [[viewer.mjs]] قبل وبعد التصليح.`,
+          teach: R`## المعمل
+
+على سيرفر لينكس حقيقي الأوامر دي بتتشغّل في فولدر الموقع على طول. على Docker Desktop «ديسك السيرفر» هو الـ VM بتاع Docker، فالأوامر اللي بتلمس الملفات اتشغّلت في container مساعد فيه [[rsync]] ومركّب نفس الفولدر ([[/tmp/lab-shop]]). المهم إن كل حاجة بتحصل على لينكس حقيقي وبـ bind mount حقيقي، زي السيرفر بالظبط.
+
+~~~text ls -l public staging
+public:
+-rw-r--r-- 1 root root 16 Dec 22 20:14 app.css
+-rw-r--r-- 1 root root 12 Dec 22 20:14 index.html
+-rw-r--r-- 1 root root  4 Dec 22 20:14 old.html
+
+staging:
+-rw-r--r-- 1 root root 16 Dec  1 00:00 app.css
+-rw-r--r-- 1 root root 12 Dec 22 20:14 index.html
+-rw-r--r-- 1 root root 17 Dec 22 20:14 viewer.mjs
+~~~
+
+- [[public/]] = اللي شغّال دلوقتي (v1). [[staging/]] = النسخة الجديدة (v2) اللي اترفعت جنبه.
+- [[app.css]] نفس المحتوى في الاتنين، بس الوقت مختلف (زي ملف اتنزّل من git من جديد).
+- [[index.html]] الحجم واحد (١٢ بايت: [[<h1>v1</h1>]] و [[<h1>v2</h1>]]) والمحتوى مختلف. خلي بالك منه.
+
+~~~bash
+docker run -d --name lab-shop-web -p 127.0.0.1:8088:80 \
+  -v /tmp/lab-shop/public:/usr/share/nginx/html:ro \
+  nginx:1.27-alpine
+~~~
+
+(لحد دلوقتي بإعداد nginx الافتراضي اللي في الصورة. ملف إعداد بتاعنا هيدخل في المفاجأة ٣.)
+
+> على Git Bash الأوامر اللي فيها [[-v /tmp/...]] اتشغّلت بـ [[MSYS_NO_PATHCONV=1]]، عشان المسار يوصل لـ Docker زي ما هو (درس «Git Bash ومسارات docker»).
+
+---
+
+## المفاجأة ١: [[mv]] والموقع لسه قديم
+
+الطريقة اللي بتبان «ذرية» ونضيفة: جهّز نسخة، وبدّل الأسامي.
+
+~~~bash
+cp -a staging new && mv public public.old && mv new public
+cat public/index.html
+curl -s http://127.0.0.1:8088/
+~~~
+
+~~~text
+<h1>v2</h1>
+<h1>v1</h1>
+~~~
+
+الملف على الديسك v2، والسيرفر بيرجّع v1. و [[viewer.mjs]] الجديد [[404]]. شوف جوه الـ container:
+
+~~~text docker exec lab-shop-web ls /usr/share/nginx/html
+app.css
+index.html
+old.html
+~~~
+
+ده محتوى [[public.old]]. الدليل:
+
+~~~text stat -c "%i %n" public public.old; docker exec lab-shop-web stat -c "%i %n" /usr/share/nginx/html
+197 public
+187 public.old
+187 /usr/share/nginx/html
+~~~
+
+### ليه؟
+
+[[-v /tmp/lab-shop/public:/usr/share/nginx/html]] = **bind mount**. لحظة ما الـ container بيبدأ، الـ kernel بيربط [[/usr/share/nginx/html]] بالفولدر اللي كان اسمه [[public]] **ساعتها** (inode 187). الربط ده بالفولدر نفسه، مش بالاسم. [[mv]] بيغيّر الاسم بس، فالفولدر 187 (اللي بقى [[public.old]]) لسه هو اللي جوه. و [[public]] الجديد (197) محدش مربوط بيه.
+
+والفخ الأكبر:
+
+~~~text docker inspect -f '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{end}}' lab-shop-web
+/tmp/lab-shop/public -> /usr/share/nginx/html
+~~~
+
+[[inspect]] بيقولك [[public]]، وده المسار اللي **اتكتب** وقت التشغيل، مش اللي الـ container ماسكه دلوقتي. لو صدّقته هتفضل تدوّر في مكان غلط.
+
+رجّعت الوضع: [[rm -r public && mv public.old public]] (الـ container رجع شايف الاسم الصح لنفس الفولدر 187).
+
+### الحل: حدّث المحتوى جوه نفس الفولدر
+
+جرّب الأول من غير ما تغيّر حاجة:
+
+~~~text rsync -a --checksum --delete --dry-run --itemize-changes staging/ public/
+*deleting   old.html
+.f..t...... app.css
+>fc........ index.html
+>f+++++++++ viewer.mjs
+~~~
+
+### إزاي تقرا السطور دي
+
+كل سطر = ملف، وأول ١١ حرف = إيه اللي هيحصل وليه:
+
+| الحرف | مكانه | معناه |
+|---|---|---|
+| [[*deleting]] | السطر كله | هيتمسح من [[public/]] لأنه مش في [[staging/]] ([[--delete]]) |
+| [[>]] | الأول | هيتنقل محتوى للملف ده (استقبال) |
+| [[.]] | الأول | مفيش محتوى هيتنقل، صفات بس (زي الوقت) |
+| [[f]] | التاني | ملف عادي ([[d]] فولدر، [[L]] symlink) |
+| [[+++++++++]] | الباقي | ملف جديد خالص |
+| [[c]] | التالت | المحتوى مختلف (من [[--checksum]]) |
+| [[s]] | الرابع | الحجم مختلف |
+| [[t]] | الخامس | وقت التعديل مختلف، وهيتظبط |
+
+يعني: [[old.html]] هيتمسح، و [[app.css]] وقته بس هيتظبط (المحتوى واحد)، و [[index.html]] محتواه هيتغيّر، و [[viewer.mjs]] جديد. ده بالظبط اللي عايزه.
+
+### ليه [[--checksum]]؟
+
+نفس الأمر من غيره:
+
+~~~text rsync -a --delete --dry-run --itemize-changes staging/ public/
+*deleting   old.html
+>f..t...... app.css
+>f+++++++++ viewer.mjs
+~~~
+
+**[[index.html]] اختفى من القايمة.** من غير [[--checksum]] rsync بيقارن الحجم ووقت التعديل بس، وهنا الاتنين زي بعض:
+
+~~~text stat -c "%Y %s %n" public/index.html staging/index.html
+1797970465 12 public/index.html
+1797970465 12 staging/index.html
+~~~
+
+نفس الثانية ونفس الحجم، فـ rsync افترض إنه نفس الملف. كان هيرفع كل حاجة **إلا** الصفحة الرئيسية. ده بيحصل فعلًا مع ملفات بتتولّد في نفس اللحظة (build) أو بتتنسخ بأوقاتها. وكمان [[app.css]] بقى [[>f..t]] بدل [[.f..t]]: كان هيتنقل كله على الفاضي. [[--checksum]] أبطأ (بيقرا كل ملف)، بس لموقع ثابت الفرق ثواني.
+
+الرفع، بعد نسخة احتياطية:
+
+~~~bash
+cp -a public backup-20261222
+rsync -a --checksum --delete --itemize-changes staging/ public/
+stat -c "%i %n" public
+curl -s http://127.0.0.1:8088/
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8088/old.html
+~~~
+
+~~~text
+*deleting   old.html
+.f..t...... app.css
+>fc........ index.html
+>f+++++++++ viewer.mjs
+187 public
+<h1>v2</h1>
+404
+~~~
+
+نفس الـ inode (187)، والسيرفر شايف الجديد على طول من غير restart.
+
+> **بديل اتجرّب:** تركّب الفولدر **الأب** بدل [[public]] نفسه ([[-v /tmp/lab-p:/srv/shop:ro]] و [[root /srv/shop/public;]] في nginx). ساعتها [[mv public public.old && mv new public]] بيشتغل، لأن الـ container شايف الأب، والاسم [[public]] جواه بقى يشاور على الجديد: [[curl]] رجّع v1 قبل الـ [[mv]] و v2 بعده. ده تبديل ذري حقيقي (الزائر مبيشوفش نص نسخة)، بس محتاج تعيد إنشاء الـ container مرة بالـ mount الجديد. [[rsync]] أسهل لو مش عايز تلمس الـ container.
+
+---
+
+## المفاجأة ٢: [[.mjs]] والمتصفح رافضه
+
+~~~text curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8088/viewer.mjs
+200 application/octet-stream
+~~~
+
+[[200]]، يعني الملف موجود. بس النوع [[application/octet-stream]] = «بيانات مش معروفة». صفحة فيها [[<script type=module>]] بتعمل [[import]] منه، في Chrome headless:
+
+~~~text console
+Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "application/octet-stream". Strict MIME type checking is enforced for module scripts per HTML spec.
+~~~
+
+الـ modules (عكس [[<script>]] العادي) لازم تيجي بنوع JavaScript، والمتصفح بيرفضها غير كده. فأي ميزة معتمدة على الملف ده (زي عارض PDF) بتقف من غير أي رسالة للمستخدم.
+
+### ليه على الجهاز كان شغّال؟
+
+سيرفر التطوير (Vite مثلًا) بيعرف [[.mjs]] ويبعته JavaScript. nginx بيحدد النوع من ملف [[mime.types]]:
+
+~~~text docker exec lab-shop-web grep -n javascript /etc/nginx/mime.types
+8:    application/javascript                           js;
+~~~
+
+[[js]] بس، من غير [[mjs]]. وأي امتداد مش في القايمة بياخد [[default_type]]، وده [[application/octet-stream]].
+
+### التصليح المطلوب
+
+سطر في إعداد الموقع:
+
+~~~nginx
+location ~* \.mjs$ { types { application/javascript mjs; } }
+~~~
+
+- [[~* \.mjs$]] = أي مسار بيخلص بـ [[.mjs]].
+- [[types { ... }]] جوه الـ location بيستبدل جدول الأنواع للطلبات دي بس، و [[mjs]] بقى JavaScript.
+
+بس عشان نضيفه محتاجين ملف إعداد بتاعنا، وهنا المفاجأة التالتة.
+
+---
+
+## المفاجأة ٣: تعديل الإعداد مش بيتقري
+
+الـ container اتعمل من جديد، والمرة دي فيه ملف إعداد متركّب **لوحده** (زي أغلب السيرفرات):
+
+~~~nginx default.conf
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    location / { try_files $uri $uri/ /index.html; }
+}
+~~~
+
+~~~bash
+docker run -d --name lab-shop-web -p 127.0.0.1:8088:80 \
+  -v /tmp/lab-shop/public:/usr/share/nginx/html:ro \
+  -v /tmp/lab-shop/default.conf:/etc/nginx/conf.d/default.conf:ro \
+  nginx:1.27-alpine
+~~~
+
+([[try_files ... /index.html]] = أي مسار مش موجود يرجّع [[index.html]]، زي أي SPA. هنرجع له في الآخر.)
+
+ضفت سطر الـ [[.mjs]] بـ [[sed -i]]:
+
+~~~bash
+stat -c "%i %n" default.conf
+sed -i 's#^}#    location ~* \\.mjs$ { types { application/javascript mjs; } }\n}#' default.conf
+stat -c "%i %n" default.conf
+docker exec lab-shop-web stat -c "%i %n" /etc/nginx/conf.d/default.conf
+~~~
+
+~~~text
+217 default.conf
+220 default.conf
+217 /etc/nginx/conf.d/default.conf
+~~~
+
+نفس قصة المفاجأة ١، بس لملف: [[sed -i]] مش بيعدّل الملف، بيكتب ملف جديد (220) ويبدّل الاسم. الـ container مربوط بالقديم (217)، و [[cat]] جواه بيطلّع الإعداد من غير السطر الجديد، يعني [[viewer.mjs]] هيفضل [[application/octet-stream]]. [[nginx -s reload]] هنا مش هيفيد: هيقرا نفس الملف القديم.
+
+**التصليح المرة دي:** [[docker restart lab-shop-web]]. الـ mounts بتتعمل من جديد لما الـ container يبدأ، فبيتربط بالملف اللي اسمه [[default.conf]] دلوقتي:
+
+~~~text
+220 /etc/nginx/conf.d/default.conf
+200 application/javascript
+~~~
+
+(السطر الأول [[stat]] جوه الـ container، والتاني نفس [[curl]] على [[viewer.mjs]].)
+
+**وأي تعديل بعد كده:** اكتب **جوه** الملف بدل ما تبدّله. مثلًا تضيف كاش لملفات [[.mjs]]:
+
+~~~bash
+sed 's#application/javascript mjs; }#application/javascript mjs; } add_header Cache-Control "public, max-age=3600";#' default.conf > /tmp/new.conf
+cat /tmp/new.conf > default.conf
+stat -c "%i %n" default.conf
+docker exec lab-shop-web stat -c "%i %n" /etc/nginx/conf.d/default.conf
+docker exec lab-shop-web nginx -t && docker exec lab-shop-web nginx -s reload
+curl -sI http://127.0.0.1:8088/viewer.mjs | grep -iE "content-type|cache-control"
+~~~
+
+~~~text
+220 default.conf
+220 /etc/nginx/conf.d/default.conf
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/22 20:15:51 [notice] 55#55: signal process started
+Content-Type: application/javascript
+Cache-Control: public, max-age=3600
+~~~
+
+نفس الرقم بره وجوه، و reload من غير restart، والهيدر الجديد ظهر. (الحيلة دي بالتفصيل، ومين من المحررات بيبدّل الملف ومين بيكتب جواه، في درس «cat > (نفس الـ inode)».)
+
+### فخ: الكاش خبّى التصليح
+
+فتحت الصفحة تاني في Chrome بنفس الـ profile اللي شاف الخطأ: **لسه نفس الخطأ**. Chrome كان محتفظ بالرد القديم في الكاش. بـ profile جديد (يعني من غير كاش):
+
+~~~text الصفحة بعد التحميل
+<p id="s">loaded 1
+~~~
+
+يعني بعد تصليح نوع أو هيدر: اختبر بـ [[curl]] (مالوش كاش)، أو في المتصفح بـ hard reload أو نافذة Incognito، قبل ما تقرر إن التصليح ما اشتغلش.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[docker restart]] بعد كل رفع بـ [[mv]] | بيشتغل، بس كل رفع فيه ثواني الموقع واقع، وسهل تنساه |
+| [[rsync]] من غير [[--checksum]] | في المعمل كان هيسيب [[index.html]] القديم لأنه نفس الحجم والثانية |
+| [[rsync]] من غير [[--dry-run]] الأول | [[--delete]] بيمسح. لو غلطت في [[/]] آخر المسار ممكن تمسح نص الموقع |
+| تعدّل [[/etc/nginx/mime.types]] جوه الـ container | بيضيع مع أول container جديد من الصورة |
+| تغيّر اسم الملف لـ [[.js]] | بيكسر كل [[import]] بيشاور عليه، والمشكلة هترجع مع أي مكتبة تانية بتنزل [[.mjs]] |
+
+---
+
+## اتأكد بعد أي رفع
+
+~~~bash
+for p in / /app.css /viewer.mjs /old.html; do
+  curl -s -o /dev/null -w "%{http_code} %{content_type} $p\n" "http://127.0.0.1:8088$p"
+done
+~~~
+
+~~~text
+200 text/html /
+200 text/css /app.css
+200 application/javascript /viewer.mjs
+200 text/html /old.html
+~~~
+
+لكل صفحة وملف مهم: الكود والنوع. على الدومين الحقيقي، مش على جهازك (التمرين التحدي تحت بيحوّله لسكربت).
+
+**لاحظ السطر الأخير:** [[old.html]] اتمسح بـ [[rsync --delete]]، وقبل ملف الإعداد كان [[404]]. دلوقتي [[200 text/html]]، لأن [[try_files ... /index.html]] بيرجّع الصفحة الرئيسية لأي مسار مش موجود. في SPA «200» مش معناه إن الملف موجود: قارن المحتوى أو الحجم كمان.
+
+> **فخ Git Bash:** أول مرة كتبت [[-w "$p %{http_code} ..."]] (المسار في الأول). Git Bash شاف وسيط بيبدأ بـ [[/]] فحوّله لمسار ويندوز، والناتج طلع [[C:/Program Files/Git/ 200 text/html/n...]] كله في سطر واحد (حتى [[\n]] اتحوّلت [[/n]]). الحل إن الوسيط ميبدأش بـ [[/]] (زي فوق)، أو [[MSYS_NO_PATHCONV=1]].`,
+          deep: {
+            why: R`الموقع الثابت شكله أبسط حاجة ممكن ترفعها، فبتترفع من غير فحص. بس Docker و nginx بيضيفوا تلات طبقات مش بتبان على الجهاز: الربط بالـ inode، وطريقة تعديل الملف، والنوع اللي السيرفر بيبعته. التلاتة بيدّوا موقع «شغّال» (200 وصفحة بتفتح) وفيه حاجة مكسورة، ومحدش بيعرف غير زائر بيشتكي.`,
+            how: R`Docker بيعمل bind mount بـ [[mount --bind]] في الـ kernel لحظة بداية الـ container: المسار بيتحل لـ inode مرة واحدة، وأي [[rename]] بعدها مالوش علاقة بالربط. [[sed -i]] (وكتير من المحررات) بيكتب ملف مؤقت ويعمل له [[rename]] فوق الأصلي، يعني inode جديد. [[>]] في الشيل بيفتح الملف الموجود بـ [[O_TRUNC]] ويكتب جواه، فالـ inode بيفضل. و [[rsync]] بيكتب كل ملف في اسم مؤقت جوه نفس الفولدر وبعدين [[rename]]، فالفولدر نفسه مبيتغيّرش والملفات اللي جواه بتتبدّل واحد واحد. و nginx بيحدد [[Content-Type]] من الامتداد عن طريق [[types]]، والمتصفح بيطبّق «strict MIME checking» على الـ modules بس.`,
+            when: R`أي موقع أو ملفات متركّبة في container بـ [[-v]] أو [[volumes:]] في compose (nginx، أو Apache، أو أي إعداد ملف واحد)، وأي سكربت رفع بيعمل [[mv]] أو بيعدّل إعداد بـ [[sed -i]]، وأي موقع فيه ملفات [[.mjs]] أو [[.wasm]] أو امتدادات جديدة، وبعد أي رفع عمومًا.`,
+            mistakes: R`تصدّق [[docker inspect]] إن الـ container شايف [[public]]. وتعمل [[sed -i]] على ملف متركّب وتستنى reload يشتغل. وتنسى [[--checksum]] فملف بنفس الحجم والوقت ميترفعش. وتشغّل [[--delete]] من غير [[--dry-run]]. وتنسى [[/]] في آخر المصدر فيتعمل [[public/staging/]]. وتختبر في نفس المتصفح بعد التصليح والكاش بيرجّع الرد القديم. وتختبر على جهازك بسيرفر التطوير وتفتكر إن السيرفر الحقيقي هيبعت نفس الأنواع.`,
+          },
+          sol: R`المعمل (Docker Desktop، [[nginx:1.27-alpine]] و container مساعد [[alpine:3.20]] فيه rsync 3.4.3، الفولدر [[/tmp/lab-shop]] في الـ VM بتاع Docker): بعد [[mv]] الملف v2 و [[curl]] v1، و inodes [[197 public]] و [[187 public.old]] و [[187]] جوه، و [[inspect]] بيقول [[public]]. [[rsync --dry-run]] بـ [[--checksum]]: [[*deleting old.html]] و [[.f..t app.css]] و [[>fc index.html]] و [[>f+++ viewer.mjs]]، ومن غيره [[index.html]] اختفى (نفس [[1797970465 12]]). بعد الرفع: [[187]] و v2 و [[old.html 404]]. [[sed -i]]: [[217]] بقى [[220]] وجوه [[217]]، وبعد [[docker restart]] [[220]]، و [[cat >]] حافظ على [[220]] و [[nginx -t]] و reload نجحوا. [[viewer.mjs]]: [[application/octet-stream]] وخطأ Chrome headless الحقيقي، وبعد التصليح [[application/javascript]]، ونفس الـ profile فضل يفشل (كاش) والجديد [[loaded 1]]. تركيب الفولدر الأب: [[mv]] نقل من v1 لـ v2. الأسماء والمسارات مخترعة.`,
+          ref: [
+            { t: "Docker docs: Bind mounts", url: "https://docs.docker.com/engine/storage/bind-mounts/" },
+            { t: "rsync manual (--checksum, --delete, --itemize-changes)", url: "https://download.samba.org/pub/rsync/rsync.1" },
+            { t: "nginx: types directive", url: "https://nginx.org/en/docs/http/ngx_http_core_module.html#types" },
+            { t: "MDN: JavaScript modules (MIME type)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules" },
+            { t: "GNU sed manual: -i (in-place editing)", url: "https://www.gnu.org/software/sed/manual/sed.html#Command_002dLine-Options" },
+          ],
+          pre: ["bash/cat > (نفس الـ inode)", { to: "bash/scp / rsync", why: R`لو أول مرة تستخدم [[rsync]]` }],
+          practice: [
+            { lvl: 'سريع', t: R`اقرا ناتج [[rsync --dry-run --itemize-changes]] ده وقول إيه هيحصل لكل ملف: [[*deleting   promo.html]] و [[>f+++++++++ img/logo.svg]] و [[>fcs....... app.js]] و [[.f..t...... robots.txt]] و [[cd+++++++++ img/]].`, done: R`خمس إجابات صح، منهم إن [[robots.txt]] مش هيتنقل و [[img/]] فولدر جديد.`, sol: R`| السطر | اللي هيحصل |
+|---|---|
+| [[*deleting   promo.html]] | هيتمسح من الهدف لأنه مش في المصدر ([[--delete]]). اتأكد إنه مش ملف محتاجه زي ملف تحقق دومين |
+| [[>f+++++++++ img/logo.svg]] | ملف جديد هيتنقل |
+| [[>fcs....... app.js]] | المحتوى ([[c]]) والحجم ([[s]]) مختلفين: هيتنقل |
+| [[.f..t...... robots.txt]] | نفس المحتوى، الوقت بس هيتظبط ([[.]] في الأول = مفيش نقل محتوى) |
+| [[cd+++++++++ img/]] | [[c]] في الأول هنا = هيتعمل محليًا، و [[d]] = فولدر، و [[+++]] = جديد. يعني فولدر [[img/]] هيتعمل |
+
+نفس الرموز طلعت في المعمل: [[*deleting   old.html]] و [[>f+++++++++ viewer.mjs]] و [[>fc........ index.html]] و [[.f..t...... app.css]]. وسطر الفولدر ([[cd+++]]) من وثائق rsync (قسم [[--itemize-changes]]): في المعمل مكانش في فولدرات فرعية.` },
+            { lvl: 'تطبيق', t: R`اعمل الفخ بنفسك: ملفين بنفس الحجم ومحتوى مختلف ونفس وقت التعديل بالظبط ([[touch -r]])، وشغّل [[rsync -a --dry-run --itemize-changes]] من غير [[--checksum]] ومعاه.`, done: R`من غير [[--checksum]] السطر مش موجود، ومعاه [[>fc........]].`, sol: R`~~~bash
+mkdir -p a b
+echo "<h1>v2</h1>" > a/index.html
+echo "<h1>v1</h1>" > b/index.html
+touch -r a/index.html b/index.html
+stat -c "%Y %s %n" a/index.html b/index.html
+echo "--- size+time:"; rsync -a --dry-run --itemize-changes a/ b/
+echo "--- checksum:"; rsync -a --checksum --dry-run --itemize-changes a/ b/
+~~~
+
+- [[touch -r a/index.html b/index.html]] = خلي وقت [[b/index.html]] زي وقت [[a/index.html]] بالظبط.
+- الحجم واحد (١٢ بايت) والوقت واحد، فـ rsync من غير [[--checksum]] بيقول «مفيش تغيير».
+
+~~~text الناتج (alpine فيه rsync 3.4.3)
+1797971112 12 a/index.html
+1797971112 12 b/index.html
+--- size+time:
+--- checksum:
+>fc........ index.html
+~~~
+
+من غير [[--checksum]] ولا سطر: rsync شايف إن مفيش حاجة تتعمل، و [[b/index.html]] هيفضل v1. ده نفس اللي حصل في المعمل الكبير مع [[index.html]].` },
+            { lvl: 'تطبيق', t: R`ملف إعداد متركّب لوحده في container. قارن تلات طرق تعديل بـ [[stat -c %i]] بره وجوه: [[sed -i]]، و [[sed ... > tmp && cat tmp > file]]، و [[cp tmp file]]. أنهي واحدة الـ container بيشوفها؟`, done: R`[[sed -i]] غيّرت الرقم والـ container ما شافش، والاتنين التانيين حافظوا على الرقم والـ container شاف.`, sol: R`اللي اتقاس في المعمل:
+
+| الطريقة | الـ inode بره | جوه الـ container | الـ container شاف التعديل؟ |
+|---|---|---|---|
+| [[sed -i]] | [[217]] ← [[220]] | [[217]] | لأ |
+| [[sed ... > /tmp/new.conf && cat /tmp/new.conf > default.conf]] | [[220]] ← [[220]] | [[220]] | أيوه |
+| [[cp /tmp/x.conf default.conf]] | [[220]] ← [[220]] | [[220]]، وآخر سطر جوه = السطر اللي اتضاف | أيوه |
+
+- [[sed -i]] = ملف جديد + [[rename]]، فالـ inode بيتغيّر.
+- [[cat ... >]] و [[cp]] على ملف موجود = بيفتحوه ويكتبوا جواه، فالـ inode بيفضل.
+- [[mv new.conf default.conf]] هيبقى زي [[sed -i]] بالظبط (inode تاني).
+
+**تحذير:** [[cat >]] و [[cp]] مش ذريين: لو nginx قرا الملف في نص الكتابة ممكن يشوف نص ملف. عشان كده [[nginx -t]] قبل [[reload]] دايمًا، و nginx مش بيقرا الإعداد غير وقت الـ reload أصلًا.` },
+            { lvl: 'تحدي', t: R`اكتب [[after-deploy.sh <base-url>]]: بيلف على قايمة مسارات وكل واحد معاه الكود والنوع المتوقع ([[/ 200 text/html]]، و [[/app.css 200 text/css]]، و [[/viewer.mjs 200 application/javascript]]، و [[/old.html 404]])، ويطبع [[ok]] أو [[FAIL]] لكل سطر، ويرجع [[1]] لو في أي FAIL.`, done: R`على nginx من غير تصليح [[.mjs]] بيطبع [[FAIL /viewer.mjs]] بالنوع اللي جه وبكود [[1]]، وعرفت تفسّر الـ FAIL اللي بيطلع على [[/old.html]] في إعداد SPA.`, sol: R`~~~bash after-deploy.sh
+#!/usr/bin/env bash
+# after-deploy.sh <base-url>: كل مسار بالكود والنوع المتوقعين
+base=$1; bad=0
+while read -r path code type; do
+  got=$(curl -s -o /dev/null -m 10 -w "%{http_code} %{content_type}" "$base$path")
+  gc=$__{got%% *}; gt=$__{got#* }
+  if [ "$gc" = "$code" ] && { [ -z "$type" ] || [ "$__{gt%%;*}" = "$type" ]; }; then
+    echo "ok   $path $got"
+  else
+    echo "FAIL $path got: $got, want: $code $type"; bad=1
+  fi
+done <<'LIST'
+/ 200 text/html
+/app.css 200 text/css
+/viewer.mjs 200 application/javascript
+/old.html 404
+LIST
+exit $bad
+~~~
+
+- [[while read -r path code type]] = كل سطر في القايمة بيتقسم لتلات كلمات. [[/old.html 404]] مفيهوش نوع، فـ [[type]] فاضي ومبيتقارنش.
+- [[$__{got%% *}]] = اللي قبل أول مسافة (الكود)، و [[$__{got#* }]] = اللي بعدها (النوع).
+- [[$__{gt%%;*}]] = النوع من غير [[; charset=utf-8]] لو موجودة.
+- [[<<'LIST']] = القايمة جوه السكربت، والتنصيص بيمنع الشيل يغيّر أي حاجة جواها.
+
+اتشغّل على nginx بالإعداد الافتراضي (من غير تصليح [[.mjs]]) على بورت [[8087]]، وبعدين على الموقع بعد التصليح على [[8088]]:
+
+~~~text bash after-deploy.sh http://127.0.0.1:8087; echo "exit=$?"
+ok   / 200 text/html
+ok   /app.css 200 text/css
+FAIL /viewer.mjs got: 200 application/octet-stream, want: 200 application/javascript
+ok   /old.html 404 text/html
+exit=1
+~~~
+
+~~~text bash after-deploy.sh http://127.0.0.1:8088; echo "exit=$?"
+ok   / 200 text/html
+ok   /app.css 200 text/css
+ok   /viewer.mjs 200 application/javascript
+FAIL /old.html got: 200 text/html, want: 404 
+exit=1
+~~~
+
+التشغيلة التانية فيها FAIL مش متوقع: ده [[try_files ... /index.html]] بيرجّع الصفحة الرئيسية لـ [[old.html]] المتمسوح. السكربت كشف سلوك حقيقي في الإعداد. في موقع SPA القرار بتاعك: يا تشيل السطر ده من القايمة، يا تخلي nginx يرجّع [[404]] لصفحات [[.html]] المش موجودة، والمسارات من غير امتداد تفضل للـ SPA. جرّبته (بـ [[cat >]] في نفس الملف و [[nginx -t]] و reload):
+
+~~~nginx السطر الزيادة في default.conf
+    location ~ \.html$ { try_files $uri =404; }
+~~~
+
+~~~text المسارات بعدها، وبعدين السكربت
+200 text/html /
+404 text/html /old.html
+200 text/html /some/page
+200 text/html /index.html
+ok   / 200 text/html
+ok   /app.css 200 text/css
+ok   /viewer.mjs 200 application/javascript
+ok   /old.html 404 text/html
+exit=0
+~~~
+
+[[/some/page]] لسه [[200]] (الـ SPA بيتعامل معاه)، و [[/old.html]] بقى [[404]]، والسكربت كله [[ok]] بكود [[0]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`printf 'a\n' > f
+before=$(stat -c %i f)
+sed 's/a/b/' f > t && cat t > f
+same=$(stat -c %i f)
+sed -i 's/b/c/' f
+after=$(stat -c %i f)
+[ "$before" = "$same" ] && echo "cat keeps inode"
+[ "$before" != "$after" ] && echo "sed -i new inode"
+cat f`, expect: [R`cat keeps inode`, R`sed -i new inode`, R`c`] },
+          ],
         }
     ],
   }
