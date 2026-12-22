@@ -2997,6 +2997,536 @@ folder does not exist: C:\lab\cfa\no-such-dir
             { t: "Microsoft Learn: Get-MpPreference", url: "https://learn.microsoft.com/powershell/module/defender/get-mppreference" },
           ],
         },
+        {
+          cmd: "PostMessage و PrintWindow",
+          title: "سوق نافذة برنامج من سكربت من غير ما تلمس ماوس اليوزر ولا تسرق الكيبورد",
+          learn: R`تفتح نافذة من غير ما تاخد التركيز، وتبعتلها ضغطات ماوس وحروف وعجلة بـ [[PostMessage]]، وتصوّرها بـ [[PrintWindow]] وتقيس حاجة فيها بصف بكسلات، وتعرف ٣ فخاخ في [[Add-Type]] (الـ ANSI، و [[$null]] اللي بيبقى نص فاضي، و [[System.Drawing]] في 7)، ولما لازم [[SendInput]] تحرس كل حرف بـ [[GetForegroundWindow]]، وتقفل البرنامج بلطف وتنضّف وراه.`,
+          out: R`اللوج بتاع النافذة: [[down Left 50,60 | char 1605 | closing: lock removed]]، و [[focus untouched: True]]، والصورة فيها الإطار الأحمر و [[red runs: 8-13 (6px)]]، و [[Send-TextGuarded]] بيقف: [[foreground is not the lab window]].`,
+          desc: R`عايز تختبر برنامج سطح مكتب من سكربت (تدوس، وتكتب، وتصوّر النتيجة)، والجهاز نفسه عليه حد شغّال. الطرق السهلة ([[SendInput]] و [[SetCursorPos]]) بتحرّك **ماوس اليوزر** وبتكتب في **النافذة اللي قدامه**: لو نافذتك مخدتش التركيز، الكلام بيتكتب في شغله.
+
+الطريقة اللي مبتلمسش حد: تبعت الرسايل للنافذة نفسها بـ [[PostMessage]] (زي ما ويندوز بيبعتلها لما تدوس فعلًا)، وتصوّرها بـ [[PrintWindow]] (بتطلب منها ترسم نفسها في صورة، حتى لو وراها نوافذ). والكل من PowerShell بـ [[Add-Type]]. كل اللي في الدرس اتجرّب على نافذة WinForms معمولة للدرس، مش على برنامج حد.`,
+          pre: ["ps/UI Automation", "ps/Start-Process", "ps/Get-Process / Stop-Process"],
+          example: R`# Windows (PowerShell):
+Add-Type -TypeDefinition (Get-Content -Raw .\win32w.cs)
+$proc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\lab-form.ps1", '-Minimized' -WindowStyle Hidden -PassThru
+while ($proc.MainWindowHandle -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 250; $proc.Refresh() }
+$h = $proc.MainWindowHandle
+[LabWinW]::ShowWindowAsync($h, 4)
+$panel = [LabWinW]::FindWindowEx($h, [IntPtr]::Zero, [NullString]::Value, [NullString]::Value)
+[LabWinW]::PostMessage($panel, 0x201, [IntPtr]1, [LabWinW]::MakeLParam(50, 60))
+[LabWinW]::PostMessage($panel, 0x102, [IntPtr][int][char]'م', [IntPtr]1)
+$proc.CloseMainWindow()`,
+          lines: [
+            R`حمّل الـ functions بتاعة ويندوز من ملف C# صغير ([[win32w.cs]] في الشرح): كل واحدة [[DllImport]] من [[user32.dll]]. النوع اسمه [[LabWinW]].`,
+            R`شغّل النافذة التجريبية في عملية لوحدها: [[-WindowStyle Hidden]] للـ console بتاع pwsh (مش هيظهر خالص)، و [[-Minimized]] بارامتر للنافذة نفسها تبدأ متصغّرة، فمحدش ياخد التركيز. [[-PassThru]] بيرجّع الـ process.`,
+            R`استنى لحد ما النافذة تتعمل: [[MainWindowHandle]] بيفضل صفر لحد ما تظهر، و [[Refresh()]] بيخلي PowerShell يسأل تاني (من غيره القيمة القديمة بتفضل). في سكربت حقيقي حط حد أقصى للفّة.`,
+            R`الـ handle (رقم النافذة عند ويندوز): كل الرسايل بتتبعت عليه.`,
+            R`[[4]] = [[SW_SHOWNOACTIVATE]]: اعرض النافذة بحجمها العادي **من غير ما تبقى النشطة**. اليوزر يكمّل كتابة في نافذته. طبع [[True]].`,
+            R`أول نافذة ابن جوه النافذة (اللوحة اللي بتستقبل الماوس). [[[NullString]::Value]] مش [[$null]]: PowerShell بيحوّل [[$null]] لنص فاضي لما الـ parameter نوعه string، و [[""]] معناها «دوّر على اسم فاضي» فمبيلاقيش.`,
+            R`[[0x201]] = [[WM_LBUTTONDOWN]]: «الزرار الشمال اتداس» عند (50، 60) جوه اللوحة. [[wParam]] = [[1]] ([[MK_LBUTTON]]: الزرار ده مضغوط)، و [[lParam]] = الإحداثيات (y في الـ 16 bit العالية و x في الواطية). الماوس الحقيقي متحرّكش.`,
+            R`[[0x102]] = [[WM_CHAR]]: «اتكتب الحرف ده» مباشرة، من غير ما يعدّي على لغة الكيبورد. وصل [[char 1605]] = [[م]]. ده بيشتغل لأن [[PostMessage]] متعرّف بـ [[CharSet.Unicode]].`,
+            R`اقفل بلطف: رسالة «اقفل» زي زرار X، فالبرنامج بيلحق يشغّل كود القفل (هنا بيمسح [[form.lock]]). طبع [[True]].`,
+          ],
+          try: R`احفظ [[lab-form.ps1]] و [[win32w.cs]] من الشرح في فولدر تجربة، وشغّل المثال وانت بتكتب في Notepad: الكتابة متتقطعش، واللوج فيه [[down Left]] و [[char 1605]]. وبعدين شغّل [[step3.ps1]] وافتح الصورة. وفي الآخر جرّب [[win32.cs]] (من غير Unicode) مع [[م]] وشوف الرقم اللي وصل.`,
+          teach: R`## الفكرة
+
+عندنا برنامج سطح مكتب ومحتاجين نختبره من سكربت: ندوس في مكان، ونكتب كلمة عربي، ونصوّر النافذة ونقيس حاجة فيها. والجهاز ده عليه يوزر بيشتغل. فيه طريقتين:
+
+| الطريقة | بتعمل إيه | المشكلة |
+|---|---|---|
+| [[SendInput]] و [[SetCursorPos]] و [[mouse_event]] | بيحاكوا الكيبورد والماوس **الحقيقيين** | بتروح للنافذة النشطة وبتحرّك ماوس اليوزر. لو حاجة خطفت التركيز، بتكتب في شغله |
+| [[PostMessage]] و [[PrintWindow]] | رسايل للنافذة نفسها، وصورة منها هي | مبتلمسش الماوس ولا التركيز. بس مش كل برنامج بيتعامل مع الرسايل دي زي الحقيقية |
+
+الدرس ده بيبدأ بالتانية، وبعدين لو مضطر للأولى إزاي تحرسها.
+
+---
+
+## ١. النافذة التجريبية
+
+~~~powershell lab-form.ps1
+param([string]$Log = "$PSScriptRoot\events.log", [switch]$Minimized)
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$lock = Join-Path $PSScriptRoot 'form.lock'
+Set-Content $lock $PID
+Set-Content $Log 'started'
+$f = New-Object System.Windows.Forms.Form
+$f.Text = 'Lab Target Window'
+$f.StartPosition = 'Manual'; $f.Location = New-Object System.Drawing.Point(40, 40)
+$f.ClientSize = New-Object System.Drawing.Size(320, 200)
+$f.BackColor = [System.Drawing.Color]::White
+$p = New-Object System.Windows.Forms.Panel
+$p.Dock = 'Fill'
+$p.Add_Paint({ param($s, $e)
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 200, 30, 30)), 6
+    $e.Graphics.DrawRectangle($pen, 3, 3, $s.ClientSize.Width - 7, $s.ClientSize.Height - 7)
+})
+$p.Add_MouseMove({ param($s, $e) Add-Content $Log "move $($e.X),$($e.Y)" })
+$p.Add_MouseDown({ param($s, $e) Add-Content $Log "down $($e.Button) $($e.X),$($e.Y)" })
+$p.Add_MouseUp({ param($s, $e) Add-Content $Log "up $($e.Button)" })
+$f.Add_MouseWheel({ param($s, $e) Add-Content $Log "wheel $($e.Delta)" })
+$f.KeyPreview = $true
+$f.Add_KeyDown({ param($s, $e) Add-Content $Log "key $($e.KeyCode)" })
+$f.Add_KeyPress({ param($s, $e) Add-Content $Log "char $([int]$e.KeyChar)" })
+$f.Add_FormClosing({ Remove-Item $lock -ErrorAction SilentlyContinue; Add-Content $Log 'closing: lock removed' })
+$f.Controls.Add($p)
+if ($Minimized) { $f.WindowState = 'Minimized' }
+[void]$f.ShowDialog()
+~~~
+
+نافذة بيضا فيها إطار أحمر عرضه ٦، وكل حاجة بتوصلها بتتكتب في [[events.log]]: ده «الدليل» إن الرسالة وصلت. وبتعمل [[form.lock]] وهي شغّالة وبتمسحه وهي بتتقفل (زي برامج كتير بتعمل ملف قفل عشان متتفتحش مرتين).
+
+---
+
+## ٢. الـ functions بتاعة ويندوز
+
+~~~csharp win32w.cs
+using System;
+using System.Runtime.InteropServices;
+public static class LabWinW {
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint mapType);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    public static IntPtr MakeLParam(int lo, int hi) { return (IntPtr)((hi << 16) | (lo & 0xFFFF)); }
+}
+~~~
+
+[[Add-Type -TypeDefinition (Get-Content -Raw .\win32w.cs)]] بيترجم الملف ده في الذاكرة، وبعدها [[[LabWinW]::PostMessage(...)]] بينادي الـ function الحقيقية في ويندوز. واسم النوع مينفعش يتعرّف مرتين في نفس الجلسة، فلو غيّرت الملف افتح نافذة جديدة (أو غيّر الاسم).
+
+### فخ ١: من غير [[CharSet.Unicode]] العربي بيوصل غلط
+
+النسخة الأولى من الملف ([[win32.cs]]) كانت [[[DllImport("user32.dll")]]] من غير [[CharSet]]. بعتنا [[WM_CHAR]] بـ [[a]] و [[م]]:
+
+~~~text events.log
+char 97
+char 69
+~~~
+
+[[a]] = 97 صح، و [[م]] (رقمها 1605 = [[0x645]]) وصلت 69 = [[0x45]]: البايت الواطي بس. من غير [[CharSet]]، .NET بينادي النسخة الـ ANSI من الـ function ([[PostMessageA]])، وويندوز بيعامل الحرف كحرف ANSI. مع [[CharSet = CharSet.Unicode]] بينادي [[PostMessageW]]، ووصل [[char 1605]].
+
+---
+
+## ٣. افتح النافذة من غير ما تسرق التركيز
+
+أول محاولة: [[Start-Process pwsh ... -WindowStyle Minimized]]. وقبل وبعد قارنّا [[GetForegroundWindow()]] (النافذة النشطة حاليًا):
+
+~~~text الناتج
+foreground unchanged: False
+~~~
+
+حاجة خدت التركيز من اليوزر (نافذة الـ console بتاعة pwsh الجديدة). المحاولة اللي اشتغلت:
+
+~~~powershell
+$fg = [LabWinW]::GetForegroundWindow()
+$proc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\lab-form.ps1", '-Minimized' -WindowStyle Hidden -PassThru
+# ... استنى MainWindowHandle ...
+[LabWinW]::ShowWindowAsync($h, 4)
+~~~
+
+~~~text الناتج (مع قراية الحالة بـ UI Automation)
+state after start: Minimized
+foreground unchanged: True
+state after SW_SHOWNOACTIVATE: Normal
+foreground is ours: False; foreground unchanged: True
+~~~
+
+- [[-WindowStyle Hidden]]: الـ console بتاع pwsh اللي شايل النافذة ميظهرش خالص.
+- النافذة نفسها بتبدأ [[Minimized]]: متصغّرة مبتاخدش الكيبورد.
+- [[ShowWindowAsync(h, 4)]]: [[4]] = [[SW_SHOWNOACTIVATE]]، بيرجّعها لحجمها **من غير** ما يخليها النشطة. و [[Async]] = متستناش النافذة ترد (لو البرنامج مشغول، السكربت ميعلقش).
+- وعلى برنامج حقيقي (مش pwsh شايل فورم): [[Start-Process app.exe -WindowStyle Minimized]] بيطلب من البرنامج يبدأ متصغّر، وبعدين نفس [[ShowWindowAsync(h, 4)]]. (ده من الوثائق: البرنامج نفسه ممكن يتجاهل الطلب، فاقيس [[GetForegroundWindow]] قبل وبعد زي ما عملنا.)
+
+والصورة اللي اتاخدت بعدها (تحت) شريط العنوان فيها **رمادي**: يعني النافذة مش النشطة.
+
+---
+
+## ٤. ابعت ماوس وكيبورد وعجلة
+
+### فخ ٢: [[$null]] بيبقى نص فاضي
+
+~~~powershell
+$panel = [LabWinW]::FindWindowEx($h, [IntPtr]::Zero, $null, $null)
+"panel handle found: $($panel -ne [IntPtr]::Zero)"
+~~~
+
+~~~text الناتج
+panel handle found: False
+~~~
+
+اللوحة موجودة. بس PowerShell لما بيبعت [[$null]] لـ parameter نوعه [[string]] بيحوّله لـ [[""]]، و [[FindWindowEx]] فهمها «class اسمه فاضي». الحل [[[NullString]::Value]]: قيمة null حقيقية للـ strings. بعدها [[True]].
+
+### الرسايل
+
+~~~powershell step2.ps1 (الجزء المهم)
+[LabWinW]::PostMessage($panel, 0x200, [IntPtr]0, [LabWinW]::MakeLParam(50, 60))      # WM_MOUSEMOVE
+[LabWinW]::PostMessage($panel, 0x201, [IntPtr]1, [LabWinW]::MakeLParam(50, 60))      # WM_LBUTTONDOWN
+[LabWinW]::PostMessage($panel, 0x202, [IntPtr]0, [LabWinW]::MakeLParam(50, 60))      # WM_LBUTTONUP
+$scan = [LabWinW]::MapVirtualKey(0x41, 0)                                            # scan code للـ A
+[LabWinW]::PostMessage($panel, 0x100, [IntPtr]0x41, [IntPtr](1 -bor ($scan -shl 16)))  # WM_KEYDOWN
+[LabWinW]::PostMessage($h, 0x20A, [IntPtr](120 -shl 16), [LabWinW]::MakeLParam($r.Left + 100, $r.Top + 100))  # WM_MOUSEWHEEL
+~~~
+
+~~~text events.log
+move 50,60
+down Left 50,60
+up Left
+key A
+wheel 120
+char 1588
+~~~
+
+| الرسالة | الرقم | [[wParam]] | [[lParam]] |
+|---|---|---|---|
+| [[WM_MOUSEMOVE]] | [[0x200]] | الزراير المضغوطة (0 = ولا حاجة) | x و y جوه النافذة دي |
+| [[WM_LBUTTONDOWN]] / [[UP]] | [[0x201]] / [[0x202]] | [[1]] = الشمال مضغوط | x و y |
+| [[WM_KEYDOWN]] / [[UP]] | [[0x100]] / [[0x101]] | كود الزرار ([[0x41]] = A) | عدد التكرار (1) و scan code في البتات 16–23 |
+| [[WM_CHAR]] | [[0x102]] | الحرف نفسه (يونيكود) | 1 |
+| [[WM_MOUSEWHEEL]] | [[0x20A]] | المسافة في الـ 16 bit العالية (120 = تكة واحدة لفوق) | إحداثيات **الشاشة** مش النافذة |
+
+[[MapVirtualKey(0x41, 0)]] طلّع [[30]]: الـ scan code (رقم الزرار نفسه في الكيبورد). برامج كتير بتقراه، فلو بعته صفر ممكن تتجاهل الضغطة.
+
+### فخ ٣: [[WM_KEYDOWN]] بيتترجم بلغة الكيبورد
+
+آخر سطر [[char 1588]] = [[ش]]، مش [[a]]. الـ [[WM_KEYDOWN]] اللي بعتناه عدّى على [[TranslateMessage]] في البرنامج، وده بيحوّل «زرار A» لحرف **حسب لغة الكيبورد الحالية**، وكانت عربي ([[ar-EG]])، والـ A في الكيبورد العربي = ش. للنص استخدم [[WM_CHAR]] بالحرف نفسه، و [[KEYDOWN]] للزراير اللي ملهاش حرف (Enter و Tab والأسهم).
+
+---
+
+## ٥. صوّر النافذة وقيس فيها
+
+### فخ ٤: [[System.Drawing]] جوه [[Add-Type]]
+
+أول فكرة: نكتب الـ capture كله في C# ونرجّع [[Bitmap]]:
+
+~~~text الناتج (PowerShell 7.7)
+error CS1069: The type name 'Bitmap' could not be found in the namespace 'System.Drawing'. This type has been forwarded to assembly 'System.Drawing.Common, ...' Consider adding a reference to that assembly.
+~~~
+
+~~~text الناتج (Windows PowerShell 5.1)
+The type or namespace name 'Bitmap' could not be found (are you missing a using directive or an assembly reference?)
+~~~
+
+الكود اللي بتترجمه [[Add-Type]] مبيشوفش المكتبات اللي حمّلتها في الجلسة؛ ليه قايمة references لوحده. وفي .NET الحديث [[Bitmap]] اتنقل لـ [[System.Drawing.Common]]. (في نسخ تانية الرقم ممكن يطلع [[CS0012]] بنفس المعنى.) حلّين اتجرّبوا الاتنين:
+
+- خلّي C# للـ [[DllImport]] بس ([[IntPtr]] وأرقام)، والرسم في PowerShell نفسه بعد [[Add-Type -AssemblyName System.Drawing]]. ده اللي تحت.
+- أو [[-ReferencedAssemblies]]: [['System.Drawing.Common', 'System.Drawing.Primitives']] في 7، و [['System.Drawing']] في 5.1.
+
+~~~powershell step3.ps1
+param([uint32]$Flags = 2, [switch]$Aware)
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32w.cs")
+Add-Type -AssemblyName System.Drawing
+if ($Aware) { [void][LabWinW]::SetProcessDPIAware() }
+$h = (Get-Process -Id (Get-Content "$PSScriptRoot\form.pid")).MainWindowHandle
+$r = New-Object LabWinW+RECT
+[void][LabWinW]::GetWindowRect($h, [ref]$r)
+$w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+"window rect: $w x $hh"
+$bmp = New-Object System.Drawing.Bitmap $w, $hh
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$dc = $g.GetHdc()
+$ok = [LabWinW]::PrintWindow($h, $dc, $Flags)
+$g.ReleaseHdc($dc); $g.Dispose()
+"PrintWindow flags=$Flags ok=$ok"
+$bmp.Save((Join-Path $PSScriptRoot "snap-$Flags.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+$y = [int]($hh / 2)
+$red = @(); for ($x = 0; $x -lt $w; $x++) { $c = $bmp.GetPixel($x, $y); if ($c.R -gt 150 -and $c.G -lt 90 -and $c.B -lt 90) { $red += $x } }
+"red pixels on row $__{y}: count=$($red.Count) first=$($red[0]) last=$($red[-1])"
+$bmp.Dispose()
+~~~
+
+~~~text الناتج (7.7، الشاشة على ١٢٥٪)
+window rect: 336 x 239
+PrintWindow flags=2 ok=True
+red pixels on row 120: count=11 first=8 last=325
+red runs: 8-13 (6px), 321-325 (5px)
+~~~
+
+(سطر [[red runs]] من نسخة السكربت اللي بتجمّع البكسلات المتتالية: التمرين التالت.)
+
+- [[GetWindowRect]]: مكان وحجم النافذة. و [[Bitmap]] بنفس الحجم.
+- [[Graphics.FromImage]] و [[GetHdc()]]: «سطح رسم» ويندوز يقدر يرسم عليه، و [[PrintWindow]] بيطلب من النافذة ترسم نفسها عليه. لازم [[ReleaseHdc]] قبل ما تستخدم الصورة.
+- الـ flags: [[0]] النافذة كلها بالطريقة القديمة، و [[1]] ([[PW_CLIENTONLY]]) المحتوى من غير الإطار، و [[2]] ([[PW_RENDERFULLCONTENT]]) بيطلب المحتوى من الـ compositor، ودي اللازمة لنوافذ بترسم بالـ GPU (متصفحات و Electron وألعاب) واللي بـ [[0]] بتطلع سودا (من الوثائق؛ نافذتنا GDI فالتلاتة اشتغلوا). و [[3]] = الاتنين.
+- **القياس:** صف بكسلات في نص الصورة، وكل بكسل أحمر بيتسجّل. الإطار طلع من 8 لـ 13 = ٦ بكسل، زي القلم. والـ 8 الأولانيين **أسود** في الصورة: دي حافة الـ resize الشفافة اللي ويندوز 10 و 11 بيحطها حوالين النافذة وبتتحسب في [[GetWindowRect]].
+
+### الـ DPI: نفس النافذة بحجمين
+
+~~~text الناتج (step4.ps1 بدون وبعد SetProcessDPIAware، شاشة ١٢٥٪)
+window: left=40 top=40 size=336x239  client=320x200
+SetProcessDPIAware: True
+window: left=50 top=50 size=420x299  client=400x250
+~~~
+
+السكربت من غير [[SetProcessDPIAware]] ويندوز بيكدب عليه: بيديله الأرقام **قبل** التكبير (عشان البرامج القديمة متتلخبطش). بعد ما يعلن إنه فاهم الـ DPI، بياخد البكسلات الحقيقية: [[336 × 1.25 = 420]]. فلو هتضغط بإحداثيات من صورة شاشة، أو تقارن مقاس من الصورة بمقاس في الكود، لازم الاتنين بنفس الوحدة. والنافذة نفسها (مش DPI aware) بترسم بالمقاس الصغير، فالصورة من [[PrintWindow]] لما السكربت aware بيبقى فيها المحتوى في ٣٣٦ بس من الـ ٤٢٠.
+
+---
+
+## ٦. لو لازم [[SendInput]]: احرس كل حرف
+
+برامج كتير مبتسمعش للرسايل المبعوتة (ألعاب، وبرامج بتقرا الكيبورد مباشرة)، فمفيش غير [[SendInput]]. الكود ده من وثائق Microsoft واتترجم في 7 و 5.1 ([[INPUT size = 40]])، بس **متشغّلش** في الدرس عشان بيكتب في النافذة النشطة على جهاز عليه حد:
+
+~~~csharp sendinput.cs
+using System;
+using System.Runtime.InteropServices;
+public static class LabKeys {
+    [StructLayout(LayoutKind.Sequential)] struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint data, flags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Explicit)] struct UNION { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public UNION u; }
+    [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+    const uint INPUT_KEYBOARD = 1, KEYEVENTF_UNICODE = 0x4, KEYEVENTF_KEYUP = 0x2;
+    public static uint TypeChar(char c) {
+        var down = new INPUT { type = INPUT_KEYBOARD };
+        down.u.ki = new KEYBDINPUT { wScan = c, dwFlags = KEYEVENTF_UNICODE };
+        var up = down; up.u.ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;
+        return SendInput(2, new[] { down, up }, Marshal.SizeOf(typeof(INPUT)));
+    }
+    public static int InputSize() { return Marshal.SizeOf(typeof(INPUT)); }
+}
+~~~
+
+- [[KEYEVENTF_UNICODE]] (flags = [[4]]): الحرف نفسه في [[wScan]]، فالعربي بيتكتب صح **من غير** ما تغيّر لغة الكيبورد.
+- [[INPUT]] لازم حجمه يبقى صح ([[40]] على 64-bit) وإلا [[SendInput]] بيرجّع 0 ومبيعملش حاجة.
+
+والفخ الأهم: عشان [[SendInput]] يكتب في نافذتك لازم تبقى النشطة، و [[SetForegroundWindow]] **ممكن يفشل في صمت**: ويندوز مبيسمحش لأي برنامج ياخد التركيز من اليوزر وقت ما يحب (قواعد الـ foreground lock في الوثائق)، فبيخلي زرار البرنامج في شريط المهام يومض بس. ساعتها كل حرف بيروح للنافذة اللي اليوزر فيها. الحل: اتأكد **قبل كل حرف**:
+
+~~~powershell step5.ps1
+function Send-TextGuarded([IntPtr]$Target, [string]$Text) {
+    foreach ($ch in $Text.ToCharArray()) {
+        if ([LabWinW]::GetForegroundWindow() -ne $Target) {
+            Write-Warning "foreground is not the lab window: stopped before '$ch'"
+            return $false
+        }
+        # هنا: [LabKeys]::TypeChar($ch)
+    }
+    return $true
+}
+"typed: " + (Send-TextGuarded $h 'مرحبا')
+~~~
+
+~~~text الناتج (النافذة مفتوحة بس مش النشطة)
+WARNING: foreground is not the lab window: stopped before 'م'
+typed: False
+~~~
+
+قبل كل حرف مش قبل أول حرف بس: اليوزر ممكن يدوس على نافذة تانية في نص الكلمة. وبرضه [[SetCursorPos]] و [[mouse_event]] بيحرّكوا الماوس الحقيقي، فمتستخدمهمش وحد شغّال على الجهاز.
+
+---
+
+## ٧. اقفل ونضّف
+
+~~~powershell
+$p.CloseMainWindow(); $p.WaitForExit(5000)
+~~~
+
+~~~text الناتج
+close sent: True
+exited in 5s: True
+lock left: False
+closing: lock removed
+~~~
+
+ولو قفلتها بـ [[Stop-Process]]:
+
+~~~text الناتج (step7.ps1)
+killed; lock left: True
+started
+lock belongs to pid 16860 (alive: False)
+after cleanup: False
+~~~
+
+[[Stop-Process]] بيقتل العملية فورًا، فكود القفل مبيشتغلش و [[form.lock]] فضل، والمرة الجاية البرنامج ممكن يقول «مفتوح بالفعل». لو اضطريت تقتل: اتأكد إن العملية اللي في ملف القفل ميتة، وامسح الملف بـ [[Remove-Item -LiteralPath]] (المسار حرفي، فـ [[[ ]]] أو [[*]] في اسم فولدر متتفهمش wildcards). و [[CloseMainWindow()]] الأول دايمًا، طالما مفيش شغل مش محفوظ هيطلّع سؤال «تحفظ؟».
+
+---
+
+## الخلاصة
+
+| عايز | استخدم | فخ |
+|---|---|---|
+| نافذة من غير ما تاخد التركيز | [[-WindowStyle Minimized]] ثم [[ShowWindowAsync(h, 4)]] | console الـ host لازم [[Hidden]] |
+| ضغطة ماوس | [[PostMessage]] [[0x201]]/[[0x202]] و [[MakeLParam(x, y)]] | الإحداثيات جوه النافذة اللي بتبعتلها (الابن) |
+| نص | [[WM_CHAR]] [[0x102]] | [[CharSet.Unicode]]، و [[KEYDOWN]] بيتترجم بلغة الكيبورد |
+| ابن جوه النافذة | [[FindWindowEx]] | [[[NullString]::Value]] مش [[$null]] |
+| صورة | [[PrintWindow]] بـ [[2]] أو [[3]] | الرسم في PowerShell، مش C# من غير references |
+| مقاسات | [[SetProcessDPIAware]] | ١٢٥٪: ٣٣٦ بقت ٤٢٠ |
+| [[SendInput]] | [[KEYEVENTF_UNICODE]] | [[GetForegroundWindow]] قبل كل حرف |
+| تقفل | [[CloseMainWindow()]] | [[Stop-Process]] بيسيب ملفات القفل |`,
+          deep: {
+            why: R`اختبار برنامج سطح مكتب أو أتمتة حاجة فيه (تصوير شاشاته للتوثيق، أو تجربة نفس الخطوات بعد كل build) غالبًا بيتعمل على جهاز حد شغّال عليه، أو على جهازك وانت بتكمّل شغل. سكربت بيكتب في النافذة الغلط ممكن يبعت كلام في شات، أو يمسح سطر في ملف. والفرق بين الطريقتين هو الفرق بين «اختبار» و «حادثة».`,
+            how: R`كل نافذة في ويندوز ليها طابور رسايل، والـ thread بتاعها بيلف: [[GetMessage]] ثم [[TranslateMessage]] (اللي بيطلّع [[WM_CHAR]] من [[WM_KEYDOWN]] حسب لغة الكيبورد) ثم [[DispatchMessage]] (اللي بيوصّلها للـ window procedure). [[PostMessage]] بيحط رسالة في الطابور ده مباشرة، فالبرنامج بيعاملها زي الحقيقية، بس حالة الكيبورد العامة ([[GetKeyState]]) والماوس الحقيقي متتغيرش، فالبرامج اللي بتسأل عن الحالة دي ممكن تتجاهلها. [[SendInput]] بيحط الأحداث في طابور الإدخال العام للنظام، فبتروح للنافذة النشطة زي الكيبورد بالظبط. و [[PrintWindow]] بيبعت [[WM_PRINT]] للنافذة أو بيطلب الصورة من DWM مع [[PW_RENDERFULLCONTENT]].`,
+            when: R`اختبار برنامج WinForms أو WPF أو Win32 أو Electron بتاعك، وتصوير شاشات برنامج للتوثيق بعد كل build، وقياس حاجة في الواجهة (عرض حافة، لون، مكان) بدل ما تقيسها بعينك. ولما UI Automation (الدرس اللي قبله) مش كفاية لأن البرنامج مبيعرضش عناصره (ألعاب، أو رسم بالـ GPU).`,
+            mistakes: R`[[SendInput]] من غير ما تتأكد من النافذة النشطة، أو تتأكد مرة في الأول بس. و [[SetForegroundWindow]] وتفتكر إنه نجح. و [[DllImport]] من غير [[CharSet.Unicode]] فالعربي يوصل بايت. و [[$null]] لـ parameter نصي. و [[WM_KEYDOWN]] للحروف فتتترجم بلغة الكيبورد. و [[PrintWindow]] بـ [[0]] على نافذة GPU فتطلع سودا. وتقارن مقاسات من سكربت مش DPI aware بمقاسات حقيقية. و [[Stop-Process]] وتسيب ملفات القفل. و [[Remove-Item]] من غير [[-LiteralPath]] على مسار فيه أقواس.`,
+          },
+          sol: R`المثال (7.7): أربع سطور [[True]] (ShowWindowAsync والرسالتين و CloseMainWindow)، واللوج: [[started | down Left 50,60 | char 1605 | closing: lock removed]]. [[drive.ps1]] في 5.1 و 7.7: [[PrintWindow: True]] و [[focus untouched: True]] و [[close: True, exited: True]] ونفس اللوج ومعاه [[char 111 | char 107]]. [[win32.cs]] من غير Unicode: [[char 97]] و [[char 69]]. [[FindWindowEx]] بـ [[$null]]: [[panel handle found: False]]. [[WM_KEYDOWN]] بـ A وكيبورد عربي: [[key A]] و [[char 1588]]. [[CS1069]] في 7.7 ورسالة [[could not be found]] في 5.1، والحلّين طبعوا [[refs ok: 10]] و [[in PowerShell: 10]]. الصورة: [[window rect: 336 x 239]] و [[red runs: 8-13 (6px), 321-325 (5px)]]، ومع DPI aware [[420x299]]. والحارس: [[stopped before 'م']].
+
+اتجرّب على ويندوز 11 (تكبير ١٢٥٪، كيبورد عربي) على نافذة اتعملت للدرس، واليوزر شغّال على الجهاز: التركيز متغيّرش ولا الماوس اتحرّك. [[SendInput]] اتترجم بس ومتنادىش، والكلام عن [[SetForegroundWindow]] و [[PW_RENDERFULLCONTENT]] مع نوافذ GPU من وثائق Microsoft.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: لكل حاجة، الرقم أو القيمة: رسالة «الحرف ده اتكتب»، و «الزرار الشمال اتداس»، وأمر «اعرض من غير ما تنشّط» في [[ShowWindowAsync]]، وflag الـ [[PrintWindow]] لنافذة متصفح، وflag الـ [[SendInput]] للعربي، والقيمة اللي تبعتها بدل [[$null]] لـ string.`, done: R`[[0x102]] و [[0x201]] و [[4]] و [[2]] و [[4]] ([[KEYEVENTF_UNICODE]]) و [[[NullString]::Value]]، وعارف ليه كل واحد.`, sol: R`| الحاجة | القيمة | ليه |
+|---|---|---|
+| الحرف اتكتب | [[WM_CHAR]] = [[0x102]] | الحرف نفسه، من غير ترجمة لغة الكيبورد |
+| الزرار الشمال اتداس | [[WM_LBUTTONDOWN]] = [[0x201]] (والرفع [[0x202]]) | ومعاه [[MK_LBUTTON]] = 1 في [[wParam]] |
+| اعرض من غير ما تنشّط | [[SW_SHOWNOACTIVATE]] = [[4]] | اليوزر يفضل في نافذته |
+| PrintWindow لمتصفح | [[PW_RENDERFULLCONTENT]] = [[2]] (أو [[3]] من غير الإطار) | المتصفح بيرسم بالـ GPU، و [[0]] بيطلّعها سودا |
+| SendInput عربي | [[KEYEVENTF_UNICODE]] = [[4]] | الحرف في [[wScan]] |
+| بدل [[$null]] | [[[NullString]::Value]] | [[$null]] بيتحوّل لـ [[""]] في parameter نصي |
+
+الغلطة الشائعة: تخلط [[4]] بتاع [[ShowWindowAsync]] بـ [[4]] بتاع [[SendInput]]: نفس الرقم، معنيين مختلفين في مكانين.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: السكربت ده بيبعت كلمة [[سلام]] للنافذة التجريبية، واللوج مفيهوش ولا حرف، ومفيش ولا error. لاقي الغلطتين (واحدة مستخبية ورا التانية) وصلّحهم من غير ما تغيّر طريقة الإرسال ([[PostMessage]] و [[WM_CHAR]]).
+
+~~~powershell send-word.ps1
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class W1 {
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+}
+'@
+$h = (Get-Process -Id (Get-Content .\form.pid)).MainWindowHandle
+$panel = [W1]::FindWindowEx($h, [IntPtr]::Zero, $null, $null)
+foreach ($c in 'سلام'.ToCharArray()) { [W1]::PostMessage($panel, 0x102, [IntPtr][int]$c, [IntPtr]1) | Out-Null }
+~~~`, done: R`اللوج بيطلّع [[char 1587 | char 1604 | char 1575 | char 1605]]، وعارف كانت إيه الغلطتين.`, sol: R`~~~powershell send-word.ps1
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class W2 {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+}
+'@
+$h = (Get-Process -Id (Get-Content .\form.pid)).MainWindowHandle
+$panel = [W2]::FindWindowEx($h, [IntPtr]::Zero, [NullString]::Value, [NullString]::Value)
+foreach ($c in 'سلام'.ToCharArray()) { [W2]::PostMessage($panel, 0x102, [IntPtr][int]$c, [IntPtr]1) | Out-Null }
+~~~
+
+~~~text events.log: البايظ (7.7)
+started
+~~~
+
+~~~text events.log: بعد ما صلّحنا [[$null]] بس
+started
+char 51
+char 68
+char 39
+char 69
+~~~
+
+~~~text events.log: بعد الاتنين
+char 1587
+char 1604
+char 1575
+char 1605
+~~~
+
+**الغلطتين:** (١) [[$null]] اتحوّل [[""]] فـ [[FindWindowEx]] رجّع صفر. و [[PostMessage]] على handle صفر **مش خطأ**: معناها «ابعت الرسالة لطابور الـ thread بتاعي أنا»، فرجّعت [[True]] (جرّبناها: [[PostMessage to handle 0: True]]) والرسايل راحت للسكربت نفسه. (٢) لما صلّحنا الأولى ظهرت التانية: [[51 68 39 69]] = البايت الواطي من [[0x633 0x644 0x627 0x645]] (س ل ا م)، لأن من غير [[CharSet.Unicode]] .NET بينادي [[PostMessageA]]. واسم النوع اتغيّر لـ [[W2]] لأن [[W1]] اتعرّف في الجلسة ومينفعش يتعرّف تاني بشكل مختلف. والملف لازم يتحفظ UTF-8 (و 5.1 محتاج BOM) عشان [['سلام']] توصل صح.
+
+الغلطة الشائعة: تعتمد على اللي [[PostMessage]] بيرجّعه عشان تعرف إن الـ handle صح. اتأكد بنفسك قبل ما تبعت: [[if ($panel -eq [IntPtr]::Zero) { throw 'panel not found' }]].` },
+            { lvl: 'تطبيق', t: R`ابني قياس: زوّد على [[step3.ps1]] دالة [[Get-ColorRuns]] بتاخد صف بكسلات وشرط لون، وترجّع كل مجموعة بكسلات متتالية بأولها وآخرها وعرضها. وبعدين قيس الإطار الأحمر في الصف الأفقي اللي في النص، وفي **عمود** رأسي في النص كمان.`, done: R`الصف بيطلّع مجموعتين (يمين وشمال) والعمود مجموعتين (فوق وتحت)، وكل واحدة بعرضها بالبكسل، والأرقام قريبة من ٦ (عرض القلم).`, sol: R`~~~powershell runs.ps1
+function Get-ColorRuns([int[]]$Hits) {
+    if (-not $Hits) { return }
+    $start = $Hits[0]
+    for ($i = 1; $i -le $Hits.Count; $i++) {
+        if ($i -eq $Hits.Count -or $Hits[$i] -ne $Hits[$i - 1] + 1) {
+            [pscustomobject]@{ From = $start; To = $Hits[$i - 1]; Width = $Hits[$i - 1] - $start + 1 }
+            if ($i -lt $Hits.Count) { $start = $Hits[$i] }
+        }
+    }
+}
+$bmp = [System.Drawing.Bitmap]::FromFile("$PWD\snap-2.png")
+$isRed = { param($c) $c.R -gt 150 -and $c.G -lt 90 -and $c.B -lt 90 }
+$y = [int]($bmp.Height / 2); $x = [int]($bmp.Width / 2)
+$rowHits = 0..($bmp.Width - 1) | Where-Object { & $isRed $bmp.GetPixel($_, $y) }
+$colHits = 0..($bmp.Height - 1) | Where-Object { & $isRed $bmp.GetPixel($x, $_) }
+"row $__{y}:"; Get-ColorRuns $rowHits | Format-Table -AutoSize
+"column $__{x}:"; Get-ColorRuns $colHits | Format-Table -AutoSize
+$bmp.Dispose()
+~~~
+
+~~~text الناتج (5.1 و 7.7 نفس الأرقام، الصورة من step3 على شاشة ١٢٥٪)
+row 120:
+
+From  To Width
+----  -- -----
+   8  13     6
+ 321 325     5
+
+column 168:
+
+From  To Width
+----  -- -----
+  31  36     6
+ 224 229     6
+~~~
+
+**ليه كده:** البكسلات اللي بتطابق الشرط بتتجمع لما الفرق بين اللي بعده واللي قبله ١. والعمود بيبدأ من [[31]] مش 8، لأن فوق فيه شريط العنوان (حوالي ٣١ بكسل مع الحافة الشفافة). والعرض ٦ في كل الحتت ما عدا اليمين ٥: فرق بكسل واحد العين مش هتلاحظه والقياس كشفه. (السبب الأرجح تقريب القلم العريض المتمركز على خط الرسم؛ ولو محتاج حواف متساوية بالظبط ارسم المستطيل بـ [[FillRectangle]] أربع مرات.) ولاحظ [[$__{y}]] في النص: [[$y:]] من غير أقواس بيدّي [[ParserError]]، فخ النقطتين من درس النصوص.
+
+الغلطة الشائعة: تقيس من الصورة وانت ناسي إنها بمقاس «قبل التكبير»، وتقارنها برقم من الشاشة الحقيقية.` },
+            { lvl: 'تحدي', t: R`ابني [[Invoke-LabWindow]]: دالة بتشغّل النافذة التجريبية من غير ما تسرق التركيز، وتستنى الـ handle بحد أقصى ١٠ ثواني، وتنفّذ سكربت بلوك بياخد الـ handle، وفي الآخر (حتى لو البلوك وقع) تقفلها بـ [[CloseMainWindow]]، ولو مقفلتش في ٥ ثواني [[Stop-Process]] وتمسح ملف القفل لو صاحبه ميت. وترجّع [[focus untouched]] صح ولا غلط.`, done: R`بتشتغل مرتين ورا بعض في 7 و 5.1، ومع بلوك بيعمل [[throw]] النافذة برضه بتتقفل ومفيش [[form.lock]]، و [[focus untouched: True]].`, sol: R`~~~powershell invoke-labwindow.ps1
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32w.cs")
+function Invoke-LabWindow([scriptblock]$Do) {
+    $fg = [LabWinW]::GetForegroundWindow()
+    $proc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PSScriptRoot\lab-form.ps1", '-Minimized' -WindowStyle Hidden -PassThru
+    try {
+        $deadline = (Get-Date).AddSeconds(10)
+        while ($proc.MainWindowHandle -eq [IntPtr]::Zero) {
+            if ((Get-Date) -gt $deadline) { throw "lab window did not appear in 10s" }
+            Start-Sleep -Milliseconds 250; $proc.Refresh()
+        }
+        [void][LabWinW]::ShowWindowAsync($proc.MainWindowHandle, 4)
+        & $Do $proc.MainWindowHandle
+    } finally {
+        if (-not $proc.HasExited) {
+            [void]$proc.CloseMainWindow()
+            if (-not $proc.WaitForExit(5000)) { Stop-Process -Id $proc.Id -Force; $proc.WaitForExit() }
+        }
+        $lock = Join-Path $PSScriptRoot 'form.lock'
+        if (Test-Path -LiteralPath $lock) {
+            $owner = Get-Content -LiteralPath $lock
+            if (-not (Get-Process -Id $owner -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $lock }
+        }
+        "focus untouched: " + ([LabWinW]::GetForegroundWindow() -eq $fg)
+    }
+}
+Invoke-LabWindow { param($h) "handle ok: $($h -ne [IntPtr]::Zero)" }
+try { Invoke-LabWindow { param($h) throw 'step failed' } } catch { "caught: $_" }
+"lock left: " + (Test-Path -LiteralPath "$PSScriptRoot\form.lock")
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+handle ok: True
+focus untouched: True
+focus untouched: True
+caught: step failed
+lock left: False
+~~~
+
+**ليه كده:** كل حاجة بعد ما العملية اتعملت جوه [[try]]، فالـ [[finally]] بيقفل حتى لو الانتظار أو البلوك وقع. القفل بلطف الأول، والقتل بس لو مردتش في ٥ ثواني، وبعد القتل ملف القفل بيتمسح بس لو العملية اللي مكتوبة فيه ميتة (عشان متمسحش قفل نسخة تانية شغّالة). و [[focus untouched]] بيتقاس في الآخر، فلو حاجة خطفت التركيز في النص هتعرف.
+
+الغلطة الشائعة: [[Stop-Process]] على طول «عشان أسرع»، فكل تشغيلة بتسيب [[form.lock]] والمرة الجاية البرنامج يفتكر إنه مفتوح.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: PostMessageW", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-postmessagew" },
+            { t: "Microsoft Learn: PrintWindow", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-printwindow" },
+            { t: "Microsoft Learn: SendInput", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput" },
+            { t: "Microsoft Learn: SetForegroundWindow (foreground restrictions)", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setforegroundwindow" },
+            { t: "Microsoft Learn: ShowWindow (SW_SHOWNOACTIVATE)", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-showwindow" },
+            { t: "Microsoft Learn: Add-Type", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/add-type" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class CiWin {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+  public static string Seen(string s) { return s == null ? "null" : "empty"; }
+  public static IntPtr MakeLParam(int lo, int hi) { return (IntPtr)((hi << 16) | (lo & 0xFFFF)); }
+}
+'@
+"dollar-null becomes: " + [CiWin]::Seen($null)
+"NullString becomes: " + [CiWin]::Seen([NullString]::Value)
+"lParam(50,60) = 0x{0:X}" -f [int64][CiWin]::MakeLParam(50, 60)`, expect: [R`dollar-null becomes: empty`, R`NullString becomes: null`, R`lParam(50,60) = 0x3C0032`] },
+          ],
+        },
       ],
     }
 ]);
