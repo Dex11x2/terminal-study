@@ -1,784 +1,110 @@
 // تكملة تاب ps: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/ps/01.js (شرح حقول الدرس في أوله)
 MORE("ps", [
     {
-      t: "العمليات والخدمات",
+      t: "الـ Pipeline والـ Objects",
       l: 2,
-      n: "",
+      n: "الفرق الحقيقي بين PowerShell وأي شيل تاني",
       projects: [
-        { lvl: 'صغير', t: R`مين ماسك البورت ده`, what: R`سطر بياخد رقم بورت ويطبع اسم البرنامج و PID بتاعه: [[Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess]]. جرّبه على listener تجريبي ([[TcpListener]] زي تمرين الدرس) قبل ما تجرّبه على سيرفر حقيقي. من درس «مين ماسك البورت».`, done: R`وانت مشغّل الـ listener، السطر بيطبع اسم PowerShell بتاعك و Id بيساوي [[$PID]]، وبعد [[$l.Stop()]] بيطلع error فيه [[No matching MSFT_NetTCPConnection objects found]].` },
-        { lvl: 'صغير', t: R`افتح شغلك بأمر واحد`, what: R`سطور بتفتح كل اللي بتحتاجه للشغل: فولدر المشروع في Explorer ([[ii]])، والمحرر ([[Start-Process code -ArgumentList .]] لو عندك VS Code)، وصفحة الـ localhost والـ repo في المتصفح ([[Start-Process]] بلينك). من درس «شغّل حاجة».`, done: R`بتلزق السطور في نافذة جديدة وكل حاجة بتتفتح، والنافذة مش بتستنى أي برنامج يتقفل (رجعلك الـ prompt على طول).` },
-        { lvl: 'متوسط', t: R`شغّل وانتظر واعرف النتيجة`, what: R`سطور بتشغّل أمر طويل (build أو test، أو [[pwsh -NoProfile -Command 'Start-Sleep 3; exit 1']] كتجربة) مرة بـ [[Start-Process -Wait -PassThru]] ومرة بـ [[&]]، وفي الحالتين بتطبع OK أو FAIL حسب الـ exit code ([[.ExitCode]] و [[$LASTEXITCODE]]). من دروس «شغّل حاجة» و «&».`, done: R`مع [[exit 1]] الطريقتين بيطبعوا FAIL، ومع [[exit 0]] بيطبعوا OK، وتقدر تقول إمتى تستخدم أنهي واحدة (نافذة منفصلة ولا نفس النافذة).` },
-        { lvl: 'متوسط', t: R`خدمات المفروض شغالة ومش شغالة`, what: R`لستة الخدمات اللي [[StartType]] بتاعها [[Automatic]] و [[Status]] مش [[Running]]، بـ [[Where-Object]] وصدّرها CSV بالاسم و DisplayName. قراية بس: متشغّلش ولا خدمة. من درس «خدمات ويندوز» ووحدة الـ Pipeline.`, done: R`الـ CSV كل صف فيه Automatic و Stopped، وعدد الصفوف بيساوي [[.Count]] بتاع نفس الفلتر في الترمنال (ممكن يبقى صفر، وده طبيعي).` },
-        { lvl: 'كبير', t: R`dev-up و dev-down`, what: R`سكربتين لسيرفر التطوير: [[dev-up.ps1]] بيشوف البورت فاضي ([[Get-NetTCPConnection]])، ولو مشغول بيطبع مين ماسكه ويقف (من غير ما يقتل حاجة)، ولو فاضي بيشغّل السيرفر بـ [[Start-Process -PassThru]] ويحفظ الـ PID في [[.dev.pid]]، ويستنى لحد البورت ما يبقى Listen (لحد ١٠ ثواني) وإلا يقول فشل. ولو [[.dev.pid]] موجود والعملية لسه شغالة بيقول «شغال بالفعل» من غير ما يشغّل نسخة تانية. و [[dev-down.ps1]] بيقفل الـ PID اللي في الملف بس ويمسح الملف. كل خطوة سطر في [[dev.log]]. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`[[dev-up]] مرتين ورا بعض: التانية بتقول «شغال بالفعل» وعدد العمليات زي ما هو. [[dev-down]] بيقفلها و [[Get-NetTCPConnection]] على البورت بيطلع error. ولو برنامج تاني ماسك البورت، [[dev-up]] بيطبع اسمه ويخرج بكود غير صفر ومبيقفلوش.`, ext: R`خلّي البورت والأمر في ملف [[dev.json]] لكل مشروع، وزوّد [[dev-status]] بيقول شغال ولا لأ ومن امتى، وخلّي [[dev-up]] يفتح المتصفح على الصفحة أول ما البورت يبقى Listen.` },
-        { lvl: 'كبير', t: R`QA بالصور لموقعك`, what: R`طوّر [[screenshots.ps1]]: لستة الصفحات جاية من ملف [[pages.txt]]، وكل صفحة بتتصوّر بمقاسين (1440 و 390)، وكل صورة بتتفحص: موجودة ولا لأ، وحجمها مش صغير بشكل مريب (صفحة فاضية بتطلع صورة صغيرة جدًا). في الآخر ملخص بعدد OK و FAIL، وسطر لكل صورة في [[shots.log]]، و [[exit 1]] لو فيه FAIL. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`لينك صح بيطلع OK بمقاسين، ولينك لصفحة مش موجودة أو سيرفر واقف بيطلع FAIL وواضح أنهي صفحة، و [[$LASTEXITCODE]] بعدها [[1]]، وتشغيله تاني بيمسح الصور القديمة قبل ما يصوّر.`, ext: R`قارن كل صورة بصورة مرجعية محفوظة (الحجم أو الـ hash بـ [[Get-FileHash]]) وطلّع الصفحات اللي اتغيّرت بس، وزوّد مقاس تابلت، واعمل صفحة HTML فيها كل الصور جنب بعض.` },
-        { lvl: 'فكرة', t: R`حارس البرامج التقيلة`, what: R`صمّم أداة بتراقب جهازك وتنبّهك: برنامج بياكل رام أكتر من حد انت بتحدده، أو بورت اتفتح فجأة، أو خدمة مهمة ليك وقفت. انت اللي بتحدد إيه المهم وإيه الحدود. قراية وتنبيه بس، من غير ما تقفل حاجة لوحدها.`, done: R`الأداة بتشتغل دقيقة وتطبع التنبيه لما تفتح برنامج تقيل عن قصد، ومبتطبعش حاجة لما الجهاز هادي.`, ext: R`خليها تكتب لوج بالوقت، وتبعتلك إشعار ([[Invoke-RestMethod]] لـ webhook في وحدة الشبكة)، وبعد وحدة المهام المجدولة خليها تشتغل مع بداية الويندوز.` },
+        { lvl: 'صغير', t: R`أكبر ١٠ ملفات في الديسك ده`, what: R`[[Get-ChildItem -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 10]] بعمود حجم بالميجا ([[@{ n='MB'; e={ ... } }]])، وصدّره CSV. من دروس «رتّب» و «اختار» و «صدّر».`, done: R`الـ CSV فيه ١٠ صفوف متربة من الأكبر، وعمود MB فيه أرقام برقمين عشرية، والملف بيتفتح في Excel صح.` },
+        { lvl: 'صغير', t: R`مين بياكل الرام`, what: R`أكتر ٥ عمليات رام بعمود [[MB]] محسوب من [[WorkingSet]]، وجمع الرام بتاعتهم بـ [[Measure-Object -Sum]]. من دروس «رتّب» و «عدّ واجمع» و «اختار».`, done: R`جدول ٥ سطور متربة، وسطر أخير فيه المجموع بالميجا، والرقم قريب من اللي Task Manager بيقوله للبرامج دي.` },
+        { lvl: 'متوسط', t: R`تقرير أنواع الملفات`, what: R`لمشروع: [[Group-Object Extension]]، ولكل مجموعة العدد والحجم الكلي ([[$_.Group | Measure-Object Length -Sum]] جوه [[ForEach-Object]])، مترتب بالحجم، ومتصدّر CSV و JSON. من دروس الوحدة كلها.`, done: R`مجموع عمود العدد بيساوي [[(Get-ChildItem -Recurse -File).Count]]، ومجموع الأحجام بيساوي [[Measure-Object Length -Sum]] على المشروع كله، و [[ConvertFrom-Json]] على الـ JSON بيرجّع نفس الصفوف.` },
+        { lvl: 'متوسط', t: R`إيه اللي اتغيّر من آخر مرة`, what: R`أول تشغيلة بتحفظ [[inventory.csv]] فيه الاسم والحجم و [[LastWriteTime]] لكل ملف. التشغيلة التانية بتقرا الـ CSV القديم بـ [[Import-Csv]] وتطلّع الملفات الجديدة واللي حجمها اتغيّر. خد بالك إن [[Import-Csv]] بيرجّع كل حاجة نص، فحوّل الحجم لرقم بـ [[$size = [long]$_.Length]] قبل ما تقارن. من الوحدة دي و «قراءة وكتابة».`, done: R`تعمل ملف جديد وتعدّل ملف قديم بين التشغيلتين: الاتنين بيظهروا بس، ومفيش ولا ملف «اتغيّر» وهو متلمسش.` },
+        { lvl: 'كبير', t: R`تقرير ديسك أسبوعي`, what: R`سكربت [[disk-report.ps1]]: لكل فولدر في المستوى الأول من مسار بتديهوله، الحجم والعدد ([[ForEach-Object]] و [[Measure-Object]])، مع [[-ErrorAction SilentlyContinue -ErrorVariable skipped]] عشان الفولدرات الممنوعة متوقفوش، وعدد الحاجات اللي اتعدّت بيتكتب في التقرير. الناتج CSV اسمه فيه التاريخ ([[disk-2026-10-29.csv]]) في فولدر [[reports]]، وسطر في [[disk.log]] فيه الوقت والمسار والمجموع. ولو المسار مش موجود يقف برسالة. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`على [[C:\Users\you]] بيخلص من غير ما يقف عند فولدر ممنوع، ومجموع الأحجام في الـ CSV قريب من Properties في Explorer. وتشغيله مرتين في نفس اليوم بيكتب فوق تقرير اليوم بس، وفي يوم تاني بيعمل ملف جديد، واللوج فيه سطر لكل تشغيلة.`, ext: R`قارن تقرير النهارده بآخر تقرير وطلّع الفولدرات اللي كبرت أكتر من ١٠٪، واعمله HTML بـ [[ConvertTo-Html]]، وبعد وحدة المهام المجدولة شغّله كل جمعة لوحده.` },
+        { lvl: 'فكرة', t: R`داشبورد جهازك`, what: R`اختار الأرقام اللي بتهمك عن جهازك (أكبر فولدرات، وأكتر برامج رام، وملفات اتعدّلت النهارده، وعدد ملفات كل نوع...) وطلّعهم كلهم في JSON واحد أو جدول واحد. انت اللي بتختار الأرقام وشكل العرض.`, done: R`أمر واحد بيطلّع التقرير في أقل من دقيقة، وكل رقم فيه تقدر تتأكد منه بأمر لوحده.`, ext: R`حوّل الـ JSON لصفحة HTML بـ [[ConvertTo-Html]]، واحفظ نسخة كل يوم وقارن بالأمس، وبعد وحدة المهام المجدولة خليه يشتغل لوحده.` },
       ],
       items: [
         {
-          cmd: "Get-Process / Stop-Process",
-          title: "العمليات",
-          desc: R`[[Get-Process]] بيعرض البرامج الشغالة، زي [[ps]] في bash و [[tasklist]] في CMD، واختصاره [[ps]] و [[gps]]. لو كتبت اسم بعده ([[Get-Process node]]) بيجيب العمليات اللي بالاسم ده بس، وكل واحدة ليها [[Id]] (رقم العملية أو PID) و [[CPU]] (ثواني معالج) و [[WS]] (الرام).
+          cmd: "Where-Object",
+          title: "فلتر",
+          desc: R`[[Where-Object]] بيفلتر: بيعدّي من الـ pipe الـ objects اللي الشرط عليها صح بس، زي [[grep]] بس على الخصائص مش على النص. اختصاراته [[where]] و [[?]].
 
-[[Stop-Process]] بيقفل عملية، واختصاره [[kill]]. [[-Name node]] بيقفل كل العمليات اللي اسمها node مرة واحدة (من غير .exe)، و [[-Id 1234]] بيقفل عملية واحدة برقمها، وده أدق لو فيه أكتر من نسخة. وهو بيقفل **فورًا** من غير ما البرنامج يلحق يحفظ، زي [[kill -9]] على Linux، حتى من غير [[-Force]] (اتجرّب في 5.1 و 7: العملية ماتت في أقل من ٢٠ ms بكود [[-1]]). و [[-Force]] معناها «متسألنيش»: بتلغي سؤال التأكيد اللي بيظهر لما تقفل عملية مش بتاعتك (حسب الوثائق).
+المقارنة في PowerShell بكلمات مش رموز: [[-gt]] أكبر من، [[-lt]] أصغر من، [[-eq]] يساوي، [[-ne]] مش يساوي، [[-like]] مع wildcard زي [["*.log"]]، و [[-match]] مع regex. ليه مش [[>]]؟ لأن [[>]] في الشيل معناها «اكتب في ملف». الشرح الكامل للعوامل دي في درس «عوامل المقارنة» في المستوى التالت.
 
-تحذير: Stop-Process مش بيسأل البرنامج «تحب تحفظ؟»، أي شغل مش محفوظ بيضيع. ولو قالك Access is denied، العملية شغالة بصلاحيات أدمن وانت لأ. ولو الاسم مش موجود هيطلع error، فـ [[-ErrorAction SilentlyContinue]] لو مش فارق معاك.`,
-          example: R`Get-Process node
-Stop-Process -Name node
-Stop-Process -Id 1234 -Force`,
-          try: "افتح notepad واقفله بـ Stop-Process بالاسم.",
+فيه شكلين للكتابة: المختصر [[Where-Object CPU -gt 100]] (اسم الخاصية وبعدها المقارنة) لما الشرط بسيط، والكامل [[Where-Object { $_.Length -gt 1MB }]] لما الشرط أعقد: الأقواس المعقوفة كود بيتنفذ لكل object، و [[$_]] هو الـ object الحالي. و [[1MB]] رقم جاهز (1048576 بايت)، ومعاه [[1KB]] و [[1GB]].`,
+          example: R`Get-Process | Where-Object CPU -gt 100
+Get-ChildItem -File | Where-Object { $_.Length -gt 1MB }
+Get-Service | Where-Object Status -eq Running`,
+          try: "اعرض الملفات اللي اتعدلت النهارده بس: [[Where-Object LastWriteTime -gt (Get-Date).Date]].",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-Process -Id $PID]] في 7 وفي 5.1.`, done: R`الاسم [[pwsh]] في 7 و [[powershell]] في 5.1، والـ Id هو نفسه [[$PID]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** شغّل عملية تجريبية: [[$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 60' -WindowStyle Hidden -PassThru]]، واقفلها بـ [[Stop-Process -Id $p.Id]]، وبعدين [[Get-Process -Id $p.Id]].`, done: R`آخر أمر بيطلع [[Cannot find a process with the process identifier]] ومعاه الرقم، يعني العملية دي بالذات اتقفلت وانت متأكد إنك مقفلتش حاجة تانية.` },
-            { lvl: 'تحدي', t: R`**ابني:** سطر بيقول برنامج شغال ولا لأ من غير error: [[if (Get-Process notepad -ErrorAction SilentlyContinue) { 'running' } else { 'not running' }]]. وجرّب [[Stop-Process -Name nosuchproc]] عشان تشوف الـ error اللي بتهرب منه.`, done: R`السطر بيطبع الحالة الصح وانت فاتح notepad وقافله، و [[Stop-Process -Name nosuchproc]] بيطلع [[Cannot find a process with the name "nosuchproc"]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** أكتر ٥ برامج بتاكل رام دلوقتي، ومعاهم عمود MB مقرّب بدل الـ bytes: [[Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, @{ n = 'MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }]].`, done: R`٥ سطور، والـ MB نازل من فوق لتحت، وأول اسم هو نفسه اللي فوق في Task Manager لما ترتّب بالـ Memory (الأرقام قريبة مش متطابقة لأن Task Manager بيحسب بطريقة تانية).` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة pwsh، لو كتبت [[Stop-Process -Name pwsh]] هيقفل إيه بالظبط؟ توقّع، وبعدين اتأكد **بـ [[-WhatIf]] بس**.`, done: R`عدد سطور [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] بيساوي [[@(Get-Process pwsh).Count]]، وواحد منهم رقمه [[$PID]]: يعني الأمر كان هيقفل كل نوافذ pwsh ومعاهم النافذة اللي انت فيها. وعشان كده [[-Id]] أأمن من [[-Name]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-ChildItem -File | Where-Object Extension -eq '.log']].`, done: R`ملفات log بس، وعددها بيساوي [[(Get-ChildItem *.log).Count]].` },
+            { lvl: 'تطبيق', t: R`**مسألة:** الملفات اللي أكبر من 1MB **و** اتعدّلت في آخر ٧ أيام: [[Where-Object { $_.Length -gt 1MB -and $_.LastWriteTime -gt (Get-Date).AddDays(-7) }]].`, done: R`كل ملف في الناتج الشرطين عليه صح (اتأكد من اتنين بـ [[Get-Item]])، ولو غيّرت [[1MB]] لـ [[0]] العدد بيزيد أو بيفضل زي ما هو، عمره ما بيقلّ.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** قارن [['README.MD' -like '*.md']] بـ [['README.MD' -clike '*.md']]، وبعدين هات الملفات اللي امتدادها [[.md]] بالظبط بحروف صغيرة بس.`, done: R`[[-like]] بيرجّع True و [[-clike]] بيرجّع False (الـ c يعني case-sensitive). و [[Where-Object Name -clike '*.md']] بيستبعد [[README.MD]] ويجيب [[notes.md]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** حد كتب [[Get-ChildItem -File | Where-Object Length > 1KB]] زي ما بيكتب في bash. شغّله في فولدر تجربة، واعرف حصل إيه بالظبط، وصلّحه.`, done: R`الأمر مطبعش حاجة، وظهر ملف جديد اسمه [[1024]]: الـ [[>]] في PowerShell تحويل لملف، و [[1KB]] اتحسبت رقم. يعني الناتج اتكتب في الملف ده. التصليح [[Where-Object Length -gt 1KB]]، وامسح ملف [[1024]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** على خدمات جهازك (قراءة بس): هات الخدمات اللي شغالة دلوقتي ومع ذلك نوع تشغيلها [[Manual]] بشرطين جوه [[Where-Object { ... -and ... }]]، وعدّهم.`, done: R`الأمر [[Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.StartType -eq 'Manual' }]] رجّع رقم (عندنا [[55]] في 7 و 5.1)، وكاتب جملة بتفسّر إزاي خدمة Manual تبقى شغالة (برنامج تاني شغّلها لما احتاجها).` },
           ],
-          flag: "danger",
           deep: {
-            why: R`برنامج معلّق، أو سيرفر node قديم لسه ماسك البورت، أو عايز تعرف مين بياكل الرام. زي ps و kill في bash.`,
-            how: R`[[Get-Process]] لوحده بيرجّع كل العمليات، و [[Get-Process chrome]] بيفلتر بالاسم، والـ wildcard شغال: [[Get-Process *code*]]. كل object فيه [[Id]] (رقم العملية)، و [[CPU]] (ثواني المعالج من ساعة ما بدأت، مش نسبة)، و [[WorkingSet64]] أو [[WS]] (الرام بالبايت)، و [[Path]] (مسار الـ exe).
+            why: "فلترة الـ objects اللي طالعة من أمر قبله. زي grep بس بيفهم الـ properties مش النص.",
+            how: R`[[Where-Object { $_.CPU -gt 10 }]]: الكود بين الأقواس بيتنفّذ مرة لكل object جاي من الشمال، و [[$_]] (أو [[$PSItem]]) هو الـ object ده. لو الكود رجّع True الـ object بيعدّي، لو False بيتشال.
 
-[[Stop-Process -Name "notepad"]] أو [[-Id 1234]] بيقفلوا العملية فورًا، زي End task في Task Manager: البرنامج مبيلحقش يحفظ شغله. و [[-Force]] مش «أقوى» في القفل نفسه؛ حسب الدوكيومنتيشن الرسمية هو بيلغي سؤال التأكيد للعمليات اللي مش بتاعتك، واللي غالبًا محتاجة أدمن أصلًا.
+عوامل المقارنة: [[-gt]] أكبر، و [[-lt]] أصغر، و [[-eq]] يساوي، و [[-ne]] مش يساوي، و [[-like "text*"]] wildcard، و [[-match]] regex. وكلهم مش بيفرّقوا كابيتال من سمول إلا لو حطيت c قبلهم زي [[-ceq]]. ولو الشرط خاصية واحدة ومقارنة واحدة، الشكل المختصر أوضح: [[Where-Object Name -eq "chrome"]].
 
-وبالـ pipe: [[Get-Process | Where-Object WorkingSet64 -gt 500MB | Select-Object Name, Id, WorkingSet64]] العمليات اللي بتاكل أكتر من ٥٠٠ ميجا رام.`,
-            when: "عملية معلّقة. تطبيق ماسك resources. تعرف الـ PID عشان تربطه ببورت.",
-            mistakes: "Stop-Process على اسم غلط بيطلع error. استخدم -ErrorAction SilentlyContinue لو مش مهم."
+واختصاراته [[where]] و [[?]]. ولو الأمر نفسه عنده فلتر زي [[-Filter]] أو [[-Name]] استخدمه الأول، لأنه بيفلتر قبل ما يعمل objects فبيبقى أسرع بكتير.`,
+            when: "تلاقي processes بتاكل أكتر من X رام. تلاقي services واقفة. تفلتر ملفات بحجم معين.",
+            mistakes: "نسيان [[$_]] جوه الـ block. [[.CPU]] لوحدها مش شايلة حاجة."
           },
           teach: R`## الفكرة
 
-[[Get-Process]] بيوريك البرامج الشغالة، و [[Stop-Process]] بيقفل واحد منهم. اتجرب في PowerShell 7.6 على ويندوز ١١. وعشان مقفلش حاجة شغالة على الجهاز، التجربة كانت على سيرفر node صغير أنا اللي شغلته.
+[[Where-Object]] بيقف في نص الـ pipe زي البوّاب: كل object جاي بيتسأل سؤال، اللي إجابته True بيعدّي، والباقي بيتشال. السؤال ده اسمه الشرط. اتجرب في PowerShell 7.6.
 
 ---
 
-## ١. [[Get-Process node]]
-
-[[node]] هنا اسم العملية (من غير [[.exe]]). الناتج على الجهاز ده كان ٣٤ سطر! دي أول ٣ منهم:
-
-~~~text الناتج
- NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
- ------    -----      -----     ------      --  -- -----------
-     79   110.06     123.74       0.88     356   1 node
-     44   116.07     121.61       6.77    1764   1 node
-     25    67.98      71.82       0.61    7344   1 node
-...
-     43    18.75      59.96       0.06   39080   1 node
-~~~
-
-ليه ٣٤ وانا شغّلت واحد بس (رقم 39080)؟ لأن برامج كتير مبنية على Node وبتشغّل عمليات node في الخلفية: VS Code وإضافاته، وأدوات زي MCP servers. ودي أهم نقطة في الدرس.
-
-### نقرا الأعمدة
-
-| العمود | معناه |
-|---|---|
-| [[WS(M)]] | الرام اللي ماسكها دلوقتي بالميجا |
-| [[CPU(s)]] | ثواني معالج من ساعة ما اتفتح |
-| [[Id]] | رقم العملية (PID). فريد: مفيش اتنين بنفس الرقم في نفس الوقت |
-| [[ProcessName]] | الاسم. ممكن يتكرر |
-
----
-
-## ٢. [[Stop-Process -Name node]]
-
-[[-Name node]] = اقفل **كل** عملية اسمها node. على الجهاز ده كان هيقفل الـ ٣٤، ومنهم أدوات شغالة جوه VS Code. عشان كده **ماشغلتهوش هنا**. استخدم [[-Name]] بس لما تكون متأكد إن كل اللي بالاسم ده بتاعك.
-
-ولو الاسم مش موجود:
-
-~~~text error
-Cannot find a process with the name "notepadxyz". Verify the process name and call the cmdlet again.
-~~~
-
-و [[-ErrorAction SilentlyContinue]] بيخفي الـ error ده: جربت [[Stop-Process -Name notepadxyz -ErrorAction SilentlyContinue]] فعدّى من غير أي رسالة.
-
----
-
-## ٣. [[Stop-Process -Id 1234 -Force]]
-
-[[-Id]] = اقفل العملية دي بالظبط برقمها. ده الأأمن. و [[-Force]] = متسألنيش تأكيد (بيفرق مع عملية مش بتاعتك). القفل نفسه فوري في الحالتين.
-
-جربتها على السيرفر بتاعي:
-
-~~~powershell
-Stop-Process -Id 39080 -Force
-Get-Process -Id 39080
-~~~
-
-~~~text الناتج
-Cannot find a process with the process identifier 39080.
-~~~
-
-اتقفل. والـ error ده معناه «مفيش عملية بالرقم ده»، يعني نجحنا.
-
----
-
-## الخلاصة
-
-| عايز | PowerShell | bash |
-|---|---|---|
-| كل البرامج | [[Get-Process]] | [[ps aux]] |
-| بالاسم | [[Get-Process node]] | [[pgrep -a node]] |
-| اقفل بالرقم | [[Stop-Process -Id 1234]] | [[kill 1234]] |
-| اقفل من غير سؤال تأكيد | [[... -Force]] | [[kill -9 1234]] (والاتنين بيقفلوا فورًا، حتى من غير [[-Force]]) |
-| اقفل بالاسم | [[Stop-Process -Name node]] | [[pkill node]] |
-
-- اقفل بالـ [[Id]] لما تقدر، والـ [[-Name]] بيقفل كل اللي بنفس الاسم.
-- Stop-Process مش بيسأل البرنامج يحفظ: أي شغل مش محفوظ بيضيع.`,
-          lines: [
-            R`[[Get-Process node]] بيرجّع object لكل عملية اسمها node شغالة دلوقتي (الاسم من غير .exe)، والجدول فيه الـ Id والرام ووقت المعالج. ولو مفيش ولا واحدة بيطلع error «Cannot find a process with the name»، وده في حد ذاته إجابة: مفيش node شغال.`,
-            R`[[Stop-Process -Name node]] بيقفل **كل** العمليات اللي اسمها node مرة واحدة: سيرفر المشروع ده، وأي سيرفر أو watcher شغال بـ node في مشروع تاني. القفل فوري والبرنامج مبيلحقش يحفظ حاجة. لو عايز واحدة بس استخدم [[-Id]]، ولو الاسم مش موجود بيطلع نفس error «Cannot find a process».`,
-            R`[[-Id 1234]] بيقفل العملية اللي رقمها ده بالظبط (الرقم من عمود Id في Get-Process)، وده الأأمن لو فيه كذا نسخة بنفس الاسم. Stop-Process بيقفل فورًا حتى من غير [[-Force]] (جربتها: العملية قفلت وكود خروجها -1)؛ [[-Force]] حسب الدوكيومنتيشن الرسمية بيلغي سؤال التأكيد اللي بيطلع لما العملية مش بتاعتك.`,
-          ],
-          sol: R`[[Start-Process notepad]] وبعدين [[Get-Process notepad]] هيطلع سطر فيه Id و ProcessName، و [[Stop-Process -Name notepad]] يقفله من غير أي رسالة. تأكد بـ [[Get-Process notepad]] تاني، المفروض يقولك [[Cannot find a process with the name "notepad"]].
-
-Stop-Process مش بيسأل «تحب تحفظ؟»، أي كلام مكتوب مش محفوظ بيضيع. ولو قالك [[Access is denied]] يبقى العملية شغالة كأدمن وانت مش أدمن. ولو فيه أكتر من notepad مفتوح، [[-Name]] هيقفلهم كلهم، فلو عايز واحد بس استخدم [[-Id]].`
-        },
-        {
-          cmd: "Get-NetTCPConnection",
-          title: "مين ماسك البورت",
-          desc: R`لما تشغّل سيرفر ويطلعلك [[EADDRINUSE]] أو «port 3000 is already in use»، يبقى فيه برنامج تاني ماسك البورت. [[Get-NetTCPConnection]] بيعرض اتصالات TCP على الجهاز، و [[-LocalPort 3000]] البورت ده بس، و [[-State Listen]] اللي «بيسمع» (مستني اتصالات) بس. أهم عمود [[OwningProcess]]: رقم العملية اللي ماسكة البورت. المقابل في لينكس [[ss -tlnp]] أو [[lsof -i :3000]].
-
-السطر التاني فيه أقواس جوه أقواس: [[(Get-NetTCPConnection ...).OwningProcess]] بيتنفذ الأول ويطلع الرقم، والرقم ده بيتحط مكان [[-Id]] في Get-Process، فتعرف اسم البرنامج. والسطر التالت نفس الفكرة بس مع Stop-Process و [[-Force]]: يقفل البرنامج في سطر واحد.
-
-[[-State Listen]] مهمة: من غيرها هتلاقي اتصالات قديمة حالتها TimeWait رقم عمليتها 0، وتقفل الغلط أو يطلعلك error. والأمر ده على ويندوز بس (5.1 و 7)، ومن غير أدمن بيشتغل عادي.`,
-          example: R`Get-NetTCPConnection -LocalPort 3000 -State Listen
-Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess
-Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess -Force`,
-          try: "شغّل [[npx http-server -p 3000]] واقفله من نافذة تانية بالبورت.",
-          practice: [
-            { lvl: 'سريع', t: R`[[Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess -First 10]].`, done: R`جدول بورتات مترتبة، وكل بورت قصاده رقم عملية تقدر تجيب اسمها بـ [[Get-Process -Id]].` },
-            { lvl: 'تطبيق', t: R`افتح بورت تجريبي من PowerShell نفسه: [[$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()]]، وبعدين [[Get-NetTCPConnection -LocalPort 45871 -State Listen]]، وبعدين [[$l.Stop()]] واسأل تاني.`, done: R`وهو شغال: [[LocalAddress]] بـ [[127.0.0.1]] و [[OwningProcess]] بيساوي [[$PID]]. بعد Stop: error فيه [[No matching MSFT_NetTCPConnection objects found]]، في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`سطر بيطبع لكل بورت Listen اسم البرنامج اللي ماسكه بدل الرقم: [[Get-NetTCPConnection -State Listen | Select-Object LocalPort, @{ n = 'Name'; e = { (Get-Process -Id $_.OwningProcess).ProcessName } } | Sort-Object LocalPort -Unique]].`, done: R`كل سطر فيه بورت واسم برنامج، ولو الـ listener التجريبي شغال، البورت 45871 قصاده [[pwsh]] أو [[powershell]] حسب النافذة.` },
-          ],
-          deep: {
-            why: R`أشهر error لأي حد بيشغّل سيرفر محلي: [[EADDRINUSE]]، يعني سيرفر قديم لسه ماسك البورت (غالبًا node في نافذة نسيتها). الأمر ده بيوصلك للبرنامج ويقفله في سطر، زي [[lsof -i]] و [[ss -tlnp]] في لينكس.`,
-            how: R`[[Get-NetTCPConnection]] بيرجّع object لكل اتصال TCP: [[LocalAddress]] و [[LocalPort]] (عندك)، و [[RemoteAddress]] و [[RemotePort]] (الطرف التاني)، و [[State]]، و [[OwningProcess]] (رقم العملية). [[-LocalPort 3000]] بيفلتر بالبورت، و [[-State Listen]] بيسيب السيرفرات اللي مستنية اتصالات، و [[-State Established]] الاتصالات المفتوحة دلوقتي.
-
-[[LocalAddress]] بيفرق: [[127.0.0.1]] يعني السيرفر بيسمع لجهازك بس، و [[0.0.0.0]] أو [[::]] يعني بيسمع لأي حد على الشبكة.
-
-الأمر ده موجود على ويندوز بس (في 5.1 و 7). و [[netstat -ano]] الأمر القديم بيدّيك نفس المعلومات كنص، ورقم العملية في آخر عمود.`,
-            when: "EADDRINUSE: بورت مشغول. تتأكد إن التطبيق شغال ومستمع.",
-            mistakes: "تنسى [[-State Listen]] فيطلعلك اتصالات TIME_WAIT قديمة رقم عمليتها 0، وتقفل الغلط."
-          },
-          teach: R`## الفكرة
-
-السؤال: «مين ماسك البورت 3000؟». عشان أجرّب بجد شغّلت سيرفر node صغير على [[127.0.0.1:3000]] في الخلفية، وبعدين مشيت على الـ ٣ سطور في PowerShell 7.6.
-
-### يعني إيه بورت و Listen؟
-
-البورت رقم من 0 لـ 65535 بيفرّق بين البرامج اللي على نفس الجهاز. البرنامج اللي **بيسمع** (Listen) على بورت هو اللي مستني حد يكلمه عليه، وبرنامج واحد بس يقدر يسمع على نفس البورت ونفس العنوان. عشان كده التاني بيطلع [[EADDRINUSE]] (address already in use).
-
----
-
-## ١. [[Get-NetTCPConnection -LocalPort 3000 -State Listen]]
+## ١. [[Get-Process | Where-Object CPU -gt 100]]
 
 | الحتة | معناها |
 |---|---|
-| [[Get-NetTCPConnection]] | اتصالات TCP على الجهاز (TCP البروتوكول اللي الويب والـ APIs شغالين عليه) |
-| [[-LocalPort 3000]] | البورت اللي على جهازي = 3000 |
-| [[-State Listen]] | اللي بيسمع بس |
+| [[Get-Process]] | object لكل برنامج شغال |
+| [[Where-Object]] | عدّي اللي الشرط عليه صح بس |
+| [[CPU]] | اسم الخاصية اللي هنسأل عنها |
+| [[-gt]] | greater than: أكبر من |
+| [[100]] | الرقم |
 
-~~~text الناتج
-LocalAddress  LocalPort RemoteAddress  RemotePort State   AppliedSetting OwningProcess
-------------  --------- -------------  ---------- -----   -------------- -------------
-127.0.0.1     3000      0.0.0.0        0          Listen                 39080
-~~~
+### [[CPU]] هنا معناها إيه؟
 
-| العمود | هنا | معناه |
-|---|---|---|
-| [[LocalAddress]] | [[127.0.0.1]] | السيرفر سامع على الجهاز نفسه بس (localhost). [[0.0.0.0]] كان يبقى معناه كل الشبكات |
-| [[RemoteAddress]] / [[RemotePort]] | [[0.0.0.0]] / [[0]] | مفيش طرف تاني لسه: هو مستني |
-| [[OwningProcess]] | [[39080]] | **رقم العملية** اللي ماسكة البورت. ده المفتاح |
+**ثواني**: الوقت اللي المعالج قضّاه شغال للبرنامج ده من ساعة ما اتفتح، مش نسبة مئوية. فبرنامج فاتح من الصبح ممكن يبقى عنده ٨٠ ثانية وهو دلوقتي نايم.
 
----
-
-## ٢. [[Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess]]
-
-بترتيب التنفيذ من جوه لبرة:
-
-### الخطوة ١: الأقواس
-
-[[(Get-NetTCPConnection -LocalPort 3000 -State Listen)]] بيتنفذ الأول ويرجّع الـ object اللي فوق.
-
-### الخطوة ٢: [[.OwningProcess]]
-
-خد منه الرقم بس: [[39080]].
-
-### الخطوة ٣: [[Get-Process -Id 39080]]
-
-الرقم بيتحط مكان [[-Id]]:
-
-~~~text الناتج
- NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
- ------    -----      -----     ------      --  -- -----------
-     43    18.75      59.96       0.06   39080   1 node
-~~~
-
-عرفنا إن اللي ماسك البورت [[node]].
-
----
-
-## ٣. [[Stop-Process -Id (...).OwningProcess -Force]]
-
-نفس الخطوة ١ و ٢، بس الرقم راح لـ [[Stop-Process]]. وبعدها نفس سؤال الخطوة ١ طلّع:
-
-~~~text الناتج
-No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 3000)) AND ((State = 2)). Verify query parameters and retry.
-~~~
-
-يعني مفيش حد بيسمع على 3000. [[State = 2]] هو رقم حالة Listen جوه ويندوز. البورت فضي.
-
----
-
-## الخلاصة
-
-| الخطوة | الكود | الناتج |
-|---|---|---|
-| مين بيسمع | [[Get-NetTCPConnection -LocalPort 3000 -State Listen]] | سطر فيه [[OwningProcess]] |
-| رقمه بس | [[(...).OwningProcess]] | [[39080]] |
-| اسمه | [[Get-Process -Id (...)]] | [[node]] |
-| اقفله | [[Stop-Process -Id (...) -Force]] | البورت فضي |
-
-| النظام | الأمر |
-|---|---|
-| ويندوز (PowerShell 5.1 و 7) | [[Get-NetTCPConnection -LocalPort 3000 -State Listen]] |
-| ويندوز (CMD) | [[netstat -ano]] ودوّر على [[:3000]] |
-| لينكس | [[ss -tlnp]] أو [[lsof -i :3000]] |
-| الماك | [[lsof -i :3000]] |`,
-          lines: [
-            R`[[Get-NetTCPConnection]] بيعرض اتصالات TCP على الجهاز، و [[-LocalPort 3000]] بيحصرها على البورت ده عندك، و [[-State Listen]] بيسيب اللي **مستني** اتصالات بس (السيرفر نفسه) مش اللي متوصلين بيه. عمود [[OwningProcess]] رقم العملية (PID) اللي ماسكة البورت. ولو مفيش حد بيسمع بيطلع error «No matching MSFT_NetTCPConnection objects found».`,
-            R`الأقواس بتنفّذ الجوّاني الأول وتقرا منه [[.OwningProcess]]، والرقم ده بيتبعت لـ [[Get-Process -Id]] فيرجّعلك العملية نفسها: اسمها (node؟ python؟ docker؟) ورامها. لو البورت فاضي، الجوّاني بيرجّع ولا حاجة والخارجي بيطلع error «Cannot bind argument to parameter 'Id' because it is null».`,
-            R`نفس الفكرة بس مع [[Stop-Process -Force]]: بيقفل العملية اللي ماسكة 3000 فورًا، فالبورت يفضى وتقدر تشغّل سيرفرك. ده حل EADDRINUSE في سطر واحد، بس شغّل السطر اللي قبله الأول وشوف اسم العملية، عشان متقفلش حاجة مهمة بالغلط.`,
-          ],
-          sol: R`في نافذة: [[npx http-server -p 3000]]. في التانية [[Get-NetTCPConnection -LocalPort 3000 -State Listen]] هيطلع سطر أو اتنين (IPv4 و IPv6) فيهم [[LocalPort 3000]] و [[State Listen]] و [[OwningProcess]] رقم زي 12345، وبعدين [[Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess -Force]]. النافذة الأولى هترجع للـ prompt والسيرفر وقف.
-
-لو ملقاش حاجة هيقولك (مع [[-State Listen]]) [[No matching MSFT_NetTCPConnection objects found by CIM query ... WHERE ((LocalPort = 3000)) AND ((State = 2))]]، ومن غير [[-State]] [[No MSFT_NetTCPConnection objects found with property 'LocalPort' equal to '3000']]، والاتنين معناهم مفيش حد بيسمع على البورت (أو السيرفر لسه بيقوم). جربت ده في 7.6 و 5.1 بسيرفر Node على 127.0.0.1 فطلع سطر واحد بس (IPv4)، والسطرين بيطلعوا لو السيرفر سامع على IPv4 و IPv6 الاتنين. و Get-NetTCPConnection موجود على ويندوز بس (جوه PowerShell 5.1 و 7)، على لينكس والماك استخدم [[ss -tlnp]] أو [[lsof -i :3000]].`
-        },
-        {
-          cmd: "Start-Process",
-          title: "شغّل حاجة",
-          desc: R`[[Start-Process]] بيفتح أي حاجة بالبرنامج المناسب لها، زي [[start]] في CMD و [[xdg-open]] في لينكس و [[open]] في الماك. اسم برنامج ([[notepad]]) بيشغّله، ولينك ([["https://github.com"]]) بيفتحه في المتصفح الافتراضي، وملف بيفتحه بالبرنامج المرتبط بامتداده. اختصاره [[start]].
-
-[[-Verb RunAs]] بيشغّل البرنامج كأدمن، فهيطلعلك سؤال UAC «Do you want to allow...». ودي الطريقة تفتح PowerShell أدمن من PowerShell عادي. و [[ii]] اختصار [[Invoke-Item]]: بيفتح الحاجة بالبرنامج الافتراضي، والنقطة [[.]] يعني الفولدر الحالي، فـ [[ii .]] بيفتح Explorer على المكان اللي انت فيه.
-
-إضافات مهمة في السكربتات: [[-Wait]] يستنى البرنامج يقفل قبل ما يكمّل (من غيرها السكربت بيكمّل على طول)، و [[-ArgumentList]] للـ arguments، و [[-WindowStyle Hidden]] من غير نافذة. ولو عايز البرنامج يشتغل جوه نفس النافذة وتشوف ناتجه، ده شغل [[&]] (الدرس اللي بعده).`,
-          example: R`Start-Process notepad
-Start-Process "https://github.com"
-Start-Process powershell -Verb RunAs
-ii .`,
-          try: "افتح الفولدر الحالي في Explorer بـ [[ii .]].",
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** افتح صفحة مساعدة PowerShell في المتصفح: [[Start-Process 'https://learn.microsoft.com/powershell/']].`, done: R`المتصفح الافتراضي اتفتح على الصفحة، والـ prompt رجعلك على طول من غير ما يستنى المتصفح يتقفل.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعرف الـ exit code بتاع برنامج اتشغّل في نافذة لوحده: [[(Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'exit 3' -Wait -PassThru).ExitCode]].`, done: R`بيطبع [[3]]. من غير [[-Wait]] الأمر بيرجع قبل ما البرنامج يخلص، ومن غير [[-PassThru]] مفيش object تسأله عن ExitCode أصلًا.` },
-            { lvl: 'تحدي', t: R`**ابني:** شغّل أمر واحفظ ناتجه في ملف من غير ما تفتح نافذة: [[Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Get-Date -Format yyyy' -Wait -NoNewWindow -RedirectStandardOutput out.txt]].`, done: R`[[Get-Content out.txt]] بيطبع السنة الحالية، ومفيش نافذة اتفتحت. لو [[pwsh]] مش موجود عندك، نفس السطر بـ [[powershell]] شغال.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اعمل [['"ran with space"' | Set-Content 'my script.ps1']]، وبعدين [[Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\my script.ps1" -Wait -NoNewWindow]]. السكربت مش بيشتغل؛ اعرف ليه وصلّحه.`, done: R`pwsh بيطلع [[The argument '...\my' is not recognized as the name of a script file.]] (و 5.1 بيقول [[failed because the file does not have a '.ps1' extension]]): Start-Process بيلزق الـ arguments بمسافات من غير تنصيص. والتصليح تنصيص جوه القيمة نفسها: [['"' + "$PWD\my script.ps1" + '"']]، والناتج [[ran with space]].` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** شغّل ٣ عمليات مخفية بتنام ١ و ٢ و ٣ ثواني بـ [[-PassThru]] واستنّاهم كلهم بـ [[Wait-Process]]، وقيس الوقت كله بـ [[Measure-Command]]. قارنه بمجموع الأوقات.`, done: R`[[Measure-Command { $ps = 1..3 | % { Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "Start-Sleep $_" -PassThru -WindowStyle Hidden }; $ps | Wait-Process }]] بيطلع حوالي ٣ ونص ثانية (عندنا 3.6 في 7 و 3.4 في 5.1) مش ٦: العمليات اشتغلت جنب بعض والوقت = أطولهم + وقت الفتح.` },
-          ],
-          deep: {
-            why: R`عايز تفتح لينك أو ملف بالبرنامج بتاعه، أو تفتح PowerShell كأدمن من غير ما تقفل اللي انت فيه، أو سكربت يشغّل برنامج ويستناه يخلص. Start-Process بيعمل الحاجات دي كلها، زي [[start]] في CMD و [[xdg-open]] في لينكس.`,
-            how: R`[[Start-Process notepad.exe]] بيشغّل البرنامج في عملية منفصلة ويرجع على طول. [[-ArgumentList]] بيبعتله arguments، و [[-Wait]] بيستنى لحد ما يقفل قبل ما يكمّل، و [[-PassThru]] بيرجّع object العملية (ومع [[-Wait]] تقدر تقرا [[.ExitCode]]).
-
-[[-Verb RunAs]] تشغيل كمدير (هيطلع UAC)، و [[-WindowStyle Hidden]] من غير نافذة، و [[-RedirectStandardOutput out.txt]] بيحفظ الـ output في ملف، و [[-NoNewWindow]] بيخلي برنامج الكونسول يكتب في نفس النافذة.
-
-خلي بالك: لو عنصر في [[-ArgumentList]] فيه مسافة، Start-Process مش بيحطه بين علامات تنصيص، فبيوصل للبرنامج كلمتين (جربتها في 5.1 و 7.6). ولبرامج الكونسول اللي عايز ناتجها في نفس الترمنال، [[&]] أبسط وبيظبط التنصيص لوحده.`,
-            when: "تشغيل أمر بصلاحيات مرتفعة. تشغيل عملية في الخلفية من سكربت.",
-            mistakes: "تنسى -Wait فالسكربت يكمّل قبل ما البرنامج يخلص."
-          },
-          teach: R`## الفكرة
-
-[[Start-Process]] بيفتح حاجة **بره** PowerShell: برنامج، أو لينك، أو ملف بالبرنامج بتاعه. وبيرجّعلك الـ prompt على طول من غير ما يستنى. كل سطر في المثال بيفتح نافذة، فالسطور اللي بتفتح متصفح أو تطلب أدمن مكتوب سلوكها من دليل Microsoft، والباقي اتجرب في PowerShell 7.6.
-
----
-
-## ١. [[Start-Process notepad]]
-
-بيفتح Notepad في نافذة لوحده. الأمر نفسه مش بيطبع حاجة. ولو عايز تعرف رقم العملية اللي اتفتحت، ضيف [[-PassThru]]:
-
-~~~text الناتج بـ -PassThru (Format-Table Id, ProcessName, HasExited)
-   Id ProcessName HasExited
-   -- ----------- ---------
-37624 Notepad         False
-~~~
-
-[[HasExited]] بـ [[False]]: لسه مفتوح. و [[-PassThru]] معناها عمومًا «رجّعلي الـ object اللي عملته».
-
----
-
-## ٢. [[Start-Process "https://github.com"]]
-
-لينك بدل برنامج: ويندوز بيبص على نوعه ويفتحه بالبرنامج الافتراضي، يعني المتصفح. ونفس الكلام لملف: [[Start-Process report.pdf]] بيفتحه بقارئ الـ PDF.
-
----
-
-## ٣. [[Start-Process powershell -Verb RunAs]]
-
-- [[powershell]] البرنامج: Windows PowerShell 5.1 (لو عايز 7 اكتب [[pwsh]]).
-- [[-Verb]] «الفعل» اللي ويندوز يعمله بالملف، زي الاختيارات في كليك يمين.
-- [[RunAs]] = Run as administrator.
-
-هيطلعلك سؤال UAC «Do you want to allow this app to make changes to your device?»، ولو وافقت تتفتح نافذة PowerShell جديدة كأدمن، وعنوانها بيبدأ بـ Administrator. النافذة اللي انت فيها بتفضل عادية.
-
----
-
-## ٤. [[ii .]]
-
-[[ii]] اختصار [[Invoke-Item]]: «افتح الحاجة دي بالبرنامج الافتراضي بتاعها». و [[.]] الفولدر الحالي، والبرنامج الافتراضي للفولدر هو File Explorer. فـ [[ii .]] = افتح الفولدر اللي انا فيه في Explorer.
-
----
-
-## [[-Wait]]: استنى لحد ما يخلص
-
-من غير [[-Wait]] السكربت بيكمّل على طول. جربت برنامج بيقفل لوحده برقم خروج 3:
+على الجهاز هنا الأمر مطبعش ولا سطر: مفيش برنامج عدّى ١٠٠ ثانية. أعلى واحد كان ٨٦.٨٤. فجربت بـ ٢٠:
 
 ~~~powershell
-$r = Start-Process cmd -ArgumentList '/c', 'exit 3' -Wait -PassThru -WindowStyle Hidden
-$r.ExitCode
+Get-Process | Where-Object CPU -gt 20 | Select-Object Name, Id, CPU
 ~~~
 
-~~~text الناتج
-3
+~~~text جزء من الناتج
+Name                  Id   CPU
+----                  --   ---
+AUEPMaster         12404 86.84
+chrome             34780 49.61
+Code               22444 62.11
+explorer           12932 24.95
 ~~~
 
-| الحتة | معناها |
-|---|---|
-| [[-ArgumentList '/c', 'exit 3']] | الـ arguments اللي هتتبعت لـ cmd: نفّذ [[exit 3]] واقفل |
-| [[-Wait]] | استنى لحد ما cmd يقفل |
-| [[-PassThru]] | رجّع الـ object وحطه في [[$r]] |
-| [[-WindowStyle Hidden]] | من غير نافذة |
-| [[$r.ExitCode]] | رقم الخروج. 0 = نجح، غيره = فيه مشكلة |
+([[Select-Object]] اختار ٣ أعمدة بس عشان الجدول يبقى صغير، الدرس اللي بعده.)
+
+ده **الشكل المختصر**: اسم الخاصية، وبعده المقارنة، وبعده القيمة.
 
 ---
 
-## الخلاصة
+## ٢. [[Get-ChildItem -File | Where-Object { $_.Length -gt 1MB }]]
 
-| عايز | اكتب |
-|---|---|
-| افتح برنامج | [[Start-Process notepad]] |
-| افتح لينك أو ملف | [[Start-Process "https://..."]] أو [[ii file.pdf]] |
-| أدمن | [[Start-Process pwsh -Verb RunAs]] |
-| الفولدر في Explorer | [[ii .]] |
-| استنى يخلص | [[-Wait]] |
+ده **الشكل الكامل**:
 
-| النظام | افتح بالبرنامج الافتراضي |
-|---|---|
-| ويندوز CMD | [[start file]] |
-| لينكس | [[xdg-open file]] |
-| الماك | [[open file]] |
-| WSL | [[explorer.exe .]] |`,
-          lines: [
-            R`[[Start-Process]] بيفتح البرنامج في عملية جديدة ويرجعلك الترمنال على طول من غير ما يستنى البرنامج يقفل. [[notepad]] بيتلاقي لأنه في فولدر على الـ PATH. ومن غير [[-PassThru]] الأمر مبيطبعش حاجة؛ معاه بيرجّع object العملية فتعرف رقمها.`,
-            R`لو اديته لينك بدل برنامج، ويندوز بيفتحه بالبرنامج الافتراضي للنوع ده، يعني المتصفح الافتراضي. وبنفس الطريقة [[Start-Process report.pdf]] بيفتح الملف في قارئ الـ PDF اللي عندك.`,
-            R`[[-Verb RunAs]] يعني «شغّله كمدير»: ويندوز بيطلّع شاشة UAC تسألك، ولو وافقت تتفتح نافذة PowerShell **جديدة** بصلاحيات أدمن. النافذة اللي انت فيها بتفضل عادية، فالأوامر اللي محتاجة أدمن تكتبها في الجديدة.`,
-            R`[[ii]] اختصار [[Invoke-Item]]: بيفتح أي ملف أو فولدر بالبرنامج الافتراضي بتاعه، و [[.]] هو الفولدر الحالي، فده بيفتحه في Explorer زي [[explorer .]]. مفيد لما تبقى في الترمنال وعايز تشوف الملفات أو تسحبها بالماوس.`,
-          ],
-          sol: R`[[ii .]] بيفتح نافذة File Explorer على الفولدر اللي انت واقف فيه، ومش بيطبع حاجة في الترمنال. [[ii]] اختصار Invoke-Item، وبيفتح أي حاجة بالبرنامج الافتراضي بتاعها: [[ii .\report.pdf]] يفتح الـ PDF، و [[ii .\files.csv]] يفتح Excel.
+- [[{ }]] script block: كود بيتنفذ لكل object.
+- [[$_]] الـ object اللي عليه الدور.
+- [[$_.Length]] حجمه بالبايت.
+- [[1MB]] رقم جاهز = 1048576.
 
-لو انت جوه WSL الأمر ده مش موجود أصلًا، المقابل هناك [[explorer.exe .]]. وعلى لينكس PowerShell بيستخدم [[xdg-open]]، فلو مفيش واجهة رسومية مش هيفتح حاجة.`
-        },
-        {
-          cmd: "& (call operator)",
-          title: "شغّل برنامج مساره في متغير أو فيه مسافات",
-          desc: R`مسار بين علامات تنصيص في أول السطر PowerShell بيعتبره نص مش أمر، فبيطبعه أو يطلع error. [[&]] قبله بيقول «شغّل ده»: [[& "C:\Program Files\nodejs\node.exe" --version]]. ونفس الحكاية لو المسار في متغير: [[& $chrome ...]]. والـ arguments ممكن تبقى array تتبني في السكربت وتتبعت مرة واحدة.`,
-          example: R`$node = "C:\Program Files\nodejs\node.exe"
-"C:\Program Files\nodejs\node.exe" --version
-& "C:\Program Files\nodejs\node.exe" --version
-& $node --version
-$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-$chromeArgs = @("--headless=new", "--screenshot=$env:TEMP\page.png", "http://localhost:3000")
-& $chrome $chromeArgs`,
-          try: R`اكتب [["C:\Program Files\nodejs\node.exe" --version]] وشوف الـ error، وبعدين حط [[&]] قبلها.`,
-          practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** شغّل برنامج مساره في متغير جاهز من ويندوز: [[& $env:ComSpec /c ver]].`, done: R`[[$env:ComSpec]] مسار [[cmd.exe]]، والناتج سطر فيه [[Microsoft Windows]] ورقم الـ Version، وده نفس اللي بيطلع لو كتبت [[ver]] في CMD.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[& powershell -NoProfile -Command 'exit 5'; $LASTEXITCODE]].`, done: R`بيطبع [[5]]. مع [[&]] البرنامج بيشتغل في نفس النافذة وكوده بيتحط في [[$LASTEXITCODE]] لوحده، من غير Start-Process.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** ابعت arguments فيها مسافات وعلامات تنصيص من array: [[$exe = (Get-Process -Id $PID).Path; $a = @('-NoProfile', '-Command', 'Write-Output "args ok"'); & $exe $a]]. جرّبه في 7 وفي 5.1.`, done: R`في 7 بيطبع سطر واحد [[args ok]]. في 5.1 بيطبع سطرين ([[args]] و [[ok]]): 5.1 بيشيل علامات التنصيص الجوّانية وهو بيبعت الكلام للبرنامج. فلو سكربتك لازم يشتغل في 5.1، متعتمدش على تنصيص جوه argument.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$exe = (Get-Process -Id $PID).Path; $exe -NoProfile -Command 1]]. اقرا الرسالة وصلّحه بحرف واحد.`, done: R`الرسالة [[Unexpected token '-NoProfile' in expression or statement.]]: من غير [[&]] المتغير بيتقرا كقيمة (نص) مش كأمر. و [[& $exe -NoProfile -Command 1]] بيطبع [[1]]، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**ابني:** سطرين بيشغّلوا برنامج خارجي ويقفوا لو فشل: [[& cmd /c exit 3; if ($LASTEXITCODE -ne 0) { throw "failed with $LASTEXITCODE" }]]. جرّبه بـ [[exit 0]] وبـ [[exit 3]].`, done: R`مع [[exit 0]] مفيش أي ناتج، ومع [[exit 3]] بيطلع error فيه [[failed with 3]]. لأن البرامج الخارجية مبتعملش error في PowerShell لوحدها، لازم انت تسأل [[$LASTEXITCODE]].` },
-          ],
-          deep: {
-            why: "أي برنامج في [[C:\\Program Files]] مساره فيه مسافة، فلازم يتحط بين علامات تنصيص. بس في PowerShell أي حاجة بين علامات تنصيص في أول السطر بتبقى نص مش أمر، فبيطلعلك error غريب أو المسار يتطبع وخلاص.",
-            how: R`PowerShell بيبص على أول حاجة في السطر: لو كلمة عادية ([[node]]، [[git]]) بيدوّر عليها كأمر. لو string أو متغير، بيعتبره قيمة ويطبعها. فالمسار بين علامات تنصيص لوحده بيطبع المسار، ولو بعده arguments بيطلع [[Unexpected token]].
+~~~text الناتج (فولدر فيه big.bin حجمه 2000000 بايت)
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---           10/6/2026  9:38 AM        2000000 big.bin
+~~~
 
-[[&]] (اسمه call operator) بيقول «القيمة اللي بعدي دي اسم أمر أو مسار برنامج، شغّله»، وأي حاجة بعده بتتبعت له كـ arguments.
-
-ولما تحط array بعده، كل عنصر بيتبعت argument لوحده، والعنصر اللي فيه مسافات بيتحط بين علامات تنصيص أوتوماتيك. فتقدر تبني الـ arguments خطوة خطوة (تزوّد فلاج بشرط مثلًا) وتبعتهم مرة واحدة.
-
-والفرق بينه وبين [[Start-Process]]: [[&]] بيشغّل البرنامج في نفس النافذة، والناتج بيطلع قدامك، و [[$LASTEXITCODE]] بيتملى. [[Start-Process]] بيشغّله كبروسس منفصل، ومحتاج [[-Wait]] عشان تستناه.
-
-وخلي بالك: برامج GUI زي Chrome، [[&]] ممكن ميستناهاش تخلص، فالسكربت يكمّل قبل ما الصورة تتعمل. في الحالة دي [[Start-Process -Wait]] أضمن (الدرس اللي بعده).`,
-            when: "أي برنامج مش في الـ PATH ومساره فيه مسافات، أو مساره بيتحدد في السكربت (تدوّر عليه في أكتر من مكان).",
-            mistakes: R`في مشروع حقيقي كان سكربت التصوير بيشغّل Chrome بـ [[&]] وبعدين [[Start-Sleep -Seconds 2]] ويتمنى الصورة تكون خلصت. وكان مسمّي الـ array [[$args]]، ودي متغير محجوز في PowerShell (فيه الـ arguments اللي اتبعتت للسكربت)، فاستخدم اسم زي [[$chromeArgs]]. وكتابة الـ arguments كلها string واحد ([[& $chrome "--headless --screenshot=x"]]) بتوصل للبرنامج argument واحد طويل.`
-          },
-          teach: R`## الفكرة
-
-PowerShell بيبص على **أول حاجة في السطر** عشان يقرر يعمل إيه. كلمة عادية زي [[node]] بيدوّر عليها كأمر. لكن نص بين علامات تنصيص أو متغير بيعتبره **قيمة**. و [[&]] بتقوله «القيمة دي اسم برنامج، شغّله». اتجرب في PowerShell 7.6 و 5.1 على Node 24.
+إمتى الشكل الكامل؟ لما الشرط فيه أكتر من حاجة، زي [[{ $_.Length -gt 1MB -and $_.Extension -eq ".log" }]] ([[-and]] = «و»).
 
 ---
 
-## ١. [[$node = "C:\Program Files\nodejs\node.exe"]]
+## ٣. [[Get-Service | Where-Object Status -eq Running]]
 
-متغير فيه المسار. والمسار بين علامات تنصيص عشان فيه مسافة ([[Program Files]]). السطر ده مش بيطبع حاجة.
-
----
-
-## ٢. من غير [[&]]: error
-
-~~~powershell
-"C:\Program Files\nodejs\node.exe" --version
-~~~
-
-~~~text الناتج في PowerShell 7.6
-ParserError:
-Line |
-   1 |  "C:\Program Files\nodejs\node.exe" --version
-     |                                       ~~~~~~~
-     | Unexpected token 'version' in expression or statement.
-~~~
-
-PowerShell شاف نص، وبعده [[--version]] فاكرها عملية حسابية على النص ([[--]] في PowerShell معناها «اطرح واحد»). فطلع ParserError: الكود نفسه مش مفهوم، فولا حاجة اتنفذت. و 5.1 طلّعت سطر زيادة: [[The '--' operator works only on variables or on properties.]]
-
----
-
-## ٣. بـ [[&]]
-
-~~~powershell
-& "C:\Program Files\nodejs\node.exe" --version
-~~~
-
-~~~text الناتج
-v24.19.0
-~~~
-
-[[&]] اسمه call operator. قاله «شغّل البرنامج ده»، وكل اللي بعده arguments.
-
----
-
-## ٤. [[& $node --version]]
-
-نفس الحكاية من متغير:
-
-~~~text الناتج
-v24.19.0
-~~~
-
-ومن غير [[&]]: [[$node --version]] طلّع نفس الـ ParserError. وبعد ما البرنامج يخلص، [[$LASTEXITCODE]] فيه رقم خروجه (هنا [[0]] = نجح).
-
----
-
-## ٥ و ٦ و ٧: الـ arguments في array
-
-~~~powershell
-$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-$chromeArgs = @("--headless=new", "--screenshot=$env:TEMP\page.png", "http://localhost:3000")
-& $chrome $chromeArgs
-~~~
-
-- [[$chrome]]: مسار Chrome.
-- [[@( ... )]]: array، كل عنصر argument لوحده.
-- [[$env:TEMP]]: متغير بيئة فيه فولدر الملفات المؤقتة، فـ [[--screenshot=...]] بيبقى مسار حقيقي.
-- [[& $chrome $chromeArgs]]: كل عنصر في الـ array بيوصل للبرنامج argument منفصل.
-
-عشان أتأكد إزاي البرنامج بيستلمهم، استخدمت node بدل Chrome يطبعلي الـ arguments اللي وصلته ([[process.argv.slice(1)]] = الـ arguments من غير اسم البرنامج):
-
-| اللي كتبته | اللي وصل للبرنامج |
-|---|---|
-| [[& $node -e "..." "a b" c]] | [[[ 'a b', 'c' ]]]: اللي بين علامات تنصيص بيوصل argument واحد |
-| [[$a = @("x y", "--flag")]] ثم [[& $node -e "..." $a]] | [[[ 'x y', '--flag' ]]]: كل عنصر في الـ array بيوصل argument لوحده |
-| [[& $node -e "..." "x y --flag"]] | [[[ 'x y --flag' ]]]: نص واحد طويل بيوصل argument واحد مش تلاتة |
-
-السطر التاني: كل عنصر في الـ array وصل لوحده، و [["x y"]] فضل argument واحد رغم المسافة. والتالت: string واحد = argument واحد طويل، والبرنامج مش هيفهم إن فيه flag جوّاه.
-
----
-
-## الخلاصة
-
-| السطر بيبدأ بـ | محتاج [[&]]؟ |
-|---|---|
-| كلمة عادية: [[node]] [[git]] | لأ، PowerShell بيعرف إنها أمر لوحده |
-| مسار من غير مسافات ولا علامات تنصيص: [[C:\tools\x.exe]] | لأ، بيتشغّل زي الكلمة العادية |
-| علامات تنصيص: [["C:\Program Files\..."]] | **أيوه**، وإلا هيتعامل معاه كنص يطبعه |
-| متغير: [[$node]] | **أيوه**، وإلا هيطبع قيمته أو يطلع error |
-
-و [[&]] بيشغّل البرنامج **في نفس النافذة** وناتجه قدامك، عكس [[Start-Process]] اللي بيفتحه لوحده. ومتسمّيش الـ array [[$args]]: ده متغير محجوز في PowerShell.`,
-          lines: [
-            R`بنحط المسار الكامل لـ node.exe في متغير عشان منكتبوش كل مرة. علامات التنصيص لازمة لأن [[Program Files]] فيه مسافة. السطر ده بيحفظ نص بس، مبيشغّلش حاجة.`,
-            R`لما السطر يبدأ بنص بين علامات تنصيص، PowerShell بيعتبره قيمة عايز يطبعها مش أمر يشغّله، فلما يلاقي [[--version]] بعده بيطلع error «Unexpected token 'version'». ده أشهر error لما تنسخ مسار برنامج من Explorer وتلزقه في الترمنال.`,
-            R`[[&]] (اسمه call operator) بيقول لـ PowerShell «اللي بعدي ده برنامج شغّله، والباقي arguments ليه». فبيشغّل node ويطبع نسخته. أي سطر أوله نص أو متغير وعايزه يتنفّذ كأمر، لازم [[&]] في أوله.`,
-            R`نفس الحاجة بالمتغير: من غير [[&]]، [[$node --version]] بيطلع نفس error «Unexpected token» لأن PowerShell شايف متغير وبعده كلام. مع [[&]] قيمة المتغير بتبقى البرنامج اللي يتشغّل.`,
-            R`مسار Chrome في متغير بنفس الفكرة: فيه مسافات فلازم علامات تنصيص، وهنشغّله بـ [[&]] بعد سطرين. ده المكان المعتاد لنسخة 64 بت؛ لو Chrome متسطّب في مكان تاني، [[Test-Path $chrome]] هيرجّع False وتعرف تصلّح المسار.`,
-            R`array فيها الـ arguments، كل واحد عنصر لوحده: [[--headless=new]] من غير نافذة، و [[--screenshot=...]] مكان الصورة، وآخر واحد اللينك. و [[$env:TEMP]] جوه النص بيتبدّل بفولدر الملفات المؤقتة لأن علامات التنصيص double.`,
-            R`[[&]] لما يلاقي array بعد البرنامج بيبعت كل عنصر كـ argument منفصل، والعنصر اللي فيه مسافة بيتحط بين علامات تنصيص لوحده، فالبرنامج بيستلمه زي ما هو. ده أنضف من إنك تبني نص واحد طويل بالـ arguments وتتلخبط في التنصيص.`,
-          ],
-          sol: R`من غير [[&]]: جربتها على PowerShell 7.6 والمسار بين علامات تنصيص، فطلع ParserError: [[Unexpected token 'version' in expression or statement.]]، وفي 5.1 ومعاه سطر تاني [[The '--' operator works only on variables or on properties.]]، لأن PowerShell شاف نص وبعده حاجة مش مفهومة. ولو كتبت المسار لوحده من غير أي arguments هيطبعه كنص وخلاص.
-
-مع [[&]] قبلها: طبعت نسخة node زي [[v22.22.2]]. ونفس الحكاية [[& $node --version]]. أما [[$node --version]] من غير [[&]] بيطلع نفس الـ ParserError. القاعدة: لو السطر بيبدأ بـ علامة تنصيص أو [[$]] وانت عايز تشغّل، حط [[&]] قبله.`
-        },
-        {
-          cmd: "screenshots.ps1",
-          title: "صوّر صفحات موقعك بـ Chrome من غير أي مكتبة",
-          desc: R`Chrome نفسه يقدر يصوّر صفحة من غير ما يفتح نافذة: [[--headless=new --screenshot=file.png --window-size=1440,900]]. لوب على لستة صفحات بمقاسات مختلفة، و [[Start-Process -Wait]] يستنى كل صورة تخلص، و [[--virtual-time-budget]] يدّي الصفحة وقت تحمّل الـ JavaScript والخطوط.`,
-          example: R`$outDir = Join-Path $env:TEMP "shots"
-New-Item -ItemType Directory -Force $outDir | Out-Null
-$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" }
-
-$pages = @(
-  @{ file = "home.png";    url = "http://localhost:3000/";        w = 1440; h = 900 },
-  @{ file = "home-m.png";  url = "http://localhost:3000/";        w = 390;  h = 844 },
-  @{ file = "contact.png"; url = "http://localhost:3000/contact"; w = 1440; h = 1000 }
-)
-
-foreach ($p in $pages) {
-  $out = Join-Path $outDir $p.file
-  Remove-Item $out -ErrorAction SilentlyContinue
-  $chromeArgs = @("--headless=new", "--disable-gpu", "--hide-scrollbars",
-    "--user-data-dir=$env:TEMP\shot-profile", "--window-size=$($p.w),$($p.h)",
-    "--virtual-time-budget=4000", "--screenshot=$out", $p.url)
-  Start-Process $chrome -ArgumentList $chromeArgs -Wait
-  if (Test-Path $out) { Write-Host "OK   $($p.file)" } else { Write-Host "FAIL $($p.file)" -ForegroundColor Red }
-}
-ii $outDir`,
-          try: "شغّل موقعك محليًا، وغيّر اللستة لصفحاتك، وقارن صورة اللابتوب بصورة الموبايل.",
-          practice: [
-            { lvl: 'سريع', t: R`صوّر صفحة واحدة بس بـ Chrome (أو Edge: [[msedge.exe]] Chromium برضه وبيقبل نفس الـ flags، اتجرّب): غيّر [[$pages]] لعنصر واحد فيه [[https://example.com]].`, done: R`ملف الصورة موجود و [[(Get-Item $out).Length]] أكبر من صفر، والسطر اللي اتطبع [[OK]] مش [[FAIL]].` },
-            { lvl: 'تطبيق', t: R`صوّر نفس الصفحة بمقاس موبايل [[390,844]]، واتأكد من أبعاد الصورة: [[Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()]].`, done: R`بيطبع [[390x844]] بالظبط (اتجرّب في 7 و 5.1 بـ Chrome)، يعني [[--window-size]] هو مقاس الصورة.` },
-            { lvl: 'تحدي', t: R`زوّد فحص: لو الصورة أصغر من ١٠ KB اعتبرها FAIL (غالبًا صفحة فاضية أو error)، وفي الآخر اطبع عدد OK و FAIL واخرج بـ [[exit 1]] لو فيه FAIL.`, done: R`صفحة HTML فيها عنوان واحد بس بتطلع صورة حوالي ٣ KB فبتبقى FAIL، وصفحة موقعك الحقيقية بتبقى OK، و [[$LASTEXITCODE]] بعد السكربت بيقول [[1]] لو فيه ولو صورة واحدة فاشلة.` },
-          ],
-          flag: "script",
-          deep: {
-            why: "عايز صور لصفحات موقعك: للـ README، أو تبعتها لعميل، أو تتأكد إن شكل الموبايل مش بايظ قبل الرفع. Playwright و Puppeteer بيسطّبوا متصفح كامل ومكتبات، و Chrome اللي على جهازك أصلًا بيعمل ده بفلاجات.",
-            how: R`[[--headless=new]] بيشغّل Chrome من غير نافذة (و [[new]] هي النسخة اللي بترسم الصفحة زي Chrome العادي بالظبط). و [[--screenshot=path]] بيصوّر ويقفل. و [[--window-size]] مقاس الشاشة، فـ 390 في 844 تقريبًا مقاس موبايل.
-
-[[--virtual-time-budget=4000]] بيدّي الصفحة ٤ ثواني «افتراضية» تحمّل فيها الـ JavaScript والصور والخطوط قبل التصوير، ومن غيره ممكن تتصوّر فاضية أو نصها. و [[--user-data-dir]] بروفايل منفصل، عشان لو Chrome بتاعك مفتوح ميحصلش تعارض ومتتأثرش إعداداتك.
-
-اللستة array من hashtables: كل [[@{ }]] فيه اسم الملف واللينك والمقاس، والـ [[foreach]] بيلف عليهم. فإضافة صفحة سطر واحد.
-
-[[Remove-Item]] للصورة القديمة قبل التصوير مهم: من غيره، لو التصوير فشل، [[Test-Path]] هيلاقي الصورة القديمة ويقولك OK.
-
-[[Start-Process -Wait]] بيستنى Chrome يقفل قبل ما يكمّل، فالفحص بعده دقيق. وفي الآخر [[ii]] بيفتح فولدر الصور.`,
-            when: "قبل ما ترفع تعديل في التصميم، أو تعمل صور للـ README أو لعرض، أو تقارن شكل صفحة قبل وبعد تعديل.",
-            mistakes: R`في مشروع حقيقي السكربت كان فيه مسارات كاملة فيها اسم اليوزر على الجهاز، فمش هيشتغل عند حد تاني، و [[$env:TEMP]] بتحل ده. وكان بيسمّي الـ array [[$args]] وده متغير محجوز. ومكانش بيمسح الصورة القديمة، فالـ OK كان ممكن يكذب. وخلي بالك إن [[-ArgumentList]] في PowerShell 5.1 و 7 (جربته على 7.6) بيلزق العناصر بمسافات من غير علامات تنصيص، فأي مسار فيه مسافة (زي اسم يوزر فيه مسافة) لازم تحطله علامات تنصيص بنفسك جوه العنصر.`
-          },
-          teach: R`## الفكرة
-
-السكربت بيلف على لستة صفحات، ولكل صفحة بيشغّل Chrome من غير نافذة يصوّرها بمقاس معين، وبعدين يتأكد إن الصورة اتعملت. هنمشي عليه بالترتيب، ٤ أجزاء: التجهيز، واللستة، واللوب، والآخر.
-
-اتجرب في PowerShell 7.6 على ويندوز ١١ عليه Chrome، وعلى سيرفر node صغير شغّلته على [[localhost:3000]] بيرد بصفحة فيها عنوان. شغّلت السكربت كله ما عدا آخر سطر ([[ii]]) عشان ميفتحش Explorer.
-
----
-
-## الجزء ١: التجهيز
-
-### [[$outDir = Join-Path $env:TEMP "shots"]]
-
-- [[$env:TEMP]] متغير بيئة فيه فولدر الملفات المؤقتة لليوزر الحالي.
-- [[Join-Path]] بيلزق جزئين مسار ويحط [[\]] بينهم صح.
-
-~~~text قيمة $outDir هنا
-C:\Users\ali\AppData\Local\Temp\shots
-~~~
-
-ليه مش مسار ثابت زي [[C:\Users\ali\shots]]؟ لأن السكربت ده هيشتغل عند حد تاني اسمه مش ali.
-
-### [[New-Item -ItemType Directory -Force $outDir | Out-Null]]
-
-اعمل الفولدر. [[-Force]]: لو موجود متطلعش error. و [[| Out-Null]]: ارمي الناتج (الجدول اللي New-Item بيطبعه) عشان الشاشة تفضل نضيفة.
-
-### السطرين بتوع Chrome
-
-~~~powershell
-$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" }
-~~~
-
-المكان المعتاد الأول. ولو مش موجود ([[-not (Test-Path ...)]])، جرّب مكان النسخة القديمة 32-bit في [[Program Files (x86)]].
-
----
-
-## الجزء ٢: اللستة
-
-~~~powershell
-$pages = @(
-  @{ file = "home.png";    url = "http://localhost:3000/";        w = 1440; h = 900 },
-  ...
-)
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[@( ... )]] | array: لستة الصفحات بالترتيب |
-| [[@{ ... }]] | hashtable: صفحة واحدة، فيها مفاتيح وقيم |
-| [[file]] | اسم ملف الصورة اللي هتتحفظ |
-| [[url]] | لينك الصفحة اللي هتتصوّر |
-| [[w]] / [[h]] | العرض والطول بالـ pixel |
-| [[,]] بين الـ hashtables | فاصل بين عناصر اللستة |
-
-جربت: [[$pages.Count]] طلع [[3]]، و [[$pages[0].GetType().Name]] طلع [[Hashtable]]. والمقاسات: 1440×900 لابتوب، و 390×844 موبايل.
-
----
-
-## الجزء ٣: اللوب
-
-### [[foreach ($p in $pages) {]]
-
-لكل عنصر في [[$pages]]، حطه في [[$p]] ونفّذ اللي بين [[{ }]]. فأول دورة [[$p.file]] = [[home.png]].
-
-### [[$out = Join-Path $outDir $p.file]]
-
-مسار الصورة الكامل.
-
-### [[Remove-Item $out -ErrorAction SilentlyContinue]]
-
-امسح الصورة القديمة لو موجودة. و [[-ErrorAction SilentlyContinue]]: لو مش موجودة (أول مرة)، متطلعش error. ليه نمسح؟ لأن الفحص في الآخر بيسأل «الصورة موجودة؟»، ولو القديمة لسه هناك والتصوير فشل، الإجابة هتبقى «أيوه» وهي غلط.
-
-### الـ arguments
-
-~~~powershell
-$chromeArgs = @("--headless=new", "--disable-gpu", "--hide-scrollbars",
-  "--user-data-dir=$env:TEMP\shot-profile", "--window-size=$($p.w),$($p.h)",
-  "--virtual-time-budget=4000", "--screenshot=$out", $p.url)
-~~~
-
-السطر مكسور على ٣ سطور من غير backtick، لأن PowerShell عارف إن الأقواس [[@(]] لسه مقفلتش.
-
-| الـ flag | معناه |
-|---|---|
-| [[--headless=new]] | من غير نافذة، بنفس محرك الرسم بتاع Chrome العادي |
-| [[--disable-gpu]] | من غير كارت الشاشة |
-| [[--hide-scrollbars]] | من غير شريط التمرير في الصورة |
-| [[--user-data-dir=...]] | بروفايل منفصل، عشان ميتخانقش مع Chrome بتاعك لو مفتوح |
-| [[--window-size=W,H]] | مقاس النافذة بالـ pixel: العرض وبعدين الطول |
-| [[--virtual-time-budget=4000]] | ادّي الصفحة ٤٠٠٠ ملي ثانية «افتراضية» تحمّل فيها قبل التصوير |
-| [[--screenshot=path]] | صوّر واحفظ هنا، واقفل |
-| [[$p.url]] | اللينك (آخر argument) |
-
-#### ليه [[$($p.w)]] مش [[$p.w]]؟
-
-جوه نص بين double quotes، PowerShell بيبدّل المتغير البسيط بس. جربت الاتنين:
-
-~~~text الناتج
-"--window-size=$($pages[1].w),$($pages[1].h)"  →  --window-size=390,844
-"--window-size=$pages[1].w"                    →  --window-size=System.Collections.Hashtable System.Collections.Hashtable System.Collections.Hashtable[1].w
-~~~
-
-من غير [[$( )]] حط [[$pages]] كله نص، وساب [[[1].w]] كلام عادي. [[$( )]] = «نفّذ اللي جوّا وحط ناتجه».
-
-### [[Start-Process $chrome -ArgumentList $chromeArgs -Wait]]
-
-شغّل Chrome بالـ arguments، و [[-Wait]] استنى لحد ما يقفل. Chrome بيقفل لوحده بعد ما يحفظ الصورة، فلما السطر ده يخلص تبقى الصورة جاهزة.
-
-### سطر الفحص
-
-~~~powershell
-if (Test-Path $out) { Write-Host "OK   $($p.file)" } else { Write-Host "FAIL $($p.file)" -ForegroundColor Red }
-~~~
-
-الصورة موجودة؟ اطبع OK. مش موجودة؟ اطبع FAIL بالأحمر. [[Write-Host]] بيكتب على الشاشة مباشرة، و [[-ForegroundColor Red]] لون الكلام.
-
----
-
-## الجزء ٤: [[ii $outDir]]
-
-افتح فولدر الصور في Explorer (اختصار Invoke-Item).
-
----
-
-## الناتج
-
-~~~text الناتج
-OK   home.png
-OK   home-m.png
-OK   contact.png
-~~~
-
-والصور نفسها:
-
-~~~text الملفات ومقاساتها
-home.png      7645 bytes   1440x900
-home-m.png    4491 bytes   390x844
-contact.png   9727 bytes   1440x1000
-~~~
-
-المقاس طالع بالظبط زي [[w]] و [[h]] في اللستة (قريته من الصورة نفسها بـ System.Drawing).
-
----
-
-## الخلاصة
-
-| الخطوة | السطر | ليه |
-|---|---|---|
-| ١ | [[$outDir]] + [[New-Item]] | فولدر في TEMP يشتغل على أي جهاز |
-| ٢ | [[$chrome]] + [[if]] | لاقي Chrome في المكانين |
-| ٣ | [[$pages]] | الصفحات والمقاسات: إضافة صفحة = سطر |
-| ٤ | [[Remove-Item]] | عشان الفحص ميتخدعش |
-| ٥ | [[$chromeArgs]] | كل flag عنصر لوحده |
-| ٦ | [[Start-Process ... -Wait]] | استنى الصورة |
-| ٧ | [[if (Test-Path $out)]] | OK أو FAIL |
-| ٨ | [[ii $outDir]] | افتح الفولدر |
-
-على لينكس والماك نفس الفكرة شغالة بـ [[google-chrome]] أو [[chromium]] بنفس الـ flags، والسكربت محتاج يتغير فيه مسار Chrome بس (من دليل Chrome headless، مش متجرب هنا).`,
-          lines: [
-            R`[[Join-Path]] بيركّب مسار من حتتين وبيحط [[\]] بينهم صح: [[$env:TEMP]] فولدر الملفات المؤقتة لليوزر الحالي، و shots فولدر جواه. كده السكربت يشتغل على أي جهاز من غير ما تكتب مسار فيه اسم يوزر معين.`,
-            R`[[-ItemType Directory -Force]] بيعمل الفولدر، ولو موجود مبيطلعش error، فالسكربت يتشغّل كذا مرة عادي. و [[| Out-Null]] بيرمي السطر اللي New-Item بيطبعه عشان الشاشة تفضل نضيفة.`,
-            R`المكان المعتاد لـ Chrome على ويندوز 64 بت. بنحطه في متغير بين علامات تنصيص عشان المسافات في [[Program Files]]، وهنشغّله بعدين بـ [[Start-Process]].`,
-            R`[[Test-Path]] بيسأل الملف موجود؟ و [[-not]] بتقلب الإجابة، فلو Chrome مش في المكان الأول المتغير بياخد مسار [[Program Files (x86)]]، اللي فيه النسخ القديمة أو الـ 32 بت. الأقواس حوالين [[Test-Path $chrome]] لازمة عشان [[-not]] تشتغل على الناتج.`,
-            R`بداية array بـ [[@(]]. ولأن القوس لسه مفتوح، PowerShell بيكمّل قراية السطور اللي تحت لحد ما يتقفل، فمش محتاج backtick. كل عنصر فيها hashtable بيوصف صورة واحدة.`,
-            R`أول صفحة: hashtable فيها [[file]] اسم الصورة، و [[url]] الصفحة، و [[w]] و [[h]] المقاس بالـ pixel. و 1440×900 مقاس لابتوب معتاد. والفاصلة في الآخر بتفصل العنصر ده عن اللي بعده.`,
-            R`نفس الصفحة الرئيسية بمقاس موبايل 390×844، عشان تشوف الـ responsive design، وباسم صورة مختلف [[home-m.png]] عشان متتكتبش فوق الأولى.`,
-            R`صفحة التواصل بمقاس لابتوب وطول أكبر (1000) عشان الفورم كله يبان في الصورة. ده آخر عنصر، فمفيش فاصلة بعده.`,
-            R`[[)]] بيقفل الـ array، ودلوقتي [[$pages]] فيها ٣ hashtables.`,
-            R`[[foreach]] بيلف على [[$pages]]، وفي كل لفة [[$p]] بيبقى hashtable صفحة واحدة، فتقرا منه [[$p.file]] و [[$p.url]]. الكود اللي بين [[{ }]] بيتكرر ٣ مرات، مرة لكل صفحة.`,
-            R`مسار الصورة الكامل: فولدر الصور + اسم الملف من الـ hashtable، مثلًا [[...\shots\home.png]]. بنحسبه مرة واحدة ونستخدمه في المسح والتصوير والفحص.`,
-            R`بيمسح الصورة القديمة لو موجودة، و [[-ErrorAction SilentlyContinue]] بيسكّت الـ error لو مش موجودة (زي أول تشغيل). من غير المسح، لو Chrome فشل المرة دي، الفحص اللي تحت هيلاقي صورة المرة اللي فاتت ويقول OK.`,
-            R`بداية array الـ arguments: [[--headless=new]] يشغّل Chrome من غير نافذة، و [[--disable-gpu]] من غير كارت الشاشة، و [[--hide-scrollbars]] عشان شريط التمرير ميطلعش في الصورة. السطر بيخلص بفاصلة والقوس مفتوح، فالـ array مكمّلة تحت.`,
-            R`[[--user-data-dir]] بروفايل منفصل في TEMP، عشان ميتخانقش مع Chrome بتاعك لو مفتوح. و [[--window-size=$($p.w),$($p.h)]] المقاس من الـ hashtable: [[$( )]] لازمة جوه النص، لأن [[$p.w]] لوحدها جوه علامات التنصيص بتطلع [[System.Collections.Hashtable.w]] بدل الرقم.`,
-            R`[[--virtual-time-budget=4000]] بيدّي الصفحة ٤ ثواني «افتراضية» تحمّل فيها الـ JavaScript والصور قبل التصوير، و [[--screenshot=$out]] مكان الحفظ، وآخر عنصر اللينك نفسه. القوس هنا بيقفل الـ array.`,
-            R`[[Start-Process]] بيشغّل Chrome و [[-ArgumentList]] بيبعتله الـ array، و [[-Wait]] بيستنى لحد ما يصوّر ويقفل قبل السطر اللي بعده. من غير [[-Wait]] الفحص هيحصل قبل ما الصورة تتعمل ويقول FAIL. وخلي بالك: Start-Process مش بيحط علامات تنصيص حوالين عنصر فيه مسافة، فلو مسار TEMP فيه مسافة الـ argument هيتقسم.`,
-            R`[[Test-Path $out]] الصورة اتعملت فعلًا؟ لو آه يطبع OK واسم الملف، لو لأ يطبع FAIL بالأحمر بـ [[-ForegroundColor Red]]. و [[$($p.file)]] بنفس سبب [[$( )]] اللي فوق.`,
-            R`[[}]] بيقفل لوب الـ foreach.`,
-            R`[[ii]] اختصار Invoke-Item: بيفتح فولدر الصور في Explorer عشان تبص على الصور على طول.`,
-          ],
-          sol: R`شغّل موقعك ([[npm run dev]] مثلًا على 3000) وبعدين السكربت. هيطبع [[OK   home.png]] و [[OK   home-m.png]] و [[OK   contact.png]] بالأخضر، وفي الآخر يفتح فولدر [[%TEMP%\shots]]. Chrome نفسه ممكن يطبع سطر زيادة فيه «written to file»، ده طبيعي.
-
-الصورة الأولى عرضها 1440 والتانية 390، ولو موقعك responsive فيه viewport meta و media queries، صورة الموبايل هتبان بالـ menu المقفول والعناصر تحت بعض. لو الصورتين شكلهم واحد متصغّر، يبقى الـ CSS مش responsive أو مفيش viewport meta. ولو كله OK بس الصور فيها «This site can't be reached»، السيرفر مكانش شغال، لأن Chrome بيصوّر صفحة الـ error عادي. و [[FAIL]] مع error إن الملف مش موجود معناه مسار Chrome غلط عندك.`
-        },
-        {
-          cmd: "Get-Service",
-          title: "خدمات ويندوز",
-          desc: R`الخدمات (services) برامج ويندوز بيشغّلها في الخلفية من غير نافذة، زي Windows Update والطباعة و Docker و Postgres لو متسطب كخدمة. [[Get-Service]] بيعرضها بعمود [[Status]] (Running أو Stopped) و [[Name]] (الاسم القصير اللي بتستخدمه في الأوامر) و [[DisplayName]] (الاسم الطويل). المقابل في لينكس [[systemctl list-units --type=service]].
-
-[[Where-Object Status -eq Running]] الشغالة بس، و [[*docker*]] أي خدمة اسمها فيه docker (النجوم wildcard). و [[Restart-Service]] بيوقف الخدمة ويشغّلها تاني، ومعاه [[Start-Service]] و [[Stop-Service]].
-
-تحذير: Start و Stop و Restart محتاجين PowerShell مفتوح كأدمن، وإلا هيطلع error فيه «Cannot open ... service». وقبل ما توقف خدمة متعرفهاش، اقرا DisplayName بتاعها، فيه خدمات النظام محتاجها. والأوامر دي ويندوز بس.`,
-          example: R`Get-Service | Where-Object Status -eq Running
-Get-Service *docker*
-Restart-Service com.docker.service`,
-          try: "اعرف حالة خدمة Docker أو أي خدمة عندك.",
-          practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** عدّ الخدمات الشغالة والواقفة: [[Get-Service | Group-Object Status -NoElement]].`, done: R`سطر لكل حالة (غالبًا Running و Stopped)، ومجموعهم بيساوي [[(Get-Service).Count]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Service -Name nosuchsvc]]، وبعدين نفس الأمر بـ [[-ErrorAction SilentlyContinue]] جوه [[if]] يطبع «مش متسطبة».`, done: R`الأول بيطلع [[Cannot find any service with service name 'nosuchsvc'.]]، والتاني بيطبع رسالتك بس من غير أحمر. ونفس السطر على [[Spooler]] (خدمة الطباعة) بيرجّع الخدمة.` },
-            { lvl: 'تحدي', t: R`**مسألة:** الخدمات اللي المفروض تبدأ مع الويندوز ومش شغالة: [[Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName]]. قراية بس.`, done: R`كل سطر في الناتج [[StartType]] بتاعه Automatic وحالته مش Running (ممكن الناتج يبقى فاضي، أو فيه خدمات بتشتغل وتقف لوحدها زي خدمات التحديث، وده طبيعي).` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** في Services بتشوف اسم «Windows Update»، بس الأوامر محتاجة الاسم القصير. لاقيه من الاسم اللي بيظهر بـ [[-DisplayName]] وwildcard.`, done: R`[[Get-Service -DisplayName '*Windows Update*']] بيرجّع [[wuauserv]]، وبقيت تقدر تكتب [[Get-Service wuauserv]] على طول، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[(Get-Service Spooler).Status]] شكله نص [[Running]]. توقّع نوعه الحقيقي، وهل [[-eq 'Running']] هتشتغل عليه؟ وبعدين اتأكد بـ [[.GetType().Name]].`, done: R`النوع [[ServiceControllerStatus]] (enum مش string)، ومع ذلك [[(Get-Service Spooler).Status -eq 'Running']] بترجّع [[True]] لأن PowerShell بيحوّل النص للـ enum. بس خد بالك: قيمة غلط زي [['Runing']] بترجّع [[False]] ساكتة من غير error (اتجرّب في 7 و 5.1)، فغلطة إملا هتبان كأن الخدمة واقفة.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox أو VM بس (مش جهازك): [[Stop-Service Spooler -WhatIf]]، وبعدين من نافذة أدمن [[Stop-Service Spooler]] و [[Get-Service Spooler]] و [[Start-Service Spooler]].`, done: R`الـ WhatIf طبع سطر [[What if]] ومغيّرش حاجة، و Status بقى [[Stopped]] بعد الإيقاف ورجع [[Running]] بعد التشغيل. وجرّبت نفس الإيقاف من نافذة مش أدمن في الـ Sandbox واتسجّلت الرسالة اللي طلعت.` },
-          ],
-          deep: {
-            why: R`Docker مش شغال، أو Postgres المتسطب على الجهاز ماسك بورت 5432، أو الطباعة واقفة: كلها خدمات ويندوز. Get-Service بيوريك حالتها، و Restart-Service يعيد تشغيلها، زي [[systemctl status]] و [[systemctl restart]] في لينكس.`,
-            how: R`[[Get-Service]] بيرجّع كل الخدمات، و [[Get-Service -Name "wuauserv"]] خدمة معينة بالاسم القصير، و [[-DisplayName "*Update*"]] بيدوّر بالاسم الطويل. [[Status]] قيمته Running أو Stopped أو Paused، و [[StartType]] بيقولك بتقوم إمتى: Automatic مع ويندوز، أو Manual لما حد يطلبها، أو Disabled متقفلة.
-
-[[Start-Service]] و [[Stop-Service]] و [[Restart-Service]] محتاجين نافذة أدمن، وكلهم بيقبلوا [[-WhatIf]] تجرّب بيه الأول. و [[Set-Service اسم -StartupType Automatic]] بيخلي الخدمة تقوم مع ويندوز.
-
-وكمان [[sc.exe query]] و [[sc.exe start]] أوامر قديمة بتشتغل في PowerShell. لازم تكتب [[.exe]]، لأن [[sc]] لوحدها في 5.1 alias لـ [[Set-Content]].`,
-            when: "تشغيل وإيقاف خدمات ويندوز. تجهيز سيرفر ويندوز.",
-            mistakes: "محاولة تشغيل أو إيقاف خدمة من PowerShell عادي. لازم RunAs Administrator."
-          },
-          teach: R`## الفكرة
-
-الخدمات (services) برامج ويندوز بيشغّلها في الخلفية من غير نافذة. [[Get-Service]] بيعرضها، و [[Restart-Service]] بيعيد تشغيل واحدة. اتجرب في PowerShell 7.6 على ويندوز ١١، كيوزر عادي (مش أدمن).
-
----
-
-## ١. [[Get-Service | Where-Object Status -eq Running]]
-
-- [[Get-Service]] بيرجّع object لكل خدمة. على الجهاز ده ٣٠٨ خدمة.
-- [[Where-Object Status -eq Running]] بيسيب الشغالة بس: ١٤٦.
+[[-eq]] = equal: يساوي. و [[Running]] من غير علامات تنصيص شغالة هنا لأنها كلمة واحدة.
 
 ~~~text أول الناتج
 Status   Name               DisplayName
@@ -788,78 +114,755 @@ Running  AMD External Even… AMD External Events Utility
 Running  AnyDesk            AnyDesk Service
 ~~~
 
-| العمود | معناه |
-|---|---|
-| [[Status]] | حالتها دلوقتي: [[Running]] شغالة، [[Stopped]] واقفة |
-| [[Name]] | الاسم القصير: ده اللي بتكتبه في الأوامر |
-| [[DisplayName]] | الاسم الطويل اللي بيظهر في [[services.msc]] |
+عدّيتهم: [[(Get-Service).Count]] طلع 308 خدمة، والشغال منهم ([[(Get-Service | Where-Object Status -eq Running).Count]]) 146. يعني الفلتر شال 162.
 
-و [[…]] معناها إن الاسم اتقص عشان العمود ضيق.
+والعلامة [[…]] في آخر الاسم معناها إن الاسم أطول من العمود فاتقص.
 
 ---
 
-## ٢. [[Get-Service *docker*]]
+## الخلاصة: عوامل المقارنة
 
-[[*docker*]] = أي خدمة اسمها فيه docker:
+| العامل | معناه | مثال |
+|---|---|---|
+| [[-eq]] | يساوي | [[Status -eq Running]] |
+| [[-ne]] | مش يساوي | [[Status -ne Running]] |
+| [[-gt]] / [[-lt]] | أكبر / أصغر | [[CPU -gt 20]] |
+| [[-ge]] / [[-le]] | أكبر أو يساوي / أصغر أو يساوي | [[Length -ge 1KB]] |
+| [[-like]] | بالـ wildcard | [[Name -like "*.log"]] |
+| [[-match]] | بالـ regex | [[Name -match '^n\d']] |
 
-~~~text الناتج
-Status   Name               DisplayName
-------   ----               -----------
-Stopped  com.docker.service Docker Desktop Service
-~~~
+ليه مش [[>]]؟ لأن [[>]] في الشيل معناها «اكتب في ملف»: [[CPU > 100]] هتعمل ملف اسمه 100.`,
+          lines: [
+            R`[[Get-Process]] بيبعت object لكل عملية، و [[Where-Object]] بيسيب اللي الشرط عليها صح بس. [[CPU -gt 100]] الشكل المختصر: اسم الخاصية وبعدين المقارنة. وخلي بالك إن [[CPU]] هنا مش نسبة مئوية: ده إجمالي ثواني المعالج اللي العملية استهلكتها من ساعة ما اشتغلت، فـ 100 يعني ١٠٠ ثانية.`,
+            R`[[-File]] بيجيب الملفات بس، و [[Where-Object { }]] الشكل الكامل: الكود بين الأقواس بيتنفّذ لكل ملف، و [[$_]] هو الملف الحالي، و [[$_.Length]] حجمه بالبايت. [[1MB]] = 1048576. الشكل ده لازم لما الشرط أعقد، زي شرطين مع [[-and]]: [[{ $_.Length -gt 1MB -and $_.Extension -eq ".log" }]].`,
+            R`[[Status]] خاصية في كل خدمة، و [[-eq Running]] بيسيب الشغالة بس. الـ Status مش نص، ده enum (قيمة من لستة ثابتة: Running و Stopped و Paused...)، بس PowerShell بيحوّل كلمة Running لوحده عشان المقارنة تشتغل. ولو كتبتها غلط زي Runing مش هيطلع error خالص، هيرجع فاضي (جربتها في 5.1 و 7.6)، فلو الناتج فاضي راجع الكلمة الأول.`,
+          ],
+          sol: R`[[Get-ChildItem -File | Where-Object LastWriteTime -gt (Get-Date).Date]] بيعرض الملفات اللي اتعدلت النهارده بس. جربتها بعد ما عملت كام ملف فظهروا هما بس. [[(Get-Date).Date]] معناها النهارده الساعة 12 بالليل، فأي حاجة اتعدلت بعدها تبقى من النهارده.
 
-[[Stopped]]، مع إن Docker شغال عادي على الجهاز ده ([[docker info]] رد بنسخة السيرفر 29.6.1)، و [[StartType]] بتاعها [[Manual]]. يعني الخدمة دي مش هي Docker نفسه، وبتقوم بس لما حد يطلبها. فحالة خدمة لوحدها مش دايمًا بتقول البرنامج كله شغال ولا لأ.
+لو طلعلك ولا حاجة، جرب [[New-Item test.txt]] وشغله تاني، المفروض يظهر. ولو كتبت [[-gt Get-Date]] من غير أقواس هيطلع error، لأن PowerShell هيعتبر Get-Date كلمة نص مش أمر. والأقواس حوالين [[(Get-Date)]] هي اللي بتنفذ الأمر الأول وتاخد منه [[.Date]].`
+        },
+        {
+          cmd: "Select-Object",
+          title: "اختار أعمدة أو عدد",
+          desc: R`[[Select-Object]] (اختصاره [[select]]) بيختار أعمدة أو عدد صفوف من الناتج. [[Name, Id, CPU]] أسامي الخصائص اللي عايزها مفصولة بفواصل، فالجدول يبقى فيه الأعمدة دي بس، زي [[cut]] في bash بس على أسامي مش أرقام أعمدة.
 
-ولو عايز تفاصيل خدمة واحدة:
+[[-First 5]] أول ٥ بس (زي [[head -5]])، و [[-Last 5]] آخر ٥ (زي tail)، و [[-Skip 2]] يعدّي أول اتنين، و [[-Unique]] يشيل المكرر. و [[-ExpandProperty Name]] بيطلع القيمة نفسها كنص عادي بدل جدول بعمود اسمه Name، ودي اللي محتاجها لما هتبعت الأسامي لأمر تاني أو تكتبها في ملف.
 
-~~~powershell
-Get-Service Spooler | Format-List Name, DisplayName, Status, StartType
-~~~
+متتلخبطش بينه وبين Where-Object: Select بيختار أعمدة أو عدد، Where بيختار صفوف بشرط. ولو كتبت اسم خاصية مش موجود مش هيطلع error، هيطلعلك عمود فاضي، فاتأكد من الأسامي بـ Get-Member.`,
+          example: R`Get-Process | Select-Object Name, Id, CPU -First 5
+Get-ChildItem | Select-Object -ExpandProperty Name`,
+          try: "اعرض اسم وحجم كل ملف في فولدر.",
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-ChildItem | Select-Object Name, Length -First 3]].`, done: R`جدول بعمودين بس وتلات صفوف بالظبط.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** قارن [[(Get-ChildItem | Select-Object Name)[0].GetType().Name]] بـ [[(Get-ChildItem | Select-Object -ExpandProperty Name)[0].GetType().Name]].`, done: R`الأول [[PSCustomObject]] (object فيه عمود Name)، والتاني [[String]] (الاسم نفسه)، في 7 و 5.1. وده الفرق لما تبعت الناتج لأمر بيستنى نص.` },
+            { lvl: 'تحدي', t: R`**ابني:** عمود محسوب: [[Get-ChildItem -File | Select-Object Name, @{ n = 'KB'; e = { [math]::Round($_.Length / 1KB, 1) } }]].`, done: R`فيه عمود اسمه [[KB]] فيه أرقام برقم عشري واحد، ولو ضربت الرقم في 1024 بيطلع قريب من [[Length]] بتاع الملف.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-ChildItem -File | Select-Object Name | Set-Content names.txt]]. افتح الملف واعرف ليه كل سطر شكله غريب، وصلّحه.`, done: R`كل سطر شكله [[@{Name=a.txt}]] لأن Select-Object رجّع objects فيها عمود. ومع [[-ExpandProperty Name]] الملف فيه الأسامي بس، سطر لكل ملف، في 7 و 5.1.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** من [[1..10]] هات العناصر من الرابع للسادس بأمر واحد، وبعدين آخر عنصرين.`, done: R`[[1..10 | Select-Object -Skip 3 -First 3]] بيطبع [[4]] و [[5]] و [[6]]، و [[-Last 2]] بيطبع [[9]] و [[10]]. ونفس الفكرة بتجيب «الصفحة التانية» من أي لستة.` },
+          ],
+          deep: {
+            why: "اختيار properties معينة من object أو تحديد عدد النتايج. زي [[cut]] في bash بس لـ objects.",
+            how: R`[[Select-Object Name, CPU]] بيعمل objects جديدة فيها الخانات دي بس، وده بيحدد إيه اللي يظهر في الجدول وإيه اللي يتحفظ في CSV أو JSON. [[-First 5]] أول ٥، و [[-Last 5]] آخر ٥، و [[-Skip 2]] اتخطى أول اتنين، و [[-Unique]] بيشيل المتكرر.
 
-~~~text الناتج
-Name        : Spooler
-DisplayName : Print Spooler
-Status      : Running
-StartType   : Automatic
-~~~
+[[-ExpandProperty Name]] بيرجّع قيمة الخاصية نفسها (نص أو رقم) مش object، وده اللي محتاجه لما عايز لستة أسامي تستخدمها في لوب أو تبعتها لأمر تاني.
 
-[[StartType]] بيقول الخدمة بتقوم إمتى: [[Automatic]] مع ويندوز، [[Manual]] لما حد يطلبها، [[Disabled]] متقومش خالص.
+[[Select-Object *]] بيعرض كل الخصائص، مفيد لما العرض العادي بيختصر. وتقدر تعمل خانة محسوبة: [[Select-Object Name, @{n="MB"; e={$_.Length / 1MB}}]] بتضيف عمود اسمه MB قيمته الحجم بالميجا.`,
+            when: "تعمل output نضيف بأعمدة معينة. تاخد أول N نتايج. تجيب قيمة property كنص.",
+            mistakes: "الخلط بين Select-Object وWhere-Object. Select بيختار أعمدة، Where بيفلتر صفوف."
+          },
+          teach: R`## الفكرة
+
+[[Where-Object]] بيختار **صفوف**. [[Select-Object]] بيختار **أعمدة** (أو عدد صفوف من الأول أو الآخر). اتجرب في PowerShell 7.6.
 
 ---
 
-## ٣. [[Restart-Service com.docker.service]]
+## ١. [[Get-Process | Select-Object Name, Id, CPU -First 5]]
 
-بيوقف الخدمة ويشغّلها تاني. ده **مش متجرب هنا** لأنه بيغيّر حالة النظام. حسب دليل Microsoft:
-
-- محتاج PowerShell مفتوح كأدمن. من غير أدمن بيطلع error فيه [[Cannot open ... service on computer '.']]، والـ [[.]] معناها «الجهاز ده».
-- جرّب الأول بـ [[-WhatIf]]: بيطبع سطر What if من غير ما يعمل حاجة.
-
-| الأمر | بيعمل إيه |
+| الحتة | معناها |
 |---|---|
-| [[Start-Service اسم]] | شغّل خدمة واقفة (أدمن) |
-| [[Stop-Service اسم]] | وقّف خدمة شغالة (أدمن) |
-| [[Restart-Service اسم]] | وقّفها وشغّلها تاني في أمر واحد (أدمن) |
-| [[Set-Service اسم -StartupType Manual]] | غيّر إمتى تقوم |
+| [[Name, Id, CPU]] | الأعمدة اللي عايزها، مفصولة بفاصلة، بالترتيب ده |
+| [[-First 5]] | أول ٥ صفوف بس |
+
+~~~text الناتج
+Name                   Id  CPU
+----                   --  ---
+AcPowerNotification 11788 2.44
+AggregatorHost       9132
+amdfendrsr           3816
+AMDRSServ           24804 0.23
+AMDRSSrcExt         14972 1.00
+~~~
+
+ليه [[CPU]] فاضي في سطرين؟ دي برامج شغالة بصلاحيات أعلى منك (خدمات)، فويندوز مش بيديك وقت المعالج بتاعها. والترتيب أبجدي لأن [[Get-Process]] بيرجّعهم كده.
+
+ومن غير [[Select-Object]]، [[Get-Process]] بيعرض أعمدته الافتراضية ([[NPM(K)]] و [[PM(M)]] و [[WS(M)]] و ...). يعني انت اللي بتختار الشكل.
+
+---
+
+## ٢. [[Get-ChildItem | Select-Object -ExpandProperty Name]]
+
+~~~text الناتج
+node_modules
+src
+.env.example
+a.js
+app.log
+...
+~~~
+
+قارن بـ [[Select-Object Name]] من غير Expand:
+
+~~~text Get-ChildItem | Select-Object Name -First 2
+Name
+----
+node_modules
+src
+~~~
+
+| الأمر | بيرجّع | تستخدمه لما |
+|---|---|---|
+| [[Select-Object Name]] | objects لسه، فيها خانة واحدة اسمها Name، فبتتطبع جدول بعنوان | عايز تعرض |
+| [[Select-Object -ExpandProperty Name]] | النصوص نفسها، من غير غلاف | هتبعت الأسامي لأمر تاني أو ملف أو متغير |
+
+---
+
+## اختيارات تانية
+
+| الإضافة | بتعمل إيه | في bash |
+|---|---|---|
+| [[-First 5]] | أول ٥ | [[head -5]] |
+| [[-Last 5]] | آخر ٥ | [[tail -5]] |
+| [[-Skip 2]] | عدّي أول ٢ | [[tail -n +3]] |
+| [[-Unique]] | شيل المكرر | [[uniq]] |
+| [[Name, Length]] | أعمدة بالاسم | [[cut]] بالرقم |
 
 ---
 
 ## الخلاصة
 
-| عايز | ويندوز (PowerShell) | لينكس (systemd) |
-|---|---|---|
-| كل الخدمات | [[Get-Service]] | [[systemctl list-units --type=service]] |
-| خدمة واحدة | [[Get-Service Spooler]] | [[systemctl status nginx]] |
-| ريستارت | [[Restart-Service اسم]] (أدمن) | [[sudo systemctl restart nginx]] |
-
-اكتب الـ [[Name]] مش الـ [[DisplayName]] في الأوامر، واقرا الـ DisplayName قبل ما توقف حاجة متعرفهاش.`,
+- [[Select-Object]] أعمدة وعدد، [[Where-Object]] صفوف بشرط.
+- [[-ExpandProperty]] لما عايز القيمة نفسها مش جدول.
+- اسم عمود غلط بيطلع عمود فاضي من غير error، فـ [[Get-Member]] الأول.`,
           lines: [
-            R`[[Get-Service]] بيرجّع object لكل خدمة على الجهاز (برامج شغالة في الخلفية من غير نافذة)، و [[Where-Object Status -eq Running]] بيسيب الشغالة بس. الناتج جدول فيه Status و Name و DisplayName، والقراية مش محتاجة أدمن.`,
-            R`الـ wildcard [[*docker*]] بيجيب أي خدمة اسمها فيه docker، زي [[com.docker.service]]، فمش لازم تبقى فاكر الاسم بالظبط. ولو مفيش ولا واحدة بترجع فاضي من غير error؛ إنما اسم من غير wildcard مش موجود بيطلع error «Cannot find any service».`,
-            R`[[Restart-Service]] بيوقّف الخدمة ويشغّلها تاني، وده بيحل مشاكل كتير لما Docker Desktop يعلّق. محتاج نافذة PowerShell كمدير، وإلا بيطلع error إنه مش قادر يفتح الخدمة. والاسم هنا هو Name القصير مش DisplayName.`,
+            R`[[Select-Object Name, Id, CPU]] بيعمل لكل عملية object جديد فيه التلات خانات دول بس، والباقي بيتشال. و [[-First 5]] بياخد أول ٥ وبيوقف. لاحظ إن أول ٥ هنا بالترتيب اللي Get-Process طلّعهم بيه (أبجدي بالاسم)، مش الأكتر استهلاكًا: لو عايز الأكبر رتّب الأول بـ [[Sort-Object]].`,
+            R`[[-ExpandProperty Name]] بيطلّع **قيمة** الخاصية نفسها: نص زي "app.js" لكل ملف. من غيرها، [[Select-Object Name]] بيرجّع object فيه خانة اسمها Name، وده لما تحطه في نص أو تبعته لبرنامج تاني بيطلع [[@{Name=app.js}]] بدل الاسم.`,
           ],
-          sol: R`[[Get-Service *docker*]] بيطلع جدول [[Status  Name  DisplayName]]، زي [[Running  com.docker.service  Docker Desktop Service]]. لو مطلعش حاجة يبقى Docker Desktop مش متسطب أو نسختك مش بتسطب خدمة بالاسم ده، جرب أي خدمة موجودة زي [[Get-Service Spooler]] (خدمة الطباعة) أو [[Get-Service wuauserv]] (Windows Update).
+          sol: R`[[Get-ChildItem -File | Select-Object Name, Length]] بيطبع جدول بعمودين. جربتها فطلع مثلًا [[b.txt  5]] و [[package.json  85]] (الحجم بالبايت).
 
-Status بيبقى Running أو Stopped. و [[Restart-Service]] من غير أدمن هيطلع error فيه [[Cannot open ... service on computer '.']]، مش معناه إن الخدمة بايظة، معناه إنك محتاج تفتح PowerShell كأدمن. و Get-Service على ويندوز بس، على لينكس المقابل [[systemctl status]].`
+لو شلت [[-File]] الفولدرات هتظهر وعمود Length جنبها فاضي، لأن الفولدر مفيهوش حجم. وخلي بالك: لو كتبت [[Select-Object Name, Size]] مش هيطلع error، هيطلعلك عمود Size فاضي، لأن الاسم الصح Length. استخدم [[Get-Member]] لو مش متأكد من اسم الـ property.`
+        },
+        {
+          cmd: "Sort-Object",
+          title: "رتّب",
+          desc: R`[[Sort-Object]] (اختصاره [[sort]]) بيرتب الـ objects حسب أي خاصية: [[Sort-Object Length]] بالحجم من الأصغر للأكبر، و [[-Descending]] بيعكس الترتيب، و [[-Unique]] بيشيل المكرر. وتقدر ترتب بأكتر من خاصية: [[Sort-Object Extension, Name]].
+
+المثال الأول pipeline من ٣ أوامر: هات كل الملفات في كل الفولدرات، رتّبهم بالحجم من الأكبر، وخد أول ١٠ بعمودين بس. ده المقابل لـ [[du -a | sort -rn | head]] في bash، بس من غير ما تقصّ نص. والتاني بيرتب العمليات بـ [[WorkingSet]] (الرام اللي العملية ماسكاها بالبايت).
+
+ميزة كبيرة عن bash: بيرتب الأرقام كأرقام والتواريخ كتواريخ لوحده، لأن الخصائص ليها نوع. بس لو القيم نصوص فيها أرقام (زي اللي جاية من CSV)، [["10"]] هتيجي قبل [["9"]]، فحوّلها: [[Sort-Object { [int]$_.Age }]].`,
+          example: R`Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 Name, Length
+Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5`,
+          try: "اعرف أكتر 5 برامج بتاكل رام.",
+          practice: [
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** أكبر ٥ ملفات في فولدر: [[Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 5 Name, Length]].`, done: R`٥ سطور، وكل سطر [[Length]] بتاعه أكبر من أو بيساوي اللي تحته.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** رتّب بخاصيتين: [[Get-ChildItem -File | Sort-Object Extension, Name]].`, done: R`الملفات اللي ليها نفس الامتداد جنب بعض، وجوه كل امتداد الأسامي بالترتيب الأبجدي.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [['10', '9', '2' | Sort-Object]] وبعدين [['10', '9', '2' | Sort-Object { [int]$_ }]].`, done: R`الأول [[10]] و [[2]] و [[9]] (ترتيب نص: حرف حرف)، والتاني [[2]] و [[9]] و [[10]]. ودي نفس المشكلة اللي هتقابلها مع أي عمود جاي من CSV.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** سكربت مكتوب في 7 فيه [[Get-ChildItem | Sort-Object Length -Top 3]]، وزميلك شغّله في 5.1. اقرا الرسالة واكتبه بحيث يشتغل في الاتنين.`, done: R`5.1 بيقع بـ [[A parameter cannot be found that matches parameter name 'Top'.]] ([[-Top]] و [[-Bottom]] في 7 بس). والنسخة اللي تشتغل في الاتنين [[Sort-Object Length -Descending | Select-Object -First 3]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [['b','a','b' | Sort-Object -Unique]] قصاد [['b','a','b' | Get-Unique]]. وبعدين [['a','A' | Sort-Object -Unique]] في 7 وفي 5.1.`, done: R`الأول [[a]] و [[b]]، والتاني [[b]] و [[a]] و [[b]] لأن Get-Unique بيشيل المتكرر **اللي جنب بعض** بس (محتاج ترتيب الأول). و [['a','A']] بيرجّع عنصر واحد في الاتنين (المقارنة مش بتفرّق في الحروف)، بس 7 بيسيب [[a]] و 5.1 بيسيب [[A]].` },
+          ],
+          deep: {
+            why: R`«أكبر ١٠ ملفات»، «أكتر ٥ برامج بتاكل رام»، «آخر الملفات اللي اتعدلت». أي سؤال فيه «أكتر» أو «آخر» محتاج ترتيب، و Sort-Object بيرتب بأي خاصية من غير ما تقص نص زي [[sort -k]] في bash.`,
+            how: R`[[Sort-Object Name]] ترتيب أبجدي، و [[Sort-Object CPU -Descending]] من الأكبر للأصغر. وتقدر ترتّب بأكتر من خاصية: [[Sort-Object Status, Name]] بالحالة الأول، وجوه كل حالة بالاسم. و [[-Unique]] بيرتّب ويشيل المتكرر.
+
+خلي بالك من نوع القيمة: الأرقام اللي متخزنة كنص بتترتّب كنص، فـ "10" و "100" و "9" بتطلع بالترتيب ده. حوّلها رقم: [[Sort-Object { [int]$_ }]].
+
+و Sort-Object لازم يستنى كل الـ objects توصل عشان يرتّبهم، فبيجمعهم كلهم في الذاكرة الأول. على pipeline فيه ملايين العناصر ده ممكن ياكل رام، فلو تقدر فلتر بـ [[Where-Object]] قبله.`,
+            when: "ترتيب processes بالـ CPU. ترتيب ملفات بالحجم.",
+            mistakes: "ترتيب نص رقمي بدون [[-Property { [int]$_ }]] فـ «10» تيجي قبل «9»."
+          },
+          teach: R`## الفكرة
+
+[[Sort-Object]] بيرتّب الـ objects حسب خاصية. ولأن الخاصية ليها نوع (رقم، تاريخ، نص)، الترتيب بيطلع صح من غير ما تقوله «رتّب كأرقام». اتجرب في PowerShell 7.6.
+
+---
+
+## ١. السطر الأول: أكبر ١٠ ملفات
+
+~~~powershell
+Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 Name, Length
+~~~
+
+### الأمر الأول: [[Get-ChildItem -Recurse -File]]
+
+كل الملفات في الفولدر وكل اللي تحته، من غير فولدرات.
+
+### الأمر التاني: [[Sort-Object Length -Descending]]
+
+رتّبهم بالحجم. الافتراضي من الصغير للكبير، و [[-Descending]] بيعكس: الكبير الأول.
+
+### الأمر التالت: [[Select-Object -First 10 Name, Length]]
+
+خد أول ١٠ (اللي هما الأكبر دلوقتي)، بعمودين بس.
+
+~~~text الناتج
+Name          Length
+----          ------
+big.bin      2000000
+app.log         1139
+package.json     151
+util.ts           36
+a.js              34
+server.js         23
+i.js              20
+b.js              13
+notes.txt         13
+.env.example      11
+~~~
+
+[[Sort-Object]] لازم يستلم **كل** الـ objects الأول قبل ما يطلّع أي حاجة (مش ممكن تعرف مين الأكبر قبل ما تشوف الكل)، فعلى فولدر ضخم هتستنى شوية.
+
+---
+
+## ٢. السطر التاني: أكتر ٥ برامج بتاكل رام
+
+~~~powershell
+Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5
+~~~
+
+[[WorkingSet]] الرام اللي البرنامج ماسكها دلوقتي بالبايت.
+
+~~~text الناتج
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+    113   582.78     636.71      23.91   27384   1 Code
+    137   567.50     579.95      29.44   21380   1 Code
+     98   395.21     540.95      49.58   34780   1 chrome
+     69   459.14     511.77       7.22    8424   1 Code
+    306   479.15     496.30       0.00    6932   0 MsMpEng
+~~~
+
+### نقرا الأعمدة
+
+| العمود | معناه |
+|---|---|
+| [[NPM(K)]] | رام مش ممكن تتنقل للديسك، بالكيلو |
+| [[PM(M)]] | رام خاصة بالبرنامج، بالميجا |
+| [[WS(M)]] | Working Set: الرام اللي ماسكها فعلًا دلوقتي، بالميجا. ده اللي رتبنا بيه |
+| [[CPU(s)]] | ثواني معالج من ساعة ما فتح |
+| [[Id]] | رقم العملية (PID) |
+| [[SI]] | Session ID: 0 خدمات النظام، و 1 اليوزر اللي فاتح |
+| [[ProcessName]] | الاسم |
+
+[[Code]] (VS Code) ظاهر ٣ مرات لأن كل نافذة وكل extension host عملية لوحدها. و [[MsMpEng]] ده Windows Defender، و [[SI]] بتاعه 0 لأنه خدمة نظام. وفي 5.1 العمود اسمه [[WS(K)]] وبالكيلو.
+
+---
+
+## فخ: نصوص فيها أرقام
+
+~~~text الناتج
+"10","9","100" | Sort-Object            →  10  100  9
+"10","9","100" | Sort-Object { [int]$_ } →  9  10  100
+~~~
+
+النصوص بتترتب حرف حرف ("1" قبل "9")، فـ 100 جت قبل 9. الحل: script block يحوّل كل قيمة لرقم قبل المقارنة.
+
+---
+
+## الخلاصة
+
+| الخطوة | الحتة |
+|---|---|
+| هات | [[Get-ChildItem -Recurse -File]] |
+| رتّب | [[Sort-Object Length -Descending]] |
+| خد الأوائل | [[Select-Object -First 10 Name, Length]] |
+
+في bash: [[du -a | sort -rn | head]]، بس هناك بتقصّ نص. هنا بتقول اسم الخاصية.`,
+          lines: [
+            R`[[-Recurse -File]] بيجيب كل الملفات في كل الفولدرات، و [[Sort-Object Length -Descending]] بيرتّبهم بالحجم من الأكبر للأصغر (من غير [[-Descending]] الترتيب من الأصغر). وبعدين [[Select-Object -First 10 Name, Length]] بياخد أول ١٠ بالاسم والحجم بس. يعني «فين أكبر ١٠ ملفات؟»، ومفيد لما الديسك يتملي.`,
+            R`[[WorkingSet]] الرام اللي العملية ماسكاها دلوقتي بالبايت، فده «أكتر ٥ برامج بياكلوا رام». الترتيب لازم يحصل **قبل** [[-First 5]]، لأن لو اخترت الأول هتاخد أي ٥ وترتّبهم هم بس. والأدق [[WS]] أو [[WorkingSet64]]: [[WorkingSet]] نسخة قديمة رقمها 32 بت.`,
+          ],
+          sol: R`[[Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5]] بيطلع أكتر 5 عمليات بتاكل رام. غالبًا هتلاقي chrome أو msedge أو Code أو MsMpEng (Defender)، والعمود [[WS(M)]] في PowerShell 7 بالميجا (في 5.1 اسمه [[WS(K)]] وبالكيلو).
+
+لو عايز عمود بالميجا واضح استخدم الـ solCode. ولاحظ إن Chrome بيطلع كذا مرة لأن كل تاب عملية لوحده، فعشان تعرف Chrome كله بياخد كام، جمّع بالاسم (درس Group-Object). ولو رتبت بـ [[CPU]] بدل WorkingSet هتجيب اللي أكل وقت معالج من ساعة ما فتح، مش الرام.`,
+          solCode: R`Get-Process |
+    Sort-Object WorkingSet -Descending |
+    Select-Object -First 5 Name, Id, @{ Name = "MB"; Expression = { [math]::Round($_.WorkingSet / 1MB, 1) } }`
+        },
+        {
+          cmd: "Measure-Object",
+          title: "عدّ واجمع",
+          desc: R`[[Measure-Object]] (اختصاره [[measure]]) بيعدّ ويحسب إحصائيات على الـ objects اللي جاية له: [[-Sum]] المجموع، و [[-Average]] المتوسط، و [[-Maximum]] و [[-Minimum]]. بتديله اسم الخاصية اللي هيحسب عليها، زي [[Length]] للحجم. الناتج object فيه [[Count]] و [[Sum]] وغيرهم، فتقدر تاخد منه بالنقطة: [[(...).Sum / 1MB]].
+
+السطر الأول طريقة أقصر للعدّ بس: الأقواس بتجمع كل الملفات في array، و [[.Count]] بيعدّها. والتاني بيجمع أحجام كل الملفات في الفولدر واللي تحته، يعني حجم الفولدر بالبايت. في bash ده [[du -sb]] للحجم و [[wc -l]] للعدّ.
+
+خلي بالك: الحجم ده مجموع أحجام الملفات، وممكن يختلف شوية عن «Size on disk» في Explorer. وعلى فولدر كبير زي node_modules بياخد ثواني، طبيعي.`,
+          example: R`(Get-ChildItem -Recurse -File).Count
+Get-ChildItem -Recurse -File | Measure-Object Length -Sum`,
+          try: "اعرف حجم فولدر node_modules بالميجا: قسّم الـ Sum على [[1MB]].",
+          practice: [
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[(Get-ChildItem -Recurse -File).Count]] وبعدين [[(Get-ChildItem -Recurse -File | Measure-Object).Count]].`, done: R`نفس الرقم في الاتنين.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** حجم فولدر بالميجا مقرّب: [[$mb = [math]::Round((Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 2); $mb]].`, done: R`رقم برقمين عشرية، قريب من «Size» (مش «Size on disk») في Properties بتاع الفولدر في Explorer.` },
+            { lvl: 'تحدي', t: R`**ابني:** اعمل [[wc]] بتاع لينكس: [['hello world foo' | Measure-Object -Line -Word -Character]]، وبعدين على ملف README عندك.`, done: R`السطر التجريبي بيطلّع [[Lines]] بـ 1 و [[Words]] بـ 3 و [[Characters]] بـ 15. وعلى README الأرقام منطقية (عدد السطور قريب من [[(Get-Content README.md).Count]]).` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** طلبات محل: [[$orders = 'amount', '120', '75.5', '300' | ConvertFrom-Csv]]. هات المجموع والمتوسط وأكبر وأصغر طلب بأمر واحد.`, done: R`[[$orders | Measure-Object amount -Sum -Average -Maximum -Minimum]] بيطلّع Sum [[495.5]] و Average حوالي [[165.17]] و Maximum [[300]] و Minimum [[75.5]] و Count [[3]]، مع إن القيم جاية نصوص من الـ CSV.` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** اكتب لزميل ٣ سطور: إمتى تكتب [[.Count]] على طول، وإمتى تحتاج [[Measure-Object]]، وليه [[(Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum]] مش نفس «Size on disk».`, done: R`الشرح فيه إن Count للعدد بس، و Measure-Object للجمع والمتوسط والأكبر والأصغر وعدد الكلمات، وإن Sum بيجمع حجم المحتوى والديسك بيحجز بلوكات كاملة فالرقم بتاعه أكبر. وكل سطر جنبه أمر شغّلته.` },
+          ],
+          deep: {
+            why: "إحصاءات على مجموعة من القيم: العد، والمجموع، والمتوسط. زي wc -l في bash بس أقوى.",
+            how: R`[[Measure-Object]] بيعدّ ويحسب على اللي جاي من الـ pipe. من غير أي إضافات بيعدّ بس: [[Get-Process | Measure-Object]] بيرجّع [[Count]] بعدد العمليات.
+
+ولو اديته اسم خاصية مع [[-Sum]] أو [[-Average]] أو [[-Maximum]] أو [[-Minimum]] بيحسبهم عليها: [[Measure-Object -Property CPU -Sum -Average -Maximum]]. الناتج object واحد فيه Count و Sum و Average و Maximum، والخانات اللي مطلبتهاش بتفضل فاضية.
+
+[[(Get-ChildItem -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB]] بيدّيك حجم الفولدر بالميجا. وللنصوص فيه [[-Line]] و [[-Word]] و [[-Character]]: [[Get-Content app.log | Measure-Object -Line]] بيعدّ السطور زي [[wc -l]].`,
+            when: "عد الملفات. إجمالي حجم فولدر. متوسط أو أعلى استهلاك CPU.",
+            mistakes: "نسيان property اسمها [[-Property]] لما بتعمل Sum أو Average."
+          },
+          teach: R`## الفكرة
+
+[[Measure-Object]] بيعدّ ويحسب: عدد، ومجموع، ومتوسط، وأكبر، وأصغر. اتجرب في PowerShell 7.6 على فولدر فيه ١٦ ملف (منهم [[big.bin]] بـ 2000000 بايت).
+
+---
+
+## ١. [[(Get-ChildItem -Recurse -File).Count]]
+
+~~~text الناتج
+16
+~~~
+
+ده مش Measure-Object خالص: الأقواس جمعت الملفات في array، و [[.Count]] عدّت العناصر. أقصر طريقة لما عايز العدد بس.
+
+> الملفات المخفية مش بتتعد إلا بـ [[-Force]]. الفولدر ده فيه ملف مخفي، وهو مش في الـ ١٦.
+
+---
+
+## ٢. [[Get-ChildItem -Recurse -File | Measure-Object Length -Sum]]
+
+| الحتة | معناها |
+|---|---|
+| [[Measure-Object]] | احسب على اللي جاي في الـ pipe |
+| [[Length]] | على خاصية الحجم |
+| [[-Sum]] | اجمع |
+
+~~~text الناتج
+Count             : 16
+Average           :
+Sum               : 2001465
+Maximum           :
+Minimum           :
+StandardDeviation :
+Property          : Length
+~~~
+
+- [[Count]] اتحسب لوحده دايمًا.
+- [[Sum]] مجموع الأحجام بالبايت.
+- الباقي فاضي لأننا مطلبناهوش.
+- [[Property]] الخاصية اللي اتحسب عليها.
+
+### اطلب كله
+
+~~~powershell
+Get-ChildItem -Recurse -File | Measure-Object Length -Sum -Average -Maximum -Minimum
+~~~
+
+~~~text الناتج
+Count             : 16
+Average           : 125091.5625
+Sum               : 2001465
+Maximum           : 2000000
+Minimum           : 3
+~~~
+
+المتوسط 125091 كبير كده لأن ملف واحد ([[big.bin]]) بـ ٢ مليون والباقي صغيرين. المتوسط بيتأثر بالأرقام الشاذة.
+
+### حوّله ميجا
+
+~~~powershell
+(Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+~~~
+
+~~~text الناتج
+1.90874576568604
+~~~
+
+الأقواس جابت الـ object، و [[.Sum]] خدت المجموع، و [[/ 1MB]] قسمت على 1048576. وعشان رقمين بس بعد العلامة: [[[math]::Round(..., 2)]] (زي الـ solCode).
+
+---
+
+## الخلاصة
+
+| عايز | اكتب | في bash |
+|---|---|---|
+| عدد | [[(...).Count]] | [[wc -l]] |
+| حجم فولدر | [[Measure-Object Length -Sum]] | [[du -sb]] |
+| متوسط / أكبر / أصغر | [[-Average -Maximum -Minimum]] | [[awk]] |
+| بالميجا | [[(...).Sum / 1MB]] | [[du -sh]] |
+
+لازم تقوله **أنهي خاصية** ([[Length]])، وإلا هيحاول يجمع الملفات نفسها ويطلع [[is not numeric]].`,
+          lines: [
+            R`[[Get-ChildItem -Recurse -File]] بيرجّع array فيها كل الملفات، والأقواس حواليه بتخليه يخلص الأول ويرجّع الـ array كلها، وبعدين [[.Count]] بتقرا عددها. ده أسرع طريقة تعرف كام ملف في المشروع، ولو مفيش ملفات خالص بيرجّع 0 مش error.`,
+            R`[[Measure-Object Length -Sum]] بيجمع خاصية [[Length]] (الحجم بالبايت) لكل الملفات اللي جاية من الـ pipe، وبيطلّع object فيه [[Count]] (عددهم) و [[Sum]] (المجموع). لحجم بالميجا: [[(... | Measure-Object Length -Sum).Sum / 1MB]]. وتقدر تضيف [[-Average -Maximum -Minimum]] في نفس الأمر.`,
+          ],
+          sol: R`[[Get-ChildItem node_modules -Recurse -File | Measure-Object Length -Sum]] بيطبع [[Count]] (عدد الملفات) و [[Sum]] (الحجم بالبايت)، وبعدين تقسم على [[1MB]]. جربتها على فولدر node_modules فيه 8463 ملف فطلع Sum بـ 229935708 والقسمة طلعت [[219.28]] ميجا.
+
+الرقم ممكن يختلف شوية عن «Size on disk» في Explorer، لأن Explorer بيحسب حجم الـ clusters على الديسك. وعلى لينكس والماك ضيف [[-Force]] عشان الملفات اللي بتبدأ بنقطة متتشالش من الحساب. ولو كتبت [[Measure-Object -Sum]] من غير [[Length]] بيحاول يجمع الملفات نفسها فيطلع [[Input object "..." is not numeric.]] (جربتها في 7.6 و 5.1).`,
+          solCode: R`$m = Get-ChildItem .\node_modules -Recurse -File -Force | Measure-Object Length -Sum
+$m.Count
+[math]::Round($m.Sum / 1MB, 2)`
+        },
+        {
+          cmd: "ForEach-Object",
+          title: "نفّذ حاجة على كل عنصر",
+          desc: R`[[ForEach-Object]] بينفّذ كود على كل عنصر جاي في الـ pipe، واحد واحد. اختصاراته [[foreach]] و [[%]] (النسبة المئوية)، فلو شفت [[| % { ... }]] في كود حد، ده هو. الكود بيتكتب جوه [[{ }]]، و [[$_]] جوّاه هو العنصر الحالي.
+
+[[1..5]] بيعمل array أرقام من 1 لـ 5 (الـ [[..]] هنا اسمها range operator). و [["Item $_"]] نص بين double quotes، فـ [[$_]] بتتبدّل بقيمتها جوه النص. وفي السطر التاني [[$_.Name.ToUpper()]]: اسم الملف، وعليه method بتحوّله لحروف كابيتال، والأقواس [[()]] في الآخر لازمة مع أي method.
+
+ده المقابل لـ [[| while read line]] أو [[xargs]] في bash. ولو بتلف على حاجة جوه سكربت مش جوه pipe، [[foreach ($x in $list) { }]] أوضح (درس اللوب في المستوى التالت). وفي PowerShell 7 فيه [[-Parallel]] يشغّل أكتر من عنصر في نفس الوقت.`,
+          example: R`1..5 | ForEach-Object { "Item $_" }
+Get-ChildItem *.log | ForEach-Object { $_.Name.ToUpper() }`,
+          try: "اعمل 5 ملفات test1.txt لـ test5.txt بـ ForEach-Object و New-Item.",
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[1..5 | ForEach-Object { $_ * $_ }]].`, done: R`بيطبع [[1]] و [[4]] و [[9]] و [[16]] و [[25]]، كل رقم في سطر.` },
+            { lvl: 'تطبيق', t: R`**ابني:** لكل ملف اطبع سطر «الاسم - الحجم KB»: [[Get-ChildItem -File | ForEach-Object { "$($_.Name) - $([math]::Round($_.Length / 1KB, 1)) KB" }]].`, done: R`سطر نص لكل ملف (مش جدول)، والرقم مقرّب لرقم عشري واحد.` },
+            { lvl: 'تحدي', t: R`**مسألة:** اجمع بـ [[-Begin]] و [[-Process]] و [[-End]]: [[1..3 | ForEach-Object -Begin { $s = 0 } -Process { $s += $_ } -End { $s }]]، وبعدين اجمع أحجام ملفات فولدر بنفس الطريقة.`, done: R`الأول بيطبع [[6]]، والتاني بيطبع نفس الرقم اللي [[(Get-ChildItem -File | Measure-Object Length -Sum).Sum]] بيطلّعه.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-ChildItem | ForEach-Object { "file: $_" }]] بيطبع في 7 المسار الكامل، وفي 5.1 الاسم بس. شغّله في الاتنين، واكتبه بحيث يطبع نفس الحاجة في أي نسخة.`, done: R`فهمت إن [["$_"]] بيستخدم ToString واللي بيختلف بين النسخ (في 5.1 كمان بيختلف لو كتبت مسار بـ [[*]]). والنسخة الثابتة بتكتب اللي عايزه صريح: [["file: $($_.Name)"]] أو [[$_.FullName]]، ونفس الناتج في الاتنين.` },
+            { lvl: 'سريع', t: R`**أشكال:** اطبع هرم ٤ سطور بالنجوم بـ ForEach-Object بس: كل سطر فيه مسافات وبعدها نجوم عددها فردي.`, done: R`[[1..4 | ForEach-Object { (' ' * (4 - $_)) + ('*' * (2 * $_ - 1)) }]] بيطبع هرم آخر سطر فيه [[*******]] (٧ نجوم) وأول سطر نجمة واحدة في النص. وتقدر تغيّر الـ 4 لأي رقم.` },
+          ],
+          deep: {
+            why: "تنفيذ كود على كل element في pipeline. زي for loop في لينكس بس داخل pipeline.",
+            how: R`[[ForEach-Object { $_ }]] أو [[% { $_ }]] الاختصار. جوه الـ block [[$_]] (أو [[$PSItem]]، نفس الحاجة باسم أوضح) هو العنصر الحالي.
+
+فيه شكل أقصر للخصائص البسيطة: [[Get-Process | ForEach-Object Name]] بدل [[Get-Process | ForEach-Object { $_.Name }]].
+
+وفيه [[-Begin]] و [[-End]]: كود بيتنفذ مرة قبل أول عنصر ومرة بعد آخر عنصر، زي [[1..3 | ForEach-Object -Begin { $sum = 0 } -Process { $sum += $_ } -End { $sum }]].
+
+في PowerShell 7: [[-Parallel { ... } -ThrottleLimit 5]] بيشغّل لحد ٥ عناصر في نفس الوقت، مفيد مع طلبات شبكة كتير. جوه الـ Parallel المتغيرات اللي بره مش بتتشاف إلا بـ [[$using:name]]. والترتيب مش مضمون: [[1..3 | ForEach-Object -Parallel { $_ * $using:n }]] مع [[$n = 5]] طلّع 10 و 5 و 15 في تجربتي. وفي 5.1 مفيش [[-Parallel]] خالص: بيطلع [[Parameter set cannot be resolved using the specified named parameters.]]`,
+            when: "تعمل حاجة على كل ملف. تبعت طلب API لكل record.",
+            mistakes: "استخدامه لحاجات موجودة كـ methods في الـ objects. لو Process عنده Kill() method، استخدمه مباشرة."
+          },
+          teach: R`## الفكرة
+
+[[ForEach-Object]] بيشغّل نفس الكود على كل عنصر جاي في الـ pipe، واحد ورا التاني. الكود جوه [[{ }]]، و [[$_]] هو العنصر الحالي. اتجرب في PowerShell 7.6.
+
+---
+
+## ١. [[1..5 | ForEach-Object { "Item $_" }]]
+
+### [[1..5]]
+
+[[..]] اسمه range operator: بيعمل array أرقام من الأول للآخر.
+
+~~~text الناتج لوحده
+1
+2
+3
+4
+5
+~~~
+
+### [[| ForEach-Object { ... }]]
+
+الأرقام بتعدّي واحد واحد. أول دورة [[$_]] = 1، والتانية 2، وهكذا.
+
+### [["Item $_"]]
+
+نص بين **double quotes**، فأي متغير جوّاه بيتبدّل بقيمته. والنص لوحده بيتطبع.
+
+~~~text الناتج
+Item 1
+Item 2
+Item 3
+Item 4
+Item 5
+~~~
+
+وبـ **single quotes** مفيش تبديل: [['Item $_']] طبع [[Item $_]] حرفيًا.
+
+---
+
+## ٢. [[Get-ChildItem *.log | ForEach-Object { $_.Name.ToUpper() }]]
+
+بترتيب التنفيذ لكل ملف:
+
+| الحتة | قيمتها لأول ملف |
+|---|---|
+| [[$_]] | object الملف [[app.log]] كله، بكل خصائصه |
+| [[$_.Name]] | اسم الملف بس، كنص عادي: [["app.log"]] |
+| [[.ToUpper()]] | method على النص: حوّل لكابيتال. الأقواس [[()]] لازمة مع أي method حتى لو فاضية |
+
+~~~text الناتج
+APP.LOG
+ERROR.LOG
+WEB.LOG
+~~~
+
+---
+
+## الخلاصة
+
+| الشكل | معناه |
+|---|---|
+| [[| ForEach-Object { كود }]] | الكود لكل عنصر |
+| [[| % { كود }]] | نفس الكلام مختصر |
+| [[| ForEach-Object Name]] | هات خاصية من كل عنصر |
+| [[$_]] | العنصر الحالي اللي واصل من الـ pipe دلوقتي |
+| [["... $_ ..."]] | حط القيمة جوه نص (double quotes بس) |
+
+في bash أقرب حاجة [[for i in {1..5}; do echo "Item $i"; done]] أو [[xargs]]. وفي 5.1 مفيش [[-Parallel]] (جربتها: [[Parameter set cannot be resolved using the specified named parameters.]]).`,
+          lines: [
+            "الأرقام من ١ لـ ٥، ولكل واحد اطبع Item ورقمه. [[$_]] هو العنصر الحالي.",
+            "اسم كل ملف log بحروف كابيتال. بتقدر تنادي methods على [[$_]]."
+          ],
+          sol: R`[[1..5 | ForEach-Object { New-Item "test$_.txt" }]] بيعمل [[test1.txt]] لـ [[test5.txt]] وبيطبع جدول بالـ 5 ملفات. جربتها وطلعوا الخمسة.
+
+[[$_]] جوه الـ [[{ }]] هو الرقم الحالي، والـ double quotes هي اللي بتخليه يتحط في الاسم. لو كتبت [['test$_.txt']] بـ single quotes هيعمل ملف واحد اسمه حرفيًا [[test$_.txt]] والباقي هيطلع error إنه موجود. ولو شغلته مرة تانية هيطلعلك 5 errors [[already exists]] لأن الملفات موجودة.`,
+          solCode: R`1..5 | ForEach-Object { New-Item "test$_.txt" }
+Get-ChildItem test*.txt | Select-Object Name`
+        },
+        {
+          cmd: "Group-Object",
+          title: "جمّع حسب قيمة",
+          desc: R`[[Group-Object]] (اختصاره [[group]]) بيجمّع الـ objects اللي ليها نفس القيمة في خاصية معينة، ويعدّ كل مجموعة. الناتج جدول بـ ٣ أعمدة: [[Count]] عدد العناصر، و [[Name]] القيمة المشتركة، و [[Group]] العناصر نفسها.
+
+المثال: هات كل الملفات، جمّعهم حسب [[Extension]] (الامتداد)، وبعدين [[Sort-Object Count -Descending]] رتّب المجموعات من الأكتر عددًا. فتعرف مشروعك فيه كام ملف js وكام css. في bash ده محتاج [[sort | uniq -c | sort -rn]] على نص متقصوص، هنا سطر واحد على خصائص.
+
+[[-NoElement]] بيشيل عمود Group لو مش محتاجه فالجدول يبقى أنضف. والملفات اللي ملهاش امتداد بتتجمع تحت Name فاضي، ومش غلط.`,
+          example: "Get-ChildItem -Recurse -File | Group-Object Extension | Sort-Object Count -Descending",
+          try: "اعرف أكتر نوع ملفات في مشروعك.",
+          practice: [
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[Get-ChildItem -Recurse -File | Group-Object Extension -NoElement | Sort-Object Count -Descending]].`, done: R`جدول بعمودين Count و Name بس، والامتداد الأكتر في الأول، ومجموع Count بيساوي عدد الملفات كلها.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** البرامج اللي فاتحة أكتر نسخ: [[Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 5 Count, Name]].`, done: R`٥ سطور، والأول عدده أكبر من أو بيساوي اللي تحته (المتصفح غالبًا فوق لأنه بيفتح عملية لكل تاب).` },
+            { lvl: 'تحدي', t: R`**مسألة:** جمّع الملفات بسنة آخر تعديل: [[Get-ChildItem -Recurse -File | Group-Object { $_.LastWriteTime.Year }]].`, done: R`عمود Name فيه سنين، ومجموع Count بيساوي عدد الملفات، وتقدر تقول المشروع ده اتشغل عليه آخر مرة امتى.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** في فولدر فيه [[a.txt]] و [[up.TXT]]، قارن [[Group-Object Extension]] بـ [[Group-Object Extension -CaseSensitive]].`, done: R`من غيرها [[.txt]] و [[.TXT]] في جروب واحد، وبيها اتقسموا لجروبين ([[.txt]] و [[.TXT]] كل واحد بعدده)، في 7 و 5.1. ويندوز نفسه مش بيفرّق، فالعادي غالبًا هو اللي انت عايزه.` },
+            { lvl: 'تحدي', t: R`**ابني:** جدول بحث سريع بالامتداد: [[$byExt = Get-ChildItem -File | Group-Object Extension -AsHashTable -AsString]]، وبعدين هات ملفات الـ log بـ [[$byExt['.log'] ]] من غير ما تفلتر تاني.`, done: R`[[$byExt['.log'].Count]] بيساوي [[(Get-ChildItem *.log).Count]]، و [[$byExt.GetType().Name]] بيقول [[Hashtable]]، والبحث بيشتغل حتى لو كتبت [['.LOG']] (المفاتيح مش بتفرّق في الحروف)، في 7 و 5.1.` },
+          ],
+          deep: {
+            why: "تجميع النتايج بـ property. زي [[uniq -c]] في bash بس بيجيب groups كاملة.",
+            how: R`[[Get-Process | Group-Object Name]] بيجمع كل العمليات اللي ليها نفس الاسم في مجموعة، فتعرف مثلًا chrome فاتح كام عملية. كل مجموعة object فيه [[Count]] (العدد)، و [[Name]] (القيمة المشتركة)، و [[Group]] (العناصر نفسها كاملة).
+
+عشان [[Group]] فيه العناصر الأصلية، تقدر تكمّل عليها: [[(Get-ChildItem | Group-Object Extension | Where-Object Name -eq ".log").Group]] بيرجّع ملفات اللوج بس. ولو مش محتاج العناصر، [[-NoElement]] بيشيلها والناتج بيبقى أخف.
+
+وتقدر تجمع بأكتر من خاصية: [[Group-Object Extension, Directory]]. ومثال من النظام: [[Get-WinEvent -LogName Application -MaxEvents 100 | Group-Object LevelDisplayName]] بيقولك من آخر ١٠٠ حدث كام Error وكام Warning.`,
+            when: "كام process بكل اسم. إيه أكتر نوع لوج بيتكرر.",
+            mistakes: "استخدامه من غير Sort-Object بعده. عادة الناتج محتاج ترتيب."
+          },
+          teach: R`## الفكرة
+
+[[Group-Object]] بيحط الـ objects اللي ليها نفس القيمة في كوم واحد، ويعدّ كل كوم. المثال pipeline من ٣ أوامر، اتجرب في PowerShell 7.6 على فولدر فيه ١٦ ملف.
+
+---
+
+## الأمر الأول: [[Get-ChildItem -Recurse -File]]
+
+كل الملفات تحت الفولدر.
+
+## الأمر التاني: [[Group-Object Extension]]
+
+جمّعهم حسب [[Extension]] (الامتداد): كل الـ [[.js]] مع بعض، وكل الـ [[.txt]] مع بعض.
+
+## الأمر التالت: [[Sort-Object Count -Descending]]
+
+رتّب الكوَم: الأكبر عددًا الأول.
+
+~~~text الناتج (عمود Group اتقص)
+Count Name                      Group
+----- ----                      -----
+    5 .js                       {C:\Users\ali\AppData\Local\Temp\…
+    4 .txt                      {C:\Users\ali\AppData\Local\Temp\…
+    3 .log                      {C:\Users\ali\AppData\Local\Temp\…
+    1 .bin                      {C:\Users\ali\AppData\Local\Temp\…
+    1 .example                  {C:\Users\ali\AppData\Local\Temp\…
+    1 .json                     {C:\Users\ali\AppData\Local\Temp\…
+    1 .ts                       {C:\Users\ali\AppData\Local\Temp\…
+~~~
+
+### نقرا الأعمدة
+
+| العمود | معناه |
+|---|---|
+| [[Count]] | كام ملف في الكوم ده |
+| [[Name]] | القيمة المشتركة (الامتداد) |
+| [[Group]] | الـ objects نفسها. [[{ }]] في العرض معناها «لستة» |
+
+لاحظ [[.example]]: الملف اسمه [[.env.example]]، والامتداد هو اللي بعد **آخر** نقطة.
+
+---
+
+## [[-NoElement]]: من غير عمود Group
+
+~~~powershell
+Get-ChildItem -Recurse -File | Group-Object Extension -NoElement | Sort-Object Count -Descending
+~~~
+
+~~~text الناتج
+Count Name
+----- ----
+    5 .js
+    4 .txt
+    3 .log
+    1 .bin
+    1 .example
+    1 .json
+    1 .ts
+~~~
+
+---
+
+## الخلاصة
+
+| الخطوة | الحتة | بتعمل إيه |
+|---|---|---|
+| ١ | [[Get-ChildItem -Recurse -File]] | هات الملفات |
+| ٢ | [[Group-Object Extension]] | كوّمهم بالامتداد |
+| ٣ | [[Sort-Object Count -Descending]] | الأكبر الأول |
+
+نفس الفكرة على أي خاصية: [[Get-Process | Group-Object Name]] كام عملية من كل برنامج. وفي bash: [[sort | uniq -c | sort -rn]] على نص.`,
+          lines: [
+            R`[[Group-Object Extension]] بيحط الملفات اللي ليها نفس الامتداد في مجموعة واحدة، ولكل مجموعة object فيه [[Count]] (عددها) و [[Name]] (الامتداد) و [[Group]] (الملفات نفسها). وبعدين [[Sort-Object Count -Descending]] بيرتّب المجموعات من الأكتر عددًا. الملفات اللي من غير امتداد بتتجمع في مجموعة اسمها فاضي، و .TXT و .txt بيتحسبوا مجموعة واحدة إلا مع [[-CaseSensitive]].`,
+          ],
+          sol: R`[[Get-ChildItem -Recurse -File | Group-Object Extension | Sort-Object Count -Descending]] بيطلع جدول [[Count  Name  Group]]. جربته على مشروع صغير فطلع [[2 .js]] و [[1 .ts]]. في مشروع حقيقي أول سطر غالبًا [[.js]] بآلاف، وده لأن node_modules داخل في الحساب.
+
+عشان تشوف كودك انت بس، فلتر node_modules الأول بـ [[Where-Object FullName -notmatch 'node_modules']]. الملفات اللي ملهاش امتداد بتتجمع تحت Name فاضي. وعمود Group فيه الملفات نفسها لو عايز تفتحها، ولو مش محتاجها ضيف [[-NoElement]] يبقى الجدول أنضف.`
+        },
+        {
+          cmd: "Export-Csv / ConvertTo-Json",
+          title: "صدّر الناتج",
+          desc: R`لما الناتج يعجبك وعايز تحفظه أو تبعته: [[Export-Csv]] بيكتبه ملف CSV يتفتح في Excel، و [[ConvertTo-Json]] بيحوّله نص JSON ينفع لـ API أو ملف إعدادات. الاتنين بياخدوا objects من الـ pipe، فقبلهم [[Select-Object]] تختار الأعمدة اللي عايزها بس.
+
+[[-NoTypeInformation]] بتشيل سطر أول غريب بيبدأ بـ [[#TYPE]] في Windows PowerShell 5.1 (في 7 مش بيتكتب أصلًا، والإضافة مش بتضر). و [[-AutoSize]] في [[Format-Table]] بتظبط عرض الأعمدة على قد الكلام.
+
+أهم قاعدة: أوامر [[Format-*]] (زي Format-Table و Format-List) للعرض على الشاشة بس، وبيطلّعوا أوامر رسم مش بيانات. فلو حطيت Format-Table قبل Export-Csv الملف هيطلع مليان كلام غريب. خلّي Format-Table آخر حاجة في السطر دايمًا. والعكس موجود: [[Import-Csv]] و [[ConvertFrom-Json]] بيرجّعوا الملف objects تاني.`,
+          example: R`Get-Process | Select-Object Name, Id -First 5 | Format-Table -AutoSize
+Get-Process | Select-Object Name, Id, CPU | Export-Csv procs.csv -NoTypeInformation
+Get-Service | Select-Object Name, Status -First 3 | ConvertTo-Json`,
+          try: "صدّر لستة ملفات فولدر (الاسم والحجم) لـ CSV وافتحه في Excel.",
+          practice: [
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-Process -Id $PID | Select-Object Name, Id | Export-Csv me.csv]] من غير [[-NoTypeInformation]]، وافتحه بـ [[Get-Content]] في 7 وفي 5.1.`, done: R`في 5.1 أول سطر [[#TYPE Selected.System.Diagnostics.Process]]، وفي 7 أول سطر هو أسامي الأعمدة على طول: [["Name","Id"]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** صدّر ملفات بحجمها لـ CSV، واقراه بـ [[Import-Csv]]، ورتّبه بـ [[Sort-Object Length]] وبعدين بـ [[Sort-Object { [int]$_.Length }]].`, done: R`[[$rows[0].Length.GetType().Name]] بيقول [[String]]، فالترتيب الأول غلط لو فيه أحجام بعدد أرقام مختلف (9 بعد 10)، والتاني صح.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[@(1) | ConvertTo-Json]] وبعدين [[ConvertTo-Json @(1)]]. لو انت في 7 جرّب كمان [[1 | ConvertTo-Json -AsArray]].`, done: R`الأول بيطبع [[1]] من غير أقواس (الـ pipe فكّ الـ array)، والتاني بيطبع array فيها 1، و [[-AsArray]] موجود في 7 بس (في 5.1 parameter مش معروف). وده مهم لأي API مستني لستة دايمًا حتى لو فيها عنصر واحد.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** صدّر [[[pscustomobject]@{ name = 'منى'; city = 'الجيزة' }]] لـ CSV بـ [[Export-Csv ar.csv -NoTypeInformation]] في 7 وفي 5.1، واقرا السطر التاني من الملف.`, done: R`5.1 كتب [["???","??????"]] (الـ default بتاعه ASCII والعربي ضاع)، و 7 كتب العربي صح بس من غير BOM (أول bytes [[22 6E 61]]). وعشان Excel يفتحه صح: [[-Encoding UTF8]] في 5.1 (بيحط [[EF BB BF]]) و [[-Encoding utf8BOM]] في 7.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت جرد بيضيف ملفات الفولدر (Name و Length) لـ [[inv.csv]] بـ [[-Append]]. شغّله مرتين، وبعدين عدّل عليه بحيث التشغيل التاني ميكررش الصفوف.`, done: R`بعد مرتين بالنسخة الأولى [[@(Import-Csv inv.csv).Count]] بقى ضعف عدد الملفات. والنسخة المتصلّحة بتكتب من غير [[-Append]] (أو بتشيل اللي موجود قبل ما تضيف)، فالعدد بيفضل بيساوي [[@(Get-ChildItem -File).Count]] مهما شغّلتها.` },
+          ],
+          deep: {
+            why: "تحفظ البيانات في شكل قابل للاستخدام: CSV لـ Excel، أو JSON لـ API أو ملفات config.",
+            how: R`[[Export-Csv -Path out.csv -NoTypeInformation]] يحفظ مباشرة. [[-NoTypeInformation]] مهمة عشان تشيل السطر الأول الغريب اللي بيبقى اسم النوع في PowerShell.
+
+[[ConvertTo-Json -Depth 5]] يحوّل لـ JSON. [[-Depth]] مهمة عشان الـ objects المتداخلة.
+
+وخلي بالك في السطر التالت: [[Status]] نوعه enum، فبيتكتب في الـ JSON رقم ([["Status": 4]] يعني Running و 1 يعني Stopped) مش كلمة. في PowerShell 7 ضيف [[-EnumsAsStrings]] فيطلع [["Status": "Running"]]، وفي 5.1 مش موجودة.
+
+[[Import-Csv]] لاستيراد CSV. [[ConvertFrom-Json]] لـ JSON. الاتنين بيتعاملوا بـ objects مش نص.`,
+            when: "تصدير بيانات لـ Excel. حفظ نتايج تحليل. كتابة config جديد.",
+            mistakes: "نسيان -NoTypeInformation فيطلع سطر أول غريب. ونسيان -Depth فـ JSON يكون مبتور."
+          },
+          teach: R`## الفكرة
+
+٣ طرق تطلّع بيها الناتج: جدول **للعين** ([[Format-Table]])، أو ملف CSV **لـ Excel** ([[Export-Csv]])، أو نص JSON **لبرنامج تاني** ([[ConvertTo-Json]]). اتجرب في PowerShell 7.6، والفروق مع 5.1 في الآخر.
+
+---
+
+## ١. [[Get-Process | Select-Object Name, Id -First 5 | Format-Table -AutoSize]]
+
+[[Format-Table]] بيرسم جدول، و [[-AutoSize]] بيخلي عرض كل عمود على قد أطول كلمة فيه.
+
+~~~text الناتج
+Name                   Id
+----                   --
+AcPowerNotification 11788
+AggregatorHost       9132
+amdfendrsr           3816
+AMDRSServ           24804
+AMDRSSrcExt         14972
+~~~
+
+---
+
+## ٢. [[... | Export-Csv procs.csv -NoTypeInformation]]
+
+بيكتب الـ objects في ملف CSV: أول سطر أسامي الأعمدة، وكل object سطر.
+
+~~~text Get-Content procs.csv -TotalCount 4
+"Name","Id","CPU"
+"AcPowerNotification","11788","2.484375"
+"AggregatorHost","9132",
+"amdfendrsr","3816",
+~~~
+
+- كل قيمة بين علامات تنصيص، ومفصولة بفاصلة (CSV = Comma-Separated Values).
+- [[CPU]] الفاضي بقى خانة فاضية بعد الفاصلة.
+- [[-NoTypeInformation]]: في 5.1 من غيرها أول سطر بيبقى [[#TYPE Selected.System.Diagnostics.Process]] (جربتها). في 7 مش بيتكتب أصلًا.
+
+والعكس [[Import-Csv procs.csv]] بيرجّعهم objects، بس كل القيم بتبقى **نصوص**: [[(Import-Csv procs.csv)[0].Id.GetType().Name]] طلع [[String]].
+
+---
+
+## ٣. [[Get-Service | Select-Object Name, Status -First 3 | ConvertTo-Json]]
+
+~~~text الناتج (PowerShell 7.6)
+[
+  {
+    "Name": "AarSvc_11a339",
+    "Status": 1
+  },
+  {
+    "Name": "ADPSvc",
+    "Status": 1
+  },
+  {
+    "Name": "ALG",
+    "Status": 1
+  }
+]
+~~~
+
+- [[[ ]]] array، وكل [[{ }]] object.
+- [["Status": 1]] رقم مش كلمة! [[Status]] نوعه **enum**: لستة كلمات ثابتة كل واحدة ليها رقم ([[1]] = Stopped و [[4]] = Running). JSON بيكتب الرقم.
+
+في PowerShell 7 ضيف [[-EnumsAsStrings]]:
+
+~~~text الناتج
+    "Status": "Stopped"
+~~~
+
+---
+
+## الغلطة الكبيرة: [[Format-Table]] قبل التصدير
+
+جربت [[... | Format-Table | Export-Csv bad.csv]]:
+
+~~~text Get-Content bad.csv -TotalCount 2
+"ClassId2e4f51ef21dd47e99d3c952918aff9cd","pageHeaderEntry","pageFooterEntry","autosizeInfo","shapeInfo","groupingEntry"
+"033ecb2bc07a4d43b5ef94ed5a35d280",,,,"Microsoft.PowerShell.Commands.Internal.Format.TableHeaderInfo",
+~~~
+
+[[Format-Table]] مش بيطلّع بيانات، بيطلّع **تعليمات رسم** للشاشة. فـ Export-Csv كتب التعليمات دي. القاعدة: [[Format-*]] آخر حاجة في السطر، ومفيش بعدها غير الشاشة.
+
+---
+
+## الخلاصة
+
+| عايز | آخر السطر |
+|---|---|
+| تشوف | [[| Format-Table -AutoSize]] |
+| Excel | [[| Export-Csv f.csv -NoTypeInformation]] |
+| JSON | [[| ConvertTo-Json]] |
+| ترجّع CSV | [[Import-Csv f.csv]] |
+| ترجّع JSON | [[Get-Content f.json -Raw | ConvertFrom-Json]] |
+
+| | 5.1 | 7 |
+|---|---|---|
+| سطر [[#TYPE]] في CSV | بيتكتب من غير [[-NoTypeInformation]] | مش بيتكتب |
+| [[-EnumsAsStrings]] | مش موجود | موجود |
+| مسافات JSON | [["Status":  1]] (مسافتين) | [["Status": 1]] |`,
+          lines: [
+            R`[[Select-Object Name, Id -First 5]] بياخد خانتين من أول ٥ عمليات، و [[Format-Table -AutoSize]] بيظبط عرض كل عمود على أطول قيمة فيه. Format-Table للشاشة بس: ناتجه objects تنسيق مش بيانات، فلو بعته لـ [[Export-Csv]] أو [[ConvertTo-Json]] هتطلع زبالة. خليه دايمًا آخر حاجة في السطر.`,
+            R`[[Export-Csv procs.csv]] بيكتب كل object كصف وكل خاصية كعمود، وأول سطر أسامي الأعمدة، فتفتحه في Excel على طول. في 5.1 من غير [[-NoTypeInformation]] أول سطر بيبقى [[#TYPE Selected.System.Diagnostics.Process]]؛ في PowerShell 7 السطر ده مش بيتكتب أصلًا، والـ parameter فاضل عشان السكربتات القديمة. حط [[Select-Object]] قبله، وإلا هيكتب عشرات الأعمدة.`,
+            R`[[ConvertTo-Json]] بيحوّل الـ objects لنص JSON: array فيها object لكل خدمة بالخانتين Name و Status. خلي بالك إن [[Status]] بيطلع رقم (1 يعني Stopped و 4 يعني Running) مش كلمة، لأنه enum؛ في PowerShell 7 ضيف [[-EnumsAsStrings]] لو عايز الكلمة. ولو الـ objects متداخلة أكتر من مستويين زوّد [[-Depth]].`,
+          ],
+          sol: R`الحل في الـ solCode. جربته فطلع ملف أوله [["Name","Length"]] وبعدين سطر لكل ملف زي [["b.txt","5"]]. [[ii files.csv]] بيفتحه في Excel لو متسطب.
+
+أشهر غلطة إنك تعمل [[Format-Table]] قبل [[Export-Csv]]: جربتها فطلع ملف فيه أعمدة غريبة زي [[ClassId2e4f51ef21dd47e99d3c952918aff9cd]] بدل الاسم والحجم، لأن Format-Table بيطلع أوامر عرض مش بيانات. ولو أسامي الملفات عربي وطلعت رموز غريبة في Excel استخدم [[-Encoding utf8BOM]] في PowerShell 7 (أو [[-Encoding UTF8]] في 5.1)، ولو كل البيانات اتحطت في عمود واحد جرب [[-UseCulture]] عشان يستخدم الفاصل بتاع إعدادات ويندوز.`,
+          solCode: R`Get-ChildItem -File |
+    Select-Object Name, Length |
+    Export-Csv files.csv -NoTypeInformation -Encoding utf8BOM
+Get-Content files.csv
+ii files.csv`
         }
       ]
     }

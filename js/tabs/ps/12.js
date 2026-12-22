@@ -1,2193 +1,288 @@
 // تكملة تاب ps: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/ps/01.js (شرح حقول الدرس في أوله)
 MORE("ps", [
     {
-      t: "لغة PowerShell",
-      l: 3,
-      n: R`ملف .ps1 فيه أوامر ولغة كاملة. ابدأ بأول درس هنا، وكل سكربت بعد كده بيتحفظ ويتشغّل بنفس الطريقة`,
+      t: "ضغط وهاش",
+      l: 2,
+      n: "",
       projects: [
-        { lvl: 'صغير', t: R`سكربت تحية بجد`, what: R`[[greet.ps1]] بياخد [[-Name]] (افتراضيًا اسم اليوزر من [[$env:USERNAME]]) ويطبع تحية فيها الساعة بـ [[Get-Date -Format HH:mm]]، ولو الاسم فاضي أو مسافات بس يطبع رسالة ويخرج بـ [[exit 2]]. من دروس أول سكربت والنصوص و if.`, done: R`[[.\greet.ps1]] بيستخدم اسمك، و [[.\greet.ps1 -Name Sara]] بيستخدم Sara، و [[.\greet.ps1 -Name ' ']] بيخرج بـ 2، و [[pwsh -File]] و [[powershell -File]] بيطلعوا نفس الناتج.` },
-        { lvl: 'صغير', t: R`bump-version`, what: R`[[bump.ps1 v2.15.0 minor]] بيطبع النسخة الجاية: [[major]] بتصفّر الاتنين اللي بعدها، و [[minor]] بتصفّر الـ patch، و [[patch]] بتزوّد الأخير. والنسخة لازم تطابق [[-match '^v?\d+\.\d+\.\d+$']] وإلا يقف. من دروس النصوص وعوامل المقارنة و switch.`, done: R`[[v2.15.0 minor]] بيطبع v2.16.0، و [[v2.15.9 patch]] بيطبع v2.15.10، و [[1.9.3 major]] بيطبع 2.0.0، و [[v2.x]] بيطلع رسالة وكود 1.` },
-        { lvl: 'متوسط', t: R`ملخص اللوج`, what: R`[[log-summary.ps1 -Path app.log]] بيعدّي على الملف بـ [[switch -Regex -File]]، ويعدّ كل مستوى في hashtable، ويجمّع رسايل الـ ERROR المتكررة، ويرجّع [[[PSCustomObject]]] لكل مستوى (Level و Count) كـ output حقيقي، والعناوين والألوان بس بـ [[Write-Host]]. من دروس if / switch و array و hashtable و Write-Host.`, done: R`على لوج فيه ١٠ سطور الأرقام بتطابق [[Select-String]]، و [[.\log-summary.ps1 -Path app.log | Export-Csv sum.csv]] بيطلع CSV فيه الداتا بس من غير العناوين الملونة، والسطور اللي مفيهاش مستوى مبتتعدّش.` },
-        { lvl: 'متوسط', t: R`تقرير أحجام الفولدرات`, what: R`[[folder-report.ps1 -Path C:\Users\you\projects]] بيعدّي على كل فولدر جوه المسار بـ [[Get-FolderSize]] بتاعتك، ويطبع أكبر ٥ في جدول متظبط بـ [[-f]] (الاسم شمال والحجم يمين برقم واحد بعد العلامة)، ويعلّم أي فولدر جواه [[node_modules]]، ويحفظ كله في CSV. من دروس function والنصوص و foreach.`, done: R`الجدول أعمدته مستقيمة حتى مع أسامي طويلة وقصيرة، والمجموع اللي بيطبعه في الآخر زي [[Measure-Object Length -Sum]] على المسار كله، والفولدر اللي ملوش صلاحية قراية بيطلع تحذير ومبيوقّفش التقرير.` },
-        { lvl: 'كبير', t: R`منضّف الفولدرات`, what: R`[[cleanup.ps1 -Path ... -Days 30]] بيمسح الملفات الأقدم من عدد أيام (بـ [[LastWriteTime]]). افتراضيًا بيشتغل «على الناشف» ويطبع اللي هيتمسح بس، ومع [[-Apply]] بيمسح فعلًا. بيرفض المسارات الخطيرة (جذر درايف زي [[C:\]]، و [[$HOME]] نفسه، و [[C:\Windows]]) ويخرج بكود 2، وبيكتب كل ملف اتمسح وحجمه في [[cleanup.log]]، وفي الآخر ملخص: كام ملف وكام ميجا. فانكشن لكل جزء (اختيار الملفات، والفحص، والمسح). من كل دروس الوحدة ودروس Remove-Item و Test-Path.`, done: R`على فولدر تجارب فيه ملفات قديمة وجديدة (غيّر [[LastWriteTime]] بـ [[(Get-Item f).LastWriteTime = (Get-Date).AddDays(-40)]]): من غير [[-Apply]] مفيش ولا ملف اتمسح والقايمة صح، ومع [[-Apply]] القديم بس اتمسح واللوج فيه سطر لكل واحد، وتشغيله تاني بيقول «مفيش حاجة تتمسح». و [[-Path C:\]] بيخرج بـ 2 من غير ما يلمس حاجة.` },
-        { lvl: 'فكرة', t: R`أداتك اللي بتحل مشكلة عندك`, what: R`اختار حاجة بتعملها بإيدك أكتر من مرة في الأسبوع (تسمية ملفات، ترتيب Downloads حسب النوع، تجهيز فولدر مشروع، تقرير صغير) واعملها سكربت بكل اللي اتعلمته في الوحدة: parameters، وفانكشنز، وشروط، ولوبات، وناتج حقيقي ينفع يتبعت لأمر تاني.`, done: R`استخدمتها فعلًا ٣ مرات على حاجة حقيقية، وفيها وضع «على الناشف» لأي حاجة بتغيّر ملفات، وبتخرج بكود غير صفر لما حاجة تفشل.`, ext: R`حوّلها لموديول بأوامر Verb-Noun (وحدة «سكربتات زي المحترفين»)، وزوّد [[-WhatIf]] و help لكل أمر، وشغّلها كمهمة مجدولة لو ينفع.` },
+        { lvl: 'صغير', t: R`zip للـ release ومعاه بصمته`, what: R`سكربت [[release.ps1]] بيضغط [[dist\*]] لملف [[app-1.0.zip]] ([[-Force]] لو موجود)، ويكتب جنبه [[app-1.0.zip.sha256]] فيه الهاش واسم الملف. من درسين Compress-Archive و Get-FileHash.`, done: R`الـ zip لما يتفك فيه الملفات على طول من غير فولدر [[dist]]، والهاش اللي في الملف هو نفس [[(Get-FileHash app-1.0.zip).Hash]]، وتشغيله مرتين ورا بعض من غير ما تغيّر dist بيطلع نفس الهاش.` },
+        { lvl: 'صغير', t: R`اتأكد من التحميل`, what: R`فانكشن [[Test-Download]] بتاخد مسار ملف والهاش المكتوب في صفحة التحميل، وترجّع True أو False، وتطبع الهاشين تحت بعض لو مختلفين عشان تشوف الفرق بعينك. من درس Get-FileHash.`, done: R`على ملف وهاشه الصح بترجع True حتى لو الهاش مكتوب سمول أو فيه مسافات في الأول والآخر ([[.Trim()]])، وعلى هاش غلط بحرف واحد بترجع False وتطبع الاتنين.` },
+        { lvl: 'متوسط', t: R`صياد المكرر`, what: R`سكربت [[find-dupes.ps1 -Path ...]] بيلاقي الملفات المكررة بالمحتوى (الحجم الأول وبعدين الهاش)، ويطلّع [[dupes.csv]] بـ [[Export-Csv]] فيه الهاش والحجم والمسارات والمساحة الضايعة، ويطبع المجموع بالميجا في الآخر. من درس Get-FileHash ودروس Group-Object و Export-Csv.`, done: R`على فولدر تجارب فيه ملفين متكررين بـ ٣ نسخ: الـ CSV فيه سطرين، والمساحة الضايعة صح بالحساب، والسكربت مبيمسحش أي حاجة، وتشغيله مرتين بيطلع نفس الملف.` },
+        { lvl: 'متوسط', t: R`بصمة الفولدر (manifest)`, what: R`[[manifest.ps1 -Path .\docs]] بيحفظ لكل ملف المسار النسبي والحجم والهاش في [[manifest.json]] بـ [[ConvertTo-Json]]. ولو اتشغّل بـ [[-Check]] بيقرا الـ manifest القديم بـ [[ConvertFrom-Json]] ويطبع ٣ لستات: اتغيّر، وجديد، واتمسح. من درس Get-FileHash ودروس ConvertFrom-Json و Where-Object.`, done: R`بعد ما تعدّل ملف وتزوّد ملف وتمسح ملف، [[-Check]] بيطلّع كل واحد في اللستة بتاعته بالظبط، ولو مفيش تغيير بيطبع «مفيش فرق» ويخرج بـ 0، ولو فيه بيخرج بـ 1.` },
+        { lvl: 'كبير', t: R`باك أب بيتأكد من نفسه`, what: R`[[backup.ps1 -Source ... -Dest ...]] بيعمل zip باسم فيه التاريخ والساعة ([[Get-Date -Format yyyy-MM-dd_HHmmss]])، ويحسب manifest للأصل، وبعدين يفك الـ zip في فولدر مؤقت ويحسب الهاش لكل ملف ويقارن بالـ manifest، ولو فيه فرق يمسح الـ zip البايظ ويخرج بـ 1. وبيسيب آخر ٥ باك أب بس ويمسح الأقدم، وبيكتب كل خطوة في [[backup.log]]، وبيقف برسالة لو [[-Source]] مش موجود. من دروس الوحدة ودروس Test-Path و Remove-Item.`, done: R`شغّلته ٧ مرات: فيه ٥ ملفات zip بس والأحدث هما اللي فاضلين، وكل سطر في اللوج فيه الوقت والخطوة. ومسار [[-Source]] غلط بيخرج بكود غير صفر من غير ما يعمل zip فاضي. والفولدر المؤقت بيتمسح في الآخر في كل الحالات.` },
+        { lvl: 'فكرة', t: R`نقل ملفات بثقة`, what: R`صمّم انت أداة لمشكلة نقل حقيقية عندك: صور الموبايل للهارد، أو ملفات مشروع لسيرفر، أو باك أب لفلاشة. لازم تتأكد إن كل ملف وصل زي ما هو، وتعرف إيه اللي اتنقل قبل كده عشان متنقلوش تاني.`, done: R`نقلت بيها فولدر حقيقي، وعندك تقرير فيه عدد الملفات اللي اتنقلت واللي اتخطت لأنها موجودة بنفس الهاش، وأي ملف وصل بايظ اتعلّم عليه.`, ext: R`زوّد استكمال لو النقل وقف في النص، وضغط للملفات النصية بس، وخلّيها تشتغل لوحدها لما الفلاشة تتوصل.` },
       ],
       items: [
         {
-          cmd: "أول سكربت .ps1",
-          title: "اكتب أول سكربت وشغّله من الصفر",
-          desc: R`السكربت ملف نصي امتداده [[.ps1]] فيه أوامر PowerShell ورا بعض، بتشغّله بأمر واحد بدل ما تكتبهم كل مرة. الخطوات: اعمل فولدر للسكربتات وادخله، وافتح ملف جديد في VS Code بـ [[code hello.ps1]] (أو [[notepad hello.ps1]] لو مفيش VS Code). اكتب جواه الكود اللي في «الحل» تحت واحفظ. وسطّب extension اسمه PowerShell في VS Code: بيلوّن ويكمّل ويطلّعلك التحذيرات وانت بتكتب، و F5 بيشغّل الملف و F8 بيشغّل السطور اللي معلّم عليها بس.
+          cmd: "Compress-Archive",
+          title: "zip وفكه",
+          desc: R`[[Compress-Archive]] بيعمل ملف zip و [[Expand-Archive]] بيفكه، من غير أي برنامج زيادة، زي [[zip]] و [[unzip]] في لينكس. [[-Path]] اللي هيتضغط، و [[-DestinationPath]] اسم الـ zip أو الفولدر اللي هيتفك فيه.
 
-أول حاجز: Windows PowerShell 5.1 بيمنع السكربتات خالص افتراضيًا على ويندوز 10 و 11 (درس ExecutionPolicy)، أما PowerShell 7 على ويندوز فجاي RemoteSigned من الأول. [[Get-ExecutionPolicy]] يقولك الحالي، و [[Set-ExecutionPolicy -Scope CurrentUser RemoteSigned]] مرة واحدة من غير أدمن بتسمح بسكربتاتك انت. وكل نسخة ليها الإعداد بتاعها: اللي تعمله في 5.1 مش بيأثر على 7 والعكس. والحاجز التاني: أي ملف نزل من النت أو من إيميل ويندوز بيعلّم عليه، و RemoteSigned بيرفضه لحد ما تقراه وتعمله [[Unblock-File]].
+[[dist\*]] بالنجمة يعني «اللي جوه dist»، فالـ zip هيبقى جواه الملفات على طول. لو كتبت [[dist]] من غير [[\*]]، الـ zip هيبقى جواه فولدر اسمه dist والملفات جوّاه. وده بيفرق لما ترفعه على سيرفر وتفكه.
 
-التشغيل: [[.\hello.ps1]]. الـ [[.\]] (يعني «من الفولدر ده») لازمة: PowerShell مش بيشغّل ملف من الفولدر الحالي بالاسم بس، عشان محدش يحطلك ملف اسمه زي أمر مشهور فيتشغّل بداله. والـ arguments بعد الاسم زي أي أمر: [[-Name Sara]]. ومن بره PowerShell (CMD أو اختصار على الديسكتوب أو Task Scheduler) استخدم [[pwsh -File]]، و [[-NoProfile]] بيخليه ميحمّلش البروفايل بتاعك، فيبقى أسرع ويشتغل نفس الشغل على أي جهاز. وأي option لـ pwsh نفسه يتكتب قبل [[-File]]، لأن كل اللي بعد اسم السكربت بيروح للسكربت.`,
-          example: R`New-Item -ItemType Directory $HOME\scripts -Force
-Set-Location $HOME\scripts
-code hello.ps1
-Get-ExecutionPolicy
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-.\hello.ps1
-.\hello.ps1 -Name Sara
-Unblock-File .\downloaded.ps1
-pwsh -NoProfile -File .\hello.ps1 -Name Sara`,
-          try: R`اكتب hello.ps1 اللي في الحل. شغّله الأول بـ [[hello.ps1]] من غير [[.\]] واقرا الـ error، وبعدين [[.\hello.ps1]] و [[.\hello.ps1 -Name Sara]]. وبعدين من Explorer كليك يمين على الملف، Run with PowerShell، ولاحظ النافذة بتعمل إيه.`,
+[[tar]] كمان موجود في ويندوز 10 و 11 بنفس حروف لينكس: [[-c]] اعمل، و [[-z]] اضغط gzip، و [[-f app.tar.gz]] اسم الملف، و [[app]] اللي هيتضغط. مفيد لو السيرفر لينكس ومتعود على tar.gz. وخلي بالك: لو الـ zip موجود قبل كده Compress-Archive هيطلع error، استخدم [[-Force]] يكتب فوقه أو [[-Update]] يضيف عليه.`,
+          example: R`Compress-Archive -Path dist\* -DestinationPath dist.zip
+Expand-Archive dist.zip -DestinationPath out
+tar -czf app.tar.gz app`,
+          try: "اضغط فولدر وفكه في مكان تاني.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** شغّل نفس السكربت من نافذة CMD بالنسختين: [[pwsh -NoProfile -File .\hello.ps1 -Name Sara]] و [[powershell -NoProfile -File .\hello.ps1 -Name Sara]].`, done: R`الاتنين بيطبعوا نفس التحية. ولو [[powershell]] قال [[running scripts is disabled]] يبقى 5.1 لسه على Restricted: كل نسخة ليها إعدادها، وتصلّحه بـ [[Set-ExecutionPolicy -Scope CurrentUser RemoteSigned]] من جوه [[powershell]] نفسه.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** سكربت [[check.ps1]] آخر سطر فيه [[exit 3]]. شغّله بـ [[pwsh -NoProfile -File .\check.ps1]] واطبع [[$LASTEXITCODE]]، وبعدين من CMD شغّله واكتب [[echo %ERRORLEVEL%]].`, done: R`[[$LASTEXITCODE]] بيطبع 3 (اتجرّب في 7.6 و 5.1)، و [[%ERRORLEVEL%]] في CMD برضه 3. دي الطريقة اللي Task Scheduler والـ CI بيعرفوا بيها إن سكربتك فشل.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[new-project.ps1 -Name shop]] بيعمل فولدر باسم المشروع وجواه [[src]] و [[README.md]] فيه الاسم والتاريخ. ولو الفولدر موجود يطبع رسالة ويخرج بـ [[exit 1]] من غير ما يلمس حاجة. ولو فيه عربي و 5.1 طبعه حروف غريبة، احفظ الملف UTF-8 with BOM من VS Code.`, done: R`أول تشغيلة بتعمل الفولدر و [[$LASTEXITCODE]] بـ 0. التانية بتطبع الرسالة و [[$LASTEXITCODE]] بـ 1، و [[(Get-Item .\shop\README.md).LastWriteTime]] زي ما كان. وبيشتغل بنفس الشكل من [[pwsh -File]] و [[powershell -File]].` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** انت في نفس فولدر [[hello.ps1]] وكتبت [[hello.ps1]] من غير حاجة قبله. اقرا الرسالة وشغّله صح.`, done: R`الرسالة [[The term 'hello.ps1' is not recognized]] مع إن الملف قدامك: PowerShell مبيدوّرش في الفولدر الحالي لوحده (عشان محدش يحط سكربت باسم أمر مشهور جنبك). و [[.\hello.ps1]] بيشغّله، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** سكربت [[setvar.ps1]] فيه سطر واحد [[$inside = 42]]. شغّله بـ [[.\setvar.ps1]] واطبع [[$inside]]، وبعدين بـ [[. .\setvar.ps1]] (نقطة ومسافة) واطبعه تاني. واكتب لزميل في سطرين الفرق.`, done: R`بعد التشغيل العادي [[$inside]] فاضي، وبعد الـ dot-sourcing بقى [[42]] (في 7 و 5.1). والشرح: العادي بيشتغل في scope لوحده وبيترمي لما يخلص، والنقطة بتشغّله جوه جلستك فمتغيراته وفانكشنزه بتفضل، وده اللي البروفايل بيعمله.` },
+            { lvl: 'سريع', t: R`اضغط نفس الفولدر مرتين: [[Compress-Archive -Path dist\* -DestinationPath star.zip]] و [[Compress-Archive -Path dist -DestinationPath nostar.zip]]، وفكّهم في [[out1]] و [[out2]]، وقارن بـ [[Get-ChildItem out1, out2 -Recurse -File | Select-Object FullName]].`, done: R`[[out1]] فيه [[index.html]] على طول، و [[out2]] فيه فولدر [[dist]] والملفات جواه. اتجرّب في 7.6 و 5.1 بنفس الناتج.` },
+            { lvl: 'تطبيق', t: R`شغّل نفس أمر الضغط تاني على نفس الاسم، وبعدين زوّد ملف جديد بـ [[-Update]]، وبعدين فك تاني في نفس [[out1]].`, done: R`التانية بتطلع error [[ArchiveFileExists]] وبيقولك استخدم [[-Update]] أو [[-Force]]. و [[-Update]] بيزوّد الملف الجديد جنب القديم. والفك فوق فولدر فيه نفس الملفات بيطلع [[ExpandArchiveFileExists]] لحد ما تزوّد [[-Force]].` },
+            { lvl: 'تحدي', t: R`اعمل باك أب لمشروع من غير [[node_modules]] ومن غير ما الفولدرات تبوظ. جرّب الأول الطريقة اللي بتيجي في بالك: [[Get-ChildItem proj -Recurse -File | Where-Object FullName -notmatch 'node_modules' | Compress-Archive -DestinationPath flat.zip]]، وفكه وبص جواه.`, done: R`[[flat.zip]] فيه كل الملفات مرصوصة جنب بعض من غير فولدر [[src]]: الـ structure راح (اتجرّب في 7.6 و 5.1). والحل اللي بيحافظ عليه: [[Get-ChildItem proj -Exclude node_modules | Compress-Archive -DestinationPath backup.zip]]، وبعد الفك [[src\lib\b.js]] في مكانه ومفيش [[node_modules]] (ده بيشيل اللي في أول مستوى بس). وبـ tar: [[tar -czf app.tgz --exclude=node_modules proj]].` },
           ],
           deep: {
-            why: "كل اللي فات كنت بتكتبه سطر سطر. أول ما تلاقي نفسك بتكتب نفس الخمس أوامر كل يوم، حطهم في ملف. بس أول سكربت على ويندوز بيقابله ٣ حواجز ملهمش علاقة بالكود: الـ ExecutionPolicy، وعلامة «الملف ده جاي من النت»، وإن اسم الملف لوحده مش بيشغّله. الدرس ده بيعدّيك منهم مرة واحدة.",
-            how: R`الملف نص عادي، أي محرر ينفع، بس لازم الامتداد يبقى [[.ps1]] بالظبط. Notepad ساعات بيحفظه [[hello.ps1.txt]] من غير ما تاخد بالك، فشغّل إظهار الامتدادات في Explorer (View، Show، File name extensions)، وشوف تاب «الملفات وامتداداتها».
+            why: R`باك أب سريع لفولدر، أو تجهيز ملف ترفعه على سيرفر أو تبعته لحد، من غير ما تسطّب WinRAR أو 7-Zip. Compress-Archive مبني جوه PowerShell، و tar موجود جنبه لو محتاج tar.gz.`,
+            how: R`[[Compress-Archive -Path ".\folder" -DestinationPath "archive.zip"]] بيعمل zip. لو الملف موجود بيطلع error، و [[-Force]] بيكتب فوقه، و [[-Update]] بيضيف ويحدّث الملفات جوه الـ zip الموجود. و [[-Path]] بياخد كذا مسار: [[Compress-Archive -Path .\a.txt, .\b.txt -DestinationPath files.zip]].
 
-الترميز: PowerShell 7 بيقرا UTF-8 عادي. Windows PowerShell 5.1 بيقرا الملف اللي من غير BOM على إنه ANSI (ترميز لغة ويندوز)، فالعربي اللي جوه [[Write-Host]] يطلع رموز. لو هتكتب عربي وهتشغّل بـ 5.1، احفظ الملف «UTF-8 with BOM» من شريط VS Code تحت على اليمين. (الاستثناء: لو مفعّل «Beta: Use Unicode UTF-8 for worldwide language support» في إعدادات اللغة، الـ ANSI نفسه بيبقى UTF-8 فبيشتغل. ده كان مفعّل على الجهاز اللي جربت عليه، فمتعتمدش عليه.)
+[[Expand-Archive -Path "archive.zip" -DestinationPath ".\output"]] بيفكه، و [[-Force]] بيكتب فوق الملفات الموجودة.
 
-[[Set-ExecutionPolicy -Scope CurrentUser RemoteSigned]]: السكربتات اللي اتكتبت على جهازك تشتغل، واللي جاية من النت لازم تبقى موقّعة أو تعملها Unblock. ويندوز بيعرف إن الملف من النت من علامة مخفية اسمها Zone.Identifier بيحطها المتصفح، و [[Unblock-File]] بيشيلها. ومن Explorer نفس الحكاية: Properties، وعلّم على Unblock.
-
-طرق التشغيل:
-[[.\hello.ps1]] من جوه PowerShell، في نفس النافذة، والمتغيرات اللي السكربت بيعملها بتروح لما يخلص.
-[[pwsh -File .\hello.ps1 -Name Sara]] من أي مكان (CMD، اختصار، Task Scheduler). ولو عايز النافذة تفضل مفتوحة بعد ما يخلص ضيف [[-NoExit]]. و [[-ExecutionPolicy Bypass]] بتعدّي الـ policy للتشغيلة دي بس من غير ما تغيّر إعدادات الجهاز. والاتنين قبل [[-File]]: [[pwsh -NoExit -File .\hello.ps1]]. لو كتبتهم بعد اسم السكربت بيروحوا للسكربت كـ arguments وبيتجاهلوا.
-كليك يمين، Run with PowerShell: بيشغّله بـ Windows PowerShell 5.1 ([[powershell.exe -file]]) في نافذة بتتقفل أول ما يخلص.
-الدبل كليك على .ps1 بيفتحه في Notepad مش بيشغّله، وده مقصود عشان محدش يشغّل سكربت بالغلط.
-
-وفي VS Code: F5 بيشغّل الملف كله في الترمنال اللي تحت، و F8 بيشغّل السطر أو السطور اللي معلّم عليها بس، ودي أحسن طريقة تجرّب سطر سطر.`,
-            when: "أول ما تكرر نفس الأوامر أكتر من مرتين. وكل سكربت في الدروس اللي جاية بيتعمل بنفس الطريقة دي: ملف، وحفظ، و .\ قبل الاسم.",
-            mistakes: R`تعمل [[Set-ExecutionPolicy Unrestricted]] أو Bypass على الجهاز كله عشان «يشتغل وخلاص»، و RemoteSigned كفاية وأأمن. أو تكتب [[hello.ps1]] من غير [[.\]] وتفتكر الملف مش موجود. أو تشغّل بكليك يمين وتستغرب إن النافذة اتقفلت قبل ما تقرا حاجة: ضيف في آخر السكربت [[Read-Host "Press Enter to exit"]] لو هيتشغّل بالطريقة دي. أو تعمل [[Unblock-File]] لسكربت نازل من النت من غير ما تقراه: العلامة دي موجودة عشان تقراه الأول.`
+وخلي بالك من حاجتين: Compress-Archive بطيء على آلاف الملفات، و 7-Zip أو [[tar]] أسرع بكتير. وفي Windows PowerShell 5.1 الأسامي جوه الـ zip بتتكتب بـ [[\]] بين الفولدرات (جربتها: [[assets\a.js]])، وده ممكن يبوّظ الفك على لينكس؛ PowerShell 7.6 كتبها [[assets/a.js]] صح.`,
+            when: "باك أب. إرسال مشروع. نقل ملفات.",
+            mistakes: R`Path ممكن تاخد * : [[Compress-Archive ".\logs\*.log"]] بس الـ wildcards مش شغالة في كل الأحوال. خليها بين quotes.`
           },
-          teach: R`## الفكرة: ملف نصي فيه أوامر، وأمر واحد يشغّله
+          teach: R`## الأول: ٣ أوامر، ٣ شغلانات
 
-المثال ده مش سكربت، ده الخطوات اللي بتعملها **مرة واحدة** عشان تكتب أول سكربت وتشغّله: تعمل فولدر، وتفتح ملف، وتظبط الإذن، وتشغّل. وكود السكربت نفسه (hello.ps1) في الـ solCode، وهنفكّه في الآخر. كل اللي تحت اتجرّب على ويندوز 11 في PowerShell 7.6 و Windows PowerShell 5.1.
+[[Compress-Archive]] بيعمل zip، و [[Expand-Archive]] بيفكه، و [[tar]] بيعمل tar.gz (الشكل المنتشر على لينكس). اتشغّل على ويندوز 11 في PowerShell 7.6، في فولدر تجربة فيه [[dist]] جواه [[index.html]] وفولدر [[assets]] جواه [[app.css]].
 
 ---
 
-## ١. فولدر للسكربتات: [[New-Item -ItemType Directory $HOME\scripts -Force]]
-
-~~~powershell
-New-Item -ItemType Directory $HOME\scripts -Force
-~~~
+## ١. [[Compress-Archive -Path dist\* -DestinationPath dist.zip]]
 
 | الحتة | معناها |
 |---|---|
-| [[New-Item]] | اعمل حاجة جديدة (ملف أو فولدر) |
-| [[-ItemType Directory]] | النوع فولدر مش ملف |
-| [[$HOME]] | متغير جاهز فيه فولدرك الشخصي، زي [[C:\Users\Sara]] |
-| [[\scripts]] | اسم الفولدر الجديد جوه فولدرك |
-| [[-Force]] | لو الفولدر موجود متطلعش error، كمّل |
+| [[-Path dist\*]] | اللي هيتضغط. [[\*]] = كل اللي **جوه** dist |
+| [[-DestinationPath dist.zip]] | اسم الـ zip اللي هيتعمل |
 
-والناتج سطر بيوصف الفولدر اللي اتعمل:
+مبيطبعش حاجة لما ينجح. الـ zip طلع 247 بايت.
 
-~~~text الناتج
-    Directory: C:\Users\ali
+## ٢. [[Expand-Archive dist.zip -DestinationPath out]]
 
-Mode                 LastWriteTime         Length Name
-----                 -------------         ------ ----
-d----           10/6/2026  9:36 AM                scripts
-~~~
-
-الـ [[d]] في أول [[Mode]] يعني directory، يعني فولدر.
-
----
-
-## ٢. ادخله وافتح الملف
+أول حاجة من غير اسم parameter هي الـ zip، و [[-DestinationPath out]] الفولدر اللي هيتفك فيه (بيتعمل لو مش موجود). وعشان نشوف اللي اتفك:
 
 ~~~powershell
-Set-Location $HOME\scripts
-code hello.ps1
-~~~
-
-[[Set-Location]] (اختصاره [[cd]]) بيدخلك الفولدر. و [[code]] هو VS Code: بيفتح ملف اسمه hello.ps1، ولو مش موجود بيفتحه فاضي ويتعمل لما تعمل Save. اكتب جواه الكود اللي في الحل (هنشرحه تحت) واحفظ بـ Ctrl+S.
-
-> الامتداد لازم يبقى [[.ps1]] بالظبط. لو استخدمت Notepad ممكن يحفظه [[hello.ps1.txt]] من غير ما تاخد بالك.
-
----
-
-## ٣. الإذن: [[Get-ExecutionPolicy]]
-
-ويندوز عنده إعداد اسمه **Execution Policy** بيقول «السكربتات مسموح تشتغل ولا لأ». اسأله الأول:
-
-~~~powershell
-Get-ExecutionPolicy
-~~~
-
-~~~text الناتج على الجهاز اللي اتجرّب عليه (في 7 و 5.1)
-RemoteSigned
-~~~
-
-| القيمة | معناها |
-|---|---|
-| [[Restricted]] | مفيش سكربتات خالص. الافتراضي في 5.1 على ويندوز 10 و 11 |
-| [[RemoteSigned]] | سكربتاتك تشتغل، واللي جاي من النت لازم يبقى موقّع أو تعمله Unblock |
-| [[Unrestricted]] و [[Bypass]] | كله يشتغل، ومش محتاجهم |
-
-ولو طلعلك [[Restricted]]، أي سكربت هيقف بالرسالة دي (جربتها بـ [[powershell -ExecutionPolicy Restricted]]):
-
-~~~text الناتج
-.\hello.ps1 : File ...\hello.ps1 cannot be loaded because running scripts is disabled on this system.
-~~~
-
-### الحل: [[Set-ExecutionPolicy -Scope CurrentUser RemoteSigned]]
-
-~~~powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-~~~
-
-- [[Set-ExecutionPolicy]] غيّر الإعداد.
-- [[-Scope CurrentUser]] لليوزر بتاعك بس، فمش محتاج أدمن ومش بتأثر على باقي اليوزرز.
-- [[RemoteSigned]] القيمة اللي شرحناها فوق.
-
-بتتعمل مرة واحدة على الجهاز، ومبتطبعش حاجة لو نجحت. (الأمر ده بيغيّر إعداد الجهاز، فمتجرّبش هنا؛ الكلام من docs مايكروسوفت.) وافتكر إن 5.1 و 7 كل واحد ليه الإعداد بتاعه.
-
----
-
-## ٤. التشغيل: [[.\hello.ps1]]
-
-~~~powershell
-.\hello.ps1
-.\hello.ps1 -Name Sara
+Get-ChildItem out -Recurse -Name
 ~~~
 
 ~~~text الناتج
-Hello, World! It's 09:36
-Hello, Sara! It's 09:36
+assets
+index.html
+assets\app.css
 ~~~
 
-### ليه [[.\]]؟
+[[-Recurse]] جوه الفولدرات كمان، و [[-Name]] الأسامي بس. الملفات جوه [[out]] على طول.
 
-[[.]] يعني «الفولدر اللي أنا فيه»، و [[\]] فاصل المسار. فـ [[.\hello.ps1]] يعني «الملف ده اللي هنا». لو كتبت الاسم لوحده، PowerShell بيدوّر في الأوامر وفي فولدرات الـ PATH بس، مش في الفولدر الحالي:
+### الفرق اللي بيعمله [[\*]]
 
-~~~text الناتج من hello.ps1 من غير .\ (PowerShell 7)
-The term 'hello.ps1' is not recognized as a name of a cmdlet, function, script file, or executable program.
-~~~
-
-ده مقصود: لو حد حط في فولدر ملف اسمه [[ls.ps1]]، ميتشغّلش بدل الأمر الحقيقي من غير ما تاخد بالك.
-
-### [[-Name Sara]]
-
-السكربت فيه parameter اسمه [[Name]] (هنشوفه في الكود)، فبتبعتله قيمة بالظبط زي أي أمر. و [[.\hello.ps1 Omar]] من غير [[-Name]] اشتغلت برضه وطبعت [[Hello, Omar! It's 09:36]]، لأن Name أول parameter.
-
----
-
-## ٥. ملف نازل من النت: [[Unblock-File]]
-
-~~~powershell
-Unblock-File .\downloaded.ps1
-~~~
-
-المتصفح بيحط على أي ملف بينزله علامة مخفية اسمها **Zone.Identifier** (معناها «الملف ده جه من النت»). مع [[RemoteSigned]] الملف ده مش هيشتغل. جربت أحط العلامة دي بإيدي على ملف، فطلع:
-
-~~~text الناتج (نفس الرسالة في 7 و 5.1)
-... downloaded.ps1 is not digitally signed. You cannot run this script on the current system.
-~~~
-
-[[Unblock-File]] بيشيل العلامة، وبعدها اشتغل وطبع [[from net]]. **اقرا الملف قبل ما تعمله Unblock**، العلامة موجودة عشان كده.
-
----
-
-## ٦. من بره PowerShell: [[pwsh -NoProfile -File]]
-
-~~~powershell
-pwsh -NoProfile -File .\hello.ps1 -Name Sara
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[pwsh]] | برنامج PowerShell 7 نفسه (5.1 اسمه [[powershell]]) |
-| [[-NoProfile]] | متحمّلش ملف البروفايل بتاعك، فيبدأ أسرع ويتصرف زي أي جهاز |
-| [[-File .\hello.ps1]] | شغّل الملف ده |
-| [[-Name Sara]] | أي حاجة بعد اسم الملف بتروح للسكربت |
+جربت من غيرها: [[Compress-Archive -Path dist -DestinationPath dist2.zip]] وفكيته في [[out2]]:
 
 ~~~text الناتج
-Hello, Sara! It's 09:36
+dist
+dist\assets
+dist\index.html
+dist\assets\app.css
 ~~~
 
-ده الشكل اللي بتحطه في اختصار على الديسكتوب أو في Task Scheduler. وأي option لـ pwsh نفسه (زي [[-NoProfile]] و [[-NoExit]]) لازم قبل [[-File]].
-
----
-
-## ٧. كود السكربت نفسه (الـ solCode)
-
-~~~powershell
-param([string]$Name = "World")
-$now = Get-Date -Format "HH:mm"
-Write-Output "Hello, $Name! It's $now"
-~~~
-
-### السطر الأول: [[param([string]$Name = "World")]]
-
-- [[param( )]] بيعرّف الـ arguments اللي السكربت بياخدها، ولازم يبقى أول سطر.
-- [[[string]]] نوع القيمة: نص.
-- [[$Name]] اسم المتغير، وهو نفسه اسم الـ parameter: [[-Name]].
-- [[= "World"]] القيمة لو محدش بعت حاجة.
-
-### السطر التاني: [[Get-Date -Format "HH:mm"]]
-
-[[Get-Date]] بيجيب الوقت دلوقتي، و [[-Format]] بيحدد شكله: [[HH]] الساعة بنظام ٢٤، و [[mm]] الدقايق (سمول، لأن [[MM]] كابيتال يعني الشهر). والنتيجة نص زي [[09:36]] بيتحط في [[$now]].
-
-### السطر التالت: [[Write-Output "..."]]
-
-[[Write-Output]] بيطلّع النص. والنص بين double quotes، فـ [[$Name]] و [[$now]] جواه بيتبدّلوا بقيمهم. والـ [[']] في [[It's]] عادية جوه الـ double quotes.
-
----
-
-## الخلاصة
-
-| الخطوة | الأمر | ليه |
-|---|---|---|
-| مرة واحدة | [[Set-ExecutionPolicy -Scope CurrentUser RemoteSigned]] | تسمح بسكربتاتك |
-| كل سكربت | [[code name.ps1]] واحفظ | الامتداد [[.ps1]] بالظبط |
-| التشغيل | [[.\name.ps1 -Param value]] | الـ [[.\]] لازمة |
-| ملف من النت | اقراه وبعدين [[Unblock-File]] | يشيل علامة النت |
-| من بره | [[pwsh -NoProfile -File .\name.ps1]] | للاختصارات و Task Scheduler |`,
-          lines: [
-            R`بيعمل فولدر اسمه scripts جوه فولدرك الشخصي ([[$HOME]] زي [[C:\Users\اسمك]]). [[-ItemType Directory]] بتقول إنه فولدر مش ملف، و [[-Force]] بتخليه ميطلعش error لو الفولدر موجود من قبل، فتقدر تشغّل السطر ده أكتر من مرة بأمان.`,
-            R`بيدخلك الفولدر اللي لسه عاملينه (زي [[cd]]). مهم لأن السطور اللي بعده بتكتب اسم الملف من غير مسار، فلو انت واقف في فولدر تاني [[.\hello.ps1]] مش هيلاقي الملف.`,
-            R`بيفتح [[hello.ps1]] في VS Code، ولو الملف مش موجود بيفتحه فاضي ويتعمل أول ما تحفظ. اكتب فيه كود الحل واحفظ. لو [[code]] طلع «not recognized» يبقى VS Code مش في الـ PATH، واستخدم [[notepad hello.ps1]] بداله.`,
-            R`بيقولك الـ execution policy الفعّالة: القاعدة اللي بتحدد ويندوز يسمح بتشغيل ملفات [[.ps1]] ولا لأ. لو طلعت Restricted، أي سكربت هيترفض برسالة «running scripts is disabled on this system» حتى لو الكود سليم.`,
-            R`بيخلي الـ policy بتاعتك RemoteSigned: السكربتات اللي انت كاتبها على جهازك تشتغل، واللي نازلة من النت لازم تبقى موقّعة. [[-Scope CurrentUser]] بتخلي التغيير ليوزرك بس، فمش محتاج أدمن. خلي بالك إن 5.1 و 7 كل واحد بيحفظ الإعداد ده لوحده، فلو عملته في واحد اعمله في التاني كمان.`,
-            R`بيشغّل السكربت. الـ [[.\]] معناها «الملف ده من الفولدر اللي أنا فيه»، ولازمة لأن PowerShell مش بيدوّر على الأوامر في الفولدر الحالي (عشان محدش يحط ملف بنفس اسم أمر مشهور ويتشغّل بداله). لو كتبت [[hello.ps1]] بس هيقولك «not recognized» والملف قدامك.`,
-            R`نفس التشغيل، بس بيبعت القيمة [[Sara]] للـ parameter اللي اسمه [[$Name]] في [[param()]] أول السكربت، فجوه السكربت [[$Name]] بقت Sara. لو نسيت [[-Name]] القيمة هتبقى فاضية ([[$null]]) إلا لو حاطط قيمة افتراضية.`,
-            R`ملف نزل من النت ويندوز بيعلّم عليه علامة مخفية إنه «جاي من بره»، و RemoteSigned بيرفض يشغّله لأنه مش موقّع. [[Unblock-File]] بيشيل العلامة دي. اعملها بس بعد ما تقرا الكود وتتأكد منه، لأنها بتشيل الحماية الوحيدة اللي كانت قدامه.`,
-            R`بيشغّل السكربت من بره PowerShell (من CMD أو اختصار أو Task Scheduler). [[-File]] بعدها اسم السكربت، وكل اللي بعده بيروح للسكربت كـ arguments، و [[-NoProfile]] بتمنع تحميل البروفايل بتاعك فالسكربت يشتغل في بيئة نضيفة وأسرع. في 5.1 نفس الكلام بس الأمر اسمه [[powershell]] مش [[pwsh]].`
-          ],
-          sol: R`[[hello.ps1]] من غير [[.\]] بيطلع في PowerShell 7: [[hello.ps1: The term 'hello.ps1' is not recognized as a name of a cmdlet, function, script file, or executable program.]]، وفي 5.1 نفس المعنى بكلمة [[operable program]] بدل [[executable program]]. ولو كاتبه بإيدك في نافذة مفتوحة، بيظهر تحته اقتراح: في 7 [[The command "hello.ps1" was not found, but does exist in the current location.]] وتحته الأمر الصح [[.\hello.ps1]]، وفي 5.1 سطر بيبدأ بـ [[Suggestion [3,General]:]] وآخره [[instead type: ".\hello.ps1"]]. (الاقتراح ده مبيظهرش لما الأمر جاي من [[-Command]] أو من سكربت.)
-
-بعدين [[.\hello.ps1]] طبع [[Hello, World! It's 20:31]] (بالساعة بتاعتك)، و [[.\hello.ps1 -Name Sara]] طبع [[Hello, Sara! It's 20:31]]، و [[.\hello.ps1 Omar]] من غير كلمة [[-Name]] اشتغل برضه لأن Name أول parameter. نفس الناتج في PowerShell 7.6 و 5.1، ومن CMD بـ [[pwsh -NoProfile -File .\hello.ps1 -Name Sara]].
-
-لو طلعلك [[cannot be loaded because running scripts is disabled on this system]] يبقى الـ policy لسه Restricted (جربتها بـ [[powershell -ExecutionPolicy Restricted]])، ولو [[is not digitally signed. You cannot run this script on the current system]] يبقى الملف متعلّم إنه من النت والـ policy بتاعتك RemoteSigned: علّمت ملف بإيدي بنفس العلامة اللي المتصفح بيحطها (stream اسمه Zone.Identifier) فطلع الـ error ده في 7 و 5.1، وبعد [[Unblock-File]] اشتغل. و Run with PowerShell على ويندوز 11 أمره في الـ registry [[powershell.exe -file]]، يعني 5.1 ونفس الـ policy، وبيقفل النافذة أول ما السكربت يخلص فمش هتلحق تقرا.`,
-          solCode: R`# hello.ps1
-param([string]$Name = "World")
-$now = Get-Date -Format "HH:mm"
-Write-Output "Hello, $Name! It's $now"`
-        },
-        {
-          cmd: "المتغيرات والأنواع",
-          title: "خزّن قيمة واعرف نوعها",
-          desc: R`المتغير بيبدأ بـ [[$]] وبتحط فيه قيمة بـ [[=]]، ومش محتاج تقول نوعه: PowerShell بيعرف من القيمة. [["Ali"]] نص، و [[5]] رقم، و [[$true]] و [[$false]] (بالدولار) قيم صح وغلط، و [[$null]] «مفيش قيمة». و [[@("web", "api", "db")]] array، و [[@{ port = 3000; env = "dev" }]] hashtable (مفاتيح وقيم، و [[;]] بينهم). والشرح الكامل للتلاتة الأخيرة في درس «array و hashtable».
-
-جوه double quotes [[$name]] بيتفك لقيمته، لكن أي حاجة بعد اسم المتغير ([[.Count]] أو [[[0]]]) لازم تتحط جوه [[$( )]]: [["items: $($list.Count)"]]. و single quotes مش بتفك حاجة خالص (درس النصوص).
-
-[[$config.port]] قيمة من الـ hashtable بالنقطة، و [[$list[0]]] أول عنصر في الـ array (العد من صفر). و [[.GetType().Name]] بيقولك النوع (Int32 يعني رقم صحيح، String نص). وتقدر تحوّل بنفسك بكتابة النوع بين أقواس مربعة قبل القيمة: [[[int]"42"]].`,
-          example: R`$name = "Ali"
-$count = 5
-$isAdmin = $false
-$list = @("web", "api", "db")
-$config = @{ port = 3000; env = "dev" }
-
-"Name: $name, items: $($list.Count)"
-$config.port
-$list[0]
-$count.GetType().Name`,
-          try: "اطبع [[$list.Count]] جوه نص من غير [[$( )]] وشوف الفرق.",
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اطبع نوع كل قيمة: [[foreach ($v in 42, "42", 3.5, $true, @(1), @{}, (Get-Date)) { $v.GetType().Name }]].`, done: R`بالترتيب: [[Int32]] و [[String]] و [[Double]] و [[Boolean]] و [[Object[]]] و [[Hashtable]] و [[DateTime]]، نفس الناتج في 7.6 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عندك [[$s = 'port=3000']]. طلّع البورت بـ [[($s -split '=')[1] ]] وزوّد عليه 1 مرة من غير تحويل ومرة بـ [[[int]]] قبله.`, done: R`من غير تحويل بيطلع [[30001]] (لزق نصوص، لأن الشمال نص)، ومع [[[int]]] بيطلع [[3001]].` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** جرّب المتغير اللي ليه نوع: [[[int]$n = 5]]، وبعدين [[$n = "12"]] و [[$n.GetType().Name]]، وبعدين [[$n = "abc"]]. وبعدين اطبع [[[int]2.5]] و [[[int]3.5]] و [[[int]2.6]].`, done: R`[[$n = "12"]] بيعدّي والنوع لسه [[Int32]]، و [[$n = "abc"]] بيطلع [[Cannot convert value "abc" to type "System.Int32"]] و [[$n]] بيفضل 12. والتقريب: [[[int]2.5]] بيطلع 2 و [[[int]3.5]] بيطلع 4 و [[[int]2.6]] بيطلع 3، يعني النص بيروح لأقرب رقم زوجي (banker's rounding) مش دايمًا لفوق. اتجرّب في 7.6 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** عندك قيمة جاية من اليوزر كنص ([[$in = '25']] مرة و [[$in = 'abc']] مرة). اكتب سطر بيحوّلها رقم ويزوّد ١، ولو مش رقم يطبع [[not a number]] من غير ولا error أحمر.`, done: R`الحل بـ [[-as]]: [[$n = $in -as [int]; if ($null -eq $n) { 'not a number' } else { $n + 1 }]] بيطبع [[26]] للأولى و [[not a number]] للتانية، لأن [[-as]] بيرجّع [[$null]] بدل ما يرمي error زي [[[int]'abc']]. في 7 و 5.1.` },
-            { lvl: 'سريع', t: R`**ابني:** عدّاد أيام لحد آخر السنة بالأنواع: [[([datetime]'2026-12-31' - (Get-Date).Date).Days]]. واعرف نوع ناتج الطرح بـ [[.GetType().Name]].`, done: R`بيطبع عدد أيام صحيح (قارنه بالتقويم)، ونوع الطرح [[TimeSpan]]، ومنه تقدر تاخد [[.TotalHours]] كمان. وبيشتغل نفس الشكل في 7 و 5.1.` },
-          ],
-          flag: "script",
-          deep: {
-            why: "PowerShell بيتعامل مع أنواع بيانات متعددة، وفهمهم بيوفّر عليك errors كتيرة في السكربتات.",
-            how: R`[[$num = 5]] integer. [[$str = "text"]] string. [[$bool = $true]] أو [[$false]]. [[$null]] فاضي.
-
-فيه مجموعة special variables: [[$null]] فاضي، [[$true]] و[[$false]] boolean، [[$_]] pipeline variable.
-
-للأنواع المركبة: [[$arr = @(1, 2, 3)]] array. [[$dict = @{name="Ali"; age=25}]] hashtable. وبتوصلهم بنفس الطريقة.
-
-التحويل: [[[int]"5"]] نص لرقم. [[[string]42]] رقم لنص. [[[DateTime]"2024-01-01"]] نص لتاريخ. لو التحويل فشل بيطلع error، لو عايز تتجنب: [[$r = $null; [int]::TryParse("text", [ref]$r)]].`,
-            when: "كل سكربت يتعامل مع أنواع مختلفة.",
-            mistakes: "الخلط بين [[0]] و[[$false]] و[[$null]]: الـ if بيعتبرهم كلهم false، بس في المقارنة مش نفسهم: [[$null -eq 0]] بترجع False. وحط [[$null]] على الشمال دايمًا: [[$null -eq $x]]."
-          },
-          teach: R`## الفكرة: علبة ليها اسم، وجواها قيمة
-
-المتغير اسم بتحط فيه قيمة عشان تستخدمها بعدين. المثال بيعمل ٥ متغيرات من ٥ أنواع، وبعدين يقرا منهم بـ ٤ طرق. اتجرّب كله كملف [[.ps1]] في PowerShell 7.6 و 5.1 وطلع نفس الناتج.
-
----
-
-## ١. خمس متغيرات بخمس أنواع
-
-~~~powershell
-$name = "Ali"
-$count = 5
-$isAdmin = $false
-$list = @("web", "api", "db")
-$config = @{ port = 3000; env = "dev" }
-~~~
-
-كل سطر شكله واحد: [[$]] وبعدها اسم، وبعدين [[=]] يعني «حط فيه»، وبعدين القيمة. الأسطر دي مبتطبعش حاجة، لأن القيمة راحت للمتغير.
-
-ومش بتقول النوع: PowerShell بيعرفه من شكل القيمة. و [[.GetType().Name]] بيقولك هو شافه إيه:
-
-| السطر | القيمة | النوع اللي طلع |
-|---|---|---|
-| [[$name]] | [["Ali"]] بين علامات تنصيص | [[String]] نص |
-| [[$count]] | [[5]] رقم من غير علامة عشرية | [[Int32]] رقم صحيح |
-| [[$isAdmin]] | [[$false]] | [[Boolean]] صح أو غلط |
-| [[$list]] | [[@( ... )]] | [[Object[]]] array |
-| [[$config]] | [[@{ ... }]] | [[Hashtable]] |
-
-### [[$false]] ليه بالدولار؟
-
-لأن [[false]] من غير دولار PowerShell هيفتكرها اسم أمر. [[$true]] و [[$false]] و [[$null]] متغيرات جاهزة، فبتبدأ بدولار زي أي متغير.
-
-### [[@("web", "api", "db")]]
-
-[[@( )]] معناها «array»: لستة عناصر بترتيب، والفاصلة بين كل عنصر والتاني.
-
-### [[@{ port = 3000; env = "dev" }]]
-
-[[@{ }]] معناها hashtable: كل عنصر **مفتاح = قيمة**، و [[;]] بتفصل بينهم لو على سطر واحد. يعني [[port]] قيمته 3000، و [[env]] قيمته dev.
-
----
-
-## ٢. القراءة: نص فيه متغيرات
-
-~~~powershell
-"Name: $name, items: $($list.Count)"
-~~~
-
-~~~text الناتج
-Name: Ali, items: 3
-~~~
-
-النص لوحده في سطر بيتطبع، مش محتاج echo. وجوه الـ double quotes:
-
-- [[$name]] اتبدّل بقيمته [[Ali]].
-- [[$($list.Count)]]: [[.Count]] عدد العناصر، بس عشان النص يفهم إنها جزء من المتغير لازم تتحط في [[$( )]]، ومعناها «نفّذ اللي جوه وحط الناتج هنا».
-
-ومن غير [[$( )]] (ده الـ try):
-
-~~~text الناتج من "items: $list.Count"
-items: web api db.Count
-~~~
-
-النص فكّ [[$list]] بس (العناصر بمسافات بينها) وساب [[.Count]] كلام عادي.
-
----
-
-## ٣. قيمة من الـ hashtable: [[$config.port]]
-
-~~~powershell
-$config.port
-~~~
-
-~~~text الناتج
-3000
-~~~
-
-النقطة بعد الـ hashtable معناها «هات قيمة المفتاح ده». ونفس الحكاية بالأقواس: [[$config["env"]]] طلعت [[dev]].
-
----
-
-## ٤. عنصر من الـ array: [[$list[0]]]
-
-~~~powershell
-$list[0]
-~~~
-
-~~~text الناتج
-web
-~~~
-
-الرقم بين [[[ ]]] اسمه index، والعد بيبدأ من **صفر**: [[0]] الأول، و [[1]] التاني، و [[2]] التالت. ولو طلبت [[$list[3]]] (مش موجود) مبيطلعش error، بيرجع [[$null]] بهدوء.
-
----
-
-## ٥. النوع: [[$count.GetType().Name]]
-
-~~~powershell
-$count.GetType().Name
-~~~
-
-~~~text الناتج
-Int32
-~~~
-
-- [[.GetType()]] method (فعل) موجودة على أي قيمة، بترجع وصف كامل للنوع. والأقواس [[()]] بعد اسم الـ method لازمة عشان تتنفذ.
-- [[.Name]] من الوصف ده خد الاسم بس.
-
-[[Int32]] يعني رقم صحيح بياخد 32 bit (من حوالي سالب ٢ مليار لموجب ٢ مليار). ولو كتبت [[3.5]] النوع بيبقى [[Double]] (رقم بكسور).
-
----
-
-## ٦. التحويل بإيدك: [[[int]"42"]]
-
-النوع بين أقواس مربعة قبل القيمة معناه «حوّلها للنوع ده». والفرق باين في الجمع:
-
-~~~text الناتج
-[int]"42" + 1    →  43     (رقم + رقم)
-"42" + 1         →  421    (نص + حاجة = لزق)
-~~~
-
-وده مهم لأن أي قيمة جاية من ملف أو من [[Read-Host]] بتيجي نص.
-
----
-
-## الخلاصة
-
-| عايز | اكتب |
-|---|---|
-| متغير | [[$x = قيمة]] |
-| صح وغلط وفاضي | [[$true]] و [[$false]] و [[$null]] (بالدولار) |
-| لستة | [[@("a", "b")]] وتقرا [[$x[0]]] |
-| مفتاح وقيمة | [[@{ k = 1; j = 2 }]] وتقرا [[$x.k]] |
-| خاصية جوه نص | [[$( )]]: [["$($x.Count)"]] |
-| النوع | [[$x.GetType().Name]] |
-| تحويل | [[[int]"42"]] |`,
-          lines: [
-            R`بيحط النص [[Ali]] في متغير اسمه [[$name]]. كل متغير في PowerShell بيبدأ بـ [[$]]، ومش محتاج تعلن نوعه: PowerShell بيعرف إنه string من الـ quotes.`,
-            R`رقم صحيح من غير quotes، فـ PowerShell بيخزّنه كـ Int32 وتقدر تجمع عليه. لو كتبته [["5"]] بين quotes هيبقى نص، و [["5" + 1]] هيطلع [[51]] مش 6.`,
-            R`قيمة boolean (صح أو غلط). في PowerShell بتتكتب [[$false]] و [[$true]] بالدولار لأنهم متغيرات جاهزة؛ لو كتبت [[false]] من غير دولار PowerShell هيعاملها كاسم أمر يدوّر عليه ويشغّله، مش كقيمة.`,
-            R`array فيها ٣ نصوص: [[@( )]] وجواها العناصر بفاصلة. الـ [[@( )]] بتضمن إن الناتج array حتى لو فيها عنصر واحد بس، وده مهم لما تيجي تعد بـ [[.Count]] أو تلف عليها.`,
-            R`hashtable: كل عنصر مفتاح وقيمة ([[port = 3000]])، جوه [[@{ }]]، والعناصر بينها [[;]] لو على نفس السطر (أو سطر جديد بدلها). بتستخدمها لما عايز تجيب قيمة باسمها مش برقم مكانها.`,
-            R`نص بين double quotes فالمتغيرات جواه بتتبدّل بقيمتها. [[$name]] لوحده بيتفك عادي، لكن [[$list.Count]] من غير [[$( )]] هيطلع «web api db.Count» لأنه بيفك [[$list]] بس ويسيب [[.Count]] كلام. الـ [[$( )]] بتنفّذ اللي جواها كله وتحط الناتج.`,
-            R`بيقرا قيمة المفتاح [[port]] من الـ hashtable بالنقطة، فيطبع 3000. ولو المفتاح مش موجود مش بيطلع error، بيرجّع [[$null]] بهدوء، فغلطة في اسم المفتاح ممكن تعدي من غير ما تاخد بالك.`,
-            R`أول عنصر في الـ array، لأن العد بيبدأ من صفر: [[$list[0]]] هي web و [[$list[2]]] هي db. لو طلبت رقم بره الحدود ([[$list[5]]]) بيرجّع [[$null]] من غير error.`,
-            R`بيسأل المتغير عن نوعه: [[GetType()]] بترجّع النوع و [[.Name]] اسمه المختصر، فيطبع Int32. مفيد لما حاجة تتصرف غريب، زي رقم جاي من ملف وطلع String فالمقارنة بقت مقارنة نصوص.`
-          ],
-          sol: R`[["items: $list.Count"]] طبعت [[items: web api db.Count]]: الـ double quotes فكّت [[$list]] بس (العناصر بمسافات) وسابت [[.Count]] نص عادي. أما [[items: $($list.Count)]] فطبعت [[items: 3]]. وبـ single quotes [['items: $($list.Count)']] طبعت الكلام زي ما هو من غير أي فك.
-
-القاعدة: أي حاجة بعد اسم المتغير (نقطة، أقواس، index) لازم تبقى جوه [[$( )]] في النص. ونفس الحكاية [["$config.port"]] هتطبع حاجة زي [[System.Collections.Hashtable.port]] بدل 3000.`,
-          solCode: R`$list = @("web", "api", "db")
-"items: $list.Count"
-"items: $($list.Count)"
-'items: $($list.Count)'`
-        },
-        {
-          cmd: "النصوص (strings)",
-          title: "اشتغل على النصوص: دمج وتنسيق وتقطيع",
-          desc: R`نص بين double quotes [["..."]] بيتفك: أي [[$name]] جواه بتتبدّل بقيمتها. ونص بين single quotes [['...']] بيتكتب زي ما هو حرف حرف من غير أي تبديل، ودي اللي تستخدمها مع الـ regex والمسارات اللي فيها [[$]]. ولو جوه الـ double quotes عايز حاجة أكتر من اسم متغير (خاصية زي [[.Count]]، أو index زي [[[0]]]، أو أمر)، حطها في [[$( )]].
-
-[[-f]] اسمه format operator: الشمال نص فيه أماكن مترقمة [[{0}]] و [[{1}]]، واليمين القيم بالترتيب. وتقدر تحدد الشكل: [[{1:N1}]] رقم برقم واحد بعد العلامة، و [[{0:D3}]] رقم ٣ خانات بأصفار (007). والـ backtick هو حرف الـ escape في PowerShell (مش [[\]] زي bash): [[$__btn]] سطر جديد، و [[$__btt]] tab. و [[@" ... "@]] اسمه here-string: نص على كذا سطر، بيتفك زي الـ double quotes، والـ [["@]] اللي بيقفله لازم يبقى في أول سطره لوحده.
-
-للتعديل: [[-replace 'regex', 'بدل']] يبدّل (بـ regex، فالنقطة لازم [[\.]])، و [[-split ',']] يقطّع النص لـ array عند كل فاصلة، و [[-join ' | ']] العكس: يلزق array لنص واحد. وكل نص عنده methods: [[.Trim()]] تشيل المسافات من الطرفين، و [[.Substring(0, 5)]] ٥ حروف من أول حرف (العد من صفر)، و [[.ToUpper()]] و [[.EndsWith(".gz")]] وغيرهم، وتعرفهم كلهم بـ [["x" | Get-Member]].`,
-          example: R`$name = "Sara"
-$files = @("a.txt", "b.txt")
-"Hello $name"
-'Hello $name'
-"Count: $($files.Count), first: $($files[0])"
-"Total: {0} files, {1:N1} MB" -f 12, 3.14159
-"Path:$__btt$HOME$__btnDone"
-$msg = @"
-User: $name
-Date: $(Get-Date -Format yyyy-MM-dd)
-"@
-$msg
-"report_2026.txt" -replace '\.txt$', '.md'
-"a,b,,c" -split ','
-"web", "api", "db" -join ' | '
-"  hello  ".Trim()
-"PowerShell".Substring(0, 5)
-"PowerShell".ToUpper()
-"file.tar.gz".EndsWith(".gz")`,
-          try: R`اعمل [[$v = "v2.15.0"]] وطلّع منه رقم الـ minor (15) مرة بـ [[-split]] ومرة بـ [[-replace]]. وبعدين اطبع [["{0:D3}" -f 7]].`,
-          practice: [
-            { lvl: 'سريع', t: R`**أشكال:** اطبع سطر جدول بأعمدة ثابتة: [["[{0,-12}{1,8:N1} MB]" -f 'node_modules', 123.456]].`, done: R`الناتج [[[node_modules   123.5 MB]]]: الاسم واخد ١٢ خانة ومحاذي شمال ([[-12]] بالسالب)، والرقم ٨ خانات محاذي يمين برقم واحد بعد العلامة. والأقواس المربعة بتوريك فين المسافات.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** قطّع سطر لوج: [[$p = '2026-10-29 14:03:11 ERROR db timeout' -split ' ', 4]]، واطبع [[$p.Count]] و [[$p[2] ]] و [[$p[3] ]]. وبعدين نفس الحاجة من غير [[, 4]].`, done: R`مع الـ 4: [[$p.Count]] بيطلع 4، و [[$p[2] ]] بيطلع ERROR، و [[$p[3] ]] بيطلع [[db timeout]] كاملة بالمسافة اللي جواها، لأن الرقم معناه «٤ حتت بالكتير». ومن غيره العدد 5 والرسالة اتقسمت.` },
-            { lvl: 'تحدي', t: R`**مسألة:** زوّد الـ minor في [[v2.15.0]] وخليه [[v2.16.0]] (والـ patch يرجع صفر). وجرّب كمان [[-replace]] بـ [[$1]] مرة والنص التاني بين single quotes ومرة بين double quotes.`, done: R`الناتج [[v2.16.0]]. و [['v2.15.0' -replace '^v(\d+)\.(\d+)\.(\d+)$', 'v$1.$2']] بيطلع [[v2.15]]، بينما نفس السطر والتاني بين double quotes ([["v$1.$2"]]) بيطلع [[v.]]، لأن PowerShell فك [[$1]] كمتغير فاضي قبل ما [[-replace]] يشوفه. اتجرّب في 7.6 و 5.1.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$total = 1234.5; "Total: $total.ToString('N2')"]]. شغّله، واعرف ليه طبع كده، وصلّحه بطريقتين.`, done: R`طبع [[Total: 1234.5.ToString('N2')]]: جوه النص [[$total]] بس اللي اتبدّل والباقي كلام عادي. والتصليح [["Total: $($total.ToString('N2'))"]] أو [["Total: {0:N2}" -f $total]]، والاتنين بيطبعوا [[Total: 1,234.50]] (الفواصل حسب لغة الجهاز؛ عندنا en-US).` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** السكربت ده مبيطبعش ولا سطر، حتى [[start]]. ليه؟ وصلّحه من غير ما تغيّر شكل الناتج، وبعدين قول ليه السطر الأخير (لو شلت الغلطة الأولى بس) هيطبع جزء فاضي من غير خطأ.
-
-~~~powershell progress.ps1
-"start"
-$files = 'a.txt', 'b.txt'
-$i = 1
-foreach ($n in $files) { "file $i: $n"; $i++ }
-"owner $env:USERNAME, user $n:last"
-~~~`, done: R`السكربت بيطبع [[start]] و [[file 1: a.txt]] و [[file 2: b.txt]] والسطر الأخير فيه اسم الملف الأخير بعد [[user]]، في 7 و 5.1.`, sol: R`~~~powershell progress.ps1
-"start"
-$files = 'a.txt', 'b.txt'
-$i = 1
-foreach ($n in $files) { "file $__{i}: $n"; $i++ }
-"owner $env:USERNAME, user $__{n}:last"
-~~~
-
-~~~text الناتج (7.6 و 5.1، الاسم بعد owner اسم اليوزر عندك)
-start
-file 1: a.txt
-file 2: b.txt
-owner lab, user b.txt:last
-~~~
-
-**ليه مكانش بيطبع حاجة:** [["file $i: $n"]] فيها [[$i:]] ووراها مسافة، فالـ parser شافها متغير من مكان اسمه [[i]] من غير اسم، ووقف الملف كله بـ [[Variable reference is not valid. ':' was not followed by a valid variable name character.]] قبل ما ينفّذ أي سطر.
-
-**والسطر الأخير:** [[$n:last]] شكلها صح (بعد النقطتين حروف)، فبتتقري «متغير [[last]] في مكان [[n]]»، ومفيش حاجة كده، فبتطلع فاضية من غير خطأ: [[user ]]. و [[$env:USERNAME]] صح لأن [[env]] مكان حقيقي، والـ [[,]] بعده مش جزء من الاسم.
-
-الغلطة الشائعة: تصلّح أول سطر بس لأن الخطأ بيشاور عليه، وتسيب [[$n:last]] لأنها مبتطلّعش خطأ.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** قبل ما تشغّل، اكتب عدد الحتت لكل سطر: [[('a,b,,c' -split ',').Count]] و [[('a b  c' -split '\s+').Count]] و [[('a.b' -split '.').Count]] و [[('a.b' -split '\.').Count]].`, done: R`[[4]] (الحتة الفاضية بتتعد) و [[3]] و [[4]] و [[2]]. التالت هو الفخ: [[-split]] بياخد regex و [[.]] معناها «أي حرف» فكل حرف بقى فاصل والناتج ٤ نصوص فاضية. نفس الأرقام في 7 و 5.1.` },
-          ],
-          flag: "script",
-          deep: {
-            why: "أغلب شغل السكربتات نصوص: أسامي ملفات تبنيها، ورسايل تطبعها، وسطور لوج تقطّعها، وأرقام نسخ تقارنها. ولو مفهمتش الفرق بين نوعين علامات التنصيص هتلاقي [[$name]] متطبعة حرفيًا، أو مسار فيه [[$]] اتبوظ.",
-            how: R`الفك (interpolation) جوه [["..."]] بياخد اسم المتغير بس: [["$file.Name"]] بيطبع قيمة [[$file]] كلها وبعدها [[.Name]] كنص. الصح [["$($file.Name)"]]. ولو بعد الاسم حرف ممكن يتلزق فيه زي [["$name_log"]] (هيدوّر على متغير اسمه name_log)، اكتبه [["$($name)_log"]].
-
-الـ escape بالـ backtick جوه [["..."]] بس: [[$__btn]] سطر، و [[$__btt]] tab، و [[$__bt$]] دولار حرفي، و [[$__bt"]] علامة تنصيص. وجوه [['...']] مفيش escape خالص، وعشان تكتب [[']] جواها اكتبها مرتين: [['it''s']].
-
-[[-f]] بيستخدم إعدادات اللغة بتاعة الجهاز: على ويندوز إنجليزي [[{0:N1}]] لـ 3.14159 بتطلع 3.1، وعلى جهاز لغته عربي ممكن تطلع بعلامة عشرية عربي (جربتها بلغة ar-EG: PowerShell 7 طلّع [[3٫1]] بالفاصلة العربي، و 5.1 طلّع [[3.1]]، لأن كل نسخة بتجيب إعدادات اللغة من مكان مختلف). لو النص ده رايح ملف أو API، استخدم [[.ToString("F1", [cultureinfo]::InvariantCulture)]].
-
-[[-replace]] و [[-split]] بياخدوا regex. فـ [[-split '.']] هيقطّع عند كل حرف (النقطة يعني أي حرف) ويرجع فاضي. الصح [[-split '\.']]، أو [[.Split('.')]] (الـ method بتاخد نص عادي مش regex). وفي [[-replace]] تقدر ترجّع جزء من اللي لقيته: [['v2.15.0' -replace '^v(\d+)\.(\d+).*', '$2']] بيرجع 15، و [['$2']] لازم بين single quotes عشان PowerShell ميفكهاش كمتغير.
-
-و [[-join]] من غير حاجة على الشمال ([[-join $list]]) بيلزقهم من غير فاصل. و [[-split]] على سطور ملف: [[(Get-Content f.txt -Raw) -split "$__btr?$__btn"]].`,
-            when: "أسامي ملفات بالتاريخ، رسايل للمستخدم، تقطيع CSV بسيط أو سطور لوج، تجهيز JSON صغير، ومقارنة أرقام نسخ.",
-            mistakes: R`[["$obj.Property"]] من غير [[$( )]] فيطبع [[System.Collections.Hashtable.port]] أو اسم النوع. و [[\n]] زي bash بدل [[$__btn]] فيتطبع حرفيًا. و [[-split '.']] أو [[-replace '.', '']] ناسي إنها regex. وكلام بعد [[@"]] على نفس السطر ([[No characters are allowed after a here-string header]])، أو مسافة قبل [["@]] اللي بيقفل ([[White space is not allowed before the string terminator]]): الاتنين ParserError. وخلي بالك إن الـ backtick جوه مسار بين double quotes بيبوّظه: [["C:$__btnew"]] بقت C: وسطر جديد و ew. وكمان [["frame $f:"]] (نقطتين بعد الاسم): الـ [[:]] بتتقري scope زي [[$env:]]، فالسكربت كله مبيتحللش ([[Variable reference is not valid]])، ولو بعدها حروف ([["$user:home"]]) القيمة بتطلع فاضية في صمت. الحل [["$__{f}:"]].`
-          },
-          teach: R`## الفكرة: ٣ أسئلة عن أي نص
-
-المثال طويل بس كله تلات أسئلة: النص بيتفك ولا لأ (نوع علامات التنصيص)؟ إزاي أبني نص من قيم (الدمج والتنسيق)؟ وإزاي أعدّل نص موجود (الـ operators والـ methods)؟ كل الناتج تحت من تشغيل المثال كملف في PowerShell 7.6 و 5.1 بلغة إنجليزي، ونفس الناتج في الاتنين.
-
----
-
-## ١. نوعين علامات تنصيص
-
-~~~powershell
-$name = "Sara"
-$files = @("a.txt", "b.txt")
-"Hello $name"
-'Hello $name'
-~~~
-
-~~~text الناتج
-Hello Sara
-Hello $name
-~~~
-
-| الشكل | اسمه | بيعمل إيه |
-|---|---|---|
-| [["..."]] | double quotes | بيدوّر على [[$اسم]] ويبدّلها بالقيمة (اسمها interpolation) |
-| [['...']] | single quotes | بيكتب كل حرف زي ما هو، حتى [[$]] |
-
-القاعدة: لو النص فيه متغيرات استخدم [["..."]]، ولو فيه [[$]] حقيقي (regex أو باسورد) استخدم [['...']].
-
----
-
-## ٢. أكتر من اسم متغير: [[$( )]]
-
-~~~powershell
-"Count: $($files.Count), first: $($files[0])"
-~~~
-
-~~~text الناتج
-Count: 2, first: a.txt
-~~~
-
-جوه [["..."]] الفك بياخد **اسم المتغير بس**. أي حاجة بعده زي [[.Count]] أو [[[0]]] لازم تتحط في [[$( )]]، ومعناها «نفّذ الكود ده وحط ناتجه هنا». فـ [[$($files.Count)]] بقت 2، و [[$($files[0])]] أول عنصر a.txt.
-
-### فخ: نقطتين بعد اسم المتغير [["frame $f:"]]
-
-سكربت بيطبع تقدّم الشغل: [["frame $f: ok"]]. شغّلته فمطبعش **ولا سطر**، حتى السطر الأول اللي قبله:
-
-~~~powershell scope1.ps1
-"start"
-$f = 3
-"frame $f: ok"
-~~~
-
-~~~text الناتج (PowerShell 7.6)
-ParserError: ...\scope1.ps1:3
-Line |
-   3 |  "frame $f: ok"
-     |         ~~~
-     | Variable reference is not valid. ':' was not followed by a valid variable name character. Consider using $__{} to
-     | delimit the name.
-~~~
-
-ليه؟ في PowerShell الـ [[:]] جوه اسم متغير معناها «من أنهي مكان»: [[$env:PATH]] (متغير بيئة)، و [[$script:count]] (scope السكربت)، و [[$function:prompt]]. فـ [[$f:]] اتقرت «متغير من مكان اسمه [[f]]» وبعدها مسافة مش اسم. ودي غلطة **parsing**: PowerShell بيقرا الملف كله الأول، ولو فيه غلطة زي دي مبيشغّلش ولا سطر، عشان كده [["start"]] مطبعتش. وفي 5.1 نفس الرسالة ومعاها [[InvalidVariableReferenceWithDrive]].
-
-والأخطر لما بعد النقطتين حروف: مفيش خطأ خالص، والقيمة بتختفي في صمت:
-
-~~~powershell
-$f = 3; $user = "mona"
-"frame $f:done"
-"user $user:home"
-"user $__{user}:home"
-~~~
-
-~~~text الناتج (7.6 و 5.1)
-frame
-user
-user mona:home
-~~~
-
-[[$user:home]] اتقرت متغير اسمه [[home]] في مكان اسمه [[user]]، ومفيش حاجة كده، فطلعت فاضية من غير أي تحذير.
-
-**الحل:** حط الاسم بين [[$__{ }]]: [["frame $__{f}: ok"]]. أو [["$($f):"]]، أو [["frame {0}: ok" -f $f]]. والأولانيين لازمين برضه لما بعد الاسم حرف أو [[_]] ([["$__{name}_log"]]).
-
-| تكتب | النتيجة |
-|---|---|
-| [["frame $f: ok"]] | السكربت كله مبيشتغلش: [[Variable reference is not valid]] |
-| [["user $user:home"]] | [[user ]]: فاضي من غير خطأ |
-| [["frame $__{f}: ok"]] | [[frame 3: ok]]: الأقواس بتقول الاسم خلص فين |
-| [["frame $($f): ok"]] | [[frame 3: ok]]: [[$( )]] بينفّذ وبيحط الناتج |
-| [["frame {0}: ok" -f $f]] | [[frame 3: ok]]: القيمة بتتحط في الخانة [[{0}]] |
-
----
-
-## ٣. التنسيق: [[-f]]
-
-~~~powershell
-"Total: {0} files, {1:N1} MB" -f 12, 3.14159
-~~~
-
-~~~text الناتج
-Total: 12 files, 3.1 MB
-~~~
-
-نفكّه:
-
-| الحتة | معناها |
-|---|---|
-| [[{0}]] | مكان القيمة رقم 0 (أول قيمة بعد [[-f]]): 12 |
-| [[{1:N1}]] | القيمة رقم 1 (3.14159)، بشكل [[N1]] |
-| [[N1]] | N يعني number، و 1 يعني رقم واحد بعد العلامة العشرية، ومعاه فاصلة الآلاف |
-| [[-f 12, 3.14159]] | القيم اللي هتتحط في الأماكن بالترتيب: الأولى (12) في [[{0}]] والتانية (3.14159) في [[{1}]]، وبينهم فاصلة |
-
-ليه 3.1 مش 3.14159؟ لأن [[N1]] قرّب لرقم عشري واحد. وجربت [["{0:N1}" -f 1234.5678]] فطلعت [[1,234.6]]، يعني الفاصلة بين الآلاف بتتحط لوحدها. وفي الـ solCode [["{0:D3}" -f 7]] طلعت [[007]]: [[D3]] يعني رقم صحيح (Decimal) في ٣ خانات على الأقل، والناقص أصفار.
-
----
-
-## ٤. الـ backtick: حرف الـ escape
-
-~~~powershell
-"Path:$__btt$HOME$__btnDone"
-~~~
-
-~~~text الناتج
-Path:	C:\Users\ali
-Done
-~~~
-
-الـ backtick (الحرف اللي على زرار ~ في الكيبورد) هو حرف الـ escape في PowerShell، يعني «الحرف اللي بعدي معناه مختلف»:
-
-| تكتب | يطلع |
-|---|---|
-| backtick وبعده t | tab (المسافة الكبيرة بعد Path:) |
-| backtick وبعده n | سطر جديد (Done نزلت تحت) |
-
-وده شغال جوه [["..."]] بس. وخلي بالك: في bash الـ escape هو [[\]]، لكن في PowerShell [[\]] حرف عادي (فاصل مسارات ويندوز).
-
----
-
-## ٥. نص على كذا سطر: here-string
-
-~~~powershell
-$msg = @"
-User: $name
-Date: $(Get-Date -Format yyyy-MM-dd)
-"@
-$msg
-~~~
-
-~~~text الناتج
-User: Sara
-Date: 2026-10-06
-~~~
-
-- [[@"]] في **آخر** السطر بيفتح النص، ومينفعش يبقى بعده أي حاجة على نفس السطر.
-- السطور اللي بعده بتتفك زي الـ double quotes: [[$name]] بقت Sara، و [[$(Get-Date -Format yyyy-MM-dd)]] اتنفذ وبقى تاريخ النهارده ([[yyyy]] السنة و [[MM]] الشهر و [[dd]] اليوم).
-- [["@]] لازم يبقى في **أول** سطره لوحده، من غير ولا مسافة قبله.
-
-ولو عايز here-string مبيتفكش، استخدم [[@']] و [['@]].
-
----
-
-## ٦. التبديل: [[-replace]]
-
-~~~powershell
-"report_2026.txt" -replace '\.txt$', '.md'
-~~~
-
-~~~text الناتج
-report_2026.md
-~~~
-
-[[-replace]] بياخد حاجتين: اللي تدوّر عليه (regex)، واللي تحطه مكانه. والـ regex هنا:
-
-| الحتة | معناها |
-|---|---|
-| [[\.]] | نقطة حقيقية. النقطة لوحدها في regex معناها «أي حرف»، فالـ [[\]] بتلغي المعنى ده |
-| [[txt]] | الحروف دي بالظبط ورا بعض، ومن غير ما يفرّق كابيتال وسمول (فـ [[.TXT]] كمان بتتبدّل) |
-| [[$]] | آخر النص: يعني الـ .txt لازم تبقى آخر حاجة في الاسم، مش في النص |
-
-يعني «.txt في الآخر بالظبط». وعشان كده [["report.txt.bak" -replace '\.txt$', '.md']] رجعت زي ما هي: الـ .txt مش في الآخر. والـ regex بين single quotes عشان [[$]] متتفكش كمتغير.
-
----
-
-## ٧. التقطيع والدمج: [[-split]] و [[-join]]
-
-~~~powershell
-"a,b,,c" -split ','
-"web", "api", "db" -join ' | '
-~~~
-
-~~~text الناتج
-a
-b
-
-c
-web | api | db
-~~~
-
-- [[-split ',']] بيقطّع النص عند كل فاصلة ويرجّع array. الناتج **٤** عناصر (جربت [[.Count]] فطلع 4): a و b وعنصر فاضي (بين الفاصلتين) و c، والفاضي ظهر سطر فاضي.
-- [[-join ' | ']] العكس: بياخد array (الـ ٣ نصوص اللي على الشمال) ويلزقهم بالفاصل ده.
-
-و [[-split]] بياخد regex زي [[-replace]]. فـ [[-split '.']] (من غير [[\]]) بيقطّع عند كل حرف: جربتها على [["v2.15.0"]] فرجعت ٨ عناصر فاضيين.
-
----
-
-## ٨. الـ methods: أفعال جاهزة على أي نص
-
-~~~powershell
-"  hello  ".Trim()
-"PowerShell".Substring(0, 5)
-"PowerShell".ToUpper()
-"file.tar.gz".EndsWith(".gz")
-~~~
-
-~~~text الناتج
-hello
-Power
-POWERSHELL
-True
-~~~
-
-النقطة بعد النص وبعدها اسم وأقواس معناها «نفّذ الفعل ده على النص»:
-
-| الـ method | بتعمل إيه | الناتج |
-|---|---|---|
-| [[.Trim()]] | تشيل المسافات من الأول والآخر | [[hello]] |
-| [[.Substring(0, 5)]] | من الحرف رقم 0، خد 5 حروف | [[Power]] |
-| [[.ToUpper()]] | كله كابيتال | [[POWERSHELL]] |
-| [[.EndsWith(".gz")]] | بيخلص بكده؟ | [[True]] |
-
-و [[.Substring(5)]] برقم واحد بتاخد من الحرف 5 للآخر: طلعت [[Shell]].
-
----
-
-## ٩. الـ solCode: رقم الـ minor من [[v2.15.0]]
-
-~~~powershell
-$v = "v2.15.0"
-($v -split '\.')[1]
-$v -replace '^v(\d+)\.(\d+)\.(\d+)$', '$2'
-"{0:D3}" -f 7
-~~~
-
-~~~text الناتج
-15
-15
-007
-~~~
-
-### بـ [[-split]]
-
-[[$v -split '\.']] بيقطّع عند النقط فيرجّع [[v2]] و [[15]] و [[0]]. الأقواس حواليه بتخليه يتنفذ الأول، وبعدين [[[1]]] تاخد العنصر التاني (العد من صفر): 15.
-
-### بـ [[-replace]]
-
-| الحتة | معناها |
-|---|---|
-| [[^v]] | النص بيبدأ بـ v |
-| [[(\d+)]] | رقم أو أكتر ([[\d]] رقم، [[+]] واحد أو أكتر)، والأقواس بتحفظه كمجموعة |
-| [[\.]] | نقطة حقيقية بين الأرقام، والـ [[\]] بتلغي معنى «أي حرف» بتاع النقطة |
-| [[$]] | آخر النص: الـ regex لازم يغطي الاسم لحد آخره عشان التبديل ياخد النص كله |
-| [['$2']] | بدّل النص كله بالمجموعة التانية بس |
-
-فيه ٣ مجموعات: 2 و 15 و 0، والتانية 15. و [['$2']] بين single quotes لازم، وإلا PowerShell يفتكرها متغير اسمه 2.
-
----
-
-## الخلاصة
-
-| عايز | استخدم |
-|---|---|
-| نص فيه متغيرات | [["Hi $name"]] |
-| نص حرفي | [['Hi $name']] |
-| خاصية جوه نص | [["$($x.Count)"]] |
-| أرقام بشكل معين | [["{0:N1}" -f $n]] |
-| tab وسطر جديد | backtick t و backtick n جوه [["..."]] |
-| كذا سطر | [[@"]] ... [["@]] |
-| تبديل وتقطيع | [[-replace]] و [[-split]] (الاتنين regex، فالنقطة [[\.]]) |
-| دمج | [[-join]] |`,
-          lines: [
-            R`بيحط النص Sara في [[$name]] عشان السطور اللي تحت تبيّن الفرق بين أنواع الـ quotes عليه.`,
-            R`array فيها اسمين ملفات، عشان نوري إزاي تحط property زي [[.Count]] أو عنصر زي [[$files[0]]] جوه نص.`,
-            R`double quotes بتعمل expansion: [[$name]] بتتبدّل بقيمتها فيطبع «Hello Sara». ده اللي هتستخدمه أغلب الوقت لما تبني رسالة فيها قيم.`,
-            R`single quotes حرفية: مفيش expansion، فيطبع [[Hello $name]] زي ما هو. استخدمها لما النص فيه [[$]] لازم يفضل [[$]]، زي regex أو كلمة سر.`,
-            R`أي حاجة أعقد من اسم متغير لوحده لازم تتحط جوه [[$( )]]: هنا [[$files.Count]] (طلعت 2) و [[$files[0]]] (طلعت a.txt). من غيرها [["$files.Count"]] كانت هتطبع «a.txt b.txt.Count».`,
-            R`الـ format operator [[-f]]: الشمال نص فيه أماكن مترقّمة، واليمين القيم بالترتيب. [[{0}]] اتبدّلت بـ 12، و [[{1:N1}]] اتبدّلت بـ 3.14159 مقرّبة لرقم واحد بعد العلامة (3.1). أنضف من لزق نصوص كتير لما عايز تتحكم في شكل الأرقام.`,
-            R`الـ backtick هو حرف الـ escape في PowerShell (مش [[\]] زي bash): backtick وبعده t بيبقى tab، و backtick وبعده n بيبقى سطر جديد، فـ Done بتنزل سطر لوحدها. ده شغال جوه double quotes بس.`,
-            R`بداية here-string: [[@"]] لازم تبقى آخر حاجة في السطر، وكل السطور اللي بعدها لحد ما يتقفل بتبقى نص واحد في [[$msg]]. مفيد لرسالة أو ملف إعدادات على كذا سطر.`,
-            R`سطر جوه الـ here-string، وبيتفك زي الـ double quotes فـ [[$name]] بتبقى Sara.`,
-            R`وحتى الـ [[$( )]] بتشتغل جواه: [[Get-Date -Format yyyy-MM-dd]] بيتنفّذ ويتحط تاريخ النهارده مكانه.`,
-            R`قفلة الـ here-string: [["@]] لازم تبقى في أول السطر لوحدها من غير ولا مسافة قبلها، وإلا PowerShell مش هيعرف إن النص خلص ويطلع error.`,
-            R`اسم المتغير لوحده في سطر بيطبع قيمته، فتشوف السطرين بعد ما اتفكّوا.`,
-            R`[[-replace]] بياخد regex واللي يحطه مكانه: [[\.txt$]] يعني «.txt في آخر النص» ([[\.]] نقطة حقيقية و [[$]] آخر النص)، فيطلع report_2026.md. حط الـ regex بين single quotes عشان [[$]] متتفكش كمتغير.`,
-            R`[[-split]] بيقطّع النص عند كل فاصلة ويرجّع array: a و b وعنصر فاضي (بين الفاصلتين اللي ورا بعض) و c، يعني ٤ عناصر. خلي بالك إن [[-split]] بياخد regex، فـ [[-split '.']] هيقطّع عند كل حرف.`,
-            R`[[-join]] العكس: بياخد الـ array اللي على الشمال (التلات نصوص) ويلزقهم في نص واحد وبينهم الفاصل [[' | ']]، فيطلع «web | api | db».`,
-            R`[[.Trim()]] بتشيل المسافات (والـ tabs والسطور الجديدة) من أول النص وآخره بس، مش من النص. مفيد جدًا مع قيم جاية من ملف أو من [[Read-Host]] فيها مسافة زيادة بتبوّظ المقارنة.`,
-            R`[[.Substring(0, 5)]]: من الحرف اللي رقمه 0 (العد من صفر) خد 5 حروف، فيطلع Power. لو الطول أكبر من النص بيرمي error، مش بيقصّ لوحده.`,
-            R`[[.ToUpper()]] بترجّع نسخة كلها حروف كابيتال (POWERSHELL)، والنص الأصلي مبيتغيرش. وفيه [[.ToLower()]] للعكس.`,
-            R`[[.EndsWith(".gz")]] بتسأل «النص بيخلص بكده؟» فترجّع True. خلي بالك: الـ methods دي من .NET وبتفرّق كابيتال وسمول، فـ [["file.tar.GZ".EndsWith(".gz")]] بترجّع False، عكس [[-like]] اللي مش بيفرّق.`
-          ],
-          sol: R`الناتج كله (جربته على PowerShell 7.6 و 5.1 بلغة إنجليزي، ونفس الناتج في الاتنين): [[Hello Sara]] و [[Hello $name]] و [[Count: 2, first: a.txt]] و [[Total: 12 files, 3.1 MB]] وسطر فيه Path و tab والمسار وتحته Done، وبعدين سطرين [[User: Sara]] و [[Date: 2026-10-01]]، و [[report_2026.md]]، وبعدين a و b وسطر فاضي و c، و [[web | api | db]] و [[hello]] و [[Power]] و [[POWERSHELL]] و [[True]].
-
-الحل في الـ solCode: [[($v -split '\.')[1]]] بيقطّع عند النقطة وياخد العنصر التاني (العد من صفر) فيطلع [[15]]، والـ [[\.]] لازمة لأن [[-split]] بياخد regex. و [[-replace]] بيمسك الأرقام في مجموعات بالأقواس ويرجّع التانية [['$2']] فيطلع [[15]] برضه. و [["{0:D3}" -f 7]] طبع [[007]]. لو كتبت [[-split '.']] هيرجعلك عناصر فاضية بس، لأن كل حرف بقى فاصل.`,
-          solCode: R`$v = "v2.15.0"
-($v -split '\.')[1]
-$v -replace '^v(\d+)\.(\d+)\.(\d+)$', '$2'
-"{0:D3}" -f 7`
-        },
-        {
-          cmd: "array و hashtable",
-          title: "اللستات والقواميس و PSCustomObject",
-          desc: R`الـ array لستة عناصر بترتيب: [[@("web", "api")]]، وبتوصل لعنصر برقمه بين [[[ ]]] والعد من صفر: [[$services[0]]] الأول، و [[$services[-1]]] الأخير (السالب بيعد من الآخر). و [[+=]] بيضيف عنصر، و [[.Count]] العدد، و [[-contains]] بيسأل «العنصر ده جوه اللستة؟».
-
-الـ hashtable قاموس: كل مفتاح ليه قيمة، [[@{ web = 3000; api = 8000 }]]، والـ [[;]] بتفصل لو على سطر واحد. بتقرا بالنقطة [[$ports.api]] أو بالأقواس [[$ports["db"]]]، وبتضيف مفتاح جديد بنفس الطريقة. الـ hashtable العادي مش بيحافظ على ترتيب الإدخال، فلو الترتيب فارق معاك اكتب [[[ordered]]] قبله. و [[.Keys]] المفاتيح، و [[.GetEnumerator()]] بيلف على المفتاح والقيمة مع بعض (كل عنصر فيه [[.Key]] و [[.Value]]).
-
-و [[[PSCustomObject]@{ ... }]] بيحوّل الـ hashtable لـ object حقيقي زي اللي الأوامر بترجعها: بيتعرض جدول مرتب، وينفع تبعته لـ Export-Csv و Sort-Object و Where-Object. القاعدة: hashtable للإعدادات والبحث بالمفتاح، و PSCustomObject لأي «صف بيانات» هيطلع من السكربت. وخلي بالك إن [[@()]] و [[@{}]] شبه بعض بس مختلفين تمامًا، وشرح كل رمز في درس «رموز PowerShell».`,
-          example: R`$services = @("web", "api")
-$services += "db"
-$services.Count
-$services[0]
-$services[-1]
-$services -contains "api"
-$ports = [ordered]@{ web = 3000; api = 8000 }
-$ports["db"] = 5432
-$ports.api
-$ports.Keys
-foreach ($kv in $ports.GetEnumerator()) { "$($kv.Key) -> $($kv.Value)" }
-$server = [PSCustomObject]@{ Name = "api"; Port = 8000; Up = $true }
-$server.Port
-$rows = foreach ($s in $services) { [PSCustomObject]@{ Service = $s; Port = $ports[$s] } }
-$rows | Format-Table`,
-          try: R`شيل [[[ordered]]] من السطر السابع وشغّل تاني، ولاحظ ترتيب [[$ports.Keys]]. وبعدين صدّر [[$rows]] لملف CSV.`,
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[$a = 1..5]]، واطبع [[$a[-1] ]] و [[$a[1..2] ]] و [[$a.Count]].`, done: R`5، وبعدين 2 و 3، وبعدين 5. الرقم السالب بيعد من الآخر، و [[1..2]] جوه الأقواس بيرجّع حتة من اللستة.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** اعدّ الملفات حسب الامتداد بـ hashtable: [[$count = @{}; foreach ($f in Get-ChildItem -File) { $count[$f.Extension]++ }]]، واطبع [[$count]].`, done: R`كل امتداد قدامه عدده، ونفس الأرقام اللي [[Get-ChildItem -File | Group-Object Extension]] بيطلعها. و [[++]] على مفتاح مش موجود بيبدأه من 1 من غير error.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** ابني لستة فيها 20000 رقم بتلات طرق وقيس كل واحدة بـ [[Measure-Command]]: [[$a += $i]] جوه [[foreach]]، و [[$l = New-Object System.Collections.Generic.List[int]]] و [[$l.Add($i)]]، و [[$c = foreach ($i in 1..20000) { $i }]]. جرّب في pwsh وفي powershell.`, done: R`التلاتة [[Count]] بتاعهم 20000. في 5.1 [[+=]] بياخد ثواني والاتنين التانيين ملي ثواني قليلة. في 7.6 [[+=]] أسرع بكتير من 5.1 (أقل من ثانية) بس لسه الأبطأ. وفي الاتنين أسرع طريقة إنك تخزّن ناتج الـ [[foreach]] في المتغير مرة واحدة.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$h = @{ b = 2; a = 1; c = 3 }; $h.Keys -join ',']] المفروض يطبع المفاتيح بالترتيب اللي كتبته عشان التقرير. شغّله في 7 وفي 5.1 وصلّحه.`, done: R`الترتيب مش زي ما كتبته وكمان مختلف بين النسخ (عندنا [[a,c,b]] في 7 و [[c,a,b]] في 5.1). و [[[ordered]@{ b = 2; a = 1; c = 3 }]] بيطبع [[b,a,c]] في الاتنين.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[$a = 1,2,3; $b = $a; $b[0] = 99; $a[0] ]]. توقّع الرقم، وبعدين جرّب نفس الحاجة بـ [[$c = $a.Clone()]].`, done: R`[[$a[0] ]] بقى [[99]]: [[$b = $a]] مش نسخة، الاتنين بيشاوروا على نفس اللستة. ومع [[.Clone()]] التعديل في [[$c]] مبيلمسش [[$a]]. نفس الكلام في 7 و 5.1، وفي الـ hashtable كمان.` },
-            { lvl: 'تحدي', t: R`**ابني:** لستة ٣ سيرفرات كـ [[[pscustomobject]]] (name و port): [[web 8080]] و [[db 5432]] و [[cache 2000]]. اطبع اللي البورت بتاعهم أكبر من ٣٠٠٠، وصدّر اللستة كلها JSON في سطر واحد.`, done: R`الفلتر طلّع [[web]] و [[db]]، و [[$servers | ConvertTo-Json -Compress]] طلّع [[[{"name":"web","port":8080},...]]] والبورت رقم من غير علامات تنصيص، في 7 و 5.1.` },
-          ],
-          flag: "script",
-          deep: {
-            why: "أي سكربت حقيقي فيه لستات: سيرفرات تلف عليها، امتدادات تفلتر بيها، إعدادات بالاسم والقيمة، ونتايج عايز تطلعها جدول أو CSV. التلات أنواع دول هم كل اللي هتحتاجه تقريبًا.",
-            how: R`الـ array في PowerShell حجمها ثابت، و [[+=]] في الحقيقة بتعمل array جديدة وتنسخ كل العناصر. على كام مية عنصر مش هتحس، لكن في لوب على عشرات الآلاف هتبقى بطيئة جدًا. البديل: خلّي اللوب نفسه يرجّع القيم ([[$rows = foreach (...) { ... }]] زي السطر قبل الأخير)، أو استخدم لستة بتكبر فعلًا: [[$names = New-Object System.Collections.Generic.List[string]]] وبعدين [[$names.Add("x")]].
-
-[[@()]] بتضمن إن الناتج array حتى لو عنصر واحد أو مفيش: [[$logs = @(Get-ChildItem *.log)]]. من غيرها، لو مفيش نتايج المتغير بيبقى [[$null]]، ولو نتيجة واحدة بيبقى object لوحده مش لستة، ولو النتيجة دي نص [[$x[0]]] بترجع أول حرف فيه مش أول عنصر.
-
-الـ array جوه الـ array: [[$matrix = @(@(1,2), @(3,4))]] و [[$matrix[1][0]]] بترجع 3. وتقطيع جزء: [[$services[0..1]]] أول عنصرين.
-
-hashtable: [[.ContainsKey("db")]] موجود ولا لأ، و [[.Remove("db")]] تشيله، و [[.Count]] عدد المفاتيح. بس الـ [[[ordered]]] نوعه تاني (OrderedDictionary) ومفيهوش ContainsKey: [[$ports.ContainsKey("db")]] طلع [[Method invocation failed ... does not contain a method named 'ContainsKey']]، والصح معاه [[$ports.Contains("db")]]. المفاتيح مش بتفرّق بين الكابيتال والسمول افتراضيًا. ولما تلف عليه بـ [[foreach ($k in $h.Keys)]] متعدّلش فيه جوه اللوب، هيطلع error.
-
-[[[PSCustomObject]]] بيحافظ على ترتيب الأعمدة زي ما كتبتها، وتقدر تزوّد عمود بعدين بـ [[Add-Member]] أو تعمل objects جديدة من القديمة بـ [[Select-Object]].`,
-            when: "Hashtable لإعدادات السكربت والـ splatting (درس splatting). PSCustomObject لأي تقرير أو ناتج هيتعرض أو يتصدّر. Array لأي لستة بتلف عليها.",
-            mistakes: R`تبني نتيجة كبيرة بـ [[$result += ...]] جوه لوب فالسكربت يبطأ جدًا. أو تنسى [[[ordered]]] وتستغرب إن الأعمدة طالعة بترتيب عشوائي. أو تطبع hashtable جوه نص [["$ports"]] فيطلع [[System.Collections.Specialized.OrderedDictionary]]. أو تعمل [[Export-Csv]] لـ hashtable مباشرة: في 5.1 بيطلع أعمدة ملهاش علاقة ببياناتك زي Count و Keys و Values، وفي 7 بيطلع صف واحد المفاتيح فيه أعمدة. لو عايز صف لكل حاجة، حوّلها لـ PSCustomObject الأول.`
-          },
-          teach: R`## الفكرة: ٣ أشكال تشيل بيها أكتر من قيمة
-
-| الشكل | بيتكتب | بتوصل للعنصر بـ |
-|---|---|---|
-| array (لستة) | [[@("web", "api")]] | رقمه: [[$x[0]]] |
-| hashtable (قاموس) | [[@{ web = 3000 }]] | مفتاحه: [[$x.web]] |
-| PSCustomObject (صف بيانات) | [[[PSCustomObject]@{ Name = "api" }]] | اسم الخاصية: [[$x.Name]] |
-
-المثال بيمشي على التلاتة بالترتيب. اتشغّل كملف في PowerShell 7.6 و 5.1 وطلع نفس الناتج.
-
----
-
-## ١. الـ array
-
-~~~powershell
-$services = @("web", "api")
-$services += "db"
-$services.Count
-$services[0]
-$services[-1]
-$services -contains "api"
-~~~
-
-~~~text الناتج
-3
-web
-db
-True
-~~~
-
-| السطر | بيعمل إيه |
-|---|---|
-| [[@("web", "api")]] | لستة بعنصرين |
-| [[+= "db"]] | زوّد عنصر في الآخر. [[+=]] اختصار [[$services = $services + "db"]] |
-| [[.Count]] | العدد: 3 |
-| [[[0]]] | أول عنصر، لأن العد من صفر |
-| [[[-1]]] | الرقم السالب بيعد من الآخر: [[-1]] الأخير، و [[-2]] اللي قبله |
-| [[-contains "api"]] | السؤال «api جوه اللستة؟» والجواب True أو False |
-
----
-
-## ٢. الـ hashtable المترتب
-
-~~~powershell
-$ports = [ordered]@{ web = 3000; api = 8000 }
-$ports["db"] = 5432
-$ports.api
-$ports.Keys
-~~~
-
-~~~text الناتج
-8000
-web
-api
-db
-~~~
-
-### [[[ordered]]]
-
-الـ hashtable العادي [[@{ }]] مش بيحفظ ترتيب الإدخال. [[[ordered]]] قبله بيخليه يحفظه، ونوعه بيبقى [[OrderedDictionary]] (جربت [[$ports.GetType().Name]]).
-
-### [[$ports["db"] = 5432]]
-
-لو المفتاح مش موجود بيتضاف، ولو موجود قيمته بتتغيّر. والقراءة بنفس الطريقة أو بالنقطة: [[$ports.api]] طلعت 8000.
-
-### [[.Keys]]
-
-المفاتيح بس، كل واحد في سطر، وبالترتيب لأنه [[ordered]]. وفيه [[.Values]] للقيم.
-
----
-
-## ٣. اللف على المفاتيح والقيم: [[.GetEnumerator()]]
-
-~~~powershell
-foreach ($kv in $ports.GetEnumerator()) { "$($kv.Key) -> $($kv.Value)" }
-~~~
-
-~~~text الناتج
-web -> 3000
-api -> 8000
-db -> 5432
-~~~
-
-نفكّه من جوه لبرة:
-
-1. [[$ports.GetEnumerator()]] بيحوّل الـ hashtable للستة أزواج، كل زوج فيه [[.Key]] و [[.Value]].
-2. [[foreach ($kv in ...)]] بيلف على الأزواج، وكل لفة الزوج الحالي اسمه [[$kv]] (اسم انت بتختاره، اختصار key/value).
-3. [["$($kv.Key) -> $($kv.Value)"]] نص بيتطبع، و [[$( )]] لازمة لأن فيه نقطة بعد اسم المتغير. والـ [[->]] هنا مجرد حروف في النص، ملهاش معنى في PowerShell.
-
-ليه [[GetEnumerator()]]؟ لأن [[foreach ($kv in $ports)]] من غيرها بيتعامل مع الـ hashtable كحاجة واحدة، فبيلف مرة واحدة بس.
-
----
-
-## ٤. الـ PSCustomObject
-
-~~~powershell
-$server = [PSCustomObject]@{ Name = "api"; Port = 8000; Up = $true }
-$server.Port
-~~~
-
-~~~text الناتج
-8000
-~~~
-
-[[[PSCustomObject]]] قبل الـ hashtable بيحوّله لـ **object**: نفس النوع اللي أوامر زي [[Get-Process]] بترجعه. والمفاتيح بقت **خصايص** (properties)، بالترتيب اللي كتبته. ولو كتبت [[$server]] لوحده بيتعرض جدول:
-
-~~~text الناتج
-Name Port   Up
----- ----   --
-api  8000 True
-~~~
-
----
-
-## ٥. صف لكل خدمة: اللوب بيرجّع لستة objects
-
-~~~powershell
-$rows = foreach ($s in $services) { [PSCustomObject]@{ Service = $s; Port = $ports[$s] } }
-$rows | Format-Table
-~~~
-
-~~~text الناتج
-Service Port
-------- ----
-web     3000
-api     8000
-db      5432
-~~~
-
-نفكّه:
-
-1. [[foreach ($s in $services)]] لف على web و api و db.
-2. كل لفة بتعمل object فيه [[Service]] = اسم الخدمة، و [[Port]] = [[$ports[$s]]]، يعني دوّر في الـ hashtable بالاسم ده.
-3. الـ object مش متخزن في متغير، فبيطلع output من اللوب.
-4. [[$rows = foreach ...]] بيلم كل اللي طلع من اللوب في لستة. [[$rows.Count]] طلع 3.
-5. [[| Format-Table]] بيعرضهم جدول، كل object صف وكل خاصية عمود.
-
----
-
-## ٦. الـ solCode: التصدير لـ CSV
-
-~~~powershell
-$rows | Export-Csv services.csv -NoTypeInformation
-Get-Content services.csv
-~~~
-
-~~~text الناتج
-"Service","Port"
-"web","3000"
-"api","8000"
-"db","5432"
-~~~
-
-[[Export-Csv]] بيكتب كل object سطر، وأسامي الخصايص أول سطر. و [[-NoTypeInformation]] بيمنع سطر زيادة في أول الملف في 5.1 فيه اسم النوع (في 7 ده الافتراضي أصلًا). وده السبب إننا عملنا PSCustomObject: الـ hashtable مش بيتصدّر صفوف كده.
-
----
-
-## الخلاصة
-
-| عايز | استخدم |
-|---|---|
-| لستة بتلف عليها | array [[@( )]] و [[$x[0]]] و [[$x[-1]]] |
-| تدوّر بالاسم | hashtable [[@{ }]]، و [[[ordered]]] لو الترتيب يهمك |
-| تلف على المفتاح والقيمة | [[.GetEnumerator()]] و [[.Key]] و [[.Value]] |
-| صف بيانات يتعرض أو يتصدّر | [[[PSCustomObject]@{ }]] |
-| لستة من لوب | [[$rows = foreach (...) { ... }]] |`,
-          lines: [
-            R`بيعمل array فيها عنصرين في [[$services]]. الـ [[@( )]] بتضمن إنها array حتى لو حطيت عنصر واحد.`,
-            R`[[+=]] بتضيف db في الآخر. الـ array في PowerShell حجمها ثابت، فـ [[+=]] بتعمل array جديدة فيها القديم + الجديد. ده مش مشكلة لعناصر قليلة، لكن جوه loop على آلاف العناصر بيبقى بطيء.`,
-            R`[[.Count]] بترجّع عدد العناصر: 3 بعد ما ضفنا db.`,
-            R`أول عنصر لأن العد من صفر، فيطبع web. ولو طلبت رقم مش موجود زي [[$services[10]]] بيرجّع [[$null]] من غير error.`,
-            R`الرقم السالب بيعد من الآخر: [[-1]] آخر عنصر (db)، و [[-2]] اللي قبله. أسهل من إنك تحسب [[$services.Count - 1]].`,
-            R`[[-contains]] بيسأل «الـ array دي فيها العنصر ده؟» فيرجّع True. الـ array على الشمال والقيمة على اليمين، والمقارنة مش بتفرّق كابيتال وسمول.`,
-            R`hashtable بكلمة ordered بين أقواس مربعة قبل [[@{ }]]، فالمفاتيح بتفضل بالترتيب اللي كتبتها بيه. من غيرها الترتيب ممكن يطلع مختلف وانت بتطبع أو بتحوّل لـ JSON.`,
-            R`بيضيف مفتاح جديد db بقيمة 5432. لو المفتاح موجود بالفعل بتتغيّر قيمته بدل ما يتضاف تاني، والمفاتيح مش بتفرّق كابيتال وسمول ([[$ports["DB"]]] هو نفس المفتاح).`,
-            R`بيقرا قيمة المفتاح api بالنقطة فيطبع 8000، وهي نفس [[$ports["api"]]]. النقطة أقصر، والأقواس لازمة لو اسم المفتاح جاي من متغير.`,
-            R`[[.Keys]] بترجّع أسامي المفاتيح بس: web و api و db بالترتيب بفضل ordered. وفيه [[.Values]] للقيم بس.`,
-            R`[[foreach]] على hashtable مباشرة بيلف مرة واحدة على الـ hashtable كلها، فـ [[.GetEnumerator()]] بتحوّلها لأزواج تلف عليها واحد واحد، وكل زوج فيه [[.Key]] و [[.Value]]. الـ [[$( )]] لازمة عشان تقرا الـ property جوه النص.`,
-            R`الـ cast لـ PSCustomObject قبل الـ hashtable بيحوّلها لـ object حقيقي بـ 3 خصائص بالترتيب. الفرق إن الـ object بيتعرض كجدول بأعمدة، وأوامر زي [[Export-Csv]] و [[Select-Object]] و [[Sort-Object]] بتفهمه صح.`,
-            R`بيقرا الخاصية Port من الـ object فيطبع 8000. نفس شكل قراية مفتاح من hashtable، بس هنا هي property ثابتة.`,
-            R`لكل خدمة في [[$services]] بيعمل object فيه اسمها والبورت بتاعها من [[$ports]]. أي حاجة الـ loop بيطلّعها بتتجمّع، فـ [[$rows =]] قبل الـ [[foreach]] بتمسك كل الصفوف في array واحدة من غير [[+=]].`,
-            R`بيبعت الصفوف لـ [[Format-Table]] فتتعرض جدول بعمودين Service و Port. خلي [[Format-Table]] آخر حاجة دايمًا، لأن اللي بيطلع منه شكل للعرض مش objects تقدر تكمّل بيها.`
-          ],
-          sol: R`الناتج: [[3]] و [[web]] و [[db]] و [[True]] و [[8000]]، وبعدين web و api و db كل واحد في سطر، و [[web -> 3000]] و [[api -> 8000]] و [[db -> 5432]]، و [[8000]]، وفي الآخر جدول بعمودين Service و Port فيه التلات خدمات.
-
-لما شلت [[[ordered]]]، [[$ports.Keys]] طلعت web و db و api في PowerShell 7.6، و db و api و web في 5.1: مش ترتيب الإدخال ولا أبجدي، وبيختلف من نسخة للتانية، فمتعتمدش عليه. (نفس الجدول في الآخر طلع مترتب برضه، لأن [[$rows]] اتبنت باللف على [[$services]] مش على الـ hashtable.)
-
-والتصدير في الـ solCode: [[$rows | Export-Csv services.csv -NoTypeInformation]] عمل ملف أوله [["Service","Port"]] وبعدين [["web","3000"]] و [["api","8000"]] و [["db","5432"]]، نفس الملف في 7 و 5.1. ولو صدّرت [[$ports]] نفسه (hashtable): 5.1 طلّع أعمدة [["Count","IsReadOnly","Keys","Values",...]] ملهاش علاقة ببياناتك، و 7 طلّع صف واحد [["web","api","db"]] وتحته [["3000","8000","5432"]].`,
-          solCode: R`$rows | Export-Csv services.csv -NoTypeInformation
-Get-Content services.csv`
-        },
-        {
-          cmd: "عوامل المقارنة",
-          title: "-eq و -like و -match و -contains: مين بيعمل إيه",
-          desc: R`في PowerShell المقارنة بكلمات بتبدأ بشرطة مش برموز، لأن [[>]] و [[<]] محجوزين للتوجيه زي bash. الأساسيين: [[-eq]] يساوي، [[-ne]] مش يساوي، [[-gt]] أكبر من، [[-ge]] أكبر من أو يساوي، [[-lt]] أصغر من، [[-le]] أصغر من أو يساوي. وكلهم مش بيفرّقوا بين الكابيتال والسمول افتراضيًا ([["ABC" -eq "abc"]] صح)، ولو عايز تفرّق حط [[c]] قبلهم: [[-ceq]] و [[-clike]] و [[-cmatch]].
-
-للنصوص: [[-like]] بـ wildcard ([[*]] أي حروف و [[?]] حرف واحد)، و [[-match]] بـ regex، ولما ينجح بيملى متغير اسمه [[$Matches]] باللي لقاه، و [[$Matches[1]]] أول جزء بين أقواس. وعكسهم [[-notlike]] و [[-notmatch]]. وللستات: [[-contains]] اللستة على الشمال والعنصر على اليمين، و [[-in]] العكس، وعكسهم [[-notcontains]] و [[-notin]].
-
-فخّين لازم تعرفهم: النوع بيتحدد من اللي على الشمال، فـ [["10" -gt "9"]] مقارنة نصوص فبترجع False (زي ترتيب القاموس)، و [[8 + "2"]] بيطلع 10 بينما [["8" + 2]] بيطلع 82. ولو الشمال array، المقارنة مش بترجع True أو False، بترجع العناصر اللي بتحقق الشرط ([[@(1,5,8,12) -gt 4]] بيرجع 5 و 8 و 12). عشان كده [[$null]] يتحط على الشمال دايمًا: [[$null -eq $x]]. والربط بين شرطين [[-and]] و [[-or]] و [[-not]] في درس if / switch.`,
-          example: R`5 -eq 5
-"ABC" -eq "abc"
-"ABC" -ceq "abc"
-10 -gt 9
-"10" -gt "9"
-"report.pdf" -like "*.pdf"
-"v2.15.0" -match '^v(\d+)\.(\d+)'
-$Matches[1]
-@("web", "api") -contains "api"
-"api" -in @("web", "api")
-@(1, 5, 8, 12) -gt 4
-$null -eq $x
-"8" + 2
-8 + "2"`,
-          try: R`اعمل [[$ext = ".JPG"]] واكتب شرط بيقول True لو الامتداد صورة (jpg أو png) بطريقتين: مرة بـ [[-in]] ومرة بـ [[-match]].`,
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** جرّب فخ النوع: [["10" -gt "9"]] و [[10 -gt "9"]] و [["9" -gt 10]].`, done: R`False ثم True ثم True: النوع بيتحدد من اللي على الشمال، فلما الشمال نص المقارنة بالحروف («9» بعد «1» في الترتيب)، ولما الشمال رقم اليمين بيتحوّل لرقم.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** فلتر لستة: [[@('app.log', 'a.txt', 'b.LOG') -like '*.log']]، وبعدين نفس السطر بـ [[-clike]].`, done: R`الأول بيرجّع [[app.log]] و [[b.LOG]] لأنه مش بيفرّق كابيتال، والتاني [[app.log]] بس. والناتج لستة مش True أو False، لأن الشمال array.` },
-            { lvl: 'تحدي', t: R`**مسألة:** فانكشن [[Test-Older]] بتاخد نسختين زي [[v2.9.1]] و [[v2.15.0]] وترجّع True لو الأولى أقدم. جرّب الأول المقارنة كنصوص، وبعدين شيل الـ v بـ [[.TrimStart('v')]] وحوّل لـ [[[version]]].`, done: R`كنصوص [['2.9.1' -lt '2.15.0']] بيطلع False (غلط)، و [[[version]'2.9.1' -lt [version]'2.15.0']] بيطلع True (صح). وفانكشنك بترجّع True لـ v2.9.1 قبل v2.15.0، و False لما تعكسهم، و False لما الاتنين زي بعض.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[if ('app.log' -contains 'log') { 'is a log' }]] مبيطبعش حاجة. اعرف ليه، وصلّحه.`, done: R`[[-contains]] بيسأل «اللستة فيها العنصر ده بالظبط؟» مش «النص فيه الكلمة دي»، فرجّع [[False]]. والتصليح [['app.log' -like '*.log']] أو [['app.log'.Contains('log')]]، والاتنين [[True]]. و [[-in]] نفس [[-contains]] بالعكس.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** من سطر لوج [['2026-01-31 ERROR [db] timeout after 30s']] طلّع اسم الجزء والثواني بـ [[-match '\[(\w+)\].*after (\d+)s']] و [[$Matches]]. وبعدين جرّب [[-match]] على array واعرف [[$Matches]] اتغيّر ولا لأ.`, done: R`[[$Matches[1] ]] بيطبع [[db]] و [[$Matches[2] ]] بيطبع [[30]]. وعلى array [[@('x1','y') -match '\d']] بيرجّع [[x1]] بس و [[$Matches]] **مبيتحدّثش** (فاضل زي ما كان)، فلو بتلف على سطور طابق كل سطر لوحده. في 7 و 5.1.` },
-          ],
-          deep: {
-            why: R`أول حاجة بتلخبط أي حد جاي من JavaScript أو Python أو bash: [[==]] مش موجودة، و [[>]] بتعمل ملف (درس if / switch). وبعد ما تتعلم [[-eq]] بتقابلك مفاجآت أصعب: أرقام بتتقارن كنصوص، و array بترجع عناصر بدل True، و [[-contains]] بيتستخدم غلط على النصوص.`,
-            how: R`القاعدة الذهبية: PowerShell بيحوّل اللي على اليمين لنوع اللي على الشمال. [[10 -eq "10"]] صح، و [["10" -eq 10]] صح، بس [["10" -gt "9"]] نص مع نص فبيقارن حرف حرف و "1" أصغر من "9". القيم اللي جاية من CSV أو Read-Host أو ملف نصوص دايمًا، فحوّلها: [[[int]$age -gt 30]].
-
-[[-like]] لازم يطابق النص كله: [["report.pdf" -like "pdf"]] False، لازم [["*pdf"]]. أما [[-match]] بيدوّر في أي حتة: [["report.pdf" -match "pdf"]] True. ولو عايز [[-match]] يطابق الكل حط [[^]] و [[$]].
-
-[[-contains]] للستات بس، مش «النص ده فيه كلمة كذا». [["hello world" -contains "world"]] بترجع False، لأن النص اتعامل كلستة فيها عنصر واحد بيساوي "hello world". للنص استخدم [[-like "*world*"]] أو [[-match "world"]] أو [[.Contains("world")]] (الأخيرة بتفرّق بين الكابيتال والسمول).
-
-مع array على الشمال: [[-eq]] و [[-gt]] و [[-like]] و [[-match]] بيشتغلوا كفلتر. فـ [[if ($list -eq "x")]] بتبقى True لو فيه عنصر بيساوي x (لأن اللستة الراجعة مش فاضية)، وده بيلخبط. و [[$null]] بالذات: [[@(1, $null, 2) -eq $null]] بيرجع لستة فيها $null، مش True. عشان كده [[$null -eq $x]].
-
-[[$Matches]] بيتملى بس لما [[-match]] ينجح على قيمة واحدة (مش array)، وبيفضل بالقيمة القديمة لو الـ match اللي بعده فشل، فاستخدمه جوه [[if]] على طول.`,
-            when: "كل [[if]] و [[Where-Object]] و [[switch]] هتكتبهم. ولما بتقارن أرقام نسخ أو أعمار أو أحجام جاية من ملف، افتكر تحوّل النوع.",
-            mistakes: R`[[if ($a == $b)]] بيطلع ParserError، و [[if ($a > 5)]] بيعمل ملف اسمه 5. و [[-contains]] على نص. و [[-like "pdf"]] من غير نجوم. ومقارنة أرقام جاية من CSV كنصوص فـ "9" تطلع أكبر من "30". و [[$x -eq $null]] لما [[$x]] ممكن تبقى array.`
-          },
-          teach: R`## الفكرة: سؤال جوابه True أو False
-
-كل سطر في المثال سؤال، والـ operator هو الكلمة اللي بالشرطة في النص. المثال اتشغّل كملف في PowerShell 7.6 و 5.1 وطلع نفس الناتج بالظبط، وهنمشي عليه بالترتيب.
-
-ليه كلمات مش رموز زي [[==]] و [[>]]؟ لأن [[>]] في PowerShell معناها «اكتب في ملف» زي bash، فالمقارنة اتعملت بكلمات: [[-eq]] من **eq**ual، و [[-gt]] من **g**reater **t**han، وهكذا.
-
----
-
-## ١. المساواة والكابيتال
-
-~~~powershell
-5 -eq 5
-"ABC" -eq "abc"
-"ABC" -ceq "abc"
-~~~
-
-~~~text الناتج
-True
-True
-False
-~~~
-
-- [[-eq]] يساوي. [[5 -eq 5]] صح.
-- [["ABC" -eq "abc"]] صح كمان، لأن PowerShell **مش بيفرّق** بين الكابيتال والسمول افتراضيًا.
-- [[-ceq]]: الـ [[c]] من case-sensitive، يعني فرّق. فبقت False.
-
-وأي operator ليه نسخة بـ [[c]]: [[-clike]] و [[-cmatch]] و [[-ccontains]].
-
----
-
-## ٢. أكبر وأصغر، وفخ النصوص
-
-~~~powershell
-10 -gt 9
-"10" -gt "9"
-~~~
-
-~~~text الناتج
-True
-False
-~~~
-
-نفس الأرقام، والجواب اتعكس! لأن في السطر التاني الاتنين نصوص (بين علامات تنصيص)، والنصوص بتتقارن **حرف حرف** زي ترتيب القاموس: أول حرف [["1"]] وأول حرف [["9"]]، و 1 قبل 9، فـ "10" أصغر.
-
-القاعدة: **النوع بيتحدد من اللي على الشمال**، واللي على اليمين بيتحوّل له. فـ [[10 -gt "9"]] (رقم على الشمال) طلعت True. ولو القيمة جاية من ملف أو CSV حوّلها: [[[int]$age]].
-
-| الـ operator | معناه |
-|---|---|
-| [[-eq]] و [[-ne]] | يساوي، مش يساوي |
-| [[-gt]] و [[-ge]] | أكبر، أكبر أو يساوي |
-| [[-lt]] و [[-le]] | أصغر، أصغر أو يساوي |
-
----
-
-## ٣. النصوص: [[-like]] و [[-match]]
-
-~~~powershell
-"report.pdf" -like "*.pdf"
-"v2.15.0" -match '^v(\d+)\.(\d+)'
-$Matches[1]
-~~~
-
-~~~text الناتج
-True
-True
-2
-~~~
-
-### [[-like]]: wildcard
-
-[[*]] يعني «أي حروف، أو مفيش»، و [[?]] حرف واحد. و [[-like]] لازم يطابق النص **كله**: [["report.pdf" -like "pdf"]] طلعت False، لأن pdf لوحدها مش النص كله.
-
-### [[-match]]: regex
-
-| الحتة | معناها |
-|---|---|
-| [[^v]] | النص بيبدأ بـ v |
-| [[(\d+)]] | رقم أو أكتر، والأقواس بتحفظه (مجموعة رقم 1) |
-| [[\.]] | نقطة حقيقية، والـ [[\]] بتلغي معنى «أي حرف» بتاع النقطة في regex |
-| [[(\d+)]] | رقم تاني (مجموعة رقم 2) |
-
-و [[-match]] بيدوّر في أي حتة من النص: [["report.pdf" -match "pdf"]] طلعت True.
-
-### [[$Matches]]
-
-لما [[-match]] ينجح، PowerShell بيملى hashtable اسمه [[$Matches]] باللي لقاه:
-
-~~~text الناتج من $Matches
-Name                           Value
-----                           -----
-2                              15
-1                              2
-0                              v2.15
-~~~
-
-[[0]] الحتة كلها اللي اتطابقت، و [[1]] أول مجموعة، و [[2]] التانية. فـ [[$Matches[1]]] = 2.
-
----
-
-## ٤. اللستات: [[-contains]] و [[-in]]
-
-~~~powershell
-@("web", "api") -contains "api"
-"api" -in @("web", "api")
-~~~
-
-~~~text الناتج
-True
-True
-~~~
-
-نفس السؤال، والفرق مين على الشمال: [[-contains]] اللستة الأول، و [[-in]] العنصر الأول. والاتنين بيقارنوا العنصر **كله**: [["hello world" -contains "world"]] طلعت False، لأن النص اتعامل كلستة فيها عنصر واحد بيساوي "hello world". للبحث جوه نص استخدم [[-like "*world*"]] أو [[-match]].
-
----
-
-## ٥. array على الشمال = فلتر
-
-~~~powershell
-@(1, 5, 8, 12) -gt 4
-~~~
-
-~~~text الناتج
-5
-8
-12
-~~~
-
-مش True! لما الشمال array، الـ operator بيرجّع **العناصر اللي بتحقق الشرط**. وده بيأثر على [[$null]]:
-
-~~~powershell
-$null -eq $x
-~~~
-
-~~~text الناتج
-True
-~~~
-
-[[$x]] مش متعرّف فقيمته [[$null]]، فالجواب True. وبنحط [[$null]] على الشمال عشان لو [[$x]] طلع array، [[$x -eq $null]] هيبقى فلتر يرجّع عناصر مش True أو False.
-
----
-
-## ٦. الجمع: نفس الفكرة
-
-~~~powershell
-"8" + 2
-8 + "2"
-~~~
-
-~~~text الناتج
-82
-10
-~~~
-
-الشمال نص، فـ [[+]] بقت لزق نصوص: "8" و "2" = "82". والشمال رقم، فالـ "2" اتحوّل رقم واتجمع: 10.
-
----
-
-## ٧. الـ solCode: الامتداد صورة؟
-
-~~~powershell
-$ext = ".JPG"
-$ext -in ".jpg", ".jpeg", ".png"
-$ext -match '^\.(jpe?g|png)$'
-~~~
-
-~~~text الناتج
-True
-True
-~~~
-
-- [[-in]] مع لستة الامتدادات: True رغم إن [[.JPG]] كابيتال، لأن [[-in]] مش بيفرّق.
-- الـ regex: [[^\.]] بيبدأ بنقطة، و [[jpe?g]] يعني jpg أو jpeg ([[?]] في regex يعني الحرف اللي قبلي اختياري)، و [[|]] يعني «أو»، و [[$]] آخر النص.
-
----
-
-## الخلاصة
-
-| السؤال | الـ operator |
-|---|---|
-| يساوي؟ أكبر؟ | [[-eq]] [[-ne]] [[-gt]] [[-ge]] [[-lt]] [[-le]] |
-| بشكل معين؟ | [[-like "*.pdf"]] (لازم النص كله) |
-| فيه pattern؟ | [[-match 'regex']] وبعدها [[$Matches]] |
-| جوه لستة؟ | [[-contains]] (اللستة على الشمال) أو [[-in]] (العنصر على الشمال) |
-| فرّق الكابيتال | ضيف [[c]]: [[-ceq]] |
-
-وافتكر: النوع من الشمال، والـ array على الشمال بتفلتر، و [[$null]] على الشمال دايمًا.`,
-          lines: [
-            R`[[-eq]] يعني «يساوي» فيرجّع True. PowerShell بيستخدم كلمات بشَرطة بدل [[==]] لأن [[>]] و [[<]] محجوزين للـ redirect.`,
-            R`[[-eq]] على النصوص مش بيفرّق كابيتال وسمول افتراضيًا، فـ ABC و abc متساويين: True. ده مريح، بس خليك عارفه لو بتقارن حاجة الحروف فيها فارقة.`,
-            R`حرف [[c]] قبل أي عامل (case-sensitive) بيخليه يفرّق، فـ [[-ceq]] بيرجّع False لأن ABC مش abc. وفيه [[-clike]] و [[-cmatch]] بنفس الفكرة.`,
-            R`[[-gt]] يعني «أكبر من» (greater than)، والاتنين أرقام فبيقارن قيمتهم: True. والباقيين: [[-lt]] أصغر، و [[-ge]] أكبر أو يساوي، و [[-le]] أصغر أو يساوي.`,
-            R`نفس الأرقام بس بين quotes فبقوا نصوص، والنصوص بتتقارن حرف حرف: «1» أصغر من «9» فالناتج False. لو جايلك رقم من ملف أو من [[Read-Host]] حوّله الأول بـ cast لـ int، وإلا المقارنة هتبقى غلط من غير error.`,
-            R`[[-like]] بيقارن بـ wildcard: [[*]] يعني «أي حروف»، فـ [[*.pdf]] يعني أي اسم بيخلص بـ .pdf: True. وفيه [[?]] لحرف واحد بالظبط. مش بيفرّق كابيتال وسمول.`,
-            R`[[-match]] بيقارن بـ regex: [[^v]] يبدأ بـ v، و [[(\d+)]] رقم أو أكتر محفوظ كمجموعة، و [[\.]] نقطة حقيقية. لقاه فرجّع True، وحفظ اللي لقاه في المتغير الجاهز [[$Matches]].`,
-            R`[[$Matches]] hashtable بتتملي بعد [[-match]] ناجح: [[$Matches[0]]] الحتة اللي اتطابقت كلها (v2.15)، و [[$Matches[1]]] أول مجموعة بين أقواس: 2. لو الـ match فشل [[$Matches]] بتفضل بقيمتها القديمة، فمتقراهاش غير لما الشرط يطلع True.`,
-            R`[[-contains]] بيسأل «الـ array دي فيها القيمة دي؟» فيرجّع True. الـ array على الشمال، وبيقارن العنصر كله بالظبط مش جزء منه.`,
-            R`[[-in]] نفس السؤال بس مقلوب: القيمة على الشمال والـ array على اليمين، فيرجّع True. اختار اللي يتقري أسهل في الجملة بتاعتك.`,
-            R`لما الشمال array، عوامل المقارنة بتشتغل كفلتر: بترجّع العناصر اللي الشرط صح عليها (5 و 8 و 12) مش True أو False. عشان كده [[if ($list -eq 0)]] ممكن تتصرف غريب.`,
-            R`اكتب [[$null]] على الشمال دايمًا. لو [[$x]] كان array، [[$x -eq $null]] كانت هتفلتر الـ array وترجّع عناصر بدل True/False. هنا [[$x]] مش متعرّف فقيمته [[$null]]، فالناتج True.`,
-            R`نوع الشمال بيحدد العملية: الشمال نص، فاليمين بيتحوّل نص والـ [[+]] بتلزق: 82. ده سبب مشهور لأرقام غريبة لما رقم يجي كنص من ملف.`,
-            R`الشمال رقم، فاليمين ([["2"]]) بيتحوّل رقم والـ [[+]] بتجمع: 10. لو اليمين مينفعش يتحوّل رقم (زي [["abc"]]) هيطلع error.`
-          ],
-          sol: R`جربت المثال على PowerShell 7.6 و 5.1 وطلع نفس الناتج بالترتيب: [[True]] و [[True]] و [[False]] و [[True]] و [[False]] و [[True]] و [[True]] و [[2]] و [[True]] و [[True]]، وبعدين 5 و 8 و 12 كل واحد في سطر، و [[True]] و [[82]] و [[10]].
-
-الحل في الـ solCode، والاتنين طلعوا [[True]] مع [[.JPG]] لأن [[-in]] و [[-match]] مش بيفرّقوا كابيتال وسمول. في الـ regex [[\.]] نقطة حقيقية و [[(jpe?g|png)]] يعني jpg أو jpeg أو png و [[$]] آخر النص. لو كتبت [[$ext -contains ".jpg"]] هتلاقيها شغالة صدفة (لأن النص عنصر واحد بيساوي)، بس دي مش وظيفتها، ومع [[".jpeg"]] مش هتلاقي jpg.`,
-          solCode: R`$ext = ".JPG"
-$ext -in ".jpg", ".jpeg", ".png"
-$ext -match '^\.(jpe?g|png)$'`
-        },
-        {
-          cmd: "if / switch",
-          title: "الشروط",
-          desc: R`[[if (شرط) { كود }]]: الشرط بين أقواس هلالية، والكود بين أقواس معقوفة، وبعده [[elseif (شرط تاني) { }]] و [[else { }]] اختياريين. والنص لوحده في سطر بيتطبع، فمش محتاج echo.
-
-المقارنة بكلمات مش رموز: [[-eq]] يساوي، و [[-ne]] مش يساوي، و [[-gt]] أكبر، و [[-lt]] أصغر، و [[-like]] و [[-match]] للنصوص (كلهم في درس «عوامل المقارنة»). والربط: [[-and]] الاتنين صح، و [[-or]] واحد منهم، و [[-not]] (أو [[!]]) العكس. ولو الشرط أمر، حطه في أقواس جوه الأقواس: [[if ((Test-Path .env) -and ...)]]. أشهر غلطة: [[if ($x > 5)]] مش بيقارن، [[>]] بيكتب 5 في ملف اسمه 5 (جرّبها في «جرّب»)، و [[==]] بيطلع error.
-
-[[switch ($value) { ... }]] أنضف من if كتير ورا بعض: كل سطر جواه قيمة وبعدها الكود بتاعها، و [[default]] لأي حاجة تانية. و [[$args[0]]] أول argument اتبعت للسكربت لو مفيهوش param (الطريقة الأحسن في درس «param()»).`,
-          example: R`$port = 3000
-if ($port -eq 3000) {
-    "Default port"
-} elseif ($port -lt 1024) {
-    "Needs admin"
-} else {
-    "Custom port"
-}
-
-if ((Test-Path .env) -and -not (Test-Path .env.example)) {
-    "Missing example file"
-}
-
-switch ($args[0]) {
-    "start" { "Starting..." }
-    "stop"  { "Stopping..." }
-    default { "Usage: script.ps1 start|stop" }
-}`,
-          try: R`جرب [[if (5 > 3) { "yes" }]] وشوف الملف اللي اتعمل اسمه 3.`,
-          practice: [
-            { lvl: 'سريع', t: R`**مسألة:** [[$free = 15]]، وصنّف المساحة الفاضية بـ [[if]] و [[elseif]] و [[else]]: أقل من 10 [[critical]]، أقل من 20 [[low]]، غير كده [[ok]].`, done: R`15 بتطبع low، و 5 critical، و 50 ok، و 10 بالظبط low (لأن [[-lt]] «أصغر» بس مش «أصغر أو يساوي»).` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[switch -Wildcard]] على أسامي ملفات: [[switch -Wildcard (Get-ChildItem -Name) { '*.log' { "$_ log" } '*.ps1' { "$_ script" } default { "$_ other" } }]].`, done: R`كل ملف في الفولدر ليه سطر واحد بنوعه، لأن [[switch]] على لستة بيلف على كل عنصر لوحده و [[$_]] هو العنصر الحالي.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اعدّ مستويات لوج: ملف فيه سطور INFO و WARN و ERROR، و [[$cnt = @{}; switch -Regex -File .\log.txt { '\b(INFO|WARN|ERROR)\b' { $cnt[$Matches[1] ]++ } }]]. وبعدين جرّب [[switch (5) { 5 { 'first' } 5 { 'second' } }]] ونفسها بـ [[break]] بعد first.`, done: R`العدد لكل مستوى زي [[(Select-String -Path .\log.txt -Pattern '\bERROR\b').Count]] بالظبط. والتجربة التانية بتطبع first و second الاتنين: [[switch]] بيكمّل على كل الحالات اللي بتطابق، ومع [[break]] بيطبع first بس.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** فيهم غلطتين مشهورتين: [[$n = 3; if ($n > 10) { 'big' } else { 'small' }]] و [[$x = 0; if ($x = 5) { "x is $x" }]]. شغّلهم في فولدر تجربة، واعرف كل واحد عمل إيه بالظبط.`, done: R`الأول طبع [[small]] وعمل ملف اسمه [[10]] (الـ [[>]] تحويل لملف)، والتاني دخل الـ if وطبع [[x is 5]] لأن [[=]] تخزين مش مقارنة. والتصليح [[-gt]] و [[-eq]]، وامسح ملف [[10]].` },
-            { lvl: 'تطبيق', t: R`**refactor:** [[if ($ext -eq '.jpg' -or $ext -eq '.png') { 'image' } elseif ($ext -eq '.mp4') { 'video' } else { 'other' }]]. اكتبه بـ [[switch]] من غير ما الناتج يتغيّر، واختبر الاتنين على [[.jpg]] و [[.PNG]] و [[.mp4]] و [[.txt]].`, done: R`نسخة [[switch ($ext) { { $_ -in '.jpg', '.png' } { 'image' } '.mp4' { 'video' } default { 'other' } }]] بتطلّع نفس الأربع نواتج ([[image]] و [[image]] و [[video]] و [[other]])، و [[.PNG]] الكابيتال طلع image في الاتنين لأن المقارنة مش بتفرّق في الحروف.` },
-          ],
-          flag: "script",
-          deep: {
-            why: R`السكربت محتاج ياخد قرارات: الملف موجود؟ الأمر نجح؟ المستخدم كتب start ولا stop؟ وهنا أكتر مكان بيقع فيه اللي جاي من لغة تانية، لأن المقارنة بكلمات زي [[-eq]] مش رموز.`,
-            how: R`[[if (condition) { } elseif { } else { }]]. الأقواس الهلالية [[()]] مهمة حوالين الشرط.
-
-عوامل المقارنة: [[-eq]] يساوي، [[-ne]] مش يساوي، [[-gt]] أكبر، [[-lt]] أصغر، [[-ge]] أكبر أو يساوي، [[-le]] أصغر أو يساوي، [[-like "*.txt"]] wildcard، [[-match "regex"]] regex، [[-contains]] تحقق من وجود في array.
-
-وللنصوص: [[-ceq]] case-sensitive. والنفي بـ [[-not]] أو [[!]].
-
-[[switch]] أنضف لما عندك كذا احتمال: بيقارن على [[$_]] وبيسمح بـ wildcards وregex.`,
-            when: "أي logic في السكربت. التحقق من وجود ملف. المقارنة بين قيمتين.",
-            mistakes: "استخدام [[==]] بدل [[-eq]] أو [[>]] بدل [[-gt]]. مش شغالة في PowerShell."
-          },
-          teach: R`## الفكرة: السكربت بيختار يعمل إيه
-
-المثال ٣ حتت: [[if]] بـ ٣ احتمالات، و [[if]] بشرطين، و [[switch]] على كلمة اتبعتت للسكربت. اتحفظ [[script.ps1]] واتشغّل في PowerShell 7.6 و 5.1 بكذا شكل، ونفس الناتج في الاتنين.
-
----
-
-## ١. [[if]] و [[elseif]] و [[else]]
-
-~~~powershell
-$port = 3000
-if ($port -eq 3000) {
-    "Default port"
-} elseif ($port -lt 1024) {
-    "Needs admin"
-} else {
-    "Custom port"
-}
-~~~
-
-~~~text الناتج
-Default port
-~~~
-
-### الشكل
+بقى فيه فولدر [[dist]] زيادة. يعني:
 
 ~~~text
-if (الشرط) { الكود لو صح }
-elseif (شرط تاني) { الكود لو الأول غلط والتاني صح }
-else { الكود لو ولا واحد صح }
+-Path dist\*   →  out\index.html
+-Path dist     →  out2\dist\index.html
 ~~~
 
-- **الأقواس الهلالية** [[( )]] حوالين الشرط، و **المعقوفة** [[{ }]] حوالين الكود.
-- [[$port -eq 3000]]: [[-eq]] يساوي (مش [[==]]). صح، فطبع [[Default port]] ومبصّش على الباقي.
-- [[elseif]] و [[else]] اختياريين، وتقدر تحط [[elseif]] كتير.
-- [["Default port"]] نص لوحده في سطر، فبيتطبع.
+وده بيفرق لما ترفع الـ zip على سيرفر وتفكه في [[/var/www/html]]: إما الموقع يشتغل، إما يبقى في [[/var/www/html/dist]].
 
-جربت [[$port = 80]]: الأول غلط، والتاني ([[80 -lt 1024]]، [[-lt]] أصغر من) صح، فطبع [[Needs admin]]. ليه 1024؟ لأن البورتات تحت 1024 كانت محجوزة للأدمن تاريخيًا.
-
----
-
-## ٢. شرطين مع بعض
-
-~~~powershell
-if ((Test-Path .env) -and -not (Test-Path .env.example)) {
-    "Missing example file"
-}
-~~~
-
-نفكّه من جوه لبرة:
-
-| الحتة | معناها |
-|---|---|
-| [[Test-Path .env]] | الملف .env موجود؟ True أو False |
-| [[( ... )]] حواليه | نفّذ الأمر الأول وخد ناتجه. من غيرها PowerShell هيفتكر [[-and]] parameter لـ Test-Path |
-| [[-not ( ... )]] | اعكس: موجود يبقى False |
-| [[-and]] | الاتنين لازم يبقوا صح |
-| الأقواس اللي برة | أقواس الـ if نفسها |
-
-يعني «فيه .env ومفيش .env.example». في فولدر فاضي مطبعش حاجة، ولما عملت ملف .env بس طبع [[Missing example file]]. وفيه [[-or]] واحد منهم كفاية، و [[!]] اختصار [[-not]].
-
----
-
-## ٣. [[switch]]
-
-~~~powershell
-switch ($args[0]) {
-    "start" { "Starting..." }
-    "stop"  { "Stopping..." }
-    default { "Usage: script.ps1 start|stop" }
-}
-~~~
-
-- [[$args]] array فيها الكلام اللي اتكتب بعد اسم السكربت (لو السكربت مفيهوش [[param()]])، و [[$args[0]]] أول كلمة.
-- [[switch (القيمة) { }]] بيقارنها بكل سطر جوه بالترتيب. السطر شكله: القيمة، وبعدها الكود بين [[{ }]].
-- [[default]] لو ولا واحدة طابقت.
-
-جربته بالأشكال دي:
+### لو شغلته تاني
 
 ~~~text الناتج
-.\script.ps1          →  Default port
-                          Usage: script.ps1 start|stop
-.\script.ps1 start    →  Default port
-                          Starting...
-.\script.ps1 STOP     →  Default port
-                          Stopping...
+The archive file ...\dist.zip already exists. Use the -Update parameter to update the existing archive file or use the -Force parameter to overwrite the existing archive file.
 ~~~
 
-[[Default port]] بتطلع كل مرة لأنها من الحتة الأولى. و [[STOP]] كابيتال اشتغلت، لأن [[switch]] زي [[-eq]] مش بيفرّق كابيتال وسمول. ومن غير argument، [[$args[0]]] بيبقى [[$null]] فراح لـ [[default]]. والـ [[|]] جوه النص [["start|stop"]] مجرد حرف، مش pipe، لأنه جوه علامات تنصيص.
+و [[Expand-Archive]] تاني على نفس الفولدر:
 
-و [[switch -Wildcard]] بيخليه يقارن بـ [[*]]: جربت [[switch -Wildcard ("app.log") { "*.log" { "log file" } }]] فطبع [[log file]].
+~~~text الناتج
+Failed to create file '...\out\assets\app.css' while expanding the archive file '...\dist.zip' contents as the file '...\out\assets\app.css' already exists. Use the -Force parameter if you want to overwrite ...
+~~~
+
+(قصّرت المسارات بـ [[...]].) الحل في الرسالتين: [[-Force]].
 
 ---
 
-## ٤. الغلطة اللي في الـ try: [[if (5 > 3)]]
+## ٣. [[tar -czf app.tar.gz app]]
+
+[[tar]] برنامج موجود في ويندوز 10 و 11 ([[Get-Command tar]] طلع [[C:\WINDOWS\system32\tar.exe]])، وبنفس حروف لينكس:
+
+| الحرف | معناه |
+|---|---|
+| [[-c]] | create: اعمل أرشيف |
+| [[-z]] | اضغطه بـ gzip |
+| [[-f app.tar.gz]] | file: اسم الملف، ولازم ييجي بعده على طول |
+| [[app]] | اللي هيتضغط |
+
+وعشان تشوف اللي جواه من غير ما تفكه ([[-t]] = list):
 
 ~~~powershell
-if (5 > 3) { "yes" }
+tar -tzf app.tar.gz
 ~~~
 
-مطبعش حاجة، وظهر ملف جديد اسمه [[3]]، جواه [[5]]. [[>]] مش «أكبر من»، دي redirect: «اكتب 5 في ملف اسمه 3». والكتابة ملهاش output، فالشرط اتحسب False. حجم الملف 3 bytes في 7 و 8 في 5.1 (لأن 5.1 بيكتب UTF-16). امسحه بـ [[Remove-Item 3]].
-
-و [[==]] بيطلع error صريح، وده أحسن:
-
-~~~text الناتج من if (5 == 3) في 7
-ParserError:
-     | The assignment expression is not valid. ...
+~~~text الناتج
+app/
+app/src/
+app/src/server.js
 ~~~
+
+لاحظ إن tar بيحط الفولدر نفسه ([[app/]]) جوه الأرشيف، زي [[Compress-Archive]] من غير [[\*]]. والفك: [[tar -xzf app.tar.gz]] ([[-x]] = extract).
 
 ---
+
+## على لينكس والماك
+
+| | PowerShell | لينكس والماك |
+|---|---|---|
+| zip | [[Compress-Archive -Path dist\* -DestinationPath dist.zip]] | [[cd dist && zip -r ../dist.zip .]] |
+| فك zip | [[Expand-Archive dist.zip -DestinationPath out]] | [[unzip dist.zip -d out]] |
+| tar.gz | [[tar -czf app.tar.gz app]] | نفسه |
 
 ## الخلاصة
 
-| عايز | اكتب |
-|---|---|
-| شرط | [[if ($x -eq 1) { } elseif (...) { } else { }]] |
-| شرطين | [[-and]] و [[-or]] و [[-not]] |
-| أمر جوه شرط | في أقواس: [[(Test-Path .env)]] |
-| قيمة واحدة واحتمالات كتير | [[switch ($x) { "a" { } default { } }]] |
-| أكبر من | [[-gt]]، مش [[>]] (دي بتعمل ملف) |`,
+~~~text
+dist\*      اللي جوه الفولدر (من غير الفولدر نفسه)
+dist        الفولدر نفسه جوه الـ zip
+-Force      اكتب فوق الموجود
+tar -czf    موجود في ويندوز 10/11 بنفس حروف لينكس
+~~~`,
           lines: [
-            R`بيحط 3000 في [[$port]] عشان الشروط اللي تحت يبقى عندها قيمة تختبرها. غيّر الرقم وشغّل تاني وشوف الفرع اللي بيتنفذ بيتغيّر.`,
-            R`بيسأل «[[$port]] يساوي 3000؟». المقارنة بـ [[-eq]] مش [[==]]، والشرط بين أقواس هلالية والكود اللي يتنفذ لو صح بين معقوفة. لو صح بيتنفذ ده ويتخطى الباقي.`,
-            R`نص لوحده في سطر بيتطبع، فمش محتاج [[echo]] أو [[Write-Host]]. ده الكود اللي بيتنفذ لو الشرط الأول صح.`,
-            R`[[elseif]] بيتسأل بس لو الشرط اللي قبله طلع غلط: «طب البورت أقل من 1024؟» ([[-lt]] أصغر من). البورتات دي محجوزة للسيستم وغالبًا محتاجة صلاحيات أدمن.`,
-            R`النص اللي بيتطبع لو البورت أقل من 1024.`,
-            R`[[else]] من غير شرط: بيتنفذ لو كل الشروط اللي فوقه طلعت غلط، فهو «أي حالة تانية».`,
-            R`النص اللي بيتطبع لو البورت مش 3000 ومش أقل من 1024.`,
-            R`بيقفل كتلة [[else]]، وبكده الـ [[if]] كلها خلصت.`,
-            R`شرطين لازم الاتنين يبقوا صح ([[-and]]): ملف [[.env]] موجود، و [[.env.example]] مش موجود ([[-not]] بيعكس True لـ False). كل أمر جوه أقواس لوحده عشان يتنفذ الأول ويرجّع True أو False قبل ما [[-and]] تشتغل.`,
-            R`الرسالة اللي بتطلع لو عندك [[.env]] ومفيش نسخة مثال منه للناس اللي هتشتغل معاك.`,
-            R`بيقفل الـ [[if]] التانية.`,
-            R`[[switch]] بيقارن قيمة واحدة بكذا احتمال. هنا القيمة [[$args[0]]]: أول كلمة اتكتبت بعد اسم السكربت (لو السكربت مفيهوش [[param()]]). المقارنة مش بتفرّق كابيتال وسمول.`,
-            R`لو القيمة start، بيطبع Starting.... كل سطر: القيمة وبعدها كودها بين معقوفة.`,
-            R`لو القيمة stop، بيطبع Stopping.... خلي بالك إن [[switch]] بيكمّل يقارن بعد أول تطابق، فلو قيمتين اتطابقوا الاتنين هيتنفذوا؛ حط [[break]] جوه الكود لو عايز يقف.`,
-            R`[[default]] بيتنفذ لو مفيش ولا قيمة اتطابقت، بما فيهم لو السكربت اتشغّل من غير argument خالص. هنا بيطبع طريقة الاستخدام الصح.`,
-            R`بيقفل الـ [[switch]].`
+            R`[[-Path dist\*]] النجمة معناها «محتوى الفولدر»، فجوه الـ zip هتلاقي index.html و assets على طول من غير فولدر dist حواليهم، وده اللي أغلب الاستضافات عايزاه. لو كتبت [[-Path dist]] من غير النجمة، الـ zip هيبقى جواه فولدر dist واللي فيه. ولو [[dist.zip]] موجود بيطلع error إلا مع [[-Force]] أو [[-Update]].`,
+            R`[[Expand-Archive]] بيفك الـ zip في فولدر [[out]]، وبيعمل الفولدر لو مش موجود. ولو فيه ملفات بنفس الأسامي جوه out بيطلع error ومبيكتبش فوقها إلا مع [[-Force]].`,
+            R`[[tar]] برنامج جاي مع ويندوز 10 و 11، بنفس حروف لينكس: [[-c]] اعمل أرشيف، و [[-z]] اضغطه gzip، و [[-f app.tar.gz]] اسم الملف، وفي الآخر [[app]] الفولدر اللي هيتضغط. مفيد لما ترفع لسيرفر لينكس متعوّد على tar.gz.`,
           ],
-          sol: R`[[if (5 > 3) { "yes" }]] مطبعش [[yes]]، ولو عملت [[Get-ChildItem]] هتلاقي ملف جديد اسمه [[3]]، وجواه [[5]]. جربتها بالظبط كده في 7.6 و 5.1. [[>]] في PowerShell redirect زي bash، فالشرط بقى «اكتب 5 في ملف اسمه 3»، والشرط نفسه ملوش output فاتحسب False. (حجم الملف 3 bytes في 7، و 8 في 5.1، لأن [[>]] في 5.1 بيكتب UTF-16.)
+          sol: R`[[Compress-Archive -Path app\* -DestinationPath app.zip]] وبعدين [[Expand-Archive app.zip -DestinationPath out]]. جربتها فـ [[Get-ChildItem out -Recurse -Name]] طلع [[src]] و [[src\server.js]] زي الأصل.
 
-الصح [[if (5 -gt 3) { "yes" }]] وده طبع [[yes]]. امسح الملف بـ [[Remove-Item 3]]. ولو جربت [[==]] بيطلع ParserError: [[The assignment expression is not valid]]. والغلطة دي مبتطلعش أي error، عشان كده خطيرة في السكربتات: الشرط دايمًا False وملفات بأرقام بتظهر في الفولدر.`
+لو كتبت [[-Path app]] من غير [[\*]]، الـ zip هيبقى جواه فولدر app، فبعد الفك هتلاقي [[out\app\src]]. ولو شغلت الضغط تاني على نفس اسم الـ zip هيطلع [[The archive file ... already exists. Use the -Update parameter ... or use the -Force parameter]]، ونفس الحكاية Expand-Archive على فولدر فيه نفس الملفات محتاج [[-Force]].`,
+          solCode: R`Compress-Archive -Path app\* -DestinationPath app.zip
+Expand-Archive app.zip -DestinationPath out
+Get-ChildItem out -Recurse -Name`
         },
         {
-          cmd: "foreach / for / while",
-          title: "اللوب",
-          desc: R`اللوب بيكرر كود. PowerShell فيه ٣ أنواع، وكل واحد ليه استخدام:
+          cmd: "Get-FileHash",
+          title: "اتأكد إن الملف سليم",
+          desc: R`الهاش (hash) بصمة للملف: رقم طويل بيتحسب من كل بايت فيه، ولو بايت واحد اتغير البصمة كلها بتتغير. [[Get-FileHash]] بيحسبها، و [[-Algorithm SHA256]] نوع البصمة (وده الافتراضي أصلًا، والمواقع غالبًا بتكتبه). المقابل في لينكس [[sha256sum]].
 
-[[foreach ($f in $list) { }]] بيلف على كل عنصر في لستة، و [[$f]] اسم انت بتختاره للعنصر الحالي. ده الأكتر استخدامًا، وبيلف على أي حاجة: ملفات أو أرقام أو أسطر. و [[for ($i = 1; $i -le 3; $i++) { }]] لوب بعدّاد بنفس شكل JavaScript و C: البداية، والشرط ([[-le]] يعني أصغر من أو يساوي)، والزيادة ([[$i++]] زوّد واحد). و [[while (شرط) { }]] بيفضل يلف طول ما الشرط صح، فلازم حاجة جوه تغيّره وإلا هيلف للأبد.
+الاستخدام: صفحة تحميل برنامج بتكتب الـ SHA256 بتاعه، تحسبه انت على الملف اللي نزل وتقارن. لو زي بعض، الملف وصل سليم ومحدش عدّل فيه. ونفس الفكرة تتأكد إن نسخة باك أب زي الأصل.
 
-في الآخر [[1..5 | ForEach-Object { $_ * 2 }]] نفس فكرة التكرار بس جوه pipeline. و [[break]] يخرج من اللوب، و [[continue]] يعدّي للّفة اللي بعدها. وخلي بالك: [[foreach]] كلمة اللوب و [[ForEach-Object]] أمر الـ pipe حاجتين مختلفين، حتى لو [[foreach]] كمان اختصار ليه بعد [[|]].`,
-          example: R`foreach ($f in Get-ChildItem *.log) {
-    "$($f.Name): $($f.Length) bytes"
-}
-
-for ($i = 1; $i -le 3; $i++) {
-    "Try $i"
-}
-
-$n = 0
-while ($n -lt 3) {
-    $n++
-}
-
-1..5 | ForEach-Object { $_ * 2 }`,
-          try: "اعمل 5 فولدرات day1 لـ day5 بلوب.",
+المقارنة الأسهل: [[(Get-FileHash .\setup.exe).Hash -eq "الرقم من الموقع"]] بترجع True أو False، و [[-eq]] مش بيفرّق بين الحروف الكابيتال والسمول، فمش مشكلة إن الموقع كاتبه سمول. و [[.\setup.exe]] يعني الملف في الفولدر الحالي.`,
+          example: R`Get-FileHash .\setup.exe -Algorithm SHA256`,
+          try: "اطلع الهاش لأي ملف عندك.",
           practice: [
-            { lvl: 'سريع', t: R`**أشكال:** بـ [[for]] جوه [[for]] اطبع جدول ضرب من ١ لـ ٥، كل خانة ٣ حروف ([[{0,3}]] مع [[-f]]) وكل صف في سطر.`, done: R`٥ سطور والأعمدة على خط واحد، وآخر سطر [[  5 10 15 20 25]]. ولو غيّرت ٥ لـ ٩ الجدول بيكبر من غير ما يتلخبط لحد ما رقم يعدّي ٣ خانات.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** استنى ملف يظهر بـ [[while]]: لوب بيسأل [[Test-Path .\ready.txt]] كل ثانية بحد أقصى ١٠ مرات، ويطبع [[waiting 1]] و [[waiting 2]]... واعمل الملف من نافذة تانية وهو بيستنى.`, done: R`لما تعمل الملف اللوب بيقف في اللفة اللي بعدها ويطبع [[ready]]. ولو معملتوش بيقف بعد ١٠ محاولات ويطبع [[timeout]]، يعني مستحيل يلف للأبد.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اقرا [[tasks.txt]] سطر سطر بـ [[foreach]]: اللي بيبدأ بـ [[#]] اتخطاه بـ [[continue]]، ولما توصل لسطر [[END]] اقف بـ [[break]]. وبعدين لوبين جوه بعض واخرج من الاتنين مرة واحدة بـ label: [[:outer foreach ($i in 1..3) { foreach ($j in 1..3) { if ($j -eq 2) { break outer }; "$i-$j" } }]].`, done: R`مفيش ولا سطر تعليق اتطبع، ولا أي سطر بعد END. و [[break outer]] بيطبع [[1-1]] بس ويوقف اللوب الخارجي كمان، بينما [[break]] من غير label كان هيخرج من الداخلي بس ويطبع [[1-1]] و [[2-1]] و [[3-1]].` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ملف فيه سطرين: [["start"]] وتحته [[foreach ($f in Get-ChildItem) { $f.Name } | Sort-Object]]. لما تشغّله، [["start"]] هيتطبع ولا لأ؟ وإيه أول كلمة في الرسالة؟ اكتب توقعك وشغّله في 7 و 5.1.`, done: R`توقعت إن مفيش حاجة هتتطبع خالص (ParserError قبل التنفيذ)، والرسالة فيها [[An empty pipe element is not allowed]] في النسختين، وفي 7 بتبدأ بـ [[ParserError:]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** صلّح السكربت ده بالـ ٣ طرق ([[$( )]] و [[& { }]] ومتغير): [[foreach ($p in Get-Process) { "$($p.Name) $([int]($p.WS/1MB))" } | Select-Object -First 5]]. وبعدين اكتبه بـ [[ForEach-Object]].`, done: R`الأربع نسخ بيطبعوا ٥ سطور بالشكل [[name 123]] من غير أخطاء في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** كرر قياس الدرس على [[1..2000000]] بـ [[Measure-Command]] للحلول التلاتة مع [[Select-Object -First 1]]، وبعدين غيّرها لـ [[-Last 1]] وقيس تاني. مين كسب المرة دي، وليه؟`, done: R`مع [[-First 1]] [[$( )]] أبطأ بمئات المرات. ومع [[-Last 1]] الميزة اختفت لأن الكل لازم يتلف: [[$( )]] و [[& { }]] قريبين، و [[ForEach-Object]] بقى الأبطأ (في المعمل حوالي ٣ و ٢ و ٥.٥ ثانية في 7.6، و ٥ و ٤ و ١٥ في 5.1) لأن الـ script block بتاعه بيتنادى مرة لكل عنصر. وكتبت السبب في جملتين.` },
+            { lvl: 'سريع', t: R`احسب الهاش لملف نصي، وغيّر فيه حرف واحد، واحسبه تاني: [[(Get-FileHash .\a.txt).Hash]].`, done: R`الرقمين ٦٤ حرف ([[.Hash.Length]] بيطلع 64 و [[(Get-FileHash .\a.txt).Algorithm]] بيطلع SHA256)، ومختلفين في أغلب الحروف رغم إنك غيّرت حرف واحد بس.` },
+            { lvl: 'تطبيق', t: R`اعمل ملف [[SHA256SUMS.txt]] بشكل لينكس (الهاش ومسافتين واسم الملف في كل سطر) لكل ملفات فولدر، وسكربت بيقراه سطر سطر ويطبع OK أو FAIL لكل ملف. اكتب الهاش في الملف سمول بـ [[.ToLower()]] زي ناتج [[sha256sum]].`, done: R`كله OK، ولو غيّرت حرف في ملف واحد هو بس اللي بيطلع FAIL. والمقارنة بـ [[-eq]] بتعدّي رغم إن [[Get-FileHash]] بيطلّع الهاش كابيتال والملف سمول، لأن [[-eq]] مش بيفرّق؛ و [[-ceq]] كانت هتطلّع FAIL للكل.` },
+            { lvl: 'تحدي', t: R`لاقي الملفات المكررة في فولدر حتى لو أساميها مختلفة: [[Get-ChildItem -Recurse -File | Get-FileHash | Group-Object Hash | Where-Object Count -gt 1]]، واطبع لكل مجموعة المسارات والمساحة الضايعة.`, done: R`لو نسخت ملف بـ ٣ أسامي بيطلع group واحد فيه ٣ مسارات، والمساحة الضايعة = حجم الملف × 2، والملفات اللي شبه بعض بس مش زي بعض بالظبط مبتطلعش. وعلى فولدر كبير بقى أسرع لما عملت [[Group-Object Length]] الأول وحسبت الهاش بس للملفات اللي ليها نفس الحجم.` },
           ],
-          ci: [
-            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`pwsh`, run: R`try { [scriptblock]::Create('foreach ($n in 1..3) { $n } | Select-Object -First 1') | Out-Null } catch { $_.Exception.Message }
-$(foreach ($n in 1..5) { $n * 10 }) | Select-Object -First 2
-& { foreach ($n in 1..5) { $n * 10 } } | Select-Object -Last 1`, expect: [R`An empty pipe element is not allowed`, R`20`, R`50`] },
-            { os: [R`windows`], sh: R`powershell`, run: R`try { [scriptblock]::Create('foreach ($n in 1..3) { $n } | Select-Object -First 1') | Out-Null } catch { $_.Exception.Message }
-$(foreach ($n in 1..5) { $n * 10 }) | Select-Object -First 2`, expect: [R`An empty pipe element is not allowed`, R`20`] },
-          ],
-          flag: "script",
           deep: {
-            why: R`أي أتمتة حقيقية معناها «اعمل نفس الحاجة لكل ملف أو كل سيرفر أو كل سطر». من غير لوب هتكتب نفس السطر مية مرة.`,
-            how: R`[[foreach ($item in $collection) { }]] أوضح لوب. [[for ($i = 0; $i -lt 10; $i++) { }]] للعد. [[while ($condition) { }]] طول ما شرط صح.
+            why: "التأكد إن ملف وصل سليم بعد النقل أو نزل بدون تعديل. زي sha256sum في bash.",
+            how: R`[[Get-FileHash file.zip]] بيحسب SHA256 افتراضيًا، والناتج object فيه [[Algorithm]] و [[Hash]] (بحروف كابيتال) و [[Path]]. و [[-Algorithm SHA512]] أو [[SHA1]] أو [[MD5]] لو الموقع حاطط نوع تاني، بس MD5 و SHA1 ضعاف ومينفعوش يثبتوا إن محدش لعب في الملف.
 
-وهنا مهم تعرف الفرق بين [[ForEach-Object]] في pipeline و[[foreach]] في السكربت: ForEach-Object pipeline بيبدأ يعالج بمجرد ما يجي أول element. foreach في السكربت بيجمع كل الـ collection أول. عشان كده لو بتتعامل مع output ضخم، ForEach-Object في pipeline أحسن للذاكرة.
+[[(Get-FileHash file.zip).Hash]] بيرجّع البصمة كنص بس، فتقارنها على طول: [[(Get-FileHash file.zip).Hash -eq "abc123..."]] بيرجّع True أو False. و [[-eq]] مش بيفرّق كابيتال من سمول، فلو الموقع كاتبها بحروف سمول هتطابق عادي.
 
-[[break]] يخرج من اللوب. [[continue]] يعدّي للـ iteration الجاية.`,
-            when: "تعمل حاجة على كل ملف أو كل عنصر.",
-            mistakes: R`[[foreach]] مع pipeline بدل [[ForEach-Object]] فـ PowerShell يجمع كل الـ objects في الذاكرة الأول. وتكتب [[| Select-Object]] (أو أي pipe) بعد قفلة [[foreach (...) { }]] على طول، فيطلعلك [[An empty pipe element is not allowed]] والسكربت كله ميشتغلش لأنه ParserError: لفّه في [[$( )]] أو [[& { }]].`
+ومتقارنش 64 حرف بعينك: انسخ البصمة من الموقع وحطها في الـ [[-eq]].`,
+            when: "بعد تحميل برنامج. بعد نسخ ملفات مهمة. للتأكد من سلامة باك أب.",
+            mistakes: "نسيان إن الأحرف lowercase وuppercase ممكن تختلف في الـ hash المعروض وذاك. PowerShell بيطبع uppercase."
           },
-          teach: R`## الفكرة: نفس الكود، كذا مرة
+          teach: R`## الأول: البصمة
 
-المثال فيه ٤ طرق تكرر بيها كود، وكل واحدة ليها استخدام. اتشغّل كملف في PowerShell 7.6 و 5.1 في فولدر فيه ملفين لوج: [[app.log]] و [[error.log]]، ونفس الناتج في الاتنين.
-
----
-
-## ١. [[foreach]]: لكل عنصر في لستة
-
-~~~powershell
-foreach ($f in Get-ChildItem *.log) {
-    "$($f.Name): $($f.Length) bytes"
-}
-~~~
-
-~~~text الناتج
-app.log: 13 bytes
-error.log: 122 bytes
-~~~
-
-### نفكّه
-
-| الحتة | معناها |
-|---|---|
-| [[Get-ChildItem *.log]] | هات الملفات اللي آخرها .log. ده بيتنفذ الأول ويرجّع لستة |
-| [[foreach ( ... in ... )]] | لف على اللستة دي |
-| [[$f]] | اسم انت بتختاره للعنصر الحالي. أول لفة app.log، والتانية error.log |
-| [[{ ... }]] | الكود اللي بيتكرر |
-| [[$($f.Name)]] | اسم الملف، و [[$( )]] لازمة عشان النقطة جوه النص |
-| [[$($f.Length)]] | الحجم بالـ byte |
-
-ليه app.log حجمه 13 مع إن جواه [[hello world]] (11 حرف)؟ لأن آخر الملف فيه سطر جديد، وعلى ويندوز السطر الجديد حرفين (CR و LF)، فـ 11 + 2 = 13.
+الهاش رقم ثابت الطول بيتحسب من **كل بايت** في الملف. نفس الملف = نفس الهاش دايمًا، وأي تغيير ولو حرف = هاش مختلف تمامًا. الأمر سطر واحد، فهنفكه ونجرّب الفكرة نفسها. اتشغّل على ويندوز 11 في PowerShell 7.6.
 
 ---
 
-## ٢. [[for]]: عدّاد
+## الأمر
 
 ~~~powershell
-for ($i = 1; $i -le 3; $i++) {
-    "Try $i"
-}
-~~~
-
-~~~text الناتج
-Try 1
-Try 2
-Try 3
-~~~
-
-جوه الأقواس ٣ حتت بينهم [[;]]، نفس شكل JavaScript و C:
-
-| الحتة | امتى بتتنفذ | معناها |
-|---|---|---|
-| [[$i = 1]] | مرة واحدة في الأول | ابدأ من 1 |
-| [[$i -le 3]] | قبل كل لفة | كمّل طول ما [[$i]] أصغر من أو يساوي 3 ([[-le]] = less or equal) |
-| [[$i++]] | بعد كل لفة | زوّد 1 |
-
-ولو كتبت [[-lt 3]] (أصغر من بس) هتلف مرتين بس.
-
----
-
-## ٣. [[while]]: طول ما الشرط صح
-
-~~~powershell
-$n = 0
-while ($n -lt 3) {
-    $n++
-}
-~~~
-
-السطور دي مبتطبعش حاجة، لأن [[$n++]] بيغيّر المتغير من غير output. بعد اللوب [[$n]] بقى 3 (جربت أطبعه). الترتيب:
-
-~~~text اللفات
-n = 0  →  0 -lt 3 صح  →  n بقى 1
-n = 1  →  1 -lt 3 صح  →  n بقى 2
-n = 2  →  2 -lt 3 صح  →  n بقى 3
-n = 3  →  3 -lt 3 غلط →  خروج
-~~~
-
-لو نسيت [[$n++]]، الشرط هيفضل صح للأبد واللوب مش هيقف (Ctrl+C يوقفه).
-
----
-
-## ٤. [[ForEach-Object]]: التكرار في pipeline
-
-~~~powershell
-1..5 | ForEach-Object { $_ * 2 }
-~~~
-
-~~~text الناتج
-2
-4
-6
-8
-10
-~~~
-
-- [[1..5]]: الـ [[..]] بتعمل لستة أرقام من 1 لـ 5.
-- [[|]] بيبعتهم واحد واحد للأمر اللي بعده.
-- [[ForEach-Object { }]] بينفّذ الكود لكل رقم جاي.
-- [[$_]] هو العنصر الحالي في الـ pipeline (زي [[$f]] في foreach بس اسمه ثابت).
-- [[* 2]] ضرب.
-
----
-
-## ٥. [[break]] و [[continue]]
-
-جربت:
-
-~~~powershell
-foreach ($i in 1..10) { if ($i -eq 2) { continue }; if ($i -eq 4) { break }; $i }
-~~~
-
-~~~text الناتج
-1
-3
-~~~
-
-[[continue]] عند 2 عدّى اللفة دي، و [[break]] عند 4 خرج من اللوب خالص.
-
----
-
-## ٦. الـ solCode: ٥ فولدرات
-
-~~~powershell
-foreach ($i in 1..5) {
-    New-Item -ItemType Directory "day$i" -Force | Out-Null
-}
-Get-ChildItem -Directory day* | Select-Object Name
-~~~
-
-~~~text الناتج
-Name
-----
-day1
-day2
-day3
-day4
-day5
-~~~
-
-- [["day$i"]] اسم الفولدر: day1 لحد day5.
-- [[-Force]] متطلعش error لو موجود.
-- [[| Out-Null]] بيرمي سطر الوصف اللي New-Item بيطبعه، عشان الشاشة متتملاش.
-- [[Get-ChildItem -Directory day*]] فولدرات بس اسمها بيبدأ بـ day، و [[Select-Object Name]] عمود الاسم بس.
-
----
-
-## ٧. فخ: [[foreach (...) { } | Select-Object]]
-
-عايز آخر ٣ نتايج من لوب، فكتبت [[| Select-Object]] بعد قفلة الـ [[foreach]] (ده حصل فعلًا في سكربت بيلف على commits في git، درس «فولدر ZIP لريبو git» في تاب git). اتشغّل كملف [[t1.ps1]] فيه سطر واحد:
-
-~~~powershell
-foreach ($n in 1..5) { $n * 10 } | Select-Object -First 2
-~~~
-
-~~~text الناتج في PowerShell 7.6
-ParserError: C:\lab\t1.ps1:1
-Line |
-   1 |  foreach ($n in 1..5) { $n * 10 } | Select-Object -First 2
-     |                                   ~
-     | An empty pipe element is not allowed.
-~~~
-
-~~~text الناتج في Windows PowerShell 5.1
-At C:\lab\t1.ps1:1 char:34
-+ foreach ($n in 1..5) { $n * 10 } | Select-Object -First 2
-+                                  ~
-An empty pipe element is not allowed.
-    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
-    + FullyQualifiedErrorId : EmptyPipeElement
-~~~
-
-### نقرا الرسالة
-
-- [[ParserError]]: الغلط في **قراية** الكود، قبل ما يتنفّذ أصلًا. فحتى لو قبل السطر ده سطر [["start"]]، مش هيتطبع: جرّبناها، والسكربت كله مااشتغلش.
-- العلامة [[~]] تحت الـ [[|]]: هنا المشكلة.
-- [[An empty pipe element is not allowed]]: «قبل الـ [[|]] مفيش حاجة تتبعت».
-
-ليه؟ الـ [[foreach]] هنا **statement** (جملة تحكّم زي [[if]] و [[while]])، مش أمر بيطلّع output في pipeline. فالـ parser شايف قبل الـ [[|]] «فاضي». ده مختلف عن [[ForEach-Object]] (أو اختصاره [[foreach]] **بعد** [[|]]) اللي هو cmdlet.
-
-> لو شغّلت نفس السطر جوه [[Invoke-Expression]] (أدوات كتير بتعمل كده من وراك)، الرسالة بتبدأ بـ [[Invoke-Expression:]] بدل [[ParserError:]]، ونفس المعنى.
-
-### ٤ حلول، وكلها اتجرّبت في 7.6 و 5.1
-
-~~~powershell
-$(foreach ($n in 1..5) { $n * 10 }) | Select-Object -First 2
-1..5 | ForEach-Object { $_ * 10 } | Select-Object -First 2
-$r = foreach ($n in 1..5) { $n * 10 }; $r | Select-Object -Last 2
-& { foreach ($n in 1..5) { $n * 10 } } | Select-Object -First 2
-~~~
-
-~~~text الناتج (بالترتيب)
-10
-20
-10
-20
-40
-50
-10
-20
-~~~
-
-| الحل | بيعمل إيه |
-|---|---|
-| [[$( ... )]] | subexpression: نفّذ اللي جوه، والناتج كله يبقى قيمة تتبعت للـ pipe |
-| [[ForEach-Object]] | cmdlet من الأول، فهو جزء طبيعي من الـ pipeline |
-| [[$r = foreach ...]] | خزّن الناتج في متغير، وبعدين ابعته. أوضح في سكربت طويل |
-| [[& { ... }]] | script block وتشغّله بـ [[&]]: بيطلّع كل نتيجة أول ما تجهز |
-
-### الفرق اللي بيبان مع الداتا الكبيرة
-
-[[Select-Object -First 1]] بيقدر يوقّف اللي قبله أول ما ياخد العنصر الأول، بس لو اللي قبله بيطلّع واحد واحد. قسناها على ٢ مليون عنصر بـ [[Measure-Command]]:
-
-| الحل | 7.6 | 5.1 |
-|---|---|---|
-| [[$( foreach ... )]] | ٩١٩ ms | ١٢٥٥ ms |
-| [[& { foreach ... }]] | ١٠ ms | ٥ ms |
-| [[ForEach-Object]] | ٤ ms | ٤ ms |
-
-[[$( )]] بيلف المليونين كلهم الأول ويبني لستة، وبعدين [[Select-Object]] ياخد واحد. أما [[& { }]] و [[ForEach-Object]] فبيبعتوا أول واحد، و [[Select-Object]] يقفل الباقي. فلو اللوب طويل أو بيكلّم شبكة، اختار [[& { }]] أو [[ForEach-Object]].
-
----
-
-## الخلاصة
-
-| اللوب | امتى |
-|---|---|
-| [[foreach ($x in $list) { }]] | لكل عنصر في لستة (الأكتر استخدامًا) |
-| [[for ($i = 1; $i -le 3; $i++) { }]] | عدّاد بعدد معروف |
-| [[while (شرط) { }]] | لحد ما حاجة تتغيّر، وافتكر تغيّرها جوه |
-| [[1..5 | ForEach-Object { $_ * 2 }]] | جوه pipeline، و [[$_]] العنصر الحالي |
-| [[break]] و [[continue]] | اخرج، أو عدّي اللفة دي |
-| [[$(foreach ...) \| Select-Object]] | الـ [[foreach]] statement مبيتعملوش pipe على طول: لفّه في [[$( )]] أو [[& { }]] أو استخدم [[ForEach-Object]] |`,
-          lines: [
-            R`[[foreach]] بيلف على كل ملف [[.log]] في الفولدر الحالي، وفي كل لفة الملف الحالي اسمه [[$f]]. [[Get-ChildItem]] بيرجّع objects، فـ [[$f]] object فيه Name و Length وغيرهم مش مجرد اسم. لو مفيش ولا ملف، الـ loop مش بيتنفذ خالص.`,
-            R`بيطبع اسم الملف وحجمه بالبايت. [[$( )]] لازمة لأن [[$f.Name]] جوه نص من غيرها هيطبع مسار الملف وبعده «.Name» كلام.`,
-            R`بيقفل الـ [[foreach]].`,
-            R`[[for]] بعدّاد له ٣ أجزاء: البداية [[$i = 1]]، والشرط [[$i -le 3]] (أصغر من أو يساوي، يتسأل قبل كل لفة)، والتغيير [[$i++]] (يزوّد واحد بعد كل لفة). فبيلف ٣ مرات بـ 1 و 2 و 3.`,
-            R`بيطبع «Try» ورقم اللفة الحالية، لأن [[$i]] بيتفك جوه الـ double quotes.`,
-            R`بيقفل الـ [[for]].`,
-            R`بيبدأ العدّاد [[$n]] من صفر قبل الـ [[while]]، لأن [[while]] مش بيعمل عدّاد لوحده زي [[for]].`,
-            R`[[while]] بيلف طول ما الشرط صح: طول ما [[$n]] أقل من ٣. الشرط بيتسأل قبل كل لفة، فلو طلع غلط من الأول الـ loop مش بيتنفذ ولا مرة.`,
-            R`بيزوّد [[$n]] واحد. لازم السطر ده، لأن من غيره الشرط هيفضل صح للأبد والـ loop مش هيقف (اقفله بـ Ctrl+C).`,
-            R`بيقفل الـ [[while]].`,
-            R`نفس التكرار بس في pipeline: [[1..5]] بيعمل الأرقام من 1 لـ 5، وكل رقم بيعدّي لـ [[ForEach-Object]] وجوه الكتلة اسمه [[$_]]، فبيطبع كل رقم مضروب في ٢ (2 و 4 و 6 و 8 و 10). استخدمه لما الداتا جاية من أمر تاني في pipeline.`
-          ],
-          sol: R`الحل في الـ solCode (أو [[1..5 | ForEach-Object { New-Item -ItemType Directory "day$_" }]] في سطر). جربته و [[Get-ChildItem -Directory day*]] طلع [[day1]] لـ [[day5]].
-
-من غير [[-ItemType Directory]] هتلاقي 5 ملفات فاضية مش فولدرات. ولو كتبت [[for ($i = 1; $i -lt 5; $i++)]] هتعمل 4 بس، عشان كده [[-le]]. ولو شغلته مرتين New-Item هيطلع error إن الفولدر موجود، [[-Force]] أو [[mkdir]] بتعدّيها.`,
-          solCode: R`foreach ($i in 1..5) {
-    New-Item -ItemType Directory "day$i" -Force | Out-Null
-}
-Get-ChildItem -Directory day* | Select-Object Name`
-        },
-        {
-          cmd: "function",
-          title: "فانكشنز",
-          desc: R`الفانكشن اسم لحتة كود بتناديها كذا مرة، زي أي أمر. بتتكتب [[function الاسم { الكود }]]، وتناديها باسمها ومعاها parameters زي أي cmdlet ([[Get-FolderSize -Path .\node_modules]]).
-
-جوه [[param( )]] بتعرّف الـ parameters: [[[string]$Path]] يعني parameter اسمه Path ونوعه نص، و [[[Parameter(Mandatory)]]] فوقه يعني إجباري: لو مكتبتوش PowerShell هيسألك عليه بدل ما يكمّل بقيمة فاضية. وفي سطر الحساب [[[math]::Round(x, 2)]] بتقرّب لرقمين بعد العلامة.
-
-أهم فرق عن أي لغة تانية: أي قيمة مش متخزنة في متغير ولا متبعتة لحاجة بتطلع «output» للفانكشن، فمش محتاج [[return]]. ده كويس بس بيعمل مفاجآت: أمر زي [[New-Item]] جوه الفانكشن بيطبع ناتجه وبيبقى جزء من اللي الفانكشن بترجعه، فحط بعده [[| Out-Null]]. وسمّي فانكشنزك Verb-Noun زي الأوامر الأصلية ([[Get-]] و [[Test-]] و [[New-]]). الـ parameters المتقدمة في درس «param()».`,
-          example: R`function Get-FolderSize {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Path
-    )
-    $bytes = (Get-ChildItem $Path -Recurse -File | Measure-Object Length -Sum).Sum
-    [math]::Round($bytes / 1MB, 2)
-}
-
-Get-FolderSize -Path .\node_modules`,
-          try: "اعمل فانكشن Test-Tool بتاخد اسم برنامج وترجع True أو False حسب إنه متسطب.",
-          practice: [
-            { lvl: 'سريع', t: R`**ابني:** [[function Get-Greeting { param($Name = 'World') "Hello $Name" }]]، ونادي عليها من غير parameters ومرة بـ [[-Name Sara]].`, done: R`[[Hello World]] وبعدين [[Hello Sara]]، و [[(Get-Command Get-Greeting).CommandType]] بيطبع [[Function]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اكتب فانكشن [[New-Thing]] فيها [[New-Item -ItemType Directory .\nt -Force]] من غير [[Out-Null]] وآخر سطر فيها [[$true]]. خزّن ناتجها واعرف فيه كام حاجة: [[$r = New-Thing; @($r).Count]].`, done: R`العدد 2 مش 1: [[DirectoryInfo]] بتاع [[New-Item]] اللي سرّب و [[Boolean]] (اتجرّب في 7.6 و 5.1). وبعد [[| Out-Null]] العدد بقى 1 و [[$r]] بقى [[True]] بس.` },
-            { lvl: 'تحدي', t: R`**مسألة:** طوّر [[Get-FolderSize]] من مثال الدرس: [[$Path]] ياخد أكتر من مسار (اكتب نوعه [[string[] ]] بدل [[string]])، وترجّع لكل مسار [[[PSCustomObject]]] فيه Path و MB، ولو مسار مش موجود تطبع [[Write-Warning]] وتكمّل.`, done: R`[[Get-FolderSize -Path .\a, .\b, .\nosuch | Sort-Object MB -Descending]] بيطلّع سطرين متترتبين وتحذير أصفر لـ nosuch، و [[@(Get-FolderSize -Path .\a, .\nosuch).Count]] بيطلع 1 (التحذير مش جزء من الناتج). وخلي بالك: [[@( )]] لازمة هنا عشان في 5.1 [[.Count]] على object واحد من النوع ده بيرجّع فاضي، وفي 7.6 بيرجّع 1.` },
-            { lvl: 'تطبيق', t: R`**اكتب اختبار:** فانكشن [[ConvertTo-Slug]] بتعمل [[($Text.ToLower() -replace '[^a-z0-9]+', '-').Trim('-')]]. اكتب اختبار من غير أي موديول: [[[ordered]]] فيه ٤ حالات (منهم مسافات زيادة وكلمة عربي)، ولوب بيطبع PASS أو FAIL، وفي الآخر [[exit 1]] لو فيه FAIL.`, done: R`الحالات [['Hello World!']] ← [[hello-world]] و [['  A  B ']] ← [[a-b]] و [['v2.0 Release']] ← [[v2-0-release]] والعربي ← نص فاضي، كلهم PASS و [[$LASTEXITCODE]] بـ 0. ولو شلت [[.Trim('-')]] من الفانكشن الاختبار بيطبع FAIL والكود بقى 1.` },
-            { lvl: 'تحدي', t: R`**refactor:** سكربت فيه نفس السطر ٣ مرات لـ ٣ فولدرات: [["{0}: {1:N1} MB" -f 'logs', ((Get-ChildItem logs -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)]]. حوّله لفانكشن واحدة بتتنادى ٣ مرات (أو مرة بلستة) والناتج يفضل زي ما هو حرف بحرف.`, done: R`[[Compare-Object]] بين ناتج النسخة القديمة والجديدة مبيطبعش حاجة، والرقم [[1MB]] والشكل [[{1:N1}]] مكتوبين مرة واحدة بس، وفولدر جديد بيتضاف بكلمة مش بسطر.` },
-          ],
-          flag: "script",
-          deep: {
-            why: R`لما سطرين ولا تلاتة بيتكرروا في السكربت، أو عايز تدّي حتة كود اسم واضح وتختبرها لوحدها. وكمان بتحطها في الـ profile فتبقى أمر عندك في كل نافذة.`,
-            how: R`[[function Name { param([type]$Name) ... }]]. [[param()]] بيعرّف الـ parameters بأنواعها وقيمها الافتراضية.
-
-[[return $value]] بيرجع قيمة. أو تكتب القيمة من غير return: أي قيمة مش متخزنة في متغير بترجع، مش آخر سطر بس. و [[return]] بيخرج من الفانكشن على طول.
-
-[[CmdletBinding()]] بيضيف behavior زي الـ cmdlets: [[-Verbose]] و [[-ErrorAction]]، و [[-WhatIf]] لو كتبتها [[CmdletBinding(SupportsShouldProcess)]] (درس [CmdletBinding()]).
-
-وfunction ممكن ترجع objects، وأي حاجة تطبعها في الـ function بترجع كـ output في الـ pipeline (مش لازم return).`,
-            when: "كود بيتكرر. منطق التحقق. تنظيم السكربت.",
-            mistakes: "كتابة الناتج بـ Write-Host في function وتتوقع توصلك في pipeline. Write-Host بيكتب على الشاشة بس. استخدم Write-Output أو خليها بدون كلمة."
-          },
-          teach: R`## الفكرة: اسم لحتة كود، وبتناديها زي أي أمر
-
-المثال بيعرّف فانكشن اسمها [[Get-FolderSize]] بتحسب حجم فولدر بالميجا، وبعدين يناديها. اتجرّب في PowerShell 7.6 و 5.1 على فولدر [[node_modules]] تجريبي فيه ملفين: واحد 3 ميجا وواحد نص ميجا. ونفس الناتج في الاتنين.
-
----
-
-## ١. التعريف: [[function Get-FolderSize { ... }]]
-
-~~~powershell
-function Get-FolderSize {
-    ...
-}
-~~~
-
-[[function]] كلمة بتقول «هعرّف فانكشن»، وبعدها الاسم، وبعدها الكود بين [[{ }]]. التعريف نفسه مبيشغّلش حاجة ومبيطبعش حاجة، هو بس بيحفظ الكود تحت الاسم ده.
-
-والاسم [[Get-FolderSize]] بشكل **Verb-Noun** زي أوامر PowerShell: [[Get]] فعل («هات»)، و [[FolderSize]] الحاجة. فلما حد يشوف الاسم يعرف هي بتعمل إيه.
-
----
-
-## ٢. الـ parameters: [[param( )]]
-
-~~~powershell
-    param(
-        [Parameter(Mandatory)]
-        [string]$Path
-    )
+Get-FileHash .\setup.exe -Algorithm SHA256
 ~~~
 
 | الحتة | معناها |
 |---|---|
-| [[param( )]] | هنا بتتعرّف القيم اللي الفانكشن بتاخدها |
-| [[[Parameter(Mandatory)]]] | الـ parameter اللي تحته إجباري |
-| [[[string]]] | نوعه نص |
-| [[$Path]] | اسمه. وده نفسه اللي بتكتبه وانت بتنادي: [[-Path]] |
+| [[Get-FileHash]] | احسب الهاش |
+| [[.\setup.exe]] | الملف: [[.]] الفولدر الحالي و [[\]] الفاصل |
+| [[-Algorithm SHA256]] | نوع الهاش. SHA = Secure Hash Algorithm، و 256 عدد الـ bits |
 
-ولو ناديتها من غير [[-Path]]: في نافذة عادية PowerShell بيسألك [[Path:]] ويستنى تكتب. ولو مفيش حد يكتب (جربت بـ [[pwsh -NonInteractive]]) بيطلع:
-
-~~~text الناتج
-Get-FolderSize: Cannot process command because of one or more missing mandatory parameters: Path.
-~~~
-
----
-
-## ٣. الحساب: السطر الطويل
-
-~~~powershell
-    $bytes = (Get-ChildItem $Path -Recurse -File | Measure-Object Length -Sum).Sum
-~~~
-
-نفكّه من جوه لبرة:
-
-### الخطوة ١: [[Get-ChildItem $Path -Recurse -File]]
-
-هات كل الملفات في الفولدر، و [[-Recurse]] يعني كمان اللي في الفولدرات اللي جواه، و [[-File]] ملفات بس من غير الفولدرات نفسها.
-
-### الخطوة ٢: [[| Measure-Object Length -Sum]]
-
-[[Measure-Object]] بيحسب على خاصية: هنا [[Length]] (حجم الملف بالـ byte)، و [[-Sum]] اجمعهم. لو شغلته لوحده:
+عشان أجرّب، عملت ملف اسمه [[setup.exe]] فيه كلمة [[hello]] بس (5 بايت، مش برنامج حقيقي):
 
 ~~~text الناتج
-Count             : 2
-Average           :
-Sum               : 3670016
-Maximum           :
-Minimum           :
-StandardDeviation :
-Property          : Length
+Algorithm : SHA256
+Hash      : 2CF24DBA5FB0A30E26E83B2AC5B9E29E1B161E5C1FA7425E73043362938B9824
+Path      : C:\...\setup.exe
 ~~~
 
-([[StandardDeviation]] بيظهر في 7 بس.) طلع object فيه خانات كتير، وإحنا عايزين [[Sum]].
+### ليه 64 حرف؟
 
-### الخطوة ٣: [[( ... ).Sum]]
+256 bit ÷ 4 = **64 حرف hex** (كل حرف hex بيشيل 4 bits، من 0 لـ F). جربت [[(Get-FileHash .\setup.exe).Hash.Length]] وطلع [[64]]. والملف ممكن يبقى 5 بايت أو 5 جيجا، الهاش 64 حرف برضه.
 
-الأقواس بتنفّذ الـ pipeline الأول، والنقطة بتاخد خانة [[Sum]] منه: [[3670016]]. وده بيتحط في [[$bytes]].
+### حرف واحد بيغيّر كله
 
----
-
-## ٤. التحويل لميجا: [[[math]::Round($bytes / 1MB, 2)]]
-
-~~~powershell
-    [math]::Round($bytes / 1MB, 2)
-~~~
-
-- [[1MB]] PowerShell فاهمه كرقم: 1048576 byte. فـ [[3670016 / 1MB]] = [[3.5]] (3 ميجا ونص بالظبط).
-- [[[math]]] الـ class بتاعة الحسابات في .NET، و [[::]] معناها «هات منها الحاجة دي»، و [[Round(x, 2)]] قرّب لرقمين بعد العلامة.
-
-والسطر ده **مش متخزن في متغير**، فناتجه بيطلع output من الفانكشن. مفيش [[return]]: أي قيمة لوحدها في سطر بتبقى جزء من اللي الفانكشن بترجعه.
-
----
-
-## ٥. النداء
-
-~~~powershell
-Get-FolderSize -Path .\node_modules
-~~~
+غيّرت آخر حرف لكابيتال ([[hellO]]):
 
 ~~~text الناتج
-3.5
+04A6F55FACE2F46BE8C23F627D539827615851E10751B63EC59DB6D2C706B770
 ~~~
 
-ولأنها بترجع قيمة حقيقية، تقدر تخزنها: [[$r = Get-FolderSize .\node_modules]] حطت [[3.5]] في [[$r]] ونوعها [[Double]] (رقم بكسور). و [[.\node_modules]] من غير [[-Path]] اشتغلت لأنه أول parameter.
-
-> الفانكشن لازم تتعرّف **قبل** ما تناديها في السكربت، لأن PowerShell بيقرا الملف من فوق لتحت.
+ولا حتة شبه الأول. وده اللي بيخلي الهاش ينفع تتأكد بيه إن محدش عدّل في الملف.
 
 ---
 
-## ٦. الـ solCode: [[Test-Tool]]
+## المقارنة
 
 ~~~powershell
-function Test-Tool {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Name
-    )
-    [bool](Get-Command $Name -ErrorAction SilentlyContinue)
-}
-
-Test-Tool node
-Test-Tool nosuchtool
+(Get-FileHash .\setup.exe).Hash -eq "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
 ~~~
+
+1. [[(Get-FileHash .\setup.exe)]]: الأقواس تنفّذ الأول. ومن غير [[-Algorithm]] بياخد SHA256 (الافتراضي).
+2. [[.Hash]]: الخانة دي بس كنص.
+3. [[-eq "..."]]: يساوي؟ و [[-eq]] مش بيفرّق بين كابيتال وسمول.
 
 ~~~text الناتج
 True
-False
 ~~~
 
-السطر المهم من جوه لبرة:
+الرقم اللي قارنت بيه مكتوب سمول، وده نفس اللي [[sha256sum]] طلّعه على أوبونتو 24.04 لنفس المحتوى:
 
-1. [[Get-Command $Name]] بيدوّر على أمر أو برنامج بالاسم ده. لو لقاه بيرجّع وصفه.
-2. [[-ErrorAction SilentlyContinue]] لو ملقاهوش، متطبعش error ورجّع ولا حاجة.
-3. [[[bool]( ... )]] حوّل الناتج لـ True أو False: أي حاجة موجودة = True، وولا حاجة = False.
+~~~text الناتج (لينكس)
+2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  setup.exe
+~~~
+
+نفس الرقم بالظبط، بس لينكس بيكتبه سمول و PowerShell كابيتال.
 
 ---
 
-## ٧. مفاجأة الـ output
+## الأنواع
 
-أي أمر جوه الفانكشن بيطبع حاجة، اللي طبعه بيبقى جزء من الناتج. جربت:
-
-~~~powershell
-function New-Thing { New-Item -ItemType Directory .\thing -Force; "done" }
-$x = New-Thing
-$x.Count
-~~~
-
-~~~text الناتج
-2
-~~~
-
-[[$x]] فيه حاجتين: الفولدر اللي New-Item رجّعه، و [["done"]]. الحل: [[New-Item ... | Out-Null]] عشان ترمي ناتجه.
-
----
-
-## الخلاصة
-
-| الحتة | معناها |
-|---|---|
-| [[function Verb-Noun { }]] | التعريف، قبل النداء |
-| [[param([string]$X)]] | الـ parameters، وتتنادي [[-X]] |
-| [[[Parameter(Mandatory)]]] | إجباري، وإلا يسأل |
-| أي قيمة لوحدها في سطر | بترجع من الفانكشن (مش محتاج return) |
-| [[| Out-Null]] | ارمي ناتج أمر مش عايزه يرجع |`,
-          lines: [
-            "فانكشن باسم Verb-Noun زي أوامر PowerShell.",
-            "بداية تعريف الـ parameters.",
-            "الـ parameter ده إجباري، لو مكتبتوش PowerShell هيسأل عليه.",
-            "نوعه نص واسمه Path.",
-            "قفلة الـ parameters.",
-            "مجموع أحجام الملفات في الفولدر.",
-            "حوّله لميجا وقرّب لرقمين. القيمة دي هي اللي الفانكشن بترجعها (آخر حاجة اتطبعت).",
-            "قفلة.",
-            "نادي الفانكشن زي أي أمر."
-          ],
-          sol: R`الفكرة: [[Get-Command]] بيرجع الأمر لو موجود، و [[-ErrorAction SilentlyContinue]] يخليه يرجع لا شيء من غير error لو مش موجود، و [[bool]] بيحول ده لـ True أو False. جربتها: [[Test-Tool node]] رجّع [[True]] و [[Test-Tool nosuchtool]] رجّع [[False]].
-
-لو نسيت [[-ErrorAction SilentlyContinue]] هتشوف error أحمر قبل False. ولو ناديتها من غير اسم، [[Mandatory]] هيطلب منك [[Name:]] في الترمنال. ولاحظ إنها بتلاقي أي حاجة ممكن تتشغل (برامج و cmdlets و aliases)، فـ [[Test-Tool ls]] هترجع True.`,
-          solCode: R`function Test-Tool {
-    param(
-        [Parameter(Mandatory)]
-        [string]$Name
-    )
-    [bool](Get-Command $Name -ErrorAction SilentlyContinue)
-}
-
-Test-Tool node
-Test-Tool nosuchtool`
-        },
-        {
-          cmd: "Write-Host والـ output",
-          title: "الفرق اللي بيلخبط الناس",
-          desc: R`في PowerShell فيه طريقين تطلع بيهم حاجة، والفرق بينهم بيلخبط ناس كتير. الأول الـ output الحقيقي: أي قيمة لوحدها في سطر (زي [["hi"]]) أو [[Write-Output]]، ودي بتروح للـ pipeline: الأمر اللي بعدك يستلمها، أو تتخزن في متغير، أو تترجع من الفانكشن. ولو مفيش حاجة بعدك، بتتطبع على الشاشة.
-
-التاني [[Write-Host]]: بيكتب على الشاشة مباشرة وبس، ومش بيدخل الـ pipeline. ميزته الألوان ([[-ForegroundColor Green]]). فالمثال: [[Show-Greeting]] بتستخدم Write-Host فـ [[Measure-Object]] بيستلم صفر حاجات، و [[Get-Greeting]] بترجع النص فبيستلم واحدة. والأقواس [[( ... ).Count]] بتنفّذ الـ pipeline وتاخد عدد اللي طلع.
-
-القاعدة: البيانات اللي حد هيستخدمها ترجع output عادي، والرسايل اللي للإنسان بس (جاري التحميل، تم) Write-Host. وفيه كمان [[Write-Verbose]] للتفاصيل (بتظهر بـ [[-Verbose]] بس) و [[Write-Warning]] بالأصفر.`,
-          example: R`function Show-Greeting { Write-Host "hi" }
-function Get-Greeting { "hi" }
-
-(Show-Greeting | Measure-Object).Count
-(Get-Greeting | Measure-Object).Count`,
-          try: "شغّلهم: الأولى هتطبع hi والعدد 0، والتانية العدد 1.",
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[$x = Write-Host hi]] وبعدين [[$null -eq $x]].`, done: R`[[hi]] بتتطبع على الشاشة وقت التخزين نفسه، و [[$null -eq $x]] بيطلع True: المتغير فاضي لأن Write-Host مرجّعش حاجة.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من PowerShell 5 الـ Write-Host بيروح لـ stream رقم 6 (Information)، فتقدر تتحكم فيه: [[Show-Greeting 6>$null]]، وبعدين [[$y = Show-Greeting 6>&1]] واطبع [[$y.GetType().Name]].`, done: R`الأول مبيطبعش حاجة خالص، والتاني [[$y]] فيه hi ونوعه [[InformationRecord]] مش String (اتجرّب في 7.6 و 5.1).` },
-            { lvl: 'تحدي', t: R`**ابني:** فانكشن [[Get-Thing]] فيها [[[CmdletBinding()]]] و [[param()]]، بتكتب [[Write-Verbose "detail"]] و [[Write-Warning "careful"]] وبترجّع 42. خزّن ناتجها مرة بـ [[$d = Get-Thing -Verbose]] ومرة بـ [[$d = Get-Thing 3>warn.txt]].`, done: R`في المرتين [[$d]] فيه 42 بس، من غير ولا رسالة جواه. في الأولى رسالة VERBOSE والتحذير ظهروا على الشاشة، وفي التانية التحذير مظهرش واتكتب في [[warn.txt]] ([[Get-Content warn.txt]] بيطبع careful).` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[function Get-Sum { param($a, $b) Write-Host ($a + $b) }; $r = Get-Sum 2 3; $r * 10]]. المفروض يطبع ٥٠. شغّله واعرف ليه لأ، وصلّحه.`, done: R`بيطبع [[5]] على الشاشة و [[$r * 10]] مبيطبعش حاجة لأن [[$r]] فاضي ([[$null -eq $r]] بـ True). والتصليح إن الفانكشن تكتب [[$a + $b]] من غير Write-Host، فـ [[(Get-Sum 2 3) * 10]] بيطبع [[50]]. في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** اعمل جدول بالـ streams الستة (رقم واسم والأمر اللي بيكتب فيه)، وجنب كل واحد سطر جرّبته بيخفيه، زي [[Write-Warning w 3>$null]].`, done: R`الجدول: 1 Output و 2 Error و 3 Warning و 4 Verbose و 5 Debug و 6 Information (Write-Host)، وكل سطر تجربة فعلًا مطلّعش حاجة على الشاشة، و [[*>$null]] بيخفيهم كلهم مرة واحدة.` },
-          ],
-          flag: "script",
-          deep: {
-            why: R`فانكشن بترجع قيمة، بس لما تخزنها في متغير تلاقيه فاضي، والقيمة اتطبعت على الشاشة بس. أو العكس: فانكشن بترجع حاجات زيادة مكانتش قاصدها. الاتنين سببهم إنك مش فارق بين «اطبع للإنسان» و «رجّع للكود».`,
-            how: R`[[Write-Host]] بيكتب مباشرة على الشاشة، ما بيمررش في الـ pipeline. [[Write-Output]] بيكتب في الـ pipeline (أو على الشاشة لو مفيش pipe). [[Write-Verbose]] بيظهر بس لو [[-Verbose]] متضاف. [[Write-Error]] للأخطاء. [[Write-Warning]] للتحذيرات.
-
-في سكربت: لو عايز تعرض حاجة للمستخدم بس، استخدم Write-Host. لو عايز الـ output يتمرر في pipeline، اكتبها بس أو Write-Output.
-
-[[Write-Host]] بيسمح بـ [[-ForegroundColor Red]] للألوان. مفيد في الـ logging.`,
-            when: "تعرض تقدم السكربت للمستخدم. تفرق بين الـ output المفيد للـ pipeline والرسايل للمستخدم.",
-            mistakes: "تستخدم Write-Host لـ output هتحتاجه في pipeline. والعكس: تسيب قيمة من غير ما تخزنها وانت مش عايزها تدخل الـ pipeline، فتلاقيها جزء من اللي الفانكشن بترجعه."
-          },
-          teach: R`## الفكرة: «اطبع للإنسان» غير «رجّع للكود»
-
-المثال فانكشنين شبه بعض بالظبط: الاتنين بيطلّعوا [[hi]] على الشاشة. بس واحدة منهم القيمة بتوصل للكود اللي ناداها، والتانية لأ. وبنعدّ اللي وصل بـ [[Measure-Object]] عشان نشوف الفرق. اتشغّل كملف في PowerShell 7.6 و 5.1 ونفس الناتج.
-
----
-
-## ١. الفانكشنين
-
-~~~powershell
-function Show-Greeting { Write-Host "hi" }
-function Get-Greeting { "hi" }
-~~~
-
-- [[Show-Greeting]]: [[Write-Host]] بيكتب على **الشاشة** مباشرة.
-- [[Get-Greeting]]: [["hi"]] نص لوحده، فبيطلع **output**. يعني بيروح للـ pipeline: للأمر اللي بعده، أو لمتغير، ولو مفيش حاجة بيتطبع على الشاشة.
-
-السطرين دول تعريف بس، مبيطبعوش حاجة.
-
----
-
-## ٢. نعدّ اللي وصل
-
-~~~powershell
-(Show-Greeting | Measure-Object).Count
-~~~
-
-~~~text الناتج
-hi
-0
-~~~
-
-من جوه لبرة:
-
-1. [[Show-Greeting]] اتنفذت، و [[Write-Host]] كتب [[hi]] على الشاشة على طول. ده السطر الأول في الناتج.
-2. [[|]] بيبعت الـ output لـ [[Measure-Object]]. بس الفانكشن ملهاش output، فوصل **ولا حاجة**.
-3. [[Measure-Object]] عدّ اللي وصله: صفر.
-4. [[( ... ).Count]] الأقواس بتنفّذ الكلام ده وتاخد خانة [[Count]]: [[0]].
-
-~~~powershell
-(Get-Greeting | Measure-Object).Count
-~~~
-
-~~~text الناتج
-1
-~~~
-
-هنا [[hi]] **متطبعتش**، لأنها راحت في الـ pipe لـ Measure-Object، فاتعدّت: 1. ده الفرق كله.
-
----
-
-## ٣. نفس الفرق مع متغير
-
-جربت:
-
-~~~powershell
-$a = Show-Greeting
-$b = Get-Greeting
-~~~
-
-السطر الأول طبع [[hi]] على الشاشة و [[$a]] فضل [[$null]] (جربت [[$null -eq $a]] فطلع True). والتاني مطبعش حاجة، و [[$b]] فيه [[hi]]. فلو فانكشن المفروض ترجّع داتا وبتستخدم Write-Host، المتغير هيبقى فاضي.
-
----
-
-## ٤. أنواع الرسايل التانية
-
-| الأمر | بيروح فين | بيظهر امتى |
+| [[-Algorithm]] | الطول | ملاحظة |
 |---|---|---|
-| قيمة لوحدها أو [[Write-Output]] | الـ pipeline (الـ output) | لو مفيش حد استلمه |
-| [[Write-Host]] | الشاشة (information stream) | دايمًا، وبألوان: [[-ForegroundColor Green]] |
-| [[Write-Verbose]] | رسايل تفاصيل | بس مع [[-Verbose]] |
-| [[Write-Warning]] | تحذير | دايمًا، بالأصفر وقبله [[WARNING:]] |
+| [[SHA256]] | 64 حرف | الافتراضي، والمستخدم في مواقع التحميل |
+| [[SHA512]] | 128 حرف | أطول |
+| [[MD5]] | 32 حرف | قديم: بيكشف تلف الملف، بس مينفعش للأمان |
 
-جربت [[Write-Verbose "details"]] من غير حاجة فمطبعش حاجة، و [[Write-Verbose "details shown" -Verbose]] طبع [[VERBOSE: details shown]]، و [[Write-Warning "careful"]] طبع [[WARNING: careful]].
+وعلى نفس الملف MD5 طلع [[5D41402ABC4B2A76B9719D911017C592]].
 
----
+## على لينكس والماك
 
-## ٥. لو محتاج تمسك Write-Host
-
-من PowerShell 5، Write-Host بيكتب في stream رقم 6 (اسمه information). و [[6>&1]] معناها «حوّل stream رقم 6 للـ output (رقم 1)»:
-
-~~~powershell
-(Show-Greeting 6>&1 | Measure-Object).Count
-~~~
-
-~~~text الناتج
-1
-~~~
-
-بس ده ترقيع. الصح إن الفانكشن ترجّع output من الأول.
-
----
+| | PowerShell | لينكس | الماك |
+|---|---|---|---|
+| SHA256 | [[Get-FileHash file]] | [[sha256sum file]] | [[shasum -a 256 file]] |
 
 ## الخلاصة
 
-| عايز | اكتب |
-|---|---|
-| داتا هتتخزن أو تتبعت لأمر تاني | القيمة لوحدها أو [[Write-Output]] |
-| رسالة للي قاعد قدام الشاشة | [[Write-Host]] (وبألوان) |
-| تفاصيل لما تصلّح | [[Write-Verbose]] |
-| تحذير | [[Write-Warning]] |`,
+~~~text
+SHA256          64 حرف hex، الافتراضي
+نفس الملف        نفس الهاش دايمًا
+حرف واحد اتغير   هاش مختلف كله
+-eq             مش بيفرّق كابيتال وسمول، فقارن على طول
+~~~`,
           lines: [
-            "فانكشن بتطبع على الشاشة مباشرة.",
-            "فانكشن بترجع قيمة (النص لوحده = output).",
-            "عدّ اللي رجع منها: صفر، لأن Write-Host مش بيدخل الـ pipeline.",
-            "عدّ اللي رجع من التانية: واحد. ده الفرق كله."
+            R`[[Get-FileHash]] بيقرا الملف كله ويحسب بصمة (hash): نص hex طوله 64 حرف مع SHA256. أي تغيير ولو بايت واحد في الملف بيطلّع بصمة مختلفة تمامًا، فلو بصمتك زي اللي على موقع التحميل يبقى الملف وصلك سليم ومحدش لعب فيه. [[-Algorithm SHA256]] هو الافتراضي أصلًا، بس كتابته بتوضح انت بتقارن بإيه.`,
           ],
-          sol: R`شغلتهم: الأول طبع [[hi]] وبعدها [[0]]، والتاني طبع [[1]] بس من غير hi. Write-Host بعت hi للشاشة مباشرة، فـ Measure-Object مستلمش حاجة. أما [["hi"]] في Get-Greeting راحت للـ pipeline فاتعدّت.
+          sol: R`[[Get-FileHash .\setup.exe -Algorithm SHA256]] بيطبع 3 حاجات: [[Algorithm SHA256]] و [[Hash]] (64 حرف hex كابيتال) و [[Path]]. جربتها على ملف وقارنتها بـ [[sha256sum]] على لينكس، طلعوا نفس الرقم بالظبط بس sha256sum بيكتبه حروف صغيرة.
 
-من PowerShell 5 Write-Host بيكتب في information stream (رقم 6)، فتقدر تمسكه بـ [[6>&1]]: [[(Show-Greeting 6>&1 | Measure-Object).Count]] هترجع 1، وجربتها. والقاعدة في الفانكشنز: الداتا اللي هترجع تطلع output عادي، والرسايل للمستخدم Write-Host أو Write-Verbose.`
+الفرق في الكابيتال مش مهم، و [[-eq]] في PowerShell مش بيفرق بين كابيتال وسمول، فتقدر تقارن: [[(Get-FileHash .\setup.exe).Hash -eq "abc..."]]. لو رجع False يبقى الملف اتعدل أو التحميل بايظ، أو انت بتقارن بهاش نسخة تانية. [[SHA256]] هو الافتراضي أصلًا، فممكن تشيل [[-Algorithm]].`
         }
       ]
     }

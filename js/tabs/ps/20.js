@@ -1,2247 +1,2386 @@
 // تكملة تاب ps: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/ps/01.js (شرح حقول الدرس في أوله)
 MORE("ps", [
     {
-      t: "توصل للأمر بنفسك",
-      l: 1,
-      time: R`حوالي ساعتين`,
-      goal: [
-        R`تلاقي الأمر اللي بيعمل حاجة معينة من غير ما تفتح جوجل.`,
-        R`تقرا سطر الاستخدام وتعرف إيه إجباري وإيه اختياري.`,
-        R`تجرّب أي أمر خطير من غير ما ينفّذ، وتشوف هيعمل إيه الأول.`,
-        R`تفك رسالة الخطأ وتعرف منها السطر الغلط بالظبط.`,
-      ],
-      use: {
-        prog: R`نفس الدورة بتشتغل مع أي SDK أو CLI جديد: اعرف الفعل اللي انت عايزه، دوّر عليه، اقرا التوقيع، جرّبه على نسخة. الفرق بين واحد بيتعلم مكتبة في ساعة وواحد في أسبوع هو الدورة دي، مش الحفظ.`,
-        net: R`على سيرفر بعيد مفيش متصفح ومفيش واجهة. [[Get-Command]] و [[-Syntax]] و [[Get-Help]] هما المرجع الوحيد اللي معاك، وبيشتغلوا من غير إنترنت.`,
-        cs: R`أسماء الأوامر في PowerShell مبنية على فعل-اسم عشان تبقى متوقَّعة. دي نفس فكرة تصميم الـ API: الاسم المتوقَّع بيوفّر على المستخدم توثيق كامل.`,
-      },
-      lab: R`New-Item -ItemType Directory "$HOME\lab\ps-find" -Force
-Set-Location "$HOME\lab\ps-find"`,
+      t: "سكربتات أتمتة جاهزة",
+      l: 3,
       projects: [
-        { lvl: 'صغير', t: R`بطاقة أمر`, what: R`دالة [[card]] بتاخد اسم أمر وتطبع: سطر الاستخدام ([[-Syntax]])، والاختصارات بتاعته ([[Get-Alias -Definition]])، وبيدعم [[-WhatIf]] ولا لأ ([[Parameters.ContainsKey]]). من دروس [[-Syntax]] و [[Get-Alias]] و [[-WhatIf]].`, done: R`[[card Remove-Item]] بيطبع [[ri]] و [[del]] ضمن الاختصارات و «بيدعم WhatIf: آه»، و [[card Get-Date]] بيقول «لأ»، واسم أمر مش موجود بيطبع رسالة مفهومة مش error أحمر.` },
-        { lvl: 'صغير', t: R`إيه الجديد في جهازي؟`, what: R`سكربت بيحفظ أسامي كل الأوامر ([[Get-Command]]) في ملف، ولما تشغّله تاني بيقارن بـ [[Compare-Object]] ويقولك إيه الأوامر اللي ظهرت أو اختفت من آخر مرة. مفيد بعد ما تسطّب موديول أو برنامج. من درس [[Get-Command -Verb]] و [[-Noun]].`, done: R`تشغيلة أولى بتعمل الملف وتقول كده. لو عرّفت دالة جديدة أو عملت [[Import-Module]] لموديول وشغّلته تاني، بيطبع أسامي أوامرها هي بس، وتشغيلة تالتة من غير تغيير بتقول «مفيش جديد».` },
-        { lvl: 'متوسط', t: R`دليل الأوامر بتاعك`, what: R`سكربت بياخد كلمة (زي [[service]])، يجيب كل أمر فيها بـ [[Get-Command]]، ويطلّع ملف Markdown فيه لكل أمر: اسمه، وسطر الاستخدام من [[-Syntax]]، وأول سطر من [[Get-Help]]. مرجعك انت، ومن دروس ٢ و ٣ و ٦.`, done: R`[[.\guide.ps1 Service]] بيعمل [[Service.md]] فيه قسم لكل أمر من [[Get-Command -Noun Service]] (نفس العدد بالظبط)، وكل قسم فيه سطر الاستخدام في code block، والأمر اللي مساعدته مش متحمّلة بيكتب «مفيش وصف» بدل ما السكربت يقع.` },
-        { lvl: 'متوسط', t: R`بوابة قبل التنفيذ`, what: R`دالة بتاخد اسم أمر و parameters، تشغّله بـ [[-WhatIf]] الأول وتطبع اللي هيحصل، وتسألك تكمّل ولا لأ. أول حاجة تحطها في [[$PROFILE]] بتاعك. من دروس ٤ و ٨.`, done: R`[[Invoke-Safely Remove-Item @{ Path = '*.tmp' }]] بيطبع سطور [[What if]] ويسألك. لو رديت لأ كل الملفات لسه موجودة، ولو آه بتتمسح. وأمر مش بيدعم [[-WhatIf]] (زي [[Set-StrictMode]]) بيترفض برسالة بدل ما يتنفّذ على طول.` },
-        { lvl: 'كبير', t: R`مفسّر الأخطاء`, what: R`أمر [[why]] بيقرا آخر خطأ في [[$Error]] ويطبع شرح بالعربي: النوع، والكود، والسطر، ونصيحة حسب النوع ([[ItemNotFoundException]]: اتأكد من المسار بـ [[Test-Path]]، [[ParameterBindingException]]: يطبع [[-Syntax]] بتاع الأمر نفسه، [[UnauthorizedAccessException]]: صلاحيات أو أدمن، [[CommandNotFoundException]]: يدوّر بـ [[Get-Command]] على أسامي شبهه). جدول النصايح في hashtable، وكل شرح بيتسجل في لوج. من كل دروس الوحدة.`, done: R`٤ أخطاء مقصودة بيطلّعوا ٤ نصايح مختلفة، و [[Get-Itme]] (غلط إملائي) بيقترح [[Get-Item]]. لو [[$Error]] فاضي بيقول «مفيش أخطاء». فيه [[test.ps1]] بيعمل الأخطاء الأربعة ويتأكد إن النوع اتعرف صح ويخرج بـ ٠. واللوج فيه سطر لكل مرة اتنادى.`, ext: R`زوّد نوع جديد كل ما تقابل خطأ مش متغطّي، وخلي [[why -Last 5]] يشرح آخر ٥، وحطه في [[$PROFILE]] عشان يبقى معاك في كل نافذة.` },
-        { lvl: 'فكرة', t: R`اتعلم موديول لوحدك`, what: R`اختار موديول على جهازك عمرك ما استخدمته (شوف [[Get-Module -ListAvailable]]، زي [[NetTCPIP]] أو [[ScheduledTasks]] أو [[Defender]])، واتعلمه بالدورة بس: الأفعال اللي فيه، والـ syntax، وجرّب بـ [[-WhatIf]]. وبعدين ابني بيه أداة صغيرة بتحل مشكلة عندك انت.`, done: R`عندك ملف ملاحظات فيه كل أمر استخدمته وإزاي وصلتله (أنهي [[Get-Command]] وأنهي سطر syntax)، والأداة بتشتغل، وأي أمر فيها بيغيّر حاجة اتجرّب بـ [[-WhatIf]] الأول.`, ext: R`حوّل الملاحظات لدليل للي بعدك، واعمل للأداة parameters بـ [[ValidateSet]] عشان يبقى فيها إكمال، وشاركها مع حد بيستخدم نفس الموديول.` },
+        { lvl: 'صغير', t: R`باك أب لفولدر شغلك بيسيب آخر ٧ بس`, what: R`خد [[backup.ps1]] وخليه ياخد فولدر شغلك الحقيقي، ويحط الثواني في الاسم، ويسيب آخر ٧ zip بس، ويطبع حجم الـ zip بالميجا. من درس backup.ps1.`, done: R`٩ تشغيلات ورا بعض بيسيبوا ٧ zip بالظبط (الأحدث)، وكل zip بيتفتح وفيه ملفاتك، والسطر الأخضر فيه الحجم.` },
+        { lvl: 'صغير', t: R`تقرير ديسك تفتحه في المتصفح`, what: R`حوّل ناتج [[disk-report.ps1]] لصفحة [[disk.html]] بـ [[ConvertTo-Html]]، والدرايف اللي تحت النسبة يتلوّن أحمر (بدّل [[<tr>]] بتاعه بـ [[Replace]] على النص). من درس disk-report.ps1.`, done: R`[[Invoke-Item disk.html]] بيفتح صفحة فيها صف لكل درايف، ومع [[-WarnPercent 100]] كل الصفوف حمرا، ومع [[-WarnPercent 0]] مفيش ولا صف أحمر.` },
+        { lvl: 'متوسط', t: R`تنظيف يوم الجمعة`, what: R`سكربت واحد بيشغّل [[disk-report.ps1]]، وبعده [[clean-old-files.ps1]] على فولدرات اللوجات والـ temp بتاعتك، و [[zip-folders.ps1]] على فولدر المشاريع القديمة، وبعدين [[disk-report.ps1]] تاني ويطبع المساحة اللي اتوفرت. وبيمرّر [[-WhatIf]] لكل خطوة بتمسح. من دروس clean-old-files و zip-folders و disk-report.`, done: R`التشغيلة بـ [[-WhatIf]] مبتغيّرش أي ملف (عدّ الملفات قبل وبعد). والتشغيلة الحقيقية بتطبع رقم الجيجات اللي اتوفرت، وقريب من الفرق بين [[FreeGB]] في التقريرين.` },
+        { lvl: 'متوسط', t: R`ألبوم من فوضى التنزيلات`, what: R`[[organize-downloads.ps1]] بينقل الصور لـ [[Images]]، وبعدها [[rename-photos.ps1]] بيسمّيهم بالشهر بتاعهم ([[2026-10_001.jpg]]): اجمعهم بـ [[Group-Object]] على [[LastWriteTime.ToString('yyyy-MM')]] وسمّي كل مجموعة لوحدها. من دروس organize-downloads و rename-photos.`, done: R`فولدر تجربة فيه صور من ٣ شهور بيطلع فيه [[Images]] وكل صورة اسمها بيبدأ بشهرها والترقيم بيبدأ من ١ في كل شهر، ومفيش صورتين بنفس الاسم، وتشغيله مرة تانية مبيغيّرش ولا اسم.` },
+        { lvl: 'كبير', t: R`صيانة ليلية متينة`, what: R`سكربت [[nightly.ps1]] بيشغّل [[backup.ps1]] و [[clean-old-files.ps1]] و [[disk-report.ps1]] و [[check-site.ps1]] ورا بعض. كل خطوة جوه [[try]]/[[catch]] لوحدها (خطوة وقعت متوقفش الباقي)، وكل حاجة في لوج بالوقت، وفي الآخر ملخص بحالة كل خطوة. وبيمرّر [[-WhatIf]] للخطوات اللي بتمسح، ويخرج بـ ١ لو أي خطوة فشلت. بيجمع الوحدة دي كلها مع [[try / catch]] و [[Start-Transcript]] و [[$LASTEXITCODE]] من وحدة «سكربتات زي المحترفين».`, done: R`تشغيلة بـ [[-WhatIf]] مبتمسحش ولا ملف واللوج بيقول كده. لو خليت خطوة تقع عن قصد (مسار باك أب مش موجود) الباقي بيكمّل، والملخص فيه [[FAIL]] للخطوة دي بس، و [[$LASTEXITCODE]] بـ ١. وتشغيله مرتين ورا بعض مبيطلّعش أخطاء جديدة.`, ext: R`خلّي الفولدرات والمواقع في ملف [[nightly.json]] بدل الكود، واعمله مهمة مجدولة بـ [[Register-ScheduledTask]] بالليل، وخلي الملخص يتبعتلك إشعار أو ملف على سطح المكتب لو فيه FAIL بس.` },
+        { lvl: 'كبير', t: R`مولّد مشاريع للفريق`, what: R`طوّر [[new-project.ps1]]: أنواع أكتر ([[node]] و [[static]] و [[api]])، كل نوع ملفاته في فولدر template جنب السكربت بدل ما تكون مكتوبة في الكود، والاسم بيتفحص بـ pattern حساس للحروف، ولو أي خطوة وقعت الفولدر النص بيتمسح، و [[-WhatIf]] بيوريك كل الملفات اللي هتتعمل. ومعاه [[test.ps1]] بيعمل مشروع من كل نوع في فولدر مؤقت ويعدّ ملفاته. من درس new-project.ps1 ودروس [[param()]] و [[SupportsShouldProcess]].`, done: R`[[test.ps1]] بيعدّي على الأنواع التلاتة ويطبع عدد الملفات المتوقع لكل واحد ويخرج بـ ٠. الاسم [[My Shop]] و [[MyShop]] بيترفضوا. فشل في النص مبيسيبش فولدر وراه. و [[-WhatIf]] مبيعملش ولا ملف.`, ext: R`خلي الـ templates تيجي من repo على GitHub بـ [[git clone --depth 1]]، وزوّد أسئلة تفاعلية لو مبعتش [[-Type]]، وشغّل [[verify-stack.ps1]] في الآخر لو النوع فيه [[docker-compose.yml]].` },
+        { lvl: 'فكرة', t: R`سكربت لروتينك انت`, what: R`اختار حاجة بتعملها بإيدك كل أسبوع على جهازك (تنقل سكرينشوتات، تفضّي فولدر، تضغط شغل وتبعته، تنضّف سطح المكتب...) واكتبلها سكربت بنفس شكل سكربتات الوحدة دي: [[param()]] بقيم افتراضية معقولة، و [[-WhatIf]] لأي حاجة بتمسح أو بتنقل، ورسالة واضحة في الآخر بعدد اللي اتعمل. انت اللي بتختار المهمة والتفاصيل.`, done: R`السكربت اتجرّب على فولدر تجربة بـ [[-WhatIf]] الأول وبعدين من غيرها، وتشغيله مرة تانية مبيكررش ولا بيكتب فوق حاجة، وفي أوله تعليق بيقول بيعمل إيه ومثال تشغيل.`, ext: R`زوّد لوج ومهمة مجدولة، وحوّله لأمر في [[$PROFILE]]، ولو اتنين صحابك بيعملوا نفس الحاجة خلي الإعدادات في ملف عشان كل واحد يظبطها من غير ما يلمس الكود.` },
       ],
-      n: R`مش هتحفظ ٥٠٠ أمر. هتحفظ الدورة اللي بتوصلك لأي أمر: تترجم المهمة لفعل واسم، تصطاد الأمر، تقرا شكله، تجرّبه من غير ما ينفّذ، وتفهم الخطأ لو وقع`,
+      n: R`سكربتات كاملة متجربة لمهام حقيقية. احفظ أي واحد في ملف وعدّل الـ parameters، واللي بيمسح أو بينقل منهم بيدعم -WhatIf فجرّب بيه الأول`,
       items: [
         {
-          cmd: "الطريقة: من مهمة لأمر",
-          title: "عندك مهمة ومش عارف الأمر؟ دي الدورة",
-          learn: R`الدورة اللي بتوصلك من «عايز أعمل كذا» لاسم أمر حقيقي، من غير جوجل.`,
-          out: R`تعرف تبدأ البحث عن أي أمر صح من أول مرة.`,
-          use: {
-            prog: R`أول حاجة بتعملها في مكتبة جديدة هي نفس الدورة: إيه الفعل اللي انت عايزه، وإيه الاسم اللي المكتبة بتسميه بيه.`,
-            cs: R`الـ discoverability صفة في تصميم الأنظمة: نظام كويس بيخليك تلاقي اللي محتاجه من جواه، مش من بره.`,
-          },
-          desc: R`أي مهمة في PowerShell بتتحل بنفس الخمس خطوات: ترجم المهمة لـ **فعل + اسم**، اصطاد الأمر بـ [[Get-Command]]، اقرا شكله بـ [[-Syntax]]، جرّبه بـ [[-WhatIf]]، وبصّ على الناتج. الدرس ده الدورة نفسها على مهمة حقيقية.
+          cmd: "backup.ps1",
+          title: "سكربت باك أب بالتاريخ",
+          desc: R`أول سكربت حقيقي بيجمع اللي فات: بياخد فولدر ويعمله zip باسم فيه التاريخ والوقت، في فولدر باك أب. احفظه في ملف [[backup.ps1]] (الخطوات في درس «أول سكربت .ps1»).
 
-المهمة: «عايز أوقّف خدمة الطابعة». مفيش حاجة تحفظها هنا، فيه طريقة تمشي عليها.
+[[param( )]] في أول الملف بتعرّف الـ arguments اللي السكربت بياخدها: [[[string]$Source = ".\src"]] يعني parameter اسمه Source، نصي، ولو متبعتش قيمته [[.\src]]. فتشغّله بـ [[.\backup.ps1]] بالقيم الافتراضية، أو [[.\backup.ps1 -Source .\app -Dest .\bk]].
 
-**الخطوة ١ — المهمة بقت فعل واسم.** «أوقّف» فعل، و «خدمة» اسم. PowerShell كل أوامره بالشكل ده ([[Verb-Noun]])، والفعل من قايمة مقفولة تشوفها بـ [[Get-Verb]]. فعل الإيقاف المعتمد [[Stop]].
+جواه: [[$ErrorActionPreference = "Stop"]] يخلي أي error يوقف السكربت بدل ما يكمّل، و [[Get-Date -Format "yyyy-MM-dd_HH-mm"]] تاريخ ينفع في اسم ملف (من غير [[/]] ولا [[:]] اللي ممنوعين في الأسامي)، و [[Join-Path]] بيركّب المسار بالفاصل الصح، و [[Out-Null]] بيرمي ناتج New-Item عشان ميتطبعش. ولو عايزه يشتغل لوحده كل يوم، ده درس Register-ScheduledTask.`,
+          example: R`param(
+    [string]$Source = ".\src",
+    [string]$Dest = ".\backups"
+)
 
-**الخطوة ٢ — اصطاد الأمر.** [[Get-Command -Noun Service]] بيطلّع كل الأوامر اللي بتشتغل على الخدمات. مش محتاج تعرف الاسم الكامل، محتاج تعرف نص الاسم.
+$ErrorActionPreference = "Stop"
 
-**الخطوة ٣ — اقرا شكله.** [[Get-Command Stop-Service -Syntax]] بيطبع سطر الاستخدام: الـ parameters وأنواعها وإيه اللي إجباري.
+if (-not (Test-Path $Dest)) {
+    New-Item -ItemType Directory -Path $Dest | Out-Null
+}
 
-**الخطوة ٤ — جرّب من غير ما تنفّذ.** [[-WhatIf]] بيطبع «كنت هعمل كذا» وميعملش. دي أهم عادة: تجرّب الأول على الحقيقي من غير خسارة.
+$stamp = Get-Date -Format "yyyy-MM-dd_HH-mm"
+$zip = Join-Path $Dest "backup_$stamp.zip"
 
-**الخطوة ٥ — اتأكد.** بعد ما تنفّذ، شوف الحالة بنفسك ([[Get-Service]]) بدل ما تفترض إنه نجح.
-
-والخطوة الزيادة لما تحتاج تطلّع تفاصيل من الناتج: [[Get-Member]] بيوريك الـ object راجع فيه إيه بالظبط (درس «Get-Member»).`,
-          example: R`Get-Verb | Where-Object Verb -like 'St*'
-Get-Command -Noun Service
-Get-Command Stop-Service -Syntax
-Stop-Service -Name Spooler -WhatIf
-Get-Service -Name Spooler`,
-          try: R`امشي بنفس الدورة على مهمة تانية: «عايز أقفل برنامج شغّال». الفعل إيه؟ والاسم إيه؟ اصطاد الأمر بـ [[Get-Command -Noun Process]]، واقرا [[-Syntax]] بتاعه، وجرّب بـ [[-WhatIf]] على [[notepad]].`,
+Compress-Archive -Path "$Source\*" -DestinationPath $zip
+Write-Host "Saved $zip" -ForegroundColor Green`,
+          try: R`احفظه وشغّله على فولدر lab\app، وبعدين ضيف سطر يمسح الباك أب الأقدم من 7 أيام.`,
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** امشي الدورة على «عايز أعرف الـ IP بتاعي»: الفعل إيه والاسم إيه؟ ودوّر بـ [[Get-Command -Noun *IPAddress*]].`, done: R`لقيت [[Get-NetIPAddress]] في القايمة جنب [[New-NetIPAddress]] و [[Set-NetIPAddress]]، وعرفت إن [[Get]] هو اللي بيقرا بس، و [[Get-NetIPAddress -AddressFamily IPv4]] طلّع عنوانك.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** المهمة: «عايز أضغط فولدر في zip». امشي الخمس خطوات كلها لحد [[-WhatIf]]، من غير ما تفتح جوجل.`, done: R`وصلت لـ [[Compress-Archive]] من [[Get-Command -Noun *Archive*]]، وعرفت من [[-Syntax]] إن [[-DestinationPath]] اللي بتحدد اسم الـ zip، و [[-WhatIf]] طبع سطر [[What if]] و [[Test-Path]] على اسم الـ zip بيطبع False.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** المهمة: «الجهاز اتعمله restart آخر مرة إمتى؟». جرّبها في PowerShell 7 وفي 5.1، ولو الدورة مجابتش أمر، دوّر بالاسم في CIM ([[Get-CimInstance]] من وحدة «تحكّم في جهازك»).`, done: R`في 7 [[Get-Command *uptime*]] بيلاقي [[Get-Uptime]] و [[Get-Uptime -Since]] بيدّيك وقت التشغيل. في 5.1 مبيلاقيش حاجة، فبتوصل لـ [[(Get-CimInstance Win32_OperatingSystem).LastBootUpTime]]. والاتنين بيدّوا نفس الوقت تقريبًا (فرق ثواني).` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك خمّن [[Get-Services]] و [[Kill-Process]]. شغّل الاتنين، وبعدين امشي الدورة ([[Get-Command -Noun Service]] و [[Get-Command -Noun Process]]) لحد ما توصل للأسامي الصح، وجرّب الإيقاف على نافذتك انت بس بـ [[Stop-Process -Id $PID -WhatIf]].`, done: R`الاتنين بيطلعوا [[is not recognized]]، والصح [[Get-Service]] (الاسم مفرد) و [[Stop-Process]] (Kill مش فعل معتمد)، و [[-WhatIf]] طبع [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] والنافذة لسه مفتوحة.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** المهمة «عايز أعرف البرامج اللي بتشتغل مع بداية الويندوز». امشي الدورة، واكتب لزميل ٥ سطور: سطر لكل خطوة فيه الأمر اللي شغّلته فعلًا وليه.`, done: R`الخمس سطور كل واحد فيهم أمر اشتغل عندك، والدورة وصلت لأمر بيقرا بس (زي [[Get-CimInstance Win32_StartupCommand]]) من غير ما تغيّر حاجة، والزميل يقدر يكرر نفس الخطوات على مهمة تانية.` },
+            { lvl: 'سريع', t: R`شغّل [[.\backup.ps1 -Source .\app -Dest .\bk]] مرتين ورا بعض في نفس الدقيقة.`, done: R`أول مرة بتطبع [[Saved ...zip]]، والتانية بتقف بـ error فيه [[already exists]] لأن الاسم فيه الدقيقة بس، و [[(Get-ChildItem .\bk\*.zip).Count]] لسه بيطبع ١. ولو زوّدت الثواني للاسم ([[HH-mm-ss]]) التشغيلتين بيعدّوا.` },
+            { lvl: 'تطبيق', t: R`ضيف parameter [[-Keep]] (افتراضي ٥) بيسيب آخر ٥ باك أبات بس: رتّب الـ zips بـ [[Sort-Object LastWriteTime -Descending]] وامسح اللي بعد [[Select-Object -Skip $Keep]]. جرّبه على فولدر فيه ٨ zip عملتهم بإيدك بتواريخ قديمة.`, done: R`بعد التشغيل [[(Get-ChildItem .\bk\*.zip).Count]] بيطبع ٥ بالظبط، واللي اتمسحوا هما الأقدم (بص على [[LastWriteTime]] بتاع الباقيين)، وتشغيله تاني مبيمسحش غير الزيادة الجديدة.` },
+            { lvl: 'تحدي', t: R`بعد الضغط اتأكد إن الـ zip سليم: افتحه بـ [[[System.IO.Compression.ZipFile]::OpenRead()]] (في 5.1 محتاج [[Add-Type -AssemblyName System.IO.Compression.FileSystem]] الأول)، وقارن عدد الملفات جواه بـ [[(Get-ChildItem $Source -Recurse -File).Count]]، ولو مختلفين اخرج بـ [[exit 1]]. ومتنساش [[.Dispose()]] عشان الملف ميفضلش مقفول.`, done: R`على فولدر فيه فولدرات فرعية العددين زي بعض و [[$LASTEXITCODE]] بـ ٠ (الفولدر الفاضي مبيتحسبش في الاتنين). ولو زوّدت ١ على عدد المصدر عن قصد بيخرج بـ ١ والرسالة فيها العددين. وهتلاحظ إن أسامي الـ entries في 5.1 فاصلها [[\]] وفي 7 [[/]].` },
           ],
-          sol: R`الفعل [[Stop]] والاسم [[Process]]، فالأمر [[Stop-Process]].
-
-~~~text الناتج (PowerShell 7.6)
-PS> Get-Command -Noun Process
-
-CommandType Name         Version   Source
------------ ----         -------   ------
-Cmdlet      Debug-Process 7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Get-Process   7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Start-Process 7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Stop-Process  7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Wait-Process  7.0.0.0  Microsoft.PowerShell.Management
-~~~
-
-و [[Stop-Process -Name notepad -WhatIf]] هيطبع سطر «What if» لكل نسخة من notepad مفتوحة، ومش هيقفل حاجة. لو مفيش notepad مفتوح هيطلّع error [[NoProcessFoundForGivenName]]، وده رد صحيح كمان: معناه الأمر شغال والاسم مش موجود.`,
+          flag: "script",
           deep: {
-            why: R`الفرق بين حد بيستخدم الترمنال وحد بيخاف منه مش عدد الأوامر اللي حافظها. الفرق إن الأول عنده طريقة يوصل بيها لأي أمر في دقيقة، والتاني بيدوّر في جوجل على أمر جاهز وينسخه من غير ما يفهمه. الدورة دي هي الطريقة.`,
-            how: R`الخطوات الخمسة بترد على خمس أسئلة بالترتيب:
+            why: "سكربت PowerShell حقيقي بيجمع كل اللي اتعلمناه. نفس فكرة backup.sh بس لـ ويندوز.",
+            how: R`[[param()]] في الأول عشان السكربت ياخد arguments. ولو حطيت فوقها [[[CmdletBinding(SupportsShouldProcess)]]] السكربت ياخد [[-Verbose]] و [[-WhatIf]] (درس [CmdletBinding()])، و [[CmdletBinding()]] لوحدها بتدّي [[-Verbose]] من غير [[-WhatIf]].
 
-1. **الأمر اسمه إيه غالبًا؟** [[Get-Verb]] بيدّيك قايمة الأفعال المعتمدة (حوالي ١٠٠ فعل). الاسم بعدها بيبقى مفرد دايمًا ([[Service]] مش [[Services]]).
-2. **موجود ولا لأ؟** [[Get-Command -Noun Service]] أو [[Get-Command *service*]]. لو طلع فاضي يبقى الاسم غلط أو الموديول مش متحمّل.
-3. **بياخد إيه؟** [[-Syntax]] بيطبع السطر بدل ما تقرا صفحة كاملة.
-4. **هيعمل إيه لو شغّلته؟** [[-WhatIf]]. وده شغال على أي أمر بيغيّر حاجة، تعرفهم بـ [[Get-Command -ParameterName WhatIf]].
-5. **نجح؟** شوف بنفسك. [[Get-Service]] بعد [[Stop-Service]]، و [[Test-Path]] بعد [[New-Item]].
+[[Get-Date -Format]] بياخد format string. [[yyyy-MM-dd_HH-mm]] بيطلع format مناسب لأسامي الملفات، ومترتب صح لما تعمل sort بالاسم.
 
-وفي النص ده كله: [[Get-Help <الأمر> -Examples]] لو عايز مثال جاهز، و [[Get-Help <الأمر> -Online]] لو ملفات المساعدة مش متحمّلة على جهازك (درس «Get-Help»).`,
-            when: "كل مرة تقع في مهمة جديدة. وبالذات قبل ما تنسخ أمر من النت: امشي بالدورة على الأمر اللي نسخته، وهتعرف هو بيعمل إيه قبل ما تدوس Enter.",
-            mistakes: R`إنك تبدأ من جوجل بدل [[Get-Command]]. الأمر اللي هتلاقيه في النت ممكن يبقى لنسخة قديمة، أو لموديول مش متسطب عندك، أو لـ bash أصلًا.
+[[Compress-Archive]] بيعمل zip. و [[-Path "$Source\*"]] بالنجمة بيحط محتوى الفولدر في الـ zip، من غيرها الـ zip هيبقى جواه فولدر باسم المصدر (جربتها: [[app/a.txt]] بدل [[a.txt]]). وفي 5.1 المسارات جوه الـ zip بتتكتب بـ [[\]] ([[app\a.txt]]) بدل [[/]]، فلو الـ zip رايح لينكس أو ماك، اعمله بـ PowerShell 7.
 
-وغلطة تانية: تنفّذ وتفترض إنه نجح. PowerShell مش دايمًا بيصرّخ لما حاجة متتعملش.`
+وبديل «امسح الأقدم من ٧ أيام» اللي في الحل: «سيب آخر ٧ نسخ بس»: [[Get-ChildItem $Dest -Filter backup_*.zip | Sort-Object LastWriteTime | Select-Object -SkipLast 7 | Remove-Item]].`,
+            when: "أتمتة باك أب على ويندوز. المهمة دي في Task Scheduler بتشغّلها يوميًا.",
+            mistakes: "Task Scheduler بيشغّل بـ System account أو user مش logged in. اتأكد من الصلاحيات وإن المسارات كاملة."
           },
           teach: R`## الفكرة
 
-مش هنتعلم أمر. هنتعلم إزاي نوصل لأي أمر. المهمة: **«أوقّف خدمة الطابعة»**. وهنمشي بخمس خطوات، كل واحدة بناتجها الحقيقي من PowerShell 7.6 على ويندوز 11.
+السكربت بياخد فولدر، ويعمله ملف zip اسمه فيه التاريخ والوقت، ويحطه في فولدر باك أب. هنمشي عليه بالترتيب: ٤ أجزاء (الـ parameters، والتجهيز، والاسم، والضغط)، وبعدين الحل اللي بيمسح القديم.
+
+كل الناتج تحت اتشغّل في PowerShell 7.6 و Windows PowerShell 5.1 على ويندوز ١١، في فولدر تجربة فيه [[app\a.txt]] و [[app\sub\b.txt]].
 
 ---
 
-## ١. [[Get-Verb | Where-Object Verb -like 'St*']]: الفعل اسمه إيه عندهم؟
+## الجزء ١: [[param( ... )]]
+
+~~~powershell
+param(
+    [string]$Source = ".\src",
+    [string]$Dest = ".\backups"
+)
+~~~
+
+[[param]] لازم يبقى أول حاجة في الملف. هو اللي بيعرّف الـ **parameters**، يعني الحاجات اللي بتبعتها للسكربت وانت بتشغّله.
 
 | الحتة | معناها |
 |---|---|
-| [[Get-Verb]] | هات قايمة الأفعال المعتمدة في PowerShell |
-| [[|]] | الـ pipe: وديها للي بعدها |
-| [[Where-Object]] | فلتر: سيب اللي بيحقق الشرط بس |
-| [[Verb]] | اسم العمود اللي هنفلتر بيه |
-| [[-like]] | مقارنة بنجمة (wildcard) |
-| [['St*']] | «أي حاجة بتبدأ بـ St» |
+| [[[string]]] | النوع: نص. لو بعتّ رقم هيتحوّل نص |
+| [[$Source]] | اسم المتغير جوه السكربت، واسم الـ parameter بره ([[-Source]]) |
+| [[= ".\src"]] | القيمة الافتراضية لو متبعتش حاجة |
+| [[,]] | فاصل بين parameter والتاني |
+
+و [[.\]] يعني «الفولدر اللي انت واقف فيه دلوقتي». فالتشغيل بيبقى بطريقتين:
 
 ~~~powershell
-Get-Verb | Where-Object Verb -like 'St*'
-~~~
-
-~~~text الناتج
-Verb  Group     Description
-----  -----     -----------
-Step  Common    Moves to the next point or resource in a sequence
-Start Lifecycle Initiates an operation
-Stop  Lifecycle Discontinues an activity
-~~~
-
-### نقرا الناتج
-
-- [[Stop]] وصفه [[Discontinues an activity]] (بيوقّف نشاط). ده فعلنا.
-- [[Start]] عكسه، هيلزمنا لو عايزين نشغّلها تاني.
-- [[Group]] تصنيف الفعل. [[Lifecycle]] يعني أفعال دورة حياة حاجة (ابدأ، وقّف، ريستارت، سطّب، شيل).
-
-**ليه القايمة مقفولة أصلًا؟** عشان لو كل واحد سمّى أمره باللي يعجبه، مكنتش هتعرف تخمّن. دلوقتي انت عارف إن اللي بيوقّف أي حاجة اسمه [[Stop-]]، واللي بيجيب اسمه [[Get-]]، واللي بيمسح [[Remove-]].
-
-> [[Get-Verb]] لوحده بيطبع الـ ١٠٠ فعل كلهم. الفلتر بس عشان الناتج يبقى قد الشاشة.
-
----
-
-## ٢. [[Get-Command -Noun Service]]: الأمر موجود؟
-
-[[-Noun]] يعني «الجزء اللي بعد الشرطة». إحنا عارفين إننا عايزين حاجة عن [[Service]]، مش عارفين الاسم الكامل.
-
-~~~powershell
-Get-Command -Noun Service
-~~~
-
-~~~text الناتج
-CommandType Name            Source
------------ ----            ------
-     Cmdlet Get-Service     Microsoft.PowerShell.Management
-     Cmdlet New-Service     Microsoft.PowerShell.Management
-     Cmdlet Remove-Service  Microsoft.PowerShell.Management
-     Cmdlet Restart-Service Microsoft.PowerShell.Management
-     Cmdlet Resume-Service  Microsoft.PowerShell.Management
-     Cmdlet Set-Service     Microsoft.PowerShell.Management
-     Cmdlet Start-Service   Microsoft.PowerShell.Management
-     Cmdlet Stop-Service    Microsoft.PowerShell.Management
-     Cmdlet Suspend-Service Microsoft.PowerShell.Management
-~~~
-
-### نقرا الناتج
-
-- تسع أوامر، كلهم [[<فعل>-Service]]. [[Stop-Service]] هو بتاعنا.
-- [[CommandType]] = [[Cmdlet]]: أمر مبني جوه PowerShell نفسه (مش برنامج .exe بره).
-- [[Source]] = [[Microsoft.PowerShell.Management]]: اسم الموديول اللي جايبهم. ده مهم: لو أمر مش ظاهر عندك، غالبًا موديوله مش متسطب.
-
-والمكسب التاني: شفت **كل اللي ممكن تعمله** بالخدمات في سطر واحد، مش بس اللي كنت بتدوّر عليه. [[Suspend-Service]] دي معرفتهاش قبل كده، ودلوقتي عارف إنها موجودة.
-
-> لو منتش عارف الاسم بالظبط، النجمة بتشتغل: [[Get-Command *service*]] بيجيب أي أمر فيه الكلمة دي في أي مكان.
-
----
-
-## ٣. [[Get-Command Stop-Service -Syntax]]: بياخد إيه؟
-
-~~~powershell
-Get-Command Stop-Service -Syntax
-~~~
-
-~~~text الناتج
-Stop-Service [-InputObject] <ServiceController[]> [-Force] [-NoWait] [-PassThru] [-Include <string[]>] [-Exclude <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
-
-Stop-Service [-Name] <string[]> [-Force] [-NoWait] [-PassThru] [-Include <string[]>] [-Exclude <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
-
-Stop-Service -DisplayName <string[]> [-Force] [-NoWait] [-PassThru] [-Include <string[]>] [-Exclude <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
-~~~
-
-### نقرا الناتج
-
-تلات سطور، يعني **تلات طرق** مختلفة تنادي بيها نفس الأمر (اسمها parameter sets):
-
-1. تديله الـ object نفسه ([[-InputObject]]) — ده اللي بيحصل لما تعمل [[Get-Service Spooler | Stop-Service]].
-2. تديله الاسم ([[-Name]]).
-3. تديله الاسم المعروض ([[-DisplayName]]).
-
-وتختار واحدة منهم بس. والمهم اللي هنستخدمه: السطر التاني، [[-Name]].
-
-ومنه كمان شفنا إن [[-WhatIf]] مدعومة. تفاصيل قراية السطر ده (الأقواس ومعانيها) في الدرس اللي بعده.
-
----
-
-## ٤. [[Stop-Service -Name Spooler -WhatIf]]: جرّب من غير ما تنفّذ
-
-[[Spooler]] اسم خدمة الطابعة في ويندوز (الاسم المعروض [[Print Spooler]]).
-
-~~~powershell
-Stop-Service -Name Spooler -WhatIf
-~~~
-
-~~~text الناتج
-What if: Performing the operation "Stop-Service" on target "Print Spooler (Spooler)".
-~~~
-
-### نقرا الناتج
-
-- [[What if:]] يعني «لو كنت شغّلتني من غير [[-WhatIf]]، كنت هعمل الآتي».
-- [[Performing the operation "Stop-Service"]] العملية اللي كانت هتتعمل.
-- [[on target "Print Spooler (Spooler)"]] على مين بالظبط. ودي أهم حتة: بتأكدلك إنك ظبطت الاسم صح وإنه لقى الخدمة.
-
-**الخدمة لسه شغالة.** [[-WhatIf]] مبينفذش.
-
----
-
-## ٥. [[Get-Service -Name Spooler]]: اتأكد بنفسك
-
-~~~powershell
-Get-Service -Name Spooler
-~~~
-
-~~~text الناتج
- Status Name    DisplayName
- ------ ----    -----------
-Running Spooler Print Spooler
-~~~
-
-[[Running]] يعني لسه شغالة — وده المتوقع، لأن اللي قبله كان [[-WhatIf]]. لو كنت شغّلت الأمر من غير [[-WhatIf]] (ومعاك صلاحية أدمن) الحالة كانت هتبقى [[Stopped]].
-
-ودي الخطوة اللي الناس بتنساها: **متفترضش، شوف**.
-
----
-
-## الدورة في جدول
-
-| الخطوة | السؤال | الأمر |
-|---|---|---|
-| ١ | الفعل اسمه إيه عندهم؟ | [[Get-Verb]] |
-| ٢ | الأمر موجود؟ وإيه اللي حواليه؟ | [[Get-Command -Noun X]] |
-| ٣ | بياخد إيه؟ | [[Get-Command X -Syntax]] |
-| ٤ | هيعمل إيه؟ | [[X -WhatIf]] |
-| ٥ | نجح؟ | [[Get-X]] تاني |
-
-ولو احتجت مثال جاهز في النص: [[Get-Help X -Examples]]، ولو ملفات المساعدة مش متحمّلة: [[Get-Help X -Online]].
-
----
-
-## الخلاصة
-
-- الأمر في PowerShell = **فعل من قايمة معروفة** + **اسم مفرد**. ده اللي بيخليك تخمّن.
-- [[Get-Command]] بيدوّر بالاسم أو بجزء منه أو بالفعل أو بالموديول. ابدأ منه مش من جوجل.
-- [[-Syntax]] بيديك سطر الاستخدام من غير ما تقرا صفحة.
-- [[-WhatIf]] بيخليك تجرّب على الحقيقي من غير خسارة. خليها عادة قبل أي أمر بيغيّر.
-- بعد التنفيذ، اتأكد بأمر [[Get-]] بدل ما تفترض.`,
-          lines: [
-            R`[[Get-Verb]] بيرجّع لستة الأفعال المعتمدة اللي كل أوامر PowerShell بتبدأ بيها (Get و Set و Stop...). [[Where-Object Verb -like 'St*']] بيسيب اللي بيبدأ بـ St بس، فيطلع [[Step]] و [[Start]] و [[Stop]]، ومنهم عرفنا إن الفعل اللي يوقّف حاجة اسمه [[Stop]] مش End أو Kill.`,
-            R`[[-Noun Service]] بيجيب كل الأوامر اللي الجزء التاني من اسمها [[Service]] (Get-Service و Start-Service و Stop-Service...). كده الفعل من السطر اللي فات والاسم من هنا بيدّوا الأمر الكامل [[Stop-Service]] من غير ما تكون حافظه.`,
-            R`[[-Syntax]] بيطبع سطر الاستخدام بدل جدول المعلومات: كل parameter وقيمته من نوع إيه، وكل سطر طريقة استخدام (parameter set). لقينا فيه [[[-WhatIf]]] بين أقواس، يعني اختياري ومدعوم، فنقدر نجرّب بأمان قبل التنفيذ.`,
-            R`[[-Name Spooler]] اسم الخدمة (خدمة الطباعة)، و [[-WhatIf]] بيخلي الأمر يطبع «What if: Performing the operation "Stop-Service" on target "Print Spooler (Spooler)"» من غير ما يوقّفها. دي أأمن طريقة تتأكد إن الأمر هيمسك الحاجة الصح، وكمان مش محتاجة أدمن عشان مفيش تنفيذ.`,
-            R`[[Get-Service -Name Spooler]] بيعرض حالة الخدمة: [[Status]] لسه [[Running]]، وده بيثبت إن [[-WhatIf]] معملش حاجة فعلًا. خطوة التأكد دي عادة كويسة بعد أي أمر مش متأكد من تأثيره.`
-          ]
-        },
-
-        {
-          cmd: "Get-Command -Verb و -Noun",
-          title: "اصطاد الأمر من نص اسمه",
-          learn: R`تدوّر على أمر باسمه الناقص، أو بالفعل، أو بالحاجة اللي بيشتغل عليها.`,
-          out: R`تلاقي الأمر وانت فاكر نصّه بس.`,
-          use: {
-            prog: R`زي ما بتدوّر في الـ autocomplete بتاع الـ IDE على اسم ميثود مش فاكره كامل.`,
-            net: R`على سيرفر: [[Get-Command -Noun Service]] بتوريك كل اللي ممكن تعمله بخدمة من غير ما تفتح توثيق.`,
-          },
-          desc: R`[[Get-Command]] هو محرك البحث بتاع PowerShell جوه الترمنال. بتديله فعل أو اسم أو جزء من اسم، فيطلّعلك كل الأوامر اللي بتطابقه. ودي الطريقة اللي بتلاقي بيها أمر من غير ما تخرج من الترمنال.
-
-[[-Verb Stop]] كل اللي بيوقّف أي حاجة، و [[-Noun Service]] كل اللي بيشتغل على الخدمات، والاتنين مع بعض بيحددوا أمر واحد. و [[*word*]] من غير أي parameter بيدوّر بالنجمة في اسم الأمر كله.
-
-[[-Module <اسم>]] بيطلّع كل أوامر موديول معين، وده أسرع طريقة تعرف مكتبة جديدة سطّبتها بتقدّم إيه. و [[-CommandType Application]] بيطلّع البرامج اللي في الـ [[PATH]] (ملفات [[.exe]]) بدل أوامر PowerShell.
-
-وأقوى واحدة فيهم: [[-ParameterName WhatIf]] بيطلّع كل الأوامر اللي بتدعم parameter معين. يعني تقدر تسأل «مين الأوامر اللي بتدعم [[-WhatIf]]؟» وتلاقي الرد.
-
-وخد بالك: الاسم ([[Noun]]) في PowerShell **مفرد دايمًا**، [[Get-Service]] مش [[Get-Services]]، حتى وهو بيرجّع عشرين خدمة.`,
-          example: R`Get-Command -Verb Restart -Noun Computer
-Get-Command *shutdown*
-Get-Command -Module Microsoft.PowerShell.Management
-Get-Command -ParameterName WhatIf
-Get-Command -CommandType Application`,
-          try: R`دوّر على كل الأوامر اللي بتشتغل على الملفات بـ [[Get-Command -Noun Item]]، وبعدين عدّ كام أمر عندك في موديول [[Microsoft.PowerShell.Management]] بـ [[(Get-Command -Module Microsoft.PowerShell.Management).Count]].`,
-          practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** طلّع كل أوامر الـ CSV بـ [[Get-Command -Noun Csv]].`, done: R`٤ أوامر: [[ConvertFrom-Csv]] و [[ConvertTo-Csv]] و [[Export-Csv]] و [[Import-Csv]]. وتقدر تقول الفرق من الفعل بس: [[Export]] بيكتب ملف و [[ConvertTo]] بيرجّع نص. ولو كتبت [[*Csv*]] بالنجوم هتلاقي معاهم أوامر [[Pcsv]] ملهاش علاقة.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** عندك موديول مش عارف بيعمل إيه: [[Get-Command -Module Microsoft.PowerShell.Archive]].`, done: R`أمرين بس: [[Compress-Archive]] و [[Expand-Archive]]، وعرفت من الفعل مين بيضغط ومين بيفك قبل ما تقرا أي مساعدة.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اعمل «خريطة» لموديول [[Microsoft.PowerShell.Utility]]: كام أمر لكل فعل، متترتبين من الأكتر.`, done: R`[[Get-Command -Module Microsoft.PowerShell.Utility | Group-Object Verb | Sort-Object Count -Descending]] بيطلّع جدول كل فعل وعدده، وأول صف [[Get]] في 7 و 5.1. وتقدر من الجدول تقول الموديول ده بيعمل إيه في جملة.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-Command -Noun Items]] مبيرجّعش ولا حاجة ومن غير error. ليه؟ وصلّحه.`, done: R`الأسماء في PowerShell مفرد دايمًا، فـ [[Items]] مش موجودة والأمر بيسكت. و [[Get-Command -Noun Item]] بيرجّع ٩ أوامر منهم [[Copy-Item]] و [[Remove-Item]] و [[Invoke-Item]]، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** كام أمر في [[Microsoft.PowerShell.Management]] بيدعم [[-WhatIf]]؟ استخدم [[-ParameterName]] بدل ما تفتح كل أمر لوحده، وقارن النسختين.`, done: R`[[(Get-Command -Module Microsoft.PowerShell.Management -ParameterName WhatIf).Count]] بيرجّع رقم في كل نسخة (عندنا [[37]] في 7 و [[51]] في 5.1، لأن 5.1 فيها أوامر اتشالت من 7)، وكاتب ٣ أسامي من اللستة.` },
-          ],
-          sol: R`~~~text الناتج (PowerShell 7.6)
-PS> Get-Command -Noun Item
-
-CommandType Name           Version  Source
------------ ----           -------  ------
-Cmdlet      Clear-Item     7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Copy-Item      7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Get-Item       7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Invoke-Item    7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Move-Item      7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      New-Item       7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Remove-Item    7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Rename-Item    7.0.0.0  Microsoft.PowerShell.Management
-Cmdlet      Set-Item       7.0.0.0  Microsoft.PowerShell.Management
-
-PS> (Get-Command -Module Microsoft.PowerShell.Management).Count
-61
-~~~
-
-الموديول الواحد ده فيه ٦١ أمر، وهو واحد من كذا موديول بييجوا مع PowerShell. ودي السبب إن الحفظ مش طريقة.`,
-          deep: {
-            why: R`عشان تبطّل تسأل «إيه الأمر اللي بيعمل كذا؟». الرد موجود جوه الترمنال اللي قدامك، وبيجاوب في أقل من ثانية، وبيجاوب بالنسبة اللي متسطبة عندك انت مش اللي في الـ docs.`,
-            how: R`[[Get-Command]] بيدور في كل الموديولات اللي في [[$env:PSModulePath]]، مش بس اللي محمّلة في الجلسة. فلو سطّبت موديول جديد وملقتوش، اقفل الترمنال وافتحه.
-
-الفرق بين الطرق:
-
-| تكتب | بيجيب |
-|---|---|
-| [[Get-Command Stop-Service]] | الأمر ده بالظبط |
-| [[Get-Command *service*]] | أي أمر اسمه فيه service |
-| [[Get-Command -Verb Stop]] | كل اللي بيوقّف |
-| [[Get-Command -Noun Service]] | كل اللي على الخدمات |
-| [[Get-Command -Module X]] | كل أوامر الموديول ده |
-| [[Get-Command -CommandType Application]] | برامج .exe في الـ PATH |
-| [[Get-Command -ParameterName WhatIf]] | كل أمر بيدعم -WhatIf |
-
-و [[-CommandType]] قيمه: [[Cmdlet]] (أمر مبني في PowerShell)، و [[Function]] (دالة متعرّفة بـ PowerShell نفسه)، و [[Alias]] (اختصار)، و [[Application]] (برنامج خارجي)، و [[Script]] و [[ExternalScript]].
-
-ولو عايز تشوف الأمر نفسه مكتوب إزاي (للـ [[Function]] بس): [[(Get-Command <الاسم>).Definition]] بيطبع الكود.`,
-            when: "أول حاجة تعملها في أي مهمة جديدة. وكمان بعد ما تسطّب موديول جديد، عشان تعرف جابلك إيه.",
-            mistakes: R`تكتب الاسم بالجمع ([[Get-Command -Noun Services]]) وميطلعش حاجة فتفتكر إنه مش موجود. الاسم مفرد دايمًا.
-
-وغلطة تانية: [[Get-Command -ParameterName WhatIf]] بيطلّع عندي ٨٣ أمر، ودي الأوامر المحمّلة في الجلسة دلوقتي بس، مش كل الموجود على الجهاز.`
-          },
-          teach: R`## الفكرة
-
-[[Get-Command]] بيرد على سؤال «فيه أمر بيعمل كذا؟». هنمشي على خمس طرق مختلفة تسأله بيهم، وكل واحدة بناتجها الحقيقي (PowerShell 7.6 على ويندوز 11).
-
----
-
-## ١. [[Get-Command -Verb Restart -Noun Computer]]: الفعل والاسم مع بعض
-
-~~~powershell
-Get-Command -Verb Restart -Noun Computer
-~~~
-
-~~~text الناتج
-CommandType Name             Version Source
------------ ----             ------- ------
-     Cmdlet Restart-Computer 7.0.0.0 Microsoft.PowerShell.Management
-~~~
-
-لما تدّي الاتنين، الناتج بيبقى أمر واحد غالبًا. ودي الطريقة لما تبقى متأكد من الفكرة ومش فاكر الإملاء.
-
-| الحتة | معناها |
-|---|---|
-| [[-Verb Restart]] | الفعل: «اعمل ريستارت» |
-| [[-Noun Computer]] | على إيه: الجهاز |
-| [[Version 7.0.0.0]] | نسخة الموديول اللي الأمر جاي منه |
-| [[Source]] | الموديول نفسه |
-
----
-
-## ٢. [[Get-Command *shutdown*]]: دوّر بالنجمة
-
-النجمة ([[*]]) معناها «أي حاجة». [[*shutdown*]] = «أي اسم فيه كلمة shutdown في أي مكان».
-
-~~~powershell
-Get-Command *shutdown*
-~~~
-
-~~~text الناتج
-CommandType Name                Source
------------ ----                ------
-Application shutdown.exe        C:\WINDOWS\system32\shutdown.exe
-Application SlideToShutDown.exe C:\WINDOWS\system32\SlideToShutDown.exe
-~~~
-
-### نقرا الناتج
-
-- [[CommandType]] = [[Application]] مش [[Cmdlet]]. يعني دول **برامج ويندوز عادية** مش أوامر PowerShell.
-- عشان كده [[Source]] هنا **مسار الملف** مش اسم موديول.
-- ومعلومة مهمة اتعلمناها من غير ما نقصد: مفيش cmdlet اسمه [[Stop-Shutdown]] ولا حاجة. اللي بيقفل الجهاز في PowerShell اسمه [[Stop-Computer]] (الاسم [[Computer]] مش [[Shutdown]]) — والبرنامج القديم [[shutdown.exe]] لسه موجود ومعاه مميزات مش في الـ cmdlet (زي المعاد).
-
----
-
-## ٣. [[Get-Command -Module Microsoft.PowerShell.Management]]: موديول كامل
-
-~~~powershell
-(Get-Command -Module Microsoft.PowerShell.Management).Count
-~~~
-
-~~~text الناتج
-61
-~~~
-
-الأقواس [[( )]] عشان ناخد ناتج الأمر الأول وبعدين نقرا [[.Count]] منه (عدد العناصر).
-
-من غير [[.Count]] الأمر بيطبع الـ ٦١ أمر كلهم. ودي أحسن حاجة تعملها لما تسطّب موديول جديد: تشوف جابلك إيه بالظبط بدل ما تقرا صفحة الـ README.
-
----
-
-## ٤. [[Get-Command -ParameterName WhatIf]]: مين بيدعم الـ parameter ده؟
-
-~~~powershell
-(Get-Command -ParameterName WhatIf).Count
-Get-Command -ParameterName WhatIf | Select-Object -First 8 -ExpandProperty Name
-~~~
-
-~~~text الناتج
-83
-mkdir
-Add-Content
-Clear-Content
-Clear-History
-Clear-Item
-Clear-ItemProperty
-Clear-RecycleBin
-Clear-Variable
-~~~
-
-### نقرا الناتج
-
-- [[83]] أمر في الجلسة دي بيدعم [[-WhatIf]]. يعني ٨٣ حاجة تقدر تجرّبها قبل ما تنفّذها.
-- [[Select-Object -First 8]] ياخد أول ٨ بس، و [[-ExpandProperty Name]] يطبع الاسم كنص بدل الجدول.
-- لاحظ [[mkdir]] في القايمة: دي مش cmdlet، دي [[Function]] معمولة في PowerShell بتنادي [[New-Item]]، وعشان كده ورثت منه [[-WhatIf]].
-
-ودي قلب الفكرة: مش بتسأل «الأمر ده بياخد إيه؟» بس، تقدر تسأل العكس — **«مين الأوامر اللي بتاخد الحاجة دي؟»**.
-
----
-
-## ٥. [[Get-Command -CommandType Application]]: البرامج اللي في الـ PATH
-
-~~~powershell
-(Get-Command -CommandType Application).Count
-~~~
-
-~~~text الناتج (بيختلف من جهاز لجهاز)
-1083
-~~~
-
-دي كل البرامج التنفيذية اللي ويندوز يقدر يلاقيها من غير ما تكتب مسارها كامل (اللي في متغير [[PATH]]). الرقم عندك هيبقى مختلف حسب اللي متسطب.
-
-ولو عايز واحد بعينه: [[Get-Command git]] بيقولك [[git.exe]] موجود فين بالظبط (ده درس «Get-Command (which)»).
-
----
-
-## الفرق بين [[Cmdlet]] و [[Function]] و [[Alias]] و [[Application]]
-
-| النوع | يعني إيه | مثال |
-|---|---|---|
-| [[Cmdlet]] | أمر مبني جوه PowerShell بـ C# | [[Get-Service]] |
-| [[Function]] | أمر متكتب بـ PowerShell نفسه | [[mkdir]] |
-| [[Alias]] | اختصار لأمر تاني | [[ls]] |
-| [[Application]] | برنامج [[.exe]] بره PowerShell | [[git.exe]] |
-
-الفرق ده مهم في حاجة واحدة بالذات: الـ [[Application]] بيرجّع **نص** و **exit code**، والـ [[Cmdlet]] بيرجّع **objects**. وده بيغيّر إزاي تتعامل مع ناتجه (درس «$? و $LASTEXITCODE»).
-
----
-
-## الخلاصة
-
-- [[Get-Command]] بيدوّر بالفعل، أو بالاسم، أو بجزء من الاسم بالنجمة، أو بالموديول، أو بالنوع، أو حتى بالـ parameter.
-- الاسم ([[Noun]]) مفرد دايمًا.
-- [[-Module]] أسرع طريقة تعرف موديول جديد بيقدّم إيه.
-- [[-ParameterName]] بيقلب السؤال: مش «الأمر بياخد إيه» لكن «مين بياخد ده».
-- [[Application]] معناه برنامج خارجي، و [[Source]] ساعتها بيبقى مسار الملف.`,
-          lines: [
-            R`[[-Verb Restart]] و [[-Noun Computer]] مع بعض بيحددوا الأمر بالجزئين: الفعل والاسم، فيطلع [[Restart-Computer]] بس ومعاه اسم الموديول اللي جاي منه. مفيد لما تبقى عارف عايز تعمل إيه وعلى إيه بس مش فاكر الاسم مكتوب إزاي بالظبط.`,
-            R`النجوم wildcard يعني «أي حروف قبل وبعد»، فبيدوّر على أي اسم فيه shutdown في أي حتة: cmdlets و functions و aliases وبرامج خارجية زي [[shutdown.exe]]. وعمود [[CommandType]] بيقولك ده إيه، فتعرف إن [[shutdown.exe]] برنامج ويندوز مش أمر PowerShell.`,
-            R`[[-Module]] بيجيب كل الأوامر اللي جوه موديول واحد بالاسم. [[Microsoft.PowerShell.Management]] الموديول اللي فيه أوامر الملفات والعمليات والخدمات، فده زي فهرس: لما تسطّب موديول جديد، الأمر ده بيوريك كل اللي يقدر يعمله.`,
-            R`[[-ParameterName WhatIf]] بيقلب البحث: بدل ما تسأل «الأمر ده بيدعم إيه»، بتسأل «مين الأوامر اللي عندها parameter اسمه WhatIf». الناتج هو الأوامر اللي تقدر تعاينها قبل ما تنفّذها، وغالبًا هي اللي بتغيّر حاجة.`,
-            R`[[-CommandType Application]] بيجيب البرامج الخارجية بس (.exe و .cmd وغيرهم) اللي موجودة في الفولدرات اللي في متغير [[PATH]]. لو برنامج سطّبته ومش ظاهر هنا، يبقى فولدره مش في الـ PATH وده سبب إن الترمنال مش لاقيه.`
-          ]
-        },
-
-        {
-          cmd: "Get-Command -Syntax",
-          title: "اقرا سطر الاستخدام: الأقواس معناها إيه",
-          learn: R`تقرا سطر الاستخدام: إيه إجباري، إيه اختياري، وإيه اللي بياخد قايمة.`,
-          out: R`تستخدم أمر جديد صح من غير ما تجرّب وتغلط.`,
-          use: {
-            prog: R`ده نفس قراية توقيع دالة في التوثيق: الأقواس المربعة = اختياري، والنجمة = بيتكرر.`,
-            cs: R`التوقيع هو العقد بين اللي بيكتب والـ اللي بيستخدم. تقراه صح يبقى ملكش حجة.`,
-          },
-          desc: R`[[-Syntax]] بيطبع سطر الاستخدام بتاع الأمر بدل صفحة المساعدة كلها. ولو عرفت تقرا الأقواس فيه، هتعرف تستخدم أي أمر من غير ما تقرا عنه حاجة تانية.
-
-القاعدة كلها أربع علامات:
-[[[ ]]] حوالين حاجة = **اختيارية**. [[[-Force]]] يعني ممكن تحطها وممكن لأ.
-[[< >]] = **نوع القيمة** اللي الـ parameter بياخدها. [[<string>]] نص، [[<int>]] رقم، [[<string[]>]] قايمة نصوص.
-[[[ ]]] جوه النوع = **قايمة**. [[<string[]>]] يعني ممكن تديله أكتر من قيمة بفاصلة.
-[[{ }]] = **قيم محددة** مسموح بيها بس، مفصولة بـ [[|]].
-
-وفيه حالة واحدة بتلخبط: [[[-Name] <string[]>]]، الاسم نفسه بين أقواس مربعة والنوع بعده من غير أقواس. ده معناه إن الـ parameter **إجباري** بس **اسمه** اختياري، يعني تقدر تكتب القيمة على طول من غير ما تكتب [[-Name]] (اسمها positional).
-
-ولو الأمر طبع أكتر من سطر، ده معناه إن ليه أكتر من طريقة استعمال (parameter sets)، وانت تختار واحدة منهم مش تخلط.
-
-و [[[<CommonParameters>]]] في آخر كل سطر هي الـ parameters اللي كل أمر بياخدها: [[-Verbose]] و [[-ErrorAction]] و [[-ErrorVariable]] وغيرهم.`,
-          example: R`Get-Command Get-ChildItem -Syntax
-Get-Command Stop-Service -Syntax
-(Get-Command Get-Process).ParameterSets | Select-Object Name, IsDefault
-Get-ChildItem C:\Windows -Filter *.ini
-Get-ChildItem -Path C:\Windows -Filter *.ini`,
-          try: R`اطبع [[Get-Command New-Item -Syntax]]، وجاوب من السطر: إيه الـ parameter الإجباري؟ وإيه القيم المسموحة لـ [[-ItemType]]؟`,
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اقرا [[Get-Command Copy-Item -Syntax]] وقول من السطر الأول مين بالموقع ومين إجباري.`, done: R`[[-Path]] إجباري وبالموقع (الاسم بس بين أقواس)، و [[-Destination]] اختياري بالكامل وبالموقع التاني، فـ [[Copy-Item a.txt b.txt]] صح من غير أسامي parameters.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** جرّب [[Get-Process -Name pwsh -Id $PID]]، وبعدين [[(Get-Command Get-Process).ParameterSets.Name]].`, done: R`الأول بيرفض بـ [[Parameter set cannot be resolved using the specified named parameters]]، والتاني بيوريك إن [[Name]] و [[Id]] في مجموعتين مختلفتين، فمينفعوش مع بعض.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعرف أنهي parameters في [[Get-ChildItem]] بتاخد قيمتها من الـ pipeline، من غير صفحة المساعدة: [[(Get-Command Get-ChildItem).Parameters.Values | Where-Object { $_.Attributes.ValueFromPipelineByPropertyName -contains $true }]].`, done: R`بيطلع [[Path]] و [[LiteralPath]] بس، في 7 و 5.1. وده اللي بيخلي [[Get-Item C:\Windows | Get-ChildItem]] تشتغل: الـ object الداخل بيتربط بالمسار.` },
-            { lvl: 'سريع', t: R`**اشرحها:** من [[Get-Command New-Item -Syntax]] هات مثال لكل شكل من الأربعة: [[-Name <string>]] لوحده، و [[[-Path] <string[]>]]، ونفس الـ Path لما يبقى هو ونوعه جوه قوسين مربعين كمان (في الـ set بتاع Name)، و [[[-Force]]]. واكتب لزميل معنى كل شكل في سطر.`, done: R`أربع سطور، كل سطر فيه parameter حقيقي من الأمر ومعناه: إجباري بالاسم، إجباري وينفع من غير اسم، اختياري وينفع من غير اسم، و switch مالوش قيمة. وكل سطر جنبه أمر شغّلته بالشكل ده.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** من [[Get-Command Get-Service -Syntax]] بس: كام طريقة (parameter set) تقدر تنادي بيها الأمر؟ وأنهي واحدة بتاخد objects من الـ pipeline؟ اتأكد بعدها بـ [[(Get-Command Get-Service).ParameterSets.Name]].`, done: R`[[3]] طرق: [[Default]] و [[DisplayName]] و [[InputObject]] (نفس الناتج في 7 و 5.1)، والتالتة هي اللي بتاخد من الـ pipeline، وعدد السطور في [[-Syntax]] طابق العدد.` },
-          ],
-          sol: R`~~~text الناتج (PowerShell 7.6)
-PS> Get-Command New-Item -Syntax
-
-New-Item [-Path] <string[]> [-ItemType <string>] [-Value <Object>] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [<CommonParameters>]
-
-New-Item [[-Path] <string[]>] -Name <string> [-ItemType <string>] [-Value <Object>] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [<CommonParameters>]
-~~~
-
-- في السطر الأول [[[-Path] <string[]>]]: الـ parameter **إجباري** (مفيش أقواس حوالين الحتة كلها)، بس اسمه اختياري، فـ [[New-Item x.txt]] شغالة.
-- [[-ItemType <string>]] نوعها [[<string>]] مش [[{ }]]، يعني السطر مش بيقولك القيم المسموحة. دي حالة لازم تروح فيها للمساعدة: [[Get-Help New-Item -Online]]. القيم المشهورة [[File]] و [[Directory]] و [[SymbolicLink]] و [[Junction]] و [[HardLink]].
-
-**الدرس المستفاد:** [[-Syntax]] بيقولك الشكل والأنواع، مش بيقولك القيم إلا لو كانت [[{ }]]. ساعتها كمّل بـ [[-Online]].`,
-          deep: {
-            why: R`صفحة المساعدة الكاملة ممكن تبقى ٣٠٠ سطر. سطر الـ Syntax بيدّيك ٩٠٪ من اللي محتاجه في سطر واحد: إيه الإجباري، إيه الاختياري، كل حاجة نوعها إيه، وإيه الطرق المختلفة للنداء.`,
-            how: R`اقرا السطر من الشمال:
-
-~~~text
-Get-ChildItem [[-Path] <string[]>] [[-Filter] <string>] [-Recurse] [-Depth <uint>] ...
-~~~
-
-- [[[-Path] <string[]>]]: قوسين مربعين برّانيين = الحتة كلها **اختيارية**. وقوسين جوّانيين على الاسم = الاسم نفسه اختياري كمان. يعني الاتنين شغالين: [[Get-ChildItem C:\]] و [[Get-ChildItem -Path C:\]].
-- [[[-Recurse]]]: من غير [[< >]] بعدها، يعني دي **switch**: موجودة أو لأ، مش بتاخد قيمة.
-- [[[-Depth <uint>]]]: اختيارية، وبتاخد رقم صحيح موجب ([[uint]] = unsigned integer).
-- [[-DisplayName <string[]>]] من غير أقواس خالص = **إجبارية** في الطريقة دي.
-
-والترتيب مهم في الـ positional بس. [[Get-ChildItem C:\Windows *.ini]] شغالة لأن [[-Path]] أول positional و [[-Filter]] تانيهم.
-
-ولو عايز تعرف كل parameter بالتفصيل: [[Get-Help <الأمر> -Parameter Recurse]] بيشرح واحد بس، و [[Get-Help <الأمر> -Full]] بيشرح الكل.
-
-وفي الكود المكتوب (مش في الترمنال) **اكتب أسامي الـ parameters دايمًا**، حتى الـ positional. [[Copy-Item -Path a -Destination b]] واضحة، و [[Copy-Item a b]] محتاجة اللي بعدك يفتح المساعدة.`,
-            when: "أول ما تشوف أمر جديد. وقبل ما تكتبه في سكربت، عشان تعرف الإجباري من الاختياري.",
-            mistakes: R`تخلط parameter sets. لو كتبت [[Stop-Service -Name Spooler -DisplayName "Print Spooler"]] هتاخد error [[AmbiguousParameterSet]]، لأن الاتنين من سطرين مختلفين.
-
-وغلطة تانية: تفتكر إن [[<string[]>]] معناها قايمة إجبارية. لأ، الأقواس المربعة جوه النوع معناها «**يقبل** أكتر من واحد»، وقيمة واحدة برضه شغالة.`
-          },
-          teach: R`## الفكرة
-
-سطر الـ Syntax لغة ليها أربع علامات بس. لما تحفظ الأربعة، أي أمر في PowerShell بقى مقروء. هنفك سطرين حقيقيين.
-
----
-
-## ١. [[Get-Command Get-ChildItem -Syntax]]
-
-~~~powershell
-Get-Command Get-ChildItem -Syntax
-~~~
-
-~~~text الناتج (اتقص للوضوح)
-Get-ChildItem [[-Path] <string[]>] [[-Filter] <string>] [-Include <string[]>]
-  [-Exclude <string[]>] [-Recurse] [-Depth <uint>] [-Force] [-Name]
-  [-Attributes {None | ReadOnly | Hidden | System | Directory | Archive | ...}]
-  [-FollowSymlink] [-Directory] [-File] [-Hidden] [-ReadOnly] [-System]
-  [<CommonParameters>]
-~~~
-
-### العلامات الأربعة
-
-~~~text خريطة
-[ ]              اختياري
-< >              نوع القيمة
-<string[]>       الأقواس جوه النوع = يقبل أكتر من قيمة بفاصلة
-{ a | b | c }    القيم المسموحة بس، واختار واحدة
-~~~
-
-### نفكها حتة حتة
-
-**[[[-Path] <string[]>]]**
-
-قوسين جوه قوسين، وكل واحد معناه حاجة:
-
-| القوس | اللي جواه | معناه |
-|---|---|---|
-| البرّاني | [[[-Path] <string[]>]] كلها | الـ parameter **اختياري**، ممكن متكتبهوش خالص |
-| الجوّاني | [[-Path]] الاسم بس | **الاسم** اختياري، تقدر تكتب القيمة على طول |
-
-فالتلاتة دول شغالين:
-
-~~~powershell
-Get-ChildItem
-Get-ChildItem C:\Windows
-Get-ChildItem -Path C:\Windows
-~~~
-
-و [[<string[]>]]: نص، والأقواس المربعة معناها **ممكن تديله قايمة**:
-
-~~~powershell
-Get-ChildItem -Path C:\Windows, C:\Users
-~~~
-
-**[[[-Recurse]]]**
-
-مفيش [[< >]] بعدها. يعني **switch**: مش بتاخد قيمة، موجودة يعني «أيوه».
-
-~~~powershell
-Get-ChildItem -Recurse
-~~~
-
-**[[[-Depth <uint>]]]**
-
-بتاخد رقم، ونوعه [[uint]] يعني رقم صحيح **موجب** (unsigned integer). لو كتبت [[-Depth -1]] هياخد error.
-
-**[[[-Attributes {None | ReadOnly | Hidden | ...}]]]**
-
-الأقواس المعقوفة [[{ }]] معناها **دي القيم المسموحة وبس**، والـ [[|]] بينهم معناه «أو». فـ [[-Attributes Hidden]] شغالة و [[-Attributes Invisible]] هتاخد error.
-
-> والحتة الحلوة: الـ [[{ }]] دي بالظبط هي اللي بتخلي زرار Tab يعرف يكمّلك القيم.
-
-**[[[<CommonParameters>]]]**
-
-اختصار بيتكتب في آخر كل أمر. معناه إنه بياخد كمان الـ parameters العامة: [[-Verbose]] و [[-Debug]] و [[-ErrorAction]] و [[-ErrorVariable]] و [[-WarningAction]] و [[-OutVariable]] وغيرهم. مش بتتكتب كلها عشان ميبقاش كل سطر بطول الصفحة.
-
----
-
-## ٢. [[Get-Command Stop-Service -Syntax]]: تلات سطور يعني تلات طرق
-
-~~~text الناتج
-Stop-Service [-InputObject] <ServiceController[]> [-Force] [-NoWait] ...
-
-Stop-Service [-Name] <string[]> [-Force] [-NoWait] ...
-
-Stop-Service -DisplayName <string[]> [-Force] [-NoWait] ...
-~~~
-
-كل سطر **parameter set**: طريقة كاملة ومستقلة لنداء الأمر. وانت تختار واحدة، متخلطش.
-
-| السطر | الـ parameter الأساسي | إجباري؟ | تستخدمه امتى |
-|---|---|---|---|
-| ١ | [[-InputObject <ServiceController[]>]] | أيوه | لما ييجي من pipeline |
-| ٢ | [[-Name <string[]>]] | أيوه | لما تعرف الاسم القصير |
-| ٣ | [[-DisplayName <string[]>]] | أيوه | لما تعرف الاسم المعروض |
-
-لاحظ الفرق في السطر التالت: [[-DisplayName]] **مش** بين أقواس مربعة، يعني لازم تكتب اسمها. أما [[[-Name]]] فاسمها اختياري، عشان كده [[Stop-Service Spooler]] شغالة.
-
-**لو خلطت:**
-
-~~~powershell
-Stop-Service -Name Spooler -DisplayName "Print Spooler"
-~~~
-
-~~~text الناتج (من الـ docs: Parameter set cannot be resolved)
-Stop-Service: Parameter set cannot be resolved using the specified named parameters.
+.\backup.ps1                              # Source = .\src و Dest = .\backups
+.\backup.ps1 -Source .\app -Dest .\bk     # القيم اللي انت كتبتها
 ~~~
 
 ---
 
-## ٣. تشوف الـ parameter sets بأساميها
+## الجزء ٢: التجهيز
 
-~~~powershell
-(Get-Command Get-Process).ParameterSets | Select-Object Name, IsDefault
-~~~
+### [[$ErrorActionPreference = "Stop"]]
 
-~~~text الناتج
-Name                    IsDefault
-----                    ---------
-Name                         True
-NameWithUserName            False
-Id                          False
-IdWithUserName              False
-InputObject                 False
-IdWithUserName              False
-~~~
+متغير جاهز في PowerShell بيحدد يعمل إيه لما cmdlet يطلع error. الافتراضي [[Continue]]: يطبع الـ error ويكمّل السطر اللي بعده. و [[Stop]]: يوقف السكربت كله. هنا ده مهم: لو الضغط فشل، مش عايزين السطر الأخير يطبع «Saved» كأن كله تمام.
 
-- ستة أطقم. [[IsDefault = True]] على [[Name]] معناه: لو كتبت [[Get-Process]] من غير أي parameter، هو بيستخدم الطقم ده.
-- [[NameWithUserName]] طقم زيادة بيضيف عمود اليوزر، وده بيحتاج صلاحيات أعلى.
+### [[if (-not (Test-Path $Dest)) { ... }]]
 
----
+نفكّه من جوه لبرة:
 
-## ٤. الـ positional: ليه ده شغال؟
+1. [[Test-Path $Dest]]: المسار ده موجود؟ بيرجع [[True]] أو [[False]]. أول مرة رجّع [[False]].
+2. [[-not ( ... )]]: اعكس. فالشرط بقى «لو **مش** موجود».
+3. [[{ ... }]]: اللي جوه الأقواس دي بيتنفّذ لو الشرط صح.
 
-~~~powershell
-Get-ChildItem C:\Windows -Filter *.ini
-Get-ChildItem -Path C:\Windows -Filter *.ini
-~~~
+### [[New-Item -ItemType Directory -Path $Dest | Out-Null]]
 
-الاتنين بيعملوا نفس الحاجة بالظبط. الأول بيعتمد على إن [[-Path]] هو الـ parameter رقم ٠ (أول positional)، فـ PowerShell فهم إن [[C:\Windows]] دي قيمته.
+[[New-Item]] بيعمل حاجة جديدة، و [[-ItemType Directory]] يعني فولدر (مش ملف). الأمر ده لوحده بيطبع جدول:
 
-~~~text الناتج (الاتنين)
-    Directory: C:\Windows
-
+~~~text الناتج من غير Out-Null
 Mode                 LastWriteTime         Length Name
 ----                 -------------         ------ ----
--a---            5/8/2021  9:14 AM            111 system.ini
--a---            5/8/2021  9:14 AM             92 win.ini
+d----           10/6/2026 10:04 AM                bk4
 ~~~
 
-**القاعدة:** في الترمنال اكتب اللي يريّحك. في السكربت اكتب أسامي الـ parameters كاملة. السكربت بيتقرا أكتر ما بيتكتب.
+و [[| Out-Null]] بياخد الناتج ده ويرميه، فالشاشة تفضل نضيفة ومفيش غير سطر «Saved» في الآخر.
 
 ---
 
-## الخلاصة
+## الجزء ٣: اسم الملف
 
-| العلامة | معناها |
-|---|---|
-| [[[-X]]] | اختياري: تقدر تكتبه أو تسيبه خالص والأمر يشتغل |
-| [[-X]] من غير أقواس | إجباري: لو مكتبتوش الأمر هيسألك عليه أو يرفض يشتغل |
-| [[[-X] <type>]] | إجباري، بس اسمه ممكن يتساب (positional) |
-| [[<string>]] | نوع القيمة اللي بتتكتب بعد الـ parameter، هنا نص |
-| [[<string[]>]] | يقبل قايمة بفاصلة |
-| [[-X]] من غير [[< >]] | switch: موجودة أو لأ |
-| قيم جوه [[{ }]] بينها خط رأسي | القيم المسموحة بس، اختار واحدة منهم؛ أي قيمة تانية الأمر يرفضها |
-| أكتر من سطر | أكتر من طريقة نداء، اختار واحدة |
-| [[[<CommonParameters>]]] | parameters موجودة في كل الأوامر، زي [[-Verbose]] و [[-ErrorAction]] و [[-WarningAction]] |`,
-          lines: [
-            R`[[-Syntax]] على [[Get-ChildItem]] بيطبع سطرين (طريقة بـ [[-Path]] وطريقة بـ [[-LiteralPath]])، وفيهم كل أشكال الأقواس: [[-Path]] جاي جوه قوسين مربعين جوه قوسين تانيين، يعني الـ parameter كله اختياري واسمه نفسه ممكن يتشال، و [[-Recurse]] بين قوسين لوحده ومن غير نوع يعني switch اختياري، و [[<string>]] نوع القيمة، والقوسين الفاضيين بعد النوع (string[]) معناهم إنك تقدر تبعت أكتر من قيمة بالفاصلة.`,
-            R`[[Stop-Service]] بيطبع 3 سطور: كل سطر parameter set، يعني طريقة مستقلة تحدد بيها الخدمة: بـ [[-InputObject]] (object خدمة من الـ pipe)، أو [[-Name]]، أو [[-DisplayName]]. تختار طريقة واحدة؛ لو كتبت [[-Name]] و [[-DisplayName]] مع بعض PowerShell هيرفض لأنه مش عارف تقصد انهي سطر.`,
-            R`[[(Get-Command Get-Process)]] بين قوسين بيرجّع object الأمر، و [[.ParameterSets]] كل الأطقم بتاعته. [[Name]] اسم كل طقم، و [[IsDefault]] بيقولك انهي واحد PowerShell بيختاره لما متحددش (هنا [[Name]])، فـ [[Get-Process]] لوحده بيشتغل بالطقم ده ويجيب كل العمليات.`,
-            R`positional: [[C:\Windows]] من غير اسم parameter راحت لـ [[-Path]] لأنه أول parameter بالترتيب في سطر الاستخدام (الأقواس حوالين [[-Path]] بس كانت معناها إن الاسم مش لازم). و [[-Filter *.ini]] بيسيب الملفات اللي آخرها .ini.`,
-            R`نفس الأمر بالظبط بالاسم الصريح [[-Path]]. في السكربتات اكتب الأسامي دايمًا: اللي بيقرا بعدك يفهم من غير ما يحفظ الترتيب، ولو الأمر اتغيّر في نسخة جديدة الكود مش هيتلخبط.`
-          ]
-        },
+### [[$stamp = Get-Date -Format "yyyy-MM-dd_HH-mm"]]
 
-        {
-          cmd: "-WhatIf و -Confirm",
-          title: "شوف الأمر هيعمل إيه قبل ما يعمله",
-          learn: R`تشغّل أي أمر خطير في وضع المعاينة: بيقولك هيعمل إيه من غير ما يعمله.`,
-          out: R`تجرّب أوامر المسح والقفل على بياناتك من غير خوف.`,
-          use: {
-            prog: R`ده الـ dry run: [[terraform plan]] و [[git clean -n]] و [[rsync --dry-run]] نفس الفكرة بالظبط.`,
-            net: R`على سيرفر إنتاج، الـ dry run هو الفرق بين تغيير وبين حادثة.`,
-            work: R`خلّيها عادة: أي أمر بيمسح أو بيغيّر حاجة، شغّله بالمعاينة مرة الأول.`,
-          },
-          desc: R`[[-WhatIf]] بيخلي الأمر يطبع «كنت هعمل كذا على كذا» من غير ما ينفّذ حاجة. و [[-Confirm]] بيوقف ويسألك على كل عنصر قبل ما يلمسه. الاتنين دول اللي بيخلّوك تجرّب أوامر خطيرة على بياناتك الحقيقية من غير خوف.
+[[Get-Date]] التاريخ والوقت دلوقتي، و [[-Format]] بيقوله يكتبه بالشكل ده:
 
-[[-WhatIf]] موجودة في أي أمر بيغيّر حاجة (بيمسح، بينقل، بيكتب، بيوقّف). تعرف مين بيدعمها بـ [[Get-Command -ParameterName WhatIf]] — عندي طلعوا ٨٣ أمر.
-
-الناتج بيبقى سطر زي: [[What if: Performing the operation "Remove File" on target "C:\...\a.txt"]]. وكل حتة فيه مهمة: اسم العملية، و **على مين بالظبط**. السطر ده هو اللي بيكشف إن الفلتر بتاعك واخد ملفات مكنتش قاصدها.
-
-و [[-Confirm]] بيطلّع سؤال فيه خمس اختيارات: [[Y]] أيوه للعنصر ده، و [[A]] أيوه للكل، و [[N]] لأ للعنصر ده، و [[L]] لأ للكل، و [[S]] وقّف وادخل جلسة فرعية أبص فيها وارجع.
-
-وتقدر تخلي [[-WhatIf]] الافتراضي في الجلسة كلها بـ [[$WhatIfPreference = $true]]، وساعتها لو عايز تنفّذ بجد تكتب [[-WhatIf:$false]].
-
-وفي سكربتاتك انت: [[[CmdletBinding(SupportsShouldProcess)]]] فوق [[param()]] بيدّي سكربتك نفس الـ parameters دي (درس «[CmdletBinding()]»).`,
-          example: R`Remove-Item *.txt -WhatIf
-Stop-Service -Name Spooler -WhatIf
-Restart-Computer -WhatIf
-$WhatIfPreference = $true
-$WhatIfPreference = $false`,
-          flag: "danger",
-          try: R`اعمل فولدر تجربة وحط فيه ملفات، وجرّب [[Get-ChildItem -Recurse | Remove-Item -WhatIf]] وعدّ كام سطر «What if» طلع. بعدين غيّر الفلتر لـ [[-Filter *.log]] وشوف الفرق.`,
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[New-Item test.txt -WhatIf]] وبعدها [[Test-Path test.txt]].`, done: R`سطر [[What if: Performing the operation "Create File"]] وبعده False: الأمر قالك هيعمل إيه ومعملوش.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[$WhatIfPreference = $true]] في الجلسة، وبعدين [[Remove-Item *.txt]] و [[Set-Content x.txt hi -WhatIf:$false]]، وبعدين رجّعه [[$false]].`, done: R`كل ملفات [[txt]] لسه موجودة وطلع سطر [[What if]] لكل واحد، و [[x.txt]] اتعمل فعلًا رغم إن الوضع شغال لأن [[-WhatIf:$false]] بتكسبه، وبعد ما رجّعته كل حاجة بتتنفّذ عادي.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** دوّر على أوامر بتغيّر حاجة ومفيهاش [[-WhatIf]] أصلًا: [[Get-Command -Verb Set, Remove, Clear -Module Microsoft.PowerShell.* | Where-Object { $_.Parameters -and -not $_.Parameters.ContainsKey('WhatIf') }]].`, done: R`القايمة فيها أوامر زي [[Set-StrictMode]] و [[Set-Location]]، وتقدر تقول لكل واحد فيهم ليه مينفعش تعتمد على [[-WhatIf]] معاه وتجرّبه إزاي بأمان (في نافذة لوحدها أو على نسخة).` },
-            { lvl: 'تطبيق', t: R`**ابني:** دالة [[Remove-Tmp]] فيها [[[CmdletBinding(SupportsShouldProcess)]]] وجواها [[Get-ChildItem *.tmp | Remove-Item]] بس. شغّلها بـ [[-WhatIf]] في فولدر فيه ملفين tmp.`, done: R`طلع سطرين [[What if: Performing the operation "Remove File"]] و [[(Get-ChildItem *.tmp).Count]] لسه [[2]]: الـ WhatIf اتنقل لوحده لـ Remove-Item اللي جوه الدالة من غير ما تكتب ولا if. في 7 و 5.1.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Remove-Item a.txt -WhatIf $false]] بيقع. اقرا الرسالة واكتبه صح.`, done: R`الرسالة [[A positional parameter cannot be found that accepts argument 'False'.]]: الـ switch مبياخدش قيمة بمسافة، فـ [[$false]] اتقرت كـ argument زيادة. والصح [[-WhatIf:$false]] (بنقطتين ومن غير مسافة).` },
-          ],
-          sol: R`~~~text الناتج (PowerShell 7.6، فولدر فيه a.txt و b.txt و old.log)
-PS> Remove-Item *.txt -WhatIf
-What if: Performing the operation "Remove File" on target "C:\...\lab\a.txt".
-What if: Performing the operation "Remove File" on target "C:\...\lab\b.txt".
-
-PS> Get-ChildItem
-a.txt
-b.txt
-old.log
-~~~
-
-سطرين «What if» بس، لأن [[*.txt]] مطابقتش [[old.log]]. والتلات ملفات لسه موجودين بعد الأمر.
-
-**ودي الفايدة بالظبط:** لو كنت كتبت [[*]] بالغلط، كنت هتشوف تلات سطور بدل اتنين، وتعرف إنك غلطان **قبل** ما تمسح.`,
-          deep: {
-            why: R`في الترمنال مفيش «undo» ولا سلة مهملات (الافتراضي). [[Remove-Item]] غلط على فولدر غلط = البيانات راحت. [[-WhatIf]] بيكلفك ثانية واحدة وبيوفّر عليك ده.
-
-والأهم: هو مش بيحميك من الأمر، هو بيحميك من **الفلتر**. أغلب الكوارث مش من أمر غلط، من [[*]] أو [[-Recurse]] واخدة أكتر من المقصود.`,
-            how: R`الفكرة ورا [[-WhatIf]] اسمها [[ShouldProcess]]. أي أمر بيغيّر حاجة بيسأل جواه: «أنا مسموحلي أعمل العملية دي على الهدف ده؟». والرد بيتحدد من:
-
-| الحالة | بيحصل إيه |
-|---|---|
-| عادي | بينفّذ |
-| [[-WhatIf]] | بيطبع السطر ومبينفذش |
-| [[-Confirm]] | بيسأل ويستنى ردك |
-| [[$WhatIfPreference = $true]] | كل الأوامر في الجلسة بقت [[-WhatIf]] |
-| [[-WhatIf:$false]] | نفّذ بجد حتى لو الـ preference متفعّل |
-
-و [[-Confirm]] ليه أخ اسمه [[$ConfirmPreference]]، وده بياخد [[High]] (الافتراضي) أو [[Medium]] أو [[Low]] أو [[None]]. كل أمر عنده «خطورة» متسجّلة، ولو خطورته أعلى من الـ preference بيسأل لوحده من غير ما تكتب [[-Confirm]]. عشان كده [[Remove-Item]] على فولدر فيه حاجة بيسألك لوحده.
-
-**الفرق بين [[-WhatIf]] و [[-Confirm]]:**
-
-- [[-WhatIf]] للتجربة: شوف الليستة كلها الأول.
-- [[-Confirm]] للتنفيذ الحذر: امشي عنصر عنصر.
-- والمزيج العملي: [[-WhatIf]] الأول، تراجع الليستة، وبعدين شيلها وشغّل.
-
-**حاجة مهمة:** [[-WhatIf]] مش ضمان كامل. هو بيشتغل على الأوامر اللي داعماه بس. لو السكربت بتاعك فيه [[[System.IO.File]::Delete()]] أو بينادي [[.exe]] خارجي، [[-WhatIf]] مش هيوقّفهم.`,
-            when: "قبل أي [[Remove-]] أو [[Move-]] أو [[Set-]] أو [[Stop-]] على حاجة مش لعب. وبالذات لو فيه [[*]] أو [[-Recurse]] أو متغير في المسار.",
-            mistakes: R`تحط [[-WhatIf]] في نص الـ pipeline بدل آخره. [[Get-ChildItem -WhatIf | Remove-Item]] ملهاش معنى: [[Get-ChildItem]] مبيغيّرش حاجة أصلًا، والمسح هيتم. الصح [[Get-ChildItem | Remove-Item -WhatIf]].
-
-وتفتكر إن [[-WhatIf]] بتحمي من كل حاجة. أوامر زي [[Format-Volume]] و [[Clear-Disk]] بتدعمها، بس لو ناديت برنامج خارجي زي [[diskpart]] مفيش حماية.
-
-وتسيب [[$WhatIfPreference = $true]] متفعّل وتنسى، وبعدين تقعد تستغرب ليه الأوامر مش بتعمل حاجة.`
-          },
-          teach: R`## الفكرة
-
-[[-WhatIf]] بيحوّل أي أمر خطير لـ «معاينة». هنشوفه على ملفات، وعلى خدمة، وعلى أخطر أمر في الجهاز كله: قفل الجهاز.
-
-كل الناتج اللي تحت من تشغيل حقيقي على PowerShell 7.6 / ويندوز 11، **ومحصلش أي تغيير**.
-
----
-
-## ١. [[Remove-Item *.txt -WhatIf]]: على الملفات
-
-الفولدر فيه تلات ملفات: [[a.txt]] و [[b.txt]] و [[old.log]].
-
-~~~powershell
-Remove-Item *.txt -WhatIf
-~~~
+| الحروف | معناها | مثال |
+|---|---|---|
+| [[yyyy]] | السنة ٤ أرقام | 2026 |
+| [[MM]] | الشهر (كابيتال) | 10 |
+| [[dd]] | اليوم | 06 |
+| [[HH]] | الساعة من 00 لـ 23 | 10 |
+| [[mm]] | الدقيقة (سمول) | 03 |
 
 ~~~text الناتج
-What if: Performing the operation "Remove File" on target "C:\...\lab\a.txt".
-What if: Performing the operation "Remove File" on target "C:\...\lab\b.txt".
+2026-10-06_10-03
 ~~~
 
-### نفك السطر
+ليه الشكل ده بالذات؟ لأن [[/]] و [[:]] ممنوعين في أسامي الملفات على ويندوز، ولأن السنة الأول بتخلي الترتيب بالاسم هو نفسه الترتيب بالتاريخ. وخلي بالك: [[MM]] شهر و [[mm]] دقيقة، لو بدلتهم التاريخ هيطلع غلط من غير error.
+
+### [[$zip = Join-Path $Dest "backup_$stamp.zip"]]
+
+- [["backup_$stamp.zip"]]: جوه الـ double quotes، PowerShell بيحط قيمة [[$stamp]] مكانها، فبتبقى [[backup_2026-10-06_10-03.zip]].
+- [[Join-Path]] بيلزق الفولدر والاسم ويحط [[\]] بينهم من غير ما تفكر لو [[$Dest]] آخره [[\]] ولا لأ.
+
+~~~text الناتج
+.\bk\backup_2026-10-06_10-03.zip
+~~~
+
+---
+
+## الجزء ٤: الضغط
+
+### [[Compress-Archive -Path "$Source\*" -DestinationPath $zip]]
 
 | الحتة | معناها |
 |---|---|
-| [[What if:]] | «لو كنت نفّذت، كان هيحصل الآتي» |
-| [[Performing the operation "Remove File"]] | العملية: مسح ملف |
-| [[on target "C:\...\lab\a.txt"]] | على الملف ده بالظبط، بالمسار الكامل |
+| [[Compress-Archive]] | اعمل ملف zip |
+| [[-Path "$Source\*"]] | ايه اللي يتضغط: [[\*]] يعني «كل اللي جوه الفولدر» |
+| [[-DestinationPath $zip]] | اسم ومكان الـ zip |
 
-**والحتة المهمة هي [[on target]].** هي اللي بتقولك الفلتر بتاعك مسك إيه فعلًا.
+النجمة فرقها كبير: بيها الـ zip جواه [[a.txt]] و [[sub/b.txt]] على طول. من غيرها هيبقى جواه فولدر [[app]] والملفات تحته. ده اللي طلع لما قريت محتويات الـ zip:
 
-### نتأكد إن مفيش حاجة اتمسحت
-
-~~~powershell
-Get-ChildItem | Select-Object -ExpandProperty Name
-~~~
-
-~~~text الناتج
+~~~text اللي جوه الـ zip
+sub/b.txt
 a.txt
-b.txt
-old.log
 ~~~
 
-التلاتة موجودين. وعدد سطور الـ «What if» كان **اتنين** مش تلاتة، لأن [[old.log]] مش [[.txt]].
+### [[Write-Host "Saved $zip" -ForegroundColor Green]]
 
-> لو كنت كتبت [[Remove-Item *]] كنت هتشوف تلات سطور، وده كان هينبهك على طول.
+[[Write-Host]] بيكتب على الشاشة مباشرة، و [[-ForegroundColor Green]] لون الكلام.
+
+~~~text الناتج
+Saved .\bk\backup_2026-10-06_10-03.zip
+~~~
+
+### لو شغلته مرتين في نفس الدقيقة
+
+الاسم بالدقيقة، فالمرة التانية بتلاقي الملف موجود:
+
+~~~text الناتج (مختصر)
+Compress-Archive: ... backup_2026-10-06_10-03.zip already exists. Use the -Update parameter to update the existing archive file or use the -Force parameter to overwrite the existing archive file.
+~~~
+
+وبسبب [[Stop]] السكربت وقف هنا ومطبعش Saved. ولو محتاج أكتر من نسخة في الدقيقة، زوّد الثواني: [[yyyy-MM-dd_HH-mm-ss]].
+
+### لو الفولدر فاضي
+
+جربت [[-Source .\empty]] على فولدر فاضي: طبع [[Saved .\bk9\backup_2026-10-06_10-04.zip]]، بس [[Test-Path]] على الملف قال [[False]]. يعني [[Compress-Archive]] معملش حاجة ومقالش error، في 7 و 5.1. عشان كده الحل فيه سطر فحص زيادة.
 
 ---
 
-## ٢. [[Stop-Service -Name Spooler -WhatIf]]: على خدمة
+## الحل: امسح الباك أب الأقدم من ٧ أيام
 
-~~~powershell
-Stop-Service -Name Spooler -WhatIf
-~~~
+الـ solCode فيه ٣ إضافات:
 
-~~~text الناتج
-What if: Performing the operation "Stop-Service" on target "Print Spooler (Spooler)".
-~~~
+### ١. parameter جديد: [[[int]$KeepDays = 7]]
 
-- العملية [[Stop-Service]]، والهدف [[Print Spooler (Spooler)]].
-- الهدف هنا طلع بالاسمين: المعروض والقصير. فلو كنت كتبت اسم غلط، كنت هتاخد error بدل السطر ده.
-- الخدمة لسه [[Running]]. اتأكدنا بـ [[Get-Service Spooler]].
+[[[int]]] يعني رقم صحيح. لو كتبت [[-KeepDays abc]] السكربت مش هيشتغل أصلًا.
 
----
+### ٢. [[if (-not (Test-Path $zip)) { throw "Nothing to back up in $Source" }]]
 
-## ٣. [[Restart-Computer -WhatIf]]: على أخطر أمر عندك
-
-~~~powershell
-Restart-Computer -WhatIf
-~~~
+بعد الضغط: الملف اتعمل فعلًا؟ لو لأ، [[throw]] بيرمي error برسالتك ويوقف السكربت. على الفولدر الفاضي طلع:
 
 ~~~text الناتج
-What if: Performing the operation "Enable the Local shutdown access rights and restart the computer." on target "localhost (LAB-PC)".
+Exception: ...\backup2.ps1:17
+     | Nothing to back up in .\empty
 ~~~
 
-و [[Stop-Computer -WhatIf]]:
-
-~~~text الناتج
-What if: Performing the operation "Stop-Computer" on target "localhost (LAB-PC)".
-~~~
-
-### نقرا الناتج
-
-- [[localhost (LAB-PC)]]: الجهاز المحلي، واسمه [[LAB-PC]] (هيبقى اسم جهازك انت).
-- وصف العملية في [[Restart-Computer]] بيذكر [[Enable the Local shutdown access rights]]: يعني الأمر جواه بيفعّل صلاحية الإطفاء الأول وبعدين يعمل ريستارت.
-- **الجهاز معملش ريستارت.** ودي الحتة اللي بتخليك تقدر تختبر سكربت بيقفل الجهاز وانت مرتاح.
-
-> دي أهم استخدام لـ [[-WhatIf]] في الدروس دي كلها: لما نبني سكربت بيقفل الجهاز في «مشاريع PowerShell»، هنختبره كله بـ [[-WhatIf]] من غير ما الجهاز يقفل ولا مرة.
-
----
-
-## ٤. [[-Confirm]]: يسألك على كل واحد
+### ٣. المسح: pipeline من ٣ حلقات
 
 ~~~powershell
-Remove-Item *.txt -Confirm
+Get-ChildItem $Dest -Filter "backup_*.zip" |
+    Where-Object LastWriteTime -lt (Get-Date).AddDays(-$KeepDays) |
+    Remove-Item -Verbose
 ~~~
 
-~~~text الناتج (الشكل من الـ docs، لأنه محتاج رد منك)
-Confirm
-Are you sure you want to perform this action?
-Performing the operation "Remove File" on target "C:\...\lab\a.txt".
-[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"):
-~~~
+الـ [[|]] في آخر السطر بيقول لـ PowerShell إن الأمر لسه مكمّل في السطر اللي بعده.
 
-| الاختيار | معناه |
+| الحلقة | بتعمل إيه |
 |---|---|
-| [[Y]] | أيوه للعنصر ده بس |
-| [[A]] | أيوه لكل اللي جاي، بلاش تسألني تاني |
-| [[N]] | لأ للعنصر ده، كمّل للي بعده |
-| [[L]] | لأ لكل اللي جاي، وقّف |
-| [[S]] | وقّف مؤقتًا وافتحلي جلسة أبص فيها، ولما أكتب [[exit]] أرجع للسؤال |
-| [[?]] | اشرحلي الاختيارات دي |
+| [[Get-ChildItem $Dest -Filter "backup_*.zip"]] | هات ملفات الباك أب بس (مش أي zip تاني في الفولدر) |
+| [[(Get-Date).AddDays(-$KeepDays)]] | النهارده ناقص ٧ أيام. [[-$KeepDays]] بيطلع [[-7]] |
+| [[Where-Object LastWriteTime -lt ...]] | سيب بس اللي آخر تعديل عليه **أقل من** (less than) التاريخ ده، يعني أقدم |
+| [[Remove-Item -Verbose]] | امسحهم، و [[-Verbose]] اطبع اسم كل واحد |
 
-[[S]] دي الحلوة: تقدر توقف في نص عملية، تبص على الملف، وترجع تقرر.
-
----
-
-## ٥. [[$WhatIfPreference]]: خلي الجلسة كلها «معاينة»
-
-~~~powershell
-$WhatIfPreference = $true
-Remove-Item old.log
-~~~
+جربت بملف [[backup_2020-01-01_00-00.zip]] آخر تعديل عليه من ١٠ أيام:
 
 ~~~text الناتج
-What if: Performing the operation "Remove File" on target "C:\...\lab\old.log".
+Saved .\bkS\backup_2026-10-06_10-04.zip
+VERBOSE: Performing the operation "Remove File" on target "...\bkS\backup_2020-01-01_00-00.zip".
 ~~~
 
-مكتبناش [[-WhatIf]] وبرضه اشتغل كمعاينة. مفيد لما تبقى بتجرّب سكربت طويل.
-
-وعشان تنفّذ أمر واحد بجد وانت في الوضع ده:
-
-~~~powershell
-Remove-Item old.log -WhatIf:$false
-~~~
-
-و عشان ترجع كل حاجة لطبيعتها:
-
-~~~powershell
-$WhatIfPreference = $false
-~~~
-
-> [[-WhatIf:$false]] بالنقطتين دي شكل كتابة الـ switch بقيمة صريحة. أي switch تقدر تكتبها [[-Force:$true]] أو [[-Force:$false]]، ودي بتلزمك لما القيمة جاية من متغير.
-
----
-
-## إزاي تعرف مين بيدعمهم
-
-~~~powershell
-(Get-Command -ParameterName WhatIf).Count
-~~~
-
-~~~text الناتج
-83
-~~~
-
-٨٣ أمر في الجلسة. ولو أمر معين مش منهم، يبقى هو مش بيغيّر حاجة أصلًا (زي [[Get-]])، أو إنه مش بيدعم المعاينة فخد بالك منه.
+وفضل في الفولدر الجديد بس. لاحظ إن الفلتر على [[LastWriteTime]] مش على التاريخ اللي في الاسم.
 
 ---
 
 ## الخلاصة
 
-- [[-WhatIf]] = اطبع اللي كنت هعمله ومتعملش. مجاني، وبيكشف غلط الفلتر.
-- [[-Confirm]] = اسألني على كل واحد. و [[S]] بتوقف وتفتحلك جلسة تبص فيها.
-- السطر المهم في الناتج هو [[on target]]: هو اللي بيقولك مسكت إيه بالظبط.
-- [[$WhatIfPreference = $true]] بتعمّم المعاينة على الجلسة، و [[-WhatIf:$false]] بتكسرها لأمر واحد.
-- [[-WhatIf]] بتحمي من أوامر PowerShell اللي داعماها بس، مش من برامج خارجية ولا من [[[System.IO.File]::Delete()]].
-- حطها في آخر الـ pipeline، على الأمر اللي بيغيّر، مش في أوله.`,
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[param(...)]] | المصدر والوجهة يتغيروا من غير ما تعدّل الملف |
+| ٢ | [[$ErrorActionPreference = "Stop"]] | أي error يوقف بدل Saved كذب |
+| ٣ | [[Test-Path]] + [[New-Item]] | اعمل فولدر الباك أب لو مش موجود |
+| ٤ | [[Get-Date -Format]] | تاريخ ينفع في اسم ملف ويترتب صح |
+| ٥ | [[Join-Path]] | المسار الكامل من غير لعب في [[\]] |
+| ٦ | [[Compress-Archive "$Source\*"]] | المحتوى، مش الفولدر نفسه |
+| ٧ | [[Write-Host]] | قول اتحفظ فين |
+
+وافتكر: [[Compress-Archive]] على فولدر فاضي بيسكت، فافحص إن الـ zip اتعمل. والمسح دايمًا بعد [[Where-Object]]، وجرّبه الأول بـ [[-WhatIf]].`,
           lines: [
-            R`[[*.txt]] wildcard بيمسك كل ملف آخره .txt في الفولدر الحالي، و [[-WhatIf]] بيخلي [[Remove-Item]] يطبع سطر «What if: Performing the operation "Remove File" on target ...» لكل ملف بدل ما يمسحه. اقرا اللستة: لو فيها ملف مش متوقع، غيّر الـ wildcard قبل ما تشيل [[-WhatIf]].`,
-            R`[[-Name Spooler]] خدمة الطباعة، و [[-WhatIf]] بيطبع اسم العملية ([[Stop-Service]]) والهدف بالاسمين: الاسم اللي بيظهر [[Print Spooler]] والاسم القصير [[Spooler]] بين قوسين، فتتأكد إنك ماسك الخدمة الصح.`,
-            R`[[Restart-Computer]] من غير [[-ComputerName]] معناه جهازك انت، و [[-WhatIf]] بيطبع سطر «What if:» بس والجهاز مش بيعمل restart. ده بيوريك إن حتى أخطر الأوامر بتدعم المعاينة، فجرّبها قبل ما تشغّل سكربت بيقفل أجهزة.`,
-            R`[[$WhatIfPreference]] متغير بيتحكم في كل الأوامر اللي بتدعم [[-WhatIf]] في الجلسة دي: لما يبقى [[$true]] كأنك كاتب [[-WhatIf]] على كل أمر، فتقدر تشغّل سكربت كامل كمعاينة. البرامج الخارجية زي [[git]] مش بتتأثر بيه، فهي بتتنفّذ عادي.`,
-            R`بيرجّع المتغير لـ [[$false]] فالأوامر تتنفّذ تاني. التأثير بيفضل لحد آخر الجلسة، فلو نسيت السطر ده هتلاقي [[Remove-Item]] و [[Stop-Service]] بيطبعوا «What if» ومش بيعملوا حاجة، ولو قفلت الترمنال وفتحته بيرجع [[$false]] لوحده.`
-          ]
+            R`[[param(]] لازم تبقى أول كود في الملف (قبلها تعليقات أو [[CmdletBinding]] بس): بتعرّف الـ arguments اللي السكربت بياخدها من سطر الأوامر، فتقدر تشغّله بـ [[.\backup.ps1 -Source .\app]] بدل ما تعدّل الكود كل مرة.`,
+            R`parameter اسمه [[Source]] نوعه [[string]]، ولو متبعتش قيمة ياخد [[.\src]]. خلي بالك: المسار النسبي ده بيتحسب من الفولدر اللي انت واقف فيه في الترمنال، مش من فولدر السكربت، فلو شغّلته من مكان تاني هيدوّر على src هناك. والفاصلة في آخره بتفصله عن الـ parameter اللي بعده.`,
+            R`parameter تاني اسمه [[Dest]]: الفولدر اللي الباك أب هيتحط فيه، والافتراضي [[.\backups]]. ده آخر واحد فمفيش فاصلة بعده؛ لو حطيت فاصلة زيادة هنا السكربت كله مش هيشتغل وهيطلع parse error «Missing expression after ','».`,
+            R`قفلة [[param(]]: كده الـ parameters خلصت والكود العادي يبدأ.`,
+            R`بيخلي أي error من cmdlet يبقى «وقّف كل حاجة» بدل ما يطبع أحمر ويكمّل. من غيره لو [[Compress-Archive]] فشل، [[Write-Host]] اللي بعده هيطبع «Saved» كأن كل حاجة تمام وانت فاكر عندك باك أب.`,
+            R`[[Test-Path]] بترجّع [[True]] لو المسار موجود، و [[-not]] بتقلبها، فالشرط معناه «لو فولدر الوجهة مش موجود». الأقواس حوالين [[Test-Path $Dest]] لازمة عشان الأمر يتنفّذ الأول وبعدين [[-not]] تشتغل على ناتجه.`,
+            R`بيعمل الفولدر: [[-ItemType Directory]] عشان يبقى فولدر مش ملف فاضي. و [[New-Item]] بيرجّع object للفولدر الجديد كان هيتطبع جدول على الشاشة، فبنبعته في الـ pipe لـ [[Out-Null]] اللي بيرميه.`,
+            R`قفلة الـ [[if]].`,
+            R`[[Get-Date -Format]] بيرجّع التاريخ كنص بالشكل اللي تحدده: [[yyyy]] السنة، [[MM]] الشهر (كابيتال؛ [[mm]] الصغيرة دي الدقايق)، [[HH]] الساعة بنظام 24. استخدمنا [[-]] و [[_]] بدل [[/]] و [[:]] لأنهم ممنوعين في أسامي الملفات في ويندوز.`,
+            R`[[Join-Path]] بيلزق الفولدر واسم الملف بفاصل [[\]] واحد صح، حتى لو [[Dest]] آخره [[\]] أو لأ. و [[$stamp]] جوه النص اللي بين [[" "]] بيتبدّل بقيمته، فيطلع زي [[.\backups\backup_2026-10-02_20-45.zip]].`,
+            R`بيضغط محتوى المصدر في ملف zip. [[\*]] في آخر المسار معناها «اللي جوه الفولدر» فالـ zip ميبقاش جواه فولدر src نفسه. خلي بالك: الـ wildcard بيسيب الملفات اللي عليها attribute [[Hidden]]، ولو شغّلت السكربت مرتين في نفس الدقيقة هيفشل لأن الملف موجود (محتاج [[-Force]] أو [[-Update]]).`,
+            R`[[Write-Host]] بيكتب على الشاشة مباشرة بلون، و [[-ForegroundColor Green]] بيخلي النجاح باين. هو مش بيطلع في الـ pipeline، فلو حد عمل [[$r = .\backup.ps1]] الرسالة هتظهر بس [[$r]] هيفضل فاضي؛ لو عايز ترجّع المسار لحد يستخدمه اكتب [[$zip]] لوحده.`
+          ],
+          sol: R`جربته على PowerShell 7.6 و 5.1 في فولدر اسمه فيه مسافة ([[my lab]]) وجوه app ملف اسمه فيه مسافة: [[.\backup.ps1 -Source .\app -Dest .\bk]] طبع [[Saved .\bk\backup_2026-10-02_20-45.zip]] بالأخضر. والحل الكامل في الـ solCode: آخر 3 سطور بيمسحوا أي باك أب أقدم من [[KeepDays]] أيام. جربته بملف قديم آخر تعديل عليه من 10 أيام فطلع [[VERBOSE: Performing the operation "Remove File" on target "...\bk\backup_2020-01-01_00-00.zip".]]، والجديد فضل.
+
+لو شغلته مرتين في نفس الدقيقة هيطلع [[The archive file ... already exists. Use the -Update parameter...]]، لأن الاسم بالدقيقة؛ ضيف ثواني للـ format ([[yyyy-MM-dd_HH-mm-ss]]) لو محتاج. ولو المصدر مش موجود: [[The path '.\nope\*' either does not exist or is not a valid file system path.]]
+
+وفيه غلطة لقيتها وانا بجرّب: لو فولدر المصدر فاضي، [[Compress-Archive]] مبيعملش zip ومبيطلعش error (في 7 و 5.1)، والسكربت يطبع Saved كأن كله تمام. عشان كده الـ solCode فيه سطر بعد Compress-Archive بيتأكد إن الملف اتعمل، وإلا [[throw]]. واتأكد إن [[Where-Object]] قبل [[Remove-Item]] دايمًا، وجرب الأول بـ [[-WhatIf]] بدل [[-Verbose]].`,
+          solCode: R`param(
+    [string]$Source = ".\src",
+    [string]$Dest = ".\backups",
+    [int]$KeepDays = 7
+)
+
+$ErrorActionPreference = "Stop"
+
+if (-not (Test-Path $Dest)) {
+    New-Item -ItemType Directory -Path $Dest | Out-Null
+}
+
+$stamp = Get-Date -Format "yyyy-MM-dd_HH-mm"
+$zip = Join-Path $Dest "backup_$stamp.zip"
+
+Compress-Archive -Path "$Source\*" -DestinationPath $zip
+if (-not (Test-Path $zip)) { throw "Nothing to back up in $Source" }
+Write-Host "Saved $zip" -ForegroundColor Green
+
+Get-ChildItem $Dest -Filter "backup_*.zip" |
+    Where-Object LastWriteTime -lt (Get-Date).AddDays(-$KeepDays) |
+    Remove-Item -Verbose`
         },
-
         {
-          cmd: "Get-Alias",
-          title: "الاختصارات: تفك كود غيرك وتكتب كود مفهوم",
-          learn: R`تعرف إن [[ls]] و [[dir]] و [[gci]] كلهم نفس الأمر، وتلاقي الاسم الحقيقي.`,
-          out: R`تفهم سكربتات غيرك المليانة اختصارات.`,
-          use: {
-            prog: R`الاختصار للكتابة السريعة، والاسم الكامل للكود اللي حد تاني هيقراه. نفس قاعدة أسماء المتغيرات.`,
-            work: R`لما تنسخ سكربت من النت مليان اختصارات، [[Get-Alias]] بتفكّه لك.`,
-          },
-          desc: R`[[Get-Alias]] بيقولك الاختصار ده بيشاور على أمر إيه، و [[Get-Alias -Definition <الأمر>]] بيعمل العكس: يقولك الأمر ده ليه اختصارات إيه. ودي اللي بتخليك تقرا كود مكتوب بـ [[gci | ? Length -gt 1KB | % Name]] وتفهمه.
+          cmd: "verify-stack.ps1",
+          title: "شغّل الـ stack واستنى لحد ما يبقى جاهز فعلًا",
+          desc: R`سكربت قبل ما تبدأ شغل: يتأكد إن Docker Desktop شغال وإن البورتات فاضية، وبعدين [[docker compose up -d --build --wait]] بيستنى لحد ما الخدمات تبقى healthy بدل [[Start-Sleep]]، ولو فشل يطبع حالة الخدمات وآخر اللوجات.`,
+          example: R`$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
 
-PowerShell بييجي معاه حوالي ١٥٠ اختصار جاهز. منهم اللي جاي من ويندوز ([[dir]] و [[copy]] و [[cls]])، ومنهم اللي جاي من لينكس ([[ls]] و [[cat]] و [[pwd]])، ومنهم اختصارات PowerShell نفسه ([[gci]] و [[%]] و [[?]]).
+docker info > $null
+if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running" }
 
-و [[Options]] في الناتج بيقول الاختصار محمي ولا لأ: [[ReadOnly]] يعني متقدرش تغيّره من غير [[-Force]]، و [[AllScope]] يعني شغال في كل الدوال والسكربتات.
-
-وتعمل اختصار بتاعك بـ [[Set-Alias]]، بس ده بيعيش في الجلسة دي بس؛ عشان يفضل حطه في [[$PROFILE]] (درس «$PROFILE»).
-
-**وقاعدة مهمة:** الاختصارات للترمنال بس. في السكربتات اكتب الاسم الكامل، لأن الاختصار ممكن يبقى متغيّر على جهاز تاني، و [[ls]] على لينكس في PowerShell بيتشال عشان يسيب مكان لـ [[ls]] الحقيقي.`,
-          example: R`Get-Alias ls, gci, cat, cd
-Get-Alias -Definition Get-ChildItem
-Get-Alias | Measure-Object
-Set-Alias gh Get-Help
-Get-Command gci | Select-Object CommandType, Name, Definition`,
-          try: R`شوف [[%]] و [[?]] بيشاوروا على إيه بـ [[Get-Alias -Definition ForEach-Object]] و [[Get-Alias -Definition Where-Object]]. وبعدين حاول [[Get-Alias '?']] وشوف الناتج الغريب واعرف ليه.`,
-          practice: [
-            { lvl: 'سريع', t: R`**refactor:** فك [[gci | ? Length -gt 1KB | % Name]] بـ [[Get-Alias]] واكتبه بالأسامي الكاملة.`, done: R`كتبته [[Get-ChildItem | Where-Object Length -gt 1KB | ForEach-Object Name]]، والسطرين في نفس الفولدر بيطلّعوا نفس الأسامي ([[Compare-Object]] بين الناتجين مبيطبعش حاجة).` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[Get-Alias curl]] في [[pwsh -NoProfile]] وفي [[powershell -NoProfile]].`, done: R`في 5.1 بيرد [[curl -> Invoke-WebRequest]]، وفي 7 بيقول مفيش alias، فـ [[curl]] هناك بيشغّل [[curl.exe]] الحقيقي. ودي ليه سكربت فيه [[curl -o]] بيشتغل في نسخة وبيقع في التانية.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[expand-aliases.ps1]] بياخد ملف .ps1 ويطبع كل اختصار فيه واسمه الكامل. قارن بالاسم بالظبط ([[Get-Alias | Where-Object Name -eq $word]])، مش [[Get-Alias $word]].`, done: R`على ملف فيه [[gci]] و [[?]] و [[%]] بيطبع ٣ سطور بالظبط. ولو استخدمت [[Get-Alias '?']] هتلاقيها بترجّع ٤ اختصارات، لأن [[?]] هناك wildcard معناها «أي حرف واحد».` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ls]] في PowerShell هو [[Get-ChildItem]]. توقّع [[ls -la]] هيعمل إيه زي لينكس ولا لأ، وبعدين شغّله.`, done: R`بيقع بـ [[A parameter cannot be found that matches parameter name 'la'.]] في 7 و 5.1: الـ alias بيغيّر الاسم بس مش الـ flags. والمقابل [[ls -Force]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Set-Alias ll 'Get-ChildItem -Force']] وبعدين [[ll]]. اقرا الرسالة، واعمل [[ll]] اللي بيشتغل فعلًا.`, done: R`[[ll]] بيطلع [[The term 'Get-ChildItem -Force' is not recognized]]: الـ alias اسم تاني لأمر واحد ومينفعش ياخد parameters. والحل [[function ll { Get-ChildItem -Force @args }]]، و [[ll *.txt]] بيشتغل.` },
-            { lvl: 'تحدي', t: R`**ابني أداة صغيرة:** دالة [[Test-FunctionName]] بتاخد اسم أو أكتر، وتقول لكل واحد: فاضي ولا محجوز، ولو محجوز محجوز بإيه (alias ولا cmdlet ولا برنامج). جرّبها على [[Type]] و [[Send-Text]] و [[Sort]] و [[Notify]] و [[Move-Robot]] و [[ping]].`, done: R`بترجّع object لكل اسم فيه [[Name]] و [[Free]] و [[TakenBy]]، و [[Type]] محجوز بـ [[Alias:type]]، و [[Send-Text]] و [[Move-Robot]] فاضيين، و [[ping]] محجوز ببرنامج، في 7 و 5.1.`, sol: R`~~~powershell namecheck.ps1
-function Test-FunctionName {
-    param([Parameter(Mandatory)][string[]]$Name)
-    foreach ($n in $Name) {
-        $taken = @(Get-Command $n -All -ErrorAction SilentlyContinue)
-        if ($taken.Count -eq 0) { [pscustomobject]@{ Name = $n; Free = $true; TakenBy = '' } }
-        else { [pscustomobject]@{ Name = $n; Free = $false; TakenBy = ($taken | ForEach-Object { "$($_.CommandType):$($_.Name)" }) -join ', ' } }
+foreach ($port in 3000, 8000, 5432) {
+    if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+        Write-Warning "Port $port is already in use"
     }
 }
-Test-FunctionName Type, Send-Text, Sort, Notify, Move-Robot, ping
-~~~
 
-~~~text الناتج (7.6 و 5.1)
-Name        Free TakenBy
-----        ---- -------
-Type       False Alias:type
-Send-Text   True
-Sort       False Alias:sort, Application:sort.exe, Application:sort.exe
-Notify      True
-Move-Robot  True
-ping       False Application:PING.EXE
-~~~
-
-**ليه كده:** [[Get-Command -All]] بيرجّع كل الأوامر بالاسم ده بترتيب الأولوية، و [[@( )]] بيضمن إن الناتج array حتى لو واحد أو مفيش، فـ [[.Count]] صح دايمًا. و [[-ErrorAction SilentlyContinue]] عشان الاسم الفاضي ميطلّعش خطأ أحمر. و [[sort.exe]] طلع مرتين لأن الـ PATH اللي اتجرّب منه فيه نسخة ويندوز ونسخة Git.
-
-والاسم «الفاضي» دلوقتي ممكن يتحجز بعدين: لو موديول اتحمّل فيه alias بنفس الاسم. فعل-اسم بيقلل الفرصة دي جدًا.
-
-الغلطة الشائعة: [[Get-Command $n]] من غير [[-All]]، فتشوف أول واحد بس، ومتعرفش إن فيه برنامج بنفس الاسم مستخبي وراه.` },
-          ],
-          sol: R`~~~text الناتج (PowerShell 7.6)
-PS> Get-Alias -Definition ForEach-Object
-
-CommandType     Name                      Definition
------------     ----                      ----------
-Alias           % -> ForEach-Object
-Alias           foreach -> ForEach-Object
-
-PS> Get-Alias -Definition Where-Object
-
-CommandType     Name                      Definition
------------     ----                      ----------
-Alias           ? -> Where-Object
-Alias           where -> Where-Object
-~~~
-
-أما [[Get-Alias '?']] فبيطلّع **كل الاختصارات اللي اسمها حرف واحد**:
-
-~~~text الناتج
-Name Definition     Options
----- ----------     -------
-?    Where-Object   ReadOnly, AllScope
-%    ForEach-Object ReadOnly, AllScope
-h    Get-History
-r    Invoke-History
-~~~
-
-**ليه؟** لأن [[?]] في PowerShell wildcard معناها «أي حرف واحد»، و [[Get-Alias]] بيقبل wildcards في الاسم. فهو فهمها «هات أي اختصار طوله حرف واحد» مش «هات الاختصار المسمّى ؟».
-
-والحل لو عايز الاختصار ده بالذات: دوّر بالعكس ([[-Definition Where-Object]]) زي فوق.`,
-          deep: {
-            why: R`هتقرا أكواد في النت مكتوبة بالاختصارات، وهتلاقي [[gci]] و [[sls]] و [[iwr]] من غير ما تعرف دي إيه. [[Get-Alias]] بيفكها في ثانية.
-
-والاتجاه التاني مهم كمان: انت بتكتب في الترمنال طول اليوم، والاختصار بيوفّر وقت حقيقي.`,
-            how: R`الاختصارات في PowerShell مش مجرد «نسخ ولصق» زي [[doskey]] في CMD ولا [[alias]] في bash. هي **اسم تاني لنفس الأمر**، فبتاخد نفس الـ parameters بالظبط. [[gci -Recurse]] شغالة لأن [[gci]] هو [[Get-ChildItem]] بعينه.
-
-وعشان كده مينفعش تعمل alias فيه parameters: [[Set-Alias ll "Get-ChildItem -Force"]] **مش** هتشتغل. اللي بيعمل ده دالة:
-
-~~~powershell
-function ll { Get-ChildItem -Force @args }
-~~~
-
-[[@args]] بتمرّر أي حاجة كتبتها بعد [[ll]] للأمر اللي جوه.
-
-**الاختصارات اللي من ويندوز ولينكس:**
-
-| تكتب | في الحقيقة |
-|---|---|
-| [[dir]] / [[ls]] / [[gci]] | [[Get-ChildItem]]: يعرض الملفات والفولدرات اللي في مكان |
-| [[cat]] / [[type]] / [[gc]] | [[Get-Content]]: يقرا محتوى ملف سطر سطر |
-| [[cd]] / [[chdir]] / [[sl]] | [[Set-Location]]: ينقلك لفولدر تاني |
-| [[cls]] / [[clear]] | [[Clear-Host]]: يمسح الشاشة بس، مش الـ history |
-| [[%]] | [[ForEach-Object]]: يشغّل بلوك لكل object جاي في الـ pipe |
-| [[?]] | [[Where-Object]]: يسيب الـ objects اللي ماشية مع الشرط بس |
-| [[iwr]] | [[Invoke-WebRequest]]: يطلب صفحة أو API من النت |
-| [[sls]] | [[Select-String]]: يدوّر على نص جوه ملفات أو ناتج، زي grep |
-
-**تعرف الاختصار ورا الأمر:** [[Get-Command gci]] بيطلّع الاسم الحقيقي في العمود [[Name]] نفسه ([[gci -> Get-ChildItem]]) وفي خاصية [[Definition]]، و [[Get-Help <أمر>]] بيعرض قسم [[ALIASES]].
-
-**على لينكس وماك:** PowerShell بيشيل الاختصارات اللي بتتعارض مع أوامر النظام ([[ls]] و [[cat]] و [[man]] و [[mv]] و [[cp]] و [[rm]] و [[pwd]])، عشان لما تكتب [[ls]] هناك تاخد الأمر الحقيقي. وده السبب التاني إن السكربت ميعتمدش على اختصار.`,
-            when: "لما تقرا كود مش فاهمه. ولما تبقى بتكتب في الترمنال كتير وعايز توفّر ضغطات.",
-            mistakes: R`تستخدم الاختصارات في سكربت هيشتغل على جهاز تاني. ولا هتشتغل على لينكس، ولا اللي بعدك هيفهمها، و [[PSScriptAnalyzer]] هينبهك عليها بقاعدة [[PSAvoidUsingCmdletAliases]].
-
-وتحاول تحط parameters جوه [[Set-Alias]]. ده شغل دالة مش alias.
-
-وتنسى إن [[?]] و [[*]] wildcards، فتدوّر على اختصار باسمه وتاخد نتايج مش متوقعة.
-
-وتسمّي دالة باسم كلمة إنجليزي قصيرة ([[Type]] أو [[Move]] أو [[Sort]] أو [[Start]]): الاسم ده alias موجود، والـ alias بيسبق الدالة، فدالتك مبتتنادىش خالص والرسالة بتيجي من أمر تاني ([[Cannot find path]]). اكشف بـ [[Get-Command <الاسم> -All]] وسمّي بفعل-اسم.`
-          },
-          teach: R`## الفكرة
-
-الاختصار في PowerShell هو **اسم تاني لنفس الأمر**. هنشوف إزاي نفكه، وإزاي نعمل واحد، وإزاي ده بيختلف عن bash و CMD.
-
-كل الناتج من PowerShell 7.6 على ويندوز 11.
-
----
-
-## ١. [[Get-Alias ls, gci, cat, cd]]: الاختصار ده إيه؟
-
-~~~powershell
-Get-Alias ls, gci, cat, cd
-~~~
-
-~~~text الناتج
-Name Definition    Options
----- ----------    -------
-ls   Get-ChildItem    None
-gci  Get-ChildItem    ReadOnly
-cat  Get-Content      None
-cd   Set-Location  AllScope
-~~~
-
-### نقرا الناتج
-
-- [[ls]] و [[gci]] الاتنين على نفس الأمر. يعني [[ls]] هنا **مش** برنامج لينكس، ده اسم تاني لـ [[Get-ChildItem]].
-- [[Options]] بيقول الاختصار محمي قد إيه:
-
-| القيمة | معناها |
-|---|---|
-| [[None]] | عادي، تقدر تغيّره بـ [[Set-Alias]] |
-| [[ReadOnly]] | محمي، محتاج [[Set-Alias -Force]] عشان تغيّره |
-| [[AllScope]] | موجود في كل الدوال والسكربتات، مش بس المستوى الحالي |
-
-- [[gci]] [[ReadOnly]] لأنه اختصار رسمي من PowerShell، لكن [[ls]] [[None]] لأنه اختصار «راحة» ممكن تدوسه.
-
----
-
-## ٢. [[Get-Alias -Definition Get-ChildItem]]: الاتجاه العكسي
-
-~~~powershell
-Get-Alias -Definition Get-ChildItem
-~~~
-
-~~~text الناتج
-CommandType     Name
------------     ----
-Alias           dir -> Get-ChildItem
-Alias           gci -> Get-ChildItem
-Alias           ls -> Get-ChildItem
-~~~
-
-تلات اختصارات لنفس الأمر: واحد من CMD ([[dir]])، وواحد من لينكس ([[ls]])، وواحد من PowerShell ([[gci]]).
-
-**ليه كده؟** عشان أي حد جاي من أي خلفية يكتب اللي اتعوّد عليه ويشتغل.
-
-> [[-Definition]] هي الطريقة الصح لما الاسم فيه رموز زي [[?]] و [[%]]، لأن دول wildcards لو كتبتهم في [[-Name]].
-
----
-
-## ٣. كام اختصار عندي أصلًا؟
-
-~~~powershell
-Get-Alias | Measure-Object
-~~~
-
-~~~text الناتج (بيختلف حسب الموديولات المحمّلة)
-Count    : 154
-Average  :
-Sum      :
-Maximum  :
-Minimum  :
-Property :
-~~~
-
-[[Measure-Object]] بيعد العناصر. ١٥٤ اختصار جاهز من أول ما تفتح.
-
----
-
-## ٤. [[Set-Alias gh Get-Help]]: اعمل اختصارك
-
-~~~powershell
-Set-Alias gh Get-Help
-Get-Alias gh
-~~~
-
-~~~text الناتج
-Name Definition Options
----- ---------- -------
-gh   Get-Help      None
-~~~
-
-ودلوقتي [[gh Stop-Service]] = [[Get-Help Stop-Service]].
-
-**بس خد بالك:** ده عايش في الجلسة دي بس. اقفل الترمنال وهيروح. عشان يفضل، حطه في ملف [[$PROFILE]].
-
-### الحد اللي مينفعش تعدّيه
-
-~~~powershell
-Set-Alias ll "Get-ChildItem -Force"
-~~~
-
-~~~text الناتج
-Set-Alias: The term 'Get-ChildItem -Force' is not recognized as a name of a cmdlet...
-~~~
-
-**ليه؟** لأن الـ alias اسم لأمر، مش نص بيتلصق. هو دوّر على أمر **اسمه** [[Get-ChildItem -Force]] (بالمسافة والشرطة) وملقاهوش.
-
-**الحل: دالة.**
-
-~~~powershell
-function ll { Get-ChildItem -Force @args }
-ll
-~~~
-
-[[@args]] معناها «أي حاجة اتكتبت بعد [[ll]]، مرّرها زي ما هي». فـ [[ll C:\Windows]] بتشتغل.
-
-> ودي حتة بتفرّق PowerShell عن bash: في bash [[alias ll='ls -la']] شغالة لأن الـ alias هناك **نص بيتلصق** قبل التنفيذ. في PowerShell الـ alias **اسم لأمر**، فالحاجات اللي فيها parameters بتتعمل بدوال.
-
----
-
-## ٥. الاختصار ده رايح لفين بالظبط؟
-
-~~~powershell
-Get-Command gci | Select-Object CommandType, Name, Definition
-~~~
-
-~~~text الناتج
-CommandType Name Definition
------------ ---- ----------
-      Alias gci  Get-ChildItem
-~~~
-
-[[Definition]] في الـ alias هو الأمر اللي بيشاور عليه. وفيه كمان خاصية [[ResolvedCommand]] (الأمر النهائي بعد فك كل الاختصارات، مفيدة لو alias بيشاور على alias)، بس اتجرّبت في جلسة جديدة في 5.1 و 7 وطلعت **فاضية** لحد ما موديول الأمر يتحمّل (بعد أول [[Get-ChildItem]]). عشان كده المثال بيستخدم [[Definition]]: بتطلع على طول.
-
----
-
-## ٦. الـ alias بيسبق الدالة: فخ [[Type]] و [[Move]]
-
-سكربت تجربة فيه دالة بتكتب نص في برنامج، واسمها [[Type]]. ودالة تانية بتحرّك حاجة، واسمها [[Move]]. شغّلناه:
-
-~~~powershell alias1.ps1
-function Type($text) { "typing: $text" }
-Type "hello"
-function Move($to) { "moving to $to" }
-Move "room2"
-~~~
-
-~~~text الناتج (PowerShell 7.6، المسار اتقصّر)
-Get-Content: ...\alias1.ps1:2
-Line |
-   2 |  Type "hello"
-     |  ~~~~~~~~~~~~
-     | Cannot find path '...\lab\hello' because it does not exist.
-
-Move-Item: ...\alias1.ps1:4
-     | Cannot find path '...\lab\room2' because it does not exist.
-~~~
-
-الرسالة بتقول [[Get-Content]] و [[Move-Item]]، مش دالتك. يعني دالتك **متنادتش أصلًا**: [[type]] alias لـ [[Get-Content]] (من CMD، زي [[type file.txt]])، و [[move]] alias لـ [[Move-Item]]. فـ [["hello"]] اتعامل كمسار ملف. وفي 5.1 نفس الحكاية: [[Type : Cannot find path ...]] و [[GetContentCommand]].
-
-### ليه؟ ترتيب البحث عن الأمر
-
-لما تكتب اسم، PowerShell بيدوّر بالترتيب ده (من [[about_Command_Precedence]])، وأول واحد يلاقيه هو اللي بيشتغل:
-
-| الترتيب | النوع | مثال |
-|---|---|---|
-| ١ | Alias | [[type]] و [[move]] و [[ls]] |
-| ٢ | Function | دالتك [[Type]] |
-| ٣ | Cmdlet | [[Get-Content]] |
-| ٤ | برنامج خارجي | [[type.exe]] لو موجود في PATH |
-
-والأسامي مش حساسة لحالة الحروف: [[Type]] و [[type]] واحد.
-
-### الكشف: [[Get-Command -All]]
-
-~~~powershell
-Get-Command Type -All | Format-Table CommandType, Name -AutoSize
-~~~
-
-~~~text الناتج (7.6 و 5.1، بعد ما الدالة اتعرّفت)
-CommandType Name
------------ ----
-      Alias type
-   Function Type
-~~~
-
-[[-All]] بيطلّع **كل** الحاجات اللي بالاسم ده بترتيب الأولوية، مش أول واحدة بس. أول سطر هو اللي بيكسب. ده أول أمر تشغّله لما دالة «مش بتتنادى» أو الخطأ جاي من أمر مكتبتوش.
-
-### الحل
-
-سمّي بفعل-اسم ([[Send-Text]] و [[Move-Robot]])، زي باقي PowerShell. الأسامي دي مستحيل تتعارض مع alias موجود:
-
-~~~powershell
-function Send-Text($text) { "typing: $text" }
-Send-Text "hello"
-~~~
-
-~~~text الناتج
-typing: hello
-~~~
-
-وكلمات إنجليزي قصيرة كتير محجوزة. اتجرّبت في 7.6 و 5.1 وكلها alias: [[Type]] و [[Move]] و [[Copy]] و [[Start]] و [[Sort]] و [[Where]] و [[Select]] و [[Measure]] و [[Group]].
-
-| البديل | ليه اترفض |
-|---|---|
-| [[Remove-Item Alias:type]] قبل الدالة | بيشتغل، بس بيشيل [[type]] من الجلسة كلها، وأي حد بيستخدمه بعد سكربتك هيتفاجئ. وفي 5.1 الـ alias ده [[AllScope]] |
-| [[& $function:Type "x"]] أو [[& (Get-Command Type -CommandType Function) "x"]] | بيشتغلوا (اتجرّبوا)، بس كل نداء لازم يتكتب كده، ومحدش هيفتكر |
-
-> قبل ما تقول «البرنامج فيه عيب» من سكربت تجربة: اتأكد إن السكربت نفسه شغّال. هنا البرنامج اللي كنا بنختبره كان سليم، والعيب كان في اسم دالة في سكربت التجربة.
-
----
-
-## جدول: الاختصارات اللي هتقابلها كتير
-
-| الاختصار | الأمر الكامل | جاي منين |
-|---|---|---|
-| [[gci]] / [[ls]] / [[dir]] | [[Get-ChildItem]] | PowerShell / لينكس / CMD |
-| [[gc]] / [[cat]] / [[type]] | [[Get-Content]] | PowerShell / لينكس / CMD |
-| [[sl]] / [[cd]] | [[Set-Location]] | PowerShell / الكل |
-| [[%]] | [[ForEach-Object]] | PowerShell |
-| [[?]] / [[where]] | [[Where-Object]] | PowerShell |
-| [[select]] | [[Select-Object]] | PowerShell |
-| [[sls]] | [[Select-String]] | PowerShell |
-| [[iwr]] | [[Invoke-WebRequest]] | PowerShell |
-| [[irm]] | [[Invoke-RestMethod]] | PowerShell |
-| [[cls]] / [[clear]] | [[Clear-Host]] | CMD / لينكس |
-
----
-
-## الخلاصة
-
-- الـ alias في PowerShell **اسم تاني لأمر**، مش نص بيتلصق زي bash. فمفيش parameters جواه؛ اللي بيعمل كده دالة بـ [[@args]].
-- [[Get-Alias <اسم>]] بيفك الاختصار، و [[Get-Alias -Definition <أمر>]] بيعمل العكس.
-- [[?]] و [[*]] في الاسم بيتعاملوا كـ wildcards، فاستخدم [[-Definition]] معاهم.
-- [[Options]] بيقولك [[ReadOnly]] (محمي) و [[AllScope]] (في كل مكان).
-- [[Set-Alias]] عايش للجلسة بس؛ للدوام حطه في [[$PROFILE]].
-- **في السكربتات اكتب الاسم الكامل.** الاختصارات مش مضمونة على كل نظام، و [[PSScriptAnalyzer]] بينبّه عليها.
-- الـ alias بيسبق الدالة: دالة اسمها [[Type]] أو [[Move]] مبتتناديش. [[Get-Command <اسم> -All]] بيكشف، وفعل-اسم بيمنع.`,
-          lines: [
-            R`[[Get-Alias]] بياخد كذا اسم بالفاصلة ويرجّع لكل واحد [[Definition]] (الأمر الحقيقي اللي بيشاور عليه، زي [[ls]] بيروح لـ [[Get-ChildItem]]) و [[Options]]: [[ReadOnly]] يعني مينفعش تغيّره من غير [[-Force]]، و [[AllScope]] (زي [[cd]]) يعني موجود في كل scope ومينفعش تشيل الخاصية دي. والقيم بتختلف بين 5.1 و 7.`,
-            R`[[-Definition]] بيقلب السؤال: بدل «الاختصار ده إيه»، «الأمر ده ليه اختصارات إيه»، فيطلع [[dir]] و [[gci]] و [[ls]]. وده الطريقة الآمنة مع اختصارات زي [[?]] و [[%]]: لو كتبتهم كأسامي في [[Get-Alias]] هيتفهموا wildcard ويجيبوا حاجات كتير.`,
-            R`[[Get-Alias]] من غير أسامي بيجيب كل الاختصارات، و [[Measure-Object]] بيعدّهم ويطلّع [[Count]]. العدد بيختلف حسب النسخة (5.1 فيه اختصارات أكتر، زي [[curl]] و [[wget]] اللي اتشالوا من 7) وحسب الموديولات اللي اتحمّلت.`,
-            R`[[Set-Alias]] بيعمل اختصار جديد: الاسم الأول ([[gh]]) والأمر اللي بيشاور عليه ([[Get-Help]]). بيعيش لحد ما تقفل الترمنال بس؛ عشان يفضل حطه في ملف [[$PROFILE]]. خلي بالك: الاختصار بيكسب على البرامج الخارجية، فلو عندك GitHub CLI اسمه [[gh]] كمان، [[gh]] هيفتح Get-Help بداله.`,
-            R`[[Get-Command]] على اختصار بيرجّع [[CommandType]] = [[Alias]]، و [[Definition]] فيها الأمر اللي الاختصار بيشاور عليه ([[Get-ChildItem]]). اخترنا [[Definition]] مش [[ResolvedCommand]] لأن التانية اتجرّبت في جلسة جديدة (5.1 و 7) وطلعت فاضية لحد ما موديول الأمر يتحمّل.`
-          ]
-        },
-
-        {
-          cmd: "Update-Help و about_",
-          title: "صفحات المفاهيم، ولما المساعدة مش متحمّلة",
-          learn: R`تجيب التوثيق الكامل على جهازك، وتقرا مواضيع الشرح (about_) مش الأوامر بس.`,
-          out: R`يبقى معاك مرجع شغال من غير إنترنت.`,
-          use: {
-            net: R`على سيرفر مقفول من النت، التوثيق المحلي هو كل اللي معاك.`,
-            cs: R`الفرق بين توثيق الأمر وتوثيق المفهوم: الأول بيقولك إزاي، والتاني بيقولك ليه.`,
-          },
-          desc: R`غير مساعدة الأوامر، PowerShell فيه نوع تاني من الصفحات اسمه [[about_]]: صفحات بتشرح **مفهوم** مش أمر. زي [[about_Operators]] (كل العمليات) و [[about_If]] و [[about_Functions]] و [[about_Comparison_Operators]].
-
-بس فيه مفاجأة على ويندوز: **ملفات المساعدة مش بتيجي مسطّبة.** لو كتبت [[Get-Help about_Operators]] على جهاز جديد هتاخد رسالة «could not find about_Operators in a help file in this session».
-
-[[Update-Help]] بينزّلهم مرة واحدة. في PowerShell 7 بينزّل لليوزر بتاعك ومش محتاج أدمن؛ في 5.1 لازم تفتح PowerShell كأدمن. وبعدها [[Get-Help about_*]] بيطلّع أكتر من ١٠٠ موضوع.
-
-ولو مش عايز تنزّل: [[-Online]] بتفتح الصفحة على موقع Microsoft في المتصفح، وبتشتغل على طول.
-
-وبعد ما تنزّلهم، أقوى حاجة: [[Get-Help -Name "*" -Category HelpFile]] أو [[Get-Help about_* | Where-Object Synopsis -match "كلمة"]] عشان تدوّر جوه المواضيع نفسها.`,
-          example: R`Get-Help about_*
-Get-Help about_Operators
-Get-Help about_Operators -Online
-Update-Help -Scope CurrentUser -ErrorAction SilentlyContinue
-Get-Help Get-ChildItem -Examples`,
-          try: R`شغّل [[Get-Help about_*]] على جهازك وعدّ كام موضوع طلع. لو أقل من ٢٠، يبقى ملفات المساعدة مش متحمّلة. وجرّب [[Get-Help about_Comparison_Operators -Online]] من غير أي تحميل.`,
-          practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** اعدّ صفحات المفاهيم عندك: [[(Get-Help about_*).Count]].`, done: R`لو الرقم صغير (أقل من ٢٠) ملفات المساعدة مش متحمّلة. اكتب الرقم، وبعد [[Update-Help -Scope CurrentUser]] في 7 اعدّ تاني والرقم يزيد.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[Get-Help Get-ChildItem -Examples]] قبل التحميل وبعده.`, done: R`قبل التحميل بيطلّع الاسم والاختصارات بس، ومعاهم [[Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying only partial help.]]. وبعد التحميل بيطلّع أمثلة مرقّمة كل واحد فيه كود وشرح.` },
-            { lvl: 'تحدي', t: R`**ابني:** اعمل cheat sheet للعوامل: لكل صفحة من [[Get-Help about_*Operators*]] اكتب في [[operators.md]] عنوان باسمها وتحته الـ Synopsis.`, done: R`الملف فيه عنوان لكل صفحة رجعت من الأمر (نفس العدد)، ومفيش عنوان تحته سطر فاضي. ولو المساعدة مش متحمّلة السكربت بيقول كده ويقف بدل ما يكتب ملف فاضي.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[Get-Help about_Automatic_Variables]] (أو [[-Online]] لو مش متحمّلة)، اعرف [[$PSItem]] ده إيه وعلاقته بـ [[$_]].`, done: R`لقيت في الصفحة إنهم نفس الحاجة، و [[1..3 | % { $PSItem * 2 }]] بيطبع [[2]] و [[4]] و [[6]] زي [[$_]] بالظبط، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** شغّل [[(Get-Command Update-Help).Parameters.ContainsKey('Scope')]] في النسختين، واكتب لزميل ٣ سطور: ليه [[Update-Help]] في 5.1 محتاج نافذة أدمن وفي 7 لأ.`, done: R`7 بيرجّع [[True]] و 5.1 بيرجّع [[False]]، والشرح فيه إن 5.1 بيحط ملفات المساعدة جنب الموديولات في فولدر النظام، و 7 يقدر يحطها في فولدرك بـ [[-Scope CurrentUser]].` },
-          ],
-          sol: R`~~~text الناتج على جهاز لسه مشغّلش Update-Help (PowerShell 7.6)
-PS> Get-Help about_*
-
-Name                     Category  Module   Synopsis
-----                     --------  ------   --------
-about_BeforeEach_AfterEach HelpFile
-about_Mocking              HelpFile
-about_Pester               HelpFile
-about_should               HelpFile
-about_TestDrive            HelpFile
-
-PS> (Get-Help about_*).Count
-5
-~~~
-
-**خمسة بس، وكلهم بتوع Pester** (مكتبة اختبارات اتسطبت مع حاجة تانية). مفيش ولا موضوع من بتوع PowerShell نفسه.
-
-و [[Get-Help about_Operators]]:
-
-~~~text الناتج
-Get-Help: Get-Help could not find about_Operators in a help file in this session. To download
-updated help topics type: "Update-Help". To get help online, search for the help topic in the
-TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.
-~~~
-
-الرسالة نفسها بتدّيك الحلّين: [[Update-Help]] أو تدوّر أونلاين. وبعد [[Update-Help]] العدد بيبقى أكتر من ١٠٠.`,
-          deep: {
-            why: R`فيه حاجات في PowerShell مش أوامر، فمش هتلاقيها بـ [[Get-Command]]: إزاي الـ operators شغالة، وإيه قواعد النطاقات (scopes)، وإزاي الـ pipeline بيربط. دي كلها في صفحات [[about_]].
-
-والسبب التاني: على جهاز جديد [[Get-Help X -Examples]] مش بيطلّع أمثلة، وناس كتير بتفتكر إن الأمر ده ملوش أمثلة، والحقيقة إن الملفات مش متحمّلة.`,
-            how: R`PowerShell بيشحن **من غير** ملفات مساعدة عشان يقلّل الحجم ويخلي المساعدة محدّثة. [[Update-Help]] بينزّلها من سيرفرات مايكروسوفت.
-
-~~~powershell
-Update-Help -Scope CurrentUser
-~~~
-
-- [[-Scope CurrentUser]] بينزّل في فولدر اليوزر، فمش محتاج أدمن (PowerShell 6 وأحدث).
-- [[-Force]] بيتجاهل الحد بتاع «مرة كل ٢٤ ساعة».
-- [[-UICulture en-US]] لو جهازك بلغة تانية وملفات لغتك مش موجودة.
-- بياخد دقيقة أو اتنين، ومن الطبيعي يطلّع تحذيرات لموديولات ملهاش ملفات مساعدة أونلاين.
-
-**المواضيع اللي تستاهل تقراها:**
-
-| الموضوع | بيشرح إيه |
-|---|---|
-| [[about_Operators]] | كل العمليات والرموز |
-| [[about_Comparison_Operators]] | [[-eq]] و [[-like]] و [[-match]] والفرق |
-| [[about_Pipelines]] | الـ pipeline بيشتغل إزاي من جوه |
-| [[about_Functions_Advanced_Parameters]] | [[[Parameter()]]] و الـ validation |
-| [[about_Scopes]] | المتغير شايفه مين |
-| [[about_Preference_Variables]] | المتغيرات اللي بتغيّر سلوك كل الأوامر، زي [[$ErrorActionPreference]] وإخواتها |
-| [[about_Splatting]] | تمرير الـ parameters من hashtable |
-| [[about_Automatic_Variables]] | [[$_]] و [[$?]] و [[$PSItem]] وكل المتغيرات الجاهزة |
-
-**تدوّر جواهم:**
-
-~~~powershell
-Get-Help about_* | Where-Object Name -match "Operator"
-Get-Help about_Comparison_Operators | Out-String -Stream | Select-String "like"
-~~~
-
-[[Out-String -Stream]] بيحوّل الصفحة لسطور، و [[Select-String]] بيدوّر فيها زي [[grep]].`,
-            when: "أول حاجة تعملها على جهاز جديد: [[Update-Help -Scope CurrentUser]]. وبعدها كل ما تحتاج تفهم مفهوم مش أمر.",
-            mistakes: R`تفتكر إن الأمر ملوش أمثلة والحقيقة إن الملفات مش متحمّلة. اقرا [[REMARKS]] في آخر ناتج [[Get-Help]]، هو بيقولك.
-
-وتشغّل [[Update-Help]] من غير [[-Scope CurrentUser]] في PowerShell 5.1 من غير أدمن، فتاخد errors على كل موديول.
-
-وتتوقع إن [[about_]] فيها أمثلة كود كتير. لأ، دي صفحات مفاهيم طويلة ونصيّة؛ الأمثلة العملية في [[Get-Help <أمر> -Examples]].`
-          },
-          teach: R`## الفكرة
-
-مساعدة PowerShell نوعين: صفحة لكل **أمر**، وصفحة لكل **مفهوم** (اللي اسمها [[about_]]). وفي الاتنين فيه مفاجأة على ويندوز: مش متسطبين أصلًا. هنشوف ده بالناتج الحقيقي.
-
-جهاز الاختبار: ويندوز 11، PowerShell 7.6، **لسه مشغّلش [[Update-Help]]**.
-
----
-
-## ١. [[Get-Help about_*]]: إيه الموجود عندي؟
-
-~~~powershell
-Get-Help about_*
-~~~
-
-~~~text الناتج
-Name                       Category  Module  Synopsis
-----                       --------  ------  --------
-about_BeforeEach_AfterEach HelpFile
-about_Mocking              HelpFile
-about_Pester               HelpFile
-about_should               HelpFile
-about_TestDrive            HelpFile
-~~~
-
-### نقرا الناتج
-
-خمس مواضيع بس، **وكلهم بتوع Pester** (مكتبة اختبارات اتسطبت مع أداة تانية وجابت ملفات مساعدتها معاها).
-
-مفيش [[about_Operators]]، ولا [[about_Functions]]، ولا أي حاجة من بتوع PowerShell نفسه. **ليه؟** لأن PowerShell بيتشحن من غير ملفات المساعدة.
-
-> المفروض العدد يبقى أكتر من ١٠٠. لو عندك ٥، يبقى انت في نفس الحالة.
-
----
-
-## ٢. [[Get-Help about_Operators]]: الرسالة اللي بتلخبط
-
-~~~powershell
-Get-Help about_Operators
-~~~
-
-~~~text الناتج
-Get-Help: Get-Help could not find about_Operators in a help file in this session. To download
-updated help topics type: "Update-Help". To get help online, search for the help topic in the
-TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.
-~~~
-
-### نفك الرسالة
-
-| الحتة | معناها |
-|---|---|
-| [[could not find about_Operators in a help file]] | الملف نفسه مش موجود على الجهاز |
-| [[in this session]] | في الجلسة دي، يعني ممكن يبقى موجود بعد تحميل |
-| [[To download ... type: "Update-Help"]] | الحل الأول: شغّل [[Update-Help]] ينزّل الملفات على جهازك |
-| [[To get help online, search ...]] | الحل التاني: اقرا نفس الصفحة على النت من غير تحميل |
-
-**الرسالة مش بتقول «الموضوع ده مش موجود».** بتقول «الملف مش عندي». فرق كبير.
-
----
-
-## ٣. نفس المشكلة على مساعدة الأوامر
-
-~~~powershell
-Get-Help Get-ChildItem
-~~~
-
-~~~text الناتج (اتقص)
-NAME
-    Get-ChildItem
-
-SYNTAX
-    Get-ChildItem [[-Path] <string[]>] [[-Filter] <string>] [-Include <string[]>] ...
-
-ALIASES
-    gci
-    ls
-    dir
-
-REMARKS
-    Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying
-    only partial help.
-        -- To download and install Help files for the module that includes this cmdlet, use
-    Update-Help.
-        -- To view the Help topic for this cmdlet online, type: "Get-Help Get-ChildItem
-    -Online" or go to https://go.microsoft.com/fwlink/?LinkID=2096492.
-~~~
-
-### نقرا الناتج
-
-- [[NAME]] و [[SYNTAX]] و [[ALIASES]] طلعوا. دول **محفورين جوه الأمر نفسه**، مش محتاجين ملف.
-- [[DESCRIPTION]] و [[EXAMPLES]] و [[PARAMETERS]] **مش** موجودين. دول في الملف.
-- [[REMARKS]] بيقول الحكاية صراحة: [[It is displaying only partial help]].
-
-**يعني من غير [[Update-Help]]:** [[-Syntax]] شغال تمام، و [[-Examples]] مش هيطلّع حاجة.
-
----
-
-## ٤. [[-Online]]: الحل من غير تحميل
-
-~~~powershell
-Get-Help about_Operators -Online
-Get-Help Get-ChildItem -Online
-~~~
-
-مبيطبعش حاجة في الترمنال: بيفتح المتصفح على صفحة Microsoft Learn. ودي أحدث نسخة وفيها كل الأمثلة.
-
-الرابط في الرسالة فوق ([[LinkID=2096492]]) هو بالظبط اللي [[-Online]] بيفتحه.
-
----
-
-## ٥. [[Update-Help]]: الحل الدائم
-
-~~~powershell
-Update-Help -Scope CurrentUser
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[Update-Help]] | نزّل ملفات المساعدة من سيرفرات مايكروسوفت |
-| [[-Scope CurrentUser]] | في فولدر اليوزر بتاعي، **فمش محتاج أدمن** |
-
-- في **PowerShell 7**: [[-Scope CurrentUser]] شغالة ومش محتاجة أدمن.
-- في **PowerShell 5.1**: مفيش [[-Scope]]، فلازم تفتح PowerShell كأدمن.
-- بياخد دقيقة أو اتنين على نت عادي.
-- طبيعي يطلّع تحذيرات صفرا لموديولات ملهاش ملفات مساعدة منشورة. دي مش أخطاء.
-
-> الأمر ده بينزّل ملفات على الجهاز، فمشغلتوش هنا. الكلام ده من دليل Microsoft ومن الرسالة نفسها اللي فوق.
-
-**بعده** [[Get-Help about_*]] بيطلّع أكتر من ١٠٠ موضوع، و [[Get-Help Get-ChildItem -Examples]] بيطلّع أمثلة مترقمة.
-
----
-
-## ٦. تدوّر جوه المواضيع
-
-بعد التحميل:
-
-~~~powershell
-Get-Help about_* | Where-Object Name -match "Operator"
-~~~
-
-وعشان تدوّر جوه صفحة معينة زي [[grep]]:
-
-~~~powershell
-Get-Help about_Comparison_Operators | Out-String -Stream | Select-String "match"
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[Out-String -Stream]] | حوّل الصفحة الطويلة لسطور منفصلة |
-| [[Select-String "match"]] | طلّع السطور اللي فيها الكلمة دي |
-
-من غير [[-Stream]]، [[Out-String]] بيطلّع نص واحد كبير و [[Select-String]] هيرجّعه كله.
-
----
-
-## المواضيع اللي تستاهل
-
-| الموضوع | ليه |
-|---|---|
-| [[about_Comparison_Operators]] | [[-eq]] و [[-like]] و [[-match]] والفرق بينهم |
-| [[about_Operators]] | كل الرموز في مكان واحد |
-| [[about_Automatic_Variables]] | [[$_]] و [[$?]] و [[$args]] وكل المتغيرات الجاهزة |
-| [[about_Preference_Variables]] | المتغيرات اللي بتغيّر سلوك كل الأوامر في الجلسة، زي [[$ErrorActionPreference]] و [[$WhatIfPreference]] |
-| [[about_Splatting]] | تمرير parameters من hashtable |
-| [[about_Scopes]] | المتغير ده شايفه مين |
-| [[about_Pipelines]] | الـ pipeline من جوه |
-
----
-
-## الخلاصة
-
-- مساعدة PowerShell نوعين: صفحة لكل **أمر**، و [[about_]] لكل **مفهوم**.
-- على ويندوز الملفات **مش بتيجي مسطّبة**. [[Get-Help about_*]] بيطلّع ٥ مواضيع بس عندي، كلهم من مكتبة تانية.
-- [[NAME]] و [[SYNTAX]] و [[ALIASES]] شغالين من غير تحميل؛ [[EXAMPLES]] و [[DESCRIPTION]] لأ.
-- [[Update-Help -Scope CurrentUser]] مرة واحدة بتحل المشكلة (أدمن مطلوب في 5.1 بس).
-- [[-Online]] شغال على طول من غير تحميل.
-- اقرا [[REMARKS]] في آخر المساعدة؛ هي بتقولك لو اللي قدامك ناقص.`,
-          lines: [
-            R`[[about_*]] بالنجمة بيعرض كل صفحات المفاهيم (اللي بتشرح فكرة زي الـ operators أو الـ variables، مش أمر معين) الموجودة على جهازك. على تسطيبة جديدة بيطلع كام صفحة بس، ولو أقل من 20 يبقى ملفات المساعدة لسه متنزلتش.`,
-            R`بيعرض صفحة مفهوم واحدة بالاسم: [[about_Operators]] بتشرح كل العوامل ([[-eq]] و [[-and]] و [[-replace]]...). لو المساعدة مش متحمّلة، بيطلع error «could not find about_Operators in a help file» وبيقترح تشغّل [[Update-Help]] أو تدوّر على الصفحة على النت.`,
-            R`[[-Online]] بيفتح نفس الصفحة على موقع Microsoft في المتصفح، فبيشتغل من غير ما تنزّل حاجة ودايمًا أحدث نسخة. محتاج نت ومتصفح، فمش هينفع على سيرفر من غير واجهة.`,
-            R`[[Update-Help]] بينزّل ملفات المساعدة الكاملة من النت. [[-Scope CurrentUser]] (PowerShell 7 بس) بيحطها في فولدر يوزرك فمش محتاج أدمن، وفي 5.1 الـ parameter ده مش موجود والأمر محتاج ترمنال أدمن. [[-ErrorAction SilentlyContinue]] لأن موديولات قليلة ملهاش مساعدة على النت فبتطلّع errors حمرا مالهاش لازمة.`,
-            R`[[-Examples]] بيعرض الأمثلة بس من صفحة الأمر، مترقمة وكل واحد معاه شرحه، وده غالبًا أسرع طريق تفهم بيه أمر جديد. قبل [[Update-Help]] بيطلّع الاسم والـ syntax بس لأن الأمثلة جوه الملفات اللي بتتنزل.`
-          ]
-        },
-
-        {
-          cmd: "Tab و Ctrl+Space",
-          title: "الإكمال التلقائي: أسرع طريقة تكتشف",
-          learn: R`الإكمال التلقائي بيكمّل أسماء الأوامر والـ parameters وحتى القيم المسموحة.`,
-          out: R`تكتب أسرع وتغلط أقل في الأسامي.`,
-          use: {
-            prog: R`نفس الـ IntelliSense، بس في الترمنال. ولو الإكمال مش لاقي حاجة، غالبًا الاسم غلط.`,
-            work: R`الإكمال بيكشف غلطة الكتابة قبل ما تضغط Enter، وده بيوفّر عليك نص الأخطاء.`,
-          },
-          desc: R`زرار [[Tab]] مش بس بيوفّر كتابة، ده أداة اكتشاف. اكتب جزء من اسم أمر ودوس Tab فيكمّله، واكتب [[-]] بعد الأمر ودوس Tab فيلف على كل الـ parameters واحدة واحدة.
-
-[[Ctrl+Space]] أقوى: بيفتح **قايمة** بكل الاحتمالات تحت السطر وتتحرك فيها بالأسهم، بدل ما تلف واحد واحد. وده بيوريك كل الخيارات مرة واحدة.
-
-والإكمال شغال على حاجات أكتر مما تتخيل: أسامي الأوامر، والـ parameters، و **قيم** الـ parameters لما تكون محددة (زي [[-ItemType]])، وأسامي الملفات والفولدرات، وأسامي الخدمات في [[-Name]]، وحتى خصائص الـ object بعد النقطة جوه [[{ }]].
-
-[[Shift+Tab]] بيرجّع للخيار اللي قبله لو عدّيت اللي انت عايزه.
-
-واللي ورا ده كله دالة اسمها [[TabExpansion2]]، وتقدر تناديها بنفسك عشان تشوف الاحتمالات كنص (مفيدة لما تبقى بتشرح أو بتكتب سكربت).`,
-          example: R`$r = TabExpansion2 -inputScript 'Get-Ch' -cursorColumn 6
-$r.CompletionMatches | Select-Object CompletionText, ResultType
-$s = 'Get-Service -'
-$r2 = TabExpansion2 -inputScript $s -cursorColumn $s.Length
-$r2.CompletionMatches | Select-Object -First 10 -ExpandProperty CompletionText
-Get-PSReadLineKeyHandler -Bound | Where-Object Function -like '*Complete*'`,
-          flag: "keys",
-          try: R`في الترمنال: اكتب [[Get-Ch]] ودوس Tab. وبعدين اكتب [[Get-Service -]] ودوس [[Ctrl+Space]] وشوف القايمة. وبعدين [[New-Item -ItemType ]] ودوس Tab كذا مرة.`,
-          practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[New-Item -ItemType ]] ودوس Tab كذا مرة، وقارن بـ [[TabExpansion2]] على نفس السطر.`, done: R`بيلف على ٥ قيم: [[File]] و [[Directory]] و [[SymbolicLink]] و [[Junction]] و [[HardLink]]، ونفس الخمسة طلعوا من [[TabExpansion2]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** اكتب [[Get-Process | Sort-Object ]] ودوس [[Ctrl+Space]].`, done: R`القايمة فيها خصائص الـ process نفسها (منها [[CPU]] و [[WorkingSet64]] و [[StartTime]])، يعني الإكمال عارف نوع الـ object اللي جاي من الـ pipeline. اختار [[CPU]] وزوّد [[-Descending]] وشغّله.` },
-            { lvl: 'تحدي', t: R`**ابني:** اكتب دالة [[Set-Mode]] فيها parameter عليه [[ValidateSet('fast','safe','off')]]، وشوف الإكمال بيقترح إيه بعد [[Set-Mode -Mode ]].`, done: R`Tab بيلف على التلات قيم بس، و [[TabExpansion2]] بيرجّعهم [[fast]] و [[off]] و [[safe]] (مترتبين أبجديًا). يعني أي ValidateSet بتكتبه بيدّي اليوزر إكمال مجانًا.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تدوس Tab بعد [[Get-ChildItem -Fi]]، اكتب الاقتراحات اللي هتطلع بالترتيب. وبعدين اتأكد بـ [[TabExpansion2]].`, done: R`اقتراحين بس: [[-Filter]] وبعده [[-File]]، في 7 و 5.1. وكل Tab بيلف بينهم.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** كام parameter بيقترحهم الإكمال بعد [[Get-ChildItem -]]؟ احسبها بـ [[(TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.Count]] و [[$s = 'Get-ChildItem -']].`, done: R`الرقم [[28]] عندنا في 7 و 5.1 (فيهم الـ common parameters زي [[-ErrorAction]])، وكاتب ٣ منهم أول مرة تعرفهم وجرّبت واحد.` },
-          ],
-          sol: R`[[Get-Ch]] + Tab بتكمّل لـ [[Get-ChildItem]] على طول، لأن فيه احتمال واحد بس:
-
-~~~text ناتج TabExpansion2 (PowerShell 7.6)
-CompletionText ResultType
--------------- ----------
-Get-ChildItem     Command
-~~~
-
-و [[Get-Service -]] + Ctrl+Space بيطلّع قايمة:
-
-~~~text
--Name
--DependentServices
--RequiredServices
--DisplayName
--Include
--Exclude
--InputObject
--Verbose
--Debug
--ErrorAction
-~~~
-
-لاحظ إن أول ٧ دول parameters بتاعة [[Get-Service]] نفسه، واللي بعدهم ([[-Verbose]] و [[-Debug]] و [[-ErrorAction]]) دول الـ [[CommonParameters]] اللي كل أمر بياخدهم.
-
-و [[New-Item -ItemType ]] + Tab بيلف على [[File]] و [[Directory]] و [[SymbolicLink]] و [[Junction]] و [[HardLink]] — وديل القيم اللي سطر الـ Syntax مكنش بيعرضها!`,
-          deep: {
-            why: R`الإكمال بيرد على أسئلة من غير ما تطلع من السطر اللي بتكتبه: الأمر اسمه كده ولا كده؟ الـ parameter دي موجودة؟ القيم المسموحة إيه؟ الخدمة اسمها إيه بالظبط؟
-
-وبيمنع غلطات الإملاء، وهي أكتر سبب لـ «الأمر مش شغال».`,
-            how: R`الإكمال في PowerShell مش قايمة ثابتة، ده **بيسأل النظام وقت ما تدوس**:
-
-| بتكتب | بيكمّل من |
-|---|---|
-| [[Get-Ch]] + Tab | أسامي الأوامر المحمّلة |
-| [[Get-Service -]] + Tab | parameters الأمر + CommonParameters |
-| [[Get-Service -Name ]] + Tab | **أسامي الخدمات الموجودة على جهازك دلوقتي** |
-| [[New-Item -ItemType ]] + Tab | القيم المسموحة من تعريف الـ parameter |
-| [[cd Doc]] + Tab | الفولدرات اللي في مكانك |
-| [[$x = Get-Date; $x.]] + Tab | خصائص وميثودز الـ object |
-
-الحتة التالتة دي هي السحر: هو بينادي [[Get-Service]] فعلًا عشان يجيبلك الأسامي.
-
-**الفرق بين Tab و Ctrl+Space:**
-
-| | Tab | Ctrl+Space |
-|---|---|---|
-| الشكل | بيبدّل الكلمة في السطر | بيفتح قايمة تحت السطر |
-| التنقل | Tab للي بعده، Shift+Tab للي قبله | الأسهم الأربعة |
-| امتى | عارف اللي عايزه تقريبًا | عايز تشوف كل الاحتمالات |
-
-والاتنين من مكتبة [[PSReadLine]] (نسخة 2.4.5 عندي)، وتقدر تشوف ربط الأزرار بـ [[Get-PSReadLineKeyHandler -Bound]].
-
-**تخلي Tab يفتح قايمة زي Ctrl+Space:**
-
-~~~powershell
-Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
-~~~
-
-حطها في [[$PROFILE]] لو عجبتك.
-
-**و [[TabExpansion2]]:** الدالة اللي بتشتغل تحت. [[-inputScript]] السطر، و [[-cursorColumn]] مكان المؤشر فيه. بترجّع object فيه [[CompletionMatches]]. ودي الطريقة الوحيدة تشوف الاحتمالات كنص في سكربت أو في درس زي ده.`,
-            when: "طول الوقت. ومخصوص لما تكون مش متأكد من إملاء، أو عايز تعرف القيم المسموحة لـ parameter.",
-            mistakes: R`تدوس Tab وتستنى قايمة فتتلخبط لما الكلمة تتبدّل. ده الفرق: Tab بيبدّل، Ctrl+Space بيعرض قايمة.
-
-وتفتكر إن الإكمال بيعرف كل الأوامر. هو بيعرف المحمّل في الجلسة والموجود في [[$env:PSModulePath]] بس. لو سطّبت موديول جديد، افتح ترمنال جديد.
-
-وفي CMD القديمة Tab بيكمّل **أسامي الملفات بس**، مش الأوامر ولا الـ parameters. ده فرق كبير لصالح PowerShell.`
-          },
-          teach: R`## الفكرة
-
-Tab مش اختصار كتابة، ده **سؤال للنظام**. هنشوف الاحتمالات اللي بيرجّعها فعلًا، بدالة [[TabExpansion2]] اللي شغالة تحته.
-
-كل الناتج من PowerShell 7.6 / PSReadLine 2.4.5 على ويندوز 11.
-
----
-
-## ١. إكمال اسم أمر
-
-~~~powershell
-$r = TabExpansion2 -inputScript 'Get-Ch' -cursorColumn 6
-$r.CompletionMatches | Select-Object CompletionText, ResultType
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[TabExpansion2]] | الدالة اللي بتشتغل لما تدوس Tab |
-| [[-inputScript 'Get-Ch']] | السطر اللي مكتوب دلوقتي |
-| [[-cursorColumn 6]] | المؤشر بعد الحرف السادس (آخر السطر هنا) |
-| [[.CompletionMatches]] | قايمة الاحتمالات اللي لقاها |
-| [[CompletionText]] | النص اللي هيتحط |
-| [[ResultType]] | نوعه: أمر؟ parameter؟ ملف؟ |
-
-~~~text الناتج
-CompletionText ResultType
--------------- ----------
-Get-ChildItem     Command
-~~~
-
-احتمال واحد بس، فـ Tab بيكمّله على طول من غير ما يسألك.
-
----
-
-## ٢. إكمال الـ parameters
-
-~~~powershell
-$s = 'Get-Service -'
-$r2 = TabExpansion2 -inputScript $s -cursorColumn $s.Length
-$r2.CompletionMatches | Select-Object -First 10 -ExpandProperty CompletionText
-~~~
-
-[[$s.Length]] بيدّي طول النص، يعني المؤشر في آخره.
-
-~~~text الناتج
--Name
--DependentServices
--RequiredServices
--DisplayName
--Include
--Exclude
--InputObject
--Verbose
--Debug
--ErrorAction
-~~~
-
-### نقرا الناتج
-
-- أول ٧: parameters [[Get-Service]] نفسه.
-- [[-Verbose]] و [[-Debug]] و [[-ErrorAction]]: دول الـ [[<CommonParameters>]] اللي كل أمر بياخدهم.
-- الترتيب مش أبجدي: بيبدأ بالأهم (اللي في أول الـ parameter set).
-
-**يعني دوسة [[-]] + Tab = «الأمر ده بياخد إيه؟»** من غير ما تفتح مساعدة.
-
----
-
-## ٣. الحتة اللي بتبهر: إكمال **القيم**
-
-~~~powershell
-Get-Service -Name <Tab>
-~~~
-
-هنا PowerShell **بينادي [[Get-Service]] فعلًا** ويجيب أسامي الخدمات اللي على جهازك، ويكمّل منها. فأول دوسة ممكن تجيب [[AarSvc_...]] والتانية خدمة تانية.
-
-ونفس الفكرة:
-
-~~~powershell
-New-Item -ItemType <Tab>
-~~~
-
-بيلف على: [[File]] و [[Directory]] و [[SymbolicLink]] و [[Junction]] و [[HardLink]].
-
-> افتكر إن سطر الـ Syntax بتاع [[New-Item]] كان بيقول [[-ItemType <string>]] بس، من غير ما يقول القيم إيه. **Tab عرف القيم والـ Syntax مكنش عارف.** دي حالة Tab بيكسب فيها المساعدة.
-
-ونفس الحاجة على خصائص الـ objects:
-
-~~~powershell
-$d = Get-Date
-$d.<Tab>
-~~~
-
-بيلف على [[Day]] و [[DayOfWeek]] و [[Hour]] و [[AddDays]] وكل اللي في الـ object.
-
----
-
-## ٤. Tab ولا Ctrl+Space؟
-
-~~~powershell
-Get-PSReadLineKeyHandler -Bound | Where-Object Function -like '*Complete*'
-~~~
-
-~~~text الناتج
-Key           Function            Description
----           --------            -----------
-Ctrl+@        MenuComplete        Complete the input if there is a single completion, otherwise...
-Ctrl+Spacebar MenuComplete        Complete the input if there is a single completion, otherwise...
-Tab           TabCompleteNext     Complete the input using the next completion
-Shift+Tab     TabCompletePrevious Complete the input using the previous completion
-~~~
-
-### نقرا الناتج
-
-| الزرار | الدالة | بيعمل إيه |
-|---|---|---|
-| [[Tab]] | [[TabCompleteNext]] | يحط الاحتمال اللي بعده **مكان** الكلمة |
-| [[Shift+Tab]] | [[TabCompletePrevious]] | يرجّع للي قبله |
-| [[Ctrl+Space]] | [[MenuComplete]] | يفتح **قايمة** تحت السطر |
-
-[[Ctrl+@]] هو نفسه [[Ctrl+Space]] (الترمنال بيبعتهم كنفس الكود).
-
-**القايمة بتاعة [[Ctrl+Space]]** بتظهر تحت السطر، وتتحرك فيها بالأسهم الأربعة، و Enter بتختار، و Esc بتقفل. وبتورّيك ١٠ أو ٢٠ احتمال مرة واحدة بدل ما تلف عليهم واحد واحد.
-
-### تخلي Tab يفتح قايمة كمان
-
-~~~powershell
-Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
-~~~
-
-حطها في [[$PROFILE]] لو عجبتك. (شغّلناهاش هنا لأنها بتغيّر إعدادات الجلسة.)
-
----
-
-## ٥. جدول: Tab بيكمّل إيه
-
-| بتكتب | Tab بيجيب | من فين |
-|---|---|---|
-| [[Get-Ch]] | [[Get-ChildItem]] | الأوامر المحمّلة |
-| [[Get-Service -]] | الـ parameters | تعريف الأمر |
-| [[Get-Service -Name ]] | أسامي الخدمات | **بينادي الأمر فعلًا** |
-| [[New-Item -ItemType ]] | File, Directory... | القيم المسموحة |
-| [[cd Doc]] | [[Documents\]] | الملفات والفولدرات |
-| [[$d.]] | [[Day]], [[AddDays]]... | الـ object نفسه |
-| [[git che]] | [[checkout]] | لو الموديول متسطب |
-
----
-
-## الخلاصة
-
-- [[Tab]] بيبدّل الكلمة بالاحتمال اللي بعده، و [[Shift+Tab]] بيرجّع، و [[Ctrl+Space]] بيفتح قايمة.
-- [[-]] + Tab = قايمة الـ parameters من غير ما تفتح مساعدة.
-- الإكمال بيعرف **القيم** كمان، وأحيانًا بيعرفها أكتر من سطر الـ Syntax.
-- في [[-Name]] بتاع الخدمات والعمليات، PowerShell بينادي الأمر فعلًا عشان يكمّل.
-- الأوامر اللي بيعرفها هي المحمّلة في الجلسة؛ بعد تسطيب موديول جديد افتح ترمنال جديد.
-- [[TabExpansion2]] هي الدالة اللي تحت، ومفيدة لو عايز تشوف الاحتمالات كنص.`,
-          lines: [
-            R`[[TabExpansion2]] هي الدالة اللي PowerShell بينادي عليها لما تدوس Tab، وهنا بنناديها بإيدينا عشان نشوف هي بتفكر إزاي. [[-inputScript]] النص المكتوب، و [[-cursorColumn 6]] مكان المؤشر (بعد 6 حروف، يعني في آخر [[Get-Ch]]). النتيجة object بنحفظه في [[$r]].`,
-            R`[[CompletionMatches]] لستة الاحتمالات اللي لقتها، و [[CompletionText]] النص اللي هيتكتب لو اخترته، و [[ResultType]] نوعه ([[Command]] أو [[ParameterName]] أو [[ProviderItem]] للملفات). هنا طلع احتمال واحد [[Get-ChildItem]]، فـ Tab بيكمّله على طول.`,
-            R`نص فيه اسم أمر وبعده مسافة وشرطة. الشرطة بتقول لدالة الإكمال إنك بتكتب اسم parameter، فهي هتقترح parameters الأمر ده بالذات مش أوامر.`,
-            R`المرة دي مكان المؤشر هو طول النص ([[$s.Length]])، يعني آخره، بدل ما نعدّ الحروف بإيدينا. لو حطيت المؤشر في نص الكلام، الإكمال بيشتغل على الكلمة اللي هو فيها.`,
-            R`[[-First 10]] أول 10 احتمالات بس، و [[-ExpandProperty CompletionText]] بيطلّع النص نفسه بدل جدول. هتلاقي parameters [[Get-Service]] الأول زي [[-Name]] و [[-DisplayName]]، وبعدها الـ CommonParameters زي [[-Verbose]] و [[-ErrorAction]] اللي موجودة في كل الأوامر.`,
-            R`[[Get-PSReadLineKeyHandler -Bound]] بيعرض الأزرار المربوطة بوظايف في PSReadLine (الموديول اللي بيتحكم في الكتابة في الترمنال)، والفلتر بيسيب وظايف الإكمال. هتلاقي [[Tab]] مربوط بـ [[TabCompleteNext]] (يلف على الاحتمالات واحد واحد)، و [[Ctrl+Spacebar]] بـ [[MenuComplete]] (يعرضهم كلهم كقايمة تختار منها).`
-          ]
-        },
-
-        {
-          cmd: "اقرا رسالة الخطأ",
-          title: "الخطأ مش حيطة، ده دليل استخدام",
-          learn: R`تفك رسالة الخطأ: النوع، والسطر، والـ parameter اللي زعل.`,
-          out: R`تصلّح غلطتك بنفسك بدل ما تنسخ الرسالة في جوجل.`,
-          use: {
-            prog: R`قراية الـ stack trace نفس المهارة: ابدأ من أول سطر فيه ملفك انت، مش من أول سطر في الرسالة.`,
-            cs: R`رسالة الخطأ جزء من واجهة البرنامج. لما تكتب أداة، اللي بتكتبه في رسالة الخطأ هو اللي هيحدد لو حد هيستخدمها تاني.`,
-          },
-          desc: R`رسالة الخطأ في PowerShell مش سطر واحد، دي **object** كامل فيه: الرسالة، ونوع الاستثناء، وكود الخطأ، والسطر اللي وقع فيه ورقمه. ولما تعرف تقراها، أغلب الأخطاء بتحل نفسها.
-
-[[$Error]] قايمة بكل الأخطاء اللي حصلت في الجلسة، والأحدث [[$Error[0]]].
-
-وأهم أربع حاجات تقراهم:
-[[$Error[0].Exception.Message]] الرسالة نفسها.
-[[$Error[0].Exception.GetType().FullName]] نوع الخطأ، ودي بتفرق بين «الملف مش موجود» و «ممنوع تفتحه».
-[[$Error[0].FullyQualifiedErrorId]] كود الخطأ + الأمر اللي طلّعه. **ده أحسن حاجة تبحث بيها في جوجل.**
-[[$Error[0].InvocationInfo]] السطر ورقمه في السكربت.
-
-و [[$Error[0].CategoryInfo.Category]] بيصنّف الخطأ: [[ObjectNotFound]] أو [[PermissionDenied]] أو [[InvalidArgument]]...
-
-وفي PowerShell 7 الأخطاء بتتعرض بشكل مختصر افتراضيًا. [[$ErrorView = 'NormalView']] بيرجّع الشكل القديم الكامل، و [[Get-Error]] بيطبع كل تفاصيل آخر خطأ منسّقة.`,
-          example: R`Get-Item "C:\nope\missing.txt"
-$Error[0].Exception.Message
-$Error[0].Exception.GetType().FullName
-$Error[0].FullyQualifiedErrorId
-$Error[0].InvocationInfo.ScriptLineNumber
-Get-Error`,
-          try: R`غلّط بنفسك: شغّل [[Get-Content "C:\Windows\System32\config\SAM"]] (ملف محمي)، وبعدين [[Get-Content "C:\nope.txt"]] (ملف مش موجود). قارن [[$Error[0].Exception.GetType().FullName]] في الحالتين.`,
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-Item C:\nope]] وبعدها [[$Error[0].FullyQualifiedErrorId]].`, done: R`بيطبع [[PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand]] في 7 و 5.1: قبل الفاصلة السبب، وبعدها الأمر اللي طلّعه.` },
-            { lvl: 'تطبيق', t: R`**ابني:** اكتب [[try]]/[[catch]] بيمسك نوع [[ItemNotFoundException]] بس ويطبع «الملف مش موجود»، وجرّبه على [[Get-Content C:\nope.txt -ErrorAction Stop]] وعلى [[Get-Content C:\Windows\System32\config\SAM -ErrorAction Stop]].`, done: R`الملف المش موجود بيطبع رسالتك انت، والملف المحمي مبيدخلش الـ catch ده وبيطلع error أحمر نوعه [[System.UnauthorizedAccessException]]، لأن ده غلط تاني محتاج حل تاني.` },
-            { lvl: 'تحدي', t: R`**مسألة:** دالة [[Show-LastError]] بتطبع لآخر خطأ: النوع، و [[FullyQualifiedErrorId]]، ورقم السطر، والسطر نفسه ([[InvocationInfo.Line]]). جرّبها على ٣ أخطاء: مسار غلط، و [[Get-ChildItem -Depht 1]]، وملف محمي.`, done: R`التلاتة بيطلّعوا ٣ أنواع مختلفة: [[ItemNotFoundException]] و [[ParameterBindingException]] (والكود بيبدأ بـ [[NamedParameterNotFound]]) و [[UnauthorizedAccessException]]. ولو [[$Error]] فاضي الدالة بتقول كده بدل ما تقع.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-Content C:\Program Files\x.txt]] بيطلع [[A positional parameter cannot be found that accepts argument 'Files\x.txt'.]]. من الرسالة بس: إيه اللي اتقسم؟ وصلّحه.`, done: R`الكلمة اللي في الرسالة [[Files\x.txt]] هي نص المسار التاني: المسافة قسمته لاتنين. والتصليح بعلامات تنصيص [[Get-Content 'C:\Program Files\x.txt']] بيوصل لرسالة مختلفة ([[Cannot find path]]) يعني المسار بقى واحد.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** امسح [[$Error.Clear()]]، وغلّط ٣ مرات: مسارين مش موجودين و [[Get-ChildItem -Depht 1]]. وبعدين لخّص [[$Error]] بالسبب: [[$Error | Group-Object { $_.FullyQualifiedErrorId.Split(',')[0] }]].`, done: R`الجدول فيه سطرين: [[PathNotFound]] عدده [[2]] و [[NamedParameterNotFound]] عدده [[1]]، في 7 و 5.1. وبقيت تعرف تلخّص أخطاء سكربت طويل بنفس الطريقة.` },
-          ],
-          sol: R`الاتنين بيفشلوا، بس بنوعين مختلفين — وده بيحدد الحل:
-
-| الحالة | النوع | يعني |
-|---|---|---|
-| ملف مش موجود | [[System.Management.Automation.ItemNotFoundException]] | المسار غلط |
-| ملف محمي | [[System.UnauthorizedAccessException]] | المسار صح، الصلاحية ناقصة |
-
-~~~text الناتج لملف مش موجود (PowerShell 7.6)
-PS> Get-Item "C:\nope\missing.txt"
-Get-Item: Cannot find path 'C:\nope\missing.txt' because it does not exist.
-
-PS> $Error[0].Exception.GetType().FullName
-System.Management.Automation.ItemNotFoundException
-
-PS> $Error[0].FullyQualifiedErrorId
-PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
-
-PS> $Error[0].CategoryInfo.Category
-ObjectNotFound
-~~~
-
-**الفايدة:** [[ItemNotFoundException]] معناها «صلّح المسار»، و [[UnauthorizedAccessException]] معناها «المسار صح، افتح كأدمن أو غيّر الصلاحيات». الرسالتين بالعين ممكن يشبهوا بعض، النوع بيفرق.`,
-          deep: {
-            why: R`أغلب الوقت الضايع في الترمنال بيروح في أخطاء مش مفهومة. والرسالة نفسها غالبًا فيها الحل: اسم الملف الغلط، أو الـ parameter اللي مش موجود، أو الصلاحية الناقصة. المشكلة إن الناس بتشوف الأحمر وتقفل.`,
-            how: R`**الأربع حتت اللي تقراهم بالترتيب:**
-
-1. [[.Exception.Message]] — الجملة بالإنجليزي. اقراها لآخرها، غالبًا فيها الاسم اللي غلط.
-2. [[.CategoryInfo.Category]] — التصنيف: [[ObjectNotFound]] (مش لاقيه)، [[PermissionDenied]] (ممنوع)، [[InvalidArgument]] (قيمة غلط)، [[InvalidOperation]] (العملية مش منطقية دلوقتي)، [[ResourceUnavailable]] (مش متاح).
-3. [[.Exception.GetType().FullName]] — النوع الدقيق. ده اللي تستخدمه في [[catch]] عشان تمسك نوع واحد بس:
-
-~~~powershell
-try { Get-Item "C:\nope.txt" -ErrorAction Stop }
-catch [System.Management.Automation.ItemNotFoundException] { "مش موجود" }
-~~~
-
-4. [[.FullyQualifiedErrorId]] — زي [[PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand]]. الجزء الأول كود الخطأ والتاني الأمر. **ده أحسن نص تحطه في جوجل**، لأنه فريد ومش بيختلف باختلاف لغة الجهاز.
-
-**وفي السكربتات:** [[.InvocationInfo]] فيه [[ScriptLineNumber]] و [[Line]] (السطر نفسه) و [[ScriptName]]. و [[.ScriptStackTrace]] بيدّي سلسلة النداءات كلها.
-
-**أدوات مساعدة:**
-
-| الأمر | بيعمل إيه |
-|---|---|
-| [[Get-Error]] | يطبع آخر خطأ بكل تفاصيله منسّقة (PowerShell 7) |
-| [[$Error.Clear()]] | يفضّي القايمة عشان تبدأ نضيف |
-| [[$Error.Count]] | كام خطأ حصل في الجلسة |
-| [[$ErrorView = 'NormalView']] | الشكل القديم الكامل بدل المختصر |
-| [[-ErrorVariable e]] | يحط الخطأ في [[$e]] من غير ما يأثر على [[$Error]] |
-
-**فخ مهم:** [[-ErrorAction SilentlyContinue]] بيخفي الرسالة بس **بيحط الخطأ في [[$Error]] برضه**. فلو بتسكّت أخطاء متوقعة، افتكر إن [[$Error[0]]] ممكن يبقى قديم.`,
-            when: "أول ما تشوف أحمر. وفي السكربتات، جوه [[catch]] عشان تعرف نوع المشكلة وترد عليها صح.",
-            mistakes: R`تبص على أول سطر وتقفل. الرسالة بتقول اسم الملف أو الـ parameter اللي غلط.
-
-وتكتب الرسالة كلها في جوجل بالمسارات بتاعتك. استخدم [[FullyQualifiedErrorId]] بدلها.
-
-وتفتكر إن [[$Error[0]]] هو خطأك الأخير دايمًا؛ أي أمر داخلي فشل بصمت بيحطّ نفسه هناك كمان.`
-          },
-          teach: R`## الفكرة
-
-في PowerShell الخطأ مش نص أحمر، ده **object** تقدر تسأله أسئلة. هنغلّط غلطة بسيطة ونفكّ الـ object اللي طلع منها.
-
-كل الناتج من تشغيل حقيقي على PowerShell 7.6 / ويندوز 11.
-
----
-
-## ١. نغلّط
-
-~~~powershell
-Get-Item "C:\nope\missing.txt"
-~~~
-
-~~~text الناتج
-Get-Item: Cannot find path 'C:\nope\missing.txt' because it does not exist.
-~~~
-
-ده الشكل المختصر بتاع PowerShell 7. سطر واحد، وفيه المعلومة الأساسية: **المسار ده مش موجود**.
-
-> في PowerShell 5.1 نفس الخطأ بيطلع في ٥ سطور فيها [[+ CategoryInfo]] و [[+ FullyQualifiedErrorId]]. الاتنين نفس المعلومة بشكل مختلف.
-
----
-
-## ٢. [[$Error[0]]]: نمسك الخطأ
-
-~~~powershell
-$Error[0].Exception.Message
-~~~
-
-~~~text الناتج
-Cannot find path 'C:\nope\missing.txt' because it does not exist.
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[$Error]] | متغير جاهز: قايمة بكل أخطاء الجلسة |
-| [[[0]]] | العنصر رقم صفر = **الأحدث** (مش الأقدم) |
-| [[.Exception]] | الاستثناء اللي جوه الخطأ |
-| [[.Message]] | نص الرسالة |
-
-> [[$Error]] بيتملى من الآخر للأول: [[$Error[0]]] آخر خطأ، و [[$Error[1]]] اللي قبله.
-
----
-
-## ٣. [[.GetType().FullName]]: النوع، وده اللي بيحدد الحل
-
-~~~powershell
-$Error[0].Exception.GetType().FullName
-~~~
-
-~~~text الناتج
-System.Management.Automation.ItemNotFoundException
-~~~
-
-| الحتة | معناها |
-|---|---|
-| [[.GetType()]] | ميثود موجودة في أي object: «انت نوعك إيه؟» |
-| [[.FullName]] | الاسم الكامل بالمسار بتاعه |
-
-### ليه النوع أهم من الرسالة
-
-~~~text مقارنة
-الملف مش موجود    →  ItemNotFoundException        →  صلّح المسار
-الملف محمي         →  UnauthorizedAccessException  →  افتح كأدمن
-الملف مقفول ببرنامج →  IOException                  →  اقفل البرنامج
-~~~
-
-التلاتة ممكن يطلعوا رسايل متشابهة، والنوع بيفصل. وده كمان اللي بتمسك بيه نوع واحد في [[catch]]:
-
-~~~powershell
-try {
-    Get-Item "C:\nope.txt" -ErrorAction Stop
+docker compose up -d --build --wait --wait-timeout 120
+if ($LASTEXITCODE -ne 0) {
+    docker compose ps
+    docker compose logs --tail 50
+    throw "Stack did not become healthy"
 }
-catch [System.Management.Automation.ItemNotFoundException] {
-    Write-Host "المسار غلط"
+docker compose ps
+Write-Host "Ready: http://localhost:8000" -ForegroundColor Green`,
+          try: "حطه جنب docker-compose.yml في مشروع عندك، وشغّله مرة و Docker Desktop مقفول ومرة وهو شغال.",
+          practice: [
+            { lvl: 'سريع', t: R`شغّل [[docker info > $null; $LASTEXITCODE]] مرة و Docker Desktop مقفول، ومرة وهو شغال.`, done: R`وهو مقفول بيطبع error ورقم غير الصفر، ووهو شغال بيطبع ٠ بس. والرقم ده بالظبط هو اللي أول [[throw]] في السكربت بيبني عليه.` },
+            { lvl: 'تطبيق', t: R`حوّل البورتات لـ parameter [[-Ports]]، وخلي البورت المشغول يوقف السكربت بـ [[throw]] إلا لو بعت [[-Force]]. اشغل بورت بنفسك من نافذة تانية: [[$l = [System.Net.Sockets.TcpListener]::new([ipaddress]::Loopback, 3000); $l.Start()]].`, done: R`والبورت مشغول السكربت بيقف برسالة فيها [[3000]] قبل ما يشغّل [[docker compose]]، ومع [[-Force]] بيكمّل بتحذير بس. وبعد [[$l.Stop()]] بيعدّي من غير ولا تحذير.` },
+            { lvl: 'تحدي', t: R`سجّل كل تشغيلة في [[stack.log]]: الوقت، ونجحت ولا لأ، وعدد الثواني اللي [[docker compose up --wait]] خدها ([[Measure-Command]] أو [[Stopwatch]]). اللوج لازم يتكتب حتى لو السكربت وقع، فحطه في [[finally]].`, done: R`بعد تشغيلة ناجحة وتشغيلة و Docker مقفول، [[Get-Content stack.log]] فيه سطرين: [[OK]] جنبه عدد ثواني، و [[FAIL]] جنبه رسالة الخطأ. والتشغيلة الفاشلة لسه بتخرج بكود غير صفر.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "كل يوم نفس الخطوات: تفتكر تشغّل Docker Desktop، تكتشف إن بورت 5432 ماسكه Postgres متسطب على الجهاز، تعمل up وتستنى وتعمل refresh لحد ما الـ API يرد. سكربت واحد بيعمل الفحوصات دي ويقولك جاهز إمتى بالظبط.",
+            how: R`[[docker info]] بيكلّم الـ Docker daemon، فلو Docker Desktop مقفول بيفشل. [[> $null]] يرمي الناتج العادي بس، والفحص على [[$LASTEXITCODE]] لأن docker برنامج خارجي. ومش [[*> $null]]، لأن في 5.1 مع Stop أي سطر stderr متوجّه بيوقف السكربت بـ NativeCommandError قبل رسالتك الواضحة.
+
+[[Get-NetTCPConnection -State Listen]] بيجيب البورتات اللي فيه برنامج سامع عليها فعلًا. من غير [[-State Listen]] هتلاقي اتصالات قديمة (TIME_WAIT) على نفس الرقم وتاخد تحذير كاذب.
+
+[[--wait]] بيخلي compose بعد ما يشغّل الخدمات يستنى لحد ما كلها تبقى running، واللي ليها [[healthcheck]] تبقى healthy. و [[--wait-timeout 120]] حد أقصى دقيقتين. لو خدمة وقعت أو فضلت unhealthy، compose يرجع exit code مش صفر. فبدل ما تخمّن بـ [[Start-Sleep 10]]، السكربت بيكمّل في اللحظة اللي الـ stack بقى جاهز فيها.
+
+ولو فشل، [[docker compose ps]] يوريك أنهي خدمة فيها المشكلة، و [[logs --tail 50]] آخر ٥٠ سطر من كل خدمة، فتعرف السبب من غير ما تدوّر.`,
+            when: "أول ما تفتح الجهاز تبدأ شغل على مشروع Docker، أو قبل ما تشغّل تيستات محتاجة الـ stack. و [[--wait]] نفسها مفيدة في أي سكربت ديبلوي أو CI.",
+            mistakes: R`في مشروع حقيقي السكربت الأصلي كان بيستخدم [[docker-compose]] القديم و [[Start-Sleep 10]] بدل [[--wait]]، وبيدوّر على فولدر dist مع إن الـ Dockerfile بيبنيه بنفسه، وكان بيستخدم [[Get-NetTCPConnection]] من غير [[-State Listen]] فيطلع تحذيرات كاذبة. و [[--wait]] من غير [[healthcheck]] في الخدمات بيستنى إنها تبقى running بس، مش إنها جاهزة ترد، فحط healthcheck للـ API وقاعدة البيانات. والإيموجي أو العربي في [[Write-Host]] بيطلع رموز غريبة في PowerShell 5.1 لو ملف الـ ps1 مش محفوظ «UTF-8 with BOM» (عكس ملفات bat اللي لازم تبقى من غير BOM).`
+          },
+          teach: R`## الفكرة
+
+السكربت بيعمل ٣ فحوصات بالترتيب: Docker شغال؟ البورتات اللي الـ stack محتاجها فاضية؟ وبعدين يشغّل الـ stack ويستنى لحد ما يبقى healthy فعلًا. لو أي خطوة فشلت يقف برسالة واضحة.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١ مع Docker Desktop (Compose v5.3.0)، بـ [[docker-compose.yml]] تجربة فيه خدمة واحدة اسمها [[cache]] (صورة [[redis:7-alpine]] على بورت 8000، وليها healthcheck بـ [[redis-cli ping]]). والسكربت اتشغّل بـ [[pwsh -File .\verify-stack.ps1]].
+
+---
+
+## الجزء ١: التجهيز
+
+### [[$ErrorActionPreference = "Stop"]]
+
+أي error من cmdlet (أمر PowerShell زي [[Set-Location]]) يوقف السكربت. لكن خلي بالك: ده **مش** بيأثر على برامج خارجية زي [[docker]]. عشان كده هنفحص [[docker]] بنفسنا تحت.
+
+### [[Set-Location $PSScriptRoot]]
+
+[[$PSScriptRoot]] متغير جاهز فيه **الفولدر اللي ملف السكربت نفسه موجود فيه**، مش الفولدر اللي انت واقف فيه. و [[Set-Location]] (زي [[cd]]) بيدخله. ليه؟ لأن [[docker compose]] بيدوّر على [[docker-compose.yml]] في الفولدر الحالي، فكده السكربت يشتغل صح حتى لو شغلته من أي مكان:
+
+~~~powershell
+pwsh -File D:\shop\verify-stack.ps1     # من أي فولدر، هيشتغل جوه D:\shop
+~~~
+
+---
+
+## الجزء ٢: Docker شغال؟
+
+~~~powershell
+docker info > $null
+if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running" }
+~~~
+
+### [[docker info > $null]]
+
+[[docker info]] بيسأل الـ Docker daemon (البرنامج اللي شغال في الخلفية مع Docker Desktop) عن حالته. لو الـ daemon مش شغال، مفيش حد يرد فيفشل.
+
+و [[> $null]]: [[>]] يعني «ابعت الناتج لـ»، و [[$null]] يعني «ولا حاجة». فالصفحة الطويلة اللي [[docker info]] بيطبعها بتترمي. لكن [[>]] بيرمي الناتج العادي (stdout) بس، فرسالة الـ error (stderr) بتفضل تظهر، وده كويس: بتقولك السبب.
+
+### [[$LASTEXITCODE]]
+
+كل برنامج خارجي لما يخلص بيرجع رقم اسمه **exit code**: [[0]] يعني نجح، وأي رقم تاني يعني فشل. و [[$LASTEXITCODE]] فيه رقم آخر برنامج خارجي اشتغل.
+
+~~~text الناتج و Docker شغال
+code: 0
+~~~
+
+### [[if ($LASTEXITCODE -ne 0) { throw "..." }]]
+
+[[-ne]] يعني not equal (مش بيساوي). فلو الرقم مش صفر، [[throw]] يرمي error برسالتك ويوقف السكربت.
+
+مقدرتش أقفل Docker Desktop على الجهاز ده، فجربت حالة «مفيش daemon» بإني وجّهت docker لعنوان مش موجود ([[$env:DOCKER_HOST = "npipe:////./pipe/ps16_nope"]]):
+
+~~~text الناتج في PowerShell 7.6
+failed to connect to the docker API at npipe:////./pipe/ps16_nope; check if the path is correct and if the daemon is running: open //./pipe/ps16_nope: The system cannot find the file specified.
+Exception: ...\verify-stack.ps1:5
+     | Docker Desktop is not running
+~~~
+
+السطر الأول من docker نفسه (stderr)، والتاني رسالتك. ولما Docker Desktop مقفول بجد الرسالة بتبقى عن [[dockerDesktopLinuxEngine]] بدل [[ps16_nope]]، والسكربت بيتصرف بنفس الطريقة.
+
+---
+
+## الجزء ٣: البورتات
+
+~~~powershell
+foreach ($port in 3000, 8000, 5432) {
+    if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+        Write-Warning "Port $port is already in use"
+    }
 }
 ~~~
 
-> [[-ErrorAction Stop]] لازمة هنا: من غيرها [[Get-Item]] بيطلّع خطأ «غير منهي» (non-terminating) و [[catch]] مش بيمسكه.
+### [[foreach ($port in 3000, 8000, 5432)]]
 
----
+[[3000, 8000, 5432]] لستة أرقام (الفاصلة بتعمل array). واللوب بيحط كل رقم في [[$port]] بالدور. الأرقام دي البورتات المعتادة للـ frontend والـ API و PostgreSQL، غيّرها لبورتات مشروعك.
 
-## ٤. [[FullyQualifiedErrorId]]: النص اللي تبحث بيه
+### [[Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue]]
 
-~~~powershell
-$Error[0].FullyQualifiedErrorId
-~~~
-
-~~~text الناتج
-PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
-~~~
-
-### نفكه
-
-| الجزء | معناه |
+| الحتة | معناها |
 |---|---|
-| [[PathNotFound]] | كود الخطأ نفسه |
-| [[,]] | فاصل |
-| [[Microsoft.PowerShell.Commands.GetItemCommand]] | الكلاس اللي طلّع الخطأ (يعني [[Get-Item]]) |
+| [[Get-NetTCPConnection]] | هات اتصالات TCP على الجهاز |
+| [[-LocalPort $port]] | على البورت ده بس |
+| [[-State Listen]] | اللي فيه برنامج **سامع** ومستني اتصالات، مش اتصالات قديمة |
+| [[-ErrorAction SilentlyContinue]] | لو مفيش ولا واحد، الأمر بيطلع error؛ ده بيسكّته |
 
-**ليه ده أحسن نص للبحث؟** لأنه:
+على الجهاز ده بورت 5432 كان عليه PostgreSQL متسطب:
 
-- ثابت مهما اتغيرت لغة الجهاز (الرسالة بتترجم، الكود لأ).
-- مفيهوش مساراتك الشخصية.
-- بيحدد الأمر والمشكلة بالظبط.
+~~~text Get-NetTCPConnection -LocalPort 5432 -State Listen
+LocalAddress LocalPort  State
+------------ ---------  -----
+::1               5432 Listen
+::                5432 Listen
+~~~
 
-فبدل ما تبحث بـ [[Cannot find path 'C:\Users\you\...' because it does not exist]]، ابحث بـ [[PathNotFound GetItemCommand]].
+### ليه الأمر نفسه جوه [[if]]؟
+
+[[if]] في PowerShell بيعتبر أي حاجة رجعت «صح»، وأي حاجة فاضية «غلط». فلو الأمر رجّع صفوف زي اللي فوق يبقى البورت مشغول، ولو رجّع ولا حاجة يبقى فاضي.
+
+### [[Write-Warning]]
+
+بيطبع رسالة صفرا قدامها [[WARNING:]]. تحذير بس، مش وقف، لأن ساعات البورت مشغول بالـ stack نفسه من تشغيلة قبل كده.
+
+~~~text الناتج
+WARNING: Port 5432 is already in use
+~~~
 
 ---
 
-## ٥. [[CategoryInfo]]: التصنيف
+## الجزء ٤: شغّل واستنى
 
-~~~powershell
-$Error[0].CategoryInfo.Category
-~~~
+### [[docker compose up -d --build --wait --wait-timeout 120]]
+
+| الحتة | معناها |
+|---|---|
+| [[docker compose up]] | شغّل كل الخدمات اللي في [[docker-compose.yml]] |
+| [[-d]] | detached: في الخلفية، والترمنال يرجعلك |
+| [[--build]] | ابني الصور من الـ Dockerfile الأول لو فيه تعديل |
+| [[--wait]] | متخلصش غير لما كل خدمة تبقى running، واللي ليها healthcheck تبقى healthy |
+| [[--wait-timeout 120]] | بحد أقصى ١٢٠ ثانية |
+
+الـ **healthcheck** أمر بتكتبه في [[docker-compose.yml]] وDocker بيشغّله جوه الـ container كل شوية: لو نجح الخدمة [[healthy]]، ولو فشل كذا مرة ورا بعض تبقى [[unhealthy]]. ده الناتج على الـ stack التجربة:
 
 ~~~text الناتج
-ObjectNotFound
+ Container ps16ok-cache-1 Started
+ Container ps16ok-cache-1 Waiting
+ Container ps16ok-cache-1 Healthy
 ~~~
 
-| التصنيف | معناه | تعمل إيه |
+السطر ده خلص بعد حوالي ٤ ثواني، أول ما الـ healthcheck نجح. ده الفرق عن [[Start-Sleep 10]]: مش بتستنى وقت ثابت بالتخمين.
+
+### لو فشل
+
+~~~powershell
+if ($LASTEXITCODE -ne 0) {
+    docker compose ps
+    docker compose logs --tail 50
+    throw "Stack did not become healthy"
+}
+~~~
+
+- [[docker compose ps]]: جدول بكل خدمة وحالتها.
+- [[docker compose logs --tail 50]]: آخر ٥٠ سطر من لوج كل خدمة.
+- [[throw]]: وقّف.
+
+جربته بـ stack تاني الـ healthcheck بتاعه [[false]] (بيفشل دايمًا):
+
+~~~text الناتج (مختصر)
+container ps16bad-cache-1 is unhealthy
+NAME              IMAGE            ...   STATUS                     PORTS
+ps16bad-cache-1   redis:7-alpine   ...   Up 5 seconds (unhealthy)   0.0.0.0:8001->6379/tcp
+cache-1  | 1:M 06 Oct 2026 07:06:32.456 * Ready to accept connections tcp
+Exception: ...\verify-stack.ps1:17
+     | Stack did not become healthy
+~~~
+
+لاحظ إنه وقف بعد ٦ ثواني مش ١٢٠: أول ما الخدمة بقت unhealthy، compose رجّع exit code مش صفر على طول.
+
+---
+
+## الجزء ٥: الآخر
+
+[[docker compose ps]] تاني عشان تشوف الحالة النهائية، و [[Write-Host ... -ForegroundColor Green]] رسالة بالأخضر:
+
+~~~text الناتج
+NAME             IMAGE            ...   STATUS                   PORTS
+ps16ok-cache-1   redis:7-alpine   ...   Up 3 seconds (healthy)   0.0.0.0:8000->6379/tcp, [::]:8000->6379/tcp
+Ready: http://localhost:8000
+~~~
+
+ولو شغلته والـ stack شغال أصلًا (جربتها في 5.1): هيحذّرك إن 8000 مشغول (ده الـ stack نفسه)، و compose يقول [[Running]] بدل [[Started]]، ويوصل لـ Ready عادي.
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
 |---|---|---|
-| [[ObjectNotFound]] | مش لاقي الحاجة | صلّح الاسم/المسار |
-| [[PermissionDenied]] | ممنوع | أدمن أو صلاحيات |
-| [[InvalidArgument]] | قيمة غلط | راجع الـ Syntax |
-| [[InvalidOperation]] | العملية مش منطقية دلوقتي | الحالة غلط (خدمة واقفة مثلًا) |
-| [[ResourceUnavailable]] | مش متاح | الشبكة أو الملف مقفول |
-| [[SecurityError]] | منع أمني | ExecutionPolicy مثلًا |
+| ١ | [[Set-Location $PSScriptRoot]] | اشتغل جنب [[docker-compose.yml]] من أي مكان |
+| ٢ | [[docker info > $null]] + [[$LASTEXITCODE]] | Docker شغال؟ برنامج خارجي، فافحص الـ exit code بنفسك |
+| ٣ | [[Get-NetTCPConnection -State Listen]] | حذّر لو بورت مشغول |
+| ٤ | [[up -d --build --wait]] | شغّل واستنى healthy بدل Start-Sleep |
+| ٥ | [[ps]] + [[logs --tail 50]] + [[throw]] | لو فشل: مين وليه |
+| ٦ | [[Ready]] | جاهز فعلًا |
+
+افتكر: [[$ErrorActionPreference = "Stop"]] مش بيوقف على فشل [[docker]] أو أي برنامج خارجي، والفحص على [[$LASTEXITCODE]] هو اللي بيعمل كده. و [[--wait]] قوته من الـ healthcheck، من غيره بيستنى running بس.`,
+          lines: [
+            R`بيخلي أي error من cmdlet (زي [[Set-Location]] لو الفولدر مش موجود) يوقف السكربت. بس خلي بالك: ده مش بيأثر على البرامج الخارجية زي [[docker]]؛ فشلها مش بيرمي error، وعشان كده بنفحص [[$LASTEXITCODE]] بإيدينا تحت.`,
+            R`[[$PSScriptRoot]] فيه فولدر ملف السكربت نفسه، فبننقل له عشان [[docker compose]] يلاقي [[docker-compose.yml]] اللي جنبه مهما كنت واقف فين وانت بتشغّله. لو نسخت السطر ده في الترمنال مباشرة (مش من ملف .ps1) [[$PSScriptRoot]] بيبقى فاضي.`,
+            R`[[docker info]] بيكلّم الـ Docker daemon، ولو Docker Desktop مقفول بيفشل. [[> $null]] بترمي الكلام الطويل اللي بيطبعه لأننا محتاجين النتيجة بس مش التفاصيل؛ رسالة الخطأ نفسها بتطلع على stderr فممكن تفضل ظاهرة.`,
+            R`كل برنامج خارجي لما يخلص بيسيب رقم في [[$LASTEXITCODE]]: صفر يعني نجح وأي رقم تاني يعني فشل. لو مش صفر، [[throw]] بيوقف السكربت برسالة مفهومة بدل ما الخطوات اللي بعده تفشل بأخطاء غريبة عن connection.`,
+            R`[[foreach]] بيلف على array من 3 أرقام مكتوبة بفواصل، وفي كل لفة [[$port]] بيبقى رقم منهم: البورتات اللي الـ stack هيحتاجها (الفرونت والـ API وPostgres).`,
+            R`[[Get-NetTCPConnection]] (موجود في ويندوز بس) بيدوّر على برنامج فاتح البورت ده ومستني اتصالات ([[-State Listen]]). لو ملقاش حاجة بيرمي error «No matching MSFT_NetTCPConnection objects»، فـ [[-ErrorAction SilentlyContinue]] بتسكّته ويرجّع ولا حاجة، والـ [[if]] بتعتبر «ولا حاجة» [[False]] و«لقيت اتصال» [[True]].`,
+            R`[[Write-Warning]] بيطبع بالأصفر وبيكمّل، مش بيوقف. ده تحذير بدري: لو بورت محجوز، [[docker compose up]] هيفشل بعدين برسالة زي «port is already allocated»، فإنت عارف السبب قبلها.`,
+            R`قفلة الـ [[if]].`,
+            R`قفلة الـ [[foreach]].`,
+            R`[[--build]] يبني الـ images من جديد عشان تعديلاتك تدخل، [[-d]] يشغّل في الخلفية ويرجّعلك الترمنال، و [[--wait]] يستنى لحد ما كل الخدمات تبقى running أو healthy (لو ليها healthcheck)، و [[--wait-timeout 120]] يحط حد أقصى 120 ثانية بدل ما يستنى للأبد.`,
+            R`تاني فحص لـ [[$LASTEXITCODE]]، المرة دي لـ [[docker compose up]]: لو خدمة وقعت أو الـ healthcheck مخلصش في الوقت، الرقم مش صفر وندخل نجمع معلومات قبل ما نوقف.`,
+            R`[[docker compose ps]] بيعرض كل container وحالته ([[running]] أو [[exited]] أو [[unhealthy]])، فتعرف مين بالظبط اللي وقع.`,
+            R`[[--tail 50]] بيجيب آخر 50 سطر بس من لوج كل خدمة، لأن الـ error الحقيقي عادة في الآخر، ومن غيره هيطبع اللوج كله من الأول ويغرّق الشاشة.`,
+            R`[[throw]] بيوقف السكربت بـ error، فأي حاجة بتنادي السكربت ده (CI أو سكربت تاني) تعرف إنه فشل، بدل ما يكمّل ويطبع «Ready» بالغلط.`,
+            R`قفلة الـ [[if]] بتاع الفشل.`,
+            R`لو وصلنا هنا يبقى كل حاجة نجحت؛ بنعرض جدول الخدمات مرة أخيرة كتأكيد إن كله [[running]] والبورتات اللي اتربطت.`,
+            R`رسالة النهاية بالأخضر فيها اللينك اللي تفتحه في المتصفح. هي مجرد طباعة على الشاشة ([[Write-Host]])، مش فحص إن الـ API بيرد فعلًا؛ ده دور الـ healthcheck و [[--wait]].`
+          ],
+          sol: R`و Docker Desktop مقفول: [[docker info]] بيطبع error زي [[failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; ... The system cannot find the file specified.]] (النسخ الأقدم من docker بتبدأها بـ [[error during connect]])، وبعدها السكربت يرمي [[Docker Desktop is not running]] بالأحمر ويقف، من غير ما يحاول يعمل build.
+
+وهو شغال: لو فيه بورت مستخدم هتشوف [[WARNING: Port 5432 is already in use]]. وبعدين الـ build، وسطور زي [[Container app-db-1 Healthy]]، وفي الآخر جدول [[docker compose ps]] و [[Ready: http://localhost:8000]] بالأخضر. لو خدمة مفيهاش healthcheck، [[--wait]] بيستنى إنها تبقى running بس. ولو خدمة وقعت أو فضلت unhealthy 120 ثانية، هتشوف حالة الخدمات وآخر 50 سطر لوج وبعدين [[Stack did not become healthy]].
+
+جربته في PowerShell 7.6 و 5.1 مع Docker Desktop و Compose v5.3.0، بـ stack فيه خدمة redis ليها healthcheck: طبع [[WARNING: Port 5432 is already in use]] (كان فيه PostgreSQL على الجهاز)، وبعدين [[Container ps16ok-cache-1 Healthy]] بعد حوالي ٤ ثواني، والجدول، و [[Ready: http://localhost:8000]]. وبـ healthcheck بيفشل دايمًا: [[container ps16bad-cache-1 is unhealthy]] بعد ٦ ثواني، والجدول فيه [[(unhealthy)]]، واللوجات، و [[Stack did not become healthy]]، و exit code [[1]]. حالة «Docker مقفول» جربتها بإني وجّهت [[DOCKER_HOST]] لـ pipe مش موجود (مقفلتش Docker Desktop نفسه)، فطلع [[failed to connect to the docker API at npipe:...]] وبعدها [[Docker Desktop is not running]].`
+        },
+        {
+          cmd: "rename-photos.ps1",
+          title: "غيّر أسامي صور كتير بترقيم وبالترتيب",
+          desc: R`سكربت بياخد كل الصور في فولدر، ويرتبهم بتاريخ آخر تعديل، ويسميهم [[trip_001.jpg]] و [[trip_002.jpg]] وهكذا. بيجمع دروس كتير: [[[CmdletBinding(SupportsShouldProcess)]]] عشان [[-WhatIf]] يشتغل، و [[param()]] للفولدر والبادئة، و [[-in]] لفلترة الامتدادات (من غير ما يفرّق بين JPG و jpg)، و [[-f]] لبناء الاسم.
+
+الاسم الجديد بيتبني بـ [["{0}_{1:D3}{2}" -f $Prefix, $i, $p.Extension.ToLower()]]: [[{0}]] البادئة، و [[{1:D3}]] الرقم ٣ خانات بأصفار (001)، و [[{2}]] الامتداد بحروف صغيرة. والـ [[if ($p.Name -ne $newName)]] بيعدّي الملف لو اسمه صح أصلًا، عشان لو شغلته مرتين ميطلعش error. و [[$i++]] يزوّد العدّاد بعد كل ملف.
+
+الاستخدام الآمن: [[.\rename-photos.ps1 -Path D:\Photos\Dahab -Prefix dahab -WhatIf]] الأول، تقرا الأسامي اللي هتطلع، وبعدين من غير [[-WhatIf]]. الترتيب بـ LastWriteTime مش تاريخ التصوير الحقيقي (ده جوه بيانات الصورة EXIF)، بس غالبًا قريب منه للصور اللي اتنقلت من الموبايل.`,
+          example: R`[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string]$Path = ".",
+    [string]$Prefix = "trip"
+)
+
+$photos = Get-ChildItem $Path -File |
+    Where-Object Extension -in ".jpg", ".jpeg", ".png" |
+    Sort-Object LastWriteTime
+
+$i = 1
+foreach ($p in $photos) {
+    $newName = "{0}_{1:D3}{2}" -f $Prefix, $i, $p.Extension.ToLower()
+    if ($p.Name -ne $newName) {
+        Rename-Item -LiteralPath $p.FullName -NewName $newName
+    }
+    $i++
+}
+Write-Host "Renamed $($photos.Count) files"`,
+          try: R`اعمل فولدر فيه ٣ صور (أو ملفات فاضية بامتداد .jpg و .JPG و .png) وملف txt، وشغّله بـ [[-WhatIf]] وبعدين من غيرها. وبعدين شغّله تاني بـ [[-Prefix beach]].`,
+          practice: [
+            { lvl: 'سريع', t: R`شغّله بـ [[-WhatIf]] على فولدر فيه ٣ صور وملف [[notes.txt]].`, done: R`بيطلع ٣ سطور [[What if: Performing the operation "Rename File"]] بالظبط (الـ txt مش منهم)، و [[Get-ChildItem -Name]] بعدها بيطبع نفس الأسامي القديمة.` },
+            { lvl: 'تطبيق', t: R`ضيف parameter [[-Start]] (افتراضي ١) عشان تكمّل ترقيم ألبوم قديم وقف عند ٤٠.`, done: R`[[-Start 41]] على ٣ صور بيسمّيهم [[trip_041]] و [[trip_042]] و [[trip_043]] بترتيب التاريخ، ومن غير [[-Start]] الترقيم بيبدأ من [[001]] زي الأول.` },
+            { lvl: 'تحدي', t: R`شغّله على فولدر اتسمّى قبل كده، وضيف صورة جديدة تاريخها أقدم من الكل. السكربت هيحاول يسمّيها [[trip_001]] والاسم ده موجود. صلّحه: سمّي الكل أسامي مؤقتة الأول (مثلًا [[~tmp_001]]) وبعدين الأسامي النهائية.`, done: R`قبل التصليح بيطلع [[Cannot create a file when that file already exists]]. بعده نفس الفولدر بيتسمّى من غير ولا error، والصورة الجديدة بقت [[trip_001]] والباقي اتزحزحوا رقم، وعدد الملفات زي ما هو، ومفيش ملف اسمه بيبدأ بـ [[~tmp]] فاضل.` },
+          ],
+          flag: "script",
+          deep: {
+            why: R`فولدر فيه ٢٠٠ صورة اسمها [[IMG_20260901_101500.jpg]] و [[WhatsApp Image 2026-09-02 at 10.00.jpeg]]، وعايزها مترقمة بالترتيب عشان ألبوم أو عرض أو ترفعها. بالإيد ده ساعة، وبالسكربت ثانية، ومع [[-WhatIf]] تشوف النتيجة قبل ما تلمس حاجة.`,
+            how: R`الـ pipeline الأولاني بيجمع اللستة كلها في [[$photos]] قبل ما أي rename يحصل. ده مهم: لو كنت بتعمل rename وانت لسه بتلف على [[Get-ChildItem]] مباشرة، ممكن الملف اللي اتغيّر اسمه يتشاف تاني.
+
+[[-in]] على [[Extension]] مش بيفرّق كابيتال وسمول، فـ [[.JPG]] بيعدّي. و [[.ToLower()]] في الاسم الجديد بتوحّد الامتدادات.
+
+[[{1:D3}]]: الـ D يعني رقم صحيح، و 3 أقل عدد خانات. لو عندك أكتر من ٩٩٩ صورة خليها D4. الترقيم بالأصفار بيخلي الترتيب الأبجدي (حرف حرف، زي [[Sort-Object]] ومواقع الرفع) هو نفس ترتيب الأرقام.
+
+الـ WhatIf: السكربت مفيهوش [[ShouldProcess]] بإيده، بس [[SupportsShouldProcess]] بيخلي [[-WhatIf]] يوصل لـ [[Rename-Item]] لوحده، فبيطبع «What if: Performing the operation "Rename File"...» لكل ملف.
+
+[[-LiteralPath]] بدل [[-Path]]: في [[-Path]] الأقواس المربعة معناها wildcard، فصورة اسمها [[[1] beach.jpg]] في 5.1 طلّعت [[Cannot rename because item at '...' does not exist.]] وفضلت باسمها. بـ [[-LiteralPath]] الاسم بيتاخد حرف حرف، واشتغلت في 7 و 5.1.
+
+لو عايز الترتيب بتاريخ التصوير الحقيقي: [[System.Drawing]] أو أداة زي exiftool بتقرا EXIF، وده أعقد من الدرس ده.`,
+            when: "صور رحلة، سكرينشوتات لمشروع، فواتير PDF عايزها مترقمة، أي فولدر أسامي ملفاته عشوائية.",
+            mistakes: R`تشغّله من غير [[-WhatIf]] على الفولدر الغلط. أو تزوّد صور بين تشغيلتين وتشغّله بنفس البادئة: جربتها بصورة جديدة أقدم من الباقي، فطلع [[Cannot create a file when that file already exists.]] مرتين، والصورة الجديدة فضلت باسمها، و beach_002 اختفى والباقي اتزحزح رقم. الحل تشغّله ببادئة جديدة. أو تنسى [[-File]] فيحاول يغيّر أسامي فولدرات.`
+          },
+          teach: R`## الفكرة
+
+السكربت بيعمل ٣ حاجات: يجمع الصور في لستة، يرتبها من الأقدم للأحدث، ويلف عليها يدّي كل واحدة اسم مترقم. هنمشي عليه بالترتيب.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١، في فولدر اسمه [[my photos]] فيه ٤ ملفات (الناتج في الاتنين واحد):
+
+~~~text الملفات قبل السكربت
+Name             Extension LastWriteTime
+----             --------- -------------
+holiday pic.jpeg .jpeg     10/5/2026 10:08:07 AM
+IMG 001.JPG      .JPG      10/3/2026 10:08:07 AM
+IMG 002.jpg      .jpg      9/26/2026 10:08:07 AM
+notes.txt        .txt      10/6/2026 10:08:07 AM
+~~~
 
 ---
 
-## ٦. [[InvocationInfo]]: وقع فين بالظبط
+## الجزء ١: الرأس
+
+### [[[CmdletBinding(SupportsShouldProcess)]]]
+
+السطر ده فوق [[param]] بيحوّل السكربت لـ **advanced script**، يعني بيتصرف زي cmdlet حقيقي. و [[SupportsShouldProcess]] معناها «السكربت ده بيغيّر حاجات، فادّيله [[-WhatIf]] و [[-Confirm]]». أول ما تشغّله بـ [[-WhatIf]]، أي أمر جواه بيغيّر حاجة (زي [[Rename-Item]]) بيوصله الـ WhatIf لوحده، فبيطبع اللي **كان هيعمله** بدل ما يعمله.
+
+### [[param( ... )]]
 
 ~~~powershell
-$Error[0].InvocationInfo.Line.Trim()
-$Error[0].InvocationInfo.ScriptLineNumber
+param(
+    [string]$Path = ".",
+    [string]$Prefix = "trip"
+)
+~~~
+
+parameterين نص: [[$Path]] الفولدر (و [[.]] يعني الفولدر الحالي)، و [[$Prefix]] أول الاسم الجديد.
+
+---
+
+## الجزء ٢: اللستة
+
+~~~powershell
+$photos = Get-ChildItem $Path -File |
+    Where-Object Extension -in ".jpg", ".jpeg", ".png" |
+    Sort-Object LastWriteTime
+~~~
+
+ده pipeline واحد مكسور على ٣ سطور (الـ [[|]] في آخر السطر معناه «لسه مكمّل»). نمشي عليه حلقة حلقة:
+
+### ١. [[Get-ChildItem $Path -File]]
+
+هات اللي في الفولدر، و [[-File]] يعني ملفات بس من غير فولدرات. هنا رجّع الأربعة.
+
+### ٢. [[Where-Object Extension -in ".jpg", ".jpeg", ".png"]]
+
+كل ملف ليه خانة [[Extension]] فيها الامتداد بالنقطة ([[.JPG]]). و [[-in]] بيسأل: القيمة دي موجودة في اللستة دي؟ والمقارنة في PowerShell مش بتفرّق بين كابيتال وسمول:
+
+~~~powershell
+".JPG" -in ".jpg", ".jpeg", ".png"
 ~~~
 
 ~~~text الناتج
-try { Get-Item "C:\nope\missing.txt" -ErrorAction Stop } catch { }
-2
+True
 ~~~
 
-- [[.Line]] السطر اللي وقع فيه الخطأ **بنصه**.
-- [[.Trim()]] بيشيل المسافات من حواليه.
-- [[.ScriptLineNumber]] رقم السطر.
-- وفيه كمان [[.ScriptName]] (اسم الملف) و [[.OffsetInLine]] (مكان الحرف).
+فـ [[IMG 001.JPG]] عدّى، و [[notes.txt]] اتشال.
 
-ودي أهم حتة لما السكربت يبقى ٢٠٠ سطر.
+### ٣. [[Sort-Object LastWriteTime]]
+
+رتّب بتاريخ آخر تعديل، من الأقدم للأحدث. فالترتيب بقى: [[IMG 002.jpg]] (9/26) ثم [[IMG 001.JPG]] (10/3) ثم [[holiday pic.jpeg]] (10/5).
+
+### وليه نحطهم في [[$photos]] الأول؟
+
+عشان اللستة تتجمع **كلها** قبل أي تغيير اسم. لو بتغيّر الأسامي وانت لسه بتقرا الفولدر، ممكن ملف اتغيّر اسمه يتقري تاني كأنه جديد.
 
 ---
 
-## ٧. [[Get-Error]]: كل ده مرة واحدة
+## الجزء ٣: اللوب
+
+### [[$i = 1]]
+
+عدّاد بيبدأ من ١. هو اللي هيبقى رقم الصورة.
+
+### [[foreach ($p in $photos) {]]
+
+لكل صورة في اللستة، حطها في [[$p]]. و [[$p]] مش اسم بس، ده object فيه [[Name]] و [[FullName]] (المسار الكامل) و [[Extension]] وغيرهم.
+
+### [[$newName = "{0}_{1:D3}{2}" -f $Prefix, $i, $p.Extension.ToLower()]]
+
+[[-f]] اسمه format operator: على شماله قالب، وعلى يمينه القيم، وكل [[{رقم}]] في القالب بيتبدّل بالقيمة اللي في المكان ده (العد من صفر):
+
+| في القالب | بيتبدّل بـ | في أول لفة |
+|---|---|---|
+| [[{0}]] | [[$Prefix]] | [[trip]] |
+| [[_]] | نفسه | [[_]] |
+| [[{1:D3}]] | [[$i]] بـ ٣ خانات على الأقل | [[001]] |
+| [[{2}]] | الامتداد بحروف صغيرة | [[.jpg]] |
+
+و [[:D3]]: الـ [[D]] من Decimal (رقم صحيح)، و [[3]] أقل عدد خانات، فبيكمّل بأصفار على الشمال. و [[.ToLower()]] بتحوّل النص لحروف صغيرة، فـ [[.JPG]] تبقى [[.jpg]]. جرّبهم لوحدهم:
 
 ~~~powershell
-Get-Error
+"{0}_{1:D3}{2}" -f "trip", 7, ".JPG".ToLower()
 ~~~
 
-بيطبع آخر خطأ بكل حقوله منسّقة (موجود من PowerShell 7). الشكل تقريبًا:
+~~~text الناتج
+trip_007.jpg
+~~~
 
-~~~text
-Exception             :
-    Type    : System.Management.Automation.ItemNotFoundException
-    Message : Cannot find path 'C:\nope\missing.txt' because it does not exist.
-    HResult : -2146233087
-CategoryInfo          : ObjectNotFound: (C:\nope\missing.txt:String) [Get-Item], ItemNotFoundException
-FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
-InvocationInfo        :
-    MyCommand        : Get-Item
-    ScriptLineNumber : 2
+ليه الأصفار؟ لأن أدوات كتير بترتب الأسامي حرف حرف، فمن غيرها [[trip_10]] بتيجي قبل [[trip_2]]. جربت [[Sort-Object]] على [[trip_2.jpg]] و [[trip_10.jpg]] و [[trip_1.jpg]] فطلّع [[trip_1.jpg]] ثم [[trip_10.jpg]] ثم [[trip_2.jpg]]. (Explorer نفسه بيرتب الأرقام صح، بس مواقع الرفع وأدوات تانية لأ.)
+
+### [[if ($p.Name -ne $newName) { ... }]]
+
+[[-ne]] يعني «مش بيساوي». لو اسم الملف هو نفسه الاسم الجديد، عدّيه. ده بيخلي التشغيلة التانية متطلعش error.
+
+### [[Rename-Item -LiteralPath $p.FullName -NewName $newName]]
+
+غيّر الاسم. [[-NewName]] الاسم بس (من غير فولدر). و [[-LiteralPath]] بدل [[-Path]] عشان الاسم يتاخد حرف حرف: في [[-Path]] الأقواس المربعة [[[ ]]] ليها معنى wildcard، فصورة اسمها [[[1] beach.jpg]] كانت هتفشل.
+
+### [[$i++]]
+
+زوّد [[$i]] واحد. لاحظ إنه **بره** الـ [[if]]: حتى الملف اللي اتعدّى بياخد رقمه، فالترقيم ميتلخبطش.
+
+---
+
+## الجزء ٤: [[Write-Host "Renamed $($photos.Count) files"]]
+
+[[$photos.Count]] عدد العناصر في اللستة. و [[$( )]] جوه النص لازمة عشان [[.Count]] تتحسب؛ من غيرها PowerShell هيحط [[$photos]] بس ويكتب [[.Count]] كلام عادي.
+
+---
+
+## التشغيل
+
+### بـ [[-WhatIf]] الأول
+
+~~~powershell
+.\rename-photos.ps1 -Path ".\my photos" -WhatIf
+~~~
+
+~~~text الناتج (المسارات مختصرة)
+What if: Performing the operation "Rename File" on target "Item: ...\my photos\IMG 002.jpg Destination: ...\my photos\trip_001.jpg".
+What if: Performing the operation "Rename File" on target "Item: ...\my photos\IMG 001.JPG Destination: ...\my photos\trip_002.jpg".
+What if: Performing the operation "Rename File" on target "Item: ...\my photos\holiday pic.jpeg Destination: ...\my photos\trip_003.jpeg".
+Renamed 3 files
+~~~
+
+ولا ملف اتغيّر. و «Renamed 3 files» بتطلع برضه، لأنها عدد اللستة مش عدد اللي اتعمل فعلًا.
+
+### من غير [[-WhatIf]]
+
+~~~text Get-ChildItem ".\my photos" -Name
+notes.txt
+trip_001.jpg
+trip_002.jpg
+trip_003.jpeg
+~~~
+
+[[.JPG]] بقت [[.jpg]]، و [[notes.txt]] متلمسش. والتشغيلة التالتة بنفس البادئة طبعت [[Renamed 3 files]] من غير error (الـ [[if]] عدّاهم كلهم). وبـ [[-Prefix beach]] بقوا [[beach_001.jpg]] و [[beach_002.jpg]] و [[beach_003.jpeg]].
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[[CmdletBinding(SupportsShouldProcess)]]] | [[-WhatIf]] يوصل لـ Rename-Item |
+| ٢ | [[Get-ChildItem -File]] | ملفات بس |
+| ٣ | [[Where-Object Extension -in ...]] | صور بس، JPG زي jpg |
+| ٤ | [[Sort-Object LastWriteTime]] | الأقدم ياخد 001 |
+| ٥ | [[-f]] و [[{1:D3}]] | الاسم بأصفار عشان الترتيب |
+| ٦ | [[if ($p.Name -ne $newName)]] | التشغيلة التانية متكسرش |
+| ٧ | [[-LiteralPath]] | أسامي فيها [[[ ]]] |
+| ٨ | [[$i++]] | الرقم الجاي |
+
+افتكر: [[-WhatIf]] الأول دايمًا، والترتيب بتاريخ آخر تعديل مش تاريخ التصوير.`,
+          lines: [
+            R`بيحوّل السكربت لـ advanced script. [[SupportsShouldProcess]] بيدّيه [[-WhatIf]] و [[-Confirm]] مجانًا، ولما تشغّله بـ [[-WhatIf]] القيمة دي بتوصل لوحدها لكل cmdlet جواه بيغيّر حاجة زي [[Rename-Item]]، فيطبع «What if: Renaming...» من غير ما يغيّر ولا اسم. لازم يبقى فوق [[param(]] مباشرة.`,
+            R`بداية الـ parameters: القيم اللي اللي بيشغّل السكربت يقدر يغيّرها من برّه بـ [[-Path]] و [[-Prefix]].`,
+            R`[[Path]]: الفولدر اللي فيه الصور، نوعه [[string]]. الافتراضي [[.]] يعني الفولدر اللي انت واقف فيه في الترمنال، فلو نسيت [[-Path]] هيغيّر أسامي الصور في المكان اللي انت فيه، وعشان كده جرّب بـ [[-WhatIf]] الأول.`,
+            R`[[Prefix]]: الكلمة اللي هتبدأ بيها كل الأسامي الجديدة، والافتراضي [[trip]]، فتطلع [[trip_001.jpg]] و [[trip_002.jpg]]. تقدر تشغّله بـ [[-Prefix wedding]] مثلًا.`,
+            R`قفلة [[param(]].`,
+            R`[[Get-ChildItem $Path -File]] بيجيب الملفات بس من غير الفولدرات (من غير [[-File]] فولدر اسمه [[x.jpg]] كان ممكن يدخل). والناتج objects من نوع FileInfo، مش أسامي نصية، وبتعدّي في الـ pipe ([[|]] آخر السطر بيكمّل الأمر على السطر اللي بعده).`,
+            R`[[Where-Object Extension -in ...]] بيسيب الـ object اللي خاصية [[Extension]] بتاعته واحدة من القايمة دي. و [[-in]] مش بيفرّق بين الكابيتال والسمول، فـ [[.JPG]] بتعدّي زي [[.jpg]].`,
+            R`[[Sort-Object LastWriteTime]] بيرتّب من الأقدم للأحدث حسب آخر تعديل على الملف (الترتيب التصاعدي هو الافتراضي). خلي بالك: ده وقت تعديل الملف، مش وقت التصوير المكتوب جوه الصورة (EXIF)، فلو نسخت الصور من مكان لمكان الترتيب ممكن يتلخبط. والنتيجة كلها بتتحفظ في [[$photos]].`,
+            R`العدّاد اللي هيبقى رقم الصورة في الاسم، بيبدأ من 1 عشان أول صورة تبقى [[001]] مش [[000]].`,
+            R`بيلف على الصور بالترتيب اللي اترتّبت بيه، وفي كل لفة [[$p]] بيبقى object صورة واحدة فيه [[Name]] و [[FullName]] و [[Extension]].`,
+            R`[[-f]] بتملا الخانات: [[{0}]] بالبادئة، و [[{1:D3}]] بالعدّاد كرقم 3 خانات بأصفار على الشمال (7 تبقى [[007]]) عشان الترتيب الأبجدي يفضل صح بعد 9، و [[{2}]] بالامتداد بعد [[ToLower()]] فـ [[.JPG]] تبقى [[.jpg]].`,
+            R`لو الصورة اسمها أصلًا هو الاسم الجديد (شغّلت السكربت مرتين) بنسيبها، لأن [[Rename-Item]] لنفس الاسم مالوش لازمة. و [[-ne]] هنا مش بتفرّق كابيتال وسمول.`,
+            R`بيغيّر الاسم. [[-LiteralPath]] بياخد المسار زي ما هو، لأن [[-Path]] العادي بيعتبر الأقواس المربعة في الاسم wildcard فصورة اسمها [[img[1].jpg]] مش هتتلاقي. لو فيه ملف تاني اسمه الاسم الجديد بالفعل، بيفشل بـ «Cannot create a file when that file already exists» والسكربت بيكمّل للي بعدها.`,
+            R`قفلة الـ [[if]].`,
+            R`[[++]] بيزوّد العدّاد واحد. هو برّه الـ [[if]] عمدًا: حتى الصورة اللي اسمها متغيّرش أخدت رقمها، فاللي بعدها تاخد الرقم اللي بعده.`,
+            R`قفلة الـ [[foreach]].`,
+            R`[[$( )]] جوه النص بيحسب الكود اللي جواه، فـ [[$($photos.Count)]] بتتبدّل بعدد الصور. من غير [[$( )]] كان هيطبع [[$photos]] وبعدها كلمة [[.Count]]. والعدد هنا عدد الصور اللي لقاها، حتى اللي اسمها مكانش محتاج يتغيّر.`
+          ],
+          sol: R`جربته على PowerShell 7.6 و 5.1 في فولدر اسمه [[my photos]] فيه ٣ ملفات [[IMG 001.JPG]] و [[IMG 002.jpg]] و [[holiday pic.jpeg]] بتواريخ مختلفة و [[notes.txt]]. مع [[-WhatIf]] طبع ٣ سطور زي [[What if: Performing the operation "Rename File" on target "Item: ...\IMG 002.jpg Destination: ...\trip_001.jpg".]] بالترتيب من الأقدم، و [[Renamed 3 files]] (العدد حتى مع WhatIf، لأنه عدد اللستة). من غير WhatIf بقوا [[trip_001.jpg]] و [[trip_002.jpg]] و [[trip_003.jpeg]]، و notes.txt متلمسش. لاحظ إن [[.JPG]] بقت [[.jpg]].
+
+بـ [[-Prefix beach]] بقوا beach_001 لـ beach_003. ولو شغلت بنفس البادئة مرة تانية ومفيش جديد، الـ if بيعدّي كل الملفات من غير أي error.`
+        },
+        {
+          cmd: "organize-downloads.ps1",
+          title: "نظّم فولدر Downloads حسب نوع الملف",
+          desc: R`سكربت بيلف على كل الملفات في Downloads (مش الفولدرات)، ويحط كل ملف في فولدر حسب امتداده: Images و Documents و Archives و Installers، وأي حاجة تانية في Other. الـ [[$groups]] hashtable: المفتاح اسم الفولدر، والقيمة array امتدادات (درس array و hashtable)، فتزوّد نوع جديد بسطر.
+
+لكل ملف: [[foreach ($name in $groups.Keys)]] بيدوّر على المجموعة اللي امتداده فيها بـ [[-in]]، و [[break]] أول ما يلاقي. وبعدين يعمل فولدر المجموعة لو مش موجود. ولو فيه ملف بنفس الاسم في الفولدر ده، اللوب [[while (Test-Path $dest)]] بيزوّد [[ (1)]] و [[ (2)]] على الاسم زي ما ويندوز بيعمل، بدل ما يكتب فوق الملف القديم أو يطلع error. و [[BaseName]] الاسم من غير الامتداد.
+
+الافتراضي [[(Join-Path $HOME "Downloads")]]، فتشغّله من غير arguments، أو [[-Path]] لأي فولدر تاني. وزي كل سكربت بيحرّك ملفات: [[-WhatIf]] الأول.`,
+          example: R`[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string]$Path = (Join-Path $HOME "Downloads")
+)
+
+$groups = @{
+    Images     = ".jpg", ".jpeg", ".png", ".gif", ".webp"
+    Documents  = ".pdf", ".docx", ".xlsx", ".pptx", ".txt"
+    Archives   = ".zip", ".rar", ".7z"
+    Installers = ".exe", ".msi"
+}
+
+foreach ($file in Get-ChildItem $Path -File) {
+    $folder = "Other"
+    foreach ($name in $groups.Keys) {
+        if ($file.Extension -in $groups[$name]) { $folder = $name; break }
+    }
+    $destDir = Join-Path $Path $folder
+    if (-not (Test-Path $destDir)) { New-Item -ItemType Directory $destDir | Out-Null }
+
+    $dest = Join-Path $destDir $file.Name
+    $n = 1
+    while (Test-Path -LiteralPath $dest) {
+        $dest = Join-Path $destDir ("{0} ({1}){2}" -f $file.BaseName, $n, $file.Extension)
+        $n++
+    }
+    Move-Item -LiteralPath $file.FullName -Destination $dest
+}`,
+          try: R`اعمل فولدر تجربة فيه a.pdf و b.PNG و c.zip و d.exe و e.xyz و g.jpg، وجواه فولدر Images فيه g.jpg تاني. شغّله بـ [[-Path]] الفولدر ده و [[-WhatIf]]، وبعدين من غيرها، واعرض النتيجة بـ [[Get-ChildItem -Recurse -Name]].`,
+          practice: [
+            { lvl: 'سريع', t: R`شغّله بـ [[-Path]] فولدر تجربة فيه ٥ ملفات بامتدادات مختلفة و [[-WhatIf]].`, done: R`عدد سطور [[Move File]] بيساوي ٥ بالظبط، وفيه سطر [[Create Directory]] لكل فولدر مش موجود، و [[Get-ChildItem -Recurse -Name]] بعدها زي ما كان.` },
+            { lvl: 'تطبيق', t: R`زوّد مجموعة [[Code]] فيها [[.ps1]] و [[.js]] و [[.py]] بسطر واحد في الـ hashtable، وجرّبه على ملف اسمه [[Script.PS1]] بحروف كبيرة.`, done: R`[[Script.PS1]] بيروح فولدر [[Code]] مش [[Other]]، لأن [[-in]] مبيفرّقش بين الحروف الكبيرة والصغيرة، ومن غير ما تلمس ولا سطر تاني في السكربت.` },
+            { lvl: 'تحدي', t: R`خلي السكربت يكتب كل نقلة في [[moves.csv]] (من فين، ولفين، والوقت) بـ [[Export-Csv -Append]]، واكتب [[undo.ps1]] بيقرا الـ CSV بالعكس ويرجّع كل ملف مكانه.`, done: R`خد [[Get-ChildItem -Recurse -File -Name]] قبل التنظيم وبعد الـ undo: [[Compare-Object]] بين اللقطتين مبيطبعش حاجة. والملف اللي اتسمّى [[g (1).jpg]] رجع باسمه الأصلي.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "فولدر Downloads عند أغلب الناس فيه آلاف الملفات من سنين. السكربت ده بيرتبه في ثواني، وتقدر تحطه في Task Scheduler (درس Register-ScheduledTask) يشتغل كل أسبوع.",
+            how: R`ليه hashtable جوه لوب ومش [[switch]]؟ الاتنين ينفعوا. الـ hashtable بيخلي الإعدادات (أنهي امتداد في أنهي فولدر) منفصلة عن المنطق، فتعدّلها من غير ما تلمس اللوب، وممكن بعدين تقراها من ملف JSON.
+
+[[break]] جوه الـ foreach الداخلي بيخرج منه بس، مش من اللوب الخارجي. والـ [[if]] اللي على سطر واحد فيه أمرين مفصولين بـ [[;]].
+
+الفلتر [[-File]] مهم: من غيره الفولدرات اللي السكربت لسه عاملها (Images و Documents) هتتنقل جوه Other في التشغيلة الجاية.
+
+الاسم المكرر: [[Test-Path $dest]] لو الاسم موجود، يجرّب [[name (1).ext]] وبعدين [[(2)]] لحد ما يلاقي اسم فاضي. و [[$file.Extension]] بيرجع الامتداد بالنقطة زي ما هو، فالملف [[b.PNG]] بيفضل PNG.
+
+ليه [[-LiteralPath]]؟ في [[-Path]] الأقواس المربعة wildcard، و Downloads مليانة أسامي زي [[[Book] guide.pdf]]. جربت النسخة اللي من غيرها: الملف ده فضل مكانه من غير أي error في 7 و 5.1، و Test-Path مشافش النسخة اللي في Documents. بـ [[-LiteralPath]] اتنقل وبقى [[[Book] guide (1).pdf]].
+
+مع [[-WhatIf]]: الفولدرات مش بتتعمل فعلًا، فـ Test-Path بيرجع False كل مرة، وهتشوف «Create Directory» مكرر لنفس الفولدر. ده طبيعي في التجربة.
+
+ملفات بتتحمّل دلوقتي ([[.crdownload]] في Chrome و [[.part]] في Firefox) هتروح Other؛ ممكن تستثنيها بـ [[Where-Object Extension -notin ".crdownload", ".part", ".tmp"]].`,
+            when: "Downloads و Desktop وأي فولدر بيتراكم فيه كل حاجة. وكمان كقالب لأي سكربت «وزّع الملفات حسب قاعدة».",
+            mistakes: R`تشغّله على فولدر مشروع بالغلط فيبعتر ملفات الكود (عشان كده [[-WhatIf]]). أو تنسى [[-File]]. أو تستخدم [[Move-Item -Force]] بدل لوب الأسامي فتكتب فوق ملفات بنفس الاسم من غير ما تعرف.`
+          },
+          teach: R`## الفكرة
+
+لكل ملف في الفولدر: اعرف هو من أنهي مجموعة (صور، مستندات...)، اعمل فولدر المجموعة لو مش موجود، ولاقي اسم مش متاخد، وانقله. هنمشي عليه بالترتيب: الإعدادات، وبعدين اللوب الكبير ٤ خطوات.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١ (الناتج واحد)، في فولدر تجربة اسمه [[dl test]] فيه [[a.pdf]] و [[b.PNG]] و [[c.zip]] و [[d.exe]] و [[e.xyz]] و [[g.jpg]]، وجواه فولدر [[Images]] فيه [[g.jpg]] تاني.
+
+---
+
+## الجزء ١: الرأس
+
+### [[[CmdletBinding(SupportsShouldProcess)]]]
+
+بيخلي السكربت ياخد [[-WhatIf]]، وده بيوصل لوحده لـ [[New-Item]] و [[Move-Item]] جواه، فتشوف كل اللي هيحصل من غير ما يحصل.
+
+### [[[string]$Path = (Join-Path $HOME "Downloads")]]
+
+- [[$HOME]] متغير جاهز فيه فولدر اليوزر بتاعك.
+- [[Join-Path]] يلزق عليه [[Downloads]].
+- الأقواس [[( )]] حوالين الأمر لازمة: القيمة الافتراضية لـ parameter لو أمر لازم تبقى بين أقواس عشان تتنفذ.
+
+~~~text Join-Path $HOME "Downloads"
+C:\Users\ali\Downloads
+~~~
+
+---
+
+## الجزء ٢: [[$groups]]، الإعدادات
+
+~~~powershell
+$groups = @{
+    Images     = ".jpg", ".jpeg", ".png", ".gif", ".webp"
+    Documents  = ".pdf", ".docx", ".xlsx", ".pptx", ".txt"
+    Archives   = ".zip", ".rar", ".7z"
+    Installers = ".exe", ".msi"
+}
+~~~
+
+[[@{ }]] اسمها **hashtable**: لستة أزواج «مفتاح = قيمة». المفتاح هنا اسم الفولدر، والقيمة array امتدادات (الفاصلة بتعمل array). والمسافات قبل [[=]] للشكل بس.
+
+حاجتين هنستخدمهم منها:
+
+| الكتابة | بترجع إيه |
+|---|---|
+| [[$groups.Keys]] | كل المفاتيح: أسامي الفولدرات |
+| [[$groups["Images"]]] | القيمة بتاعة المفتاح ده: امتدادات الصور |
+
+جربتهم على hashtable أصغر:
+
+~~~powershell
+$groups = @{ Images = ".jpg", ".png"; Archives = ".zip" }
+$groups.Keys -join ","
+$groups["Images"] -join ","
+~~~
+
+~~~text الناتج
+Images,Archives
+.jpg,.png
+~~~
+
+ترتيب المفاتيح في [[@{ }]] مش مضمون، وهنا مش فارق لأن كل امتداد في مجموعة واحدة بس.
+
+---
+
+## الجزء ٣: اللوب الكبير
+
+### [[foreach ($file in Get-ChildItem $Path -File) {]]
+
+لكل **ملف** في الفولدر ([[-File]]: من غير فولدرات). ده مهم: من غيره، الفولدرات اللي السكربت نفسه عملها (Images و Documents) هتتنقل جوه Other المرة الجاية.
+
+كل [[$file]] object فيه خانات، والسكربت بيستخدم ٣ منهم:
+
+~~~text Get-Item ".\dl test\b.PNG" | Format-List Name, BaseName, Extension
+Name      : b.PNG
+BaseName  : b
+Extension : .PNG
+~~~
+
+### الخطوة ١: أنهي مجموعة؟
+
+~~~powershell
+$folder = "Other"
+foreach ($name in $groups.Keys) {
+    if ($file.Extension -in $groups[$name]) { $folder = $name; break }
+}
+~~~
+
+1. ابدأ بافتراض إن الملف [[Other]].
+2. لف على أسامي المجموعات واحد واحد.
+3. [[$file.Extension -in $groups[$name]]]: امتداد الملف موجود في امتدادات المجموعة دي؟ و [[-in]] مش بيفرّق كابيتال وسمول، فـ [[.PNG]] لقاها في Images.
+4. لو آه: [[$folder = $name]] خد اسمها، و [[;]] بتفصل أمرين على نفس السطر، و [[break]] اخرج من اللوب **الداخلي** بس (اللوب الكبير بيكمّل للملف اللي بعده).
+
+لـ [[e.xyz]] مفيش مجموعة فيها [[.xyz]]، فـ [[$folder]] فضل [[Other]].
+
+### الخطوة ٢: فولدر المجموعة
+
+~~~powershell
+$destDir = Join-Path $Path $folder
+if (-not (Test-Path $destDir)) { New-Item -ItemType Directory $destDir | Out-Null }
+~~~
+
+[[$destDir]] بقى زي [[.\dl test\Images]]. لو مش موجود ([[-not (Test-Path ...)]]) اعمله، و [[| Out-Null]] ارمي الجدول اللي New-Item بيطبعه.
+
+### الخطوة ٣: اسم مش متاخد
+
+~~~powershell
+$dest = Join-Path $destDir $file.Name
+$n = 1
+while (Test-Path -LiteralPath $dest) {
+    $dest = Join-Path $destDir ("{0} ({1}){2}" -f $file.BaseName, $n, $file.Extension)
+    $n++
+}
+~~~
+
+- [[$dest]] المكان اللي الملف رايحله بنفس اسمه.
+- [[while (شرط) { }]] لوب بيتكرر **طول ما** الشرط صح. والشرط: فيه ملف بالاسم ده هناك؟
+- لو آه، ابني اسم جديد بـ [[-f]]: [[{0}]] الاسم من غير امتداد، و [[({1})]] الرقم بين قوسين، و [[{2}]] الامتداد.
+
+~~~powershell
+"{0} ({1}){2}" -f "g", 1, ".jpg"
+~~~
+
+~~~text الناتج
+g (1).jpg
+~~~
+
+- [[$n++]] زوّد الرقم، ولو [[g (1).jpg]] كمان موجود يجرّب [[g (2).jpg]]، وهكذا لحد ما يلاقي اسم فاضي.
+
+و [[-LiteralPath]]: الاسم يتاخد زي ما هو، لأن في [[-Path]] الأقواس المربعة wildcard، وأسامي زي [[[Book] guide.pdf]] كتير في Downloads.
+
+### الخطوة ٤: [[Move-Item -LiteralPath $file.FullName -Destination $dest]]
+
+انقل الملف ([[FullName]] = المسار الكامل) للمكان اللي لقيناه.
+
+---
+
+## التشغيل
+
+### بـ [[-WhatIf]]
+
+~~~text الناتج (المسارات مختصرة)
+What if: Performing the operation "Create Directory" on target "Destination: ...\dl test\Documents".
+What if: Performing the operation "Move File" on target "Item: ...\dl test\a.pdf Destination: ...\dl test\Documents\a.pdf".
+What if: Performing the operation "Move File" on target "Item: ...\dl test\b.PNG Destination: ...\dl test\Images\b.PNG".
+What if: Performing the operation "Create Directory" on target "Destination: ...\dl test\Archives".
 ...
+What if: Performing the operation "Move File" on target "Item: ...\dl test\g.jpg Destination: ...\dl test\Images\g (1).jpg".
 ~~~
 
-[[Get-Error -Newest 3]] بيطبع آخر تلاتة.
+مفيش «Create Directory» لـ Images لأنه موجود أصلًا، و [[g.jpg]] رايح باسم [[g (1).jpg]] لأن فيه واحد بنفس الاسم هناك.
 
----
+### من غير [[-WhatIf]]
 
-## ٨. الفخ: [[-ErrorAction SilentlyContinue]]
-
-~~~powershell
-Get-ChildItem C:\does-not-exist-xyz -ErrorAction SilentlyContinue
-$?
-~~~
-
-~~~text الناتج
-False
-~~~
-
-- الشاشة فاضية: الرسالة اتخبّت.
-- بس [[$?]] طلعت [[False]]، والخطأ **اتحط في [[$Error]] برضه**.
-
-**يعني [[SilentlyContinue]] بيخفي مش بيلغي.** لو عايز الأمر ميسجّلش الخطأ خالص استخدم [[-ErrorAction Ignore]].
-
----
-
-## خريطة الـ object
-
-~~~text ErrorRecord
-$Error[0]
-├── Exception
-│   ├── Message        ← الرسالة
-│   ├── GetType()      ← النوع (للـ catch)
-│   └── InnerException ← الخطأ الأصلي لو فيه
-├── FullyQualifiedErrorId  ← للبحث في جوجل
-├── CategoryInfo
-│   └── Category       ← ObjectNotFound / PermissionDenied ...
-├── TargetObject       ← الحاجة اللي الأمر كان شغال عليها
-├── InvocationInfo
-│   ├── Line           ← السطر بنصه
-│   ├── ScriptLineNumber
-│   └── ScriptName
-└── ScriptStackTrace   ← سلسلة النداءات
+~~~text Get-ChildItem ".\dl test" -Recurse -Name
+Archives
+Documents
+Images
+Installers
+Other
+Archives\c.zip
+Documents\a.pdf
+Images\b.PNG
+Images\g (1).jpg
+Images\g.jpg
+Installers\d.exe
+Other\e.xyz
 ~~~
 
 ---
 
 ## الخلاصة
 
-- الخطأ object، و [[$Error[0]]] هو الأحدث.
-- اقرا بالترتيب: [[.Exception.Message]] ← [[.CategoryInfo.Category]] ← [[.Exception.GetType().FullName]] ← [[.FullyQualifiedErrorId]].
-- النوع هو اللي بيفرق بين «المسار غلط» و «الصلاحية ناقصة»، وهو اللي بتمسكه في [[catch]] بنوع محدد.
-- ابحث في جوجل بـ [[FullyQualifiedErrorId]] مش بالرسالة كاملة.
-- [[InvocationInfo.ScriptLineNumber]] بيقولك وقع فين في السكربت.
-- [[Get-Error]] بيطبع كل ده مرة واحدة.
-- [[-ErrorAction SilentlyContinue]] بيخفي الرسالة بس الخطأ بيفضل في [[$Error]] و [[$?]] بتبقى [[False]].`,
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[$groups = @{ ... }]] | الإعدادات منفصلة: نوع جديد = سطر |
+| ٢ | [[Get-ChildItem -File]] | ملفات بس، مش الفولدرات اللي اتعملت |
+| ٣ | [[foreach]] + [[-in]] + [[break]] | لاقي المجموعة، أو Other |
+| ٤ | [[Test-Path]] + [[New-Item]] | فولدر المجموعة |
+| ٥ | [[while (Test-Path -LiteralPath $dest)]] | [[ (1)]] و [[ (2)]] بدل الكتابة فوق ملف |
+| ٦ | [[Move-Item -LiteralPath]] | انقل |
+
+افتكر: [[-WhatIf]] الأول، و [[-File]] عشان متنقلش الفولدرات، ولوب الأسامي بدل [[-Force]].`,
           lines: [
-            R`بنعمل غلطة عمدًا: [[Get-Item]] على ملف في فولدر مش موجود. هيطبع رسالة حمرا «Cannot find path ... because it does not exist»، والـ error ده بيتسجل في [[$Error]] حتى لو الرسالة اختفت من الشاشة.`,
-            R`[[$Error]] array فيها كل الأخطاء اللي حصلت في الجلسة، والأحدث في [[$Error[0]]]. [[.Exception.Message]] النص بس من غير المسار والألوان، وده اللي تحطه في لوج أو تقارنه في سكربت.`,
-            R`[[GetType().FullName]] بيطلّع نوع الـ exception بالاسم الكامل، هنا [[System.Management.Automation.ItemNotFoundException]]. النوع ده اللي بيفرّق بين «مش موجود» و«مفيش صلاحية» ([[UnauthorizedAccessException]])، وتقدر تمسك نوع معين بـ [[catch]] لوحده.`,
-            R`[[FullyQualifiedErrorId]] كود ثابت بالإنجليزي على شكل [[PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand]]: سبب الخطأ وبعده الأمر اللي طلّعه. مش بيتترجم مع لغة ويندوز، فلو بحثت بيه هتلاقي نتايج أكتر من البحث بالرسالة.`,
-            R`[[InvocationInfo]] فيه معلومات عن المكان اللي الخطأ حصل فيه، و [[ScriptLineNumber]] رقم السطر. في ترمنال تفاعلي الرقم قليل مالوش معنى، بس في سكربت طويل ده اللي يوديك على السطر اللي وقع على طول.`,
-            R`[[Get-Error]] (PowerShell 7 وأحدث، مش موجود في 5.1) بيعرض آخر error بكل تفاصيله منسّقة: الـ exception والنوع والسطر والـ inner exceptions لو فيه. لو عايز أخطاء أقدم: [[Get-Error -Newest 3]].`
-          ]
+            R`advanced script بـ [[SupportsShouldProcess]]: كده السكربت بياخد [[-WhatIf]]، ولما تشغّله بيه القيمة بتوصل لـ [[New-Item]] و [[Move-Item]] جواه، فتشوف «What if: Move File...» لكل ملف من غير ما حاجة تتنقل. جرّبه كده الأول على Downloads الحقيقية.`,
+            R`بداية الـ parameters، وهنا parameter واحد بس: الفولدر اللي هيتنضّف، فتقدر تجرّب السكربت على فولدر تجربة بـ [[-Path .\test]] قبل Downloads الحقيقية.`,
+            R`[[Path]] الفولدر اللي هيتنضّف. القيمة الافتراضية نفسها كود: [[Join-Path $HOME "Downloads"]] بيتنفّذ وقت التشغيل ويدّي فولدر Downloads جوه بروفايلك. الأقواس لازمة عشان الأمر يتنفّذ ويرجّع نص؛ وخلي بالك لو نقلت Downloads لمكان تاني من إعدادات ويندوز، المسار ده مش هيلاقيها فابعت [[-Path]] صريح.`,
+            R`قفلة [[param(]].`,
+            R`[[@{ }]] بتعمل hashtable: كل مفتاح اسم فولدر، وقيمته array الامتدادات اللي بتروحله. كده لو عايز تضيف نوع جديد بتعدّل البيانات هنا بس، من غير ما تلمس اللوب.`,
+            R`مفتاح [[Images]]: الفاصلة بين النصوص بتعمل array، فالقيمة هنا 5 امتدادات صور. وكل امتداد مكتوب بالنقطة لأن خاصية [[Extension]] بتاع الملف بترجّع [[.jpg]] بالنقطة مش [[jpg]].`,
+            R`مفتاح [[Documents]]: المستندات وملفات Office والنصوص، وكلهم هيروحوا فولدر اسمه Documents جوه Downloads (مش فولدر Documents بتاع ويندوز).`,
+            R`مفتاح [[Archives]]: الملفات المضغوطة. ملف زي [[backup.tar.gz]] امتداده [[.gz]] بس، فمش هيتعرف هنا وهيروح Other إلا لو ضفت [[.gz]].`,
+            R`مفتاح [[Installers]]: ملفات التسطيب. خلي بالك إن ترتيب المفاتيح في hashtable مش مضمون، ودي مش مشكلة هنا لأن كل امتداد موجود في مجموعة واحدة بس.`,
+            R`قفلة الـ hashtable.`,
+            R`[[Get-ChildItem $Path -File]] بيتنفّذ مرة واحدة قبل ما اللوب يبدأ ويجيب الملفات بس من الفولدر الرئيسي (من غير [[-Recurse]])، فالفولدرات اللي هنعملها والملفات اللي هننقلها جواها مش هتتلف عليها تاني. [[$file]] في كل لفة object ملف فيه [[Name]] و [[BaseName]] و [[Extension]] و [[FullName]].`,
+            R`بنبدأ بـ [[Other]] كقيمة افتراضية، فأي ملف امتداده مش في أي مجموعة (أو مالوش امتداد خالص) هيروح فولدر Other بدل ما يفضل مكانه.`,
+            R`لوب جوه لوب: بيلف على أسامي المجموعات ([[$groups.Keys]])، و [[$name]] في كل لفة اسم واحد زي [[Images]].`,
+            R`[[$groups[$name]]] بيجيب array الامتدادات بتاعة المجموعة دي، و [[-in]] بتشوف امتداد الملف واحد منهم ولا لأ من غير ما تفرّق كابيتال وسمول (فـ [[.PDF]] تتعرف). لو آه بنحفظ اسم المجموعة، و [[break]] بتخرج من اللوب الداخلي بس، واللوب الخارجي بيكمّل للملف اللي بعده.`,
+            R`قفلة اللوب الداخلي.`,
+            R`[[Join-Path]] بيركّب مسار فولدر المجموعة جوه الفولدر الأصلي، زي [[Downloads\Images]].`,
+            R`لو فولدر المجموعة مش موجود بنعمله بـ [[New-Item -ItemType Directory]]، و [[Out-Null]] بيرمي الـ object اللي بيرجّعه عشان ميتطبعش. من غير السطر ده [[Move-Item]] هيعتبر [[Images]] اسم ملف جديد وينقل الملف ويسمّيه كده.`,
+            R`المسار النهائي اللي الملف هيروحله: فولدر المجموعة + اسم الملف زي ما هو.`,
+            R`عدّاد هنستخدمه لو فيه ملف بنفس الاسم في الفولدر ده، عشان نجرّب [[(1)]] وبعدين [[(2)]] وهكذا.`,
+            R`[[while]] بيكرر طول ما الشرط [[True]]: يعني طول ما فيه ملف موجود بالاسم ده. [[-LiteralPath]] بياخد المسار زي ما هو، لأن [[-Path]] العادي بيعتبر الأقواس المربعة في اسم زي [[photo[1].jpg]] wildcard فـ [[Test-Path]] يقول [[False]] غلط.`,
+            R`بيبني اسم جديد بـ [[-f]]: [[{0}]] اسم الملف من غير امتداد ([[BaseName]])، و [[{1}]] رقم العدّاد بين قوسين، و [[{2}]] الامتداد، فيطلع [[report (1).pdf]] زي ما ويندوز بيعمل. الأقواس حوالين التعبير كله لازمة عشان [[-f]] يتحسب الأول ونتيجته تتبعت لـ [[Join-Path]].`,
+            R`بيزوّد العدّاد، فلو [[report (1).pdf]] موجود هو كمان اللفة الجاية تجرّب [[report (2).pdf]]. من غيره اللوب هيفضل يجرّب نفس الاسم للأبد.`,
+            R`قفلة الـ [[while]].`,
+            R`بينقل الملف للمسار النهائي، و [[-LiteralPath]] برضه عشان الأقواس المربعة في الاسم. ولأننا اتأكدنا إن الاسم ده فاضي، مفيش ملف قديم هيتكتب عليه أو يتمسح.`,
+            R`قفلة اللوب الخارجي: كده كل ملف في الفولدر اتنقل لمكانه.`
+          ],
+          sol: R`جربته على الفولدر ده بالظبط (اسمه [[dl test]] بمسافة) في PowerShell 7.6 و 5.1 والناتج واحد. مع [[-WhatIf]] طلع سطر [[Create Directory]] لكل فولدر مش موجود و [[Move File]] لكل ملف، وآخرهم [[Destination: ...\Images\g (1).jpg]] لأن g.jpg موجود في Images. وبعد التشغيل الحقيقي [[Get-ChildItem -Recurse -Name]] طلع: [[Archives\c.zip]] و [[Documents\a.pdf]] و [[Images\b.PNG]] و [[Images\g.jpg]] (القديم) و [[Images\g (1).jpg]] (الجديد) و [[Installers\d.exe]] و [[Other\e.xyz]].
+
+لو شغلته تاني مش هيحصل حاجة، لأن مفيش ملفات بره الفولدرات. ولو الملف مفتوح في برنامج (PDF مفتوح مثلًا) Move-Item هيطلع error للملف ده بس ويكمّل الباقي.`
+        },
+        {
+          cmd: "clean-old-files.ps1",
+          title: "امسح الملفات الأقدم من N يوم (بـ -WhatIf الأول)",
+          desc: R`سكربت بيمسح الملفات اللي آخر تعديل عليها أقدم من عدد أيام، في فولدر وكل اللي تحته، بنوع معين ([[*.log]] افتراضيًا). مفيد للوجات والـ temp وفولدرات الباك أب. ده المقابل لـ [[find /path -name "*.log" -mtime +14 -delete]] في bash.
+
+[[(Get-Date).AddDays(-$Days)]] بيحسب «النهارده ناقص كذا يوم»، وأي ملف [[LastWriteTime]] بتاعه قبل التاريخ ده بيتمسح. و [[-Filter $Filter]] بيحدد النوع، و [[-Recurse]] بيدخل الفولدرات الفرعية. وقبل المسح السكربت بيطبع عدد الملفات وحجمها بالميجا ([[Measure-Object Length -Sum]])، فتعرف هتوفّر قد إيه.
+
+[[$Path]] إجباري ([[Mandatory]]) ومن غير قيمة افتراضية، عن قصد: سكربت بيمسح مينفعش يشتغل على «الفولدر الحالي» بالغلط. و [[Remove-Item -Verbose]] بيطبع اسم كل ملف بيتمسح. والأهم: [[SupportsShouldProcess]] بيخلي [[-WhatIf]] يوصل لـ Remove-Item، فالتشغيلة الأولى دايمًا [[.\clean-old-files.ps1 -Path C:\logs -Days 30 -WhatIf]].`,
+          example: R`[CmdletBinding(SupportsShouldProcess)]
+param(
+    [Parameter(Mandatory)]
+    [string]$Path,
+    [int]$Days = 14,
+    [string]$Filter = "*.log"
+)
+
+$cutoff = (Get-Date).AddDays(-$Days)
+$old = Get-ChildItem $Path -Filter $Filter -File -Recurse |
+    Where-Object LastWriteTime -lt $cutoff
+
+$mb = [math]::Round(($old | Measure-Object Length -Sum).Sum / 1MB, 2)
+Write-Host "$($old.Count) files older than $Days days ($mb MB)"
+$old | Remove-Item -Verbose`,
+          try: R`اعمل فولدر فيه [[new.log]] و [[old1.log]] و [[sub\old2.log]] و [[keep.txt]]، وخلّي تاريخ old1 و old2 و keep.txt قديم بـ [[(Get-Item old1.log).LastWriteTime = (Get-Date).AddDays(-20)]]. شغّله بـ [[-WhatIf]]، وبعدين من غيرها، وبعدين تاني.`,
+          practice: [
+            { lvl: 'سريع', t: R`على نفس فولدر التجربة بتاع الدرس (ملفات عمرها ٢٠ يوم)، شغّله بـ [[-Days 30 -WhatIf]].`, done: R`بيطبع [[0 files older than 30 days (0 MB)]] ومفيش ولا سطر [[What if]]، وبـ [[-Days 14]] بيرجع يلاقي الملفين.` },
+            { lvl: 'تطبيق', t: R`بعد المسح، امسح الفولدرات الفرعية اللي فضيت (زي [[sub]] بعد ما [[old2.log]] يتمسح)، من غير ما تمسح الفولدر الأساسي حتى لو فضي.`, done: R`بعد التشغيل الحقيقي [[Test-Path .\sub]] بيطبع False والفولدر الأساسي لسه موجود، ومع [[-WhatIf]] مفيش ولا ملف ولا فولدر اتمسح.` },
+            { lvl: 'تحدي', t: R`شبكة أمان: لو عدد الملفات اللي هتتمسح أكبر من [[-MaxCount]] (افتراضي ١٠٠) السكربت يقف برسالة إلا لو بعت [[-Force]]، وكل ملف اتمسح يتكتب في [[clean.log]] بالمسار والحجم والتاريخ.`, done: R`على فولدر فيه ٥ ملفات قديمة و [[-MaxCount 3]] بيقف والخمسة لسه موجودين و [[$LASTEXITCODE]] بـ ١. ومع [[-Force]] بيمسحهم و [[(Get-Content clean.log).Count]] بيطبع ٥.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "اللوجات والملفات المؤقتة وفولدرات الباك أب بتكبر لحد ما الديسك يتملي في يوم وكل حاجة توقف. سكربت تنضيف بيشتغل كل يوم من Task Scheduler بيمنع ده. بس سكربت مسح غلطة واحدة فيه بتمسح حاجات مهمة، عشان كده مبني بحواجز: Path إجباري، و Filter، و WhatIf.",
+            how: R`[[LastWriteTime]] آخر تعديل، وده الأنسب للوجات. فيه كمان [[CreationTime]] (وقت ما الملف اتعمل على الجهاز ده، وبيتغيّر لو اتنسخ) و [[LastAccessTime]] (ويندوز غالبًا مش بيحدّثه).
+
+[[-Filter]] أسرع من [[Where-Object Name -like]] لأن الفلترة بتحصل في نظام الملفات نفسه. ولو محتاج كذا نوع: شيل [[-Filter]] وحط [[-Include *.log, *.tmp]] (بيشتغل مع [[-Recurse]]).
+
+الحجم: [[Measure-Object]] على لستة فاضية بيرجع Sum فاضي، و [[$null / 1MB]] بتطلع 0، فمفيش error لو مفيش ملفات. و [[$old | Remove-Item]] على لستة فاضية مش بيعمل حاجة.
+
+الـ [[-Verbose]] مكتوبة على Remove-Item نفسه: في تجربتي، [[-Verbose]] على السكربت مخلّاش Remove-Item يطبع أسامي الملفات، لازم تتكتب عليه هو.
+
+الفولدرات الفاضية اللي بتفضل بعد المسح: [[Get-ChildItem $Path -Directory -Recurse | Where-Object { -not (Get-ChildItem $_.FullName -Force) } | Remove-Item]]، وده يتعمل بحذر برضه.
+
+في Task Scheduler: اكتب الـ arguments كاملة ومن غير [[-WhatIf]]، بعد ما جربته بإيدك.`,
+            when: "لوجات تطبيق، فولدر backups (احتفظ بآخر ٣٠ يوم)، فولدرات temp لبرامج بتسيب ملفات، Downloads القديمة.",
+            mistakes: R`تشغّله بـ [[-Path]] غلط أو فاضي. أو تنسى [[-Filter]] وتسيب الافتراضي [[*]] على فولدر فيه حاجات مهمة. أو تستخدم [[-Days 0]] وانت فاكره «ولا حاجة» وهو معناه «كل حاجة اتعدلت قبل دلوقتي». أو تحطه في Task Scheduler قبل ما تجربه بـ [[-WhatIf]] على الفولدر الحقيقي.`
+          },
+          teach: R`## الفكرة
+
+السكربت بيحسب تاريخ فاصل (النهارده ناقص كذا يوم)، ويجمع الملفات اللي آخر تعديل عليها قبله، ويطبع عددهم وحجمهم، وبعدين يمسحهم. هنمشي عليه بالترتيب، وبعدين على الـ solCode اللي بيجهّز فولدر التجربة.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١ (الناتج واحد)، في فولدر اسمه [[clean dir]] اتعمل بالـ solCode، والتاريخ يوم التجربة كان 6 أكتوبر 2026.
+
+---
+
+## الجزء ١: الرأس والحواجز
+
+### [[[CmdletBinding(SupportsShouldProcess)]]]
+
+بيخلي السكربت ياخد [[-WhatIf]]، وده بيوصل لـ [[Remove-Item]] جواه لوحده. فـ [[-WhatIf]] = «قولّي هتمسح إيه، ومتمسحش».
+
+### الـ parameters
+
+~~~powershell
+param(
+    [Parameter(Mandatory)]
+    [string]$Path,
+    [int]$Days = 14,
+    [string]$Filter = "*.log"
+)
+~~~
+
+| السطر | معناه |
+|---|---|
+| [[[Parameter(Mandatory)]]] | الـ parameter اللي تحته **إجباري** |
+| [[[string]$Path]] | الفولدر، ومن غير قيمة افتراضية عن قصد |
+| [[[int]$Days = 14]] | رقم صحيح: عدد الأيام |
+| [[[string]$Filter = "*.log"]] | نوع الملفات. [[*]] يعني «أي حاجة»، فـ [[*.log]] = أي ملف آخره [[.log]] |
+
+ليه [[$Path]] إجباري؟ سكربت بيمسح ميصحش يشتغل على «الفولدر الحالي» لمجرد إنك نسيت تكتب المسار. لو نسيته في الترمنال هيسألك عليه، ولو التشغيل non-interactive (زي Task Scheduler) بيفشل:
+
+~~~text pwsh -NonInteractive -c '.\clean-old-files.ps1'
+clean-old-files.ps1: Cannot process command because of one or more missing mandatory parameters: Path.
+~~~
+
+---
+
+## الجزء ٢: التاريخ الفاصل
+
+### [[$cutoff = (Get-Date).AddDays(-$Days)]]
+
+- [[(Get-Date)]]: دلوقتي. الأقواس عشان يتنفّذ الأول ونستخدم الناتج.
+- [[.AddDays(...)]]: method بتزوّد أيام. وبرقم سالب بتطرح.
+- [[-$Days]]: [[$Days]] بالسالب، يعني [[-14]].
+
+~~~text (Get-Date).AddDays(-14) يوم التجربة
+2026-09-22 10:09
+~~~
+
+أي ملف آخر تعديل عليه قبل اللحظة دي هيتمسح.
+
+---
+
+## الجزء ٣: الملفات القديمة
+
+~~~powershell
+$old = Get-ChildItem $Path -Filter $Filter -File -Recurse |
+    Where-Object LastWriteTime -lt $cutoff
+~~~
+
+### [[Get-ChildItem $Path -Filter $Filter -File -Recurse]]
+
+| الحتة | معناها |
+|---|---|
+| [[-Filter $Filter]] | الأسامي اللي على الشكل ده بس ([[*.log]]) |
+| [[-File]] | ملفات، مش فولدرات |
+| [[-Recurse]] | ادخل كل الفولدرات اللي تحته كمان |
+
+في فولدر التجربة رجّع ٣ ([[keep.txt]] اتشال لأنه مش log):
+
+~~~text الناتج
+Name     LastWriteTime
+----     -------------
+new.log  10/6/2026 10:09:48 AM
+old1.log 9/16/2026 10:09:48 AM
+old2.log 9/16/2026 10:09:48 AM
+~~~
+
+### [[Where-Object LastWriteTime -lt $cutoff]]
+
+[[-lt]] يعني less than: سيب بس اللي تاريخه **أقل من** (يعني قبل) [[$cutoff]]. فـ [[new.log]] (النهارده) اتشال، وفضل [[old1.log]] و [[old2.log]] (من ٢٠ يوم) في [[$old]].
+
+---
+
+## الجزء ٤: الحجم قبل المسح
+
+### [[$mb = [math]::Round(($old | Measure-Object Length -Sum).Sum / 1MB, 2)]]
+
+من جوه لبرة:
+
+1. [[$old | Measure-Object Length -Sum]]: اجمع خانة [[Length]] (حجم الملف بالـ byte) لكل الملفات.
+2. [[( ... ).Sum]]: خد المجموع من النتيجة.
+3. [[/ 1MB]]: حوّله ميجا. [[1MB]] عند PowerShell = [[1048576]] byte.
+4. [[[math]::Round( ..., 2)]]: قرّب لرقمين بعد العلامة.
+
+على الـ ٣ ملفات اللي فوق المجموع كان ٩ byte (كل ملف فيه [[x]] وسطر جديد = ٣ byte)، فـ [[9 / 1MB]] مقرّبة لرقمين = [[0]]. ولو مفيش ولا ملف، [[.Sum]] بترجع فاضية و [[$null / 1MB]] = [[0]] من غير error.
+
+### [[Write-Host "$($old.Count) files older than $Days days ($mb MB)"]]
+
+[[$($old.Count)]]: الـ [[$( )]] لازمة عشان [[.Count]] تتحسب جوه النص. أما [[$Days]] و [[$mb]] متغيرات بسيطة فبتتحط على طول.
+
+~~~text الناتج
+2 files older than 14 days (0 MB)
+~~~
+
+---
+
+## الجزء ٥: [[$old | Remove-Item -Verbose]]
+
+ابعت اللستة لـ [[Remove-Item]] يمسحها، و [[-Verbose]] يطبع سطر لكل ملف. ولو اللستة فاضية مش بيعمل حاجة.
+
+### بـ [[-WhatIf]]
+
+~~~text .\clean-old-files.ps1 -Path . -WhatIf
+2 files older than 14 days (0 MB)
+What if: Performing the operation "Remove File" on target "...\clean dir\old1.log".
+What if: Performing the operation "Remove File" on target "...\clean dir\sub\old2.log".
+~~~
+
+### من غير [[-WhatIf]]
+
+~~~text الناتج
+2 files older than 14 days (0 MB)
+VERBOSE: Performing the operation "Remove File" on target "...\clean dir\old1.log".
+VERBOSE: Performing the operation "Remove File" on target "...\clean dir\sub\old2.log".
+~~~
+
+اللي فضل: [[keep.txt]] (قديم بس مش log) و [[new.log]] (log بس جديد). والتشغيلة التالتة طبعت [[0 files older than 14 days (0 MB)]].
+
+---
+
+## الـ solCode: تجهيز فولدر التجربة
+
+~~~powershell
+New-Item -ItemType Directory cleanup-test\sub -Force | Out-Null
+Set-Location cleanup-test
+"x" | Set-Content new.log, old1.log, sub\old2.log, keep.txt
+foreach ($f in "old1.log", "sub\old2.log", "keep.txt") {
+    (Get-Item $f).LastWriteTime = (Get-Date).AddDays(-20)
+}
+..\clean-old-files.ps1 -Path . -WhatIf
+..\clean-old-files.ps1 -Path .
+~~~
+
+| السطر | بيعمل إيه |
+|---|---|
+| [[New-Item ... cleanup-test\sub -Force]] | الفولدر و [[sub]] جواه مرة واحدة. [[-Force]] يعمل الأب لو مش موجود ومش يزعل لو موجود |
+| [[Set-Location cleanup-test]] | ادخله |
+| [["x" | Set-Content a, b, c]] | اكتب [[x]] في كل الملفات دي (بيعملهم لو مش موجودين) |
+| [[(Get-Item $f).LastWriteTime = ...]] | غيّر تاريخ آخر تعديل بإيدك لـ ٢٠ يوم فاتوا، عشان نجرّب من غير ما نستنى |
+| [[..\clean-old-files.ps1]] | [[..]] يعني الفولدر اللي فوق، لأن السكربت هناك |
+| [[-Path .]] | [[.]] الفولدر الحالي، مكتوب صريح |
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[[Parameter(Mandatory)]]] | ميمسحش في مكان مش مكتوب |
+| ٢ | [[(Get-Date).AddDays(-$Days)]] | التاريخ الفاصل |
+| ٣ | [[-Filter -File -Recurse]] | النوع ده بس، في كل الفولدرات |
+| ٤ | [[Where-Object LastWriteTime -lt]] | الأقدم بس |
+| ٥ | [[Measure-Object Length -Sum]] | هتوفّر قد إيه |
+| ٦ | [[Remove-Item -Verbose]] | امسح واطبع |
+
+افتكر: [[-WhatIf]] على الفولدر الحقيقي قبل أي تشغيل حقيقي أو Task Scheduler، و [[-Days 0]] معناها «كل حاجة»، مش «ولا حاجة».`,
+          lines: [
+            R`advanced script بـ [[SupportsShouldProcess]]: بيدّي السكربت [[-WhatIf]] و [[-Confirm]]، والقيمة بتوصل لوحدها لـ [[Remove-Item]] تحت. ده أهم سطر في سكربت بيمسح: شغّله بـ [[-WhatIf]] الأول وشوف هيمسح إيه قبل ما تمسح بجد.`,
+            R`بداية الـ parameters: الفولدر والمدة ونوع الملفات بيتبعتوا من برّه، زي [[.\clean-old-files.ps1 -Path .\logs -Days 30]]، فنفس السكربت ينفع لأي فولدر من غير تعديل.`,
+            R`[[Parameter(Mandatory)]] بيخلي الـ parameter اللي تحته إجباري: لو شغّلت السكربت من غير [[-Path]] هيسألك عليه بدل ما يكمّل. ومفيش قيمة افتراضية عمدًا، لأن سكربت مسح بيشتغل على «الفولدر الحالي» من غير ما تقصد ممكن يمسح حاجات مهمة.`,
+            R`[[Path]] الفولدر اللي هيدوّر فيه (هو والفولدرات اللي جواه). نوعه [[string]] والفاصلة بتفصله عن اللي بعده.`,
+            R`[[Days]] نوعه [[int]]، فلو بعت [[-Days abc]] السكربت هيرفض قبل ما يبدأ بدل ما يمسح بحسبة غلط، ولو بعت [[3.7]] هيتقرّب لـ 4. الافتراضي 14 يوم.`,
+            R`[[Filter]] نوع الملفات اللي تتمسح، والافتراضي [[*.log]] بس، فالسكربت ميقربش من باقي الملفات إلا لو طلبت ده صريح.`,
+            R`قفلة [[param(]].`,
+            R`[[(Get-Date)]] بين أقواس عشان يتنفّذ الأول ويرجّع object تاريخ، وبعدين [[AddDays(-$Days)]] بترجع بيه لورا عدد الأيام، فالناتج «النهارده من 14 يوم» بنفس الساعة. أي ملف آخر تعديل عليه قبل اللحظة دي يعتبر قديم.`,
+            R`[[-Filter]] بيتبعت لنظام الملفات نفسه فهو أسرع من فلترة بعدين، و [[-File]] بيستبعد الفولدرات، و [[-Recurse]] بيدخل كل الفولدرات اللي جوه. خلي بالك: في Windows PowerShell 5.1 [[-Filter *.log]] ممكن يمسك كمان ملف زي [[b.logx]] (عيب قديم في ويندوز مع الامتدادات اللي 3 حروف)، وفي 7 لأ. و [[|]] في آخر السطر بيكمّل الأمر على السطر اللي بعده.`,
+            R`[[Where-Object]] بيسيب بس الملفات اللي خاصية [[LastWriteTime]] (آخر تعديل) بتاعتها أقل من ([[-lt]]) التاريخ الفاصل، يعني أقدم منه. والنتيجة كلها بتتحفظ في [[$old]] قبل ما أي حاجة تتمسح.`,
+            R`[[Measure-Object Length -Sum]] بيجمع خاصية [[Length]] (الحجم بالبايت) لكل الملفات، و [[.Sum]] بيطلّع المجموع. القسمة على [[1MB]] (يعني 1048576) بتحوّله ميجا، و [[[math]::Round(..., 2)]] بيقرّبه لرقمين بعد العلامة. ولو مفيش ملفات المجموع بيبقى فاضي والنتيجة 0.`,
+            R`بيطبع ملخص قبل المسح: [[$( )]] جوه النص عشان [[$old.Count]] يتحسب، من غيرها كان هيطبع محتوى [[$old]] وبعده كلمة [[.Count]]. الرقم ده بيساعدك تكتشف بدري لو الفلتر مسك عدد مش متوقع.`,
+            R`بيبعت الملفات واحد واحد في الـ pipe لـ [[Remove-Item]]، وهو بيربط كل object بالمسار بتاعه زي ما هو (الأقواس المربعة في الاسم مش مشكلة). [[-Verbose]] بيطبع سطر لكل ملف بيتمسح عشان يبقى عندك سجل. والمسح ده نهائي، مش بيروح الـ Recycle Bin.`
+          ],
+          sol: R`جربته بالظبط كده في PowerShell 7.6 و 5.1، في فولدر اسمه فيه مسافة ([[clean dir]]): [[-WhatIf]] طبع [[2 files older than 14 days (0 MB)]] وبعدين [[What if: Performing the operation "Remove File" on target "...\old1.log".]] ونفس السطر لـ [[sub\old2.log]]، والملفات لسه موجودة. من غير WhatIf طبع نفس الملخص وبعدين [[VERBOSE: Performing the operation "Remove File" on target ...]] للملفين، وفضل [[new.log]] (جديد) و [[keep.txt]] (قديم بس مش log). والتشغيلة التالتة طبعت [[0 files older than 14 days (0 MB)]] من غير error.
+
+لو شغلته من غير [[-Path]] هيسألك عليه، ولو التشغيل non-interactive (Task Scheduler) هيفشل برسالة missing mandatory parameters بدل ما يمسح في المكان الغلط، وده المطلوب.`,
+          solCode: R`# شغّله من الفولدر اللي فيه clean-old-files.ps1
+New-Item -ItemType Directory cleanup-test\sub -Force | Out-Null
+Set-Location cleanup-test
+"x" | Set-Content new.log, old1.log, sub\old2.log, keep.txt
+foreach ($f in "old1.log", "sub\old2.log", "keep.txt") {
+    (Get-Item $f).LastWriteTime = (Get-Date).AddDays(-20)
+}
+..\clean-old-files.ps1 -Path . -WhatIf
+..\clean-old-files.ps1 -Path .`
+        },
+        {
+          cmd: "disk-report.ps1",
+          title: "تقرير مساحة الديسكات مع تحذير",
+          desc: R`سكربت بيطلع لكل درايف (C: و D: ...) المساحة الكلية والفاضية بالجيجا ونسبة الفاضي، ويعرضهم جدول، ويحفظهم CSV، ويطلع تحذير لأي درايف الفاضي فيه أقل من نسبة معينة.
+
+[[Get-PSDrive -PSProvider FileSystem]] بيجيب الدرايفات اللي فيها ملفات (من غير Env: و HKCU: وغيرهم)، وكل واحد فيه [[Used]] و [[Free]] بالبايت. الفلتر بيشيل [[Temp]] (درايف بيعمله PowerShell 7 لفولدر الـ TEMP، مش ديسك حقيقي) وأي درايف حجمه صفر (زي DVD فاضي). وجوه [[ForEach-Object]] بنعمل [[[PSCustomObject]]] لكل درايف بالأرقام بعد ما نحوّلها جيجا بـ [[/ 1GB]] ونقرّبها بـ [[[math]::Round]].
+
+[[$report | Format-Table -AutoSize]] للعرض بس، و [[Export-Csv]] على [[$report]] نفسه (مش على ناتج Format-Table، درس Export-Csv). وفي الآخر [[Write-Warning]] بالأصفر لكل درايف تحت [[-WarnPercent]] (افتراضيًا 15%). المقابل في لينكس [[df -h]].`,
+          example: R`param(
+    [int]$WarnPercent = 15,
+    [string]$CsvPath = (Join-Path $PSScriptRoot "disk-report.csv")
+)
+
+$report = Get-PSDrive -PSProvider FileSystem |
+    Where-Object { $_.Name -ne "Temp" -and ($_.Used + $_.Free) -gt 0 } |
+    ForEach-Object {
+        $total = $_.Used + $_.Free
+        [PSCustomObject]@{
+            Drive   = $_.Name
+            TotalGB = [math]::Round($total / 1GB, 1)
+            FreeGB  = [math]::Round($_.Free / 1GB, 1)
+            FreePct = [math]::Round($_.Free / $total * 100, 1)
+        }
+    }
+
+$report | Format-Table -AutoSize
+$report | Export-Csv $CsvPath -NoTypeInformation
+foreach ($d in $report | Where-Object FreePct -lt $WarnPercent) {
+    Write-Warning "Drive $($d.Drive) has only $($d.FreePct)% free"
+}`,
+          try: R`شغّله بـ [[-WarnPercent 50]] عشان تشوف التحذير، وافتح disk-report.csv. وبعدين زوّد عمود UsedGB.`,
+          practice: [
+            { lvl: 'سريع', t: R`شغّله بـ [[-WarnPercent 100]].`, done: R`فيه سطر [[WARNING]] لكل درايف في الجدول (أي درايف مش فاضي ١٠٠٪)، وعددهم بيساوي عدد صفوف [[disk-report.csv]] من غير سطر العناوين.` },
+            { lvl: 'تطبيق', t: R`ضيف عمود [[UsedGB]]، ورتّب الجدول والـ CSV بـ [[FreePct]] من الأقل للأكتر.`, done: R`الـ CSV فيه ٥ أعمدة، وأول صف هو الدرايف الأقل مساحة فاضية، و [[TotalGB]] بيساوي [[UsedGB + FreeGB]] بفرق تقريب ٠.١ بالكتير.` },
+            { lvl: 'تحدي', t: R`خلي التقرير تاريخ: ضيف عمود [[Date]] واكتب بـ [[Export-Csv -Append]] بدل ما تكتب فوق الملف، وقبل الكتابة اقرا آخر تشغيلة واطبع لكل درايف الفرق في [[FreeGB]].`, done: R`بعد تشغيلتين الـ CSV فيه سطر عناوين واحد بس وصفوف بعدد الدرايفات مرتين، والتشغيلة التانية بتطبع سطر فرق لكل درايف (حتى لو ٠)، وأول تشغيلة خالص بتقول إن مفيش تاريخ تقارن بيه بدل ما تقع.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "الديسك بيتملي بالراحة لحد ما في يوم Docker أو Windows Update أو الـ build يفشل برسالة مش واضحة. تقرير بيشتغل كل يوم ويحذرك تحت ١٥٪ بيوفّر عليك اليوم ده، ونفس السكربت بيشتغل على سيرفرات ويندوز.",
+            how: R`ليه [[Get-PSDrive]] ومش [[Get-Volume]] أو [[Get-CimInstance Win32_LogicalDisk]]؟ الاتنين دول ويندوز بس، و Get-PSDrive شغال في 5.1 و 7 وعلى لينكس كمان (هناك بيطلع درايف واحد اسمه [[/]]). لو محتاج تفاصيل زي نوع الديسك أو اسم الـ volume: [[Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"]] بيرجع الديسكات المحلية بس، وفيه [[Size]] و [[FreeSpace]] و [[VolumeName]].
+
+[[Used]] بيبقى فاضي ([[$null]]) لدرايفات زي DVD من غير CD أو درايف شبكة مش متوصل، و [[$null + $null]] بيطلع [[$null]] و [[$null -gt 0]] False، فالفلتر بيشيلهم.
+
+[[$_.Free / $total * 100]] النسبة، و [[[math]::Round(x)]] من غير رقم تاني بيقرّب لأقرب رقم صحيح.
+
+الـ CSV الأرقام فيه بنقطة عشرية دايمًا. والجدول على الشاشة ممكن يعرض أرقام عشرية زيادة حسب نسخة PowerShell، ده عرض بس.
+
+عشان يشتغل كل يوم: Register-ScheduledTask (درس لوحده)، ومع [[Start-Transcript]] أو بعت التحذير في إيميل أو webhook بـ [[Invoke-RestMethod]].`,
+            when: "جهازك الشخصي قبل ما تسطّب حاجة تقيلة، أو أي سيرفر ويندوز بيشتغل لوحده.",
+            mistakes: R`تعمل [[Format-Table]] قبل [[Export-Csv]] فالـ CSV يطلع كلام غريب. أو تقسم على 1000 بدل [[1GB]] (اللي هو 1024 أس 3) فالأرقام متطابقش Explorer. أو تنسى فلتر الدرايفات اللي حجمها صفر فيطلع error قسمة على صفر.`
+          },
+          teach: R`## الفكرة
+
+السكربت بيجيب الدرايفات، ويحسب لكل واحد الحجم الكلي والفاضي بالجيجا ونسبة الفاضي، ويطلّعهم جدول، ويحفظهم CSV، ويحذّر عن أي درايف تحت النسبة. هنمشي عليه بالترتيب: الـ parameters، والـ pipeline اللي بيعمل التقرير، والعرض والحفظ والتحذير.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١ عليه ٣ ديسكات (C و D و E).
+
+---
+
+## الجزء ١: الـ parameters
+
+~~~powershell
+param(
+    [int]$WarnPercent = 15,
+    [string]$CsvPath = (Join-Path $PSScriptRoot "disk-report.csv")
+)
+~~~
+
+- [[[int]$WarnPercent = 15]]: نسبة التحذير، رقم صحيح.
+- [[$PSScriptRoot]]: الفولدر اللي ملف السكربت فيه. فالـ CSV بيتحفظ جنب السكربت، مهما كنت واقف فين.
+- الأقواس حوالين [[Join-Path]] لازمة عشان القيمة الافتراضية أمر لازم يتنفّذ.
+
+---
+
+## الجزء ٢: التقرير
+
+### الخطوة ١: [[Get-PSDrive -PSProvider FileSystem]]
+
+[[Get-PSDrive]] بيجيب كل «الدرايفات» اللي PowerShell شايفها، ومنها حاجات مش ديسكات زي [[Env:]] و [[HKCU:]]. و [[-PSProvider FileSystem]] يعني اللي فيها ملفات وفولدرات بس. و [[Used]] و [[Free]] بالـ byte:
+
+~~~text Get-PSDrive -PSProvider FileSystem في PowerShell 7.6
+Name         Used        Free
+----         ----        ----
+C    275780575232 47749156864
+D    611955380224 63673589760
+E    971412189184 52506542080
+Temp 275780575232 47749156864
+~~~
+
+[[Temp]] ده مش ديسك: PowerShell 7 بيعمله لوحده وبيشاور على فولدر الـ TEMP ([[C:\Users\ali\AppData\Local\Temp\]])، فأرقامه هي أرقام C بالظبط. في 5.1 مش موجود أصلًا.
+
+### الخطوة ٢: الفلتر
+
+~~~powershell
+Where-Object { $_.Name -ne "Temp" -and ($_.Used + $_.Free) -gt 0 }
+~~~
+
+- [[{ }]] scriptblock: شرط بيتنفّذ لكل درايف، و [[$_]] هو الدرايف اللي عليه الدور.
+- [[$_.Name -ne "Temp"]]: الاسم مش Temp.
+- [[-and]]: والشرط التاني كمان لازم يبقى صح.
+- [[($_.Used + $_.Free) -gt 0]]: الحجم الكلي أكبر من صفر ([[-gt]] = greater than). ده بيشيل درايف DVD فاضي أو شبكة مش متوصلة، اللي [[Used]] بتاعهم فاضي. ومن غيره هيحصل قسمة على صفر تحت.
+
+### الخطوة ٣: صف لكل درايف
+
+~~~powershell
+ForEach-Object {
+    $total = $_.Used + $_.Free
+    [PSCustomObject]@{
+        Drive   = $_.Name
+        TotalGB = [math]::Round($total / 1GB, 1)
+        FreeGB  = [math]::Round($_.Free / 1GB, 1)
+        FreePct = [math]::Round($_.Free / $total * 100, 1)
+    }
+}
+~~~
+
+[[ForEach-Object]] بينفّذ اللي بين [[{ }]] لكل درايف. وجواه:
+
+- [[$total]]: الكلي = المستخدم + الفاضي.
+- [[[PSCustomObject]@{ ... }]]: اعمل object جديد بالخانات اللي انت عايزها. ده «صف» في التقرير، وكل مفتاح بيبقى عمود، وبنفس الترتيب اللي كتبته.
+
+نحسب صف C بإيدنا:
+
+| العمود | الحساب | النتيجة |
+|---|---|---|
+| [[$total]] | [[275780575232 + 47749156864]] | [[323529732096]] byte |
+| [[TotalGB]] | [[323529732096 / 1GB]] مقرّبة لرقم عشري | [[301.3]] |
+| [[FreeGB]] | [[47749156864 / 1GB]] | [[44.5]] |
+| [[FreePct]] | [[47749156864 / 323529732096 * 100]] = [[14.7588...]] مقرّبة لرقم عشري واحد | [[14.8]] |
+
+و [[1GB]] عند PowerShell = [[1073741824]] (يعني 1024×1024×1024)، وده نفس حساب Explorer. و [[[math]::Round(x, 1)]] بيقرّب لرقم عشري واحد. والنسبة بالذات لازم تتقرّب لرقم عشري مش لرقم صحيح: لو [[[math]::Round(x)]] كانت خلت [[14.76]] تبقى [[15]]، والتحذير تحت كان هيفوّت C مع إن الفاضي فيه أقل من 15٪.
+
+### [[$report = ...]]
+
+كل الصفوف اللي طلعت من [[ForEach-Object]] بتتجمع في [[$report]] كلستة.
+
+---
+
+## الجزء ٣: العرض والحفظ والتحذير
+
+### [[$report | Format-Table -AutoSize]]
+
+اعرضهم جدول، و [[-AutoSize]] يظبط عرض الأعمدة على قد الكلام:
+
+~~~text الناتج في PowerShell 7.6
+Drive TotalGB FreeGB FreePct
+----- ------- ------ -------
+C      301.30  44.50   14.80
+D      629.20  59.30    9.40
+E      953.60  48.90    5.10
+~~~
+
+و 5.1 بيكتب نفس الأرقام من غير الأصفار الزيادة ([[301.3]] و [[14.8]]). ده عرض بس، الأرقام نفسها واحدة.
+
+### [[$report | Export-Csv $CsvPath -NoTypeInformation]]
+
+احفظ اللستة (مش الجدول) في CSV. و [[-NoTypeInformation]] بتمنع 5.1 من إنه يكتب سطر [[#TYPE ...]] في أول الملف (7 مش بيكتبه أصلًا). الملف طلع واحد في الاتنين:
+
+~~~text disk-report.csv
+"Drive","TotalGB","FreeGB","FreePct"
+"C","301.3","44.5","14.8"
+"D","629.2","59.3","9.4"
+"E","953.6","48.9","5.1"
+~~~
+
+### التحذير
+
+~~~powershell
+foreach ($d in $report | Where-Object FreePct -lt $WarnPercent) {
+    Write-Warning "Drive $($d.Drive) has only $($d.FreePct)% free"
+}
+~~~
+
+- [[$report | Where-Object FreePct -lt $WarnPercent]]: الصفوف اللي نسبة الفاضي فيها أقل من الحد.
+- [[foreach ($d in ...)]]: لكل واحد منهم.
+- [[Write-Warning]]: سطر أصفر قدامه [[WARNING:]].
+- [[$($d.Drive)]]: الـ [[$( )]] لازمة عشان [[.Drive]] تتحسب جوه النص.
+
+بالافتراضي (15):
+
+~~~text الناتج
+WARNING: Drive C has only 14.8% free
+WARNING: Drive D has only 9.4% free
+WARNING: Drive E has only 5.1% free
+~~~
+
+C طلع لأن [[14.8 -lt 15]] صح. ولو كنا قرّبنا لرقم صحيح كان هيبقى [[15]]، و [[15 -lt 15]] غلط، فالتحذير مكانش هيطلع.
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[Get-PSDrive -PSProvider FileSystem]] | الدرايفات اللي فيها ملفات، بالـ byte |
+| ٢ | [[Where-Object { ... }]] | من غير Temp ومن غير اللي حجمها صفر |
+| ٣ | [[[PSCustomObject]@{ ... }]] | صف بالأعمدة اللي انت عايزها |
+| ٤ | [[/ 1GB]] و [[[math]::Round]] | أرقام تتقري |
+| ٥ | [[Format-Table]] | للشاشة بس |
+| ٦ | [[Export-Csv]] على [[$report]] | الملف من البيانات، مش من الجدول |
+| ٧ | [[Write-Warning]] | الدرايفات اللي تحت الحد |
+
+المقابل في لينكس [[df -h]] (درس «df / du» في تاب Bash).`,
+          lines: [
+            R`بداية الـ parameters: النسبة ومكان الملف ممكن يتغيّروا من برّه، زي [[.\disk-report.ps1 -WarnPercent 50]].`,
+            R`[[WarnPercent]] نوعه [[int]]: أي درايف المساحة الفاضية فيه أقل من النسبة دي هيطلع عليه تحذير، والافتراضي 15%. الـ cast لـ int بيرفض قيمة زي [[abc]] قبل ما السكربت يبدأ.`,
+            R`[[CsvPath]] مكان ملف التقرير، والافتراضي ملف اسمه [[disk-report.csv]] جنب السكربت نفسه ([[$PSScriptRoot]] فولدر الـ .ps1)، مش في الفولدر اللي انت واقف فيه. لو نسخت السطر ده في الترمنال مباشرة [[$PSScriptRoot]] بيبقى فاضي و [[Join-Path]] بيرمي «empty string».`,
+            R`قفلة [[param(]].`,
+            R`[[Get-PSDrive -PSProvider FileSystem]] بيجيب الدرايفات اللي ورا منها ملفات بس (C: و D: ...)، من غير درايفات زي [[Env:]] و [[HKCU:]] اللي PowerShell بيعاملها كدرايفات برضه. كل object فيه [[Name]] و [[Used]] و [[Free]] بالبايت، وبيعدّي في الـ pipe للسطر اللي بعده.`,
+            R`[[Where-Object]] بسكربت بلوك: [[$_]] هنا هو الدرايف الحالي. بنشيل [[Temp]] (درايف بيعمله PowerShell 7 بيشاور على فولدر الـ TEMP، مش ديسك حقيقي، ومش موجود في 5.1)، وأي درايف حجمه صفر أو مالوش أرقام زي DVD فاضي، عشان القسمة على الحجم تحت متبقاش على صفر.`,
+            R`[[ForEach-Object]] بيشغّل البلوك اللي بعده مرة لكل درايف عدّى من الفلتر، و [[$_]] جواه هو الدرايف ده. وأي حاجة البلوك بيطلّعها بتتجمع، فـ [[$report]] في الآخر هيبقى فيه صف لكل درايف.`,
+            R`الحجم الكلي بالبايت: [[Get-PSDrive]] مفيهوش خاصية Size جاهزة، فبنجمع المستخدم والفاضي. بنحسبه في متغير مرة واحدة عشان هنحتاجه في سطرين تحت.`,
+            R`[[PSCustomObject]] قبل [[@{ }]] بيحوّل الـ hashtable لـ object حقيقي بخصايص بنفس ترتيب كتابتها. ده اللي بيخلي [[Format-Table]] و [[Export-Csv]] يعرفوا يعملوا منه أعمدة؛ hashtable عادي كان هيطلع عمودين Name و Value بس.`,
+            R`عمود [[Drive]]: اسم الدرايف من غير النقطتين، زي [[C]].`,
+            R`عمود [[TotalGB]]: [[1GB]] في PowerShell رقم جاهز (1073741824 بايت)، فالقسمة عليه بتحوّل البايت جيجا، و [[[math]::Round(..., 1)]] بيسيب رقم واحد بعد العلامة بدل [[237.8476...]].`,
+            R`عمود [[FreeGB]]: المساحة الفاضية بنفس الطريقة، بالجيجا ورقم واحد بعد العلامة.`,
+            R`عمود [[FreePct]]: الفاضي على الكلي ضرب 100 يدّي النسبة المئوية. وهو رقم مش نص، فالمقارنة بـ [[-lt]] تحت بتشتغل صح كأرقام.`,
+            R`قفلة الـ [[PSCustomObject]]: كده صف درايف واحد خلص وطلع من البلوك.`,
+            R`قفلة بلوك [[ForEach-Object]].`,
+            R`[[Format-Table -AutoSize]] بيعرض الصفوف جدول وبيظبط عرض كل عمود على أطول قيمة فيه. ده للعرض على الشاشة بس: ناتجه objects تنسيق مش بيانات، وعشان كده [[$report]] نفسه هو اللي بيتحفظ تحت، مش ناتج السطر ده.`,
+            R`[[Export-Csv]] بيكتب كل صف سطر في ملف CSV والخصايص أعمدة، فتفتحه في Excel. [[-NoTypeInformation]] بيمنع سطر [[#TYPE]] اللي 5.1 بيحطه في أول الملف؛ في PowerShell 7 ده الافتراضي أصلًا، والـ parameter بيتقبل عشان السكربت يشتغل على الاتنين.`,
+            R`[[foreach]] بيلف على الدرايفات اللي [[FreePct]] بتاعها أقل من ([[-lt]]) النسبة. الـ pipeline جوه قوسين الـ [[foreach]] بتتنفّذ الأول وترجّع القايمة المفلترة، و [[$d]] في كل لفة درايف واحد منها.`,
+            R`[[Write-Warning]] بيطبع بالأصفر وقبله [[WARNING:]] وبيكمّل عادي. و [[$($d.Drive)]] لازم يبقى بـ [[$( )]] عشان PowerShell يجيب الخاصية؛ [[$d.Drive]] لوحده جوه النص كان هيطبع الـ object كله وبعده [[.Drive]].`,
+            R`قفلة الـ [[foreach]].`
+          ],
+          sol: R`جربته على ويندوز فيه 3 ديسكات بـ [[-WarnPercent 50]]، في PowerShell 7.6 و 5.1: الجدول طلع C و D و E بـ TotalGB و FreeGB و FreePct (أول صف [[C 301.3 44.5 14.8]])، وتحته [[WARNING: Drive C has only 14.8% free]] وسطر لكل درايف. والـ CSV نفسه في الاتنين: [["Drive","TotalGB","FreeGB","FreePct"]] وبعدين [["C","301.3","44.5","14.8"]] وهكذا. الفرق الوحيد في العرض: 7 بيكتب [[301.30]] و [[14.80]] في الجدول، و 5.1 بيكتب [[301.3]] و [[14.8]]. ودرايف Temp ظهر في [[Get-PSDrive]] بتاع 7 بس، والفلتر شاله. من غير [[-WarnPercent]] التحذير بيطلع بس للدرايفات اللي تحت 15%.
+
+UsedGB: زوّد سطر [[UsedGB = [math]::Round($_.Used / 1GB, 1)]] جوه الـ PSCustomObject. ولو عايزه في نص الأعمدة حطه في المكان ده بالظبط، لأن PSCustomObject بيحافظ على الترتيب.`
+        },
+        {
+          cmd: "check-site.ps1",
+          title: "اتأكد إن موقعك و البورتات شغالين",
+          desc: R`سكربت بيجرّب لستة لينكات ولستة بورتات، ويطبع UP أو DOWN لكل واحد، ويخرج بـ [[exit 1]] لو أي حاجة واقعة، فتقدر تحطه في Task Scheduler أو CI.
+
+للينكات: [[Invoke-WebRequest $url -TimeoutSec 5]] بيطلب الصفحة ويستنى ٥ ثواني بالكتير. لو الرد 200 أو أي نجاح بيكمّل، ولو 404 أو 500 أو مفيش اتصال بيرمي error فيروح للـ catch، وهناك [[$_.Exception.Response.StatusCode.value__]] رقم الـ status لو فيه رد أصلًا. و [[-UseBasicParsing]] لازمة في 5.1 بس (بتمنع تحذير أمان بيوقف السكربت) ومش بتضر في 7. و [[[System.Diagnostics.Stopwatch]::StartNew()]] ساعة إيقاف من .NET بتقيس وقت الرد بالملّي ثانية.
+
+للبورتات: كل عنصر بالشكل [[host:port]]، و [[$hostName, $port = $target -split ':']] بيقطّعه ويحط الجزئين في متغيرين مرة واحدة. والفانكشن [[Test-Port]] بتستخدم [[Test-NetConnection]] لو موجود (ويندوز)، وإلا [[Test-Connection -TcpPort]] (PowerShell 7 على أي نظام). خلي بالك: اللستة بتتبعت [[-Urls a, b]] من جوه PowerShell، لكن من [[pwsh -File]] الفواصل مش بتعمل array (درس param()).`,
+          example: R`param(
+    $Urls = @("https://example.com", "http://localhost:3000/health"),
+    $Ports = @("localhost:5432"),
+    [int]$TimeoutSec = 5
+)
+
+function Test-Port([string]$HostName, [int]$Port) {
+    if (Get-Command Test-NetConnection -ErrorAction SilentlyContinue) {
+        Test-NetConnection $HostName -Port $Port -InformationLevel Quiet -WarningAction SilentlyContinue
+    } else {
+        Test-Connection $HostName -TcpPort $Port -Quiet -TimeoutSeconds 2
+    }
+}
+
+$down = 0
+foreach ($url in $Urls) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        $res = Invoke-WebRequest $url -TimeoutSec $TimeoutSec -UseBasicParsing
+        "UP    {0}  {1}  {2} ms" -f $res.StatusCode, $url, $sw.ElapsedMilliseconds
+    } catch {
+        $down++
+        $code = $_.Exception.Response.StatusCode.value__
+        Write-Host ("DOWN  {0}  {1}  {2}" -f $code, $url, $_.Exception.Message) -ForegroundColor Red
+    }
+}
+foreach ($target in $Ports) {
+    $hostName, $port = $target -split ':'
+    if (Test-Port $hostName $port) { "UP    port $target" }
+    else { $down++; Write-Host "DOWN  port $target" -ForegroundColor Red }
+}
+if ($down -gt 0) { exit 1 }`,
+          try: R`شغّل سيرفر محلي ([[npx http-server -p 3000]] أو [[python -m http.server 3000]])، وشغّل السكربت بـ [[-Urls http://localhost:3000/, http://localhost:3000/missing -Ports localhost:3000, localhost:9]]، واطبع [[$LASTEXITCODE]].`,
+          practice: [
+            { lvl: 'سريع', t: R`شغّله على بورت مفيش حد بيسمع عليه: [[.\check-site.ps1 -Urls @() -Ports localhost:9]] وبعدها [[$LASTEXITCODE]].`, done: R`بيطبع [[DOWN  port localhost:9]] بالأحمر، و [[$LASTEXITCODE]] بيطبع ١.` },
+            { lvl: 'تطبيق', t: R`اقرا الأهداف من ملف [[targets.txt]] بدل الـ parameters: سطر لكل لينك أو [[host:port]]، وتجاهل السطور الفاضية واللي بتبدأ بـ [[#]].`, done: R`ملف فيه ٣ أهداف وسطر فاضي وسطر تعليق بيطبع ٣ سطور UP أو DOWN بالظبط، والملف لو مش موجود السكربت بيقول اسمه في رسالة واضحة.` },
+            { lvl: 'تحدي', t: R`إعادة محاولة: الهدف ميتحسبش DOWN غير لو فشل ٣ مرات ورا بعض بينهم ثانيتين، وكل محاولة تتسجل في [[checks.csv]] بالوقت والهدف والكود والمللي ثانية.`, done: R`لينك واقع بيعمل ٣ صفوف في [[checks.csv]] والسكربت بيخرج بـ ١، ولينك شغال بيعدّي من أول محاولة بصف واحد. والسكربت كله لسه بيرجّع ٠ لما كله شغال.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "الموقع وقع الساعة ٢ بالليل وعرفت من عميل الصبح. أو بعد ديبلوي عايز تتأكد إن كل الصفحات المهمة بترد 200 وإن قاعدة البيانات سامعة. سكربت صغير بيعمل الفحص ده في ثانية، و exit code بيخلي أي أداة تانية تعرف النتيجة.",
+            how: R`[[Invoke-WebRequest]] بيعتبر أي status من 400 وطالع error. في PowerShell 7 فيه [[-SkipHttpErrorCheck]] لو عايز تاخد الرد عادي وتفحص [[StatusCode]] بنفسك.
+
+[[$_.Exception.Response]] موجود بس لو السيرفر رد فعلًا. لو مفيش اتصال خالص (DNS أو connection refused أو timeout) بيبقى فاضي، فالـ code بيطلع فاضي والرسالة بتقول السبب.
+
+الـ parameters هنا من غير نوع عشان تقبل لينك واحد أو لستة. الأدق تكتب قبلهم النوع [[string[]]] بين أقواس مربعة (لستة نصوص)، وساعتها لينك واحد بيتحوّل لستة فيها عنصر.
+
+[[value__]] (بشرطتين) بيحوّل الـ enum بتاع الـ status (زي NotFound) لرقمه (404).
+
+[[-TimeoutSec]] مهم: من غيره الطلب ممكن يستنى دقيقة ونص على سيرفر مش بيرد.
+
+TLS في 5.1: على ويندوز قديم ممكن [[Invoke-WebRequest]] يفشل مع مواقع HTTPS برسالة «Could not create SSL/TLS secure channel». الحل في أول السكربت: [[[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12]]. في 7 مش محتاجه.
+
+[[$hostName, $port = ...]] اسمها multiple assignment: أول عنصر في الأول والباقي في التاني. ومتسميش المتغير [[$host]]، ده متغير محجوز في PowerShell.
+
+[[Test-NetConnection]] على ويندوز بطيء شوية (بيعمل ping قبل البورت). و [[Test-Connection -TcpPort]] في 7 أسرع وفيه [[-TimeoutSeconds]].
+
+للمراقبة الدايمة: Task Scheduler كل ٥ دقايق، ولو [[$down]] أكبر من صفر ابعت رسالة لـ Slack أو Telegram بـ [[Invoke-RestMethod -Method Post]] على webhook.`,
+            when: "بعد كل ديبلوي، أو كفحص دوري للمواقع، أو قبل ما تبدأ شغل تتأكد إن قاعدة البيانات و Redis شغالين.",
+            mistakes: R`تسمّي المتغير [[$host]] فيطلع error إنه read-only. أو تنسى [[-TimeoutSec]] فالسكربت يعلّق. أو تقيس الوقت من غير ما تفتكر إن أول طلب أبطأ (DNS واتصال جديد). أو تخرج بـ 0 دايمًا فـ Task Scheduler يقولك كله تمام.`
+          },
+          teach: R`## الفكرة
+
+السكربت بيعمل لوبين: واحد على اللينكات (يطلب كل صفحة ويشوف ردت ولا لأ)، وواحد على البورتات (فيه حد سامع ولا لأ). وبيعدّ الحاجات الواقعة في [[$down]]، ولو أكبر من صفر يخرج بـ exit code [[1]]. هنمشي عليه بالترتيب: الـ parameters، والفانكشن، واللوبين، والآخر.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١، بسيرفر Node صغير على بورت 3765 بيرد 200 على [[/]] و 404 على أي حاجة تانية، بالأمر ده:
+
+~~~powershell
+.\check-site.ps1 -Urls http://localhost:3765/, http://localhost:3765/missing, http://localhost:3999/ -Ports localhost:3765, localhost:9
+~~~
+
+---
+
+## الجزء ١: الـ parameters
+
+~~~powershell
+param(
+    $Urls = @("https://example.com", "http://localhost:3000/health"),
+    $Ports = @("localhost:5432"),
+    [int]$TimeoutSec = 5
+)
+~~~
+
+- [[@( ... )]] array: لستة. فالافتراضي لينكين وبورت واحد.
+- [[$Urls]] و [[$Ports]] من غير نوع، فيقبلوا لينك واحد أو لستة.
+- البورت مكتوب [[host:port]]، يعني اسم الجهاز ونقطتين والرقم.
+- [[[int]$TimeoutSec = 5]] أقصى وقت استنى لكل لينك بالثواني.
+
+ومن جوه PowerShell بتبعت لستة بالفاصلة: [[-Urls a, b]].
+
+---
+
+## الجزء ٢: الفانكشن [[Test-Port]]
+
+~~~powershell
+function Test-Port([string]$HostName, [int]$Port) {
+    if (Get-Command Test-NetConnection -ErrorAction SilentlyContinue) {
+        Test-NetConnection $HostName -Port $Port -InformationLevel Quiet -WarningAction SilentlyContinue
+    } else {
+        Test-Connection $HostName -TcpPort $Port -Quiet -TimeoutSeconds 2
+    }
+}
+~~~
+
+[[function اسم(parameters) { }]] بتعرّف أمر جديد تستخدمه بعدين في السكربت. والفانكشن دي بترجع [[True]] لو البورت مفتوح و [[False]] لو لأ.
+
+### [[Get-Command Test-NetConnection -ErrorAction SilentlyContinue]]
+
+الأمر ده موجود؟ [[Test-NetConnection]] ويندوز بس، فلو السكربت شغال على لينكس أو ماك [[Get-Command]] مش هيلاقيه، و [[-ErrorAction SilentlyContinue]] يسكّت الـ error فيرجع فاضي، والـ [[if]] يروح للـ [[else]].
+
+### الفرعين
+
+| الحتة | معناها |
+|---|---|
+| [[Test-NetConnection $HostName -Port $Port]] | جرّب تتصل بالبورت ده |
+| [[-InformationLevel Quiet]] | رجّع [[True]] أو [[False]] بس، بدل جدول |
+| [[-WarningAction SilentlyContinue]] | من غير سطر التحذير الأصفر لما يفشل |
+| [[Test-Connection ... -TcpPort $Port]] | نفس الفكرة في PowerShell 7 على أي نظام |
+| [[-Quiet]] | [[True]] أو [[False]] بس |
+| [[-TimeoutSeconds 2]] | متستناش أكتر من ثانيتين |
+
+جربتهم على [[127.0.0.1]]: [[Test-Connection -TcpPort 3765 -Quiet]] رجّع [[True]]، و [[Test-NetConnection -Port 9 ... Quiet]] رجّع [[False]].
+
+---
+
+## الجزء ٣: لوب اللينكات
+
+### [[$down = 0]]
+
+عدّاد الحاجات الواقعة.
+
+### [[$sw = [System.Diagnostics.Stopwatch]::StartNew()]]
+
+[[[System.Diagnostics.Stopwatch]]] class من .NET، و [[::]] بيستدعي method على الـ class نفسه، و [[StartNew()]] بيعمل ساعة إيقاف ويشغّلها. بعدين [[$sw.ElapsedMilliseconds]] = عدّى كام ملّي ثانية من ساعتها. جربته على [[Start-Sleep -Milliseconds 300]] فطلع [[303]].
+
+### [[try { ... } catch { ... }]]
+
+جرّب اللي في [[try]]. لو حصل error، متوقفش، روح نفّذ اللي في [[catch]].
+
+### جوه [[try]]
+
+~~~powershell
+$res = Invoke-WebRequest $url -TimeoutSec $TimeoutSec -UseBasicParsing
+"UP    {0}  {1}  {2} ms" -f $res.StatusCode, $url, $sw.ElapsedMilliseconds
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[Invoke-WebRequest $url]] | اطلب الصفحة، زي المتصفح |
+| [[-TimeoutSec $TimeoutSec]] | لو مردتش في ٥ ثواني اعتبرها فشلت |
+| [[-UseBasicParsing]] | لازمة في 5.1 بس (من غيرها بيحاول يحلل الصفحة بمحرك Internet Explorer، حسب التوثيق)، وفي 7 ملهاش أي تأثير |
+| [[$res.StatusCode]] | رقم الرد، [[200]] يعني تمام |
+
+وسطر الطباعة بـ [[-f]]: [[{0}]] و [[{1}]] و [[{2}]] بيتبدّلوا بالقيم اللي على اليمين بالترتيب. والسطر ده مفيهوش [[Write-Host]]: النص لوحده في سطر بيتطبع (ده output عادي، يعني تقدر تبعته لملف).
+
+~~~text الناتج
+UP    200  http://localhost:3765/  2134 ms
+~~~
+
+### جوه [[catch]]
+
+[[Invoke-WebRequest]] بيعتبر أي رد من 400 وطالع (زي 404 و 500) error، وكمان لو مفيش اتصال خالص. فالاتنين بيوصلوا هنا:
+
+~~~powershell
+$down++
+$code = $_.Exception.Response.StatusCode.value__
+Write-Host ("DOWN  {0}  {1}  {2}" -f $code, $url, $_.Exception.Message) -ForegroundColor Red
+~~~
+
+- [[$down++]]: زوّد العدّاد.
+- [[$_]] جوه [[catch]] هو الـ error نفسه. و [[.Exception.Response]] الرد اللي السيرفر بعته، لو بعت.
+- [[.StatusCode]] قيمته اسم زي [[NotFound]]، و [[.value__]] (بشرطتين) بيرجّع رقمه [[404]]. جربتهم: [[NotFound]] ثم [[404]].
+- لو مفيش اتصال خالص، [[Response]] فاضي فـ [[$code]] بيبقى فاضي.
+- [[.Exception.Message]] نص الـ error.
+- الأقواس حوالين [[(... -f ...)]] لازمة عشان [[Write-Host]] ياخد النص كله بعد ما يتبني.
+
+~~~text الناتج في PowerShell 7.6
+DOWN  404  http://localhost:3765/missing  Response status code does not indicate success: 404 (Not Found).
+DOWN    http://localhost:3999/  No connection could be made because the target machine actively refused it. (localhost:3999)
+~~~
+
+في السطر التاني مفيش رقم (مكانه فاضي) لأن مفيش سيرفر على 3999 يرد. وفي 5.1 نفس الأرقام بس الرسايل [[The remote server returned an error: (404) Not Found.]] و [[Unable to connect to the remote server]].
+
+### ليه ٢١٣٤ ms؟
+
+مش بطء السيرفر. [[localhost]] جرّب IPv6 ([[::1]]) الأول، والسيرفر كان سامع على [[127.0.0.1]] بس، فضاع حوالي ثانيتين. نفس السكربت بـ [[http://127.0.0.1:3765/]] طلع [[146 ms]].
+
+---
+
+## الجزء ٤: لوب البورتات
+
+~~~powershell
+foreach ($target in $Ports) {
+    $hostName, $port = $target -split ':'
+    if (Test-Port $hostName $port) { "UP    port $target" }
+    else { $down++; Write-Host "DOWN  port $target" -ForegroundColor Red }
+}
+~~~
+
+### [[$hostName, $port = $target -split ':']]
+
+- [[-split ':']] بيقطّع النص عند [[:]] ويرجّع array.
+- [[$a, $b = ...]] اسمها multiple assignment: أول عنصر في الأول، والباقي في التاني.
+
+~~~powershell
+$a, $b = "localhost:5432" -split ":"; "[$a] [$b]"
+~~~
+
+~~~text الناتج
+[localhost] [5432]
+~~~
+
+والمتغير اسمه [[$hostName]] مش [[$host]]، لأن [[$host]] محجوز في PowerShell. جربت [[$host = "x"]] فطلع [[Cannot overwrite variable Host because it is read-only or constant.]]
+
+### [[if (Test-Port $hostName $port)]]
+
+نادي الفانكشن، والـ arguments بمسافات من غير أقواس ولا فواصل. [[$port]] نص ([["5432"]]) وبيتحوّل رقم لوحده لأن الفانكشن مستنية [[[int]]].
+
+~~~text الناتج
+UP    port localhost:3765
+DOWN  port localhost:9
+~~~
+
+---
+
+## الجزء ٥: [[if ($down -gt 0) { exit 1 }]]
+
+[[exit 1]] بيقفل السكربت ويرجّع exit code [[1]]، فـ Task Scheduler أو CI أو سكربت تاني يعرف إن فيه حاجة واقعة. بعد التجربة اللي فوق [[$LASTEXITCODE]] طلع [[1]] في 7 و 5.1.
+
+ولو كله شغال، السكربت مش بيعمل [[exit]] خالص. جربتها بلينك وبورت شغالين في session جديدة: [[$LASTEXITCODE]] فضل فاضي. ولما برنامج تاني بيشغّله بـ [[pwsh -File]] بياخد [[0]] (جربتها بسكربت مفيهوش exit)، يعني نجاح.
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[param(...)]] | لينكات وبورتات ووقت يتغيروا من بره |
+| ٢ | [[function Test-Port]] | ويندوز أو PowerShell 7 على أي نظام |
+| ٣ | [[Stopwatch]] | وقت الرد |
+| ٤ | [[try]] / [[Invoke-WebRequest -TimeoutSec]] | اطلب، ومتعلّقش |
+| ٥ | [[catch]] / [[.value__]] | 404 و 500 ومفيش اتصال |
+| ٦ | [[-split ':']] | اسم الجهاز والبورت |
+| ٧ | [[$down]] + [[exit 1]] | النتيجة لأي أداة تانية |
+
+افتكر: [[-TimeoutSec]] دايمًا، ومتسميش متغير [[$host]]، ولو أول طلب بطيء جرّب [[127.0.0.1]] بدل [[localhost]].`,
+          lines: [
+            R`بداية الـ parameters: اللينكات والبورتات اللي هتتفحص ممكن تتبعت من برّه بدل الافتراضي، زي [[-Urls https://mysite.com]].`,
+            R`[[Urls]] من غير نوع، فيقبل لينك واحد أو أكتر. [[@( )]] بتعمل array والافتراضي فيه لينكين: موقع على النت، و [[/health]] بتاع API شغال على جهازك. ولو بعت لينك واحد كنص، [[foreach]] تحت بيلف عليه مرة واحدة عادي.`,
+            R`[[Ports]] array فيها كل عنصر بالشكل [[host:port]]، زي [[localhost:5432]] بتاع PostgreSQL. ده لخدمات مش بتتكلم HTTP، فمش هينفع نفحصها بـ [[Invoke-WebRequest]]؛ بنشوف بس البورت فاتح ولا لأ.`,
+            R`[[TimeoutSec]] نوعه [[int]]: أقصى عدد ثواني نستنى فيه رد كل لينك. من غيره سيرفر معلّق ممكن يخلي السكربت يستنى دقايق قبل ما يقول إنه واقع.`,
+            R`قفلة [[param(]].`,
+            R`بيعرّف function بتاخد اسم الجهاز ([[string]]) ورقم البورت ([[int]]، فـ [[5432]] اللي جاي كنص بيتحوّل رقم). بنحطها في function لأن فحص البورت مختلف بين الأنظمة، فنكتب الفرق ده مرة واحدة هنا.`,
+            R`[[Get-Command]] بيدوّر على الأمر بالاسم؛ لو ملقاهوش بيرمي error، و [[-ErrorAction SilentlyContinue]] بتسكّته ويرجّع ولا حاجة فالـ [[if]] تبقى [[False]]. [[Test-NetConnection]] موجود في ويندوز بس (في 5.1 و 7)، ومش موجود في PowerShell على لينكس أو ماك.`,
+            R`بيحاول يفتح اتصال TCP بالبورت. [[-InformationLevel Quiet]] بيخليه يرجّع [[True]] أو [[False]] بس بدل object طويل، و [[-WarningAction SilentlyContinue]] بيسكّت التحذير الأصفر «TCP connect failed» لما البورت مقفول، لأن السكربت بيطبع DOWN بنفسه.`,
+            R`وإلا، يعني [[Test-NetConnection]] مش موجود: ده غالبًا PowerShell 7 على لينكس أو ماك.`,
+            R`[[Test-Connection -TcpPort]] موجود في PowerShell 7 بس (في 5.1 مفيش [[-TcpPort]] خالص)، و [[-Quiet]] بيرجّع [[True]] أو [[False]]، و [[-TimeoutSeconds 2]] عشان البورت المقفول ميعطلش السكربت.`,
+            R`قفلة الـ [[if]]/[[else]].`,
+            R`قفلة الـ function. والقيمة اللي بتطلع منها هي الـ [[True]] أو [[False]] اللي أي فرع طلّعه، من غير [[return]].`,
+            R`عدّاد الحاجات الواقعة، بيبدأ صفر. هنزوّده مع كل لينك أو بورت فشل، وفي الآخر بنستخدمه نقرر السكربت يخرج نجاح ولا فشل.`,
+            R`بيلف على اللينكات، و [[$url]] في كل لفة لينك واحد كنص.`,
+            R`[[Stopwatch]] من .NET بيبدأ يعد الوقت من دلوقتي بدقة ميلّي ثانية. [[StartNew()]] بيعمل الساعة ويشغّلها في خطوة واحدة، فنعرف الصفحة خدت قد إيه ترد.`,
+            R`[[try]]: أي error جوه البلوك ده (السيرفر مش بيرد، أو رد بـ 404 أو 500) بيروح لـ [[catch]] بدل ما يطبع أحمر ويكمّل.`,
+            R`[[Invoke-WebRequest]] بيعمل GET للينك. [[-TimeoutSec]] بيحط الحد الأقصى، و [[-UseBasicParsing]] في 5.1 بيمنعه يستخدم محرك Internet Explorer لتحليل الصفحة (ممكن يفشل أو يبطّأ)؛ في PowerShell 7 هو الوضع الوحيد أصلًا والـ parameter مالوش تأثير. وأي status مش 2xx بيرمي error في الاتنين.`,
+            R`بيطبع سطر بـ [[-f]]: [[{0}]] الـ status (زي 200)، و [[{1}]] اللينك، و [[{2}]] الوقت من الـ Stopwatch. ده نص بيطلع في الـ pipeline عادي، فممكن تحفظ ناتج السكربت في ملف بـ [[> report.txt]].`,
+            R`[[catch]]: هنا بنوصل لو الطلب فشل لأي سبب، و [[$_]] جوه البلوك ده هو الـ error نفسه.`,
+            R`[[++]] بيزوّد عدّاد الواقع واحد.`,
+            R`لو السيرفر رد بـ status غلط زي 404، [[$_.Exception.Response]] فيه الرد، و [[.StatusCode]] قيمة enum زي [[NotFound]]، و [[.value__]] بيطلّع رقمها [[404]] (اتجرّب في 5.1 و 7). لو مفيش اتصال خالص مفيش [[Response]]، فـ [[$code]] بيبقى فاضي.`,
+            R`بيطبع بالأحمر: الكود (أو فاضي)، واللينك، ورسالة الـ error اللي بتقول السبب، زي «404 (Not Found)» أو «actively refused» لو مفيش حاجة شغالة على البورت. الأقواس حوالين [[-f]] لازمة عشان النص يتبني الأول وبعدين يتبعت لـ [[Write-Host]].`,
+            R`قفلة الـ [[catch]].`,
+            R`قفلة لوب اللينكات.`,
+            R`تاني لوب: على البورتات، و [[$target]] في كل لفة نص زي [[localhost:5432]].`,
+            R`[[-split ':']] بيقطّع النص عند [[:]] لـ array من جزئين، والتعيين لمتغيرين مرة واحدة بيحط الأول في [[$hostName]] والتاني في [[$port]]. الاتنين نصوص لسه، والـ function هي اللي بتحوّل البورت رقم.`,
+            R`بينادي الـ function بالمسافات مش بأقواس وفواصل. لو كتبت [[Test-Port($hostName, $port)]] الاتنين هيتبعتوا array واحدة لأول parameter، والبورت يبقى 0. لو رجّعت [[True]] بيطبع UP.`,
+            R`لو [[False]]: بيزوّد العدّاد ويطبع DOWN بالأحمر. [[;]] بتفصل أمرين على نفس السطر.`,
+            R`قفلة لوب البورتات.`,
+            R`[[exit 1]] بينهي السكربت بكود خروج 1، فاللي ناداه (Task Scheduler أو CI أو سكربت تاني بيفحص [[$LASTEXITCODE]]) يعرف إن فيه حاجة واقعة. لو كله تمام السكربت بيخلص لوحده بكود 0.`
+          ],
+          sol: R`جربته على ويندوز بسيرفر Node صغير على بورت 3765 (بيرد 200 على [[/]] و 404 على أي حاجة تانية). في PowerShell 7.6: [[UP    200  http://localhost:3765/  2220 ms]]، و [[DOWN  404  http://localhost:3765/missing  Response status code does not indicate success: 404 (Not Found).]] بالأحمر، ولينك على بورت مقفول [[DOWN    http://localhost:3999/  No connection could be made because the target machine actively refused it. (localhost:3999)]] من غير رقم، و [[UP    port localhost:3765]]، و [[DOWN  port localhost:9]]، و [[$LASTEXITCODE]] بعدها [[1]].
+
+في 5.1 نفس الأرقام والنتيجة، بس نص الأخطاء مختلف: [[The remote server returned an error: (404) Not Found.]] و [[Unable to connect to the remote server]]. والـ 2220 ms دي مش بطء السيرفر: [[localhost]] جرّب IPv6 ([[::1]]) الأول والسيرفر كان سامع على IPv4 بس، فلو شايف أول طلب بياخد حوالي ثانيتين، جرّب [[127.0.0.1]] بدل localhost.
+
+ولما شغلته من بره بـ [[pwsh -File .\check-site.ps1 -Urls http://localhost:3765/, http://localhost:3765/missing -Ports localhost:3765]] طلع [[Cannot process argument transformation on parameter 'TimeoutSec'. Cannot convert value "..." to type "System.Int32"]] في 7 و 5.1: الفواصل مش بتعمل array في [[-File]]، فاللينك التاني راح لأول parameter فاضي بالترتيب.`
+        },
+        {
+          cmd: "zip-folders.ps1",
+          title: "اضغط كل فولدر في zip لوحده بالتاريخ",
+          desc: R`سكربت بياخد فولدر فيه مشاريع أو أقسام، ويعمل لكل فولدر فرعي zip لوحده باسمه وتاريخ النهارده ([[shop_2026-10-01.zip]])، في فولدر واحد. مفيد للأرشفة أو قبل ما تمسح مشاريع قديمة أو تبعتها.
+
+[[Get-ChildItem $Source -Directory]] الفولدرات اللي في أول مستوى بس. وقبل الضغط بيتأكد إن الفولدر فيه ملف واحد على الأقل: [[Get-ChildItem -Recurse -File | Select-Object -First 1]] بيقف أول ما يلاقي ملف (سريع حتى مع فولدر كبير)، ولو مفيش، [[continue]] بيعدّي للفولدر اللي بعده. ليه؟ Compress-Archive على فولدر فاضي مبيعملش zip ومبيطلعش error (جربتها في 7 و 5.1)، فـ [[Get-Item $zip]] اللي بعده كان هيفشل ويوقف السكربت كله.
+
+[[Join-Path $dir.FullName "*"]] يعني «اللي جوه الفولدر» فالـ zip ميبقاش جواه فولدر زيادة (درس Compress-Archive)، و [[-Force]] يكتب فوق zip النهارده لو شغلته مرتين. وبعد كل zip بيطبع حجمه بالكيلو. و [[$ErrorActionPreference = "Stop"]] يوقف لو حاجة فشلت بدل ما يطبع OK كذب.`,
+          example: R`param(
+    [Parameter(Mandatory)]
+    [string]$Source,
+    [string]$Dest = (Join-Path $HOME "zips")
+)
+
+$ErrorActionPreference = "Stop"
+New-Item -ItemType Directory $Dest -Force | Out-Null
+$stamp = Get-Date -Format "yyyy-MM-dd"
+
+foreach ($dir in Get-ChildItem $Source -Directory) {
+    if (-not (Get-ChildItem $dir.FullName -Recurse -File | Select-Object -First 1)) {
+        Write-Host "SKIP  $($dir.Name) (empty)" -ForegroundColor Yellow
+        continue
+    }
+    $zip = Join-Path $Dest "$($dir.Name)_$stamp.zip"
+    Compress-Archive -Path (Join-Path $dir.FullName "*") -DestinationPath $zip -Force
+    $kb = [math]::Round((Get-Item $zip).Length / 1KB, 1)
+    Write-Host "OK    $($dir.Name) -> $zip ($kb KB)"
+}`,
+          try: R`اعمل فولدر projects فيه shop و blog (فيهم ملفات) و empty (فاضي)، وشغّله بـ [[-Source .\projects -Dest .\out]]، وافتح واحد من الـ zips واتأكد إن الملفات على طول جواه.`,
+          practice: [
+            { lvl: 'سريع', t: R`شغّله على فولدر فيه ٣ مشاريع ومنهم واحد فاضي.`, done: R`بيطبع سطرين [[OK]] وسطر [[SKIP ... (empty)]] بالأصفر، و [[(Get-ChildItem .\out\*.zip).Count]] بيطبع ٢.` },
+            { lvl: 'تطبيق', t: R`ضيف [[-OlderThanDays]]: اضغط بس المشاريع النايمة، اللي أحدث ملف فيها ([[Sort-Object LastWriteTime]] على ملفاتها) أقدم من عدد الأيام ده.`, done: R`فولدر خليت تواريخ ملفاته من ٤٠ يوم بـ [[LastWriteTime]] بيتضغط بـ [[-OlderThanDays 30]]، والفولدر اللي فيه ملف اتعدّل النهارده بيطبع [[SKIP]] ومعاه السبب.` },
+            { lvl: 'تحدي', t: R`ضيف [[-RemoveSource]] و [[SupportsShouldProcess]]: بعد ضغط كل فولدر افتح الـ zip وقارن عدد الملفات جواه بعدد ملفات الفولدر، وامسح الفولدر بس لو العددين زي بعض.`, done: R`مع [[-WhatIf]] مفيش فولدر اتمسح ولا zip اتعمل. ومن غيرها الفولدرات اللي اتضغطت صح بس هي اللي اتمسحت، وكل zip فيه نفس عدد ملفات فولدره، والفولدر الفاضي لسه موجود.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "فولدر مشاريع قديمة واخد ٣٠ جيجا، أو تسليم لعميل لكل جزء ملف لوحده، أو أرشيف شهري. ضغطهم واحد واحد بالماوس ممل وبيغلط، والسكربت بيعملهم كلهم بنفس التسمية.",
+            how: R`توثيق Compress-Archive بيقول إن الحد الأقصى ٢ جيجا للملف، بسبب الـ API بتاع .NET اللي تحته. لو عندك ملفات أكبر، أو عايز أسرع بكتير، استخدم [[tar -a -cf name.zip -C folder .]] (موجود في ويندوز 10 و 11) أو 7-Zip.
+
+الملفات المخفية: التوثيق بيقول إن Compress-Archive بيتجاهل الملفات والفولدرات المخفية (زي [[.git]] على ويندوز، وأي اسم بيبدأ بنقطة على لينكس والماك). لو مهمة، استخدم tar.
+
+[[node_modules]] جوه مشروع هتخلي الـ zip ضخم وبطيء. ممكن تبني اللستة بنفسك: [[Get-ChildItem $dir.FullName -Exclude node_modules | Compress-Archive -DestinationPath $zip -Force]] (الـ Exclude بيشتغل على أول مستوى بس، وده كفاية هنا، وجربتها فالـ zip طلع من غير node_modules).
+
+[[continue]] بيروح للّفة اللي بعدها، و [[break]] كان هيخرج من اللوب كله.
+
+ولو عايز تمسح الفولدر بعد ما تتأكد إن الـ zip اتعمل، اعمل ده بـ [[-WhatIf]] الأول، وبعد ما تفتح zip واحد على الأقل.`,
+            when: "أرشفة مشاريع قديمة، تسليمات، باك أب شهري لفولدرات منفصلة، تجهيز ملفات للرفع.",
+            mistakes: R`تنسى [[\*]] فكل zip جواه فولدر بنفس الاسم. أو تضغط على نفس الدرايف اللي هتمسح منه وتفتكر ده باك أب. أو تمسح الأصل قبل ما تفتح الـ zip وتتأكد إنه سليم. أو تعتمد على [[-Force]] وتكتب فوق zip النهارده وانت كنت محتاج النسختين.`
+          },
+          teach: R`## الفكرة
+
+السكربت بيلف على الفولدرات اللي جوه [[$Source]] (أول مستوى بس)، ولكل واحد: لو فاضي يعدّيه، وإلا يعمله zip باسمه وتاريخ النهارده ويطبع حجمه. هنمشي عليه بالترتيب: الـ parameters، والتجهيز، وبعدين اللوب سطر سطر.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١، على فولدر اسمه [[my projects]] فيه:
+
+~~~text فولدر التجربة
+my projects\
+  shop\index.html
+  blog\posts\b.md
+  empty\              (فاضي)
+  readme.txt          (ملف، مش فولدر)
+~~~
+
+---
+
+## الجزء ١: الـ parameters
+
+~~~powershell
+param(
+    [Parameter(Mandatory)]
+    [string]$Source,
+    [string]$Dest = (Join-Path $HOME "zips")
+)
+~~~
+
+- [[[Parameter(Mandatory)]]]: [[$Source]] إجباري؛ لو مكتبتهوش PowerShell هيسألك عليه.
+- [[$Dest]] مكان الـ zips، والافتراضي فولدر [[zips]] جوه فولدر اليوزر بتاعك ([[$HOME]]).
+
+---
+
+## الجزء ٢: التجهيز
+
+### [[$ErrorActionPreference = "Stop"]]
+
+أي error من cmdlet يوقف السكربت كله، فميطبعش OK لفولدر الضغط بتاعه فشل.
+
+### [[New-Item -ItemType Directory $Dest -Force | Out-Null]]
+
+اعمل فولدر الـ zips. و [[-Force]] هنا معناها «لو موجود متطلعش error»، فمش محتاجين [[Test-Path]] قبله. و [[| Out-Null]] يرمي الجدول اللي New-Item بيطبعه.
+
+### [[$stamp = Get-Date -Format "yyyy-MM-dd"]]
+
+تاريخ النهارده بشكل ينفع في اسم ملف: [[2026-10-06]].
+
+---
+
+## الجزء ٣: اللوب
+
+### [[foreach ($dir in Get-ChildItem $Source -Directory) {]]
+
+[[-Directory]] فولدرات بس، ومن غير [[-Recurse]] فده أول مستوى بس:
+
+~~~text Get-ChildItem ".\my projects" -Directory -Name
+blog
+empty
+shop
+~~~
+
+[[readme.txt]] مش في اللستة لأنه ملف، و [[posts]] مش في اللستة لأنه جوه blog.
+
+### الخطوة ١: الفولدر فاضي؟
+
+~~~powershell
+if (-not (Get-ChildItem $dir.FullName -Recurse -File | Select-Object -First 1)) {
+    Write-Host "SKIP  $($dir.Name) (empty)" -ForegroundColor Yellow
+    continue
+}
+~~~
+
+من جوه لبرة:
+
+1. [[Get-ChildItem $dir.FullName -Recurse -File]]: كل الملفات جوه الفولدر وكل اللي تحته. [[FullName]] المسار الكامل.
+2. [[| Select-Object -First 1]]: خد أول واحد بس، والـ pipeline بيقف أول ما يلاقيه، فمش هيلف على آلاف الملفات في فولدر كبير.
+3. [[-not ( ... )]]: لو مفيش ولا ملف (رجع فاضي)، الشرط صح.
+
+جربت الشرط على [[empty]] لوحده: [[[bool]( ... )]] طلع [[False]]، يعني مفيش ملفات.
+
+- [[Write-Host ... -ForegroundColor Yellow]]: اطبع SKIP بالأصفر.
+- [[continue]]: سيب باقي اللفة دي وروح للفولدر اللي بعده. ([[break]] كان هيخرج من اللوب كله.)
+
+ليه الفحص ده أصلًا؟ [[Compress-Archive]] على فولدر فاضي مش بيعمل zip ومش بيطلع error. فالسطر اللي بعده [[Get-Item $zip]] كان هيدوّر على ملف مش موجود ويوقف السكربت كله بسبب [[Stop]].
+
+### الخطوة ٢: اسم الـ zip
+
+~~~powershell
+$zip = Join-Path $Dest "$($dir.Name)_$stamp.zip"
+~~~
+
+[[$($dir.Name)]]: الـ [[$( )]] لازمة عشان [[.Name]] تتحسب جوه النص. والنتيجة زي [[.\out\shop_2026-10-06.zip]].
+
+### الخطوة ٣: الضغط
+
+~~~powershell
+Compress-Archive -Path (Join-Path $dir.FullName "*") -DestinationPath $zip -Force
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[(Join-Path $dir.FullName "*")]] | «كل اللي جوه الفولدر»: المسار وآخره [[\*]] |
+| [[-DestinationPath $zip]] | اسم الـ zip |
+| [[-Force]] | لو zip النهارده موجود، اكتب فوقه |
+
+~~~text Join-Path (Get-Item ".\my projects\shop").FullName "*"
+C:\...\w-zip-pwsh\my projects\shop\*
+~~~
+
+النجمة بتخلي الملفات على طول جوه الـ zip من غير فولدر زيادة فوقها. ده اللي جوه [[blog_2026-10-06.zip]]:
+
+~~~text محتوى الـ zip
+posts/b.md
+~~~
+
+في 5.1 نفس الملف بس مكتوب [[posts\b.md]] بالـ backslash.
+
+### الخطوة ٤: الحجم
+
+~~~powershell
+$kb = [math]::Round((Get-Item $zip).Length / 1KB, 1)
+~~~
+
+[[(Get-Item $zip).Length]] حجم الـ zip بالـ byte (هنا [[123]])، و [[/ 1KB]] يقسم على 1024، و [[[math]::Round(..., 1)]] رقم عشري واحد: [[0.1]].
+
+### الخطوة ٥: [[Write-Host "OK    $($dir.Name) -> $zip ($kb KB)"]]
+
+~~~text الناتج (في 7 و 5.1)
+OK    blog -> .\out\blog_2026-10-06.zip (0.1 KB)
+SKIP  empty (empty)
+OK    shop -> .\out\shop_2026-10-06.zip (0.1 KB)
+~~~
+
+ولما شغلته تاني في نفس اليوم طلع نفس الناتج بالظبط: [[-Force]] كتب فوق الـ zips.
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[New-Item -Force]] | فولدر الـ zips، من غير error لو موجود |
+| ٢ | [[Get-Date -Format "yyyy-MM-dd"]] | التاريخ في الاسم |
+| ٣ | [[Get-ChildItem -Directory]] | الفولدرات في أول مستوى بس |
+| ٤ | [[Select-Object -First 1]] + [[continue]] | عدّي الفاضي بسرعة |
+| ٥ | [[Join-Path ... "*"]] | المحتوى، مش فولدر زيادة |
+| ٦ | [[-Force]] | التشغيلة التانية متقفش |
+| ٧ | [[Length / 1KB]] | الحجم يتقري |
+
+افتكر: افتح zip واحد على الأقل قبل ما تمسح أي أصل، و [[Compress-Archive]] بيتجاهل الملفات المخفية وحده الأقصى ٢ جيجا للملف (حسب التوثيق)، فـ [[tar]] أو 7-Zip للحاجات الكبيرة.`,
+          lines: [
+            R`بداية الـ parameters: الفولدر الأصلي ومكان الـ zips بيتبعتوا من برّه، زي [[.\zip-folders.ps1 -Source .\projects]].`,
+            R`[[Parameter(Mandatory)]] بيخلي [[Source]] اللي تحته إجباري: لو نسيته السكربت هيسألك عليه بدل ما يشتغل على فولدر مش قاصده.`,
+            R`[[Source]] الفولدر الأب: كل فولدر فرعي جواه هيبقى ملف zip لوحده. نوعه [[string]] والفاصلة بتفصله عن اللي بعده.`,
+            R`[[Dest]] مكان ملفات الـ zip. الافتراضي بيتحسب وقت التشغيل بـ [[Join-Path $HOME "zips"]]، يعني فولدر [[zips]] جوه بروفايلك، فمش هيتحط جوه [[Source]] نفسه ويتضغط في المرة الجاية.`,
+            R`قفلة [[param(]].`,
+            R`بيخلي أي error من cmdlet يوقف السكربت كله. يعني لو ضغط فولدر واحد فشل، اللي بعده مش هيتعمل، وده أحسن من إنه يكمّل ويطبع OK لحاجات ناقصة.`,
+            R`[[New-Item -ItemType Directory]] بيعمل فولدر الـ zips، و [[-Force]] بيخليه ميرميش error لو الفولدر موجود (بيرجّع الموجود بس)، فمش محتاجين [[Test-Path]] قبله. و [[Out-Null]] بيرمي الـ object اللي بيرجّعه.`,
+            R`تاريخ النهارده كنص بالشكل [[2026-10-29]] عشان يدخل في اسم كل zip. بنحسبه مرة واحدة قبل اللوب عشان كل الملفات تاخد نفس التاريخ حتى لو السكربت عدّى نص الليل.`,
+            R`[[-Directory]] بيجيب الفولدرات بس من [[Source]] (المستوى الأول بس، من غير [[-Recurse]])، و [[$dir]] في كل لفة object فولدر فيه [[Name]] و [[FullName]].`,
+            R`بيدوّر على أي ملف جوه الفولدر ده وكل اللي جواه ([[-Recurse -File]])، و [[Select-Object -First 1]] بيوقف البحث أول ما يلاقي ملف واحد، فمش هيلف على آلاف الملفات عشان يعرف إن الفولدر مش فاضي. لو ملقاش حاجة النتيجة فاضية و [[-not]] بتقلبها [[True]]. ملحوظة: الملفات المخفية مش بتتعد من غير [[-Force]].`,
+            R`بيطبع SKIP بالأصفر واسم الفولدر. ده مهم لأن [[Compress-Archive]] على فولدر فاضي مبيعملش zip خالص ومبيطلعش error، فـ [[Get-Item $zip]] اللي تحت كان هيفشل ومع [[Stop]] يوقف السكربت كله.`,
+            R`[[continue]] بتسيب باقي اللفة دي وتروح للفولدر اللي بعده على طول.`,
+            R`قفلة الـ [[if]].`,
+            R`اسم الـ zip: اسم الفولدر و [[_]] والتاريخ، زي [[shop_2026-10-29.zip]]. [[$($dir.Name)]] بـ [[$( )]] عشان PowerShell يجيب الخاصية جوه النص، و [[Join-Path]] بيحطه جوه فولدر الـ zips.`,
+            R`بيضغط محتوى الفولدر: [[Join-Path $dir.FullName "*"]] يعني «كل اللي جواه» فالـ zip ميبقاش جواه فولدر زيادة. و [[-Force]] بيكتب فوق zip النهارده لو موجود، فتقدر تشغّل السكربت كذا مرة في نفس اليوم من غير error.`,
+            R`[[Get-Item $zip]] بيجيب object الملف اللي اتعمل، و [[.Length]] حجمه بالبايت، والقسمة على [[1KB]] (يعني 1024) بتحوّله كيلو، و [[Round(..., 1)]] بيسيب رقم واحد بعد العلامة.`,
+            R`سطر النتيجة لكل فولدر: الاسم والمكان والحجم. لو الحجم صغير بشكل غريب يبقى غالبًا الفولدر فيه ملفات مخفية بس أو حاجة اتسابت.`,
+            R`قفلة الـ [[foreach]].`
+          ],
+          sol: R`جربته بالظبط كده في PowerShell 7.6 و 5.1، والفولدر اسمه فيه مسافة ([[-Source ".\my projects"]]): طبع [[OK    blog -> .\out\blog_2026-10-02.zip (0.1 KB)]] و [[SKIP  empty (empty)]] بالأصفر و [[OK    shop -> .\out\shop_2026-10-02.zip (0.1 KB)]]، وفولدر out فيه zipين. ولما فتحت blog.zip كان جواه [[posts/b.md]] على طول من غير فولدر blog فوقه (5.1 كتبها [[posts\b.md]] بالـ backslash).
+
+وجربت كلام deep: ملف مخفي اتساب برا الـ zip في 7 و 5.1، و [[Get-ChildItem -Exclude node_modules | Compress-Archive]] طلّع zip من غير node_modules، و [[tar -a -cf t.zip -C folder .]] عمل zip فعلًا (و tar بياخد المخفي كمان).
+
+لو شغلته تاني في نفس اليوم، [[-Force]] بيكتب فوق الـ zips. ولو شلت [[-Force]] هيطلع error إن الملف موجود، ومع [[$ErrorActionPreference = "Stop"]] السكربت هيقف عند أول واحد.`
+        },
+        {
+          cmd: "new-project.ps1",
+          title: "ابدأ مشروع جديد بأمر واحد",
+          desc: R`كل مشروع جديد بيبدأ بنفس الخطوات: فولدر، src، README، .gitignore، .env.example، npm init، git init، أول commit، وتفتحه في VS Code. السكربت ده بيعملهم كلهم: [[.\new-project.ps1 -Name my-shop]].
+
+الـ parameters: [[[ValidatePattern('^[a-z0-9-]+$')]]] بيرفض أي اسم فيه مسافات أو رموز (اسم الفولدر هيبقى اسم الباكدج)، و [[[ValidateSet("node", "static")]]] نوع المشروع، و [[$Root]] المكان. وبعدين: لو الفولدر موجود [[throw]] يوقف بدل ما يكتب فوق مشروع موجود، و [[New-Item ... -Force]] يعمل الفولدر و src مع بعض، و [[Set-Location]] يدخله.
+
+الملفات بتتكتب بـ [[Set-Content -Encoding utf8]]، و .gitignore بـ here-string على كذا سطر. و [[if ($Type -eq "node")]] بيشغّل [[npm init -y]] (يعمل package.json بالقيم الافتراضية) ويفحص [[$LASTEXITCODE]] لأن npm برنامج خارجي (درس $LASTEXITCODE)، والـ static بياخد index.html. وفي الآخر git init و add و commit، ولو [[code]] موجود يفتح المشروع. خلي بالك: Set-Location بيسيب الترمنال جوه فولدر المشروع الجديد بعد ما السكربت يخلص، وده هنا مقصود.`,
+          example: R`param(
+    [Parameter(Mandatory)]
+    [ValidatePattern('^[a-z0-9-]+$')]
+    [string]$Name,
+
+    [ValidateSet("node", "static")]
+    [string]$Type = "node",
+
+    [string]$Root = (Join-Path $HOME "projects")
+)
+
+$ErrorActionPreference = "Stop"
+$dir = Join-Path $Root $Name
+if (Test-Path $dir) { throw "Folder already exists: $dir" }
+
+New-Item -ItemType Directory (Join-Path $dir "src") -Force | Out-Null
+Set-Location $dir
+
+Set-Content README.md "# $Name" -Encoding utf8
+Set-Content .gitignore @"
+node_modules/
+dist/
+.env
+"@ -Encoding utf8
+Set-Content .env.example "PORT=3000" -Encoding utf8
+
+if ($Type -eq "node") {
+    npm init -y | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "npm init failed" }
+    Set-Content src\index.js 'console.log("hello")' -Encoding utf8
+} else {
+    Set-Content src\index.html "<h1>$Name</h1>" -Encoding utf8
+}
+
+git init -q
+git add -A
+git commit -q -m "chore: initial project structure"
+if ($LASTEXITCODE -ne 0) { throw "git commit failed (is user.name/user.email set?)" }
+
+Write-Host "Created $dir" -ForegroundColor Green
+if (Get-Command code -ErrorAction SilentlyContinue) { code . }`,
+          try: R`شغّله بـ [[-Name my-shop -Root .]] في فولدر تجربة، وبعدين بـ [[-Name "My Shop"]]، وبعدين بنفس الاسم تاني، وبعدين [[-Name site -Type static]]. وبعدين زوّد ملف .editorconfig.`,
+          practice: [
+            { lvl: 'سريع', t: R`جرّب [[-Name "My Shop"]] وبعدين [[-Name MyShop]].`, done: R`الأولى بترفض برسالة فيها [[does not match the "^[a-z0-9-]+$" pattern]]. والتانية بتعدّي، لأن [[ValidatePattern]] مبيفرّقش بين الحروف الكبيرة والصغيرة. وبعد ما تكتب [[(?-i)]] في أول الـ pattern، [[MyShop]] بيترفض هو كمان.` },
+            { lvl: 'تطبيق', t: R`ضيف switch اسمه [[-NoGit]] بيعدّي خطوات git، وخلي السكربت يكتب ملف [[.editorconfig]] مع الملفات التانية.`, done: R`مع [[-NoGit]] [[Test-Path .git]] جوه المشروع بيطبع False والسكربت لسه بيطبع [[Created]]. ومن غيرها [[git log --oneline]] فيه commit واحد، و [[git ls-files]] فيه [[.editorconfig]].` },
+            { lvl: 'تحدي', t: R`لو أي خطوة وقعت بعد ما الفولدر اتعمل، السكربت يمسح الفولدر اللي اتعمل نصه ([[try]]/[[catch]] و [[Remove-Item -Recurse]]) عشان تقدر تعيد التشغيل. جرّبه بإنك تشيل فولدر git من [[$env:PATH]] في الجلسة دي بس.`, done: R`التشغيلة اللي git فيها مش موجود بتطبع الخطأ، و [[Test-Path]] على فولدر المشروع بيطبع False. وفي نافذة جديدة (PATH رجع) نفس الأمر بالظبط بيشتغل ومبيقولش [[Folder already exists]].` },
+          ],
+          flag: "script",
+          deep: {
+            why: "كل مرة تبدأ مشروع بتنسى حاجة: .gitignore قبل أول commit فـ node_modules تدخل git، أو .env.example، أو README. سكربت bootstrap بيخلي كل مشاريعك بادية بنفس الشكل الصح، وبيوفّر الـ ١٠ دقايق دول كل مرة.",
+            how: R`[[ValidatePattern]] مش بيفرّق بين الكابيتال والسمول افتراضيًا (جربت [[MyShop]] وعدّت في 7 و 5.1). لو عايز حروف صغيرة بس اكتبها [[(?-i)^[a-z0-9-]+$]] جوه الـ pattern (جربتها و MyShop اترفضت). والمسافة مرفوضة في الحالتين.
+
+الـ here-string متبعت كـ argument تاني لـ Set-Content، و [[-Encoding]] بعده عادي. وخلي بالك إن [["@]] لازم في أول السطر.
+
+[[npm init -y | Out-Null]] بيخفي الـ package.json اللي npm بيطبعه. و npm على ويندوز ملف npm.cmd أو npm.ps1، فلو الـ ExecutionPolicy مانعة npm.ps1 هيفشل (درس try / catch فيه الحل).
+
+الـ git commit محتاج [[user.name]] و [[user.email]] متظبطين (تاب Git). لو مش متظبطين git بيرجع exit code غير صفر، والسطر اللي بعده بيوقف برسالة بتقول السبب.
+
+[[$ErrorActionPreference = "Stop"]] بيوقف على أخطاء الـ cmdlets بس، عشان كده الفحص اليدوي بعد npm و git.
+
+توسيعه: [[-Type react]] يشغّل [[npm create vite@latest . -- --template react]]، أو يعمل repo على GitHub بـ [[gh repo create $Name --private --source . --push]] لو gh متسطب.`,
+            when: "كل مشروع جديد، أو تمرين، أو تجربة سريعة. وكمان في الفرق: نفس السكربت يخلّي كل الناس تبدأ بنفس الهيكل.",
+            mistakes: R`تعمل git commit قبل .gitignore فـ node_modules أو .env تدخل التاريخ. أو تنسى فحص [[$LASTEXITCODE]] بعد npm و git وتفتكر Stop كفاية. أو تشيل فحص [[Test-Path $dir]] فتكتب فوق مشروع موجود. أو تستخدم [[Set-Location]] في سكربت هيتنادى من سكربت تاني، فالتاني يلاقي نفسه في فولدر غريب ([[Push-Location]] و [[Pop-Location]] أحسن هناك).`
+          },
+          teach: R`## الفكرة
+
+السكربت بيعمل مشروع جديد من الصفر بنفس الترتيب كل مرة: يتأكد من الاسم، يعمل الفولدرات، يكتب الملفات الأساسية، يشغّل npm (أو يعمل صفحة HTML)، يعمل git وأول commit، ويفتح VS Code. هنمشي عليه بالترتيب في ٥ أجزاء.
+
+اتجرب في PowerShell 7.6 و 5.1 على ويندوز ١١ (Node و npm و git متسطبين، و [[user.name]] و [[user.email]] متظبطين في git)، في فولدر تجربة، ومن غير آخر سطر ([[code .]]) عشان ميفتحش VS Code.
+
+---
+
+## الجزء ١: الـ parameters والتحقق منها
+
+~~~powershell
+param(
+    [Parameter(Mandatory)]
+    [ValidatePattern('^[a-z0-9-]+$')]
+    [string]$Name,
+
+    [ValidateSet("node", "static")]
+    [string]$Type = "node",
+
+    [string]$Root = (Join-Path $HOME "projects")
+)
+~~~
+
+السطور اللي بين [[[ ]]] فوق كل parameter اسمها **attributes**: شروط PowerShell بيفحصها **قبل** ما أول سطر في السكربت يشتغل.
+
+### [[[Parameter(Mandatory)]]]
+
+[[$Name]] إجباري.
+
+### [[[ValidatePattern('^[a-z0-9-]+$')]]]
+
+القيمة لازم تطابق الـ **regex** ده (طريقة لوصف شكل النص):
+
+| الحتة | معناها |
+|---|---|
+| [[^]] | من أول النص |
+| [[[a-z0-9-]]] | حرف واحد من دول: حرف إنجليزي أو رقم أو شرطة |
+| [[+]] | واحد أو أكتر من اللي قبله |
+| [[$]] | لحد آخر النص |
+
+يعني الاسم كله حروف وأرقام وشرطات، من غير مسافات ولا رموز، لأنه هيبقى اسم الفولدر واسم الباكدج في package.json. جربت:
+
+~~~text .\new-project.ps1 -Name "My Shop"
+Cannot validate argument on parameter 'Name'. The argument "My Shop" does not match the "^[a-z0-9-]+$" pattern. Supply an argument that matches "^[a-z0-9-]+$" and try the command again.
+~~~
+
+ومتعملش أي حاجة. لكن خلي بالك: [[MyShop]] عدّى (المقارنة مش بتفرّق كابيتال وسمول افتراضيًا)، و npm قبله لأن [[npm init -y]] بيصغّر الاسم في package.json لوحده.
+
+### [[[ValidateSet("node", "static")]]]
+
+القيمة لازم تبقى واحدة من دول بالظبط:
+
+~~~text .\new-project.ps1 -Name site -Type foo
+Cannot validate argument on parameter 'Type'. The argument "foo" does not belong to the set "node,static" specified by the ValidateSet attribute. ...
+~~~
+
+وبونص: في الترمنال لما تكتب [[-Type ]] وتدوس Tab بيكمّلك القيم دي.
+
+### [[$Root]]
+
+مكان المشروع، والافتراضي [[projects]] جوه فولدر اليوزر. والسطور الفاضية بين الـ parameters للقراية بس.
+
+---
+
+## الجزء ٢: الفولدرات
+
+~~~powershell
+$ErrorActionPreference = "Stop"
+$dir = Join-Path $Root $Name
+if (Test-Path $dir) { throw "Folder already exists: $dir" }
+
+New-Item -ItemType Directory (Join-Path $dir "src") -Force | Out-Null
+Set-Location $dir
+~~~
+
+| السطر | ليه |
+|---|---|
+| [[$ErrorActionPreference = "Stop"]] | أي error من cmdlet يوقف |
+| [[$dir = Join-Path $Root $Name]] | مسار المشروع: [[.\my-shop]] |
+| [[if (Test-Path $dir) { throw ... }]] | لو موجود، وقّف قبل ما تكتب فوق مشروع حقيقي |
+| [[New-Item ... (Join-Path $dir "src") -Force]] | اعمل [[src]] جوه المشروع؛ [[-Force]] بيعمل [[my-shop]] الأب كمان في نفس الخطوة |
+| [[Set-Location $dir]] | ادخل المشروع، فكل الملفات الجاية بتتكتب جواه |
+
+التشغيلة التانية بنفس الاسم طلعت:
+
+~~~text الناتج
+Exception: ...\new-project.ps1:14
+     | Folder already exists: .\my-shop
+~~~
+
+---
+
+## الجزء ٣: الملفات
+
+### [[Set-Content README.md "# $Name" -Encoding utf8]]
+
+[[Set-Content]] بيكتب نص في ملف (بيعمله لو مش موجود). النص [["# $Name"]] بيبقى [[# my-shop]]، وده عنوان في Markdown. و [[-Encoding utf8]] نوع الترميز.
+
+### الـ .gitignore بـ here-string
+
+~~~powershell
+Set-Content .gitignore @"
+node_modules/
+dist/
+.env
+"@ -Encoding utf8
+~~~
+
+[[@"]] في آخر السطر و [["@]] في **أول** سطر لوحده: ده here-string، نص على كذا سطر. وكل اللي بينهم بيتكتب زي ما هو:
+
+~~~text .gitignore
+node_modules/
+dist/
+.env
+~~~
+
+يعني git يتجاهل الباكدجات ([[node_modules/]])، وناتج الـ build ([[dist/]])، وملف الأسرار ([[.env]]). وده بيتكتب **قبل** أول commit عشان دول ميدخلوش التاريخ أبدًا.
+
+### [[Set-Content .env.example "PORT=3000" -Encoding utf8]]
+
+مثال للمتغيرات اللي المشروع محتاجها من غير قيم حقيقية. ده بيدخل git، و [[.env]] الحقيقي لأ.
+
+### الـ BOM في 5.1
+
+[[utf8]] في 5.1 معناها «UTF-8 مع BOM»: ٣ bytes في أول الملف ([[EF BB BF]]). وفي 7 من غير BOM. ده أول سطر في README في الاتنين:
+
+~~~text Format-Hex README.md
+PowerShell 7.6:  23 20 6D 79 2D 73 68 6F 70 0D 0A            # my-shop..
+PowerShell 5.1:  EF BB BF 23 20 6D 79 2D 73 68 6F 70 0D 0A   ï»¿# my-shop..
+~~~
+
+git عدّاها عادي، بس أدوات بتقرا .env ممكن تتلخبط منها، فالأحسن تشغّله بـ 7.
+
+---
+
+## الجزء ٤: node أو static
+
+~~~powershell
+if ($Type -eq "node") {
+    npm init -y | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "npm init failed" }
+    Set-Content src\index.js 'console.log("hello")' -Encoding utf8
+} else {
+    Set-Content src\index.html "<h1>$Name</h1>" -Encoding utf8
+}
+~~~
+
+- [[-eq]] يعني بيساوي.
+- [[npm init -y]]: اعمل [[package.json]] بالقيم الافتراضية من غير أسئلة ([[-y]] = yes لكل حاجة). و [[| Out-Null]] يخفي الـ JSON اللي npm بيطبعه.
+- [[$LASTEXITCODE -ne 0]]: npm برنامج خارجي، و [[Stop]] مش بيوقف على فشله، فبنفحص الـ exit code بنفسنا.
+- [['console.log("hello")']] بين single quotes عشان الـ double quotes اللي جواه تتكتب زي ما هي.
+
+~~~text أول سطور package.json
+{
+  "name": "my-shop",
+  "version": "1.0.0",
+  "description": "",
+~~~
+
+و [[-Type static]] عمل ده من غير package.json:
+
+~~~text Get-ChildItem .\MyShop -Recurse -Name
+src
+.env.example
+.gitignore
+README.md
+src\index.html
+~~~
+
+(الـ static اتعمل بـ [[-Name MyShop]]، فده كمان بيأكد إن ValidatePattern قبل الكابيتال.)
+
+---
+
+## الجزء ٥: git والآخر
+
+~~~powershell
+git init -q
+git add -A
+git commit -q -m "chore: initial project structure"
+if ($LASTEXITCODE -ne 0) { throw "git commit failed (is user.name/user.email set?)" }
+~~~
+
+| السطر | معناه |
+|---|---|
+| [[git init -q]] | اعمل repo جديد. [[-q]] = quiet، من غير رسايل |
+| [[git add -A]] | ضيف كل الملفات (ما عدا اللي في .gitignore) |
+| [[git commit -q -m "..."]] | أول commit بالرسالة دي |
+| [[if ($LASTEXITCODE -ne 0)]] | git برنامج خارجي، فافحص. أشهر سبب للفشل إن اسمك وإيميلك مش متظبطين في git |
+
+وبعدين:
+
+- [[Write-Host "Created $dir" -ForegroundColor Green]]: رسالة النجاح.
+- [[if (Get-Command code -ErrorAction SilentlyContinue) { code . }]]: لو أمر [[code]] (VS Code) موجود، افتح الفولدر الحالي ([[.]]) فيه. ولو مش موجود، [[-ErrorAction SilentlyContinue]] بيخلي [[Get-Command]] يرجع فاضي من غير error، فالسطر بيتعدّى.
+
+~~~text الناتج في PowerShell 7.6
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+Created .\my-shop
+~~~
+
+التحذير من git: npm بيكتب package.json بنهايات سطور لينكس (LF)، و git على ويندوز بيقولك إنه هيحوّلها. عادي.
+
+وبعد ما السكربت خلص، الترمنال كان جوه [[...\try dir\my-shop]] بسبب [[Set-Location]]، و [[git log --oneline]] طلع commit واحد [[chore: initial project structure]].
+
+> في 5.1 لو شغلت السكربت وناتجه متحوّل ([[2>&1]] أو [[*> log.txt]])، سطر التحذير ده نفسه بيتحوّل error من نوع [[NativeCommandError]]، ومع [[Stop]] السكربت وقف عند [[git add -A]]. جربتها. من غير تحويل اشتغل عادي. في 7 الاتنين اشتغلوا.
+
+---
+
+## الخلاصة
+
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[ValidatePattern]] و [[ValidateSet]] | ارفض اسم أو نوع غلط قبل أي حاجة |
+| ٢ | [[if (Test-Path $dir) { throw }]] | متكتبش فوق مشروع موجود |
+| ٣ | [[New-Item -Force]] + [[Set-Location]] | الفولدرات، وادخلها |
+| ٤ | [[Set-Content]] + here-string | README و .gitignore و .env.example |
+| ٥ | [[npm init -y]] + [[$LASTEXITCODE]] | package.json، وافحص بنفسك |
+| ٦ | [[git init]] / [[add]] / [[commit]] | أول commit، بعد .gitignore |
+| ٧ | [[Get-Command code]] | افتح VS Code لو موجود |
+
+افتكر: [[Stop]] بيوقف على أخطاء الـ cmdlets بس، فـ npm و git محتاجين فحص [[$LASTEXITCODE]]. و .gitignore قبل أول commit دايمًا.`,
+          lines: [
+            R`بداية الـ parameters: هنا كل التحقق من المدخلات بيحصل قبل ما السكربت يعمل أي فولدر.`,
+            R`[[Parameter(Mandatory)]] بيخلي الـ parameter اللي تحته ([[Name]]) إجباري: من غيره السكربت هيسألك عليه. ممكن كذا attribute يتحطوا فوق بعض على نفس الـ parameter.`,
+            R`[[ValidatePattern]] بيرفض أي اسم مش ماشي مع الـ regex: [[^]] و [[$]] يعني الاسم كله من أوله لآخره لازم يبقى حروف من a لـ z وأرقام وشرطة. فـ [[My Shop]] (فيها مسافة) بتترفض برسالة قبل ما أي حاجة تتعمل، لأن الاسم هيبقى اسم الفولدر واسم الباكدج في npm. خلي بالك إنه مش بيفرّق كابيتال وسمول افتراضيًا.`,
+            R`[[Name]] نفسه: اسم المشروع كنص، والـ attributes اللي فوقه بتتطبق عليه هو.`,
+            R`[[ValidateSet]] بيقبل القيم دي بس، وبيدّيك Tab completion ليها في الترمنال. أي قيمة تانية زي [[react]] بتترفض برسالة فيها القيم المسموحة. ومش بيفرّق كابيتال وسمول، فـ [[Node]] بتعدّي.`,
+            R`[[Type]] نوع المشروع، والافتراضي [[node]] لو متبعتش.`,
+            R`[[Root]] الفولدر اللي المشروع هيتعمل جواه، والافتراضي [[projects]] جوه بروفايلك. بيتحسب وقت التشغيل، وممكن تبعت [[-Root .]] عشان تعمله في المكان اللي انت فيه.`,
+            R`قفلة [[param(]].`,
+            R`بيخلي أي error من cmdlet يوقف السكربت. مش بيأثر على [[npm]] و [[git]] لأنهم برامج خارجية، وعشان كده بنفحص [[$LASTEXITCODE]] بعدهم بإيدينا.`,
+            R`مسار فولدر المشروع: [[Join-Path]] بيلزق [[Root]] والاسم بالفاصل الصح.`,
+            R`لو الفولدر موجود بالفعل، [[throw]] بيوقف السكربت برسالة فيها المسار. من غيره كان هيكتب README و .gitignore فوق ملفات مشروع موجود، وده حماية لشغلك القديم.`,
+            R`بيعمل [[src]] جوه فولدر المشروع، و [[New-Item]] بيعمل الفولدرات اللي في النص لوحده (فولدر المشروع نفسه، وحتى [[Root]] لو مش موجود) في خطوة واحدة. و [[-Force]] بيمنع الـ error لو فولدر منهم موجود، و [[Out-Null]] بيرمي الـ object اللي بيرجّعه.`,
+            R`بيدخل فولدر المشروع عشان كل الملفات تحت تتكتب بمسارات نسبية قصيرة، و [[npm]] و [[git]] يشتغلوا هناك. والترمنال بيفضل هناك بعد ما السكربت يخلص (مقصود هنا).`,
+            R`بيكتب README بسطر عنوان. [[#]] هنا جوه نص بين [[" "]] فهو مش تعليق PowerShell، و [[$Name]] بيتبدّل بالاسم. [[-Encoding utf8]] في 5.1 بيحط BOM (3 بايت مخفيين) في أول الملف، وفي PowerShell 7 من غير BOM.`,
+            R`بداية here-string: [[@"]] لازم يبقى آخر حاجة على السطر، وكل اللي بعده لحد [["@]] نص واحد على كذا سطر، وده الـ argument التاني لـ [[Set-Content]] (المحتوى).`,
+            R`أول سطر في [[.gitignore]]: git يتجاهل فولدر [[node_modules]] اللي ممكن يبقى فيه آلاف الملفات اللي بتتعمل تاني بـ [[npm install]].`,
+            R`[[dist/]]: فولدر الـ build الناتج، بيتعمل من الكود فمالوش مكان في git.`,
+            R`[[.env]]: ملف الأسرار الحقيقية (باسوردات وتوكنز). ده أهم سطر، لأنه لو دخل أول commit السر بيفضل في تاريخ git حتى لو مسحته بعدين.`,
+            R`[["@]] بيقفل الـ here-string، ولازم يبقى في أول السطر من غير ولا مسافة قبله وإلا PowerShell مش هيعرف إن النص خلص. وبعده [[-Encoding utf8]] عادي كأي parameter.`,
+            R`[[.env.example]] بيوضّح للي هيشتغل على المشروع إيه المتغيرات المطلوبة، بقيم مثال مش حقيقية، وده بيدخل git عادي عكس [[.env]].`,
+            R`[[-eq]] بيقارن النوع اللي اتبعت، ومش بيفرّق كابيتال وسمول، فـ [[Node]] بتدخل هنا برضه.`,
+            R`[[npm init -y]] بيعمل [[package.json]] بالقيم الافتراضية من غير ما يسألك أسئلة، والاسم بياخده من اسم الفولدر. npm بيطبع الملف كله على الشاشة، و [[Out-Null]] بيخفيه.`,
+            R`npm برنامج خارجي، ففشله مش بيوقف السكربت لوحده رغم [[Stop]]. [[$LASTEXITCODE]] فيه كود خروجه، ولو مش صفر [[throw]] بيوقف برسالة بدل ما يكمّل لمشروع ناقص.`,
+            R`ملف بداية للكود. النص بين [[' ']] فمفيش أي تبديل جواه، والـ [[" "]] اللي جوه بتتكتب زي ما هي في الملف.`,
+            R`[[else]]: يعني النوع [[static]]، مشروع HTML من غير npm.`,
+            R`صفحة HTML فيها اسم المشروع كعنوان. هنا [[" "]] عشان [[$Name]] يتبدّل.`,
+            R`قفلة [[if]]/[[else]].`,
+            R`[[git init]] بيعمل repository جديد (فولدر [[.git]] المخفي)، و [[-q]] بيسكّت رسالة «Initialized empty Git repository».`,
+            R`[[git add -A]] بيجهّز كل الملفات للـ commit. ولأن [[.gitignore]] اتكتب قبله، [[node_modules]] و [[.env]] مش هيدخلوا.`,
+            R`أول commit برسالة على شكل Conventional Commits ([[chore:]] يعني تجهيزات مش ميزة). [[-q]] بيسكّت ملخص الملفات.`,
+            R`لو [[user.name]] أو [[user.email]] مش متظبطين، git بيرفض الـ commit ويرجّع كود غير صفر، والرسالة بتقولك السبب الأشهر بدل ما تفضل محتار.`,
+            R`رسالة النجاح بالأخضر فيها مسار المشروع، وده بيوصل لهنا بس لو كل الخطوات اللي فوق نجحت.`,
+            R`[[Get-Command code]] بيدوّر على VS Code في الـ PATH، و [[-ErrorAction SilentlyContinue]] بتسكّت الـ error لو مش متسطب. لو لقاه، [[code .]] بيفتح الفولدر الحالي (المشروع) فيه؛ ولو لأ السطر بيعدّي من غير ما السكربت يفشل.`
+          ],
+          sol: R`جربته على PowerShell 7.6 و 5.1 (من غير سطر [[code .]])، في فولدر تجربة اسمه فيه مسافة: [[-Name my-shop -Root .]] طبع [[Created .\my-shop]] بالأخضر (وقبلها git طبع [[warning: in the working copy of 'package.json', LF will be replaced by CRLF...]]، لأن npm بيكتب package.json بنهايات سطور لينكس، وده عادي على ويندوز)، والفولدر فيه [[.git]] و [[src]] و [[.env.example]] و [[.gitignore]] و [[package.json]] و [[README.md]]، و [[git log --oneline]] فيه commit واحد [[chore: initial project structure]]. ولما عملت node_modules و .env جواه، [[git status]] مشافهمش.
+
+الفرق في 5.1: [[-Encoding utf8]] حط BOM في أول README و .gitignore و .env.example. git عدّاها عادي، بس لو أداة بتقرا .env بتتلخبط من الـ BOM، شغّل السكربت بـ PowerShell 7 (هناك [[utf8]] من غير BOM).
+
+[[-Name "My Shop"]] طلع [[Cannot validate argument on parameter 'Name'. The argument "My Shop" does not match the "^[a-z0-9-]+$" pattern.]] قبل ما أي حاجة تتعمل. ونفس الاسم تاني طلع [[Folder already exists: ...my-shop]]. و [[-Type static]] عمل [[src\index.html]] من غير package.json. والـ .editorconfig: سطر [[Set-Content]] زيادة بـ here-string فيه [[root = true]] وقواعد المسافات، قبل [[git add]].`
         }
       ]
     }

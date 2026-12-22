@@ -1,6 +1,392 @@
 // تكملة تاب ps: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/ps/01.js (شرح حقول الدرس في أوله)
 MORE("ps", [
     {
+      t: "قراءة وكتابة الملفات",
+      l: 1,
+      n: "",
+      projects: [
+        { lvl: 'صغير', t: R`نظرة سريعة على لوج`, what: R`سطرين لأي ملف لوج: عدد السطور بـ [[(Get-Content app.log).Count]]، وآخر ١٠ سطور بـ [[-Tail 10]]، وأول سطر (امتى اللوج بدأ) بـ [[-TotalCount 1]]. من درس «اقرا الملف».`, done: R`التلات أرقام بتطابق اللي بتشوفه لو فتحت الملف في notepad، والأمر بيخلص بسرعة حتى على لوج كبير، عشان [[-Tail]] بيقرا من آخر الملف.` },
+        { lvl: 'صغير', t: R`مولّد .env نضيف`, what: R`اعمل [[.env]] بـ [[Set-Content]] لأول سطر و [[Add-Content]] للباقي، من غير [[-Encoding utf8]] في 5.1 (هناك بيحط BOM)، بحيث الملف يطلع من غير BOM في النسختين: في 7 الـ default كويس، وفي 5.1 الـ default بتاع [[Set-Content]] (ANSI) آمن طول ما الملف كله حروف إنجليزي. من درس «اكتب في ملف».`, done: R`[[Format-Hex .env]] أول بايت فيه [[50]] (حرف P في PORT) مش [[EF BB BF]]، في النسختين. وتشغيله تاني بيسيب الملف بنفس السطور (Set-Content الأول بيمسح القديم) مش متكررة.` },
+        { lvl: 'متوسط', t: R`تقرير package.json`, what: R`اقرا [[package.json]] بـ [[ConvertFrom-Json]]، واكتب [[report.txt]] فيه: الاسم والنسخة، وعدد الـ dependencies وعدد الـ devDependencies ([[.PSObject.Properties.Name]] و [[.Count]])، وأسامي الـ scripts. من دروس الوحدة كلها.`, done: R`الأرقام في التقرير بتطابق اللي في الملف لو عدّيتهم بإيدك، ولو المشروع مفيهوش [[devDependencies]] التقرير بيكتب [[0]] مش error.` },
+        { lvl: 'متوسط', t: R`رفع رقم النسخة`, what: R`سطور بتقرا [[version]] من نسخة من [[package.json]]، وتحوّلها لـ version object بـ [[$v = [version]$pkg.version]] وتزوّد الرقم الأخير (patch)، وتكتب الملف تاني بـ [[ConvertTo-Json -Depth 10]]، وقبلها [[Copy-Item]] للأصل لـ [[package.json.bak]]. من الوحدة دي و «انسخ».`, done: R`[[1.2.3]] بقت [[1.2.4]]، والـ [[.bak]] فيه النسخة القديمة، وكل الحقول التانية (scripts و dependencies) لسه موجودة لما تقراه تاني بـ ConvertFrom-Json.` },
+        { lvl: 'كبير', t: R`محرّر config آمن`, what: R`سكربت [[set-config.ps1]] بيغيّر قيمة واحدة في [[config.json]] متداخل: لو الملف مش موجود ([[Test-Path]]) يطبع رسالة ويقف، ولو الـ JSON بايظ يمسك الـ error بـ [[try { ... } catch { ... }]] ويطبع رسالة مفهومة بدل الأحمر الطويل، وقبل أي كتابة ياخد [[Copy-Item]] لـ [[config.json.bak]]، ويكتب بـ [[-Depth 10]]، ويضيف سطر لـ [[config.log]] بـ [[Add-Content]] فيه الوقت والقيمة القديمة والجديدة. بيجمع الوحدة دي مع «ملفات وفولدرات».`, done: R`٤ تجارب: ملف مش موجود بيطبع رسالتك بس، و JSON فيه غلطة بيطبع رسالتك والملف متلمسش، وتغيير عادي بيغيّر القيمة والباقي سليم (مفيش [[@{]] في الملف)، وتشغيله تاني بنفس القيمة بيشتغل عادي واللوج فيه سطر لكل مرة.`, ext: R`خليه يقبل مسار القيمة كنص زي [[db.port]]، ويتأكد إن نوع القيمة الجديدة زي القديمة (رقم مكان رقم)، ويحتفظ بآخر ٥ نسخ backup بس ويمسح الأقدم.` },
+        { lvl: 'فكرة', t: R`دفتر يومي في الترمنال`, what: R`أداة ملاحظات انت تصمّمها: كل ملاحظة سطر فيه التاريخ، أو ملف JSON فيه لستة objects. تضيف ملاحظة، وتعرض آخر ٥، وتدوّر في القديم. انت اللي بتقرر الشكل (نص ولا JSON) وليه.`, done: R`تقدر تضيف ملاحظة وتقراها تاني بعد ما تقفل النافذة وتفتح واحدة جديدة، والملف بيفضل سليم بعد ٢٠ ملاحظة.`, ext: R`لما توصل لوحدة البحث، زوّد بحث بكلمة بـ [[Select-String]]، وبعد درس الـ functions حوّلها لأمرين [[note]] و [[notes]] في [[$PROFILE]].` },
+      ],
+      items: [
+        {
+          cmd: "Get-Content",
+          title: "اقرا الملف (cat / tail)",
+          desc: R`[[Get-Content]] بيقرا ملف ويطبعه، زي [[cat]] في bash و [[type]] في CMD، واختصاراته [[cat]] و [[gc]] و [[type]]. الناتج مش نص واحد: ده array، كل سطر عنصر لوحده، فـ [[(Get-Content app.log).Count]] بيرجع عدد السطور (الأقواس بتنفّذ الأول وبعدين [[.Count]] بتعدّ).
+
+الإضافات: [[-Tail 20]] آخر ٢٠ سطر بس (زي [[tail -n 20]])، و [[-Wait]] بيفضل فاتح الملف ويطبع أي سطر جديد يتضاف (زي [[tail -f]]) لحد ما تدوس Ctrl+C، و [[-TotalCount 5]] أول ٥ سطور (زي head). و [[-Raw]] بيقرا الملف كله كنص واحد بدل array، ودي اللي محتاجها مع JSON (الدرس اللي بعد الجاي).
+
+مع لوج كبير متعملش [[-Wait]] لوحدها، هيطبع الملف كله الأول. استخدم [[-Tail 5 -Wait]] زي السطر التالت. ولو العربي طالع رموز غريبة في 5.1، حدد الترميز: [[-Encoding utf8]].`,
+          example: R`Get-Content package.json
+Get-Content app.log -Tail 20
+Get-Content app.log -Tail 5 -Wait
+(Get-Content app.log).Count`,
+          try: R`في نافذة [[Get-Content app.log -Wait]]، وفي نافذة تانية [[Add-Content app.log "hello"]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-Content app.log -TotalCount 3]] وبعدين [[Get-Content app.log -Tail 3]].`, done: R`أول ٣ سطور وآخر ٣ سطور، و [[(Get-Content app.log).Count]] بيساوي عدد السطور اللي notepad بيوريهولك.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** حط السطور في متغير [[$lines = Get-Content app.log]] واطبع آخر سطر وطوله: [[$lines[-1]; $lines[-1].Length]].`, done: R`آخر سطر هو نفسه اللي [[-Tail 1]] بيطلّعه، والطول رقم بعدد حروفه. و [[-1]] معناها «آخر عنصر» من غير ما تعرف العدد.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** اعمل ملف فاضي وملف فيه سطر واحد، واطبع [[.Count]] لكل واحد، وبعدين [[(Get-Content one.txt).GetType().Name]].`, done: R`الفاضي [[0]] واللي فيه سطر [[1]] (في 7 و 5.1)، بس النوع [[String]] مش array. يعني الـ index صفر على ملف سطر واحد بيرجّع أول **حرف** في السطر مش السطر كله، وعشان كده تكتب [[@(Get-Content one.txt)]] لما تحتاج array دايمًا.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** اعمل لوج تجريبي [[1..50 | % { "2026-01-31 INFO request $_" } | Set-Content app.log]]، واطبع السطور من ١٠ لـ ١٢ بس، وآخر سطرين، وعدد السطور.`, done: R`[[(Get-Content app.log)[9..11] ]] بيطبع [[request 10]] لـ [[request 12]] (الـ index بيبدأ من صفر)، و [[-Tail 2]] بيطبع ٤٩ و ٥٠، و [[.Count]] بيرجّع [[50]].` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** اعمل ملف ٢٠٠ ألف سطر [[1..200000 | % { "line $_" } | Set-Content big.log]]، وقيس [[Measure-Command { (Get-Content big.log).Count }]] قصاد [[Measure-Command { [IO.File]::ReadAllLines("$PWD\big.log").Count }]].`, done: R`كاتب الرقمين بالـ milliseconds من جهازك، و ReadAllLines أسرع بعشرات المرات (عندنا حوالي ١٩٠٠ قصاد ٦٠ في 7، و ١٦٠٠ قصاد ٢٠ في 5.1)، وتقدر تقول ليه: Get-Content بيعمل object لكل سطر.` },
+          ],
+          deep: {
+            why: R`قراية ملف هي أكتر حاجة بتعملها بعد ls: تشوف .env، أو config، أو آخر سطور في لوج وقع فيه السيرفر. Get-Content بيعمل شغل cat و head و tail و tail -f في أمر واحد.`,
+            how: R`[[Get-Content file.txt]] بيرجّع array من السطور: كل سطر عنصر نصي (String) لوحده، ومن غير علامة السطر الجديد. ولو الملف سطر واحد بيرجّع نص واحد مش array، ولو فاضي بيرجّع [[$null]]، و [[.Count]] بتشتغل صح في الحالات التلاتة (1 و 0).
+
+[[-Tail 20]] آخر ٢٠ سطر (زي [[tail -n 20]])، و [[-TotalCount 5]] أول ٥ (زي [[head]]). و [[-Wait]] بيفضل فاتح الملف ويطبع أي سطر جديد يتكتب فيه (زي [[tail -f]]) لحد ما تدوس Ctrl+C.
+
+و [[-Raw]] بيرجّع الملف كله كنص واحد بدل سطور، وده اللي محتاجه قبل [[ConvertFrom-Json]]. وخلي بالك إن Get-Content من غير [[-Tail]] بيقرا الملف كله، فعلى لوج حجمه جيجات استخدم [[-Tail]] أو [[-TotalCount]].`,
+            when: "قراية .env. قراية config.json. مراقبة لوج.",
+            mistakes: "تستخدمه على لوج ضخم بـ -Wait وتحمّله كله. استخدم -Tail مع -Wait."
+          },
+          teach: R`## الفكرة
+
+[[Get-Content]] بيقرا الملف ويرجّعه **سطور**: array، كل سطر عنصر لوحده. الأمثلة اتجربت في PowerShell 7.6 على [[package.json]] صغير و [[app.log]] فيه ٣١ سطر: ٣٠ سطر [[INFO]] وفي الآخر سطر [[ERROR]].
+
+---
+
+## ١. [[Get-Content package.json]]
+
+~~~text الناتج
+{
+  "name": "myapp",
+  "version": "1.2.0",
+  "scripts": { "dev": "node index.js" },
+  "dependencies": { "express": "^4.19.2", "dotenv": "^16.4.5" }
+}
+~~~
+
+الملف زي ما هو، زي [[cat]] في bash.
+
+---
+
+## ٢. [[Get-Content app.log -Tail 20]]
+
+[[-Tail 20]] = آخر ٢٠ سطر. جربتها بـ [[-Tail 3]] عشان الناتج يبقى قصير:
+
+~~~text الناتج
+2026-10-06 10:00:29 INFO request 29
+2026-10-06 10:00:30 INFO request 30
+2026-10-06 10:01:00 ERROR db timeout
+~~~
+
+ليه الآخر؟ لأن اللوج بيتكتب من تحت، فآخر سطور = آخر اللي حصل. والعكس [[-TotalCount 2]] طبع أول سطرين ([[request 1]] و [[request 2]]).
+
+---
+
+## ٣. [[Get-Content app.log -Tail 5 -Wait]]
+
+[[-Wait]] = متقفلش الملف. اطبع آخر ٥، وبعدين استنى، وكل ما سطر جديد يتضاف اطبعه. الأمر مش بيرجعلك الـ prompt لحد ما تدوس Ctrl+C. ده [[tail -f]] بتاع لينكس، وبيتستخدم وانت بتشغّل سيرفر وعايز تشوف اللوج لحظة بلحظة.
+
+ليه [[-Tail 5]] معاه؟ من غيره [[-Wait]] بيطبع الملف **كله** الأول، ولوج فيه مليون سطر هيغرّق الشاشة.
+
+---
+
+## ٤. [[(Get-Content app.log).Count]]
+
+~~~text الناتج
+31
+~~~
+
+الأقواس نفّذت [[Get-Content]] الأول، فبقى في إيدنا array من ٣١ نص، و [[.Count]] عدّتهم. نتأكد من النوع:
+
+| الأمر | الناتج | يعني |
+|---|---|---|
+| [[(Get-Content app.log).GetType().Name]] | [[Object[]]] | array |
+| [[(Get-Content app.log -Raw).GetType().Name]] | [[String]] | نص واحد |
+| [[(Get-Content app.log)[0]]] | أول سطر | العدّ من صفر |
+| [[(Get-Content app.log)[-1]]] | [[... ERROR db timeout]] | [[-1]] = آخر عنصر |
+
+[[GetType()]] method بتقول نوع أي حاجة، و [[.Name]] اسم النوع. و [[-Raw]] بيقرا الملف كنص واحد بدل سطور، ودي اللي محتاجها مع JSON.
+
+---
+
+## الخلاصة
+
+| عايز | PowerShell | bash |
+|---|---|---|
+| الملف كله | [[Get-Content f]] | [[cat f]] |
+| آخر N | [[Get-Content f -Tail N]] | [[tail -n N f]] |
+| أول N | [[Get-Content f -TotalCount N]] | [[head -n N f]] |
+| تابع الجديد | [[Get-Content f -Tail 5 -Wait]] | [[tail -f f]] |
+| عدد السطور | [[(Get-Content f).Count]] | [[wc -l f]] |
+| نص واحد | [[Get-Content f -Raw]] | [[cat f]] |`,
+          lines: [
+            "اطبع الملف كله (زي cat).",
+            "آخر ٢٠ سطر (زي tail).",
+            "آخر ٥ سطور وتابع اللي جاي (زي tail -f). Ctrl+C يوقف.",
+            "عدد السطور، لأن Get-Content بيرجع array وكل سطر عنصر."
+          ],
+          sol: R`في النافذة الأولى [[Get-Content app.log -Wait]] هيطبع محتوى الملف الموجود ويفضل مستني. أول ما تكتب [[Add-Content app.log "hello"]] في النافذة التانية، هتلاقي [[hello]] ظهرت في الأولى خلال ثانية تقريبًا. تخرج من المتابعة بـ Ctrl+C.
+
+لو الملف كبير ضيف [[-Tail 5]] عشان ميطبعش كل اللي فيه الأول. ولو مظهرش حاجة، اتأكد إن النافذتين واقفين في نفس الفولدر (الاسم نسبي)، بـ [[Get-Location]] في الاتنين.`
+        },
+        {
+          cmd: "Set-Content / Add-Content",
+          title: "اكتب في ملف",
+          desc: "Set-Content بيكتب من الأول، Add-Content بيضيف. [[>]] و [[>>]] شغالين برضه. في PowerShell 7 كله UTF-8 عادي. في Windows PowerShell 5.1 القديم [[>]] بتكتب UTF-16، وحتى [[-Encoding utf8]] بتحط علامة BOM مخفية في أول الملف، والاتنين ممكن يبوّظوا ملفات .env مع Node. الحل الأنضف: استخدم PowerShell 7 (أول أمر في الأساسيات).",
+          example: R`Set-Content .env "PORT=3000" -Encoding utf8
+Add-Content .env "NODE_ENV=development"
+Get-Process | Out-File procs.txt -Encoding utf8`,
+          try: "اعمل .env بسطرين واعرضه.",
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Set-Content .env 'PORT=3000']] وبعدين [[Add-Content .env 'DEBUG=true']] وبعدين [[Set-Content .env 'PORT=4000']].`, done: R`[[Get-Content .env]] بيطبع سطر واحد بس: [[PORT=4000]]. الـ Set التاني مسح كل اللي قبله.` },
+            { lvl: 'تطبيق', t: R`**ابني:** اكتب سطر لوج فيه الوقت: [[Add-Content run.log "$(Get-Date -Format s) started"]]، وشغّله ٣ مرات.`, done: R`[[Get-Content run.log]] فيه ٣ سطور، كل واحد بيبدأ بتاريخ ووقت بالشكل [[2026-01-31T14:05:09]]، والأحدث في الآخر.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** في 5.1 اكتب [[Set-Content a.txt 'a' -Encoding utf8]] و [['a' > b.txt]]، وافتح الاتنين بـ [[Format-Hex]]. وبعدين اعمل نفس الحاجة في 7.`, done: R`في 5.1: [[a.txt]] بيبدأ بـ [[EF BB BF]] (BOM) و [[b.txt]] بيبدأ بـ [[FF FE]] (UTF-16). في 7 الاتنين بيبدأوا بـ [[61]] على طول (حرف a). وده سبب إن [[.env]] معمول بـ 5.1 ممكن Node ميقراش أول سطر فيه صح.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Process -Id $PID | Set-Content procs.txt]] المفروض يحفظ بيانات العملية. افتح الملف، واعرف ليه الناتج مش مفيد، وصلّحه.`, done: R`الملف فيه سطر واحد [[System.Diagnostics.Process (pwsh)]] ([[(powershell)]] في 5.1): Set-Content بيكتب كل object كنص بـ ToString. و [[Get-Process -Id $PID | Out-File procs.txt]] بيكتب الجدول زي ما بيظهر على الشاشة.` },
+            { lvl: 'سريع', t: R`**مسألة:** اكتب [[abc]] في ملف من غير سطر جديد في الآخر. قارن [[Set-Content n1.txt 'abc']] بـ [[Set-Content n2.txt 'abc' -NoNewline]] بالحجم.`, done: R`[[(Get-Item n1.txt).Length]] بيرجّع [[5]] (الحروف التلاتة و CR و LF) و [[n2.txt]] بيرجّع [[3]]، في 7 و 5.1.` },
+          ],
+          deep: {
+            why: R`سكربتات كتير بتكتب ملفات: .env لمشروع جديد، أو لوج، أو ناتج أمر عايز تحفظه. والكتابة على ويندوز فيها فخ الترميز (UTF-16 و BOM) اللي بيبوّظ ملفات بتقراها أدوات تانية، فلازم تعرف الأمر بيكتب إزاي.`,
+            how: R`[[Set-Content]] بيكتب ويمسح اللي كان (زي [[>]]). [[Add-Content]] بيضيف في الآخر (زي [[>>]]).
+
+الـ encoding الافتراضي بيفرق: في 5.1 [[Set-Content]] بيكتب ANSI و [[>]] بيكتب UTF-16، وفي PowerShell 7 الاتنين UTF-8 من غير BOM. [[-Encoding UTF8]] صريح. [[-Encoding ASCII]] لملفات تانية ممكن تحتاجها.
+
+[[Out-File]] بديل: بتاخد output من pipeline وتكتبه.`,
+            when: "سكربت بيكتب .env. حفظ ناتج أمر في ملف.",
+            mistakes: "Set-Content مع [[-Encoding UTF8]] على ويندوز القديم بيحط BOM في الأول. استخدم [[-Encoding UTF8NoBOM]] مع PowerShell 7."
+          },
+          teach: R`## الفكرة
+
+[[Set-Content]] = اكتب الملف من الأول (اللي كان فيه يتمسح). [[Add-Content]] = ضيف في الآخر. و [[Out-File]] = خد ناتج أي أمر واكتبه في ملف. والمهم في الدرس ده **الترميز**، فهنبص على البايتات نفسها.
+
+---
+
+## ١. [[Set-Content .env "PORT=3000" -Encoding utf8]]
+
+| الحتة | معناها |
+|---|---|
+| [[.env]] | اسم الملف. لو مش موجود بيتعمل، ولو موجود بيتمسح اللي فيه |
+| [["PORT=3000"]] | اللي هيتكتب |
+| [[-Encoding utf8]] | اكتب الحروف بترميز UTF-8 |
+
+### يعني إيه encoding؟
+
+الملف على الديسك أرقام (بايتات). الـ encoding هو القاموس اللي بيقول كل حرف يتكتب بأنهي رقم. UTF-8 هو القاموس اللي كل الأدوات الحديثة (Node و Git و VS Code) متوقعاه، وفيه الحروف الإنجليزية بايت واحد لكل حرف.
+
+---
+
+## ٢. [[Add-Content .env "NODE_ENV=development"]]
+
+بيضيف سطر جديد في الآخر من غير ما يلمس اللي قبله.
+
+~~~powershell
+Get-Content .env
+(Get-Content .env).Count
+~~~
+
+~~~text الناتج (PowerShell 7.6)
+PORT=3000
+NODE_ENV=development
+2
+~~~
+
+---
+
+## ٣. نبص على البايتات: ليه 5.1 بتعمل مشاكل
+
+~~~powershell
+[System.IO.File]::ReadAllBytes("$PWD\.env")[0..3] -join ' '
+~~~
+
+السطر ده بيقرا الملف أرقام، بترتيب التنفيذ:
+
+1. [[$PWD]] متغير جاهز فيه الفولدر الحالي، فـ [["$PWD\.env"]] المسار الكامل.
+2. [[[System.IO.File]::ReadAllBytes(...)]] بينادي function جاهزة من .NET (المكتبة اللي PowerShell مبني عليها) بترجّع بايتات الملف. [[::]] معناها «نادي حاجة جاهزة جوه النوع ده».
+3. [[[0..3]]] أول ٤ بايتات بس: [[0..3]] يعني من 0 لـ 3.
+4. [[-join ' ']] لزقهم بمسافة.
+
+| اتكتب بـ | أول البايتات | يعني |
+|---|---|---|
+| PowerShell 7: [[Set-Content -Encoding utf8]] | [[80 79 82 84]] | P و O و R و T على طول. نضيف |
+| PowerShell 7: [[>]] | [[80 79 82 84]] | نفس الكلام |
+| 5.1: [[Set-Content -Encoding utf8]] | [[239 187 191 80 79]] | ٣ بايتات زيادة قبل P: ده الـ BOM |
+| 5.1: [[>]] | [[255 254 80 0 79 0]] | UTF-16: كل حرف بايتين (P وبعدها صفر) |
+
+الـ BOM (Byte Order Mark) علامة مخفية في أول الملف. المحرر مش هيوريهالك، بس برنامج زي مكتبة dotenv ممكن يقرا أول مفتاح على إنه «BOM+PORT» مش «PORT». وملف UTF-16 كتير من أدوات لينكس و Node مش بتفهمه أصلًا.
+
+---
+
+## ٤. [[Get-Process | Out-File procs.txt -Encoding utf8]]
+
+[[Out-File]] بياخد اللي جاي في الـ pipe ويكتبه **زي ما كان هيتطبع على الشاشة**. جربتها على عملية واحدة ([[Get-Process -Id $PID]]):
+
+~~~text Get-Content procs.txt
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     67    35.75      95.70       0.66   38208   1 pwsh
+~~~
+
+يعني الملف فيه الجدول كنص، مش بيانات تقدر تقراها تاني كـ objects. للبيانات استخدم Export-Csv أو ConvertTo-Json (درس «صدّر الناتج»).
+
+---
+
+## الخلاصة
+
+| عايز | PowerShell | bash |
+|---|---|---|
+| اكتب من الأول | [[Set-Content f "..."]] | [[echo "..." > f]] |
+| ضيف في الآخر | [[Add-Content f "..."]] | [[echo "..." >> f]] |
+| ناتج أمر لملف | [[أمر | Out-File f]] | [[أمر > f]] |
+
+- في PowerShell 7 كله UTF-8 من غير BOM. خلّص.
+- في 5.1: [[>]] = UTF-16، و [[-Encoding utf8]] = UTF-8 **بـ** BOM. لو الملف رايح لـ Node أو Git، اكتبه من PowerShell 7.`,
+          lines: [
+            "اكتب في الملف ويمسح القديم (زي [[>]]). [[-Encoding utf8]]: في PowerShell 7 من غير BOM، لكن في 5.1 بيحط BOM في أول الملف.",
+            "ضيف سطر في الآخر (زي [[>>]]).",
+            "ودّي ناتج أمر لملف بدل الشاشة."
+          ],
+          sol: R`[[Set-Content .env "PORT=3000"]] وبعدين [[Add-Content .env "NODE_ENV=development"]] وبعدين [[Get-Content .env]] بيطبع السطرين: [[PORT=3000]] و [[NODE_ENV=development]]. و [[(Get-Content .env).Count]] يرجع [[2]].
+
+لو لقيت سطر واحد بس، يبقى استخدمت Set-Content في المرتين فالتانية كتبت فوق الأولى. ولو انت على PowerShell 7 الملف UTF-8 من غير BOM (أنا فحصت أول بايتات الملف فطلعوا حروف PORT على طول). أما في 5.1، [[-Encoding utf8]] بيحط 3 بايتات BOM في الأول، وساعات مكتبة .env تقرا أول مفتاح على إنه مش PORT، فيبقى [[process.env.PORT]] فاضي من غير سبب واضح.`
+        },
+        {
+          cmd: "ConvertFrom-Json",
+          title: "اقرا JSON كـ object",
+          desc: R`JSON نص، و [[ConvertFrom-Json]] بيحوّله لـ object تقدر تقرا منه بالنقطة: [[$pkg.version]] و [[$pkg.scripts.dev]]. مفيد مع package.json وملفات الإعدادات وردود الـ APIs. في bash محتاج أداة زي [[jq]]، هنا مبني جوه.
+
+في السطر الأول [[$pkg]] متغير (أي اسم بيبدأ بـ [[$]])، و [[=]] بتحط فيه الناتج. [[-Raw]] بتقرا الملف كله نص واحد (من غيرها Get-Content بيرجع سطور منفصلة. ConvertFrom-Json في 7.6 و 5.1 لمّ السطور واشتغل في تجربتي، بس [[-Raw]] أسرع وأوضح). والـ [[|]] بتبعت النص لـ ConvertFrom-Json.
+
+بعد كده [[$pkg.dependencies]] نفسه object جواه حقول، فبيتطبع كجدول بأسامي المكتبات ونسخها. ولو كتبت اسم حقل مش موجود مش هيطلع error، هيرجع فاضي ([[$null]])، فلو حاجة رجعت فاضية راجع الاسم والكابيتال. ولو عايز تعدّل وتكتب الملف تاني، ده درس «عدّل ملف JSON واكتبه» في المستوى التالت.`,
+          example: R`$pkg = Get-Content package.json -Raw | ConvertFrom-Json
+$pkg.version
+$pkg.dependencies`,
+          try: "اطبع اسم ونسخة أي مشروع Node عندك.",
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اطبع الـ scripts بتاعة مشروع: [[(Get-Content package.json -Raw | ConvertFrom-Json).scripts]].`, done: R`كل script باسمه وأمره زي ما هو في الملف، ولو كتبت [[.scripts.dev]] بيطبع أمر dev لوحده.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** اطبع أسامي الـ dependencies بس من غير النسخ: [[$pkg.dependencies.PSObject.Properties.Name]]، وعدّهم بـ [[.Count]].`, done: R`سطر لكل باكدج، والعدد بيساوي عدد السطور جوه [[dependencies]] في الملف.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** على نسخة من config متداخل ٣ مستويات ([[{"a":{"b":{"c":{"d":1}}}}]])، غيّر قيمة واكتبه بـ [[ConvertTo-Json]] من غير [[-Depth]]، وبعدين بـ [[-Depth 10]].`, done: R`من غير Depth المستوى التالت بقى نص [[@{d=1}]] بدل object (والـ default عمقه ٢)، و 7 بيطبع [[WARNING: Resulting JSON is truncated]] لكن 5.1 بيعمل كده ساكت. وبـ [[-Depth 10]] الملف بيرجع زي الأصل.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[$j = '[{"name":"mona","age":31},{"name":"omar","age":24}]']]. اطبع أسامي اللي سنّهم أكبر من ٢٥ بـ [[$j | ConvertFrom-Json | Where-Object age -gt 25]] في 7 وفي 5.1، وصلّحه عشان يشتغل في الاتنين.`, done: R`7 بيطبع [[mona]] و 5.1 مبيطبعش حاجة: 5.1 بيبعت الـ array كلها كـ object واحد في الـ pipe. التصليح [[$users = $j | ConvertFrom-Json; $users | Where-Object age -gt 25]] (أو قوسين حوالين ConvertFrom-Json) بيطبع [[mona]] في الاتنين.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** ملف config فيه comment و comma زيادة: [[{"port": 3000, // dev]] وبعده [[}]] في سطر لوحده. اقراه بـ ConvertFrom-Json في 7 وفي 5.1، وقرّر تصلّح الملف ولا السكربت.`, done: R`7 بيقراه عادي ويطبع [[3000]]، و 5.1 بيقع ([[Invalid object passed in, ':' or '}' expected.]] بسبب الـ comment، و [[Invalid JSON primitive]] لو الـ comma الزيادة لوحدها). والقرار: الملف يبقى JSON صافي من غير comments لو أي حد هيقراه بـ 5.1 أو بأداة تانية.` },
+          ],
+          deep: {
+            why: "تتعامل مع JSON response من API أو تقرا ملف JSON. PowerShell بيحوّله لـ objects تقدر توصل لـ properties بسهولة.",
+            how: R`[[ConvertFrom-Json]] بياخد نص JSON ويرجّع object: كل مفتاح بيبقى property، وكل array بتبقى array، والأرقام والـ true/false بيبقوا أنواعهم الحقيقية مش نص. و [[ConvertTo-Json]] بيعمل العكس.
+
+مع [[Invoke-WebRequest]] الرد جاي نص، فتعمل [[| ConvertFrom-Json]]. أما [[Invoke-RestMethod]] فبيحوّل الـ JSON لوحده.
+
+[[-Depth]] في [[ConvertTo-Json]] مهمة: الافتراضي ٢ مستوى بس، واللي أعمق بيتحول لنص زي [[@{d=1}]] أو اسم النوع [[System.Collections.Hashtable]] بدل JSON. لو عندك JSON متداخل، زوّد الرقم: [[-Depth 10]]. وفي PowerShell 7 فيه [[ConvertFrom-Json -AsHashtable]] لو عايز hashtable بدل object، ودي مش موجودة في 5.1.`,
+            when: "أي تعامل مع API responses أو قراية package.json أو config.json.",
+            mistakes: "ConvertTo-Json بـ Depth قليل يقطع الـ objects العميقة ويحوّل بعضها لنص زي «System.Object»."
+          },
+          teach: R`## الفكرة
+
+JSON مجرد نص. [[ConvertFrom-Json]] بيحوّله object، فتقرا منه بالنقطة. اتجرب في PowerShell 7.6 على الـ package.json ده:
+
+~~~text package.json
+{
+  "name": "myapp",
+  "version": "1.2.0",
+  "scripts": { "dev": "node index.js" },
+  "dependencies": { "express": "^4.19.2", "dotenv": "^16.4.5" }
+}
+~~~
+
+---
+
+## ١. [[$pkg = Get-Content package.json -Raw | ConvertFrom-Json]]
+
+بترتيب التنفيذ:
+
+### [[Get-Content package.json -Raw]]
+
+بيقرا الملف كله كنص **واحد** ([[-Raw]]). جربت [[(Get-Content package.json -Raw).GetType().Name]] فطلع [[String]].
+
+### [[| ConvertFrom-Json]]
+
+بياخد النص ويفهمه: كل [[{ }]] في JSON بيبقى object، وكل [[[ ]]] بيبقى array، وكل [["key": value]] بيبقى خانة.
+
+### [[$pkg =]]
+
+بيحط الـ object في متغير اسمه [[$pkg]]، فالسطر ده مش بيطبع حاجة.
+
+ونوع اللي في [[$pkg]]:
+
+~~~powershell
+$pkg | Get-Member -MemberType NoteProperty
+~~~
+
+~~~text الناتج
+   TypeName: System.Management.Automation.PSCustomObject
+
+Name         MemberType   Definition
+----         ----------   ----------
+dependencies NoteProperty System.Management.Automation.PSCustomObject dependencies=@{express=^4.19.2; dotenv=^16.4.5}
+name         NoteProperty string name=myapp
+scripts      NoteProperty System.Management.Automation.PSCustomObject scripts=@{dev=node index.js}
+version      NoteProperty string version=1.2.0
+~~~
+
+[[PSCustomObject]] object معمول على المقاس، و [[NoteProperty]] خانة اتضافت له من الـ JSON. لاحظ إن [[name]] و [[version]] نوعهم [[string]]، لكن [[dependencies]] و [[scripts]] نفسهم objects جوّاهم خانات.
+
+---
+
+## ٢. [[$pkg.version]]
+
+~~~text الناتج
+1.2.0
+~~~
+
+---
+
+## ٣. [[$pkg.dependencies]]
+
+~~~text الناتج
+express dotenv
+------- ------
+^4.19.2 ^16.4.5
+~~~
+
+ده object، فـ PowerShell بيطبعه جدول: أسامي الخانات فوق والقيم تحت. ولو عايز قيمة واحدة: نقطة تانية، زي [[$pkg.scripts.dev]] اللي طبع [[node index.js]].
+
+---
+
+## اسم غلط = فاضي، مش error
+
+جربت [[$pkg.nope]]: مطبعش حاجة خالص. PowerShell بيرجّع [[$null]] (يعني «ولا حاجة») لخانة مش موجودة. فلو حاجة طلعت فاضية، راجع الاسم.
+
+---
+
+## حطهم في نص: [[$( )]]
+
+~~~powershell
+"$($pkg.name)@$($pkg.version)"
+~~~
+
+~~~text الناتج
+myapp@1.2.0
+~~~
+
+جوه نص بين double quotes، [[$( )]] معناها «نفّذ اللي جوّا وحط ناتجه هنا». لازمة لأن [["$pkg.name"]] من غيرها بتحط [[$pkg]] كله وبعده كلمة [[.name]].
+
+---
+
+## الخلاصة
+
+| الخطوة | الكود | النتيجة |
+|---|---|---|
+| ١ | [[Get-Content package.json -Raw]] | نص واحد |
+| ٢ | [[| ConvertFrom-Json]] | object |
+| ٣ | [[$pkg = ...]] | محفوظ في متغير |
+| ٤ | [[$pkg.version]] و [[$pkg.scripts.dev]] | القيم بالنقطة |
+
+في bash ده محتاج أداة [[jq]]: [[jq -r .version package.json]]. في PowerShell مبني جوّاه.`,
+          lines: [
+            R`[[Get-Content -Raw]] بيقرا [[package.json]] كنص واحد بدل array سطور، والـ pipe بيسلّمه لـ [[ConvertFrom-Json]] اللي بيحوّل الـ JSON لـ object حقيقي (PSCustomObject)، والناتج بيتحفظ في [[$pkg]]. [[-Raw]] هو الطريقة المضمونة والأسرع، لأن الـ JSON وحدة واحدة مش سطور منفصلة.`,
+            R`دلوقتي كل مفتاح في الـ JSON بقى property تقراه بالنقطة: [[$pkg.version]] بيطبع 1.2.3 مثلًا. ولو كتبت اسم مش موجود زي [[$pkg.versoin]] مش هيطلع error، هيرجع فاضي، فراجع الاسم كويس.`,
+            R`[[dependencies]] جواه object تاني (اسم كل باكدج وقدامه نسخته)، فبيتعرض كجدول اسم وقيمة. وتقدر تكمّل بالنقطة لجوه: [[$pkg.dependencies.express]]. ولو اسم الباكدج فيه شرطة أو @، حطه بين علامات تنصيص: [[$pkg.dependencies.'@types/node']].`,
+          ],
+          sol: R`في فولدر مشروع Node: [[$pkg = Get-Content package.json -Raw | ConvertFrom-Json]] وبعدين [[$pkg.name]] و [[$pkg.version]]. جربتها على package.json فيه name بـ myapp و version بـ 1.2.0، وسطر [["$($pkg.name)@$($pkg.version)"]] طبع [[myapp@1.2.0]]. و [[$pkg.dependencies]] بيطبع جدول فيه اسم كل مكتبة ونسختها.
+
+[[-Raw]] بيقرا الملف كله كنص واحد بدل array سطور. الأمر اشتغل معايا من غيرها برضه في PowerShell 7.6 و 5.1، بس خليها عادة: أسرع، وأي أمر تاني بعد Get-Content (زي [[-replace]] على الملف كله) محتاج النص كله مرة واحدة. ولو [[$pkg.name]] رجع فاضي، يبقى انت مش في فولدر المشروع أو كتبت الاسم غلط؛ PowerShell مش بيطلع error لما property مش موجودة، بيرجع null بس.`
+        }
+      ]
+    },
+    {
       t: "البحث",
       l: 2,
       n: "",
@@ -268,872 +654,6 @@ Node بيحط npm بكذا شكل: [[npm.ps1]] لـ PowerShell، و [[npm.cmd]] 
           sol: R`[[Get-Command node]] بيطبع سطر فيه [[Application]] و [[node.exe]] والمسار زي [[C:\Program Files\nodejs\node.exe]]، و [[(Get-Command node).Source]] بيطبع المسار بس. [[Get-Command npm]] غالبًا هيطلع [[npm.ps1]] من نوع ExternalScript، لأن Node على ويندوز بيحط npm.ps1 و npm.cmd، و [[where.exe npm]] هيطبعلك الاتنين (مع [[npm]] من غير امتداد).
 
 عشان تشوف كل النسخ: [[Get-Command node -All]] أو [[where.exe node]]. لما جربت على لينكس [[Get-Command npm -All]] طلع مسارين، وده بالظبط اللي الدرس بيحذر منه: اللي أول واحد في الـ PATH هو اللي بيشتغل. ولو كتبت [[where node]] من غير [[.exe]] مش هيطبع حاجة لأن where هنا Where-Object.`
-        }
-      ]
-    },
-    {
-      t: "الـ Pipeline والـ Objects",
-      l: 2,
-      n: "الفرق الحقيقي بين PowerShell وأي شيل تاني",
-      projects: [
-        { lvl: 'صغير', t: R`أكبر ١٠ ملفات في الديسك ده`, what: R`[[Get-ChildItem -Recurse -File -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 10]] بعمود حجم بالميجا ([[@{ n='MB'; e={ ... } }]])، وصدّره CSV. من دروس «رتّب» و «اختار» و «صدّر».`, done: R`الـ CSV فيه ١٠ صفوف متربة من الأكبر، وعمود MB فيه أرقام برقمين عشرية، والملف بيتفتح في Excel صح.` },
-        { lvl: 'صغير', t: R`مين بياكل الرام`, what: R`أكتر ٥ عمليات رام بعمود [[MB]] محسوب من [[WorkingSet]]، وجمع الرام بتاعتهم بـ [[Measure-Object -Sum]]. من دروس «رتّب» و «عدّ واجمع» و «اختار».`, done: R`جدول ٥ سطور متربة، وسطر أخير فيه المجموع بالميجا، والرقم قريب من اللي Task Manager بيقوله للبرامج دي.` },
-        { lvl: 'متوسط', t: R`تقرير أنواع الملفات`, what: R`لمشروع: [[Group-Object Extension]]، ولكل مجموعة العدد والحجم الكلي ([[$_.Group | Measure-Object Length -Sum]] جوه [[ForEach-Object]])، مترتب بالحجم، ومتصدّر CSV و JSON. من دروس الوحدة كلها.`, done: R`مجموع عمود العدد بيساوي [[(Get-ChildItem -Recurse -File).Count]]، ومجموع الأحجام بيساوي [[Measure-Object Length -Sum]] على المشروع كله، و [[ConvertFrom-Json]] على الـ JSON بيرجّع نفس الصفوف.` },
-        { lvl: 'متوسط', t: R`إيه اللي اتغيّر من آخر مرة`, what: R`أول تشغيلة بتحفظ [[inventory.csv]] فيه الاسم والحجم و [[LastWriteTime]] لكل ملف. التشغيلة التانية بتقرا الـ CSV القديم بـ [[Import-Csv]] وتطلّع الملفات الجديدة واللي حجمها اتغيّر. خد بالك إن [[Import-Csv]] بيرجّع كل حاجة نص، فحوّل الحجم لرقم بـ [[$size = [long]$_.Length]] قبل ما تقارن. من الوحدة دي و «قراءة وكتابة».`, done: R`تعمل ملف جديد وتعدّل ملف قديم بين التشغيلتين: الاتنين بيظهروا بس، ومفيش ولا ملف «اتغيّر» وهو متلمسش.` },
-        { lvl: 'كبير', t: R`تقرير ديسك أسبوعي`, what: R`سكربت [[disk-report.ps1]]: لكل فولدر في المستوى الأول من مسار بتديهوله، الحجم والعدد ([[ForEach-Object]] و [[Measure-Object]])، مع [[-ErrorAction SilentlyContinue -ErrorVariable skipped]] عشان الفولدرات الممنوعة متوقفوش، وعدد الحاجات اللي اتعدّت بيتكتب في التقرير. الناتج CSV اسمه فيه التاريخ ([[disk-2026-10-29.csv]]) في فولدر [[reports]]، وسطر في [[disk.log]] فيه الوقت والمسار والمجموع. ولو المسار مش موجود يقف برسالة. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`على [[C:\Users\you]] بيخلص من غير ما يقف عند فولدر ممنوع، ومجموع الأحجام في الـ CSV قريب من Properties في Explorer. وتشغيله مرتين في نفس اليوم بيكتب فوق تقرير اليوم بس، وفي يوم تاني بيعمل ملف جديد، واللوج فيه سطر لكل تشغيلة.`, ext: R`قارن تقرير النهارده بآخر تقرير وطلّع الفولدرات اللي كبرت أكتر من ١٠٪، واعمله HTML بـ [[ConvertTo-Html]]، وبعد وحدة المهام المجدولة شغّله كل جمعة لوحده.` },
-        { lvl: 'فكرة', t: R`داشبورد جهازك`, what: R`اختار الأرقام اللي بتهمك عن جهازك (أكبر فولدرات، وأكتر برامج رام، وملفات اتعدّلت النهارده، وعدد ملفات كل نوع...) وطلّعهم كلهم في JSON واحد أو جدول واحد. انت اللي بتختار الأرقام وشكل العرض.`, done: R`أمر واحد بيطلّع التقرير في أقل من دقيقة، وكل رقم فيه تقدر تتأكد منه بأمر لوحده.`, ext: R`حوّل الـ JSON لصفحة HTML بـ [[ConvertTo-Html]]، واحفظ نسخة كل يوم وقارن بالأمس، وبعد وحدة المهام المجدولة خليه يشتغل لوحده.` },
-      ],
-      items: [
-        {
-          cmd: "Where-Object",
-          title: "فلتر",
-          desc: R`[[Where-Object]] بيفلتر: بيعدّي من الـ pipe الـ objects اللي الشرط عليها صح بس، زي [[grep]] بس على الخصائص مش على النص. اختصاراته [[where]] و [[?]].
-
-المقارنة في PowerShell بكلمات مش رموز: [[-gt]] أكبر من، [[-lt]] أصغر من، [[-eq]] يساوي، [[-ne]] مش يساوي، [[-like]] مع wildcard زي [["*.log"]]، و [[-match]] مع regex. ليه مش [[>]]؟ لأن [[>]] في الشيل معناها «اكتب في ملف». الشرح الكامل للعوامل دي في درس «عوامل المقارنة» في المستوى التالت.
-
-فيه شكلين للكتابة: المختصر [[Where-Object CPU -gt 100]] (اسم الخاصية وبعدها المقارنة) لما الشرط بسيط، والكامل [[Where-Object { $_.Length -gt 1MB }]] لما الشرط أعقد: الأقواس المعقوفة كود بيتنفذ لكل object، و [[$_]] هو الـ object الحالي. و [[1MB]] رقم جاهز (1048576 بايت)، ومعاه [[1KB]] و [[1GB]].`,
-          example: R`Get-Process | Where-Object CPU -gt 100
-Get-ChildItem -File | Where-Object { $_.Length -gt 1MB }
-Get-Service | Where-Object Status -eq Running`,
-          try: "اعرض الملفات اللي اتعدلت النهارده بس: [[Where-Object LastWriteTime -gt (Get-Date).Date]].",
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-ChildItem -File | Where-Object Extension -eq '.log']].`, done: R`ملفات log بس، وعددها بيساوي [[(Get-ChildItem *.log).Count]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** الملفات اللي أكبر من 1MB **و** اتعدّلت في آخر ٧ أيام: [[Where-Object { $_.Length -gt 1MB -and $_.LastWriteTime -gt (Get-Date).AddDays(-7) }]].`, done: R`كل ملف في الناتج الشرطين عليه صح (اتأكد من اتنين بـ [[Get-Item]])، ولو غيّرت [[1MB]] لـ [[0]] العدد بيزيد أو بيفضل زي ما هو، عمره ما بيقلّ.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** قارن [['README.MD' -like '*.md']] بـ [['README.MD' -clike '*.md']]، وبعدين هات الملفات اللي امتدادها [[.md]] بالظبط بحروف صغيرة بس.`, done: R`[[-like]] بيرجّع True و [[-clike]] بيرجّع False (الـ c يعني case-sensitive). و [[Where-Object Name -clike '*.md']] بيستبعد [[README.MD]] ويجيب [[notes.md]].` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** حد كتب [[Get-ChildItem -File | Where-Object Length > 1KB]] زي ما بيكتب في bash. شغّله في فولدر تجربة، واعرف حصل إيه بالظبط، وصلّحه.`, done: R`الأمر مطبعش حاجة، وظهر ملف جديد اسمه [[1024]]: الـ [[>]] في PowerShell تحويل لملف، و [[1KB]] اتحسبت رقم. يعني الناتج اتكتب في الملف ده. التصليح [[Where-Object Length -gt 1KB]]، وامسح ملف [[1024]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** على خدمات جهازك (قراءة بس): هات الخدمات اللي شغالة دلوقتي ومع ذلك نوع تشغيلها [[Manual]] بشرطين جوه [[Where-Object { ... -and ... }]]، وعدّهم.`, done: R`الأمر [[Get-Service | Where-Object { $_.Status -eq 'Running' -and $_.StartType -eq 'Manual' }]] رجّع رقم (عندنا [[55]] في 7 و 5.1)، وكاتب جملة بتفسّر إزاي خدمة Manual تبقى شغالة (برنامج تاني شغّلها لما احتاجها).` },
-          ],
-          deep: {
-            why: "فلترة الـ objects اللي طالعة من أمر قبله. زي grep بس بيفهم الـ properties مش النص.",
-            how: R`[[Where-Object { $_.CPU -gt 10 }]]: الكود بين الأقواس بيتنفّذ مرة لكل object جاي من الشمال، و [[$_]] (أو [[$PSItem]]) هو الـ object ده. لو الكود رجّع True الـ object بيعدّي، لو False بيتشال.
-
-عوامل المقارنة: [[-gt]] أكبر، و [[-lt]] أصغر، و [[-eq]] يساوي، و [[-ne]] مش يساوي، و [[-like "text*"]] wildcard، و [[-match]] regex. وكلهم مش بيفرّقوا كابيتال من سمول إلا لو حطيت c قبلهم زي [[-ceq]]. ولو الشرط خاصية واحدة ومقارنة واحدة، الشكل المختصر أوضح: [[Where-Object Name -eq "chrome"]].
-
-واختصاراته [[where]] و [[?]]. ولو الأمر نفسه عنده فلتر زي [[-Filter]] أو [[-Name]] استخدمه الأول، لأنه بيفلتر قبل ما يعمل objects فبيبقى أسرع بكتير.`,
-            when: "تلاقي processes بتاكل أكتر من X رام. تلاقي services واقفة. تفلتر ملفات بحجم معين.",
-            mistakes: "نسيان [[$_]] جوه الـ block. [[.CPU]] لوحدها مش شايلة حاجة."
-          },
-          teach: R`## الفكرة
-
-[[Where-Object]] بيقف في نص الـ pipe زي البوّاب: كل object جاي بيتسأل سؤال، اللي إجابته True بيعدّي، والباقي بيتشال. السؤال ده اسمه الشرط. اتجرب في PowerShell 7.6.
-
----
-
-## ١. [[Get-Process | Where-Object CPU -gt 100]]
-
-| الحتة | معناها |
-|---|---|
-| [[Get-Process]] | object لكل برنامج شغال |
-| [[Where-Object]] | عدّي اللي الشرط عليه صح بس |
-| [[CPU]] | اسم الخاصية اللي هنسأل عنها |
-| [[-gt]] | greater than: أكبر من |
-| [[100]] | الرقم |
-
-### [[CPU]] هنا معناها إيه؟
-
-**ثواني**: الوقت اللي المعالج قضّاه شغال للبرنامج ده من ساعة ما اتفتح، مش نسبة مئوية. فبرنامج فاتح من الصبح ممكن يبقى عنده ٨٠ ثانية وهو دلوقتي نايم.
-
-على الجهاز هنا الأمر مطبعش ولا سطر: مفيش برنامج عدّى ١٠٠ ثانية. أعلى واحد كان ٨٦.٨٤. فجربت بـ ٢٠:
-
-~~~powershell
-Get-Process | Where-Object CPU -gt 20 | Select-Object Name, Id, CPU
-~~~
-
-~~~text جزء من الناتج
-Name                  Id   CPU
-----                  --   ---
-AUEPMaster         12404 86.84
-chrome             34780 49.61
-Code               22444 62.11
-explorer           12932 24.95
-~~~
-
-([[Select-Object]] اختار ٣ أعمدة بس عشان الجدول يبقى صغير، الدرس اللي بعده.)
-
-ده **الشكل المختصر**: اسم الخاصية، وبعده المقارنة، وبعده القيمة.
-
----
-
-## ٢. [[Get-ChildItem -File | Where-Object { $_.Length -gt 1MB }]]
-
-ده **الشكل الكامل**:
-
-- [[{ }]] script block: كود بيتنفذ لكل object.
-- [[$_]] الـ object اللي عليه الدور.
-- [[$_.Length]] حجمه بالبايت.
-- [[1MB]] رقم جاهز = 1048576.
-
-~~~text الناتج (فولدر فيه big.bin حجمه 2000000 بايت)
-Mode                 LastWriteTime         Length Name
-----                 -------------         ------ ----
--a---           10/6/2026  9:38 AM        2000000 big.bin
-~~~
-
-إمتى الشكل الكامل؟ لما الشرط فيه أكتر من حاجة، زي [[{ $_.Length -gt 1MB -and $_.Extension -eq ".log" }]] ([[-and]] = «و»).
-
----
-
-## ٣. [[Get-Service | Where-Object Status -eq Running]]
-
-[[-eq]] = equal: يساوي. و [[Running]] من غير علامات تنصيص شغالة هنا لأنها كلمة واحدة.
-
-~~~text أول الناتج
-Status   Name               DisplayName
-------   ----               -----------
-Running  AMD Crash Defende… AMD Crash Defender Service
-Running  AMD External Even… AMD External Events Utility
-Running  AnyDesk            AnyDesk Service
-~~~
-
-عدّيتهم: [[(Get-Service).Count]] طلع 308 خدمة، والشغال منهم ([[(Get-Service | Where-Object Status -eq Running).Count]]) 146. يعني الفلتر شال 162.
-
-والعلامة [[…]] في آخر الاسم معناها إن الاسم أطول من العمود فاتقص.
-
----
-
-## الخلاصة: عوامل المقارنة
-
-| العامل | معناه | مثال |
-|---|---|---|
-| [[-eq]] | يساوي | [[Status -eq Running]] |
-| [[-ne]] | مش يساوي | [[Status -ne Running]] |
-| [[-gt]] / [[-lt]] | أكبر / أصغر | [[CPU -gt 20]] |
-| [[-ge]] / [[-le]] | أكبر أو يساوي / أصغر أو يساوي | [[Length -ge 1KB]] |
-| [[-like]] | بالـ wildcard | [[Name -like "*.log"]] |
-| [[-match]] | بالـ regex | [[Name -match '^n\d']] |
-
-ليه مش [[>]]؟ لأن [[>]] في الشيل معناها «اكتب في ملف»: [[CPU > 100]] هتعمل ملف اسمه 100.`,
-          lines: [
-            R`[[Get-Process]] بيبعت object لكل عملية، و [[Where-Object]] بيسيب اللي الشرط عليها صح بس. [[CPU -gt 100]] الشكل المختصر: اسم الخاصية وبعدين المقارنة. وخلي بالك إن [[CPU]] هنا مش نسبة مئوية: ده إجمالي ثواني المعالج اللي العملية استهلكتها من ساعة ما اشتغلت، فـ 100 يعني ١٠٠ ثانية.`,
-            R`[[-File]] بيجيب الملفات بس، و [[Where-Object { }]] الشكل الكامل: الكود بين الأقواس بيتنفّذ لكل ملف، و [[$_]] هو الملف الحالي، و [[$_.Length]] حجمه بالبايت. [[1MB]] = 1048576. الشكل ده لازم لما الشرط أعقد، زي شرطين مع [[-and]]: [[{ $_.Length -gt 1MB -and $_.Extension -eq ".log" }]].`,
-            R`[[Status]] خاصية في كل خدمة، و [[-eq Running]] بيسيب الشغالة بس. الـ Status مش نص، ده enum (قيمة من لستة ثابتة: Running و Stopped و Paused...)، بس PowerShell بيحوّل كلمة Running لوحده عشان المقارنة تشتغل. ولو كتبتها غلط زي Runing مش هيطلع error خالص، هيرجع فاضي (جربتها في 5.1 و 7.6)، فلو الناتج فاضي راجع الكلمة الأول.`,
-          ],
-          sol: R`[[Get-ChildItem -File | Where-Object LastWriteTime -gt (Get-Date).Date]] بيعرض الملفات اللي اتعدلت النهارده بس. جربتها بعد ما عملت كام ملف فظهروا هما بس. [[(Get-Date).Date]] معناها النهارده الساعة 12 بالليل، فأي حاجة اتعدلت بعدها تبقى من النهارده.
-
-لو طلعلك ولا حاجة، جرب [[New-Item test.txt]] وشغله تاني، المفروض يظهر. ولو كتبت [[-gt Get-Date]] من غير أقواس هيطلع error، لأن PowerShell هيعتبر Get-Date كلمة نص مش أمر. والأقواس حوالين [[(Get-Date)]] هي اللي بتنفذ الأمر الأول وتاخد منه [[.Date]].`
-        },
-        {
-          cmd: "Select-Object",
-          title: "اختار أعمدة أو عدد",
-          desc: R`[[Select-Object]] (اختصاره [[select]]) بيختار أعمدة أو عدد صفوف من الناتج. [[Name, Id, CPU]] أسامي الخصائص اللي عايزها مفصولة بفواصل، فالجدول يبقى فيه الأعمدة دي بس، زي [[cut]] في bash بس على أسامي مش أرقام أعمدة.
-
-[[-First 5]] أول ٥ بس (زي [[head -5]])، و [[-Last 5]] آخر ٥ (زي tail)، و [[-Skip 2]] يعدّي أول اتنين، و [[-Unique]] يشيل المكرر. و [[-ExpandProperty Name]] بيطلع القيمة نفسها كنص عادي بدل جدول بعمود اسمه Name، ودي اللي محتاجها لما هتبعت الأسامي لأمر تاني أو تكتبها في ملف.
-
-متتلخبطش بينه وبين Where-Object: Select بيختار أعمدة أو عدد، Where بيختار صفوف بشرط. ولو كتبت اسم خاصية مش موجود مش هيطلع error، هيطلعلك عمود فاضي، فاتأكد من الأسامي بـ Get-Member.`,
-          example: R`Get-Process | Select-Object Name, Id, CPU -First 5
-Get-ChildItem | Select-Object -ExpandProperty Name`,
-          try: "اعرض اسم وحجم كل ملف في فولدر.",
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-ChildItem | Select-Object Name, Length -First 3]].`, done: R`جدول بعمودين بس وتلات صفوف بالظبط.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** قارن [[(Get-ChildItem | Select-Object Name)[0].GetType().Name]] بـ [[(Get-ChildItem | Select-Object -ExpandProperty Name)[0].GetType().Name]].`, done: R`الأول [[PSCustomObject]] (object فيه عمود Name)، والتاني [[String]] (الاسم نفسه)، في 7 و 5.1. وده الفرق لما تبعت الناتج لأمر بيستنى نص.` },
-            { lvl: 'تحدي', t: R`**ابني:** عمود محسوب: [[Get-ChildItem -File | Select-Object Name, @{ n = 'KB'; e = { [math]::Round($_.Length / 1KB, 1) } }]].`, done: R`فيه عمود اسمه [[KB]] فيه أرقام برقم عشري واحد، ولو ضربت الرقم في 1024 بيطلع قريب من [[Length]] بتاع الملف.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-ChildItem -File | Select-Object Name | Set-Content names.txt]]. افتح الملف واعرف ليه كل سطر شكله غريب، وصلّحه.`, done: R`كل سطر شكله [[@{Name=a.txt}]] لأن Select-Object رجّع objects فيها عمود. ومع [[-ExpandProperty Name]] الملف فيه الأسامي بس، سطر لكل ملف، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** من [[1..10]] هات العناصر من الرابع للسادس بأمر واحد، وبعدين آخر عنصرين.`, done: R`[[1..10 | Select-Object -Skip 3 -First 3]] بيطبع [[4]] و [[5]] و [[6]]، و [[-Last 2]] بيطبع [[9]] و [[10]]. ونفس الفكرة بتجيب «الصفحة التانية» من أي لستة.` },
-          ],
-          deep: {
-            why: "اختيار properties معينة من object أو تحديد عدد النتايج. زي [[cut]] في bash بس لـ objects.",
-            how: R`[[Select-Object Name, CPU]] بيعمل objects جديدة فيها الخانات دي بس، وده بيحدد إيه اللي يظهر في الجدول وإيه اللي يتحفظ في CSV أو JSON. [[-First 5]] أول ٥، و [[-Last 5]] آخر ٥، و [[-Skip 2]] اتخطى أول اتنين، و [[-Unique]] بيشيل المتكرر.
-
-[[-ExpandProperty Name]] بيرجّع قيمة الخاصية نفسها (نص أو رقم) مش object، وده اللي محتاجه لما عايز لستة أسامي تستخدمها في لوب أو تبعتها لأمر تاني.
-
-[[Select-Object *]] بيعرض كل الخصائص، مفيد لما العرض العادي بيختصر. وتقدر تعمل خانة محسوبة: [[Select-Object Name, @{n="MB"; e={$_.Length / 1MB}}]] بتضيف عمود اسمه MB قيمته الحجم بالميجا.`,
-            when: "تعمل output نضيف بأعمدة معينة. تاخد أول N نتايج. تجيب قيمة property كنص.",
-            mistakes: "الخلط بين Select-Object وWhere-Object. Select بيختار أعمدة، Where بيفلتر صفوف."
-          },
-          teach: R`## الفكرة
-
-[[Where-Object]] بيختار **صفوف**. [[Select-Object]] بيختار **أعمدة** (أو عدد صفوف من الأول أو الآخر). اتجرب في PowerShell 7.6.
-
----
-
-## ١. [[Get-Process | Select-Object Name, Id, CPU -First 5]]
-
-| الحتة | معناها |
-|---|---|
-| [[Name, Id, CPU]] | الأعمدة اللي عايزها، مفصولة بفاصلة، بالترتيب ده |
-| [[-First 5]] | أول ٥ صفوف بس |
-
-~~~text الناتج
-Name                   Id  CPU
-----                   --  ---
-AcPowerNotification 11788 2.44
-AggregatorHost       9132
-amdfendrsr           3816
-AMDRSServ           24804 0.23
-AMDRSSrcExt         14972 1.00
-~~~
-
-ليه [[CPU]] فاضي في سطرين؟ دي برامج شغالة بصلاحيات أعلى منك (خدمات)، فويندوز مش بيديك وقت المعالج بتاعها. والترتيب أبجدي لأن [[Get-Process]] بيرجّعهم كده.
-
-ومن غير [[Select-Object]]، [[Get-Process]] بيعرض أعمدته الافتراضية ([[NPM(K)]] و [[PM(M)]] و [[WS(M)]] و ...). يعني انت اللي بتختار الشكل.
-
----
-
-## ٢. [[Get-ChildItem | Select-Object -ExpandProperty Name]]
-
-~~~text الناتج
-node_modules
-src
-.env.example
-a.js
-app.log
-...
-~~~
-
-قارن بـ [[Select-Object Name]] من غير Expand:
-
-~~~text Get-ChildItem | Select-Object Name -First 2
-Name
-----
-node_modules
-src
-~~~
-
-| الأمر | بيرجّع | تستخدمه لما |
-|---|---|---|
-| [[Select-Object Name]] | objects لسه، فيها خانة واحدة اسمها Name، فبتتطبع جدول بعنوان | عايز تعرض |
-| [[Select-Object -ExpandProperty Name]] | النصوص نفسها، من غير غلاف | هتبعت الأسامي لأمر تاني أو ملف أو متغير |
-
----
-
-## اختيارات تانية
-
-| الإضافة | بتعمل إيه | في bash |
-|---|---|---|
-| [[-First 5]] | أول ٥ | [[head -5]] |
-| [[-Last 5]] | آخر ٥ | [[tail -5]] |
-| [[-Skip 2]] | عدّي أول ٢ | [[tail -n +3]] |
-| [[-Unique]] | شيل المكرر | [[uniq]] |
-| [[Name, Length]] | أعمدة بالاسم | [[cut]] بالرقم |
-
----
-
-## الخلاصة
-
-- [[Select-Object]] أعمدة وعدد، [[Where-Object]] صفوف بشرط.
-- [[-ExpandProperty]] لما عايز القيمة نفسها مش جدول.
-- اسم عمود غلط بيطلع عمود فاضي من غير error، فـ [[Get-Member]] الأول.`,
-          lines: [
-            R`[[Select-Object Name, Id, CPU]] بيعمل لكل عملية object جديد فيه التلات خانات دول بس، والباقي بيتشال. و [[-First 5]] بياخد أول ٥ وبيوقف. لاحظ إن أول ٥ هنا بالترتيب اللي Get-Process طلّعهم بيه (أبجدي بالاسم)، مش الأكتر استهلاكًا: لو عايز الأكبر رتّب الأول بـ [[Sort-Object]].`,
-            R`[[-ExpandProperty Name]] بيطلّع **قيمة** الخاصية نفسها: نص زي "app.js" لكل ملف. من غيرها، [[Select-Object Name]] بيرجّع object فيه خانة اسمها Name، وده لما تحطه في نص أو تبعته لبرنامج تاني بيطلع [[@{Name=app.js}]] بدل الاسم.`,
-          ],
-          sol: R`[[Get-ChildItem -File | Select-Object Name, Length]] بيطبع جدول بعمودين. جربتها فطلع مثلًا [[b.txt  5]] و [[package.json  85]] (الحجم بالبايت).
-
-لو شلت [[-File]] الفولدرات هتظهر وعمود Length جنبها فاضي، لأن الفولدر مفيهوش حجم. وخلي بالك: لو كتبت [[Select-Object Name, Size]] مش هيطلع error، هيطلعلك عمود Size فاضي، لأن الاسم الصح Length. استخدم [[Get-Member]] لو مش متأكد من اسم الـ property.`
-        },
-        {
-          cmd: "Sort-Object",
-          title: "رتّب",
-          desc: R`[[Sort-Object]] (اختصاره [[sort]]) بيرتب الـ objects حسب أي خاصية: [[Sort-Object Length]] بالحجم من الأصغر للأكبر، و [[-Descending]] بيعكس الترتيب، و [[-Unique]] بيشيل المكرر. وتقدر ترتب بأكتر من خاصية: [[Sort-Object Extension, Name]].
-
-المثال الأول pipeline من ٣ أوامر: هات كل الملفات في كل الفولدرات، رتّبهم بالحجم من الأكبر، وخد أول ١٠ بعمودين بس. ده المقابل لـ [[du -a | sort -rn | head]] في bash، بس من غير ما تقصّ نص. والتاني بيرتب العمليات بـ [[WorkingSet]] (الرام اللي العملية ماسكاها بالبايت).
-
-ميزة كبيرة عن bash: بيرتب الأرقام كأرقام والتواريخ كتواريخ لوحده، لأن الخصائص ليها نوع. بس لو القيم نصوص فيها أرقام (زي اللي جاية من CSV)، [["10"]] هتيجي قبل [["9"]]، فحوّلها: [[Sort-Object { [int]$_.Age }]].`,
-          example: R`Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 Name, Length
-Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5`,
-          try: "اعرف أكتر 5 برامج بتاكل رام.",
-          practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** أكبر ٥ ملفات في فولدر: [[Get-ChildItem -File | Sort-Object Length -Descending | Select-Object -First 5 Name, Length]].`, done: R`٥ سطور، وكل سطر [[Length]] بتاعه أكبر من أو بيساوي اللي تحته.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** رتّب بخاصيتين: [[Get-ChildItem -File | Sort-Object Extension, Name]].`, done: R`الملفات اللي ليها نفس الامتداد جنب بعض، وجوه كل امتداد الأسامي بالترتيب الأبجدي.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [['10', '9', '2' | Sort-Object]] وبعدين [['10', '9', '2' | Sort-Object { [int]$_ }]].`, done: R`الأول [[10]] و [[2]] و [[9]] (ترتيب نص: حرف حرف)، والتاني [[2]] و [[9]] و [[10]]. ودي نفس المشكلة اللي هتقابلها مع أي عمود جاي من CSV.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** سكربت مكتوب في 7 فيه [[Get-ChildItem | Sort-Object Length -Top 3]]، وزميلك شغّله في 5.1. اقرا الرسالة واكتبه بحيث يشتغل في الاتنين.`, done: R`5.1 بيقع بـ [[A parameter cannot be found that matches parameter name 'Top'.]] ([[-Top]] و [[-Bottom]] في 7 بس). والنسخة اللي تشتغل في الاتنين [[Sort-Object Length -Descending | Select-Object -First 3]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [['b','a','b' | Sort-Object -Unique]] قصاد [['b','a','b' | Get-Unique]]. وبعدين [['a','A' | Sort-Object -Unique]] في 7 وفي 5.1.`, done: R`الأول [[a]] و [[b]]، والتاني [[b]] و [[a]] و [[b]] لأن Get-Unique بيشيل المتكرر **اللي جنب بعض** بس (محتاج ترتيب الأول). و [['a','A']] بيرجّع عنصر واحد في الاتنين (المقارنة مش بتفرّق في الحروف)، بس 7 بيسيب [[a]] و 5.1 بيسيب [[A]].` },
-          ],
-          deep: {
-            why: R`«أكبر ١٠ ملفات»، «أكتر ٥ برامج بتاكل رام»، «آخر الملفات اللي اتعدلت». أي سؤال فيه «أكتر» أو «آخر» محتاج ترتيب، و Sort-Object بيرتب بأي خاصية من غير ما تقص نص زي [[sort -k]] في bash.`,
-            how: R`[[Sort-Object Name]] ترتيب أبجدي، و [[Sort-Object CPU -Descending]] من الأكبر للأصغر. وتقدر ترتّب بأكتر من خاصية: [[Sort-Object Status, Name]] بالحالة الأول، وجوه كل حالة بالاسم. و [[-Unique]] بيرتّب ويشيل المتكرر.
-
-خلي بالك من نوع القيمة: الأرقام اللي متخزنة كنص بتترتّب كنص، فـ "10" و "100" و "9" بتطلع بالترتيب ده. حوّلها رقم: [[Sort-Object { [int]$_ }]].
-
-و Sort-Object لازم يستنى كل الـ objects توصل عشان يرتّبهم، فبيجمعهم كلهم في الذاكرة الأول. على pipeline فيه ملايين العناصر ده ممكن ياكل رام، فلو تقدر فلتر بـ [[Where-Object]] قبله.`,
-            when: "ترتيب processes بالـ CPU. ترتيب ملفات بالحجم.",
-            mistakes: "ترتيب نص رقمي بدون [[-Property { [int]$_ }]] فـ «10» تيجي قبل «9»."
-          },
-          teach: R`## الفكرة
-
-[[Sort-Object]] بيرتّب الـ objects حسب خاصية. ولأن الخاصية ليها نوع (رقم، تاريخ، نص)، الترتيب بيطلع صح من غير ما تقوله «رتّب كأرقام». اتجرب في PowerShell 7.6.
-
----
-
-## ١. السطر الأول: أكبر ١٠ ملفات
-
-~~~powershell
-Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 Name, Length
-~~~
-
-### الأمر الأول: [[Get-ChildItem -Recurse -File]]
-
-كل الملفات في الفولدر وكل اللي تحته، من غير فولدرات.
-
-### الأمر التاني: [[Sort-Object Length -Descending]]
-
-رتّبهم بالحجم. الافتراضي من الصغير للكبير، و [[-Descending]] بيعكس: الكبير الأول.
-
-### الأمر التالت: [[Select-Object -First 10 Name, Length]]
-
-خد أول ١٠ (اللي هما الأكبر دلوقتي)، بعمودين بس.
-
-~~~text الناتج
-Name          Length
-----          ------
-big.bin      2000000
-app.log         1139
-package.json     151
-util.ts           36
-a.js              34
-server.js         23
-i.js              20
-b.js              13
-notes.txt         13
-.env.example      11
-~~~
-
-[[Sort-Object]] لازم يستلم **كل** الـ objects الأول قبل ما يطلّع أي حاجة (مش ممكن تعرف مين الأكبر قبل ما تشوف الكل)، فعلى فولدر ضخم هتستنى شوية.
-
----
-
-## ٢. السطر التاني: أكتر ٥ برامج بتاكل رام
-
-~~~powershell
-Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5
-~~~
-
-[[WorkingSet]] الرام اللي البرنامج ماسكها دلوقتي بالبايت.
-
-~~~text الناتج
- NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
- ------    -----      -----     ------      --  -- -----------
-    113   582.78     636.71      23.91   27384   1 Code
-    137   567.50     579.95      29.44   21380   1 Code
-     98   395.21     540.95      49.58   34780   1 chrome
-     69   459.14     511.77       7.22    8424   1 Code
-    306   479.15     496.30       0.00    6932   0 MsMpEng
-~~~
-
-### نقرا الأعمدة
-
-| العمود | معناه |
-|---|---|
-| [[NPM(K)]] | رام مش ممكن تتنقل للديسك، بالكيلو |
-| [[PM(M)]] | رام خاصة بالبرنامج، بالميجا |
-| [[WS(M)]] | Working Set: الرام اللي ماسكها فعلًا دلوقتي، بالميجا. ده اللي رتبنا بيه |
-| [[CPU(s)]] | ثواني معالج من ساعة ما فتح |
-| [[Id]] | رقم العملية (PID) |
-| [[SI]] | Session ID: 0 خدمات النظام، و 1 اليوزر اللي فاتح |
-| [[ProcessName]] | الاسم |
-
-[[Code]] (VS Code) ظاهر ٣ مرات لأن كل نافذة وكل extension host عملية لوحدها. و [[MsMpEng]] ده Windows Defender، و [[SI]] بتاعه 0 لأنه خدمة نظام. وفي 5.1 العمود اسمه [[WS(K)]] وبالكيلو.
-
----
-
-## فخ: نصوص فيها أرقام
-
-~~~text الناتج
-"10","9","100" | Sort-Object            →  10  100  9
-"10","9","100" | Sort-Object { [int]$_ } →  9  10  100
-~~~
-
-النصوص بتترتب حرف حرف ("1" قبل "9")، فـ 100 جت قبل 9. الحل: script block يحوّل كل قيمة لرقم قبل المقارنة.
-
----
-
-## الخلاصة
-
-| الخطوة | الحتة |
-|---|---|
-| هات | [[Get-ChildItem -Recurse -File]] |
-| رتّب | [[Sort-Object Length -Descending]] |
-| خد الأوائل | [[Select-Object -First 10 Name, Length]] |
-
-في bash: [[du -a | sort -rn | head]]، بس هناك بتقصّ نص. هنا بتقول اسم الخاصية.`,
-          lines: [
-            R`[[-Recurse -File]] بيجيب كل الملفات في كل الفولدرات، و [[Sort-Object Length -Descending]] بيرتّبهم بالحجم من الأكبر للأصغر (من غير [[-Descending]] الترتيب من الأصغر). وبعدين [[Select-Object -First 10 Name, Length]] بياخد أول ١٠ بالاسم والحجم بس. يعني «فين أكبر ١٠ ملفات؟»، ومفيد لما الديسك يتملي.`,
-            R`[[WorkingSet]] الرام اللي العملية ماسكاها دلوقتي بالبايت، فده «أكتر ٥ برامج بياكلوا رام». الترتيب لازم يحصل **قبل** [[-First 5]]، لأن لو اخترت الأول هتاخد أي ٥ وترتّبهم هم بس. والأدق [[WS]] أو [[WorkingSet64]]: [[WorkingSet]] نسخة قديمة رقمها 32 بت.`,
-          ],
-          sol: R`[[Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5]] بيطلع أكتر 5 عمليات بتاكل رام. غالبًا هتلاقي chrome أو msedge أو Code أو MsMpEng (Defender)، والعمود [[WS(M)]] في PowerShell 7 بالميجا (في 5.1 اسمه [[WS(K)]] وبالكيلو).
-
-لو عايز عمود بالميجا واضح استخدم الـ solCode. ولاحظ إن Chrome بيطلع كذا مرة لأن كل تاب عملية لوحده، فعشان تعرف Chrome كله بياخد كام، جمّع بالاسم (درس Group-Object). ولو رتبت بـ [[CPU]] بدل WorkingSet هتجيب اللي أكل وقت معالج من ساعة ما فتح، مش الرام.`,
-          solCode: R`Get-Process |
-    Sort-Object WorkingSet -Descending |
-    Select-Object -First 5 Name, Id, @{ Name = "MB"; Expression = { [math]::Round($_.WorkingSet / 1MB, 1) } }`
-        },
-        {
-          cmd: "Measure-Object",
-          title: "عدّ واجمع",
-          desc: R`[[Measure-Object]] (اختصاره [[measure]]) بيعدّ ويحسب إحصائيات على الـ objects اللي جاية له: [[-Sum]] المجموع، و [[-Average]] المتوسط، و [[-Maximum]] و [[-Minimum]]. بتديله اسم الخاصية اللي هيحسب عليها، زي [[Length]] للحجم. الناتج object فيه [[Count]] و [[Sum]] وغيرهم، فتقدر تاخد منه بالنقطة: [[(...).Sum / 1MB]].
-
-السطر الأول طريقة أقصر للعدّ بس: الأقواس بتجمع كل الملفات في array، و [[.Count]] بيعدّها. والتاني بيجمع أحجام كل الملفات في الفولدر واللي تحته، يعني حجم الفولدر بالبايت. في bash ده [[du -sb]] للحجم و [[wc -l]] للعدّ.
-
-خلي بالك: الحجم ده مجموع أحجام الملفات، وممكن يختلف شوية عن «Size on disk» في Explorer. وعلى فولدر كبير زي node_modules بياخد ثواني، طبيعي.`,
-          example: R`(Get-ChildItem -Recurse -File).Count
-Get-ChildItem -Recurse -File | Measure-Object Length -Sum`,
-          try: "اعرف حجم فولدر node_modules بالميجا: قسّم الـ Sum على [[1MB]].",
-          practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[(Get-ChildItem -Recurse -File).Count]] وبعدين [[(Get-ChildItem -Recurse -File | Measure-Object).Count]].`, done: R`نفس الرقم في الاتنين.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** حجم فولدر بالميجا مقرّب: [[$mb = [math]::Round((Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum / 1MB, 2); $mb]].`, done: R`رقم برقمين عشرية، قريب من «Size» (مش «Size on disk») في Properties بتاع الفولدر في Explorer.` },
-            { lvl: 'تحدي', t: R`**ابني:** اعمل [[wc]] بتاع لينكس: [['hello world foo' | Measure-Object -Line -Word -Character]]، وبعدين على ملف README عندك.`, done: R`السطر التجريبي بيطلّع [[Lines]] بـ 1 و [[Words]] بـ 3 و [[Characters]] بـ 15. وعلى README الأرقام منطقية (عدد السطور قريب من [[(Get-Content README.md).Count]]).` },
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** طلبات محل: [[$orders = 'amount', '120', '75.5', '300' | ConvertFrom-Csv]]. هات المجموع والمتوسط وأكبر وأصغر طلب بأمر واحد.`, done: R`[[$orders | Measure-Object amount -Sum -Average -Maximum -Minimum]] بيطلّع Sum [[495.5]] و Average حوالي [[165.17]] و Maximum [[300]] و Minimum [[75.5]] و Count [[3]]، مع إن القيم جاية نصوص من الـ CSV.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** اكتب لزميل ٣ سطور: إمتى تكتب [[.Count]] على طول، وإمتى تحتاج [[Measure-Object]]، وليه [[(Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum]] مش نفس «Size on disk».`, done: R`الشرح فيه إن Count للعدد بس، و Measure-Object للجمع والمتوسط والأكبر والأصغر وعدد الكلمات، وإن Sum بيجمع حجم المحتوى والديسك بيحجز بلوكات كاملة فالرقم بتاعه أكبر. وكل سطر جنبه أمر شغّلته.` },
-          ],
-          deep: {
-            why: "إحصاءات على مجموعة من القيم: العد، والمجموع، والمتوسط. زي wc -l في bash بس أقوى.",
-            how: R`[[Measure-Object]] بيعدّ ويحسب على اللي جاي من الـ pipe. من غير أي إضافات بيعدّ بس: [[Get-Process | Measure-Object]] بيرجّع [[Count]] بعدد العمليات.
-
-ولو اديته اسم خاصية مع [[-Sum]] أو [[-Average]] أو [[-Maximum]] أو [[-Minimum]] بيحسبهم عليها: [[Measure-Object -Property CPU -Sum -Average -Maximum]]. الناتج object واحد فيه Count و Sum و Average و Maximum، والخانات اللي مطلبتهاش بتفضل فاضية.
-
-[[(Get-ChildItem -Recurse -File | Measure-Object -Property Length -Sum).Sum / 1MB]] بيدّيك حجم الفولدر بالميجا. وللنصوص فيه [[-Line]] و [[-Word]] و [[-Character]]: [[Get-Content app.log | Measure-Object -Line]] بيعدّ السطور زي [[wc -l]].`,
-            when: "عد الملفات. إجمالي حجم فولدر. متوسط أو أعلى استهلاك CPU.",
-            mistakes: "نسيان property اسمها [[-Property]] لما بتعمل Sum أو Average."
-          },
-          teach: R`## الفكرة
-
-[[Measure-Object]] بيعدّ ويحسب: عدد، ومجموع، ومتوسط، وأكبر، وأصغر. اتجرب في PowerShell 7.6 على فولدر فيه ١٦ ملف (منهم [[big.bin]] بـ 2000000 بايت).
-
----
-
-## ١. [[(Get-ChildItem -Recurse -File).Count]]
-
-~~~text الناتج
-16
-~~~
-
-ده مش Measure-Object خالص: الأقواس جمعت الملفات في array، و [[.Count]] عدّت العناصر. أقصر طريقة لما عايز العدد بس.
-
-> الملفات المخفية مش بتتعد إلا بـ [[-Force]]. الفولدر ده فيه ملف مخفي، وهو مش في الـ ١٦.
-
----
-
-## ٢. [[Get-ChildItem -Recurse -File | Measure-Object Length -Sum]]
-
-| الحتة | معناها |
-|---|---|
-| [[Measure-Object]] | احسب على اللي جاي في الـ pipe |
-| [[Length]] | على خاصية الحجم |
-| [[-Sum]] | اجمع |
-
-~~~text الناتج
-Count             : 16
-Average           :
-Sum               : 2001465
-Maximum           :
-Minimum           :
-StandardDeviation :
-Property          : Length
-~~~
-
-- [[Count]] اتحسب لوحده دايمًا.
-- [[Sum]] مجموع الأحجام بالبايت.
-- الباقي فاضي لأننا مطلبناهوش.
-- [[Property]] الخاصية اللي اتحسب عليها.
-
-### اطلب كله
-
-~~~powershell
-Get-ChildItem -Recurse -File | Measure-Object Length -Sum -Average -Maximum -Minimum
-~~~
-
-~~~text الناتج
-Count             : 16
-Average           : 125091.5625
-Sum               : 2001465
-Maximum           : 2000000
-Minimum           : 3
-~~~
-
-المتوسط 125091 كبير كده لأن ملف واحد ([[big.bin]]) بـ ٢ مليون والباقي صغيرين. المتوسط بيتأثر بالأرقام الشاذة.
-
-### حوّله ميجا
-
-~~~powershell
-(Get-ChildItem -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
-~~~
-
-~~~text الناتج
-1.90874576568604
-~~~
-
-الأقواس جابت الـ object، و [[.Sum]] خدت المجموع، و [[/ 1MB]] قسمت على 1048576. وعشان رقمين بس بعد العلامة: [[[math]::Round(..., 2)]] (زي الـ solCode).
-
----
-
-## الخلاصة
-
-| عايز | اكتب | في bash |
-|---|---|---|
-| عدد | [[(...).Count]] | [[wc -l]] |
-| حجم فولدر | [[Measure-Object Length -Sum]] | [[du -sb]] |
-| متوسط / أكبر / أصغر | [[-Average -Maximum -Minimum]] | [[awk]] |
-| بالميجا | [[(...).Sum / 1MB]] | [[du -sh]] |
-
-لازم تقوله **أنهي خاصية** ([[Length]])، وإلا هيحاول يجمع الملفات نفسها ويطلع [[is not numeric]].`,
-          lines: [
-            R`[[Get-ChildItem -Recurse -File]] بيرجّع array فيها كل الملفات، والأقواس حواليه بتخليه يخلص الأول ويرجّع الـ array كلها، وبعدين [[.Count]] بتقرا عددها. ده أسرع طريقة تعرف كام ملف في المشروع، ولو مفيش ملفات خالص بيرجّع 0 مش error.`,
-            R`[[Measure-Object Length -Sum]] بيجمع خاصية [[Length]] (الحجم بالبايت) لكل الملفات اللي جاية من الـ pipe، وبيطلّع object فيه [[Count]] (عددهم) و [[Sum]] (المجموع). لحجم بالميجا: [[(... | Measure-Object Length -Sum).Sum / 1MB]]. وتقدر تضيف [[-Average -Maximum -Minimum]] في نفس الأمر.`,
-          ],
-          sol: R`[[Get-ChildItem node_modules -Recurse -File | Measure-Object Length -Sum]] بيطبع [[Count]] (عدد الملفات) و [[Sum]] (الحجم بالبايت)، وبعدين تقسم على [[1MB]]. جربتها على فولدر node_modules فيه 8463 ملف فطلع Sum بـ 229935708 والقسمة طلعت [[219.28]] ميجا.
-
-الرقم ممكن يختلف شوية عن «Size on disk» في Explorer، لأن Explorer بيحسب حجم الـ clusters على الديسك. وعلى لينكس والماك ضيف [[-Force]] عشان الملفات اللي بتبدأ بنقطة متتشالش من الحساب. ولو كتبت [[Measure-Object -Sum]] من غير [[Length]] بيحاول يجمع الملفات نفسها فيطلع [[Input object "..." is not numeric.]] (جربتها في 7.6 و 5.1).`,
-          solCode: R`$m = Get-ChildItem .\node_modules -Recurse -File -Force | Measure-Object Length -Sum
-$m.Count
-[math]::Round($m.Sum / 1MB, 2)`
-        },
-        {
-          cmd: "ForEach-Object",
-          title: "نفّذ حاجة على كل عنصر",
-          desc: R`[[ForEach-Object]] بينفّذ كود على كل عنصر جاي في الـ pipe، واحد واحد. اختصاراته [[foreach]] و [[%]] (النسبة المئوية)، فلو شفت [[| % { ... }]] في كود حد، ده هو. الكود بيتكتب جوه [[{ }]]، و [[$_]] جوّاه هو العنصر الحالي.
-
-[[1..5]] بيعمل array أرقام من 1 لـ 5 (الـ [[..]] هنا اسمها range operator). و [["Item $_"]] نص بين double quotes، فـ [[$_]] بتتبدّل بقيمتها جوه النص. وفي السطر التاني [[$_.Name.ToUpper()]]: اسم الملف، وعليه method بتحوّله لحروف كابيتال، والأقواس [[()]] في الآخر لازمة مع أي method.
-
-ده المقابل لـ [[| while read line]] أو [[xargs]] في bash. ولو بتلف على حاجة جوه سكربت مش جوه pipe، [[foreach ($x in $list) { }]] أوضح (درس اللوب في المستوى التالت). وفي PowerShell 7 فيه [[-Parallel]] يشغّل أكتر من عنصر في نفس الوقت.`,
-          example: R`1..5 | ForEach-Object { "Item $_" }
-Get-ChildItem *.log | ForEach-Object { $_.Name.ToUpper() }`,
-          try: "اعمل 5 ملفات test1.txt لـ test5.txt بـ ForEach-Object و New-Item.",
-          practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[1..5 | ForEach-Object { $_ * $_ }]].`, done: R`بيطبع [[1]] و [[4]] و [[9]] و [[16]] و [[25]]، كل رقم في سطر.` },
-            { lvl: 'تطبيق', t: R`**ابني:** لكل ملف اطبع سطر «الاسم - الحجم KB»: [[Get-ChildItem -File | ForEach-Object { "$($_.Name) - $([math]::Round($_.Length / 1KB, 1)) KB" }]].`, done: R`سطر نص لكل ملف (مش جدول)، والرقم مقرّب لرقم عشري واحد.` },
-            { lvl: 'تحدي', t: R`**مسألة:** اجمع بـ [[-Begin]] و [[-Process]] و [[-End]]: [[1..3 | ForEach-Object -Begin { $s = 0 } -Process { $s += $_ } -End { $s }]]، وبعدين اجمع أحجام ملفات فولدر بنفس الطريقة.`, done: R`الأول بيطبع [[6]]، والتاني بيطبع نفس الرقم اللي [[(Get-ChildItem -File | Measure-Object Length -Sum).Sum]] بيطلّعه.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-ChildItem | ForEach-Object { "file: $_" }]] بيطبع في 7 المسار الكامل، وفي 5.1 الاسم بس. شغّله في الاتنين، واكتبه بحيث يطبع نفس الحاجة في أي نسخة.`, done: R`فهمت إن [["$_"]] بيستخدم ToString واللي بيختلف بين النسخ (في 5.1 كمان بيختلف لو كتبت مسار بـ [[*]]). والنسخة الثابتة بتكتب اللي عايزه صريح: [["file: $($_.Name)"]] أو [[$_.FullName]]، ونفس الناتج في الاتنين.` },
-            { lvl: 'سريع', t: R`**أشكال:** اطبع هرم ٤ سطور بالنجوم بـ ForEach-Object بس: كل سطر فيه مسافات وبعدها نجوم عددها فردي.`, done: R`[[1..4 | ForEach-Object { (' ' * (4 - $_)) + ('*' * (2 * $_ - 1)) }]] بيطبع هرم آخر سطر فيه [[*******]] (٧ نجوم) وأول سطر نجمة واحدة في النص. وتقدر تغيّر الـ 4 لأي رقم.` },
-          ],
-          deep: {
-            why: "تنفيذ كود على كل element في pipeline. زي for loop في لينكس بس داخل pipeline.",
-            how: R`[[ForEach-Object { $_ }]] أو [[% { $_ }]] الاختصار. جوه الـ block [[$_]] (أو [[$PSItem]]، نفس الحاجة باسم أوضح) هو العنصر الحالي.
-
-فيه شكل أقصر للخصائص البسيطة: [[Get-Process | ForEach-Object Name]] بدل [[Get-Process | ForEach-Object { $_.Name }]].
-
-وفيه [[-Begin]] و [[-End]]: كود بيتنفذ مرة قبل أول عنصر ومرة بعد آخر عنصر، زي [[1..3 | ForEach-Object -Begin { $sum = 0 } -Process { $sum += $_ } -End { $sum }]].
-
-في PowerShell 7: [[-Parallel { ... } -ThrottleLimit 5]] بيشغّل لحد ٥ عناصر في نفس الوقت، مفيد مع طلبات شبكة كتير. جوه الـ Parallel المتغيرات اللي بره مش بتتشاف إلا بـ [[$using:name]]. والترتيب مش مضمون: [[1..3 | ForEach-Object -Parallel { $_ * $using:n }]] مع [[$n = 5]] طلّع 10 و 5 و 15 في تجربتي. وفي 5.1 مفيش [[-Parallel]] خالص: بيطلع [[Parameter set cannot be resolved using the specified named parameters.]]`,
-            when: "تعمل حاجة على كل ملف. تبعت طلب API لكل record.",
-            mistakes: "استخدامه لحاجات موجودة كـ methods في الـ objects. لو Process عنده Kill() method، استخدمه مباشرة."
-          },
-          teach: R`## الفكرة
-
-[[ForEach-Object]] بيشغّل نفس الكود على كل عنصر جاي في الـ pipe، واحد ورا التاني. الكود جوه [[{ }]]، و [[$_]] هو العنصر الحالي. اتجرب في PowerShell 7.6.
-
----
-
-## ١. [[1..5 | ForEach-Object { "Item $_" }]]
-
-### [[1..5]]
-
-[[..]] اسمه range operator: بيعمل array أرقام من الأول للآخر.
-
-~~~text الناتج لوحده
-1
-2
-3
-4
-5
-~~~
-
-### [[| ForEach-Object { ... }]]
-
-الأرقام بتعدّي واحد واحد. أول دورة [[$_]] = 1، والتانية 2، وهكذا.
-
-### [["Item $_"]]
-
-نص بين **double quotes**، فأي متغير جوّاه بيتبدّل بقيمته. والنص لوحده بيتطبع.
-
-~~~text الناتج
-Item 1
-Item 2
-Item 3
-Item 4
-Item 5
-~~~
-
-وبـ **single quotes** مفيش تبديل: [['Item $_']] طبع [[Item $_]] حرفيًا.
-
----
-
-## ٢. [[Get-ChildItem *.log | ForEach-Object { $_.Name.ToUpper() }]]
-
-بترتيب التنفيذ لكل ملف:
-
-| الحتة | قيمتها لأول ملف |
-|---|---|
-| [[$_]] | object الملف [[app.log]] كله، بكل خصائصه |
-| [[$_.Name]] | اسم الملف بس، كنص عادي: [["app.log"]] |
-| [[.ToUpper()]] | method على النص: حوّل لكابيتال. الأقواس [[()]] لازمة مع أي method حتى لو فاضية |
-
-~~~text الناتج
-APP.LOG
-ERROR.LOG
-WEB.LOG
-~~~
-
----
-
-## الخلاصة
-
-| الشكل | معناه |
-|---|---|
-| [[| ForEach-Object { كود }]] | الكود لكل عنصر |
-| [[| % { كود }]] | نفس الكلام مختصر |
-| [[| ForEach-Object Name]] | هات خاصية من كل عنصر |
-| [[$_]] | العنصر الحالي اللي واصل من الـ pipe دلوقتي |
-| [["... $_ ..."]] | حط القيمة جوه نص (double quotes بس) |
-
-في bash أقرب حاجة [[for i in {1..5}; do echo "Item $i"; done]] أو [[xargs]]. وفي 5.1 مفيش [[-Parallel]] (جربتها: [[Parameter set cannot be resolved using the specified named parameters.]]).`,
-          lines: [
-            "الأرقام من ١ لـ ٥، ولكل واحد اطبع Item ورقمه. [[$_]] هو العنصر الحالي.",
-            "اسم كل ملف log بحروف كابيتال. بتقدر تنادي methods على [[$_]]."
-          ],
-          sol: R`[[1..5 | ForEach-Object { New-Item "test$_.txt" }]] بيعمل [[test1.txt]] لـ [[test5.txt]] وبيطبع جدول بالـ 5 ملفات. جربتها وطلعوا الخمسة.
-
-[[$_]] جوه الـ [[{ }]] هو الرقم الحالي، والـ double quotes هي اللي بتخليه يتحط في الاسم. لو كتبت [['test$_.txt']] بـ single quotes هيعمل ملف واحد اسمه حرفيًا [[test$_.txt]] والباقي هيطلع error إنه موجود. ولو شغلته مرة تانية هيطلعلك 5 errors [[already exists]] لأن الملفات موجودة.`,
-          solCode: R`1..5 | ForEach-Object { New-Item "test$_.txt" }
-Get-ChildItem test*.txt | Select-Object Name`
-        },
-        {
-          cmd: "Group-Object",
-          title: "جمّع حسب قيمة",
-          desc: R`[[Group-Object]] (اختصاره [[group]]) بيجمّع الـ objects اللي ليها نفس القيمة في خاصية معينة، ويعدّ كل مجموعة. الناتج جدول بـ ٣ أعمدة: [[Count]] عدد العناصر، و [[Name]] القيمة المشتركة، و [[Group]] العناصر نفسها.
-
-المثال: هات كل الملفات، جمّعهم حسب [[Extension]] (الامتداد)، وبعدين [[Sort-Object Count -Descending]] رتّب المجموعات من الأكتر عددًا. فتعرف مشروعك فيه كام ملف js وكام css. في bash ده محتاج [[sort | uniq -c | sort -rn]] على نص متقصوص، هنا سطر واحد على خصائص.
-
-[[-NoElement]] بيشيل عمود Group لو مش محتاجه فالجدول يبقى أنضف. والملفات اللي ملهاش امتداد بتتجمع تحت Name فاضي، ومش غلط.`,
-          example: "Get-ChildItem -Recurse -File | Group-Object Extension | Sort-Object Count -Descending",
-          try: "اعرف أكتر نوع ملفات في مشروعك.",
-          practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[Get-ChildItem -Recurse -File | Group-Object Extension -NoElement | Sort-Object Count -Descending]].`, done: R`جدول بعمودين Count و Name بس، والامتداد الأكتر في الأول، ومجموع Count بيساوي عدد الملفات كلها.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** البرامج اللي فاتحة أكتر نسخ: [[Get-Process | Group-Object Name | Sort-Object Count -Descending | Select-Object -First 5 Count, Name]].`, done: R`٥ سطور، والأول عدده أكبر من أو بيساوي اللي تحته (المتصفح غالبًا فوق لأنه بيفتح عملية لكل تاب).` },
-            { lvl: 'تحدي', t: R`**مسألة:** جمّع الملفات بسنة آخر تعديل: [[Get-ChildItem -Recurse -File | Group-Object { $_.LastWriteTime.Year }]].`, done: R`عمود Name فيه سنين، ومجموع Count بيساوي عدد الملفات، وتقدر تقول المشروع ده اتشغل عليه آخر مرة امتى.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** في فولدر فيه [[a.txt]] و [[up.TXT]]، قارن [[Group-Object Extension]] بـ [[Group-Object Extension -CaseSensitive]].`, done: R`من غيرها [[.txt]] و [[.TXT]] في جروب واحد، وبيها اتقسموا لجروبين ([[.txt]] و [[.TXT]] كل واحد بعدده)، في 7 و 5.1. ويندوز نفسه مش بيفرّق، فالعادي غالبًا هو اللي انت عايزه.` },
-            { lvl: 'تحدي', t: R`**ابني:** جدول بحث سريع بالامتداد: [[$byExt = Get-ChildItem -File | Group-Object Extension -AsHashTable -AsString]]، وبعدين هات ملفات الـ log بـ [[$byExt['.log'] ]] من غير ما تفلتر تاني.`, done: R`[[$byExt['.log'].Count]] بيساوي [[(Get-ChildItem *.log).Count]]، و [[$byExt.GetType().Name]] بيقول [[Hashtable]]، والبحث بيشتغل حتى لو كتبت [['.LOG']] (المفاتيح مش بتفرّق في الحروف)، في 7 و 5.1.` },
-          ],
-          deep: {
-            why: "تجميع النتايج بـ property. زي [[uniq -c]] في bash بس بيجيب groups كاملة.",
-            how: R`[[Get-Process | Group-Object Name]] بيجمع كل العمليات اللي ليها نفس الاسم في مجموعة، فتعرف مثلًا chrome فاتح كام عملية. كل مجموعة object فيه [[Count]] (العدد)، و [[Name]] (القيمة المشتركة)، و [[Group]] (العناصر نفسها كاملة).
-
-عشان [[Group]] فيه العناصر الأصلية، تقدر تكمّل عليها: [[(Get-ChildItem | Group-Object Extension | Where-Object Name -eq ".log").Group]] بيرجّع ملفات اللوج بس. ولو مش محتاج العناصر، [[-NoElement]] بيشيلها والناتج بيبقى أخف.
-
-وتقدر تجمع بأكتر من خاصية: [[Group-Object Extension, Directory]]. ومثال من النظام: [[Get-WinEvent -LogName Application -MaxEvents 100 | Group-Object LevelDisplayName]] بيقولك من آخر ١٠٠ حدث كام Error وكام Warning.`,
-            when: "كام process بكل اسم. إيه أكتر نوع لوج بيتكرر.",
-            mistakes: "استخدامه من غير Sort-Object بعده. عادة الناتج محتاج ترتيب."
-          },
-          teach: R`## الفكرة
-
-[[Group-Object]] بيحط الـ objects اللي ليها نفس القيمة في كوم واحد، ويعدّ كل كوم. المثال pipeline من ٣ أوامر، اتجرب في PowerShell 7.6 على فولدر فيه ١٦ ملف.
-
----
-
-## الأمر الأول: [[Get-ChildItem -Recurse -File]]
-
-كل الملفات تحت الفولدر.
-
-## الأمر التاني: [[Group-Object Extension]]
-
-جمّعهم حسب [[Extension]] (الامتداد): كل الـ [[.js]] مع بعض، وكل الـ [[.txt]] مع بعض.
-
-## الأمر التالت: [[Sort-Object Count -Descending]]
-
-رتّب الكوَم: الأكبر عددًا الأول.
-
-~~~text الناتج (عمود Group اتقص)
-Count Name                      Group
------ ----                      -----
-    5 .js                       {C:\Users\ali\AppData\Local\Temp\…
-    4 .txt                      {C:\Users\ali\AppData\Local\Temp\…
-    3 .log                      {C:\Users\ali\AppData\Local\Temp\…
-    1 .bin                      {C:\Users\ali\AppData\Local\Temp\…
-    1 .example                  {C:\Users\ali\AppData\Local\Temp\…
-    1 .json                     {C:\Users\ali\AppData\Local\Temp\…
-    1 .ts                       {C:\Users\ali\AppData\Local\Temp\…
-~~~
-
-### نقرا الأعمدة
-
-| العمود | معناه |
-|---|---|
-| [[Count]] | كام ملف في الكوم ده |
-| [[Name]] | القيمة المشتركة (الامتداد) |
-| [[Group]] | الـ objects نفسها. [[{ }]] في العرض معناها «لستة» |
-
-لاحظ [[.example]]: الملف اسمه [[.env.example]]، والامتداد هو اللي بعد **آخر** نقطة.
-
----
-
-## [[-NoElement]]: من غير عمود Group
-
-~~~powershell
-Get-ChildItem -Recurse -File | Group-Object Extension -NoElement | Sort-Object Count -Descending
-~~~
-
-~~~text الناتج
-Count Name
------ ----
-    5 .js
-    4 .txt
-    3 .log
-    1 .bin
-    1 .example
-    1 .json
-    1 .ts
-~~~
-
----
-
-## الخلاصة
-
-| الخطوة | الحتة | بتعمل إيه |
-|---|---|---|
-| ١ | [[Get-ChildItem -Recurse -File]] | هات الملفات |
-| ٢ | [[Group-Object Extension]] | كوّمهم بالامتداد |
-| ٣ | [[Sort-Object Count -Descending]] | الأكبر الأول |
-
-نفس الفكرة على أي خاصية: [[Get-Process | Group-Object Name]] كام عملية من كل برنامج. وفي bash: [[sort | uniq -c | sort -rn]] على نص.`,
-          lines: [
-            R`[[Group-Object Extension]] بيحط الملفات اللي ليها نفس الامتداد في مجموعة واحدة، ولكل مجموعة object فيه [[Count]] (عددها) و [[Name]] (الامتداد) و [[Group]] (الملفات نفسها). وبعدين [[Sort-Object Count -Descending]] بيرتّب المجموعات من الأكتر عددًا. الملفات اللي من غير امتداد بتتجمع في مجموعة اسمها فاضي، و .TXT و .txt بيتحسبوا مجموعة واحدة إلا مع [[-CaseSensitive]].`,
-          ],
-          sol: R`[[Get-ChildItem -Recurse -File | Group-Object Extension | Sort-Object Count -Descending]] بيطلع جدول [[Count  Name  Group]]. جربته على مشروع صغير فطلع [[2 .js]] و [[1 .ts]]. في مشروع حقيقي أول سطر غالبًا [[.js]] بآلاف، وده لأن node_modules داخل في الحساب.
-
-عشان تشوف كودك انت بس، فلتر node_modules الأول بـ [[Where-Object FullName -notmatch 'node_modules']]. الملفات اللي ملهاش امتداد بتتجمع تحت Name فاضي. وعمود Group فيه الملفات نفسها لو عايز تفتحها، ولو مش محتاجها ضيف [[-NoElement]] يبقى الجدول أنضف.`
-        },
-        {
-          cmd: "Export-Csv / ConvertTo-Json",
-          title: "صدّر الناتج",
-          desc: R`لما الناتج يعجبك وعايز تحفظه أو تبعته: [[Export-Csv]] بيكتبه ملف CSV يتفتح في Excel، و [[ConvertTo-Json]] بيحوّله نص JSON ينفع لـ API أو ملف إعدادات. الاتنين بياخدوا objects من الـ pipe، فقبلهم [[Select-Object]] تختار الأعمدة اللي عايزها بس.
-
-[[-NoTypeInformation]] بتشيل سطر أول غريب بيبدأ بـ [[#TYPE]] في Windows PowerShell 5.1 (في 7 مش بيتكتب أصلًا، والإضافة مش بتضر). و [[-AutoSize]] في [[Format-Table]] بتظبط عرض الأعمدة على قد الكلام.
-
-أهم قاعدة: أوامر [[Format-*]] (زي Format-Table و Format-List) للعرض على الشاشة بس، وبيطلّعوا أوامر رسم مش بيانات. فلو حطيت Format-Table قبل Export-Csv الملف هيطلع مليان كلام غريب. خلّي Format-Table آخر حاجة في السطر دايمًا. والعكس موجود: [[Import-Csv]] و [[ConvertFrom-Json]] بيرجّعوا الملف objects تاني.`,
-          example: R`Get-Process | Select-Object Name, Id -First 5 | Format-Table -AutoSize
-Get-Process | Select-Object Name, Id, CPU | Export-Csv procs.csv -NoTypeInformation
-Get-Service | Select-Object Name, Status -First 3 | ConvertTo-Json`,
-          try: "صدّر لستة ملفات فولدر (الاسم والحجم) لـ CSV وافتحه في Excel.",
-          practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-Process -Id $PID | Select-Object Name, Id | Export-Csv me.csv]] من غير [[-NoTypeInformation]]، وافتحه بـ [[Get-Content]] في 7 وفي 5.1.`, done: R`في 5.1 أول سطر [[#TYPE Selected.System.Diagnostics.Process]]، وفي 7 أول سطر هو أسامي الأعمدة على طول: [["Name","Id"]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** صدّر ملفات بحجمها لـ CSV، واقراه بـ [[Import-Csv]]، ورتّبه بـ [[Sort-Object Length]] وبعدين بـ [[Sort-Object { [int]$_.Length }]].`, done: R`[[$rows[0].Length.GetType().Name]] بيقول [[String]]، فالترتيب الأول غلط لو فيه أحجام بعدد أرقام مختلف (9 بعد 10)، والتاني صح.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[@(1) | ConvertTo-Json]] وبعدين [[ConvertTo-Json @(1)]]. لو انت في 7 جرّب كمان [[1 | ConvertTo-Json -AsArray]].`, done: R`الأول بيطبع [[1]] من غير أقواس (الـ pipe فكّ الـ array)، والتاني بيطبع array فيها 1، و [[-AsArray]] موجود في 7 بس (في 5.1 parameter مش معروف). وده مهم لأي API مستني لستة دايمًا حتى لو فيها عنصر واحد.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** صدّر [[[pscustomobject]@{ name = 'منى'; city = 'الجيزة' }]] لـ CSV بـ [[Export-Csv ar.csv -NoTypeInformation]] في 7 وفي 5.1، واقرا السطر التاني من الملف.`, done: R`5.1 كتب [["???","??????"]] (الـ default بتاعه ASCII والعربي ضاع)، و 7 كتب العربي صح بس من غير BOM (أول bytes [[22 6E 61]]). وعشان Excel يفتحه صح: [[-Encoding UTF8]] في 5.1 (بيحط [[EF BB BF]]) و [[-Encoding utf8BOM]] في 7.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت جرد بيضيف ملفات الفولدر (Name و Length) لـ [[inv.csv]] بـ [[-Append]]. شغّله مرتين، وبعدين عدّل عليه بحيث التشغيل التاني ميكررش الصفوف.`, done: R`بعد مرتين بالنسخة الأولى [[@(Import-Csv inv.csv).Count]] بقى ضعف عدد الملفات. والنسخة المتصلّحة بتكتب من غير [[-Append]] (أو بتشيل اللي موجود قبل ما تضيف)، فالعدد بيفضل بيساوي [[@(Get-ChildItem -File).Count]] مهما شغّلتها.` },
-          ],
-          deep: {
-            why: "تحفظ البيانات في شكل قابل للاستخدام: CSV لـ Excel، أو JSON لـ API أو ملفات config.",
-            how: R`[[Export-Csv -Path out.csv -NoTypeInformation]] يحفظ مباشرة. [[-NoTypeInformation]] مهمة عشان تشيل السطر الأول الغريب اللي بيبقى اسم النوع في PowerShell.
-
-[[ConvertTo-Json -Depth 5]] يحوّل لـ JSON. [[-Depth]] مهمة عشان الـ objects المتداخلة.
-
-وخلي بالك في السطر التالت: [[Status]] نوعه enum، فبيتكتب في الـ JSON رقم ([["Status": 4]] يعني Running و 1 يعني Stopped) مش كلمة. في PowerShell 7 ضيف [[-EnumsAsStrings]] فيطلع [["Status": "Running"]]، وفي 5.1 مش موجودة.
-
-[[Import-Csv]] لاستيراد CSV. [[ConvertFrom-Json]] لـ JSON. الاتنين بيتعاملوا بـ objects مش نص.`,
-            when: "تصدير بيانات لـ Excel. حفظ نتايج تحليل. كتابة config جديد.",
-            mistakes: "نسيان -NoTypeInformation فيطلع سطر أول غريب. ونسيان -Depth فـ JSON يكون مبتور."
-          },
-          teach: R`## الفكرة
-
-٣ طرق تطلّع بيها الناتج: جدول **للعين** ([[Format-Table]])، أو ملف CSV **لـ Excel** ([[Export-Csv]])، أو نص JSON **لبرنامج تاني** ([[ConvertTo-Json]]). اتجرب في PowerShell 7.6، والفروق مع 5.1 في الآخر.
-
----
-
-## ١. [[Get-Process | Select-Object Name, Id -First 5 | Format-Table -AutoSize]]
-
-[[Format-Table]] بيرسم جدول، و [[-AutoSize]] بيخلي عرض كل عمود على قد أطول كلمة فيه.
-
-~~~text الناتج
-Name                   Id
-----                   --
-AcPowerNotification 11788
-AggregatorHost       9132
-amdfendrsr           3816
-AMDRSServ           24804
-AMDRSSrcExt         14972
-~~~
-
----
-
-## ٢. [[... | Export-Csv procs.csv -NoTypeInformation]]
-
-بيكتب الـ objects في ملف CSV: أول سطر أسامي الأعمدة، وكل object سطر.
-
-~~~text Get-Content procs.csv -TotalCount 4
-"Name","Id","CPU"
-"AcPowerNotification","11788","2.484375"
-"AggregatorHost","9132",
-"amdfendrsr","3816",
-~~~
-
-- كل قيمة بين علامات تنصيص، ومفصولة بفاصلة (CSV = Comma-Separated Values).
-- [[CPU]] الفاضي بقى خانة فاضية بعد الفاصلة.
-- [[-NoTypeInformation]]: في 5.1 من غيرها أول سطر بيبقى [[#TYPE Selected.System.Diagnostics.Process]] (جربتها). في 7 مش بيتكتب أصلًا.
-
-والعكس [[Import-Csv procs.csv]] بيرجّعهم objects، بس كل القيم بتبقى **نصوص**: [[(Import-Csv procs.csv)[0].Id.GetType().Name]] طلع [[String]].
-
----
-
-## ٣. [[Get-Service | Select-Object Name, Status -First 3 | ConvertTo-Json]]
-
-~~~text الناتج (PowerShell 7.6)
-[
-  {
-    "Name": "AarSvc_11a339",
-    "Status": 1
-  },
-  {
-    "Name": "ADPSvc",
-    "Status": 1
-  },
-  {
-    "Name": "ALG",
-    "Status": 1
-  }
-]
-~~~
-
-- [[[ ]]] array، وكل [[{ }]] object.
-- [["Status": 1]] رقم مش كلمة! [[Status]] نوعه **enum**: لستة كلمات ثابتة كل واحدة ليها رقم ([[1]] = Stopped و [[4]] = Running). JSON بيكتب الرقم.
-
-في PowerShell 7 ضيف [[-EnumsAsStrings]]:
-
-~~~text الناتج
-    "Status": "Stopped"
-~~~
-
----
-
-## الغلطة الكبيرة: [[Format-Table]] قبل التصدير
-
-جربت [[... | Format-Table | Export-Csv bad.csv]]:
-
-~~~text Get-Content bad.csv -TotalCount 2
-"ClassId2e4f51ef21dd47e99d3c952918aff9cd","pageHeaderEntry","pageFooterEntry","autosizeInfo","shapeInfo","groupingEntry"
-"033ecb2bc07a4d43b5ef94ed5a35d280",,,,"Microsoft.PowerShell.Commands.Internal.Format.TableHeaderInfo",
-~~~
-
-[[Format-Table]] مش بيطلّع بيانات، بيطلّع **تعليمات رسم** للشاشة. فـ Export-Csv كتب التعليمات دي. القاعدة: [[Format-*]] آخر حاجة في السطر، ومفيش بعدها غير الشاشة.
-
----
-
-## الخلاصة
-
-| عايز | آخر السطر |
-|---|---|
-| تشوف | [[| Format-Table -AutoSize]] |
-| Excel | [[| Export-Csv f.csv -NoTypeInformation]] |
-| JSON | [[| ConvertTo-Json]] |
-| ترجّع CSV | [[Import-Csv f.csv]] |
-| ترجّع JSON | [[Get-Content f.json -Raw | ConvertFrom-Json]] |
-
-| | 5.1 | 7 |
-|---|---|---|
-| سطر [[#TYPE]] في CSV | بيتكتب من غير [[-NoTypeInformation]] | مش بيتكتب |
-| [[-EnumsAsStrings]] | مش موجود | موجود |
-| مسافات JSON | [["Status":  1]] (مسافتين) | [["Status": 1]] |`,
-          lines: [
-            R`[[Select-Object Name, Id -First 5]] بياخد خانتين من أول ٥ عمليات، و [[Format-Table -AutoSize]] بيظبط عرض كل عمود على أطول قيمة فيه. Format-Table للشاشة بس: ناتجه objects تنسيق مش بيانات، فلو بعته لـ [[Export-Csv]] أو [[ConvertTo-Json]] هتطلع زبالة. خليه دايمًا آخر حاجة في السطر.`,
-            R`[[Export-Csv procs.csv]] بيكتب كل object كصف وكل خاصية كعمود، وأول سطر أسامي الأعمدة، فتفتحه في Excel على طول. في 5.1 من غير [[-NoTypeInformation]] أول سطر بيبقى [[#TYPE Selected.System.Diagnostics.Process]]؛ في PowerShell 7 السطر ده مش بيتكتب أصلًا، والـ parameter فاضل عشان السكربتات القديمة. حط [[Select-Object]] قبله، وإلا هيكتب عشرات الأعمدة.`,
-            R`[[ConvertTo-Json]] بيحوّل الـ objects لنص JSON: array فيها object لكل خدمة بالخانتين Name و Status. خلي بالك إن [[Status]] بيطلع رقم (1 يعني Stopped و 4 يعني Running) مش كلمة، لأنه enum؛ في PowerShell 7 ضيف [[-EnumsAsStrings]] لو عايز الكلمة. ولو الـ objects متداخلة أكتر من مستويين زوّد [[-Depth]].`,
-          ],
-          sol: R`الحل في الـ solCode. جربته فطلع ملف أوله [["Name","Length"]] وبعدين سطر لكل ملف زي [["b.txt","5"]]. [[ii files.csv]] بيفتحه في Excel لو متسطب.
-
-أشهر غلطة إنك تعمل [[Format-Table]] قبل [[Export-Csv]]: جربتها فطلع ملف فيه أعمدة غريبة زي [[ClassId2e4f51ef21dd47e99d3c952918aff9cd]] بدل الاسم والحجم، لأن Format-Table بيطلع أوامر عرض مش بيانات. ولو أسامي الملفات عربي وطلعت رموز غريبة في Excel استخدم [[-Encoding utf8BOM]] في PowerShell 7 (أو [[-Encoding UTF8]] في 5.1)، ولو كل البيانات اتحطت في عمود واحد جرب [[-UseCulture]] عشان يستخدم الفاصل بتاع إعدادات ويندوز.`,
-          solCode: R`Get-ChildItem -File |
-    Select-Object Name, Length |
-    Export-Csv files.csv -NoTypeInformation -Encoding utf8BOM
-Get-Content files.csv
-ii files.csv`
         }
       ]
     }

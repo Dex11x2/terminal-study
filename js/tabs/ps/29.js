@@ -1,0 +1,3806 @@
+// تكملة تاب ps: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/ps/01.js (شرح حقول الدرس في أوله)
+MORE("ps", [
+    {
+      t: "قضايا ويندوز من الشغل الحقيقي",
+      l: 3,
+      time: R`حوالي ٤ ساعات (كل درس نص ساعة لساعة بالمعمل)`,
+      goal: [
+        R`تعمل تجربة محتاجة أدمن وبتغيّر الشبكة من غير ما تخاف: سكربت بيسجّل كل خطوة في لوج، وبيرجّع كل حاجة لوحده بعد مدة، ومبيتشغّلش مرتين في نفس الوقت.`,
+        R`تقيس المشكلة بالأرقام قبل ما تغيّر أي حاجة: حزم في الثانية من الكارت، و CPU% من وقت المعالج، ومين فاتح كام socket، وأمر التشغيل الكامل لأي عملية وأبوها.`,
+        R`تفهم أخطاء ويندوز اللي شكلها غريب وسببها بسيط: مسار فيه مسافة اتفهم أمر، ولوج اتكتب UTF-16 فـ [[grep]] مش شايفه، وسطح مكتب اتنقل لـ OneDrive، وملف جديد اتحجب لأنه مش موقّع.`,
+        R`تكتب مهمة Task Scheduler مسارها فيه مسافة وتتأكد إن التنصيص وصل صح، من غير ما تجرّب على مهمة حقيقية.`,
+        R`تدوس على زرار في برنامج ويندوز وتقرا حالته من PowerShell (UI Automation)، عشان تختبر برنامجك من غير إيد.`,
+      ],
+      use: {
+        net: R`قضايا الدرس جاية من أداة VPN على ويندوز: routes وكارت وهمي وأدمن. نفس الأسئلة (مين بيبعت كام حزمة؟ مين فاتح sockets؟ التجربة هترجع لوحدها؟) هي اللي في تاب «الشبكات بعمق» وتاب التشخيص.`,
+        work: R`أي حد بيكتب أداة لويندوز أو بيشغّل سكربتات على أجهزة ناس هيقابل الحاجات دي: installer في مسار فيه مسافة، ولوج محدش قادر يقراه، وسطح مكتب مش في المكان المتوقع، وحماية بتحجب ملف بنيته لسه.`,
+        prog: R`القاعدة اللي بتتكرر في كل الدروس: متخمّنش. اسأل النظام بأمر بيرجّع رقم أو bytes أو نص خطأ، وبعدين غيّر حاجة واحدة، وقيس تاني.`,
+      },
+      lab: R`New-Item -ItemType Directory "$HOME\lab\wincase" -Force | Out-Null
+Set-Location "$HOME\lab\wincase"`,
+      projects: [
+        { lvl: 'صغير', t: R`[[where-am-i.ps1]]: أنا فين وبأنهي صلاحية؟`, what: R`سكربت بيطبع في سطور قليلة: النسخة ([[$PSVersionTable.PSVersion]]) والـ edition، وأدمن ولا لأ (بـ [[IsInRole]])، ومستوى الـ integrity من [[whoami /groups]]، والمسار الحقيقي لسطح المكتب والمستندات من [[[Environment]::GetFolderPath()]]، والـ encoding اللي [[>]] بيكتب بيه في النسخة دي. من دروس «تجربة أدمن» و «لوج UTF-16».`, done: R`في [[pwsh]] و [[powershell]] بيشتغل من غير ولا سطر أحمر، وسطر الـ encoding بيقول [[utf-16le]] في 5.1 و [[utf-8]] في 7 (بيكتب ملف تجربة ويقرا أول bytes منه)، ومسار سطح المكتب هو اللي [[Test-Path]] بيرجّع له [[True]].` },
+        { lvl: 'صغير', t: R`[[fix-encoding.ps1]]: لاقي الملفات الـ UTF-16 وحوّلها`, what: R`بياخد فولدر، ويدوّر على كل [[*.log]] و [[*.txt]] و [[*.csv]] اللي أول bytes فيها [[FF FE]] أو [[FE FF]]، ويطبع اسمها وحجمها. ومع [[-Fix]] بيعمل نسخة [[.bak]] ويكتب الملف UTF-8 من غير BOM. من درس «لوج UTF-16».`, done: R`على فولدر فيه ٣ ملفات (واحد من 5.1 بـ [[>]] وواحد UTF-8 وواحد فاضي) بيطلّع الأول بس، وبعد [[-Fix]] الـ [[grep]] من Git Bash بيلاقي الكلمة فيه، وتشغيله تاني مبيلاقيش حاجة يصلّحها.` },
+        { lvl: 'متوسط', t: R`[[snapshot.ps1]]: صورة قبل وبعد بالأرقام`, what: R`بياخد اسم كارت واسم عملية ومدة، ويطبع ويكتب CSV فيه: حزم/ثانية داخل وخارج، و KB/s، و CPU% (مرة على core واحد ومرة زي Task Manager)، والرام، وعدد UDP و TCP sockets للعملية، و [[ParentProcessId]]. ومع ملفين CSV بيطبع الفرق بالنسبة. من درس «قيس قبل ما تغيّر».`, done: R`على عملية [[pwsh]] بتلف في loop وفاتحة ٣٠٠ socket الجدول بيقول CPU قريب من 100% و 300 UDP، وبعد ما توقفها الجدول التاني صفر، والمقارنة بتطلع النسبة صح، والأرقام مكتوبة بـ [[{0:N0}]].` },
+        { lvl: 'متوسط', t: R`[[task-audit.ps1]]: مهام بمسارات من غير تنصيص`, what: R`بيقرا كل المهام بـ [[Get-ScheduledTask]] (قراية بس)، ولكل [[Exec]] action بيطبع [[Execute]] و [[Arguments]]، ويعلّم [[WARN]] لو المسار فيه مسافة ومش متنصّص، أو الملف مش موجود بعد [[ExpandEnvironmentVariables]]. من درس «schtasks و المسافات».`, done: R`بيخلص على جهازك من غير أدمن ومن غير ما يغيّر حاجة، وبيطبع عدد المهام اللي اتفحصت، ولو اديته مهمة تجربة في XML ملف (من [[schtasks /Query /XML]] متعدّل بإيدك) مسارها [[C:\Program Files\Lab\app.exe]] من غير تنصيص بيعلّمها [[WARN]].` },
+        { lvl: 'كبير', t: R`موديول [[SafeChange]]: أي تغيير بيرجع لوحده`, what: R`موديول فيه [[Invoke-SafeChange -Steps $steps -For 150]]: كل خطوة ليها [[do]] و [[undo]]، والخطوات بتتنفّذ بالترتيب وأول ما خطوة تفشل يرجّع اللي اتعمل بالعكس، وبعد المدة يرجّع الكل. فيه mutex بيمنع تشغيلين، ولوج UTF-8 فيه رقم العملية في كل سطر، وملف حالة بأوامر الرجوع بيتكتب قبل أي تغيير، و [[Invoke-SafeChange -Cleanup]] بيقرا الملف ده ويرجّع لو النافذة اتقفلت في النص، و [[-WhatIf]] بيطبع الخطة بس. من درس «تجربة أدمن بتغيّر الشبكة».`, done: R`في وضع المعمل (خطوات بتعمل وتمسح ملفات): التشغيل السليم بيرجّع كل حاجة، وفشل الخطوة ٢ بيرجّع الخطوة ١ بس وكود الخروج 1، وتشغيل تاني والأول شغّال بيرفض بكود 3، وقفل النافذة بـ [[Stop-Process]] على الأول وبعده [[-Cleanup]] بيرجّع كله، و [[Invoke-Pester]] على الموديول بيعدّي.`, ext: R`زوّد إنه يكتب الخطة ونتيجتها JSON عشان أداة تانية تقراها، وخطوات جاهزة للـ routes والـ DNS (بـ [[store=active]] دايمًا) مكتوبة من الوثائق وتتجرّب على جهاز تجارب أو VM بس.` },
+        { lvl: 'كبير', t: R`[[win-doctor.ps1]]: تقرير تشخيص لجهاز ويندوز`, what: R`سكربت قراية بس بيطلّع تقرير HTML و JSON: النسخ (PowerShell و Git Bash و node)، وأدمن ولا لأ، وحالة Smart App Control من الـ registry، ومسارات سطح المكتب والمستندات الحقيقية، وأكتر ٥ عمليات فاتحة UDP sockets، ومهام Task Scheduler اللي مسارها فيه مسافة ومش متنصّص، وآخر ٥ أحداث Code Integrity برقمها. وكل قسم بيقول [[OK]] أو [[WARN]] وجملة «تعمل إيه». من كل دروس الوحدة.`, done: R`بيشتغل في أقل من ٢٠ ثانية من غير أدمن، ومبيغيّرش حاجة (تتأكد بإن [[Get-ChildItem -Recurse]] على فولدر المشروع بس فيه ملفات جديدة)، والـ HTML بيفتح في المتصفح، و JSON بيتقري بـ [[ConvertFrom-Json]]، ولو قسم فشل (مثلًا مفيش صلاحية لـ log) بيكتب السبب ويكمّل.`, ext: R`خليه يقارن تقريرين (النهارده وامبارح) ويطبع اللي اتغيّر بس، وابعته لزميل يشغّله على جهازه ويرجّعلك الـ JSON بدل ما تسأله ٢٠ سؤال.` },
+        { lvl: 'فكرة', t: R`اختبار واجهة لبرنامجك انت`, what: R`لو عندك برنامج ويندوز (WinForms أو WPF أو أي حاجة): اكتب اختبار بـ UI Automation بيفتحه، ويدوس على الزراير المهمة، ويقرا النص اللي ظهر، ويقفله بـ [[CloseMainWindow()]]، ويكتب النتيجة. انت اللي بتختار السيناريوهات.`, done: R`عندك ٣ سيناريوهات على الأقل بتتشغّل بأمر واحد، وكل واحد بيطبع [[PASS]] أو [[FAIL]] مع السبب، والبرنامج بيتقفل في الآخر حتى لو سيناريو فشل (try و finally).`, ext: R`شغّله في GitHub Actions على [[windows-latest]] بعد كل build، وصوّر الشاشة لما سيناريو يفشل وارفعها كـ artifact.` },
+      ],
+      n: R`قضايا من أداة VPN اتعملت لويندوز، اتعادت في معمل بأسامي مخترعة: تجربة أدمن بترجع لوحدها، وقياس قبل التغيير، ومسار فيه مسافة، ولوج UTF-16، و Smart App Control، ومهمة Task Scheduler بمسار فيه مسافة، و UI Automation`,
+      items: [
+        {
+          cmd: "تجربة أدمن بتغيّر الشبكة",
+          title: "تجربة محتاجة أدمن وبتغيّر الـ routes: سكربت بيرجع لوحده، ولوج، ومرة واحدة بس",
+          learn: R`تعرف النافذة أدمن ولا لأ بأمرين، وتكتب [[run.ps1]] بيعمل التغيير خطوة خطوة ويسجّل كل حاجة ويرجّع لوحده بعد مدة أو عند أول فشل، وترفض تشغيله مرتين، وتجرّبه كله من غير أدمن قبل المرة الحقيقية.`,
+          out: R`[[run.log]] فيه [[applied]] وبعده [[undo]] لكل خطوة بالعكس وآخره [[reverted]]، وتشغيل تاني في نفس الوقت بيطبع [[refusing to start a second one]].`,
+          desc: R`عايز تجرّب حاجة بتغيّر الشبكة (routes أو metric لكارت [[vpnlab0]]) ومحتاجة أدمن. المشكلة: لو التجربة باظت، النت ممكن يقف، واللي كان هيصلّحها (أداة شغّالة عن بعد، أو AI بيساعدك، أو انت من جهاز تاني) اتقطع. وكمان الأداة اللي معاك ممكن متقدرش توافق على نافذة UAC، فانت اللي بتشغّل.
+
+الحل: سكربت [[run.ps1]] فيه ٣ حاجات: **رجوع لوحده** بعد مدة ([[-For 150]] ثانية) فالشبكة ترجع حتى لو انت مش موجود، و **لوج** في ملف بيقول كل خطوة اتعملت إمتى، و **mutex** بيمنع نسخة تانية تشتغل في نفس الوقت (في الحالة الحقيقية اتشغّل مرتين والجلستين اتلخبطوا). وقبل المرة الحقيقية تجرّبه بـ [[-Lab]] من غير أدمن. وبعدها تتأكد بـ [[route print]] و [[tasklist]] إن مفيش حاجة فضلت.`,
+          example: R`# Windows (PowerShell):
+net session >$null 2>&1 && 'ADMIN' || 'not admin'
+([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\lab\run.ps1" -For 5 -Lab
+$env:FAIL_STEP = '2'; powershell -NoProfile -ExecutionPolicy Bypass -File "C:\lab\run.ps1" -For 5 -Lab; $env:FAIL_STEP = $null
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\lab\run.ps1" -For 150
+Get-Content C:\lab\run.log -Tail 6
+route print -4 | Select-String 'Persistent Routes' -Context 0,1`,
+          lines: [
+            R`أسرع سؤال «أنا أدمن؟»: [[net session]] بيرفض أي حد مش أدمن بـ [[Access is denied]]، فبنرمي ناتجه ([[>$null 2>&1]]) ونبص على نجاحه بس: [[&&]] لو نجح و [[||]] لو فشل. ([[&&]] و [[||]] في PowerShell 7 بس.)`,
+            R`نفس السؤال من غير برنامج خارجي، وبيرجّع [[True]] أو [[False]] تقدر تحطه في [[if]]: هات هوية اليوزر الحالي ([[GetCurrent()]])، واعمل منها [[WindowsPrincipal]]، واسأله [[IsInRole('Administrators')]].`,
+            R`تجربة المعمل: نفس السكربت بس الخطوات بتعمل ملفات مكان الـ routes، فبيشتغل من غير أدمن. [[-NoProfile]] من غير إعداداتك، و [[-ExecutionPolicy Bypass]] للتشغيلة دي بس، و [[-File]] المسار بين تنصيص، و [[-For 5]] يرجع بعد ٥ ثواني.`,
+            R`جرّب الفشل: متغيّر بيئة بيخلّي الخطوة التانية ترمي [[The object already exists.]]، فتشوف إن الخطوة الأولى اترجعت لوحدها. وبعدها بنفضّي المتغيّر عشان ميأثرش على اللي بعده.`,
+            R`المرة الحقيقية: من نافذة PowerShell **أدمن**، مرة واحدة، و ١٥٠ ثانية تكفي تجرّب فيها وبعدها الشبكة ترجع لوحدها.`,
+            R`اقرا آخر ٦ سطور من اللوج: لازم تلاقي [[undo]] لكل خطوة وآخر سطر [[reverted]].`,
+            R`اتأكد إن مفيش route **دائم** فضل: [[route print]] بيطبع قسم [[Persistent Routes]]، و [[-Context 0,1]] بيجيب السطر اللي بعده، والمفروض [[None]].`,
+          ],
+          try: R`اعمل فولدر [[C:\lab]]، وحط فيه [[run.ps1]] اللي في الشرح بالظبط. شغّله بـ [[-Lab -For 5]] من نافذة عادية وشوف اللوج، وبعدين بـ [[FAIL_STEP=2]]، وبعدين افتح نافذتين وشغّله فيهم ورا بعض بـ [[-For 20]]. المرة الحقيقية (من غير [[-Lab]]) متعملهاش غير على جهاز تجارب.`,
+          teach: R`## العَرَض: التجربة اللي ممكن تقطع اللي بيصلّحها
+
+في الحالة الحقيقية كانت أداة VPN لويندوز، والتجربة: نضيف routes لكارت [[vpnlab0]] ونشوف الترافيك راح فين. ٣ مشاكل ظهرت:
+
+- الأداة اللي بتساعد (AI شغّال في ترمنال) **مقدرتش توافق على نافذة UAC**، فالأوامر اللي محتاجة أدمن لازم انت اللي تشغّلها.
+- لو التجربة باظت، **النت بيقف**، ومعاه الأداة اللي كانت هتصلّح، وانت مش عارف ترجّع إيه.
+- اتشغّلت **مرتين** (مرة من نافذة، ومرة تانية لما الأولى «ماردتش»)، والجلستين كتبوا routes فوق بعض.
+
+الحل مش «اعمل بحرص». الحل سكربت بيعمل التغيير وبيضمن الرجوع.
+
+---
+
+## ١. أنا أدمن؟
+
+~~~powershell
+net session >$null 2>&1 && 'ADMIN' || 'not admin'
+([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
+whoami /groups | Select-String 'Mandatory Label'
+~~~
+
+~~~text الناتج (نافذة عادية، PowerShell 7.6)
+not admin
+False
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
+~~~
+
+| الأمر | بيقول إيه |
+|---|---|
+| [[net session]] | بيعرض الجلسات المفتوحة على الجهاز، ودي حاجة للأدمن بس. من غير أدمن: [[System error 5 has occurred.]] و [[Access is denied.]] |
+| [[IsInRole('Administrators')]] | سؤال مباشر للـ token بتاع النافذة. بيرجّع [[True]] أو [[False]]، فيتحط في [[if]] |
+| [[Mandatory Label]] | مستوى الـ integrity: [[Medium]] نافذة عادية، و [[High]] نافذة أدمن. حتى لو حسابك أدمن، النافذة العادية [[Medium]] |
+
+وفي [[CMD]] نفس السطر الأول بـ [[>nul]]: [[net session >nul 2>&1 && echo ADMIN || echo not admin]].
+
+وفيه طريقة تخلي السكربت يرفض من أول سطر: [[#Requires -RunAsAdministrator]] في أوله. من نافذة عادية:
+
+~~~text الناتج في PowerShell 7
+PermissionDenied: The script 'needadmin.ps1' cannot be run because it contains a "#requires" statement for running as Administrator. The current PowerShell session is not running as Administrator. Start PowerShell by using the Run as Administrator option, and then try running the script again.
+~~~
+
+إحنا مش هنستخدمه في [[run.ps1]]، لأننا عايزين وضع [[-Lab]] يشتغل من غير أدمن. فبنسأل بـ [[IsInRole]] جوه السكربت.
+
+---
+
+## ٢. [[run.ps1]] كامل
+
+~~~powershell C:\lab\run.ps1
+param([int]$For = 150, [switch]$Lab)
+$ErrorActionPreference = 'Stop'
+$log = Join-Path $PSScriptRoot 'run.log'
+function Log($m) { $line = '{0:HH:mm:ss} [{1}] {2}' -f (Get-Date), $PID, $m; $line; Add-Content -Path $log -Value $line -Encoding UTF8 }
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
+if (-not $isAdmin -and -not $Lab) { Log 'not admin: run from an admin PowerShell, or add -Lab'; exit 2 }
+
+$mutex = New-Object System.Threading.Mutex($false, 'Local\vpnlab-experiment')
+if (-not $mutex.WaitOne(0)) { Log 'another run is active: refusing to start a second one'; exit 3 }
+
+if ($Lab) {
+  $mark = Join-Path $PSScriptRoot 'route-0.0.0.0_1.on'
+  $steps = @(
+    @{ name = 'add route 0.0.0.0/1'; do = { New-Item $mark -ItemType File | Out-Null }; undo = { Remove-Item $mark } }
+    @{ name = 'set metric 1';        do = { if ($env:FAIL_STEP -eq '2') { throw 'The object already exists.' } }; undo = { } }
+  )
+} else {
+  $steps = @(
+    @{ name = 'add route 0.0.0.0/1'
+       do   = { netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1 store=active; if ($LASTEXITCODE) { throw "netsh exit $LASTEXITCODE" } }
+       undo = { netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1 store=active } }
+  )
+}
+
+$failed = $false
+$done = New-Object System.Collections.Generic.List[object]
+try {
+  Log "start: for=$For lab=$Lab admin=$isAdmin"
+  foreach ($s in $steps) { Log "do: $($s.name)"; & $s.do; $done.Add($s) }
+  Log "applied $($done.Count) step(s); auto-revert in $For s (Ctrl+C reverts now)"
+  Start-Sleep -Seconds $For
+} catch {
+  $failed = $true; Log "FAILED: $($_.Exception.Message)"
+} finally {
+  for ($i = $done.Count - 1; $i -ge 0; $i--) { Log "undo: $($done[$i].name)"; try { & $done[$i].undo } catch { Log "undo failed: $($_.Exception.Message)" } }
+  Log 'reverted, network is back to how it was'
+  $mutex.ReleaseMutex(); $mutex.Dispose()
+}
+if ($failed) { exit 1 }
+~~~
+
+| الحتة | بتعمل إيه وليه |
+|---|---|
+| [[param([int]$For = 150, [switch]$Lab)]] | مدة الرجوع بالثواني، و [[-Lab]] يشغّل خطوات وهمية. [[[int]]] بيرفض [[-For abc]] بدل ما يستنى صفر |
+| [[$ErrorActionPreference = 'Stop']] | أي خطأ (حتى من cmdlet عادة بيكمّل) يبقى استثناء يروح لـ [[catch]]. من غيره خطوة تفشل والسكربت يكمّل الخطوة اللي بعدها على أساس غلط |
+| [[function Log]] | كل سطر فيه الوقت و [[$PID]] (رقم العملية). لو نسختين اشتغلوا، الرقم بيفرّق سطور كل واحدة |
+| [[-Encoding UTF8]] | لوج بيتقري من Git Bash و [[grep]]. من غيرها 5.1 بيكتب بترميز ANSI (ودرس «لوج UTF-16» بيوري المشكلة التانية بتاعة [[>]]) |
+| [[exit 2]] | من غير أدمن ومن غير [[-Lab]]: يقف قبل ما يلمس أي حاجة، وبكود خروج مختلف تقدر تفحصه |
+| [[Mutex(..., 'Local\vpnlab-experiment')]] | قفل باسم بيعيش طول ما العملية عايشة. [[WaitOne(0)]] «خده لو فاضي، ومتستناش». النسخة التانية بتلاقيه مقفول فتخرج بـ [[exit 3]]. وويندوز بيفكّه لوحده لو العملية ماتت |
+| [[$steps]] | كل خطوة ليها [[do]] و [[undo]] كـ scriptblock. الرجوع متكتب جنب التغيير نفسه، مش في مكان تاني تنساه |
+| [[store=active]] | الـ route يعيش لحد الـ restart بس. من غيره [[netsh]] بيعمله **دائم** (درس «The object already exists في netsh» في تاب CMD) |
+| [[if ($LASTEXITCODE) { throw ... }]] | [[netsh]] برنامج خارجي، فشله مبيرميش استثناء في PowerShell. بنحوّل كود الخروج لاستثناء بإيدنا |
+| [[$done.Add($s)]] | بنسجّل الخطوة **بعد** ما تنجح. فالرجوع بيلف على اللي اتعمل فعلًا بس |
+| [[Start-Sleep -Seconds $For]] | هنا انت بتجرّب. بعد المدة السكربت بيكمّل لـ [[finally]] لوحده |
+| [[finally]] | بيتنفّذ في النجاح وفي الفشل وكمان لو دوست Ctrl+C (وثائق [[about_Try_Catch_Finally]]). بيلف على [[$done]] بالعكس |
+| [[try { & $done[$i].undo } catch {...}]] | لو رجوع خطوة فشل، نسجّله ونكمّل الباقي. أسوأ حاجة إن رجوع واحد يوقف كل الرجوع |
+| [[if ($failed) { exit 1 }]] | كود الخروج بيقول الحقيقة: 0 نجح، 1 خطوة فشلت (واترجعت)، 2 مش أدمن، 3 فيه نسخة شغّالة |
+
+---
+
+## ٣. جرّبه كله من غير أدمن
+
+~~~text powershell -NoProfile -ExecutionPolicy Bypass -File "C:\lab\run.ps1" -For 2 (نافذة عادية)
+11:29:37 [48844] not admin: run from an admin PowerShell, or add -Lab
+exit=2
+~~~
+
+~~~text نفس الأمر بـ -Lab
+11:29:37 [2424] start: for=2 lab=True admin=False
+11:29:37 [2424] do: add route 0.0.0.0/1
+11:29:37 [2424] do: set metric 1
+11:29:37 [2424] applied 2 step(s); auto-revert in 2 s (Ctrl+C reverts now)
+11:29:39 [2424] undo: set metric 1
+11:29:39 [2424] undo: add route 0.0.0.0/1
+11:29:39 [2424] reverted, network is back to how it was
+exit=0
+~~~
+
+وبعدها [[Test-Path .\route-0.0.0.0_1.on]] رجّع [[False]]: الملف اللي بيمثّل الـ route اتشال.
+
+~~~text بـ $env:FAIL_STEP = '2'
+11:29:39 [48884] start: for=2 lab=True admin=False
+11:29:39 [48884] do: add route 0.0.0.0/1
+11:29:40 [48884] do: set metric 1
+11:29:40 [48884] FAILED: The object already exists.
+11:29:40 [48884] undo: add route 0.0.0.0/1
+11:29:40 [48884] reverted, network is back to how it was
+exit=1
+~~~
+
+الخطوة التانية فشلت، فمتسجّلتش في [[$done]]، فالرجوع لف على الأولى بس. ده بالظبط اللي كان ناقص في الأداة الحقيقية لما [[netsh]] رجّع [[The object already exists]].
+
+~~~text نسخة تانية والأولى لسه شغّالة (-For 6)
+11:29:42 [18480] another run is active: refusing to start a second one
+exit=3
+~~~
+
+واتجرّب كمان في [[pwsh -File]] بنفس الناتج. وأول ٣ bytes في [[run.log]] طلعوا [[EF BB BF]]: UTF-8 (بـ BOM، لأن [[-Encoding UTF8]] في 5.1 كده).
+
+---
+
+## ٤. المرة الحقيقية: نافذة أدمن، مرة واحدة
+
+١. افتح PowerShell كأدمن (يمين على الأيقونة، Run as administrator)، أو من نافذتك: [[Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\lab\run.ps1','-For','150']] (درس «Start-Process -Verb RunAs» في نفس التاب).
+٢. شغّل الأمر **مرة واحدة**. لو النافذة «ماردتش»، اقرا [[run.log]] من نافذة تانية بدل ما تشغّل تاني. والـ mutex بيرفض التانية أصلًا.
+٣. جرّب اللي انت عايزه خلال الـ ١٥٠ ثانية، أو Ctrl+C عشان يرجّع حالًا.
+
+خطوة [[netsh]] الحقيقية مكتوبة من وثائق Microsoft ومتجرّبتش هنا (مش بنغيّر شبكة جهاز حقيقي في الدرس). الآلية نفسها (الخطوات والرجوع والـ mutex واللوج) هي اللي اتجرّبت بـ [[-Lab]].
+
+---
+
+## ٥. اتأكد إن مفيش حاجة فضلت
+
+~~~powershell
+Get-Content C:\lab\run.log -Tail 6
+route print -4 | Select-String 'Persistent Routes' -Context 0,1
+tasklist | findstr /i "vpnlab"
+~~~
+
+~~~text الناتج (جهاز مفيهوش routes دائمة)
+> Persistent Routes:
+    None
+~~~
+
+ولو التجربة فيها برنامج بيتشغّل (زي [[xray.exe]] في الحالة الحقيقية)، [[tasklist | findstr]] لازم يطلع فاضي. ولو عندك نفق: الـ IP العام رجع بتاع مزوّد الخدمة ([[curl.exe -s https://api.ipify.org]]).
+
+---
+
+## ٦. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تشغّل الأوامر بإيدك واحد واحد في نافذة أدمن | لو النت وقف في النص، مش فاكر عملت إيه بالظبط ولا ترجّع إيه |
+| تقفل UAC أو تخلي الترمنال أدمن دايمًا | كل برنامج بتشغّله من الترمنال ده بقى أدمن. ده بيحل إزعاج مرة بخطر طول الوقت |
+| مهمة Task Scheduler بـ [[SYSTEM]] تشغّل الأوامر | صلاحيات أعلى من أدمن، وبتفضل موجودة بعد التجربة لو نسيتها |
+| [[Start-Sleep]] بعدين أوامر الرجوع من غير [[try/finally]] | أي خطأ في النص يخرّج السكربت قبل الرجوع |
+| تعتمد على إنك هتفتكر تقفل بـ Ctrl+C | لو قفلت **النافذة نفسها** بالـ X، الـ [[finally]] مش مضمون (ويندوز بيدّي العملية ثواني قليلة وبعدها بيقتلها) |
+
+النقطة الأخيرة هي اللي عملت قضية «جلسة ماتت وسابت وراها» في تاب التشخيص: النافذة اتقفلت، والبرنامج الابن فضل شغّال والـ routes فضلت. فالمشروع الكبير في الوحدة بيضيف ملف حالة بأوامر الرجوع، و [[-Cleanup]] يقراه بعدين.
+
+---
+
+## ٧. متتكررش
+
+- أي تجربة بتغيّر شبكة أو إعداد نظام: [[do]] و [[undo]] جنب بعض، ومدة رجوع، ولوج فيه [[$PID]].
+- جرّب بوضع معمل من غير أدمن الأول، وشوف الفشل بعينك ([[FAIL_STEP]]).
+- [[store=active]] في أي [[netsh ... add route]].
+- اسأل «أدمن؟» جوه السكربت ([[IsInRole]])، ومتعتمدش إنك فاكر النافذة دي إيه.
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| أدمن؟ | [[net session >$null 2>&1]] أو [[IsInRole('Administrators')]] |
+| مستوى النافذة | [[whoami /groups]] وسطر [[Mandatory Label]] |
+| يرجع لوحده | [[try]] و [[Start-Sleep $For]] و [[finally]] بيلف بالعكس |
+| مرة واحدة بس | [[Mutex]] و [[WaitOne(0)]] |
+| اتأكد | [[run.log]] و [[route print]] و [[tasklist]] |`,
+          deep: {
+            why: R`أي تغيير في الشبكة ممكن يقطع الطريق اللي بتصلّح منه (ssh، أو remote desktop، أو أداة AI، أو حتى البحث في جوجل). فالرجوع لازم يكون جزء من التجربة نفسها ومش معتمد عليك. ونفس الفكرة على السيرفرات: [[sudo shutdown -r +5]] قبل تعديل firewall، أو [[at now + 2 minutes]] بأمر الرجوع.`,
+            how: R`الـ token بتاع العملية بيتحدد وهي بتبدأ: النافذة العادية [[Medium]] حتى لو حسابك أدمن، و UAC بيفتح عملية جديدة بـ token [[High]]. عشان كده مفيش «اترقّى جوه نفس النافذة». والـ named mutex كائن في الكيرنل: [[Local\]] معناها في جلسة اليوزر ده بس، و [[Global\]] لكل الجلسات (محتاج صلاحية أعلى أحيانًا). لو العملية ماتت والـ mutex معاها، النسخة الجاية بتاخده بـ [[AbandonedMutexException]] في .NET (يعني «اللي قبلك مات وهو ماسكه») وده مؤشر إن فيه تنظيف ناقص. و [[finally]] بيتنفّذ لما PowerShell بيوقف الـ pipeline (Ctrl+C) لكن مش لو العملية اتقتلت من بره.`,
+            when: R`أي تجربة على routes أو DNS أو firewall أو adapters أو خدمات، خصوصًا على جهاز بتوصله عن بعد، أو لما حد تاني (أداة أو زميل) مستني نتيجتها. وكمان أي سكربت هيتشغّل مرة على أجهزة ناس: نفس الهيكل (فحص صلاحية، خطوات بـ undo، لوج، mutex).`,
+            mistakes: R`تشغّل التجربة مرتين لأن الأولى «ماردتش». وتكتب [[undo]] في آخر السكربت من غير [[finally]] فأي خطأ يعدّيه. وتسجّل الخطوة في [[$done]] قبل ما تنجح فترجّع حاجة ماتعملتش. وتنسى إن [[netsh]] مش بيرمي استثناء ففشله يعدّي ساكت. ولوج من غير [[$PID]] فمتعرفش أنهي سطر من أنهي نسخة. وتفتكر إن حسابك أدمن يبقى النافذة أدمن.`
+          },
+          sol: R`من نافذة عادية في PowerShell 7.6: [[net session]] طبع [[not admin]]، و [[IsInRole]] رجّع [[False]]، و [[whoami /groups]] فيه [[Medium Mandatory Level]]. و [[run.ps1]] من غير [[-Lab]] خرج بكود 2 والسطر [[not admin: run from an admin PowerShell, or add -Lab]].
+
+بـ [[-Lab -For 2]]: [[applied 2 step(s)]] وبعدها [[undo]] للخطوتين بالعكس و [[reverted]] وكود 0، وملف الـ route الوهمي اتشال. وبـ [[FAIL_STEP=2]]: [[FAILED: The object already exists.]] و [[undo]] للخطوة الأولى بس وكود 1. ونسخة تانية والأولى شغّالة: [[another run is active: refusing to start a second one]] وكود 3. واللوج أوله [[EF BB BF]].
+
+اتجرّب في Windows PowerShell 5.1 و PowerShell 7.6 على ويندوز 11 من غير أدمن. خطوة [[netsh interface ipv4 add route ... store=active]] الحقيقية من وثائق Microsoft ومتشغّلتش على الجهاز.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب طريقتين تعرف بيهم النافذة أدمن ولا لأ، واحدة بتطبع نص وواحدة بترجّع [[True]]/[[False]]. وشغّلهم في نافذة عادية ونافذة أدمن.`, done: R`كتبت [[net session >$null 2>&1 && 'ADMIN' || 'not admin']] و [[IsInRole('Administrators')]]، والنتيجة اتعكست بين النافذتين، وكتبت سطر [[Mandatory Label]] من الاتنين ([[Medium]] و [[High]]).` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو شلت [[$ErrorActionPreference = 'Stop']] من [[run.ps1]] وخليت الخطوة التانية [[Remove-Item C:\lab\nothing-here]] (ملف مش موجود)، اللوج هيقول إيه؟ اكتب توقعك، وبعدين جرّب بـ [[-Lab]].`, done: R`توقعت إن [[Remove-Item]] هيطبع خطأ أحمر بس السكربت يكمّل ويكتب [[applied 2 step(s)]] كأنها نجحت، وده اللي حصل. ورجّعت السطر وشفت إنها بقت [[FAILED]] واترجعت الأولى.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده: [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1; Start-Sleep 150; netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1]]. لاقي ٤ مشاكل على الأقل واكتب النسخة الآمنة (من غير ما تشغّل [[netsh]]).`, done: R`لقيت: مفيش [[store=active]] (الـ route دائم)، ومفيش فحص [[$LASTEXITCODE]]، ومفيش [[try/finally]] فـ Ctrl+C بيسيب الـ route، ومفيش لوج ولا mutex. والنسخة بتاعتك فيها الخمسة.` },
+            { lvl: 'تطبيق', t: R`زوّد على [[run.ps1]] خطوة تالتة في وضع [[-Lab]] بتكتب ملف [[dns.on]] وترجّعه، وخلّي [[FAIL_STEP=3]] يفشّلها. شغّل بـ [[FAIL_STEP]] بـ ١ و ٢ و ٣.`, done: R`مع ٣: اترجعت الخطوتين ١ و ٢ بالترتيب ده (٢ قبل ١). ومع ٢: اترجعت ١ بس. ومع ١ (لو خليتها تفشل): مفيش ولا [[undo]] وآخر سطر [[reverted]] وكود 1 في الكل.` },
+            { lvl: 'تحدي', t: R`قيس: افتح نافذتين، وشغّل [[run.ps1 -Lab -For 20]] في الأولى، وفي التانية لفّة بتحاول كل ثانية لحد ما تنجح: [[do { powershell -NoProfile -ExecutionPolicy Bypass -File C:\lab\run.ps1 -Lab -For 1 | Out-Null } until ($LASTEXITCODE -ne 3)]]. التانية اشتغلت بعد كام ثانية؟ وبعدين اقفل النافذة الأولى بالـ X في النص، وشوف اللوج.`, done: R`التانية فضلت ترجع 3 لحد ما الأولى خلصت (حوالي ٢٠ ثانية) وبعدين نجحت. ولما قفلت الأولى بالـ X: لقيت إن [[reverted]] مش مضمون يظهر وملف [[route-0.0.0.0_1.on]] ممكن يفضل، وكتبت جملة: ليه محتاج ملف حالة و [[-Cleanup]].` },
+            { lvl: 'تحدي', t: R`اشرحها: اكتب لزميل في ٥ سطور ليه «اتشغّل مرتين» خطر في تجربة شبكة، وإزاي الـ mutex بيمنعها، وإيه اللي بيحصل للـ mutex لو العملية ماتت.`, done: R`الشرح فيه: النسختين بيكتبوا ويمسحوا نفس الـ routes فواحدة تمسح شغل التانية، و [[WaitOne(0)]] بيرفض التانية فورًا، وويندوز بيفك الـ mutex لما العملية تموت (و .NET بيقول [[AbandonedMutexException]] للي بعدها).` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$d = Join-Path $PWD 'lab'; New-Item -ItemType Directory $d -Force | Out-Null
+@'
+param([int]$For = 1, [switch]$Lab)
+$ErrorActionPreference = 'Stop'
+$log = Join-Path $PSScriptRoot 'run.log'
+function Log($m) { $line = '[{0}] {1}' -f $PID, $m; $line; Add-Content -Path $log -Value $line -Encoding UTF8 }
+$mutex = New-Object System.Threading.Mutex($false, 'Local\vpnlab-ci-experiment')
+if (-not $mutex.WaitOne(0)) { Log 'another run is active: refusing to start a second one'; exit 3 }
+$mark = Join-Path $PSScriptRoot 'route.on'
+$steps = @(
+  @{ name = 'add route'; do = { New-Item $mark -ItemType File | Out-Null }; undo = { Remove-Item $mark } }
+  @{ name = 'set metric'; do = { if ($env:FAIL_STEP -eq '2') { throw 'The object already exists.' } }; undo = { } }
+)
+$failed = $false; $done = New-Object System.Collections.Generic.List[object]
+try { foreach ($s in $steps) { Log "do: $($s.name)"; & $s.do; $done.Add($s) }; Start-Sleep -Seconds $For }
+catch { $failed = $true; Log "FAILED: $($_.Exception.Message)" }
+finally { for ($i = $done.Count - 1; $i -ge 0; $i--) { Log "undo: $($done[$i].name)"; & $done[$i].undo }; Log 'reverted'; $mutex.ReleaseMutex() }
+if ($failed) { exit 1 }
+'@ | Set-Content (Join-Path $d 'run.ps1')
+powershell -NoProfile -ExecutionPolicy Bypass -File "$d\run.ps1" -Lab | Select-Object -Last 1; "ok exit=$LASTEXITCODE left=$(Test-Path $d\route.on)"
+$env:FAIL_STEP = '2'; $o = powershell -NoProfile -ExecutionPolicy Bypass -File "$d\run.ps1" -Lab; $env:FAIL_STEP = $null
+($o | Select-String 'FAILED|undo') -replace '^\[\d+\] ', ''; "fail exit=$LASTEXITCODE"
+$j = Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',"$d\run.ps1",'-Lab','-For','8' -PassThru -WindowStyle Hidden; Start-Sleep 3
+(powershell -NoProfile -ExecutionPolicy Bypass -File "$d\run.ps1" -Lab) -replace '^\[\d+\] ', ''; "second exit=$LASTEXITCODE"; $j.WaitForExit()`, expect: [R`ok exit=0 left=False`, R`FAILED: The object already exists.`, R`undo: add route`, R`fail exit=1`, R`another run is active: refusing to start a second one`, R`second exit=3`], timeout: 90 },
+          ],
+        },
+        {
+          cmd: "قيس قبل ما تغيّر",
+          title: "قيس المشكلة بالأرقام من PowerShell: حزم في الثانية، و CPU%، و sockets لكل عملية، وأمر التشغيل",
+          learn: R`تطلّع ٤ أرقام قبل ما تلمس أي إعداد: معدّل الحزم من عدّادات الكارت، و CPU% من فرق وقت المعالج، وعدد الـ sockets لكل عملية، وسطر التشغيل الكامل وأبو العملية، وتعرضهم بـ [[{0:N0}]].`,
+          out: R`سطر زي [[out 657 pkt/s  in 1,174 pkt/s]] و [[cpu 101%  ram 123 MB]] وجدول أوله العملية اللي فاتحة [[300]] socket.`,
+          desc: R`في الحالة الحقيقية النت كان بطيء وبيقف، والبرنامج (proxy على كارت [[vpnlab0]]) واكل CPU ورام. اتجرّبت ٣ تعديلات «على الإحساس» وكلها عالجت أعراض. اللي حل المشكلة كان **رقم**: الكارت بيطلّع حوالي ١٢٠ ألف حزمة في الثانية وراجع له حزمة واحدة، والتنزيل الفعلي 100 KB/s. يعني مش ترافيك، ده حلقة (درس «حلقة التضخيم» في تاب الشبكات بعمق).
+
+الدرس ده الأدوات: [[Get-NetAdapterStatistics]] مرتين بينهم ثواني والفرق ÷ الثواني = حزم/ثانية، و [[TotalProcessorTime]] مرتين = CPU%، و [[Get-NetUDPEndpoint | Group-Object OwningProcess]] = مين فاتح كام socket، و [[Get-CimInstance Win32_Process]] = سطر التشغيل والأب. وبعد أي تعديل نفس القياس تاني: الرقم نزل؟`,
+          example: R`# Windows (PowerShell):
+$n = 'Wi-Fi'; $s = 3
+$a = Get-NetAdapterStatistics -Name $n; Start-Sleep $s; $b = Get-NetAdapterStatistics -Name $n
+"out {0:N0} pkt/s  in {1:N0} pkt/s  in {2:N1} KB/s" -f (($b.SentUnicastPackets-$a.SentUnicastPackets)/$s), (($b.ReceivedUnicastPackets-$a.ReceivedUnicastPackets)/$s), (($b.ReceivedBytes-$a.ReceivedBytes)/$s/1KB)
+$p = Get-Process pwsh | Sort-Object CPU -Descending | Select-Object -First 1
+$c = $p.TotalProcessorTime.TotalSeconds; Start-Sleep 5; $p.Refresh(); "cpu {0:N0}%  ram {1:N0} MB" -f ((($p.TotalProcessorTime.TotalSeconds-$c)/5)*100), ($p.WorkingSet64/1MB)
+Get-NetUDPEndpoint | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 3 Count, Name, @{n='Process';e={(Get-Process -Id $_.Name).ProcessName}}
+Get-CimInstance Win32_Process -Filter "ProcessId=$($p.Id)" | Select-Object ProcessId, ParentProcessId, CommandLine`,
+          lines: [
+            R`اسم الكارت اللي هنقيسه ([[Get-NetAdapter]] بيطلّع الأسامي) والمدة بالثواني. في الحالة الحقيقية كان [[vpnlab0]].`,
+            R`صورة من عدّادات الكارت، ونستنى، وصورة تانية. العدّادات بتزيد من ساعة ما الكارت اشتغل، فالرقم لوحده ملوش معنى، الفرق هو اللي بيقول.`,
+            R`الفرق ÷ الثواني لكل عدّاد: حزم خارجة، وحزم داخلة، و KB داخلة. [[-f]] بيحط القيم مكان [[{0}]] و [[{1}]] و [[{2}]]، و [[:N0]] رقم صحيح بفاصلة الآلاف، و [[:N1]] رقم عشري واحد، و [[1KB]] = 1024.`,
+            R`العملية اللي هنقيسها: هنا أكتر [[pwsh]] أكل CPU من ساعة ما بدأ ([[CPU]] property بالثواني). في الحالة الحقيقية [[Get-Process xray]].`,
+            R`وقت المعالج اللي العملية أكلته لحد دلوقتي، ونستنى ٥ ثواني، و [[Refresh()]] (من غيرها القيمة متخزّنة ومش بتتغيّر)، والفرق ÷ ٥ × ١٠٠ = CPU% على core واحد. و [[WorkingSet64]] الرام بالـ bytes، ÷ [[1MB]].`,
+            R`كل UDP socket مفتوح على الجهاز وصاحبه ([[OwningProcess]])، نجمّعهم بالعملية، ونرتّب الأكتر الأول، ونجيب اسم العملية من رقمها بـ [[@{n=...;e={...}}]] (عمود محسوب).`,
+            R`أمر التشغيل الكامل للعملية ([[CommandLine]]) ورقم أبوها ([[ParentProcessId]]). [[Get-Process]] مبيجيبش الاتنين دول في 5.1، و [[Win32_Process]] بيجيبهم في الاتنين.`,
+          ],
+          try: R`افتح نافذة PowerShell وشغّل فيها حاجة بتاكل CPU وبتفتح sockets: [[pwsh -NoProfile -Command '$l=1..300|%{[Net.Sockets.UdpClient]::new(0)}; $x=0; while($true){$x++}']]. ومن نافذة تانية شغّل الـ ٧ سطور. لاقيها في الجدول، وقيس الـ CPU بتاعها، واقرا أبوها. وبعدين اقفلها ([[Stop-Process -Id <رقمها>]]) وقيس تاني.`,
+          teach: R`## العَرَض: «بطيء» مش رقم
+
+الحالة الحقيقية: أداة VPN على ويندوز، والنت بيقف، و Task Manager بيقول البرنامج على CPU عالي ورامه بيكبر لحد 1.2 GB. اتجرّب: سقف رام، وتفعيل IPv6 على الكارت، وتغيير metric. ولا واحدة حلّت، لأن محدش كان عارف **إيه** اللي بيحصل بالأرقام.
+
+٤ أسئلة بالترتيب ده، لأن كل واحد بيضيّق اللي بعده:
+
+١. الكارت بيبعت ويستقبل قد إيه فعلًا؟ (لو الخارج أضعاف الداخل، فيه حاجة بتلف)
+٢. العملية بتاكل CPU قد إيه بالظبط؟ (رقم، مش لون أحمر في Task Manager)
+٣. مين فاتح كام socket؟ (آلاف sockets = اتصالات بتتعمل وماتتقفلش)
+٤. العملية دي اتشغّلت بأمر إيه ومين أبوها؟ (نسخة تانية؟ إعداد غلط؟)
+
+---
+
+## ١. حزم في الثانية من عدّادات الكارت
+
+~~~powershell
+$n = 'Wi-Fi'; $s = 3
+$a = Get-NetAdapterStatistics -Name $n; Start-Sleep $s; $b = Get-NetAdapterStatistics -Name $n
+"out {0:N0} pkt/s  in {1:N0} pkt/s  in {2:N1} KB/s" -f (($b.SentUnicastPackets-$a.SentUnicastPackets)/$s), (($b.ReceivedUnicastPackets-$a.ReceivedUnicastPackets)/$s), (($b.ReceivedBytes-$a.ReceivedBytes)/$s/1KB)
+~~~
+
+~~~text الناتج (Wi-Fi وفيه تحميل شغّال، PowerShell 7.6)
+out 657 pkt/s  in 1,174 pkt/s  in 1,564.8 KB/s
+~~~
+
+وده رقم طبيعي: الداخل أكتر من الخارج (تحميل)، والحزم الخارجة ردود (ACKs). وعلى نفس الكارت والجهاز فاضي طلع [[out 21 pkt/s  in 51 pkt/s  in 24.0 KB/s]].
+
+في الحالة الحقيقية، نفس الأمر على [[vpnlab0]] طلّع حوالي **١٢٠,٠٠٠ حزمة/ثانية خارجة وحزمة واحدة راجعة**، والتنزيل 100 KB/s. خارج أضعاف الداخل بآلاف المرات = الحزم مش رايحة لحد، دي بتلف.
+
+العدّادات اللي في الـ object (من [[Get-Member]]):
+
+| العدّاد | معناه |
+|---|---|
+| [[SentUnicastPackets]] و [[ReceivedUnicastPackets]] | حزم لجهاز واحد بعينه (أغلب الترافيك) |
+| [[SentMulticastPackets]] و [[ReceivedMulticastPackets]] | حزم لمجموعة ([[224.0.0.0/4]])، زي mDNS و SSDP. لو دول عاليين على كارت نفق، بص على قضية الحلقة |
+| [[SentBroadcastPackets]] | حزم لكل الشبكة ([[255.255.255.255]] أو آخر عنوان في الـ subnet) |
+| [[SentBytes]] و [[ReceivedBytes]] | الحجم. ÷ [[1KB]] أو [[1MB]] |
+| [[ReceivedDiscardedPackets]] و [[OutboundDiscardedPackets]] | حزم الكارت رماها. رقم بيزيد بسرعة = زحمة أو مشكلة driver |
+
+> ليه مش [[Get-Counter]]؟ ممكن ([[Get-Counter '\Network Interface(*)\Packets/sec']])، بس أسامي الكروت فيه مختلفة عن [[Get-NetAdapter]] (فيها وصف الكارت مش اسمه)، وأسامي العدّادات بتتترجم لو ويندوز بلغة تانية. الفرق بين صورتين أبسط وبيشتغل في 5.1 و 7.
+
+---
+
+## ٢. CPU% من وقت المعالج
+
+~~~powershell
+$p = Get-Process pwsh | Sort-Object CPU -Descending | Select-Object -First 1
+$c = $p.TotalProcessorTime.TotalSeconds; Start-Sleep 5; $p.Refresh(); "cpu {0:N0}%  ram {1:N0} MB" -f ((($p.TotalProcessorTime.TotalSeconds-$c)/5)*100), ($p.WorkingSet64/1MB)
+~~~
+
+~~~text الناتج (عملية pwsh بتلف في while($true))
+cpu 101%  ram 123 MB
+~~~
+
+[[TotalProcessorTime]] = الثواني اللي العملية قعدت فيها على المعالج من ساعة ما بدأت، على **كل** الـ cores مجمّعين. لو في ٥ ثواني أكلت ٥ ثواني معالج، يبقى core واحد كامل = 100%. ولو أكلت ٦٢ ثانية في ٥ ثواني، يبقى ١٢.٥ core = **1,250%**، وده بالظبط الرقم اللي ظهر في قضية GOMEMLIMIT في تاب التشخيص.
+
+| الطريقة | الرقم لنفس العملية | ليه |
+|---|---|---|
+| حسابنا | 101% | من 100% لكل core، زي [[top]] في لينكس |
+| Task Manager | حوالي ٦٪ على جهاز ١٦ core | بيقسم على عدد الـ cores ([[[Environment]::ProcessorCount]] = 16 هنا) |
+
+عشان تقارن بـ Task Manager: اقسم على [[[Environment]::ProcessorCount]]. والـ [[Refresh()]] مهم: الـ object اللي رجع من [[Get-Process]] صورة وقت ما اتعمل، ومن غيرها الفرق صفر.
+
+---
+
+## ٣. مين فاتح كام socket
+
+~~~powershell
+Get-NetUDPEndpoint | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 3 Count, Name, @{n='Process';e={(Get-Process -Id $_.Name).ProcessName}}
+~~~
+
+~~~text الناتج (وفيه عملية تجربة فاتحة 300 UDP socket)
+Count Name  Process
+----- ----  -------
+  300 43308 pwsh
+   12 11884 svchost
+~~~
+
+[[Name]] هنا هو الـ PID (لأننا جمّعنا بـ [[OwningProcess]]). ومن غير عملية التجربة، الجهاز كله كان فيه 51 UDP socket. في الحالة الحقيقية: **١٥ ألف** socket لعملية واحدة، وبعد الإصلاح 59.
+
+وفي TCP نفس الفكرة بـ [[Get-NetTCPConnection]]، ومعاه [[-State Established]] أو [[Listen]]. وفي CMD: [[netstat -ano -p UDP]] والعمود الأخير هو الـ PID.
+
+---
+
+## ٤. اتشغّل بإيه ومين أبوه
+
+~~~powershell
+Get-CimInstance Win32_Process -Filter "ProcessId=$($p.Id)" | Select-Object ProcessId, ParentProcessId, CommandLine
+~~~
+
+~~~text الناتج
+ProcessId       : 43308
+ParentProcessId : 23812
+CommandLine     : "C:\Users\you\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe" -NoProfile -Command $l=1..300|%{[Net.Sockets.UdpClient]::new(0)}; $x=0; while($true){$x++}
+~~~
+
+و [[23812]] كان [[$PID]] بتاع النافذة اللي شغّلتها. لو [[Get-Process -Id 23812]] رجّع خطأ، يبقى **الأب مات** والابن فاضل لوحده (قضية «جلسة ماتت وسابت وراها» في تاب التشخيص). وبالاسم بدل الرقم: [[-Filter "Name='xray.exe'"]] (الـ filter بلغة WQL، والنص بين [['...']]).
+
+---
+
+## ٥. اعرض الأرقام صح
+
+~~~powershell
+"{0:N0}" -f 120345.6
+"{0:N1}" -f 1252.44
+"{0:P0}" -f 0.05
+"{0,8:N0}|" -f 59
+~~~
+
+~~~text الناتج
+120,346
+1,252.4
+5%
+      59|
+~~~
+
+| الشكل | معناه |
+|---|---|
+| [[N0]] | رقم بفاصلة الآلاف ومن غير كسور (وبيقرّب) |
+| [[N1]] | رقم عشري واحد |
+| [[P0]] | نسبة: بيضرب في 100 ويحط [[%]] |
+| [[{0,8:N0}]] | عرض ٨ خانات من اليمين: الأعمدة تبقى تحت بعض في جدول |
+
+---
+
+## ٦. قبل وبعد: القياس هو التأكيد
+
+في الحالة الحقيقية، بعد ما اتعرف إن الحلقة سببها قاعدة توجيه، نفس القياسات اتعملت تاني:
+
+| | قبل | بعد |
+|---|---|---|
+| حزم خارجة/ثانية على [[vpnlab0]] | حوالي ١٢٠,٠٠٠ | 8 |
+| CPU | 400% | 5% |
+| رام | 1.2 GB | 56 MB |
+| UDP sockets | ١٥ ألف | 59 |
+
+لو التعديل مانزّلش الرقم، التعديل غلط، حتى لو «حاسس إنه أحسن».
+
+---
+
+## البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تبص على Task Manager | نسبة مقسومة على الـ cores، ومفيهوش حزم/ثانية لكل كارت، ولا عدد sockets، ولا سطر التشغيل |
+| تقيس مرة واحدة | العدّادات تراكمية من ساعة ما الكارت قام. رقم واحد ملوش معنى |
+| [[Measure-Command]] | بيقيس وقت **أمرك** انت، مش استهلاك عملية تانية |
+| سقف رام أو CPU للعملية | بيخنق العرض ومبيقولش السبب (قضية GOMEMLIMIT في تاب التشخيص) |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| حزم/ثانية | [[Get-NetAdapterStatistics]] مرتين، والفرق ÷ الثواني |
+| CPU% | [[TotalProcessorTime]] مرتين و [[Refresh()]]، والفرق ÷ الثواني × 100 |
+| sockets لكل عملية | [[Get-NetUDPEndpoint | Group-Object OwningProcess]] |
+| اتشغّل بإيه | [[Get-CimInstance Win32_Process]] و [[CommandLine]] و [[ParentProcessId]] |
+| العرض | [[{0:N0}]] و [[{0:N1}]] و [[{0,8:N0}]] |`,
+          deep: {
+            why: R`من غير رقم، كل تعديل بيبان إنه «شغال شوية». ٣ تعديلات في الحالة الحقيقية اتعملت على الإحساس. رقم واحد (١٢٠ ألف حزمة خارجة مقابل واحدة راجعة) غيّر السؤال من «النت بطيء ليه؟» لـ «مين بيبعت الحزم دي؟»، وده اللي وصّل للسبب.`,
+            how: R`عدّادات الكارت جاية من الـ driver عن طريق NDIS، ومش بتتصفّر غير لما الكارت يتعمل من جديد (فكارت نفق بيتعمل مع كل اتصال بيبدأ من صفر). و [[TotalProcessorTime]] = [[UserProcessorTime]] + [[PrivilegedProcessorTime]] (وقت الكود بتاع البرنامج + وقت الكيرنل نيابة عنه)، فعملية بتعمل syscalls كتير (زي إرسال حزم) بيبان عندها privileged عالي. و [[Get-NetUDPEndpoint]] و [[Get-NetTCPConnection]] بيقروا من نفس الجدول اللي [[netstat -ano]] بيقرا منه، بس بيرجّعوا objects تتجمّع وتترتّب.`,
+            when: R`قبل أي تعديل على مشكلة أداء أو شبكة، وبعده على طول. وفي سكربت مراقبة: كل دقيقة صورة، وتنبيه لو الحزم/ثانية أو الـ sockets عدّت حد. وفي تقرير تبعته لحد بيساعدك: الأرقام دي بدل «بطيء».`,
+            mistakes: R`تنسى [[Refresh()]] فالـ CPU يطلع صفر. وتقارن رقمك برقم Task Manager من غير ما تقسم على الـ cores. وتقيس ثانية واحدة فالرقم يتأثر بلحظة. وتقيس كارت غلط (Wi-Fi بدل كارت النفق). وتجمّع [[Get-NetUDPEndpoint]] من غير [[Group-Object]] فتشوف آلاف السطور. وتعمل [[Get-Process -Id $_.Name]] على عملية قفلت في النص فيطلع خطأ (حط [[-ErrorAction SilentlyContinue]]).`
+          },
+          sol: R`مع عملية التجربة شغّالة: [[cpu 101%  ram 123 MB]]، والجدول أوله [[300]] للـ PID بتاعها و [[pwsh]]، و [[ParentProcessId]] = [[$PID]] بتاع النافذة اللي شغّلتها منها، و [[CommandLine]] فيه [[while($true)]]. وبعد [[Stop-Process]]: العملية اختفت من الجدول، وعدد الـ UDP sockets على الجهاز رجع حوالي 51. وعلى Wi-Fi فاضي: [[out 21 pkt/s  in 51 pkt/s  in 24.0 KB/s]]، ومع تحميل: [[out 657 pkt/s  in 1,174 pkt/s  in 1,564.8 KB/s]].
+
+اتجرّب على ويندوز 11 (١٦ core) في PowerShell 7.6 من غير أدمن. أرقام الحالة الحقيقية (١٢٠ ألف حزمة، و ١٥ ألف socket، و 1,252%) من الحالة الأصلية على كارت النفق.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: إزاي تحسب CPU% لعملية من PowerShell؟ اكتب الخطوات والسبب إن [[Refresh()]] لازمة.`, done: R`كتبت: [[TotalProcessorTime.TotalSeconds]] مرتين بينهم ثواني، و [[Refresh()]] قبل التانية لأن الـ object صورة متخزّنة، والفرق ÷ الثواني × 100، والنتيجة على core واحد (اقسم على [[ProcessorCount]] للي زي Task Manager).` },
+            { lvl: 'تطبيق', t: R`قارن وقيس: شغّل عملية [[pwsh]] بتلف في [[while($true)]] وقيسها بطريقتنا، وافتح Task Manager على نفس العملية. اكتب الرقمين وعدد الـ cores، واشرح الفرق بمعادلة.`, done: R`رقمنا قريب من 100%، و Task Manager قريب من [[100 ÷ عدد الـ cores]] (مثلًا ٦٪ على ١٦)، والمعادلة اللي كتبتها بتطلع رقم Task Manager من رقمنا.` },
+            { lvl: 'تطبيق', t: R`ابني [[Measure-Adapter]]: function بتاخد [[-Name]] و [[-Seconds]] وترجّع object (مش نص) فيه [[OutPps]] و [[InPps]] و [[InKBps]] و [[McastOutPps]]. وشغّلها على الكارت بتاعك وانت فاتح فيديو ومن غيره.`, done: R`[[Measure-Adapter -Name Wi-Fi -Seconds 3 | Format-Table]] بيطلع ٤ أعمدة، و [[InKBps]] بيكبر بوضوح مع الفيديو، والـ function بترفض اسم كارت مش موجود برسالة واضحة.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: احفظ [[Get-NetUDPEndpoint | Select-Object LocalAddress, LocalPort, OwningProcess | Export-Csv udp.csv]]، وبعدين من الملف بس (من غير ما تسأل الجهاز تاني) طلّع أكتر ٣ عمليات واسم كل واحدة.`, done: R`[[Import-Csv udp.csv | Group-Object OwningProcess]] بيطلع نفس الترتيب اللي طلع من الجهاز مباشرة، والأسماء من [[Get-Process -Id]] (والعمليات اللي قفلت بتظهر من غير اسم من غير ما يقع السكربت).` },
+            { lvl: 'تحدي', t: R`اكتب [[snapshot.ps1 -Process <name> -Adapter <name> -Seconds 5]] بيطبع سطر واحد: الوقت، و pkt/s داخل وخارج، و CPU%، و MB، وعدد UDP و TCP للعملية. شغّله مرتين: والعملية بتلف وفاتحة ٣٠٠ socket، وبعد ما توقفها اللفة بس.`, done: R`السطرين تحت بعض بأعمدة ثابتة ([[{0,8:N0}]])، والأول فيه CPU قريب من 100 و UDP = 300، والتاني CPU قريب من 0 و UDP لسه 300 (لأنك وقفت اللفة بس)، وده بيوريك إن الرقمين مستقلين.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-NetAdapterStatistics | Get-Member]] و [[Get-Help Get-NetAdapterStatistics -Full]]، لاقي عدّاد بيقول إن الكارت بيرمي حزم، واكتب إمتى الرقم ده هيكبر.`, done: R`لقيت [[ReceivedDiscardedPackets]] و [[OutboundDiscardedPackets]] (وكمان [[ReceivedPacketErrors]] لو موجود في نسختك)، وقستهم على كارتك في ١٠ ثواني (غالبًا صفر)، وكتبت إنهم بيكبروا مع زحمة أو driver فيه مشكلة أو MTU غلط.` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$busy = Start-Process pwsh -ArgumentList '-NoProfile','-Command','$l=1..300|%{[Net.Sockets.UdpClient]::new(0)}; $x=0; while($true){$x++}' -PassThru -WindowStyle Hidden
+Start-Sleep 4
+$top = Get-NetUDPEndpoint | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 1
+"top is busy child: $([int]$top.Name -eq $busy.Id), sockets: $($top.Count)"
+$c = $busy.TotalProcessorTime.TotalSeconds; Start-Sleep 3; $busy.Refresh()
+$cpu = (($busy.TotalProcessorTime.TotalSeconds - $c) / 3) * 100
+"cpu over 50: $($cpu -gt 50)"
+$w = Get-CimInstance Win32_Process -Filter "ProcessId=$($busy.Id)"
+"parent is me: $($w.ParentProcessId -eq $PID)"
+"cmdline has loop: $($w.CommandLine -like '*while($true)*')"
+Stop-Process -Id $busy.Id
+"{0:N0}|{1:N1}|{2,6:N0}|" -f 120345.6, 1252.44, 59`, expect: [R`top is busy child: True, sockets: 300`, R`cpu over 50: True`, R`parent is me: True`, R`cmdline has loop: True`, R`120,346|1,252.4|    59|`], timeout: 60 },
+          ],
+        },
+        {
+          cmd: "مسار فيه مسافة",
+          title: "The term 'D:\\programming' is not recognized: مسار فيه مسافة اتفهم أمر",
+          learn: R`تعرف من رسالة الخطأ إن PowerShell قطع المسار عند أول مسافة، وتشغّل أي برنامج مساره فيه مسافة بـ [[&]] والتنصيص، وتاخد كود الخروج بتاعه، وتسطّب installer بتاع Inno Setup من غير ولا نافذة.`,
+          out: R`[[& '.\programming projects\app\setup.cmd' /VERYSILENT]] بيطبع [[setup ran with: /VERYSILENT]]، و [[$LASTEXITCODE]] بيقول نجح ولا لأ.`,
+          desc: R`كتبت المسار بتاع البرنامج زي ما هو: [[D:\programming projects\app\setup.exe]] فرجع:
+
+[[The term 'D:\programming' is not recognized as the name of a cmdlet, function, script file, or operable program]]
+
+بص على الاسم اللي بين التنصيص: [[D:\programming]] بس. PowerShell بيقسم السطر على المسافات، فأول كلمة ([[D:\programming]]) بقت الأمر، و [[projects\app\setup.exe]] بقت argument. الحل: المسار بين تنصيص، وقبله [[&]] (call operator) اللي معناه «شغّل اللي في النص ده». من غير [[&]] النص بين تنصيص بيتطبع كنص بس، أو يطلع [[ParserError]] لو بعده switch.
+
+وفي نفس الحالة: تسطيب صامت لـ installer اتعمل بـ Inno Setup ([[/VERYSILENT /SUPPRESSMSGBOXES /NORESTART]])، وملف [[.iss]] فيه عربي لازم يتحفظ UTF-8 **مع BOM**.`,
+          example: R`# Windows (PowerShell):
+.\programming projects\app\setup.cmd /VERYSILENT
+'.\programming projects\app\setup.cmd' /VERYSILENT
+& '.\programming projects\app\setup.cmd' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+& '.\programming projects\app\fail.cmd'; "exit=$LASTEXITCODE"
+$p = Start-Process -FilePath '.\programming projects\app\fail.cmd' -ArgumentList '/VERYSILENT' -Wait -PassThru -NoNewWindow; $p.ExitCode
+cmd /c '"programming projects\app\setup.cmd" /x'
+Set-Content setup.iss '[Setup]', 'AppName=أداة المعمل' -Encoding utf8BOM`,
+          lines: [
+            R`الغلطة: من غير تنصيص، PowerShell شاف [[.\programming]] كأمر والباقي arguments، فطلع [[The term '.\programming' is not recognized]].`,
+            R`غلطة تانية: التنصيص لوحده بيخلي المسار «نص»، والنص بعده [[/]] فـ PowerShell فهمها قسمة: [[ParserError]] و [[You must provide a value expression following the '/' operator.]]`,
+            R`الصح: [[&]] (call operator) بيشغّل الأمر اللي اسمه في النص، والـ switches بعده arguments عادية. ده نفس اللي Tab بيكتبه لوحده لو كمّلت مسار فيه مسافة.`,
+            R`كود الخروج: [[$LASTEXITCODE]] فيه رقم خروج آخر برنامج خارجي. [[fail.cmd]] بيخرج بـ 3، فالسطر بيطبع [[exit=3]].`,
+            R`نفس الحكاية بـ [[Start-Process]]: [[-FilePath]] و [[-ArgumentList]] منفصلين فمفيش مشكلة مسافات، و [[-Wait]] يستنى يخلص، و [[-PassThru]] يرجّع object فيه [[ExitCode]]، و [[-NoNewWindow]] في نفس النافذة.`,
+            R`في CMD: المسار بين [["..."]] بس، مفيش [[&]]. ولما تبعته من PowerShell، نحطه كله جوه [['...']] عشان التنصيص المزدوج يوصل لـ cmd زي ما هو.`,
+            R`ملف إعداد Inno Setup فيه عربي: [[-Encoding utf8BOM]] في PowerShell 7 بيكتب [[EF BB BF]] في أول الملف. وفي 5.1 [[-Encoding UTF8]] بيكتب الـ BOM لوحده.`,
+          ],
+          try: R`اعمل [[New-Item -ItemType Directory 'programming projects\app' -Force]]، وجواه [[setup.cmd]] فيه سطر [[@echo setup ran with: %*]]، و [[fail.cmd]] فيه [[@echo failing & exit /b 3]]. وشغّل الـ ٦ سطور الأولى في [[pwsh]] وفي [[powershell]] وقارن نص الخطأ. وبعدين اعمل [[setup.iss]] بالطريقتين ([[utf8]] و [[utf8BOM]]) واقرا أول bytes بـ [[Format-Hex]].`,
+          teach: R`## العَرَض
+
+~~~text الحالة الحقيقية (Windows PowerShell 5.1)
+The term 'D:\programming' is not recognized as the name of a cmdlet, function, script file, or operable program
+~~~
+
+الأمر كان [[D:\programming projects\app\setup.exe]]. والرسالة بتقول إن PowerShell دوّر على أمر **اسمه** [[D:\programming]]. يعني المسار اتقطع عند أول مسافة.
+
+---
+
+## المعمل
+
+مسار فيه مسافة تحت فولدر المعمل، وبرنامجين صغيرين مكان الـ installer:
+
+~~~powershell
+New-Item -ItemType Directory 'programming projects\app' -Force | Out-Null
+Set-Content 'programming projects\app\setup.cmd' '@echo setup ran with: %*'
+Set-Content 'programming projects\app\fail.cmd' '@echo failing & exit /b 3'
+~~~
+
+[[%*]] في batch = كل الـ arguments اللي وصلت، فـ [[setup.cmd]] بيقولنا بالظبط استلم إيه. و [[exit /b 3]] بيخرج بكود 3.
+
+---
+
+## ١. نفس الخطأ في النسختين
+
+~~~text .\programming projects\app\setup.cmd /VERYSILENT (PowerShell 7.6)
+.\programming: The term '.\programming' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+~~~
+
+~~~text نفس السطر في Windows PowerShell 5.1
+.\programming : The term '.\programming' is not recognized as the name of a cmdlet, function, script file, or operable
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ .\programming projects\app\setup.cmd /VERYSILENT
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (.\programming:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+~~~
+
+| الحتة | بتقول إيه |
+|---|---|
+| [['.\programming']] | الاسم اللي PowerShell دوّر عليه. ده أول «كلمة» في السطر |
+| [[~~~~~~~~~~~~~]] تحت [[.\programming]] في 5.1 | مكان الغلطة بالظبط: لحد المسافة |
+| [[CommandNotFoundException]] | النوع: «ملقتش أمر بالاسم ده» |
+| [[as a name of]] (7) و [[as the name of]] (5.1) | نفس الخطأ، الصياغة بس اتغيّرت بين النسخ |
+
+القاعدة: لو الاسم في رسالة [[is not recognized]] **أقصر** من اللي كتبته، فيه مسافة قطعته.
+
+وفي CMD نفس الغلطة بشكل تاني:
+
+~~~text cmd /c "programming projects\app\setup.cmd /x"
+'programming' is not recognized as an internal or external command,
+operable program or batch file.
+~~~
+
+---
+
+## ٢. «طب أحطه بين تنصيص»
+
+~~~text '.\programming projects\app\setup.cmd' /VERYSILENT (PowerShell 7.6)
+ParserError:
+Line |
+   1 |  '.\programming projects\app\setup.cmd' /VERYSILENT
+     |                                          ~
+     | You must provide a value expression following the '/' operator.
+~~~
+
+PowerShell عنده وضعين لقراية السطر: **وضع الأوامر** (أول حاجة اسم أمر والباقي arguments) و **وضع الـ expressions** (زي الحاسبة). أول ما السطر بيبدأ بنص بين تنصيص، بيدخل وضع الـ expressions: النص قيمة، و [[/]] قسمة، و [[VERYSILENT]] مش رقم. ومن غير الـ switch، السطر كان هيطبع المسار كنص بس ومش هيشغّل حاجة.
+
+---
+
+## ٣. الحل: [[&]]
+
+~~~powershell
+& '.\programming projects\app\setup.cmd' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+~~~
+
+~~~text الناتج (7.6 و 5.1)
+setup ran with: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+~~~
+
+[[&]] بيقول لـ PowerShell: «ارجع لوضع الأوامر، والأمر هو اللي في النص ده». والـ switches بعده وصلت كاملة.
+
+وده اللي Tab بيعمله: اكتب [[.\prog]] ودوس Tab، هيكمّلها [[& '.\programming projects']] لوحده. ونفس الحكاية لو المسار في متغيّر:
+
+~~~powershell
+$exe = Join-Path $PWD 'programming projects\app\setup.cmd'
+& $exe /a /b
+~~~
+
+~~~text الناتج
+setup ran with: /a /b
+~~~
+
+---
+
+## ٤. نجح ولا لأ؟ كود الخروج
+
+~~~powershell
+& '.\programming projects\app\fail.cmd'; "exit=$LASTEXITCODE"
+$p = Start-Process -FilePath '.\programming projects\app\fail.cmd' -ArgumentList '/VERYSILENT' -Wait -PassThru -NoNewWindow; $p.ExitCode
+~~~
+
+~~~text الناتج
+failing
+exit=3
+failing
+3
+~~~
+
+| الطريقة | إمتى |
+|---|---|
+| [[& $exe ...]] ثم [[$LASTEXITCODE]] | الأبسط. PowerShell بيستنى البرنامج يخلص (لو برنامج كونسول) |
+| [[Start-Process -Wait -PassThru]] ثم [[.ExitCode]] | لو البرنامج GUI (installer غالبًا GUI، فـ [[&]] ممكن ميستناش)، أو عايز [[-Verb RunAs]] |
+
+> installers كتير GUI: [[& setup.exe /VERYSILENT]] ممكن يرجع فورًا والتسطيب لسه شغّال في الخلفية. عشان كده في السكربتات [[Start-Process -Wait]] أضمن.
+
+---
+
+## ٥. Inno Setup: تسطيب صامت وملف [[.iss]] بالعربي
+
+البرنامج في الحالة الحقيقية installer معمول بـ Inno Setup. الـ switches دي من وثائق Inno Setup («Setup Command Line Parameters»):
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[/SILENT]] | من غير أسئلة، بس شريط التقدّم ظاهر |
+| [[/VERYSILENT]] | من غير أي نافذة خالص |
+| [[/SUPPRESSMSGBOXES]] | أي رسالة كانت هتسأل، ياخد الإجابة الافتراضية بدل ما يستنى (لازم مع [[/VERYSILENT]] عشان التسطيب ميعلقش على سؤال محدش شايفه) |
+| [[/NORESTART]] | ميعملش restart حتى لو محتاج |
+| [[/LOG="C:\lab\setup.log"]] | يكتب لوج التسطيب في الملف ده |
+| [[/DIR="C:\Program Files\Lab"]] | فولدر التسطيب |
+
+~~~powershell
+$p = Start-Process -FilePath 'D:\downloads\lab tool\setup.exe' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG="C:\lab\setup.log"' -Wait -PassThru
+$p.ExitCode
+~~~
+
+(ده من الوثائق، مفيش installer حقيقي اتسطّب هنا.) ولو انت اللي **بتعمل** الـ installer: Inno Setup بيتسطّب بـ [[winget install --id JRSoftware.InnoSetup -e]]، والسكربت بتاعه ملف [[.iss]]. ولو فيه عربي (اسم البرنامج أو رسايل)، الوثائق بتقول إن الملف يتحفظ UTF-8 **مع BOM**، وإلا الكلام يطلع حروف غريبة. اتأكد بنفسك:
+
+~~~powershell
+Set-Content setup.iss '[Setup]', 'AppName=أداة المعمل' -Encoding utf8
+Format-Hex setup.iss | Select-Object -First 1
+Set-Content setup.iss '[Setup]', 'AppName=أداة المعمل' -Encoding utf8BOM
+Format-Hex setup.iss | Select-Object -First 1
+~~~
+
+~~~text الناتج (PowerShell 7.6، أول سطر من كل Format-Hex)
+0000000000000000 5B 53 65 74 75 70 5D 0D 0A 41 70 70 4E 61 6D 65 [Setup]��AppName
+0000000000000000 EF BB BF 5B 53 65 74 75 70 5D 0D 0A 41 70 70 4E ï»¿[Setup]��AppN
+~~~
+
+[[EF BB BF]] هي الـ BOM. وفي 5.1 [[-Encoding UTF8]] بيكتبها لوحده (اتجرّب: [[239 187 191]]). الفرق بين النسختين مشروح في درس «لوج UTF-16».
+
+---
+
+## البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تنقل البرنامج لفولدر من غير مسافات | [[C:\Program Files]] نفسه فيه مسافة، ومش هتنقل كل حاجة |
+| المسار القصير [[PROGRA~1]] (8.3) | ممكن يكون مقفول على الديسك ([[fsutil 8dot3name]])، وصعب تقراه |
+| [[cmd /c "..."]] كل مرة | طبقة تنصيص زيادة، وأي [[%]] أو [[&]] في المسار يعمل مشكلة تانية |
+| [[Invoke-Expression "$path /VERYSILENT"]] | بيرجع لنفس المشكلة (النص بيتقسم تاني) وكمان خطر لو المسار جاي من بره |
+
+---
+
+## متتكررش
+
+- أي مسار في سكربت: في متغيّر، وبين تنصيص، وقبله [[&]] أو في [[Start-Process -FilePath]].
+- خلّي Tab يكمّل المسارات: هو بيحط التنصيص و [[&]] صح.
+- بعد أي تسطيب في سكربت: [[ExitCode]] أو [[$LASTEXITCODE]]، ولوج التسطيب.
+
+---
+
+## الخلاصة
+
+| الموقف | اكتب |
+|---|---|
+| مسار فيه مسافة في PowerShell | [[& 'C:\path with space\app.exe' args]] |
+| في متغيّر | [[& $exe args]] |
+| محتاج تستنى / GUI | [[Start-Process -FilePath ... -ArgumentList ... -Wait -PassThru]] |
+| في CMD | [["C:\path with space\app.exe" args]] |
+| تسطيب Inno صامت | [[/VERYSILENT /SUPPRESSMSGBOXES /NORESTART]] |
+| [[.iss]] بالعربي | [[-Encoding utf8BOM]] (7) أو [[-Encoding UTF8]] (5.1) |`,
+          deep: {
+            why: R`ويندوز مليان مسافات في المسارات: [[Program Files]]، وأسامي فولدرات المستخدمين، و OneDrive. وأي أداة بتكتبها هتتنقل لمسار فيه مسافة. والخطأ مضلل: بيقول «الأمر مش موجود» والأمر موجود، المسار بس اتقطع.`,
+            how: R`PowerShell بيقرا كل سطر في وضع من اتنين: argument mode لو أول حاجة اسم (فالمسافات بتفصل الكلمات)، و expression mode لو أول حاجة رقم أو نص بين تنصيص أو متغيّر (فـ [[/]] قسمة و [[-]] طرح). و [[&]] بياخد قيمة (نص أو scriptblock أو CommandInfo) ويشغّلها كأمر في argument mode. و [[$LASTEXITCODE]] بيتحط بعد أي برنامج خارجي (exe أو cmd أو bat)، لكن مش بعد cmdlet. وفي Inno Setup، [[/SUPPRESSMSGBOXES]] بيأثر على رسايل [[MsgBox]] في السكربت والرسايل العادية.`,
+            when: R`كل ما تشغّل برنامج من سكربت: installers، وأدوات في [[Program Files]]، وبرامج في فولدر مشروع اسمه فيه مسافة. وكل ما تشوف [[is not recognized]] والاسم في الرسالة أقصر من اللي كتبته.`,
+            mistakes: R`تحط المسار بين تنصيص من غير [[&]] فيتطبع كنص أو يطلع [[ParserError]]. وتستخدم [[&]] مع المسار والـ arguments كلهم في نص واحد ([[& "setup.exe /VERYSILENT"]]) فيدوّر على ملف اسمه كده. وتشغّل installer GUI بـ [[&]] وتفتكر إنه خلص. وتنسى [[/SUPPRESSMSGBOXES]] فالتسطيب يعلق على سؤال مش ظاهر. وتحفظ [[.iss]] بالعربي من غير BOM.`
+          },
+          sol: R`في PowerShell 7.6: [[.\programming: The term '.\programming' is not recognized as a name of a cmdlet, function, script file, or executable program.]] وفي 5.1: [[.\programming : The term '.\programming' is not recognized as the name of a cmdlet, function, script file, or operable program.]] مع [[CommandNotFoundException]]. والتنصيص من غير [[&]] في 7: [[You must provide a value expression following the '/' operator.]] وفي CMD من غير تنصيص: [['programming' is not recognized as an internal or external command,]].
+
+[[& '...\setup.cmd' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART]] طبع [[setup ran with: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART]] في النسختين، و [[fail.cmd]] رجّع [[exit=3]] بـ [[&]] وبـ [[Start-Process]]. و [[Format-Hex]] على [[setup.iss]]: من غير BOM أوله [[5B 53]]، وبـ [[utf8BOM]] أوله [[EF BB BF]].
+
+اتجرّب في فولدر معمل تحت [[%TEMP%]] على ويندوز 11 (PowerShell 7.6 و 5.1). switches بتاعة Inno Setup و [[winget install --id JRSoftware.InnoSetup -e]] وقاعدة الـ BOM من وثائق Inno Setup، ومفيش installer اتسطّب.`,
+          practice: [
+            { lvl: 'سريع', t: R`اقرا الرسالة دي وقول المسار الأصلي كان بيبدأ بإيه، والكلمة اللي بعد المسافة: [[The term 'C:\Users\Mona\My' is not recognized as the name of a cmdlet]].`, done: R`المسار كان بيبدأ بـ [[C:\Users\Mona\My]] وبعده مسافة (غالبًا [[My Tools]] أو [[My Documents]])، وكتبت الأمر الصح بـ [[&]] والتنصيص.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه ناتج كل سطر؟ (أ) [['.\programming projects\app\setup.cmd']] لوحده، (ب) [[& '.\programming projects\app\setup.cmd /x']]، (ج) [[& '.\programming projects\app\setup.cmd' '/x y']]. وبعدين شغّلهم.`, done: R`(أ) بيطبع المسار كنص ومبيشغّلش حاجة، (ب) خطأ لأن [[&]] بيدوّر على ملف اسمه كله بالـ [[/x]]، (ج) بيطبع [[setup ran with: "/x y"]] لأن الـ argument فيه مسافة فاتبعت بتنصيص. والتلاتة طابقوا توقعك أو كتبت ليه لأ.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيسطّب أداة: [[$setup = "C:\Users\Public\lab tools\setup.exe"; $setup /VERYSILENT; if ($?) { "installed" }]]. فيه ٣ مشاكل.`, done: R`لقيت: [[$setup /VERYSILENT]] قسمة مش تشغيل (محتاج [[&]] أو [[Start-Process]])، والـ installer GUI فلازم [[-Wait]]، و [[$?]] مش كفاية: الصح [[ExitCode]] يساوي 0. والنسخة الجديدة بتطبع [[installed]] بس لما الكود 0.` },
+            { lvl: 'تطبيق', t: R`ابني [[Install-Quiet]]: function بتاخد [[-Path]] (فيه مسافة عادي) و [[-Log]]، وبتشغّل installer Inno بالـ ٤ switches و [[/LOG]]، وترجّع [[ExitCode]]، وترمي خطأ واضح لو الملف مش موجود. جرّبها على [[setup.cmd]] و [[fail.cmd]] بتوع المعمل.`, done: R`على [[setup.cmd]] رجّعت 0 والـ arguments اللي اتطبعت فيها [[/LOG=]] بالمسار كامل، وعلى [[fail.cmd]] رجّعت 3، وعلى مسار غلط طلع خطأ فيه المسار نفسه قبل ما يشغّل حاجة.` },
+            { lvl: 'تحدي', t: R`قارن: اعمل [[a.iss]] بالعربي بـ [[-Encoding utf8]] و [[b.iss]] بـ [[utf8BOM]]، واقراهم في Windows PowerShell 5.1 بـ [[Get-Content]] من غير [[-Encoding]]. إيه اللي اتقري في كل واحد؟ وده بيقول إيه عن برامج ويندوز القديمة (زي compiler بتاع Inno)؟`, done: R`5.1 قرا [[b.iss]] صح، وقرا [[a.iss]] حروف غريبة (زي [[Ø£Ø¯Ø§Ø©]]) لأنه من غير BOM بيفترض ترميز ANSI، وكتبت إن البرامج القديمة على ويندوز بتعتمد على الـ BOM عشان تعرف إنه UTF-8.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help about_Operators]] (قسم Call operator) و [[Get-Help about_Parsing]]، اكتب جملتين: إمتى PowerShell بيدخل argument mode وإمتى expression mode، ومثال لكل واحد من المعمل.`, done: R`كتبت إن السطر اللي أوله اسم أمر أو [[&]] أو [[.]] بيبقى argument mode، واللي أوله رقم أو نص بين تنصيص أو [[$]] بيبقى expression mode، ومثالين من المعمل بنتيجتهم.` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`New-Item -ItemType Directory 'programming projects\app' -Force | Out-Null
+Set-Content 'programming projects\app\setup.cmd' '@echo setup ran with: %*'
+Set-Content 'programming projects\app\fail.cmd' '@echo failing & exit /b 3'
+try { Invoke-Expression ".\programming projects\app\setup.cmd /VERYSILENT" } catch { $_.Exception.Message.Split([char]10)[0] }
+& '.\programming projects\app\setup.cmd' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+& '.\programming projects\app\fail.cmd' | Out-Null; "exit=$LASTEXITCODE"
+$p = Start-Process -FilePath '.\programming projects\app\fail.cmd' -Wait -PassThru -NoNewWindow; "start-process exit=$($p.ExitCode)"
+Set-Content setup.iss '[Setup]' -Encoding utf8BOM
+([IO.File]::ReadAllBytes("$PWD\setup.iss")[0..2] | ForEach-Object { '{0:X2}' -f $_ }) -join ' '`, expect: [R`The term '.\programming' is not recognized`, R`setup ran with: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`, R`exit=3`, R`start-process exit=3`, R`EF BB BF`] },
+            { os: [R`windows`], sh: R`powershell`, run: R`New-Item -ItemType Directory 'programming projects\app' -Force | Out-Null
+Set-Content 'programming projects\app\setup.cmd' '@echo setup ran with: %*'
+try { Invoke-Expression ".\programming projects\app\setup.cmd /VERYSILENT" } catch { $_.Exception.Message.Split([char]10)[0] }
+& '.\programming projects\app\setup.cmd' /VERYSILENT
+Set-Content s51.iss '[Setup]' -Encoding UTF8
+(Get-Content s51.iss -Encoding Byte -TotalCount 3) -join ' '`, expect: [R`The term '.\programming' is not recognized as the name of a cmdlet`, R`setup ran with: /VERYSILENT`, R`239 187 191`] },
+          ],
+        },
+        {
+          cmd: "لوج UTF-16",
+          title: "لوج اتكتب بـ > في PowerShell 5.1: grep مش شايفه، و Desktop مش في المكان اللي فاكره",
+          learn: R`تعرف إن [[>]] و [[Out-File]] في 5.1 بيكتبوا UTF-16 من أول bytes في الملف، وتقراه من Git Bash بـ [[iconv]]، وتكتب لوجات UTF-8 من الأول، وتجيب مسار سطح المكتب الحقيقي لما يكون اتنقل لـ OneDrive.`,
+          out: R`[[file run.log]] بيقول [[UTF-16, little-endian]]، و [[grep ERROR run.log]] بيرجع 1 من غير ولا كلمة، و [[iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR]] بيلاقيه.`,
+          desc: R`سكربت بيشتغل بـ [[powershell]] (5.1) بيكتب لوجه بـ [[>]]، وبعدين من Git Bash عملت [[grep ERROR run.log]]: مفيش ناتج خالص، ولا حتى [[Binary file matches]]، وكود الخروج 1 كأن الكلمة مش موجودة. وفي محرر الكود الملف شكله عادي.
+
+السبب: [[>]] في Windows PowerShell 5.1 هو [[Out-File]]، وترميزه الافتراضي **UTF-16LE**: كل حرف إنجليزي بياخد ٢ byte (الحرف وبعده صفر). فـ [[ERROR]] على الديسك [[E\0R\0R\0O\0R\0]]، و [[grep]] بيدوّر على [[ERROR]] ورا بعض فملقاهوش. الحل للقراية: [[iconv -f UTF-16 -t UTF-8]]. والحل الحقيقي: اكتب UTF-8 من الأول ([[-Encoding UTF8]] أو PowerShell 7 اللي [[>]] فيه UTF-8).
+
+وفي نفس الحالة غلطة تانية: [[Out-File]] لـ [[$HOME\Desktop\x.json]] رجّع [[Could not find a part of the path]]، لأن سطح المكتب اتنقل لـ OneDrive. المسار الحقيقي من [[[Environment]::GetFolderPath('Desktop')]].`,
+          example: R`# Windows (PowerShell):
+powershell -NoProfile -Command "'connected to 203.0.113.9','ERROR route add failed' > run.log"
+Format-Hex run.log | Select-Object -First 1
+pwsh -NoProfile -Command "'ERROR route add failed' > run7.log"; Format-Hex run7.log | Select-Object -First 1
+'x' | Out-File "$HOME\Desktop\x.json"
+[Environment]::GetFolderPath('Desktop')
+# Git Bash (Windows):
+file run.log run7.log
+grep ERROR run.log; echo "exit=$?"
+iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR`,
+          lines: [
+            R`اكتب لوج بـ [[>]] من Windows PowerShell 5.1 (زي ما السكربت الحقيقي كان بيتشغّل).`,
+            R`اقرا أول ١٦ byte: [[FF FE]] في الأول (BOM بتاع UTF-16LE) وبعدها كل حرف وجنبه [[00]].`,
+            R`نفس الحكاية من PowerShell 7: [[>]] هنا UTF-8 من غير BOM، فأول bytes هي الحروف نفسها.`,
+            R`المسار اللي «المفروض» فيه سطح المكتب. على جهاز سطح مكتبه في OneDrive، الفولدر ده مش موجود: [[Could not find a part of the path]].`,
+            R`اسأل ويندوز عن المسار الحقيقي لسطح المكتب (بيقرا إعداد الـ Shell Folders، فبيعرف لو اتنقل).`,
+            R`من Git Bash: [[file]] بيقرا أول bytes ويقول نوع الملف: [[Unicode text, UTF-16, little-endian text]] للأول و [[ASCII text]] للتاني.`,
+            R`[[grep]] العادي على ملف UTF-16: مفيش ناتج ولا رسالة، و [[$?]] = 1 (ملقاش). ده أخطر من الخطأ: بيقولك «مفيش ERROR» وفيه.`,
+            R`حوّل الترميز في الطريق: [[iconv -f UTF-16 -t UTF-8]] من UTF-16 لـ UTF-8 (وبيشيل الـ BOM)، و [[tr -d '\r']] يشيل [[\r]] بتاع ويندوز، وبعدين [[grep]] عادي.`,
+          ],
+          try: R`في فولدر المعمل: اكتب [[run.log]] من [[powershell]] بـ [[>]] و [[run7.log]] من [[pwsh]]، وقارن [[Format-Hex]] و [[(Get-Item run.log).Length]] للاتنين. وبعدين من Git Bash جرّب [[grep]] و [[grep -a]] و [[iconv]]. وفي الآخر شوف [[Test-Path "$HOME\Desktop"]] و [[[Environment]::GetFolderPath('Desktop')]] على جهازك.`,
+          teach: R`## العَرَض
+
+سكربت الأداة بيتشغّل بـ [[powershell -File]] (5.1) وبيكتب [[run.log]] بـ [[>]]. ومن Git Bash:
+
+~~~text grep ERROR run.log; echo "exit=$?"
+exit=1
+~~~
+
+لا سطر، ولا [[Binary file matches]]، ولا خطأ. والملف فيه [[ERROR route add failed]] فعلًا (فاتح في VS Code قدامك).
+
+---
+
+## ١. الملف ده إيه؟ اسأل الـ bytes
+
+~~~powershell
+powershell -NoProfile -Command "'connected to 203.0.113.9','ERROR route add failed','done' > run.log"
+pwsh -NoProfile -Command "'connected to 203.0.113.9','ERROR route add failed' > run7.log"
+~~~
+
+~~~text أول bytes والحجم (اتقرت بـ [IO.File]::ReadAllBytes)
+run.log  : FF FE 63 00 6F 00  size=114
+run7.log : 63 6F 6E 6E 65 63  size=50
+~~~
+
+| الـ bytes | معناها |
+|---|---|
+| [[FF FE]] | BOM بتاع UTF-16 little-endian: «الملف ده UTF-16، والـ byte الصغير الأول» |
+| [[63 00]] | حرف [[c]] (0x63) وبعده صفر. كل حرف إنجليزي = ٢ byte |
+| [[63 6F 6E]] في [[run7.log]] | [[c o n]] مباشرة: UTF-8، حرف إنجليزي = byte واحد |
+| [[size=114]] مقابل [[50]] | نفس الكلام تقريبًا بضعف الحجم (وفيه سطر زيادة في الأول) |
+
+ومن Git Bash:
+
+~~~text file run.log run7.log
+run.log:  Unicode text, UTF-16, little-endian text, with CRLF line terminators
+run7.log: ASCII text, with CRLF line terminators
+~~~
+
+ومين بيكتب إيه في 5.1 (اتجرّب):
+
+| الطريقة في 5.1 | أول bytes | الترميز |
+|---|---|---|
+| [['x' > a.log]] | [[FF FE]] | UTF-16LE |
+| [['x' | Out-File a.log]] | [[FF FE]] | UTF-16LE (هو نفسه [[>]]) |
+| [['x' | Set-Content a.log]] | [[78 0D 0A]] | ANSI (صفحة كود الجهاز). إنجليزي بس يبان عادي، عربي يبوظ |
+| [[Set-Content -Encoding UTF8]] | [[EF BB BF]] | UTF-8 بـ BOM |
+| [[[IO.File]::WriteAllLines(path, lines)]] | [[61 0D 0A]] | UTF-8 من غير BOM |
+
+وفي PowerShell 7 كله UTF-8 من غير BOM افتراضيًا (بما فيهم [[>]]).
+
+---
+
+## ٢. ليه [[grep]] ساكت؟
+
+~~~text cat -A run.log | head -2
+M-^?M-~c^@o^@n^@n^@e^@c^@t^@e^@d^@ ^@t^@o^@ ^@2^@0^@3^@.^@0^@.^@1^@1^@3^@.^@9^@^M^@$
+^@E^@R^@R^@O^@R^@ ^@r^@o^@u^@t^@e^@ ^@a^@d^@d^@ ^@f^@a^@i^@l^@e^@d^@^M^@$
+~~~
+
+[[^@]] هو الـ byte صفر. الكلمة على الديسك [[E^@R^@R^@O^@R^@]]، و [[grep ERROR]] بيدوّر على ٥ bytes ورا بعض ([[ERROR]])، ومش موجودين ورا بعض. فـ [[grep]] بيقول بصدق «ملقتش» (كود 1). ومش بيقول [[Binary file matches]] لأن ده بيظهر لما **يلاقي** حاجة في ملف شكله binary.
+
+يعني أي سكربت مراقبة بيعمل [[grep -q ERROR run.log || echo OK]] هيقول OK دايمًا.
+
+---
+
+## ٣. القراية: [[iconv]]
+
+~~~text iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR
+ERROR route add failed
+~~~
+
+| الحتة | بتعمل إيه |
+|---|---|
+| [[iconv -f UTF-16]] | اقرا UTF-16 (وبيعرف الـ endianness من الـ BOM وبيشيله) |
+| [[-t UTF-8]] | واكتب UTF-8 |
+| [[tr -d '\r']] | امسح [[\r]]: سطور ويندوز آخرها [[\r\n]]، و [[grep 'failed$']] مش هيلاقي [[failed]] في آخر السطر من غيرها |
+| [[grep ERROR]] | دلوقتي عادي |
+
+~~~text iconv -f UTF-16 -t UTF-8 run.log | cat -A | head -2
+connected to 203.0.113.9^M$
+ERROR route add failed^M$
+~~~
+
+([[^M]] هي [[\r]] اللي [[tr]] بيشيلها.) ومن PowerShell نفسه مفيش مشكلة: [[Select-String ERROR run.log]] بيقرا الـ BOM وبيلاقيها ([[run.log:2:ERROR route add failed]]).
+
+---
+
+## ٤. الحل: اكتب UTF-8 من الأول
+
+في السكربت اللي بيشتغل على 5.1:
+
+~~~powershell
+Add-Content -Path run.log -Value $line -Encoding UTF8
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+~~~
+
+- السطر الأول: كل كتابة في اللوج بترميز صريح (ده اللي في [[run.ps1]] في درس «تجربة أدمن»).
+- السطر التاني: من هنا ورايح في السكربت ده، أي [[Out-File]] (و [[>]] لأنه [[Out-File]]) بيكتب UTF-8. اتجرّب في 5.1: [['a' > pdv.log]] بقى أوله [[EF BB BF 61]].
+
+أو شغّل السكربت بـ [[pwsh]] (7)، و [[>]] هيكتب UTF-8 من غير أي إعداد.
+
+---
+
+## ٥. الغلطة التانية: [[Could not find a part of the path]]
+
+~~~text 'x' | Out-File "$HOME\Desktop\x.json" (Windows PowerShell 5.1)
+Out-File : Could not find a part of the path 'C:\Users\you\Desktop\x.json'.
+    + CategoryInfo          : OpenError: (:) [Out-File], DirectoryNotFoundException
+    + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand
+~~~
+
+[[Could not find a part of the path]] = **الفولدر** مش موجود (مش الملف؛ [[Out-File]] بيعمل الملف لكن مش الفولدر). وعلى الجهاز ده:
+
+~~~text الناتج
+False                            ← Test-Path "$HOME\Desktop"
+C:\Users\you\OneDrive\Desktop    ← [Environment]::GetFolderPath('Desktop')
+C:\Users\you\OneDrive\Documents  ← [Environment]::GetFolderPath('MyDocuments')
+~~~
+
+OneDrive «حماية الفولدرات» بينقل سطح المكتب والمستندات جوه فولدر OneDrive. فـ [[$HOME\Desktop]] مبقاش موجود أصلًا. [[GetFolderPath]] بيقرا الإعداد الحقيقي (نفس اللي في الـ registry تحت [[User Shell Folders]]) فبيرجّع المكان الصح.
+
+> وخد بالك: أي حاجة تتحط على سطح المكتب ده **بتترفع** لـ OneDrive. ملف إعداد فيه سر (زي UUID بتاع VPN) ميتحطّش هناك. حطه في [[$env:LOCALAPPDATA\<app>]] (مش متزامن).
+
+---
+
+## البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[grep -a ERROR]] | بيعامل الملف كنص بس الـ bytes لسه فيها أصفار، فالكلمة لسه مش متلاقية |
+| تفتح اللوج في محرر وتحفظه UTF-8 | بيصلّح ملف واحد مرة واحدة، والسكربت هيكتب UTF-16 تاني |
+| [[Set-Content]] من غير [[-Encoding]] في 5.1 | ANSI: العربي واللغات التانية بتبوظ |
+| تكتب [[C:\Users\<اسم>\Desktop]] في السكربت | بيبوظ على أي جهاز تاني أو مع OneDrive |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| الملف ده ترميزه إيه؟ | [[file x.log]] (Git Bash) أو [[Format-Hex x.log | Select-Object -First 1]] |
+| أقرا UTF-16 من bash | [[iconv -f UTF-16 -t UTF-8 x.log | tr -d '\r']] |
+| أكتب UTF-8 في 5.1 | [[-Encoding UTF8]] أو [[$PSDefaultParameterValues['Out-File:Encoding']]] |
+| سطح المكتب فين؟ | [[[Environment]::GetFolderPath('Desktop')]] |
+| [[Could not find a part of the path]] | الفولدر مش موجود: [[Test-Path (Split-Path $path)]] |`,
+          deep: {
+            why: R`اللوج اللي محدش قادر يدوّر فيه زي مفيش لوج. وأخطر من الخطأ إن [[grep]] بيقول «مفيش» بثقة. وأي pipeline بيخلط ويندوز وأدوات لينكس (Git Bash، و CI، و Docker) هيقابل ده.`,
+            how: R`Windows PowerShell 5.1 مبني على .NET Framework، والـ [[Out-File]] فيه افتراضيه [[Unicode]] (يعني UTF-16LE في .NET)، و [[Set-Content]] افتراضيه [[Default]] (صفحة الكود ANSI بتاعة النظام). PowerShell 6 وما بعده وحّدوا الكل على [[utf8NoBOM]]. و [[iconv]] بيقرا الـ BOM عشان يعرف الترتيب ([[FF FE]] = little-endian)، ولو مفيش BOM وكتبت [[UTF-16]] بس بيفترض big-endian، فالأضمن [[-f UTF-16LE]] لو الملف من غير BOM.`,
+            when: R`أي سكربت 5.1 بيكتب ملف هيتقري بأداة تانية: لوج، أو CSV لـ Excel أو Python، أو JSON لبرنامج، أو ملف [[.env]]. وأي سكربت بيكتب على سطح المكتب أو المستندات.`,
+            mistakes: R`تفتكر إن [[grep]] الفاضي معناه مفيش أخطاء. وتصلّح الملف بإيدك وتسيب السكربت. وتستخدم [[Set-Content]] في 5.1 فتطلع من UTF-16 لـ ANSI. وتنسى [[tr -d '\r']] فـ [[grep 'failed$']] ميلاقيش. وتكتب [[$HOME\Desktop]] في سكربت هيتشغّل على أجهزة فيها OneDrive. وتحط ملف فيه سر على سطح مكتب متزامن.`
+          },
+          sol: R`[[run.log]] من 5.1: [[FF FE 63 00 6F 00]] و [[size=114]]، و [[run7.log]] من 7: [[63 6F 6E 6E 65 63]] و [[size=50]]. و [[file]]: [[Unicode text, UTF-16, little-endian text, with CRLF line terminators]] و [[ASCII text, with CRLF line terminators]]. و [[grep ERROR run.log]] من غير ناتج و [[exit=1]]، و [[iconv ... | grep ERROR]] طبع [[ERROR route add failed]]. وفي 5.1: [[Out-File]] = [[FF FE]]، و [[Set-Content]] = [[78 0D 0A]]، و [[-Encoding UTF8]] و [[$PSDefaultParameterValues]] = [[EF BB BF]]، و [[WriteAllLines]] = [[61 0D 0A]].
+
+و [[Out-File]] لفولدر مش موجود: [[Could not find a part of the path]] مع [[DirectoryNotFoundException]]. وعلى جهاز التجربة [[Test-Path "$HOME\Desktop"]] = [[False]] و [[GetFolderPath('Desktop')]] = [[C:\Users\you\OneDrive\Desktop]] (اسم اليوزر متغيّر).
+
+اتجرّب على ويندوز 11 في PowerShell 5.1 و 7.6 و Git Bash (Git 2.56).`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: أول ٢ bytes في ملف UTF-16LE إيه؟ وفي UTF-8 بـ BOM؟ وأنهي أمر في 5.1 بيكتب كل واحد؟`, done: R`[[FF FE]] لـ UTF-16LE من [[>]] و [[Out-File]]، و [[EF BB BF]] لـ UTF-8 بـ BOM من [[Set-Content -Encoding UTF8]]، وجرّبتهم بـ [[Format-Hex]].` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: ملف UTF-16 فيه [[ERROR]]. توقّع ناتج وكود خروج: [[grep ERROR]]، و [[grep -a ERROR]]، و [[grep -c E]]، و [[iconv -f UTF-16 -t UTF-8 f | grep -c ERROR]]. وبعدين شغّلهم.`, done: R`الأولين مفيش ناتج وكود 1، و [[grep -c E]] بيعد سطور فيها [[E]] (لأن الحرف لوحده موجود)، و [[iconv]] بيطلع العدد الصح. وكتبت ليه [[-c E]] اشتغل و [[ERROR]] لأ.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيتشغّل بـ [[powershell -File]]: [[Get-Date | Out-File C:\lab\out.txt; "ERROR x" >> C:\lab\out.txt; Get-Content C:\lab\out.txt | Set-Content "$HOME\Desktop\report.txt"]]. لاقي ٣ مشاكل.`, done: R`لقيت: الملف UTF-16 فـ [[grep]] من Git Bash مش هيشوفه، و [[Set-Content]] بيحوّله ANSI، و [[$HOME\Desktop]] ممكن ميكونش موجود. والنسخة الجديدة فيها [[-Encoding UTF8]] في الكتابات و [[GetFolderPath('Desktop')]]، و [[grep ERROR]] من Git Bash لقاها.` },
+            { lvl: 'تطبيق', t: R`ابني [[Get-FileEncoding]]: function بتقرا أول ٤ bytes وترجّع [[utf-16le]] أو [[utf-16be]] أو [[utf-8-bom]] أو [[no-bom]]. وشغّلها على كل ملفات المعمل.`, done: R`بترجّع [[utf-16le]] لـ [[run.log]] و [[no-bom]] لـ [[run7.log]] و [[utf-8-bom]] لـ [[setup.iss]] بتاع الدرس اللي فات، ومبتقعش على ملف فاضي (صفر bytes).` },
+            { lvl: 'تحدي', t: R`بيانات حقيقية: اعمل ٣ لوجات من 5.1 بـ [[>]] فيهم ٥٠ سطر عشوائي من [[INFO]] و [[WARN]] و [[ERROR]]. من Git Bash بأمر واحد اطبع عدد كل نوع في الـ ٣ ملفات مع بعض.`, done: R`الأمر شكله [[for f in *.log; do iconv -f UTF-16 -t UTF-8 "$f"; done | tr -d '\r' | awk '{print $1}' | sort | uniq -c]]، والأرقام مجموعها ١٥٠ وبتطابق [[Select-String]] من PowerShell.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help Out-File -Parameter Encoding]] في 5.1 وفي 7، اكتب القيمة الافتراضية في كل نسخة وكل القيم المسموحة، وأنهي قيمة في 7 بتكتب BOM.`, done: R`كتبت إن 5.1 افتراضيه [[unicode]] و 7 افتراضيه [[utf8NoBOM]]، وإن [[utf8BOM]] في 7 هو اللي بيكتب BOM و [[utf8]] في 7 من غير BOM (عكس 5.1)، وجرّبت واحدة بـ [[Format-Hex]].` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`powershell`, run: R`'connected','ERROR route add failed' > run.log
+'line' | Set-Content set.log
+'line' | Set-Content utf.log -Encoding UTF8
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'; 'a' > pdv.log
+foreach ($f in 'run.log','set.log','utf.log','pdv.log') { "$f " + ((Get-Content $f -Encoding Byte -TotalCount 2 | ForEach-Object { '{0:X2}' -f $_ }) -join ' ') }
+try { 'x' | Out-File (Join-Path $PWD 'NoDesktop\x.json') -ErrorAction Stop } catch { $_.Exception.Message.Split("'")[0] }`, expect: [R`run.log FF FE`, R`set.log 6C 69`, R`utf.log EF BB`, R`pdv.log EF BB`, R`Could not find a part of the path`] },
+            { os: [R`windows`], sh: R`pwsh`, run: R`'ERROR x' > run7.log
+'run7.log ' + (([IO.File]::ReadAllBytes("$PWD\run7.log")[0..1] | ForEach-Object { '{0:X2}' -f $_ }) -join ' ')
+powershell -NoProfile -Command "'ERROR x' > run51.log"
+$b = [IO.File]::ReadAllBytes("$PWD\run51.log")
+"run51 has zero bytes: $($b -contains 0)"
+"decoded: " + [Text.Encoding]::Unicode.GetString($b, 2, $b.Length - 2).Trim()
+"desktop exists: " + (Test-Path ([Environment]::GetFolderPath('Desktop')))`, expect: [R`run7.log 45 52`, R`run51 has zero bytes: True`, R`decoded: ERROR x`, R`desktop exists: True`] },
+          ],
+        },
+        {
+          cmd: "Smart App Control",
+          title: "An Application Control policy has blocked this file: ملف بنيته لسه اتحجب",
+          learn: R`تعرف إن الحجب جاي من Smart App Control (مش من الكود)، وتقرا حالته من الـ registry من غير ما تغيّره، وتشوف الملف موقّع ولا لأ، وتلاقي الحدث في لوج Code Integrity، وتختار حل من غير ما تقفل حماية مبترجعش.`,
+          out: R`[[VerifiedAndReputablePolicyState]] رقمه بيقول الحالة، و [[Get-AuthenticodeSignature]] على ملفك [[NotSigned]] وعلى ملف ويندوز [[Valid]].`,
+          desc: R`[[dotnet test]] كان شغّال، وبعد build جديد فشل برسالة:
+
+[[An Application Control policy has blocked this file. (0x800711C7)]]
+
+الكود متغيّرش بشكل يفسّر ده. الـ DLL اللي اتبنى لسه **جديد ومش موقّع** ومحدش في العالم شافه قبل كده، و Smart App Control (حماية في ويندوز 11) بيسمح بس بالبرامج الموقّعة أو اللي Microsoft عارفة إن سمعتها كويسة. فحجبه.
+
+الفحص (قراية بس): حالة SAC من [[HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy]] (القيمة [[VerifiedAndReputablePolicyState]]: 0 مقفول، 1 شغّال، 2 تقييم)، و [[Get-AuthenticodeSignature]] على الملف، والحدث [[3033]] في لوج [[Microsoft-Windows-CodeIntegrity/Operational]]. الحلول: توقيع الملفات بشهادة، أو تبني وتختبر في مكان تاني (WSL أو Docker أو CI). وقفل SAC **مبيرجعش** تاني من غير إعادة تسطيب ويندوز، فمش بننصح بيه.`,
+          example: R`# Windows (PowerShell):
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' | Select-Object VerifiedAndReputablePolicyState
+Get-AuthenticodeSignature .\bin\Debug\net8.0\LabTool.dll | Select-Object Status, StatusMessage
+Get-AuthenticodeSignature "$env:windir\System32\notepad.exe" | Select-Object Status, SignatureType
+Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 200 | Group-Object Id | Sort-Object Count -Descending | Select-Object Count, Name
+Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 200 | Where-Object Id -eq 3033 | Select-Object -First 1 TimeCreated, Message`,
+          lines: [
+            R`حالة Smart App Control: قراية قيمة من الـ registry بس. [[0]] مقفول، و [[1]] شغّال (بيحجب)، و [[2]] وضع تقييم (بيتعلّم ومبيحجبش). على جهاز التجربة [[0]].`,
+            R`الملف اللي اتحجب موقّع؟ [[Status]] بيقول [[NotSigned]] أو [[Valid]] أو [[HashMismatch]]، و [[StatusMessage]] بيشرح.`,
+            R`للمقارنة: ملف من ويندوز نفسه [[Valid]]، و [[SignatureType]] = [[Catalog]] (التوقيع في ملف كتالوج للنظام، مش جوه الـ exe).`,
+            R`لوج Code Integrity: أكتر أرقام أحداث ظهرت في آخر ٢٠٠ حدث. [[3033]] = ملف اتمنع يتحمّل لأنه مش موقّع كفاية.`,
+            R`آخر حدث [[3033]] ورسالته: فيها مسار العملية اللي حاولت تحمّل ومسار الملف اللي اتمنع، فتعرف بالظبط مين اتحجب.`,
+          ],
+          try: R`على جهازك (قراية بس): شوف قيمة [[VerifiedAndReputablePolicyState]]، واعمل ملف [[lab.ps1]] في فولدر المعمل وشوف [[Get-AuthenticodeSignature]] بتاعه، وقارنه بـ [[notepad.exe]]. وبص على أرقام أحداث Code Integrity عندك. متغيّرش أي إعداد.`,
+          teach: R`## العَرَض
+
+مشروع .NET، و [[dotnet test]] شغّال من أسبوع. بعد تعديل صغير و build:
+
+~~~text الحالة الحقيقية (ويندوز 11)
+An Application Control policy has blocked this file. (0x800711C7)
+~~~
+
+مفيش stack trace من الكود بتاعك. الخطأ من **ويندوز**، وقت ما حاول يحمّل الـ DLL. ([[0x800711C7]] = [[ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION]]: سياسة سلامة النظام رفضت الملف.)
+
+النص ده من الحالة الأصلية ومن وثائق Microsoft، ومش متكرر هنا: جهاز التجربة SAC عليه مقفول، والفحوصات تحت كلها قراية بس.
+
+---
+
+## ١. ترتيب الأسئلة
+
+١. **الخطأ من مين؟** رسالة فيها [[Application Control policy]] = من ويندوز مش من الكود. فمتدوّرش في الكود.
+٢. **أنهي حماية؟** Smart App Control ولا WDAC (سياسة شركة) ولا antivirus؟
+٣. **ليه الملف ده؟** موقّع؟ جديد؟
+٤. **فين الدليل؟** لوج Code Integrity.
+
+---
+
+## ٢. SAC شغّال؟
+
+~~~powershell
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' | Select-Object VerifiedAndReputablePolicyState
+~~~
+
+~~~text الناتج (جهاز التجربة)
+VerifiedAndReputablePolicyState
+-------------------------------
+                              0
+~~~
+
+| القيمة | الحالة (من وثائق Microsoft) |
+|---|---|
+| [[0]] | Off: مقفول، ومش بيحجب أي حاجة |
+| [[1]] | On: بيحجب أي حاجة مش موقّعة ومش معروفة |
+| [[2]] | Evaluation: بيراقب استخدامك ويقرر لوحده بعدين يشتغل ولا يقفل. مبيحجبش |
+
+ونفس المعلومة من الواجهة: Windows Security ← App & browser control ← Smart App Control.
+
+[[Get-ItemProperty]] قراية بس. **متكتبش** في المفتاح ده.
+
+---
+
+## ٣. الملف موقّع؟
+
+~~~powershell
+Set-Content lab.ps1 '"hi"'
+Get-AuthenticodeSignature lab.ps1 | Select-Object Status, StatusMessage
+Get-AuthenticodeSignature "$env:windir\System32\notepad.exe" | Select-Object Status, SignatureType
+~~~
+
+~~~text الناتج
+Status        : NotSigned
+StatusMessage : The file C:\...\lab.ps1 is not digitally signed. You cannot run this script on the current system. ...
+
+Status        : Valid
+SignatureType : Catalog
+~~~
+
+أي DLL انت بتبنيه بيطلع [[NotSigned]]. وكل build بيطلع ملف **جديد** (hash مختلف)، فحتى لو SAC «عدّى» نسخة قبل كده، النسخة الجديدة مجهولة. وده اللي بيفسّر «كان شغّال وفجأة لأ».
+
+| [[Status]] | معناه |
+|---|---|
+| [[Valid]] | موقّع، والتوقيع سليم، والشهادة من جهة موثوقة |
+| [[NotSigned]] | مفيش توقيع خالص (أي حاجة لسه مبنية) |
+| [[HashMismatch]] | موقّع بس الملف اتعدّل بعد التوقيع |
+| [[UnknownError]] | التوقيع موجود بس السلسلة مش موثوقة (شهادة self-signed مثلًا) |
+
+---
+
+## ٤. الدليل: لوج Code Integrity
+
+~~~powershell
+Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 200 | Group-Object Id | Sort-Object Count -Descending | Select-Object Count, Name
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Count Name
+----- ----
+  118 3089
+   60 3033
+   10 3099
+   10 3116
+    2 3084
+~~~
+
+~~~text رسالة حدث 3033 (المسارات اتشالت)
+Code Integrity determined that a process (<path>) attempted to load <path> that did not meet the Microsoft signing level requirements.
+~~~
+
+| الحدث | معناه |
+|---|---|
+| [[3033]] | عملية حاولت تحمّل ملف مش موقّع بالمستوى المطلوب. مستوى [[Error]] |
+| [[3089]] | تفاصيل التوقيع لحدث تاني (نفس الـ Correlation Id) |
+| [[3077]] | (لما سياسة WDAC أو SAC بتحجب فعلًا) الملف اتمنع بسبب السياسة |
+
+على الجهاز ده الـ 3033 جاية من برامج ويندوز نفسها (مش حجب SAC). عندك، لو SAC هو السبب، هتلاقي حدث وقت الخطأ بالظبط ومسار الـ DLL بتاعك فيه. [[Where-Object Id -eq 3033]] و [[TimeCreated]] بيوصلوك ليه.
+
+---
+
+## ٥. الحل
+
+| الحل | إمتى |
+|---|---|
+| تبني وتختبر في WSL أو Docker أو GitHub Actions | الأسهل: SAC بيحمي ويندوز بس، والـ tests في Linux مش بتتأثر |
+| توقّع الملفات بشهادة code signing حقيقية ([[signtool sign]]) | لو بتوزّع البرنامج لناس. ده الحل الحقيقي، وبيكلّف (شهادة من جهة معتمدة) |
+| SAC في وضع Evaluation | مش بإيدك: ويندوز بيقرر |
+| تقفل SAC | **مبيرجعش** تاني من غير إعادة تسطيب ويندوز (أو reset). حماية كاملة بتضيع عشان build. مش بننصح بيه |
+
+> شهادة self-signed بتعملها انت ([[New-SelfSignedCertificate]]) **مش** بتخلي SAC يثق في الملف، لأنها مش من جهة SAC بيثق فيها.
+
+---
+
+## ٦. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تدوّر في الكود | الخطأ من ويندوز، والكود متغيّرش بشكل يفسّره |
+| تعمل build تاني «يمكن يعدّي» | كل build ملف جديد، نفس الحكاية |
+| تقفل SAC «لحد ما أخلص» | مفيش «لحد ما»: مبيرجعش |
+| [[Unblock-File]] | ده بيشيل علامة «اتنزّل من النت» (Mark of the Web)، و SAC بيبص على التوقيع والسمعة، مش العلامة بس |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر (قراية بس) |
+|---|---|
+| SAC شغّال؟ | [[Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy']] |
+| الملف موقّع؟ | [[Get-AuthenticodeSignature]] |
+| مين اتحجب وإمتى؟ | [[Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational']] و [[3033]] |
+| الحل | ابني واختبر في Linux، أو وقّع بشهادة. مش تقفل SAC |`,
+          deep: {
+            why: R`الخطأ ده بيضيّع يوم لو دوّرت في الكود. ومعرفة إنه من ويندوز (من كلمة [[Application Control policy]] والكود [[0x800711C7]]) بتوفّر ده. ومعرفة إن قفل SAC مبيرجعش بتمنعك من قرار مش هتقدر ترجع فيه.`,
+            how: R`Smart App Control مبني على نفس محرك WDAC (Windows Defender Application Control): كل ملف تنفيذي أو DLL بيتحمّل بيعدّي على Code Integrity في الكيرنل، اللي بيشوف التوقيع، ولو مش موقّع بيسأل خدمة سحابية عن سمعة الـ hash. ملف لسه مبني محدش شافه، فمالوش سمعة. والقرار بيتسجّل في لوج [[CodeIntegrity/Operational]]. والسبب إنه مبيرجعش: ويندوز بيشغّله على جهاز «نضيف» من أول التسطيب، ولو اتقفل ميقدرش يضمن إن مفيش حاجة اتسطّبت وهو مقفول.`,
+            when: R`أي ملف بتبنيه على ويندوز 11 وبيتشغّل محلي: [[dotnet test]]، و DLL لـ native addon في Node، و [[.exe]] من Go أو Rust أو PyInstaller. ولما تبعت برنامجك لناس عليهم ويندوز 11 جديد: نفس الحجب هيحصلهم.`,
+            mistakes: R`تدوّر في الكود. وتعمل clean و rebuild كتير. وتقفل SAC فتخسره للأبد. وتفتكر إن شهادة self-signed هتحل. وتفتكر إن [[Unblock-File]] هيحل. وتكتب في الـ registry بتاع [[CI\Policy]] بإيدك.`
+          },
+          sol: R`على جهاز التجربة: [[VerifiedAndReputablePolicyState]] = [[0]] (مقفول)، و [[lab.ps1]] [[NotSigned]] برسالة [[is not digitally signed]]، و [[notepad.exe]] [[Valid]] و [[Catalog]]. ولوج Code Integrity فيه [[3089]] و [[3033]] و [[3099]] و [[3116]] و [[3084]]، ورسالة [[3033]]: [[Code Integrity determined that a process (...) attempted to load ... that did not meet the Microsoft signing level requirements.]]
+
+اتجرّب قراية بس على ويندوز 11 في PowerShell 7.6. رسالة [[An Application Control policy has blocked this file. (0x800711C7)]] ومعاني قيم [[VerifiedAndReputablePolicyState]] وإن قفل SAC مبيرجعش من غير إعادة تسطيب: من الحالة الأصلية ووثائق Microsoft، ومتكررتش هنا لأن SAC مقفول على الجهاز.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: رسالة [[An Application Control policy has blocked this file]] جاية من مين؟ واكتب ٣ أوامر قراية بس تأكد بيهم.`, done: R`كتبت إنها من ويندوز (Code Integrity و SAC أو WDAC) مش من الكود، والأوامر: قراية [[VerifiedAndReputablePolicyState]]، و [[Get-AuthenticodeSignature]] على الملف، و [[Get-WinEvent]] على لوج [[CodeIntegrity/Operational]].` },
+            { lvl: 'تطبيق', t: R`قارن: شغّل [[Get-AuthenticodeSignature]] على ٥ ملفات: [[notepad.exe]]، و [[pwsh.exe]] (من [[(Get-Command pwsh).Source]])، و [[git.exe]]، وسكربت عملته، وأي exe في Downloads. اعمل جدول بالـ [[Status]] و [[SignatureType]] واسم الموقّع.`, done: R`الجدول ٥ سطور، وفيه على الأقل [[Catalog]] لملف ويندوز و [[Embedded]] لبرنامج من بره و [[NotSigned]] لسكربتك، واسم الموقّع من [[SignerCertificate.Subject]].` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: من لوج Code Integrity عندك، طلّع آخر ٥٠ حدث [[3033]] وجمّعهم بالملف اللي اتمنع (من الرسالة) بـ regex، واعرض أكتر ٣.`, done: R`عندك جدول ٣ سطور فيه اسم الملف (من غير المسار الكامل) وعدد المرات، والـ regex بيطلّع الجزء بعد [[attempted to load]].` },
+            { lvl: 'تطبيق', t: R`اشرحها: زميلك عايز يقفل SAC عشان [[dotnet test]] بيقع. اكتبله رسالة ٥ سطور: ليه بيحصل، وليه القفل قرار وحش، والبديل اللي يعمله النهارده.`, done: R`الرسالة فيها: الملف الجديد مش موقّع ومالوش سمعة، والقفل مبيرجعش من غير إعادة تسطيب، والبديل [[dotnet test]] في WSL أو Docker أو CI، وأمر قراية واحد يتأكد بيه.` },
+            { lvl: 'تحدي', t: R`ابني [[Test-SacBlock]]: function بتاخد مسار ملف، وتطبع حالة SAC، وتوقيع الملف، وآخر حدث Code Integrity (من آخر ساعة) فيه اسم الملف، وحكم في سطر: «SAC مقفول: مش هو السبب» أو «الملف مش موقّع و SAC شغّال: غالبًا هو» أو «فيه حدث للملف ده: هو».`, done: R`على جهاز SAC مقفول بتطبع الحكم الأول لأي ملف، ومبتكتبش في الـ registry، ولو اللوج مش متاح (صلاحيات) بتقول كده وتكمّل، وبتخلص في أقل من ٣ ثواني.` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`Set-Content lab.ps1 '"hi"'
+"lab: " + (Get-AuthenticodeSignature .\lab.ps1).Status
+$n = Get-AuthenticodeSignature "$env:windir\System32\notepad.exe"
+"notepad: $($n.Status)"
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue) -ne $null | ForEach-Object { "policy key readable: $_" }`, expect: [R`lab: NotSigned`, R`notepad: Valid`] },
+          ],
+        },
+        {
+          cmd: "schtasks و المسافات",
+          title: "مهمة Task Scheduler مسارها فيه مسافة: التنصيص بيوصل إزاي، وإزاي تتأكد من غير ما تعمل مهمة",
+          learn: R`تكتب [[/TR]] بتاع [[schtasks]] لمسار فيه مسافة صح في PowerShell 7 و 5.1 و CMD، وتتأكد من الـ argument اللي وصل فعلًا ببرنامج بيطبع الـ argv، وتقرا مهمة موجودة بـ [[/XML]] و [[Get-ScheduledTaskInfo]]، وتعرف ليه [[New-ScheduledTaskAction]] بيخلّصك من المشكلة.`,
+          out: R`البرنامج اللي بيطبع الـ argv بيوري [["\"C:\\Program Files\\Lab\\app.exe\" --autostart"]] كـ argument واحد، ومهمة ويندوز موجودة بتطلع [[Command]] و [[Arguments]] منفصلين.`,
+          desc: R`الأداة بتشتغل مع تسجيل الدخول كأدمن عن طريق مهمة:
+
+[[schtasks /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" /SC ONLOGON /RL HIGHEST /DELAY 0000:20 /F]]
+
+القيمة بعد [[/TR]] لازم توصل لـ [[schtasks]] كـ **argument واحد** فيه التنصيص جوّاه، عشان المهمة تفهم إن البرنامج هو [[C:\Program Files\Lab\app.exe]] والـ argument هو [[--autostart]]. والسطر ده مكتوب بأسلوب CMD. نفس السطر لو اتلزق في PowerShell (7 أو 5.1) القيمة بتتقسم ٣ arguments، لأن [[\"]] مش escape في PowerShell. والشكل الصح في PowerShell مختلف بين 7 و 5.1: اللي يشتغل في واحدة بيبوظ في التانية.
+
+إزاي تتأكد **من غير ما تعمل مهمة**: ابعت نفس الـ arguments لبرنامج بيطبع اللي استلمه ([[node -e "console.log(process.argv)"]])، أو استخدم [[ProcessStartInfo.ArgumentList]] اللي بيعمل التنصيص صح لوحده، أو أحسن: [[New-ScheduledTaskAction -Execute ... -Argument ...]] (البرنامج والـ arguments في خانتين، فمفيش تنصيص تعمله). وتقرا أي مهمة موجودة بـ [[schtasks /Query /XML]].`,
+          example: R`# Windows (PowerShell):
+Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+node argv.js /TR "\"C:\Program Files\Lab\app.exe\" --autostart"
+node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+powershell -NoProfile -Command 'node argv.js /TR ''\"C:\Program Files\Lab\app.exe\" --autostart'''
+$x = [xml](schtasks /Query /TN '\Microsoft\Windows\Defrag\ScheduledDefrag' /XML | Out-String)
+$x.Task.Actions.Exec | Select-Object Command, Arguments
+Get-ScheduledTask -TaskName ScheduledDefrag | Get-ScheduledTaskInfo | Select-Object LastRunTime, LastTaskResult
+# Windows (CMD):
+node argv.js /TR "\"C:\Program Files\Lab\app.exe\" --autostart"`,
+          lines: [
+            R`برنامج صغير بيطبع الـ arguments اللي وصلته بالظبط (JSON عشان التنصيص والـ backslash يبانوا). ده بيقف مكان [[schtasks]] في التجربة: الاتنين بيقسموا سطر الأوامر بنفس قواعد ويندوز.`,
+            R`سطر CMD زي ما هو في PowerShell: [[\"]] مش escape في PowerShell (الـ escape عنده الـ backtick)، فالنص [["\"]] خلص عند التنصيص التاني، والقيمة اتقسمت ٣: [[\]] و [[C:\Program]] و [[Files\Lab\app.exe\ --autostart]]. نفس النتيجة في 7 و 5.1.`,
+            R`الصح في PowerShell 7: القيمة كلها بين [['...']] والتنصيص المزدوج جوّاها عادي. 7.3 وما بعده بيعمل الـ escaping لوحده ([[$PSNativeCommandArgumentPassing]] = [[Windows]]).`,
+            R`في 5.1 الشكل اللي اشتغل في 7 بيتقسم، فلازم [[\"]] جوه الـ single quotes. السطر ده بيشغّل 5.1 من جوه 7: الأمر كله بين [['...']]، وكل [[']] جوّاه بتتكتب مرتين ([['']]). الناتج: [["\"C:\\Program Files\\Lab\\app.exe\" --autostart"]] عنصر واحد.`,
+            R`اقرا مهمة موجودة في ويندوز كـ XML (قراية بس): [[/Query]] و [[/TN]] اسمها بالمسار و [[/XML]]، و [[Out-String]] يجمّع السطور نص واحد، و [[[xml]]] يحوّله object.`,
+            R`المهمة متخزّنة خانتين: [[Command]] (البرنامج) و [[Arguments]]. ده اللي [[/TR]] بيتقسم ليه، وده اللي لازم تتأكد منه بعد أي [[/Create]].`,
+            R`آخر مرة اشتغلت وبأي نتيجة: [[LastTaskResult]] صفر = نجحت. (في قضية «نسختين بعد Modern Standby» في تاب التشخيص، [[LastRunTime]] هو اللي كشف إن المهمة اشتغلت وقت الصحيان.)`,
+            R`نفس السطر في CMD بيوصل صح: ده الشكل اللي في وثائق [[schtasks]]، و [[\"]] هي طريقة CMD والبرامج تحط تنصيص جوه تنصيص.`,
+          ],
+          try: R`اعمل [[argv.js]] وجرّب سطور الـ [[/TR]] في [[pwsh]] و [[powershell]] و [[cmd]]، واكتب لكل واحد الـ argument اللي وصل. وبعدين اقرا مهمة [[ScheduledDefrag]] بـ [[/XML]] واطبع [[Command]] و [[Arguments]] و [[LastTaskResult]]. متعملش ولا مهمة.`,
+          teach: R`## العَرَض
+
+المهمة اتعملت، وبعد تسجيل الدخول الأداة مقامتش. [[Get-ScheduledTaskInfo]] بيقول [[LastTaskResult]] مش صفر، وفي Task Scheduler خانة Program فيها حاجة غريبة: [[C:\Program]] بس، أو مسار أوله [[\"]].
+
+السبب في السطر اللي عمل المهمة، مش في الأداة. فالسؤال: **[[schtasks]] استلم إيه بالظبط؟**
+
+---
+
+## ١. البرنامج اللي بيقولك استلم إيه
+
+~~~powershell
+Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+~~~
+
+[[node]] على ويندوز بيقسم سطر الأوامر بنفس قواعد مكتبة C في ويندوز ([[CommandLineToArgvW]])، وهي نفس القواعد اللي [[schtasks]] بيستخدمها. فاللي يطبعه [[argv.js]] هو اللي [[schtasks]] كان هيشوفه. ولو مفيش [[node]]: أي برنامج بيطبع [[argv]] (Python: [[python -c "import sys; print(sys.argv[1:])"]]).
+
+---
+
+## ٢. نفس السطر في ٣ shells
+
+~~~text سطر الوثائق (أسلوب CMD) ملزوق في PowerShell 7.6 أو 5.1
+node argv.js /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" /SC ONLOGON
+["/Create","/TN","LabTask","/TR","\\","C:\\Program","Files\\Lab\\app.exe\\ --autostart","/SC","ONLOGON"]
+~~~
+
+اقرا الـ JSON: كل عنصر argument، و [[\"]] = تنصيص حقيقي جوه القيمة، و [[\\]] = backslash واحد. القيمة اللي المفروض توصل: [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]]، يعني [["C:\Program Files\Lab\app.exe" --autostart]] كـ **عنصر واحد**. اللي وصل ٣ عناصر: [[\]] لوحده، و [[C:\Program]]، و [[Files\Lab\app.exe\ --autostart]]. السبب: في PowerShell الـ escape هو الـ backtick مش [[\]]، فـ [["\"]] نص كامل فيه backslash واحد، وبعده [[C:\Program]] كلمة لوحدها.
+
+~~~text PowerShell 7.6 ($PSNativeCommandArgumentPassing = Windows)
+node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+
+node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'
+["/TR","\\\"C:\\Program Files\\Lab\\app.exe\\\" --autostart"]
+~~~
+
+في 7: القيمة جوه [['...']] زي ما هي = صح. ولو حطيت [[\"]] جوه (زي 5.1) بيوصلوا حرفيًا، والمهمة هتدوّر على برنامج مساره بيبدأ بـ [[\"]].
+
+~~~text Windows PowerShell 5.1
+node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+["/TR","C:\\Program","Files\\Lab\\app.exe --autostart"]
+
+node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+~~~
+
+في 5.1 العكس بالظبط: الشكل اللي اشتغل في 7 **اتقسم** لـ argumentين، والشكل بـ [[\"]] هو الصح. و [[schtasks]] على argument زيادة بيرد كده ([[schtasks]] حقيقي، قراية بس):
+
+~~~text schtasks /Query /TN LabTask Files\Lab\app.exe
+ERROR: Invalid argument/option - 'Files\Lab\app.exe'.
+Type "SCHTASKS /QUERY /?" for usage.
+~~~
+
+~~~text CMD
+node argv.js /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" /SC ONLOGON
+["/Create","/TN","LabTask","/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart","/SC","ONLOGON"]
+~~~
+
+| الـ shell | تكتب [[/TR]] إزاي |
+|---|---|
+| CMD | [["\"C:\Program Files\Lab\app.exe\" --autostart"]] (شكل الوثائق) |
+| PowerShell 7.3+ | [['"C:\Program Files\Lab\app.exe" --autostart']] |
+| Windows PowerShell 5.1 | [['\"C:\Program Files\Lab\app.exe\" --autostart']] |
+
+الفرق بين 7 و 5.1 جاي من [[$PSNativeCommandArgumentPassing]]: من 7.3 PowerShell بيعمل الـ escaping صح لوحده (فتكتب القيمة زي ما هي)، و 5.1 بيبعت التنصيص الداخلي من غير escaping فيضيع. ولو حطيت [[$PSNativeCommandArgumentPassing = 'Legacy']] في 7، بيرجع يتصرف زي 5.1 (اتجرّب: الشكل بـ [[\"]] اشتغل).
+
+---
+
+## ٣. من غير ما تفكر في التنصيص خالص
+
+### [[ProcessStartInfo.ArgumentList]] (PowerShell 7)
+
+~~~powershell
+$psi = [System.Diagnostics.ProcessStartInfo]::new('node')
+foreach ($a in "$PWD\argv.js", '/Create', '/TN', 'LabTask', '/TR', '"C:\Program Files\Lab\app.exe" --autostart', '/SC', 'ONLOGON') { $psi.ArgumentList.Add($a) }
+$psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true
+$p = [System.Diagnostics.Process]::Start($psi); $p.StandardOutput.ReadToEnd(); $p.WaitForExit()
+~~~
+
+~~~text الناتج
+["/Create","/TN","LabTask","/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart","/SC","ONLOGON"]
+~~~
+
+كل عنصر في [[ArgumentList]] بيوصل argument واحد زي ما هو، و .NET بيعمل التنصيص. ده اللي تستخدمه من C# أو من أي أداة بتعمل المهمة (ابدّل [['node']] بـ [['schtasks']]).
+
+### [[New-ScheduledTaskAction]] (الأحسن في PowerShell)
+
+~~~powershell
+$action  = New-ScheduledTaskAction -Execute 'C:\Program Files\Lab\app.exe' -Argument '--autostart'
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+$trigger.Delay = 'PT20S'
+Register-ScheduledTask -TaskName LabTask -Action $action -Trigger $trigger -RunLevel Highest
+~~~
+
+البرنامج في [[-Execute]] والـ arguments في [[-Argument]]: خانتين، ومفيش تنصيص تعمله خالص. و [[PT20S]] = ٢٠ ثانية (صيغة ISO 8601، وهي نفس [[/DELAY 0000:20]]). ده من وثائق Microsoft ومتشغّلش هنا (بيعمل مهمة)، والتفاصيل في درس «Register-ScheduledTask» في نفس التاب.
+
+---
+
+## ٤. اتأكد: اقرا المهمة زي ما ويندوز خزّنها
+
+على مهمة موجودة في ويندوز (قراية بس):
+
+~~~powershell
+$x = [xml](schtasks /Query /TN '\Microsoft\Windows\Defrag\ScheduledDefrag' /XML | Out-String)
+$x.Task.Actions.Exec | Select-Object Command, Arguments
+$x.Task.Principals.Principal | Select-Object UserId, RunLevel
+~~~
+
+~~~text الناتج
+Command   : %windir%\system32\defrag.exe
+Arguments : -c -h -o -$
+
+UserId   : S-1-5-18
+RunLevel : HighestAvailable
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[/XML]] | التعريف الكامل للمهمة زي ما متخزّن |
+| [[Out-String]] | [[schtasks]] بيرجّع array سطور، و [[[xml]]] محتاج نص واحد |
+| [[Exec.Command]] | البرنامج. لو [[/TR]] كان غلط هتلاقي هنا [[C:\Program]] أو [[\"C:\...]] |
+| [[RunLevel]] [[HighestAvailable]] | ده اللي [[/RL HIGHEST]] بيعمله |
+| [[S-1-5-18]] | حساب [[SYSTEM]] |
+
+وبعد ما تعمل [[LabTask]] بتاعتك (على جهاز تجارب)، نفس الأمرين بـ [[/TN LabTask]] لازم يطلّعوا [[Command : C:\Program Files\Lab\app.exe]] و [[Arguments : --autostart]]. ونفس الحكاية بـ [[(Get-ScheduledTask -TaskName LabTask).Actions | Select-Object Execute, Arguments]].
+
+~~~powershell
+Get-ScheduledTask -TaskName ScheduledDefrag | Get-ScheduledTaskInfo | Select-Object TaskName, LastRunTime, LastTaskResult, NextRunTime
+~~~
+
+~~~text الناتج
+TaskName       : ScheduledDefrag
+LastRunTime    : 10/31/2026 11:28:30 PM
+LastTaskResult : 0
+NextRunTime    :
+~~~
+
+[[LastTaskResult]] [[0]] = نجحت. والأرقام التانية بتتقري بـ [['0x{0:X}' -f $n]]: مثلًا [[0x41303]] = «لسه ماشتغلتش» و [[0x41301]] = «شغّالة دلوقتي» (من وثائق Task Scheduler).
+
+---
+
+## ٥. الأمر الكامل (من الوثائق)
+
+~~~text CMD (أدمن، على جهاز تجارب)
+schtasks /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" /SC ONLOGON /RL HIGHEST /DELAY 0000:20 /F
+~~~
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[/TN LabTask]] | اسم المهمة |
+| [[/TR "..."]] | البرنامج والـ arguments في نص واحد. [[schtasks]] بيقسمه: لو أوله تنصيص، البرنامج لحد التنصيص اللي بيقفل، وإلا لحد أول مسافة |
+| [[/SC ONLOGON]] | تشتغل مع تسجيل دخول أي يوزر |
+| [[/RL HIGHEST]] | بأعلى صلاحية متاحة (أدمن من غير نافذة UAC) |
+| [[/DELAY 0000:20]] | استنى ٢٠ ثانية بعد الدخول ([[mmmm:ss]]) |
+| [[/F]] | لو فيه مهمة بنفس الاسم، اكتب فوقها من غير سؤال |
+
+ولو مش عايز تجرّب على مهمة حقيقية خالص: اعمل مهمة بـ [[/RL LIMITED]] واسم تجربة، واقراها بـ [[/XML]]، وامسحها بـ [[schtasks /Delete /TN LabTaskTest /F]]. ده بيغيّر حاجة في الجهاز، فاعمله على جهاز تجارب.
+
+---
+
+## البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تحط البرنامج في فولدر من غير مسافة | [[Program Files]] هو المكان الصح للبرامج (محمي من الكتابة لليوزر العادي) |
+| اختصار في Startup folder | مش بيشتغل أدمن، ومفيش delay |
+| [[cmd /c "..."]] جوه [[/TR]] | طبقة تنصيص تالتة، ونافذة سودا بتظهر |
+| تجرّب [[/Create]] على جهازك وتشوف | بتعمل مهمة أدمن حقيقية. [[argv.js]] بيوريك نفس الحاجة من غير أي أثر |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| [[/TR]] وصل إزاي؟ | نفس الـ arguments لـ [[node argv.js]] |
+| من غير تنصيص يدوي | [[New-ScheduledTaskAction -Execute -Argument]] أو [[ArgumentList.Add()]] |
+| المهمة متخزّنة إزاي؟ | [[[xml](schtasks /Query /TN x /XML | Out-String)]] و [[Actions.Exec]] |
+| اشتغلت؟ | [[Get-ScheduledTaskInfo]] و [[LastRunTime]] و [[LastTaskResult]] |`,
+          deep: {
+            why: R`مهمة بمسار غلط مبتطلعش خطأ وقت ما تعملها. [[schtasks /Create]] بيقول [[SUCCESS]]، والغلطة بتبان بعد تسجيل الدخول الجاي، والبرنامج مقامش، ومفيش حد قدامه نافذة. عشان كده التأكد من اللي اتخزّن لازم يبقى جزء من التسطيب.`,
+            how: R`ويندوز مفيهوش «argv» زي لينكس: كل برنامج بياخد سطر أوامر واحد كنص، وبيقسمه بنفسه. أغلب البرامج بتستخدم قواعد مكتبة C: المسافة بتفصل، و [["..."]] بيجمّع، و [[\"]] تنصيص حرفي. PowerShell لازم «يبني» النص ده من الـ arguments اللي كتبتها، وطريقة البناء اتغيّرت في 7.3 (الـ setting [[$PSNativeCommandArgumentPassing]]: [[Legacy]] زي 5.1، و [[Standard]]، و [[Windows]] الافتراضي على ويندوز وبيعمل استثناءات لـ [[cmd.exe]] وملفات [[.bat]]). و [[schtasks /TR]] بعدها بيقسم القيمة لـ [[Command]] و [[Arguments]] ويخزّنهم في XML تحت [[C:\Windows\System32\Tasks]].`,
+            when: R`أي installer أو سكربت بيعمل مهمة بمسار في [[Program Files]]، أو بيبعت مسار فيه مسافة لأي برنامج خارجي ([[msiexec]]، و [[robocopy]]، و [[reg]]، و [[sc.exe]]) من PowerShell. ونفس فكرة [[argv.js]] تنفع لأي «البرنامج استلم إيه؟».`,
+            mistakes: R`تنسخ سطر CMD من الوثائق وتلزقه في PowerShell 7 كما هو. وتكتب سطر يشتغل في 7 وتشغّله في 5.1 (أو العكس). وتصدّق [[SUCCESS]] من غير ما تقرا [[Exec.Command]]. وتنسى [[Out-String]] قبل [[[xml]]]. وتنسى [[/F]] فالتسطيب التاني يسأل ويعلق. وتعمل مهمة [[/RL HIGHEST]] على جهازك عشان «تجرّب» التنصيص.`
+          },
+          sol: R`سطر CMD ملزوق في PowerShell 7.6 و 5.1: القيمة اتقسمت لـ [["\\"]] و [["C:\\Program"]] و [["Files\\Lab\\app.exe\\ --autostart"]]. وفي 7 الشكل بـ [['"..."']] وصّل [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]] (صح)، والشكل بـ [['\"...\"']] وصّل backslashes زيادة. وفي 5.1 العكس: [['"..."']] اتقسم لـ [[C:\\Program]] و [[Files\\Lab\\app.exe --autostart]]، و [['\"...\"']] وصل صح. وفي CMD شكل الوثائق صح. و [[ArgumentList]] صح. و [[schtasks /Query]] بـ argument زيادة: [[ERROR: Invalid argument/option - 'Files\Lab\app.exe'.]]
+
+ومهمة [[ScheduledDefrag]] (قراية بس): [[Command : %windir%\system32\defrag.exe]] و [[Arguments : -c -h -o -$]] و [[RunLevel : HighestAvailable]] و [[LastTaskResult : 0]].
+
+اتجرّب على ويندوز 11 في PowerShell 7.6 و 5.1 و CMD بـ node. [[schtasks /Create]] و [[Register-ScheduledTask]] و [[/RL]] و [[/DELAY]] وأكواد [[LastTaskResult]] من وثائق Microsoft، ومفيش مهمة اتعملت على الجهاز.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب قيمة [[/TR]] لـ [[C:\Program Files\Lab\app.exe --autostart]] في CMD وفي PowerShell 7 وفي 5.1.`, done: R`كتبت الـ ٣ أشكال اللي في جدول الدرس، وجرّبتهم بـ [[argv.js]] والتلاتة طلّعوا [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]].` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو [[/TR]] وصل [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص)، [[Exec.Command]] و [[Exec.Arguments]] هيبقوا إيه؟ ولو وصل [[\"C:\Program Files\Lab\app.exe\" --autostart]]؟`, done: R`الأولى: [[Command]] = [[C:\Program]] و [[Arguments]] = [[Files\Lab\app.exe --autostart]]. التانية: [[Command]] بيبدأ بـ backslash. وكتبت إن الاتنين المهمة مش هتلاقي البرنامج.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: لف على كل مهام جهازك بـ [[Get-ScheduledTask]] (قراية بس)، واطبع اللي [[Execute]] بتاعها فيه مسافة ومش أوله تنصيص.`, done: R`الأمر بيخلص من غير أدمن، وبيطبع جدول [[TaskPath]] و [[TaskName]] و [[Execute]] (ممكن يطلع فاضي، وده كويس)، وبيتجاهل المهام اللي مالهاش [[Execute]] (actions مش Exec).` },
+            { lvl: 'تطبيق', t: R`ابني [[Show-Argv]]: function بتاخد أي arguments ([[$args]]) وتبعتهم لـ [[argv.js]] وتطبعهم سطر لكل واحد بين [[<>]]. استخدمها تجاوب: [[Show-Argv a "b c" 'd "e"' '']] بيوصل إيه في 7 وفي 5.1؟`, done: R`في 7: [[<a>]] و [[<b c>]] و [[<d "e">]] و [[<>]] (الفاضي بيوصل). وفي 5.1: الفاضي بيختفي والتنصيص الداخلي بيضيع. وكتبت الفرقين.` },
+            { lvl: 'تحدي', t: R`على جهاز تجارب أو VM بس: اعمل [[LabTaskTest]] بـ [[schtasks /Create ... /RL LIMITED]] من PowerShell 7 لـ [[C:\Program Files\Lab\app.exe --autostart]]، واقراها بـ [[/XML]]، وبعدين بـ [[New-ScheduledTaskAction]]، وقارن الـ XML، وامسح الاتنين.`, done: R`الـ XML في الاتنين فيه [[Command]] = [[C:\Program Files\Lab\app.exe]] و [[Arguments]] = [[--autostart]]، و [[schtasks /Query /TN LabTaskTest]] بعد المسح بيقول [[ERROR: The system cannot find the file specified.]]` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help about_Parsing]] (قسم Passing arguments that contain quote characters) ومن [[Get-Help about_Preference_Variables]]، اكتب القيم التلاتة لـ [[$PSNativeCommandArgumentPassing]] والفرق، وجرّب [[Legacy]] على [[argv.js]].`, done: R`كتبت [[Legacy]] و [[Standard]] و [[Windows]]، وإن [[Windows]] الافتراضي على ويندوز، و [[Legacy]] في 7 طلّع نفس نتيجة 5.1 على [[argv.js]].` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+node argv.js /TR "\"C:\Program Files\Lab\app.exe\" --autostart"
+$psi = [System.Diagnostics.ProcessStartInfo]::new('node')
+foreach ($a in "$PWD\argv.js", '/TR', '"C:\Program Files\Lab\app.exe" --autostart') { $psi.ArgumentList.Add($a) }
+$psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true
+$p = [System.Diagnostics.Process]::Start($psi); 'psi ' + $p.StandardOutput.ReadToEnd().Trim(); $p.WaitForExit()`, expect: [R`["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]`, R`["/TR","\\","C:\\Program","Files\\Lab\\app.exe\\ --autostart"]`, R`psi ["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]`] },
+            { os: [R`windows`], sh: R`powershell`, run: R`Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'`, expect: [R`["/TR","C:\\Program","Files\\Lab\\app.exe --autostart"]`, R`["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]`] },
+          ],
+        },
+        {
+          cmd: "UI Automation",
+          title: "دوس على زرار واقرا حالة نافذة من PowerShell (UI Automation)",
+          learn: R`تلاقي نافذة برنامج برقم العملية، وتعدّ الكنترولات اللي فيها، وتدوس زرار ([[InvokePattern]]) وتقلب checkbox ([[TogglePattern]]) وتقرا نص ([[ValuePattern]])، وتعرف النافذة minimized ولا لأ، وتقفلها بلطف.`,
+          out: R`[[ControlType.Button     Connect]] في القايمة، و [[toggle after: On]]، و [[status: connected]]، و [[state: Minimized]].`,
+          desc: R`أداة الـ VPN ليها نافذة (زرار Connect، و checkbox «Share on LAN»، وخانة حالة). عايز تختبرها من سكربت: تدوس Connect وتستنى الحالة تبقى [[connected]]، من غير ما تحرّك الماوس. ده UI Automation: API في ويندوز بيشوف أي نافذة كشجرة عناصر (نافذة ← زراير ← نصوص)، ولكل عنصر «patterns» بتقول تقدر تعمل فيه إيه: [[Invoke]] (دوس)، و [[Toggle]] (اقلب)، و [[Value]] (اقرا/اكتب نص)، و [[Window]] (صغّر/كبّر/حالة).
+
+اتجرّب على نافذة WinForms صغيرة اتعملت للدرس، مش على برنامج حد. وأولوية الدرس قليلة: مهم لو بتعمل برنامج ويندوز وعايز تختبره، أو بتشخّص «النافذة اختفت».`,
+          example: R`# Windows (PowerShell):
+$f = Start-Process pwsh -ArgumentList '-NoProfile','-File',"$PWD\form.ps1" -PassThru; Start-Sleep 4
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$A = [System.Windows.Automation.AutomationElement]
+$win = $A::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $f.Id)))
+$win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { '{0,-22} {1}' -f $_.Current.ControlType.ProgrammaticName, $_.Current.Name }
+$btn = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Connect')))
+$btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Current.WindowVisualState
+(Get-Process -Id $f.Id).CloseMainWindow()`,
+          lines: [
+            R`شغّل النافذة التجريبية ([[form.ps1]] من الشرح) في عملية لوحدها، و [[-PassThru]] يرجّع object فيه [[Id]]، واستنى تظهر.`,
+            R`حمّل مكتبات UI Automation (جزء من .NET على ويندوز، موجودة في 5.1 و 7).`,
+            R`اختصار لاسم النوع الطويل عشان السطور اللي جاية تبقى أقصر.`,
+            R`من جذر الشجرة (سطح المكتب)، دوّر في الأبناء المباشرين ([[Children]]) على أول نافذة [[ProcessId]] بتاعها رقم عمليتنا.`,
+            R`كل العناصر تحت النافذة ([[Descendants]]، و [[TrueCondition]] = من غير فلتر)، واطبع نوع كل واحد واسمه في عمودين.`,
+            R`دوّر على العنصر اللي اسمه [[Connect]] (الاسم = النص اللي على الزرار).`,
+            R`هات منه [[InvokePattern]] ودوس: البرنامج بيحس إن الزرار اتداس عليه بالظبط زي الماوس.`,
+            R`حالة النافذة: [[Normal]] أو [[Minimized]] أو [[Maximized]].`,
+            R`اقفل بلطف: [[CloseMainWindow()]] بيبعت رسالة «اقفل» للنافذة (زي الـ X)، فالبرنامج يلحق ينضّف. عكس [[Stop-Process]] اللي بيقتل.`,
+          ],
+          try: R`احفظ [[form.ps1]] من الشرح، وشغّله بـ [[pwsh]]، وشغّل الأوامر. وبعدين شغّله بـ [[powershell]] (5.1) وكرّر سطر [[FindAll]]: الأنواع طلعت إيه؟ وفي الآخر صغّر النافذة بـ [[SetWindowVisualState]] واقرا [[BoundingRectangle]].`,
+          teach: R`## ليه؟
+
+في الحالة الحقيقية كان فيه سؤالين: «الزرار ده بيعمل اللي المفروض؟» من غير ما حد يقعد يدوس، و «النافذة راحت فين؟» (طلعت minimized بحجم صغير جدًا، مش مقفولة). الاتنين بيتجاوبوا من PowerShell بـ UI Automation.
+
+---
+
+## ١. النافذة التجريبية
+
+~~~powershell form.ps1
+Add-Type -AssemblyName System.Windows.Forms
+$f = New-Object System.Windows.Forms.Form
+$f.Text = 'VPN Lab'; $f.Width = 320; $f.Height = 180
+$b = New-Object System.Windows.Forms.Button
+$b.Text = 'Connect'; $b.Top = 10; $b.Left = 10
+$b.Add_Click({ $s.Text = 'connected'; Add-Content (Join-Path $PSScriptRoot 'clicks.log') 'clicked' })
+$c = New-Object System.Windows.Forms.CheckBox
+$c.Text = 'Share on LAN'; $c.Top = 45; $c.Left = 10; $c.Width = 150
+$s = New-Object System.Windows.Forms.TextBox
+$s.Name = 'status'; $s.Text = 'idle'; $s.Top = 80; $s.Left = 10
+$f.Controls.AddRange(@($b, $c, $s))
+[void]$f.ShowDialog()
+~~~
+
+زرار لما يتداس بيكتب [[connected]] في خانة الحالة وسطر في [[clicks.log]] (عشان نتأكد إن الدوسة حقيقية)، و checkbox، وخانة نص.
+
+---
+
+## ٢. لاقي النافذة واعرض الشجرة
+
+~~~powershell
+$f = Start-Process pwsh -ArgumentList '-NoProfile','-File',"$PWD\form.ps1" -PassThru; Start-Sleep 4
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$A = [System.Windows.Automation.AutomationElement]
+$win = $A::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $f.Id)))
+$win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { '{0,-22} {1}' -f $_.Current.ControlType.ProgrammaticName, $_.Current.Name }
+~~~
+
+~~~text الناتج (النافذة شغّالة في PowerShell 7.6)
+ControlType.Button     Connect
+ControlType.CheckBox   Share on LAN
+ControlType.Edit
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[RootElement]] | سطح المكتب: جذر كل النوافذ |
+| [[FindFirst('Children', cond)]] | أول عنصر من الأبناء المباشرين بيطابق الشرط. [[Descendants]] = كل اللي تحت مهما كان عمقه (أبطأ) |
+| [[PropertyCondition(ProcessIdProperty, id)]] | شرط: رقم العملية. أضمن من اسم النافذة (ممكن يتكرر أو يتغيّر) |
+| [[ControlType]] | النوع: [[Button]] و [[CheckBox]] و [[Edit]] و [[Window]] و [[Pane]]... |
+| [[Name]] | النص الظاهر (أو اسم الـ accessibility). خانة النص اسمها فاضي، فبندوّر عليها بالنوع |
+
+### فخ: نفس النافذة في 5.1
+
+لما نفس [[form.ps1]] اتشغّل بـ [[powershell]] (5.1، يعني WinForms على .NET Framework):
+
+~~~text الناتج
+ControlType.Pane       Connect
+ControlType.Pane       Share on LAN
+ControlType.Pane       idle
+Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+~~~
+
+كل حاجة [[Pane]] ومفيش [[InvokePattern]]. نفس الكود في 7 (WinForms على .NET الحديث) طلّع الأنواع الصح والـ patterns شغّالة. يعني: **البرنامج نفسه** هو اللي بيقرر قد إيه يبان لـ UI Automation، مش السكربت. لو أداتك WinForms، ابنيها على .NET الحديث أو ظبّط الـ accessibility بتاعة الكنترولات.
+
+---
+
+## ٣. دوس، واقلب، واقرا
+
+~~~powershell
+$btn = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Connect')))
+$btn.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+$chk = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'Share on LAN')))
+$tog = $chk.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+"toggle before: $($tog.Current.ToggleState)"; $tog.Toggle(); "toggle after: $($tog.Current.ToggleState)"
+$edit = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+"status: $($edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value)"
+~~~
+
+~~~text الناتج
+toggle before: Off
+toggle after: On
+status: connected
+~~~
+
+و [[clicks.log]] فيه [[clicked]]: الدوسة وصلت للكود بتاع الزرار.
+
+| الـ pattern | بيعمل إيه | على إيه |
+|---|---|---|
+| [[InvokePattern]] و [[.Invoke()]] | دوسة | زراير، ولينكات، وعناصر قايمة |
+| [[TogglePattern]] و [[.Toggle()]] و [[ToggleState]] | قلب و [[On]]/[[Off]]/[[Indeterminate]] | checkbox وأزرار تشغيل/إيقاف |
+| [[ValuePattern]] و [[.Current.Value]] و [[.SetValue()]] | قراية وكتابة نص | خانات النص |
+| [[WindowPattern]] | حالة النافذة وقفلها | النافذة نفسها |
+
+---
+
+## ٤. النافذة «اختفت»: minimized ولا مقفولة؟
+
+~~~powershell
+$wp = $win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+"state: $($wp.Current.WindowVisualState)  rect: $($win.Current.BoundingRectangle.Width)x$($win.Current.BoundingRectangle.Height)"
+$wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimized); Start-Sleep -Milliseconds 400
+"state: $($wp.Current.WindowVisualState)  rect: $($win.Current.BoundingRectangle.Width)x$($win.Current.BoundingRectangle.Height)"
+~~~
+
+~~~text الناتج
+state: Normal  rect: 400x225
+state: Minimized  rect: 249x43
+~~~
+
+نافذة minimized بتفضل موجودة في الشجرة، بس حجمها بيبقى صغير جدًا (هنا 249×43، وفي الحالة الحقيقية 199×34). فلو لقيت نافذة البرنامج بالحجم ده: مش مقفولة ولا واقعة، متصغّرة. ([[400x225]] بدل 320×180 لأن الإحداثيات بالـ pixels الحقيقية والشاشة عليها تكبير ١٢٥٪.)
+
+---
+
+## ٥. اقفل بلطف
+
+~~~powershell
+(Get-Process -Id $f.Id).CloseMainWindow()
+~~~
+
+~~~text الناتج
+True
+~~~
+
+[[True]] = الرسالة اتبعتت. وبعد ثانية [[HasExited]] بقى [[True]]. [[CloseMainWindow()]] زي الضغط على X: البرنامج بيلحق يحفظ وينضّف (ويقدر يرفض، زي «تحفظ التغييرات؟»). [[Stop-Process]] بيقتل على طول، والتنظيف مش بيحصل (وده اللي سبّب قضية «جلسة ماتت وسابت وراها» في تاب التشخيص).
+
+---
+
+## الخلاصة
+
+| عايز | الأمر |
+|---|---|
+| نافذة برقم عملية | [[RootElement.FindFirst('Children', PropertyCondition(ProcessIdProperty, id))]] |
+| كل الكنترولات | [[FindAll('Descendants', TrueCondition)]] |
+| دوس | [[InvokePattern]] و [[.Invoke()]] |
+| اقلب | [[TogglePattern]] و [[.Toggle()]] |
+| اقرا نص | [[ValuePattern]] و [[.Current.Value]] |
+| minimized؟ | [[WindowPattern]] و [[WindowVisualState]] |
+| اقفل بلطف | [[CloseMainWindow()]] |`,
+          deep: {
+            why: R`اختبار الواجهة بالإيد بيتنسى ومبيتكررش بنفس الشكل. وسكربت بيدوس ويقرا بيتشغّل بعد كل build. وبرامج قراية الشاشة (لذوي الإعاقة البصرية) بتستخدم نفس الـ API، فلو السكربت شايف زرارك، هي كمان شايفاه.`,
+            how: R`كل برنامج بيعرض شجرة UI Automation عن طريق «provider»: WPF و WinForms الحديث و UWP عندهم providers جوّاهم، والبرامج القديمة بيتعملها provider من بره (MSAA proxy) بيشوف كل حاجة كـ [[Pane]] لو مفيش معلومات كفاية. والسكربت (client) بيكلّم البرنامج عن طريق COM بين العمليتين. و [[Invoke()]] بيوصل للبرنامج كأنه حدث دوسة. وفيه حماية اسمها UIPI: عملية عادية متقدرش تبعت أوامر لنافذة عملية أدمن.`,
+            when: R`اختبار برنامج ويندوز انت عامله، وأتمتة برنامج داخلي ملوش API، وتشخيص «النافذة راحت فين» أو «الزرار ده متقفل ليه» ([[IsEnabled]]). ومش لبرامج حد تاني بتتخطّى بيه شروطها.`,
+            mistakes: R`تدوّر بالاسم والاسم بيتغيّر مع اللغة (دوّر بـ [[AutomationId]] لو البرنامج بيحدده). وتستخدم [[Descendants]] من [[RootElement]] فيلف على كل النوافذ ويبطّأ جدًا. ومتستناش النافذة تظهر ([[Start-Sleep]] أو لفّة). وتحاول تتحكم في نافذة أدمن من نافذة عادية (UIPI بيمنع). وتقفل بـ [[Stop-Process]] والبرنامج كان محتاج ينضّف.`
+          },
+          sol: R`النافذة في [[pwsh]] (.NET الحديث): [[ControlType.Button     Connect]] و [[ControlType.CheckBox   Share on LAN]] و [[ControlType.Edit]]، و [[toggle before: Off]] و [[toggle after: On]] و [[status: connected]] و [[clicks.log]] فيه [[clicked]]، و [[state: Normal  rect: 400x225]] وبعد التصغير [[state: Minimized  rect: 249x43]]، و [[CloseMainWindow()]] رجّع [[True]] والعملية خرجت. ونفس النافذة في 5.1: كل العناصر [[ControlType.Pane]] و [[GetCurrentPattern]] رمى [[Unsupported Pattern.]] (حتى مع [[EnableVisualStyles()]]).
+
+اتجرّب على ويندوز 11 (تكبير الشاشة ١٢٥٪) والسكربت من 5.1 و 7.6، على نافذة اتعملت للدرس.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: لكل واحد من دول، أنهي pattern؟ تدوس زرار، تعلّم checkbox، تقرا نص خانة، تعرف النافذة متصغّرة.`, done: R`[[InvokePattern]] و [[TogglePattern]] و [[ValuePattern]] و [[WindowPattern]]، وكتبت الـ method أو الـ property لكل واحد.` },
+            { lvl: 'تطبيق', t: R`زوّد على [[form.ps1]] زرار [[Disconnect]] بيكتب [[idle]]، واكتب سكربت بيدوس Connect ويتأكد إن الحالة [[connected]]، ويدوس Disconnect ويتأكد إنها [[idle]]، ويطبع [[PASS]] أو [[FAIL]].`, done: R`السكربت بيطبع [[PASS]] مرتين، ولو غيّرت النص اللي الزرار بيكتبه بيطبع [[FAIL]] ومعاه القيمة اللي اتقرت فعلًا.` },
+            { lvl: 'تطبيق', t: R`صلّح: السكربت ده بيقع أحيانًا بـ [[You cannot call a method on a null-valued expression]]: [[Start-Process pwsh -ArgumentList '-File','form.ps1'; $win = $A::RootElement.FindFirst('Children', $cond)]]. ليه أحيانًا؟ وصلّحه.`, done: R`السبب إن النافذة لسه مظهرتش وقت [[FindFirst]] فرجّع [[$null]]. الإصلاح لفّة بتحاول كل ٣٠٠ ملي ثانية لحد ٦ ثواني، ورسالة واضحة لو مظهرتش، والسكربت مبقاش بيقع في ١٠ تشغيلات ورا بعض.` },
+            { lvl: 'تطبيق', t: R`قارن: شغّل [[form.ps1]] مرة بـ [[powershell]] ومرة بـ [[pwsh]]، واعمل جدول بـ [[ControlType]] لكل عنصر في الحالتين، و [[ClassName]] كمان ([[$_.Current.ClassName]]).`, done: R`الجدول بيوري [[Pane]] في 5.1 والأنواع الصح في 7، و [[ClassName]] في 5.1 شكله [[WindowsForms10.BUTTON...]]، وكتبت جملة: الفرق من البرنامج مش من السكربت.` },
+            { lvl: 'تحدي', t: R`ابني [[Find-MinimizedWindows]]: بيلف على النوافذ اللي على سطح المكتب ([[Children]] بس) ويطبع اللي حالتها [[Minimized]] برقم العملية واسمها وحجمها.`, done: R`لما تصغّر النافذة التجريبية بتظهر في القايمة بحجم صغير زي [[249x43]]، ولما ترجّعها تختفي منها، والأمر بيخلص في أقل من ثانيتين، ومبيقعش على نافذة مالهاش [[WindowPattern]].` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`powershell`, run: R`Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+[System.Windows.Automation.ControlType]::Button.ProgrammaticName
+[System.Windows.Automation.InvokePattern]::Pattern.ProgrammaticName
+[System.Windows.Automation.WindowVisualState]::Minimized`, expect: [R`ControlType.Button`, R`InvokePatternIdentifiers.Pattern`, R`Minimized`] },
+          ],
+        },
+        {
+          cmd: "Register-ObjectEvent -Action",
+          title: "سكربت مراقبة شغّال من شهور ومعملش ولا نسخة: الـ -Action ليه scope لوحده",
+          learn: R`تكشف إن بلوك [[-Action]] بيشتغل في module لوحده فـ [[$script:]] جواه مش متغير السكربت، وتعيد كتابة المراقبة بـ [[-SourceIdentifier]] و [[Wait-Event]]، وتعمل debounce وتستثني ملف الداتا، وتقلّم النسخ القديمة بالاسم وتسيب اليدوية.`,
+          out: R`المعمل بيطبع [[main loop sees flag = False]] و [[action ran = True]]، وبعد التصليح [[[Change Detected] config.json]] ونسخة واحدة، وبعد الـ retention يفضل ٥ نسخ و [[before_release]].`,
+          desc: R`سكربت PowerShell بيراقب فولدر تطبيق ويعمل نسخة احتياطية مع أي تغيير. الشاشة بتقول [[Backup watcher active]]، والملفات بتتعدّل كل يوم، وفولدر النسخ **فاضي**. والسبب سطر واحد: [[Register-ObjectEvent ... -Action { $script:pending = $true }]]. البلوك ده بيشتغل فعلًا، بس في scope لوحده (dynamic module)، فالـ [[$script:pending]] اللي بيغيّره مش هو اللي الـ loop بيقراه.
+
+الحل: تسجّل الحدث من غير [[-Action]] باسم ([[-SourceIdentifier]])، والـ loop نفسه يستنى الأحداث بـ [[Wait-Event]]. وفي نفس الدرس المشكلة التانية اللي ظهرت بعد التصليح: النسخ بقت كتير وكبيرة، فـ retention بيسيب آخر ٥ بالاسم.`,
+          pre: ["ps/FileSystemWatcher", "ps/Start-Job"],
+          example: R`# Windows (PowerShell):
+$w = New-Object System.IO.FileSystemWatcher "$PWD\app"
+$w.EnableRaisingEvents = $true
+Register-ObjectEvent $w Changed -SourceIdentifier bk.Changed | Out-Null
+Set-Content .\app\config.json '{"theme":"light"}'
+$ev = Wait-Event -SourceIdentifier bk.Changed -Timeout 2
+$ev.SourceEventArgs.Name
+Remove-Event -SourceIdentifier bk.Changed
+Get-ChildItem .\backups -Directory -Filter 'auto_backup_*' | Sort-Object Name -Descending | Select-Object -Skip 5 | Remove-Item -Recurse -Force -WhatIf
+Unregister-Event bk.Changed`,
+          lines: [
+            R`watcher على فولدر [[app]] اللي جنبك (الفولدر لازم يكون موجود). [[$PWD]] عشان الـ watcher محتاج مسار كامل.`,
+            R`من غير السطر ده الـ watcher مبيطلّعش أحداث خالص.`,
+            R`سجّل الحدث [[Changed]] باسم [[bk.Changed]] ومن غير [[-Action]]: الأحداث بتتحط في طابور الجلسة، وانت اللي بتسحبها. [[Out-Null]] عشان الأمر بيرجّع object مش محتاجه.`,
+            R`غيّر ملف عشان يطلع حدث.`,
+            R`استنى لحد ثانيتين أول حدث بالاسم ده. لو مفيش، بيرجّع [[$null]] بعد الـ timeout، والـ loop يكمّل.`,
+            R`الملف اللي اتغيّر: [[SourceEventArgs]] هو الـ [[FileSystemEventArgs]] بتاع .NET، و [[Name]] المسار النسبي جوه الفولدر. طبع [[config.json]].`,
+            R`شيل الأحداث دي من الطابور، وإلا [[Wait-Event]] الجاي هيرجّع نفس الحدث تاني على طول.`,
+            R`الـ retention: النسخ التلقائية بس ([[auto_backup_*]])، مترتبة بالاسم من الأحدث للأقدم (الاسم فيه التاريخ والوقت)، وسيب أول ٥ وامسح الباقي. [[-WhatIf]] بيوريك هيمسح إيه من غير ما يمسح.`,
+            R`في الآخر الغي الاشتراك، وإلا الـ watcher يفضل شغّال لحد ما الجلسة تتقفل.`,
+          ],
+          try: R`في فولدر تجربة: اعمل [[app]] فيه [[config.json]] و [[data.json]]، وشغّل [[mini.ps1]] من الشرح بـ [[pwsh]] و [[powershell]] وشوف السطرين. وبعدين شغّل [[watch-backup.ps1]] بـ [[-Seconds 9]]، وعدّل [[config.json]] و [[data.json]]، واتأكد إن [[data.json]] مطلّعش سطر وإن فيه نسخة واحدة بس.`,
+          teach: R`## العَرَض
+
+سكربت [[watch-backup.ps1]] بيشتغل مع ويندوز، ووظيفته يعمل نسخة من فولدر تطبيق (HTML و JS و إعدادات) كل ما ملف يتغيّر. الشاشة بتقول:
+
+~~~text
+Backup watcher active on C:\lab\watch\app
+~~~
+
+والتطبيق بيتعدّل كل يوم، وفولدر [[backups]] فاضي. والجزء المهم من السكربت القديم:
+
+~~~powershell watch-broken.ps1 (الجزء المهم)
+$script:pending = $false
+$w = New-Object System.IO.FileSystemWatcher $App
+$w.IncludeSubdirectories = $true
+$w.EnableRaisingEvents = $true
+$null = Register-ObjectEvent $w Changed -Action { $script:pending = $true }
+"Backup watcher active on $App"
+while ($true) {
+    Start-Sleep -Milliseconds 500
+    if ($script:pending) {
+        "[Change Detected]"
+        $script:pending = $false
+        Copy-Item $App (Join-Path $Out ("auto_backup_" + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))) -Recurse
+    }
+}
+~~~
+
+شكله سليم: الحدث يعلّم [[pending]]، والـ loop يشوفها ويعمل نسخة.
+
+---
+
+## ١. ترتيب الفحص
+
+١. **نعيدها في معمل** (فولدر تجربة، مش التطبيق الحقيقي): نشغّل السكربت في عملية لوحدها وناتجه في ملف، ونعدّل ملف، ونستنى:
+
+~~~powershell run-lab.ps1 (مختصر)
+$p = Start-Process pwsh -ArgumentList '-NoProfile','-File','watch-broken.ps1','-Out',$outDir,'-Seconds','9' -PassThru -NoNewWindow -RedirectStandardOutput $log
+Start-Sleep 2
+Set-Content .\app\config.json '{"theme":"light"}'
+$p.WaitForExit()
+Get-Content $log
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Backup watcher active on C:\lab\watch\app
+stopped
+backups:
+~~~
+
+ولا نسخة، ولا حتى سطر [[[Change Detected]]]. يعني الـ loop عمره ما شاف [[pending]] بـ [[True]].
+
+٢. **المشكلة قديمة ولا من عندنا؟** شغّلنا النسخة الأصلية زي ما هي قبل أي تعديل: نفس النتيجة. يعني مش حاجة غيّرناها.
+
+٣. **تجربة مصغّرة تفصل السؤالين:** الحدث بيوصل أصلًا؟ ولو وصل، الـ loop بيشوف اللي اتغيّر؟ البلوك يعمل حاجتين: يغيّر المتغير، ويكتب ملف (الملف دليل من بره إنه اشتغل):
+
+~~~powershell mini.ps1
+$dir = Join-Path $PSScriptRoot 'src'
+New-Item -ItemType Directory $dir -Force | Out-Null
+$script:flag = $false
+$w = New-Object System.IO.FileSystemWatcher $dir, '*.json'
+$w.EnableRaisingEvents = $true
+$null = Register-ObjectEvent $w Changed -Action {
+    $script:flag = $true
+    Set-Content (Join-Path $Event.MessageData 'action-ran.txt') 'yes'
+} -MessageData $PSScriptRoot
+Remove-Item (Join-Path $PSScriptRoot 'action-ran.txt') -ErrorAction SilentlyContinue
+Set-Content (Join-Path $dir 'notes.json') "{$__bt"n$__bt": $(Get-Random)}"
+Start-Sleep -Milliseconds 1500
+"main loop sees flag = $script:flag"
+"action ran = $(Test-Path (Join-Path $PSScriptRoot 'action-ran.txt'))"
+Get-EventSubscriber | Unregister-Event
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+main loop sees flag = False
+action ran = True
+~~~
+
+البلوك **اشتغل** (الملف اتكتب)، والمتغير اللي الـ loop بيقراه **متغيّرش**. ([[-MessageData]] بيبعت قيمة للبلوك تتقري جواه بـ [[$Event.MessageData]]، لأن [[$PSScriptRoot]] جوه البلوك مش هو بتاع السكربت.)
+
+---
+
+## ٢. السبب: البلوك في module لوحده
+
+~~~powershell mini-scope.ps1 (الجزء المهم)
+$job = Register-ObjectEvent $w Changed -Action { "action module: $($ExecutionContext.SessionState.Module.Name)" }
+"script module: [$($ExecutionContext.SessionState.Module)]"
+"job type: $($job.GetType().Name)"
+~~~
+
+~~~text الناتج (7.7، والرقم بيتغيّر كل مرة)
+script module: []
+job type: PSEventJob
+action module: __DynamicModule_37439cba-ea83-451e-8e71-2dd7102256b9
+~~~
+
+- [[Register-ObjectEvent -Action]] بيرجّع **job** ([[PSEventJob]])، والبلوك بيشتغل جوه **dynamic module** جديد. وكل module ليه [[script:]] scope بتاعه.
+- فـ [[$script:pending = $true]] جوه البلوك عملت متغير جديد في scope الـ module ده، والـ [[$script:pending]] بتاع السكربت فضل [[False]] للأبد.
+- ومفيش أي خطأ: تعيين متغير في scope تاني حاجة مسموحة. ودي ليه المشكلة عاشت شهور.
+
+(اللي البلوك بيكتبه بـ [[Write-Output]] بيروح للـ job مش للشاشة، وبيتقري بـ [[Receive-Job $job]]. عشان كده سطر [[action module]] جه من [[Receive-Job]].)
+
+---
+
+## ٣. الحل: من غير [[-Action]]، والـ loop يسحب الأحداث
+
+~~~powershell watch-backup.ps1
+param([string]$App = "$PSScriptRoot\app", [string]$Out = "$PSScriptRoot\backups",
+      [int]$Seconds = 0, [int]$Keep = 5, [double]$Quiet = 2, [string]$DataFile = 'data.json')
+$w = New-Object System.IO.FileSystemWatcher $App
+$w.IncludeSubdirectories = $true
+$w.EnableRaisingEvents = $true
+foreach ($e in 'Changed', 'Created', 'Renamed', 'Deleted') {
+    Register-ObjectEvent $w $e -SourceIdentifier "bk.$e" | Out-Null
+}
+"Backup watcher active on $App"
+$last = $null
+$end = if ($Seconds) { (Get-Date).AddSeconds($Seconds) } else { [datetime]::MaxValue }
+try {
+    while ((Get-Date) -lt $end) {
+        $ev = Wait-Event -Timeout 1
+        if ($ev) {
+            $name = $ev.SourceEventArgs.Name
+            Remove-Event -EventIdentifier $ev.EventIdentifier
+            if ((Split-Path $name -Leaf) -ne $DataFile) {
+                "[Change Detected] $name"
+                $last = Get-Date
+            }
+            continue
+        }
+        if ($last -and ((Get-Date) - $last).TotalSeconds -ge $Quiet) {
+            $dest = Join-Path $Out ("auto_backup_" + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+            Copy-Item $App $dest -Recurse
+            "[Backup] $dest"
+            $last = $null
+            Get-ChildItem $Out -Directory -Filter 'auto_backup_*' |
+                Sort-Object Name -Descending |
+                Select-Object -Skip $Keep |
+                ForEach-Object { Remove-Item $_.FullName -Recurse -Force; "[Pruned] $($_.Name)" }
+        }
+    }
+} finally {
+    Get-EventSubscriber | Where-Object SourceIdentifier -like 'bk.*' | Unregister-Event
+    "stopped"
+}
+~~~
+
+| الحتة | بتعمل إيه |
+|---|---|
+| [[-SourceIdentifier "bk.$e"]] من غير [[-Action]] | الأحداث بتتحط في طابور **الجلسة نفسها**، مفيش module تاني ولا scope تاني |
+| [[Wait-Event -Timeout 1]] | بيستنى أي حدث لحد ثانية. مفيش حدث = [[$null]]، فالـ loop يكمّل ويشوف وقت النسخة جه ولا لأ |
+| [[Remove-Event -EventIdentifier]] | بيشيل الحدث ده بس من الطابور. من غيره نفس الحدث بيرجع كل لفّة |
+| [[$last]] و [[$Quiet]] | **debounce**: الحفظ الواحد بيطلّع أكتر من حدث (شوف الناتج تحت: [[config.json]] مرتين)، فالنسخة بتتعمل بعد ما الفولدر يهدى ثانيتين، مش مع كل حدث |
+| [[-ne $DataFile]] | ملف الداتا اللي التطبيق بيكتبه مع كل ضغطة **ميشغّلش** نسخة (بس بيتنسخ مع أي نسخة بسبب ملف تاني) |
+| [[try { } finally { }]] | Ctrl+C أو خطأ: الاشتراكات بتتلغي، والـ watcher ميفضلش معلّق |
+
+~~~text الناتج (7.7 و 5.1: نفس المعمل، config.json و index.html و data.json اتعدّلوا)
+Backup watcher active on C:\lab\watch\app
+[Change Detected] config.json
+[Change Detected] config.json
+[Change Detected] index.html
+[Change Detected] index.html
+[Backup] C:\lab\watch\f7\auto_backup_2026-12-22_20-57-21
+stopped
+backups: auto_backup_2026-12-22_20-57-21
+~~~
+
+٤ أحداث ونسخة **واحدة**، و [[data.json]] مطلّعش سطر. والطريقة دي هي اللي في درس «FileSystemWatcher»، بس هنا عرفنا ليه الطريقة التانية مبتشتغلش.
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[$global:pending]] جوه البلوك | بيشتغل (اتجرّب: [[main loop sees global flag = True]])، بس المتغير بيفضل في الجلسة بعد السكربت، ولو كتبت الاسم غلط في مكان ([[$global:pendng]]) مفيش أي خطأ وترجع لنفس المشكلة |
+| تحط النسخ نفسها جوه [[-Action]] | البلوك في scope تاني ومش شايف [[$App]] و [[$Out]] من غير [[-MessageData]]، وأخطاؤه بتروح للـ job ومحدش بيشوفها |
+| [[Start-Sleep]] بس وتقارن [[LastWriteTime]] كل شوية | بيشتغل، بس بتلف على كل الملفات كل نص ثانية، وبيفوّت ملف اتمسح |
+
+---
+
+## ٤. المشكلة التانية: الفولدر وصل مئات الميجا
+
+بعد ما المراقبة اشتغلت، ظهرت المشكلة اللي كانت مستخبية: كل نسخة كاملة (عدة ميجا)، وملف الداتا كان بيشغّل نسخة مع كل تعديل في التطبيق. الحل جزئين: [[-ne $DataFile]] (فوق)، و **retention** بعد كل نسخة:
+
+~~~powershell
+Get-ChildItem $Out -Directory -Filter 'auto_backup_*' |
+    Sort-Object Name -Descending |
+    Select-Object -Skip $Keep |
+    ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
+~~~
+
+- [[-Filter 'auto_backup_*']]: النسخ التلقائية **بس**. نسخة عملتها بإيدك قبل حاجة مهمة ([[before_release]]) مبتتلمسش.
+- [[Sort-Object Name -Descending]]: بالاسم مش بالتاريخ. الاسم فيه [[yyyy-MM-dd_HH-mm-ss]]، والشكل ده بيترتب كنص زي ما بيترتب كوقت (السنة الأول، والأرقام بأصفار على الشمال). أما [[LastWriteTime]] فبيتغيّر لو الفولدرات اتنقلت أو اتنسخت: في المعمل الـ ٧ فولدرات اتعملوا في نفس الدقيقة، فالترتيب بالتاريخ كان هيبقى عشوائي.
+- [[Select-Object -Skip $Keep]]: عدّي أول ٥ (الأحدث)، والباقي هو اللي يتمسح.
+
+~~~text المعمل (7.7 و 5.1): ٦ نسخ قديمة + before_release + تعديل واحد
+before: auto_backup_2026-01-03_10-00-00, ... auto_backup_2026-01-08_10-00-00, before_release
+same LastWriteTime minute: 1
+[Backup] <out>\auto_backup_2026-12-22_20-57-54
+[Pruned] auto_backup_2026-01-04_10-00-00
+[Pruned] auto_backup_2026-01-03_10-00-00
+after: auto_backup_2026-01-05_10-00-00, auto_backup_2026-01-06_10-00-00, auto_backup_2026-01-07_10-00-00, auto_backup_2026-01-08_10-00-00, auto_backup_2026-12-22_20-57-54, before_release
+~~~
+
+٥ تلقائية (الأحدث) و [[before_release]] زي ما هي.
+
+---
+
+## ٥. إزاي تتأكد إنه اتصلح
+
+- نفس المعمل اللي فشل: سطور [[[Change Detected]]] بتظهر، ونسخة واحدة بعد الـ debounce.
+- تعديل [[data.json]] لوحده: مفيش سطر ومفيش نسخة.
+- ٦ نسخ وهمية: يفضل ٥ والنسخة اليدوية موجودة.
+- في 7.7 و 5.1 نفس الناتج.
+
+## ٦. إزاي تمنعها تتكرر
+
+- أي سكربت بيقول «شغّال» يطبع **دليل** على كل حاجة عملها ([[[Change Detected]]] و [[[Backup]]])، مش رسالة في الأول بس. السكربت القديم كان بيطبع [[active]] بس، فمحدش لاحظ.
+- اختبر السكربت بالمعمل ده بعد أي تعديل (المعمل نفسه ممكن يبقى اختبار Pester).
+- متستخدمش [[-Action]] لحاجة الـ loop محتاج يعرفها. [[-Action]] تمام لحاجة مستقلة (يكتب سطر في لوج لوحده).
+
+---
+
+## الخلاصة
+
+| السؤال | الجواب |
+|---|---|
+| ليه [[$script:x]] جوه [[-Action]] متغيّرش؟ | البلوك في dynamic module ليه [[script:]] لوحده |
+| الطريقة الصح | [[Register-ObjectEvent -SourceIdentifier]] و [[Wait-Event]] و [[Remove-Event]] في الـ loop |
+| حدثين لنفس الحفظ | debounce: استنى الفولدر يهدى |
+| النسخ كترت | استثني ملف الداتا من الـ trigger، و retention بالاسم ([[Sort-Object Name]] و [[-Skip]]) |
+| النسخ اليدوية | فلتر بالبادئة ([[auto_backup_*]]) فمتتلمسش |`,
+          deep: {
+            why: R`سكربتات المراقبة بتشتغل في الخلفية ومحدش بيبص عليها. لو فشلت في صمت، هتعرف يوم ما تحتاج النسخة. والفخ ده بالذات مفيهوش ولا خطأ، والكود شكله منطقي، فلازم تعرفه مسبقًا.`,
+            how: R`[[Register-ObjectEvent]] بيسجّل handler على event في object من .NET. من غير [[-Action]]، كل مرة الحدث يحصل PowerShell بيحط [[PSEventArgs]] في طابور الجلسة ([[Get-Event]] بيعرضه)، و [[Wait-Event]] بيستنى أول واحد. مع [[-Action]]، PowerShell بيعمل [[PSEventJob]] وبيشغّل البلوك جواه في dynamic module، عشان البلوك ميلخبطش متغيرات اللي شغّال وقت ما الحدث وصل. والمتغيرات الأوتوماتيك جواه: [[$Event]] و [[$EventArgs]] و [[$Sender]] و [[$Event.MessageData]].`,
+            when: R`أي سكربت بيستنى أحداث: ملفات بتتغيّر، أو عملية بتخلص ([[Exited]] على [[Process]])، أو timer ([[System.Timers.Timer]] و [[Elapsed]]). ولما سكربت «شغّال ومبيعملش حاجة» من غير خطأ.`,
+            mistakes: R`[[$script:]] أو متغير عادي جوه [[-Action]] وتفتكر الـ loop هيشوفه. ونسيان [[Remove-Event]] فالحدث يرجع كل لفّة. ونسخة مع كل حدث من غير debounce. وترتيب النسخ بـ [[LastWriteTime]] بعد ما اتنقلت. و retention بيمسح كل الفولدرات مش التلقائية بس. ونسيان [[Unregister-Event]] فالاشتراك يفضل في الجلسة.`,
+          },
+          sol: R`في 7.7 و 5.1: [[mini.ps1]] طبع [[main loop sees flag = False]] و [[action ran = True]]. والسكربت القديم في المعمل: [[Backup watcher active ...]] و [[stopped]] وفولدر النسخ فاضي. والجديد: [[[Change Detected] config.json]] مرتين و [[[Change Detected] index.html]] مرتين ونسخة واحدة [[auto_backup_...]]، ومفيش سطر لـ [[data.json]]. والـ retention على ٦ نسخ وهمية: اتمسحت أقدم اتنين ([[[Pruned] auto_backup_2026-01-04_10-00-00]] و [[...01-03...]])، وفضل ٥ و [[before_release]].
+
+اتجرّب على ويندوز 11 في PowerShell 7.7 و Windows PowerShell 5.1، في فولدر تجربة.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: ليه [[$script:pending = $true]] جوه [[-Action]] مبيوصلش للـ loop؟ واكتب ٣ أوامر الطريقة الصح بتستخدمها بدلها.`, done: R`كتبت إن البلوك بيشتغل في dynamic module ليه [[script:]] لوحده، والأوامر [[Register-ObjectEvent -SourceIdentifier]] و [[Wait-Event]] و [[Remove-Event]].`, sol: R`البلوك بتاع [[-Action]] بيتحط في **job** من نوع [[PSEventJob]] وبيشتغل جوه **dynamic module** جديد. كل module ليه scope اسمه [[script:]] خاص بيه، فالتعيين عمل متغير جديد هناك، والـ loop بيقرا متغير السكربت اللي فضل [[False]]. ومفيش خطأ لأن التعيين نفسه سليم.
+
+~~~powershell
+Register-ObjectEvent $w Changed -SourceIdentifier bk.Changed | Out-Null   # من غير -Action
+$ev = Wait-Event -Timeout 1                                              # الـ loop يستنى
+Remove-Event -EventIdentifier $ev.EventIdentifier                        # يشيل اللي اتقرا
+~~~
+
+الغلطة الشائعة: تصلّحها بـ [[$global:]]. بتشتغل، بس بتسيب متغير في الجلسة، وغلطة في الاسم بترجّع نفس المشكلة في صمت.` },
+            { lvl: 'تطبيق', t: R`اكتب اختبار: سكربت [[test-watcher.ps1]] بيعمل فولدر مؤقت فيه [[app\config.json]] و [[app\data.json]]، ويشغّل [[watch-backup.ps1]] بـ [[-Seconds 8]] في عملية لوحدها، ويعدّل الملفين، ويطبع [[PASS]] لو فيه نسخة واحدة بالظبط و [[FAIL]] غير كده. وبعدين جرّبه على [[watch-broken.ps1]].`, done: R`على النسخة الصح بيطبع [[PASS backups=1]]، وعلى القديمة [[FAIL backups=0]]، وكود الخروج 0 و 1، في 7 و 5.1.`, sol: R`~~~powershell test-watcher.ps1
+param([string]$Script = 'watch-backup.ps1', [string]$Shell = 'pwsh')
+$root = Join-Path ([IO.Path]::GetTempPath()) ("wtest_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory "$root\app", "$root\backups" -Force | Out-Null
+Set-Content "$root\app\config.json" '{"theme":"dark"}'
+Set-Content "$root\app\data.json" '{"notes":[]}'
+$argv = '-NoProfile', '-File', (Join-Path $PSScriptRoot $Script), '-App', "$root\app", '-Out', "$root\backups", '-Seconds', '8'
+$p = Start-Process $Shell -ArgumentList $argv -PassThru -NoNewWindow -RedirectStandardOutput "$root\out.log"
+Start-Sleep 2
+Set-Content "$root\app\config.json" '{"theme":"light"}'
+Set-Content "$root\app\data.json" '{"notes":[1]}'
+$p.WaitForExit()
+$n = @(Get-ChildItem "$root\backups" -Directory).Count
+if ($n -eq 1) { "PASS backups=$n"; $code = 0 } else { "FAIL backups=$n"; $code = 1 }
+Remove-Item $root -Recurse -Force
+exit $code
+~~~
+
+~~~text الناتج
+PS> pwsh -NoProfile -File .\test-watcher.ps1
+PASS backups=1
+PS> pwsh -NoProfile -File .\test-watcher.ps1 -Script watch-broken.ps1
+FAIL backups=0
+PS> powershell -NoProfile -File .\test-watcher.ps1 -Shell powershell
+PASS backups=1
+~~~
+
+**ليه كده:** الفولدر المؤقت باسم عشوائي، فالاختبار ميلمسش أي حاجة حقيقية، وبيتمسح في الآخر. الـ watcher في عملية لوحدها عشان الاختبار يعدّل الملفات وهو شغّال، و [[WaitForExit()]] بيستنى الـ [[-Seconds]] يخلصوا. وبنعدّل [[data.json]] كمان عشان نتأكد إنه مبيعملش نسخة زيادة. (السكربت القديم لازم ياخد [[-App]] زي الجديد عشان الاختبار يشتغل عليه.)
+
+الغلطة الشائعة: الاختبار يعدّل الملف قبل ما الـ watcher يبدأ (من غير [[Start-Sleep 2]])، فيفشل على النسخة الصح كمان.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: فولدر نسخ فيه أسامي مختلطة: [[auto_backup_2026-02-01_09-00-00]] و [[auto_backup_2026-01-15_18-30-00]] و [[auto_backup_2026-02-01_08-59-59]] و [[auto_backup_2025-12-31_23-59-59]] و [[before_migration]] و [[auto_backup_notes]] (حد سمّاه بإيده). اكتب الـ retention اللي بيسيب آخر ٢ تلقائيين بس، ومبيلمسش الاسم اللي مش على الشكل.`, done: R`بيفضل [[auto_backup_2026-02-01_09-00-00]] و [[auto_backup_2026-02-01_08-59-59]] و [[before_migration]] و [[auto_backup_notes]]، والاتنين التانيين اتمسحوا، و [[-WhatIf]] الأول بيوريك ده قبل المسح.`, sol: R`~~~powershell
+$Out = '.\bk'
+'auto_backup_2026-02-01_09-00-00','auto_backup_2026-01-15_18-30-00','auto_backup_2026-02-01_08-59-59','auto_backup_2025-12-31_23-59-59','before_migration','auto_backup_notes' |
+    ForEach-Object { New-Item -ItemType Directory (Join-Path $Out $_) -Force | Out-Null }
+Get-ChildItem $Out -Directory -Filter 'auto_backup_*' |
+    Where-Object Name -match '^auto_backup_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$' |
+    Sort-Object Name -Descending |
+    Select-Object -Skip 2 |
+    Remove-Item -Recurse -Force
+(Get-ChildItem $Out -Directory).Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+auto_backup_2026-02-01_08-59-59
+auto_backup_2026-02-01_09-00-00
+auto_backup_notes
+before_migration
+~~~
+
+**ليه:** [[-Filter]] لوحده كان هيدخّل [[auto_backup_notes]]، وكان هيترتب كنص **قبل** كل التواريخ في الترتيب العكسي (حرف [[n]] أكبر من الأرقام)، فكان هيتحسب من «الأحدث» ويمسح نسخة حقيقية بداله. الـ [[-match]] بيسيب الأسامي اللي على الشكل بالظبط بس. والترتيب كنص صح لأن كل خانة طولها ثابت: [[2026-02-01_08-59-59]] قبل [[2026-02-01_09-00-00]].
+
+الغلطة الشائعة: تشغّل المسح من غير [[-WhatIf]] الأول على فولدر حقيقي.` },
+            { lvl: 'تحدي', t: R`زوّد على [[watch-backup.ps1]] حد أقصى بالحجم: بعد الـ retention بالعدد، لو مجموع حجم النسخ التلقائية أكبر من [[-MaxMB]]، امسح الأقدم واحدة واحدة لحد ما ينزل تحته، بس سيب أحدث نسخة دايمًا حتى لو هي لوحدها أكبر.`, done: R`مع ٤ نسخ كل واحدة ١ ميجا و [[-MaxMB 2.5]]: بيفضل أحدث ٢، ومع [[-MaxMB 0.1]]: بتفضل الأحدث بس، والنسخ اليدوية مش محسوبة ومش بتتمسح.`, sol: R`~~~powershell prune-size.ps1
+param([string]$Out = '.\bk2', [double]$MaxMB = 2.5)
+function Get-DirMB($d) { (Get-ChildItem $d -Recurse -File | Measure-Object Length -Sum).Sum / 1MB }
+$auto = @(Get-ChildItem $Out -Directory -Filter 'auto_backup_*' | Sort-Object Name -Descending |
+          ForEach-Object { [pscustomobject]@{ Dir = $_; MB = (Get-DirMB $_.FullName) } })
+$total = ($auto | Measure-Object MB -Sum).Sum
+for ($i = $auto.Count - 1; $i -ge 1 -and $total -gt $MaxMB; $i--) {
+    Remove-Item $auto[$i].Dir.FullName -Recurse -Force
+    $total -= $auto[$i].MB
+    "[Pruned] $($auto[$i].Dir.Name) -> {0:N1} MB left" -f $total
+}
+~~~
+
+~~~text الناتج (٤ نسخ × ١ ميجا، 7.7)
+PS> .\prune-size.ps1 -MaxMB 2.5
+[Pruned] auto_backup_2026-01-01_10-00-00 -> 3.0 MB left
+[Pruned] auto_backup_2026-01-02_10-00-00 -> 2.0 MB left
+PS> .\prune-size.ps1 -MaxMB 0.1
+[Pruned] auto_backup_2026-01-03_10-00-00 -> 1.0 MB left
+~~~
+
+**ليه:** النسخ مترتبة من الأحدث، فاللفّة بتبدأ من آخر عنصر (الأقدم) وبتقف عند [[$i -ge 1]]، يعني العنصر [[0]] (الأحدث) عمره ما بيتمسح. والحجم بيتحسب مرة واحدة ويتطرح، مش بيتقاس تاني بعد كل مسح. والنسخ اليدوية برا [[-Filter]] أصلًا.
+
+الغلطة الشائعة: [[$i -ge 0]]، فمع حد صغير بتمسح كل النسخ ومفيش ولا واحدة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Register-ObjectEvent", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/register-objectevent" },
+            { t: "Microsoft Learn: about_Automatic_Variables ($Event)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_automatic_variables" },
+            { t: "Microsoft Learn: Wait-Event", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/wait-event" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`New-Item -ItemType Directory src -Force | Out-Null
+$script:flag = $false
+$w = New-Object System.IO.FileSystemWatcher "$PWD\src"
+$w.EnableRaisingEvents = $true
+$null = Register-ObjectEvent $w Changed -Action { $script:flag = $true }
+Set-Content src\a.json '{}'; Start-Sleep 2; Set-Content src\a.json '{"x":1}'; Start-Sleep 2
+"flag=$script:flag"
+Get-EventSubscriber | Unregister-Event
+Register-ObjectEvent $w Changed -SourceIdentifier t.c | Out-Null
+Set-Content src\a.json '{"x":2}'
+$ev = Wait-Event -SourceIdentifier t.c -Timeout 5
+"got=$($ev.SourceEventArgs.Name)"`, expect: [R`flag=False`, R`got=a.json`] },
+          ],
+        },
+        {
+          cmd: "Test summary not detected",
+          title: "«Test summary not detected» والاختبارات سليمة: برنامج مش موجود وخطأ null في سطر بعيد",
+          learn: R`تقرا رسالة [[null-valued expression]] وترجع للسطر اللي فشل قبلها بجد، وتلاقي البرنامج بـ [[Test-Path]] على لستة مسارات، وتخلّي الفشل يقول السبب، وتطلّع ناتج Chrome أو Edge الـ headless بـ redirect لأن [[&]] مرجّعش حاجة.`,
+          out: R`السكربت القديم: [[Exception calling "Start"]] وبعده [[You cannot call a method on a null-valued expression.]] وبعده [[Test summary not detected]]. والجديد: [[Browser: msedge.exe]] و [[Tests: 3 / 3 passed.]]، ولو مفيش متصفح: لستة المسارات اللي اتجربت و [[exit 1]].`,
+          desc: R`سكربت [[run_tests.ps1]] بيفتح صفحة اختبارات في متصفح headless ويقرا سطر [[TEST_SUMMARY]] من الـ console. على جهاز جديد قال [[Test summary not detected]] والاختبارات نفسها سليمة. السبب: مسار المتصفح مكتوب ثابت والمتصفح ده مش متسطّب، فـ [[Process.Start]] رمى خطأ، والسكربت **كمّل**، و [[$proc]] فضل فاضي، والخطأ اللي باين هو [[null-valued expression]] في سطر بعدها، وآخر سطر بيلوم الاختبارات.
+
+الحل: لستة مسارات مرشّحة وأول واحد موجود ([[Test-Path]])، ولو مفيش: رسالة فيها المسارات اللي اتجربت و [[exit 1]]. و [[$ErrorActionPreference = 'Stop']] عشان أي خطأ يوقف السكربت في مكانه.`,
+          pre: ["ps/Test-Path", "ps/try / catch", "ps/Start-Process"],
+          example: R`# Windows (PowerShell):
+$candidates = "$env:ProgramFiles\Lab\LabBrowser\Application\labbrowser.exe", "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+$candidates | ForEach-Object { '{0,-6} {1}' -f (Test-Path $_), $_ }
+$browser = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+Start-Process $browser -ArgumentList '--headless=new', "--user-data-dir=$__bt"$PWD\prof$__bt"", '--enable-logging=stderr', '--v=0', '--dump-dom', "$__bt"$PWD\tests.html$__bt"" -Wait -NoNewWindow -RedirectStandardError err.txt -RedirectStandardOutput dom.txt
+Select-String -Path err.txt -Pattern 'TEST_SUMMARY: (.+?)"' | ForEach-Object { $_.Matches[0].Groups[1].Value }`,
+          lines: [
+            R`لستة المسارات المحتملة بالترتيب اللي تفضّله. [[$env:ProgramFiles]] بدل [[C:\Program Files]] عشان ويندوز ممكن يكون على درايف تاني. و [[$__{env:ProgramFiles(x86)}]] بين أقواس معقوفة لأن الاسم فيه [[(]] و [[)]]، ومن غيرها PowerShell بيقرا [[$env:ProgramFiles]] وبعدها [[(x86)]] كلام.`,
+            R`اطبع كل مسار وجنبه موجود ولا لأ. ده الفحص اللي كان هيوفّر ساعة: أول سطر [[False]] هو المسار اللي السكربت القديم كان مكتوب فيه.`,
+            R`أول مسار موجود. [[Where-Object]] بيسيب الموجودين بس، و [[Select-Object -First 1]] أولهم. لو مفيش ولا واحد [[$browser]] بيبقى [[$null]]، وده اللي السكربت الكامل بيفحصه.`,
+            R`شغّل المتصفح headless واستنى يخلص ([[-Wait]])، والـ stderr في ملف والـ stdout (الـ DOM بعد الـ scripts) في ملف. [[--user-data-dir]] فولدر بروفايل للتجربة بس، عشان ميلمسش بروفايل المتصفح بتاعك. و [[--enable-logging=stderr --v=0]] بيخلي [[console.log]] بتاع الصفحة يطلع في الـ stderr.`,
+            R`دوّر في الـ stderr على [[TEST_SUMMARY:]] وخد اللي بعدها لحد علامة التنصيص (السطر شكله [[...CONSOLE:6] "TEST_SUMMARY: 3 / 3 passed.", source: ...]]). طبع [[3 / 3 passed.]].`,
+          ],
+          try: R`اعمل [[tests.html]] من الشرح، وشغّل [[run_tests_old.ps1]] (المسار الغلط) في 7 و 5.1 واقرا أول خطأ مش آخر واحد. وبعدين المثال. وبعدين غيّر لستة المسارات لمسارات مش موجودة كلها واتأكد إن الرسالة بتقول جرّبت إيه.`,
+          teach: R`## العَرَض
+
+مشروع ويب فيه صفحة اختبارات: [[tests.html]] بتشغّل الاختبارات وتكتب في الـ console سطر زي [[TEST_SUMMARY: 3 / 3 passed.]]. وسكربت [[run_tests.ps1]] بيفتحها في متصفح headless ويقرا السطر ده. على جهاز زميل جديد:
+
+~~~text
+Test summary not detected
+~~~
+
+والاختبارات نفسها سليمة (في المتصفح العادي كلها خضرا). يعني المشكلة في السكربت أو في الجهاز، مش في الكود.
+
+~~~html tests.html
+<!doctype html><meta charset="utf-8"><title>lab tests</title>
+<script>
+const tests = [ ['add', 1 + 1 === 2], ['upper', 'ab'.toUpperCase() === 'AB'], ['slice', [1,2,3].slice(1).length === 2] ];
+const passed = tests.filter(t => t[1]).length;
+document.title = 'done';
+console.log($__btTEST_SUMMARY: $__{passed} / $__{tests.length} passed.$__bt);
+</script>
+~~~
+
+~~~powershell run_tests_old.ps1
+$browser = 'C:\Program Files (x86)\Lab\LabBrowser\Application\labbrowser.exe'
+$page = Join-Path $PSScriptRoot 'tests.html'
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $browser
+$psi.Arguments = "--headless=new --enable-logging=stderr --v=0 --dump-dom $__bt"$page$__bt""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardError = $true
+$proc = [Diagnostics.Process]::Start($psi)
+$summary = $null
+while (($line = $proc.StandardError.ReadLine()) -ne $null) {
+    if ($line -match 'TEST_SUMMARY: (.+)') { $summary = $Matches[1] }
+}
+if (-not $summary) { Write-Host 'Test summary not detected'; exit 1 }
+"Tests: $summary"
+~~~
+
+---
+
+## ١. اقرا الأخطاء من **فوق**
+
+السكربت كاملًا طلّع ٣ حاجات، والزميل شاف الأخيرة بس:
+
+~~~text الناتج (PowerShell 7.7، المسارات اتقصّرت)
+MethodInvocationException: ...\run_tests_old.ps1:8
+Line |
+   8 |  $proc = [Diagnostics.Process]::Start($psi)
+     | Exception calling "Start" with "1" argument(s): "An error occurred trying to start process 'C:\Program Files
+     | (x86)\Lab\LabBrowser\Application\labbrowser.exe' with working directory '...\tsum'. The system cannot find the file
+     | specified."
+
+InvalidOperation: ...\run_tests_old.ps1:10
+Line |
+  10 |  while (($line = $proc.StandardError.ReadLine()) -ne $null) {
+     | You cannot call a method on a null-valued expression.
+
+Test summary not detected
+~~~
+
+~~~text الناتج (Windows PowerShell 5.1)
+Exception calling "Start" with "1" argument(s): "The system cannot find the file specified"
+    + FullyQualifiedErrorId : Win32Exception
+You cannot call a method on a null-valued expression.
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+Test summary not detected
+~~~
+
+الترتيب الحقيقي:
+
+١. السطر ٨: [[Process.Start]] **رمى خطأ** (الملف مش موجود). مش رجّع [[$null]]: رمى exception.
+٢. الخطأ ده في PowerShell **بيوقف السطر بس، مش السكربت** (statement-terminating). فالسكربت كمّل للسطر اللي بعده، و [[$proc]] متعيّنش أصلًا فهو [[$null]].
+٣. السطر ١٠: [[$proc.StandardError]] على [[$null]] = [[You cannot call a method on a null-valued expression.]] وده كمان وقف السطر بس، فالـ [[while]] اتلغت و [[$summary]] فضل فاضي.
+٤. آخر سطر لام الاختبارات.
+
+القاعدة: **أول خطأ هو السبب، والباقي نتايج**. و [[null-valued expression]] معناها دايمًا «متغير فاضي اتستخدم»، فالسؤال: مين كان المفروض يملاه، وليه ممَلاهوش؟
+
+---
+
+## ٢. البرنامج موجود؟
+
+~~~powershell
+$candidates = "$env:ProgramFiles\Lab\LabBrowser\Application\labbrowser.exe", "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+$candidates | ForEach-Object { '{0,-6} {1}' -f (Test-Path $_), $_ }
+~~~
+
+~~~text الناتج (الجهاز ده)
+False  C:\Program Files\Lab\LabBrowser\Application\labbrowser.exe
+True   C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+True   C:\Program Files\Google\Chrome\Application\chrome.exe
+~~~
+
+في الحالة الأصلية المتصفح اللي في المسار الثابت مكانش متسطّب، ومتصفح تاني موجود. و [[$__{env:ProgramFiles(x86)}]]: اسم متغير البيئة فيه أقواس، فلازم [[$__{ }]] حوالين الاسم كله.
+
+---
+
+## ٣. فخ تاني: [[&]] مرجّعش أي ناتج
+
+أول فكرة: نشغّل المتصفح بـ [[&]] ونمسك الناتج:
+
+~~~powershell
+$out = & $chrome --headless=new --user-data-dir="$prof" --enable-logging=stderr --v=0 --dump-dom "$page" 2>&1
+"lines via & : $(@($out).Count)"
+~~~
+
+~~~text الناتج (7.7، Chrome)
+lines via & : 0
+~~~
+
+صفر سطور، ولا حتى الـ DOM. [[chrome.exe]] و [[msedge.exe]] برامج واجهة (GUI)، و [[&]] رجع فورًا من غير ما يستناهم (في تمرين «قارن وقيس» تحت الوقت طلع [[0.00]] ثانية). اللي اشتغل فعلًا: إنك تشغّله وتربط الـ stderr بنفسك، إما بـ [[Start-Process -RedirectStandardError]] لملف (المثال فوق)، أو بـ [[ProcessStartInfo]] و [[RedirectStandardError]] وتقرا سطر سطر (السكربت الكامل تحت). الاتنين طلّعوا [[3 / 3 passed.]] من Chrome ومن Edge.
+
+والسطر الحقيقي في الـ stderr شكله كده (فيه رقم العملية والوقت ومستوى اللوج):
+
+~~~text
+[31396:5100:1222/210342.168:INFO:CONSOLE:6] "TEST_SUMMARY: 3 / 3 passed.", source: file:///.../tests.html (6)
+~~~
+
+فالـ regex [['TEST_SUMMARY: (.+?)"']] بياخد لحد علامة التنصيص بس، مش باقي السطر.
+
+---
+
+## ٤. السكربت بعد التصليح
+
+~~~powershell run_tests.ps1
+$ErrorActionPreference = 'Stop'
+$candidates = @(
+    "$env:ProgramFiles\Lab\LabBrowser\Application\labbrowser.exe"
+    "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+)
+$browser = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $browser) {
+    Write-Host 'No browser found. Tried:'
+    $candidates | ForEach-Object { Write-Host "  $_" }
+    exit 1
+}
+Write-Host "Browser: $(Split-Path $browser -Leaf)"
+$page = Join-Path $PSScriptRoot 'tests.html'
+$prof = Join-Path ([IO.Path]::GetTempPath()) ('tsum_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $browser
+$psi.Arguments = "--headless=new --user-data-dir=$__bt"$prof$__bt" --enable-logging=stderr --v=0 --dump-dom $__bt"$page$__bt""
+$psi.UseShellExecute = $false
+$psi.RedirectStandardError = $true
+$psi.RedirectStandardOutput = $true
+$proc = [Diagnostics.Process]::Start($psi)
+$outTask = $proc.StandardOutput.ReadToEndAsync()
+$summary = $null
+while ($null -ne ($line = $proc.StandardError.ReadLine())) {
+    if ($line -match 'TEST_SUMMARY: (.+?)"') { $summary = $Matches[1] }
+}
+$proc.WaitForExit()
+Remove-Item $prof -Recurse -Force -ErrorAction SilentlyContinue
+if (-not $summary) { Write-Host 'Test summary not detected'; exit 1 }
+"Tests: $summary"
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[$ErrorActionPreference = 'Stop']] | أي خطأ يوقف السكربت **في مكانه**. لو [[Start]] فشل لأي سبب تاني، الرسالة هتبقى عن [[Start]] مش عن [[null]] بعد سطرين (اتجرّب: [[this line never runs]] متطبعتش وكود الخروج 1) |
+| لستة [[$candidates]] | مفيش جهازين زي بعض. ومحطوطة بترتيب التفضيل |
+| [[exit 1]] ورسالة بالمسارات | اللي بيقرا يعرف فورًا إيه اللي ناقص ويسطّب إيه |
+| [[--user-data-dir]] في فولدر مؤقت | المتصفح الـ headless ميلمسش بروفايلك، ومش بيتخانق مع نافذة مفتوحة |
+| [[ReadToEndAsync()]] للـ stdout | لو قريت الـ stderr بس والـ stdout اتملى (الـ DOM ممكن يكون كبير)، البرنامج يستنى حد يقرا والسكربت يستنى الـ stderr يخلص: الاتنين واقفين (deadlock). القراية في الخلفية بتمنع ده |
+| [[$null -ne (...)]] | المقارنة بـ [[$null]] على الشمال هي الشكل اللي PSScriptAnalyzer بيطلبه |
+
+~~~text الناتج (7.7 و 5.1)
+Browser: msedge.exe
+Tests: 3 / 3 passed.
+~~~
+
+~~~text ولو مفيش ولا مسار موجود (لستة كلها مسارات وهمية)
+No browser found. Tried:
+  C:\Program Files\Lab\LabBrowser\Application\labbrowser.exe
+  C:\Program Files\Lab\Other\other.exe
+~~~
+
+وكود الخروج 1، فأي CI أو سكربت بينادي عليه يعرف إنه فشل.
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تغيّر المسار الثابت للمتصفح اللي عندك | هيقع على الجهاز اللي بعده |
+| [[try { } catch { }]] حوالين [[Start]] بس | صح، بس لازم يبقى فيه [[exit 1]] ورسالة، وإلا نفس الحكاية. و [[Stop]] بيغطي كل السطور مرة واحدة |
+| [[&]] ومسك الناتج | رجّع صفر سطور (فوق) |
+
+---
+
+## ٥. إزاي تتأكد وإزاي تمنعها
+
+- التأكيد: على الجهاز اللي فشل: [[Browser: ...]] و [[Tests: 3 / 3 passed.]]. ولستة وهمية: الرسالة و [[exit 1]].
+- المنع: أي سكربت بيشغّل برنامج خارجي يتأكد إنه موجود **قبل** ما يشغّله ([[Test-Path]] أو [[Get-Command -ErrorAction SilentlyContinue]] لو في الـ PATH)، ويقول إيه اللي ناقص. و [[$ErrorActionPreference = 'Stop']] في أول أي سكربت مش تفاعلي.
+
+---
+
+## الخلاصة
+
+| شفت | معناه |
+|---|---|
+| [[You cannot call a method on a null-valued expression.]] | متغير فاضي. دوّر **فوق** على السطر اللي كان المفروض يملاه |
+| [[Exception calling "Start"... cannot find the file]] | البرنامج مش في المسار ده |
+| السكربت كمّل بعد خطأ | أخطاء الـ methods بتوقف السطر بس. [[$ErrorActionPreference = 'Stop']] |
+| [[&]] على Chrome/Edge مرجّعش حاجة | [[Start-Process -RedirectStandardError]] أو [[ProcessStartInfo]] |`,
+          deep: {
+            why: R`رسالة الخطأ الأخيرة بتلوم الحاجة الغلط (الاختبارات)، والرسالة اللي قبلها بتلوم [[null]]. لو مقريتش من فوق هتصلّح في المكان الغلط. وده بيتكرر في أي سكربت بيشغّل برنامج خارجي على أجهزة ناس تانية.`,
+            how: R`في PowerShell فيه نوعين أخطاء: non-terminating (الأمر بيكمّل، زي [[Get-ChildItem]] على ملف مش موجود من لستة)، و statement-terminating (السطر نفسه بيتلغي والسكربت بيكمّل للسطر اللي بعده). Exception من method في .NET من النوع التاني. [[$ErrorActionPreference = 'Stop']] بيحوّل الاتنين لـ terminating، فالسكربت بيقف (أو [[catch]] بيمسكه). ولما تعمل [[RedirectStandardError]] و [[RedirectStandardOutput]] الاتنين، كل واحد ليه buffer محدود، فلازم تقراهم مع بعض (واحد في الخلفية) عشان البرنامج ميقفش مستني.`,
+            when: R`سكربت اختبارات أو build بيشغّل متصفح أو [[node]] أو [[git]] أو [[ffmpeg]] من مسار. وأي سكربت هيتشغّل على جهاز غير جهازك أو في CI. وأي مرة تشوف [[null-valued expression]].`,
+            mistakes: R`مسار ثابت لبرنامج. وتقرا آخر خطأ بس. وتفتكر إن [[Process.Start]] بيرجّع [[$null]] لما يفشل (هو بيرمي). ورسالة فشل بتقول النتيجة («summary not detected») مش السبب. ومتصفح headless من غير [[--user-data-dir]] فبيتخانق مع بروفايلك. وتقرا الـ stderr بس وانت عامل redirect للـ stdout كمان.`,
+          },
+          sol: R`[[run_tests_old.ps1]] في 7.7: [[Exception calling "Start" with "1" argument(s): "An error occurred trying to start process '...labbrowser.exe' with working directory '...'. The system cannot find the file specified."]] وبعده [[You cannot call a method on a null-valued expression.]] وبعده [[Test summary not detected]]. وفي 5.1: [["The system cannot find the file specified"]] و [[Win32Exception]] ونفس الباقي. والمثال: [[False]] للمسار الوهمي و [[True]] لـ Edge و Chrome، و [[3 / 3 passed.]]. و [[&]] على Chrome: [[lines via & : 0]]. و [[run_tests.ps1]]: [[Browser: msedge.exe]] و [[Tests: 3 / 3 passed.]] في 7.7 و 5.1، ومع Chrome بس [[Browser: chrome.exe]] ونفس النتيجة.
+
+اتجرّب على ويندوز 11 (Edge و Chrome متسطّبين) بفولدر بروفايل مؤقت، ومفيش عمليات متصفح فضلت بعد التجربة.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: رتّب الرسايل دي من السبب للنتيجة، وقول أنهي واحدة كانت لازم توقف السكربت: [[Test summary not detected]]، و [[You cannot call a method on a null-valued expression.]]، و [[Exception calling "Start" ... cannot find the file specified]].`, done: R`الترتيب: Start ثم null ثم summary، والأولى هي اللي لازم توقف، والسطر اللي يوقفها [[$ErrorActionPreference = 'Stop']].`, sol: R`١. [[Exception calling "Start" ... cannot find the file specified]]: **السبب**. المتصفح مش في المسار.
+٢. [[You cannot call a method on a null-valued expression.]]: نتيجة. [[$proc]] فاضي لأن [[Start]] فشل والسكربت كمّل.
+٣. [[Test summary not detected]]: نتيجة النتيجة. مفيش سطور اتقرت.
+
+اللي كان لازم يوقف السكربت هو الأول. والسطر اللي بيعمل كده:
+
+~~~powershell
+$ErrorActionPreference = 'Stop'
+~~~
+
+وأحسن منه إنك متوصلش لـ [[Start]] أصلًا من غير ما تتأكد إن الملف موجود ([[Test-Path]]).
+
+الغلطة الشائعة: تبدأ من آخر رسالة لأنها اللي قدامك في الشاشة.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: السكربت ده بيطبع [[ok]] حتى لما الملف مش موجود. خليه يقف على أول خطأ بكود 1 ومن غير ما يطبع [[ok]]، من غير ما تغيّر سطر [[ReadAllText]].
+
+~~~powershell readcfg.ps1
+$text = [IO.File]::ReadAllText("$PSScriptRoot\missing.json")
+$cfg = $text | ConvertFrom-Json
+"port: $($cfg.port)"
+'ok'
+~~~`, done: R`قبل التصليح بيطبع خطأين وبعدهم [[port: ]] و [[ok]] وكود 0. بعد التصليح بيطبع خطأ واحد بس وكود 1، في 7 و 5.1.`, sol: R`~~~powershell readcfg.ps1
+$ErrorActionPreference = 'Stop'
+$text = [IO.File]::ReadAllText("$PSScriptRoot\missing.json")
+$cfg = $text | ConvertFrom-Json
+"port: $($cfg.port)"
+'ok'
+~~~
+
+~~~text قبل (7.7، و pwsh -File خرج بكود 0)
+MethodInvocationException: ...\readcfg.ps1:1
+     | Exception calling "ReadAllText" with "1" argument(s): "Could not find file '...\missing.json'."
+ConvertFrom-Json: ...\readcfg.ps1:2
+     | Cannot bind argument to parameter 'InputObject' because it is null.
+port:
+ok
+~~~
+
+~~~text بعد (7.7، وكود الخروج 1)
+ParentContainsErrorRecordException: ...\readcfg.ps1:2
+     | Exception calling "ReadAllText" with "1" argument(s): "Could not find file '...\missing.json'."
+~~~
+
+**ليه:** exception من method في .NET بيوقف السطر بس. [[$text]] فضل [[$null]]، و [[ConvertFrom-Json]] رمى خطأ تاني ([[because it is null]])، وده كمان وقف السطر بس، فـ [[$cfg.port]] فاضي والسكربت خلص بـ [[ok]] وكود 0. يعني خطأين أحمر والسكربت «نجح». مع [[Stop]] أول خطأ بيوقف كل حاجة وكود الخروج 1 (وفي 5.1 كمان كود 1).
+
+الغلطة الشائعة: تحط [[-ErrorAction Stop]] على [[ConvertFrom-Json]]: الخطأ مش هناك، ده في سطر .NET قبله، و [[-ErrorAction]] مبيشتغلش على methods.` },
+            { lvl: 'تطبيق', t: R`ابني دالة [[Find-Tool]] بتاخد اسم برنامج ولستة مسارات: ترجّع أول مسار موجود، ولو مفيش تدوّر في الـ PATH بـ [[Get-Command]]، ولو مفيش ترمي خطأ فيه كل اللي اتجرب. جرّبها على [[git]] و [[node]] وبرنامج وهمي [[labtool]].`, done: R`[[Find-Tool git]] بيرجّع مسار [[git.exe]]، و [[labtool]] بيرمي خطأ فيه المسارات اللي اتجربت و [[PATH]]، في 7 و 5.1.`, sol: R`~~~powershell find-tool.ps1
+function Find-Tool {
+    param([Parameter(Mandatory)][string]$Name, [string[]]$Candidates = @())
+    $hit = $Candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($hit) { return $hit }
+    $cmd = Get-Command $Name -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    $tried = (@($Candidates) + "PATH ($Name)") -join '; '
+    throw "Find-Tool: '$Name' not found. Tried: $tried"
+}
+Find-Tool git
+Find-Tool node -Candidates "$env:ProgramFiles\Lab\node.exe"
+try { Find-Tool labtool -Candidates 'C:\Lab\labtool.exe', 'D:\Tools\labtool.exe' } catch { "ERR: $_" }
+~~~
+
+~~~text الناتج (7.7 و 5.1، من Git Bash فأول مسار من الـ PATH بتاعه)
+C:\Program Files\Git\ucrt64\bin\git.exe
+C:\Program Files\nodejs\node.exe
+ERR: Find-Tool: 'labtool' not found. Tried: C:\Lab\labtool.exe; D:\Tools\labtool.exe; PATH (labtool)
+~~~
+
+**ليه:** المسارات المحددة الأول (لو عايز نسخة بعينها)، وبعدين الـ PATH. [[-CommandType Application]] عشان ميرجّعش alias أو دالة بنفس الاسم (زي [[where]] في PowerShell). و [[throw]] برسالة فيها كل اللي اتجرب، فاللي بينادي يقرر: يوقف، أو [[catch]] ويكمّل.
+
+الغلطة الشائعة: ترجّع [[$null]] لما متلاقيش، فترجع لنفس مشكلة الدرس: null بيظهر بعدين في سطر بعيد.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: شغّل صفحة الاختبارات بـ ٣ طرق: [[&]] مع [[2>&1]]، و [[Start-Process -RedirectStandardError]]، و [[ProcessStartInfo]]. لكل طريقة: لقيت [[TEST_SUMMARY]] ولا لأ، وخدت كام ثانية ([[Measure-Command]]). واستخدم فولدر بروفايل مؤقت في كل مرة.`, done: R`جدول ٣ سطور: [[&]] مالقاش، والتانيين لقوا [[3 / 3 passed.]]، والوقت لكل واحد بالثانية، ومفيش عمليات متصفح فضلت بعد التجربة.`, sol: R`~~~powershell compare-runs.ps1
+$b = "$__{env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+$page = Join-Path $PSScriptRoot 'tests.html'
+function New-Prof { Join-Path ([IO.Path]::GetTempPath()) ('p_' + [guid]::NewGuid().ToString('N').Substring(0, 6)) }
+$rows = @()
+$p = New-Prof; $found = $null
+$t = Measure-Command { $out = & $b --headless=new --user-data-dir="$p" --enable-logging=stderr --v=0 --dump-dom "$page" 2>&1; $found = ($out | Select-String 'TEST_SUMMARY') -ne $null }
+$rows += [pscustomobject]@{ Way = '&'; Found = [bool]$found; Sec = [math]::Round($t.TotalSeconds, 1) }
+$p = New-Prof
+$t = Measure-Command { Start-Process $b -ArgumentList '--headless=new', "--user-data-dir=$__bt"$p$__bt"", '--enable-logging=stderr', '--v=0', '--dump-dom', "$__bt"$page$__bt"" -Wait -NoNewWindow -RedirectStandardError err.txt -RedirectStandardOutput dom.txt }
+$rows += [pscustomobject]@{ Way = 'Start-Process'; Found = [bool](Select-String -Path err.txt 'TEST_SUMMARY' -Quiet); Sec = [math]::Round($t.TotalSeconds, 1) }
+$p = New-Prof
+$t = Measure-Command {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo $b, "--headless=new --user-data-dir=$__bt"$p$__bt" --enable-logging=stderr --v=0 --dump-dom $__bt"$page$__bt""
+    $psi.UseShellExecute = $false; $psi.RedirectStandardError = $true; $psi.RedirectStandardOutput = $true
+    $proc = [Diagnostics.Process]::Start($psi); $null = $proc.StandardOutput.ReadToEndAsync()
+    $err = $proc.StandardError.ReadToEnd(); $proc.WaitForExit()
+}
+$rows += [pscustomobject]@{ Way = 'ProcessStartInfo'; Found = $err -match 'TEST_SUMMARY'; Sec = [math]::Round($t.TotalSeconds, 1) }
+$rows | Format-Table -AutoSize
+~~~
+
+~~~text الناتج (7.7، Edge، الأرقام بتختلف من جهاز لجهاز)
+Way              Found  Sec
+---              -----  ---
+&                False 0.00
+Start-Process     True 1.60
+ProcessStartInfo  True 1.30
+~~~
+
+**ليه:** الـ [[0.00]] هي الدليل: [[&]] مع برنامج GUI زي Edge **مستناش** البرنامج يخلص ولا ربط الـ stderr بتاعه بالسكربت، فرجع فورًا من غير ولا سطر (والمتصفح كمّل لوحده في الخلفية وخلص). والطريقتين التانيين بيستنوا وبيفتحوا الـ stderr بنفسهم، ووقتهم قريب من بعض، فاختار حسب الاستخدام: [[Start-Process]] لملف تقراه بعدين، و [[ProcessStartInfo]] لو عايز تقرا سطر سطر وهو شغّال.
+
+الغلطة الشائعة: نفس الـ [[--user-data-dir]] في التلاتة ورا بعض: لو عملية لسه مقفلتش، اللي بعدها بيتخانق معاها على البروفايل.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: about_Preference_Variables ($ErrorActionPreference)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_preference_variables" },
+            { t: "Microsoft Learn: Process.Start(ProcessStartInfo)", url: "https://learn.microsoft.com/dotnet/api/system.diagnostics.process.start" },
+            { t: "Microsoft Learn: ProcessStartInfo.RedirectStandardError (deadlock note)", url: "https://learn.microsoft.com/dotnet/api/system.diagnostics.processstartinfo.redirectstandarderror" },
+            { t: "Chrome for Developers: Headless Chrome", url: "https://developer.chrome.com/docs/chromium/headless" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$psi = New-Object System.Diagnostics.ProcessStartInfo 'C:\Lab\NoSuch\labbrowser.exe'
+$psi.UseShellExecute = $false
+$proc = [Diagnostics.Process]::Start($psi)
+"after start, proc is null: $($null -eq $proc)"
+$candidates = 'C:\Lab\a.exe', 'C:\Lab\b.exe'
+$hit = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+"hit is null: $($null -eq $hit)"`, expect: [R`after start, proc is null: True`, R`hit is null: True`] },
+          ],
+        },
+        {
+          cmd: "[regex]::Replace و MatchEvaluator",
+          title: "ملف JSON ٢٨ كيلو منهم ٩٧٪ صور: طلّع الصور لملفات باسم الـ hash",
+          learn: R`تعدّ الصور المدفونة في JSON كـ base64، وتطلّعها لملفات اسمها الـ SHA1 بتاع البايتات بـ [[[regex]::Replace]] و MatchEvaluator من غير ما تفك الـ JSON، وتعدّ جوه الـ evaluator صح (hashtable مش [[$count++]])، وتكتب الملف بأمان، وتثبت إن مفيش قيمة اتغيّرت.`,
+          out: R`[[replaced (count) = 0]] في النسخة الغلط، وبعد التصليح [[replaced=7 extracted=3 reused=4]] و [[28,599 -> 837 bytes]]، والتشغيل التاني [[replaced=0 extracted=0]]، والتحقق [[images=7 same=22 bad=0]].`,
+          desc: R`تطبيق تمارين بيحفظ كل حاجة في ملف [[data.json]]، وكل برنامج تمارين شايل نسخة من صورة التمرين جوه الملف كـ [[data:image/png;base64,...]]. الملف كبر، وأغلبه صور، ونفس الصورة متكررة كذا مرة. الحل وقت الحفظ: كل صورة تتكتب ملف في [[img/uploads]] اسمه **hash البايتات**، والـ JSON ياخد المسار بداله. نفس الصورة = نفس الاسم، فالتكرار بيختفي لوحده، والحفظ التاني مبيعملش حاجة.
+
+والفخ اللي ظهر في النص: العدّاد [[$count++]] جوه الـ scriptblock اللي بيتنادى لكل صورة فضل صفر، لأن الـ scriptblock بيشتغل في scope ابن وبيغيّر نسخة محلية. الحل: hashtable ([[$stats.replaced++]]).`,
+          pre: ["ps/ConvertFrom-Json", "ps/Get-FileHash", "ps/النصوص (strings)"],
+          example: R`# Windows (PowerShell):
+$json = [IO.File]::ReadAllText("$PWD\data.json")
+$pattern = '"data:image/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)"'
+([regex]::Matches($json, $pattern)).Count
+$bytes = [Convert]::FromBase64String(([regex]::Match($json, $pattern)).Groups[2].Value)
+-join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+$stats = @{ n = 0 }
+$out = [regex]::Replace($json, $pattern, { param($m) $stats.n++; '"IMG' + $stats.n + '"' })
+"replaced=$($stats.n) {0:N0} -> {1:N0} bytes" -f $json.Length, $out.Length`,
+          lines: [
+            R`اقرا الملف كله نص واحد. [[ReadAllText]] بمسار كامل ([[$PWD\...]]) لأن الـ methods بتاعة .NET مش بتعرف الفولدر الحالي بتاع PowerShell.`,
+            R`الـ regex: علامة تنصيص، و [[data:image/]]، والنوع في مجموعة رقم ١، و [[;base64,]]، والبيانات (حروف base64 بس) في مجموعة رقم ٢، وعلامة تنصيص. علامات التنصيص جزء من النمط عشان الاستبدال ياخد القيمة كلها.`,
+            R`كام صورة في الملف: [[7]].`,
+            R`أول صورة: [[Match]] بيرجّع أول تطابق، و [[Groups[2] ]] البيانات، و [[FromBase64String]] بيرجّعها bytes حقيقية.`,
+            R`SHA1 للبايتات، وكل byte بيتكتب hex بخانتين ([[x2]])، و [[-join]] بيلزقهم: ٤٠ حرف. ده هيبقى اسم الملف.`,
+            R`العدّاد في hashtable: الـ scriptblock هيعدّل جوه نفس الـ object.`,
+            R`[[Replace]] بيدوّر على كل تطابق، ولكل واحد بينادي الـ scriptblock ويديله الـ [[Match]] في [[$m]]، واللي البلوك بيرجّعه بيتحط مكان التطابق. هنا للتجربة [["IMG1"]] و [["IMG2"]]... (في السكربت الكامل: المسار).`,
+            R`العدد والحجم قبل وبعد بفاصل الآلاف ([[N0]]): [[replaced=7 28,599 -> 473 bytes]].`,
+          ],
+          try: R`اعمل [[data.json]] بـ [[make-data.ps1]] من الشرح، وشغّل المثال. وبعدين [[extract-broken.ps1]] وشوف العدّاد، وبعدين [[extract-images.ps1]] مرتين ورا بعض، و [[verify.js]] بـ node. وجرّبه كمان من [[powershell]] (5.1) على نسخة جديدة من الملف.`,
+          teach: R`## العَرَض
+
+تطبيق تمارين (برامج، وكل برنامج فيه تمارين، وكل تمرين ليه صورة) بيحفظ كل حاجة في [[data.json]]. الصور اتحطت جوه الملف نفسه كـ data URL:
+
+~~~text شكل قيمة صورة في الملف
+"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA... (آلاف الحروف)"
+~~~
+
+ومع الوقت: الملف بقى تقيل، وكل حفظ بيكتبه كله، وكل برنامج فيه نفس التمرين شايل **نسخة** من نفس الصورة. في الحالة الأصلية الملف كان ٤ ميجا، تقريبًا ٣ منهم صور، و ٧٩ صورة منهم ٣٠ بس مختلفين. هنا هنعمل نفس الشكل بملف صغير مخترع.
+
+---
+
+## ١. المعمل: ملف فيه ٣ صور متكررة ٧ مرات
+
+~~~powershell make-data.ps1
+$imgs = 1..3 | ForEach-Object {
+    $b = New-Object byte[] 3000; (New-Object Random $_).NextBytes($b)
+    $b[0]=0x89; $b[1]=0x50; $b[2]=0x4E; $b[3]=0x47
+    'data:image/png;base64,' + [Convert]::ToBase64String($b)
+}
+$data = [ordered]@{
+    title = 'Lab workout plan'
+    programs = @(
+        [ordered]@{ name = 'Push'; days = 3; exercises = @(
+            [ordered]@{ name = 'Bench'; sets = 4; image = $imgs[0] },
+            [ordered]@{ name = 'Dips'; sets = 3; image = $imgs[1] }) },
+        [ordered]@{ name = 'Pull'; days = 2; exercises = @(
+            [ordered]@{ name = 'Row'; sets = 4; image = $imgs[2] },
+            [ordered]@{ name = 'Bench'; sets = 2; image = $imgs[0] }) },
+        [ordered]@{ name = 'Full'; days = 1; exercises = @(
+            [ordered]@{ name = 'Bench'; sets = 3; image = $imgs[0] },
+            [ordered]@{ name = 'Dips'; sets = 3; image = $imgs[1] },
+            [ordered]@{ name = 'Row'; sets = 3; image = $imgs[2]; note = 'keep "back" straight' }) }
+    )
+}
+$data | ConvertTo-Json -Depth 10 -Compress | Set-Content data.json -Encoding utf8
+"{0:N0} bytes" -f (Get-Item data.json).Length
+~~~
+
+~~~text الناتج
+28,599 bytes
+~~~
+
+كل «صورة» ٣٠٠٠ byte عشوائي (بـ [[Random]] برقم ثابت، فكل مرة نفس البايتات) وأولها توقيع PNG. ٧ مرات × حوالي ٤٠٠٠ حرف base64 = تقريبًا كل الملف. و [[note]] فيها [[\"]] عشان نتأكد إن الحل مبيبوّظش النص العادي.
+
+---
+
+## ٢. ليه regex مش [[ConvertFrom-Json]]؟
+
+الطريقة «الطبيعية»: [[ConvertFrom-Json]]، وتلف على الشجرة، وتغيّر القيم، و [[ConvertTo-Json]]. بس:
+
+- لازم تعرف **كل** مكان ممكن تبقى فيه صورة (تمرين، وصورة بروفايل، وغلاف برنامج...). الـ regex بيلاقي أي قيمة شكلها صورة في أي مكان.
+- [[ConvertTo-Json]] بيعيد كتابة الملف كله: ترتيب، ومسافات، و [[-Depth]] لو نسيته بيقص الشجرة (درس [[ConvertTo-Json -Depth]]). الـ regex بيغيّر القيم دي بس وكل حرف تاني زي ما هو.
+- الحفظ بيحصل على السيرفر مع كل تعديل، فالأخف أحسن.
+
+والنمط آمن هنا لأن base64 مفيهوش [["]] ولا [[\]]، فمستحيل يمسك حتة من قيمة تانية.
+
+---
+
+## ٣. أول محاولة: العدّاد فضل صفر
+
+~~~powershell extract-broken.ps1
+param([string]$Path = 'data.json', [string]$Dir = 'img\uploads')
+$json = [IO.File]::ReadAllText((Resolve-Path $Path))
+New-Item -ItemType Directory $Dir -Force | Out-Null
+$count = 0
+$pattern = '"data:image/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)"'
+$out = [regex]::Replace($json, $pattern, {
+    param($m)
+    $count++
+    $bytes = [Convert]::FromBase64String($m.Groups[2].Value)
+    $hash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+    $ext = $m.Groups[1].Value -replace 'jpeg', 'jpg'
+    $rel = "img/uploads/$hash.$ext"
+    $file = Join-Path $Dir "$hash.$ext"
+    if (-not (Test-Path $file)) { [IO.File]::WriteAllBytes((Join-Path (Resolve-Path $Dir) "$hash.$ext"), $bytes) }
+    '"' + $rel + '"'
+})
+"replaced (count) = $count"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+replaced (count) = 0
+~~~
+
+والملفات اتكتبت فعلًا (٣ ملفات في [[img\uploads]]). يعني البلوك اشتغل ٧ مرات، والعدّاد صفر.
+
+**ليه؟** الـ scriptblock لما بيتنادى (هنا كـ MatchEvaluator، أو بـ [[&]]) بيشتغل في **scope ابن**. [[$count++]] جواه بيقرا [[$count]] من الأب (0)، ويكتب النتيجة في متغير **جديد** في الـ scope الابن. والابن بيموت بعد كل نداء. فالأب فضل 0. تجربة أصغر:
+
+~~~powershell scope-demo.ps1
+$count = 0; $stats = @{ n = 0 }
+$sb = { $count++; $stats.n++ }
+1..3 | ForEach-Object { & $sb }
+"count=$count stats.n=$($stats.n)"
+~~~
+
+~~~text الناتج (7.7)
+count=0 stats.n=3
+~~~
+
+[[$stats]] hashtable: الابن بيقرا **نفس الـ object** من الأب ويغيّر جواه، مش بيعمل متغير جديد. فالعدّ بيوصل. ونفس الفكرة اللي في درس [[Register-ObjectEvent -Action]]: البلوك مش شايف متغيراتك زي ما انت فاكر.
+
+---
+
+## ٤. السكربت بعد التصليح
+
+~~~powershell extract-images.ps1
+param([string]$Path = 'data.json', [string]$Root = $PWD)
+$full = (Resolve-Path $Path).Path
+$dir = Join-Path $Root 'img\uploads'
+New-Item -ItemType Directory $dir -Force | Out-Null
+$json = [IO.File]::ReadAllText($full)
+$stats = @{ replaced = 0; extracted = 0; reused = 0 }
+$sha = [Security.Cryptography.SHA1]::Create()
+$pattern = '"data:image/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)"'
+$out = [regex]::Replace($json, $pattern, {
+    param($m)
+    $bytes = [Convert]::FromBase64String($m.Groups[2].Value)
+    $hash = -join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+    $ext = $m.Groups[1].Value -replace '^jpeg$', 'jpg'
+    $file = Join-Path $dir "$hash.$ext"
+    if (Test-Path $file) { $stats.reused++ } else { [IO.File]::WriteAllBytes($file, $bytes); $stats.extracted++ }
+    $stats.replaced++
+    '"img/uploads/' + $hash + '.' + $ext + '"'
+})
+if ($stats.replaced -gt 0) {
+    $tmp = "$full.tmp"
+    [IO.File]::WriteAllText($tmp, $out, (New-Object Text.UTF8Encoding $false))
+    Move-Item $tmp $full -Force
+}
+"replaced=$($stats.replaced) extracted=$($stats.extracted) reused=$($stats.reused)"
+"{0:N0} -> {1:N0} bytes" -f $json.Length, $out.Length
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[$stats = @{ ... }]] | العدّادات جوه object واحد، فالـ evaluator بيعدّ صح |
+| اسم الملف = SHA1 للبايتات | نفس الصورة دايمًا نفس الاسم، فالتكرار بيتشال من غير جدول ولا مقارنة. واسم مش ممكن يتخانق مع صورة تانية |
+| [[if (Test-Path $file)]] | الصورة موجودة من قبل: متكتبهاش تاني، بس العدّ يفرّق بين [[extracted]] و [[reused]] |
+| [[$dir]] مسار كامل | [[WriteAllBytes]] بتاع .NET مش بيعرف الفولدر الحالي بتاع PowerShell |
+| [['^jpeg$']] | الامتداد [[jpg]]. والـ [[^]] و [[$]] عشان ميغيّرش أي حاجة غير الكلمة كلها |
+| [[if ($stats.replaced -gt 0)]] | مفيش صور = متلمسش الملف خالص |
+| ملف [[.tmp]] ثم [[Move-Item -Force]] | لو السكربت وقع وهو بيكتب، الملف الأصلي سليم. والـ move على نفس الدرايف عملية واحدة |
+| [[UTF8Encoding $false]] | UTF-8 من غير BOM، زي ما أغلب البرامج متوقعة الـ JSON |
+
+~~~text الناتج (7.7، أول مرة ثم تاني مرة)
+replaced=7 extracted=3 reused=4
+28,599 -> 837 bytes
+replaced=0 extracted=0 reused=0
+837 -> 837 bytes
+~~~
+
+- ٧ صور اتبدّلوا، ٣ ملفات اتكتبوا (المختلفين)، و ٤ مرات الصورة كانت موجودة.
+- الملف من ٢٨٬٥٩٩ لـ ٨٣٧ byte.
+- **idempotent**: التشغيل التاني ملقاش ولا [[data:image]]، فمعملش حاجة. وده مهم لأنه بيتشغّل مع **كل** حفظ.
+- في 5.1 على نسخة جديدة من نفس الملف: نفس الأرقام بالظبط.
+
+والقيمة في الملف بقت كده:
+
+~~~text
+{"title":"Lab workout plan","programs":[{"name":"Push","days":3,"exercises":[{"name":"Bench","sets":4,"image":"img/uploads/2e83afcbb58bdcd1ee17933bd9f8554c91d8ad5b.png"},...
+~~~
+
+---
+
+## ٥. اثبت إن مفيش حاجة اتبوّظت
+
+«الحجم صغر» مش دليل. الدليل: نمشي على الشجرتين (قبل وبعد) مع بعض، وكل صورة لازم تبقى اتبدّلت بمسار، وبايتات الملف = بايتات الـ base64، وكل قيمة تانية زي ما هي:
+
+~~~js verify.js
+const fs = require('fs'), path = require('path');
+const [orig, now, root] = process.argv.slice(2);
+const a = JSON.parse(fs.readFileSync(orig, 'utf8').replace(/^\uFEFF/, ''));
+const b = JSON.parse(fs.readFileSync(now, 'utf8').replace(/^\uFEFF/, ''));
+let same = 0, images = 0, bad = 0;
+(function walk(x, y, at) {
+  if (typeof x === 'string' && x.startsWith('data:image/')) {
+    images++;
+    const bytes = Buffer.from(x.split(',')[1], 'base64');
+    const file = path.join(root, y);
+    if (!fs.existsSync(file) || !bytes.equals(fs.readFileSync(file))) { bad++; console.log('BAD', at); }
+  } else if (x && typeof x === 'object') {
+    for (const k of Object.keys(x)) walk(x[k], y?.[k], at + '.' + k);
+    if (Object.keys(x).length !== Object.keys(y || {}).length) { bad++; console.log('KEYS', at); }
+  } else if (x === y) same++; else { bad++; console.log('DIFF', at, x, y); }
+})(a, b, '$');
+console.log($__btimages=$__{images} same=$__{same} bad=$__{bad}$__bt);
+process.exit(bad ? 1 : 0);
+~~~
+
+~~~bash
+node verify.js data.orig.json data.json .
+~~~
+
+~~~text الناتج
+images=7 same=22 bad=0
+~~~
+
+[[data.orig.json]] نسخة اتاخدت **قبل** التشغيل الأول. و [[replace(/^\uFEFF/, '')]] عشان الملف الأصلي اتكتب بـ [[Set-Content -Encoding utf8]] ومعاه BOM في 7، و [[JSON.parse]] بيرفضه. و ٢٢ قيمة عادية (أسامي وأرقام والـ note اللي فيها [[\"]]) زي ما هي.
+
+---
+
+## ٦. الحاجات اللي حوالين السكربت في التطبيق الحقيقي
+
+- السيرفر بيشغّل نفس الكلام وقت الحفظ، قبل ما يكتب الملف. فالصور الجديدة اللي اليوزر بيرفعها بتطلع لوحدها.
+- الصفحة بتعرض [[<img src="img/uploads/...png">]] عادي.
+- زرار «نزّل نسختي» محتاج الملف **كامل لوحده** (يتفتح على جهاز تاني من غير السيرفر). فالصفحة قبل التنزيل بتجيب كل صورة بـ [[fetch]] وترجّعها data URL بـ [[FileReader.readAsDataURL]]. ده كود متصفح من وثائق MDN، ومتجرّبش في الدرس ده.
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[ConvertFrom-Json]] وتعديل الشجرة | لازم تعرف أماكن الصور كلها، وبيعيد كتابة الملف كله، وفخ [[-Depth]] |
+| اسم الملف رقم متسلسل ([[img1.png]]) | نفس الصورة تتكتب ٣ مرات بأسامي مختلفة، والتشغيل التاني يكتبها تاني |
+| [[$global:count]] للعدّ | بيشتغل، بس بيسيب متغير في الجلسة. الـ hashtable أنضف |
+| [[$json -replace $pattern, { ... }]] | أقصر، بس في 7 بس. في 5.1 الـ scriptblock بيتحط **كنص** في الناتج (اتجرّب: [[a $n.c++; "<$(a1 b22 c333.Value.Length)>"]]) |
+| تمسح الصور من الملف وخلاص | بتخسر بيانات |
+
+---
+
+## الخلاصة
+
+| عايز | استخدم |
+|---|---|
+| تستبدل كل تطابق بحاجة محسوبة | [[[regex]::Replace($text, $pattern, { param($m) ... })]] |
+| تعدّ جوه البلوك | hashtable: [[$stats.n++]]، مش [[$count++]] |
+| اسم ثابت لنفس المحتوى | SHA1 (أو SHA256) للبايتات |
+| تكتب الملف بأمان | [[.tmp]] ثم [[Move-Item -Force]] |
+| تثبت إن الحل سليم | تمشي على الشجرتين وتقارن، مش تبص على الحجم |`,
+          deep: {
+            why: R`أي تطبيق بيحفظ JSON بييجي عليه يوم يتحط فيه ملف جوه نص (صورة، أو PDF، أو صوت). وكل الأدوات بتبطأ: الحفظ، والتحميل، والـ backup، و [[git diff]]. والفصل بالـ hash بيحل التلاتة مرة واحدة: حجم، وتكرار، و idempotent.`,
+            how: R`[[[regex]::Replace]] ليه overload بياخد [[MatchEvaluator]] (delegate بياخد [[Match]] ويرجّع [[string]])، و PowerShell بيحوّل الـ scriptblock لـ delegate لوحده. الـ scriptblock المحوّل بيشتغل في scope ابن جديد مع كل نداء، فالتعيين لمتغير بيعمل نسخة محلية، لكن تعديل object موجود (hashtable أو list) بيوصل للأب. و SHA1 كفاية هنا لأننا بنستخدمه اسم مش حماية (لو حد ممكن يتعمّد يعمل تصادم، استخدم SHA256).`,
+            when: R`ملف إعدادات أو داتا فيه صور أو ملفات base64، وتصدير من أداة بيحط كل حاجة inline، وأي استبدال محتاج حسبة لكل تطابق (تحويل عملة، تنسيق تواريخ، إخفاء أرقام كروت في لوج).`,
+            mistakes: R`[[$count++]] جوه الـ evaluator. و [[ConvertTo-Json]] من غير [[-Depth]]. ورقم متسلسل بدل hash. وكتابة الملف مباشرة فوق الأصلي. ومسار نسبي مع [[WriteAllBytes]]. و [[-replace]] بـ scriptblock في سكربت لازم يشتغل على 5.1. والحكم بالحجم بدل ما تقارن القيم.`,
+          },
+          sol: R`[[make-data.ps1]]: [[28,599 bytes]]. المثال: [[7]] وبعده hash أول صورة [[2e83afcbb58bdcd1ee17933bd9f8554c91d8ad5b]] و [[replaced=7 28,599 -> 473 bytes]] (7.7 و 5.1). [[extract-broken.ps1]]: [[replaced (count) = 0]] في الاتنين، و ٣ ملفات اتكتبت. [[scope-demo.ps1]]: [[count=0 stats.n=3]]. [[extract-images.ps1]]: [[replaced=7 extracted=3 reused=4]] و [[28,599 -> 837 bytes]]، والتشغيل التاني [[replaced=0 extracted=0 reused=0]]، ومن 5.1 على نسخة جديدة نفس الأرقام. و [[verify.js]]: [[images=7 same=22 bad=0]] وكود 0.
+
+اتجرّب على ويندوز 11 في PowerShell 7.7 و 5.1 و Node 22، في فولدر تجربة.`,
+          practice: [
+            { lvl: 'سريع', t: R`اقرا وتوقّع: إيه اللي هيتطبع؟ [[$n = 0; $h = @{ n = 0 }; 'a1b2c3' -replace '\d', 'X' | Out-Null; [regex]::Replace('a1b2c3', '\d', { param($m) $n++; $h.n++; 'X' })]] وبعدها [["$n $($h.n)"]].`, done: R`توقعت [[aXbXcX]] وبعده [[0 3]]، وعارف ليه [[$n]] فضل صفر.`, sol: R`~~~powershell
+$n = 0; $h = @{ n = 0 }
+[regex]::Replace('a1b2c3', '\d', { param($m) $n++; $h.n++; 'X' })
+"$n $($h.n)"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+aXbXcX
+0 3
+~~~
+
+**ليه:** الـ evaluator اتنادى ٣ مرات (رقم لكل تطابق)، ورجّع [['X']] كل مرة. [[$n++]] عمل [[$n]] محلي في scope البلوك ومات معاه، و [[$h.n++]] عدّل جوه نفس الـ hashtable اللي بره.
+
+الغلطة الشائعة: تفتكر إن البلوك زي [[foreach]] بيشتغل في نفس الـ scope. [[foreach]] (الكلمة) آه، لكن أي scriptblock بيتنادى (بـ [[&]] أو كـ delegate) لأ.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: إخفاء أرقام كروت في لوج. اعمل [[pay.log]] فيه ٤ سطور فيهم أرقام كروت ١٦ رقم (مخترعة) ومبالغ، واستبدل كل رقم كارت بـ [[****-****-****-1234]] (آخر ٤ بس)، واعدّ كام كارت اتخفى، وكام كارت **مختلف**.`, done: R`الناتج مفيهوش ولا رقم ١٦ خانة، والمبالغ زي ما هي، والعدّ [[masked=4 distinct=3]] لو كارت اتكرر.`, sol: R`~~~powershell mask.ps1
+@'
+2026-01-02 pay 120.50 card=4111111111111111 ok
+2026-01-02 pay 75.00 card=5500005555555559 ok
+2026-01-03 pay 12.00 card=4111111111111111 declined
+2026-01-03 pay 300.00 card=340000000000009x ok
+2026-01-04 pay 9.99 card=6011000990139424 ok
+'@ | Set-Content pay.log
+$stats = @{ masked = 0; seen = @{} }
+$text = Get-Content pay.log -Raw
+$out = [regex]::Replace($text, '\b\d{12}(\d{4})\b', {
+    param($m)
+    $stats.masked++
+    $stats.seen[$m.Value] = $true
+    '****-****-****-' + $m.Groups[1].Value
+})
+$out
+"masked=$($stats.masked) distinct=$($stats.seen.Count)"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+2026-01-02 pay 120.50 card=****-****-****-1111 ok
+2026-01-02 pay 75.00 card=****-****-****-5559 ok
+2026-01-03 pay 12.00 card=****-****-****-1111 declined
+2026-01-03 pay 300.00 card=340000000000009x ok
+2026-01-04 pay 9.99 card=****-****-****-9424 ok
+
+masked=4 distinct=3
+~~~
+
+**ليه:** [[\b\d{12}(\d{4})\b]] = ١٦ رقم بالظبط بين حدود كلمة، وآخر ٤ في مجموعة. السطر الرابع فيه ١٥ رقم وحرف، فمش كارت ومتلمسش (حالة طرفية مقصودة). والـ [[seen]] hashtable جوه [[$stats]] بيعدّ المختلف، لأن نفس الكارت بيتكتب في نفس المفتاح.
+
+الغلطة الشائعة: [[\d{16}]] من غير [[\b]]، فيمسك أول ١٦ رقم من رقم أطول (زي رقم عملية من ٢٠ رقم).` },
+            { lvl: 'تطبيق', t: R`اكتب اختبار: [[test-extract.ps1]] بيعمل فولدر مؤقت، وينسخ فيه [[data.json]] الأصلي، ويشغّل [[extract-images.ps1]] مرتين، ويتأكد من ٣ حاجات: التشغيل الأول [[extracted]] = عدد الصور المختلفة، والتاني [[replaced=0]]، ومفيش [[data:image]] في الملف. ويطبع [[PASS]] أو [[FAIL]] لكل واحدة.`, done: R`٣ سطور [[PASS]] في 7 و 5.1، ولو بوّظت السكربت (رجّعت [[$count++]]) سطر واحد على الأقل بيبقى [[FAIL]].`, sol: R`~~~powershell test-extract.ps1
+param([string]$Shell = 'pwsh')
+$t = Join-Path ([IO.Path]::GetTempPath()) ('xt_' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+New-Item -ItemType Directory $t | Out-Null
+Copy-Item "$PSScriptRoot\data.orig.json" "$t\data.json"
+Push-Location $t
+$r1 = & $Shell -NoProfile -File "$PSScriptRoot\extract-images.ps1"
+$r2 = & $Shell -NoProfile -File "$PSScriptRoot\extract-images.ps1"
+$left = Select-String -Path data.json -Pattern 'data:image' -Quiet
+Pop-Location
+Remove-Item $t -Recurse -Force
+'{0} first run extracted 3   ({1})' -f $(if ($r1[0] -match 'extracted=3 ') { 'PASS' } else { 'FAIL' }), $r1[0]
+'{0} second run did nothing  ({1})' -f $(if ($r2[0] -match '^replaced=0 ') { 'PASS' } else { 'FAIL' }), $r2[0]
+'{0} no data:image left' -f $(if (-not $left) { 'PASS' } else { 'FAIL' })
+~~~
+
+~~~text الناتج (7.7، ومع -Shell powershell نفس الكلام)
+PASS first run extracted 3   (replaced=7 extracted=3 reused=4)
+PASS second run did nothing  (replaced=0 extracted=0 reused=0)
+PASS no data:image left
+~~~
+
+**ليه:** كل حاجة في فولدر مؤقت باسم عشوائي، فالاختبار ميلمسش ملفاتك ويتمسح في الآخر. والسكربت بيتشغّل بـ [[-File]] في عملية جديدة زي ما هيتشغّل بجد، و [[Push-Location]] عشان [[$PWD]] جواه يبقى الفولدر المؤقت. والشروط التلاتة بتغطي: العدّ، و idempotent، والاستبدال الكامل.
+
+الغلطة الشائعة: تختبر على [[data.json]] نفسه، فأول تشغيل بيغيّره والاختبار التاني بيعدّي على ملف متعدّل.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: نفس الاستخراج بطريقة [[ConvertFrom-Json]]: دالة بتلف على الشجرة كلها (objects و arrays) وتبدّل أي نص بيبدأ بـ [[data:image/]]، وبعدين [[ConvertTo-Json -Depth 20 -Compress]]. قارن الناتج بالـ regex: نفس عدد الصور؟ نفس القيم ([[verify.js]])؟ والملف نفسه نفس البايتات؟ وقيس الوقت على ملف أكبر (كرّر البرامج ٢٠٠ مرة).`, done: R`الطريقتين [[images=7 same=22 bad=0]]، وعرفت لو الملفين نفس البايتات ولا لأ وليه (وجرّبت على ملف منسّق بمسافات)، ومعاك أرقام الوقت المتقاسة.`, sol: R`~~~powershell tree-way.ps1
+function Convert-Images($node) {
+    if ($node -is [string]) {
+        if ($node -match '^data:image/(jpeg|png|webp|gif);base64,(.+)$') {
+            $bytes = [Convert]::FromBase64String($Matches[2])
+            $hash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+            return "img/uploads/$hash.png"
+        }
+        return $node
+    }
+    if ($node -is [System.Collections.IList]) { return ,@($node | ForEach-Object { Convert-Images $_ }) }
+    if ($node -is [pscustomobject]) {
+        foreach ($p in $node.PSObject.Properties) { $p.Value = Convert-Images $p.Value }
+    }
+    return $node
+}
+$obj = Get-Content data.orig.json -Raw | ConvertFrom-Json
+(Convert-Images $obj) | ConvertTo-Json -Depth 20 -Compress | Set-Content data.tree.json -Encoding utf8NoBOM
+~~~
+
+~~~text الناتج (7.7)
+PS> node verify.js data.orig.json data.tree.json .
+images=7 same=22 bad=0
+PS> (Get-FileHash data.tree.json).Hash -eq (Get-FileHash data.json).Hash
+True
+~~~
+
+نفس القيم، ونفس البايتات كمان. ليه؟ لأن ملفنا أصلًا اتكتب بـ [[ConvertTo-Json -Compress]]، فإعادة كتابته بنفس الأداة طلّعت نفس الشكل. جرّب على ملف كتبه برنامج تاني بشكل مختلف (نفس الداتا مكتوبة بمسافات، بـ [[JSON.stringify(o, null, 2)]] في node):
+
+~~~text الناتج (ملف منسّق، ٥٩ سطر)
+regex:  wc -l data.json  →  59    و  git diff --stat: 7 insertions(+), 7 deletions(-)
+tree:   wc -l data.json  →  1
+والاتنين: images=7 same=22 bad=0
+~~~
+
+الـ regex غيّر ٧ سطور الصور بس، والشكل زي ما هو. والشجرة رجّعت الملف كله سطر واحد: القيم صح، بس [[git diff]] هيقول الملف كله اتغيّر، وأي حد فاتحه هيلاقيه شكل تاني.
+
+والوقت على ملف أكبر (البرامج متكررة ٢٠٠ مرة: ٥٫٧ ميجا و ١٤٠٠ صورة)، مرتين، والرقم شامل تشغيل [[pwsh]] نفسه:
+
+~~~text الناتج (7.7)
+regex: 5,738 ms   tree: 4,971 ms
+regex: 5,111 ms   tree: 5,153 ms
+~~~
+
+قريبين جدًا. أغلب الوقت في فك الـ base64 وحساب الـ hash لكل صورة، مش في البحث. فالسبب الحقيقي لاختيار الـ regex مش السرعة: إنه مبيلمسش أي حرف غير الصور، ومش محتاج يعرف أماكنها، ومفيهوش فخ [[-Depth]]. ([[utf8NoBOM]] في 7 بس؛ في 5.1 استخدم [[WriteAllText]] زي السكربت.)
+
+الغلطة الشائعة: [[ConvertTo-Json]] من غير [[-Depth]]: الافتراضي ٢، فالتمارين جوه البرامج بتتكتب نص [[@{name=Bench; ...}]] من غير خطأ.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Regex.Replace (MatchEvaluator)", url: "https://learn.microsoft.com/dotnet/api/system.text.regularexpressions.regex.replace" },
+            { t: "Microsoft Learn: about_Scopes", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_scopes" },
+            { t: "MDN: FileReader.readAsDataURL()", url: "https://developer.mozilla.org/docs/Web/API/FileReader/readAsDataURL" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$count = 0; $h = @{ n = 0 }
+$r = [regex]::Replace('a1b2c3', '\d', { param($m) $count++; $h.n++; 'X' })
+"r=$r count=$count h=$($h.n)"
+$b = [Convert]::FromBase64String('aGVsbG8=')
+-join ([Security.Cryptography.SHA1]::Create().ComputeHash($b) | ForEach-Object { $_.ToString('x2') })`, expect: [R`r=aXbXcX count=0 h=3`, R`aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d`] },
+          ],
+        },
+        {
+          cmd: "Controlled Folder Access",
+          title: "برنامجك مش قادر يحفظ في Documents: Controlled Folder Access",
+          learn: R`تعرف إن الحماية شغّالة من [[Get-MpPreference]]، وتلاقي البرنامج اللي اتمنع والفولدر من حدث [[1123]] في لوج Defender وتجمّعهم ببرنامج، وتعرف مين اللي يسمح (اليوزر من Windows Security، مش برنامجك)، وتخلّي برنامجك يتعامل مع المنع برسالة واضحة.`,
+          out: R`[[EnableControlledFolderAccess : 1]]، و [[Must be an administrator to view exclusions]] من غير أدمن، وحدث [[1123]] رسالته [[... has been blocked from modifying ... by Controlled Folder Access.]]`,
+          desc: R`برنامج عملته (أو بنيته لسه) بيحفظ ملف في Documents، والحفظ بيفشل كأن الفولدر مش موجود أو ممنوع، ونفس البرنامج بيحفظ عادي في [[D:\work]]. ده غالبًا **Controlled Folder Access**: حماية في Microsoft Defender ضد الـ ransomware، بتمنع أي برنامج مش موثوق (مش موقّع أو مش معروف) إنه يغيّر حاجة في الفولدرات المحمية: Documents و Pictures و Videos و Music و Desktop و Favorites.
+
+الفحص كله قراية: [[Get-MpPreference]] يقول شغّالة ولا لأ، ولوج [[Microsoft-Windows-Windows Defender/Operational]] فيه حدث [[1123]] لكل منع، باسم البرنامج والمسار. والسماح بإيد **اليوزر** من Windows Security، مش من برنامجك (ودي فكرة الحماية).`,
+          pre: ["ps/Get-MpComputerStatus", "ps/Get-WinEvent", "ps/Smart App Control"],
+          example: R`# Windows (PowerShell):
+Get-MpPreference | Select-Object EnableControlledFolderAccess, ControlledFolderAccessAllowedApplications
+$log = 'Microsoft-Windows-Windows Defender/Operational'
+$ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 1123 } -MaxEvents 200 -ErrorAction SilentlyContinue
+$ev | Select-Object -First 1 | ForEach-Object { ($_.Message -split "$__btn")[0] }
+$ev | ForEach-Object { ([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -eq 'Process Name' | ForEach-Object '#text' } | Group-Object | Sort-Object Count -Descending | Select-Object Count, Name -First 5
+[Environment]::GetFolderPath('MyDocuments')`,
+          lines: [
+            R`الإعداد: [[EnableControlledFolderAccess]] رقم (الجدول في الشرح: [[0]] مقفولة، [[1]] بتمنع). و [[AllowedApplications]] البرامج المسموحة، ومن غير أدمن بترجع [[N/A: Must be an administrator to view exclusions]]: قراية الإعداد نفسه مسموحة، والقايمة لأ.`,
+            R`اسم اللوج في متغير عشان السطر اللي بعده ميبقاش طويل. ده لوج Defender التشغيلي (مش Security ولا Application).`,
+            R`آخر ٢٠٠ حدث رقم [[1123]] = «اتمنع». [[-FilterHashtable]] بيفلتر جوه ويندوز نفسه (أسرع بكتير من [[Where-Object]] بعدين). [[SilentlyContinue]] عشان لو مفيش ولا حدث، الأمر بيرمي [[No events were found]] وده مش خطأ هنا.`,
+            R`أول سطر من رسالة أحدث حدث: فيها مين اتمنع، ومن تعديل إيه. [[$__btn]] هو سطر جديد في PowerShell.`,
+            R`مين بيتمنع أكتر: كل حدث ليه XML فيه حقول باسمها ([[Process Name]] و [[Path]] و [[User]] و [[Detection Time]])، فبنطلّع [[Process Name]] من كل حدث ونجمّع ونرتّب. أحسن من قراية الرسالة بـ regex لأن الحقول ثابتة.`,
+            R`فين Documents بجد على الجهاز ده: لو اتنقلت (لـ OneDrive مثلًا) المسار بيتغيّر، والحماية بتتبع الفولدر الحقيقي.`,
+          ],
+          try: R`على جهازك (قراية بس): شوف [[EnableControlledFolderAccess]]، وعدّ أحداث [[1123]] و [[1124]] و [[5007]] في اللوج، ولو فيه [[1123]] شوف أكتر برنامج اتمنع. متغيّرش أي إعداد، ومتسمحش لبرنامج من سكربت.`,
+          teach: R`## العَرَض
+
+برنامج ملاحظات عملته بنفسك ([[notes-lab.exe]]، مش موقّع) بيحفظ في [[Documents\NotesLab]]. على جهازك شغّال، وعلى جهاز زميل:
+
+- الحفظ بيفشل، والبرنامج بيقول إن الملف مش متاح أو ممنوع.
+- نفس البرنامج بيحفظ عادي لو غيّرت المكان لـ [[D:\work]] أو [[%LOCALAPPDATA%]].
+- وأحيانًا بيظهر إشعار من Windows Security: «Unauthorized changes blocked».
+
+الكود متغيّرش، والفرق بين الجهازين: إعداد أمان.
+
+---
+
+## ١. الحماية شغّالة؟
+
+~~~powershell
+Get-MpPreference | Select-Object EnableControlledFolderAccess, ControlledFolderAccessProtectedFolders, ControlledFolderAccessAllowedApplications | Format-List
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1، من غير أدمن)
+EnableControlledFolderAccess              : 1
+ControlledFolderAccessProtectedFolders    :
+ControlledFolderAccessAllowedApplications : {N/A: Must be an administrator to view exclusions}
+~~~
+
+| القيمة | معناها (من وثائق Microsoft) |
+|---|---|
+| [[0]] | مقفولة |
+| [[1]] | شغّالة وبتمنع |
+| [[2]] | Audit: مبتمنعش، بس بتسجّل حدث [[1124]] «كان هيتمنع» |
+| [[3]] و [[4]] | منع أو audit لتعديل قطاعات الديسك بس |
+
+[[ProtectedFolders]] فاضي = الفولدرات الافتراضية بس (Documents و Pictures و Videos و Music و Desktop و Favorites، ونسختهم لو اتنقلت). والقايمة المسموحة محتاجة أدمن عشان تتقري.
+
+ونفس المعلومة من الواجهة: Windows Security ← Virus & threat protection ← Ransomware protection ← Controlled folder access.
+
+---
+
+## ٢. مين اتمنع، وإمتى، ومن إيه؟
+
+كل منع = حدث [[1123]] في لوج Defender:
+
+~~~powershell
+$log = 'Microsoft-Windows-Windows Defender/Operational'
+$ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 1123 } -MaxEvents 200 -ErrorAction SilentlyContinue
+($ev[0].Message -split "$__btn")[0]
+~~~
+
+~~~text شكل الرسالة (الاسم والمسار اتغيّروا)
+C:\Lab\notes-lab\notes-lab.exe has been blocked from modifying %userprofile%\Documents by Controlled Folder Access.
+~~~
+
+ولو عايز الحقول نفسها من غير ما تقطّع نص، الحدث ليه XML:
+
+~~~powershell
+([xml]$ev[0].ToXml()).Event.EventData.Data | ForEach-Object { '{0} = {1}' -f $_.Name, $_.'#text' }
+~~~
+
+~~~text الحقول (القيم اتغيّرت)
+Product Name = Microsoft Defender Antivirus
+Detection Time = 2026-12-22T17:20:04.143Z
+User = LAB-PC\lab
+Path = %userprofile%\Documents
+Process Name = C:\Lab\notes-lab\notes-lab.exe
+~~~
+
+- [[Process Name]]: البرنامج اللي حاول يكتب. ده اللي محتاج يتسمح له.
+- [[Path]]: المكان اللي اتمنع. أحيانًا الفولدر، وأحيانًا الملف نفسه.
+- [[Detection Time]]: بالـ UTC (الـ [[Z]] في الآخر). قارنه بوقت الخطأ عندك بعد ما تزوّد فرق التوقيت.
+
+ولو فيه برامج كتير، جمّع:
+
+~~~powershell
+$ev | ForEach-Object { ([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -eq 'Process Name' | ForEach-Object '#text' } |
+    Group-Object | Sort-Object Count -Descending | Select-Object Count, Name -First 5
+~~~
+
+~~~text الناتج (الأرقام من جهاز التجربة، وأسامي البرامج اتغيّرت)
+Count Name
+----- ----
+  122 C:\Program Files\LabPaint\labpaint.exe
+   46 C:\Lab\notes-lab\notes-lab.exe
+    8 C:\Tools\sync-lab.exe
+    6 ...
+    3 ...
+~~~
+
+برنامج بيتمنع ١٢٢ مرة ده برنامج بيحاول يحفظ كل شوية وصاحبه مش عارف. والأحداث التانية المفيدة في نفس اللوج: [[1124]] (audit: كان هيتمنع)، و [[5007]] (حد غيّر إعداد Defender، ومنها تشغيل أو قفل الحماية دي).
+
+---
+
+## ٣. مين يسمح؟
+
+| الطريقة | مين | ملاحظة |
+|---|---|---|
+| Windows Security ← Ransomware protection ← Allow an app through Controlled folder access | اليوزر | الطريقة العادية. بتطلب صلاحية أدمن (UAC) |
+| [[Add-MpPreference -ControlledFolderAccessAllowedApplications 'C:\...\app.exe']] | أدمن | من الوثائق. متجرّبش هنا لأنه بيغيّر إعداد أمان على الجهاز |
+| Group Policy أو Intune | IT في شركة | للأجهزة اللي بتتدار مركزيًا |
+| برنامجك يسمح لنفسه | **مستحيل** | ده بالظبط اللي الـ ransomware كان هيعمله. لو برنامج قدر، الحماية ملهاش لازمة |
+
+وكل build جديد ممكن يحتاج سماح تاني لو المسار اتغيّر (السماح بالمسار)، وبرنامج **موقّع** من جهة معروفة غالبًا بيتسمح له لوحده (الحماية بتثق في البرامج المعروفة).
+
+---
+
+## ٤. برنامجك يعمل إيه
+
+- **متفترضش Documents.** خزّن الإعدادات والداتا الداخلية في [[%LOCALAPPDATA%\NotesLab]] (مش محمي)، وخلّي Documents للحاجات اللي اليوزر بيختار يحفظها.
+- **قول السبب.** لو الكتابة في فولدر محمي فشلت بـ access denied أو «مش موجود» والفولدر موجود: رسالة فيها «ممكن تكون Controlled Folder Access: اسمح للبرنامج من Windows Security أو اختار فولدر تاني»، مش «حصل خطأ».
+- **وقّع البرنامج** لو بتوزّعه (زي درس Smart App Control).
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تقفل Controlled Folder Access | بتشيل حماية الـ ransomware عن الجهاز كله عشان برنامج واحد |
+| برنامجك ينادي [[Add-MpPreference]] | محتاج أدمن، وبيعمل بالظبط اللي الحماية بتمنعه، وبرامج الحماية هتعتبره مشبوه |
+| «جرّب تاني» | الحدث هيتكرر كل مرة |
+
+---
+
+## ٥. إزاي تتأكد
+
+- قبل: في حدث [[1123]] لبرنامجك ووقته نفس وقت الخطأ.
+- بعد ما اليوزر يسمح: نفس الحفظ ينجح، ومفيش أحداث [[1123]] جديدة للبرنامج ده (اعدّ قبل وبعد بـ [[Where-Object TimeCreated -gt]]).
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر (قراية بس) |
+|---|---|
+| شغّالة؟ | [[(Get-MpPreference).EnableControlledFolderAccess]] |
+| مين اتمنع؟ | [[Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1123 }]] |
+| الحقول | [[([xml]$e.ToXml()).Event.EventData.Data]] |
+| فين Documents بجد | [[[Environment]::GetFolderPath('MyDocuments')]] |
+| الحل | اليوزر يسمح من Windows Security، وبرنامجك ميخزّنش داتاه في فولدر محمي |`,
+          deep: {
+            why: R`الخطأ بيوصل لبرنامجك على شكل «access denied» أو «الملف مش موجود»، ومفيش كلمة Defender. فممكن تقعد ساعات تدوّر في الكود أو الصلاحيات. معرفة الحماية دي والحدث بتاعها بتختصر ده لأمرين.`,
+            how: R`Controlled Folder Access جزء من Microsoft Defender Exploit Guard. driver في الكيرنل بيراقب أي محاولة كتابة أو تعديل أو مسح في الفولدرات المحمية، ويشوف البرنامج اللي بيحاول: لو في قايمة السماح أو موثوق (موقّع وسمعته معروفة عند Microsoft) بيعدّي، غير كده بيمنع العملية ويرجّع خطأ للبرنامج ويكتب حدث [[1123]] ويطلّع إشعار. القراية من الفولدرات مش ممنوعة، الكتابة بس.`,
+            when: R`برنامج بنيته لسه أو مش موقّع بيحفظ في Documents أو Desktop أو Pictures، وأداة بتعمل export لـ Desktop، وسكربت بايثون متحوّل exe بـ PyInstaller، ولعبة بتحفظ في [[Documents\My Games]]. وكمان لما يوزر يشتكي «البرنامج مش بيحفظ» على جهاز بس.`,
+            mistakes: R`تدوّر في صلاحيات الملفات ([[icacls]]) والمشكلة مش هناك. وتقفل الحماية كلها. وتحاول تسمح لبرنامجك من جواه. وتقرا [[Detection Time]] على إنه بالتوقيت المحلي. وتفتكر إن [[N/A: Must be an administrator]] معناه إن الحماية مقفولة. وتحط داتا البرنامج الداخلية في Documents.`,
+          },
+          sol: R`على جهاز التجربة (قراية بس، 7.7 و 5.1 نفس الناتج): [[EnableControlledFolderAccess : 1]]، و [[ProtectedFolders]] فاضي، و [[AllowedApplications : {N/A: Must be an administrator to view exclusions}]]. اللوج [[Microsoft-Windows-Windows Defender/Operational]] فيه أحداث [[1123]] و [[5007]]، ورسالة [[1123]] شكلها [[<البرنامج> has been blocked from modifying <المسار> by Controlled Folder Access.]]، وحقول الـ XML: [[Product Name]] و [[Detection Time]] و [[User]] و [[Path]] و [[Process Name]] وغيرهم. والتجميع طلّع ٥ برامج بأعداد [[122]] و [[46]] و [[8]] و [[6]] و [[3]] (الأسامي في الدرس مخترعة).
+
+متعملش أي منع جديد ولا سماح: تشغيل/قفل الحماية والسماح لبرنامج ومعاني القيم ٢ و ٣ و ٤ من وثائق Microsoft.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: برنامج بيحفظ في [[Documents]] وبيفشل على جهاز واحد بس. اكتب أمرين قراية بس يأكدوا إن السبب Controlled Folder Access، وقول مين اللي يسمح.`, done: R`كتبت [[(Get-MpPreference).EnableControlledFolderAccess]] و [[Get-WinEvent]] على اللوج بـ [[Id = 1123]]، وإن اليوزر (بأدمن) هو اللي يسمح من Windows Security، مش البرنامج.`, sol: R`~~~powershell
+(Get-MpPreference).EnableControlledFolderAccess
+Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1123 } -MaxEvents 5 | Select-Object TimeCreated, Message
+~~~
+
+لو الأول [[1]] والتاني فيه حدث باسم البرنامج ووقته نفس وقت الخطأ: هو ده السبب. اللي يسمح: اليوزر من Windows Security ← Ransomware protection ← Allow an app through Controlled folder access (بيطلب أدمن).
+
+الغلطة الشائعة: تشوف [[1]] وتحكم من غير ما تشوف الحدث. ممكن الحماية شغّالة والمشكلة حاجة تانية خالص (صلاحيات، أو الملف مفتوح في برنامج تاني).` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: من لوج Defender عندك، اعمل تقرير لآخر ٧ أيام: لكل برنامج اتمنع، عدد مرات المنع، وأول وآخر مرة (بالتوقيت المحلي)، وأكتر مسار اتمنع منه. لو مفيش أحداث، السكربت يقول كده ويخرج من غير خطأ.`, done: R`جدول فيه [[Process]] و [[Count]] و [[First]] و [[Last]] و [[TopPath]]، والأوقات محلي، والسكربت بيخلص من غير أحمر حتى على جهاز مفيهوش أحداث.`, sol: R`~~~powershell cfa-report.ps1
+$log = 'Microsoft-Windows-Windows Defender/Operational'
+$ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 1123; StartTime = (Get-Date).AddDays(-7) } -ErrorAction SilentlyContinue
+if (-not $ev) { 'No Controlled Folder Access blocks in the last 7 days.'; return }
+$rows = foreach ($e in $ev) {
+    $d = @{}; ([xml]$e.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    [pscustomobject]@{ Process = Split-Path $d['Process Name'] -Leaf; Path = $d['Path']; Time = $e.TimeCreated }
+}
+$rows | Group-Object Process | Sort-Object Count -Descending | ForEach-Object {
+    [pscustomobject]@{
+        Process = $_.Name
+        Count   = $_.Count
+        First   = ($_.Group.Time | Measure-Object -Minimum).Minimum
+        Last    = ($_.Group.Time | Measure-Object -Maximum).Maximum
+        TopPath = ($_.Group | Group-Object Path | Sort-Object Count -Descending | Select-Object -First 1).Name
+    }
+} | Format-Table -AutoSize
+~~~
+
+~~~text الناتج (جهاز التجربة، آخر ٧ أيام: برنامج واحد. اسم البرنامج والمسار اتغيّروا)
+Process      Count First                  Last                  TopPath
+-------      ----- -----                  ----                  -------
+labpaint.exe    28 12/16/2026 10:40:27 AM 12/22/2026 7:20:04 PM %userprofile%\Documents
+~~~
+
+ومع [[StartTime]] بعد ٥ سنين (عشان مفيش أحداث) من غير [[SilentlyContinue]] الرسالة: [[No events were found that match the specified selection criteria.]]
+
+**ليه كده:** [[StartTime]] جوه [[FilterHashtable]] بيفلتر في ويندوز نفسه. و [[TimeCreated]] بتاع الحدث بالتوقيت المحلي (عكس حقل [[Detection Time]] اللي بالـ UTC)، فبنستخدمه هو. والحقول بتتحط في hashtable باسمها عشان نقراها بسهولة. و [[return]] لو مفيش أحداث، لأن [[Get-WinEvent]] بيرمي [[No events were found that match the specified selection criteria.]] و [[SilentlyContinue]] بيخفيه.
+
+الغلطة الشائعة: تاخد الوقت من [[Detection Time]] وتقارنه بساعتك فتلاقي فرق ساعتين أو تلاتة.` },
+            { lvl: 'تطبيق', t: R`ابني: دالة [[Save-NoteSafe]] بتاخد نص ومسار. تحاول تكتب، ولو فشلت بخطأ وصول ([[UnauthorizedAccessException]]) أو «مش موجود» والفولدر الأب **موجود** وتحت فولدر محمي (Documents أو Desktop أو Pictures)، ترجّع رسالة بتقول احتمال Controlled Folder Access وإزاي يسمح، وتحفظ نسخة في [[%LOCALAPPDATA%\NotesLab\pending]] عشان الشغل ميضيعش. جرّبها على فولدر عادي، وعلى مسار فولدره مش موجود.`, done: R`على فولدر عادي بتكتب وترجّع [[saved]]، وعلى فولدر مش موجود بترجّع رسالة «الفولدر مش موجود» مش رسالة الحماية، والمنطق مكتوب بحيث لو اتمنعت فعلًا (Documents على جهاز الحماية فيه شغّالة) هتطلع رسالة الحماية.`, sol: R`~~~powershell save-note.ps1
+function Save-NoteSafe {
+    param([string]$Text, [string]$Path)
+    $protected = 'MyDocuments', 'Desktop', 'MyPictures', 'MyVideos', 'MyMusic' |
+        ForEach-Object { [Environment]::GetFolderPath($_) } | Where-Object { $_ }
+    try {
+        [IO.File]::WriteAllText($Path, $Text)
+        return "saved: $Path"
+    } catch {
+        $inner = $_.Exception.InnerException
+        $parent = Split-Path $Path -Parent
+        if (-not (Test-Path $parent)) { return "folder does not exist: $parent" }
+        $isProtected = $protected | Where-Object { $Path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }
+        $pending = Join-Path $env:LOCALAPPDATA 'NotesLab\pending'
+        New-Item -ItemType Directory $pending -Force | Out-Null
+        [IO.File]::WriteAllText((Join-Path $pending (Split-Path $Path -Leaf)), $Text)
+        if ($isProtected -and ($inner -is [UnauthorizedAccessException] -or $inner -is [IO.FileNotFoundException])) {
+            return "blocked? '$parent' is a protected folder. If Controlled Folder Access is on, allow this app in Windows Security > Ransomware protection. A copy was kept in $pending"
+        }
+        return "save failed: $($inner.Message) (copy kept in $pending)"
+    }
+}
+Save-NoteSafe 'hello' "$PWD\note1.txt"
+Save-NoteSafe 'hello' "$PWD\no-such-dir\note2.txt"
+~~~
+
+~~~text الناتج (7.7 و 5.1، المسار اتقصّر)
+saved: C:\lab\cfa\note1.txt
+folder does not exist: C:\lab\cfa\no-such-dir
+~~~
+
+**ليه كده:** أول سؤال قبل ما تلوم الحماية: الفولدر موجود؟ لو لأ، دي مشكلة تانية. والفولدرات المحمية بتتجاب من [[GetFolderPath]] (بتتبع النقل لـ OneDrive). والنسخة في [[LOCALAPPDATA]] (مش محمي) عشان اليوزر ميخسرش اللي كتبه. والخطأ من [[WriteAllText]] بيوصل في PowerShell ملفوف في [[MethodInvocationException]]، فالنوع الحقيقي في [[InnerException]].
+
+متجرّبش المنع الحقيقي: كان هيحتاج برنامج مش موقّع يكتب في Documents على جهاز الحماية فيه شغّالة، وده بيطلّع إشعار أمان على الجهاز. الفرع ده مكتوب من وصف الحالة والوثائق.
+
+الغلطة الشائعة: تمسك أي خطأ وتقول «Controlled Folder Access»، فاليوزر يسمح للبرنامج والمشكلة تفضل.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Protect important folders with controlled folder access", url: "https://learn.microsoft.com/defender-endpoint/controlled-folders" },
+            { t: "Microsoft Learn: Enable controlled folder access", url: "https://learn.microsoft.com/defender-endpoint/enable-controlled-folders" },
+            { t: "Microsoft Learn: Get-MpPreference", url: "https://learn.microsoft.com/powershell/module/defender/get-mppreference" },
+          ],
+        },
+        {
+          cmd: "PostMessage و PrintWindow",
+          title: "سوق نافذة برنامج من سكربت من غير ما تلمس ماوس اليوزر ولا تسرق الكيبورد",
+          learn: R`تفتح نافذة من غير ما تاخد التركيز، وتبعتلها ضغطات ماوس وحروف وعجلة بـ [[PostMessage]]، وتصوّرها بـ [[PrintWindow]] وتقيس حاجة فيها بصف بكسلات، وتعرف ٣ فخاخ في [[Add-Type]] (الـ ANSI، و [[$null]] اللي بيبقى نص فاضي، و [[System.Drawing]] في 7)، ولما لازم [[SendInput]] تحرس كل حرف بـ [[GetForegroundWindow]]، وتقفل البرنامج بلطف وتنضّف وراه.`,
+          out: R`اللوج بتاع النافذة: [[down Left 50,60 | char 1605 | closing: lock removed]]، و [[focus untouched: True]]، والصورة فيها الإطار الأحمر و [[red runs: 8-13 (6px)]]، و [[Send-TextGuarded]] بيقف: [[foreground is not the lab window]].`,
+          desc: R`عايز تختبر برنامج سطح مكتب من سكربت (تدوس، وتكتب، وتصوّر النتيجة)، والجهاز نفسه عليه حد شغّال. الطرق السهلة ([[SendInput]] و [[SetCursorPos]]) بتحرّك **ماوس اليوزر** وبتكتب في **النافذة اللي قدامه**: لو نافذتك مخدتش التركيز، الكلام بيتكتب في شغله.
+
+الطريقة اللي مبتلمسش حد: تبعت الرسايل للنافذة نفسها بـ [[PostMessage]] (زي ما ويندوز بيبعتلها لما تدوس فعلًا)، وتصوّرها بـ [[PrintWindow]] (بتطلب منها ترسم نفسها في صورة، حتى لو وراها نوافذ). والكل من PowerShell بـ [[Add-Type]]. كل اللي في الدرس اتجرّب على نافذة WinForms معمولة للدرس، مش على برنامج حد.`,
+          pre: ["ps/UI Automation", "ps/Start-Process", "ps/Get-Process / Stop-Process"],
+          example: R`# Windows (PowerShell):
+Add-Type -TypeDefinition (Get-Content -Raw .\win32w.cs)
+$proc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\lab-form.ps1", '-Minimized' -WindowStyle Hidden -PassThru
+while ($proc.MainWindowHandle -eq [IntPtr]::Zero) { Start-Sleep -Milliseconds 250; $proc.Refresh() }
+$h = $proc.MainWindowHandle
+[LabWinW]::ShowWindowAsync($h, 4)
+$panel = [LabWinW]::FindWindowEx($h, [IntPtr]::Zero, [NullString]::Value, [NullString]::Value)
+[LabWinW]::PostMessage($panel, 0x201, [IntPtr]1, [LabWinW]::MakeLParam(50, 60))
+[LabWinW]::PostMessage($panel, 0x102, [IntPtr][int][char]'م', [IntPtr]1)
+$proc.CloseMainWindow()`,
+          lines: [
+            R`حمّل الـ functions بتاعة ويندوز من ملف C# صغير ([[win32w.cs]] في الشرح): كل واحدة [[DllImport]] من [[user32.dll]]. النوع اسمه [[LabWinW]].`,
+            R`شغّل النافذة التجريبية في عملية لوحدها: [[-WindowStyle Hidden]] للـ console بتاع pwsh (مش هيظهر خالص)، و [[-Minimized]] بارامتر للنافذة نفسها تبدأ متصغّرة، فمحدش ياخد التركيز. [[-PassThru]] بيرجّع الـ process.`,
+            R`استنى لحد ما النافذة تتعمل: [[MainWindowHandle]] بيفضل صفر لحد ما تظهر، و [[Refresh()]] بيخلي PowerShell يسأل تاني (من غيره القيمة القديمة بتفضل). في سكربت حقيقي حط حد أقصى للفّة.`,
+            R`الـ handle (رقم النافذة عند ويندوز): كل الرسايل بتتبعت عليه.`,
+            R`[[4]] = [[SW_SHOWNOACTIVATE]]: اعرض النافذة بحجمها العادي **من غير ما تبقى النشطة**. اليوزر يكمّل كتابة في نافذته. طبع [[True]].`,
+            R`أول نافذة ابن جوه النافذة (اللوحة اللي بتستقبل الماوس). [[[NullString]::Value]] مش [[$null]]: PowerShell بيحوّل [[$null]] لنص فاضي لما الـ parameter نوعه string، و [[""]] معناها «دوّر على اسم فاضي» فمبيلاقيش.`,
+            R`[[0x201]] = [[WM_LBUTTONDOWN]]: «الزرار الشمال اتداس» عند (50، 60) جوه اللوحة. [[wParam]] = [[1]] ([[MK_LBUTTON]]: الزرار ده مضغوط)، و [[lParam]] = الإحداثيات (y في الـ 16 bit العالية و x في الواطية). الماوس الحقيقي متحرّكش.`,
+            R`[[0x102]] = [[WM_CHAR]]: «اتكتب الحرف ده» مباشرة، من غير ما يعدّي على لغة الكيبورد. وصل [[char 1605]] = [[م]]. ده بيشتغل لأن [[PostMessage]] متعرّف بـ [[CharSet.Unicode]].`,
+            R`اقفل بلطف: رسالة «اقفل» زي زرار X، فالبرنامج بيلحق يشغّل كود القفل (هنا بيمسح [[form.lock]]). طبع [[True]].`,
+          ],
+          try: R`احفظ [[lab-form.ps1]] و [[win32w.cs]] من الشرح في فولدر تجربة، وشغّل المثال وانت بتكتب في Notepad: الكتابة متتقطعش، واللوج فيه [[down Left]] و [[char 1605]]. وبعدين شغّل [[step3.ps1]] وافتح الصورة. وفي الآخر جرّب [[win32.cs]] (من غير Unicode) مع [[م]] وشوف الرقم اللي وصل.`,
+          teach: R`## الفكرة
+
+عندنا برنامج سطح مكتب ومحتاجين نختبره من سكربت: ندوس في مكان، ونكتب كلمة عربي، ونصوّر النافذة ونقيس حاجة فيها. والجهاز ده عليه يوزر بيشتغل. فيه طريقتين:
+
+| الطريقة | بتعمل إيه | المشكلة |
+|---|---|---|
+| [[SendInput]] و [[SetCursorPos]] و [[mouse_event]] | بيحاكوا الكيبورد والماوس **الحقيقيين** | بتروح للنافذة النشطة وبتحرّك ماوس اليوزر. لو حاجة خطفت التركيز، بتكتب في شغله |
+| [[PostMessage]] و [[PrintWindow]] | رسايل للنافذة نفسها، وصورة منها هي | مبتلمسش الماوس ولا التركيز. بس مش كل برنامج بيتعامل مع الرسايل دي زي الحقيقية |
+
+الدرس ده بيبدأ بالتانية، وبعدين لو مضطر للأولى إزاي تحرسها.
+
+---
+
+## ١. النافذة التجريبية
+
+~~~powershell lab-form.ps1
+param([string]$Log = "$PSScriptRoot\events.log", [switch]$Minimized)
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$lock = Join-Path $PSScriptRoot 'form.lock'
+Set-Content $lock $PID
+Set-Content $Log 'started'
+$f = New-Object System.Windows.Forms.Form
+$f.Text = 'Lab Target Window'
+$f.StartPosition = 'Manual'; $f.Location = New-Object System.Drawing.Point(40, 40)
+$f.ClientSize = New-Object System.Drawing.Size(320, 200)
+$f.BackColor = [System.Drawing.Color]::White
+$p = New-Object System.Windows.Forms.Panel
+$p.Dock = 'Fill'
+$p.Add_Paint({ param($s, $e)
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 200, 30, 30)), 6
+    $e.Graphics.DrawRectangle($pen, 3, 3, $s.ClientSize.Width - 7, $s.ClientSize.Height - 7)
+})
+$p.Add_MouseMove({ param($s, $e) Add-Content $Log "move $($e.X),$($e.Y)" })
+$p.Add_MouseDown({ param($s, $e) Add-Content $Log "down $($e.Button) $($e.X),$($e.Y)" })
+$p.Add_MouseUp({ param($s, $e) Add-Content $Log "up $($e.Button)" })
+$f.Add_MouseWheel({ param($s, $e) Add-Content $Log "wheel $($e.Delta)" })
+$f.KeyPreview = $true
+$f.Add_KeyDown({ param($s, $e) Add-Content $Log "key $($e.KeyCode)" })
+$f.Add_KeyPress({ param($s, $e) Add-Content $Log "char $([int]$e.KeyChar)" })
+$f.Add_FormClosing({ Remove-Item $lock -ErrorAction SilentlyContinue; Add-Content $Log 'closing: lock removed' })
+$f.Controls.Add($p)
+if ($Minimized) { $f.WindowState = 'Minimized' }
+[void]$f.ShowDialog()
+~~~
+
+نافذة بيضا فيها إطار أحمر عرضه ٦، وكل حاجة بتوصلها بتتكتب في [[events.log]]: ده «الدليل» إن الرسالة وصلت. وبتعمل [[form.lock]] وهي شغّالة وبتمسحه وهي بتتقفل (زي برامج كتير بتعمل ملف قفل عشان متتفتحش مرتين).
+
+---
+
+## ٢. الـ functions بتاعة ويندوز
+
+~~~csharp win32w.cs
+using System;
+using System.Runtime.InteropServices;
+public static class LabWinW {
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint mapType);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+    public static IntPtr MakeLParam(int lo, int hi) { return (IntPtr)((hi << 16) | (lo & 0xFFFF)); }
+}
+~~~
+
+[[Add-Type -TypeDefinition (Get-Content -Raw .\win32w.cs)]] بيترجم الملف ده في الذاكرة، وبعدها [[[LabWinW]::PostMessage(...)]] بينادي الـ function الحقيقية في ويندوز. واسم النوع مينفعش يتعرّف مرتين في نفس الجلسة، فلو غيّرت الملف افتح نافذة جديدة (أو غيّر الاسم).
+
+### فخ ١: من غير [[CharSet.Unicode]] العربي بيوصل غلط
+
+النسخة الأولى من الملف ([[win32.cs]]) كانت [[[DllImport("user32.dll")]]] من غير [[CharSet]]. بعتنا [[WM_CHAR]] بـ [[a]] و [[م]]:
+
+~~~text events.log
+char 97
+char 69
+~~~
+
+[[a]] = 97 صح، و [[م]] (رقمها 1605 = [[0x645]]) وصلت 69 = [[0x45]]: البايت الواطي بس. من غير [[CharSet]]، .NET بينادي النسخة الـ ANSI من الـ function ([[PostMessageA]])، وويندوز بيعامل الحرف كحرف ANSI. مع [[CharSet = CharSet.Unicode]] بينادي [[PostMessageW]]، ووصل [[char 1605]].
+
+---
+
+## ٣. افتح النافذة من غير ما تسرق التركيز
+
+أول محاولة: [[Start-Process pwsh ... -WindowStyle Minimized]]. وقبل وبعد قارنّا [[GetForegroundWindow()]] (النافذة النشطة حاليًا):
+
+~~~text الناتج
+foreground unchanged: False
+~~~
+
+حاجة خدت التركيز من اليوزر (نافذة الـ console بتاعة pwsh الجديدة). المحاولة اللي اشتغلت:
+
+~~~powershell
+$fg = [LabWinW]::GetForegroundWindow()
+$proc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\lab-form.ps1", '-Minimized' -WindowStyle Hidden -PassThru
+# ... استنى MainWindowHandle ...
+[LabWinW]::ShowWindowAsync($h, 4)
+~~~
+
+~~~text الناتج (مع قراية الحالة بـ UI Automation)
+state after start: Minimized
+foreground unchanged: True
+state after SW_SHOWNOACTIVATE: Normal
+foreground is ours: False; foreground unchanged: True
+~~~
+
+- [[-WindowStyle Hidden]]: الـ console بتاع pwsh اللي شايل النافذة ميظهرش خالص.
+- النافذة نفسها بتبدأ [[Minimized]]: متصغّرة مبتاخدش الكيبورد.
+- [[ShowWindowAsync(h, 4)]]: [[4]] = [[SW_SHOWNOACTIVATE]]، بيرجّعها لحجمها **من غير** ما يخليها النشطة. و [[Async]] = متستناش النافذة ترد (لو البرنامج مشغول، السكربت ميعلقش).
+- وعلى برنامج حقيقي (مش pwsh شايل فورم): [[Start-Process app.exe -WindowStyle Minimized]] بيطلب من البرنامج يبدأ متصغّر، وبعدين نفس [[ShowWindowAsync(h, 4)]]. (ده من الوثائق: البرنامج نفسه ممكن يتجاهل الطلب، فاقيس [[GetForegroundWindow]] قبل وبعد زي ما عملنا.)
+
+والصورة اللي اتاخدت بعدها (تحت) شريط العنوان فيها **رمادي**: يعني النافذة مش النشطة.
+
+---
+
+## ٤. ابعت ماوس وكيبورد وعجلة
+
+### فخ ٢: [[$null]] بيبقى نص فاضي
+
+~~~powershell
+$panel = [LabWinW]::FindWindowEx($h, [IntPtr]::Zero, $null, $null)
+"panel handle found: $($panel -ne [IntPtr]::Zero)"
+~~~
+
+~~~text الناتج
+panel handle found: False
+~~~
+
+اللوحة موجودة. بس PowerShell لما بيبعت [[$null]] لـ parameter نوعه [[string]] بيحوّله لـ [[""]]، و [[FindWindowEx]] فهمها «class اسمه فاضي». الحل [[[NullString]::Value]]: قيمة null حقيقية للـ strings. بعدها [[True]].
+
+### الرسايل
+
+~~~powershell step2.ps1 (الجزء المهم)
+[LabWinW]::PostMessage($panel, 0x200, [IntPtr]0, [LabWinW]::MakeLParam(50, 60))      # WM_MOUSEMOVE
+[LabWinW]::PostMessage($panel, 0x201, [IntPtr]1, [LabWinW]::MakeLParam(50, 60))      # WM_LBUTTONDOWN
+[LabWinW]::PostMessage($panel, 0x202, [IntPtr]0, [LabWinW]::MakeLParam(50, 60))      # WM_LBUTTONUP
+$scan = [LabWinW]::MapVirtualKey(0x41, 0)                                            # scan code للـ A
+[LabWinW]::PostMessage($panel, 0x100, [IntPtr]0x41, [IntPtr](1 -bor ($scan -shl 16)))  # WM_KEYDOWN
+[LabWinW]::PostMessage($h, 0x20A, [IntPtr](120 -shl 16), [LabWinW]::MakeLParam($r.Left + 100, $r.Top + 100))  # WM_MOUSEWHEEL
+~~~
+
+~~~text events.log
+move 50,60
+down Left 50,60
+up Left
+key A
+wheel 120
+char 1588
+~~~
+
+| الرسالة | الرقم | [[wParam]] | [[lParam]] |
+|---|---|---|---|
+| [[WM_MOUSEMOVE]] | [[0x200]] | الزراير المضغوطة (0 = ولا حاجة) | x و y جوه النافذة دي |
+| [[WM_LBUTTONDOWN]] / [[UP]] | [[0x201]] / [[0x202]] | [[1]] = الشمال مضغوط | x و y |
+| [[WM_KEYDOWN]] / [[UP]] | [[0x100]] / [[0x101]] | كود الزرار ([[0x41]] = A) | عدد التكرار (1) و scan code في البتات 16–23 |
+| [[WM_CHAR]] | [[0x102]] | الحرف نفسه (يونيكود) | 1 |
+| [[WM_MOUSEWHEEL]] | [[0x20A]] | المسافة في الـ 16 bit العالية (120 = تكة واحدة لفوق) | إحداثيات **الشاشة** مش النافذة |
+
+[[MapVirtualKey(0x41, 0)]] طلّع [[30]]: الـ scan code (رقم الزرار نفسه في الكيبورد). برامج كتير بتقراه، فلو بعته صفر ممكن تتجاهل الضغطة.
+
+### فخ ٣: [[WM_KEYDOWN]] بيتترجم بلغة الكيبورد
+
+آخر سطر [[char 1588]] = [[ش]]، مش [[a]]. الـ [[WM_KEYDOWN]] اللي بعتناه عدّى على [[TranslateMessage]] في البرنامج، وده بيحوّل «زرار A» لحرف **حسب لغة الكيبورد الحالية**، وكانت عربي ([[ar-EG]])، والـ A في الكيبورد العربي = ش. للنص استخدم [[WM_CHAR]] بالحرف نفسه، و [[KEYDOWN]] للزراير اللي ملهاش حرف (Enter و Tab والأسهم).
+
+---
+
+## ٥. صوّر النافذة وقيس فيها
+
+### فخ ٤: [[System.Drawing]] جوه [[Add-Type]]
+
+أول فكرة: نكتب الـ capture كله في C# ونرجّع [[Bitmap]]:
+
+~~~text الناتج (PowerShell 7.7)
+error CS1069: The type name 'Bitmap' could not be found in the namespace 'System.Drawing'. This type has been forwarded to assembly 'System.Drawing.Common, ...' Consider adding a reference to that assembly.
+~~~
+
+~~~text الناتج (Windows PowerShell 5.1)
+The type or namespace name 'Bitmap' could not be found (are you missing a using directive or an assembly reference?)
+~~~
+
+الكود اللي بتترجمه [[Add-Type]] مبيشوفش المكتبات اللي حمّلتها في الجلسة؛ ليه قايمة references لوحده. وفي .NET الحديث [[Bitmap]] اتنقل لـ [[System.Drawing.Common]]. (في نسخ تانية الرقم ممكن يطلع [[CS0012]] بنفس المعنى.) حلّين اتجرّبوا الاتنين:
+
+- خلّي C# للـ [[DllImport]] بس ([[IntPtr]] وأرقام)، والرسم في PowerShell نفسه بعد [[Add-Type -AssemblyName System.Drawing]]. ده اللي تحت.
+- أو [[-ReferencedAssemblies]]: [['System.Drawing.Common', 'System.Drawing.Primitives']] في 7، و [['System.Drawing']] في 5.1.
+
+السكربتات الجاية بتقرا رقم النافذة من [[form.pid]]، فالنافذة لازم تفضل مفتوحة: شغّل أول ٦ سطور من المثال (من غير [[CloseMainWindow]])، وبعدها:
+
+~~~powershell
+$proc.Id | Set-Content .\form.pid
+~~~
+
+~~~powershell step3.ps1
+param([uint32]$Flags = 2, [switch]$Aware)
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32w.cs")
+Add-Type -AssemblyName System.Drawing
+if ($Aware) { [void][LabWinW]::SetProcessDPIAware() }
+$h = (Get-Process -Id (Get-Content "$PSScriptRoot\form.pid")).MainWindowHandle
+$r = New-Object LabWinW+RECT
+[void][LabWinW]::GetWindowRect($h, [ref]$r)
+$w = $r.Right - $r.Left; $hh = $r.Bottom - $r.Top
+"window rect: $w x $hh"
+$bmp = New-Object System.Drawing.Bitmap $w, $hh
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$dc = $g.GetHdc()
+$ok = [LabWinW]::PrintWindow($h, $dc, $Flags)
+$g.ReleaseHdc($dc); $g.Dispose()
+"PrintWindow flags=$Flags ok=$ok"
+$bmp.Save((Join-Path $PSScriptRoot "snap-$Flags.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+$y = [int]($hh / 2)
+$red = @(); for ($x = 0; $x -lt $w; $x++) { $c = $bmp.GetPixel($x, $y); if ($c.R -gt 150 -and $c.G -lt 90 -and $c.B -lt 90) { $red += $x } }
+"red pixels on row $__{y}: count=$($red.Count) first=$($red[0]) last=$($red[-1])"
+$bmp.Dispose()
+~~~
+
+~~~text الناتج (7.7، الشاشة على ١٢٥٪)
+window rect: 336 x 239
+PrintWindow flags=2 ok=True
+red pixels on row 120: count=11 first=8 last=325
+red runs: 8-13 (6px), 321-325 (5px)
+~~~
+
+(سطر [[red runs]] من نسخة السكربت اللي بتجمّع البكسلات المتتالية: التمرين التالت.)
+
+- [[GetWindowRect]]: مكان وحجم النافذة. و [[Bitmap]] بنفس الحجم.
+- [[Graphics.FromImage]] و [[GetHdc()]]: «سطح رسم» ويندوز يقدر يرسم عليه، و [[PrintWindow]] بيطلب من النافذة ترسم نفسها عليه. لازم [[ReleaseHdc]] قبل ما تستخدم الصورة.
+- الـ flags: [[0]] النافذة كلها بالطريقة القديمة، و [[1]] ([[PW_CLIENTONLY]]) المحتوى من غير الإطار، و [[2]] ([[PW_RENDERFULLCONTENT]]) بيطلب المحتوى من الـ compositor، ودي اللازمة لنوافذ بترسم بالـ GPU (متصفحات و Electron وألعاب) واللي بـ [[0]] بتطلع سودا (من الوثائق؛ نافذتنا GDI فالتلاتة اشتغلوا). و [[3]] = الاتنين.
+- **القياس:** صف بكسلات في نص الصورة، وكل بكسل أحمر بيتسجّل. الإطار طلع من 8 لـ 13 = ٦ بكسل، زي القلم. والـ 8 الأولانيين **أسود** في الصورة: دي حافة الـ resize الشفافة اللي ويندوز 10 و 11 بيحطها حوالين النافذة وبتتحسب في [[GetWindowRect]].
+
+### الـ DPI: نفس النافذة بحجمين
+
+~~~text الناتج (step4.ps1 بدون وبعد SetProcessDPIAware، شاشة ١٢٥٪)
+window: left=40 top=40 size=336x239  client=320x200
+SetProcessDPIAware: True
+window: left=50 top=50 size=420x299  client=400x250
+~~~
+
+السكربت من غير [[SetProcessDPIAware]] ويندوز بيكدب عليه: بيديله الأرقام **قبل** التكبير (عشان البرامج القديمة متتلخبطش). بعد ما يعلن إنه فاهم الـ DPI، بياخد البكسلات الحقيقية: [[336 × 1.25 = 420]]. فلو هتضغط بإحداثيات من صورة شاشة، أو تقارن مقاس من الصورة بمقاس في الكود، لازم الاتنين بنفس الوحدة. والنافذة نفسها (مش DPI aware) بترسم بالمقاس الصغير، فالصورة من [[PrintWindow]] لما السكربت aware بيبقى فيها المحتوى في ٣٣٦ بس من الـ ٤٢٠.
+
+---
+
+## ٦. لو لازم [[SendInput]]: احرس كل حرف
+
+برامج كتير مبتسمعش للرسايل المبعوتة (ألعاب، وبرامج بتقرا الكيبورد مباشرة)، فمفيش غير [[SendInput]]. الكود ده من وثائق Microsoft واتترجم في 7 و 5.1 ([[INPUT size = 40]])، بس **متشغّلش** في الدرس عشان بيكتب في النافذة النشطة على جهاز عليه حد:
+
+~~~csharp sendinput.cs
+using System;
+using System.Runtime.InteropServices;
+public static class LabKeys {
+    [StructLayout(LayoutKind.Sequential)] struct KEYBDINPUT { public ushort wVk, wScan; public uint dwFlags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Sequential)] struct MOUSEINPUT { public int dx, dy; public uint data, flags, time; public IntPtr extra; }
+    [StructLayout(LayoutKind.Explicit)] struct UNION { [FieldOffset(0)] public MOUSEINPUT mi; [FieldOffset(0)] public KEYBDINPUT ki; }
+    [StructLayout(LayoutKind.Sequential)] struct INPUT { public uint type; public UNION u; }
+    [DllImport("user32.dll", SetLastError = true)] static extern uint SendInput(uint n, INPUT[] inputs, int size);
+    const uint INPUT_KEYBOARD = 1, KEYEVENTF_UNICODE = 0x4, KEYEVENTF_KEYUP = 0x2;
+    public static uint TypeChar(char c) {
+        var down = new INPUT { type = INPUT_KEYBOARD };
+        down.u.ki = new KEYBDINPUT { wScan = c, dwFlags = KEYEVENTF_UNICODE };
+        var up = down; up.u.ki.dwFlags = KEYEVENTF_UNICODE | KEYEVENTF_KEYUP;
+        return SendInput(2, new[] { down, up }, Marshal.SizeOf(typeof(INPUT)));
+    }
+    public static int InputSize() { return Marshal.SizeOf(typeof(INPUT)); }
+}
+~~~
+
+- [[KEYEVENTF_UNICODE]] (flags = [[4]]): الحرف نفسه في [[wScan]]، فالعربي بيتكتب صح **من غير** ما تغيّر لغة الكيبورد.
+- [[INPUT]] لازم حجمه يبقى صح ([[40]] على 64-bit) وإلا [[SendInput]] بيرجّع 0 ومبيعملش حاجة.
+
+والفخ الأهم: عشان [[SendInput]] يكتب في نافذتك لازم تبقى النشطة، و [[SetForegroundWindow]] **ممكن يفشل في صمت**: ويندوز مبيسمحش لأي برنامج ياخد التركيز من اليوزر وقت ما يحب (قواعد الـ foreground lock في الوثائق)، فبيخلي زرار البرنامج في شريط المهام يومض بس. ساعتها كل حرف بيروح للنافذة اللي اليوزر فيها. الحل: اتأكد **قبل كل حرف**:
+
+~~~powershell step5.ps1
+function Send-TextGuarded([IntPtr]$Target, [string]$Text) {
+    foreach ($ch in $Text.ToCharArray()) {
+        if ([LabWinW]::GetForegroundWindow() -ne $Target) {
+            Write-Warning "foreground is not the lab window: stopped before '$ch'"
+            return $false
+        }
+        # هنا: [LabKeys]::TypeChar($ch)
+    }
+    return $true
+}
+"typed: " + (Send-TextGuarded $h 'مرحبا')
+~~~
+
+~~~text الناتج (النافذة مفتوحة بس مش النشطة)
+WARNING: foreground is not the lab window: stopped before 'م'
+typed: False
+~~~
+
+قبل كل حرف مش قبل أول حرف بس: اليوزر ممكن يدوس على نافذة تانية في نص الكلمة. وبرضه [[SetCursorPos]] و [[mouse_event]] بيحرّكوا الماوس الحقيقي، فمتستخدمهمش وحد شغّال على الجهاز.
+
+---
+
+## ٧. اقفل ونضّف
+
+~~~powershell
+$p.CloseMainWindow(); $p.WaitForExit(5000)
+~~~
+
+~~~text الناتج
+close sent: True
+exited in 5s: True
+lock left: False
+closing: lock removed
+~~~
+
+ولو قفلتها بـ [[Stop-Process]]:
+
+~~~text الناتج (step7.ps1)
+killed; lock left: True
+started
+lock belongs to pid 16860 (alive: False)
+after cleanup: False
+~~~
+
+[[Stop-Process]] بيقتل العملية فورًا، فكود القفل مبيشتغلش و [[form.lock]] فضل، والمرة الجاية البرنامج ممكن يقول «مفتوح بالفعل». لو اضطريت تقتل: اتأكد إن العملية اللي في ملف القفل ميتة، وامسح الملف بـ [[Remove-Item -LiteralPath]] (المسار حرفي، فـ [[[ ]]] أو [[*]] في اسم فولدر متتفهمش wildcards). و [[CloseMainWindow()]] الأول دايمًا، طالما مفيش شغل مش محفوظ هيطلّع سؤال «تحفظ؟».
+
+---
+
+## الخلاصة
+
+| عايز | استخدم | فخ |
+|---|---|---|
+| نافذة من غير ما تاخد التركيز | [[-WindowStyle Minimized]] ثم [[ShowWindowAsync(h, 4)]] | console الـ host لازم [[Hidden]] |
+| ضغطة ماوس | [[PostMessage]] [[0x201]]/[[0x202]] و [[MakeLParam(x, y)]] | الإحداثيات جوه النافذة اللي بتبعتلها (الابن) |
+| نص | [[WM_CHAR]] [[0x102]] | [[CharSet.Unicode]]، و [[KEYDOWN]] بيتترجم بلغة الكيبورد |
+| ابن جوه النافذة | [[FindWindowEx]] | [[[NullString]::Value]] مش [[$null]] |
+| صورة | [[PrintWindow]] بـ [[2]] أو [[3]] | الرسم في PowerShell، مش C# من غير references |
+| مقاسات | [[SetProcessDPIAware]] | ١٢٥٪: ٣٣٦ بقت ٤٢٠ |
+| [[SendInput]] | [[KEYEVENTF_UNICODE]] | [[GetForegroundWindow]] قبل كل حرف |
+| تقفل | [[CloseMainWindow()]] | [[Stop-Process]] بيسيب ملفات القفل |`,
+          deep: {
+            why: R`اختبار برنامج سطح مكتب أو أتمتة حاجة فيه (تصوير شاشاته للتوثيق، أو تجربة نفس الخطوات بعد كل build) غالبًا بيتعمل على جهاز حد شغّال عليه، أو على جهازك وانت بتكمّل شغل. سكربت بيكتب في النافذة الغلط ممكن يبعت كلام في شات، أو يمسح سطر في ملف. والفرق بين الطريقتين هو الفرق بين «اختبار» و «حادثة».`,
+            how: R`كل نافذة في ويندوز ليها طابور رسايل، والـ thread بتاعها بيلف: [[GetMessage]] ثم [[TranslateMessage]] (اللي بيطلّع [[WM_CHAR]] من [[WM_KEYDOWN]] حسب لغة الكيبورد) ثم [[DispatchMessage]] (اللي بيوصّلها للـ window procedure). [[PostMessage]] بيحط رسالة في الطابور ده مباشرة، فالبرنامج بيعاملها زي الحقيقية، بس حالة الكيبورد العامة ([[GetKeyState]]) والماوس الحقيقي متتغيرش، فالبرامج اللي بتسأل عن الحالة دي ممكن تتجاهلها. [[SendInput]] بيحط الأحداث في طابور الإدخال العام للنظام، فبتروح للنافذة النشطة زي الكيبورد بالظبط. و [[PrintWindow]] بيبعت [[WM_PRINT]] للنافذة أو بيطلب الصورة من DWM مع [[PW_RENDERFULLCONTENT]].`,
+            when: R`اختبار برنامج WinForms أو WPF أو Win32 أو Electron بتاعك، وتصوير شاشات برنامج للتوثيق بعد كل build، وقياس حاجة في الواجهة (عرض حافة، لون، مكان) بدل ما تقيسها بعينك. ولما UI Automation (الدرس اللي قبله) مش كفاية لأن البرنامج مبيعرضش عناصره (ألعاب، أو رسم بالـ GPU).`,
+            mistakes: R`[[SendInput]] من غير ما تتأكد من النافذة النشطة، أو تتأكد مرة في الأول بس. و [[SetForegroundWindow]] وتفتكر إنه نجح. و [[DllImport]] من غير [[CharSet.Unicode]] فالعربي يوصل بايت. و [[$null]] لـ parameter نصي. و [[WM_KEYDOWN]] للحروف فتتترجم بلغة الكيبورد. و [[PrintWindow]] بـ [[0]] على نافذة GPU فتطلع سودا. وتقارن مقاسات من سكربت مش DPI aware بمقاسات حقيقية. و [[Stop-Process]] وتسيب ملفات القفل. و [[Remove-Item]] من غير [[-LiteralPath]] على مسار فيه أقواس.`,
+          },
+          sol: R`المثال (7.7): أربع سطور [[True]] (ShowWindowAsync والرسالتين و CloseMainWindow)، واللوج: [[started | down Left 50,60 | char 1605 | closing: lock removed]]. [[drive.ps1]] في 5.1 و 7.7: [[PrintWindow: True]] و [[focus untouched: True]] و [[close: True, exited: True]] ونفس اللوج ومعاه [[char 111 | char 107]]. [[win32.cs]] من غير Unicode: [[char 97]] و [[char 69]]. [[FindWindowEx]] بـ [[$null]]: [[panel handle found: False]]. [[WM_KEYDOWN]] بـ A وكيبورد عربي: [[key A]] و [[char 1588]]. [[CS1069]] في 7.7 ورسالة [[could not be found]] في 5.1، والحلّين طبعوا [[refs ok: 10]] و [[in PowerShell: 10]]. الصورة: [[window rect: 336 x 239]] و [[red runs: 8-13 (6px), 321-325 (5px)]]، ومع DPI aware [[420x299]]. والحارس: [[stopped before 'م']].
+
+اتجرّب على ويندوز 11 (تكبير ١٢٥٪، كيبورد عربي) على نافذة اتعملت للدرس، واليوزر شغّال على الجهاز: التركيز متغيّرش ولا الماوس اتحرّك. [[SendInput]] اتترجم بس ومتنادىش، والكلام عن [[SetForegroundWindow]] و [[PW_RENDERFULLCONTENT]] مع نوافذ GPU من وثائق Microsoft.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: لكل حاجة، الرقم أو القيمة: رسالة «الحرف ده اتكتب»، و «الزرار الشمال اتداس»، وأمر «اعرض من غير ما تنشّط» في [[ShowWindowAsync]]، وflag الـ [[PrintWindow]] لنافذة متصفح، وflag الـ [[SendInput]] للعربي، والقيمة اللي تبعتها بدل [[$null]] لـ string.`, done: R`[[0x102]] و [[0x201]] و [[4]] و [[2]] و [[4]] ([[KEYEVENTF_UNICODE]]) و [[[NullString]::Value]]، وعارف ليه كل واحد.`, sol: R`| الحاجة | القيمة | ليه |
+|---|---|---|
+| الحرف اتكتب | [[WM_CHAR]] = [[0x102]] | الحرف نفسه، من غير ترجمة لغة الكيبورد |
+| الزرار الشمال اتداس | [[WM_LBUTTONDOWN]] = [[0x201]] (والرفع [[0x202]]) | ومعاه [[MK_LBUTTON]] = 1 في [[wParam]] |
+| اعرض من غير ما تنشّط | [[SW_SHOWNOACTIVATE]] = [[4]] | اليوزر يفضل في نافذته |
+| PrintWindow لمتصفح | [[PW_RENDERFULLCONTENT]] = [[2]] (أو [[3]] من غير الإطار) | المتصفح بيرسم بالـ GPU، و [[0]] بيطلّعها سودا |
+| SendInput عربي | [[KEYEVENTF_UNICODE]] = [[4]] | الحرف في [[wScan]] |
+| بدل [[$null]] | [[[NullString]::Value]] | [[$null]] بيتحوّل لـ [[""]] في parameter نصي |
+
+الغلطة الشائعة: تخلط [[4]] بتاع [[ShowWindowAsync]] بـ [[4]] بتاع [[SendInput]]: نفس الرقم، معنيين مختلفين في مكانين.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: السكربت ده بيبعت كلمة [[سلام]] للنافذة التجريبية، واللوج مفيهوش ولا حرف، ومفيش ولا error. لاقي الغلطتين (واحدة مستخبية ورا التانية) وصلّحهم من غير ما تغيّر طريقة الإرسال ([[PostMessage]] و [[WM_CHAR]]).
+
+~~~powershell send-word.ps1
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class W1 {
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+}
+'@
+$h = (Get-Process -Id (Get-Content .\form.pid)).MainWindowHandle
+$panel = [W1]::FindWindowEx($h, [IntPtr]::Zero, $null, $null)
+foreach ($c in 'سلام'.ToCharArray()) { [W1]::PostMessage($panel, 0x102, [IntPtr][int]$c, [IntPtr]1) | Out-Null }
+~~~`, done: R`اللوج بيطلّع [[char 1587 | char 1604 | char 1575 | char 1605]]، وعارف كانت إيه الغلطتين.`, sol: R`~~~powershell send-word.ps1
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class W2 {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+}
+'@
+$h = (Get-Process -Id (Get-Content .\form.pid)).MainWindowHandle
+$panel = [W2]::FindWindowEx($h, [IntPtr]::Zero, [NullString]::Value, [NullString]::Value)
+foreach ($c in 'سلام'.ToCharArray()) { [W2]::PostMessage($panel, 0x102, [IntPtr][int]$c, [IntPtr]1) | Out-Null }
+~~~
+
+~~~text events.log: البايظ (7.7)
+started
+~~~
+
+~~~text events.log: بعد ما صلّحنا [[$null]] بس
+started
+char 51
+char 68
+char 39
+char 69
+~~~
+
+~~~text events.log: بعد الاتنين
+char 1587
+char 1604
+char 1575
+char 1605
+~~~
+
+**الغلطتين:** (١) [[$null]] اتحوّل [[""]] فـ [[FindWindowEx]] رجّع صفر. و [[PostMessage]] على handle صفر **مش خطأ**: معناها «ابعت الرسالة لطابور الـ thread بتاعي أنا»، فرجّعت [[True]] (جرّبناها: [[PostMessage to handle 0: True]]) والرسايل راحت للسكربت نفسه. (٢) لما صلّحنا الأولى ظهرت التانية: [[51 68 39 69]] = البايت الواطي من [[0x633 0x644 0x627 0x645]] (س ل ا م)، لأن من غير [[CharSet.Unicode]] .NET بينادي [[PostMessageA]]. واسم النوع اتغيّر لـ [[W2]] لأن [[W1]] اتعرّف في الجلسة ومينفعش يتعرّف تاني بشكل مختلف. والملف لازم يتحفظ UTF-8 (و 5.1 محتاج BOM) عشان [['سلام']] توصل صح.
+
+الغلطة الشائعة: تعتمد على اللي [[PostMessage]] بيرجّعه عشان تعرف إن الـ handle صح. اتأكد بنفسك قبل ما تبعت: [[if ($panel -eq [IntPtr]::Zero) { throw 'panel not found' }]].` },
+            { lvl: 'تطبيق', t: R`ابني قياس: زوّد على [[step3.ps1]] دالة [[Get-ColorRuns]] بتاخد صف بكسلات وشرط لون، وترجّع كل مجموعة بكسلات متتالية بأولها وآخرها وعرضها. وبعدين قيس الإطار الأحمر في الصف الأفقي اللي في النص، وفي **عمود** رأسي في النص كمان.`, done: R`الصف بيطلّع مجموعتين (يمين وشمال) والعمود مجموعتين (فوق وتحت)، وكل واحدة بعرضها بالبكسل، والأرقام قريبة من ٦ (عرض القلم).`, sol: R`~~~powershell runs.ps1
+Add-Type -AssemblyName System.Drawing
+function Get-ColorRuns([int[]]$Hits) {
+    if (-not $Hits) { return }
+    $start = $Hits[0]
+    for ($i = 1; $i -le $Hits.Count; $i++) {
+        if ($i -eq $Hits.Count -or $Hits[$i] -ne $Hits[$i - 1] + 1) {
+            [pscustomobject]@{ From = $start; To = $Hits[$i - 1]; Width = $Hits[$i - 1] - $start + 1 }
+            if ($i -lt $Hits.Count) { $start = $Hits[$i] }
+        }
+    }
+}
+$bmp = [System.Drawing.Bitmap]::FromFile("$PWD\snap-2.png")
+$isRed = { param($c) $c.R -gt 150 -and $c.G -lt 90 -and $c.B -lt 90 }
+$y = [int]($bmp.Height / 2); $x = [int]($bmp.Width / 2)
+$rowHits = 0..($bmp.Width - 1) | Where-Object { & $isRed $bmp.GetPixel($_, $y) }
+$colHits = 0..($bmp.Height - 1) | Where-Object { & $isRed $bmp.GetPixel($x, $_) }
+"row $__{y}:"; Get-ColorRuns $rowHits | Format-Table -AutoSize
+"column $__{x}:"; Get-ColorRuns $colHits | Format-Table -AutoSize
+$bmp.Dispose()
+~~~
+
+~~~text الناتج (5.1 و 7.7 نفس الأرقام، الصورة من step3 على شاشة ١٢٥٪)
+row 120:
+
+From  To Width
+----  -- -----
+   8  13     6
+ 321 325     5
+
+column 168:
+
+From  To Width
+----  -- -----
+  31  36     6
+ 224 229     6
+~~~
+
+**ليه كده:** البكسلات اللي بتطابق الشرط بتتجمع لما الفرق بين اللي بعده واللي قبله ١. والعمود بيبدأ من [[31]] مش 8، لأن فوق فيه شريط العنوان (حوالي ٣١ بكسل مع الحافة الشفافة). والعرض ٦ في كل الحتت ما عدا اليمين ٥: فرق بكسل واحد العين مش هتلاحظه والقياس كشفه. (السبب الأرجح تقريب القلم العريض المتمركز على خط الرسم؛ ولو محتاج حواف متساوية بالظبط ارسم المستطيل بـ [[FillRectangle]] أربع مرات.) ولاحظ [[$__{y}]] في النص: [[$y:]] من غير أقواس بيدّي [[ParserError]]، فخ النقطتين من درس النصوص.
+
+الغلطة الشائعة: تقيس من الصورة وانت ناسي إنها بمقاس «قبل التكبير»، وتقارنها برقم من الشاشة الحقيقية.` },
+            { lvl: 'تحدي', t: R`ابني [[Invoke-LabWindow]]: دالة بتشغّل النافذة التجريبية من غير ما تسرق التركيز، وتستنى الـ handle بحد أقصى ١٠ ثواني، وتنفّذ سكربت بلوك بياخد الـ handle، وفي الآخر (حتى لو البلوك وقع) تقفلها بـ [[CloseMainWindow]]، ولو مقفلتش في ٥ ثواني [[Stop-Process]] وتمسح ملف القفل لو صاحبه ميت. وترجّع [[focus untouched]] صح ولا غلط.`, done: R`بتشتغل مرتين ورا بعض في 7 و 5.1، ومع بلوك بيعمل [[throw]] النافذة برضه بتتقفل ومفيش [[form.lock]]، و [[focus untouched: True]].`, sol: R`~~~powershell invoke-labwindow.ps1
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32w.cs")
+function Invoke-LabWindow([scriptblock]$Do) {
+    $fg = [LabWinW]::GetForegroundWindow()
+    $proc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PSScriptRoot\lab-form.ps1", '-Minimized' -WindowStyle Hidden -PassThru
+    try {
+        $deadline = (Get-Date).AddSeconds(10)
+        while ($proc.MainWindowHandle -eq [IntPtr]::Zero) {
+            if ((Get-Date) -gt $deadline) { throw "lab window did not appear in 10s" }
+            Start-Sleep -Milliseconds 250; $proc.Refresh()
+        }
+        [void][LabWinW]::ShowWindowAsync($proc.MainWindowHandle, 4)
+        & $Do $proc.MainWindowHandle
+    } finally {
+        if (-not $proc.HasExited) {
+            [void]$proc.CloseMainWindow()
+            if (-not $proc.WaitForExit(5000)) { Stop-Process -Id $proc.Id -Force; $proc.WaitForExit() }
+        }
+        $lock = Join-Path $PSScriptRoot 'form.lock'
+        if (Test-Path -LiteralPath $lock) {
+            $owner = Get-Content -LiteralPath $lock
+            if (-not (Get-Process -Id $owner -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $lock }
+        }
+        "focus untouched: " + ([LabWinW]::GetForegroundWindow() -eq $fg)
+    }
+}
+Invoke-LabWindow { param($h) "handle ok: $($h -ne [IntPtr]::Zero)" }
+try { Invoke-LabWindow { param($h) throw 'step failed' } } catch { "caught: $_" }
+"lock left: " + (Test-Path -LiteralPath "$PSScriptRoot\form.lock")
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+handle ok: True
+focus untouched: True
+focus untouched: True
+caught: step failed
+lock left: False
+~~~
+
+**ليه كده:** كل حاجة بعد ما العملية اتعملت جوه [[try]]، فالـ [[finally]] بيقفل حتى لو الانتظار أو البلوك وقع. القفل بلطف الأول، والقتل بس لو مردتش في ٥ ثواني، وبعد القتل ملف القفل بيتمسح بس لو العملية اللي مكتوبة فيه ميتة (عشان متمسحش قفل نسخة تانية شغّالة). و [[focus untouched]] بيتقاس في الآخر، فلو حاجة خطفت التركيز في النص هتعرف.
+
+الغلطة الشائعة: [[Stop-Process]] على طول «عشان أسرع»، فكل تشغيلة بتسيب [[form.lock]] والمرة الجاية البرنامج يفتكر إنه مفتوح.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: PostMessageW", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-postmessagew" },
+            { t: "Microsoft Learn: PrintWindow", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-printwindow" },
+            { t: "Microsoft Learn: SendInput", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-sendinput" },
+            { t: "Microsoft Learn: SetForegroundWindow (foreground restrictions)", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setforegroundwindow" },
+            { t: "Microsoft Learn: ShowWindow (SW_SHOWNOACTIVATE)", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-showwindow" },
+            { t: "Microsoft Learn: Add-Type", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/add-type" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class CiWin {
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+  public static string Seen(string s) { return s == null ? "null" : "empty"; }
+  public static IntPtr MakeLParam(int lo, int hi) { return (IntPtr)((hi << 16) | (lo & 0xFFFF)); }
+}
+'@
+"dollar-null becomes: " + [CiWin]::Seen($null)
+"NullString becomes: " + [CiWin]::Seen([NullString]::Value)
+"lParam(50,60) = 0x{0:X}" -f [int64][CiWin]::MakeLParam(50, 60)`, expect: [R`dollar-null becomes: empty`, R`NullString becomes: null`, R`lParam(50,60) = 0x3C0032`] },
+          ],
+        },
+        {
+          cmd: "اقفل مصدر البيانات",
+          title: "توقّف شغل طويل من غير ما تخسر اللي اتعمل: اقفل اللي بيغذّيه مش البرنامج نفسه",
+          learn: R`تلاقي العملية اللي بتغذّي برنامج بالـ pipe بـ [[Get-CimInstance Win32_Process]] و [[ParentProcessId]]، وتتأكد إنها بتاعتك، وتوقّفها بـ [[Stop-Process -Id]]، فالبرنامج ياخد «نهاية الدخل» ويخلّص ويحفظ لوحده. وتعرف ليه الإيقاف بالاسم غلط، وإيه اللي بيحصل لو قتلت البرنامج بدل المصدر (على ويندوز ولينكس).`,
+          out: R`[[Stop-Process]] على [[PING.EXE]] بتاع الشغلانة بس، و [[True]] من [[WaitForExit]]، والملخص اتحفظ: [[lines=8 replies=6 max=1ms]]. ولو قتلت البرنامج: [[summary: (none)]] والـ ping لسه شغّال.`,
+          desc: R`عندك شغلانة طويلة فيها اتنين في pipe: **مصدر** بيطلّع بيانات (برنامج بيقرا كاميرا، أو [[ping]]، أو سكربت بيطلّع صور) و **برنامج** بياكلها وبيكتب النتيجة في الآخر (فيديو، أو ملخص، أو تقرير). عايز توقّف بدري وتاخد اللي اتعمل لحد دلوقتي.
+
+لو قتلت البرنامج: بيموت في النص ومبيكتبش النهاية (الفيديو مبيتقفلش صح، والملخص مبيتكتبش). الأحسن: **اقفل المصدر**. البرنامج بيشوف إن الدخل خلص (زي آخر الملف)، فبيخلّص اللي في إيده ويحفظ ويخرج لوحده. والمصدر بتلاقيه بأبوه ([[ParentProcessId]])، مش باسمه.`,
+          pre: ["ps/Get-Process / Stop-Process", "ps/Start-Process", "bash/kill"],
+          example: R`# Windows (PowerShell):
+$job = Start-Process cmd -ArgumentList '/c', 'ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1 > out.txt' -WindowStyle Hidden -PassThru
+Start-Sleep 5
+Get-CimInstance Win32_Process -Filter "Name='PING.EXE'" | Select-Object ProcessId, ParentProcessId, CommandLine
+$feeder = Get-CimInstance Win32_Process -Filter "Name='PING.EXE' AND ParentProcessId=$($job.Id)"
+Stop-Process -Id $feeder.ProcessId
+$job.WaitForExit(10000)
+Get-Content .\summary.txt`,
+          lines: [
+            R`شغّل الشغلانة: [[cmd /c]] بيشغّل الاتنين في pipe: [[ping -n 60]] (المصدر، ٦٠ ثانية) و [[consumer.ps1]] (البرنامج اللي بيعد الردود ويكتب الملخص في الآخر). [[-PassThru]] بيرجّع الـ process بتاع [[cmd]]، وده «أبو» الاتنين.`,
+            R`سيبه يشتغل شوية (في الحقيقة: لحد ما تقرر توقّف).`,
+            R`كل الـ [[PING.EXE]] على الجهاز. في التجربة كان فيه ping تاني شغّال قبلها، بيمثّل «شغل حد تاني» ([[Start-Process ping -ArgumentList '-n', '40', '127.0.0.2' -WindowStyle Hidden -PassThru]])، فطلعوا اتنين: واحد أبوه الشغلانة بتاعتنا، والتاني ([[127.0.0.2]]) أبوه حاجة تانية خالص. ده اللي كان هيموت لو وقّفت بالاسم.`,
+            R`المصدر بتاعنا بس: الاسم **و** الأب = [[$job.Id]]. [[Get-Process]] مفيهوش رقم الأب، عشان كده [[Win32_Process]].`,
+            R`وقّف المصدر برقمه بالظبط. الـ pipe بيتقفل، فالبرنامج بياخد نهاية الدخل.`,
+            R`استنى الشغلانة تخلص لوحدها، بحد أقصى ١٠ ثواني. طبع [[True]]: خلصت.`,
+            R`الملخص اتكتب: [[lines=8 replies=6 max=1ms]]. البرنامج لحق يقفل صح.`,
+          ],
+          try: R`احفظ [[consumer.ps1]] من الشرح، وشغّل المثال. وبعدين جرّب تقتل [[pwsh.exe]] اللي تحت الشغلانة بدل [[PING.EXE]]، وشوف [[summary.txt]] وشوف الـ ping لسه شغّال ولا لأ (ووقّفه برقمه بعدها).`,
+          teach: R`## الفكرة
+
+برنامج بيقرا من pipe بيفضل يقرا لحد ما الدخل **يخلص**. «الدخل خلص» معناها إن اللي بيكتب في الطرف التاني قفل الـ pipe، وده بيحصل أوتوماتيك لما العملية اللي بتكتب تموت. فعندك طريقتين توقّف بيهم:
+
+| توقّف مين | اللي بيحصل |
+|---|---|
+| البرنامج (اللي بياكل) | بيموت في نص سطر. مبيكتبش الملخص، ولا بيقفل الفيديو، ولا بيمسح ملفاته المؤقتة. والمصدر ممكن يفضل شغّال |
+| المصدر (اللي بيغذّي) | البرنامج بياخد نهاية الدخل، فبيكمّل الكود اللي بعد اللفّة: يحفظ ويخرج بكود عادي |
+
+---
+
+## ١. المعمل
+
+~~~powershell consumer.ps1
+# بياخد سطور من stdin، ويعد الردود، ويكتب الملخص لما الدخل يخلص
+$n = 0; $times = @()
+while ($null -ne ($line = [Console]::In.ReadLine())) {
+    $n++
+    if ($line -match 'time[=<](\d+)ms') { $times += [int]$Matches[1] }
+}
+"lines=$n replies=$($times.Count) max=$(($times | Measure-Object -Maximum).Maximum)ms" | Set-Content "$PSScriptRoot\summary.txt"
+'summary saved'
+~~~
+
+- [[[Console]::In.ReadLine()]]: بيقرا سطر من الـ stdin. بيرجّع [[$null]] **بس** لما الدخل يخلص (مش لما السطر فاضي). ده بالظبط «الدخل خلص».
+- اللي بعد الـ [[while]] هو «الحفظ في الآخر»: مبيشتغلش غير لو اللفّة خلصت طبيعي.
+
+والشغلانة: [[ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1 > out.txt]] جوه [[cmd /c]]، و [[cmd]] ده أبو الاتنين. (برنامج حقيقي زي ده: سكربت بيطلّع صور وبرنامج بيعمل منها فيديو، أو قارئ حساس وبرنامج بيلخّص.)
+
+---
+
+## ٢. لاقي المصدر بأبوه
+
+~~~text الناتج (7.7، فيه ping تاني شغّال لحد تاني)
+ProcessId ParentProcessId CommandLine
+--------- --------------- -----------
+     6476           32620 "C:\WINDOWS\system32\PING.EXE" -n 40 127.0.0.2
+    36648           15052 ping  -n 60 127.0.0.1
+~~~
+
+اتنين [[PING.EXE]]. بتاعنا اللي أبوه [[15052]] = [[$job.Id]]. و [[Stop-Process -Name ping]] كان هيقتل الاتنين، والتاني ممكن يكون شغل حد تاني (أو سكربت مراقبة بتاعك نسيته). اتأكد من حاجتين قبل ما توقّف:
+
+1. **الأب**: [[ParentProcessId]] = رقم الشغلانة اللي انت شغّلتها.
+2. **الأمر**: [[CommandLine]] هو اللي انت متوقعه (هنا [[-n 60 127.0.0.1]]).
+
+وفي الحالات اللي معندكش فيها [[$job]] (الشغلانة اتشغّلت من نافذة تانية): ابدأ من البرنامج اللي بياكل (اسمه وأمره معروفين)، وخد [[ParentProcessId]] بتاعه، ودوّر على اخواته اللي ليهم نفس الأب:
+
+~~~powershell
+$eater = Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object CommandLine -like '*consumer.ps1*'
+Get-CimInstance Win32_Process -Filter "ParentProcessId=$($eater.ParentProcessId)" | Select-Object ProcessId, Name, CommandLine
+~~~
+
+~~~text الناتج (الشغلانة متشغّلة من نافذة تانية)
+ProcessId Name        CommandLine
+--------- ----        -----------
+    11420 conhost.exe \??\C:\WINDOWS\system32\conhost.exe 0x4
+    10332 PING.EXE    ping  -n 60 127.0.0.1
+    33056 pwsh.exe    pwsh  -NoProfile -File consumer.ps1
+~~~
+
+([[conhost.exe]] ده الـ console اللي ويندوز بيعمله للـ [[cmd]] المستخبي؛ متلمسوش.)
+
+---
+
+## ٣. وقّف المصدر
+
+~~~text الناتج
+stopping feeder pid 37928 (parent 28696 = job 28696: True)
+job exited in 10s: True
+out.txt: summary saved
+summary: lines=8 replies=6 max=1ms
+~~~
+
+[[ping]] مات، والـ pipe اتقفل، و [[ReadLine()]] رجّع [[$null]]، فالبرنامج خرج من اللفّة وكتب الملخص وطبع [[summary saved]]، و [[cmd]] خلص لأن الاتنين خلصوا.
+
+### والعكس: لو قتلت البرنامج
+
+~~~text الناتج (Stop-Process على pwsh.exe اللي تحت الشغلانة)
+stopping consumer pid 7692 (parent 30504 = job 30504: True)
+job exited in 10s: False
+out.txt:
+summary: (none)
+~~~
+
+ومش بس الملخص ضاع: بعدها بثواني الـ [[PING.EXE]] كان لسه شغّال تحت [[cmd]] (و [[cmd]] نفسه لسه عايش مستنيه). [[ping]] بيكتب في pipe محدش بيقرا منه، والكتابة بتفشل، وهو مكمّل لحد الـ ٦٠ ردّ. فاضطرينا نوقّفه برقمه هو كمان. الدرس: اللي بيقتل البرنامج بيسيب وراه نص شغلانة.
+
+---
+
+## ٤. نفس الفكرة على لينكس (و WSL)
+
+~~~bash
+cd /tmp
+printf "%s\n" "for i in \$(seq 1 600); do echo tick \$i; sleep 0.1; done" > feeder.sh
+printf "%s\n" "n=0; while read -r line; do n=\$((n+1)); done" "echo lines=\$n > summary.txt; echo summary saved" > consumer.sh
+bash -c "bash feeder.sh | bash consumer.sh > out.txt" &
+job=$!
+sleep 2
+ps -o pid,ppid,args --ppid $job
+feeder=$(pgrep -P $job -f feeder.sh)
+kill $feeder
+wait $job; echo "job exit=$?"
+cat out.txt summary.txt
+~~~
+
+~~~text الناتج (ubuntu:24.04)
+    PID    PPID COMMAND
+     10       8 bash feeder.sh
+     11       8 bash consumer.sh
+job exit=0
+summary saved
+lines=20
+~~~
+
+- [[ps -o pid,ppid,args --ppid $job]]: العمليات اللي أبوها الشغلانة، بأوامرها. نفس [[Win32_Process]] و [[ParentProcessId]].
+- [[pgrep -P $job -f feeder.sh]]: رقم العملية اللي أبوها [[$job]] **و** أمرها فيه [[feeder.sh]]. [[-P]] = الأب، و [[-f]] = دوّر في الأمر كله مش الاسم بس.
+- [[kill]] من غير رقم إشارة = [[SIGTERM]]: «اقفل لو سمحت».
+- [[job exit=0]]: كود الـ pipe هو كود **آخر** أمر فيه (البرنامج)، وهو خلص عادي.
+
+والعكس على لينكس مختلف عن ويندوز: لما قتلنا [[consumer.sh]]، [[$__{PIPESTATUS[*]}]] طلّع [[141 143]]. [[143]] = 128 + 15 ([[SIGTERM]]، احنا قتلناه)، و [[141]] = 128 + 13 ([[SIGPIPE]]): المصدر مات لوحده أول ما حاول يكتب في pipe مقفول. على لينكس الكتابة في pipe مقفول بتموّت الكاتب افتراضيًا؛ على ويندوز بترجّع خطأ والبرنامج يقرر، و [[ping]] قرر يكمّل.
+
+---
+
+## الخلاصة
+
+1. ارسم الشغلانة: مين بيغذّي مين، ومين بيكتب النتيجة في الآخر.
+2. لاقي المصدر بـ **الأب والأمر** ([[Win32_Process]] و [[ParentProcessId]] و [[CommandLine]] على ويندوز، و [[pgrep -P]] و [[ps --ppid]] على لينكس)، مش بالاسم.
+3. وقّفه **برقمه** ([[Stop-Process -Id]] أو [[kill]]).
+4. استنى الشغلانة تخلص لوحدها ([[WaitForExit]] أو [[wait]]) بحد أقصى، واتأكد إن النتيجة اتكتبت.
+5. لو البرنامج مخلصش في الوقت: ساعتها بس توقّفه هو، وتعرف إن الناتج ممكن يكون ناقص.`,
+          deep: {
+            why: R`الشغل الطويل اللي بيتوقّف بدري حاجة يومية: تسجيل شاشة، أو تحويل فيديو، أو سكربت بيجمع بيانات من جهاز. وبرامج كتير (ffmpeg مثلًا) مبتكتبش «الفهرس» أو «الملخص» غير في الآخر، فلو ماتت في النص الملف كله ممكن يبقى بايظ. إنك تقفل المصدر بيدّيك نهاية طبيعية من غير ما البرنامج يكون عنده زرار «وقّف واحفظ».`,
+            how: R`الـ pipe عبارة عن طرفين: واحد للكتابة وواحد للقراية. لما كل اللي ماسكين طرف الكتابة يقفلوه (والموت بيقفله)، القراية بترجّع «نهاية» (0 bytes): [[ReadLine()]] بترجّع [[$null]] في .NET، و [[read]] بترجّع كود غلط في bash. ولما العكس يحصل (القارئ مات)، الكاتب بياخد [[SIGPIPE]] على لينكس (بيموت افتراضيًا)، و [[ERROR_NO_DATA]] على ويندوز (البرنامج يقرر). و [[Win32_Process.ParentProcessId]] بيتسجّل وقت إنشاء العملية ومبيتغيّرش، فلو الأب مات ممكن الرقم ده يتدّي لعملية جديدة؛ عشان كده بتتأكد من الأب **و** الأمر **و** إن الأب لسه عايش.`,
+            when: R`توقّف تسجيل أو تحويل في النص وعايز الملف يتقفل صح، أو سكربت بيغذّي أداة تلخيص وعايز التقرير، أو بتختبر برنامج وعايز تشوف بيعمل إيه لما الدخل يخلص فجأة.`,
+            mistakes: R`[[Stop-Process -Name]] أو [[taskkill /IM]] أو [[pkill name]] فيموت شغل حد تاني بنفس الاسم. وتقتل البرنامج بدل المصدر فتخسر الملخص ويفضل المصدر شغّال. وتعتمد على [[ParentProcessId]] لوحده من غير ما تشوف [[CommandLine]] وإن الأب لسه عايش. و [[pgrep -f]] بكلمة موجودة في أمر الأب كمان ([[pgrep -f feeder.sh]] من غير [[-P]] بيلاقي [[bash -c "bash feeder.sh | ..."]] نفسه). ومتستناش بعد ما توقّف، فتقرا الملف قبل ما يتكتب.`,
+          },
+          sol: R`المثال في 7.7 و 5.1: جدول فيه [[PING.EXE]] اتنين (واحد [[127.0.0.2]] أبوه مختلف و [[ping  -n 60 127.0.0.1]] أبوه الشغلانة)، و [[True]]، و [[lines=8 replies=6 max=1ms]]، والـ ping التاني فضل شغّال ([[other still running: True]]) ووقّفناه برقمه بعدها. قتل البرنامج بدل المصدر: [[job exited in 10s: False]] و [[summary: (none)]] والـ ping لسه تحت [[cmd]]. لينكس (ubuntu:24.04 في Docker): [[feeder=10]] ثم [[job exit=0]] و [[lines=20]]، وقتل البرنامج طلّع [[pipestatus=141 143]].`,
+          practice: [
+            { lvl: 'سريع', t: R`اقرا وتوقّع: في الشغلانة [[ping -n 60 127.0.0.1 | pwsh -File consumer.ps1]] على ويندوز، بعد ٥ ثواني، قول اللي هيحصل في كل حالة: (أ) [[Stop-Process]] على [[PING.EXE]] بتاعها، (ب) [[Stop-Process]] على [[pwsh.exe]] بتاعها، (ج) [[Stop-Process -Name ping]]، (د) نفس (ب) بس على لينكس بـ [[feeder.sh]] و [[consumer.sh]].`, done: R`لكل حالة: مين هيموت، والملخص هيتكتب ولا لأ، والمصدر هيفضل شغّال ولا لأ.`, sol: R`| الحالة | النتيجة | ليه |
+|---|---|---|
+| (أ) المصدر | الملخص اتكتب [[lines=8 replies=6 max=1ms]] والشغلانة خلصت ([[True]]) | الـ pipe اتقفل، و [[ReadLine()]] رجّع [[$null]] |
+| (ب) البرنامج | [[summary: (none)]] و [[job exited in 10s: False]]، والـ ping لسه شغّال | ويندوز: الكتابة في pipe مقفول بترجّع خطأ، و [[ping]] بيكمّل |
+| (ج) بالاسم | زي (أ) للشغلانة، **بس** كل ping تاني على الجهاز هيموت معاه | [[-Name]] بيوقّف كل العمليات اللي بالاسم ده (من وثائق [[Stop-Process]]؛ متجرّبش عشان ميوقّفش ping بتاع حد) |
+| (د) لينكس | البرنامج [[143]] والمصدر مات لوحده [[141]] | [[SIGPIPE]] بيموّت الكاتب افتراضيًا |
+
+الغلطة الشائعة: تفتكر إن (ب) زي (أ) «لأن الاتنين بيوقّفوا الشغلانة». (ب) بتوقّف النتيجة وبتسيب المصدر.` },
+            { lvl: 'تطبيق', t: R`ابني [[Stop-Feeder]]: دالة بتاخد رقم الشغلانة واسم المصدر، وترفض لو الشغلانة مش شغّالة، أو لو لقت تحتها صفر أو أكتر من عملية بالاسم ده، وإلا توقّفها برقمها وتستنى الشغلانة تخلص (بحد أقصى). جرّبها ٣ مرات: باسم غلط، وبالاسم الصح، وتاني بعد ما الشغلانة خلصت.`, done: R`أول مرة ترفض ([[found 0]])، والتانية توقّف وتطبع [[job finished]] والملخص بيتكتب، والتالتة ترفض ([[is not running]])، في 7 و 5.1.`, sol: R`~~~powershell stop-feeder.ps1
+function Stop-Feeder([int]$JobId, [string]$Name, [int]$TimeoutSec = 10) {
+    $job = Get-Process -Id $JobId -ErrorAction SilentlyContinue
+    if (-not $job) { throw "job $JobId is not running" }
+    $kids = @(Get-CimInstance Win32_Process -Filter "Name='$Name' AND ParentProcessId=$JobId")
+    if ($kids.Count -ne 1) { throw "expected 1 '$Name' under job $JobId, found $($kids.Count)" }
+    "stopping $($kids[0].ProcessId): $($kids[0].CommandLine.Trim())"
+    Stop-Process -Id $kids[0].ProcessId
+    if (-not $job.WaitForExit($TimeoutSec * 1000)) { throw "job $JobId did not finish in $TimeoutSec s" }
+    'job finished'
+}
+Set-Location $PSScriptRoot; Remove-Item summary.txt -ErrorAction SilentlyContinue
+$job = Start-Process cmd -ArgumentList '/c', 'ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1 > out.txt' -WindowStyle Hidden -PassThru
+Start-Sleep 4
+try { Stop-Feeder -JobId $job.Id -Name 'ffmpeg.exe' } catch { "refused: $_" }
+Stop-Feeder -JobId $job.Id -Name 'PING.EXE'
+Get-Content summary.txt
+try { Stop-Feeder -JobId $job.Id -Name 'PING.EXE' } catch { "refused: $_" }
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الشكل؛ الأرقام بتتغير كل مرة فكتبناها <pid>)
+refused: expected 1 'ffmpeg.exe' under job <pid>, found 0
+stopping <pid>: ping  -n 60 127.0.0.1
+job finished
+lines=7 replies=5 max=1ms
+refused: job <pid> is not running
+~~~
+
+**ليه كده:** [[@(...)]] بيخلي النتيجة array حتى لو عنصر واحد أو مفيش، فـ [[.Count]] مضمون. والرفض لو أكتر من واحد مهم: لو الشغلانة فيها مصدرين بنفس الاسم، اختيار واحد عشوائي ممكن يوقّف الغلط. و [[.Trim()]] لأن [[CommandLine]] بتاع [[cmd]] بيسيب مسافة في الآخر. والتحقق إن الشغلانة عايشة في الأول بيحمي من رقم قديم اتدّى لعملية تانية.
+
+الغلطة الشائعة: [[Get-CimInstance ... | Stop-Process]] على طول من غير ما تعد النتايج: لو الفلتر طلع أوسع من اللي فاكره هيوقّف كله.` },
+            { lvl: 'تحدي', t: R`على لينكس (Docker [[ubuntu:24.04]]): ابني نفس المعمل بـ [[feeder.sh]] و [[consumer.sh]]، ووقّف المصدر بـ [[pgrep -P]]، واطبع كود الشغلانة والملخص. وبعدين جرّب العكس (اقتل [[consumer.sh]]) واطبع [[$__{PIPESTATUS[*]}]] جوه الشغلانة، وفسّر الرقمين.`, done: R`الحالة الأولى: [[job exit=0]] والملخص فيه رقم أقل من 600. التانية: [[pipestatus=141 143]] ومفيش [[summary.txt]]، وعارف ليه 141 و 143.`, sol: R`~~~bash
+docker run --rm ubuntu:24.04 bash -c '
+cd /tmp
+printf "%s\n" "for i in \$(seq 1 600); do echo tick \$i; sleep 0.1; done" > feeder.sh
+printf "%s\n" "n=0; while read -r line; do n=\$((n+1)); done" "echo lines=\$n > summary.txt; echo summary saved" > consumer.sh
+bash -c "bash feeder.sh | bash consumer.sh > out.txt; echo pipestatus=\$__{PIPESTATUS[*]}" &
+job=$!
+sleep 2
+kill $(pgrep -P $job -f consumer.sh)
+wait $job; echo "job exit=$?"
+cat summary.txt'
+~~~
+
+~~~text الناتج: قتل البرنامج
+pipestatus=141 143
+job exit=0
+cat: summary.txt: No such file or directory
+~~~
+
+(والحالة الأولى هي سكربت القسم ٤ في الشرح: [[feeder=10]] و [[job exit=0]] و [[summary saved]] و [[lines=20]].)
+
+**ليه كده:** كود العملية اللي ماتت بإشارة = 128 + رقم الإشارة. [[143]] = 128 + 15 ([[SIGTERM]] من [[kill]] بتاعنا على [[consumer.sh]]). [[141]] = 128 + 13 ([[SIGPIPE]]): [[feeder.sh]] كتب السطر الجاي في pipe ملوش قارئ فالنظام موّته. و [[job exit=0]] لأن آخر أمر في [[bash -c]] هو [[echo]] نفسه.
+
+الغلطة الشائعة: [[pgrep -f feeder.sh]] من غير [[-P]]: أمر الشغلانة نفسه ([[bash -c "bash feeder.sh | ..."]]) فيه [[feeder.sh]]، فممكن تلاقيه هو كمان.` },
+            { lvl: 'تطبيق', t: R`عندك شغلانة شغّالة من نافذة تانية (مفيش [[$job]] في إيدك): [[ping -n 60 127.0.0.1 | pwsh -NoProfile -File consumer.ps1]]. اكتب الأوامر اللي توصل بيها لرقم المصدر ابتداءً من البرنامج اللي بياكل، وتتأكد إن أبوهم واحد وعايش، وبعدين توقّف المصدر.`, done: R`طلعت رقم [[PING.EXE]] اللي أبوه هو أبو [[consumer.ps1]]، واتأكدت إن الأب عايش، ووقّفته، والملخص اتكتب.`, sol: R`~~~powershell find-feeder.ps1
+$eater = @(Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object CommandLine -like '*consumer.ps1*')
+if ($eater.Count -ne 1) { throw "expected 1 consumer, found $($eater.Count)" }
+$parentId = $eater[0].ParentProcessId
+if (-not (Get-Process -Id $parentId -ErrorAction SilentlyContinue)) { throw "parent $parentId is gone" }
+$feeder = @(Get-CimInstance Win32_Process -Filter "Name='PING.EXE' AND ParentProcessId=$parentId")
+"consumer $($eater[0].ProcessId), parent $parentId, feeder $($feeder.ProcessId): $($feeder.CommandLine.Trim())"
+Stop-Process -Id $feeder[0].ProcessId
+(Get-Process -Id $parentId).WaitForExit(10000)
+Get-Content .\summary.txt
+~~~
+
+~~~text الناتج (7.7، الشغلانة متشغّلة من عملية تانية قبلها بـ ٥ ثواني)
+consumer 33056, parent 28144, feeder 10332: ping  -n 60 127.0.0.1
+True
+lines=8 replies=6 max=1ms
+~~~
+
+**ليه كده:** البرنامج اللي بياكل سهل تلاقيه بأمره ([[consumer.ps1]] مميز)، والمصدر ابن **نفس الأب** (الاتنين اتعملوا من نفس [[cmd]]). التأكد إن الأب عايش بيحمي من حالة إن الأب مات ورقمه اتدّى لحد تاني، فتلاقي «اخوات» مالهمش علاقة. ومفيش في إيدك process object للشغلانة، فـ [[(Get-Process -Id $parentId).WaitForExit(10000)]] بيجيبه من رقم الأب ويستنى ([[True]]: خلصت).
+
+الغلطة الشائعة: [[Where-Object CommandLine -like '*ping*']] على كل العمليات: هيطلع معاك أي حاجة في أمرها كلمة ping، حتى سكربتات اسمها فيه الكلمة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Win32_Process class", url: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-process" },
+            { t: "Microsoft Learn: Stop-Process", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.management/stop-process" },
+            { t: "Microsoft Learn: Pipes (Win32)", url: "https://learn.microsoft.com/windows/win32/ipc/pipes" },
+            { t: "man7: pipe(7) (SIGPIPE, end of file)", url: "https://man7.org/linux/man-pages/man7/pipe.7.html" },
+            { t: "man7: pgrep(1)", url: "https://man7.org/linux/man-pages/man1/pgrep.1.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`], sh: R`bash`, run: R`printf "%s\n" "for i in \$(seq 1 600); do echo tick \$i; sleep 0.1; done" > feeder.sh
+printf "%s\n" "n=0; while read -r line; do n=\$((n+1)); done" "echo lines=\$n > summary.txt; echo summary saved" > consumer.sh
+bash -c "bash feeder.sh | bash consumer.sh > out.txt" &
+job=$!
+sleep 2
+kill $(pgrep -P $job -f feeder.sh)
+wait $job; echo "job exit=$?"
+cat out.txt`, expect: [R`job exit=0`, R`summary saved`] },
+          ],
+        },
+      ],
+    }
+]);

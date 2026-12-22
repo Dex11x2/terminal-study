@@ -1,509 +1,865 @@
 // تكملة تاب ps: الأقسام دي بتتضاف للتاب اللي اتعرّف في js/tabs/ps/01.js (شرح حقول الدرس في أوله)
 MORE("ps", [
     {
-      t: "الشبكة",
+      t: "العمليات والخدمات",
       l: 2,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`النت بايظ ولا السيرفر؟`, what: R`٣ سطور بالترتيب: [[Test-NetConnection 1.1.1.1]] (فيه نت؟)، و [[Test-NetConnection github.com]] (الـ DNS شغال؟)، و [[Test-NetConnection github.com -Port 443]] (البورت بيرد؟). من درس «ping واختبار بورت».`, done: R`تقدر تقول من أنهي سطر وقع فين المشكلة: لو الأول True والتاني فشل في الاسم يبقى DNS، ولو التلاتة True يبقى المشكلة في البرنامج نفسه مش الشبكة.` },
-        { lvl: 'صغير', t: R`أحسن repos عند أي حد`, what: R`[[Invoke-RestMethod https://api.github.com/users/octocat/repos]] ورتّبهم بـ [[stargazers_count]] وطلّع أول ٥ بالاسم وعدد النجوم. من درس «كلّم API» ووحدة الـ Pipeline.`, done: R`٥ سطور مترتبة من الأكتر نجوم، والأرقام بتطابق صفحة الـ repos على GitHub.` },
-        { lvl: 'متوسط', t: R`فاحص بورتات لسيرفراتك`, what: R`ملف [[hosts.csv]] فيه عمودين [[Host]] و [[Port]]، وسطور بتقراه بـ [[Import-Csv]] وتفحص كل سطر بـ [[Test-NetConnection -InformationLevel Quiet -WarningAction SilentlyContinue]]، وتطلّع CSV بالنتيجة. من الوحدة دي و «الـ Pipeline».`, done: R`سطر لبورت مفتوح (زي [[github.com]] و [[443]]) بيطلع True، وسطر لبورت مقفول على [[127.0.0.1]] بيطلع False في حوالي ثانيتين من غير ما يوقف الباقي، والـ CSV فيه نفس عدد السطور.` },
-        { lvl: 'متوسط', t: R`health check لـ API`, what: R`سطور بتكلّم [[/health]] (أو أي endpoint) بـ [[Invoke-RestMethod -TimeoutSec 5]] جوه [[try/catch]]، وبتطبع OK أو رقم الـ status (من [[$_.Exception.Response.StatusCode]]) أو «مش بيرد»، ومعاها الوقت بالمللي ثانية ([[(Get-Date) - $start]]). من درس «كلّم API».`, done: R`ثلاث حالات: endpoint سليم بيطبع OK ووقت، و URL غلط على GitHub بيطبع [[404]]، وبورت محدش سامع عليه على [[127.0.0.1]] بيطبع «مش بيرد» بسرعة، ومفيش ولا حالة بتطلّع أحمر.` },
-        { lvl: 'كبير', t: R`مراقب uptime`, what: R`سكربت [[monitor.ps1]]: بيقرا [[urls.txt]] (لينك في كل سطر، ويتجاهل الفاضي واللي بيبدأ بـ #)، ويكلّم كل واحد بـ [[Invoke-WebRequest -TimeoutSec 10]] جوه try/catch، ويضيف سطر لكل لينك في [[uptime.csv]] بـ [[Export-Csv -Append]] (الوقت واللينك والـ status والمللي ثواني). ولو ملف الـ urls مش موجود يقف برسالة، ولو أي لينك واقع يطبع الملخص بالأحمر ويخرج بـ [[exit 1]]. بيجمع الوحدة دي مع «قراءة وكتابة» و «الـ Pipeline».`, done: R`تشغيلتين ورا بعض: [[uptime.csv]] بيكبر (مش بيتكتب فوقه) وفيه header مرة واحدة بس، واللينك اللي غلطته بيطلع بالـ status بتاعه، و [[$LASTEXITCODE]] بـ 1 لو فيه لينك واقع و 0 لو الكل شغال.`, ext: R`زوّد عمود الوقت بالمللي ثانية في ملخص يومي (المتوسط والأبطأ)، وابعت تنبيه لـ webhook لما لينك يقع بس مش كل مرة هو واقع، وبعد وحدة المهام المجدولة شغّله كل ٥ دقايق.` },
-        { lvl: 'كبير', t: R`deploy بخطوات بتقف عند أول غلطة`, what: R`سكربت [[deploy.ps1]]: يضغط [[dist]] بـ [[Compress-Archive]]، ويتأكد إن بورت 22 بيرد بـ [[Test-NetConnection -InformationLevel Quiet]]، ويرفع بـ [[scp]]، ويفك بـ [[ssh]]، وبعدها health check بـ [[Invoke-RestMethod]]. بعد كل أمر خارجي يبص على [[$LASTEXITCODE]] ويقف لو مش صفر، وكل خطوة سطر في [[deploy.log]]. السيرفر بيتكتب في متغير فوق السكربت. بيجمع الوحدة دي مع «العمليات» و «ملفات وفولدرات».`, done: R`على عنوان وهمي ([[203.0.113.10]]) بيقف عند خطوة البورت برسالة واضحة ومبيحاولش يعمل scp، واللوج آخر سطر فيه الخطوة اللي وقف عندها. وعلى سيرفر حقيقي (أو VM) بيخلص والـ health check بيرد. وتشغيله تاني بيكتب zip جديد فوق القديم من غير error.`, ext: R`احتفظ بآخر ٣ نسخ على السيرفر وزوّد خطوة rollback ترجّع للنسخة اللي قبلها لو الـ health check فشل، وخلّي السيرفر واليوزر في ملف config أو [[~/.ssh/config]] بدل السكربت.` },
-        { lvl: 'فكرة', t: R`بوت تنبيهاتك`, what: R`فكّر في حاجة على النت عايز تعرفها أول ما تحصل: سعر حاجة، أو repo نزّل release جديد، أو موقعك وقع. صمّم أداة بتسأل الـ API بتاعها وتقارن بآخر مرة (اللي محفوظة في ملف JSON) وتنبّهك لو فيه جديد. انت اللي بتختار المصدر وشكل التنبيه.`, done: R`أول تشغيلة بتحفظ الحالة، والتانية من غير تغيير مبتطبعش حاجة، ولما تغيّر الملف المحفوظ بإيدك عشان تمثّل تغيير، الأداة بتنبّهك.`, ext: R`ابعت التنبيه لـ webhook (Discord أو Slack أو Telegram) بـ [[Invoke-RestMethod -Method Post]]، وخلّي التوكن في متغير بيئة مش في الملف، وبعد وحدة المهام المجدولة شغّلها كل ساعة.` },
+        { lvl: 'صغير', t: R`مين ماسك البورت ده`, what: R`سطر بياخد رقم بورت ويطبع اسم البرنامج و PID بتاعه: [[Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess]]. جرّبه على listener تجريبي ([[TcpListener]] زي تمرين الدرس) قبل ما تجرّبه على سيرفر حقيقي. من درس «مين ماسك البورت».`, done: R`وانت مشغّل الـ listener، السطر بيطبع اسم PowerShell بتاعك و Id بيساوي [[$PID]]، وبعد [[$l.Stop()]] بيطلع error فيه [[No matching MSFT_NetTCPConnection objects found]].` },
+        { lvl: 'صغير', t: R`افتح شغلك بأمر واحد`, what: R`سطور بتفتح كل اللي بتحتاجه للشغل: فولدر المشروع في Explorer ([[ii]])، والمحرر ([[Start-Process code -ArgumentList .]] لو عندك VS Code)، وصفحة الـ localhost والـ repo في المتصفح ([[Start-Process]] بلينك). من درس «شغّل حاجة».`, done: R`بتلزق السطور في نافذة جديدة وكل حاجة بتتفتح، والنافذة مش بتستنى أي برنامج يتقفل (رجعلك الـ prompt على طول).` },
+        { lvl: 'متوسط', t: R`شغّل وانتظر واعرف النتيجة`, what: R`سطور بتشغّل أمر طويل (build أو test، أو [[pwsh -NoProfile -Command 'Start-Sleep 3; exit 1']] كتجربة) مرة بـ [[Start-Process -Wait -PassThru]] ومرة بـ [[&]]، وفي الحالتين بتطبع OK أو FAIL حسب الـ exit code ([[.ExitCode]] و [[$LASTEXITCODE]]). من دروس «شغّل حاجة» و «&».`, done: R`مع [[exit 1]] الطريقتين بيطبعوا FAIL، ومع [[exit 0]] بيطبعوا OK، وتقدر تقول إمتى تستخدم أنهي واحدة (نافذة منفصلة ولا نفس النافذة).` },
+        { lvl: 'متوسط', t: R`خدمات المفروض شغالة ومش شغالة`, what: R`لستة الخدمات اللي [[StartType]] بتاعها [[Automatic]] و [[Status]] مش [[Running]]، بـ [[Where-Object]] وصدّرها CSV بالاسم و DisplayName. قراية بس: متشغّلش ولا خدمة. من درس «خدمات ويندوز» ووحدة الـ Pipeline.`, done: R`الـ CSV كل صف فيه Automatic و Stopped، وعدد الصفوف بيساوي [[.Count]] بتاع نفس الفلتر في الترمنال (ممكن يبقى صفر، وده طبيعي).` },
+        { lvl: 'كبير', t: R`dev-up و dev-down`, what: R`سكربتين لسيرفر التطوير: [[dev-up.ps1]] بيشوف البورت فاضي ([[Get-NetTCPConnection]])، ولو مشغول بيطبع مين ماسكه ويقف (من غير ما يقتل حاجة)، ولو فاضي بيشغّل السيرفر بـ [[Start-Process -PassThru]] ويحفظ الـ PID في [[.dev.pid]]، ويستنى لحد البورت ما يبقى Listen (لحد ١٠ ثواني) وإلا يقول فشل. ولو [[.dev.pid]] موجود والعملية لسه شغالة بيقول «شغال بالفعل» من غير ما يشغّل نسخة تانية. و [[dev-down.ps1]] بيقفل الـ PID اللي في الملف بس ويمسح الملف. كل خطوة سطر في [[dev.log]]. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`[[dev-up]] مرتين ورا بعض: التانية بتقول «شغال بالفعل» وعدد العمليات زي ما هو. [[dev-down]] بيقفلها و [[Get-NetTCPConnection]] على البورت بيطلع error. ولو برنامج تاني ماسك البورت، [[dev-up]] بيطبع اسمه ويخرج بكود غير صفر ومبيقفلوش.`, ext: R`خلّي البورت والأمر في ملف [[dev.json]] لكل مشروع، وزوّد [[dev-status]] بيقول شغال ولا لأ ومن امتى، وخلّي [[dev-up]] يفتح المتصفح على الصفحة أول ما البورت يبقى Listen.` },
+        { lvl: 'كبير', t: R`QA بالصور لموقعك`, what: R`طوّر [[screenshots.ps1]]: لستة الصفحات جاية من ملف [[pages.txt]]، وكل صفحة بتتصوّر بمقاسين (1440 و 390)، وكل صورة بتتفحص: موجودة ولا لأ، وحجمها مش صغير بشكل مريب (صفحة فاضية بتطلع صورة صغيرة جدًا). في الآخر ملخص بعدد OK و FAIL، وسطر لكل صورة في [[shots.log]]، و [[exit 1]] لو فيه FAIL. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`لينك صح بيطلع OK بمقاسين، ولينك لصفحة مش موجودة أو سيرفر واقف بيطلع FAIL وواضح أنهي صفحة، و [[$LASTEXITCODE]] بعدها [[1]]، وتشغيله تاني بيمسح الصور القديمة قبل ما يصوّر.`, ext: R`قارن كل صورة بصورة مرجعية محفوظة (الحجم أو الـ hash بـ [[Get-FileHash]]) وطلّع الصفحات اللي اتغيّرت بس، وزوّد مقاس تابلت، واعمل صفحة HTML فيها كل الصور جنب بعض.` },
+        { lvl: 'فكرة', t: R`حارس البرامج التقيلة`, what: R`صمّم أداة بتراقب جهازك وتنبّهك: برنامج بياكل رام أكتر من حد انت بتحدده، أو بورت اتفتح فجأة، أو خدمة مهمة ليك وقفت. انت اللي بتحدد إيه المهم وإيه الحدود. قراية وتنبيه بس، من غير ما تقفل حاجة لوحدها.`, done: R`الأداة بتشتغل دقيقة وتطبع التنبيه لما تفتح برنامج تقيل عن قصد، ومبتطبعش حاجة لما الجهاز هادي.`, ext: R`خليها تكتب لوج بالوقت، وتبعتلك إشعار ([[Invoke-RestMethod]] لـ webhook في وحدة الشبكة)، وبعد وحدة المهام المجدولة خليها تشتغل مع بداية الويندوز.` },
       ],
       items: [
         {
-          cmd: "Test-NetConnection",
-          title: "ping واختبار بورت",
-          desc: R`[[Test-NetConnection]] (اختصاره [[tnc]]) بيجاوب على سؤالين: الجهاز ده بيرد؟ والبورت ده مفتوح؟ من غير [[-Port]] بيعمل ping ويقولك [[PingSucceeded]]. ومع [[-Port 22]] بيحاول يفتح اتصال TCP على البورت ده ويقولك [[TcpTestSucceeded : True]] لو نجح، زي [[nc -zv host 22]] في لينكس.
+          cmd: "Get-Process / Stop-Process",
+          title: "العمليات",
+          desc: R`[[Get-Process]] بيعرض البرامج الشغالة، زي [[ps]] في bash و [[tasklist]] في CMD، واختصاره [[ps]] و [[gps]]. لو كتبت اسم بعده ([[Get-Process node]]) بيجيب العمليات اللي بالاسم ده بس، وكل واحدة ليها [[Id]] (رقم العملية أو PID) و [[CPU]] (ثواني معالج) و [[WS]] (الرام).
 
-الـ IP اللي في المثال [[203.0.113.10]] رقم للأمثلة بس، حط مكانه IP سيرفرك. و [[localhost]] يعني جهازك نفسه، فالسطر التالت بيتأكد إن Postgres شغال وسامع على 5432 قبل ما تلوم الكود.
+[[Stop-Process]] بيقفل عملية، واختصاره [[kill]]. [[-Name node]] بيقفل كل العمليات اللي اسمها node مرة واحدة (من غير .exe)، و [[-Id 1234]] بيقفل عملية واحدة برقمها، وده أدق لو فيه أكتر من نسخة. وهو بيقفل **فورًا** من غير ما البرنامج يلحق يحفظ، زي [[kill -9]] على Linux، حتى من غير [[-Force]] (اتجرّب في 5.1 و 7: العملية ماتت في أقل من ٢٠ ms بكود [[-1]]). و [[-Force]] معناها «متسألنيش»: بتلغي سؤال التأكيد اللي بيظهر لما تقفل عملية مش بتاعتك (حسب الوثائق).
 
-افهم الـ False صح: [[TcpTestSucceeded : False]] معناها إن الاتصال ماتمش، والسبب ممكن firewall قافل، أو مفيش برنامج شغال على البورت ده أصلًا. وممكن ياخد ثواني قبل ما يرد. الأمر ده ويندوز بس، وفي PowerShell 7 على أي نظام فيه [[Test-Connection host -TcpPort 22]].`,
-          example: R`Test-NetConnection google.com
-Test-NetConnection 203.0.113.10 -Port 22
-Test-NetConnection localhost -Port 5432`,
-          try: "اختبر إن بورت 22 و 443 مفتوحين على سيرفرك.",
+تحذير: Stop-Process مش بيسأل البرنامج «تحب تحفظ؟»، أي شغل مش محفوظ بيضيع. ولو قالك Access is denied، العملية شغالة بصلاحيات أدمن وانت لأ. ولو الاسم مش موجود هيطلع error، فـ [[-ErrorAction SilentlyContinue]] لو مش فارق معاك.`,
+          example: R`Get-Process node
+Stop-Process -Name node
+Stop-Process -Id 1234 -Force`,
+          try: "افتح notepad واقفله بـ Stop-Process بالاسم.",
           practice: [
-            { lvl: 'سريع', t: R`[[Test-NetConnection github.com -Port 443]].`, done: R`فيه سطر [[TcpTestSucceeded : True]] لو النت شغال، ومعاه [[RemoteAddress]] بالـ IP اللي الاسم اتحوّل له.` },
-            { lvl: 'تطبيق', t: R`[[Test-NetConnection 127.0.0.1 -Port 45871 -InformationLevel Quiet]] على بورت محدش سامع عليه.`, done: R`بيطبع تحذير [[TCP connect to (127.0.0.1 : 45871) failed]] وبعده [[False]] بس، في حوالي ثانيتين. ومع [[-WarningAction SilentlyContinue]] بيطبع [[False]] لوحدها، وده اللي تحطه في [[if]].` },
-            { lvl: 'تحدي', t: R`افحص ٣ بورتات على سيرفر في جدول: [[22, 80, 443 | ForEach-Object { [pscustomobject]@{ Port = $_; Open = (Test-NetConnection github.com -Port $_ -InformationLevel Quiet -WarningAction SilentlyContinue) } }]].`, done: R`جدول ٣ سطور بعمودين Port و Open، و 443 قصاده True. وجرّب نفس السطر على [[127.0.0.1]]: البورتات اللي محدش سامع عليها بتطلع False، وكل واحدة بتاخد حوالي ثانيتين.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-Process -Id $PID]] في 7 وفي 5.1.`, done: R`الاسم [[pwsh]] في 7 و [[powershell]] في 5.1، والـ Id هو نفسه [[$PID]].` },
+            { lvl: 'تطبيق', t: R`**مسألة:** شغّل عملية تجريبية: [[$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 60' -WindowStyle Hidden -PassThru]]، واقفلها بـ [[Stop-Process -Id $p.Id]]، وبعدين [[Get-Process -Id $p.Id]].`, done: R`آخر أمر بيطلع [[Cannot find a process with the process identifier]] ومعاه الرقم، يعني العملية دي بالذات اتقفلت وانت متأكد إنك مقفلتش حاجة تانية.` },
+            { lvl: 'تحدي', t: R`**ابني:** سطر بيقول برنامج شغال ولا لأ من غير error: [[if (Get-Process notepad -ErrorAction SilentlyContinue) { 'running' } else { 'not running' }]]. وجرّب [[Stop-Process -Name nosuchproc]] عشان تشوف الـ error اللي بتهرب منه.`, done: R`السطر بيطبع الحالة الصح وانت فاتح notepad وقافله، و [[Stop-Process -Name nosuchproc]] بيطلع [[Cannot find a process with the name "nosuchproc"]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** أكتر ٥ برامج بتاكل رام دلوقتي، ومعاهم عمود MB مقرّب بدل الـ bytes: [[Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, @{ n = 'MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }]].`, done: R`٥ سطور، والـ MB نازل من فوق لتحت، وأول اسم هو نفسه اللي فوق في Task Manager لما ترتّب بالـ Memory (الأرقام قريبة مش متطابقة لأن Task Manager بيحسب بطريقة تانية).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة pwsh، لو كتبت [[Stop-Process -Name pwsh]] هيقفل إيه بالظبط؟ توقّع، وبعدين اتأكد **بـ [[-WhatIf]] بس**.`, done: R`عدد سطور [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] بيساوي [[@(Get-Process pwsh).Count]]، وواحد منهم رقمه [[$PID]]: يعني الأمر كان هيقفل كل نوافذ pwsh ومعاهم النافذة اللي انت فيها. وعشان كده [[-Id]] أأمن من [[-Name]].` },
           ],
+          flag: "danger",
           deep: {
-            why: R`قبل ما تقعد ساعة تدوّر في الكود ليه التطبيق مش واصل لقاعدة البيانات أو للسيرفر، اتأكد إن الاتصال نفسه شغال. Test-NetConnection بيجاوب في سطر: الجهاز بيرد؟ والبورت مفتوح؟ زي ping و [[nc -zv]] مع بعض.`,
-            how: R`[[Test-NetConnection google.com]] من غير بورت بيعمل ping بس. [[-Port 443]] بيجرّب اتصال TCP على البورت، والناتج object فيه [[TcpTestSucceeded]] (True أو False)، و [[RemoteAddress]] الـ IP اللي اتحل له الاسم، و [[SourceAddress]] الـ IP بتاعك اللي خرج منه الاتصال.
+            why: R`برنامج معلّق، أو سيرفر node قديم لسه ماسك البورت، أو عايز تعرف مين بياكل الرام. زي ps و kill في bash.`,
+            how: R`[[Get-Process]] لوحده بيرجّع كل العمليات، و [[Get-Process chrome]] بيفلتر بالاسم، والـ wildcard شغال: [[Get-Process *code*]]. كل object فيه [[Id]] (رقم العملية)، و [[CPU]] (ثواني المعالج من ساعة ما بدأت، مش نسبة)، و [[WorkingSet64]] أو [[WS]] (الرام بالبايت)، و [[Path]] (مسار الـ exe).
 
-[[-InformationLevel Quiet]] بيرجّع True أو False بس، وده اللي تحطه في [[if]] جوه سكربت. و [[-InformationLevel Detailed]] بيزوّد تفاصيل زي الراوت والـ DNS.
+[[Stop-Process -Name "notepad"]] أو [[-Id 1234]] بيقفلوا العملية فورًا، زي End task في Task Manager: البرنامج مبيلحقش يحفظ شغله. و [[-Force]] مش «أقوى» في القفل نفسه؛ حسب الدوكيومنتيشن الرسمية هو بيلغي سؤال التأكيد للعمليات اللي مش بتاعتك، واللي غالبًا محتاجة أدمن أصلًا.
 
-لما البورت مقفول بيطلع تحذير أصفر وبياخد ثواني لحد ما يستسلم. واختصاره [[tnc]]، وموجود على ويندوز في 5.1 و 7، على عكس [[nc]] اللي محتاج تسطّبه.`,
-            when: "ECONNREFUSED أو timeout. تتأكد إن firewall مش بيقفل بورت. قبل ما تشتكي من الكود، تتأكد من الاتصال.",
-            mistakes: "تفتكر TcpTestSucceeded=False معناها الجهاز التاني مش شغال. ممكن الجهاز شغال والبورت مقفول."
+وبالـ pipe: [[Get-Process | Where-Object WorkingSet64 -gt 500MB | Select-Object Name, Id, WorkingSet64]] العمليات اللي بتاكل أكتر من ٥٠٠ ميجا رام.`,
+            when: "عملية معلّقة. تطبيق ماسك resources. تعرف الـ PID عشان تربطه ببورت.",
+            mistakes: "Stop-Process على اسم غلط بيطلع error. استخدم -ErrorAction SilentlyContinue لو مش مهم."
           },
-          teach: R`## الأول: سؤالين بيتسألوا قبل ما تلوم الكود
+          teach: R`## الفكرة
 
-[[Test-NetConnection]] بيسأل سؤالين: الجهاز التاني بيرد؟ والبورت ده عليه حد بيسمع؟ المثال ٣ سطور، كل سطر نفس الأمر بس بسؤال مختلف. والناتج object بخانات ليها أسامي، فهنقرا الخانات واحدة واحدة.
-
-كل اللي تحت اتشغّل على لابتوب ويندوز 11 في PowerShell 7.6 (و 5.1 طلّعت نفس الخانات).
+[[Get-Process]] بيوريك البرامج الشغالة، و [[Stop-Process]] بيقفل واحد منهم. اتجرب في PowerShell 7.6 على ويندوز ١١. وعشان مقفلش حاجة شغالة على الجهاز، التجربة كانت على سيرفر node صغير أنا اللي شغلته.
 
 ---
 
-## ١. [[Test-NetConnection google.com]]: ping بس
+## ١. [[Get-Process node]]
 
-من غير [[-Port]] الأمر بيعمل **ping**: بيبعت رسالة صغيرة اسمها ICMP Echo (ICMP بروتوكول رسايل التحكم في الشبكة، مش TCP) ويستنى الرد.
-
-~~~powershell
-Test-NetConnection google.com
-~~~
+[[node]] هنا اسم العملية (من غير [[.exe]]). الناتج على الجهاز ده كان ٣٤ سطر! دي أول ٣ منهم:
 
 ~~~text الناتج
-ComputerName           : google.com
-RemoteAddress          : 142.250.74.174
-InterfaceAlias         : Wi-Fi
-SourceAddress          : 192.168.1.65
-PingSucceeded          : True
-PingReplyDetails (RTT) : 267 ms
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     79   110.06     123.74       0.88     356   1 node
+     44   116.07     121.61       6.77    1764   1 node
+     25    67.98      71.82       0.61    7344   1 node
+...
+     43    18.75      59.96       0.06   39080   1 node
 ~~~
 
-| الخانة | معناها |
+ليه ٣٤ وانا شغّلت واحد بس (رقم 39080)؟ لأن برامج كتير مبنية على Node وبتشغّل عمليات node في الخلفية: VS Code وإضافاته، وأدوات زي MCP servers. ودي أهم نقطة في الدرس.
+
+### نقرا الأعمدة
+
+| العمود | معناه |
 |---|---|
-| [[ComputerName]] | الاسم اللي انت كتبته |
-| [[RemoteAddress]] | الـ IP اللي الاسم اتحوّل له بالـ DNS (درس Resolve-DnsName) |
-| [[InterfaceAlias]] | الكارت اللي الطلب طلع منه، هنا الواي فاي |
-| [[SourceAddress]] | الـ IP بتاع جهازك على الكارت ده |
-| [[PingSucceeded]] | **True** يعني الجهاز رد |
-| [[PingReplyDetails (RTT)]] | RTT = Round Trip Time: الرسالة راحت ورجعت في قد إيه |
-
-ليه ٢٦٧ ملّي ثانية مرة، وجربته بعدها بدقايق طلع ٥٤؟ الـ RTT بيتغير مع زحمة الشبكة في اللحظة دي، فرقم واحد مش حكم. والـ IP نفسه ممكن يتغير بين مرة والتانية لأن جوجل عنده سيرفرات كتير.
+| [[WS(M)]] | الرام اللي ماسكها دلوقتي بالميجا |
+| [[CPU(s)]] | ثواني معالج من ساعة ما اتفتح |
+| [[Id]] | رقم العملية (PID). فريد: مفيش اتنين بنفس الرقم في نفس الوقت |
+| [[ProcessName]] | الاسم. ممكن يتكرر |
 
 ---
 
-## ٢. [[-Port 22]]: البورت مفتوح؟
+## ٢. [[Stop-Process -Name node]]
 
-~~~powershell
-Test-NetConnection 203.0.113.10 -Port 22
+[[-Name node]] = اقفل **كل** عملية اسمها node. على الجهاز ده كان هيقفل الـ ٣٤، ومنهم أدوات شغالة جوه VS Code. عشان كده **ماشغلتهوش هنا**. استخدم [[-Name]] بس لما تكون متأكد إن كل اللي بالاسم ده بتاعك.
+
+ولو الاسم مش موجود:
+
+~~~text error
+Cannot find a process with the name "notepadxyz". Verify the process name and call the cmdlet again.
 ~~~
 
-[[203.0.113.10]] من رينج عناوين محجوز للأمثلة في الكتب (اسمه TEST-NET-3)، فمش هيرد على حد. حط مكانه IP سيرفرك. ومع [[-Port]] الأمر بيحاول يعمل **اتصال TCP** كامل على البورت ده، يعني نفس اللي SSH أو المتصفح بيعمله في أول ثانية، ويقفله على طول.
+و [[-ErrorAction SilentlyContinue]] بيخفي الـ error ده: جربت [[Stop-Process -Name notepadxyz -ErrorAction SilentlyContinue]] فعدّى من غير أي رسالة.
 
-بورت **22** هو بورت SSH الافتراضي. لو الاتصال اتعمل:
+---
 
-~~~text الشكل لو البورت مفتوح
-RemotePort       : 22
-TcpTestSucceeded : True
-~~~
+## ٣. [[Stop-Process -Id 1234 -Force]]
 
-وجربت بورت مفيش عليه حاجة (1 على جهازي نفسه) عشان تشوف شكل الفشل:
+[[-Id]] = اقفل العملية دي بالظبط برقمها. ده الأأمن. و [[-Force]] = متسألنيش تأكيد (بيفرق مع عملية مش بتاعتك). القفل نفسه فوري في الحالتين.
+
+جربتها على السيرفر بتاعي:
 
 ~~~powershell
-Test-NetConnection 127.0.0.1 -Port 1
+Stop-Process -Id 39080 -Force
+Get-Process -Id 39080
 ~~~
 
 ~~~text الناتج
-WARNING: TCP connect to (127.0.0.1 : 1) failed
-
-ComputerName           : 127.0.0.1
-RemoteAddress          : 127.0.0.1
-RemotePort             : 1
-InterfaceAlias         : Loopback Pseudo-Interface 1
-SourceAddress          : 127.0.0.1
-PingSucceeded          : True
-PingReplyDetails (RTT) : 0 ms
-TcpTestSucceeded       : False
+Cannot find a process with the process identifier 39080.
 ~~~
 
-بص على السطرين الأخيرين مع بعض: [[PingSucceeded : True]] و [[TcpTestSucceeded : False]]. يعني **الجهاز شغال، بس محدش بيسمع على البورت**. ده بالظبط الفرق اللي الدرس عايزك تفهمه: لما الـ TCP يفشل اعرف الأول هل الـ ping نجح.
-
----
-
-## ٣. [[Test-NetConnection localhost -Port 5432]]: قاعدة البيانات عندك
-
-[[localhost]] اسم معناه «الجهاز ده نفسه». و **5432** البورت الافتراضي بتاع PostgreSQL. على جهاز كان شغال عليه Postgres:
-
-~~~text الناتج
-ComputerName     : localhost
-RemoteAddress    : ::1
-RemotePort       : 5432
-InterfaceAlias   : Loopback Pseudo-Interface 1
-SourceAddress    : ::1
-TcpTestSucceeded : True
-~~~
-
-ليه [[RemoteAddress : ::1]] مش 127.0.0.1؟ [[::1]] هو localhost بتاع IPv6، وويندوز بيجرّبه الأول. و [[Loopback Pseudo-Interface 1]] كارت وهمي جوه ويندوز للاتصالات اللي مش طالعة من الجهاز. ومفيش هنا سطر Ping لأن مع [[-Port]] على localhost الأمر بيعرض نتيجة الـ TCP بس.
-
----
-
-## تقرا False إزاي
-
-| PingSucceeded | TcpTestSucceeded | غالبًا معناها |
-|---|---|---|
-| True | True | كله تمام، المشكلة في الكود أو الإعدادات |
-| True | False | الجهاز شغال، والبرنامج مش شغال على البورت أو firewall قافله |
-| False | True | السيرفر قافل الـ ping بس، والبورت شغال (ده عادي في السيرفرات) |
-| False | False | العنوان غلط، أو الجهاز مقفول، أو firewall قافل كل حاجة |
-
----
-
-## نفس الحكاية على الأنظمة التانية
-
-[[Test-NetConnection]] موجود في ويندوز بس (جاي من موديول [[NetTCPIP]]، واختصاره [[tnc]] بيتعرّف مع الموديول). و PowerShell 7 فيه بديل شغال على أي نظام:
-
-~~~powershell
-Test-Connection 127.0.0.1 -TcpPort 5432
-~~~
-
-~~~text الناتج
-True
-~~~
-
-| السؤال | ويندوز | PowerShell 7 أي نظام | لينكس والماك |
-|---|---|---|---|
-| بيرد؟ | [[Test-NetConnection host]] | [[Test-Connection host]] | [[ping -c 4 host]] |
-| البورت مفتوح؟ | [[Test-NetConnection host -Port 22]] | [[Test-Connection host -TcpPort 22]] | [[nc -zv host 22]] |
+اتقفل. والـ error ده معناه «مفيش عملية بالرقم ده»، يعني نجحنا.
 
 ---
 
 ## الخلاصة
 
-~~~text
-من غير -Port     ping بس       PingSucceeded
-مع -Port 22      اتصال TCP     TcpTestSucceeded
-Ping True + TCP False   الجهاز شغال والبورت محدش عليه
-~~~`,
-          lines: [
-            R`من غير [[-Port]] بيعمل ping (ICMP) للسيرفر وبيطبع: الاسم، والـ IP اللي اتحل له ([[RemoteAddress]])، وكارت الشبكة اللي خرج منه، و [[PingSucceeded]]. سيرفرات كتير بتقفل الـ ping بفايروول، فـ False هنا مش معناها أكيد إن الموقع واقع.`,
-            R`[[-Port 22]] بيجرّب يفتح اتصال TCP على البورت ده بدل الـ ping. [[TcpTestSucceeded : True]] يعني فيه برنامج بيسمع والطريق مفتوح (زي [[nc -zv]])، و False يعني يا البورت مقفول، يا فايروول في السكة، يا السيرفر مش موجود. استخدمه تتأكد إن SSH مفتوح قبل ما تحاول تدخل.`,
-            R`نفس الاختبار على جهازك: [[localhost]] هو جهازك نفسه، و 5432 بورت PostgreSQL الافتراضي. True يعني قاعدة البيانات شغالة وبتسمع؛ False يعني الخدمة واقفة أو بتسمع على بورت تاني.`,
-          ],
-          sol: R`[[Test-NetConnection IP -Port 22]] بيطبع [[ComputerName]] و [[RemoteAddress]] و [[RemotePort : 22]] وفي الآخر [[TcpTestSucceeded : True]] لو البورت مفتوح. اعمل نفس الحكاية مع [[-Port 443]].
+| عايز | PowerShell | bash |
+|---|---|---|
+| كل البرامج | [[Get-Process]] | [[ps aux]] |
+| بالاسم | [[Get-Process node]] | [[pgrep -a node]] |
+| اقفل بالرقم | [[Stop-Process -Id 1234]] | [[kill 1234]] |
+| اقفل من غير سؤال تأكيد | [[... -Force]] | [[kill -9 1234]] (والاتنين بيقفلوا فورًا، حتى من غير [[-Force]]) |
+| اقفل بالاسم | [[Stop-Process -Name node]] | [[pkill node]] |
 
-لو البورت مقفول أو فيه firewall، هيطبع [[WARNING: TCP connect to (IP : 443) failed]] و [[TcpTestSucceeded : False]]، وممكن ياخد ثواني قبل ما يرد. False ممكن معناها إن مفيش حاجة شغالة على البورت ده (مثلًا Nginx مش شغال على 443) مش بس firewall. و Test-NetConnection موجود على ويندوز بس؛ في PowerShell 7 على أي نظام فيه [[Test-Connection IP -TcpPort 22]].`
+- اقفل بالـ [[Id]] لما تقدر، والـ [[-Name]] بيقفل كل اللي بنفس الاسم.
+- Stop-Process مش بيسأل البرنامج يحفظ: أي شغل مش محفوظ بيضيع.`,
+          lines: [
+            R`[[Get-Process node]] بيرجّع object لكل عملية اسمها node شغالة دلوقتي (الاسم من غير .exe)، والجدول فيه الـ Id والرام ووقت المعالج. ولو مفيش ولا واحدة بيطلع error «Cannot find a process with the name»، وده في حد ذاته إجابة: مفيش node شغال.`,
+            R`[[Stop-Process -Name node]] بيقفل **كل** العمليات اللي اسمها node مرة واحدة: سيرفر المشروع ده، وأي سيرفر أو watcher شغال بـ node في مشروع تاني. القفل فوري والبرنامج مبيلحقش يحفظ حاجة. لو عايز واحدة بس استخدم [[-Id]]، ولو الاسم مش موجود بيطلع نفس error «Cannot find a process».`,
+            R`[[-Id 1234]] بيقفل العملية اللي رقمها ده بالظبط (الرقم من عمود Id في Get-Process)، وده الأأمن لو فيه كذا نسخة بنفس الاسم. Stop-Process بيقفل فورًا حتى من غير [[-Force]] (جربتها: العملية قفلت وكود خروجها -1)؛ [[-Force]] حسب الدوكيومنتيشن الرسمية بيلغي سؤال التأكيد اللي بيطلع لما العملية مش بتاعتك.`,
+          ],
+          sol: R`[[Start-Process notepad]] وبعدين [[Get-Process notepad]] هيطلع سطر فيه Id و ProcessName، و [[Stop-Process -Name notepad]] يقفله من غير أي رسالة. تأكد بـ [[Get-Process notepad]] تاني، المفروض يقولك [[Cannot find a process with the name "notepad"]].
+
+Stop-Process مش بيسأل «تحب تحفظ؟»، أي كلام مكتوب مش محفوظ بيضيع. ولو قالك [[Access is denied]] يبقى العملية شغالة كأدمن وانت مش أدمن. ولو فيه أكتر من notepad مفتوح، [[-Name]] هيقفلهم كلهم، فلو عايز واحد بس استخدم [[-Id]].`
         },
         {
-          cmd: "Invoke-RestMethod",
-          title: "كلّم API",
-          desc: "[[irm]] اختصار، وبيحوّل JSON لـ object لوحده. في Windows PowerShell 5 كلمة [[curl]] alias لـ Invoke-WebRequest، فاكتب [[curl.exe]] لو عايز curl الحقيقي. وفي 5.1 ضيف [[-UseBasicParsing]] لـ Invoke-WebRequest عشان ميطلعلكش تحذير أمان يوقف السكربت، و [[$ProgressPreference = 'SilentlyContinue']] عشان التحميل ميبقاش بطيء جدًا.",
-          example: R`$u = irm https://api.github.com/users/octocat
-$u.public_repos
-Invoke-RestMethod -Uri http://localhost:3000/api/users -Method Post -ContentType "application/json" -Body '{"name":"test"}'
-Invoke-WebRequest https://example.com/file.zip -OutFile file.zip`,
-          try: "هات بيانات GitHub بتاعك واطبع عدد الـ repos.",
+          cmd: "Get-NetTCPConnection",
+          title: "مين ماسك البورت",
+          desc: R`لما تشغّل سيرفر ويطلعلك [[EADDRINUSE]] أو «port 3000 is already in use»، يبقى فيه برنامج تاني ماسك البورت. [[Get-NetTCPConnection]] بيعرض اتصالات TCP على الجهاز، و [[-LocalPort 3000]] البورت ده بس، و [[-State Listen]] اللي «بيسمع» (مستني اتصالات) بس. أهم عمود [[OwningProcess]]: رقم العملية اللي ماسكة البورت. المقابل في لينكس [[ss -tlnp]] أو [[lsof -i :3000]].
+
+السطر التاني فيه أقواس جوه أقواس: [[(Get-NetTCPConnection ...).OwningProcess]] بيتنفذ الأول ويطلع الرقم، والرقم ده بيتحط مكان [[-Id]] في Get-Process، فتعرف اسم البرنامج. والسطر التالت نفس الفكرة بس مع Stop-Process و [[-Force]]: يقفل البرنامج في سطر واحد.
+
+[[-State Listen]] مهمة: من غيرها هتلاقي اتصالات قديمة حالتها TimeWait رقم عمليتها 0، وتقفل الغلط أو يطلعلك error. والأمر ده على ويندوز بس (5.1 و 7)، ومن غير أدمن بيشتغل عادي.`,
+          example: R`Get-NetTCPConnection -LocalPort 3000 -State Listen
+Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess -Force`,
+          try: "شغّل [[npx http-server -p 3000]] واقفله من نافذة تانية بالبورت.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[(irm https://api.github.com/users/octocat).public_repos]].`, done: R`رقم واحد، ونفس الرقم في صفحة octocat على GitHub. وتقدر تكتب [[.login]] أو [[.created_at]] من غير ما تفك JSON بإيدك.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** امسك 404: [[try { irm https://api.github.com/users/no-such-user-zz9q8 } catch { [int]$_.Exception.Response.StatusCode; $_.Exception.GetType().Name }]].`, done: R`بيطبع [[404]] في النسختين، بس نوع الـ exception مختلف: [[HttpResponseException]] في 7 و [[WebException]] في 5.1. فلو بتمسك نوع معيّن في catch، السكربت مش هيشتغل نفس الشكل في الاتنين.` },
-            { lvl: 'تحدي', t: R`**ابني:** ابعت POST بـ JSON مبني من hashtable: [[$r = irm https://httpbin.org/post -Method Post -ContentType 'application/json' -Body (@{ name = 'test' } | ConvertTo-Json)]] واقرا [[$r.json.name]]. ولو في 7 جرّب [[-SkipHttpErrorCheck -StatusCodeVariable sc]] على الـ 404 اللي فات.`, done: R`[[$r.json.name]] بيطبع [[test]] (السيرفر رجّعلك اللي بعته). وفي 7 [[$sc]] بيبقى [[404]] من غير catch، وفي 5.1 الـ parameters دي مش موجودة أصلًا.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[irm https://api.github.com/search/repositories?q=powershell&per_page=3]] من غير علامات تنصيص. شغّله في 5.1 وفي 7، وصلّحه.`, done: R`5.1 بيرفض قبل ما يبعت حاجة: [[The ampersand (&) character is not allowed.]]. و 7 أخطر: [[&]] بتشغّل اللي قبلها كـ background job، والباقي [[per_page=3]] بيطلع [[is not recognized]]. والتصليح علامات تنصيص حوالين الـ URL كله، والناتج فيه [[items]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** نفس الـ URL [[https://api.github.com/users/octocat]] بـ [[Invoke-RestMethod]] وبـ [[Invoke-WebRequest -UseBasicParsing]]: اطبع [[.GetType().Name]] لكل واحد، و [[.StatusCode]] للتاني. وبعدين جرّب [[Invoke-WebRequest]] من غير [[-UseBasicParsing]] في 5.1.`, done: R`irm رجّع [[PSCustomObject]] (البيانات نفسها)، و iwr رجّع [[BasicHtmlWebResponseObject]] فيه [[StatusCode]] [[200]] و [[Content]] نص JSON لسه محتاج [[ConvertFrom-Json]]. و 5.1 من غير UseBasicParsing وقع بـ [[Object reference not set to an instance of an object.]] على ويندوز 11.` },
+            { lvl: 'سريع', t: R`[[Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess -First 10]].`, done: R`جدول بورتات مترتبة، وكل بورت قصاده رقم عملية تقدر تجيب اسمها بـ [[Get-Process -Id]].` },
+            { lvl: 'تطبيق', t: R`افتح بورت تجريبي من PowerShell نفسه: [[$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()]]، وبعدين [[Get-NetTCPConnection -LocalPort 45871 -State Listen]]، وبعدين [[$l.Stop()]] واسأل تاني.`, done: R`وهو شغال: [[LocalAddress]] بـ [[127.0.0.1]] و [[OwningProcess]] بيساوي [[$PID]]. بعد Stop: error فيه [[No matching MSFT_NetTCPConnection objects found]]، في 7 و 5.1.` },
+            { lvl: 'تحدي', t: R`سطر بيطبع لكل بورت Listen اسم البرنامج اللي ماسكه بدل الرقم: [[Get-NetTCPConnection -State Listen | Select-Object LocalPort, @{ n = 'Name'; e = { (Get-Process -Id $_.OwningProcess).ProcessName } } | Sort-Object LocalPort -Unique]].`, done: R`كل سطر فيه بورت واسم برنامج، ولو الـ listener التجريبي شغال، البورت 45871 قصاده [[pwsh]] أو [[powershell]] حسب النافذة.` },
           ],
           deep: {
-            why: R`بتختبر API عملته، أو سكربت محتاج يجيب بيانات من GitHub أو يبعت رسالة لـ webhook. Invoke-RestMethod زي curl، بس الرد JSON بيرجع object على طول تقرا منه بالنقطة من غير jq.`,
-            how: R`[[Invoke-RestMethod]] بيبعت HTTP request ولو الرد JSON بيحوّله تلقائيًا لـ object. مش محتاج ConvertFrom-Json.
+            why: R`أشهر error لأي حد بيشغّل سيرفر محلي: [[EADDRINUSE]]، يعني سيرفر قديم لسه ماسك البورت (غالبًا node في نافذة نسيتها). الأمر ده بيوصلك للبرنامج ويقفله في سطر، زي [[lsof -i]] و [[ss -tlnp]] في لينكس.`,
+            how: R`[[Get-NetTCPConnection]] بيرجّع object لكل اتصال TCP: [[LocalAddress]] و [[LocalPort]] (عندك)، و [[RemoteAddress]] و [[RemotePort]] (الطرف التاني)، و [[State]]، و [[OwningProcess]] (رقم العملية). [[-LocalPort 3000]] بيفلتر بالبورت، و [[-State Listen]] بيسيب السيرفرات اللي مستنية اتصالات، و [[-State Established]] الاتصالات المفتوحة دلوقتي.
 
-[[-Method POST]] و[[-Body ($body | ConvertTo-Json)]] و[[-Headers @{Authorization="Bearer ..."}]] و[[-ContentType "application/json"]] هم اللي بتستخدمهم أكتر.
+[[LocalAddress]] بيفرق: [[127.0.0.1]] يعني السيرفر بيسمع لجهازك بس، و [[0.0.0.0]] أو [[::]] يعني بيسمع لأي حد على الشبكة.
 
-[[Invoke-WebRequest]] بديل أقل تلقائية: بيرجع object بيه StatusCode والـ Content كـ string، محتاج تحوّله يدويًا. أحسن لو محتاج headers أو status code.`,
-            when: "اختبار API. سكربت بيجيب بيانات من API. ديبلوي بيتريجر webhook.",
-            mistakes: "نسيان -ContentType مع POST بـ JSON. ومع APIs بتستخدم HTTPS وشهادة self-signed بيطلع error، حلها [[-SkipCertificateCheck]] في PowerShell 7."
+الأمر ده موجود على ويندوز بس (في 5.1 و 7). و [[netstat -ano]] الأمر القديم بيدّيك نفس المعلومات كنص، ورقم العملية في آخر عمود.`,
+            when: "EADDRINUSE: بورت مشغول. تتأكد إن التطبيق شغال ومستمع.",
+            mistakes: "تنسى [[-State Listen]] فيطلعلك اتصالات TIME_WAIT قديمة رقم عمليتها 0، وتقفل الغلط."
           },
-          teach: R`## الأول: يعني إيه «تكلّم API»؟
+          teach: R`## الفكرة
 
-API على النت عنوان (URL) بتبعتله طلب HTTP، وهو يرد عليك بداتا، غالبًا بصيغة JSON (نص منظم بأقواس [[{ }]] ومفاتيح وقيم). [[Invoke-RestMethod]] بيبعت الطلب، ولو الرد JSON بيحوّله لوحده لـ object تقرا منه بالنقطة. المثال ٤ سطور: نجيب داتا، نقرا منها، نبعت داتا، وننزّل ملف.
+السؤال: «مين ماسك البورت 3000؟». عشان أجرّب بجد شغّلت سيرفر node صغير على [[127.0.0.1:3000]] في الخلفية، وبعدين مشيت على الـ ٣ سطور في PowerShell 7.6.
 
-اتشغّل على PowerShell 7.6 على ويندوز.
+### يعني إيه بورت و Listen؟
 
----
-
-## ١. [[$u = irm https://api.github.com/users/octocat]]
-
-### [[irm]]
-
-اختصار (alias) لـ [[Invoke-RestMethod]]. جربت [[Get-Alias irm]] وطلع [[irm -> Invoke-RestMethod]].
-
-### اللينك
-
-[[https://api.github.com/users/octocat]] عنوان في API بتاع GitHub بيرجع بيانات يوزر اسمه octocat (يوزر تجريبي بتاع GitHub نفسه). من غير [[-Method]] الطلب بيبقى **GET**، يعني «هاتلي».
-
-### [[$u =]]
-
-بنخزن الرد في متغير اسمه [[$u]] عشان نقرا منه أكتر من مرة من غير ما نبعت الطلب تاني.
-
-~~~powershell
-$u | Select-Object login, name, public_repos, followers
-~~~
-
-~~~text الناتج
-login        : octocat
-name         : The Octocat
-public_repos : 8
-followers    : 24446
-~~~
-
-الرد الحقيقي فيه خانات أكتر بكتير، و [[Select-Object]] اختار ٤ بس. ونوعه:
-
-~~~powershell
-$u.GetType().Name
-~~~
-
-~~~text الناتج
-PSCustomObject
-~~~
-
-يعني الـ JSON اتحوّل object، مش نص. ده الفرق الكبير عن [[curl]] في bash اللي بيديك نص وتحتاج [[jq]] عشان تقراه.
+البورت رقم من 0 لـ 65535 بيفرّق بين البرامج اللي على نفس الجهاز. البرنامج اللي **بيسمع** (Listen) على بورت هو اللي مستني حد يكلمه عليه، وبرنامج واحد بس يقدر يسمع على نفس البورت ونفس العنوان. عشان كده التاني بيطلع [[EADDRINUSE]] (address already in use).
 
 ---
 
-## ٢. [[$u.public_repos]]
+## ١. [[Get-NetTCPConnection -LocalPort 3000 -State Listen]]
 
-النقطة معناها «هات الخانة اللي اسمها كذا»:
+| الحتة | معناها |
+|---|---|
+| [[Get-NetTCPConnection]] | اتصالات TCP على الجهاز (TCP البروتوكول اللي الويب والـ APIs شغالين عليه) |
+| [[-LocalPort 3000]] | البورت اللي على جهازي = 3000 |
+| [[-State Listen]] | اللي بيسمع بس |
 
 ~~~text الناتج
-8
+LocalAddress  LocalPort RemoteAddress  RemotePort State   AppliedSetting OwningProcess
+------------  --------- -------------  ---------- -----   -------------- -------------
+127.0.0.1     3000      0.0.0.0        0          Listen                 39080
 ~~~
 
-ده عدد الـ repos العامة بتاعة octocat.
+| العمود | هنا | معناه |
+|---|---|---|
+| [[LocalAddress]] | [[127.0.0.1]] | السيرفر سامع على الجهاز نفسه بس (localhost). [[0.0.0.0]] كان يبقى معناه كل الشبكات |
+| [[RemoteAddress]] / [[RemotePort]] | [[0.0.0.0]] / [[0]] | مفيش طرف تاني لسه: هو مستني |
+| [[OwningProcess]] | [[39080]] | **رقم العملية** اللي ماسكة البورت. ده المفتاح |
 
 ---
 
-## ٣. طلب POST بـ JSON
+## ٢. [[Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess]]
+
+بترتيب التنفيذ من جوه لبرة:
+
+### الخطوة ١: الأقواس
+
+[[(Get-NetTCPConnection -LocalPort 3000 -State Listen)]] بيتنفذ الأول ويرجّع الـ object اللي فوق.
+
+### الخطوة ٢: [[.OwningProcess]]
+
+خد منه الرقم بس: [[39080]].
+
+### الخطوة ٣: [[Get-Process -Id 39080]]
+
+الرقم بيتحط مكان [[-Id]]:
+
+~~~text الناتج
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     43    18.75      59.96       0.06   39080   1 node
+~~~
+
+عرفنا إن اللي ماسك البورت [[node]].
+
+---
+
+## ٣. [[Stop-Process -Id (...).OwningProcess -Force]]
+
+نفس الخطوة ١ و ٢، بس الرقم راح لـ [[Stop-Process]]. وبعدها نفس سؤال الخطوة ١ طلّع:
+
+~~~text الناتج
+No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 3000)) AND ((State = 2)). Verify query parameters and retry.
+~~~
+
+يعني مفيش حد بيسمع على 3000. [[State = 2]] هو رقم حالة Listen جوه ويندوز. البورت فضي.
+
+---
+
+## الخلاصة
+
+| الخطوة | الكود | الناتج |
+|---|---|---|
+| مين بيسمع | [[Get-NetTCPConnection -LocalPort 3000 -State Listen]] | سطر فيه [[OwningProcess]] |
+| رقمه بس | [[(...).OwningProcess]] | [[39080]] |
+| اسمه | [[Get-Process -Id (...)]] | [[node]] |
+| اقفله | [[Stop-Process -Id (...) -Force]] | البورت فضي |
+
+| النظام | الأمر |
+|---|---|
+| ويندوز (PowerShell 5.1 و 7) | [[Get-NetTCPConnection -LocalPort 3000 -State Listen]] |
+| ويندوز (CMD) | [[netstat -ano]] ودوّر على [[:3000]] |
+| لينكس | [[ss -tlnp]] أو [[lsof -i :3000]] |
+| الماك | [[lsof -i :3000]] |`,
+          lines: [
+            R`[[Get-NetTCPConnection]] بيعرض اتصالات TCP على الجهاز، و [[-LocalPort 3000]] بيحصرها على البورت ده عندك، و [[-State Listen]] بيسيب اللي **مستني** اتصالات بس (السيرفر نفسه) مش اللي متوصلين بيه. عمود [[OwningProcess]] رقم العملية (PID) اللي ماسكة البورت. ولو مفيش حد بيسمع بيطلع error «No matching MSFT_NetTCPConnection objects found».`,
+            R`الأقواس بتنفّذ الجوّاني الأول وتقرا منه [[.OwningProcess]]، والرقم ده بيتبعت لـ [[Get-Process -Id]] فيرجّعلك العملية نفسها: اسمها (node؟ python؟ docker؟) ورامها. لو البورت فاضي، الجوّاني بيرجّع ولا حاجة والخارجي بيطلع error «Cannot bind argument to parameter 'Id' because it is null».`,
+            R`نفس الفكرة بس مع [[Stop-Process -Force]]: بيقفل العملية اللي ماسكة 3000 فورًا، فالبورت يفضى وتقدر تشغّل سيرفرك. ده حل EADDRINUSE في سطر واحد، بس شغّل السطر اللي قبله الأول وشوف اسم العملية، عشان متقفلش حاجة مهمة بالغلط.`,
+          ],
+          sol: R`في نافذة: [[npx http-server -p 3000]]. في التانية [[Get-NetTCPConnection -LocalPort 3000 -State Listen]] هيطلع سطر أو اتنين (IPv4 و IPv6) فيهم [[LocalPort 3000]] و [[State Listen]] و [[OwningProcess]] رقم زي 12345، وبعدين [[Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess -Force]]. النافذة الأولى هترجع للـ prompt والسيرفر وقف.
+
+لو ملقاش حاجة هيقولك (مع [[-State Listen]]) [[No matching MSFT_NetTCPConnection objects found by CIM query ... WHERE ((LocalPort = 3000)) AND ((State = 2))]]، ومن غير [[-State]] [[No MSFT_NetTCPConnection objects found with property 'LocalPort' equal to '3000']]، والاتنين معناهم مفيش حد بيسمع على البورت (أو السيرفر لسه بيقوم). جربت ده في 7.6 و 5.1 بسيرفر Node على 127.0.0.1 فطلع سطر واحد بس (IPv4)، والسطرين بيطلعوا لو السيرفر سامع على IPv4 و IPv6 الاتنين. و Get-NetTCPConnection موجود على ويندوز بس (جوه PowerShell 5.1 و 7)، على لينكس والماك استخدم [[ss -tlnp]] أو [[lsof -i :3000]].`
+        },
+        {
+          cmd: "Start-Process",
+          title: "شغّل حاجة",
+          desc: R`[[Start-Process]] بيفتح أي حاجة بالبرنامج المناسب لها، زي [[start]] في CMD و [[xdg-open]] في لينكس و [[open]] في الماك. اسم برنامج ([[notepad]]) بيشغّله، ولينك ([["https://github.com"]]) بيفتحه في المتصفح الافتراضي، وملف بيفتحه بالبرنامج المرتبط بامتداده. اختصاره [[start]].
+
+[[-Verb RunAs]] بيشغّل البرنامج كأدمن، فهيطلعلك سؤال UAC «Do you want to allow...». ودي الطريقة تفتح PowerShell أدمن من PowerShell عادي. و [[ii]] اختصار [[Invoke-Item]]: بيفتح الحاجة بالبرنامج الافتراضي، والنقطة [[.]] يعني الفولدر الحالي، فـ [[ii .]] بيفتح Explorer على المكان اللي انت فيه.
+
+إضافات مهمة في السكربتات: [[-Wait]] يستنى البرنامج يقفل قبل ما يكمّل (من غيرها السكربت بيكمّل على طول)، و [[-ArgumentList]] للـ arguments، و [[-WindowStyle Hidden]] من غير نافذة. ولو عايز البرنامج يشتغل جوه نفس النافذة وتشوف ناتجه، ده شغل [[&]] (الدرس اللي بعده).`,
+          example: R`Start-Process notepad
+Start-Process "https://github.com"
+Start-Process powershell -Verb RunAs
+ii .`,
+          try: "افتح الفولدر الحالي في Explorer بـ [[ii .]].",
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** افتح صفحة مساعدة PowerShell في المتصفح: [[Start-Process 'https://learn.microsoft.com/powershell/']].`, done: R`المتصفح الافتراضي اتفتح على الصفحة، والـ prompt رجعلك على طول من غير ما يستنى المتصفح يتقفل.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعرف الـ exit code بتاع برنامج اتشغّل في نافذة لوحده: [[(Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'exit 3' -Wait -PassThru).ExitCode]].`, done: R`بيطبع [[3]]. من غير [[-Wait]] الأمر بيرجع قبل ما البرنامج يخلص، ومن غير [[-PassThru]] مفيش object تسأله عن ExitCode أصلًا.` },
+            { lvl: 'تحدي', t: R`**ابني:** شغّل أمر واحفظ ناتجه في ملف من غير ما تفتح نافذة: [[Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Get-Date -Format yyyy' -Wait -NoNewWindow -RedirectStandardOutput out.txt]].`, done: R`[[Get-Content out.txt]] بيطبع السنة الحالية، ومفيش نافذة اتفتحت. لو [[pwsh]] مش موجود عندك، نفس السطر بـ [[powershell]] شغال.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اعمل [['"ran with space"' | Set-Content 'my script.ps1']]، وبعدين [[Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\my script.ps1" -Wait -NoNewWindow]]. السكربت مش بيشتغل؛ اعرف ليه وصلّحه.`, done: R`pwsh بيطلع [[The argument '...\my' is not recognized as the name of a script file.]] (و 5.1 بيقول [[failed because the file does not have a '.ps1' extension]]): Start-Process بيلزق الـ arguments بمسافات من غير تنصيص. والتصليح تنصيص جوه القيمة نفسها: [['"' + "$PWD\my script.ps1" + '"']]، والناتج [[ran with space]].` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** شغّل ٣ عمليات مخفية بتنام ١ و ٢ و ٣ ثواني بـ [[-PassThru]] واستنّاهم كلهم بـ [[Wait-Process]]، وقيس الوقت كله بـ [[Measure-Command]]. قارنه بمجموع الأوقات.`, done: R`[[Measure-Command { $ps = 1..3 | % { Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "Start-Sleep $_" -PassThru -WindowStyle Hidden }; $ps | Wait-Process }]] بيطلع حوالي ٣ ونص ثانية (عندنا 3.6 في 7 و 3.4 في 5.1) مش ٦: العمليات اشتغلت جنب بعض والوقت = أطولهم + وقت الفتح.` },
+          ],
+          deep: {
+            why: R`عايز تفتح لينك أو ملف بالبرنامج بتاعه، أو تفتح PowerShell كأدمن من غير ما تقفل اللي انت فيه، أو سكربت يشغّل برنامج ويستناه يخلص. Start-Process بيعمل الحاجات دي كلها، زي [[start]] في CMD و [[xdg-open]] في لينكس.`,
+            how: R`[[Start-Process notepad.exe]] بيشغّل البرنامج في عملية منفصلة ويرجع على طول. [[-ArgumentList]] بيبعتله arguments، و [[-Wait]] بيستنى لحد ما يقفل قبل ما يكمّل، و [[-PassThru]] بيرجّع object العملية (ومع [[-Wait]] تقدر تقرا [[.ExitCode]]).
+
+[[-Verb RunAs]] تشغيل كمدير (هيطلع UAC)، و [[-WindowStyle Hidden]] من غير نافذة، و [[-RedirectStandardOutput out.txt]] بيحفظ الـ output في ملف، و [[-NoNewWindow]] بيخلي برنامج الكونسول يكتب في نفس النافذة.
+
+خلي بالك: لو عنصر في [[-ArgumentList]] فيه مسافة، Start-Process مش بيحطه بين علامات تنصيص، فبيوصل للبرنامج كلمتين (جربتها في 5.1 و 7.6). ولبرامج الكونسول اللي عايز ناتجها في نفس الترمنال، [[&]] أبسط وبيظبط التنصيص لوحده.`,
+            when: "تشغيل أمر بصلاحيات مرتفعة. تشغيل عملية في الخلفية من سكربت.",
+            mistakes: "تنسى -Wait فالسكربت يكمّل قبل ما البرنامج يخلص."
+          },
+          teach: R`## الفكرة
+
+[[Start-Process]] بيفتح حاجة **بره** PowerShell: برنامج، أو لينك، أو ملف بالبرنامج بتاعه. وبيرجّعلك الـ prompt على طول من غير ما يستنى. كل سطر في المثال بيفتح نافذة، فالسطور اللي بتفتح متصفح أو تطلب أدمن مكتوب سلوكها من دليل Microsoft، والباقي اتجرب في PowerShell 7.6.
+
+---
+
+## ١. [[Start-Process notepad]]
+
+بيفتح Notepad في نافذة لوحده. الأمر نفسه مش بيطبع حاجة. ولو عايز تعرف رقم العملية اللي اتفتحت، ضيف [[-PassThru]]:
+
+~~~text الناتج بـ -PassThru (Format-Table Id, ProcessName, HasExited)
+   Id ProcessName HasExited
+   -- ----------- ---------
+37624 Notepad         False
+~~~
+
+[[HasExited]] بـ [[False]]: لسه مفتوح. و [[-PassThru]] معناها عمومًا «رجّعلي الـ object اللي عملته».
+
+---
+
+## ٢. [[Start-Process "https://github.com"]]
+
+لينك بدل برنامج: ويندوز بيبص على نوعه ويفتحه بالبرنامج الافتراضي، يعني المتصفح. ونفس الكلام لملف: [[Start-Process report.pdf]] بيفتحه بقارئ الـ PDF.
+
+---
+
+## ٣. [[Start-Process powershell -Verb RunAs]]
+
+- [[powershell]] البرنامج: Windows PowerShell 5.1 (لو عايز 7 اكتب [[pwsh]]).
+- [[-Verb]] «الفعل» اللي ويندوز يعمله بالملف، زي الاختيارات في كليك يمين.
+- [[RunAs]] = Run as administrator.
+
+هيطلعلك سؤال UAC «Do you want to allow this app to make changes to your device?»، ولو وافقت تتفتح نافذة PowerShell جديدة كأدمن، وعنوانها بيبدأ بـ Administrator. النافذة اللي انت فيها بتفضل عادية.
+
+---
+
+## ٤. [[ii .]]
+
+[[ii]] اختصار [[Invoke-Item]]: «افتح الحاجة دي بالبرنامج الافتراضي بتاعها». و [[.]] الفولدر الحالي، والبرنامج الافتراضي للفولدر هو File Explorer. فـ [[ii .]] = افتح الفولدر اللي انا فيه في Explorer.
+
+---
+
+## [[-Wait]]: استنى لحد ما يخلص
+
+من غير [[-Wait]] السكربت بيكمّل على طول. جربت برنامج بيقفل لوحده برقم خروج 3:
 
 ~~~powershell
-Invoke-RestMethod -Uri http://localhost:3000/api/users -Method Post -ContentType "application/json" -Body '{"name":"test"}'
+$r = Start-Process cmd -ArgumentList '/c', 'exit 3' -Wait -PassThru -WindowStyle Hidden
+$r.ExitCode
+~~~
+
+~~~text الناتج
+3
 ~~~
 
 | الحتة | معناها |
 |---|---|
-| [[-Uri]] | العنوان. هنا سيرفر على جهازك على بورت 3000 |
-| [[-Method Post]] | نوع الطلب: POST يعني «خد الداتا دي» (بتستخدمه عشان تضيف حاجة) |
-| [[-ContentType "application/json"]] | بيقول للسيرفر «الداتا اللي باعتها JSON» |
-| [[-Body '{"name":"test"}']] | الداتا نفسها. علامات التنصيص الفردية عشان الـ double quotes اللي جوه تفضل زي ما هي |
-
-عشان أجرّبه بجد شغّلت سيرفر node صغير على 3000 بيرجّع اللي وصله:
-
-~~~text الناتج
-method      : POST
-url         : /api/users
-contentType : application/json
-got         : @{name=test}
-id          : 7
-~~~
-
-السيرفر شاف POST، والـ Content-Type، والـ JSON اتقري صح. و [[@{name=test}]] ده شكل PowerShell لما يعرض object جوه object. وأي API حقيقي بيرجع حاجة زي الـ [[id]] للحاجة اللي اتعملت.
+| [[-ArgumentList '/c', 'exit 3']] | الـ arguments اللي هتتبعت لـ cmd: نفّذ [[exit 3]] واقفل |
+| [[-Wait]] | استنى لحد ما cmd يقفل |
+| [[-PassThru]] | رجّع الـ object وحطه في [[$r]] |
+| [[-WindowStyle Hidden]] | من غير نافذة |
+| [[$r.ExitCode]] | رقم الخروج. 0 = نجح، غيره = فيه مشكلة |
 
 ---
-
-## ٤. [[Invoke-WebRequest ... -OutFile file.zip]]: نزّل ملف
-
-[[Invoke-RestMethod]] بيفهم الرد ويحوّله. لكن لو عايز الملف زي ما هو على الديسك، [[Invoke-WebRequest]] (اختصاره [[iwr]]) مع [[-OutFile]] اسم الملف اللي هيتحفظ.
-
-[[example.com/file.zip]] في المثال مكان ملف وهمي. جربته فعلًا فرجع:
-
-~~~text الناتج
-Response status code does not indicate success: 404 (Not Found).
-~~~
-
-يعني الملف مش موجود على السيرفر، ومفيش ملف اتعمل عندي. وجربت على صفحة موجودة:
-
-~~~powershell
-Invoke-WebRequest https://example.com -OutFile page.html
-~~~
-
-الأمر مطبعش حاجة خالص (مع [[-OutFile]] مبيرجعش ناتج)، والملف اتعمل بحجم 577 بايت.
-
----
-
-## ملخص
-
-| السطر | بيعمل إيه | زي إيه في bash |
-|---|---|---|
-| [[irm URL]] | GET والـ JSON يبقى object | [[curl URL]] وبعده [[jq]] |
-| [[$u.public_repos]] | اقرا خانة | [[jq .public_repos]] |
-| [[-Method Post -Body ...]] | ابعت داتا | [[curl -X POST -d ...]] |
-| [[iwr URL -OutFile f]] | نزّل ملف | [[curl -o f URL]] |
-
-> في Windows PowerShell 5.1 كلمة [[curl]] لوحدها alias لـ [[Invoke-WebRequest]] (جربتها: [[(Get-Alias curl).Definition]] طلع [[Invoke-WebRequest]])، فلو عايز curl الحقيقي اكتب [[curl.exe]].
 
 ## الخلاصة
 
-[[Invoke-RestMethod]] للـ APIs (الرد يبقى object)، و [[Invoke-WebRequest -OutFile]] للملفات. ومع POST بـ JSON متنساش [[-ContentType "application/json"]].`,
-          lines: [
-            "[[irm]] اختصار Invoke-RestMethod: هات بيانات يوزر، والـ JSON بيتحول object لوحده.",
-            "اقرا حقل منه على طول.",
-            "طلب POST بـ JSON (زي curl -X POST -d).",
-            "نزّل ملف واحفظه (زي wget)."
-          ],
-          sol: R`[[(irm https://api.github.com/users/YOUR_NAME).public_repos]] بيطبع رقم زي [[12]]. الـ API بيرجع JSON و irm بيحوله لـ PSCustomObject على طول، فبتوصل للقيمة بالنقطة. جربت نفس الفكرة على سيرفر محلي بيرجع JSON فيه public_repos بـ 8، فطلع [[8]] ونوع الناتج PSCustomObject.
+| عايز | اكتب |
+|---|---|
+| افتح برنامج | [[Start-Process notepad]] |
+| افتح لينك أو ملف | [[Start-Process "https://..."]] أو [[ii file.pdf]] |
+| أدمن | [[Start-Process pwsh -Verb RunAs]] |
+| الفولدر في Explorer | [[ii .]] |
+| استنى يخلص | [[-Wait]] |
 
-الرقم ده الـ repos العامة بس، الـ private مش محسوبة. لو طلعلك [[Not Found]] يبقى اسم المستخدم غلط. ولو [[API rate limit exceeded]] يبقى عملت أكتر من 60 طلب في الساعة من غير توكن، استنى شوية.`
+| النظام | افتح بالبرنامج الافتراضي |
+|---|---|
+| ويندوز CMD | [[start file]] |
+| لينكس | [[xdg-open file]] |
+| الماك | [[open file]] |
+| WSL | [[explorer.exe .]] |`,
+          lines: [
+            R`[[Start-Process]] بيفتح البرنامج في عملية جديدة ويرجعلك الترمنال على طول من غير ما يستنى البرنامج يقفل. [[notepad]] بيتلاقي لأنه في فولدر على الـ PATH. ومن غير [[-PassThru]] الأمر مبيطبعش حاجة؛ معاه بيرجّع object العملية فتعرف رقمها.`,
+            R`لو اديته لينك بدل برنامج، ويندوز بيفتحه بالبرنامج الافتراضي للنوع ده، يعني المتصفح الافتراضي. وبنفس الطريقة [[Start-Process report.pdf]] بيفتح الملف في قارئ الـ PDF اللي عندك.`,
+            R`[[-Verb RunAs]] يعني «شغّله كمدير»: ويندوز بيطلّع شاشة UAC تسألك، ولو وافقت تتفتح نافذة PowerShell **جديدة** بصلاحيات أدمن. النافذة اللي انت فيها بتفضل عادية، فالأوامر اللي محتاجة أدمن تكتبها في الجديدة.`,
+            R`[[ii]] اختصار [[Invoke-Item]]: بيفتح أي ملف أو فولدر بالبرنامج الافتراضي بتاعه، و [[.]] هو الفولدر الحالي، فده بيفتحه في Explorer زي [[explorer .]]. مفيد لما تبقى في الترمنال وعايز تشوف الملفات أو تسحبها بالماوس.`,
+          ],
+          sol: R`[[ii .]] بيفتح نافذة File Explorer على الفولدر اللي انت واقف فيه، ومش بيطبع حاجة في الترمنال. [[ii]] اختصار Invoke-Item، وبيفتح أي حاجة بالبرنامج الافتراضي بتاعها: [[ii .\report.pdf]] يفتح الـ PDF، و [[ii .\files.csv]] يفتح Excel.
+
+لو انت جوه WSL الأمر ده مش موجود أصلًا، المقابل هناك [[explorer.exe .]]. وعلى لينكس PowerShell بيستخدم [[xdg-open]]، فلو مفيش واجهة رسومية مش هيفتح حاجة.`
         },
         {
-          cmd: "ssh / scp",
-          title: "موجودين في ويندوز 10 و 11",
-          desc: R`ويندوز 10 و 11 جايين بـ OpenSSH client مبني جوّاهم، فـ [[ssh]] و [[scp]] و [[ssh-keygen]] نفس أوامر لينكس بالظبط ومن غير PuTTY. [[ssh-keygen -t ed25519]] بيعمل زوج مفاتيح من النوع ed25519 (الأحدث والأنصح)، وبيحفظهم في [[$HOME\.ssh]]: [[id_ed25519]] (الخاص، متبعتهوش لحد) و [[id_ed25519.pub]] (العام، ده اللي بيتحط على السيرفر).
-
-[[ssh root@203.0.113.10]] يعني ادخل على السيرفر ده باليوزر root (الـ [[@]] بتفصل اليوزر عن العنوان). و [[scp]] بينسخ ملف: المصدر الأول ([[.\dist.zip]] من جهازك)، والهدف بالشكل [[user@server:/path]]، والنقطتين [[:]] بتفصل السيرفر عن المسار اللي عليه.
-
-الفرق الوحيد عن لينكس: مفيش [[ssh-copy-id]]، فالمفتاح العام بتنقله بإيدك (الحل في «جرّب»). ولو [[ssh]] مش موجود، سطّب OpenSSH Client من Settings، Optional features.`,
-          example: R`ssh-keygen -t ed25519
-ssh root@203.0.113.10
-scp .\dist.zip root@203.0.113.10:/var/www/`,
-          try: "ادخل سيرفرك من PowerShell مباشرة.",
+          cmd: "& (call operator)",
+          title: "شغّل برنامج مساره في متغير أو فيه مسافات",
+          desc: R`مسار بين علامات تنصيص في أول السطر PowerShell بيعتبره نص مش أمر، فبيطبعه أو يطلع error. [[&]] قبله بيقول «شغّل ده»: [[& "C:\Program Files\nodejs\node.exe" --version]]. ونفس الحكاية لو المسار في متغير: [[& $chrome ...]]. والـ arguments ممكن تبقى array تتبني في السكربت وتتبعت مرة واحدة.`,
+          example: R`$node = "C:\Program Files\nodejs\node.exe"
+"C:\Program Files\nodejs\node.exe" --version
+& "C:\Program Files\nodejs\node.exe" --version
+& $node --version
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$chromeArgs = @("--headless=new", "--screenshot=$env:TEMP\page.png", "http://localhost:3000")
+& $chrome $chromeArgs`,
+          try: R`اكتب [["C:\Program Files\nodejs\node.exe" --version]] وشوف الـ error، وبعدين حط [[&]] قبلها.`,
           practice: [
-            { lvl: 'سريع', t: R`[[ssh -V]] و [[(Get-Command ssh).Source]].`, done: R`سطر بيبدأ بـ [[OpenSSH_]] ومعاه رقم النسخة، والمسار بيقولك أنهي ssh بيشتغل (اللي جاي مع ويندوز في [[System32\OpenSSH]] أو اللي جاي مع Git).` },
-            { lvl: 'تطبيق', t: R`اعمل مفتاح تجريبي في فولدر lab مش في [[.ssh]]: [[ssh-keygen -t ed25519 -f .\test_key -C 'test@lab']] (اضغط Enter مرتين للباسورد)، وبعدين [[ssh-keygen -lf .\test_key.pub]].`, done: R`فيه ملفين [[test_key]] و [[test_key.pub]]، والـ pub بيبدأ بـ [[ssh-ed25519]]، و [[-lf]] بيطبع سطر فيه [[256 SHA256:]] والـ comment و [[(ED25519)]]. وخد بالك: [[-N '']] في 5.1 بيطلع [[Too many arguments.]] لأنه بيشيل الـ argument الفاضي، فسيبه يسألك.` },
-            { lvl: 'تحدي', t: R`اعرف ssh هيعمل إيه قبل ما يتصل: [[ssh -G 203.0.113.10]] بيطبع الإعدادات النهائية من غير اتصال. ودوّر فيها على [[user]] و [[port]] و [[identityfile]].`, done: R`فيه سطر [[hostname 203.0.113.10]] و [[port 22]]، و [[user]] قيمته اسم يوزر ويندوز بتاعك (لأنك ماكتبتش [[root@]])، و [[identityfile]] فيه المفاتيح اللي هيجرّبها بالترتيب. ولو كتبت [[root@203.0.113.10]] السطر بيتغيّر لـ [[user root]].` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** شغّل برنامج مساره في متغير جاهز من ويندوز: [[& $env:ComSpec /c ver]].`, done: R`[[$env:ComSpec]] مسار [[cmd.exe]]، والناتج سطر فيه [[Microsoft Windows]] ورقم الـ Version، وده نفس اللي بيطلع لو كتبت [[ver]] في CMD.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[& powershell -NoProfile -Command 'exit 5'; $LASTEXITCODE]].`, done: R`بيطبع [[5]]. مع [[&]] البرنامج بيشتغل في نفس النافذة وكوده بيتحط في [[$LASTEXITCODE]] لوحده، من غير Start-Process.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** ابعت arguments فيها مسافات وعلامات تنصيص من array: [[$exe = (Get-Process -Id $PID).Path; $a = @('-NoProfile', '-Command', 'Write-Output "args ok"'); & $exe $a]]. جرّبه في 7 وفي 5.1.`, done: R`في 7 بيطبع سطر واحد [[args ok]]. في 5.1 بيطبع سطرين ([[args]] و [[ok]]): 5.1 بيشيل علامات التنصيص الجوّانية وهو بيبعت الكلام للبرنامج. فلو سكربتك لازم يشتغل في 5.1، متعتمدش على تنصيص جوه argument.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$exe = (Get-Process -Id $PID).Path; $exe -NoProfile -Command 1]]. اقرا الرسالة وصلّحه بحرف واحد.`, done: R`الرسالة [[Unexpected token '-NoProfile' in expression or statement.]]: من غير [[&]] المتغير بيتقرا كقيمة (نص) مش كأمر. و [[& $exe -NoProfile -Command 1]] بيطبع [[1]]، في 7 و 5.1.` },
+            { lvl: 'تطبيق', t: R`**ابني:** سطرين بيشغّلوا برنامج خارجي ويقفوا لو فشل: [[& cmd /c exit 3; if ($LASTEXITCODE -ne 0) { throw "failed with $LASTEXITCODE" }]]. جرّبه بـ [[exit 0]] وبـ [[exit 3]].`, done: R`مع [[exit 0]] مفيش أي ناتج، ومع [[exit 3]] بيطلع error فيه [[failed with 3]]. لأن البرامج الخارجية مبتعملش error في PowerShell لوحدها، لازم انت تسأل [[$LASTEXITCODE]].` },
           ],
           deep: {
-            why: R`ويندوز ١٠ و ١١ فيهم SSH client مبني جوه (OpenSSH)، فبتدخل سيرفرات لينكس وترفع ملفات من PowerShell على طول من غير PuTTY ولا WinSCP.`,
-            how: R`نفس أوامر SSH بالظبط زي Linux: [[ssh user@server]]، [[scp file user@server:/path]].
+            why: "أي برنامج في [[C:\\Program Files]] مساره فيه مسافة، فلازم يتحط بين علامات تنصيص. بس في PowerShell أي حاجة بين علامات تنصيص في أول السطر بتبقى نص مش أمر، فبيطلعلك error غريب أو المسار يتطبع وخلاص.",
+            how: R`PowerShell بيبص على أول حاجة في السطر: لو كلمة عادية ([[node]]، [[git]]) بيدوّر عليها كأمر. لو string أو متغير، بيعتبره قيمة ويطبعها. فالمسار بين علامات تنصيص لوحده بيطبع المسار، ولو بعده arguments بيطلع [[Unexpected token]].
 
-المفاتيح بتتحفظ في [[~/.ssh/]] زي Linux. [[ssh-keygen]] بيشتغل. [[ssh-copy-id]] ممكن مش موجودة بس تقدر تعمل نفس الحاجة يدويًا: تنسخ محتوى [[~/.ssh/id_rsa.pub]] وتلزقه في [[~/.ssh/authorized_keys]] على السيرفر.
+[[&]] (اسمه call operator) بيقول «القيمة اللي بعدي دي اسم أمر أو مسار برنامج، شغّله»، وأي حاجة بعده بتتبعت له كـ arguments.
 
-المفاتيح المحفوظة في Windows Credential Manager أو بـ [[ssh-agent]] مش محتاج تدخل passphrase كل مرة.`,
-            when: "الدخول على سيرفرات لينكس من ويندوز بدون PuTTY. نقل ملفات لسيرفر.",
-            mistakes: "permissions على ملف المفتاح الخاص: على ويندوز المفروض يكون بـ Full Control لصاحبه بس. لو SSH رفض المفتاح، بص على permissions."
+ولما تحط array بعده، كل عنصر بيتبعت argument لوحده، والعنصر اللي فيه مسافات بيتحط بين علامات تنصيص أوتوماتيك. فتقدر تبني الـ arguments خطوة خطوة (تزوّد فلاج بشرط مثلًا) وتبعتهم مرة واحدة.
+
+والفرق بينه وبين [[Start-Process]]: [[&]] بيشغّل البرنامج في نفس النافذة، والناتج بيطلع قدامك، و [[$LASTEXITCODE]] بيتملى. [[Start-Process]] بيشغّله كبروسس منفصل، ومحتاج [[-Wait]] عشان تستناه.
+
+وخلي بالك: برامج GUI زي Chrome، [[&]] ممكن ميستناهاش تخلص، فالسكربت يكمّل قبل ما الصورة تتعمل. في الحالة دي [[Start-Process -Wait]] أضمن (الدرس اللي بعده).`,
+            when: "أي برنامج مش في الـ PATH ومساره فيه مسافات، أو مساره بيتحدد في السكربت (تدوّر عليه في أكتر من مكان).",
+            mistakes: R`في مشروع حقيقي كان سكربت التصوير بيشغّل Chrome بـ [[&]] وبعدين [[Start-Sleep -Seconds 2]] ويتمنى الصورة تكون خلصت. وكان مسمّي الـ array [[$args]]، ودي متغير محجوز في PowerShell (فيه الـ arguments اللي اتبعتت للسكربت)، فاستخدم اسم زي [[$chromeArgs]]. وكتابة الـ arguments كلها string واحد ([[& $chrome "--headless --screenshot=x"]]) بتوصل للبرنامج argument واحد طويل.`
           },
-          teach: R`## الأول: ٣ أوامر، كل واحد ليه شغلانة
+          teach: R`## الفكرة
 
-[[ssh-keygen]] بيعمل مفتاح، و [[ssh]] بيدخلك على سيرفر، و [[scp]] بينسخ ملف للسيرفر. التلاتة جايين مع ويندوز 10 و 11 في فولدر [[C:\WINDOWS\System32\OpenSSH\]]:
+PowerShell بيبص على **أول حاجة في السطر** عشان يقرر يعمل إيه. كلمة عادية زي [[node]] بيدوّر عليها كأمر. لكن نص بين علامات تنصيص أو متغير بيعتبره **قيمة**. و [[&]] بتقوله «القيمة دي اسم برنامج، شغّله». اتجرب في PowerShell 7.6 و 5.1 على Node 24.
+
+---
+
+## ١. [[$node = "C:\Program Files\nodejs\node.exe"]]
+
+متغير فيه المسار. والمسار بين علامات تنصيص عشان فيه مسافة ([[Program Files]]). السطر ده مش بيطبع حاجة.
+
+---
+
+## ٢. من غير [[&]]: error
 
 ~~~powershell
-ssh -V
+"C:\Program Files\nodejs\node.exe" --version
 ~~~
 
-~~~text الناتج
-OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+~~~text الناتج في PowerShell 7.6
+ParserError:
+Line |
+   1 |  "C:\Program Files\nodejs\node.exe" --version
+     |                                       ~~~~~~~
+     | Unexpected token 'version' in expression or statement.
 ~~~
 
-عشان أجرّب بجد من غير سيرفر حقيقي، شغّلت سيرفر SSH جوه container أوبونتو 24.04 على بورت 2222 في جهازي، فهتلاقي في الناتج [[-p 2222]] و [[127.0.0.1]]. على سيرفرك الحقيقي البورت 22 فمش محتاج [[-p]].
+PowerShell شاف نص، وبعده [[--version]] فاكرها عملية حسابية على النص ([[--]] في PowerShell معناها «اطرح واحد»). فطلع ParserError: الكود نفسه مش مفهوم، فولا حاجة اتنفذت. و 5.1 طلّعت سطر زيادة: [[The '--' operator works only on variables or on properties.]]
 
 ---
 
-## ١. [[ssh-keygen -t ed25519]]
-
-### الأجزاء
-
-- [[ssh-keygen]]: SSH key generator، بيعمل **زوج مفاتيح**: واحد خاص (private) فاضل عندك، وواحد عام (public) بتحطه على السيرفر.
-- [[-t]]: اختصار type، نوع المفتاح.
-- [[ed25519]]: نوع حديث، مفتاحه قصير وآمن. القديم اسمه rsa وكان بيحتاج مفاتيح أطول بكتير.
-
-### الأسئلة اللي هتطلعلك
-
-أول سؤال (ده من تشغيل حقيقي):
-
-~~~text الناتج
-Generating public/private ed25519 key pair.
-Enter file in which to save the key (C:\Users\ali/.ssh/id_ed25519):
-~~~
-
-اضغط Enter عشان المكان الافتراضي. وبعده بيسألك على passphrase (باسورد للمفتاح نفسه، لو حد سرق الملف ميعرفش يستخدمه)، و Enter فاضي يعني من غير.
-
-وفي الآخر بيطبع حاجة زي دي (المفتاح ده اتعمل في فولدر تجربة):
-
-~~~text الناتج
-The key fingerprint is:
-SHA256:HICm4AYXbbZ4w3o8QBBguuAgjDbG8nY6z36OHDhpMiI ali@laptop
-~~~
-
-الـ **fingerprint** بصمة قصيرة للمفتاح تقارن بيها من غير ما تقرا المفتاح كله. والملفين:
-
-~~~text الملفات
-id_ed25519        444 بايت   الخاص: متبعتهوش لحد
-id_ed25519.pub     93 بايت   العام: ده اللي بيتحط على السيرفر
-~~~
-
-والعام سطر واحد شكله كده:
-
-~~~text id_ed25519.pub
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMkduIw5rxn9U7Ho5ZnYZqjrZ0YGkXvn8zplXuMLntVr ali@laptop
-~~~
-
-نوع المفتاح، وبعدين المفتاح نفسه، وبعدين تعليق (غالبًا اسمك واسم الجهاز).
-
----
-
-## ٢. [[ssh root@203.0.113.10]]
-
-- [[root]]: اليوزر اللي هتدخل بيه على السيرفر.
-- [[@]]: بتفصل اليوزر عن العنوان.
-- [[203.0.113.10]]: عنوان للأمثلة، حط مكانه IP سيرفرك.
-
-أول مرة بتدخل سيرفر، ssh مبيعرفوش، فبيسألك تأكد إنه هو (The authenticity of host ... can't be established) وتكتب [[yes]]، فيحفظ بصمته في ملف [[known_hosts]]:
-
-~~~text الناتج
-Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
-~~~
-
-ولما بعتّ أمر للسيرفر بدل ما أفتح shell:
+## ٣. بـ [[&]]
 
 ~~~powershell
-ssh -p 2222 root@127.0.0.1 "whoami; hostname; uname -sr"
+& "C:\Program Files\nodejs\node.exe" --version
 ~~~
 
 ~~~text الناتج
-root
-3869262c1f68
-Linux 6.6.87.2-microsoft-standard-WSL2
+v24.19.0
 ~~~
 
-الأوامر اتنفذت **على السيرفر**: اليوزر root، واسم الجهاز (هنا رقم الـ container)، والنظام لينكس. من غير الأمر اللي بين علامات التنصيص بتاخد shell على السيرفر، و [[exit]] يرجعك PowerShell.
-
-ولو المفتاح العام مش على السيرفر:
-
-~~~text الناتج
-root@127.0.0.1: Permission denied (publickey,password).
-~~~
-
-اللي بين القوسين الطرق اللي السيرفر بيقبلها: مفتاح أو باسورد.
+[[&]] اسمه call operator. قاله «شغّل البرنامج ده»، وكل اللي بعده arguments.
 
 ---
 
-## ٣. [[scp .\dist.zip root@203.0.113.10:/var/www/]]
+## ٤. [[& $node --version]]
 
-[[scp]] = secure copy. الشكل: **المصدر الأول وبعده الهدف**.
+نفس الحكاية من متغير:
+
+~~~text الناتج
+v24.19.0
+~~~
+
+ومن غير [[&]]: [[$node --version]] طلّع نفس الـ ParserError. وبعد ما البرنامج يخلص، [[$LASTEXITCODE]] فيه رقم خروجه (هنا [[0]] = نجح).
+
+---
+
+## ٥ و ٦ و ٧: الـ arguments في array
+
+~~~powershell
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+$chromeArgs = @("--headless=new", "--screenshot=$env:TEMP\page.png", "http://localhost:3000")
+& $chrome $chromeArgs
+~~~
+
+- [[$chrome]]: مسار Chrome.
+- [[@( ... )]]: array، كل عنصر argument لوحده.
+- [[$env:TEMP]]: متغير بيئة فيه فولدر الملفات المؤقتة، فـ [[--screenshot=...]] بيبقى مسار حقيقي.
+- [[& $chrome $chromeArgs]]: كل عنصر في الـ array بيوصل للبرنامج argument منفصل.
+
+عشان أتأكد إزاي البرنامج بيستلمهم، استخدمت node بدل Chrome يطبعلي الـ arguments اللي وصلته ([[process.argv.slice(1)]] = الـ arguments من غير اسم البرنامج):
+
+| اللي كتبته | اللي وصل للبرنامج |
+|---|---|
+| [[& $node -e "..." "a b" c]] | [[[ 'a b', 'c' ]]]: اللي بين علامات تنصيص بيوصل argument واحد |
+| [[$a = @("x y", "--flag")]] ثم [[& $node -e "..." $a]] | [[[ 'x y', '--flag' ]]]: كل عنصر في الـ array بيوصل argument لوحده |
+| [[& $node -e "..." "x y --flag"]] | [[[ 'x y --flag' ]]]: نص واحد طويل بيوصل argument واحد مش تلاتة |
+
+السطر التاني: كل عنصر في الـ array وصل لوحده، و [["x y"]] فضل argument واحد رغم المسافة. والتالت: string واحد = argument واحد طويل، والبرنامج مش هيفهم إن فيه flag جوّاه.
+
+---
+
+## الخلاصة
+
+| السطر بيبدأ بـ | محتاج [[&]]؟ |
+|---|---|
+| كلمة عادية: [[node]] [[git]] | لأ، PowerShell بيعرف إنها أمر لوحده |
+| مسار من غير مسافات ولا علامات تنصيص: [[C:\tools\x.exe]] | لأ، بيتشغّل زي الكلمة العادية |
+| علامات تنصيص: [["C:\Program Files\..."]] | **أيوه**، وإلا هيتعامل معاه كنص يطبعه |
+| متغير: [[$node]] | **أيوه**، وإلا هيطبع قيمته أو يطلع error |
+
+و [[&]] بيشغّل البرنامج **في نفس النافذة** وناتجه قدامك، عكس [[Start-Process]] اللي بيفتحه لوحده. ومتسمّيش الـ array [[$args]]: ده متغير محجوز في PowerShell.`,
+          lines: [
+            R`بنحط المسار الكامل لـ node.exe في متغير عشان منكتبوش كل مرة. علامات التنصيص لازمة لأن [[Program Files]] فيه مسافة. السطر ده بيحفظ نص بس، مبيشغّلش حاجة.`,
+            R`لما السطر يبدأ بنص بين علامات تنصيص، PowerShell بيعتبره قيمة عايز يطبعها مش أمر يشغّله، فلما يلاقي [[--version]] بعده بيطلع error «Unexpected token 'version'». ده أشهر error لما تنسخ مسار برنامج من Explorer وتلزقه في الترمنال.`,
+            R`[[&]] (اسمه call operator) بيقول لـ PowerShell «اللي بعدي ده برنامج شغّله، والباقي arguments ليه». فبيشغّل node ويطبع نسخته. أي سطر أوله نص أو متغير وعايزه يتنفّذ كأمر، لازم [[&]] في أوله.`,
+            R`نفس الحاجة بالمتغير: من غير [[&]]، [[$node --version]] بيطلع نفس error «Unexpected token» لأن PowerShell شايف متغير وبعده كلام. مع [[&]] قيمة المتغير بتبقى البرنامج اللي يتشغّل.`,
+            R`مسار Chrome في متغير بنفس الفكرة: فيه مسافات فلازم علامات تنصيص، وهنشغّله بـ [[&]] بعد سطرين. ده المكان المعتاد لنسخة 64 بت؛ لو Chrome متسطّب في مكان تاني، [[Test-Path $chrome]] هيرجّع False وتعرف تصلّح المسار.`,
+            R`array فيها الـ arguments، كل واحد عنصر لوحده: [[--headless=new]] من غير نافذة، و [[--screenshot=...]] مكان الصورة، وآخر واحد اللينك. و [[$env:TEMP]] جوه النص بيتبدّل بفولدر الملفات المؤقتة لأن علامات التنصيص double.`,
+            R`[[&]] لما يلاقي array بعد البرنامج بيبعت كل عنصر كـ argument منفصل، والعنصر اللي فيه مسافة بيتحط بين علامات تنصيص لوحده، فالبرنامج بيستلمه زي ما هو. ده أنضف من إنك تبني نص واحد طويل بالـ arguments وتتلخبط في التنصيص.`,
+          ],
+          sol: R`من غير [[&]]: جربتها على PowerShell 7.6 والمسار بين علامات تنصيص، فطلع ParserError: [[Unexpected token 'version' in expression or statement.]]، وفي 5.1 ومعاه سطر تاني [[The '--' operator works only on variables or on properties.]]، لأن PowerShell شاف نص وبعده حاجة مش مفهومة. ولو كتبت المسار لوحده من غير أي arguments هيطبعه كنص وخلاص.
+
+مع [[&]] قبلها: طبعت نسخة node زي [[v22.22.2]]. ونفس الحكاية [[& $node --version]]. أما [[$node --version]] من غير [[&]] بيطلع نفس الـ ParserError. القاعدة: لو السطر بيبدأ بـ علامة تنصيص أو [[$]] وانت عايز تشغّل، حط [[&]] قبله.`
+        },
+        {
+          cmd: "screenshots.ps1",
+          title: "صوّر صفحات موقعك بـ Chrome من غير أي مكتبة",
+          desc: R`Chrome نفسه يقدر يصوّر صفحة من غير ما يفتح نافذة: [[--headless=new --screenshot=file.png --window-size=1440,900]]. لوب على لستة صفحات بمقاسات مختلفة، و [[Start-Process -Wait]] يستنى كل صورة تخلص، و [[--virtual-time-budget]] يدّي الصفحة وقت تحمّل الـ JavaScript والخطوط.`,
+          example: R`$outDir = Join-Path $env:TEMP "shots"
+New-Item -ItemType Directory -Force $outDir | Out-Null
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" }
+
+$pages = @(
+  @{ file = "home.png";    url = "http://localhost:3000/";        w = 1440; h = 900 },
+  @{ file = "home-m.png";  url = "http://localhost:3000/";        w = 390;  h = 844 },
+  @{ file = "contact.png"; url = "http://localhost:3000/contact"; w = 1440; h = 1000 }
+)
+
+foreach ($p in $pages) {
+  $out = Join-Path $outDir $p.file
+  Remove-Item $out -ErrorAction SilentlyContinue
+  $chromeArgs = @("--headless=new", "--disable-gpu", "--hide-scrollbars",
+    "--user-data-dir=$env:TEMP\shot-profile", "--window-size=$($p.w),$($p.h)",
+    "--virtual-time-budget=4000", "--screenshot=$out", $p.url)
+  Start-Process $chrome -ArgumentList $chromeArgs -Wait
+  if (Test-Path $out) { Write-Host "OK   $($p.file)" } else { Write-Host "FAIL $($p.file)" -ForegroundColor Red }
+}
+ii $outDir`,
+          try: "شغّل موقعك محليًا، وغيّر اللستة لصفحاتك، وقارن صورة اللابتوب بصورة الموبايل.",
+          practice: [
+            { lvl: 'سريع', t: R`صوّر صفحة واحدة بس بـ Chrome (أو Edge: [[msedge.exe]] Chromium برضه وبيقبل نفس الـ flags، اتجرّب): غيّر [[$pages]] لعنصر واحد فيه [[https://example.com]].`, done: R`ملف الصورة موجود و [[(Get-Item $out).Length]] أكبر من صفر، والسطر اللي اتطبع [[OK]] مش [[FAIL]].` },
+            { lvl: 'تطبيق', t: R`صوّر نفس الصفحة بمقاس موبايل [[390,844]]، واتأكد من أبعاد الصورة: [[Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()]].`, done: R`بيطبع [[390x844]] بالظبط (اتجرّب في 7 و 5.1 بـ Chrome)، يعني [[--window-size]] هو مقاس الصورة.` },
+            { lvl: 'تحدي', t: R`زوّد فحص: لو الصورة أصغر من ١٠ KB اعتبرها FAIL (غالبًا صفحة فاضية أو error)، وفي الآخر اطبع عدد OK و FAIL واخرج بـ [[exit 1]] لو فيه FAIL.`, done: R`صفحة HTML فيها عنوان واحد بس بتطلع صورة حوالي ٣ KB فبتبقى FAIL، وصفحة موقعك الحقيقية بتبقى OK، و [[$LASTEXITCODE]] بعد السكربت بيقول [[1]] لو فيه ولو صورة واحدة فاشلة.` },
+          ],
+          flag: "script",
+          deep: {
+            why: "عايز صور لصفحات موقعك: للـ README، أو تبعتها لعميل، أو تتأكد إن شكل الموبايل مش بايظ قبل الرفع. Playwright و Puppeteer بيسطّبوا متصفح كامل ومكتبات، و Chrome اللي على جهازك أصلًا بيعمل ده بفلاجات.",
+            how: R`[[--headless=new]] بيشغّل Chrome من غير نافذة (و [[new]] هي النسخة اللي بترسم الصفحة زي Chrome العادي بالظبط). و [[--screenshot=path]] بيصوّر ويقفل. و [[--window-size]] مقاس الشاشة، فـ 390 في 844 تقريبًا مقاس موبايل.
+
+[[--virtual-time-budget=4000]] بيدّي الصفحة ٤ ثواني «افتراضية» تحمّل فيها الـ JavaScript والصور والخطوط قبل التصوير، ومن غيره ممكن تتصوّر فاضية أو نصها. و [[--user-data-dir]] بروفايل منفصل، عشان لو Chrome بتاعك مفتوح ميحصلش تعارض ومتتأثرش إعداداتك.
+
+اللستة array من hashtables: كل [[@{ }]] فيه اسم الملف واللينك والمقاس، والـ [[foreach]] بيلف عليهم. فإضافة صفحة سطر واحد.
+
+[[Remove-Item]] للصورة القديمة قبل التصوير مهم: من غيره، لو التصوير فشل، [[Test-Path]] هيلاقي الصورة القديمة ويقولك OK.
+
+[[Start-Process -Wait]] بيستنى Chrome يقفل قبل ما يكمّل، فالفحص بعده دقيق. وفي الآخر [[ii]] بيفتح فولدر الصور.`,
+            when: "قبل ما ترفع تعديل في التصميم، أو تعمل صور للـ README أو لعرض، أو تقارن شكل صفحة قبل وبعد تعديل.",
+            mistakes: R`في مشروع حقيقي السكربت كان فيه مسارات كاملة فيها اسم اليوزر على الجهاز، فمش هيشتغل عند حد تاني، و [[$env:TEMP]] بتحل ده. وكان بيسمّي الـ array [[$args]] وده متغير محجوز. ومكانش بيمسح الصورة القديمة، فالـ OK كان ممكن يكذب. وخلي بالك إن [[-ArgumentList]] في PowerShell 5.1 و 7 (جربته على 7.6) بيلزق العناصر بمسافات من غير علامات تنصيص، فأي مسار فيه مسافة (زي اسم يوزر فيه مسافة) لازم تحطله علامات تنصيص بنفسك جوه العنصر.`
+          },
+          teach: R`## الفكرة
+
+السكربت بيلف على لستة صفحات، ولكل صفحة بيشغّل Chrome من غير نافذة يصوّرها بمقاس معين، وبعدين يتأكد إن الصورة اتعملت. هنمشي عليه بالترتيب، ٤ أجزاء: التجهيز، واللستة، واللوب، والآخر.
+
+اتجرب في PowerShell 7.6 على ويندوز ١١ عليه Chrome، وعلى سيرفر node صغير شغّلته على [[localhost:3000]] بيرد بصفحة فيها عنوان. شغّلت السكربت كله ما عدا آخر سطر ([[ii]]) عشان ميفتحش Explorer.
+
+---
+
+## الجزء ١: التجهيز
+
+### [[$outDir = Join-Path $env:TEMP "shots"]]
+
+- [[$env:TEMP]] متغير بيئة فيه فولدر الملفات المؤقتة لليوزر الحالي.
+- [[Join-Path]] بيلزق جزئين مسار ويحط [[\]] بينهم صح.
+
+~~~text قيمة $outDir هنا
+C:\Users\ali\AppData\Local\Temp\shots
+~~~
+
+ليه مش مسار ثابت زي [[C:\Users\ali\shots]]؟ لأن السكربت ده هيشتغل عند حد تاني اسمه مش ali.
+
+### [[New-Item -ItemType Directory -Force $outDir | Out-Null]]
+
+اعمل الفولدر. [[-Force]]: لو موجود متطلعش error. و [[| Out-Null]]: ارمي الناتج (الجدول اللي New-Item بيطبعه) عشان الشاشة تفضل نضيفة.
+
+### السطرين بتوع Chrome
+
+~~~powershell
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" }
+~~~
+
+المكان المعتاد الأول. ولو مش موجود ([[-not (Test-Path ...)]])، جرّب مكان النسخة القديمة 32-bit في [[Program Files (x86)]].
+
+---
+
+## الجزء ٢: اللستة
+
+~~~powershell
+$pages = @(
+  @{ file = "home.png";    url = "http://localhost:3000/";        w = 1440; h = 900 },
+  ...
+)
+~~~
 
 | الحتة | معناها |
 |---|---|
-| [[.\dist.zip]] | الملف من الفولدر الحالي على جهازك |
-| [[root@203.0.113.10]] | اليوزر والسيرفر زي ssh |
-| [[:]] | بتفصل السيرفر عن المسار اللي عليه |
-| [[/var/www/]] | الفولدر على السيرفر |
+| [[@( ... )]] | array: لستة الصفحات بالترتيب |
+| [[@{ ... }]] | hashtable: صفحة واحدة، فيها مفاتيح وقيم |
+| [[file]] | اسم ملف الصورة اللي هتتحفظ |
+| [[url]] | لينك الصفحة اللي هتتصوّر |
+| [[w]] / [[h]] | العرض والطول بالـ pixel |
+| [[,]] بين الـ hashtables | فاصل بين عناصر اللستة |
 
-جربته على السيرفر التجريبي وبعدين بصيت عليه:
-
-~~~text الناتج
--rw-r--r-- 1 root root 1002 Oct  6 06:41 dist.zip
-~~~
-
-[[scp]] مطبعش حاجة لما نجح، والـ exit code كان 0. وخلي بالك: في scp البورت بـ [[-P]] كابيتال، وفي ssh بـ [[-p]] سمول.
+جربت: [[$pages.Count]] طلع [[3]]، و [[$pages[0].GetType().Name]] طلع [[Hashtable]]. والمقاسات: 1440×900 لابتوب، و 390×844 موبايل.
 
 ---
 
-## نفس الأوامر في كل الأنظمة
+## الجزء ٣: اللوب
 
-| | ويندوز 10/11 | لينكس والماك |
-|---|---|---|
-| مفتاح | [[ssh-keygen -t ed25519]] | نفسه |
-| مكان المفاتيح | [[$HOME\.ssh]] | [[~/.ssh]] |
-| دخول | [[ssh user@host]] | نفسه |
-| نسخ | [[scp file user@host:/path]] | نفسه |
-| نقل المفتاح العام | بإيدك (الحل في «جرّب») | [[ssh-copy-id user@host]] |
+### [[foreach ($p in $pages) {]]
+
+لكل عنصر في [[$pages]]، حطه في [[$p]] ونفّذ اللي بين [[{ }]]. فأول دورة [[$p.file]] = [[home.png]].
+
+### [[$out = Join-Path $outDir $p.file]]
+
+مسار الصورة الكامل.
+
+### [[Remove-Item $out -ErrorAction SilentlyContinue]]
+
+امسح الصورة القديمة لو موجودة. و [[-ErrorAction SilentlyContinue]]: لو مش موجودة (أول مرة)، متطلعش error. ليه نمسح؟ لأن الفحص في الآخر بيسأل «الصورة موجودة؟»، ولو القديمة لسه هناك والتصوير فشل، الإجابة هتبقى «أيوه» وهي غلط.
+
+### الـ arguments
+
+~~~powershell
+$chromeArgs = @("--headless=new", "--disable-gpu", "--hide-scrollbars",
+  "--user-data-dir=$env:TEMP\shot-profile", "--window-size=$($p.w),$($p.h)",
+  "--virtual-time-budget=4000", "--screenshot=$out", $p.url)
+~~~
+
+السطر مكسور على ٣ سطور من غير backtick، لأن PowerShell عارف إن الأقواس [[@(]] لسه مقفلتش.
+
+| الـ flag | معناه |
+|---|---|
+| [[--headless=new]] | من غير نافذة، بنفس محرك الرسم بتاع Chrome العادي |
+| [[--disable-gpu]] | من غير كارت الشاشة |
+| [[--hide-scrollbars]] | من غير شريط التمرير في الصورة |
+| [[--user-data-dir=...]] | بروفايل منفصل، عشان ميتخانقش مع Chrome بتاعك لو مفتوح |
+| [[--window-size=W,H]] | مقاس النافذة بالـ pixel: العرض وبعدين الطول |
+| [[--virtual-time-budget=4000]] | ادّي الصفحة ٤٠٠٠ ملي ثانية «افتراضية» تحمّل فيها قبل التصوير |
+| [[--screenshot=path]] | صوّر واحفظ هنا، واقفل |
+| [[$p.url]] | اللينك (آخر argument) |
+
+#### ليه [[$($p.w)]] مش [[$p.w]]؟
+
+جوه نص بين double quotes، PowerShell بيبدّل المتغير البسيط بس. جربت الاتنين:
+
+~~~text الناتج
+"--window-size=$($pages[1].w),$($pages[1].h)"  →  --window-size=390,844
+"--window-size=$pages[1].w"                    →  --window-size=System.Collections.Hashtable System.Collections.Hashtable System.Collections.Hashtable[1].w
+~~~
+
+من غير [[$( )]] حط [[$pages]] كله نص، وساب [[[1].w]] كلام عادي. [[$( )]] = «نفّذ اللي جوّا وحط ناتجه».
+
+### [[Start-Process $chrome -ArgumentList $chromeArgs -Wait]]
+
+شغّل Chrome بالـ arguments، و [[-Wait]] استنى لحد ما يقفل. Chrome بيقفل لوحده بعد ما يحفظ الصورة، فلما السطر ده يخلص تبقى الصورة جاهزة.
+
+### سطر الفحص
+
+~~~powershell
+if (Test-Path $out) { Write-Host "OK   $($p.file)" } else { Write-Host "FAIL $($p.file)" -ForegroundColor Red }
+~~~
+
+الصورة موجودة؟ اطبع OK. مش موجودة؟ اطبع FAIL بالأحمر. [[Write-Host]] بيكتب على الشاشة مباشرة، و [[-ForegroundColor Red]] لون الكلام.
+
+---
+
+## الجزء ٤: [[ii $outDir]]
+
+افتح فولدر الصور في Explorer (اختصار Invoke-Item).
+
+---
+
+## الناتج
+
+~~~text الناتج
+OK   home.png
+OK   home-m.png
+OK   contact.png
+~~~
+
+والصور نفسها:
+
+~~~text الملفات ومقاساتها
+home.png      7645 bytes   1440x900
+home-m.png    4491 bytes   390x844
+contact.png   9727 bytes   1440x1000
+~~~
+
+المقاس طالع بالظبط زي [[w]] و [[h]] في اللستة (قريته من الصورة نفسها بـ System.Drawing).
+
+---
 
 ## الخلاصة
 
-~~~text
-ssh-keygen   اعمل المفتاحين مرة واحدة
-ssh          ادخل (أو نفّذ أمر) على السيرفر
-scp          انسخ: من الأول، لـ التاني، و : بين السيرفر والمسار
-~~~`,
-          lines: [
-            R`[[ssh-keygen]] بيعمل زوج مفاتيح: private بيفضل عندك ومحدش يشوفه، و public بتحطه على السيرفر. [[-t ed25519]] نوع المفتاح، وده الأحدث والأقصر والأأمن من rsa. هيسألك على مكان الحفظ (Enter يحفظه في [[.ssh]] جوه فولدرك) وعلى passphrase تحمي المفتاح. OpenSSH جاي مع ويندوز 10 و 11، فنفس الأمر زي لينكس.`,
-            R`[[ssh]] بيفتح ترمنال على السيرفر: [[root]] اسم اليوزر هناك، و [[203.0.113.10]] عنوان السيرفر. أول مرة هيسألك تثق في بصمة السيرفر (اكتب yes) وبيحفظها في [[known_hosts]]. بعد كده أي أمر تكتبه بيتنفّذ على السيرفر لحد ما تكتب [[exit]].`,
-            R`[[scp]] بينسخ ملفات على SSH: الأول المصدر ([[.\dist.zip]] من جهازك)، والتاني الهدف بالشكل [[يوزر@سيرفر:مسار]]. النقطتين [[:]] هي اللي بتقول إن المسار على السيرفر مش عندك. ولو [[/var/www/]] مش موجود أو اليوزر مش من حقه يكتب فيه، النسخ بيفشل.`,
-          ],
-          sol: R`أول مرة [[ssh root@IP]] هيسألك [[The authenticity of host ... can't be established.]] ومعاه fingerprint، اكتب [[yes]]، وبعدها الـ prompt يبقى بتاع السيرفر زي [[root@server:~#]]. [[exit]] يرجعك PowerShell.
+| الخطوة | السطر | ليه |
+|---|---|---|
+| ١ | [[$outDir]] + [[New-Item]] | فولدر في TEMP يشتغل على أي جهاز |
+| ٢ | [[$chrome]] + [[if]] | لاقي Chrome في المكانين |
+| ٣ | [[$pages]] | الصفحات والمقاسات: إضافة صفحة = سطر |
+| ٤ | [[Remove-Item]] | عشان الفحص ميتخدعش |
+| ٥ | [[$chromeArgs]] | كل flag عنصر لوحده |
+| ٦ | [[Start-Process ... -Wait]] | استنى الصورة |
+| ٧ | [[if (Test-Path $out)]] | OK أو FAIL |
+| ٨ | [[ii $outDir]] | افتح الفولدر |
 
-لو قالك [[ssh : The term 'ssh' is not recognized]] يبقى OpenSSH Client مش متسطب: من Settings، Optional features، OpenSSH Client. ولو [[Permission denied (publickey)]] يبقى المفتاح العام مش في السيرفر، وويندوز مفيهوش [[ssh-copy-id]]، فابعته كده: [[type $HOME\.ssh\id_ed25519.pub | ssh root@IP "cat >> ~/.ssh/authorized_keys"]] (محتاج باسورد أو دخول تاني للسيرفر).`
+على لينكس والماك نفس الفكرة شغالة بـ [[google-chrome]] أو [[chromium]] بنفس الـ flags، والسكربت محتاج يتغير فيه مسار Chrome بس (من دليل Chrome headless، مش متجرب هنا).`,
+          lines: [
+            R`[[Join-Path]] بيركّب مسار من حتتين وبيحط [[\]] بينهم صح: [[$env:TEMP]] فولدر الملفات المؤقتة لليوزر الحالي، و shots فولدر جواه. كده السكربت يشتغل على أي جهاز من غير ما تكتب مسار فيه اسم يوزر معين.`,
+            R`[[-ItemType Directory -Force]] بيعمل الفولدر، ولو موجود مبيطلعش error، فالسكربت يتشغّل كذا مرة عادي. و [[| Out-Null]] بيرمي السطر اللي New-Item بيطبعه عشان الشاشة تفضل نضيفة.`,
+            R`المكان المعتاد لـ Chrome على ويندوز 64 بت. بنحطه في متغير بين علامات تنصيص عشان المسافات في [[Program Files]]، وهنشغّله بعدين بـ [[Start-Process]].`,
+            R`[[Test-Path]] بيسأل الملف موجود؟ و [[-not]] بتقلب الإجابة، فلو Chrome مش في المكان الأول المتغير بياخد مسار [[Program Files (x86)]]، اللي فيه النسخ القديمة أو الـ 32 بت. الأقواس حوالين [[Test-Path $chrome]] لازمة عشان [[-not]] تشتغل على الناتج.`,
+            R`بداية array بـ [[@(]]. ولأن القوس لسه مفتوح، PowerShell بيكمّل قراية السطور اللي تحت لحد ما يتقفل، فمش محتاج backtick. كل عنصر فيها hashtable بيوصف صورة واحدة.`,
+            R`أول صفحة: hashtable فيها [[file]] اسم الصورة، و [[url]] الصفحة، و [[w]] و [[h]] المقاس بالـ pixel. و 1440×900 مقاس لابتوب معتاد. والفاصلة في الآخر بتفصل العنصر ده عن اللي بعده.`,
+            R`نفس الصفحة الرئيسية بمقاس موبايل 390×844، عشان تشوف الـ responsive design، وباسم صورة مختلف [[home-m.png]] عشان متتكتبش فوق الأولى.`,
+            R`صفحة التواصل بمقاس لابتوب وطول أكبر (1000) عشان الفورم كله يبان في الصورة. ده آخر عنصر، فمفيش فاصلة بعده.`,
+            R`[[)]] بيقفل الـ array، ودلوقتي [[$pages]] فيها ٣ hashtables.`,
+            R`[[foreach]] بيلف على [[$pages]]، وفي كل لفة [[$p]] بيبقى hashtable صفحة واحدة، فتقرا منه [[$p.file]] و [[$p.url]]. الكود اللي بين [[{ }]] بيتكرر ٣ مرات، مرة لكل صفحة.`,
+            R`مسار الصورة الكامل: فولدر الصور + اسم الملف من الـ hashtable، مثلًا [[...\shots\home.png]]. بنحسبه مرة واحدة ونستخدمه في المسح والتصوير والفحص.`,
+            R`بيمسح الصورة القديمة لو موجودة، و [[-ErrorAction SilentlyContinue]] بيسكّت الـ error لو مش موجودة (زي أول تشغيل). من غير المسح، لو Chrome فشل المرة دي، الفحص اللي تحت هيلاقي صورة المرة اللي فاتت ويقول OK.`,
+            R`بداية array الـ arguments: [[--headless=new]] يشغّل Chrome من غير نافذة، و [[--disable-gpu]] من غير كارت الشاشة، و [[--hide-scrollbars]] عشان شريط التمرير ميطلعش في الصورة. السطر بيخلص بفاصلة والقوس مفتوح، فالـ array مكمّلة تحت.`,
+            R`[[--user-data-dir]] بروفايل منفصل في TEMP، عشان ميتخانقش مع Chrome بتاعك لو مفتوح. و [[--window-size=$($p.w),$($p.h)]] المقاس من الـ hashtable: [[$( )]] لازمة جوه النص، لأن [[$p.w]] لوحدها جوه علامات التنصيص بتطلع [[System.Collections.Hashtable.w]] بدل الرقم.`,
+            R`[[--virtual-time-budget=4000]] بيدّي الصفحة ٤ ثواني «افتراضية» تحمّل فيها الـ JavaScript والصور قبل التصوير، و [[--screenshot=$out]] مكان الحفظ، وآخر عنصر اللينك نفسه. القوس هنا بيقفل الـ array.`,
+            R`[[Start-Process]] بيشغّل Chrome و [[-ArgumentList]] بيبعتله الـ array، و [[-Wait]] بيستنى لحد ما يصوّر ويقفل قبل السطر اللي بعده. من غير [[-Wait]] الفحص هيحصل قبل ما الصورة تتعمل ويقول FAIL. وخلي بالك: Start-Process مش بيحط علامات تنصيص حوالين عنصر فيه مسافة، فلو مسار TEMP فيه مسافة الـ argument هيتقسم.`,
+            R`[[Test-Path $out]] الصورة اتعملت فعلًا؟ لو آه يطبع OK واسم الملف، لو لأ يطبع FAIL بالأحمر بـ [[-ForegroundColor Red]]. و [[$($p.file)]] بنفس سبب [[$( )]] اللي فوق.`,
+            R`[[}]] بيقفل لوب الـ foreach.`,
+            R`[[ii]] اختصار Invoke-Item: بيفتح فولدر الصور في Explorer عشان تبص على الصور على طول.`,
+          ],
+          sol: R`شغّل موقعك ([[npm run dev]] مثلًا على 3000) وبعدين السكربت. هيطبع [[OK   home.png]] و [[OK   home-m.png]] و [[OK   contact.png]] بالأخضر، وفي الآخر يفتح فولدر [[%TEMP%\shots]]. Chrome نفسه ممكن يطبع سطر زيادة فيه «written to file»، ده طبيعي.
+
+الصورة الأولى عرضها 1440 والتانية 390، ولو موقعك responsive فيه viewport meta و media queries، صورة الموبايل هتبان بالـ menu المقفول والعناصر تحت بعض. لو الصورتين شكلهم واحد متصغّر، يبقى الـ CSS مش responsive أو مفيش viewport meta. ولو كله OK بس الصور فيها «This site can't be reached»، السيرفر مكانش شغال، لأن Chrome بيصوّر صفحة الـ error عادي. و [[FAIL]] مع error إن الملف مش موجود معناه مسار Chrome غلط عندك.`
+        },
+        {
+          cmd: "Get-Service",
+          title: "خدمات ويندوز",
+          desc: R`الخدمات (services) برامج ويندوز بيشغّلها في الخلفية من غير نافذة، زي Windows Update والطباعة و Docker و Postgres لو متسطب كخدمة. [[Get-Service]] بيعرضها بعمود [[Status]] (Running أو Stopped) و [[Name]] (الاسم القصير اللي بتستخدمه في الأوامر) و [[DisplayName]] (الاسم الطويل). المقابل في لينكس [[systemctl list-units --type=service]].
+
+[[Where-Object Status -eq Running]] الشغالة بس، و [[*docker*]] أي خدمة اسمها فيه docker (النجوم wildcard). و [[Restart-Service]] بيوقف الخدمة ويشغّلها تاني، ومعاه [[Start-Service]] و [[Stop-Service]].
+
+تحذير: Start و Stop و Restart محتاجين PowerShell مفتوح كأدمن، وإلا هيطلع error فيه «Cannot open ... service». وقبل ما توقف خدمة متعرفهاش، اقرا DisplayName بتاعها، فيه خدمات النظام محتاجها. والأوامر دي ويندوز بس.`,
+          example: R`Get-Service | Where-Object Status -eq Running
+Get-Service *docker*
+Restart-Service com.docker.service`,
+          try: "اعرف حالة خدمة Docker أو أي خدمة عندك.",
+          practice: [
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** عدّ الخدمات الشغالة والواقفة: [[Get-Service | Group-Object Status -NoElement]].`, done: R`سطر لكل حالة (غالبًا Running و Stopped)، ومجموعهم بيساوي [[(Get-Service).Count]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Service -Name nosuchsvc]]، وبعدين نفس الأمر بـ [[-ErrorAction SilentlyContinue]] جوه [[if]] يطبع «مش متسطبة».`, done: R`الأول بيطلع [[Cannot find any service with service name 'nosuchsvc'.]]، والتاني بيطبع رسالتك بس من غير أحمر. ونفس السطر على [[Spooler]] (خدمة الطباعة) بيرجّع الخدمة.` },
+            { lvl: 'تحدي', t: R`**مسألة:** الخدمات اللي المفروض تبدأ مع الويندوز ومش شغالة: [[Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName]]. قراية بس.`, done: R`كل سطر في الناتج [[StartType]] بتاعه Automatic وحالته مش Running (ممكن الناتج يبقى فاضي، أو فيه خدمات بتشتغل وتقف لوحدها زي خدمات التحديث، وده طبيعي).` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** في Services بتشوف اسم «Windows Update»، بس الأوامر محتاجة الاسم القصير. لاقيه من الاسم اللي بيظهر بـ [[-DisplayName]] وwildcard.`, done: R`[[Get-Service -DisplayName '*Windows Update*']] بيرجّع [[wuauserv]]، وبقيت تقدر تكتب [[Get-Service wuauserv]] على طول، في 7 و 5.1.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[(Get-Service Spooler).Status]] شكله نص [[Running]]. توقّع نوعه الحقيقي، وهل [[-eq 'Running']] هتشتغل عليه؟ وبعدين اتأكد بـ [[.GetType().Name]].`, done: R`النوع [[ServiceControllerStatus]] (enum مش string)، ومع ذلك [[(Get-Service Spooler).Status -eq 'Running']] بترجّع [[True]] لأن PowerShell بيحوّل النص للـ enum. بس خد بالك: قيمة غلط زي [['Runing']] بترجّع [[False]] ساكتة من غير error (اتجرّب في 7 و 5.1)، فغلطة إملا هتبان كأن الخدمة واقفة.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox أو VM بس (مش جهازك): [[Stop-Service Spooler -WhatIf]]، وبعدين من نافذة أدمن [[Stop-Service Spooler]] و [[Get-Service Spooler]] و [[Start-Service Spooler]].`, done: R`الـ WhatIf طبع سطر [[What if]] ومغيّرش حاجة، و Status بقى [[Stopped]] بعد الإيقاف ورجع [[Running]] بعد التشغيل. وجرّبت نفس الإيقاف من نافذة مش أدمن في الـ Sandbox واتسجّلت الرسالة اللي طلعت.` },
+          ],
+          deep: {
+            why: R`Docker مش شغال، أو Postgres المتسطب على الجهاز ماسك بورت 5432، أو الطباعة واقفة: كلها خدمات ويندوز. Get-Service بيوريك حالتها، و Restart-Service يعيد تشغيلها، زي [[systemctl status]] و [[systemctl restart]] في لينكس.`,
+            how: R`[[Get-Service]] بيرجّع كل الخدمات، و [[Get-Service -Name "wuauserv"]] خدمة معينة بالاسم القصير، و [[-DisplayName "*Update*"]] بيدوّر بالاسم الطويل. [[Status]] قيمته Running أو Stopped أو Paused، و [[StartType]] بيقولك بتقوم إمتى: Automatic مع ويندوز، أو Manual لما حد يطلبها، أو Disabled متقفلة.
+
+[[Start-Service]] و [[Stop-Service]] و [[Restart-Service]] محتاجين نافذة أدمن، وكلهم بيقبلوا [[-WhatIf]] تجرّب بيه الأول. و [[Set-Service اسم -StartupType Automatic]] بيخلي الخدمة تقوم مع ويندوز.
+
+وكمان [[sc.exe query]] و [[sc.exe start]] أوامر قديمة بتشتغل في PowerShell. لازم تكتب [[.exe]]، لأن [[sc]] لوحدها في 5.1 alias لـ [[Set-Content]].`,
+            when: "تشغيل وإيقاف خدمات ويندوز. تجهيز سيرفر ويندوز.",
+            mistakes: "محاولة تشغيل أو إيقاف خدمة من PowerShell عادي. لازم RunAs Administrator."
+          },
+          teach: R`## الفكرة
+
+الخدمات (services) برامج ويندوز بيشغّلها في الخلفية من غير نافذة. [[Get-Service]] بيعرضها، و [[Restart-Service]] بيعيد تشغيل واحدة. اتجرب في PowerShell 7.6 على ويندوز ١١، كيوزر عادي (مش أدمن).
+
+---
+
+## ١. [[Get-Service | Where-Object Status -eq Running]]
+
+- [[Get-Service]] بيرجّع object لكل خدمة. على الجهاز ده ٣٠٨ خدمة.
+- [[Where-Object Status -eq Running]] بيسيب الشغالة بس: ١٤٦.
+
+~~~text أول الناتج
+Status   Name               DisplayName
+------   ----               -----------
+Running  AMD Crash Defende… AMD Crash Defender Service
+Running  AMD External Even… AMD External Events Utility
+Running  AnyDesk            AnyDesk Service
+~~~
+
+| العمود | معناه |
+|---|---|
+| [[Status]] | حالتها دلوقتي: [[Running]] شغالة، [[Stopped]] واقفة |
+| [[Name]] | الاسم القصير: ده اللي بتكتبه في الأوامر |
+| [[DisplayName]] | الاسم الطويل اللي بيظهر في [[services.msc]] |
+
+و [[…]] معناها إن الاسم اتقص عشان العمود ضيق.
+
+---
+
+## ٢. [[Get-Service *docker*]]
+
+[[*docker*]] = أي خدمة اسمها فيه docker:
+
+~~~text الناتج
+Status   Name               DisplayName
+------   ----               -----------
+Stopped  com.docker.service Docker Desktop Service
+~~~
+
+[[Stopped]]، مع إن Docker شغال عادي على الجهاز ده ([[docker info]] رد بنسخة السيرفر 29.6.1)، و [[StartType]] بتاعها [[Manual]]. يعني الخدمة دي مش هي Docker نفسه، وبتقوم بس لما حد يطلبها. فحالة خدمة لوحدها مش دايمًا بتقول البرنامج كله شغال ولا لأ.
+
+ولو عايز تفاصيل خدمة واحدة:
+
+~~~powershell
+Get-Service Spooler | Format-List Name, DisplayName, Status, StartType
+~~~
+
+~~~text الناتج
+Name        : Spooler
+DisplayName : Print Spooler
+Status      : Running
+StartType   : Automatic
+~~~
+
+[[StartType]] بيقول الخدمة بتقوم إمتى: [[Automatic]] مع ويندوز، [[Manual]] لما حد يطلبها، [[Disabled]] متقومش خالص.
+
+---
+
+## ٣. [[Restart-Service com.docker.service]]
+
+بيوقف الخدمة ويشغّلها تاني. ده **مش متجرب هنا** لأنه بيغيّر حالة النظام. حسب دليل Microsoft:
+
+- محتاج PowerShell مفتوح كأدمن. من غير أدمن بيطلع error فيه [[Cannot open ... service on computer '.']]، والـ [[.]] معناها «الجهاز ده».
+- جرّب الأول بـ [[-WhatIf]]: بيطبع سطر What if من غير ما يعمل حاجة.
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Start-Service اسم]] | شغّل خدمة واقفة (أدمن) |
+| [[Stop-Service اسم]] | وقّف خدمة شغالة (أدمن) |
+| [[Restart-Service اسم]] | وقّفها وشغّلها تاني في أمر واحد (أدمن) |
+| [[Set-Service اسم -StartupType Manual]] | غيّر إمتى تقوم |
+
+---
+
+## الخلاصة
+
+| عايز | ويندوز (PowerShell) | لينكس (systemd) |
+|---|---|---|
+| كل الخدمات | [[Get-Service]] | [[systemctl list-units --type=service]] |
+| خدمة واحدة | [[Get-Service Spooler]] | [[systemctl status nginx]] |
+| ريستارت | [[Restart-Service اسم]] (أدمن) | [[sudo systemctl restart nginx]] |
+
+اكتب الـ [[Name]] مش الـ [[DisplayName]] في الأوامر، واقرا الـ DisplayName قبل ما توقف حاجة متعرفهاش.`,
+          lines: [
+            R`[[Get-Service]] بيرجّع object لكل خدمة على الجهاز (برامج شغالة في الخلفية من غير نافذة)، و [[Where-Object Status -eq Running]] بيسيب الشغالة بس. الناتج جدول فيه Status و Name و DisplayName، والقراية مش محتاجة أدمن.`,
+            R`الـ wildcard [[*docker*]] بيجيب أي خدمة اسمها فيه docker، زي [[com.docker.service]]، فمش لازم تبقى فاكر الاسم بالظبط. ولو مفيش ولا واحدة بترجع فاضي من غير error؛ إنما اسم من غير wildcard مش موجود بيطلع error «Cannot find any service».`,
+            R`[[Restart-Service]] بيوقّف الخدمة ويشغّلها تاني، وده بيحل مشاكل كتير لما Docker Desktop يعلّق. محتاج نافذة PowerShell كمدير، وإلا بيطلع error إنه مش قادر يفتح الخدمة. والاسم هنا هو Name القصير مش DisplayName.`,
+          ],
+          sol: R`[[Get-Service *docker*]] بيطلع جدول [[Status  Name  DisplayName]]، زي [[Running  com.docker.service  Docker Desktop Service]]. لو مطلعش حاجة يبقى Docker Desktop مش متسطب أو نسختك مش بتسطب خدمة بالاسم ده، جرب أي خدمة موجودة زي [[Get-Service Spooler]] (خدمة الطباعة) أو [[Get-Service wuauserv]] (Windows Update).
+
+Status بيبقى Running أو Stopped. و [[Restart-Service]] من غير أدمن هيطلع error فيه [[Cannot open ... service on computer '.']]، مش معناه إن الخدمة بايظة، معناه إنك محتاج تفتح PowerShell كأدمن. و Get-Service على ويندوز بس، على لينكس المقابل [[systemctl status]].`
         }
       ]
     }
