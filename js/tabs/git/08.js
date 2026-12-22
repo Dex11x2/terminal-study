@@ -2272,7 +2272,7 @@ exit=0
 نفس المعمل في Docker (git 2.45.4): [[files in index: 0]] و [[4 files changed, 5 deletions(-)]]، وبعد [[read-tree]] [[files in index: 4]] و [[style.css | 1 +]].`,
           deep: {
             why: R`git بيقارن اللي **متابعه**. الـ index هو القايمة دي. أي حاجة بتفضّي الـ index ([[--no-checkout]]، أو [[git rm --cached -r .]]، أو إنك تنقل [[.git]] من مكان لمكان) بتخلّي الملفات اللي على الديسك «غريبة» عن git.`,
-            how: R`[[git ls-files | wc -l]] أول سؤال، وقارنه بـ [[git ls-tree -r --name-only HEAD | wc -l]]. لو الأول [[0]] والتاني أكبر: [[git read-tree HEAD]].`,
+            how: R`أول سؤال: [[git ls-files | wc -l]] (الملفات اللي git متابعها في الـ index)، وقارنه بـ [[git ls-tree -r --name-only HEAD | wc -l]] (الملفات اللي في الـ commit نفسه). لو الأول [[0]] والتاني أكبر، الـ index فاضي: املاه بـ [[git read-tree HEAD]]، اللي بيقرا شجرة الـ commit ويكتبها في الـ index من غير ما يلمس أي ملف على الديسك، وبعدين اعمل المقارنة تاني.`,
             when: R`كل ما تركّب [[.git]] على فولدر موجود: ZIP، أو نسخة من سيرفر، أو backup. وكل ما الـ diff يطلع كله [[D]] أو كل ملف يطلع [[D]] و [[??]] مع بعض.`,
             mistakes: R`- تصدّق الـ diff وتقول «الفولدر ملوش علاقة بالريبو».
 - تعمل [[git checkout -f]] أو [[reset --hard]] عشان «تظبط» وتمسح تعديلك.
