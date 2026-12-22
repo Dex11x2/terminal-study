@@ -1974,6 +1974,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|backticks جوه double quotes": {
+  "hash": "8301e0584c4c",
+  "date": "2026-12-22",
+  "on": "Git Bash + node:22-alpine with bash (Linux fs, 644 and +x); pwsh 7.7.1"
+ },
  "bash|backup.sh": {
   "hash": "fd8e3d105bd2",
   "date": "2026-10-29",
