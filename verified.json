@@ -6664,6 +6664,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
+ "docker|tar | docker exec -i: جرّب ريبو على لينكس": {
+  "hash": "802132329f33",
+  "date": "2026-12-22",
+  "on": "Git Bash + node:22-alpine; linux-test.sh run"
+ },
  "docker|volume external": {
   "hash": "cb45ea049a38",
   "date": "2026-10-06",

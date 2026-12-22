@@ -1422,6 +1422,198 @@ docker run --rm --privileged ubuntu:24.04 ls -l /dev/kvm
 #   -> حتى مع --privileged. فمفيش emulator أندرويد هنا.
 
 # (اتشغّلوا فعلًا على Docker 29.6.1 / WSL2)`
+        },
+        {
+          cmd: "tar | docker exec -i: جرّب ريبو على لينكس",
+          title: "تجرّب سكربت من الريبو على لينكس من غير clone ولا volume: tar للملفات على الـ stdin، و docker exec -i يفكّها ويشغّل",
+          learn: R`تبعت ملفات من جهازك لـ container شغّال في أمر واحد ([[tar cf - ... | docker exec -i c sh -c 'tar xf - && ...']])، وتعرف معنى [[-]] في [[tar]] (stdout و stdin بدل ملف)، وليه [[-i]] لازم (من غيره [[tar: short read]])، وليه Git Bash بيكسر [[-w /ci]] ([[Cwd must be an absolute path]]) والحل [[MSYS_NO_PATHCONV=1]]، وتبعت ملفات git بس بـ [[git ls-files | tar cf - -T -]].`,
+          out: R`السكربت بيطبع [[linux check: linux, js files: 1]] من جوه الـ container، و [[find]] جوه بيطلّع ملفات الريبو بس من غير [[node_modules]].`,
+          desc: R`عايز تتأكد إن سكربت في الريبو بيشتغل على لينكس (مسارات، حروف كبيرة وصغيرة، أوامر)، وانت على ويندوز. مش عايز تعمل push و clone، ولا تركّب الفولدر كله بـ volume (فيه [[node_modules]] بتاعة ويندوز).
+الحل في سطر: [[tar cf - index.html js tools | docker exec -i lab-ci sh -c 'mkdir /ci && cd /ci && tar xf - && node tools/x.js']].
+- [[tar cf -]] = اعمل أرشيف واكتبه على الـ stdout بدل ملف.
+- [[docker exec -i]] = وصّل الـ stdin بتاعك بالأمر اللي جوه. من غير [[-i]] الـ stdin فاضي و tar بيقول [[tar: short read]].
+- [[tar xf -]] جوه = فك من الـ stdin.
+- في Git Bash أي وسيط لوحده بيبدأ بـ [[/]] (زي [[-w /ci]]) بيتحوّل لمسار ويندوز: [[MSYS_NO_PATHCONV=1]] قبل الأمر.`,
+          example: R`docker run -d --name lab-ci node:22-alpine sleep 600
+tar cf - index.html js tools | docker exec -i lab-ci sh -c 'mkdir /ci && cd /ci && tar xf - && node tools/x.js'
+tar --exclude=node_modules -cf - . | wc -c
+git ls-files | tar cf - -T - | MSYS_NO_PATHCONV=1 docker exec -i -w /ci lab-ci tar xf -
+docker rm -f lab-ci`,
+          lines: [
+            R`container لينكس فيه node، شغّال في الخلفية ([[-d]]) ومش بيعمل حاجة غير إنه يفضل صاحي ١٠ دقايق ([[sleep 600]]) عشان نبعتله أوامر.`,
+            R`[[c]] اعمل أرشيف، و [[f -]] الملف = الـ stdout. الـ pipe بيوصّله لـ [[docker exec -i]]، وجوه: [[sh -c '...']] بيعمل الفولدر ويفك من الـ stdin ([[xf -]]) ويشغّل السكربت. الـ single quotes عشان [[&&]] تتنفّذ جوه الـ container مش على جهازك.`,
+            R`[[--exclude]] = سيب الفولدر ده. [[wc -c]] = حجم الأرشيف بالبايت. قبل ما تبعت، اعرف إنت باعت قد إيه.`,
+            R`[[git ls-files]] = الملفات اللي git متتبعها (من غير اللي في [[.gitignore]]). [[-T -]] = خد أسماء الملفات من الـ stdin. و [[-w /ci]] = الفولدر اللي الأمر يشتغل فيه جوه، و [[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلوش.`,
+            R`امسح الـ container لما تخلص. الملفات اللي جواه بتتمسح معاه، ومفيش حاجة اتكتبت على جهازك.`,
+          ],
+          try: R`اعمل فولدر فيه [[index.html]] و [[js/app.js]] و [[tools/x.js]] (بيطبع [[process.platform]] وعدد ملفات [[js]]) و [[node_modules/big/blob.bin]] (١٠٠ كيلو). شغّل [[lab-ci]] وجرّب: الأمر بـ [[-i]] ومن غيره، و [[-w /ci]] من Git Bash بـ [[MSYS_NO_PATHCONV]] ومن غيره، وقارن حجم الأرشيف بـ [[--exclude]] ومن غيره، وبعدين [[git ls-files | tar]].`,
+          teach: R`## الفكرة
+
+[[tar]] بيعرف يكتب الأرشيف على الـ stdout ويقرا من الـ stdin، و [[docker exec -i]] بيوصّل الـ stdin بتاعك بالأمر اللي جوه الـ container. فالملفات بتعدّي في الـ pipe، من غير ملف وسيط ولا volume.
+
+~~~text
+جهازك: tar cf -  ──pipe──▶  docker exec -i  ──stdin──▶  جوه: tar xf -
+~~~
+
+---
+
+## الأمر
+
+~~~bash
+docker run -d --name lab-ci node:22-alpine sleep 600
+tar cf - index.html js tools | docker exec -i lab-ci sh -c 'mkdir /ci && cd /ci && tar xf - && node tools/x.js && ls'
+~~~
+
+~~~text
+linux check: linux, js files: 1
+index.html
+js
+tools
+~~~
+
+[[tools/x.js]] اتشغّل جوه لينكس ([[process.platform]] = [[linux]]).
+
+---
+
+## الفخ ١: من غير [[-i]]
+
+~~~text tar cf - index.html js tools | docker exec lab-ci sh -c 'mkdir /ci2 && cd /ci2 && tar xf - && node tools/x.js'
+tar: short read
+~~~
+
+الكود [[1]]. [[docker exec]] من غير [[-i]] مبيوصّلش الـ stdin، فـ [[tar xf -]] جوه قرا صفر بايت. [[short read]] = «كنت مستني أرشيف ولقيت أقل من أول block». والـ [[tar]] اللي على جهازك كتب في pipe محدش بيقرا منه.
+
+---
+
+## الفخ ٢: Git Bash و [[-w /ci]]
+
+~~~text tar cf - index.html | docker exec -i -w /ci lab-ci tar xf -
+OCI runtime exec failed: exec failed: Cwd must be an absolute path
+~~~
+
+الكود [[128]]. Git Bash شاف [[/ci]] وسيط لوحده بيبدأ بـ [[/]]، فحوّله لـ [[C:/Program Files/Git/ci]] قبل ما يوصل لـ docker، و docker قال إنه مش مسار مطلق (في لينكس).
+
+~~~text tar cf - index.html | MSYS_NO_PATHCONV=1 docker exec -i -w /ci lab-ci tar xf -; echo "exit=$?"
+exit=0
+~~~
+
+لاحظ إن [[sh -c 'mkdir /ci && cd /ci ...']] اشتغل من غير [[MSYS_NO_PATHCONV]]: الوسيط هنا نص طويل بيبدأ بـ [[mkdir]]، مش بـ [[/]]، فـ Git Bash سابه. التحويل بيحصل للوسيط اللي **هو نفسه** شكله مسار. (التفاصيل في درس «Git Bash ومسارات docker».)
+
+---
+
+## ابعت اللي محتاجه بس
+
+~~~text tar cf - . | wc -c; tar --exclude=node_modules -cf - . | wc -c
+112640
+10240
+~~~
+
+[[node_modules]] (هنا ١٠٠ كيلو، وفي مشروع حقيقي مئات الميجات) كانت ١١ ضعف الباقي. وكمان [[node_modules]] بتاعة ويندوز ممكن متشتغلش على لينكس أصلًا (مكتبات native). جوه الـ container اعمل [[npm ci]] لو محتاج.
+
+والأدق: الملفات اللي git متتبعها بس (يعني اللي هيوصل فعلًا لأي حد يعمل clone):
+
+~~~bash
+git ls-files | tar cf - -T - | MSYS_NO_PATHCONV=1 docker exec -i lab-ci sh -c 'rm -rf /ci3 && mkdir /ci3 && cd /ci3 && tar xf - && find . -type f | sort && node tools/x.js'
+~~~
+
+~~~text
+./.gitignore
+./index.html
+./js/app.js
+./tools/x.js
+linux check: linux, js files: 1
+~~~
+
+ده كمان بيكشف «شغّال عندي بس»: لو السكربت محتاج ملف مش متتبع (نسيت تعمله [[git add]])، هيفشل هنا زي ما هيفشل في CI.
+
+---
+
+## بدائل، وليه الطريقة دي
+
+| البديل | امتى أحسن، وامتى لأ |
+|---|---|
+| [[git push]] وبعدين clone جوه container | بيختبر اللي اترفع فعلًا، بس محتاج commit و push لكل تجربة |
+| [[-v "$PWD:/ci"]] | سريع وبيشوف تعديلاتك على طول، بس بيركّب كل حاجة (منها [[node_modules]] بتاعة ويندوز)، والسكربت ممكن يكتب في فولدرك |
+| [[docker cp . lab-ci:/ci]] | أمر أبسط، بس بينسخ كل حاجة ومفيش فلترة زي [[git ls-files]] |
+| [[tar | docker exec -i]] | نسخة نضيفة ومعزولة في كل مرة، وبالملفات اللي تختارها |
+
+---
+
+## نضّف
+
+~~~bash
+docker rm -f lab-ci
+~~~
+
+[[-f]] = وقّفه وامسحه في خطوة. كل اللي اتفك جواه راح معاه.`,
+          deep: {
+            why: R`«شغّال على جهازي» مش معناه «شغّال على السيرفر». الفرق بين ويندوز ولينكس (حساسية الحروف، [[/]] و [[\]]، أوامر زي [[sed]] و [[date]]) بيظهر بس لما تشغّل على لينكس فعلًا. الطريقة دي بتديك لينكس نضيف في ثانيتين، بالملفات اللي هتترفع بس، من غير ما تلمس الريبو ولا تعمل commit.`,
+            how: R`[[tar]] بيكتب الأرشيف blocks كل واحد ٥١٢ بايت، و [[f -]] معناه stdout في الإنشاء و stdin في الفك. [[docker exec -i]] بيفتح الـ stdin بتاع الـ process الجديدة جوه الـ container ويوصّله باللي جاي من جهازك عن طريق Docker API. و MSYS (اللي Git Bash مبني عليه) بيحوّل أي وسيط شكله مسار POSIX قبل ما يشغّل برنامج ويندوز زي [[docker.exe]]، و [[MSYS_NO_PATHCONV=1]] بيوقّف ده. و [[-T -]] بيخلي tar ياخد قايمة الملفات من الـ stdin بدل الوسائط.`,
+            when: R`قبل ما ترفع سكربت هيتشغّل في CI أو على سيرفر لينكس، أو لما تختبر أداة على توزيعة معيّنة ([[ubuntu:24.04]] أو [[alpine]])، أو لما تحب تتأكد إن الريبو مش معتمد على ملف مش متتبع.`,
+            mistakes: R`تنسى [[-i]] فتاخد [[short read]]. وتكتب [[-w /ci]] أو [[-v /x:/y]] في Git Bash من غير [[MSYS_NO_PATHCONV]]. وتحط الأمر اللي جوه في double quotes فـ [[&&]] أو [[$var]] يتنفّذوا على جهازك. وتبعت [[node_modules]] بتاعة ويندوز. وتنسى تمسح الـ container. وتفتكر إن نجاحه جوه معناه إن الريبو تمام وانت باعت ملفات مش متتبعة.`,
+          },
+          sol: R`المعمل في Git Bash مع [[node:22-alpine]]: بـ [[-i]] = [[linux check: linux, js files: 1]] والملفات اتفكت. من غير [[-i]] = [[tar: short read]] بكود 1. [[-w /ci]] من غير [[MSYS_NO_PATHCONV]] = [[Cwd must be an absolute path]] بكود 128، ومعاه [[exit=0]]. الأحجام: [[112640]] و [[10240]] بـ [[--exclude=node_modules]]. [[git ls-files | tar cf - -T -]]: ٤ ملفات من غير [[node_modules]] والسكربت اشتغل. الأسماء مخترعة.`,
+          ref: [
+            { t: "Docker docs: docker container exec (-i, -w)", url: "https://docs.docker.com/reference/cli/docker/container/exec/" },
+            { t: "GNU tar manual: using - for stdin/stdout, -T", url: "https://www.gnu.org/software/tar/manual/html_node/file.html" },
+            { t: "Git docs: git-ls-files", url: "https://git-scm.com/docs/git-ls-files" },
+            { t: "MSYS2: Filesystem paths (automatic conversion)", url: "https://www.msys2.org/docs/filesystem-paths/" },
+          ],
+          pre: ["docker/Git Bash ومسارات docker"],
+          practice: [
+            { lvl: 'سريع', t: R`كل أمر من دول هيحصل فيه إيه في Git Bash؟ (١) [[tar cf - a.txt | docker exec lab-ci tar xf -]] (٢) [[tar cf - a.txt | docker exec -i -w /ci lab-ci tar xf -]] (٣) [[tar cf - a.txt | docker exec -i lab-ci sh -c "cd /ci && tar xf -"]] (٤) [[tar cf - a.txt | MSYS_NO_PATHCONV=1 docker exec -i -w /ci lab-ci tar xf -]]`, done: R`(١) [[short read]]، (٢) [[Cwd must be an absolute path]]، (٣) و (٤) شغّالين.`, sol: R`- (١) من غير [[-i]]: الـ stdin مش واصل، فـ [[tar: short read]].
+- (٢) [[-w /ci]] اتحوّل لـ [[C:/Program Files/Git/ci]]: [[OCI runtime exec failed: exec failed: Cwd must be an absolute path]].
+- (٣) شغّال: الوسيط نص بيبدأ بـ [[cd]] مش [[/]]، فـ Git Bash مبيحوّلوش. (double quotes هنا مفيهاش [[$]] فمفيش مشكلة، بس single quotes أضمن.)
+- (٤) شغّال.
+
+(١) و (٢) و (٤) اتشغّلوا بالظبط في الدرس. (٣) نفس شكل الأمر الأساسي اللي اشتغل ([[sh -c 'mkdir /ci && cd /ci && tar xf - ...']]).` },
+            { lvl: 'تطبيق', t: R`ابعت الريبو للـ container مرتين: مرة بكل الفولدر ومرة بـ [[git ls-files]]، واطبع جوه عدد الملفات في كل مرة ([[find . -type f | wc -l]]). ولو في ملف مش متتبع السكربت محتاجه، إزاي ده هيبان؟`, done: R`عرفت إن الفرق = [[node_modules]] والملفات المش متتبعة، وإن السكربت هيفشل في نسخة [[git ls-files]] لو محتاج ملف منهم.`, sol: R`~~~bash
+tar cf - . | MSYS_NO_PATHCONV=1 docker exec -i lab-ci sh -c 'rm -rf /a && mkdir /a && cd /a && tar xf - && find . -type f -not -path "./.git/*" | wc -l'
+git ls-files | tar cf - -T - | MSYS_NO_PATHCONV=1 docker exec -i lab-ci sh -c 'rm -rf /b && mkdir /b && cd /b && tar xf - && find . -type f | wc -l'
+~~~
+
+~~~text
+5
+4
+~~~
+
+في المعمل [[git ls-files]] طلّع ٤ ملفات ([[.gitignore]] و [[index.html]] و [[js/app.js]] و [[tools/x.js]])، والفولدر كله فيه زيادة عليهم [[node_modules/big/blob.bin]] (والـ [[.git]] لو ما استثنيتوش).
+
+لو السكربت بيقرا ملف عملته ومعملتلوش [[git add]]، النسخة الأولى هتنجح والتانية هتفشل بـ [[ENOENT]] أو [[No such file]]. وده بالظبط اللي هيحصل في CI بعد الـ push. عشان كده [[git ls-files]] هو الاختبار الأمين.` },
+            { lvl: 'تحدي', t: R`اكتب [[linux-test.sh <image> <cmd>]]: بيشغّل container مؤقت من الصورة، ويبعتله ملفات git بس، ويشغّل الأمر جوه، ويرجّع كود الأمر، ويمسح الـ container حتى لو حصل غلط. يشتغل من Git Bash ولينكس.`, done: R`[[bash linux-test.sh node:22-alpine "node tools/x.js"]] بيطبع [[linux check: linux, js files: 1]] بكود 0، وأمر غلط بيرجّع كوده، و [[docker ps -a]] بعدها مفيهوش container.`, sol: R`~~~bash linux-test.sh
+#!/usr/bin/env bash
+# linux-test.sh <image> <cmd>: شغّل أمر على ملفات الريبو المتتبعة جوه لينكس نضيف
+img=$1; cmd=$2
+export MSYS_NO_PATHCONV=1
+c=$(docker run -d "$img" sleep 600) || exit 2
+trap 'docker rm -f "$c" >/dev/null' EXIT
+git ls-files | tar cf - -T - | docker exec -i "$c" sh -c 'mkdir -p /ci && tar xf - -C /ci'
+docker exec -w /ci "$c" sh -c "$cmd"
+~~~
+
+- [[c=$(docker run -d ...)]] = الـ ID بتاع الـ container (من غير اسم ثابت، فممكن تشغّل كذا واحد مع بعض).
+- [[trap '...' EXIT]] = لما السكربت يخلص بأي طريقة، امسح الـ container.
+- [[tar xf - -C /ci]] = فك في [[/ci]] من غير [[cd]].
+- آخر أمر هو [[docker exec]] بتاع الأمر بتاعك، فكود السكربت = كوده ([[docker exec]] بيرجّع كود الأمر اللي جوه).
+- [[export MSYS_NO_PATHCONV=1]] = لكل الأوامر في السكربت. على لينكس مالوش أي تأثير.
+
+~~~text Git Bash
+$ bash linux-test.sh node:22-alpine "node tools/x.js"; echo "exit=$?"
+linux check: linux, js files: 1
+exit=0
+$ bash linux-test.sh node:22-alpine "node tools/nope.js 2>&1 | head -1; exit 3"; echo "exit=$?"
+node:internal/modules/cjs/loader:1433
+exit=3
+$ docker ps -a --format '{{.Image}} {{.Command}}' | grep -c "sleep 600"
+0
+~~~
+
+الكود رجع زي ما الأمر رجّعه ([[3]])، والـ containers اتمسحت في المرتين. الـ [[trap EXIT]] مشروح في درس «سكربت محترم».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`mkdir -p src/js && echo 'x' > src/js/a.js && echo 'y' > src/b.txt
+(cd src && tar cf - js b.txt) | (mkdir -p dst && cd dst && tar xf - && find . -type f | sort)`, expect: [R`./b.txt`, R`./js/a.js`] },
+          ],
         }
       ]
     }
