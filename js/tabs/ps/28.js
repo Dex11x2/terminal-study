@@ -1611,6 +1611,384 @@ True
 [System.Windows.Automation.WindowVisualState]::Minimized`, expect: [R`ControlType.Button`, R`InvokePatternIdentifiers.Pattern`, R`Minimized`] },
           ],
         },
+        {
+          cmd: "Register-ObjectEvent -Action",
+          title: "سكربت مراقبة شغّال من شهور ومعملش ولا نسخة: الـ -Action ليه scope لوحده",
+          learn: R`تكشف إن بلوك [[-Action]] بيشتغل في module لوحده فـ [[$script:]] جواه مش متغير السكربت، وتعيد كتابة المراقبة بـ [[-SourceIdentifier]] و [[Wait-Event]]، وتعمل debounce وتستثني ملف الداتا، وتقلّم النسخ القديمة بالاسم وتسيب اليدوية.`,
+          out: R`المعمل بيطبع [[main loop sees flag = False]] و [[action ran = True]]، وبعد التصليح [[[Change Detected] config.json]] ونسخة واحدة، وبعد الـ retention يفضل ٥ نسخ و [[before_release]].`,
+          desc: R`سكربت PowerShell بيراقب فولدر تطبيق ويعمل نسخة احتياطية مع أي تغيير. الشاشة بتقول [[Backup watcher active]]، والملفات بتتعدّل كل يوم، وفولدر النسخ **فاضي**. والسبب سطر واحد: [[Register-ObjectEvent ... -Action { $script:pending = $true }]]. البلوك ده بيشتغل فعلًا، بس في scope لوحده (dynamic module)، فالـ [[$script:pending]] اللي بيغيّره مش هو اللي الـ loop بيقراه.
+
+الحل: تسجّل الحدث من غير [[-Action]] باسم ([[-SourceIdentifier]])، والـ loop نفسه يستنى الأحداث بـ [[Wait-Event]]. وفي نفس الدرس المشكلة التانية اللي ظهرت بعد التصليح: النسخ بقت كتير وكبيرة، فـ retention بيسيب آخر ٥ بالاسم.`,
+          pre: ["ps/FileSystemWatcher", "ps/Start-Job"],
+          example: R`# Windows (PowerShell):
+$w = New-Object System.IO.FileSystemWatcher "$PWD\app"
+$w.EnableRaisingEvents = $true
+Register-ObjectEvent $w Changed -SourceIdentifier bk.Changed | Out-Null
+Set-Content .\app\config.json '{"theme":"light"}'
+$ev = Wait-Event -SourceIdentifier bk.Changed -Timeout 2
+$ev.SourceEventArgs.Name
+Remove-Event -SourceIdentifier bk.Changed
+Get-ChildItem .\backups -Directory -Filter 'auto_backup_*' | Sort-Object Name -Descending | Select-Object -Skip 5 | Remove-Item -Recurse -Force -WhatIf
+Unregister-Event bk.Changed`,
+          lines: [
+            R`watcher على فولدر [[app]] اللي جنبك (الفولدر لازم يكون موجود). [[$PWD]] عشان الـ watcher محتاج مسار كامل.`,
+            R`من غير السطر ده الـ watcher مبيطلّعش أحداث خالص.`,
+            R`سجّل الحدث [[Changed]] باسم [[bk.Changed]] ومن غير [[-Action]]: الأحداث بتتحط في طابور الجلسة، وانت اللي بتسحبها. [[Out-Null]] عشان الأمر بيرجّع object مش محتاجه.`,
+            R`غيّر ملف عشان يطلع حدث.`,
+            R`استنى لحد ثانيتين أول حدث بالاسم ده. لو مفيش، بيرجّع [[$null]] بعد الـ timeout، والـ loop يكمّل.`,
+            R`الملف اللي اتغيّر: [[SourceEventArgs]] هو الـ [[FileSystemEventArgs]] بتاع .NET، و [[Name]] المسار النسبي جوه الفولدر. طبع [[config.json]].`,
+            R`شيل الأحداث دي من الطابور، وإلا [[Wait-Event]] الجاي هيرجّع نفس الحدث تاني على طول.`,
+            R`الـ retention: النسخ التلقائية بس ([[auto_backup_*]])، مترتبة بالاسم من الأحدث للأقدم (الاسم فيه التاريخ والوقت)، وسيب أول ٥ وامسح الباقي. [[-WhatIf]] بيوريك هيمسح إيه من غير ما يمسح.`,
+            R`في الآخر الغي الاشتراك، وإلا الـ watcher يفضل شغّال لحد ما الجلسة تتقفل.`,
+          ],
+          try: R`في فولدر تجربة: اعمل [[app]] فيه [[config.json]] و [[data.json]]، وشغّل [[mini.ps1]] من الشرح بـ [[pwsh]] و [[powershell]] وشوف السطرين. وبعدين شغّل [[watch-backup.ps1]] بـ [[-Seconds 9]]، وعدّل [[config.json]] و [[data.json]]، واتأكد إن [[data.json]] مطلّعش سطر وإن فيه نسخة واحدة بس.`,
+          teach: R`## العَرَض
+
+سكربت [[watch-backup.ps1]] بيشتغل مع ويندوز، ووظيفته يعمل نسخة من فولدر تطبيق (HTML و JS و إعدادات) كل ما ملف يتغيّر. الشاشة بتقول:
+
+~~~text
+Backup watcher active on C:\lab\watch\app
+~~~
+
+والتطبيق بيتعدّل كل يوم، وفولدر [[backups]] فاضي. والجزء المهم من السكربت القديم:
+
+~~~powershell watch-broken.ps1 (الجزء المهم)
+$script:pending = $false
+$w = New-Object System.IO.FileSystemWatcher $App
+$w.IncludeSubdirectories = $true
+$w.EnableRaisingEvents = $true
+$null = Register-ObjectEvent $w Changed -Action { $script:pending = $true }
+"Backup watcher active on $App"
+while ($true) {
+    Start-Sleep -Milliseconds 500
+    if ($script:pending) {
+        "[Change Detected]"
+        $script:pending = $false
+        Copy-Item $App (Join-Path $Out ("auto_backup_" + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))) -Recurse
+    }
+}
+~~~
+
+شكله سليم: الحدث يعلّم [[pending]]، والـ loop يشوفها ويعمل نسخة.
+
+---
+
+## ١. ترتيب الفحص
+
+١. **نعيدها في معمل** (فولدر تجربة، مش التطبيق الحقيقي): نشغّل السكربت في عملية لوحدها وناتجه في ملف، ونعدّل ملف، ونستنى:
+
+~~~powershell run-lab.ps1 (مختصر)
+$p = Start-Process pwsh -ArgumentList '-NoProfile','-File','watch-broken.ps1','-Out',$outDir,'-Seconds','9' -PassThru -NoNewWindow -RedirectStandardOutput $log
+Start-Sleep 2
+Set-Content .\app\config.json '{"theme":"light"}'
+$p.WaitForExit()
+Get-Content $log
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Backup watcher active on C:\lab\watch\app
+stopped
+backups:
+~~~
+
+ولا نسخة، ولا حتى سطر [[[Change Detected]]]. يعني الـ loop عمره ما شاف [[pending]] بـ [[True]].
+
+٢. **المشكلة قديمة ولا من عندنا؟** شغّلنا النسخة الأصلية زي ما هي قبل أي تعديل: نفس النتيجة. يعني مش حاجة غيّرناها.
+
+٣. **تجربة مصغّرة تفصل السؤالين:** الحدث بيوصل أصلًا؟ ولو وصل، الـ loop بيشوف اللي اتغيّر؟ البلوك يعمل حاجتين: يغيّر المتغير، ويكتب ملف (الملف دليل من بره إنه اشتغل):
+
+~~~powershell mini.ps1
+$dir = Join-Path $PSScriptRoot 'src'
+New-Item -ItemType Directory $dir -Force | Out-Null
+$script:flag = $false
+$w = New-Object System.IO.FileSystemWatcher $dir, '*.json'
+$w.EnableRaisingEvents = $true
+$null = Register-ObjectEvent $w Changed -Action {
+    $script:flag = $true
+    Set-Content (Join-Path $Event.MessageData 'action-ran.txt') 'yes'
+} -MessageData $PSScriptRoot
+Remove-Item (Join-Path $PSScriptRoot 'action-ran.txt') -ErrorAction SilentlyContinue
+Set-Content (Join-Path $dir 'notes.json') "{$__bt"n$__bt": $(Get-Random)}"
+Start-Sleep -Milliseconds 1500
+"main loop sees flag = $script:flag"
+"action ran = $(Test-Path (Join-Path $PSScriptRoot 'action-ran.txt'))"
+Get-EventSubscriber | Unregister-Event
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+main loop sees flag = False
+action ran = True
+~~~
+
+البلوك **اشتغل** (الملف اتكتب)، والمتغير اللي الـ loop بيقراه **متغيّرش**. ([[-MessageData]] بيبعت قيمة للبلوك تتقري جواه بـ [[$Event.MessageData]]، لأن [[$PSScriptRoot]] جوه البلوك مش هو بتاع السكربت.)
+
+---
+
+## ٢. السبب: البلوك في module لوحده
+
+~~~powershell mini-scope.ps1 (الجزء المهم)
+$job = Register-ObjectEvent $w Changed -Action { "action module: $($ExecutionContext.SessionState.Module.Name)" }
+"script module: [$($ExecutionContext.SessionState.Module)]"
+"job type: $($job.GetType().Name)"
+~~~
+
+~~~text الناتج (7.7، والرقم بيتغيّر كل مرة)
+script module: []
+job type: PSEventJob
+action module: __DynamicModule_37439cba-ea83-451e-8e71-2dd7102256b9
+~~~
+
+- [[Register-ObjectEvent -Action]] بيرجّع **job** ([[PSEventJob]])، والبلوك بيشتغل جوه **dynamic module** جديد. وكل module ليه [[script:]] scope بتاعه.
+- فـ [[$script:pending = $true]] جوه البلوك عملت متغير جديد في scope الـ module ده، والـ [[$script:pending]] بتاع السكربت فضل [[False]] للأبد.
+- ومفيش أي خطأ: تعيين متغير في scope تاني حاجة مسموحة. ودي ليه المشكلة عاشت شهور.
+
+(اللي البلوك بيكتبه بـ [[Write-Output]] بيروح للـ job مش للشاشة، وبيتقري بـ [[Receive-Job $job]]. عشان كده سطر [[action module]] جه من [[Receive-Job]].)
+
+---
+
+## ٣. الحل: من غير [[-Action]]، والـ loop يسحب الأحداث
+
+~~~powershell watch-backup.ps1
+param([string]$App = "$PSScriptRoot\app", [string]$Out = "$PSScriptRoot\backups",
+      [int]$Seconds = 0, [int]$Keep = 5, [double]$Quiet = 2, [string]$DataFile = 'data.json')
+$w = New-Object System.IO.FileSystemWatcher $App
+$w.IncludeSubdirectories = $true
+$w.EnableRaisingEvents = $true
+foreach ($e in 'Changed', 'Created', 'Renamed', 'Deleted') {
+    Register-ObjectEvent $w $e -SourceIdentifier "bk.$e" | Out-Null
+}
+"Backup watcher active on $App"
+$last = $null
+$end = if ($Seconds) { (Get-Date).AddSeconds($Seconds) } else { [datetime]::MaxValue }
+try {
+    while ((Get-Date) -lt $end) {
+        $ev = Wait-Event -Timeout 1
+        if ($ev) {
+            $name = $ev.SourceEventArgs.Name
+            Remove-Event -EventIdentifier $ev.EventIdentifier
+            if ((Split-Path $name -Leaf) -ne $DataFile) {
+                "[Change Detected] $name"
+                $last = Get-Date
+            }
+            continue
+        }
+        if ($last -and ((Get-Date) - $last).TotalSeconds -ge $Quiet) {
+            $dest = Join-Path $Out ("auto_backup_" + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+            Copy-Item $App $dest -Recurse
+            "[Backup] $dest"
+            $last = $null
+            Get-ChildItem $Out -Directory -Filter 'auto_backup_*' |
+                Sort-Object Name -Descending |
+                Select-Object -Skip $Keep |
+                ForEach-Object { Remove-Item $_.FullName -Recurse -Force; "[Pruned] $($_.Name)" }
+        }
+    }
+} finally {
+    Get-EventSubscriber | Where-Object SourceIdentifier -like 'bk.*' | Unregister-Event
+    "stopped"
+}
+~~~
+
+| الحتة | بتعمل إيه |
+|---|---|
+| [[-SourceIdentifier "bk.$e"]] من غير [[-Action]] | الأحداث بتتحط في طابور **الجلسة نفسها**، مفيش module تاني ولا scope تاني |
+| [[Wait-Event -Timeout 1]] | بيستنى أي حدث لحد ثانية. مفيش حدث = [[$null]]، فالـ loop يكمّل ويشوف وقت النسخة جه ولا لأ |
+| [[Remove-Event -EventIdentifier]] | بيشيل الحدث ده بس من الطابور. من غيره نفس الحدث بيرجع كل لفّة |
+| [[$last]] و [[$Quiet]] | **debounce**: الحفظ الواحد بيطلّع أكتر من حدث (شوف الناتج تحت: [[config.json]] مرتين)، فالنسخة بتتعمل بعد ما الفولدر يهدى ثانيتين، مش مع كل حدث |
+| [[-ne $DataFile]] | ملف الداتا اللي التطبيق بيكتبه مع كل ضغطة **ميشغّلش** نسخة (بس بيتنسخ مع أي نسخة بسبب ملف تاني) |
+| [[try { } finally { }]] | Ctrl+C أو خطأ: الاشتراكات بتتلغي، والـ watcher ميفضلش معلّق |
+
+~~~text الناتج (7.7 و 5.1: نفس المعمل، config.json و index.html و data.json اتعدّلوا)
+Backup watcher active on C:\lab\watch\app
+[Change Detected] config.json
+[Change Detected] config.json
+[Change Detected] index.html
+[Change Detected] index.html
+[Backup] C:\lab\watch\f7\auto_backup_2026-12-22_20-57-21
+stopped
+backups: auto_backup_2026-12-22_20-57-21
+~~~
+
+٤ أحداث ونسخة **واحدة**، و [[data.json]] مطلّعش سطر. والطريقة دي هي اللي في درس «FileSystemWatcher»، بس هنا عرفنا ليه الطريقة التانية مبتشتغلش.
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[$global:pending]] جوه البلوك | بيشتغل (اتجرّب: [[main loop sees global flag = True]])، بس المتغير بيفضل في الجلسة بعد السكربت، ولو كتبت الاسم غلط في مكان ([[$global:pendng]]) مفيش أي خطأ وترجع لنفس المشكلة |
+| تحط النسخ نفسها جوه [[-Action]] | البلوك في scope تاني ومش شايف [[$App]] و [[$Out]] من غير [[-MessageData]]، وأخطاؤه بتروح للـ job ومحدش بيشوفها |
+| [[Start-Sleep]] بس وتقارن [[LastWriteTime]] كل شوية | بيشتغل، بس بتلف على كل الملفات كل نص ثانية، وبيفوّت ملف اتمسح |
+
+---
+
+## ٤. المشكلة التانية: الفولدر وصل مئات الميجا
+
+بعد ما المراقبة اشتغلت، ظهرت المشكلة اللي كانت مستخبية: كل نسخة كاملة (عدة ميجا)، وملف الداتا كان بيشغّل نسخة مع كل تعديل في التطبيق. الحل جزئين: [[-ne $DataFile]] (فوق)، و **retention** بعد كل نسخة:
+
+~~~powershell
+Get-ChildItem $Out -Directory -Filter 'auto_backup_*' |
+    Sort-Object Name -Descending |
+    Select-Object -Skip $Keep |
+    ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
+~~~
+
+- [[-Filter 'auto_backup_*']]: النسخ التلقائية **بس**. نسخة عملتها بإيدك قبل حاجة مهمة ([[before_release]]) مبتتلمسش.
+- [[Sort-Object Name -Descending]]: بالاسم مش بالتاريخ. الاسم فيه [[yyyy-MM-dd_HH-mm-ss]]، والشكل ده بيترتب كنص زي ما بيترتب كوقت (السنة الأول، والأرقام بأصفار على الشمال). أما [[LastWriteTime]] فبيتغيّر لو الفولدرات اتنقلت أو اتنسخت: في المعمل الـ ٧ فولدرات اتعملوا في نفس الدقيقة، فالترتيب بالتاريخ كان هيبقى عشوائي.
+- [[Select-Object -Skip $Keep]]: عدّي أول ٥ (الأحدث)، والباقي هو اللي يتمسح.
+
+~~~text المعمل (7.7 و 5.1): ٦ نسخ قديمة + before_release + تعديل واحد
+before: auto_backup_2026-01-03_10-00-00, ... auto_backup_2026-01-08_10-00-00, before_release
+same LastWriteTime minute: 1
+[Backup] <out>\auto_backup_2026-12-22_20-57-54
+[Pruned] auto_backup_2026-01-04_10-00-00
+[Pruned] auto_backup_2026-01-03_10-00-00
+after: auto_backup_2026-01-05_10-00-00, auto_backup_2026-01-06_10-00-00, auto_backup_2026-01-07_10-00-00, auto_backup_2026-01-08_10-00-00, auto_backup_2026-12-22_20-57-54, before_release
+~~~
+
+٥ تلقائية (الأحدث) و [[before_release]] زي ما هي.
+
+---
+
+## ٥. إزاي تتأكد إنه اتصلح
+
+- نفس المعمل اللي فشل: سطور [[[Change Detected]]] بتظهر، ونسخة واحدة بعد الـ debounce.
+- تعديل [[data.json]] لوحده: مفيش سطر ومفيش نسخة.
+- ٦ نسخ وهمية: يفضل ٥ والنسخة اليدوية موجودة.
+- في 7.7 و 5.1 نفس الناتج.
+
+## ٦. إزاي تمنعها تتكرر
+
+- أي سكربت بيقول «شغّال» يطبع **دليل** على كل حاجة عملها ([[[Change Detected]]] و [[[Backup]]])، مش رسالة في الأول بس. السكربت القديم كان بيطبع [[active]] بس، فمحدش لاحظ.
+- اختبر السكربت بالمعمل ده بعد أي تعديل (المعمل نفسه ممكن يبقى اختبار Pester).
+- متستخدمش [[-Action]] لحاجة الـ loop محتاج يعرفها. [[-Action]] تمام لحاجة مستقلة (يكتب سطر في لوج لوحده).
+
+---
+
+## الخلاصة
+
+| السؤال | الجواب |
+|---|---|
+| ليه [[$script:x]] جوه [[-Action]] متغيّرش؟ | البلوك في dynamic module ليه [[script:]] لوحده |
+| الطريقة الصح | [[Register-ObjectEvent -SourceIdentifier]] و [[Wait-Event]] و [[Remove-Event]] في الـ loop |
+| حدثين لنفس الحفظ | debounce: استنى الفولدر يهدى |
+| النسخ كترت | استثني ملف الداتا من الـ trigger، و retention بالاسم ([[Sort-Object Name]] و [[-Skip]]) |
+| النسخ اليدوية | فلتر بالبادئة ([[auto_backup_*]]) فمتتلمسش |`,
+          deep: {
+            why: R`سكربتات المراقبة بتشتغل في الخلفية ومحدش بيبص عليها. لو فشلت في صمت، هتعرف يوم ما تحتاج النسخة. والفخ ده بالذات مفيهوش ولا خطأ، والكود شكله منطقي، فلازم تعرفه مسبقًا.`,
+            how: R`[[Register-ObjectEvent]] بيسجّل handler على event في object من .NET. من غير [[-Action]]، كل مرة الحدث يحصل PowerShell بيحط [[PSEventArgs]] في طابور الجلسة ([[Get-Event]] بيعرضه)، و [[Wait-Event]] بيستنى أول واحد. مع [[-Action]]، PowerShell بيعمل [[PSEventJob]] وبيشغّل البلوك جواه في dynamic module، عشان البلوك ميلخبطش متغيرات اللي شغّال وقت ما الحدث وصل. والمتغيرات الأوتوماتيك جواه: [[$Event]] و [[$EventArgs]] و [[$Sender]] و [[$Event.MessageData]].`,
+            when: R`أي سكربت بيستنى أحداث: ملفات بتتغيّر، أو عملية بتخلص ([[Exited]] على [[Process]])، أو timer ([[System.Timers.Timer]] و [[Elapsed]]). ولما سكربت «شغّال ومبيعملش حاجة» من غير خطأ.`,
+            mistakes: R`[[$script:]] أو متغير عادي جوه [[-Action]] وتفتكر الـ loop هيشوفه. ونسيان [[Remove-Event]] فالحدث يرجع كل لفّة. ونسخة مع كل حدث من غير debounce. وترتيب النسخ بـ [[LastWriteTime]] بعد ما اتنقلت. و retention بيمسح كل الفولدرات مش التلقائية بس. ونسيان [[Unregister-Event]] فالاشتراك يفضل في الجلسة.`,
+          },
+          sol: R`في 7.7 و 5.1: [[mini.ps1]] طبع [[main loop sees flag = False]] و [[action ran = True]]. والسكربت القديم في المعمل: [[Backup watcher active ...]] و [[stopped]] وفولدر النسخ فاضي. والجديد: [[[Change Detected] config.json]] مرتين و [[[Change Detected] index.html]] مرتين ونسخة واحدة [[auto_backup_...]]، ومفيش سطر لـ [[data.json]]. والـ retention على ٦ نسخ وهمية: اتمسحت أقدم اتنين ([[[Pruned] auto_backup_2026-01-04_10-00-00]] و [[...01-03...]])، وفضل ٥ و [[before_release]].
+
+اتجرّب على ويندوز 11 في PowerShell 7.7 و Windows PowerShell 5.1، في فولدر تجربة.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: ليه [[$script:pending = $true]] جوه [[-Action]] مبيوصلش للـ loop؟ واكتب ٣ أوامر الطريقة الصح بتستخدمها بدلها.`, done: R`كتبت إن البلوك بيشتغل في dynamic module ليه [[script:]] لوحده، والأوامر [[Register-ObjectEvent -SourceIdentifier]] و [[Wait-Event]] و [[Remove-Event]].`, sol: R`البلوك بتاع [[-Action]] بيتحط في **job** من نوع [[PSEventJob]] وبيشتغل جوه **dynamic module** جديد. كل module ليه scope اسمه [[script:]] خاص بيه، فالتعيين عمل متغير جديد هناك، والـ loop بيقرا متغير السكربت اللي فضل [[False]]. ومفيش خطأ لأن التعيين نفسه سليم.
+
+~~~powershell
+Register-ObjectEvent $w Changed -SourceIdentifier bk.Changed | Out-Null   # من غير -Action
+$ev = Wait-Event -Timeout 1                                              # الـ loop يستنى
+Remove-Event -EventIdentifier $ev.EventIdentifier                        # يشيل اللي اتقرا
+~~~
+
+الغلطة الشائعة: تصلّحها بـ [[$global:]]. بتشتغل، بس بتسيب متغير في الجلسة، وغلطة في الاسم بترجّع نفس المشكلة في صمت.` },
+            { lvl: 'تطبيق', t: R`اكتب اختبار: سكربت [[test-watcher.ps1]] بيعمل فولدر مؤقت فيه [[app\config.json]] و [[app\data.json]]، ويشغّل [[watch-backup.ps1]] بـ [[-Seconds 8]] في عملية لوحدها، ويعدّل الملفين، ويطبع [[PASS]] لو فيه نسخة واحدة بالظبط و [[FAIL]] غير كده. وبعدين جرّبه على [[watch-broken.ps1]].`, done: R`على النسخة الصح بيطبع [[PASS backups=1]]، وعلى القديمة [[FAIL backups=0]]، وكود الخروج 0 و 1، في 7 و 5.1.`, sol: R`~~~powershell test-watcher.ps1
+param([string]$Script = 'watch-backup.ps1', [string]$Shell = 'pwsh')
+$root = Join-Path ([IO.Path]::GetTempPath()) ("wtest_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory "$root\app", "$root\backups" -Force | Out-Null
+Set-Content "$root\app\config.json" '{"theme":"dark"}'
+Set-Content "$root\app\data.json" '{"notes":[]}'
+$argv = '-NoProfile', '-File', (Join-Path $PSScriptRoot $Script), '-App', "$root\app", '-Out', "$root\backups", '-Seconds', '8'
+$p = Start-Process $Shell -ArgumentList $argv -PassThru -NoNewWindow -RedirectStandardOutput "$root\out.log"
+Start-Sleep 2
+Set-Content "$root\app\config.json" '{"theme":"light"}'
+Set-Content "$root\app\data.json" '{"notes":[1]}'
+$p.WaitForExit()
+$n = @(Get-ChildItem "$root\backups" -Directory).Count
+if ($n -eq 1) { "PASS backups=$n"; $code = 0 } else { "FAIL backups=$n"; $code = 1 }
+Remove-Item $root -Recurse -Force
+exit $code
+~~~
+
+~~~text الناتج
+PS> pwsh -NoProfile -File .\test-watcher.ps1
+PASS backups=1
+PS> pwsh -NoProfile -File .\test-watcher.ps1 -Script watch-broken.ps1
+FAIL backups=0
+PS> powershell -NoProfile -File .\test-watcher.ps1 -Shell powershell
+PASS backups=1
+~~~
+
+**ليه كده:** الفولدر المؤقت باسم عشوائي، فالاختبار ميلمسش أي حاجة حقيقية، وبيتمسح في الآخر. الـ watcher في عملية لوحدها عشان الاختبار يعدّل الملفات وهو شغّال، و [[WaitForExit()]] بيستنى الـ [[-Seconds]] يخلصوا. وبنعدّل [[data.json]] كمان عشان نتأكد إنه مبيعملش نسخة زيادة. (السكربت القديم لازم ياخد [[-App]] زي الجديد عشان الاختبار يشتغل عليه.)
+
+الغلطة الشائعة: الاختبار يعدّل الملف قبل ما الـ watcher يبدأ (من غير [[Start-Sleep 2]])، فيفشل على النسخة الصح كمان.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: فولدر نسخ فيه أسامي مختلطة: [[auto_backup_2026-02-01_09-00-00]] و [[auto_backup_2026-01-15_18-30-00]] و [[auto_backup_2026-02-01_08-59-59]] و [[auto_backup_2025-12-31_23-59-59]] و [[before_migration]] و [[auto_backup_notes]] (حد سمّاه بإيده). اكتب الـ retention اللي بيسيب آخر ٢ تلقائيين بس، ومبيلمسش الاسم اللي مش على الشكل.`, done: R`بيفضل [[auto_backup_2026-02-01_09-00-00]] و [[auto_backup_2026-02-01_08-59-59]] و [[before_migration]] و [[auto_backup_notes]]، والاتنين التانيين اتمسحوا، و [[-WhatIf]] الأول بيوريك ده قبل المسح.`, sol: R`~~~powershell
+$Out = '.\bk'
+'auto_backup_2026-02-01_09-00-00','auto_backup_2026-01-15_18-30-00','auto_backup_2026-02-01_08-59-59','auto_backup_2025-12-31_23-59-59','before_migration','auto_backup_notes' |
+    ForEach-Object { New-Item -ItemType Directory (Join-Path $Out $_) -Force | Out-Null }
+Get-ChildItem $Out -Directory -Filter 'auto_backup_*' |
+    Where-Object Name -match '^auto_backup_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$' |
+    Sort-Object Name -Descending |
+    Select-Object -Skip 2 |
+    Remove-Item -Recurse -Force
+(Get-ChildItem $Out -Directory).Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+auto_backup_2026-02-01_08-59-59
+auto_backup_2026-02-01_09-00-00
+auto_backup_notes
+before_migration
+~~~
+
+**ليه:** [[-Filter]] لوحده كان هيدخّل [[auto_backup_notes]]، وكان هيترتب كنص **قبل** كل التواريخ في الترتيب العكسي (حرف [[n]] أكبر من الأرقام)، فكان هيتحسب من «الأحدث» ويمسح نسخة حقيقية بداله. الـ [[-match]] بيسيب الأسامي اللي على الشكل بالظبط بس. والترتيب كنص صح لأن كل خانة طولها ثابت: [[2026-02-01_08-59-59]] قبل [[2026-02-01_09-00-00]].
+
+الغلطة الشائعة: تشغّل المسح من غير [[-WhatIf]] الأول على فولدر حقيقي.` },
+            { lvl: 'تحدي', t: R`زوّد على [[watch-backup.ps1]] حد أقصى بالحجم: بعد الـ retention بالعدد، لو مجموع حجم النسخ التلقائية أكبر من [[-MaxMB]]، امسح الأقدم واحدة واحدة لحد ما ينزل تحته، بس سيب أحدث نسخة دايمًا حتى لو هي لوحدها أكبر.`, done: R`مع ٤ نسخ كل واحدة ١ ميجا و [[-MaxMB 2.5]]: بيفضل أحدث ٢، ومع [[-MaxMB 0.1]]: بتفضل الأحدث بس، والنسخ اليدوية مش محسوبة ومش بتتمسح.`, sol: R`~~~powershell prune-size.ps1
+param([string]$Out = '.\bk2', [double]$MaxMB = 2.5)
+function Get-DirMB($d) { (Get-ChildItem $d -Recurse -File | Measure-Object Length -Sum).Sum / 1MB }
+$auto = @(Get-ChildItem $Out -Directory -Filter 'auto_backup_*' | Sort-Object Name -Descending |
+          ForEach-Object { [pscustomobject]@{ Dir = $_; MB = (Get-DirMB $_.FullName) } })
+$total = ($auto | Measure-Object MB -Sum).Sum
+for ($i = $auto.Count - 1; $i -ge 1 -and $total -gt $MaxMB; $i--) {
+    Remove-Item $auto[$i].Dir.FullName -Recurse -Force
+    $total -= $auto[$i].MB
+    "[Pruned] $($auto[$i].Dir.Name) -> {0:N1} MB left" -f $total
+}
+~~~
+
+~~~text الناتج (٤ نسخ × ١ ميجا، 7.7)
+PS> .\prune-size.ps1 -MaxMB 2.5
+[Pruned] auto_backup_2026-01-01_10-00-00 -> 3.0 MB left
+[Pruned] auto_backup_2026-01-02_10-00-00 -> 2.0 MB left
+PS> .\prune-size.ps1 -MaxMB 0.1
+[Pruned] auto_backup_2026-01-03_10-00-00 -> 1.0 MB left
+~~~
+
+**ليه:** النسخ مترتبة من الأحدث، فاللفّة بتبدأ من آخر عنصر (الأقدم) وبتقف عند [[$i -ge 1]]، يعني العنصر [[0]] (الأحدث) عمره ما بيتمسح. والحجم بيتحسب مرة واحدة ويتطرح، مش بيتقاس تاني بعد كل مسح. والنسخ اليدوية برا [[-Filter]] أصلًا.
+
+الغلطة الشائعة: [[$i -ge 0]]، فمع حد صغير بتمسح كل النسخ ومفيش ولا واحدة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Register-ObjectEvent", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/register-objectevent" },
+            { t: "Microsoft Learn: about_Automatic_Variables ($Event)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_automatic_variables" },
+            { t: "Microsoft Learn: Wait-Event", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/wait-event" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`New-Item -ItemType Directory src -Force | Out-Null
+$script:flag = $false
+$w = New-Object System.IO.FileSystemWatcher "$PWD\src"
+$w.EnableRaisingEvents = $true
+$null = Register-ObjectEvent $w Changed -Action { $script:flag = $true }
+Set-Content src\a.json '{}'; Start-Sleep 2; Set-Content src\a.json '{"x":1}'; Start-Sleep 2
+"flag=$script:flag"
+Get-EventSubscriber | Unregister-Event
+Register-ObjectEvent $w Changed -SourceIdentifier t.c | Out-Null
+Set-Content src\a.json '{"x":2}'
+$ev = Wait-Event -SourceIdentifier t.c -Timeout 5
+"got=$($ev.SourceEventArgs.Name)"`, expect: [R`flag=False`, R`got=a.json`] },
+          ],
+        },
       ],
     }
 ]);
