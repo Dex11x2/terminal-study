@@ -2618,6 +2618,391 @@ printf 'a\r\nb\r\n' > crlf.txt; printf 'a\nb\n' > lf.txt
 mkdir -p nogit && cd nogit && GIT_CEILING_DIRECTORIES=$(dirname "$PWD") git log --oneline -1 2>&1 | head -1`, expect: [R`no pipefail: 0`, R`pipefail: 1`, R`raw: different`, R`normalized: same`, R`fatal: not a git repository`] },
           ],
         },
+        {
+          cmd: "SSH timeout والموقع شغّال",
+          title: "ssh: connect to host … port 22: timed out، والموقع بيفتح في نص ثانية: IP قديم في الإعدادات، أو حظر من fail2ban",
+          learn: R`تقسم المشكلة بالترتيب: الموقع بيرد ومن أنهي IP ([[curl -w "%{remote_ip}"]])، و ssh رايح فين فعلًا ([[ssh -G]])، والعنوان ده دخلته قبل كده ولا لأ ([[ssh-keygen -F]])، وبيقف عند الاتصال ولا المصادقة ([[ssh -v]] و [[/dev/tcp]]). وتفرّق بين أربع رسايل: timed out، و refused، و unreachable، و Permission denied، وكل واحدة معناها إيه. وتعرف إن الحظر بـ DROP بيدي timeout وبـ REJECT بيدي refused.`,
+          out: R`بعد تصحيح [[HostName]] في [[~/.ssh/config]] (أو رفع الحظر من الكونسول) [[ssh -o BatchMode=yes shop hostname]] بيطبع اسم السيرفر، و [[ssh-keygen -F <ip>]] بيقول [[found]]، والموقع لسه [[200]].`,
+          desc: R`[[ssh shop]] بيقف ١٠ ثواني وبعدين: [[ssh: connect to host 172.30.0.10 port 22: Operation timed out]] (على أوبونتو و Git Bash النص [[Connection timed out]]، نفس الخطأ بصياغة مكتبة تانية). وفي نفس الوقت الموقع بيفتح [[200]] في أقل من ثانية. يعني السيرفر شغّال والشبكة واصلة، والمشكلة في **الطريق لبورت 22 بالذات**.
+الترتيب:
+1. [[curl -s -o /dev/null -w "%{http_code} %{remote_ip}"]]: الموقع بيرد، ومن أنهي IP.
+2. [[ssh -G shop | grep hostname]]: ssh رايح لأنهي IP؟ لو مختلف عن اللي رد في ١، الإعدادات قديمة (السيرفر اتنقل).
+3. [[ssh-keygen -F <ip>]]: العنوان ده موجود في [[known_hosts]]؟ لو أيوه، الجهاز ده دخله قبل كده، فده السيرفر بتاعك مش حد غريب.
+4. لو الـ IP صح ولسه timeout: حظر. [[timeout]] = حد بيرمي الطلب (DROP)، و [[refused]] = حد بيرفضه أو مفيش برنامج سامع.
+الحل حسب السبب: تعدّل [[HostName]]، أو من كونسول المزوّد ترفع الحظر ([[fail2ban-client set sshd unbanip <ip>]]).`,
+          example: R`curl -s -o /dev/null -w "%{http_code} %{remote_ip} %{time_total}s\n" http://shop.example.test/
+ssh -G shop | grep -E "^(hostname|user|port) "
+ssh-keygen -F 172.30.0.20 | head -1
+ssh -v -o ConnectTimeout=5 shop hostname 2>&1 | grep -E "Connecting to|timed out"
+timeout 8 bash -c '</dev/tcp/172.30.0.10/22' && echo open || echo "exit=$?"
+ssh -o BatchMode=yes -o ConnectTimeout=20 deploy@172.30.0.20 hostname`,
+          lines: [
+            R`الموقع: [[%{http_code}]] الكود، و [[%{remote_ip}]] الـ IP اللي رد فعلًا (بعد الـ DNS)، و [[%{time_total}]] الوقت. 200 بسرعة = السيرفر شغّال والشبكة واصلة.`,
+            R`[[ssh -G]] بيطبع الإعدادات النهائية اللي ssh هيستخدمها للاسم ده (بعد ما يقرا [[~/.ssh/config]]) **من غير ما يتصل**. [[hostname]] هنا هو الـ IP اللي رايح له.`,
+            R`[[ssh-keygen -F <host>]]: دوّر على العنوان ده في [[known_hosts]]. لو لقاه يطبع [[# Host ... found]]، يعني الجهاز ده اتصل بالعنوان ده قبل كده وقبل بصمته.`,
+            R`[[-v]] بيطبع كل خطوة. لو آخر سطر [[Connecting to ... port 22.]] وبعده timeout، الوقوف عند فتح الاتصال (TCP)، قبل أي مفتاح أو باسورد.`,
+            R`فحص البورت من غير أي أداة زيادة: [[/dev/tcp/host/port]] في bash بيفتح اتصال TCP. [[timeout 8]] بيقتله بعد ٨ ثواني وبيرجّع [[124]]. نجح = [[open]]، و refused بيرجع [[1]] برسالة.`,
+            R`بالـ IP اللي الموقع رد منه: [[BatchMode=yes]] يفشل فورًا لو المفتاح مش مقبول بدل ما يسأل باسورد، و [[ConnectTimeout=20]] ميستناش أكتر من ٢٠ ثانية.`,
+          ],
+          try: R`ابني المعمل بتلات containers على شبكة [[lab-ssh]]: [[lab-vps]] (sshd و httpd على [[172.30.0.20]] و [[--cap-add NET_ADMIN]])، و [[lab-old]] على [[172.30.0.10]] فيه [[iptables -A INPUT -p tcp -j DROP]] (السيرفر القديم)، و [[lab-cli]] فيه [[~/.ssh/config]] بيشاور على القديم و [[--add-host shop.example.test:172.30.0.20]]. امشي على الأربع خطوات، وبعدين صلّح [[HostName]]. وبعدين اعمل حظر DROP على [[lab-vps]] للـ IP بتاع [[lab-cli]]، وبعدين REJECT، وقارن الرسالتين.`,
+          teach: R`## العَرَض
+
+~~~text ssh shop
+ssh: connect to host 172.30.0.10 port 22: Operation timed out
+~~~
+
+والموقع:
+
+~~~text curl -s -o /dev/null -w "%{http_code} %{remote_ip} %{time_total}s\n" http://shop.example.test/
+200 172.30.0.20 0.001470s
+~~~
+
+السيرفر شغّال. الشبكة واصلة. بس ssh مش واصل. **وشوف الـ IP في الرسالتين.**
+
+> الرسالة [[Operation timed out]] من المعمل (alpine، مكتبة musl). على أوبونتو و Git Bash (glibc) نفس الخطأ بيتكتب [[Connection timed out]]. الاتنين = [[ETIMEDOUT]].
+
+---
+
+## المعمل
+
+| container | IP | فيه |
+|---|---|---|
+| [[lab-vps]] | [[172.30.0.20]] | السيرفر الحالي: [[sshd]] على 22 و [[httpd]] على 80 |
+| [[lab-old]] | [[172.30.0.10]] | العنوان القديم: [[iptables -A INPUT -p tcp -j DROP]] (زي سيرفر اتقفل وعليه فايروول المزوّد) |
+| [[lab-cli]] | [[172.30.0.5]] | جهازك: [[shop.example.test]] بيتحل لـ [[.20]]، و [[~/.ssh/config]] لسه فيه [[.10]] |
+
+~~~text ~/.ssh/config على lab-cli
+Host shop
+  HostName 172.30.0.10
+  User deploy
+~~~
+
+---
+
+## ١. الموقع بيرد، ومن فين؟
+
+[[%{remote_ip}]] أهم حتة في السطر اللي فوق: الموقع رد من [[172.30.0.20]]. على النت الحقيقي ده بيبقى IP السيرفر (أو IP الـ CDN لو فيه Cloudflare قدامه، وساعتها مش هيفيدك هنا). وللتأكيد من الـ DNS نفسه:
+
+~~~text getent hosts shop.example.test
+172.30.0.20       shop.example.test  shop.example.test
+~~~
+
+(في المعمل الاسم من [[/etc/hosts]]، فـ [[getent]] اللي بيقرا زي البرامج. على النت: [[dig +short shop.example.test]] أو [[nslookup]].)
+
+---
+
+## ٢. ssh رايح فين فعلًا؟
+
+~~~bash
+ssh -G shop | grep -E "^(hostname|user|port) "
+~~~
+
+~~~text الناتج
+user deploy
+hostname 172.30.0.10
+port 22
+~~~
+
+[[ssh -G]] بيطبع كل الإعدادات اللي هتتطبّق على [[shop]] بعد ما يقرا كل [[Host]] و [[Match]] في الملف، ومن غير ما يتصل. [[hostname 172.30.0.10]] ≠ [[172.30.0.20]] اللي الموقع رد منه. **السيرفر اتنقل، والدومين اتحدّث، و [[~/.ssh/config]] لأ.**
+
+---
+
+## ٣. العنوان الجديد ده بتاعي؟
+
+قبل ما تتصل بعنوان جديد، اتأكد إنه مش حد غريب:
+
+~~~bash
+ssh-keygen -F 172.30.0.20 | head -1
+ssh-keygen -F 172.30.0.10 >/dev/null; echo "old ip known? exit=$?"
+~~~
+
+~~~text الناتج
+# Host 172.30.0.20 found: line 1
+old ip known? exit=1
+~~~
+
+[[.20]] موجود في [[known_hosts]]: الجهاز ده اتصل بيه قبل كده وقبل بصمته (يوم النقل غالبًا). ولو مكانش موجود، أول اتصال هيسألك عن البصمة: قارنها بالبصمة من كونسول المزوّد ([[ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub]] هناك) قبل ما تقول [[yes]]. (درس [[known_hosts]] في تاب sshc.)
+
+~~~bash
+ssh -o BatchMode=yes -o ConnectTimeout=20 deploy@172.30.0.20 hostname
+~~~
+
+~~~text الناتج
+b86225fb7ba3
+~~~
+
+دخل. يبقى الحل تعديل سطر واحد.
+
+---
+
+## ٤. اتأكد إن الوقوف عند الاتصال، مش المفتاح
+
+لو مكنتش لاحظت الـ IP، [[-v]] و [[/dev/tcp]] بيقولولك إن المشكلة قبل المصادقة:
+
+~~~bash
+ssh -v -o ConnectTimeout=5 shop hostname 2>&1 | grep -E "Connecting to|timed out|Reading configuration data /root"
+timeout 8 bash -c '</dev/tcp/172.30.0.10/22' && echo open || echo "exit=$?"
+timeout 8 bash -c '</dev/tcp/172.30.0.20/22' && echo open || echo "exit=$?"
+~~~
+
+~~~text الناتج
+debug1: Reading configuration data /root/.ssh/config
+debug1: Connecting to 172.30.0.10 [172.30.0.10] port 22.
+debug1: connect to address 172.30.0.10 port 22: Operation timed out
+exit=124
+open
+~~~
+
+- [[Connecting to ...]] وبعده timeout، ومفيش ولا سطر عن [[Offering public key]]: ssh عمره ما وصل للمفتاح. **متغيّرش المفاتيح.**
+- [[</dev/tcp/host/port]]: ميزة في bash (مش ملف حقيقي): فتح الـ redirect ده = فتح اتصال TCP. [[exit=124]] = [[timeout]] قتله لأنه فضل مستني.
+
+---
+
+## ٥. الأربع رسايل
+
+اتجرّبوا كلهم في نفس المعمل:
+
+~~~text
+ssh: connect to host 172.30.0.10 port 22: Operation timed out
+ssh: connect to host 172.30.0.20 port 2222: Connection refused
+ssh: connect to host 172.30.0.99 port 22: Host is unreachable
+deploy@172.30.0.20: Permission denied (publickey,password,keyboard-interactive).
+~~~
+
+| الرسالة | اللي حصل | تشك في إيه |
+|---|---|---|
+| timed out | محدش رد خالص: الطلب اترمى في السكة | IP غلط/قديم، أو فايروول/حظر بـ DROP، أو السيرفر واقع |
+| Connection refused | الجهاز موجود ورد «لأ» | مفيش sshd على البورت ده (بورت تاني؟)، أو حظر بـ REJECT |
+| Host is unreachable | مفيش جهاز بالعنوان ده أصلًا (على نفس الشبكة) | IP غلط |
+| Permission denied | الاتصال تمام، المفتاح مرفوض | المفتاح، أو اليوزر، أو [[authorized_keys]] |
+
+و [[/dev/tcp]] على بورت مقفول من غير فايروول:
+
+~~~text timeout 8 bash -c '</dev/tcp/172.30.0.20/2222' && echo open || echo "exit=$?"
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/172.30.0.20/2222: Connection refused
+exit=1
+~~~
+
+---
+
+## ٦. الحل، والتأكيد
+
+~~~bash
+sed -i "s/172.30.0.10/172.30.0.20/" ~/.ssh/config
+ssh -o BatchMode=yes shop hostname
+~~~
+
+~~~text الناتج
+b86225fb7ba3
+~~~
+
+وحدّث أي مكان تاني فيه العنوان القديم: ملاحظاتك، و secrets بتاعة GitHub Actions ([[HOST]])، وسكربتات النشر. [[grep -rn "172.30.0.10" ~/.ssh ~/notes .github]] بيلاقيهم.
+
+> **تحذير:** [[sed -i]] على ملف فيه CRLF في Git Bash بيشيل الـ CR من الملف كله (درس «sed -i في Git Bash» في تاب bash). [[~/.ssh/config]] عادة LF فمفيش مشكلة.
+
+---
+
+## ٧. الحالة التانية: نفس العنوان، ولسه timeout
+
+نفس العَرَض، بس [[ssh -G]] بيقول [[172.30.0.20]] (صح)، و [[ssh-keygen -F]] بيلاقيه. يعني اللي اتغيّر حاجة **بينك وبين بورت 22 بس**: فايروول، أو حظر من fail2ban بعد محاولات دخول فاشلة كتير (سكربت بباسورد غلط، أو IP بتاعك اتغيّر وبقى في range متحظور). في المعمل حظر زي اللي fail2ban بيعمله: chain اسمها [[f2b-sshd]] فيها DROP للـ IP بتاعك:
+
+~~~text
+200 172.30.0.20 0.000913s
+ssh: connect to host 172.30.0.20 port 22: Operation timed out
+known host
+~~~
+
+الموقع 200، و ssh timeout، والعنوان معروف. من **كونسول المزوّد** (الدخول من لوحة الشركة، مش ssh؛ في المعمل [[docker exec lab-vps]]):
+
+~~~text iptables -L INPUT -n --line-numbers; iptables -L f2b-sshd -n --line-numbers
+Chain INPUT (policy ACCEPT)
+num  target     prot opt source               destination
+1    f2b-sshd   6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+Chain f2b-sshd (1 references)
+num  target     prot opt source               destination
+1    DROP       0    --  172.30.0.5           0.0.0.0/0
+2    RETURN     0    --  0.0.0.0/0            0.0.0.0/0
+~~~
+
+| السطر | معناه |
+|---|---|
+| [[f2b-sshd ... tcp dpt:22]] | أي اتصال لبورت 22 يعدّي على chain [[f2b-sshd]] |
+| [[DROP ... 172.30.0.5]] | الـ IP ده: ارمي الطلب من غير رد، فعنده timeout |
+| [[RETURN]] | الباقي يكمّل عادي |
+
+على سيرفر عليه fail2ban بجد، بدل [[iptables -D]] (من وثائق fail2ban، متجرّبش هنا):
+
+~~~bash
+fail2ban-client status sshd
+fail2ban-client set sshd unbanip 172.30.0.5
+~~~
+
+ولو مش عارف الـ IP بتاعك اللي السيرفر شايفه: [[curl -s https://api.ipify.org]] من جهازك، أو [[last -i]] و [[journalctl -u ssh]] على السيرفر.
+
+**DROP ولا REJECT بيفرق في الرسالة:**
+
+~~~text نفس الحظر بـ REJECT --reject-with icmp-port-unreachable
+ssh: connect to host 172.30.0.20 port 22: Connection refused
+~~~
+
+fail2ban بـ [[iptables]] افتراضيًا بيستخدم REJECT (فتشوف refused)، وإعدادات تانية (ufw و nftables و firewalld حسب الـ action) بتستخدم DROP (فتشوف timeout). فـ «refused» مش دايمًا «sshd واقع»: لو الموقع شغّال وكان شغّال امبارح، شك في الحظر.
+
+---
+
+## ٨. وانت مستني تدخل: الموقع الحي فيه إيه؟
+
+لو كنت داخل ترفع تعديل، اعرف من برّه النسخة اللي على السيرفر قبل ما تكتب فوقها:
+
+~~~bash
+curl -sI http://shop.example.test/index.html | grep -iE "^(last-modified|content-length)"
+diff <(curl -s http://shop.example.test/index.html) site/index.html
+~~~
+
+~~~text الناتج
+Last-Modified: Tue, 22 Dec 2026 19:39:21 GMT
+Content-Length: 14
+--- /dev/fd/63
++++ /root/site/index.html
+@@ -1 +1 @@
+-<h1>Shop</h1>
++<h1>Shop v2</h1>
+~~~
+
+[[Last-Modified]] بيقولك آخر مرة الملف اتغيّر على السيرفر، و [[diff <(curl ...) file]] بيقارن الحي بنسختك سطر سطر. لو فيه سطور [[-]] مش متوقعها، حد عدّل على السيرفر.
+
+---
+
+## ٩. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تعمل مفتاح جديد وترفعه | المشكلة قبل المفتاح ([[-v]] وقف عند [[Connecting to]]) |
+| تزوّد [[ConnectTimeout]] | العنوان غلط أو محظور، مش بطيء |
+| تقبل أي بصمة لأي IP جديد | لو IP غلط ورد حد تاني، بتديله باسوردك أو بتشغّل عليه أوامر |
+| تفتح بورت 22 للعالم كله | بيشيل الحظر عن الكل؛ الصح ترفع الحظر عن IP واحد أو تضيفه في [[ignoreip]] |
+| تعيد تشغيل السيرفر من اللوحة | مبيصلّحش [[~/.ssh/config]]، والحظر ممكن يرجع |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| الموقع بيرد ومن أنهي IP؟ | [[curl -s -o /dev/null -w "%{http_code} %{remote_ip}\n" URL]] |
+| ssh رايح فين؟ | [[ssh -G host | grep hostname]] |
+| العنوان ده بتاعي؟ | [[ssh-keygen -F <ip>]] |
+| واقف عند إيه؟ | [[ssh -v]] و [[timeout 8 bash -c '</dev/tcp/ip/22']] |
+| timed out | IP قديم، أو DROP |
+| refused | مفيش sshd على البورت، أو REJECT |
+| الحل | [[HostName]] الجديد، أو [[fail2ban-client set sshd unbanip <ip>]] من الكونسول |`,
+          deep: {
+            why: R`«الموقع شغال و ssh لأ» من أكتر الحاجات اللي بتخوّف، لأن أول تفكير «السيرفر اتخترق» أو «المفتاح باظ». بس الاتنين بيمشوا على بورتات مختلفة ومن ممكن من عناوين مختلفة (الدومين بيتحدّث لوحده، وملف الإعدادات لأ). التقسيم بالترتيب ده بيوصلك للسبب في دقيقتين من غير ما تغيّر حاجة.`,
+            how: R`[[connect()]] لـ TCP بيبعت SYN ويستنى: لو جه SYN-ACK الاتصال اتفتح، ولو جه RST (مفيش برنامج على البورت) أو ICMP port unreachable (REJECT) يبقى [[ECONNREFUSED]]، ولو مجاش حاجة لحد الـ timeout يبقى [[ETIMEDOUT]]، ولو ARP ملقاش الجهاز على نفس الشبكة يبقى [[EHOSTUNREACH]]. و [[ssh -G]] بيطبّق نفس قواعد [[ssh_config]] (أول قيمة تكسب) ويطبع الناتج. و [[known_hosts]] ممكن يكون hashed ([[HashKnownHosts]])، عشان كده [[ssh-keygen -F]] أحسن من [[grep]].`,
+            when: R`بعد نقل سيرفر، أو تغيير IP من المزوّد، أو لما سكربت نشر بيقع فجأة بـ timeout، أو لما حد في الفريق جرّب باسوردات كتير. وفي أي «مش قادر أدخل» عمومًا: الرسالة نفسها نص الحل.`,
+            mistakes: R`تعمل مفاتيح جديدة والمشكلة في الـ IP. وتقرا «refused» وتفتكر sshd واقع وهو حظر REJECT. وتقبل بصمة IP جديد من غير ما تتأكد. وتنسى تحدّث GitHub Secrets وسكربتات النشر بعد النقل. وتدوّر في [[known_hosts]] بـ [[grep]] وهو hashed. وتفتح بورت 22 للعالم عشان ترفع حظر IP واحد. وتنسى إن [[curl]] لو فيه CDN قدامه هيطلّع IP الـ CDN مش السيرفر.`
+          },
+          sol: R`المعمل (Docker، شبكة [[lab-ssh]]، [[alpine:3.20]] بـ openssh و iptables و bash): [[curl]] = [[200 172.30.0.20]]، و [[ssh -G shop]] = [[hostname 172.30.0.10]]، و [[ssh-keygen -F 172.30.0.20]] = [[found: line 1]] والقديم [[exit=1]]، و [[ssh ... deploy@172.30.0.20 hostname]] دخل. [[-v]] وقف عند [[Connecting to 172.30.0.10]] ثم [[Operation timed out]]، و [[/dev/tcp]] = [[exit=124]]. الرسايل: timed out (DROP)، و refused (بورت 2222)، و [[Host is unreachable]] (IP مش موجود)، و [[Permission denied (publickey,...)]] (مفتاح تاني). بعد [[sed -i]] في الـ config: دخل. حظر DROP: timeout مع موقع 200، و [[iptables -L]] طلّع [[f2b-sshd]] و [[DROP 172.30.0.5]]، وبعد [[iptables -D]] دخل. حظر REJECT: [[Connection refused]]. أوامر [[fail2ban-client]] من وثائق fail2ban. الـ IPs والأسماء مخترعة.`,
+          ref: [
+            { t: "OpenBSD manual: ssh(1) (-G, -v, BatchMode)", url: "https://man.openbsd.org/ssh" },
+            { t: "OpenBSD manual: ssh-keygen(1) (-F)", url: "https://man.openbsd.org/ssh-keygen" },
+            { t: "curl: --write-out variables", url: "https://everything.curl.dev/usingcurl/verbose/writeout" },
+            { t: "GNU Bash manual: Redirections (/dev/tcp)", url: "https://www.gnu.org/software/bash/manual/html_node/Redirections.html" },
+            { t: "fail2ban: fail2ban-client manual", url: "https://manpages.ubuntu.com/manpages/noble/man1/fail2ban-client.1.html" },
+          ],
+          pre: ["diag/مش قادر أعمل SSH", { to: "sshc/known_hosts", why: R`لو مش عارف [[known_hosts]] بيحمي من إيه` }],
+          practice: [
+            { lvl: 'سريع', t: R`قول السبب الأقرب لكل رسالة، وأول أمر تشغّله: (١) [[Connection timed out]] والموقع 200. (٢) [[Connection refused]] على بورت 22 والموقع 200 وكان شغّال امبارح. (٣) [[Permission denied (publickey)]]. (٤) [[Host is unreachable]].`, done: R`أربع أسباب صح، وأول أمر لكل واحد، وفيه إن (٢) ممكن يكون حظر مش sshd واقع.`, sol: R`| الرسالة | الأقرب | أول أمر |
+|---|---|---|
+| (١) timed out، والموقع 200 | ssh رايح لـ IP غير اللي الموقع عليه، أو حظر DROP | [[ssh -G shop | grep hostname]] وقارنه بـ [[curl -w "%{remote_ip}"]] |
+| (٢) refused، والموقع 200 وكان شغّال | حظر REJECT (fail2ban بـ iptables افتراضيًا)، أو sshd وقع أو اتغيّر بورته | من الكونسول: [[fail2ban-client status sshd]] و [[ss -tlnp | grep ssh]] |
+| (٣) Permission denied (publickey) | الاتصال تمام، المفتاح أو اليوزر | [[ssh -v ... 2>&1 | grep -E "Offering|Authentications"]] |
+| (٤) Host is unreachable | مفيش جهاز بالعنوان ده على الشبكة | [[ssh -G]]، والـ IP نفسه في الإعدادات |
+
+الغلطة الشائعة في (٢): تعيد تشغيل sshd أو السيرفر، والحظر يفضل، أو يرجع بعد كام محاولة من سكربت بباسورد غلط.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[~/.ssh/config]] فيه [[Host *]] في الأول بـ [[User root]]، وبعده [[Host shop]] بـ [[User deploy]] و [[HostName 172.30.0.20]]. [[ssh -G shop | grep -E "^(user|hostname) "]] هيطبع إيه؟ ولو [[Host shop]] كان الأول؟ جرّب الاتنين.`, done: R`توقعت [[user root]] في الأولى و [[user deploy]] في التانية، وطابق، وعرفت القاعدة: أول قيمة بتكسب.`, sol: R`~~~bash
+printf 'Host *\n  User root\nHost shop\n  HostName 172.30.0.20\n  User deploy\n' > /tmp/cfg1
+printf 'Host shop\n  HostName 172.30.0.20\n  User deploy\nHost *\n  User root\n' > /tmp/cfg2
+ssh -F /tmp/cfg1 -G shop 2>/dev/null | grep -E "^(user|hostname) "
+echo ---
+ssh -F /tmp/cfg2 -G shop 2>/dev/null | grep -E "^(user|hostname) "
+~~~
+
+~~~text الناتج
+user root
+hostname 172.30.0.20
+---
+user deploy
+hostname 172.30.0.20
+~~~
+
+- [[-F file]]: استخدم ملف الإعدادات ده بدل [[~/.ssh/config]]، عشان تجرّب من غير ما تلمس الحقيقي.
+- [[2>/dev/null]]: OpenSSH على Git Bash بيطبع [[Pseudo-terminal will not be allocated because stdin is not a terminal.]] على الـ stderr مع [[-G]] لما الناتج داخل pipe. كلام مالوش لازمة هنا.
+- ssh بياخد **أول** قيمة لكل إعداد. في [[cfg1]] [[Host *]] جه الأول فـ [[User root]] كسب، و [[HostName]] اتاخد من [[Host shop]] لأن [[Host *]] مفيهوش [[HostName]].
+- عشان كده [[Host *]] مكانه **آخر** الملف (الافتراضيات)، و [[ssh -G]] هو اللي بيوريك النتيجة الحقيقية بدل ما تقرا الملف بعينك.` },
+            { lvl: 'تطبيق', t: R`ابني [[ssh-why.sh <host-alias> <site-url>]]: بيطبع الـ IP اللي الموقع رد منه، والـ IP اللي ssh رايح له، وهل الاتنين واحد، وهل العنوان معروف في [[known_hosts]]، ونتيجة [[/dev/tcp]] على البورت بتاع ssh (open أو refused أو timeout)، وفي الآخر سطر «الأقرب».`, done: R`على المعمل قبل التصليح بيطبع [[ssh goes to 172.30.0.10, site answered from 172.30.0.20: DIFFERENT]] و [[port 22: timeout]] و [[likely: stale HostName]]، وبعد التصليح [[port 22: open]].`, sol: R`~~~bash ssh-why.sh
+#!/usr/bin/env bash
+# ssh-why.sh <host-alias> <site-url>: ليه ssh مش واصل والموقع شغّال؟
+alias=$1; url=$2
+site_ip=$(curl -s -o /dev/null -m 10 -w '%{remote_ip}' "$url")
+ssh_ip=$(ssh -G "$alias" 2>/dev/null | awk '$1=="hostname"{print $2}')
+port=$(ssh -G "$alias" 2>/dev/null | awk '$1=="port"{print $2}')
+same=DIFFERENT; [ "$site_ip" = "$ssh_ip" ] && same=same
+echo "ssh goes to $ssh_ip, site answered from $__{site_ip:-nothing}: $same"
+if ssh-keygen -F "$ssh_ip" >/dev/null; then echo "known_hosts: $ssh_ip known"; else echo "known_hosts: $ssh_ip NOT known"; fi
+out=$(timeout 8 bash -c "</dev/tcp/$ssh_ip/$port" 2>&1); rc=$?
+case $rc in 0) st=open;; 124) st=timeout;; *) case $out in *refused*) st=refused;; *unreachable*) st=unreachable;; *) st="error $rc";; esac;; esac
+echo "port $port: $st"
+if [ "$same" = DIFFERENT ] && [ "$st" != open ]; then echo "likely: stale HostName (server moved?)"
+elif [ "$st" = timeout ]; then echo "likely: firewall/ban with DROP"
+elif [ "$st" = refused ]; then echo "likely: no sshd on $port, or ban with REJECT"
+else echo "likely: network ok, check keys with ssh -v"; fi
+~~~
+
+~~~text قبل التصليح، وبعده
+ssh goes to 172.30.0.10, site answered from 172.30.0.20: DIFFERENT
+known_hosts: 172.30.0.10 NOT known
+port 22: timeout
+likely: stale HostName (server moved?)
+ssh goes to 172.30.0.20, site answered from 172.30.0.20: same
+known_hosts: 172.30.0.20 known
+port 22: open
+likely: network ok, check keys with ssh -v
+~~~
+
+- [[awk '$1=="hostname"{print $2}']]: من ناتج [[ssh -G]] السطر اللي أول كلمة فيه [[hostname]]، واطبع التانية.
+- [[out=$(...); rc=$?]]: الناتج والكود مع بعض، عشان تفرّق refused عن unreachable من النص.
+- [[timeout]] بيرجّع [[124]] لما يقتل الأمر: ده التايم أوت.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: في المعمل اعمل الحظر مرة بـ DROP ومرة بـ REJECT، وقيس بـ [[time]] الـ ssh بياخد قد إيه يفشل في كل مرة (بـ [[ConnectTimeout=10]] ومن غيره)، واكتب ليه الفرق.`, done: R`جدول بأربع أرقام، و DROP بياخد الـ timeout كله و REJECT أقل من ثانية، وشرح ليه.`, sol: R`~~~bash
+# على lab-vps (الكونسول):
+iptables -I f2b-sshd 1 -s 172.30.0.5 -j DROP
+# على lab-cli:
+time ssh -o BatchMode=yes -o ConnectTimeout=10 shop hostname
+# على lab-vps:
+iptables -R f2b-sshd 1 -s 172.30.0.5 -j REJECT --reject-with icmp-port-unreachable
+# على lab-cli:
+time ssh -o BatchMode=yes -o ConnectTimeout=10 shop hostname
+~~~
+
+اللي اتقاس في المعمل:
+
+| الحظر | الرسالة | بـ [[ConnectTimeout=10]] | من غيره |
+|---|---|---|---|
+| DROP | [[Operation timed out]] | [[real 0m10.014s]] | متقستش (تحت) |
+| REJECT | [[Connection refused]] | [[real 0m0.004s]] | [[real 0m1.024s]] |
+
+DROP من غير [[ConnectTimeout]] بيستنى timeout نظام التشغيل: لينكس بيعيد إرسال الـ SYN عدد مرات [[net.ipv4.tcp_syn_retries]] (افتراضي ٦، يعني حوالي ١٢٧ ثانية، من وثائق لينكس [[ip-sysctl]])، ومتقستش هنا عشان متستناش دقيقتين. [[-R chain num]] بيبدّل القاعدة رقم ١ بدل ما يزوّد واحدة.
+
+**ليه:** DROP = مفيش رد، فالجهاز بتاعك بيعيد المحاولة ويستنى لحد ما يزهق. REJECT = رد فوري «لأ» (ICMP)، فالفشل لحظي. عشان كده DROP مخفي أكتر (اللي بيعمل scan مبيعرفش في جهاز ولا لأ)، و REJECT أوضح للي بيستخدم السيرفر صح. والفرق ده نفسه هو اللي بيقولك نوع الحظر من بره.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'Host *\n  User root\nHost shop\n  HostName 172.30.0.20\n  User deploy\n' > c1
+printf 'Host shop\n  HostName 172.30.0.20\n  User deploy\nHost *\n  User root\n' > c2
+echo "c1: $(ssh -F c1 -G shop | awk '$1=="user"{print $2}')"
+echo "c2: $(ssh -F c2 -G shop | awk '$1=="user"{print $2}')"
+echo "host: $(ssh -F c2 -G shop | awk '$1=="hostname"{print $2}')"`, expect: [R`c1: root`, R`c2: deploy`, R`host: 172.30.0.20`] },
+          ],
+        },
       ],
     }
 ]);

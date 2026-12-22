@@ -6139,6 +6139,11 @@
   "date": "2026-10-28",
   "on": "Docker Desktop: prom/prometheus:v3.15.1 + prom/node-exporter:v1.12.1; Git Bash, nginx:alpine curl, pwsh 7.6, Windows PowerShell 5.1"
  },
+ "diag|SSH timeout والموقع شغّال": {
+  "hash": "8a520ef5dd08",
+  "date": "2026-12-22",
+  "on": "docker lab: alpine:3.20 openssh+iptables+bash (3 containers); fail2ban-client: docs:"
+ },
  "diag|Too many open files": {
   "hash": "169c81603b79",
   "date": "2026-10-27",
