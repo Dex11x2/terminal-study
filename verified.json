@@ -2009,6 +2009,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
+  "hash": "f2bda0d866f9",
+  "date": "2026-12-22",
+  "on": "node:22-alpine (bash 5.2 + git) and Git Bash 5.3 on Windows; pwsh 7.7 + powershell 5.1"
+ },
  "bash|chattr و lsattr": {
   "hash": "6b286fdc974e",
   "date": "2026-10-29",

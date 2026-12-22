@@ -1588,6 +1588,281 @@ echo "bs=$(grep -o '\\' out2.js | wc -l | tr -d ' ')"
 printf '%s|' "a\\tb" 'a\\tb'; echo`, expect: [R`Invalid regular expression flags`, R`users`, R`bs=3`, R`a\tb|a\\tb|`] },
           ],
         },
+        {
+          cmd: "cd فشل والأمر الخطير اتنفذ في الفولدر الغلط",
+          title: "سكربت بيعمل cd لفولدر من متغير وبعده git reset --hard: المتغير كان فاضي، فالـ cd فشل، والـ reset مسح شغل في ريبو تاني، والسكربت رجع 0",
+          learn: R`تعرف ليه [[cd "$T/x"]] بمتغير فاضي بيروح لـ [[/x]] (جذر الديسك)، وليه السكربت بيكمّل بعد ما الـ [[cd]] يفشل. وتحط تلات حمايات: [[: "$__{T:?}"]] (اقف لو فاضي)، و [[cd DIR || exit 9]]، و [[set -eu]]. وتعرف إن كل أمر في شيل جديد مبيشوفش متغيرات اللي قبله، وتستخدم [[mktemp -d]] في نفس الشيل. ونفس الفخ في PowerShell: [[Set-Location]] بيفشل والسكربت بيكمّل لحد ما تحط [[$ErrorActionPreference = 'Stop']].`,
+          out: R`[[cd: /x: No such file or directory]] وبعدها [[done in: /lab/shop]] و [[exit=0]]، و [[app.js]] رجع [[v1]]: «ساعتين شغل» اتمسحوا. بالحماية: [[T: is empty - set it in this same shell]] و [[exit=1]] قبل أي أمر.`,
+          desc: R`سكربت تجارب بيدخل فولدر معمل من متغير [[T]] وبيعمل فيه [[git reset -q --hard]] و [[git add -A]]. اتشغّل من جوه ريبو حقيقي فيه تعديلات مش متحفظة، والتعديلات راحت.
+1. **العَرَض:** سطر [[cd: /x: No such file or directory]] عدّى وسط الناتج، والسكربت كمّل ورجع [[0]].
+2. **التضييق:** [[/x]] بدل [[/tmp/…/x]] يعني [[T]] كان فاضي. و [[done in:]] طبع فولدر الريبو الحقيقي.
+3. **السبب:** [[T]] اتعرّف في شيل تاني (كل أمر اتشغّل في shell جديد)، فهنا فاضي. و bash مبيوقفش لما أمر يفشل، فالـ [[reset]] اشتغل في الفولدر اللي انت فيه.
+4. **الحل:** [[: "$__{T:?…}"]] أول السكربت، و [[cd "$T/x" || exit 9]]، و [[set -eu]]، و [[&&]] بين الأوامر المربوطة ببعض.
+5. **التأكيد:** نفس السكربت بـ [[T]] فاضي بيقف بـ [[exit=1]]، و بـ [[T]] غلط بيقف بـ [[exit=9]]، والملف سليم.
+6. **المنع:** فولدر التجارب يتعمل بـ [[mktemp -d]] في **نفس** الشيل اللي هيستخدمه.`,
+          example: R`bash try-x.sh; echo "exit=$?"
+: "$__{T:?is empty - set it in this same shell}"
+cd "$T/x" || exit 9
+set -eu
+bash -c 'T=$(mktemp -d); echo "set: $T"'; bash -c 'echo "now: [$T]"'
+T=$(mktemp -d) && mkdir "$T/x" && cd "$T/x" && git init -q`,
+          lines: [
+            R`السكربت القديم: [[cd]] فشل، والـ [[reset --hard]] اشتغل في الفولدر الحالي، و [[exit=0]] كأن كل حاجة تمام.`,
+            R`[[:]] أمر مبيعملش حاجة، بس الـ expansion بتاع [[$__{T:?رسالة}]] بيحصل: لو [[T]] فاضي أو مش موجود، bash بيطبع الرسالة ويوقف السكربت بـ [[1]].`,
+            R`[[||]] = «لو اللي قبلي فشل». لو الـ [[cd]] فشل، اخرج بكود مميز ([[9]]) بدل ما تكمّل في المكان الغلط.`,
+            R`[[-e]]: أي أمر يفشل يوقف السكربت. [[-u]]: استخدام متغير مش متعرّف = خطأ بدل نص فاضي.`,
+            R`أمرين في شيلين منفصلين: الأول عرّف [[T]] وخلص، والتاني مبيشوفهوش: [[now: []]].`,
+            R`كله في شيل واحد ومربوط بـ [[&&]]: الفولدر اتعمل، واتدخل، والريبو اتعمل جوه المعمل بس.`,
+          ],
+          try: R`في فولدر تجارب: اعمل ريبو فيه ملف متعدّل مش متحفظ، واكتب سكربت فيه [[cd "$T/x"]] وبعده [[git checkout -- .]]. شغّله من جوه الريبو من غير ما تعرّف [[T]]. التعديل راح؟ وبعدين ضيف [[: "$__{T:?}"]] وجرّب تاني.`,
+          teach: R`## ١. المعمل
+
+ريبو [[shop]] فيه [[app.js]] متعدّل ومش متحفظ («ساعتين شغل»). وسكربت تجارب كان المفروض يشتغل في فولدر معمل:
+
+~~~bash try-x.sh
+cd "$T/x"
+git reset -q --hard
+git add -A
+echo "done in: $(pwd)"
+~~~
+
+~~~bash
+cd shop
+git status --short
+bash ../try-x.sh; echo "exit=$?"
+cat app.js
+~~~
+
+~~~text node:22-alpine + bash (Git Bash نفس السطور)
+ M app.js
+../try-x.sh: line 1: cd: /x: No such file or directory
+done in: /lab/shop
+exit=0
+v1
+~~~
+
+- [[cd: /x]]: المتغير [[T]] فاضي، فـ [["$T/x"]] بقت [[/x]]: فولدر في جذر الديسك مش موجود.
+- bash طبع الخطأ و**كمّل**. [[cd]] الفاشل مبيغيّرش الفولدر، فانت لسه في [[shop]].
+- [[git reset -q --hard]] اشتغل على [[shop]]: رجّع [[app.js]] لآخر commit. السطر التاني راح.
+- [[exit=0]]: آخر أمر ([[echo]]) نجح، فالسكربت كله «نجح».
+
+## ٢. ليه [[T]] كان فاضي؟
+
+~~~bash
+bash -c 'T=$(mktemp -d); echo "set: $T"'
+bash -c 'echo "now: [$T]"'
+~~~
+
+~~~text
+set: /tmp/tmp.BIoadp
+now: []
+~~~
+
+كل [[bash -c]] (أو كل سطر بتشغّله أداة أو agent أو CI step) shell جديد. المتغير اللي اتعرّف في واحد بيموت معاه. ولو حتى عملت [[export]] جواه، ده بيوصل للبرامج اللي **هو** بيشغّلها بس، مش للشيل اللي بعده.
+
+## ٣. الحماية الأولى: اقف لو المتغير فاضي
+
+~~~bash safe-x.sh
+set -eu
+: "$__{T:?is empty - set it in this same shell}"
+cd "$T/x" || exit 9
+git reset -q --hard
+git add -A
+echo "done in: $(pwd)"
+~~~
+
+~~~text bash ../safe-x.sh; echo "exit=$?" (T مش متعرّف)
+../safe-x.sh: line 2: T: is empty - set it in this same shell
+exit=1
+~~~
+
+~~~text T=/lab/tmp bash ../safe-x.sh; echo "exit=$?" (T موجود والفولدر x مش موجود)
+../safe-x.sh: line 3: cd: /lab/tmp/x: No such file or directory
+exit=9
+~~~
+
+وفي الحالتين [[cat app.js]] لسه فيه [[two hours of work]].
+
+- **[[: "$__{T:?msg}"]]:** [[:]] أمر فاضي، والمهم الـ expansion. [[:?]] = «لو فاضي أو مش موجود، اطبع msg واقف». (من غير [[:]] قبل الـ [[?]] بيقف لو مش موجود بس، والفاضي [[T=]] بيعدّي.)
+- **[[cd … || exit 9]]:** حتى لو حد شال [[set -e]]، الـ [[cd]] الفاشل بيوقف. والرقم المميز ([[9]]) بيقولك من الـ exit code لوحده إن المشكلة في الـ [[cd]].
+- **[[set -eu]]:** [[-u]] لوحده كان هيمسك الحالة دي: [[bash -uc 'cd "$T/x"']] بيطلّع [[bash: line 1: T: unbound variable]] ويقف. بس [[-u]] مبيمسكش [[T=]] (متعرّف وفاضي)، و [[:?]] بيمسكه.
+
+## ٤. الحماية التانية: [[&&]] بدل [[;]] وسطر جديد
+
+~~~bash
+cd "$T/x"; git reset --hard      # لو cd فشل، reset بيشتغل
+cd "$T/x" && git reset --hard    # لو cd فشل، reset مبيشتغلش
+~~~
+
+والأحسن الاتنين: [[set -e]] للسكربت كله، و [[&&]] في الأسطر اللي «التاني معناه بس لو الأول نجح».
+
+## ٥. الحماية التالتة: فولدر التجارب في نفس الشيل
+
+~~~bash
+T=$(mktemp -d) && mkdir "$T/x" && cd "$T/x" && git init -q && echo "in lab: $(pwd)"
+~~~
+
+~~~text
+in lab: /tmp/tmp.pDMIip/x
+~~~
+
+[[mktemp -d]] بيعمل فولدر جديد باسم عشوائي ويطبع مساره. كله في سطر واحد بـ [[&&]]، فمفيش سطر بيشتغل لو اللي قبله فشل، ومفيش متغير بيضيع بين شيلين. وقبل أي أمر بيمسح (reset، rm، clean) اسأل: [[git rev-parse --show-toplevel]] بيطبع مسار الريبو اللي هيتأثر، فاتأكد إنه جوه [[$T]].
+
+## ٦. نفس الفخ في PowerShell
+
+~~~powershell ps1.ps1
+Set-Location psl\keep
+Set-Location "$env:T\x"
+Get-ChildItem -Name
+"still running in: $(Split-Path -Leaf (Get-Location))"
+~~~
+
+~~~text pwsh -NoProfile -File ps1.ps1 (7.7)، ونفس الكلام في 5.1
+Set-Location: ...\ps1.ps1:2
+Line |
+   2 |  Set-Location "$env:T\x"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'C:\x' because it does not exist.
+notes.txt
+still running in: keep
+~~~
+
+وكود الخروج [[0]]. نفس الحكاية بالظبط: [[$env:T]] فاضي، فـ [["\x"]] بقت [[C:\x]] (جذر الدرايف)، و [[Set-Location]] فشل كـ «non-terminating error» فالسكربت كمّل في [[keep]].
+
+~~~powershell ps2.ps1
+$ErrorActionPreference = 'Stop'
+Set-Location psl\keep
+if (-not $env:T) { throw 'T is empty - set it in this same session' }
+Set-Location "$env:T\x"
+"never here"
+~~~
+
+~~~text pwsh -NoProfile -File ps2.ps1
+Exception: ...\ps2.ps1:3
+Line |
+   3 |  if (-not $env:T) { throw 'T is empty - set it in this same session' }
+     | T is empty - set it in this same session
+~~~
+
+وكود الخروج [[1]]. و [[$ErrorActionPreference = 'Stop']] لوحده (من غير سطر الـ [[if]]) بيوقف عند [[Set-Location]] بـ [[1]] برضه (جرّبته في 7.7 و 5.1). السطر ده هو [[set -e]] بتاع PowerShell.
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| «هاخد بالي المرة الجاية» | المتغير بيفضى من غير ما تحس (شيل جديد، تاب جديد، CI step). الحماية لازم تبقى في السكربت. |
+| [[set -e]] لوحده | بيمسك [[cd]] الفاشل، بس مبيمسكش إن [[T]] فاضي لو [[/x]] صدفة موجود (أو لو المسار بقى [["$T"]] بس = فولدر حالي). |
+| مسار ثابت بدل متغير | بيشتغل عندك بس، ولو اتنسخ لجهاز تاني بيرجع نفس الخطر. |
+
+## ٨. على لينكس وويندوز
+
+السكربتات اتجرّبت في [[node:22-alpine]] بـ bash و git (المسارات [[/lab/…]] اللي فوق منه)، وفي Git Bash على ويندوز (نفس السطور، والمسار [[/c/…]])، و PowerShell في [[pwsh -NoProfile]] 7.7 و [[powershell -NoProfile]] 5.1.`,
+          deep: {
+            why: R`الشيل بيتعامل مع كل سطر كأمر مستقل: فشل واحد مبيلغيش اللي بعده إلا لو قلتله. والمتغير الفاضي مش خطأ عنده، ده نص فاضي، فـ [["$T/x"]] بقت مسار صحيح الشكل وغلط المعنى. الاتنين مع بعض = الأمر الخطير بيشتغل في أي مكان انت واقف فيه.`,
+            how: R`أول ٣ سطور في أي سكربت بيمسح أو بيعدّل: [[set -eu]]، و [[: "$__{VAR:?msg}"]] لكل متغير المسار مبني عليه، و [[cd "$DIR" || exit N]]. وقبل الأمر الخطير نفسه: اطبع أو افحص المكان ([[pwd]] أو [[git rev-parse --show-toplevel]]) وقارنه بالمتوقع. وفي PowerShell: [[$ErrorActionPreference = 'Stop']] و [[if (-not $env:VAR) { throw … }]]. والترتيب ده مقصود: الفحص الأول بيمنع المسار الغلط يتبني أصلًا، والتاني بيمنع إنك تكمّل لو الفولدر مش موجود، والتالت بيمسك أي أمر تاني فشل وانت مش واخد بالك. ولما تراجع سكربت حد تاني، دوّر على كل [[cd]] مش وراه [[||]] أو [[&&]]، وعلى كل متغير داخل في مسار بيتمسح، واسأل: لو المتغير ده فاضي، الأمر هيشتغل فين؟`,
+            when: R`أي سكربت فيه [[rm -rf]] أو [[git reset --hard]] أو [[git clean -fdx]] أو [[docker rm]] أو [[Remove-Item -Recurse]] بعد [[cd]]. وأي أداة بتشغّل كل أمر في شيل جديد (agents، CI، Makefile: كل سطر في recipe شيل لوحده).`,
+            mistakes: R`- [[rm -rf "$DIR/"*]] و [[DIR]] فاضي = [[rm -rf /*]].
+- تعتمد على إن الـ exit code بتاع السكربت هيبيّن الفشل: من غير [[set -e]] هو كود آخر أمر بس.
+- تستخدم [[$__{T?}]] (من غير [[:]]) وتفتكره بيمسك الفاضي.
+- في PowerShell تفتكر إن الخطأ الأحمر معناه إن السكربت وقف.`,
+          },
+          sol: R`اتجرّب في [[node:22-alpine]] (bash و git من apk) وفي Git Bash على ويندوز، و PowerShell 7.7 و 5.1. الريبو والفولدرات مخترعة جوه فولدر المعمل.`,
+          ref: [
+            { t: "Bash manual: Shell Parameter Expansion (:?)", url: "https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html" },
+            { t: "Bash manual: The Set Builtin (-e, -u)", url: "https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html" },
+            { t: "mktemp (GNU coreutils)", url: "https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html" },
+            { t: "about_Preference_Variables ($ErrorActionPreference)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables" },
+          ],
+          pre: [{ to: "bash/set -euo pipefail", why: R`الحماية الأساسية اللي الدرس ده بيبني عليها` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع الناتج والـ exit code لكل سطر، وبعدين شغّل: [[bash -c 'cd /nope; echo after'; echo "exit=$?"]] و [[bash -c 'cd /nope || exit 9; echo after'; echo "exit=$?"]] و [[bash -c 'T=; : "$__{T:?empty}"; echo after'; echo "exit=$?"]] و [[bash -c 'T=; : "$__{T?empty}"; echo after'; echo "exit=$?"]].`, done: R`توقّعت الأربعة صح، وعرفت الفرق بين [[:?]] و [[?]].`, sol: R`~~~bash
+bash -c 'cd /nope; echo after'; echo "exit=$?"
+bash -c 'cd /nope || exit 9; echo after'; echo "exit=$?"
+bash -c 'T=; : "$__{T:?empty}"; echo after'; echo "exit=$?"
+bash -c 'T=; : "$__{T?empty}"; echo after'; echo "exit=$?"
+~~~
+
+~~~text
+bash: line 1: cd: /nope: No such file or directory
+after
+exit=0
+bash: line 1: cd: /nope: No such file or directory
+exit=9
+bash: line 1: T: empty
+exit=127
+after
+exit=0
+~~~
+
+- الأول: الـ [[cd]] فشل والـ [[echo]] اشتغل، والكود [[0]] من الـ [[echo]].
+- التاني: [[|| exit 9]] وقف قبل [[after]].
+- التالت: [[:?]] بيعتبر الفاضي زي المش موجود، فوقف. الكود [[127]] هنا لأنه [[bash -c]]؛ نفس السطر في ملف سكربت بيطلّع [[1]] (جرّبتهم الاتنين في bash 5.2 و 5.3). المهم إنه مش [[0]] و [[after]] مطلعتش.
+- الرابع: [[?]] من غير [[:]] بيسأل «موجود؟» بس، و [[T=]] موجود (فاضي)، فعدّى. عشان كده [[:?]] هو اللي تستخدمه للمسارات.` },
+            { lvl: 'تطبيق', t: R`اكتب [[clean-lab.sh]]: بياخد فولدر معمل من [[$LAB]]، وبيرفض لو فاضي، أو لو مش موجود، أو لو مش جوه [[/tmp]] (أو [[$TMPDIR]])، وبعدين بيمسح الملفات اللي جواه بس. جرّبه بـ [[LAB]] فاضي، و [[LAB=/]]، و [[LAB=$(mktemp -d)]] فيه ملفين.`, done: R`الأولين رفضوا بكودين مختلفين، والتالت مسح الملفين وساب الفولدر.`, sol: R`~~~bash clean-lab.sh
+set -eu
+: "$__{LAB:?LAB is empty}"
+case "$LAB" in /tmp/?*) ;; *) echo "refusing: $LAB is not under /tmp"; exit 3;; esac
+cd "$LAB" || exit 9
+rm -rf ./* && echo "cleaned: $LAB ($(ls -A | wc -l) left)"
+~~~
+
+~~~text
+$ bash clean-lab.sh; echo "exit=$?"
+clean-lab.sh: line 2: LAB: LAB is empty
+exit=1
+$ LAB=/ bash clean-lab.sh; echo "exit=$?"
+refusing: / is not under /tmp
+exit=3
+$ L=$(mktemp -d); touch "$L/a" "$L/b"; LAB=$L bash clean-lab.sh; echo "exit=$?"
+cleaned: /tmp/tmp.kHfpFM (0 left)
+exit=0
+~~~
+
+- [[case … in /tmp/?*)]]: لازم يبدأ بـ [[/tmp/]] وبعده حرف واحد على الأقل، فـ [[/tmp]] نفسه و [[/]] بيترفضوا.
+- [[rm -rf ./*]] بعد [[cd]] ناجح بس، و [[./]] قدام النجمة عشان أي ملف اسمه بيبدأ بـ [[-]] ميتقريش كـ option.
+- تلات أكواد مختلفة (١ و ٣ و ٩): من الكود لوحده تعرف السكربت وقف فين.` },
+            { lvl: 'تطبيق', t: R`اعمل نفس حماية [[safe-x.sh]] في PowerShell: [[safe-x.ps1]] بيقف لو [[$env:T]] فاضي، وبيقف لو [[Set-Location]] فشل، ومن غير ما يكمّل للسطر اللي بعده. أثبت الـ exit code في الحالتين.`, done: R`[[$env:T]] فاضي: الرسالة و [[exit=1]]. [[$env:T]] لفولدر مفيهوش [[x]]: [[Cannot find path]] و [[exit=1]]، ومفيش [[never here]].`, sol: R`~~~powershell safe-x.ps1
+$ErrorActionPreference = 'Stop'
+if (-not $env:T) { throw 'T is empty - set it in this same session' }
+Set-Location (Join-Path $env:T 'x')
+"never here"
+~~~
+
+~~~text Git Bash: pwsh -NoProfile -File safe-x.ps1; echo "exit=$?"
+Exception: ...\safe-x.ps1:2
+     | T is empty - set it in this same session
+exit=1
+~~~
+
+~~~text Git Bash: T=psl pwsh -NoProfile -File safe-x.ps1; echo "exit=$?"
+Set-Location: ...\safe-x.ps1:3
+     | Cannot find path '...\psl\x' because it does not exist.
+exit=1
+~~~
+
+- [[$ErrorActionPreference = 'Stop']] بيحوّل أي خطأ لخطأ بيوقف السكربت، زي [[set -e]].
+- [[if (-not $env:T)]] بيمسك الفاضي والمش موجود (الاتنين [[$null]] أو [[""]]).
+- [[Join-Path]] بدل [["$env:T\x"]]: أوضح، ومع الفحص اللي قبله مفيش فرصة يبقى [[\x]] لوحده.
+- من غير السطر الأول، [[Set-Location]] كان هيطبع الخطأ و [[never here]] كان هيطلع والكود [[0]] (جرّبتها في 7.7 و 5.1).` },
+            { lvl: 'تحدي', t: R`سكربت عندك فيه ٢٠ سطر وكله [[cd]] وأوامر. اكتب أمر واحد يلاقي كل سطر فيه [[cd]] مش متبوع بـ [[||]] أو [[&&]] في كل ملفات [[.sh]] في الفولدر، عشان تراجعهم.`, done: R`الأمر طلّع سطر [[cd "$T/x"]] من [[try-x.sh]] بس، ومطلّعش [[safe-x.sh]].`, sol: R`~~~bash
+grep -nE '(^|[;&|]\s*)cd\s' *.sh | grep -vE 'cd\s[^;&|]*(\|\||&&)'
+~~~
+
+~~~text
+try-x.sh:1:cd "$T/x"
+~~~
+
+- الـ grep الأول: كل سطر فيه [[cd]] كأمر (في أول السطر، أو بعد [[;]] أو [[&]] أو [[|]]). [[-n]] بيطبع رقم السطر.
+- الـ grep التاني ([[-v]] = اعكس): بيشيل السطور اللي بعد [[cd]] فيها [[||]] أو [[&&]] قبل أي [[;]].
+- ده فحص تقريبي (مبيفهمش [[set -e]] ولا الـ functions)، بس بيديك قايمة قصيرة تراجعها بعينك. أداة أدق: [[shellcheck]]، وبتحذّر من الحالة دي بالظبط (SC2164: [[Use 'cd ... || exit' in case cd fails]]) حسب وثائقها.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`bash -c 'cd /nope-lab; echo after'; echo "exit=$?"
+bash -c 'cd /nope-lab || exit 9; echo after'; echo "exit=$?"
+bash -c 'T=; : "$__{T:?empty}"; echo after' 2>&1; echo "exit=$?"
+bash -c 'T=$(mktemp -d)'; bash -c 'echo "now: [$T]"'`, expect: [R`after`, R`exit=0`, R`exit=9`, R`T: empty`, R`exit=127`, R`now: []`] },
+          ],
+        },
       ]
     }
 ]);
