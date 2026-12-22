@@ -6404,6 +6404,11 @@
   "date": "2026-11-03",
   "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs"
  },
+ "diag|نشرت والقديم لسه شغّال": {
+  "hash": "4e0e54ae7990",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash + docker compose (node:22-alpine), alpine:3.20 git for safe.directory, ubuntu:24.04 dash"
+ },
  "diag|نقل الدومين لسيرفر جديد": {
   "hash": "a9786c74c275",
   "date": "2026-11-03",
@@ -20708,6 +20713,11 @@
   "hash": "1626ecd951ce",
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container (simulated VPS) certbot install, cron, restart; docs: certificate issuance, HTTPS check"
+ },
+ "vps|قبل git reset --hard على السيرفر": {
+  "hash": "4eb2d3507f15",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash (git 2.x), ubuntu:24.04 free/df"
  },
  "vps|لوجات Nginx": {
   "hash": "170c5401571d",

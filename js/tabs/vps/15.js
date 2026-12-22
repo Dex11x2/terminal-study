@@ -2099,6 +2099,374 @@ echo "dirty: $(git status --short | wc -l | tr -d ' ')"
 git status --short --ignored
 ls white-friday.php config.php`, expect: [R`local exit=1`, R`no_git_on_server`, R`./prices.php`, R`./white-friday.php`, R`Files server-copy/prices.php and laptop/prices.php differ`, R`Only in server-copy: white-friday.php`, R` D .gitignore`, R`?? config.php`, R`dirty: 0`, R`!! config.php`, R`!! uploads/`] },
           ],
+        },
+        {
+          cmd: "قبل git reset --hard على السيرفر",
+          title: "git pull رفض على السيرفر و reset --hard هو الحل السهل: ٤ أسئلة قبله، ونسخة من اللي هيضيع",
+          learn: R`تعرف قبل [[git reset --hard origin/main]] على سيرفر: إيه اللي هيضيع (التعديلات على ملفات متتبّعة) وإيه اللي هيفضل (الملفات الجديدة والمتجاهلة)، وإيه اللي هينزل ([[HEAD..origin/main]])، وهل تعديل السيرفر بيتقاطع مع اللي نازل، وفيه رام وديسك للـ build ولا لأ. وتاخد التعديل في patch بتاريخ قبل ما تمسحه، لأن [[reflog]] مبيرجّعش شغل متعملهوش commit.`,
+          out: R`ملف [[server-hotfix-<date>.patch]] فيه تعديل السيرفر، و [[git status --short]] بعد الـ reset فيه الملفات الجديدة بس، و [[.env]] و [[logs/]] لسه موجودين، و [[git log -1]] = [[origin/main]].`,
+          desc: R`على السيرفر [[git pull --ff-only]] رفض: [[Your local changes to the following files would be overwritten by merge: prices.js]]. حد عدّل [[prices.js]] هنا مباشرة. الحل اللي بيتقال على طول: [[git reset --hard origin/main]]. هو فعلًا بيحلها، بس بيمسح التعديل ده من غير رجعة، ومحدش عارف هو كان إيه.
+قبل الـ reset، ٤ أسئلة بالترتيب:
+1. **إيه اللي هيضيع؟** [[git status --short]]: [[ M]] (ملف متتبّع اتعدّل) هيرجع زي الريبو. [[??]] (جديد) و [[!!]] (متجاهل زي [[.env]] و [[logs/]]) مش هيتلمسوا.
+2. **إيه اللي نازل؟** [[git fetch]] و [[git log --oneline HEAD..origin/main]] و [[git diff --stat HEAD origin/main]].
+3. **التعديل بيتقاطع مع النازل؟** [[comm -12]] بين الملفات اللي اتعدّلت هنا واللي نازلة.
+4. **فيه مكان للـ build؟** [[free -h]] و [[df -h /]]، خصوصًا على سيرفر مشترك.
+وبعدين [[git diff > ../server-hotfix-$(date +%F).patch]]، وبعدين الـ reset.`,
+          example: R`git status --short
+git status --short --ignored | grep '^!!'
+git fetch -q && git log --oneline HEAD..origin/main
+git diff --stat HEAD origin/main
+comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort)
+free -h && df -h /
+git diff > ../server-hotfix-$(date +%F).patch && cat ../server-hotfix-$(date +%F).patch
+git reset --hard origin/main
+git status --short && git log --oneline -1`,
+          lines: [
+            R`السؤال الأول: [[ M]] = ملف git عارفه اتعدّل هنا (ده اللي هيضيع)، و [[??]] = ملف git ميعرفوش (مش هيتلمس).`,
+            R`الملفات اللي [[.gitignore]] بيتجاهلها ([[!!]]): [[.env]] و [[logs/]]. [[reset --hard]] مبيلمسهاش. ([[git clean -fdx]] هو اللي بيمسحها، ومش هنستخدمه.)`,
+            R`السؤال التاني: [[fetch]] بيجيب الجديد من غير ما يغيّر ملف، و [[HEAD..origin/main]] = الـ commits اللي في [[origin/main]] ومش عندك.`,
+            R`الملفات اللي هتتغيّر من النازل، وعدد السطور في كل واحد.`,
+            R`السؤال التالت: [[<(...)]] بيدي ناتج أمر كأنه ملف، و [[comm -12]] بيطلّع اللي في اللستتين: ملف اتعدّل هنا **و** نازل له تعديل. ده الملف اللي لازم تفهم الفرق فيه قبل ما تمسح.`,
+            R`السؤال الرابع: الرام والديسك قبل build تقيل.`,
+            R`النسخة: كل تعديلات الملفات المتتبّعة في ملف patch برّه الريبو، بتاريخ النهارده، وتقراه.`,
+            R`الـ reset: الفرع والـ index والملفات المتتبّعة = [[origin/main]] بالظبط.`,
+            R`التأكيد: مفيش [[ M]]، و آخر commit = اللي على [[origin/main]].`,
+          ],
+          try: R`في فولدر تجربة: ريبو bare، و [[laptop]] و [[server]]. على [[server]] عدّل [[prices.js]] واعمل [[logs/app.log]] و [[.env]] (متجاهلين) و [[notes.txt]] (جديد). على [[laptop]] غيّر [[prices.js]] كمان وزوّد ملف، و push. على [[server]]: جرّب [[git pull --ff-only]]، وبعدين الأسئلة الأربعة، والـ patch، والـ reset، وشوف مين فضل. وبعدين جرّب ترجّع التعديل بـ [[git reflog]] (مش هتعرف) وبالـ patch.`,
+          teach: R`## العَرَض
+
+~~~text git pull --ff-only   (على السيرفر)
+error: Your local changes to the following files would be overwritten by merge:
+	prices.js
+Please commit your changes or stash them before you merge.
+Aborting
+Updating 21a58f7..13a9936
+~~~
+
+[[git]] رفض يكتب فوق تعديل في [[prices.js]] اتعمل على السيرفر نفسه. ده **حماية**، مش مشكلة. السؤال: التعديل ده إيه، وعايزه ولا لأ؟
+
+---
+
+## المعمل
+
+ريبو bare ([[origin.git]] مكان GitHub)، و [[laptop]]، و [[server]]. على [[server]]:
+
+| الملف | الحالة | اتعمل إزاي |
+|---|---|---|
+| [[prices.js]] | متتبّع، اتعدّل هنا ([[100]] ← [[90]]) | حد عمل hotfix على السيرفر |
+| [[notes.txt]] | جديد، git ميعرفوش | ملاحظة حد سابها |
+| [[.env]] | متجاهل ([[.gitignore]]) | أسرار السيرفر |
+| [[logs/app.log]] | متجاهل | لوج التطبيق |
+
+وعلى [[laptop]] اتعمل commitين: [[prices.js]] ([[100]] ← [[120]]) و [[tax.js]] جديد، وتعديل في [[config.env.example]].
+
+---
+
+## ١. إيه اللي هيضيع؟
+
+~~~bash
+git status --short
+git status --short --ignored | grep '^!!'
+~~~
+
+~~~text الناتج
+ M prices.js
+?? notes.txt
+!! .env
+!! logs/
+~~~
+
+| الرمز | معناه | بعد [[reset --hard]] |
+|---|---|---|
+| [[ M]] | ملف متتبّع اتعدّل ومتعملوش commit | **بيرجع زي الريبو: التعديل بيضيع** |
+| [[??]] | ملف جديد git ميعرفوش | زي ما هو |
+| [[!!]] | متجاهل في [[.gitignore]] | زي ما هو |
+
+ده الفرق اللي ناس كتير مش عارفاه: [[reset --hard]] بيلمس **الملفات اللي git متابعها بس**. اللوجات والـ [[.env]] والملفات الجديدة بتفضل. (اللي بيمسحهم [[git clean]]، ودرسه في تاب git.)
+
+---
+
+## ٢. إيه اللي نازل؟
+
+~~~bash
+git fetch -q && git log --oneline HEAD..origin/main
+git diff --stat HEAD origin/main
+~~~
+
+~~~text الناتج
+13a9936 config example
+52de954 new price and tax
+ config.env.example | 1 +
+ prices.js          | 2 +-
+ tax.js             | 1 +
+ 3 files changed, 3 insertions(+), 1 deletion(-)
+~~~
+
+- [[HEAD..origin/main]]: «اللي في [[origin/main]] ومش في [[HEAD]]». يعني اللي هينزل.
+- [[git diff --stat HEAD origin/main]]: الفرق بين الـ commit اللي السيرفر عليه والجديد، ملف ملف. (مش بيقارن بالملفات على الديسك، بيقارن commits.)
+
+---
+
+## ٣. التعديل اللي هنا بيتقاطع مع النازل؟
+
+~~~bash
+comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort)
+~~~
+
+~~~text الناتج
+prices.js
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[git diff --name-only]] | الملفات اللي اتعدّلت على الديسك هنا |
+| [[git diff --name-only HEAD origin/main]] | الملفات اللي النازل هيغيّرها |
+| [[<(...)]] | process substitution: ناتج الأمر كأنه ملف (bash، مش [[sh]]) |
+| [[comm -12]] | اللي في الاتنين (درس [[comm]] في تاب vps) |
+
+[[prices.js]] اتعدّل هنا ([[90]]) **ونازل له تعديل** ([[120]]). يعني لازم حد يقرر: السعر الصح كام؟ متمسحش قبل ما تسأل.
+
+---
+
+## ٤. فيه مكان للـ build؟
+
+~~~bash
+free -h
+df -h /
+~~~
+
+~~~text الناتج (container ubuntu:24.04 على جهاز المعمل)
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.1Gi        13Gi       4.3Mi       852Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+overlay        1007G  7.8G  948G   1% /
+~~~
+
+- [[available]] (مش [[free]]) هو اللي يقدر يتاخد فعلًا: بيحسب الكاش اللي ينفع يتساب.
+- [[Use%]] الديسك: لو فوق ٩٠٪ build تقيل ([[npm ci]] و [[next build]] و [[docker build]]) ممكن يقع في النص، أو يملا الديسك فقاعدة البيانات توقف.
+- على سيرفر صغير مشترك (رام ١ أو ٢ جيجا): build بيقع بـ [[Killed]] من الـ OOM killer. ابني على جهازك أو في CI وانقل الناتج.
+
+---
+
+## ٥. خد نسخة من اللي هيضيع
+
+~~~bash
+git diff > ../server-hotfix-$(date +%F).patch
+cat ../server-hotfix-$(date +%F).patch
+~~~
+
+~~~text الناتج
+diff --git a/prices.js b/prices.js
+index bd3279f..abb8a60 100644
+--- a/prices.js
++++ b/prices.js
+@@ -1,2 +1,2 @@
+-const PRICE = 100;
++const PRICE = 90;
+ module.exports = { PRICE };
+~~~
+
+- الملف **برّه** الريبو ([[../]])، عشان الـ reset ولا [[git clean]] ميلمسوهوش.
+- [[$(date +%F)]] = [[2026-12-22]]، فلو عملتها كذا يوم مبيكتبش فوق.
+- ابعت الملف ده لصاحب الشغل: «ده كان متعدّل على السيرفر، عايزه؟».
+
+ليه مش [[git stash]]؟ ينفع، بس الـ stash بيفضل جوه [[.git]] على السيرفر، ومحدش هيفتكره بعد شهر، ولو الريبو اتعمل clone من جديد بيضيع. الـ patch ملف تقدر تبعته وتقراه.
+
+---
+
+## ٦. الـ reset، وإيه اللي فضل
+
+~~~bash
+git reset --hard origin/main
+git status --short
+git status --short --ignored | grep '^!!'
+head -1 prices.js
+ls notes.txt logs/app.log .env
+~~~
+
+~~~text الناتج
+HEAD is now at 13a9936 config example
+?? notes.txt
+!! .env
+!! logs/
+const PRICE = 120;
+.env
+logs/app.log
+notes.txt
+~~~
+
+[[prices.js]] بقى [[120]] (الريبو)، والتلاتة التانيين زي ما هما بالظبط زي ما الجدول في ١ قال.
+
+---
+
+## ٧. ليه النسخة ضرورية: reflog مبيرجّعش ده
+
+~~~text git reflog -3
+13a9936 HEAD@{0}: reset: moving to origin/main
+21a58f7 HEAD@{1}: clone: from .../origin.git
+~~~
+
+[[reflog]] بيسجّل حركة [[HEAD]] بين **commits**. التعديل على [[prices.js]] عمره ما بقى commit، فمش موجود في أي حتة جوه [[.git]]. الـ patch هو النسخة الوحيدة. ولو عايز ترجّعه فوق الجديد:
+
+~~~text git apply --check ../server-hotfix-2026-12-22.patch
+error: patch failed: prices.js:1
+error: prices.js: patch does not apply
+~~~
+
+طبيعي: الـ patch متعمل على [[100]] والملف دلوقتي [[120]]. ده اللي السؤال التالت كان بيحذّر منه، والحل قرار بشري (السعر الصح كام)، وبعدين تعديل في الريبو و push.
+
+---
+
+## ٨. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[git reset --hard]] على طول | التعديل بيضيع من غير ما حد يعرف كان إيه |
+| [[git stash]] وبعدين [[pull]] و [[stash pop]] | [[pop]] هيعمل conflict في [[prices.js]] على السيرفر الحي، والموقع ممكن يشتغل بملف فيه علامات [[<<<<<<<]] |
+| [[git checkout -- .]] | نفس [[reset --hard]] للملفات، من غير ما يحرّك الفرع |
+| [[git clean -fdx]] «عشان يبقى نضيف» | بيمسح [[.env]] و [[logs/]] و [[notes.txt]]، يعني أسرار السيرفر |
+| commit على السيرفر و push | ممكن لو التعديل مطلوب، بس بهوية السيرفر ومن غير مراجعة. الـ patch بيعدّي على صاحب الشغل الأول |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| هيضيع إيه؟ | [[git status --short]]: [[ M]] بس |
+| هيفضل إيه؟ | [[??]] و [[!!]] ([[--ignored]]) |
+| نازل إيه؟ | [[git fetch]] ثم [[git log --oneline HEAD..origin/main]] و [[git diff --stat HEAD origin/main]] |
+| فيه تقاطع؟ | [[comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort)]] |
+| فيه مكان؟ | [[free -h]] ([[available]]) و [[df -h /]] |
+| النسخة | [[git diff > ../server-hotfix-$(date +%F).patch]] |
+| بعدها | [[git reset --hard origin/main]] و [[git status --short]] |`,
+          deep: {
+            why: R`[[reset --hard]] من أكتر الأوامر اللي بتتقال «جرّب ده» في أي منتدى، وهو فعلًا بيحل رفض [[pull]]. بس على سيرفر، التعديل اللي بيتمسح ممكن يكون hotfix حد عمله الساعة ٢ بالليل وصلّح بيه مشكلة حقيقية، ومسحه بيرجّع المشكلة. الأربع أسئلة بياخدوا دقيقة، وبيحوّلوا «امسح وخلاص» لقرار.`,
+            how: R`[[git reset --hard <commit>]] بيحرّك الفرع للـ commit ده، ويكتب الـ index منه، ويكتب كل ملف **متتبّع** في الـ working tree منه. الملفات اللي مش في الـ index (جديدة أو متجاهلة) مالهاش نسخة في الـ commit فمبيلمسهاش. و [[reflog]] بيسجّل كل مكان [[HEAD]] كان بيشاور عليه، وده commits بس؛ التعديل اللي متعملوش [[add]] مالوش object في [[.git]] أصلًا (واللي اتعمله [[add]] ومتعملوش commit ليه blob ممكن يتلاقى بـ [[git fsck --lost-found]]، بس من غير اسم ملف).`,
+            when: R`أي مرة [[git pull]] يرفض على سيرفر، أو سكربت نشر فيه [[git reset --hard]]، أو قبل ما تشغّل سكربت حد تاني على سيرفر. والسكربت نفسه يعمل الأسئلة دي: يرفض لو [[git status --short]] فيه [[ M]]، أو يعمل الـ patch لوحده قبل الـ reset.`,
+            mistakes: R`تفتكر إن [[reset --hard]] بيمسح [[.env]] و اللوجات (مش بيمسحهم)، فتعمل [[git clean -fdx]] «عشان تبقى متأكد» فتمسح الأسرار. وتفتكر إن [[reflog]] هيرجّع التعديل. وتحط الـ patch جوه الريبو. وتعمل [[stash pop]] على السيرفر الحي فيبقى فيه conflict markers في الكود الشغّال. وتنسى [[git fetch]] قبل [[HEAD..origin/main]] فتشوف لستة قديمة. وتعمل build على سيرفر رامه مش كفاية.`
+          },
+          sol: R`في المعمل (Git Bash، و [[core.autocrlf=false]]): [[git pull --ff-only]] رفض بـ [[Your local changes ... prices.js]]. [[git status --short]]: [[ M prices.js]] و [[?? notes.txt]]، و [[--ignored]]: [[!! .env]] و [[!! logs/]]. النازل: [[13a9936 config example]] و [[52de954 new price and tax]]، و [[--stat]] ٣ ملفات. [[comm -12]] طلّع [[prices.js]]. الـ patch ٨ سطور ([[-100]] و [[+90]]). بعد [[reset --hard]]: [[HEAD is now at 13a9936]]، و [[prices.js]] = [[120]]، و [[notes.txt]] و [[.env]] و [[logs/app.log]] موجودين. [[reflog]] فيه الـ reset والـ clone بس، و [[git apply --check]] للـ patch: [[patch does not apply]]. [[free -h]] و [[df -h /]] في [[ubuntu:24.04]].`,
+          ref: [
+            { t: "git docs: git-reset (--hard)", url: "https://git-scm.com/docs/git-reset" },
+            { t: "git docs: git-status (short format)", url: "https://git-scm.com/docs/git-status#_short_format" },
+            { t: "git docs: gitrevisions (A..B)", url: "https://git-scm.com/docs/gitrevisions#_dotted_range_notations" },
+            { t: "procps: free(1)", url: "https://man7.org/linux/man-pages/man1/free.1.html" },
+          ],
+          pre: ["vps/المصدر الحقيقي على السيرفر", { to: "git/git reset", why: R`لو لسه مش عارف الفرق بين [[--soft]] و [[--mixed]] و [[--hard]]` }],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تشغّل: سيرفر فيه [[ M app.js]] و [[?? cache.tmp]] و [[!! .env]] و [[!! uploads/]]. بعد [[git reset --hard origin/main]] مين هيتغيّر ومين لأ؟ وبعد [[git clean -fd]]؟ وبعد [[git clean -fdx]]؟ وبعدين اعمل الحالة وجرّب الـ [[-n]] (dry run) بتاع [[clean]].`, done: R`التوقع: reset بيلمس [[app.js]] بس، و [[clean -fd]] بيمسح [[cache.tmp]]، و [[-fdx]] بيمسح الكل، و [[git clean -n]] و [[-nx]] أكدوا ده من غير ما يمسحوا.`, sol: R`~~~bash
+git init -q demo && cd demo && printf '.env\nuploads/\n' > .gitignore && echo 1 > app.js && git add -A && git -c user.name=d -c user.email=d@x.test commit -qm init
+echo 2 > app.js && echo t > cache.tmp && echo S=1 > .env && mkdir uploads && echo img > uploads/a.jpg
+git reset -q --hard && git status --short --ignored
+git clean -nd
+git clean -ndx
+~~~
+
+~~~text الناتج
+?? cache.tmp
+!! .env
+!! uploads/
+Would remove cache.tmp
+Would remove .env
+Would remove cache.tmp
+Would remove uploads/
+~~~
+
+- بعد [[reset --hard]]: [[app.js]] رجع ([[ M]] اختفى)، والتلاتة التانيين زي ما هما.
+- [[git clean -nd]]: [[-n]] = قول بس متمسحش، و [[-d]] = والفولدرات كمان. بيمسح [[??]] بس: [[cache.tmp]].
+- [[-x]]: والمتجاهلين كمان. هنا [[.env]] و [[uploads/]] (صور الزوار!) هيروحوا.
+
+الغلطة الشائعة: تكتب [[git clean -fdx]] على سيرفر «عشان يبقى زي الريبو بالظبط» فتمسح الأسرار والملفات المرفوعة. دايمًا [[-n]] الأول.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: على السيرفر [[HEAD]] = [[A]]، و [[origin/main]] = [[A-B-C]]. إيه اللي هيطلع من [[git log --oneline HEAD..origin/main]]؟ ومن [[git log --oneline origin/main..HEAD]]؟ ولو السيرفر عنده commit محلي [[X]] فوق [[A]]؟ ابني الحالة وشغّل.`, done: R`توقعت [[C]] و [[B]] للأول وفاضي للتاني، ومع [[X]] التاني بيطلّع [[X]]، وعرفت إن [[reset --hard]] كان هيضيّع [[X]] كمان (بس [[reflog]] يرجّعه).`, sol: R`~~~bash
+git init -q --bare -b main o.git && git clone -q o.git a 2>/dev/null && cd a
+for m in A B C; do echo $m > f; git add f; git -c user.name=d -c user.email=d@x.test commit -qm $m; done
+git push -q origin main && git reset -q --hard HEAD~2
+echo "-- HEAD..origin/main:"; git log --format=%s HEAD..origin/main
+echo "-- origin/main..HEAD:"; git log --format=%s origin/main..HEAD
+echo X > g && git add g && git -c user.name=d -c user.email=d@x.test commit -qm X
+echo "-- with X, origin/main..HEAD:"; git log --format=%s origin/main..HEAD
+git reset -q --hard origin/main && git log --format=%s -1 && git reflog -2 --format='%gs'
+~~~
+
+~~~text الناتج
+-- HEAD..origin/main:
+C
+B
+-- origin/main..HEAD:
+-- with X, origin/main..HEAD:
+X
+C
+reset: moving to origin/main
+commit: X
+~~~
+
+- [[A..B]] = «في B ومش في A». فـ [[HEAD..origin/main]] = النازل، و [[origin/main..HEAD]] = اللي عندك بس (commits محلية).
+- لما فيه [[X]]: [[reset --hard origin/main]] بيشيله من الفرع. **بس** ده commit، فـ [[reflog]] شايله ([[commit: X]])، وترجّعه بـ [[git branch rescue HEAD@{1}]].
+- فاسأل السؤالين على السيرفر: [[HEAD..origin/main]] (نازل إيه) و [[origin/main..HEAD]] (فيه commits محلية هتتشال؟).` },
+            { lvl: 'تطبيق', t: R`ابني [[safe-reset.sh]]: بيعمل [[fetch]]، ويطبع اللي هيضيع واللي نازل والتقاطع، ولو فيه [[ M]] بيعمل [[../server-hotfix-<date>-<time>.patch]] ويطبع مكانه، ولو فيه commits محلية بيرفض إلا بـ [[--force]]، وبعدين [[reset --hard]] ويطبع [[git log -1]].`, done: R`على المعمل بيطبع [[will lose: prices.js]] و [[overlap: prices.js]] و [[saved: ../server-hotfix-...patch]] و [[now at 13a9936]]، وتشغيله تاني بيقول [[nothing to lose]]، وبعد commit محلي بيرفض بكود 1.`, sol: R`~~~bash safe-reset.sh
+#!/usr/bin/env bash
+# safe-reset.sh [--force]: reset --hard لـ origin/main بعد ما ياخد نسخة من اللي هيضيع
+set -euo pipefail
+git fetch -q origin
+local_commits=$(git rev-list --count origin/main..HEAD)
+if [ "$local_commits" -gt 0 ] && [ "$__{1:-}" != "--force" ]; then
+  echo "refusing: $local_commits local commit(s) not on origin/main:"; git log --oneline origin/main..HEAD; exit 1
+fi
+lose=$(git diff --name-only HEAD)
+echo "incoming: $(git rev-list --count HEAD..origin/main) commit(s)"
+if [ -z "$lose" ]; then
+  echo "nothing to lose"
+else
+  echo "will lose: $(echo $lose)"
+  overlap=$(comm -12 <(echo "$lose" | sort) <(git diff --name-only HEAD origin/main | sort))
+  [ -n "$overlap" ] && echo "overlap: $(echo $overlap)"
+  p=../server-hotfix-$(date +%F-%H%M%S).patch
+  git diff HEAD > "$p"; echo "saved: $p"
+fi
+git reset -q --hard origin/main
+echo "now at $(git log --oneline -1)"
+~~~
+
+~~~text bash safe-reset.sh (مرتين، وبعدين بعد commit محلي)
+incoming: 2 commit(s)
+will lose: prices.js
+overlap: prices.js
+saved: ../server-hotfix-2026-12-22-213401.patch
+now at 13a9936 config example
+incoming: 0 commit(s)
+nothing to lose
+now at 13a9936 config example
+refusing: 1 local commit(s) not on origin/main:
+a1d11e3 local X
+~~~
+
+- [[git rev-list --count A..B]]: عدد الـ commits بدل اللستة.
+- [[git diff --name-only HEAD]] (بـ [[HEAD]]): المتعدّل سواء اتعمله [[add]] أو لأ. من غير [[HEAD]] كان هيفوّت اللي اتعمله [[add]].
+- [[$(echo $lose)]] من غير تنصيص: بيحط الأسامي في سطر واحد بمسافات.
+- [[%H%M%S]] في اسم الـ patch: تشغيلتين في نفس اليوم مبيكتبوش فوق بعض.` },
+            { lvl: 'تحدي', t: R`اشرحها: زميل كتب في جروب الشغل «اعمل [[git reset --hard && git clean -fdx]] على السيرفر وخلاص». اكتب رد في ٤ سطور: إيه اللي هيحصل للـ [[.env]] والصور المرفوعة والـ hotfix، وإيه الأمرين اللي تعملهم قبلها.`, done: R`الرد فيه إن [[clean -fdx]] بيمسح [[.env]] و [[uploads/]]، وإن الـ hotfix بيضيع ومش في [[reflog]]، وإن البديل [[git status --short]] و [[git diff > patch]] ثم [[reset --hard]] من غير [[clean]].`, sol: R`**رد نموذجي:**
+
+1. [[reset --hard]] لوحده هيرجّع الملفات اللي git متابعها، فأي hotfix على السيرفر هيضيع، ومش هيبقى في [[reflog]] لأنه عمره ما بقى commit.
+2. [[clean -fdx]] بعده أخطر: [[-x]] بيمسح كمان الملفات المتجاهلة، يعني [[.env]] (كلمات السر) و [[uploads/]] (صور الناس)، ودول مش في git أصلًا عشان نرجّعهم.
+3. قبلها: [[git status --short]] (لو فيه [[ M]] يبقى فيه تعديل هيضيع) و [[git diff > ../server-hotfix-$(date +%F).patch]] عشان نحتفظ بيه.
+4. وبعدها [[git reset --hard origin/main]] لوحده، من غير [[clean]]. ولو محتاجين نمسح ملفات زيادة: [[git clean -nd]] الأول ونشوف اللستة.
+
+ليه كده: كل سطر بيربط الأمر بحاجة ملموسة هتضيع، والبديل جاهز ينسخه، ومفيش «انت غلطان».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=d GIT_AUTHOR_EMAIL=d@x.test GIT_COMMITTER_NAME=d GIT_COMMITTER_EMAIL=d@x.test GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
+git init -q --bare -b main origin.git && git clone -q origin.git laptop 2>/dev/null && cd laptop
+printf 'const PRICE = 100;\n' > prices.js && printf '.env\nlogs/\n' > .gitignore && git add -A && git commit -qm first && git push -q origin main && cd ..
+git clone -q origin.git server && cd server && sed -i.bak 's/100/90/' prices.js && rm prices.js.bak && mkdir logs && echo ok > logs/app.log && echo S=1 > .env && echo t > notes.txt && cd ..
+cd laptop && printf 'const PRICE = 120;\n' > prices.js && git commit -qam price && git push -q origin main && cd ../server
+git fetch -q
+git status --short
+echo "overlap: $(comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort))"
+git diff > ../hotfix.patch && echo "patch lines: $(wc -l < ../hotfix.patch | tr -d ' ')"
+git reset -q --hard origin/main
+cat prices.js; ls .env logs/app.log notes.txt`, expect: [R` M prices.js`, R`?? notes.txt`, R`overlap: prices.js`, R`patch lines: 7`, R`const PRICE = 120;`, R`logs/app.log`] },
+          ],
         }
     ],
   }

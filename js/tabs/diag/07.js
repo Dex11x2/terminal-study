@@ -2114,6 +2114,510 @@ for (const env of ["production1", "production"]) {
 }`, expect: [R`production1  /health=200 /ready=503 /login=500`, R`production   /health=200 /ready=200 /login=200`] },
           ],
         },
+        {
+          cmd: "نشرت والقديم لسه شغّال",
+          title: "الصفحة الرئيسية 200 ولوحة التحكم شغالة، بس النسخة الجديدة مش هي اللي شغالة: الـ build وقع والكونتينر القديم فضل",
+          learn: R`تثبت النسخة اللي شغالة بسؤال عن حاجة **مش موجودة غير في الجديدة** بدل صفحة قديمة، وتفرّق بين «الكود على الديسك» و «اللي شغّال» ([[git log -1]] و [[docker inspect .Created]])، وتلاقي الـ build وقع فين، وتفهم ليه [[docker compose up -d --build]] بيسيب القديم شغّال وليه [[| tail]] بيخبّي الفشل، وتخلي سكربت النشر يقارن [[/version]] بالـ commit. ولو فولدر النشر مش ريبو أصلًا: تعرف النسخة من الـ container ومن بصمة الملف.`,
+          out: R`[[curl]] على الـ routes الجديدة بيرجّع [[307]] و [[400 {"error":"missing_assignment"}]] بدل [[404]]، و [[/version]] = [[git rev-parse --short origin/main]]، و [[deploy.sh]] بيقول [[DEPLOY FAILED: live=... expected=...]] لما الـ build يقع.`,
+          desc: R`نشرت تعديل فيه صفحة جديدة ([[/dashboard]]) و endpoint جديد ([[POST /api/assignments]]). السكربت خلص، والصفحة الرئيسية فتحت [[200]]، ولوحة التحكم القديمة شغالة، فقلت «تمام». بعد ساعة حد بيقول الصفحة الجديدة مش موجودة.
+الطريقة:
+1. **متبصّش على صفحة موجودة من زمان**، دي هترجع 200 في القديم والجديد. اسأل عن حاجة **مش موجودة غير في الجديدة**: [[curl -s -o /dev/null -w "%{http_code}" .../dashboard]] (المتوقع 307 للدخول) و [[POST]] فاضي للـ endpoint (المتوقع 400 برسالته). جالك [[404]]؟ القديم هو اللي شغّال.
+2. [[git log --oneline -1]] على السيرفر: السحب حصل؟ (أيوه، الكود على الديسك جديد.)
+3. [[docker ps]] و [[docker inspect -f '{{.Created}}']]: الـ container اتعمل **قبل** الـ commit.
+4. [[./deploy.sh 2>&1 | tail -40]]: الـ build وقع ([[SyntaxError]])، و [[docker compose up -d --build]] لما الـ build يفشل **مبيلمسش** الـ container القديم، فالموقع مبيقعش ومحدش بياخد باله.
+5. التصليح، ونفس الـ curl بيرجّع 307 و 400. والوقاية: route [[/version]] بيرجّع الـ commit، والسكربت بيقارنه.`,
+          example: R`for u in / /dashboard /version; do printf "%-12s %s\n" "$u" "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8090$u)"; done
+curl -s -X POST -d '{}' -H "Content-Type: application/json" -w " %{http_code}\n" http://127.0.0.1:8090/api/assignments
+git log -1 --format='%h %cI %s'
+docker ps --filter name=lab-shop --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Created}}' lab-shop-web-1
+sh deploy.sh 2>&1 | tail -40
+sh deploy.sh 2>&1 | tail -3; echo "exit=$?"
+curl -s http://127.0.0.1:8090/version; git rev-parse --short origin/main`,
+          lines: [
+            R`كود الحالة بس لكل route: [[-o /dev/null]] ارمي الصفحة، و [[-w "%{http_code}"]] اطبع الكود. [[/]] موجودة في القديم والجديد فمش دليل. [[/dashboard]] و [[/version]] في الجديد بس.`,
+            R`أقوى سؤال: الـ endpoint الجديد بطلب ناقص. الجديد بيرد [[400]] برسالة هو اللي كاتبها ([[missing_assignment]])، والقديم مايعرفهوش فبيرد [[404]]. [[-w " %{http_code}\n"]] بيطبع الكود بعد الرد.`,
+            R`على السيرفر: آخر commit على الديسك ووقته. [[%h]] الهاش القصير، و [[%cI]] وقت الـ commit بصيغة ISO، و [[%s]] الرسالة.`,
+            R`الـ container شغّال من إمتى. [[--filter name=]] بالاسم، و [[--format]] الحقول اللي عايزها بس.`,
+            R`وقت إنشاء الـ container بالظبط (UTC، آخره [[Z]]). لو أقدم من الـ commit، الـ container ده متعملش من الكود ده.`,
+            R`شغّل النشر تاني وشوف آخر ٤٠ سطر: هنا بيبان الـ build وقع فين.`,
+            R`الفخ: [[| tail]] بيخلي كود الخروج بتاع [[tail]] (صفر)، مش بتاع السكربت. فالنشر الفاشل بيبان «ناجح».`,
+            R`الدليل النهائي: الـ commit اللي الموقع نفسه بيقول عليه = آخر commit على [[origin/main]].`,
+          ],
+          try: R`ابني المعمل: ريبو bare، و [[laptop]] و [[server]] (clone)، وتطبيق Node صغير من غير مكتبات في [[compose.yml]] على [[127.0.0.1:8090]]، و [[Dockerfile]] فيه [[RUN node --check server.js]]، و [[deploy.sh]] = [[git reset --hard origin/main]] و [[docker compose up -d --build]]. انشر نسخة أولى، وبعدين commit فيه route جديد وقوس ناقص، وانشر: اثبت إن القديم شغّال بالأسئلة الأربعة بالترتيب، وصلّح، وضيف [[/version]] والمقارنة.`,
+          teach: R`## العَرَض
+
+- النشر خلص، و [[https://shop.example.test/]] بيفتح [[200]]، ولوحة التحكم القديمة شغالة.
+- بس [[/dashboard]] (الجديدة) مش موجودة.
+
+السؤال الوحيد المهم: **أنهي نسخة شغالة فعلًا؟**
+
+---
+
+## المعمل
+
+| المكان | فيه |
+|---|---|
+| [[origin.git]] | ريبو bare (مكان GitHub) |
+| [[laptop/]] | جهازك |
+| [[server/]] | clone على «السيرفر»، و [[deploy.sh]] بيشتغل منه |
+| [[lab-shop-web-1]] | container من [[node:22-alpine]] على [[127.0.0.1:8090]] |
+
+~~~text Dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY server.js .
+RUN node --check server.js
+ARG APP_COMMIT=unknown
+ENV APP_COMMIT=$APP_COMMIT
+CMD ["node", "server.js"]
+~~~
+
+~~~bash deploy.sh (النسخة الأولى)
+#!/bin/sh
+# deploy.sh update: اسحب آخر نسخة وابني وشغّل
+set -e
+cd "$(dirname "$0")"
+git fetch -q origin
+git reset -q --hard origin/main
+docker compose -p lab-shop up -d --build
+~~~
+
+[[RUN node --check server.js]] بيفحص الـ syntax وقت الـ build: لو فيه غلطة الـ build يقع، زي ما [[npm run build]] أو [[tsc]] بيقعوا في مشروع حقيقي. الـ commit الجديد ([[86fca0d]]) زوّد [[/dashboard]] و [[POST /api/assignments]] و [[/version]]، وفي آخر سطر قوس ناقص.
+
+---
+
+## ١. اسأل عن حاجة جديدة بس
+
+~~~bash
+for u in / /dashboard /version; do printf "%-12s %s\n" "$u" "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8090$u)"; done
+curl -s -X POST -d '{}' -H "Content-Type: application/json" -w " %{http_code}\n" http://127.0.0.1:8090/api/assignments
+~~~
+
+~~~text الناتج
+/            200
+/dashboard   404
+/version     404
+not found
+ 404
+~~~
+
+| السؤال | لو الجديد شغّال | لو القديم شغّال | اللي طلع |
+|---|---|---|---|
+| [[/]] | 200 | 200 | 200: **مش دليل** |
+| [[/dashboard]] | 307 (يحوّلك للدخول) | 404 | 404 |
+| [[POST /api/assignments]] فاضي | 400 [[missing_assignment]] | 404 | 404 |
+
+الصفحة الرئيسية بتقول «كله تمام» في الحالتين، عشان كده بتخدعك. الـ endpoint الجديد بطلب **ناقص** أحسن سؤال: مبيعملش أي حاجة (مفيش داتا بتتكتب)، والجديد بيرد برسالة هو بس اللي يعرفها.
+
+---
+
+## ٢. السحب حصل؟
+
+~~~bash
+git log -1 --format='%h %cI %s'
+~~~
+
+~~~text الناتج
+86fca0d 2026-12-22T21:22:02+02:00 dashboard, assignments API, /version
+~~~
+
+الكود على الديسك هو الجديد. يعني المشكلة مش «نسيت أعمل push» ولا «السحب فشل». المشكلة بين الديسك والـ container.
+
+---
+
+## ٣. الـ container اتعمل إمتى؟
+
+~~~bash
+docker ps --filter name=lab-shop --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Created}}' lab-shop-web-1
+~~~
+
+~~~text الناتج
+lab-shop-web-1: Up About a minute
+2026-12-22T19:21:16.891261697Z
+~~~
+
+[[19:21:16Z]] = [[21:21:16]] بتوقيت [[+02:00]]، والـ commit [[21:22:02+02:00]]. **الـ container أقدم من الـ commit بدقيقة**: مستحيل يكون فيه الكود ده. (انتبه للمنطقة الزمنية: [[Z]] = UTC، و [[git]] بيطبع بتوقيتك.)
+
+---
+
+## ٤. الـ build وقع فين؟
+
+~~~bash
+sh deploy.sh 2>&1 | tail -40
+~~~
+
+~~~text الناتج (مختصر)
+#9 [4/4] RUN node --check server.js
+#9 0.259 /app/server.js:19
+#9 0.259 }).listen(3000, () => console.log('listening on 3000, commit', VERSION);
+#9 0.259                                                                       ^
+#9 0.259 SyntaxError: missing ) after argument list
+#9 ERROR: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+~~~
+
+[[docker compose up -d --build]] بيعمل حاجتين بالترتيب: **build** للـ image، وبعدين **يبدّل** الـ container لو الـ image اتغيّرت. لو الـ build وقع، الخطوة التانية متحصلش خالص، والـ container القديم يفضل شغّال بالـ image القديمة. ده كويس (الموقع مقعش)، وخطير (محدش خد باله).
+
+---
+
+## ٥. ليه محدش خد باله؟
+
+السكربت فيه [[set -e]]، ولما يتشغّل لوحده بيخرج بـ [[1]]. بس أغلب الناس بتشغّله وتشوف آخر كام سطر:
+
+~~~bash
+sh deploy.sh 2>&1 | tail -3; echo "exit=$?"
+~~~
+
+~~~text الناتج
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+
+exit=0
+~~~
+
+[[$?]] بعد pipe = كود **آخر** أمر فيه ([[tail]])، و [[tail]] نجح. نفس الحكاية في CI أو cron لو الناتج داخل [[| tee]] أو [[| tail]].
+
+| الشيل | [[false | tail -1; echo $?]] | مع [[set -o pipefail]] |
+|---|---|---|
+| bash | [[0]] | [[1]] |
+| sh في alpine (busybox) | | [[1]] |
+| sh في أوبونتو (dash) | | [[sh: 1: set: Illegal option -o pipefail]] |
+
+يعني [[pipefail]] محتاج [[#!/usr/bin/env bash]]، مش [[sh]] على أوبونتو. بس الحل الأقوى مش في كود الخروج: **اسأل الموقع نفسه** (الخطوة ٧).
+
+---
+
+## ٦. التصليح والدليل
+
+~~~bash
+node --check server.js
+~~~
+
+~~~text الناتج (على جهازك قبل التصليح)
+server.js:19
+}).listen(3000, () => console.log('listening on 3000, commit', VERSION);
+                                                                      ^
+SyntaxError: missing ) after argument list
+~~~
+
+ده كان المفروض يتعمل **قبل** الـ push (أو في CI). بعد التصليح والنشر، نفس الأسئلة:
+
+~~~text الناتج
+/            200
+/dashboard   307
+/version     200
+{"error":"missing_assignment"}
+400
+~~~
+
+[[307]] (تحويل للدخول) و [[400]] بالرسالة الجديدة: ده الدليل إن الجديد هو اللي شغّال، مش «الصفحة فتحت».
+
+---
+
+## ٧. الوقاية: الموقع يقول هو مين
+
+١. الـ build ياخد الـ commit ويحطه في الـ image ([[ARG]] و [[ENV]] في الـ Dockerfile فوق، و [[args]] في [[compose.yml]])، والتطبيق يرجّعه على [[/version]].
+
+٢. السكربت يقارن:
+
+~~~bash deploy.sh
+#!/bin/sh
+# deploy.sh: اسحب آخر نسخة، وابني، واتأكد إن النسخة الجديدة هي اللي شغالة
+set -e
+cd "$(dirname "$0")"
+git fetch -q origin
+git reset -q --hard origin/main
+APP_COMMIT=$(git rev-parse --short HEAD); export APP_COMMIT
+echo "building $APP_COMMIT"
+docker compose -p lab-shop up -d --build 2>&1 | tail -2
+sleep 2
+live=$(curl -fsS http://127.0.0.1:8090/version || echo none)
+if [ "$live" != "$APP_COMMIT" ]; then
+  echo "DEPLOY FAILED: live=$live expected=$APP_COMMIT"; exit 1
+fi
+echo "live: $live"
+~~~
+
+~~~yaml compose.yml
+services:
+  web:
+    build:
+      context: .
+      args:
+        APP_COMMIT: $__{APP_COMMIT:-unknown}
+      labels:
+        org.opencontainers.image.revision: $__{APP_COMMIT:-unknown}
+    ports: ["127.0.0.1:8090:3000"]
+    restart: unless-stopped
+~~~
+
+نشر سليم:
+
+~~~text sh deploy.sh
+building 234748e
+ Container lab-shop-web-1 Starting
+ Container lab-shop-web-1 Started
+live: 234748e
+~~~
+
+ونشر فيه غلطة تانية (قوس زيادة):
+
+~~~text sh deploy.sh; echo "exit=$?"
+building 0a43ef3
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+
+DEPLOY FAILED: live=234748e expected=0a43ef3
+exit=1
+~~~
+
+لاحظ إن [[docker compose ... | tail -2]] نفسه خبّى الفشل (عشان كده السكربت كمّل)، بس المقارنة مسكته. **المقارنة بتمسك أي سبب**: build وقع، أو port مش متربط، أو container بيقع ويقوم، أو nginx بيشاور على حاجة تانية.
+
+| الحتة | ليه |
+|---|---|
+| [[git rev-parse --short HEAD]] | الـ commit اللي اتسحب فعلًا، بعد [[reset]] |
+| [[export APP_COMMIT]] | [[docker compose]] بيقرا [[$__{APP_COMMIT}]] من البيئة |
+| [[curl -fsS]] | [[-f]] يفشل على 4xx و 5xx، و [[-sS]] ساكت إلا الأخطاء |
+| [[|| echo none]] | لو مفيش [[/version]] أصلًا (القديم)، القيمة [[none]] مش فاضية |
+| الـ label | [[docker inspect]] يقولك الـ commit حتى لو مفيش [[/version]] |
+
+---
+
+## ٨. ولو فولدر النشر مش ريبو أصلًا؟
+
+على سيرفر تاني النشر بيتعمل بنسخ الملفات، فـ:
+
+~~~text git log --oneline -1
+fatal: not a git repository (or any of the parent directories): .git
+~~~
+
+التطبيق شغّال من الفولدر ده، بس [[git]] مش هيقولك حاجة. اسأل الـ container:
+
+~~~bash
+docker ps --filter name=lab-shop --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Created}}' lab-shop-web-1
+docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' lab-shop-web-1
+~~~
+
+ولو مفيش label ولا [[/version]]: قارن **بصمة الملف اللي جوه الـ container** ببصمته في كل commit:
+
+~~~bash
+docker exec lab-shop-web-1 cat /app/server.js | md5sum
+docker exec lab-shop-web-1 cat /app/server.js | tr -d '\r' | md5sum
+for c in $(git log --format=%h -6); do printf '%s %s %s\n' "$c" "$(git show $c:server.js | md5sum | cut -c1-32)" "$(git log -1 --format=%s $c)"; done
+~~~
+
+~~~text الناتج
+2a989baf627cf310f2e7d7764907337c  -
+3631180ae0566e4688829fa6628e13b3  -
+ada2401 28051b161ecf68755f38022c9b37715b broken again
+a0dbb75 3631180ae0566e4688829fa6628e13b3 fix admin; label image with commit
+0a43ef3 1426939f74131b422899b98397a74670 admin text
+234748e 0133212054c96c04031347e5f989aea0 fix syntax; deploy.sh checks /version
+86fca0d 1055462f1a1ab7992de163147abc7181 dashboard, assignments API, /version
+66210a2 d76976c7c612fd6452afd87ad7086bf5 first version
+~~~
+
+البصمة الخام **مطابقتش ولا commit**! لأن الملف اتنسخ من ويندوز بـ CRLF ([[od -c]] بيوري [[\r \n]] في آخر كل سطر)، و [[git show]] بيطلّع LF. بعد [[tr -d '\r']] طابقت [[a0dbb75]]: ده اللي شغّال. **قارن الاتنين (CRLF و LF) قبل ما تقول «مش مطابق».**
+
+وجنبه فخ تاني: ريبو اتنسخ من جهاز تاني أو اتعمل بيوزر تاني، و [[git]] بيرفض يشتغل فيه:
+
+~~~text git log --oneline -1   (as root، والفولدر ملك deploy)
+fatal: detected dubious ownership in repository at '/home/deploy/app'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /home/deploy/app
+~~~
+
+الرسالة بتقترح تغيّر الإعداد **العام** لليوزر ده. لو محتاج أمر واحد بس للقراية:
+
+~~~bash
+git -c safe.directory=/home/deploy/app log --oneline -1
+git config --global --get-all safe.directory; echo "exit=$?"
+~~~
+
+~~~text الناتج
+8da296d v1
+exit=1
+~~~
+
+[[-c key=value]] إعداد للأمر ده بس، والإعداد العام فاضل فاضي ([[exit=1]] = مفيش قيمة). والأحسن إنك تشغّل [[git]] باليوزر صاحب الفولدر ([[sudo -u deploy git ...]]) بدل ما تستثني.
+
+---
+
+## ٩. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تفتح الصفحة الرئيسية وتقول «اشتغل» | 200 في القديم والجديد |
+| [[docker compose restart]] | بيعيد تشغيل نفس الـ image القديمة |
+| [[docker compose down && docker compose up -d --build]] | لو الـ build وقع بعد [[down]]، الموقع **يقع** بدل ما يفضل على القديم |
+| تقرا [[git log]] على السيرفر وتطمّن | بيقولك الديسك، مش اللي شغّال |
+| تغيّر [[safe.directory]] على مستوى السيستم عشان أمر واحد | بيسيب الاستثناء لكل الأوامر الجاية |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| الجديد شغّال؟ | [[curl]] على route **جديد** أو endpoint بطلب ناقص، مش [[/]] |
+| السحب حصل؟ | [[git log -1 --format='%h %cI %s']] |
+| الـ container من إمتى؟ | [[docker inspect -f '{{.Created}}']] (UTC) |
+| الـ build وقع فين؟ | [[./deploy.sh 2>&1 | tail -40]] |
+| ليه بان ناجح؟ | [[| tail]] بياخد كوده هو؛ [[pipefail]] في bash |
+| الوقاية | [[/version]] = [[git rev-parse --short HEAD]] في السكربت، و label على الـ image |
+| مفيش git؟ | [[docker inspect]]، و [[md5sum]] للملف بـ CRLF و LF |`,
+          deep: {
+            why: R`أغلب طرق النشر مصممة إن الموقع ميقعش لو حاجة فشلت: [[compose up --build]] بيسيب القديم، و Kubernetes بيسيب الـ pods القديمة، و pm2 reload بيسيب العملية القديمة. ده كويس للزوار، بس معناه إن **الفشل بقى صامت**: الموقع شغّال، بس بكود قديم. والطريقة الوحيدة اللي متتخدعش هي إنك تسأل الموقع نفسه عن حاجة الجديد بس يعرفها.`,
+            how: R`[[docker compose up --build]] بيبني الـ image الأول، وبعد ما تنجح بيقارن الـ config والـ image بتاعة الـ container الشغّال، ولو اختلفوا بيعمل recreate. فشل الـ build بيوقف قبل المقارنة. و [[$?]] في الشيل بعد pipeline = كود آخر أمر، إلا لو [[pipefail]] شغّال. و [[ARG]] في الـ Dockerfile قيمة وقت الـ build، و [[ENV APP_COMMIT=$APP_COMMIT]] بتخليها في بيئة التطبيق وهو شغّال. و [[git -c]] بيحط إعداد في الذاكرة للأمر ده بس.`,
+            when: R`بعد **كل** نشر، يدوي أو أوتوماتيك. ولما حد يقول «التعديل مش ظاهر» (قبل ما تفكر في كاش المتصفح أو CDN، اتأكد السيرفر نفسه شغّال بإيه). ولما تمسك سيرفر حد تاني ومتعرفش النشر بيتعمل إزاي.`,
+            mistakes: R`تختبر بالصفحة الرئيسية. وتشغّل النشر بـ [[| tail]] وتصدّق [[$?]]. وتبص على [[git log]] على السيرفر وتفتكره اللي شغّال. وتقارن وقت [[Created]] (UTC) بوقت [[git]] (توقيتك) من غير ما تحوّل. وتعمل [[down]] قبل [[up --build]]. وتقارن [[md5sum]] ملف CRLF بـ LF وتقول «مش من أي commit». وتنفّذ اقتراح [[git config --global --add safe.directory]] على السيرفر من غير ما تفكر.`
+          },
+          sol: R`المعمل (Git Bash و Docker Desktop و [[node:22-alpine]]): بعد نشر الـ commit اللي فيه القوس الناقص: [[/]] [[200]]، و [[/dashboard]] و [[/version]] و [[POST /api/assignments]] [[404]]. [[git log -1]] على السيرفر = [[86fca0d]]، والـ container [[Created 19:21:16Z]] قبل الـ commit ([[21:22:02+02:00]]). [[deploy.sh 2>&1 | tail -40]] طلّع [[SyntaxError: missing ) after argument list]]، و [[| tail -3; echo $?]] طلّع [[exit=0]]. بعد التصليح: [[307]] و [[400 {"error":"missing_assignment"}]]. [[deploy.sh]] الجديد مسك غلطة تانية: [[DEPLOY FAILED: live=234748e expected=0a43ef3]] و [[exit=1]]. فولدر من غير git: [[fatal: not a git repository]]، والبصمة الخام [[2a989baf...]] مطابقتش، و LF [[3631180a...]] طابقت [[a0dbb75]]. [[dubious ownership]] اتعادت في [[alpine:3.20]] بـ [[git]]، و [[git -c safe.directory=...]] اشتغل من غير ما يغيّر الإعداد العام. pipefail: bash و busybox [[1]]، و dash [[Illegal option -o pipefail]].
+
+الدومين وأسامي الملفات مخترعة.`,
+          ref: [
+            { t: "Docker Docs: docker compose up", url: "https://docs.docker.com/reference/cli/docker/compose/up/" },
+            { t: "Docker Docs: ARG and ENV (Dockerfile reference)", url: "https://docs.docker.com/reference/dockerfile/#arg" },
+            { t: "OCI image annotations (org.opencontainers.image.revision)", url: "https://github.com/opencontainers/image-spec/blob/main/annotations.md" },
+            { t: "GNU Bash manual: Pipelines (pipefail)", url: "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" },
+            { t: "git docs: safe.directory", url: "https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory" },
+          ],
+          pre: ["diag/الـ deploy كسر الموقع", { to: "docker/compose up / down", why: R`لو لسه مش عارف [[up --build]] بيعمل إيه` }],
+          practice: [
+            { lvl: 'سريع', t: R`التعديل اللي نشرته: صفحة [[/pricing]] جديدة، و [[DELETE /api/cart/:id]] جديد (بيرجّع 401 من غير دخول)، وتغيير لون الزرار في الصفحة الرئيسية. اكتب ٣ أوامر [[curl]] بتفرّق القديم من الجديد، وقول ليه الرئيسية مش منهم.`, done: R`٣ أوامر، وكل واحد جنبه الكود المتوقع في الجديد والقديم، ومفيش ولا واحد بيعدّل داتا.`, sol: R`~~~bash
+curl -s -o /dev/null -w "%{http_code}\n" https://shop.example.test/pricing          # جديد 200، قديم 404
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE https://shop.example.test/api/cart/1   # جديد 401، قديم 404
+curl -s https://shop.example.test/ | grep -c "btn-primary-new"                      # جديد 1 أو أكتر، قديم 0
+~~~
+
+- [[/pricing]]: صفحة مكانتش موجودة، فالقديم مايعرفهاش.
+- [[DELETE]] من غير دخول: الجديد يرفض بـ [[401]] (يعني الـ route موجود ومحمي)، والقديم [[404]]. وده آمن: مفيش دخول، فمفيش حاجة بتتمسح.
+- اللون: الرئيسية نفسها بترجع 200 في الاتنين، فالدليل لازم يبقى **في المحتوى** (اسم class أو ملف CSS جديد)، مش في الكود.
+
+الغلطة الشائعة: تختبر [[DELETE]] وانت داخل بحساب حقيقي، فتمسح حاجة فعلًا.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه اللي هيتطبع في كل سطر؟ (١) [[bash -c 'false | tail -1; echo $?']] (٢) نفس الكلام بعد [[set -o pipefail]] (٣) نفس التاني في [[sh]] على أوبونتو. وبعدين شغّل وقول ده معناه إيه لسكربت النشر.`, done: R`توقعت [[0]] و [[1]] وخطأ، وطابق، وكتبت إن السكربت لازم يبدأ بـ [[#!/usr/bin/env bash]] لو بيعتمد على [[pipefail]].`, sol: R`~~~bash
+bash -c 'false | tail -1; echo "no pipefail: $?"; set -o pipefail; false | tail -1; echo "pipefail: $?"'
+docker run --rm alpine:3.20 sh -c 'set -o pipefail; false | tail -1; echo "busybox sh pipefail: $?"'
+docker run --rm ubuntu:24.04 sh -c 'set -o pipefail; false | tail -1; echo "dash pipefail: $?"'
+~~~
+
+~~~text الناتج
+no pipefail: 0
+pipefail: 1
+busybox sh pipefail: 1
+sh: 1: set: Illegal option -o pipefail
+~~~
+
+- من غير [[pipefail]]: كود الـ pipeline = كود آخر أمر ([[tail]] نجح فـ [[0]])، حتى لو [[false]] فشل.
+- مع [[pipefail]]: كود أول أمر فشل من اليمين، فـ [[1]].
+- [[sh]] على أوبونتو هو [[dash]]، وهو بيرفض الخيار، والسكربت بيقع عند السطر ده (وفي الـ container ده التالت ما طبعش [[echo]] خالص).
+
+معناه للنشر: [[./deploy.sh | tail]] في CI أو cron بيبان ناجح وهو فاشل، إلا لو السكربت اللي فيه الـ pipe شغّال بـ bash و [[pipefail]]. ومن Git Bash على ويندوز: الأمرين التانيين محتاجين [[MSYS_NO_PATHCONV=1]] قدامهم لو فيهم مسار.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: [[deploy.sh]] الأولاني (fetch و reset و [[compose up -d --build]]) بيخلص من غير ما يقول لو النسخة الجديدة اشتغلت. زوّده بحيث يطبع الـ commit اللي بيتبني، ويقارنه بـ [[/version]] بعد التشغيل، ويخرج بـ 1 برسالة واضحة لو مختلفين. واختبره بنشر فيه غلطة syntax.`, done: R`النشر السليم بيطبع [[live: <hash>]]، والفاشل بيطبع [[DEPLOY FAILED: live=<old> expected=<new>]] وكود 1، والموقع فضل شغّال على القديم.`, sol: R`~~~bash deploy.sh
+#!/bin/sh
+set -e
+cd "$(dirname "$0")"
+git fetch -q origin
+git reset -q --hard origin/main
+APP_COMMIT=$(git rev-parse --short HEAD); export APP_COMMIT
+echo "building $APP_COMMIT"
+docker compose -p lab-shop up -d --build 2>&1 | tail -2
+sleep 2
+live=$(curl -fsS http://127.0.0.1:8090/version || echo none)
+if [ "$live" != "$APP_COMMIT" ]; then
+  echo "DEPLOY FAILED: live=$live expected=$APP_COMMIT"; exit 1
+fi
+echo "live: $live"
+~~~
+
+ومعاه في [[server.js]] route بيرجّع [[process.env.APP_COMMIT]]، وفي الـ Dockerfile [[ARG APP_COMMIT]] و [[ENV APP_COMMIT=$APP_COMMIT]]، وفي [[compose.yml]] [[args: { APP_COMMIT: $__{APP_COMMIT:-unknown} }]].
+
+~~~text نشر سليم ثم نشر فيه قوس زيادة
+building 234748e
+ Container lab-shop-web-1 Starting
+ Container lab-shop-web-1 Started
+live: 234748e
+building 0a43ef3
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+
+DEPLOY FAILED: live=234748e expected=0a43ef3
+exit=1
+~~~
+
+- [[sleep 2]]: التطبيق محتاج لحظة يقوم بعد [[Started]]. في تطبيق تقيل استبدلها بـ loop بيحاول كذا مرة (زي [[wait-txt.sh]] في تاب vps).
+- [[|| echo none]]: لو [[curl]] فشل (مفيش [[/version]] في القديم، أو التطبيق واقع)، [[set -e]] كان هيوقف السكربت قبل الرسالة؛ كده بنوصل للمقارنة.
+- خلي بالك من فخ حصل في المعمل: أول نشر بالسكربت الجديد اتعمل وهو لسه بيتشغّل بالسكربت **القديم** (اللي [[git reset]] غيّره من تحته)، فـ [[/version]] رجع [[unknown]]. النشر التاني بالسكربت الجديد طلّع [[live: 234748e]].` },
+            { lvl: 'تطبيق', t: R`ابني [[whatsrunning.sh <app-dir> <container> <url>]]: يطبع الـ commit على الديسك (أو [[no-git]])، ووقت إنشاء الـ container، والـ label بتاع الـ image، و [[/version]]، ويقول [[OK]] أو [[MISMATCH]] بكود خروج.`, done: R`على المعمل بعد نشر سليم [[OK: live = disk]] وكود 0، وبعد نشر فاشل [[MISMATCH]] وكود 1، وعلى فولدر من غير git [[disk=no-git]].`, sol: R`~~~bash whatsrunning.sh
+#!/usr/bin/env bash
+# whatsrunning.sh <app-dir> <container> <url>: الكود اللي على الديسك ولا حاجة تانية هو اللي شغّال؟
+dir=$1; c=$2; url=$3
+if disk=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null); then :; else disk="no-git"; fi
+created=$(docker inspect -f '{{.Created}}' "$c" | cut -c1-19)
+label=$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$c")
+live=$(curl -fsS -m 5 "$url/version" 2>/dev/null || echo none)
+printf 'on disk:   %s\ncontainer: created %s, image label %s\nlive:      %s\n' "$disk" "$created" "$label" "$live"
+if [ "$disk" = "$live" ]; then echo "OK: live = disk"; else echo "MISMATCH: live=$live disk=$disk"; exit 1; fi
+~~~
+
+~~~text بعد نشر سليم، وبعد نشر فاشل، وعلى فولدر من غير git
+on disk:   a0dbb75
+container: created 2026-12-22T19:24:13, image label a0dbb75
+live:      a0dbb75
+OK: live = disk
+on disk:   ada2401
+container: created 2026-12-22T19:24:13, image label a0dbb75
+live:      a0dbb75
+MISMATCH: live=a0dbb75 disk=ada2401
+on disk:   no-git
+container: created 2026-12-22T19:24:13, image label a0dbb75
+live:      a0dbb75
+MISMATCH: live=a0dbb75 disk=no-git
+~~~
+
+- [[git -C "$dir"]]: شغّل git كأنك جوه الفولدر ده، من غير [[cd]].
+- [[if disk=$(...); then :; else ...]]: لو الأمر فشل (مش ريبو) القيمة [[no-git]]. [[:]] أمر فاضي بيعمل ولا حاجة.
+- [[index .Config.Labels "..."]]: الـ label اسمه فيه نقط، فلازم [[index]] مش [[.Config.Labels.org...]].
+- في الحالة التانية: الديسك على [[ada2401]] (اتسحب)، والـ container والـ label والموقع على [[a0dbb75]]: ده بالظبط عَرَض الدرس.` },
+            { lvl: 'تحدي', t: R`بيانات حقيقية الشكل: سيرفر النشر فيه بالنسخ (مفيش git ولا [[/version]] ولا label). اعرف أنهي commit شغّال من بصمة [[server.js]] اللي جوه الـ container مقارنة بآخر ٦ commits، والملف اتنسخ من ويندوز.`, done: R`طلعت الـ commit بالاسم، وورّيت إن البصمة الخام مطابقتش ولا واحد، وإن [[tr -d '\r']] هو اللي خلاها تطابق.`, sol: R`~~~bash
+docker exec lab-shop-web-1 cat /app/server.js | md5sum
+docker exec lab-shop-web-1 cat /app/server.js | tr -d '\r' | md5sum
+for c in $(git log --format=%h -6); do
+  printf '%s %s %s\n' "$c" "$(git show $c:server.js | md5sum | cut -c1-32)" "$(git log -1 --format=%s $c)"
+done
+docker exec lab-shop-web-1 sh -c 'head -c 60 /app/server.js | od -c | head -3'
+~~~
+
+~~~text الناتج
+2a989baf627cf310f2e7d7764907337c  -
+3631180ae0566e4688829fa6628e13b3  -
+ada2401 28051b161ecf68755f38022c9b37715b broken again
+a0dbb75 3631180ae0566e4688829fa6628e13b3 fix admin; label image with commit
+0a43ef3 1426939f74131b422899b98397a74670 admin text
+234748e 0133212054c96c04031347e5f989aea0 fix syntax; deploy.sh checks /version
+86fca0d 1055462f1a1ab7992de163147abc7181 dashboard, assignments API, /version
+66210a2 d76976c7c612fd6452afd87ad7086bf5 first version
+0000000   c   o   n   s   t       h   t   t   p       =       r   e   q
+0000020   u   i   r   e   (   '   h   t   t   p   '   )   ;  \r  \n   c
+0000040   o   n   s   t       V   E   R   S   I   O   N       =       p
+~~~
+
+- [[git show <commit>:server.js]]: الملف زي ما هو في الـ commit ده، من غير ما تعمل checkout. ودايمًا بـ LF (اللي متخزّن جوه git).
+- [[od -c]] بيوري كل بايت: [[\r \n]] = الملف جوه الـ container بـ CRLF، لأنه اتعمله checkout على ويندوز بـ [[core.autocrlf=true]] قبل ما يتنسخ.
+- البصمة الخام [[2a989baf...]] مش في الجدول، و LF [[3631180a...]] = [[a0dbb75]]. فالشغّال [[a0dbb75]]، مش آخر commit ([[ada2401]]).
+
+الغلطة الشائعة: تقارن الخام بس وتقول «حد عدّل الملف على السيرفر»، وهو نفس الكود بنهايات سطور مختلفة.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`false | tail -1; echo "no pipefail: $?"
+set -o pipefail; false | tail -1; echo "pipefail: $?"; set +o pipefail
+printf 'a\r\nb\r\n' > crlf.txt; printf 'a\nb\n' > lf.txt
+[ "$(cksum < crlf.txt)" = "$(cksum < lf.txt)" ] && echo "raw: same" || echo "raw: different"
+[ "$(tr -d '\r' < crlf.txt | cksum)" = "$(cksum < lf.txt)" ] && echo "normalized: same"
+mkdir -p nogit && cd nogit && GIT_CEILING_DIRECTORIES=$(dirname "$PWD") git log --oneline -1 2>&1 | head -1`, expect: [R`no pipefail: 0`, R`pipefail: 1`, R`raw: different`, R`normalized: same`, R`fatal: not a git repository`] },
+          ],
+        },
       ],
     }
 ]);
