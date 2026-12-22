@@ -1088,6 +1088,190 @@ require('fs').writeFileSync('N.md', 'Run [$__btx.mjs$__bt]');
 EOF
 echo "heredoc: $(cat N.md)"`, expect: [R`dq: Run []`, R`heredoc: Run [$__btx.mjs$__bt]`] },
           ],
+        },
+        {
+          cmd: "أمر طويل جدًا: Argument list too long",
+          title: "node -e \"<ملف كامل>\" وقع: Argument list too long في Git Bash، و «The filename or extension is too long» في PowerShell. حد طول سطر الأوامر في ويندوز ~٣٢ ألف حرف",
+          learn: R`تعرف إن ويندوز بيحط حد لطول سطر الأوامر كله (حوالي ٣٢٧٦٧ حرف، والبرنامج ومساره محسوبين)، وإن الرسالة بتختلف حسب الشيل ([[Argument list too long]] في Git Bash بكود [[126]]، و [[The filename or extension is too long]] في pwsh، وهي مضللة)، وإن لينكس حده أكبر بكتير بس موجود (١٢٨ كيلو للوسيط الواحد). والحل: الكود الطويل يروح على الـ stdin ([[node -]]) أو في ملف، والأمر نفسه يفضل قصير.`,
+          out: R`نفس الـ ٤٠ ألف حرف بتشتغل بـ [[printf '%s' "$c" | node -]] وبـ [[node big.js]] وبتطبع [[ok]] بكود [[0]].`,
+          desc: R`سكربت بيبني كود JavaScript كبير (أو SQL، أو JSON) في متغيّر، وبيشغّله بـ [[node -e "$c"]]. مع الكود الصغير شغّال، ولما كبر وقع:
+- Git Bash: [[/usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long]] بكود [[126]].
+- PowerShell: [[An error occurred trying to start process ... The filename or extension is too long.]]
+الملف مش طويل، ولا المسار. اللي طويل هو **سطر الأوامر كله**: ويندوز بيسمح بحوالي ٣٢٧٦٧ حرف للبرنامج ووسائطه مع بعض. في المعمل [[32700]] حرف عدّى و [[32760]] وقع.
+الحل: متحطش البيانات في سطر الأوامر. ابعتها على الـ stdin ([[printf '%s' "$c" | node -]]) أو اكتبها في ملف وشغّله ([[node big.js]]).`,
+          example: R`c=$(cat big.js); node -e "$c"; echo "exit=$?"
+printf '%s' "$c" | node -
+node big.js
+docker run --rm ubuntu:24.04 getconf ARG_MAX`,
+          lines: [
+            R`الكود كله في وسيط واحد لـ [[node]]. لو الطول مع اسم البرنامج قرب من ٣٢ ألف، ويندوز بيرفض يشغّل البرنامج أصلًا، فـ node مبيبدأش.`,
+            R`[[printf '%s' "$c"]] بيكتب المحتوى زي ما هو (من غير ما يفسّر [[%]] أو [[\]] جواه)، والـ pipe بيبعته لـ [[node -]] (الـ [[-]] = اقرا الكود من الـ stdin). الـ stdin مالوش حد طول.`,
+            R`أبسط حاجة: الكود في ملف، والأمر كله ١٢ حرف.`,
+            R`على لينكس: الحد الكلي للوسائط والـ environment مع بعض بالبايت (هنا [[2097152]] = ٢ ميجا). وفي حد تاني للوسيط الواحد (١٢٨ كيلو).`,
+          ],
+          try: R`في Git Bash ابني نص بطول معيّن ([[mk 32700]] و [[mk 32760]] و [[mk 40000]]، function بتكرر [[;]] بعد [[console.log('ok');]]) وشغّله بـ [[node -e]]، واطبع الكود. وبعدين نفس الـ ٤٠ ألف بالـ stdin وبملف. وجرّب نفس الطول في pwsh. وفي [[ubuntu:24.04]] جرّب [[/bin/true "$s"]] بـ [[131071]] و [[131072]].`,
+          teach: R`## العَرَض
+
+~~~text Git Bash
+$ c=$(cat big.js); node -e "$c"; echo "exit=$?"
+/usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+exit=126
+~~~
+
+~~~text PowerShell 7
+ResourceUnavailable: Program 'node.exe' failed to run: An error occurred trying to start process 'C:\Program Files\nodejs\node.exe' with working directory '...'. The filename or extension is too long.
+~~~
+
+الرسالة التانية مضللة جدًا: الملف اسمه [[node.exe]] والمسار عادي. اللي «طويل» هو سطر الأوامر.
+
+> وفي حالة غريبة: لما الأمر جوه [[$o = node -e $c 2>&1]] (ناتج متحوّل لمتغيّر)، pwsh طلّع رسالة مالهاش علاقة خالص: [[StandardOutputEncoding is only supported when standard output is redirected]]. نفس السبب، رسالة تانية. لو شفت رسالة غريبة من برنامج مقامش أصلًا، اسأل: الأمر طوله كام؟
+
+---
+
+## الحد فين بالظبط؟
+
+[[mk N]] = function بتبني كود JavaScript طوله [[N]] حرف بالظبط:
+
+~~~bash
+mk() { local s="console.log('ok');"; while [ $__{#s} -lt $1 ]; do s="$s;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;"; done; printf '%s' "$__{s:0:$1}"; }
+for n in 30000 32000 32700 32760 33000 40000; do c=$(mk $n); node -e "$c" >/dev/null 2>err.txt; echo "len=$n exit=$? $(head -c 120 err.txt)"; done
+~~~
+
+~~~text Git Bash
+len=30000 exit=0
+len=32000 exit=0
+len=32700 exit=0
+len=32760 exit=126 /usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+len=33000 exit=126 /usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+len=40000 exit=126 /usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+~~~
+
+- [[$__{#s}]] = طول النص، و [[$__{s:0:$1}]] = أول [[N]] حرف.
+- الحد في ويندوز ٣٢٧٦٧ حرف لسطر الأوامر **كله**: مسار البرنامج ([[C:\Program Files\nodejs\node.exe]] = ٣٢ حرف) و [[-e]] والعلامات والمسافات. فالكود لوحده وقع عند [[32760]] مش [[32767]].
+- [[126]] = bash لقى البرنامج بس مقدرش يشغّله.
+
+في pwsh نفس الأرقام: [[32700]] اشتغل و [[32760]] وقع.
+
+**مين بيتأثر في Git Bash؟** برامج ويندوز بس ([[node.exe]] و [[git.exe]] و [[docker.exe]] و [[python.exe]]). أدوات Git Bash نفسها ([[grep]] و [[rm]] و [[/usr/bin/true]]) لأ:
+
+~~~text Git Bash، وسيط ١٠٠ ألف حرف
+$ /usr/bin/true "$s"; echo "exit=$?"
+exit=0
+$ git -c "x.y=$s" version; echo "exit=$?"
+/usr/bin/bash: line 1: /ucrt64/bin/git: Argument list too long
+exit=126
+~~~
+
+---
+
+## ولينكس؟
+
+~~~text docker run --rm ubuntu:24.04 bash -c '...'
+2097152
+len=100000 exit=0
+len=131071 exit=0
+len=131072 exit=126 bash: line 1: /bin/true: Argument list too long
+len=200000 exit=126 bash: line 1: /bin/true: Argument list too long
+40000 exit=0
+~~~
+
+- [[getconf ARG_MAX]] = [[2097152]]: كل الوسائط والـ environment مع بعض لحد ٢ ميجا.
+- بس الوسيط **الواحد** حده ١٣١٠٧٢ بايت (١٢٨ كيلو، والحرف الأخير [[\0]] محسوب)، فـ [[131071]] عدّى و [[131072]] وقع.
+- نفس الـ ٤٠ ألف اللي وقعت على ويندوز عدّت على لينكس. عشان كده السكربت «شغّال على السيرفر» ومش شغّال عندك.
+
+---
+
+## الحل: البيانات مش مكانها سطر الأوامر
+
+~~~text Git Bash (نفس الـ 40000)
+$ printf '%s' "$c" | node -
+ok
+$ printf '%s' "$c" > big.js; node big.js
+ok
+~~~
+
+~~~text PowerShell
+PS> $c | node -
+ok
+~~~
+
+- **الـ stdin**: مالوش حد طول، والكود مبيظهرش في قايمة العمليات ([[ps]]) ولا في الـ history.
+- **ملف**: أوضح لو الكود هتراجعه أو هتشغّله تاني.
+- ونفس الفكرة لأي أداة: [[psql -f file.sql]] بدل [[psql -c "..."]]، و [[curl --data @body.json]] بدل [[curl -d '<json كبير>']]، و [[xargs]] لو عندك آلاف أسماء ملفات.
+
+### حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تقصّر الكود (تشيل مسافات وتعليقات) | بيأجّل المشكلة لحد ما الكود يكبر تاني |
+| تقسّمه على كذا [[node -e]] | الأجزاء مش هتشوف متغيّرات بعض |
+| تشغّله من WSL أو container | بيحل هنا لأن حد لينكس أكبر، بس ١٢٨ كيلو للوسيط برضه حد، والسبب لسه موجود |
+| [[cmd /c]] | حد [[cmd.exe]] أقل: ٨١٩١ حرف (من وثائق مايكروسوفت) |`,
+          deep: {
+            why: R`السكربتات اللي بتولّد كود أو بيانات وتبعتها في وسيط بتشتغل في الأول وبتقع فجأة لما البيانات تكبر، والرسالة (خصوصًا في pwsh) مبتقولش «الأمر طويل». ومعرفة إن الحد في سطر الأوامر نفسه، وإن الـ stdin والملفات مالهمش حد، بتحل الكلاس ده كله.`,
+            how: R`في ويندوز البرنامج بيتشغّل بـ [[CreateProcess]]، اللي بياخد سطر الأوامر كله نص واحد بحد أقصى ٣٢٧٦٧ حرف (من وثائق [[CreateProcessW]]). Git Bash (MSYS) بيبني النص ده من الوسائط، ولو أطول بيرجّع [[E2BIG]] اللي bash بيطبعه [[Argument list too long]]. و .NET بيطلّع الخطأ [[ERROR_FILENAME_EXCED_RANGE]] (206) اللي نصه «The filename or extension is too long». وفي لينكس [[execve]] بيرجّع [[E2BIG]] لو المجموع عدّى [[ARG_MAX]] أو وسيط واحد عدّى [[MAX_ARG_STRLEN]] (32 صفحة = ١٢٨ كيلو).`,
+            when: R`[[node -e]] أو [[python -c]] بكود متولّد، وأوامر بتاخد JSON أو SQL كوسيط، و [[git add]] أو [[rm]] بقايمة ملفات طويلة ([[$(find ...)]])، وأي أداة بتبني سطر أوامر من بيانات.`,
+            mistakes: R`تصدّق «The filename or extension is too long» وتدوّر في المسار. وتقصّر الكود بدل ما تغيّر طريقة إرساله. وتجرّب على لينكس فيشتغل وتفتكر إن المشكلة في ويندوز «بايظ». وتنسى إن مسار البرنامج محسوب من الحد. وتحط أسرار في سطر الأوامر (بتبان في [[ps]]) بدل الـ stdin.`,
+          },
+          sol: R`اتجرّب في Git Bash (node على ويندوز): [[30000]] و [[32000]] و [[32700]] = [[exit=0]]، و [[32760]] و [[33000]] و [[40000]] = [[Argument list too long]] و [[exit=126]]. الـ ٤٠ ألف بالـ stdin وبملف: [[ok]]. pwsh 7.7.1: [[32700]] اشتغل، و [[32760]] و [[40000]]: [[The filename or extension is too long.]]، ومع [[2>&1]] لمتغيّر: [[StandardOutputEncoding is only supported...]]، و [[$c | node -]] = [[ok]]. [[ubuntu:24.04]]: [[ARG_MAX 2097152]]، و [[131071]] عدّى و [[131072]] = [[Argument list too long]]. أرقام ٣٢٧٦٧ و ٨١٩١ وأسماء الأخطاء من وثائق مايكروسوفت ولينكس.`,
+          ref: [
+            { t: "Microsoft: CreateProcessW (lpCommandLine max 32,767 characters)", url: "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw" },
+            { t: "Microsoft: Command prompt (Cmd.exe) command-line string limitation", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/command-line-string-limitation" },
+            { t: "Linux man-pages: execve(2) (E2BIG, ARG_MAX, MAX_ARG_STRLEN)", url: "https://man7.org/linux/man-pages/man2/execve.2.html" },
+            { t: "Node.js CLI: - (read script from stdin)", url: "https://nodejs.org/api/cli.html#-" },
+          ],
+          pre: ["bash/backticks جوه double quotes"],
+          practice: [
+            { lvl: 'سريع', t: R`أنهي أمر من دول ممكن يوقع بـ [[Argument list too long]] على ويندوز لو الداتا كبرت، وأنهي لأ؟ (١) [[node -e "$code"]] (٢) [[node - < gen.js]] (٣) [[curl -d "$json" URL]] (٤) [[curl --data @body.json URL]] (٥) [[git add $(git ls-files -m)]]`, done: R`(١) و (٣) و (٥) ممكن يوقعوا، و (٢) و (٤) لأ.`, sol: R`- (١) **أيوه**: الكود كله في وسيط. ده اللي اتجرّب في الدرس.
+- (٢) **لأ**: [[<]] بيبعت الملف على الـ stdin، والأمر نفسه قصير.
+- (٣) **أيوه**: الـ JSON كله في وسيط.
+- (٤) **لأ**: [[@body.json]] = curl يقرا الملف بنفسه.
+- (٥) **أيوه**: [[$(...)]] بيحط كل أسماء الملفات في سطر الأوامر. البديل: [[git ls-files -m -z | xargs -0 git add]] (xargs بيقسّمهم على كذا أمر)، أو [[git add -u]].
+
+القاعدة: لو الداتا بتكبر مع الوقت، متحطهاش في وسيط.` },
+            { lvl: 'تطبيق', t: R`اكتب function في bash اسمها [[run_js]] بتاخد كود JavaScript في متغيّر وتشغّله بأمان مهما كان طوله، وجرّبها على [[mk 40000]] وعلى كود فيه [[%]] و [[\n]] زي [[console.log("100%\n")]].`, done: R`الاتنين بيشتغلوا، و [[100%]] بيطلع زي ما هو مع سطر فاضي بعده.`, sol: R`~~~bash
+run_js() { printf '%s' "$1" | node -; }
+run_js "$(mk 40000)"
+run_js 'console.log("100%\n")'; echo "exit=$?"
+~~~
+
+~~~text Git Bash
+ok
+100%
+
+exit=0
+~~~
+
+- [[printf '%s' "$1"]] مش [[printf "$1"]]: لو الكود هو أول وسيط لـ printf، أي [[%]] جواه هيتفسّر كـ format. و [[echo]] ممكن يفسّر [[\n]] أو [[-e]] حسب الشيل.
+- [[\n]] هنا جوه الكود JavaScript، فـ node هو اللي بيحوّله لسطر جديد. bash بعته زي ما هو.` },
+            { lvl: 'تحدي', t: R`عندك ٥٠٠٠ ملف اسمهم فيه مسافات ([[report-2026-12-22-<n>-quarterly sales summary.txt]])، نصهم فيه كلمة [[draft]]. جرّب في Git Bash [[rm $(grep -l draft report-*.txt)]]: وقع ليه؟ بسبب الطول ولا حاجة تانية؟ وصلّحه بطريقة تنفع مع المسافات ومع أي عدد ملفات.`, done: R`عرفت إن [[grep]] بـ ٥٠٠٠ اسم ما وقعش (برنامج MSYS)، وإن [[rm]] وقع بسبب المسافات، والتصليح بـ [[-print0]] و [[xargs -0]] ساب [[2500]] ملف.`, sol: R`~~~bash
+mkdir lots && cd lots
+for i in $(seq 1 5000); do f="report-2026-12-22-$i-quarterly sales summary.txt"; [ $((i % 2)) = 0 ] && echo draft > "$f" || echo final > "$f"; done
+grep -l draft report-*.txt > /dev/null; echo "grep exit=$?"
+rm $(grep -l draft report-*.txt) 2>&1 | head -2
+find . -maxdepth 1 -name 'report-*.txt' -print0 | xargs -0 grep -lZ draft | xargs -0 rm --; echo "exit=$?"
+ls report-*.txt | wc -l
+~~~
+
+~~~text Git Bash
+grep exit=0
+rm: cannot remove 'report-2026-12-22-10-quarterly': No such file or directory
+rm: cannot remove 'sales': No such file or directory
+exit=0
+2500
+~~~
+
+- **[[grep]] بـ ٥٠٠٠ اسم (أكتر من ٢٠٠ ألف حرف) ما وقعش.** الحد ده بيخص تشغيل برامج **ويندوز** ([[node.exe]]، و [[git.exe]]، و [[docker.exe]]). [[grep]] و [[rm]] في Git Bash برامج MSYS، وبيكلّموا بعض من غير ما يعدّوا على [[CreateProcess]] بسطر أوامر واحد. اتأكدت: [[/usr/bin/true]] بوسيط ١٠٠ ألف حرف = [[exit=0]]، و [[git -c "x.y=<١٠٠ ألف>" version]] = [[/ucrt64/bin/git: Argument list too long]].
+- **[[rm]] وقع بسبب المسافات:** [[$(...)]] من غير تنصيص بيقسّم الناتج على المسافات، فكل اسم بقى ٣ أسماء مش موجودة.
+- **التصليح:** [[find ... -print0]] = الأسماء مفصولة بـ [[\0]] (الحرف الوحيد الممنوع في أسماء الملفات)، و [[xargs -0]] بيقرا لحد [[\0]] وبيقسّم الأسماء على كذا أمر لو كتير، و [[grep -lZ]] بيطلّع أسماء مفصولة بـ [[\0]]، و [[rm --]] = اللي بعده أسماء حتى لو بدأت بـ [[-]].
+- النتيجة [[2500]]: الملفات اللي مفيهاش [[draft]] بس.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`run_js() { printf '%s' "$1" | node -; }
+c="console.log('ok');"; while [ $__{#c} -lt 40000 ]; do c="$c;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;"; done
+echo "len=$__{#c}"; run_js "$c"
+run_js 'console.log("100%")'`, expect: [R`ok`, R`100%`] },
+          ],
         }
       ]
     }

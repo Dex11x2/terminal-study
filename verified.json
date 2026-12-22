@@ -2724,6 +2724,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|أمر طويل جدًا: Argument list too long": {
+  "hash": "03092b073114",
+  "date": "2026-12-22",
+  "on": "Git Bash 2.x (Windows) + pwsh 7 + ubuntu:24.04 docker"
+ },
  "bash|أول سكربت": {
   "hash": "12df01180a72",
   "date": "2026-10-29",
