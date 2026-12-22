@@ -947,6 +947,281 @@ Path("").resolve() == Path.cwd() →  True
 بعد [[echo NEW > project/app.py]] والتشغيل التاني: [[cat backup/app.py.bak]] طلع [[NEW]]. الـ move كتب فوق النسخة القديمة من غير ولا كلمة. لو النسخ القديمة مهمة، حط تاريخ في الاسم (درس «datetime وأسماء الملفات» في المستوى ٢) أو افحص [[exists()]] الأول.
 
 و [[Path("")]] طلع [[PosixPath('.')]] (وعلى ويندوز [[WindowsPath('.')]])، و [[Path("").resolve() == Path.cwd()]] طلع [[True]]. يعني [[rmtree(Path(""))]] بيمسح الفولدر اللي انت فيه. عشان كده الفحص بيتعمل على المسار بعد resolve.`
+        },
+        {
+          cmd: "PPM: صورة من غير مكتبة",
+          title: "أبسط صيغة صورة: برنامجك يطلّع صورة تشوفها بعينك في ٥ سطور من غير أي مكتبة",
+          learn: R`تكتب صورة PPM ([[P6]]) بإيدك: سطر الهيدر والأبعاد و [[255]] وبعدهم البكسلات bytes خام، بـ [[open(..., "wb")]] و [[bytearray]]. وتحوّلها PNG بـ [[ffmpeg]] وتتأكد من مقاسها بـ [[ffprobe]]. وتعرف ٤ فخاخ: سطر زيادة بعد الهيدر بيلخبط الألوان ومع ذلك [[ffmpeg]] بيخرج 0، وبيانات ناقصة، وأبعاد مقلوبة، وقيمة فوق 255.`,
+          out: R`[[header: 13 pixels: 6144 file: 6157]]، و [[grad.png]] متدرّج ألوان، و [[64,32,rgb24]] من [[ffprobe]].`,
+          desc: R`برنامجك بيحسب حاجة شكلها مهم: خريطة، أو رسمة، أو نتيجة فلتر على صورة. والطريقة الوحيدة تتأكد إنها صح إنك **تشوفها**. بس مش عايز تسطّب مكتبة صور عشان اختبار مؤقت.
+
+PPM أبسط صيغة صورة موجودة: سطر نص فيه [[P6]] والعرض والطول و [[255]]، وبعده لكل بكسل ٣ bytes (أحمر، أخضر، أزرق) ورا بعض. تكتبها في أي لغة في سطور قليلة، وبعدين [[ffmpeg]] يحوّلها PNG تفتحها في أي حتة. مفيد في اختبار بيطلّع صورة تبص عليها، أو تقارنها بصورة متخزّنة.`,
+          pre: ["python/open() و encoding=\"utf-8\""],
+          example: R`w, h = 64, 32
+px = bytearray()
+for y in range(h):
+    for x in range(w):
+        px += bytes((x * 4, y * 8, 128))
+header = b"P6\n%d %d\n255\n" % (w, h)
+with open("grad.ppm", "wb") as f:
+    f.write(header + px)
+print("header:", len(header), "pixels:", len(px), "file:", len(header) + len(px))`,
+          lines: [
+            R`مقاس الصورة: 64 بكسل عرض و 32 طول.`,
+            R`[[bytearray()]]: سلسلة bytes فاضية **تقدر تزوّد عليها** (عكس [[bytes]] اللي ثابتة). هنا هتتملي بالبكسلات.`,
+            R`لفّة على الصفوف من فوق لتحت. الترتيب ده هو اللي PPM مستنيه: الصف الأول كله، وبعده التاني.`,
+            R`وجوه كل صف، البكسلات من الشمال لليمين.`,
+            R`بكسل = ٣ أرقام من 0 لـ 255: أحمر بيزيد مع [[x]] (لحد 252)، وأخضر بيزيد مع [[y]] (لحد 248)، وأزرق ثابت 128. [[bytes((...))]] بتحوّلهم لـ ٣ bytes.`,
+            R`الهيدر: [[P6]] (يعني ألوان، و binary) ثم العرض والطول ثم [[255]] (أكبر قيمة للون)، وكل واحد بعده سطر جديد. [[b"..." % (w, h)]] تنسيق جوه bytes مباشرة.`,
+            R`[[wb]] = اكتب **binary**. لازم: بايثون في وضع النص بيرفض bytes أصلًا، وعلى ويندوز كان هيحوّل أي byte قيمته 10 لـ 13 و 10.`,
+            R`الهيدر والبكسلات في كتابة واحدة.`,
+            R`للتأكد: الهيدر 13 byte، والبكسلات 64 × 32 × 3 = 6144، والملف 6157. [[ls -l grad.ppm]] لازم يطلّع نفس الرقم.`,
+          ],
+          try: R`شغّل السكربت، وبعدين [[ffmpeg -v error -y -i grad.ppm grad.png]] وافتح [[grad.png]]: فوق على الشمال أزرق غامق، ويمين وردي، وتحت أخضر. وبعدين غيّر الأزرق الثابت لـ [[(x + y) * 2]] وشوف الفرق.`,
+          teach: R`## الفكرة
+
+صيغ الصور المعروفة (PNG و JPG) مضغوطة، فعشان تكتبها محتاج مكتبة. PPM مش مضغوطة خالص: هيدر نص قصير، وبعده البكسلات زي ما هي. فأي برنامج يقدر يطلّعها، وأي أداة صور ([[ffmpeg]]، و GIMP، وأغلب برامج الصور على لينكس) تقدر تقراها.
+
+---
+
+## ١. شكل الملف من جوه
+
+~~~text od -c (أول 15 byte من grad.ppm)
+0000000   P   6  \n   6   4       3   2  \n   2   5   5  \n  \0  \0
+~~~
+
+| الجزء | القيمة | معناه |
+|---|---|---|
+| [[P6]] | الـ magic number | صورة ألوان، والبكسلات binary ([[P3]] نفس الكلام بس البكسلات أرقام مكتوبة نص) |
+| [[64 32]] | العرض ثم الطول | بالترتيب ده، ومسافة بينهم |
+| [[255]] | أكبر قيمة | كل لون byte واحد (0 لـ 255) |
+| مسافة **واحدة** بعد [[255]] | هنا [[\n]] | بعدها على طول أول byte بكسلات |
+| [[\0 \0 ...]] | البكسلات | أول بكسل (0، 0، 128): أحمر 0 وأخضر 0 |
+
+وحجم الملف بالظبط = طول الهيدر + العرض × الطول × 3. أي فرق = حاجة غلط.
+
+---
+
+## ٢. حوّلها وشوفها
+
+~~~bash
+ffmpeg -v error -y -i grad.ppm grad.png
+ffprobe -v error -show_entries stream=width,height,pix_fmt -of csv=p=0 grad.png
+~~~
+
+~~~text الناتج
+64,32,rgb24
+~~~
+
+- [[-v error]]: متطبعش غير الأخطاء (من غيره ffmpeg بيطبع صفحة معلومات).
+- [[-y]]: اكتب فوق [[grad.png]] لو موجود من غير ما تسأل (من غيره بيقف يستنى [[y/N]]).
+- [[ffprobe ... -of csv=p=0]]: العرض والطول ونوع البكسل في سطر واحد من غير أسماء. [[rgb24]] = ٣ bytes للبكسل، زي ما كتبنا.
+
+وعلى ويندوز لو [[ffmpeg]] مش في الـ PATH: [[winget install Gyan.FFmpeg]] بيحطه (مش لازم للدرس لو عندك أي أداة صور بتفتح PPM).
+
+لما تفتح [[grad.png]] (كبّرها، هي 64 × 32 بس): فوق على الشمال أزرق غامق (0، 0، 128)، وفوق على اليمين وردي (252، 0، 128)، وتحت على الشمال أخضر (0، 248، 128)، وتحت على اليمين أصفر فاتح.
+
+---
+
+## ٣. الفخاخ (اتجرّبت كلها)
+
+~~~python traps.py
+w, h = 64, 32
+px = bytearray()
+for y in range(h):
+    for x in range(w):
+        px += bytes((x * 4, y * 8, 128))
+open("extra-nl.ppm", "wb").write(b"P6\n%d %d\n255\n\n" % (w, h) + px)
+open("short.ppm", "wb").write(b"P6\n%d %d\n255\n" % (w, h) + px[:-w * 3])
+open("swapped.ppm", "wb").write(b"P6\n%d %d\n255\n" % (h, w) + px)
+try:
+    with open("text.ppm", "w") as f:
+        f.write(b"P6\n")
+except TypeError as e:
+    print("text mode:", e)
+try:
+    bytes((65 * 4, 0, 0))
+except ValueError as e:
+    print("x=65:", e)
+~~~
+
+~~~text الناتج (بايثون، وبعدين لفّة ffmpeg و ffprobe على كل ملف؛ بداية سطور ffmpeg مختصرة)
+text mode: write() argument must be str, not bytes
+x=65: bytes must be in range(0, 256)
+== extra-nl
+[dec:ppm @ ...] Error submitting packet to decoder: Invalid data found when processing input
+exit=0
+64,32
+== short
+[dec:ppm @ ...] Error submitting packet to decoder: Invalid data found when processing input
+[dec:ppm @ ...] Decode error rate 1 exceeds maximum 0.666667
+exit=69
+short.png: No such file or directory
+== swapped
+exit=0
+32,64
+~~~
+
+| الفخ | اللي حصل | ليه |
+|---|---|---|
+| سطر فاضي زيادة بعد [[255]] | رسالة خطأ **بس** [[exit=0]] والـ PNG اتعمل، وألوانه غلط (اللي كان وردي فوق يمين بقى أخضر مصفر، والأخضر تحت شمال بقى بنفسجي) | المسموح مسافة واحدة بعد [[255]]؛ الـ [[\n]] التاني اتقرا كأحمر أول بكسل، فكل لون اتزحلق خانة: الأحمر في مكان الأخضر، والأخضر في مكان الأزرق |
+| بيانات ناقصة (صف ناقص) | [[exit=69]] ومفيش PNG | الحجم أقل من العرض × الطول × 3 |
+| العرض والطول مقلوبين | [[exit=0]] وصورة 32 × 64 فيها خطوط مايلة | نفس عدد البكسلات، فمفيش خطأ؛ بس كل صف بقى نص صف |
+| [[open(..., "w")]] | [[TypeError]] | وضع النص بياخد [[str]] بس |
+| لون فوق 255 (لو [[w = 65]]) | [[ValueError: bytes must be in range(0, 256)]] | [[64 * 4 = 256]]: لازم تحسب القيم عشان متعديش 255 |
+
+أخطر واحد الأول: [[ffmpeg]] كتب **خطأ** وخرج بـ **0** وطلّع صورة. لو سكربت بيعتمد على [[$?]] بس، هيكمّل بصورة ألوانها غلط. عشان كده الاختبار بيبص على الحجم ([[ls -l]] أو [[len]]) وعلى الصورة نفسها، مش على كود الخروج بس.
+
+---
+
+## ٤. اقرا بكسل من PPM في اختبار
+
+الميزة التانية: سهل تقرا PPM تاني من غير مكتبة، فتعمل اختبار بيتأكد من بكسل معيّن:
+
+~~~python check_ppm.py
+data = open("grad.ppm", "rb").read()
+magic, w, h, maxv = data.split(maxsplit=4)[:4]
+start = len(b" ".join([magic, w, h, maxv])) + 1
+w, h = int(w), int(h)
+assert magic == b"P6" and int(maxv) == 255
+assert len(data) == start + w * h * 3, "size mismatch"
+def pixel(x, y):
+    i = start + (y * w + x) * 3
+    return tuple(data[i:i + 3])
+print(pixel(0, 0), pixel(63, 0), pixel(0, 31))
+~~~
+
+~~~text الناتج
+(0, 0, 128) (252, 0, 128) (0, 248, 128)
+~~~
+
+- [[split(maxsplit=4)]]: أول ٤ كلمات (الهيدر) والباقي حتة واحدة. البكسلات ممكن يبقى فيها bytes شكل المسافات، فـ [[maxsplit]] بيمنع إنها تتقسم.
+- [[start]]: الهيدر بالمسافات اللي بينه، و [[+ 1]] للمسافة الأخيرة بعد [[255]]. (ده بيفترض مسافة واحدة بين كل جزء، وده اللي احنا كاتبينه.)
+- مكان البكسل: [[(y * w + x) * 3]]، لأن الصفوف ورا بعض.
+
+---
+
+## الخلاصة
+
+- PPM: [[b"P6\n%d %d\n255\n" % (w, h)]] + البكسلات (٣ bytes لكل واحد، صف ورا صف) + [[open(..., "wb")]].
+- حجم الملف = الهيدر + w × h × 3. اتأكد منه دايمًا.
+- [[ffmpeg -v error -y -i x.ppm x.png]] للعرض، و [[ffprobe]] للمقاس.
+- كود خروج 0 مش دليل إن الصورة صح: سطر زيادة في الهيدر بيعدّي.`,
+          deep: {
+            why: R`لما ناتج برنامجك صورة (رسمة، أو خريطة حرارة، أو نتيجة معالجة)، الأرقام لوحدها مش بتقولك إن الشكل صح؛ عينك بتلاقي في ثانية حاجات زي «الشكل اختفى» أو «الألوان مقلوبة» محدش كان هيكتب لها اختبار. و PPM بيخليك تطلّع الصورة دي من أي لغة (حتى C أو Rust أو shader بيطلّع bytes) من غير ما تضيف مكتبة لمشروعك عشان اختبار.`,
+            how: R`PPM (Portable PixMap) جزء من عيلة Netpbm: [[P1]]/[[P4]] أبيض وأسود، و [[P2]]/[[P5]] رمادي، و [[P3]]/[[P6]] ألوان. الأرقام الصغيرة نص (تقدر تكتبها بإيدك)، والكبيرة binary. الهيدر كلمات مفصولة بأي whitespace (ومسموح تعليقات [[#]] فيه)، وبعد [[maxval]] whitespace **واحد بس** وبعده البيانات. لو [[maxval]] أكبر من 255 كل لون بياخد byte اتنين (big-endian).`,
+            when: R`اختبار مؤقت لبرنامج بيرسم، أو debug لخوارزمية صور (تطلّع الصورة بعد كل خطوة)، أو برنامج صغير مش عايز يعتمد على مكتبة، أو مقارنة ناتج برنامجك بصورة متخزّنة byte ب byte (PPM مفيهوش ضغط ولا metadata، فنفس البكسلات = نفس الملف).`,
+            mistakes: R`[[open(..., "w")]] بدل [[wb]]. وسطر فاضي زيادة بعد [[255]] (أو [[print]] بيزوّد [[\n]]). والعرض والطول مقلوبين. وقيمة لون فوق 255. وتصدّق إن [[ffmpeg]] خرج 0 فالصورة سليمة. وتفتح PPM في عارض الصور بتاع ويندوز (مبيقراهاش)، فتحوّلها PNG الأول.`,
+          },
+          sol: R`ويندوز 11 (بايثون 3.14، Git Bash): السكربت طبع [[header: 13 pixels: 6144 file: 6157]]، و [[ls -l]] قال 6157، و [[od -c]] طلّع [[P 6 \n 6 4 3 2 \n 2 5 5 \n \0 \0]]. [[ffmpeg 9.0.2]] حوّلها، و [[ffprobe]] طبع [[64,32,rgb24]]، والصورة متدرّجة صح. الفخاخ: [[extra-nl]] خرج 0 بألوان متزحلقة، و [[short]] خرج 69، و [[swapped]] طلّع 32 × 64 بخطوط، و [[TypeError]] و [[ValueError]] بالنصوص اللي فوق. و [[check_ppm.py]] طبع [[(0, 0, 128) (252, 0, 128) (0, 248, 128)]].`,
+          practice: [
+            { lvl: 'سريع', t: R`احسب من غير ما تشغّل: صورة PPM [[P6]] مقاسها 100 × 50 و [[255]]: الهيدر كام byte، والملف كام byte؟ وأول byte من البكسل اللي في (x=2، y=1) في مكان رقم كام في الملف (العد من 0)؟`, done: R`الهيدر 14، والملف 15014، والبكسل عند 14 + (1 × 100 + 2) × 3 = 320.`, sol: R`- الهيدر: [[P6\n]] (3) + [[100 50\n]] (7) + [[255\n]] (4) = **14**.
+- البكسلات: 100 × 50 × 3 = 15000، فالملف **15014**.
+- البكسل (2، 1): قبله صف كامل (100 بكسل) و 2 بكسل في صفه، يعني 102 بكسل × 3 = 306، + الهيدر 14 = **320**.
+
+~~~python
+w, h = 100, 50
+header = b"P6\n%d %d\n255\n" % (w, h)
+print(len(header), len(header) + w * h * 3, len(header) + (1 * w + 2) * 3)
+~~~
+
+~~~text الناتج
+14 15014 320
+~~~
+
+الغلطة الشائعة: تنسى إن الهيدر بيتغيّر طوله مع الأرقام ([[64 32]] 5 حروف و [[100 50]] 6)، فتحط رقم ثابت. احسبه من [[len(header)]].` },
+            { lvl: 'تطبيق', t: R`ارسم بـ PPM: صورة 120 × 80 خلفيتها بيضا، وفيها مستطيل أحمر من (20، 10) لـ (59، 39)، ودايرة زرقا مركزها (90، 50) ونص قطرها 20. حوّلها PNG وتأكد بـ [[ffprobe]]، واطبع لون ٣ بكسلات: (0، 0) و (30، 20) و (90، 50).`, done: R`[[120,80,rgb24]]، والبكسلات [[(255, 255, 255) (255, 0, 0) (0, 0, 255)]]، والصورة فيها مستطيل أحمر ودايرة زرقا.`, sol: R`~~~python shapes.py
+w, h = 120, 80
+px = bytearray()
+for y in range(h):
+    for x in range(w):
+        if 20 <= x < 60 and 10 <= y < 40:
+            c = (255, 0, 0)
+        elif (x - 90) ** 2 + (y - 50) ** 2 <= 20 ** 2:
+            c = (0, 0, 255)
+        else:
+            c = (255, 255, 255)
+        px += bytes(c)
+header = b"P6\n%d %d\n255\n" % (w, h)
+open("shapes.ppm", "wb").write(header + px)
+def pixel(x, y):
+    i = (y * w + x) * 3
+    return tuple(px[i:i + 3])
+print(pixel(0, 0), pixel(30, 20), pixel(90, 50))
+~~~
+
+~~~bash
+python shapes.py
+ffmpeg -v error -y -i shapes.ppm shapes.png
+ffprobe -v error -show_entries stream=width,height,pix_fmt -of csv=p=0 shapes.png
+~~~
+
+~~~text الناتج
+(255, 255, 255) (255, 0, 0) (0, 0, 255)
+120,80,rgb24
+~~~
+
+**ليه كده:** كل بكسل بيسأل «أنا جوه أنهي شكل؟». المستطيل شرطه حدود x و y (و [[< 60]] عشان آخر عمود 59). والدايرة: المسافة من المركز تربيع أقل من أو تساوي نص القطر تربيع (من غير جذر). والترتيب في الـ [[if]] بيحدد مين فوق مين لو اتداخلوا. و [[pixel()]] بيقرا من [[px]] نفسه (من غير الهيدر)، فمكانه [[(y * w + x) * 3]] بس.
+
+الغلطة الشائعة: [[x <= 60]] بدل [[x < 60]]: المستطيل يزيد عمود، وده بالظبط النوع اللي العين بتلاقيه في الصورة المكبّرة والأرقام مبتقولوش.` },
+            { lvl: 'تحدي', t: R`اكتب [[ppm_check.py FILE]]: يقرا أي PPM [[P6]] ويطبع [[OK w x h]] لو سليم، أو سبب واضح لو لأ: الـ magic غلط، أو [[maxval]] مش 255، أو الحجم مش مظبوط (ويقول ناقص ولا زيادة وكام byte). جرّبه على [[grad.ppm]] و [[extra-nl.ppm]] و [[short.ppm]] و [[swapped.ppm]] من الشرح. وقول: ليه [[swapped.ppm]] بيعدّي، وإزاي تمسكه.`, done: R`[[grad]] و [[swapped]]: [[OK]]، و [[extra-nl]]: [[1 extra byte(s)]]، و [[short]]: [[192 byte(s) missing]]، وعارف إن [[swapped]] محتاج تقارن المقاس بالمتوقع.`, sol: R`~~~python ppm_check.py
+import sys
+data = open(sys.argv[1], "rb").read()
+parts = data.split(maxsplit=4)
+if parts[0] != b"P6":
+    sys.exit(f"bad magic: {parts[0]!r}")
+w, h, maxv = (int(p) for p in parts[1:4])
+if maxv != 255:
+    sys.exit(f"maxval {maxv}, expected 255")
+start = len(b" ".join(parts[:4])) + 1
+diff = len(data) - (start + w * h * 3)
+if diff > 0:
+    sys.exit(f"{diff} extra byte(s) after {w}x{h} pixels")
+if diff < 0:
+    sys.exit(f"{-diff} byte(s) missing for {w}x{h}")
+print(f"OK {w} x {h}")
+~~~
+
+~~~bash
+for f in grad extra-nl short swapped; do python ppm_check.py $f.ppm; echo "  exit=$?"; done
+~~~
+
+~~~text الناتج
+OK 64 x 32
+  exit=0
+1 extra byte(s) after 64x32 pixels
+  exit=1
+192 byte(s) missing for 64x32
+  exit=1
+OK 32 x 64
+  exit=0
+~~~
+
+**ليه كده:** الحجم هو أقوى فحص في PPM لأنه مفيهوش ضغط: [[short]] ناقص صف = 64 × 3 = 192 byte بالظبط. و [[extra-nl]] زيادة byte واحد (الـ [[\n]] التاني). و [[sys.exit("نص")]] بيطبع النص على stderr وبيخرج بـ 1، فالسكربت ينفع في CI. و [[swapped]] بيعدّي لأن 32 × 64 = 64 × 32 بكسل: الملف **سليم كصيغة**، والغلط في المعنى. عشان تمسكه لازم الاختبار يعرف المقاس المتوقع ويقارنه ([[python ppm_check.py x.ppm 64 32]] مثلًا)، أو تبص على الصورة.
+
+الغلطة الشائعة: تفحص [[ffmpeg]] بكود الخروج بدل فحص زي ده: [[extra-nl]] عدّى من [[ffmpeg]] بـ 0.` },
+          ],
+          ref: [
+            { t: "Netpbm: PPM format specification", url: "https://netpbm.sourceforge.net/doc/ppm.html" },
+            { t: "Python docs: bytes and bytearray", url: "https://docs.python.org/3/library/stdtypes.html#binary-sequence-types-bytes-bytearray-memoryview" },
+            { t: "Python docs: open() (binary mode)", url: "https://docs.python.org/3/library/functions.html#open" },
+            { t: "FFmpeg documentation: ffmpeg", url: "https://ffmpeg.org/ffmpeg.html" },
+            { t: "FFmpeg documentation: ffprobe", url: "https://ffmpeg.org/ffprobe.html" },
+          ],
+          ci: [
+            { os: ['windows', 'ubuntu', 'macos'], sh: 'python', run: R`w, h = 64, 32
+px = bytearray()
+for y in range(h):
+    for x in range(w):
+        px += bytes((x * 4, y * 8, 128))
+header = b"P6\n%d %d\n255\n" % (w, h)
+with open("grad.ppm", "wb") as f:
+    f.write(header + px)
+print("header:", len(header), "pixels:", len(px), "file:", len(header) + len(px))
+data = open("grad.ppm", "rb").read()
+i = len(header) + (31 * w + 0) * 3
+print(len(data), tuple(data[i:i + 3]))`, expect: [R`header: 13 pixels: 6144 file: 6157`, R`6157 (0, 248, 128)`] },
+          ],
         }
       ]
     }
