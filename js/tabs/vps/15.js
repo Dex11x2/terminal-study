@@ -2467,6 +2467,397 @@ git diff > ../hotfix.patch && echo "patch lines: $(wc -l < ../hotfix.patch | tr 
 git reset -q --hard origin/main
 cat prices.js; ls .env logs/app.log notes.txt`, expect: [R` M prices.js`, R`?? notes.txt`, R`overlap: prices.js`, R`patch lines: 7`, R`const PRICE = 120;`, R`logs/app.log`] },
           ],
+        },
+        {
+          cmd: "نشر ملف يدوي بـ md5sum",
+          title: "تصليح ملف واحد على سيرفر مفيهوش git: بصمة قبل وبعد، ونسخة جنبه، و 502 أول ٢٠ ثانية مش فشل، وأمر الرجوع لوحده",
+          learn: R`تنشر تصليح ملف على سيرفر النسخ فيه يدوي من غير ما تكتب فوق تعديل حد تاني: تقارن بصمة الملف على السيرفر ببصمة النسخة اللي التصليح مبني عليها (LF و CRLF)، وتتأكد إن الملف المرفوع وصل سليم، وتاخد نسخة جنبه، وتستنى التطبيق يقوم بدل ما تفتكر الـ 502 فشل، وتثبت التصليح بطلب حقيقي، ومتبعتش أمر الرجوع جنب أوامر الفحص.`,
+          out: R`بصمة السيرفر قبل = بصمة [[2c10b7a]] بـ CRLF، والمرفوع = المحلي ([[754b3b7b...]])، و [[ready after 21s]]، وطلب من غير توقيع أو بتوقيع غلط بيرجّع [[401 {"error":"Invalid HMAC signature"}]] والصح [[200]].`,
+          desc: R`على السيرفر تطبيق Node شغّال بـ pm2 من فولدر **مش ريبو** (النشر بيتعمل بنسخ الملفات). فيه ثغرة في [[src/webhook.js]]: طلب **من غير** توقيع بيعدّي. عندك التصليح في commit على جهازك، ولازم تنقل الملف ده بس.
+الخطوات بالترتيب، وأي خطوة تطلع غلط = وقف:
+1. **بصمة السيرفر = النسخة اللي التصليح مبني عليها؟** [[md5sum]] على السيرفر، وقدامه [[git show <base>:file | md5sum]] بنسختين: LF (اللي جوه git) و CRLF (لو الملف اتنسخ قبل كده من ويندوز). لو مش مطابق ولا واحدة، حد عدّل الملف هناك، ونسختك هتمسح تعديله.
+2. **ارفع لفولدر مؤقت، وقارن بصمة المرفوع بالمحلي.**
+3. **نسخة جنب الملف:** [[cp -p f f.bak-YYYYMMDD]].
+4. **بدّل و [[pm2 restart]]، واستنى:** التطبيق بياخد وقت يقوم (هنا ٢٠ ثانية، و ts-node ممكن دقيقة ونص)، و nginx بيرجّع [[502]] في الوقت ده. ده مش فشل.
+5. **اثبت التصليح نفسه** بطلب من برّه: توقيع غلط لازم يرجع [[401]].
+وأمر الرجوع يتكتب ويتحفظ، بس **ميتبعتش** غير لوحده لما تحتاجه.`,
+          example: R`git show 2c10b7a:src/webhook.js | md5sum; git show 2c10b7a:src/webhook.js | sed 's/$/\r/' | md5sum
+ssh deploy@203.0.113.30 'cd /srv/api && md5sum server.js src/webhook.js'
+scp src/webhook.js deploy@203.0.113.30:/tmp/upload/src/webhook.js
+md5sum src/webhook.js; ssh deploy@203.0.113.30 'md5sum /tmp/upload/src/webhook.js'
+ssh deploy@203.0.113.30 'cd /srv/api && cp -p src/webhook.js src/webhook.js.bak-$(date +%Y%m%d)'
+ssh deploy@203.0.113.30 'cd /srv/api && mv /tmp/upload/src/webhook.js src/webhook.js && pm2 restart api'
+until [ "$(curl -s -o /dev/null -w '%{http_code}' https://api.example.test/health)" = 200 ]; do sleep 1; done
+curl -s -X POST -d '{"id":1}' -H "X-Signature: deadbeef" -w " %{http_code}\n" https://api.example.test/webhook`,
+          lines: [
+            R`البصمة المتوقعة للملف في النسخة اللي على السيرفر ([[2c10b7a]]): [[git show commit:path]] بيطلّع الملف زي ما هو في الـ commit (دايمًا LF)، و [[sed 's/$/\r/']] بيزوّد [[\r]] في آخر كل سطر عشان تعمل نسخة CRLF وتحسب بصمتها.`,
+            R`بصمة الملفات على السيرفر نفسه. لازم تطابق واحدة من الاتنين اللي فوق.`,
+            R`ارفع لفولدر مؤقت، مش فوق الملف الحي على طول.`,
+            R`بصمة المرفوع = بصمة اللي عندك؟ كده الملف وصل كامل ومن غير ما حاجة تغيّره في الطريق.`,
+            R`نسخة جنب الملف. [[-p]] بيحافظ على الصلاحيات والتاريخ، و [[$(date +%Y%m%d)]] بيكتب التاريخ في الاسم.`,
+            R`[[mv]] من [[/tmp]] للفولدر (لو نفس الديسك: لحظة واحدة)، وبعدين [[pm2 restart]].`,
+            R`استنى لحد ما [[/health]] يرجّع 200، بدل ما تقرر من أول طلب.`,
+            R`الدليل إن التصليح نفسه اشتغل: توقيع غلط بيترفض بـ 401 (قبل التصليح كان الطلب من غير توقيع بيعدّي بـ 200).`,
+          ],
+          try: R`ابني المعمل: container من [[node:22-alpine]] و [[npm i -g pm2]]، والتطبيق في [[/srv/api]] (منسوخ بـ [[docker cp]] بـ CRLF)، و container [[nginx:1.27-alpine]] قدامه بـ [[proxy_pass]]. امشي على الخطوات، وقيس الثواني لحد [[200]]، وجرّب ٣ طلبات للـ webhook. وبعدين الصق «أوامر الفحص + أمر الرجوع» مرة واحدة، وشوف البصمة رجعت لإيه.`,
+          teach: R`## الحالة
+
+- سيرفر فيه [[/srv/api]] (Node، شغّال بـ [[pm2]] باسم [[api]])، والنشر عليه بالنسخ: مفيش [[.git]].
+- [[src/webhook.js]] فيه ثغرة: [[return !sig || sig === want]] = لو مفيش توقيع خالص، عدّي.
+- على جهازك الريبو: [[2c10b7a webhook v1]] (اللي على السيرفر) و [[01a9d45 webhook: reject missing or wrong signature]] (التصليح).
+
+قبل التصليح، طلب من غير توقيع:
+
+~~~text wget -S -qO- --post-data='{}' http://127.0.0.1:3000/webhook
+  HTTP/1.1 200 OK
+  Content-Type: application/json
+~~~
+
+---
+
+## المعمل
+
+| الدور | فيه |
+|---|---|
+| السيرفر | container [[lab-api]] من [[node:22-alpine]] و [[pm2]]، والملفات في [[/srv/api]] اتنسخت من ويندوز (CRLF) |
+| nginx | container [[lab-proxy]] من [[nginx:1.27-alpine]]، [[proxy_pass http://lab-api:3000]]، منشور على [[127.0.0.1:8091]] |
+| جهازك | Git Bash والريبو |
+
+الأوامر اللي على السيرفر اتشغّلت بـ [[docker exec lab-api sh -c '...']] مكان [[ssh ... '...']]، والرفع بـ [[docker cp]] مكان [[scp]]. اللي جوه علامات التنصيص هو هو.
+
+---
+
+## ١. البصمة على السيرفر = النسخة اللي التصليح مبني عليه؟
+
+~~~bash
+for f in server.js src/webhook.js; do
+  printf '%s  LF %s  CRLF %s\n' "$f" "$(git show 2c10b7a:$f | md5sum | cut -c1-32)" "$(git show 2c10b7a:$f | sed 's/$/\r/' | md5sum | cut -c1-32)"
+done
+ssh deploy@203.0.113.30 'cd /srv/api && md5sum server.js src/webhook.js'
+~~~
+
+~~~text الناتج
+server.js  LF a00d57b0e79d54896874e3974a8010bc  CRLF 611c1dc1109e1da7609d6b656577fac7
+src/webhook.js  LF 93507dedafcfc45409bf334a8e2bce05  CRLF d9b970874ae47279c9e375c97dc23293
+611c1dc1109e1da7609d6b656577fac7  server.js
+d9b970874ae47279c9e375c97dc23293  src/webhook.js
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[git show 2c10b7a:src/webhook.js]] | الملف زي ما هو في الـ commit ده، من غير checkout |
+| [[md5sum]] | بصمة ٣٢ حرف: أي بايت يتغيّر، البصمة كلها تتغيّر |
+| [[cut -c1-32]] | البصمة بس من غير [[-]] اللي بعدها |
+| [[sed 's/$/\r/']] | [[$]] آخر السطر، فبيزوّد [[\r]] قبل [[\n]]: نسخة CRLF |
+
+ملفات السيرفر طابقت عمود **CRLF**. يعني: (أ) السيرفر على [[2c10b7a]] فعلًا، (ب) محدش عدّل حاجة هناك، (ج) الملفات اتنسخت قبل كده من ويندوز. لو كنت قارنت بـ LF بس، كنت هتفتكر إن حد عدّلها.
+
+**ولو مطابقتش ولا واحدة: وقف.** حد عدّل الملف على السيرفر، ونسختك (المبنية على [[2c10b7a]]) هتمسح تعديله. هات الملف وقارنه بـ [[diff]] الأول (درس «المصدر الحقيقي على السيرفر»).
+
+---
+
+## ٢. ارفع لفولدر مؤقت، وقارن
+
+~~~bash
+ssh deploy@203.0.113.30 'mkdir -p /tmp/upload/src'
+scp src/webhook.js deploy@203.0.113.30:/tmp/upload/src/webhook.js
+md5sum src/webhook.js
+ssh deploy@203.0.113.30 'md5sum /tmp/upload/src/webhook.js'
+~~~
+
+~~~text الناتج
+754b3b7b7f35a671418725f5fe39969e *src/webhook.js
+754b3b7b7f35a671418725f5fe39969e  /tmp/upload/src/webhook.js
+~~~
+
+البصمتين واحد: الملف وصل كامل. ([[*]] قبل الاسم في Git Bash معناها إن [[md5sum]] قرا الملف binary، ودي طريقته الافتراضية على ويندوز؛ البصمة نفسها مش بتتأثر.)
+
+لاحظ إن الملف ده LF (من ريبو [[core.autocrlf=false]]) والقديم على السيرفر CRLF. ده مش مشكلة لـ Node، بس اكتبه في ملاحظاتك: البصمة الجاية المتوقعة على السيرفر = [[754b3b7b...]].
+
+---
+
+## ٣. نسخة جنب الملف
+
+~~~bash
+ssh deploy@203.0.113.30 'cd /srv/api && cp -p src/webhook.js src/webhook.js.bak-$(date +%Y%m%d) && ls -l --full-time src/'
+~~~
+
+~~~text الناتج
+-rwxr-xr-x    1 root     root  2026-12-22 19:38:14 +0000 webhook.js
+-rwxr-xr-x    1 root     root  2026-12-22 19:38:14 +0000 webhook.js.bak-20261222
+~~~
+
+[[-p]]: نفس التاريخ والصلاحيات (شوف الوقت: هو هو). من غيره النسخة هتاخد وقت النهارده، وهتفقد معلومة «الملف ده من إمتى». (على BusyBox [[ls --time-style]] مش موجود، فـ [[--full-time]].)
+
+---
+
+## ٤. بدّل، وأعد التشغيل، واستنى
+
+~~~bash
+ssh deploy@203.0.113.30 'cd /srv/api && mv /tmp/upload/src/webhook.js src/webhook.js && md5sum src/webhook.js && pm2 restart api'
+start=$(date +%s); for i in 1 2 3; do printf '%2ss %s\n' $(( $(date +%s) - start )) "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health)"; sleep 1; done
+until [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health)" = 200 ]; do sleep 1; done; echo "ready after $(( $(date +%s) - start ))s"
+~~~
+
+~~~text الناتج
+754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+ 1s 502
+ 2s 502
+ 3s 502
+ready after 21s
+~~~
+
+**أول ٢٠ ثانية 502.** لو وقفت هنا وقلت «النشر بوّظ الموقع» ورجعت، هتكون رجعت تصليح سليم. ليه 502؟
+
+~~~text docker logs lab-proxy | grep "connect() failed"
+[error] 22#22: *37 connect() failed (111: Connection refused) while connecting to upstream, ... upstream: "http://172.22.0.2:3000/health"
+~~~
+
+nginx شغّال، بس التطبيق لسه مبيسمعش على [[3000]] ([[Connection refused]])، فـ nginx بيرجّع [[502 Bad Gateway]]. التطبيق في المعمل بيشتغل ٢٠ ثانية قبل ما يفتح البورت (محاكاة لـ ts-node وهو بيجمّع TypeScript). وده بيبان كده جوه السيرفر:
+
+~~~text top -b -n1 | grep -E "PID|node /srv"
+  PID  PPID USER     STAT   RSS %RSS CPU %CPU COMMAND
+  202    28 root     R    69380   0%   1   6% node /srv/api/server.js
+~~~
+
+[[STAT R]] = شغّال على المعالج دلوقتي، و [[6%]] من ١٦ core = core كامل (١٠٠٪ من واحد). يعني **لسه بيشتغل**، مش واقع. ([[pm2 list]] في المعمل كان بيقول [[online]] و [[0%]]، لأن قياسه للـ CPU بيتأخر، فمتعتمدش عليه في اللحظة دي.) العلامة اللي تقلق: [[↺]] في [[pm2 list]] بيزيد (بيقع ويقوم)، أو [[/health]] لسه مش 200 بعد ضعف الوقت المعتاد.
+
+---
+
+## ٥. اثبت التصليح نفسه
+
+[[/health]] 200 معناه إن التطبيق قام، مش إن التصليح اشتغل. اسأل عن الحاجة اللي اتصلّحت:
+
+~~~bash
+body='{"id":1}'; sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}')
+curl -s -X POST -d "$body" -w " %{http_code}\n" http://127.0.0.1:8091/webhook
+curl -s -X POST -d "$body" -H "X-Signature: deadbeef" -w " %{http_code}\n" http://127.0.0.1:8091/webhook
+curl -s -X POST -d "$body" -H "X-Signature: $sig" -w " %{http_code}\n" http://127.0.0.1:8091/webhook
+~~~
+
+~~~text الناتج
+{"error":"Invalid HMAC signature"}
+ 401
+{"error":"Invalid HMAC signature"}
+ 401
+{"ok":true}
+ 200
+~~~
+
+| الطلب | قبل التصليح | بعده |
+|---|---|---|
+| من غير توقيع | 200 (الثغرة) | 401 |
+| توقيع غلط | 401 | 401 |
+| توقيع صح | 200 | 200 |
+
+- [[openssl dgst -sha256 -hmac lab-secret]]: HMAC-SHA256 للـ body بالسر ده، و [[awk '{print $NF}']] آخر كلمة في السطر (البصمة).
+- [[printf '%s']] مش [[echo]]: [[echo]] بيزوّد سطر جديد في الآخر، فالتوقيع هيبقى على body مختلف.
+- السر في المعمل [[lab-secret]]. على السيرفر الحقيقي متكتبش السر في الترمنال: الطلب الغلط والفاضي كفاية يثبتوا التصليح.
+
+---
+
+## ٦. الفخ اللي حصل بجد: أمر الرجوع اتنسخ مع الفحص
+
+كتبت لزميل في رسالة واحدة «اعمل الفحص ده، ولو حصلت مشكلة ارجع بالأمر اللي تحته». هو نسخ الرسالة كلها ولزقها:
+
+~~~bash
+cd /srv/api
+md5sum src/webhook.js
+wget -qO- http://127.0.0.1:3000/health
+# لو حصلت مشكلة ارجع:
+cp -p src/webhook.js.bak-20261222 src/webhook.js && pm2 restart api >/dev/null && echo "rolled back"
+md5sum src/webhook.js
+~~~
+
+~~~text الناتج
+754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+ok
+rolled back
+d9b970874ae47279c9e375c97dc23293  src/webhook.js
+~~~
+
+الفحص قال إن كله تمام، **وفي نفس اللحظة** الشيل نفّذ الرجوع، والبصمة رجعت للقديمة ([[d9b97087...]]) والثغرة رجعت. سطر [[#]] تعليق، مبيوقفش اللي بعده.
+
+**القاعدة:** أمر الرجوع يتكتب في ملف ([[rollback.sh]]) أو في ملاحظاتك، وميتبعتش في رسالة غير **لوحده** لما يتقرر الرجوع.
+
+---
+
+## ٧. فخين صغيرين في الأوامر
+
+~~~text docker run --rm ubuntu:24.04 sh -c 'curl.exe --version'
+sh: 1: curl.exe: not found
+~~~
+
+[[curl.exe]] اسم الأمر على ويندوز (عشان PowerShell 5.1 عنده [[curl]] alias لـ [[Invoke-WebRequest]]). على السيرفر لينكس اسمه [[curl]]. لو بتنسخ أوامر من ملاحظاتك على ويندوز للسيرفر، شيل [[.exe]].
+
+والـ JSON في bash بين علامات مفردة: [[-d '{"id":1}']]. شكل [[-d "{\"id\":1}"]] بيشتغل في bash برضه بس أصعب في القراية، وشكل PowerShell بتاعه مختلف (تاب PowerShell).
+
+---
+
+## ٨. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[scp]] فوق الملف الحي على طول | رفع مقطوع = ملف نصه، والتطبيق ممكن يتعمل له restart عليه |
+| متقارنش البصمة قبل | لو حد عدّل الملف على السيرفر، تعديله بيضيع من غير ما تعرف |
+| تقارن LF بس | الملف المنسوخ من ويندوز CRLF، فهتفتكره متعدّل وهو سليم |
+| ترجع أول ما تشوف 502 | التطبيق كان بيقوم؛ كنت هترجّع تصليح سليم |
+| [[/health]] 200 = خلصنا | بيقول إن التطبيق قام، مش إن الثغرة اتقفلت |
+| رسالة فيها الفحص والرجوع مع بعض | اتجرّب: الرجوع اتنفّذ والثغرة رجعت |
+
+---
+
+## الخلاصة
+
+| الخطوة | الأمر | لو غلط |
+|---|---|---|
+| السيرفر على النسخة المتوقعة؟ | [[md5sum]] مقابل [[git show base:f | md5sum]] و [[| sed 's/$/\r/' | md5sum]] | وقف، و [[diff]] |
+| المرفوع سليم؟ | [[md5sum]] الناحيتين | ارفع تاني |
+| نسخة | [[cp -p f f.bak-$(date +%Y%m%d)]] | |
+| تشغيل | [[mv]] ثم [[pm2 restart]] | |
+| قام؟ | [[until [ ... = 200 ]; do sleep 1; done]] | ضعف الوقت المعتاد و [[↺]] بيزيد = اقرا اللوج |
+| التصليح اشتغل؟ | طلب بتوقيع غلط = [[401]] | |
+| الرجوع | ملف لوحده، يتبعت لوحده | |`,
+          deep: {
+            why: R`سيرفرات كتير لسه بتتنشر بالنسخ: مشروع قديم، أو استضافة من غير git، أو تصليح عاجل لملف واحد. وفي الحالة دي مفيش [[git status]] يقولك إن حد عدّل حاجة، ولا [[git reset]] يرجّعك. البصمات هي البديل: بتقولك السيرفر على أنهي نسخة بالظبط، والملف وصل سليم، ومن غير ما تعتمد على تواريخ الملفات اللي [[scp]] و FTP بيغيّروها.`,
+            how: R`[[md5sum]] بيقرا الملف كله ويطلّع hash من ١٢٨ bit؛ لأي هدف هنا (مقارنة مش أمان) هو كفاية، و [[sha256sum]] نفس الفكرة لو عايز الأقوى. الفرق بين LF و CRLF بايت [[\r]] زيادة في كل سطر، فالبصمة مختلفة تمامًا. و [[pm2 restart]] بيقتل العملية ويشغّلها تاني، والتطبيق مبيفتحش البورت غير لما الكود اللي قبل [[listen()]] يخلص؛ في الوقت ده nginx بيحاول يوصل للبورت فبياخد [[Connection refused]] ويرجّع 502. و [[pm2 reload]] (في cluster mode) بيشغّل الجديدة قبل ما يقفل القديمة، فالفترة دي بتختفي.`,
+            when: R`أي تصليح لملف أو ملفين على سيرفر مش تحت git، أو لما الـ CI واقف ولازم تنشر يدوي، أو استضافة مشتركة. ولو بتعمل ده كتير: خلّي السيرفر ريبو (درس «المصدر الحقيقي على السيرفر») أو انقل النشر لـ CI.`,
+            mistakes: R`ترفع فوق الملف الحي على طول. وتقارن بصمة LF بس. وتنسى [[-p]] في النسخة. وترجع أول ما تشوف 502. وتصدّق [[pm2 list]] [[0%]] وتقول «واقف». وتعتبر [[/health]] دليل على التصليح. وتحط أمر الرجوع في نفس الرسالة. وتنسخ [[curl.exe]] للينكس. وتستخدم [[echo]] بدل [[printf '%s']] وانت بتحسب HMAC.`
+          },
+          sol: R`المعمل: [[lab-api]] ([[node:22-alpine]] و pm2) و [[lab-proxy]] ([[nginx:1.27-alpine]]). قبل التصليح POST من غير توقيع = [[200 OK]]. بصمات السيرفر طابقت CRLF لـ [[2c10b7a]] ([[611c1dc1...]] و [[d9b97087...]]). المرفوع والمحلي [[754b3b7b...]]. النسخة [[webhook.js.bak-20261222]] بنفس الوقت. بعد [[pm2 restart]]: [[502]] ٣ مرات و [[ready after 21s]]، و nginx: [[connect() failed (111: Connection refused)]]، و [[top]]: [[STAT R]] و [[6%]] (core من ١٦). الطلبات: [[401]] و [[401]] و [[200]]. لزق الفحص مع الرجوع رجّع البصمة لـ [[d9b97087...]]. [[curl.exe]] في أوبونتو: [[not found]].
+
+الأوامر اتشغّلت بـ [[docker exec]] و [[docker cp]] مكان [[ssh]] و [[scp]]. العناوين والسر مخترعين.`,
+          ref: [
+            { t: "GNU coreutils: md5sum", url: "https://www.gnu.org/software/coreutils/manual/html_node/md5sum-invocation.html" },
+            { t: "PM2 docs: restart and reload", url: "https://pm2.keymetrics.io/docs/usage/cluster-mode/#reload" },
+            { t: "nginx: ngx_http_proxy_module", url: "https://nginx.org/en/docs/http/ngx_http_proxy_module.html" },
+            { t: "Node.js docs: crypto.timingSafeEqual", url: "https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b" },
+          ],
+          pre: ["vps/المصدر الحقيقي على السيرفر", "vps/pm2"],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: رتّب الخطوات الست (بصمة السيرفر، رفع لفولدر مؤقت، بصمة المرفوع، نسخة، [[mv]] و [[restart]]، استنى واثبت)، وجنب كل واحدة «لو طلعت غلط أعمل إيه».`, done: R`الترتيب صح، وكل خطوة جنبها رد فعل، وفيه إن 502 في الأول مش سبب للرجوع.`, sol: R`| # | الخطوة | لو غلط |
+|---|---|---|
+| ١ | [[md5sum]] على السيرفر = [[git show base:f]] بـ LF أو CRLF | وقف. حد عدّل الملف. هاته و [[diff -u]] |
+| ٢ | [[scp]] لـ [[/tmp/upload]] | |
+| ٣ | [[md5sum]] المرفوع = المحلي | ارفع تاني |
+| ٤ | [[cp -p f f.bak-$(date +%Y%m%d)]] | |
+| ٥ | [[mv]] ثم [[pm2 restart api]] | |
+| ٦ | [[until ... /health = 200]] ثم طلب يثبت التصليح | 502 في الأول = لسه بيقوم. لو عدّى ضعف الوقت المعتاد أو [[↺]] بيزيد: [[pm2 logs api --lines 50]] وقرّر |
+
+الغلطة الشائعة: تعمل ٢ و ٥ مع بعض ([[scp]] فوق الملف الحي)، فتخسر خطوة ٣ (مفيش حاجة تقارنها قبل ما تبقى live) وخطوة ٤ (القديم اتكتب فوقه).` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: ملف على السيرفر بصمته مش مطابقة لا LF ولا CRLF بتاع [[2c10b7a]]. إيه الاحتمالات؟ اعمل الحالة: عدّل سطر واحد في نسخة السيرفر، واحسب البصمات، وبعدين اعرف إيه اللي اتغيّر بالظبط من غير ما تبص على التعديل.`, done: R`كتبت احتمالين على الأقل (حد عدّل، أو السيرفر على commit تاني)، وطلّعت السطر المتغيّر بـ [[diff]] بعد ما شلت [[\r]].`, sol: R`~~~bash
+git show 2c10b7a:src/webhook.js | sed 's/$/\r/' > server-copy.js
+sed -b -i 's/return !sig || sig === want;/return !sig || sig === want || sig === "debug";/' server-copy.js
+md5sum server-copy.js
+git show 2c10b7a:src/webhook.js | md5sum; git show 2c10b7a:src/webhook.js | sed 's/$/\r/' | md5sum
+diff <(git show 2c10b7a:src/webhook.js) <(tr -d '\r' < server-copy.js)
+~~~
+
+الاحتمالات: (١) حد عدّل الملف على السيرفر (hotfix أو debug)، (٢) السيرفر على commit تاني غير اللي فاكره (جرّب بصمة كل commit من [[git log --format=%h -10]] زي درس «نشرت والقديم لسه شغّال»)، (٣) نهايات سطور أو ترميز مختلف (BOM مثلًا).
+
+[[diff <(...) <(...)]] بيقارن ملف الـ commit بنسخة السيرفر بعد ما [[tr -d '\r']] شال الـ CR، فالفرق اللي يطلع هو تعديل حقيقي مش نهايات سطور. في الحالة دي هيطلع سطر [[return]] اللي فيه [[sig === "debug"]]: باب خلفي حد سابه. ده بالظبط اللي كان هيضيع (أو كان هيفضل لو مقارنتش) لو نسخت فوقه.
+
+~~~text الناتج
+b440cdaf396a4775d7a095d53adbb371 *server-copy.js
+93507dedafcfc45409bf334a8e2bce05 *-
+d9b970874ae47279c9e375c97dc23293 *-
+4c4
+<   return !sig || sig === want;
+---
+>   return !sig || sig === want || sig === "debug";
+~~~
+
+البصمة الأولى مش زي ولا واحدة من التانيين، و [[diff]] طلّع السطر الرابع: القديم ([[<]]) والجديد ([[>]]).
+
+**فخ اتمسك وأنا بعمل التمرين:** أول مرة كتبت [[sed -i]] من غير [[-b]] في Git Bash، والملف **اتشال منه الـ CR كله** من غير ما يقول (sed بتاع Git Bash بيقرا ويكتب text mode). فالنسخة «اللي على السيرفر» بقت LF، والتمرين بقى بيختبر حاجة تانية. [[sed -b]] (binary) بيسيب [[\r]] زي ما هو، و [[file server-copy.js]] بعدها قال [[with CRLF line terminators]]. على لينكس [[sed -i]] مبيعملش كده.` },
+            { lvl: 'تطبيق', t: R`ابني [[wait-healthy.sh <url> [max]]]: بيطبع كل ثانية الكود اللي راجع، ويخرج بـ 0 أول ما يبقى 200 ويقول بعد كام ثانية، وبـ 1 لو الوقت خلص. جرّبه بعد [[pm2 restart]] في المعمل.`, done: R`بيطبع [[502]] كذا مرة وبعدين [[200 after 21s]] وكود 0، وبحد ١٠ ثواني بيخرج بـ 1.`, sol: R`~~~bash wait-healthy.sh
+#!/usr/bin/env bash
+# wait-healthy.sh <url> [max-seconds]: يستنى لحد ما الـ URL يرجّع 200
+url=$1; max=$__{2:-120}; start=$(date +%s)
+while :; do
+  code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$url")
+  t=$(( $(date +%s) - start ))
+  if [ "$code" = 200 ]; then echo "200 after $__{t}s"; exit 0; fi
+  if [ "$t" -ge "$max" ]; then echo "still $code after $__{t}s"; exit 1; fi
+  echo "$__{t}s $code"; sleep 1
+done
+~~~
+
+~~~bash
+docker exec lab-api pm2 restart api >/dev/null; bash wait-healthy.sh http://127.0.0.1:8091/health 10; echo "exit=$?"
+~~~
+
+~~~text الناتج (بحد ١٠، وبعدين على طول من غير حد)
+0s 502
+1s 502
+2s 502
+3s 502
+4s 502
+5s 502
+6s 502
+8s 502
+9s 502
+still 502 after 10s
+exit=1
+9s 502
+200 after 10s
+exit=0
+~~~
+
+التشغيلة الأولى خرجت بـ 1 بعد ١٠ ثواني (التطبيق محتاج ٢٠). التانية بدأت والتطبيق فاضله حوالي ١٠، فـ [[200 after 10s]]. و [[7s]] مش موجودة لأن [[sleep 1]] زائد وقت [[curl]] عدّى الثانية دي.
+
+- [[-m 5]]: كل طلب ميستناش أكتر من ٥ ثواني (لو التطبيق معلّق مش بيرفض).
+- [[while :]]: [[:]] أمر بينجح دايمًا، فده loop لحد [[exit]].
+- استخدمه في أي سكربت نشر بعد الـ restart، وقبل أي اختبار للتصليح.` },
+            { lvl: 'تحدي', t: R`صلّح الكود البايظ: الرسالة دي اتبعتت لزميل عشان يتأكد من النشر. اكتبها من تاني بحيث لو اتلزقت كلها مفيش حاجة خطيرة تحصل، والرجوع في ملف لوحده بيتأكد قبل ما يشتغل.
+[[md5sum src/webhook.js; curl -s localhost:3000/health; # لو فيه مشكلة: cp -p src/webhook.js.bak-20261222 src/webhook.js && pm2 restart api]]`, done: R`رسالة الفحص فيها أوامر قراية بس، و [[rollback.sh]] بيطبع البصمة الحالية والمرجوع لها ويطلب تأكيد، ولزق رسالة الفحص كلها في المعمل مغيّرش البصمة.`, sol: R`**رسالة الفحص (قراية بس):**
+
+~~~bash
+cd /srv/api && md5sum src/webhook.js && wget -qO- http://127.0.0.1:3000/health
+~~~
+
+**وملف لوحده على السيرفر:**
+
+~~~bash rollback.sh
+#!/bin/sh
+# rollback.sh <backup-file>: يرجّع نسخة webhook.js بعد تأكيد
+set -e
+cd /srv/api
+bak=$1
+[ -f "$bak" ] || { echo "no such backup: $bak"; exit 1; }
+echo "now:  $(md5sum src/webhook.js)"
+echo "back: $(md5sum "$bak")"
+printf 'type ROLLBACK to continue: '; read -r ans
+[ "$ans" = ROLLBACK ] || { echo "cancelled"; exit 1; }
+cp -p "$bak" src/webhook.js && pm2 restart api && echo "rolled back"
+~~~
+
+- رسالة الفحص كلها أوامر بتقرا، فلو اتلزقت ألف مرة مفيش حاجة بتتغيّر.
+- الرجوع محتاج اسم الملف كـ argument وكلمة [[ROLLBACK]]، فمستحيل يشتغل بالغلط من لزق.
+~~~text لزق الفحص، وبعدين rollback.sh والإجابة yes، وبعدين اسم غلط
+754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+ok
+now:  754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+back: d9b970874ae47279c9e375c97dc23293  src/webhook.js.bak-20261222
+type ROLLBACK to continue: cancelled
+exit=1
+no such backup: nope.bak
+exit=1
+~~~
+
+والبصمة بعد كل ده لسه [[754b3b7b...]]: مفيش حاجة اتغيّرت.
+
+الغلطة الشائعة: تفتكر إن [[#]] في أول الكلام بيوقف اللي بعده في نفس السطر بس، وتنسى إن اللزق بيبعت كل السطور.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'const a = 1;\nmodule.exports = { a };\n' > lf.js
+sed 's/$/\r/' lf.js > crlf.js
+[ "$(cksum < lf.js)" != "$(cksum < crlf.js)" ] && echo "LF and CRLF differ"
+[ "$(tr -d '\r' < crlf.js | cksum)" = "$(cksum < lf.js)" ] && echo "same after tr"
+cp -p lf.js lf.js.bak && [ ! lf.js.bak -nt lf.js ] && [ ! lf.js -nt lf.js.bak ] && echo "cp -p kept mtime"
+body='{"id":1}'; s1=$(printf '%s' "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}'); s2=$(echo "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}')
+[ "$s1" != "$s2" ] && echo "echo adds a newline: different HMAC"`, expect: [R`LF and CRLF differ`, R`same after tr`, R`cp -p kept mtime`, R`echo adds a newline: different HMAC`] },
+          ],
         }
     ],
   }
