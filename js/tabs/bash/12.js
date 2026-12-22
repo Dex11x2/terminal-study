@@ -852,7 +852,7 @@ for i in $(seq 1 30); do tasklist | grep -qi vpnlab || break; sleep 2; done
 2. **التضييق:** [[ls -ld]] = [[drwx]] (فولدر) مش [[lrwx]] (link)، و [[du -sh]] = الحجم كله، و [[test -L]] = لأ.
 3. **السبب:** MSYS2 من غير [[winsymlinks]] بيعمل نسخة (ويندوز محتاج صلاحية عشان symlink حقيقي).
 4. **الحل:** فولدر: [[New-Item -ItemType Junction]] في pwsh (من غير أدمن). ملف أو symlink حقيقي: Developer Mode + [[MSYS=winsymlinks:nativestrict]]. أو متعملش link خالص (مسار في الإعدادات).
-5. **التأكيد:** [[cmd /c dir]] = [[<JUNCTION>]]، و [[node]] بيقرا جواه، و [[du]] على الأب مزادش.
+5. **التأكيد:** [[(Get-Item nm_junc).LinkType]] = [[Junction]]، و [[node]] بيقرا جواه. ([[dir]] مش كفاية: بيكتب [[<JUNCTION>]] حتى للـ link البايظ.)
 6. **المنع:** بعد أي [[ln -s]] في Git Bash: [[ls -ld]].`,
           example: R`ln -sf ../site/node_modules node_modules_site
 ls -ld node_modules_site
@@ -933,7 +933,7 @@ Reparse Tag Value : 0xa000001d
 node: EACCES
 ~~~
 
-الـ tag [[0xa000001d]] هو نوع link بتاع لينكس-على-ويندوز (WSL)، مش symlink ويندوز ([[0xa000000c]]). أدوات Git Bash بتفهمه، و [[node.exe]] (وأي برنامج ويندوز) مبيقدرش يفتحه. **«[[ls]] قال link» مش دليل إن البرنامج اللي هيستخدمه شايفه.**
+[[dir]] كتب [[<JUNCTION>]]، فـ **[[dir]] مش بيفرّق** بين ده والـ Junction السليم. الـ tag [[0xa000001d]] هو نوع link بتاع لينكس-على-ويندوز (WSL)، مش symlink ويندوز ([[0xa000000c]]). أدوات Git Bash بتفهمه، و [[node.exe]] (وأي برنامج ويندوز) مبيقدرش يفتحه. **«[[ls]] قال link» مش دليل إن البرنامج اللي هيستخدمه شايفه.**
 
 ## ٤. اللي نفع: Junction
 
@@ -976,7 +976,7 @@ node readdir: [ 'pkg' ]
 - في git: الـ symlinks اللي في الريبو بتطلع ملفات نصية فيها المسار لو [[core.symlinks=false]] (الافتراضي في Git for Windows من غير Developer Mode، من الوثائق).`,
           deep: {
             why: R`ويندوز ولينكس الاتنين فيهم symlinks، بس ويندوز بيحميها بصلاحية. MSYS2 بيختار إن [[ln -s]] ميقعش، فبيعمل حاجة تانية (نسخة أو link من نوع تاني) ويرجّع نجاح. والنتيجة: أمر «نجح» وعمل حاجة غير اللي انت فاكره، وده أخطر من أمر وقع.`,
-            how: R`[[ls -ld]] أول حرف ([[d]] ولا [[l]])، و [[du -sh]] (link = تقريبًا صفر)، و [[test -L]]. ولأن [[ls]] ممكن يقول [[l]] لـ link برامج ويندوز مش فاهماه، اسأل ويندوز كمان: [[cmd //c "dir /a"]] (بيكتب [[<SYMLINKD>]] أو [[<JUNCTION>]])، و [[fsutil reparsepoint query]]، والأهم: البرنامج اللي هيستخدمه ([[node -e "fs.readdirSync(...)"]]). ولو محتاج link لفولدر من غير صلاحيات، [[New-Item -ItemType Junction]] بمسار كامل، واختبره بنفس البرنامج.`,
+            how: R`[[ls -ld]] أول حرف ([[d]] ولا [[l]])، و [[du -sh]] (link = تقريبًا صفر)، و [[test -L]]. ولأن [[ls]] ممكن يقول [[l]] لـ link برامج ويندوز مش فاهماه، اسأل ويندوز كمان: [[(Get-Item <name>).LinkType]] في pwsh ([[Junction]] أو [[SymbolicLink]]، وفاضي للـ link اللي MSYS عمله بـ [[native]])، و [[fsutil reparsepoint query]] (الـ tag). و [[cmd //c "dir /a"]] لوحده مش كفاية: كتب [[<JUNCTION>]] للـ link البايظ كمان. والأهم: البرنامج اللي هيستخدمه ([[node -e "fs.readdirSync(...)"]]). ولو محتاج link لفولدر من غير صلاحيات، [[New-Item -ItemType Junction]] بمسار كامل، واختبره بنفس البرنامج.`,
             when: R`أي [[ln -s]] في Git Bash، وأي سكربت مكتوب للينكس وبيتشغّل على ويندوز، وأي أداة بتمشي على الفولدرات (Tailwind، أو bundler، أو [[du]]، أو backup) وفجأة بقت تشوف ملفات زيادة.`,
             mistakes: R`- تصدّق [[exit 0]] من [[ln -s]].
 - تصدّق [[ls]] لما قال [[lrwx]] من غير ما تجرّب البرنامج الحقيقي.
@@ -984,7 +984,7 @@ node readdir: [ 'pkg' ]
 - تعمل Junction بمسار نسبي.
 - تشغّل كل حاجة أدمن عشان link.`,
           },
-          sol: R`اتجرّب في Git Bash (MSYS 3.6، من غير Developer Mode): نسخة و [[2.0M]]، و [[nativestrict]] = [[Operation not permitted]]، و [[native]] = link بـ tag [[0xa000001d]] و [[node]] = [[EACCES]]. pwsh 7.7: [[SymbolicLink]] = [[Administrator privilege required for this operation.]]، و [[Junction]] اشتغل و [[node]] قرا [[pkg]]. لينكس في [[ubuntu:24.04]]: [[lrwx]] و [[0]]. جدول [[winsymlinks]] و [[core.symlinks]] من وثائق MSYS2 و Git for Windows. رقم الـ tag [[0xa000000c]] لـ symlink ويندوز من وثائق Microsoft.`,
+          sol: R`اتجرّب في Git Bash (MSYS 3.6، من غير Developer Mode): نسخة و [[2.0M]]، و [[nativestrict]] = [[Operation not permitted]]، و [[native]] = link بـ tag [[0xa000001d]] و [[node]] = [[EACCES]] و [[LinkType]] فاضي و [[dir]] = [[<JUNCTION>]]. pwsh 7.7: [[SymbolicLink]] = [[Administrator privilege required for this operation.]]، و [[Junction]] اشتغل و [[node]] قرا [[pkg]]. لينكس في [[ubuntu:24.04]]: [[lrwx]] و [[0]]. جدول [[winsymlinks]] و [[core.symlinks]] من وثائق MSYS2 و Git for Windows. رقم الـ tag [[0xa000000c]] لـ symlink ويندوز من وثائق Microsoft.`,
           ref: [
             { t: "MSYS2: Symlinks", url: "https://www.msys2.org/docs/symlinks/" },
             { t: "Cygwin: Symbolic links (winsymlinks modes)", url: "https://cygwin.com/cygwin-ug-net/using.html#pathnames-symlinks" },

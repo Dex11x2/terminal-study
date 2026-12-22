@@ -2275,7 +2275,7 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|ln -s في Git Bash عمل نسخة مش link": {
-  "hash": "2b5c4fdccaa3",
+  "hash": "83e54406a26a",
   "date": "2026-12-22",
   "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
  },
@@ -6595,9 +6595,9 @@
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
  "docker|docker pull: TLS handshake timeout": {
-  "hash": "84a10fd9d754",
+  "hash": "64f2fd9619d8",
   "date": "2026-12-22",
-  "on": "Git Bash + Docker 29.6 (exit codes 3/125/126/127 measured)"
+  "on": "Git Bash + Docker 29.6 (exit codes measured); pull errors from a real session"
  },
  "docker|docker run": {
   "hash": "4e74dcb35be3",
@@ -8800,7 +8800,7 @@
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
  "git|clone --no-checkout و git diff: كل الملفات ممسوحة": {
-  "hash": "3f985cbf2706",
+  "hash": "1d59a1ace930",
   "date": "2026-12-22",
   "on": "Git Bash 2.x (Windows) + lab-git docker (git 2.45.4)"
  },
