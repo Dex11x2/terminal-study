@@ -1806,6 +1806,300 @@ volumes:
 networks:
   proxy:
     name: proxy`
+        },
+        {
+          cmd: "compose قال Started والموقع 000",
+          title: "docker compose up -d قال Started ورجع 0، و curl بيرجّع 000: nginx وقع بعدها بجزء من الثانية بسبب سطر في الإعدادات",
+          learn: R`تعرف إن [[Started]] معناها «Docker شغّل الـ process»، مش «البرنامج قام وشغّال»، وتلاقي الـ container الواقع بـ [[docker ps -a]] (مش [[docker compose ps]] لوحده)، وتقرا السبب من [[logs]]، وتفهم ليه مسافة في regex بتكسر سطر [[location]] في nginx، وتختبر الإعدادات بـ [[nginx -t]] في container مؤقت قبل ما ترفع، وتخلّي [[up]] نفسه يفشل لو الخدمة وقعت بـ [[--wait]].`,
+          out: R`[[docker compose up -d --wait]] بيرجّع [[0]] بعد ما الخدمة تبقى شغّالة فعلًا، و [[docker ps]] بيقول [[Up]]، و [[curl]] بيرجّع [[200]]، والـ redirect اللي فيه مسافة بيرجّع [[301]].`,
+          desc: R`ضفت redirect في إعدادات nginx لمسار قديم فيه مسافة ([[/old files/]])، وعملت [[docker compose up -d]]. الأمر طبع [[Container ... Started]] ورجع بكود [[0]]. بعدها [[curl]] رجّع [[000]]، يعني مفيش حد رد خالص.
+السبب إن [[Started]] بتتطبع لحظة ما Docker يشغّل الـ process، و nginx قرا الإعدادات بعدها بجزء من الثانية ولقى غلط وخرج بكود [[1]]. compose مبيستناش يشوف هيحصل إيه بعد كده.
+الترتيب:
+1. [[docker ps -a]] (بـ [[-a]]): الـ container [[Exited (1)]].
+2. [[docker compose logs]]: [[nginx: [emerg] invalid number of arguments in "location" directive ... :4]].
+3. السطر ٤: regex فيه مسافة من غير تنصيص، فـ nginx شافه كلمتين.
+4. الحل: تقوّس الـ regex ([[location ~* "^/old files/(.*)$"]]).
+5. المنع: [[nginx -t]] في container مؤقت قبل الرفع، و [[up -d --wait]] عشان الأمر نفسه يفشل لو الخدمة وقعت.`,
+          example: R`docker compose -p lab-started up -d
+curl -s -o /dev/null -w "%{http_code}\n" -m 5 http://127.0.0.1:8090/; echo "curl exit=$?"
+docker ps -a --filter name=lab-started --format '{{.Names}}: {{.Status}}'
+docker compose -p lab-started logs web | tail -3
+docker run --rm -v "$PWD/site.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t
+docker compose -p lab-started up -d --wait; echo "exit=$?"`,
+          lines: [
+            R`شغّل المشروع في الخلفية. [[-p lab-started]] = اسم المشروع، وكل الـ containers والشبكة بيبدأوا بيه. بيطبع [[Started]] ويرجع [[0]] حتى لو nginx هيقع بعدها بلحظة.`,
+            R`[[-o /dev/null]] ارمي الصفحة، و [[-w "%{http_code}"]] اطبع الكود بس، و [[-m 5]] متستناش أكتر من ٥ ثواني. [[000]] = مفيش رد HTTP خالص، و [[curl exit=7]] = الاتصال اترفض (مفيش حد سامع على البورت).`,
+            R`[[-a]] = اطبع الواقف كمان. [[docker compose ps]] من غير [[-a]] بيطبع الشغّال بس، فممكن يطلع فاضي وتفتكر إن مفيش حاجة اتعملت.`,
+            R`[[logs web]] = اللي خدمة [[web]] طبعته. [[tail -3]] = آخر ٣ سطور، وفيهم الـ [[emerg]] ورقم السطر.`,
+            R`container مؤقت بنفس الصورة، والملف الجديد مركّب مكان الإعدادات، والأمر [[nginx -t]] بدل التشغيل: بيختبر وبيخرج. [[--rm]] = امسحه بعدها. على Git Bash استخدم [[$(pwd -W)]] بدل [[$PWD]] (درس «Git Bash ومسارات docker»).`,
+            R`[[--wait]] = استنى لحد ما الخدمات تبقى شغّالة (أو healthy لو ليها healthcheck)، ولو واحدة وقعت ارجع بكود غير صفر. [[echo "exit=$?"]] لازم يبقى بعد الأمر على طول، **مش بعد pipe**.`,
+          ],
+          try: R`اعمل [[site.conf]] فيه [[location ~* ^/old files/(.*)$ { return 301 /files/$1; }]] و [[compose.yml]] بـ [[nginx:1.27-alpine]] على [[127.0.0.1:8090]]. شغّل [[up -d]] وشوف [[Started]] و [[000]]. امشي على الترتيب. جرّب [[nginx -t]] على الملف الغلط وعلى نسختين مصلّحين (تنصيص، و [[\ ]] قبل المسافة). وبعدين [[up -d --wait]] قبل وبعد التصليح.`,
+          teach: R`## العَرَض
+
+~~~text docker compose -p lab-started up -d
+ Network lab-started_default Creating
+ Network lab-started_default Created
+ Container lab-started-web-1 Creating
+ Container lab-started-web-1 Created
+ Container lab-started-web-1 Starting
+ Container lab-started-web-1 Started
+~~~
+
+الكود [[0]]. كله شكله تمام. بس:
+
+~~~text curl -s -o /dev/null -w "%{http_code}\n" -m 5 http://127.0.0.1:8090/; echo "curl exit=$?"
+000
+curl exit=7
+~~~
+
+[[000]] مش كود HTTP. ده [[curl]] بيقولك «مجاليش رد خالص». و [[exit=7]] = «مقدرتش أتصل». يعني مفيش برنامج سامع على البورت.
+
+---
+
+## المعمل
+
+~~~nginx site.conf
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    location ~* ^/old files/(.*)$ { return 301 /files/$1; }
+    location / { try_files $uri $uri/ =404; }
+}
+~~~
+
+~~~yaml compose.yml
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports: ["127.0.0.1:8090:80"]
+    volumes:
+      - ./site.conf:/etc/nginx/conf.d/default.conf:ro
+~~~
+
+السطر ٤: أي حد يطلب [[/old files/a.txt]] يتحوّل لـ [[/files/a.txt]] ([[301]] = اتنقل على طول). [[~*]] = regex من غير ما يفرق بين capital و small، و [[(.*)]] بيمسك باقي المسار، و [[$1]] بيحطه في العنوان الجديد.
+
+---
+
+## الخطوة ١: الـ container فين؟
+
+~~~text docker compose -p lab-started ps
+NAME      IMAGE     COMMAND   SERVICE   CREATED   STATUS    PORTS
+~~~
+
+فاضي. [[compose ps]] بيطبع الشغّال بس. بـ [[-a]]:
+
+~~~text docker ps -a --filter name=lab-started --format '{{.Names}}: {{.Status}}'
+lab-started-web-1: Exited (1) 2 seconds ago
+~~~
+
+موجود، و **وقع** بكود [[1]] بعد ثانيتين بالكتير من [[Started]]. كود [[1]] = البرنامج نفسه قرر يخرج بخطأ (مش [[137]] اتقتل، ولا [[143]] حد وقّفه).
+
+---
+
+## الخطوة ٢: قال إيه قبل ما يقع؟
+
+~~~text docker compose -p lab-started logs web | tail -3
+web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
+web-1  | 2026/12/22 20:16:20 [emerg] 1#1: invalid number of arguments in "location" directive in /etc/nginx/conf.d/default.conf:4
+web-1  | nginx: [emerg] invalid number of arguments in "location" directive in /etc/nginx/conf.d/default.conf:4
+~~~
+
+- [[emerg]] = أعلى مستوى خطأ في nginx: «مش هقدر أشتغل خالص».
+- [[1#1]] = رقم الـ process (1، يعني nginx هو العملية الأساسية في الـ container) ورقم الـ connection.
+- [[default.conf:4]] = السطر ٤ في الملف ده، وده الملف بتاعنا لأنه متركّب مكانه.
+
+---
+
+## الخطوة ٣: ليه السطر ٤ غلط؟
+
+nginx بيقسم كل سطر على المسافات. [[location]] بيقبل حاجتين بالكتير: نوع المطابقة ([[~*]]) والنمط. السطر بتاعنا:
+
+~~~text
+location  ~*  ^/old  files/(.*)$  {
+          ١     ٢      ٣
+~~~
+
+المسافة اللي جوه المسار قسمت النمط لكلمتين، فبقوا تلاتة. عشان كده [[invalid number of arguments]]: الرسالة حرفيًا «عدد الكلمات غلط».
+
+---
+
+## الخطوة ٤: التصليح، واختباره قبل الرفع
+
+اختبر الملف الحالي في container مؤقت:
+
+~~~bash
+docker run --rm -v "$PWD/site.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t
+~~~
+
+~~~text آخر ٣ سطور (قبلهم سطور entrypoint الصورة)
+nginx: [emerg] invalid number of arguments in "location" directive in /etc/nginx/conf.d/default.conf:4
+nginx: configuration file /etc/nginx/nginx.conf test failed
+~~~
+
+والكود [[1]]. نفس الخطأ، **من غير ما تلمس الموقع الحقيقي**. السطور اللي قبلهم ([[/docker-entrypoint.sh: Launching ...]]) لأن الصورة بتشغّل سكربتات الإعداد بتاعتها قبل أي أمر يبدأ بـ [[nginx]]. لو عايزها تسكت: [[--entrypoint nginx ... nginx:1.27-alpine -t]].
+
+حلّين، وجرّبت الاتنين:
+
+~~~nginx التنصيص (الأوضح)
+    location ~* "^/old files/(.*)$" { return 301 /files/$1; }
+~~~
+
+~~~nginx backslash قبل المسافة
+    location ~* ^/old\ files/(.*)$ { return 301 /files/$1; }
+~~~
+
+~~~text nginx -t على كل واحد
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+~~~
+
+التنصيص أحسن: بيبان من أول نظرة إن النمط كله حتة واحدة، ومش محتاج تفتكر تهرّب كل مسافة.
+
+> المتصفح بيبعت المسافة [[%20]]، و nginx بيفك الترميز قبل ما يقارن بـ [[location]]، فالنمط بيتكتب بمسافة عادية مش [[%20]].
+
+---
+
+## الخطوة ٥: ارفع، والأمر نفسه يقولك لو وقع
+
+قبل التصليح، بـ [[--wait]]:
+
+~~~text docker compose -p lab-started up -d --wait; echo "exit=$?"
+ Container lab-started-web-1 Started
+ Container lab-started-web-1 Waiting
+container lab-started-web-1 exited (1)
+exit=1
+~~~
+
+دلوقتي [[up]] نفسه فشل بكود [[1]]. أي سكربت نشر أو CI هيقف هنا بدل ما يكمّل ويقول «تم».
+
+**فخ حصل فعلًا في المعمل:** أول مرة شغّلت [[up -d --wait 2>&1 | tail -3; echo "exit=$?"]] طلع [[exit=0]]، مع إن السطر اللي فوقه [[exited (1)]]. الـ [[$?]] بعد pipe = كود **آخر** أمر فيه ([[tail]])، مش [[docker compose]]. الحل [[set -o pipefail]] أو متحطش pipe (الفخ ده مشروح في قضية «نشرت والقديم لسه شغّال»).
+
+بعد التصليح:
+
+~~~bash
+cp fixed.conf site.conf
+docker compose -p lab-started up -d --wait
+docker ps --filter name=lab-started --format '{{.Names}}: {{.Status}}'
+curl -s -o /dev/null -w "%{http_code}\n" "http://127.0.0.1:8090/old%20files/a.txt"
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8090/
+~~~
+
+~~~text
+ Container lab-started-web-1 Healthy
+lab-started-web-1: Up Less than a second
+301
+200
+~~~
+
+[[Healthy]] هنا معناها إن compose استنى لحد ما الـ container بقى شغّال (الصورة دي مفيهاش healthcheck، فـ «شغّال» كفاية). لو ليها healthcheck كان هيستنى الفحص ينجح.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[sleep 5 && curl]] بعد [[up -d]] | بيعرّفك إن في مشكلة بس مش ليه، ولو البرنامج بطيء في القيام هتاخد إنذار كاذب |
+| [[restart: always]] | nginx هيفضل يقوم ويقع كل ثانية ([[Restarting (1)]])، والمشكلة لسه موجودة، واللوج هيتملي |
+| تعدّل الملف جوه الـ container بـ [[docker exec]] | الـ container واقع أصلًا، ومتركّب [[:ro]]، والتعديل هيضيع مع أول [[up]] |
+| تتشال الـ regex وتحط [[location /old]] | بيمسك أي حاجة بتبدأ بـ [[/old]] ومن غير [[$1]]، يعني بتغيّر السلوك عشان تهرب من التنصيص |
+
+---
+
+## المنع
+
+١. أي تعديل في إعدادات nginx: [[nginx -t]] **قبل** الرفع، في container مؤقت بنفس نسخة الصورة (درس «nginx -t في container مؤقت»)، وعلى السيرفر [[nginx -t && nginx -s reload]] بدل [[restart]].
+٢. سكربتات النشر: [[docker compose up -d --wait]]، ومن غير pipe بعدها، أو مع [[set -o pipefail]].
+٣. بعد أي نشر: [[curl]] على صفحة حقيقية والكود المتوقع، مش [[Started]].
+٤. [[docker ps -a]] مش [[docker ps]] لما تدوّر على حاجة «مش موجودة».`,
+          deep: {
+            why: R`[[Started]] من أكتر الكلمات اللي بتطمّن غلط في Docker. compose بيعتبر شغله خلص لما الـ process تبدأ، وأي غلط في إعدادات البرنامج بيظهر بعدها بجزء من الثانية في اللوج بس. ولو الأمر في سكربت نشر، السكربت هيقول «تم» والموقع واقع. معرفة الفرق، و [[ps -a]]، و [[logs]]، و [[--wait]]، بيحوّل الغلط الصامت لغلط بيوقف النشر.`,
+            how: R`[[docker compose up -d]] بيعمل الـ container ويطلب من Docker يبدأه، ويرجع أول ما الـ process تتعمل. nginx في الصورة الرسمية هو العملية رقم ١، فلما يخرج الـ container كله بيقف بنفس الكود. [[--wait]] بيخلي compose يراقب حالة كل خدمة: لو ليها healthcheck يستنى [[healthy]]، ولو مالهاش يستنى [[running]]، ولو خرجت يرجّع خطأ. ومحلل إعدادات nginx بيقسم على المسافات إلا جوه علامات تنصيص أو بعد [[\]]، وكل directive ليها عدد كلمات مسموح.`,
+            when: R`بعد أي تعديل في إعدادات nginx (أو أي برنامج بيقرا ملف إعدادات وقت القيام)، وفي كل سكربت نشر بـ compose، ولما [[curl]] يرجّع [[000]] أو [[502]] بعد نشر، ولما [[docker compose ps]] يطلع فاضي.`,
+            mistakes: R`تصدّق [[Started]]. وتبص في [[docker compose ps]] من غير [[-a]] وتفتكر مفيش container. وتحط [[| tail]] بعد [[up --wait]] فالكود يضيع. وتكتب [[%20]] في الـ regex بدل مسافة. وتحل المشكلة بـ [[restart: always]] فيقع ويقوم للأبد. وتختبر [[nginx -t]] بنسخة nginx غير اللي في الصورة. وتنسى إن [[000]] مش كود HTTP: ده «مفيش رد».`,
+          },
+          sol: R`المعمل (Docker، [[nginx:1.27-alpine]]، مشروع [[lab-started]] على [[127.0.0.1:8090]]): [[up -d]] طبع [[Started]] و [[exit=0]]، و [[curl]] = [[000]] و [[curl exit=7]]. [[compose ps]] فاضي، و [[ps -a]] = [[Exited (1) 2 seconds ago]]. اللوج: [[invalid number of arguments in "location" directive ... default.conf:4]]. [[nginx -t]] في container مؤقت: [[test failed]] بكود 1، والنسختين المصلّحتين (تنصيص و [[\ ]]): [[test is successful]]. [[up -d --wait]] قبل التصليح: [[exited (1)]] و [[exit=1]]، ومع [[| tail -3]] طلع [[exit=0]]. بعد التصليح: [[Healthy]] و [[Up]] و [[301]] و [[200]]. الأسماء والبورتات مخترعة.`,
+          ref: [
+            { t: "Docker docs: docker compose up (--wait)", url: "https://docs.docker.com/reference/cli/docker/compose/up/" },
+            { t: "Docker docs: docker compose ps (--all)", url: "https://docs.docker.com/reference/cli/docker/compose/ps/" },
+            { t: "nginx: location directive", url: "https://nginx.org/en/docs/http/ngx_http_core_module.html#location" },
+            { t: "nginx: Beginner's Guide (configuration file structure)", url: "https://nginx.org/en/docs/beginners_guide.html" },
+            { t: "curl: exit codes (7 = Failed to connect)", url: "https://everything.curl.dev/cmdline/exitcode.html" },
+          ],
+          pre: ["docker/ليه الـ container وقع", { to: "nginx/nginx -t في container مؤقت", why: R`عشان تختبر أي إعداد nginx قبل ما يوصل للسيرفر` }],
+          practice: [
+            { lvl: 'سريع', t: R`إيه الأسطر دي فيها غلط هيوقّع nginx، وليه؟ (١) [[location ~ \.(png|jpg)$ { expires 7d; }]] (٢) [[location ~ ^/my docs/ { deny all; }]] (٣) [[location = "/about us" { return 404; }]] (٤) [[location /old { return 301 /new }]]`, done: R`حددت (٢) و (٤) وقلت سبب كل واحد، وعرفت إن (١) و (٣) سليمين.`, sol: R`- (١) **سليم**: مفيش مسافة جوه النمط.
+- (٢) **غلط**: المسافة في [[my docs]] بتخلي النمط كلمتين، فـ [[invalid number of arguments in "location" directive]]. الحل [[location ~ "^/my docs/"]].
+- (٣) **سليم**: التنصيص بيخلي [[/about us]] كلمة واحدة.
+- (٤) **غلط**: ناقص [[;]] بعد [[/new]]. nginx بيقرا الـ directive لحد ما يلاقي [[;]]، فقابل [[}]] في نصها.
+
+كل سطر اتحط لوحده في [[server { listen 80; ... }]] (السطر رقم ٣ في الملف) واتختبر بـ [[docker run --rm --entrypoint nginx -v ...:/etc/nginx/conf.d/default.conf:ro nginx:1.27-alpine -t]]:
+
+~~~text (٢) و (٤)، والباقي test is successful بكود 0
+nginx: [emerg] invalid number of arguments in "location" directive in /etc/nginx/conf.d/default.conf:3
+nginx: configuration file /etc/nginx/nginx.conf test failed
+nginx: [emerg] unexpected "}" in /etc/nginx/conf.d/default.conf:3
+nginx: configuration file /etc/nginx/nginx.conf test failed
+~~~
+
+لاحظ إن رسالة (٤) مختلفة: [[unexpected "}"]] مش «ناقص ;». nginx بيقولك فين اتلخبط، مش إيه اللي ناقص، فاقرا السطر نفسه.` },
+            { lvl: 'تطبيق', t: R`ابني المعمل وطلّع بنفسك: الكود اللي [[up -d]] رجّعه، والكود اللي [[up -d --wait]] رجّعه، وتاني مرة بـ [[| tail -3]] بعده. فسّر ليه التلاتة مختلفين.`, done: R`تلات أرقام: [[0]] و [[1]] و [[0]]، وشرح كل واحد.`, sol: R`~~~bash
+docker compose -p lab-started up -d >/dev/null 2>&1; echo "up -d: $?"
+docker compose -p lab-started up -d --wait >/dev/null 2>&1; echo "--wait: $?"
+docker compose -p lab-started up -d --wait 2>&1 | tail -3; echo "--wait | tail: $?"
+~~~
+
+اللي طلع في المعمل: [[up -d]] رجّع [[0]]، و [[--wait]] رجّع [[1]] بـ [[container lab-started-web-1 exited (1)]]، ومع [[| tail -3]] نفس الرسالة اتطبعت والكود [[0]].
+
+- [[up -d]] شغله «ابدأ الـ containers»، وده نجح فعلًا.
+- [[--wait]] شغله «ابدأ واستنى لحد ما يبقوا شغّالين»، وده فشل.
+- [[$?]] بعد pipe = كود آخر أمر ([[tail]] نجح). عشان تشوف كود الأول: [[set -o pipefail]] (أي أمر فشل في الـ pipe يبقى الكود غير صفر)، أو [[echo "$__{PIPESTATUS[0]}"]] في bash بعد الـ pipe على طول.
+
+نضّف بعدها: [[docker compose -p lab-started down]].` },
+            { lvl: 'تطبيق', t: R`اكتب [[deploy-check.sh]] بيعمل: [[nginx -t]] على [[site.conf]] في container مؤقت، ولو فشل يطبع آخر سطر من الخطأ ويقف من غير ما يلمس الموقع. ولو نجح: [[up -d --wait]]، وبعدين [[curl]] على الصفحة الرئيسية لازم [[200]]. كل خطوة فشلت تطبع سببها وترجع كود مختلف.`, done: R`على الملف الغلط بيقف عند الخطوة الأولى بكود [[1]] والموقع ما اتلمسش، وعلى المصلّح بيطبع [[ok: 200]] بكود [[0]].`, sol: R`~~~bash deploy-check.sh
+#!/usr/bin/env bash
+# deploy-check.sh: اختبر إعداد nginx، ارفع، واتأكد إن الموقع بيرد
+set -o pipefail
+p=lab-started; url=http://127.0.0.1:8090/
+if ! out=$(docker run --rm --entrypoint nginx -v "$PWD/site.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine -t 2>&1); then
+  echo "config: $(echo "$out" | grep emerg | tail -1)"; exit 1
+fi
+docker compose -p $p up -d --wait >/dev/null 2>&1 || { echo "up: service did not stay up"; docker compose -p $p logs --tail 3; exit 2; }
+code=$(curl -s -o /dev/null -m 5 -w "%{http_code}" "$url")
+[ "$code" = 200 ] || { echo "http: got $code"; exit 3; }
+echo "ok: $code"
+~~~
+
+- [[--entrypoint nginx ... -t]]: شغّل [[nginx -t]] على طول من غير سكربتات الصورة، فالناتج سطرين بس.
+- [[out=$(...)]] جوه [[if !]]: الناتج محفوظ لو احتجته، والشرط على كود الأمر.
+- [[grep emerg | tail -1]]: سطر السبب بس.
+- تلات أكواد خروج ([[1]] إعداد، [[2]] الخدمة وقعت، [[3]] الصفحة مش 200)، فاللي بيشغّل السكربت يعرف وقف فين.
+- على Git Bash: بدّل [[$PWD]] بـ [[$(pwd -W)]].
+
+~~~text bash deploy-check.sh; echo "exit=$?" (الملف الغلط، وبعدين المصلّح)
+config: nginx: [emerg] invalid number of arguments in "location" directive in /etc/nginx/conf.d/default.conf:4
+exit=1
+ok: 200
+exit=0
+~~~
+
+وبعد التشغيلة الأولى [[docker ps]] كان لسه بيقول [[Up 2 minutes]]: السكربت وقف قبل [[up]]، فالموقع الشغّال ما اتلمسش. (اتشغّل من Git Bash بـ [[$(pwd -W)]].)` },
+            { lvl: 'تحدي', t: R`نفس الغلط، بس على سيرفر nginx متسطّب مباشرة (مش Docker) والموقع شغّال. لو عملت [[systemctl restart nginx]] بالملف الغلط هيحصل إيه؟ ولو عملت [[nginx -s reload]]؟ وليه [[nginx -t && nginx -s reload]] هو الترتيب الصح؟`, done: R`فرقت بين restart (الموقع يقع) و reload (القديم يفضل شغّال والخطأ في اللوج)، وعرفت إن [[-t]] قبلهم بيمنع الاتنين.`, sol: R`| الأمر بالملف الغلط | اللي بيحصل |
+|---|---|
+| [[systemctl restart nginx]] | بيقفل nginx الشغّال، وبعدين يحاول يبدأ بالإعداد الجديد، فيفشل. **الموقع يقع** لحد ما تصلّح. ده بالظبط اللي حصل في الـ container: مفيش «قديم» يفضل شغّال |
+| [[nginx -s reload]] | العملية الرئيسية بتقرا الإعداد الجديد، ولو فيه غلط **بترفضه وتكمّل بالقديم** وتكتب الخطأ في [[error.log]]. الموقع يفضل شغّال، بس تعديلك ما اتطبقش ومحدش قالك غير اللوج |
+| [[nginx -t && nginx -s reload]] | [[-t]] بيقولك الغلط قدامك بكود [[1]]، و [[&&]] بيمنع الـ reload. لو سليم الـ reload بيحصل من غير ما يقطع حد |
+
+سلوك [[reload]] (يرفض الإعداد الغلط ويكمّل بالقديم) من وثائق nginx «Controlling nginx». وفي المعمل اتشاف الجزء بتاع الـ container: مفيش عملية قديمة، فالغلط = الخدمة واقعة.
+
+**الخلاصة:** في Docker الغلط بيوقّع الخدمة على طول (أوضح بس أخطر). على السيرفر المباشر [[reload]] بيخبّي الغلط. في الحالتين [[nginx -t]] الأول.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`sh -c "echo container exited; exit 1" | tail -1; echo "exit=$?"
+set -o pipefail
+sh -c "echo container exited; exit 1" | tail -1; echo "exit=$?"`, expect: [R`container exited`, R`exit=0`, R`exit=1`] },
+          ],
         }
       ]
     }

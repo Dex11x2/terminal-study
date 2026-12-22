@@ -1974,6 +1974,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|backticks جوه double quotes": {
+  "hash": "8301e0584c4c",
+  "date": "2026-12-22",
+  "on": "Git Bash + node:22-alpine with bash (Linux fs, 644 and +x); pwsh 7.7.1"
+ },
  "bash|backup.sh": {
   "hash": "fd8e3d105bd2",
   "date": "2026-10-29",
@@ -2269,6 +2274,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|ln -s في Git Bash عمل نسخة مش link": {
+  "hash": "83e54406a26a",
+  "date": "2026-12-22",
+  "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
+ },
  "bash|log() والألوان": {
   "hash": "4cb32a95d495",
   "date": "2026-10-29",
@@ -2464,6 +2474,11 @@
   "date": "2026-12-22",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: multi-file edit case (naive.sh, safe.sh 3 runs) + drill: Git Bash (rest as before)"
  },
+ "bash|sed -i في Git Bash وملفات CRLF": {
+  "hash": "42ec25a26a1a",
+  "date": "2026-12-22",
+  "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04; recheck of s/$/\\r/ with od -c"
+ },
  "bash|select و confirm": {
   "hash": "4efbb7c7ec55",
   "date": "2026-10-29",
@@ -2533,6 +2548,11 @@
   "hash": "c67e5ff2712f",
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+ },
+ "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
+  "hash": "1705622aeb4a",
+  "date": "2026-12-22",
+  "on": "Git Bash + ubuntu:24.04 docker (locale-gen en_US.UTF-8) + pwsh 7.7"
  },
  "bash|sort و uniq": {
   "hash": "601b22fee925",
@@ -2713,6 +2733,11 @@
   "hash": "d25815ce481e",
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+ },
+ "bash|أمر طويل جدًا: Argument list too long": {
+  "hash": "03092b073114",
+  "date": "2026-12-22",
+  "on": "Git Bash 2.x (Windows) + pwsh 7 + ubuntu:24.04 docker"
  },
  "bash|أول سكربت": {
   "hash": "12df01180a72",
@@ -6139,6 +6164,11 @@
   "date": "2026-10-28",
   "on": "Docker Desktop: prom/prometheus:v3.15.1 + prom/node-exporter:v1.12.1; Git Bash, nginx:alpine curl, pwsh 7.6, Windows PowerShell 5.1"
  },
+ "diag|SSH timeout والموقع شغّال": {
+  "hash": "8a520ef5dd08",
+  "date": "2026-12-22",
+  "on": "docker lab: alpine:3.20 openssh+iptables+bash (3 containers); fail2ban-client: docs:"
+ },
  "diag|Too many open files": {
   "hash": "169c81603b79",
   "date": "2026-10-27",
@@ -6319,6 +6349,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 container (real DNS)"
  },
+ "diag|تجديد الشهادة واقف": {
+  "hash": "0da39c6cf203",
+  "date": "2026-12-22",
+  "on": "docker nginx:1.27-alpine + alpine:3.20 compose lab; Git Bash (openssl, cert-days.sh); docs: certbot renew/--dry-run/--deploy-hook, LE emails"
+ },
  "diag|خدمة واقعة من أسبوعين": {
   "hash": "a08fe0ef02a0",
   "date": "2026-11-03",
@@ -6404,6 +6439,11 @@
   "date": "2026-11-03",
   "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs"
  },
+ "diag|نشرت والقديم لسه شغّال": {
+  "hash": "4e0e54ae7990",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash + docker compose (node:22-alpine), alpine:3.20 git for safe.directory, ubuntu:24.04 dash"
+ },
  "diag|نقل الدومين لسيرفر جديد": {
   "hash": "a9786c74c275",
   "date": "2026-11-03",
@@ -6438,6 +6478,11 @@
   "hash": "a10102d57b1a",
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash)"
+ },
+ "docker|Git Bash ومسارات docker": {
+  "hash": "f897c58adcaf",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash + docker desktop (alpine:3.20, alpine ffmpeg), pwsh, cmd"
  },
  "docker|Next.js standalone": {
   "hash": "d88131fd6621",
@@ -6509,6 +6554,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11), Compose v5.3.0; docs: docker init"
  },
+ "docker|compose قال Started والموقع 000": {
+  "hash": "42fcca151e87",
+  "date": "2026-12-22",
+  "on": "docker compose nginx:1.27-alpine lab (Git Bash); nginx -t throwaway; deploy-check.sh run; docs: systemctl restart vs reload behaviour"
+ },
  "docker|compose.yml": {
   "hash": "16b8947f6561",
   "date": "2026-10-06",
@@ -6543,6 +6593,11 @@
   "hash": "e58420c9493f",
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
+ },
+ "docker|docker pull: TLS handshake timeout": {
+  "hash": "64f2fd9619d8",
+  "date": "2026-12-22",
+  "on": "Git Bash + Docker 29.6 (exit codes measured); pull errors from a real session"
  },
  "docker|docker run": {
   "hash": "4e74dcb35be3",
@@ -6629,6 +6684,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
+ "docker|tar | docker exec -i: جرّب ريبو على لينكس": {
+  "hash": "802132329f33",
+  "date": "2026-12-22",
+  "on": "Git Bash + node:22-alpine; linux-test.sh run"
+ },
  "docker|volume external": {
   "hash": "cb45ea049a38",
   "date": "2026-10-06",
@@ -6678,6 +6738,11 @@
   "hash": "e94f518722bf",
   "date": "2026-10-28",
   "on": "Docker 29.6.1 (Docker Desktop، ويندوز) + Git Bash: معمل shop/blog/edge اتبنى واتكسر واتصلح، والناتج منسوخ. docs: prune وufw وNext.js NEXT_PUBLIC"
+ },
+ "docker|البرنامج بيسمع على بورت غير اللي فاكره": {
+  "hash": "971ab5706885",
+  "date": "2026-12-22",
+  "on": "Git Bash + Docker Desktop 29.6, lab image from node:22-alpine"
  },
  "docker|البورت المفتوح للدنيا": {
   "hash": "127f098b3994",
@@ -6743,6 +6808,11 @@
   "hash": "816fe398ec98",
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash)"
+ },
+ "docker|داتابيز اختبار تترمي": {
+  "hash": "2cd3c770a666",
+  "date": "2026-12-22",
+  "on": "Git Bash + mysql:8.0 (8.0.46) lab; node hmac demo; docs: mysqladmin ping semantics, skip-networking temp server"
  },
  "docker|شبكة مشتركة": {
   "hash": "74ba85f1caab",
@@ -8729,6 +8799,11 @@
   "date": "2026-12-20",
   "on": "node 24 + git on windows and ubuntu-24.04, public API and DNS read-only; docs: GitHub settings screens, Projects, Copilot plans, Codespaces, Pages settings"
  },
+ "git|clone --no-checkout و git diff: كل الملفات ممسوحة": {
+  "hash": "1d59a1ace930",
+  "date": "2026-12-22",
+  "on": "Git Bash 2.x (Windows) + lab-git docker (git 2.45.4)"
+ },
  "git|color.ui و core.pager و core.whitespace و help.autoCorrect": {
   "hash": "3d3945ad247f",
   "date": "2026-12-20",
@@ -9304,6 +9379,11 @@
   "date": "2026-12-20",
   "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
  },
+ "git|الـ ZIP قديم والشغل على فرع تاني": {
+  "hash": "307bf8c23074",
+  "date": "2026-12-22",
+  "on": "alpine:3.20 + git + unzip, local bare repo + git archive zip; ci in Git Bash; docs: gh api"
+ },
  "git|الـ conflicts": {
   "hash": "b98965f356dd",
   "date": "2026-12-20",
@@ -9323,6 +9403,11 @@
   "hash": "053427ac3591",
   "date": "2026-12-20",
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
+ },
+ "git|انقل commit لـ worktree فيه شغل مش متحفظ": {
+  "hash": "e5086c62c25b",
+  "date": "2026-12-22",
+  "on": "Git Bash, git 2.56.1, worktree lab; ci script"
  },
  "git|تحديث PR قديم": {
   "hash": "3b184652ef70",
@@ -9353,6 +9438,11 @@
   "hash": "82d624f7fcf7",
   "date": "2026-12-20",
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
+ },
+ "git|قبل الـ push والريبو ليه أكتر من remote": {
+  "hash": "65d9a2675e23",
+  "date": "2026-12-22",
+  "on": "Git Bash, git 2.56.1, local bare remotes lab; safe-push.sh run; docs: remote.pushDefault"
  },
  "git|مشروع — الشجرة جاهزة؟": {
   "hash": "95c3f6ddbe21",
@@ -20664,6 +20754,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 docker"
  },
+ "vps|الدومين في حساب تاني: TXT": {
+  "hash": "313f596d2264",
+  "date": "2026-12-22",
+  "on": "alpine:3.20 dnsmasq+dig, windows-11 Resolve-DnsName/nslookup; hosting panel steps docs:"
+ },
  "vps|المصدر الحقيقي على السيرفر": {
   "hash": "d28116b5f1da",
   "date": "2026-11-03",
@@ -20739,15 +20834,35 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container (simulated VPS) certbot install, cron, restart; docs: certificate issuance, HTTPS check"
  },
+ "vps|قبل git reset --hard على السيرفر": {
+  "hash": "4eb2d3507f15",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash (git 2.x), ubuntu:24.04 free/df"
+ },
  "vps|لوجات Nginx": {
   "hash": "170c5401571d",
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container (simulated VPS) + client"
  },
+ "vps|موقع ثابت على container nginx: تلات مفاجآت": {
+  "hash": "db000c0da53f",
+  "date": "2026-12-22",
+  "on": "Docker Desktop VM bind mounts: nginx:1.27-alpine + alpine rsync helper; Chrome headless (module MIME error); Git Bash; ubuntu:24.04 (inode ci)"
+ },
+ "vps|موقع ثابت كبير: tar على ssh": {
+  "hash": "7c52411a85ee",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash + alpine:3.20 sshd + httpd:2.4-alpine; workflow: actionlint only (docs:)"
+ },
  "vps|نسخة تجربة جنب الإنتاج": {
   "hash": "797f24a3e860",
   "date": "2026-11-03",
   "on": "Docker lab: ubuntu:24.04 servers with Docker 29 on a 203.0.113.0/24 network, mongo:7, postgres:16; pwsh 7.6/5.1; DNS and some flags from docs"
+ },
+ "vps|نشر ملف يدوي بـ md5sum": {
+  "hash": "94f3858bdae8",
+  "date": "2026-12-22",
+  "on": "windows-11 git-bash + node:22-alpine pm2 + nginx:1.27-alpine (docker exec/cp in place of ssh/scp)"
  },
  "vps|نقل السيرفر كله": {
   "hash": "36e01077b82e",

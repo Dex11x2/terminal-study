@@ -5090,6 +5090,314 @@ $SUM -c checksums.txt; echo "rc=$?"
 got=$($SUM vpncli-64.zip | awk '{print $1}'); [ "$want" = "$got" ] && echo MATCH || echo "tampered: MISMATCH"`, expect: [R`SHA2-256=`, R`MATCH`, R`vpncli-64.zip: OK`, R`case: MISMATCH`, R`lowercased: MATCH`, R`vpncli-64.zip: FAILED`, R`rc=1`, R`tampered: MISMATCH`] },
           ],
         },
+        {
+          cmd: "قبل الـ push والريبو ليه أكتر من remote",
+          title: "فولدر فيه remote الشركة و remote المطور القديم: git push من غير اسم راح للقديم. افحص قبل الـ commit، وادفع باسم الـ remote، واتأكد إن اللي اترفع هو اللي عندك",
+          learn: R`تخلّي الملفات الجديدة تبان في [[git diff]] بـ [[git add -N]] عشان تفحصها، وتدوّر على كلمات الأسرار في الـ diff وتفرز النتايج بعينك، وتكتشف بـ [[git remote -v]] و [[git branch -vv]] إن الفرع متربط بـ remote غلط، وتدفع باسم الـ remote صريح ([[git push -u origin <branch>]])، وتشوف رايح فين قبل ما يروح ([[--dry-run]])، وتقارن [[git rev-parse HEAD]] بـ [[git ls-remote]] عشان تتأكد إن اللي اترفع هو نفس اللي عندك.`,
+          out: R`[[git branch -vv]] كل فرع متربط بـ [[origin/...]]، و [[git push --dry-run]] بيقول [[To ../company.git]]، و [[git ls-remote origin refs/heads/<branch>]] بيطبع نفس الـ hash اللي [[git rev-parse HEAD]] بيطبعه.`,
+          desc: R`استلمت فولدر مشروع كان شغّال عليه مطور قبلك. الفولدر فيه remote الشركة ([[origin]]) و remote المطور القديم ([[olddev]])، لأنه كان متعمل clone من عنده. عملت commit على [[main]] و [[git push]]، والـ push **نجح**... على ريبو المطور القديم: [[To ../olddev.git]].
+السبب: [[main]] متربط بـ [[olddev/main]] من أيام الـ clone، و [[git push]] من غير اسم بيروح للـ upstream بتاع الفرع.
+قبل أي commit و push في فولدر زي ده:
+1. [[git add -N .]] وبعدين [[git diff]]: الملفات الجديدة تبان في الـ diff.
+2. [[git diff | grep -niE "secret|token|password|api[_-]?key"]] وافرز النتايج بعينك.
+3. [[git remote -v]] و [[git branch -vv]]: كام remote، وكل فرع متربط بأنهي واحد.
+4. [[git push -u origin <branch>]] بالاسم، أو [[git push --dry-run]] الأول تشوف رايح فين.
+5. [[git rev-parse HEAD]] قصاد [[git ls-remote origin refs/heads/<branch>]].`,
+          example: R`git add -N .
+git diff | grep -niE "secret|token|password|api[_-]?key"
+git remote -v
+git branch -vv
+git push --dry-run
+git push -u origin feature/invoice
+[ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/invoice | cut -f1)" ] && echo "remote matches local"`,
+          lines: [
+            R`[[-N]] = [[--intent-to-add]]: سجّل إن الملفات الجديدة «هتتضاف» من غير محتواها. النتيجة إن [[git diff]] بيعرضها كسطور مضافة، بدل ما تبقى مخفية لحد [[git add]].`,
+            R`دوّر في الـ diff على كلمات بتتكتب جنب الأسرار. [[-n]] رقم السطر في الـ diff، و [[-i]] من غير فرق capital و small، و [[-E]] regex ([[api[_-]?key]] = [[apikey]] و [[api_key]] و [[api-key]]). النتيجة مش حكم: افرز كل سطر بعينك.`,
+            R`كل remote واسمه والعنوان بتاعه. اتنين أو أكتر = لازم تعرف كل push رايح فين.`,
+            R`[[-vv]] = كل فرع، وآخر commit، و **الـ upstream** بتاعه بين [[[ ]]]. ده اللي [[git push]] من غير اسم هيروح له.`,
+            R`اعمل كل حاجة ما عدا الرفع، واطبع [[To <العنوان>]] والـ commits اللي هتتبعت. أرخص طريقة تشوف بيها الوجهة.`,
+            R`ارفع لـ [[origin]] بالاسم، و [[-u]] = خلّي [[origin/feature/invoice]] هو الـ upstream بتاع الفرع ده من هنا ورايح.`,
+            R`[[git ls-remote origin <ref>]] بيسأل السيرفر نفسه الفرع ده عند أنهي commit (مش النسخة المحلية [[origin/...]] اللي ممكن تكون قديمة). [[cut -f1]] = العمود الأول (الـ hash). لو زي [[HEAD]]، اللي اترفع هو اللي عندك.`,
+          ],
+          try: R`في Git Bash اعمل ريبوهين bare: [[company.git]] و [[olddev.git]]. اعمل clone من [[olddev.git]]، وغيّر اسم [[origin]] لـ [[olddev]]، وضيف [[origin]] = [[../company.git]]. اعمل فرع [[feature/invoice]] بملف جديد فيه [[DB_PASSWORD]]. جرّب [[git diff --stat]] قبل وبعد [[add -N]]، و [[git push]] من غير اسم على الفرع الجديد وعلى [[main]]، وبعدين الحل.`,
+          teach: R`## المعمل
+
+~~~bash
+git init -q --bare -b main company.git
+git init -q --bare -b main olddev.git
+git clone -q olddev.git shop && cd shop
+# ... أول commit و push لـ olddev، وبعدين:
+git remote rename origin olddev
+git remote add origin ../company.git
+git push -q origin main
+~~~
+
+ده بيمثّل الحالة الحقيقية: الفولدر اتعمل clone من ريبو المطور القديم، وبعدين حد ضاف ريبو الشركة.
+
+---
+
+## ١. الملفات الجديدة مش باينة في [[git diff]]
+
+عملت فرع [[feature/invoice]] وملف جديد [[invoice.js]]:
+
+~~~text git diff --stat
+~~~
+
+فاضي. [[git diff]] بيقارن الملفات المتتبعة بس، والملف الجديد لسه مش متتبع. يعني لو فحصت الـ diff عن أسرار، الملف ده مش هيتفحص.
+
+~~~bash
+git add -N .
+git diff --stat
+git status --short
+~~~
+
+~~~text
+ invoice.js | 2 ++
+ 1 file changed, 2 insertions(+)
+ A invoice.js
+~~~
+
+[[A]] في العمود التاني = «هيتضاف» (intent-to-add). المحتوى **لسه مش** في الـ index: لو عملت [[git commit]] دلوقتي من غير [[git add]]، الملف مش هيدخل. بس دلوقتي الـ diff فيه كل سطر.
+
+---
+
+## ٢. دوّر على الأسرار في الـ diff
+
+~~~text git diff | grep -niE "secret|token|password|api[_-]?key"
+7:+const DB_PASSWORD = process.env.DB_PASSWORD;
+~~~
+
+افرز بعينك: السطر ده **مش سر**. ده اسم متغيّر بيتقري من البيئة، والقيمة نفسها مش في الكود. السر هيبقى شكله [[DB_PASSWORD = "Xk29..."]].
+
+والعكس: الملف فيه [[const LAB_ROOT = "labroot";]]، والـ grep ما مسكوش لأنه مفيهوش ولا كلمة من القايمة. هنا هو قيمة معمل مش سر، بس الفكرة: **الـ grep بيلاقي المشتبه فيه، مش كل الأسرار**. اقرا الـ diff نفسه، و [[git grep --cached]] بأنماط القيم (درس «فحص أسرار قبل الـ commit»).
+
+---
+
+## ٣. رايح فين؟
+
+~~~text git remote -v
+olddev	../olddev.git (fetch)
+olddev	../olddev.git (push)
+origin	../company.git (fetch)
+origin	../company.git (push)
+~~~
+
+اتنين. وكل فرع متربط بأنهي واحد؟
+
+~~~text git branch -vv
+* feature/invoice 11325d9 invoice
+  main            5721de2 [olddev/main] init
+~~~
+
+[[main]] متربط بـ [[olddev/main]]. و [[feature/invoice]] مش متربط بحاجة.
+
+### على الفرع الجديد: git رفض، وده كويس
+
+~~~text git push
+fatal: The current branch feature/invoice has no upstream branch.
+To push the current branch and set the remote as upstream, use
+
+    git push --set-upstream origin feature/invoice
+
+To have this happen automatically for branches without a tracking
+upstream, see 'push.autoSetupRemote' in 'git help config'.
+~~~
+
+### على [[main]]: git **ما رفضش**
+
+~~~bash
+git switch main
+echo "fix" >> README.md && git commit -qam "readme fix"
+git push
+~~~
+
+~~~text
+To ../olddev.git
+   5721de2..171d5c6  main -> main
+~~~
+
+الكود [[0]]، والـ commit راح لريبو المطور القديم. وريبو الشركة ما وصلهوش حاجة:
+
+~~~text git ls-remote olddev refs/heads/main; git ls-remote origin refs/heads/main
+171d5c60bb1ded51805843c9a6f100b79810b1a0	refs/heads/main
+5721de2b6e2f9cf46bb71d819a5cfd647e41d371	refs/heads/main
+~~~
+
+ده أخطر من الرفض: مفيش أي رسالة غلط، وزميلك هيقولك «مفيش حاجة جديدة على main» وإنت متأكد إنك رفعت.
+
+---
+
+## ٤. الحل: الاسم صريح، والـ upstream صح
+
+الفرع الجديد:
+
+~~~text git push -u origin feature/invoice
+To ../company.git
+ * [new branch]      feature/invoice -> feature/invoice
+branch 'feature/invoice' set up to track 'origin/feature/invoice'.
+~~~
+
+و [[main]]: صلّح الـ upstream مرة واحدة:
+
+~~~text git branch -u origin/main main && git status -sb | head -1
+branch 'main' set up to track 'origin/main'.
+## main...origin/main [ahead 1]
+~~~
+
+[[ahead 1]] = الـ commit اللي راح لـ [[olddev]] لسه ما وصلش [[origin]]. قبل الـ push الجاي شوف رايح فين:
+
+~~~text git push --dry-run (بعد commit كمان)
+To ../company.git
+   5721de2..66bcc46  main -> main
+~~~
+
+[[To ../company.git]]: صح. واتنين commits هيتبعتوا.
+
+> الـ commit اللي راح لـ [[olddev]] مش هيرجع بأمر من عندك: ده ريبو حد تاني. لو كان فيه حاجة حساسة، اعتبرها اتسرّبت (غيّر السر)، وكلّم صاحب الريبو.
+
+---
+
+## ٥. اتأكد إن اللي اترفع هو اللي عندك
+
+~~~bash
+git rev-parse --short HEAD
+git ls-remote origin refs/heads/feature/invoice
+[ "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/invoice | cut -f1)" ] && echo "remote matches local"
+~~~
+
+~~~text
+11325d9
+11325d96e6a9e6d17feaa86ed6897bccadb886bb	refs/heads/feature/invoice
+remote matches local
+~~~
+
+ليه [[ls-remote]] ومش [[git log origin/feature/invoice]]؟ [[origin/...]] ده نسخة محلية بتتحدّث لما تعمل [[fetch]] أو [[push]]. [[ls-remote]] بيسأل السيرفر دلوقتي. لو حد عمل force push، أو الـ push اتعمل من جهاز تاني، [[ls-remote]] هو اللي هيقول.
+
+---
+
+## جنب الموضوع: [[LF will be replaced by CRLF]]
+
+~~~text git -c core.autocrlf=true add crlf.txt
+warning: in the working copy of 'crlf.txt', LF will be replaced by CRLF the next time Git touches it
+~~~
+
+ده **تحذير مش خطأ**: الـ [[add]] نجح. معناه إن [[core.autocrlf=true]] (الافتراضي في Git for Windows غالبًا) وإن git هيكتب الملف بـ CRLF على الديسك المرة الجاية اللي يلمسه فيها ([[checkout]] مثلًا)، والريبو هيفضل LF. التفاصيل في درس «core.autocrlf و fileMode و ignoreCase و longPaths».
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تمسح [[olddev]] خالص | ممكن تحتاجه (فروعه القديمة)، وحتى لو مسحته، [[main]] هيفضل من غير upstream لحد ما تظبطه. المشكلة في الربط مش في وجود الـ remote |
+| [[git config push.autoSetupRemote true]] لوحده | بيحل الفرع الجديد بس، و [[main]] اللي متربط غلط هيفضل يروح لـ [[olddev]] |
+| تعتمد على إن [[git push]] نجح | النجاح معناه «وصل لمكان ما»، مش «وصل للمكان الصح» |
+| [[git log origin/main]] عشان تتأكد | نسخة محلية. [[ls-remote]] بيسأل السيرفر |
+
+ولو عايز كل push من غير اسم يروح لـ [[origin]] مهما كان الـ upstream: [[git config remote.pushDefault origin]] (من وثائق [[git config]]، ما اتجرّبش هنا).`,
+          deep: {
+            why: R`الـ push اللي بينجح للمكان الغلط أخطر من الـ push اللي بيفشل: مفيش رسالة، والشغل بيوصل لناس مش المفروض يشوفوه، والفريق مش شايفه. وفي فولدر استلمته من حد، الإعدادات دي (الـ remotes والـ upstream) مش بتاعتك ومحدش بيبص عليها. خمس أوامر قبل الـ push بيقفلوا الباب ده.`,
+            how: R`كل فرع محلي ليه [[branch.<name>.remote]] و [[branch.<name>.merge]] في [[.git/config]] (الـ upstream). [[git push]] من غير وسائط مع [[push.default=simple]] (الافتراضي) بيروح للـ upstream لو اسمه زي اسم الفرع، ولو مفيش upstream بيرفض. [[git clone]] بيعمل [[main]] متربط بـ [[origin/main]]، و [[git remote rename]] بيغيّر الاسم في الربط كمان، فـ [[main]] فضل متربط بالقديم بعد ما اسمه اتغيّر. و [[git add -N]] بيحط في الـ index entry فاضي بعلامة intent-to-add، فـ [[git diff]] (الـ worktree قصاد الـ index) بيعرض الملف كله إضافة. و [[ls-remote]] بيتكلم مع السيرفر بنفس بروتوكول [[fetch]] ويطبع الـ refs اللي عنده.`,
+            when: R`أول مرة تشتغل في فولدر استلمته من حد، أو ريبو فيه fork و upstream، أو بعد [[git remote rename]]، أو قبل أي push لريبو شركة من فولدر فيه أكتر من remote، أو لما زميل يقول «مش شايف اللي رفعته».`,
+            mistakes: R`تعمل [[git push]] من غير اسم في فولدر فيه أكتر من remote. وتفحص [[git diff]] عن أسرار وتنسى إن الملفات الجديدة مش فيه. وتعتبر كل سطر الـ grep مسكه سر (أو العكس: تعتبر إن مفيش سر لأن الـ grep سكت). وتتأكد من الرفع بـ [[origin/...]] المحلي. وتفتكر [[LF will be replaced by CRLF]] خطأ. وتمسح الـ remote القديم وتفتكر إنك حليت الربط.`,
+          },
+          sol: R`المعمل في Git Bash (git 2.56.1)، ريبوهين bare محليين [[company.git]] و [[olddev.git]]: [[git diff --stat]] فاضي قبل [[add -N]] وبعده [[invoice.js | 2 ++]] و [[ A invoice.js]]. الـ grep مسك [[DB_PASSWORD = process.env...]] بس. [[git branch -vv]]: [[main ... [olddev/main]]]. [[git push]] على الفرع الجديد: [[has no upstream branch]] و [[exit=128]]، وعلى [[main]]: [[To ../olddev.git]] و [[exit=0]]، و [[ls-remote]] أكّد إن [[origin]] لسه على [[5721de2]]. [[push -u origin]]: [[[new branch]]] و [[set up to track]]. [[branch -u]]: [[ahead 1]]، و [[--dry-run]]: [[To ../company.git]]. [[rev-parse]] = [[ls-remote]]: [[remote matches local]]. تحذير CRLF من [[git -c core.autocrlf=true add]]. [[remote.pushDefault]] من الوثائق. الأسماء مخترعة.`,
+          ref: [
+            { t: "Git docs: git-add (-N, --intent-to-add)", url: "https://git-scm.com/docs/git-add" },
+            { t: "Git docs: git-push (--dry-run, -u, push.default)", url: "https://git-scm.com/docs/git-push" },
+            { t: "Git docs: git-ls-remote", url: "https://git-scm.com/docs/git-ls-remote" },
+            { t: "Git docs: git-branch (-vv, -u)", url: "https://git-scm.com/docs/git-branch" },
+            { t: "Git docs: git-config (remote.pushDefault, push.autoSetupRemote)", url: "https://git-scm.com/docs/git-config" },
+          ],
+          pre: ["git/فحص أسرار قبل الـ commit", "git/ورا ولا قدام الـ remote؟"],
+          practice: [
+            { lvl: 'سريع', t: R`[[git branch -vv]] طلّع: [[* main 1a2b3c4 [upstream/main: ahead 2] fix]] و [[dev 5d6e7f8 [origin/dev] wip]] و [[docs 9a8b7c6 notes]]. لو عملت [[git push]] من غير اسم على كل فرع، هيحصل إيه؟`, done: R`[[main]] رايح لـ [[upstream]] (غالبًا مش بتاعك)، و [[dev]] لـ [[origin]]، و [[docs]] هيرفض.`, sol: R`| الفرع | [[git push]] من غير اسم |
+|---|---|
+| [[main]] متربط بـ [[upstream/main]] | هيحاول يرفع commitين لـ [[upstream]]. في fork ده الريبو الأصلي: غالبًا هيترفض لأنك مش عندك صلاحية، ولو عندك صلاحية **هيترفع** وده الأسوأ |
+| [[dev]] متربط بـ [[origin/dev]] | هيروح لـ [[origin]]. كويس |
+| [[docs]] من غير upstream | [[fatal: The current branch docs has no upstream branch.]] زي اللي طلع في الدرس على [[feature/invoice]] |
+
+الحل في الحالة الأولى: [[git branch -u origin/main main]] (لو ريبوك هو [[origin]])، وبعدين [[git push --dry-run]] تشوف [[To ...]].
+
+اتشاف في المعمل: الفرع اللي متربط بالـ remote الغلط اترفع من غير أي رسالة ([[To ../olddev.git]])، والفرع من غير upstream اترفض.` },
+            { lvl: 'تطبيق', t: R`في ريبو فيه ملف جديد مش متتبع فيه [[API_KEY = "abc123"]]: فرّق بين ناتج [[git diff | grep -i api]] قبل وبعد [[git add -N]]، واتأكد إن [[add -N]] ما دخلش المحتوى في الـ commit لو عملت [[git commit -m x]] على طول.`, done: R`قبل [[add -N]] الـ grep مالقاش، وبعده لقى، و [[git commit]] من غير [[add]] قال [[nothing added to commit]] أو ما دخلش الملف.`, sol: R`~~~bash
+git init -q t && cd t && git config core.autocrlf false && git config user.email me@example.test && git config user.name me
+echo seed > a.txt && git add a.txt && git commit -qm base
+printf 'API_KEY = "abc123"\n' > conf.py
+git diff | grep -ci api
+git add -N conf.py
+git diff | grep -ci api
+git commit -qm x; echo "exit=$?"
+git log -1 --format=%s
+~~~
+
+~~~text
+0
+1
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	new file:   conf.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+exit=1
+base
+~~~
+
+- قبل [[add -N]]: [[0]]، الـ grep ما شافش الملف خالص.
+- بعده: [[1]].
+- [[git commit]] رفض ([[no changes added to commit]] بكود [[1]])، لأن [[-N]] سجّل النية بس، والمحتوى لسه مش في الـ index. آخر commit لسه [[base]].
+- [[core.autocrlf false]] عشان Git for Windows ميطبعش تحذير [[LF will be replaced by CRLF]] مع كل ملف.
+- يعني [[add -N]] آمن للفحص. ولو قررت إن الملف مش هيدخل: [[git rm --cached conf.py]] يشيل العلامة.
+
+(الفرع اسمه [[master]] هنا لأن [[git init]] اتعمل من غير [[-b main]].)` },
+            { lvl: 'تحدي', t: R`اكتب [[safe-push.sh <remote> [branch]]]: بيرفض لو الـ remote مش موجود، ويطبع الـ upstream الحالي للفرع، ويعمل [[--dry-run]] ويطبع سطر [[To ...]]، ويرفع بالاسم بـ [[-u]]، وفي الآخر يقارن [[HEAD]] بـ [[ls-remote]] ويطبع [[ok]] أو [[MISMATCH]].`, done: R`[[bash safe-push.sh origin]] على [[feature/invoice]] بيطبع [[to: ../company.git]] و [[ok]]، و [[bash safe-push.sh nowhere]] بيرفض بكود [[2]].`, sol: R`~~~bash safe-push.sh
+#!/usr/bin/env bash
+# safe-push.sh <remote> [branch]: ارفع لـ remote بالاسم، واتأكد إن اللي اترفع = اللي عندك
+remote=$1; branch=$__{2:-$(git branch --show-current)}
+git remote get-url "$remote" >/dev/null 2>&1 || { echo "no remote named $remote"; git remote; exit 2; }
+up=$(git rev-parse --abbrev-ref "$branch@{upstream}" 2>/dev/null || echo none)
+echo "branch: $branch (upstream now: $up)"
+echo "to: $(git push --dry-run "$remote" "$branch" 2>&1 | sed -n 's/^To //p')"
+git push -q -u "$remote" "$branch" || exit 1
+l=$(git rev-parse "$branch"); r=$(git ls-remote "$remote" "refs/heads/$branch" | cut -f1)
+[ "$l" = "$r" ] && echo "ok: $__{l:0:7}" || { echo "MISMATCH local $__{l:0:7} remote $__{r:0:7}"; exit 1; }
+~~~
+
+- [[git remote get-url]] بيفشل لو الاسم مش موجود، فبنطبع الموجود ([[git remote]]) ونخرج.
+- [[$branch@{upstream}]] = الـ upstream بتاع الفرع، و [[--abbrev-ref]] بيطبعه زي [[origin/main]].
+- [[sed -n 's/^To //p']] = من ناتج [[--dry-run]] السطر اللي بيبدأ بـ [[To ]]، من غيرها.
+- [[$__{l:0:7}]] = أول ٧ حروف من الـ hash.
+
+~~~text في المعمل: فرع ليه upstream، وبعدين remote مش موجود، وبعدين فرع جديد
+branch: feature/invoice (upstream now: origin/feature/invoice)
+to: ../company.git
+ok: e582623
+exit=0
+no remote named nowhere
+olddev
+origin
+exit=2
+branch: feature/pdf (upstream now: none)
+to: ../company.git
+ok: e582623
+exit=0
+~~~
+
+[[feature/pdf]] اتعمل من [[feature/invoice]] من غير commits جديدة، فالـ hash زي بعض. [[@{upstream}]] موضّح في وثائق [[gitrevisions]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`git init -q --bare -b main up.git && git init -q --bare -b main old.git
+git clone -q old.git w 2>/dev/null && cd w && git config user.email me@example.test && git config user.name me
+echo a > a.txt && git add a.txt && git commit -qm a && git push -q origin main
+git remote rename origin olddev && git remote add origin ../up.git
+echo b >> a.txt && git commit -qam b
+echo "upstream: $(git rev-parse --abbrev-ref main@{upstream})"
+echo "to: $(git push --dry-run 2>&1 | sed -n 's/^To //p')"
+printf 'k=1\n' > new.txt; echo "before: $(git diff --stat | wc -l)"; git add -N new.txt; echo "after: $(git diff --stat | wc -l)"`, expect: [R`upstream: olddev/main`, R`old.git`, R`before: 0`, R`after: 2`] },
+          ],
+        },
       ],
     }
 ]);

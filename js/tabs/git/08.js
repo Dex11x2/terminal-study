@@ -1878,6 +1878,486 @@ mkdir -p ../s4 && git archive HEAD | tar -x -C ../s4
 find ../s4 -type f | sort`, expect: [R`../s4/src/a b.js`, R`../s4/.gitignore`] },
           ],
         },
+        {
+          cmd: "الـ ZIP قديم والشغل على فرع تاني",
+          title: "نزّلت المشروع ZIP من GitHub: كل الملفات بتاريخ قديم، والـ login «بيقبل أي حاجة». الـ ZIP اتعمل من الفرع الافتراضي، والشغل الحقيقي على فرع تاني",
+          learn: R`تعرف الـ ZIP ده اتعمل من أنهي commit ([[unzip -z]] بيطبع الـ SHA اللي GitHub و [[git archive]] بيحطوه في تعليق الملف)، وإن التواريخ جواه تاريخ الـ commit مش تاريخ التحميل ([[unzip -l]])، وتعرف الفرع الافتراضي ([[git ls-remote --symref]]) وكل الفروع وآخر commit في كل واحد ([[ls-remote --heads]] و [[for-each-ref --sort=-committerdate]])، وتجيب الفرع الصح بس بـ [[git clone --branch --depth]]، وتقرا رسايل الـ commits عشان تفهم إيه اللي مش عندك.`,
+          out: R`[[git -C rx log --oneline]] بيطلّع آخر commit في [[release-x]] بتاريخ ديسمبر، و [[lib/login.dart]] فيه نداء الـ API، و [[git merge-base --is-ancestor <sha الـ ZIP> origin/release-x]] بيقول إن الفرع الجديد مبني على نفس الـ commit اللي في الـ ZIP.`,
+          desc: R`استلمت مشروع (تطبيق موبايل مثلًا) كـ ZIP من صفحة الريبو على GitHub. فتحته: كل الملفات بتاريخ واحد من ٨ شهور، وشاشة الدخول بتقبل أي إيميل وباسورد، ومفيش أي نداء لـ API. هل المشروع ده فعلًا كده؟
+لأ. زرار «Download ZIP» بيعمل الـ ZIP من **الفرع الافتراضي** بس، والشغل الحقيقي كان على فرع تاني.
+الترتيب:
+1. [[unzip -z file.zip]]: GitHub بيحط SHA الـ commit في تعليق الـ ZIP. ده الـ commit اللي معاك.
+2. [[unzip -l file.zip]]: التواريخ = تاريخ الـ commit ده، مش تاريخ التحميل.
+3. [[git ls-remote --symref URL HEAD]] و [[git ls-remote --heads URL]]: الفرع الافتراضي، وكل الفروع.
+4. [[git clone]] و [[git for-each-ref --sort=-committerdate refs/remotes]]: أحدث فرع.
+5. [[git clone --branch <الفرع> --depth 60 URL dir]]، و [[git log --format='%h %ad %an %s' --date=short]].`,
+          example: R`unzip -z fieldapp-main.zip
+unzip -l fieldapp-main.zip
+git ls-remote --symref fieldapp.git HEAD
+git ls-remote --heads fieldapp.git
+git -C full for-each-ref --sort=-committerdate refs/remotes --format='%(committerdate:short) %(refname:short)'
+git clone -q --branch release-x --depth 60 file:///tmp/fieldapp.git rx`,
+          lines: [
+            R`[[-z]] = اطبع تعليق الـ ZIP بس. GitHub (و [[git archive]]) بيكتبوا فيه الـ SHA الكامل للـ commit اللي الملف اتعمل منه.`,
+            R`[[-l]] = اعرض الملفات من غير ما تفك. عمود [[Date]] هنا = تاريخ الـ commit، لأن الأرشيف بيدّي كل الملفات وقت الـ commit.`,
+            R`[[--symref ... HEAD]] = الـ HEAD بتاع الريبو البعيد بيشاور على أنهي فرع ([[ref: refs/heads/main]]). ده الفرع الافتراضي، واللي زرار الـ ZIP بياخد منه.`,
+            R`[[--heads]] = كل الفروع وآخر commit في كل واحد، من غير clone. لو SHA فرع غير اللي في الـ ZIP، يبقى فيه شغل مش عندك.`,
+            R`بعد clone عادي: كل الفروع البعيدة مترتبة من الأحدث للأقدم بتاريخ آخر commit. [[%(committerdate:short)]] = التاريخ من غير ساعة، و [[%(refname:short)]] = الاسم.`,
+            R`[[--branch]] = الفرع ده بس يبقى الحالي، و [[--depth 60]] = آخر ٦٠ commit بس، فالتحميل أسرع بكتير لريبو فيه صور وفيديوهات. [[file://]] = اعتبره ريبو بعيد (من غيرها git بيتجاهل [[--depth]] للمسارات المحلية).`,
+          ],
+          try: R`في [[docker run --rm alpine:3.20]] (مع [[apk add git unzip]]): اعمل ريبو bare [[fieldapp.git]] فيه [[main]] بـ commit من أبريل ([[GIT_COMMITTER_DATE]])، و [[release-x]] فيه commitين في نوفمبر وديسمبر. اعمل [[git archive --format=zip --prefix=fieldapp-main/ main > fieldapp-main.zip]] (زي زرار GitHub)، وامشي على الخطوات الخمسة.`,
+          teach: R`## العَرَض
+
+الـ ZIP:
+
+~~~text unzip -l fieldapp-main.zip
+Archive:  fieldapp-main.zip
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  04-10-2026 10:00   fieldapp-main/
+        0  04-10-2026 10:00   fieldapp-main/lib/
+       43  04-10-2026 10:00   fieldapp-main/lib/login.dart
+---------                     -------
+       43                     3 files
+~~~
+
+كل الملفات [[04-10-2026 10:00]]: نفس الدقيقة بالظبط. والكود:
+
+~~~dart lib/login.dart (من الـ ZIP)
+bool login(u, p) => true; // TODO real API
+~~~
+
+الـ login بيرجّع [[true]] لأي حاجة.
+
+> المعمل: [[alpine:3.20]] فيه [[git]] و [[unzip]]، وريبو bare محلي [[fieldapp.git]] مكان GitHub، و [[git archive]] مكان زرار «Download ZIP» (GitHub نفسه بيعمل الـ ZIP بنفس الطريقة، ومن هنا اسم الفولدر [[fieldapp-main/]] = اسم الريبو والفرع).
+
+---
+
+## ١. الـ ZIP ده من أنهي commit؟
+
+~~~text unzip -z fieldapp-main.zip
+Archive:  fieldapp-main.zip
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa
+~~~
+
+السطر التاني = تعليق الـ ZIP = SHA الـ commit. ده أهم معلومة في الملف: من غيرها مش هتعرف الـ ZIP ده يطابق أنهي نقطة في التاريخ.
+
+## ٢. التواريخ دي تاريخ إيه؟
+
+نفس الدقيقة لكل الملفات = مش تاريخ تعديل كل ملف، ده **تاريخ الـ commit** ([[First UI screens]] في ١٠ أبريل). يعني الـ ZIP ده صورة من المشروع في أبريل، حتى لو نزّلته النهارده.
+
+---
+
+## ٣. الريبو فيه إيه تاني؟
+
+الفرع الافتراضي:
+
+~~~text git ls-remote --symref fieldapp.git HEAD
+ref: refs/heads/main	HEAD
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa	HEAD
+~~~
+
+[[main]]، وآخر commit فيه هو نفسه اللي في الـ ZIP. كل الفروع:
+
+~~~text git ls-remote --heads fieldapp.git
+e4c1c9cb394eaaf8680abc84d6304d113c86b1fa	refs/heads/main
+5d05703d2c0107147f6dfd4d2aec4638e285962d	refs/heads/release-x
+~~~
+
+في فرع تاني بـ SHA مختلف.
+
+## ٤. أنهي فرع أحدث؟
+
+[[ls-remote]] مبيقولش تواريخ. بعد [[git clone]]:
+
+~~~text git -C full for-each-ref --sort=-committerdate refs/remotes --format='%(committerdate:short) %(refname:short)'
+2026-12-15 origin/release-x
+2026-04-10 origin
+2026-04-10 origin/main
+~~~
+
+[[release-x]] آخر commit فيه من ٧ أيام. [[main]] من ٨ شهور. (السطر [[origin]] لوحده = [[origin/HEAD]]، اللي بيشاور على [[origin/main]].)
+
+> **على GitHub نفسه** (من وثائق [[gh api]]، مش متجرّب هنا لأن الريبو مخترع): [[gh api repos/OWNER/REPO --jq '{default_branch,pushed_at}']] بيدّيك الفرع الافتراضي وآخر push على **أي** فرع. لو [[pushed_at]] أحدث بكتير من تاريخ الـ ZIP، في شغل على فرع تاني. و [[gh api repos/OWNER/REPO/branches --jq '.[].name']] بيطلّع أسامي الفروع من غير clone.
+
+---
+
+## ٥. هات الفرع الصح بس
+
+~~~bash
+git clone -q --branch release-x --depth 60 file:///tmp/fieldapp.git rx
+git -C rx log --format='%h %ad %an %s' --date=short
+~~~
+
+~~~text
+5d05703 2026-12-15 dev Remove broad media permissions to comply with store policy
+b3b8303 2026-11-02 dev Connect login to the API
+e4c1c9c 2026-04-10 dev First UI screens
+~~~
+
+- [[%h]] الـ hash القصير، و [[%ad]] تاريخ الكاتب، و [[%an]] اسمه، و [[%s]] أول سطر من الرسالة. [[--date=short]] = [[YYYY-MM-DD]].
+- **اقرا الرسايل:** [[Connect login to the API]] = ده اللي ناقص الـ ZIP. و [[Remove broad media permissions to comply with store policy]] = في سبب خارجي (سياسة متجر التطبيقات) ورا تغيير في الصلاحيات. معلومة زي دي مش هتلاقيها في الكود.
+
+~~~text cat rx/lib/login.dart
+Future<bool> login(u, p) => api.post("/auth/login", {u, p});
+~~~
+
+### إيه بالظبط اللي مش في الـ ZIP؟
+
+~~~text git -C full log --oneline origin/main..origin/release-x
+5d05703 Remove broad media permissions to comply with store policy
+b3b8303 Connect login to the API
+~~~
+
+~~~text git -C full diff --stat origin/main origin/release-x
+ lib/login.dart | 2 +-
+ perms.yaml     | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+~~~
+
+[[A..B]] = الـ commits اللي في [[B]] ومش في [[A]].
+
+### الفرع الجديد مبني على الـ ZIP؟
+
+~~~bash
+c=$(unzip -z fieldapp-main.zip | tail -1)
+git -C full merge-base --is-ancestor $c origin/release-x && echo "yes: release-x starts from the zip commit"
+~~~
+
+~~~text
+yes: release-x starts from the zip commit
+~~~
+
+[[merge-base --is-ancestor A B]] بيرجّع [[0]] لو [[A]] موجود في تاريخ [[B]]. يعني [[release-x]] = الـ ZIP + commitين. لو كنت اشتغلت على الـ ZIP، شغلك ممكن يتحط فوق [[release-x]] (درس «فولدر ZIP لريبو git»).
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تكمّل على الـ ZIP وتكتب الـ API بنفسك | الشغل ده موجود فعلًا على [[release-x]]. هتعيده وتعمل conflict معاه |
+| تختار الـ fork الأحدث على GitHub على طول | الأحدث مش معناه الصح. قارن الفروع والـ forks بالـ SHA والرسايل، وأسأل صاحب المشروع |
+| [[git clone]] كامل لريبو فيه صور وفيديوهات تقيلة | ممكن يبقى جيجات. [[--branch --depth]] بياخد اللي محتاجه |
+| تحكم من تاريخ الملفات في الـ ZIP | ده تاريخ commit واحد، ومبيقولش حاجة عن الفروع التانية |
+
+---
+
+## المنع
+
+١. أول ما تستلم ZIP: [[unzip -z]] واكتب الـ SHA.
+٢. لو عندك الرابط: [[git ls-remote --heads]] قبل ما تبدأ، وشوف كام فرع.
+٣. اسأل «إنهي فرع شغّال عليه؟» قبل أي سطر كود.
+٤. اشتغل من [[git clone]] مش من ZIP، عشان التاريخ والفروع يبقوا معاك.`,
+          deep: {
+            why: R`الـ ZIP بيشيل التاريخ والفروع، فبيبان كأنه «المشروع». ولو الفرع الافتراضي متساب من شهور والشغل على فرع تاني (حاجة شائعة جدًا: [[develop]] أو [[release]] أو فرع باسم المطور)، هتبني على نسخة قديمة وتعيد شغل موجود. خمس أوامر بيقولولك الحقيقة في دقيقة.`,
+            how: R`[[git archive]] بيكتب الـ SHA في تعليق الـ ZIP (الـ comment field في نهاية الملف) لما الأرشيف يتعمل من commit، و GitHub بيستخدم نفس الآلية لـ [[/archive/refs/heads/<branch>.zip]]، وبيدّي كل الملفات وقت الـ commit. [[ls-remote]] بيسأل السيرفر عن الـ refs من غير ما ينزّل objects. و [[--symref]] بيطبع لو [[HEAD]] بيشاور على ref تاني. و [[clone --depth]] بيعمل shallow clone (ملف [[.git/shallow]] بيحدد آخر commit عنده)، و [[--branch]] بيخلّي الفرع ده هو الـ HEAD المحلي.`,
+            when: R`أي مشروع وصلك كـ ZIP، أو ريبو مش عارف تاريخه، أو لما الكود «ناقص» حاجة الناس بتقول إنها موجودة، أو قبل ما تعمل fork وتبدأ عليه.`,
+            mistakes: R`تحكم على المشروع من الفرع الافتراضي. وتفتكر تاريخ الملفات في الـ ZIP تاريخ آخر تعديل. وتعمل clone كامل لريبو تقيل وإنت محتاج فرع واحد. وتختار أحدث fork من غير ما تقارن. وتنسى [[file://]] مع [[--depth]] لريبو محلي فيتعمل clone كامل. وتبدأ تكتب كود قبل ما تسأل الشغل على أنهي فرع.`,
+          },
+          sol: R`المعمل في [[alpine:3.20]] بـ git و unzip، وريبو bare محلي بفرعين بتواريخ ثابتة ([[GIT_AUTHOR_DATE]] و [[GIT_COMMITTER_DATE]]): [[unzip -z]] طبع [[e4c1c9c...]]، و [[unzip -l]] كل الملفات [[04-10-2026 10:00]]. [[ls-remote --symref]] = [[ref: refs/heads/main]]، و [[--heads]] فرعين. [[for-each-ref]]: [[2026-12-15 origin/release-x]] الأول. [[clone --branch --depth 60]] و [[git log]]: ٣ commits بالرسايل. [[main..release-x]] = commitين، و [[diff --stat]] = [[login.dart]] و [[perms.yaml]]. [[merge-base --is-ancestor]] = [[yes]]. أوامر [[gh api]] من وثائق GitHub CLI و REST API، مش متجرّبة لأن الريبو مخترع. الأسماء والتواريخ مخترعة.`,
+          ref: [
+            { t: "Git docs: git-archive (commit ID in the ZIP comment)", url: "https://git-scm.com/docs/git-archive" },
+            { t: "Git docs: git-ls-remote (--heads, --symref)", url: "https://git-scm.com/docs/git-ls-remote" },
+            { t: "Git docs: git-for-each-ref (--sort, --format)", url: "https://git-scm.com/docs/git-for-each-ref" },
+            { t: "Git docs: git-clone (--branch, --depth)", url: "https://git-scm.com/docs/git-clone" },
+            { t: "GitHub REST API: Get a repository (default_branch, pushed_at)", url: "https://docs.github.com/en/rest/repos/repos#get-a-repository" },
+          ],
+          pre: ["git/فولدر ZIP لريبو git", { to: "git/git archive و export-ignore و export-subst", why: R`لو عايز تفهم [[git archive]] بيعمل الـ ZIP إزاي` }],
+          practice: [
+            { lvl: 'سريع', t: R`زميلك بعتلك [[shop-api-develop.zip]]. من الاسم بس: الـ ZIP ده اتعمل من أنهي فرع غالبًا؟ وإيه الأمر اللي يأكد ده ويقولك الـ commit؟ ولو [[unzip -l]] كل التواريخ فيه من ٣ أيام، ده معناه إيه؟`, done: R`فرع [[develop]]، و [[unzip -z]] للـ SHA، والتواريخ = تاريخ الـ commit (آخر commit على الفرع ده من ٣ أيام).`, sol: R`- **الاسم:** GitHub بيسمّي الـ ZIP والفولدر اللي جواه [[<الريبو>-<الفرع>]]، فـ [[shop-api-develop]] = ريبو [[shop-api]] فرع [[develop]] (في المعمل [[fieldapp-main/]] = ريبو [[fieldapp]] فرع [[main]]). بس الاسم ممكن يتغيّر بإيد اللي بعته، فمتعتمدش عليه.
+- **التأكيد:** [[unzip -z shop-api-develop.zip]] بيطبع الـ SHA، وبعدين [[git ls-remote --heads <URL>]] وشوف الـ SHA ده آخر commit في أنهي فرع (أو [[git branch -r --contains <sha>]] بعد clone).
+- **التواريخ:** كلها نفس الوقت = تاريخ الـ commit اللي الـ ZIP اتعمل منه. من ٣ أيام = الـ ZIP ده حديث. بس ده مش معناه إن مفيش فروع أحدث.
+
+في المعمل: [[unzip -z]] طلّع [[e4c1c9c...]]، و [[ls-remote --heads]] بيّن إن ده [[refs/heads/main]] بالظبط.` },
+            { lvl: 'تطبيق', t: R`ابني المعمل، وبعدين اعمل clone لـ [[release-x]] مرة بـ [[file://]] و [[--depth 1]] ومرة بمسار عادي و [[--depth 1]]. عدّ الـ commits في كل واحد بـ [[git rev-list --count HEAD]]. ليه مختلفين؟`, done: R`بـ [[file://]] الرقم [[1]]، ومن غيره [[3]] مع تحذير إن [[--depth]] اتجاهل.`, sol: R`~~~bash
+git clone -q --branch release-x --depth 1 file:///tmp/fieldapp.git a
+git -C a rev-list --count HEAD
+git clone -q --branch release-x --depth 1 /tmp/fieldapp.git b
+git -C b rev-list --count HEAD
+~~~
+
+~~~text
+1
+warning: --depth is ignored in local clones; use file:// instead.
+3
+~~~
+
+- مع مسار محلي عادي، git بيعمل clone «محلي» سريع (بينسخ أو يعمل hardlinks للـ objects)، فبيتجاهل [[--depth]] وبيقولك.
+- [[file://]] بيخليه يستخدم البروتوكول العادي زي أي ريبو بعيد، فـ [[--depth]] بيشتغل.
+- على GitHub ([[https://]]) المشكلة دي مش موجودة: [[--depth]] دايمًا بيشتغل.` },
+            { lvl: 'تحدي', t: R`اكتب [[zip-vs-branches.sh <zip> <repo-url>]]: بيطلّع الـ SHA من الـ ZIP، ويقول هو آخر commit في أنهي فرع (أو «مش آخر commit في أي فرع»)، ويطبع كل الفروع مترتبة بالتاريخ، وكام commit في كل فرع مش موجود في الـ ZIP.`, done: R`على المعمل: [[zip = main (e4c1c9c)]]، وتحتها [[release-x: 2 commits not in zip]] و [[main: 0 commits not in zip]].`, sol: R`~~~bash zip-vs-branches.sh
+#!/bin/sh
+# zip-vs-branches.sh <zip> <repo-url>: الـ ZIP ده من أنهي فرع، والفروع التانية فيها إيه زيادة
+zip=$1; url=$2
+sha=$(unzip -z "$zip" | tail -1)
+match=$(git ls-remote --heads "$url" | awk -v s="$sha" '$1==s {sub("refs/heads/","",$2); print $2}')
+echo "zip = $__{match:-not the tip of any branch} ($(echo "$sha" | cut -c1-7))"
+tmp=$(mktemp -d); git clone -q --bare "$url" "$tmp/r.git"
+git -C "$tmp/r.git" for-each-ref --sort=-committerdate refs/heads --format='%(committerdate:short) %(refname:short)' |
+while read -r d b; do
+  n=$(git -C "$tmp/r.git" rev-list --count "$sha..$b")
+  echo "$d $b: $n commits not in zip"
+done
+rm -rf "$tmp"
+~~~
+
+~~~text sh zip-vs-branches.sh fieldapp-main.zip /tmp/fieldapp.git
+zip = main (e4c1c9c)
+2026-12-15 release-x: 2 commits not in zip
+2026-04-10 main: 0 commits not in zip
+~~~
+
+- [[awk -v s="$sha" '$1==s ...']] = السطر اللي الـ hash فيه = SHA الـ ZIP، وشيل [[refs/heads/]] من الاسم.
+- [[git clone --bare]] = من غير ملفات شغل، الفروع بتبقى [[refs/heads]] على طول (مش [[refs/remotes]]).
+- [[rev-list --count A..B]] = عدد الـ commits اللي في [[B]] ومش في [[A]].
+- [[mktemp -d]] و [[rm -rf "$tmp"]] = فولدر مؤقت يتمسح في الآخر.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`git init -q --bare -b main app.git && git init -q -b main w && cd w && git config user.email me@example.test && git config user.name me
+echo v1 > f.txt && git add f.txt && git commit -qm one && git push -q ../app.git main
+git switch -qc release-x && echo v2 > f.txt && git commit -qam two && git push -q ../app.git release-x
+cd .. && git ls-remote --symref app.git HEAD | head -1
+git -C app.git archive --format=tar main | tar -tf -
+git -C app.git rev-list --count main..release-x`, expect: [R`ref: refs/heads/main`, R`f.txt`, R`1`] },
+          ],
+        },
+        {
+          cmd: "clone --no-checkout و git diff: كل الملفات ممسوحة",
+          title: "بعد git clone --no-checkout، الأمر git diff <commit> بيقول كل الملفات ممسوحة: الـ index فاضي، و git read-tree HEAD بيرجّع المقارنة صح",
+          learn: R`تفهم إن [[git diff <commit>]] بيقارن الـ commit بالملفات **اللي git متابعها** (اللي في الـ index) بس، فلما الـ index يبقى فاضي بعد [[git clone --no-checkout]] كل ملف بيبان ممسوح حتى لو موجود على الديسك. تكشفها بـ [[git ls-files | wc -l]]، وتصلّحها بـ [[git read-tree HEAD]] أو [[git reset -q]] من غير ما تلمس ملفاتك، وتحط فحص في سكربتك يرفض لما «أكتر من النص مختلف».`,
+          out: R`[[git ls-files | wc -l]] بيقول [[0]]، و [[git diff HEAD --stat]] بيقول [[4 files changed, 5 deletions(-)]]. بعد [[git read-tree HEAD]] الرقم [[4]]، والـ diff بيبيّن تعديلك الحقيقي بس: [[style.css | 1 +]].`,
+          desc: R`عندك فولدر من ZIP (من غير [[.git]])، وعايز تعرف هو أقرب لأنهي commit. عشان توفّر وقت عملت [[git clone --no-checkout]] ونقلت الـ [[.git]] جوه الفولدر. أي [[git diff]] بيقول **كل** الملفات ممسوحة، مع إن الملفات قدامك.
+1. **العَرَض:** [[git diff HEAD --stat]] = كل الملفات [[deletions]]، و [[git status --short]] بيطلّع كل ملف مرتين: [[D]] و [[??]].
+2. **التضييق:** [[git ls-files | wc -l]] = [[0]]. git مش متابع ولا ملف.
+3. **السبب:** [[--no-checkout]] مبيملاش الـ index. و [[git diff <commit>]] بيقارن الـ commit بالملفات اللي في الـ index، فالملفات اللي مش فيه «مش موجودة» بالنسباله.
+4. **الحل:** [[git read-tree HEAD]] (أو [[git reset -q]]): بيملا الـ index من الـ commit ومبيلمسش الديسك.
+5. **التأكيد:** [[git ls-files | wc -l]] = عدد ملفات الـ commit، والـ diff فيه تعديلك بس.
+6. **المنع:** سكربت المقارنة يرفض لو أكتر من نص الملفات مختلف.`,
+          example: R`git clone -q --no-checkout shop tmp && mv tmp/.git zipdir/ && rmdir tmp
+cd zipdir
+git ls-files | wc -l
+git diff HEAD --stat
+git read-tree HEAD
+git ls-files | wc -l
+git diff HEAD --stat`,
+          lines: [
+            R`بينزّل تاريخ الريبو [[shop]] من غير ما يطلّع ملفات ([[--no-checkout]])، وبينقل الـ [[.git]] جوه فولدر الـ ZIP، وبيمسح الفولدر المؤقت الفاضي.`,
+            R`بيدخل فولدر الـ ZIP، اللي بقى ريبو.`,
+            R`بيعدّ الملفات اللي في الـ index (اللي git متابعها): [[0]].`,
+            R`بيقارن الـ commit بالفولدر: كل الملفات [[deletions]]، لأن الـ index فاضي.`,
+            R`بيملا الـ index من الـ commit اللي عليه [[HEAD]]، من غير ما يكتب أي ملف على الديسك.`,
+            R`بيعدّ تاني: [[4]]، زي عدد ملفات الـ commit.`,
+            R`المقارنة دلوقتي حقيقية: [[style.css]] بس، وهو الملف اللي عدّلته.`,
+          ],
+          try: R`اعمل ريبو فيه ٤ ملفات و commit، وانسخ ملفاته لفولدر تاني وعدّل ملف واحد. اعمل [[git clone --no-checkout]] وانقل الـ [[.git]] للفولدر. شغّل [[git status --short]]: ليه كل ملف طالع مرتين؟ وبعد [[git read-tree HEAD]]؟`,
+          teach: R`## ١. المعمل
+
+ريبو [[shop]] فيه ٤ ملفات و commitين ([[v2]] زوّد سطر في [[app.js]]). وفولدر [[zipdir]] فيه نفس ملفات [[v2]]، وزيادة سطر في [[style.css]] (ده «تعديلك»).
+
+~~~bash
+git clone -q --no-checkout shop tmp && mv tmp/.git zipdir/ && rmdir tmp
+cd zipdir
+git diff HEAD --stat
+git status --short
+~~~
+
+~~~text Git Bash
+ README.md  | 1 -
+ app.js     | 2 --
+ index.html | 1 -
+ style.css  | 1 -
+ 4 files changed, 5 deletions(-)
+D  README.md
+D  app.js
+D  index.html
+D  style.css
+?? README.md
+?? app.js
+?? index.html
+?? style.css
+~~~
+
+**كل ملف طالع مرتين:** [[D]] في العمود الأول (الـ index فاضي، فبالنسبة للـ commit الملف «اتشال من الـ staging»)، و [[??]] (الملف على الديسك بس git مش متابعه). ده التوقيع بتاع المشكلة.
+
+## ٢. التضييق: سؤال واحد
+
+~~~bash
+git ls-files | wc -l
+~~~
+
+~~~text
+0
+~~~
+
+[[git ls-files]] بيطبع الملفات اللي في الـ index. [[0]] يعني git مش متابع حاجة.
+
+## ٣. السبب
+
+git بيشتغل على تلات حاجات: **الـ commit** (التاريخ)، و**الـ index** (قايمة الملفات المتابعة بأرقامها)، و**الفولدر** (الملفات على الديسك).
+
+- [[git clone]] العادي بينزّل التاريخ، **وبيملا الـ index**، وبيكتب الملفات.
+- [[git clone --no-checkout]] (أو [[-n]]) بينزّل التاريخ بس. الـ index فاضي.
+- [[git diff <commit>]] بيقارن الـ commit بالفولدر، **لكن بس للملفات اللي في الـ index**. الملف اللي مش في الـ index مش بيتقرا، فبالنسبة للمقارنة هو مش موجود.
+
+## ٤. الحل
+
+~~~bash
+git read-tree HEAD
+git ls-files | wc -l
+git diff HEAD --stat
+git status --short
+~~~
+
+~~~text Git Bash
+4
+ style.css | 1 +
+ 1 file changed, 1 insertion(+)
+ M style.css
+~~~
+
+- **[[git read-tree HEAD]]:** بيقرا شجرة الملفات بتاعة الـ commit ويحطها في الـ index. مبيكتبش على الديسك.
+- **[[git reset -q]]** (من غير [[--hard]]) بيعمل نفس النتيجة هنا: رجّع الـ index لـ [[HEAD]] وسيب الملفات. جرّبته وطلّع [[ M style.css]] بالظبط.
+
+ودلوقتي أي مقارنة حقيقية:
+
+~~~bash
+git diff HEAD~1 --stat
+~~~
+
+~~~text
+ app.js    | 1 +
+ style.css | 1 +
+ 2 files changed, 2 insertions(+)
+~~~
+
+الفولدر أقرب لـ [[HEAD]] (ملف واحد مختلف) منه لـ [[HEAD~1]] (ملفين).
+
+## ٥. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[git checkout main]] | رفض: [[error: The following untracked working tree files would be overwritten by checkout]]. ولو عدّى (بـ [[-f]]) هيكتب فوق تعديلك. |
+| [[git reset --hard]] | بيكتب نسخة الـ commit فوق الملفات، فتعديلك في [[style.css]] يضيع. |
+| [[git add -A]] | بيملا الـ index من **الديسك**، فالـ diff بين الـ commit والـ index هيبقى صح، بس انت كده عملت staging لحاجات مكنتش ناوي عليها. |
+| clone عادي | صح وآمن، بس بيكتب نسخة تانية من الملفات. [[read-tree]] أسرع لما الفولدر موجود أصلًا. |
+
+## ٦. المنع: فحص «أكتر من النص»
+
+أي سكربت بيقارن فولدر بـ commits يرفض لو الفرق كبير بشكل مش منطقي:
+
+~~~bash guard-diff.sh
+c=$__{1:-HEAD}
+total=$(git ls-tree -r --name-only "$c" | wc -l)
+changed=$(git diff --name-only "$c" | wc -l)
+echo "$changed of $total differ from $c"
+if [ $((changed * 2)) -gt "$total" ]; then echo "refusing: more than half differ, check the index first (git ls-files | wc -l)"; exit 1; fi
+echo ok
+~~~
+
+~~~text قبل read-tree، وبعده
+4 of 4 differ from HEAD~1
+refusing: more than half differ, check the index first (git ls-files | wc -l)
+exit=1
+2 of 4 differ from HEAD~1
+ok
+exit=0
+~~~
+
+الفحص ده كان معمول عشان غلطة تانية (فولدر ملوش علاقة بالريبو)، ومسك الغلطة دي كمان.
+
+## ٧. على لينكس
+
+نفس المعمل في Docker (git 2.45.4): [[files in index: 0]] و [[4 files changed, 5 deletions(-)]]، وبعد [[read-tree]] [[files in index: 4]] و [[style.css | 1 +]].`,
+          deep: {
+            why: R`git بيقارن اللي **متابعه**. الـ index هو القايمة دي. أي حاجة بتفضّي الـ index ([[--no-checkout]]، أو [[git rm --cached -r .]]، أو إنك تنقل [[.git]] من مكان لمكان) بتخلّي الملفات اللي على الديسك «غريبة» عن git.`,
+            how: R`أول سؤال: [[git ls-files | wc -l]] (الملفات اللي git متابعها في الـ index)، وقارنه بـ [[git ls-tree -r --name-only HEAD | wc -l]] (الملفات اللي في الـ commit نفسه). لو الأول [[0]] والتاني أكبر، الـ index فاضي: املاه بـ [[git read-tree HEAD]]، اللي بيقرا شجرة الـ commit ويكتبها في الـ index من غير ما يلمس أي ملف على الديسك، وبعدين اعمل المقارنة تاني.`,
+            when: R`كل ما تركّب [[.git]] على فولدر موجود: ZIP، أو نسخة من سيرفر، أو backup. وكل ما الـ diff يطلع كله [[D]] أو كل ملف يطلع [[D]] و [[??]] مع بعض.`,
+            mistakes: R`- تصدّق الـ diff وتقول «الفولدر ملوش علاقة بالريبو».
+- تعمل [[git checkout -f]] أو [[reset --hard]] عشان «تظبط» وتمسح تعديلك.
+- تفتكر [[--no-checkout]] بيوفّر وقت في كل حالة: هو بيوفّر كتابة الملفات، بس محتاج [[read-tree]] بعده لو هتقارن.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (مع [[core.autocrlf=false]] عشان رسايل CRLF متدخلش في الناتج)، وفي Docker على لينكس بـ git 2.45.4: نفس الأرقام. الريبو والملفات مخترعة.`,
+          ref: [
+            { t: "git clone (--no-checkout)", url: "https://git-scm.com/docs/git-clone" },
+            { t: "git diff", url: "https://git-scm.com/docs/git-diff" },
+            { t: "git read-tree", url: "https://git-scm.com/docs/git-read-tree" },
+            { t: "git ls-files", url: "https://git-scm.com/docs/git-ls-files" },
+          ],
+          pre: [{ to: "git/فولدر ZIP لريبو git", why: R`نفس المعمل: فولدر من غير .git وعايز تعرف هو أنهي نسخة` }],
+          practice: [
+            { lvl: 'سريع', t: R`اعمل [[git clone --no-checkout]] لأي ريبو صغير عندك، وادخله، وشغّل [[ls -A]] و [[git ls-files | wc -l]] و [[git status --short | head -4]]. فسّر اللي ظهر.`, done: R`شفت إن الفولدر فيه [[.git]] بس، والـ index [[0]]، وكل ملف [[D]].`, sol: R`~~~bash
+git clone -q --no-checkout shop copy && cd copy
+ls -A
+git ls-files | wc -l
+git status --short | head -4
+~~~
+
+~~~text Git Bash
+.git
+0
+D  README.md
+D  app.js
+D  index.html
+D  style.css
+~~~
+
+- الفولدر فاضي غير [[.git]]: [[--no-checkout]] ما كتبش ملفات.
+- الـ index [[0]]، فـ git شايف إن كل ملف في الـ commit «اتشال».
+- مفيش [[??]] هنا، لأن الديسك فاضي فعلًا. في فولدر الـ ZIP كان فيه [[??]] كمان لكل ملف.` },
+            { lvl: 'تطبيق', t: R`في فولدر الـ ZIP بعد ما نقلت فيه [[.git]] من clone بـ [[--no-checkout]]: صلّح المقارنة بطريقتين مختلفتين ([[read-tree]] و [[reset -q]]) على نسختين من الفولدر، وأثبت إن الاتنين طلّعوا نفس الناتج، وإن تعديلك فضل على الديسك.`, done: R`الاتنين طلّعوا [[ M style.css]]، و [[tail -1 style.css]] لسه فيه سطرك.`, sol: R`~~~bash
+cd zipdir && git read-tree HEAD && git status --short && tail -1 style.css && cd ..
+cd z2 && git reset -q && git status --short && tail -1 style.css
+~~~
+
+~~~text Git Bash
+ M style.css
+my change
+ M style.css
+my change
+~~~
+
+- [[read-tree HEAD]]: بيكتب الـ index من شجرة الـ commit.
+- [[reset -q]] من غير [[--hard]] = [[--mixed]]: بيرجّع الـ index لـ [[HEAD]] ومبيلمسش الفولدر. [[-q]] بيسكّت قايمة «Unstaged changes».
+- [[ M]] (مسافة قبل الـ M) = الملف متغير على الديسك ومش متعمله staging. ده الصح.
+- ولو جرّبت [[git checkout main]] قبل التصليح: [[error: The following untracked working tree files would be overwritten by checkout]] و [[exit=1]]. git نفسه رفض يكتب فوق ملفاتك.` },
+            { lvl: 'تحدي', t: R`اكتب [[guard-diff.sh <commit>]]: بيعدّ ملفات الـ commit والملفات المختلفة عنه، ويرفض بـ [[exit 1]] لو أكتر من النص مختلف، ويقول للمستخدم يشيك على إيه. جرّبه قبل [[read-tree]] وبعده.`, done: R`قبل: [[4 of 4]] و [[refusing]] و [[exit=1]]. بعد: [[2 of 4]] و [[ok]] و [[exit=0]].`, sol: R`~~~bash guard-diff.sh
+c=$__{1:-HEAD}
+total=$(git ls-tree -r --name-only "$c" | wc -l)
+changed=$(git diff --name-only "$c" | wc -l)
+echo "$changed of $total differ from $c"
+if [ $((changed * 2)) -gt "$total" ]; then echo "refusing: more than half differ, check the index first (git ls-files | wc -l)"; exit 1; fi
+echo ok
+~~~
+
+~~~text bash guard-diff.sh HEAD~1; echo "exit=$?" (قبل read-tree ثم بعده)
+4 of 4 differ from HEAD~1
+refusing: more than half differ, check the index first (git ls-files | wc -l)
+exit=1
+2 of 4 differ from HEAD~1
+ok
+exit=0
+~~~
+
+- [[$__{1:-HEAD}]]: أول وسيط، ولو مفيش يبقى [[HEAD]].
+- [[git ls-tree -r --name-only]]: ملفات الـ commit نفسه (مش الـ index)، فالعدد صح حتى لو الـ index فاضي.
+- [[git diff --name-only "$c"]]: اسم كل ملف مختلف، و [[wc -l]] بيعدّهم.
+- [[changed * 2 > total]] بدل القسمة: الحساب في bash أرقام صحيحة بس.
+- رسالة الرفض بتقول **الخطوة الجاية** ([[git ls-files | wc -l]])، مش «فيه مشكلة» وخلاص.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`g() { git -c user.name=me -c user.email=me@lab.test -c core.autocrlf=false -c init.defaultBranch=main "$@"; }
+g init -q shop && for f in a.txt b.txt; do echo "v1 $f" > shop/$f; done && g -C shop add . && g -C shop commit -qm v1
+mkdir zipdir && cp shop/*.txt zipdir/ && echo more >> zipdir/b.txt
+g clone -q --no-checkout shop tmp && mv tmp/.git zipdir/ && rmdir tmp && cd zipdir
+echo "index=$(git ls-files | wc -l | tr -d ' ')"
+echo "before=$(git diff --name-only HEAD | wc -l | tr -d ' ')"
+git read-tree HEAD
+echo "index=$(git ls-files | wc -l | tr -d ' ')"
+echo "after=$(git diff --name-only HEAD | tr -d '\n')"`, expect: [R`index=0`, R`before=2`, R`index=2`, R`after=b.txt`] },
+          ],
+        },
       ]
     }
 ]);

@@ -2114,6 +2114,1297 @@ for (const env of ["production1", "production"]) {
 }`, expect: [R`production1  /health=200 /ready=503 /login=500`, R`production   /health=200 /ready=200 /login=200`] },
           ],
         },
+        {
+          cmd: "نشرت والقديم لسه شغّال",
+          title: "الصفحة الرئيسية 200 ولوحة التحكم شغالة، بس النسخة الجديدة مش هي اللي شغالة: الـ build وقع والكونتينر القديم فضل",
+          learn: R`تثبت النسخة اللي شغالة بسؤال عن حاجة **مش موجودة غير في الجديدة** بدل صفحة قديمة، وتفرّق بين «الكود على الديسك» و «اللي شغّال» ([[git log -1]] و [[docker inspect .Created]])، وتلاقي الـ build وقع فين، وتفهم ليه [[docker compose up -d --build]] بيسيب القديم شغّال وليه [[| tail]] بيخبّي الفشل، وتخلي سكربت النشر يقارن [[/version]] بالـ commit. ولو فولدر النشر مش ريبو أصلًا: تعرف النسخة من الـ container ومن بصمة الملف.`,
+          out: R`[[curl]] على الـ routes الجديدة بيرجّع [[307]] و [[400 {"error":"missing_assignment"}]] بدل [[404]]، و [[/version]] = [[git rev-parse --short origin/main]]، و [[deploy.sh]] بيقول [[DEPLOY FAILED: live=... expected=...]] لما الـ build يقع.`,
+          desc: R`نشرت تعديل فيه صفحة جديدة ([[/dashboard]]) و endpoint جديد ([[POST /api/assignments]]). السكربت خلص، والصفحة الرئيسية فتحت [[200]]، ولوحة التحكم القديمة شغالة، فقلت «تمام». بعد ساعة حد بيقول الصفحة الجديدة مش موجودة.
+الطريقة:
+1. **متبصّش على صفحة موجودة من زمان**، دي هترجع 200 في القديم والجديد. اسأل عن حاجة **مش موجودة غير في الجديدة**: [[curl -s -o /dev/null -w "%{http_code}" .../dashboard]] (المتوقع 307 للدخول) و [[POST]] فاضي للـ endpoint (المتوقع 400 برسالته). جالك [[404]]؟ القديم هو اللي شغّال.
+2. [[git log --oneline -1]] على السيرفر: السحب حصل؟ (أيوه، الكود على الديسك جديد.)
+3. [[docker ps]] و [[docker inspect -f '{{.Created}}']]: الـ container اتعمل **قبل** الـ commit.
+4. [[./deploy.sh 2>&1 | tail -40]]: الـ build وقع ([[SyntaxError]])، و [[docker compose up -d --build]] لما الـ build يفشل **مبيلمسش** الـ container القديم، فالموقع مبيقعش ومحدش بياخد باله.
+5. التصليح، ونفس الـ curl بيرجّع 307 و 400. والوقاية: route [[/version]] بيرجّع الـ commit، والسكربت بيقارنه.`,
+          example: R`for u in / /dashboard /version; do printf "%-12s %s\n" "$u" "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8090$u)"; done
+curl -s -X POST -d '{}' -H "Content-Type: application/json" -w " %{http_code}\n" http://127.0.0.1:8090/api/assignments
+git log -1 --format='%h %cI %s'
+docker ps --filter name=lab-shop --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Created}}' lab-shop-web-1
+sh deploy.sh 2>&1 | tail -40
+sh deploy.sh 2>&1 | tail -3; echo "exit=$?"
+curl -s http://127.0.0.1:8090/version; git rev-parse --short origin/main`,
+          lines: [
+            R`كود الحالة بس لكل route: [[-o /dev/null]] ارمي الصفحة، و [[-w "%{http_code}"]] اطبع الكود. [[/]] موجودة في القديم والجديد فمش دليل. [[/dashboard]] و [[/version]] في الجديد بس.`,
+            R`أقوى سؤال: الـ endpoint الجديد بطلب ناقص. الجديد بيرد [[400]] برسالة هو اللي كاتبها ([[missing_assignment]])، والقديم مايعرفهوش فبيرد [[404]]. [[-w " %{http_code}\n"]] بيطبع الكود بعد الرد.`,
+            R`على السيرفر: آخر commit على الديسك ووقته. [[%h]] الهاش القصير، و [[%cI]] وقت الـ commit بصيغة ISO، و [[%s]] الرسالة.`,
+            R`الـ container شغّال من إمتى. [[--filter name=]] بالاسم، و [[--format]] الحقول اللي عايزها بس.`,
+            R`وقت إنشاء الـ container بالظبط (UTC، آخره [[Z]]). لو أقدم من الـ commit، الـ container ده متعملش من الكود ده.`,
+            R`شغّل النشر تاني وشوف آخر ٤٠ سطر: هنا بيبان الـ build وقع فين.`,
+            R`الفخ: [[| tail]] بيخلي كود الخروج بتاع [[tail]] (صفر)، مش بتاع السكربت. فالنشر الفاشل بيبان «ناجح».`,
+            R`الدليل النهائي: الـ commit اللي الموقع نفسه بيقول عليه = آخر commit على [[origin/main]].`,
+          ],
+          try: R`ابني المعمل: ريبو bare، و [[laptop]] و [[server]] (clone)، وتطبيق Node صغير من غير مكتبات في [[compose.yml]] على [[127.0.0.1:8090]]، و [[Dockerfile]] فيه [[RUN node --check server.js]]، و [[deploy.sh]] = [[git reset --hard origin/main]] و [[docker compose up -d --build]]. انشر نسخة أولى، وبعدين commit فيه route جديد وقوس ناقص، وانشر: اثبت إن القديم شغّال بالأسئلة الأربعة بالترتيب، وصلّح، وضيف [[/version]] والمقارنة.`,
+          teach: R`## العَرَض
+
+- النشر خلص، و [[https://shop.example.test/]] بيفتح [[200]]، ولوحة التحكم القديمة شغالة.
+- بس [[/dashboard]] (الجديدة) مش موجودة.
+
+السؤال الوحيد المهم: **أنهي نسخة شغالة فعلًا؟**
+
+---
+
+## المعمل
+
+| المكان | فيه |
+|---|---|
+| [[origin.git]] | ريبو bare (مكان GitHub) |
+| [[laptop/]] | جهازك |
+| [[server/]] | clone على «السيرفر»، و [[deploy.sh]] بيشتغل منه |
+| [[lab-shop-web-1]] | container من [[node:22-alpine]] على [[127.0.0.1:8090]] |
+
+~~~text Dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY server.js .
+RUN node --check server.js
+ARG APP_COMMIT=unknown
+ENV APP_COMMIT=$APP_COMMIT
+CMD ["node", "server.js"]
+~~~
+
+~~~bash deploy.sh (النسخة الأولى)
+#!/bin/sh
+# deploy.sh update: اسحب آخر نسخة وابني وشغّل
+set -e
+cd "$(dirname "$0")"
+git fetch -q origin
+git reset -q --hard origin/main
+docker compose -p lab-shop up -d --build
+~~~
+
+[[RUN node --check server.js]] بيفحص الـ syntax وقت الـ build: لو فيه غلطة الـ build يقع، زي ما [[npm run build]] أو [[tsc]] بيقعوا في مشروع حقيقي. الـ commit الجديد ([[86fca0d]]) زوّد [[/dashboard]] و [[POST /api/assignments]] و [[/version]]، وفي آخر سطر قوس ناقص.
+
+---
+
+## ١. اسأل عن حاجة جديدة بس
+
+~~~bash
+for u in / /dashboard /version; do printf "%-12s %s\n" "$u" "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8090$u)"; done
+curl -s -X POST -d '{}' -H "Content-Type: application/json" -w " %{http_code}\n" http://127.0.0.1:8090/api/assignments
+~~~
+
+~~~text الناتج
+/            200
+/dashboard   404
+/version     404
+not found
+ 404
+~~~
+
+| السؤال | لو الجديد شغّال | لو القديم شغّال | اللي طلع |
+|---|---|---|---|
+| [[/]] | 200 | 200 | 200: **مش دليل** |
+| [[/dashboard]] | 307 (يحوّلك للدخول) | 404 | 404 |
+| [[POST /api/assignments]] فاضي | 400 [[missing_assignment]] | 404 | 404 |
+
+الصفحة الرئيسية بتقول «كله تمام» في الحالتين، عشان كده بتخدعك. الـ endpoint الجديد بطلب **ناقص** أحسن سؤال: مبيعملش أي حاجة (مفيش داتا بتتكتب)، والجديد بيرد برسالة هو بس اللي يعرفها.
+
+---
+
+## ٢. السحب حصل؟
+
+~~~bash
+git log -1 --format='%h %cI %s'
+~~~
+
+~~~text الناتج
+86fca0d 2026-12-22T21:22:02+02:00 dashboard, assignments API, /version
+~~~
+
+الكود على الديسك هو الجديد. يعني المشكلة مش «نسيت أعمل push» ولا «السحب فشل». المشكلة بين الديسك والـ container.
+
+---
+
+## ٣. الـ container اتعمل إمتى؟
+
+~~~bash
+docker ps --filter name=lab-shop --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Created}}' lab-shop-web-1
+~~~
+
+~~~text الناتج
+lab-shop-web-1: Up About a minute
+2026-12-22T19:21:16.891261697Z
+~~~
+
+[[19:21:16Z]] = [[21:21:16]] بتوقيت [[+02:00]]، والـ commit [[21:22:02+02:00]]. **الـ container أقدم من الـ commit بدقيقة**: مستحيل يكون فيه الكود ده. (انتبه للمنطقة الزمنية: [[Z]] = UTC، و [[git]] بيطبع بتوقيتك.)
+
+---
+
+## ٤. الـ build وقع فين؟
+
+~~~bash
+sh deploy.sh 2>&1 | tail -40
+~~~
+
+~~~text الناتج (مختصر)
+#9 [4/4] RUN node --check server.js
+#9 0.259 /app/server.js:19
+#9 0.259 }).listen(3000, () => console.log('listening on 3000, commit', VERSION);
+#9 0.259                                                                       ^
+#9 0.259 SyntaxError: missing ) after argument list
+#9 ERROR: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+~~~
+
+[[docker compose up -d --build]] بيعمل حاجتين بالترتيب: **build** للـ image، وبعدين **يبدّل** الـ container لو الـ image اتغيّرت. لو الـ build وقع، الخطوة التانية متحصلش خالص، والـ container القديم يفضل شغّال بالـ image القديمة. ده كويس (الموقع مقعش)، وخطير (محدش خد باله).
+
+---
+
+## ٥. ليه محدش خد باله؟
+
+السكربت فيه [[set -e]]، ولما يتشغّل لوحده بيخرج بـ [[1]]. بس أغلب الناس بتشغّله وتشوف آخر كام سطر:
+
+~~~bash
+sh deploy.sh 2>&1 | tail -3; echo "exit=$?"
+~~~
+
+~~~text الناتج
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+
+exit=0
+~~~
+
+[[$?]] بعد pipe = كود **آخر** أمر فيه ([[tail]])، و [[tail]] نجح. نفس الحكاية في CI أو cron لو الناتج داخل [[| tee]] أو [[| tail]].
+
+| الشيل | [[false | tail -1; echo $?]] | مع [[set -o pipefail]] |
+|---|---|---|
+| bash | [[0]] | [[1]] |
+| sh في alpine (busybox) | | [[1]] |
+| sh في أوبونتو (dash) | | [[sh: 1: set: Illegal option -o pipefail]] |
+
+يعني [[pipefail]] محتاج [[#!/usr/bin/env bash]]، مش [[sh]] على أوبونتو. بس الحل الأقوى مش في كود الخروج: **اسأل الموقع نفسه** (الخطوة ٧).
+
+---
+
+## ٦. التصليح والدليل
+
+~~~bash
+node --check server.js
+~~~
+
+~~~text الناتج (على جهازك قبل التصليح)
+server.js:19
+}).listen(3000, () => console.log('listening on 3000, commit', VERSION);
+                                                                      ^
+SyntaxError: missing ) after argument list
+~~~
+
+ده كان المفروض يتعمل **قبل** الـ push (أو في CI). بعد التصليح والنشر، نفس الأسئلة:
+
+~~~text الناتج
+/            200
+/dashboard   307
+/version     200
+{"error":"missing_assignment"}
+400
+~~~
+
+[[307]] (تحويل للدخول) و [[400]] بالرسالة الجديدة: ده الدليل إن الجديد هو اللي شغّال، مش «الصفحة فتحت».
+
+---
+
+## ٧. الوقاية: الموقع يقول هو مين
+
+١. الـ build ياخد الـ commit ويحطه في الـ image ([[ARG]] و [[ENV]] في الـ Dockerfile فوق، و [[args]] في [[compose.yml]])، والتطبيق يرجّعه على [[/version]].
+
+٢. السكربت يقارن:
+
+~~~bash deploy.sh
+#!/bin/sh
+# deploy.sh: اسحب آخر نسخة، وابني، واتأكد إن النسخة الجديدة هي اللي شغالة
+set -e
+cd "$(dirname "$0")"
+git fetch -q origin
+git reset -q --hard origin/main
+APP_COMMIT=$(git rev-parse --short HEAD); export APP_COMMIT
+echo "building $APP_COMMIT"
+docker compose -p lab-shop up -d --build 2>&1 | tail -2
+sleep 2
+live=$(curl -fsS http://127.0.0.1:8090/version || echo none)
+if [ "$live" != "$APP_COMMIT" ]; then
+  echo "DEPLOY FAILED: live=$live expected=$APP_COMMIT"; exit 1
+fi
+echo "live: $live"
+~~~
+
+~~~yaml compose.yml
+services:
+  web:
+    build:
+      context: .
+      args:
+        APP_COMMIT: $__{APP_COMMIT:-unknown}
+      labels:
+        org.opencontainers.image.revision: $__{APP_COMMIT:-unknown}
+    ports: ["127.0.0.1:8090:3000"]
+    restart: unless-stopped
+~~~
+
+نشر سليم:
+
+~~~text sh deploy.sh
+building 234748e
+ Container lab-shop-web-1 Starting
+ Container lab-shop-web-1 Started
+live: 234748e
+~~~
+
+ونشر فيه غلطة تانية (قوس زيادة):
+
+~~~text sh deploy.sh; echo "exit=$?"
+building 0a43ef3
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+
+DEPLOY FAILED: live=234748e expected=0a43ef3
+exit=1
+~~~
+
+لاحظ إن [[docker compose ... | tail -2]] نفسه خبّى الفشل (عشان كده السكربت كمّل)، بس المقارنة مسكته. **المقارنة بتمسك أي سبب**: build وقع، أو port مش متربط، أو container بيقع ويقوم، أو nginx بيشاور على حاجة تانية.
+
+| الحتة | ليه |
+|---|---|
+| [[git rev-parse --short HEAD]] | الـ commit اللي اتسحب فعلًا، بعد [[reset]] |
+| [[export APP_COMMIT]] | [[docker compose]] بيقرا [[$__{APP_COMMIT}]] من البيئة |
+| [[curl -fsS]] | [[-f]] يفشل على 4xx و 5xx، و [[-sS]] ساكت إلا الأخطاء |
+| [[|| echo none]] | لو مفيش [[/version]] أصلًا (القديم)، القيمة [[none]] مش فاضية |
+| الـ label | [[docker inspect]] يقولك الـ commit حتى لو مفيش [[/version]] |
+
+---
+
+## ٨. ولو فولدر النشر مش ريبو أصلًا؟
+
+على سيرفر تاني النشر بيتعمل بنسخ الملفات، فـ:
+
+~~~text git log --oneline -1
+fatal: not a git repository (or any of the parent directories): .git
+~~~
+
+التطبيق شغّال من الفولدر ده، بس [[git]] مش هيقولك حاجة. اسأل الـ container:
+
+~~~bash
+docker ps --filter name=lab-shop --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Created}}' lab-shop-web-1
+docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' lab-shop-web-1
+~~~
+
+ولو مفيش label ولا [[/version]]: قارن **بصمة الملف اللي جوه الـ container** ببصمته في كل commit:
+
+~~~bash
+docker exec lab-shop-web-1 cat /app/server.js | md5sum
+docker exec lab-shop-web-1 cat /app/server.js | tr -d '\r' | md5sum
+for c in $(git log --format=%h -6); do printf '%s %s %s\n' "$c" "$(git show $c:server.js | md5sum | cut -c1-32)" "$(git log -1 --format=%s $c)"; done
+~~~
+
+~~~text الناتج
+2a989baf627cf310f2e7d7764907337c  -
+3631180ae0566e4688829fa6628e13b3  -
+ada2401 28051b161ecf68755f38022c9b37715b broken again
+a0dbb75 3631180ae0566e4688829fa6628e13b3 fix admin; label image with commit
+0a43ef3 1426939f74131b422899b98397a74670 admin text
+234748e 0133212054c96c04031347e5f989aea0 fix syntax; deploy.sh checks /version
+86fca0d 1055462f1a1ab7992de163147abc7181 dashboard, assignments API, /version
+66210a2 d76976c7c612fd6452afd87ad7086bf5 first version
+~~~
+
+البصمة الخام **مطابقتش ولا commit**! لأن الملف اتنسخ من ويندوز بـ CRLF ([[od -c]] بيوري [[\r \n]] في آخر كل سطر)، و [[git show]] بيطلّع LF. بعد [[tr -d '\r']] طابقت [[a0dbb75]]: ده اللي شغّال. **قارن الاتنين (CRLF و LF) قبل ما تقول «مش مطابق».**
+
+وجنبه فخ تاني: ريبو اتنسخ من جهاز تاني أو اتعمل بيوزر تاني، و [[git]] بيرفض يشتغل فيه:
+
+~~~text git log --oneline -1   (as root، والفولدر ملك deploy)
+fatal: detected dubious ownership in repository at '/home/deploy/app'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /home/deploy/app
+~~~
+
+الرسالة بتقترح تغيّر الإعداد **العام** لليوزر ده. لو محتاج أمر واحد بس للقراية:
+
+~~~bash
+git -c safe.directory=/home/deploy/app log --oneline -1
+git config --global --get-all safe.directory; echo "exit=$?"
+~~~
+
+~~~text الناتج
+8da296d v1
+exit=1
+~~~
+
+[[-c key=value]] إعداد للأمر ده بس، والإعداد العام فاضل فاضي ([[exit=1]] = مفيش قيمة). والأحسن إنك تشغّل [[git]] باليوزر صاحب الفولدر ([[sudo -u deploy git ...]]) بدل ما تستثني.
+
+---
+
+## ٩. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تفتح الصفحة الرئيسية وتقول «اشتغل» | 200 في القديم والجديد |
+| [[docker compose restart]] | بيعيد تشغيل نفس الـ image القديمة |
+| [[docker compose down && docker compose up -d --build]] | لو الـ build وقع بعد [[down]]، الموقع **يقع** بدل ما يفضل على القديم |
+| تقرا [[git log]] على السيرفر وتطمّن | بيقولك الديسك، مش اللي شغّال |
+| تغيّر [[safe.directory]] على مستوى السيستم عشان أمر واحد | بيسيب الاستثناء لكل الأوامر الجاية |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| الجديد شغّال؟ | [[curl]] على route **جديد** أو endpoint بطلب ناقص، مش [[/]] |
+| السحب حصل؟ | [[git log -1 --format='%h %cI %s']] |
+| الـ container من إمتى؟ | [[docker inspect -f '{{.Created}}']] (UTC) |
+| الـ build وقع فين؟ | [[./deploy.sh 2>&1 | tail -40]] |
+| ليه بان ناجح؟ | [[| tail]] بياخد كوده هو؛ [[pipefail]] في bash |
+| الوقاية | [[/version]] = [[git rev-parse --short HEAD]] في السكربت، و label على الـ image |
+| مفيش git؟ | [[docker inspect]]، و [[md5sum]] للملف بـ CRLF و LF |`,
+          deep: {
+            why: R`أغلب طرق النشر مصممة إن الموقع ميقعش لو حاجة فشلت: [[compose up --build]] بيسيب القديم، و Kubernetes بيسيب الـ pods القديمة، و pm2 reload بيسيب العملية القديمة. ده كويس للزوار، بس معناه إن **الفشل بقى صامت**: الموقع شغّال، بس بكود قديم. والطريقة الوحيدة اللي متتخدعش هي إنك تسأل الموقع نفسه عن حاجة الجديد بس يعرفها.`,
+            how: R`[[docker compose up --build]] بيبني الـ image الأول، وبعد ما تنجح بيقارن الـ config والـ image بتاعة الـ container الشغّال، ولو اختلفوا بيعمل recreate. فشل الـ build بيوقف قبل المقارنة. و [[$?]] في الشيل بعد pipeline = كود آخر أمر، إلا لو [[pipefail]] شغّال. و [[ARG]] في الـ Dockerfile قيمة وقت الـ build، و [[ENV APP_COMMIT=$APP_COMMIT]] بتخليها في بيئة التطبيق وهو شغّال. و [[git -c]] بيحط إعداد في الذاكرة للأمر ده بس.`,
+            when: R`بعد **كل** نشر، يدوي أو أوتوماتيك. ولما حد يقول «التعديل مش ظاهر» (قبل ما تفكر في كاش المتصفح أو CDN، اتأكد السيرفر نفسه شغّال بإيه). ولما تمسك سيرفر حد تاني ومتعرفش النشر بيتعمل إزاي.`,
+            mistakes: R`تختبر بالصفحة الرئيسية. وتشغّل النشر بـ [[| tail]] وتصدّق [[$?]]. وتبص على [[git log]] على السيرفر وتفتكره اللي شغّال. وتقارن وقت [[Created]] (UTC) بوقت [[git]] (توقيتك) من غير ما تحوّل. وتعمل [[down]] قبل [[up --build]]. وتقارن [[md5sum]] ملف CRLF بـ LF وتقول «مش من أي commit». وتنفّذ اقتراح [[git config --global --add safe.directory]] على السيرفر من غير ما تفكر.`
+          },
+          sol: R`المعمل (Git Bash و Docker Desktop و [[node:22-alpine]]): بعد نشر الـ commit اللي فيه القوس الناقص: [[/]] [[200]]، و [[/dashboard]] و [[/version]] و [[POST /api/assignments]] [[404]]. [[git log -1]] على السيرفر = [[86fca0d]]، والـ container [[Created 19:21:16Z]] قبل الـ commit ([[21:22:02+02:00]]). [[deploy.sh 2>&1 | tail -40]] طلّع [[SyntaxError: missing ) after argument list]]، و [[| tail -3; echo $?]] طلّع [[exit=0]]. بعد التصليح: [[307]] و [[400 {"error":"missing_assignment"}]]. [[deploy.sh]] الجديد مسك غلطة تانية: [[DEPLOY FAILED: live=234748e expected=0a43ef3]] و [[exit=1]]. فولدر من غير git: [[fatal: not a git repository]]، والبصمة الخام [[2a989baf...]] مطابقتش، و LF [[3631180a...]] طابقت [[a0dbb75]]. [[dubious ownership]] اتعادت في [[alpine:3.20]] بـ [[git]]، و [[git -c safe.directory=...]] اشتغل من غير ما يغيّر الإعداد العام. pipefail: bash و busybox [[1]]، و dash [[Illegal option -o pipefail]].
+
+الدومين وأسامي الملفات مخترعة.`,
+          ref: [
+            { t: "Docker Docs: docker compose up", url: "https://docs.docker.com/reference/cli/docker/compose/up/" },
+            { t: "Docker Docs: ARG and ENV (Dockerfile reference)", url: "https://docs.docker.com/reference/dockerfile/#arg" },
+            { t: "OCI image annotations (org.opencontainers.image.revision)", url: "https://github.com/opencontainers/image-spec/blob/main/annotations.md" },
+            { t: "GNU Bash manual: Pipelines (pipefail)", url: "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" },
+            { t: "git docs: safe.directory", url: "https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory" },
+          ],
+          pre: ["diag/الـ deploy كسر الموقع", { to: "docker/compose up / down", why: R`لو لسه مش عارف [[up --build]] بيعمل إيه` }],
+          practice: [
+            { lvl: 'سريع', t: R`التعديل اللي نشرته: صفحة [[/pricing]] جديدة، و [[DELETE /api/cart/:id]] جديد (بيرجّع 401 من غير دخول)، وتغيير لون الزرار في الصفحة الرئيسية. اكتب ٣ أوامر [[curl]] بتفرّق القديم من الجديد، وقول ليه الرئيسية مش منهم.`, done: R`٣ أوامر، وكل واحد جنبه الكود المتوقع في الجديد والقديم، ومفيش ولا واحد بيعدّل داتا.`, sol: R`~~~bash
+curl -s -o /dev/null -w "%{http_code}\n" https://shop.example.test/pricing          # جديد 200، قديم 404
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE https://shop.example.test/api/cart/1   # جديد 401، قديم 404
+curl -s https://shop.example.test/ | grep -c "btn-primary-new"                      # جديد 1 أو أكتر، قديم 0
+~~~
+
+- [[/pricing]]: صفحة مكانتش موجودة، فالقديم مايعرفهاش.
+- [[DELETE]] من غير دخول: الجديد يرفض بـ [[401]] (يعني الـ route موجود ومحمي)، والقديم [[404]]. وده آمن: مفيش دخول، فمفيش حاجة بتتمسح.
+- اللون: الرئيسية نفسها بترجع 200 في الاتنين، فالدليل لازم يبقى **في المحتوى** (اسم class أو ملف CSS جديد)، مش في الكود.
+
+الغلطة الشائعة: تختبر [[DELETE]] وانت داخل بحساب حقيقي، فتمسح حاجة فعلًا.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه اللي هيتطبع في كل سطر؟ (١) [[bash -c 'false | tail -1; echo $?']] (٢) نفس الكلام بعد [[set -o pipefail]] (٣) نفس التاني في [[sh]] على أوبونتو. وبعدين شغّل وقول ده معناه إيه لسكربت النشر.`, done: R`توقعت [[0]] و [[1]] وخطأ، وطابق، وكتبت إن السكربت لازم يبدأ بـ [[#!/usr/bin/env bash]] لو بيعتمد على [[pipefail]].`, sol: R`~~~bash
+bash -c 'false | tail -1; echo "no pipefail: $?"; set -o pipefail; false | tail -1; echo "pipefail: $?"'
+docker run --rm alpine:3.20 sh -c 'set -o pipefail; false | tail -1; echo "busybox sh pipefail: $?"'
+docker run --rm ubuntu:24.04 sh -c 'set -o pipefail; false | tail -1; echo "dash pipefail: $?"'
+~~~
+
+~~~text الناتج
+no pipefail: 0
+pipefail: 1
+busybox sh pipefail: 1
+sh: 1: set: Illegal option -o pipefail
+~~~
+
+- من غير [[pipefail]]: كود الـ pipeline = كود آخر أمر ([[tail]] نجح فـ [[0]])، حتى لو [[false]] فشل.
+- مع [[pipefail]]: كود أول أمر فشل من اليمين، فـ [[1]].
+- [[sh]] على أوبونتو هو [[dash]]، وهو بيرفض الخيار، والسكربت بيقع عند السطر ده (وفي الـ container ده التالت ما طبعش [[echo]] خالص).
+
+معناه للنشر: [[./deploy.sh | tail]] في CI أو cron بيبان ناجح وهو فاشل، إلا لو السكربت اللي فيه الـ pipe شغّال بـ bash و [[pipefail]]. ومن Git Bash على ويندوز: الأمرين التانيين محتاجين [[MSYS_NO_PATHCONV=1]] قدامهم لو فيهم مسار.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: [[deploy.sh]] الأولاني (fetch و reset و [[compose up -d --build]]) بيخلص من غير ما يقول لو النسخة الجديدة اشتغلت. زوّده بحيث يطبع الـ commit اللي بيتبني، ويقارنه بـ [[/version]] بعد التشغيل، ويخرج بـ 1 برسالة واضحة لو مختلفين. واختبره بنشر فيه غلطة syntax.`, done: R`النشر السليم بيطبع [[live: <hash>]]، والفاشل بيطبع [[DEPLOY FAILED: live=<old> expected=<new>]] وكود 1، والموقع فضل شغّال على القديم.`, sol: R`~~~bash deploy.sh
+#!/bin/sh
+set -e
+cd "$(dirname "$0")"
+git fetch -q origin
+git reset -q --hard origin/main
+APP_COMMIT=$(git rev-parse --short HEAD); export APP_COMMIT
+echo "building $APP_COMMIT"
+docker compose -p lab-shop up -d --build 2>&1 | tail -2
+sleep 2
+live=$(curl -fsS http://127.0.0.1:8090/version || echo none)
+if [ "$live" != "$APP_COMMIT" ]; then
+  echo "DEPLOY FAILED: live=$live expected=$APP_COMMIT"; exit 1
+fi
+echo "live: $live"
+~~~
+
+ومعاه في [[server.js]] route بيرجّع [[process.env.APP_COMMIT]]، وفي الـ Dockerfile [[ARG APP_COMMIT]] و [[ENV APP_COMMIT=$APP_COMMIT]]، وفي [[compose.yml]] [[args: { APP_COMMIT: $__{APP_COMMIT:-unknown} }]].
+
+~~~text نشر سليم ثم نشر فيه قوس زيادة
+building 234748e
+ Container lab-shop-web-1 Starting
+ Container lab-shop-web-1 Started
+live: 234748e
+building 0a43ef3
+failed to solve: process "/bin/sh -c node --check server.js" did not complete successfully: exit code: 1
+
+DEPLOY FAILED: live=234748e expected=0a43ef3
+exit=1
+~~~
+
+- [[sleep 2]]: التطبيق محتاج لحظة يقوم بعد [[Started]]. في تطبيق تقيل استبدلها بـ loop بيحاول كذا مرة (زي [[wait-txt.sh]] في تاب vps).
+- [[|| echo none]]: لو [[curl]] فشل (مفيش [[/version]] في القديم، أو التطبيق واقع)، [[set -e]] كان هيوقف السكربت قبل الرسالة؛ كده بنوصل للمقارنة.
+- خلي بالك من فخ حصل في المعمل: أول نشر بالسكربت الجديد اتعمل وهو لسه بيتشغّل بالسكربت **القديم** (اللي [[git reset]] غيّره من تحته)، فـ [[/version]] رجع [[unknown]]. النشر التاني بالسكربت الجديد طلّع [[live: 234748e]].` },
+            { lvl: 'تطبيق', t: R`ابني [[whatsrunning.sh <app-dir> <container> <url>]]: يطبع الـ commit على الديسك (أو [[no-git]])، ووقت إنشاء الـ container، والـ label بتاع الـ image، و [[/version]]، ويقول [[OK]] أو [[MISMATCH]] بكود خروج.`, done: R`على المعمل بعد نشر سليم [[OK: live = disk]] وكود 0، وبعد نشر فاشل [[MISMATCH]] وكود 1، وعلى فولدر من غير git [[disk=no-git]].`, sol: R`~~~bash whatsrunning.sh
+#!/usr/bin/env bash
+# whatsrunning.sh <app-dir> <container> <url>: الكود اللي على الديسك ولا حاجة تانية هو اللي شغّال؟
+dir=$1; c=$2; url=$3
+if disk=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null); then :; else disk="no-git"; fi
+created=$(docker inspect -f '{{.Created}}' "$c" | cut -c1-19)
+label=$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$c")
+live=$(curl -fsS -m 5 "$url/version" 2>/dev/null || echo none)
+printf 'on disk:   %s\ncontainer: created %s, image label %s\nlive:      %s\n' "$disk" "$created" "$label" "$live"
+if [ "$disk" = "$live" ]; then echo "OK: live = disk"; else echo "MISMATCH: live=$live disk=$disk"; exit 1; fi
+~~~
+
+~~~text بعد نشر سليم، وبعد نشر فاشل، وعلى فولدر من غير git
+on disk:   a0dbb75
+container: created 2026-12-22T19:24:13, image label a0dbb75
+live:      a0dbb75
+OK: live = disk
+on disk:   ada2401
+container: created 2026-12-22T19:24:13, image label a0dbb75
+live:      a0dbb75
+MISMATCH: live=a0dbb75 disk=ada2401
+on disk:   no-git
+container: created 2026-12-22T19:24:13, image label a0dbb75
+live:      a0dbb75
+MISMATCH: live=a0dbb75 disk=no-git
+~~~
+
+- [[git -C "$dir"]]: شغّل git كأنك جوه الفولدر ده، من غير [[cd]].
+- [[if disk=$(...); then :; else ...]]: لو الأمر فشل (مش ريبو) القيمة [[no-git]]. [[:]] أمر فاضي بيعمل ولا حاجة.
+- [[index .Config.Labels "..."]]: الـ label اسمه فيه نقط، فلازم [[index]] مش [[.Config.Labels.org...]].
+- في الحالة التانية: الديسك على [[ada2401]] (اتسحب)، والـ container والـ label والموقع على [[a0dbb75]]: ده بالظبط عَرَض الدرس.` },
+            { lvl: 'تحدي', t: R`بيانات حقيقية الشكل: سيرفر النشر فيه بالنسخ (مفيش git ولا [[/version]] ولا label). اعرف أنهي commit شغّال من بصمة [[server.js]] اللي جوه الـ container مقارنة بآخر ٦ commits، والملف اتنسخ من ويندوز.`, done: R`طلعت الـ commit بالاسم، وورّيت إن البصمة الخام مطابقتش ولا واحد، وإن [[tr -d '\r']] هو اللي خلاها تطابق.`, sol: R`~~~bash
+docker exec lab-shop-web-1 cat /app/server.js | md5sum
+docker exec lab-shop-web-1 cat /app/server.js | tr -d '\r' | md5sum
+for c in $(git log --format=%h -6); do
+  printf '%s %s %s\n' "$c" "$(git show $c:server.js | md5sum | cut -c1-32)" "$(git log -1 --format=%s $c)"
+done
+docker exec lab-shop-web-1 sh -c 'head -c 60 /app/server.js | od -c | head -3'
+~~~
+
+~~~text الناتج
+2a989baf627cf310f2e7d7764907337c  -
+3631180ae0566e4688829fa6628e13b3  -
+ada2401 28051b161ecf68755f38022c9b37715b broken again
+a0dbb75 3631180ae0566e4688829fa6628e13b3 fix admin; label image with commit
+0a43ef3 1426939f74131b422899b98397a74670 admin text
+234748e 0133212054c96c04031347e5f989aea0 fix syntax; deploy.sh checks /version
+86fca0d 1055462f1a1ab7992de163147abc7181 dashboard, assignments API, /version
+66210a2 d76976c7c612fd6452afd87ad7086bf5 first version
+0000000   c   o   n   s   t       h   t   t   p       =       r   e   q
+0000020   u   i   r   e   (   '   h   t   t   p   '   )   ;  \r  \n   c
+0000040   o   n   s   t       V   E   R   S   I   O   N       =       p
+~~~
+
+- [[git show <commit>:server.js]]: الملف زي ما هو في الـ commit ده، من غير ما تعمل checkout. ودايمًا بـ LF (اللي متخزّن جوه git).
+- [[od -c]] بيوري كل بايت: [[\r \n]] = الملف جوه الـ container بـ CRLF، لأنه اتعمله checkout على ويندوز بـ [[core.autocrlf=true]] قبل ما يتنسخ.
+- البصمة الخام [[2a989baf...]] مش في الجدول، و LF [[3631180a...]] = [[a0dbb75]]. فالشغّال [[a0dbb75]]، مش آخر commit ([[ada2401]]).
+
+الغلطة الشائعة: تقارن الخام بس وتقول «حد عدّل الملف على السيرفر»، وهو نفس الكود بنهايات سطور مختلفة.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`false | tail -1; echo "no pipefail: $?"
+set -o pipefail; false | tail -1; echo "pipefail: $?"; set +o pipefail
+printf 'a\r\nb\r\n' > crlf.txt; printf 'a\nb\n' > lf.txt
+[ "$(cksum < crlf.txt)" = "$(cksum < lf.txt)" ] && echo "raw: same" || echo "raw: different"
+[ "$(tr -d '\r' < crlf.txt | cksum)" = "$(cksum < lf.txt)" ] && echo "normalized: same"
+mkdir -p nogit && cd nogit && GIT_CEILING_DIRECTORIES=$(dirname "$PWD") git log --oneline -1 2>&1 | head -1`, expect: [R`no pipefail: 0`, R`pipefail: 1`, R`raw: different`, R`normalized: same`, R`fatal: not a git repository`] },
+          ],
+        },
+        {
+          cmd: "SSH timeout والموقع شغّال",
+          title: "ssh: connect to host … port 22: timed out، والموقع بيفتح في نص ثانية: IP قديم في الإعدادات، أو حظر من fail2ban",
+          learn: R`تقسم المشكلة بالترتيب: الموقع بيرد ومن أنهي IP ([[curl -w "%{remote_ip}"]])، و ssh رايح فين فعلًا ([[ssh -G]])، والعنوان ده دخلته قبل كده ولا لأ ([[ssh-keygen -F]])، وبيقف عند الاتصال ولا المصادقة ([[ssh -v]] و [[/dev/tcp]]). وتفرّق بين أربع رسايل: timed out، و refused، و unreachable، و Permission denied، وكل واحدة معناها إيه. وتعرف إن الحظر بـ DROP بيدي timeout وبـ REJECT بيدي refused.`,
+          out: R`بعد تصحيح [[HostName]] في [[~/.ssh/config]] (أو رفع الحظر من الكونسول) [[ssh -o BatchMode=yes shop hostname]] بيطبع اسم السيرفر، و [[ssh-keygen -F <ip>]] بيقول [[found]]، والموقع لسه [[200]].`,
+          desc: R`[[ssh shop]] بيقف ١٠ ثواني وبعدين: [[ssh: connect to host 172.30.0.10 port 22: Operation timed out]] (على أوبونتو و Git Bash النص [[Connection timed out]]، نفس الخطأ بصياغة مكتبة تانية). وفي نفس الوقت الموقع بيفتح [[200]] في أقل من ثانية. يعني السيرفر شغّال والشبكة واصلة، والمشكلة في **الطريق لبورت 22 بالذات**.
+الترتيب:
+1. [[curl -s -o /dev/null -w "%{http_code} %{remote_ip}"]]: الموقع بيرد، ومن أنهي IP.
+2. [[ssh -G shop | grep hostname]]: ssh رايح لأنهي IP؟ لو مختلف عن اللي رد في ١، الإعدادات قديمة (السيرفر اتنقل).
+3. [[ssh-keygen -F <ip>]]: العنوان ده موجود في [[known_hosts]]؟ لو أيوه، الجهاز ده دخله قبل كده، فده السيرفر بتاعك مش حد غريب.
+4. لو الـ IP صح ولسه timeout: حظر. [[timeout]] = حد بيرمي الطلب (DROP)، و [[refused]] = حد بيرفضه أو مفيش برنامج سامع.
+الحل حسب السبب: تعدّل [[HostName]]، أو من كونسول المزوّد ترفع الحظر ([[fail2ban-client set sshd unbanip <ip>]]).`,
+          example: R`curl -s -o /dev/null -w "%{http_code} %{remote_ip} %{time_total}s\n" http://shop.example.test/
+ssh -G shop | grep -E "^(hostname|user|port) "
+ssh-keygen -F 172.30.0.20 | head -1
+ssh -v -o ConnectTimeout=5 shop hostname 2>&1 | grep -E "Connecting to|timed out"
+timeout 8 bash -c '</dev/tcp/172.30.0.10/22' && echo open || echo "exit=$?"
+ssh -o BatchMode=yes -o ConnectTimeout=20 deploy@172.30.0.20 hostname`,
+          lines: [
+            R`الموقع: [[%{http_code}]] الكود، و [[%{remote_ip}]] الـ IP اللي رد فعلًا (بعد الـ DNS)، و [[%{time_total}]] الوقت. 200 بسرعة = السيرفر شغّال والشبكة واصلة.`,
+            R`[[ssh -G]] بيطبع الإعدادات النهائية اللي ssh هيستخدمها للاسم ده (بعد ما يقرا [[~/.ssh/config]]) **من غير ما يتصل**. [[hostname]] هنا هو الـ IP اللي رايح له.`,
+            R`[[ssh-keygen -F <host>]]: دوّر على العنوان ده في [[known_hosts]]. لو لقاه يطبع [[# Host ... found]]، يعني الجهاز ده اتصل بالعنوان ده قبل كده وقبل بصمته.`,
+            R`[[-v]] بيطبع كل خطوة. لو آخر سطر [[Connecting to ... port 22.]] وبعده timeout، الوقوف عند فتح الاتصال (TCP)، قبل أي مفتاح أو باسورد.`,
+            R`فحص البورت من غير أي أداة زيادة: [[/dev/tcp/host/port]] في bash بيفتح اتصال TCP. [[timeout 8]] بيقتله بعد ٨ ثواني وبيرجّع [[124]]. نجح = [[open]]، و refused بيرجع [[1]] برسالة.`,
+            R`بالـ IP اللي الموقع رد منه: [[BatchMode=yes]] يفشل فورًا لو المفتاح مش مقبول بدل ما يسأل باسورد، و [[ConnectTimeout=20]] ميستناش أكتر من ٢٠ ثانية.`,
+          ],
+          try: R`ابني المعمل بتلات containers على شبكة [[lab-ssh]]: [[lab-vps]] (sshd و httpd على [[172.30.0.20]] و [[--cap-add NET_ADMIN]])، و [[lab-old]] على [[172.30.0.10]] فيه [[iptables -A INPUT -p tcp -j DROP]] (السيرفر القديم)، و [[lab-cli]] فيه [[~/.ssh/config]] بيشاور على القديم و [[--add-host shop.example.test:172.30.0.20]]. امشي على الأربع خطوات، وبعدين صلّح [[HostName]]. وبعدين اعمل حظر DROP على [[lab-vps]] للـ IP بتاع [[lab-cli]]، وبعدين REJECT، وقارن الرسالتين.`,
+          teach: R`## العَرَض
+
+~~~text ssh shop
+ssh: connect to host 172.30.0.10 port 22: Operation timed out
+~~~
+
+والموقع:
+
+~~~text curl -s -o /dev/null -w "%{http_code} %{remote_ip} %{time_total}s\n" http://shop.example.test/
+200 172.30.0.20 0.001470s
+~~~
+
+السيرفر شغّال. الشبكة واصلة. بس ssh مش واصل. **وشوف الـ IP في الرسالتين.**
+
+> الرسالة [[Operation timed out]] من المعمل (alpine، مكتبة musl). على أوبونتو و Git Bash (glibc) نفس الخطأ بيتكتب [[Connection timed out]]. الاتنين = [[ETIMEDOUT]].
+
+---
+
+## المعمل
+
+| container | IP | فيه |
+|---|---|---|
+| [[lab-vps]] | [[172.30.0.20]] | السيرفر الحالي: [[sshd]] على 22 و [[httpd]] على 80 |
+| [[lab-old]] | [[172.30.0.10]] | العنوان القديم: [[iptables -A INPUT -p tcp -j DROP]] (زي سيرفر اتقفل وعليه فايروول المزوّد) |
+| [[lab-cli]] | [[172.30.0.5]] | جهازك: [[shop.example.test]] بيتحل لـ [[.20]]، و [[~/.ssh/config]] لسه فيه [[.10]] |
+
+~~~text ~/.ssh/config على lab-cli
+Host shop
+  HostName 172.30.0.10
+  User deploy
+~~~
+
+---
+
+## ١. الموقع بيرد، ومن فين؟
+
+[[%{remote_ip}]] أهم حتة في السطر اللي فوق: الموقع رد من [[172.30.0.20]]. على النت الحقيقي ده بيبقى IP السيرفر (أو IP الـ CDN لو فيه Cloudflare قدامه، وساعتها مش هيفيدك هنا). وللتأكيد من الـ DNS نفسه:
+
+~~~text getent hosts shop.example.test
+172.30.0.20       shop.example.test  shop.example.test
+~~~
+
+(في المعمل الاسم من [[/etc/hosts]]، فـ [[getent]] اللي بيقرا زي البرامج. على النت: [[dig +short shop.example.test]] أو [[nslookup]].)
+
+---
+
+## ٢. ssh رايح فين فعلًا؟
+
+~~~bash
+ssh -G shop | grep -E "^(hostname|user|port) "
+~~~
+
+~~~text الناتج
+user deploy
+hostname 172.30.0.10
+port 22
+~~~
+
+[[ssh -G]] بيطبع كل الإعدادات اللي هتتطبّق على [[shop]] بعد ما يقرا كل [[Host]] و [[Match]] في الملف، ومن غير ما يتصل. [[hostname 172.30.0.10]] ≠ [[172.30.0.20]] اللي الموقع رد منه. **السيرفر اتنقل، والدومين اتحدّث، و [[~/.ssh/config]] لأ.**
+
+---
+
+## ٣. العنوان الجديد ده بتاعي؟
+
+قبل ما تتصل بعنوان جديد، اتأكد إنه مش حد غريب:
+
+~~~bash
+ssh-keygen -F 172.30.0.20 | head -1
+ssh-keygen -F 172.30.0.10 >/dev/null; echo "old ip known? exit=$?"
+~~~
+
+~~~text الناتج
+# Host 172.30.0.20 found: line 1
+old ip known? exit=1
+~~~
+
+[[.20]] موجود في [[known_hosts]]: الجهاز ده اتصل بيه قبل كده وقبل بصمته (يوم النقل غالبًا). ولو مكانش موجود، أول اتصال هيسألك عن البصمة: قارنها بالبصمة من كونسول المزوّد ([[ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub]] هناك) قبل ما تقول [[yes]]. (درس [[known_hosts]] في تاب sshc.)
+
+~~~bash
+ssh -o BatchMode=yes -o ConnectTimeout=20 deploy@172.30.0.20 hostname
+~~~
+
+~~~text الناتج
+b86225fb7ba3
+~~~
+
+دخل. يبقى الحل تعديل سطر واحد.
+
+---
+
+## ٤. اتأكد إن الوقوف عند الاتصال، مش المفتاح
+
+لو مكنتش لاحظت الـ IP، [[-v]] و [[/dev/tcp]] بيقولولك إن المشكلة قبل المصادقة:
+
+~~~bash
+ssh -v -o ConnectTimeout=5 shop hostname 2>&1 | grep -E "Connecting to|timed out|Reading configuration data /root"
+timeout 8 bash -c '</dev/tcp/172.30.0.10/22' && echo open || echo "exit=$?"
+timeout 8 bash -c '</dev/tcp/172.30.0.20/22' && echo open || echo "exit=$?"
+~~~
+
+~~~text الناتج
+debug1: Reading configuration data /root/.ssh/config
+debug1: Connecting to 172.30.0.10 [172.30.0.10] port 22.
+debug1: connect to address 172.30.0.10 port 22: Operation timed out
+exit=124
+open
+~~~
+
+- [[Connecting to ...]] وبعده timeout، ومفيش ولا سطر عن [[Offering public key]]: ssh عمره ما وصل للمفتاح. **متغيّرش المفاتيح.**
+- [[</dev/tcp/host/port]]: ميزة في bash (مش ملف حقيقي): فتح الـ redirect ده = فتح اتصال TCP. [[exit=124]] = [[timeout]] قتله لأنه فضل مستني.
+
+---
+
+## ٥. الأربع رسايل
+
+اتجرّبوا كلهم في نفس المعمل:
+
+~~~text
+ssh: connect to host 172.30.0.10 port 22: Operation timed out
+ssh: connect to host 172.30.0.20 port 2222: Connection refused
+ssh: connect to host 172.30.0.99 port 22: Host is unreachable
+deploy@172.30.0.20: Permission denied (publickey,password,keyboard-interactive).
+~~~
+
+| الرسالة | اللي حصل | تشك في إيه |
+|---|---|---|
+| timed out | محدش رد خالص: الطلب اترمى في السكة | IP غلط/قديم، أو فايروول/حظر بـ DROP، أو السيرفر واقع |
+| Connection refused | الجهاز موجود ورد «لأ» | مفيش sshd على البورت ده (بورت تاني؟)، أو حظر بـ REJECT |
+| Host is unreachable | مفيش جهاز بالعنوان ده أصلًا (على نفس الشبكة) | IP غلط |
+| Permission denied | الاتصال تمام، المفتاح مرفوض | المفتاح، أو اليوزر، أو [[authorized_keys]] |
+
+و [[/dev/tcp]] على بورت مقفول من غير فايروول:
+
+~~~text timeout 8 bash -c '</dev/tcp/172.30.0.20/2222' && echo open || echo "exit=$?"
+bash: connect: Connection refused
+bash: line 1: /dev/tcp/172.30.0.20/2222: Connection refused
+exit=1
+~~~
+
+---
+
+## ٦. الحل، والتأكيد
+
+~~~bash
+sed -i "s/172.30.0.10/172.30.0.20/" ~/.ssh/config
+ssh -o BatchMode=yes shop hostname
+~~~
+
+~~~text الناتج
+b86225fb7ba3
+~~~
+
+وحدّث أي مكان تاني فيه العنوان القديم: ملاحظاتك، و secrets بتاعة GitHub Actions ([[HOST]])، وسكربتات النشر. [[grep -rn "172.30.0.10" ~/.ssh ~/notes .github]] بيلاقيهم.
+
+> **تحذير:** [[sed -i]] على ملف فيه CRLF في Git Bash بيشيل الـ CR من الملف كله (درس «sed -i في Git Bash» في تاب bash). [[~/.ssh/config]] عادة LF فمفيش مشكلة.
+
+---
+
+## ٧. الحالة التانية: نفس العنوان، ولسه timeout
+
+نفس العَرَض، بس [[ssh -G]] بيقول [[172.30.0.20]] (صح)، و [[ssh-keygen -F]] بيلاقيه. يعني اللي اتغيّر حاجة **بينك وبين بورت 22 بس**: فايروول، أو حظر من fail2ban بعد محاولات دخول فاشلة كتير (سكربت بباسورد غلط، أو IP بتاعك اتغيّر وبقى في range متحظور). في المعمل حظر زي اللي fail2ban بيعمله: chain اسمها [[f2b-sshd]] فيها DROP للـ IP بتاعك:
+
+~~~text
+200 172.30.0.20 0.000913s
+ssh: connect to host 172.30.0.20 port 22: Operation timed out
+known host
+~~~
+
+الموقع 200، و ssh timeout، والعنوان معروف. من **كونسول المزوّد** (الدخول من لوحة الشركة، مش ssh؛ في المعمل [[docker exec lab-vps]]):
+
+~~~text iptables -L INPUT -n --line-numbers; iptables -L f2b-sshd -n --line-numbers
+Chain INPUT (policy ACCEPT)
+num  target     prot opt source               destination
+1    f2b-sshd   6    --  0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+Chain f2b-sshd (1 references)
+num  target     prot opt source               destination
+1    DROP       0    --  172.30.0.5           0.0.0.0/0
+2    RETURN     0    --  0.0.0.0/0            0.0.0.0/0
+~~~
+
+| السطر | معناه |
+|---|---|
+| [[f2b-sshd ... tcp dpt:22]] | أي اتصال لبورت 22 يعدّي على chain [[f2b-sshd]] |
+| [[DROP ... 172.30.0.5]] | الـ IP ده: ارمي الطلب من غير رد، فعنده timeout |
+| [[RETURN]] | الباقي يكمّل عادي |
+
+على سيرفر عليه fail2ban بجد، بدل [[iptables -D]] (من وثائق fail2ban، متجرّبش هنا):
+
+~~~bash
+fail2ban-client status sshd
+fail2ban-client set sshd unbanip 172.30.0.5
+~~~
+
+ولو مش عارف الـ IP بتاعك اللي السيرفر شايفه: [[curl -s https://api.ipify.org]] من جهازك، أو [[last -i]] و [[journalctl -u ssh]] على السيرفر.
+
+**DROP ولا REJECT بيفرق في الرسالة:**
+
+~~~text نفس الحظر بـ REJECT --reject-with icmp-port-unreachable
+ssh: connect to host 172.30.0.20 port 22: Connection refused
+~~~
+
+fail2ban بـ [[iptables]] افتراضيًا بيستخدم REJECT (فتشوف refused)، وإعدادات تانية (ufw و nftables و firewalld حسب الـ action) بتستخدم DROP (فتشوف timeout). فـ «refused» مش دايمًا «sshd واقع»: لو الموقع شغّال وكان شغّال امبارح، شك في الحظر.
+
+---
+
+## ٨. وانت مستني تدخل: الموقع الحي فيه إيه؟
+
+لو كنت داخل ترفع تعديل، اعرف من برّه النسخة اللي على السيرفر قبل ما تكتب فوقها:
+
+~~~bash
+curl -sI http://shop.example.test/index.html | grep -iE "^(last-modified|content-length)"
+diff <(curl -s http://shop.example.test/index.html) site/index.html
+~~~
+
+~~~text الناتج
+Last-Modified: Tue, 22 Dec 2026 19:39:21 GMT
+Content-Length: 14
+--- /dev/fd/63
++++ /root/site/index.html
+@@ -1 +1 @@
+-<h1>Shop</h1>
++<h1>Shop v2</h1>
+~~~
+
+[[Last-Modified]] بيقولك آخر مرة الملف اتغيّر على السيرفر، و [[diff <(curl ...) file]] بيقارن الحي بنسختك سطر سطر. لو فيه سطور [[-]] مش متوقعها، حد عدّل على السيرفر.
+
+---
+
+## ٩. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تعمل مفتاح جديد وترفعه | المشكلة قبل المفتاح ([[-v]] وقف عند [[Connecting to]]) |
+| تزوّد [[ConnectTimeout]] | العنوان غلط أو محظور، مش بطيء |
+| تقبل أي بصمة لأي IP جديد | لو IP غلط ورد حد تاني، بتديله باسوردك أو بتشغّل عليه أوامر |
+| تفتح بورت 22 للعالم كله | بيشيل الحظر عن الكل؛ الصح ترفع الحظر عن IP واحد أو تضيفه في [[ignoreip]] |
+| تعيد تشغيل السيرفر من اللوحة | مبيصلّحش [[~/.ssh/config]]، والحظر ممكن يرجع |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| الموقع بيرد ومن أنهي IP؟ | [[curl -s -o /dev/null -w "%{http_code} %{remote_ip}\n" URL]] |
+| ssh رايح فين؟ | [[ssh -G host | grep hostname]] |
+| العنوان ده بتاعي؟ | [[ssh-keygen -F <ip>]] |
+| واقف عند إيه؟ | [[ssh -v]] و [[timeout 8 bash -c '</dev/tcp/ip/22']] |
+| timed out | IP قديم، أو DROP |
+| refused | مفيش sshd على البورت، أو REJECT |
+| الحل | [[HostName]] الجديد، أو [[fail2ban-client set sshd unbanip <ip>]] من الكونسول |`,
+          deep: {
+            why: R`«الموقع شغال و ssh لأ» من أكتر الحاجات اللي بتخوّف، لأن أول تفكير «السيرفر اتخترق» أو «المفتاح باظ». بس الاتنين بيمشوا على بورتات مختلفة ومن ممكن من عناوين مختلفة (الدومين بيتحدّث لوحده، وملف الإعدادات لأ). التقسيم بالترتيب ده بيوصلك للسبب في دقيقتين من غير ما تغيّر حاجة.`,
+            how: R`[[connect()]] لـ TCP بيبعت SYN ويستنى: لو جه SYN-ACK الاتصال اتفتح، ولو جه RST (مفيش برنامج على البورت) أو ICMP port unreachable (REJECT) يبقى [[ECONNREFUSED]]، ولو مجاش حاجة لحد الـ timeout يبقى [[ETIMEDOUT]]، ولو ARP ملقاش الجهاز على نفس الشبكة يبقى [[EHOSTUNREACH]]. و [[ssh -G]] بيطبّق نفس قواعد [[ssh_config]] (أول قيمة تكسب) ويطبع الناتج. و [[known_hosts]] ممكن يكون hashed ([[HashKnownHosts]])، عشان كده [[ssh-keygen -F]] أحسن من [[grep]].`,
+            when: R`بعد نقل سيرفر، أو تغيير IP من المزوّد، أو لما سكربت نشر بيقع فجأة بـ timeout، أو لما حد في الفريق جرّب باسوردات كتير. وفي أي «مش قادر أدخل» عمومًا: الرسالة نفسها نص الحل.`,
+            mistakes: R`تعمل مفاتيح جديدة والمشكلة في الـ IP. وتقرا «refused» وتفتكر sshd واقع وهو حظر REJECT. وتقبل بصمة IP جديد من غير ما تتأكد. وتنسى تحدّث GitHub Secrets وسكربتات النشر بعد النقل. وتدوّر في [[known_hosts]] بـ [[grep]] وهو hashed. وتفتح بورت 22 للعالم عشان ترفع حظر IP واحد. وتنسى إن [[curl]] لو فيه CDN قدامه هيطلّع IP الـ CDN مش السيرفر.`
+          },
+          sol: R`المعمل (Docker، شبكة [[lab-ssh]]، [[alpine:3.20]] بـ openssh و iptables و bash): [[curl]] = [[200 172.30.0.20]]، و [[ssh -G shop]] = [[hostname 172.30.0.10]]، و [[ssh-keygen -F 172.30.0.20]] = [[found: line 1]] والقديم [[exit=1]]، و [[ssh ... deploy@172.30.0.20 hostname]] دخل. [[-v]] وقف عند [[Connecting to 172.30.0.10]] ثم [[Operation timed out]]، و [[/dev/tcp]] = [[exit=124]]. الرسايل: timed out (DROP)، و refused (بورت 2222)، و [[Host is unreachable]] (IP مش موجود)، و [[Permission denied (publickey,...)]] (مفتاح تاني). بعد [[sed -i]] في الـ config: دخل. حظر DROP: timeout مع موقع 200، و [[iptables -L]] طلّع [[f2b-sshd]] و [[DROP 172.30.0.5]]، وبعد [[iptables -D]] دخل. حظر REJECT: [[Connection refused]]. أوامر [[fail2ban-client]] من وثائق fail2ban. الـ IPs والأسماء مخترعة.`,
+          ref: [
+            { t: "OpenBSD manual: ssh(1) (-G, -v, BatchMode)", url: "https://man.openbsd.org/ssh" },
+            { t: "OpenBSD manual: ssh-keygen(1) (-F)", url: "https://man.openbsd.org/ssh-keygen" },
+            { t: "curl: --write-out variables", url: "https://everything.curl.dev/usingcurl/verbose/writeout" },
+            { t: "GNU Bash manual: Redirections (/dev/tcp)", url: "https://www.gnu.org/software/bash/manual/html_node/Redirections.html" },
+            { t: "fail2ban: fail2ban-client manual", url: "https://manpages.ubuntu.com/manpages/noble/man1/fail2ban-client.1.html" },
+          ],
+          pre: ["diag/مش قادر أعمل SSH", { to: "sshc/known_hosts", why: R`لو مش عارف [[known_hosts]] بيحمي من إيه` }],
+          practice: [
+            { lvl: 'سريع', t: R`قول السبب الأقرب لكل رسالة، وأول أمر تشغّله: (١) [[Connection timed out]] والموقع 200. (٢) [[Connection refused]] على بورت 22 والموقع 200 وكان شغّال امبارح. (٣) [[Permission denied (publickey)]]. (٤) [[Host is unreachable]].`, done: R`أربع أسباب صح، وأول أمر لكل واحد، وفيه إن (٢) ممكن يكون حظر مش sshd واقع.`, sol: R`| الرسالة | الأقرب | أول أمر |
+|---|---|---|
+| (١) timed out، والموقع 200 | ssh رايح لـ IP غير اللي الموقع عليه، أو حظر DROP | [[ssh -G shop | grep hostname]] وقارنه بـ [[curl -w "%{remote_ip}"]] |
+| (٢) refused، والموقع 200 وكان شغّال | حظر REJECT (fail2ban بـ iptables افتراضيًا)، أو sshd وقع أو اتغيّر بورته | من الكونسول: [[fail2ban-client status sshd]] و [[ss -tlnp | grep ssh]] |
+| (٣) Permission denied (publickey) | الاتصال تمام، المفتاح أو اليوزر | [[ssh -v ... 2>&1 | grep -E "Offering|Authentications"]] |
+| (٤) Host is unreachable | مفيش جهاز بالعنوان ده على الشبكة | [[ssh -G]]، والـ IP نفسه في الإعدادات |
+
+الغلطة الشائعة في (٢): تعيد تشغيل sshd أو السيرفر، والحظر يفضل، أو يرجع بعد كام محاولة من سكربت بباسورد غلط.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[~/.ssh/config]] فيه [[Host *]] في الأول بـ [[User root]]، وبعده [[Host shop]] بـ [[User deploy]] و [[HostName 172.30.0.20]]. [[ssh -G shop | grep -E "^(user|hostname) "]] هيطبع إيه؟ ولو [[Host shop]] كان الأول؟ جرّب الاتنين.`, done: R`توقعت [[user root]] في الأولى و [[user deploy]] في التانية، وطابق، وعرفت القاعدة: أول قيمة بتكسب.`, sol: R`~~~bash
+printf 'Host *\n  User root\nHost shop\n  HostName 172.30.0.20\n  User deploy\n' > /tmp/cfg1
+printf 'Host shop\n  HostName 172.30.0.20\n  User deploy\nHost *\n  User root\n' > /tmp/cfg2
+ssh -F /tmp/cfg1 -G shop 2>/dev/null | grep -E "^(user|hostname) "
+echo ---
+ssh -F /tmp/cfg2 -G shop 2>/dev/null | grep -E "^(user|hostname) "
+~~~
+
+~~~text الناتج
+user root
+hostname 172.30.0.20
+---
+user deploy
+hostname 172.30.0.20
+~~~
+
+- [[-F file]]: استخدم ملف الإعدادات ده بدل [[~/.ssh/config]]، عشان تجرّب من غير ما تلمس الحقيقي.
+- [[2>/dev/null]]: OpenSSH على Git Bash بيطبع [[Pseudo-terminal will not be allocated because stdin is not a terminal.]] على الـ stderr مع [[-G]] لما الناتج داخل pipe. كلام مالوش لازمة هنا.
+- ssh بياخد **أول** قيمة لكل إعداد. في [[cfg1]] [[Host *]] جه الأول فـ [[User root]] كسب، و [[HostName]] اتاخد من [[Host shop]] لأن [[Host *]] مفيهوش [[HostName]].
+- عشان كده [[Host *]] مكانه **آخر** الملف (الافتراضيات)، و [[ssh -G]] هو اللي بيوريك النتيجة الحقيقية بدل ما تقرا الملف بعينك.` },
+            { lvl: 'تطبيق', t: R`ابني [[ssh-why.sh <host-alias> <site-url>]]: بيطبع الـ IP اللي الموقع رد منه، والـ IP اللي ssh رايح له، وهل الاتنين واحد، وهل العنوان معروف في [[known_hosts]]، ونتيجة [[/dev/tcp]] على البورت بتاع ssh (open أو refused أو timeout)، وفي الآخر سطر «الأقرب».`, done: R`على المعمل قبل التصليح بيطبع [[ssh goes to 172.30.0.10, site answered from 172.30.0.20: DIFFERENT]] و [[port 22: timeout]] و [[likely: stale HostName]]، وبعد التصليح [[port 22: open]].`, sol: R`~~~bash ssh-why.sh
+#!/usr/bin/env bash
+# ssh-why.sh <host-alias> <site-url>: ليه ssh مش واصل والموقع شغّال؟
+alias=$1; url=$2
+site_ip=$(curl -s -o /dev/null -m 10 -w '%{remote_ip}' "$url")
+ssh_ip=$(ssh -G "$alias" 2>/dev/null | awk '$1=="hostname"{print $2}')
+port=$(ssh -G "$alias" 2>/dev/null | awk '$1=="port"{print $2}')
+same=DIFFERENT; [ "$site_ip" = "$ssh_ip" ] && same=same
+echo "ssh goes to $ssh_ip, site answered from $__{site_ip:-nothing}: $same"
+if ssh-keygen -F "$ssh_ip" >/dev/null; then echo "known_hosts: $ssh_ip known"; else echo "known_hosts: $ssh_ip NOT known"; fi
+out=$(timeout 8 bash -c "</dev/tcp/$ssh_ip/$port" 2>&1); rc=$?
+case $rc in 0) st=open;; 124) st=timeout;; *) case $out in *refused*) st=refused;; *unreachable*) st=unreachable;; *) st="error $rc";; esac;; esac
+echo "port $port: $st"
+if [ "$same" = DIFFERENT ] && [ "$st" != open ]; then echo "likely: stale HostName (server moved?)"
+elif [ "$st" = timeout ]; then echo "likely: firewall/ban with DROP"
+elif [ "$st" = refused ]; then echo "likely: no sshd on $port, or ban with REJECT"
+else echo "likely: network ok, check keys with ssh -v"; fi
+~~~
+
+~~~text قبل التصليح، وبعده
+ssh goes to 172.30.0.10, site answered from 172.30.0.20: DIFFERENT
+known_hosts: 172.30.0.10 NOT known
+port 22: timeout
+likely: stale HostName (server moved?)
+ssh goes to 172.30.0.20, site answered from 172.30.0.20: same
+known_hosts: 172.30.0.20 known
+port 22: open
+likely: network ok, check keys with ssh -v
+~~~
+
+- [[awk '$1=="hostname"{print $2}']]: من ناتج [[ssh -G]] السطر اللي أول كلمة فيه [[hostname]]، واطبع التانية.
+- [[out=$(...); rc=$?]]: الناتج والكود مع بعض، عشان تفرّق refused عن unreachable من النص.
+- [[timeout]] بيرجّع [[124]] لما يقتل الأمر: ده التايم أوت.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: في المعمل اعمل الحظر مرة بـ DROP ومرة بـ REJECT، وقيس بـ [[time]] الـ ssh بياخد قد إيه يفشل في كل مرة (بـ [[ConnectTimeout=10]] ومن غيره)، واكتب ليه الفرق.`, done: R`جدول بأربع أرقام، و DROP بياخد الـ timeout كله و REJECT أقل من ثانية، وشرح ليه.`, sol: R`~~~bash
+# على lab-vps (الكونسول):
+iptables -I f2b-sshd 1 -s 172.30.0.5 -j DROP
+# على lab-cli:
+time ssh -o BatchMode=yes -o ConnectTimeout=10 shop hostname
+# على lab-vps:
+iptables -R f2b-sshd 1 -s 172.30.0.5 -j REJECT --reject-with icmp-port-unreachable
+# على lab-cli:
+time ssh -o BatchMode=yes -o ConnectTimeout=10 shop hostname
+~~~
+
+اللي اتقاس في المعمل:
+
+| الحظر | الرسالة | بـ [[ConnectTimeout=10]] | من غيره |
+|---|---|---|---|
+| DROP | [[Operation timed out]] | [[real 0m10.014s]] | متقستش (تحت) |
+| REJECT | [[Connection refused]] | [[real 0m0.004s]] | [[real 0m1.024s]] |
+
+DROP من غير [[ConnectTimeout]] بيستنى timeout نظام التشغيل: لينكس بيعيد إرسال الـ SYN عدد مرات [[net.ipv4.tcp_syn_retries]] (افتراضي ٦، يعني حوالي ١٢٧ ثانية، من وثائق لينكس [[ip-sysctl]])، ومتقستش هنا عشان متستناش دقيقتين. [[-R chain num]] بيبدّل القاعدة رقم ١ بدل ما يزوّد واحدة.
+
+**ليه:** DROP = مفيش رد، فالجهاز بتاعك بيعيد المحاولة ويستنى لحد ما يزهق. REJECT = رد فوري «لأ» (ICMP)، فالفشل لحظي. عشان كده DROP مخفي أكتر (اللي بيعمل scan مبيعرفش في جهاز ولا لأ)، و REJECT أوضح للي بيستخدم السيرفر صح. والفرق ده نفسه هو اللي بيقولك نوع الحظر من بره.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'Host *\n  User root\nHost shop\n  HostName 172.30.0.20\n  User deploy\n' > c1
+printf 'Host shop\n  HostName 172.30.0.20\n  User deploy\nHost *\n  User root\n' > c2
+echo "c1: $(ssh -F c1 -G shop | awk '$1=="user"{print $2}')"
+echo "c2: $(ssh -F c2 -G shop | awk '$1=="user"{print $2}')"
+echo "host: $(ssh -F c2 -G shop | awk '$1=="hostname"{print $2}')"`, expect: [R`c1: root`, R`c2: deploy`, R`host: 172.30.0.20`] },
+          ],
+        },
+        {
+          cmd: "تجديد الشهادة واقف",
+          title: "الشهادة فاضل فيها ١٠ أيام ومحدش واخد باله: container التجديد واقف من غير restart، والشهادة الجديدة على الديسك و nginx لسه بيقدّم القديمة",
+          learn: R`تعرف إزاي تشوف الشهادة اللي السيرفر **بيقدّمها فعلًا** ([[openssl s_client]] + [[openssl x509 -enddate]]) بدل الملف، وتتأكد إن container التجديد شغّال ([[docker ps -a]]، و [[Exited (143)]] معناها إيه)، وليه مرجعش ([[RestartPolicy]])، وتقرا الـ logs من غير ما تتلخبط بين تشغيلة قديمة وجديدة ([[docker logs --since]])، وتفرّق بين «الملف اتجدد» و «nginx قرا الجديد» ([[nginx -s reload]])، وتعمل فحص من بره بيصرخ قبل ما الشهادة تخلص.`,
+          out: R`[[docker ps]] بيطلّع container التجديد [[Up]] بـ [[unless-stopped]]، و [[openssl s_client]] على السيرفر بيقول [[notAfter=Mar 22 ... 2027]] (الجديدة)، و [[cert-days.sh]] بيطبع [[89 days left]] بكود [[0]] ومتحط في cron.`,
+          desc: R`الموقع شغّال عادي، والمتصفح لسه مش بيشتكي. بس فحص بسيط بيقول إن الشهادة اللي السيرفر بيقدّمها بتخلص بعد ١٠ أيام، مع إن التجديد «أوتوماتيك». مفيش error في أي حتة، وده اللي بيخلي المشكلة دي خطيرة: **بتفشل في صمت**، ومحدش بيعرف غير لما الزوار يشوفوا صفحة تحذير حمرا.
+الترتيب:
+1. السيرفر بيقدّم أنهي شهادة؟ ([[openssl s_client ... | openssl x509 -noout -enddate]])، مش الملف.
+2. container التجديد شغّال؟ ([[docker ps -a --filter name=certbot]]): لقيته [[Exited (143)]].
+3. ليه مرجعش؟ ([[docker inspect ... RestartPolicy]]): [[no]].
+4. الـ logs بتقول إيه، ومن أنهي تشغيلة؟ ([[docker logs]] و [[--since]]).
+5. بعد التجديد: الملف جديد بس السيرفر لسه بيقدّم القديم، لحد [[nginx -t && nginx -s reload]].
+والمنع: [[restart: unless-stopped]]، و reload بعد كل تجديد، وفحص من بره على الشهادة اللي بتتقدّم فعلًا.`,
+          example: R`echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+docker ps -a --filter name=certbot --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' lab-site-web-1 lab-site-certbot-1
+docker logs lab-site-certbot-1
+openssl x509 -checkend $((20*86400)) -noout -in live/fullchain.pem; echo "exit=$?"
+docker exec lab-site-web-1 nginx -t && docker exec lab-site-web-1 nginx -s reload`,
+          lines: [
+            R`اتصل بالسيرفر كأنك متصفح ([[s_client]])، و [[-servername]] بيبعت اسم الدومين (SNI) عشان السيرفر يختار الشهادة الصح لو عليه كذا موقع. [[echo |]] بيقفل الاتصال على طول بدل ما يستنى كتابة. [[2>/dev/null]] بيخفي تفاصيل الـ handshake. وبعدين [[openssl x509 -noout -enddate]] بيقرا الشهادة اللي رجعت ويطبع تاريخ انتهائها بس.`,
+            R`[[-a]] = كل الـ containers حتى الواقفة (من غيرها الواقف مش بيظهر خالص، وده نص المشكلة). [[--filter name=certbot]] = اللي اسمه فيه certbot. [[--format]] = الاسم والحالة بس.`,
+            R`[[docker inspect -f]] بيطلّع حقل واحد من إعدادات الـ container: [[HostConfig.RestartPolicy.Name]] = سياسة إعادة التشغيل ([[no]] أو [[always]] أو [[unless-stopped]] أو [[on-failure]]). حطيت الاتنين جنب بعض عشان تشوف الفرق.`,
+            R`كل اللي الـ container طبعه من أول ما اتعمل، **من كل التشغيلات**، مش من آخر تشغيلة بس.`,
+            R`[[-checkend N]]: هل الشهادة في **الملف** هتخلص خلال N ثانية؟ [[$((20*86400))]] = ٢٠ يوم بالثواني. بيطبع [[Certificate will expire]] بكود [[1]]، أو [[will not expire]] بكود [[0]]، فينفع في سكربت.`,
+            R`[[nginx -t]] بيختبر الإعدادات والشهادات من غير ما يغيّر حاجة، و [[&&]] بيخلي الـ reload يحصل بس لو الاختبار نجح. [[nginx -s reload]] بيخلي nginx يقرا الإعدادات والشهادات من جديد من غير ما يقطع الزوار.`,
+          ],
+          try: R`ابني المعمل: compose فيه [[web]] ([[nginx:1.27-alpine]] على [[127.0.0.1:8443]] بشهادة self-signed مدتها ١٠ أيام في [[live/]]) و [[certbot]] ([[alpine:3.20]] بـ [[init: true]] ومن غير [[restart]]، بيطبع سطر كل ١٢ ساعة بدل certbot الحقيقي). وقّف certbot بـ [[docker stop]]، وامشي على الخطوات الخمسة. وبعدين حط شهادة ٩٠ يوم في [[live/]] وشوف السيرفر لسه بيقدّم أنهي واحدة قبل وبعد [[nginx -s reload]].`,
+          teach: R`## العَرَض
+
+مفيش حاجة واقعة. الموقع بيفتح، والقفل الأخضر موجود. بس أول فحص:
+
+~~~text echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+notAfter=Jan  1 19:58:46 2027 GMT
+~~~
+
+النهارده ٢٢ ديسمبر. يعني فاضل **١٠ أيام**. وشهادات Let's Encrypt مدتها ٩٠ يوم، و certbot بيجدد لما يفضل حوالي ٣٠ يوم. يعني التجديد المفروض كان حصل من ٢٠ يوم، ومحصلش، ومحدش اتبلّغ.
+
+> ليه محدش اتبلّغ؟ زمان Let's Encrypt كانت بتبعت إيميل قبل الانتهاء. وقفت الإيميلات دي في ٢٠٢٥ (من إعلانها الرسمي في المراجع). يعني لو معندكش فحص بتاعك، مفيش حد هيقولك.
+
+---
+
+## المعمل
+
+ملف compose فيه خدمتين:
+
+~~~yaml compose.yml
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports: ["127.0.0.1:8443:443"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./live:/etc/nginx/certs:ro
+    restart: unless-stopped
+  certbot:
+    image: alpine:3.20
+    init: true
+    command: sh -c 'echo "$$(date -u +%FT%TZ) renew loop started"; while :; do echo "$$(date -u +%FT%TZ) Cert not yet due for renewal"; sleep 43200; done'
+~~~
+
+- [[web]]: nginx بيقرا الشهادة من [[live/]] ([[:ro]] = قراية بس).
+- [[certbot]]: بدل certbot الحقيقي (عشان المعمل ميحتاجش دومين حقيقي)، loop بيطبع سطر كل ١٢ ساعة ([[43200]] ثانية) زي ما [[certbot renew]] بيعمل. [[$$]] في compose = علامة [[$]] واحدة توصل للشيل.
+- [[init: true]]: Docker بيحط برنامج صغير (tini) كعملية رقم ١ يوصّل الإشارات للشيل. هنرجع له تحت.
+- **ملاحظة**: [[certbot]] **مفيهوش** [[restart:]]، يعني الافتراضي [[no]]. ده العيب اللي هنلاقيه.
+
+الشهادة اتعملت self-signed بمدة ١٠ أيام:
+
+~~~bash
+MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -days 10 -subj "/CN=shop.example.test" -keyout live/privkey.pem -out live/fullchain.pem
+docker compose -p lab-site up -d
+docker stop lab-site-certbot-1
+~~~
+
+- [[MSYS_NO_PATHCONV=1]]: على Git Bash بس. من غيره Git Bash بيحسب إن [[/CN=...]] مسار ويحوّله، والنتيجة:
+
+~~~text Git Bash من غير MSYS_NO_PATHCONV
+req: subject name is expected to be in the format /type0=value0/type1=value1/type2=... where characters may be escaped by \. This name is not in that format: 'C:/Program Files/Git/CN=shop.example.test'
+~~~
+
+  على لينكس وماك مش محتاجه. (التحويل ده مشروح في درس «Git Bash ومسارات docker».)
+- [[docker stop]] هنا بيمثّل اللي بيحصل في الحقيقة: حد وقّفه وهو بيصلّح حاجة ونسي يشغّله، أو السيرفر عمل reboot.
+
+---
+
+## الخطوة ١: السيرفر بيقدّم أنهي شهادة؟
+
+~~~bash
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+~~~
+
+~~~text
+notAfter=Jan  1 19:58:46 2027 GMT
+~~~
+
+ليه مش بتبص على الملف وخلاص؟ لأن **الملف والشهادة اللي بتتقدّم ممكن يختلفوا** (هتشوف ده بعينك في الخطوة ٥). الزائر بيشوف اللي بيتقدّم، فده اللي يتقاس.
+
+على سيرفر حقيقي: [[-connect shop.example.test:443]]، وتشغّله من جهازك أو من أي مكان بره السيرفر.
+
+---
+
+## الخطوة ٢: container التجديد شغّال؟
+
+~~~text docker ps --filter name=certbot
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+~~~
+
+فاضي. [[docker ps]] من غير [[-a]] مش بيطلّع الواقف خالص، فممكن تبص وتفتكر إنه «مش موجود أصلًا». بـ [[-a]]:
+
+~~~text docker ps -a --filter name=certbot --format '{{.Names}}: {{.Status}}'
+lab-site-certbot-1: Exited (143) Less than a second ago
+~~~
+
+موجود و **واقف**. على السيرفر الحقيقي كانت هتبقى [[Exited (143) 3 weeks ago]] مثلًا، والمدة دي نفسها بتقولك التجديد واقف من إمتى.
+
+### الرقم بين القوسين
+
+| الكود | معناه |
+|---|---|
+| [[0]] | البرنامج خلص بنفسه من غير مشاكل |
+| [[1]] (أو أي رقم صغير) | البرنامج خرج بخطأ هو اللي اختاره |
+| [[143]] | [[128 + 15]]: اتقفل بـ SIGTERM (الإشارة اللي [[docker stop]] بيبعتها) وقفل بهدوء |
+| [[137]] | [[128 + 9]]: اتقتل بـ SIGKILL (Docker بيبعتها لو البرنامج متجاوبش مع SIGTERM خلال ١٠ ثواني، أو الـ kernel قتله لما الذاكرة خلصت) |
+
+يعني [[143]] = «حد وقّفه»، مش «وقع لوحده». وده بيوجّهك تسأل: مين، وليه مرجعش؟
+
+> ليه [[init: true]]؟ من غيره الشيل [[sh -c]] بيبقى العملية رقم ١، والعملية رقم ١ في لينكس مبتتقفلش بـ SIGTERM إلا لو كاتبة handler. جرّبت نفس الـ container من غير [[init]]: [[docker stop]] أخد [[real 0m10.385s]] والحالة [[Exited (137)]]، ومعاه أخد [[0.36]] ثانية و [[Exited (143)]]. (الحل التاني [[trap exit TERM]] مشروح في درس «certbot في compose».)
+
+---
+
+## الخطوة ٣: ليه مرجعش؟
+
+~~~text docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' lab-site-web-1 lab-site-certbot-1
+/lab-site-web-1 unless-stopped
+/lab-site-certbot-1 no
+~~~
+
+ده السبب. nginx عنده [[unless-stopped]]، فبيرجع بعد أي reboot. certbot عنده [[no]]، فأول ما يقف لأي سبب (reboot، تحديث Docker، [[docker stop]]) بيفضل واقف للأبد.
+
+| السياسة | بيرجع لو البرنامج وقع؟ | بيرجع بعد reboot أو restart لـ Docker؟ | بعد [[docker stop]] يدوي |
+|---|---|---|---|
+| [[no]] | لأ | لأ | يفضل واقف |
+| [[on-failure]] | أيوه لو الكود مش صفر | **لأ**: الوثائق بتقول صراحة إنه مبيرجعش لما الـ daemon يعيد التشغيل | يفضل واقف |
+| [[always]] | أيوه | أيوه | يفضل واقف لحد ما Docker نفسه يعيد تشغيله، وبعدها **يرجع** |
+| [[unless-stopped]] | أيوه | أيوه، **إلا** لو أنت اللي كنت موقّفه | يفضل واقف حتى بعد reboot |
+
+(الجدول من وثائق Docker «Start containers automatically»، والسطرين [[no]] و [[unless-stopped]] اتجرّبوا في المعمل.)
+
+---
+
+## الخطوة ٤: الـ logs بتقول إيه؟
+
+شغّلت الـ container، وبعد شوية عملت له restart:
+
+~~~text docker logs lab-site-certbot-1
+2026-12-22T19:59:34Z renew loop started
+2026-12-22T19:59:34Z Cert not yet due for renewal
+2026-12-22T19:59:57Z renew loop started
+2026-12-22T19:59:57Z Cert not yet due for renewal
+~~~
+
+**فخ:** [[docker logs]] بيطلّع كل اللي الـ container طبعه **من أول ما اتعمل**، من كل التشغيلات. لو بصيت على آخر سطر بس، ممكن تفتكر «أهو شغّال وبيقول not due»، والسطر ده من تشغيلة عدّى عليها أسابيع. عشان تشوف آخر شوية بس:
+
+~~~text docker logs --since 5s lab-site-certbot-1
+2026-12-22T19:59:57Z renew loop started
+2026-12-22T19:59:57Z Cert not yet due for renewal
+~~~
+
+والأدق: من لحظة آخر تشغيل بالظبط:
+
+~~~bash
+started=$(docker inspect -f '{{.State.StartedAt}}' lab-site-certbot-1)
+docker logs --since "$started" lab-site-certbot-1
+~~~
+
+(مشروحة في التمرين التحدي تحت.)
+
+---
+
+## الخطوة ٥: الملف اتجدد، والسيرفر لسه بيقدّم القديم
+
+على السيرفر الحقيقي هنا بتشغّل التجديد ([[certbot renew]]، تحت). في المعمل بنحط شهادة ٩٠ يوم مكان القديمة:
+
+~~~bash
+cp new/fullchain.pem new/privkey.pem live/
+openssl x509 -noout -enddate -in live/fullchain.pem
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+~~~
+
+~~~text
+notAfter=Mar 22 19:58:46 2027 GMT
+notAfter=Jan  1 19:58:46 2027 GMT
+~~~
+
+السطر الأول الملف: جديد. التاني اللي السيرفر بيقدّمه: **لسه القديم**. nginx بيقرا الشهادة مرة واحدة لما يبدأ أو يعمل reload، وبيفضل شايلها في الذاكرة. لو التجديد نجح ومحدش عمل reload، الشهادة الجديدة هتفضل على الديسك والقديمة هتخلص قدام الزوار.
+
+~~~text docker exec lab-site-web-1 nginx -t && docker exec lab-site-web-1 nginx -s reload
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/22 20:04:12 [notice] 67#67: signal process started
+~~~
+
+~~~text نفس فحص s_client بعد الـ reload
+notAfter=Mar 22 19:58:46 2027 GMT
+~~~
+
+دلوقتي بس الزوار شايفين الجديدة.
+
+---
+
+## السبب
+
+١. container التجديد اتوقف (هنا [[docker stop]]، وفي الحقيقة غالبًا reboot أو حد وقّفه)، وسياسته [[no]] فمرجعش.
+٢. مفيش أي فحص على الشهادة اللي **بتتقدّم**، فمحدش عرف.
+٣. وحتى لو كان اتجدد، مفيش reload بعد التجديد، فـ nginx كان هيفضل بالقديمة.
+
+---
+
+## الحل
+
+~~~yaml compose.yml (خدمة certbot)
+  certbot:
+    image: alpine:3.20
+    init: true
+    restart: unless-stopped
+~~~
+
+~~~text docker compose -p lab-site up -d certbot && docker ps --filter name=certbot --format '{{.Names}}: {{.Status}}'
+lab-site-certbot-1: Up 2 seconds
+~~~
+
+و [[docker inspect]] بقى يقول [[/lab-site-certbot-1 unless-stopped]]. [[up -d certbot]] بيعيد إنشاء الخدمة دي بس لأن إعداداتها اتغيّرت، و nginx مبيتلمسش.
+
+وعلى السيرفر الحقيقي، بعد ما يرجع (من وثائق certbot، مش من المعمل):
+
+~~~bash
+docker compose exec certbot certbot renew --dry-run
+docker compose exec certbot certbot renew
+docker compose exec web nginx -t && docker compose exec web nginx -s reload
+~~~
+
+- [[--dry-run]]: يجرّب التجديد كله على سيرفر الاختبار بتاع Let's Encrypt من غير ما يغيّر الشهادة. لو فشل، اعرف ليه قبل الحقيقي.
+- [[certbot renew]]: بيجدد بس الشهادات اللي قربت تخلص.
+
+### حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[docker compose down && up -d]] للمشروع كله | بيرجّع certbot النهارده، بس السياسة لسه [[no]] فهيقف تاني مع أول reboot. وبيقطع الموقع على الفاضي |
+| [[docker restart]] لـ nginx بدل reload | بيقفل كل الاتصالات المفتوحة. [[reload]] بيبدّل الـ workers بهدوء |
+| [[certbot renew --force-renewal]] في cron | بيجدد كل مرة حتى لو مش لازم، ويخبط في حدود Let's Encrypt (عدد الشهادات في الأسبوع) |
+| تعتمد على إيميل التحذير | Let's Encrypt وقفت إيميلات الانتهاء. وحتى لو مزوّد تاني بيبعت، الإيميل بيقول «الملف هيخلص»، مش «السيرفر بيقدّم القديم» |
+| تفتح [[live/]] بعينك كل شوية | الخطوة ٥ وريتك إن الملف ممكن يبقى سليم والسيرفر لأ |
+
+---
+
+## اتأكد إنه اتصلح
+
+سكربت بيقيس الشهادة اللي بتتقدّم، وبيرجّع كود ينفع في cron أو أي monitoring:
+
+~~~bash cert-days.sh
+#!/usr/bin/env bash
+# cert-days.sh <domain> [address:port] [min-days]: كام يوم فاضل في الشهادة اللي السيرفر بيقدّمها فعلًا
+name=$1; addr=$__{2:-$1:443}; min=$__{3:-20}
+end=$(echo | openssl s_client -connect "$addr" -servername "$name" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+if [ -z "$end" ]; then echo "no certificate from $addr"; exit 2; fi
+days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+echo "$name: $days days left (until $end)"
+if [ "$days" -lt "$min" ]; then echo "ALERT: less than $min days"; exit 1; fi
+~~~
+
+~~~text bash cert-days.sh shop.example.test 127.0.0.1:8443; echo "exit=$?"
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+exit=0
+~~~
+
+- [[$__{2:-$1:443}]]: لو مفيش وسيط تاني، استخدم [[الدومين:443]].
+- [[cut -d= -f2]]: من [[notAfter=Mar 22 ...]] خد اللي بعد [[=]].
+- [[date -d "$end" +%s]]: حوّل التاريخ لثواني من ١٩٧٠، واطرح منه دلوقتي، واقسم على [[86400]] (ثواني اليوم). [[date -d]] ده GNU (لينكس و Git Bash). على ماك [[date -j -f]] بصيغة تانية.
+- تلات أكواد: [[0]] تمام، و [[1]] قربت تخلص، و [[2]] مفيش شهادة أصلًا (السيرفر مش بيرد). كده الـ monitoring يفرّق بينهم.
+
+---
+
+## المنع
+
+١. **[[restart: unless-stopped]] لكل خدمة لازم تفضل شغّالة**، مش للتطبيق بس. الخدمات «اللي في الخلفية» (التجديد، الـ backup، الـ cron) هي اللي بتتنسي.
+٢. **reload بعد كل تجديد.** في certbot الحقيقي: [[--deploy-hook]] (بيشتغل بس لما شهادة تتجدد فعلًا، من وثائق certbot). ولو certbot و nginx في containers منفصلة، loop في nginx بيعمل reload كل فترة. جرّبته في المعمل بفترة ٥ ثواني بدل ٦ ساعات:
+
+~~~yaml compose2.yml (web)
+    command: /bin/sh -c 'while :; do sleep 5 & wait $$__{!}; nginx -s reload; done & exec nginx -g "daemon off;"'
+~~~
+
+~~~text cert-days قبل نسخ الشهادة الجديدة، وبعدها بـ ٧ ثواني
+shop.example.test: 9 days left (until Jan  1 20:01:33 2027 GMT)
+ALERT: less than 20 days
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+~~~
+
+   من غير ما حد يلمس nginx. (الـ loop ده مشروح سطر سطر في درس «certbot في compose».)
+٣. **فحص من بره على الشهادة اللي بتتقدّم** ([[cert-days.sh]] من cron على جهاز تاني، أو أي خدمة monitoring)، بحد أعلى من حد التجديد بتاع certbot. لو certbot بيجدد عند ٣٠ يوم، خلّي التنبيه عند ٢٠: لو وصل ٢٠، يبقى التجديد فشل ١٠ أيام ورا بعض.
+
+~~~text crontab على جهاز تاني (مثال)
+0 8 * * * /home/me/bin/cert-days.sh shop.example.test || echo "cert problem" | mail -s "cert shop" me@example.test
+~~~
+
+٤. بعد أي reboot أو صيانة: [[docker ps -a]] (بـ [[-a]]) وشوف مفيش حاجة [[Exited]] المفروض تبقى شغّالة.`,
+          deep: {
+            why: R`الشهادة بتخلص في صمت: مفيش error، والموقع شغّال لحد آخر ثانية، وبعدها كل زائر بيشوف صفحة تحذير وكل API client بيفشل. وأغلب الحالات مش لأن certbot نفسه فيه مشكلة. السبب إن الـ container بتاعه وقف ومرجعش، أو إن التجديد نجح ومحدش عمل reload. التقسيم بالترتيب ده بيوصلك للسبب من غير تخمين.`,
+            how: R`[[openssl s_client]] بيعمل TLS handshake حقيقي وبيطبع الشهادة اللي السيرفر بعتها، فده بالظبط اللي المتصفح بيشوفه. nginx بيحمّل ملفات [[ssl_certificate]] في الذاكرة وقت البداية أو [[reload]] (العملية الرئيسية بتقرا الإعدادات من جديد وتشغّل workers جداد وتقفل القديمة لما تخلص طلباتها)، فتغيير الملف لوحده مبيأثرش. و Docker بيطبّق [[RestartPolicy]] لما الـ container يقف أو لما Docker نفسه يبدأ، و [[docker stop]] اليدوي بيتسجّل فـ [[unless-stopped]] بيحترمه. و [[docker logs]] بيقرا ملف الـ log بتاع الـ container، اللي بيتمسح بس لما الـ container يتشال، مش لما يتعمل له restart.`,
+            when: R`لما تلاقي شهادة قربت تخلص والتجديد «أوتوماتيك»، أو بعد reboot أو نقل سيرفر، أو لما تبني compose جديد فيه خدمة تجديد، أو لما تحط monitoring لأي موقع HTTPS. ونفس الطريقة (تشوف اللي **بيتقدّم** مش الملف، وتتأكد إن الخدمة الخلفية شغّالة وهترجع) بتنفع لأي حاجة بتتجدد لوحدها: backup، أو token، أو cron.`,
+            mistakes: R`تبص على [[docker ps]] من غير [[-a]] وتفتكر الـ container مش موجود. وتقرا آخر سطر في [[docker logs]] وتفتكره من النهارده. وتتأكد من الملف بـ [[openssl x509 -in]] وتقول «اتجدد» والسيرفر لسه بيقدّم القديم. وتعمل [[docker restart]] لـ nginx بدل [[reload]]. وتحط [[restart: always]] على التطبيق وتنسى certbot. وتفهم [[137]] على إنه «وقع» وهو ممكن يكون [[docker stop]] على شيل مبيستجيبش للإشارة. وتنسى [[-servername]] فالسيرفر يرجّع الشهادة الافتراضية بتاعته مش بتاعة الدومين. وتحط حد التنبيه أقل من حد التجديد فالتنبيه ميوصلش غير لما يبقى متأخر.`,
+          },
+          sol: R`المعمل (Docker، [[nginx:1.27-alpine]] و [[alpine:3.20]]، شهادات self-signed لـ [[shop.example.test]]): [[s_client]] = [[notAfter=Jan  1 19:58:46 2027 GMT]] (١٠ أيام). [[docker ps]] فاضي، و [[ps -a]] = [[Exited (143)]]. السياسات: [[web unless-stopped]] و [[certbot no]]. من غير [[init]]: [[docker stop]] = [[10.385s]] و [[Exited (137)]]. [[docker logs]] طلّع التشغيلتين، و [[--since]] الأخيرة بس. بعد [[cp]] الملف [[Mar 22]] والسيرفر [[Jan  1]]، وبعد [[nginx -t]] و [[nginx -s reload]] السيرفر [[Mar 22]]. [[cert-days.sh]]: [[89 days left]] كود 0، وبحد 100 [[ALERT]] كود 1، وعلى بورت 9999 [[no certificate]] كود 2. loop الـ reload كل ٥ ثواني لقط الشهادة الجديدة لوحده. [[certbot renew]] و [[--dry-run]] و [[--deploy-hook]] و إيقاف إيميلات Let's Encrypt من الوثائق الرسمية. التاريخ والدومين والأسماء من المعمل ومخترعة.`,
+          ref: [
+            { t: "OpenSSL: openssl-x509 (-enddate, -checkend)", url: "https://docs.openssl.org/3.0/man1/openssl-x509/" },
+            { t: "OpenSSL: openssl-s_client (-connect, -servername)", url: "https://docs.openssl.org/master/man1/openssl-s_client/" },
+            { t: "Docker docs: Start containers automatically (restart policies)", url: "https://docs.docker.com/engine/containers/start-containers-automatically/" },
+            { t: "Docker docs: docker container logs (--since)", url: "https://docs.docker.com/reference/cli/docker/container/logs/" },
+            { t: "nginx: Controlling nginx (reload)", url: "https://nginx.org/en/docs/control.html" },
+            { t: "Certbot User Guide (renew, --dry-run, --deploy-hook)", url: "https://eff-certbot.readthedocs.io/en/stable/using.html" },
+            { t: "Let's Encrypt: Ending Support for Expiration Notification Emails", url: "https://letsencrypt.org/2025/01/22/ending-expiration-emails/" },
+          ],
+          pre: ["docker/certbot في compose", { to: "vps/certbot", why: R`لو أول مرة تعمل شهادة بـ certbot` }],
+          practice: [
+            { lvl: 'سريع', t: R`اقرا الحالة وقول حصل إيه وهيرجع لوحده بعد reboot ولا لأ: (١) [[Exited (143) 3 weeks ago]] وسياسته [[no]]. (٢) [[Exited (137) 2 days ago]] وسياسته [[unless-stopped]]. (٣) [[Exited (0) 5 minutes ago]] وسياسته [[on-failure]]. (٤) [[Restarting (1) 4 seconds ago]].`, done: R`لكل واحدة: معنى الكود، وهيرجع ولا لأ، وأول أمر تبص بيه.`, sol: R`| الحالة | حصل إيه | بعد reboot |
+|---|---|---|
+| (١) [[143]]، [[no]] | اتقفل بـ SIGTERM: حد عمل [[docker stop]] أو Docker قفله وهو بيقفل | **لأ**. ده بالظبط اللي حصل في القضية. [[docker logs]] و [[docker inspect -f '{{.State.FinishedAt}}']] يقولولك إمتى |
+| (٢) [[137]]، [[unless-stopped]] | SIGKILL: إما [[docker stop]] على برنامج متجاوبش ١٠ ثواني، أو نفدت الذاكرة. [[docker inspect -f '{{.State.OOMKilled}}']] يفرّق | لو أنت اللي وقّفته يدوي: لأ. لو اتقتل من الـ kernel: Docker كان هيعيد تشغيله على طول، فغالبًا اتوقّف يدوي |
+| (٣) [[0]]، [[on-failure]] | البرنامج خلص بنفسه بنجاح | [[on-failure]] بيعيد بس لو الكود مش صفر. لو ده المفروض يفضل شغّال (loop تجديد)، يبقى البرنامج نفسه خرج من الـ loop: اقرا آخر logs |
+| (٤) [[Restarting (1)]] | البرنامج بيقع بكود 1 وDocker بيعيده كل شوية | هو أصلًا بيحاول. [[docker logs --tail 20]] يوريك الخطأ |
+
+اللي اتجرّب في المعمل: [[Exited (143)]] بعد [[docker stop]] مع [[init: true]] في [[0.36]] ثانية، و [[Exited (137)]] بعد [[real 0m10.385s]] من غير [[init]] (الشيل كعملية رقم ١ مبيقفلش بـ SIGTERM فـ Docker استنى ١٠ ثواني وقتله). باقي الجدول من وثائق Docker.` },
+            { lvl: 'تطبيق', t: R`في المعمل: حط شهادة ٩٠ يوم في [[live/]]، وقارن [[openssl x509 -enddate -in live/fullchain.pem]] بـ [[s_client]] على [[127.0.0.1:8443]]. وبعدين اعمل [[nginx -t]] و [[nginx -s reload]] جوه container الـ web وقارن تاني. ليه الاتنين اختلفوا؟`, done: R`قبل الـ reload الملف [[Mar 22]] والسيرفر [[Jan  1]]، وبعده الاتنين [[Mar 22]]، وعرفت إن nginx بيقرا الشهادة في الذاكرة.`, sol: R`~~~bash
+cp new/fullchain.pem new/privkey.pem live/
+openssl x509 -noout -enddate -in live/fullchain.pem
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+docker exec lab-site-web-1 nginx -t && docker exec lab-site-web-1 nginx -s reload
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+~~~
+
+~~~text الناتج
+notAfter=Mar 22 19:58:46 2027 GMT
+notAfter=Jan  1 19:58:46 2027 GMT
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/22 20:04:12 [notice] 67#67: signal process started
+notAfter=Mar 22 19:58:46 2027 GMT
+~~~
+
+- الـ volume [[./live:/etc/nginx/certs:ro]] بيخلي الملف الجديد يبان جوه الـ container على طول، فالمشكلة مش في الـ volume.
+- nginx بيقرا [[ssl_certificate]] مرة لما يبدأ، ويشيلها في الذاكرة. [[reload]] بيخلّي العملية الرئيسية تقرا كل حاجة من جديد وتشغّل workers جداد بالشهادة الجديدة، والقدام بيكمّلوا طلباتهم ويقفلوا.
+- [[nginx -t]] الأول: لو الملف الجديد بايظ (مفتاح مش بتاع الشهادة مثلًا)، الاختبار يفشل و [[&&]] يمنع الـ reload، فـ nginx يفضل شغّال بالقديمة بدل ما يقع.` },
+            { lvl: 'تطبيق', t: R`اكتب [[cert-days.sh <domain> [address:port] [min-days]]] بيطبع كام يوم فاضل في الشهادة اللي **بتتقدّم**، ويرجّع [[0]] لو تمام، و [[1]] لو أقل من الحد، و [[2]] لو مفيش شهادة خالص. جرّبه على المعمل بحد ٢٠ وبحد ١٠٠، وعلى بورت مفيهوش حاجة.`, done: R`تلات تشغيلات بتلات أكواد مختلفة: 0 و 1 و 2.`, sol: R`السكربت هو اللي في الشرح فوق (قسم «اتأكد إنه اتصلح»). التشغيلات:
+
+~~~bash
+bash cert-days.sh shop.example.test 127.0.0.1:8443; echo "exit=$?"
+bash cert-days.sh shop.example.test 127.0.0.1:8443 100; echo "exit=$?"
+bash cert-days.sh shop.example.test 127.0.0.1:9999; echo "exit=$?"
+~~~
+
+~~~text الناتج
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+exit=0
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+ALERT: less than 100 days
+exit=1
+no certificate from 127.0.0.1:9999
+exit=2
+~~~
+
+- الحد ١٠٠ مش منطقي في الحقيقة، بس بيجرّب فرع التنبيه من غير ما تستنى شهادة تقرب تخلص.
+- على البورت الفاضي [[s_client]] فشل، فـ [[openssl x509]] مالقاش شهادة، فـ [[end]] فاضي. [[2>/dev/null]] على الاتنين بيخفي رسايلهم، والسكربت هو اللي بيقول الكلام المفهوم.
+- ليه كود مختلف لـ «مفيش شهادة»؟ لأن ده عطل تاني خالص (السيرفر مش بيرد، أو بيرد من غير TLS)، والـ monitoring لازم يفرّق.
+- اتشغّل من Git Bash على ويندوز ([[date -d]] موجود فيه لأنه GNU). على ماك [[date -d]] مش موجود، فاستخدم [[date -j -f "%b %e %T %Y %Z" "$end" +%s]] (من وثائق BSD date، مش متجرّب هنا).` },
+            { lvl: 'تحدي', t: R`container اتعمل له restart مرتين في الأسبوع ده. اطبع الـ logs **من آخر تشغيلة بس** من غير ما تخمّن رقم لـ [[--since]]، واطبع كام تشغيلة الـ logs فيها. وبعدين بص على [[RestartCount]]: ليه ممكن يكون [[0]] مع إن الـ container اتعمل له restart؟`, done: R`استخدمت [[.State.StartedAt]] مع [[--since]] وطلع سطرين بس، وعدّيت التشغيلات بـ [[grep -c]]، وفسّرت [[RestartCount 0]].`, sol: R`~~~bash
+c=lab-site-certbot-1
+docker restart $c >/dev/null
+started=$(docker inspect -f '{{.State.StartedAt}}' $c)
+echo "started=$started"
+docker logs --since "$started" $c
+docker logs $c | grep -c "renew loop started"
+docker inspect -f '{{.RestartCount}} {{.State.Status}}' $c
+~~~
+
+~~~text الناتج
+started=2026-12-22T20:07:23.806585679Z
+2026-12-22T20:07:23Z renew loop started
+2026-12-22T20:07:23Z Cert not yet due for renewal
+2
+0 running
+~~~
+
+- [[.State.StartedAt]]: إمتى التشغيلة الحالية بدأت، بالنانو ثانية. [[--since]] بيقبل الصيغة دي على طول، فبتاخد بالظبط اللي اتطبع من ساعتها.
+- [[grep -c "renew loop started"]]: السطر ده بيتطبع مرة في أول كل تشغيلة، فعدده = عدد التشغيلات اللي في الـ log (هنا ٢، مع إن [[docker logs]] من غير حاجة كان بيطلّع الأربع سطور مخلوطين).
+- [[RestartCount 0]]: الرقم ده بيعد المرات اللي **Docker** أعاد فيها التشغيل بسبب الـ [[RestartPolicy]] (بعد ما البرنامج وقع). [[docker restart]] اليدوي مش محسوب. يعني لو لقيت [[RestartCount]] كبير، يبقى البرنامج بيقع لوحده كل شوية، ودي مشكلة تانية خالص.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -days 10 -subj "/CN=shop.example.test" -keyout k.pem -out c.pem 2>/dev/null
+openssl x509 -checkend $((20*86400)) -noout -in c.pem; echo "20d exit=$?"
+openssl x509 -checkend $((5*86400)) -noout -in c.pem; echo "5d exit=$?"`, expect: [R`Certificate will expire`, R`20d exit=1`, R`Certificate will not expire`, R`5d exit=0`] },
+          ],
+        },
       ],
     }
 ]);

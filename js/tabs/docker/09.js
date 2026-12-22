@@ -1422,6 +1422,766 @@ docker run --rm --privileged ubuntu:24.04 ls -l /dev/kvm
 #   -> حتى مع --privileged. فمفيش emulator أندرويد هنا.
 
 # (اتشغّلوا فعلًا على Docker 29.6.1 / WSL2)`
+        },
+        {
+          cmd: "tar | docker exec -i: جرّب ريبو على لينكس",
+          title: "تجرّب سكربت من الريبو على لينكس من غير clone ولا volume: tar للملفات على الـ stdin، و docker exec -i يفكّها ويشغّل",
+          learn: R`تبعت ملفات من جهازك لـ container شغّال في أمر واحد ([[tar cf - ... | docker exec -i c sh -c 'tar xf - && ...']])، وتعرف معنى [[-]] في [[tar]] (stdout و stdin بدل ملف)، وليه [[-i]] لازم (من غيره [[tar: short read]])، وليه Git Bash بيكسر [[-w /ci]] ([[Cwd must be an absolute path]]) والحل [[MSYS_NO_PATHCONV=1]]، وتبعت ملفات git بس بـ [[git ls-files | tar cf - -T -]].`,
+          out: R`السكربت بيطبع [[linux check: linux, js files: 1]] من جوه الـ container، و [[find]] جوه بيطلّع ملفات الريبو بس من غير [[node_modules]].`,
+          desc: R`عايز تتأكد إن سكربت في الريبو بيشتغل على لينكس (مسارات، حروف كبيرة وصغيرة، أوامر)، وانت على ويندوز. مش عايز تعمل push و clone، ولا تركّب الفولدر كله بـ volume (فيه [[node_modules]] بتاعة ويندوز).
+الحل في سطر: [[tar cf - index.html js tools | docker exec -i lab-ci sh -c 'mkdir /ci && cd /ci && tar xf - && node tools/x.js']].
+- [[tar cf -]] = اعمل أرشيف واكتبه على الـ stdout بدل ملف.
+- [[docker exec -i]] = وصّل الـ stdin بتاعك بالأمر اللي جوه. من غير [[-i]] الـ stdin فاضي و tar بيقول [[tar: short read]].
+- [[tar xf -]] جوه = فك من الـ stdin.
+- في Git Bash أي وسيط لوحده بيبدأ بـ [[/]] (زي [[-w /ci]]) بيتحوّل لمسار ويندوز: [[MSYS_NO_PATHCONV=1]] قبل الأمر.`,
+          example: R`docker run -d --name lab-ci node:22-alpine sleep 600
+tar cf - index.html js tools | docker exec -i lab-ci sh -c 'mkdir /ci && cd /ci && tar xf - && node tools/x.js'
+tar --exclude=node_modules -cf - . | wc -c
+git ls-files | tar cf - -T - | MSYS_NO_PATHCONV=1 docker exec -i -w /ci lab-ci tar xf -
+docker rm -f lab-ci`,
+          lines: [
+            R`container لينكس فيه node، شغّال في الخلفية ([[-d]]) ومش بيعمل حاجة غير إنه يفضل صاحي ١٠ دقايق ([[sleep 600]]) عشان نبعتله أوامر.`,
+            R`[[c]] اعمل أرشيف، و [[f -]] الملف = الـ stdout. الـ pipe بيوصّله لـ [[docker exec -i]]، وجوه: [[sh -c '...']] بيعمل الفولدر ويفك من الـ stdin ([[xf -]]) ويشغّل السكربت. الـ single quotes عشان [[&&]] تتنفّذ جوه الـ container مش على جهازك.`,
+            R`[[--exclude]] = سيب الفولدر ده. [[wc -c]] = حجم الأرشيف بالبايت. قبل ما تبعت، اعرف إنت باعت قد إيه.`,
+            R`[[git ls-files]] = الملفات اللي git متتبعها (من غير اللي في [[.gitignore]]). [[-T -]] = خد أسماء الملفات من الـ stdin. و [[-w /ci]] = الفولدر اللي الأمر يشتغل فيه جوه، و [[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلوش.`,
+            R`امسح الـ container لما تخلص. الملفات اللي جواه بتتمسح معاه، ومفيش حاجة اتكتبت على جهازك.`,
+          ],
+          try: R`اعمل فولدر فيه [[index.html]] و [[js/app.js]] و [[tools/x.js]] (بيطبع [[process.platform]] وعدد ملفات [[js]]) و [[node_modules/big/blob.bin]] (١٠٠ كيلو). شغّل [[lab-ci]] وجرّب: الأمر بـ [[-i]] ومن غيره، و [[-w /ci]] من Git Bash بـ [[MSYS_NO_PATHCONV]] ومن غيره، وقارن حجم الأرشيف بـ [[--exclude]] ومن غيره، وبعدين [[git ls-files | tar]].`,
+          teach: R`## الفكرة
+
+[[tar]] بيعرف يكتب الأرشيف على الـ stdout ويقرا من الـ stdin، و [[docker exec -i]] بيوصّل الـ stdin بتاعك بالأمر اللي جوه الـ container. فالملفات بتعدّي في الـ pipe، من غير ملف وسيط ولا volume.
+
+~~~text
+جهازك: tar cf -  ──pipe──▶  docker exec -i  ──stdin──▶  جوه: tar xf -
+~~~
+
+---
+
+## الأمر
+
+~~~bash
+docker run -d --name lab-ci node:22-alpine sleep 600
+tar cf - index.html js tools | docker exec -i lab-ci sh -c 'mkdir /ci && cd /ci && tar xf - && node tools/x.js && ls'
+~~~
+
+~~~text
+linux check: linux, js files: 1
+index.html
+js
+tools
+~~~
+
+[[tools/x.js]] اتشغّل جوه لينكس ([[process.platform]] = [[linux]]).
+
+---
+
+## الفخ ١: من غير [[-i]]
+
+~~~text tar cf - index.html js tools | docker exec lab-ci sh -c 'mkdir /ci2 && cd /ci2 && tar xf - && node tools/x.js'
+tar: short read
+~~~
+
+الكود [[1]]. [[docker exec]] من غير [[-i]] مبيوصّلش الـ stdin، فـ [[tar xf -]] جوه قرا صفر بايت. [[short read]] = «كنت مستني أرشيف ولقيت أقل من أول block». والـ [[tar]] اللي على جهازك كتب في pipe محدش بيقرا منه.
+
+---
+
+## الفخ ٢: Git Bash و [[-w /ci]]
+
+~~~text tar cf - index.html | docker exec -i -w /ci lab-ci tar xf -
+OCI runtime exec failed: exec failed: Cwd must be an absolute path
+~~~
+
+الكود [[128]]. Git Bash شاف [[/ci]] وسيط لوحده بيبدأ بـ [[/]]، فحوّله لـ [[C:/Program Files/Git/ci]] قبل ما يوصل لـ docker، و docker قال إنه مش مسار مطلق (في لينكس).
+
+~~~text tar cf - index.html | MSYS_NO_PATHCONV=1 docker exec -i -w /ci lab-ci tar xf -; echo "exit=$?"
+exit=0
+~~~
+
+لاحظ إن [[sh -c 'mkdir /ci && cd /ci ...']] اشتغل من غير [[MSYS_NO_PATHCONV]]: الوسيط هنا نص طويل بيبدأ بـ [[mkdir]]، مش بـ [[/]]، فـ Git Bash سابه. التحويل بيحصل للوسيط اللي **هو نفسه** شكله مسار. (التفاصيل في درس «Git Bash ومسارات docker».)
+
+---
+
+## ابعت اللي محتاجه بس
+
+~~~text tar cf - . | wc -c; tar --exclude=node_modules -cf - . | wc -c
+112640
+10240
+~~~
+
+[[node_modules]] (هنا ١٠٠ كيلو، وفي مشروع حقيقي مئات الميجات) كانت ١١ ضعف الباقي. وكمان [[node_modules]] بتاعة ويندوز ممكن متشتغلش على لينكس أصلًا (مكتبات native). جوه الـ container اعمل [[npm ci]] لو محتاج.
+
+والأدق: الملفات اللي git متتبعها بس (يعني اللي هيوصل فعلًا لأي حد يعمل clone):
+
+~~~bash
+git ls-files | tar cf - -T - | MSYS_NO_PATHCONV=1 docker exec -i lab-ci sh -c 'rm -rf /ci3 && mkdir /ci3 && cd /ci3 && tar xf - && find . -type f | sort && node tools/x.js'
+~~~
+
+~~~text
+./.gitignore
+./index.html
+./js/app.js
+./tools/x.js
+linux check: linux, js files: 1
+~~~
+
+ده كمان بيكشف «شغّال عندي بس»: لو السكربت محتاج ملف مش متتبع (نسيت تعمله [[git add]])، هيفشل هنا زي ما هيفشل في CI.
+
+---
+
+## بدائل، وليه الطريقة دي
+
+| البديل | امتى أحسن، وامتى لأ |
+|---|---|
+| [[git push]] وبعدين clone جوه container | بيختبر اللي اترفع فعلًا، بس محتاج commit و push لكل تجربة |
+| [[-v "$PWD:/ci"]] | سريع وبيشوف تعديلاتك على طول، بس بيركّب كل حاجة (منها [[node_modules]] بتاعة ويندوز)، والسكربت ممكن يكتب في فولدرك |
+| [[docker cp . lab-ci:/ci]] | أمر أبسط، بس بينسخ كل حاجة ومفيش فلترة زي [[git ls-files]] |
+| [[tar | docker exec -i]] | نسخة نضيفة ومعزولة في كل مرة، وبالملفات اللي تختارها |
+
+---
+
+## نضّف
+
+~~~bash
+docker rm -f lab-ci
+~~~
+
+[[-f]] = وقّفه وامسحه في خطوة. كل اللي اتفك جواه راح معاه.`,
+          deep: {
+            why: R`«شغّال على جهازي» مش معناه «شغّال على السيرفر». الفرق بين ويندوز ولينكس (حساسية الحروف، [[/]] و [[\]]، أوامر زي [[sed]] و [[date]]) بيظهر بس لما تشغّل على لينكس فعلًا. الطريقة دي بتديك لينكس نضيف في ثانيتين، بالملفات اللي هتترفع بس، من غير ما تلمس الريبو ولا تعمل commit.`,
+            how: R`[[tar]] بيكتب الأرشيف blocks كل واحد ٥١٢ بايت، و [[f -]] معناه stdout في الإنشاء و stdin في الفك. [[docker exec -i]] بيفتح الـ stdin بتاع الـ process الجديدة جوه الـ container ويوصّله باللي جاي من جهازك عن طريق Docker API. و MSYS (اللي Git Bash مبني عليه) بيحوّل أي وسيط شكله مسار POSIX قبل ما يشغّل برنامج ويندوز زي [[docker.exe]]، و [[MSYS_NO_PATHCONV=1]] بيوقّف ده. و [[-T -]] بيخلي tar ياخد قايمة الملفات من الـ stdin بدل الوسائط.`,
+            when: R`قبل ما ترفع سكربت هيتشغّل في CI أو على سيرفر لينكس، أو لما تختبر أداة على توزيعة معيّنة ([[ubuntu:24.04]] أو [[alpine]])، أو لما تحب تتأكد إن الريبو مش معتمد على ملف مش متتبع.`,
+            mistakes: R`تنسى [[-i]] فتاخد [[short read]]. وتكتب [[-w /ci]] أو [[-v /x:/y]] في Git Bash من غير [[MSYS_NO_PATHCONV]]. وتحط الأمر اللي جوه في double quotes فـ [[&&]] أو [[$var]] يتنفّذوا على جهازك. وتبعت [[node_modules]] بتاعة ويندوز. وتنسى تمسح الـ container. وتفتكر إن نجاحه جوه معناه إن الريبو تمام وانت باعت ملفات مش متتبعة.`,
+          },
+          sol: R`المعمل في Git Bash مع [[node:22-alpine]]: بـ [[-i]] = [[linux check: linux, js files: 1]] والملفات اتفكت. من غير [[-i]] = [[tar: short read]] بكود 1. [[-w /ci]] من غير [[MSYS_NO_PATHCONV]] = [[Cwd must be an absolute path]] بكود 128، ومعاه [[exit=0]]. الأحجام: [[112640]] و [[10240]] بـ [[--exclude=node_modules]]. [[git ls-files | tar cf - -T -]]: ٤ ملفات من غير [[node_modules]] والسكربت اشتغل. الأسماء مخترعة.`,
+          ref: [
+            { t: "Docker docs: docker container exec (-i, -w)", url: "https://docs.docker.com/reference/cli/docker/container/exec/" },
+            { t: "GNU tar manual: using - for stdin/stdout, -T", url: "https://www.gnu.org/software/tar/manual/html_node/file.html" },
+            { t: "Git docs: git-ls-files", url: "https://git-scm.com/docs/git-ls-files" },
+            { t: "MSYS2: Filesystem paths (automatic conversion)", url: "https://www.msys2.org/docs/filesystem-paths/" },
+          ],
+          pre: ["docker/Git Bash ومسارات docker"],
+          practice: [
+            { lvl: 'سريع', t: R`كل أمر من دول هيحصل فيه إيه في Git Bash؟ (١) [[tar cf - a.txt | docker exec lab-ci tar xf -]] (٢) [[tar cf - a.txt | docker exec -i -w /ci lab-ci tar xf -]] (٣) [[tar cf - a.txt | docker exec -i lab-ci sh -c "cd /ci && tar xf -"]] (٤) [[tar cf - a.txt | MSYS_NO_PATHCONV=1 docker exec -i -w /ci lab-ci tar xf -]]`, done: R`(١) [[short read]]، (٢) [[Cwd must be an absolute path]]، (٣) و (٤) شغّالين.`, sol: R`- (١) من غير [[-i]]: الـ stdin مش واصل، فـ [[tar: short read]].
+- (٢) [[-w /ci]] اتحوّل لـ [[C:/Program Files/Git/ci]]: [[OCI runtime exec failed: exec failed: Cwd must be an absolute path]].
+- (٣) شغّال: الوسيط نص بيبدأ بـ [[cd]] مش [[/]]، فـ Git Bash مبيحوّلوش. (double quotes هنا مفيهاش [[$]] فمفيش مشكلة، بس single quotes أضمن.)
+- (٤) شغّال.
+
+(١) و (٢) و (٤) اتشغّلوا بالظبط في الدرس. (٣) نفس شكل الأمر الأساسي اللي اشتغل ([[sh -c 'mkdir /ci && cd /ci && tar xf - ...']]).` },
+            { lvl: 'تطبيق', t: R`ابعت الريبو للـ container مرتين: مرة بكل الفولدر ومرة بـ [[git ls-files]]، واطبع جوه عدد الملفات في كل مرة ([[find . -type f | wc -l]]). ولو في ملف مش متتبع السكربت محتاجه، إزاي ده هيبان؟`, done: R`عرفت إن الفرق = [[node_modules]] والملفات المش متتبعة، وإن السكربت هيفشل في نسخة [[git ls-files]] لو محتاج ملف منهم.`, sol: R`~~~bash
+tar cf - . | MSYS_NO_PATHCONV=1 docker exec -i lab-ci sh -c 'rm -rf /a && mkdir /a && cd /a && tar xf - && find . -type f -not -path "./.git/*" | wc -l'
+git ls-files | tar cf - -T - | MSYS_NO_PATHCONV=1 docker exec -i lab-ci sh -c 'rm -rf /b && mkdir /b && cd /b && tar xf - && find . -type f | wc -l'
+~~~
+
+~~~text
+5
+4
+~~~
+
+في المعمل [[git ls-files]] طلّع ٤ ملفات ([[.gitignore]] و [[index.html]] و [[js/app.js]] و [[tools/x.js]])، والفولدر كله فيه زيادة عليهم [[node_modules/big/blob.bin]] (والـ [[.git]] لو ما استثنيتوش).
+
+لو السكربت بيقرا ملف عملته ومعملتلوش [[git add]]، النسخة الأولى هتنجح والتانية هتفشل بـ [[ENOENT]] أو [[No such file]]. وده بالظبط اللي هيحصل في CI بعد الـ push. عشان كده [[git ls-files]] هو الاختبار الأمين.` },
+            { lvl: 'تحدي', t: R`اكتب [[linux-test.sh <image> <cmd>]]: بيشغّل container مؤقت من الصورة، ويبعتله ملفات git بس، ويشغّل الأمر جوه، ويرجّع كود الأمر، ويمسح الـ container حتى لو حصل غلط. يشتغل من Git Bash ولينكس.`, done: R`[[bash linux-test.sh node:22-alpine "node tools/x.js"]] بيطبع [[linux check: linux, js files: 1]] بكود 0، وأمر غلط بيرجّع كوده، و [[docker ps -a]] بعدها مفيهوش container.`, sol: R`~~~bash linux-test.sh
+#!/usr/bin/env bash
+# linux-test.sh <image> <cmd>: شغّل أمر على ملفات الريبو المتتبعة جوه لينكس نضيف
+img=$1; cmd=$2
+export MSYS_NO_PATHCONV=1
+c=$(docker run -d "$img" sleep 600) || exit 2
+trap 'docker rm -f "$c" >/dev/null' EXIT
+git ls-files | tar cf - -T - | docker exec -i "$c" sh -c 'mkdir -p /ci && tar xf - -C /ci'
+docker exec -w /ci "$c" sh -c "$cmd"
+~~~
+
+- [[c=$(docker run -d ...)]] = الـ ID بتاع الـ container (من غير اسم ثابت، فممكن تشغّل كذا واحد مع بعض).
+- [[trap '...' EXIT]] = لما السكربت يخلص بأي طريقة، امسح الـ container.
+- [[tar xf - -C /ci]] = فك في [[/ci]] من غير [[cd]].
+- آخر أمر هو [[docker exec]] بتاع الأمر بتاعك، فكود السكربت = كوده ([[docker exec]] بيرجّع كود الأمر اللي جوه).
+- [[export MSYS_NO_PATHCONV=1]] = لكل الأوامر في السكربت. على لينكس مالوش أي تأثير.
+
+~~~text Git Bash
+$ bash linux-test.sh node:22-alpine "node tools/x.js"; echo "exit=$?"
+linux check: linux, js files: 1
+exit=0
+$ bash linux-test.sh node:22-alpine "node tools/nope.js 2>&1 | head -1; exit 3"; echo "exit=$?"
+node:internal/modules/cjs/loader:1433
+exit=3
+$ docker ps -a --format '{{.Image}} {{.Command}}' | grep -c "sleep 600"
+0
+~~~
+
+الكود رجع زي ما الأمر رجّعه ([[3]])، والـ containers اتمسحت في المرتين. الـ [[trap EXIT]] مشروح في درس «سكربت محترم».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`mkdir -p src/js && echo 'x' > src/js/a.js && echo 'y' > src/b.txt
+(cd src && tar cf - js b.txt) | (mkdir -p dst && cd dst && tar xf - && find . -type f | sort)`, expect: [R`./b.txt`, R`./js/a.js`] },
+          ],
+        },
+        {
+          cmd: "docker pull: TLS handshake timeout",
+          title: "docker pull وقع بـ TLS handshake timeout: المشكلة في الشبكة مش في الصورة. إعادة محاولة صح، وإزاي تعرف إن الأمر بطيء مش واقف",
+          learn: R`تقرا رسالة [[failed to fetch oauth token ... TLS handshake timeout]] وتعرف إنها وقعت عند تسجيل الدخول لـ Docker Hub قبل أي تحميل، فالحل إعادة المحاولة مش تغيير الصورة. وتكتب loop إعادة محاولة بانتظار بيزيد، وتتجنب فخ إن الـ loop بيرجّع [[0]] حتى لو كل المحاولات فشلت. وتفرّق بين أمر بطيء وأمر واقف بإنك تقيس حاجة بتكبر (حجم فولدر التحميل) مرتين.`,
+          out: R`الـ loop بيطبع [[try 1]] و [[try 2]] بالخطأ، و [[try 3]] بينجح والكود [[0]]. ولو كل المحاولات فشلت، السكربت بيرجّع كود غير صفر بدل ما يكمّل.`,
+          desc: R`[[docker pull]] وقع:
+[[Error response from daemon: failed to resolve reference "docker.io/...": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout]]
+اقرا الرسالة من الآخر: [[TLS handshake timeout]] = بدأ اتصال HTTPS ومخلصش التعارف في الوقت. وده كان على [[auth.docker.io/token]]: يعني لسه بياخد إذن التحميل، قبل ما يوصل للصورة أصلًا. فالمشكلة في الشبكة (بطيئة، أو مزحومة، أو فيها VPN أو proxy)، مش في اسم الصورة ولا في Docker.
+الحل: إعادة محاولة بانتظار:
+[[for i in 1 2 3 4 5; do docker pull IMAGE && break; sleep $((i*5)); done]]
+بس خلي بالك: لو كل المحاولات فشلت، الـ loop ده بيرجّع [[0]]. استخدم علامة نجاح، أو سكربت [[retry.sh]].
+ولو أمر تحميل (زي [[apt-get]]) شكله واقف: قيس حجم الفولدر اللي بيحمّل فيه مرتين بينهم ثواني. بيكبر = بطيء، سيبه.`,
+          example: R`for i in 1 2 3 4 5; do echo "try $i"; docker pull -q rhysd/actionlint:latest && break; sleep $((i*5)); done
+ok=; for i in 1 2 3; do docker pull -q IMAGE && { ok=1; break; }; sleep $((i*5)); done; [ -n "$ok" ] || exit 1
+bash retry.sh 5 docker pull ubuntu:24.04
+du -s /var/lib/apt/lists; sleep 5; du -s /var/lib/apt/lists`,
+          lines: [
+            R`جرّب لحد ٥ مرات: [[&& break]] = لو نجح اطلع من الـ loop. لو فشل، [[sleep $((i*5))]] = استنى ٥ ثواني بعد الأولى و ١٠ بعد التانية وهكذا (الانتظار بيزيد عشان الشبكة تاخد فرصة). [[-q]] = اطبع اسم الصورة بس من غير شريط التقدم.`,
+            R`نفس الفكرة بعلامة: [[ok=1]] بيتحط بس لما الـ pull ينجح. بعد الـ loop: لو [[ok]] فاضي، كل المحاولات فشلت، فاخرج بـ [[1]]. من غير السطر ده السكربت هيكمّل كأن كل حاجة تمام.`,
+            R`سكربت صغير (تحت) بياخد عدد المحاولات والأمر، وبيرجّع كود آخر محاولة. أوضح لو هتستخدمه في أكتر من مكان.`,
+            R`[[du -s]] = الحجم الكلي للفولدر بالكيلو. مرتين بينهم ٥ ثواني: لو الرقم بيكبر، التحميل شغّال بس بطيء. لو ثابت دقايق، يبقى واقف فعلًا.`,
+          ],
+          try: R`جرّب فخ الـ loop من غير نت: [[for i in 1 2 3; do echo "try $i"; false && break; sleep 1; done; echo "exit=$?"]]. وبعدين النسخة بالعلامة. وبعدين في [[docker run --rm ubuntu:24.04]] شغّل [[apt-get update]] في الخلفية وقيس [[du -s /var/lib/apt/lists]] كل ٥ ثواني.`,
+          teach: R`## العَرَض
+
+~~~text docker pull rhysd/actionlint:latest
+Error response from daemon: failed to resolve reference "docker.io/rhysd/actionlint:latest": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout
+~~~
+
+---
+
+## اقرا الرسالة من الآخر للأول
+
+| الجزء | معناه |
+|---|---|
+| [[net/http: TLS handshake timeout]] | فتح اتصال HTTPS، والتعارف (الشهادات والتشفير) مخلصش في الوقت |
+| [[Post "https://auth.docker.io/token"]] | الطلب ده رايح لسيرفر تسجيل الدخول بتاع Docker Hub |
+| [[failed to fetch oauth token]] | مقدرش ياخد token (حتى الصور العامة محتاجة token مؤقت) |
+| [[failed to resolve reference]] | فبالتالي مقدرش يعرف الصورة دي فين |
+
+يعني الوقوع حصل في **أول خطوة** خالص، قبل أي بايت من الصورة. اسم الصورة صح، و Docker شغّال. الشبكة اللي بطيئة أو بتقطع.
+
+قبل ما تغيّر أي حاجة، اتأكد إن الشبكة هي:
+
+~~~text curl -s -o /dev/null -w "%{http_code} %{time_total}\n" -m 20 https://registry-1.docker.io/v2/
+401 15.960768
+~~~
+
+[[401]] = السيرفر رد (ومحتاج token، وده طبيعي). بس الرد أخد **١٦ ثانية**. السيرفر شغّال، والطريق ليه بطيء جدًا. (ده قياس حقيقي في نفس الجلسة: كان في تحميل كبير شغّال على نفس الخط.)
+
+---
+
+## إعادة المحاولة
+
+~~~bash
+for i in 1 2 3 4 5; do echo "try $i"; docker pull -q rhysd/actionlint:latest && break; sleep $((i*5)); done; echo "exit=$?"
+~~~
+
+~~~text
+try 1
+Error response from daemon: failed to resolve reference "docker.io/rhysd/actionlint:latest": failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout
+try 2
+failed to authorize: failed to fetch oauth token: Post "https://auth.docker.io/token": net/http: TLS handshake timeout
+try 3
+docker.io/rhysd/actionlint:latest
+exit=0
+~~~
+
+التالتة نجحت. الانتظار بيزيد ([[5]] ثم [[10]]) لأن لو الشبكة مزحومة، إعادة المحاولة على طول بتزوّد الزحمة.
+
+### الفخ: الـ loop بيقول [[0]] حتى لو كله فشل
+
+جرّبه من غير نت، بـ [[false]] مكان [[docker pull]]:
+
+~~~text for i in 1 2 3; do echo "try $i"; false && break; sleep 1; done; echo "exit=$?"
+try 1
+try 2
+try 3
+exit=0
+~~~
+
+كود الـ loop = كود آخر أمر اتنفّذ جواه، وده [[sleep]] (نجح). يعني سكربت النشر هيكمّل ويحاول يشغّل صورة مش موجودة، والغلط هيظهر بعدين بشكل تاني خالص.
+
+**الحل ١: علامة نجاح**
+
+~~~text ok=; for i in 1 2 3; do echo "try $i"; false && { ok=1; break; }; sleep 1; done; [ -n "$ok" ] || { echo "gave up after 3 tries"; exit 1; }
+try 1
+try 2
+try 3
+gave up after 3 tries
+~~~
+
+والكود [[1]].
+
+**الحل ٢: سكربت بيرجّع كود آخر محاولة**
+
+~~~bash retry.sh
+#!/usr/bin/env bash
+# retry.sh <tries> <cmd...>: جرّب الأمر لحد ما ينجح، بانتظار بيزيد، وارجع بكود آخر محاولة
+n=$1; shift
+for i in $(seq 1 "$n"); do
+  "$@" && exit 0
+  rc=$?
+  echo "try $i/$n failed (exit $rc)" >&2
+  [ "$i" -lt "$n" ] && sleep $((i*2))
+done
+exit $rc
+~~~
+
+~~~text
+$ bash retry.sh 3 sh -c 'exit 7'; echo "exit=$?"
+try 1/3 failed (exit 7)
+try 2/3 failed (exit 7)
+try 3/3 failed (exit 7)
+exit=7
+$ bash retry.sh 3 sh -c '[ -f /tmp/okflag ] || { touch /tmp/okflag; exit 1; }; echo pulled'; echo "exit=$?"
+try 1/3 failed (exit 1)
+pulled
+exit=0
+~~~
+
+- [[shift]] = شيل أول وسيط (العدد)، والباقي ([[$@]]) هو الأمر.
+- [[$@]] بين علامات تنصيص = الأمر بوسائطه زي ما هي، حتى لو فيها مسافات.
+- [[rc=$?]] لازم على طول بعد الأمر، قبل أي أمر تاني.
+- التجربة التانية بتمثّل شبكة بتنجح في المحاولة التانية (ملف علامة).
+- آخر محاولة مفيش بعدها [[sleep]] على الفاضي.
+
+---
+
+## بطيء ولا واقف؟
+
+نفس الشبكة البطيئة بتخلّي [[apt-get]] جوه container شكله واقف: مفيش أي سطر جديد بقاله دقيقة. قبل ما تلغيه، قيس حاجة **المفروض تكبر** لو شغّال:
+
+~~~bash
+docker run --rm ubuntu:24.04 bash -c '(apt-get update -qq >/dev/null 2>&1; echo "update finished exit=$?") & for t in 1 2 3 4 5 6; do sleep 5; echo "t=$((t*5))s lists=$(du -s /var/lib/apt/lists | cut -f1)K"; done; kill %1 2>/dev/null; echo stopped'
+~~~
+
+~~~text
+t=5s lists=300K
+t=10s lists=388K
+t=15s lists=784K
+t=20s lists=1372K
+t=25s lists=2024K
+t=30s lists=4880K
+stopped
+~~~
+
+بيكبر كل ٥ ثواني: التحميل شغّال، بس بطيء (حوالي ١٥٠ كيلو في الثانية في المتوسط). لو كنت لغيته وعدته، كنت هتبدأ من الأول.
+
+- [[apt-get update]] بيحمّل قوايم الباكدجات في [[/var/lib/apt/lists]]، و [[apt-get install]] بيحمّل الباكدجات نفسها في [[/var/cache/apt/archives]]. قيس الفولدر اللي يخص الخطوة اللي واقف فيها.
+- [[(...) &]] = شغّل الأمر في الخلفية، والـ loop في المقدمة بيقيس.
+- [[kill %1]] = وقّف أول job في الخلفية (هنا وقّفناه بعد ٣٠ ثانية لأن ده معمل).
+
+ولو [[docker pull]] نفسه شكله واقف: من غير [[-q]] بيطبع شريط تقدم لكل طبقة. لو الأرقام بتتحرك، استنى.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تغيّر الصورة أو الـ tag | الصورة مش المشكلة: الوقوع حصل عند الـ token |
+| [[docker logout]] و [[docker login]] | الطلب نفسه مش بيوصل في الوقت. الـ login هيقع بنفس الطريقة |
+| تعيد تشغيل Docker Desktop على طول | ممكن يساعد لو المشكلة في DNS أو proxy جوه Docker، بس جرّب الأول: [[curl]] للـ registry من جهازك، وإعادة المحاولة |
+| تلغي [[apt-get]] اللي «واقف» وتعيد | لو كان بطيء بس، بتضيّع اللي اتحمّل وبتبدأ تاني على نفس الشبكة |
+| loop من غير ما تفحص النتيجة | بيرجّع [[0]] بعد آخر فشل |
+
+## نفس الخطأ مع [[docker run]]: الطبقات نزلت والكونتينر متعملش
+
+[[docker run]] لصورة مش عندك بيعمل [[pull]] الأول. ممكن تشوف [[Pull complete]] لكل الطبقات، وبعدين يقع في طلب أخير للـ registry (في الحالة الأصلية كان طلب [[/referrers/sha256:…]] بعد التحميل) بـ [[TLS handshake timeout]] و **[[exit 125]]**.
+
+**[[125]] معناه إن Docker نفسه وقع قبل ما الكونتينر يبدأ**، مش البرنامج اللي جواه. الأكواد دي اتقاست هنا (Docker 29.6):
+
+~~~bash
+docker run --rm alpine:3.20 sh -c 'exit 3'; echo "exit=$?"
+docker run --rm alpine:3.20 no-such-cmd; echo "exit=$?"
+MSYS_NO_PATHCONV=1 docker run --rm alpine:3.20 /etc/hosts; echo "exit=$?"
+docker run -d --name lab-x alpine:3.20 sleep 60
+docker run -d --name lab-x alpine:3.20 sleep 60; echo "exit=$?"
+docker rm -f lab-x
+~~~
+
+~~~text Git Bash (الرسايل متقصّرة)
+exit=3
+docker: Error response from daemon: ... exec: "no-such-cmd": executable file not found in $PATH
+exit=127
+docker: Error response from daemon: ... exec: "/etc/hosts": permission denied
+exit=126
+docker: Error response from daemon: Conflict. The container name "/lab-x" is already in use by container "0eb2…". You have to remove (or rename) that container to be able to reuse that name.
+exit=125
+~~~
+
+| الكود | مين وقع |
+|---|---|
+| [[125]] | Docker نفسه: شبكة، أو اسم محجوز، أو flag غلط ([[unknown flag]] طلّع [[125]] برضه) |
+| [[126]] | الأمر موجود بس مينفعش يتشغّل (مش executable) |
+| [[127]] | الأمر مش موجود جوه الصورة |
+| أي رقم تاني | كود البرنامج اللي جوه الكونتينر نفسه |
+
+([[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلش [[/etc/hosts]] لمسار ويندوز.)
+
+**الترتيب بعد [[exit 125]] مع timeout:**
+1. [[docker images <image>]]: الصورة نزلت؟ لو أيوه، الطبقات اتخزّنت والمحاولة الجاية هتبقى ثواني.
+2. [[docker ps -a --filter name=<name>]]: لو الاسم اتحجز بكونتينر متعملش صح، [[docker rm -f <name>]] قبل الإعادة، وإلا هتاخد [[Conflict]] و [[125]] تاني لسبب مختلف.
+3. أعد نفس الأمر. في الحالة الأصلية المرة التانية خلصت في ثواني.`,
+          deep: {
+            why: R`أخطاء الشبكة المؤقتة من أكتر الحاجات اللي بتوقّع سكربتات النشر و CI، وأسهل حاجة تعملها غلط: إما تدوّر في المكان الغلط (الصورة، Docker، الحساب)، أو تحط retry بيخبّي الفشل. قراية الرسالة صح بتوفّر وقت، والـ retry الصح بيخلي السكربت يصبر على الشبكة من غير ما يكدب.`,
+            how: R`[[docker pull]] بيطلب token من [[auth.docker.io]] (OAuth، حتى للصور العامة)، وبعدين بيطلب الـ manifest من [[registry-1.docker.io]]، وبعدين بيحمّل الطبقات. كل خطوة اتصال HTTPS، والـ TLS handshake ليه timeout (في Go، اللي Docker مكتوب بيها، [[TLSHandshakeTimeout]] حوالي ١٠ ثواني افتراضيًا، من وثائق Go [[net/http]]). وكود خروج أي loop أو compound command في bash = كود آخر أمر اتنفّذ جواه، و [[break]] نفسه بيرجّع [[0]].`,
+            when: R`أي [[docker pull]] أو [[npm ci]] أو [[apt-get]] أو [[curl]] في سكربت نشر أو CI، وأي شبكة بطيئة أو فيها VPN أو proxy، وأي أمر تحميل طويل شكله واقف.`,
+            mistakes: R`تغيّر اسم الصورة. وتكتب retry loop ومتفحصش نتيجته. وتعيد المحاولة على طول من غير انتظار. وتلغي تحميل بطيء وتبدأ من الأول. وتقيس الفولدر الغلط ([[archives]] وانت في [[update]]). وتحط [[rc=$?]] بعد [[echo]] فتاخد كود الـ echo. وتعمل retry لأمر مش آمن يتعاد (زي [[INSERT]] من غير شرط) بنفس الطريقة.`,
+          },
+          sol: R`الخطأ الحقيقي ونجاح المحاولة التالتة اتسجّلوا في جلسة حقيقية في Git Bash ([[docker pull -q rhysd/actionlint:latest]]: [[try 1]] و [[try 2]] بـ [[TLS handshake timeout]]، و [[try 3]] نجح و [[exit=0]]). [[curl]] للـ registry: [[401 15.960768]]. فخ الـ loop بـ [[false]]: [[exit=0]]، والعلامة: [[gave up after 3 tries]] و [[exit=1]]. [[retry.sh]]: [[exit=7]] بعد ٣ محاولات، ومحاولة تانية ناجحة [[exit=0]]. [[ubuntu:24.04]]: [[du -s /var/lib/apt/lists]] من [[300K]] لـ [[4880K]] في ٣٠ ثانية. قيمة [[TLSHandshakeTimeout]] من وثائق Go. أكواد [[docker run]] ([[3]] و [[127]] و [[126]] و [[125]] للاسم المحجوز وللـ flag الغلط) اتقاست على Docker 29.6 في Git Bash. خطوة [[referrers]] اللي وقعت بعد التحميل من الحالة الأصلية، ومعنى الأكواد من وثائق [[docker run]].`,
+          ref: [
+            { t: "Docker docs: docker image pull", url: "https://docs.docker.com/reference/cli/docker/image/pull/" },
+            { t: "Docker docs: docker run exit status", url: "https://docs.docker.com/engine/containers/run/#exit-status" },
+            { t: "Docker docs: Registry token authentication", url: "https://distribution.github.io/distribution/spec/auth/token/" },
+            { t: "GNU Bash manual: Exit Status", url: "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
+            { t: "Go net/http: Transport (TLSHandshakeTimeout)", url: "https://pkg.go.dev/net/http#Transport" },
+          ],
+          pre: [{ to: "docker/images / tags / rmi", why: R`لو مش عارف الصورة والـ tag يعني إيه` }],
+          practice: [
+            { lvl: 'سريع', t: R`كل رسالة من دول المشكلة فين؟ (١) [[failed to fetch oauth token ... TLS handshake timeout]] (٢) [[manifest for shop/api:2.0 not found: manifest unknown]] (٣) [[pull access denied for shop/private, repository does not exist or may require 'docker login']] (٤) [[toomanyrequests: You have reached your pull rate limit]]`, done: R`(١) شبكة، (٢) tag غلط، (٣) اسم غلط أو صلاحية، (٤) حد السحب. وعرفت إن (١) بس اللي إعادة المحاولة بتحلّها على طول.`, sol: R`| الرسالة | المشكلة | الحل |
+|---|---|---|
+| (١) TLS handshake timeout | الشبكة، قبل أي تحميل | إعادة محاولة بانتظار |
+| (٢) manifest unknown | الصورة موجودة، الـ tag ده لأ | [[docker search]] أو صفحة الصورة، واختار tag موجود. إعادة المحاولة مش هتفيد |
+| (٣) pull access denied | الاسم غلط، أو ريبو خاص | صحّح الاسم، أو [[docker login]] |
+| (٤) toomanyrequests | عدّيت حد السحب لـ Docker Hub | استنى، أو سجّل دخول (الحد أعلى)، أو mirror. إعادة المحاولة السريعة بتزوّد المشكلة |
+
+(١) هي اللي اتشافت في الدرس. (٢) و (٣) و (٤) صيغها من وثائق Docker Hub ورسايل الـ registry (الأسماء مخترعة)، ومش اتجرّبت هنا. القاعدة: اقرا الرسالة قبل ما تحط retry، لأن retry على غلط ثابت بيضيّع وقت ويخبّي السبب.` },
+            { lvl: 'تطبيق', t: R`السكربت ده بيرجّع إيه لو [[curl]] فشل التلات مرات؟ [[for i in 1 2 3; do curl -sf -o /dev/null http://127.0.0.1:9/ && break; sleep 1; done; echo "exit=$?"]]. توقّع، وشغّل، وصلّحه بحيث يرجّع كود curl.`, done: R`توقّعت [[exit=0]] وطابق، والتصليح رجّع [[7]].`, sol: R`~~~bash
+for i in 1 2 3; do curl -sf -o /dev/null http://127.0.0.1:9/ && break; sleep 1; done; echo "exit=$?"
+for i in 1 2 3; do curl -sf -o /dev/null http://127.0.0.1:9/ && break; rc=$?; sleep 1; done; echo "exit=$__{rc:-0}"
+~~~
+
+~~~text Git Bash
+exit=0
+exit=7
+~~~
+
+- الأول: آخر أمر = [[sleep 1]]، فـ [[0]].
+- التاني: [[rc=$?]] بعد curl على طول (قبل [[sleep]]). [[7]] = curl مقدرش يتصل (مفيش حد على بورت 9). [[$__{rc:-0}]] = لو [[rc]] مش متعرّف (يعني نجح من أول مرة) اطبع [[0]].
+- ملاحظة: لو نجح بعد ما فشل مرة، [[rc]] هيفضل بقيمة الفشل القديم. في سكربت حقيقي استخدم [[retry.sh]] أو علامة [[ok]]، زي الدرس.` },
+            { lvl: 'تحدي', t: R`طوّر [[retry.sh]]: (أ) متغيّر [[RETRY_MAX_WAIT]] حد أقصى للانتظار، (ب) يطبع الوقت قبل كل محاولة، (ج) ميعيدش لو الكود من قايمة أكواد «مش هتتصلح بإعادة المحاولة» بتديها له في [[RETRY_FATAL]] (مثلًا [[22]] في curl = 4xx). جرّبه على [[sh -c 'exit 22']] مع [[RETRY_FATAL=22]].`, done: R`مع [[RETRY_FATAL=22]] بيقف بعد أول محاولة ويرجّع [[22]] من غير انتظار، ومن غيره بيعيد.`, sol: R`~~~bash retry.sh
+#!/usr/bin/env bash
+# retry.sh <tries> <cmd...>  (RETRY_MAX_WAIT=ثواني، RETRY_FATAL="22 126")
+n=$1; shift; max=$__{RETRY_MAX_WAIT:-30}
+for i in $(seq 1 "$n"); do
+  echo "[$(date +%T)] try $i/$n: $*" >&2
+  "$@" && exit 0
+  rc=$?
+  for f in $RETRY_FATAL; do
+    [ "$rc" = "$f" ] && { echo "exit $rc is fatal, not retrying" >&2; exit $rc; }
+  done
+  w=$((i*2)); [ "$w" -gt "$max" ] && w=$max
+  [ "$i" -lt "$n" ] && sleep "$w"
+done
+exit $rc
+~~~
+
+~~~text Git Bash
+$ RETRY_FATAL=22 bash retry.sh 3 sh -c 'exit 22'; echo "exit=$?"
+[23:11:47] try 1/3: sh -c exit 22
+exit 22 is fatal, not retrying
+exit=22
+$ bash retry.sh 2 sh -c 'exit 22'; echo "exit=$?"
+[23:11:47] try 1/2: sh -c exit 22
+[23:11:49] try 2/2: sh -c exit 22
+exit=22
+~~~
+
+- [[$*]] في الرسالة = الأمر كنص واحد للطباعة بس. والتنفيذ بـ [[$@]].
+- [[for f in $RETRY_FATAL]] من غير تنصيص عن قصد: عشان القايمة تتقسم على المسافات.
+- [[curl -f]] بيرجّع [[22]] لأي رد 4xx أو 5xx. 4xx (زي 404) مش هيتصلح بإعادة المحاولة، بس 5xx ممكن، فلو عايز تفرّق محتاج تقرا الكود من [[-w '%{http_code}']].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`for i in 1 2 3; do false && break; sleep 0; done; echo "plain=$?"
+ok=; for i in 1 2 3; do false && { ok=1; break; }; done; [ -n "$ok" ] && echo "ok" || echo "gave up"`, expect: [R`plain=0`, R`gave up`] },
+          ],
+        },
+        {
+          cmd: "داتابيز اختبار تترمي",
+          title: "اختبار من الأول للآخر على MySQL حقيقية في container يتمسح: تستنى صح، والسكربت يرفض أي داتابيز مش _test، وملف الـ SQL يتعاد، والجداول تطابق الكود",
+          learn: R`تشغّل MySQL في container للاختبار بس، وتستنى لحد ما تبقى جاهزة **فعلًا** (أول [[mysqladmin ping]] ناجح بيكون السيرفر المؤقت بتاع التهيئة)، وتحمي نفسك بسكربت بيرفض أي اسم داتابيز مش بيخلص بـ [[_test]]، وتثبت إن ملف الـ SQL ينفع يتشغّل مرتين (مش بس «من غير error»)، وتقارن أعمدة الجدول بتعريف الكود بـ [[diff]] لحد ما الفرق صفر. وتعرف ليه اختبار بيوقّع ويتحقق بنفس الكود مش بيثبت إن السر أو ترتيب الحقول صح.`,
+          out: R`[[run-sql.sh shop schema.sql]] بيرفض بكود [[1]]، وتشغيل [[schema.sql]] مرتين بيسيب [[rows: 1]]، و [[diff]] بين الأعمدة المتوقعة والحقيقية بيرجّع [[0]]، و [[docker rm -f lab-db]] بيمسح كل حاجة.`,
+          desc: R`عايز تختبر الـ SQL والكود على MySQL حقيقية، مش على mock، ومن غير أي خطر على داتابيز حقيقية.
+1. [[docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=... -p 127.0.0.1:3399:3306 mysql:8.0]]: سيرفر على جهازك بس، على بورت غير 3306.
+2. استنى: [[mysqladmin ping]] على الـ socket نجح بعد ٩ ثواني وبعدين **فشل تاني**: ده كان السيرفر المؤقت اللي الصورة بتشغّله عشان تعمل الباسورد. استنى لحد ما query حقيقية على TCP ([[-h127.0.0.1]]) تنجح.
+3. السكربت اللي بيشغّل SQL يرفض أي اسم مش [[*_test]].
+4. شغّل ملف الـ SQL مرتين: أول نسخة ما طلّعتش error بس عدد الصفوف بقى [[2]]. «من غير error» مش «ينفع يتعاد».
+5. قارن الأعمدة بالكود بـ [[diff]]، وصلّح لحد ما الفرق صفر.
+6. [[docker rm -f lab-db]].`,
+          example: R`docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=labroot -p 127.0.0.1:3399:3306 mysql:8.0
+until docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -e "select 1" >/dev/null 2>&1; do sleep 1; done
+bash run-sql.sh shop_test schema.sql
+diff <(sort expected.txt) <(sort actual.txt)
+docker rm -f lab-db`,
+          lines: [
+            R`[[-p 127.0.0.1:3399:3306]] = البورت مفتوح لجهازك بس، ورقمه [[3399]] عشان ميتلخبطش مع MySQL حقيقية لو عندك على 3306. [[labroot]] باسورد معمل، مش سر.`,
+            R`[[until ...; do sleep 1; done]] = كرّر لحد ما الأمر ينجح. الأمر query حقيقية ([[select 1]]) على TCP ([[-h127.0.0.1]])، مش [[ping]] على الـ socket.`,
+            R`السكربت (تحت) بيتأكد إن الاسم بيخلص بـ [[_test]] قبل أي حاجة، وبيعمل الداتابيز لو مش موجودة، وبيشغّل الملف، وبيطبع عدد الصفوف.`,
+            R`[[<( ... )]] = ناتج الأمر كأنه ملف. [[sort]] للاتنين عشان الترتيب ميفرقش. [[diff]] بيرجّع [[0]] لو زي بعض و [[1]] لو في فرق.`,
+            R`[[-f]] = وقّفه وامسحه. الداتابيز كانت جوه الـ container (مفيش volume)، فراحت معاه.`,
+          ],
+          try: R`شغّل [[lab-db]] وكل ثانية اطبع: [[mysqladmin ping]] على الـ socket، و [[mysqladmin -h127.0.0.1 ping]]، و [[mysql -h127.0.0.1 -e "select 1"]]، لحد ما التلاتة ينجحوا. وبعدين اكتب [[run-sql.sh]] و [[schema.sql]] فيه [[CREATE TABLE IF NOT EXISTS]] و [[INSERT]]، وشغّله مرتين وعدّ الصفوف.`,
+          teach: R`## ١. تشغيل، والانتظار الصح
+
+~~~bash
+docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=labroot -p 127.0.0.1:3399:3306 mysql:8.0
+~~~
+
+أول فكرة للانتظار: [[mysqladmin ping]] لحد ما ينجح. جرّبته، ونجح بعد حوالي ١٠ ثواني، وبعدها على طول:
+
+~~~text docker exec lab-db mysqladmin -uroot -plabroot ping
+mysqladmin: connect to server at 'localhost' failed
+error: 'Access denied for user 'root'@'localhost' (using password: YES)'
+~~~
+
+نجح وبعدين فشل؟ الـ logs بتقول ليه:
+
+~~~text docker logs lab-db | grep -E "ready for connections|Temporary server|init process done"
+... mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock' ...
+... [Note] [Entrypoint]: Temporary server started.
+... [Note] [Entrypoint]: Temporary server stopped
+... [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+... mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock' ...
+~~~
+
+الصورة الرسمية في أول تشغيل بتقوّم **سيرفر مؤقت** (على الـ socket بس، من غير شبكة) عشان تعمل الباسورد والداتابيز، وبعدين بتقفله وتقوّم الحقيقي. الـ ping نجح على المؤقت.
+
+قيست التلاتة كل ثانية في container جديد (السطور اللي اتغيّرت بس):
+
+~~~text
+t=1s socket-ping=1 tcp-ping=1 query=rc=1
+t=9s socket-ping=0 tcp-ping=1 query=rc=1
+t=11s socket-ping=1 tcp-ping=1 query=rc=1
+t=13s socket-ping=1 tcp-ping=1 query=1 rc=0
+t=15s socket-ping=0 tcp-ping=0 query=1 rc=0
+~~~
+
+- [[socket-ping]] نجح عند ٩ ثواني (المؤقت) ورجع فشل.
+- على TCP ([[-h127.0.0.1]]) مفيش حاجة نجحت لحد ما السيرفر الحقيقي قام، لأن المؤقت مش بيسمع على الشبكة. وده نفس الطريق اللي تطبيقك هيستخدمه (بورت 3399).
+- الأضمن: query حقيقية على TCP:
+
+~~~bash
+until docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -e "select 1" >/dev/null 2>&1; do sleep 1; done
+~~~
+
+> الباسورد في سطر الأوامر بيطبع [[Using a password on the command line interface can be insecure]]. في معمل بيترمي ده مقبول. على سيرفر حقيقي استخدم ملف [[--defaults-extra-file]] أو [[MYSQL_PWD]].
+
+---
+
+## ٢. سكربت بيرفض أي داتابيز مش اختبار
+
+~~~bash run-sql.sh
+#!/usr/bin/env bash
+# run-sql.sh <db> <file.sql>: شغّل ملف SQL على داتابيز اختبار بس
+db=$1; f=$2
+case "$db" in
+  *_test) ;;
+  *) echo "refusing: '$db' does not end with _test"; exit 1;;
+esac
+docker exec -i lab-db mysql -h127.0.0.1 -uroot -plabroot -e "CREATE DATABASE IF NOT EXISTS $db" 2>/dev/null
+docker exec -i lab-db mysql -h127.0.0.1 -uroot -plabroot "$db" < "$f" 2>&1 | grep -v "Using a password"
+echo "rows: $(docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -N -e "select count(*) from $db.orders" 2>/dev/null)"
+~~~
+
+~~~text bash run-sql.sh shop schema.sql; echo "exit=$?"
+refusing: 'shop' does not end with _test
+exit=1
+~~~
+
+- [[case ... *_test) ;;]] = لو الاسم بيخلص بـ [[_test]] كمّل، أي حاجة تانية اخرج. ده أول سطر بيشتغل، قبل أي اتصال.
+- ليه؟ لأن نفس السكربت بكره ممكن يتشغّل بمتغيّر بيشاور على داتابيز حقيقية (env غلط، أو نسخ ولصق). الحماية في الكود أضمن من إنك تفتكر.
+- [[docker exec -i ... < "$f"]] = الملف بيتبعت على الـ stdin لـ [[mysql]] جوه الـ container.
+
+---
+
+## ٣. «اشتغل مرتين من غير error» مش كفاية
+
+النسخة الأولى من [[schema.sql]]:
+
+~~~sql
+CREATE TABLE IF NOT EXISTS orders (...);
+INSERT INTO orders (customer, total) VALUES ('sara', 120.50);
+~~~
+
+~~~text bash run-sql.sh shop_test schema.sql (مرتين)
+rows: 1
+rows: 2
+~~~
+
+ولا error. بس كل تشغيل بيزوّد صف. [[IF NOT EXISTS]] بيحمي الجدول، مش البيانات. ملف بيتعاد لازم يوصل لنفس الحالة في كل مرة:
+
+~~~sql schema.sql
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  customer VARCHAR(100) NOT NULL,
+  total DECIMAL(10,2) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO orders (id, customer, total) VALUES (1, 'sara', 120.50) AS new
+  ON DUPLICATE KEY UPDATE customer = new.customer, total = new.total;
+~~~
+
+~~~text بعد DROP DATABASE، مرتين
+rows: 1
+rows: 1
+~~~
+
+- [[id]] صريح، فالمرة التانية بتخبط في الـ PRIMARY KEY.
+- [[ON DUPLICATE KEY UPDATE]] = لو موجود، حدّثه بدل ما تضيف. [[AS new]] = اسم للصف الجديد (الصيغة الحديثة في MySQL 8؛ [[VALUES(col)]] القديمة deprecated).
+
+---
+
+## ٤. الجدول يطابق الكود؟
+
+الكود (الـ model) بيقول إن [[orders]] فيه ٥ أعمدة. حطيتهم في [[expected.txt]] (اسم ونوع)، وطلّعت الحقيقي من [[information_schema]]:
+
+~~~bash
+q() { docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -N -e "$1" 2>/dev/null; }
+q "select column_name, data_type from information_schema.columns where table_schema='shop_test' and table_name='orders' order by ordinal_position" | tr '\t' ' ' > actual.txt
+diff <(sort expected.txt) <(sort actual.txt); echo "diff exit=$?"
+~~~
+
+~~~text
+4d3
+< status varchar
+diff exit=1
+~~~
+
+الكود مستني [[status]] والجدول مفيهوش. ([[<]] = موجود في الملف الأول بس.) ضفت [[status VARCHAR(20) NOT NULL DEFAULT 'new',]] في [[schema.sql]]، ورميت الداتابيز وعملتها تاني (ده ميزة الداتابيز اللي بتترمي):
+
+~~~text
+rows: 1
+diff exit=0
+1	sara	120.50	new
+~~~
+
+- [[-N]] = من غير سطر أسماء الأعمدة. و [[tr '\t' ' ']] = التاب لمسافة عشان يطابق [[expected.txt]].
+- [[q()]] = function صغيرة عشان متكررش الأمر الطويل.
+
+---
+
+## ٥. اختبار «بيوقّع ويتحقق بنفس الكود» مبيثبتش حاجة عن السيرفر
+
+لو تطبيقك بيستقبل إشعار دفع موقّع (HMAC)، أسهل اختبار: وقّع بالـ function بتاعتك، وتحقق بالـ function بتاعتك. ده بيعدّي حتى لو الكود غلط:
+
+~~~js hmac.js
+const crypto = require("crypto");
+// كودنا: بيرتّب الحقول order_id ثم amount
+const ours = (p, key) => crypto.createHmac("sha256", key).update($__bt$__{p.order_id}|$__{p.amount}$__bt).digest("hex");
+const verify = (p, sig, key) => ours(p, key) === sig;
+// البوابة (حسب وثائقها): amount ثم order_id
+const gateway = (p, key) => crypto.createHmac("sha256", key).update($__bt$__{p.amount}|$__{p.order_id}$__bt).digest("hex");
+const p = { order_id: "A100", amount: "120.50" };
+console.log("self-test (sign with ours, verify with ours):", verify(p, ours(p, "lab-secret"), "lab-secret"));
+console.log("real notification (signed by gateway):      ", verify(p, gateway(p, "lab-secret"), "lab-secret"));
+console.log("self-test with WRONG secret on both sides:   ", verify(p, ours(p, "wrong"), "wrong"));
+~~~
+
+~~~text node hmac.js
+self-test (sign with ours, verify with ours): true
+real notification (signed by gateway):       false
+self-test with WRONG secret on both sides:    true
+~~~
+
+الاختبار الذاتي نجح بترتيب غلط وحتى بسر غلط. اللي بيثبت: إشعار حقيقي من بيئة الاختبار بتاعة البوابة، أو مثال موقّع من وثائقها (payload وسر وتوقيع معروفين) تتحقق منه بكودك.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تختبر على الداتابيز بتاعة التطوير اللي عليها بياناتك | أي غلط في الـ SQL بيبوّظها، ومش هتعرف ترجع لنفس الحالة |
+| SQLite بدل MySQL | أسرع، بس الأنواع والـ syntax مختلفة ([[ON DUPLICATE KEY]] مثلًا)، فهتختبر حاجة غير اللي هتشتغل |
+| [[sleep 30]] بدل الانتظار | أحيانًا قليل وأحيانًا كتير، وبيخبّي إنه أصلًا مقامش |
+| [[mysqladmin ping]] كعلامة جاهزية | نجح على السيرفر المؤقت ورجع فشل |
+| volume للداتابيز | الهدف إنها تترمي. volume بيخليها تفضل وتتراكم |`,
+          deep: {
+            why: R`الاختبار على داتابيز حقيقية بيمسك حاجات الـ mock مبيمسكهاش (أنواع، قيود، syntax)، بس بيجيب خطرين: إنك تشغّله على داتابيز مهمة، وإنك تفتكر إن «مفيش error» = «صح». الـ container اللي بيترمي بيحل الأول، والحارس في السكربت بيقفل الباب، والتشغيل مرتين والـ diff بيحلّوا التاني.`,
+            how: R`الصورة الرسمية لـ MySQL في أول تشغيل بتشغّل [[docker-entrypoint.sh]]: بتعمل الـ data directory، وبتقوّم [[mysqld]] مؤقت بـ [[--skip-networking]] (socket بس) عشان تنفّذ إعداد الباسورد وأي ملفات في [[/docker-entrypoint-initdb.d]]، وبعدين بتقفله وتقوّم الحقيقي. [[mysqladmin ping]] بيرجّع [[0]] لو السيرفر بيرد حتى لو الدخول اترفض (من وثائق [[mysqladmin]])، فهو بيقيس «في سيرفر» مش «جاهز ليك». و [[information_schema.columns]] فيه عمود لكل عمود في كل جدول. و HMAC بيعتمد على السر والبايتات بالظبط، فأي فرق في الترتيب أو الفواصل بيغيّر التوقيع.`,
+            when: R`قبل أي migration أو ملف seed يتشغّل على سيرفر، وفي CI لاختبارات الـ API مع داتابيز، ولما تراجع إن الـ model والجداول متطابقين، وفي أي تكامل فيه توقيعات (دفع، webhooks).`,
+            mistakes: R`تستنى بـ [[ping]] على الـ socket. وتشغّل السكربت على [[DB_NAME]] من env من غير حارس. وتعتبر «اشتغل مرتين» = «ينفع يتعاد» من غير ما تعد الصفوف. وتحط volume لداتابيز اختبار. وتفتح البورت على [[0.0.0.0]]. وتختبر التوقيع بنفس الكود من الناحيتين. وتنسى [[docker rm -f]] فالـ container يفضل شغّال وماسك البورت.`,
+          },
+          sol: R`المعمل في Git Bash مع [[mysql:8.0]] (8.0.46): أول [[ping]] نجح عند حوالي ١٠ ثواني وبعده [[Access denied]]، والـ logs بيّنت [[Temporary server started]] و [[stopped]]. القياس كل ثانية: [[socket-ping=0]] عند ٩ ثواني ثم [[1]]، والـ query على TCP نجحت من ١٣ ثانية. [[run-sql.sh shop]] = [[refusing]] و [[exit=1]]. أول [[schema.sql]]: [[rows: 1]] ثم [[rows: 2]]، والمصلّح [[rows: 1]] مرتين. [[diff]]: [[< status varchar]] و [[exit=1]]، وبعد التصليح [[exit=0]] والصف [[1 sara 120.50 new]]. [[hmac.js]] على node: [[true]] و [[false]] و [[true]]. سلوك [[mysqladmin ping]] مع الدخول المرفوض و [[--skip-networking]] في السيرفر المؤقت من الوثائق. الأسماء والأسرار مخترعة.`,
+          ref: [
+            { t: "Docker Hub: mysql official image (initialization, environment variables)", url: "https://hub.docker.com/_/mysql" },
+            { t: "MySQL 8.0: mysqladmin (ping)", url: "https://dev.mysql.com/doc/refman/8.0/en/mysqladmin.html" },
+            { t: "MySQL 8.0: INSERT ... ON DUPLICATE KEY UPDATE", url: "https://dev.mysql.com/doc/refman/8.0/en/insert-on-duplicate.html" },
+            { t: "MySQL 8.0: INFORMATION_SCHEMA COLUMNS", url: "https://dev.mysql.com/doc/refman/8.0/en/information-schema-columns-table.html" },
+            { t: "Node.js: crypto.createHmac", url: "https://nodejs.org/api/crypto.html#cryptocreatehmacalgorithm-key-options" },
+          ],
+          pre: [{ to: "docker/run --rm كأداة", why: R`لو أول مرة تشغّل برنامج في container مؤقت` }],
+          practice: [
+            { lvl: 'سريع', t: R`أنهي ملف SQL من دول ينفع يتعاد ويوصل لنفس الحالة؟ (١) [[CREATE TABLE t (...)]] (٢) [[CREATE TABLE IF NOT EXISTS t (...); INSERT INTO t (name) VALUES ('a');]] (٣) [[CREATE TABLE IF NOT EXISTS t (...); INSERT IGNORE INTO t (id, name) VALUES (1, 'a');]] (٤) [[DROP TABLE IF EXISTS t; CREATE TABLE t (...); INSERT INTO t ...]]`, done: R`(٣) و (٤) بيوصلوا لنفس الحالة، و (١) بيقع المرة التانية، و (٢) بيزوّد صفوف.`, sol: R`- (١) المرة التانية: [[Table 't' already exists]]. مش بيتعاد.
+- (٢) مفيش error، بس كل مرة صف زيادة. ده اللي حصل في الدرس ([[rows: 1]] ثم [[rows: 2]]).
+- (٣) [[INSERT IGNORE]] مع [[id]] صريح: المرة التانية بيتجاهل الصف المكرر. بيتعاد، بس خلي بالك: [[IGNORE]] بيتجاهل أخطاء تانية كمان (زي قيمة أطول من العمود) وبيحوّلها warnings.
+- (٤) بيتعاد، بس **بيمسح البيانات** كل مرة. كويس لداتابيز اختبار، كارثة لو اتشغّل على حقيقية. وده سبب الحارس [[_test]].
+
+(٢) اتجرّب في الدرس، والصيغة اللي اتجرّبت لـ (٣) كانت [[ON DUPLICATE KEY UPDATE]] (أوضح من [[IGNORE]] لأنها مش بتخبّي أخطاء). الباقي من وثائق MySQL.` },
+            { lvl: 'تطبيق', t: R`اكتب [[wait-mysql.sh <container> <password> [timeout]]]: بيستنى لحد ما [[select 1]] على TCP ينجح **مرتين ورا بعض**، ويطبع الوقت، ويرجع [[1]] لو عدّى الـ timeout. جرّبه على container جديد.`, done: R`بيطبع [[ready after Ns]] برقم قريب من اللي في الدرس، وعلى اسم container غلط بيقف بعد الـ timeout بكود [[1]].`, sol: R`~~~bash wait-mysql.sh
+#!/usr/bin/env bash
+# wait-mysql.sh <container> <password> [timeout]: استنى MySQL الحقيقي (مش المؤقت)
+c=$1; pw=$2; max=$__{3:-90}; ok=0
+for t in $(seq 1 "$max"); do
+  if docker exec "$c" mysql -h127.0.0.1 -uroot -p"$pw" -e "select 1" >/dev/null 2>&1; then
+    ok=$((ok+1)); [ "$ok" -ge 2 ] && { echo "ready after $__{t}s"; exit 0; }
+  else ok=0; fi
+  sleep 1
+done
+echo "not ready after $__{max}s"; exit 1
+~~~
+
+~~~text Git Bash
+$ docker rm -f lab-db >/dev/null; docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=labroot -p 127.0.0.1:3399:3306 mysql:8.0 >/dev/null
+$ bash wait-mysql.sh lab-db labroot; echo "exit=$?"
+ready after 15s
+exit=0
+$ bash wait-mysql.sh no-such-db labroot 3; echo "exit=$?"
+not ready after 3s
+exit=1
+~~~
+
+- «مرتين ورا بعض» = حماية زيادة من أي قيام وقيام تاني.
+- [[ok=0]] في الـ else = لو فشل بعد نجاح، ابدأ العد من الأول.
+- الرقم بيفرق من جهاز لجهاز، بس هيبقى بعد ما السيرفر المؤقت يقفل.` },
+            { lvl: 'تحدي', t: R`طوّر الـ diff بتاع الأعمدة: [[expected.txt]] يبقى فيه كمان [[is_nullable]] (YES/NO)، وغيّر [[customer]] في [[schema.sql]] لـ [[NULL]] بالغلط، وخلي الـ diff يمسكه. وبعدين اعمل كل ده في سكربت واحد [[schema-check.sh]] بيرمي الداتابيز ويعملها ويقارن ويرجع كود الـ diff.`, done: R`الـ diff بيطلّع [[< customer varchar NO]] و [[> customer varchar YES]]، وبعد التصليح [[exit=0]].`, sol: R`~~~bash schema-check.sh
+#!/usr/bin/env bash
+# schema-check.sh: ارمي shop_test، اعملها من schema.sql، وقارن الأعمدة بـ expected.txt
+set -o pipefail
+q() { docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -N -e "$1" 2>/dev/null; }
+q "DROP DATABASE IF EXISTS shop_test"
+bash run-sql.sh shop_test schema.sql >/dev/null || exit 2
+q "select column_name, data_type, is_nullable from information_schema.columns where table_schema='shop_test' and table_name='orders'" | tr '\t' ' ' | sort > actual.txt
+diff <(sort expected.txt) actual.txt
+~~~
+
+~~~text expected.txt
+id int NO
+customer varchar NO
+total decimal NO
+status varchar NO
+created_at datetime YES
+~~~
+
+~~~text bash schema-check.sh; echo "exit=$?" (customer بقى NULL بالغلط، وبعدين اتصلّح)
+2c2
+< customer varchar NO
+---
+> customer varchar YES
+exit=1
+exit=0
+~~~
+
+- [[is_nullable]] = [[YES]] لو العمود يقبل NULL. [[created_at]] بـ [[DEFAULT]] من غير [[NOT NULL]] فهو [[YES]].
+- الترتيب بالـ [[sort]] على الناحيتين، فمش محتاج [[order by]].
+- آخر أمر هو [[diff]]، فكود السكربت = كوده.
+
+اتجرّب في نفس المعمل بعد الدرس.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`guard() { case "$1" in *_test) echo "ok $1";; *) echo "refusing $1"; return 1;; esac; }
+guard shop_test; guard shop; echo "rc=$?"
+printf 'a int\nb varchar\n' > e.txt; printf 'b varchar\na int\n' > r.txt
+diff <(sort e.txt) <(sort r.txt) && echo "same columns"`, expect: [R`ok shop_test`, R`refusing shop`, R`rc=1`, R`same columns`] },
+          ],
         }
       ]
     }

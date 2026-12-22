@@ -1238,6 +1238,468 @@ tr حرف بحرف، ومدخله من [[|]] أو [[<]] بس. أشهر استخ�
           sol: R`[[echo "$PATH" | tr ':' '\n']] بيطبع كل فولدر في سطر، زي [[/usr/local/bin]] و [[/usr/bin]] و [[/bin]]، بنفس الترتيب اللي الشيل بيدوّر بيه على البرامج. و [[echo "ali" | tr 'a-z' 'A-Z']] بيطبع [[ALI]].
 
 [[tr]] بيشتغل على الحروف واحد واحد، مش كلمات: [[tr 'ali' 'ALI']] هيبدّل كل a و l و i في أي مكان. والحروف العربي ملهاش كابيتال، فـ [[علي ali]] هتبقى [[علي ALI]]. والأدق من [[a-z]] إنك تكتب [[tr '[:lower:]' '[:upper:]']].`
+        },
+        {
+          cmd: "sed -i في Git Bash وملفات CRLF",
+          title: "sed -i على ملف ويندوز في Git Bash: شال كل الـ \\r من الملف من غير ما يقول، والتعديل نفسه ما حصلش",
+          learn: R`تعرف إن [[sed]] في Git Bash (GNU sed 4.10 على ويندوز) بيقرا الملفات في «text mode»: بيشيل [[\r]] من آخر كل سطر وهو بيقرا (قبل ما يطابق)، وبيكتب السطر من غيرها. فـ [[sed -i]] على ملف CRLF بيحوّله LF كله، ونمط فيه [[\r$]] مبيلاقيش حاجة. وتعرف تعدّ الـ [[\r]] قبل وبعد ([[tr -cd '\r' | wc -c]])، وتستخدم [[sed -b]] عشان يحافظ عليهم، وتشوف الفرق في [[git diff]].`,
+          out: R`بعد [[sed -b -i]] الملف لسه فيه نفس عدد الـ [[\r]]، و [[git diff --stat]] بيقول [[1 insertion(+), 1 deletion(-)]] (السطر اللي عدّلته بس) بدل الملف كله.`,
+          desc: R`ملف Dart (أو أي ملف) اتعمل على ويندوز بنهايات سطور CRLF. عدّلت سطر واحد بـ [[sed -i]] في Git Bash، وحطيت [[\r$]] في النمط عشان «أحافظ على نهاية السطر». النتيجة: التعديل **ما حصلش**، وكل الـ [[\r]] اللي في الملف **اختفت**، و [[git diff]] بيقول إن كل سطر في الملف اتغيّر.
+السبب: sed في Git Bash بيفتح الملفات text mode، فبيشيل [[\r]] قبل ما يشوف السطر (النمط [[\r$]] مبيلاقيش [[\r]] يطابقه)، وبيكتب السطر من غيرها. على أوبونتو نفس الأمر بالظبط بيحافظ على الـ [[\r]] وبيعمل التعديل.
+الحل: [[sed -b]] (binary): sed يشوف ويكتب البايتات زي ما هي. والعادة: قبل وبعد أي تعديل آلي على ملف ويندوز، اعدّ الـ [[\r]] واتأكد إن السطر اتغيّر فعلًا.`,
+          example: R`tr -cd '\r' < m.dart | wc -c
+sed -i '2s#"v1");#"v2");#' m.dart
+tr -cd '\r' < m.dart | wc -c
+sed -b -i '2s#"v1");#"v2");#' m.dart
+git diff --stat
+head -c3 m.dart | od -An -tx1`,
+          lines: [
+            R`عدّ الـ [[\r]] في الملف: [[tr -cd '\r']] = امسح كل حاجة **ما عدا** [[\r]] ([[-d]] امسح، و [[-c]] العكس)، و [[wc -c]] يعدّ اللي فضل. ملف CRLF فيه [[\r]] واحد لكل سطر.`,
+            R`[[sed -i]] = عدّل الملف مكانه. [[2s#قديم#جديد#]] = في السطر ٢ بس، استبدل. [[#]] بدل [[/]] كفاصل عشان النص فيه [[/]] أو علامات تنصيص كتير.`,
+            R`اعدّ تاني بعد التعديل. في Git Bash الرقم بقى [[0]]: الملف كله اتحوّل LF.`,
+            R`[[-b]] (أو [[--binary]]) = متحوّلش نهايات السطور: sed يقرا ويكتب [[\r\n]] زي ما هي. الخيار ده موجود في GNU sed على ويندوز، وعلى لينكس مبيعملش حاجة.`,
+            R`[[--stat]] = عدد السطور اللي اتغيّرت في كل ملف. لو عدّلت سطر واحد ولقيت الملف كله متغيّر، يبقى نهايات السطور اتلمست.`,
+            R`أول ٣ بايت بالـ hex: لو [[ef bb bf]] يبقى في BOM (علامة UTF-8 اللي بعض برامج ويندوز بتحطها). مفيدة لما تعدّل أول سطر في ملف، لأن الـ BOM بيبقى جزء منه.`,
+          ],
+          try: R`في Git Bash اعمل [[printf 'void main() {\r\n  print("v1");\r\n}\r\n' > m.dart]] واعدّ الـ [[\r]]. جرّب: [[sed -i]] بنمط فيه [[\r$]]، و [[sed -i]] من غير، و [[sed -b -i]]، و [[sed ... > tmp]]، وبعد كل واحدة اعدّ الـ [[\r]] وشوف السطر ٢. وبعدين نفس السكربت في [[docker run --rm ubuntu:24.04]] وقارن.`,
+          teach: R`## العَرَض
+
+ملف فيه ٣ سطور بنهايات ويندوز (CRLF = [[\r\n]]):
+
+~~~bash
+printf 'void main() {\r\n  print("v1");\r\n}\r\n' > m.dart
+echo "before: $(tr -cd '\r' < m.dart | wc -c) CR, $(wc -l < m.dart) lines"
+~~~
+
+~~~text
+before: 3 CR, 3 lines
+~~~
+
+عايز تغيّر [[v1]] لـ [[v2]] في السطر ٢، ومحافظ على نهاية السطر، فكتبت [[\r]] في النمط وفي البديل:
+
+~~~bash
+sed -i '2s#"v1");\r$#"v2");\r#' m.dart
+echo "$(tr -cd '\r' < m.dart | wc -c) CR; line2: $(sed -n 2p m.dart | tr -d '\r')"
+~~~
+
+~~~text Git Bash
+0 CR; line2:   print("v1");
+~~~
+
+حاجتين غلط مع بعض: السطر لسه [[v1]] (التعديل ما حصلش)، والـ [[\r]] كلها راحت من الملف (مش من السطر ٢ بس). ومفيش أي رسالة.
+
+---
+
+## التضييق: نفس الأمر على لينكس
+
+نفس السكربت بالظبط (التجارب الأربعة تحت) في Git Bash وفي [[ubuntu:24.04]]:
+
+| التجربة | Git Bash (GNU sed 4.10) | أوبونتو |
+|---|---|---|
+| [[sed -i]] والنمط فيه [[\r$]] | [[0 CR]]، والسطر [[v1]] | [[3 CR]]، والسطر [[v2]] |
+| [[sed -i]] من غير [[\r]] في النمط | [[0 CR]]، والسطر [[v2]] | [[3 CR]]، والسطر [[v2]] |
+| [[sed -b -i]] | [[3 CR]]، والسطر [[v2]] | [[3 CR]]، والسطر [[v2]] |
+| [[sed ... m.dart > tmp]] (من غير [[-i]]) | [[0 CR]] | [[3 CR]] |
+
+يعني المشكلة مش في الأمر، في **sed بتاع Git Bash**. وكمان مش في [[-i]] بس: حتى الكتابة لـ stdout بتشيل الـ [[\r]].
+
+---
+
+## السبب
+
+GNU sed المبني لويندوز (اللي جاي مع Git for Windows) بيشيل الـ [[\r]] وهو بيقرا الملف (زي «text mode» في برامج ويندوز):
+
+- وهو بيقرا: بيحوّل [[\r\n]] لـ [[\n]]، فالسطر اللي sed بيشوفه مفيهوش [[\r]] أصلًا. عشان كده [[\r$]] في النمط مبيطابقش حاجة، والسطر بيتكتب زي ما هو ([[v1]]).
+- وهو بيكتب: بيكتب السطر زي ما هو في الذاكرة (من غير [[\r]]) وبعده [[\n]]. فكل سطر بيعدّي عليه بيخسر الـ [[\r]] بتاعه، سواء اتعدّل ولا لأ.
+- الكتابة نفسها مش بتشيل حاجة: لو **إنت** حطيت [[\r]] في البديل بيوصل. جرّبت على ملف LF: [[sed 's/$/\r/' f]] و [[sed -i 's/$/\r/' f]] الاتنين طلّعوا [[a \r \n b \r \n]] في [[od -c]]. يعني الضياع في القراية بس.
+
+على لينكس مفيش «text mode»: sed بيشوف [[\r]] كحرف عادي آخر السطر، فالنمط بيطابق والملف بيفضل CRLF.
+
+> نفس الملف لو شغّلته كسكربت بـ [[bash]] في Git Bash بيشتغل عادي ([[printf 'cd /tmp\r\npwd\r\n' > s.sh; bash s.sh]] طبع [[/tmp]])، وعلى لينكس بيقع بـ [[$'\r': command not found]]. يعني Git Bash بيتعامل مع [[\r]] بطرق مختلفة حسب البرنامج: bash بيستحمله، و sed بيشيله. متفترضش.
+
+---
+
+## الأثر في git
+
+ريبو فيه الملف ده متسجّل CRLF ([[core.autocrlf false]])، وعدّلت سطر واحد بـ [[sed -i]]:
+
+~~~text git diff --stat
+ m.dart | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+~~~
+
+~~~text git diff | cat -A (جزء)
+@@ -1,3 +1,3 @@$
+-void main() {^M$
+-  print("v1");^M$
+-}^M$
++void main() {$
++  print("v2");$
++}$
+~~~
+
+- [[cat -A]] بيبيّن الحروف المخفية: [[^M]] = [[\r]]، و [[$]] = آخر السطر.
+- كل سطر اتشال واتحط من غير [[^M]]. في ملف ٦٥٠ سطر ده commit بيغيّر ٦٥٠ سطر عشان سطر واحد، والـ review مستحيل، و [[git blame]] بيبوظ.
+
+---
+
+## الحل: [[sed -b]]
+
+~~~bash
+git checkout -- m.dart
+sed -b -i '2s#"v1");#"v2");#' m.dart
+git diff --stat
+~~~
+
+~~~text
+ m.dart | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+~~~
+
+~~~text git -c core.whitespace=cr-at-eol diff | cat -A (جزء)
+ void main() {^M$
+-  print("v1");^M$
++  print("v2");^M$
+ }^M$
+~~~
+
+السطر اللي اتعدّل بس، والـ [[^M]] في مكانها. ([[core.whitespace=cr-at-eol]] بيخلي git ميعلّمش الـ [[\r]] كمسافة زيادة في العرض. مش شرط، بس بيوضّح.)
+
+مع [[-b]] مش محتاج تكتب [[\r]] في النمط خالص: [[\r]] بيفضل جزء من آخر السطر بعد [[;]]، والنمط بتاعك بيغيّر اللي قبله بس.
+
+### حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[\r]] في النمط من غير [[-b]] | ده اللي فشل: الـ [[\r]] بيتشال قبل المطابقة |
+| تعدّل وبعدين [[unix2dos]] على الملف | موجود في Git Bash ([[/usr/bin/unix2dos]]) وبيرجّع CRLF، بس لو الملف كان مخلوط (حتت LF عن قصد) هيحوّلها كلها، وده خطوة زيادة لازم تفتكرها كل مرة |
+| [[sed 's/$/\r/']] بعد التعديل | بيشتغل في Git Bash (بيضيف [[\r]] لكل سطر)، بس على لينكس هيدّي [[\r\r\n]] لو الملف كان CRLF، يعني نفس السكربت بيبوظ على نظام تاني |
+| تحوّل الريبو كله LF | ممكن يكون الصح على المدى الطويل ([[.gitattributes]])، بس ده قرار للفريق، مش جزء من تعديل سطر |
+
+---
+
+## اتأكد
+
+~~~bash
+tr -cd '\r' < m.dart | wc -c
+sed -n 2p m.dart | tr -d '\r'
+git diff --stat
+~~~
+
+عدد الـ [[\r]] زي ما كان قبل التعديل، والسطر فيه القيمة الجديدة، و [[--stat]] فيه السطور اللي قصدتها بس.
+
+---
+
+## المنع
+
+١. قبل أي تعديل آلي على ملف من ويندوز: [[file m.dart]] أو [[tr -cd '\r' < m.dart | wc -c]]، واكتب الرقم.
+٢. في Git Bash: [[sed -b -i]] على أي ملف ممكن يكون CRLF.
+٣. بعد التعديل: اعدّ تاني، و [[sed -n Np]] على السطر نفسه، و [[git diff --stat]].
+٤. سكربت هيتشغّل على ويندوز ولينكس: [[sed -b]] آمن على الاتنين (على لينكس مالوش تأثير).
+٥. على مستوى الريبو: [[.gitattributes]] يحدد نهايات السطور (درس «.gitattributes»).`,
+          deep: {
+            why: R`تعديل سطر واحد في ملف بقى تعديل للملف كله، ومن غير أي رسالة، وكمان التعديل المطلوب ما حصلش. ده بيبان بس في [[git diff]] أو لما حد يعمل review. وأغلب الشروحات بتقول «sed زي ما هو على كل الأنظمة»، والحقيقة إن نسخة ويندوز ليها سلوك مختلف في نقطة دي بالذات.`,
+            how: R`برامج C على ويندوز ممكن تفتح الملفات بـ [[fopen]] في وضع text، والـ runtime بيحوّل [[\r\n]] لـ [[\n]] في القراية. GNU sed بتاع Git for Windows بيشيل الـ [[\r]] وهو بيقرا، والكتابة في المعمل ما غيّرتش حاجة (الـ [[\r]] اللي بتحطها في البديل بتوصل). و [[-b]]/[[--binary]] بيخليه يقرا من غير تحويل. على لينكس مفيش فرق بين الوضعين، فـ [[-b]] مالوش أثر. و [[tr -cd]] و [[od]] بيقروا بايتات خام، فبيعدّوا اللي في الملف فعلًا.`,
+            when: R`أي تعديل بـ sed في Git Bash على ملف اتعمل على ويندوز (كود Dart أو C# أو ملفات [[.bat]] أو أي ريبو فيه [[core.autocrlf false]])، أو سكربت تعديل بيتشغّل على أكتر من نظام، أو لما [[git diff]] يطلع الملف كله متغيّر بعد تعديل صغير.`,
+            mistakes: R`تكتب [[\r]] في النمط وتفتكر إنك كده محافظ على نهاية السطر. وتتأكد من التعديل بـ [[grep]] على القيمة الجديدة وبس، من غير ما تعدّ الـ [[\r]]. وتفترض إن Git Bash زي لينكس في كل البرامج. وتصلّح بـ [[unix2dos]] على ملف كان مخلوط. وتعمل commit من غير [[git diff --stat]] فيدخل الملف كله متغيّر.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (GNU sed 4.10) وفي [[docker run --rm ubuntu:24.04]] بنفس السكربت: Git Bash: [[sed -i]] بـ [[\r$]] = [[0 CR]] والسطر [[v1]]، ومن غير = [[0 CR]] و [[v2]]، و [[sed -b -i]] = [[3 CR]] و [[v2]]، و [[sed > tmp]] = [[0 CR]]. أوبونتو: الأربعة [[3 CR]] و [[v2]]. في ريبو بـ [[core.autocrlf false]]: [[sed -i]] = [[3 insertions(+), 3 deletions(-)]] و [[cat -A]] بيبيّن [[^M]] اتشالت، و [[sed -b -i]] = [[1 insertion(+), 1 deletion(-)]]. و [[bash s.sh]] بملف CRLF في Git Bash طبع [[/tmp]]. الملف والأسماء مخترعة.`,
+          ref: [
+            { t: "GNU sed manual: Command-Line Options (-b, --binary)", url: "https://www.gnu.org/software/sed/manual/sed.html#Command_002dLine-Options" },
+            { t: "GNU coreutils: tr invocation", url: "https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html" },
+            { t: "Git docs: git-config core.whitespace (cr-at-eol), core.autocrlf", url: "https://git-scm.com/docs/git-config" },
+            { t: "Git docs: gitattributes (eol, text)", url: "https://git-scm.com/docs/gitattributes" },
+          ],
+          pre: ["bash/sed", { to: "files/LF و CRLF", why: R`لو مش عارف يعني إيه CRLF و LF أصلًا` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع قبل ما تشغّل: في Git Bash، ملف CRLF فيه ١٠ سطور. شغّلت [[sed -n 5p f > line.txt]]. كام [[\r]] في [[line.txt]]؟ ولو نفس الأمر على أوبونتو؟ ولو [[sed -b -n 5p]] في Git Bash؟`, done: R`توقعت [[0]] و [[1]] و [[1]]، وجرّبت وطابق.`, sol: R`~~~bash
+printf 'l%s\r\n' 1 2 3 4 5 6 7 8 9 10 > f
+sed -n 5p f | tr -cd '\r' | wc -c
+sed -b -n 5p f | tr -cd '\r' | wc -c
+~~~
+
+- [[printf 'l%s\r\n' 1 2 ...]] = [[printf]] بيكرر القالب لكل وسيط، فبيطلع ١٠ سطور [[l1\r\n]] ... [[l10\r\n]].
+- في Git Bash: الأول [[0]] (text mode شال الـ [[\r]] قبل ما يطبع)، والتاني [[1]].
+- على أوبونتو: الاتنين [[1]].
+
+~~~text Git Bash، وبعدين ubuntu:24.04
+0
+1
+---
+1
+1
+~~~
+
+ده نفس اللي ظهر في جدول الدرس في سطر [[sed ... > tmp]]: الـ [[\r]] بتضيع في **أي** كتابة من sed في Git Bash، مش في [[-i]] بس.` },
+            { lvl: 'تطبيق', t: R`اكتب [[safe-sed.sh <expr> <file>]]: بيعدّ الـ [[\r]] والسطور قبل، ويشغّل [[sed -b -i]]، ويعدّ بعد، ويطبع الاتنين، ويرجع [[1]] لو العدد اتغيّر أو لو الملف ما اتغيّرش خالص (التعديل ما لقاش حاجة).`, done: R`على [[m.dart]] بتعديل صح: [[CR 3 -> 3, changed]] بكود [[0]]. بنمط غلط: [[no change]] بكود [[1]].`, sol: R`~~~bash safe-sed.sh
+#!/usr/bin/env bash
+# safe-sed.sh <expr> <file>: sed -b -i واتأكد إن الـ \r ما اتلمستش وإن في تغيير حصل
+expr=$1; f=$2
+cr0=$(tr -cd '\r' < "$f" | wc -c); sum0=$(md5sum < "$f")
+sed -b -i "$expr" "$f" || exit 2
+cr1=$(tr -cd '\r' < "$f" | wc -c); sum1=$(md5sum < "$f")
+if [ "$sum0" = "$sum1" ]; then echo "no change (pattern did not match?)"; exit 1; fi
+echo "CR $cr0 -> $cr1, changed"
+[ "$cr0" = "$cr1" ] || { echo "line endings changed!"; exit 1; }
+~~~
+
+~~~text Git Bash
+$ printf 'void main() {\r\n  print("v1");\r\n}\r\n' > m.dart
+$ bash safe-sed.sh '2s#"v1");#"v2");#' m.dart; echo "exit=$?"
+CR 3 -> 3, changed
+exit=0
+$ bash safe-sed.sh '2s#"v9");#"v2");#' m.dart; echo "exit=$?"
+no change (pattern did not match?)
+exit=1
+~~~
+
+- [[md5sum < "$f"]] قبل وبعد: لو زي بعض يبقى sed ما غيّرش حاجة. ده بيمسك بالظبط الغلطة الأولى في الدرس (النمط ما طابقش ومفيش رسالة).
+- [[wc -c]] على ماك بيحط مسافات قبل الرقم، فالمقارنة كنص ممكن تفرق. على Git Bash ولينكس الرقم من غير مسافات.` },
+            { lvl: 'تحدي', t: R`ملف [[.bat]] متسجّل في git بـ CRLF. حد عدّله بـ [[sed -i]] في Git Bash وعمل commit، فـ [[git show --stat HEAD]] بيقول إن كل الملف اتغيّر. رجّع نهايات السطور من غير ما تخسر التعديل نفسه، واتأكد إن [[git diff HEAD~1 --stat]] بقى سطر واحد.`, done: R`[[git diff HEAD~1 --stat]] بيقول [[1 insertion(+), 1 deletion(-)]]، و [[tr -cd '\r']] رجع للعدد الأصلي.`, sol: R`الفكرة: الـ commit الغلط فيه المحتوى الصح بس نهايات LF. رجّع الـ [[\r]] لكل سطر، و commit جديد.
+
+~~~bash
+git init -q lab && cd lab && git config core.autocrlf false
+printf '@echo off\r\necho v1\r\npause\r\n' > run.bat && git add run.bat && git commit -qm init
+sed -i 's/v1/v2/' run.bat && git commit -qam "bump"
+git show --stat HEAD | tail -1
+sed -b -i 's/$/\r/' run.bat
+tr -cd '\r' < run.bat | wc -c
+git diff HEAD~1 --stat
+git commit -qam "restore CRLF"
+~~~
+
+~~~text Git Bash
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+3
+ run.bat | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+~~~
+
+- [[sed -b -i 's/$/\r/']] = حط [[\r]] قبل آخر كل سطر. [[-b]] هنا مش ضروري لأن الملف بعد الـ commit الغلط LF أصلًا (جرّبت [[sed -i 's/$/\r/']] من غير [[-b]] على ملف LF في Git Bash وطلّع [[\r\n]] برضه)، بس خليه عادة مع sed على ويندوز. واعدّ الـ [[\r]] قبل أي تعديل زي ده: لو الملف كان فيه سطور CRLF أصلًا، النتيجة بتفرق حسب [[-b]].
+- الملف كان LF بالكامل بعد الـ commit الغلط، فإضافة [[\r]] لكل سطر آمنة. لو كان مخلوط (شوية CRLF وشوية LF) كنت هتعمل [[\r\r\n]]: اعدّ قبلها.
+- [[git diff HEAD~1 --stat]] بيقارن الملف دلوقتي بالـ commit اللي قبل الغلط: سطر واحد اتغيّر = التعديل الأصلي بس.
+
+لو الـ commit الغلط لسه ما اترفعش: [[git commit --amend]] بدل commit جديد.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`printf 'a\r\nb\r\n' > f
+sed -b -i 's/a/A/' f
+echo "CR=$(tr -cd '\r' < f | wc -c)"
+head -1 f | tr -d '\r'`, expect: [R`CR=2`, R`A`] },
+          ],
+        },
+        {
+          cmd: "sort بيرتّب غير على جهاز تاني: LC_ALL=C",
+          title: "فحص CI بينجح على لينكس وويندوز ويقع على الماك: sort و ls بيرتّبوا حسب الـ locale، و LC_ALL=C بيثبّت الترتيب في كل مكان",
+          learn: R`تعرف إن [[sort]] و [[ls]] و [[comm]] بيرتّبوا حسب [[LC_COLLATE]] (لغة الجهاز)، فنفس الأسامي بتطلع بترتيب مختلف على جهاز تاني: في [[C]] الكابيتال الأول ([[A README.md VERSION a app.js]])، وفي [[en_US.UTF-8]] ترتيب قاموس ([[a A app.js README.md VERSION]]). تثبّت الترتيب بـ [[LC_ALL=C]] قدام أي [[sort]] ناتجه هيتقارن أو يتحفظ، وتعرف إن [[Sort-Object]] في PowerShell ليه ترتيب تالت.`,
+          out: R`[[printf 'b\nA\na\n' | LC_ALL=en_US.UTF-8 sort]] = [[a A b]]، و [[LC_ALL=C sort]] = [[A a b]]. و [[diff]] بين لستتين اترتّبوا بـ locale مختلف = [[exit=1]]، وبـ [[LC_ALL=C]] في الناحيتين = [[exit=0]].`,
+          desc: R`فحص في CI بيقارن لستة ملفات بلستة محفوظة. نجح على لينكس وويندوز، ووقع على الماك: نفس الأسامي بالظبط، بس [[VERSION]] جه بعد [[src]].
+1. **العَرَض:** [[diff]] بيقول سطور اتشالت واتضافت، والأسامي هي هي.
+2. **التضييق:** [[sort | uniq]] على الاتنين بيطلّع نفس الأسامي، يبقى الفرق ترتيب مش محتوى. [[locale]] على كل جهاز بيطلّع لغة مختلفة.
+3. **السبب:** [[sort]] بيرتّب حسب [[LC_COLLATE]]. لغة [[C]] = ترتيب البايتات (الكابيتال قبل السمول). [[en_US.UTF-8]] = ترتيب قاموس (الحرف الأول، وبعدين الكابيتال).
+4. **الحل:** [[LC_ALL=C sort]] في السكربت، في الناحيتين (اللي عمل الملف المحفوظ، واللي بيقارن).
+5. **التأكيد:** نفس الأمر بالطريقتين على نفس المدخل.
+6. **المنع:** أي [[sort]] أو [[ls]] أو [[comm]] أو [[join]] في سكربت ناتجه هيتقارن: [[LC_ALL=C]] قدامه.`,
+          example: R`printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
+sort names.txt | tr '\n' ' '; echo
+LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
+LC_ALL=C sort names.txt | tr '\n' ' '; echo`,
+          lines: [
+            R`بيكتب ٧ أسامي في ملف، فيهم كابيتال وسمول.`,
+            R`بيرتّب بلغة الجهاز الحالية، و [[tr '\n' ' ']] بيحط الناتج في سطر واحد عشان المقارنة تبقى بالعين، و [[echo]] بيقفل السطر.`,
+            R`نفس الترتيب بلغة [[en_US.UTF-8]] (زي ماك أو أوبونتو Desktop): ترتيب قاموس.`,
+            R`نفس الترتيب بلغة [[C]]: ترتيب البايتات، وده نفس الناتج على أي جهاز.`,
+          ],
+          try: R`شغّل [[locale]] (أو [[echo "$LANG"]]) في Git Bash وفي [[docker run --rm ubuntu:24.04]] وعلى أي ماك أو لينكس Desktop عندك. وبعدين رتّب [[b A a]] بـ [[sort]] على كل واحد. مين طلّع [[A a b]] ومين [[a A b]]؟`,
+          teach: R`## ١. نفس الأسامي، ترتيبين
+
+~~~bash
+printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' > names.txt
+sort names.txt | tr '\n' ' '; echo
+LC_ALL=en_US.UTF-8 sort names.txt | tr '\n' ' '; echo
+LC_ALL=C sort names.txt | tr '\n' ' '; echo
+~~~
+
+~~~text Git Bash (GNU sort 9.0، و LANG فاضي)
+A README.md VERSION a app.js b src
+a A app.js b README.md src VERSION
+A README.md VERSION a app.js b src
+~~~
+
+- السطر الأول (من غير ما تحدد لغة) زي [[C]]، لأن [[LANG]] في Git Bash عندي فاضي.
+- السطر التاني: [[VERSION]] بقى **آخر حاجة**، بعد [[src]]. ده بالظبط اللي حصل على الماك.
+
+وفي [[docker run --rm ubuntu:24.04]]: [[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]]، و [[sort]] و [[LC_ALL=C.UTF-8 sort]] طلّعوا [[A README.md VERSION a app.js b src]].
+
+## ٢. ليه؟
+
+**[[LC_COLLATE]]** هو جزء الـ locale اللي بيقول «مين قبل مين».
+
+| اللغة | القاعدة | [[b A a]] بيبقى |
+|---|---|---|
+| [[C]] / [[POSIX]] | رقم البايت: [[A]]=65 قبل [[a]]=97 | [[A a b]] |
+| [[C.UTF-8]] | رقم الحرف في Unicode، فنفس [[C]] للإنجليزي | [[A a b]] |
+| [[en_US.UTF-8]] | قاموس: الحرف الأول، والكابيتال يفرق في الآخر بس | [[a A b]] |
+
+والأولوية: [[LC_ALL]] فوق [[LC_COLLATE]] فوق [[LANG]]. عشان كده [[LC_ALL=C]] هو اللي بيكسب دايمًا.
+
+**ليه الماك؟** الترمينال على الماك عادة [[LANG=en_US.UTF-8]] (من إعدادات اللغة)، وأوبونتو في Docker وفي كتير من الـ CI من غير لغة أو [[C.UTF-8]]. ده من الوثائق والحالة الأصلية، والمعمل هنا بيقلّده بـ [[LC_ALL=en_US.UTF-8]].
+
+## ٣. الفحص اللي وقع
+
+~~~bash
+printf 'src\nVERSION\nREADME.md\napp.js\n' > files.txt
+LC_ALL=en_US.UTF-8 sort files.txt > expected.txt   # اتعمل على الماك
+ls_out=$(printf 'src\nVERSION\nREADME.md\napp.js\n' | LC_ALL=C sort)
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+~~~
+
+~~~text
+1d0
+< app.js
+3d1
+< src
+4a3,4
+> app.js
+> src
+diff exit=1
+~~~
+
+[[diff]] بيقول [[app.js]] و [[src]] «اتشالوا واتضافوا»، مع إن الأسامي هي هي.
+
+والأسوأ [[comm]]: هو **محتاج** المدخل مترتّب بنفس اللغة اللي بيشتغل بيها:
+
+~~~text LC_ALL=C comm -3 a.txt b.txt (a بـ en_US و b بـ C)
+	README.md
+	VERSION
+comm: file 1 is not in sorted order
+README.md
+VERSION
+comm: input is not in sorted order
+exit=1
+~~~
+
+## ٤. الحل
+
+~~~bash
+LC_ALL=C sort files.txt > expected.txt
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+~~~
+
+~~~text
+diff exit=0
+~~~
+
+[[LC_ALL=C]] قدام **الأمر نفسه** بيغيّر اللغة للأمر ده بس. وفي سكربت طويل ممكن [[export LC_ALL=C]] في أوله.
+
+## ٥. PowerShell: ترتيب تالت
+
+~~~powershell
+$n = 'src','VERSION','b','A','a','README.md','app.js'
+($n | Sort-Object) -join ' '
+($n | Sort-Object -CaseSensitive) -join ' '
+$a = [string[]]$n; [Array]::Sort($a, [StringComparer]::Ordinal); $a -join ' '
+~~~
+
+~~~text pwsh 7.7، Get-Culture = en-US
+A a app.js b README.md src VERSION
+a A app.js b README.md src VERSION
+A README.md VERSION a app.js b src
+~~~
+
+- [[Sort-Object]] من غير حاجة: مبيفرقش بين الكابيتال والسمول خالص، فـ [[A]] و [[a]] فضلوا بترتيب الدخول.
+- [[-CaseSensitive]]: زي [[en_US.UTF-8]].
+- [[[StringComparer]::Ordinal]]: رقم الحرف، زي [[LC_ALL=C]]. ده اللي تستخدمه لو ناتج PowerShell هيتقارن بناتج bash.
+
+## ٦. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تعدّل الملف المحفوظ على الماك بإيدك | هيقع على لينكس بدل الماك. |
+| [[sort -f]] (تجاهل الكابيتال) في الناحيتين | أحسن، بس الترتيب جوه نفس الحرف لسه بيعتمد على الـ locale. |
+| تقارن من غير ترتيب ([[sort | uniq]] مرة واحدة في الآخر) | بيخبّي مشكلة الترتيب ومش بيحلّها لو الترتيب نفسه جزء من الناتج. |
+| [[LANG=C]] | أي [[LC_ALL]] أو [[LC_COLLATE]] متظبط في البيئة هيغلبه. [[LC_ALL]] هو الأعلى. |
+
+## ٧. المنع
+
+- [[LC_ALL=C]] قدام [[sort]] و [[ls]] و [[comm]] و [[join]] و [[uniq]] في كل سكربت أو CI ناتجه هيتحفظ أو يتقارن.
+- وأنت بتكتب الفحص، شغّله مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]: لو الاتنين نجحوا، مش معتمد على لغة الجهاز.`,
+          deep: {
+            why: R`الترتيب «الطبيعي» للبني آدم بيختلف من لغة للغة، فـ [[sort]] بيحترم لغة الجهاز. ده كويس لعرض قايمة لحد، ووحش لأي حاجة هتتقارن آليًا بين جهازين.`,
+            how: R`[[LC_ALL=C]] قدام الأمر بيخلّي الترتيب برقم البايت، وده واحد على كل الأنظمة. وفي سكربت كامل [[export LC_ALL=C]] في أوله. وفي PowerShell [[[StringComparer]::Ordinal]]. وتتأكد إنك مش معتمد على اللغة بإنك تشغّل الفحص بلغتين مختلفتين وتشوف الاتنين بينجحوا. والمهم إن الإعداد يكون في **الناحيتين**: الأمر اللي عمل الملف المحفوظ (أو الـ snapshot)، والأمر اللي بيطلّع الناتج الجديد وقت الفحص. ولو حد عايز يشوف القايمة مرتّبة بلغته، اعرضها له من غير [[LC_ALL=C]]، بس متخزّنهاش كده.`,
+            when: R`أي لستة محفوظة في ريبو (لستة ملفات، أو أسامي، أو ناتج متوقع)، وأي [[comm]] أو [[join]]، وأي مقارنة بين ناتج جهازين أو نظامين.`,
+            mistakes: R`- تصلّح الملف المحفوظ على جهاز واحد، فيقع على التاني.
+- تحط [[LC_ALL=C]] في ناحية واحدة بس (المقارنة) وتنسى الأمر اللي عمل الملف المحفوظ.
+- تكتب [[LANG=C]] وفي البيئة [[LC_ALL]] متظبط، فمفيش حاجة تتغير.
+- تقارن ناتج [[Sort-Object]] بناتج [[sort]] وتفتكر إن واحد منهم غلط.`,
+          },
+          sol: R`اتجرّب في Git Bash (GNU sort 9.0) بـ [[LC_ALL=C]] و [[LC_ALL=en_US.UTF-8]]، وفي [[ubuntu:24.04]] على Docker ([[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]]، وبعد [[locale-gen en_US.UTF-8]] طلّع [[a A app.js b README.md src VERSION]] زي Git Bash، و [[LANG=en_US.UTF-8 LC_ALL=C]] و [[LC_COLLATE=C]] لوحده طلّعوا ترتيب [[C]])، وفي pwsh 7.7. ترتيب الماك واللغة اللي بيشتغل بيها الترمينال هناك من الوثائق ومن الحالة الأصلية، مش من جهاز ماك عندي. فحص الـ ci بيشتغل على ماك فعلًا بـ [[LC_ALL=C]].`,
+          ref: [
+            { t: "GNU coreutils: sort invocation", url: "https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html" },
+            { t: "POSIX: Locale (LC_COLLATE)", url: "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap07.html" },
+            { t: "PowerShell: Sort-Object", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/sort-object" },
+          ],
+          pre: ["bash/sort و uniq"],
+          practice: [
+            { lvl: 'سريع', t: R`رتّب [[b A a]] مرة بـ [[LC_ALL=en_US.UTF-8]] ومرة بـ [[LC_ALL=C]]. وقول ليه [[A]] جه الأول في التانية.`, done: R`[[a A b]] ثم [[A a b]].`, sol: R`~~~bash
+printf 'b\nA\na\n' | LC_ALL=en_US.UTF-8 sort | tr '\n' ' '; echo
+printf 'b\nA\na\n' | LC_ALL=C sort | tr '\n' ' '; echo
+~~~
+
+~~~text Git Bash
+a A b
+A a b
+~~~
+
+- في [[en_US.UTF-8]]: [[a]] و [[A]] نفس الحرف في الترتيب الأول، والسمول قبل الكابيتال في الآخر، فـ [[a A]] وبعدهم [[b]].
+- في [[C]]: [[A]] بايت رقم 65، و [[a]] 97، و [[b]] 98. الرقم الأصغر الأول.` },
+            { lvl: 'تطبيق', t: R`اعمل [[expected.txt]] بـ [[LC_ALL=en_US.UTF-8 sort]] (كأنه اتعمل على ماك)، وقارنه بناتج [[LC_ALL=C sort]] لنفس الأسامي ([[src VERSION README.md app.js]]). شوف الـ diff، وبعدين صلّح ناحية الملف المحفوظ لحد ما [[diff]] يرجّع [[0]].`, done: R`الأول [[diff exit=1]] وفيه [[app.js]] و [[src]]، والتاني [[diff exit=0]].`, sol: R`~~~bash
+printf 'src\nVERSION\nREADME.md\napp.js\n' > files.txt
+LC_ALL=en_US.UTF-8 sort files.txt > expected.txt
+ls_out=$(printf 'src\nVERSION\nREADME.md\napp.js\n' | LC_ALL=C sort)
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+LC_ALL=C sort files.txt > expected.txt
+diff expected.txt <(echo "$ls_out"); echo "diff exit=$?"
+~~~
+
+~~~text Git Bash
+1d0
+< app.js
+3d1
+< src
+4a3,4
+> app.js
+> src
+diff exit=1
+diff exit=0
+~~~
+
+- [[1d0]]: سطر ١ في الملف الأول ([[app.js]]) «اتشال». و [[4a3,4]]: اتضاف [[app.js]] و [[src]] بعد سطر ٤. نفس الأسامي في أماكن تانية.
+- [[<( )]]: بيدّي ناتج أمر لـ [[diff]] كأنه ملف.
+- الحل في **الناحيتين**: الملف المحفوظ اتعمل تاني بـ [[LC_ALL=C]]، والمقارنة أصلًا بـ [[LC_ALL=C]].` },
+            { lvl: 'تحدي', t: R`في pwsh: عندك نفس الـ ٧ أسامي ([[src VERSION b A a README.md app.js]]). طلّع ترتيب [[Sort-Object]] و [[Sort-Object -CaseSensitive]]، وبعدين طلّع ترتيب **مطابق** لـ [[LC_ALL=C sort]] في bash.`, done: R`التالت طلع [[A README.md VERSION a app.js b src]]، زي bash بالظبط.`, sol: R`~~~powershell
+$n = 'src','VERSION','b','A','a','README.md','app.js'
+"Sort-Object:    " + (($n | Sort-Object) -join ' ')
+"-CaseSensitive: " + (($n | Sort-Object -CaseSensitive) -join ' ')
+$a = [string[]]$n; [Array]::Sort($a, [StringComparer]::Ordinal); "Ordinal:        " + ($a -join ' ')
+~~~
+
+~~~text pwsh 7.7 (en-US)
+Sort-Object:    A a app.js b README.md src VERSION
+-CaseSensitive: a A app.js b README.md src VERSION
+Ordinal:        A README.md VERSION a app.js b src
+~~~
+
+- [[Sort-Object]] مبيفرقش بين الكابيتال والسمول، فـ [[A]] و [[a]] «متساويين» وفضلوا بترتيب الدخول ([[A]] كان قبل [[a]] في اللستة).
+- [[-CaseSensitive]] بيفرق، بس بقواعد لغة [[en-US]]، فطلع زي [[en_US.UTF-8]] في bash.
+- [[[Array]::Sort]] مع [[[StringComparer]::Ordinal]]: مقارنة برقم الحرف، زي [[LC_ALL=C]]. التحويل لـ string array لازم عشان [[Sort]] بيرتّب الـ array نفسه في مكانه.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'src\nVERSION\nb\nA\na\nREADME.md\napp.js\n' | LC_ALL=C sort | tr '\n' ' '; echo
+printf 'src\nVERSION\nREADME.md\napp.js\n' > f.txt
+LC_ALL=C sort f.txt > a.txt; LC_ALL=C sort f.txt > b.txt
+LC_ALL=C comm -3 a.txt b.txt; echo "comm exit=$?"`, expect: [R`A README.md VERSION a app.js b src`, R`comm exit=0`] },
+          ],
         }
       ]
     }

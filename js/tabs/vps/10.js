@@ -1153,6 +1153,987 @@ PHP Warning:  session_start(): open(/home/deploy/tmp/sessions/sess_8d5n1jctkuan7
 للتأكد من غير DevTools: صفحة فيها [[<?php echo ini_get('session.cookie_httponly'), ini_get('session.save_path');]] بتطبع [[1]] والمسار بتاعك. و [[ls ~/tmp/sessions]] بعد ما تفتح الموقع بيوري ملفات [[sess_...]].
 
 جربتها على Apache و PHP-FPM (أوبونتو 24.04 جوه Docker) مش على استضافة حقيقية: الكوكي طلع [[secure; HttpOnly; SameSite=Lax]]، ومع [[php -S]] أو mod_php الملف اتجاهل. الأغلاط الشائعة: مفيش أي تغيير بعد ساعة: الاستضافة شغالة بـ mod_php مش FPM/CGI، و [[.user.ini]] مابيتقريش أصلًا؛ جرّب [[php_value]] في .htaccess. و [[session_start(): open(...) failed: No such file]]: الفولدر مش موجود أو المسار فيه اسم يوزر غلط، والجلسات كلها بتقع.`
+        },
+        {
+          cmd: "موقع ثابت كبير: tar على ssh",
+          title: "الموقع عدّى حد GitHub Pages: الكود في git، والملفات الكبيرة برّه، والرفع بـ tar على ssh من غير rsync",
+          learn: R`تقيس قبل ما تقرر (حجم، وعدد ملفات، وهل الضغط هيفرق)، وتعمل مفتاح SSH للنشر بس، وترفع الكود في فولدر جانبي وتبدّله فرفع اتقطع ميبوّظش الموقع، وترفع الملفات الجديدة بس بـ [[comm -13]]، وتظبط الكاش في [[.htaccess]]، وتخلي GitHub Actions ينشر بعد ما الفحص ينجح.`,
+          out: R`[[deploy-code.sh]] بيطبع [[deployed: <h1>Words v3]]، ورفع مقطوع بيقف بـ [[exit=2]] والموقع لسه على النسخة اللي قبله، و [[audio-sync.sh]] تاني مرة بيقول [[nothing to upload]]، و [[curl -sI]] بيرجّع [[no-cache]] لـ [[sw.js]] و [[immutable]] للملف اللي اسمه فيه بصمة.`,
+          desc: R`موقع ثابت (HTML و JS) شغّال على GitHub Pages، وكل شوية بيزيد فيه ملفات صوت. لحد ما الحجم قرّب من حد Pages (الموقع المنشور مايعدّيش ١ جيجا)، والريبو نفسه بقى تقيل لأن كل ملف صوت اتعمله commit بيفضل في التاريخ للأبد. القرار: الموقع يروح استضافة مشتركة (Apache و SSH من غير root)، و git يفضل للكود والفحوصات بس.
+الطريقة بالترتيب:
+1. قيس: [[du -sm]] و [[find | wc -l]] و [[ffprobe]] (الصوت أصلًا mono و 48 kbps؟ يبقى الضغط هيوفّر قليل).
+2. مفتاح SSH للنشر بس: العام في لوحة الاستضافة، والسري في GitHub Secrets بس.
+3. Git Bash مفيهوش [[rsync]]، فالرفع بـ [[tar czf - ... | ssh ... "tar xzf -"]].
+4. الكود يتفك في فولدر جانبي برّه [[public_html]]، وبعدين يتبدّل، فلو الرفع اتقطع الموقع ميتلمسش.
+5. الصوت: لستة السيرفر ولستتك، و [[comm -13]] يطلّع الجديد بس، و [[tar -T -]] يرفعه.
+6. [[.htaccess]]: تحويل لـ HTTPS، و [[no-cache]] لـ [[index.html]] و [[sw.js]]، وكاش سنة للملفات اللي اسمها فيه بصمة.`,
+          example: R`du -sm audio/words audio/slow && find audio -type f | wc -l
+ffprobe -v error -show_entries format=bit_rate,duration:stream=sample_rate,channels -of csv=p=0 audio/words/w0001.mp3
+which rsync
+ssh-keygen -t ed25519 -N "" -C "site-deploy" -f ./deploy -q && cat deploy.pub
+ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes u123@203.0.113.20 'hostname'
+tar czf - .htaccess index.html sw.js css js | ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes u123@203.0.113.20 'set -e; cd domains/shop.example; rm -rf .upload && mkdir .upload; tar xzf - -C .upload; echo unpacked'
+ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes u123@203.0.113.20 'cd domains/shop.example/public_html && find audio -type f | LC_ALL=C sort' > have.txt
+find audio -type f | LC_ALL=C sort > want.txt
+LC_ALL=C comm -13 have.txt want.txt > new.txt && wc -l < new.txt
+tar czf - -T new.txt | ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes u123@203.0.113.20 'cd domains/shop.example/public_html && tar xzf -'
+curl -s -o /dev/null -D - https://shop.example/sw.js | grep -i "^cache-control"`,
+          lines: [
+            R`القياس الأول: [[du -sm]] حجم كل فولدر بالميجا (مقرّب لفوق)، و [[find audio -type f | wc -l]] عدد الملفات. العدد مهم زي الحجم: آلاف الملفات الصغيرة بتبطّأ أي رفع ملف ملف.`,
+            R`[[ffprobe]] بيقرا ملف صوت ويطبع اللي طلبته بس: [[-v error]] من غير كلام زيادة، و [[-show_entries]] الحقول دي، و [[-of csv=p=0]] قيم بفواصل من غير أسامي. الناتج سطرين: [[44100,1]] (sample rate وعدد القنوات) و [[1.500000,50522]] (المدة والـ bit rate).`,
+            R`هل [[rsync]] موجود؟ في Git Bash بيقول [[which: no rsync in (...)]]، فالأداة المتاحة [[tar]] و [[ssh]].`,
+            R`مفتاح للنشر بس: [[-t ed25519]] النوع، و [[-N ""]] من غير passphrase (عشان GitHub Actions يستخدمه من غير ما حد يكتب)، و [[-C]] تعليق يقولك ده بتاع إيه، و [[-f ./deploy]] الملفين [[deploy]] (السري) و [[deploy.pub]] (العام)، و [[-q]] من غير الرسمة. العام بس هو اللي يتلزق في لوحة الاستضافة.`,
+            R`تجربة الدخول بالمفتاح ده بالذات: [[-p 2222]] بورت SSH عند الاستضافة، و [[-i ./deploy]] المفتاح، و [[IdentitiesOnly=yes]] متجرّبش مفاتيح تانية من [[~/.ssh]]، و [[BatchMode=yes]] لو المفتاح مرفوض افشل على طول بدل ما تسأل عن باسورد.`,
+            R`رفع الكود: [[tar czf -]] بيعمل أرشيف مضغوط على الـ stdout، والـ pipe بيبعته جوه ssh، وعلى السيرفر [[tar xzf - -C .upload]] بيفكه في فولدر جانبي برّه [[public_html]]. [[set -e]] = أي أمر يفشل يوقف الباقي. (السكربت الكامل اللي بيبدّل الفولدرات في الشرح.)`,
+            R`لستة ملفات الصوت اللي على السيرفر، مترتبة بـ [[LC_ALL=C sort]] (ترتيب البايتات، نفسه على أي جهاز)، ومتحفوظة في [[have.txt]] عندك.`,
+            R`نفس اللستة من جهازك، بنفس الترتيب بالظبط، في [[want.txt]].`,
+            R`[[comm]] بيقارن لستتين مترتبين ويطلّع ٣ عواميد: اللي في الأول بس، واللي في التاني بس، واللي في الاتنين. [[-13]] = اخفي العمود ١ و ٣، فيفضل «عندي ومش على السيرفر». و [[wc -l]] عددهم.`,
+            R`[[tar -T new.txt]] بياخد أسامي الملفات من الملف ده (سطر لكل ملف، والمسافة جوه الاسم عادي)، فبيترفع الجديد بس في stream واحد.`,
+            R`على الموقع الحقيقي: [[-D -]] بيطبع الـ headers، و [[grep]] يطلّع [[Cache-Control]] بس. لـ [[sw.js]] لازم [[no-cache]].`,
+          ],
+          try: R`ابني المعمل اللي في الشرح: container [[alpine:3.20]] فيه [[openssh]] (اليوزر [[u123]] والبورت منشور على [[127.0.0.1:2222]])، ومفتاح نشر في فولدر المعمل مش في [[~/.ssh]] (ومعاه [[-o UserKnownHostsFile=./known]])، وموقع صغير فيه ١٨٠ ملف صوت بـ [[ffmpeg -f lavfi -i sine=...]] وواحد اسمه فيه مسافة. ارفع الكود بالسكربت، واقطع رفع في النص بـ [[head -c 200]] وتأكد إن الموقع متلمسش، وزوّد ملفين صوت وشوف [[comm -13]] بيطلّعهم هما بس.`,
+          teach: R`## العَرَض
+
+موقع ثابت على GitHub Pages: [[index.html]] و [[css]] و [[js]] و [[sw.js]] (service worker)، وفولدر [[audio]] بيكبر كل أسبوع. حاجتين حصلوا مع بعض:
+
+- الموقع المنشور قرّب من حد Pages: **الموقع المنشور مايعدّيش ١ جيجا**، والريبو المستحسن يفضل تحت ١ جيجا (من وثائق GitHub Pages).
+- [[git clone]] بقى بياخد وقت، لأن أي ملف صوت اتعمله commit مرة بيفضل في التاريخ حتى لو اتمسح بعدين.
+
+قبل ما تختار حل، **قيس**.
+
+---
+
+## المعمل
+
+كل اللي تحت اتشغّل على ويندوز من Git Bash، والسيرفر container [[alpine:3.20]] فيه [[openssh]] ويوزر [[u123]] من غير root (زي الاستضافة المشتركة)، والبورت [[65002]] جوه منشور على [[127.0.0.1:2222]]. في الأمثلة هتلاقي [[u123@203.0.113.20]] مكان [[u123@127.0.0.1]]. والموقع مخترع: [[shop.example]].
+
+~~~bash
+ssh-keygen -t ed25519 -N "" -C "site-deploy" -f ./deploy -q
+docker run -d --name lab-host -p 127.0.0.1:2222:65002 lab-host
+MSYS_NO_PATHCONV=1 docker exec -i lab-host sh -c 'cat >> /home/u123/.ssh/authorized_keys && chown u123 /home/u123/.ssh/authorized_keys && chmod 600 /home/u123/.ssh/authorized_keys' < deploy.pub
+~~~
+
+السطر التالت بيعمل اللي لوحة الاستضافة بتعمله لما تلزق المفتاح العام: بيزوّده في [[~/.ssh/authorized_keys]]. ([[MSYS_NO_PATHCONV=1]] عشان Git Bash ميحوّلش [[/home/...]] لمسار ويندوز، درس «Git Bash و سويتشات ويندوز» في تاب bash.)
+
+---
+
+## ١. القياس
+
+~~~bash
+find audio -type f | wc -l
+du -sm audio/words audio/slow
+ffprobe -v error -show_entries format=bit_rate,duration:stream=sample_rate,channels -of csv=p=0 audio/words/w0001.mp3
+~~~
+
+~~~text الناتج
+181
+2	audio/words
+1	audio/slow
+44100,1
+1.500000,50522
+~~~
+
+- [[du -sm]]: [[-s]] رقم واحد للفولدر كله، و [[-m]] بالميجا **مقرّب لفوق** (فولدر فيه ٣٠٠ كيلو بيطلع [[1]]). على آلاف الملفات [[du]] بياخد وقت لأنه بيعدّي عليهم واحد واحد.
+- [[ffprobe]]: السطر الأول من [[stream]] (القناة: [[44100]] هرتز و [[1]] قناة يعني mono)، والتاني من [[format]] (الملف كله: [[1.5]] ثانية و [[50522]] bit/s يعني حوالي 48 kbps).
+
+**هل الضغط يحل المشكلة؟** جرّب على ملف واحد قبل ما تفكر:
+
+~~~bash
+ffmpeg -v error -y -i audio/words/w0001.mp3 -ac 1 -b:a 32k /tmp/w32.mp3
+wc -c audio/words/w0001.mp3 /tmp/w32.mp3
+awk -v a=9473 -v b=6391 'BEGIN{printf "saved %d%%\n", 100-100*b/a}'
+~~~
+
+~~~text الناتج
+ 9473 audio/words/w0001.mp3
+ 6391 /tmp/w32.mp3
+saved 32%
+~~~
+
+الصوت أصلًا mono وبـ bit rate قليل، فالضغط وفّر الثلث بس، وبجودة أقل. يعني الموقع هيوصل للحد تاني بعد شوية. **الحل مش الضغط، الحل المكان.** (ملاحظة: [[bc]] مش موجود في Git Bash، فالحساب بـ [[awk]].)
+
+---
+
+## ٢. القرار
+
+| الحاجة | تروح فين | ليه |
+|---|---|---|
+| الكود والفحوصات ([[html]] و [[js]] و [[css]] و [[tools]]) | git و GitHub | التاريخ والـ PR والفحص في Actions |
+| ملفات الصوت | برّه git خالص، على الاستضافة بس | ملف كبير في التاريخ بيفضل يتقّل الريبو للأبد |
+| النشر | سكربت بـ [[tar]] على [[ssh]] | شغّال من Git Bash ومن Actions |
+
+ولو الصوت اتعمله commit قبل كده: [[git rm -r --cached audio]] و [[audio/]] في [[.gitignore]] بيوقفوا الزيادة، بس التاريخ القديم بيفضل تقيل لحد ما تنضّفه (درس تنضيف التاريخ في تاب git).
+
+---
+
+## ٣. مفتاح للنشر بس
+
+~~~bash
+ssh-keygen -t ed25519 -N "" -C "site-deploy" -f ./deploy -q
+cat deploy.pub
+ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes u123@203.0.113.20 'hostname; pwd'
+~~~
+
+~~~text الناتج
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBN4... site-deploy
+9e8e59e51b63
+/home/u123
+~~~
+
+- مفتاح **منفصل** للنشر، مش مفتاحك الشخصي: لو اتسرّب من GitHub تمسحه من اللوحة لوحده، ومفاتيحك التانية متتأثرش.
+- [[deploy.pub]] (العام) بس اللي يتلزق في لوحة الاستضافة (قسم SSH Keys). [[deploy]] (السري) ميتبعتش لحد، ومكانه الوحيد برّه جهازك هو GitHub Secrets.
+- [[BatchMode=yes]]: لو المفتاح مرفوض، الأمر بيفشل على طول بـ [[Permission denied (publickey)]] بدل ما يقف يستنى باسورد، وده اللي عايزه في سكربت.
+
+---
+
+## ٤. Git Bash مفيهوش rsync
+
+~~~text which rsync
+which: no rsync in (/c/Users/me/bin:/usr/local/bin:/usr/bin:/bin:...)
+~~~
+
+[[rsync]] هو الأداة المعتادة للمزامنة، بس مش جاي مع Git for Windows. بدل ما تسطّب حاجة، [[tar]] و [[ssh]] موجودين في كل مكان، والفكرة:
+
+~~~text
+جهازك                                 السيرفر
+tar czf - ملفات  ──(stdout)──► ssh ──(stdin)──► tar xzf -
+~~~
+
+[[-]] مكان اسم الملف = الـ stdout عند [[c]] (create)، والـ stdin عند [[x]] (extract). الملفات كلها بتعدّي في stream واحد، فـ ١٨٠ ملف صغير مبياخدوش ١٨٠ اتصال.
+
+---
+
+## ٥. الكود: فك في فولدر جانبي، وبعدين بدّل
+
+لو فكيت الأرشيف **جوه** [[public_html]] على طول والرفع اتقطع، الزوار هيشوفوا ملفات نصها جديد ونصها قديم، أو ملف مقطوع. ده اللي حصل في المعمل لما الـ stream اتقطع بعد ٦٠ ألف بايت:
+
+~~~text tar czf - big.html | head -c 60000 | (cd live && tar xzf -)
+gzip: stdin: unexpected end of file
+tar: Unexpected EOF in archive
+tar: Unexpected EOF in archive
+tar: Error is not recoverable: exiting now
+~~~
+
+و [[wc -c live/big.html]] طلّع [[78336]] من [[270177]] بايت: **نص ملف اتكتب فوق الملف الحي.**
+
+السكربت الصح بيفك في [[.upload]] جنب [[public_html]] (مش جواه، عشان محدش يفتحه من المتصفح)، وبعدين ينقل كل حاجة مكانها، و [[index.html]] آخر واحد:
+
+~~~bash deploy-code.sh
+#!/usr/bin/env bash
+set -euo pipefail
+OPTS=(-p 2222 -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes)
+tar czf - .htaccess index.html sw.js css js | ssh "$__{OPTS[@]}" u123@203.0.113.20 'set -e
+cd domains/shop.example
+rm -rf .upload .old && mkdir .upload .old
+tar xzf - -C .upload
+cd public_html
+for f in css js sw.js .htaccess index.html; do
+  if [ -e "$f" ]; then mv "$f" ../.old/; fi
+  mv "../.upload/$f" .
+done
+echo "deployed: $(grep -o "<h1>[^<]*" index.html)"'
+~~~
+
+~~~text bash deploy-code.sh
+deployed: <h1>Words v3
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[set -euo pipefail]] (عندك) | لو [[tar]] أو [[ssh]] فشل السكربت يقف ويرجع كود غير صفر |
+| [[OPTS=(...)]] و [[$__{OPTS[@]}]] | array، فكل خيار بيوصل كلمة لوحده حتى لو فيه مسافة |
+| [[' ... ']] حوالين سكربت السيرفر | علامات مفردة: [[$f]] و [[$(grep ...)]] بيتفكّوا **على السيرفر** مش عندك |
+| [[set -e]] (على السيرفر) | لو [[tar xzf]] فشل، الـ [[for]] متتنفذش، والموقع متلمسش |
+| [[mv]] | على نفس الديسك بيغيّر الاسم بس، فبيخلص في لحظة |
+| [[.old]] | النسخة اللي قبلها، للرجوع |
+| [[index.html]] آخر واحد | الصفحة الجديدة مبتظهرش غير لما الـ [[css]] و [[js]] بتوعها يبقوا موجودين |
+
+**التجربة اللي تثبت إنه آمن:** نفس سكربت السيرفر، والأرشيف مقطوع بـ [[head -c 200]]:
+
+~~~text tar czf - ... | head -c 200 | ssh ... 'set -e; ...'
+gzip: unexpected end of file
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+exit=2
+~~~
+
+وبعدها [[grep -o "<h1>[^<]*" public_html/index.html]] لسه بيقول [[<h1>Words v3]]: الموقع متلمسش.
+
+**والرجوع** لو النسخة الجديدة فيها مشكلة: نفس الـ [[for]] بالعكس من [[.old]]. (الاتنين بيتكتبوا في سكربت، والرجوع يتشغّل لوحده **بس** لما تحتاجه، متحطوش في نفس الرسالة جنب أوامر الفحص فيتنسخ معاها.)
+
+---
+
+## ٦. الصوت: ارفع الجديد بس
+
+الكود صغير فبيترفع كله كل مرة. الصوت آلاف الملفات، فبنرفع اللي ناقص بس:
+
+~~~bash
+ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes u123@203.0.113.20 'cd domains/shop.example/public_html && find audio -type f | LC_ALL=C sort' > have.txt
+find audio -type f | LC_ALL=C sort > want.txt
+LC_ALL=C comm -13 have.txt want.txt | tee new.txt
+tar czf - -T new.txt | ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes u123@203.0.113.20 'cd domains/shop.example/public_html && tar xzvf -'
+~~~
+
+~~~text الناتج (بعد ما زوّدت ٣ ملفات عندك)
+audio/slow/good night.mp3
+audio/words/Zebra.mp3
+audio/words/apple.mp3
+audio/slow/good night.mp3
+audio/words/Zebra.mp3
+audio/words/apple.mp3
+~~~
+
+أول ٣ سطور من [[tee]] (اللستة)، والتلاتة اللي بعدهم من [[tar xzvf]] على السيرفر ([[v]] = اطبع كل ملف بيتفك). و [[find audio -type f | wc -l]] على السيرفر بقى [[184]] بدل [[181]].
+
+[[comm]] بيطلّع ٣ عواميد، والأرقام بتخفي:
+
+~~~text comm have want   (have: a b d   want: a c d e)
+		a.mp3          ← العمود ٣: في الاتنين
+b.mp3                  ← العمود ١: على السيرفر بس
+	c.mp3              ← العمود ٢: عندك بس
+		d.mp3
+	e.mp3
+~~~
+
+| الأمر | بيطلّع | استخدامه هنا |
+|---|---|---|
+| [[comm -13 have want]] | عندك بس | اللي لازم يترفع |
+| [[comm -23 have want]] | على السيرفر بس | اتمسح عندك، تقرر تمسحه هناك ولا لأ |
+| [[comm -12 have want]] | في الاتنين | الموجود |
+
+و [[tar -T new.txt]] بياخد الأسامي سطر سطر، فـ [[good night.mp3]] بالمسافة عدّى عادي. (اسم فيه سطر جديد هو اللي بيكسرها، وده نادر جدًا في ملفات موقع.)
+
+**ملاحظة:** المقارنة بالاسم بس. ملف اتغيّر محتواه بنفس الاسم مش هيترفع. عشان كده أسامي ملفات الصوت ثابتة (ملف جديد = اسم جديد)، ولو لازم تقارن المحتوى: [[md5sum]] على الناحيتين بدل [[find]].
+
+---
+
+## ٧. فخ: الترتيب لازم يبقى واحد على الناحيتين
+
+[[comm]] بيمشي على اللستتين مع بعض، فلو الترتيب مختلف بيطلّع نتيجة غلط. جرّبت لستة السيرفر بـ [[LC_ALL=C sort]] ولستتي بـ [[sort -f]] (من غير فرق كبير وصغير)، والصح إن مفيش ولا ملف جديد:
+
+~~~text comm -13 have2.txt want-f.txt
+comm: file 2 is not in sorted order
+audio/words/Zebra.mp3
+comm: input is not in sorted order
+~~~
+
+[[Zebra.mp3]] موجود على السيرفر، و [[comm]] قال إنه جديد. ولو الغلط بالعكس كان ممكن **ميرفعش** ملف ناقص. الترتيب بيعتمد على الـ locale: [[C]] بيرتّب بالبايت (الكبير قبل الصغير)، و [[en_US.UTF-8]] على سيرفر تاني ممكن يرتّب [[apple]] قبل [[Zebra]]. عشان كده [[LC_ALL=C]] على [[sort]] الناحيتين وعلى [[comm]] نفسه. والتحذير [[is not in sorted order]] معناه: وقف، النتيجة مش مضمونة.
+
+---
+
+## ٨. .htaccess: HTTPS والكاش
+
+الاستضافة Apache، والمكان الوحيد اللي تتحكم فيه هو [[.htaccess]] جنب [[index.html]]:
+
+~~~apache .htaccess
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|sw\.js)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.[0-9a-f]{6,}\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.mp3$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+~~~
+
+اتجرّب على [[httpd:2.4-alpine]] في Docker (مع [[mod_rewrite]] و [[mod_headers]] و [[AllowOverride All]]):
+
+~~~text curl -sI http://127.0.0.1:8088/sw.js
+HTTP/1.1 301 Moved Permanently
+Location: https://127.0.0.1:8088/sw.js
+~~~
+
+~~~text curl -s -o /dev/null -D - -H "X-Forwarded-Proto: https" <url> | grep -i ^cache-control
+/                            Cache-Control: no-cache
+/index.html                  Cache-Control: no-cache
+/sw.js                       Cache-Control: no-cache
+/css/app.3f9a1c.css          Cache-Control: public, max-age=31536000, immutable
+/js/app.8b21d0.js            Cache-Control: public, max-age=31536000, immutable
+/audio/words/w0001.mp3       Cache-Control: public, max-age=2592000
+~~~
+
+| السطر | معناه |
+|---|---|
+| [[RewriteCond %{HTTPS} off]] و [[X-Forwarded-Proto]] | حوّل لـ https لو الطلب مش https، وكمان مش جاي من proxy قدام السيرفر قال إنه https (من غير السطر التاني، استضافة فيها proxy بتعمل redirect loop) |
+| [[no-cache]] لـ [[index.html]] و [[sw.js]] | المتصفح يسأل السيرفر كل مرة «اتغيّر؟». لو [[sw.js]] اتكاش، الزوار هيفضلوا على النسخة القديمة من الموقع كله |
+| [[immutable]] سنة للملفات اللي اسمها فيه بصمة | [[app.3f9a1c.css]] عمره ما هيتغيّر؛ أي تعديل = اسم جديد في [[index.html]] |
+| شهر للـ [[mp3]] | الاسم ثابت والمحتوى مش بيتغيّر |
+| [[/]] أخد [[no-cache]] | Apache بيطلب [[index.html]] من جوه ([[DirectoryIndex]])، فالـ [[FilesMatch]] اشتغل عليه |
+
+السطر [[-H "X-Forwarded-Proto: https"]] في التجربة عشان المعمل مفيهوش شهادة، فمن غيره كل طلب بيرجع 301.
+
+---
+
+## ٩. أوتوماتيك: GitHub Actions بعد ما الفحص ينجح
+
+~~~yaml .github/workflows/deploy-hosting.yml
+name: deploy-hosting
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+    branches: [main]
+concurrency: deploy-hosting
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: $__{{ github.event.workflow_run.head_sha }}
+      - name: secrets present?
+        id: s
+        env:
+          KEY: $__{{ secrets.HOSTING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::notice::HOSTING_KEY not set yet, skipping deploy"
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: upload
+        if: steps.s.outputs.ready == 'yes'
+        env:
+          KEY: $__{{ secrets.HOSTING_KEY }}
+          KNOWN: $__{{ secrets.HOSTING_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          bash tools/deploy-code.sh
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[workflow_run]] على [[check]] و [[completed]] | النشر يستنى الفحص يخلص. [[completed]] بييجي في النجاح والفشل، فـ... |
+| [[if: ...conclusion == 'success']] | ...الشرط ده اللي بيمنع النشر لو الفحص وقع |
+| [[ref: ...head_sha]] | ينشر نفس الـ commit اللي اتفحص بالظبط، مش آخر حاجة على [[main]] |
+| [[concurrency]] | نشرتين مبيشتغلوش مع بعض |
+| خطوة [[secrets present?]] | لو المفتاح لسه متحطّش، الـ job يعدّي بـ notice بدل ما يقع أحمر على كل push |
+| [[HOSTING_KNOWN_HOSTS]] | بصمة السيرفر من [[ssh-keyscan -p 2222 <host>]] اتعملت مرة من جهازك واتراجعت، عشان Actions ميقبلش أي سيرفر بيرد |
+
+> الـ workflow ده مكتوب من وثائق GitHub Actions ([[workflow_run]] و [[GITHUB_OUTPUT]]) واتفحص بـ [[actionlint]] (في Docker: [[rhysd/actionlint]]، خرج بـ 0 من غير ملاحظات)، بس متشغّلش فعلًا: محتاج ريبو حقيقي على GitHub واستضافة. السكربت اللي بيناديه هو [[deploy-code.sh]] اللي اتجرّب فوق.
+
+---
+
+## ١٠. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تضغط الصوت وتفضل على Pages | وفّر ٣٢٪ بس في القياس، وبجودة أقل، والحد هيتعدّى تاني |
+| Git LFS للصوت | الملفات برضه بتعدّي على GitHub وليها حد مساحة وباندويدث، و Pages مبيقدّمش ملفات LFS كملفات عادية |
+| تسطّب [[rsync]] على ويندوز | ممكن (مع WSL أو MSYS2)، بس كل جهاز وكل runner لازم يتظبط، و [[tar]] موجود في كل حتة |
+| [[scp -r]] للفولدر كله | بيرفع كل حاجة كل مرة، ومفيهوش فولدر جانبي فرفع مقطوع بيسيب ملفات ناقصة |
+| تفك الأرشيف جوه [[public_html]] على طول | اتجرّب: نص ملف اتكتب فوق الحي |
+| FTP من لوحة الاستضافة | يدوي، ملف ملف، ومفيهوش سجل |
+
+---
+
+## ١١. اتأكد، ومتتكررش
+
+- [[bash audio-sync.sh]] تاني مرة لازم يقول [[nothing to upload]].
+- [[curl -s https://shop.example/ | grep -o "<h1>[^<]*"]] = النسخة اللي لسه رافعها.
+- [[curl -sI]] على [[sw.js]] فيه [[no-cache]].
+- رفع اتقطع (جرّبه بنفسك في المعمل بـ [[head -c]]) بيرجع كود غير صفر والموقع متلمسش.
+- [[.gitignore]] فيه [[audio/]]، و [[git count-objects -vH]] مبيزيدش مع كل ملف صوت جديد.
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| كام وقد إيه؟ | [[find ... | wc -l]] و [[du -sm]] |
+| الضغط هيفرق؟ | [[ffprobe ... -of csv=p=0]] وجرّب ملف واحد بـ [[ffmpeg -b:a]] |
+| مفتاح النشر | [[ssh-keygen -t ed25519 -N "" -C site-deploy -f ./deploy]] |
+| الرفع من غير rsync | [[tar czf - ... | ssh ... 'tar xzf - -C .upload']] ثم [[mv]] |
+| الجديد بس | [[LC_ALL=C sort]] الناحيتين، [[comm -13]]، [[tar -T]] |
+| الكاش | [[no-cache]] لـ [[index.html]] و [[sw.js]]، و [[immutable]] للاسم اللي فيه بصمة |`,
+          deep: {
+            why: R`الملفات الكبيرة جوه git بتبوّظ حاجتين: الريبو بيتقّل للأبد (التاريخ مبيتمسحش بسهولة)، والخدمات المجانية زي Pages ليها حد. وفصل «الكود» عن «الملفات» بيخلي كل واحد ليه أداته: git للتاريخ والمراجعة، والاستضافة للتخزين والتقديم. والرفع بـ [[tar]] على [[ssh]] بيشتغل من أي مكان فيه shell من غير تسطيب.`,
+            how: R`[[tar czf -]] بيكتب أرشيف gzip على الـ stdout، و ssh بيوصّل الـ stdout بتاعك لـ stdin الأمر اللي على السيرفر، و [[tar xzf -]] بيفك منه. لو الـ stream اتقطع، [[gzip]] بيقول [[unexpected end of file]] و [[tar]] بيخرج بـ 2، و [[set -e]] بيوقف الباقي. و [[mv]] على نفس الـ filesystem هو [[rename()]]: لحظة واحدة، يا القديم يا الجديد. و [[comm]] بيقرا اللستتين سطر سطر مرة واحدة (عشان كده لازم يبقوا مترتبين بنفس الطريقة)، و [[tar -T]] بياخد الأسامي من ملف أو من [[-]] (الـ stdin).`,
+            when: R`أي موقع ثابت أو SPA على استضافة مشتركة أو VPS من غير git على السيرفر، ولما عندك ملفات كتير (صور، صوت، PDF) بتزيد ومش بتتغيّر. ولما [[rsync]] مش موجود (Git Bash، container صغير، استضافة قافلة أدوات). ولو [[rsync]] موجود على الناحيتين، [[rsync -a --checksum]] بيعمل الحكاية دي في أمر واحد.`,
+            mistakes: R`تفك الأرشيف جوه [[public_html]] على طول. وتنسى [[set -e]] على السيرفر فالـ [[mv]] يتنفذ بعد فك فاشل. وتعمل [[sort]] بـ locale مختلف على كل ناحية وتصدّق [[comm]] رغم التحذير. وتستخدم مفتاحك الشخصي في GitHub Secrets. وتكاش [[sw.js]] فالزوار يفضلوا على نسخة قديمة أسابيع. وتنسى [[X-Forwarded-Proto]] فتعمل redirect loop ورا proxy. وتحط أمر الرجوع في نفس الرسالة مع أوامر الفحص. وتقارن بالاسم وتغيّر محتوى ملف بنفس الاسم.`
+          },
+          sol: R`المعمل: [[find audio -type f | wc -l]] = [[181]]، و [[ffprobe]] = [[44100,1]] و [[1.500000,50522]]، والضغط لـ 32k وفّر [[32%]]. [[which rsync]] = [[no rsync in (...)]]. الدخول بالمفتاح طبع اسم الـ container و [[/home/u123]]. [[deploy-code.sh]] طبع [[deployed: <h1>Words v3]]، والرفع المقطوع بـ [[head -c 200]] طلّع [[gzip: unexpected end of file]] و [[exit=2]] والصفحة فضلت [[v3]]. أول [[comm -13]] طلّع ١٨١ ملف واترفعوا في [[0.2]] ثانية، وبعد ٣ ملفات جداد طلّع التلاتة بس (منهم [[good night.mp3]] بالمسافة) والسيرفر بقى [[184]]. ترتيب مختلف طلّع [[comm: file 2 is not in sorted order]] و [[Zebra.mp3]] بالغلط. Apache: [[301]] لـ https، و [[no-cache]] لـ [[/]] و [[index.html]] و [[sw.js]]، و [[immutable]] للـ css و js اللي فيهم بصمة.
+
+اتجرّب على ويندوز 11 (Git Bash و OpenSSH 10 و GNU tar 1.35) مع container [[alpine:3.20]] فيه [[openssh]]، و Apache في [[httpd:2.4-alpine]]. الـ workflow من وثائق GitHub Actions، و [[actionlint]] عدّاه، بس متشغّلش على GitHub. الدومين والـ IP واليوزر مخترعين.`,
+          ref: [
+            { t: "GitHub Docs: GitHub Pages limits", url: "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" },
+            { t: "OpenBSD manual: ssh-keygen(1)", url: "https://man.openbsd.org/ssh-keygen" },
+            { t: "GNU tar manual: Reading Names from a File (-T)", url: "https://www.gnu.org/software/tar/manual/html_node/files.html" },
+            { t: "GNU coreutils: comm", url: "https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html" },
+            { t: "Apache: mod_headers", url: "https://httpd.apache.org/docs/2.4/mod/mod_headers.html" },
+            { t: "GitHub Docs: workflow_run event", url: "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run" },
+          ],
+          pre: ["vps/ssh 'git pull'", "vps/.htaccess", { to: "gha/deploy عبر SSH", why: R`لو لسه معملتش deploy من Actions بـ ssh` }],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب الأوامر اللي بتطلّع (١) الملفات اللي عندك ومش على السيرفر، (٢) اللي على السيرفر ومش عندك، (٣) اللي في الاتنين، من [[have.txt]] و [[want.txt]] المترتبين. وقول ليه [[LC_ALL=C]].`, done: R`التلات أوامر صح، وجربتهم على لستتين صغيرين وطلعوا زي ما توقعت.`, sol: R`~~~bash
+LC_ALL=C comm -13 have.txt want.txt   # عندك بس: يترفع
+LC_ALL=C comm -23 have.txt want.txt   # على السيرفر بس: اتمسح عندك
+LC_ALL=C comm -12 have.txt want.txt   # في الاتنين
+~~~
+
+الرقم بعد [[-]] هو العمود اللي **بيستخبى**: ١ = اللي في الأول بس، ٢ = اللي في التاني بس، ٣ = المشترك. فـ [[-13]] بيسيب العمود ٢.
+
+بعد ما مسحت [[w0007.mp3]] و [[good night.mp3]] من جهازي في المعمل:
+
+~~~text الناتج
+--- only on server (-23):
+audio/slow/good night.mp3
+audio/words/w0007.mp3
+--- new (-13):
+0
+--- both (-12):
+182
+~~~
+
+[[LC_ALL=C]] لأن [[comm]] محتاج اللستتين بنفس الترتيب، و [[C]] بيرتّب بالبايتات فبيطلع نفس الترتيب على ويندوز ولينكس ومهما كانت لغة النظام.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: [[have]] فيه [[a.mp3 b.mp3 d.mp3]] و [[want]] فيه [[a.mp3 c.mp3 d.mp3 e.mp3]] (كل اسم في سطر). اكتب ناتج [[comm have want]] بالعواميد، و [[-13]] و [[-23]] و [[-12]]، وبعدين شغّل.`, done: R`كتبت التوقع قبل التشغيل، وطابق، وعارف كل سطر في أنهي عمود وليه.`, sol: R`~~~bash
+printf 'a.mp3\nb.mp3\nd.mp3\n' > have
+printf 'a.mp3\nc.mp3\nd.mp3\ne.mp3\n' > want
+comm have want | cat -A | sed 's/\^I/<TAB>/g'
+comm -13 have want; comm -23 have want; comm -12 have want
+~~~
+
+~~~text الناتج
+<TAB><TAB>a.mp3$
+b.mp3$
+<TAB>c.mp3$
+<TAB><TAB>d.mp3$
+<TAB>e.mp3$
+c.mp3
+e.mp3
+b.mp3
+a.mp3
+d.mp3
+~~~
+
+[[comm]] بيفصل العواميد بـ TAB: من غير TAB = العمود ١ (في [[have]] بس)، و TAB واحد = العمود ٢ (في [[want]] بس)، واتنين = المشترك. [[cat -A]] بيظهر الـ TAB كـ [[^I]] وآخر السطر كـ [[$]]، و [[sed]] بيكتبها [[<TAB>]] عشان تتقري. فـ [[-13]] = [[c e]] (يترفعوا)، و [[-23]] = [[b]] (على السيرفر بس)، و [[-12]] = [[a d]].` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: سكربت النشر ده شغّال في الأيام العادية: [[tar czf - index.html css js | ssh ... 'cd domains/shop.example/public_html; tar xzf -']]. إيه اللي يحصل لو النت قطع في النص؟ اثبته في المعمل بملف كبير و [[head -c]]، وبعدين صلّحه.`, done: R`ورّيت ملف مقطوع اتكتب فوق الحي (رقم [[wc -c]] أصغر من الأصلي)، وبعد التصليح الرفع المقطوع بيخرج بكود غير صفر والصفحة الحية زي ما هي.`, sol: R`**المشكلة:** الفك بيكتب فوق الملفات الحية على طول، ومفيش [[set -e]]. اتجرّب بملف ٢٧٠ ألف بايت والـ stream مقطوع بعد ٦٠ ألف:
+
+~~~bash
+head -c 200000 /dev/urandom | base64 > big.html
+mkdir -p live && tar czf - big.html | head -c 60000 | (cd live && tar xzf -); echo "exit=$?"
+wc -c big.html live/big.html
+~~~
+
+~~~text الناتج
+gzip: stdin: unexpected end of file
+tar: Unexpected EOF in archive
+tar: Unexpected EOF in archive
+tar: Error is not recoverable: exiting now
+exit=2
+270177 big.html
+78336 live/big.html
+~~~
+
+الملف الحي بقى نصه بس. **التصليح:** فك في فولدر جانبي برّه [[public_html]]، و [[set -e]]، وبدّل بـ [[mv]] بعد ما الفك ينجح:
+
+~~~bash
+tar czf - index.html css js | ssh -p 2222 -i ./deploy -o IdentitiesOnly=yes -o BatchMode=yes u123@203.0.113.20 'set -e
+cd domains/shop.example
+rm -rf .upload .old && mkdir .upload .old
+tar xzf - -C .upload
+cd public_html
+for f in css js index.html; do
+  if [ -e "$f" ]; then mv "$f" ../.old/; fi
+  mv "../.upload/$f" .
+done
+echo deployed'
+~~~
+
+ونفس الأمر بـ [[| head -c 200 |]] قبل [[ssh]]:
+
+~~~text الناتج
+gzip: unexpected end of file
+tar: Child returned status 1
+tar: Error is not recoverable: exiting now
+exit=2
+~~~
+
+و [[index.html]] الحي لسه [[<h1>Words v3]]. الغلطة الشائعة: تحط [[.upload]] جوه [[public_html]]، فالملفات نص المرفوعة تبقى مفتوحة للزوار على [[/.upload/]].` },
+            { lvl: 'تطبيق', t: R`ابني [[audio-sync.sh]]: بيجيب لستة السيرفر ولستتك، ويطبع العدد على الناحيتين وعدد الجديد وعدد اللي على السيرفر بس، و [[--dry-run]] بيطبع اللي هيترفع من غير ما يرفع، ومن غيره بيرفع بـ [[tar -T]]. والملفات المؤقتة تتمسح حتى لو السكربت وقع.`, done: R`أول مرة بـ [[--dry-run]] بيطبع [[would upload: ...]]، وبعدها بيرفع، وتالت مرة بيقول [[nothing to upload]]، واسم فيه مسافة عدّى.`, sol: R`~~~bash audio-sync.sh
+#!/usr/bin/env bash
+# audio-sync.sh [--dry-run]: يرفع ملفات audio/ اللي مش على السيرفر بس
+set -euo pipefail
+export LC_ALL=C
+HOST=$__{HOST:-u123@203.0.113.20}
+DIR=$__{DIR:-domains/shop.example/public_html}
+SSH=(ssh -p "$__{PORT:-2222}" -i "$__{KEY:-./deploy}" -o IdentitiesOnly=yes -o BatchMode=yes)
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+"$__{SSH[@]}" "$HOST" "cd $DIR && find audio -type f 2>/dev/null | LC_ALL=C sort" > "$tmp/have"
+find audio -type f | sort > "$tmp/want"
+comm -13 "$tmp/have" "$tmp/want" > "$tmp/new"
+n=$(wc -l < "$tmp/new"); gone=$(comm -23 "$tmp/have" "$tmp/want" | wc -l)
+echo "server: $(wc -l < "$tmp/have")  local: $(wc -l < "$tmp/want")  new: $n  only-on-server: $gone"
+if [ "$n" -eq 0 ]; then echo "nothing to upload"; exit 0; fi
+if [ "$__{1:-}" = "--dry-run" ]; then sed 's/^/would upload: /' "$tmp/new"; exit 0; fi
+tar czf - -T "$tmp/new" | "$__{SSH[@]}" "$HOST" "cd $DIR && tar xzf -"
+echo "uploaded $n file(s)"
+~~~
+
+~~~text bash audio-sync.sh --dry-run; bash audio-sync.sh; bash audio-sync.sh
+server: 184  local: 184  new: 2  only-on-server: 2
+would upload: audio/words/thank you.mp3
+would upload: audio/words/w0200.mp3
+server: 184  local: 184  new: 2  only-on-server: 2
+uploaded 2 file(s)
+server: 186  local: 184  new: 0  only-on-server: 2
+nothing to upload
+~~~
+
+- [[export LC_ALL=C]] أول السكربت، فـ [[sort]] و [[comm]] عندك بنفس الترتيب، وعلى السيرفر مكتوبة في الأمر نفسه لأن الـ env بتاعك مبيوصلش هناك.
+- [[$__{HOST:-...}]] = قيمة افتراضية لو المتغير مش موجود، فتقدر تغيّر السيرفر بـ [[HOST=... bash audio-sync.sh]].
+- [[trap 'rm -rf "$tmp"' EXIT]]: الفولدر المؤقت بيتمسح في أي خروج، حتى لو [[ssh]] فشل.
+- [[2>/dev/null]] على [[find]] السيرفر: أول مرة فولدر [[audio]] مش موجود، فاللستة فاضية بدل خطأ.
+- لاحظ [[local: 184]] و [[server: 186]]: فيه ملفين اتمسحوا عندي ولسه على السيرفر، والسكربت بيقول بس ومبيمسحش (المسح قرار تاني).` },
+            { lvl: 'تحدي', t: R`قارن وقيس: قبل ما حد يقترح «اضغط الصوت»، اعمل فولدر فيه ٢٠ ملف [[mp3]] مختلفين (مدد مختلفة بـ [[ffmpeg -f lavfi -i "sine=frequency=...:duration=..."]] و [[-b:a 48k]])، واضغطهم لـ 32k في فولدر تاني، واطلع بالحجم قبل وبعد والنسبة، وبالـ bit rate لكل ملف بـ [[ffprobe]].`, done: R`جدول فيه الحجم الكلي قبل وبعد والنسبة، والنسبة حوالي الثلث، وكتبت ليه ده مش حل لحد ١ جيجا.`, sol: R`~~~bash
+mkdir -p in out
+for i in $(seq 1 20); do
+  ffmpeg -v error -y -f lavfi -i "sine=frequency=$((200+i*20)):duration=$((i % 5 + 1))" -ac 1 -b:a 48k in/s$i.mp3
+done
+for f in in/*.mp3; do ffmpeg -v error -y -i "$f" -ac 1 -b:a 32k "out/$(basename "$f")"; done
+a=$(cat in/*.mp3 | wc -c); b=$(cat out/*.mp3 | wc -c)
+awk -v a=$a -v b=$b 'BEGIN{printf "before %d  after %d  saved %d%%\n", a, b, 100-100*b/a}'
+for f in in/s1.mp3 out/s1.mp3; do ffprobe -v error -show_entries format=bit_rate -of csv=p=0 "$f"; done
+~~~
+
+~~~text الناتج
+before 369396  after 247776  saved 32%
+49804
+33504
+~~~
+
+- [[cat in/*.mp3 | wc -c]] = مجموع البايتات الحقيقي (مش [[du]] اللي بيقرّب لحجم البلوك على الديسك).
+- [[ffprobe]] بياخد ملف واحد بس: [[ffprobe ... in/s1.mp3 out/s1.mp3]] بيقع بـ [[Argument 'out/s1.mp3' provided as input filename, but 'in/s1.mp3' was already specified.]]، عشان كده الـ [[for]].
+- [[$((i % 5 + 1))]] المدة من ١ لـ ٥ ثواني، و [[$((200+i*20))]] تردد مختلف لكل ملف.
+
+النسبة ٣٢٪ على الـ ٢٠ ملف زي الملف الواحد بالظبط، لأن الـ bit rate بيتحكم في الحجم مباشرة (49804 ← 33504 bit/s، يعني الثلث تقريبًا). **الخلاصة اللي تتكتب:** موقع ١ جيجا بيبقى حوالي ٠.٦٧ جيجا، والصوت بيزيد كل أسبوع، فالحد هيتعدّى تاني بعد شوية، وبجودة أقل. الحل إن الملفات تروح مكان مالوش الحد ده، مش إنها تصغر.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export LC_ALL=C
+mkdir -p site/audio/words server/audio/words
+for f in a b c "good morning"; do echo "$f" > "site/audio/words/$f.mp3"; done
+cp site/audio/words/a.mp3 site/audio/words/b.mp3 server/audio/words/
+(cd server && find audio -type f | sort) > have.txt
+(cd site && find audio -type f | sort) > want.txt
+comm -13 have.txt want.txt > new.txt
+cat new.txt
+(cd site && tar czf - -T ../new.txt) | (cd server && tar xzf -)
+echo "server files: $(cd server && find audio -type f | wc -l | tr -d ' ')"
+(cd server && find audio -type f | sort) > have.txt
+echo "new now: $(comm -13 have.txt want.txt | wc -l | tr -d ' ')"`, expect: [R`audio/words/c.mp3`, R`audio/words/good morning.mp3`, R`server files: 4`, R`new now: 0`] },
+          ],
+        },
+        {
+          cmd: "الدومين في حساب تاني: TXT",
+          title: "اللوحة رافضة الـ subdomain: «main domain is already owned by another user»، والحل إثبات ملكية بسجل TXT",
+          learn: R`تقرا اسم الدومين من اليمين وتعرف إمتى الاسم يبقى subdomain من دومين عندك، وتفهم الفرق بين «حد يدير الحساب» و «الحساب يملك الدومين»، وتضيف سجل TXT على [[@]] صح، وتتأكد إنه ظهر بـ [[dig]] و [[Resolve-DnsName]] قبل ما تدوس «تحقق»، وتستنى بسكربت بدل ما تعيد التحميل.`,
+          out: R`[[dig +short TXT example.test]] بيطلّع سطرين: سجل الـ SPF القديم زي ما هو، وسجل [[hosting-site-verification=...]] الجديد، و [[wait-txt.sh]] بيقول [[found after 6s]]، و [[dig +short A learn.example.test]] بيرجّع IP الاستضافة.`,
+          desc: R`الدومين [[example.test]] مسجّل في حساب عند شركة استضافة (حساب صاحب الشغل)، والاستضافة اللي هتحط عليها الموقع في حساب تاني عند **نفس الشركة** (حسابك). لما تضيف موقع باسم [[learn.example.test]] في لوحة الاستضافة، بترفض: [[The subdomain's main domain is already owned by another user]].
+السبب: اللوحة شايفة إن [[example.test]] بتاع حساب تاني، فمش هتسمح لأي حساب غيره يعمل منه subdomain إلا لما يثبت إنه بيتحكم فيه. و «Grant access» (إنك تدي حسابك صلاحية على حساب الدومين) بيخليك **تدير** الحساب التاني، بس مبيغيّرش مين **صاحب** الدومين.
+الحلول بالترتيب:
+1. إثبات ملكية: سجل TXT على [[@]] في DNS بتاع الحساب اللي عليه الدومين، بالقيمة اللي اللوحة بتديهالك. الدومين بيفضل مكانه، والسجل مبيأثرش على الموقع ولا الإيميل.
+2. نقل الدومين للحساب التاني: الملكية بتتنقل، وده قرار صاحب الدومين مش قرار تقني.
+3. دومين مؤقت من الشركة عشان الشغل ميقفش: بيأجّل القرار بس.`,
+          example: R`dig +short TXT example.test
+dig @127.0.0.1 +noall +answer TXT example.test
+dig +short TXT example.test | grep -c "hosting-site-verification=4f1c9a7e2b"
+dig A learn.example.test | grep -o "status: [A-Z]*"
+dig +short A learn.example.test
+sh wait-txt.sh example.test hosting-site-verification=4f1c9a7e2b 1.1.1.1 900`,
+          lines: [
+            R`كل سجلات TXT على الدومين نفسه ([[@]]). [[+short]] القيم بس من غير الكلام اللي حواليها. قبل ما تضيف حاجة: شوف إيه الموجود (غالبًا سجل SPF بتاع الإيميل).`,
+            R`نفس السؤال لسيرفر DNS معيّن ([[@127.0.0.1]] في المعمل، أو [[@1.1.1.1]] و [[@8.8.8.8]] على النت). [[+noall +answer]] = قسم الإجابة بس، وفيه الـ TTL بالثواني: المدة اللي أي resolver هيحتفظ فيها بالإجابة قبل ما يسأل تاني.`,
+            R`[[grep -c]] بيعدّ السطور اللي فيها القيمة. [[1]] = السجل موجود، و [[0]] = لسه.`,
+            R`حالة الاسم: [[NOERROR]] موجود، و [[NXDOMAIN]] مش موجود في الدومين ده، و [[REFUSED]] السيرفر ده مش مسؤول عن الدومين ده أصلًا.`,
+            R`بعد ما اللوحة تقبل: الـ subdomain بيشاور على IP الاستضافة؟`,
+            R`سكربت بيسأل كل ثانيتين لحد ما القيمة تظهر أو الوقت يخلص (هنا ١٥ دقيقة)، بدل ما تقعد تدوس «تحقق» في اللوحة.`,
+          ],
+          try: R`اعمل DNS معمل بـ [[dnsmasq]] في container [[alpine:3.20]] ([[apk add dnsmasq bind-tools]])، وفيه [[example.test]] بـ A وسجل SPF. اسأل عن [[learn.example.test]] و [[example.learn.test]] وشوف الفرق بين [[NXDOMAIN]] و [[REFUSED]]. زوّد سجل التحقق، و [[docker restart]]، واسأل تاني من Git Bash ومن PowerShell بـ [[Resolve-DnsName -Server 127.0.0.1]]. وبعدين اعمل الغلطة المشهورة: السجل باسم [[example.test]] في خانة Host.`,
+          teach: R`## العَرَض
+
+في لوحة الاستضافة: «Add website» ← الاسم [[learn.example.test]] ← رسالة:
+
+~~~text
+The subdomain's main domain is already owned by another user
+~~~
+
+ومعاك صلاحية على الحساب التاني (Grant access)، وبرضه نفس الرسالة. قبل أي حاجة، افهم الاسم نفسه.
+
+---
+
+## ١. الدومين بيتقري من اليمين
+
+~~~text
+learn . example . test
+  │        │       └── TLD (زي com و cloud)
+  │        └────────── الدومين اللي اتشترى: example.test
+  └─────────────────── subdomain: صاحب example.test بيعمله ببلاش
+~~~
+
+| الاسم | تبع مين؟ | تقدر تعمله لو معاك [[example.test]]؟ |
+|---|---|---|
+| [[learn.example.test]] | [[example.test]] | أيوه، subdomain |
+| [[a.b.example.test]] | [[example.test]] | أيوه، subdomain جوه subdomain |
+| [[example.learn.test]] | [[learn.test]] | لأ: محتاج تملك [[learn.test]] |
+| [[myexample.test]] | [[myexample.test]] | لأ: دومين تاني خالص، الشبه في الحروف بس |
+
+جرّبتها على DNS المعمل اللي مسؤول عن [[example.test]] بس:
+
+~~~text for n in ...; do dig @127.0.0.1 A $n | grep -o "status: [A-Z]*"; done
+learn.example.test     status: NOERROR
+a.b.example.test       status: NXDOMAIN
+example.learn.test     status: REFUSED
+myexample.test         status: REFUSED
+~~~
+
+- [[NOERROR]]: موجود ([[learn]] كان ليه سجل A).
+- [[NXDOMAIN]]: السيرفر مسؤول عن [[example.test]] وبيقولك «الاسم ده مش موجود عندي». يعني تقدر تعمله.
+- [[REFUSED]]: السيرفر مش مسؤول عن الدومين ده خالص. [[example.learn.test]] و [[myexample.test]] برّه [[example.test]] تمامًا.
+
+---
+
+## ٢. ليه «Grant access» محلّش؟
+
+| | Grant access (صلاحية على الحساب) | ملكية الدومين |
+|---|---|---|
+| معناها | حساب تاني يدخل يدير الحساب ده | الدومين مسجّل باسم الحساب ده |
+| بتغيّر مين صاحب الدومين؟ | لأ | هي نفسها الإجابة |
+| اللوحة بتبص عليها؟ | لأ | أيوه، دي اللي بتتحقق منها |
+
+اللوحة بتتأكد إن **الحساب اللي فيه الاستضافة** هو صاحب [[example.test]]، أو إنه أثبت إنه بيتحكم في الـ DNS بتاعه. الصلاحية على الحساب التاني مبتدخلش في الحسبة دي.
+
+---
+
+## ٣. التلات حلول
+
+| الحل | بيعمل إيه | إمتى |
+|---|---|---|
+| (أ) سجل TXT | تثبت إنك بتتحكم في DNS بتاع [[example.test]]، والدومين يفضل في حسابه | أغلب الحالات: أسرع، ومن غير نقل ملكية |
+| (ب) نقل الدومين للحساب التاني | الملكية والفواتير بتتنقل | لو صاحب الدومين عايز كل حاجة في حساب واحد. قراره هو |
+| (ج) دومين مؤقت من الشركة | الموقع يشتغل على اسم مؤقت | لو مستني (أ) أو (ب)، عشان الشغل ميقفش. بيأجّل بس |
+
+> خطوات اللوحة نفسها (فين بتلاقي قيمة التحقق، وكام تستنى) من صفحة مساعدة الشركة عن verify domain ownership، ومش متجرّبة هنا. المعمل تحت بيجرّب جزء الـ DNS: السجل اتضاف صح، وظاهر.
+
+---
+
+## ٤. المعمل: DNS مكان الحساب اللي عليه الدومين
+
+container فيه [[dnsmasq]] (سيرفر DNS صغير) و [[bind-tools]] (فيه [[dig]]):
+
+~~~text dnsmasq.conf
+no-resolv
+no-hosts
+local=/example.test/
+local-ttl=3600
+host-record=example.test,203.0.113.10
+host-record=www.example.test,203.0.113.10
+txt-record=example.test,"v=spf1 include:_spf.mail.example.test ~all"
+~~~
+
+| السطر | معناه |
+|---|---|
+| [[no-resolv]] و [[no-hosts]] | ميسألش حد تاني ومايقراش [[/etc/hosts]]: يجاوب من الملف ده بس |
+| [[local=/example.test/]] | هو المسؤول عن [[example.test]]: اسم مش في الملف يرجع [[NXDOMAIN]] |
+| [[local-ttl=3600]] | الإجابات بـ TTL ساعة، زي أغلب لوحات الـ DNS |
+| [[txt-record=example.test,"v=spf1 ..."]] | سجل SPF بتاع الإيميل، موجود من قبل |
+
+~~~bash
+docker network create lab-dnsnet
+MSYS_NO_PATHCONV=1 docker run -d --name lab-dns --network lab-dnsnet -p 127.0.0.1:53:53/udp -v "$PWD:/cfg" lab-dns dnsmasq -k -C /cfg/dnsmasq.conf
+~~~
+
+- [[lab-dns]] image مبنية من [[alpine:3.20]] و [[apk add dnsmasq bind-tools]]. و [[-k]] = افضل في المقدمة (عشان الـ container ميخرجش)، و [[-C]] ملف الإعدادات.
+- [[-p 127.0.0.1:53:53/udp]]: الـ DNS على UDP بورت 53، ومنشور على جهازك بس، فتقدر تسأله من ويندوز.
+- [[MSYS_NO_PATHCONV=1]] في Git Bash بس: من غيره Git Bash بيحوّل [[/cfg]] و [[$PWD]] لمسارات ويندوز قبل ما يوصلوا لـ docker (درس «Git Bash ومسارات docker» في تاب docker).
+
+---
+
+## ٥. قبل ما تضيف: إيه الموجود؟
+
+~~~bash
+dig @127.0.0.1 +short TXT example.test
+dig @127.0.0.1 +noall +answer TXT example.test
+~~~
+
+~~~text الناتج
+"v=spf1 include:_spf.mail.example.test ~all"
+example.test.		3600	IN	TXT	"v=spf1 include:_spf.mail.example.test ~all"
+~~~
+
+ومن ويندوز (البورت منشور على [[127.0.0.1:53]]):
+
+~~~powershell
+Resolve-DnsName -Type TXT example.test -Server 127.0.0.1
+nslookup -type=TXT example.test 127.0.0.1
+~~~
+
+~~~text الناتج
+Name         Type  TTL Strings
+----         ----  --- -------
+example.test  TXT 3600 {v=spf1 include:_spf.mail.example.test ~all}
+
+Server:  UnKnown
+Address:  127.0.0.1
+
+example.test	text =
+
+	"v=spf1 include:_spf.mail.example.test ~all"
+~~~
+
+سجل الـ SPF ده بتاع الإيميل: **متعدّلوش ومتمسحوش.** سجل التحقق بيتضاف **جنبه** كسجل TXT تاني على نفس الاسم. (الممنوع إن يبقى فيه سجلين **SPF** اتنين، أي اتنين بيبدأوا بـ [[v=spf1]]. سجل تحقق جنب SPF عادي.)
+
+---
+
+## ٦. ضيف السجل
+
+في لوحة DNS بتاعة **الحساب اللي عليه الدومين** (مش حساب الاستضافة):
+
+| الخانة | القيمة |
+|---|---|
+| Type | [[TXT]] |
+| Name / Host | [[@]] (يعني الدومين نفسه) |
+| Value | القيمة اللي لوحة الاستضافة ادتهالك، بالحرف |
+| TTL | الافتراضي |
+
+في المعمل ده سطر زيادة في [[dnsmasq.conf]] و [[docker restart lab-dns]]:
+
+~~~text dig @127.0.0.1 +short TXT example.test
+"hosting-site-verification=4f1c9a7e2b"
+"v=spf1 include:_spf.mail.example.test ~all"
+~~~
+
+~~~text (Resolve-DnsName -Type TXT example.test -Server 127.0.0.1).Strings
+hosting-site-verification=4f1c9a7e2b
+v=spf1 include:_spf.mail.example.test ~all
+~~~
+
+الاتنين موجودين، والـ SPF زي ما هو. ترتيب السجلات مش مهم.
+
+---
+
+## ٧. الغلطة المشهورة: الدومين في خانة Host
+
+أغلب اللوحات بتزوّد اسم الدومين لوحدها على اللي تكتبه في Host. فلو كتبت [[example.test]] بدل [[@]]:
+
+~~~text dig @127.0.0.1 +noall +answer TXT example.test.example.test
+example.test.example.test. 3600	IN	TXT	"hosting-site-verification=4f1c9a7e2b"
+~~~
+
+السجل اتعمل على اسم تاني خالص ([[example.test.example.test]])، واللوحة هتفضل تقول «مش لاقياه». ونفس الحكاية لو كتبت [[learn]] في Host: السجل هيبقى على [[learn.example.test]] مش على [[@]]. **الدليل الوحيد:** [[dig +short TXT example.test]] (الاسم اللي اللوحة طالباه بالظبط) فيه القيمة.
+
+---
+
+## ٨. استنى بسكربت، مش بالضغط على «تحقق»
+
+السجل الجديد ممكن ياخد دقايق لحد ما يظهر، ولو سألت عنه **قبل** ما يتضاف، الـ resolver بيفتكر «مفيش» لمدة (negative caching، من وثائق DNS). السكربت ده بيسأل لحد ما يلاقيه:
+
+~~~bash wait-txt.sh
+#!/bin/sh
+# wait-txt.sh <name> <value> [server] [max-seconds]: يستنى لحد ما سجل TXT بالقيمة دي يظهر
+name=$1; want=$2; server=$__{3:+@$3}; max=$__{4:-600}; waited=0
+until dig $server +short TXT "$name" | tr -d '"' | grep -qxF "$want"; do
+  if [ "$waited" -ge "$max" ]; then echo "not found after $__{max}s: $name TXT $want"; exit 1; fi
+  sleep 2; waited=$((waited + 2))
+done
+echo "found after $__{waited}s: $name TXT $want"
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[$__{3:+@$3}]] | لو فيه argument تالت، اكتب [[@]] قبله ([[@1.1.1.1]])، ولو مفيش سيبها فاضية (يسأل الـ resolver العادي) |
+| [[$__{4:-600}]] | الحد الأقصى، وافتراضيًا ١٠ دقايق |
+| [[tr -d '"']] | [[dig]] بيطبع القيمة بين علامات تنصيص، فبنشيلها |
+| [[grep -qxF]] | [[q]] من غير طباعة، و [[x]] السطر كله بالظبط، و [[F]] نص عادي مش regex (القيمة فيها [[=]] و [[.]]) |
+| [[until ...; do ... done]] | كرر لحد ما الشرط ينجح |
+
+في المعمل: السكربت اشتغل من container تاني على نفس الشبكة، والسجل اتضاف بعد ٦ ثواني:
+
+~~~text sh wait-txt.sh example.test hosting-site-verification=4f1c9a7e2b lab-dns 60
+found after 6s: example.test TXT hosting-site-verification=4f1c9a7e2b
+~~~
+
+ومن غير السجل وبحد ٤ ثواني:
+
+~~~text
+not found after 4s: example.test TXT hosting-site-verification=4f1c9a7e2b
+exit=1
+~~~
+
+على النت الحقيقي: اسأل [[1.1.1.1]] و [[8.8.8.8]] الاتنين. لما الاتنين يلاقوه، دوس «تحقق» في اللوحة.
+
+---
+
+## ٩. بعد القبول
+
+اللوحة بتعمل الموقع، وبتطلب (أو بتعمل لوحدها) سجل A أو CNAME للـ subdomain بيشاور على الاستضافة:
+
+~~~text dig @127.0.0.1 +short A learn.example.test; dig @127.0.0.1 +short A example.test
+198.51.100.7
+203.0.113.10
+~~~
+
+[[learn]] رايح للاستضافة الجديدة، و [[example.test]] نفسه لسه على سيرفره القديم: الـ subdomain مستقل. وسجل TXT التحقق ممكن يفضل (أغلب الشركات بتطلب يفضل) ومبيأثرش على حاجة.
+
+---
+
+## ١٠. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تفضل تدوس Grant access وتعيد | الصلاحية مش ملكية، والرسالة مش هتتغيّر |
+| تعمل الموقع باسم [[example.learn.test]] | محتاج تملك [[learn.test]]، مش [[example.test]] |
+| تمسح سجل SPF وتحط التحقق مكانه | الإيميل بيبوظ، ومفيش داعي: سجلين TXT عادي |
+| تنقل الدومين على طول | قرار ملكية وفواتير لصاحب الدومين، مش خطوة تقنية تعملها لوحدك |
+
+---
+
+## الخلاصة
+
+| السؤال | الإجابة |
+|---|---|
+| [[a.example.test]] تبع مين؟ | اقرا من اليمين: [[example.test]] |
+| الرسالة معناها؟ | الدومين في حساب تاني، والاستضافة محتاجة إثبات |
+| أسرع حل؟ | TXT على [[@]] في DNS الحساب اللي عليه الدومين |
+| اتضاف صح؟ | [[dig +short TXT example.test]] و [[Resolve-DnsName -Type TXT]] |
+| إمتى أدوس «تحقق»؟ | لما [[wait-txt.sh]] يقول [[found]] على [[1.1.1.1]] و [[8.8.8.8]] |`,
+          deep: {
+            why: R`أي حد شغّال مع عملاء بيقابل ده: الدومين في حساب صاحب الشغل، والاستضافة في حساب المطوّر أو الشركة، والاتنين عند نفس المزوّد. الشركة لازم تتأكد إن محدش يقدر يعمل [[shop.yourbank.test]] على حسابه وخلاص، وأسهل إثبات إنك بتتحكم في دومين هو إنك تكتب فيه قيمة هي اختارتها، لأن الـ DNS مبيتعدّلش غير من عند صاحبه.`,
+            how: R`سجل TXT مجرد نص مربوط باسم. اللوحة بتولّد قيمة عشوائية، وبتسأل الـ DNS العام عن TXT على [[@]]؛ لو لقيتها، يبقى اللي أضافها بيتحكم في zone الدومين. وأي اسم في DNS بيتقري من اليمين لأن كل نقطة هي مستوى: الـ TLD بيقول مين مسؤول عن [[example.test]]، و [[example.test]] بيجاوب عن كل حاجة تحته. و [[REFUSED]] من سيرفر = «مش أنا المسؤول»، و [[NXDOMAIN]] = «أنا المسؤول والاسم مش موجود».`,
+            when: R`لما لوحة استضافة أو خدمة إيميل أو Google Search Console أو أي خدمة تقولك «verify your domain». ولما تحط subdomain من دومين حد تاني على استضافتك. وقبل أي «الموقع مش بيتأكد» اسأل [[dig]] الأول.`,
+            mistakes: R`تكتب الدومين في خانة Host فيتعمل [[example.test.example.test]]. وتمسح سجل SPF وتحط التحقق مكانه. وتضيف السجل في حساب الاستضافة بدل حساب الدومين. وتدوس «تحقق» قبل ما السجل يظهر، وتسأل كتير وهو مش موجود فالـ resolver يفتكر «مفيش». وتفتكر إن [[example.learn.test]] subdomain من [[example.test]]. وتنسخ القيمة ناقصة حرف أو فيها مسافة في الآخر.`
+          },
+          sol: R`المعمل: [[dig +short TXT example.test]] قبل = سطر SPF بس. [[learn.example.test]] [[NOERROR]] (بعد سجل A)، و [[a.b.example.test]] [[NXDOMAIN]]، و [[example.learn.test]] و [[myexample.test]] [[REFUSED]]. بعد السجل: سطرين (التحقق و SPF)، و [[grep -c]] = [[1]]، و [[Resolve-DnsName]] من ويندوز طلّع نفس القيمتين. الغلطة في Host عملت [[example.test.example.test. 3600 IN TXT ...]]. [[wait-txt.sh]] قال [[found after 6s]]، ومن غير السجل [[not found after 4s]] و [[exit=1]]. [[dig +short A learn.example.test]] = [[198.51.100.7]].
+
+اتجرّب على [[dnsmasq]] و [[dig]] في container [[alpine:3.20]]، و [[Resolve-DnsName]] و [[nslookup]] من ويندوز 11. خطوات لوحة الاستضافة نفسها من صفحة مساعدة الشركة، مش متجرّبة. الدومينات والـ IPs مخترعة.`,
+          ref: [
+            { t: "RFC 1034: Domain Names, Concepts and Facilities", url: "https://www.rfc-editor.org/rfc/rfc1034" },
+            { t: "RFC 2308: Negative Caching of DNS Queries", url: "https://www.rfc-editor.org/rfc/rfc2308" },
+            { t: "dnsmasq man page", url: "https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html" },
+            { t: "Microsoft Learn: Resolve-DnsName", url: "https://learn.microsoft.com/en-us/powershell/module/dnsclient/resolve-dnsname" },
+          ],
+          pre: [{ to: "net/dns", why: R`لو لسه مش عارف DNS بيشتغل إزاي` }, "vps/موقع ثابت كبير: tar على ssh"],
+          practice: [
+            { lvl: 'سريع', t: R`معاك [[example.test]] بس. مين من دول تقدر تعمله وليه: [[learn.example.test]]، [[a.b.example.test]]، [[example.learn.test]]، [[myexample.test]]؟ وبعدين اسأل DNS المعمل عن الأربعة وفسّر كل [[status]].`, done: R`قلت أيوه للأولين ولأ للتانيين قبل ما تشغّل، وفسّرت الفرق بين [[NXDOMAIN]] و [[REFUSED]].`, sol: R`~~~bash
+for n in learn.example.test a.b.example.test example.learn.test myexample.test; do
+  printf "%-22s %s\n" "$n" "$(dig @127.0.0.1 A $n | grep -o "status: [A-Z]*")"
+done
+~~~
+
+~~~text الناتج
+learn.example.test     status: NOERROR
+a.b.example.test       status: NXDOMAIN
+example.learn.test     status: REFUSED
+myexample.test         status: REFUSED
+~~~
+
+- [[learn.example.test]] و [[a.b.example.test]]: آخرهم [[.example.test]]، فهما تحته. الأول ليه سجل فـ [[NOERROR]]، والتاني لسه متعملش فـ [[NXDOMAIN]] («أنا المسؤول، ومفيش الاسم ده»): تقدر تعمله.
+- [[example.learn.test]]: آخره [[.learn.test]]، يعني تبع اللي شاري [[learn.test]]. السيرفر بتاعك مالوش دعوة بيه فـ [[REFUSED]].
+- [[myexample.test]]: مفيش نقطة قبل [[example]]، فده دومين تاني خالص، الشبه في الحروف بس.
+
+الغلطة الشائعة: تقرا الاسم من الشمال وتفتكر إن أي اسم فيه [[example]] تبعك.` },
+            { lvl: 'تطبيق', t: R`في المعمل: زوّد سجل التحقق [[hosting-site-verification=4f1c9a7e2b]] على [[@]] من غير ما تلمس سجل SPF، واتأكد من Git Bash ومن PowerShell إن الاتنين موجودين، وبعدد السطور.`, done: R`[[dig +short TXT example.test | wc -l]] = [[2]]، و [[Resolve-DnsName]] بيطلّع القيمتين، والـ SPF زي ما هو بالحرف.`, sol: R`~~~bash
+echo 'txt-record=example.test,"hosting-site-verification=4f1c9a7e2b"' >> dnsmasq.conf
+docker restart lab-dns
+docker exec lab-dns dig @127.0.0.1 +short TXT example.test
+~~~
+
+~~~text الناتج
+"hosting-site-verification=4f1c9a7e2b"
+"v=spf1 include:_spf.mail.example.test ~all"
+~~~
+
+~~~powershell
+(Resolve-DnsName -Type TXT example.test -Server 127.0.0.1).Strings
+~~~
+
+~~~text الناتج
+hosting-site-verification=4f1c9a7e2b
+v=spf1 include:_spf.mail.example.test ~all
+~~~
+
+- [[>>]] بيزوّد سطر في آخر الملف (مش [[>]] اللي بيمسح الملف ويكتب من الأول، وكان هيمسح كل السجلات).
+- [[dnsmasq]] بيقرا الإعدادات وهو بيقوم بس، فلازم [[restart]]. في لوحة حقيقية السجل بيتحفظ لوحده.
+- [[.Strings]] في PowerShell بيطلّع القيم بس من الـ objects اللي [[Resolve-DnsName]] بيرجّعها.
+- لاحظ إن [[dig]] بيطبع القيمة بين [[" "]] و PowerShell من غيرها. ده عرض بس، القيمة واحدة.` },
+            { lvl: 'تطبيق', t: R`صلّح: زميلك ضاف السجل وكتب في خانة Host [[example.test]]، واللوحة بقالها ساعة بتقول «مش لاقياه». ابني الغلطة في المعمل ([[txt-record=example.test.example.test,...]])، ووري بأمر واحد السجل راح فين، وقول إيه اللي يتكتب في Host.`, done: R`[[dig]] على [[example.test.example.test]] طلّع السجل، وعلى [[example.test]] مطلّعوش، وكتبت إن الصح [[@]].`, sol: R`~~~bash
+echo 'txt-record=example.test.example.test,"hosting-site-verification=4f1c9a7e2b"' >> dnsmasq.conf
+docker restart lab-dns
+docker exec lab-dns dig @127.0.0.1 +noall +answer TXT example.test.example.test
+docker exec lab-dns dig @127.0.0.1 +short TXT example.test
+~~~
+
+~~~text الناتج
+example.test.example.test. 3600	IN	TXT	"hosting-site-verification=4f1c9a7e2b"
+"v=spf1 include:_spf.mail.example.test ~all"
+~~~
+
+السجل موجود، بس على اسم تاني: اللوحة بتزوّد [[.example.test]] لوحدها على اللي في Host، فـ [[example.test]] بقى [[example.test.example.test]]. والسؤال على [[example.test]] نفسه مفيهوش غير الـ SPF، وده اللي اللوحة بتسأل عليه.
+
+**التصليح:** امسح السجل الغلط، واعمله تاني بـ Host = [[@]] (بعض اللوحات بتقبل الخانة فاضية بنفس المعنى). وبعدين [[dig +short TXT example.test]] لازم يطلّع سطر التحقق. الغلطة الشائعة: تضيف السجل الصح وتسيب الغلط، فيفضل سجل زبالة في الـ zone.` },
+            { lvl: 'تطبيق', t: R`ابني [[wait-txt.sh <name> <value> [server] [max]]]: بيسأل كل ثانيتين لحد ما TXT بالقيمة دي بالظبط يظهر، ويطبع بعد كام ثانية، ويخرج بـ 1 لو الوقت خلص. جرّبه مرة والسجل مش موجود بحد صغير، ومرة والسجل بيتضاف وهو شغّال.`, done: R`[[not found after 4s]] و [[exit=1]] في الأولى، و [[found after Ns]] و [[exit=0]] في التانية، والقيمة بتتطابق بالسطر كله مش جزء منه.`, sol: R`~~~bash wait-txt.sh
+#!/bin/sh
+# wait-txt.sh <name> <value> [server] [max-seconds]: يستنى لحد ما سجل TXT بالقيمة دي يظهر
+name=$1; want=$2; server=$__{3:+@$3}; max=$__{4:-600}; waited=0
+until dig $server +short TXT "$name" | tr -d '"' | grep -qxF "$want"; do
+  if [ "$waited" -ge "$max" ]; then echo "not found after $__{max}s: $name TXT $want"; exit 1; fi
+  sleep 2; waited=$((waited + 2))
+done
+echo "found after $__{waited}s: $name TXT $want"
+~~~
+
+التجربة التانية محتاجة السكربت يشتغل من **container تاني**، لأن [[docker restart lab-dns]] بيقتل أي أمر شغّال جوه [[lab-dns]] نفسه (جرّبتها الأول جوّاه وخرج بـ [[137]] = اتقتل بـ SIGKILL):
+
+~~~bash
+(sleep 6; echo 'txt-record=example.test,"hosting-site-verification=4f1c9a7e2b"' >> dnsmasq.conf; docker restart lab-dns) &
+MSYS_NO_PATHCONV=1 docker run --rm --network lab-dnsnet -v "$PWD:/cfg" lab-dns sh /cfg/wait-txt.sh example.test hosting-site-verification=4f1c9a7e2b lab-dns 60; echo "exit=$?"
+~~~
+
+~~~text الناتج
+found after 6s: example.test TXT hosting-site-verification=4f1c9a7e2b
+exit=0
+~~~
+
+ومن غير السجل وبحد ٤:
+
+~~~text الناتج
+not found after 4s: example.test TXT hosting-site-verification=4f1c9a7e2b
+exit=1
+~~~
+
+- [[grep -x]] مهم: من غيره قيمة قديمة زي [[hosting-site-verification=4f1c9a7e2b-old]] كانت هتعدّي.
+- [[dig @lab-dns]]: [[dig]] بيقبل اسم السيرفر مش IP بس، وجوه شبكة Docker الاسم بيتحل لوحده.
+- [[&]] في الأول بيشغّل الإضافة في الخلفية بعد ٦ ثواني، عشان تشوف السكربت بيستنى فعلًا.` },
+            { lvl: 'تحدي', t: R`اشرحها: صاحب الشغل بيقول «أنا اديتك access على حسابي، ليه لسه مش شغال؟ وليه مش عايزين ننقل الدومين وخلاص؟». اكتب له ٥ سطور من غير مصطلحات، فيها الحلول التلاتة ومين بيقرر إيه.`, done: R`الكلام بيفرّق بين «تدير الحساب» و «تملك الدومين»، وفيه إن السجل مبيأثرش على الإيميل والموقع، وإن نقل الدومين قراره هو.`, sol: R`**إجابة نموذجية:**
+
+1. الـ access اللي ادتهولي بيخليني أدخل حسابك وأعدّل فيه، بس الشركة لسه شايفة إن الدومين بتاعك انت، والموقع الجديد على حساب تاني فهي رافضة لحد ما نثبت إننا نفس الناس.
+2. أسهل إثبات: أكتب سطر صغير في إعدادات الدومين عندك (اسمه سجل TXT)، الشركة بتقراه وتعرف إن صاحب الدومين موافق. الدومين بيفضل في حسابك.
+3. السطر ده مالوش أي تأثير على الموقع الحالي ولا على الإيميل، ونقدر نسيبه.
+4. الحل التاني إننا ننقل الدومين كله لحساب الاستضافة، وده معناه إن الدومين وتجديده وفلوسه يبقوا هناك. ده قرارك انت مش قراري.
+5. ولو مستعجلين، نشغّل الموقع على اسم مؤقت من الشركة النهارده، ونحوّله للاسم الحقيقي أول ما واحد من الاتنين يخلص.
+
+ليه الشكل ده: كل سطر فكرة واحدة، والقرار اللي محتاجه منه (نقل ولا لأ) واضح إنه بتاعه، ومفيش ولا كلمة زي DNS zone أو verification.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf '"hosting-site-verification=4f1c9a7e2b"\n"v=spf1 include:_spf.mail.example.test ~all"\n' > answer.txt
+tr -d '"' < answer.txt | grep -qxF "hosting-site-verification=4f1c9a7e2b" && echo "exact: found"
+tr -d '"' < answer.txt | grep -qxF "hosting-site-verification=4f1c9a7e" || echo "partial: not matched"
+for n in learn.example.test a.b.example.test example.learn.test myexample.test; do
+  case "$n" in *.example.test) echo "$n: under example.test";; *) echo "$n: not yours";; esac
+done`, expect: [R`exact: found`, R`partial: not matched`, R`learn.example.test: under example.test`, R`a.b.example.test: under example.test`, R`example.learn.test: not yours`, R`myexample.test: not yours`] },
+          ],
         }
       ]
     }

@@ -2099,6 +2099,1229 @@ echo "dirty: $(git status --short | wc -l | tr -d ' ')"
 git status --short --ignored
 ls white-friday.php config.php`, expect: [R`local exit=1`, R`no_git_on_server`, R`./prices.php`, R`./white-friday.php`, R`Files server-copy/prices.php and laptop/prices.php differ`, R`Only in server-copy: white-friday.php`, R` D .gitignore`, R`?? config.php`, R`dirty: 0`, R`!! config.php`, R`!! uploads/`] },
           ],
+        },
+        {
+          cmd: "قبل git reset --hard على السيرفر",
+          title: "git pull رفض على السيرفر و reset --hard هو الحل السهل: ٤ أسئلة قبله، ونسخة من اللي هيضيع",
+          learn: R`تعرف قبل [[git reset --hard origin/main]] على سيرفر: إيه اللي هيضيع (التعديلات على ملفات متتبّعة) وإيه اللي هيفضل (الملفات الجديدة والمتجاهلة)، وإيه اللي هينزل ([[HEAD..origin/main]])، وهل تعديل السيرفر بيتقاطع مع اللي نازل، وفيه رام وديسك للـ build ولا لأ. وتاخد التعديل في patch بتاريخ قبل ما تمسحه، لأن [[reflog]] مبيرجّعش شغل متعملهوش commit.`,
+          out: R`ملف [[server-hotfix-<date>.patch]] فيه تعديل السيرفر، و [[git status --short]] بعد الـ reset فيه الملفات الجديدة بس، و [[.env]] و [[logs/]] لسه موجودين، و [[git log -1]] = [[origin/main]].`,
+          desc: R`على السيرفر [[git pull --ff-only]] رفض: [[Your local changes to the following files would be overwritten by merge: prices.js]]. حد عدّل [[prices.js]] هنا مباشرة. الحل اللي بيتقال على طول: [[git reset --hard origin/main]]. هو فعلًا بيحلها، بس بيمسح التعديل ده من غير رجعة، ومحدش عارف هو كان إيه.
+قبل الـ reset، ٤ أسئلة بالترتيب:
+1. **إيه اللي هيضيع؟** [[git status --short]]: [[ M]] (ملف متتبّع اتعدّل) هيرجع زي الريبو. [[??]] (جديد) و [[!!]] (متجاهل زي [[.env]] و [[logs/]]) مش هيتلمسوا.
+2. **إيه اللي نازل؟** [[git fetch]] و [[git log --oneline HEAD..origin/main]] و [[git diff --stat HEAD origin/main]].
+3. **التعديل بيتقاطع مع النازل؟** [[comm -12]] بين الملفات اللي اتعدّلت هنا واللي نازلة.
+4. **فيه مكان للـ build؟** [[free -h]] و [[df -h /]]، خصوصًا على سيرفر مشترك.
+وبعدين [[git diff > ../server-hotfix-$(date +%F).patch]]، وبعدين الـ reset.`,
+          example: R`git status --short
+git status --short --ignored | grep '^!!'
+git fetch -q && git log --oneline HEAD..origin/main
+git diff --stat HEAD origin/main
+comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort)
+free -h && df -h /
+git diff > ../server-hotfix-$(date +%F).patch && cat ../server-hotfix-$(date +%F).patch
+git reset --hard origin/main
+git status --short && git log --oneline -1`,
+          lines: [
+            R`السؤال الأول: [[ M]] = ملف git عارفه اتعدّل هنا (ده اللي هيضيع)، و [[??]] = ملف git ميعرفوش (مش هيتلمس).`,
+            R`الملفات اللي [[.gitignore]] بيتجاهلها ([[!!]]): [[.env]] و [[logs/]]. [[reset --hard]] مبيلمسهاش. ([[git clean -fdx]] هو اللي بيمسحها، ومش هنستخدمه.)`,
+            R`السؤال التاني: [[fetch]] بيجيب الجديد من غير ما يغيّر ملف، و [[HEAD..origin/main]] = الـ commits اللي في [[origin/main]] ومش عندك.`,
+            R`الملفات اللي هتتغيّر من النازل، وعدد السطور في كل واحد.`,
+            R`السؤال التالت: [[<(...)]] بيدي ناتج أمر كأنه ملف، و [[comm -12]] بيطلّع اللي في اللستتين: ملف اتعدّل هنا **و** نازل له تعديل. ده الملف اللي لازم تفهم الفرق فيه قبل ما تمسح.`,
+            R`السؤال الرابع: الرام والديسك قبل build تقيل.`,
+            R`النسخة: كل تعديلات الملفات المتتبّعة في ملف patch برّه الريبو، بتاريخ النهارده، وتقراه.`,
+            R`الـ reset: الفرع والـ index والملفات المتتبّعة = [[origin/main]] بالظبط.`,
+            R`التأكيد: مفيش [[ M]]، و آخر commit = اللي على [[origin/main]].`,
+          ],
+          try: R`في فولدر تجربة: ريبو bare، و [[laptop]] و [[server]]. على [[server]] عدّل [[prices.js]] واعمل [[logs/app.log]] و [[.env]] (متجاهلين) و [[notes.txt]] (جديد). على [[laptop]] غيّر [[prices.js]] كمان وزوّد ملف، و push. على [[server]]: جرّب [[git pull --ff-only]]، وبعدين الأسئلة الأربعة، والـ patch، والـ reset، وشوف مين فضل. وبعدين جرّب ترجّع التعديل بـ [[git reflog]] (مش هتعرف) وبالـ patch.`,
+          teach: R`## العَرَض
+
+~~~text git pull --ff-only   (على السيرفر)
+error: Your local changes to the following files would be overwritten by merge:
+	prices.js
+Please commit your changes or stash them before you merge.
+Aborting
+Updating 21a58f7..13a9936
+~~~
+
+[[git]] رفض يكتب فوق تعديل في [[prices.js]] اتعمل على السيرفر نفسه. ده **حماية**، مش مشكلة. السؤال: التعديل ده إيه، وعايزه ولا لأ؟
+
+---
+
+## المعمل
+
+ريبو bare ([[origin.git]] مكان GitHub)، و [[laptop]]، و [[server]]. على [[server]]:
+
+| الملف | الحالة | اتعمل إزاي |
+|---|---|---|
+| [[prices.js]] | متتبّع، اتعدّل هنا ([[100]] ← [[90]]) | حد عمل hotfix على السيرفر |
+| [[notes.txt]] | جديد، git ميعرفوش | ملاحظة حد سابها |
+| [[.env]] | متجاهل ([[.gitignore]]) | أسرار السيرفر |
+| [[logs/app.log]] | متجاهل | لوج التطبيق |
+
+وعلى [[laptop]] اتعمل commitين: [[prices.js]] ([[100]] ← [[120]]) و [[tax.js]] جديد، وتعديل في [[config.env.example]].
+
+---
+
+## ١. إيه اللي هيضيع؟
+
+~~~bash
+git status --short
+git status --short --ignored | grep '^!!'
+~~~
+
+~~~text الناتج
+ M prices.js
+?? notes.txt
+!! .env
+!! logs/
+~~~
+
+| الرمز | معناه | بعد [[reset --hard]] |
+|---|---|---|
+| [[ M]] | ملف متتبّع اتعدّل ومتعملوش commit | **بيرجع زي الريبو: التعديل بيضيع** |
+| [[??]] | ملف جديد git ميعرفوش | زي ما هو |
+| [[!!]] | متجاهل في [[.gitignore]] | زي ما هو |
+
+ده الفرق اللي ناس كتير مش عارفاه: [[reset --hard]] بيلمس **الملفات اللي git متابعها بس**. اللوجات والـ [[.env]] والملفات الجديدة بتفضل. (اللي بيمسحهم [[git clean]]، ودرسه في تاب git.)
+
+---
+
+## ٢. إيه اللي نازل؟
+
+~~~bash
+git fetch -q && git log --oneline HEAD..origin/main
+git diff --stat HEAD origin/main
+~~~
+
+~~~text الناتج
+13a9936 config example
+52de954 new price and tax
+ config.env.example | 1 +
+ prices.js          | 2 +-
+ tax.js             | 1 +
+ 3 files changed, 3 insertions(+), 1 deletion(-)
+~~~
+
+- [[HEAD..origin/main]]: «اللي في [[origin/main]] ومش في [[HEAD]]». يعني اللي هينزل.
+- [[git diff --stat HEAD origin/main]]: الفرق بين الـ commit اللي السيرفر عليه والجديد، ملف ملف. (مش بيقارن بالملفات على الديسك، بيقارن commits.)
+
+---
+
+## ٣. التعديل اللي هنا بيتقاطع مع النازل؟
+
+~~~bash
+comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort)
+~~~
+
+~~~text الناتج
+prices.js
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[git diff --name-only]] | الملفات اللي اتعدّلت على الديسك هنا |
+| [[git diff --name-only HEAD origin/main]] | الملفات اللي النازل هيغيّرها |
+| [[<(...)]] | process substitution: ناتج الأمر كأنه ملف (bash، مش [[sh]]) |
+| [[comm -12]] | اللي في الاتنين (درس [[comm]] في تاب vps) |
+
+[[prices.js]] اتعدّل هنا ([[90]]) **ونازل له تعديل** ([[120]]). يعني لازم حد يقرر: السعر الصح كام؟ متمسحش قبل ما تسأل.
+
+---
+
+## ٤. فيه مكان للـ build؟
+
+~~~bash
+free -h
+df -h /
+~~~
+
+~~~text الناتج (container ubuntu:24.04 على جهاز المعمل)
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.1Gi        13Gi       4.3Mi       852Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+overlay        1007G  7.8G  948G   1% /
+~~~
+
+- [[available]] (مش [[free]]) هو اللي يقدر يتاخد فعلًا: بيحسب الكاش اللي ينفع يتساب.
+- [[Use%]] الديسك: لو فوق ٩٠٪ build تقيل ([[npm ci]] و [[next build]] و [[docker build]]) ممكن يقع في النص، أو يملا الديسك فقاعدة البيانات توقف.
+- على سيرفر صغير مشترك (رام ١ أو ٢ جيجا): build بيقع بـ [[Killed]] من الـ OOM killer. ابني على جهازك أو في CI وانقل الناتج.
+
+---
+
+## ٥. خد نسخة من اللي هيضيع
+
+~~~bash
+git diff > ../server-hotfix-$(date +%F).patch
+cat ../server-hotfix-$(date +%F).patch
+~~~
+
+~~~text الناتج
+diff --git a/prices.js b/prices.js
+index bd3279f..abb8a60 100644
+--- a/prices.js
++++ b/prices.js
+@@ -1,2 +1,2 @@
+-const PRICE = 100;
++const PRICE = 90;
+ module.exports = { PRICE };
+~~~
+
+- الملف **برّه** الريبو ([[../]])، عشان الـ reset ولا [[git clean]] ميلمسوهوش.
+- [[$(date +%F)]] = [[2026-12-22]]، فلو عملتها كذا يوم مبيكتبش فوق.
+- ابعت الملف ده لصاحب الشغل: «ده كان متعدّل على السيرفر، عايزه؟».
+
+ليه مش [[git stash]]؟ ينفع، بس الـ stash بيفضل جوه [[.git]] على السيرفر، ومحدش هيفتكره بعد شهر، ولو الريبو اتعمل clone من جديد بيضيع. الـ patch ملف تقدر تبعته وتقراه.
+
+---
+
+## ٦. الـ reset، وإيه اللي فضل
+
+~~~bash
+git reset --hard origin/main
+git status --short
+git status --short --ignored | grep '^!!'
+head -1 prices.js
+ls notes.txt logs/app.log .env
+~~~
+
+~~~text الناتج
+HEAD is now at 13a9936 config example
+?? notes.txt
+!! .env
+!! logs/
+const PRICE = 120;
+.env
+logs/app.log
+notes.txt
+~~~
+
+[[prices.js]] بقى [[120]] (الريبو)، والتلاتة التانيين زي ما هما بالظبط زي ما الجدول في ١ قال.
+
+---
+
+## ٧. ليه النسخة ضرورية: reflog مبيرجّعش ده
+
+~~~text git reflog -3
+13a9936 HEAD@{0}: reset: moving to origin/main
+21a58f7 HEAD@{1}: clone: from .../origin.git
+~~~
+
+[[reflog]] بيسجّل حركة [[HEAD]] بين **commits**. التعديل على [[prices.js]] عمره ما بقى commit، فمش موجود في أي حتة جوه [[.git]]. الـ patch هو النسخة الوحيدة. ولو عايز ترجّعه فوق الجديد:
+
+~~~text git apply --check ../server-hotfix-2026-12-22.patch
+error: patch failed: prices.js:1
+error: prices.js: patch does not apply
+~~~
+
+طبيعي: الـ patch متعمل على [[100]] والملف دلوقتي [[120]]. ده اللي السؤال التالت كان بيحذّر منه، والحل قرار بشري (السعر الصح كام)، وبعدين تعديل في الريبو و push.
+
+---
+
+## ٨. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[git reset --hard]] على طول | التعديل بيضيع من غير ما حد يعرف كان إيه |
+| [[git stash]] وبعدين [[pull]] و [[stash pop]] | [[pop]] هيعمل conflict في [[prices.js]] على السيرفر الحي، والموقع ممكن يشتغل بملف فيه علامات [[<<<<<<<]] |
+| [[git checkout -- .]] | نفس [[reset --hard]] للملفات، من غير ما يحرّك الفرع |
+| [[git clean -fdx]] «عشان يبقى نضيف» | بيمسح [[.env]] و [[logs/]] و [[notes.txt]]، يعني أسرار السيرفر |
+| commit على السيرفر و push | ممكن لو التعديل مطلوب، بس بهوية السيرفر ومن غير مراجعة. الـ patch بيعدّي على صاحب الشغل الأول |
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر |
+|---|---|
+| هيضيع إيه؟ | [[git status --short]]: [[ M]] بس |
+| هيفضل إيه؟ | [[??]] و [[!!]] ([[--ignored]]) |
+| نازل إيه؟ | [[git fetch]] ثم [[git log --oneline HEAD..origin/main]] و [[git diff --stat HEAD origin/main]] |
+| فيه تقاطع؟ | [[comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort)]] |
+| فيه مكان؟ | [[free -h]] ([[available]]) و [[df -h /]] |
+| النسخة | [[git diff > ../server-hotfix-$(date +%F).patch]] |
+| بعدها | [[git reset --hard origin/main]] و [[git status --short]] |`,
+          deep: {
+            why: R`[[reset --hard]] من أكتر الأوامر اللي بتتقال «جرّب ده» في أي منتدى، وهو فعلًا بيحل رفض [[pull]]. بس على سيرفر، التعديل اللي بيتمسح ممكن يكون hotfix حد عمله الساعة ٢ بالليل وصلّح بيه مشكلة حقيقية، ومسحه بيرجّع المشكلة. الأربع أسئلة بياخدوا دقيقة، وبيحوّلوا «امسح وخلاص» لقرار.`,
+            how: R`[[git reset --hard <commit>]] بيحرّك الفرع للـ commit ده، ويكتب الـ index منه، ويكتب كل ملف **متتبّع** في الـ working tree منه. الملفات اللي مش في الـ index (جديدة أو متجاهلة) مالهاش نسخة في الـ commit فمبيلمسهاش. و [[reflog]] بيسجّل كل مكان [[HEAD]] كان بيشاور عليه، وده commits بس؛ التعديل اللي متعملوش [[add]] مالوش object في [[.git]] أصلًا (واللي اتعمله [[add]] ومتعملوش commit ليه blob ممكن يتلاقى بـ [[git fsck --lost-found]]، بس من غير اسم ملف).`,
+            when: R`أي مرة [[git pull]] يرفض على سيرفر، أو سكربت نشر فيه [[git reset --hard]]، أو قبل ما تشغّل سكربت حد تاني على سيرفر. والسكربت نفسه يعمل الأسئلة دي: يرفض لو [[git status --short]] فيه [[ M]]، أو يعمل الـ patch لوحده قبل الـ reset.`,
+            mistakes: R`تفتكر إن [[reset --hard]] بيمسح [[.env]] و اللوجات (مش بيمسحهم)، فتعمل [[git clean -fdx]] «عشان تبقى متأكد» فتمسح الأسرار. وتفتكر إن [[reflog]] هيرجّع التعديل. وتحط الـ patch جوه الريبو. وتعمل [[stash pop]] على السيرفر الحي فيبقى فيه conflict markers في الكود الشغّال. وتنسى [[git fetch]] قبل [[HEAD..origin/main]] فتشوف لستة قديمة. وتعمل build على سيرفر رامه مش كفاية.`
+          },
+          sol: R`في المعمل (Git Bash، و [[core.autocrlf=false]]): [[git pull --ff-only]] رفض بـ [[Your local changes ... prices.js]]. [[git status --short]]: [[ M prices.js]] و [[?? notes.txt]]، و [[--ignored]]: [[!! .env]] و [[!! logs/]]. النازل: [[13a9936 config example]] و [[52de954 new price and tax]]، و [[--stat]] ٣ ملفات. [[comm -12]] طلّع [[prices.js]]. الـ patch ٨ سطور ([[-100]] و [[+90]]). بعد [[reset --hard]]: [[HEAD is now at 13a9936]]، و [[prices.js]] = [[120]]، و [[notes.txt]] و [[.env]] و [[logs/app.log]] موجودين. [[reflog]] فيه الـ reset والـ clone بس، و [[git apply --check]] للـ patch: [[patch does not apply]]. [[free -h]] و [[df -h /]] في [[ubuntu:24.04]].`,
+          ref: [
+            { t: "git docs: git-reset (--hard)", url: "https://git-scm.com/docs/git-reset" },
+            { t: "git docs: git-status (short format)", url: "https://git-scm.com/docs/git-status#_short_format" },
+            { t: "git docs: gitrevisions (A..B)", url: "https://git-scm.com/docs/gitrevisions#_dotted_range_notations" },
+            { t: "procps: free(1)", url: "https://man7.org/linux/man-pages/man1/free.1.html" },
+          ],
+          pre: ["vps/المصدر الحقيقي على السيرفر", { to: "git/git reset", why: R`لو لسه مش عارف الفرق بين [[--soft]] و [[--mixed]] و [[--hard]]` }],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تشغّل: سيرفر فيه [[ M app.js]] و [[?? cache.tmp]] و [[!! .env]] و [[!! uploads/]]. بعد [[git reset --hard origin/main]] مين هيتغيّر ومين لأ؟ وبعد [[git clean -fd]]؟ وبعد [[git clean -fdx]]؟ وبعدين اعمل الحالة وجرّب الـ [[-n]] (dry run) بتاع [[clean]].`, done: R`التوقع: reset بيلمس [[app.js]] بس، و [[clean -fd]] بيمسح [[cache.tmp]]، و [[-fdx]] بيمسح الكل، و [[git clean -n]] و [[-nx]] أكدوا ده من غير ما يمسحوا.`, sol: R`~~~bash
+git init -q demo && cd demo && printf '.env\nuploads/\n' > .gitignore && echo 1 > app.js && git add -A && git -c user.name=d -c user.email=d@x.test commit -qm init
+echo 2 > app.js && echo t > cache.tmp && echo S=1 > .env && mkdir uploads && echo img > uploads/a.jpg
+git reset -q --hard && git status --short --ignored
+git clean -nd
+git clean -ndx
+~~~
+
+~~~text الناتج
+?? cache.tmp
+!! .env
+!! uploads/
+Would remove cache.tmp
+Would remove .env
+Would remove cache.tmp
+Would remove uploads/
+~~~
+
+- بعد [[reset --hard]]: [[app.js]] رجع ([[ M]] اختفى)، والتلاتة التانيين زي ما هما.
+- [[git clean -nd]]: [[-n]] = قول بس متمسحش، و [[-d]] = والفولدرات كمان. بيمسح [[??]] بس: [[cache.tmp]].
+- [[-x]]: والمتجاهلين كمان. هنا [[.env]] و [[uploads/]] (صور الزوار!) هيروحوا.
+
+الغلطة الشائعة: تكتب [[git clean -fdx]] على سيرفر «عشان يبقى زي الريبو بالظبط» فتمسح الأسرار والملفات المرفوعة. دايمًا [[-n]] الأول.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: على السيرفر [[HEAD]] = [[A]]، و [[origin/main]] = [[A-B-C]]. إيه اللي هيطلع من [[git log --oneline HEAD..origin/main]]؟ ومن [[git log --oneline origin/main..HEAD]]؟ ولو السيرفر عنده commit محلي [[X]] فوق [[A]]؟ ابني الحالة وشغّل.`, done: R`توقعت [[C]] و [[B]] للأول وفاضي للتاني، ومع [[X]] التاني بيطلّع [[X]]، وعرفت إن [[reset --hard]] كان هيضيّع [[X]] كمان (بس [[reflog]] يرجّعه).`, sol: R`~~~bash
+git init -q --bare -b main o.git && git clone -q o.git a 2>/dev/null && cd a
+for m in A B C; do echo $m > f; git add f; git -c user.name=d -c user.email=d@x.test commit -qm $m; done
+git push -q origin main && git reset -q --hard HEAD~2
+echo "-- HEAD..origin/main:"; git log --format=%s HEAD..origin/main
+echo "-- origin/main..HEAD:"; git log --format=%s origin/main..HEAD
+echo X > g && git add g && git -c user.name=d -c user.email=d@x.test commit -qm X
+echo "-- with X, origin/main..HEAD:"; git log --format=%s origin/main..HEAD
+git reset -q --hard origin/main && git log --format=%s -1 && git reflog -2 --format='%gs'
+~~~
+
+~~~text الناتج
+-- HEAD..origin/main:
+C
+B
+-- origin/main..HEAD:
+-- with X, origin/main..HEAD:
+X
+C
+reset: moving to origin/main
+commit: X
+~~~
+
+- [[A..B]] = «في B ومش في A». فـ [[HEAD..origin/main]] = النازل، و [[origin/main..HEAD]] = اللي عندك بس (commits محلية).
+- لما فيه [[X]]: [[reset --hard origin/main]] بيشيله من الفرع. **بس** ده commit، فـ [[reflog]] شايله ([[commit: X]])، وترجّعه بـ [[git branch rescue HEAD@{1}]].
+- فاسأل السؤالين على السيرفر: [[HEAD..origin/main]] (نازل إيه) و [[origin/main..HEAD]] (فيه commits محلية هتتشال؟).` },
+            { lvl: 'تطبيق', t: R`ابني [[safe-reset.sh]]: بيعمل [[fetch]]، ويطبع اللي هيضيع واللي نازل والتقاطع، ولو فيه [[ M]] بيعمل [[../server-hotfix-<date>-<time>.patch]] ويطبع مكانه، ولو فيه commits محلية بيرفض إلا بـ [[--force]]، وبعدين [[reset --hard]] ويطبع [[git log -1]].`, done: R`على المعمل بيطبع [[will lose: prices.js]] و [[overlap: prices.js]] و [[saved: ../server-hotfix-...patch]] و [[now at 13a9936]]، وتشغيله تاني بيقول [[nothing to lose]]، وبعد commit محلي بيرفض بكود 1.`, sol: R`~~~bash safe-reset.sh
+#!/usr/bin/env bash
+# safe-reset.sh [--force]: reset --hard لـ origin/main بعد ما ياخد نسخة من اللي هيضيع
+set -euo pipefail
+git fetch -q origin
+local_commits=$(git rev-list --count origin/main..HEAD)
+if [ "$local_commits" -gt 0 ] && [ "$__{1:-}" != "--force" ]; then
+  echo "refusing: $local_commits local commit(s) not on origin/main:"; git log --oneline origin/main..HEAD; exit 1
+fi
+lose=$(git diff --name-only HEAD)
+echo "incoming: $(git rev-list --count HEAD..origin/main) commit(s)"
+if [ -z "$lose" ]; then
+  echo "nothing to lose"
+else
+  echo "will lose: $(echo $lose)"
+  overlap=$(comm -12 <(echo "$lose" | sort) <(git diff --name-only HEAD origin/main | sort))
+  [ -n "$overlap" ] && echo "overlap: $(echo $overlap)"
+  p=../server-hotfix-$(date +%F-%H%M%S).patch
+  git diff HEAD > "$p"; echo "saved: $p"
+fi
+git reset -q --hard origin/main
+echo "now at $(git log --oneline -1)"
+~~~
+
+~~~text bash safe-reset.sh (مرتين، وبعدين بعد commit محلي)
+incoming: 2 commit(s)
+will lose: prices.js
+overlap: prices.js
+saved: ../server-hotfix-2026-12-22-213401.patch
+now at 13a9936 config example
+incoming: 0 commit(s)
+nothing to lose
+now at 13a9936 config example
+refusing: 1 local commit(s) not on origin/main:
+a1d11e3 local X
+~~~
+
+- [[git rev-list --count A..B]]: عدد الـ commits بدل اللستة.
+- [[git diff --name-only HEAD]] (بـ [[HEAD]]): المتعدّل سواء اتعمله [[add]] أو لأ. من غير [[HEAD]] كان هيفوّت اللي اتعمله [[add]].
+- [[$(echo $lose)]] من غير تنصيص: بيحط الأسامي في سطر واحد بمسافات.
+- [[%H%M%S]] في اسم الـ patch: تشغيلتين في نفس اليوم مبيكتبوش فوق بعض.` },
+            { lvl: 'تحدي', t: R`اشرحها: زميل كتب في جروب الشغل «اعمل [[git reset --hard && git clean -fdx]] على السيرفر وخلاص». اكتب رد في ٤ سطور: إيه اللي هيحصل للـ [[.env]] والصور المرفوعة والـ hotfix، وإيه الأمرين اللي تعملهم قبلها.`, done: R`الرد فيه إن [[clean -fdx]] بيمسح [[.env]] و [[uploads/]]، وإن الـ hotfix بيضيع ومش في [[reflog]]، وإن البديل [[git status --short]] و [[git diff > patch]] ثم [[reset --hard]] من غير [[clean]].`, sol: R`**رد نموذجي:**
+
+1. [[reset --hard]] لوحده هيرجّع الملفات اللي git متابعها، فأي hotfix على السيرفر هيضيع، ومش هيبقى في [[reflog]] لأنه عمره ما بقى commit.
+2. [[clean -fdx]] بعده أخطر: [[-x]] بيمسح كمان الملفات المتجاهلة، يعني [[.env]] (كلمات السر) و [[uploads/]] (صور الناس)، ودول مش في git أصلًا عشان نرجّعهم.
+3. قبلها: [[git status --short]] (لو فيه [[ M]] يبقى فيه تعديل هيضيع) و [[git diff > ../server-hotfix-$(date +%F).patch]] عشان نحتفظ بيه.
+4. وبعدها [[git reset --hard origin/main]] لوحده، من غير [[clean]]. ولو محتاجين نمسح ملفات زيادة: [[git clean -nd]] الأول ونشوف اللستة.
+
+ليه كده: كل سطر بيربط الأمر بحاجة ملموسة هتضيع، والبديل جاهز ينسخه، ومفيش «انت غلطان».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=d GIT_AUTHOR_EMAIL=d@x.test GIT_COMMITTER_NAME=d GIT_COMMITTER_EMAIL=d@x.test GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
+git init -q --bare -b main origin.git && git clone -q origin.git laptop 2>/dev/null && cd laptop
+printf 'const PRICE = 100;\n' > prices.js && printf '.env\nlogs/\n' > .gitignore && git add -A && git commit -qm first && git push -q origin main && cd ..
+git clone -q origin.git server && cd server && sed -i.bak 's/100/90/' prices.js && rm prices.js.bak && mkdir logs && echo ok > logs/app.log && echo S=1 > .env && echo t > notes.txt && cd ..
+cd laptop && printf 'const PRICE = 120;\n' > prices.js && git commit -qam price && git push -q origin main && cd ../server
+git fetch -q
+git status --short
+echo "overlap: $(comm -12 <(git diff --name-only | sort) <(git diff --name-only HEAD origin/main | sort))"
+git diff > ../hotfix.patch && echo "patch lines: $(wc -l < ../hotfix.patch | tr -d ' ')"
+git reset -q --hard origin/main
+cat prices.js; ls .env logs/app.log notes.txt`, expect: [R` M prices.js`, R`?? notes.txt`, R`overlap: prices.js`, R`patch lines: 7`, R`const PRICE = 120;`, R`logs/app.log`] },
+          ],
+        },
+        {
+          cmd: "نشر ملف يدوي بـ md5sum",
+          title: "تصليح ملف واحد على سيرفر مفيهوش git: بصمة قبل وبعد، ونسخة جنبه، و 502 أول ٢٠ ثانية مش فشل، وأمر الرجوع لوحده",
+          learn: R`تنشر تصليح ملف على سيرفر النسخ فيه يدوي من غير ما تكتب فوق تعديل حد تاني: تقارن بصمة الملف على السيرفر ببصمة النسخة اللي التصليح مبني عليها (LF و CRLF)، وتتأكد إن الملف المرفوع وصل سليم، وتاخد نسخة جنبه، وتستنى التطبيق يقوم بدل ما تفتكر الـ 502 فشل، وتثبت التصليح بطلب حقيقي، ومتبعتش أمر الرجوع جنب أوامر الفحص.`,
+          out: R`بصمة السيرفر قبل = بصمة [[2c10b7a]] بـ CRLF، والمرفوع = المحلي ([[754b3b7b...]])، و [[ready after 21s]]، وطلب من غير توقيع أو بتوقيع غلط بيرجّع [[401 {"error":"Invalid HMAC signature"}]] والصح [[200]].`,
+          desc: R`على السيرفر تطبيق Node شغّال بـ pm2 من فولدر **مش ريبو** (النشر بيتعمل بنسخ الملفات). فيه ثغرة في [[src/webhook.js]]: طلب **من غير** توقيع بيعدّي. عندك التصليح في commit على جهازك، ولازم تنقل الملف ده بس.
+الخطوات بالترتيب، وأي خطوة تطلع غلط = وقف:
+1. **بصمة السيرفر = النسخة اللي التصليح مبني عليها؟** [[md5sum]] على السيرفر، وقدامه [[git show <base>:file | md5sum]] بنسختين: LF (اللي جوه git) و CRLF (لو الملف اتنسخ قبل كده من ويندوز). لو مش مطابق ولا واحدة، حد عدّل الملف هناك، ونسختك هتمسح تعديله.
+2. **ارفع لفولدر مؤقت، وقارن بصمة المرفوع بالمحلي.**
+3. **نسخة جنب الملف:** [[cp -p f f.bak-YYYYMMDD]].
+4. **بدّل و [[pm2 restart]]، واستنى:** التطبيق بياخد وقت يقوم (هنا ٢٠ ثانية، و ts-node ممكن دقيقة ونص)، و nginx بيرجّع [[502]] في الوقت ده. ده مش فشل.
+5. **اثبت التصليح نفسه** بطلب من برّه: توقيع غلط لازم يرجع [[401]].
+وأمر الرجوع يتكتب ويتحفظ، بس **ميتبعتش** غير لوحده لما تحتاجه.`,
+          example: R`git show 2c10b7a:src/webhook.js | md5sum; git show 2c10b7a:src/webhook.js | sed 's/$/\r/' | md5sum
+ssh deploy@203.0.113.30 'cd /srv/api && md5sum server.js src/webhook.js'
+scp src/webhook.js deploy@203.0.113.30:/tmp/upload/src/webhook.js
+md5sum src/webhook.js; ssh deploy@203.0.113.30 'md5sum /tmp/upload/src/webhook.js'
+ssh deploy@203.0.113.30 'cd /srv/api && cp -p src/webhook.js src/webhook.js.bak-$(date +%Y%m%d)'
+ssh deploy@203.0.113.30 'cd /srv/api && mv /tmp/upload/src/webhook.js src/webhook.js && pm2 restart api'
+until [ "$(curl -s -o /dev/null -w '%{http_code}' https://api.example.test/health)" = 200 ]; do sleep 1; done
+curl -s -X POST -d '{"id":1}' -H "X-Signature: deadbeef" -w " %{http_code}\n" https://api.example.test/webhook`,
+          lines: [
+            R`البصمة المتوقعة للملف في النسخة اللي على السيرفر ([[2c10b7a]]): [[git show commit:path]] بيطلّع الملف زي ما هو في الـ commit (دايمًا LF)، و [[sed 's/$/\r/']] بيزوّد [[\r]] في آخر كل سطر عشان تعمل نسخة CRLF وتحسب بصمتها.`,
+            R`بصمة الملفات على السيرفر نفسه. لازم تطابق واحدة من الاتنين اللي فوق.`,
+            R`ارفع لفولدر مؤقت، مش فوق الملف الحي على طول.`,
+            R`بصمة المرفوع = بصمة اللي عندك؟ كده الملف وصل كامل ومن غير ما حاجة تغيّره في الطريق.`,
+            R`نسخة جنب الملف. [[-p]] بيحافظ على الصلاحيات والتاريخ، و [[$(date +%Y%m%d)]] بيكتب التاريخ في الاسم.`,
+            R`[[mv]] من [[/tmp]] للفولدر (لو نفس الديسك: لحظة واحدة)، وبعدين [[pm2 restart]].`,
+            R`استنى لحد ما [[/health]] يرجّع 200، بدل ما تقرر من أول طلب.`,
+            R`الدليل إن التصليح نفسه اشتغل: توقيع غلط بيترفض بـ 401 (قبل التصليح كان الطلب من غير توقيع بيعدّي بـ 200).`,
+          ],
+          try: R`ابني المعمل: container من [[node:22-alpine]] و [[npm i -g pm2]]، والتطبيق في [[/srv/api]] (منسوخ بـ [[docker cp]] بـ CRLF)، و container [[nginx:1.27-alpine]] قدامه بـ [[proxy_pass]]. امشي على الخطوات، وقيس الثواني لحد [[200]]، وجرّب ٣ طلبات للـ webhook. وبعدين الصق «أوامر الفحص + أمر الرجوع» مرة واحدة، وشوف البصمة رجعت لإيه.`,
+          teach: R`## الحالة
+
+- سيرفر فيه [[/srv/api]] (Node، شغّال بـ [[pm2]] باسم [[api]])، والنشر عليه بالنسخ: مفيش [[.git]].
+- [[src/webhook.js]] فيه ثغرة: [[return !sig || sig === want]] = لو مفيش توقيع خالص، عدّي.
+- على جهازك الريبو: [[2c10b7a webhook v1]] (اللي على السيرفر) و [[01a9d45 webhook: reject missing or wrong signature]] (التصليح).
+
+قبل التصليح، طلب من غير توقيع:
+
+~~~text wget -S -qO- --post-data='{}' http://127.0.0.1:3000/webhook
+  HTTP/1.1 200 OK
+  Content-Type: application/json
+~~~
+
+---
+
+## المعمل
+
+| الدور | فيه |
+|---|---|
+| السيرفر | container [[lab-api]] من [[node:22-alpine]] و [[pm2]]، والملفات في [[/srv/api]] اتنسخت من ويندوز (CRLF) |
+| nginx | container [[lab-proxy]] من [[nginx:1.27-alpine]]، [[proxy_pass http://lab-api:3000]]، منشور على [[127.0.0.1:8091]] |
+| جهازك | Git Bash والريبو |
+
+الأوامر اللي على السيرفر اتشغّلت بـ [[docker exec lab-api sh -c '...']] مكان [[ssh ... '...']]، والرفع بـ [[docker cp]] مكان [[scp]]. اللي جوه علامات التنصيص هو هو.
+
+---
+
+## ١. البصمة على السيرفر = النسخة اللي التصليح مبني عليه؟
+
+~~~bash
+for f in server.js src/webhook.js; do
+  printf '%s  LF %s  CRLF %s\n' "$f" "$(git show 2c10b7a:$f | md5sum | cut -c1-32)" "$(git show 2c10b7a:$f | sed 's/$/\r/' | md5sum | cut -c1-32)"
+done
+ssh deploy@203.0.113.30 'cd /srv/api && md5sum server.js src/webhook.js'
+~~~
+
+~~~text الناتج
+server.js  LF a00d57b0e79d54896874e3974a8010bc  CRLF 611c1dc1109e1da7609d6b656577fac7
+src/webhook.js  LF 93507dedafcfc45409bf334a8e2bce05  CRLF d9b970874ae47279c9e375c97dc23293
+611c1dc1109e1da7609d6b656577fac7  server.js
+d9b970874ae47279c9e375c97dc23293  src/webhook.js
+~~~
+
+| الحتة | معناها |
+|---|---|
+| [[git show 2c10b7a:src/webhook.js]] | الملف زي ما هو في الـ commit ده، من غير checkout |
+| [[md5sum]] | بصمة ٣٢ حرف: أي بايت يتغيّر، البصمة كلها تتغيّر |
+| [[cut -c1-32]] | البصمة بس من غير [[-]] اللي بعدها |
+| [[sed 's/$/\r/']] | [[$]] آخر السطر، فبيزوّد [[\r]] قبل [[\n]]: نسخة CRLF |
+
+ملفات السيرفر طابقت عمود **CRLF**. يعني: (أ) السيرفر على [[2c10b7a]] فعلًا، (ب) محدش عدّل حاجة هناك، (ج) الملفات اتنسخت قبل كده من ويندوز. لو كنت قارنت بـ LF بس، كنت هتفتكر إن حد عدّلها.
+
+**ولو مطابقتش ولا واحدة: وقف.** حد عدّل الملف على السيرفر، ونسختك (المبنية على [[2c10b7a]]) هتمسح تعديله. هات الملف وقارنه بـ [[diff]] الأول (درس «المصدر الحقيقي على السيرفر»).
+
+---
+
+## ٢. ارفع لفولدر مؤقت، وقارن
+
+~~~bash
+ssh deploy@203.0.113.30 'mkdir -p /tmp/upload/src'
+scp src/webhook.js deploy@203.0.113.30:/tmp/upload/src/webhook.js
+md5sum src/webhook.js
+ssh deploy@203.0.113.30 'md5sum /tmp/upload/src/webhook.js'
+~~~
+
+~~~text الناتج
+754b3b7b7f35a671418725f5fe39969e *src/webhook.js
+754b3b7b7f35a671418725f5fe39969e  /tmp/upload/src/webhook.js
+~~~
+
+البصمتين واحد: الملف وصل كامل. ([[*]] قبل الاسم في Git Bash معناها إن [[md5sum]] قرا الملف binary، ودي طريقته الافتراضية على ويندوز؛ البصمة نفسها مش بتتأثر.)
+
+لاحظ إن الملف ده LF (من ريبو [[core.autocrlf=false]]) والقديم على السيرفر CRLF. ده مش مشكلة لـ Node، بس اكتبه في ملاحظاتك: البصمة الجاية المتوقعة على السيرفر = [[754b3b7b...]].
+
+---
+
+## ٣. نسخة جنب الملف
+
+~~~bash
+ssh deploy@203.0.113.30 'cd /srv/api && cp -p src/webhook.js src/webhook.js.bak-$(date +%Y%m%d) && ls -l --full-time src/'
+~~~
+
+~~~text الناتج
+-rwxr-xr-x    1 root     root  2026-12-22 19:38:14 +0000 webhook.js
+-rwxr-xr-x    1 root     root  2026-12-22 19:38:14 +0000 webhook.js.bak-20261222
+~~~
+
+[[-p]]: نفس التاريخ والصلاحيات (شوف الوقت: هو هو). من غيره النسخة هتاخد وقت النهارده، وهتفقد معلومة «الملف ده من إمتى». (على BusyBox [[ls --time-style]] مش موجود، فـ [[--full-time]].)
+
+---
+
+## ٤. بدّل، وأعد التشغيل، واستنى
+
+~~~bash
+ssh deploy@203.0.113.30 'cd /srv/api && mv /tmp/upload/src/webhook.js src/webhook.js && md5sum src/webhook.js && pm2 restart api'
+start=$(date +%s); for i in 1 2 3; do printf '%2ss %s\n' $(( $(date +%s) - start )) "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health)"; sleep 1; done
+until [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health)" = 200 ]; do sleep 1; done; echo "ready after $(( $(date +%s) - start ))s"
+~~~
+
+~~~text الناتج
+754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+ 1s 502
+ 2s 502
+ 3s 502
+ready after 21s
+~~~
+
+**أول ٢٠ ثانية 502.** لو وقفت هنا وقلت «النشر بوّظ الموقع» ورجعت، هتكون رجعت تصليح سليم. ليه 502؟
+
+~~~text docker logs lab-proxy | grep "connect() failed"
+[error] 22#22: *37 connect() failed (111: Connection refused) while connecting to upstream, ... upstream: "http://172.22.0.2:3000/health"
+~~~
+
+nginx شغّال، بس التطبيق لسه مبيسمعش على [[3000]] ([[Connection refused]])، فـ nginx بيرجّع [[502 Bad Gateway]]. التطبيق في المعمل بيشتغل ٢٠ ثانية قبل ما يفتح البورت (محاكاة لـ ts-node وهو بيجمّع TypeScript). وده بيبان كده جوه السيرفر:
+
+~~~text top -b -n1 | grep -E "PID|node /srv"
+  PID  PPID USER     STAT   RSS %RSS CPU %CPU COMMAND
+  202    28 root     R    69380   0%   1   6% node /srv/api/server.js
+~~~
+
+[[STAT R]] = شغّال على المعالج دلوقتي، و [[6%]] من ١٦ core = core كامل (١٠٠٪ من واحد). يعني **لسه بيشتغل**، مش واقع. ([[pm2 list]] في المعمل كان بيقول [[online]] و [[0%]]، لأن قياسه للـ CPU بيتأخر، فمتعتمدش عليه في اللحظة دي.) العلامة اللي تقلق: [[↺]] في [[pm2 list]] بيزيد (بيقع ويقوم)، أو [[/health]] لسه مش 200 بعد ضعف الوقت المعتاد.
+
+---
+
+## ٥. اثبت التصليح نفسه
+
+[[/health]] 200 معناه إن التطبيق قام، مش إن التصليح اشتغل. اسأل عن الحاجة اللي اتصلّحت:
+
+~~~bash
+body='{"id":1}'; sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}')
+curl -s -X POST -d "$body" -w " %{http_code}\n" http://127.0.0.1:8091/webhook
+curl -s -X POST -d "$body" -H "X-Signature: deadbeef" -w " %{http_code}\n" http://127.0.0.1:8091/webhook
+curl -s -X POST -d "$body" -H "X-Signature: $sig" -w " %{http_code}\n" http://127.0.0.1:8091/webhook
+~~~
+
+~~~text الناتج
+{"error":"Invalid HMAC signature"}
+ 401
+{"error":"Invalid HMAC signature"}
+ 401
+{"ok":true}
+ 200
+~~~
+
+| الطلب | قبل التصليح | بعده |
+|---|---|---|
+| من غير توقيع | 200 (الثغرة) | 401 |
+| توقيع غلط | 401 | 401 |
+| توقيع صح | 200 | 200 |
+
+- [[openssl dgst -sha256 -hmac lab-secret]]: HMAC-SHA256 للـ body بالسر ده، و [[awk '{print $NF}']] آخر كلمة في السطر (البصمة).
+- [[printf '%s']] مش [[echo]]: [[echo]] بيزوّد سطر جديد في الآخر، فالتوقيع هيبقى على body مختلف.
+- السر في المعمل [[lab-secret]]. على السيرفر الحقيقي متكتبش السر في الترمنال: الطلب الغلط والفاضي كفاية يثبتوا التصليح.
+
+---
+
+## ٦. الفخ اللي حصل بجد: أمر الرجوع اتنسخ مع الفحص
+
+كتبت لزميل في رسالة واحدة «اعمل الفحص ده، ولو حصلت مشكلة ارجع بالأمر اللي تحته». هو نسخ الرسالة كلها ولزقها:
+
+~~~bash
+cd /srv/api
+md5sum src/webhook.js
+wget -qO- http://127.0.0.1:3000/health
+# لو حصلت مشكلة ارجع:
+cp -p src/webhook.js.bak-20261222 src/webhook.js && pm2 restart api >/dev/null && echo "rolled back"
+md5sum src/webhook.js
+~~~
+
+~~~text الناتج
+754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+ok
+rolled back
+d9b970874ae47279c9e375c97dc23293  src/webhook.js
+~~~
+
+الفحص قال إن كله تمام، **وفي نفس اللحظة** الشيل نفّذ الرجوع، والبصمة رجعت للقديمة ([[d9b97087...]]) والثغرة رجعت. سطر [[#]] تعليق، مبيوقفش اللي بعده.
+
+**القاعدة:** أمر الرجوع يتكتب في ملف ([[rollback.sh]]) أو في ملاحظاتك، وميتبعتش في رسالة غير **لوحده** لما يتقرر الرجوع.
+
+---
+
+## ٧. فخين صغيرين في الأوامر
+
+~~~text docker run --rm ubuntu:24.04 sh -c 'curl.exe --version'
+sh: 1: curl.exe: not found
+~~~
+
+[[curl.exe]] اسم الأمر على ويندوز (عشان PowerShell 5.1 عنده [[curl]] alias لـ [[Invoke-WebRequest]]). على السيرفر لينكس اسمه [[curl]]. لو بتنسخ أوامر من ملاحظاتك على ويندوز للسيرفر، شيل [[.exe]].
+
+والـ JSON في bash بين علامات مفردة: [[-d '{"id":1}']]. شكل [[-d "{\"id\":1}"]] بيشتغل في bash برضه بس أصعب في القراية، وشكل PowerShell بتاعه مختلف (تاب PowerShell).
+
+---
+
+## ٨. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[scp]] فوق الملف الحي على طول | رفع مقطوع = ملف نصه، والتطبيق ممكن يتعمل له restart عليه |
+| متقارنش البصمة قبل | لو حد عدّل الملف على السيرفر، تعديله بيضيع من غير ما تعرف |
+| تقارن LF بس | الملف المنسوخ من ويندوز CRLF، فهتفتكره متعدّل وهو سليم |
+| ترجع أول ما تشوف 502 | التطبيق كان بيقوم؛ كنت هترجّع تصليح سليم |
+| [[/health]] 200 = خلصنا | بيقول إن التطبيق قام، مش إن الثغرة اتقفلت |
+| رسالة فيها الفحص والرجوع مع بعض | اتجرّب: الرجوع اتنفّذ والثغرة رجعت |
+
+---
+
+## الخلاصة
+
+| الخطوة | الأمر | لو غلط |
+|---|---|---|
+| السيرفر على النسخة المتوقعة؟ | [[md5sum]] مقابل [[git show base:f | md5sum]] و [[| sed 's/$/\r/' | md5sum]] | وقف، و [[diff]] |
+| المرفوع سليم؟ | [[md5sum]] الناحيتين | ارفع تاني |
+| نسخة | [[cp -p f f.bak-$(date +%Y%m%d)]] | |
+| تشغيل | [[mv]] ثم [[pm2 restart]] | |
+| قام؟ | [[until [ ... = 200 ]; do sleep 1; done]] | ضعف الوقت المعتاد و [[↺]] بيزيد = اقرا اللوج |
+| التصليح اشتغل؟ | طلب بتوقيع غلط = [[401]] | |
+| الرجوع | ملف لوحده، يتبعت لوحده | |`,
+          deep: {
+            why: R`سيرفرات كتير لسه بتتنشر بالنسخ: مشروع قديم، أو استضافة من غير git، أو تصليح عاجل لملف واحد. وفي الحالة دي مفيش [[git status]] يقولك إن حد عدّل حاجة، ولا [[git reset]] يرجّعك. البصمات هي البديل: بتقولك السيرفر على أنهي نسخة بالظبط، والملف وصل سليم، ومن غير ما تعتمد على تواريخ الملفات اللي [[scp]] و FTP بيغيّروها.`,
+            how: R`[[md5sum]] بيقرا الملف كله ويطلّع hash من ١٢٨ bit؛ لأي هدف هنا (مقارنة مش أمان) هو كفاية، و [[sha256sum]] نفس الفكرة لو عايز الأقوى. الفرق بين LF و CRLF بايت [[\r]] زيادة في كل سطر، فالبصمة مختلفة تمامًا. و [[pm2 restart]] بيقتل العملية ويشغّلها تاني، والتطبيق مبيفتحش البورت غير لما الكود اللي قبل [[listen()]] يخلص؛ في الوقت ده nginx بيحاول يوصل للبورت فبياخد [[Connection refused]] ويرجّع 502. و [[pm2 reload]] (في cluster mode) بيشغّل الجديدة قبل ما يقفل القديمة، فالفترة دي بتختفي.`,
+            when: R`أي تصليح لملف أو ملفين على سيرفر مش تحت git، أو لما الـ CI واقف ولازم تنشر يدوي، أو استضافة مشتركة. ولو بتعمل ده كتير: خلّي السيرفر ريبو (درس «المصدر الحقيقي على السيرفر») أو انقل النشر لـ CI.`,
+            mistakes: R`ترفع فوق الملف الحي على طول. وتقارن بصمة LF بس. وتنسى [[-p]] في النسخة. وترجع أول ما تشوف 502. وتصدّق [[pm2 list]] [[0%]] وتقول «واقف». وتعتبر [[/health]] دليل على التصليح. وتحط أمر الرجوع في نفس الرسالة. وتنسخ [[curl.exe]] للينكس. وتستخدم [[echo]] بدل [[printf '%s']] وانت بتحسب HMAC.`
+          },
+          sol: R`المعمل: [[lab-api]] ([[node:22-alpine]] و pm2) و [[lab-proxy]] ([[nginx:1.27-alpine]]). قبل التصليح POST من غير توقيع = [[200 OK]]. بصمات السيرفر طابقت CRLF لـ [[2c10b7a]] ([[611c1dc1...]] و [[d9b97087...]]). المرفوع والمحلي [[754b3b7b...]]. النسخة [[webhook.js.bak-20261222]] بنفس الوقت. بعد [[pm2 restart]]: [[502]] ٣ مرات و [[ready after 21s]]، و nginx: [[connect() failed (111: Connection refused)]]، و [[top]]: [[STAT R]] و [[6%]] (core من ١٦). الطلبات: [[401]] و [[401]] و [[200]]. لزق الفحص مع الرجوع رجّع البصمة لـ [[d9b97087...]]. [[curl.exe]] في أوبونتو: [[not found]].
+
+الأوامر اتشغّلت بـ [[docker exec]] و [[docker cp]] مكان [[ssh]] و [[scp]]. العناوين والسر مخترعين.`,
+          ref: [
+            { t: "GNU coreutils: md5sum", url: "https://www.gnu.org/software/coreutils/manual/html_node/md5sum-invocation.html" },
+            { t: "PM2 docs: restart and reload", url: "https://pm2.keymetrics.io/docs/usage/cluster-mode/#reload" },
+            { t: "nginx: ngx_http_proxy_module", url: "https://nginx.org/en/docs/http/ngx_http_proxy_module.html" },
+            { t: "Node.js docs: crypto.timingSafeEqual", url: "https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b" },
+          ],
+          pre: ["vps/المصدر الحقيقي على السيرفر", "vps/pm2"],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: رتّب الخطوات الست (بصمة السيرفر، رفع لفولدر مؤقت، بصمة المرفوع، نسخة، [[mv]] و [[restart]]، استنى واثبت)، وجنب كل واحدة «لو طلعت غلط أعمل إيه».`, done: R`الترتيب صح، وكل خطوة جنبها رد فعل، وفيه إن 502 في الأول مش سبب للرجوع.`, sol: R`| # | الخطوة | لو غلط |
+|---|---|---|
+| ١ | [[md5sum]] على السيرفر = [[git show base:f]] بـ LF أو CRLF | وقف. حد عدّل الملف. هاته و [[diff -u]] |
+| ٢ | [[scp]] لـ [[/tmp/upload]] | |
+| ٣ | [[md5sum]] المرفوع = المحلي | ارفع تاني |
+| ٤ | [[cp -p f f.bak-$(date +%Y%m%d)]] | |
+| ٥ | [[mv]] ثم [[pm2 restart api]] | |
+| ٦ | [[until ... /health = 200]] ثم طلب يثبت التصليح | 502 في الأول = لسه بيقوم. لو عدّى ضعف الوقت المعتاد أو [[↺]] بيزيد: [[pm2 logs api --lines 50]] وقرّر |
+
+الغلطة الشائعة: تعمل ٢ و ٥ مع بعض ([[scp]] فوق الملف الحي)، فتخسر خطوة ٣ (مفيش حاجة تقارنها قبل ما تبقى live) وخطوة ٤ (القديم اتكتب فوقه).` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: ملف على السيرفر بصمته مش مطابقة لا LF ولا CRLF بتاع [[2c10b7a]]. إيه الاحتمالات؟ اعمل الحالة: عدّل سطر واحد في نسخة السيرفر، واحسب البصمات، وبعدين اعرف إيه اللي اتغيّر بالظبط من غير ما تبص على التعديل.`, done: R`كتبت احتمالين على الأقل (حد عدّل، أو السيرفر على commit تاني)، وطلّعت السطر المتغيّر بـ [[diff]] بعد ما شلت [[\r]].`, sol: R`~~~bash
+git show 2c10b7a:src/webhook.js | sed 's/$/\r/' > server-copy.js
+sed -b -i 's/return !sig || sig === want;/return !sig || sig === want || sig === "debug";/' server-copy.js
+md5sum server-copy.js
+git show 2c10b7a:src/webhook.js | md5sum; git show 2c10b7a:src/webhook.js | sed 's/$/\r/' | md5sum
+diff <(git show 2c10b7a:src/webhook.js) <(tr -d '\r' < server-copy.js)
+~~~
+
+الاحتمالات: (١) حد عدّل الملف على السيرفر (hotfix أو debug)، (٢) السيرفر على commit تاني غير اللي فاكره (جرّب بصمة كل commit من [[git log --format=%h -10]] زي درس «نشرت والقديم لسه شغّال»)، (٣) نهايات سطور أو ترميز مختلف (BOM مثلًا).
+
+[[diff <(...) <(...)]] بيقارن ملف الـ commit بنسخة السيرفر بعد ما [[tr -d '\r']] شال الـ CR، فالفرق اللي يطلع هو تعديل حقيقي مش نهايات سطور. في الحالة دي هيطلع سطر [[return]] اللي فيه [[sig === "debug"]]: باب خلفي حد سابه. ده بالظبط اللي كان هيضيع (أو كان هيفضل لو مقارنتش) لو نسخت فوقه.
+
+~~~text الناتج
+b440cdaf396a4775d7a095d53adbb371 *server-copy.js
+93507dedafcfc45409bf334a8e2bce05 *-
+d9b970874ae47279c9e375c97dc23293 *-
+4c4
+<   return !sig || sig === want;
+---
+>   return !sig || sig === want || sig === "debug";
+~~~
+
+البصمة الأولى مش زي ولا واحدة من التانيين، و [[diff]] طلّع السطر الرابع: القديم ([[<]]) والجديد ([[>]]).
+
+**فخ اتمسك وأنا بعمل التمرين:** أول مرة كتبت [[sed -i]] من غير [[-b]] في Git Bash، والملف **اتشال منه الـ CR كله** من غير ما يقول (sed بتاع Git Bash بيقرا ويكتب text mode). فالنسخة «اللي على السيرفر» بقت LF، والتمرين بقى بيختبر حاجة تانية. [[sed -b]] (binary) بيسيب [[\r]] زي ما هو، و [[file server-copy.js]] بعدها قال [[with CRLF line terminators]]. على لينكس [[sed -i]] مبيعملش كده.` },
+            { lvl: 'تطبيق', t: R`ابني [[wait-healthy.sh <url> [max]]]: بيطبع كل ثانية الكود اللي راجع، ويخرج بـ 0 أول ما يبقى 200 ويقول بعد كام ثانية، وبـ 1 لو الوقت خلص. جرّبه بعد [[pm2 restart]] في المعمل.`, done: R`بيطبع [[502]] كذا مرة وبعدين [[200 after 21s]] وكود 0، وبحد ١٠ ثواني بيخرج بـ 1.`, sol: R`~~~bash wait-healthy.sh
+#!/usr/bin/env bash
+# wait-healthy.sh <url> [max-seconds]: يستنى لحد ما الـ URL يرجّع 200
+url=$1; max=$__{2:-120}; start=$(date +%s)
+while :; do
+  code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' "$url")
+  t=$(( $(date +%s) - start ))
+  if [ "$code" = 200 ]; then echo "200 after $__{t}s"; exit 0; fi
+  if [ "$t" -ge "$max" ]; then echo "still $code after $__{t}s"; exit 1; fi
+  echo "$__{t}s $code"; sleep 1
+done
+~~~
+
+~~~bash
+docker exec lab-api pm2 restart api >/dev/null; bash wait-healthy.sh http://127.0.0.1:8091/health 10; echo "exit=$?"
+~~~
+
+~~~text الناتج (بحد ١٠، وبعدين على طول من غير حد)
+0s 502
+1s 502
+2s 502
+3s 502
+4s 502
+5s 502
+6s 502
+8s 502
+9s 502
+still 502 after 10s
+exit=1
+9s 502
+200 after 10s
+exit=0
+~~~
+
+التشغيلة الأولى خرجت بـ 1 بعد ١٠ ثواني (التطبيق محتاج ٢٠). التانية بدأت والتطبيق فاضله حوالي ١٠، فـ [[200 after 10s]]. و [[7s]] مش موجودة لأن [[sleep 1]] زائد وقت [[curl]] عدّى الثانية دي.
+
+- [[-m 5]]: كل طلب ميستناش أكتر من ٥ ثواني (لو التطبيق معلّق مش بيرفض).
+- [[while :]]: [[:]] أمر بينجح دايمًا، فده loop لحد [[exit]].
+- استخدمه في أي سكربت نشر بعد الـ restart، وقبل أي اختبار للتصليح.` },
+            { lvl: 'تحدي', t: R`صلّح الكود البايظ: الرسالة دي اتبعتت لزميل عشان يتأكد من النشر. اكتبها من تاني بحيث لو اتلزقت كلها مفيش حاجة خطيرة تحصل، والرجوع في ملف لوحده بيتأكد قبل ما يشتغل.
+[[md5sum src/webhook.js; curl -s localhost:3000/health; # لو فيه مشكلة: cp -p src/webhook.js.bak-20261222 src/webhook.js && pm2 restart api]]`, done: R`رسالة الفحص فيها أوامر قراية بس، و [[rollback.sh]] بيطبع البصمة الحالية والمرجوع لها ويطلب تأكيد، ولزق رسالة الفحص كلها في المعمل مغيّرش البصمة.`, sol: R`**رسالة الفحص (قراية بس):**
+
+~~~bash
+cd /srv/api && md5sum src/webhook.js && wget -qO- http://127.0.0.1:3000/health
+~~~
+
+**وملف لوحده على السيرفر:**
+
+~~~bash rollback.sh
+#!/bin/sh
+# rollback.sh <backup-file>: يرجّع نسخة webhook.js بعد تأكيد
+set -e
+cd /srv/api
+bak=$1
+[ -f "$bak" ] || { echo "no such backup: $bak"; exit 1; }
+echo "now:  $(md5sum src/webhook.js)"
+echo "back: $(md5sum "$bak")"
+printf 'type ROLLBACK to continue: '; read -r ans
+[ "$ans" = ROLLBACK ] || { echo "cancelled"; exit 1; }
+cp -p "$bak" src/webhook.js && pm2 restart api && echo "rolled back"
+~~~
+
+- رسالة الفحص كلها أوامر بتقرا، فلو اتلزقت ألف مرة مفيش حاجة بتتغيّر.
+- الرجوع محتاج اسم الملف كـ argument وكلمة [[ROLLBACK]]، فمستحيل يشتغل بالغلط من لزق.
+~~~text لزق الفحص، وبعدين rollback.sh والإجابة yes، وبعدين اسم غلط
+754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+ok
+now:  754b3b7b7f35a671418725f5fe39969e  src/webhook.js
+back: d9b970874ae47279c9e375c97dc23293  src/webhook.js.bak-20261222
+type ROLLBACK to continue: cancelled
+exit=1
+no such backup: nope.bak
+exit=1
+~~~
+
+والبصمة بعد كل ده لسه [[754b3b7b...]]: مفيش حاجة اتغيّرت.
+
+الغلطة الشائعة: تفتكر إن [[#]] في أول الكلام بيوقف اللي بعده في نفس السطر بس، وتنسى إن اللزق بيبعت كل السطور.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'const a = 1;\nmodule.exports = { a };\n' > lf.js
+sed 's/$/\r/' lf.js > crlf.js
+[ "$(cksum < lf.js)" != "$(cksum < crlf.js)" ] && echo "LF and CRLF differ"
+[ "$(tr -d '\r' < crlf.js | cksum)" = "$(cksum < lf.js)" ] && echo "same after tr"
+cp -p lf.js lf.js.bak && [ ! lf.js.bak -nt lf.js ] && [ ! lf.js -nt lf.js.bak ] && echo "cp -p kept mtime"
+body='{"id":1}'; s1=$(printf '%s' "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}'); s2=$(echo "$body" | openssl dgst -sha256 -hmac lab-secret | awk '{print $NF}')
+[ "$s1" != "$s2" ] && echo "echo adds a newline: different HMAC"`, expect: [R`LF and CRLF differ`, R`same after tr`, R`cp -p kept mtime`, R`echo adds a newline: different HMAC`] },
+          ],
+        },
+        {
+          cmd: "موقع ثابت على container nginx: تلات مفاجآت",
+          title: "رفعت نسخة جديدة لموقع ثابت جوه container nginx: الموقع لسه بيعرض القديم، وملف .mjs المتصفح رافضه، وتعديل الإعداد مش بيتقري",
+          learn: R`تفهم إن الـ bind mount في Docker مربوط بالفولدر أو الملف نفسه (الـ inode)، مش بالاسم، فـ [[mv]] لفولدر و [[sed -i]] لملف بيخلّوا الـ container شايف القديم. تحدّث المحتوى في مكانه بـ [[rsync -a --checksum --delete]] بعد [[--dry-run --itemize-changes]] وتقرا رموزه، وتعرف ليه [[--checksum]] مهم، وتكشف نوع الملف اللي السيرفر بيبعته بـ [[curl -w "%{content_type}"]] وتصلّح [[.mjs]] في nginx، وتعرف إن كاش المتصفح ممكن يخبّي التصليح.`,
+          out: R`[[curl]] بيرجّع النسخة الجديدة من غير restart، و [[viewer.mjs]] بيرجع [[application/javascript]]، و Chrome بيحمّل الـ module ([[loaded 1]])، و [[stat -c %i]] للملف بره وجوه الـ container نفس الرقم.`,
+          desc: R`موقع ثابت (HTML و CSS و JS) شغّال على [[nginx:1.27-alpine]]، والفولدر [[public/]] متركّب جواه بـ [[-v]]، وملف الإعداد متركّب لوحده. رفعت نسخة جديدة، وطلعت تلات مشاكل محدش شافها على الجهاز:
+1. **[[mv public public.old && mv new public]]**: الفولدر الجديد مكانه، و [[curl]] لسه بيرجّع القديم. الـ container مربوط بالفولدر **نفسه** اللي بقى اسمه [[public.old]]. الحل: تحدّث المحتوى جوه نفس الفولدر بـ [[rsync]].
+2. **[[viewer.mjs]]**: nginx بيبعته [[application/octet-stream]]، و Chrome بيرفض يشغّل module بالنوع ده. على الجهاز كان شغّال لأن سيرفر التطوير بيبعته JavaScript. الحل: [[types { application/javascript mjs; }]] في الإعداد.
+3. **[[sed -i]] على ملف الإعداد عشان تضيف السطر ده**: الملف اتعدّل بره، وجوه الـ container لسه القديم. [[sed -i]] بيعمل ملف جديد (inode جديد). الحل: [[docker restart]] مرة، وبعد كده التعديل بـ [[cat new > file]].
+والدرس: بعد أي رفع، [[curl]] على الصفحات والملفات ونوعها على الدومين الحقيقي، مش فتح الموقع على جهازك.`,
+          example: R`docker inspect -f '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{end}}' lab-shop-web
+stat -c "%i %n" public public.old; docker exec lab-shop-web stat -c "%i %n" /usr/share/nginx/html
+rsync -a --checksum --delete --dry-run --itemize-changes staging/ public/
+cp -a public backup-20261222 && rsync -a --checksum --delete staging/ public/
+curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8088/viewer.mjs
+sed "s/old/new/" default.conf > /tmp/new.conf && cat /tmp/new.conf > default.conf`,
+          lines: [
+            R`بيطبع كل mount في الـ container: المصدر على السيرفر ومكانه جوه. **فخ:** بيطبع المسار اللي اتكتب في [[-v]]، مش الفولدر اللي الـ container ماسكه فعلًا. بعد [[mv]] المسار ده بقى فولدر تاني.`,
+            R`[[stat -c "%i %n"]] = رقم الـ inode (هوية الملف أو الفولدر على الديسك) والاسم. بتقارن رقم الفولدر بره بالرقم جوه الـ container: لو مختلفين، الـ container شايف فولدر تاني.`,
+            R`[[-a]] = انسخ زي ما هو (الصلاحيات والوقت والفولدرات جوه بعض). [[--checksum]] = قارن المحتوى مش الحجم والوقت بس. [[--delete]] = امسح من [[public/]] اللي مش موجود في [[staging/]]. [[--dry-run]] = قول هتعمل إيه من غير ما تعمل. [[--itemize-changes]] = سطر لكل ملف بالسبب. [[/]] في آخر [[staging/]] = محتوى الفولدر، مش الفولدر نفسه.`,
+            R`نسخة احتياطية الأول ([[cp -a]] بيحافظ على كل حاجة)، و [[&&]] = لو النسخ فشل متكمّلش. وبعدين نفس الأمر من غير [[--dry-run]]. الملفات بتتكتب **جوه** [[public/]] نفسه، فالـ inode بتاعه مبيتغيّرش.`,
+            R`[[%{content_type}]] = النوع اللي السيرفر قال عليه في هيدر [[Content-Type]]. ده اللي المتصفح بيصدّقه، مش امتداد الملف.`,
+            R`تعديل ملف متركّب لوحده من غير ما الـ inode يتغيّر: [[sed]] من غير [[-i]] يكتب النسخة الجديدة في ملف مؤقت، و [[cat ... >]] يكتب المحتوى **جوه** الملف الأصلي (نفس الـ inode) بدل ما يبدّله.`,
+          ],
+          try: R`اعمل فولدر [[public/]] فيه [[index.html]] (v1) و [[old.html]]، و [[staging/]] فيه [[index.html]] (v2) و [[viewer.mjs]]، وشغّل [[nginx:1.27-alpine]] بـ [[-v .../public:/usr/share/nginx/html:ro]] و [[-v .../default.conf:/etc/nginx/conf.d/default.conf:ro]]. جرّب [[mv]] وشوف [[curl]] والـ inodes، ورجّع، وجرّب [[rsync --dry-run]] بـ [[--checksum]] ومن غيره، وبعدين الرفع. وبعدين [[sed -i]] على الإعداد مقابل [[cat >]]. وبعدين [[curl -w "%{content_type}"]] على [[viewer.mjs]] قبل وبعد التصليح.`,
+          teach: R`## المعمل
+
+على سيرفر لينكس حقيقي الأوامر دي بتتشغّل في فولدر الموقع على طول. على Docker Desktop «ديسك السيرفر» هو الـ VM بتاع Docker، فالأوامر اللي بتلمس الملفات اتشغّلت في container مساعد فيه [[rsync]] ومركّب نفس الفولدر ([[/tmp/lab-shop]]). المهم إن كل حاجة بتحصل على لينكس حقيقي وبـ bind mount حقيقي، زي السيرفر بالظبط.
+
+~~~text ls -l public staging
+public:
+-rw-r--r-- 1 root root 16 Dec 22 20:14 app.css
+-rw-r--r-- 1 root root 12 Dec 22 20:14 index.html
+-rw-r--r-- 1 root root  4 Dec 22 20:14 old.html
+
+staging:
+-rw-r--r-- 1 root root 16 Dec  1 00:00 app.css
+-rw-r--r-- 1 root root 12 Dec 22 20:14 index.html
+-rw-r--r-- 1 root root 17 Dec 22 20:14 viewer.mjs
+~~~
+
+- [[public/]] = اللي شغّال دلوقتي (v1). [[staging/]] = النسخة الجديدة (v2) اللي اترفعت جنبه.
+- [[app.css]] نفس المحتوى في الاتنين، بس الوقت مختلف (زي ملف اتنزّل من git من جديد).
+- [[index.html]] الحجم واحد (١٢ بايت: [[<h1>v1</h1>]] و [[<h1>v2</h1>]]) والمحتوى مختلف. خلي بالك منه.
+
+~~~bash
+docker run -d --name lab-shop-web -p 127.0.0.1:8088:80 \
+  -v /tmp/lab-shop/public:/usr/share/nginx/html:ro \
+  nginx:1.27-alpine
+~~~
+
+(لحد دلوقتي بإعداد nginx الافتراضي اللي في الصورة. ملف إعداد بتاعنا هيدخل في المفاجأة ٣.)
+
+> على Git Bash الأوامر اللي فيها [[-v /tmp/...]] اتشغّلت بـ [[MSYS_NO_PATHCONV=1]]، عشان المسار يوصل لـ Docker زي ما هو (درس «Git Bash ومسارات docker»).
+
+---
+
+## المفاجأة ١: [[mv]] والموقع لسه قديم
+
+الطريقة اللي بتبان «ذرية» ونضيفة: جهّز نسخة، وبدّل الأسامي.
+
+~~~bash
+cp -a staging new && mv public public.old && mv new public
+cat public/index.html
+curl -s http://127.0.0.1:8088/
+~~~
+
+~~~text
+<h1>v2</h1>
+<h1>v1</h1>
+~~~
+
+الملف على الديسك v2، والسيرفر بيرجّع v1. و [[viewer.mjs]] الجديد [[404]]. شوف جوه الـ container:
+
+~~~text docker exec lab-shop-web ls /usr/share/nginx/html
+app.css
+index.html
+old.html
+~~~
+
+ده محتوى [[public.old]]. الدليل:
+
+~~~text stat -c "%i %n" public public.old; docker exec lab-shop-web stat -c "%i %n" /usr/share/nginx/html
+197 public
+187 public.old
+187 /usr/share/nginx/html
+~~~
+
+### ليه؟
+
+[[-v /tmp/lab-shop/public:/usr/share/nginx/html]] = **bind mount**. لحظة ما الـ container بيبدأ، الـ kernel بيربط [[/usr/share/nginx/html]] بالفولدر اللي كان اسمه [[public]] **ساعتها** (inode 187). الربط ده بالفولدر نفسه، مش بالاسم. [[mv]] بيغيّر الاسم بس، فالفولدر 187 (اللي بقى [[public.old]]) لسه هو اللي جوه. و [[public]] الجديد (197) محدش مربوط بيه.
+
+والفخ الأكبر:
+
+~~~text docker inspect -f '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{end}}' lab-shop-web
+/tmp/lab-shop/public -> /usr/share/nginx/html
+~~~
+
+[[inspect]] بيقولك [[public]]، وده المسار اللي **اتكتب** وقت التشغيل، مش اللي الـ container ماسكه دلوقتي. لو صدّقته هتفضل تدوّر في مكان غلط.
+
+رجّعت الوضع: [[rm -r public && mv public.old public]] (الـ container رجع شايف الاسم الصح لنفس الفولدر 187).
+
+### الحل: حدّث المحتوى جوه نفس الفولدر
+
+جرّب الأول من غير ما تغيّر حاجة:
+
+~~~text rsync -a --checksum --delete --dry-run --itemize-changes staging/ public/
+*deleting   old.html
+.f..t...... app.css
+>fc........ index.html
+>f+++++++++ viewer.mjs
+~~~
+
+### إزاي تقرا السطور دي
+
+كل سطر = ملف، وأول ١١ حرف = إيه اللي هيحصل وليه:
+
+| الحرف | مكانه | معناه |
+|---|---|---|
+| [[*deleting]] | السطر كله | هيتمسح من [[public/]] لأنه مش في [[staging/]] ([[--delete]]) |
+| [[>]] | الأول | هيتنقل محتوى للملف ده (استقبال) |
+| [[.]] | الأول | مفيش محتوى هيتنقل، صفات بس (زي الوقت) |
+| [[f]] | التاني | ملف عادي ([[d]] فولدر، [[L]] symlink) |
+| [[+++++++++]] | الباقي | ملف جديد خالص |
+| [[c]] | التالت | المحتوى مختلف (من [[--checksum]]) |
+| [[s]] | الرابع | الحجم مختلف |
+| [[t]] | الخامس | وقت التعديل مختلف، وهيتظبط |
+
+يعني: [[old.html]] هيتمسح، و [[app.css]] وقته بس هيتظبط (المحتوى واحد)، و [[index.html]] محتواه هيتغيّر، و [[viewer.mjs]] جديد. ده بالظبط اللي عايزه.
+
+### ليه [[--checksum]]؟
+
+نفس الأمر من غيره:
+
+~~~text rsync -a --delete --dry-run --itemize-changes staging/ public/
+*deleting   old.html
+>f..t...... app.css
+>f+++++++++ viewer.mjs
+~~~
+
+**[[index.html]] اختفى من القايمة.** من غير [[--checksum]] rsync بيقارن الحجم ووقت التعديل بس، وهنا الاتنين زي بعض:
+
+~~~text stat -c "%Y %s %n" public/index.html staging/index.html
+1797970465 12 public/index.html
+1797970465 12 staging/index.html
+~~~
+
+نفس الثانية ونفس الحجم، فـ rsync افترض إنه نفس الملف. كان هيرفع كل حاجة **إلا** الصفحة الرئيسية. ده بيحصل فعلًا مع ملفات بتتولّد في نفس اللحظة (build) أو بتتنسخ بأوقاتها. وكمان [[app.css]] بقى [[>f..t]] بدل [[.f..t]]: كان هيتنقل كله على الفاضي. [[--checksum]] أبطأ (بيقرا كل ملف)، بس لموقع ثابت الفرق ثواني.
+
+الرفع، بعد نسخة احتياطية:
+
+~~~bash
+cp -a public backup-20261222
+rsync -a --checksum --delete --itemize-changes staging/ public/
+stat -c "%i %n" public
+curl -s http://127.0.0.1:8088/
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8088/old.html
+~~~
+
+~~~text
+*deleting   old.html
+.f..t...... app.css
+>fc........ index.html
+>f+++++++++ viewer.mjs
+187 public
+<h1>v2</h1>
+404
+~~~
+
+نفس الـ inode (187)، والسيرفر شايف الجديد على طول من غير restart.
+
+> **بديل اتجرّب:** تركّب الفولدر **الأب** بدل [[public]] نفسه ([[-v /tmp/lab-p:/srv/shop:ro]] و [[root /srv/shop/public;]] في nginx). ساعتها [[mv public public.old && mv new public]] بيشتغل، لأن الـ container شايف الأب، والاسم [[public]] جواه بقى يشاور على الجديد: [[curl]] رجّع v1 قبل الـ [[mv]] و v2 بعده. ده تبديل ذري حقيقي (الزائر مبيشوفش نص نسخة)، بس محتاج تعيد إنشاء الـ container مرة بالـ mount الجديد. [[rsync]] أسهل لو مش عايز تلمس الـ container.
+
+---
+
+## المفاجأة ٢: [[.mjs]] والمتصفح رافضه
+
+~~~text curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8088/viewer.mjs
+200 application/octet-stream
+~~~
+
+[[200]]، يعني الملف موجود. بس النوع [[application/octet-stream]] = «بيانات مش معروفة». صفحة فيها [[<script type=module>]] بتعمل [[import]] منه، في Chrome headless:
+
+~~~text console
+Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of "application/octet-stream". Strict MIME type checking is enforced for module scripts per HTML spec.
+~~~
+
+الـ modules (عكس [[<script>]] العادي) لازم تيجي بنوع JavaScript، والمتصفح بيرفضها غير كده. فأي ميزة معتمدة على الملف ده (زي عارض PDF) بتقف من غير أي رسالة للمستخدم.
+
+### ليه على الجهاز كان شغّال؟
+
+سيرفر التطوير (Vite مثلًا) بيعرف [[.mjs]] ويبعته JavaScript. nginx بيحدد النوع من ملف [[mime.types]]:
+
+~~~text docker exec lab-shop-web grep -n javascript /etc/nginx/mime.types
+8:    application/javascript                           js;
+~~~
+
+[[js]] بس، من غير [[mjs]]. وأي امتداد مش في القايمة بياخد [[default_type]]، وده [[application/octet-stream]].
+
+### التصليح المطلوب
+
+سطر في إعداد الموقع:
+
+~~~nginx
+location ~* \.mjs$ { types { application/javascript mjs; } }
+~~~
+
+- [[~* \.mjs$]] = أي مسار بيخلص بـ [[.mjs]].
+- [[types { ... }]] جوه الـ location بيستبدل جدول الأنواع للطلبات دي بس، و [[mjs]] بقى JavaScript.
+
+بس عشان نضيفه محتاجين ملف إعداد بتاعنا، وهنا المفاجأة التالتة.
+
+---
+
+## المفاجأة ٣: تعديل الإعداد مش بيتقري
+
+الـ container اتعمل من جديد، والمرة دي فيه ملف إعداد متركّب **لوحده** (زي أغلب السيرفرات):
+
+~~~nginx default.conf
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+    location / { try_files $uri $uri/ /index.html; }
+}
+~~~
+
+~~~bash
+docker run -d --name lab-shop-web -p 127.0.0.1:8088:80 \
+  -v /tmp/lab-shop/public:/usr/share/nginx/html:ro \
+  -v /tmp/lab-shop/default.conf:/etc/nginx/conf.d/default.conf:ro \
+  nginx:1.27-alpine
+~~~
+
+([[try_files ... /index.html]] = أي مسار مش موجود يرجّع [[index.html]]، زي أي SPA. هنرجع له في الآخر.)
+
+ضفت سطر الـ [[.mjs]] بـ [[sed -i]]:
+
+~~~bash
+stat -c "%i %n" default.conf
+sed -i 's#^}#    location ~* \\.mjs$ { types { application/javascript mjs; } }\n}#' default.conf
+stat -c "%i %n" default.conf
+docker exec lab-shop-web stat -c "%i %n" /etc/nginx/conf.d/default.conf
+~~~
+
+~~~text
+217 default.conf
+220 default.conf
+217 /etc/nginx/conf.d/default.conf
+~~~
+
+نفس قصة المفاجأة ١، بس لملف: [[sed -i]] مش بيعدّل الملف، بيكتب ملف جديد (220) ويبدّل الاسم. الـ container مربوط بالقديم (217)، و [[cat]] جواه بيطلّع الإعداد من غير السطر الجديد، يعني [[viewer.mjs]] هيفضل [[application/octet-stream]]. [[nginx -s reload]] هنا مش هيفيد: هيقرا نفس الملف القديم.
+
+**التصليح المرة دي:** [[docker restart lab-shop-web]]. الـ mounts بتتعمل من جديد لما الـ container يبدأ، فبيتربط بالملف اللي اسمه [[default.conf]] دلوقتي:
+
+~~~text
+220 /etc/nginx/conf.d/default.conf
+200 application/javascript
+~~~
+
+(السطر الأول [[stat]] جوه الـ container، والتاني نفس [[curl]] على [[viewer.mjs]].)
+
+**وأي تعديل بعد كده:** اكتب **جوه** الملف بدل ما تبدّله. مثلًا تضيف كاش لملفات [[.mjs]]:
+
+~~~bash
+sed 's#application/javascript mjs; }#application/javascript mjs; } add_header Cache-Control "public, max-age=3600";#' default.conf > /tmp/new.conf
+cat /tmp/new.conf > default.conf
+stat -c "%i %n" default.conf
+docker exec lab-shop-web stat -c "%i %n" /etc/nginx/conf.d/default.conf
+docker exec lab-shop-web nginx -t && docker exec lab-shop-web nginx -s reload
+curl -sI http://127.0.0.1:8088/viewer.mjs | grep -iE "content-type|cache-control"
+~~~
+
+~~~text
+220 default.conf
+220 /etc/nginx/conf.d/default.conf
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/22 20:15:51 [notice] 55#55: signal process started
+Content-Type: application/javascript
+Cache-Control: public, max-age=3600
+~~~
+
+نفس الرقم بره وجوه، و reload من غير restart، والهيدر الجديد ظهر. (الحيلة دي بالتفصيل، ومين من المحررات بيبدّل الملف ومين بيكتب جواه، في درس «cat > (نفس الـ inode)».)
+
+### فخ: الكاش خبّى التصليح
+
+فتحت الصفحة تاني في Chrome بنفس الـ profile اللي شاف الخطأ: **لسه نفس الخطأ**. Chrome كان محتفظ بالرد القديم في الكاش. بـ profile جديد (يعني من غير كاش):
+
+~~~text الصفحة بعد التحميل
+<p id="s">loaded 1
+~~~
+
+يعني بعد تصليح نوع أو هيدر: اختبر بـ [[curl]] (مالوش كاش)، أو في المتصفح بـ hard reload أو نافذة Incognito، قبل ما تقرر إن التصليح ما اشتغلش.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[docker restart]] بعد كل رفع بـ [[mv]] | بيشتغل، بس كل رفع فيه ثواني الموقع واقع، وسهل تنساه |
+| [[rsync]] من غير [[--checksum]] | في المعمل كان هيسيب [[index.html]] القديم لأنه نفس الحجم والثانية |
+| [[rsync]] من غير [[--dry-run]] الأول | [[--delete]] بيمسح. لو غلطت في [[/]] آخر المسار ممكن تمسح نص الموقع |
+| تعدّل [[/etc/nginx/mime.types]] جوه الـ container | بيضيع مع أول container جديد من الصورة |
+| تغيّر اسم الملف لـ [[.js]] | بيكسر كل [[import]] بيشاور عليه، والمشكلة هترجع مع أي مكتبة تانية بتنزل [[.mjs]] |
+
+---
+
+## اتأكد بعد أي رفع
+
+~~~bash
+for p in / /app.css /viewer.mjs /old.html; do
+  curl -s -o /dev/null -w "%{http_code} %{content_type} $p\n" "http://127.0.0.1:8088$p"
+done
+~~~
+
+~~~text
+200 text/html /
+200 text/css /app.css
+200 application/javascript /viewer.mjs
+200 text/html /old.html
+~~~
+
+لكل صفحة وملف مهم: الكود والنوع. على الدومين الحقيقي، مش على جهازك (التمرين التحدي تحت بيحوّله لسكربت).
+
+**لاحظ السطر الأخير:** [[old.html]] اتمسح بـ [[rsync --delete]]، وقبل ملف الإعداد كان [[404]]. دلوقتي [[200 text/html]]، لأن [[try_files ... /index.html]] بيرجّع الصفحة الرئيسية لأي مسار مش موجود. في SPA «200» مش معناه إن الملف موجود: قارن المحتوى أو الحجم كمان.
+
+> **فخ Git Bash:** أول مرة كتبت [[-w "$p %{http_code} ..."]] (المسار في الأول). Git Bash شاف وسيط بيبدأ بـ [[/]] فحوّله لمسار ويندوز، والناتج طلع [[C:/Program Files/Git/ 200 text/html/n...]] كله في سطر واحد (حتى [[\n]] اتحوّلت [[/n]]). الحل إن الوسيط ميبدأش بـ [[/]] (زي فوق)، أو [[MSYS_NO_PATHCONV=1]].`,
+          deep: {
+            why: R`الموقع الثابت شكله أبسط حاجة ممكن ترفعها، فبتترفع من غير فحص. بس Docker و nginx بيضيفوا تلات طبقات مش بتبان على الجهاز: الربط بالـ inode، وطريقة تعديل الملف، والنوع اللي السيرفر بيبعته. التلاتة بيدّوا موقع «شغّال» (200 وصفحة بتفتح) وفيه حاجة مكسورة، ومحدش بيعرف غير زائر بيشتكي.`,
+            how: R`Docker بيعمل bind mount بـ [[mount --bind]] في الـ kernel لحظة بداية الـ container: المسار بيتحل لـ inode مرة واحدة، وأي [[rename]] بعدها مالوش علاقة بالربط. [[sed -i]] (وكتير من المحررات) بيكتب ملف مؤقت ويعمل له [[rename]] فوق الأصلي، يعني inode جديد. [[>]] في الشيل بيفتح الملف الموجود بـ [[O_TRUNC]] ويكتب جواه، فالـ inode بيفضل. و [[rsync]] بيكتب كل ملف في اسم مؤقت جوه نفس الفولدر وبعدين [[rename]]، فالفولدر نفسه مبيتغيّرش والملفات اللي جواه بتتبدّل واحد واحد. و nginx بيحدد [[Content-Type]] من الامتداد عن طريق [[types]]، والمتصفح بيطبّق «strict MIME checking» على الـ modules بس.`,
+            when: R`أي موقع أو ملفات متركّبة في container بـ [[-v]] أو [[volumes:]] في compose (nginx، أو Apache، أو أي إعداد ملف واحد)، وأي سكربت رفع بيعمل [[mv]] أو بيعدّل إعداد بـ [[sed -i]]، وأي موقع فيه ملفات [[.mjs]] أو [[.wasm]] أو امتدادات جديدة، وبعد أي رفع عمومًا.`,
+            mistakes: R`تصدّق [[docker inspect]] إن الـ container شايف [[public]]. وتعمل [[sed -i]] على ملف متركّب وتستنى reload يشتغل. وتنسى [[--checksum]] فملف بنفس الحجم والوقت ميترفعش. وتشغّل [[--delete]] من غير [[--dry-run]]. وتنسى [[/]] في آخر المصدر فيتعمل [[public/staging/]]. وتختبر في نفس المتصفح بعد التصليح والكاش بيرجّع الرد القديم. وتختبر على جهازك بسيرفر التطوير وتفتكر إن السيرفر الحقيقي هيبعت نفس الأنواع.`,
+          },
+          sol: R`المعمل (Docker Desktop، [[nginx:1.27-alpine]] و container مساعد [[alpine:3.20]] فيه rsync 3.4.3، الفولدر [[/tmp/lab-shop]] في الـ VM بتاع Docker): بعد [[mv]] الملف v2 و [[curl]] v1، و inodes [[197 public]] و [[187 public.old]] و [[187]] جوه، و [[inspect]] بيقول [[public]]. [[rsync --dry-run]] بـ [[--checksum]]: [[*deleting old.html]] و [[.f..t app.css]] و [[>fc index.html]] و [[>f+++ viewer.mjs]]، ومن غيره [[index.html]] اختفى (نفس [[1797970465 12]]). بعد الرفع: [[187]] و v2 و [[old.html 404]]. [[sed -i]]: [[217]] بقى [[220]] وجوه [[217]]، وبعد [[docker restart]] [[220]]، و [[cat >]] حافظ على [[220]] و [[nginx -t]] و reload نجحوا. [[viewer.mjs]]: [[application/octet-stream]] وخطأ Chrome headless الحقيقي، وبعد التصليح [[application/javascript]]، ونفس الـ profile فضل يفشل (كاش) والجديد [[loaded 1]]. تركيب الفولدر الأب: [[mv]] نقل من v1 لـ v2. الأسماء والمسارات مخترعة.`,
+          ref: [
+            { t: "Docker docs: Bind mounts", url: "https://docs.docker.com/engine/storage/bind-mounts/" },
+            { t: "rsync manual (--checksum, --delete, --itemize-changes)", url: "https://download.samba.org/pub/rsync/rsync.1" },
+            { t: "nginx: types directive", url: "https://nginx.org/en/docs/http/ngx_http_core_module.html#types" },
+            { t: "MDN: JavaScript modules (MIME type)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules" },
+            { t: "GNU sed manual: -i (in-place editing)", url: "https://www.gnu.org/software/sed/manual/sed.html#Command_002dLine-Options" },
+          ],
+          pre: ["bash/cat > (نفس الـ inode)", { to: "bash/scp / rsync", why: R`لو أول مرة تستخدم [[rsync]]` }],
+          practice: [
+            { lvl: 'سريع', t: R`اقرا ناتج [[rsync --dry-run --itemize-changes]] ده وقول إيه هيحصل لكل ملف: [[*deleting   promo.html]] و [[>f+++++++++ img/logo.svg]] و [[>fcs....... app.js]] و [[.f..t...... robots.txt]] و [[cd+++++++++ img/]].`, done: R`خمس إجابات صح، منهم إن [[robots.txt]] مش هيتنقل و [[img/]] فولدر جديد.`, sol: R`| السطر | اللي هيحصل |
+|---|---|
+| [[*deleting   promo.html]] | هيتمسح من الهدف لأنه مش في المصدر ([[--delete]]). اتأكد إنه مش ملف محتاجه زي ملف تحقق دومين |
+| [[>f+++++++++ img/logo.svg]] | ملف جديد هيتنقل |
+| [[>fcs....... app.js]] | المحتوى ([[c]]) والحجم ([[s]]) مختلفين: هيتنقل |
+| [[.f..t...... robots.txt]] | نفس المحتوى، الوقت بس هيتظبط ([[.]] في الأول = مفيش نقل محتوى) |
+| [[cd+++++++++ img/]] | [[c]] في الأول هنا = هيتعمل محليًا، و [[d]] = فولدر، و [[+++]] = جديد. يعني فولدر [[img/]] هيتعمل |
+
+نفس الرموز طلعت في المعمل: [[*deleting   old.html]] و [[>f+++++++++ viewer.mjs]] و [[>fc........ index.html]] و [[.f..t...... app.css]]. وسطر الفولدر ([[cd+++]]) من وثائق rsync (قسم [[--itemize-changes]]): في المعمل مكانش في فولدرات فرعية.` },
+            { lvl: 'تطبيق', t: R`اعمل الفخ بنفسك: ملفين بنفس الحجم ومحتوى مختلف ونفس وقت التعديل بالظبط ([[touch -r]])، وشغّل [[rsync -a --dry-run --itemize-changes]] من غير [[--checksum]] ومعاه.`, done: R`من غير [[--checksum]] السطر مش موجود، ومعاه [[>fc........]].`, sol: R`~~~bash
+mkdir -p a b
+echo "<h1>v2</h1>" > a/index.html
+echo "<h1>v1</h1>" > b/index.html
+touch -r a/index.html b/index.html
+stat -c "%Y %s %n" a/index.html b/index.html
+echo "--- size+time:"; rsync -a --dry-run --itemize-changes a/ b/
+echo "--- checksum:"; rsync -a --checksum --dry-run --itemize-changes a/ b/
+~~~
+
+- [[touch -r a/index.html b/index.html]] = خلي وقت [[b/index.html]] زي وقت [[a/index.html]] بالظبط.
+- الحجم واحد (١٢ بايت) والوقت واحد، فـ rsync من غير [[--checksum]] بيقول «مفيش تغيير».
+
+~~~text الناتج (alpine فيه rsync 3.4.3)
+1797971112 12 a/index.html
+1797971112 12 b/index.html
+--- size+time:
+--- checksum:
+>fc........ index.html
+~~~
+
+من غير [[--checksum]] ولا سطر: rsync شايف إن مفيش حاجة تتعمل، و [[b/index.html]] هيفضل v1. ده نفس اللي حصل في المعمل الكبير مع [[index.html]].` },
+            { lvl: 'تطبيق', t: R`ملف إعداد متركّب لوحده في container. قارن تلات طرق تعديل بـ [[stat -c %i]] بره وجوه: [[sed -i]]، و [[sed ... > tmp && cat tmp > file]]، و [[cp tmp file]]. أنهي واحدة الـ container بيشوفها؟`, done: R`[[sed -i]] غيّرت الرقم والـ container ما شافش، والاتنين التانيين حافظوا على الرقم والـ container شاف.`, sol: R`اللي اتقاس في المعمل:
+
+| الطريقة | الـ inode بره | جوه الـ container | الـ container شاف التعديل؟ |
+|---|---|---|---|
+| [[sed -i]] | [[217]] ← [[220]] | [[217]] | لأ |
+| [[sed ... > /tmp/new.conf && cat /tmp/new.conf > default.conf]] | [[220]] ← [[220]] | [[220]] | أيوه |
+| [[cp /tmp/x.conf default.conf]] | [[220]] ← [[220]] | [[220]]، وآخر سطر جوه = السطر اللي اتضاف | أيوه |
+
+- [[sed -i]] = ملف جديد + [[rename]]، فالـ inode بيتغيّر.
+- [[cat ... >]] و [[cp]] على ملف موجود = بيفتحوه ويكتبوا جواه، فالـ inode بيفضل.
+- [[mv new.conf default.conf]] هيبقى زي [[sed -i]] بالظبط (inode تاني).
+
+**تحذير:** [[cat >]] و [[cp]] مش ذريين: لو nginx قرا الملف في نص الكتابة ممكن يشوف نص ملف. عشان كده [[nginx -t]] قبل [[reload]] دايمًا، و nginx مش بيقرا الإعداد غير وقت الـ reload أصلًا.` },
+            { lvl: 'تحدي', t: R`اكتب [[after-deploy.sh <base-url>]]: بيلف على قايمة مسارات وكل واحد معاه الكود والنوع المتوقع ([[/ 200 text/html]]، و [[/app.css 200 text/css]]، و [[/viewer.mjs 200 application/javascript]]، و [[/old.html 404]])، ويطبع [[ok]] أو [[FAIL]] لكل سطر، ويرجع [[1]] لو في أي FAIL.`, done: R`على nginx من غير تصليح [[.mjs]] بيطبع [[FAIL /viewer.mjs]] بالنوع اللي جه وبكود [[1]]، وعرفت تفسّر الـ FAIL اللي بيطلع على [[/old.html]] في إعداد SPA.`, sol: R`~~~bash after-deploy.sh
+#!/usr/bin/env bash
+# after-deploy.sh <base-url>: كل مسار بالكود والنوع المتوقعين
+base=$1; bad=0
+while read -r path code type; do
+  got=$(curl -s -o /dev/null -m 10 -w "%{http_code} %{content_type}" "$base$path")
+  gc=$__{got%% *}; gt=$__{got#* }
+  if [ "$gc" = "$code" ] && { [ -z "$type" ] || [ "$__{gt%%;*}" = "$type" ]; }; then
+    echo "ok   $path $got"
+  else
+    echo "FAIL $path got: $got, want: $code $type"; bad=1
+  fi
+done <<'LIST'
+/ 200 text/html
+/app.css 200 text/css
+/viewer.mjs 200 application/javascript
+/old.html 404
+LIST
+exit $bad
+~~~
+
+- [[while read -r path code type]] = كل سطر في القايمة بيتقسم لتلات كلمات. [[/old.html 404]] مفيهوش نوع، فـ [[type]] فاضي ومبيتقارنش.
+- [[$__{got%% *}]] = اللي قبل أول مسافة (الكود)، و [[$__{got#* }]] = اللي بعدها (النوع).
+- [[$__{gt%%;*}]] = النوع من غير [[; charset=utf-8]] لو موجودة.
+- [[<<'LIST']] = القايمة جوه السكربت، والتنصيص بيمنع الشيل يغيّر أي حاجة جواها.
+
+اتشغّل على nginx بالإعداد الافتراضي (من غير تصليح [[.mjs]]) على بورت [[8087]]، وبعدين على الموقع بعد التصليح على [[8088]]:
+
+~~~text bash after-deploy.sh http://127.0.0.1:8087; echo "exit=$?"
+ok   / 200 text/html
+ok   /app.css 200 text/css
+FAIL /viewer.mjs got: 200 application/octet-stream, want: 200 application/javascript
+ok   /old.html 404 text/html
+exit=1
+~~~
+
+~~~text bash after-deploy.sh http://127.0.0.1:8088; echo "exit=$?"
+ok   / 200 text/html
+ok   /app.css 200 text/css
+ok   /viewer.mjs 200 application/javascript
+FAIL /old.html got: 200 text/html, want: 404 
+exit=1
+~~~
+
+التشغيلة التانية فيها FAIL مش متوقع: ده [[try_files ... /index.html]] بيرجّع الصفحة الرئيسية لـ [[old.html]] المتمسوح. السكربت كشف سلوك حقيقي في الإعداد. في موقع SPA القرار بتاعك: يا تشيل السطر ده من القايمة، يا تخلي nginx يرجّع [[404]] لصفحات [[.html]] المش موجودة، والمسارات من غير امتداد تفضل للـ SPA. جرّبته (بـ [[cat >]] في نفس الملف و [[nginx -t]] و reload):
+
+~~~nginx السطر الزيادة في default.conf
+    location ~ \.html$ { try_files $uri =404; }
+~~~
+
+~~~text المسارات بعدها، وبعدين السكربت
+200 text/html /
+404 text/html /old.html
+200 text/html /some/page
+200 text/html /index.html
+ok   / 200 text/html
+ok   /app.css 200 text/css
+ok   /viewer.mjs 200 application/javascript
+ok   /old.html 404 text/html
+exit=0
+~~~
+
+[[/some/page]] لسه [[200]] (الـ SPA بيتعامل معاه)، و [[/old.html]] بقى [[404]]، والسكربت كله [[ok]] بكود [[0]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`bash`, run: R`printf 'a\n' > f
+before=$(stat -c %i f)
+sed 's/a/b/' f > t && cat t > f
+same=$(stat -c %i f)
+sed -i 's/b/c/' f
+after=$(stat -c %i f)
+[ "$before" = "$same" ] && echo "cat keeps inode"
+[ "$before" != "$after" ] && echo "sed -i new inode"
+cat f`, expect: [R`cat keeps inode`, R`sed -i new inode`, R`c`] },
+          ],
         }
     ],
   }

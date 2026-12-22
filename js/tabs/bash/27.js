@@ -812,6 +812,466 @@ docker run -d --name loopB ubuntu:24.04 bash -c 'trap "exit 0" TERM; while :; do
           sol: R`والتطبيق مقفول هتشوف [[curl: (7) Failed to connect to 127.0.0.1 port 3000 ...]] كل ثانيتين (ده من [[-S]] وطبيعي). أول ما تشغّل التطبيق بعد حوالي 10 ثواني، اللوب بيطبع [[up after 12s]] أو رقم قريب، ويخرج بـ 0. الرقم تقريبي: رقم المحاولة × 2، ومش بيحسب وقت الـ curl نفسه.
 
 لو عدّت دقيقة من غير ما التطبيق يقوم، هيطبع [[app never came up]] و exit 1. ولو قال [[up after 2s]] على طول والتطبيق مقفول، يبقى فيه حاجة تانية ماسكة البورت 3000 (اعرفها بـ [[ss -tlnp]])، أو شلت [[-f]] فبقى أي رد، حتى 404، بيتحسب نجاح.`
+        },
+        {
+          cmd: "backticks جوه double quotes",
+          title: "node -e \"...\" فيه نص Markdown بـ `backticks`: bash شغّل اللي جواها كأمر، والقيمة بقت فاضية، والسكربت رجع 0",
+          learn: R`تعرف إن الـ backticks جوه double quotes في bash = command substitution (زي [[$(...)]])، فأي [[$__btكلام$__bt]] في كود JavaScript أو Markdown جوه [[node -e "..."]] هيتنفّذ كأمر. وتشوف الأعراض الغريبة اللي بتطلع ([[Permission denied]] على لينكس، و [[//: Is a directory]] في Git Bash)، وليه السكربت بيرجع [[0]]، وتصلّح بـ heredoc مقفول ([[<<'EOF']]) أو single quotes أو ملف، وتعرف إن الـ backtick في PowerShell معناه حاجة تانية خالص.`,
+          out: R`[[NOTES.md]] فيه [[Run $__bttests/e2e.mjs$__bt to check.]] بالـ backticks، ومفيش أي رسالة من bash عن الملف.`,
+          desc: R`سكربت bash بيستخدم [[node -e "..."]] يحط اسم ملف في Markdown بين backticks ([[$__bttests/e2e.mjs$__bt]]). شغّلته:
+- في Git Bash: [[tests/e2e.mjs: line 1: //: Is a directory]] وسطرين syntax error.
+- على لينكس: [[tests/e2e.mjs: Permission denied]].
+- وفي الاتنين: [[exit=0]]، و [[NOTES.md]] بقى [[Run  to check.]]: الاسم اختفى.
+السبب: جوه double quotes، bash بيشوف [[$__bt...$__bt]] = «شغّل ده وحط ناتجه هنا». فحاول يشغّل [[tests/e2e.mjs]] كأمر، وفشل، والناتج فاضي، فـ node استلم [[''']] بدل الاسم. وآخر أمر في السكربت نجح، فالكود [[0]].
+الحل: الكود اللي فيه backticks ميتحطش جوه double quotes. استخدم [[node <<'EOF' ... EOF]] (الـ heredoc المقفول بعلامات تنصيص مبيعملش أي expansion)، أو [[node -e '...']] بـ single quotes، أو ملف [[.js]].`,
+          example: R`node -e "console.log('[$__btecho hi$__bt]')"
+node -e 'console.log("[$__btecho hi$__bt]")'
+node <<'EOF'
+console.log("[$__btecho hi$__bt]");
+EOF
+grep -n '$__bt' fix-notes.sh`,
+          lines: [
+            R`double quotes: bash بيشغّل [[echo hi]] الأول ويحط ناتجه، فـ node بيطبع [[[hi]]]. ده نفس اللي حصل في القضية بس بأمر بيشتغل.`,
+            R`single quotes: bash مبيلمسش أي حاجة جواها، فـ node بيستلم الـ backticks زي ما هي ويطبع [[[$__btecho hi$__bt]]]. الكود الـ JS جواها يستخدم double quotes.`,
+            R`[[node]] من غير ملف بيقرا الكود من الـ stdin. [[<<'EOF']]: اللي بعده لحد [[EOF]] بيتبعت للـ stdin، والتنصيص حوالين [[EOF]] معناه «ولا أي expansion»: لا [[$]] ولا backticks.`,
+            R`الكود نفسه، بالـ backticks زي ما هي. node بيطبع [[[$__btecho hi$__bt]]]: محدش نفّذ حاجة.`,
+            R`آخر الـ heredoc. لازم [[EOF]] لوحدها في أول السطر.`,
+            R`[[$__bt]] جوه single quotes = حرف عادي. ده بيلاقي كل سطر في السكربت فيه backtick، عشان تراجعه قبل ما تشغّل.`,
+          ],
+          try: R`اعمل [[tests/e2e.mjs]] و [[NOTES.md]] فيه [[TESTFILE]]، وسكربت [[fix-notes.sh]] فيه [[node -e "..."]] بيستبدل [[TESTFILE]] بـ [[$__bttests/e2e.mjs$__bt]]. شغّله في Git Bash وفي [[docker run --rm node:22-alpine]] (مع [[apk add bash]])، وشوف الرسايل و [[exit]] و [[NOTES.md]]. وبعدين صلّحه بالطرق التلاتة.`,
+          teach: R`## العَرَض
+
+~~~bash fix-notes.sh
+node -e "
+const fs = require('fs');
+const s = fs.readFileSync('NOTES.md', 'utf8');
+fs.writeFileSync('NOTES.md', s.replace('TESTFILE', '$__bttests/e2e.mjs$__bt'));
+"
+echo "exit=$?"; cat NOTES.md
+~~~
+
+الفكرة: [[NOTES.md]] فيه [[Run TESTFILE to check.]]، والسكربت يحط اسم الملف بين backticks (زي ما Markdown بيكتب الكود).
+
+~~~text Git Bash
+tests/e2e.mjs: line 1: //: Is a directory
+tests/e2e.mjs: line 2: syntax error near unexpected token $__bt"e2e"'
+tests/e2e.mjs: line 2: $__btconsole.log("e2e")'
+exit=0
+# Notes
+Run  to check.
+~~~
+
+~~~text لينكس (node:22-alpine + bash، الملف 644)
+/bt.sh: line 1: tests/e2e.mjs: Permission denied
+exit=0
+# Notes
+Run  to check.
+~~~
+
+تلات حاجات غريبة: bash بيتكلم عن [[tests/e2e.mjs]] (السكربت ما شغّلهوش)، والكود [[0]]، والاسم **اختفى** من [[NOTES.md]].
+
+---
+
+## التضييق
+
+### ١. مين بيشغّل [[tests/e2e.mjs]]؟
+
+الرسالة بتبدأ بـ [[tests/e2e.mjs: line 1:]]: ده bash بيقرا الملف كسكربت شيل. أول سطر فيه [[// e2e test]]، و bash شاف [[//]] كأمر ([[//]] = فولدر الجذر، فـ [[Is a directory]]). والسطر التاني [[console.log("e2e")]] مش شيل، فـ syntax error.
+
+ليه bash بيشغّله؟ عشان الـ backticks. جوه **double quotes** bash بيعمل expansion لـ [[$var]] و [[$(...)]] و **[[$__bt...$__bt]]**. الـ backticks هي الشكل القديم لـ [[$(...)]]:
+
+~~~text
+node -e "console.log('[$__btecho hi$__bt]')"
+[hi]
+~~~
+
+[[echo hi]] اتنفّذ قبل ما node يشوف حاجة، و node استلم [[[hi]]].
+
+### ٢. ليه الرسالة مختلفة بين الاتنين؟
+
+- على لينكس الملف [[-rw-r--r--]] (مالوش صلاحية تنفيذ)، فـ bash رفض: [[Permission denied]].
+- Git Bash على ويندوز مبيعتمدش على صلاحيات لينكس بنفس الطريقة، فحاول يشغّله، وقرا الملف كسكربت شيل.
+- ولما عملت [[chmod +x]] على لينكس، طلعت نفس رسايل Git Bash بالظبط.
+
+يعني الرسالة بتتغيّر حسب الجهاز، والسبب واحد.
+
+### ٣. ليه الاسم اختفى، والكود [[0]]؟
+
+الأمر اللي جوه الـ backticks فشل وما طبعش حاجة على الـ stdout، فالاستبدال بقى نص فاضي. الكود اللي node شافه:
+
+~~~js
+fs.writeFileSync('NOTES.md', s.replace('TESTFILE', ''));
+~~~
+
+ده كود سليم، فـ node نجح وكتب [[Run  to check.]]. وفشل الأمر اللي جوه الـ backticks **مش بيوقّف** الأمر الكبير، ولا حتى [[set -e]] بيمسكه هنا. حتى [[set -u]] مش بيساعد:
+
+~~~text bash -uc 'x="a $__btprintf ""$__bt b"; echo "[$x]"'
+[a  b]
+~~~
+
+---
+
+## الحل
+
+### (أ) heredoc مقفول (الأحسن لكود متعدد السطور)
+
+~~~bash
+node <<'EOF'
+const fs = require('fs');
+const s = fs.readFileSync('NOTES.md', 'utf8');
+fs.writeFileSync('NOTES.md', s.replace('TESTFILE', '$__bttests/e2e.mjs$__bt'));
+EOF
+~~~
+
+~~~text
+# Notes
+Run $__bttests/e2e.mjs$__bt to check.
+~~~
+
+[[node]] من غير ملف بيقرا الكود من الـ stdin، و [[<<'EOF']] بالتنصيص بيبعت الكود زي ما هو. مفيش هروب، ومفيش قلق من [[$]] أو backticks أو علامات تنصيص جوه الكود.
+
+### (ب) single quotes
+
+~~~bash
+node -e '
+const fs = require("fs");
+const s = fs.readFileSync("NOTES.md", "utf8");
+fs.writeFileSync("NOTES.md", s.replace("TESTFILE", "$__bttests/e2e.mjs$__bt"));
+'
+~~~
+
+نفس النتيجة. الحد: الكود نفسه مينفعش يبقى فيه [[']]، فلازم الـ JS يستخدم [["]].
+
+### (ج) ملف
+
+[[fix-notes.js]] وتشغّله بـ [[node fix-notes.js]]. أوضح لو الكود هيكبر، والمحرر بيلوّنه، و ShellCheck مش هيبص فيه أصلًا.
+
+### حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[\$__bt]] قدام كل backtick جوه double quotes | بيشتغل، بس أول backtick تنساه بيرجّع نفس المشكلة في صمت، والكود بيبقى صعب يتقري |
+| [[set -e]] عشان «يوقف لو حاجة فشلت» | الأمر اللي جوه الـ substitution فشل جوه string، و node نجح، فـ [[set -e]] مش هيعمل حاجة |
+| تتأكد إن [[tests/e2e.mjs]] مش موجود | المشكلة مش في الملف: لو مش موجود الرسالة هتبقى [[command not found]] والنتيجة نفسها (نص فاضي) |
+
+---
+
+## PowerShell: الـ backtick حاجة تانية خالص
+
+في pwsh الـ backtick هو **حرف الهروب** (زي [[\]] في لغات تانية)، مش تنفيذ:
+
+~~~text pwsh 7.7
+PS> node -e "console.log('[$__bttests/e2e.mjs$__bt]')"
+[	ests/e2e.mjs]
+PS> node -e "console.log('[$__bt$__bttests/e2e.mjs$__bt$__bt]')"
+[$__bttests/e2e.mjs$__bt]
+~~~
+
+- [[$__btt]] = TAB، فالـ [[t]] اختفت ومكانها مسافة كبيرة.
+- [[$__bt$__bt]] = backtick حقيقي.
+
+يعني نفس السطر بيبوظ في الاتنين، بس بطريقة مختلفة. الكود اللي فيه backticks: ملف، أو here-string مقفول ([[@' ... '@]] في pwsh، و [[<<'EOF']] في bash).
+
+---
+
+## المنع
+
+١. أي كود JS أو Markdown أو SQL جوه سكربت bash: heredoc مقفول أو ملف، مش [["..."]].
+٢. قبل ما تشغّل سكربت فيه [[node -e "]] أو [[python -c "]]: [[grep -n '$__bt' script.sh]].
+٣. اتأكد من **النتيجة** (الملف اتغيّر صح؟)، مش من [[exit=0]].
+٤. في السكربتات الجديدة: [[$(...)]] بدل backticks للـ substitution، عشان أي backtick تشوفه تعرف إنه غلط.`,
+          deep: {
+            why: R`الغلطة دي بتعدّي من غير ما حد ياخد باله: الكود [[0]]، والرسالة الوحيدة كلام غريب عن ملف تاني، والنتيجة نص ناقص في مكان ممكن محدش يراجعه. وهي شائعة جدًا لأن الـ backticks في كل حتة: Markdown، و template literals في JavaScript، وأسماء الأعمدة في MySQL.`,
+            how: R`bash بيعمل expansions بترتيب، ومنها command substitution: جوه [[""]] أو من غير quotes، [[$__btcmd$__bt]] و [[$(cmd)]] بيتنفّذوا في subshell والـ stdout بتاعهم بيتحط مكانهم (والـ newlines اللي في الآخر بتتشال). جوه [[' ']] مفيش أي expansion. والـ heredoc: لو أي جزء من الكلمة بعد [[<<]] متقوّس، الجسم بيتبعت حرفيًا، ولو لأ بيحصل فيه expansion زي [[""]]. و pwsh بيستخدم [[$__bt]] كحرف هروب جوه [[""]] ([[$__btn]] سطر جديد، و [[$__btt]] TAB)، والـ here-string [[@' '@]] حرفي.`,
+            when: R`أي [[node -e]] أو [[python -c]] أو [[psql -c]] أو [[mysql -e]] جوه سكربت bash، وأي نص Markdown أو template literal بيتكتب من سكربت، وأي سكربت بيتنقل بين bash و pwsh.`,
+            mistakes: R`تكتب كود JS فيه template literal ([[$__bt$__{x}$__bt]]) جوه [["..."]]. وتصدّق [[exit=0]]. وتدوّر في [[tests/e2e.mjs]] لأن الرسالة بتتكلم عنه. وتهرب backtick وتنسى التاني. وتنسى إن heredoc من غير تنصيص ([[<<EOF]]) بيعمل expansion. وتنقل نفس السطر لـ pwsh وتفتكر إنه هيتصرف زي bash.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز وفي [[node:22-alpine]] + bash (لينكس، الملفات جوه الـ container): Git Bash: [[//: Is a directory]] و [[syntax error near unexpected token]] و [[exit=0]] و [[Run  to check.]]. لينكس بملف 644: [[Permission denied]] ونفس النتيجة، وبعد [[chmod +x]] نفس رسايل Git Bash. [[node -e "console.log('[$__btecho hi$__bt]')"]] = [[[hi]]]. [[set -u]]: [[[a  b]]]. الـ heredoc المقفول و single quotes: [[Run $__bttests/e2e.mjs$__bt to check.]]. pwsh 7.7.1: [[[	ests/e2e.mjs]]] و [[$__bt$__bt]] = backtick. الأسماء مخترعة.`,
+          ref: [
+            { t: "GNU Bash manual: Command Substitution", url: "https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html" },
+            { t: "GNU Bash manual: Here Documents", url: "https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Here-Documents" },
+            { t: "GNU Bash manual: Double Quotes", url: "https://www.gnu.org/software/bash/manual/html_node/Double-Quotes.html" },
+            { t: "PowerShell: about_Special_Characters (backtick escapes)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_special_characters" },
+          ],
+          pre: ["symbols/$( )"],
+          practice: [
+            { lvl: 'سريع', t: R`كل سطر هيطبع إيه في bash؟ (١) [[echo "a $__btdate +%Y$__bt b"]] (٢) [[echo 'a $__btdate +%Y$__bt b']] (٣) [[echo "a \$__btdate\$__bt b"]] (٤) [[cat <<EOF]] وجواها [[x $__btecho hi$__bt y]] (٥) نفس (٤) بس [[<<'EOF']].`, done: R`(١) و (٤) فيهم السنة أو [[hi]]، و (٢) و (٣) و (٥) فيهم الـ backticks زي ما هي.`, sol: R`~~~bash
+echo "a $__btdate +%Y$__bt b"
+echo 'a $__btdate +%Y$__bt b'
+echo "a \$__btdate\$__bt b"
+cat <<EOF
+x $__btecho hi$__bt y
+EOF
+cat <<'EOF'
+x $__btecho hi$__bt y
+EOF
+~~~
+
+~~~text Git Bash
+a 2026 b
+a $__btdate +%Y$__bt b
+a $__btdate$__bt b
+x hi y
+x $__btecho hi$__bt y
+~~~
+
+- (١) double quotes: اتنفّذ.
+- (٢) single quotes: حرفي.
+- (٣) [[\$__bt]] جوه double quotes = backtick عادي.
+- (٤) heredoc من غير تنصيص = زي double quotes، فاتنفّذ.
+- (٥) [[<<'EOF']] = حرفي.
+
+(٤) هو الفخ التاني: ناس كتير بتفتكر إن أي heredoc آمن.` },
+            { lvl: 'تطبيق', t: R`السطر ده بيطبع إيه في bash؟ [[node -e "const n = 3; console.log($__btitems: $__{n}$__bt)"]]. توقّع، وشغّل، وصلّحه بطريقتين.`, done: R`عرفت إن bash هيحاول يعمل expansion لـ [[$__{n}]] وللـ backticks مع بعض، وصلّحت بـ single quotes و heredoc مقفول وطلع [[items: 3]].`, sol: R`~~~bash d2.sh
+node -e "const n = 3; console.log($__btitems: $__{n}$__bt)"
+echo "exit=$?"
+node -e 'const n = 3; console.log($__btitems: $__{n}$__bt)'
+~~~
+
+~~~text bash d2.sh (Git Bash)
+d2.sh: line 1: items:: command not found
+
+exit=0
+items: 3
+~~~
+
+(لو كتبته في الترمنال مباشرة بدل سكربت، أول الرسالة هيبقى [[bash:]] بدل [[d2.sh: line 1:]].)
+
+- في السطر الأول bash عمل حاجتين: [[$__{n}]] بقى فاضي (مفيش متغيّر shell اسمه [[n]])، وبعدين [[$__btitems: $__bt]] اتنفّذ كأمر اسمه [[items:]]، فطلع [[command not found]] (على stderr)، والناتج الفاضي اتحط مكانه. node استلم [[console.log()]] فطبع سطر فاضي.
+- template literals في JavaScript فيها الاتنين ([[$__bt]] و [[$__{}]])، فهي أسوأ حالة جوه double quotes.
+
+والطريقة التانية:
+
+~~~bash
+node <<'EOF'
+const n = 3;
+console.log($__btitems: $__{n}$__bt);
+EOF
+~~~
+
+بتطبع [[items: 3]] برضه.` },
+            { lvl: 'تحدي', t: R`اكتب [[find-bt.sh <dir>]] بيدوّر في كل ملفات [[.sh]] على سطور فيها [[node -e "]] أو [[python -c "]] أو [[mysql -e "]] **وفيها backtick**، ويطبع الملف ورقم السطر، ويرجع [[1]] لو لقى. جرّبه على [[fix-notes.sh]] قبل وبعد التصليح.`, done: R`قبل التصليح بيطبع السطر ويرجع [[1]]، وبعد التصليح بالـ heredoc مبيطبعش حاجة ويرجع [[0]].`, sol: R`~~~bash find-bt.sh
+#!/usr/bin/env bash
+# find-bt.sh <dir>: أوامر inline فيها backticks جوه double quotes (ممكن تتنفّذ)
+dir=$__{1:-.}; found=0
+while IFS= read -r f; do
+  awk -v F="$f" '
+    /(node -e|python3? -c|mysql -e|psql -c) "/ { open=1 }
+    open && /$__bt/ { print F ":" NR ": " $0; hit=1 }
+    open && /"[[:space:]]*$/ && !/(node -e|python3? -c|mysql -e|psql -c) "/ { open=0 }
+    END { exit hit ? 1 : 0 }' "$f" || found=1
+done < <(find "$dir" -name '*.sh')
+exit $found
+~~~
+
+- [[open=1]]: من أول سطر فيه [[node -e "]] (أو التانيين)، و [[open=0]] لما يلاقي سطر بيخلص بـ [["]] (قفل الـ string). كده بيمسك الكود متعدد السطور زي اللي في القضية.
+- [[open && /$__bt/]]: أي backtick جوه الحتة دي.
+- [[END { exit ... }]]: [[awk]] يرجع [[1]] لو لقى، و [[|| found=1]] يجمع النتيجة لكل الملفات.
+- [[< <(find ...)]]: اللوب بيقرا أسماء الملفات من [[find]] من غير pipe، فـ [[found]] بيفضل في نفس الشيل.
+
+~~~text Git Bash: قبل وبعد التصليح
+$ bash find-bt.sh .; echo "exit=$?"
+./fix-notes.sh:4: fs.writeFileSync('NOTES.md', s.replace('TESTFILE', '$__bttests/e2e.mjs$__bt'));
+exit=1
+$ bash find-bt.sh .; echo "exit=$?"
+exit=0
+~~~
+
+بعد التصليح بالـ heredoc مفيش [[node -e "]] أصلًا، فمفيش حاجة تتفحص. (ده فحص تقريبي بالنص، مش parser: سطر زي [[echo "node -e \"x\""]] ممكن يلخبطه.)` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'Run TESTFILE\n' > N.md
+node -e "require('fs').writeFileSync('N.md', 'Run [$__btprintf ''$__bt]')"
+echo "dq: $(cat N.md)"
+node <<'EOF'
+require('fs').writeFileSync('N.md', 'Run [$__btx.mjs$__bt]');
+EOF
+echo "heredoc: $(cat N.md)"`, expect: [R`dq: Run []`, R`heredoc: Run [$__btx.mjs$__bt]`] },
+          ],
+        },
+        {
+          cmd: "أمر طويل جدًا: Argument list too long",
+          title: "node -e \"<ملف كامل>\" وقع: Argument list too long في Git Bash، و «The filename or extension is too long» في PowerShell. حد طول سطر الأوامر في ويندوز ~٣٢ ألف حرف",
+          learn: R`تعرف إن ويندوز بيحط حد لطول سطر الأوامر كله (حوالي ٣٢٧٦٧ حرف، والبرنامج ومساره محسوبين)، وإن الرسالة بتختلف حسب الشيل ([[Argument list too long]] في Git Bash بكود [[126]]، و [[The filename or extension is too long]] في pwsh، وهي مضللة)، وإن لينكس حده أكبر بكتير بس موجود (١٢٨ كيلو للوسيط الواحد). والحل: الكود الطويل يروح على الـ stdin ([[node -]]) أو في ملف، والأمر نفسه يفضل قصير.`,
+          out: R`نفس الـ ٤٠ ألف حرف بتشتغل بـ [[printf '%s' "$c" | node -]] وبـ [[node big.js]] وبتطبع [[ok]] بكود [[0]].`,
+          desc: R`سكربت بيبني كود JavaScript كبير (أو SQL، أو JSON) في متغيّر، وبيشغّله بـ [[node -e "$c"]]. مع الكود الصغير شغّال، ولما كبر وقع:
+- Git Bash: [[/usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long]] بكود [[126]].
+- PowerShell: [[An error occurred trying to start process ... The filename or extension is too long.]]
+الملف مش طويل، ولا المسار. اللي طويل هو **سطر الأوامر كله**: ويندوز بيسمح بحوالي ٣٢٧٦٧ حرف للبرنامج ووسائطه مع بعض. في المعمل [[32700]] حرف عدّى و [[32760]] وقع.
+الحل: متحطش البيانات في سطر الأوامر. ابعتها على الـ stdin ([[printf '%s' "$c" | node -]]) أو اكتبها في ملف وشغّله ([[node big.js]]).`,
+          example: R`c=$(cat big.js); node -e "$c"; echo "exit=$?"
+printf '%s' "$c" | node -
+node big.js
+docker run --rm ubuntu:24.04 getconf ARG_MAX`,
+          lines: [
+            R`الكود كله في وسيط واحد لـ [[node]]. لو الطول مع اسم البرنامج قرب من ٣٢ ألف، ويندوز بيرفض يشغّل البرنامج أصلًا، فـ node مبيبدأش.`,
+            R`[[printf '%s' "$c"]] بيكتب المحتوى زي ما هو (من غير ما يفسّر [[%]] أو [[\]] جواه)، والـ pipe بيبعته لـ [[node -]] (الـ [[-]] = اقرا الكود من الـ stdin). الـ stdin مالوش حد طول.`,
+            R`أبسط حاجة: الكود في ملف، والأمر كله ١٢ حرف.`,
+            R`على لينكس: الحد الكلي للوسائط والـ environment مع بعض بالبايت (هنا [[2097152]] = ٢ ميجا). وفي حد تاني للوسيط الواحد (١٢٨ كيلو).`,
+          ],
+          try: R`في Git Bash ابني نص بطول معيّن ([[mk 32700]] و [[mk 32760]] و [[mk 40000]]، function بتكرر [[;]] بعد [[console.log('ok');]]) وشغّله بـ [[node -e]]، واطبع الكود. وبعدين نفس الـ ٤٠ ألف بالـ stdin وبملف. وجرّب نفس الطول في pwsh. وفي [[ubuntu:24.04]] جرّب [[/bin/true "$s"]] بـ [[131071]] و [[131072]].`,
+          teach: R`## العَرَض
+
+~~~text Git Bash
+$ c=$(cat big.js); node -e "$c"; echo "exit=$?"
+/usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+exit=126
+~~~
+
+~~~text PowerShell 7
+ResourceUnavailable: Program 'node.exe' failed to run: An error occurred trying to start process 'C:\Program Files\nodejs\node.exe' with working directory '...'. The filename or extension is too long.
+~~~
+
+الرسالة التانية مضللة جدًا: الملف اسمه [[node.exe]] والمسار عادي. اللي «طويل» هو سطر الأوامر.
+
+> وفي حالة غريبة: لما الأمر جوه [[$o = node -e $c 2>&1]] (ناتج متحوّل لمتغيّر)، pwsh طلّع رسالة مالهاش علاقة خالص: [[StandardOutputEncoding is only supported when standard output is redirected]]. نفس السبب، رسالة تانية. لو شفت رسالة غريبة من برنامج مقامش أصلًا، اسأل: الأمر طوله كام؟
+
+---
+
+## الحد فين بالظبط؟
+
+[[mk N]] = function بتبني كود JavaScript طوله [[N]] حرف بالظبط:
+
+~~~bash
+mk() { local s="console.log('ok');"; while [ $__{#s} -lt $1 ]; do s="$s;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;"; done; printf '%s' "$__{s:0:$1}"; }
+for n in 30000 32000 32700 32760 33000 40000; do c=$(mk $n); node -e "$c" >/dev/null 2>err.txt; echo "len=$n exit=$? $(head -c 120 err.txt)"; done
+~~~
+
+~~~text Git Bash
+len=30000 exit=0
+len=32000 exit=0
+len=32700 exit=0
+len=32760 exit=126 /usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+len=33000 exit=126 /usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+len=40000 exit=126 /usr/bin/bash: line 1: /c/Program Files/nodejs/node: Argument list too long
+~~~
+
+- [[$__{#s}]] = طول النص، و [[$__{s:0:$1}]] = أول [[N]] حرف.
+- الحد في ويندوز ٣٢٧٦٧ حرف لسطر الأوامر **كله**: مسار البرنامج ([[C:\Program Files\nodejs\node.exe]] = ٣٢ حرف) و [[-e]] والعلامات والمسافات. فالكود لوحده وقع عند [[32760]] مش [[32767]].
+- [[126]] = bash لقى البرنامج بس مقدرش يشغّله.
+
+في pwsh نفس الأرقام: [[32700]] اشتغل و [[32760]] وقع.
+
+**مين بيتأثر في Git Bash؟** برامج ويندوز بس ([[node.exe]] و [[git.exe]] و [[docker.exe]] و [[python.exe]]). أدوات Git Bash نفسها ([[grep]] و [[rm]] و [[/usr/bin/true]]) لأ:
+
+~~~text Git Bash، وسيط ١٠٠ ألف حرف
+$ /usr/bin/true "$s"; echo "exit=$?"
+exit=0
+$ git -c "x.y=$s" version; echo "exit=$?"
+/usr/bin/bash: line 1: /ucrt64/bin/git: Argument list too long
+exit=126
+~~~
+
+---
+
+## ولينكس؟
+
+~~~text docker run --rm ubuntu:24.04 bash -c '...'
+2097152
+len=100000 exit=0
+len=131071 exit=0
+len=131072 exit=126 bash: line 1: /bin/true: Argument list too long
+len=200000 exit=126 bash: line 1: /bin/true: Argument list too long
+40000 exit=0
+~~~
+
+- [[getconf ARG_MAX]] = [[2097152]]: كل الوسائط والـ environment مع بعض لحد ٢ ميجا.
+- بس الوسيط **الواحد** حده ١٣١٠٧٢ بايت (١٢٨ كيلو، والحرف الأخير [[\0]] محسوب)، فـ [[131071]] عدّى و [[131072]] وقع.
+- نفس الـ ٤٠ ألف اللي وقعت على ويندوز عدّت على لينكس. عشان كده السكربت «شغّال على السيرفر» ومش شغّال عندك.
+
+---
+
+## الحل: البيانات مش مكانها سطر الأوامر
+
+~~~text Git Bash (نفس الـ 40000)
+$ printf '%s' "$c" | node -
+ok
+$ printf '%s' "$c" > big.js; node big.js
+ok
+~~~
+
+~~~text PowerShell
+PS> $c | node -
+ok
+~~~
+
+- **الـ stdin**: مالوش حد طول، والكود مبيظهرش في قايمة العمليات ([[ps]]) ولا في الـ history.
+- **ملف**: أوضح لو الكود هتراجعه أو هتشغّله تاني.
+- ونفس الفكرة لأي أداة: [[psql -f file.sql]] بدل [[psql -c "..."]]، و [[curl --data @body.json]] بدل [[curl -d '<json كبير>']]، و [[xargs]] لو عندك آلاف أسماء ملفات.
+
+### حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تقصّر الكود (تشيل مسافات وتعليقات) | بيأجّل المشكلة لحد ما الكود يكبر تاني |
+| تقسّمه على كذا [[node -e]] | الأجزاء مش هتشوف متغيّرات بعض |
+| تشغّله من WSL أو container | بيحل هنا لأن حد لينكس أكبر، بس ١٢٨ كيلو للوسيط برضه حد، والسبب لسه موجود |
+| [[cmd /c]] | حد [[cmd.exe]] أقل: ٨١٩١ حرف (من وثائق مايكروسوفت) |`,
+          deep: {
+            why: R`السكربتات اللي بتولّد كود أو بيانات وتبعتها في وسيط بتشتغل في الأول وبتقع فجأة لما البيانات تكبر، والرسالة (خصوصًا في pwsh) مبتقولش «الأمر طويل». ومعرفة إن الحد في سطر الأوامر نفسه، وإن الـ stdin والملفات مالهمش حد، بتحل الكلاس ده كله.`,
+            how: R`في ويندوز البرنامج بيتشغّل بـ [[CreateProcess]]، اللي بياخد سطر الأوامر كله نص واحد بحد أقصى ٣٢٧٦٧ حرف (من وثائق [[CreateProcessW]]). Git Bash (MSYS) بيبني النص ده من الوسائط، ولو أطول بيرجّع [[E2BIG]] اللي bash بيطبعه [[Argument list too long]]. و .NET بيطلّع الخطأ [[ERROR_FILENAME_EXCED_RANGE]] (206) اللي نصه «The filename or extension is too long». وفي لينكس [[execve]] بيرجّع [[E2BIG]] لو المجموع عدّى [[ARG_MAX]] أو وسيط واحد عدّى [[MAX_ARG_STRLEN]] (32 صفحة = ١٢٨ كيلو).`,
+            when: R`[[node -e]] أو [[python -c]] بكود متولّد، وأوامر بتاخد JSON أو SQL كوسيط، و [[git add]] أو [[rm]] بقايمة ملفات طويلة ([[$(find ...)]])، وأي أداة بتبني سطر أوامر من بيانات.`,
+            mistakes: R`تصدّق «The filename or extension is too long» وتدوّر في المسار. وتقصّر الكود بدل ما تغيّر طريقة إرساله. وتجرّب على لينكس فيشتغل وتفتكر إن المشكلة في ويندوز «بايظ». وتنسى إن مسار البرنامج محسوب من الحد. وتحط أسرار في سطر الأوامر (بتبان في [[ps]]) بدل الـ stdin.`,
+          },
+          sol: R`اتجرّب في Git Bash (node على ويندوز): [[30000]] و [[32000]] و [[32700]] = [[exit=0]]، و [[32760]] و [[33000]] و [[40000]] = [[Argument list too long]] و [[exit=126]]. الـ ٤٠ ألف بالـ stdin وبملف: [[ok]]. pwsh 7.7.1: [[32700]] اشتغل، و [[32760]] و [[40000]]: [[The filename or extension is too long.]]، ومع [[2>&1]] لمتغيّر: [[StandardOutputEncoding is only supported...]]، و [[$c | node -]] = [[ok]]. [[ubuntu:24.04]]: [[ARG_MAX 2097152]]، و [[131071]] عدّى و [[131072]] = [[Argument list too long]]. أرقام ٣٢٧٦٧ و ٨١٩١ وأسماء الأخطاء من وثائق مايكروسوفت ولينكس.`,
+          ref: [
+            { t: "Microsoft: CreateProcessW (lpCommandLine max 32,767 characters)", url: "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw" },
+            { t: "Microsoft: Command prompt (Cmd.exe) command-line string limitation", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/command-line-string-limitation" },
+            { t: "Linux man-pages: execve(2) (E2BIG, ARG_MAX, MAX_ARG_STRLEN)", url: "https://man7.org/linux/man-pages/man2/execve.2.html" },
+            { t: "Node.js CLI: - (read script from stdin)", url: "https://nodejs.org/api/cli.html#-" },
+          ],
+          pre: ["bash/backticks جوه double quotes"],
+          practice: [
+            { lvl: 'سريع', t: R`أنهي أمر من دول ممكن يوقع بـ [[Argument list too long]] على ويندوز لو الداتا كبرت، وأنهي لأ؟ (١) [[node -e "$code"]] (٢) [[node - < gen.js]] (٣) [[curl -d "$json" URL]] (٤) [[curl --data @body.json URL]] (٥) [[git add $(git ls-files -m)]]`, done: R`(١) و (٣) و (٥) ممكن يوقعوا، و (٢) و (٤) لأ.`, sol: R`- (١) **أيوه**: الكود كله في وسيط. ده اللي اتجرّب في الدرس.
+- (٢) **لأ**: [[<]] بيبعت الملف على الـ stdin، والأمر نفسه قصير.
+- (٣) **أيوه**: الـ JSON كله في وسيط.
+- (٤) **لأ**: [[@body.json]] = curl يقرا الملف بنفسه.
+- (٥) **أيوه**: [[$(...)]] بيحط كل أسماء الملفات في سطر الأوامر. البديل: [[git ls-files -m -z | xargs -0 git add]] (xargs بيقسّمهم على كذا أمر)، أو [[git add -u]].
+
+القاعدة: لو الداتا بتكبر مع الوقت، متحطهاش في وسيط.` },
+            { lvl: 'تطبيق', t: R`اكتب function في bash اسمها [[run_js]] بتاخد كود JavaScript في متغيّر وتشغّله بأمان مهما كان طوله، وجرّبها على [[mk 40000]] وعلى كود فيه [[%]] و [[\n]] زي [[console.log("100%\n")]].`, done: R`الاتنين بيشتغلوا، و [[100%]] بيطلع زي ما هو مع سطر فاضي بعده.`, sol: R`~~~bash
+run_js() { printf '%s' "$1" | node -; }
+run_js "$(mk 40000)"
+run_js 'console.log("100%\n")'; echo "exit=$?"
+~~~
+
+~~~text Git Bash
+ok
+100%
+
+exit=0
+~~~
+
+- [[printf '%s' "$1"]] مش [[printf "$1"]]: لو الكود هو أول وسيط لـ printf، أي [[%]] جواه هيتفسّر كـ format. و [[echo]] ممكن يفسّر [[\n]] أو [[-e]] حسب الشيل.
+- [[\n]] هنا جوه الكود JavaScript، فـ node هو اللي بيحوّله لسطر جديد. bash بعته زي ما هو.` },
+            { lvl: 'تحدي', t: R`عندك ٥٠٠٠ ملف اسمهم فيه مسافات ([[report-2026-12-22-<n>-quarterly sales summary.txt]])، نصهم فيه كلمة [[draft]]. جرّب في Git Bash [[rm $(grep -l draft report-*.txt)]]: وقع ليه؟ بسبب الطول ولا حاجة تانية؟ وصلّحه بطريقة تنفع مع المسافات ومع أي عدد ملفات.`, done: R`عرفت إن [[grep]] بـ ٥٠٠٠ اسم ما وقعش (برنامج MSYS)، وإن [[rm]] وقع بسبب المسافات، والتصليح بـ [[-print0]] و [[xargs -0]] ساب [[2500]] ملف.`, sol: R`~~~bash
+mkdir lots && cd lots
+for i in $(seq 1 5000); do f="report-2026-12-22-$i-quarterly sales summary.txt"; [ $((i % 2)) = 0 ] && echo draft > "$f" || echo final > "$f"; done
+grep -l draft report-*.txt > /dev/null; echo "grep exit=$?"
+rm $(grep -l draft report-*.txt) 2>&1 | head -2
+find . -maxdepth 1 -name 'report-*.txt' -print0 | xargs -0 grep -lZ draft | xargs -0 rm --; echo "exit=$?"
+ls report-*.txt | wc -l
+~~~
+
+~~~text Git Bash
+grep exit=0
+rm: cannot remove 'report-2026-12-22-10-quarterly': No such file or directory
+rm: cannot remove 'sales': No such file or directory
+exit=0
+2500
+~~~
+
+- **[[grep]] بـ ٥٠٠٠ اسم (أكتر من ٢٠٠ ألف حرف) ما وقعش.** الحد ده بيخص تشغيل برامج **ويندوز** ([[node.exe]]، و [[git.exe]]، و [[docker.exe]]). [[grep]] و [[rm]] في Git Bash برامج MSYS، وبيكلّموا بعض من غير ما يعدّوا على [[CreateProcess]] بسطر أوامر واحد. اتأكدت: [[/usr/bin/true]] بوسيط ١٠٠ ألف حرف = [[exit=0]]، و [[git -c "x.y=<١٠٠ ألف>" version]] = [[/ucrt64/bin/git: Argument list too long]].
+- **[[rm]] وقع بسبب المسافات:** [[$(...)]] من غير تنصيص بيقسّم الناتج على المسافات، فكل اسم بقى ٣ أسماء مش موجودة.
+- **التصليح:** [[find ... -print0]] = الأسماء مفصولة بـ [[\0]] (الحرف الوحيد الممنوع في أسماء الملفات)، و [[xargs -0]] بيقرا لحد [[\0]] وبيقسّم الأسماء على كذا أمر لو كتير، و [[grep -lZ]] بيطلّع أسماء مفصولة بـ [[\0]]، و [[rm --]] = اللي بعده أسماء حتى لو بدأت بـ [[-]].
+- النتيجة [[2500]]: الملفات اللي مفيهاش [[draft]] بس.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`run_js() { printf '%s' "$1" | node -; }
+c="console.log('ok');"; while [ $__{#c} -lt 40000 ]; do c="$c;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;"; done
+echo "len=$__{#c}"; run_js "$c"
+run_js 'console.log("100%")'`, expect: [R`ok`, R`100%`] },
+          ],
         }
       ]
     }
