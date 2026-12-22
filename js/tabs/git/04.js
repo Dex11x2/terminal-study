@@ -878,7 +878,7 @@ git restore --source a1b2c3d index.js`,
 
 و [[--source a1b2c3d]] بيجيب الملف زي ما كان في commit معين قديم، والباقي ميتأثرش.`,
             when: "جرّبت حاجة ومنفعتش: ارجع لآخر commit. عملت [[add .]] ودخل ملف مش عايزه: [[--staged]]. ملف اتبوّظ من كام commit: [[--source]].",
-            mistakes: "[[restore]] من غير [[--staged]] وانت كنت عايز تلغي الـ add بس، فتمسح شغلك. اقرا الأمر كويس."
+            mistakes: "[[restore]] من غير [[--staged]] وانت كنت عايز تلغي الـ add بس، فتمسح شغلك. اقرا الأمر كويس. وتعمل تعديل مؤقت وترجّعه بـ [[git checkout -- file]] وفي الملف شغل مش متعمله commit، فيروح معاه. وتصدّق [[git status]] النضيف وتنسى إن الملفات المبنية (المتجاهَلة) لسه فيها التعديل لحد ما تبني تاني."
           },
           teach: R`## الأول: التلات أماكن اللي الملف بيتنقل بينهم
 
@@ -1009,6 +1009,65 @@ console.log("v1")
 
 ---
 
+## ٤. حالة: تعديل مؤقت عشان تصوّر شاشة، وترجّعه من غير ما يفضل منه حاجة
+
+**الموقف:** محتاج صورة لشاشة في برنامجك (لتوثيق، أو لتقرير باج) والشاشة دي مبتتوصلش بسهولة (محتاجة حساب معيّن، أو خطوات كتير). أسرع حل: تعدّل سطر واحد مؤقتًا يخلي البرنامج يفتح عليها، تبني، تصوّر، وترجّع. والخطر: التعديل المؤقت يفضل في الكود، أو في **الملف المبني**، ويوصل للناس.
+
+المعمل (ريبو صغير: [[app.js]] و [[build.sh]] بيطلّع [[out/app.js]]، و [[out/]] في [[.gitignore]]):
+
+~~~bash
+git status --short            # ١. لازم يطلع فاضي قبل ما تبدأ
+sed -i "s/const START = 'home';/const START = process.env.LAB_SCREEN || 'home';/" app.js
+git diff --stat               # ٢. سطر واحد بس اتغيّر
+bash build.sh
+LAB_SCREEN=settings node out/app.js
+cp out/app.js ../shots/settings-build.js
+git checkout -- app.js        # ٣. رجّع الكود
+git status --short
+LAB_SCREEN=settings node out/app.js
+bash build.sh                 # ٤. ابني تاني
+LAB_SCREEN=settings node out/app.js
+~~~
+
+~~~text الناتج (Git Bash)
+ app.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+screen: settings
+screen: settings
+screen: home
+~~~
+
+- [[git status --short]] فاضي في الأول: مفيش شغل مش محفوظ. ده شرط، مش تفصيلة (تحت ليه).
+- [[git diff --stat]] بعد التعديل: [[1 insertion(+), 1 deletion(-)]] = سطر واحد اتبدّل. لو طلع أكتر، فيه حاجة اتغيّرت غير اللي قاصده.
+- [[LAB_SCREEN=settings]]: التعديل نفسه مبيفتحش الشاشة لوحده؛ بيفتحها **لو** المتغير موجود. فحتى لو نسيته، البرنامج العادي ميتغيّرش. (و [[VAR=value command]] بيحط المتغير للأمر ده بس: درس bash «VAR=value».)
+- [[git checkout -- app.js]] (أو [[git restore app.js]]، نفس الحاجة): الملف رجع زي آخر commit، و [[git status --short]] رجع فاضي.
+
+**الفخ:** بعد الـ checkout و [[git status]] النضيف، [[out/app.js]] لسه بيفتح [[settings]]! [[grep -c LAB_SCREEN out/app.js]] طلّع [[1]]. Git مش شايف [[out/]] أصلًا (متجاهَل)، فـ «نضيف» معناها الكود بس. الملف المبني لسه فيه التعديل لحد ما تبني تاني، ولو حد نشر أو رفع اللي في [[out/]] دلوقتي هيطلع بيه. بعد [[bash build.sh]]: [[screen: home]] و [[grep -c]] طلّع [[0]]. عشان كده آخر خطوة إجبارية.
+
+**ليه لازم commit (أو stash) الأول:** جرّبنا من غير:
+
+~~~text الناتج (فيه سطر جديد [[version 2]] مش متعمله commit، وبعدين التعديل المؤقت، وبعدين checkout)
+ M app.js
+--- after checkout
+const START = 'home';
+console.log('screen:', START);
+~~~
+
+[[git checkout -- app.js]] رجّع الملف كله لآخر commit، فراح التعديل المؤقت **وراح معاه** [[version 2]] اللي كان شغل حقيقي، ومالوش رجوع (مكانش في Git أصلًا). الحلّين اللي اشتغلوا:
+
+| الطريقة | الخطوات | النتيجة |
+|---|---|---|
+| commit الأول | [[git commit -am "wip: ..."]] ثم التعديل المؤقت ثم [[git checkout -- app.js]] | [[version 2]] فضل، لأنه بقى في آخر commit |
+| stash الأول | [[git stash]] ثم التعديل والبناء والتصوير ثم [[git restore app.js]] و [[bash build.sh]] ثم [[git stash pop]] | رجع [[ M app.js]] فيه [[version 3]] (الشغل)، والبناء [[screen: home]] |
+
+**حلول رفضناها:**
+- تعدّل [[out/app.js]] نفسه بدل الكود: أي build بيمسح تعديلك، ولو البناء بيعمل minify مش هتلاقي السطر.
+- تضيف الخاصية دي للبرنامج بشكل دائم «عشان المرة الجاية»: ممكن تبقى فكرة كويسة، بس دي قرار تصميم لوحده (أمان وواجهة)، مش جزء من «صورة واحدة».
+- ترجّع التعديل بـ [[sed]] عكسي: لو كتبته غلط (مسافة زيادة) هيفضل فرق. [[git checkout]] بيرجّع الملف بالظبط، و [[git status --short]] يأكد.
+
+**الخطوات في سطر:** نضيف ← سطر واحد ([[git diff --stat]]) ← ابني ← صوّر وانسخ ← [[git checkout -- file]] ← [[git status --short]] فاضي ← ابني تاني ← اتأكد إن الناتج رجع عادي.
+
+---
 ## مين بيكتب فين
 
 | الأمر | بياخد النسخة من | بيكتبها في | ممكن يضيّع شغل؟ |
@@ -1024,6 +1083,7 @@ console.log("v1")
 - [[--staged]] = الغي الـ add بس، آمن.
 - من غير [[--staged]] = ارمي تعديلاتك، ومالهاش رجوع، فبص على [[git diff]] الأول.
 - لو عملت add للبوظان: [[--staged]] الأول، وبعدين restore العادي.
+- تعديل مؤقت (لصورة أو تجربة): commit أو stash الأول، وبعد الرجوع [[git status --short]] فاضي **وابني تاني**، لأن Git مش شايف الملفات المبنية.
 
 بعد كده: ترجيع حتة من ملف بس في درس «git restore -p و reset -p»، والمقارنة الكاملة في درس «reset ولا checkout ولا restore».
 
@@ -1126,6 +1186,46 @@ git switch -q main
           ],
           pre: ["git/git status", { to: "git/git add / commit", why: R`الفرق بين ملفاتك والـ staging هو الدرس كله` }, "git/git diff"],
           practice: [
+            { lvl: 'تحدي', t: R`اكتب [[shot.sh SCREEN DEST]] للمعمل بتاع «تعديل مؤقت عشان تصوّر شاشة»: يرفض يبدأ لو الريبو مش نضيف، ويعمل التعديل المؤقت ويرفض لو الـ diff مش سطر واحد بالظبط، ويبني وينسخ الناتج لـ [[DEST]]، و **في كل الأحوال** (حتى لو حاجة وقعت في النص) يرجّع [[app.js]] ويبني تاني. جرّبه ٣ مرات: ريبو نضيف، وريبو فيه تعديل مش محفوظ، وريبو السطر اللي بيعدّله اتغيّر.`, done: R`المرة الأولى بتنسخ وبعدها [[screen: home]] و [[git status]] فاضي و [[LAB_SCREEN]] مش في [[out/]]. التانية [[refused: working tree not clean]]. التالتة [[refused: expected 1 changed line, diff says 0]].`, sol: R`~~~bash shot.sh
+#!/usr/bin/env bash
+# shot.sh SCREEN DEST : يبني نسخة مؤقتة بتفتح SCREEN، ينسخها لـ DEST، ويرجّع كل حاجة
+set -euo pipefail
+screen=$1; dest=$2
+if [ -n "$(git status --short)" ]; then
+  echo "refused: working tree not clean:"; git status --short; exit 1
+fi
+sed -i "s/const START = 'home';/const START = process.env.LAB_SCREEN || 'home';/" app.js
+changed=$(git diff --numstat | awk '{s+=$1+$2} END {print s+0}')
+if [ "$changed" != "2" ]; then echo "refused: expected 1 changed line, diff says $changed"; git checkout -- app.js; exit 1; fi
+trap 'git checkout -- app.js; bash build.sh; echo "restored and rebuilt"' EXIT
+bash build.sh
+echo "temp build: $(LAB_SCREEN="$screen" node out/app.js)"
+cp out/app.js "$dest"
+echo "copied to $dest"
+~~~
+
+~~~text الناتج (Git Bash): المرة الأولى، وبعدها فحص
+temp build: screen: settings
+copied to ../settings-build.js
+restored and rebuilt
+exit=0
+after: screen: home | status: [] | LAB_SCREEN in out: 0
+~~~
+
+~~~text التانية ([[echo "// wip" >> app.js]] قبلها)
+refused: working tree not clean:
+ M app.js
+exit=1
+~~~
+
+~~~text التالتة (السطر بقى [[const START = 'start';]] ومتعمله commit)
+refused: expected 1 changed line, diff says 0
+exit=1
+~~~
+
+**ليه كده:** [[git diff --numstat]] بيطبع لكل ملف «سطور اتضافت، سطور اتشالت، الاسم»؛ سطر واحد اتبدّل = [[1 1]] فمجموعهم [[2]]. و [[awk '{s+=$1+$2} END {print s+0}']] بيجمع كل الملفات، و [[s+0]] بيطبع [[0]] لما مفيش diff خالص بدل سطر فاضي (أول نسخة من السكربت طبعت [[diff says ]] فاضية). والـ [[trap ... EXIT]] بيتسجّل **بعد** ما التعديل اتعمل واتأكد، فبيشتغل مع أي خروج بعدها: عادي، أو [[set -e]] وقّف السكربت عشان [[node]] أو [[cp]] فشل. وقبل التسجيل، لو رفضنا، بنرجّع بإيدنا. والترتيب جوه الـ trap مهم: نرجّع الكود **وبعدين** نبني، عشان [[out/]] كمان يرجع.
+
+الغلطة الشائعة: تحط [[git checkout -- app.js]] في آخر السكربت بدل [[trap]]: أي خطوة تفشل قبلها والتعديل المؤقت يفضل في الكود والبناء.` },
             { lvl: 'سريع', t: R`في المعمل: غيّر [[0.14]] لـ [[0.15]] في [[price.js]] واعمل [[git add price.js]]، وبعدين [[echo "BROKEN(" >> price.js]]. قبل ما تشغّل حاجة توقّع: [[git status -s]] هيكتب إيه؟ وبعد [[git restore price.js]] هيفضل إيه في الملف؟`, done: R`كتبت توقعك للحالتين، وبعدين شغّلت ولقيت الضريبة 0.15 لسه موجودة والسطر المكسور راح.`, sol: R`فيه تلات نسخ من نفس الملف دلوقتي: آخر commit فيه [[0.14]]، والـ staging فيه [[0.15]]، وملفك فيه [[0.15]] ومعاه السطر المكسور. عشان كده [[MM]]: حرف لكل فرق.
 
 ~~~text git status -s
