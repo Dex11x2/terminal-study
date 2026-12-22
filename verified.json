@@ -6529,6 +6529,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11), Compose v5.3.0; docs: docker init"
  },
+ "docker|compose قال Started والموقع 000": {
+  "hash": "42fcca151e87",
+  "date": "2026-12-22",
+  "on": "docker compose nginx:1.27-alpine lab (Git Bash); nginx -t throwaway; deploy-check.sh run; docs: systemctl restart vs reload behaviour"
+ },
  "docker|compose.yml": {
   "hash": "16b8947f6561",
   "date": "2026-10-06",
