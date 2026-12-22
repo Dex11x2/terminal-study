@@ -13,3 +13,6 @@ dist/
 
 # downloaded references (copyrighted PDFs, data dumps): read by the generators, never committed
 /.cache/
+
+# hosting connection settings for tools/deploy.sh (host, user, path): kept on this machine only
+/.deploy.env
