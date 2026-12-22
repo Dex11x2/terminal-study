@@ -1847,6 +1847,231 @@ if ($cpu -ge 50) { 'busy loop uses at least half a core' } else { "cpu=$cpu" }
 $p.WaitForExit()`, expect: [R`busy loop uses at least half a core`, R`N MB`] },
           ],
         },
+        {
+          cmd: "npm run build وقع بـ exit 134: heap out of memory",
+          title: "npm run build بيقف بـ exit 134 و «JavaScript heap out of memory» ومفيش غلط في الكود: اقرا أول سطر في الخطأ عشان تعرف هو حد Node ولا ذاكرة الجهاز كلها، قبل ما ترفع --max-old-space-size",
+          learn: R`تفرّق بين نوعين من «heap out of memory»: [[Reached heap limit]] (Node وصل للحد اللي اتحددله، فرفع [[--max-old-space-size]] أو تقليل الاستهلاك هو الحل) وأخطاء الـ allocation التانية لما الجهاز نفسه مش لاقي ذاكرة (رفع الحد بيطلب ذاكرة مش موجودة). تقيس الذاكرة الفاضية بجد على ويندوز ([[FreeVirtualMemory]] مش بس الـ RAM)، وتعرف ليه نفس المشكلة بتطلع [[134]] من Node و [[137]] من container اتقتل.`,
+          out: R`[[FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory]] و [[exit=134]] من [[npm run build]]. وفي container بحد ٣٠٠ ميجا والـ heap مسموحله ٢ جيجا: مفيش ولا رسالة، و [[exit=137]] و [[OOMKilled=true]].`,
+          desc: R`[[npm run build]] بيقف بعد شوية بـ [[exit 134]]، وفوق في اللوج سطور [[Last few GCs]] و [[FATAL ERROR … JavaScript heap out of memory]]. الكود متغيرش.
+1. **العَرَض:** [[134]] = البرنامج عمل abort (128 + 6). و [[FATAL ERROR]] من V8 (المحرك جوه Node).
+2. **التضييق الأول: اقرا الجملة اللي بعد [[FATAL ERROR:]].** [[Reached heap limit]] = Node وصل لحده. جملة تانية زي [[NewSpace::EnsureCurrentCapacity Allocation failed]] = الطلب من النظام نفسه فشل.
+3. **التضييق التاني: الجهاز فيه كام فاضي؟** [[FreeVirtualMemory]] على ويندوز (الـ RAM + الـ pagefile اللي لسه متحجزش)، وأكبر البرامج استهلاكًا.
+4. **السبب في الحالة الأولى:** البناء محتاج أكتر من الحد. **في التانية:** برامج تانية (container، WSL، متصفح) واخدة ذاكرة الجهاز.
+5. **الحل:** الأولى: [[NODE_OPTIONS=--max-old-space-size=4096]]. التانية: فضّي ذاكرة (اقفل اللي مش محتاجه) وبعدين ابني. رفع الحد في التانية ملوش لازمة.
+6. **التأكيد:** البناء خلص بـ [[exit=0]]، وقيس الفاضي قبل وبعد.`,
+          example: R`npm run build; echo "exit=$?"
+node --max-old-space-size=200 build2.js; echo "exit=$?"
+NODE_OPTIONS=--max-old-space-size=4096 npm run build
+docker run --name lab-oom --memory=300m --memory-swap=300m -v "$(pwd -W)":/app -w /app node:22-alpine node --max-old-space-size=2048 build2.js
+docker inspect lab-oom --format 'OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}'
+(Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB`,
+          lines: [
+            R`البناء بيقع، و [[$?]] = [[134]] (npm بيرجّع نفس كود البرنامج اللي جواه).`,
+            R`نفس البناء مباشرة بحد ٢٠٠ ميجا للـ heap: [[Reached heap limit]] و [[134]]. ده المعمل اللي بيعيد الخطأ في ثانية.`,
+            R`[[NODE_OPTIONS]] بيوصل لكل [[node]] بيتشغّل من الأمر ده، حتى اللي npm أو أداة البناء بيشغّلوه. [[4096]] = ٤ جيجا للـ heap.`,
+            R`container محدود بـ ٣٠٠ ميجا ([[--memory]]، ومن غير swap زيادة) وجواه Node مسموحله ٢ جيجا: Node بيطلب، والنظام بيقتله قبل ما يوصل لحده.`,
+            R`بيسأل Docker الـ container ده خلص إزاي: [[OOMKilled=true]] و [[ExitCode=137]] (128 + 9، SIGKILL).`,
+            R`PowerShell: الذاكرة الافتراضية الفاضية بالجيجا (القيمة بالـ KB، فالقسمة على [[1MB]] = جيجا). دي اللي بتقرر إذا طلب ذاكرة جديد هيتقبل.`,
+          ],
+          try: R`اعمل [[build2.js]] اللي في الشرح وشغّله بـ [[--max-old-space-size=200]] ثم [[400]]. الوقوع اتأخر قد إيه؟ وبعدين شغّله جوه [[docker run --memory=300m]] بحد [[2048]]: نفس الرسالة؟`,
+          teach: R`## ١. المعمل: بناء بيكبر في الذاكرة
+
+~~~js build2.js
+// lab "build": keeps every page it renders in memory (real, non-shared strings)
+const pages = [];
+for (let i = 0; ; i++) {
+  pages.push(Buffer.alloc(1e6, i % 256).toString('latin1'));
+  if (i % 100 === 0) console.log('pages', i, Math.round(process.memoryUsage().rss / 1048576) + ' MB rss');
+}
+~~~
+
+كل لفة بتعمل نص حجمه ميجا وبتحتفظ بيه، زي أداة بناء بتحفظ كل صفحة لحد الآخر. [[rss]] = الذاكرة اللي البرنامج واخدها فعلًا من الجهاز.
+
+~~~json package.json
+{"name":"lab-site","version":"1.0.0","scripts":{"build":"node --max-old-space-size=200 build2.js"}}
+~~~
+
+## ٢. العَرَض
+
+~~~bash
+npm run build; echo "exit=$?"
+~~~
+
+~~~text Git Bash على ويندوز (Node 24)
+pages 0 58 MB rss
+pages 100 178 MB rss
+pages 200 304 MB rss
+
+<--- Last few GCs --->
+[7816:00000244C3EB2000]      181 ms: Mark-Compact 147.4 (276.9) -> 147.3 (276.6) MB, …
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+ 1: 00007FF7BC656536 node::SetAbortHandler+54
+ 2: 00007FF7BC656A74 node::OnFatalError+1284
+ …
+exit=134
+~~~
+
+اقراه من تحت لفوق:
+
+- **[[exit=134]]:** ١٢٨ + ٦. الـ ٦ هي إشارة [[SIGABRT]]: البرنامج قفل نفسه عن قصد. نفس الرقم على لينكس ([[node:22-alpine]] طلّع [[134]] برضه).
+- **[[Native stack trace]]:** أماكن جوه Node نفسه. مش هتلاقي فيها ملف من مشروعك، ومتضيعش وقت فيها.
+- **[[FATAL ERROR: Reached heap limit]]:** **دي** الجملة المهمة. V8 جرّب ينضّف (الـ GC) ومالقاش مكان، والـ heap وصل للحد المسموح.
+- **[[Last few GCs]]:** [[147.4 -> 147.3]] = التنضيف رجّع ٠.١ ميجا بس. يعني الذاكرة مش «زبالة»، دي حاجات البرنامج لسه ماسكها.
+
+## ٣. نوعين، وحلّين مختلفين
+
+| أول جملة بعد [[FATAL ERROR:]] | معناها | الحل |
+|---|---|---|
+| [[Reached heap limit Allocation failed]] | Node وصل للحد اللي اتحددله (افتراضي أو من [[--max-old-space-size]]) | ارفع الحد لو الجهاز فيه مكان، أو قلّل اللي البناء ماسكه |
+| [[NewSpace::EnsureCurrentCapacity Allocation failed]] أو غيرها من غير «heap limit» | V8 طلب ذاكرة من النظام **قبل** ما يوصل للحد، والنظام رفض | فضّي ذاكرة الجهاز. رفع الحد مش هيفرق |
+
+النوع التاني اتشاف في الحالة الحقيقية: [[--max-old-space-size=2048]] ماحلّش، لأن المشكلة مكانتش في الحد. (النوع ده مش متعاد في المعمل: محتاج تملا ذاكرة الجهاز كله، وده مش أمان على جهاز شغال.)
+
+## ٤. الجهاز فيه كام فعلًا؟ (ويندوز)
+
+~~~powershell
+$os = Get-CimInstance Win32_OperatingSystem
+"{0:N1} GB free RAM of {1:N1} GB; {2:N1} GB free virtual (commit)" -f ($os.FreePhysicalMemory/1MB), ($os.TotalVisibleMemorySize/1MB), ($os.FreeVirtualMemory/1MB)
+~~~
+
+~~~text
+13.0 GB free RAM of 31.4 GB; 8.6 GB free virtual (commit)
+~~~
+
+- **[[FreePhysicalMemory]]:** الـ RAM الفاضية دلوقتي.
+- **[[FreeVirtualMemory]]:** «الـ commit» الفاضي: الـ RAM + الـ pagefile، ناقص اللي البرامج **حجزته** (حتى لو مستخدمتهوش). ويندوز بيرفض أي طلب ذاكرة لما ده يخلص، حتى لو Task Manager بيقول فيه RAM فاضية. عشان كده الرقم ده أقل من الـ RAM الفاضية هنا (٨.٦ مقابل ١٣).
+- القيم بالـ KB، فالقسمة على [[1MB]] (= ١٠٤٨٥٧٦) بتدي جيجا.
+
+في الحالة الحقيقية [[FreeVirtualMemory]] كان ٣.٧ جيجا بس، والبناء محتاج أكتر.
+
+**مين واخد الذاكرة؟**
+
+~~~powershell
+Get-Process | Sort-Object PrivateMemorySize64 -Descending | Select-Object -First 5 Name, Id, @{n='MB';e={[math]::Round($_.PrivateMemorySize64/1MB)}}
+~~~
+
+[[PrivateMemorySize64]] = الذاكرة اللي البرنامج حاجزها لنفسه (اللي بتتحسب من الـ commit). في الحالة الحقيقية أكبرهم كان [[vmmemWSL]] (الآلة الافتراضية بتاعة WSL و Docker Desktop) بـ ٢.٢ جيجا. الحل كان إيقاف الـ containers و Docker Desktop وقت البناء، وبعدها البناء نجح والفاضي بقى ٥.٩ جيجا. (لو بتجرّب: اقفل بس اللي انت شغّلته ومش محتاجه.)
+
+## ٥. الحل للنوع الأول: ارفع الحد صح
+
+~~~bash
+NODE_OPTIONS=--max-old-space-size=4096 npm run build
+~~~
+
+- [[NODE_OPTIONS]] بيوصل لكل عملية [[node]] بيبدأها الأمر، حتى لو أداة البناء بتشغّل node جوه node. [[node --max-old-space-size=4096 …]] مباشرة بيأثر على العملية دي بس.
+- الرقم بالميجا. متحطش رقم أكبر من الـ commit الفاضي: الحد مش ذاكرة، ده «مسموح تطلب لحد هنا».
+- المشروع ده نفسه (الموقع اللي بتقرا فيه) بيبني فحوصاته بـ [[NODE_OPTIONS=--max-old-space-size=4096 npm run check]] لنفس السبب.
+- في PowerShell: [[$env:NODE_OPTIONS = '--max-old-space-size=4096'; npm run build]].
+
+## ٦. لما الجهاز (أو الـ container) يخلص قبل الحد
+
+~~~bash
+docker run --name lab-oom --memory=300m --memory-swap=300m -v "$(pwd -W)":/app -w /app node:22-alpine node --max-old-space-size=2048 build2.js > /dev/null 2>&1; echo "exit=$?"
+docker inspect lab-oom --format 'OOMKilled={{.State.OOMKilled}} ExitCode={{.State.ExitCode}}'
+docker rm lab-oom
+~~~
+
+~~~text
+exit=137
+OOMKilled=true ExitCode=137
+~~~
+
+Node مسموحله ٢ جيجا، بس الـ container كله ٣٠٠ ميجا. النظام قتله ([[137]] = ١٢٨ + ٩، [[SIGKILL]]) **من غير ولا رسالة** من Node، لأنه مالحقش. ده شكل «رفع الحد فوق المتاح»: بدل [[FATAL ERROR]] واضح، البرنامج بيختفي. على سيرفر لينكس من غير Docker بتشوف ده في [[dmesg]] كـ [[Out of memory: Killed process]].
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| ترفع [[--max-old-space-size]] كل ما يقع | لو المشكلة ذاكرة الجهاز، بتطلب أكتر من اللي مش موجود. |
+| تدوّر في الـ Native stack trace | أماكن جوه V8، مفيهاش كودك. |
+| تعيد التشغيل لحد ما يعدّي | ممكن يعدّي لو برنامج تاني قفل بالصدفة، والمرة الجاية يقع تاني. قيس الأول. |`,
+          deep: {
+            why: R`Node بيحدد للـ heap حد (بيعتمد على ذاكرة الجهاز والنسخة)، والحد ده بيحميك من برنامج ياكل الجهاز. لما البناء يكبر، بيوصل للحد فيقف بـ [[Reached heap limit]]. بس ممكن يقف قبلها لو النظام نفسه رفض يديله ذاكرة، والرسالة ساعتها مختلفة. نفس الكلمات «heap out of memory» في الاتنين، فاللي بيقرا آخر السطر بس بيعمل الحل الغلط.`,
+            how: R`(١) اقرا الجملة اللي بعد [[FATAL ERROR:]] مباشرة. (٢) لو [[Reached heap limit]]: ارفع الحد بـ [[NODE_OPTIONS]] بقيمة أقل من الذاكرة الفاضية، أو قسّم البناء. (٣) لو غيرها، أو رفع الحد ماغيّرش حاجة: قيس [[FreeVirtualMemory]] و [[Get-Process]] مترتب بـ [[PrivateMemorySize64]]، وفضّي ذاكرة. (٤) في container: [[docker inspect … OOMKilled]] و [[docker stats]]. (٥) بعد الحل: قيس تاني وسجّل الرقم، عشان المرة الجاية تعرف البناء محتاج قد إيه.`,
+            when: R`بناء Next.js أو Vite أو webpack لمشروع كبير، و TypeScript على مشروع كبير ([[tsc]])، وأي أداة بتحمّل ملفات كتير في الذاكرة، خصوصًا على لابتوب شغال عليه Docker Desktop أو WSL أو متصفح بتابات كتير، أو CI runner ذاكرته صغيرة.`,
+            mistakes: R`- تفتكر [[134]] معناها غلط في الكود.
+- [[--max-old-space-size=16384]] على جهاز ٨ جيجا.
+- تحط الخيار في [[package.json]] بعد اسم السكربت ([[node build.js --max-old-space-size=…]]): كده بيوصل للسكربت كـ argument مش لـ Node. لازم قبل اسم الملف.
+- تبص على الـ RAM الفاضية في Task Manager وتنسى الـ commit.`,
+          },
+          sol: R`اتجرّب على ويندوز (Node 24.22.1، npm 11) من Git Bash و PowerShell 7، وفي Docker بـ [[node:22-alpine]] (Node 22.24.0) لكود [[134]] على لينكس وللـ container المحدود. الحالة الأصلية (الجهاز كله قرّب يخلّص، و [[NewSpace::EnsureCurrentCapacity]]) متعادتش لأنها محتاجة تملا ذاكرة الجهاز؛ رسالتها وأرقامها من الحالة الحقيقية، والجدول من وثائق Node عن [[--max-old-space-size]]. سطر [[dmesg]] من وثائق لينكس.`,
+          ref: [
+            { t: "Node.js CLI: --max-old-space-size", url: "https://nodejs.org/api/cli.html#--max-old-space-sizesize-in-mib" },
+            { t: "Node.js CLI: NODE_OPTIONS", url: "https://nodejs.org/api/cli.html#node_optionsoptions" },
+            { t: "Docker: runtime memory constraints (--memory, OOM)", url: "https://docs.docker.com/engine/containers/resource_constraints/" },
+            { t: "Win32_OperatingSystem (FreeVirtualMemory)", url: "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-operatingsystem" },
+          ],
+          pre: [{ to: "node/الذاكرة", why: R`الـ heap والـ GC في Node من الأساس` }],
+          practice: [
+            { lvl: 'سريع', t: R`اقرا وقول: النوع الأول ولا التاني؟ وإيه أول حاجة تعملها؟ (أ) [[FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory]]. (ب) [[FATAL ERROR: NewSpace::EnsureCurrentCapacity Allocation failed - JavaScript heap out of memory]]. (ج) البناء اختفى و [[exit=137]] من غير ولا رسالة، جوه container.`, done: R`(أ) حد Node، (ب) ذاكرة الجهاز، (ج) النظام قتله.`, sol: R`- **(أ)** النوع الأول: [[Reached heap limit]]. ارفع [[--max-old-space-size]] (بـ [[NODE_OPTIONS]]) لرقم أقل من الذاكرة الفاضية، أو قلّل اللي البناء ماسكه.
+- **(ب)** النوع التاني: مفيش «heap limit» في الجملة. V8 طلب من النظام واترفض. قيس [[FreeVirtualMemory]] وشوف مين واخد الذاكرة قبل أي حاجة. رفع الحد مش هيفرق.
+- **(ج)** مش Node اللي وقف: [[137]] = [[SIGKILL]] من بره. اسأل [[docker inspect NAME --format '{{.State.OOMKilled}}']]: لو [[true]] يبقى حد الـ container (أو ذاكرة السيرفر) أقل من اللي Node بيحاول ياخده. الحل: كبّر حد الـ container أو صغّر [[--max-old-space-size]] بحيث Node يقف هو برسالة واضحة قبل ما يتقتل.
+- الغلطة الشائعة: تشوف «heap out of memory» في الاتنين (أ) و (ب) وتعمل نفس الحل.` },
+            { lvl: 'تطبيق', t: R`شغّل [[build2.js]] بحدود [[100]] و [[200]] و [[400]]، واطبع آخر سطر [[pages]] قبل الوقوع والـ exit code لكل واحد. الأرقام بتكبر بنفس النسبة؟`, done: R`آخر [[pages]] بيكبر مع الحد (٠ ثم ٢٠٠ ثم ٤٠٠)، والكود [[134]] في التلاتة.`, sol: R`~~~bash
+for m in 100 200 400; do
+  last=$(node --max-old-space-size=$m build2.js 2>/dev/null | tail -1)
+  echo "limit=$m last: $last exit=$?"
+done
+~~~
+
+~~~text
+limit=100 last: pages 0 58 MB rss exit=0
+limit=200 last: pages 200 303 MB rss exit=0
+limit=400 last: pages 400 470 MB rss exit=0
+~~~
+
+- [[exit=0]] هنا غلط مقصود في الحل عشان تاخد بالك: [[$?]] بعد [[last=$(… | tail -1)]] هو كود [[tail]] مش [[node]]. الصح: [[set -o pipefail]] قبل الحلقة، أو تشغّل node لوحده وتخزّن [[$?]].
+- آخر سطر بيتطبع كل ١٠٠ صفحة، فالرقم تقريبي. الـ [[rss]] أكبر من الحد لأن الحد بيخص الـ heap القديم بس، و Node عنده ذاكرة تانية (الكود، والـ buffers، والـ heap الجديد).
+- بحد ١٠٠ وقع قبل الصفحة ١٠٠ (آخر سطر [[pages 0]])، وبـ ٢٠٠ بعد ٢٠٠، وبـ ٤٠٠ بعد ٤٠٠: الحد بيتضاعف وعدد الصفحات بيتضاعف تقريبًا. يعني البناء ده بيكبر خطي مع حجمه، ولو المشروع اتضاعف هيحتاج ضعف الحد.
+
+~~~bash
+set -o pipefail
+for m in 100 200 400; do node --max-old-space-size=$m build2.js 2>/dev/null | tail -1; echo "exit=$?"; done
+~~~
+
+~~~text
+pages 0 58 MB rss
+exit=134
+pages 200 303 MB rss
+exit=134
+pages 400 470 MB rss
+exit=134
+~~~` },
+            { lvl: 'تطبيق', t: R`اكتب [[mem-check.ps1 NEEDED_GB]]: بيطبع الـ RAM الفاضية والـ commit الفاضي، وبيرجّع [[exit 1]] ورسالة واضحة لو الـ commit الفاضي أقل من اللي البناء محتاجه. شغّله قبل البناء بـ [[2]] وبـ [[50]].`, done: R`بـ [[2]]: [[ok]] و [[exit=0]]. بـ [[50]]: [[not enough]] و [[exit=1]].`, sol: R`~~~powershell mem-check.ps1
+param([double]$NeededGB = 4)
+$os = Get-CimInstance Win32_OperatingSystem
+$freeRam = $os.FreePhysicalMemory / 1MB
+$freeCommit = $os.FreeVirtualMemory / 1MB
+"free RAM {0:N1} GB, free commit {1:N1} GB, build needs {2} GB" -f $freeRam, $freeCommit, $NeededGB
+if ($freeCommit -lt $NeededGB) {
+  "not enough: close something first (Get-Process | Sort-Object PrivateMemorySize64 -Descending | Select -First 5)"
+  exit 1
+}
+"ok"
+~~~
+
+~~~text pwsh -NoProfile -File mem-check.ps1 2 ثم 50
+free RAM 9.0 GB, free commit 3.9 GB, build needs 2 GB
+ok
+exit=0
+free RAM 9.0 GB, free commit 4.0 GB, build needs 50 GB
+not enough: close something first (Get-Process | Sort-Object PrivateMemorySize64 -Descending | Select -First 5)
+exit=1
+~~~
+
+- المقارنة على الـ commit مش الـ RAM، لأن ده اللي ويندوز بيرفض على أساسه.
+- لاحظ إن الـ commit الفاضي هنا (٣.٩) أقل من نص الـ RAM الفاضية (٩): برامج حاجزة ذاكرة ومش مستخدماها. ولو البناء محتاج ٤، المرة دي كان هيقع.
+- الرسالة فيها **الخطوة الجاية** مش «فيه مشكلة» وخلاص.
+- في [[package.json]]: [[\"prebuild\": \"pwsh -NoProfile -File mem-check.ps1 4\"]] بيشغّله لوحده قبل كل [[npm run build]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf '%s\n' "const p=[];for(let i=0;;i++){p.push(Buffer.alloc(1e6,i%256).toString('latin1'));}" > b.js
+node --max-old-space-size=64 b.js 2>&1 | grep -o "Reached heap limit"
+node --max-old-space-size=64 b.js >/dev/null 2>&1; echo "exit=$?"`, expect: [R`Reached heap limit`, R`exit=134`] },
+          ],
+        },
       ],
     }
 ]);
