@@ -1853,6 +1853,295 @@ exit=22
             { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`for i in 1 2 3; do false && break; sleep 0; done; echo "plain=$?"
 ok=; for i in 1 2 3; do false && { ok=1; break; }; done; [ -n "$ok" ] && echo "ok" || echo "gave up"`, expect: [R`plain=0`, R`gave up`] },
           ],
+        },
+        {
+          cmd: "داتابيز اختبار تترمي",
+          title: "اختبار من الأول للآخر على MySQL حقيقية في container يتمسح: تستنى صح، والسكربت يرفض أي داتابيز مش _test، وملف الـ SQL يتعاد، والجداول تطابق الكود",
+          learn: R`تشغّل MySQL في container للاختبار بس، وتستنى لحد ما تبقى جاهزة **فعلًا** (أول [[mysqladmin ping]] ناجح بيكون السيرفر المؤقت بتاع التهيئة)، وتحمي نفسك بسكربت بيرفض أي اسم داتابيز مش بيخلص بـ [[_test]]، وتثبت إن ملف الـ SQL ينفع يتشغّل مرتين (مش بس «من غير error»)، وتقارن أعمدة الجدول بتعريف الكود بـ [[diff]] لحد ما الفرق صفر. وتعرف ليه اختبار بيوقّع ويتحقق بنفس الكود مش بيثبت إن السر أو ترتيب الحقول صح.`,
+          out: R`[[run-sql.sh shop schema.sql]] بيرفض بكود [[1]]، وتشغيل [[schema.sql]] مرتين بيسيب [[rows: 1]]، و [[diff]] بين الأعمدة المتوقعة والحقيقية بيرجّع [[0]]، و [[docker rm -f lab-db]] بيمسح كل حاجة.`,
+          desc: R`عايز تختبر الـ SQL والكود على MySQL حقيقية، مش على mock، ومن غير أي خطر على داتابيز حقيقية.
+1. [[docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=... -p 127.0.0.1:3399:3306 mysql:8.0]]: سيرفر على جهازك بس، على بورت غير 3306.
+2. استنى: [[mysqladmin ping]] على الـ socket نجح بعد ٩ ثواني وبعدين **فشل تاني**: ده كان السيرفر المؤقت اللي الصورة بتشغّله عشان تعمل الباسورد. استنى لحد ما query حقيقية على TCP ([[-h127.0.0.1]]) تنجح.
+3. السكربت اللي بيشغّل SQL يرفض أي اسم مش [[*_test]].
+4. شغّل ملف الـ SQL مرتين: أول نسخة ما طلّعتش error بس عدد الصفوف بقى [[2]]. «من غير error» مش «ينفع يتعاد».
+5. قارن الأعمدة بالكود بـ [[diff]]، وصلّح لحد ما الفرق صفر.
+6. [[docker rm -f lab-db]].`,
+          example: R`docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=labroot -p 127.0.0.1:3399:3306 mysql:8.0
+until docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -e "select 1" >/dev/null 2>&1; do sleep 1; done
+bash run-sql.sh shop_test schema.sql
+diff <(sort expected.txt) <(sort actual.txt)
+docker rm -f lab-db`,
+          lines: [
+            R`[[-p 127.0.0.1:3399:3306]] = البورت مفتوح لجهازك بس، ورقمه [[3399]] عشان ميتلخبطش مع MySQL حقيقية لو عندك على 3306. [[labroot]] باسورد معمل، مش سر.`,
+            R`[[until ...; do sleep 1; done]] = كرّر لحد ما الأمر ينجح. الأمر query حقيقية ([[select 1]]) على TCP ([[-h127.0.0.1]])، مش [[ping]] على الـ socket.`,
+            R`السكربت (تحت) بيتأكد إن الاسم بيخلص بـ [[_test]] قبل أي حاجة، وبيعمل الداتابيز لو مش موجودة، وبيشغّل الملف، وبيطبع عدد الصفوف.`,
+            R`[[<( ... )]] = ناتج الأمر كأنه ملف. [[sort]] للاتنين عشان الترتيب ميفرقش. [[diff]] بيرجّع [[0]] لو زي بعض و [[1]] لو في فرق.`,
+            R`[[-f]] = وقّفه وامسحه. الداتابيز كانت جوه الـ container (مفيش volume)، فراحت معاه.`,
+          ],
+          try: R`شغّل [[lab-db]] وكل ثانية اطبع: [[mysqladmin ping]] على الـ socket، و [[mysqladmin -h127.0.0.1 ping]]، و [[mysql -h127.0.0.1 -e "select 1"]]، لحد ما التلاتة ينجحوا. وبعدين اكتب [[run-sql.sh]] و [[schema.sql]] فيه [[CREATE TABLE IF NOT EXISTS]] و [[INSERT]]، وشغّله مرتين وعدّ الصفوف.`,
+          teach: R`## ١. تشغيل، والانتظار الصح
+
+~~~bash
+docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=labroot -p 127.0.0.1:3399:3306 mysql:8.0
+~~~
+
+أول فكرة للانتظار: [[mysqladmin ping]] لحد ما ينجح. جرّبته، ونجح بعد حوالي ١٠ ثواني، وبعدها على طول:
+
+~~~text docker exec lab-db mysqladmin -uroot -plabroot ping
+mysqladmin: connect to server at 'localhost' failed
+error: 'Access denied for user 'root'@'localhost' (using password: YES)'
+~~~
+
+نجح وبعدين فشل؟ الـ logs بتقول ليه:
+
+~~~text docker logs lab-db | grep -E "ready for connections|Temporary server|init process done"
+... mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock' ...
+... [Note] [Entrypoint]: Temporary server started.
+... [Note] [Entrypoint]: Temporary server stopped
+... [Note] [Entrypoint]: MySQL init process done. Ready for start up.
+... mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock' ...
+~~~
+
+الصورة الرسمية في أول تشغيل بتقوّم **سيرفر مؤقت** (على الـ socket بس، من غير شبكة) عشان تعمل الباسورد والداتابيز، وبعدين بتقفله وتقوّم الحقيقي. الـ ping نجح على المؤقت.
+
+قيست التلاتة كل ثانية في container جديد (السطور اللي اتغيّرت بس):
+
+~~~text
+t=1s socket-ping=1 tcp-ping=1 query=rc=1
+t=9s socket-ping=0 tcp-ping=1 query=rc=1
+t=11s socket-ping=1 tcp-ping=1 query=rc=1
+t=13s socket-ping=1 tcp-ping=1 query=1 rc=0
+t=15s socket-ping=0 tcp-ping=0 query=1 rc=0
+~~~
+
+- [[socket-ping]] نجح عند ٩ ثواني (المؤقت) ورجع فشل.
+- على TCP ([[-h127.0.0.1]]) مفيش حاجة نجحت لحد ما السيرفر الحقيقي قام، لأن المؤقت مش بيسمع على الشبكة. وده نفس الطريق اللي تطبيقك هيستخدمه (بورت 3399).
+- الأضمن: query حقيقية على TCP:
+
+~~~bash
+until docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -e "select 1" >/dev/null 2>&1; do sleep 1; done
+~~~
+
+> الباسورد في سطر الأوامر بيطبع [[Using a password on the command line interface can be insecure]]. في معمل بيترمي ده مقبول. على سيرفر حقيقي استخدم ملف [[--defaults-extra-file]] أو [[MYSQL_PWD]].
+
+---
+
+## ٢. سكربت بيرفض أي داتابيز مش اختبار
+
+~~~bash run-sql.sh
+#!/usr/bin/env bash
+# run-sql.sh <db> <file.sql>: شغّل ملف SQL على داتابيز اختبار بس
+db=$1; f=$2
+case "$db" in
+  *_test) ;;
+  *) echo "refusing: '$db' does not end with _test"; exit 1;;
+esac
+docker exec -i lab-db mysql -h127.0.0.1 -uroot -plabroot -e "CREATE DATABASE IF NOT EXISTS $db" 2>/dev/null
+docker exec -i lab-db mysql -h127.0.0.1 -uroot -plabroot "$db" < "$f" 2>&1 | grep -v "Using a password"
+echo "rows: $(docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -N -e "select count(*) from $db.orders" 2>/dev/null)"
+~~~
+
+~~~text bash run-sql.sh shop schema.sql; echo "exit=$?"
+refusing: 'shop' does not end with _test
+exit=1
+~~~
+
+- [[case ... *_test) ;;]] = لو الاسم بيخلص بـ [[_test]] كمّل، أي حاجة تانية اخرج. ده أول سطر بيشتغل، قبل أي اتصال.
+- ليه؟ لأن نفس السكربت بكره ممكن يتشغّل بمتغيّر بيشاور على داتابيز حقيقية (env غلط، أو نسخ ولصق). الحماية في الكود أضمن من إنك تفتكر.
+- [[docker exec -i ... < "$f"]] = الملف بيتبعت على الـ stdin لـ [[mysql]] جوه الـ container.
+
+---
+
+## ٣. «اشتغل مرتين من غير error» مش كفاية
+
+النسخة الأولى من [[schema.sql]]:
+
+~~~sql
+CREATE TABLE IF NOT EXISTS orders (...);
+INSERT INTO orders (customer, total) VALUES ('sara', 120.50);
+~~~
+
+~~~text bash run-sql.sh shop_test schema.sql (مرتين)
+rows: 1
+rows: 2
+~~~
+
+ولا error. بس كل تشغيل بيزوّد صف. [[IF NOT EXISTS]] بيحمي الجدول، مش البيانات. ملف بيتعاد لازم يوصل لنفس الحالة في كل مرة:
+
+~~~sql schema.sql
+CREATE TABLE IF NOT EXISTS orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  customer VARCHAR(100) NOT NULL,
+  total DECIMAL(10,2) NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO orders (id, customer, total) VALUES (1, 'sara', 120.50) AS new
+  ON DUPLICATE KEY UPDATE customer = new.customer, total = new.total;
+~~~
+
+~~~text بعد DROP DATABASE، مرتين
+rows: 1
+rows: 1
+~~~
+
+- [[id]] صريح، فالمرة التانية بتخبط في الـ PRIMARY KEY.
+- [[ON DUPLICATE KEY UPDATE]] = لو موجود، حدّثه بدل ما تضيف. [[AS new]] = اسم للصف الجديد (الصيغة الحديثة في MySQL 8؛ [[VALUES(col)]] القديمة deprecated).
+
+---
+
+## ٤. الجدول يطابق الكود؟
+
+الكود (الـ model) بيقول إن [[orders]] فيه ٥ أعمدة. حطيتهم في [[expected.txt]] (اسم ونوع)، وطلّعت الحقيقي من [[information_schema]]:
+
+~~~bash
+q() { docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -N -e "$1" 2>/dev/null; }
+q "select column_name, data_type from information_schema.columns where table_schema='shop_test' and table_name='orders' order by ordinal_position" | tr '\t' ' ' > actual.txt
+diff <(sort expected.txt) <(sort actual.txt); echo "diff exit=$?"
+~~~
+
+~~~text
+4d3
+< status varchar
+diff exit=1
+~~~
+
+الكود مستني [[status]] والجدول مفيهوش. ([[<]] = موجود في الملف الأول بس.) ضفت [[status VARCHAR(20) NOT NULL DEFAULT 'new',]] في [[schema.sql]]، ورميت الداتابيز وعملتها تاني (ده ميزة الداتابيز اللي بتترمي):
+
+~~~text
+rows: 1
+diff exit=0
+1	sara	120.50	new
+~~~
+
+- [[-N]] = من غير سطر أسماء الأعمدة. و [[tr '\t' ' ']] = التاب لمسافة عشان يطابق [[expected.txt]].
+- [[q()]] = function صغيرة عشان متكررش الأمر الطويل.
+
+---
+
+## ٥. اختبار «بيوقّع ويتحقق بنفس الكود» مبيثبتش حاجة عن السيرفر
+
+لو تطبيقك بيستقبل إشعار دفع موقّع (HMAC)، أسهل اختبار: وقّع بالـ function بتاعتك، وتحقق بالـ function بتاعتك. ده بيعدّي حتى لو الكود غلط:
+
+~~~js hmac.js
+const crypto = require("crypto");
+// كودنا: بيرتّب الحقول order_id ثم amount
+const ours = (p, key) => crypto.createHmac("sha256", key).update($__bt$__{p.order_id}|$__{p.amount}$__bt).digest("hex");
+const verify = (p, sig, key) => ours(p, key) === sig;
+// البوابة (حسب وثائقها): amount ثم order_id
+const gateway = (p, key) => crypto.createHmac("sha256", key).update($__bt$__{p.amount}|$__{p.order_id}$__bt).digest("hex");
+const p = { order_id: "A100", amount: "120.50" };
+console.log("self-test (sign with ours, verify with ours):", verify(p, ours(p, "lab-secret"), "lab-secret"));
+console.log("real notification (signed by gateway):      ", verify(p, gateway(p, "lab-secret"), "lab-secret"));
+console.log("self-test with WRONG secret on both sides:   ", verify(p, ours(p, "wrong"), "wrong"));
+~~~
+
+~~~text node hmac.js
+self-test (sign with ours, verify with ours): true
+real notification (signed by gateway):       false
+self-test with WRONG secret on both sides:    true
+~~~
+
+الاختبار الذاتي نجح بترتيب غلط وحتى بسر غلط. اللي بيثبت: إشعار حقيقي من بيئة الاختبار بتاعة البوابة، أو مثال موقّع من وثائقها (payload وسر وتوقيع معروفين) تتحقق منه بكودك.
+
+---
+
+## حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| تختبر على الداتابيز بتاعة التطوير اللي عليها بياناتك | أي غلط في الـ SQL بيبوّظها، ومش هتعرف ترجع لنفس الحالة |
+| SQLite بدل MySQL | أسرع، بس الأنواع والـ syntax مختلفة ([[ON DUPLICATE KEY]] مثلًا)، فهتختبر حاجة غير اللي هتشتغل |
+| [[sleep 30]] بدل الانتظار | أحيانًا قليل وأحيانًا كتير، وبيخبّي إنه أصلًا مقامش |
+| [[mysqladmin ping]] كعلامة جاهزية | نجح على السيرفر المؤقت ورجع فشل |
+| volume للداتابيز | الهدف إنها تترمي. volume بيخليها تفضل وتتراكم |`,
+          deep: {
+            why: R`الاختبار على داتابيز حقيقية بيمسك حاجات الـ mock مبيمسكهاش (أنواع، قيود، syntax)، بس بيجيب خطرين: إنك تشغّله على داتابيز مهمة، وإنك تفتكر إن «مفيش error» = «صح». الـ container اللي بيترمي بيحل الأول، والحارس في السكربت بيقفل الباب، والتشغيل مرتين والـ diff بيحلّوا التاني.`,
+            how: R`الصورة الرسمية لـ MySQL في أول تشغيل بتشغّل [[docker-entrypoint.sh]]: بتعمل الـ data directory، وبتقوّم [[mysqld]] مؤقت بـ [[--skip-networking]] (socket بس) عشان تنفّذ إعداد الباسورد وأي ملفات في [[/docker-entrypoint-initdb.d]]، وبعدين بتقفله وتقوّم الحقيقي. [[mysqladmin ping]] بيرجّع [[0]] لو السيرفر بيرد حتى لو الدخول اترفض (من وثائق [[mysqladmin]])، فهو بيقيس «في سيرفر» مش «جاهز ليك». و [[information_schema.columns]] فيه عمود لكل عمود في كل جدول. و HMAC بيعتمد على السر والبايتات بالظبط، فأي فرق في الترتيب أو الفواصل بيغيّر التوقيع.`,
+            when: R`قبل أي migration أو ملف seed يتشغّل على سيرفر، وفي CI لاختبارات الـ API مع داتابيز، ولما تراجع إن الـ model والجداول متطابقين، وفي أي تكامل فيه توقيعات (دفع، webhooks).`,
+            mistakes: R`تستنى بـ [[ping]] على الـ socket. وتشغّل السكربت على [[DB_NAME]] من env من غير حارس. وتعتبر «اشتغل مرتين» = «ينفع يتعاد» من غير ما تعد الصفوف. وتحط volume لداتابيز اختبار. وتفتح البورت على [[0.0.0.0]]. وتختبر التوقيع بنفس الكود من الناحيتين. وتنسى [[docker rm -f]] فالـ container يفضل شغّال وماسك البورت.`,
+          },
+          sol: R`المعمل في Git Bash مع [[mysql:8.0]] (8.0.46): أول [[ping]] نجح عند حوالي ١٠ ثواني وبعده [[Access denied]]، والـ logs بيّنت [[Temporary server started]] و [[stopped]]. القياس كل ثانية: [[socket-ping=0]] عند ٩ ثواني ثم [[1]]، والـ query على TCP نجحت من ١٣ ثانية. [[run-sql.sh shop]] = [[refusing]] و [[exit=1]]. أول [[schema.sql]]: [[rows: 1]] ثم [[rows: 2]]، والمصلّح [[rows: 1]] مرتين. [[diff]]: [[< status varchar]] و [[exit=1]]، وبعد التصليح [[exit=0]] والصف [[1 sara 120.50 new]]. [[hmac.js]] على node: [[true]] و [[false]] و [[true]]. سلوك [[mysqladmin ping]] مع الدخول المرفوض و [[--skip-networking]] في السيرفر المؤقت من الوثائق. الأسماء والأسرار مخترعة.`,
+          ref: [
+            { t: "Docker Hub: mysql official image (initialization, environment variables)", url: "https://hub.docker.com/_/mysql" },
+            { t: "MySQL 8.0: mysqladmin (ping)", url: "https://dev.mysql.com/doc/refman/8.0/en/mysqladmin.html" },
+            { t: "MySQL 8.0: INSERT ... ON DUPLICATE KEY UPDATE", url: "https://dev.mysql.com/doc/refman/8.0/en/insert-on-duplicate.html" },
+            { t: "MySQL 8.0: INFORMATION_SCHEMA COLUMNS", url: "https://dev.mysql.com/doc/refman/8.0/en/information-schema-columns-table.html" },
+            { t: "Node.js: crypto.createHmac", url: "https://nodejs.org/api/crypto.html#cryptocreatehmacalgorithm-key-options" },
+          ],
+          pre: [{ to: "docker/run --rm كأداة", why: R`لو أول مرة تشغّل برنامج في container مؤقت` }],
+          practice: [
+            { lvl: 'سريع', t: R`أنهي ملف SQL من دول ينفع يتعاد ويوصل لنفس الحالة؟ (١) [[CREATE TABLE t (...)]] (٢) [[CREATE TABLE IF NOT EXISTS t (...); INSERT INTO t (name) VALUES ('a');]] (٣) [[CREATE TABLE IF NOT EXISTS t (...); INSERT IGNORE INTO t (id, name) VALUES (1, 'a');]] (٤) [[DROP TABLE IF EXISTS t; CREATE TABLE t (...); INSERT INTO t ...]]`, done: R`(٣) و (٤) بيوصلوا لنفس الحالة، و (١) بيقع المرة التانية، و (٢) بيزوّد صفوف.`, sol: R`- (١) المرة التانية: [[Table 't' already exists]]. مش بيتعاد.
+- (٢) مفيش error، بس كل مرة صف زيادة. ده اللي حصل في الدرس ([[rows: 1]] ثم [[rows: 2]]).
+- (٣) [[INSERT IGNORE]] مع [[id]] صريح: المرة التانية بيتجاهل الصف المكرر. بيتعاد، بس خلي بالك: [[IGNORE]] بيتجاهل أخطاء تانية كمان (زي قيمة أطول من العمود) وبيحوّلها warnings.
+- (٤) بيتعاد، بس **بيمسح البيانات** كل مرة. كويس لداتابيز اختبار، كارثة لو اتشغّل على حقيقية. وده سبب الحارس [[_test]].
+
+(٢) اتجرّب في الدرس، والصيغة اللي اتجرّبت لـ (٣) كانت [[ON DUPLICATE KEY UPDATE]] (أوضح من [[IGNORE]] لأنها مش بتخبّي أخطاء). الباقي من وثائق MySQL.` },
+            { lvl: 'تطبيق', t: R`اكتب [[wait-mysql.sh <container> <password> [timeout]]]: بيستنى لحد ما [[select 1]] على TCP ينجح **مرتين ورا بعض**، ويطبع الوقت، ويرجع [[1]] لو عدّى الـ timeout. جرّبه على container جديد.`, done: R`بيطبع [[ready after Ns]] برقم قريب من اللي في الدرس، وعلى اسم container غلط بيقف بعد الـ timeout بكود [[1]].`, sol: R`~~~bash wait-mysql.sh
+#!/usr/bin/env bash
+# wait-mysql.sh <container> <password> [timeout]: استنى MySQL الحقيقي (مش المؤقت)
+c=$1; pw=$2; max=$__{3:-90}; ok=0
+for t in $(seq 1 "$max"); do
+  if docker exec "$c" mysql -h127.0.0.1 -uroot -p"$pw" -e "select 1" >/dev/null 2>&1; then
+    ok=$((ok+1)); [ "$ok" -ge 2 ] && { echo "ready after $__{t}s"; exit 0; }
+  else ok=0; fi
+  sleep 1
+done
+echo "not ready after $__{max}s"; exit 1
+~~~
+
+~~~text Git Bash
+$ docker rm -f lab-db >/dev/null; docker run -d --name lab-db -e MYSQL_ROOT_PASSWORD=labroot -p 127.0.0.1:3399:3306 mysql:8.0 >/dev/null
+$ bash wait-mysql.sh lab-db labroot; echo "exit=$?"
+ready after 15s
+exit=0
+$ bash wait-mysql.sh no-such-db labroot 3; echo "exit=$?"
+not ready after 3s
+exit=1
+~~~
+
+- «مرتين ورا بعض» = حماية زيادة من أي قيام وقيام تاني.
+- [[ok=0]] في الـ else = لو فشل بعد نجاح، ابدأ العد من الأول.
+- الرقم بيفرق من جهاز لجهاز، بس هيبقى بعد ما السيرفر المؤقت يقفل.` },
+            { lvl: 'تحدي', t: R`طوّر الـ diff بتاع الأعمدة: [[expected.txt]] يبقى فيه كمان [[is_nullable]] (YES/NO)، وغيّر [[customer]] في [[schema.sql]] لـ [[NULL]] بالغلط، وخلي الـ diff يمسكه. وبعدين اعمل كل ده في سكربت واحد [[schema-check.sh]] بيرمي الداتابيز ويعملها ويقارن ويرجع كود الـ diff.`, done: R`الـ diff بيطلّع [[< customer varchar NO]] و [[> customer varchar YES]]، وبعد التصليح [[exit=0]].`, sol: R`~~~bash schema-check.sh
+#!/usr/bin/env bash
+# schema-check.sh: ارمي shop_test، اعملها من schema.sql، وقارن الأعمدة بـ expected.txt
+set -o pipefail
+q() { docker exec lab-db mysql -h127.0.0.1 -uroot -plabroot -N -e "$1" 2>/dev/null; }
+q "DROP DATABASE IF EXISTS shop_test"
+bash run-sql.sh shop_test schema.sql >/dev/null || exit 2
+q "select column_name, data_type, is_nullable from information_schema.columns where table_schema='shop_test' and table_name='orders'" | tr '\t' ' ' | sort > actual.txt
+diff <(sort expected.txt) actual.txt
+~~~
+
+~~~text expected.txt
+id int NO
+customer varchar NO
+total decimal NO
+status varchar NO
+created_at datetime YES
+~~~
+
+~~~text bash schema-check.sh; echo "exit=$?" (customer بقى NULL بالغلط، وبعدين اتصلّح)
+2c2
+< customer varchar NO
+---
+> customer varchar YES
+exit=1
+exit=0
+~~~
+
+- [[is_nullable]] = [[YES]] لو العمود يقبل NULL. [[created_at]] بـ [[DEFAULT]] من غير [[NOT NULL]] فهو [[YES]].
+- الترتيب بالـ [[sort]] على الناحيتين، فمش محتاج [[order by]].
+- آخر أمر هو [[diff]]، فكود السكربت = كوده.
+
+اتجرّب في نفس المعمل بعد الدرس.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`guard() { case "$1" in *_test) echo "ok $1";; *) echo "refusing $1"; return 1;; esac; }
+guard shop_test; guard shop; echo "rc=$?"
+printf 'a int\nb varchar\n' > e.txt; printf 'b varchar\na int\n' > r.txt
+diff <(sort e.txt) <(sort r.txt) && echo "same columns"`, expect: [R`ok shop_test`, R`refusing shop`, R`rc=1`, R`same columns`] },
+          ],
         }
       ]
     }
