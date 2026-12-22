@@ -1017,6 +1017,34 @@ Get-Command gci | Select-Object CommandType, Name, Definition`,
             { lvl: 'تحدي', t: R`**ابني:** سكربت [[expand-aliases.ps1]] بياخد ملف .ps1 ويطبع كل اختصار فيه واسمه الكامل. قارن بالاسم بالظبط ([[Get-Alias | Where-Object Name -eq $word]])، مش [[Get-Alias $word]].`, done: R`على ملف فيه [[gci]] و [[?]] و [[%]] بيطبع ٣ سطور بالظبط. ولو استخدمت [[Get-Alias '?']] هتلاقيها بترجّع ٤ اختصارات، لأن [[?]] هناك wildcard معناها «أي حرف واحد».` },
             { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ls]] في PowerShell هو [[Get-ChildItem]]. توقّع [[ls -la]] هيعمل إيه زي لينكس ولا لأ، وبعدين شغّله.`, done: R`بيقع بـ [[A parameter cannot be found that matches parameter name 'la'.]] في 7 و 5.1: الـ alias بيغيّر الاسم بس مش الـ flags. والمقابل [[ls -Force]].` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Set-Alias ll 'Get-ChildItem -Force']] وبعدين [[ll]]. اقرا الرسالة، واعمل [[ll]] اللي بيشتغل فعلًا.`, done: R`[[ll]] بيطلع [[The term 'Get-ChildItem -Force' is not recognized]]: الـ alias اسم تاني لأمر واحد ومينفعش ياخد parameters. والحل [[function ll { Get-ChildItem -Force @args }]]، و [[ll *.txt]] بيشتغل.` },
+            { lvl: 'تحدي', t: R`**ابني أداة صغيرة:** دالة [[Test-FunctionName]] بتاخد اسم أو أكتر، وتقول لكل واحد: فاضي ولا محجوز، ولو محجوز محجوز بإيه (alias ولا cmdlet ولا برنامج). جرّبها على [[Type]] و [[Send-Text]] و [[Sort]] و [[Notify]] و [[Move-Robot]] و [[ping]].`, done: R`بترجّع object لكل اسم فيه [[Name]] و [[Free]] و [[TakenBy]]، و [[Type]] محجوز بـ [[Alias:type]]، و [[Send-Text]] و [[Move-Robot]] فاضيين، و [[ping]] محجوز ببرنامج، في 7 و 5.1.`, sol: R`~~~powershell namecheck.ps1
+function Test-FunctionName {
+    param([Parameter(Mandatory)][string[]]$Name)
+    foreach ($n in $Name) {
+        $taken = @(Get-Command $n -All -ErrorAction SilentlyContinue)
+        if ($taken.Count -eq 0) { [pscustomobject]@{ Name = $n; Free = $true; TakenBy = '' } }
+        else { [pscustomobject]@{ Name = $n; Free = $false; TakenBy = ($taken | ForEach-Object { "$($_.CommandType):$($_.Name)" }) -join ', ' } }
+    }
+}
+Test-FunctionName Type, Send-Text, Sort, Notify, Move-Robot, ping
+~~~
+
+~~~text الناتج (7.6 و 5.1)
+Name        Free TakenBy
+----        ---- -------
+Type       False Alias:type
+Send-Text   True
+Sort       False Alias:sort, Application:sort.exe, Application:sort.exe
+Notify      True
+Move-Robot  True
+ping       False Application:PING.EXE
+~~~
+
+**ليه كده:** [[Get-Command -All]] بيرجّع كل الأوامر بالاسم ده بترتيب الأولوية، و [[@( )]] بيضمن إن الناتج array حتى لو واحد أو مفيش، فـ [[.Count]] صح دايمًا. و [[-ErrorAction SilentlyContinue]] عشان الاسم الفاضي ميطلّعش خطأ أحمر. و [[sort.exe]] طلع مرتين لأن الـ PATH اللي اتجرّب منه فيه نسخة ويندوز ونسخة Git.
+
+والاسم «الفاضي» دلوقتي ممكن يتحجز بعدين: لو موديول اتحمّل فيه alias بنفس الاسم. فعل-اسم بيقلل الفرصة دي جدًا.
+
+الغلطة الشائعة: [[Get-Command $n]] من غير [[-All]]، فتشوف أول واحد بس، ومتعرفش إن فيه برنامج بنفس الاسم مستخبي وراه.` },
           ],
           sol: R`~~~text الناتج (PowerShell 7.6)
 PS> Get-Alias -Definition ForEach-Object
@@ -1083,7 +1111,9 @@ function ll { Get-ChildItem -Force @args }
 
 وتحاول تحط parameters جوه [[Set-Alias]]. ده شغل دالة مش alias.
 
-وتنسى إن [[?]] و [[*]] wildcards، فتدوّر على اختصار باسمه وتاخد نتايج مش متوقعة.`
+وتنسى إن [[?]] و [[*]] wildcards، فتدوّر على اختصار باسمه وتاخد نتايج مش متوقعة.
+
+وتسمّي دالة باسم كلمة إنجليزي قصيرة ([[Type]] أو [[Move]] أو [[Sort]] أو [[Start]]): الاسم ده alias موجود، والـ alias بيسبق الدالة، فدالتك مبتتنادىش خالص والرسالة بتيجي من أمر تاني ([[Cannot find path]]). اكشف بـ [[Get-Command <الاسم> -All]] وسمّي بفعل-اسم.`
           },
           teach: R`## الفكرة
 
@@ -1222,6 +1252,82 @@ CommandType Name Definition
 
 ---
 
+## ٦. الـ alias بيسبق الدالة: فخ [[Type]] و [[Move]]
+
+سكربت تجربة فيه دالة بتكتب نص في برنامج، واسمها [[Type]]. ودالة تانية بتحرّك حاجة، واسمها [[Move]]. شغّلناه:
+
+~~~powershell alias1.ps1
+function Type($text) { "typing: $text" }
+Type "hello"
+function Move($to) { "moving to $to" }
+Move "room2"
+~~~
+
+~~~text الناتج (PowerShell 7.6، المسار اتقصّر)
+Get-Content: ...\alias1.ps1:2
+Line |
+   2 |  Type "hello"
+     |  ~~~~~~~~~~~~
+     | Cannot find path '...\lab\hello' because it does not exist.
+
+Move-Item: ...\alias1.ps1:4
+     | Cannot find path '...\lab\room2' because it does not exist.
+~~~
+
+الرسالة بتقول [[Get-Content]] و [[Move-Item]]، مش دالتك. يعني دالتك **متنادتش أصلًا**: [[type]] alias لـ [[Get-Content]] (من CMD، زي [[type file.txt]])، و [[move]] alias لـ [[Move-Item]]. فـ [["hello"]] اتعامل كمسار ملف. وفي 5.1 نفس الحكاية: [[Type : Cannot find path ...]] و [[GetContentCommand]].
+
+### ليه؟ ترتيب البحث عن الأمر
+
+لما تكتب اسم، PowerShell بيدوّر بالترتيب ده (من [[about_Command_Precedence]])، وأول واحد يلاقيه هو اللي بيشتغل:
+
+| الترتيب | النوع | مثال |
+|---|---|---|
+| ١ | Alias | [[type]] و [[move]] و [[ls]] |
+| ٢ | Function | دالتك [[Type]] |
+| ٣ | Cmdlet | [[Get-Content]] |
+| ٤ | برنامج خارجي | [[type.exe]] لو موجود في PATH |
+
+والأسامي مش حساسة لحالة الحروف: [[Type]] و [[type]] واحد.
+
+### الكشف: [[Get-Command -All]]
+
+~~~powershell
+Get-Command Type -All | Format-Table CommandType, Name -AutoSize
+~~~
+
+~~~text الناتج (7.6 و 5.1، بعد ما الدالة اتعرّفت)
+CommandType Name
+----------- ----
+      Alias type
+   Function Type
+~~~
+
+[[-All]] بيطلّع **كل** الحاجات اللي بالاسم ده بترتيب الأولوية، مش أول واحدة بس. أول سطر هو اللي بيكسب. ده أول أمر تشغّله لما دالة «مش بتتنادى» أو الخطأ جاي من أمر مكتبتوش.
+
+### الحل
+
+سمّي بفعل-اسم ([[Send-Text]] و [[Move-Robot]])، زي باقي PowerShell. الأسامي دي مستحيل تتعارض مع alias موجود:
+
+~~~powershell
+function Send-Text($text) { "typing: $text" }
+Send-Text "hello"
+~~~
+
+~~~text الناتج
+typing: hello
+~~~
+
+وكلمات إنجليزي قصيرة كتير محجوزة. اتجرّبت في 7.6 و 5.1 وكلها alias: [[Type]] و [[Move]] و [[Copy]] و [[Start]] و [[Sort]] و [[Where]] و [[Select]] و [[Measure]] و [[Group]].
+
+| البديل | ليه اترفض |
+|---|---|
+| [[Remove-Item Alias:type]] قبل الدالة | بيشتغل، بس بيشيل [[type]] من الجلسة كلها، وأي حد بيستخدمه بعد سكربتك هيتفاجئ. وفي 5.1 الـ alias ده [[AllScope]] |
+| [[& $function:Type "x"]] أو [[& (Get-Command Type -CommandType Function) "x"]] | بيشتغلوا (اتجرّبوا)، بس كل نداء لازم يتكتب كده، ومحدش هيفتكر |
+
+> قبل ما تقول «البرنامج فيه عيب» من سكربت تجربة: اتأكد إن السكربت نفسه شغّال. هنا البرنامج اللي كنا بنختبره كان سليم، والعيب كان في اسم دالة في سكربت التجربة.
+
+---
+
 ## جدول: الاختصارات اللي هتقابلها كتير
 
 | الاختصار | الأمر الكامل | جاي منين |
@@ -1246,7 +1352,8 @@ CommandType Name Definition
 - [[?]] و [[*]] في الاسم بيتعاملوا كـ wildcards، فاستخدم [[-Definition]] معاهم.
 - [[Options]] بيقولك [[ReadOnly]] (محمي) و [[AllScope]] (في كل مكان).
 - [[Set-Alias]] عايش للجلسة بس؛ للدوام حطه في [[$PROFILE]].
-- **في السكربتات اكتب الاسم الكامل.** الاختصارات مش مضمونة على كل نظام، و [[PSScriptAnalyzer]] بينبّه عليها.`,
+- **في السكربتات اكتب الاسم الكامل.** الاختصارات مش مضمونة على كل نظام، و [[PSScriptAnalyzer]] بينبّه عليها.
+- الـ alias بيسبق الدالة: دالة اسمها [[Type]] أو [[Move]] مبتتناديش. [[Get-Command <اسم> -All]] بيكشف، وفعل-اسم بيمنع.`,
           lines: [
             R`[[Get-Alias]] بياخد كذا اسم بالفاصلة ويرجّع لكل واحد [[Definition]] (الأمر الحقيقي اللي بيشاور عليه، زي [[ls]] بيروح لـ [[Get-ChildItem]]) و [[Options]]: [[ReadOnly]] يعني مينفعش تغيّره من غير [[-Force]]، و [[AllScope]] (زي [[cd]]) يعني موجود في كل scope ومينفعش تشيل الخاصية دي. والقيم بتختلف بين 5.1 و 7.`,
             R`[[-Definition]] بيقلب السؤال: بدل «الاختصار ده إيه»، «الأمر ده ليه اختصارات إيه»، فيطلع [[dir]] و [[gci]] و [[ls]]. وده الطريقة الآمنة مع اختصارات زي [[?]] و [[%]]: لو كتبتهم كأسامي في [[Get-Alias]] هيتفهموا wildcard ويجيبوا حاجات كتير.`,

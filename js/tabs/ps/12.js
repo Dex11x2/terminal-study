@@ -488,6 +488,34 @@ $msg
             { lvl: 'تطبيق', t: R`**بيانات حقيقية:** قطّع سطر لوج: [[$p = '2026-10-29 14:03:11 ERROR db timeout' -split ' ', 4]]، واطبع [[$p.Count]] و [[$p[2] ]] و [[$p[3] ]]. وبعدين نفس الحاجة من غير [[, 4]].`, done: R`مع الـ 4: [[$p.Count]] بيطلع 4، و [[$p[2] ]] بيطلع ERROR، و [[$p[3] ]] بيطلع [[db timeout]] كاملة بالمسافة اللي جواها، لأن الرقم معناه «٤ حتت بالكتير». ومن غيره العدد 5 والرسالة اتقسمت.` },
             { lvl: 'تحدي', t: R`**مسألة:** زوّد الـ minor في [[v2.15.0]] وخليه [[v2.16.0]] (والـ patch يرجع صفر). وجرّب كمان [[-replace]] بـ [[$1]] مرة والنص التاني بين single quotes ومرة بين double quotes.`, done: R`الناتج [[v2.16.0]]. و [['v2.15.0' -replace '^v(\d+)\.(\d+)\.(\d+)$', 'v$1.$2']] بيطلع [[v2.15]]، بينما نفس السطر والتاني بين double quotes ([["v$1.$2"]]) بيطلع [[v.]]، لأن PowerShell فك [[$1]] كمتغير فاضي قبل ما [[-replace]] يشوفه. اتجرّب في 7.6 و 5.1.` },
             { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$total = 1234.5; "Total: $total.ToString('N2')"]]. شغّله، واعرف ليه طبع كده، وصلّحه بطريقتين.`, done: R`طبع [[Total: 1234.5.ToString('N2')]]: جوه النص [[$total]] بس اللي اتبدّل والباقي كلام عادي. والتصليح [["Total: $($total.ToString('N2'))"]] أو [["Total: {0:N2}" -f $total]]، والاتنين بيطبعوا [[Total: 1,234.50]] (الفواصل حسب لغة الجهاز؛ عندنا en-US).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** السكربت ده مبيطبعش ولا سطر، حتى [[start]]. ليه؟ وصلّحه من غير ما تغيّر شكل الناتج، وبعدين قول ليه السطر الأخير (لو شلت الغلطة الأولى بس) هيطبع جزء فاضي من غير خطأ.
+
+~~~powershell progress.ps1
+"start"
+$files = 'a.txt', 'b.txt'
+$i = 1
+foreach ($n in $files) { "file $i: $n"; $i++ }
+"owner $env:USERNAME, user $n:last"
+~~~`, done: R`السكربت بيطبع [[start]] و [[file 1: a.txt]] و [[file 2: b.txt]] والسطر الأخير فيه اسم الملف الأخير بعد [[user]]، في 7 و 5.1.`, sol: R`~~~powershell progress.ps1
+"start"
+$files = 'a.txt', 'b.txt'
+$i = 1
+foreach ($n in $files) { "file $__{i}: $n"; $i++ }
+"owner $env:USERNAME, user $__{n}:last"
+~~~
+
+~~~text الناتج (7.6 و 5.1، الاسم بعد owner اسم اليوزر عندك)
+start
+file 1: a.txt
+file 2: b.txt
+owner lab, user b.txt:last
+~~~
+
+**ليه مكانش بيطبع حاجة:** [["file $i: $n"]] فيها [[$i:]] ووراها مسافة، فالـ parser شافها متغير من مكان اسمه [[i]] من غير اسم، ووقف الملف كله بـ [[Variable reference is not valid. ':' was not followed by a valid variable name character.]] قبل ما ينفّذ أي سطر.
+
+**والسطر الأخير:** [[$n:last]] شكلها صح (بعد النقطتين حروف)، فبتتقري «متغير [[last]] في مكان [[n]]»، ومفيش حاجة كده، فبتطلع فاضية من غير خطأ: [[user ]]. و [[$env:USERNAME]] صح لأن [[env]] مكان حقيقي، والـ [[,]] بعده مش جزء من الاسم.
+
+الغلطة الشائعة: تصلّح أول سطر بس لأن الخطأ بيشاور عليه، وتسيب [[$n:last]] لأنها مبتطلّعش خطأ.` },
             { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** قبل ما تشغّل، اكتب عدد الحتت لكل سطر: [[('a,b,,c' -split ',').Count]] و [[('a b  c' -split '\s+').Count]] و [[('a.b' -split '.').Count]] و [[('a.b' -split '\.').Count]].`, done: R`[[4]] (الحتة الفاضية بتتعد) و [[3]] و [[4]] و [[2]]. التالت هو الفخ: [[-split]] بياخد regex و [[.]] معناها «أي حرف» فكل حرف بقى فاصل والناتج ٤ نصوص فاضية. نفس الأرقام في 7 و 5.1.` },
           ],
           flag: "script",
@@ -503,7 +531,7 @@ $msg
 
 و [[-join]] من غير حاجة على الشمال ([[-join $list]]) بيلزقهم من غير فاصل. و [[-split]] على سطور ملف: [[(Get-Content f.txt -Raw) -split "$__btr?$__btn"]].`,
             when: "أسامي ملفات بالتاريخ، رسايل للمستخدم، تقطيع CSV بسيط أو سطور لوج، تجهيز JSON صغير، ومقارنة أرقام نسخ.",
-            mistakes: R`[["$obj.Property"]] من غير [[$( )]] فيطبع [[System.Collections.Hashtable.port]] أو اسم النوع. و [[\n]] زي bash بدل [[$__btn]] فيتطبع حرفيًا. و [[-split '.']] أو [[-replace '.', '']] ناسي إنها regex. وكلام بعد [[@"]] على نفس السطر ([[No characters are allowed after a here-string header]])، أو مسافة قبل [["@]] اللي بيقفل ([[White space is not allowed before the string terminator]]): الاتنين ParserError. وخلي بالك إن الـ backtick جوه مسار بين double quotes بيبوّظه: [["C:$__btnew"]] بقت C: وسطر جديد و ew.`
+            mistakes: R`[["$obj.Property"]] من غير [[$( )]] فيطبع [[System.Collections.Hashtable.port]] أو اسم النوع. و [[\n]] زي bash بدل [[$__btn]] فيتطبع حرفيًا. و [[-split '.']] أو [[-replace '.', '']] ناسي إنها regex. وكلام بعد [[@"]] على نفس السطر ([[No characters are allowed after a here-string header]])، أو مسافة قبل [["@]] اللي بيقفل ([[White space is not allowed before the string terminator]]): الاتنين ParserError. وخلي بالك إن الـ backtick جوه مسار بين double quotes بيبوّظه: [["C:$__btnew"]] بقت C: وسطر جديد و ew. وكمان [["frame $f:"]] (نقطتين بعد الاسم): الـ [[:]] بتتقري scope زي [[$env:]]، فالسكربت كله مبيتحللش ([[Variable reference is not valid]])، ولو بعدها حروف ([["$user:home"]]) القيمة بتطلع فاضية في صمت. الحل [["$__{f}:"]].`
           },
           teach: R`## الفكرة: ٣ أسئلة عن أي نص
 
@@ -545,6 +573,54 @@ Count: 2, first: a.txt
 ~~~
 
 جوه [["..."]] الفك بياخد **اسم المتغير بس**. أي حاجة بعده زي [[.Count]] أو [[[0]]] لازم تتحط في [[$( )]]، ومعناها «نفّذ الكود ده وحط ناتجه هنا». فـ [[$($files.Count)]] بقت 2، و [[$($files[0])]] أول عنصر a.txt.
+
+### فخ: نقطتين بعد اسم المتغير [["frame $f:"]]
+
+سكربت بيطبع تقدّم الشغل: [["frame $f: ok"]]. شغّلته فمطبعش **ولا سطر**، حتى السطر الأول اللي قبله:
+
+~~~powershell scope1.ps1
+"start"
+$f = 3
+"frame $f: ok"
+~~~
+
+~~~text الناتج (PowerShell 7.6)
+ParserError: ...\scope1.ps1:3
+Line |
+   3 |  "frame $f: ok"
+     |         ~~~
+     | Variable reference is not valid. ':' was not followed by a valid variable name character. Consider using $__{} to
+     | delimit the name.
+~~~
+
+ليه؟ في PowerShell الـ [[:]] جوه اسم متغير معناها «من أنهي مكان»: [[$env:PATH]] (متغير بيئة)، و [[$script:count]] (scope السكربت)، و [[$function:prompt]]. فـ [[$f:]] اتقرت «متغير من مكان اسمه [[f]]» وبعدها مسافة مش اسم. ودي غلطة **parsing**: PowerShell بيقرا الملف كله الأول، ولو فيه غلطة زي دي مبيشغّلش ولا سطر، عشان كده [["start"]] مطبعتش. وفي 5.1 نفس الرسالة ومعاها [[InvalidVariableReferenceWithDrive]].
+
+والأخطر لما بعد النقطتين حروف: مفيش خطأ خالص، والقيمة بتختفي في صمت:
+
+~~~powershell
+$f = 3; $user = "mona"
+"frame $f:done"
+"user $user:home"
+"user $__{user}:home"
+~~~
+
+~~~text الناتج (7.6 و 5.1)
+frame
+user
+user mona:home
+~~~
+
+[[$user:home]] اتقرت متغير اسمه [[home]] في مكان اسمه [[user]]، ومفيش حاجة كده، فطلعت فاضية من غير أي تحذير.
+
+**الحل:** حط الاسم بين [[$__{ }]]: [["frame $__{f}: ok"]]. أو [["$($f):"]]، أو [["frame {0}: ok" -f $f]]. والأولانيين لازمين برضه لما بعد الاسم حرف أو [[_]] ([["$__{name}_log"]]).
+
+| تكتب | النتيجة |
+|---|---|
+| [["frame $f: ok"]] | السكربت كله مبيشتغلش: [[Variable reference is not valid]] |
+| [["user $user:home"]] | [[user ]]: فاضي من غير خطأ |
+| [["frame $__{f}: ok"]] | [[frame 3: ok]]: الأقواس بتقول الاسم خلص فين |
+| [["frame $($f): ok"]] | [[frame 3: ok]]: [[$( )]] بينفّذ وبيحط الناتج |
+| [["frame {0}: ok" -f $f]] | [[frame 3: ok]]: القيمة بتتحط في الخانة [[{0}]] |
 
 ---
 

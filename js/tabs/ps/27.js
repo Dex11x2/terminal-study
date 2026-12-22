@@ -444,6 +444,31 @@ $ci  = [pscredential]::new('deploy-bot', $sec)`,
             { lvl: 'سريع', t: R`احفظ credential تجريبي بـ [[Export-Clixml]] وافتح الملف بـ [[Get-Content]].`, done: R`الباسورد مش مكتوب في الملف (مكانه سطر hex طويل)، و [[(Import-Clixml f.xml).GetNetworkCredential().Password]] بيرجّع الباسورد الأصلي.` },
             { lvl: 'تطبيق', t: R`سكربت بياخد التوكن من [[$env:DEPLOY_TOKEN]] لو موجود، ولو لأ من ملف Clixml، ولو الاتنين مش موجودين يقف برسالة.`, done: R`التلات حالات شغالة، والتوكن مش بيتطبع على الشاشة ولا في أي لوج.` },
             { lvl: 'تحدي', t: R`اكتب سكربت فيه ٣ تسريبات: باسورد مكتوب في متغير، وفي [[Write-Host]]، وجوه [[Start-Transcript]]، وبعدين صلّحهم.`, done: R`بعد التصليح [[Select-String]] على السكربت والـ transcript مبيلاقيش الباسورد التجريبي خالص.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** قبل ما تشغّل، اكتب كل سطر هيطبع إيه بالظبط، وبعدين شغّلهم في 7 و 5.1: [[$p = "Lab$ecret1"; $p.Length]] و [[$p = 'Lab$ecret1'; $p.Length]] و [[$env:T = ""; Test-Path Env:T]] و [[Set-StrictMode -Version Latest; "Lab$ecret1"]].`, done: R`توقعك طابق في النسختين: [[3]] و [[10]] والسطر التالت مختلف بين 7 و 5.1، والرابع خطأ [[cannot be retrieved because it has not been set]]، وعارف تشرح كل واحد في جملة.`, sol: R`~~~powershell pred.ps1
+$p = "Lab$ecret1"; $p.Length
+$p = 'Lab$ecret1'; $p.Length
+$env:T = ""; Test-Path Env:T
+Set-StrictMode -Version Latest; "Lab$ecret1"
+~~~
+
+~~~text الناتج (7.7)
+3
+10
+True
+InvalidOperation: ...\pred.ps1:4
+     | The variable '$ecret1' cannot be retrieved because it has not been set.
+~~~
+
+~~~text الناتج (5.1)
+3
+10
+False
+The variable '$ecret1' cannot be retrieved because it has not been set.
+~~~
+
+**ليه:** (١) [["..."]] بدّلت [[$ecret1]] بفاضي فالباقي [[Lab]]. (٢) [['...']] حرفي: ١٠ حروف. (٣) نص فاضي في متغير بيئة: 5.1 بيمسح المتغير ([[False]])، و 7.7 بيسيبه موجود وفاضي ([[True]]). و [[$env:T = $null]] بيمسحه في الاتنين. (٤) StrictMode بيرفض قراية متغير متعرّفش، فالغلطة بتبان بدل ما تعدّي.
+
+الغلطة الشائعة: تكتب سكربت بيعتمد على (٣) بشكل واحد، فيتصرف غير كده في النسخة التانية. لو عايز تمسح، اكتب [[Remove-Item Env:T]].` },
           ],
           deep: {
             why: R`الباسورد اللي في الملف بيتنسخ مع الملف: لكل زميل، ولكل نسخة باك أب، ولكل commit في تاريخ git حتى لو مسحته بعدين. وبوتات بتدوّر على GitHub على توكنز مكشوفة في دقايق. لما السر ييجي من برا الملف، السكربت نفسه بيبقى آمن تبعته وترفعه وتعرضه، والسر بيتغيّر في مكان واحد.`,
@@ -455,7 +480,7 @@ $ci  = [pscredential]::new('deploy-bot', $sec)`,
 
 SecretManagement طبقة موحّدة: نفس [[Get-Secret]] و [[Set-Secret]] فوق خزن مختلفة (SecretStore المحلي، أو KeePass، أو Azure Key Vault) بتتسجّل بـ [[Register-SecretVault]].`,
             when: R`[[Get-Credential]] لما فيه يوزر قاعد قدام السكربت. [[Export-Clixml]] لسكربت بيشتغل لوحده على جهازك أو سيرفرك بنفس الحساب (مهمة مجدولة). [[$env:]] في الـ CI والكونتينرز. SecretManagement لما الأسرار تكتر أو تبقى مشتركة بين سكربتات كتير، أو محتاج خزنة سحابية.`,
-            mistakes: R`تكتب الباسورد في الملف «مؤقتًا» وينسى ويترفع. أو تنسخ [[cred.xml]] لجهاز أو حساب تاني وتستغرب ليه بيقول «Key not valid for use in specified state». أو تشغّل المهمة المجدولة بحساب SYSTEM وهي بتقرا ملف اتعمل بحسابك (نفس المشكلة). أو تطبع [[.GetNetworkCredential().Password]] للتأكد فيظهر في [[Start-Transcript]] واللوجات. أو تنسى الفحص في الـ CI فالسكربت يكمّل بتوكن فاضي.`
+            mistakes: R`تكتب الباسورد في الملف «مؤقتًا» وينسى ويترفع. أو تنسخ [[cred.xml]] لجهاز أو حساب تاني وتستغرب ليه بيقول «Key not valid for use in specified state». أو تشغّل المهمة المجدولة بحساب SYSTEM وهي بتقرا ملف اتعمل بحسابك (نفس المشكلة). أو تطبع [[.GetNetworkCredential().Password]] للتأكد فيظهر في [[Start-Transcript]] واللوجات. أو تنسى الفحص في الـ CI فالسكربت يكمّل بتوكن فاضي. أو تكتب باسورد فيه [[$]] بين [["..."]] فيوصل ناقص من غير أي خطأ: اكتبه بين [['...']] وحط [[Set-StrictMode -Version Latest]] في أول السكربت.`
           },
           teach: R`## الفكرة: السر بييجي وقت التشغيل، مش مكتوب في الملف
 
@@ -642,6 +667,40 @@ token length: 9, header ready: Authorization
   env:
     DEPLOY_TOKEN: $__{{ secrets.DEPLOY_TOKEN }}
 ~~~
+
+---
+
+## ٤ب. باسورد فيه [[$]]: الدخول بيفشل في صمت
+
+الباسورد [[Lab$ecret1]] اتحط في متغير البيئة بـ double quotes، والسكربت ([[login.mjs]]، بيطبع الطول بس) رفض:
+
+~~~powershell pass.ps1
+"double: [Lab$ecret1]"
+'single: [Lab$ecret1]'
+$env:APASS = "Lab$ecret1";  node login.mjs; "exit=$LASTEXITCODE"
+$env:APASS = 'Lab$ecret1';  node login.mjs; "exit=$LASTEXITCODE"
+$env:APASS = "Lab$__bt$ecret1"; node login.mjs; "exit=$LASTEXITCODE"
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الكلام)
+double: [Lab]
+single: [Lab$ecret1]
+login failed (got 3 chars)
+exit=1
+login ok
+exit=0
+login ok
+exit=0
+~~~
+
+جوه [["..."]] PowerShell شاف [[$ecret1]] متغير مش موجود، فحط فاضي من غير أي تحذير، ووصل [[Lab]] بس. نفس فخ bash بالظبط (درس [[VAR=value]] في تاب bash).
+
+- [['...']]: حرفي، مفيش تبديل. ده الشكل الصح لأي باسورد أو توكن مكتوب.
+- الـ backtick قبل [[$]] جوه [["..."]] بيخليه حرف عادي.
+- [[Set-StrictMode -Version Latest]] في أول السكربت بيحوّل الصمت لخطأ: [[The variable '$ecret1' cannot be retrieved because it has not been set.]] (اتجرّب في 7.7 و 5.1).
+- وأحسن من الكل: متكتبوش خالص. [[Read-Host -AsSecureString]] أو [[Get-Credential]] (فوق) أو متغير بيئة من الـ CI.
+
+وخلي بالك من باسورد كله متغير ([[$env:APASS = "$ecret1"]]): القيمة بقت نص فاضي. في 5.1 ده بيشيل المتغير خالص، وفي 7.7 بيفضل موجود وفاضي (اتجرّب بـ [[Test-Path Env:APASS]]: [[False]] في 5.1 و [[True]] في 7.7). والاتنين السكربت بيقول عليهم [[APASS is not set]] لأن [[!pass]] في JavaScript صح للنص الفاضي. فرّق بين «مش موجود أو فاضي» و «غلط» في سكربتك عشان تعرف المشكلة فين.
 
 ---
 

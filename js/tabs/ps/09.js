@@ -32,6 +32,41 @@ Get-ChildItem env:`,
             { lvl: 'تحدي', t: R`**مسألة:** لاقي الفولدرات الميتة في PATH (مكتوبة بس مش موجودة على الديسك): [[$env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path $_) }]]، ولكل واحد اعرف جاي منين: [[[Environment]::GetEnvironmentVariable('Path', 'User') -split ';']] و [[... 'Machine']].`, done: R`عندك لستة بالفولدرات الميتة (أو مفيش)، وجنب كل واحد User أو Machine: اللي في User تقدر تشيله بنفسك، واللي في Machine محتاج أدمن. وكله قراية من غير ما تغيّر حاجة.` },
             { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$env:PATH += 'C:\tools']] وبعدين [[($env:PATH -split ';')[-1] ]]. الفولدر الجديد مش بيشتغل؛ ليه؟ وصلّحه (التغيير للنافذة دي بس).`, done: R`آخر عنصر طلع آخر فولدر قديم ولازق فيه [[C:\tools]] من غير فاصل، فالاتنين بقوا مسار واحد غلط. والتصليح [[$env:PATH += ';C:\tools']]، وبعدها آخر عنصر [[C:\tools]] لوحده. وقفل النافذة بيرجّع كل حاجة.` },
             { lvl: 'تطبيق', t: R`**قارن وقيس:** اطبع [[$HOME]] و [[$env:USERPROFILE]] و [[$env:HOME]]، وقارنهم بـ [[$HOME -eq $env:USERPROFILE]].`, done: R`الأولانيين نفس المسار ([[True]] في 7 و 5.1)، و [[$env:HOME]] غالبًا فاضي على ويندوز (إلا لو أداة زي git عملته). فالسكربت اللي هيتشغّل على ويندوز ولينكس يستخدم [[$HOME]] مش [[$env:HOME]].` },
+            { lvl: 'تحدي', t: R`**ابني أداة صغيرة:** دالة [[Invoke-WithEnv]] بتاخد hashtable متغيرات وبلوك كود: تغيّر المتغيرات، وتشغّل البلوك، وترجّع كل متغير لقيمته القديمة **حتى لو البلوك وقع**. والمتغير اللي مكانش موجود أصلًا يتشال بعدها (مش يفضل فاضي). جرّبها بـ [[LAB_MODE]] (مش موجود) و [[TEMP]] (موجود)، ومرة والبلوك بيرمي خطأ.`, done: R`البرنامج اللي جوه البلوك شايف القيم الجديدة، وبعدها [[$env:LAB_MODE]] فاضي و [[TEMP]] رجع زي ما كان، وحتى بعد [[throw]] نفس الكلام، في 7 و 5.1.`, sol: R`~~~powershell withenv.ps1
+function Invoke-WithEnv {
+    param([hashtable]$Vars, [scriptblock]$Script)
+    $saved = @{}
+    foreach ($k in $Vars.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+    try {
+        foreach ($k in $Vars.Keys) { Set-Item "env:$k" $Vars[$k] }
+        & $Script
+    } finally {
+        foreach ($k in $saved.Keys) {
+            if ($null -eq $saved[$k]) { Remove-Item "env:$k" -ErrorAction SilentlyContinue }
+            else { Set-Item "env:$k" $saved[$k] }
+        }
+    }
+}
+Invoke-WithEnv @{ LAB_MODE = 'sandbox'; TEMP = 'C:\lab\tmp' } { pwsh -NoProfile -File show-lab.ps1 }
+"after: LAB_MODE=[$env:LAB_MODE] TEMP ends with Temp: $($env:TEMP -like '*Temp')"
+try { Invoke-WithEnv @{ LAB_MODE = 'x' } { throw 'lab failed' } } catch { "caught: $_" }
+"after error: LAB_MODE=[$env:LAB_MODE]"
+~~~
+
+و [[show-lab.ps1]] سطر واحد: [["child sees: $env:LAB_MODE $env:TEMP"]].
+
+~~~text الناتج (7.7 و 5.1)
+child sees: sandbox C:\lab\tmp
+after: LAB_MODE=[] TEMP ends with Temp: True
+caught: lab failed
+after error: LAB_MODE=[]
+~~~
+
+**ليه كده:** القيم القديمة بتتحفظ **قبل** أي تغيير، و [[GetEnvironmentVariable]] بيرجّع [[$null]] للمتغير اللي مش موجود، فنفرّق بين «كان فاضي» و «مكانش موجود». و [[Set-Item "env:$k"]] عشان اسم المتغير جاي في متغير ([[$env:$k]] مينفعش). و [[finally]] بيرجّع حتى بعد [[throw]]، والخطأ نفسه بيطلع للي نادى (الـ [[catch]] برا مسكه).
+
+الطفل اتنادى بـ [[-File]] مش [[-Command '"..."']]: في 5.1 علامات التنصيص جوه argument لبرنامج خارجي بتضيع، فاتجرّب الشكل التاني وطلع [[The term 'child' is not recognized]].
+
+الغلطة الشائعة: ترجّع كل المتغيرات لنص فاضي [['']] بدل ما تشيل اللي مكانش موجود، فبرنامج بيفرّق بين «فاضي» و «مش موجود» يتصرف غلط.` },
           ],
           deep: {
             why: R`البرامج بتاخد إعدادات كتير من متغيرات البيئة: [[PATH]] اللي بيقرر أنهي node بيشتغل، و [[NODE_ENV]]، و [[JAVA_HOME]]. ولما برنامج «مش موجود» وهو متسطب، غالبًا المشكلة في الـ PATH.`,
@@ -43,7 +78,9 @@ Get-ChildItem env:`,
 
 وكمان: ملفات .env مش بتتقري لوحدها: التطبيق بيقراها (مكتبة dotenv أو [[node --env-file=.env]])، والشيل نفسه مش بيشوفها.`,
             when: "قراية NODE_ENV. ضبط متغيرات للجلسة. تمرير config لـ npm scripts.",
-            mistakes: "الخلط بين Machine وUser وProcess scope في SetEnvironmentVariable. User بيتحفظ بين الجلسات للمستخدم ده بس."
+            mistakes: R`الخلط بين Machine وUser وProcess scope في SetEnvironmentVariable. User بيتحفظ بين الجلسات للمستخدم ده بس.
+
+وتغيّر متغير لتجربة ([[$env:LOCALAPPDATA = ...]]) وتكمّل في نفس النافذة: أي برنامج بعدها بياخد القيمة المتغيّرة. غيّره جوه [[try/finally]] أو بـ [[Start-Process -Environment]] (7.4+) أو في عملية منفصلة. وقبل ما تحكم «البرنامج عمل كذا على جهازك»، اتأكد من نافذة جديدة هو عمل إيه وفين.`
           },
           teach: R`## الأول: متغير البيئة غير المتغير العادي
 
@@ -141,6 +178,71 @@ APPDATA                        C:\Users\ali\AppData\Roaming
 ~~~
 
 و [[API_URL]] اللي عملناه في سطر ٢ ظاهر وسطهم.
+
+---
+
+## ٥. حالة: متغير بيئة غيّرته لتجربة ووقع في أمر تاني
+
+### العَرَض
+
+سكربت تجربة كان عايز يعزل برنامج عن إعداداته الحقيقية، فغيّر [[$env:LOCALAPPDATA]] لفولدر مؤقت وشغّل البرنامج. بعدها، **في نفس النافذة**، اتشغّل [[python]]. مدير بايثون على ويندوز (الـ Python install manager) بيدوّر على النسخ المتسطّبة جوه [[%LOCALAPPDATA%\Python]]، فملقاش حاجة في الفولدر المؤقت، ونزّل نسخة كاملة جوه الفولدر المؤقت (أكتر من ١٠٠ ميجا)، والجهاز أصلًا عليه بايثون. (ده من الحالة الأصلية. هنا مش هنشغّل بايثون والمتغير متغيّر، عشان التنزيل مبيحصلش تاني.)
+
+### ليه؟ المعمل
+
+~~~powershell envleak.ps1
+$real = $env:LOCALAPPDATA
+$sandbox = Join-Path $PWD 'sandbox-appdata'
+New-Item -ItemType Directory $sandbox -Force | Out-Null
+$env:LOCALAPPDATA = $sandbox
+"step 1 (lab app): " + (pwsh -NoProfile -Command '$env:LOCALAPPDATA')
+"step 2 (later, other tool): " + (pwsh -NoProfile -Command '$env:LOCALAPPDATA')
+"known folder API: " + (pwsh -NoProfile -Command '[Environment]::GetFolderPath(''LocalApplicationData'')')
+$env:LOCALAPPDATA = $real
+"after restore: " + (pwsh -NoProfile -Command '$env:LOCALAPPDATA')
+~~~
+
+~~~text الناتج (PowerShell 7.7، المسارات اتقصّرت)
+step 1 (lab app): C:\lab\sandbox-appdata
+step 2 (later, other tool): C:\lab\sandbox-appdata
+known folder API: C:\Users\lab\AppData\Local
+after restore: C:\Users\lab\AppData\Local
+~~~
+
+- كل برنامج بيتولد من النافذة **بياخد نسخة من بيئتها وقت ما اتولد**. فالخطوة ٢ (أداة تانية خالص) شافت الفولدر المؤقت زي الخطوة ١.
+- التغيير عايش لحد ما ترجّعه أو تقفل النافذة. مفيش حاجة اسمها «للسطر ده بس» في [[$env:X = ...]].
+- مش كل البرامج بتقرا المتغير: [[GetFolderPath]] بيسأل ويندوز عن المكان الحقيقي ومبيبصش على [[%LOCALAPPDATA%]]. فبرنامج يتعزل وبرنامج لأ، حسب هو بيقرا منين. ودي حاجة لازم تتأكد منها مش تفترضها.
+
+### الفحص قبل الحكم
+
+قبل ما تقول «نزّل نسخة على جهازك» أو «مسح إعداداتك»: اعرف **فين** بالظبط. افتح نافذة جديدة (بيئتها نضيفة) واسأل البرنامج نفسه ([[py list]] بيطبع النسخ المتسطّبة ومكانها)، و [[Get-ChildItem]] على الفولدر العادي والمؤقت، و [[Measure-Object Length -Sum]] على المؤقت يقولك اتكتب فيه كام.
+
+### الحل: غيّر البيئة للعملية بس
+
+~~~powershell
+# ١) ارجع للقيمة القديمة حتى لو حصل خطأ في النص
+$old = $env:LOCALAPPDATA
+try {
+    $env:LOCALAPPDATA = $sandbox
+    pwsh -NoProfile -Command '$env:LOCALAPPDATA'
+} finally { $env:LOCALAPPDATA = $old }
+
+# ٢) PowerShell 7.4 وأحدث: البيئة للعملية الجديدة بس
+Start-Process pwsh -ArgumentList '-NoProfile','-File','show-env.ps1' -Environment @{ LOCALAPPDATA = $sandbox } -Wait -NoNewWindow -RedirectStandardOutput child.txt
+~~~
+
+~~~text الناتج
+C:\lab\sandbox-appdata              ← جوه try
+child: C:\lab\sandbox-appdata       ← child.txt من show-env.ps1
+parent still: C:\Users\lab\AppData\Local
+~~~
+
+- [[try { } finally { }]]: الـ [[finally]] بيتنفّذ دايمًا، حتى لو البرنامج وقع أو انت دست Ctrl+C، فالقيمة بترجع.
+- [[Start-Process -Environment]]: hashtable بالمتغيرات اللي تتغيّر **للعملية دي بس**، والنافذة نفسها متتلمسش. موجود في 7.4 وأحدث بس؛ في 5.1 [[Get-Command Start-Process -Syntax]] مفيهوش [[-Environment]]، فاستخدم [[try/finally]] أو شغّل التجربة في [[pwsh -NoProfile -File lab.ps1]] منفصل وسيبه يخلص.
+- في Git Bash: [[LOCALAPPDATA='C:\lab\sandbox' pwsh -NoProfile -Command '...']] (المتغير قبل الأمر على نفس السطر) = للأمر ده بس. والأمر اللي بعده بيشوف القيمة الأصلية (اتجرّب).
+
+### وحاجة تانية من نفس التجربة: قيس بنفس الوحدة
+
+البرنامج كان مكتوب فيه خط [[26]] نقطة، والقياس من صورة الشاشة طلع [[33]] بكسل، فاتقال «فيه عيب». الشاشة كانت على تكبير ١٢٥٪: [[26 × 1.25 = 32.5]] يعني حوالي ٣٣. القياس صح والبرنامج صح. قبل ما تقارن رقمين، اتأكد إنهم بنفس الوحدة (نقطة ولا بكسل، وقبل التكبير ولا بعده).
 
 ---
 
