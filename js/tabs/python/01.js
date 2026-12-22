@@ -1220,7 +1220,222 @@ New-Item app\__init__.py
 "from app import config$__btnprint('seed ok:', config.NAME)" | Set-Content app\seed.py
 python app\seed.py     # ModuleNotFoundError: No module named 'app'
 python -m app.seed     # seed ok: demo`
-        }
+        },
+        {
+          cmd: "Python was not found وهو متسطب",
+          title: "على ويندوز: Python متسطب و py شغال، بس python بيقول «Python was not found»: اختصار WindowsApps سابق الحقيقي في الـ PATH. تعرفه بـ which -a و Get-Command -All و where، وتحله من غير ما تكسر حاجة",
+          learn: R`تفهم إن «Python was not found» ممكن تطلع وPython متسطب، لأن ويندوز حاطط [[python.exe]] وهمي (App execution alias) في [[WindowsApps]]، والفولدر ده جاي في الـ PATH قبل Python الحقيقي. تشوف كل النسخ بالترتيب في Git Bash و PowerShell و CMD، وتعرف ليه نفس الخطأ كوده [[9009]] في CMD و PowerShell و [[49]] في Git Bash، وتحلها بـ [[py]] أو بالمسار الكامل أو بترتيب الـ PATH للجلسة، أو تقفل الاختصار.`,
+          out: R`[[which -a python]] بيطبع سطرين: [[…/Microsoft/WindowsApps/python]] الأول، وبعده [[…/Python/bin/python]]. و [[python --version]]: [[Python was not found; run without arguments to install from the Microsoft Store…]] و [[exit=49]]، و [[py --version]]: [[Python 3.14.3]].`,
+          desc: R`سطّبت Python، و [[py]] شغال، بس سكربت (أو أداة) بتنادي [[python]] بيقع:
+1. **العَرَض:** [[Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.]]
+2. **التضييق:** [[which -a python]] (Git Bash) أو [[Get-Command python -All]] (PowerShell) أو [[where python]] (CMD): نسختين، والأولى في [[WindowsApps]].
+3. **السبب:** الأولى «اختصار» من ويندوز بيوديك للـ Store، مش Python. وأي shell بياخد أول واحد يلاقيه في الـ PATH.
+4. **الحل:** [[py]] بدل [[python]]، أو المسار الكامل من [[py -c "import sys; print(sys.executable)"]]، أو تقدّم فولدر Python في الـ PATH للجلسة، أو تقفل الاختصار من الإعدادات.
+5. **التأكيد:** [[python --version]] = [[Python 3.14.3]]، و [[(Get-Command python).Source]] = المسار الحقيقي.`,
+          example: R`which -a python
+python --version; echo "exit=$?"
+py --version
+py -c "import sys; print(sys.executable)"
+Get-Command python -All | Format-Table CommandType, Source
+where python`,
+          lines: [
+            R`Git Bash: كل [[python]] في الـ PATH بالترتيب ([[-a]] = all). الأول هو اللي بيشتغل.`,
+            R`بيشغّل الأول (الاختصار): الرسالة، والكود [[49]] في Git Bash.`,
+            R`[[py]] (Python launcher) مبيدوّرش في الـ PATH على [[python]]؛ بيقرا النسخ المتسطّبة من مكانها، فبيشتغل.`,
+            R`بيطبع مسار [[python.exe]] الحقيقي اللي [[py]] شغّله. ده المسار اللي هتحطه في السكربت أو الـ PATH.`,
+            R`PowerShell: نفس سؤال [[which -a]]. [[CommandType Application]] = برنامج على الديسك.`,
+            R`CMD: [[where]] بيدوّر في الفولدر الحالي وبعدين في الـ PATH، ويطبع كل اللي لقاه.`,
+          ],
+          try: R`افتح Git Bash واكتب [[which -a python python3 py]]. كام نسخة من كل واحد؟ وأنهي واحدة في [[WindowsApps]]؟ لو عندك Python متسطب، جرّب [[python --version]] وبعدين [[py --version]].`,
+          teach: R`## ١. العَرَض في التلات shells
+
+~~~bash
+python --version; echo "exit=$?"
+py --version
+~~~
+
+~~~text Git Bash
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+exit=49
+Python 3.14.3
+~~~
+
+~~~text PowerShell 7 و 5.1: python --version; "exit=$LASTEXITCODE"
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+exit=9009
+~~~
+
+~~~text CMD (ملف .bat فيه python --version و echo errorlevel=%errorlevel%)
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+errorlevel=9009
+~~~
+
+**ليه [[49]] في Git Bash و [[9009]] في الباقي؟** البرنامج رجّع [[9009]] (الكود اللي ويندوز بيستخدمه لـ «الأمر مش موجود»). bash بياخد آخر ٨ bits بس من الكود (رقم من 0 لـ 255): [[9009 - 35×256 = 49]]. نفس الخطأ، رقم مختلف حسب الـ shell. لو سكربت bash بيستنى [[127]] («command not found» عند bash) مش هيمسكها، لأن bash **لقى** برنامج وشغّله.
+
+## ٢. التضييق: كل النسخ بالترتيب
+
+~~~bash
+which -a python
+type -a python
+~~~
+
+~~~text Git Bash
+/c/Users/student/AppData/Local/Microsoft/WindowsApps/python
+/c/Users/student/AppData/Local/Python/bin/python
+python is /c/Users/student/AppData/Local/Microsoft/WindowsApps/python
+python is /c/Users/student/AppData/Local/Python/bin/python
+~~~
+
+~~~powershell
+Get-Command python -All | Format-Table CommandType, Source -AutoSize
+~~~
+
+~~~text
+CommandType Source
+----------- ------
+Application C:\Users\student\AppData\Local\Microsoft\WindowsApps\python.exe
+Application C:\Users\student\AppData\Local\Python\bin\python.exe
+~~~
+
+~~~text CMD: where python
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\python.exe
+C:\Users\student\AppData\Local\Python\bin\python.exe
+~~~
+
+التلاتة بيقولوا نفس الحاجة: Python الحقيقي موجود، بس **تاني**. (في PowerShell [[where]] من غير [[.exe]] هي [[Where-Object]]، فاكتب [[where.exe]].)
+
+## ٣. السبب: الاختصار ده إيه؟
+
+~~~powershell
+$i = Get-Item "$env:LOCALAPPDATA\Microsoft\WindowsApps\python.exe"; "{0} bytes" -f $i.Length
+~~~
+
+~~~text
+0 bytes
+~~~
+
+ملف حجمه صفر: ده «App execution alias»، نوع خاص من الروابط بيعمله ويندوز للتطبيقات اللي من الـ Store. ويندوز ١٠ و ١١ بيحطوا [[python.exe]] و [[python3.exe]] هناك عشان اللي يكتب [[python]] من غير ما يكون مسطّبه يتوجّه للـ Store. وفولدر [[WindowsApps]] في الـ PATH بتاع المستخدم، وغالبًا قبل فولدر Python، فبيكسب. ([[ls -la]] في Git Bash بيوريه كـ link لبرنامج اسمه [[AppInstallerPythonRedirector.exe]].)
+
+## ٤. الحل: من الأبسط للأوسع
+
+**(أ) [[py]]:** على ويندوز ده الأمر الموصى بيه أصلًا. وفي سكربت: [[py script.py]] و [[py -m pip …]].
+
+**(ب) المسار الكامل:**
+
+~~~bash
+py -c "import sys; print(sys.executable)"
+~~~
+
+~~~text
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\python.exe
+~~~
+
+لاحظ إنه مش نفس [[Python\bin\python.exe]] اللي في الـ PATH: الأخير shim صغير من «Python install manager» بيشغّل النسخة الافتراضية. الاتنين شغالين.
+
+**(ج) قدّم Python في الـ PATH للجلسة دي بس:**
+
+~~~powershell
+$real = Split-Path (py -c "import sys; print(sys.executable)")
+$env:Path = "$real;$env:Path"
+python --version; "exit=$LASTEXITCODE"
+(Get-Command python).Source
+~~~
+
+~~~text
+Python 3.14.3
+exit=0
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\python.exe
+~~~
+
+[[$env:Path = …]] بيغيّر الـ PATH للـ PowerShell ده وأي برنامج بيشغّله، وبيرجع زي ما كان لما تقفله. مفيش حاجة اتغيرت في إعدادات الجهاز. (في Git Bash: [[export PATH="/c/…/pythoncore-3.14-64:$PATH"]].)
+
+**(د) دايمًا:** Settings ← Apps ← Advanced app settings ← App execution aliases، واقفل [[python.exe]] و [[python3.exe]] (الخطوات من رسالة الخطأ نفسها ومن وثائق ويندوز؛ ده تغيير في إعدادات الجهاز فمعملتهوش في المعمل). أو رتّب الـ PATH بتاع المستخدم بحيث فولدر Python قبل [[WindowsApps]]. بعدها افتح ترمنال **جديد**: الترمنال المفتوح معاه نسخة قديمة من الـ PATH.
+
+## ٥. البديل المرفوض
+
+| البديل | ليه لأ |
+|---|---|
+| تسطّب Python تاني من الـ Store عشان الرسالة تسكت | بقى عندك نسختين، وكل واحدة ليها pip ومكتبات لوحدها. أول [[pip install]] هيروح لواحدة والسكربت هيشتغل بالتانية. |
+| تمسح [[python.exe]] من [[WindowsApps]] | ملف بيديره ويندوز، وممكن يرجع مع أي تحديث. الإعداد بيعمل ده صح. |
+| تغيّر السكربت يدوّر على Python في مكان ثابت | المسار بيختلف من جهاز لجهاز. [[py]] أو [[sys.executable]] أحسن. |
+
+## ٦. على لينكس وماك
+
+مفيش اختصار زي ده. لو [[python]] مش موجود: [[bash: python: command not found]] والكود [[127]]، وعلى أوبونتو اسم الأمر [[python3]] (والحزمة [[python-is-python3]] بتعمل [[python]] لو محتاجه).`,
+          deep: {
+            why: R`الـ shell مبيعرفش يعني إيه «Python الحقيقي»: بياخد أول ملف اسمه [[python]] في فولدرات الـ PATH بالترتيب. ويندوز حط ملف بالاسم ده في فولدر بيتحط بدري في الـ PATH، عشان يساعد اللي مش مسطّب. فاللي سطّب بقى بيقع في نفس الفخ، والرسالة بتقول «not found» وهي في الحقيقة «found the wrong one».`,
+            how: R`أول ما أمر يشتغل غلط على ويندوز: [[which -a NAME]] في Git Bash أو [[Get-Command NAME -All]] في PowerShell أو [[where NAME]] في CMD، واقرا **أول** سطر. لو في [[WindowsApps]] وحجمه صفر يبقى alias. بعدها اختار: [[py]] في السكربت (أبسط)، أو [[$env:Path]] للجلسة لو أداة تانية بتنادي [[python]] ومش في إيدك، أو إعدادات App execution aliases لو عايزها تتحل على طول. والكود نفسه دليل: [[9009]] أو [[49]] = ويندوز ملقاش، و [[127]] = bash ملقاش.`,
+            when: R`أي جهاز ويندوز جديد، وبعد ما تسطّب Python من python.org، وأي أداة (npm package، أو Makefile، أو VS Code task، أو pre-commit hook) بتنادي [[python]] أو [[python3]] بالاسم، و CI على ويندوز.`,
+            mistakes: R`- تفتكر إن Python مش متسطب وتسطّبه تاني.
+- تختبر [[py]] وتفتكر [[python]] شغال.
+- تعدّل الـ PATH وتجرّب في نفس الترمنال القديم.
+- سكربت bash بيستنى [[127]] عشان يعرف إن الأمر مش موجود، والاختصار بيرجّع [[49]].`,
+          },
+          sol: R`اتجرّب على ويندوز 11 فيه Python 3.14.3 من «Python install manager» واختصار [[WindowsApps]] مفعّل: Git Bash و [[pwsh -NoProfile]] و [[powershell -NoProfile]] و CMD (ملف [[.bat]]). اسم المستخدم في المسارات اتغيّر لـ [[student]]. قفل الاختصار من الإعدادات من الرسالة نفسها ووثائق ويندوز (مش معمول في المعمل لأنه بيغيّر إعدادات الجهاز). سطر لينكس من الدرس اللي في تاب bash عن [[command not found]].`,
+          ref: [
+            { t: "Using Python on Windows (py launcher, Store aliases)", url: "https://docs.python.org/3/using/windows.html" },
+            { t: "Get-Command (-All)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command" },
+            { t: "where (Windows commands)", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where" },
+            { t: "about_Environment_Variables ($env:Path)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables" },
+          ],
+          pre: [{ to: "cmd/where", why: R`أمر where وترتيب الـ PATH اللي الدرس ده بيستخدمه` }],
+          practice: [
+            { lvl: 'سريع', t: R`على جهازك: شغّل [[which -a python python3 py]] في Git Bash، وقول لكل واحد: أنهي نسخة هي اللي بتشتغل؟ وهل هي alias؟`, done: R`عرفت لكل اسم أول سطر وهل هو في [[WindowsApps]].`, sol: R`~~~bash
+which -a python python3 py
+~~~
+
+~~~text Git Bash (جهاز المعمل)
+/c/Users/student/AppData/Local/Microsoft/WindowsApps/python
+/c/Users/student/AppData/Local/Python/bin/python
+/c/Users/student/AppData/Local/Microsoft/WindowsApps/python3
+/c/Users/student/AppData/Local/Python/bin/python3
+/c/Users/student/AppData/Local/Microsoft/WindowsApps/py
+~~~
+
+- [[python]]: الأول alias ([[WindowsApps]])، فهو اللي بيشتغل وبيقع.
+- [[python3]]: نفس الحكاية: alias الأول وبعده نسخة حقيقية في [[Python\bin]] («Python install manager» بيعمل [[python3.exe]] كمان). [[python3 --version]] طلّع الرسالة و [[49]].
+- [[py]]: في [[WindowsApps]] برضه، بس ده مش alias للـ Store: ده [[py.exe]] بتاع «Python install manager» نفسه (اللي اتسطب من الـ Store). عشان كده بيشتغل. الطريقة تعرف: [[py --version]] بيطبع رقم.
+- الدرس: مش كل حاجة في [[WindowsApps]] وهمية. اللي بيفرّق إنها بتشتغل ولا بتطبع رسالة الـ Store.` },
+            { lvl: 'تطبيق', t: R`اكتب سكربت bash صغير [[pyfind.sh]] بيلاقي Python شغال فعلًا: بيجرّب [[python3]] ثم [[python]] ثم [[py]]، وبيعتبر الأمر شغال بس لو [[--version]] رجّع [[0]] وطبع [[Python 3]]، وبيطبع اسم الأمر اللي اختاره.`, done: R`على جهاز فيه الاختصار طبع [[using: py (Python 3.14.3)]]، وعدّى [[python3]] و [[python]] رغم إنهم موجودين في الـ PATH.`, sol: R`~~~bash pyfind.sh
+for c in python3 python py; do
+  v=$("$c" --version 2>&1) || continue
+  case "$v" in "Python 3"*) echo "using: $c ($v)"; exit 0;; esac
+done
+echo "no working Python 3 found"; exit 1
+~~~
+
+~~~text bash pyfind.sh
+using: py (Python 3.14.3)
+~~~
+
+- [[command -v python]] كان هيقول «موجود» للاختصار. السؤال الصح: «اشتغل وطبع نسخة؟».
+- [[|| continue]]: الكود مش صفر (الاختصار بيرجّع [[49]]) = جرّب اللي بعده.
+- [[case … "Python 3"*]]: حتى لو رجّع صفر، لازم يكون Python 3 (على أجهزة قديمة [[python]] ممكن يبقى Python 2).
+- [[2>&1]]: نسخ قديمة من Python كانت بتطبع [[--version]] على stderr.` },
+            { lvl: 'تطبيق', t: R`في PowerShell: خلّي [[python]] يشتغل في الجلسة دي بس من غير ما تغيّر إعدادات الجهاز، وأثبت إن ترمنال جديد لسه فيه المشكلة.`, done: R`في الجلسة: [[Python 3.14.3]] و [[exit=0]]. في ترمنال جديد من بره (مش من الجلسة دي): الرسالة و [[9009]].`, sol: R`~~~powershell
+$real = Split-Path (py -c "import sys; print(sys.executable)")
+$env:Path = "$real;$env:Path"
+python --version; "exit=$LASTEXITCODE"
+pwsh -NoProfile -Command 'python --version; "exit=$LASTEXITCODE"'
+~~~
+
+~~~text
+Python 3.14.3
+exit=0
+Python 3.14.3
+exit=0
+~~~
+
+- مفاجأة: الـ [[pwsh]] الجديد اشتغل! لأنه اتفتح **من** الجلسة دي فورث الـ PATH المعدّل منها (البرامج اللي بتشغّلها بتاخد نسخة من البيئة بتاعتك).
+- عشان تتأكد إن الجهاز نفسه متغيّرش، شغّل نفس السطر من Git Bash اللي كان مفتوح قبلها (أو ترمنال من قايمة ابدأ):
+
+~~~text Git Bash: pwsh -NoProfile -Command 'python --version; "exit=$LASTEXITCODE"'
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+exit=9009
+~~~
+- ده بالظبط ليه الحل (ج) آمن: بيأثر على الجلسة واللي بتشغّله منها بس.` },
+          ],
+        },
       ]
     }
   ]
