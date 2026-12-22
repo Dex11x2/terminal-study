@@ -5395,7 +5395,7 @@ git remote rename origin olddev && git remote add origin ../up.git
 echo b >> a.txt && git commit -qam b
 echo "upstream: $(git rev-parse --abbrev-ref main@{upstream})"
 echo "to: $(git push --dry-run 2>&1 | sed -n 's/^To //p')"
-printf 'k=1\n' > new.txt; echo "before: $(git diff --stat | wc -l)"; git add -N new.txt; echo "after: $(git diff --stat | wc -l)"`, expect: [R`upstream: olddev/main`, R`old.git`, R`before: 0`, R`after: 2`] },
+printf 'k=1\n' > new.txt; echo "before: $(git diff --stat | wc -l | tr -d " ")"; git add -N new.txt; echo "after: $(git diff --stat | wc -l | tr -d " ")"`, expect: [R`upstream: olddev/main`, R`old.git`, R`before: 0`, R`after: 2`] },
           ],
         },
       ],
