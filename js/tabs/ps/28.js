@@ -2345,6 +2345,407 @@ $hit = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 "hit is null: $($null -eq $hit)"`, expect: [R`after start, proc is null: True`, R`hit is null: True`] },
           ],
         },
+        {
+          cmd: "[regex]::Replace و MatchEvaluator",
+          title: "ملف JSON ٢٨ كيلو منهم ٩٧٪ صور: طلّع الصور لملفات باسم الـ hash",
+          learn: R`تعدّ الصور المدفونة في JSON كـ base64، وتطلّعها لملفات اسمها الـ SHA1 بتاع البايتات بـ [[[regex]::Replace]] و MatchEvaluator من غير ما تفك الـ JSON، وتعدّ جوه الـ evaluator صح (hashtable مش [[$count++]])، وتكتب الملف بأمان، وتثبت إن مفيش قيمة اتغيّرت.`,
+          out: R`[[replaced (count) = 0]] في النسخة الغلط، وبعد التصليح [[replaced=7 extracted=3 reused=4]] و [[28,599 -> 837 bytes]]، والتشغيل التاني [[replaced=0 extracted=0]]، والتحقق [[images=7 same=22 bad=0]].`,
+          desc: R`تطبيق تمارين بيحفظ كل حاجة في ملف [[data.json]]، وكل برنامج تمارين شايل نسخة من صورة التمرين جوه الملف كـ [[data:image/png;base64,...]]. الملف كبر، وأغلبه صور، ونفس الصورة متكررة كذا مرة. الحل وقت الحفظ: كل صورة تتكتب ملف في [[img/uploads]] اسمه **hash البايتات**، والـ JSON ياخد المسار بداله. نفس الصورة = نفس الاسم، فالتكرار بيختفي لوحده، والحفظ التاني مبيعملش حاجة.
+
+والفخ اللي ظهر في النص: العدّاد [[$count++]] جوه الـ scriptblock اللي بيتنادى لكل صورة فضل صفر، لأن الـ scriptblock بيشتغل في scope ابن وبيغيّر نسخة محلية. الحل: hashtable ([[$stats.replaced++]]).`,
+          pre: ["ps/ConvertFrom-Json", "ps/Get-FileHash", "ps/النصوص (strings)"],
+          example: R`# Windows (PowerShell):
+$json = [IO.File]::ReadAllText("$PWD\data.json")
+$pattern = '"data:image/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)"'
+([regex]::Matches($json, $pattern)).Count
+$bytes = [Convert]::FromBase64String(([regex]::Match($json, $pattern)).Groups[2].Value)
+-join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+$stats = @{ n = 0 }
+$out = [regex]::Replace($json, $pattern, { param($m) $stats.n++; '"IMG' + $stats.n + '"' })
+"replaced=$($stats.n) {0:N0} -> {1:N0} bytes" -f $json.Length, $out.Length`,
+          lines: [
+            R`اقرا الملف كله نص واحد. [[ReadAllText]] بمسار كامل ([[$PWD\...]]) لأن الـ methods بتاعة .NET مش بتعرف الفولدر الحالي بتاع PowerShell.`,
+            R`الـ regex: علامة تنصيص، و [[data:image/]]، والنوع في مجموعة رقم ١، و [[;base64,]]، والبيانات (حروف base64 بس) في مجموعة رقم ٢، وعلامة تنصيص. علامات التنصيص جزء من النمط عشان الاستبدال ياخد القيمة كلها.`,
+            R`كام صورة في الملف: [[7]].`,
+            R`أول صورة: [[Match]] بيرجّع أول تطابق، و [[Groups[2] ]] البيانات، و [[FromBase64String]] بيرجّعها bytes حقيقية.`,
+            R`SHA1 للبايتات، وكل byte بيتكتب hex بخانتين ([[x2]])، و [[-join]] بيلزقهم: ٤٠ حرف. ده هيبقى اسم الملف.`,
+            R`العدّاد في hashtable: الـ scriptblock هيعدّل جوه نفس الـ object.`,
+            R`[[Replace]] بيدوّر على كل تطابق، ولكل واحد بينادي الـ scriptblock ويديله الـ [[Match]] في [[$m]]، واللي البلوك بيرجّعه بيتحط مكان التطابق. هنا للتجربة [["IMG1"]] و [["IMG2"]]... (في السكربت الكامل: المسار).`,
+            R`العدد والحجم قبل وبعد بفاصل الآلاف ([[N0]]): [[replaced=7 28,599 -> 473 bytes]].`,
+          ],
+          try: R`اعمل [[data.json]] بـ [[make-data.ps1]] من الشرح، وشغّل المثال. وبعدين [[extract-broken.ps1]] وشوف العدّاد، وبعدين [[extract-images.ps1]] مرتين ورا بعض، و [[verify.js]] بـ node. وجرّبه كمان من [[powershell]] (5.1) على نسخة جديدة من الملف.`,
+          teach: R`## العَرَض
+
+تطبيق تمارين (برامج، وكل برنامج فيه تمارين، وكل تمرين ليه صورة) بيحفظ كل حاجة في [[data.json]]. الصور اتحطت جوه الملف نفسه كـ data URL:
+
+~~~text شكل قيمة صورة في الملف
+"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA... (آلاف الحروف)"
+~~~
+
+ومع الوقت: الملف بقى تقيل، وكل حفظ بيكتبه كله، وكل برنامج فيه نفس التمرين شايل **نسخة** من نفس الصورة. في الحالة الأصلية الملف كان ٤ ميجا، تقريبًا ٣ منهم صور، و ٧٩ صورة منهم ٣٠ بس مختلفين. هنا هنعمل نفس الشكل بملف صغير مخترع.
+
+---
+
+## ١. المعمل: ملف فيه ٣ صور متكررة ٧ مرات
+
+~~~powershell make-data.ps1
+$imgs = 1..3 | ForEach-Object {
+    $b = New-Object byte[] 3000; (New-Object Random $_).NextBytes($b)
+    $b[0]=0x89; $b[1]=0x50; $b[2]=0x4E; $b[3]=0x47
+    'data:image/png;base64,' + [Convert]::ToBase64String($b)
+}
+$data = [ordered]@{
+    title = 'Lab workout plan'
+    programs = @(
+        [ordered]@{ name = 'Push'; days = 3; exercises = @(
+            [ordered]@{ name = 'Bench'; sets = 4; image = $imgs[0] },
+            [ordered]@{ name = 'Dips'; sets = 3; image = $imgs[1] }) },
+        [ordered]@{ name = 'Pull'; days = 2; exercises = @(
+            [ordered]@{ name = 'Row'; sets = 4; image = $imgs[2] },
+            [ordered]@{ name = 'Bench'; sets = 2; image = $imgs[0] }) },
+        [ordered]@{ name = 'Full'; days = 1; exercises = @(
+            [ordered]@{ name = 'Bench'; sets = 3; image = $imgs[0] },
+            [ordered]@{ name = 'Dips'; sets = 3; image = $imgs[1] },
+            [ordered]@{ name = 'Row'; sets = 3; image = $imgs[2]; note = 'keep "back" straight' }) }
+    )
+}
+$data | ConvertTo-Json -Depth 10 -Compress | Set-Content data.json -Encoding utf8
+"{0:N0} bytes" -f (Get-Item data.json).Length
+~~~
+
+~~~text الناتج
+28,599 bytes
+~~~
+
+كل «صورة» ٣٠٠٠ byte عشوائي (بـ [[Random]] برقم ثابت، فكل مرة نفس البايتات) وأولها توقيع PNG. ٧ مرات × حوالي ٤٠٠٠ حرف base64 = تقريبًا كل الملف. و [[note]] فيها [[\"]] عشان نتأكد إن الحل مبيبوّظش النص العادي.
+
+---
+
+## ٢. ليه regex مش [[ConvertFrom-Json]]؟
+
+الطريقة «الطبيعية»: [[ConvertFrom-Json]]، وتلف على الشجرة، وتغيّر القيم، و [[ConvertTo-Json]]. بس:
+
+- لازم تعرف **كل** مكان ممكن تبقى فيه صورة (تمرين، وصورة بروفايل، وغلاف برنامج...). الـ regex بيلاقي أي قيمة شكلها صورة في أي مكان.
+- [[ConvertTo-Json]] بيعيد كتابة الملف كله: ترتيب، ومسافات، و [[-Depth]] لو نسيته بيقص الشجرة (درس [[ConvertTo-Json -Depth]]). الـ regex بيغيّر القيم دي بس وكل حرف تاني زي ما هو.
+- الحفظ بيحصل على السيرفر مع كل تعديل، فالأخف أحسن.
+
+والنمط آمن هنا لأن base64 مفيهوش [["]] ولا [[\]]، فمستحيل يمسك حتة من قيمة تانية.
+
+---
+
+## ٣. أول محاولة: العدّاد فضل صفر
+
+~~~powershell extract-broken.ps1
+param([string]$Path = 'data.json', [string]$Dir = 'img\uploads')
+$json = [IO.File]::ReadAllText((Resolve-Path $Path))
+New-Item -ItemType Directory $Dir -Force | Out-Null
+$count = 0
+$pattern = '"data:image/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)"'
+$out = [regex]::Replace($json, $pattern, {
+    param($m)
+    $count++
+    $bytes = [Convert]::FromBase64String($m.Groups[2].Value)
+    $hash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+    $ext = $m.Groups[1].Value -replace 'jpeg', 'jpg'
+    $rel = "img/uploads/$hash.$ext"
+    $file = Join-Path $Dir "$hash.$ext"
+    if (-not (Test-Path $file)) { [IO.File]::WriteAllBytes((Join-Path (Resolve-Path $Dir) "$hash.$ext"), $bytes) }
+    '"' + $rel + '"'
+})
+"replaced (count) = $count"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+replaced (count) = 0
+~~~
+
+والملفات اتكتبت فعلًا (٣ ملفات في [[img\uploads]]). يعني البلوك اشتغل ٧ مرات، والعدّاد صفر.
+
+**ليه؟** الـ scriptblock لما بيتنادى (هنا كـ MatchEvaluator، أو بـ [[&]]) بيشتغل في **scope ابن**. [[$count++]] جواه بيقرا [[$count]] من الأب (0)، ويكتب النتيجة في متغير **جديد** في الـ scope الابن. والابن بيموت بعد كل نداء. فالأب فضل 0. تجربة أصغر:
+
+~~~powershell scope-demo.ps1
+$count = 0; $stats = @{ n = 0 }
+$sb = { $count++; $stats.n++ }
+1..3 | ForEach-Object { & $sb }
+"count=$count stats.n=$($stats.n)"
+~~~
+
+~~~text الناتج (7.7)
+count=0 stats.n=3
+~~~
+
+[[$stats]] hashtable: الابن بيقرا **نفس الـ object** من الأب ويغيّر جواه، مش بيعمل متغير جديد. فالعدّ بيوصل. ونفس الفكرة اللي في درس [[Register-ObjectEvent -Action]]: البلوك مش شايف متغيراتك زي ما انت فاكر.
+
+---
+
+## ٤. السكربت بعد التصليح
+
+~~~powershell extract-images.ps1
+param([string]$Path = 'data.json', [string]$Root = $PWD)
+$full = (Resolve-Path $Path).Path
+$dir = Join-Path $Root 'img\uploads'
+New-Item -ItemType Directory $dir -Force | Out-Null
+$json = [IO.File]::ReadAllText($full)
+$stats = @{ replaced = 0; extracted = 0; reused = 0 }
+$sha = [Security.Cryptography.SHA1]::Create()
+$pattern = '"data:image/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/=]+)"'
+$out = [regex]::Replace($json, $pattern, {
+    param($m)
+    $bytes = [Convert]::FromBase64String($m.Groups[2].Value)
+    $hash = -join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+    $ext = $m.Groups[1].Value -replace '^jpeg$', 'jpg'
+    $file = Join-Path $dir "$hash.$ext"
+    if (Test-Path $file) { $stats.reused++ } else { [IO.File]::WriteAllBytes($file, $bytes); $stats.extracted++ }
+    $stats.replaced++
+    '"img/uploads/' + $hash + '.' + $ext + '"'
+})
+if ($stats.replaced -gt 0) {
+    $tmp = "$full.tmp"
+    [IO.File]::WriteAllText($tmp, $out, (New-Object Text.UTF8Encoding $false))
+    Move-Item $tmp $full -Force
+}
+"replaced=$($stats.replaced) extracted=$($stats.extracted) reused=$($stats.reused)"
+"{0:N0} -> {1:N0} bytes" -f $json.Length, $out.Length
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[$stats = @{ ... }]] | العدّادات جوه object واحد، فالـ evaluator بيعدّ صح |
+| اسم الملف = SHA1 للبايتات | نفس الصورة دايمًا نفس الاسم، فالتكرار بيتشال من غير جدول ولا مقارنة. واسم مش ممكن يتخانق مع صورة تانية |
+| [[if (Test-Path $file)]] | الصورة موجودة من قبل: متكتبهاش تاني، بس العدّ يفرّق بين [[extracted]] و [[reused]] |
+| [[$dir]] مسار كامل | [[WriteAllBytes]] بتاع .NET مش بيعرف الفولدر الحالي بتاع PowerShell |
+| [['^jpeg$']] | الامتداد [[jpg]]. والـ [[^]] و [[$]] عشان ميغيّرش أي حاجة غير الكلمة كلها |
+| [[if ($stats.replaced -gt 0)]] | مفيش صور = متلمسش الملف خالص |
+| ملف [[.tmp]] ثم [[Move-Item -Force]] | لو السكربت وقع وهو بيكتب، الملف الأصلي سليم. والـ move على نفس الدرايف عملية واحدة |
+| [[UTF8Encoding $false]] | UTF-8 من غير BOM، زي ما أغلب البرامج متوقعة الـ JSON |
+
+~~~text الناتج (7.7، أول مرة ثم تاني مرة)
+replaced=7 extracted=3 reused=4
+28,599 -> 837 bytes
+replaced=0 extracted=0 reused=0
+837 -> 837 bytes
+~~~
+
+- ٧ صور اتبدّلوا، ٣ ملفات اتكتبوا (المختلفين)، و ٤ مرات الصورة كانت موجودة.
+- الملف من ٢٨٬٥٩٩ لـ ٨٣٧ byte.
+- **idempotent**: التشغيل التاني ملقاش ولا [[data:image]]، فمعملش حاجة. وده مهم لأنه بيتشغّل مع **كل** حفظ.
+- في 5.1 على نسخة جديدة من نفس الملف: نفس الأرقام بالظبط.
+
+والقيمة في الملف بقت كده:
+
+~~~text
+{"title":"Lab workout plan","programs":[{"name":"Push","days":3,"exercises":[{"name":"Bench","sets":4,"image":"img/uploads/2e83afcbb58bdcd1ee17933bd9f8554c91d8ad5b.png"},...
+~~~
+
+---
+
+## ٥. اثبت إن مفيش حاجة اتبوّظت
+
+«الحجم صغر» مش دليل. الدليل: نمشي على الشجرتين (قبل وبعد) مع بعض، وكل صورة لازم تبقى اتبدّلت بمسار، وبايتات الملف = بايتات الـ base64، وكل قيمة تانية زي ما هي:
+
+~~~js verify.js
+const fs = require('fs'), path = require('path');
+const [orig, now, root] = process.argv.slice(2);
+const a = JSON.parse(fs.readFileSync(orig, 'utf8').replace(/^\uFEFF/, ''));
+const b = JSON.parse(fs.readFileSync(now, 'utf8').replace(/^\uFEFF/, ''));
+let same = 0, images = 0, bad = 0;
+(function walk(x, y, at) {
+  if (typeof x === 'string' && x.startsWith('data:image/')) {
+    images++;
+    const bytes = Buffer.from(x.split(',')[1], 'base64');
+    const file = path.join(root, y);
+    if (!fs.existsSync(file) || !bytes.equals(fs.readFileSync(file))) { bad++; console.log('BAD', at); }
+  } else if (x && typeof x === 'object') {
+    for (const k of Object.keys(x)) walk(x[k], y?.[k], at + '.' + k);
+    if (Object.keys(x).length !== Object.keys(y || {}).length) { bad++; console.log('KEYS', at); }
+  } else if (x === y) same++; else { bad++; console.log('DIFF', at, x, y); }
+})(a, b, '$');
+console.log($__btimages=$__{images} same=$__{same} bad=$__{bad}$__bt);
+process.exit(bad ? 1 : 0);
+~~~
+
+~~~bash
+node verify.js data.orig.json data.json .
+~~~
+
+~~~text الناتج
+images=7 same=22 bad=0
+~~~
+
+[[data.orig.json]] نسخة اتاخدت **قبل** التشغيل الأول. و [[replace(/^\uFEFF/, '')]] عشان الملف الأصلي اتكتب بـ [[Set-Content -Encoding utf8]] ومعاه BOM في 7، و [[JSON.parse]] بيرفضه. و ٢٢ قيمة عادية (أسامي وأرقام والـ note اللي فيها [[\"]]) زي ما هي.
+
+---
+
+## ٦. الحاجات اللي حوالين السكربت في التطبيق الحقيقي
+
+- السيرفر بيشغّل نفس الكلام وقت الحفظ، قبل ما يكتب الملف. فالصور الجديدة اللي اليوزر بيرفعها بتطلع لوحدها.
+- الصفحة بتعرض [[<img src="img/uploads/...png">]] عادي.
+- زرار «نزّل نسختي» محتاج الملف **كامل لوحده** (يتفتح على جهاز تاني من غير السيرفر). فالصفحة قبل التنزيل بتجيب كل صورة بـ [[fetch]] وترجّعها data URL بـ [[FileReader.readAsDataURL]]. ده كود متصفح من وثائق MDN، ومتجرّبش في الدرس ده.
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[ConvertFrom-Json]] وتعديل الشجرة | لازم تعرف أماكن الصور كلها، وبيعيد كتابة الملف كله، وفخ [[-Depth]] |
+| اسم الملف رقم متسلسل ([[img1.png]]) | نفس الصورة تتكتب ٣ مرات بأسامي مختلفة، والتشغيل التاني يكتبها تاني |
+| [[$global:count]] للعدّ | بيشتغل، بس بيسيب متغير في الجلسة. الـ hashtable أنضف |
+| [[$json -replace $pattern, { ... }]] | أقصر، بس في 7 بس. في 5.1 الـ scriptblock بيتحط **كنص** في الناتج (اتجرّب: [[a $n.c++; "<$(a1 b22 c333.Value.Length)>"]]) |
+| تمسح الصور من الملف وخلاص | بتخسر بيانات |
+
+---
+
+## الخلاصة
+
+| عايز | استخدم |
+|---|---|
+| تستبدل كل تطابق بحاجة محسوبة | [[[regex]::Replace($text, $pattern, { param($m) ... })]] |
+| تعدّ جوه البلوك | hashtable: [[$stats.n++]]، مش [[$count++]] |
+| اسم ثابت لنفس المحتوى | SHA1 (أو SHA256) للبايتات |
+| تكتب الملف بأمان | [[.tmp]] ثم [[Move-Item -Force]] |
+| تثبت إن الحل سليم | تمشي على الشجرتين وتقارن، مش تبص على الحجم |`,
+          deep: {
+            why: R`أي تطبيق بيحفظ JSON بييجي عليه يوم يتحط فيه ملف جوه نص (صورة، أو PDF، أو صوت). وكل الأدوات بتبطأ: الحفظ، والتحميل، والـ backup، و [[git diff]]. والفصل بالـ hash بيحل التلاتة مرة واحدة: حجم، وتكرار، و idempotent.`,
+            how: R`[[[regex]::Replace]] ليه overload بياخد [[MatchEvaluator]] (delegate بياخد [[Match]] ويرجّع [[string]])، و PowerShell بيحوّل الـ scriptblock لـ delegate لوحده. الـ scriptblock المحوّل بيشتغل في scope ابن جديد مع كل نداء، فالتعيين لمتغير بيعمل نسخة محلية، لكن تعديل object موجود (hashtable أو list) بيوصل للأب. و SHA1 كفاية هنا لأننا بنستخدمه اسم مش حماية (لو حد ممكن يتعمّد يعمل تصادم، استخدم SHA256).`,
+            when: R`ملف إعدادات أو داتا فيه صور أو ملفات base64، وتصدير من أداة بيحط كل حاجة inline، وأي استبدال محتاج حسبة لكل تطابق (تحويل عملة، تنسيق تواريخ، إخفاء أرقام كروت في لوج).`,
+            mistakes: R`[[$count++]] جوه الـ evaluator. و [[ConvertTo-Json]] من غير [[-Depth]]. ورقم متسلسل بدل hash. وكتابة الملف مباشرة فوق الأصلي. ومسار نسبي مع [[WriteAllBytes]]. و [[-replace]] بـ scriptblock في سكربت لازم يشتغل على 5.1. والحكم بالحجم بدل ما تقارن القيم.`,
+          },
+          sol: R`[[make-data.ps1]]: [[28,599 bytes]]. المثال: [[7]] وبعده hash أول صورة [[2e83afcbb58bdcd1ee17933bd9f8554c91d8ad5b]] و [[replaced=7 28,599 -> 473 bytes]] (7.7 و 5.1). [[extract-broken.ps1]]: [[replaced (count) = 0]] في الاتنين، و ٣ ملفات اتكتبت. [[scope-demo.ps1]]: [[count=0 stats.n=3]]. [[extract-images.ps1]]: [[replaced=7 extracted=3 reused=4]] و [[28,599 -> 837 bytes]]، والتشغيل التاني [[replaced=0 extracted=0 reused=0]]، ومن 5.1 على نسخة جديدة نفس الأرقام. و [[verify.js]]: [[images=7 same=22 bad=0]] وكود 0.
+
+اتجرّب على ويندوز 11 في PowerShell 7.7 و 5.1 و Node 22، في فولدر تجربة.`,
+          practice: [
+            { lvl: 'سريع', t: R`اقرا وتوقّع: إيه اللي هيتطبع؟ [[$n = 0; $h = @{ n = 0 }; 'a1b2c3' -replace '\d', 'X' | Out-Null; [regex]::Replace('a1b2c3', '\d', { param($m) $n++; $h.n++; 'X' })]] وبعدها [["$n $($h.n)"]].`, done: R`توقعت [[aXbXcX]] وبعده [[0 3]]، وعارف ليه [[$n]] فضل صفر.`, sol: R`~~~powershell
+$n = 0; $h = @{ n = 0 }
+[regex]::Replace('a1b2c3', '\d', { param($m) $n++; $h.n++; 'X' })
+"$n $($h.n)"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+aXbXcX
+0 3
+~~~
+
+**ليه:** الـ evaluator اتنادى ٣ مرات (رقم لكل تطابق)، ورجّع [['X']] كل مرة. [[$n++]] عمل [[$n]] محلي في scope البلوك ومات معاه، و [[$h.n++]] عدّل جوه نفس الـ hashtable اللي بره.
+
+الغلطة الشائعة: تفتكر إن البلوك زي [[foreach]] بيشتغل في نفس الـ scope. [[foreach]] (الكلمة) آه، لكن أي scriptblock بيتنادى (بـ [[&]] أو كـ delegate) لأ.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: إخفاء أرقام كروت في لوج. اعمل [[pay.log]] فيه ٤ سطور فيهم أرقام كروت ١٦ رقم (مخترعة) ومبالغ، واستبدل كل رقم كارت بـ [[****-****-****-1234]] (آخر ٤ بس)، واعدّ كام كارت اتخفى، وكام كارت **مختلف**.`, done: R`الناتج مفيهوش ولا رقم ١٦ خانة، والمبالغ زي ما هي، والعدّ [[masked=4 distinct=3]] لو كارت اتكرر.`, sol: R`~~~powershell mask.ps1
+@'
+2026-01-02 pay 120.50 card=4111111111111111 ok
+2026-01-02 pay 75.00 card=5500005555555559 ok
+2026-01-03 pay 12.00 card=4111111111111111 declined
+2026-01-03 pay 300.00 card=340000000000009x ok
+2026-01-04 pay 9.99 card=6011000990139424 ok
+'@ | Set-Content pay.log
+$stats = @{ masked = 0; seen = @{} }
+$text = Get-Content pay.log -Raw
+$out = [regex]::Replace($text, '\b\d{12}(\d{4})\b', {
+    param($m)
+    $stats.masked++
+    $stats.seen[$m.Value] = $true
+    '****-****-****-' + $m.Groups[1].Value
+})
+$out
+"masked=$($stats.masked) distinct=$($stats.seen.Count)"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+2026-01-02 pay 120.50 card=****-****-****-1111 ok
+2026-01-02 pay 75.00 card=****-****-****-5559 ok
+2026-01-03 pay 12.00 card=****-****-****-1111 declined
+2026-01-03 pay 300.00 card=340000000000009x ok
+2026-01-04 pay 9.99 card=****-****-****-9424 ok
+
+masked=4 distinct=3
+~~~
+
+**ليه:** [[\b\d{12}(\d{4})\b]] = ١٦ رقم بالظبط بين حدود كلمة، وآخر ٤ في مجموعة. السطر الرابع فيه ١٥ رقم وحرف، فمش كارت ومتلمسش (حالة طرفية مقصودة). والـ [[seen]] hashtable جوه [[$stats]] بيعدّ المختلف، لأن نفس الكارت بيتكتب في نفس المفتاح.
+
+الغلطة الشائعة: [[\d{16}]] من غير [[\b]]، فيمسك أول ١٦ رقم من رقم أطول (زي رقم عملية من ٢٠ رقم).` },
+            { lvl: 'تطبيق', t: R`اكتب اختبار: [[test-extract.ps1]] بيعمل فولدر مؤقت، وينسخ فيه [[data.json]] الأصلي، ويشغّل [[extract-images.ps1]] مرتين، ويتأكد من ٣ حاجات: التشغيل الأول [[extracted]] = عدد الصور المختلفة، والتاني [[replaced=0]]، ومفيش [[data:image]] في الملف. ويطبع [[PASS]] أو [[FAIL]] لكل واحدة.`, done: R`٣ سطور [[PASS]] في 7 و 5.1، ولو بوّظت السكربت (رجّعت [[$count++]]) سطر واحد على الأقل بيبقى [[FAIL]].`, sol: R`~~~powershell test-extract.ps1
+param([string]$Shell = 'pwsh')
+$t = Join-Path ([IO.Path]::GetTempPath()) ('xt_' + [guid]::NewGuid().ToString('N').Substring(0, 6))
+New-Item -ItemType Directory $t | Out-Null
+Copy-Item "$PSScriptRoot\data.orig.json" "$t\data.json"
+Push-Location $t
+$r1 = & $Shell -NoProfile -File "$PSScriptRoot\extract-images.ps1"
+$r2 = & $Shell -NoProfile -File "$PSScriptRoot\extract-images.ps1"
+$left = Select-String -Path data.json -Pattern 'data:image' -Quiet
+Pop-Location
+Remove-Item $t -Recurse -Force
+'{0} first run extracted 3   ({1})' -f $(if ($r1[0] -match 'extracted=3 ') { 'PASS' } else { 'FAIL' }), $r1[0]
+'{0} second run did nothing  ({1})' -f $(if ($r2[0] -match '^replaced=0 ') { 'PASS' } else { 'FAIL' }), $r2[0]
+'{0} no data:image left' -f $(if (-not $left) { 'PASS' } else { 'FAIL' })
+~~~
+
+~~~text الناتج (7.7، ومع -Shell powershell نفس الكلام)
+PASS first run extracted 3   (replaced=7 extracted=3 reused=4)
+PASS second run did nothing  (replaced=0 extracted=0 reused=0)
+PASS no data:image left
+~~~
+
+**ليه:** كل حاجة في فولدر مؤقت باسم عشوائي، فالاختبار ميلمسش ملفاتك ويتمسح في الآخر. والسكربت بيتشغّل بـ [[-File]] في عملية جديدة زي ما هيتشغّل بجد، و [[Push-Location]] عشان [[$PWD]] جواه يبقى الفولدر المؤقت. والشروط التلاتة بتغطي: العدّ، و idempotent، والاستبدال الكامل.
+
+الغلطة الشائعة: تختبر على [[data.json]] نفسه، فأول تشغيل بيغيّره والاختبار التاني بيعدّي على ملف متعدّل.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: نفس الاستخراج بطريقة [[ConvertFrom-Json]]: دالة بتلف على الشجرة كلها (objects و arrays) وتبدّل أي نص بيبدأ بـ [[data:image/]]، وبعدين [[ConvertTo-Json -Depth 20 -Compress]]. قارن الناتج بالـ regex: نفس عدد الصور؟ نفس القيم ([[verify.js]])؟ والملف نفسه نفس البايتات؟ وقيس الوقت على ملف أكبر (كرّر البرامج ٢٠٠ مرة).`, done: R`الطريقتين [[images=7 same=22 bad=0]]، وعرفت لو الملفين نفس البايتات ولا لأ وليه (وجرّبت على ملف منسّق بمسافات)، ومعاك أرقام الوقت المتقاسة.`, sol: R`~~~powershell tree-way.ps1
+function Convert-Images($node) {
+    if ($node -is [string]) {
+        if ($node -match '^data:image/(jpeg|png|webp|gif);base64,(.+)$') {
+            $bytes = [Convert]::FromBase64String($Matches[2])
+            $hash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+            return "img/uploads/$hash.png"
+        }
+        return $node
+    }
+    if ($node -is [System.Collections.IList]) { return ,@($node | ForEach-Object { Convert-Images $_ }) }
+    if ($node -is [pscustomobject]) {
+        foreach ($p in $node.PSObject.Properties) { $p.Value = Convert-Images $p.Value }
+    }
+    return $node
+}
+$obj = Get-Content data.orig.json -Raw | ConvertFrom-Json
+(Convert-Images $obj) | ConvertTo-Json -Depth 20 -Compress | Set-Content data.tree.json -Encoding utf8NoBOM
+~~~
+
+~~~text الناتج (7.7)
+PS> node verify.js data.orig.json data.tree.json .
+images=7 same=22 bad=0
+PS> (Get-FileHash data.tree.json).Hash -eq (Get-FileHash data.json).Hash
+True
+~~~
+
+نفس القيم، ونفس البايتات كمان. ليه؟ لأن ملفنا أصلًا اتكتب بـ [[ConvertTo-Json -Compress]]، فإعادة كتابته بنفس الأداة طلّعت نفس الشكل. جرّب على ملف كتبه برنامج تاني بشكل مختلف (نفس الداتا مكتوبة بمسافات، بـ [[JSON.stringify(o, null, 2)]] في node):
+
+~~~text الناتج (ملف منسّق، ٥٩ سطر)
+regex:  wc -l data.json  →  59    و  git diff --stat: 7 insertions(+), 7 deletions(-)
+tree:   wc -l data.json  →  1
+والاتنين: images=7 same=22 bad=0
+~~~
+
+الـ regex غيّر ٧ سطور الصور بس، والشكل زي ما هو. والشجرة رجّعت الملف كله سطر واحد: القيم صح، بس [[git diff]] هيقول الملف كله اتغيّر، وأي حد فاتحه هيلاقيه شكل تاني.
+
+والوقت على ملف أكبر (البرامج متكررة ٢٠٠ مرة: ٥٫٧ ميجا و ١٤٠٠ صورة)، مرتين، والرقم شامل تشغيل [[pwsh]] نفسه:
+
+~~~text الناتج (7.7)
+regex: 5,738 ms   tree: 4,971 ms
+regex: 5,111 ms   tree: 5,153 ms
+~~~
+
+قريبين جدًا. أغلب الوقت في فك الـ base64 وحساب الـ hash لكل صورة، مش في البحث. فالسبب الحقيقي لاختيار الـ regex مش السرعة: إنه مبيلمسش أي حرف غير الصور، ومش محتاج يعرف أماكنها، ومفيهوش فخ [[-Depth]]. ([[utf8NoBOM]] في 7 بس؛ في 5.1 استخدم [[WriteAllText]] زي السكربت.)
+
+الغلطة الشائعة: [[ConvertTo-Json]] من غير [[-Depth]]: الافتراضي ٢، فالتمارين جوه البرامج بتتكتب نص [[@{name=Bench; ...}]] من غير خطأ.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Regex.Replace (MatchEvaluator)", url: "https://learn.microsoft.com/dotnet/api/system.text.regularexpressions.regex.replace" },
+            { t: "Microsoft Learn: about_Scopes", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_scopes" },
+            { t: "MDN: FileReader.readAsDataURL()", url: "https://developer.mozilla.org/docs/Web/API/FileReader/readAsDataURL" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$count = 0; $h = @{ n = 0 }
+$r = [regex]::Replace('a1b2c3', '\d', { param($m) $count++; $h.n++; 'X' })
+"r=$r count=$count h=$($h.n)"
+$b = [Convert]::FromBase64String('aGVsbG8=')
+-join ([Security.Cryptography.SHA1]::Create().ComputeHash($b) | ForEach-Object { $_.ToString('x2') })`, expect: [R`r=aXbXcX count=0 h=3`, R`aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d`] },
+          ],
+        },
       ],
     }
 ]);
