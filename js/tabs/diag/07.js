@@ -3003,6 +3003,408 @@ echo "c2: $(ssh -F c2 -G shop | awk '$1=="user"{print $2}')"
 echo "host: $(ssh -F c2 -G shop | awk '$1=="hostname"{print $2}')"`, expect: [R`c1: root`, R`c2: deploy`, R`host: 172.30.0.20`] },
           ],
         },
+        {
+          cmd: "تجديد الشهادة واقف",
+          title: "الشهادة فاضل فيها ١٠ أيام ومحدش واخد باله: container التجديد واقف من غير restart، والشهادة الجديدة على الديسك و nginx لسه بيقدّم القديمة",
+          learn: R`تعرف إزاي تشوف الشهادة اللي السيرفر **بيقدّمها فعلًا** ([[openssl s_client]] + [[openssl x509 -enddate]]) بدل الملف، وتتأكد إن container التجديد شغّال ([[docker ps -a]]، و [[Exited (143)]] معناها إيه)، وليه مرجعش ([[RestartPolicy]])، وتقرا الـ logs من غير ما تتلخبط بين تشغيلة قديمة وجديدة ([[docker logs --since]])، وتفرّق بين «الملف اتجدد» و «nginx قرا الجديد» ([[nginx -s reload]])، وتعمل فحص من بره بيصرخ قبل ما الشهادة تخلص.`,
+          out: R`[[docker ps]] بيطلّع container التجديد [[Up]] بـ [[unless-stopped]]، و [[openssl s_client]] على السيرفر بيقول [[notAfter=Mar 22 ... 2027]] (الجديدة)، و [[cert-days.sh]] بيطبع [[89 days left]] بكود [[0]] ومتحط في cron.`,
+          desc: R`الموقع شغّال عادي، والمتصفح لسه مش بيشتكي. بس فحص بسيط بيقول إن الشهادة اللي السيرفر بيقدّمها بتخلص بعد ١٠ أيام، مع إن التجديد «أوتوماتيك». مفيش error في أي حتة، وده اللي بيخلي المشكلة دي خطيرة: **بتفشل في صمت**، ومحدش بيعرف غير لما الزوار يشوفوا صفحة تحذير حمرا.
+الترتيب:
+1. السيرفر بيقدّم أنهي شهادة؟ ([[openssl s_client ... | openssl x509 -noout -enddate]])، مش الملف.
+2. container التجديد شغّال؟ ([[docker ps -a --filter name=certbot]]): لقيته [[Exited (143)]].
+3. ليه مرجعش؟ ([[docker inspect ... RestartPolicy]]): [[no]].
+4. الـ logs بتقول إيه، ومن أنهي تشغيلة؟ ([[docker logs]] و [[--since]]).
+5. بعد التجديد: الملف جديد بس السيرفر لسه بيقدّم القديم، لحد [[nginx -t && nginx -s reload]].
+والمنع: [[restart: unless-stopped]]، و reload بعد كل تجديد، وفحص من بره على الشهادة اللي بتتقدّم فعلًا.`,
+          example: R`echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+docker ps -a --filter name=certbot --format '{{.Names}}: {{.Status}}'
+docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' lab-site-web-1 lab-site-certbot-1
+docker logs lab-site-certbot-1
+openssl x509 -checkend $((20*86400)) -noout -in live/fullchain.pem; echo "exit=$?"
+docker exec lab-site-web-1 nginx -t && docker exec lab-site-web-1 nginx -s reload`,
+          lines: [
+            R`اتصل بالسيرفر كأنك متصفح ([[s_client]])، و [[-servername]] بيبعت اسم الدومين (SNI) عشان السيرفر يختار الشهادة الصح لو عليه كذا موقع. [[echo |]] بيقفل الاتصال على طول بدل ما يستنى كتابة. [[2>/dev/null]] بيخفي تفاصيل الـ handshake. وبعدين [[openssl x509 -noout -enddate]] بيقرا الشهادة اللي رجعت ويطبع تاريخ انتهائها بس.`,
+            R`[[-a]] = كل الـ containers حتى الواقفة (من غيرها الواقف مش بيظهر خالص، وده نص المشكلة). [[--filter name=certbot]] = اللي اسمه فيه certbot. [[--format]] = الاسم والحالة بس.`,
+            R`[[docker inspect -f]] بيطلّع حقل واحد من إعدادات الـ container: [[HostConfig.RestartPolicy.Name]] = سياسة إعادة التشغيل ([[no]] أو [[always]] أو [[unless-stopped]] أو [[on-failure]]). حطيت الاتنين جنب بعض عشان تشوف الفرق.`,
+            R`كل اللي الـ container طبعه من أول ما اتعمل، **من كل التشغيلات**، مش من آخر تشغيلة بس.`,
+            R`[[-checkend N]]: هل الشهادة في **الملف** هتخلص خلال N ثانية؟ [[$((20*86400))]] = ٢٠ يوم بالثواني. بيطبع [[Certificate will expire]] بكود [[1]]، أو [[will not expire]] بكود [[0]]، فينفع في سكربت.`,
+            R`[[nginx -t]] بيختبر الإعدادات والشهادات من غير ما يغيّر حاجة، و [[&&]] بيخلي الـ reload يحصل بس لو الاختبار نجح. [[nginx -s reload]] بيخلي nginx يقرا الإعدادات والشهادات من جديد من غير ما يقطع الزوار.`,
+          ],
+          try: R`ابني المعمل: compose فيه [[web]] ([[nginx:1.27-alpine]] على [[127.0.0.1:8443]] بشهادة self-signed مدتها ١٠ أيام في [[live/]]) و [[certbot]] ([[alpine:3.20]] بـ [[init: true]] ومن غير [[restart]]، بيطبع سطر كل ١٢ ساعة بدل certbot الحقيقي). وقّف certbot بـ [[docker stop]]، وامشي على الخطوات الخمسة. وبعدين حط شهادة ٩٠ يوم في [[live/]] وشوف السيرفر لسه بيقدّم أنهي واحدة قبل وبعد [[nginx -s reload]].`,
+          teach: R`## العَرَض
+
+مفيش حاجة واقعة. الموقع بيفتح، والقفل الأخضر موجود. بس أول فحص:
+
+~~~text echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+notAfter=Jan  1 19:58:46 2027 GMT
+~~~
+
+النهارده ٢٢ ديسمبر. يعني فاضل **١٠ أيام**. وشهادات Let's Encrypt مدتها ٩٠ يوم، و certbot بيجدد لما يفضل حوالي ٣٠ يوم. يعني التجديد المفروض كان حصل من ٢٠ يوم، ومحصلش، ومحدش اتبلّغ.
+
+> ليه محدش اتبلّغ؟ زمان Let's Encrypt كانت بتبعت إيميل قبل الانتهاء. وقفت الإيميلات دي في ٢٠٢٥ (من إعلانها الرسمي في المراجع). يعني لو معندكش فحص بتاعك، مفيش حد هيقولك.
+
+---
+
+## المعمل
+
+ملف compose فيه خدمتين:
+
+~~~yaml compose.yml
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports: ["127.0.0.1:8443:443"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./live:/etc/nginx/certs:ro
+    restart: unless-stopped
+  certbot:
+    image: alpine:3.20
+    init: true
+    command: sh -c 'echo "$$(date -u +%FT%TZ) renew loop started"; while :; do echo "$$(date -u +%FT%TZ) Cert not yet due for renewal"; sleep 43200; done'
+~~~
+
+- [[web]]: nginx بيقرا الشهادة من [[live/]] ([[:ro]] = قراية بس).
+- [[certbot]]: بدل certbot الحقيقي (عشان المعمل ميحتاجش دومين حقيقي)، loop بيطبع سطر كل ١٢ ساعة ([[43200]] ثانية) زي ما [[certbot renew]] بيعمل. [[$$]] في compose = علامة [[$]] واحدة توصل للشيل.
+- [[init: true]]: Docker بيحط برنامج صغير (tini) كعملية رقم ١ يوصّل الإشارات للشيل. هنرجع له تحت.
+- **ملاحظة**: [[certbot]] **مفيهوش** [[restart:]]، يعني الافتراضي [[no]]. ده العيب اللي هنلاقيه.
+
+الشهادة اتعملت self-signed بمدة ١٠ أيام:
+
+~~~bash
+MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -days 10 -subj "/CN=shop.example.test" -keyout live/privkey.pem -out live/fullchain.pem
+docker compose -p lab-site up -d
+docker stop lab-site-certbot-1
+~~~
+
+- [[MSYS_NO_PATHCONV=1]]: على Git Bash بس. من غيره Git Bash بيحسب إن [[/CN=...]] مسار ويحوّله، والنتيجة:
+
+~~~text Git Bash من غير MSYS_NO_PATHCONV
+req: subject name is expected to be in the format /type0=value0/type1=value1/type2=... where characters may be escaped by \. This name is not in that format: 'C:/Program Files/Git/CN=shop.example.test'
+~~~
+
+  على لينكس وماك مش محتاجه. (التحويل ده مشروح في درس «Git Bash ومسارات docker».)
+- [[docker stop]] هنا بيمثّل اللي بيحصل في الحقيقة: حد وقّفه وهو بيصلّح حاجة ونسي يشغّله، أو السيرفر عمل reboot.
+
+---
+
+## الخطوة ١: السيرفر بيقدّم أنهي شهادة؟
+
+~~~bash
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+~~~
+
+~~~text
+notAfter=Jan  1 19:58:46 2027 GMT
+~~~
+
+ليه مش بتبص على الملف وخلاص؟ لأن **الملف والشهادة اللي بتتقدّم ممكن يختلفوا** (هتشوف ده بعينك في الخطوة ٥). الزائر بيشوف اللي بيتقدّم، فده اللي يتقاس.
+
+على سيرفر حقيقي: [[-connect shop.example.test:443]]، وتشغّله من جهازك أو من أي مكان بره السيرفر.
+
+---
+
+## الخطوة ٢: container التجديد شغّال؟
+
+~~~text docker ps --filter name=certbot
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+~~~
+
+فاضي. [[docker ps]] من غير [[-a]] مش بيطلّع الواقف خالص، فممكن تبص وتفتكر إنه «مش موجود أصلًا». بـ [[-a]]:
+
+~~~text docker ps -a --filter name=certbot --format '{{.Names}}: {{.Status}}'
+lab-site-certbot-1: Exited (143) Less than a second ago
+~~~
+
+موجود و **واقف**. على السيرفر الحقيقي كانت هتبقى [[Exited (143) 3 weeks ago]] مثلًا، والمدة دي نفسها بتقولك التجديد واقف من إمتى.
+
+### الرقم بين القوسين
+
+| الكود | معناه |
+|---|---|
+| [[0]] | البرنامج خلص بنفسه من غير مشاكل |
+| [[1]] (أو أي رقم صغير) | البرنامج خرج بخطأ هو اللي اختاره |
+| [[143]] | [[128 + 15]]: اتقفل بـ SIGTERM (الإشارة اللي [[docker stop]] بيبعتها) وقفل بهدوء |
+| [[137]] | [[128 + 9]]: اتقتل بـ SIGKILL (Docker بيبعتها لو البرنامج متجاوبش مع SIGTERM خلال ١٠ ثواني، أو الـ kernel قتله لما الذاكرة خلصت) |
+
+يعني [[143]] = «حد وقّفه»، مش «وقع لوحده». وده بيوجّهك تسأل: مين، وليه مرجعش؟
+
+> ليه [[init: true]]؟ من غيره الشيل [[sh -c]] بيبقى العملية رقم ١، والعملية رقم ١ في لينكس مبتتقفلش بـ SIGTERM إلا لو كاتبة handler. جرّبت نفس الـ container من غير [[init]]: [[docker stop]] أخد [[real 0m10.385s]] والحالة [[Exited (137)]]، ومعاه أخد [[0.36]] ثانية و [[Exited (143)]]. (الحل التاني [[trap exit TERM]] مشروح في درس «certbot في compose».)
+
+---
+
+## الخطوة ٣: ليه مرجعش؟
+
+~~~text docker inspect -f '{{.Name}} {{.HostConfig.RestartPolicy.Name}}' lab-site-web-1 lab-site-certbot-1
+/lab-site-web-1 unless-stopped
+/lab-site-certbot-1 no
+~~~
+
+ده السبب. nginx عنده [[unless-stopped]]، فبيرجع بعد أي reboot. certbot عنده [[no]]، فأول ما يقف لأي سبب (reboot، تحديث Docker، [[docker stop]]) بيفضل واقف للأبد.
+
+| السياسة | بيرجع لو البرنامج وقع؟ | بيرجع بعد reboot أو restart لـ Docker؟ | بعد [[docker stop]] يدوي |
+|---|---|---|---|
+| [[no]] | لأ | لأ | يفضل واقف |
+| [[on-failure]] | أيوه لو الكود مش صفر | أيوه لو كان شغّال | يفضل واقف |
+| [[always]] | أيوه | أيوه | يفضل واقف لحد ما Docker نفسه يعيد تشغيله، وبعدها **يرجع** |
+| [[unless-stopped]] | أيوه | أيوه، **إلا** لو أنت اللي كنت موقّفه | يفضل واقف حتى بعد reboot |
+
+(الجدول من وثائق Docker «Start containers automatically»، والسطرين [[no]] و [[unless-stopped]] اتجرّبوا في المعمل.)
+
+---
+
+## الخطوة ٤: الـ logs بتقول إيه؟
+
+شغّلت الـ container، وبعد شوية عملت له restart:
+
+~~~text docker logs lab-site-certbot-1
+2026-12-22T19:59:34Z renew loop started
+2026-12-22T19:59:34Z Cert not yet due for renewal
+2026-12-22T19:59:57Z renew loop started
+2026-12-22T19:59:57Z Cert not yet due for renewal
+~~~
+
+**فخ:** [[docker logs]] بيطلّع كل اللي الـ container طبعه **من أول ما اتعمل**، من كل التشغيلات. لو بصيت على آخر سطر بس، ممكن تفتكر «أهو شغّال وبيقول not due»، والسطر ده من تشغيلة عدّى عليها أسابيع. عشان تشوف آخر شوية بس:
+
+~~~text docker logs --since 5s lab-site-certbot-1
+2026-12-22T19:59:57Z renew loop started
+2026-12-22T19:59:57Z Cert not yet due for renewal
+~~~
+
+والأدق: من لحظة آخر تشغيل بالظبط:
+
+~~~bash
+started=$(docker inspect -f '{{.State.StartedAt}}' lab-site-certbot-1)
+docker logs --since "$started" lab-site-certbot-1
+~~~
+
+(مشروحة في التمرين التحدي تحت.)
+
+---
+
+## الخطوة ٥: الملف اتجدد، والسيرفر لسه بيقدّم القديم
+
+على السيرفر الحقيقي هنا بتشغّل التجديد ([[certbot renew]]، تحت). في المعمل بنحط شهادة ٩٠ يوم مكان القديمة:
+
+~~~bash
+cp new/fullchain.pem new/privkey.pem live/
+openssl x509 -noout -enddate -in live/fullchain.pem
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+~~~
+
+~~~text
+notAfter=Mar 22 19:58:46 2027 GMT
+notAfter=Jan  1 19:58:46 2027 GMT
+~~~
+
+السطر الأول الملف: جديد. التاني اللي السيرفر بيقدّمه: **لسه القديم**. nginx بيقرا الشهادة مرة واحدة لما يبدأ أو يعمل reload، وبيفضل شايلها في الذاكرة. لو التجديد نجح ومحدش عمل reload، الشهادة الجديدة هتفضل على الديسك والقديمة هتخلص قدام الزوار.
+
+~~~text docker exec lab-site-web-1 nginx -t && docker exec lab-site-web-1 nginx -s reload
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/22 20:04:12 [notice] 67#67: signal process started
+~~~
+
+~~~text نفس فحص s_client بعد الـ reload
+notAfter=Mar 22 19:58:46 2027 GMT
+~~~
+
+دلوقتي بس الزوار شايفين الجديدة.
+
+---
+
+## السبب
+
+١. container التجديد اتوقف (هنا [[docker stop]]، وفي الحقيقة غالبًا reboot أو حد وقّفه)، وسياسته [[no]] فمرجعش.
+٢. مفيش أي فحص على الشهادة اللي **بتتقدّم**، فمحدش عرف.
+٣. وحتى لو كان اتجدد، مفيش reload بعد التجديد، فـ nginx كان هيفضل بالقديمة.
+
+---
+
+## الحل
+
+~~~yaml compose.yml (خدمة certbot)
+  certbot:
+    image: alpine:3.20
+    init: true
+    restart: unless-stopped
+~~~
+
+~~~text docker compose -p lab-site up -d certbot && docker ps --filter name=certbot --format '{{.Names}}: {{.Status}}'
+lab-site-certbot-1: Up 2 seconds
+~~~
+
+و [[docker inspect]] بقى يقول [[/lab-site-certbot-1 unless-stopped]]. [[up -d certbot]] بيعيد إنشاء الخدمة دي بس لأن إعداداتها اتغيّرت، و nginx مبيتلمسش.
+
+وعلى السيرفر الحقيقي، بعد ما يرجع (من وثائق certbot، مش من المعمل):
+
+~~~bash
+docker compose exec certbot certbot renew --dry-run
+docker compose exec certbot certbot renew
+docker compose exec web nginx -t && docker compose exec web nginx -s reload
+~~~
+
+- [[--dry-run]]: يجرّب التجديد كله على سيرفر الاختبار بتاع Let's Encrypt من غير ما يغيّر الشهادة. لو فشل، اعرف ليه قبل الحقيقي.
+- [[certbot renew]]: بيجدد بس الشهادات اللي قربت تخلص.
+
+### حلول اترفضت، وليه
+
+| الحل | ليه لأ |
+|---|---|
+| [[docker compose down && up -d]] للمشروع كله | بيرجّع certbot النهارده، بس السياسة لسه [[no]] فهيقف تاني مع أول reboot. وبيقطع الموقع على الفاضي |
+| [[docker restart]] لـ nginx بدل reload | بيقفل كل الاتصالات المفتوحة. [[reload]] بيبدّل الـ workers بهدوء |
+| [[certbot renew --force-renewal]] في cron | بيجدد كل مرة حتى لو مش لازم، ويخبط في حدود Let's Encrypt (عدد الشهادات في الأسبوع) |
+| تعتمد على إيميل التحذير | Let's Encrypt وقفت إيميلات الانتهاء. وحتى لو مزوّد تاني بيبعت، الإيميل بيقول «الملف هيخلص»، مش «السيرفر بيقدّم القديم» |
+| تفتح [[live/]] بعينك كل شوية | الخطوة ٥ وريتك إن الملف ممكن يبقى سليم والسيرفر لأ |
+
+---
+
+## اتأكد إنه اتصلح
+
+سكربت بيقيس الشهادة اللي بتتقدّم، وبيرجّع كود ينفع في cron أو أي monitoring:
+
+~~~bash cert-days.sh
+#!/usr/bin/env bash
+# cert-days.sh <domain> [address:port] [min-days]: كام يوم فاضل في الشهادة اللي السيرفر بيقدّمها فعلًا
+name=$1; addr=$__{2:-$1:443}; min=$__{3:-20}
+end=$(echo | openssl s_client -connect "$addr" -servername "$name" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+if [ -z "$end" ]; then echo "no certificate from $addr"; exit 2; fi
+days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+echo "$name: $days days left (until $end)"
+if [ "$days" -lt "$min" ]; then echo "ALERT: less than $min days"; exit 1; fi
+~~~
+
+~~~text bash cert-days.sh shop.example.test 127.0.0.1:8443; echo "exit=$?"
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+exit=0
+~~~
+
+- [[$__{2:-$1:443}]]: لو مفيش وسيط تاني، استخدم [[الدومين:443]].
+- [[cut -d= -f2]]: من [[notAfter=Mar 22 ...]] خد اللي بعد [[=]].
+- [[date -d "$end" +%s]]: حوّل التاريخ لثواني من ١٩٧٠، واطرح منه دلوقتي، واقسم على [[86400]] (ثواني اليوم). [[date -d]] ده GNU (لينكس و Git Bash). على ماك [[date -j -f]] بصيغة تانية.
+- تلات أكواد: [[0]] تمام، و [[1]] قربت تخلص، و [[2]] مفيش شهادة أصلًا (السيرفر مش بيرد). كده الـ monitoring يفرّق بينهم.
+
+---
+
+## المنع
+
+١. **[[restart: unless-stopped]] لكل خدمة لازم تفضل شغّالة**، مش للتطبيق بس. الخدمات «اللي في الخلفية» (التجديد، الـ backup، الـ cron) هي اللي بتتنسي.
+٢. **reload بعد كل تجديد.** في certbot الحقيقي: [[--deploy-hook]] (بيشتغل بس لما شهادة تتجدد فعلًا، من وثائق certbot). ولو certbot و nginx في containers منفصلة، loop في nginx بيعمل reload كل فترة. جرّبته في المعمل بفترة ٥ ثواني بدل ٦ ساعات:
+
+~~~yaml compose2.yml (web)
+    command: /bin/sh -c 'while :; do sleep 5 & wait $$__{!}; nginx -s reload; done & exec nginx -g "daemon off;"'
+~~~
+
+~~~text cert-days قبل نسخ الشهادة الجديدة، وبعدها بـ ٧ ثواني
+shop.example.test: 9 days left (until Jan  1 20:01:33 2027 GMT)
+ALERT: less than 20 days
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+~~~
+
+   من غير ما حد يلمس nginx. (الـ loop ده مشروح سطر سطر في درس «certbot في compose».)
+٣. **فحص من بره على الشهادة اللي بتتقدّم** ([[cert-days.sh]] من cron على جهاز تاني، أو أي خدمة monitoring)، بحد أعلى من حد التجديد بتاع certbot. لو certbot بيجدد عند ٣٠ يوم، خلّي التنبيه عند ٢٠: لو وصل ٢٠، يبقى التجديد فشل ١٠ أيام ورا بعض.
+
+~~~text crontab على جهاز تاني (مثال)
+0 8 * * * /home/me/bin/cert-days.sh shop.example.test || echo "cert problem" | mail -s "cert shop" me@example.test
+~~~
+
+٤. بعد أي reboot أو صيانة: [[docker ps -a]] (بـ [[-a]]) وشوف مفيش حاجة [[Exited]] المفروض تبقى شغّالة.`,
+          deep: {
+            why: R`الشهادة بتخلص في صمت: مفيش error، والموقع شغّال لحد آخر ثانية، وبعدها كل زائر بيشوف صفحة تحذير وكل API client بيفشل. وأغلب الحالات مش لأن certbot نفسه فيه مشكلة. السبب إن الـ container بتاعه وقف ومرجعش، أو إن التجديد نجح ومحدش عمل reload. التقسيم بالترتيب ده بيوصلك للسبب من غير تخمين.`,
+            how: R`[[openssl s_client]] بيعمل TLS handshake حقيقي وبيطبع الشهادة اللي السيرفر بعتها، فده بالظبط اللي المتصفح بيشوفه. nginx بيحمّل ملفات [[ssl_certificate]] في الذاكرة وقت البداية أو [[reload]] (العملية الرئيسية بتقرا الإعدادات من جديد وتشغّل workers جداد وتقفل القديمة لما تخلص طلباتها)، فتغيير الملف لوحده مبيأثرش. و Docker بيطبّق [[RestartPolicy]] لما الـ container يقف أو لما Docker نفسه يبدأ، و [[docker stop]] اليدوي بيتسجّل فـ [[unless-stopped]] بيحترمه. و [[docker logs]] بيقرا ملف الـ log بتاع الـ container، اللي بيتمسح بس لما الـ container يتشال، مش لما يتعمل له restart.`,
+            when: R`لما تلاقي شهادة قربت تخلص والتجديد «أوتوماتيك»، أو بعد reboot أو نقل سيرفر، أو لما تبني compose جديد فيه خدمة تجديد، أو لما تحط monitoring لأي موقع HTTPS. ونفس الطريقة (تشوف اللي **بيتقدّم** مش الملف، وتتأكد إن الخدمة الخلفية شغّالة وهترجع) بتنفع لأي حاجة بتتجدد لوحدها: backup، أو token، أو cron.`,
+            mistakes: R`تبص على [[docker ps]] من غير [[-a]] وتفتكر الـ container مش موجود. وتقرا آخر سطر في [[docker logs]] وتفتكره من النهارده. وتتأكد من الملف بـ [[openssl x509 -in]] وتقول «اتجدد» والسيرفر لسه بيقدّم القديم. وتعمل [[docker restart]] لـ nginx بدل [[reload]]. وتحط [[restart: always]] على التطبيق وتنسى certbot. وتفهم [[137]] على إنه «وقع» وهو ممكن يكون [[docker stop]] على شيل مبيستجيبش للإشارة. وتنسى [[-servername]] فالسيرفر يرجّع الشهادة الافتراضية بتاعته مش بتاعة الدومين. وتحط حد التنبيه أقل من حد التجديد فالتنبيه ميوصلش غير لما يبقى متأخر.`,
+          },
+          sol: R`المعمل (Docker، [[nginx:1.27-alpine]] و [[alpine:3.20]]، شهادات self-signed لـ [[shop.example.test]]): [[s_client]] = [[notAfter=Jan  1 19:58:46 2027 GMT]] (١٠ أيام). [[docker ps]] فاضي، و [[ps -a]] = [[Exited (143)]]. السياسات: [[web unless-stopped]] و [[certbot no]]. من غير [[init]]: [[docker stop]] = [[10.385s]] و [[Exited (137)]]. [[docker logs]] طلّع التشغيلتين، و [[--since]] الأخيرة بس. بعد [[cp]] الملف [[Mar 22]] والسيرفر [[Jan  1]]، وبعد [[nginx -t]] و [[nginx -s reload]] السيرفر [[Mar 22]]. [[cert-days.sh]]: [[89 days left]] كود 0، وبحد 100 [[ALERT]] كود 1، وعلى بورت 9999 [[no certificate]] كود 2. loop الـ reload كل ٥ ثواني لقط الشهادة الجديدة لوحده. [[certbot renew]] و [[--dry-run]] و [[--deploy-hook]] و إيقاف إيميلات Let's Encrypt من الوثائق الرسمية. التاريخ والدومين والأسماء من المعمل ومخترعة.`,
+          ref: [
+            { t: "OpenSSL: openssl-x509 (-enddate, -checkend)", url: "https://docs.openssl.org/3.0/man1/openssl-x509/" },
+            { t: "OpenSSL: openssl-s_client (-connect, -servername)", url: "https://docs.openssl.org/master/man1/openssl-s_client/" },
+            { t: "Docker docs: Start containers automatically (restart policies)", url: "https://docs.docker.com/engine/containers/start-containers-automatically/" },
+            { t: "Docker docs: docker container logs (--since)", url: "https://docs.docker.com/reference/cli/docker/container/logs/" },
+            { t: "nginx: Controlling nginx (reload)", url: "https://nginx.org/en/docs/control.html" },
+            { t: "Certbot User Guide (renew, --dry-run, --deploy-hook)", url: "https://eff-certbot.readthedocs.io/en/stable/using.html" },
+            { t: "Let's Encrypt: Ending Support for Expiration Notification Emails", url: "https://letsencrypt.org/2025/01/22/ending-expiration-emails/" },
+          ],
+          pre: ["docker/certbot في compose", { to: "vps/certbot", why: R`لو أول مرة تعمل شهادة بـ certbot` }],
+          practice: [
+            { lvl: 'سريع', t: R`اقرا الحالة وقول حصل إيه وهيرجع لوحده بعد reboot ولا لأ: (١) [[Exited (143) 3 weeks ago]] وسياسته [[no]]. (٢) [[Exited (137) 2 days ago]] وسياسته [[unless-stopped]]. (٣) [[Exited (0) 5 minutes ago]] وسياسته [[on-failure]]. (٤) [[Restarting (1) 4 seconds ago]].`, done: R`لكل واحدة: معنى الكود، وهيرجع ولا لأ، وأول أمر تبص بيه.`, sol: R`| الحالة | حصل إيه | بعد reboot |
+|---|---|---|
+| (١) [[143]]، [[no]] | اتقفل بـ SIGTERM: حد عمل [[docker stop]] أو Docker قفله وهو بيقفل | **لأ**. ده بالظبط اللي حصل في القضية. [[docker logs]] و [[docker inspect -f '{{.State.FinishedAt}}']] يقولولك إمتى |
+| (٢) [[137]]، [[unless-stopped]] | SIGKILL: إما [[docker stop]] على برنامج متجاوبش ١٠ ثواني، أو نفدت الذاكرة. [[docker inspect -f '{{.State.OOMKilled}}']] يفرّق | لو أنت اللي وقّفته يدوي: لأ. لو اتقتل من الـ kernel: Docker كان هيعيد تشغيله على طول، فغالبًا اتوقّف يدوي |
+| (٣) [[0]]، [[on-failure]] | البرنامج خلص بنفسه بنجاح | [[on-failure]] بيعيد بس لو الكود مش صفر. لو ده المفروض يفضل شغّال (loop تجديد)، يبقى البرنامج نفسه خرج من الـ loop: اقرا آخر logs |
+| (٤) [[Restarting (1)]] | البرنامج بيقع بكود 1 وDocker بيعيده كل شوية | هو أصلًا بيحاول. [[docker logs --tail 20]] يوريك الخطأ |
+
+اللي اتجرّب في المعمل: [[Exited (143)]] بعد [[docker stop]] مع [[init: true]] في [[0.36]] ثانية، و [[Exited (137)]] بعد [[real 0m10.385s]] من غير [[init]] (الشيل كعملية رقم ١ مبيقفلش بـ SIGTERM فـ Docker استنى ١٠ ثواني وقتله). باقي الجدول من وثائق Docker.` },
+            { lvl: 'تطبيق', t: R`في المعمل: حط شهادة ٩٠ يوم في [[live/]]، وقارن [[openssl x509 -enddate -in live/fullchain.pem]] بـ [[s_client]] على [[127.0.0.1:8443]]. وبعدين اعمل [[nginx -t]] و [[nginx -s reload]] جوه container الـ web وقارن تاني. ليه الاتنين اختلفوا؟`, done: R`قبل الـ reload الملف [[Mar 22]] والسيرفر [[Jan  1]]، وبعده الاتنين [[Mar 22]]، وعرفت إن nginx بيقرا الشهادة في الذاكرة.`, sol: R`~~~bash
+cp new/fullchain.pem new/privkey.pem live/
+openssl x509 -noout -enddate -in live/fullchain.pem
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+docker exec lab-site-web-1 nginx -t && docker exec lab-site-web-1 nginx -s reload
+echo | openssl s_client -connect 127.0.0.1:8443 -servername shop.example.test 2>/dev/null | openssl x509 -noout -enddate
+~~~
+
+~~~text الناتج
+notAfter=Mar 22 19:58:46 2027 GMT
+notAfter=Jan  1 19:58:46 2027 GMT
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/22 20:04:12 [notice] 67#67: signal process started
+notAfter=Mar 22 19:58:46 2027 GMT
+~~~
+
+- الـ volume [[./live:/etc/nginx/certs:ro]] بيخلي الملف الجديد يبان جوه الـ container على طول، فالمشكلة مش في الـ volume.
+- nginx بيقرا [[ssl_certificate]] مرة لما يبدأ، ويشيلها في الذاكرة. [[reload]] بيخلّي العملية الرئيسية تقرا كل حاجة من جديد وتشغّل workers جداد بالشهادة الجديدة، والقدام بيكمّلوا طلباتهم ويقفلوا.
+- [[nginx -t]] الأول: لو الملف الجديد بايظ (مفتاح مش بتاع الشهادة مثلًا)، الاختبار يفشل و [[&&]] يمنع الـ reload، فـ nginx يفضل شغّال بالقديمة بدل ما يقع.` },
+            { lvl: 'تطبيق', t: R`اكتب [[cert-days.sh <domain> [address:port] [min-days]]] بيطبع كام يوم فاضل في الشهادة اللي **بتتقدّم**، ويرجّع [[0]] لو تمام، و [[1]] لو أقل من الحد، و [[2]] لو مفيش شهادة خالص. جرّبه على المعمل بحد ٢٠ وبحد ١٠٠، وعلى بورت مفيهوش حاجة.`, done: R`تلات تشغيلات بتلات أكواد مختلفة: 0 و 1 و 2.`, sol: R`السكربت هو اللي في الشرح فوق (قسم «اتأكد إنه اتصلح»). التشغيلات:
+
+~~~bash
+bash cert-days.sh shop.example.test 127.0.0.1:8443; echo "exit=$?"
+bash cert-days.sh shop.example.test 127.0.0.1:8443 100; echo "exit=$?"
+bash cert-days.sh shop.example.test 127.0.0.1:9999; echo "exit=$?"
+~~~
+
+~~~text الناتج
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+exit=0
+shop.example.test: 89 days left (until Mar 22 19:58:46 2027 GMT)
+ALERT: less than 100 days
+exit=1
+no certificate from 127.0.0.1:9999
+exit=2
+~~~
+
+- الحد ١٠٠ مش منطقي في الحقيقة، بس بيجرّب فرع التنبيه من غير ما تستنى شهادة تقرب تخلص.
+- على البورت الفاضي [[s_client]] فشل، فـ [[openssl x509]] مالقاش شهادة، فـ [[end]] فاضي. [[2>/dev/null]] على الاتنين بيخفي رسايلهم، والسكربت هو اللي بيقول الكلام المفهوم.
+- ليه كود مختلف لـ «مفيش شهادة»؟ لأن ده عطل تاني خالص (السيرفر مش بيرد، أو بيرد من غير TLS)، والـ monitoring لازم يفرّق.
+- اتشغّل من Git Bash على ويندوز ([[date -d]] موجود فيه لأنه GNU). على ماك [[date -d]] مش موجود، فاستخدم [[date -j -f "%b %e %T %Y %Z" "$end" +%s]] (من وثائق BSD date، مش متجرّب هنا).` },
+            { lvl: 'تحدي', t: R`container اتعمل له restart مرتين في الأسبوع ده. اطبع الـ logs **من آخر تشغيلة بس** من غير ما تخمّن رقم لـ [[--since]]، واطبع كام تشغيلة الـ logs فيها. وبعدين بص على [[RestartCount]]: ليه ممكن يكون [[0]] مع إن الـ container اتعمل له restart؟`, done: R`استخدمت [[.State.StartedAt]] مع [[--since]] وطلع سطرين بس، وعدّيت التشغيلات بـ [[grep -c]]، وفسّرت [[RestartCount 0]].`, sol: R`~~~bash
+c=lab-site-certbot-1
+docker restart $c >/dev/null
+started=$(docker inspect -f '{{.State.StartedAt}}' $c)
+echo "started=$started"
+docker logs --since "$started" $c
+docker logs $c | grep -c "renew loop started"
+docker inspect -f '{{.RestartCount}} {{.State.Status}}' $c
+~~~
+
+~~~text الناتج
+started=2026-12-22T20:07:23.806585679Z
+2026-12-22T20:07:23Z renew loop started
+2026-12-22T20:07:23Z Cert not yet due for renewal
+2
+0 running
+~~~
+
+- [[.State.StartedAt]]: إمتى التشغيلة الحالية بدأت، بالنانو ثانية. [[--since]] بيقبل الصيغة دي على طول، فبتاخد بالظبط اللي اتطبع من ساعتها.
+- [[grep -c "renew loop started"]]: السطر ده بيتطبع مرة في أول كل تشغيلة، فعدده = عدد التشغيلات اللي في الـ log (هنا ٢، مع إن [[docker logs]] من غير حاجة كان بيطلّع الأربع سطور مخلوطين).
+- [[RestartCount 0]]: الرقم ده بيعد المرات اللي **Docker** أعاد فيها التشغيل بسبب الـ [[RestartPolicy]] (بعد ما البرنامج وقع). [[docker restart]] اليدوي مش محسوب. يعني لو لقيت [[RestartCount]] كبير، يبقى البرنامج بيقع لوحده كل شوية، ودي مشكلة تانية خالص.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -days 10 -subj "/CN=shop.example.test" -keyout k.pem -out c.pem 2>/dev/null
+openssl x509 -checkend $((20*86400)) -noout -in c.pem; echo "20d exit=$?"
+openssl x509 -checkend $((5*86400)) -noout -in c.pem; echo "5d exit=$?"`, expect: [R`Certificate will expire`, R`20d exit=1`, R`Certificate will not expire`, R`5d exit=0`] },
+          ],
+        },
       ],
     }
 ]);
