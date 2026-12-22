@@ -9454,6 +9454,11 @@
   "date": "2026-12-22",
   "on": "Git Bash on Windows (git 2.56.1) + node:22-alpine (git 2.56.1), isolated git config"
  },
+ "git|جرّب gh (أو أي CLI) على API وهمي بدل الحقيقي": {
+  "hash": "3fbb4a988c56",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows: gh 2.103.2 + Node 24 fake API via GH_HOST=github.localhost and HTTP_PROXY; pwsh Get-NetTCPConnection"
+ },
  "git|جوه .git/: objects و refs و HEAD": {
   "hash": "73db7e72ed52",
   "date": "2026-12-20",
