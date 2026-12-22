@@ -4039,6 +4039,517 @@ Users  88 MB
 - [[Downloads]] (١٦) أصغر من [[AppData]] (٧٢)، فالسكربت نزل في [[AppData]]. خطوة واحدة كمان كانت هتجيب [[uv]].` },
           ],
         },
+        {
+          cmd: "تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها",
+          title: "عرفت مين واخد المساحة، دلوقتي تمسح من غير ما تكسر حاجة: uv cache clean و pip cache purge و npm cache clean (وفخ _npx اللي مبيتمسحش)، وسكربت بيمسح target و .next و node_modules بس لما ملف العلامة جنبهم، وبيتأكد بـ Test-Path إن المسح حصل فعلًا، ومبيلمسش مشروع شغال",
+          learn: R`تمسح الكاشات بأمر الأداة اللي عاملاها ([[uv cache prune]]/[[uv cache clean]] و [[pip cache purge]] و [[npm cache clean --force]] و [[npm cache npx rm]] و [[cargo clean]]) بدل ما تمسح فولدرات بإيدك. وتكتب سكربت بيلاقي الفولدرات اللي بتتبني تاني ([[target]] و [[.next]] و [[node_modules]] و [[build]]) ومبيمسحش منها إلا اللي جنبها ملف العلامة ([[Cargo.toml]]، [[package.json]] + lockfile، [[pubspec.yaml]])، ويعمل dry run الأول، ويتأكد بعد كل [[Remove-Item]] بـ [[Test-Path]]، ويسيب أي مشروع فيه عملية شغالة دلوقتي ([[Win32_Process]] و [[CommandLine]]).`,
+          out: R`[[uv cache clean]] بيطبع [[Removed 19 files (69.5KiB)]]، و [[pip cache purge]] بيطبع [[Files removed: 8 (64 kB)]]. [[npm cache clean]] من غير [[--force]] بيرفض بـ [[npm error As of npm@5, the npm cache self-heals…]] و exit 1. وبعد [[--force]] فولدر [[_npx]] فضل زي ما هو ([[1,105 KB]]). السكربت: [[safe to delete: 4 folders, 67 MB]]، ومع ملف مفتوح: [[STILL THERE: shop-site\.next]] و [[deleted: 3  failed: 1]].`,
+          desc: R`الدرس اللي فات عرّفك مين واخد المساحة. دلوقتي قبل ما تمسح أي حاجة، اسأل سؤال واحد: **مين صاحبها؟**
+1. **كاش أداة** (uv، pip، npm، Gradle): امسحه **بأمر الأداة نفسها**. هي عارفة إيه اللي بتستخدمه دلوقتي وإيه اللي ينفع يتمسح.
+2. **فولدر بيتبني تاني** من ملف في المشروع ([[target]] من [[Cargo.toml]]، و [[node_modules]] من [[package.json]] + lockfile): امسحه بس لو **ملف العلامة** ده موجود جنبه، ولو مفيش عملية شغالة في المشروع.
+3. **ملفاتك أنت** (فيديوهات، تنزيلات، مشاريع): دي محتاجة **قرار** (تنقلها، تأرشفها)، مش تنضيف.
+4. **فخ ١:** [[npm cache clean --force]] مبيمسحش [[_npx]]. ليه أمر تاني: [[npm cache npx rm]].
+5. **فخ ٢:** [[Remove-Item … -ErrorAction SilentlyContinue]] بيسكت عن الملف المقفول، والفولدر بيفضل. اتأكد بـ [[Test-Path]].
+6. **قيس:** [[(Get-PSDrive C).Free]] قبل وبعد، عشان تعرف كسبت كام بالرقم.`,
+          example: R`uv cache prune; uv cache clean
+py -m pip cache purge
+npm cache clean --force
+npm cache npx ls
+npm cache npx rm e3e1d528ee105f80
+pwsh -NoProfile -File rebuildable.ps1 projects
+pwsh -NoProfile -File rebuildable.ps1 projects -Delete`,
+          lines: [
+            R`[[prune]] بيمسح من كاش uv اللي مفيش حاجة بتستخدمه بس؛ [[clean]] بيمسح الكاش كله. ابدأ بـ [[prune]].`,
+            R`كاش pip كله (صفحات الـ index والـ wheels اللي اتبنت). [[py -m pip]] بيضمن إنه pip بتاع نفس الـ Python.`,
+            R`كاش npm ([[_cacache]]). من غير [[--force]] بيرفض؛ ومش بيلمس [[_npx]].`,
+            R`يعرض الحزم اللي [[npx]] نزّلها وشغّلها قبل كده، كل واحدة بمفتاح (key).`,
+            R`يمسح حزمة npx واحدة بمفتاحها.`,
+            R`السكربت في وضع dry run: بيعرض الفولدرات اللي بتتبني تاني وحجمها وهل ملف العلامة موجود، من غير ما يمسح حاجة.`,
+            R`نفس السكربت بـ [[-Delete]]: بيمسح اللي [[Safe]] بس، وبيتأكد من كل واحد بـ [[Test-Path]].`,
+          ],
+          try: R`في فولدر تجربة، اعمل مشروع Rust صغير ([[cargo new hello-cli --vcs none]]) وابنيه ([[cargo build]])، وبعدين [[cargo clean]]. اتفرّج على السطر اللي بيطبعه ([[Removed … files]]) وعلى إن [[target]] اختفى و [[Cargo.toml]] و [[src]] لسه موجودين.`,
+          teach: R`## ١. السؤال الأول: مين صاحب الفولدر؟
+
+الحجم لوحده مش بيقولك تمسح ولا لأ. فولدرين حجمهم ١٠ جيجا ممكن يكون واحد فيهم كاش بيتنزل تاني في دقيقة، والتاني فيديوهات مالهاش نسخة تانية. عشان كده كل حاجة لقيتها في الدرس اللي فات بتتحط في خانة من التلاتة دول:
+
+| النوع | أمثلة | إزاي يتمسح |
+|---|---|---|
+| كاش أداة | [[uv]]، [[pip]]، [[npm-cache]]، [[.gradle\caches]] | بأمر الأداة نفسها |
+| بيتبني تاني من المشروع | [[target]]، [[.next]]، [[node_modules]]، [[build]] | بس لو ملف العلامة جنبه، ومفيش حاجة شغالة |
+| ملفاتك | [[Downloads]]، فيديوهات، مشاريع قديمة | قرار: نقل أو أرشيف، مش تنضيف |
+
+ليه أمر الأداة مش المسح باليد؟ لأن الأداة عارفة شكل الكاش بتاعها: [[uv cache prune]] بيسيب اللي لسه مستخدم، و [[npm cache verify]] بيصلّح الفهرس. المسح باليد ممكن يسيب الكاش نصّه ممسوح ونصّه لأ، أو يمسح ملف برنامج شغال دلوقتي بيستخدمه.
+
+## ٢. المعمل: كاشات في فولدر لوحدها
+
+مش هنمسح كاش جهازك الحقيقي. كل أداة من التلاتة بتقبل متغيّر بيغيّر مكان الكاش، فبنوجّه التلاتة لفولدر معمل:
+
+~~~powershell
+$L = 'C:\lab'                                  # فولدر تجربة بتاعك
+$env:UV_CACHE_DIR     = "$L\caches\uv"
+$env:PIP_CACHE_DIR    = "$L\caches\pip"
+$env:npm_config_cache = "$L\caches\npm"
+uv cache dir; py -m pip cache dir; npm config get cache
+~~~
+
+~~~text
+C:\lab\caches\uv
+c:\lab\caches\pip
+C:\lab\caches\npm
+~~~
+
+- الأوامر التلاتة بتأكد إن الكاش بقى في المعمل قبل ما تمسح أي حاجة. **دايمًا** اسأل الأداة «الكاش فين؟» الأول.
+- المتغيّرات دي بتعيش في الشباك ده بس؛ تقفله والأدوات ترجع لكاشها العادي.
+
+املا الكاش بحاجة صغيرة:
+
+~~~powershell
+uv run --no-project --with six python -c "import six; print(six.__version__)"
+py -m pip download six==1.16.0 -d "$L\dl" -q
+npx -y cowsay@1.6.0 hi
+~~~
+
+والحجم (بنفس طريقة الدرس اللي فات):
+
+~~~text
+npm      3,568 KB
+pip         63 KB
+uv         674 KB
+npm\_cacache     2,431 KB
+npm\_logs           32 KB
+npm\_npx         1,105 KB
+~~~
+
+لاحظ إن [[npm-cache]] جواه تلات حاجات مختلفة: [[_cacache]] (الحزم اللي اتنزلت)، و [[_logs]] (لوجات)، و [[_npx]] (الحزم اللي اتشغلت بـ [[npx]]).
+
+## ٣. كل كاش بأمره
+
+~~~powershell
+uv cache prune
+uv cache clean
+~~~
+
+~~~text
+Pruning cache at: caches\uv
+Removed 25 files (604.5KiB)
+Clearing cache at: caches\uv
+Removed 19 files (69.5KiB)
+~~~
+
+- [[prune]] شال اللي مفيش بيئة بتستخدمه (هنا تقريبًا كله، لأن [[uv run --with]] بيعمل بيئة مؤقتة). على جهاز حقيقي [[prune]] بيكسب جزء كبير من غير ما مشاريعك تحتاج تنزّل تاني.
+- [[clean]] شال الباقي. السطر [[Removed … files (…)]] هو اللي بيقولك كسبت كام.
+
+~~~powershell
+py -m pip cache purge
+~~~
+
+~~~text
+Files removed: 8 (64 kB)
+~~~
+
+و npm:
+
+~~~powershell
+npm cache clean
+~~~
+
+~~~text
+npm error As of npm@5, the npm cache self-heals from corruption issues by treating integrity mismatches as cache misses.
+npm error As a result, data extracted from the cache is guaranteed to be valid.
+npm error If you want to make sure everything is consistent, use $__btnpm cache verify$__bt instead.
+npm error Deleting the cache can only make npm go slower, and is not likely to correct any problems you may be encountering!
+...
+npm error If you're sure you want to delete the entire cache, rerun this command with --force.
+~~~
+
+- npm **رافض** (exit 1)، وبيقولك ليه: الكاش بيصلّح نفسه، ومسحه بيبطّأ بس. لو هدفك «الكاش بايظ»، الأمر الصح [[npm cache verify]]. لو هدفك المساحة، زوّد [[--force]]:
+
+~~~powershell
+npm cache clean --force
+~~~
+
+~~~text
+npm warn using --force Recommended protections disabled.
+~~~
+
+وبعدها قيس تاني:
+
+~~~text
+npm\_logs           37 KB
+npm\_npx         1,105 KB
+~~~
+
+**الفخ:** [[_cacache]] اتمسح، بس [[_npx]] فضل زي ما هو. على جهاز حقيقي ده ممكن يبقى جيجات (كل أداة اتشغلت بـ [[npx]]، ومنها سيرفرات بتشتغل في الخلفية). ليه أمر لوحده:
+
+~~~powershell
+npm cache npx ls
+npm cache npx rm e3e1d528ee105f80
+~~~
+
+~~~text
+e3e1d528ee105f80: cowsay@1.6.0
+Removing npx key at C:\lab\caches\npm\_npx\e3e1d528ee105f80
+~~~
+
+- [[ls]] بيوريك كل مفتاح والحزمة اللي وراه، فتختار. لو حزمة منهم شغالة دلوقتي (سيرفر)، سيبها.
+- [[npm cache npx rm]] من غير مفتاح بيمسحهم كلهم (السطر بتاعه في [[npm cache --help]] بيقول إن المفتاح اختياري). الأمان إنك تمسح بالمفتاح.
+- الأوامر دي موجودة في npm الجديد (هنا 11.19). لو [[npm cache npx]] قالك إنه مش موجود، حدّث npm أو امسح فولدرات [[_npx]] واحد واحد.
+
+## ٤. الفولدرات اللي بتتبني تاني: قاعدة العلامة
+
+[[target]] بتاع Rust بيتبني من [[Cargo.toml]]. ومشروع Rust بيمسح فولدره بأمره:
+
+~~~bash
+cargo new hello-cli --vcs none -q
+cd hello-cli && cargo build -q; ls
+cargo clean; ls
+~~~
+
+~~~text
+Cargo.lock
+Cargo.toml
+src
+target
+     Removed 26 files, 3.0MiB total
+Cargo.lock
+Cargo.toml
+src
+~~~
+
+بس لما يبقى عندك ٣٠ مشروع في ٣ درايفات، مش هتدخل كل واحد. فبتكتب سكربت يلاقيهم. والسؤال: إزاي يعرف إن فولدر اسمه [[build]] بيتبني تاني فعلًا، ومش فولدر فيديوهات حد سمّاه [[build]]؟ **ملف العلامة**:
+
+| الفولدر | لازم جنبه | ليه |
+|---|---|---|
+| [[target]] | [[Cargo.toml]] | ده اللي بيبني [[target]] |
+| [[.next]] | [[package.json]] | مشروع Next |
+| [[node_modules]] | [[package.json]] **و** [[package-lock.json]] | من غير lockfile، [[npm install]] ممكن ينزّل نسخ تانية غير اللي كانت شغالة |
+| [[build]] | [[pubspec.yaml]] | مشروع Flutter (و [[flutter clean]] بيمسحه) |
+
+معمل بمشاريع مخترعة (ملفات بحجم من غير بيانات):
+
+~~~powershell mkproj.ps1
+param([string]$Root = "$PSScriptRoot\projects")
+function New-Big($p, $mb) { $null = New-Item -ItemType Directory -Force (Split-Path $p); $f = [IO.File]::Create($p); $f.SetLength($mb * 1MB); $f.Close() }
+function New-Txt($p) { $null = New-Item -ItemType Directory -Force (Split-Path $p); Set-Content $p 'x' }
+New-Txt "$Root\rust-app\Cargo.toml";        New-Big "$Root\rust-app\target\debug\app.exe" 30
+New-Txt "$Root\shop-site\package.json";      New-Txt "$Root\shop-site\package-lock.json"
+New-Big "$Root\shop-site\.next\cache\big.pack" 12; New-Big "$Root\shop-site\node_modules\react\index.js" 8
+New-Txt "$Root\old-tool\package.json";       New-Big "$Root\old-tool\node_modules\left\index.js" 6
+New-Big "$Root\video-notes\build\final-cut.mp4" 20
+New-Txt "$Root\mobile-app\pubspec.yaml";     New-Big "$Root\mobile-app\build\app.apk" 15
+New-Big "$Root\shop-site\node_modules\react\node_modules\inner\i.js" 2
+~~~
+
+- [[old-tool]] فيه [[package.json]] من غير lockfile: لازم يتساب.
+- [[video-notes\build]] مالوش علامة خالص: ده فيديو مش build.
+- [[node_modules]] جوه [[node_modules]]: لازم يتحسب **مرة واحدة** جوه الأب.
+
+والسكربت:
+
+~~~powershell rebuildable.ps1
+param([string]$Root = '.', [switch]$Delete)
+# folder name => the marker files that must sit beside it (all of them)
+$rules = @{
+  'target'       = @('Cargo.toml')
+  '.next'        = @('package.json')
+  'node_modules' = @('package.json', 'package-lock.json')
+  'build'        = @('pubspec.yaml')
+}
+$opt = [System.IO.EnumerationOptions]::new()
+$opt.RecurseSubdirectories = $true; $opt.IgnoreInaccessible = $true
+$opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+$queue = [System.Collections.Generic.Queue[string]]::new()
+$base = (Resolve-Path $Root).Path
+$queue.Enqueue($base)
+$found = @()
+while ($queue.Count) {
+  $dir = $queue.Dequeue()
+  foreach ($sub in [IO.Directory]::GetDirectories($dir)) {
+    $name = Split-Path $sub -Leaf
+    if ($name -eq '.git') { continue }
+    if ($rules.ContainsKey($name)) {
+      $ok = @($rules[$name] | Where-Object { -not (Test-Path (Join-Path $dir $_)) }).Count -eq 0
+      $mb = 0; foreach ($f in [IO.DirectoryInfo]::new($sub).EnumerateFiles('*', $opt)) { $mb += $f.Length }
+      $found += [pscustomobject]@{ Path = $sub.Substring($base.Length).TrimStart('\'); MB = [math]::Round($mb / 1MB); Safe = $ok }
+      continue   # never walk inside: node_modules inside node_modules is already counted
+    }
+    $queue.Enqueue($sub)
+  }
+}
+$found | Sort-Object MB -Descending | Format-Table -AutoSize
+$safe = @($found | Where-Object Safe)
+"safe to delete: {0} folders, {1} MB" -f $safe.Count, ($safe | Measure-Object MB -Sum).Sum
+if (-not $Delete) { 'dry run: nothing deleted (add -Delete)'; return }
+$failed = 0
+foreach ($r in $safe) {
+  $full = Join-Path $base $r.Path
+  Remove-Item -LiteralPath $full -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $full) { $failed++; "STILL THERE: $($r.Path)" }
+}
+"deleted: {0}  failed: {1}" -f ($safe.Count - $failed), $failed
+~~~
+
+سطر سطر للأجزاء الجديدة:
+
+- [[$rules]]: hashtable، المفتاح اسم الفولدر والقيمة قايمة ملفات **كلها** لازم تبقى موجودة.
+- [[Queue[string]]]: بحث بالعرض (BFS): بناخد فولدر من أول الطابور، ونحط ولاده في آخره. مش بنستخدم [[Get-ChildItem -Recurse]] لأننا **عايزين نوقف** عند [[node_modules]] ومندخلش جوّاه (فيه آلاف الفولدرات، ومنها [[node_modules]] تانية).
+- [[if ($name -eq '.git') { continue }]]: [[.git]] مالوش دعوة، والدخول فيه بطيء.
+- [[$ok = @(… Where-Object { -not (Test-Path …) }).Count -eq 0]]: اعدّ ملفات العلامة **الناقصة**؛ لو صفر يبقى كلها موجودة. [[@()]] عشان [[.Count]] يشتغل حتى لو ناقص ملف واحد (فخ الدرس اللي فات).
+- [[continue]] بعد ما لقيناه: مش بنحطه في الطابور، فاللي جوّاه ميتعدّش تاني.
+- [[$base = (Resolve-Path $Root).Path]]: المسار الكامل، عشان [[Substring]] يقصّ صح لو اديته اسم نسبي زي [[projects]].
+- مفيش [[-Delete]]؟ يطبع ويخرج. **الـ dry run هو الافتراضي**: عشان تمسح لازم تطلب ده بنفسك.
+
+~~~powershell
+pwsh -NoProfile -File rebuildable.ps1 projects
+~~~
+
+~~~text
+Path                      MB  Safe
+----                      --  ----
+rust-app\target        30.00  True
+video-notes\build      20.00 False
+mobile-app\build       15.00  True
+shop-site\.next        12.00  True
+shop-site\node_modules 10.00  True
+old-tool\node_modules   6.00 False
+
+safe to delete: 4 folders, 67 MB
+dry run: nothing deleted (add -Delete)
+~~~
+
+- [[shop-site\node_modules]] = ١٠ (٨ + ٢ اللي جوه [[node_modules]] الداخلي)، وسطر واحد بس: الداخلي متعدّش لوحده.
+- [[video-notes\build]] (٢٠) أكبر من حاجات كتير اتعلّمت [[True]]، بس [[False]]: مفيش [[pubspec.yaml]]. **الحجم مش سبب للمسح.**
+- السكربت ده بيشتغل في [[pwsh]] 7 بس ([[EnumerationOptions]] مش موجود في 5.1، زي الدرس اللي فات).
+
+## ٥. ملف مقفول: Remove-Item سكت والفولدر لسه موجود
+
+برنامج شغال (dev server، محرر، build) فاتح ملف جوه [[.next]]. جرّب تمسح من غير ما تسكت الأخطاء:
+
+~~~powershell
+$lock = [IO.File]::Open("$PWD\p2\shop-site\.next\cache\big.pack", 'Open', 'Read', 'None')
+Remove-Item -LiteralPath "$PWD\p2\shop-site\.next" -Recurse -Force
+"exit ok? $?"
+$lock.Close()
+~~~
+
+~~~text
+Remove-Item: …
+     | The process cannot access the file
+     | '…\p2\shop-site\.next\cache\big.pack'
+     | because it is being used by another process.
+Remove-Item: …
+     | The directory is not empty. : '…\p2\shop-site\.next\cache'.
+Remove-Item: …
+     | The directory is not empty. : '…\p2\shop-site\.next'.
+exit ok? False
+~~~
+
+- [[[IO.File]::Open(…, 'None')]] بيقلّد برنامج فاتح الملف ومانع حد تاني يلمسه ([[FileShare.None]]).
+- خطأ واحد في ملف = الفولدرين اللي فوقه «not empty». الباقي اتمسح فعلًا، يعني [[.next]] بقى **نصّه** ممسوح.
+
+في سكربت بيلف على ٣٠ فولدر، الأخطاء الحمرا دي بتملا الشاشة، فالناس بتحط [[-ErrorAction SilentlyContinue]]. ساعتها **مفيش ولا كلمة**، وتفتكر إنه اتمسح. عشان كده السكربت بيسأل بعدها: [[Test-Path]]. نفس المعمل بـ [[-Delete]] والملف مفتوح:
+
+~~~text
+STILL THERE: shop-site\.next
+deleted: 3  failed: 1
+~~~
+
+وبعد ما الملف اتقفل، نفس الأمر تاني:
+
+~~~text
+Path                     MB  Safe
+----                     --  ----
+video-notes\build     20.00 False
+shop-site\.next       12.00  True
+old-tool\node_modules  6.00 False
+
+safe to delete: 1 folders, 12 MB
+deleted: 1  failed: 0
+~~~
+
+- [[failed]] رقم حقيقي مش إحساس. والمرة التانية لقى اللي فاضل بس، فتشغيله أكتر من مرة آمن.
+
+## ٦. قبل ما تمسح: فيه حاجة شغالة في المشروع ده؟
+
+ملف مقفول بيكشف نفسه. الأخطر: [[cargo build]] أو dev server شغال **دلوقتي** ومش فاتح ملف في اللحظة دي. تمسح [[target]] في نص الـ build فيبوظ، ويعيد بناء كل حاجة من الأول. [[Get-Process]] بيقولك الاسم بس ([[node]])، مش شغال فين. [[Win32_Process]] فيه سطر الأمر كامل:
+
+~~~powershell
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
+  Where-Object CommandLine -like '*shop-site*' |
+  ForEach-Object { "{0}  {1}" -f $_.ProcessId, $_.CommandLine }
+~~~
+
+~~~text
+PID  "C:\Program Files\nodejs\node.exe" -e "setTimeout(()=>{},15000)" .\p2\shop-site\dev-server.js
+~~~
+
+- [[-Filter "Name='node.exe'"]] بيتنفذ في WMI نفسه، أسرع من إنك تجيب كل العمليات وتفلتر.
+- [[CommandLine]] فيه المسار اللي العملية اشتغلت عليه، فتعرف إنها تبع [[shop-site]]. (في التمرين التحدي السكربت بيعمل ده لوحده.)
+- مش كل برنامج بيكتب مسار المشروع في سطر أمره؛ لو الفحص طلع فاضي ومش متأكد، اقفل المحرر والـ dev servers الأول.
+
+## ٧. قيس اللي كسبته، وسيب اللي محتاج Admin
+
+~~~powershell
+$before = (Get-PSDrive C).Free
+# … التنضيف …
+"{0:N1} GB freed" -f (((Get-PSDrive C).Free - $before) / 1GB)
+~~~
+
+حاجات بتلاقيها في الدرس اللي فات بس **متتمسحش من شباك عادي**: WinSxS (بيتنضف بـ [[Dism /Online /Cleanup-Image /StartComponentCleanup]] من شباك Admin)، والـ [[pagefile.sys]] (حجمه بيتغيّر من إعدادات الـ virtual memory وبيصغر بعد restart). دول من وثائق مايكروسوفت، ومتجربوش هنا لأنهم بيغيّروا الجهاز.
+
+## ٨. البدايل المرفوضة
+
+- **تمسح [[%TEMP%]] كله أو [[AppData]] بالجملة:** فيهم ملفات برامج شغالة دلوقتي وبيانات برامج (إعدادات، جلسات). اللي مقفول هيفشل، والباقي ممكن يبوّظ برنامج مفتوح.
+- **«منظّف» أو Storage Sense من غير ما تعرف السبب:** ممكن يكسب شوية، بس مش هتعرف إيه اللي ملا الهارد، فهيتملي تاني.
+- **تمسح [[node_modules]] من غير lockfile:** [[npm install]] بعدها ممكن يجيب نسخ أحدث والمشروع يقع.
+- **تمسح [[_npx]] كله والأدوات بتاعته شغالة:** خد المفاتيح بـ [[npm cache npx ls]] وامسح اللي مش شغال.
+
+## ٩. إزاي تتأكد، وإزاي متتكررش
+
+- **التأكيد:** [[failed: 0]] من السكربت، والرقم من [[Get-PSDrive]] اتحرك، والمشاريع لسه بتتبني ([[cargo build]]، [[npm ci]]).
+- **الوقاية:** [[uv cache prune]] و [[npm cache npx ls]] كل فترة، و [[cargo clean]] للمشاريع اللي مبتشتغلش عليها، وشغّل السكربت بالـ dry run كل شهر عشان تشوف الرقم قبل ما يبقى أزمة.`,
+          deep: {
+            why: R`المساحة اللي بتروح على جهاز مبرمج أغلبها حاجات **بتتعمل تاني لوحدها**: كاشات أدوات وفولدرات build. دي اللي تتمسح من غير خسارة. بس لو مسحت بالجملة، ممكن تاخد معاها ملف مالوش نسخة، أو تمسح [[node_modules]] لمشروع ملوش lockfile، أو [[target]] وسط build شغال. الأسئلة التلاتة (مين صاحبه؟ فيه علامة؟ فيه حاجة شغالة؟) هي اللي بتفرّق بين «كسبت ٢٥ جيجا» و«بوظت مشروع».`,
+            how: R`(١) لكل كاش: اسأل الأداة عن مكانه ([[uv cache dir]]، [[pip cache dir]]، [[npm config get cache]])، وبعدين أمرها ([[uv cache prune]] ثم [[clean]]، [[pip cache purge]]، [[npm cache clean --force]]، و [[npm cache npx ls]]/[[rm]] لـ [[_npx]]). (٢) للفولدرات اللي بتتبني تاني: السكربت بيمشي BFS ويقف عند الفولدر اللي اسمه في القواعد، ويتأكد إن كل ملفات العلامة جنبه، ويعرض dry run. (٣) قبل [[-Delete]]: اتأكد مفيش عملية شغالة ([[Win32_Process]] و [[CommandLine]]). (٤) بعد كل [[Remove-Item]]: [[Test-Path]]، واعدّ اللي فشل. (٥) قيس بـ [[Get-PSDrive]]. الترتيب ده بيخلي كل حاجة بتتمسح ليها سبب مكتوب.`,
+            when: R`لما الدرس اللي فات يطلعلك كاشات أدوات أو فولدرات مشاريع كبيرة. ولما تخلص مشروع ومش هترجعله قريب ([[cargo clean]]، [[node_modules]]). ولما [[npx]] يبقى بطيء أو بايظ (جرّب [[npm cache verify]] الأول، مش المسح). ومش لما الكبير يطلع ملفاتك أنت: دي محتاجة نقل أو أرشيف.`,
+            mistakes: R`- [[npm cache clean --force]] وتفتكر إن npm كله اتمسح: [[_npx]] فضل.
+- [[-ErrorAction SilentlyContinue]] من غير [[Test-Path]] بعده: الفولدر المقفول بيفضل، ومفيش رسالة.
+- قاعدة بالاسم بس ([[build]] = امسح): فولدر فيديوهات اسمه [[build]] يروح.
+- [[node_modules]] من غير lockfile: الـ install الجديد مش نفس النسخ.
+- تنسى إن متغيّرات الكاش اللي بتحطها في المعمل بتعيش في الشباك ده بس، فتفتكر إنك مسحت كاش الجهاز.
+- [[-like "*$project*"]] على مسار فيه أقواس مربعة: الأقواس بتتفهم wildcard. استخدم [[.Contains()]] لو مساراتك فيها أقواس.`,
+          },
+          sol: R`اتجرّب في [[pwsh -NoProfile]] 7.7 على ويندوز: كاشات uv 0.10.7 و pip 25.3 و npm 11.19.1 متوجهة بـ [[UV_CACHE_DIR]] و [[PIP_CACHE_DIR]] و [[npm_config_cache]] لفولدر معمل جوه scratchpad (المسار اتختصر في الدرس لـ [[C:\lab]])، و [[cargo clean]] على مشروع [[cargo new]] جديد (cargo 1.100.1)، ومشاريع مخترعة بملفات [[SetLength]]، وملف مقفول بـ [[FileShare.None]]، وعملية node شغالة باسم مشروع مخترع. من الوثائق بس: [[npm cache npx rm]] من غير مفتاح، و [[flutter clean]]، و DISM و pagefile (محتاجين Admin ومتجربوش).`,
+          ref: [
+            { t: "uv: Caching (uv cache clean / prune)", url: "https://docs.astral.sh/uv/concepts/cache/" },
+            { t: "pip cache", url: "https://pip.pypa.io/en/stable/cli/pip_cache/" },
+            { t: "npm cache (clean, verify, npx ls/rm)", url: "https://docs.npmjs.com/cli/v11/commands/npm-cache" },
+            { t: "cargo clean", url: "https://doc.rust-lang.org/cargo/commands/cargo-clean.html" },
+            { t: "Win32_Process class (CommandLine)", url: "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-process" },
+            { t: "Clean up the WinSxS folder (DISM)", url: "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`عملت [[npm cache clean --force]] ولسه [[npm-cache]] واخد مساحة. إيه اللي فاضل، وإزاي تشوفه وتمسح حزمة واحدة منه بس؟`, done: R`عرفت إن [[_npx]] اللي فاضل، وشفت المفاتيح بـ [[npm cache npx ls]]، ومسحت واحد بـ [[npm cache npx rm <key>]].`, sol: R`~~~powershell
+npm cache npx ls
+npm cache npx rm e3e1d528ee105f80
+~~~
+
+~~~text
+e3e1d528ee105f80: cowsay@1.6.0
+Removing npx key at C:\lab\caches\npm\_npx\e3e1d528ee105f80
+~~~
+
+- [[npm cache clean --force]] بيمسح [[_cacache]] بس (الحزم اللي اتنزلت بـ [[npm install]]). الحزم اللي اتشغلت بـ [[npx]] متسطبة في [[_npx\<key>]]، كل واحدة في فولدر بـ [[node_modules]] كامل.
+- [[ls]] بيربط كل مفتاح بالحزمة، فتمسح اللي متعرفهوش أو مبقيتش تستخدمه، وتسيب اللي شغال (زي سيرفر بيشتغل بـ [[npx]] في الخلفية).
+- بعد [[rm]]، عدد الفولدرات في [[_npx]] بقى [[0]] في المعمل.` },
+            { lvl: 'تطبيق', t: R`زوّد على [[rebuildable.ps1]] قاعدة لـ [[.venv]]: يتمسح بس لو جنبه [[pyproject.toml]] **و** [[uv.lock]]. جرّبه على مشروعين: [[api]] (فيه الاتنين) و [[course-notes]] (مفيهوش حاجة).`, done: R`[[api\.venv]] طلع [[True]] و [[course-notes\.venv]] طلع [[False]]، و [[safe to delete: 1 folders, 9 MB]].`, sol: R`سطر واحد زيادة في [[$rules]]:
+
+~~~powershell
+$rules = @{
+  'target'       = @('Cargo.toml')
+  '.next'        = @('package.json')
+  'node_modules' = @('package.json', 'package-lock.json')
+  'build'        = @('pubspec.yaml')
+  '.venv'        = @('pyproject.toml', 'uv.lock')
+}
+~~~
+
+والمعمل:
+
+~~~powershell d2.ps1
+$R = "$PSScriptRoot\p3"
+function New-Big($p, $mb) { $null = New-Item -ItemType Directory -Force (Split-Path $p); $f = [IO.File]::Create($p); $f.SetLength($mb * 1MB); $f.Close() }
+New-Item -ItemType Directory -Force "$R\api" | Out-Null; Set-Content "$R\api\pyproject.toml" 'x'; Set-Content "$R\api\uv.lock" 'x'
+New-Big "$R\api\.venv\Lib\site-packages\big.pyd" 9
+New-Big "$R\course-notes\.venv\Lib\site-packages\old.pyd" 4
+~~~
+
+~~~text pwsh -NoProfile -File rebuildable2.ps1 p3
+Path                 MB  Safe
+----                 --  ----
+api\.venv          9.00  True
+course-notes\.venv 4.00 False
+
+safe to delete: 1 folders, 9 MB
+dry run: nothing deleted (add -Delete)
+~~~
+
+- ليه [[uv.lock]] كمان؟ نفس سبب [[node_modules]]: من غير lockfile، [[uv sync]] ممكن ينزّل نسخ تانية. ومع الـ lock البيئة بترجع زي ما كانت.
+- [[course-notes]] ممكن تكون بيئة حد عملها بإيده ومالهاش ملف يبنيها تاني، فبتتساب.
+- السكربت نفسه متغيّرش: القواعد بيانات، فالإضافة سطر واحد.` },
+            { lvl: 'تحدي', t: R`خلّي [[rebuildable.ps1]] قبل المسح يسيب أي فولدر مشروعه فيه عملية شغالة دلوقتي (المسار بتاع المشروع ظاهر في [[CommandLine]] بتاع العملية). جرّبه وفيه عملية node شغالة على [[rust-app]].`, done: R`طبع [[BUSY (process running): rust-app\target]]، ومسح التلاتة التانيين بس: [[deleted: 3  failed: 0]].`, sol: R`قبل سطر [[$safe = …]]:
+
+~~~powershell
+# command lines of everything running now (one query, reused)
+$running = @(Get-CimInstance Win32_Process | Where-Object CommandLine | Select-Object -ExpandProperty CommandLine)
+foreach ($r in $found | Where-Object Safe) {
+  $project = Split-Path (Join-Path $base $r.Path)
+  if ($running | Where-Object { $_ -like "*$project*" }) { $r.Safe = $false; "BUSY (process running): $($r.Path)" }
+}
+~~~
+
+التجربة (عملية node بتقلّد watcher شغال في [[rust-app]]):
+
+~~~powershell d3.ps1
+& "$PSScriptRoot\mkproj.ps1" "$PSScriptRoot\p4"
+$p = Start-Process node -ArgumentList '-e', '"setTimeout(()=>{},20000)"', "$PSScriptRoot\p4\rust-app\watch.js" -PassThru -WindowStyle Hidden
+Start-Sleep 1
+& "$PSScriptRoot\rebuildable3.ps1" "$PSScriptRoot\p4" -Delete
+Stop-Process -Id $p.Id
+~~~
+
+~~~text
+Path                      MB  Safe
+----                      --  ----
+rust-app\target        30.00  True
+video-notes\build      20.00 False
+mobile-app\build       15.00  True
+shop-site\.next        12.00  True
+shop-site\node_modules 10.00  True
+old-tool\node_modules   6.00 False
+
+BUSY (process running): rust-app\target
+safe to delete: 3 folders, 37 MB
+deleted: 3  failed: 0
+~~~
+
+- [[Get-CimInstance Win32_Process]] مرة واحدة بس، مش لكل فولدر: الاستعلام بطيء نسبيًا.
+- [[Where-Object CommandLine]] بيشيل العمليات اللي [[CommandLine]] بتاعها فاضي (عمليات النظام اللي مش مسموحلك تشوف سطرها من شباك عادي).
+- [[Split-Path]] على مسار [[target]] = فولدر المشروع؛ أي عملية سطرها فيه المسار ده تخلّي [[Safe = $false]].
+- الجدول اتطبع قبل الفحص فلسه بيقول [[True]] لـ [[rust-app]]، بس [[$safe]] بيتحسب بعده، فـ [[rust-app\target]] متمسحش ([[37]] بدل [[67]]).
+- [[Stop-Process -Id $p.Id]]: بنقفل العملية اللي إحنا شغلناها بس، بالرقم.` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$d = Join-Path $PWD 'rb-lab'; New-Item -ItemType Directory $d -Force | Out-Null
+function New-Big($p, $mb) { $null = New-Item -ItemType Directory -Force (Split-Path $p); $f = [IO.File]::Create($p); $f.SetLength($mb * 1MB); $f.Close() }
+function New-Txt($p) { $null = New-Item -ItemType Directory -Force (Split-Path $p); Set-Content $p 'x' }
+New-Txt "$d\rust-app\Cargo.toml"; New-Big "$d\rust-app\target\debug\app.exe" 30
+New-Txt "$d\shop-site\package.json"; New-Txt "$d\shop-site\package-lock.json"
+New-Big "$d\shop-site\.next\cache\big.pack" 12; New-Big "$d\shop-site\node_modules\react\index.js" 8
+New-Txt "$d\old-tool\package.json"; New-Big "$d\old-tool\node_modules\left\index.js" 6
+New-Big "$d\video-notes\build\final-cut.mp4" 20
+New-Txt "$d\mobile-app\pubspec.yaml"; New-Big "$d\mobile-app\build\app.apk" 15
+New-Big "$d\shop-site\node_modules\react\node_modules\inner\i.js" 2
+$rules = @{ 'target' = @('Cargo.toml'); '.next' = @('package.json'); 'node_modules' = @('package.json', 'package-lock.json'); 'build' = @('pubspec.yaml') }
+$opt = [System.IO.EnumerationOptions]::new(); $opt.RecurseSubdirectories = $true; $opt.IgnoreInaccessible = $true
+$queue = [System.Collections.Generic.Queue[string]]::new(); $queue.Enqueue($d); $found = @()
+while ($queue.Count) { $dir = $queue.Dequeue()
+  foreach ($sub in [IO.Directory]::GetDirectories($dir)) { $name = Split-Path $sub -Leaf
+    if ($rules.ContainsKey($name)) {
+      $ok = @($rules[$name] | Where-Object { -not (Test-Path (Join-Path $dir $_)) }).Count -eq 0
+      $mb = 0; foreach ($f in [IO.DirectoryInfo]::new($sub).EnumerateFiles('*', $opt)) { $mb += $f.Length }
+      $found += [pscustomobject]@{ Path = $sub; MB = [math]::Round($mb / 1MB); Safe = $ok }; continue }
+    $queue.Enqueue($sub) } }
+$safe = @($found | Where-Object Safe)
+"safe to delete: {0} folders, {1} MB" -f $safe.Count, ($safe | Measure-Object MB -Sum).Sum
+$lock = [IO.File]::Open("$d\shop-site\.next\cache\big.pack", 'Open', 'Read', 'None')
+$failed = 0
+foreach ($r in $safe) { Remove-Item -LiteralPath $r.Path -Recurse -Force -ErrorAction SilentlyContinue; if (Test-Path -LiteralPath $r.Path) { $failed++ } }
+$lock.Close()
+"deleted: {0}  failed: {1}" -f ($safe.Count - $failed), $failed
+"video kept: $(Test-Path "$d\video-notes\build\final-cut.mp4")"`, expect: [R`safe to delete: 4 folders, 67 MB`, R`deleted: 3  failed: 1`, R`video kept: True`], timeout: 60 },
+          ],
+        },
       ],
     }
 ]);

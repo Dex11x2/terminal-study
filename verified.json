@@ -15489,6 +15489,11 @@
   "date": "2026-11-03",
   "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
  },
+ "ps|تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها": {
+  "hash": "d5f82c127329",
+  "date": "2026-12-22",
+  "on": "Windows pwsh 7.7 + Git Bash (cargo); isolated uv/pip/npm caches in scratchpad lab"
+ },
  "ps|رموز PowerShell": {
   "hash": "8d43eea14321",
   "date": "2026-11-03",
