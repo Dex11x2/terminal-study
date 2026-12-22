@@ -1272,7 +1272,597 @@ c="console.log('ok');"; while [ $__{#c} -lt 40000 ]; do c="$c;;;;;;;;;;;;;;;;;;;
 echo "len=$__{#c}"; run_js "$c"
 run_js 'console.log("100%")'`, expect: [R`ok`, R`100%`] },
           ],
-        }
+        },
+        {
+          cmd: "طبقات الـ escape: الـ backslash بيتاكل في السكة",
+          title: "كود بيكتب كود: الـ backslash بيضيع في طبقة من الطبقات (bash، PowerShell، string في JS، regex)، فيطلع «Invalid regular expression flags» أو حرف غريب أو نتيجة غلط من غير خطأ",
+          learn: R`تعدّ الطبقات اللي النص بيعدّي عليها قبل ما يوصل للبرنامج الأخير، وتعرف كل طبقة بتعمل إيه في الـ backslash: double quotes في bash، و PowerShell 5.1 مع البرامج الخارجية، والـ string و template literal في JavaScript، و [[new RegExp]]. وتحل المشكلة بإنك تشيل طبقات مش بإنك تزوّد backslashes: ملف، أو heredoc مقفول، أو [[String.raw]]. وتتأكد بـ [[od -c]] و [[grep -o '\\']].`,
+          out: R`سكربت بيولّد [[out.js]]: [[SyntaxError: Invalid regular expression flags]]، و [[cat out.js]] بيبيّن [[/^/api/(w+)/]] من غير ولا backslash. بعد [[String.raw]]: [[users]] و ٣ backslashes في الملف.`,
+          desc: R`سكربت Node بيكتب ملف JavaScript تاني فيه regex: [[/^\/api\/(\w+)/]]. الملف الناتج وقع بـ [[SyntaxError: Invalid regular expression flags]].
+1. **العَرَض:** الخطأ في الملف **المتولّد**، والسطر اللي في الخطأ مفيهوش ولا [[\]].
+2. **التضييق:** [[grep -o '\\' out.js | wc -l]] = [[0]]. الـ backslashes ضاعت قبل ما الملف يتكتب.
+3. **السبب:** الكود المتولّد كان جوه template literal، و JavaScript بيقرا [[\/]] كـ [[/]] و [[\w]] كـ [[w]]. فبقى [[/^/api/(w+)/]]: regex [[/^/]] وبعدها [[api]] كـ flags.
+4. **الحل:** [[String.raw$__bt...$__bt]] (بيسيب الـ backslash زي ما هو)، أو تقرا الكود من ملف، أو تكتبه بـ heredoc مقفول.
+5. **التأكيد:** [[grep]] بيعدّ ٣، و [[node out.js]] بيطبع [[users]].
+6. **المنع:** متحطش كود جوه كود جوه أمر. كل طبقة بتشيلها = مكان أقل للغلط.`,
+          example: R`node gen.js && node out.js
+grep -o '\\' out.js | wc -l
+printf '%s\n' "a\\tb" 'a\\tb'
+node -e "console.log('a\\tb')" | od -c
+node -e 'process.stdout.write($__btx\u00a0y$__bt)' | od -c
+node fix1.js && node out.js`,
+          lines: [
+            R`بيشغّل المولّد، وبعدين الملف اللي اتولّد. التاني بيقع بـ [[SyntaxError: Invalid regular expression flags]].`,
+            R`[[grep -o]] بيطبع كل backslash لوحده في سطر، و [[wc -l]] بيعدّهم. [[0]] = ضاعوا كلهم. ([[\\]] جوه single quotes = backslash واحد لـ grep، لأن grep نفسه طبقة.)`,
+            R`نفس النص مرتين: جوه double quotes bash بيحوّل [[\\]] لـ [[\]] فيطبع [[a\tb]]. وجوه single quotes مبيلمسش حاجة فيطبع [[a\\tb]].`,
+            R`bash خلّى [[\\t]] بقت [[\t]]، و JavaScript قرا [[\t]] كـ tab. [[od -c]] بيبيّن الحرف الحقيقي: [[a  \t  b]].`,
+            R`template literal: [[\u00a0]] بقى الحرف نفسه (non-breaking space)، و [[od -c]] بيبيّنه كـ بايتين [[302 240]] (UTF-8).`,
+            R`نفس المولّد بس بـ [[String.raw]]: الملف فيه الـ regex صح، والناتج [[users]].`,
+          ],
+          try: R`اكتب سكربت Node بيكتب ملف فيه [[console.log("a\tb")]] باستخدام template literal عادي، وبعدين بـ [[String.raw]]. شغّل الملفين واعمل [[od -c]] على كل واحد: فين الـ tab الحقيقي وفين الـ [[\t]] المكتوبة؟`,
+          teach: R`## ١. القضية
+
+~~~js gen.js
+const fs = require('fs');
+const code = $__btconst m = "/api/users".match(/^\/api\/(\w+)/);
+console.log(m[1]);
+$__bt;
+fs.writeFileSync('out.js', code);
+~~~
+
+~~~bash
+node gen.js
+cat out.js
+node out.js
+~~~
+
+~~~text Git Bash
+const m = "/api/users".match(/^/api/(w+)/);
+console.log(m[1]);
+.../out.js:1
+const m = "/api/users".match(/^/api/(w+)/);
+                             ^
+
+SyntaxError: Invalid regular expression flags
+~~~
+
+الملف اللي اتكتب مفيهوش ولا backslash. JavaScript قرا [[/^/]] كـ regex كاملة، وبعدها [[api]] على إنها flags (زي [[g]] و [[i]])، و [[a]] و [[p]] مش flags، فالخطأ.
+
+## ٢. القاعدة: كل حد بيقرا النص بيفك الـ escapes بتاعته
+
+النص بيعدّي على كذا «قارئ» قبل ما يوصل. كل قارئ بيشيل backslashes حسب قواعده، ويسلّم الباقي للي بعده:
+
+| الطبقة | بتعمل إيه في [[\]] |
+|---|---|
+| bash، double quotes | بتشيل الـ [[\]] قبل [[$]] و [[$__bt]] و [[" ]] و [[\]] بس. [[\\]] → [[\]]، و [[\s]] بتفضل زي ما هي. |
+| bash، single quotes | ولا حاجة. كل حرف بيوصل زي ما هو. |
+| bash، heredoc مقفول ([[<<'EOF']]) | ولا حاجة. |
+| PowerShell 5.1 → برنامج خارجي | الـ [[\]] بيعدّي، بس علامات [["]] اللي جوه النص **بتتشال**. |
+| string أو template literal في JS | [[\t]] → tab، و [[\n]] → سطر جديد، و [[\u00a0]] → الحرف، وأي حرف تاني ([[\w]] و [[\/]] و [[\d]]) → الحرف من غير الـ [[\]]. |
+| [[new RegExp("...")]] | الـ string اتفك الأول (الطبقة اللي فوق)، والـ regex بيفك اللي فضل. |
+
+## ٣. الطبقة الأولى: bash
+
+~~~bash
+printf '%s\n' "a\\tb" 'a\\tb' "a\sb"
+~~~
+
+~~~text
+a\tb
+a\\tb
+a\sb
+~~~
+
+- [["a\\tb"]]: double quotes حوّلت [[\\]] لـ [[\]].
+- [['a\\tb']]: single quotes سابت الاتنين.
+- [["a\sb"]]: [[\s]] مش من الأربعة اللي double quotes بتفكهم، فعدّت.
+
+ولما الطبقة اللي بعدها JavaScript:
+
+~~~bash
+node -e "console.log('a\\tb')" | od -c
+node -e 'console.log("a\\tb")'
+~~~
+
+~~~text
+0000000   a  \t   b  \n
+a\tb
+~~~
+
+الأول: bash سلّم [[a\tb]]، و JS حوّلها tab. التاني: bash سلّم [[a\\tb]]، و JS حوّلها [[\]] واحدة فطبع [[a\tb]] بالحروف.
+
+## ٤. طبقة JavaScript: [[\u00a0]] بيبقى حرف
+
+~~~bash
+node -e 'process.stdout.write($__btx\u00a0y$__bt)' | od -c
+node -e 'process.stdout.write(String.raw$__btx\u00a0y$__bt)'
+~~~
+
+~~~text
+0000000   x 302 240   y
+x\u00a0y
+~~~
+
+لو بتكتب صفحة توثيق المفروض تعرض النص [[\u00a0]] للقارئ، template literal هيحط الحرف نفسه (مسافة مش باينة)، والقارئ مش هيشوف حاجة. [[String.raw]] بيسيب الـ ٦ حروف زي ما هم. و [[od -c]] هو اللي بيكشف الفرق، لأن المسافة العادية والـ non-breaking space شكلهم واحد على الشاشة.
+
+## ٥. أخطر حالة: مفيش خطأ خالص
+
+~~~js gen-date.js
+const fs = require('fs');
+fs.writeFileSync('check-date.js', $__btconst ok = /^\d{4}-\d{2}$/.test(process.argv[2]);
+console.log(process.argv[2], ok ? "ok" : "bad");
+$__bt);
+~~~
+
+~~~text node gen-date.js && cat check-date.js && node check-date.js 2026-12
+const ok = /^d{4}-d{2}$/.test(process.argv[2]);
+console.log(process.argv[2], ok ? "ok" : "bad");
+2026-12 bad
+~~~
+
+[[\d]] بقت [[d]]، و [[/^d{4}-d{2}$/]] regex سليمة (بتدوّر على [[dddd-dd]])، فمفيش [[SyntaxError]]. التاريخ الصح بيترفض وخلاص. لولا إنك جرّبت قيمة صح كنت هتفتكر الفحص شغال.
+
+## ٦. الحل: شيل طبقات، متزوّدش backslashes
+
+**(أ) [[String.raw]] للكود اللي بتولّده:**
+
+~~~js fix1.js
+const fs = require('fs');
+const code = String.raw$__btconst m = "/api/users".match(/^\/api\/(\w+)/);
+console.log(m[1]);
+$__bt;
+fs.writeFileSync('out.js', code);
+~~~
+
+~~~text node fix1.js && node out.js && grep -o '\\' out.js | wc -l
+users
+3
+~~~
+
+**(ب) الكود في ملف بـ heredoc مقفول:** [[<<'EOF']] (علامات التنصيص حوالين [[EOF]]) معناها bash ميلمسش ولا حرف:
+
+~~~bash
+cat > out2.js <<'EOF'
+const m = "/api/users".match(/^\/api\/(\w+)/);
+console.log("it's", m[1]);
+EOF
+node out2.js
+~~~
+
+~~~text
+it's users
+~~~
+
+**(ج) لو لازم تزوّد backslashes:** عدّ الطبقات. عايز regex [[\.]] (نقطة حرفية) من [[new RegExp]] جوه [[node -e "..."]]:
+
+~~~bash
+node -e "console.log('a.b.c'.replace(new RegExp('\\\\.', 'g'), '-'))"
+node -e "console.log('a.b.c'.replace(new RegExp('\\.', 'g'), '-'))"
+~~~
+
+~~~text
+a-b-c
+-----
+~~~
+
+أربعة: bash بيخليهم اتنين، والـ string بيخليهم واحد، والـ regex بياخد [[\.]]. باتنين بس: bash خلاها واحدة، والـ string شالها، فالـ regex بقت [[.]] = أي حرف، فكل حرف اتبدّل. الطريقة دي شغالة بس سهل تغلط فيها؛ (أ) و (ب) أحسن.
+
+## ٧. فخ: heredoc جوه [[bash -c '...']]
+
+~~~bash wrap.sh
+bash -c 'cat > note.js <<"EOF"
+console.log("it's fine");
+EOF
+node note.js'
+~~~
+
+~~~text
+wrap.sh: line 2: unexpected EOF while looking for matching $__bt"'
+~~~
+
+الـ heredoc نفسه مقفول صح، بس هو جوه single quotes بتاعة [[bash -c]]. الـ [[']] في [[it's]] قفلت الـ single quotes بدري، والباقي اتقرا غلط. يعني طبقة زيادة تانية. الحل: اكتب الملف مباشرة (زي (ب)) من غير [[bash -c]] حواليه.
+
+## ٨. PowerShell: الطبقة بتاكل علامات التنصيص مش الـ backslash
+
+~~~powershell q.ps1
+node -e 'console.log("a\tb")'
+node -e 'console.log("hi")'
+"exit=$LASTEXITCODE"
+~~~
+
+~~~text pwsh -NoProfile -File q.ps1 (PowerShell 7.7)
+a	b
+hi
+exit=0
+~~~
+
+~~~text powershell -NoProfile -File q.ps1 (Windows PowerShell 5.1)
+[eval]:1
+console.log(a\tb)
+            ^^
+Expected unicode escape
+SyntaxError: Invalid or unexpected token
+...
+console.log(hi)
+            ^
+ReferenceError: hi is not defined
+exit=1
+~~~
+
+في 5.1، علامات [["]] اللي جوه النص مبتوصلش لـ node، فـ [["hi"]] بقت [[hi]] (اسم متغير). PowerShell 7.3 وأحدث بيبعتهم صح. الحل في الاتنين: الكود في ملف [[.js]] و [[node file.js]].
+
+## ٩. على لينكس
+
+في [[ubuntu:24.04]] (bash 5.2.21): [[printf]] طلّع نفس الناتج، و [[wrap.sh]] نفس [[unexpected EOF while looking for matching]]. وفي [[node:22-alpine]]: [[gen.js]] نفس [[SyntaxError: Invalid regular expression flags]].`,
+          deep: {
+            why: R`الـ backslash معناه «الحرف اللي بعدي مختلف». كل لغة ليها قايمة مختلفة للحروف دي، وكل لغة بتفك اللي تعرفه وبتسلّم الباقي. فالنص اللي بيعدّي على ٣ لغات بيتفك ٣ مرات، والنتيجة بتعتمد على ترتيبهم.`,
+            how: R`اكتب الطبقات بالترتيب على ورقة: (١) الشيل (bash/PowerShell)، (٢) اللغة اللي بتقرا الأمر، (٣) الـ string اللي بتولّد كود، (٤) الـ regex. لكل واحدة: بتفك إيه؟ وبعدين اشيل اللي تقدر عليه: ملف بدل [[-e]]، heredoc مقفول بدل double quotes، [[String.raw]] بدل template literal عادي، و regex literal [[/.../]] بدل [[new RegExp("...")]]. وفي الآخر اتأكد من الملف الناتج نفسه: [[cat]] و [[od -c]] و [[grep -o '\\' | wc -l]].`,
+            when: R`سكربت بيولّد كود أو HTML أو SQL، و [[node -e]] و [[python -c]] و [[ssh host "..."]] و [[docker exec ... sh -c "..."]]، وأي أمر جوه [[bash -c '...']]، وأي regex في ملف إعدادات JSON (JSON طبقة كمان: [[\\d]] في JSON = [[\d]]).`,
+            mistakes: R`- تزوّد backslashes بالتجربة لحد ما يشتغل، فالسطر يبقى مش مفهوم وينكسر تاني لو طبقة اتغيرت.
+- تتأكد من الأمر اللي كتبته مش من الملف اللي اتولّد.
+- تفتكر إن عدم وجود خطأ = النتيجة صح ([[\d]] → [[d]] مبتطلعش خطأ).
+- تجرّب في PowerShell 7 وتسلّم سكربت هيشتغل على 5.1.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (Node 24.22.1)، و [[pwsh -NoProfile]] (7.7.1) و [[powershell -NoProfile]] (5.1)، وفي Docker: [[ubuntu:24.04]] للـ bash و [[node:22-alpine]] للـ Node. أسماء الملفات والمسارات مخترعة.`,
+          ref: [
+            { t: "Bash manual: Quoting", url: "https://www.gnu.org/software/bash/manual/html_node/Quoting.html" },
+            { t: "Bash manual: Here Documents", url: "https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Here-Documents" },
+            { t: "MDN: String.raw()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/raw" },
+            { t: "MDN: Template literals (escape sequences)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals" },
+            { t: "about_Quoting_Rules (PowerShell)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_quoting_rules" },
+          ],
+          pre: [{ to: "bash/backticks جوه double quotes", why: R`نفس العيلة: double quotes في bash بتغيّر كود JavaScript قبل ما يوصل لـ node` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع الأول، وبعدين شغّل: [[printf '%s|' "x\\y" 'x\\y' "x\y" 'x\y' "x\$y"; echo]]. كام backslash في كل واحدة؟`, done: R`توقّعك طابق الناتج، وعرفت ليه [["x\y"]] فضلت زي ما هي.`, sol: R`~~~bash
+printf '%s|' "x\\y" 'x\\y' "x\y" 'x\y' "x\$y"; echo
+~~~
+
+~~~text
+x\y|x\\y|x\y|x\y|x$y|
+~~~
+
+- [["x\\y"]] → واحدة: double quotes بتفك [[\\]].
+- [['x\\y']] → اتنين: single quotes مبتفكش حاجة.
+- [["x\y"]] → واحدة: [[\y]] مش من الحروف اللي double quotes بتفكها ([[$ $__bt " \]] والسطر الجديد)، فالـ [[\]] فضل.
+- [['x\y']] → واحدة: زي ما هي.
+- [["x\$y"]] → [[x$y]]: [[\$]] اتفكت لـ [[$]]، فمفيش متغير اتقرا.
+- الغلطة الشائعة: تفتكر إن double quotes بتاكل أي [[\]]. هي بتاكلها قبل ٤ حروف بس.` },
+            { lvl: 'تطبيق', t: R`صلّح [[gen-date.js]] اللي في الشرح (بيكتب فحص تاريخ [[/^\d{4}-\d{2}$/]] والتاريخ الصح بيترفض)، وأثبت إن الفحص بقى بيقبل [[2026-12]] ويرفض [[26-1]].`, done: R`[[2026-12 ok]] و [[26-1 bad]]، و [[cat check-date.js]] فيه [[\d]].`, sol: R`~~~js gen-date.js
+const fs = require('fs');
+fs.writeFileSync("check-date.js", String.raw$__btconst ok = /^\d{4}-\d{2}$/.test(process.argv[2]);
+console.log(process.argv[2], ok ? "ok" : "bad");
+$__bt);
+~~~
+
+~~~text node gen-date.js && node check-date.js 2026-12 && node check-date.js 26-1
+2026-12 ok
+26-1 bad
+~~~
+
+- [[String.raw]] قبل الـ template literal بيسيب كل [[\]] زي ما هو، فـ [[\d]] بتوصل للملف.
+- لاحظ إن السطر القديم مكانش بيطلّع خطأ خالص: [[/^d{4}-d{2}$/]] regex سليمة بتدوّر على حرف [[d]]. عشان كده لازم تجرّب **قيمة صح** وقيمة غلط، مش غلط بس.
+- [[String.raw]] بيسيب [[$__{...}]] شغالة، فتقدر تحط قيم جوه الكود المتولّد عادي.` },
+            { lvl: 'تطبيق', t: R`عايز صفحة توثيق [[doc.html]] تعرض للقارئ النص [[\u00a0]] بالحروف جوه [[<code>]]. اكتبها من [[node -e]] مرة بـ template literal عادي ومرة بـ [[String.raw]]، وأثبت الفرق بـ [[od -c]] و [[grep -c]].`, done: R`الأولى فيها [[302 240]] مكان النص، والتانية فيها [[\u00a0]] و [[grep -c u00a0]] = [[1]].`, sol: R`~~~bash
+node -e 'require("fs").writeFileSync("doc.html", $__bt<p>use <code>\u00a0</code></p>\n$__bt)'
+od -c doc.html | head -3
+node -e 'require("fs").writeFileSync("doc.html", String.raw$__bt<p>use <code>\u00a0</code></p>$__bt + "\n")'
+cat doc.html; grep -c 'u00a0' doc.html
+~~~
+
+~~~text
+0000000   <   p   >   u   s   e       <   c   o   d   e   > 302 240   <
+0000020   /   c   o   d   e   >   <   /   p   >  \n
+<p>use <code>\u00a0</code></p>
+1
+~~~
+
+- في الأولى، [[\u00a0]] بقت الحرف U+00A0، و UTF-8 بيكتبه بايتين [[302 240]] (بالـ octal = [[C2 A0]]). المتصفح هيعرض مسافة، والقارئ مش هيشوف حاجة.
+- single quotes حوالين الكود في bash خلّت bash ميلمسش حاجة، فالطبقة الوحيدة هنا JavaScript.
+- في التانية الـ [[\n]] اتكتب بره [[String.raw]] (في string عادي) عشان يبقى سطر جديد حقيقي. [[String.raw]] كان هيكتبه [[\n]] بالحروف.` },
+            { lvl: 'تحدي', t: R`من Git Bash، بسطر [[node -e "..."]] واحد (double quotes)، بدّل كل نقطة في [[a.b.c]] بـ [[-]] باستخدام [[new RegExp]]. عدّ الطبقات واكتب عدد الـ backslashes الصح من أول مرة، وبعدين بيّن إيه اللي بيحصل لو كتبت نص العدد.`, done: R`[[a-b-c]] بالعدد الصح، و [[-----]] بالنص.`, sol: R`~~~bash
+node -e "console.log('a.b.c'.replace(new RegExp('\\\\.', 'g'), '-'))"
+node -e "console.log('a.b.c'.replace(new RegExp('\\.', 'g'), '-'))"
+node -e 'console.log("a.b.c".replace(new RegExp("\\.", "g"), "-"))'
+~~~
+
+~~~text
+a-b-c
+-----
+a-b-c
+~~~
+
+- الطبقات: bash (double quotes) ← string في JS ← regex. الـ regex محتاجة [[\.]]، يعني backslash واحد. الـ string بيقسم على ٢، فلازم يستلم ٢. و bash بيقسم على ٢، فلازم تكتب ٤.
+- بـ ٢ بس: bash سلّم واحد، والـ string شاله ([[\.]] مش escape معروف)، والـ regex استلمت [[.]] = أي حرف، فالخمس حروف اتبدّلوا.
+- السطر التالت: single quotes شالت طبقة bash، فـ ٢ كفاية. وأحسن منهم كلهم: [[/\./g]] (regex literal) في ملف، من غير ولا طبقة زيادة.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > gen.js <<'EOF'
+const fs = require('fs');
+fs.writeFileSync('out.js', $__btconsole.log("/api/users".match(/^\/api\/(\w+)/)[1]);$__bt);
+fs.writeFileSync('out2.js', String.raw$__btconsole.log("/api/users".match(/^\/api\/(\w+)/)[1]);$__bt);
+EOF
+node gen.js
+node out.js 2>&1 | grep -o 'Invalid regular expression flags' | head -1
+node out2.js
+echo "bs=$(grep -o '\\' out2.js | wc -l | tr -d ' ')"
+printf '%s|' "a\\tb" 'a\\tb'; echo`, expect: [R`Invalid regular expression flags`, R`users`, R`bs=3`, R`a\tb|a\\tb|`] },
+          ],
+        },
+        {
+          cmd: "cd فشل والأمر الخطير اتنفذ في الفولدر الغلط",
+          title: "سكربت بيعمل cd لفولدر من متغير وبعده git reset --hard: المتغير كان فاضي، فالـ cd فشل، والـ reset مسح شغل في ريبو تاني، والسكربت رجع 0",
+          learn: R`تعرف ليه [[cd "$T/x"]] بمتغير فاضي بيروح لـ [[/x]] (جذر الديسك)، وليه السكربت بيكمّل بعد ما الـ [[cd]] يفشل. وتحط تلات حمايات: [[: "$__{T:?}"]] (اقف لو فاضي)، و [[cd DIR || exit 9]]، و [[set -eu]]. وتعرف إن كل أمر في شيل جديد مبيشوفش متغيرات اللي قبله، وتستخدم [[mktemp -d]] في نفس الشيل. ونفس الفخ في PowerShell: [[Set-Location]] بيفشل والسكربت بيكمّل لحد ما تحط [[$ErrorActionPreference = 'Stop']].`,
+          out: R`[[cd: /x: No such file or directory]] وبعدها [[done in: /lab/shop]] و [[exit=0]]، و [[app.js]] رجع [[v1]]: «ساعتين شغل» اتمسحوا. بالحماية: [[T: is empty - set it in this same shell]] و [[exit=1]] قبل أي أمر.`,
+          desc: R`سكربت تجارب بيدخل فولدر معمل من متغير [[T]] وبيعمل فيه [[git reset -q --hard]] و [[git add -A]]. اتشغّل من جوه ريبو حقيقي فيه تعديلات مش متحفظة، والتعديلات راحت.
+1. **العَرَض:** سطر [[cd: /x: No such file or directory]] عدّى وسط الناتج، والسكربت كمّل ورجع [[0]].
+2. **التضييق:** [[/x]] بدل [[/tmp/…/x]] يعني [[T]] كان فاضي. و [[done in:]] طبع فولدر الريبو الحقيقي.
+3. **السبب:** [[T]] اتعرّف في شيل تاني (كل أمر اتشغّل في shell جديد)، فهنا فاضي. و bash مبيوقفش لما أمر يفشل، فالـ [[reset]] اشتغل في الفولدر اللي انت فيه.
+4. **الحل:** [[: "$__{T:?…}"]] أول السكربت، و [[cd "$T/x" || exit 9]]، و [[set -eu]]، و [[&&]] بين الأوامر المربوطة ببعض.
+5. **التأكيد:** نفس السكربت بـ [[T]] فاضي بيقف بـ [[exit=1]]، و بـ [[T]] غلط بيقف بـ [[exit=9]]، والملف سليم.
+6. **المنع:** فولدر التجارب يتعمل بـ [[mktemp -d]] في **نفس** الشيل اللي هيستخدمه.`,
+          example: R`bash try-x.sh; echo "exit=$?"
+: "$__{T:?is empty - set it in this same shell}"
+cd "$T/x" || exit 9
+set -eu
+bash -c 'T=$(mktemp -d); echo "set: $T"'; bash -c 'echo "now: [$T]"'
+T=$(mktemp -d) && mkdir "$T/x" && cd "$T/x" && git init -q`,
+          lines: [
+            R`السكربت القديم: [[cd]] فشل، والـ [[reset --hard]] اشتغل في الفولدر الحالي، و [[exit=0]] كأن كل حاجة تمام.`,
+            R`[[:]] أمر مبيعملش حاجة، بس الـ expansion بتاع [[$__{T:?رسالة}]] بيحصل: لو [[T]] فاضي أو مش موجود، bash بيطبع الرسالة ويوقف السكربت بـ [[1]].`,
+            R`[[||]] = «لو اللي قبلي فشل». لو الـ [[cd]] فشل، اخرج بكود مميز ([[9]]) بدل ما تكمّل في المكان الغلط.`,
+            R`[[-e]]: أي أمر يفشل يوقف السكربت. [[-u]]: استخدام متغير مش متعرّف = خطأ بدل نص فاضي.`,
+            R`أمرين في شيلين منفصلين: الأول عرّف [[T]] وخلص، والتاني مبيشوفهوش: [[now: []]].`,
+            R`كله في شيل واحد ومربوط بـ [[&&]]: الفولدر اتعمل، واتدخل، والريبو اتعمل جوه المعمل بس.`,
+          ],
+          try: R`في فولدر تجارب: اعمل ريبو فيه ملف متعدّل مش متحفظ، واكتب سكربت فيه [[cd "$T/x"]] وبعده [[git checkout -- .]]. شغّله من جوه الريبو من غير ما تعرّف [[T]]. التعديل راح؟ وبعدين ضيف [[: "$__{T:?}"]] وجرّب تاني.`,
+          teach: R`## ١. المعمل
+
+ريبو [[shop]] فيه [[app.js]] متعدّل ومش متحفظ («ساعتين شغل»). وسكربت تجارب كان المفروض يشتغل في فولدر معمل:
+
+~~~bash try-x.sh
+cd "$T/x"
+git reset -q --hard
+git add -A
+echo "done in: $(pwd)"
+~~~
+
+~~~bash
+cd shop
+git status --short
+bash ../try-x.sh; echo "exit=$?"
+cat app.js
+~~~
+
+~~~text node:22-alpine + bash (Git Bash نفس السطور)
+ M app.js
+../try-x.sh: line 1: cd: /x: No such file or directory
+done in: /lab/shop
+exit=0
+v1
+~~~
+
+- [[cd: /x]]: المتغير [[T]] فاضي، فـ [["$T/x"]] بقت [[/x]]: فولدر في جذر الديسك مش موجود.
+- bash طبع الخطأ و**كمّل**. [[cd]] الفاشل مبيغيّرش الفولدر، فانت لسه في [[shop]].
+- [[git reset -q --hard]] اشتغل على [[shop]]: رجّع [[app.js]] لآخر commit. السطر التاني راح.
+- [[exit=0]]: آخر أمر ([[echo]]) نجح، فالسكربت كله «نجح».
+
+## ٢. ليه [[T]] كان فاضي؟
+
+~~~bash
+bash -c 'T=$(mktemp -d); echo "set: $T"'
+bash -c 'echo "now: [$T]"'
+~~~
+
+~~~text
+set: /tmp/tmp.BIoadp
+now: []
+~~~
+
+كل [[bash -c]] (أو كل سطر بتشغّله أداة أو agent أو CI step) shell جديد. المتغير اللي اتعرّف في واحد بيموت معاه. ولو حتى عملت [[export]] جواه، ده بيوصل للبرامج اللي **هو** بيشغّلها بس، مش للشيل اللي بعده.
+
+## ٣. الحماية الأولى: اقف لو المتغير فاضي
+
+~~~bash safe-x.sh
+set -eu
+: "$__{T:?is empty - set it in this same shell}"
+cd "$T/x" || exit 9
+git reset -q --hard
+git add -A
+echo "done in: $(pwd)"
+~~~
+
+~~~text bash ../safe-x.sh; echo "exit=$?" (T مش متعرّف)
+../safe-x.sh: line 2: T: is empty - set it in this same shell
+exit=1
+~~~
+
+~~~text T=/lab/tmp bash ../safe-x.sh; echo "exit=$?" (T موجود والفولدر x مش موجود)
+../safe-x.sh: line 3: cd: /lab/tmp/x: No such file or directory
+exit=9
+~~~
+
+وفي الحالتين [[cat app.js]] لسه فيه [[two hours of work]].
+
+- **[[: "$__{T:?msg}"]]:** [[:]] أمر فاضي، والمهم الـ expansion. [[:?]] = «لو فاضي أو مش موجود، اطبع msg واقف». (من غير [[:]] قبل الـ [[?]] بيقف لو مش موجود بس، والفاضي [[T=]] بيعدّي.)
+- **[[cd … || exit 9]]:** حتى لو حد شال [[set -e]]، الـ [[cd]] الفاشل بيوقف. والرقم المميز ([[9]]) بيقولك من الـ exit code لوحده إن المشكلة في الـ [[cd]].
+- **[[set -eu]]:** [[-u]] لوحده كان هيمسك الحالة دي: [[bash -uc 'cd "$T/x"']] بيطلّع [[bash: line 1: T: unbound variable]] ويقف. بس [[-u]] مبيمسكش [[T=]] (متعرّف وفاضي)، و [[:?]] بيمسكه.
+
+## ٤. الحماية التانية: [[&&]] بدل [[;]] وسطر جديد
+
+~~~bash
+cd "$T/x"; git reset --hard      # لو cd فشل، reset بيشتغل
+cd "$T/x" && git reset --hard    # لو cd فشل، reset مبيشتغلش
+~~~
+
+والأحسن الاتنين: [[set -e]] للسكربت كله، و [[&&]] في الأسطر اللي «التاني معناه بس لو الأول نجح».
+
+## ٥. الحماية التالتة: فولدر التجارب في نفس الشيل
+
+~~~bash
+T=$(mktemp -d) && mkdir "$T/x" && cd "$T/x" && git init -q && echo "in lab: $(pwd)"
+~~~
+
+~~~text
+in lab: /tmp/tmp.pDMIip/x
+~~~
+
+[[mktemp -d]] بيعمل فولدر جديد باسم عشوائي ويطبع مساره. كله في سطر واحد بـ [[&&]]، فمفيش سطر بيشتغل لو اللي قبله فشل، ومفيش متغير بيضيع بين شيلين. وقبل أي أمر بيمسح (reset، rm، clean) اسأل: [[git rev-parse --show-toplevel]] بيطبع مسار الريبو اللي هيتأثر، فاتأكد إنه جوه [[$T]].
+
+## ٦. نفس الفخ في PowerShell
+
+~~~powershell ps1.ps1
+Set-Location psl\keep
+Set-Location "$env:T\x"
+Get-ChildItem -Name
+"still running in: $(Split-Path -Leaf (Get-Location))"
+~~~
+
+~~~text pwsh -NoProfile -File ps1.ps1 (7.7)، ونفس الكلام في 5.1
+Set-Location: ...\ps1.ps1:2
+Line |
+   2 |  Set-Location "$env:T\x"
+     |  ~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'C:\x' because it does not exist.
+notes.txt
+still running in: keep
+~~~
+
+وكود الخروج [[0]]. نفس الحكاية بالظبط: [[$env:T]] فاضي، فـ [["\x"]] بقت [[C:\x]] (جذر الدرايف)، و [[Set-Location]] فشل كـ «non-terminating error» فالسكربت كمّل في [[keep]].
+
+~~~powershell ps2.ps1
+$ErrorActionPreference = 'Stop'
+Set-Location psl\keep
+if (-not $env:T) { throw 'T is empty - set it in this same session' }
+Set-Location "$env:T\x"
+"never here"
+~~~
+
+~~~text pwsh -NoProfile -File ps2.ps1
+Exception: ...\ps2.ps1:3
+Line |
+   3 |  if (-not $env:T) { throw 'T is empty - set it in this same session' }
+     | T is empty - set it in this same session
+~~~
+
+وكود الخروج [[1]]. و [[$ErrorActionPreference = 'Stop']] لوحده (من غير سطر الـ [[if]]) بيوقف عند [[Set-Location]] بـ [[1]] برضه (جرّبته في 7.7 و 5.1). السطر ده هو [[set -e]] بتاع PowerShell.
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| «هاخد بالي المرة الجاية» | المتغير بيفضى من غير ما تحس (شيل جديد، تاب جديد، CI step). الحماية لازم تبقى في السكربت. |
+| [[set -e]] لوحده | بيمسك [[cd]] الفاشل، بس مبيمسكش إن [[T]] فاضي لو [[/x]] صدفة موجود (أو لو المسار بقى [["$T"]] بس = فولدر حالي). |
+| مسار ثابت بدل متغير | بيشتغل عندك بس، ولو اتنسخ لجهاز تاني بيرجع نفس الخطر. |
+
+## ٨. على لينكس وويندوز
+
+السكربتات اتجرّبت في [[node:22-alpine]] بـ bash و git (المسارات [[/lab/…]] اللي فوق منه)، وفي Git Bash على ويندوز (نفس السطور، والمسار [[/c/…]])، و PowerShell في [[pwsh -NoProfile]] 7.7 و [[powershell -NoProfile]] 5.1.`,
+          deep: {
+            why: R`الشيل بيتعامل مع كل سطر كأمر مستقل: فشل واحد مبيلغيش اللي بعده إلا لو قلتله. والمتغير الفاضي مش خطأ عنده، ده نص فاضي، فـ [["$T/x"]] بقت مسار صحيح الشكل وغلط المعنى. الاتنين مع بعض = الأمر الخطير بيشتغل في أي مكان انت واقف فيه.`,
+            how: R`أول ٣ سطور في أي سكربت بيمسح أو بيعدّل: [[set -eu]]، و [[: "$__{VAR:?msg}"]] لكل متغير المسار مبني عليه، و [[cd "$DIR" || exit N]]. وقبل الأمر الخطير نفسه: اطبع أو افحص المكان ([[pwd]] أو [[git rev-parse --show-toplevel]]) وقارنه بالمتوقع. وفي PowerShell: [[$ErrorActionPreference = 'Stop']] و [[if (-not $env:VAR) { throw … }]]. والترتيب ده مقصود: الفحص الأول بيمنع المسار الغلط يتبني أصلًا، والتاني بيمنع إنك تكمّل لو الفولدر مش موجود، والتالت بيمسك أي أمر تاني فشل وانت مش واخد بالك. ولما تراجع سكربت حد تاني، دوّر على كل [[cd]] مش وراه [[||]] أو [[&&]]، وعلى كل متغير داخل في مسار بيتمسح، واسأل: لو المتغير ده فاضي، الأمر هيشتغل فين؟`,
+            when: R`أي سكربت فيه [[rm -rf]] أو [[git reset --hard]] أو [[git clean -fdx]] أو [[docker rm]] أو [[Remove-Item -Recurse]] بعد [[cd]]. وأي أداة بتشغّل كل أمر في شيل جديد (agents، CI، Makefile: كل سطر في recipe شيل لوحده).`,
+            mistakes: R`- [[rm -rf "$DIR/"*]] و [[DIR]] فاضي = [[rm -rf /*]].
+- تعتمد على إن الـ exit code بتاع السكربت هيبيّن الفشل: من غير [[set -e]] هو كود آخر أمر بس.
+- تستخدم [[$__{T?}]] (من غير [[:]]) وتفتكره بيمسك الفاضي.
+- في PowerShell تفتكر إن الخطأ الأحمر معناه إن السكربت وقف.`,
+          },
+          sol: R`اتجرّب في [[node:22-alpine]] (bash و git من apk) وفي Git Bash على ويندوز، و PowerShell 7.7 و 5.1. الريبو والفولدرات مخترعة جوه فولدر المعمل.`,
+          ref: [
+            { t: "Bash manual: Shell Parameter Expansion (:?)", url: "https://www.gnu.org/software/bash/manual/html_node/Shell-Parameter-Expansion.html" },
+            { t: "Bash manual: The Set Builtin (-e, -u)", url: "https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html" },
+            { t: "mktemp (GNU coreutils)", url: "https://www.gnu.org/software/coreutils/manual/html_node/mktemp-invocation.html" },
+            { t: "about_Preference_Variables ($ErrorActionPreference)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables" },
+          ],
+          pre: [{ to: "bash/set -euo pipefail", why: R`الحماية الأساسية اللي الدرس ده بيبني عليها` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع الناتج والـ exit code لكل سطر، وبعدين شغّل: [[bash -c 'cd /nope; echo after'; echo "exit=$?"]] و [[bash -c 'cd /nope || exit 9; echo after'; echo "exit=$?"]] و [[bash -c 'T=; : "$__{T:?empty}"; echo after'; echo "exit=$?"]] و [[bash -c 'T=; : "$__{T?empty}"; echo after'; echo "exit=$?"]].`, done: R`توقّعت الأربعة صح، وعرفت الفرق بين [[:?]] و [[?]].`, sol: R`~~~bash
+bash -c 'cd /nope; echo after'; echo "exit=$?"
+bash -c 'cd /nope || exit 9; echo after'; echo "exit=$?"
+bash -c 'T=; : "$__{T:?empty}"; echo after'; echo "exit=$?"
+bash -c 'T=; : "$__{T?empty}"; echo after'; echo "exit=$?"
+~~~
+
+~~~text
+bash: line 1: cd: /nope: No such file or directory
+after
+exit=0
+bash: line 1: cd: /nope: No such file or directory
+exit=9
+bash: line 1: T: empty
+exit=127
+after
+exit=0
+~~~
+
+- الأول: الـ [[cd]] فشل والـ [[echo]] اشتغل، والكود [[0]] من الـ [[echo]].
+- التاني: [[|| exit 9]] وقف قبل [[after]].
+- التالت: [[:?]] بيعتبر الفاضي زي المش موجود، فوقف. الكود [[127]] هنا لأنه [[bash -c]]؛ نفس السطر في ملف سكربت بيطلّع [[1]] (جرّبتهم الاتنين في bash 5.2 و 5.3). المهم إنه مش [[0]] و [[after]] مطلعتش.
+- الرابع: [[?]] من غير [[:]] بيسأل «موجود؟» بس، و [[T=]] موجود (فاضي)، فعدّى. عشان كده [[:?]] هو اللي تستخدمه للمسارات.` },
+            { lvl: 'تطبيق', t: R`اكتب [[clean-lab.sh]]: بياخد فولدر معمل من [[$LAB]]، وبيرفض لو فاضي، أو لو مش موجود، أو لو مش جوه [[/tmp]] (أو [[$TMPDIR]])، وبعدين بيمسح الملفات اللي جواه بس. جرّبه بـ [[LAB]] فاضي، و [[LAB=/]]، و [[LAB=$(mktemp -d)]] فيه ملفين.`, done: R`الأولين رفضوا بكودين مختلفين، والتالت مسح الملفين وساب الفولدر.`, sol: R`~~~bash clean-lab.sh
+set -eu
+: "$__{LAB:?LAB is empty}"
+case "$LAB" in /tmp/?*) ;; *) echo "refusing: $LAB is not under /tmp"; exit 3;; esac
+cd "$LAB" || exit 9
+rm -rf ./* && echo "cleaned: $LAB ($(ls -A | wc -l) left)"
+~~~
+
+~~~text
+$ bash clean-lab.sh; echo "exit=$?"
+clean-lab.sh: line 2: LAB: LAB is empty
+exit=1
+$ LAB=/ bash clean-lab.sh; echo "exit=$?"
+refusing: / is not under /tmp
+exit=3
+$ L=$(mktemp -d); touch "$L/a" "$L/b"; LAB=$L bash clean-lab.sh; echo "exit=$?"
+cleaned: /tmp/tmp.kHfpFM (0 left)
+exit=0
+~~~
+
+- [[case … in /tmp/?*)]]: لازم يبدأ بـ [[/tmp/]] وبعده حرف واحد على الأقل، فـ [[/tmp]] نفسه و [[/]] بيترفضوا.
+- [[rm -rf ./*]] بعد [[cd]] ناجح بس، و [[./]] قدام النجمة عشان أي ملف اسمه بيبدأ بـ [[-]] ميتقريش كـ option.
+- تلات أكواد مختلفة (١ و ٣ و ٩): من الكود لوحده تعرف السكربت وقف فين.` },
+            { lvl: 'تطبيق', t: R`اعمل نفس حماية [[safe-x.sh]] في PowerShell: [[safe-x.ps1]] بيقف لو [[$env:T]] فاضي، وبيقف لو [[Set-Location]] فشل، ومن غير ما يكمّل للسطر اللي بعده. أثبت الـ exit code في الحالتين.`, done: R`[[$env:T]] فاضي: الرسالة و [[exit=1]]. [[$env:T]] لفولدر مفيهوش [[x]]: [[Cannot find path]] و [[exit=1]]، ومفيش [[never here]].`, sol: R`~~~powershell safe-x.ps1
+$ErrorActionPreference = 'Stop'
+if (-not $env:T) { throw 'T is empty - set it in this same session' }
+Set-Location (Join-Path $env:T 'x')
+"never here"
+~~~
+
+~~~text Git Bash: pwsh -NoProfile -File safe-x.ps1; echo "exit=$?"
+Exception: ...\safe-x.ps1:2
+     | T is empty - set it in this same session
+exit=1
+~~~
+
+~~~text Git Bash: T=psl pwsh -NoProfile -File safe-x.ps1; echo "exit=$?"
+Set-Location: ...\safe-x.ps1:3
+     | Cannot find path '...\psl\x' because it does not exist.
+exit=1
+~~~
+
+- [[$ErrorActionPreference = 'Stop']] بيحوّل أي خطأ لخطأ بيوقف السكربت، زي [[set -e]].
+- [[if (-not $env:T)]] بيمسك الفاضي والمش موجود (الاتنين [[$null]] أو [[""]]).
+- [[Join-Path]] بدل [["$env:T\x"]]: أوضح، ومع الفحص اللي قبله مفيش فرصة يبقى [[\x]] لوحده.
+- من غير السطر الأول، [[Set-Location]] كان هيطبع الخطأ و [[never here]] كان هيطلع والكود [[0]] (جرّبتها في 7.7 و 5.1).` },
+            { lvl: 'تحدي', t: R`سكربت عندك فيه ٢٠ سطر وكله [[cd]] وأوامر. اكتب أمر واحد يلاقي كل سطر فيه [[cd]] مش متبوع بـ [[||]] أو [[&&]] في كل ملفات [[.sh]] في الفولدر، عشان تراجعهم.`, done: R`الأمر طلّع سطر [[cd "$T/x"]] من [[try-x.sh]] بس، ومطلّعش [[safe-x.sh]].`, sol: R`~~~bash
+grep -nE '(^|[;&|]\s*)cd\s' *.sh | grep -vE 'cd\s[^;&|]*(\|\||&&)'
+~~~
+
+~~~text
+try-x.sh:1:cd "$T/x"
+~~~
+
+- الـ grep الأول: كل سطر فيه [[cd]] كأمر (في أول السطر، أو بعد [[;]] أو [[&]] أو [[|]]). [[-n]] بيطبع رقم السطر.
+- الـ grep التاني ([[-v]] = اعكس): بيشيل السطور اللي بعد [[cd]] فيها [[||]] أو [[&&]] قبل أي [[;]].
+- ده فحص تقريبي (مبيفهمش [[set -e]] ولا الـ functions)، بس بيديك قايمة قصيرة تراجعها بعينك. أداة أدق: [[shellcheck]]، وبتحذّر من الحالة دي بالظبط (SC2164: [[Use 'cd ... || exit' in case cd fails]]) حسب وثائقها.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`bash -c 'cd /nope-lab; echo after'; echo "exit=$?"
+bash -c 'cd /nope-lab || exit 9; echo after'; echo "exit=$?"
+bash -c 'T=; : "$__{T:?empty}"; echo after' 2>&1; echo "exit=$?"
+bash -c 'T=$(mktemp -d)'; bash -c 'echo "now: [$T]"'`, expect: [R`after`, R`exit=0`, R`exit=9`, R`T: empty`, R`exit=127`, R`now: []`] },
+          ],
+        },
       ]
     }
 ]);

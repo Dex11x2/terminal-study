@@ -2816,7 +2816,232 @@ dp: ["/a","/b"]
           sol: R`الأرقام بتختلف حسب جهازك، بس الشكل ثابت: كل حرف زيادة الوقت تقريبًا بيتضاعف (من 24 لـ 26 حوالي ٤ أضعاف). يعني 30 حوالي ٨ ثواني، و 40 ساعات. وطول الوقت ده الـ process واقف: لو ده سيرفر Node، ولا request تاني بيترد. والـ regex الآمن ثابت تقريبًا في كل الأطوال.
 
 اللينكات بـ regex: [[/href="([^"]+)"/g]] بيشتغل على المثال ده، بس بيبوظ لو الـ attribute بـ single quotes، أو فيه مسافة حوالين [[=]]، أو اللينك جوه comment، أو [[href]] مكتوب في نص عادي. و DOMParser: [[[...new DOMParser().parseFromString(html, "text/html").querySelectorAll("a")].map((a) => a.getAttribute("href"))]] بيرجّع [[["/a", "/b"]]] مهما كان شكل الـ HTML، لأنه نفس الـ parser اللي المتصفح بيعرض بيه الصفحة.`
-        }
+        },
+        {
+          cmd: "نص الاستبدال فيه $: replace بيفسّره ($$ و $& و $' و $`)",
+          title: "سكربت ضاف بند واحد لملف والملف زاد ٢٠ سطر: نص الاستبدال في replace فيه $' (كل اللي بعد المكان) أو $` (كل اللي قبله) أو $$ (بتبقى $). الحل function بترجّع النص، والحارس git diff --shortstat",
+          learn: R`تعرف إن التاني في [[str.replace(x, text)]] (و [[replaceAll]]) مش نص عادي: [[$$]] = [[$]]، و [[$&]] = اللي اتلقى، و [[$$__bt]] = كل اللي قبله، و [[$']] = كل اللي بعده. فأي نص جاي من بره (كود، أوامر bash، أسعار) فيه [[$]] ممكن يتفسّر غلط من غير خطأ. وتحلها بـ function ([[() => text]]) أو [[split().join()]]، وتمسكها قبل الـ commit بـ [[git diff --shortstat]]. ونفس الفكرة في PowerShell [[-replace]] و Python [[re.sub]] و [[sed]].`,
+          out: R`ملف ٦٥ سطر، وسكربت بيضيف سطر واحد فيه [[tr -d $'\r']]: الملف بقى [[86]] سطر و [[git diff --shortstat]] = [[21 insertions(+)]]، والسطر نفسه بقى [[tr -d - [ ] task 41]]. بـ [[() => text]]: [[66]] و [[1 insertion(+)]].`,
+          desc: R`سكربت Node بيضيف بند لـ [[PLAN.md]] تحت عنوان معين بـ [[s.replace('## queue\n', '## queue\n' + item)]]. البند كان فيه أمر bash: [[tr -d $'\r']]. الملف زاد ٢١ سطر بدل سطر واحد.
+1. **العَرَض:** [[git diff --shortstat]] = [[21 insertions(+)]]، والبند المطلوب سطر واحد.
+2. **التضييق:** [[grep -n "trap" PLAN.md]]: البند مقطوع عند [[tr -d]]، وبعده على طول [[- [ ] task 41]]: باقي الملف اتنسخ جواه.
+3. **السبب:** في نص الاستبدال [[$']] معناها «كل اللي بعد الحتة اللي اتلقت»، فاتحط بدالها باقي الملف.
+4. **الحل:** [[s.replace(anchor, () => anchor + item)]]: الـ function بترجّع النص زي ما هو، ومفيش [[$]] بيتفسّر.
+5. **التأكيد:** [[1 insertion(+)]]، والبند كامل بـ [[$'\r']].
+6. **المنع:** بص على [[git diff --shortstat]] قبل كل commit: الرقم لازم يكون على قد اللي عملته.`,
+          example: R`node add-item.js && git diff --shortstat
+grep -n "trap" PLAN.md
+git checkout -- PLAN.md
+node -e "console.log('a-X-b'.replace('X', '[$&]'), 'page.$$eval'.replace('page.$$eval', 'page.$$eval(sel)'))"
+node add-item2.js && git diff --shortstat`,
+          lines: [
+            R`بيشغّل السكربت القديم ويسأل git: كام سطر اتضاف واتشال؟ [[21 insertions(+)]] بدل [[1]].`,
+            R`بيدوّر على البند: [[46:- [ ] trap: strip CR with tr -d - [ ] task 41]]. بعد [[tr -d]] جه باقي الملف بدل [[$'\r']].`,
+            R`بيرجّع الملف لآخر commit (التعديل لسه متحفظش). قبل ما تعمل كده في ملف فيه شغل تاني، خد نسخة.`,
+            R`[[$&]] بقت [[X]] (اللي اتلقى)، و [[$$eval]] بقت [[$eval]]: الناتج [[a-[X]-b page.$eval(sel)]].`,
+            R`السكربت المصلّح (بـ function): [[1 insertion(+)]].`,
+          ],
+          try: R`في [[node]]: جرّب [[\"price: X\".replace(\"X\", \"$$5\")]] و [[\"a-X-b\".replace(\"X\", \"[$']\")]] و [[\"a-X-b\".replace(\"X\", () => \"[$']\")]]. توقّع الأول.`,
+          teach: R`## ١. المعمل
+
+ملف [[PLAN.md]] (٦٥ سطر) فيه قسم [[## done]] بـ ٤٠ بند وقسم [[## queue]] بـ ٢٠ بند، ومتسجّل في git. وسكربت بيضيف بند أول القايمة:
+
+~~~js add-item.js
+const fs = require('fs');
+const s = fs.readFileSync('PLAN.md', 'utf8');
+const item = "- [ ] trap: strip CR with tr -d $'\\r' before diff\n";
+fs.writeFileSync('PLAN.md', s.replace('## queue\n', '## queue\n' + item));
+~~~
+
+~~~bash
+node add-item.js
+wc -l < PLAN.md
+git diff --shortstat
+sed -n 46,48p PLAN.md
+~~~
+
+~~~text
+86
+ 1 file changed, 21 insertions(+)
+- [ ] trap: strip CR with tr -d - [ ] task 41
+- [ ] task 42
+- [ ] task 43
+~~~
+
+مفيش أي خطأ. السكربت «نجح». بس الملف زاد ٢١ سطر، والبند اتقطع عند [[tr -d]]، وبعده نسخة من القايمة كلها (من [[task 41]] لـ [[task 60]]).
+
+## ٢. السبب: نص الاستبدال ليه لغة
+
+لما التاني في [[replace]] (أو [[replaceAll]]) يكون **نص**، JavaScript بيدوّر فيه على:
+
+| الرمز | بيبقى |
+|---|---|
+| [[$$]] | [[$]] واحدة |
+| [[$&]] | الحتة اللي اتلقت |
+| [[$$__bt]] | كل النص **قبل** الحتة اللي اتلقت |
+| [[$']] | كل النص **بعد** الحتة اللي اتلقت |
+| [[$1]] … [[$99]] و [[$<name>]] | الـ groups (لو الأول regex فيها groups) |
+
+~~~bash
+node -e "console.log('a-X-b'.replace('X', '[$$__bt]'), 'a-X-b'.replace('X', \"[$']\"), 'a-X-b'.replace('X', '[$&]'), 'page.$$eval'.replace('page.$$eval', 'page.$$eval(sel)'))"
+~~~
+
+~~~text
+a-[a-]-b a-[-b]-b a-[X]-b page.$eval(sel)
+~~~
+
+البند كان فيه [[$'\r']] (أمر bash بيكتب حرف CR). JavaScript شاف [[$']] وحط مكانها «كل اللي بعد [[## queue\n]]» = القايمة كلها (٢٠ سطر). وبعد النسخة، باقي البند ([[\r' before diff]]) جه لوحده في سطر ٦٦، وبعده القايمة الأصلية. الملف شكله طبيعي لحد ما تعدّ أو تلاحظ إن البنود متكررة.
+
+**وأخطر نسخة:** [[$$__bt]] بتنسخ **كل الملف من أوله** لحد المكان. سكربت بيضيف سجل لملف كبير ممكن يضاعفه، ومحدش ياخد باله لحد ما حد يشوف عنوانين زي بعض.
+
+**وأشهر نسخة في الكود:** سكربت بيعدّل [[page.$$eval]] (Playwright) أو [[$$('.item')]] (اختصار [[querySelectorAll]]): [[$$]] بتبقى [[$]]، فالكود بقى [[$('.item')]] (عنصر واحد)، والصفحة وقعت بعدها بـ [[TypeError: $(...).forEach is not a function]].
+
+## ٣. الحل: function
+
+~~~js add-item2.js
+const fs = require('fs');
+const s = fs.readFileSync('PLAN.md', 'utf8');
+const item = "- [ ] trap: strip CR with tr -d $'\\r' before diff\n";
+fs.writeFileSync('PLAN.md', s.replace('## queue\n', () => '## queue\n' + item));
+~~~
+
+~~~text node add-item2.js && wc -l < PLAN.md && git diff --shortstat && grep -n trap PLAN.md
+66
+ 1 file changed, 1 insertion(+)
+46:- [ ] trap: strip CR with tr -d $'\r' before diff
+~~~
+
+- لما التاني **function**، JavaScript بيحط اللي هي بترجّعه **زي ما هو**، من غير ما يدوّر على [[$]].
+- بديل من غير [[replace]] خالص: [[s.split(anchor).join(anchor + item)]]: [[join]] مبيفسّرش حاجة. (بس بيبدّل **كل** مرة الـ anchor موجود، مش أول مرة بس.)
+- لو النص ثابت وانت كاتبه بإيدك ومفيهوش [[$]]: النص العادي تمام. القاعدة: **أي نص جاي من بره** (ملف، أو input، أو كود، أو أوامر) = function.
+
+## ٤. لو الغلطة حصلت ومتحفظتش
+
+- لسه في git ومحدش عدّل حاجة تانية: [[git checkout -- PLAN.md]].
+- اتعدّل حاجات تانية بعدها: خد نسخة الأول ([[cp PLAN.md PLAN.md.bak]])، واعرف الجزء المكرر ([[grep -c "^## queue" PLAN.md]] لو العنوان اتنسخ، أو [[sort PLAN.md | uniq -d]] للسطور اللي بقت مرتين)، وقبل ما تمسح الجزء المكرر اتأكد إن كل سطر فيه موجود في مكان تاني (ممكن حد يكون كتب بند جديد **جوه** النسخة المكررة بالغلط، وده بيحصل).
+- وبعد الإصلاح: [[git diff --shortstat]] لازم يرجع للرقم المنطقي.
+
+## ٥. نفس الفكرة في أدوات تانية
+
+~~~powershell r.ps1
+'cost-X' -replace 'X', '$5'
+'cost-X' -replace 'X', '$$5'
+'cost-X'.Replace('X', '$5')
+'a-X-b' -replace 'X', '[$&]'
+'a-X-b' -replace 'X', '[$$&]'
+'a-X-b' -replace 'X', { '[$&]' }
+~~~
+
+~~~text pwsh 7.7
+cost-$5
+cost-$5
+cost-$5
+a-[X]-b
+a-[$&]-b
+a-[$&]-b
+~~~
+
+- [[-replace]] في PowerShell (regex بتاع .NET): [[$&]] و [[$1]] ليهم معنى، و [[$$]] = [[$]]. ([[$5]] عدّت لأن مفيش group رقم ٥.) واكتب النص بين single quotes، وإلا PowerShell نفسه هيفك [[$5]] كمتغير الأول.
+- [[.Replace()]] (method النص في .NET) مبيفسّرش حاجة.
+- [[{ … }]] (scriptblock) في PowerShell 7 = زي الـ function في JS.
+
+~~~bash
+echo 'cost-X' | sed 's/X/a&b/'
+echo 'cost-X' | sed 's/X/a\&b/'
+py -c "import re; print(re.sub('X', r'\5', 'cost-X'))"
+~~~
+
+~~~text
+cost-aXb
+cost-a&b
+re.PatternError: invalid group reference 5 at position 1
+~~~
+
+- [[sed]]: [[&]] = اللي اتلقى، و [[\&]] = [[&]] حرفية.
+- Python [[re.sub]]: الـ backslash هو الرمز ([[\1]] و [[\g<name>]])، ولو الرقم مش group بيقع بخطأ (أحسن من إنه يسكت). والحل نفسه: [[re.sub('X', lambda m: text, s)]].`,
+          deep: {
+            why: R`نص الاستبدال عمل كده عشان تقدر تستخدم اللي اتلقى في النص الجديد ([[$1]] مثلًا لما تعيد ترتيب تاريخ). بس ده معناه إن [[$]] حرف خاص، وأي نص فيه [[$]] لازم يتهرّب. والنصوص اللي فيها [[$]] كتير: أوامر bash ([[$'\r']] و [[$HOME]])، وكود jQuery أو Playwright ([[$$]])، وأسعار ([[$5]])، و template literals ([[$__{x}]]).`,
+            how: R`(١) أي [[replace]] أو [[replaceAll]] النص التاني فيه جاي من بره: [[() => text]]. (٢) لو لازم نص: [[text.replaceAll('$', '$$$$')]] (كل [[$]] تبقى [[$$]])، وده سهل تغلط فيه، فالـ function أحسن. (٣) بعد أي سكربت بيعدّل ملفات: [[git diff --shortstat]]، وقارنه بالمتوقع. (٤) في سكربت بيضيف لملف: اطبع عدد السطور قبل وبعد، ووقّف لو الفرق مش منطقي.`,
+            when: R`سكربتات بتعدّل كود (codemods)، وسكربتات بتضيف لملفات توثيق أو سجلات، وأي template engine بسيط مكتوب بـ [[replace]]، وأي تعويض قيم من المستخدم في نص (أسماء، أسعار، أوامر).`,
+            mistakes: R`- تفتكر [[replaceAll]] مع نص آمن: نفس القواعد بالظبط.
+- تتأكد من السطر اللي ضفته بس ([[grep]]) ومتعدّش الملف كله.
+- تصلّح بـ [[$$]] في مكان واحد وتسيب [[$']] في مكان تاني.
+- في PowerShell تكتب النص بين double quotes، فـ [[$5]] تبقى متغير فاضي قبل ما [[-replace]] يشوفها.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز: Node 24 للـ JavaScript، وريبو git معمل بملف مخترع، و [[pwsh]] 7.7 لـ [[-replace]]، و GNU sed، و Python 3.14 لـ [[re.sub]]. الأسماء والبنود مخترعة.`,
+          ref: [
+            { t: "MDN: String.prototype.replace() (specifying a string as the replacement)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace#specifying_a_string_as_the_replacement" },
+            { t: "MDN: String.prototype.replaceAll()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replaceAll" },
+            { t: "about_Comparison_Operators (-replace, substitutions)", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_comparison_operators#replacement-operator" },
+            { t: "Python re.sub", url: "https://docs.python.org/3/library/re.html#re.sub" },
+          ],
+          pre: [{ to: "js/test و match و matchAll و replace", why: R`أساس replace و $1 و $& قبل الفخاخ` }],
+          practice: [
+            { lvl: 'سريع', t: R`توقّع الناتج قبل ما تشغّل: [[\"total: X\".replace(\"X\", \"$$9.99\")]] و [[\"[X]\".replace(\"X\", \"$&$&\")]] و [[\"k=X;\".replace(\"X\", \"$'\")]] و [[\"k=X;\".replace(\"X\", () => \"$'\")]].`, done: R`الأربعة طابقوا توقّعك.`, sol: R`~~~bash
+node -e "console.log('total: X'.replace('X', '$$9.99')); console.log('[X]'.replace('X', '$&$&')); console.log('k=X;'.replace('X', \"$'\")); console.log('k=X;'.replace('X', () => \"$'\"))"
+~~~
+
+~~~text
+total: $9.99
+[XX]
+k=;;
+k=$';
+~~~
+
+- [[$$9.99]] → [[$9.99]]: لو كنت عايز السعر بـ [[$$]] (مثلًا كود jQuery) ضاعت واحدة.
+- [[$&$&]] → اللي اتلقى مرتين: [[XX]].
+- [[$']] → اللي بعد [[X]] = [[;]]، فبقى [[k=]] + [[;]] + [[;]] الأصلية.
+- الـ function: النص زي ما هو، [[$']] حرفيًا.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** السكربت ده المفروض يبدّل [[$$('.row')]] بـ [[$$('.row:not(.hidden)')]] في [[app.js]]، وبعد ما اشتغل الصفحة وقعت بـ [[forEach is not a function]]. لاقي الغلطة وصلّحها: [[s.replace("$$('.row')", "$$('.row:not(.hidden)')")]].`, done: R`الملف فيه [[$$('.row:not(.hidden)')]] بـ [[$$]] اتنين.`, sol: R`~~~bash
+printf '%s\n' "\$\$('.row').forEach(r => r.classList.add('on'));" > app.js
+node -e "const fs=require('fs');const s=fs.readFileSync('app.js','utf8');fs.writeFileSync('app.js', s.replace(\"\$\$('.row')\", \"\$\$('.row:not(.hidden)')\"))"; cat app.js
+printf '%s\n' "\$\$('.row').forEach(r => r.classList.add('on'));" > app.js
+node -e "const fs=require('fs');const s=fs.readFileSync('app.js','utf8');fs.writeFileSync('app.js', s.replace(\"\$\$('.row')\", () => \"\$\$('.row:not(.hidden)')\"))"; cat app.js
+~~~
+
+~~~text
+$('.row:not(.hidden)').forEach(r => r.classList.add('on'));
+$$('.row:not(.hidden)').forEach(r => r.classList.add('on'));
+~~~
+
+- الأول (بالغلطة): [[$$]] في **نص الاستبدال** بقت [[$]]. [[$('.row…')]] بيرجّع عنصر واحد مش قايمة، فـ [[.forEach]] مش موجودة.
+- لاحظ إن الأول في [[replace]] (اللي بندوّر عليه) نص عادي: [[$$]] فيه حرفية. المشكلة في التاني بس.
+- [[\$]] جوه double quotes في bash عشان bash ميفكّش [[$$]] كرقم العملية. ده طبقة تانية خالص (درس «طبقات الـ escape» في تاب bash).` },
+            { lvl: 'تطبيق', t: R`اكتب [[append-under.js FILE HEADING TEXT]]: بيضيف سطر تحت عنوان، وبيرفض (exit 1) لو العنوان مش موجود أو موجود أكتر من مرة، وبيطبع عدد السطور قبل وبعد، وبيرفض يكتب لو الفرق مش ١. جرّبه بنص فيه [[$']] و [[$$__bt]].`, done: R`[[65 -> 66]] والسطر بالـ [[$]] زي ما هو، وعنوان مش موجود = [[exit=1]].`, sol: R`~~~js append-under.js
+const fs = require('fs');
+const [file, heading, text] = process.argv.slice(2);
+const s = fs.readFileSync(file, 'utf8');
+const anchor = heading + '\n';
+const n = s.split(anchor).length - 1;
+if (n !== 1) { console.error('heading found ' + n + ' times'); process.exit(1); }
+const out = s.replace(anchor, () => anchor + text + '\n');
+const before = s.split('\n').length - 1, after = out.split('\n').length - 1;
+console.log(before + ' -> ' + after);
+if (after - before !== 1) { console.error('refusing: expected +1 line'); process.exit(1); }
+fs.writeFileSync(file, out);
+~~~
+
+~~~text
+$ node append-under.js PLAN.md "## queue" "- [ ] keep \$' and \$\` as is"; echo "exit=$?"
+65 -> 66
+exit=0
+$ grep -n "keep" PLAN.md
+46:- [ ] keep $' and $$__bt as is
+$ node append-under.js PLAN.md "## nope" "x"; echo "exit=$?"
+heading found 0 times
+exit=1
+~~~
+
+- [[split(anchor).length - 1]]: عدد مرات العنوان، من غير regex.
+- [[() => …]]: الـ [[$']] و [[$$__bt]] بيوصلوا زي ما هم.
+- فحص الفرق قبل الكتابة: لو حاجة غريبة حصلت (أي سبب)، الملف ميتلمسش.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`console.log('a-X-b'.replace('X', "[$']"));
+console.log('a-X-b'.replace('X', () => "[$']"));
+console.log('page.$$eval'.replace('page.$$eval', 'page.$$eval(s)'));`, expect: [R`a-[-b]-b`, R`a-[$']-b`, R`page.$eval(s)`] },
+          ],
+        },
       ]
     }
 ]);

@@ -2358,6 +2358,652 @@ echo "index=$(git ls-files | wc -l | tr -d ' ')"
 echo "after=$(git diff --name-only HEAD | tr -d '\n')"`, expect: [R`index=0`, R`before=2`, R`index=2`, R`after=b.txt`] },
           ],
         },
+        {
+          cmd: "تعارض في ملفات متولّدة بس، وبعده git branch -d رافض",
+          title: "دمج فرع فيه تعارض في ملفات بيكتبها سكربت بس: متحلّوش بإيدك، ولّده من جديد. وبعده git branch -d بيقول «not fully merged» عشان بيقارن بالفرع اللي انت واقف عليه",
+          learn: R`تعرف تفرّق بين الملفات المتعارضة فعلًا والملفات اللي اندمجت لوحدها بـ [[git diff --name-only --diff-filter=U]]، وتحل تعارض الملفات المتولّدة بإنك تشغّل السكربت اللي بيكتبها مش بإنك تختار سطور. وتفهم إن [[git branch -d]] بيقارن بـ [[HEAD]]، فتتأكد بنفسك بـ [[git log main..BRANCH]] قبل [[-D]].`,
+          out: R`[[CONFLICT (content): Merge conflict in meta.js]] و [[search-index.js]]، و [[git status --short]] بيطلّع [[UU]] قدامهم. بعد [[node build.js]] و [[git add]]: [[count: 3]] و [[M  meta.js]]. ومن فرع تالت: [[error: the branch 'lessons-b' is not fully merged]]، مع إن [[git log --oneline main..lessons-b | wc -l]] = [[0]].`,
+          desc: R`فرع دروس [[lessons-b]] اتعمل من نقطة قديمة، والـ [[main]] اتقدّم بدرس تاني. الاتنين شغّلوا سكربت بيكتب ملفين من الدروس ([[meta.js]] و [[search-index.js]]). الدمج وقف بتعارض في الملفين دول بس.
+1. **العَرَض:** [[CONFLICT (content)]] في ملفين، و [[Auto-merging]] لباقي الملفات.
+2. **التضييق:** [[git diff --name-only --diff-filter=U]]: المتعارض = الملفين المتولّدين بس.
+3. **السبب:** كل فرع ولّد الملفين من دروسه هو، فالسطرين اتغيروا في الناحيتين.
+4. **الحل:** خد أي نسخة ([[--theirs]] أو [[--ours]])، وشغّل السكربت فيكتبهم من الدروس المدموجة، و [[git add]].
+5. **التأكيد:** الملف المتولّد فيه الدروس كلها ([[count: 3]])، و [[PLAN.md]] فيه سطور الفرعين.
+6. **الفخ التاني:** [[git branch -d]] من فرع تالت بيرفض. اتأكد بـ [[git log main..lessons-b]] وبعدين امسح.`,
+          example: R`git merge --no-ff --no-commit lessons-b
+git diff --name-only --diff-filter=U
+git checkout --theirs meta.js search-index.js
+node build.js
+git add meta.js search-index.js && git commit -qm "Merge lessons-b"
+git log --oneline main..lessons-b | wc -l
+git branch -d lessons-b`,
+          lines: [
+            R`بيبدأ الدمج ويقف قبل الـ commit ([[--no-commit]])، ومن غير fast-forward ([[--no-ff]]) عشان يبقى فيه merge commit. وقف بـ [[CONFLICT]] في ملفين.`,
+            R`بيطبع أسماء الملفات اللي لسه متعارضة بس ([[U]] = Unmerged). هنا [[meta.js]] و [[search-index.js]].`,
+            R`بيكتب نسخة الفرع اللي بتدمجه ([[--theirs]]) في الملفين، فتختفي علامات [[<<<<<<<]]. النسخة نفسها لسه غلط، بس دلوقتي ملف سليم يتقري.`,
+            R`بيشغّل السكربت اللي بيولّد الملفين من فولدر [[lessons/]]، اللي فيه دلوقتي دروس الفرعين.`,
+            R`[[git add]] هو اللي بيقول لـ git «التعارض اتحل» (الـ [[UU]] بيبقى [[M]])، وبعدين الـ merge commit.`,
+            R`بيعدّ الـ commits اللي في [[lessons-b]] ومش في [[main]]: [[0]] يعني الفرع كله جوه [[main]].`,
+            R`بيمسح الفرع لو git شايفه مدموج **في الفرع اللي انت واقف عليه**. من [[main]] ينجح، ومن فرع تاني ممكن يرفض.`,
+          ],
+          try: R`ابني المعمل اللي تحت (ريبو فيه [[build.js]] بيكتب [[meta.js]] من فولدر [[lessons]]، وفرعين كل واحد زوّد درس). ادمج، وبص على [[meta.js]] قبل ما تحل: السطر [[count]] فيه كام؟ وليه مفيش تعارض عليه؟`,
+          teach: R`## ١. المعمل
+
+ريبو [[site]] فيه فولدر [[lessons/]] وسكربت [[build.js]] بيكتب منه ملفين: [[meta.js]] (عدد الدروس وأساميهم) و [[search-index.js]] (نصوصهم). الملفين دول **متولّدين**: محدش بيكتبهم بإيده، والسكربت بيكتبهم من الأول كل مرة.
+
+~~~js build.js
+const fs=require('fs');const f=fs.readdirSync('lessons').sort();
+fs.writeFileSync('meta.js','const META = {\n  count: '+f.length+',\n  files: '+JSON.stringify(f)+'\n};\n');
+fs.writeFileSync('search-index.js','const IDX = '+JSON.stringify(f.map(x=>fs.readFileSync('lessons/'+x,'utf8').trim()))+';\n');
+~~~
+
+- فرع [[lessons-b]] اتعمل من أول commit، وزوّد [[lessons/02.txt]] وسطر في [[PLAN.md]]، وشغّل [[node build.js]].
+- وفي الوقت ده [[main]] زوّد [[lessons/03.txt]] وسطر في أول [[PLAN.md]]، وشغّل [[node build.js]] برضه.
+
+## ٢. الدمج والعَرَض
+
+~~~bash
+git merge --no-ff --no-commit lessons-b
+~~~
+
+~~~text Git Bash
+Auto-merging PLAN.md
+Auto-merging meta.js
+CONFLICT (content): Merge conflict in meta.js
+Auto-merging search-index.js
+CONFLICT (content): Merge conflict in search-index.js
+Automatic merge failed; fix conflicts and then commit the result.
+~~~
+
+[[Auto-merging]] معناها git **حاول** يدمج الملف. لو بعدها مفيش [[CONFLICT]] يبقى نجح لوحده ([[PLAN.md]] هنا: كل فرع عدّل مكان مختلف). الـ exit code بتاع الأمر [[1]].
+
+## ٣. التضييق: مين المتعارض فعلًا؟
+
+~~~bash
+git status --short
+git diff --name-only --diff-filter=U
+~~~
+
+~~~text
+M  PLAN.md
+A  lessons/02.txt
+UU meta.js
+UU search-index.js
+meta.js
+search-index.js
+~~~
+
+- [[UU]]: الملف اتغيّر في الناحيتين ولسه متعارض (Unmerged، Updated في الاتنين).
+- [[M ]] و [[A ]] في العمود الأول: اندمجوا لوحدهم وجاهزين للـ commit.
+- [[--diff-filter=U]] بيطبع المتعارض بس، فتعرف تقرر بسرعة: **كل** الملفات دي متولّدة؟ يبقى الحل تحت.
+
+## ٤. ليه متحلّش التعارض بإيدك
+
+~~~text meta.js وقت التعارض
+const META = {
+  count: 2,
+<<<<<<< HEAD
+  files: ["01.txt","03.txt"]
+=======
+  files: ["01.txt","02.txt"]
+>>>>>>> lessons-b
+};
+~~~
+
+بص على [[count: 2]]: **مفيش** تعارض عليه، لأن الفرعين غيّروه لنفس القيمة ([[1]] → [[2]]). بس الصح [[3]] (عندنا ٣ دروس بعد الدمج). يعني حتى الجزء اللي git دمجه «بنجاح» غلط. لو اخترت سطر [[files]] من الناحيتين بإيدك هتنسى الـ [[count]]، وفي [[search-index.js]] (سطر واحد طويل) هتغلط أكتر.
+
+الملف المتولّد نتيجة لمصدر. المصدر (فولدر [[lessons/]]) اندمج صح، فولّد النتيجة منه تاني.
+
+## ٥. الحل
+
+~~~bash
+git checkout --theirs meta.js search-index.js
+node build.js
+cat meta.js
+git add meta.js search-index.js
+git status --short
+~~~
+
+~~~text Git Bash
+Updated 2 paths from the index
+const META = {
+  count: 3,
+  files: ["01.txt","02.txt","03.txt"]
+};
+M  PLAN.md
+A  lessons/02.txt
+M  meta.js
+M  search-index.js
+~~~
+
+- **[[git checkout --theirs]]** بيكتب نسخة الفرع اللي بتدمجه من الـ index ([[--ours]] = نسخة فرعك). أي واحدة تنفع هنا، لأننا هنكتب فوقها. الفايدة إن الملف يبقى من غير علامات [[<<<<<<<]] لو السكربت بيقراه.
+- **[[node build.js]]** بيكتب الملفين من الدروس التلاتة. في مشروع حقيقي ده [[npm run build]] أو [[npm run check]] أو أي أمر بيولّدهم.
+- **قبل [[git add]] الملف لسه [[UU]]** حتى لو محتواه بقى صح: git مبيعرفش إنك حليت غير لما تعمل [[add]].
+
+وبعدين اتأكد إن الملفات اللي اندمجت لوحدها سليمة: [[cat PLAN.md]] (السطرين موجودين)، ولو فيه JSON: [[node -e "JSON.parse(require('fs').readFileSync('data.json','utf8'))"]] (لو اتكسر بيطبع زي [[SyntaxError: Expected double-quoted property name in JSON at position 7]]).
+
+~~~bash
+git commit -qm "Merge lessons-b"
+git log --oneline --graph
+~~~
+
+~~~text
+*   97844ea Merge lessons-b
+|\
+| * da4c2f1 lesson: loops
+* | 4270069 lesson: files
+|/
+* 3e4b284 start
+~~~
+
+## ٦. الفخ التاني: [[git branch -d]] بيرفض فرع مدموج
+
+بعد الدمج، الريبو كان واقف على فرع تالت ([[design]]، معمول من قبل الدمج):
+
+~~~bash
+git branch -d lessons-b
+~~~
+
+~~~text
+error: the branch 'lessons-b' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D lessons-b'
+hint: Disable this message with "git config set advice.forceDeleteBranch false"
+~~~
+
+**السبب:** [[-d]] بيسأل «الفرع ده جوه **الفرع اللي أنا واقف عليه**؟» (أو جوه الـ upstream بتاعه لو ليه). [[lessons-b]] جوه [[main]]، بس مش جوه [[design]]. git مش بيعرف إنت قصدك [[main]].
+
+**اسأل السؤال الصح بنفسك:**
+
+~~~bash
+git log --oneline main..lessons-b | wc -l
+git branch --merged main
+git log --oneline design..lessons-b
+~~~
+
+~~~text
+0
+* design
+  lessons-b
+  main
+da4c2f1 lesson: loops
+~~~
+
+- [[main..lessons-b]] = الـ commits اللي في [[lessons-b]] ومش في [[main]]. [[0]] = مدموج كله.
+- [[git branch --merged main]] = كل فرع آخره جوه [[main]]. ([[design]] طالع لأنه معمول من commit قديم في [[main]].)
+- [[design..lessons-b]] فيه commit، وده بالظبط اللي خلّى [[-d]] يرفض.
+
+**المسح:** يا إما [[git switch main]] وبعدين [[git branch -d lessons-b]] (ينجح: [[Deleted branch lessons-b (was da4c2f1).]])، يا إما بعد التأكيد اللي فوق [[git branch -D lessons-b]] من أي مكان.
+
+## ٧. البديل المرفوض: [[-D]] على طول
+
+[[-D]] بيمسح من غير ما يسأل. لو الفرع فيه commit مش مدموج، بيضيع من غير تحذير. الأمل الوحيد ساعتها الرقم اللي اتطبع:
+
+~~~bash
+git branch -D lessons-c
+git branch lessons-c d50fded
+git branch --no-merged main
+~~~
+
+~~~text
+Deleted branch lessons-c (was d50fded).
+  lessons-c
+~~~
+
+[[(was d50fded)]] هو آخر commit في الفرع، و [[git branch NAME SHA]] بيرجّعه. لو الرسالة ضاعت: [[git reflog]] (لو كنت عملت checkout للفرع ده قبل كده). يعني [[-D]] من غير [[git log main..BRANCH]] قبلها = رهان.
+
+## ٨. [[git worktree remove]] كمان بيحميك
+
+لو الفرع كان في worktree لوحده:
+
+~~~bash
+git worktree remove ../wt-c
+~~~
+
+~~~text
+fatal: '../wt-c' contains modified or untracked files, use --force to delete it
+~~~
+
+رفض لأن فيه ملف جديد مش متحفظ ([[?? lessons/04.txt]]). اعمل commit (أو انقل الملف)، وبعدها [[git worktree remove ../wt-c]] بينجح. وحتى بعد ما الـ worktree يتشال، [[git branch -d lessons-c]] لسه بيقول [[not fully merged]] لأن الـ commit اللي اتعمل هناك مش في [[main]]. الحمايتين مستقلين.
+
+## ٩. على لينكس
+
+نفس المعمل في [[node:22-alpine]] بـ git 2.56.1: نفس الـ [[CONFLICT]] في الملفين، و [[Updated 2 paths from the index]]، و [[error: the branch 'lessons-b' is not fully merged]] من [[design]].`,
+          deep: {
+            why: R`git بيدمج نصوص سطر بسطر، ومبيعرفش إن الملف ده «نتيجة» لملفات تانية. فالتعارض في ملف متولّد مش سؤال «أنهي سطر صح»، ده علامة إن المصدر اتغيّر في الناحيتين. والمصدر غالبًا اندمج لوحده صح، فالنتيجة الصح = إنك تولّدها منه.`,
+            how: R`(١) [[git diff --name-only --diff-filter=U]]. (٢) لو كلها متولّدة: [[git checkout --theirs -- FILES]] ← أمر التوليد ← [[git add FILES]]. (٣) لو فيه ملف مصدر متعارض كمان: حلّه هو الأول بإيدك، وبعدين ولّد. (٤) قبل [[branch -d]]: [[git log --oneline BASE..BRANCH]]؛ لو الناتج فاضي امسح بـ [[-D]] من أي فرع، أو اعمل [[git switch BASE]] الأول و [[-d]] هيوافق لوحده. (٥) ومن جوه: [[-d]] بيحسب «هل آخر commit في الفرع ancestor لـ [[HEAD]] أو للـ upstream بتاعه»، و [[git merge-base --is-ancestor lessons-b main && echo merged]] بيسأل نفس السؤال على فرع تختاره انت.`,
+            when: R`[[package-lock.json]] و [[yarn.lock]] (ولّدهم بـ [[npm install]])، وملفات الـ build والفهارس، و [[schema.prisma]] المتولّد، والـ snapshots. وأي فرع شغل طويل اتعمل من نقطة قديمة.`,
+            mistakes: R`- تحل التعارض بإيدك في ملف متولّد وتسيب سطر زي [[count]] غلط لأنه مكانش متعارض.
+- تنسى [[git add]] بعد التوليد، فـ [[git commit]] يقول [[error: Committing is not possible because you have unmerged files.]].
+- تصدّق [[not fully merged]] وتفتكر الدمج ماحصلش، أو العكس: تعمل [[-D]] على طول.
+- تفتكر [[--ours]] في merge زي [[--ours]] في rebase: في الـ rebase بيتعكسوا (اتشرح في درس الـ rebase مع فريق).`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (git 2.56.1) وفي [[node:22-alpine]] على لينكس (git 2.56.1)، بإعدادات git معزولة ([[GIT_CONFIG_GLOBAL]] و [[HOME]] في فولدر المعمل). الريبو والفروع والملفات مخترعة.`,
+          ref: [
+            { t: "git merge (HOW CONFLICTS ARE PRESENTED)", url: "https://git-scm.com/docs/git-merge" },
+            { t: "git diff (--diff-filter)", url: "https://git-scm.com/docs/git-diff" },
+            { t: "git checkout (--ours / --theirs)", url: "https://git-scm.com/docs/git-checkout" },
+            { t: "git branch (-d / -D / --merged)", url: "https://git-scm.com/docs/git-branch" },
+            { t: "git worktree (remove)", url: "https://git-scm.com/docs/git-worktree" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`في المعمل وقت التعارض: اطبع الملفات المتعارضة بس، وبعدين اشرح إيه معنى [[UU]] و [[M ]] و [[A ]] في [[git status --short]].`, done: R`طلعلك [[meta.js]] و [[search-index.js]] بس، وعرفت إن [[PLAN.md]] اندمج لوحده.`, sol: R`~~~bash
+git diff --name-only --diff-filter=U
+git status --short
+~~~
+
+~~~text
+meta.js
+search-index.js
+M  PLAN.md
+A  lessons/02.txt
+UU meta.js
+UU search-index.js
+~~~
+
+- [[--diff-filter=U]]: فلتر على الحالة Unmerged بس.
+- [[UU]]: الناحيتين غيّروا الملف، ولسه متعارض.
+- [[M ]] (الحرف في العمود الأول): اتعدّل واندمج وجاهز في الـ index. [[A ]]: ملف جديد جاي من الفرع.
+- الغلطة الشائعة: تقرا [[Auto-merging PLAN.md]] وتفتكره متعارض. [[Auto-merging]] = محاولة، و [[CONFLICT]] بس هو الفشل.` },
+            { lvl: 'تطبيق', t: R`أثبت إن [[--theirs]] لوحده مش كفاية: بعد [[git checkout --theirs meta.js]] اطبع السطر [[count]] وعدد ملفات [[lessons/]]. وبعدين ولّد وقارن.`, done: R`قبل التوليد [[count: 2]] والملفات [[3]]، وبعده [[count: 3]].`, sol: R`~~~bash
+git checkout --theirs meta.js search-index.js
+grep count meta.js; ls lessons | wc -l
+node build.js
+grep count meta.js
+~~~
+
+~~~text
+Updated 2 paths from the index
+  count: 2,
+3
+  count: 3,
+~~~
+
+- [[--theirs]] جاب نسخة [[lessons-b]] كاملة: فيها درسها هي بس، فالعدد [[2]].
+- [[--ours]] كان هيجيب [[2]] برضه (درس [[main]] بس).
+- السكربت قرا الفولدر بعد الدمج (٣ ملفات) فكتب [[3]]. ده الفرق بين «اختار نسخة» و «ولّد».` },
+            { lvl: 'تحدي', t: R`اكتب [[safe-del.sh BRANCH BASE]] (والـ BASE اختياري): بيرفض بـ [[exit 1]] ويطبع الـ commits لو الفرع فيه حاجة مش في [[BASE]] (الافتراضي [[main]])، وإلا بيمسحه بـ [[-D]]. جرّبه من فرع تالت على فرع مدموج وفرع مش مدموج، ومن غير وسيط.`, done: R`المدموج اتمسح من فرع تالت، والتاني اترفض وطبع الـ commit، ومن غير وسيط طلعت رسالة الاستخدام.`, sol: R`~~~bash safe-del.sh
+b=$__{1:?usage: safe-del.sh BRANCH [BASE]}
+base=$__{2:-main}
+left=$(git log --oneline "$base..$b") || exit 2
+if [ -n "$left" ]; then
+  echo "refusing: $b has commits not in $base:"; echo "$left"; exit 1
+fi
+git branch -D "$b"
+~~~
+
+~~~text bash safe-del.sh … (من فرع design)
+refusing: lessons-c has commits not in main:
+d50fded lesson 04
+exit=1
+Deleted branch lessons-d (was 97844ea).
+exit=0
+../safe-del.sh: line 1: 1: usage: safe-del.sh BRANCH [BASE]
+exit=1
+fatal: ambiguous argument 'main..nope': unknown revision or path not in the working tree.
+exit=2
+~~~
+
+- [[$__{1:?…}]]: لو مفيش وسيط، bash بيطبع الرسالة ويوقف السكربت.
+- [[git log "$base..$b"]] بيقارن بالفرع اللي **انت** اخترته، مش بـ [[HEAD]]، فشغال من أي فرع.
+- [[|| exit 2]]: فرع مش موجود = خطأ مختلف عن «فيه commits». متخليش الاتنين نفس الرقم.
+- [[-D]] هنا آمن لأننا اتأكدنا بنفسنا قبله، والرقم في [[(was …)]] بيفضل في الشاشة لو احتجته.` },
+            { lvl: 'تطبيق', t: R`اعمل worktree لفرع جديد، وحط فيه ملف من غير commit، وحاول [[git worktree remove]]. توقّع الرسالة الأول. وبعدين اعمل commit واشيله، وحاول [[git branch -d]] للفرع: هينجح؟`, done: R`الـ remove رفض والتاني نجح بعد الـ commit، و [[branch -d]] رفض لأن الـ commit مش في [[main]].`, sol: R`~~~bash
+git worktree add -q ../wt-c -b lessons-c
+echo x > ../wt-c/lessons/04.txt
+git worktree remove ../wt-c; echo "exit=$?"
+git -C ../wt-c add -A && git -C ../wt-c commit -qm "lesson 04"
+git worktree remove ../wt-c; echo "exit=$?"
+git branch -d lessons-c; echo "exit=$?"
+~~~
+
+~~~text
+fatal: '../wt-c' contains modified or untracked files, use --force to delete it
+exit=128
+exit=0
+error: the branch 'lessons-c' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D lessons-c'
+exit=1
+~~~
+
+- [[worktree remove]] بيحمي **الملفات** اللي مش متحفظة. [[--force]] بيتجاهلها، فمتستخدمهوش غير وانت متأكد.
+- [[branch -d]] بيحمي **الـ commits** اللي مش مدموجة. الحمايتين منفصلين: الـ worktree اتشال والفرع لسه فيه شغل.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`g() { git -c user.name=me -c user.email=me@lab.test -c core.autocrlf=false -c init.defaultBranch=main "$@"; }
+g init -q site && cd site && mkdir lessons
+printf '%s\n' "const fs=require('fs');const f=fs.readdirSync('lessons').sort();" "fs.writeFileSync('meta.js','count: '+f.length+'\nfiles: '+f.join(',')+'\n');" > build.js
+echo a > lessons/01.txt && node build.js && g add -A && g commit -qm start
+g switch -qc lessons-b && echo b > lessons/02.txt && node build.js && g add -A && g commit -qm b
+g switch -q main && echo c > lessons/03.txt && node build.js && g add -A && g commit -qm c
+g merge --no-ff --no-commit lessons-b >/dev/null 2>&1 || true
+echo "U=$(git diff --name-only --diff-filter=U)"
+g checkout --theirs meta.js && node build.js && g add meta.js && g commit -qm m && grep count meta.js
+g switch -qc design HEAD~1
+g branch -d lessons-b 2>&1 | head -1
+echo "left=$(git log --oneline main..lessons-b | wc -l | tr -d ' ')"`, expect: [R`U=meta.js`, R`count: 3`, R`not fully merged`, R`left=0`] },
+          ],
+        },
+        {
+          cmd: "git clone بيقع في النص: RPC failed; curl 18",
+          title: "git clone لريبو كبير بيقع بـ «RPC failed; curl 18 transfer closed with outstanding read data remaining»: الاتصال اتقطع وسط الـ pack، و git مبيكمّلش من النص. حلقة إعادة محاولة بتنضّف، و --depth و --filter=blob:none",
+          learn: R`تفهم إن [[RPC failed; curl 18]] معناه إن الرد اتقطع قبل ما يخلص (مش صلاحيات ولا ريبو غلط)، وإن git مبيكمّلش clone من النص. تكتب حلقة إعادة محاولة بتمسح الفولدر الفاشل، وتصغّر التحميل بـ [[--depth 1]] أو [[--filter=blob:none]]، وتكبّر الـ shallow بالتدريج بـ [[--deepen]]، وتتأكد من النسخة بـ [[git fsck]].`,
+          out: R`[[error: RPC failed; curl 18 transfer closed with outstanding read data remaining]] و [[exit=128]] ومفيش فولدر. الحلقة: [[try 1]] و [[try 2]] فشلوا، و [[try 3]] نجح، و [[fsck ok]]. و [[--depth 1]] نزل [[4.9M]] بدل [[29M]] ونجح على نفس الاتصال البايظ.`,
+          desc: R`ريبو كبير، والتحميل بيوصل لحد معين ويقع. نفس الأمر مرة تانية ممكن ينجح أو يقع تاني.
+1. **العَرَض:** [[error: RPC failed; curl 18 transfer closed with outstanding read data remaining]] وبعدها [[fatal: early EOF]].
+2. **التضييق:** الريبو اتفتح والتحميل بدأ (يعني الرابط والصلاحيات تمام)، والوقوع في النص. ده نقل، مش git.
+3. **السبب:** الـ pack (كل الـ objects في ملف واحد) بيتبعت في رد HTTP واحد طويل. لو الاتصال اتقطع، الرد ناقص، و git بيرمي الـ clone كله.
+4. **الحل:** حلقة إعادة محاولة بتمسح الفولدر بين كل محاولة، أو تحميل أصغر: [[--depth 1]] (آخر commit بس) أو [[--filter=blob:none]] (التاريخ من غير محتوى الملفات القديمة).
+5. **التأكيد:** [[git -C DIR fsck]] و [[git -C DIR log --oneline | wc -l]].
+6. **اللي اترفض:** تكمّل جوه فولدر clone اتقطع غصب: حالته بايظة ([[fatal: your current branch appears to be broken]]).`,
+          example: R`git clone http://127.0.0.1:8780/big.git copy
+for i in 1 2 3; do git clone -q "$URL" copy && break; rm -rf copy; sleep 2; done
+git -C copy fsck --no-progress && echo "fsck ok"
+git clone -q --depth 1 "$URL" d1
+git clone -q --filter=blob:none "$URL" bn
+git -C d1 fetch -q --deepen=1`,
+          lines: [
+            R`clone عادي من سيرفر المعمل اللي بيقطع الاتصال بعد ٨ ميجا: [[RPC failed; curl 18]] و [[exit=128]].`,
+            R`تلات محاولات: لو [[git clone]] نجح، [[break]] بتخرج من الحلقة. لو فشل، [[rm -rf copy]] بيمسح أي بقايا، و [[sleep 2]] قبل المحاولة الجاية.`,
+            R`[[fsck]] بيقرا كل object ويتأكد إن الـ hash بتاعه صح وإن مفيش حاجة ناقصة. [[--no-progress]] بيسكّت عدّاد التقدم.`,
+            R`[[--depth 1]]: آخر commit بس من غير تاريخ. هنا [[4.9M]] بدل [[29M]]، فعدّى قبل ما الاتصال يتقطع.`,
+            R`[[--filter=blob:none]]: كل الـ commits والشجر، والملفات نفسها بتتجاب لما تحتاجها (الـ checkout بيجيب نسخة دلوقتي بس). محتاج السيرفر يسمح بيه.`,
+            R`بيزوّد commit واحد للتاريخ الـ shallow في كل مرة: تحميلات صغيرة بدل واحد كبير.`,
+          ],
+          try: R`ابني المعمل اللي تحت (ريبو كل commit فيه بيكتب ملف ٥ ميجا جديد، وسيرفر Node بيقطع بعد ٨ ميجا). جرّب [[git clone]] عادي، وبعدين [[--depth 1]]، وقارن [[du -sh .git]] في الاتنين.`,
+          teach: R`## ١. المعمل: سيرفر git بيقطع الاتصال
+
+عشان تشوف الخطأ الحقيقي من غير نت بايظ، اعمل ريبو كبير وسيرفر HTTP محلي بيقطع بعد عدد بايتات:
+
+~~~bash mk.sh
+git init -q src
+for i in 1 2 3 4 5 6; do head -c 5000000 /dev/urandom > src/asset.bin; git -C src add .; git -C src commit -qm "asset $i"; done
+git clone -q --bare src big.git
+git -C big.git config uploadpack.allowFilter true
+du -sh big.git
+~~~
+
+~~~text
+29M	big.git
+~~~
+
+كل commit كتب ملف عشوائي ٥ ميجا جديد مكان القديم: التاريخ كله [[29M]]، وآخر نسخة [[5M]] بس. [[uploadpack.allowFilter]] عشان السيرفر يقبل [[--filter]] (هنرجعله).
+
+السيرفر بيشغّل [[git http-backend]] (البرنامج اللي git بيستخدمه عشان يخدم ريبو على HTTP، زي GitHub بالظبط من بره)، وبيقطع الاتصال لو الرد عدّى [[CUT]] بايت:
+
+~~~js srv.js
+// lab git server: smart HTTP through "git http-backend"
+// CUT=bytes: cut the connection after that many bytes; FAILS=n: only the first n times
+const http = require('http'), { spawn } = require('child_process'), path = require('path');
+const root = path.resolve(process.argv[2] || '.'), port = +process.argv[3] || 8777;
+const cut = +(process.env.CUT || 0); let fails = +(process.env.FAILS || 1e9);
+http.createServer((req, res) => {
+  console.log(req.method, req.url);
+  const [p, q = ''] = req.url.split('?');
+  const cgi = spawn('git', ['http-backend'], { env: { ...process.env,
+    GIT_PROJECT_ROOT: root, GIT_HTTP_EXPORT_ALL: '1', PATH_INFO: p, QUERY_STRING: q,
+    REQUEST_METHOD: req.method, CONTENT_TYPE: req.headers['content-type'] || '',
+    GIT_PROTOCOL: req.headers['git-protocol'] || '' } });
+  req.pipe(cgi.stdin);
+  let head = Buffer.alloc(0), sent = 0, done = false;
+  cgi.stdout.on('data', d => {
+    if (done) return;
+    if (!res.headersSent && head !== null) {           // CGI headers first, then the body
+      head = Buffer.concat([head, d]); const i = head.indexOf('\r\n\r\n'); if (i < 0) return;
+      for (const line of head.slice(0, i).toString().split('\r\n')) {
+        const [k, v] = [line.slice(0, line.indexOf(': ')), line.slice(line.indexOf(': ') + 2)];
+        if (k === 'Status') res.statusCode = parseInt(v); else res.setHeader(k, v);
+      }
+      d = head.slice(i + 4); head = null;
+    }
+    sent += d.length; res.write(d);
+    if (cut && fails > 0 && sent > cut) {
+      fails--; done = true; console.log('cut after', sent, 'bytes');
+      cgi.kill(); req.socket.destroy();
+    }
+  });
+  cgi.stdout.on('end', () => { if (!done) res.end(); });
+}).listen(port, () => console.log('listening on', port));
+~~~
+
+- [[spawn('git', ['http-backend'])]]: الـ CGI بياخد الطلب من متغيرات البيئة ([[PATH_INFO]] و [[QUERY_STRING]] و [[REQUEST_METHOD]]) وجسم الطلب من stdin، ويطبع headers وبعدين سطر فاضي وبعدين الرد.
+- الحلقة على [[data]] بتفصل الـ headers ([[\r\n\r\n]]) وتحطهم في الرد، وبعدين بتبعت الجسم وتعدّ.
+- [[req.socket.destroy()]]: بيقفل الـ TCP فجأة، زي واي فاي فصل.
+- [[GIT_PROTOCOL]]: بيعدّي نسخة البروتوكول اللي العميل طلبها (v2)، من غيرها [[--filter]] مش هيشتغل صح.
+
+~~~bash
+CUT=8000000 node srv.js . 8780 &
+~~~
+
+## ٢. العَرَض
+
+~~~bash
+git clone http://127.0.0.1:8780/big.git copy; echo "exit=$?"
+ls -d copy
+~~~
+
+~~~text Git Bash (git 2.56.1)
+Cloning into 'copy'...
+error: RPC failed; curl 18 transfer closed with outstanding read data remaining
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+exit=128
+ls: cannot access 'copy': No such file or directory
+~~~
+
+~~~text لوج السيرفر
+GET /big.git/info/refs?service=git-upload-pack
+POST /big.git/git-upload-pack
+POST /big.git/git-upload-pack
+cut after 8058972 bytes
+~~~
+
+اقرا السطور بالترتيب:
+
+- [[RPC failed]]: طلب HTTP من git للسيرفر (Remote Procedure Call) فشل.
+- [[curl 18]]: git بيستخدم مكتبة curl، وكود ١٨ عندها = «الرد اتقفل قبل ما يخلص» ([[transfer closed with outstanding read data remaining]]: لسه فيه بيانات كان المفروض توصل).
+- [[early EOF]] و [[invalid index-pack output]]: نتيجة الأولى. البرنامج اللي بيفك الـ pack ([[index-pack]]) استلم ملف ناقص.
+- لوج السيرفر: [[GET info/refs]] (أسامي الفروع) نجح، والـ [[POST]] التاني (الـ pack نفسه) اتقطع. يعني الصلاحيات تمام والمشكلة في النقل.
+
+و git **مسح الفولدر** لوحده لأن الـ clone فشل. (لو الفولدر كان موجود فاضي قبلها، بيسيبه فاضي.)
+
+## ٣. الفولدر النص-متحمّل: لما الـ clone يتقتل غصب
+
+لو قفلت الترمنال أو الجهاز فصل وسط الـ clone، git مالحقش ينضّف:
+
+~~~bash
+(git clone -q http://127.0.0.1:8782/big.git k & p=$!; sleep 0.4; kill -9 $p)
+ls -A k
+git -C k log --oneline
+git -C k status
+~~~
+
+~~~text
+.git
+fatal: your current branch appears to be broken
+No commits yet
+~~~
+
+فيه [[.git]] بس، والـ [[HEAD]] بايظ. متحاولش «تكمّل» فيه بـ [[git fetch]]: امسحه وابدأ من الأول. ده بالظبط اللي الحلقة الجاية بتعمله.
+
+## ٤. الحل الأول: حلقة إعادة محاولة بتنضّف وراها
+
+~~~bash retry.sh
+url=$1 dir=$2
+for i in 1 2 3; do
+  echo "try $i"
+  git clone -q "$url" "$dir" && break
+  rm -rf "$dir"
+  [ "$i" = 3 ] && { echo "gave up"; exit 1; }
+  sleep 2
+done
+git -C "$dir" fsck --no-progress && echo "fsck ok"
+git -C "$dir" log --oneline | wc -l
+~~~
+
+~~~text CUT=8000000 FAILS=3 (السيرفر بيقطع أول ٣ مرات بس، زي نت بيقطع ساعات)
+try 1
+error: RPC failed; curl 18 transfer closed with outstanding read data remaining
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+try 2
+error: RPC failed; curl 18 transfer closed with outstanding read data remaining
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+try 3
+fsck ok
+6
+~~~
+
+- [[&& break]]: نجح = اخرج. فشل = كمّل للسطر اللي بعده.
+- [[rm -rf "$dir"]]: لو المحاولة اتقتلت وسابت بقايا، المحاولة الجاية هتقول [[fatal: destination path 'copy' already exists and is not an empty directory.]] من غير المسح ده.
+- سطر الـ [[exit 1]]: بعد آخر محاولة اخرج بخطأ، متكمّلش بـ [[fsck]] على فولدر مش موجود.
+- [[fsck ok]] و [[6]]: النسخة كاملة والتاريخ كله موجود.
+
+## ٥. الحل التاني: نزّل أقل
+
+السيرفر دلوقتي بيقطع **كل** رد أكبر من ٨ ميجا (نت بايظ على طول):
+
+~~~bash
+git clone -q "$URL" full 2>&1 | head -1
+git clone -q --depth 1 "$URL" d1; echo "exit=$?"; git -C d1 log --oneline | wc -l; du -sh d1/.git
+git clone -q --filter=blob:none "$URL" bn; echo "exit=$?"; git -C bn log --oneline | wc -l; du -sh bn/.git
+~~~
+
+~~~text
+error: RPC failed; curl 18 transfer closed with outstanding read data remaining
+exit=0
+1
+4.9M	d1/.git
+exit=0
+6
+4.9M	bn/.git
+~~~
+
+| الطريقة | بتنزّل إيه | تنفع إمتى |
+|---|---|---|
+| [[--depth 1]] | آخر commit بس (shallow) | build، أو تبص على الكود، أو CI |
+| [[--filter=blob:none]] | كل الـ commits والشجر، ومحتوى الملفات بيتجاب لما تحتاجه | شغل عادي محتاج [[git log]] كامل |
+| clone كامل | كل حاجة | شغل offline، أو أرشيف |
+
+[[--filter=blob:none]] محتاج السيرفر يسمح ([[uploadpack.allowFilter]]). GitHub و GitLab بيسمحوا. من غيرها git بيقول [[warning: filtering not recognized by server, ignoring]] وينزّل كله (جرّبتها على السيرفر قبل الإعداد).
+
+## ٦. تكبير الـ shallow: بالحتة مش مرة واحدة
+
+~~~bash
+git -C d1 fetch -q --unshallow; echo "exit=$?"
+for i in 1 2 3 4 5; do git -C d1 fetch -q --deepen=1 && echo "commits: $(git -C d1 log --oneline | wc -l)"; done
+git -C d1 rev-parse --is-shallow-repository
+~~~
+
+~~~text
+error: RPC failed; curl 18 transfer closed with outstanding read data remaining
+fatal: early EOF
+fatal: unpack-objects failed
+exit=128
+commits: 2
+commits: 3
+commits: 4
+commits: 5
+commits: 6
+false
+~~~
+
+[[--unshallow]] = «هات الباقي كله» = تحميل كبير، فوقع. [[--deepen=1]] = commit زيادة كل مرة، وكل واحد عدّى. [[false]] = الريبو بقى كامل.
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[git fetch]] جوه فولدر الـ clone اللي اتقتل | الـ [[HEAD]] بايظ ومفيش remote ref صح. امسح وابدأ. |
+| [[git config http.postBuffer 524288000]] | بيكبّر الـ buffer بتاع **الرفع** ([[push]])، مش التحميل. نصيحة منتشرة لمشكلة تانية. |
+| تعيد بإيدك لحد ما ينجح | الحلقة بتعمل نفس الحاجة، ومعاها التنضيف والـ [[fsck]] والحد الأقصى. |
+
+## ٨. المنع
+
+- لو مش محتاج التاريخ: [[--depth 1]] من الأول.
+- التحميل الكبير يشتغل في الخلفية ([[git clone … > clone.log 2>&1 &]]) وانت بتكمّل.
+- أي سكربت بيعمل clone: الحلقة اللي فوق، مش سطر واحد.
+
+## ٩. على لينكس
+
+نفس المعمل في [[node:22-alpine]] (git 2.56.1، [[apk add git git-daemon]] عشان [[git http-backend]]): نفس [[error: RPC failed; curl 18 transfer closed with outstanding read data remaining]]، وبعدها سطر زيادة [[error: 28944 bytes of body are still expected]]، والحلقة نجحت و [[fsck ok]].`,
+          deep: {
+            why: R`git بيبعت كل الـ objects المطلوبة في pack واحد جوه رد HTTP واحد. الرد ده مالوش «كمّل من عند بايت كذا» (زي تحميل ملف عادي بـ [[curl -C -]])، لأن الـ pack بيتعمل مخصوص لطلبك. فأي قطع = البداية من الأول. والحل إنك تخلي كل رد صغير (shallow، filter، deepen) أو تعيد بأمان.`,
+            how: R`(١) اقرا أول سطر: [[curl 18]] = قطع في النص، [[curl 56]] = فشل في استلام البيانات، غالبًا الاتصال اتعمله reset (المعنى من جدول أكواد libcurl)، [[HTTP 403/404]] = صلاحيات أو رابط. (٢) جرّب [[--depth 1]]: لو نجح يبقى المشكلة حجم × اتصال. (٣) سكربت: حلقة بـ [[rm -rf]] و [[fsck]]. (٤) محتاج التاريخ: [[--filter=blob:none]] أو [[--deepen]] بالتدريج.`,
+            when: R`ريبو فيه ملفات كبيرة (صور، فيديو، موديلات)، أو تاريخ طويل، على واي فاي ضعيف أو VPN أو بروكسي بيقفل الاتصالات الطويلة، أو CI بيعمل clone في كل تشغيلة.`,
+            mistakes: R`- تكمّل في فولدر نص-متحمّل.
+- تحط [[http.postBuffer]] عشان قريت إنه «بيحل RPC failed»: ده للـ push.
+- حلقة retry من غير [[rm -rf]]، فالمحاولة التانية تقع بـ [[already exists and is not an empty directory]].
+- حلقة من غير حد أقصى: بتلف للأبد على رابط غلط.
+- [[--unshallow]] على نفس النت البايظ: نفس التحميل الكبير.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (git 2.56.1، Node 24) بسيرفر المعمل اللي فوق، وفي [[node:22-alpine]] بـ git 2.56.1. الريبو عشوائي ومخترع، والسيرفر على [[127.0.0.1]]. جملة [[http.postBuffer]] للرفع من وثائق [[git config]].`,
+          ref: [
+            { t: "git clone (--depth, --filter)", url: "https://git-scm.com/docs/git-clone" },
+            { t: "git fetch (--deepen, --unshallow)", url: "https://git-scm.com/docs/git-fetch" },
+            { t: "git http-backend", url: "https://git-scm.com/docs/git-http-backend" },
+            { t: "git config (http.postBuffer, uploadpack.allowFilter)", url: "https://git-scm.com/docs/git-config" },
+            { t: "libcurl error codes (CURLE_PARTIAL_FILE = 18)", url: "https://curl.se/libcurl/c/libcurl-errors.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`من الرسالة دي بس، قول المشكلة في إيه ومش في إيه: [[error: RPC failed; curl 18 transfer closed with outstanding read data remaining]] وقبلها [[Cloning into 'copy'...]] وفي لوج السيرفر [[GET /big.git/info/refs]] نجح.`, done: R`قلت: الاتصال اتقطع وسط الرد، والرابط والصلاحيات سليمين.`, sol: R`**الإجابة:**
+
+- **مش** صلاحيات: لو كانت، كان [[GET info/refs]] رجّع [[401]] أو [[403]] و git كان قال [[Authentication failed]] أو [[The requested URL returned error: 403]] قبل أي تحميل.
+- **مش** رابط غلط: كان هيبقى [[repository '…' not found]] أو [[404]].
+- **هو** قطع في النقل: [[curl 18]] = الرد اتقفل وفيه بيانات لسه مستنيّة ([[outstanding read data]]). والطلب اللي اتقطع هو الـ [[POST git-upload-pack]] اللي بيجيب الـ pack.
+- الخطوة الجاية: [[--depth 1]] أو حلقة retry، مش تغيير كلمة السر.` },
+            { lvl: 'تطبيق', t: R`شغّل سيرفر المعمل بـ [[CUT=8000000 FAILS=3]] واكتب [[retry.sh URL DIR]] بتلات محاولات بتنضّف، وبيرفض بـ [[exit 1]] بعد التالتة، وبيعمل [[fsck]] لو نجح. وبعدين شغّله على بورت مفيهوش سيرفر: لازم يقول [[gave up]].`, done: R`مع السيرفر: [[try 3]] و [[fsck ok]] و [[6]]. من غير سيرفر: [[gave up]] و [[exit=1]].`, sol: R`~~~bash retry.sh
+url=$1 dir=$2
+for i in 1 2 3; do
+  echo "try $i"
+  git clone -q "$url" "$dir" && break
+  rm -rf "$dir"
+  [ "$i" = 3 ] && { echo "gave up"; exit 1; }
+  sleep 2
+done
+git -C "$dir" fsck --no-progress && echo "fsck ok"
+git -C "$dir" log --oneline | wc -l
+~~~
+
+~~~text bash retry.sh http://127.0.0.1:9999/big.git x; echo "exit=$?" (مفيش سيرفر)
+try 1
+fatal: unable to access 'http://127.0.0.1:9999/big.git/': Failed to connect to 127.0.0.1:9999 after 1 ms: Could not connect to server
+try 2
+fatal: unable to access 'http://127.0.0.1:9999/big.git/': Failed to connect to 127.0.0.1:9999 after 1 ms: Could not connect to server
+try 3
+fatal: unable to access 'http://127.0.0.1:9999/big.git/': Failed to connect to 127.0.0.1:9999 after 1 ms: Could not connect to server
+gave up
+exit=1
+~~~
+
+- ناتج الحالة الأولى في الشرح (القسم ٤).
+- الحد الأقصى مهم: الرابط الغلط هيفشل كل مرة، ومن غير [[exit 1]] الحلقة كانت هتكمّل للـ [[fsck]] على فولدر مش موجود.
+- لاحظ إن الخطأ هنا [[Failed to connect]] (مفيش حد بيرد خالص)، مش [[RPC failed]] (فيه حد رد واتقطع). الحلقة بتعيد في الاتنين، بس الرسالة بتقولك تدوّر فين.` },
+            { lvl: 'تحدي', t: R`السيرفر بيقطع أي رد فوق ٨ ميجا على طول. هات الريبو كامل بتاريخه (٦ commits) من غير ما تغيّر السيرفر، وأثبت إن النسخة كاملة.`, done: R`[[git rev-parse --is-shallow-repository]] = [[false]]، و [[log]] = [[6]]، و [[fsck ok]].`, sol: R`~~~bash
+git clone -q --depth 1 "$URL" d1
+until [ "$(git -C d1 rev-parse --is-shallow-repository)" = false ]; do
+  git -C d1 fetch -q --deepen=1 || { echo "deepen failed"; exit 1; }
+  echo "commits: $(git -C d1 log --oneline | wc -l)"
+done
+git -C d1 fsck --no-progress && echo "fsck ok"
+~~~
+
+~~~text
+commits: 2
+commits: 3
+commits: 4
+commits: 5
+commits: 6
+commits: 6
+fsck ok
+~~~
+
+- [[--depth 1]] نزّل [[4.9M]] (تحت الحد)، وكل [[--deepen=1]] بيجيب commit واحد (~٥ ميجا، تحت الحد برضه).
+- الحلقة بتسأل git نفسه «لسه shallow؟» بدل ما تعدّ لحد رقم ثابت، فشغالة مع أي عدد commits. آخر لفة جابت [[6]] تاني لأن git لسه مكانش عارف إن مفيش أقدم، وبعدها [[false]].
+- [[--unshallow]] مرة واحدة كان هيقع (جرّبته: [[RPC failed; curl 18]]) لأنه طلب كل الباقي في رد واحد.
+- حل تاني صحيح: [[git clone --filter=blob:none]] (نجح بـ [[4.9M]] و ٦ commits)، لو السيرفر بيسمح بالـ filter.` },
+          ],
+        },
       ]
     }
 ]);

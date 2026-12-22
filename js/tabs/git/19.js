@@ -3886,6 +3886,262 @@ gh alias delete --all > /dev/null 2>&1; echo "left: $(gh alias list 2> /dev/null
 gh search repos x --stars >1000 --limit 1 > /dev/null 2>&1; ls 1000`, expect: [R`bugs: issue list --label bug --state $1`, R`not enough arguments for alias`, R`already a gh command or extension`, R`hi nobody`, R`hi sara`, R`left: 0`, R`1000`] },
           ],
         },
+        {
+          cmd: "جرّب gh (أو أي CLI) على API وهمي بدل الحقيقي",
+          title: "تجرّب سكربت بيستخدم gh من غير ما تلمس GitHub الحقيقي: سيرفر Node صغير بيرد على المسارات، و GH_HOST و GH_TOKEN و HTTP_PROXY بيوجّهوا gh له، ولوج السيرفر بيقولك المسار الجاي اللي محتاج تعلّمه. وفخين: Go مبيحلّش *.localhost، والسيرفر القديم ماسك البورت",
+          learn: R`تبني API وهمي بيطبع كل طلب ويرد على المسارات اللي علّمتهاله بس، وتوجّه له [[gh]] بمتغيرات بيئة (من غير ما تغيّر إعداداتك ولا توكن حقيقي)، وتمشي بدورة: شغّل الأمر ← اقرا اللوج ← علّم المسار ← كرر. وتعرف حدود الطريقة: الوهمي بيثبت شكل الأداة مش سلوك الخدمة، وتعرف تلاقي مين ماسك البورت لما التعديل «مش بيظهر».`,
+          out: R`[[gh api user --jq .login]] = [[lab-user]] من السيرفر الوهمي. [[gh repo view lab-org/shop]] الأول: [[HTTP 404: Not Found (fake) (http://api.github.localhost/graphql)]]، واللوج [[404 POST /graphql]]. بعد ما علّمته: [[name: lab-org/shop]]. ومن غير [[HTTP_PROXY]]: [[lookup api.github.localhost: no such host]].`,
+          desc: R`عندك سكربت بيعمل [[gh repo view]] و [[gh api]] ومحتاج تجرّبه (أو تكتب له اختبار) من غير ما يعمل حاجة على GitHub بجد.
+1. **السيرفر الوهمي:** Node بيطبع [[METHOD path]] لكل طلب، وبيرد بـ JSON للمسارات اللي في جدول، و [[404]] للباقي.
+2. **التوجيه:** [[GH_HOST=github.localhost]] (اسم gh بيعامله كسيرفر تطوير على HTTP)، و [[GH_TOKEN]] مخترع، و [[GH_CONFIG_DIR]] فولدر فاضي (عشان إعداداتك الحقيقية متتقريش)، و [[HTTP_PROXY]] على السيرفر الوهمي.
+3. **الدورة:** الأمر وقع بـ [[404]]؟ اللوج بيقول [[404 POST /graphql]] ← ضيف المسار ← شغّل تاني.
+4. **فخ ١:** من غير [[HTTP_PROXY]]، gh (مكتوب بـ Go) قال [[lookup api.github.localhost: no such host]] مع إن [[curl]] على نفس الاسم اشتغل.
+5. **فخ ٢:** عدّلت السيرفر وشغّلته تاني والنتيجة زي ما هي: [[EADDRINUSE]]، والقديم لسه شغال. [[Get-NetTCPConnection -LocalPort]] بيقولك مين.
+6. **الحد:** [[gh issue list]] رجّع ولا حاجة و [[exit=0]]: الوهمي مبيعرفش issues. القواعد الحقيقية من الوثائق.`,
+          example: R`node fake.js 8792 &
+export GH_HOST=github.localhost GH_TOKEN=lab-token-123 GH_CONFIG_DIR="$PWD/ghcfg" HTTP_PROXY=http://127.0.0.1:8792
+gh api user --jq .login
+gh repo view lab-org/shop
+GH_DEBUG=api gh api user 2>&1 | grep -E "Request to|lookup"
+Get-NetTCPConnection -LocalPort 8794 -State Listen | Select-Object LocalPort, OwningProcess`,
+          lines: [
+            R`بيشغّل السيرفر الوهمي في الخلفية على بورت ٨٧٩٢. كل طلب هيتطبع في الترمنال ده.`,
+            R`أربع متغيرات للشيل ده بس: السيرفر اللي gh يعتبره GitHub، وتوكن مخترع (gh مش هيطلب login)، وفولدر إعدادات فاضي، والـ proxy اللي كل طلبات HTTP تروحله.`,
+            R`[[gh api]] بيطلب [[GET /user]]، والوهمي بيرد [[{"login":"lab-user"}]]، و [[--jq .login]] بيطلّع الاسم.`,
+            R`[[gh repo view]] بيستخدم GraphQL ([[POST /graphql]]). أول مرة: [[404]] من الوهمي، لحد ما تعلّمه المسار.`,
+            R`[[GH_DEBUG=api]] بيطبع كل طلب gh بيبعته (والتوكن متغطّي). منه عرفنا الرابط بالظبط وسبب فشل الاتصال.`,
+            R`PowerShell: مين ماسك البورت؟ [[OwningProcess]] = رقم العملية، و [[Get-Process -Id]] بيقولك اسمها.`,
+          ],
+          try: R`شغّل السيرفر الوهمي، وجرّب [[gh api repos/lab-org/shop]]. اقرا اللوج: أنهي مسار اتطلب؟ ضيفه للجدول برد فيه [[name]] و [[default_branch]]، وشغّل تاني.`,
+          teach: R`## ١. السيرفر الوهمي
+
+~~~js fake.js
+// fake GitHub API: logs every request, answers only the routes we taught it
+const http = require('http');
+const port = +process.argv[2] || 8792;
+const routes = {
+  'GET /user': () => ({ login: 'lab-user', id: 1 }),
+};
+http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://' + req.headers.host);   // works for "/user" and for proxy-style "http://api.github.localhost/user"
+  const key = req.method + ' ' + u.pathname;
+  const route = routes[key];
+  console.log(route ? 200 : 404, key);
+  res.writeHead(route ? 200 : 404, { 'content-type': 'application/json', 'x-oauth-scopes': 'repo' });
+  res.end(JSON.stringify(route ? route(u) : { message: 'Not Found (fake)' }));
+}).listen(port, () => console.log('fake api on', port));
+~~~
+
+- **[[routes]]:** جدول «طلب ← رد». أي حاجة مش فيه = [[404]] برسالة فيها [[(fake)]] عشان تعرف إن الرد من الوهمي.
+- **[[new URL(req.url, …)]]:** لما الطلب جاي عن طريق proxy، [[req.url]] بيبقى الرابط كامل ([[http://api.github.localhost/user]]) مش [[/user]] بس. [[URL]] بيفصل الـ path في الحالتين.
+- **[[console.log]] لكل طلب:** ده أهم سطر. هو اللي بيقولك الأداة طلبت إيه.
+
+## ٢. وجّه gh للوهمي
+
+~~~bash
+node fake.js 8792 &
+export GH_HOST=github.localhost GH_TOKEN=lab-token-123 GH_CONFIG_DIR="$PWD/ghcfg" HTTP_PROXY=http://127.0.0.1:8792
+gh api user
+gh api user --jq .login
+~~~
+
+~~~text
+{"login":"lab-user","id":1}
+lab-user
+~~~
+
+| المتغير | ليه |
+|---|---|
+| [[GH_HOST=github.localhost]] | gh بيعامل الاسم ده كسيرفر تطوير: بيكلّمه بـ HTTP على [[api.github.localhost]] مش HTTPS على GitHub |
+| [[GH_TOKEN=lab-token-123]] | توكن مخترع، فـ gh مش هيطلب login ومش هيستخدم توكنك |
+| [[GH_CONFIG_DIR=…/ghcfg]] | فولدر فاضي بدل إعدادات gh بتاعتك (aliases، hosts، توكنات) |
+| [[HTTP_PROXY=http://127.0.0.1:8792]] | كل طلب HTTP يروح للوهمي (الفخ الأول تحت بيشرح ليه محتاجينه) |
+
+ولأن كله [[export]] في الشيل ده، تقفله وكل حاجة ترجع زي ما كانت. ([[export]] في ملف اختبار، أو [[env VAR=… gh …]] لأمر واحد.)
+
+## ٣. الفخ الأول: [[curl]] شايف السيرفر و gh لأ
+
+من غير [[HTTP_PROXY]]، والوهمي على بورت ٨٠:
+
+~~~bash
+curl -s http://api.github.localhost/user
+GH_DEBUG=api gh api user 2>&1 | grep -E "Request to|lookup"
+~~~
+
+~~~text
+{"login":"lab-user","id":1}
+* Request to http://api.github.localhost/user
+* dial tcp: lookup api.github.localhost: no such host
+lookup api.github.localhost: no such host
+~~~
+
+[[curl]] بيعامل أي اسم بيخلص بـ [[.localhost]] كـ [[127.0.0.1]] من نفسه. gh مكتوب بـ Go، والـ resolver بتاعه على ويندوز بيسأل الـ DNS العادي، واللي مبيعرفش [[api.github.localhost]]. نفس الاسم، أداتين، نتيجتين. الحل من غير ما تعدّل ملف [[hosts]] (محتاج admin): [[HTTP_PROXY]]: gh بيبعت الطلب للـ proxy بالرابط كامل، والـ proxy (الوهمي نفسه) هو اللي بيرد، فمحدش محتاج يحل الاسم.
+
+## ٤. الدورة: شغّل ← اقرا اللوج ← علّم ← كرر
+
+~~~bash
+gh repo view lab-org/shop
+~~~
+
+~~~text
+HTTP 404: Not Found (fake) (http://api.github.localhost/graphql)
+~~~
+
+~~~text لوج الوهمي
+200 GET /user
+200 GET /user
+404 POST /graphql
+~~~
+
+[[gh repo view]] مبيستخدمش REST؛ بيبعت استعلام GraphQL. ضيف رد:
+
+~~~js fake2.js (الجدول بس)
+const routes = {
+  'GET /user': () => ({ login: 'lab-user', id: 1 }),
+  'POST /graphql': () => ({ data: { repository: { id: 'R_1', name: 'shop', owner: { login: 'lab-org' },
+    description: 'lab shop (fake)', url: 'http://github.localhost/lab-org/shop', readme: null,
+    defaultBranchRef: { name: 'main' }, isPrivate: false, isArchived: false, hasIssuesEnabled: true } } }),
+};
+~~~
+
+~~~bash
+gh repo view lab-org/shop
+gh repo view lab-org/shop --json name,description,defaultBranchRef
+~~~
+
+~~~text
+name:	lab-org/shop
+description:	lab shop (fake)
+{"defaultBranchRef":{"name":"main"},"description":"lab shop (fake)","name":"shop"}
+~~~
+
+~~~text لوج الوهمي
+200 POST /graphql
+404 GET /repos/lab-org/shop/readme
+200 POST /graphql
+~~~
+
+لاحظ [[404 GET /repos/lab-org/shop/readme]]: gh جرّب يجيب الـ README، ولما لقى [[404]] كمّل من غيره. اللوج بيوريك حتى الطلبات اللي الأداة بتتحمل فشلها. عايز الـ README يظهر؟ ضيف المسار ده.
+
+لو مش عارف الأداة بتبعت إيه في الـ body: [[GH_DEBUG=api]] بيطبعه، أو خلي الوهمي يطبع [[req]] كله.
+
+## ٥. الفخ التاني: «عدّلت السيرفر ومفيش فرق»
+
+~~~bash
+node fake2.js 8794
+~~~
+
+~~~text
+Error: listen EADDRINUSE: address already in use :::8794
+  code: 'EADDRINUSE',
+~~~
+
+النسخة القديمة لسه شغالة في الخلفية وماسكة البورت، فالجديدة وقعت (ولو كانت في الخلفية بـ [[&]] ممكن متاخدش بالك من الرسالة)، و gh لسه بيكلّم القديمة. مين؟
+
+~~~powershell
+Get-NetTCPConnection -LocalPort 8794 -State Listen | Select-Object LocalPort, OwningProcess, @{n="Name";e={(Get-Process -Id $_.OwningProcess).ProcessName}}
+~~~
+
+~~~text
+LocalPort OwningProcess Name
+--------- ------------- ----
+     8794          3060 node
+~~~
+
+~~~text Git Bash: netstat -ano | grep ":8794 .*LISTEN"
+  TCP    0.0.0.0:8794           0.0.0.0:0              LISTENING       3060
+  TCP    [::]:8794              [::]:0                 LISTENING       3060
+~~~
+
+اقفل العملية دي بالذات ([[Stop-Process -Id 3060]] أو [[kill]] لو انت اللي شغّلتها من نفس الشيل) وشغّل الجديدة. على لينكس: [[ss -ltnp 'sport = :8794']]. والأحسن: السيرفر يطبع رقم نسخة أو تاريخ أول ما يشتغل، فتعرف من اللوج أنهي نسخة بترد.
+
+## ٦. الحد: الوهمي بيثبت الشكل، مش القواعد
+
+~~~bash
+gh issue list -R lab-org/shop; echo "exit=$?"
+~~~
+
+~~~text
+exit=0
+~~~
+
+ولا حاجة، و [[exit=0]]. الوهمي بيرد بنفس الـ repository على أي GraphQL، فمفيش [[issues]] في الرد، و gh اعتبرها «قايمة فاضية». يعني:
+
+- الوهمي بيثبت إن سكربتك بيبعت الطلبات الصح ويقرا الردود الصح (الشكل).
+- مش بيثبت الصلاحيات، ولا حدود الطلبات (rate limits)، ولا رسايل الأخطاء الحقيقية، ولا إن GitHub بيرجّع نفس الحقول. دول من الوثائق، أو من تجربة واحدة على ريبو تجارب حقيقي في الآخر.
+- اختبار بيعدّي على الوهمي ممكن يعدّي «بالصدفة» زي هنا: لو سكربتك بيقول «مفيش issues مفتوحة» كان هيبقى غلط وهو أخضر.`,
+          deep: {
+            why: R`أي أداة بتكلّم API هي في الآخر طلبات HTTP. لو انت اللي بترد على الطلبات دي، تقدر تجرّب كل الحالات (نجاح، 404، رد غريب) في ثانية، من غير شبكة ولا حساب ولا خوف إنك تمسح ريبو. والأداة نفسها مش محتاجة تتغيّر: متغيرات البيئة بتوجّهها.`,
+            how: R`(١) سيرفر بيطبع كل طلب ويرد من جدول. (٢) وجّه الأداة: اسم السيرفر ([[GH_HOST]] أو [[--api-url]] أو [[BASE_URL]] حسب الأداة)، وتوكن مخترع، وفولدر إعدادات فاضي، و proxy لو الاسم مبيتحلّش. (٣) شغّل الأمر، واقرا اللوج، وضيف المسار الناقص بأقل رد يرضي الأداة، وكرر. (٤) قبل ما تصدّق أي تعديل في السيرفر: اتأكد إن النسخة الجديدة هي اللي شغالة (البورت). (٥) اكتب في الاختبار نفسه إيه اللي الوهمي **مش** بيختبره.`,
+            when: R`اختبار سكربت release أو CI بيستخدم [[gh]]، وتجربة أداة CLI جديدة قبل ما تديها توكن حقيقي، وتطوير أداة بتكلّم API لسه مش جاهز، وإعادة إنتاج bug بيحصل مع رد معين من الخدمة.`,
+            mistakes: R`- تنسى [[GH_CONFIG_DIR]] فـ gh يستخدم إعداداتك (alias أو host) وانت مش واخد بالك.
+- تفتكر إن [[curl]] شغال يبقى أي أداة هتشوف نفس الاسم.
+- تعدّل السيرفر وتجرّب على النسخة القديمة.
+- تخلّي الوهمي يرد بنفس الرد على كل حاجة، فاختبارات تعدّي غلط.
+- تحط توكن حقيقي في [[GH_TOKEN]] وانت بتجرّب الوهمي.`,
+          },
+          sol: R`اتجرّب على ويندوز من Git Bash: gh 2.103.2، و Node 24 للسيرفر الوهمي، و [[pwsh]] لـ [[Get-NetTCPConnection]]. كل الأسماء والتوكن مخترعة، ومفيش ولا طلب راح لـ GitHub. معاملة [[github.localhost]] كسيرفر HTTP من سلوك gh نفسه في التجربة ([[Request to http://api.github.localhost/user]] في [[GH_DEBUG]])؛ أمر [[ss]] من وثائق لينكس.`,
+          ref: [
+            { t: "gh environment variables (GH_HOST, GH_TOKEN, GH_CONFIG_DIR, GH_DEBUG)", url: "https://cli.github.com/manual/gh_help_environment" },
+            { t: "gh api", url: "https://cli.github.com/manual/gh_api" },
+            { t: "Go net/http ProxyFromEnvironment (HTTP_PROXY)", url: "https://pkg.go.dev/net/http#ProxyFromEnvironment" },
+            { t: "Get-NetTCPConnection", url: "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تشغّل: لو نسيت [[GH_CONFIG_DIR]] وانت عامل alias اسمه [[rv]] لـ [[repo view]] في إعدادات gh بتاعتك، و [[GH_TOKEN]] مش متحط، إيه اللي ممكن يحصل لما تجرّب على الوهمي؟`, done: R`قلت إن gh هيقرا إعداداتك الحقيقية (الـ alias والتوكن المحفوظ لـ github.com) وممكن يكلّم GitHub الحقيقي لو [[GH_HOST]] اتشال.`, sol: R`**الإجابة:**
+
+- gh بيقرا [[config.yml]] و [[hosts.yml]] من فولدر إعداداته العادي، فالـ alias [[rv]] هيشتغل في التجربة (والاختبار هيعدّي عندك ويقع عند غيرك).
+- من غير [[GH_TOKEN]]، gh هيدوّر على توكن محفوظ للـ host. لـ [[github.localhost]] مفيش، فهيقول إنك مش عامل login. بس لو [[GH_HOST]] اتشال في سطر (أو في subshell)، هيرجع لـ github.com بتوكنك الحقيقي.
+- عشان كده التلاتة مع بعض: [[GH_HOST]] و [[GH_TOKEN]] مخترع و [[GH_CONFIG_DIR]] فاضي. الفولدر الفاضي بيضمن إن مفيش حاجة من جهازك بتدخل التجربة.` },
+            { lvl: 'تطبيق', t: R`علّم الوهمي [[gh api repos/lab-org/shop]]: شغّل الأمر، واقرا اللوج، وضيف المسار برد فيه [[name]] و [[default_branch]] و [[private]]، وبعدين [[gh api repos/lab-org/shop --jq .default_branch]].`, done: R`اللوج قال [[404 GET /repos/lab-org/shop]] وبعد التعديل [[200]]، والناتج [[main]].`, sol: R`~~~js fake3.js (سطر زيادة في الجدول)
+  'GET /repos/lab-org/shop': () => ({ name: 'shop', full_name: 'lab-org/shop', default_branch: 'main', private: false }),
+~~~
+
+~~~text قبل التعديل
+$ gh api repos/lab-org/shop
+{"message":"Not Found (fake)"}gh: Not Found (fake) (HTTP 404)
+لوج: 404 GET /repos/lab-org/shop
+~~~
+
+~~~text بعد التعديل (وبعد ما اتأكدت إن القديم اتقفل)
+$ gh api repos/lab-org/shop --jq .default_branch
+main
+لوج: 200 GET /repos/lab-org/shop
+~~~
+
+- [[gh api]] بيطبع جسم الرد حتى مع 404، وبعده سطر الخطأ، والـ exit code مش صفر.
+- الرد فيه الحقول اللي سكربتك محتاجها بس. GitHub الحقيقي بيرجّع عشرات الحقول، ولو سكربتك اعتمد على حقل مش في الوهمي هتعرف من [[null]] في الناتج.` },
+            { lvl: 'تحدي', t: R`خلّي الوهمي يفرّق بين الريبوهات: [[lab-org/shop]] موجود و [[lab-org/ghost]] مش موجود (404 بنفس شكل رسالة GitHub: [[{"message":"Not Found"}]])، واكتب سكربت bash بيستخدم [[gh api]] ويطبع [[exists]] أو [[missing]] من الـ exit code. جرّبه على الاتنين.`, done: R`[[shop: exists]] و [[ghost: missing]]، والوهمي طبع [[200]] و [[404]].`, sol: R`~~~js fake4.js (الجزء المهم)
+const repos = { 'lab-org/shop': { name: 'shop', default_branch: 'main' } };
+// ... جوه الـ handler، قبل الجدول:
+const m = u.pathname.match(/^\/repos\/([^/]+\/[^/]+)$/);
+if (req.method === 'GET' && m) {
+  const r = repos[m[1]];
+  console.log(r ? 200 : 404, key);
+  res.writeHead(r ? 200 : 404, { 'content-type': 'application/json' });
+  return res.end(JSON.stringify(r || { message: 'Not Found' }));
+}
+~~~
+
+~~~bash check-repos.sh
+for r in lab-org/shop lab-org/ghost; do
+  if gh api "repos/$r" --silent 2>/dev/null; then echo "$__{r#*/}: exists"; else echo "$__{r#*/}: missing"; fi
+done
+~~~
+
+~~~text
+shop: exists
+ghost: missing
+لوج: 200 GET /repos/lab-org/shop
+لوج: 404 GET /repos/lab-org/ghost
+~~~
+
+- الـ regex بيطلّع [[owner/name]] من المسار، فمسار واحد بيخدم كل الريبوهات.
+- [[--silent]]: gh ميطبعش الرد، والسكربت بيعتمد على الـ exit code بس.
+- [[$__{r#*/}]]: اسم الريبو من غير الـ owner.
+- اللي الوهمي **مش** بيختبره: إن GitHub بيرجّع 404 كمان لريبو private انت مش عندك صلاحية عليه (مش 403)، حسب وثائق GitHub. لو سكربتك بيقول «missing»، ممكن يكون موجود ومخفي عنك.` },
+          ],
+        },
       ],
     },
 ]);

@@ -2009,6 +2009,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
+  "hash": "f2bda0d866f9",
+  "date": "2026-12-22",
+  "on": "node:22-alpine (bash 5.2 + git) and Git Bash 5.3 on Windows; pwsh 7.7 + powershell 5.1"
+ },
  "bash|chattr و lsattr": {
   "hash": "6b286fdc974e",
   "date": "2026-10-29",
@@ -2153,6 +2158,11 @@
   "hash": "483fec94c3a9",
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+ },
+ "bash|ffmpeg: افحص فيديو من غير ما تتفرج عليه": {
+  "hash": "4b07e0f0b36a",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), testsrc2 lab video"
  },
  "bash|file / stat": {
   "hash": "5161416e6c52",
@@ -2754,6 +2764,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|طبقات الـ escape: الـ backslash بيتاكل في السكة": {
+  "hash": "e87adc2aaa4f",
+  "date": "2026-12-22",
+  "on": "Git Bash + pwsh 7.7 + powershell 5.1 on Windows (Node 24.22.1); ubuntu:24.04 bash 5.2.21; node:22-alpine"
+ },
  "bash|مشروع ٢ — trap: نضّف مهما حصل": {
   "hash": "26c9f84d9ece",
   "date": "2026-10-29",
@@ -2803,6 +2818,11 @@
   "hash": "3cc87f8c7793",
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+ },
+ "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
+  "hash": "7ae768220169",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows, py 3.14, yt-dlp 2026.12.12 via pip --target, local http.server with a testsrc2 clip, ffmpeg 9.0.2"
  },
  "career|ATS": {
   "hash": "77260d3a217c",
@@ -6224,6 +6244,11 @@
   "date": "2026-10-27",
   "on": "docker node:24-alpine (Node 24.22.1); Windows pwsh (profile + top-funcs.js); docs: Windows Ctrl+C"
  },
+ "diag|npm run build وقع بـ exit 134: heap out of memory": {
+  "hash": "6156a6b75753",
+  "date": "2026-12-22",
+  "on": "Windows: Node 24.22.1 + npm 11 (Git Bash, pwsh 7.7); node:22-alpine (exit 134) and a --memory=300m container (137, OOMKilled)"
+ },
  "diag|prom-client": {
   "hash": "94e7aa8b249c",
   "date": "2026-10-28",
@@ -6703,6 +6728,11 @@
   "hash": "12d1938289d1",
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11), Compose v5.3.0"
+ },
+ "docker|أداة مش مسموح تشغّلها على جهازك: Docker و sha256sum -c و npm pack": {
+  "hash": "dfb13fed8f1f",
+  "date": "2026-12-22",
+  "on": "Docker Desktop 29.6.1 on Windows (alpine:3.20, BuildKit ADD --checksum), Git Bash sha256sum, pwsh Get-FileHash, npm 11.19.1"
  },
  "docker|أسرار وقت الـ build": {
   "hash": "e510e54e3bdd",
@@ -8949,6 +8979,11 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
+ "git|git clone بيقع في النص: RPC failed; curl 18": {
+  "hash": "c1c97a334c35",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows (git 2.56.1) via lab smart-HTTP server (git http-backend + Node) cutting the pack; node:22-alpine git 2.56.1"
+ },
  "git|git commit --amend": {
   "hash": "8b70b4ac0cec",
   "date": "2026-12-20",
@@ -9413,6 +9448,16 @@
   "hash": "3b184652ef70",
   "date": "2026-12-20",
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
+ },
+ "git|تعارض في ملفات متولّدة بس، وبعده git branch -d رافض": {
+  "hash": "e5e63333e8b5",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows (git 2.56.1) + node:22-alpine (git 2.56.1), isolated git config"
+ },
+ "git|جرّب gh (أو أي CLI) على API وهمي بدل الحقيقي": {
+  "hash": "3fbb4a988c56",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows: gh 2.103.2 + Node 24 fake API via GH_HOST=github.localhost and HTTP_PROXY; pwsh Get-NetTCPConnection"
  },
  "git|جوه .git/: objects و refs و HEAD": {
   "hash": "73db7e72ed52",
@@ -11943,6 +11988,11 @@
   "hash": "d0fc2fb0a7df",
   "date": "2026-11-21",
   "on": "Chrome 157/158 via Playwright and raw DevTools Protocol on a local node:http server (localhost for service workers), Node 24.22"
+ },
+ "js|نص الاستبدال فيه $: replace بيفسّره ($$ و $& و $' و $`)": {
+  "hash": "2a0e0c730705",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows: Node 24, git lab repo, pwsh 7.7 -replace, GNU sed, Python 3.14 re.sub"
  },
  "js|نفس الميزة بتلات طرق": {
   "hash": "4fe395ec8e43",
@@ -15429,10 +15479,20 @@
   "date": "2026-12-22",
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: \"$f:\" section + drill: pwsh-7.7 + powershell-5.1 (rest as before)"
  },
+ "ps|الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)": {
+  "hash": "7a5ce6142e23",
+  "date": "2026-12-22",
+  "on": "Windows pwsh 7.7 + powershell 5.1 (scratchpad lab labC)"
+ },
  "ps|تجربة أدمن بتغيّر الشبكة": {
   "hash": "144b0ca4ea1c",
   "date": "2026-11-03",
   "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+ },
+ "ps|تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها": {
+  "hash": "9f1c8f7618ec",
+  "date": "2026-12-22",
+  "on": "Windows pwsh 7.7 + Git Bash (cargo); isolated uv/pip/npm caches in scratchpad lab"
  },
  "ps|رموز PowerShell": {
   "hash": "8d43eea14321",
@@ -16408,6 +16468,11 @@
   "hash": "a85b329b81b8",
   "date": "2026-11-03",
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
+ },
+ "python|Python was not found وهو متسطب": {
+  "hash": "c3d413a7881b",
+  "date": "2026-12-22",
+  "on": "Windows 11, Python 3.14.3 (install manager) with WindowsApps alias: Git Bash, pwsh 7.7, powershell 5.1, CMD .bat; ubuntu:24.04 for command not found"
  },
  "python|TestClient و conftest": {
   "hash": "f269ca4c2bb2",

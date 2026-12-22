@@ -1368,7 +1368,532 @@ fdisk بالحروف g و n و t و p و w طبع [[Created a new GPT disklabel]
 [[mkfs.exfat -L MYUSB]] خلص بـ [[exFAT format complete!]]، و [[blkid]]: [[/dev/loop3p1: LABEL="MYUSB" UUID="EEFF-B927" BLOCK_SIZE="512" TYPE="exfat" PARTLABEL="data"]]. والـ dd لـ ISO تجربة 300 ميجا: [[314949632 bytes (315 MB, 300 MiB) copied, 1.1086 s, 284 MB/s]] (فلاشة USB حقيقية أبطأ بكتير، 10 لـ 40 ميجا في الثانية غالبًا)، و [[blkid /dev/loop3]] بقى [[TYPE="iso9660" LABEL="UBUNTU_TEST"]]، و [[cmp]] أكّد إن البايتات زي الـ ISO بالظبط.
 
 ملاحظات: [[lsblk -f]] في الـ container مطلّعش النوع لأن مفيش udev، و [[blkid]] قراه صح. و [[mount]] لـ exFAT قال [[unknown filesystem type 'exfat']] لأن kernel الـ WSL مفيهوش exFAT؛ على أوبونتو عادي بيتركّب لوحده.`
-        }
+        },
+        {
+          cmd: "ffmpeg: افحص فيديو من غير ما تتفرج عليه",
+          title: "تفحص فيديو بالأرقام والصور: صفحة كادرات (tile)، وكادر برقمه، وعدد الفريمات، ومستوى الصوت في جزء، ومقارنة فيديوهين (hstack و ssim). ومعاهم «Unrecognized option 'vsync'» في ffmpeg 9",
+          learn: R`تشوف فيديو طويل في صورة واحدة ([[fps]] أو [[select]] + [[tile]])، وتطلّع كادر برقمه ([[select=eq(n\,15)]])، وتعدّ الفريمات فعلًا ([[ffprobe -count_frames]])، وتقيس الصوت في جزء ([[volumedetect]] مع [[-ss]] و [[-t]])، وتقارن فيديوهين جنب بعض ([[hstack]]) وبرقم ([[ssim]]) بعد ما تظبط بدايتهم. وتعرف إن [[-vsync]] اتشال في ffmpeg 9 واللي مكانه [[-fps_mode]]، وإن الفاصلة جوه تعبير الفلتر لازم تتحمي.`,
+          out: R`[[-vsync vfr]]: [[Unrecognized option 'vsync'.]] و [[Error splitting the argument list: Option not found]] و [[exit=8]]. بـ [[-fps_mode vfr]]: صورة [[1280,360]] فيها ٨ كادرات. [[ssim]] بين فيديو ونفسه [[All:1.000000]]، ومع نسخة متأخرة ثانية [[0.858]]، وبعد ما تظبط البداية [[0.996]].`,
+          desc: R`عندك فيديو (تسجيل شاشة، أو ناتج برنامج بيصدّر فيديو، أو مقطع من حد) ومحتاج تعرف فيه إيه من غير ما تتفرج عليه كله: فيه كام فريم؟ الصوت واطي فين؟ النسختين زي بعض؟ وعايز صورة واحدة تبصلها بعينك.
+- **صفحة كادرات:** [[fps=2,scale=160:-1,tile=8x2]] = كادرين كل ثانية في شبكة ٨×٢ = صورة واحدة.
+- **كادر برقمه:** [[select=eq(n\,15)]] و [[-frames:v 1]].
+- **أرقام:** [[ffprobe -count_frames]] بيعدّ فعلًا (مش بيصدّق الـ header)، و [[volumedetect]] بيطبع [[mean_volume]] و [[max_volume]].
+- **مقارنة:** [[hstack]] جنب بعض، و [[ssim]] رقم من ٠ لـ ١، بعد [[trim]] و [[setpts=PTS-STARTPTS]] عشان الاتنين يبدأوا من نفس الكادر.
+- **الفخ:** أمر قديم فيه [[-vsync vfr]] وقع على ffmpeg 9. أول خطوة: [[ffmpeg -version]].`,
+          example: R`ffmpeg -y -v error -i in.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 sheet.jpg
+ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr strip.png
+ffmpeg -y -v error -i in.mp4 -vf "select=eq(n\,15),scale=420:-1" -frames:v 1 f15.png
+ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of compact=p=0 in.mp4
+ffmpeg -ss 2.2 -i in.mp4 -t 0.6 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+ffmpeg -i in.mp4 -i low.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"`,
+          lines: [
+            R`[[fps=2]] بياخد كادرين من كل ثانية، و [[scale=160:-1]] بيصغّر كل كادر (العرض ١٦٠ والطول بالنسبة)، و [[tile=8x2]] بيرصّهم ٨ في الصف وصفين. [[-frames:v 1]] = صورة واحدة بس.`,
+            R`[[select]] بيختار الكادرات اللي رقمها [[n]] بيقبل القسمة على ٣٠ (كادر كل ثانية في فيديو ٣٠ fps). الـ single quotes حوالين التعبير بتحمي الفاصلة اللي جوه [[mod(n,30)]]. و [[-fps_mode vfr]] بيقول للـ muxer ميكررش كادرات عشان يملا الفراغات.`,
+            R`[[eq(n\,15)]] = الكادر رقم ١٥ بالظبط (العد من صفر). الـ [[\,]] بديل تاني للـ quotes عشان الفاصلة متتقريش كفاصل بين فلترين.`,
+            R`[[-count_frames]] بيفك الفيديو كله ويعدّ، و [[nb_read_frames]] الناتج. [[-select_streams v]] = الفيديو بس.`,
+            R`[[-ss 2.2]] قبل [[-i]] = ابدأ من ٢.٢ ثانية، و [[-t 0.6]] = مدة ٠.٦، و [[volumedetect]] بيقيس الصوت في الجزء ده، و [[-f null -]] = متكتبش ملف. الناتج على stderr، فـ [[2>&1]] قبل [[grep]].`,
+            R`[[ssim]] بيقارن كل كادر من الأول بنفس رقمه في التاني، وفي الآخر بيطبع المتوسط: [[All:]] من ٠ لـ ١، و ١ = متطابقين.`,
+          ],
+          try: R`اعمل فيديو تجربة بـ [[testsrc2]] (الأمر في القسم ١)، وطلّع منه صفحة كادرات، وافتحها. بعدين غيّر [[tile=8x2]] لـ [[tile=4x4]]: الصورة اتغيرت إزاي؟ وليه عدد الكادرات اللي فيها مش لازم يتغير؟`,
+          teach: R`## ١. فيديو تجربة
+
+كل الأوامر هنا على فيديو مولّد، عشان تقدر تعيدها بالظبط:
+
+~~~bash
+ffmpeg -y -v error -f lavfi -i testsrc2=duration=8:size=640x360:rate=30 -f lavfi -i "sine=frequency=440:duration=8" -af "volume=enable='between(t,2,3)':volume=0.1" -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest in.mp4
+ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,nb_frames,r_frame_rate,duration -of compact=p=0 in.mp4
+~~~
+
+~~~text ffmpeg 9.0.2 على ويندوز
+codec_name=h264|codec_type=video|width=640|height=360|r_frame_rate=30/1|duration=8.000000|nb_frames=240
+codec_name=aac|codec_type=audio|r_frame_rate=0/0|duration=8.000000|nb_frames=346
+~~~
+
+- [[-f lavfi -i testsrc2=…]]: فيديو ألوان وعدّاد بيتولد، ٨ ثواني، ٣٠ كادر في الثانية.
+- [[sine=frequency=440]]: صفارة ٤٤٠ Hz.
+- [[volume=enable='between(t,2,3)':volume=0.1]]: الصوت بيوطى لـ ١٠٪ من الثانية ٢ لـ ٣ بس. ده «العيب» اللي هندوّر عليه.
+- [[-of compact=p=0]]: كل stream في سطر، بـ [[key=value]] و [[|]] بينهم، من غير اسم القسم.
+
+## ٢. صفحة كادرات: الفيديو كله في صورة
+
+~~~bash
+ffmpeg -y -v error -i in.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 sheet.jpg
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 sheet.jpg
+~~~
+
+~~~text
+1280,180
+~~~
+
+٨ ثواني × ٢ = ١٦ كادر، كل واحد ١٦٠×٩٠، في ٨×٢ = ١٢٨٠×١٨٠. لو الفيديو أطول من الشبكة، [[tile]] بيعمل صورة تانية وتالتة، و [[-frames:v 1]] بياخد أول واحدة بس. للفيديو الطويل: قلّل [[fps]] (مثلًا [[fps=1/10]] = كادر كل ١٠ ثواني) أو كبّر الشبكة.
+
+## ٣. كادر كل N، والفخ: [[-vsync]]
+
+لو عايز «كل ٣٠ كادر» بدل «كل نص ثانية»، [[select]]:
+
+~~~bash
+ffmpeg -version | head -1
+ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n\,30))',scale=320:-1,tile=4x2" -frames:v 1 -vsync vfr strip.png; echo "exit=$?"
+~~~
+
+~~~text
+ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers
+Unrecognized option 'vsync'.
+Error splitting the argument list: Option not found
+exit=8
+~~~
+
+الأمر ده منقول من شرح قديم. [[-vsync]] كان متعلّم «deprecated» في نسخ قبل كده، واتشال في ffmpeg 9 (حسب الـ changelog). البديل:
+
+~~~bash
+ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n\,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr strip.png; echo "exit=$?"
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 strip.png
+~~~
+
+~~~text
+exit=0
+1280,360
+~~~
+
+- **[[Error splitting the argument list]]:** ffmpeg بيقسم الأوامر قبل ما يبدأ أي شغل، فخيار مش معروف بيوقف كل حاجة. أول ما تشوفها: [[ffmpeg -version]]، وبعدين دوّر على الخيار في [[ffmpeg -h full | grep -A2 fps_mode]].
+- **[[-fps_mode vfr]]:** [[select]] بيشيل كادرات، والـ muxer لما يكون الإخراج بمعدل ثابت ممكن يكرر كادرات عشان يملا الفراغ. [[vfr]] = سيب التوقيتات زي ما هي.
+
+## ٤. الفاصلة جوه الفلتر: تلات أشكال
+
+~~~bash
+ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s1.png; echo "exit=$?"
+ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n\,30)),scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s2.png; echo "exit=$?"
+ffmpeg -y -v error -i in.mp4 -vf "select=not(mod(n,30)),scale=320:-1,tile=4x2" -frames:v 1 -fps_mode vfr s3.png; echo "exit=$?"
+~~~
+
+~~~text
+exit=0
+exit=0
+[AVFilterGraph @ 000002b94c766200] No such filter: '30))'
+Error opening output file s3.png.
+Error opening output files: Filter not found
+exit=8
+~~~
+
+جوه [[-vf]] الفاصلة بتفصل فلتر عن فلتر. في التالت ffmpeg قسم عند [[mod(n,]]، فاعتبر [[30))]] اسم فلتر. تحميها بـ single quotes حوالين التعبير (الأول) أو [[\,]] (التاني). والـ double quotes بره كلها للشيل: بتمنع bash يقسم السطر، ومش بتوصل لـ ffmpeg.
+
+## ٥. كادر واحد برقمه
+
+~~~bash
+ffmpeg -y -v error -i in.mp4 -vf "select=eq(n\,15),scale=420:-1" -frames:v 1 f15.png; echo "exit=$?"
+~~~
+
+مفيد لما اختبار بيقول «الكادر ١٥ غلط»: طلّعه وبصله. ([[n]] بيبدأ من صفر.) ولو عايزه بالوقت: [[-ss 0.5 -i in.mp4 -frames:v 1 t.png]].
+
+## ٦. عد الكادرات فعلًا
+
+~~~bash
+ffprobe -v error -count_frames -select_streams v -show_entries stream=nb_read_frames -of compact=p=0 in.mp4
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 in.mp4
+ffmpeg -y -v error -i in.mp4 -vf "fps=10,scale=200:-1" -t 2 out.gif
+ffprobe -v error -count_frames -show_entries stream=nb_read_frames -of compact=p=0 out.gif
+~~~
+
+~~~text
+nb_read_frames=240
+r_frame_rate=30/1|nb_read_packets=240
+nb_read_frames=20
+~~~
+
+- [[nb_frames]] (في القسم ١) رقم مكتوب في الملف، وفي صيغ كتير (GIF، webm، فيديو مقطوع) مش موجود أو غلط.
+- [[-count_frames]] بيفك كل كادر ويعدّه: أبطأ وأصدق. [[-count_packets]] بيعدّ الحزم من غير فك: أسرع، وفي H.264 العادي كل حزمة = كادر.
+- الـ GIF: ثانيتين × ١٠ = [[20]]. لو اختبارك متوقع رقم، ده الأمر اللي يتأكد.
+
+## ٧. الصوت: فين واطي؟
+
+~~~bash
+ffmpeg -i in.mp4 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+ffmpeg -ss 2.2 -i in.mp4 -t 0.6 -af volumedetect -vn -f null - 2>&1 | grep -E "mean_volume|max_volume"
+~~~
+
+~~~text
+[Parsed_volumedetect_0 @ 000001de65f48100] mean_volume: -21.6 dB
+[Parsed_volumedetect_0 @ 000001de65f48100] max_volume: -11.8 dB
+[Parsed_volumedetect_0 @ 00000252c68f6240] mean_volume: -41.1 dB
+[Parsed_volumedetect_0 @ 00000252c68f6240] max_volume: -38.0 dB
+~~~
+
+- الأرقام بالـ dB تحت أعلى صوت ممكن ([[0 dB]]): [[-11.8]] عالي، و [[-38]] واطي.
+- الجزء من ٢.٢ لـ ٢.٨ أوطى بـ ٢٦ dB تقريبًا = الـ ١٠٪ اللي عملناها (١٠٪ = [[-20 dB]]، والمتوسط بيتأثر بالشكل).
+- [[-vn]] = سيب الفيديو (أسرع)، و [[-f null -]] = احسب ومتكتبش.
+
+## ٨. مقارنة فيديوهين
+
+~~~bash
+ffmpeg -y -v error -i in.mp4 -c:v libx264 -crf 45 -an low.mp4
+ffmpeg -i in.mp4 -i in.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"
+ffmpeg -i in.mp4 -i low.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "SSIM.*"
+~~~
+
+~~~text
+SSIM Y:1.000000 (inf) U:1.000000 (inf) V:1.000000 (inf) All:1.000000 (inf)
+SSIM Y:0.924386 (11.213994) U:0.953304 (13.307192) V:0.962455 (14.254463) All:0.935551 (11.907814)
+~~~
+
+- [[-filter_complex]]: فلتر بياخد أكتر من مدخل. [[[0:v]]] = فيديو الملف الأول، و [[[1:v]]] التاني.
+- [[ssim]] (structural similarity): بيقارن الشكل مش البايتات. [[All:1]] = متطابقين، وكل ما ينزل الفرق بيبان أكتر. الرقم بين القوسين نفس المعنى بالـ dB.
+- [[low.mp4]] نفس الفيديو بضغط عالي ([[-crf 45]]): [[0.936]].
+
+**جنب بعض بعينك:**
+
+~~~bash
+ffmpeg -y -v error -i in.mp4 -i low.mp4 -filter_complex "[0:v]trim=end_frame=60,setpts=PTS-STARTPTS[a];[1:v]trim=end_frame=60,setpts=PTS-STARTPTS[b];[a][b]hstack" -an side.mp4
+ffprobe -v error -show_entries stream=width,height,nb_frames -of csv=p=0 side.mp4
+~~~
+
+~~~text
+1280,360,60
+~~~
+
+- [[trim=end_frame=60]]: أول ٦٠ كادر بس من كل واحد.
+- [[setpts=PTS-STARTPTS]]: يخلّي وقت أول كادر صفر. من غيرها لو قصيت من النص، الفيديو يبدأ بفراغ.
+- [[[a][b]hstack]]: جنب بعض أفقيًا (لازم نفس الطول). [[vstack]] فوق بعض.
+
+**الفخ: فيديو متأخر**
+
+~~~bash
+ffmpeg -y -v error -ss 1 -i in.mp4 -an -c:v libx264 late.mp4
+ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v][1:v]ssim" -f null - 2>&1 | grep -o "All:[^ ]*"
+ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v]trim=start_frame=30,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]ssim" -f null - 2>&1 | grep -o "All:[^ ]*"
+~~~
+
+~~~text
+All:0.858463
+All:0.996068
+~~~
+
+[[late.mp4]] نفس الفيديو بس بادئ من الثانية ١. من غير ظبط، [[ssim]] بيقارن كادر ٠ بكادر ٣٠: [[0.858]]، وتفتكر إن الجودة وحشة. بعد ما تشيل أول ٣٠ كادر من الأول: [[0.996]]. يعني قبل أي رقم مقارنة، اتأكد إن الاتنين بيبدأوا من نفس اللحظة (صفحة كادرات للاتنين بتبيّنها بسرعة).
+
+## ٩. فخ ويندوز: الملف «مش موجود» على الـ Desktop
+
+~~~bash
+ls -d ~/Desktop ~/OneDrive/Desktop
+pwsh -NoProfile -Command "[Environment]::GetFolderPath('Desktop')"
+~~~
+
+~~~text
+ls: cannot access '/c/Users/student/Desktop': No such file or directory
+/c/Users/student/OneDrive/Desktop
+C:\Users\student\OneDrive\Desktop
+~~~
+
+لو OneDrive شغال بيعمل backup للـ Desktop، الفولدر الحقيقي بيبقى جوه [[OneDrive]]، و [[~/Desktop]] مش موجود. [[GetFolderPath('Desktop')]] بيقولك المكان الحقيقي.`,
+          deep: {
+            why: R`الفرجة بطيئة وبتفوّت حاجات: كادر غلط في ثانية، أو صوت وطي نص ثانية، أو نسختين «شكلهم زي بعض». الأرقام ([[nb_read_frames]] و [[mean_volume]] و [[SSIM]]) بتتقارن في سكربت، والصورة الواحدة بتتشاف في ثانية. الاتنين مع بعض: الرقم بيقولك فيه مشكلة، والصورة بتقولك هي إيه.`,
+            how: R`(١) [[ffprobe]] بالأرقام الأساسية. (٢) صفحة كادرات للفيديو كله، وبصلها. (٣) لو حاجة غريبة في مكان: [[select=eq(n\,N)]] لكادرها، أو [[-ss]] و [[-t]] مع [[volumedetect]] للصوت. (٤) نسختين: ظبّط البداية بـ [[trim]] و [[setpts=PTS-STARTPTS]]، و [[hstack]] للعين و [[ssim]] للرقم. (٥) خيار وقع: [[ffmpeg -version]] و [[ffmpeg -h full]]. والترتيب مهم: الأرقام الأول لأنها رخيصة وبتتكتب في سكربت يتعاد، والصورة بعدها لأنها بتوريك اللي الأرقام مبتعرفش تقوله (شخصية اختفت، لون غلط، كادر مقلوب)، والمقارنة في الآخر لأنها محتاجة تظبط البداية الأول وإلا الرقم بيكدب عليك.`,
+            when: R`اختبار end-to-end لبرنامج بيصدّر فيديو أو GIF، وفحص تسجيل قبل ما ترفعه، ومقارنة إعدادات ضغط، وتأكيد إن تعديل في الكود مغيّرش الناتج (SSIM قبل وبعد)، وقراية مقطع طويل بسرعة.`,
+            mistakes: R`- تصدّق [[nb_frames]] من الـ header بدل [[-count_frames]].
+- تقارن فيديوهين مش بادئين من نفس الكادر وتحكم إن الجودة وحشة.
+- تنسخ أمر بـ [[-vsync]] من شرح قديم وتفتكر الـ ffmpeg بايظ.
+- فاصلة جوه تعبير الفلتر من غير quotes ولا [[\,]].
+- [[2>&1]] تتنسى قبل [[grep]]: نواتج ffmpeg التشخيصية على stderr.`,
+          },
+          sol: R`اتجرّب بـ ffmpeg 9.0.2 (Gyan build) على ويندوز من Git Bash، على فيديو مولّد بـ [[testsrc2]]. جملة إن [[-vsync]] كان deprecated في النسخ اللي قبل 9 من الـ changelog (معمل [[alpine]] بـ ffmpeg أقدم مكملش لأن التحميل خد أكتر من ٣ دقايق). مسار الـ Desktop اتغيّر اسم المستخدم فيه لـ [[student]].`,
+          ref: [
+            { t: "FFmpeg filters: tile, select, trim, setpts, hstack, ssim, volumedetect", url: "https://ffmpeg.org/ffmpeg-filters.html" },
+            { t: "ffmpeg: -fps_mode", url: "https://ffmpeg.org/ffmpeg.html#Advanced-options" },
+            { t: "ffprobe (-count_frames, -show_entries)", url: "https://ffmpeg.org/ffprobe.html" },
+            { t: "FFmpeg filtergraph escaping", url: "https://ffmpeg.org/ffmpeg-filters.html#Notes-on-filtergraph-escaping" },
+          ],
+          pre: [{ to: "bash/ffmpeg", why: R`أساسيات ffmpeg (الداخل والخارج والفلاتر) اللي الدرس ده بيبني عليها` }],
+          practice: [
+            { lvl: 'سريع', t: R`الأمر ده وقع: [[ffmpeg -i in.mp4 -vf "select=not(mod(n,30)),tile=4x2" -frames:v 1 -vsync vfr a.png]]. فيه غلطتين. صلّحهم من غير ما تشيل حاجة من اللي الأمر بيعمله.`, done: R`الأمر نجح وطلّع صورة [[2560,720]] (الكادرات بمقاسها الأصلي).`, sol: R`~~~bash
+ffmpeg -y -v error -i in.mp4 -vf "select='not(mod(n,30))',tile=4x2" -frames:v 1 -fps_mode vfr a.png; echo "exit=$?"
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 a.png
+~~~
+
+~~~text
+exit=0
+2560,720
+~~~
+
+- الغلطة الأولى: [[-vsync]] مش موجود في ffmpeg 9 ([[Unrecognized option 'vsync'.]])، والبديل [[-fps_mode vfr]].
+- التانية: الفاصلة في [[mod(n,30)]] كانت هتقسم الفلتر ([[No such filter: '30))']]). الـ single quotes حواليه حلّتها.
+- بس الأمر الأصلي بيقع على الأولى قبل ما يوصل للتانية، لأن ffmpeg بيقرا الخيارات الأول. صلّحت واحدة؟ شغّل تاني، هتطلعلك التانية.
+- [[640×4 = 2560]] و [[360×2 = 720]]: مفيش [[scale]] فالكادرات بمقاسها.` },
+            { lvl: 'تطبيق', t: R`اعمل [[sheet.sh FILE]]: بيطلّع صفحة كادرات فيها ١٦ كادر بالظبط موزعين على طول الفيديو أيًا كانت مدته، في شبكة ٤×٤، كل كادر عرضه ٢٤٠. جرّبه على [[in.mp4]] (٨ ثواني).`, done: R`الصورة [[960,540]] وفيها ١٦ كادر.`, sol: R`~~~bash sheet.sh
+f=$__{1:?usage: sheet.sh FILE}
+d=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$f")
+rate=$(awk -v d="$d" 'BEGIN { printf "%.4f", 16 / d }')
+ffmpeg -y -v error -i "$f" -vf "fps=$rate,scale=240:-1,tile=4x4" -frames:v 1 "$__{f%.*}-sheet.jpg"
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 "$__{f%.*}-sheet.jpg"
+~~~
+
+~~~text bash sheet.sh in.mp4
+960,540
+~~~
+
+- المدة من [[ffprobe]] كرقم بس ([[nk=1]] = من غير اسم المفتاح): [[8.000000]].
+- [[16 / d]] = كام كادر في الثانية عشان يطلع ١٦: هنا [[2]]. فيديو ساعة = [[0.0044]] (كادر كل ٢٢٥ ثانية).
+- [[awk]] للقسمة لأن bash أرقام صحيحة بس.
+- [[$__{f%.*}]] = اسم الملف من غير الامتداد، فالناتج [[in-sheet.jpg]].
+- ٢٤٠×٤ = ٩٦٠، و ١٣٥×٤ = ٥٤٠.` },
+            { lvl: 'تطبيق', t: R`عندك تسجيل الصوت فيه بيوطى في مكان مش عارفه. اكتب حلقة بتقيس [[mean_volume]] لكل نص ثانية في [[in.mp4]] وتطبع الأماكن اللي أوطى من [[-30 dB]] (باقي الفيديو حوالين [[-21]]).`, done: R`الحلقة طبعت الجزئين اللي من [[2.0]] لـ [[3]] بس.`, sol: R`~~~bash
+for t in $(seq 0 0.5 7.5); do
+  v=$(ffmpeg -ss "$t" -i in.mp4 -t 0.5 -af volumedetect -vn -f null - 2>&1 | grep -o "mean_volume: [-0-9.]*" | grep -o "[-0-9.]*$")
+  awk -v t="$t" -v v="$v" 'BEGIN { if (v < -30) printf "%s-%s s: %s dB\n", t, t + 0.5, v }'
+done
+~~~
+
+~~~text
+2.0-2.5 s: -34.2 dB
+2.5-3 s: -32.5 dB
+~~~
+
+- [[seq 0 0.5 7.5]]: بدايات كل نص ثانية.
+- أول [[grep -o]] بيطلّع [[mean_volume: -21.6]]، والتاني الرقم بس.
+- المقارنة في [[awk]] لأن [[test]] في bash مبيقارنش كسور.
+- الرقم هنا [[-34]] مش [[-41]] زي القياس من [[2.2]] لـ [[2.8]] في الشرح: الجزء اللي بتقيسه بيلمس حافة التغيير، والضغط (AAC) بيعمل انتقال ناعم. عشان كده الحد [[-30]] مش [[-40]]: اختار الحد من القياس، مش من الرقم اللي في دماغك. و [[awk]] طبع [[3]] مش [[3.0]] لأن [[2.5 + 0.5]] رقم.
+- ده ١٦ تشغيل لـ ffmpeg. لتسجيل طويل: فلتر [[astats]] مع [[ametadata=print]] بيطبع قياس لكل جزء في تشغيل واحد (من الوثائق).` },
+            { lvl: 'تحدي', t: R`عندك [[in.mp4]] و [[late.mp4]] (نسخة بادئة متأخرة بعدد كادرات مش معروف). لاقي الإزاحة بالتجربة: جرّب [[trim=start_frame=K]] لـ K من ٠ لـ ٤٠ كل ١٠، وخد اللي [[SSIM]] بتاعه أعلى.`, done: R`الأعلى عند [[K=30]] بـ [[0.996]].`, sol: R`~~~bash
+for k in 0 10 20 30 40; do
+  s=$(ffmpeg -i in.mp4 -i late.mp4 -filter_complex "[0:v]trim=start_frame=$k,setpts=PTS-STARTPTS[a];[1:v]setpts=PTS-STARTPTS[b];[a][b]ssim" -f null - 2>&1 | grep -o "All:[0-9.]*")
+  echo "K=$k $s"
+done
+~~~
+
+~~~text
+K=0 All:0.858463
+K=10 All:0.856982
+K=20 All:0.861699
+K=30 All:0.996068
+K=40 All:0.860556
+~~~
+
+- [[late.mp4]] اتعمل بـ [[-ss 1]] = ٣٠ كادر متأخر، والقمة عند ٣٠ بالظبط.
+- كل الإزاحات الغلط حوالين [[0.86]]، والصح بس قفز لـ [[0.996]]: القفزة الواضحة دي بتقولك إنك لقيت الإزاحة مش صدفة.
+- بعد ما تلاقي الإزاحة التقريبية، جرّب ٢٧ لـ ٣٣ واحد واحد. وبعدها أي مقارنة جودة لازم تكون بالإزاحة دي.` },
+          ],
+        },
+        {
+          cmd: "نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile",
+          title: "تنزّل مقطع عام وتحلله من الترمنال من غير ما تلمس Python الجهاز: pip install --target، و PYTHONPATH، و yt-dlp -F و --print و -f و -o، وبعدين ffprobe وصفحة كادرات. وفخ: python -I بيتجاهل PYTHONPATH فيشغّل نسخة تانية",
+          learn: R`تسطّب أداة Python في فولدر مؤقت بـ [[pip install --target]] وتشغّلها منه بـ [[PYTHONPATH]]، فتتمسح بمسح الفولدر. تعرض صيغ مقطع بـ [[yt-dlp -F]]، وتقرا بياناته من غير تنزيل بـ [[--skip-download --print]]، وتنزّل صيغة واحدة باسم مضبوط بـ [[-f]] و [[-o]]، وتحلل الملف بـ [[ffprobe -count_packets]] و [[tile]]. وتعرف إن [[-I]] بيتجاهل [[PYTHONPATH]]، فلو الأداة متسطبة على الجهاز كمان هتشتغل النسخة الغلط من غير أي خطأ.`,
+          out: R`[[PYTHONPATH=tools py -m yt_dlp --version]] = [[2026.12.12]] (النسخة اللي في الفولدر)، و [[py -I -m yt_dlp --version]] = [[2026.10.26]] (نسخة الجهاز). [[--print]] طبع [[talk | NA | mp4]]، والتنزيل [[dl/mp4.mp4]]، و [[nb_read_packets=240]]، وصفحة ٢٤ كادر متتالي [[1278,480]].`,
+          desc: R`محتاج تحلل مقطع منشور (عدد الكادرات، الحركة كادر بكادر) ومش عايز تسطّب أدوات على Python الجهاز.
+1. **الأداة في فولدر لوحده:** [[py -m pip install --target tools yt-dlp]]: كل ملفاتها في [[tools/]]، ومسحه = مسحها.
+2. **تشغيلها:** [[PYTHONPATH=tools py -m yt_dlp …]]: Python بيدوّر في [[tools]] الأول.
+3. **قبل التنزيل:** [[-F]] الصيغ المتاحة، و [[--skip-download --print]] البيانات بس.
+4. **التنزيل:** [[--no-playlist -f ID -o "dl/%(format_id)s.%(ext)s"]]: صيغة واحدة، في فولدر لوحده، باسم مضبوط.
+5. **التحليل:** [[ffprobe -count_packets]] للعدد، و [[-ss T … tile=6x4]] لكادرات متتالية.
+6. **الفخ:** [[-I]] (وضع معزول) بيتجاهل [[PYTHONPATH]]: لو yt-dlp متسطب على الجهاز، هتشتغل نسخته وانت فاكر إنها نسختك.`,
+          example: R`py -m pip install -q --target tools yt-dlp
+PYTHONPATH=tools py -m yt_dlp -F "$URL"
+PYTHONPATH=tools py -m yt_dlp --skip-download --print "%(id)s | %(duration)s | %(ext)s" "$URL"
+PYTHONPATH=tools py -m yt_dlp -q --no-playlist -f "b[ext=mp4]" -o "dl/%(format_id)s.%(ext)s" "$URL"
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 dl/mp4.mp4
+ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png`,
+          lines: [
+            R`بيسطّب yt-dlp في فولدر [[tools]] بدل مكتبات Python العامة. [[py]] هو مشغّل Python على ويندوز (على لينكس [[python3]]). [[-q]] بيسكّت الناتج.`,
+            R`[[PYTHONPATH=tools]] قبل الأمر = متغير بيئة للأمر ده بس: Python بيدوّر على المكتبات في [[tools]] الأول. [[-m yt_dlp]] بيشغّل المكتبة كبرنامج. [[-F]] بيعرض جدول الصيغ.`,
+            R`[[--skip-download]] = متنزّلش، و [[--print]] بيطبع قالب من بيانات المقطع: [[id]] و [[duration]] (بالثواني، و [[NA]] لو الموقع مبيقولهاش) و [[ext]].`,
+            R`[[--no-playlist]]: لو الرابط جوه قايمة، المقطع ده بس. [[-f]] الصيغة (هنا «أحسن صيغة فيها صوت وصورة وامتدادها mp4»). [[-o]] الاسم: فولدر [[dl/]] واسم الصيغة والامتداد.`,
+            R`[[-count_packets]] بيعدّ الحزم من غير فك (أسرع من [[-count_frames]])، و [[r_frame_rate]] الكادرات في الثانية. [[240]] على [[30/1]] = ٨ ثواني.`,
+            R`من الثانية ٣، أول ٢٤ كادر ورا بعض (من غير [[fps]] = كل كادر) في شبكة ٦×٤: تشوف الحركة كادر بكادر في صورة واحدة.`,
+          ],
+          try: R`صوّر مقطع قصير بموبايلك (أو اعمل واحد بـ [[testsrc2]])، وحطه في فولدر وشغّل [[py -m http.server 8790]] جواه. نزّله بـ yt-dlp من [[http://127.0.0.1:8790/…]] وحلّله. وبعدين شغّل [[py -I -m yt_dlp --version]]: نفس الرقم؟`,
+          teach: R`## ١. المعمل
+
+عشان نجرّب كل حاجة من غير ما نعتمد على موقع بعينه، المقطع على سيرفر محلي (مقطع من عملك انت، أو مولّد بـ [[testsrc2]] زي الدرس اللي قبله):
+
+~~~bash
+mkdir -p site dl tools && cp in.mp4 site/talk.mp4
+(cd site && py -m http.server 8790 &)
+URL=http://127.0.0.1:8790/talk.mp4
+~~~
+
+**قاعدة الفولدرات:** الأداة في [[tools/]]، والتنزيلات في [[dl/]] لوحدها، والسكربتات بتاعتك بره الاتنين. الملف اللي نزل من النت ميبقاش جنب كود هيتشغّل.
+
+## ٢. الأداة في فولدر لوحده
+
+~~~bash
+py -m pip install -q --target tools yt-dlp
+ls tools
+PYTHONPATH=tools py -m yt_dlp --version
+~~~
+
+~~~text
+bin
+share
+yt_dlp
+yt_dlp-2026.12.12.dist-info
+2026.12.12
+~~~
+
+- [[--target tools]]: بدل ما pip يحطها في [[site-packages]] بتاع Python الجهاز (اللي كل البرامج بتشوفه)، بيحطها هنا. خلصت؟ [[rm -rf tools]].
+- [[PYTHONPATH=tools]]: Python بيضيف [[tools]] لأول قايمة الأماكن اللي بيدوّر فيها على [[import yt_dlp]].
+- لو عايز كاش pip نفسه ميكبرش على الجهاز: [[PIP_CACHE_DIR=./pipcache]] قبل الأمر.
+
+## ٣. الفخ: [[-I]] بيشغّل نسخة تانية
+
+القاعدة الكويسة: Python اللي بيقرا ملفات نازلة من النت يشتغل بـ [[-I]] (isolated): مبيقراش [[PYTHONPATH]] ولا الفولدر الحالي، فملف اسمه [[json.py]] في فولدر التنزيلات ميتحمّلش بدل المكتبة. بس شوف:
+
+~~~bash
+PYTHONPATH=tools py -m yt_dlp --version
+PYTHONPATH=tools py -I -m yt_dlp --version
+py -c "import yt_dlp; print(yt_dlp.__file__)"
+~~~
+
+~~~text
+2026.12.12
+2026.10.26
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dlp\__init__.py
+~~~
+
+مفيش خطأ. [[-I]] اتجاهل [[PYTHONPATH]]، ولقى yt-dlp قديم متسطب على الجهاز من زمان، فشغّله. لو مكانش متسطب كان هيقول [[No module named yt_dlp]] وكنت هتاخد بالك. الخطر إنه **موجود**.
+
+الحل لما محتاج الاتنين (عزل + فولدرك):
+
+~~~bash
+py -I -c "import sys; sys.path.insert(0, 'tools'); import yt_dlp; print(yt_dlp.version.__version__)"
+~~~
+
+~~~text
+2026.12.12
+~~~
+
+[[-I]] شال كل الأماكن «الضمنية»، وانت ضفت فولدرك بإيدك بمسار معروف. وفي حالتنا هنا (yt-dlp بيكتب ملف فيديو ومبيعملوش import) [[PYTHONPATH]] من غير [[-I]] كفاية لو شغّلت الأمر من فولدر مفيهوش ملفات نازلة.
+
+## ٤. قبل التنزيل: الصيغ والبيانات
+
+~~~bash
+PYTHONPATH=tools py -m yt_dlp -F "$URL"
+PYTHONPATH=tools py -m yt_dlp --skip-download --print "%(id)s | %(duration)s | %(ext)s" "$URL"
+~~~
+
+~~~text
+[generic] Extracting URL: http://127.0.0.1:8790/talk.mp4
+[info] Available formats for talk:
+ID  EXT RESOLUTION | PROTO | VCODEC  ACODEC
+--------------------------------------------
+mp4 mp4 unknown    | http  | unknown unknown
+talk | NA | mp4
+~~~
+
+- **[[-F]]:** جدول الصيغ. هنا صيغة واحدة ([[mp4]]) لأنه ملف مباشر. في مواقع الفيديو الكبيرة الجدول طويل: صيغ فيديو بس (video only) بكل مقاس، وصيغ صوت بس، وكل واحدة ليها [[ID]] رقم (مثلًا في يوتيوب [[136]] = فيديو 720p mp4 من غير صوت، حسب وثائق yt-dlp؛ الأرقام بتاعة الموقع مش ثابتة بين المواقع).
+- **[[--print]]:** قالب بأسماء الحقول بين [[%(…)s]]. [[NA]] = الحقل مش متاح (السيرفر المحلي مبيقولش المدة). عشان تعرف الحقول المتاحة: [[--dump-json]] بيطبع كل البيانات JSON.
+
+## ٥. التنزيل
+
+~~~bash
+PYTHONPATH=tools py -m yt_dlp -q --no-playlist -f "b[ext=mp4]" -o "dl/%(format_id)s.%(ext)s" "$URL"; echo "exit=$?"
+ls dl
+~~~
+
+~~~text
+exit=0
+mp4.mp4
+~~~
+
+- [[-f "b[ext=mp4]"]]: [[b]] = best (أحسن صيغة فيها صوت وصورة)، واللي بين الأقواس المربعة فلتر: امتدادها [[mp4]]. لو كتبت [[-f mp4]] بس، yt-dlp بيحذّر: [[WARNING: "-f mp4" selects the best pre-merged mp4 format which is often not what's intended.]] وبيقترح الشكل ده.
+- لصيغة فيديو بس برقمها: [[-f 136]]. لفيديو وصوت منفصلين يتدمجوا: [[-f "136+140"]] (محتاج ffmpeg).
+- [[-o "dl/%(format_id)s.%(ext)s"]]: الاسم من البيانات. الافتراضي العنوان وبعده الـ id بين أقواس مربعة، وفيه مسافات وحروف غريبة بتتعبك في الأوامر اللي بعدها.
+
+## ٦. التحليل
+
+~~~bash
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets,r_frame_rate -of compact=p=0 dl/mp4.mp4
+ffmpeg -y -v error -ss 3 -i dl/mp4.mp4 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 run.png
+~~~
+
+~~~text
+r_frame_rate=30/1|nb_read_packets=240
+1278,480
+~~~
+
+- [[240]] حزمة على [[30]] في الثانية = ٨ ثواني، حتى لو [[duration]] كانت [[NA]] في yt-dlp.
+- [[-ss 3]] قبل [[-i]]: ابدأ من الثانية ٣. ومن غير [[fps]]، [[tile=6x4]] بياخد ٢٤ كادر **ورا بعض** = ٠.٨ ثانية. ده اللي تحتاجه لما تحلل حركة سريعة.
+- لصفحة للمقطع كله: [[-vf "fps=RATE,scale=426:-1,tile=4x6"]] (الدرس اللي قبله بيحسب [[RATE]] من المدة).
+
+## ٧. التنضيف
+
+~~~bash
+rm -rf tools dl pipcache
+~~~
+
+مفيش حاجة اتسطبت على الجهاز، فمفيش حاجة تتشال من مكان تاني.
+
+## ٨. حدود
+
+- نزّل اللي من حقك تنزّله: مقطع منشور تحليله مسموح، أو بتاعك. شروط المواقع بتختلف.
+- مواقع الفيديو الكبيرة بتغيّر طريقتها كل فترة، و yt-dlp بيتحدّث بسرعة. لو وقع بخطأ غريب: [[py -m pip install --target tools -U yt-dlp]] الأول.`,
+          deep: {
+            why: R`[[pip install]] العادي بيعدّل Python اللي كل البرامج على الجهاز بتستخدمه، فممكن يكسر أداة تانية محتاجة نسخة تانية من نفس المكتبة، ونسخة الأداة بتفضل على الجهاز بعد ما تخلص. [[--target]] + [[PYTHONPATH]] = الأداة موجودة للأمر ده بس. و [[-I]] بيحميك من ملفات في الفولدر الحالي، بس بنفس الطريقة بيقفل الباب على [[PYTHONPATH]]، فالاتنين لازم يتفهموا مع بعض.`,
+            how: R`(١) فولدرات: [[tools]] و [[dl]] والسكربتات بره. (٢) [[pip install --target tools]]. (٣) اتأكد من النسخة: [[PYTHONPATH=tools py -m yt_dlp --version]] = النسخة اللي لسه مسطّبها. (٤) [[-F]] و [[--print]] قبل أي تنزيل. (٥) [[-f]] و [[-o]] بأسماء بسيطة. (٦) [[ffprobe]] و [[ffmpeg]] على الملف. (٧) امسح الفولدرات. ولو هتستخدم [[-I]]: [[sys.path.insert(0, 'tools')]] جوه الكود بدل [[PYTHONPATH]]. وأهم خطوة فيهم التالتة: لو رقم النسخة اللي طلع مش اللي لسه مسطّبها، يبقى فيه نسخة تانية بتتحمّل قبلها، ووقف هنا ودوّر عليها قبل ما تكمّل، لأن كل اللي بعد كده هيتبني على أداة غير اللي فاكرها.`,
+            when: R`تحليل حركة أو أداء في مقطع (كادر بكادر)، وأداة CLI مكتوبة بـ Python محتاجها مرة واحدة، وجهاز مش عايز تعدّل فيه حاجة، وCI بيسطّب أداة لخطوة واحدة.`,
+            mistakes: R`- [[pip install yt-dlp]] على Python الجهاز وتنساها، وبعد سنة نسخة قديمة بتشتغل بدل الجديدة (زي اللي ظهر هنا).
+- [[-I]] مع [[PYTHONPATH]] وتفتكر انت بتشغّل نسختك.
+- التنزيل في نفس فولدر السكربتات.
+- [[-f mp4]] وتستغرب إن الجودة أقل: دي «أحسن mp4 جاهز» مش «أحسن جودة».`,
+          },
+          sol: R`اتجرّب على ويندوز من Git Bash: Python 3.14 عن طريق [[py]]، و yt-dlp 2026.12.12 في فولدر المعمل، والمقطع فيديو مولّد بـ [[testsrc2]] على [[py -m http.server]] محلي. أرقام صيغ يوتيوب ([[136]] و [[140]]) من وثائق yt-dlp، مش من تنزيل. مسار نسخة الجهاز اتغيّر اسم المستخدم فيه لـ [[student]].`,
+          ref: [
+            { t: "pip install (--target)", url: "https://pip.pypa.io/en/stable/cli/pip_install/" },
+            { t: "Python command line (-I, PYTHONPATH)", url: "https://docs.python.org/3/using/cmdline.html" },
+            { t: "yt-dlp README (format selection, output template)", url: "https://github.com/yt-dlp/yt-dlp#readme" },
+            { t: "ffprobe", url: "https://ffmpeg.org/ffprobe.html" },
+          ],
+          pre: [{ to: "bash/ffmpeg: افحص فيديو من غير ما تتفرج عليه", why: R`صفحة الكادرات وعد الكادرات اللي هنا بيتشرحوا هناك بالتفصيل` }],
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تشغّل: [[PYTHONPATH=tools py -I -m yt_dlp --version]] هيطبع إيه لو yt-dlp **مش** متسطب على الجهاز؟ ولو متسطب نسخة قديمة؟ وبعدين اعرف عندك إيه بـ [[py -c "import yt_dlp; print(yt_dlp.__file__)"]].`, done: R`عرفت إن الأولى خطأ والتانية النسخة القديمة من غير خطأ، وعرفت مكان نسخة جهازك (أو إنها مش موجودة).`, sol: R`**الإجابة:**
+
+- مش متسطب: [[-I]] بيتجاهل [[PYTHONPATH]]، فمش هيلاقي المكتبة: [[...python.exe: No module named yt_dlp]] (نفس شكل [[py -I -m no_such_tool_xyz]] اللي جرّبته). خطأ واضح، وده الأحسن.
+- متسطب قديم: بيطبع رقم النسخة القديمة ويكمّل عادي. ده الخطير.
+
+~~~bash
+py -c "import yt_dlp; print(yt_dlp.__file__)"
+PYTHONPATH=tools py -c "import yt_dlp; print(yt_dlp.__file__)"
+~~~
+
+~~~text
+C:\Users\student\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\yt_dlp\__init__.py
+C:\Users\student\...\l7\tools\yt_dlp\__init__.py
+~~~
+
+- [[__file__]] بيقولك المكتبة اتحمّلت منين فعلًا. اسأله كل ما تشك في النسخة.` },
+            { lvl: 'تطبيق', t: R`اكتب [[grab.sh URL]]: بيسطّب yt-dlp في فولدر مؤقت لو مش موجود، ويطبع [[id]] و [[ext]] من غير تنزيل، وينزّل في [[dl/]] باسم [[ID.ext]]، ويطبع عدد الكادرات من ffprobe. جرّبه على السيرفر المحلي.`, done: R`طبع [[talk | mp4]] وبعدين [[dl/talk.mp4]] و [[240]].`, sol: R`~~~bash grab.sh
+set -eu
+url=$__{1:?usage: grab.sh URL}
+[ -d tools/yt_dlp ] || py -m pip install -q --target tools yt-dlp
+yt() { PYTHONPATH=tools py -m yt_dlp "$@"; }
+yt --skip-download --print "%(id)s | %(ext)s" "$url"
+yt -q --no-playlist -f "b[ext=mp4]" -o "dl/%(id)s.%(ext)s" --print after_move:filepath "$url"
+f=$(ls -t dl/* | head -1)
+ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets -of default=nw=1:nk=1 "$f"
+~~~
+
+~~~text bash grab.sh http://127.0.0.1:8790/talk.mp4
+talk | mp4
+C:\Users\student\...\dl\talk.mp4
+240
+~~~
+
+- سطر [[test -d tools/yt_dlp]] (مكتوب بالأقواس المربعة): بيسطّب مرة واحدة بس، والتشغيلة التانية أسرع.
+- [[yt()]]: function صغيرة عشان [[PYTHONPATH]] متتكررش في كل سطر.
+- [[--print after_move:filepath]]: بيطبع المسار الكامل للملف النهائي بعد التنزيل (على ويندوز بـ [[\]]). أنا استخدمت [[ls -t]] بعده كطريقة تانية تجيب أحدث ملف.
+- [[nk=1]]: الرقم بس من غير [[nb_read_packets=]].` },
+            { lvl: 'تحدي', t: R`مقطع فيه حركة سريعة في الثانية ٣ تقريبًا. طلّع صفحتين: واحدة للمقطع كله (١٦ كادر)، وواحدة لكل كادر من [[2.8]] لحد [[3.6]] ثانية. وقول كل صفحة فيها كام كادر ومقاسها.`, done: R`الأولى [[1280,180]] بـ ١٦ كادر، والتانية ٢٤ كادر [[1278,480]].`, sol: R`~~~bash
+ffmpeg -y -v error -i dl/mp4.mp4 -vf "fps=2,scale=160:-1,tile=8x2" -frames:v 1 all.png
+ffmpeg -y -v error -ss 2.8 -i dl/mp4.mp4 -t 0.8 -vf "scale=213:-1,tile=6x4" -frames:v 1 run.png
+for f in all.png run.png; do echo "$f $(ffprobe -v error -show_entries stream=width,height -of csv=p=0 $f)"; done
+~~~
+
+~~~text
+all.png 1280,180
+run.png 1278,480
+~~~
+
+- الأولى: ٨ ثواني × [[fps=2]] = ١٦، في ٨×٢، كل واحد ١٦٠×٩٠.
+- التانية: ٠.٨ ثانية × ٣٠ = ٢٤ كادر ورا بعض، في ٦×٤، كل واحد ٢١٣×١٢٠.
+- [[-t 0.8]] بيضمن إن الشبكة متتملاش بكادرات من بعد اللحظة اللي عايزها. ولو المقطع ٦٠ كادر في الثانية، نفس الـ [[0.8]] = ٤٨ كادر، فكبّر الشبكة لـ [[8x6]].` },
+          ],
+        },
       ]
     }
 ]);
