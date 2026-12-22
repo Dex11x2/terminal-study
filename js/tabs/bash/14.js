@@ -1532,7 +1532,7 @@ A README.md VERSION a app.js b src
 - تكتب [[LANG=C]] وفي البيئة [[LC_ALL]] متظبط، فمفيش حاجة تتغير.
 - تقارن ناتج [[Sort-Object]] بناتج [[sort]] وتفتكر إن واحد منهم غلط.`,
           },
-          sol: R`اتجرّب في Git Bash (GNU sort 9.0) بـ [[LC_ALL=C]] و [[LC_ALL=en_US.UTF-8]]، وفي [[ubuntu:24.04]] على Docker ([[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]])، وفي pwsh 7.7. ترتيب الماك واللغة اللي بيشتغل بيها الترمينال هناك من الوثائق ومن الحالة الأصلية، مش من جهاز ماك عندي. فحص الـ ci بيشتغل على ماك فعلًا بـ [[LC_ALL=C]].`,
+          sol: R`اتجرّب في Git Bash (GNU sort 9.0) بـ [[LC_ALL=C]] و [[LC_ALL=en_US.UTF-8]]، وفي [[ubuntu:24.04]] على Docker ([[LANG]] فاضي، و [[locale -a]] = [[C C.utf8 POSIX]]، وبعد [[locale-gen en_US.UTF-8]] طلّع [[a A app.js b README.md src VERSION]] زي Git Bash، و [[LANG=en_US.UTF-8 LC_ALL=C]] و [[LC_COLLATE=C]] لوحده طلّعوا ترتيب [[C]])، وفي pwsh 7.7. ترتيب الماك واللغة اللي بيشتغل بيها الترمينال هناك من الوثائق ومن الحالة الأصلية، مش من جهاز ماك عندي. فحص الـ ci بيشتغل على ماك فعلًا بـ [[LC_ALL=C]].`,
           ref: [
             { t: "GNU coreutils: sort invocation", url: "https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html" },
             { t: "POSIX: Locale (LC_COLLATE)", url: "https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap07.html" },

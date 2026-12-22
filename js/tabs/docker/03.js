@@ -1075,6 +1075,229 @@ Next standalone   HOSTNAME=0.0.0.0
 بعد [[--host 0.0.0.0]] وإعادة التشغيل: الاتنين بيشتغلوا. جربتها بسيرفر Node: على [[127.0.0.1]] الـ curl من بره فشل بـ exit 56، وعلى [[0.0.0.0]] رد عادي.
 
 الغلط الشائع: تفتكر المشكلة في [[ports]] وتغيّرها. Docker بيوصّل البورت لـ interface الشبكة بتاع الـ container، والتطبيق اللي سامع على 127.0.0.1 مش سامع هناك. ونفس الكلام لـ Next ([[-H 0.0.0.0]]) و FastAPI ([[--host 0.0.0.0]]).`
+        },
+        {
+          cmd: "البرنامج بيسمع على بورت غير اللي فاكره",
+          title: "docker run -p 8010:8010 و curl بيرجّع 000: البرنامج جوه الكونتينر بيسمع على 8081. تقرا docker logs ثم docker port ثم docker inspect و netstat، وتصلّح الـ -p",
+          learn: R`تفرق بين [[curl: (7)]] (مفيش حاجة على البورت في جهازك) و [[curl: (52) Empty reply from server]] (Docker استلم الاتصال ومفيش حاجة جوه الكونتينر على البورت ده)، وتلاقي البورت الحقيقي بالترتيب: [[docker logs]] ثم [[docker port]] ثم [[docker inspect ... ExposedPorts]] ثم [[netstat -tln]] جوه الكونتينر. وتعرف إن [[EXPOSE]] مجرد ورقة، مش البورت اللي البرنامج بيسمع عليه.`,
+          out: R`قبل: [[000]] و [[exit=52]]، والـ logs بتقول [[server on http://localhost:8081]]. بعد [[-p 127.0.0.1:8010:8081]]: [[checker ok]] و [[200]].`,
+          desc: R`شغّلت صورة بأداة على [[-p 8010:8010]] لأن الوثائق (أو [[EXPOSE]]) قالت 8010. [[curl]] رجّع [[000]].
+1. **العَرَض:** [[curl -s -o /dev/null -w "%{http_code}"]] = [[000]]، و [[curl -sS]] = [[(52) Empty reply from server]].
+2. **التضييق:** [[52]] مش [[7]]: البورت في جهازك مفتوح (Docker ماسكه)، بس مفيش رد من جوه. يبقى المشكلة جوه الكونتينر.
+3. **السبب:** [[docker logs]] = [[server on http://localhost:8081]]. البرنامج بيسمع على 8081، والـ [[-p]] بيوصّل لـ 8010 جوه.
+4. **الحل:** [[-p 127.0.0.1:8010:8081]]: البورت اللي **بعد** النقطتين هو بورت الكونتينر، ولازم يبقى اللي البرنامج بيسمع عليه.
+5. **التأكيد:** [[curl]] = [[200]]، و [[docker port]] = [[8081/tcp -> 127.0.0.1:8010]].
+6. **المنع:** اقرا [[docker logs]] أول ما تشغّل صورة جديدة، وسكربت بيقارن البورتات المنشورة بالبورتات اللي بتسمع فعلًا.`,
+          example: R`docker run -d --name lab-checker -p 127.0.0.1:8010:8010 lab-checker
+curl -sS http://127.0.0.1:8010/
+docker logs lab-checker
+docker port lab-checker
+docker inspect --format '{{.Config.ExposedPorts}}' lab-checker
+docker exec lab-checker netstat -tln
+docker rm -f lab-checker
+docker run -d --name lab-checker -p 127.0.0.1:8010:8081 lab-checker`,
+          lines: [
+            R`بيشغّل الصورة في الخلفية، ويوصّل 8010 في جهازك (على [[127.0.0.1]] بس) بـ 8010 جوه الكونتينر.`,
+            R`بيطلب الصفحة، و [[-sS]] بيسكّت شريط التقدم بس بيطبع الخطأ لو حصل: [[(52) Empty reply from server]].`,
+            R`بيطبع اللي البرنامج كتبه وهو بيقوم: [[server on http://localhost:8081]]. ده أول دليل.`,
+            R`بيقول مين متوصّل بمين: [[8010/tcp -> 127.0.0.1:8010]]، يعني انت وصّلت لـ 8010 جوه.`,
+            R`بيقرا الـ [[EXPOSE]] من الصورة: [[map[8010/tcp:{} 8081/tcp:{}]]]. الصورة بتعلن عن الاتنين، ومبيقولش مين اللي شغّال فعلًا.`,
+            R`بيسأل الكونتينر نفسه مين بيسمع: [[:::8081 LISTEN]] بس. ده الدليل القاطع.`,
+            R`بيمسح الكونتينر عشان الاسم يفضى.`,
+            R`بيشغّله تاني و 8010 في جهازك متوصّل بـ 8081 جوه.`,
+          ],
+          try: R`اعمل صورة [[node:22-alpine]] فيها سيرفر بيسمع على 8081 و [[EXPOSE 8010 8081]]. شغّلها بـ [[-p 127.0.0.1:8010:8010]]، وجرّب [[curl -sS]] على 8010 وعلى 8011 (مش منشور خالص). قارن رقم الخطأ في الحالتين.`,
+          teach: R`## ١. المعمل
+
+صورة مخترعة [[lab-checker]]: سيرفر Node صغير بيسمع على 8081، والـ Dockerfile بيعلن عن 8010 و 8081 (زي صور كتير بتعلن عن بورت قديم أو اختياري):
+
+~~~js server.js
+const http = require("http");
+const port = 8081;
+http.createServer((req, res) => res.end("checker ok\n")).listen(port, () => console.log($__btserver on http://localhost:$__{port}$__bt));
+~~~
+
+~~~dockerfile Dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY server.js .
+EXPOSE 8010 8081
+CMD ["node", "server.js"]
+~~~
+
+~~~bash
+docker build -q -t lab-checker .
+docker run -d --name lab-checker -p 127.0.0.1:8010:8010 lab-checker
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8010/; echo "exit=$?"
+curl -sS http://127.0.0.1:8010/; echo "exit=$?"
+~~~
+
+~~~text Git Bash + Docker Desktop
+000
+exit=52
+curl: (52) Empty reply from server
+exit=52
+~~~
+
+## ٢. رقم خطأ curl بيقولك فين تدوّر
+
+~~~bash
+curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8011/; echo "exit=$?"
+~~~
+
+~~~text
+curl: (7) Failed to connect to 127.0.0.1:8011 after 0 ms: Could not connect to server
+000
+exit=7
+~~~
+
+| [[curl]] | المعنى | فين تدوّر |
+|---|---|---|
+| [[(7)]] Failed to connect | مفيش حد ماسك البورت في جهازك | الكونتينر شغّال؟ الـ [[-p]] موجود؟ |
+| [[(52)]] Empty reply | حد ماسك البورت (Docker) وقفل من غير رد | **جوه** الكونتينر: البرنامج على بورت تاني، أو على [[127.0.0.1]] جوه |
+| [[000]] | مفيش HTTP رجع خالص، في الحالتين | رقم [[exit]] هو اللي بيفرّق |
+
+على Docker Desktop الاتصال بيوصل للـ proxy بتاع Docker فبيقبله ويقفله. على لينكس من غير Desktop ممكن تشوف [[(56) Recv failure: Connection reset by peer]] بدل [[52]] (ده من سلوك [[docker-proxy]] الموثّق، مش متجرّب هنا). المعنى واحد: البورت منشور ومفيش حد جوه.
+
+## ٣. الفحص بالترتيب
+
+~~~bash
+docker logs lab-checker
+docker port lab-checker
+docker inspect --format '{{.Config.ExposedPorts}}' lab-checker
+docker exec lab-checker netstat -tln
+~~~
+
+~~~text
+server on http://localhost:8081
+8010/tcp -> 127.0.0.1:8010
+map[8010/tcp:{} 8081/tcp:{}]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State
+tcp        0      0 :::8081                 :::*                    LISTEN
+~~~
+
+1. **[[docker logs]] الأول:** أرخص فحص، ومعظم البرامج بتطبع البورت وهي بتقوم.
+2. **[[docker port]]:** إيه اللي انت نشرته فعلًا. هنا [[8010]] جوه.
+3. **[[docker inspect]] على [[ExposedPorts]]:** اللي الصورة **بتعلن** عنه. فيه 8010 و 8081، فالـ [[EXPOSE]] مش هيحسم.
+4. **[[netstat -tln]] جوه:** اللي **بيسمع** فعلًا. [[:::8081]] بس. ([[ss -tln]] لو الصورة فيها [[iproute2]]. في alpine [[netstat]] جاي مع busybox.)
+
+**[[EXPOSE]] ورقة:** بيكتب في الصورة «البورتات دي ممكن تتستخدم». مبيفتحش حاجة، ومبيجبرش البرنامج يسمع عليها.
+
+## ٤. الحل
+
+~~~bash
+docker rm -f lab-checker
+docker run -d --name lab-checker -p 127.0.0.1:8010:8081 lab-checker
+curl -s -w "%{http_code}\n" http://127.0.0.1:8010/
+docker port lab-checker
+~~~
+
+~~~text
+checker ok
+200
+8081/tcp -> 127.0.0.1:8010
+~~~
+
+[[-p HOST:CONTAINER]]: الشمال جهازك (وتقدر تسيبه 8010 عشان الروابط القديمة متتغيرش)، واليمين لازم يبقى بورت البرنامج.
+
+## ٥. البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| [[-P]] (كابيتال) | بينشر **كل** الـ [[EXPOSE]] على بورتات عشوائية وعلى [[0.0.0.0]]. اتجرّب: [[8010/tcp -> 0.0.0.0:32768]] و [[8081/tcp -> 0.0.0.0:32769]]. شغّال بس بيفتح زيادة للشبكة كلها والبورتات بتتغير. |
+| تغيّر بورت البرنامج بمتغير بيئة | ينفع لو الصورة بتدعم ده (اقرا وثائقها). هنا الكود ثابت على 8081. |
+| [[--network host]] | بيلغي العزل كله عشان مشكلة رقم بورت. وعلى Docker Desktop مش بيتصرف زي لينكس. |
+| تعيد تشغيل Docker | المشكلة مش في Docker. [[52]] قال إن Docker شغّال وماسك البورت. |
+
+## ٦. المنع
+
+- أول ما تشغّل صورة جديدة: [[docker logs]] قبل ما تفتح المتصفح.
+- سكربت صغير بيقارن [[docker port]] بـ [[netstat -tln]] جوه (التمرين التالت).
+- أداة واحدة قالت «تمام» مش دليل كفاية: هنا [[docker port]] كان شكله سليم، والدليل كان جوه.`,
+          deep: {
+            why: R`فيه تلات أرقام مختلفة ممكن تتلخبط: البورت في جهازك، والبورت اللي الصورة بتعلن عنه ([[EXPOSE]])، والبورت اللي البرنامج فعلًا بيسمع عليه. [[-p]] بيوصّل الأول بالتاني اللي انت كتبته، ومحدش بيتأكد إن التالت هو هو. والوثائق أو الـ [[EXPOSE]] ممكن يكونوا قدام أو ورا نسخة البرنامج.`,
+            how: R`Docker بيمسك البورت في جهازك ويحوّل كل اتصال للكونتينر على البورت اللي بعد النقطتين. لو مفيش حد بيسمع هناك، الاتصال بيتقفل، و [[curl]] بيقول [[52]] (أو [[56]] على لينكس). الفحص: [[docker logs]] للي البرنامج قاله، و [[docker port]] للي انت نشرته، و [[docker inspect --format '{{.Config.ExposedPorts}}']] للي الصورة بتعلنه، و [[docker exec <c> netstat -tln]] (أو [[ss -tln]]) للي بيسمع فعلًا.`,
+            when: R`أي صورة جديدة أو نسخة جديدة من صورة، وأي [[curl]] بيرجّع [[000]] على بورت منشور، وأي وقت وثائق الأداة قديمة عن الصورة.`,
+            mistakes: R`- تصدّق [[EXPOSE]] أو الوثائق من غير ما تقرا الـ logs.
+- تقلب الـ [[-p]] ([[8081:8010]] بدل [[8010:8081]]).
+- تعيد تشغيل Docker أو الجهاز وانت عندك [[52]] بيقول إن Docker شغّال.
+- تستخدم [[-P]] وتفتح بورتات زيادة على [[0.0.0.0]].
+- تفتكر [[000]] لوحده بيقول السبب: رقم [[exit]] بتاع [[curl]] هو اللي بيفرق.`,
+          },
+          sol: R`المعمل اتعمل بصورة مخترعة [[lab-checker]] (من [[node:22-alpine]]) في Git Bash مع Docker Desktop 29.6: [[000]] و [[exit=52]]، و [[(7)]] على بورت مش منشور، والـ logs و [[docker port]] و [[ExposedPorts]] و [[netstat]] زي ما هي فوق، وبعد التصليح [[checker ok]] و [[200]]. [[(56)]] على لينكس من غير Desktop من سلوك [[docker-proxy]] الموثّق، مش متجرّب هنا.`,
+          ref: [
+            { t: "Docker docs: Publishing and exposing ports", url: "https://docs.docker.com/get-started/docker-concepts/running-containers/publishing-ports/" },
+            { t: "Dockerfile reference: EXPOSE", url: "https://docs.docker.com/reference/dockerfile/#expose" },
+            { t: "docker container port", url: "https://docs.docker.com/reference/cli/docker/container/port/" },
+            { t: "curl exit codes", url: "https://everything.curl.dev/cmdline/exitcode.html" },
+          ],
+          pre: ["docker/0.0.0.0 جوه الـ container", "docker/docker logs"],
+          practice: [
+            { lvl: 'سريع', t: R`شغّل [[lab-checker]] على [[-p 127.0.0.1:8010:8010]]، واطلب الصفحة بـ [[curl -sS]]. إيه رقم الخطأ؟ وإيه أول أمر هتشغّله بعده؟`, done: R`[[(52) Empty reply from server]]، وبعده [[docker logs lab-checker]] قال [[8081]].`, sol: R`~~~bash
+docker run -d --name lab-checker -p 127.0.0.1:8010:8010 lab-checker
+curl -sS http://127.0.0.1:8010/; echo "exit=$?"
+docker logs lab-checker
+~~~
+
+~~~text
+curl: (52) Empty reply from server
+exit=52
+server on http://localhost:8081
+~~~
+
+- [[52]] (مش [[7]]): البورت في جهازك مفتوح، يبقى الكونتينر شغّال والـ [[-p]] موجود. المشكلة جوه.
+- [[docker logs]] أرخص فحص: البرنامج قال بنفسه إنه على 8081.` },
+            { lvl: 'تطبيق', t: R`من غير ما تقرا الـ logs: استخدم [[docker inspect]] و [[docker exec ... netstat -tln]] عشان تعرف البورت الحقيقي، وقول ليه [[ExposedPorts]] لوحده مش كفاية. وبعدين صلّح التشغيل وأثبت بـ [[curl]] و [[docker port]].`, done: R`[[ExposedPorts]] = [[8010]] و [[8081]]، و [[netstat]] = [[:::8081]] بس، وبعد التصليح [[200]] و [[8081/tcp -> 127.0.0.1:8010]].`, sol: R`~~~bash
+docker inspect --format '{{.Config.ExposedPorts}}' lab-checker
+docker exec lab-checker netstat -tln
+docker rm -f lab-checker
+docker run -d --name lab-checker -p 127.0.0.1:8010:8081 lab-checker
+curl -s -w "%{http_code}\n" http://127.0.0.1:8010/
+docker port lab-checker
+~~~
+
+~~~text
+map[8010/tcp:{} 8081/tcp:{}]
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State
+tcp        0      0 :::8081                 :::*                    LISTEN
+checker ok
+200
+8081/tcp -> 127.0.0.1:8010
+~~~
+
+- [[ExposedPorts]] فيه بورتين، فمش هيقولك مين الشغّال. ده اللي الـ Dockerfile **كتبه**.
+- [[netstat -tln]]: [[-t]] TCP، و [[-l]] اللي بيسمع بس، و [[-n]] أرقام من غير أسامي. [[:::8081]] = بيسمع على كل العناوين (IPv6 و IPv4) على 8081.
+- [[docker rm -f]] قبل الإعادة عشان الاسم كان محجوز.` },
+            { lvl: 'تحدي', t: R`اكتب [[check-port.sh <container>]]: بيجيب البورتات المنشورة جوه الكونتينر ([[docker port]]) والبورتات اللي بتسمع فعلًا ([[netstat -tln]] جوه)، ويطبع [[ok]] لكل بورت سليم، أو [[published X but nothing listens inside; listening: Y]] ويخرج بـ [[1]]. جرّبه على التشغيلتين.`, done: R`الغلط: رسالة الرفض و [[exit=1]]. الصح: [[ok: 8081 listens]] و [[exit=0]].`, sol: R`~~~bash check-port.sh
+c=$1
+listening=$(docker exec "$c" netstat -tln | awk 'NR>2 {n=split($4,a,":"); print a[n]}' | sort -u)
+for p in $(docker port "$c" | cut -d/ -f1 | sort -u); do
+  if echo "$listening" | grep -qx "$p"; then echo "ok: $p listens"
+  else echo "published $p but nothing listens inside; listening: $(echo $listening)"; bad=1; fi
+done
+exit $__{bad:-0}
+~~~
+
+~~~text bash check-port.sh lab-checker; echo "exit=$?" (بـ 8010:8010 ثم بـ 8010:8081)
+published 8010 but nothing listens inside; listening: 8081
+exit=1
+ok: 8081 listens
+exit=0
+~~~
+
+- [[awk 'NR>2 ...']]: بيعدّي أول سطرين (العناوين) في [[netstat]].
+- [[split($4,a,":")]] و [[a[n]]]: العمود الرابع زي [[:::8081]] أو [[0.0.0.0:8081]]، فآخر جزء بعد آخر [[:]] هو البورت في الحالتين.
+- [[docker port "$c" | cut -d/ -f1]]: من [[8010/tcp -> 127.0.0.1:8010]] بياخد [[8010]]، وده بورت **الكونتينر** (الشمال في سطر [[docker port]]).
+- [[grep -qx]]: [[-x]] السطر كله، عشان [[80]] ميطابقش [[8081]].
+- [[$(echo $listening)]] من غير تنصيص: بيحط البورتات في سطر واحد بمسافات.
+- [[exit $__{bad:-0}]]: [[1]] لو أي بورت فشل، وإلا [[0]]، فينفع في CI.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'Proto Recv-Q\nProto Recv-Q Send-Q Local\ntcp 0 0 :::8081 :::* LISTEN\ntcp 0 0 0.0.0.0:9000 0.0.0.0:* LISTEN\n' | awk 'NR>2 {n=split($4,a,":"); print a[n]}' | sort -u | tr '\n' ' '; echo
+echo "8010/tcp -> 127.0.0.1:8010" | cut -d/ -f1`, expect: [R`8081 9000`, R`8010`] },
+          ],
         }
       ]
     }

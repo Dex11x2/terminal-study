@@ -2545,9 +2545,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
-  "hash": "263831bb8a8e",
+  "hash": "1705622aeb4a",
   "date": "2026-12-22",
-  "on": "Git Bash (GNU sort 9.0) + ubuntu:24.04 docker + pwsh 7.7"
+  "on": "Git Bash + ubuntu:24.04 docker (locale-gen en_US.UTF-8) + pwsh 7.7"
  },
  "bash|sort و uniq": {
   "hash": "601b22fee925",
@@ -6733,6 +6733,11 @@
   "hash": "e94f518722bf",
   "date": "2026-10-28",
   "on": "Docker 29.6.1 (Docker Desktop، ويندوز) + Git Bash: معمل shop/blog/edge اتبنى واتكسر واتصلح، والناتج منسوخ. docs: prune وufw وNext.js NEXT_PUBLIC"
+ },
+ "docker|البرنامج بيسمع على بورت غير اللي فاكره": {
+  "hash": "971ab5706885",
+  "date": "2026-12-22",
+  "on": "Git Bash + Docker Desktop 29.6, lab image from node:22-alpine"
  },
  "docker|البورت المفتوح للدنيا": {
   "hash": "127f098b3994",
