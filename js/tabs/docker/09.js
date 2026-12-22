@@ -1829,7 +1829,7 @@ exit=125
           sol: R`الخطأ الحقيقي ونجاح المحاولة التالتة اتسجّلوا في جلسة حقيقية في Git Bash ([[docker pull -q rhysd/actionlint:latest]]: [[try 1]] و [[try 2]] بـ [[TLS handshake timeout]]، و [[try 3]] نجح و [[exit=0]]). [[curl]] للـ registry: [[401 15.960768]]. فخ الـ loop بـ [[false]]: [[exit=0]]، والعلامة: [[gave up after 3 tries]] و [[exit=1]]. [[retry.sh]]: [[exit=7]] بعد ٣ محاولات، ومحاولة تانية ناجحة [[exit=0]]. [[ubuntu:24.04]]: [[du -s /var/lib/apt/lists]] من [[300K]] لـ [[4880K]] في ٣٠ ثانية. قيمة [[TLSHandshakeTimeout]] من وثائق Go. أكواد [[docker run]] ([[3]] و [[127]] و [[126]] و [[125]] للاسم المحجوز وللـ flag الغلط) اتقاست على Docker 29.6 في Git Bash. خطوة [[referrers]] اللي وقعت بعد التحميل من الحالة الأصلية، ومعنى الأكواد من وثائق [[docker run]].`,
           ref: [
             { t: "Docker docs: docker image pull", url: "https://docs.docker.com/reference/cli/docker/image/pull/" },
-            { t: "Docker docs: docker run exit status", url: "https://docs.docker.com/reference/cli/docker/container/run/#exit-status" },
+            { t: "Docker docs: docker run exit status", url: "https://docs.docker.com/engine/containers/run/#exit-status" },
             { t: "Docker docs: Registry token authentication", url: "https://distribution.github.io/distribution/spec/auth/token/" },
             { t: "GNU Bash manual: Exit Status", url: "https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html" },
             { t: "Go net/http: Transport (TLSHandshakeTimeout)", url: "https://pkg.go.dev/net/http#Transport" },
