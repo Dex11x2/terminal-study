@@ -4059,7 +4059,7 @@ npm cache npx rm e3e1d528ee105f80
 pwsh -NoProfile -File rebuildable.ps1 projects
 pwsh -NoProfile -File rebuildable.ps1 projects -Delete`,
           lines: [
-            R`[[prune]] بيمسح من كاش uv اللي مفيش حاجة بتستخدمه بس؛ [[clean]] بيمسح الكاش كله. ابدأ بـ [[prune]].`,
+            R`[[prune]] بيمسح من كاش uv الـ entries المش مستخدمة بس؛ [[clean]] بيمسح الكاش كله. ابدأ بـ [[prune]].`,
             R`كاش pip كله (صفحات الـ index والـ wheels اللي اتبنت). [[py -m pip]] بيضمن إنه pip بتاع نفس الـ Python.`,
             R`كاش npm ([[_cacache]]). من غير [[--force]] بيرفض؛ ومش بيلمس [[_npx]].`,
             R`يعرض الحزم اللي [[npx]] نزّلها وشغّلها قبل كده، كل واحدة بمفتاح (key).`,
@@ -4136,7 +4136,7 @@ Clearing cache at: caches\uv
 Removed 19 files (69.5KiB)
 ~~~
 
-- [[prune]] شال اللي مفيش بيئة بتستخدمه (هنا تقريبًا كله، لأن [[uv run --with]] بيعمل بيئة مؤقتة). على جهاز حقيقي [[prune]] بيكسب جزء كبير من غير ما مشاريعك تحتاج تنزّل تاني.
+- [[prune]] بيشيل الـ entries اللي uv شايفها مش مستخدمة (unused cache entries في وثائق uv)، فمشاريعك مش محتاجة تنزّل تاني. هنا شال ٦٠٤ KB من ٦٧٤.
 - [[clean]] شال الباقي. السطر [[Removed … files (…)]] هو اللي بيقولك كسبت كام.
 
 ~~~powershell
@@ -4192,7 +4192,7 @@ Removing npx key at C:\lab\caches\npm\_npx\e3e1d528ee105f80
 ~~~
 
 - [[ls]] بيوريك كل مفتاح والحزمة اللي وراه، فتختار. لو حزمة منهم شغالة دلوقتي (سيرفر)، سيبها.
-- [[npm cache npx rm]] من غير مفتاح بيمسحهم كلهم (السطر بتاعه في [[npm cache --help]] بيقول إن المفتاح اختياري). الأمان إنك تمسح بالمفتاح.
+- المفتاح في [[npm cache npx rm [<key>...]]] اختياري حسب [[npm cache --help]]؛ اللي بيحصل من غيره شوفه في [[npm help cache]] قبل ما تجرّبه. الأمان إنك تمسح بالمفتاح اللي [[ls]] وراهولك.
 - الأوامر دي موجودة في npm الجديد (هنا 11.19). لو [[npm cache npx]] قالك إنه مش موجود، حدّث npm أو امسح فولدرات [[_npx]] واحد واحد.
 
 ## ٤. الفولدرات اللي بتتبني تاني: قاعدة العلامة
@@ -4374,14 +4374,20 @@ deleted: 1  failed: 0
 ملف مقفول بيكشف نفسه. الأخطر: [[cargo build]] أو dev server شغال **دلوقتي** ومش فاتح ملف في اللحظة دي. تمسح [[target]] في نص الـ build فيبوظ، ويعيد بناء كل حاجة من الأول. [[Get-Process]] بيقولك الاسم بس ([[node]])، مش شغال فين. [[Win32_Process]] فيه سطر الأمر كامل:
 
 ~~~powershell
+# عملية بتقلّد dev server شغال في shop-site (١٥ ثانية)
+$p = Start-Process node -ArgumentList '-e', '"setTimeout(()=>{},15000)"', "$PWD\p2\shop-site\dev-server.js" -PassThru -WindowStyle Hidden
+Start-Sleep 1
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
   Where-Object CommandLine -like '*shop-site*' |
   ForEach-Object { "{0}  {1}" -f $_.ProcessId, $_.CommandLine }
+Stop-Process -Id $p.Id
 ~~~
 
 ~~~text
-PID  "C:\Program Files\nodejs\node.exe" -e "setTimeout(()=>{},15000)" .\p2\shop-site\dev-server.js
+29888  "C:\Program Files\nodejs\node.exe" -e "setTimeout(()=>{},15000)" C:\lab\p2\shop-site\dev-server.js
 ~~~
+
+- الرقم الأول هو الـ PID (عندك هيبقى رقم تاني)، وبعده سطر الأمر زي ما العملية اتشغلت بالظبط.
 
 - [[-Filter "Name='node.exe'"]] بيتنفذ في WMI نفسه، أسرع من إنك تجيب كل العمليات وتفلتر.
 - [[CommandLine]] فيه المسار اللي العملية اشتغلت عليه، فتعرف إنها تبع [[shop-site]]. (في التمرين التحدي السكربت بيعمل ده لوحده.)
@@ -4419,7 +4425,7 @@ $before = (Get-PSDrive C).Free
 - تنسى إن متغيّرات الكاش اللي بتحطها في المعمل بتعيش في الشباك ده بس، فتفتكر إنك مسحت كاش الجهاز.
 - [[-like "*$project*"]] على مسار فيه أقواس مربعة: الأقواس بتتفهم wildcard. استخدم [[.Contains()]] لو مساراتك فيها أقواس.`,
           },
-          sol: R`اتجرّب في [[pwsh -NoProfile]] 7.7 على ويندوز: كاشات uv 0.10.7 و pip 25.3 و npm 11.19.1 متوجهة بـ [[UV_CACHE_DIR]] و [[PIP_CACHE_DIR]] و [[npm_config_cache]] لفولدر معمل جوه scratchpad (المسار اتختصر في الدرس لـ [[C:\lab]])، و [[cargo clean]] على مشروع [[cargo new]] جديد (cargo 1.100.1)، ومشاريع مخترعة بملفات [[SetLength]]، وملف مقفول بـ [[FileShare.None]]، وعملية node شغالة باسم مشروع مخترع. من الوثائق بس: [[npm cache npx rm]] من غير مفتاح، و [[flutter clean]]، و DISM و pagefile (محتاجين Admin ومتجربوش).`,
+          sol: R`اتجرّب في [[pwsh -NoProfile]] 7.7 على ويندوز: كاشات uv 0.10.7 و pip 25.3 و npm 11.19.1 متوجهة بـ [[UV_CACHE_DIR]] و [[PIP_CACHE_DIR]] و [[npm_config_cache]] لفولدر معمل جوه scratchpad (المسار اتختصر في الدرس لـ [[C:\lab]])، و [[cargo clean]] على مشروع [[cargo new]] جديد (cargo 1.100.1)، ومشاريع مخترعة بملفات [[SetLength]]، وملف مقفول بـ [[FileShare.None]]، وعملية node شغالة باسم مشروع مخترع. من الوثائق بس: سلوك [[npm cache npx rm]] من غير مفتاح (متجربش)، و [[flutter clean]]، و DISM و pagefile (محتاجين Admin ومتجربوش).`,
           ref: [
             { t: "uv: Caching (uv cache clean / prune)", url: "https://docs.astral.sh/uv/concepts/cache/" },
             { t: "pip cache", url: "https://pip.pypa.io/en/stable/cli/pip_cache/" },
