@@ -1927,7 +1927,7 @@
  "bash|Git Bash و سويتشات ويندوز": {
   "hash": "85a5bc244706",
   "date": "2026-12-22",
-  "on": "Git Bash (Windows 11) + ubuntu:24.04 docker for new sections; rest verified earlier"
+  "on": "Git Bash 2.56 with tasklist (read-only) ; 2026-12-22: path inside python -c section + drill: Git Bash, Python 3.14, node (rest as before)"
  },
  "bash|LS_COLORS و --color": {
   "hash": "e62d5fd5bf56",
@@ -1947,7 +1947,7 @@
  "bash|VAR=value": {
   "hash": "05f51b120f07",
   "date": "2026-12-22",
-  "on": "Git Bash (Windows 11) + ubuntu:24.04 docker for new sections; rest verified earlier"
+  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: $-in-password case + drill: Git Bash + bash -uc (rest as before)"
  },
  "bash|alias و .bashrc": {
   "hash": "003131b5c585",
@@ -2217,7 +2217,7 @@
  "bash|heredoc و tee": {
   "hash": "b99e8d0ef28a",
   "date": "2026-12-22",
-  "on": "Git Bash (Windows 11) + ubuntu:24.04 docker for new sections; rest verified earlier"
+  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية ; 2026-12-22: heredoc inside bash -c section + drill: Git Bash (rest as before)"
  },
  "bash|history": {
   "hash": "3c5e3068192c",
@@ -2460,9 +2460,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|sed": {
-  "hash": "fca82ec69b69",
+  "hash": "a42dd86fd19e",
   "date": "2026-12-22",
-  "on": "Git Bash (Windows 11) + ubuntu:24.04 docker for new sections; rest verified earlier"
+  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: multi-file edit case (naive.sh, safe.sh 3 runs) + drill: Git Bash (rest as before)"
  },
  "bash|select و confirm": {
   "hash": "4efbb7c7ec55",
@@ -2475,9 +2475,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|set -euo pipefail": {
-  "hash": "f18ee31b455e",
+  "hash": "ac4a572524d2",
   "date": "2026-12-22",
-  "on": "Git Bash (Windows 11) + ubuntu:24.04 docker for new sections; rest verified earlier"
+  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: upload guard section (4 MODE runs, md5sum backslash) + drill: Git Bash (rest as before)"
  },
  "bash|set -x و PS4": {
   "hash": "fa68f6d3fa41",
@@ -9120,9 +9120,9 @@
   "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04"
  },
  "git|git restore": {
-  "hash": "d8772282e7c7",
+  "hash": "75b5d38adfca",
   "date": "2026-12-22",
-  "on": "Git Bash (Windows 11), new section; rest verified earlier"
+  "on": "Windows 11 (Git Bash, pwsh 7) + ubuntu:24.04 ; 2026-12-22: temp-change screenshot case + shot.sh drill: Git Bash (Windows 11) (rest as before)"
  },
  "git|git restore -p و reset -p": {
   "hash": "1e85035a8e8f",
@@ -14602,7 +14602,7 @@
  "ps|$env:": {
   "hash": "08d8cae6ae22",
   "date": "2026-12-22",
-  "on": "Windows 11: pwsh-7.7, powershell-5.1 (new sections; rest verified earlier)"
+  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: env-leak case + Invoke-WithEnv drill: pwsh-7.7 + powershell-5.1 + Git Bash (rest as before)"
  },
  "ps|& (call operator)": {
   "hash": "c8be89f02992",
@@ -14717,7 +14717,7 @@
  "ps|Get-Alias": {
   "hash": "34f04daa6ff4",
   "date": "2026-12-22",
-  "on": "Windows 11: pwsh-7.7, powershell-5.1 (new sections; rest verified earlier)"
+  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: alias-before-function section + Test-FunctionName drill: pwsh-7.7 + powershell-5.1 (rest as before)"
  },
  "ps|Get-BitLockerVolume": {
   "hash": "628557bfc2b5",
@@ -14767,7 +14767,7 @@
  "ps|Get-Credential و الأسرار": {
   "hash": "c2252b584779",
   "date": "2026-12-22",
-  "on": "Windows 11: pwsh-7.7, powershell-5.1 (new sections; rest verified earlier)"
+  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي ; 2026-12-22: $-in-password section + drill: pwsh-7.7 + powershell-5.1, node (rest as before)"
  },
  "ps|Get-FileHash": {
   "hash": "9c0104791fb1",
@@ -14945,9 +14945,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|PostMessage و PrintWindow": {
-  "hash": "a797b6752236",
+  "hash": "9f32f7f16493",
   "date": "2026-12-22",
-  "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed"
+  "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed, Stop-Process -Name not run"
  },
  "ps|PredictionViewStyle": {
   "hash": "98a83160c35e",
@@ -15315,9 +15315,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|اقفل مصدر البيانات": {
-  "hash": "b22cd55e5685",
+  "hash": "c961d3523e7b",
   "date": "2026-12-22",
-  "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed"
+  "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed, Stop-Process -Name not run"
  },
  "ps|الطريقة: من مهمة لأمر": {
   "hash": "ef310b892303",
@@ -15337,7 +15337,7 @@
  "ps|النصوص (strings)": {
   "hash": "08eab7081d6c",
   "date": "2026-12-22",
-  "on": "Windows 11: pwsh-7.7, powershell-5.1 (new sections; rest verified earlier)"
+  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: \"$f:\" section + drill: pwsh-7.7 + powershell-5.1 (rest as before)"
  },
  "ps|تجربة أدمن بتغيّر الشبكة": {
   "hash": "144b0ca4ea1c",
@@ -16310,9 +16310,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|PPM: صورة من غير مكتبة": {
-  "hash": "42e7ed703992",
+  "hash": "b23c37e11182",
   "date": "2026-12-22",
-  "on": "Windows 11 Python 3.14 + ffmpeg 9.0.2; python:3-slim docker for PPM example"
+  "on": "Windows 11 Python 3.14 + ffmpeg 9.0.2; python:3-slim docker for the example; docs: winget install"
  },
  "python|Path(__file__).parent": {
   "hash": "a85b329b81b8",
@@ -16522,7 +16522,7 @@
  "python|python3 - <<'PY'": {
   "hash": "6b234f351661",
   "date": "2026-12-22",
-  "on": "Windows 11 Python 3.14 + ffmpeg 9.0.2; python:3-slim docker for PPM example"
+  "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs ; 2026-12-22: \\u section + drill: Python 3.14 Windows + Git Bash (rest as before)"
  },
  "python|python3 -m venv .venv": {
   "hash": "dbaf95cf8b1a",
@@ -19930,9 +19930,9 @@
   "on": "read-only file inspection; ilspycmd/dnfile from docs"
  },
  "tools|اقرا كود المكتبة": {
-  "hash": "f607dd68b853",
+  "hash": "08cc6b20cec2",
   "date": "2026-12-22",
-  "on": "Git Bash + pwsh-7.7 (Windows 11), cargo 1.100 offline + cargo search, Python 3.14 pip"
+  "on": "Git Bash + pwsh-7.7 (Windows 11), cargo 1.100 (--offline) + cargo search, Python 3.14 pip; docs: npm ls"
  },
  "tools|الأجهزة اللي على شبكتك": {
   "hash": "eec21aac0670",

@@ -1015,6 +1015,16 @@ console.log("v1")
 
 المعمل (ريبو صغير: [[app.js]] و [[build.sh]] بيطلّع [[out/app.js]]، و [[out/]] في [[.gitignore]]):
 
+~~~bash تجهيز المعمل
+mkdir -p shots && git init -q shotlab && cd shotlab
+printf "const START = 'home';\nconsole.log('screen:', START);\n" > app.js
+printf '%s\n' 'mkdir -p out' '{ echo "// built $(date +%H:%M:%S)"; cat app.js; } > out/app.js' > build.sh
+echo out/ > .gitignore
+git add . && git commit -qm init
+~~~
+
+والخطوات:
+
 ~~~bash
 git status --short            # ١. لازم يطلع فاضي قبل ما تبدأ
 sed -i "s/const START = 'home';/const START = process.env.LAB_SCREEN || 'home';/" app.js

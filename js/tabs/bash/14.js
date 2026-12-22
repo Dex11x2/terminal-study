@@ -714,6 +714,14 @@ X
 
 **العرَض:** سكربت بيغيّر عنوان قديم في ٣ ملفات بـ [[sed -i]]، وفيه [[set -euo pipefail]]، وطبع [[done]] وخرج بـ 0. بعدها لقينا ملف لسه بالعنوان القديم.
 
+~~~bash تجهيز المعمل (ريبو تجربة)
+git init -q r1 && cd r1
+printf "const API = 'http://old.lab';\n" > a.js
+printf "fetch('http://old.lab/items');\n" > b.js
+printf "// docs: http://old.lab\n" > c.md
+git add . && git commit -qm init
+~~~
+
 ~~~bash naive.sh
 #!/usr/bin/env bash
 set -euo pipefail
@@ -784,8 +792,8 @@ already: c.md
 exit=0
 ~~~
 
-- **run 1:** [[c.md]] مفيهوش النص، فالسكربت وقف **قبل** ما يكتب ولا ملف ([[git status]] فاضي). صلّحنا العنوان في [[c.md]] وعملنا commit.
-- بعدها عملنا كأن السكربت اتقطع بعد أول ملف: [[git status --short]] بيوريك اللي اتكتب ([[ M a.js]])؛ دي أول حاجة تبص عليها لما سكربت تعديل يقف.
+- **run 1** (في ريبو جديد زي المعمل، اسمه [[r2]]): [[c.md]] مفيهوش النص، فالسكربت وقف **قبل** ما يكتب ولا ملف ([[git status]] فاضي). صلّحنا العنوان في [[c.md]] وعملنا commit: [[sed -i 's#docs: http://old.lab#docs: http://old.lab/#' c.md && git commit -qam "docs url"]].
+- بعدها عملنا كأن السكربت اتقطع بعد أول ملف، بإننا عدّلنا [[a.js]] بس بإيدنا: [[sed -i "s#const API = 'http://old.lab'#const API = 'https://new.lab'#" a.js]]. و [[git status --short]] بيوريك اللي اتكتب ([[ M a.js]])؛ دي أول حاجة تبص عليها لما سكربت تعديل يقف.
 - **run 2:** [[a.js]] فيه النص الجديد فاتعلّم [[already]] واتساب، والباقي اتكتب.
 - **run 3:** كله [[already]]: تشغيله تاني مبيبوّظش حاجة (idempotent).
 

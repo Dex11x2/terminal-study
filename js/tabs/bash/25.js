@@ -224,7 +224,27 @@ if [ "$before" != "$after" ]; then echo "stop: tests changed $cfg ($before -> $a
 echo "ok to upload"
 ~~~
 
-~~~text الناتج: ٤ حالات (MODE بيخلي الـ runner والـ lint التجريبيين يتصرفوا بشكل معيّن)
+والـ runner والـ lint التجريبيين ([[MODE]] بيخليهم يتصرفوا بشكل معيّن)، والتشغيل:
+
+~~~bash run-tests.sh
+# test runner تجريبي: بيطبع النتايج وبيخرج 0 دايمًا (زي runners كتير لما تعدّي --no-fail)
+echo "test parse ... ok"
+if [ "$__{MODE:-ok}" = fail ]; then echo "test save ... FAILED"; else echo "test save ... ok"; fi
+if [ "$__{MODE:-ok}" = cfg ]; then echo '{"theme":"light"}' > "$CFG"; fi
+echo "test result: done"
+exit 0
+~~~
+
+~~~bash lint.sh
+if [ "$__{MODE:-ok}" = lint ]; then echo "warning: unused variable: count (src/main.lab:12)"; fi
+~~~
+
+~~~bash
+export CFG="$PWD/settings.json"
+for m in ok fail lint cfg; do echo '{"theme":"dark"}' > settings.json; echo "=== MODE=$m"; MODE=$m bash guard.sh; echo "exit=$?"; done
+~~~
+
+~~~text الناتج: ٤ حالات ([[<lab>]] = فولدر التجربة)
 === MODE=ok
 test save ... ok
 test result: done
