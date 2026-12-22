@@ -2746,6 +2746,257 @@ $b = [Convert]::FromBase64String('aGVsbG8=')
 -join ([Security.Cryptography.SHA1]::Create().ComputeHash($b) | ForEach-Object { $_.ToString('x2') })`, expect: [R`r=aXbXcX count=0 h=3`, R`aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d`] },
           ],
         },
+        {
+          cmd: "Controlled Folder Access",
+          title: "برنامجك مش قادر يحفظ في Documents: Controlled Folder Access",
+          learn: R`تعرف إن الحماية شغّالة من [[Get-MpPreference]]، وتلاقي البرنامج اللي اتمنع والفولدر من حدث [[1123]] في لوج Defender وتجمّعهم ببرنامج، وتعرف مين اللي يسمح (اليوزر من Windows Security، مش برنامجك)، وتخلّي برنامجك يتعامل مع المنع برسالة واضحة.`,
+          out: R`[[EnableControlledFolderAccess : 1]]، و [[Must be an administrator to view exclusions]] من غير أدمن، وحدث [[1123]] رسالته [[... has been blocked from modifying ... by Controlled Folder Access.]]`,
+          desc: R`برنامج عملته (أو بنيته لسه) بيحفظ ملف في Documents، والحفظ بيفشل كأن الفولدر مش موجود أو ممنوع، ونفس البرنامج بيحفظ عادي في [[D:\work]]. ده غالبًا **Controlled Folder Access**: حماية في Microsoft Defender ضد الـ ransomware، بتمنع أي برنامج مش موثوق (مش موقّع أو مش معروف) إنه يغيّر حاجة في الفولدرات المحمية: Documents و Pictures و Videos و Music و Desktop و Favorites.
+
+الفحص كله قراية: [[Get-MpPreference]] يقول شغّالة ولا لأ، ولوج [[Microsoft-Windows-Windows Defender/Operational]] فيه حدث [[1123]] لكل منع، باسم البرنامج والمسار. والسماح بإيد **اليوزر** من Windows Security، مش من برنامجك (ودي فكرة الحماية).`,
+          pre: ["ps/Get-MpComputerStatus", "ps/Get-WinEvent", "ps/Smart App Control"],
+          example: R`# Windows (PowerShell):
+Get-MpPreference | Select-Object EnableControlledFolderAccess, ControlledFolderAccessAllowedApplications
+$log = 'Microsoft-Windows-Windows Defender/Operational'
+$ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 1123 } -MaxEvents 200 -ErrorAction SilentlyContinue
+$ev | Select-Object -First 1 | ForEach-Object { ($_.Message -split "$__btn")[0] }
+$ev | ForEach-Object { ([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -eq 'Process Name' | ForEach-Object '#text' } | Group-Object | Sort-Object Count -Descending | Select-Object Count, Name -First 5
+[Environment]::GetFolderPath('MyDocuments')`,
+          lines: [
+            R`الإعداد: [[EnableControlledFolderAccess]] رقم (الجدول في الشرح: [[0]] مقفولة، [[1]] بتمنع). و [[AllowedApplications]] البرامج المسموحة، ومن غير أدمن بترجع [[N/A: Must be an administrator to view exclusions]]: قراية الإعداد نفسه مسموحة، والقايمة لأ.`,
+            R`اسم اللوج في متغير عشان السطر اللي بعده ميبقاش طويل. ده لوج Defender التشغيلي (مش Security ولا Application).`,
+            R`آخر ٢٠٠ حدث رقم [[1123]] = «اتمنع». [[-FilterHashtable]] بيفلتر جوه ويندوز نفسه (أسرع بكتير من [[Where-Object]] بعدين). [[SilentlyContinue]] عشان لو مفيش ولا حدث، الأمر بيرمي [[No events were found]] وده مش خطأ هنا.`,
+            R`أول سطر من رسالة أحدث حدث: فيها مين اتمنع، ومن تعديل إيه. [[$__btn]] هو سطر جديد في PowerShell.`,
+            R`مين بيتمنع أكتر: كل حدث ليه XML فيه حقول باسمها ([[Process Name]] و [[Path]] و [[User]] و [[Detection Time]])، فبنطلّع [[Process Name]] من كل حدث ونجمّع ونرتّب. أحسن من قراية الرسالة بـ regex لأن الحقول ثابتة.`,
+            R`فين Documents بجد على الجهاز ده: لو اتنقلت (لـ OneDrive مثلًا) المسار بيتغيّر، والحماية بتتبع الفولدر الحقيقي.`,
+          ],
+          try: R`على جهازك (قراية بس): شوف [[EnableControlledFolderAccess]]، وعدّ أحداث [[1123]] و [[1124]] و [[5007]] في اللوج، ولو فيه [[1123]] شوف أكتر برنامج اتمنع. متغيّرش أي إعداد، ومتسمحش لبرنامج من سكربت.`,
+          teach: R`## العَرَض
+
+برنامج ملاحظات عملته بنفسك ([[notes-lab.exe]]، مش موقّع) بيحفظ في [[Documents\NotesLab]]. على جهازك شغّال، وعلى جهاز زميل:
+
+- الحفظ بيفشل، والبرنامج بيقول إن الملف مش متاح أو ممنوع.
+- نفس البرنامج بيحفظ عادي لو غيّرت المكان لـ [[D:\work]] أو [[%LOCALAPPDATA%]].
+- وأحيانًا بيظهر إشعار من Windows Security: «Unauthorized changes blocked».
+
+الكود متغيّرش، والفرق بين الجهازين: إعداد أمان.
+
+---
+
+## ١. الحماية شغّالة؟
+
+~~~powershell
+Get-MpPreference | Select-Object EnableControlledFolderAccess, ControlledFolderAccessProtectedFolders, ControlledFolderAccessAllowedApplications | Format-List
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1، من غير أدمن)
+EnableControlledFolderAccess              : 1
+ControlledFolderAccessProtectedFolders    :
+ControlledFolderAccessAllowedApplications : {N/A: Must be an administrator to view exclusions}
+~~~
+
+| القيمة | معناها (من وثائق Microsoft) |
+|---|---|
+| [[0]] | مقفولة |
+| [[1]] | شغّالة وبتمنع |
+| [[2]] | Audit: مبتمنعش، بس بتسجّل حدث [[1124]] «كان هيتمنع» |
+| [[3]] و [[4]] | منع أو audit لتعديل قطاعات الديسك بس |
+
+[[ProtectedFolders]] فاضي = الفولدرات الافتراضية بس (Documents و Pictures و Videos و Music و Desktop و Favorites، ونسختهم لو اتنقلت). والقايمة المسموحة محتاجة أدمن عشان تتقري.
+
+ونفس المعلومة من الواجهة: Windows Security ← Virus & threat protection ← Ransomware protection ← Controlled folder access.
+
+---
+
+## ٢. مين اتمنع، وإمتى، ومن إيه؟
+
+كل منع = حدث [[1123]] في لوج Defender:
+
+~~~powershell
+$log = 'Microsoft-Windows-Windows Defender/Operational'
+$ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 1123 } -MaxEvents 200 -ErrorAction SilentlyContinue
+($ev[0].Message -split "$__btn")[0]
+~~~
+
+~~~text شكل الرسالة (الاسم والمسار اتغيّروا)
+C:\Lab\notes-lab\notes-lab.exe has been blocked from modifying %userprofile%\Documents by Controlled Folder Access.
+~~~
+
+ولو عايز الحقول نفسها من غير ما تقطّع نص، الحدث ليه XML:
+
+~~~powershell
+([xml]$ev[0].ToXml()).Event.EventData.Data | ForEach-Object { '{0} = {1}' -f $_.Name, $_.'#text' }
+~~~
+
+~~~text الحقول (القيم اتغيّرت)
+Product Name = Microsoft Defender Antivirus
+Detection Time = 2026-12-22T17:20:04.143Z
+User = LAB-PC\lab
+Path = %userprofile%\Documents
+Process Name = C:\Lab\notes-lab\notes-lab.exe
+~~~
+
+- [[Process Name]]: البرنامج اللي حاول يكتب. ده اللي محتاج يتسمح له.
+- [[Path]]: المكان اللي اتمنع. أحيانًا الفولدر، وأحيانًا الملف نفسه.
+- [[Detection Time]]: بالـ UTC (الـ [[Z]] في الآخر). قارنه بوقت الخطأ عندك بعد ما تزوّد فرق التوقيت.
+
+ولو فيه برامج كتير، جمّع:
+
+~~~powershell
+$ev | ForEach-Object { ([xml]$_.ToXml()).Event.EventData.Data | Where-Object Name -eq 'Process Name' | ForEach-Object '#text' } |
+    Group-Object | Sort-Object Count -Descending | Select-Object Count, Name -First 5
+~~~
+
+~~~text الناتج (الأرقام من جهاز التجربة، وأسامي البرامج اتغيّرت)
+Count Name
+----- ----
+  122 C:\Program Files\LabPaint\labpaint.exe
+   46 C:\Lab\notes-lab\notes-lab.exe
+    8 C:\Tools\sync-lab.exe
+    6 ...
+    3 ...
+~~~
+
+برنامج بيتمنع ١٢٢ مرة ده برنامج بيحاول يحفظ كل شوية وصاحبه مش عارف. والأحداث التانية المفيدة في نفس اللوج: [[1124]] (audit: كان هيتمنع)، و [[5007]] (حد غيّر إعداد Defender، ومنها تشغيل أو قفل الحماية دي).
+
+---
+
+## ٣. مين يسمح؟
+
+| الطريقة | مين | ملاحظة |
+|---|---|---|
+| Windows Security ← Ransomware protection ← Allow an app through Controlled folder access | اليوزر | الطريقة العادية. بتطلب صلاحية أدمن (UAC) |
+| [[Add-MpPreference -ControlledFolderAccessAllowedApplications 'C:\...\app.exe']] | أدمن | من الوثائق. متجرّبش هنا لأنه بيغيّر إعداد أمان على الجهاز |
+| Group Policy أو Intune | IT في شركة | للأجهزة اللي بتتدار مركزيًا |
+| برنامجك يسمح لنفسه | **مستحيل** | ده بالظبط اللي الـ ransomware كان هيعمله. لو برنامج قدر، الحماية ملهاش لازمة |
+
+وكل build جديد ممكن يحتاج سماح تاني لو المسار اتغيّر (السماح بالمسار)، وبرنامج **موقّع** من جهة معروفة غالبًا بيتسمح له لوحده (الحماية بتثق في البرامج المعروفة).
+
+---
+
+## ٤. برنامجك يعمل إيه
+
+- **متفترضش Documents.** خزّن الإعدادات والداتا الداخلية في [[%LOCALAPPDATA%\NotesLab]] (مش محمي)، وخلّي Documents للحاجات اللي اليوزر بيختار يحفظها.
+- **قول السبب.** لو الكتابة في فولدر محمي فشلت بـ access denied أو «مش موجود» والفولدر موجود: رسالة فيها «ممكن تكون Controlled Folder Access: اسمح للبرنامج من Windows Security أو اختار فولدر تاني»، مش «حصل خطأ».
+- **وقّع البرنامج** لو بتوزّعه (زي درس Smart App Control).
+
+### البدايل اللي اترفضت
+
+| البديل | ليه لأ |
+|---|---|
+| تقفل Controlled Folder Access | بتشيل حماية الـ ransomware عن الجهاز كله عشان برنامج واحد |
+| برنامجك ينادي [[Add-MpPreference]] | محتاج أدمن، وبيعمل بالظبط اللي الحماية بتمنعه، وبرامج الحماية هتعتبره مشبوه |
+| «جرّب تاني» | الحدث هيتكرر كل مرة |
+
+---
+
+## ٥. إزاي تتأكد
+
+- قبل: في حدث [[1123]] لبرنامجك ووقته نفس وقت الخطأ.
+- بعد ما اليوزر يسمح: نفس الحفظ ينجح، ومفيش أحداث [[1123]] جديدة للبرنامج ده (اعدّ قبل وبعد بـ [[Where-Object TimeCreated -gt]]).
+
+---
+
+## الخلاصة
+
+| السؤال | الأمر (قراية بس) |
+|---|---|
+| شغّالة؟ | [[(Get-MpPreference).EnableControlledFolderAccess]] |
+| مين اتمنع؟ | [[Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1123 }]] |
+| الحقول | [[([xml]$e.ToXml()).Event.EventData.Data]] |
+| فين Documents بجد | [[[Environment]::GetFolderPath('MyDocuments')]] |
+| الحل | اليوزر يسمح من Windows Security، وبرنامجك ميخزّنش داتاه في فولدر محمي |`,
+          deep: {
+            why: R`الخطأ بيوصل لبرنامجك على شكل «access denied» أو «الملف مش موجود»، ومفيش كلمة Defender. فممكن تقعد ساعات تدوّر في الكود أو الصلاحيات. معرفة الحماية دي والحدث بتاعها بتختصر ده لأمرين.`,
+            how: R`Controlled Folder Access جزء من Microsoft Defender Exploit Guard. driver في الكيرنل بيراقب أي محاولة كتابة أو تعديل أو مسح في الفولدرات المحمية، ويشوف البرنامج اللي بيحاول: لو في قايمة السماح أو موثوق (موقّع وسمعته معروفة عند Microsoft) بيعدّي، غير كده بيمنع العملية ويرجّع خطأ للبرنامج ويكتب حدث [[1123]] ويطلّع إشعار. القراية من الفولدرات مش ممنوعة، الكتابة بس.`,
+            when: R`برنامج بنيته لسه أو مش موقّع بيحفظ في Documents أو Desktop أو Pictures، وأداة بتعمل export لـ Desktop، وسكربت بايثون متحوّل exe بـ PyInstaller، ولعبة بتحفظ في [[Documents\My Games]]. وكمان لما يوزر يشتكي «البرنامج مش بيحفظ» على جهاز بس.`,
+            mistakes: R`تدوّر في صلاحيات الملفات ([[icacls]]) والمشكلة مش هناك. وتقفل الحماية كلها. وتحاول تسمح لبرنامجك من جواه. وتقرا [[Detection Time]] على إنه بالتوقيت المحلي. وتفتكر إن [[N/A: Must be an administrator]] معناه إن الحماية مقفولة. وتحط داتا البرنامج الداخلية في Documents.`,
+          },
+          sol: R`على جهاز التجربة (قراية بس، 7.7 و 5.1 نفس الناتج): [[EnableControlledFolderAccess : 1]]، و [[ProtectedFolders]] فاضي، و [[AllowedApplications : {N/A: Must be an administrator to view exclusions}]]. اللوج [[Microsoft-Windows-Windows Defender/Operational]] فيه أحداث [[1123]] و [[5007]]، ورسالة [[1123]] شكلها [[<البرنامج> has been blocked from modifying <المسار> by Controlled Folder Access.]]، وحقول الـ XML: [[Product Name]] و [[Detection Time]] و [[User]] و [[Path]] و [[Process Name]] وغيرهم. والتجميع طلّع ٥ برامج بأعداد [[122]] و [[46]] و [[8]] و [[6]] و [[3]] (الأسامي في الدرس مخترعة).
+
+متعملش أي منع جديد ولا سماح: تشغيل/قفل الحماية والسماح لبرنامج ومعاني القيم ٢ و ٣ و ٤ من وثائق Microsoft.`,
+          practice: [
+            { lvl: 'سريع', t: R`من غير ما تبص: برنامج بيحفظ في [[Documents]] وبيفشل على جهاز واحد بس. اكتب أمرين قراية بس يأكدوا إن السبب Controlled Folder Access، وقول مين اللي يسمح.`, done: R`كتبت [[(Get-MpPreference).EnableControlledFolderAccess]] و [[Get-WinEvent]] على اللوج بـ [[Id = 1123]]، وإن اليوزر (بأدمن) هو اللي يسمح من Windows Security، مش البرنامج.`, sol: R`~~~powershell
+(Get-MpPreference).EnableControlledFolderAccess
+Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1123 } -MaxEvents 5 | Select-Object TimeCreated, Message
+~~~
+
+لو الأول [[1]] والتاني فيه حدث باسم البرنامج ووقته نفس وقت الخطأ: هو ده السبب. اللي يسمح: اليوزر من Windows Security ← Ransomware protection ← Allow an app through Controlled folder access (بيطلب أدمن).
+
+الغلطة الشائعة: تشوف [[1]] وتحكم من غير ما تشوف الحدث. ممكن الحماية شغّالة والمشكلة حاجة تانية خالص (صلاحيات، أو الملف مفتوح في برنامج تاني).` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: من لوج Defender عندك، اعمل تقرير لآخر ٧ أيام: لكل برنامج اتمنع، عدد مرات المنع، وأول وآخر مرة (بالتوقيت المحلي)، وأكتر مسار اتمنع منه. لو مفيش أحداث، السكربت يقول كده ويخرج من غير خطأ.`, done: R`جدول فيه [[Process]] و [[Count]] و [[First]] و [[Last]] و [[TopPath]]، والأوقات محلي، والسكربت بيخلص من غير أحمر حتى على جهاز مفيهوش أحداث.`, sol: R`~~~powershell cfa-report.ps1
+$log = 'Microsoft-Windows-Windows Defender/Operational'
+$ev = Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 1123; StartTime = (Get-Date).AddDays(-7) } -ErrorAction SilentlyContinue
+if (-not $ev) { 'No Controlled Folder Access blocks in the last 7 days.'; return }
+$rows = foreach ($e in $ev) {
+    $d = @{}; ([xml]$e.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    [pscustomobject]@{ Process = Split-Path $d['Process Name'] -Leaf; Path = $d['Path']; Time = $e.TimeCreated }
+}
+$rows | Group-Object Process | Sort-Object Count -Descending | ForEach-Object {
+    [pscustomobject]@{
+        Process = $_.Name
+        Count   = $_.Count
+        First   = ($_.Group.Time | Measure-Object -Minimum).Minimum
+        Last    = ($_.Group.Time | Measure-Object -Maximum).Maximum
+        TopPath = ($_.Group | Group-Object Path | Sort-Object Count -Descending | Select-Object -First 1).Name
+    }
+} | Format-Table -AutoSize
+~~~
+
+~~~text الناتج (جهاز التجربة، آخر ٧ أيام: برنامج واحد. اسم البرنامج والمسار اتغيّروا)
+Process      Count First                  Last                  TopPath
+-------      ----- -----                  ----                  -------
+labpaint.exe    28 12/16/2026 10:40:27 AM 12/22/2026 7:20:04 PM %userprofile%\Documents
+~~~
+
+ومع [[StartTime]] بعد ٥ سنين (عشان مفيش أحداث) من غير [[SilentlyContinue]] الرسالة: [[No events were found that match the specified selection criteria.]]
+
+**ليه كده:** [[StartTime]] جوه [[FilterHashtable]] بيفلتر في ويندوز نفسه. و [[TimeCreated]] بتاع الحدث بالتوقيت المحلي (عكس حقل [[Detection Time]] اللي بالـ UTC)، فبنستخدمه هو. والحقول بتتحط في hashtable باسمها عشان نقراها بسهولة. و [[return]] لو مفيش أحداث، لأن [[Get-WinEvent]] بيرمي [[No events were found that match the specified selection criteria.]] و [[SilentlyContinue]] بيخفيه.
+
+الغلطة الشائعة: تاخد الوقت من [[Detection Time]] وتقارنه بساعتك فتلاقي فرق ساعتين أو تلاتة.` },
+            { lvl: 'تطبيق', t: R`ابني: دالة [[Save-NoteSafe]] بتاخد نص ومسار. تحاول تكتب، ولو فشلت بخطأ وصول ([[UnauthorizedAccessException]]) أو «مش موجود» والفولدر الأب **موجود** وتحت فولدر محمي (Documents أو Desktop أو Pictures)، ترجّع رسالة بتقول احتمال Controlled Folder Access وإزاي يسمح، وتحفظ نسخة في [[%LOCALAPPDATA%\NotesLab\pending]] عشان الشغل ميضيعش. جرّبها على فولدر عادي، وعلى مسار فولدره مش موجود.`, done: R`على فولدر عادي بتكتب وترجّع [[saved]]، وعلى فولدر مش موجود بترجّع رسالة «الفولدر مش موجود» مش رسالة الحماية، والمنطق مكتوب بحيث لو اتمنعت فعلًا (Documents على جهاز الحماية فيه شغّالة) هتطلع رسالة الحماية.`, sol: R`~~~powershell save-note.ps1
+function Save-NoteSafe {
+    param([string]$Text, [string]$Path)
+    $protected = 'MyDocuments', 'Desktop', 'MyPictures', 'MyVideos', 'MyMusic' |
+        ForEach-Object { [Environment]::GetFolderPath($_) } | Where-Object { $_ }
+    try {
+        [IO.File]::WriteAllText($Path, $Text)
+        return "saved: $Path"
+    } catch {
+        $inner = $_.Exception.InnerException
+        $parent = Split-Path $Path -Parent
+        if (-not (Test-Path $parent)) { return "folder does not exist: $parent" }
+        $isProtected = $protected | Where-Object { $Path.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }
+        $pending = Join-Path $env:LOCALAPPDATA 'NotesLab\pending'
+        New-Item -ItemType Directory $pending -Force | Out-Null
+        [IO.File]::WriteAllText((Join-Path $pending (Split-Path $Path -Leaf)), $Text)
+        if ($isProtected -and ($inner -is [UnauthorizedAccessException] -or $inner -is [IO.FileNotFoundException])) {
+            return "blocked? '$parent' is a protected folder. If Controlled Folder Access is on, allow this app in Windows Security > Ransomware protection. A copy was kept in $pending"
+        }
+        return "save failed: $($inner.Message) (copy kept in $pending)"
+    }
+}
+Save-NoteSafe 'hello' "$PWD\note1.txt"
+Save-NoteSafe 'hello' "$PWD\no-such-dir\note2.txt"
+~~~
+
+~~~text الناتج (7.7 و 5.1، المسار اتقصّر)
+saved: C:\lab\cfa\note1.txt
+folder does not exist: C:\lab\cfa\no-such-dir
+~~~
+
+**ليه كده:** أول سؤال قبل ما تلوم الحماية: الفولدر موجود؟ لو لأ، دي مشكلة تانية. والفولدرات المحمية بتتجاب من [[GetFolderPath]] (بتتبع النقل لـ OneDrive). والنسخة في [[LOCALAPPDATA]] (مش محمي) عشان اليوزر ميخسرش اللي كتبه. والخطأ من [[WriteAllText]] بيوصل في PowerShell ملفوف في [[MethodInvocationException]]، فالنوع الحقيقي في [[InnerException]].
+
+متجرّبش المنع الحقيقي: كان هيحتاج برنامج مش موقّع يكتب في Documents على جهاز الحماية فيه شغّالة، وده بيطلّع إشعار أمان على الجهاز. الفرع ده مكتوب من وصف الحالة والوثائق.
+
+الغلطة الشائعة: تمسك أي خطأ وتقول «Controlled Folder Access»، فاليوزر يسمح للبرنامج والمشكلة تفضل.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: Protect important folders with controlled folder access", url: "https://learn.microsoft.com/defender-endpoint/controlled-folders" },
+            { t: "Microsoft Learn: Enable controlled folder access", url: "https://learn.microsoft.com/defender-endpoint/enable-controlled-folders" },
+            { t: "Microsoft Learn: Get-MpPreference", url: "https://learn.microsoft.com/powershell/module/defender/get-mppreference" },
+          ],
+        },
       ],
     }
 ]);
