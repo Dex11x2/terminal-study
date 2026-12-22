@@ -795,6 +795,49 @@ for i in $(seq 1 30); do tasklist | grep -qi vpnlab || break; sleep 2; done
 
 ---
 
+## ٥. فخ: المسار جوه كود [[python -c]] مبيتحوّلش
+
+التحويل بيحصل للـ **arguments** اللي شكلها مسار بس. لو المسار مكتوب **جوه** نص الكود نفسه، Git Bash مبيلمسوش:
+
+~~~bash
+cd ~/lab/report            # في Git Bash: $PWD = /c/Users/lab/lab/report
+python -c "print(open('$PWD/users.csv').read())"
+~~~
+
+~~~text الناتج (Git Bash، Python 3.14، المسار اتقصّر)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    print(open('/c/Users/lab/lab/report/users.csv').read())
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/c/Users/lab/lab/report/users.csv'
+~~~
+
+الملف موجود. بس [[$PWD]] في Git Bash شكله [[/c/Users/...]]، و bash حطه جوه النص، والنص كله argument واحد شكله كود مش مسار، فاتبعت زي ما هو. وبايثون على ويندوز برنامج ويندوز عادي، مبيعرفش يعني إيه [[/c/]]. (وبرضه مسار [[/tmp/...]] في Git Bash مش [[C:\tmp]]: ده فولدر جوه Git.)
+
+**الحل:** ابعت المسار كـ argument لوحده، فـ Git Bash يحوّله:
+
+~~~bash
+python -c "import sys; print(sys.argv[1]); print(open(sys.argv[1]).read())" "$PWD/users.csv"
+python -c "print(open(r'$(cygpath -w "$PWD/users.csv")').read())"
+python -c "print(open('users.csv').read())"
+~~~
+
+~~~text الناتج (التلاتة بيقروا الملف)
+C:/Users/lab/lab/report/users.csv
+id,name
+1,mona
+~~~
+
+| الطريقة | ليه بتشتغل |
+|---|---|
+| المسار argument لوحده ([[sys.argv[1] ]]) | Git Bash بيحوّله لـ [[C:/Users/...]] قبل ما يبعته. أحسن حل |
+| [[$(cygpath -w ...)]] جوه النص | [[cygpath]] بيحوّل بإيدك لـ [[C:\Users\...]]، و [[r'...']] في بايثون عشان الـ [[\]] متتقريش escape |
+| مسار نسبي ([['users.csv']]) | مفيش [[/c/]] خالص. بس لازم تكون في الفولدر الصح |
+
+ونفس الكلام في متغير بيئة: [[CSV="$PWD/users.csv" python -c "import os; print(os.environ['CSV'])"]] طبع [[C:/Users/...]]: Git Bash حوّل قيمة المتغير لأنها شكلها مسار. ونفس الفخ مع [[node -e]] بس الرسالة شكلها تاني: Node بيقرا [[/c/Users/...]] كمسار من أول الدرايف الحالي، فبيدوّر على [[C:\c\Users\...]] ويقول [[Error: ENOENT: no such file or directory, open 'C:\c\Users\...\users.csv']]. لو شفت [[\c\]] في مسار، ده نفس السبب.
+
+---
+
 ## البدايل اللي اترفضت
 
 | البديل | ليه لأ |
@@ -820,7 +863,7 @@ for i in $(seq 1 30); do tasklist | grep -qi vpnlab || break; sleep 2; done
             why: R`سكربتات كتير بتتكتب bash عشان تشتغل على لينكس والماك، وبعدين حد يشغّلها في Git Bash على ويندوز، وأول سطر فيه أمر ويندوز بيقع بخطأ مش مفهوم ([[C:/Program Files/Git/FI]]). لو عارف السبب، الحل حرفين.`,
             how: R`Git for Windows مبني على MSYS2 (فرع من Cygwin). البرامج اللي متبنية لـ MSYS ([[ls]] و [[grep]] و [[bash]]) فاهمة مسارات [[/c/...]] لوحدها. لكن لما bash بيشغّل [[.exe]] عادي (native)، runtime بتاع MSYS بيلف على الـ arguments ومتغيرات البيئة، وأي حاجة شكلها مسار POSIX (تبدأ بـ [[/]]، أو فيها [[:]] بين مسارات) بيترجمها لمسار ويندوز. وفيه استثناءات: [[//]] في الأول، و arguments فيها [[=]] بقواعد خاصة، والمتغيرين [[MSYS_NO_PATHCONV]] (Git for Windows) و [[MSYS2_ARG_CONV_EXCL]] (MSYS2). وأرقام العمليات في MSYS افتراضية فوق أرقام ويندوز، فـ [[ps]] بيعرض الاتنين.`,
             when: R`كل ما تكتب أمر ويندوز من Git Bash: [[tasklist]] و [[taskkill]] و [[ipconfig]] و [[netsh]] و [[robocopy]] و [[schtasks]] و [[cmd /c]] و [[reg]] و [[sc]]. وكل ما سكربت bash بيشتغل في CI على [[windows-latest]] بـ [[shell: bash]] (ده Git Bash).`,
-            mistakes: R`تكتب [[MSYS_NO_PCONV]] (اسم غلط). وتعمل [[export MSYS_NO_PATHCONV=1]] لكل حاجة وتنسى إن المسارات كمان مبقتش بتتحوّل. وتستخدم [[$!]] مع [[taskkill]]. وتعتمد على كود [[tasklist]] عشان تعرف العملية موجودة. وتكتب [[cmd /c]] فيفتح CMD تفاعلي ويعلّق السكربت. وتنسى حد أقصى للفّة الانتظار.`
+            mistakes: R`تكتب [[MSYS_NO_PCONV]] (اسم غلط). وتعمل [[export MSYS_NO_PATHCONV=1]] لكل حاجة وتنسى إن المسارات كمان مبقتش بتتحوّل. وتستخدم [[$!]] مع [[taskkill]]. وتعتمد على كود [[tasklist]] عشان تعرف العملية موجودة. وتكتب [[cmd /c]] فيفتح CMD تفاعلي ويعلّق السكربت. وتنسى حد أقصى للفّة الانتظار. وتحط [[$PWD]] أو أي مسار [[/c/...]] جوه نص كود ([[python -c "open('$PWD/x')"]]) فميتحوّلش ويقع [[FileNotFoundError]]: ابعته argument لوحده أو حوّله بـ [[cygpath -w]].`
           },
           sol: R`[[tasklist /FI ...]]: [[ERROR: Invalid argument/option - 'C:/Program Files/Git/FI'.]] وكود 1، و [[taskkill /PID 99999 /F]]: [[Invalid argument/option - 'C:/Program Files/Git/PID'.]] و [[ipconfig /all]]: [[Error: unrecognized or incomplete command line.]]، و [[cmd /c "echo x"]] فتح CMD تفاعلي. و [[cmd //c echo /FI /usr /c/x //PID "a b"]] طبع [["C:/Program Files/Git/FI" "C:/Program Files/Git/usr" C:/x /PID "a b"]]. و [[//FI]] و [[MSYS_NO_PATHCONV=1]] و [[MSYS2_ARG_CONV_EXCL='*']] طلّعوا سطر [[explorer.exe]]، و [[MSYS_NO_PCONV=1]] طلّع نفس الخطأ. و [[taskkill //PID 99999 //F]]: [[ERROR: The process "99999" not found.]] وكود 128. و [[$!]] = 11213 والـ WINPID = 45712، و [[taskkill //PID 45712 //F]]: [[SUCCESS]]. و [[tasklist]] على اسم مش موجود: [[INFO: No tasks are running which match the specified criteria.]] وكود 0.
 
@@ -832,6 +875,23 @@ for i in $(seq 1 30); do tasklist | grep -qi vpnlab || break; sleep 2; done
             { lvl: 'تطبيق', t: R`ابني function [[winkill]] في [[.bashrc]] بتاخد اسم برنامج ([[winkill PING.EXE]])، وتقفل كل نسخه بـ [[taskkill //IM ... //F]]، وتستنى لحد ١٠ ثواني إنها تختفي، وترجع 0 لو اختفت و 1 لو لأ.`, done: R`مع ٣ [[ping]] شغّالين في الخلفية: [[winkill PING.EXE]] بيقفلهم ويرجع 0 في أقل من ثانيتين، ومن غير ولا [[ping]] بيرجع 0 برسالة إنه مش شغّال، والـ function مش بتعمل [[export MSYS_NO_PATHCONV]].` },
             { lvl: 'تحدي', t: R`قارن وقيس: اعمل جدول بـ ٨ أوامر ويندوز فيها سويتشات ([[ipconfig /all]]، و [[netstat -ano]]، و [[findstr /i]]، و [[robocopy /L]]، و [[schtasks /Query]]، و [[sc query]]، و [[where /?]]، و [[cmd /c]])، وجرّب كل واحد في Git Bash من غير تعديل. أنهي اتبوّظ وأنهي لأ؟ ليه [[netstat -ano]] مثلًا سليم؟`, done: R`الجدول ٨ سطور بالنتيجة الحقيقية، واللي بيستخدم [[-]] (زي [[netstat -ano]]) سليم لأن التحويل للـ [[/]] بس، واللي اتبوّظ اتصلّح بـ [[//]] واتجرّب تاني.` },
             { lvl: 'تحدي', t: R`دوّر بنفسك: من صفحة «Known issues» أو الـ release notes بتاعة Git for Windows ومن وثائق MSYS2 (Filesystem Paths)، اكتب ٣ قواعد للتحويل غير اللي في الدرس (مثلًا arguments فيها [[=]] أو [[;]] أو [[:]]).`, done: R`كتبت ٣ قواعد ومعاهم مثال اتجرّب بـ [[cmd //c echo]] لكل واحدة والناتج الحقيقي.` },
+            { lvl: 'تطبيق', t: R`صلّح الكود البايظ: السطر ده في Git Bash بيقع بـ [[FileNotFoundError]] والملف موجود: [[python -c "import json; print(len(json.load(open('$PWD/data/orders.json'))))"]]. اعمل فولدر تجربة فيه [[data/orders.json]] (array من ٣ عناصر)، وصلّحه بطريقتين.`, done: R`الطريقتين بيطبعوا [[3]]، وعارف تقول ليه المسار في الأول متحوّلش وفي التاني اتحوّل.`, sol: R`~~~bash
+mkdir -p ~/lab/orders/data && cd ~/lab/orders
+echo '[{"id":1},{"id":2},{"id":3}]' > data/orders.json
+python -c "import json; print(len(json.load(open('$PWD/data/orders.json'))))"      # بيقع
+python -c "import json,sys; print(len(json.load(open(sys.argv[1]))))" "$PWD/data/orders.json"
+python -c "import json; print(len(json.load(open(r'$(cygpath -w "$PWD/data/orders.json")'))))"
+~~~
+
+~~~text الناتج (Git Bash، المسار اتقصّر)
+FileNotFoundError: [Errno 2] No such file or directory: '/c/Users/lab/lab/orders/data/orders.json'
+3
+3
+~~~
+
+**ليه:** في الأول المسار جزء من نص الكود، والنص ده argument واحد مش شكله مسار، فـ Git Bash سابه [[/c/...]] وبايثون مش فاهمه. في التاني المسار argument لوحده فاتحوّل لـ [[C:/Users/...]]. في التالت [[cygpath -w]] حوّله قبل ما يتحط في النص، و [[r'...']] عشان [[\U]] في [[C:\Users]] متتقريش escape في بايثون (من غير [[r]] بيقع بـ [[SyntaxError: (unicode error)]]).
+
+الغلطة الشائعة: تحط [[MSYS_NO_PATHCONV=1]] قدام الأمر. ده بيقفل التحويل، يعني بيخلي المشكلة أسوأ مش أحسن.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`$gb = Join-Path $env:ProgramFiles 'Git\bin\bash.exe'

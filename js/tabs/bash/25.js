@@ -583,6 +583,43 @@ EOF`,
             { lvl: 'سريع', t: R`[[cat <<EOF]] فيه سطر [[home=$HOME]]، ونفس الكلام بـ [[<<'EOF']].`, done: R`الأول بيطبع المسار الحقيقي زي [[home=/home/ali]]، والتاني بيطبع [[home=$HOME]] زي ما هو.` },
             { lvl: 'تطبيق', t: R`سكربت بيولّد سكربت: [[APP=/opt/myapp]]، وheredoc من غير علامات تنصيص بيكتب [[run.sh]] فيه [[cd $APP]] و [[echo "arg: \$1"]].`, done: R`[[cat run.sh]] فيه [[cd /opt/myapp]] (اتبدّل) و [[echo "arg: $1"]] (فضل زي ما هو بسبب [[\$]])، و [[bash -n run.sh]] مبيطبعش أخطاء.` },
             { lvl: 'تحدي', t: R`كيوزر عادي ليه sudo (في VM أو container مش على جهازك)، اكتب ملف في [[/etc]] مرة بـ [[sudo cat > /etc/myapp.conf <<EOF]] ومرة بـ [[sudo tee /etc/myapp.conf > /dev/null <<EOF]].`, done: R`الأولى بتقول [[/etc/myapp.conf: Permission denied]] و exit 1، لأن الـ [[>]] بيعمله الـ shell بتاعك مش sudo. التانية بتنجح و [[ls -l /etc/myapp.conf]] بيبين root صاحبه. امسحه بعدها بـ [[sudo rm]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع ثم صلّح:** قبل ما تشغّل الملف ده، قول هيحصل إيه، وبعدين شغّل [[bash -n]] عليه وبعدين شغّله. وبعدين اكتبه بالطريقة الصح بحيث يطبع السطرين زي ما هم بالظبط ([[$USER]] حرفي).
+
+~~~bash greet.sh
+bash -c 'cat <<'"'"'E'"'"'
+plain line
+E'
+bash -c 'cat <<'E'
+don't touch $USER
+E'
+~~~`, done: R`توقعت إن الجزء الأول يشتغل والتاني يقع، و [[bash -n]] طلّع [[unexpected EOF]]، والنسخة الصح بتطبع [[plain line]] و [[don't touch $USER]].`, sol: R`~~~text الناتج (Git Bash)
+$ bash -n greet.sh
+greet.sh: line 6: unexpected EOF while looking for matching $__bt''
+$ bash greet.sh
+plain line
+touch: line 2: warning: here-document at line 1 delimited by end-of-file (wanted $__btE')
+dont
+greet.sh: line 6: unexpected EOF while looking for matching $__bt''
+~~~
+
+**ليه:** في الجزء الأول كل [[']] جوه اتكتبت [['"'"']] (اقفل، [[']] جوه double quotes، افتح)، فوصل [[<<'E']] سليم. في التاني الـ [[']] حوالين [[E]] قفلت التنصيص، والـ [[']] في [[don't]] كمان، فـ [[bash -c]] استلم [[cat <<E⏎dont]]، والكلمة اللي بعدها [[touch]] بقت اسم السكربت ([[$0]]، عشان كده الرسالة بتبدأ بـ [[touch:]])، وبعدين [[E']] فتحت تنصيص لآخر الملف. و [[bash -n]] بيمسكها من غير ما يشغّل حاجة.
+
+~~~bash greet-fixed.sh
+cat > inner.sh <<'EOF'
+cat <<'E'
+plain line
+don't touch $USER
+E
+EOF
+bash inner.sh
+~~~
+
+~~~text الناتج
+plain line
+don't touch $USER
+~~~
+
+الغلطة الشائعة: تزوّد escapes لحد ما يشتغل. بيشتغل النهارده، وأول تعديل في النص بيبوّظه تاني. الملف مفيهوش غير طبقة واحدة.` },
           ],
           flag: "script",
           mac: ["both", "المثال التاني (logrotate) لسيرفر لينكس بس."],
@@ -596,7 +633,7 @@ EOF`,
 
 والمثال التاني بيعمل إعداد logrotate: برنامج على السيرفر بيقرا الإعداد ده كل يوم، ويقفل لوج النهارده ويبدأ واحد جديد، ويضغط القديم، ويمسح اللي أقدم من ٧ أيام. فلوجاتك متكبرش لحد ما تملى الديسك.`,
             when: "سكربتات تجهيز سيرفر بتكتب ملفات إعدادات. عمل .env من سكربت.",
-            mistakes: "مسافة قبل [[EOF]] الأخيرة، فـ bash ميلاقيهاش ويكمّل للآخر. ونسيان single quotes لما المحتوى فيه [[$]]، فيتبدّل بحاجة فاضية."
+            mistakes: R`مسافة قبل [[EOF]] الأخيرة، فـ bash ميلاقيهاش ويكمّل للآخر. ونسيان single quotes لما المحتوى فيه [[$]]، فيتبدّل بحاجة فاضية. وheredoc طويل جوه [[bash -c '...']] أو [[ssh host '...']] وفيه [[']]: الطبقة اللي بره بتقفل التنصيص عند أول [[']]، فجزء يشتغل غلط والباقي يقع بـ [[unexpected EOF while looking for matching]]، حتى مع [[<<'E']]. اكتب السكربت في ملف.`
           },
           teach: R`## الفكرة
 
@@ -715,6 +752,62 @@ line
 ~~~
 
 bash ملقاش العلامة فكمّل لآخر الملف، و [[  EOF]] نفسها اتكتبت كجزء من الكلام.
+
+---
+
+## ٧. فخ: heredoc جوه [[bash -c '...']] وفيه [[']]
+
+لما الأمر كله بيتبعت كنص لشيل تاني ([[bash -c '...']]، أو [[ssh server '...']]، أو أداة بتشغّل الأوامر بالنيابة عنك وبتلفّها في quotes)، فيه **طبقتين** بيقروا علامات التنصيص: الشيل اللي بره الأول، وبعدين bash اللي جوه. والـ heredoc بيحمي النص من الطبقة **اللي جوه** بس:
+
+~~~bash outer2.sh
+bash -c 'cat <<'E'
+it's a note
+E'
+~~~
+
+~~~text الناتج (Git Bash)
+a: line 2: warning: here-document at line 1 delimited by end-of-file (wanted $__btE')
+its
+outer2.sh: line 3: unexpected EOF while looking for matching $__bt''
+~~~
+
+الشيل اللي بره قرا الـ quotes كده:
+
+~~~text الطبقة اللي بره شافت إيه
+'cat <<'          ← نص، والـ ' اللي بعد << قفلته
+E                 ← كلمة عادية
+'↵it'             ← نص تاني، والـ ' في it's قفلته
+s a note          ← كلمات عادية: الأمر خلص هنا (السطر خلص)
+E'↵...            ← ' بتفتح ومحدش بيقفلها لآخر الملف → unexpected EOF
+~~~
+
+يعني حصل حاجتين وحشين: جزء من الأمر **اشتغل غلط** ([[bash -c]] استلم [[cat <<E⏎its]] وطبع [[its]]، و [[a]] بقت اسم السكربت [[$0]] عشان كده الرسالة بتبدأ بـ [[a:]])، وبعدين الملف كله وقع. و [[<<'E']] مفرقتش، لأن الـ [['E']] نفسها اتاكلت في الطبقة اللي بره. وكل ما الأمر أطول، فرصة إن عدد الـ [[']] يطلع فردي في مكان ما أكبر.
+
+[[bash -n outer2.sh]] (افحص من غير ما تشغّل) بيطلّع نفس [[unexpected EOF]]، فاستخدمه قبل ما تشغّل حاجة مش متأكد من تنصيصها.
+
+### الحل: اكتب السكربت في ملف وشغّله
+
+~~~bash fixed.sh
+cat > note.sh <<'EOF'
+cat <<'E'
+it's a note, and $HOME stays as text
+E
+EOF
+bash note.sh
+~~~
+
+~~~text الناتج
+it's a note, and $HOME stays as text
+~~~
+
+هنا الـ heredoc في الطبقة الوحيدة اللي فيه، فـ [[<<'EOF']] بيحمي كل اللي جواه: [[']] و [[$HOME]] اتكتبوا زي ما هم. ولو بتكتب السكربت من أداة أو محرر، اكتبه ملف بالأداة دي وبعدين [[bash note.sh]]، بدل ما تحشره في سطر واحد.
+
+| الطريقة | إمتى |
+|---|---|
+| السكربت في ملف و [[bash file.sh]] | الأمر أطول من سطر، أو فيه [[']] أو [[$]]. الأضمن |
+| [[bash -c "..."]] بـ double quotes بره | سطر قصير فيه [[']] ومفيهوش [[$]] (اتجرّب: [[it's inside double quotes]] طلعت صح) |
+| [[bash -s < file.sh]] | السكربت بيتبعت على الـ stdin مش جوه الأمر (اتجرّب). ونفس الفكرة على سيرفر: [[ssh server 'bash -s' < file.sh]] |
+| [['\'']] مكان كل [[']] | بيصلّح الطبقة اللي بره بس: [[bash -c 'echo it'\''s quoted']] وصّل [[echo it's quoted]] لـ bash اللي جوه، فوقع هو بـ [[bash: -c: line 1: unexpected EOF while looking for matching]]. كل طبقة محتاجة escape لوحدها، وده مستحيل يتقري |
 
 ---
 

@@ -689,6 +689,22 @@ PY`,
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[curl -s URL | python3 - <<'PY']] وجواه [[json.load(sys.stdin)]]، وبيقع بـ [[JSONDecodeError]] رغم إن الـ API سليم. اعرف السبب وصلّحه.`, done: R`جرّبت [[echo '{"a": 1}' | python3 - <<'PY']] وجواه [[print(repr(sys.stdin.read()))]] وطبع [['']]: الـ heredoc هو اللي بقى الـ stdin والبرنامج نفسه اتقري منه، فالـ JSON ضاع. صلّحتها بـ [[python3 -c '...']] (فالـ stdin بيفضل للبيانات)، و [[echo '{"a": 1}' | python3 -c "import json,sys; print(json.load(sys.stdin)['a'])"]] طبع [[1]].` },
             { lvl: 'تطبيق', t: R`**ابني:** نفس سكربت الدرس بـ PowerShell: here-string [[@'...'@]] بيتبعت لـ [[python -]] بـ pipe، والتوكن من [[$env:INTERNAL_TOKEN]] وفيه علامة تنصيص.`, done: R`[[creds.json]] اتعمل وسليم ([[python -m json.tool creds.json]] بيطبعه)، وفهمت إن [[@'...'@]] (single quote) زي [[<<'PY']] مبيفكش [[$]].` },
             { lvl: 'تحدي', t: R`**refactor:** سكربت bash فيه ٣ heredocs بايثون ورا بعض كل واحد بيقرا ويكتب نفس ملف JSON. حوّلهم لسكربت [[config_tool.py]] واحد بأوامر فرعية ([[set]] و [[get]] و [[validate]]) ونادي عليه من bash.`, done: R`السكربت الجديد بيطلّع نفس الـ JSON بالظبط ([[diff]] فاضي)، و bash بقى ٣ سطور، و [[validate]] بيخرج بـ ١ لو مفتاح ناقص فـ [[set -e]] بيوقّف السكربت.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** كل سطر من دول هيطبع إيه، ولا هيقع؟ اكتب توقعك وبعدين شغّلهم: [[python3 -c 'print(len("\u00b0"))']] و [[python3 -c 'print(len(r"\u{b0}"))']] و [[python3 -c 'print("C:\temp\new")']] و [[python3 -c 'print("C:\Users")']].`, done: R`توقعت الأربعة صح، وعارف تقول ليه الرابع بيقع والتالت مبيقعش بس بيطبع غلط.`, sol: R`~~~text الناتج (Git Bash، Python 3.14)
+1
+6
+C:	emp
+ew
+  File "<string>", line 1
+    print("C:\Users")
+          ^^^^^^^^^^
+SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 2-3: truncated \UXXXXXXXX escape
+~~~
+
+**ليه:** (١) [[\u00b0]] escape صح = حرف واحد [[°]]. (٢) [[r"..."]] كل حرف زي ما هو: [[\]] و [[u]] و [[{]] و [[b]] و [[0]] و [[}]] = ٦. (٣) [[\t]] و [[\n]] escapes صح (tab وسطر جديد)، فالمسار اتبوّظ **من غير خطأ**. ده أخطر من الرابع. (٤) [[\U]] (كابيتال) معناها حرف يونيكود ٨ خانات، و [[sers]] مش hex، فبيقع.
+
+الحل في الاتنين: [[r"C:\temp\new"]] أو [["C:/temp/new"]] (بايثون على ويندوز فاهم [[/]]).
+
+الغلطة الشائعة: تفتكر إن «مقعش» = «صح». السطر التالت هو اللي هيعدّي منك.` },
           ],
           deep: {
             why: "JSON بـ [[echo \"{\\\"token\\\": \\\"$TOKEN\\\"}\"]] بيبوظ لو التوكن فيه علامة تنصيص أو backslash أو سطر جديد. Python بيعمل escape صح لوحده.",
@@ -702,7 +718,7 @@ PY`,
 
 البديل من غير Python: [[jq -n --arg t "$TOKEN" '{value: $t}']]، بس Python غالبًا موجود على أي سيرفر.`,
             when: "سكربت bash محتاج يبني JSON أو يعمل حسبة أو يقرا YAML، والـ bash لوحده هيبقى معقد.",
-            mistakes: R`[[<<PY]] من غير علامات تنصيص: الشيل بيفك [[$]] جوه كود Python ويبوّظه. والمتغير مش متعمله export فيطلع [[KeyError: 'INTERNAL_TOKEN']]. وسطور الكود جوه الـ heredoc متزاحة بمسافات عشان «شكلها أحلى» فيطلع [[IndentationError]]: Python محتاج الكود يبدأ من أول السطر.`
+            mistakes: R`[[<<PY]] من غير علامات تنصيص: الشيل بيفك [[$]] جوه كود Python ويبوّظه. والمتغير مش متعمله export فيطلع [[KeyError: 'INTERNAL_TOKEN']]. وسطور الكود جوه الـ heredoc متزاحة بمسافات عشان «شكلها أحلى» فيطلع [[IndentationError]]: Python محتاج الكود يبدأ من أول السطر. و [[\u{b0}]] (شكل Rust و JS) جوه نص بايثون عادي: [[SyntaxError: (unicode error) ... truncated \uXXXX escape]] وولا سطر بيشتغل، والخطوة اللي بعدها لو مربوطة بسطر جديد مش [[&&]] بتشتغل على الملف القديم. استخدم [[r"..."]] واربط بـ [[&&]].`
           },
           teach: R`## الفكرة: سكربت bash بيستلف Python عشان يكتب JSON صح
 
@@ -828,6 +844,66 @@ Expecting ',' delimiter: line 1 column 40 (char 39)
 | [[<<PY]] من غير تنصيص | [[$]] اتفك قبل Python | bash بيفك المتغيرات في heredoc مش متنصّص |
 
 [[export INTERNAL_TOKEN]] هو اللي بيخلي المتغير يتورّث للبرامج اللي بتشغّلها، ومنها [[python3]].
+
+---
+
+## فخ: [[\u]] جوه نص بايثون عادي، والخطوة اللي بعده اشتغلت على كود متعدلش
+
+heredoc بايثون بيعدّل ملف Rust: يحط علامة الدرجة كـ escape بتاع Rust ([[\u{b0}]]). وبعده سطر بيفحص الملف:
+
+~~~bash step.sh
+python3 - <<'PY'
+from pathlib import Path
+p = Path("app.rs")
+s = p.read_text(encoding="utf-8")
+s = s.replace("21 C", "21 \u{b0}C")
+p.write_text(s, encoding="utf-8")
+print("edited")
+PY
+echo "check ran on: $(cat app.rs)"
+~~~
+
+~~~text الناتج (Git Bash، Python 3.14)
+  File "<stdin>", line 4
+    s = s.replace("21 C", "21 \u{b0}C")
+                          ^^^^^^^^^^^^
+SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 3-4: truncated \uXXXX escape
+check ran on: fn label() -> &str { "temp: 21 C" }
+~~~
+
+حاجتين حصلوا:
+
+١. **بايثون مشغّلش ولا سطر.** [[\u]] جوه نص بايثون عادي معناها «حرف يونيكود رقمه ٤ خانات hex بالظبط» ([["\u00b0"]] = [[°]]). [[\u{b0}]] شكل Rust و JavaScript، مش بايثون، فبايثون وقف وهو بيقرا الملف (SyntaxError) قبل ما ينفّذ أي حاجة، و [[edited]] مطبعتش.
+٢. **الخطوة اللي بعده اشتغلت عادي** على الملف القديم، لأن السطرين مفصولين بسطر جديد (زي [[;]]): الشيل مبيبصش نجح ولا لأ. ولو الخطوة دي كانت build أو commit، كانت هتعدّي على كود متعدلش وتقول «تمام».
+
+### الحل
+
+~~~python edit.py
+from pathlib import Path
+p = Path("app.rs")
+s = p.read_text(encoding="utf-8")
+new = s.replace("21 C", r"21 \u{b0}C")
+if new == s:
+    raise SystemExit("pattern not found: nothing changed")
+p.write_text(new, encoding="utf-8")
+print("edited")
+~~~
+
+~~~bash
+python3 edit.py && echo "check ran on: $(cat app.rs)"
+python3 edit.py && echo "second run"
+~~~
+
+~~~text الناتج
+edited
+check ran on: fn label() -> &str { "temp: 21 \u{b0}C" }
+pattern not found: nothing changed
+~~~
+
+- [[r"..."]] (raw string): الـ [[\]] جواه حرف عادي، فـ [[\u{b0}]] اتكتبت في ملف Rust زي ما هي (٦ حروف). ولو عايز علامة الدرجة نفسها في الملف: [["\u00b0"]] أو [["\N{DEGREE SIGN}"]] (اتجرّبوا: الاتنين [[°]]).
+- **الكود في ملف** ([[edit.py]]) مش heredoc: تقدر تشغّله تاني، و [[python3 -m py_compile edit.py]] يفحصه، والمحرر يلوّن الغلط.
+- [[&&]]: الخطوة التانية بتتنفّذ بس لو الأولى خرجت بـ 0. و [[SyntaxError]] بيخرج بـ 1، فالفحص مكانش هيشتغل على كود قديم.
+- [[raise SystemExit("...")]] لو النمط ملقاش حاجة: التشغيل التاني (أو ملف اتغيّر) بيقف بكود 1 ورسالة، بدل ما «ينجح» من غير ما يعمل حاجة.
 
 ---
 
