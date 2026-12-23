@@ -4,12 +4,382 @@ MORE("bash", [
       t: "السكربت: بيتعمل وبيشتغل إزاي",
       l: 3,
       projects: [
-        { lvl: 'صغير', t: R`سكربت صباح الخير`, what: R`[[morning.sh]] بيطبع التاريخ، والطقس أو أي سطر من [[curl -s]] لو حابب، والمساحة الفاضية على [[/]]، وآخر ٣ أوامر في الـ history مش مهم. المهم إنه بـ shebang و [[chmod +x]] وبيتشغّل باسمه من [[~/bin]]. من دروس الوحدة الأولى والتالت.`, done: R`[[morning]] بيشتغل من أي فولدر، و [[type morning]] بيطبع مساره في [[~/bin]]، و [[shellcheck]] عليه مبيطبعش حاجة.` },
-        { lvl: 'صغير', t: R`[[~/bin]] بتاعك`, what: R`انقل ٣ أوامر طويلة بتكتبها كتير (زي أمر «أكتر ١٠ IPs»، أو فحص البورتات، أو باك أب فولدر بـ tar) لـ ٣ سكربتات في [[~/bin]] بأسامي قصيرة. درس «chmod +x و ./».`, done: R`التلاتة بيشتغلوا بأسمائهم بعد ما تفتح ترمنال جديد (يعني الـ PATH في [[~/.bashrc]] مش في الجلسة بس)، وكل واحد [[ls -l]] بيوريه [[-rwxr-xr-x]].` },
-        { lvl: 'متوسط', t: R`sysinfo.sh كامل`, what: R`طوّر سكربت تمرين «أول سكربت» لتقرير صغير: اسم الجهاز، والـ uptime، والـ IP المحلي، والـ gateway، والديسكات اللي فوق 80% بـ [[awk]]، والبورتات المكشوفة بـ [[ss]]. وكل جزء عنوانه في سطر. من وحدات «معالجة النصوص» و «الشبكات: المفاهيم» والوحدة دي.`, done: R`[[shellcheck sysinfo.sh]] نضيف، و [[bash -x]] بيوري كل أمر اتنفّذ، ولو مفيش ديسك فوق 80% بيكتب «تمام» بدل سطر فاضي.` },
-        { lvl: 'متوسط', t: R`صلّح سكربت حد تاني`, what: R`خد سكربت قديم بتاعك أو من repo على GitHub، واعمل منه نسخة، وشغّل عليه [[shellcheck]] و [[bash -n]]، وصلّح كل حاجة، واستخدم [[set -x]] و [[PS4]] تتأكد إن السلوك ما اتغيرش. لو جاي من ويندوز صلّح الـ CRLF بـ [[tr]].`, done: R`[[shellcheck]] على النسخة الجديدة كوده 0، و [[diff]] بين ناتج القديم والجديد على نفس المدخلات مفيهوش فرق، وكاتب في تعليق فوق كل تصليح الكود بتاعه (زي [[SC2086]]).` },
-        { lvl: 'كبير', t: R`new-project.sh`, what: R`سكربت بيعمل مشروع جديد من الصفر: أوله shebang و [[set -euo pipefail]] (هتشرحه وحدة «سكربت محترم»)، وبيعمل فولدرات [[src]] و [[tests]] و [[docs]] و README فيه اسم المشروع والتاريخ و [[.gitignore]]، ويكتب كل خطوة في [[~/new-project.log]] بالوقت. ولو الفولدر موجود ومليان يرفض بكود 1 ورسالة على stderr بدل ما يكتب فوقه. والـ trace بتاع [[set -x]] بيروح لملف بـ [[BASH_XTRACEFD]] لما تشغّله بـ [[DEBUG=1]].`, done: R`أول تشغيل بيعمل الشجرة كلها وكوده 0، والتاني على نفس الاسم بيطبع الرسالة وكوده 1 والملفات ما اتلمستش، و [[shellcheck]] نضيف، و [[DEBUG=1]] بيعمل ملف trace والشاشة نضيفة.`, ext: R`زوّد قوالب لأنواع مشاريع (node و python و static)، و [[git init]] وأول commit، وخيار [[--dry-run]] يطبع اللي هيعمله من غير ما يعمله.` },
-        { lvl: 'فكرة', t: R`أوامرك انت`, what: R`بص في [[history]] بتاعك (درس «history») وطلّع أكتر ٥ حاجات بتكتبها بإيدك كل يوم بـ [[awk]] و [[sort]] و [[uniq -c]]، وحوّل اللي يستاهل منهم لسكربتات. انت اللي بتقرر تستاهل ولا لأ.`, done: R`فيه ٢ على الأقل اتحوّلوا لسكربتات في [[~/bin]] بتستخدمهم فعلًا الأسبوع ده، وكل واحد فيه سطر تعليق تحت الـ shebang بيقول بيعمل إيه.`, ext: R`حط [[~/bin]] في repo على GitHub مع README، وزوّد [[shellcheck]] في GitHub Actions عشان أي سكربت جديد يتفحص لوحده.` },
+        { lvl: 'صغير', t: R`سكربت صباح الخير`, what: R`[[morning.sh]] بيطبع التاريخ، والطقس أو أي سطر من [[curl -s]] لو حابب، والمساحة الفاضية على [[/]]، وآخر ٣ أوامر في الـ history مش مهم. المهم إنه بـ shebang و [[chmod +x]] وبيتشغّل باسمه من [[~/bin]]. من دروس الوحدة الأولى والتالت.`, done: R`[[morning]] بيشتغل من أي فولدر، و [[type morning]] بيطبع مساره في [[~/bin]]، و [[shellcheck]] عليه مبيطبعش حاجة.`, sol: R`~~~bash ~/bin/morning
+#!/usr/bin/env bash
+# morning: صباح الخير: التاريخ، والمساحة الفاضية على /، وآخر ٣ أوامر في الـ history
+echo "صباح الخير يا $USER، النهارده $(date '+%A %F')"
+echo "فاضي على /: $(df -h --output=avail / | tail -1 | tr -d ' ')"
+echo "آخر ٣ أوامر:"
+tail -n 3 "$__{HISTFILE:-$HOME/.bash_history}" 2>/dev/null | sed 's/^/  /'
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، ~/bin في الـ PATH من ~/.bashrc، و ~/.bash_history فيه ٣ أوامر للتجربة؛ الترمنال الجديد bash تفاعلي جوه script)
+$ shellcheck ~/bin/morning && echo clean
+clean
+$ script -qec "bash -ic 'cd /tmp; type morning; morning'" /dev/null | tr -d '\r'
+morning is /home/ali/bin/morning
+صباح الخير يا ali، النهارده Wednesday 2026-12-23
+فاضي على /: 947G
+آخر ٣ أوامر:
+  ls -la
+  git status
+  df -h
+~~~
+
+**هتشوف إيه:** shellcheck نضيف، و [[type morning]] بيقول [[/home/ali/bin/morning]] من [[/tmp]]، والسكربت طبع التاريخ باسم اليوم والمساحة الفاضية وآخر ٣ أوامر.
+
+**كل جزء بيعمل إيه:**
+- **من غير [[.sh]]:** اسمه [[morning]] بس عشان تكتبه زي أي أمر؛ الـ shebang هو اللي بيحدد إنه bash.
+- **[[df -h --output=avail /]]:** عمود المساحة الفاضية بس، و [[tail -1]] بيشيل العنوان، و [[tr -d ' ']] المسافات.
+- **[[tail -n 3 "$__{HISTFILE:-$HOME/.bash_history}"]]:** السكربت شيل غير تفاعلي ومعندوش history بتاعه، فبيقرا ملف الـ history نفسه. [[2>/dev/null]] لو الملف مش موجود.
+
+**الغلطة الشائعة:** تكتب [[history 3]] جوه السكربت: مش هيطبع حاجة، لأن الـ history شغال في الشيل التفاعلي بس. والسطور بتتكتب في الملف لما الترمنال يتقفل، فآخر أوامر الجلسة الحالية مش هتبان.` },
+        { lvl: 'صغير', t: R`[[~/bin]] بتاعك`, what: R`انقل ٣ أوامر طويلة بتكتبها كتير (زي أمر «أكتر ١٠ IPs»، أو فحص البورتات، أو باك أب فولدر بـ tar) لـ ٣ سكربتات في [[~/bin]] بأسامي قصيرة. درس «chmod +x و ./».`, done: R`التلاتة بيشتغلوا بأسمائهم بعد ما تفتح ترمنال جديد (يعني الـ PATH في [[~/.bashrc]] مش في الجلسة بس)، وكل واحد [[ls -l]] بيوريه [[-rwxr-xr-x]].`, sol: R`~~~bash ~/bin/topips
+#!/usr/bin/env bash
+# topips [LOG]: أكتر ١٠ IPs في لوج nginx (أول عمود)
+awk '{print $1}' "$__{1:-/var/log/nginx/access.log}" | sort | uniq -c | sort -rn | head -10
+~~~
+
+~~~bash ~/bin/ports
+#!/usr/bin/env bash
+# ports: البورتات اللي فيها حد سامع (TCP)، من غير عناوين
+ss -tlnH | awk '{print $4}' | sort -u
+~~~
+
+~~~bash ~/bin/bk
+#!/usr/bin/env bash
+# bk DIR: باك أب لفولدر في tar.gz باسمه والتاريخ، جنبه
+d=$__{1:?استخدام: bk DIR}
+tar -czf "$__{d%/}-$(date +%F).tar.gz" "$d" && ls -l "$__{d%/}-$(date +%F).tar.gz"
+~~~
+
+~~~text اتشغّل فعلًا: نفس التشغيلة (access.log فيه ٣ سطور تجربة، و python سامع على 8000، وفولدر site فيه ملف؛ sed بيستبدل التاريخ في ناتج ls بكلمة DATE)
+$ ls -l ~/bin | awk "NR>1 {print \$1, \$NF}"
+-rwxr-xr-x bk
+-rwxr-xr-x morning
+-rwxr-xr-x ports
+-rwxr-xr-x topips
+$ tail -1 ~/.bashrc
+export PATH="$HOME/bin:$PATH"
+$ script -qec "bash -ic 'cd ~/lab; topips access.log; ports; bk site'" /dev/null | tr -d '\r' | sed 's/ [A-Z][a-z][a-z] [0-9 ]* [0-9:]* / DATE /'
+      2 198.51.100.7
+      1 203.0.113.9
+0.0.0.0:8000
+-rw-r--r-- 1 ali ali 157 DATE site-2026-12-23.tar.gz
+~~~
+
+**هتشوف إيه:** التلاتة [[-rwxr-xr-x]]، وسطر الـ PATH آخر [[.bashrc]]، وفي ترمنال جديد التلاتة اشتغلوا بأسمائهم: أكتر IP، والبورت 8000، وملف الباك أب.
+
+**كل جزء بيعمل إيه:**
+- **[[$__{1:-/var/log/nginx/access.log}]]:** المسار الافتراضي لو مدتهوش حاجة، وتقدر تدّيله لوج تاني.
+- **[[ss -tlnH]]:** [[-H]] من غير سطر العناوين، فـ awk مش محتاج [[NR>1]].
+- **[[$__{d%/}]] في [[bk]]:** بيشيل [[/]] من الآخر لو كتبت [[bk site/]]، عشان الاسم ميبقاش [[site/-2026...]].
+- **الـ PATH في [[.bashrc]] مش [[export]] في الجلسة:** عشان يفضل في كل ترمنال جديد، وده اللي اتجرّب بـ bash تفاعلي جديد.
+
+**الغلطة الشائعة:** تسمّي سكربت باسم أمر موجود (زي [[test]] أو [[ports]] لو فيه برنامج بالاسم ده): لأن [[~/bin]] في **أول** الـ PATH، بتاعك هيكسب، وسكربتات تانية بتستخدم الأمر الأصلي هتتلخبط. [[type -a اسم]] قبل ما تختار.` },
+        { lvl: 'متوسط', t: R`sysinfo.sh كامل`, what: R`طوّر سكربت تمرين «أول سكربت» لتقرير صغير: اسم الجهاز، والـ uptime، والـ IP المحلي، والـ gateway، والديسكات اللي فوق 80% بـ [[awk]]، والبورتات المكشوفة بـ [[ss]]. وكل جزء عنوانه في سطر. من وحدات «معالجة النصوص» و «الشبكات: المفاهيم» والوحدة دي.`, done: R`[[shellcheck sysinfo.sh]] نضيف، و [[bash -x]] بيوري كل أمر اتنفّذ، ولو مفيش ديسك فوق 80% بيكتب «تمام» بدل سطر فاضي.`, sol: R`~~~bash sysinfo.sh
+#!/usr/bin/env bash
+# sysinfo.sh: تقرير صغير عن الجهاز، كل جزء بعنوان
+section() { printf '\n== %s\n' "$1"; }
+
+section "الجهاز"
+echo "الاسم: $(hostname)"
+echo "شغال من: $(uptime -p)"
+
+section "الشبكة"
+ip_local=$(ip -4 -br addr | awk '$1 != "lo" {sub(/\/.*/, "", $3); print $1 " " $3}')
+echo "$__{ip_local:-مفيش IPv4}"
+echo "الـ gateway: $(ip route | awk '/^default/ {print $3; exit}')"
+
+section "ديسكات فوق 80%"
+full=$(df -h --output=pcent,target -x tmpfs -x devtmpfs | awk 'NR > 1 && $1 + 0 > 80')
+echo "$__{full:-تمام، مفيش}"
+
+section "بورتات مكشوفة (مش على 127.0.0.1)"
+open=$(ss -tlnH | awk '$4 !~ /^(127\.|\[::1\])/ {print $4}' | sort -u)
+echo "$__{open:-مفيش}"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة في container ubuntu:24.04 (--privileged عشان نركّب ديسك تجربة: ملف 20M متهيّأ ext4 على /data واتملا لفوق 80%)
+$ shellcheck sysinfo.sh && echo clean
+clean
+$ ./sysinfo.sh
+
+== الجهاز
+الاسم: lab
+شغال من: up 1 hour, 34 minutes
+
+== الشبكة
+eth0@if62 172.17.0.4
+الـ gateway: 172.17.0.1
+
+== ديسكات فوق 80%
+تمام، مفيش
+
+== بورتات مكشوفة (مش على 127.0.0.1)
+مفيش
+$ head -c 12500k /dev/zero > /data/fill; df -h --output=pcent,fstype,target /data
+Use% Type Mounted on
+ 92% ext4 /data
+$ ./sysinfo.sh | sed -n "/ديسكات/,/^\$/p"
+== ديسكات فوق 80%
+ 92% /data
+
+$ bash -x sysinfo.sh 2>&1 >/dev/null | head -8
++ section الجهاز
++ printf '\n== %s\n' الجهاز
+++ hostname
++ echo 'الاسم: lab'
+++ uptime -p
++ echo 'شغال من: up 1 hour, 34 minutes'
++ section الشبكة
++ printf '\n== %s\n' الشبكة
+~~~
+
+**هتشوف إيه:** shellcheck نضيف، والتقرير ٤ أجزاء بعناوين، وأول مرة «تمام، مفيش» في الديسكات بدل سطر فاضي، وبعد ما ملينا ديسك التجربة ظهر [[92% /data]]. و [[bash -x]] بيوري كل أمر اتنفّذ بقيمه.
+
+**كل جزء بيعمل إيه:**
+- **[[section()]]:** فانكشن صغيرة للعنوان، فكل الأجزاء شكلها واحد.
+- **[[$__{full:-تمام، مفيش}]]:** لو المتغير فاضي اطبع البديل، وده اللي بيمنع السطر الفاضي.
+- **[[$1 + 0 > 80]] في awk:** [[92%]] نص، و [[+ 0]] بيحوّله رقم (awk بياخد الأرقام اللي في الأول ويسيب [[%]]).
+- **[[-x tmpfs -x devtmpfs]]:** بيستبعد الديسكات اللي في الذاكرة، عشان متطلعش إنذارات على حاجات زي [[/dev/shm]]. ولهذا ديسك التجربة كان لازم ext4 حقيقي: أول تجربة بـ tmpfs متعلّمتش عليه.
+- **[[$4 !~ /^(127\.|\[::1\])/]]:** البورتات اللي مش على العنوان المحلي بس.
+- **[[bash -x sysinfo.sh 2>&1 >/dev/null]]:** الترتيب مهم: [[2>&1]] الأول بيوجّه stderr للشاشة، وبعدين [[>/dev/null]] بيرمي stdout بس، فيفضل الـ trace لوحده.
+
+**الغلطة اللي حصلت:** أول تشغيلة كانت في container متركّب فيه فولدر من ويندوز، والتقرير طلّع نسبة ديسك ويندوز نفسه ([[/labs]]). اتعادت من غير الفولدر ده، وبديسك تجربة متهيّأ بإيدنا.` },
+        { lvl: 'متوسط', t: R`صلّح سكربت حد تاني`, what: R`خد سكربت قديم بتاعك أو من repo على GitHub، واعمل منه نسخة، وشغّل عليه [[shellcheck]] و [[bash -n]]، وصلّح كل حاجة، واستخدم [[set -x]] و [[PS4]] تتأكد إن السلوك ما اتغيرش. لو جاي من ويندوز صلّح الـ CRLF بـ [[tr]].`, done: R`[[shellcheck]] على النسخة الجديدة كوده 0، و [[diff]] بين ناتج القديم والجديد على نفس المدخلات مفيهوش فرق، وكاتب في تعليق فوق كل تصليح الكود بتاعه (زي [[SC2086]]).`, sol: R`~~~bash clean-logs.sh (القديم: جاي من ويندوز، CRLF)
+#!/bin/bash
+# clean-logs.sh DIR DAYS: بيعدّ ويمسح اللوجات الأقدم من DAYS يوم
+DIR=$1
+DAYS=$2
+cd $DIR
+count=$__btfind . -name "*.log" -mtime +$DAYS | wc -l$__bt
+if [ $count == 0 ]; then
+  echo "nothing to clean in $DIR"
+  exit 0
+fi
+echo "cleaning $count files"
+find . -name "*.log" -mtime +$DAYS -delete
+~~~
+
+~~~bash new.sh (بعد التصليح)
+#!/usr/bin/env bash
+# clean-logs.sh DIR DAYS: بيعدّ ويمسح اللوجات الأقدم من DAYS يوم
+DIR=$1
+DAYS=$2
+# SC2164: لو cd فشل، find كان هيمسح في الفولدر اللي انت فيه
+# SC2086: quotes عشان فولدر اسمه فيه مسافة
+cd "$DIR" || exit 1
+# SC2006: $( ) بدل backticks؛ SC2086: quotes حوالين $DAYS
+count=$(find . -name "*.log" -mtime +"$DAYS" | wc -l)
+# SC2086: "$count" (لو طلع فاضي الشرط كان هيبوظ)
+if [ "$count" == 0 ]; then
+  echo "nothing to clean in $DIR"
+  exit 0
+fi
+echo "cleaning $count files"
+# SC2086
+find . -name "*.log" -mtime +"$DAYS" -delete
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (logs فيه a.log و b.log عمرهم ٤٠ يوم و new.log جديد)
+$ file clean-logs.sh
+clean-logs.sh: Bourne-Again shell script, Unicode text, UTF-8 text executable, with CRLF line terminators
+$ ./clean-logs.sh logs 30; echo "exit=$?"
+environment: line 1: ./clean-logs.sh: cannot execute: required file not found
+exit=127
+$ bash -n clean-logs.sh; echo "exit=$?"
+clean-logs.sh: line 13: syntax error: unexpected end of file
+exit=2
+$ shellcheck -f gcc clean-logs.sh | cut -c1-150
+clean-logs.sh:1:12: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:2:65: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:3:7: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:4:8: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:5:1: warning: Use 'cd ... || exit' or 'cd ... || return' in case cd fails. [SC2164]
+clean-logs.sh:5:4: note: Double quote to prevent globbing and word splitting. [SC2086]
+clean-logs.sh:5:8: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:6:7: note: Use $(...) notation instead of legacy backticks $__bt...$__bt. [SC2006]
+clean-logs.sh:6:37: note: Double quote to prevent globbing and word splitting. [SC2086]
+clean-logs.sh:6:51: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:7:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+clean-logs.sh:7:25: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:8:34: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:9:9: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:10:3: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:11:29: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+clean-logs.sh:12:30: note: Double quote to prevent globbing and word splitting. [SC2086]
+clean-logs.sh:12:43: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+$ tr -d '\r' < clean-logs.sh > old.sh; chmod +x old.sh; shellcheck -f gcc old.sh
+old.sh:5:1: warning: Use 'cd ... || exit' or 'cd ... || return' in case cd fails. [SC2164]
+old.sh:5:4: note: Double quote to prevent globbing and word splitting. [SC2086]
+old.sh:6:7: note: Use $(...) notation instead of legacy backticks $__bt...$__bt. [SC2006]
+old.sh:6:37: note: Double quote to prevent globbing and word splitting. [SC2086]
+old.sh:7:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+old.sh:12:30: note: Double quote to prevent globbing and word splitting. [SC2086]
+$ shellcheck new.sh; echo "exit=$?"
+exit=0
+$ diff old.sh new.sh | grep "^[<>] [^#]"
+< cd $DIR
+< count=$__btfind . -name "*.log" -mtime +$DAYS | wc -l$__bt
+< if [ $count == 0 ]; then
+> cd "$DIR" || exit 1
+> count=$(find . -name "*.log" -mtime +"$DAYS" | wc -l)
+> if [ "$count" == 0 ]; then
+< find . -name "*.log" -mtime +$DAYS -delete
+> find . -name "*.log" -mtime +"$DAYS" -delete
+--- نفس المدخلات للاتنين: نسختين من نفس الفولدر
+$ ./old.sh logs1 30 > out-old.txt; ./new.sh logs2 30 > out-new.txt; diff <(sed s/logs1/X/ out-old.txt) <(sed s/logs2/X/ out-new.txt) && echo "نفس الناتج"; cat out-new.txt
+نفس الناتج
+cleaning 2 files
+$ diff <(ls logs1) <(ls logs2) && echo "نفس الملفات فضلت"; ls logs2
+نفس الملفات فضلت
+new.log
+$ ./old.sh logs1 30; ./new.sh logs2 30
+nothing to clean in logs1
+nothing to clean in logs2
+--- الفرق اللي shellcheck كان بيحذّر منه: فولدر مش موجود
+$ cd ~/lab/logs; touch -d "40 days ago" keep-me.log; ../new.sh /nope 30; echo "exit=$?"; ls
+../new.sh: line 7: cd: /nope: No such file or directory
+exit=1
+a.log
+b.log
+keep-me.log
+new.log
+$ ../old.sh /nope 30; echo "exit=$?"; ls
+../old.sh: line 5: cd: /nope: No such file or directory
+cleaning 3 files
+exit=0
+new.log
+~~~
+
+**هتشوف إيه:** القديم مش راضي يشتغل أصلًا ([[required file not found]] لأن الـ shebang آخره [[\r]])، و [[bash -n]] كمان بيشتكي من نفس الـ CR. بعد [[tr -d '\r']] shellcheck لقى ٦ ملاحظات، والجديد كوده 0. وعلى نفس المدخلات (نسختين من نفس الفولدر) الناتج والملفات اللي فضلت نفس الحاجة. والفرق الحقيقي ظهر في فولدر مش موجود: الجديد وقف بكود 1 ومامسحش حاجة، والقديم كمّل في الفولدر اللي كنا فيه ومسح ٣ لوجات منه وقال كود 0.
+
+**كل جزء بيعمل إيه:**
+- **[[file]] الأول:** قبل أي حاجة اعرف هو CRLF ولا لأ، لأن الـ CR بيطلّع أخطاء غريبة في كل سطر.
+- **تعليق فوق كل تصليح بكوده:** اللي بعدك يعرف ليه السطر اتغيّر، ويقدر يدوّر على الكود في wiki بتاع shellcheck.
+- **نسختين من نفس الفولدر:** عشان السكربت بيمسح، فمينفعش تشغّل الاتنين على نفس الفولدر وتقارن.
+- **[[diff <(sed s/logs1/X/ out-old.txt) <(...)]]:** process substitution: كل [[<(...)]] بيتحوّل لملف مؤقت فيه ناتج الأمر، و sed بيوحّد اسم الفولدر عشان ميطلعش فرق وهمي.
+
+**الغلطة اللي حصلت:** مفيش في التشغيل، بس شوف آخر سطرين: نفس السكربت القديم اللي «شغال من سنين» كان هيمسح لوجات فولدر تاني لو حد كتب اسم الفولدر غلط مرة. ده بالظبط [[SC2164]].` },
+        { lvl: 'كبير', t: R`new-project.sh`, what: R`سكربت بيعمل مشروع جديد من الصفر: أوله shebang و [[set -euo pipefail]] (هتشرحه وحدة «سكربت محترم»)، وبيعمل فولدرات [[src]] و [[tests]] و [[docs]] و README فيه اسم المشروع والتاريخ و [[.gitignore]]، ويكتب كل خطوة في [[~/new-project.log]] بالوقت. ولو الفولدر موجود ومليان يرفض بكود 1 ورسالة على stderr بدل ما يكتب فوقه. والـ trace بتاع [[set -x]] بيروح لملف بـ [[BASH_XTRACEFD]] لما تشغّله بـ [[DEBUG=1]].`, done: R`أول تشغيل بيعمل الشجرة كلها وكوده 0، والتاني على نفس الاسم بيطبع الرسالة وكوده 1 والملفات ما اتلمستش، و [[shellcheck]] نضيف، و [[DEBUG=1]] بيعمل ملف trace والشاشة نضيفة.`, ext: R`زوّد قوالب لأنواع مشاريع (node و python و static)، و [[git init]] وأول commit، وخيار [[--dry-run]] يطبع اللي هيعمله من غير ما يعمله.`, sol: R`~~~bash new-project.sh
+#!/usr/bin/env bash
+# new-project.sh NAME: مشروع جديد بفولدرات و README و .gitignore، وكل خطوة في ~/new-project.log
+set -euo pipefail
+LOG=$__{NEW_PROJECT_LOG:-$HOME/new-project.log}
+if [[ $__{DEBUG:-0} == 1 ]]; then
+  exec 5>> "new-project.trace"     # الـ trace في ملف والشاشة تفضل نضيفة
+  BASH_XTRACEFD=5
+  set -x
+fi
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
+
+name=$__{1:?استخدام: new-project.sh NAME}
+if [[ -d $name && -n $(ls -A -- "$name") ]]; then
+  echo "new-project: الفولدر $name موجود وفيه حاجات، مش هكتب فوقه" >&2
+  log "رفض: $name مش فاضي"
+  exit 1
+fi
+
+mkdir -p -- "$name"/{src,tests,docs}
+log "فولدرات: $name/{src,tests,docs}"
+printf '# %s\n\nاتعمل %s.\n' "$name" "$(date +%F)" > "$name/README.md"
+log "README.md"
+printf '%s\n' 'node_modules/' '.env' '*.log' 'dist/' > "$name/.gitignore"
+log ".gitignore"
+echo "اتعمل $name"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (~/new-project.log فاضي في الأول)
+$ shellcheck new-project.sh && echo clean
+clean
+$ ./new-project.sh shop; echo "exit=$?"
+اتعمل shop
+exit=0
+$ find shop | sort; cat shop/README.md
+shop
+shop/.gitignore
+shop/README.md
+shop/docs
+shop/src
+shop/tests
+# shop
+
+اتعمل 2026-12-23.
+$ echo "custom" > shop/README.md; ./new-project.sh shop; echo "exit=$?"; cat shop/README.md
+new-project: الفولدر shop موجود وفيه حاجات، مش هكتب فوقه
+exit=1
+custom
+$ cut -c21- ~/new-project.log
+فولدرات: shop/{src,tests,docs}
+README.md
+.gitignore
+رفض: shop مش فاضي
+$ DEBUG=1 ./new-project.sh blog; echo "exit=$?"
+اتعمل blog
+exit=0
+$ head -4 new-project.trace; wc -l < new-project.trace
++ name=blog
++ [[ -d blog ]]
++ mkdir -p -- blog/src blog/tests blog/docs
++ log 'فولدرات: blog/{src,tests,docs}'
+16
+~~~
+
+**هتشوف إيه:** أول مرة الشجرة كلها والكود 0. التانية على نفس الاسم الرسالة على stderr والكود 1 والـ README زي ما هو ([[custom]]). اللوج فيه كل خطوة ومعاها الرفض. و [[DEBUG=1]] الشاشة عليها سطر واحد والـ trace في [[new-project.trace]] (١٦ سطر).
+
+**كل جزء بيعمل إيه:**
+- **[[set -euo pipefail]]:** أي أمر يفشل يوقف السكربت، والمتغير اللي مش متعرّف غلط، والـ pipe بيفشل لو أي جزء فيه فشل (وحدة «سكربت محترم»).
+- **[[-d $name && -n $(ls -A -- "$name")]]:** موجود **و** فيه حاجة (حتى ملفات مخفية بـ [[-A]]). فولدر فاضي موجود مقبول.
+- **[[mkdir -p -- "$name"/{src,tests,docs}]]:** الـ braces بتتوسّع لـ ٣ مسارات، و [[--]] عشان اسم يبدأ بـ [[-]] ميتفهمش خيار.
+- **[[exec 5>> new-project.trace]] و [[BASH_XTRACEFD=5]]:** نفس تمرين «set -x و PS4»: الـ trace لملف والشاشة نضيفة. و [[>>]] عشان التشغيلات تتجمع.
+- **[[log()]]:** التاريخ والوقت قدام كل سطر، والـ [[cut -c21-]] في التجربة شاله عشان القراية.
+
+**الغلطة الشائعة:** تتشيك على [[-d]] بس وترفض: كده فولدر فاضي عملته بإيدك هيترفض من غير سبب. والعكس، من غير الفحص خالص [[printf ... > README.md]] كان هيكتب فوق شغلك.` },
+        { lvl: 'فكرة', t: R`أوامرك انت`, what: R`بص في [[history]] بتاعك (درس «history») وطلّع أكتر ٥ حاجات بتكتبها بإيدك كل يوم بـ [[awk]] و [[sort]] و [[uniq -c]]، وحوّل اللي يستاهل منهم لسكربتات. انت اللي بتقرر تستاهل ولا لأ.`, done: R`فيه ٢ على الأقل اتحوّلوا لسكربتات في [[~/bin]] بتستخدمهم فعلًا الأسبوع ده، وكل واحد فيه سطر تعليق تحت الـ shebang بيقول بيعمل إيه.`, ext: R`حط [[~/bin]] في repo على GitHub مع README، وزوّد [[shellcheck]] في GitHub Actions عشان أي سكربت جديد يتفحص لوحده.`, sol: R`~~~bash ~/bin/dlogs
+#!/usr/bin/env bash
+# dlogs [SERVICE]: آخر ٥٠ سطر من لوج خدمة في docker compose وبيكمّل (الافتراضي api)
+exec docker compose logs -f --tail 50 "$__{1:-api}"
+~~~
+
+~~~bash ~/bin/sa
+#!/usr/bin/env bash
+# sa: ادخل فولدر shop-api واطبع git status (اعمله source عشان الـ cd يفضل: . sa)
+cd ~/projects/shop-api && git status -sb
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (~/.bash_history فيه ٢٠ أمر مخترعين بنفس شكل يوم شغل)
+$ sort ~/.bash_history | uniq -c | sort -rn | head -5
+      5 git status
+      4 docker compose logs -f --tail 50 api
+      3 cd ~/projects/shop-api
+      2 ls -la
+      2 docker compose ps
+$ awk '{print $1, $2}' ~/.bash_history | sort | uniq -c | sort -rn | head -5
+      7 docker compose
+      5 git status
+      3 cd ~/projects/shop-api
+      2 ls -la
+      1 ssh deploy@203.0.113.10
+$ head -2 ~/bin/dlogs ~/bin/sa; shellcheck ~/bin/dlogs ~/bin/sa && echo clean
+==> /home/ali/bin/dlogs <==
+#!/usr/bin/env bash
+# dlogs [SERVICE]: آخر ٥٠ سطر من لوج خدمة في docker compose وبيكمّل (الافتراضي api)
+
+==> /home/ali/bin/sa <==
+#!/usr/bin/env bash
+# sa: ادخل فولدر shop-api واطبع git status (اعمله source عشان الـ cd يفضل: . sa)
+clean
+~~~
+
+**التصميم وليه:** أول عدّ على السطر كله: [[git status]] ٥ مرات بس ده أمر قصير أصلًا، ومفيش داعي سكربت. اللي يستاهل الطويل اللي بيتكرر: [[docker compose logs -f --tail 50 api]] ٤ مرات (٣٨ حرف كل مرة)، فبقى [[dlogs]]. والعدّ التاني على أول كلمتين بيوري الصورة الأكبر: [[docker compose]] ٧ مرات بأشكال مختلفة. و [[cd ~/projects/shop-api]] وبعده [[git status]] كتير، فبقوا [[sa]].
+
+**كل جزء بيعمل إيه:**
+- **[[exec]] في [[dlogs]]:** السكربت بيتبدّل بـ docker نفسه بدل ما يفضل process زيادة مستنيه، و Ctrl+C بيوصل لـ docker على طول.
+- **[[sa]] لازم [[. sa]]:** الـ [[cd]] في سكربت بيحصل في شيل ابن (تمرين «chmod +x و ./» التاني)، فعشان يفضل لازم source. لو هتستخدمه كتير اعمله function في [[.bashrc]] أحسن.
+- **سطر التعليق تحت الـ shebang:** بعد شهر مش هتفتكر [[sa]] بتعمل إيه؛ [[head -2 ~/bin/*]] بيطبع الوصف لكل سكربتاتك.
+
+**ملحوظة:** السكربتات اتفحصت بـ shellcheck بس؛ مفيش docker ولا repo في الـ container ده فمتشغّلوش هنا.` },
       ],
       n: "السكربت ملف فيه أوامر bash عادية ورا بعض، ومعاها لغة كاملة: متغيرات وشروط ولوب وفانكشنز",
       items: [
@@ -31,9 +401,87 @@ echo "You are in: $PWD"
 echo "Files here: $(ls | wc -l)"`,
           try: R`نفّذ الخطوات الست، وجرّب [[./hello.sh]] قبل [[chmod +x]] وبعده. وبعدين ضيف سطر [[echo "Bye!"]] في الآخر وشغّله تاني.`,
           practice: [
-            { lvl: 'سريع', t: R`شغّل [[hello.sh]] بتاع الدرس، وبعده على طول [[echo $?]].`, done: R`بيطبع الأربع سطور (اسمك والتاريخ والفولدر وعدد الملفات)، و [[$?]] بـ [[0]]: السكربت بيرجّع كود آخر أمر اتنفّذ فيه.` },
-            { lvl: 'تطبيق', t: R`اعمل [[sysinfo.sh]] بيطبع ٤ سطور عن جهازك: [[hostname]]، و [[uptime -p]]، وسطر [[/]] من [[df -h /]]، وسطر [[Mem:]] من [[free -h]] (درسين «df / du» و «free -h»).`, done: R`[[bash sysinfo.sh]] بيطبع الأربع حاجات، وكل رقم فيهم هو هو اللي بتطلعه الأوامر لو كتبتها بإيدك واحدة واحدة.` },
-            { lvl: 'تحدي', t: R`اعمل [[skeleton.sh]] بيجهز فولدر مشروع: [[mkdir -p demo/src demo/tests]] و [[touch demo/README.md]]، وشغّله مرتين ورا بعض.`, done: R`المرتين [[echo $?]] بـ [[0]] ومفيش ولا error، و [[tree demo]] (أو [[ls -R demo]]) بيوري الفولدرين والملف. [[-p]] و [[touch]] الاتنين مبيشتكوش لو الحاجة موجودة، وده اللي بيخلي السكربت ينفع يتشغّل تاني.` },
+            { lvl: 'سريع', t: R`شغّل [[hello.sh]] بتاع الدرس، وبعده على طول [[echo $?]].`, done: R`بيطبع الأربع سطور (اسمك والتاريخ والفولدر وعدد الملفات)، و [[$?]] بـ [[0]]: السكربت بيرجّع كود آخر أمر اتنفّذ فيه.`, sol: R`~~~bash hello.sh
+#!/usr/bin/env bash
+# hello.sh: أول سكربت. بيسلّم عليك ويقولك التاريخ وانت فين
+echo "Hello, $USER!"
+echo "Today is $(date +%F)"
+echo "You are in: $PWD"
+echo "Files here: $(ls | wc -l)"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، والفولدر فيه hello.sh بس)
+$ cat hello.sh
+#!/usr/bin/env bash
+# hello.sh: أول سكربت. بيسلّم عليك ويقولك التاريخ وانت فين
+echo "Hello, $USER!"
+echo "Today is $(date +%F)"
+echo "You are in: $PWD"
+echo "Files here: $(ls | wc -l)"
+$ ./hello.sh; echo $?
+Hello, ali!
+Today is 2026-12-23
+You are in: /home/ali/lab
+Files here: 1
+0
+~~~
+
+**ليه كده:** كل سطر [[echo]] بيطبع سطر. [[$USER]] و [[$PWD]] متغيرات البيئة بتاعة الشيل (اسمك والفولدر اللي انت فيه)، و [[$(...)]] بيشغّل الأمر اللي جواه ويحط ناتجه مكانه: [[date +%F]] التاريخ و [[ls | wc -l]] عدد الملفات (ملف واحد: السكربت نفسه). و [[$?]] بعد السكربت 0، لأن كود السكربت هو كود آخر أمر اتنفّذ فيه، وآخر [[echo]] نجح.
+
+**الغلطة الشائعة:** تكتب [[echo 'Today is $(date +%F)']] بـ single quotes: هيطبع الكلام زي ما هو بالـ [[$(...)]]، لأن الـ single quotes بتمنع أي توسيع. الـ double quotes هي اللي بتسيب [[$]] تشتغل.
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ echo 'Today is $(date +%F)'
+Today is $(date +%F)
+~~~` },
+            { lvl: 'تطبيق', t: R`اعمل [[sysinfo.sh]] بيطبع ٤ سطور عن جهازك: [[hostname]]، و [[uptime -p]]، وسطر [[/]] من [[df -h /]]، وسطر [[Mem:]] من [[free -h]] (درسين «df / du» و «free -h»).`, done: R`[[bash sysinfo.sh]] بيطبع الأربع حاجات، وكل رقم فيهم هو هو اللي بتطلعه الأوامر لو كتبتها بإيدك واحدة واحدة.`, sol: R`~~~bash sysinfo.sh
+#!/usr/bin/env bash
+# sysinfo.sh: ٤ سطور عن الجهاز
+echo "Host:   $(hostname)"
+echo "Up:     $(uptime -p)"
+echo "Disk /: $(df -h / | awk 'NR==2 {print $3 " used of " $2 " (" $5 ")"}')"
+echo "Memory: $(free -h | awk '/^Mem:/ {print $3 " used of " $2}')"
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container: السكربت، وبعده نفس الأوامر بإيدك للمقارنة)
+$ bash sysinfo.sh
+Host:   lab
+Up:     up 1 hour, 32 minutes
+Disk /: 9.5G used of 1007G (1%)
+Memory: 1.1Gi used of 15Gi
+$ hostname; uptime -p; df -h / | tail -1; free -h | grep Mem:
+lab
+up 1 hour, 32 minutes
+overlay        1007G  9.5G  947G   1% /
+Mem:            15Gi       1.1Gi        13Gi       3.9Mi       538Mi        14Gi
+~~~
+
+**ليه كده:** كل سطر بيشغّل أمر جوه [[$(...)]] ويحط ناتجه في جملة. [[df -h /]] فيه سطرين (العناوين والديسك)، فـ [[awk 'NR==2']] بياخد التاني ويرتّب الأعمدة: [[$3]] المستخدم و [[$2]] الحجم و [[$5]] النسبة. و [[free -h]] بنمسك سطر [[Mem:]] بـ [[/^Mem:/]]. الأرقام هي هي اللي طلعت لما كتبنا الأوامر بإيدنا تحت (الديسك هنا ديسك الـ container، فكبير ونسبته قليلة).
+
+**الغلطة الشائعة:** [[df -h | grep /]] بدل [[df -h /]]: هيمسك كل سطر فيه [[/]] (يعني كلهم تقريبًا)، فتطلع سطور كتير بدل ديسك الـ root.` },
+            { lvl: 'تحدي', t: R`اعمل [[skeleton.sh]] بيجهز فولدر مشروع: [[mkdir -p demo/src demo/tests]] و [[touch demo/README.md]]، وشغّله مرتين ورا بعض.`, done: R`المرتين [[echo $?]] بـ [[0]] ومفيش ولا error، و [[tree demo]] (أو [[ls -R demo]]) بيوري الفولدرين والملف. [[-p]] و [[touch]] الاتنين مبيشتكوش لو الحاجة موجودة، وده اللي بيخلي السكربت ينفع يتشغّل تاني.`, sol: R`~~~bash skeleton.sh
+#!/usr/bin/env bash
+mkdir -p demo/src demo/tests
+touch demo/README.md
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ bash skeleton.sh; echo $?
+0
+$ bash skeleton.sh; echo $?
+0
+$ tree demo
+demo
+├── README.md
+├── src
+└── tests
+
+3 directories, 1 file
+~~~
+
+**ليه كده:** [[mkdir -p]] بيعمل الفولدر واللي قبله لو ناقص، ولو موجود بيعدّي ساكت. و [[touch]] على ملف موجود بيحدّث وقته بس. فالسكربت «idempotent»: تشغيله مرة ولا عشرة نفس النتيجة ومن غير errors، وده اللي يخليك تعيد تشغيله من غير خوف.
+
+**الغلطة الشائعة:** [[mkdir demo/src]] من غير [[-p]]: أول مرة بيقع لأن [[demo]] مش موجود، والمرة التانية بيقع بـ [[File exists]].` },
           ],
           flag: "script",
           mac: ["both", R`نفس الخطوات. بس الماك مش بيضيف [[~/bin]] للـ PATH لوحده: ضيفه في [[~/.zshrc]] زي درس «chmod +x و ./».`],
@@ -180,7 +628,15 @@ bash: hello.sh: command not found
           ],
           sol: R`قبل chmod: [[./hello.sh]] بيرد [[bash: ./hello.sh: Permission denied]]. بعد [[chmod +x hello.sh]] بيطبع: [[Hello, ali!]] و [[Today is 2026-10-01]] و [[You are in: /home/ali/scripts]] و [[Files here: 1]]. وبعد ما تضيف [[echo "Bye!"]] وتحفظ، [[./hello.sh]] بيطبع نفس الأربع سطور وتحتهم [[Bye!]]، من غير chmod تاني.
 
-لو [[hello.sh]] من غير [[./]] قالك [[command not found]] ده متوقع، لأن الفولدر مش في الـ PATH. ولو [[./hello.sh]] طلّعلك [[/usr/bin/env: ‘bash\r’: No such file or directory]]، أو [[bash hello.sh]] طلّعلك [[$'\r': command not found]] عند أي سطر فاضي، الملف اتكتب بنهايات سطور ويندوز؛ صلّحه بـ [[sed -i 's/\r$//' hello.sh]]. ولو السطر طلع [[Hello, !]] من غير اسمك، غالبًا كتبت المتغير بحروف سمول ([[$user]])، والأسامي حساسة للحروف.`
+لو [[hello.sh]] من غير [[./]] قالك [[command not found]] ده متوقع، لأن الفولدر مش في الـ PATH. ولو [[./hello.sh]] طلّعلك [[/usr/bin/env: ‘bash\r’: No such file or directory]]، أو [[bash hello.sh]] طلّعلك [[$'\r': command not found]] عند أي سطر فاضي، الملف اتكتب بنهايات سطور ويندوز؛ صلّحه بـ [[sed -i 's/\r$//' hello.sh]]. ولو السطر طلع [[Hello, !]] من غير اسمك، غالبًا كتبت المتغير بحروف سمول ([[$user]])، والأسامي حساسة للحروف.`,
+          ref: [
+            { t: R`bash(1): Command Substitution و Special Parameters ($?)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: Shell Command Language (Command Substitution)`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/echo",
+            "bash/nano",
+          ],
         },
         {
           cmd: "#!/usr/bin/env bash",
@@ -192,9 +648,70 @@ echo "Hello from $0"
 echo "Running as $USER in $PWD"`,
           try: "اعمل ملف hello.sh فيه الأربع سطور دول، وكمّل في الأمر اللي بعده عشان تشغّله.",
           practice: [
-            { lvl: 'سريع', t: R`اعمل ملف اسمه [[p]] أوله [[#!/usr/bin/env python3]] وتحته [[print("from python")]]، و [[chmod +x p]]، وشغّله بـ [[./p]].`, done: R`بيطبع [[from python]]: الـ shebang هو اللي بيختار المفسّر، مش امتداد الملف (مفيش [[.py]] أصلًا).` },
-            { lvl: 'تطبيق', t: R`غلّط في الـ shebang عن قصد: [[#!/bin/bsh]]، وشغّل [[./bad.sh]] وبعدين [[bash bad.sh]].`, done: R`[[./bad.sh]] بيقول [[cannot execute: required file not found]] والكود 127، و [[bash bad.sh]] بيشتغل عادي، لأن لما بتكتب [[bash]] بنفسك الـ shebang بيتقري كتعليق وخلاص.` },
-            { lvl: 'تحدي', t: R`سكربت محفوظ بنهايات سطور ويندوز: [[printf '#!/usr/bin/env bash\r\necho hi\r\n' > crlf.sh; chmod +x crlf.sh; ./crlf.sh]]. صلّحه بـ [[tr]] (درس «tr») وشغّله تاني.`, done: R`قبل التصليح بيطلع [[/usr/bin/env: 'bash\r': No such file or directory]] (الـ [[\r]] بقت جزء من اسم البرنامج). بعد [[tr -d '\r' < crlf.sh > fixed.sh]] و [[chmod +x]] بيطبع [[hi]].` },
+            { lvl: 'سريع', t: R`اعمل ملف اسمه [[p]] أوله [[#!/usr/bin/env python3]] وتحته [[print("from python")]]، و [[chmod +x p]]، وشغّله بـ [[./p]].`, done: R`بيطبع [[from python]]: الـ shebang هو اللي بيختار المفسّر، مش امتداد الملف (مفيش [[.py]] أصلًا).`, sol: R`~~~bash
+printf '%s\n' '#!/usr/bin/env python3' 'print("from python")' > p
+chmod +x p
+./p
+head -c 2 p | od -c | head -1
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 فيه python3)
+$ chmod +x p; ./p
+from python
+$ head -c 2 p | od -c | head -1
+0000000   #   !
+~~~
+
+**ليه كده:** لما تشغّل ملف بـ [[./p]]، الـ kernel بيبص على أول حرفين: لو [[#!]] (اللي [[od -c]] وراهم) بياخد باقي السطر كبرنامج ويدّيله الملف. [[/usr/bin/env python3]] بيدوّر على [[python3]] في الـ PATH ويشغّله، فـ Python قرا الملف وطبع. مفيش امتداد خالص، فالامتداد ملوش دعوة.
+
+**الغلطة الشائعة:** تسمّي الملف [[.sh]] وتفتكر إن ده اللي بيخليه bash. لو الـ shebang [[#!/bin/sh]] هيشتغل بـ dash على أوبونتو، وأي حاجة خاصة بـ bash (زي الأقواس المزدوجة في الشروط) هتقع.
+
+~~~text اتشغّل فعلًا (s.sh أوله #!/bin/sh وفيه if بأقواس مزدوجة)
+$ ./s.sh; echo "exit=$?"
+./s.sh: 2: [[: not found
+exit=0
+~~~
+
+ولاحظ الكود 0: الشرط نفسه فشل فالـ [[if]] اتعدّى من غير ما حد يقولك، والسكربت كمّل كأن مفيش حاجة.` },
+            { lvl: 'تطبيق', t: R`غلّط في الـ shebang عن قصد: [[#!/bin/bsh]]، وشغّل [[./bad.sh]] وبعدين [[bash bad.sh]].`, done: R`[[./bad.sh]] بيقول [[cannot execute: required file not found]] والكود 127، و [[bash bad.sh]] بيشتغل عادي، لأن لما بتكتب [[bash]] بنفسك الـ shebang بيتقري كتعليق وخلاص.`, sol: R`~~~bash
+printf '%s\n' '#!/bin/bsh' 'echo "it ran"' > bad.sh; chmod +x bad.sh
+./bad.sh; echo "exit=$?"
+bash bad.sh; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ ./bad.sh; echo "exit=$?"
+environment: line 1: ./bad.sh: cannot execute: required file not found
+exit=127
+$ bash bad.sh; echo "exit=$?"
+it ran
+exit=0
+~~~
+
+**ليه كده:** [[./bad.sh]] الـ kernel دوّر على [[/bin/bsh]] وملقاهوش، فطلع [[cannot execute: required file not found]] بكود 127 (الكود اللي معناه «البرنامج مش موجود»). الرسالة بتقول «required file» من غير ما تسمّي الملف، والمقصود المفسّر اللي في الـ shebang مش السكربت. و [[bash bad.sh]] انت اللي اخترت المفسّر، فالسطر الأول بقى تعليق عادي واتنفّذ. ([[environment: line 1:]] في أول الرسالة جاية من إن الأمر اتشغّل جوه [[eval]] في المعمل؛ في الترمنال هتلاقي [[bash:]].)
+
+**الغلطة الشائعة:** تشوف «file not found» وتدوّر على السكربت نفسه وهو قدامك. لما الملف موجود والرسالة دي طالعة، بص على أول سطر.` },
+            { lvl: 'تحدي', t: R`سكربت محفوظ بنهايات سطور ويندوز: [[printf '#!/usr/bin/env bash\r\necho hi\r\n' > crlf.sh; chmod +x crlf.sh; ./crlf.sh]]. صلّحه بـ [[tr]] (درس «tr») وشغّله تاني.`, done: R`قبل التصليح بيطلع [[/usr/bin/env: 'bash\r': No such file or directory]] (الـ [[\r]] بقت جزء من اسم البرنامج). بعد [[tr -d '\r' < crlf.sh > fixed.sh]] و [[chmod +x]] بيطبع [[hi]].`, sol: R`~~~bash
+printf '#!/usr/bin/env bash\r\necho hi\r\n' > crlf.sh; chmod +x crlf.sh; ./crlf.sh
+file crlf.sh
+tr -d '\r' < crlf.sh > fixed.sh; chmod +x fixed.sh; ./fixed.sh
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ printf '#!/usr/bin/env bash\r\necho hi\r\n' > crlf.sh; chmod +x crlf.sh; ./crlf.sh; echo "exit=$?"
+/usr/bin/env: ‘bash\r’: No such file or directory
+/usr/bin/env: use -[v]S to pass options in shebang lines
+exit=127
+$ file crlf.sh
+crlf.sh: Bourne-Again shell script, ASCII text executable, with CRLF line terminators
+$ tr -d '\r' < crlf.sh > fixed.sh; chmod +x fixed.sh; ./fixed.sh; file fixed.sh
+hi
+fixed.sh: Bourne-Again shell script, ASCII text executable
+~~~
+
+**ليه كده:** ويندوز بيخلّص كل سطر بـ [[\r\n]] ولينكس بـ [[\n]] بس. فأول سطر بقى [[#!/usr/bin/env bash\r]]، و [[env]] دوّر على برنامج اسمه [[bash\r]] (بالـ \r) وملقاهوش. السطر التاني من الرسالة اقتراح من env لحاجة تانية خالص (خيار [[-S]])، متتلخبطش بيه. [[file]] بيقولك على طول [[with CRLF line terminators]]. و [[tr -d '\r']] بيشيل كل [[\r]]، فـ [[file]] مبقاش يقول CRLF والسكربت طبع [[hi]].
+
+**الغلطة الشائعة:** تصلّح بـ [[tr -d '\r' < crlf.sh > crlf.sh]]: الشيل بيفضّي الملف قبل ما tr يقرا، فبتخسره (نفس فخ درس «tr»). ملف تاني وبعدين [[mv]]. وعشان متتكررش: في VS Code غيّر [[CRLF]] لـ [[LF]] من الشريط اللي تحت، أو [[git config core.autocrlf input]].` },
           ],
           flag: "script",
           mac: [
@@ -317,7 +834,15 @@ $0                 اسم السكربت زي ما اتشغّل
 echo "Hello from $0"
 echo "Running as $USER in $PWD"
 EOF
-bash hello.sh`
+bash hello.sh`,
+          ref: [
+            { t: R`execve(2): Interpreter scripts (سطر #!)`, url: "https://man7.org/linux/man-pages/man2/execve.2.html" },
+            { t: R`env(1)`, url: "https://man7.org/linux/man-pages/man1/env.1.html" },
+          ],
+          pre: [
+            "bash/أول سكربت",
+            "bash/tr",
+          ],
         },
         {
           cmd: "chmod +x و ./",
@@ -332,9 +857,61 @@ echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 hello`,
           try: "شغّله بالتلات طرق، وبعدين من فولدر تاني باسمه بس.",
           practice: [
-            { lvl: 'سريع', t: R`اعمل [[hello.sh]] جديد واقرا صلاحياته بـ [[ls -l hello.sh]]، وبعدين [[chmod +x hello.sh]] واقراها تاني.`, done: R`قبل: [[-rw-r--r--]]، وبعد: [[-rwxr-xr-x]] (مع umask [[0022]] الافتراضي). الـ [[x]] اتزوّدت للتلاتة: انت والجروب والباقي.` },
-            { lvl: 'تطبيق', t: R`اعمل [[set.sh]] فيه سطر واحد [[X=5]]. شغّل [[bash set.sh; echo "[$X]"]]، وبعدين [[source set.sh; echo "[$X]"]].`, done: R`الأولى بتطبع قوسين فاضيين، والتانية بتطبع 5 بين القوسين: [[bash]] شغّله في شيل تاني اتقفل ومعاه المتغير، و [[source]] شغّله في الشيل بتاعك.` },
-            { lvl: 'تحدي', t: R`من فولدر السكربت اكتب [[hello.sh]] من غير [[./]]، وبعدين حطه في [[~/bin]] باسم [[hello]] وزوّد [[~/bin]] للـ PATH، واكتب [[type hello]] من أي فولدر.`, done: R`من غير [[./]] بيطلع [[hello.sh: command not found]] حتى وانت جنبه (bash مبيدوّرش في الفولدر الحالي). وبعد الـ PATH [[type hello]] بيطبع [[hello is /home/اسمك/bin/hello]] و [[hello]] بيشتغل من أي مكان.` },
+            { lvl: 'سريع', t: R`اعمل [[hello.sh]] جديد واقرا صلاحياته بـ [[ls -l hello.sh]]، وبعدين [[chmod +x hello.sh]] واقراها تاني.`, done: R`قبل: [[-rw-r--r--]]، وبعد: [[-rwxr-xr-x]] (مع umask [[0022]] الافتراضي). الـ [[x]] اتزوّدت للتلاتة: انت والجروب والباقي.`, sol: R`~~~bash
+printf '#!/usr/bin/env bash\necho hello\n' > hello2.sh
+umask; ls -l hello2.sh | cut -d" " -f1
+chmod +x hello2.sh; ls -l hello2.sh | cut -d" " -f1
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ umask; ls -l hello2.sh | cut -d" " -f1
+0022
+-rw-r--r--
+$ chmod +x hello2.sh; ls -l hello2.sh | cut -d" " -f1
+-rwxr-xr-x
+~~~
+
+**ليه كده:** الملف الجديد بيتعمل بـ [[666]] (قراية وكتابة للكل) ناقص الـ umask [[022]] = [[644]] يعني [[rw-r--r--]]: مفيش [[x]] لحد، عشان لينكس مبيخليش أي ملف جديد قابل للتشغيل لوحده. [[chmod +x]] من غير ما تحدد مين ([[u]] أو [[g]] أو [[o]]) بيزوّد [[x]] للتلاتة على قد ما الـ umask يسمح، فبقى [[rwxr-xr-x]].
+
+**الغلطة الشائعة:** [[chmod 777 script.sh]] عشان «يشتغل»: كده أي يوزر على الجهاز يقدر يعدّله، وسكربت بيتشغّل بـ sudo أو cron يبقى باب مفتوح. [[+x]] أو [[755]] كفاية.` },
+            { lvl: 'تطبيق', t: R`اعمل [[set.sh]] فيه سطر واحد [[X=5]]. شغّل [[bash set.sh; echo "[$X]"]]، وبعدين [[source set.sh; echo "[$X]"]].`, done: R`الأولى بتطبع قوسين فاضيين، والتانية بتطبع 5 بين القوسين: [[bash]] شغّله في شيل تاني اتقفل ومعاه المتغير، و [[source]] شغّله في الشيل بتاعك.`, sol: R`~~~bash
+echo 'X=5' > set.sh
+bash set.sh; echo "[$X]"
+source set.sh; echo "[$X]"
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ bash set.sh; echo "[$X]"
+[]
+$ source set.sh; echo "[$X]"
+[5]
+~~~
+
+**ليه كده:** [[bash set.sh]] بيفتح شيل جديد (process ابن)، يعرّف [[X]] جواه، ويقفل، والمتغير بيموت معاه، فالشيل بتاعك لسه مفيهوش [[X]]. [[source]] (أو [[.]]) بيقرا الملف وينفّذه **جوه** الشيل الحالي، فالمتغير فضل. عشان كده [[.bashrc]] و [[.env]] بيتعملوا [[source]] مش بيتشغّلوا.
+
+**الغلطة الشائعة:** سكربت فيه [[cd ~/projects/app]] وتشغّله بـ [[./go.sh]] وتستغرب إنك لسه في نفس الفولدر. الـ [[cd]] حصل في الشيل الابن. يا تعمله [[source]]، يا function في [[.bashrc]].` },
+            { lvl: 'تحدي', t: R`من فولدر السكربت اكتب [[hello.sh]] من غير [[./]]، وبعدين حطه في [[~/bin]] باسم [[hello]] وزوّد [[~/bin]] للـ PATH، واكتب [[type hello]] من أي فولدر.`, done: R`من غير [[./]] بيطلع [[hello.sh: command not found]] حتى وانت جنبه (bash مبيدوّرش في الفولدر الحالي). وبعد الـ PATH [[type hello]] بيطبع [[hello is /home/اسمك/bin/hello]] و [[hello]] بيشتغل من أي مكان.`, sol: R`~~~bash
+hello.sh                                   # من غير ./
+mkdir -p ~/bin && cp hello.sh ~/bin/hello
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+# ترمنال جديد:
+cd /tmp; type hello; hello
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container؛ «الترمنال الجديد» bash تفاعلي جوه script)
+$ hello.sh
+environment: line 1: hello.sh: command not found
+$ mkdir -p ~/bin && cp hello.sh ~/bin/hello
+$ echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+--- ترمنال جديد (bash تفاعلي، فبيقرا ~/.bashrc)
+$ script -qec "bash -ic 'cd /tmp; type hello; hello | head -1'" /dev/null | tr -d '\r'
+hello is /home/ali/bin/hello
+Hello, ali!
+~~~
+
+**ليه كده:** bash بيدوّر على الأوامر في فولدرات [[$PATH]] بس، والفولدر الحالي مش منهم، فـ [[hello.sh]] طلع [[command not found]] وهو جنبك. [[./]] بيقول «المسار ده بالظبط». ولما زوّدنا [[~/bin]] في أول الـ PATH من [[.bashrc]]، أي ترمنال جديد بيقراه، و [[type hello]] قال مكانه، واشتغل من [[/tmp]]. (على أوبونتو [[~/.profile]] كمان بيزوّد [[~/bin]] لو موجود وقت الـ login.)
+
+**الغلطة الشائعة:** تعمل [[source ~/.bashrc]] **جوه سكربت** وتستنى الـ PATH يتغيّر: أول سطور [[.bashrc]] بتاع أوبونتو بتخرج على طول لو الشيل مش تفاعلي، فمفيش حاجة بتحصل. أول تجربة في المعمل كانت كده بالظبط: [[type hello]] طلع [[not found]]، لحد ما فتحنا bash تفاعلي.` },
           ],
           mac: ["diff", "على الماك الملف [[~/.zshrc]] بدل [[~/.bashrc]]."],
           deep: {
@@ -467,7 +1044,15 @@ bash لقاه في أول فولدر في الـ PATH، و [[$0]] بقت الم�
           ],
           sol: R`[[./hello.sh]] بيطبع [[Hello from ./hello.sh]]، و [[bash hello.sh]] بيطبع [[Hello from hello.sh]]، ومن فولدر تاني (مثلًا بعد [[cd /tmp]]) [[hello]] بيطبع [[Hello from /home/ali/bin/hello]] و [[Running as ali in /tmp]]. لاحظ إن [[$0]] بيتغير حسب طريقة التشغيل، و [[$PWD]] هو المكان اللي انت واقف فيه مش مكان السكربت.
 
-لو [[hello]] قال [[command not found]]: [[echo $PATH | tr ':' '\n']] واتأكد إن [[/home/ali/bin]] موجود؛ لو مش موجود يبقى الـ export متحطش في الملف الصح أو محتاج ترمنال جديد. ولو قال [[Permission denied]]، يبقى النسخة اللي في [[~/bin]] اتنسخت قبل chmod؛ اعمل [[chmod +x ~/bin/hello]]. وعلى الماك [[~/.zshrc]] بدل [[.bashrc]].`
+لو [[hello]] قال [[command not found]]: [[echo $PATH | tr ':' '\n']] واتأكد إن [[/home/ali/bin]] موجود؛ لو مش موجود يبقى الـ export متحطش في الملف الصح أو محتاج ترمنال جديد. ولو قال [[Permission denied]]، يبقى النسخة اللي في [[~/bin]] اتنسخت قبل chmod؛ اعمل [[chmod +x ~/bin/hello]]. وعلى الماك [[~/.zshrc]] بدل [[.bashrc]].`,
+          ref: [
+            { t: R`chmod(1)`, url: "https://man7.org/linux/man-pages/man1/chmod.1.html" },
+            { t: R`bash(1): COMMAND EXECUTION (البحث في PATH) و source`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/chmod",
+            "bash/export و env",
+          ],
         },
         {
           cmd: "shellcheck",
@@ -479,9 +1064,109 @@ bash -n hello.sh
 bash -x hello.sh`,
           try: "اكتب [[rm -rf $DIR/]] في سكربت تجربة (من غير ما تشغّله!) وشوف shellcheck هيحذرك من إيه.",
           practice: [
-            { lvl: 'سريع', t: R`سكربت فيه سطر [[echo $1]] بس (بعد الـ shebang)، وشغّل عليه [[shellcheck]].`, done: R`بيطلع تحذير [[SC2086]] ومعاه «Double quote to prevent globbing and word splitting»، وبيقترح [[echo "$1"]]. و [[echo $?]] بعد shellcheck بيبقى 1 طول ما فيه تحذير.` },
-            { lvl: 'تطبيق', t: R`زوّد سطر [[cd $DIR]] وسطر [[rm -rf $DIR/]] (من غير ما تشغّل السكربت!) وشغّل shellcheck تاني، وصلّح كل تحذير.`, done: R`بيطلع [[SC2164]] على الـ cd (استخدم [[cd ... || exit]]) و [[SC2115]] على الـ rm (لو [[DIR]] فاضي هيبقى [[rm -rf /]]). وبعد التصليح ([[cd "$DIR" || exit]] و [[rm -rf "$__{DIR:?}/"]]) shellcheck مبيطبعش حاجة والكود 0.` },
-            { lvl: 'تحدي', t: R`امسح [[fi]] من سكربت فيه if وشغّل [[bash -n]] عليه، وبعدين شغّل [[shellcheck *.sh]] على كل سكربتاتك في الفولدر وصلّحها لحد ما الكود يبقى 0.`, done: R`[[bash -n]] بيطبع [[syntax error: unexpected end of file]] والكود 2 من غير ما ينفّذ ولا سطر. وفي الآخر [[shellcheck *.sh; echo $?]] بيطبع [[0]] بس.` },
+            { lvl: 'سريع', t: R`سكربت فيه سطر [[echo $1]] بس (بعد الـ shebang)، وشغّل عليه [[shellcheck]].`, done: R`بيطلع تحذير [[SC2086]] ومعاه «Double quote to prevent globbing and word splitting»، وبيقترح [[echo "$1"]]. و [[echo $?]] بعد shellcheck بيبقى 1 طول ما فيه تحذير.`, sol: R`~~~bash
+printf '%s\n' '#!/usr/bin/env bash' 'echo $1' > sc0.sh
+shellcheck sc0.sh; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (shellcheck 0.9.0)
+$ shellcheck sc0.sh; echo "exit=$?"
+
+In sc0.sh line 2:
+echo $1
+     ^-- SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean: 
+echo "$1"
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+exit=1
+~~~
+
+**ليه كده:** shellcheck بيقرا السكربت من غير ما يشغّله ويدوّر على أنماط معروف إنها بتعمل مشاكل. [[$1]] من غير quotes: لو الـ argument فيه مسافة هيتقسم كلمتين، ولو فيه [[*]] هيتوسّع لأسماء ملفات. كل ملاحظة ليها كود ([[SC2086]]) ودرجة ([[info]] هنا)، و [[Did you mean]] بالتصليح، واللينك فيه الشرح. وكوده 1 طول ما فيه ملاحظة، حتى لو info.
+
+**الغلطة الشائعة:** تتجاهل الـ [[info]] لأنها «مش غلط». [[SC2086]] هي أكتر سبب لسكربت شغال على جهازك وبيقع عند حد اسم فولدره فيه مسافة.` },
+            { lvl: 'تطبيق', t: R`زوّد سطر [[cd $DIR]] وسطر [[rm -rf $DIR/]] (من غير ما تشغّل السكربت!) وشغّل shellcheck تاني، وصلّح كل تحذير.`, done: R`بيطلع [[SC2164]] على الـ cd (استخدم [[cd ... || exit]]) و [[SC2115]] على الـ rm (لو [[DIR]] فاضي هيبقى [[rm -rf /]]). وبعد التصليح ([[cd "$DIR" || exit]] و [[rm -rf "$__{DIR:?}/"]]) shellcheck مبيطبعش حاجة والكود 0.`, sol: R`~~~bash sc1.sh (قبل)
+#!/usr/bin/env bash
+DIR=$1
+cd $DIR
+rm -rf $DIR/
+~~~
+
+~~~text اتشغّل فعلًا (من غير ما نشغّل السكربت نفسه: shellcheck على النسخة القديمة، وبعدين على المصلّحة)
+$ shellcheck sc1.sh; echo "exit=$?"
+
+In sc1.sh line 3:
+cd $DIR
+^-----^ SC2164 (warning): Use 'cd ... || exit' or 'cd ... || return' in case cd fails.
+   ^--^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean: 
+cd "$DIR" || exit
+
+
+In sc1.sh line 4:
+rm -rf $DIR/
+       ^---^ SC2115 (warning): Use "$__{var:?}" to ensure this never expands to / .
+       ^--^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean: 
+rm -rf "$DIR"/
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2115 -- Use "$__{var:?}" to ensure this nev...
+  https://www.shellcheck.net/wiki/SC2164 -- Use 'cd ... || exit' or 'cd ... |...
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+exit=1
+$ cat sc1.sh; shellcheck sc1.sh; echo "exit=$?"
+#!/usr/bin/env bash
+DIR=$1
+cd "$DIR" || exit
+rm -rf "$__{DIR:?}/"
+exit=0
+~~~
+
+**ليه كده:** [[SC2164]]: لو [[cd]] فشل (الفولدر مش موجود) السكربت بيكمّل في الفولدر اللي انت فيه، والـ [[rm]] اللي بعده هيمسح هناك. [[|| exit]] بيوقفه. [[SC2115]]: لو [[DIR]] فاضي، [[$DIR/]] بتبقى [[/]] و [[rm -rf /]] يمسح الجهاز. [[$__{DIR:?}]] بيوقف السكربت برسالة لو المتغير فاضي أو مش متعرّف. وبعد التصليح الكود 0 ومفيش ولا سطر.
+
+**الغلطة الشائعة:** تصلّح الـ quotes بس ([[rm -rf "$DIR"/]] زي ما shellcheck اقترح في [[Did you mean]]) وتسيب [[:?]]: الـ quotes مش بتحمي من المتغير الفاضي، [[""/]] لسه [[/]].` },
+            { lvl: 'تحدي', t: R`امسح [[fi]] من سكربت فيه if وشغّل [[bash -n]] عليه، وبعدين شغّل [[shellcheck *.sh]] على كل سكربتاتك في الفولدر وصلّحها لحد ما الكود يبقى 0.`, done: R`[[bash -n]] بيطبع [[syntax error: unexpected end of file]] والكود 2 من غير ما ينفّذ ولا سطر. وفي الآخر [[shellcheck *.sh; echo $?]] بيطبع [[0]] بس.`, sol: R`~~~bash
+printf '%s\n' '#!/usr/bin/env bash' 'if [ -f /etc/hostname ]; then' '  echo yes' > nofi.sh
+bash -n nofi.sh; echo "exit=$?"
+echo fi >> nofi.sh
+bash -n nofi.sh; echo "exit=$?"
+shellcheck -f gcc *.sh; echo "exit=$?"
+# التصليحات، وبعدين:
+shellcheck *.sh; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (نفس الفولدر بسكربتات التمارين اللي فاتت)
+$ bash -n nofi.sh; echo "exit=$?"
+nofi.sh: line 4: syntax error: unexpected end of file
+exit=2
+$ echo fi >> nofi.sh
+$ bash -n nofi.sh; echo "exit=$?"
+exit=0
+$ shellcheck -f gcc *.sh; echo "exit=$?"
+bad.sh:1:1: error: This shebang was unrecognized. ShellCheck only supports sh/bash/dash/ksh. Add a 'shell' directive to specify. [SC1008]
+crlf.sh:1:20: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+crlf.sh:2:8: error: Literal carriage return. Run script through tr -d '\r' . [SC1017]
+hello.sh:6:21: note: Use find instead of ls to better handle non-alphanumeric filenames. [SC2012]
+sc0.sh:2:6: note: Double quote to prevent globbing and word splitting. [SC2086]
+set.sh:1:1: error: Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive. [SC2148]
+set.sh:1:1: warning: X appears unused. Verify use (or export if used externally). [SC2034]
+exit=1
+$ rm bad.sh set.sh; mv fixed.sh crlf.sh
+$ sed -i 's/echo $1/echo "$1"/' sc0.sh
+$ sed -i 's/^echo "Files here: .*/files=(*); echo "Files here: $__{#files[@]}"/' hello.sh; tail -1 hello.sh
+files=(*); echo "Files here: $__{#files[@]}"
+$ shellcheck *.sh; echo "exit=$?"
+exit=0
+~~~
+
+**ليه كده:** [[bash -n]] (noexec) بيقرا السكربت ويفحص الـ syntax من غير ما ينفّذ ولا أمر: الـ [[if]] من غير [[fi]] وصّله لآخر الملف وهو مستني، فـ [[unexpected end of file]] بكود 2. [[-f gcc]] بيطبع كل ملاحظة في سطر واحد (ملف:سطر:عمود)، أسهل تقراه لما الملفات كتير. والتصليحات: [[bad.sh]] و [[set.sh]] كانوا أمثلة للغلط في تمارين فاتت فاتمسحوا، و [[crlf.sh]] أخدت مكانها النسخة المصلّحة، و [[sc0.sh]] اتحطله quotes، و [[hello.sh]] بقى يعد الملفات بـ array ([[files=(*)]] و [[$__{#files[@]}]]) بدل [[ls | wc -l]] اللي [[SC2012]] بيحذّر منه (أسامي فيها سطر جديد بتتعد غلط). وفي الآخر الكود 0.
+
+**الغلطة الشائعة:** تحط [[# shellcheck disable=...]] على كل حاجة عشان الرقم يبقى 0. استخدمه بس لما تكون فاهم ومتأكد إن الحالة دي مقصودة، وحط جنبه السبب.` },
           ],
           mac: ["diff", "[[brew install shellcheck]]."],
           deep: {
@@ -581,7 +1266,15 @@ Running as ali in /home/ali/lab
 الحل زي الكود تحت: [[$__{DIR:?}]] بيوقف السكربت برسالة لو المتغير فاضي، وعلامات التنصيص بتمنع المسافات تقسم المسار. شغّل shellcheck على النسخة المصلّحة، مش هيطبع حاجة والـ exit code 0. ومتشغّلش النسخة الأولانية أبدًا، حتى للتجربة.`,
           solCode: R`#!/usr/bin/env bash
 DIR="$HOME/lab/tmp"
-rm -rf "$__{DIR:?}/"`
+rm -rf "$__{DIR:?}/"`,
+          ref: [
+            { t: R`ShellCheck على GitHub (الاستخدام والـ directives)`, url: "https://github.com/koalaman/shellcheck" },
+            { t: R`ShellCheck wiki: SC2086`, url: "https://www.shellcheck.net/wiki/SC2086" },
+            { t: R`ShellCheck wiki: SC2164`, url: "https://www.shellcheck.net/wiki/SC2164" },
+          ],
+          pre: [
+            "bash/أول سكربت",
+          ],
         },
         {
           cmd: "set -x و PS4",
@@ -601,9 +1294,78 @@ set +x
 echo "done"`,
           try: R`احفظ المثال وشغّله عادي، وبعدين بـ [[bash -x]] وقارن. وبعدين امسح [[fi]] من أي سكربت عندك فيه if وجرّب [[bash -n]] عليه.`,
           practice: [
-            { lvl: 'سريع', t: R`سكربت فيه [[NAME="ali"]] و [[echo "Hello, $NAME!"]]، وشغّله بـ [[bash -x]].`, done: R`قبل كل أمر سطر بيبدأ بـ [[+]] والقيمة الحقيقية: [[+ NAME=ali]] و [[+ echo 'Hello, ali!']]، وبعدها الناتج العادي.` },
-            { lvl: 'تطبيق', t: R`في أول السكربت حط [[PS4='+ $BASH_SOURCE:$LINENO: ']] وبعده [[set -x]]، وشغّله عادي من غير [[-x]].`, done: R`كل سطر trace فيه اسم الملف ورقم السطر، زي [[+ ps4.sh:5: echo 1]]، فتعرف الأمر ده جاي من أنهي سطر بالظبط.` },
-            { lvl: 'تحدي', t: R`خلّي الـ trace يروح لملف والشاشة تفضل نضيفة: في أول السكربت [[exec 5> trace.log]] وبعده [[BASH_XTRACEFD=5]] وبعده [[set -x]].`, done: R`الشاشة عليها الناتج العادي بس من غير ولا [[+]]، و [[cat trace.log]] فيه كل سطر بـ [[+]]. ده اللي بتعمله في سكربت cron: تحقق بعدين من غير ما تبوّظ الناتج.` },
+            { lvl: 'سريع', t: R`سكربت فيه [[NAME="ali"]] و [[echo "Hello, $NAME!"]]، وشغّله بـ [[bash -x]].`, done: R`قبل كل أمر سطر بيبدأ بـ [[+]] والقيمة الحقيقية: [[+ NAME=ali]] و [[+ echo 'Hello, ali!']]، وبعدها الناتج العادي.`, sol: R`~~~bash x0.sh
+#!/usr/bin/env bash
+NAME="ali"
+echo "Hello, $NAME!"
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ bash -x x0.sh
++ NAME=ali
++ echo 'Hello, ali!'
+Hello, ali!
+~~~
+
+**ليه كده:** [[-x]] (xtrace) بيطبع كل أمر **بعد** التوسيع وقبل ما يتنفّذ، على stderr، وقدامه [[+]] (قيمة [[PS4]] الافتراضية). فشفت [[$NAME]] اتحوّلت لـ [[ali]]، والـ quotes اللي bash حطها حوالين الكلام عشان يوريك إنه argument واحد. وبعدها الناتج نفسه.
+
+**الغلطة الشائعة:** تدوّر في الـ trace على [[$NAME]] بتاعتك ومتلاقيهاش. الـ trace بيوريك القيمة الحقيقية مش المكتوب، وده بالظبط فايدته: لو المتغير فاضي هتشوف [[echo 'Hello, !']].` },
+            { lvl: 'تطبيق', t: R`في أول السكربت حط [[PS4='+ $BASH_SOURCE:$LINENO: ']] وبعده [[set -x]]، وشغّله عادي من غير [[-x]].`, done: R`كل سطر trace فيه اسم الملف ورقم السطر، زي [[+ ps4.sh:5: echo 1]]، فتعرف الأمر ده جاي من أنهي سطر بالظبط.`, sol: R`~~~bash ps4.sh
+#!/usr/bin/env bash
+PS4='+ $BASH_SOURCE:$LINENO: '
+set -x
+n=3
+echo "$n"
+echo 1
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ cat -n ps4.sh
+     1	#!/usr/bin/env bash
+     2	PS4='+ $BASH_SOURCE:$LINENO: '
+     3	set -x
+     4	n=3
+     5	echo "$n"
+     6	echo 1
+$ bash ps4.sh
++ ps4.sh:4: n=3
++ ps4.sh:5: echo 3
+3
++ ps4.sh:6: echo 1
+1
+~~~
+
+**ليه كده:** [[PS4]] هو اللي بيتطبع قبل كل سطر trace، و bash بيوسّعه كل مرة، فـ [[$BASH_SOURCE]] اسم الملف و [[$LINENO]] رقم السطر **وقت التنفيذ**. لازم single quotes عشان التوسيع يحصل مع كل سطر مش مرة واحدة وقت التعريف. [[set -x]] جوه السكربت بيشغّل الـ trace من السطر ده.
+
+**الغلطة الشائعة:** [[PS4="+ $LINENO: "]] بـ double quotes: [[$LINENO]] بيتفك مرة واحدة وقت التعريف، فكل سطور الـ trace هتقول نفس الرقم (رقم سطر الـ PS4 نفسه).
+
+~~~text اتشغّل فعلًا (dq.sh فيه السطر ده بـ double quotes في السطر 2)
+$ bash dq.sh
++ 2: a=1
++ 2: b=2
+~~~` },
+            { lvl: 'تحدي', t: R`خلّي الـ trace يروح لملف والشاشة تفضل نضيفة: في أول السكربت [[exec 5> trace.log]] وبعده [[BASH_XTRACEFD=5]] وبعده [[set -x]].`, done: R`الشاشة عليها الناتج العادي بس من غير ولا [[+]]، و [[cat trace.log]] فيه كل سطر بـ [[+]]. ده اللي بتعمله في سكربت cron: تحقق بعدين من غير ما تبوّظ الناتج.`, sol: R`~~~bash tr.sh
+#!/usr/bin/env bash
+exec 5> trace.log
+BASH_XTRACEFD=5
+set -x
+name=ali
+echo "Hello, $name"
+date +%Y > /dev/null
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ bash tr.sh
+Hello, ali
+$ cat trace.log
++ name=ali
++ echo 'Hello, ali'
++ date +%Y
+~~~
+
+**ليه كده:** [[exec 5> trace.log]] بيفتح الملف على رقم 5 (file descriptor) للسكربت كله. [[BASH_XTRACEFD=5]] بيقول لـ bash «ابعت الـ trace على 5 بدل stderr». فالشاشة عليها [[Hello, ali]] بس، والـ trace كله في الملف. ولاحظ إن سطر [[exec]] نفسه والتعريف مش في الـ trace لأنهم قبل [[set -x]].
+
+**الغلطة الشائعة:** تعمل [[bash -x script.sh 2> trace.log]]: كده رسايل الغلط الحقيقية بتاعة السكربت راحت هي كمان في نفس الملف وسط الـ trace، والشاشة مبقتش بتوريك لو حاجة فشلت.` },
           ],
           flag: "script",
           mac: ["both", "شغال في bash 3.2 بتاع الماك زي ما هو."],
@@ -721,7 +1483,14 @@ done
           ],
           sol: R`التشغيل العادي بيطبع (لأن [[set -x]] جوه الملف): [[+ line 5: GREETING='Hello world']]، وبعدين [[+ line 6: tr a-z A-Z]] و [[+ line 6: echo 'Hello world']] (ممكن ييجوا بالعكس)، وبعدين [[HELLO WORLD]]، و [[+ line 7: set +x]]، وفي الآخر [[done]] من غير [[+]]. و [[bash -x]] بيزوّد السطور اللي قبل [[set -x]] كمان: [[+ PS4='+ line $LINENO: ']] و [[+ line 3: NAME=world]] و [[+ line 4: set -x]].
 
-و [[bash -n]] على سكربت ناقصه [[fi]] بيطبع [[syntax error: unexpected end of file]] والـ exit code 2، من غير ما ينفّذ أي سطر. ولو سطور الـ trace مظهرتش، اتأكد إنك مش موجّه stderr لـ [[/dev/null]]؛ الطباعة دي على stderr مش stdout.`
+و [[bash -n]] على سكربت ناقصه [[fi]] بيطبع [[syntax error: unexpected end of file]] والـ exit code 2، من غير ما ينفّذ أي سطر. ولو سطور الـ trace مظهرتش، اتأكد إنك مش موجّه stderr لـ [[/dev/null]]؛ الطباعة دي على stderr مش stdout.`,
+          ref: [
+            { t: R`bash(1): set -x و PS4 و BASH_XTRACEFD`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/أول سكربت",
+            "bash/2>&1",
+          ],
         }
       ]
     }

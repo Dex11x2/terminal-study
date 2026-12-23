@@ -1835,9 +1835,9 @@
   "on": "Postgres 16 + Node lab with advisory lock"
  },
  "bash|#!/usr/bin/env bash": {
-  "hash": "c1408668ae50",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "4882e7ad9d82",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|$$ في Makefile": {
   "hash": "7a80d288d58f",
@@ -2030,9 +2030,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|chmod +x و ./": {
-  "hash": "f0acc535470e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "792a620ef2b5",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|chown": {
   "hash": "11241ec435d8",
@@ -2525,9 +2525,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: upload guard section (4 MODE runs, md5sum backslash) + drill: Git Bash (rest as before)"
  },
  "bash|set -x و PS4": {
-  "hash": "fa68f6d3fa41",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "fb82b1a0a711",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|setfacl و getfacl": {
   "hash": "9b818e20c140",
@@ -2545,9 +2545,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|shellcheck": {
-  "hash": "e30fda360d3f",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "60b8e569ff34",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|shift و --help": {
   "hash": "8d0cbeddb165",
@@ -2770,9 +2770,9 @@
   "on": "Git Bash 2.x (Windows) + pwsh 7 + ubuntu:24.04 docker"
  },
  "bash|أول سكربت": {
-  "hash": "12df01180a72",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "2f37f75a4703",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|الأسرار في السكربت": {
   "hash": "f79e144f2e2c",
