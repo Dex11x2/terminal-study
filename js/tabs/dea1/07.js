@@ -475,7 +475,7 @@ Termine nach Vereinbarung · Tel. 0221 334455
 - nur vormittags
 - von 8 bis 12 und von 15 bis 18 Uhr *
 - von 15 bis 18 Uhr
-> الثلاثاء (Di) فترتان: ٨–١٢ و ١٥–١٨.
+> الثلاثاء (Di) فترتان: من ٨ إلى ١٢ و من ١٥ إلى ١٨.
 ~~~
 
 ## في الاستقبال
@@ -635,7 +635,7 @@ Ja, am Donnerstag ist sie von fünfzehn bis achtzehn Uhr offen.
 Nein, man braucht einen Termin.
 ~~~
 
-**لماذا:** (١) الأربعاء صباحًا فقط. (٢) الخميس فيه ١٥–١٨. (٣) [[Termine nach Vereinbarung]] = بموعد. وفي الواقع إن كان الأمر مستعجلًا يستقبلونك، لكن اللافتة نفسها تقول بموعد.` },
+**لماذا:** (١) الأربعاء صباحًا فقط. (٢) الخميس فيه من ١٥ إلى ١٨. (٣) [[Termine nach Vereinbarung]] = بموعد. وفي الواقع إن كان الأمر مستعجلًا يستقبلونك، لكن اللافتة نفسها تقول بموعد.` },
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة من الكلام) [[Hallo, ich heiße Nora Fawzi und bin am 2. Mai 1990 geboren. Meine Krankenkasse ist die TK. Ich habe eine Allergie gegen Penicillin. Ich nehme keine Medikamente. Seit drei Tagen habe ich Ohrenschmerzen.]]`,
               done: R`الخانات الست صحيحة (الاسم، والتاريخ بالشكل الألماني، والتأمين، والحساسية، والأدوية، والشكوى)`,
               sol: R`~~~text Patientenbogen
@@ -800,7 +800,7 @@ Soll ich morgen wiederkommen? || هل أعود غدًا؟
 
 ~~~words عند الطبيب
 seit | منذ (وما زال مستمرًا) | Ich habe seit gestern Fieber. | لديّ حُمّى منذ أمس. (seit: منذ أمس وحتى الآن)
-sollen | ينبغي عليه، من المفروض أن | Sie sollen viel trinken. | ينبغي أن تشرب كثيرًا.
+sollen | ينبغي عليه، يُفترض أن | Sie sollen viel trinken. | ينبغي أن تشرب كثيرًا.
 fehlen | ينقص، (ما بك؟) | m: Was fehlt Ihnen? | ما بك؟ (حرفيًا: ماذا ينقصك؟ سؤال الطبيب)
 die Grippe | الإنفلونزا | Sie haben eine Grippe. | لديك إنفلونزا.
 erkältet | مصاب بالبرد | Ich bin erkältet. | أنا مصابة بالبرد.
@@ -1578,7 +1578,7 @@ Frau: Gleich hier links, neben der Bank. Die Apotheke am Bahnhof ist heute gesch
 
 ~~~read Lesen Teil 3
 An der Tür einer Zahnarztpraxis || على باب عيادة أسنان
-Montag bis Freitag 8–13 Uhr. Dienstag und Donnerstag auch 15–19 Uhr. || من الاثنين إلى الجمعة ٨–١٣، والثلاثاء والخميس أيضًا ١٥–١٩
+Montag bis Freitag 8–13 Uhr. Dienstag und Donnerstag auch 15–19 Uhr. || من الاثنين إلى الجمعة من ٨ إلى ١٣، والثلاثاء والخميس أيضًا من ١٥ إلى ١٩
 ? Am Dienstag kann man um siebzehn Uhr zum Zahnarzt gehen. || يوم الثلاثاء يمكن الذهاب إلى طبيب الأسنان في الخامسة مساءً
 - Richtig *
 - Falsch
@@ -1593,13 +1593,13 @@ Bitte schalten Sie Ihr Handy aus. Danke! || أغلق هاتفك المحمول �
 - Richtig
 - Falsch *
 Am Krankenhaus || عند المستشفى
-Besuchszeit: täglich 14–18 Uhr. Kinder unter 12 Jahren nur mit Erwachsenen. || الزيارة: يوميًا ١٤–١٨. الأطفال دون ١٢ سنة مع البالغين فقط
+Besuchszeit: täglich 14–18 Uhr. Kinder unter 12 Jahren nur mit Erwachsenen. || الزيارة: يوميًا من ١٤ إلى ١٨. الأطفال دون ١٢ سنة مع البالغين فقط
 ? Ein Kind mit acht Jahren kann allein Besuch machen. || طفل عمره ٨ سنوات يستطيع أن يزور وحده
 - Richtig
 - Falsch *
 ~~~
 
-**لماذا هذه الإجابات:** (١) الثلاثاء فيه ١٥–١٩، و ١٧ داخلها. (٢) [[Notdienst]] حتى الثامنة صباحًا، أي طوال الليل. (٣) [[Handy ausschalten]] = تُغلق الهاتف، أي لا تتحدث فيه. (٤) دون ١٢ مع البالغين فقط.
+**لماذا هذه الإجابات:** (١) الثلاثاء فيه من ١٥ إلى ١٩، و ١٧ داخلها. (٢) [[Notdienst]] حتى الثامنة صباحًا، أي طوال الليل. (٣) [[Handy ausschalten]] = تُغلق الهاتف، أي لا تتحدث فيه. (٤) دون ١٢ مع البالغين فقط.
 
 ## Sprechen Teil 3: طلبات في العيادة
 
@@ -1682,7 +1682,7 @@ Frau: Besser, danke. Er hat kein Fieber mehr. Aber er hustet noch ein bisschen. 
               sol: R`**الإجابة:** Husten.
 
 **لماذا:** [[kein Fieber mehr]] = لم تعد عنده حمّى. و [[er hustet noch]] = ما زال يسعل ([[husten]] الفعل، و [[der Husten]] الاسم). و [[Wie geht es Ihrem Sohn?]]: [[Ihrem]] في Dativ بعد [[es geht]].` },
-            { lvl: 'تحدي', t: R`**Schreiben Sie Hören-Aufgaben.** (اصنع جولة Hören Teil 1) اكتب ٣ حوارات قصيرة (٢–٣ أسطر) عن الصحة، ولكل حوار سؤال و ٣ اختيارات، وتُذكر الاختيارات الثلاثة **كلها** في الحوار وواحد فقط صحيح.`,
+            { lvl: 'تحدي', t: R`**Schreiben Sie Hören-Aufgaben.** (اصنع جولة Hören Teil 1) اكتب ٣ حوارات قصيرة (من ٢ إلى ٣ أسطر) عن الصحة، ولكل حوار سؤال و ٣ اختيارات، وتُذكر الاختيارات الثلاثة **كلها** في الحوار وواحد فقط صحيح.`,
               done: R`٣ حوارات، وفي كل حوار الاختيارات الثلاثة مذكورة، والفرق بتصحيح أو نفي`,
               sol: R`**نموذج لحوار واحد:**
 
