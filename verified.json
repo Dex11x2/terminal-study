@@ -15385,9 +15385,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Write-Host والـ output": {
-  "hash": "4db9ace67704",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "0d2f23a5ed1c",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|Write-Progress": {
   "hash": "91e20840aa6c",
@@ -15410,9 +15410,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|array و hashtable": {
-  "hash": "ebc92e93b383",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "5a23b73a8cb9",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|backup.ps1": {
   "hash": "d39a68bfd304",
@@ -15445,14 +15445,14 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|foreach / for / while": {
-  "hash": "4f59647af1f4",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "fc17fa488ca5",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|function": {
-  "hash": "89ebf67c13a8",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "cb0531848b21",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|function prompt": {
   "hash": "f843d31b4930",
@@ -15465,9 +15465,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|if / switch": {
-  "hash": "1dcc64b4ed0b",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "4dd2c548e54f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|new-project.ps1": {
   "hash": "b0f64257c0e2",
@@ -15555,9 +15555,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|أول سكربت .ps1": {
-  "hash": "b2c517bb1a4c",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "575be8f5e6d6",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|اقرا رسالة الخطأ": {
   "hash": "dacffbe5bfa9",
@@ -15580,14 +15580,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|المتغيرات والأنواع": {
-  "hash": "d15b0ba87f12",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "94217ed27107",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|النصوص (strings)": {
-  "hash": "08eab7081d6c",
-  "date": "2026-12-22",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: \"$f:\" section + drill: pwsh-7.7 + powershell-5.1 (rest as before)"
+  "hash": "8962cf874bb6",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)": {
   "hash": "7a5ce6142e23",
@@ -15610,9 +15610,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|عوامل المقارنة": {
-  "hash": "a9d53ec0ee88",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "482562063b6f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|قبل ما تمسح أو تنقل: المكرر بالـ hash، والنقل الآمن بين درايفين، وحجم البرامج من الريجستري": {
   "hash": "a29243d4588b",
