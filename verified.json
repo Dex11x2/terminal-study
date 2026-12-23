@@ -14905,9 +14905,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|ConvertTo-Json -Depth": {
-  "hash": "752d5953161e",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "b47b9e46195f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs)"
  },
  "ps|Copy-Item": {
   "hash": "faaa8e92ebbb",
@@ -15105,9 +15105,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|Import-Csv": {
-  "hash": "79a261cec3b0",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "6b4e89eb51b8",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs)"
  },
  "ps|Import-Module و dot-sourcing": {
   "hash": "aab576f9bf40",
@@ -15215,9 +15215,9 @@
   "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed"
  },
  "ps|Register-ScheduledTask": {
-  "hash": "b403a0f0be15",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "af4435f7b658",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs)"
  },
  "ps|Remove-Item": {
   "hash": "9fae84cda609",
@@ -15405,9 +15405,9 @@
   "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed"
  },
  "ps|[xml]": {
-  "hash": "26901c29eb72",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "fceccea17a19",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (scheduled task registration: dry run + docs)"
  },
  "ps|array و hashtable": {
   "hash": "5a23b73a8cb9",
