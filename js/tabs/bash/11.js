@@ -5,12 +5,327 @@ MORE("bash", [
       l: 2,
       n: "لينكس شايف الجهاز ده ولا لأ، والبطء من المعالج ولا الرام ولا الديسك، وشغلانة تقيلة من غير ما الجهاز يهنّج، وتحويل الفيديو، وفلاشة bootable",
       projects: [
-        { lvl: 'صغير', t: R`بطاقة جهازك`, what: R`[[hwcard.sh]] بيطبع في ١٠ سطور: المعالج وعدد الأنوية ([[lscpu]] و [[nproc]])، والرام ([[free -h]])، والديسكات، وكارت الشاشة، وكارت الشبكة والـ driver بتاعه ([[lspci -k]]). من دروس «lsusb و lspci و lshw» و «free -h».`, done: R`[[./hwcard.sh]] بيطبع كل قسم في سطر بعنوان، من غير sudo، ولو أمر مش موجود (زي [[lspci]] في container) السطر بيقول «مش متاح» والسكربت بيكمّل و [[echo $?]] = 0.` },
-        { lvl: 'صغير', t: R`صغّر فيديوهات الموبايل`, what: R`[[shrink.sh]] بيحوّل كل فيديو في فولدر لـ mp4 بـ [[-crf 28]] و [[-c:a aac -b:a 128k]]، ويطبع الحجم قبل وبعد ونسبة التوفير. من درس «ffmpeg».`, done: R`كل فيديو ليه [[NAME-small.mp4]] أصغر منه في [[ls -lh]]، وآخر سطر فيه المجموع قبل وبعد، وتشغيله تاني بيتعدّى اللي اتعمل.` },
-        { lvl: 'متوسط', t: R`باك أب مؤدّب`, what: R`[[nicebackup.sh]] بيعمل [[tar -czf]] لفولدر كبير جوه [[ionice -c3 nice -n 19]]، وبيكتب في اللوج الـ PID والـ NI وكلاس الـ IO اللي اشتغل بيهم فعلًا (من [[ps]] و [[ionice -p]])، والوقت اللي أخده. من دروس «nice و renice و ionice» و «tar» و «vmstat و iostat».`, done: R`اللوج فيه [[NI=19]] و [[idle]]. وانت شغال حاجة تانية في نفس الوقت (مثلًا متصفح أو build) الجهاز مبيهنّجش، و [[tar -tzf]] على الناتج بيشتغل.` },
-        { lvl: 'متوسط', t: R`ليه الجهاز بطيء؟`, what: R`[[diagnose.sh]] بيجمع في تقرير واحد: [[uptime]] والـ load مقارنةً بـ [[nproc]]، وحكم [[vmstat]] (معالج ولا ديسك ولا swap)، والرام من [[free]]، وأكبر ٣ عمليات CPU ورام، و [[iostat -xz]] لو موجود. من دروس «vmstat و iostat» و «free -h» و «ps».`, done: R`مع لوبات معالج شغالة التقرير بيقول «المعالج» وأول عملية في قايمة الـ CPU هي [[sh]]. والجهاز فاضي بيقول «مفيش ضغط». ومن غير [[sysstat]] متسطّب قسم iostat بيقول «مش متسطّب» والتقرير بيكمّل.` },
-        { lvl: 'كبير', t: R`صانع فلاشة آمن`, what: R`[[flash.sh ISO DEVICE]] بـ [[set -euo pipefail]]: بيرفض أي جهاز مش [[RM=1]] أو مش [[TRAN=usb]] (من [[lsblk -dno]])، أو عليه partition متركّبة، أو هو الديسك اللي عليه [[/]]. بيتحقق من [[sha256sum]] الـ ISO قدام ملف [[SHA256SUMS]]، وبيعرض الجهاز وحجمه ويطلب إنك تكتب اسمه بالظبط عشان يكمّل، وبعدين [[dd ... conv=fsync status=progress]]، وبعدين [[cmp]] للتأكد، ولوج بكل خطوة. ووضع [[--image FILE]] للتجربة على ملف بدل جهاز. من دروس «fdisk و mkfs و dd» و «df / du».`, done: R`[[flash.sh x.iso /dev/sda]] (الديسك الأساسي) بيرفض برسالة ويخرج بغير صفر من غير ما يكتب ولا بايت. ISO الـ hash بتاعه غلط بيترفض. وفي [[--image usb.img]] الكتابة بتعدّي، و [[cmp]] بيقول متطابق، والسكربت بيخرج 0. ولو كتبت اسم الجهاز غلط في التأكيد بيلغي.`, ext: R`زوّد تحميل الـ ISO و [[SHA256SUMS]] بـ [[curl]] لوحده، أو وضع «فرمتة exFAT» للفلاشة بعد ما تخلص منها، أو [[--verify-only]] يقارن فلاشة مكتوبة قبل كده بالـ ISO.` },
-        { lvl: 'فكرة', t: R`سجل أداء جهازك`, what: R`سكربت بيشتغل في الخلفية ويكتب كل دقيقة سطر CSV فيه الـ load والرام المتاحة واستخدام الديسك وحرارة المعالج ([[sensors]] لو موجود)، وبيطلّع ملخص يومي: أعلى قيمة وإمتى.`, done: R`بعد يوم تقدر تقول الجهاز كان أتقل إمتى وليه (معالج ولا رام)، من الملف بس.`, ext: R`ارسمه بـ [[gnuplot]] أو حوّله لصفحة HTML، أو خلّيه يحفظ أكبر ٣ عمليات لما الـ load يعدّي حد معين عشان تعرف مين السبب.` },
+        { lvl: 'صغير', t: R`بطاقة جهازك`, what: R`[[hwcard.sh]] بيطبع في ١٠ سطور: المعالج وعدد الأنوية ([[lscpu]] و [[nproc]])، والرام ([[free -h]])، والديسكات، وكارت الشاشة، وكارت الشبكة والـ driver بتاعه ([[lspci -k]]). من دروس «lsusb و lspci و lshw» و «free -h».`, done: R`[[./hwcard.sh]] بيطبع كل قسم في سطر بعنوان، من غير sudo، ولو أمر مش موجود (زي [[lspci]] في container) السطر بيقول «مش متاح» والسكربت بيكمّل و [[echo $?]] = 0.`, sol: R`**هتشوف إيه:** ٧ سطور بعناوين ثابتة العرض، واللي مش متاح (lspci في container) مكتوب جنبه «مش متاح»، وكود الخروج 0.
+
+~~~bash hwcard.sh
+#!/usr/bin/env bash
+# hwcard.sh: بطاقة الجهاز في سطور، من غير sudo
+# shellcheck disable=SC2317  # الفانكشنز دي بتتنادى من جوه line، shellcheck مش شايف ده
+line() {                                  # line "العنوان" أمر...
+  local title="$1" out; shift
+  if command -v "$1" >/dev/null 2>&1 && out=$("$@" 2>/dev/null) && [[ -n "$out" ]]; then
+    printf '%-10s %s\n' "$title:" "$out"
+  else
+    printf '%-10s %s\n' "$title:" "مش متاح"
+  fi
+}
+cpu()  { lscpu | sed -n 's/^Model name: *//p'; }
+gpu()  { lspci | grep -iE 'vga|3d|display' | cut -d: -f3- | head -1; }
+nic()  { lspci -k | grep -A3 -iE 'ethernet|network' | sed -n 's/.*Kernel driver in use: //p' | head -1; }
+line "المعالج"  cpu
+line "الأنوية"  nproc
+line "الرام"    bash -c "free -h | awk '/^Mem:/ {print \$2 \" (متاح \" \$7 \")\"}'"
+line "الديسكات" bash -c "lsblk -dno NAME,SIZE,TYPE | awk '\$3==\"disk\" {printf \"%s %s  \", \$1, \$2}'"
+line "الشاشة"   gpu
+line "الشبكة"   nic
+line "الكيرنل"  uname -r
+exit 0
+~~~
+
+~~~text الناتج (اتجرّب في container من غير sudo)
+المعالج: (اسم المعالج)
+الأنوية: 16
+الرام: 15Gi (متاح 14Gi)
+الديسكات: sda 356.9M  sdb 159.4M  sdc 4G  sdd 1T  sde 141M
+الشاشة: مش متاح
+الشبكة: مش متاح
+الكيرنل: 6.18.33.2-microsoft-standard-WSL2
+rc=0
+~~~
+
+**كل حتة:** [[line]] بتشغّل الأمر وتحط ناتجه بعد العنوان، ولو البرنامج مش موجود **أو** فشل **أو** طلّع فاضي بتكتب «مش متاح». الحاجات اللي محتاجة pipe في فانكشنز صغيرة ([[cpu]] و [[gpu]] و [[nic]]) أو [[bash -c]]. [[sed -n 's/^Model name: *//p']] بيطبع السطر بعد ما يشيل العنوان. [[lsblk -dno]] من غير عناوين، والـ loop devices (snap) اتشالت بشرط [[$3=="disk"]]. و [[exit 0]] في الآخر لأن آخر سطر ممكن يكون «مش متاح» وده مش فشل. (سطر المعالج اتخبّى في الناتج هنا.)
+
+**الغلطة الشائعة:** [[set -e]] في سكربت زي ده: أول أمر مش موجود يقفل السكربت والبطاقة تطلع نصها.` },
+        { lvl: 'صغير', t: R`صغّر فيديوهات الموبايل`, what: R`[[shrink.sh]] بيحوّل كل فيديو في فولدر لـ mp4 بـ [[-crf 28]] و [[-c:a aac -b:a 128k]]، ويطبع الحجم قبل وبعد ونسبة التوفير. من درس «ffmpeg».`, done: R`كل فيديو ليه [[NAME-small.mp4]] أصغر منه في [[ls -lh]]، وآخر سطر فيه المجموع قبل وبعد، وتشغيله تاني بيتعدّى اللي اتعمل.`, sol: R`**هتشوف إيه:** سطر لكل فيديو فيه الحجم قبل وبعد ونسبة التوفير، وفي الآخر المجموع، والتشغيل التاني بيقول «موجود، هعدّيه».
+
+~~~bash shrink.sh
+#!/usr/bin/env bash
+# shrink.sh [DIR]: كل فيديو لـ NAME-small.mp4 بـ crf 28، والحجم قبل وبعد
+dir="$__{1:-.}"
+cd "$dir" || exit 1
+shopt -s nullglob nocaseglob
+before=0 after=0
+for f in *.mp4 *.mov *.mkv *.avi; do
+  [[ "$f" == *-small.mp4 ]] && continue
+  out="$__{f%.*}-small.mp4"
+  if [[ -s "$out" ]]; then echo "موجود، هعدّيه: $out"; continue; fi
+  if ! ffmpeg -v error -nostdin -y -i "$f" -c:v libx264 -crf 28 -preset medium \
+         -c:a aac -b:a 128k "$out.tmp.mp4"; then
+    rm -f "$out.tmp.mp4"; echo "فشل: $f" >&2; continue
+  fi
+  mv "$out.tmp.mp4" "$out"
+  a=$(stat -c %s "$f") b=$(stat -c %s "$out")
+  before=$(( before + a )) after=$(( after + b ))
+  printf '%-14s %7s -> %7s  (%d%% أقل)\n' "$f" "$(numfmt --to=iec "$a")" "$(numfmt --to=iec "$b")" $(( 100 - b * 100 / a ))
+done
+(( before )) && printf 'المجموع: %s -> %s\n' "$(numfmt --to=iec "$before")" "$(numfmt --to=iec "$after")"
+exit 0
+~~~
+
+~~~text الناتج (اتجرّب في Git Bash على فيديوهين تجربة بـ testsrc2)
+$ bash shrink.sh
+phone2.MP4        5.0M ->    1.1M  (79% أقل)
+phone1.mov        7.7M ->    3.7M  (53% أقل)
+المجموع: 13M -> 4.7M
+$ bash shrink.sh
+موجود، هعدّيه: phone2-small.mp4
+موجود، هعدّيه: phone1-small.mp4
+$ ls -lh
+3.7M phone1-small.mp4
+7.7M phone1.mov
+1.1M phone2-small.mp4
+5.0M phone2.MP4
+~~~
+
+**كل حتة:** [[nocaseglob]] عشان [[.MP4]] من الموبايل يتلقط زي [[.mp4]]، و [[nullglob]] عشان الأنواع اللي مش موجودة متتحسبش اسم ملف. اللي اسمه [[-small.mp4]] بيتعدّى عشان ميصغّرش الصغير. [[-crf 28]] جودة أقل شوية وحجم أصغر بكتير (كل ما الرقم يكبر الحجم يصغر)، و [[-c:a aac -b:a 128k]] صوت كفاية للكلام والموسيقى. [[numfmt --to=iec]] بيحوّل البايتات لـ K/M/G، والنسبة [[100 - b * 100 / a]] بالأرقام الصحيحة. لو ffmpeg فشل، الملف المؤقت بيتمسح والسكربت بيكمّل.
+
+**الغلطة الشائعة:** [[for f in $(ls *.mp4)]]: أي فيديو اسمه فيه مسافة ([[VID 2024.mp4]]) بيتقسم لاسمين ويفشل.` },
+        { lvl: 'متوسط', t: R`باك أب مؤدّب`, what: R`[[nicebackup.sh]] بيعمل [[tar -czf]] لفولدر كبير جوه [[ionice -c3 nice -n 19]]، وبيكتب في اللوج الـ PID والـ NI وكلاس الـ IO اللي اشتغل بيهم فعلًا (من [[ps]] و [[ionice -p]])، والوقت اللي أخده. من دروس «nice و renice و ionice» و «tar» و «vmstat و iostat».`, done: R`اللوج فيه [[NI=19]] و [[idle]]. وانت شغال حاجة تانية في نفس الوقت (مثلًا متصفح أو build) الجهاز مبيهنّجش، و [[tar -tzf]] على الناتج بيشتغل.`, sol: R`**هتشوف إيه:** السكربت بيطبع «الأرشيف سليم»، واللوج فيه سطر بالـ PID و [[NI=19]] و [[IO=idle]] وسطر بالوقت والحجم.
+
+~~~bash nicebackup.sh
+#!/usr/bin/env bash
+# nicebackup.sh SRC OUT.tar.gz: باك أب بأقل أولوية، واللوج فيه الأولوية اللي اشتغل بيها فعلًا
+set -euo pipefail
+src="$__{1:?usage: nicebackup.sh SRC OUT.tar.gz}" out="$__{2:?usage: nicebackup.sh SRC OUT.tar.gz}"
+log="$__{LOG:-nicebackup.log}"
+start=$SECONDS
+ionice -c3 nice -n 19 tar -czf "$out" -C "$(dirname "$src")" "$(basename "$src")" &
+pid=$!
+sleep 0.5
+ni=$(ps -o ni= -p "$pid" 2>/dev/null | tr -d ' ') || ni="?"
+io=$(ionice -p "$pid" 2>/dev/null) || io="?"
+echo "$(date '+%F %T') PID=$pid NI=$__{ni:-?} IO=$io" >> "$log"
+wait "$pid"
+echo "$(date '+%F %T') خلص في $(( SECONDS - start )) ثانية، $(du -h "$out" | cut -f1)" >> "$log"
+tar -tzf "$out" > /dev/null && echo "الأرشيف سليم"
+~~~
+
+~~~text الناتج (اتجرّب على /usr/lib)
+$ ./nicebackup.sh /usr/lib lib.tgz
+الأرشيف سليم
+$ cat nicebackup.log
+2026-12-23 11:24:35 PID=8317 NI=19 IO=idle
+2026-12-23 11:24:40 خلص في 6 ثانية، 53M
+~~~
+
+**كل حتة:** tar بيشتغل في الخلفية بـ [[&]] عشان نقدر نسأل عن أولويته وهو شغال: [[ps -o ni=]] و [[ionice -p]] على نفس الـ PID بعد نص ثانية، فاللوج بيسجّل اللي حصل **فعلًا** مش اللي احنا فاكرينه. [[|| ni="?"]] لو tar خلص قبل ما نسأل. [[wait "$pid"]] بيرجّع كود tar، ومع [[set -e]] لو tar فشل السكربت بيقف. [[-C "$(dirname)" "$(basename)"]] عشان المسارات في الأرشيف تبدأ باسم الفولدر.
+
+**الغلطة الشائعة:** [[ionice -c3 nice -n 19 tar ... | gzip]]: الأولوية على tar بس، و gzip (اللي بياكل المعالج) شغال بأولوية عادية. استخدم [[-z]] جوه tar أو حط nice على الاتنين.` },
+        { lvl: 'متوسط', t: R`ليه الجهاز بطيء؟`, what: R`[[diagnose.sh]] بيجمع في تقرير واحد: [[uptime]] والـ load مقارنةً بـ [[nproc]]، وحكم [[vmstat]] (معالج ولا ديسك ولا swap)، والرام من [[free]]، وأكبر ٣ عمليات CPU ورام، و [[iostat -xz]] لو موجود. من دروس «vmstat و iostat» و «free -h» و «ps».`, done: R`مع لوبات معالج شغالة التقرير بيقول «المعالج» وأول عملية في قايمة الـ CPU هي [[sh]]. والجهاز فاضي بيقول «مفيش ضغط». ومن غير [[sysstat]] متسطّب قسم iostat بيقول «مش متسطّب» والتقرير بيكمّل.`, sol: R`**هتشوف إيه:** تقرير بأقسام: الحمل مقارنةً بالأنوية، وحكم vmstat، والرام، وأكبر ٣ CPU ورام، و iostat. مع لوبات المعالج الحكم «المعالج» وأول عملية [[sh]] بـ 100٪.
+
+~~~bash diagnose.sh
+#!/usr/bin/env bash
+# diagnose.sh: ليه الجهاز بطيء؟ تقرير واحد
+cores=$(nproc)
+echo "== الحمل"
+read -r l1 l5 l15 _ < /proc/loadavg
+echo "load: $l1 $l5 $l15 على $cores نواة"
+awk -v l="$l1" -v c="$cores" 'BEGIN { if (l > c) print "⚠ الـ load أكبر من عدد الأنوية: فيه طابور على المعالج" }'
+echo
+echo "== vmstat (٥ ثواني)"
+vmstat 1 6 | awk 'NR > 3 { cpu += $13 + $14; wa += $16; sw += $7 + $8; n++ }
+  END { cpu /= n; wa /= n; sw /= n
+        printf "us+sy=%.0f%% wa=%.0f%% si+so=%.0f\n", cpu, wa, sw
+        if (sw > 10) v = "الرام (swap)"; else if (wa > 20) v = "الديسك"
+        else if (cpu > 80) v = "المعالج"; else v = "مفيش ضغط"
+        print "الحكم: " v }'
+echo
+echo "== الرام"
+free -h | sed -n '1,2p'
+echo
+echo "== أكبر ٣ CPU"
+ps -eo pid,%cpu,comm --sort=-%cpu | head -4
+echo
+echo "== أكبر ٣ رام"
+ps -eo pid,rss,comm --sort=-rss | head -4
+echo
+echo "== iostat"
+if command -v iostat >/dev/null; then iostat -xz 1 2 | tail -n +4; else echo "مش متسطّب (sudo apt install sysstat)"; fi
+~~~
+
+~~~text الناتج (اتجرّب، الجهاز فاضي)
+== الحمل
+load: 0.77 0.64 0.31 على 16 نواة
+
+== vmstat (٥ ثواني)
+us+sy=0% wa=0% si+so=0
+الحكم: مفيش ضغط
+
+== الرام
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.1Gi        13Gi       3.8Mi       879Mi        14Gi
+
+== أكبر ٣ CPU
+    PID %CPU COMMAND
+      1  0.0 systemd
+   8266  0.0 bash
+   1418  0.0 python3
+
+== أكبر ٣ رام
+    PID   RSS COMMAND
+     23 20228 systemd-journal
+   1418 20200 python3
+   1491 20008 python3
+
+== iostat
+مش متسطّب (sudo apt install sysstat)
+~~~
+
+~~~text مع ١٦ لوب معالج (أجزاء من التقرير)
+الحكم: المعالج
+== أكبر ٣ CPU
+    PID %CPU COMMAND
+   8359  100 sh
+~~~
+
+**كل حتة:** [[/proc/loadavg]] أول ٣ أرقام = متوسط ١ و ٥ و ١٥ دقيقة، و [[read]] بياخدهم من غير أوامر زيادة. المقارنة بالأنوية بـ awk لأن الـ load فيه كسور و bash مبيقارنش كسور. حكم vmstat نفس منطق why-slow. [[comm]] اسم البرنامج بس (أقصر من [[cmd]]). و iostat جوه [[command -v]] فالتقرير بيكمّل من غير sysstat. (الـ load في التشغيلة التانية لسه 0.71 لأنه متوسط دقيقة واللوبات كانت لسه بادئة.)
+
+**الغلطة الشائعة:** تحكم بالـ load لوحده: load 8 على جهاز ١٦ نواة عادي، وعلى جهاز نواتين كارثة. دايمًا قارنه بـ [[nproc]].` },
+        { lvl: 'كبير', t: R`صانع فلاشة آمن`, what: R`[[flash.sh ISO DEVICE]] بـ [[set -euo pipefail]]: بيرفض أي جهاز مش [[RM=1]] أو مش [[TRAN=usb]] (من [[lsblk -dno]])، أو عليه partition متركّبة، أو هو الديسك اللي عليه [[/]]. بيتحقق من [[sha256sum]] الـ ISO قدام ملف [[SHA256SUMS]]، وبيعرض الجهاز وحجمه ويطلب إنك تكتب اسمه بالظبط عشان يكمّل، وبعدين [[dd ... conv=fsync status=progress]]، وبعدين [[cmp]] للتأكد، ولوج بكل خطوة. ووضع [[--image FILE]] للتجربة على ملف بدل جهاز. من دروس «fdisk و mkfs و dd» و «df / du».`, done: R`[[flash.sh x.iso /dev/sda]] (الديسك الأساسي) بيرفض برسالة ويخرج بغير صفر من غير ما يكتب ولا بايت. ISO الـ hash بتاعه غلط بيترفض. وفي [[--image usb.img]] الكتابة بتعدّي، و [[cmp]] بيقول متطابق، والسكربت بيخرج 0. ولو كتبت اسم الجهاز غلط في التأكيد بيلغي.`, ext: R`زوّد تحميل الـ ISO و [[SHA256SUMS]] بـ [[curl]] لوحده، أو وضع «فرمتة exFAT» للفلاشة بعد ما تخلص منها، أو [[--verify-only]] يقارن فلاشة مكتوبة قبل كده بالـ ISO.`, sol: R`**هتشوف إيه:** في وضع [[--image]]: «الـ ISO سليم»، وسؤال التأكيد، وتقدّم dd، و «خلص ومتطابق» وكود 0. تأكيد غلط أو ISO الـ hash بتاعه غلط أو جهاز مش block device = «رفض:» وكود 1 من غير كتابة. وكل خطوة في [[flash.log]].
+
+~~~bash flash.sh
+#!/usr/bin/env bash
+# flash.sh ISO DEVICE        يكتب ISO على فلاشة بعد فحوصات كتير
+# flash.sh ISO --image FILE  نفس الخطوات على ملف (للتجربة)
+set -euo pipefail
+log="$__{LOG:-flash.log}"
+say() { echo "$(date '+%F %T') $*" | tee -a "$log"; }
+die() { say "رفض: $*"; exit 1; }
+
+iso="$__{1:?usage: flash.sh ISO DEVICE | flash.sh ISO --image FILE}"
+[[ -f "$iso" ]] || die "مفيش ملف: $iso"
+if [[ "$__{2:-}" == --image ]]; then
+  target="$__{3:?usage: flash.sh ISO --image FILE}"; mode=image
+  [[ -f "$target" ]] || die "ملف الصورة مش موجود: $target (اعمله بـ truncate -s)"
+else
+  target="$__{2:?usage: flash.sh ISO DEVICE}"; mode=device
+  [[ -b "$target" ]] || die "$target مش block device"
+  read -r rm tran < <(lsblk -dno RM,TRAN "$target")
+  [[ "$rm" == 1 ]]     || die "$target مش removable (RM=$rm)"
+  [[ "$tran" == usb ]] || die "$target مش usb (TRAN=$__{tran:-فاضي})"
+  root=$(lsblk -no PKNAME "$(findmnt -no SOURCE /)" 2>/dev/null || true)
+  [[ "/dev/$root" != "$target" ]] || die "$target هو الديسك اللي عليه النظام"
+  if lsblk -no MOUNTPOINTS "$target" | grep -q .; then die "فيه partition متركّبة على $target"; fi
+fi
+
+sums="$(dirname "$iso")/SHA256SUMS"
+[[ -f "$sums" ]] || die "مفيش $sums جنب الـ ISO"
+( cd "$(dirname "$iso")" && grep -F " $(basename "$iso")" SHA256SUMS | sha256sum -c --quiet ) \
+  || die "الـ sha256 بتاع $(basename "$iso") مش مطابق"
+say "الـ ISO سليم (sha256 مطابق)"
+
+size=$(stat -c %s "$iso")
+if [[ $mode == image ]]; then tsize=$(stat -c %s "$target"); else tsize=$(lsblk -bdno SIZE "$target"); fi
+(( tsize >= size )) || die "الهدف أصغر من الـ ISO ($tsize < $size)"
+echo "هيتمسح كل اللي على: $target ($(numfmt --to=iec "$tsize"))"
+read -r -p "اكتب اسمه بالظبط عشان تكمّل: " ans
+[[ "$ans" == "$target" ]] || die "التأكيد مش مطابق، اتلغى"
+
+say "بكتب $iso على $target"
+dd if="$iso" of="$target" bs=4M conv=notrunc,fsync status=progress
+cmp -n "$size" "$iso" "$target" || die "اللي اتكتب مش مطابق للـ ISO!"
+say "خلص ومتطابق: $target"
+~~~
+
+~~~text الناتج (اتجرّب على ملفات: distro.iso عشوائي 20M و SHA256SUMS ليه و usb.img 64M)
+$ echo usb.img | ./flash.sh distro.iso --image usb.img
+2026-12-23 11:24:51 الـ ISO سليم (sha256 مطابق)
+هيتمسح كل اللي على: usb.img (64M)
+2026-12-23 11:24:51 بكتب distro.iso على usb.img
+5+0 records in
+5+0 records out
+20971520 bytes (21 MB, 20 MiB) copied, 0.0290691 s, 721 MB/s
+2026-12-23 11:24:51 خلص ومتطابق: usb.img
+$ echo nope | ./flash.sh distro.iso --image usb.img; echo "rc=$?"
+2026-12-23 11:24:51 الـ ISO سليم (sha256 مطابق)
+هيتمسح كل اللي على: usb.img (64M)
+2026-12-23 11:24:51 رفض: التأكيد مش مطابق، اتلغى
+rc=1
+$ ./flash.sh distro.iso /tmp; echo "rc=$?"
+2026-12-23 11:24:51 رفض: /tmp مش block device
+rc=1
+$ printf "Q" | dd of=distro.iso bs=1 seek=100 conv=notrunc status=none     # بوّظنا بايت
+$ echo usb.img | ./flash.sh distro.iso --image usb.img; echo "rc=$?"
+distro.iso: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+2026-12-23 11:25:07 رفض: الـ sha256 بتاع distro.iso مش مطابق
+rc=1
+~~~
+
+**كل حتة:**
+- وضع الجهاز: [[-b]] = block device، و [[lsblk -dno RM,TRAN]] لازم 1 و usb، و [[findmnt -no SOURCE /]] + [[PKNAME]] = الديسك اللي عليه [[/]]، و [[MOUNTPOINTS]] مش فاضي = فيه حاجة متركّبة.
+- [[grep -F " NAME" SHA256SUMS | sha256sum -c]] بيفحص سطر الـ ISO بس من ملف فيه هاشات كتير (زي ملفات التوزيعات).
+- الهدف لازم أكبر من الـ ISO، والتأكيد بكتابة الاسم كامل (مش y)، لأن y بتتكتب من غير تفكير.
+- [[dd ... conv=notrunc,fsync]] و [[cmp -n]] زي التمرين.
+- [[die]] بتكتب في اللوج وتخرج 1، فكل رفض متسجّل.
+
+**اللي متجرّبش (اتمنع في الـ lab):** تشغيل السكربت على ديسك حقيقي (زي ديسك النظام) عشان نشوف رسالة [[مش removable]] اتمنع من الأداة اللي بتراجع الأوامر، لأن الهدف block device حقيقي. المنطق نفسه اتشاف: ديسكات الـ container كلها [[RM 0]] في [[lsblk]] (تمرين fdisk #0)، فأول فحص كان هيرفض.
+
+**الغلطة الشائعة:** تعتمد على [[RM=1]] لوحده: فيه ديسكات خارجية SSD بتظهر [[RM 0]] وفلاشات قديمة بتظهر غلط. الفحوصات كلها مع بعض + التأكيد بالاسم.` },
+        { lvl: 'فكرة', t: R`سجل أداء جهازك`, what: R`سكربت بيشتغل في الخلفية ويكتب كل دقيقة سطر CSV فيه الـ load والرام المتاحة واستخدام الديسك وحرارة المعالج ([[sensors]] لو موجود)، وبيطلّع ملخص يومي: أعلى قيمة وإمتى.`, done: R`بعد يوم تقدر تقول الجهاز كان أتقل إمتى وليه (معالج ولا رام)، من الملف بس.`, ext: R`ارسمه بـ [[gnuplot]] أو حوّله لصفحة HTML، أو خلّيه يحفظ أكبر ٣ عمليات لما الـ load يعدّي حد معين عشان تعرف مين السبب.`, sol: R`**هتشوف إيه:** [[run]] بيكتب سطر CSV كل EVERY ثانية، و [[summary]] بيطبع أعلى load وأقل رام متاحة والحرارة (أو «مفيش sensors») ووقت كل واحدة.
+
+~~~bash perf-log.sh
+#!/usr/bin/env bash
+# perf-log.sh run|summary [CSV]
+#   run: سطر كل دقيقة (EVERY ثانية): الوقت، load، الرام المتاحة MB، الديسك %، الحرارة
+#   summary: لكل عمود أعلى (أو أقل) قيمة وإمتى
+csv="$__{2:-$HOME/perf.csv}"
+every="$__{EVERY:-60}"
+sample() {
+  local load avail disk temp
+  read -r load _ < /proc/loadavg
+  avail=$(awk '/^MemAvailable:/ {print int($2/1024)}' /proc/meminfo)
+  disk=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+  temp=$(sensors 2>/dev/null | awk '/^(Package id 0|Tctl|temp1):/ {gsub(/[^0-9.]/, "", $NF); print $NF; exit}')
+  echo "$(date '+%F %T'),$load,$avail,$disk,$__{temp:-}"
+}
+case "$__{1:-}" in
+  run)
+    [[ -s "$csv" ]] || echo "time,load,avail_mb,disk_pct,temp_c" > "$csv"
+    while :; do sample >> "$csv"; sleep "$every"; done ;;
+  summary)
+    awk -F, 'NR == 1 { next }
+      $2 > ml || ml == "" { ml = $2; tl = $1 }
+      $3 < ma || ma == "" { ma = $3; ta = $1 }
+      $5 != "" && ($5 > mt || mt == "") { mt = $5; tt = $1 }
+      END {
+        print "أعلى load:      " ml "  (" tl ")"
+        print "أقل رام متاحة:  " ma " MB  (" ta ")"
+        print "أعلى حرارة:     " (mt == "" ? "مفيش sensors" : mt "°C  (" tt ")")
+      }' "$csv" ;;
+  *) echo "usage: perf-log.sh run|summary [CSV]" >&2; exit 1 ;;
+esac
+~~~
+
+~~~text الناتج (اتجرّب: EVERY=1 لمدة ٧ ثواني، ولوب معالج في النص)
+$ cat perf.csv
+time,load,avail_mb,disk_pct,temp_c
+2026-12-23 11:24:51,1.93,14593,1,
+2026-12-23 11:24:52,1.93,14593,1,
+2026-12-23 11:24:53,1.78,14593,1,
+2026-12-23 11:24:54,1.78,14593,1,
+2026-12-23 11:24:55,1.78,14593,1,
+2026-12-23 11:24:56,1.78,14593,1,
+2026-12-23 11:24:57,1.78,14593,1,
+$ ./perf-log.sh summary perf.csv
+أعلى load:      1.93  (2026-12-23 11:24:51)
+أقل رام متاحة:  14593 MB  (2026-12-23 11:24:51)
+أعلى حرارة:     مفيش sensors
+~~~
+
+**كل حتة:** كل القيم من ملفات الكرنل مباشرة ([[/proc/loadavg]] و [[/proc/meminfo]]) أو أوامر سريعة، عشان السطر ياخد أجزاء من الثانية. [[sensors]] اختياري: لو مش موجود العمود بيفضل فاضي. awk بيمسك أعلى قيمة ووقتها في نفس اللفة. الـ load بيتحدث كل ٥ ثواني في الكرنل ومتوسط دقيقة، فلوب ٣ ثواني ملحقش يرفعه (الأرقام فضلت 1.78)، وده سبب إن السجل الحقيقي يبقى كل دقيقة لساعات. للتشغيل الدائم: [[nohup ./perf-log.sh run &]] أو user service.
+
+**الغلطة الشائعة:** تسجّل كل ثانية لأيام: ملف بمئات آلاف السطور ومعظمه متكرر. دقيقة كفاية، ولو عايز تفاصيل أكتر سجّل لما الـ load يعدّي حد بس.` },
       ],
       items: [
         {
@@ -39,9 +354,89 @@ sudo sensors-detect
 sensors`,
           try: R`على جهازك الحقيقي (مش VM): اعمل [[lsusb]]، ووصّل فلاشة أو ماوس، واعمله تاني وشوف السطر الجديد. واعرف كارت الواي فاي بتاعك والـ driver بتاعه من [[lspci -k]]، وحرارة المعالج دلوقتي.`,
           practice: [
-            { lvl: 'سريع', t: R`على جهازك الحقيقي: [[lspci -k]] ولاقي كارت الشبكة (Ethernet أو Network) والـ driver اللي ماسكه.`, done: R`تحت سطر الكارت فيه [[Kernel driver in use:]] واسم الـ driver. ولو السطر ده مش موجود تحت كارت معين، يبقى لينكس شايف الكارت بس مفيش driver شغّاله، ودي أول حاجة تدوّر عليها لما الواي فاي مش شغال.` },
-            { lvl: 'تطبيق', t: R`اعمل ملف جرد للجهاز [[hw-report.txt]] فيه ٥ أقسام بعناوين: المعالج ([[lscpu | grep 'Model name']])، والرام ([[free -h]])، والديسكات ([[lsblk -d -o NAME,SIZE,MODEL]])، والشاشة ([[lspci | grep -i vga]])، والشبكة ([[sudo lshw -C network -short]]).`, done: R`الملف فيه ٥ عناوين وتحت كل واحد سطر معلومات على الأقل، ولو أمر مش متسطّب السكربت كتب «مش متسطّب» بدل ما يقع أو يسيب القسم فاضي. ده اللي هتبعته لما حد يسألك «جهازك مواصفاته إيه؟».` },
-            { lvl: 'تحدي', t: R`اعرف الجهاز اللي لسه موصّله: [[lsusb > before.txt]]، وصّل فلاشة أو ماوس، [[lsusb > after.txt]]، وبعدين [[diff before.txt after.txt]]. وبعدين [[lsusb -t]] تعرف الـ driver اللي مسكه.`, done: R`[[diff]] بيطلّع سطر واحد أوله [[>]] فيه [[ID xxxx:yyyy]] (رقم الشركة ورقم المنتج) واسم الجهاز، والرقم ده هو اللي هتدوّر بيه لو الجهاز محتاج driver. و [[lsusb -t]] بيوريك جنبه [[Driver=]] (مثلًا [[usb-storage]] للفلاشة).` },
+            { lvl: 'سريع', t: R`على جهازك الحقيقي: [[lspci -k]] ولاقي كارت الشبكة (Ethernet أو Network) والـ driver اللي ماسكه.`, done: R`تحت سطر الكارت فيه [[Kernel driver in use:]] واسم الـ driver. ولو السطر ده مش موجود تحت كارت معين، يبقى لينكس شايف الكارت بس مفيش driver شغّاله، ودي أول حاجة تدوّر عليها لما الواي فاي مش شغال.`, sol: R`~~~bash
+lspci -k
+lspci -k | grep -A3 -iE 'ethernet|network'
+~~~
+
+~~~text شكل الناتج على لابتوب (من الدوكيومنتيشن: مفيش كروت PCI حقيقية في الـ lab)
+02:00.0 Network controller: Intel Corporation Wi-Fi 6 AX201 (rev 20)
+	Subsystem: Intel Corporation Device 0070
+	Kernel driver in use: iwlwifi
+	Kernel modules: iwlwifi
+~~~
+
+**ليه كده:** [[lspci]] بيقرا الكروت المتوصّلة على PCI من [[/sys/bus/pci]]، و [[-k]] بيزوّد تحت كل كارت الـ driver اللي ماسكه ([[Kernel driver in use]]) والـ modules اللي ممكن تمسكه ([[Kernel modules]]). [[grep -A3]] بيطبع السطر و ٣ بعده، فبتشوف الكارت والـ driver سوا. في container التجربة [[lspci]] مكانش متسطب أصلًا ([[command -v lspci]] فاضي)، ولو اتسطب بيوري كروت الـ VM مش جهازك.
+
+**الغلطة الشائعة:** تشوف [[Kernel modules: iwlwifi]] وتفتكره شغال: السطر المهم [[Kernel driver in use]]. لو مش موجود، الـ module مش متحمّل (جرّب [[sudo modprobe iwlwifi]] و [[sudo dmesg | grep -i iwl]]).` },
+            { lvl: 'تطبيق', t: R`اعمل ملف جرد للجهاز [[hw-report.txt]] فيه ٥ أقسام بعناوين: المعالج ([[lscpu | grep 'Model name']])، والرام ([[free -h]])، والديسكات ([[lsblk -d -o NAME,SIZE,MODEL]])، والشاشة ([[lspci | grep -i vga]])، والشبكة ([[sudo lshw -C network -short]]).`, done: R`الملف فيه ٥ عناوين وتحت كل واحد سطر معلومات على الأقل، ولو أمر مش متسطّب السكربت كتب «مش متسطّب» بدل ما يقع أو يسيب القسم فاضي. ده اللي هتبعته لما حد يسألك «جهازك مواصفاته إيه؟».`, sol: R`~~~bash hw-report.sh
+#!/usr/bin/env bash
+# hw-report.sh: جرد الجهاز في hw-report.txt
+part() {                      # part "العنوان" أمر...
+  echo "== $1"; shift
+  if command -v "$1" >/dev/null 2>&1; then
+    out=$("$@" 2>/dev/null)
+    echo "$__{out:-(الأمر اشتغل بس مطلّعش حاجة)}"
+  else
+    echo "مش متسطّب ($1)"
+  fi
+  echo
+}
+{
+  part "المعالج"  bash -c "lscpu | grep 'Model name'"
+  part "الرام"    free -h
+  part "الديسكات" lsblk -d -o NAME,SIZE,MODEL
+  part "الشاشة"   lspci
+  part "الشبكة"   lshw -C network -short
+} > hw-report.txt
+~~~
+
+~~~text الناتج (اتجرّب في container: lspci و lshw مش متسطبين)
+$ ./hw-report.sh; grep -c "^== " hw-report.txt; cat hw-report.txt
+5
+== المعالج
+Model name:     (اسم المعالج)
+
+== الرام
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.2Gi        13Gi       3.9Mi       560Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+== الديسكات
+NAME    SIZE MODEL
+loop0 745.3M
+sda   356.9M Virtual Disk
+sdd       1T Virtual Disk
+...
+
+== الشاشة
+مش متسطّب (lspci)
+
+== الشبكة
+مش متسطّب (lshw)
+~~~
+
+**ليه كده:** [[part]] بتاخد العنوان وبعده الأمر، وبتتأكد بـ [[command -v]] إن البرنامج موجود قبل ما تشغّله. الأوامر اللي فيها pipe بتتبعت كـ [[bash -c "..."]]. كل الأقسام جوه [[{ } > file]] فالملف بيتفتح مرة واحدة. (في الطلب قسم الشبكة بـ [[sudo lshw]]؛ هنا من غير sudo لأن lshw مش متسطب أصلًا، وعلى جهازك [[sudo]] بيطلّع تفاصيل أكتر.)
+
+**الغلطة الشائعة:** [[lspci | grep -i vga]] على طول في السكربت: لو lspci مش موجود، grep بيطبع ولا حاجة والقسم بيطلع فاضي من غير ما تعرف ليه.` },
+            { lvl: 'تحدي', t: R`اعرف الجهاز اللي لسه موصّله: [[lsusb > before.txt]]، وصّل فلاشة أو ماوس، [[lsusb > after.txt]]، وبعدين [[diff before.txt after.txt]]. وبعدين [[lsusb -t]] تعرف الـ driver اللي مسكه.`, done: R`[[diff]] بيطلّع سطر واحد أوله [[>]] فيه [[ID xxxx:yyyy]] (رقم الشركة ورقم المنتج) واسم الجهاز، والرقم ده هو اللي هتدوّر بيه لو الجهاز محتاج driver. و [[lsusb -t]] بيوريك جنبه [[Driver=]] (مثلًا [[usb-storage]] للفلاشة).`, sol: R`~~~bash
+lsusb > before.txt
+# وصّل الفلاشة
+lsusb > after.txt
+diff before.txt after.txt
+lsusb -t
+~~~
+
+~~~text شكل الناتج (من الدوكيومنتيشن: مفيش USB حقيقي في الـ lab)
+3a4
+> Bus 002 Device 004: ID 0781:5583 SanDisk Corp. Ultra Fit
+/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/10p, 10000M
+    |__ Port 002: Dev 004, If 0, Class=Mass Storage, Driver=usb-storage, 5000M
+~~~
+
+**ليه كده:** [[diff]] بيطبع اللي اتغير بس: [[3a4]] = «بعد السطر ٣ في الأول اتضاف السطر ٤ من التاني»، و [[>]] = سطر موجود في التاني بس. [[ID 0781:5583]] = رقم الشركة:رقم المنتج، وده اللي بتدوّر بيه. [[lsusb -t]] شجرة: كل جهاز تحت الـ hub بتاعه، و [[Driver=usb-storage]] يعني لينكس مسكه كفلاشة.
+
+**الغلطة الشائعة:** تقارن [[lsusb]] قبل وبعد وانت ناسي إن رقم [[Device]] بيتغير كل ما توصّل الجهاز تاني: دوّر بالـ ID مش بالرقم.` },
           ],
           mac: ["diff", R`مفيش الأوامر دي على الماك: [[system_profiler SPHardwareDataType]] ملخص الجهاز، و [[system_profiler SPDisplaysDataType]] الشاشة، و [[ioreg -p IOUSB]] أجهزة الـ USB. والحرارة مش متاحة من غير برامج إضافية.`],
           deep: {
@@ -262,9 +657,60 @@ ionice -c3 nice -n 19 rsync -a ~/projects /mnt/backup/
 cat /sys/block/sda/queue/scheduler`,
           try: R`شغّل في ترمنال [[sh -c 'while :; do :; done' &]] مرتين، واحدة عادي وواحدة بـ [[nice -n 19]]، وقيّدهم على core واحد بـ [[taskset -c 0]] قدام كل واحد. افتح [[top]] وقارن عمودي NI و %CPU. وبعدين [[renice]] العادية لـ 19 وشوف اتغيّر إيه، وفي الآخر [[kill %1 %2]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[nice -n 10 sleep 600 &]]، وبعدين [[ps -o pid,ni,cmd -p $!]].`, done: R`عمود [[NI]] فيه 10، والعملية العادية اللي من غير nice (جرّب [[ps -o ni= -p $$]] على الشل نفسه) فيها 0.` },
-            { lvl: 'تطبيق', t: R`كيوزر عادي (مش root): [[sleep 600 &]]، وبعدين [[renice -n 5 -p $!]]، وبعدين حاول ترجّعه [[renice -n 0 -p $!]].`, done: R`الأولى بتشتغل وبتطبع إن الـ priority اتغيّرت من 0 لـ 5. التانية بتفشل بـ [[Permission denied]] و [[echo $?]] = 1: اليوزر العادي يقدر **يزوّد** الـ nice (يبقى أطيب) بس، والتقليل محتاج sudo.` },
-            { lvl: 'تحدي', t: R`شغّل باك أب تقيل بأقل أولوية في المعالج والديسك: [[ionice -c3 nice -n 19 tar -czf /tmp/share.tgz /usr/share 2>/dev/null &]] (فولدر كبير عشان ياخد وقت)، واستنى ثانية، واتأكد من الاتنين وهو شغال، واتأكد إن الأرشيف سليم بعد ما يخلص، وامسحه.`, done: R`[[ionice -p $!]] بيطبع [[idle]]، و [[ps -o ni= -p $!]] بيطبع 19. (لو سألت في نفس اللحظة اللي شغّلته فيها ممكن تلحق [[none: prio 0]] قبل ما ionice يلحق يظبط نفسه، عشان كده الثانية.) وبعد [[wait]]، [[tar -tzf /tmp/share.tgz | head]] بيقرا الأرشيف عادي، يعني الأولوية الواطية مأثرتش على النتيجة، بس على السرعة لما الجهاز مشغول.` },
+            { lvl: 'سريع', t: R`[[nice -n 10 sleep 600 &]]، وبعدين [[ps -o pid,ni,cmd -p $!]].`, done: R`عمود [[NI]] فيه 10، والعملية العادية اللي من غير nice (جرّب [[ps -o ni= -p $$]] على الشل نفسه) فيها 0.`, sol: R`~~~bash
+nice -n 10 sleep 600 &
+ps -o pid,ni,cmd -p $!
+ps -o ni= -p $$
+~~~
+
+~~~text الناتج (اتجرّب)
+    PID  NI CMD
+   8080  10 sleep 600
+  0
+~~~
+
+**ليه كده:** [[nice -n 10]] بيشغّل الأمر بـ niceness 10 (من -20 أعلى أولوية لـ 19 أقلها). [[NI]] في [[ps]] هو الرقم ده. الشيل نفسه ([[$$]]) بـ 0 لأنه اتشغّل عادي، وأي حاجة تشغّلها منه بتورث رقمه.
+
+**الغلطة الشائعة:** [[nice -10 cmd]]: معناها [[-n 10]] مش سالب ١٠ (الشرطة هنا علامة خيار). عشان سالب: [[sudo nice -n -10 cmd]].` },
+            { lvl: 'تطبيق', t: R`كيوزر عادي (مش root): [[sleep 600 &]]، وبعدين [[renice -n 5 -p $!]]، وبعدين حاول ترجّعه [[renice -n 0 -p $!]].`, done: R`الأولى بتشتغل وبتطبع إن الـ priority اتغيّرت من 0 لـ 5. التانية بتفشل بـ [[Permission denied]] و [[echo $?]] = 1: اليوزر العادي يقدر **يزوّد** الـ nice (يبقى أطيب) بس، والتقليل محتاج sudo.`, sol: R`~~~bash
+sleep 600 &
+renice -n 5 -p $!; echo $?
+renice -n 0 -p $!; echo $?
+ps -o ni= -p $!
+~~~
+
+~~~text الناتج (اتجرّب كيوزر عادي)
+8086 (process ID) old priority 0, new priority 5
+0
+renice: failed to set priority for 8086 (process ID): Permission denied
+1
+  5
+~~~
+
+**ليه كده:** اليوزر العادي يقدر يخلّي عملياته «أطيب» (رقم أكبر) بس، ومينفعش يرجّعها، حتى للرقم اللي كانت عليه. ده عشان محدش يرفع أولوية برامجه على حساب الباقي. [[ps]] أكّد إنها فضلت 5. بـ [[sudo renice -n 0 -p PID]] كانت هتنجح.
+
+**الغلطة الشائعة:** [[renice 5 PID]] من غير [[-n]] و [[-p]]: نسخ قديمة كانت بتفهمها، والجديدة بتحذّر أو بتفهم الرقم غلط. اكتبهم صريحين.` },
+            { lvl: 'تحدي', t: R`شغّل باك أب تقيل بأقل أولوية في المعالج والديسك: [[ionice -c3 nice -n 19 tar -czf /tmp/share.tgz /usr/share 2>/dev/null &]] (فولدر كبير عشان ياخد وقت)، واستنى ثانية، واتأكد من الاتنين وهو شغال، واتأكد إن الأرشيف سليم بعد ما يخلص، وامسحه.`, done: R`[[ionice -p $!]] بيطبع [[idle]]، و [[ps -o ni= -p $!]] بيطبع 19. (لو سألت في نفس اللحظة اللي شغّلته فيها ممكن تلحق [[none: prio 0]] قبل ما ionice يلحق يظبط نفسه، عشان كده الثانية.) وبعد [[wait]]، [[tar -tzf /tmp/share.tgz | head]] بيقرا الأرشيف عادي، يعني الأولوية الواطية مأثرتش على النتيجة، بس على السرعة لما الجهاز مشغول.`, sol: R`~~~bash
+ionice -c3 nice -n 19 tar -czf /tmp/usr.tgz /usr 2>/dev/null &
+sleep 1; ionice -p $!; ps -o ni= -p $!
+wait $!; echo "rc=$?"
+tar -tzf /tmp/usr.tgz | head -2
+rm /tmp/usr.tgz
+~~~
+
+~~~text الناتج (اتجرّب: /usr بدل /usr/share لأن /usr/share في الـ container صغير وخلص قبل الثانية)
+idle
+ 19
+rc=0
+usr/
+usr/bin/
+~~~
+
+**ليه كده:** [[ionice -c3]] = كلاس idle: الديسك بيخدمه بس لما محدش تاني محتاجه. و [[nice -n 19]] أقل أولوية على المعالج. الاتنين بيتورثوا لـ tar. [[wait]] بيستنى الخلفية ويرجّع كودها (0). الأرشيف اتقري عادي: الأولوية بتأثر على السرعة لما الجهاز مشغول بس، مش على النتيجة.
+
+**الغلطة اللي ظهرت في التجربة:** أول مرة على [[/usr/share]] tar خلص قبل الثانية، و [[ionice -p]] قال [[ioprio_get failed: No such process]] و [[ps]] مطبعش حاجة: العملية مبقتش موجودة. اسأل وهي شغالة، أو خلّي الشغلانة أطول.
+
+**الغلطة الشائعة:** [[nice -n 19 ionice -c3 cmd]] مع ionice قديم أو scheduler مبيدعمش الكلاسات ([[none]] في [[/sys/block/*/queue/scheduler]]): الـ idle مالوش تأثير. شوف الـ scheduler الأول.` },
           ],
           mac: ["diff", R`[[nice]] و [[renice]] موجودين بنفس الشكل، ومفيش [[ionice]]: [[taskpolicy -b أمر]] بيشغّله في الخلفية بأقل أولوية للمعالج والديسك.`],
           deep: {
@@ -488,9 +934,68 @@ ps -eo pid,rss,cmd --sort=-rss | head -6
 sudo dmesg | grep -i 'out of memory'`,
           try: R`اعرض [[free -h]] واكتب رقم [[buff/cache]] و [[available]]. اقرا ملف كبير ([[cat bigfile > /dev/null]] أو أي فيديو) واعرضه تاني: مين اتغيّر ومين لأ؟ وبعدين اعرف أكبر ٥ برامج بتاكل رام.`,
           practice: [
-            { lvl: 'سريع', t: R`اطبع الرام المتاحة بالميجا كرقم واحد ينفع في سكربت: [[free -m | awk '/^Mem:/{print $7}']].`, done: R`بيطبع رقم واحد، وهو نفس الرقم اللي تحت [[available]] في [[free -m]] (العمود السابع في سطر [[Mem:]]).` },
-            { lvl: 'تطبيق', t: R`شوف الكاش بعينك: [[free -m]] واكتب [[buff/cache]]، وبعدين اعمل ملف ١ جيجا ([[dd if=/dev/zero of=c.bin bs=1M count=1000 status=none]]) وبص تاني، وبعدين [[rm c.bin]] وبص تالت مرة.`, done: R`[[buff/cache]] زاد تقريبًا ١٠٠٠ ميجا بعد الـ dd، ورجع نزل بعد ما مسحت الملف. و [[used]] متغيّرش كتير، يعني لينكس بيستخدم الرام الفاضية كاش للملفات، وده مش «رام اتملت».` },
-            { lvl: 'تحدي', t: R`[[mem-alert.sh PERCENT]] بيقرا [[MemTotal]] و [[MemAvailable]] من [[/proc/meminfo]]، ولو المتاح أقل من النسبة دي من الكلي يطبع تحذير وأكبر ٥ عمليات بالرام ([[ps -eo pid,rss,cmd --sort=-rss]]) ويخرج 1.`, done: R`[[./mem-alert.sh 101]] (المتاح أكيد أقل من ١٠١٪) بيطبع التحذير وجدول ٥ عمليات و [[echo $?]] = 1. [[./mem-alert.sh 0]] مبيطبعش حاجة و [[echo $?]] = 0. والحساب بالأرقام الصحيحة بس (bash مبيعرفش كسور)، فاضرب في 100 قبل ما تقسم.` },
+            { lvl: 'سريع', t: R`اطبع الرام المتاحة بالميجا كرقم واحد ينفع في سكربت: [[free -m | awk '/^Mem:/{print $7}']].`, done: R`بيطبع رقم واحد، وهو نفس الرقم اللي تحت [[available]] في [[free -m]] (العمود السابع في سطر [[Mem:]]).`, sol: R`~~~bash
+free -m | awk '/^Mem:/{print $7}'
+free -m | head -2
+~~~
+
+~~~text الناتج (اتجرّب)
+14489
+               total        used        free      shared  buff/cache   available
+Mem:           15697        1207       14125           3         585       14489
+~~~
+
+**ليه كده:** [[-m]] بالميجا كأرقام صحيحة (مش [[-h]] اللي فيه حروف). [[/^Mem:/]] السطر اللي أوله Mem، و [[$7]] العمود السابع = [[available]]. ده الرقم اللي يهمك: الرام اللي برنامج جديد يقدر ياخدها من غير swap (الفاضي + الكاش اللي ينفع يتساب).
+
+**الغلطة الشائعة:** تاخد [[$4]] (free) في سكربت تنبيه: على سيرفر شغال من أيام بيبقى صغير جدًا لأن لينكس بيملا الفاضي كاش، فالتنبيه هيضرب طول الوقت.` },
+            { lvl: 'تطبيق', t: R`شوف الكاش بعينك: [[free -m]] واكتب [[buff/cache]]، وبعدين اعمل ملف ١ جيجا ([[dd if=/dev/zero of=c.bin bs=1M count=1000 status=none]]) وبص تاني، وبعدين [[rm c.bin]] وبص تالت مرة.`, done: R`[[buff/cache]] زاد تقريبًا ١٠٠٠ ميجا بعد الـ dd، ورجع نزل بعد ما مسحت الملف. و [[used]] متغيّرش كتير، يعني لينكس بيستخدم الرام الفاضية كاش للملفات، وده مش «رام اتملت».`, sol: R`~~~bash
+free -m | sed -n 2p
+dd if=/dev/zero of=c.bin bs=1M count=1000 status=none; free -m | sed -n 2p
+rm c.bin; free -m | sed -n 2p
+~~~
+
+~~~text الناتج (اتجرّب)
+Mem:           15697        1207       14125           3         585       14489
+Mem:           15697        1222       13098           3        1610       14475
+Mem:           15697        1183       14149           3         585       14513
+~~~
+
+**ليه كده:** الملف اللي اتكتب فضل في الرام كـ page cache: [[buff/cache]] زاد من 585 لـ 1610 (حوالي ١٠٢٥ ميجا) و [[free]] نزل بنفس القدر، بس [[available]] متحركش تقريبًا (14489 ← 14475) لأن الكاش ده ينفع يتساب في أي لحظة. بعد [[rm]] الكاش بتاع الملف اتشال على طول ورجع 585.
+
+**الغلطة الشائعة:** [[echo 3 > /proc/sys/vm/drop_caches]] عشان «تنضّف الرام»: بيخلّي الجهاز أبطأ لحد ما الكاش يتملي تاني، ومفيش أي فايدة غير في قياسات الأداء.` },
+            { lvl: 'تحدي', t: R`[[mem-alert.sh PERCENT]] بيقرا [[MemTotal]] و [[MemAvailable]] من [[/proc/meminfo]]، ولو المتاح أقل من النسبة دي من الكلي يطبع تحذير وأكبر ٥ عمليات بالرام ([[ps -eo pid,rss,cmd --sort=-rss]]) ويخرج 1.`, done: R`[[./mem-alert.sh 101]] (المتاح أكيد أقل من ١٠١٪) بيطبع التحذير وجدول ٥ عمليات و [[echo $?]] = 1. [[./mem-alert.sh 0]] مبيطبعش حاجة و [[echo $?]] = 0. والحساب بالأرقام الصحيحة بس (bash مبيعرفش كسور)، فاضرب في 100 قبل ما تقسم.`, sol: R`~~~bash mem-alert.sh
+#!/usr/bin/env bash
+# mem-alert.sh PERCENT: لو الرام المتاحة أقل من PERCENT% من الكلي: تحذير وأكبر ٥ ويخرج 1
+min="$__{1:?usage: mem-alert.sh PERCENT}"
+[[ "$min" =~ ^[0-9]+$ ]] || { echo "usage: mem-alert.sh PERCENT" >&2; exit 2; }
+total=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
+avail=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+pct=$(( avail * 100 / total ))
+(( pct >= min )) && exit 0
+echo "⚠ الرام المتاحة $__{pct}% بس ($(( avail / 1024 )) من $(( total / 1024 )) ميجا)، الحد $__{min}%"
+ps -eo pid,rss,cmd --sort=-rss | head -6
+exit 1
+~~~
+
+~~~text الناتج (اتجرّب)
+$ ./mem-alert.sh 101; echo "rc=$?"
+⚠ الرام المتاحة 92% بس (14509 من 15697 ميجا)، الحد 101%
+    PID   RSS CMD
+     23 20224 /usr/lib/systemd/systemd-journald
+   1418 20200 /usr/bin/python3 -m http.server 8090
+   1491 20008 /usr/bin/python3 -m http.server 8080
+      1 12404 /sbin/init
+   4287  8272 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+rc=1
+$ ./mem-alert.sh 0; echo "rc=$?"
+rc=0
+$ bash -c 'echo $(( 3 / 4 * 100 )) $(( 3 * 100 / 4 ))'
+0 75
+~~~
+
+**ليه كده:** [[/proc/meminfo]] بالـ KB، و awk بيطلّع الرقم من السطر. الحساب [[avail * 100 / total]]: الضرب الأول. آخر سطر بيوضح ليه: [[3 / 4]] في bash = 0 (قسمة صحيحة بتشيل الكسر) فالنتيجة 0، و [[3 * 100 / 4]] = 75. [[RSS]] بالـ KB والجدول مترتب من الأكبر.
+
+**الغلطة الشائعة:** تقرا [[free -h]] بـ awk وتحسب على [[14Gi]]: حروف، و bash مبيعرفش يحسب عليها.` },
           ],
           mac: ["diff", R`مفيش [[free]] على الماك: [[vm_stat]] (بالـ pages، كل page 16384 byte على Apple Silicon)، و [[top -l 1 | grep PhysMem]] سطر ملخص، و Activity Monitor ← Memory فيه «Memory Pressure» وده الأوضح.`],
           deep: {
@@ -669,9 +1174,82 @@ iostat -xz 1 3
 iostat -xz -d 2 3 nvme0n1`,
           try: R`افتح ترمنالين. في الأول [[vmstat 1]]. وفي التاني: مرة شغّل حمل على المعالج ([[sh -c 'while :; do :; done' &]] كذا مرة)، ومرة حمل على الديسك ([[dd if=/dev/zero of=big.bin bs=1M count=2000 oflag=direct]]). شوف أنهي أعمدة اتحركت في كل مرة، وامسح [[big.bin]] واقفل اللوب بـ [[kill]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[vmstat 1 5]] واقرا العواميد [[r]] و [[us]] و [[id]] و [[wa]].`, done: R`فيه سطرين عناوين وتحتهم ٥ سطور أرقام، سطر كل ثانية، والأمر بيقف لوحده. أول سطر أرقام متوسط من وقت ما الجهاز قام، فالحالة «دلوقتي» في اللي بعده.` },
-            { lvl: 'تطبيق', t: R`حمل معالج: شغّل [[sh -c 'while :; do :; done' &]] بعدد [[nproc]]، وراقب [[vmstat 1 5]]، وبعدين اقفلهم كلهم بـ [[kill $(jobs -p)]] وراقب تاني.`, done: R`وهم شغالين، [[r]] بقى قريب من [[nproc]] أو أكتر، و [[us]] قرّب من 100 و [[id]] قرّب من 0. بعد الـ kill رجعوا: [[id]] عالي و [[r]] صغير. ده شكل «الجهاز بطيء بسبب المعالج».` },
-            { lvl: 'تحدي', t: R`[[why-slow.sh]] بيشغّل [[vmstat 1 6]]، ويتجاهل أول سطر أرقام، ويحسب بـ [[awk]] متوسط [[us+sy]] و [[wa]] و [[si+so]]، ويطبع حكم واحد: «المعالج» أو «الديسك» أو «الرام (swap)» أو «مفيش ضغط».`, done: R`وفيه لوبات المعالج اللي في التمرين اللي فات شغالة بيطبع «المعالج». والجهاز فاضي بيطبع «مفيش ضغط» ويخرج 0، وأي حكم تاني بيخرج 1. والسكربت بيخلص في حوالي ٦ ثواني.` },
+            { lvl: 'سريع', t: R`[[vmstat 1 5]] واقرا العواميد [[r]] و [[us]] و [[id]] و [[wa]].`, done: R`فيه سطرين عناوين وتحتهم ٥ سطور أرقام، سطر كل ثانية، والأمر بيقف لوحده. أول سطر أرقام متوسط من وقت ما الجهاز قام، فالحالة «دلوقتي» في اللي بعده.`, sol: R`~~~bash
+nproc
+vmstat 1 5
+~~~
+
+~~~text الناتج (اتجرّب)
+16
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0      0 14482568   6404 593272    0    0   566   379 1017    0  0  0 100  0  0  0
+ 0  0      0 14482372   6404 593096    0    0     0     0  366  321  0  0 100  0  0  0
+ 0  0      0 14482372   6404 593096    0    0     0     0  444  582  0  0 100  0  0  0
+ 0  0      0 14482372   6408 593096    0    0     0    12  379  483  0  0 100  0  0  0
+ 0  0      0 14482372   6416 593096    0    0     0   532  354  459  0  0 100  0  0  0
+~~~
+
+**ليه كده:** [[1 5]] = كل ثانية، ٥ مرات. [[r]] عمليات مستنية أو شغالة على المعالج، [[b]] مستنية ديسك. [[us]] وقت برامجك، [[sy]] الكرنل، [[id]] فاضي، [[wa]] مستني ديسك. أول سطر متوسط من وقت ما الجهاز قام (لاحظ [[bi]] 566 فيه بس)، والحالة الحقيقية في اللي بعده: الجهاز فاضي (id 100).
+
+**الغلطة الشائعة:** تحكم من أول سطر لوحده ([[vmstat]] من غير أرقام): ده متوسط أيام، مش اللحظة.` },
+            { lvl: 'تطبيق', t: R`حمل معالج: شغّل [[sh -c 'while :; do :; done' &]] بعدد [[nproc]]، وراقب [[vmstat 1 5]]، وبعدين اقفلهم كلهم بـ [[kill $(jobs -p)]] وراقب تاني.`, done: R`وهم شغالين، [[r]] بقى قريب من [[nproc]] أو أكتر، و [[us]] قرّب من 100 و [[id]] قرّب من 0. بعد الـ kill رجعوا: [[id]] عالي و [[r]] صغير. ده شكل «الجهاز بطيء بسبب المعالج».`, sol: R`~~~bash
+for i in $(seq "$(nproc)"); do sh -c 'while :; do :; done' & done
+vmstat 1 5
+kill $(jobs -p)
+vmstat 1 3
+~~~
+
+~~~text الناتج (اتجرّب على ١٦ نواة)
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+19  0      0 14480744   6420 593092    0    0   566   379 1016    0  0  0 100  0  0  0
+16  0      0 14480744   6420 593092    0    0     0     0 3953  345 99  0  1  0  0  0
+16  0      0 14480744   6420 593096    0    0     0     0 4086  266 100  0  0  0  0  0
+16  0      0 14480096   6420 593096    0    0     0     0 5651 4605 99  1  0  0  0  0
+16  0      0 14480096   6420 593148    0    0     0     0 5621 4350 99  1  0  0  0  0
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0      0 14479880   6420 593148    0    0   565   379 1018    0  0  0 100  0  0  0
+ 0  0      0 14479880   6428 593148    0    0     0    40  344  404  0  0 100  0  0  0
+ 0  0      0 14482492   6428 593148    0    0     0     0  467  674  0  0 100  0  0  0
+~~~
+
+**ليه كده:** ١٦ لوب = ١٦ عملية عايزة معالج طول الوقت، فـ [[r]] بقى 16 (والسطر الأول 19 لأنه وقت التشغيل)، و [[us]] 99-100 و [[id]] 0. [[jobs -p]] أرقام كل اللي في الخلفية من الشيل ده، فـ [[kill]] قفلهم مرة واحدة، والأرقام رجعت ([[id]] 100). لو [[r]] أكبر من [[nproc]] باستمرار، فيه طابور.
+
+**الغلطة الشائعة:** تشغّل اللوبات وتنسى تقفلهم: الجهاز يفضل سخن والمروحة شغالة. [[jobs]] يوريك إيه لسه شغال.` },
+            { lvl: 'تحدي', t: R`[[why-slow.sh]] بيشغّل [[vmstat 1 6]]، ويتجاهل أول سطر أرقام، ويحسب بـ [[awk]] متوسط [[us+sy]] و [[wa]] و [[si+so]]، ويطبع حكم واحد: «المعالج» أو «الديسك» أو «الرام (swap)» أو «مفيش ضغط».`, done: R`وفيه لوبات المعالج اللي في التمرين اللي فات شغالة بيطبع «المعالج». والجهاز فاضي بيطبع «مفيش ضغط» ويخرج 0، وأي حكم تاني بيخرج 1. والسكربت بيخلص في حوالي ٥ ثواني (٦ عينات، بين كل اتنين ثانية).`, sol: R`~~~bash why-slow.sh
+#!/usr/bin/env bash
+# why-slow.sh: vmstat ٦ ثواني وحكم واحد: المعالج أو الديسك أو الرام (swap) أو مفيش ضغط
+vmstat 1 6 | awk 'NR > 3 {
+    cpu += $13 + $14; wa += $16; sw += $7 + $8; n++
+  }
+  END {
+    cpu /= n; wa /= n; sw /= n
+    printf "متوسط: us+sy=%.0f%% wa=%.0f%% si+so=%.0f\n", cpu, wa, sw
+    if (sw > 10)       { print "الحكم: الرام (swap)"; exit 1 }
+    else if (wa > 20)  { print "الحكم: الديسك"; exit 1 }
+    else if (cpu > 80) { print "الحكم: المعالج"; exit 1 }
+    else               { print "الحكم: مفيش ضغط"; exit 0 }
+  }'
+~~~
+
+~~~text الناتج (اتجرّب)
+$ time ./why-slow.sh; echo "rc=$?"
+متوسط: us+sy=0% wa=0% si+so=0
+الحكم: مفيش ضغط
+
+real	0m5.007s
+rc=0
+$ ./why-slow.sh; echo "rc=$?"          # ومعاه ١٦ لوب معالج
+متوسط: us+sy=100% wa=0% si+so=0
+الحكم: المعالج
+rc=1
+~~~
+
+**ليه كده:** [[NR > 3]] بيعدّي سطرين العناوين وأول سطر أرقام (المتوسط من وقت التشغيل). أرقام العواميد من سطر العناوين: [[si]] 7 و [[so]] 8 و [[us]] 13 و [[sy]] 14 و [[wa]] 16. الترتيب في الحكم مقصود: الـ swap الأول لأنه بيعمل [[wa]] و CPU عالي كأعراض جانبية. [[exit]] جوه awk هو كود السكربت لأن awk آخر أمر في الـ pipe.
+
+**الغلطة الشائعة:** أرقام العواميد بتختلف بين النسخ: النسخة دي فيها عمود [[gu]] في الآخر، ونسخ قديمة مفيهاش [[st]]. لو هتشغّله على أجهزة مختلفة، دوّر على رقم العمود من سطر العناوين بدل ما تكتبه ثابت.` },
           ],
           mac: ["diff", R`على الماك [[vm_stat 1]] (بالـ pages مش KB، وأعمدة تانية) و [[iostat -w 1]] (نسخة BSD، أعمدة أقل)، و [[top -o cpu]]. والأوضح Activity Monitor.`],
           deep: {
@@ -867,9 +1445,84 @@ ffmpeg -ss 5 -t 3 -i out.mp4 -vf "fps=10,scale=480:-1:flags=lanczos,split[a][b];
 ffprobe -v error -show_entries format=duration,size -of default=nw=1 small.mp4`,
           try: R`لو معندكش فيديو، اعمل واحد تجربة: [[ffmpeg -f lavfi -i testsrc2=duration=10:size=1920x1080:rate=30 -f lavfi -i sine=frequency=440:duration=10 -c:v libx264 -c:a aac -shortest in.mov]]. بعدين جرّب كل سطر في المثال وقارن الأحجام بـ [[ls -lh]]، وشغّل الـ GIF في المتصفح.`,
           practice: [
-            { lvl: 'سريع', t: R`اعمل فيديو تجربة ١٠ ثواني بأمر الـ [[testsrc2]] اللي في الـ try، وبعدين اعرف مدته كرقم بس: [[ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 in.mov]].`, done: R`بيطبع رقم واحد بس في سطر لوحده (المدة بالثواني بكسور، حوالي 10)، من غير كل البيانات اللي ffprobe بيطبعها عادةً، فتقدر تحطه في متغير في سكربت: [[d=$(ffprobe ...)]].` },
-            { lvl: 'تطبيق', t: R`قص ٥ ثواني من الثانية ٣ بطريقتين: [[ffmpeg -ss 3 -t 5 -i in.mov -c copy clipc.mov]] (من غير encode) و [[ffmpeg -ss 3 -t 5 -i in.mov clipr.mp4]] (بـ encode)، وقارن المدة بـ ffprobe والوقت اللي كل واحد أخده.`, done: R`الاتنين حوالي ٥ ثواني، بس [[-c copy]] خلص في لحظة لأنه بينسخ من غير ما يفك الفيديو، وأوله بيتحرك لأقرب keyframe فممكن يبدأ أبدر أو يطلع مختلف شوية. اللي بـ encode أبطأ بس بيبدأ في المكان اللي طلبته بالظبط.` },
-            { lvl: 'تحدي', t: R`[[to720.sh]] بيلف على كل [[*.mov]] في الفولدر، ويحوّل كل واحد لـ [[NAME-720p.mp4]] بـ [[-vf scale=-2:720]]، ويتعدّى الملفات اللي اتحوّلت قبل كده، ويكتب لوج.`, done: R`[[ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 in-720p.mp4]] بيطبع 720. التشغيل التاني بيطبع «موجود، هعدّيه» لكل ملف وبيخلص في ثانية. وملف [[.mov]] بايظ بيتكتب في اللوج والسكربت بيكمّل على الباقي.` },
+            { lvl: 'سريع', t: R`اعمل فيديو تجربة ١٠ ثواني بأمر الـ [[testsrc2]] اللي في الـ try، وبعدين اعرف مدته كرقم بس: [[ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 in.mov]].`, done: R`بيطبع رقم واحد بس في سطر لوحده (المدة بالثواني بكسور، حوالي 10)، من غير كل البيانات اللي ffprobe بيطبعها عادةً، فتقدر تحطه في متغير في سكربت: [[d=$(ffprobe ...)]].`, sol: R`~~~bash
+ffmpeg -v error -y -f lavfi -i testsrc2=duration=10:size=1920x1080:rate=30 -f lavfi -i sine=frequency=440:duration=10 -c:v libx264 -c:a aac -shortest in.mov
+ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 in.mov
+d=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 in.mov); echo "المدة: $d"
+~~~
+
+~~~text الناتج (اتجرّب في Git Bash، ffmpeg 9.0.2)
+10.000000
+المدة: 10.000000
+~~~
+
+**ليه كده:** [[-v error]] بيسكّت كل حاجة غير الأخطاء. [[-show_entries format=duration]] حقل واحد من قسم format. [[-of default=nw=1:nk=1]]: [[nw]] (noprint_wrappers) من غير «[FORMAT]» حواليه، و [[nk]] (nokey) القيمة من غير [[duration=]]. فالناتج رقم بس ينفع في متغير.
+
+**الغلطة الشائعة:** تقرا المدة من [[ffmpeg -i in.mov 2>&1 | grep Duration]]: شكلها [[00:00:10.00]] ومحتاج تحوّلها، وشكل الناتج بيتغير بين النسخ.` },
+            { lvl: 'تطبيق', t: R`قص ٥ ثواني من الثانية ٣ بطريقتين: [[ffmpeg -ss 3 -t 5 -i in.mov -c copy clipc.mov]] (من غير encode) و [[ffmpeg -ss 3 -t 5 -i in.mov clipr.mp4]] (بـ encode)، وقارن المدة بـ ffprobe والوقت اللي كل واحد أخده.`, done: R`الاتنين حوالي ٥ ثواني، بس [[-c copy]] خلص في لحظة لأنه بينسخ من غير ما يفك الفيديو، وأوله بيتحرك لأقرب keyframe فممكن يبدأ أبدر أو يطلع مختلف شوية. اللي بـ encode أبطأ بس بيبدأ في المكان اللي طلبته بالظبط.`, sol: R`~~~bash
+time ffmpeg -v error -y -ss 3 -t 5 -i in.mov -c copy clipc.mov
+time ffmpeg -v error -y -ss 3 -t 5 -i in.mov clipr.mp4
+for f in clipc.mov clipr.mp4; do echo "$f $(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 $f)"; done
+ffprobe -v error -select_streams v:0 -skip_frame nokey -show_entries frame=pts_time -of csv=p=0 in.mov
+~~~
+
+~~~text الناتج (اتجرّب في Git Bash)
+real	0m0.068s
+real	0m1.455s
+clipc.mov 5.066667
+clipr.mp4 5.000000
+0.000000,
+8.333333
+~~~
+
+**ليه كده:** [[-c copy]] بينسخ الـ packets زي ما هي من غير فك وتركيب، فخلص في 0.07 ثانية بدل 1.5. بس الفيديو المضغوط مينفعش يبدأ غير من keyframe، والـ keyframes في الملف ده عند 0 و 8.33 بس (آخر أمر). فالنسخة بـ copy بدأت فعلًا من 0 ومعاها علامة «اعرض من 3»، ومدتها 5.07، وفيها 242 كادر بدل 150 (اتعدّوا بـ [[-count_packets]])، وحجمها 6.5M مقابل 3.9M. اللي بـ encode مظبوط بالكادر (5.000).
+
+**الغلطة الشائعة:** تقص بـ [[-c copy]] وتبعت المقطع لحد يرفعه على موقع بيتجاهل العلامة دي: يلاقي ٣ ثواني زيادة في الأول أو صورة واقفة.` },
+            { lvl: 'تحدي', t: R`[[to720.sh]] بيلف على كل [[*.mov]] في الفولدر، ويحوّل كل واحد لـ [[NAME-720p.mp4]] بـ [[-vf scale=-2:720]]، ويتعدّى الملفات اللي اتحوّلت قبل كده، ويكتب لوج.`, done: R`[[ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 in-720p.mp4]] بيطبع 720. التشغيل التاني بيطبع «موجود، هعدّيه» لكل ملف وبيخلص في ثانية. وملف [[.mov]] بايظ بيتكتب في اللوج والسكربت بيكمّل على الباقي.`, sol: R`~~~bash to720.sh
+#!/usr/bin/env bash
+# to720.sh: كل *.mov في الفولدر لـ NAME-720p.mp4، ويعدّي اللي اتعمل، ولوج
+log=to720.log
+shopt -s nullglob
+for f in *.mov; do
+  out="$__{f%.mov}-720p.mp4"
+  if [[ -s "$out" ]]; then
+    echo "موجود، هعدّيه: $out"
+    continue
+  fi
+  if ffmpeg -v error -nostdin -y -i "$f" -vf scale=-2:720 -c:v libx264 -crf 23 -c:a aac "$out.tmp.mp4" 2>> "$log"; then
+    mv "$out.tmp.mp4" "$out"
+    echo "$(date '+%F %T') OK $f -> $out" | tee -a "$log"
+  else
+    rm -f "$out.tmp.mp4"
+    echo "$(date '+%F %T') FAIL $f" | tee -a "$log"
+  fi
+done
+~~~
+
+~~~text الناتج (اتجرّب في Git Bash: a.mov و "b c.mov" و broken.mov أول 5000 بايت)
+$ time bash to720.sh
+2026-12-23 13:22:32 OK a.mov -> a-720p.mp4
+2026-12-23 13:22:34 OK b c.mov -> b c-720p.mp4
+2026-12-23 13:22:34 FAIL broken.mov
+
+real	0m3.349s
+$ ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 a-720p.mp4
+720
+$ time bash to720.sh
+موجود، هعدّيه: a-720p.mp4
+موجود، هعدّيه: b c-720p.mp4
+2026-12-23 13:22:34 FAIL broken.mov
+
+real	0m0.191s
+$ head -3 to720.log
+2026-12-23 13:22:32 OK a.mov -> a-720p.mp4
+2026-12-23 13:22:34 OK b c.mov -> b c-720p.mp4
+[in#0 @ 000001d0361739c0] moov atom not found
+~~~
+
+**ليه كده:** [[scale=-2:720]] الارتفاع 720 والعرض يتحسب بنفس النسبة ويتقرّب لرقم زوجي ([[-2]]، لأن h264 محتاج أبعاد زوجية). [[-nostdin]] مهم جوه لوب: من غيره ffmpeg بيقرا من الـ stdin ويبوّظ اللوب. الكتابة في [[.tmp.mp4]] وبعدين [[mv]]، فتحويل اتقطع ميتحسبش «موجود». و [[nullglob]] لو مفيش [[.mov]] اللوب ميلفّش على الكلمة [[*.mov]] نفسها. الملف البايظ: أخطاء ffmpeg في اللوج ([[moov atom not found]]) والسكربت كمّل.
+
+**الغلطة الشائعة:** [[-vf scale=1280:720]] ثابت: فيديو موبايل طولي (1080×1920) هيتمط ويتشوّه.` },
           ],
           mac: ["both", R`[[brew install ffmpeg]] ونفس الأوامر بالظبط. وعلى ويندوز [[winget install Gyan.FFmpeg]] وبعدين افتح ترمنال جديد عشان الـ PATH يتحدّث.`],
           deep: {
@@ -1143,9 +1796,66 @@ sudo dd if=ubuntu.iso of=/dev/sdX bs=4M status=progress conv=fsync
 sync`,
           try: R`من غير فلاشة حقيقية: [[truncate -s 2G usb.img]] و [[sudo losetup -fP --show usb.img]]، واستخدم الـ [[/dev/loopN]] اللي طلع مكان sdX في كل الأوامر: امسحه، واعمل partition بـ fdisk بإيدك (g و n و w)، وفرمته exFAT، واقرا [[blkid]]. وفي الآخر [[sudo losetup -d]] وامسح [[usb.img]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[lsblk -o NAME,SIZE,TYPE,TRAN,RM,MODEL]] قبل وبعد ما توصّل فلاشة.`, done: R`الفلاشة بتظهر سطر جديد نوعه [[disk]] وفيه [[RM]] = 1 و [[TRAN]] = usb وحجمها قريب من المكتوب عليها، وده الاسم اللي هتكتبه بدل sdX. والديسك اللي عليه النظام [[RM]] = 0. لو اتلخبطت بين الاتنين، وقّف.` },
-            { lvl: 'تطبيق', t: R`جدول partitions على ملف بدل فلاشة (مش محتاج root): [[truncate -s 1G disk.img]]، وبعدين [[parted -s disk.img mklabel gpt mkpart data ext4 1MiB 100%]]، وبعدين [[fdisk -l disk.img]].`, done: R`[[fdisk -l]] بيقول [[Disklabel type: gpt]]، وتحته partition واحدة اسمها [[disk.img1]] بتبدأ من sector 2048 (يعني ١ ميجا بالظبط، 2048 × 512 بايت). امسح [[disk.img]] في الآخر.` },
-            { lvl: 'تحدي', t: R`اكتب «ISO» على «فلاشة» واتأكد إن الكتابة سليمة: [[head -c 50M /dev/urandom > test.iso]] و [[truncate -s 100M usb.img]]، وبعدين [[dd if=test.iso of=usb.img bs=4M conv=notrunc,fsync status=progress]]، وبعدين قارن بـ [[cmp -n "$(stat -c %s test.iso)" test.iso usb.img]]. وجرّب كمان من غير [[notrunc]].`, done: R`[[cmp]] مبيطبعش حاجة و [[echo $?]] = 0، يعني أول ٥٠ ميجا في الفلاشة هم الـ ISO بالظبط. ومع [[notrunc]] [[ls -l usb.img]] لسه 104857600 (١٠٠ ميجا). من غيره، dd **قص** الملف لحجم الـ ISO: على ملف عادي dd بيقص، وعلى جهاز حقيقي زي [[/dev/sdX]] مفيش قص.` },
+            { lvl: 'سريع', t: R`[[lsblk -o NAME,SIZE,TYPE,TRAN,RM,MODEL]] قبل وبعد ما توصّل فلاشة.`, done: R`الفلاشة بتظهر سطر جديد نوعه [[disk]] وفيه [[RM]] = 1 و [[TRAN]] = usb وحجمها قريب من المكتوب عليها، وده الاسم اللي هتكتبه بدل sdX. والديسك اللي عليه النظام [[RM]] = 0. لو اتلخبطت بين الاتنين، وقّف.`, sol: R`~~~bash
+lsblk -o NAME,SIZE,TYPE,TRAN,RM,MODEL
+~~~
+
+~~~text الناتج في container (ديسكات VM، مفيش USB)
+NAME    SIZE TYPE TRAN RM MODEL
+loop0 745.3M loop       0
+sda   356.9M disk       0 Virtual Disk
+sdd       1T disk       0 Virtual Disk
+...
+~~~
+
+~~~text شكل السطر الجديد بعد ما توصّل فلاشة (من الدوكيومنتيشن)
+sdb    28.7G disk usb   1 Ultra Fit
+~~~
+
+**ليه كده:** [[TYPE disk]] جهاز كامل (مش partition)، [[TRAN]] طريقة التوصيل (usb أو sata أو nvme)، [[RM 1]] = removable. فلاشة 32G بتظهر حوالي 28.7G لأن الشركة بتحسب الجيجا 1000 مش 1024. كل ديسكات الـ container [[RM 0]] و [[TRAN]] فاضي، وده بالظبط اللي يخلّي السكربت يرفضهم.
+
+**الغلطة الشائعة:** تفتكر إن الفلاشة دايمًا [[sdb]]: الاسم بيتحدد بترتيب التوصيل، وممكن يتغير بعد ريستارت. اتأكد كل مرة.` },
+            { lvl: 'تطبيق', t: R`جدول partitions على ملف بدل فلاشة (مش محتاج root): [[truncate -s 1G disk.img]]، وبعدين [[parted -s disk.img mklabel gpt mkpart data ext4 1MiB 100%]]، وبعدين [[fdisk -l disk.img]].`, done: R`[[fdisk -l]] بيقول [[Disklabel type: gpt]]، وتحته partition واحدة اسمها [[disk.img1]] بتبدأ من sector 2048 (يعني ١ ميجا بالظبط، 2048 × 512 بايت). امسح [[disk.img]] في الآخر.`, sol: R`~~~bash
+truncate -s 1G disk.img
+parted -s disk.img mklabel gpt mkpart data ext4 1MiB 100%
+fdisk -l disk.img
+rm disk.img
+~~~
+
+~~~text الناتج (اتجرّب، سطور udevadm: not found من الـ container اتشالت)
+Disk disk.img: 1 GiB, 1073741824 bytes, 2097152 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: gpt
+Disk identifier: A3294FC8-3E9B-444C-9AC5-07B7A69C8D09
+
+Device     Start     End Sectors  Size Type
+disk.img1   2048 2095103 2093056 1022M Linux filesystem
+~~~
+
+**ليه كده:** [[mklabel gpt]] جدول partitions جديد، و [[mkpart data ext4 1MiB 100%]] partition اسمها data من ١ ميجا لآخر الديسك ([[ext4]] هنا «نوع مقصود» بس، مش فرمتة). البداية 2048 × 512 = 1048576 = 1MiB بالظبط (عشان المحاذاة). الحجم 1022M لأن GPT بياخد مساحة صغيرة في الأول والآخر. كل ده على ملف عادي فمش محتاج root.
+
+**الغلطة الشائعة:** [[mkpart ... 0 100%]]: البداية مش متحاذية، و parted بيحذّر إن الأداء هيبقى أسوأ.` },
+            { lvl: 'تحدي', t: R`اكتب «ISO» على «فلاشة» واتأكد إن الكتابة سليمة: [[head -c 50M /dev/urandom > test.iso]] و [[truncate -s 100M usb.img]]، وبعدين [[dd if=test.iso of=usb.img bs=4M conv=notrunc,fsync status=progress]]، وبعدين قارن بـ [[cmp -n "$(stat -c %s test.iso)" test.iso usb.img]]. وجرّب كمان من غير [[notrunc]].`, done: R`[[cmp]] مبيطبعش حاجة و [[echo $?]] = 0، يعني أول ٥٠ ميجا في الفلاشة هم الـ ISO بالظبط. ومع [[notrunc]] [[ls -l usb.img]] لسه 104857600 (١٠٠ ميجا). من غيره، dd **قص** الملف لحجم الـ ISO: على ملف عادي dd بيقص، وعلى جهاز حقيقي زي [[/dev/sdX]] مفيش قص.`, sol: R`~~~bash
+head -c 50M /dev/urandom > test.iso; truncate -s 100M usb.img
+dd if=test.iso of=usb.img bs=4M conv=notrunc,fsync status=progress
+cmp -n "$(stat -c %s test.iso)" test.iso usb.img; echo $?; ls -l usb.img | awk '{print $5}'
+truncate -s 100M usb3.img; dd if=test.iso of=usb3.img bs=4M conv=fsync status=none; ls -l usb3.img | awk '{print $5}'
+~~~
+
+~~~text الناتج (اتجرّب)
+12+1 records in
+12+1 records out
+52428800 bytes (52 MB, 50 MiB) copied, 0.0537029 s, 976 MB/s
+0
+104857600
+52428800
+~~~
+
+**ليه كده:** [[bs=4M]] بيقرا ويكتب ٤ ميجا كل مرة (أسرع من الافتراضي 512 بايت). [[12+1 records]] = ١٢ قطعة كاملة وواحدة ناقصة (50 = 12×4 + 2). [[conv=fsync]] بيستنى لحد ما الداتا توصل للجهاز فعلًا قبل ما يخرج، فمتشيلش الفلاشة والكتابة لسه في الرام. [[cmp -n SIZE]] بيقارن أول SIZE بايت بس (الفلاشة أكبر من الـ ISO)، وساكت + 0 = متطابق. من غير [[notrunc]]، dd قص ملف usb3.img لـ 52428800 (حجم الـ ISO).
+
+**الغلطة الشائعة:** [[of=/dev/sdb1]] (partition) بدل [[of=/dev/sdb]] (الجهاز كله): الفلاشة مش هتعمل boot لأن الـ ISO فيه جدول partitions خاص بيه لازم يتكتب في أول الجهاز.` },
           ],
           flag: "danger",
           mac: ["diff", R`على الماك الأسامي [[/dev/disk4]] مثلًا: [[diskutil list]] تعرف الفلاشة، و [[diskutil eraseDisk ExFAT MYUSB GPT /dev/disk4]] تفرمتها. وللـ ISO: [[diskutil unmountDisk /dev/disk4]] وبعدين [[sudo dd if=ubuntu.iso of=/dev/rdisk4 bs=4m]] ([[rdisk]] أسرع، و [[m]] صغيرة، و Ctrl+T يوريك التقدم).`],
