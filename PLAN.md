@@ -81,6 +81,10 @@
 - switches (٣٢٤): أكترها يتقفل بجدول switches في درس الأمر نفسه (صف لكل switch بمثال متشغّل): robocopy (٢٧)، و curl (١٣)، و fc و comp و sort و more و findstr و where و tasklist و start و ping و tracert و netstat و setx و doskey و cmd و attrib و copy و xcopy و dir. والمهم منهم لدارس: `ping -t/-w/-l/-4`، و `tracert -d`، و `netstat -b/-r/-s`، و `tasklist /v /fo /nh /svc /m`، و `start /b /min /d`، و `dir /p /w /q /t /x /r`، و `robocopy /mt /log /tee /xo /maxage /move`.
 - مفيش درس فيه `ref` ولا وحدة فيها `pre` لسه (ROADMAP القاعدة ١ و ٢): يتضافوا من روابط المنهج.
 
+### كورس PowerShell (ROADMAP، بدأ ٢٣ ديسمبر ٢٠٢٦، فرع ps-course)
+
+**الحالة:** <!--ps-status-->المنهج `syllabus/ps.json` (١٣٣٩ بند: ٨٤٣ في المنهج و ٤٩٦ مستبعد بسبب) من مرجع Microsoft Learn لـ PowerShell 7.7 (ريبو MicrosoftDocs/PowerShell-Docs: صفحة كل cmdlet في Core و Management و Utility و Security و Archive و Host و Diagnostics و CimCmdlets و ThreadJob و PSReadLine، وقسمي PARAMETERS و EXAMPLES للـ cmdlets الأساسية، وكل about_*، وعناوين about_Automatic_Variables و about_Preference_Variables و about_Operators)، ومن PowerShell 101، ومن Get-Command على ويندوز 11 (7.7 و 5.1) لموديولات ويندوز اللي الكورس بيعلّمها. المولّد `tools/syllabus-gen/ps.js` (طريقة تجهيز المراجع في أوله: الـ clone وقف ورا الـ VPN، فالملفات نزلت بـ gh api + raw)، والقياس `node tools/syllabus.js ps` (اتضافله matchers لـ ps-cmdlet و ps-param و ps-about و ps-var و ps-op). **نقطة البداية: ٣٩٠ من ٨٤٣ (٤٦٪).** الحلول: لسه.<!--/ps-status-->
+
 ### كورس Git (ROADMAP، الشغل الحالي)
 
 **الوحدة ١ ✓ (١٩ ديسمبر): «اقرا التاريخ: من أي commit لأي سطر»** (`js/tabs/git/11.js`): ٧ دروس، و ٣٥ تمرين و ٦ مشاريع كلها بحل متشغّل. المنهج ٢٦٧ ← ٣٥٣ من ١٠٠٢.

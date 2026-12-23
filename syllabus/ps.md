@@ -1,0 +1,550 @@
+# منهج PowerShell (ps): 390 من 843 بند متغطي (46٪)
+
+اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
+
+| النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
+|---|---|---|---|---|---|
+| cmdlets | 241 | 147 | 60 | 34 | 121 |
+| parameters | 399 | 97 | 65 | 237 | 315 |
+| مواضيع about_* | 112 | 86 | 21 | 5 | 35 |
+| المتغيرات التلقائية والـ preference | 48 | 25 | 9 | 14 | 24 |
+| العوامل (operators) | 43 | 35 | 7 | 1 | 1 |
+
+## cmdlets: ناقص 94
+
+- **الجهاز والوقت** ناقص: `Invoke-CimMethod` `Get-HotFix` `Get-TimeZone` `Get-Culture`. مذكور من غير شرح: `Get-CimClass` (1) `Get-ComputerInfo` (1) `Stop-Computer` (4) `Get-Random` (4) `Get-Uptime` (1) `New-TimeSpan` (2)
+- **الأساسيات والمساعدة** ناقص: `Clear-History` `Get-Host` `New-Alias` `Remove-Alias`. مذكور من غير شرح: `Clear-Host` (2)
+- **الـ remoting (الأساس)** ناقص: `New-PSSession` `Remove-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (2) `Test-WSMan` (1)
+- **ملفات وفولدرات** ناقص: `Clear-Content` `Clear-RecycleBin` `New-TemporaryFile`. مذكور من غير شرح: `Invoke-Item` (5) `Set-Item` (5)
+- **التنقل والـ providers** ناقص: `Convert-Path` `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `New-PSDrive` (2) `Resolve-Path` (4)
+- **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `Get-ItemProperty` (7) `Get-ItemPropertyValue` (1) `New-ItemProperty` (1) `Set-ItemProperty` (2)
+- **الأمان** ناقص: `Set-AuthenticodeSignature`. مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2) `Get-AuthenticodeSignature` (1)
+- **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Import-PowerShellDataFile` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Select-Xml` (1)
+- **الـ pipeline والـ objects** ناقص: `Format-Wide` `Join-String`. مذكور من غير شرح: `Out-Host` (1) `Get-Unique` (1)
+- **السكربتات والدوال والموديولات** ناقص: `Get-PSBreakpoint` `Get-PSCallStack` `Remove-PSBreakpoint` `Set-PSBreakpoint`. مذكور من غير شرح: `New-ModuleManifest` (3) `Register-ArgumentCompleter` (1) `Remove-Module` (2) `Test-ModuleManifest` (1)
+- **الخرج والـ streams** ناقص: `Write-Debug`. مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (15) `Write-Information` (1)
+- **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
+- **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
+- **العمليات والخدمات** مذكور من غير شرح: `Wait-Process` (4)
+- **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (1) `Set-Variable` (1)
+- **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
+- **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
+- **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)
+- **الديسكات والأمان (موديولات ويندوز)** مذكور من غير شرح: `Get-Disk` (2) `Get-Volume` (2) `Get-Partition` (2) `Start-MpScan` (1)
+- **اليوزرز (موديولات ويندوز)** مذكور من غير شرح: `Get-LocalGroup` (1) `Get-LocalGroupMember` (2)
+- **Windows PowerShell 5.1 بس** مذكور من غير شرح: `Get-ComputerRestorePoint` (1) `Get-WmiObject` (1)
+
+## parameters: ناقص 302
+
+- **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (6)
+- **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
+- **Get-Member** ناقص: `Get-Member -Force` `Get-Member -Name` `Get-Member -View`. مذكور من غير شرح: `Get-Member -InputObject` (1)
+- **Set-Location** ناقص: `Set-Location -LiteralPath` `Set-Location -PassThru` `Set-Location -Path` `Set-Location -StackName`
+- **Get-ChildItem** ناقص: `Get-ChildItem -Attributes` `Get-ChildItem -CodeSigningCert` `Get-ChildItem -LiteralPath`. مذكور من غير شرح: `Get-ChildItem -Depth` (1) `Get-ChildItem -Exclude` (2) `Get-ChildItem -Hidden` (1) `Get-ChildItem -Name` (6) `Get-ChildItem -Path` (4)
+- **Get-Item** ناقص: `Get-Item -Exclude` `Get-Item -Force` `Get-Item -LiteralPath`. مذكور من غير شرح: `Get-Item -Stream` (1)
+- **New-Item** ناقص: `New-Item -Name`
+- **Copy-Item** ناقص: `Copy-Item -Container` `Copy-Item -Filter` `Copy-Item -FromSession` `Copy-Item -Include` `Copy-Item -LiteralPath` `Copy-Item -PassThru` `Copy-Item -ToSession`. مذكور من غير شرح: `Copy-Item -Destination` (2) `Copy-Item -Exclude` (1) `Copy-Item -Force` (2) `Copy-Item -Path` (3)
+- **Move-Item** ناقص: `Move-Item -PassThru` `Move-Item -Path`
+- **Rename-Item** ناقص: `Rename-Item -PassThru` `Rename-Item -Path`
+- **Remove-Item** ناقص: `Remove-Item -Exclude` `Remove-Item -Include` `Remove-Item -Path` `Remove-Item -Stream` `Remove-Item -Confirm`. مذكور من غير شرح: `Remove-Item -LiteralPath` (1)
+- **Test-Path** ناقص: `Test-Path -Exclude` `Test-Path -IsValid` `Test-Path -NewerThan` `Test-Path -OlderThan` `Test-Path -Path`. مذكور من غير شرح: `Test-Path -LiteralPath` (2)
+- **Join-Path** ناقص: `Join-Path -AdditionalChildPath` `Join-Path -ChildPath` `Join-Path -Extension` `Join-Path -Path` `Join-Path -Resolve`
+- **Split-Path** ناقص: `Split-Path -Extension` `Split-Path -IsAbsolute` `Split-Path -LeafBase` `Split-Path -Path` `Split-Path -Qualifier` `Split-Path -Resolve`. مذكور من غير شرح: `Split-Path -Parent` (2)
+- **Resolve-Path** ناقص: `Resolve-Path -Force` `Resolve-Path -LiteralPath` `Resolve-Path -Path` `Resolve-Path -Relative` `Resolve-Path -RelativeBasePath`
+- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Encoding` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount` `Get-Content -Stream`. مذكور من غير شرح: `Get-Content -TotalCount` (2)
+- **Set-Content** ناقص: `Set-Content -Filter` `Set-Content -Force` `Set-Content -Path`. مذكور من غير شرح: `Set-Content -NoNewline` (1) `Set-Content -Value` (1)
+- **Add-Content** ناقص: `Add-Content -Exclude` `Add-Content -Filter` `Add-Content -Force` `Add-Content -NoNewline` `Add-Content -PassThru` `Add-Content -Path` `Add-Content -Value`
+- **Out-File** ناقص: `Out-File -Append` `Out-File -FilePath` `Out-File -InputObject` `Out-File -NoClobber` `Out-File -Width`
+- **Select-String** ناقص: `Select-String -AllMatches` `Select-String -CaseSensitive` `Select-String -Encoding` `Select-String -Include` `Select-String -InputObject` `Select-String -List` `Select-String -NotMatch` `Select-String -Quiet` `Select-String -Raw`. مذكور من غير شرح: `Select-String -Context` (1)
+- **Where-Object** ناقص: `Where-Object -FilterScript` `Where-Object -Property` `Where-Object -Value`. مذكور من غير شرح: `Where-Object -Not` (1)
+- **Select-Object** ناقص: `Select-Object -CaseInsensitive` `Select-Object -Index` `Select-Object -Property` `Select-Object -Wait`. مذكور من غير شرح: `Select-Object -ExcludeProperty` (1)
+- **Sort-Object** ناقص: `Sort-Object -Bottom` `Sort-Object -CaseSensitive` `Sort-Object -Property` `Sort-Object -Stable`. مذكور من غير شرح: `Sort-Object -Top` (1)
+- **Measure-Object** ناقص: `Measure-Object -AllStats` `Measure-Object -StandardDeviation`. مذكور من غير شرح: `Measure-Object -Average` (4) `Measure-Object -Character` (2) `Measure-Object -Line` (2) `Measure-Object -Maximum` (2) `Measure-Object -Minimum` (1) `Measure-Object -Word` (2)
+- **ForEach-Object** ناقص: `ForEach-Object -End` `ForEach-Object -MemberName` `ForEach-Object -Process`. مذكور من غير شرح: `ForEach-Object -Begin` (1)
+- **Group-Object** ناقص: `Group-Object -Property`. مذكور من غير شرح: `Group-Object -AsHashTable` (2) `Group-Object -AsString` (1) `Group-Object -CaseSensitive` (1)
+- **Compare-Object** ناقص: `Compare-Object -ExcludeDifferent` `Compare-Object -IncludeEqual` `Compare-Object -SyncWindow`. مذكور من غير شرح: `Compare-Object -DifferenceObject` (1) `Compare-Object -ReferenceObject` (1)
+- **Format-Table** ناقص: `Format-Table -DisplayError` `Format-Table -GroupBy` `Format-Table -HideTableHeaders` `Format-Table -Property` `Format-Table -ShowError` `Format-Table -View` `Format-Table -Wrap`
+- **Tee-Object** ناقص: `Tee-Object -Append` `Tee-Object -Variable`. مذكور من غير شرح: `Tee-Object -FilePath` (1)
+- **Import-Csv** ناقص: `Import-Csv -Delimiter` `Import-Csv -Encoding` `Import-Csv -Header` `Import-Csv -Path` `Import-Csv -UseCulture`
+- **Export-Csv** ناقص: `Export-Csv -Delimiter` `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
+- **ConvertFrom-Json** ناقص: `ConvertFrom-Json -Depth` `ConvertFrom-Json -NoEnumerate`. مذكور من غير شرح: `ConvertFrom-Json -AsHashtable` (2)
+- **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
+- **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`
+- **Start-Process** ناقص: `Start-Process -WorkingDirectory`. مذكور من غير شرح: `Start-Process -Environment` (1) `Start-Process -FilePath` (1) `Start-Process -NoNewWindow` (2) `Start-Process -RedirectStandardError` (1) `Start-Process -RedirectStandardOutput` (1)
+- **Get-Service** ناقص: `Get-Service -DependentServices` `Get-Service -Exclude` `Get-Service -RequiredServices`. مذكور من غير شرح: `Get-Service -DisplayName` (1)
+- **Invoke-RestMethod** ناقص: `Invoke-RestMethod -ConnectionTimeoutSeconds` `Invoke-RestMethod -Credential` `Invoke-RestMethod -FollowRelLink` `Invoke-RestMethod -Form` `Invoke-RestMethod -HttpVersion` `Invoke-RestMethod -MaximumFollowRelLink` `Invoke-RestMethod -MaximumRetryCount` `Invoke-RestMethod -OutFile` `Invoke-RestMethod -SkipCertificateCheck` `Invoke-RestMethod -SkipHeaderValidation` `Invoke-RestMethod -SkipHttpErrorCheck` `Invoke-RestMethod -StatusCodeVariable` `Invoke-RestMethod -UnixSocket`. مذكور من غير شرح: `Invoke-RestMethod -Headers` (1)
+- **Invoke-WebRequest** ناقص: `Invoke-WebRequest -Body` `Invoke-WebRequest -ConnectionTimeoutSeconds` `Invoke-WebRequest -Form` `Invoke-WebRequest -Headers` `Invoke-WebRequest -HttpVersion` `Invoke-WebRequest -SkipHeaderValidation` `Invoke-WebRequest -SkipHttpErrorCheck` `Invoke-WebRequest -UnixSocket` `Invoke-WebRequest -Uri` `Invoke-WebRequest -WebSession`. مذكور من غير شرح: `Invoke-WebRequest -Method` (1) `Invoke-WebRequest -UseBasicParsing` (1)
+- **Test-Connection** ناقص: `Test-Connection -BufferSize` `Test-Connection -Delay` `Test-Connection -Detailed` `Test-Connection -IPv4` `Test-Connection -MaxHops` `Test-Connection -TargetName` `Test-Connection -Traceroute`
+- **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
+- **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (1) `Receive-Job -Wait` (1)
+- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -Session` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
+- **Get-WinEvent** ناقص: `Get-WinEvent -ComputerName` `Get-WinEvent -FilterXml` `Get-WinEvent -FilterXPath` `Get-WinEvent -ListLog` `Get-WinEvent -ListProvider` `Get-WinEvent -Oldest` `Get-WinEvent -Path`. مذكور من غير شرح: `Get-WinEvent -LogName` (4)
+- **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`. مذكور من غير شرح: `Get-CimInstance -Filter` (4)
+- **Compress-Archive** ناقص: `Compress-Archive -CompressionLevel` `Compress-Archive -Update`. مذكور من غير شرح: `Compress-Archive -Force` (1)
+- **Get-FileHash** ناقص: `Get-FileHash -InputStream` `Get-FileHash -Path`
+- **Get-Date** ناقص: `Get-Date -AsUTC` `Get-Date -Date` `Get-Date -Day` `Get-Date -DisplayHint` `Get-Date -Month` `Get-Date -UFormat` `Get-Date -UnixTimeSeconds` `Get-Date -Year`
+- **Start-Transcript** ناقص: `Start-Transcript -IncludeInvocationHeader` `Start-Transcript -NoClobber`. مذكور من غير شرح: `Start-Transcript -Append` (1) `Start-Transcript -Path` (1)
+- **Import-Module** ناقص: `Import-Module -AsCustomObject` `Import-Module -CimSession` `Import-Module -FullyQualifiedName` `Import-Module -Function` `Import-Module -MinimumVersion` `Import-Module -ModuleInfo` `Import-Module -Name` `Import-Module -PassThru` `Import-Module -Prefix` `Import-Module -PSSession`
+- **Write-Host** ناقص: `Write-Host -BackgroundColor` `Write-Host -NoNewline` `Write-Host -Separator`
+- **Get-Random** ناقص: `Get-Random -Count` `Get-Random -InputObject` `Get-Random -Minimum` `Get-Random -Shuffle`. مذكور من غير شرح: `Get-Random -Maximum` (1) `Get-Random -SetSeed` (1)
+- **Set-ExecutionPolicy** ناقص: `Set-ExecutionPolicy -ExecutionPolicy`
+- **Get-Credential** ناقص: `Get-Credential -Credential`
+- **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
+
+## مواضيع about_*: ناقص 26
+
+- **about_*** ناقص: `about_Debuggers` `about_Member-Access_Enumeration` `about_PSConsoleHostReadLine` `about_Trap` `about_Update_Notifications`. مذكور من غير شرح: `about_Case-Sensitivity` (9) `about_Classes` (3) `about_Command_Precedence` (1) `about_Comments` (18) `about_Comment_Based_Help` (1) `about_Data_Files` (4) `about_Do` (1) `about_Enum` (10) `about_Functions_Argument_Completion` (1) `about_Language_Keywords` (1) `about_Parameters_Default_Values` (1) `about_Parsing` (3) `about_PSModulePath` (5) `about_Ref` (4) `about_Registry_Provider` (18) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Type_Operators` (3) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (3)
+
+## المتغيرات التلقائية والـ preference: ناقص 23
+
+- **المتغيرات التلقائية** ناقص: `$IsLinux` `$IsMacOS` `$IsWindows` `$PSEdition` `$PSHOME` `$this`. مذكور من غير شرح: `$Event` (1) `$EventArgs` (1) `$input` (3) `$PSItem` (4) `$Sender` (1)
+- **متغيرات الـ preference** ناقص: `$DebugPreference` `$FormatEnumerationLimit` `$InformationPreference` `$MaximumHistoryCount` `$OFS` `$OutputEncoding` `$VerbosePreference` `$WarningPreference`. مذكور من غير شرح: `$ConfirmPreference` (2) `$ProgressPreference` (3) `$PSDefaultParameterValues` (1) `$PSNativeCommandArgumentPassing` (1)
+
+## العوامل (operators): ناقص 8
+
+- **العوامل الخاصة** ناقص: `??= null-coalescing assignment`. مذكور من غير شرح: `& في الآخر (background)` (1) `? : ternary` (3) `?? null-coalescing` (2) `?. و ?[] null-conditional` (1)
+- **المقارنة** مذكور من غير شرح: `-ceq و -ieq (حالة الحروف)` (9)
+- **الأنواع** مذكور من غير شرح: `-is و -isnot` (2) `-as` (1)
+
+## مستبعد أوتوماتيك (من حالة المرجع)
+
+- **علاقات بين classes الـ CIM: متقدم.** (1): `Get-CimAssociatedInstance`
+- **جلسات CIM لجهاز تاني: الـ remoting بيغطي الفكرة.** (1): `Get-CimSession`
+- **بيعمل object في WMI: بيغيّر النظام ونادر.** (1): `New-CimInstance`
+- **جلسات CIM لجهاز تاني.** (4): `New-CimSession` `New-CimSessionOption` `Remove-CimSession` `about_CimSession`
+- **أحداث WMI: متقدم.** (1): `Register-CimIndicationEvent`
+- **بيمسح object من WMI: خطر ونادر.** (1): `Remove-CimInstance`
+- **بيعدّل object في WMI: بيغيّر النظام ونادر.** (1): `Set-CimInstance`
+- **بيضيف أوامر للتاريخ من ملف: نادر، و Get-History و PSReadLine بيغطّوا الفكرة.** (1): `Add-History`
+- **جلسات مفصولة (about_Remote_Disconnected_Sessions): متقدم.** (1): `Connect-PSSession`
+- **debugging لـ job شغال: للمتقدمين.** (1): `Debug-Job`
+- **خصائص تجريبية في المحرك: مش لدارس.** (3): `Disable-ExperimentalFeature` `Enable-ExperimentalFeature` `Get-ExperimentalFeature`
+- **عكس Enable-PSRemoting: محتاج Admin، وبيتذكر جوه درس الـ remoting.** (1): `Disable-PSRemoting`
+- **إعداد سيرفر الـ remoting (endpoints و JEA): أدمن سيرفرات.** (8): `Disable-PSSessionConfiguration` `Enable-PSSessionConfiguration` `Get-PSSessionConfiguration` `New-PSSessionConfigurationFile` `Register-PSSessionConfiguration` `Set-PSSessionConfiguration` `Test-PSSessionConfigurationFile` `Unregister-PSSessionConfiguration`
+- **جلسات مفصولة: متقدم.** (3): `Disconnect-PSSession` `Receive-PSSession` `about_Remote_Disconnected_Sessions`
+- **debugging لعملية PowerShell تانية: متقدم.** (1): `Enter-PSHostProcess`
+- **مع Enter-PSHostProcess.** (2): `Exit-PSHostProcess` `Get-PSHostProcessInfo`
+- **JEA: سيرفرات.** (2): `Get-PSSessionCapability` `New-PSRoleCapabilityFile`
+- **subsystems جوه المحرك (predictors): متقدم.** (1): `Get-PSSubsystem`
+- **موديول ديناميكي في الذاكرة: نادر، والموديول الحقيقي ملف .psm1.** (1): `New-Module`
+- **إعدادات متقدمة للجلسة (proxy و timeouts).** (1): `New-PSSessionOption`
+- **إعدادات سيرفر الـ remoting.** (1): `New-PSTransportOption`
+- **بيشتغل لوحده في آخر كل pipeline: بيتشرح كفكرة جوه درس الخرج.** (1): `Out-Default`
+- **بيحفظ ملفات المساعدة لجهاز من غير نت: Update-Help بيغطي الفكرة.** (1): `Save-Help`
+- **لينكس والماك بس (exec).** (1): `Switch-Process`
+- **الدالة اللي ورا Tab: بتتشرح كفكرة في درس Tab.** (1): `TabExpansion2`✓
+- **بيكتب event في اللوج من provider مسجّل: للمطوّرين.** (1): `New-WinEvent`
+- **بيمسح قيمة عنصر في provider: نادر (Clear-Content للملفات).** (1): `Clear-Item`
+- **نادر: Set-ItemProperty و Remove-ItemProperty بيغطّوه.** (1): `Clear-ItemProperty`
+- **نادر في الـ registry.** (3): `Copy-ItemProperty` `Move-ItemProperty` `Rename-ItemProperty`
+- **بيربط debugger بعملية: للمطوّرين.** (1): `Debug-Process`
+- **بيسجّل خدمة جديدة في النظام: محتاج Admin، ومش شغل دارس.** (1): `New-Service`
+- **بيمسح خدمة من النظام: محتاج Admin وخطر.** (1): `Remove-Service`
+- **بيغيّر اسم الجهاز ومحتاج restart: مرة في العمر.** (1): `Rename-Computer`
+- **مع Suspend-Service.** (1): `Resume-Service`
+- **بيغيّر المنطقة الزمنية للجهاز كله: محتاج Admin.** (1): `Set-TimeZone`
+- **إيقاف مؤقت لخدمة بتدعمه: نادر.** (1): `Suspend-Service`
+- **تشفير CMS: متخصص.** (3): `Get-CmsMessage` `Protect-CmsMessage` `Unprotect-CmsMessage`
+- **قراية شهادة من ملف pfx: شغل شهادات متخصص.** (1): `Get-PfxCertificate`
+- **كتالوج hashes لموديول: متخصص.** (2): `New-FileCatalog` `Test-FileCatalog`
+- **جديد في 7.5 ومش في 5.1: Import-Clixml بيغطي الشغل.** (1): `ConvertFrom-CliXml`
+- **تحويل Markdown: نادر في سكربتات الإدارة.** (1): `ConvertFrom-Markdown`
+- **فك صيغة SDDL للصلاحيات: Get-Acl بيغطي الشغل اليومي.** (1): `ConvertFrom-SddlString`
+- **جديد في 7.5 ومش في 5.1: Export-Clixml بيغطي الشغل.** (1): `ConvertTo-CliXml`
+- **نادر: [xml] و Export-Clixml بيغطّوا الشغل.** (1): `ConvertTo-Xml`
+- **runspaces: متقدم.** (5): `Debug-Runspace` `Disable-RunspaceDebug` `Enable-RunspaceDebug` `Get-Runspace` `Get-RunspaceDebug`
+- **Set-PSBreakpoint و Remove-PSBreakpoint بيغطّوا الشغل.** (2): `Disable-PSBreakpoint` `Enable-PSBreakpoint`
+- **بيحفظ الـ aliases في ملف: الـ profile أبسط.** (1): `Export-Alias`
+- **ملفات format.ps1xml: متقدم.** (4): `Export-FormatData` `Get-FormatData` `Update-FormatData` `about_Format.ps1xml`
+- **implicit remoting: متقدم.** (2): `Export-PSSession` `Import-PSSession`
+- **عرض نادر الاستخدام: Format-Table و Format-List بيغطّوا الشغل.** (1): `Format-Custom`
+- **ألوان Show-Markdown: نادر.** (2): `Get-MarkdownOption` `Set-MarkdownOption`
+- **مع Trace-Command.** (2): `Get-TraceSource` `Set-TraceSource`
+- **ملفات types.ps1xml: متقدم.** (4): `Get-TypeData` `Remove-TypeData` `Update-TypeData` `about_Types.ps1xml`
+- **لغة الواجهة: Get-Culture بيغطي الفكرة.** (1): `Get-UICulture`
+- **مع Export-Alias.** (1): `Import-Alias`
+- **ترجمة السكربت للغات: متخصص (about_Script_Internationalization).** (1): `Import-LocalizedData`
+- **بيعمل event بإيدك: نادر (Register-EngineEvent بيغطي الفكرة).** (1): `New-Event`
+- **جديد في 7.6 ومش في 5.1: New-Item في $env:TEMP بيغطيه.** (1): `New-TemporaryDirectory`
+- **طباعة على طابعة: نادر.** (1): `Out-Printer`
+- **مهجور: صفحته بتقول إنه مش آمن ومفيش بديل جوه PowerShell.** (1): `Send-MailMessage`
+- **بيغيّر ساعة الجهاز: محتاج Admin، والساعة بتتظبط لوحدها.** (1): `Set-Date`
+- **شباك رسومي لكتابة الأمر، ويندوز بس: Get-Help و Tab بيغطّوه.** (1): `Show-Command`
+- **عرض Markdown في الترمنال: نادر.** (1): `Show-Markdown`
+- **بيتتبع جوه المحرك (parameter binding): للمتقدمين جدًا.** (1): `Trace-Command`
+- **بيعدّل property فيها list: نادر.** (1): `Update-List`
+- **debugging متقدم.** (1): `Wait-Debugger`
+- **إعدادات WSMan نفسها: أدمن سيرفرات، و Test-WSMan بيكفي للدارس.** (14): `Connect-WSMan` `Disable-WSManCredSSP` `Disconnect-WSMan` `Enable-WSManCredSSP` `Get-WSManCredSSP` `Get-WSManInstance` `Invoke-WSManAction` `New-WSManInstance` `New-WSManSessionOption` `Remove-WSManInstance` `Set-WSManInstance` `Set-WSManQuickConfig` `Disable-WSManTrace` `Enable-WSManTrace`
+- **PSDiagnostics: تتبع ETW للمحرك، للمتخصصين.** (8): `Disable-PSTrace` `Disable-PSWSManCombinedTrace` `Enable-PSTrace` `Enable-PSWSManCombinedTrace` `Get-LogProperties` `Set-LogProperties` `Start-Trace` `Stop-Trace`
+- **الدالة اللي PSReadLine بيستبدل بيها القراية: داخلي.** (1): `PSConsoleHostReadLine`
+- **عكس Set-PSReadLineKeyHandler: بيتذكر جواه.** (1): `Remove-PSReadLineKeyHandler`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Help -Parameter Category.** (1): `Get-Help -Category`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Help -Parameter Component.** (1): `Get-Help -Component`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Help -Parameter Functionality.** (1): `Get-Help -Functionality`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Help -Parameter Role.** (1): `Get-Help -Role`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Command -Parameter FullyQualifiedModule.** (1): `Get-Command -FullyQualifiedModule`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Command -Parameter FuzzyMinimumDistance.** (1): `Get-Command -FuzzyMinimumDistance`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Command -Parameter ShowCommandInfo.** (1): `Get-Command -ShowCommandInfo`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Command -Parameter TotalCount.** (1): `Get-Command -TotalCount`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Command -Parameter UseAbbreviationExpansion.** (1): `Get-Command -UseAbbreviationExpansion`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Member -Parameter Static.** (1): `Get-Member -Static`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter DnsName.** (1): `Get-ChildItem -DnsName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter DocumentEncryptionCert.** (1): `Get-ChildItem -DocumentEncryptionCert`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter Eku.** (1): `Get-ChildItem -Eku`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter ExpiringInDays.** (1): `Get-ChildItem -ExpiringInDays`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter FollowSymlink.** (1): `Get-ChildItem -FollowSymlink`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter ReadOnly.** (1): `Get-ChildItem -ReadOnly`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter SSLServerAuthentication.** (1): `Get-ChildItem -SSLServerAuthentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-ChildItem -Parameter System.** (1): `Get-ChildItem -System`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter CodeSigningCert.** (1): `Get-Item -CodeSigningCert`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Credential.** (1): `Get-Item -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter DnsName.** (1): `Get-Item -DnsName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter DocumentEncryptionCert.** (1): `Get-Item -DocumentEncryptionCert`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Eku.** (1): `Get-Item -Eku`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter ExpiringInDays.** (1): `Get-Item -ExpiringInDays`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Filter.** (1): `Get-Item -Filter`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Include.** (1): `Get-Item -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter Path.** (1): `Get-Item -Path`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Item -Parameter SSLServerAuthentication.** (1): `Get-Item -SSLServerAuthentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter ApplicationName.** (1): `New-Item -ApplicationName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Authentication.** (1): `New-Item -Authentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter CertificateThumbprint.** (1): `New-Item -CertificateThumbprint`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter ConnectionURI.** (1): `New-Item -ConnectionURI`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Credential.** (1): `New-Item -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Options.** (1): `New-Item -Options`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter OptionSet.** (1): `New-Item -OptionSet`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Port.** (1): `New-Item -Port`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter SessionOption.** (1): `New-Item -SessionOption`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter UseSSL.** (1): `New-Item -UseSSL`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter Confirm.** (1): `New-Item -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help New-Item -Parameter WhatIf.** (1): `New-Item -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Copy-Item -Parameter Credential.** (1): `Copy-Item -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Copy-Item -Parameter Confirm.** (1): `Copy-Item -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Copy-Item -Parameter WhatIf.** (1): `Copy-Item -WhatIf`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Move-Item -Parameter Credential.** (1): `Move-Item -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Move-Item -Parameter Exclude.** (1): `Move-Item -Exclude`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Move-Item -Parameter Filter.** (1): `Move-Item -Filter`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Move-Item -Parameter Include.** (1): `Move-Item -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Move-Item -Parameter Confirm.** (1): `Move-Item -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Move-Item -Parameter WhatIf.** (1): `Move-Item -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Rename-Item -Parameter Credential.** (1): `Rename-Item -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Rename-Item -Parameter Force.** (1): `Rename-Item -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Rename-Item -Parameter Confirm.** (1): `Rename-Item -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Rename-Item -Parameter WhatIf.** (1): `Rename-Item -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Remove-Item -Parameter Credential.** (1): `Remove-Item -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Remove-Item -Parameter DeleteKey.** (1): `Remove-Item -DeleteKey`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Remove-Item -Parameter Filter.** (1): `Remove-Item -Filter`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Path -Parameter Credential.** (1): `Test-Path -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Path -Parameter Filter.** (1): `Test-Path -Filter`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Path -Parameter Include.** (1): `Test-Path -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Join-Path -Parameter Credential.** (1): `Join-Path -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Split-Path -Parameter Credential.** (1): `Split-Path -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Split-Path -Parameter LiteralPath.** (1): `Split-Path -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Split-Path -Parameter NoQualifier.** (1): `Split-Path -NoQualifier`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Resolve-Path -Parameter Credential.** (1): `Resolve-Path -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Content -Parameter Credential.** (1): `Get-Content -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Content -Parameter Exclude.** (1): `Get-Content -Exclude`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Content -Parameter Force.** (1): `Get-Content -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Content -Parameter Include.** (1): `Get-Content -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Content -Parameter LiteralPath.** (1): `Get-Content -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter AsByteStream.** (1): `Set-Content -AsByteStream`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter Credential.** (1): `Set-Content -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter Exclude.** (1): `Set-Content -Exclude`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter Include.** (1): `Set-Content -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter LiteralPath.** (1): `Set-Content -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter PassThru.** (1): `Set-Content -PassThru`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter Stream.** (1): `Set-Content -Stream`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter Confirm.** (1): `Set-Content -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-Content -Parameter WhatIf.** (1): `Set-Content -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter AsByteStream.** (1): `Add-Content -AsByteStream`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter Credential.** (1): `Add-Content -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter Include.** (1): `Add-Content -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter LiteralPath.** (1): `Add-Content -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter Stream.** (1): `Add-Content -Stream`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter Confirm.** (1): `Add-Content -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Add-Content -Parameter WhatIf.** (1): `Add-Content -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Out-File -Parameter Force.** (1): `Out-File -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Out-File -Parameter LiteralPath.** (1): `Out-File -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Out-File -Parameter NoNewline.** (1): `Out-File -NoNewline`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Out-File -Parameter Confirm.** (1): `Out-File -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Out-File -Parameter WhatIf.** (1): `Out-File -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-String -Parameter Culture.** (1): `Select-String -Culture`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-String -Parameter Exclude.** (1): `Select-String -Exclude`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-String -Parameter LiteralPath.** (1): `Select-String -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-String -Parameter NoEmphasis.** (1): `Select-String -NoEmphasis`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CContains.** (1): `Where-Object -CContains`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CEQ.** (1): `Where-Object -CEQ`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CGE.** (1): `Where-Object -CGE`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CGT.** (1): `Where-Object -CGT`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CIn.** (1): `Where-Object -CIn`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CLE.** (1): `Where-Object -CLE`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CLike.** (1): `Where-Object -CLike`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CLT.** (1): `Where-Object -CLT`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CMatch.** (1): `Where-Object -CMatch`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CNE.** (1): `Where-Object -CNE`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CNotContains.** (1): `Where-Object -CNotContains`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CNotIn.** (1): `Where-Object -CNotIn`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CNotLike.** (1): `Where-Object -CNotLike`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter CNotMatch.** (1): `Where-Object -CNotMatch`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter Contains.** (1): `Where-Object -Contains`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter In.** (1): `Where-Object -In`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter InputObject.** (1): `Where-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter Is.** (1): `Where-Object -Is`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter IsNot.** (1): `Where-Object -IsNot`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter LE.** (1): `Where-Object -LE`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter LT.** (1): `Where-Object -LT`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter NE.** (1): `Where-Object -NE`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter NotContains.** (1): `Where-Object -NotContains`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter NotIn.** (1): `Where-Object -NotIn`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter NotLike.** (1): `Where-Object -NotLike`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Where-Object -Parameter NotMatch.** (1): `Where-Object -NotMatch`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-Object -Parameter InputObject.** (1): `Select-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-Object -Parameter SkipIndex.** (1): `Select-Object -SkipIndex`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Select-Object -Parameter SkipLast.** (1): `Select-Object -SkipLast`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Sort-Object -Parameter Culture.** (1): `Sort-Object -Culture`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Sort-Object -Parameter InputObject.** (1): `Sort-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Measure-Object -Parameter IgnoreWhiteSpace.** (1): `Measure-Object -IgnoreWhiteSpace`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Measure-Object -Parameter InputObject.** (1): `Measure-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter AsJob.** (1): `ForEach-Object -AsJob`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter InputObject.** (1): `ForEach-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter RemainingScripts.** (1): `ForEach-Object -RemainingScripts`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter TimeoutSeconds.** (1): `ForEach-Object -TimeoutSeconds`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter UseNewRunspace.** (1): `ForEach-Object -UseNewRunspace`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter Confirm.** (1): `ForEach-Object -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ForEach-Object -Parameter WhatIf.** (1): `ForEach-Object -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Group-Object -Parameter Culture.** (1): `Group-Object -Culture`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Group-Object -Parameter InputObject.** (1): `Group-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Compare-Object -Parameter CaseSensitive.** (1): `Compare-Object -CaseSensitive`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Compare-Object -Parameter Culture.** (1): `Compare-Object -Culture`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Format-Table -Parameter ExcludeProperty.** (1): `Format-Table -ExcludeProperty`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Format-Table -Parameter Expand.** (1): `Format-Table -Expand`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Format-Table -Parameter Force.** (1): `Format-Table -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Format-Table -Parameter InputObject.** (1): `Format-Table -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Format-Table -Parameter RepeatHeader.** (1): `Format-Table -RepeatHeader`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Tee-Object -Parameter Encoding.** (1): `Tee-Object -Encoding`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Tee-Object -Parameter InputObject.** (1): `Tee-Object -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Tee-Object -Parameter LiteralPath.** (1): `Tee-Object -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Csv -Parameter LiteralPath.** (1): `Import-Csv -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Export-Csv -Parameter InputObject.** (1): `Export-Csv -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Export-Csv -Parameter LiteralPath.** (1): `Export-Csv -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Export-Csv -Parameter NoClobber.** (1): `Export-Csv -NoClobber`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Export-Csv -Parameter NoHeader.** (1): `Export-Csv -NoHeader`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Export-Csv -Parameter Confirm.** (1): `Export-Csv -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Export-Csv -Parameter WhatIf.** (1): `Export-Csv -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ConvertTo-Json -Parameter EnumsAsStrings.** (1): `ConvertTo-Json -EnumsAsStrings`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ConvertTo-Json -Parameter EscapeHandling.** (1): `ConvertTo-Json -EscapeHandling`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ConvertTo-Json -Parameter InputObject.** (1): `ConvertTo-Json -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ConvertFrom-Json -Parameter DateKind.** (1): `ConvertFrom-Json -DateKind`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help ConvertFrom-Json -Parameter InputObject.** (1): `ConvertFrom-Json -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Process -Parameter InputObject.** (1): `Get-Process -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Process -Parameter Credential.** (1): `Start-Process -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Process -Parameter LoadUserProfile.** (1): `Start-Process -LoadUserProfile`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Process -Parameter RedirectStandardInput.** (1): `Start-Process -RedirectStandardInput`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Process -Parameter UseNewEnvironment.** (1): `Start-Process -UseNewEnvironment`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Process -Parameter Confirm.** (1): `Start-Process -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Process -Parameter WhatIf.** (1): `Start-Process -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Service -Parameter Include.** (1): `Get-Service -Include`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Service -Parameter InputObject.** (1): `Get-Service -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter AllowInsecureRedirect.** (1): `Invoke-RestMethod -AllowInsecureRedirect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter AllowUnencryptedAuthentication.** (1): `Invoke-RestMethod -AllowUnencryptedAuthentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter Authentication.** (1): `Invoke-RestMethod -Authentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter Certificate.** (1): `Invoke-RestMethod -Certificate`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter CertificateThumbprint.** (1): `Invoke-RestMethod -CertificateThumbprint`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter CustomMethod.** (1): `Invoke-RestMethod -CustomMethod`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter DisableKeepAlive.** (1): `Invoke-RestMethod -DisableKeepAlive`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter InFile.** (1): `Invoke-RestMethod -InFile`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter MaximumRedirection.** (1): `Invoke-RestMethod -MaximumRedirection`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter NoProxy.** (1): `Invoke-RestMethod -NoProxy`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter OperationTimeoutSeconds.** (1): `Invoke-RestMethod -OperationTimeoutSeconds`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter PassThru.** (1): `Invoke-RestMethod -PassThru`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter PreserveAuthorizationOnRedirect.** (1): `Invoke-RestMethod -PreserveAuthorizationOnRedirect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter PreserveHttpMethodOnRedirect.** (1): `Invoke-RestMethod -PreserveHttpMethodOnRedirect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter Proxy.** (1): `Invoke-RestMethod -Proxy`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter ProxyCredential.** (1): `Invoke-RestMethod -ProxyCredential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter ProxyUseDefaultCredentials.** (1): `Invoke-RestMethod -ProxyUseDefaultCredentials`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter ResponseHeadersVariable.** (1): `Invoke-RestMethod -ResponseHeadersVariable`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter Resume.** (1): `Invoke-RestMethod -Resume`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter RetryIntervalSec.** (1): `Invoke-RestMethod -RetryIntervalSec`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter SessionVariable.** (1): `Invoke-RestMethod -SessionVariable`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter SslProtocol.** (1): `Invoke-RestMethod -SslProtocol`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter Token.** (1): `Invoke-RestMethod -Token`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter TransferEncoding.** (1): `Invoke-RestMethod -TransferEncoding`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter UseBasicParsing.** (1): `Invoke-RestMethod -UseBasicParsing`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter UseDefaultCredentials.** (1): `Invoke-RestMethod -UseDefaultCredentials`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter UserAgent.** (1): `Invoke-RestMethod -UserAgent`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-RestMethod -Parameter WebSession.** (1): `Invoke-RestMethod -WebSession`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter AllowInsecureRedirect.** (1): `Invoke-WebRequest -AllowInsecureRedirect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter AllowUnencryptedAuthentication.** (1): `Invoke-WebRequest -AllowUnencryptedAuthentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter Authentication.** (1): `Invoke-WebRequest -Authentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter Certificate.** (1): `Invoke-WebRequest -Certificate`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter CertificateThumbprint.** (1): `Invoke-WebRequest -CertificateThumbprint`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter ContentType.** (1): `Invoke-WebRequest -ContentType`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter Credential.** (1): `Invoke-WebRequest -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter CustomMethod.** (1): `Invoke-WebRequest -CustomMethod`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter DisableKeepAlive.** (1): `Invoke-WebRequest -DisableKeepAlive`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter InFile.** (1): `Invoke-WebRequest -InFile`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter MaximumRedirection.** (1): `Invoke-WebRequest -MaximumRedirection`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter MaximumRetryCount.** (1): `Invoke-WebRequest -MaximumRetryCount`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter NoProxy.** (1): `Invoke-WebRequest -NoProxy`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter OperationTimeoutSeconds.** (1): `Invoke-WebRequest -OperationTimeoutSeconds`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter PassThru.** (1): `Invoke-WebRequest -PassThru`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter PreserveAuthorizationOnRedirect.** (1): `Invoke-WebRequest -PreserveAuthorizationOnRedirect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter PreserveHttpMethodOnRedirect.** (1): `Invoke-WebRequest -PreserveHttpMethodOnRedirect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter Proxy.** (1): `Invoke-WebRequest -Proxy`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter ProxyCredential.** (1): `Invoke-WebRequest -ProxyCredential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter ProxyUseDefaultCredentials.** (1): `Invoke-WebRequest -ProxyUseDefaultCredentials`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter Resume.** (1): `Invoke-WebRequest -Resume`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter RetryIntervalSec.** (1): `Invoke-WebRequest -RetryIntervalSec`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter SessionVariable.** (1): `Invoke-WebRequest -SessionVariable`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter SkipCertificateCheck.** (1): `Invoke-WebRequest -SkipCertificateCheck`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter SslProtocol.** (1): `Invoke-WebRequest -SslProtocol`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter Token.** (1): `Invoke-WebRequest -Token`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter TransferEncoding.** (1): `Invoke-WebRequest -TransferEncoding`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter UseDefaultCredentials.** (1): `Invoke-WebRequest -UseDefaultCredentials`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-WebRequest -Parameter UserAgent.** (1): `Invoke-WebRequest -UserAgent`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter DontFragment.** (1): `Test-Connection -DontFragment`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter IPv6.** (1): `Test-Connection -IPv6`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter MtuSize.** (1): `Test-Connection -MtuSize`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter Ping.** (1): `Test-Connection -Ping`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter Repeat.** (1): `Test-Connection -Repeat`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter ResolveDestination.** (1): `Test-Connection -ResolveDestination`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter Source.** (1): `Test-Connection -Source`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Test-Connection -Parameter TimeoutSeconds.** (1): `Test-Connection -TimeoutSeconds`✓
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Job -Parameter Authentication.** (1): `Start-Job -Authentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Job -Parameter DefinitionName.** (1): `Start-Job -DefinitionName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Job -Parameter DefinitionPath.** (1): `Start-Job -DefinitionPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Job -Parameter LiteralPath.** (1): `Start-Job -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Job -Parameter RunAs32.** (1): `Start-Job -RunAs32`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Job -Parameter Type.** (1): `Start-Job -Type`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter ComputerName.** (1): `Receive-Job -ComputerName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter Force.** (1): `Receive-Job -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter Id.** (1): `Receive-Job -Id`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter InstanceId.** (1): `Receive-Job -InstanceId`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter Location.** (1): `Receive-Job -Location`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter NoRecurse.** (1): `Receive-Job -NoRecurse`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter Session.** (1): `Receive-Job -Session`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter WriteEvents.** (1): `Receive-Job -WriteEvents`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Receive-Job -Parameter WriteJobInResults.** (1): `Receive-Job -WriteJobInResults`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter AllowRedirection.** (1): `Invoke-Command -AllowRedirection`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter ApplicationName.** (1): `Invoke-Command -ApplicationName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter Authentication.** (1): `Invoke-Command -Authentication`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter CertificateThumbprint.** (1): `Invoke-Command -CertificateThumbprint`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter ConfigurationName.** (1): `Invoke-Command -ConfigurationName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter ConnectingTimeout.** (1): `Invoke-Command -ConnectingTimeout`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter ConnectionUri.** (1): `Invoke-Command -ConnectionUri`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter ContainerId.** (1): `Invoke-Command -ContainerId`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter EnableNetworkAccess.** (1): `Invoke-Command -EnableNetworkAccess`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter InDisconnectedSession.** (1): `Invoke-Command -InDisconnectedSession`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter InputObject.** (1): `Invoke-Command -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter JobName.** (1): `Invoke-Command -JobName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter NoNewScope.** (1): `Invoke-Command -NoNewScope`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter Port.** (1): `Invoke-Command -Port`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter RemoteDebug.** (1): `Invoke-Command -RemoteDebug`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter RunAsAdministrator.** (1): `Invoke-Command -RunAsAdministrator`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter SessionName.** (1): `Invoke-Command -SessionName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter SessionOption.** (1): `Invoke-Command -SessionOption`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter SSHTransport.** (1): `Invoke-Command -SSHTransport`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter Subsystem.** (1): `Invoke-Command -Subsystem`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter ThrottleLimit.** (1): `Invoke-Command -ThrottleLimit`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter UserName.** (1): `Invoke-Command -UserName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter UseSSL.** (1): `Invoke-Command -UseSSL`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter VMId.** (1): `Invoke-Command -VMId`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Invoke-Command -Parameter VMName.** (1): `Invoke-Command -VMName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-WinEvent -Parameter Credential.** (1): `Get-WinEvent -Credential`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-WinEvent -Parameter Force.** (1): `Get-WinEvent -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-WinEvent -Parameter ProviderName.** (1): `Get-WinEvent -ProviderName`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-CimInstance -Parameter InputObject.** (1): `Get-CimInstance -InputObject`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-CimInstance -Parameter OperationTimeoutSec.** (1): `Get-CimInstance -OperationTimeoutSec`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-CimInstance -Parameter QueryDialect.** (1): `Get-CimInstance -QueryDialect`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-CimInstance -Parameter ResourceUri.** (1): `Get-CimInstance -ResourceUri`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-CimInstance -Parameter Shallow.** (1): `Get-CimInstance -Shallow`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Compress-Archive -Parameter LiteralPath.** (1): `Compress-Archive -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Compress-Archive -Parameter PassThru.** (1): `Compress-Archive -PassThru`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Compress-Archive -Parameter Confirm.** (1): `Compress-Archive -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Compress-Archive -Parameter WhatIf.** (1): `Compress-Archive -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-FileHash -Parameter LiteralPath.** (1): `Get-FileHash -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Date -Parameter Hour.** (1): `Get-Date -Hour`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Date -Parameter Millisecond.** (1): `Get-Date -Millisecond`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Date -Parameter Minute.** (1): `Get-Date -Minute`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Date -Parameter Second.** (1): `Get-Date -Second`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Transcript -Parameter Force.** (1): `Start-Transcript -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Transcript -Parameter LiteralPath.** (1): `Start-Transcript -LiteralPath`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Transcript -Parameter OutputDirectory.** (1): `Start-Transcript -OutputDirectory`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Transcript -Parameter UseMinimalHeader.** (1): `Start-Transcript -UseMinimalHeader`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Transcript -Parameter Confirm.** (1): `Start-Transcript -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Start-Transcript -Parameter WhatIf.** (1): `Start-Transcript -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Alias.** (1): `Import-Module -Alias`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter ArgumentList.** (1): `Import-Module -ArgumentList`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Assembly.** (1): `Import-Module -Assembly`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter CimNamespace.** (1): `Import-Module -CimNamespace`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter CimResourceUri.** (1): `Import-Module -CimResourceUri`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Cmdlet.** (1): `Import-Module -Cmdlet`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter DisableNameChecking.** (1): `Import-Module -DisableNameChecking`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Global.** (1): `Import-Module -Global`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter MaximumVersion.** (1): `Import-Module -MaximumVersion`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter NoClobber.** (1): `Import-Module -NoClobber`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter RequiredVersion.** (1): `Import-Module -RequiredVersion`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Scope.** (1): `Import-Module -Scope`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter SkipEditionCheck.** (1): `Import-Module -SkipEditionCheck`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter UseWindowsPowerShell.** (1): `Import-Module -UseWindowsPowerShell`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Variable.** (1): `Import-Module -Variable`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Write-Host -Parameter Object.** (1): `Write-Host -Object`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Force.** (1): `Set-ExecutionPolicy -Force`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Confirm.** (1): `Set-ExecutionPolicy -Confirm`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter WhatIf.** (1): `Set-ExecutionPolicy -WhatIf`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Credential -Parameter Title.** (1): `Get-Credential -Title`
+- **الـ Alias: drive: about_Aliases و Get-Alias بيغطّوه.** (1): `about_Alias_Provider`
+- **generic methods في .NET: للمطوّرين.** (1): `about_Calling_Generic_Methods`
+- **تفاصيل الـ classes: الكورس بيعلّم الـ class كفكرة بس (أدوات الإدارة بتتكتب بدوال).** (1): `about_Classes_Constructors`
+- **تفاصيل الـ classes.** (3): `about_Classes_Inheritance` `about_Classes_Methods` `about_Classes_Properties`
+- **قايمة أوامر الـ providers: الدروس بتغطيها أمر أمر.** (1): `about_Core_Commands`
+- **بلوك DATA للترجمة: نادر.** (1): `about_Data_Sections`
+- **خصائص تجريبية في المحرك.** (1): `about_Experimental_Features`
+- **[OutputType()] بيساعد الإكمال بـ Tab بس: نادر في سكربتات الإدارة.** (1): `about_Functions_OutputTypeAttribute`
+- **الـ Function: drive: نادر.** (1): `about_Function_Provider`
+- **Group Policy: شركات ودومين.** (1): `about_Group_Policy_Settings`
+- **الكلمة hidden في الـ classes.** (1): `about_Hidden`
+- **تفاصيل داخلية للـ jobs.** (1): `about_Job_Details`
+- **Constrained Language Mode: أمان شركات (AppLocker و WDAC).** (1): `about_Language_Modes`
+- **لوجات المحرك على لينكس والماك.** (1): `about_Logging_Non-Windows`
+- **لوجات المحرك على ويندوز (Script Block Logging): أمان شركات.** (1): `about_Logging_Windows`
+- **موديول PackageManagement القديم: PSResourceGet و winget مكانه.** (1): `about_PackageManagement`
+- **ملف powershell.config.json: نادر.** (1): `about_PowerShell_Config`
+- **جلسات دايمة: about_Remote بيغطي اللي الدارس محتاجه.** (1): `about_PSSessions`
+- **تفاصيل داخلية للجلسات.** (1): `about_PSSession_Details`
+- **jobs على جهاز تاني: متقدم.** (1): `about_Remote_Jobs`
+- **تفاصيل خرج الـ remoting.** (1): `about_Remote_Output`
+- **مشاكل WinRM على سيرفرات.** (1): `about_Remote_Troubleshooting`
+- **بيتغطي في about_Using ($using:).** (1): `about_Remote_Variables`
+- **about_Language_Keywords بيغطيه.** (1): `about_Reserved_Words`
+- **ترجمة السكربت للغات: متخصص.** (1): `about_Script_Internationalization`
+- **إعداد سيرفر الـ remoting.** (1): `about_Session_Configurations`
+- **إعداد سيرفر الـ remoting (JEA).** (1): `about_Session_Configuration_Files`
+- **إعداد إرسال بيانات الاستخدام: متغير بيئة واحد.** (1): `about_Telemetry`
+- **الـ Variable: drive: Get-Variable بيغطيه.** (1): `about_Variable_Provider`
+- **آخر كلمة في آخر سطر: نادر.** (1): `$$`
+- **أول كلمة في آخر سطر: نادر.** (1): `$^`
+- **ملفات console قديمة.** (1): `$ConsoleFileName`
+- **خصائص تجريبية.** (1): `$EnabledExperimentalFeatures`
+- **نادر: $Event بيكفي.** (1): `$EventSubscriber`
+- **object المحرك نفسه: متقدم.** (1): `$ExecutionContext`
+- **الـ enumerator جوه foreach: نادر.** (1): `$foreach`
+- **نادر: $PSEdition بيكفي.** (1): `$IsCoreCLR`
+- **الـ debugger والـ nested prompts: متقدم.** (1): `$NestedPromptLevel`
+- **Get-Culture بيغطيه.** (1): `$PSCulture`
+- **الـ debugger: متقدم.** (1): `$PSDebugContext`
+- **جوه جلسة remoting: متقدم.** (1): `$PSSenderInfo`
+- **Get-UICulture.** (1): `$PSUICulture`
+- **نادر.** (1): `$ShellId`
+- **نادر: $_.ScriptStackTrace بيغطي.** (1): `$StackTrace`
+- **الـ enumerator جوه switch: نادر.** (1): `$switch`
+- **لوجات المحرك: شركات.** (1): `$Log*Event`
+- **جديد في 7.5 ومش في 5.1: $OutputEncoding بيغطي الفكرة.** (1): `$PSApplicationOutputEncoding`
+- **مع Send-MailMessage المهجور.** (1): `$PSEmailServer`
+- **تحميل الموديولات لوحده شغال افتراضيًا: نادر.** (1): `$PSModuleAutoLoadingPreference`
+- **remoting متقدم.** (3): `$PSSessionApplicationName` `$PSSessionConfigurationName` `$PSSessionOption`
+- **Start-Transcript -Path بيغطيه.** (1): `$Transcript`
+- **عمليات البتات نادرة في سكربتات الإدارة (إلا flags زي FileAttributes، وبتتشرح هناك).** (1): `-band و -bor و -bxor و -shl و -shr`
+
+✓ = مستبعد من المنهج بس مشروح في الكورس برضه.
+
