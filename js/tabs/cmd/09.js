@@ -767,6 +767,14 @@ shutdown /r /fw /t 0
 | [[/c "..."]] | رسالة | لحد 512 حرف |
 | [[/fw]] | ادخل UEFI | مع [[/r]]، أدمن |
 
+### switches تانية (من الوثائق: كلها بتطفي أو بتسجّل، فمتشغّلتش)
+
+| الـ switch | بيعمل إيه | إمتى |
+|---|---|---|
+| [[shutdown /hybrid]] | مع [[/s]]: اطفي وجهّز Fast Startup، فالفتح الجاي أسرع | [[shutdown /s /hybrid /t 0]] = زرار Shut down العادي لما Fast Startup شغال. أما [[/s]] لوحدها = إطفاء كامل نضيف (مفيد بعد تسطيب درايفر). على جهاز التجربة Fast Startup مش متاح (درس powercfg)، فـ [[/hybrid]] ملهوش أثر هناك |
+| [[shutdown /o]] | مع [[/r]]: أعد التشغيل على قايمة Advanced Startup (Safe Mode، System Restore، Command Prompt) | [[shutdown /r /o /t 0]]: لما الويندوز بيفتح بس محتاج تدخل Safe Mode من غير ما تدوس F8 |
+| [[shutdown /e]] | سجّل **سبب** إطفاء مفاجئ حصل (الشاشة اللي بتسأل «ليه الجهاز اتقفل؟») | على Windows Server بالأساس، وبيكتب في [[Event Viewer]] (درس wevtutil). مع [[/d p:4:1]] للسبب |
+
 ---
 
 ## الخلاصة
@@ -1134,6 +1142,7 @@ Schedule Type:                        On demand only
 | [[schtasks /k]] | يوقف المهمة لما توصل [[/et]] أو [[/du]] لو لسه شغالة | مع [[/et]] |
 | [[schtasks /it]] | تشتغل بس واليوزر داخل (interactive) | مهمة بتفتح نافذة |
 | [[schtasks /du]] | مدة التكرار بدل [[/et]] | [[/du 02:00]] ساعتين |
+| [[schtasks /f]] | force: في [[/create]] اكتب فوق مهمة بنفس الاسم من غير تحذير، وفي [[/delete]] امسح من غير «Are you sure» | [[schtasks /create /?]] (اتشغّل) بيقول [[Forcefully creates the task and suppresses warnings if the specified task already exists.]]. في سكربت تسطيب: [[schtasks /create /tn LabBackup ... /f]] عشان التشغيل التاني ميقفش يسأل |
 
 ---
 
@@ -1418,6 +1427,19 @@ Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)
 ~~~
 
 ([[GUID]] رقم تعريف ثابت للخطة، والاسم بين القوسين.)
+
+### switches تانية
+
+اتجربت من CMD عادي على ويندوز 11 (اللي بيغيّر الإعدادات من الوثائق):
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[powercfg /list]] | لستة الخطط، والـ [[*]] جنب الشغالة | (اتشغّل فعلًا) [[Existing Power Schemes (* Active)]] وتحته 3 خطط، و [[(Performance) *]] هي الشغالة. [[/l]] اختصاره |
+| [[powercfg /setactive]] | شغّل خطة بالـ GUID بتاعها (أو [[SCHEME_BALANCED]] و [[SCHEME_MIN]] و [[SCHEME_MAX]]) | من الوثائق: [[powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e]] رجّع Balanced. بيغيّر إعداد الجهاز فمتشغّلش؛ بس الـ GUID ده نفسه على كل أجهزة ويندوز |
+| [[powercfg /lastwake]] | إيه اللي صحّى الجهاز آخر مرة (الماوس، الكارت، مهمة مجدولة) | (اتشغّل فعلًا) [[Wake History Count - 0]]: الجهاز متصحّاش من sleep من ساعة ما اشتغل. لو جهازك بيصحى لوحده بالليل، ده أول أمر، وبعده [[powercfg /waketimers]] |
+| [[powercfg /batteryreport]] | تقرير HTML عن البطارية: السعة الأصلية والحالية ودورات الشحن | (اتشغّل فعلًا) [[powercfg /batteryreport /output "C:\lab\br.html"]] طبع [[Battery life report saved to file path C:\lab\br.html.]] وكود 0 من غير أدمن. افتحه في المتصفح وقارن [[DESIGN CAPACITY]] بـ [[FULL CHARGE CAPACITY]] |
+| [[powercfg /sleepstudy]] | تقرير عن كل sleep: مين صرف بطارية وانت قافل الشاشة | (اتشغّل فعلًا) من نافذة عادية: [[This command requires administrator privileges and must be executed from an elevated command prompt.]] وكود 1 |
+| [[powercfg /hibernate]] | [[/hibernate on]] أو [[off]]: شغّل أو اقفل الـ hibernate وملف [[hiberfil.sys]] | من الوثائق، محتاج أدمن. [[off]] بيوفّر مساحة على الديسك قد جزء كبير من الرامات، وبيقفل Fast Startup معاه |
 
 ---
 
@@ -2755,6 +2777,22 @@ findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log > "%USERPROFILE%\sfcdetails.txt"
 
 ---
 
+## switches تانية لـ sfc و DISM
+
+اتجرّبت من نافذة عادية عشان أشوف الرفض (اتشغّل فعلًا)، والشغل الحقيقي من الوثائق لأنه محتاج أدمن وبيصلّح ملفات النظام:
+
+| الـ switch | بيعمل إيه | اللي حصل / من الوثائق |
+|---|---|---|
+| [[sfc /scanfile]] | افحص **وصلّح** ملف واحد بس بدل الويندوز كله | [[sfc /scanfile=C:\Windows\System32\notepad.exe]]: ثواني بدل ربع ساعة لما عارف الملف البايظ |
+| [[sfc /verifyfile]] | افحص ملف واحد من غير تصليح | [[sfc /verifyfile=C:\Windows\System32\notepad.exe]] من نافذة عادية طبع [[You must be an administrator running a console session in order to use the sfc utility.]] (بمسافات بين الحروف لما اتحوّل، لأنه UTF-16) وكود 1 |
+| [[sfc /offwindir]] | فولدر الويندوز **التاني** اللي هتصلّحه (مش الشغال) | من Command Prompt بتاع Advanced Startup ([[shutdown /r /o]]) لما الويندوز مش بيفتح: [[sfc /scannow /offbootdir=C:\ /offwindir=C:\Windows]]. هناك حرف الدرايف ممكن يبقى [[D:]]، فاتأكد بـ [[dir]] الأول |
+| [[sfc /offbootdir]] | الدرايف اللي عليه ملفات الإقلاع للويندوز ده | دايمًا مع [[/offwindir]] |
+| [[dism /get-features]] | لستة features الويندوز وحالة كل واحدة ([[Enabled]] و [[Disabled]]) | [[dism /online /get-features]] من نافذة عادية: [[Error: 740]] و [[Elevated permissions are required to run DISM.]] وكود 740. من نافذة أدمن: [[dism /online /get-features /format:table]] |
+| [[dism /enable-feature]] | شغّل feature باسمها | [[dism /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all]] (WSL مثلًا). بيسطّب حاجات وممكن يطلب restart: [[/norestart]] يأجّله |
+| [[dism /startcomponentcleanup]] | امسح النسخ القديمة من ملفات التحديثات في [[WinSxS]] | [[dism /online /cleanup-image /startcomponentcleanup]] بيرجّع مساحة. ومع [[/resetbase]] مش هتقدر تشيل تحديث قديم بعدها |
+
+---
+
 ## الخلاصة
 
 | الترتيب | الأمر | ليه |
@@ -2987,6 +3025,18 @@ Cannot query state of drive C:
 ~~~
 
 و errorlevel [[2]]. من CMD أدمن بيقول الدرايف dirty ولا لأ.
+
+---
+
+## switches الفحص الأسرع
+
+[[chkdsk C: /i /c]] من نافذة عادية (اتشغّل فعلًا) طبع [[Access Denied as you do not have sufficient privileges or the disk may be locked by another process.]] و errorlevel 3. الباقي من الوثائق:
+
+| الـ switch | بيعمل إيه | إمتى |
+|---|---|---|
+| [[chkdsk /i]] | NTFS بس: فحص أخف للـ index entries | فحص أسرع على درايف كبير، على حساب إنه ممكن يفوّت مشاكل |
+| [[chkdsk /c]] | NTFS بس: متفحصش الدواير جوه شجرة الفولدرات | نفس فكرة [[/i]]، وغالبًا الاتنين مع بعض |
+| [[chkdsk /spotfix]] | صلّح المشاكل اللي اتسجّلت قبل كده بس، في ثواني بدل فحص كامل | بعد [[chkdsk C: /scan]] (اللي بيشتغل والدرايف شغال): [[chkdsk C: /spotfix]] بيصلّح اللي اتلقى. على [[C:]] بيتعمل في الإقلاع الجاي |
 
 ---
 
@@ -3244,6 +3294,10 @@ DISKPART> exit
 ~~~
 
 [[assign]] من غير حرف بيدّي أول حرف فاضي، والفلاشة تظهر في Explorer. و [[exit]] يخرج ويقفل النافذة.
+
+### [[diskpart /s]]: سكربت بدل الكتابة (من الوثائق)
+
+[[diskpart /s steps.txt]] بيقرا الأوامر من ملف نصي، سطر لكل أمر، بدل ما تكتبهم في [[DISKPART>]]. وده بيتستخدم في تجهيز أجهزة كتير بنفس الشكل. بس كل غلطة بتتنفّذ من غير ما تشوفها، فالملف لازم يبدأ بـ [[list disk]] وتراجع رقم الديسك بإيدك قبل أي [[clean]]. و [[diskpart]] محتاج أدمن (بيطلّع UAC حتى مع [[/?]]، عشان كده مشغّلتهوش في المعمل). و errorlevel بعده: 0 تمام، وغير كده فيه أمر فشل.
 
 ---
 
@@ -3548,6 +3602,36 @@ pnputil /add-driver D:\DriversBackup\*.inf /subdirs /install
 | [[/install]] | وسطّبها على الأجهزة اللي محتاجاها |
 
 ده محتاج CMD كأدمن (من توثيق pnputil، مشغّلتهوش لأنه بيسطّب درايفرات).
+
+---
+
+## كل الـ switches في جدولين
+
+اتجربت من نافذة عادية. أسامي الأجهزة والدرايفرات الحقيقية مش متكتبة هنا: اتكتبت العناوين وشكل الناتج بس.
+
+### pnputil
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[pnputil /enum-devices]] | لستة الأجهزة | (اتشغّل فعلًا) [[pnputil /enum-devices /class Volume]] طبع لكل جهاز [[Instance ID:]] و [[Device Description:]] و [[Class Name:]] و [[Class GUID:]] و [[Manufacturer Name:]] و [[Status:                     Started]]. ومعاه [[/problem]] بيوريك الأجهزة اللي فيها مشكلة بس |
+| [[pnputil -e]] | الشكل القديم لـ [[/enum-drivers]]: الدرايفرات المتسطّبة | (اتشغّل فعلًا) طلّع 1040 سطر، لكل درايفر [[Published name]] و [[Driver package provider]] و [[Class]] و [[Driver date and version]] و [[Signer name]]. و [[/enum-drivers]] الجديد فيه تفاصيل أكتر (1310 سطر) |
+| [[pnputil /scan-devices]] | دوّر على أجهزة جديدة اتركّبت (زي Scan for hardware changes) | (اتشغّل فعلًا) من نافذة عادية: [[Failed to scan for devices.]] و [[Access is denied.]] وكود 5 |
+| [[pnputil /export-driver]] | انسخ درايفر متسطّب لفولدر | من الوثائق: [[pnputil /export-driver * C:\lab\drivers]] قبل ما تعيد تسطيب الويندوز، وبعدين [[/add-driver ... /subdirs /install]] |
+| [[pnputil /delete-driver]] | امسح درايفر من مخزن الدرايفرات باسمه [[oemNN.inf]] | من الوثائق، أدمن: [[pnputil /delete-driver oem12.inf]]، ولو جهاز لسه بيستخدمه لازم [[/uninstall]] أو [[/force]] |
+| [[pnputil -a]] | الشكل القديم لـ [[/add-driver]] | [[pnputil -a driver.inf]] (من الوثائق) |
+| [[pnputil -i]] | مع [[-a]] في الشكل القديم: وسطّبه كمان | [[pnputil -i -a driver.inf]] = [[/add-driver driver.inf /install]] |
+| [[pnputil -d]] | الشكل القديم لـ [[/delete-driver]] | [[pnputil -d oem12.inf]] |
+
+الأشكال القديمة ([[-a]] و [[-d]] و [[-e]] و [[-i]]) لسه شغالة عشان سكربتات قديمة، بس اكتب الجديدة.
+
+### driverquery
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[driverquery /fo]] | الشكل: [[table]] (الافتراضي) أو [[list]] أو [[csv]] | [[driverquery /fo csv]] أول سطر [["Module Name","Display Name","Driver Type","Link Date"]] |
+| [[driverquery /nh]] | من غير العناوين | [[driverquery /fo csv /nh \| find /c ","]] عدّ 466 درايفر |
+| [[driverquery /v]] | تفاصيل: الحالة وطريقة التشغيل والمسار | العناوين بقت [["Module Name","Display Name","Description","Driver Type","Start Mode","State","Status",...,"Path",...]]. [[State]] بيقولك [[Running]] ولا [[Stopped]] |
+| [[driverquery /si]] | معلومات التوقيع: الدرايفر موقّع ولا لأ ومين عمله | العناوين [["DeviceName","InfName","IsSigned","Manufacturer"]]. درايفر [[IsSigned]] بتاعه [[FALSE]] يستاهل تسأل جه منين |
 
 ---
 
@@ -5117,6 +5201,13 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5
 ~~~
 
 بيرجّع objects فيها [[TimeCreated]] بالوقت الصح كـ DateTime، وبتقدر تعمل [[| Export-Csv]] على طول. [[wevtutil]] أحسن لما تكون في CMD أو محتاج [[epl]].
+
+### الشكل والترتيب في [[qe]]
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[wevtutil /f]] | شكل الناتج: [[/f:text]] أو [[/f:xml]] (الافتراضي) أو [[/f:RenderedXml]] | [[wevtutil qe System /c:1 /rd:true /f:text]] طبع [[Event[0]]] وتحته [[Log Name: System]] و [[Date: 2026-12-23T13:07:41.7270000Z]] وباقي الحقول سطر سطر. الـ xml (الافتراضي) كل حدث على سطر واحد طويل، كويس للبرامج ووحش للعين |
+| [[wevtutil /rd]] | [[/rd:true]] الأحدث الأول، و [[false]] (الافتراضي) الأقدم الأول | من غير [[/rd:true]]، [[/c:1]] بيجيب **أقدم** حدث في اللوج من شهور، مش آخر حاجة حصلت. فدايمًا [[/c:N /rd:true]] لما عايز آخر N حدث |
 
 ---
 
