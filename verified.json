@@ -3510,9 +3510,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|chkdsk": {
-  "hash": "872508d69bca",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "5cd5929a383d",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs)"
  },
  "cmd|clean-temp.bat": {
   "hash": "28a7b965ca83",
@@ -3545,9 +3545,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|curl.exe": {
-  "hash": "61378aa73a58",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "f5ace93afafd",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (public sites + local node test server)"
  },
  "cmd|del *.htm بيمسح .html كمان": {
   "hash": "bf6e5b4b0fbe",
@@ -3655,9 +3655,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|mklink": {
-  "hash": "2becfc3682d4",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "e407c6aa2e4c",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|move / ren": {
   "hash": "6a6544fee4d4",
@@ -3750,14 +3750,14 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|pnputil و driverquery": {
-  "hash": "d75f937a0fc5",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "5c257a94bcea",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|powercfg": {
-  "hash": "223c87d8c5c0",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "56979d22e7f9",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|prompt": {
   "hash": "c40410bc8e7b",
@@ -3770,9 +3770,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|reg query / reg add": {
-  "hash": "d193ba027030",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "7156870890f5",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (query/export under HKCU; docs: reg add, reg import)"
  },
  "cmd|rename-files.bat": {
   "hash": "975c496a17a5",
@@ -3795,14 +3795,14 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|sc و net start": {
-  "hash": "d2f4bdd14e1d",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "bc6ca26f2179",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|schtasks": {
-  "hash": "3b9caa0a394e",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "e2c4ddd9dbeb",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (query and /? forms; docs: /create /run /delete)"
  },
  "cmd|set / setx": {
   "hash": "23aa861dae7f",
@@ -3830,14 +3830,14 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|sfc و DISM": {
-  "hash": "70e664484a90",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "bbbd3999a633",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs)"
  },
  "cmd|shutdown": {
-  "hash": "e44891490c95",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "2634ac34305d",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (/? and echo dry runs only; docs: /s /r /a)"
  },
  "cmd|shutdown /m": {
   "hash": "fc317012b0d5",
@@ -3895,14 +3895,14 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|w32tm": {
-  "hash": "b70b288ae8e1",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "61d767f86cb2",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (status, tz, stripchart; VPN blocks NTP, offset logic via test double)"
  },
  "cmd|wevtutil": {
-  "hash": "0016eea29460",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "dd1369ba4d9c",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|where": {
   "hash": "af9b968dfab4",
@@ -3915,14 +3915,14 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|winget upgrade": {
-  "hash": "e1c46b853639",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "64a4a42a278f",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (list/upgrade --disable-interactivity, setup.bat /dry; docs: install, export, search behind VPN)"
  },
  "cmd|wmic": {
-  "hash": "2375f2511167",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "aabb0406e504",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|| > >> 2>&1": {
   "hash": "0f4f3af4ff51",
