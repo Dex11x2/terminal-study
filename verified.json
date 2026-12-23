@@ -3480,14 +3480,14 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|backup-date.bat": {
-  "hash": "7c7269267007",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "07ffba46c390",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|batch ولا PowerShell؟": {
-  "hash": "fc8688e21632",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "3e37685cf244",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|build.bat": {
   "hash": "23b250db2fd2",
@@ -3515,9 +3515,9 @@
   "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs)"
  },
  "cmd|clean-temp.bat": {
-  "hash": "28a7b965ca83",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "5d6e4c9e854b",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|clip": {
   "hash": "e873d68a3681",
@@ -3610,9 +3610,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|git-backup.bat": {
-  "hash": "81fb9be2c5c2",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "34714d4b4e13",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|gpresult": {
   "hash": "1ef874fad591",
@@ -3775,9 +3775,9 @@
   "on": "Windows 11 cmd.exe (query/export under HKCU; docs: reg add, reg import)"
  },
  "cmd|rename-files.bat": {
-  "hash": "975c496a17a5",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "e18dffbec28a",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|robocopy": {
   "hash": "096f45677339",
