@@ -21039,6 +21039,11 @@
   "date": "2026-11-03",
   "on": "Docker lab: ubuntu:24.04 servers with Docker 29 on a 203.0.113.0/24 network, mongo:7, postgres:16; pwsh 7.6/5.1; DNS and some flags from docs"
  },
+ "vps|نشر تعديل بيضيف مكتبة جديدة: الترتيب": {
+  "hash": "02df8dbdc66b",
+  "date": "2026-12-23",
+  "on": "Docker node:22-alpine (Node 22.24.0) + pm2 5.4.3 + ms 2.1.3 on Windows 11; nginx 502/ts-node from the original case"
+ },
  "vps|نشر على سيرفر مش git checkout": {
   "hash": "8bdf5687eafb",
   "date": "2026-12-23",
