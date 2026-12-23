@@ -43,10 +43,10 @@ exam:osd-hoeren-1 | 13.5 | ÖSD Hören Aufgabe 1
 exam:osd-hoeren-2 | 13.5 | ÖSD Hören Aufgabe 2
 exam:osd-hoeren-3 | 13.5 | ÖSD Hören Aufgabe 3
 exam:osd-schreiben-1 | 13.5 | Aufgabe 1: استمارة
-exam:osd-schreiben-2 | 13.5 | Aufgabe 2: رد على إيميل
+exam:osd-schreiben-2 | 13.5 | Aufgabe 2: رد على إيميل|Aufgabe 2: ردّ على رسالة
 exam:osd-sprechen-1 | 13.5 | ٤ مواضيع من ٦
-exam:osd-sprechen-2 | 13.5 | Aufgabe 2 \(اوصف صورة\)
-exam:osd-sprechen-3 | 13.5 | Aufgabe 3 \(رول بلاي\)
+exam:osd-sprechen-2 | 13.5 | Aufgabe 2 \(اوصف صورة\)|Aufgabe 2 \(صِف صورة\)
+exam:osd-sprechen-3 | 13.5 | Aufgabe 3 \(رول بلاي\)|Aufgabe 3 \(لعب أدوار\)
 exam:osd-bestehen | 13.5 | ٣٨ من ٧٥
 exam:osd-plurizentrik | 13.5 | Jänner
 exam:telc-sprachbausteine | 13.6 | telc Sprachbausteine
@@ -57,11 +57,11 @@ exam:telc-hoeren-antworten-b | 13.6 | telc Hören und antworten Teil B
 exam:telc-lesen-a | 13.6 | telc Lesen Teil A
 exam:telc-lesen-b | 13.6 | telc Lesen Teil B
 exam:telc-lesen-c | 13.6 | telc Lesen Teil C
-exam:telc-schreiben-a | 13.6 | Teil A: استمارة لحد تاني
-exam:telc-schreiben-b | 13.6 | Teil B: إيميل
-exam:telc-sprechen-a | 13.6 | Teil A \(٦ نقط\)
-exam:telc-sprechen-b | 13.6 | Teil B \(٧ نقط\)
-exam:telc-sprechen-c | 13.6 | Teil C \(٧ نقط\)
+exam:telc-schreiben-a | 13.6 | Teil A: استمارة لحد تاني|Teil A: استمارة لشخص آخر
+exam:telc-schreiben-b | 13.6 | Teil B: إيميل|Teil B: رسالة إلكترونية
+exam:telc-sprechen-a | 13.6 | Teil A \(٦ نقط\)|Teil A \(٦ نقاط\)
+exam:telc-sprechen-b | 13.6 | Teil B \(٧ نقط\)|Teil B \(٧ نقاط\)
+exam:telc-sprechen-c | 13.6 | Teil C \(٧ نقط\)|Teil C \(٧ نقاط\)
 exam:telc-bestehen | 13.6 | ١٠٠، والنجاح ٦٠
 
 # ── grammar ──
