@@ -18,17 +18,483 @@ MORE("ps", [
       lab: R`New-Item -ItemType Directory "$HOME\lab\ps-find" -Force
 Set-Location "$HOME\lab\ps-find"`,
       projects: [
-        { lvl: 'صغير', t: R`بطاقة أمر`, what: R`دالة [[card]] بتاخد اسم أمر وتطبع: سطر الاستخدام ([[-Syntax]])، والاختصارات بتاعته ([[Get-Alias -Definition]])، وبيدعم [[-WhatIf]] ولا لأ ([[Parameters.ContainsKey]]). من دروس [[-Syntax]] و [[Get-Alias]] و [[-WhatIf]].`, done: R`[[card Remove-Item]] بيطبع [[ri]] و [[del]] ضمن الاختصارات و «بيدعم WhatIf: آه»، و [[card Get-Date]] بيقول «لأ»، واسم أمر مش موجود بيطبع رسالة مفهومة مش error أحمر.` },
-        { lvl: 'صغير', t: R`إيه الجديد في جهازي؟`, what: R`سكربت بيحفظ أسامي كل الأوامر ([[Get-Command]]) في ملف، ولما تشغّله تاني بيقارن بـ [[Compare-Object]] ويقولك إيه الأوامر اللي ظهرت أو اختفت من آخر مرة. مفيد بعد ما تسطّب موديول أو برنامج. من درس [[Get-Command -Verb]] و [[-Noun]].`, done: R`تشغيلة أولى بتعمل الملف وتقول كده. لو عرّفت دالة جديدة أو عملت [[Import-Module]] لموديول وشغّلته تاني، بيطبع أسامي أوامرها هي بس، وتشغيلة تالتة من غير تغيير بتقول «مفيش جديد».` },
-        { lvl: 'متوسط', t: R`دليل الأوامر بتاعك`, what: R`سكربت بياخد كلمة (زي [[service]])، يجيب كل أمر فيها بـ [[Get-Command]]، ويطلّع ملف Markdown فيه لكل أمر: اسمه، وسطر الاستخدام من [[-Syntax]]، وأول سطر من [[Get-Help]]. مرجعك انت، ومن دروس ٢ و ٣ و ٦.`, done: R`[[.\guide.ps1 Service]] بيعمل [[Service.md]] فيه قسم لكل أمر من [[Get-Command -Noun Service]] (نفس العدد بالظبط)، وكل قسم فيه سطر الاستخدام في code block، والأمر اللي مساعدته مش متحمّلة بيكتب «مفيش وصف» بدل ما السكربت يقع.` },
-        { lvl: 'متوسط', t: R`بوابة قبل التنفيذ`, what: R`دالة بتاخد اسم أمر و parameters، تشغّله بـ [[-WhatIf]] الأول وتطبع اللي هيحصل، وتسألك تكمّل ولا لأ. أول حاجة تحطها في [[$PROFILE]] بتاعك. من دروس ٤ و ٨.`, done: R`[[Invoke-Safely Remove-Item @{ Path = '*.tmp' }]] بيطبع سطور [[What if]] ويسألك. لو رديت لأ كل الملفات لسه موجودة، ولو آه بتتمسح. وأمر مش بيدعم [[-WhatIf]] (زي [[Set-StrictMode]]) بيترفض برسالة بدل ما يتنفّذ على طول.` },
-        { lvl: 'كبير', t: R`مفسّر الأخطاء`, what: R`أمر [[why]] بيقرا آخر خطأ في [[$Error]] ويطبع شرح بالعربي: النوع، والكود، والسطر، ونصيحة حسب النوع ([[ItemNotFoundException]]: اتأكد من المسار بـ [[Test-Path]]، [[ParameterBindingException]]: يطبع [[-Syntax]] بتاع الأمر نفسه، [[UnauthorizedAccessException]]: صلاحيات أو أدمن، [[CommandNotFoundException]]: يدوّر بـ [[Get-Command]] على أسامي شبهه). جدول النصايح في hashtable، وكل شرح بيتسجل في لوج. من كل دروس الوحدة.`, done: R`٤ أخطاء مقصودة بيطلّعوا ٤ نصايح مختلفة، و [[Get-Itme]] (غلط إملائي) بيقترح [[Get-Item]]. لو [[$Error]] فاضي بيقول «مفيش أخطاء». فيه [[test.ps1]] بيعمل الأخطاء الأربعة ويتأكد إن النوع اتعرف صح ويخرج بـ ٠. واللوج فيه سطر لكل مرة اتنادى.`, ext: R`زوّد نوع جديد كل ما تقابل خطأ مش متغطّي، وخلي [[why -Last 5]] يشرح آخر ٥، وحطه في [[$PROFILE]] عشان يبقى معاك في كل نافذة.` },
-        { lvl: 'فكرة', t: R`اتعلم موديول لوحدك`, what: R`اختار موديول على جهازك عمرك ما استخدمته (شوف [[Get-Module -ListAvailable]]، زي [[NetTCPIP]] أو [[ScheduledTasks]] أو [[Defender]])، واتعلمه بالدورة بس: الأفعال اللي فيه، والـ syntax، وجرّب بـ [[-WhatIf]]. وبعدين ابني بيه أداة صغيرة بتحل مشكلة عندك انت.`, done: R`عندك ملف ملاحظات فيه كل أمر استخدمته وإزاي وصلتله (أنهي [[Get-Command]] وأنهي سطر syntax)، والأداة بتشتغل، وأي أمر فيها بيغيّر حاجة اتجرّب بـ [[-WhatIf]] الأول.`, ext: R`حوّل الملاحظات لدليل للي بعدك، واعمل للأداة parameters بـ [[ValidateSet]] عشان يبقى فيها إكمال، وشاركها مع حد بيستخدم نفس الموديول.` },
+        { lvl: 'صغير', t: R`بطاقة أمر`, what: R`دالة [[card]] بتاخد اسم أمر وتطبع: سطر الاستخدام ([[-Syntax]])، والاختصارات بتاعته ([[Get-Alias -Definition]])، وبيدعم [[-WhatIf]] ولا لأ ([[Parameters.ContainsKey]]). من دروس [[-Syntax]] و [[Get-Alias]] و [[-WhatIf]].`, done: R`[[card Remove-Item]] بيطبع [[ri]] و [[del]] ضمن الاختصارات و «بيدعم WhatIf: آه»، و [[card Get-Date]] بيقول «لأ»، واسم أمر مش موجود بيطبع رسالة مفهومة مش error أحمر.`, sol: R`**هتشوف إيه:** بطاقة لكل أمر: اسمه ونوعه وموديوله، وسطور الاستخدام، والاختصارات، وبيدعم [[-WhatIf]] ولا لأ. ولو كتبت اختصار ([[del]]) بيفتح بطاقة الأمر الأصلي، ولو الاسم غلط بيقولك تدوّر إزاي.
+
+~~~powershell card.ps1
+function card {
+    param([Parameter(Mandatory)][string]$Name)
+    $cmd = Get-Command $Name -ErrorAction SilentlyContinue
+    if (-not $cmd) { "مفيش أمر اسمه '$Name'. جرّب: Get-Command *$Name*"; return }
+    if ($cmd.CommandType -eq 'Alias') { $cmd = $cmd.ResolvedCommand }
+    $aliases = @(Get-Alias -Definition $cmd.Name -ErrorAction SilentlyContinue).Name
+    "== $($cmd.Name)  ($($cmd.CommandType), $($cmd.Source))"
+    "الاستخدام:"
+    (Get-Command $cmd.Name -Syntax).Trim() -split "$__btr?$__btn" | Where-Object { $_ } | ForEach-Object { "  $_" }
+    "الاختصارات: " + $(if ($aliases) { $aliases -join ', ' } else { '(مفيش)' })
+    "بيدعم WhatIf: " + $(if ($cmd.Parameters.ContainsKey('WhatIf')) { 'آه' } else { 'لأ' })
+}
+~~~
+
+~~~powershell
+. .\card.ps1
+card Remove-Item
+card Get-Date
+card Remove-Itme
+card del
+~~~
+
+~~~text الناتج (PowerShell 7.7، سطور Get-Date اتقصت لاتنين من أربعة)
+== Remove-Item  (Cmdlet, Microsoft.PowerShell.Management)
+الاستخدام:
+  Remove-Item [-Path] <string[]> [-Filter <string>] [-Include <string[]>] [-Exclude <string[]>] [-Recurse] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [-Stream <string[]>] [<CommonParameters>]
+  Remove-Item -LiteralPath <string[]> [-Filter <string>] [-Include <string[]>] [-Exclude <string[]>] [-Recurse] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [-Stream <string[]>] [<CommonParameters>]
+الاختصارات: del, erase, rd, ri, rm, rmdir
+بيدعم WhatIf: آه
+
+== Get-Date  (Cmdlet, Microsoft.PowerShell.Utility)
+الاستخدام:
+  Get-Date [[-Date] <datetime>] [-Year <int>] [-Month <int>] [-Day <int>] [-Hour <int>] [-Minute <int>] [-Second <int>] [-Millisecond <int>] [-DisplayHint <DisplayHintType>] [-Format <string>] [-AsUTC] [<CommonParameters>]
+  Get-Date -UnixTimeSeconds <long> [-Year <int>] ... [-Format <string>] [-AsUTC] [<CommonParameters>]
+الاختصارات: (مفيش)
+بيدعم WhatIf: لأ
+
+مفيش أمر اسمه 'Remove-Itme'. جرّب: Get-Command *Remove-Itme*
+
+== Remove-Item  (Cmdlet, Microsoft.PowerShell.Management)
+...نفس بطاقة Remove-Item
+~~~
+
+**في 5.1:** نفس البطاقات، و [[Get-Date]] ليه سطرين بس (مفيش [[-UnixTimeSeconds]] ولا [[-AsUTC]])، و [[Remove-Item]] فيه [[-UseTransaction]].
+
+**كل حتة بتعمل إيه:**
+- [[Get-Command $Name -ErrorAction SilentlyContinue]]: الاسم الغلط بيرجّع لا شيء بدل error أحمر، فنطبع رسالتنا.
+- [[$cmd.ResolvedCommand]]: لو الاسم alias ([[del]])، بيدّينا الأمر الأصلي، فالبطاقة تبقى عن [[Remove-Item]] مش عن الاختصار.
+- [[Get-Alias -Definition]]: العكس، كل الاختصارات اللي بتشاور على الأمر. و [[@( ).Name]] عشان لو مفيش اختصارات نلاقي لستة فاضية.
+- [[-Syntax]] بيرجّع نص واحد فيه كل السطور، فقسمناه على [[$__btr?$__btn]] وشيلنا السطور الفاضية وحطينا مسافتين قدام كل واحد.
+- [[Parameters.ContainsKey('WhatIf')]]: من غير ما نشغّل الأمر.
+
+**غلطة حصلت وأنا ببنيه:** أول نسخة كانت بتطبع [[(Get-Command $Name -Syntax)]] على طول، فـ [[card del]] طبع [[del (alias) -> Remove-Item]] بس من غير سطور استخدام. الحل كان [[ResolvedCommand]] قبل أي حاجة.` },
+        { lvl: 'صغير', t: R`إيه الجديد في جهازي؟`, what: R`سكربت بيحفظ أسامي كل الأوامر ([[Get-Command]]) في ملف، ولما تشغّله تاني بيقارن بـ [[Compare-Object]] ويقولك إيه الأوامر اللي ظهرت أو اختفت من آخر مرة. مفيد بعد ما تسطّب موديول أو برنامج. من درس [[Get-Command -Verb]] و [[-Noun]].`, done: R`تشغيلة أولى بتعمل الملف وتقول كده. لو عرّفت دالة جديدة أو عملت [[Import-Module]] لموديول وشغّلته تاني، بيطبع أسامي أوامرها هي بس، وتشغيلة تالتة من غير تغيير بتقول «مفيش جديد».`, sol: R`**هتشوف إيه:** أول تشغيلة بتحفظ أسامي كل الأوامر. وبعدها كل تشغيلة بتطبع اللي ظهر بـ [[+]] واللي اختفى بـ [[-]]، أو «مفيش جديد».
+
+~~~powershell whatsnew.ps1
+param([string]$Snapshot = '.\commands.txt')
+$now = Get-Command | Select-Object -ExpandProperty Name | Sort-Object -Unique
+if (-not (Test-Path $Snapshot)) {
+    $now | Set-Content $Snapshot
+    "أول مرة: اتحفظ $($now.Count) أمر في $Snapshot"
+    return
+}
+$old = Get-Content $Snapshot
+$diff = Compare-Object $old $now
+if (-not $diff) { 'مفيش جديد من آخر مرة' }
+foreach ($d in $diff) {
+    if ($d.SideIndicator -eq '=>') { "+ ظهر: $($d.InputObject)" } else { "- اختفى: $($d.InputObject)" }
+}
+$now | Set-Content $Snapshot
+~~~
+
+~~~powershell
+.\whatsnew.ps1
+function Send-Report { 'report' }
+function Get-LabInfo { 'info' }
+.\whatsnew.ps1
+.\whatsnew.ps1
+Remove-Item Function:Get-LabInfo
+.\whatsnew.ps1
+~~~
+
+~~~text الناتج (PowerShell 7.7؛ 5.1 نفسه والعدد 1714)
+أول مرة: اتحفظ 1717 أمر في .\commands.txt
++ ظهر: Get-LabInfo
++ ظهر: Send-Report
+مفيش جديد من آخر مرة
+- اختفى: Get-LabInfo
+~~~
+
+**ليه كده:**
+- [[Sort-Object -Unique]]: [[Get-Command]] بيرجّع نفس الاسم أكتر من مرة لو فيه نسختين من موديول (شفنا [[Compress-Archive]] مرتين في 7.7). من غيره كل مرة هتلاقي «فروق» وهمية.
+- [[Compare-Object $old $now]]: [[=>]] معناها موجود في الجديد بس (ظهر)، و [[<=]] في القديم بس (اختفى). ولو مفيش فروق بيرجّع لا شيء، فـ [[-not $diff]] بيبقى صح.
+- آخر سطر بيحدّث الملف، فالتشغيلة الجاية بتقارن بآخر مرة مش بأول مرة. عشان كده التالتة قالت «مفيش جديد».
+- الدالتين اتعرّفوا في الجلسة نفسها، والسكربت شافهم لأن [[Get-Command]] بيشوف كل اللي في الجلسة.
+
+**الغلطة الشائعة:** تشغّل السكربت في نافذة جديدة ([[pwsh -File]]) بعد ما تعرّف الدالة في نافذتك: النافذة الجديدة متعرفش الدالة، فمش هيلاقي حاجة. أما موديول متسطّب ([[Install-Module]]) فبيبان في أي نافذة.` },
+        { lvl: 'متوسط', t: R`دليل الأوامر بتاعك`, what: R`سكربت بياخد كلمة (زي [[service]])، يجيب كل أمر فيها بـ [[Get-Command]]، ويطلّع ملف Markdown فيه لكل أمر: اسمه، وسطر الاستخدام من [[-Syntax]]، وأول سطر من [[Get-Help]]. مرجعك انت، ومن دروس ٢ و ٣ و ٦.`, done: R`[[.\guide.ps1 Service]] بيعمل [[Service.md]] فيه قسم لكل أمر من [[Get-Command -Noun Service]] (نفس العدد بالظبط)، وكل قسم فيه سطر الاستخدام في code block، والأمر اللي مساعدته مش متحمّلة بيكتب «مفيش وصف» بدل ما السكربت يقع.`, sol: R`**هتشوف إيه:** ملف [[Service.md]] فيه عنوان رئيسي، وقسم لكل أمر: الوصف (أو «مفيش وصف» لو المساعدة مش متحمّلة)، وسطور الاستخدام كـ code block.
+
+~~~powershell guide.ps1
+param([Parameter(Mandatory)][string]$Word)
+$cmds = @(Get-Command -Noun $Word -ErrorAction SilentlyContinue | Where-Object CommandType -in Cmdlet, Function | Sort-Object Name)
+if ($cmds.Count -eq 0) { Write-Warning "مفيش أوامر الاسم بتاعها $Word"; exit 1 }
+$out = "$Word.md"
+$md = @("# أوامر $Word", '', "عددها $($cmds.Count). اتعمل من Get-Command على PowerShell $($PSVersionTable.PSVersion).", '')
+foreach ($c in $cmds) {
+    $syntax = (Get-Command $c.Name -Syntax).Trim()
+    $help = Get-Help $c.Name -ErrorAction SilentlyContinue
+    $syn = "$($help.Synopsis)".Trim()
+    # من غير ملفات المساعدة الـ Synopsis بيبقى سطر الاستخدام نفسه، فده مش وصف
+    if (-not $syn -or $syn -like "$($c.Name) *" -or $syn -like "*$($c.Name) *[<CommonParameters>]*") { $syn = 'مفيش وصف (المساعدة مش متحمّلة)' }
+    # سطر الاستخدام بمسافة ٤ قدامه = code block في Markdown
+    $md += "## $($c.Name)", '', $syn, ''
+    $md += @($syntax -split '\r?\n' | Where-Object { $_ } | ForEach-Object { "    $_" }) + ''
+}
+$md | Set-Content $out -Encoding utf8
+"كتبت $($cmds.Count) أمر في $out"
+~~~
+
+~~~powershell
+.\guide.ps1 Service
+"sections: " + @(Select-String -Path .\Service.md -Pattern '^## ').Count + " / commands: " + @(Get-Command -Noun Service | Where-Object CommandType -in Cmdlet, Function).Count
+Get-Content .\Service.md -TotalCount 14
+.\guide.ps1 Nothing
+"exit: $LASTEXITCODE"
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+كتبت 9 أمر في Service.md
+sections: 9 / commands: 9
+# أوامر Service
+
+عددها 9. اتعمل من Get-Command على PowerShell 7.7.1.
+
+## Get-Service
+
+مفيش وصف (المساعدة مش متحمّلة)
+
+    Get-Service [[-Name] <string[]>] [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [<CommonParameters>]
+    Get-Service -DisplayName <string[]> [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [<CommonParameters>]
+    Get-Service [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [-InputObject <ServiceController[]>] [<CommonParameters>]
+
+## New-Service
+WARNING: مفيش أوامر الاسم بتاعها Nothing
+exit: 1
+~~~
+
+**في 5.1:** [[كتبت 8 أمر]] و [[sections: 8 / commands: 8]]، لأن [[Remove-Service]] مش موجود هناك، وسطور [[Get-Service]] فيها [[-ComputerName]].
+
+**كل حتة بتعمل إيه:**
+- العدّ في آخر سطر بيقارن الأقسام في الملف بعدد الأوامر الفعلي، فـ ٩ = ٩ معناها مفيش أمر وقع من الملف.
+- الوصف: من غير ملفات المساعدة، [[Get-Help]] بيرجّع object الـ Synopsis بتاعه هو سطر الاستخدام نفسه. فالشرط بيكشف ده ويكتب «مفيش وصف» بدل ما يكرر السطر مرتين. وعلى جهاز متحمّل عليه المساعدة بيكتب الجملة الحقيقية (زي [[Gets the services on the computer.]]).
+- المسافة الأربعة: Markdown بيعتبر أي سطر قدامه ٤ مسافات code block، فمش محتاجين علامات fence.
+
+**غلطة حصلت وأنا ببنيه:** أول نسخة كانت [[Get-Command -Noun $Word -CommandType Cmdlet, Function]]، ووقعت:
+
+~~~text الناتج (7.7 و 5.1)
+Get-Command: Parameter set cannot be resolved using the specified named parameters.
+~~~
+
+[[-Noun]] في مجموعة parameters و [[-CommandType]] في مجموعة تانية (زي تمرين [[Get-Process -Name -Id]]). الحل: فلتر النوع بعدها بـ [[Where-Object CommandType -in Cmdlet, Function]]. والسكربت وقتها كمّل وقال «مفيش أوامر» لأن [[-ErrorAction SilentlyContinue]] سكّت الخطأ، فخلّي بالك: السكوت هنا خبّى السبب الحقيقي.
+
+**ومن الآخر:** أي كلمة مالهاش أوامر ([[Nothing]]) بتطبع تحذير وتخرج بـ [[1]] ومبتعملش ملف.` },
+        { lvl: 'متوسط', t: R`بوابة قبل التنفيذ`, what: R`دالة بتاخد اسم أمر و parameters، تشغّله بـ [[-WhatIf]] الأول وتطبع اللي هيحصل، وتسألك تكمّل ولا لأ. أول حاجة تحطها في [[$PROFILE]] بتاعك. من دروس ٤ و ٨.`, done: R`[[Invoke-Safely Remove-Item @{ Path = '*.tmp' }]] بيطبع سطور [[What if]] ويسألك. لو رديت لأ كل الملفات لسه موجودة، ولو آه بتتمسح. وأمر مش بيدعم [[-WhatIf]] (زي [[Set-StrictMode]]) بيترفض برسالة بدل ما يتنفّذ على طول.`, sol: R`**هتشوف إيه:** البوابة بتشغّل الأمر بـ [[-WhatIf]] الأول وتطبع اللي هيحصل، وبعدين تسألك. «لأ» = مفيش حاجة اتغيّرت، «آه» = اتنفّذ. وأمر مالوش [[-WhatIf]] بيترفض من الأول.
+
+~~~powershell Invoke-Safely.ps1
+function Invoke-Safely {
+    param(
+        [Parameter(Mandatory)][string]$Command,
+        [hashtable]$Params = @{}
+    )
+    $cmd = Get-Command $Command -ErrorAction Stop
+    if (-not $cmd.Parameters.ContainsKey('WhatIf')) {
+        Write-Warning "$($cmd.Name) مالوش -WhatIf، فمش هشغّله من البوابة. جرّبه على نسخة الأول."
+        return
+    }
+    & $cmd @Params -WhatIf
+    $answer = Read-Host 'أكمّل؟ (y/n)'
+    if ($answer -eq 'y') { & $cmd @Params; 'اتنفّذ.' } else { 'اتلغى، ومفيش حاجة اتغيّرت.' }
+}
+~~~
+
+**التجربة:** عشان التجربة تتكرر من غير ما أكتب بإيدي، عرّفت [[Read-Host]] مزيّفة بترد من لستة ([[n]] الأول وبعدين [[y]]). الـ function اللي بنفس اسم cmdlet بتكسبه في ترتيب البحث (درس [[Get-Alias]])، ومتحطهاش في البروفايل طبعًا.
+
+~~~powershell
+. .\Invoke-Safely.ps1
+'1' | Set-Content a.tmp; '2' | Set-Content b.tmp; 'keep' | Set-Content keep.txt
+$script:answers = [System.Collections.Queue]::new(@('n', 'y'))
+function Read-Host { param($Prompt) $a = $script:answers.Dequeue(); "$__{Prompt}: $a" | Out-Host; $a }
+
+Invoke-Safely Remove-Item @{ Path = '*.tmp' }
+"بعد لأ: " + (@(Get-ChildItem *.tmp).Name -join ', ')
+Invoke-Safely Remove-Item @{ Path = '*.tmp' }
+"بعد آه: " + @(Get-ChildItem *.tmp).Count + " tmp، و keep.txt موجود: " + (Test-Path keep.txt)
+Invoke-Safely Set-StrictMode @{ Version = 'Latest' }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\a.tmp".
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\b.tmp".
+أكمّل؟ (y/n): n
+اتلغى، ومفيش حاجة اتغيّرت.
+بعد لأ: a.tmp, b.tmp
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\a.tmp".
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\b.tmp".
+أكمّل؟ (y/n): y
+اتنفّذ.
+بعد آه: 0 tmp، و keep.txt موجود: True
+WARNING: Set-StrictMode مالوش -WhatIf، فمش هشغّله من البوابة. جرّبه على نسخة الأول.
+~~~
+
+**كل حتة بتعمل إيه:**
+- [[@Params]] (splatting): الـ hashtable بيتفك لـ parameters، فـ [[@{ Path = '*.tmp' }]] = [[-Path *.tmp]]. ونفس الـ hashtable بيتبعت مرتين: مرة مع [[-WhatIf]] ومرة من غيره، فاللي اتعرض هو بالظبط اللي اتنفّذ.
+- [[& $cmd]]: بنشغّل الـ object اللي رجع من [[Get-Command]] مش النص، فلو الاسم alias بيشتغل الأمر الأصلي.
+- الرفض قبل التشغيل: [[Set-StrictMode]] لو اتبعتله [[-WhatIf]] هيقع، ولو اتشغّل من غيره هيغيّر الجلسة من غير ما يسألك. الاتنين وحشين، فالبوابة بترفض.
+- [[-eq 'y']]: أي رد غير [[y]] (حتى Enter فاضي) = إلغاء. الافتراضي الآمن هو «لأ».
+
+**عشان تحطها في [[$PROFILE]]:** انسخ الـ function بس (من غير الـ Read-Host المزيّفة) لآخر ملف البروفايل. ماجرّبتش الكتابة في البروفايل الحقيقي هنا.
+
+**الغلطة الشائعة:** تخلي الدالة تاخد الأمر كنص واحد ([[Invoke-Safely "Remove-Item *.tmp"]]) وتشغّله بـ [[Invoke-Expression]]: أي مسافة أو علامة تنصيص في المسار بتبوّظه، وأي نص جاي من برا بيتنفّذ كأوامر.` },
+        { lvl: 'كبير', t: R`مفسّر الأخطاء`, what: R`أمر [[why]] بيقرا آخر خطأ في [[$Error]] ويطبع شرح بالعربي: النوع، والكود، والسطر، ونصيحة حسب النوع ([[ItemNotFoundException]]: اتأكد من المسار بـ [[Test-Path]]، [[ParameterBindingException]]: يطبع [[-Syntax]] بتاع الأمر نفسه، [[UnauthorizedAccessException]]: صلاحيات أو أدمن، [[CommandNotFoundException]]: يدوّر بـ [[Get-Command]] على أسامي شبهه). جدول النصايح في hashtable، وكل شرح بيتسجل في لوج. من كل دروس الوحدة.`, done: R`٤ أخطاء مقصودة بيطلّعوا ٤ نصايح مختلفة، و [[Get-Itme]] (غلط إملائي) بيقترح [[Get-Item]]. لو [[$Error]] فاضي بيقول «مفيش أخطاء». فيه [[test.ps1]] بيعمل الأخطاء الأربعة ويتأكد إن النوع اتعرف صح ويخرج بـ ٠. واللوج فيه سطر لكل مرة اتنادى.`, ext: R`زوّد نوع جديد كل ما تقابل خطأ مش متغطّي، وخلي [[why -Last 5]] يشرح آخر ٥، وحطه في [[$PROFILE]] عشان يبقى معاك في كل نافذة.`, sol: R`**هتشوف إيه:** بعد أي خطأ تكتب [[why]] فيطلّعلك النوع والكود والسطر ونصيحة بالعربي حسب النوع. والغلط الإملائي في اسم أمر بيقترح الاسم الصح. وفيه [[test.ps1]] بيعمل ٤ أخطاء ويتأكد إن كل واحد اتعرف صح.
+
+**شجرة الملفات:**
+
+~~~text
+why\
+├── why.ps1     الأمر why وجدول النصايح ودالة المسافة بين الكلمتين
+├── test.ps1    ٤ أخطاء مقصودة، ويخرج بعدد اللي فشل (0 = كله تمام)
+└── why.log     بيتعمل لوحده: سطر لكل مرة why اتنادى
+~~~
+
+**ترتيب البناء:** (١) [[why]] اللي بيطبع النوع والكود والسطر بس، (٢) جدول النصايح كـ hashtable، (٣) دالة [[Get-Distance]] للاقتراح، (٤) اللوج، (٥) [[test.ps1]].
+
+~~~powershell why.ps1
+# why.ps1 — حمّله بـ  . .\why.ps1  وبعدين اكتب why بعد أي خطأ
+$script:WhyLog = Join-Path $PSScriptRoot 'why.log'
+
+function Get-Distance([string]$a, [string]$b) {
+    # Levenshtein: أقل عدد تعديلات حرف عشان a تبقى b
+    $d = New-Object 'int[,]' ($a.Length + 1), ($b.Length + 1)
+    for ($i = 0; $i -le $a.Length; $i++) { $d[$i, 0] = $i }
+    for ($j = 0; $j -le $b.Length; $j++) { $d[0, $j] = $j }
+    for ($i = 1; $i -le $a.Length; $i++) {
+        for ($j = 1; $j -le $b.Length; $j++) {
+            $cost = [int]($a[$i - 1] -ne $b[$j - 1])
+            # في 5.1 مينفعش $d[x, y] جوه أقواس method، فنطلّعهم في متغيرات الأول
+            $del = $d[($i - 1), $j] + 1
+            $ins = $d[$i, ($j - 1)] + 1
+            $sub = $d[($i - 1), ($j - 1)] + $cost
+            $d[$i, $j] = [math]::Min([math]::Min($del, $ins), $sub)
+        }
+    }
+    $d[$a.Length, $b.Length]
+}
+
+$script:WhyTips = @{
+    ItemNotFoundException       = { param($e) "المسار مش موجود. اتأكد منه الأول: Test-Path '$($e.TargetObject)'" }
+    ParameterBindingException   = { param($e)
+        $n = $e.InvocationInfo.MyCommand.Name
+        "اسم parameter أو قيمته غلط. الشكل الصح لـ $__{n}:$__btn" + (Get-Command $n -Syntax).Trim() }
+    UnauthorizedAccessException = { param($e) 'الملف أو الفولدر محمي: محتاج صلاحية مش معاك (نافذة أدمن، أو صاحب الملف).' }
+    CommandNotFoundException    = { param($e)
+        $bad = "$($e.TargetObject)"
+        $near = Get-Command -CommandType Cmdlet, Function, Alias |
+            Where-Object { (Get-Distance $_.Name.ToLower() $bad.ToLower()) -le 2 } |
+            Select-Object -ExpandProperty Name -Unique
+        if ($near) { "مفيش أمر اسمه $bad. قصدك: " + ($near -join ' أو ') + '؟' }
+        else { "مفيش أمر اسمه $bad. دوّر: Get-Command *$($bad.Split('-')[-1])*" } }
+}
+
+function why {
+    param([int]$Index = 0)
+    if ($global:Error.Count -eq 0) { 'مفيش أخطاء في الجلسة دي.'; return }
+    $e = $global:Error[$Index]
+    if ($e -isnot [System.Management.Automation.ErrorRecord]) { $e = $e.ErrorRecord }
+    $type = $e.Exception.GetType().Name
+    $tip = if ($script:WhyTips.ContainsKey($type)) { & $script:WhyTips[$type] $e } else { 'نوع مش في الجدول: اقرا Get-Error للتفاصيل.' }
+    $r = [pscustomobject]@{
+        Type = $type
+        Id   = $e.FullyQualifiedErrorId
+        Line = $e.InvocationInfo.ScriptLineNumber
+        Code = "$($e.InvocationInfo.Line)".Trim()
+        Tip  = $tip
+    }
+    '{0:yyyy-MM-dd HH:mm:ss}  {1}  {2}' -f (Get-Date), $type, $r.Id | Add-Content $script:WhyLog -Encoding utf8
+    $r
+}
+~~~
+
+~~~powershell test.ps1
+# test.ps1 — بيعمل ٤ أخطاء ويتأكد إن why عرف نوع كل واحد
+. "$PSScriptRoot\why.ps1"
+$cases = @(
+    @{ Expect = 'ItemNotFoundException';       Run = { Get-Item C:\nope -ErrorAction Stop } }
+    @{ Expect = 'ParameterBindingException';   Run = { Get-ChildItem -Depht 1 } }
+    @{ Expect = 'UnauthorizedAccessException'; Run = { Get-Content C:\Windows\System32\config\SAM -ErrorAction Stop } }
+    @{ Expect = 'CommandNotFoundException';    Run = { Get-Itme C:\Windows } }
+)
+$fail = 0
+foreach ($c in $cases) {
+    try { & $c.Run } catch { }
+    $r = why
+    $ok = $r.Type -eq $c.Expect
+    if (-not $ok) { $fail++ }
+    '{0}  {1}' -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $c.Expect
+}
+"$($cases.Count - $fail)/$($cases.Count) passed"
+exit $fail
+~~~
+
+**التشغيل** (من ملف، عشان أرقام السطور):
+
+~~~powershell
+$global:Error.Clear()
+. .\why.ps1
+why
+try { Get-Itme C:\Windows } catch { }
+why | Format-List
+try { Get-ChildItem -Depht 1 } catch { }
+(why).Tip
+& (Get-Process -Id $PID).Path -NoProfile -File .\test.ps1
+"test exit: $LASTEXITCODE"
+"log lines: " + @(Get-Content .\why.log).Count
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+مفيش أخطاء في الجلسة دي.
+
+Type : CommandNotFoundException
+Id   : CommandNotFoundException
+Line : 4
+Code : try { Get-Itme C:\Windows } catch { }
+Tip  : مفيش أمر اسمه Get-Itme. قصدك: Get-Item؟
+
+اسم parameter أو قيمته غلط. الشكل الصح لـ Get-ChildItem:
+Get-ChildItem [[-Path] <string[]>] [[-Filter] <string>] [-Include <string[]>] [-Exclude <string[]>] [-Recurse] [-Depth <uint>] [-Force] [-Name] [-Attributes <FlagsExpression[FileAttributes]>] [-FollowSymlink] [-Directory] [-File] [-Hidden] [-ReadOnly] [-System] [<CommonParameters>]
+
+Get-ChildItem [[-Filter] <string>] -LiteralPath <string[]> [-Include <string[]>] [-Exclude <string[]>] [-Recurse] [-Depth <uint>] [-Force] [-Name] [-Attributes <FlagsExpression[FileAttributes]>] [-FollowSymlink] [-Directory] [-File] [-Hidden] [-ReadOnly] [-System] [<CommonParameters>]
+PASS  ItemNotFoundException
+PASS  ParameterBindingException
+PASS  UnauthorizedAccessException
+PASS  CommandNotFoundException
+4/4 passed
+test exit: 0
+log lines: 6
+~~~
+
+**في 5.1:** نفس النتيجة ([[4/4 passed]] و [[test exit: 0]])، وسطور الـ syntax فيها [[-UseTransaction]] و [[uint32]].
+
+~~~text why.log (بعد التشغيل)
+2026-12-23 16:13:39  CommandNotFoundException  CommandNotFoundException
+2026-12-23 16:13:39  ParameterBindingException  NamedParameterNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+2026-12-23 16:13:39  ItemNotFoundException  PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+2026-12-23 16:13:40  ParameterBindingException  NamedParameterNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+2026-12-23 16:13:40  UnauthorizedAccessException  ItemExistsUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetContentCommand
+2026-12-23 16:13:42  CommandNotFoundException  CommandNotFoundException
+~~~
+
+**كل حتة بتعمل إيه:**
+- **جدول النصايح:** hashtable المفتاح فيه اسم نوع الـ Exception والقيمة scriptblock بياخد الخطأ. نوع جديد = سطر جديد في الجدول، من غير ما تلمس [[why]]. وأي نوع مش في الجدول بيقول «اقرا Get-Error» بدل ما يقع.
+- **الاقتراح:** [[Get-Distance]] بتحسب أقل عدد تعديلات حرف بين كلمتين ([[Get-Itme]] و [[Get-Item]] = ٢: حرفين اتبدّلوا). وبنقارن بكل الأوامر ونسيب اللي مسافتها ٢ أو أقل.
+- **[[$global:Error]]:** لأن [[why]] جوه ملف بيتحمّل بـ dot-source، فبنقرا أخطاء الجلسة كلها صراحة.
+- **[[ErrorRecord]]:** أحيانًا [[$Error]] بيبقى فيه Exception مش ErrorRecord (لما حد يعمل throw لـ exception)، فبناخد [[.ErrorRecord]] منه.
+- **test.ps1:** بيخرج بعدد الحالات اللي فشلت، فـ [[exit 0]] = كله تمام، وأي CI يقدر يقرا ده. واتشغّل في process جديدة بـ [[(Get-Process -Id $PID).Path]] عشان يستخدم نفس نسخة PowerShell اللي انت فيها (7 أو 5.1).
+- **اللوج:** ٦ سطور: ٢ من [[why]] اللي في الجلسة، و ٤ من الاختبار.
+
+**غلطة كبيرة حصلت وأنا ببنيه:** أول نسخة من [[Get-Distance]] كانت بتحسب كله في سطر واحد: [[[math]::Min([math]::Min(...))]] وجوه الأقواس [[$d]] بفهرسين. في 7 اشتغلت، وفي 5.1 الملف كله ماتحمّلش:
+
+~~~text الناتج (5.1)
+At C:\Users\student\lab\why.ps1:12 char:61
++             $d[$i, $j] = [math]::Min([math]::Min($d[($i - 1), $j] + 1 ...
++                                                             ~
+Missing ']' after array index expression.
+~~~
+
+وبعدها كل [[why]] طلع [[The term 'why' is not recognized]] والاختبار طلع [[0/4 passed]]. السبب إن parser بتاع 5.1 بيقرا الفاصلة اللي جوه الفهرس على إنها فاصلة بين arguments الـ method. ده بيحصل حتى في أبسط شكل:
+
+~~~powershell
+$d = New-Object 'int[,]' 2, 2
+$d[1, 1] = 7
+"plain: " + $d[1, 1]
+"in method: " + [math]::Min($d[1, 1] + 1, 100)
+~~~
+
+~~~text الناتج
+7.7:  plain: 7
+      in method: 8
+5.1:  Missing ']' after array index expression.  (الملف كله مبيشتغلش، حتى السطر الأول)
+~~~
+
+الحل: طلّع القيم في متغيرات ([[$del]] و [[$ins]] و [[$sub]]) وبعدين نادي [[Min]] عليهم، وده اللي في الكود فوق. والدرس: أي سكربت لازم يمشي في 5.1، جرّبه هناك؛ الـ parse error بيوقف الملف كله مش السطر بس.` },
+        { lvl: 'فكرة', t: R`اتعلم موديول لوحدك`, what: R`اختار موديول على جهازك عمرك ما استخدمته (شوف [[Get-Module -ListAvailable]]، زي [[NetTCPIP]] أو [[ScheduledTasks]] أو [[Defender]])، واتعلمه بالدورة بس: الأفعال اللي فيه، والـ syntax، وجرّب بـ [[-WhatIf]]. وبعدين ابني بيه أداة صغيرة بتحل مشكلة عندك انت.`, done: R`عندك ملف ملاحظات فيه كل أمر استخدمته وإزاي وصلتله (أنهي [[Get-Command]] وأنهي سطر syntax)، والأداة بتشتغل، وأي أمر فيها بيغيّر حاجة اتجرّب بـ [[-WhatIf]] الأول.`, ext: R`حوّل الملاحظات لدليل للي بعدك، واعمل للأداة parameters بـ [[ValidateSet]] عشان يبقى فيها إكمال، وشاركها مع حد بيستخدم نفس الموديول.`, sol: R`**نسخة نموذجية:** اخترت موديول [[NetTCPIP]] (موجود في أي ويندوز)، والأداة [[Get-PortOwner]]: «مين ماسك البورت ده؟». دي مشكلة حقيقية: سيرفر مش راضي يقوم لأن البورت محجوز.
+
+**ملف الملاحظات** ([[notes.md]]، إزاي وصلت لكل أمر):
+
+~~~text notes.md
+1. Get-Command -Module NetTCPIP | Group-Object Verb
+   15 Get و 9 Set و 4 New و 4 Remove: موديول قراية أكتر منه تغيير.
+2. Get-Command -Module NetTCPIP -Verb Get  →  Get-NetTCPConnection (الاسم واضح)
+3. Get-Command Get-NetTCPConnection -Syntax
+   [[-LocalPort] <ushort[]>] و [-State <State[]>] و [-OwningProcess <uint[]>]
+   يعني: أفلتر بالبورت والحالة، والناتج فيه رقم الـ process.
+4. Get-Process -Id <OwningProcess>  →  اسم البرنامج.
+5. أي Set-Net* اتجرّب بـ -WhatIf الأول.
+~~~
+
+**الأداة والتجربة:**
+
+~~~powershell portowner.ps1
+Get-Command -Module NetTCPIP | Group-Object Verb | Sort-Object Count -Descending | Select-Object Count, Name
+(Get-Command Get-NetTCPConnection -Syntax).Trim().Split("$__btn")[0]
+function Get-PortOwner {
+    param([Parameter(Mandatory)][int]$Port)
+    $c = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+    if (-not $c) { "مفيش حد بيسمع على $Port"; return }
+    foreach ($x in $c) {
+        $p = Get-Process -Id $x.OwningProcess -ErrorAction SilentlyContinue
+        [pscustomobject]@{ Port = $x.LocalPort; Address = $x.LocalAddress; PID = $x.OwningProcess; Process = $p.ProcessName }
+    }
+}
+# نجرّب على بورت إحنا فاتحينه
+$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45917); $l.Start()
+Get-PortOwner 45917 | Format-Table -AutoSize
+"PID بتاع النافذة دي: " + ($PID -eq (Get-NetTCPConnection -LocalPort 45917 -State Listen).OwningProcess)
+$l.Stop()
+Get-PortOwner 45917
+# أي أمر بيغيّر: اتجرّب بـ WhatIf الأول
+$lo = 'Loopback Pseudo-Interface 1'
+Set-NetIPInterface -InterfaceAlias $lo -AddressFamily IPv4 -InterfaceMetric 5 -WhatIf
+"metric لسه: " + (Get-NetIPInterface -InterfaceAlias $lo -AddressFamily IPv4).InterfaceMetric
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Count Name
+----- ----
+   15 Get
+    9 Set
+    4 New
+    4 Remove
+    1 Find
+    1 Test
+Get-NetTCPConnection [[-LocalAddress] <string[]>] [[-LocalPort] <ushort[]>] [-RemoteAddress <string[]>] [-RemotePort <ushort[]>] [-State <State[]>] [-AppliedSetting <AppliedSetting[]>] [-OwningProcess <uint[]>] [-CreationTime <datetime[]>] [-OffloadState <OffloadState[]>] [-CimSession <CimSession[]>] [-ThrottleLimit <int>] [-AsJob] [<CommonParameters>]
+
+ Port Address     PID Process
+ ---- -------     --- -------
+45917 127.0.0.1 34064 pwsh
+
+PID بتاع النافذة دي: True
+مفيش حد بيسمع على 45917
+What if: Performing operation "Set" on Target "NetIPInterface -InterfaceIndex 1 -AddressFamily IPv4 -Store Active"
+metric لسه: 75
+~~~
+
+**في 5.1:** نفس الكلام، والـ process اسمها [[powershell]]، والأنواع في الـ syntax [[uint16]] و [[uint32]].
+
+**ليه التصميم ده:**
+- التجربة على بورت **انت** فاتحه ([[TcpListener]] على 127.0.0.1)، فالنتيجة متوقعة: لازم ترجع نافذتك انت، والسطر التالت أكّد ده ([[True]]). وبعد [[Stop()]] الأداة قالت «مفيش حد». كده اختبرت الحالتين من غير ما تعتمد على برامج الجهاز.
+- [[-State Listen]]: من غيرها هتلاقي كمان الاتصالات الخارجة اللي صادف البورت المحلي بتاعها نفس الرقم.
+- الأداة بترجّع objects مش نص، فتقدر [[Stop-Process -Id (Get-PortOwner 3000).PID -WhatIf]].
+- الأمر اللي بيغيّر ([[Set-NetIPInterface]]) اتجرّب بـ [[-WhatIf]] على الـ loopback، والـ metric فضل [[75]] زي ما هو.
+
+**الغلطة الشائعة:** تختار موديول وتبدأ بأوامر [[Set]] و [[Remove]] عشان «تفهمه». ابدأ بالـ [[Get]] كلها، وبعدين جرّب أي تغيير بـ [[-WhatIf]] على حاجة مش مهمة زي الـ loopback.` },
       ],
       n: R`مش هتحفظ ٥٠٠ أمر. هتحفظ الدورة اللي بتوصلك لأي أمر: تترجم المهمة لفعل واسم، تصطاد الأمر، تقرا شكله، تجرّبه من غير ما ينفّذ، وتفهم الخطأ لو وقع`,
       items: [
         {
           cmd: "الطريقة: من مهمة لأمر",
+          pre: ["ps/Verb-Noun", "ps/Get-Command", "ps/Get-Help"],
+          ref: [
+            { t: "Microsoft Learn: Get-Verb", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-verb" },
+            { t: "Microsoft Learn: Get-Command", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command" },
+            { t: "Microsoft Learn: about_Command_Syntax", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_syntax" },
+            { t: "Microsoft Learn: Get-CimClass", url: "https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-cimclass" },
+          ],
           title: "عندك مهمة ومش عارف الأمر؟ دي الدورة",
           learn: R`الدورة اللي بتوصلك من «عايز أعمل كذا» لاسم أمر حقيقي، من غير جوجل.`,
           out: R`تعرف تبدأ البحث عن أي أمر صح من أول مرة.`,
@@ -58,15 +524,183 @@ Stop-Service -Name Spooler -WhatIf
 Get-Service -Name Spooler`,
           try: R`امشي بنفس الدورة على مهمة تانية: «عايز أقفل برنامج شغّال». الفعل إيه؟ والاسم إيه؟ اصطاد الأمر بـ [[Get-Command -Noun Process]]، واقرا [[-Syntax]] بتاعه، وجرّب بـ [[-WhatIf]] على [[notepad]].`,
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** امشي الدورة على «عايز أعرف الـ IP بتاعي»: الفعل إيه والاسم إيه؟ ودوّر بـ [[Get-Command -Noun *IPAddress*]].`, done: R`لقيت [[Get-NetIPAddress]] في القايمة جنب [[New-NetIPAddress]] و [[Set-NetIPAddress]]، وعرفت إن [[Get]] هو اللي بيقرا بس، و [[Get-NetIPAddress -AddressFamily IPv4]] طلّع عنوانك.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** المهمة: «عايز أضغط فولدر في zip». امشي الخمس خطوات كلها لحد [[-WhatIf]]، من غير ما تفتح جوجل.`, done: R`وصلت لـ [[Compress-Archive]] من [[Get-Command -Noun *Archive*]]، وعرفت من [[-Syntax]] إن [[-DestinationPath]] اللي بتحدد اسم الـ zip، و [[-WhatIf]] طبع سطر [[What if]] و [[Test-Path]] على اسم الـ zip بيطبع False.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** المهمة: «الجهاز اتعمله restart آخر مرة إمتى؟». جرّبها في PowerShell 7 وفي 5.1، ولو الدورة مجابتش أمر، دوّر بالاسم في CIM ([[Get-CimInstance]] من وحدة «تحكّم في جهازك»).`, done: R`في 7 [[Get-Command *uptime*]] بيلاقي [[Get-Uptime]] و [[Get-Uptime -Since]] بيدّيك وقت التشغيل. في 5.1 مبيلاقيش حاجة، فبتوصل لـ [[(Get-CimInstance Win32_OperatingSystem).LastBootUpTime]]. والاتنين بيدّوا نفس الوقت تقريبًا (فرق ثواني).` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك خمّن [[Get-Services]] و [[Kill-Process]]. شغّل الاتنين، وبعدين امشي الدورة ([[Get-Command -Noun Service]] و [[Get-Command -Noun Process]]) لحد ما توصل للأسامي الصح، وجرّب الإيقاف على نافذتك انت بس بـ [[Stop-Process -Id $PID -WhatIf]].`, done: R`الاتنين بيطلعوا [[is not recognized]]، والصح [[Get-Service]] (الاسم مفرد) و [[Stop-Process]] (Kill مش فعل معتمد)، و [[-WhatIf]] طبع [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] والنافذة لسه مفتوحة.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** المهمة «عايز أعرف البرامج اللي بتشتغل مع بداية الويندوز». امشي الدورة، واكتب لزميل ٥ سطور: سطر لكل خطوة فيه الأمر اللي شغّلته فعلًا وليه.`, done: R`الخمس سطور كل واحد فيهم أمر اشتغل عندك، والدورة وصلت لأمر بيقرا بس (زي [[Get-CimInstance Win32_StartupCommand]]) من غير ما تغيّر حاجة، والزميل يقدر يكرر نفس الخطوات على مهمة تانية.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** امشي الدورة على «عايز أعرف الـ IP بتاعي»: الفعل إيه والاسم إيه؟ ودوّر بـ [[Get-Command -Noun *IPAddress*]].`, done: R`لقيت [[Get-NetIPAddress]] في القايمة جنب [[New-NetIPAddress]] و [[Set-NetIPAddress]]، وعرفت إن [[Get]] هو اللي بيقرا بس، و [[Get-NetIPAddress -AddressFamily IPv4]] طلّع عنوانك.`, sol: R`**الدورة:** «أعرف» = قراية بس، فالفعل [[Get]]. والحاجة اللي عايزها «عنوان IP»، فالاسم فيه [[IPAddress]]. مش متأكد من الاسم بالظبط؟ حط نجوم حواليه.
+
+~~~powershell
+Get-Command -Noun *IPAddress* | Format-Table CommandType, Name, Source -AutoSize
+Get-NetIPAddress -AddressFamily IPv4 |
+    Where-Object { $_.PrefixOrigin -eq 'Dhcp' -or $_.InterfaceAlias -like 'Loopback*' } |
+    Format-Table InterfaceAlias, IPAddress, PrefixOrigin -AutoSize
+~~~
+
+~~~text الناتج (7.7 و 5.1، العنوان بيتغيّر من جهاز لجهاز)
+CommandType Name                                      Source
+----------- ----                                      ------
+   Function Get-NetIPAddress                          NetTCPIP
+   Function New-NetIPAddress                          NetTCPIP
+   Function Remove-NetIPAddress                       NetTCPIP
+   Function Remove-NetworkSwitchEthernetPortIPAddress NetworkSwitchManager
+   Function Set-NetIPAddress                          NetTCPIP
+   Function Set-NetworkSwitchEthernetPortIPAddress    NetworkSwitchManager
+
+InterfaceAlias              IPAddress    PrefixOrigin
+--------------              ---------    ------------
+Wi-Fi                       192.168.1.65         Dhcp
+Loopback Pseudo-Interface 1 127.0.0.1       WellKnown
+~~~
+
+**ليه كده:** القايمة فيها ٤ أفعال لنفس الاسم: [[Get]] بيقرا، و [[New]] و [[Set]] و [[Remove]] بيغيّروا. فمن غير ما تفتح ولا صفحة مساعدة عرفت إن [[Get-NetIPAddress]] هو الآمن. والأمرين بتوع [[NetworkSwitchManager]] بيدوّروا على سويتشات شبكة في الداتا سنتر، والـ Source بيقولك كده.
+
+**ليه الفلتر:** [[Get-NetIPAddress -AddressFamily IPv4]] لوحده طلّع عندنا ١٠ عناوين: كروت Hyper-V و VPN وعناوين [[169.254.x.x]] (يعني الكارت مخدش عنوان من الراوتر). العنوان اللي جالك من الراوتر بيبقى [[PrefixOrigin]] بتاعه [[Dhcp]].
+
+**الغلطة الشائعة:** تكتب [[Get-Command -Noun IPAddress]] من غير نجوم، فيطلع [[Get-NetIPAddress]] مش موجود في القايمة لأن الاسم الكامل [[NetIPAddress]].` },
+            { lvl: 'تطبيق', t: R`**مسألة:** المهمة: «عايز أضغط فولدر في zip». امشي الخمس خطوات كلها لحد [[-WhatIf]]، من غير ما تفتح جوجل.`, done: R`وصلت لـ [[Compress-Archive]] من [[Get-Command -Noun *Archive*]]، وعرفت من [[-Syntax]] إن [[-DestinationPath]] اللي بتحدد اسم الـ zip، و [[-WhatIf]] طبع سطر [[What if]] و [[Test-Path]] على اسم الـ zip بيطبع False.`, sol: R`**الخطوات الخمسة:** الفعل (أضغط = [[Compress]])، الاسم ([[Archive]])، اصطاد الأمر، اقرا شكله، جرّبه بـ [[-WhatIf]].
+
+~~~powershell
+New-Item -ItemType Directory app | Out-Null
+'hello' | Set-Content app\a.txt
+Get-Command -Noun *Archive* | Format-Table CommandType, Name, Version, Source -AutoSize
+Get-Command Compress-Archive -Syntax
+Compress-Archive -Path .\app -DestinationPath .\app.zip -WhatIf
+Test-Path .\app.zip
+~~~
+
+~~~text الناتج (PowerShell 7.7، سطور -Syntax اتقصت لأول واحد)
+CommandType Name             Version Source
+----------- ----             ------- ------
+   Function Compress-Archive 1.2.7   Microsoft.PowerShell.Archive
+   Function Compress-Archive 1.0.1.0 Microsoft.PowerShell.Archive
+   Function Expand-Archive   1.2.7   Microsoft.PowerShell.Archive
+   Function Expand-Archive   1.0.1.0 Microsoft.PowerShell.Archive
+
+Compress-Archive [-Path] <string[]> [-DestinationPath] <string> [-CompressionLevel <string>] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
+...
+What if: Performing the operation "Compress-Archive" on target "C:\Users\student\lab\app".
+False
+~~~
+
+**في 5.1:** الأمرين بيطلعوا مرة واحدة بس (نسخة [[1.0.1.0]])، وسطر الاستخدام مفيهوش [[-PassThru]]. والباقي زي ما هو.
+
+**ليه كده:** [[-Syntax]] بيقول إن [[-DestinationPath]] تاني parameter بالموقع، وهو اللي بيحدد اسم الـ zip. و [[-WhatIf]] طبع سطر [[What if]] ومعملش الملف، و [[Test-Path]] أكّد بـ [[False]].
+
+**حاجة غريبة في 7.7:** كل أمر طالع مرتين. ده لأن عندك نسختين من الموديول: [[1.2.7]] اللي جاية مع PowerShell 7، و [[1.0.1.0]] بتاعة ويندوز (PowerShell 7 بيشوف فولدر موديولات ويندوز كمان). اللي بيشتغل لما تكتب الاسم هو الأحدث.
+
+**الغلطة الشائعة:** تجرّب [[Compress-Archive]] على طول من غير [[-WhatIf]]، ولو الاسم موجود قبل كده بيقع، ولو حطيت [[-Force]] بيكتب فوقه.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** المهمة: «الجهاز اتعمله restart آخر مرة إمتى؟». جرّبها في PowerShell 7 وفي 5.1، ولو الدورة مجابتش أمر، دوّر بالاسم في CIM ([[Get-CimInstance]] من وحدة «تحكّم في جهازك»).`, done: R`في 7 [[Get-Command *uptime*]] بيلاقي [[Get-Uptime]] و [[Get-Uptime -Since]] بيدّيك وقت التشغيل. في 5.1 مبيلاقيش حاجة، فبتوصل لـ [[(Get-CimInstance Win32_OperatingSystem).LastBootUpTime]]. والاتنين بيدّوا نفس الوقت تقريبًا (فرق ثواني).`, sol: R`~~~powershell
+"PowerShell $($PSVersionTable.PSVersion)"
+Get-Command *uptime* | Format-Table CommandType, Name, Source -AutoSize
+"found: " + @(Get-Command *uptime*).Count
+$cim = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+"CIM  : $cim"
+if (Get-Command Get-Uptime -ErrorAction SilentlyContinue) {
+    $up = Get-Uptime -Since
+    "Since: $up"
+    "diff seconds: " + [math]::Round([math]::Abs(($up - $cim).TotalSeconds), 1)
+}
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+PowerShell 7.7.1
+
+CommandType Name       Source
+----------- ----       ------
+     Cmdlet Get-Uptime Microsoft.PowerShell.Utility
+
+found: 1
+CIM  : 12/23/2026 14:39:07
+Since: 12/23/2026 14:39:07
+diff seconds: 0.1
+~~~
+
+~~~text الناتج (PowerShell 5.1)
+PowerShell 5.1.26100.10248
+found: 0
+CIM  : 12/23/2026 14:39:07
+~~~
+
+**ليه كده:** [[Get-Uptime]] اتضاف في PowerShell 6، فـ 5.1 مالقاش حاجة بالاسم ده. لما الدورة متجيبش أمر، الخطوة اللي بعدها إنك تدوّر في CIM: كلاس [[Win32_OperatingSystem]] فيه [[LastBootUpTime]]، وده شغال في النسختين. والفرق بينهم عُشر ثانية، يعني الاتنين بيقروا نفس المعلومة.
+
+**الـ if:** [[Get-Command Get-Uptime -ErrorAction SilentlyContinue]] بيرجّع لا شيء في 5.1 فالـ if بيتخطّى، فالسكربت نفسه شغال في النسختين من غير error. دي طريقة تكتب بيها سكربت واحد يمشي في الاتنين.
+
+**الغلطة الشائعة:** تفتكر إن «مفيش أمر» معناه «مينفعش». الأمر مش موجود، بس المعلومة موجودة في CIM أو في .NET.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك خمّن [[Get-Services]] و [[Kill-Process]]. شغّل الاتنين، وبعدين امشي الدورة ([[Get-Command -Noun Service]] و [[Get-Command -Noun Process]]) لحد ما توصل للأسامي الصح، وجرّب الإيقاف على نافذتك انت بس بـ [[Stop-Process -Id $PID -WhatIf]].`, done: R`الاتنين بيطلعوا [[is not recognized]]، والصح [[Get-Service]] (الاسم مفرد) و [[Stop-Process]] (Kill مش فعل معتمد)، و [[-WhatIf]] طبع [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] والنافذة لسه مفتوحة.`, sol: R`~~~powershell
+Get-Services
+Kill-Process
+Get-Command -Noun Service | Select-Object -ExpandProperty Name
+Get-Command -Noun Process | Select-Object -ExpandProperty Name
+Stop-Process -Id $PID -WhatIf
+"still alive: $PID"
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Get-Services: The term 'Get-Services' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Kill-Process: The term 'Kill-Process' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Get-Service
+New-Service
+Remove-Service
+Restart-Service
+Resume-Service
+Set-Service
+Start-Service
+Stop-Service
+Suspend-Service
+Debug-Process
+Get-Process
+Start-Process
+Stop-Process
+Wait-Process
+What if: Performing the operation "Stop-Process" on target "pwsh (23448)".
+still alive: 23448
+~~~
+
+**في 5.1:** نفس الكلام، بس [[Remove-Service]] مش موجود (اتضاف في 6)، والهدف [[powershell (3244)]]. والرقم هو الـ PID بتاع نافذتك، بيتغيّر كل مرة.
+
+**ليه الاتنين وقعوا:** الأسماء في PowerShell مفرد دايمًا ([[Service]] مش [[Services]])، و [[Kill]] مش فعل معتمد أصلًا ([[Get-Verb Kill]] مبيرجّعش حاجة). الفعل المعتمد للإيقاف [[Stop]]. (وعلى فكرة [[kill]] لوحده من غير اسم موجود: alias لـ [[Stop-Process]] عشان اللي جايين من لينكس، و [[Get-Alias kill]] بيقولك كده.) فلما تخمّن غلط، متخمّنش تاني: اطلب كل الأفعال للاسم ده بـ [[-Noun]].
+
+**ليه [[$PID]]:** ده رقم النافذة اللي انت فاتحها، فالتجربة على نفسك انت بس. و [[-WhatIf]] قالك هيقفل [[pwsh]] ومقفلهاش، والسطر اللي بعده اتطبع.
+
+**الغلطة الشائعة:** تشغّل [[Stop-Process -Name pwsh]] عشان «تجرّب»: ده بيقفل كل نوافذ PowerShell المفتوحة، مش نافذتك بس.` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** المهمة «عايز أعرف البرامج اللي بتشتغل مع بداية الويندوز». امشي الدورة، واكتب لزميل ٥ سطور: سطر لكل خطوة فيه الأمر اللي شغّلته فعلًا وليه.`, done: R`الخمس سطور كل واحد فيهم أمر اشتغل عندك، والدورة وصلت لأمر بيقرا بس (زي [[Get-CimInstance Win32_StartupCommand]]) من غير ما تغيّر حاجة، والزميل يقدر يكرر نفس الخطوات على مهمة تانية.`, sol: R`~~~powershell
+# 1) الفعل: عايز أقرا بس = Get
+# 2) الاسم: Startup
+Get-Command -Noun *Startup* | Format-Table CommandType, Name, Source -AutoSize
+# 3) مفيش cmdlet، فدوّر في كلاسات CIM
+Get-CimClass -ClassName *Startup* | Select-Object -ExpandProperty CimClassName
+# 4) شكل الكلاس قبل ما تقراه
+(Get-CimClass Win32_StartupCommand).CimClassProperties.Name -join ', '
+# 5) اقرا بس
+$s = Get-CimInstance Win32_StartupCommand
+"count: " + @($s).Count
+$s | Where-Object Name -in 'SecurityHealth', 'OneDrive' | Format-Table Name, Location -AutoSize
+~~~
+
+~~~text الناتج (7.7 و 5.1، القايمة اتقصت لبرنامج ويندوز واحد)
+MSFT_NetServiceSlowStartup
+Win32_StartupCommand
+Win32_ProcessStartup
+Caption, Description, SettingID, Command, Location, Name, User, UserSID
+count: 14
+
+Name           Location
+----           --------
+SecurityHealth HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+~~~
+
+**الخمس سطور لزميلك (إجابة نموذجية):**
+
+1. «أعرف» = قراية، فالفعل [[Get]]، والحاجة «برامج البداية» فالاسم فيه [[Startup]].
+2. [[Get-Command -Noun *Startup*]] مرجّعش ولا أمر، فمفيش cmdlet جاهز للمهمة دي.
+3. [[Get-CimClass -ClassName *Startup*]] لقى [[Win32_StartupCommand]]، والاسم واضح إنه هو.
+4. [[CimClassProperties.Name]] وراني الأعمدة: [[Name]] و [[Command]] و [[Location]] (المكان اللي البرنامج متسجل فيه).
+5. [[Get-CimInstance Win32_StartupCommand]] قرا القايمة من غير ما يغيّر حاجة، عندنا ١٤ برنامج.
+
+**ليه كده:** الخطوة ٢ فشلت، ودي حاجة عادية. الدورة مش بتوعدك بـ cmdlet لكل حاجة؛ بتوعدك بطريق: لو مفيش أمر، CIM فيه كلاسات بأسامي واضحة لأغلب حاجات الجهاز. و [[Get-CimClass]] بيوريك الكلاس قبل ما تقراه.
+
+**الغلطة الشائعة:** تفتكر إن القايمة دي هي كل حاجة بتشتغل مع ويندوز. [[Win32_StartupCommand]] بيقرا مفاتيح Run وفولدر Startup بس، مش المهام المجدولة ولا الخدمات. ودرس [[Win32_StartupCommand]] في وحدة «صيانة وأمان الجهاز» بيكمّل الحتة دي.` },
           ],
           sol: R`الفعل [[Stop]] والاسم [[Process]]، فالأمر [[Stop-Process]].
 
-~~~text الناتج (PowerShell 7.6)
+~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7)
 PS> Get-Command -Noun Process
 
 CommandType Name         Version   Source
@@ -97,7 +731,7 @@ Cmdlet      Wait-Process  7.0.0.0  Microsoft.PowerShell.Management
           },
           teach: R`## الفكرة
 
-مش هنتعلم أمر. هنتعلم إزاي نوصل لأي أمر. المهمة: **«أوقّف خدمة الطابعة»**. وهنمشي بخمس خطوات، كل واحدة بناتجها الحقيقي من PowerShell 7.6 على ويندوز 11.
+مش هنتعلم أمر. هنتعلم إزاي نوصل لأي أمر. المهمة: **«أوقّف خدمة الطابعة»**. وهنمشي بخمس خطوات، كل واحدة بناتجها الحقيقي من PowerShell 7.7 على ويندوز 11.
 
 ---
 
@@ -116,7 +750,7 @@ Cmdlet      Wait-Process  7.0.0.0  Microsoft.PowerShell.Management
 Get-Verb | Where-Object Verb -like 'St*'
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Verb  Group     Description
 ----  -----     -----------
 Step  Common    Moves to the next point or resource in a sequence
@@ -144,7 +778,7 @@ Stop  Lifecycle Discontinues an activity
 Get-Command -Noun Service
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CommandType Name            Source
 ----------- ----            ------
      Cmdlet Get-Service     Microsoft.PowerShell.Management
@@ -176,7 +810,7 @@ CommandType Name            Source
 Get-Command Stop-Service -Syntax
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Stop-Service [-InputObject] <ServiceController[]> [-Force] [-NoWait] [-PassThru] [-Include <string[]>] [-Exclude <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
 
 Stop-Service [-Name] <string[]> [-Force] [-NoWait] [-PassThru] [-Include <string[]>] [-Exclude <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
@@ -206,7 +840,7 @@ Stop-Service -DisplayName <string[]> [-Force] [-NoWait] [-PassThru] [-Include <s
 Stop-Service -Name Spooler -WhatIf
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 What if: Performing the operation "Stop-Service" on target "Print Spooler (Spooler)".
 ~~~
 
@@ -226,7 +860,7 @@ What if: Performing the operation "Stop-Service" on target "Print Spooler (Spool
 Get-Service -Name Spooler
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Status Name    DisplayName
  ------ ----    -----------
 Running Spooler Print Spooler
@@ -270,6 +904,12 @@ Running Spooler Print Spooler
 
         {
           cmd: "Get-Command -Verb و -Noun",
+          pre: ["ps/Get-Command", "ps/Where-Object", "ps/Group-Object"],
+          ref: [
+            { t: "Microsoft Learn: Get-Command", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command" },
+            { t: "Microsoft Learn: Get-Verb", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-verb" },
+            { t: "Microsoft Learn: about_Modules", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_modules" },
+          ],
           title: "اصطاد الأمر من نص اسمه",
           learn: R`تدوّر على أمر باسمه الناقص، أو بالفعل، أو بالحاجة اللي بيشتغل عليها.`,
           out: R`تلاقي الأمر وانت فاكر نصّه بس.`,
@@ -293,13 +933,146 @@ Get-Command -ParameterName WhatIf
 Get-Command -CommandType Application`,
           try: R`دوّر على كل الأوامر اللي بتشتغل على الملفات بـ [[Get-Command -Noun Item]]، وبعدين عدّ كام أمر عندك في موديول [[Microsoft.PowerShell.Management]] بـ [[(Get-Command -Module Microsoft.PowerShell.Management).Count]].`,
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** طلّع كل أوامر الـ CSV بـ [[Get-Command -Noun Csv]].`, done: R`٤ أوامر: [[ConvertFrom-Csv]] و [[ConvertTo-Csv]] و [[Export-Csv]] و [[Import-Csv]]. وتقدر تقول الفرق من الفعل بس: [[Export]] بيكتب ملف و [[ConvertTo]] بيرجّع نص. ولو كتبت [[*Csv*]] بالنجوم هتلاقي معاهم أوامر [[Pcsv]] ملهاش علاقة.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** عندك موديول مش عارف بيعمل إيه: [[Get-Command -Module Microsoft.PowerShell.Archive]].`, done: R`أمرين بس: [[Compress-Archive]] و [[Expand-Archive]]، وعرفت من الفعل مين بيضغط ومين بيفك قبل ما تقرا أي مساعدة.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اعمل «خريطة» لموديول [[Microsoft.PowerShell.Utility]]: كام أمر لكل فعل، متترتبين من الأكتر.`, done: R`[[Get-Command -Module Microsoft.PowerShell.Utility | Group-Object Verb | Sort-Object Count -Descending]] بيطلّع جدول كل فعل وعدده، وأول صف [[Get]] في 7 و 5.1. وتقدر من الجدول تقول الموديول ده بيعمل إيه في جملة.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-Command -Noun Items]] مبيرجّعش ولا حاجة ومن غير error. ليه؟ وصلّحه.`, done: R`الأسماء في PowerShell مفرد دايمًا، فـ [[Items]] مش موجودة والأمر بيسكت. و [[Get-Command -Noun Item]] بيرجّع ٩ أوامر منهم [[Copy-Item]] و [[Remove-Item]] و [[Invoke-Item]]، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** كام أمر في [[Microsoft.PowerShell.Management]] بيدعم [[-WhatIf]]؟ استخدم [[-ParameterName]] بدل ما تفتح كل أمر لوحده، وقارن النسختين.`, done: R`[[(Get-Command -Module Microsoft.PowerShell.Management -ParameterName WhatIf).Count]] بيرجّع رقم في كل نسخة (عندنا [[37]] في 7 و [[51]] في 5.1، لأن 5.1 فيها أوامر اتشالت من 7)، وكاتب ٣ أسامي من اللستة.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** طلّع كل أوامر الـ CSV بـ [[Get-Command -Noun Csv]].`, done: R`٤ أوامر: [[ConvertFrom-Csv]] و [[ConvertTo-Csv]] و [[Export-Csv]] و [[Import-Csv]]. وتقدر تقول الفرق من الفعل بس: [[Export]] بيكتب ملف و [[ConvertTo]] بيرجّع نص. ولو كتبت [[*Csv*]] بالنجوم هتلاقي معاهم أوامر [[Pcsv]] ملهاش علاقة.`, sol: R`~~~powershell
+Get-Command -Noun Csv | Format-Table CommandType, Name, Source -AutoSize
+"--- *Csv* بالنجوم:"
+Get-Command *Csv* | Select-Object -ExpandProperty Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+CommandType Name            Source
+----------- ----            ------
+     Cmdlet ConvertFrom-Csv Microsoft.PowerShell.Utility
+     Cmdlet ConvertTo-Csv   Microsoft.PowerShell.Utility
+     Cmdlet Export-Csv      Microsoft.PowerShell.Utility
+     Cmdlet Import-Csv      Microsoft.PowerShell.Utility
+--- *Csv* بالنجوم:
+epcsv
+ipcsv
+Clear-PcsvDeviceLog
+Get-PcsvDevice
+Get-PcsvDeviceLog
+Restart-PcsvDevice
+Set-PcsvDeviceBootConfiguration
+Set-PcsvDeviceNetworkConfiguration
+Set-PcsvDeviceUserPassword
+Start-PcsvDevice
+Stop-PcsvDevice
+ConvertFrom-Csv
+ConvertTo-Csv
+Export-Csv
+Import-Csv
+ucsvc.exe
+~~~
+
+**ليه كده:** [[-Noun Csv]] بيطابق الاسم بالظبط، فطلع الأربعة بس. والفرق من الفعل: [[Export]] و [[Import]] بيتعاملوا مع **ملف**، و [[ConvertTo]] و [[ConvertFrom]] بيتعاملوا مع **نص** في الذاكرة.
+
+**النجوم:** [[*Csv*]] بيدوّر في الاسم كله، فجاب: اختصارين ([[epcsv]] و [[ipcsv]])، وأوامر [[PcsvDevice]] (أجهزة سيرفرات ملهاش علاقة بالـ CSV)، وبرنامج [[ucsvc.exe]]. فلما تعرف الاسم، [[-Noun]] أنضف بكتير.
+
+**الغلطة الشائعة:** تستخدم [[Export-Csv]] وانت عايز النص بس عشان تبعته في API، فتلاقي ملف اتعمل. اللي محتاجه [[ConvertTo-Csv]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** عندك موديول مش عارف بيعمل إيه: [[Get-Command -Module Microsoft.PowerShell.Archive]].`, done: R`أمرين بس: [[Compress-Archive]] و [[Expand-Archive]]، وعرفت من الفعل مين بيضغط ومين بيفك قبل ما تقرا أي مساعدة.`, sol: R`~~~powershell
+Get-Command -Module Microsoft.PowerShell.Archive | Format-Table CommandType, Name, Version -AutoSize
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+CommandType Name             Version
+----------- ----             -------
+   Function Compress-Archive 1.2.7
+   Function Expand-Archive   1.2.7
+~~~
+
+**في 5.1:** نفس الأمرين بنسخة [[1.0.1.0]].
+
+**ليه كده:** [[-Module]] بيوريك كل اللي الموديول بيقدّمه. أمرين بس، وفعل كل واحد بيقول شغلته: [[Compress]] يضغط و [[Expand]] يفك. ونوعهم [[Function]] مش [[Cmdlet]]، يعني الموديول مكتوب بـ PowerShell نفسه (تقدر تقرا كوده بـ [[(Get-Command Compress-Archive).Definition]]).
+
+**الغلطة الشائعة:** تفتكر إن [[Get-Command -Module]] بيدّيك نفس الرقم في كل مكان. هنا بالظبط في 7.7، [[Get-Command -Noun *Archive*]] جاب كل أمر مرتين لأن فيه نسختين من الموديول، لكن [[-Module]] جاب الأحدث بس.` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اعمل «خريطة» لموديول [[Microsoft.PowerShell.Utility]]: كام أمر لكل فعل، متترتبين من الأكتر.`, done: R`[[Get-Command -Module Microsoft.PowerShell.Utility | Group-Object Verb | Sort-Object Count -Descending]] بيطلّع جدول كل فعل وعدده، وأول صف [[Get]] في 7 و 5.1. وتقدر من الجدول تقول الموديول ده بيعمل إيه في جملة.`, sol: R`~~~powershell
+Get-Command -Module Microsoft.PowerShell.Utility |
+    Group-Object Verb |
+    Sort-Object Count -Descending |
+    Select-Object -First 8 Count, Name
+"total: " + @(Get-Command -Module Microsoft.PowerShell.Utility).Count
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Count Name
+----- ----
+   24 Get
+    8 Write
+    8 New
+    6 Set
+    6 ConvertFrom
+    6 Import
+    5 Remove
+    5 ConvertTo
+total: 119
+~~~
+
+~~~text الناتج (PowerShell 5.1)
+Count Name
+----- ----
+   19 Get
+    8 Write
+    7 New
+    6 Import
+    5 Export
+    5 ConvertFrom
+    5 Set
+    5 Format
+total: 107
+~~~
+
+**ليه كده:** كل أمر ليه خاصية [[Verb]]، فـ [[Group-Object Verb]] بيعدّ كام أمر لكل فعل، و [[Sort-Object Count -Descending]] بيحط الأكتر فوق. ولو الأرقام متساوية الترتيب بينهم مش مضمون، فشكل النسختين مختلف في التوسط.
+
+**الموديول في جملة:** أغلبه [[Get]] و [[Write]] و [[ConvertFrom]]/[[ConvertTo]] و [[Import]]/[[Export]]، يعني ده موديول «أدوات عامة»: يقرا بيانات، يحوّلها بين صيغ، ويكتب خرج. و 7.7 فيه ١٢ أمر زيادة (منهم [[Get-Uptime]] و [[Get-Error]] و [[ConvertFrom-Markdown]]).
+
+**الغلطة الشائعة:** [[Sort-Object Count]] من غير [[-Descending]]، فالمهم يبقى في آخر الجدول.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-Command -Noun Items]] مبيرجّعش ولا حاجة ومن غير error. ليه؟ وصلّحه.`, done: R`الأسماء في PowerShell مفرد دايمًا، فـ [[Items]] مش موجودة والأمر بيسكت. و [[Get-Command -Noun Item]] بيرجّع ٩ أوامر منهم [[Copy-Item]] و [[Remove-Item]] و [[Invoke-Item]]، في 7 و 5.1.`, sol: R`~~~powershell
+"Items: " + @(Get-Command -Noun Items).Count
+Get-Command -Noun Item | Select-Object -ExpandProperty Name
+"Item: " + @(Get-Command -Noun Item).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Items: 0
+Clear-Item
+Copy-Item
+Get-Item
+Invoke-Item
+Move-Item
+New-Item
+Remove-Item
+Rename-Item
+Set-Item
+Item: 9
+~~~
+
+**ليه سكت:** [[Get-Command]] بيعتبر الاسم فلتر، و «مفيش حاجة طابقت الفلتر» مش خطأ، فبيرجّع لا شيء ويعدّي. والأسماء في PowerShell مفرد دايمًا حتى لو الأمر بيرجّع حاجات كتير ([[Get-Process]] بيرجّع كل العمليات واسمه مفرد).
+
+**التصليح:** [[Get-Command -Noun Item]] جاب الـ ٩. و [[@( )]] حوالين الأمر بيخلي [[.Count]] يرجّع [[0]] بدل لا شيء لما مفيش نتايج.
+
+**الغلطة الشائعة:** تفتكر إن «مفيش error» معناه «الأمر صح». لما فلتر يرجّع صفر، شك في الفلتر الأول.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** كام أمر في [[Microsoft.PowerShell.Management]] بيدعم [[-WhatIf]]؟ استخدم [[-ParameterName]] بدل ما تفتح كل أمر لوحده، وقارن النسختين.`, done: R`[[(Get-Command -Module Microsoft.PowerShell.Management -ParameterName WhatIf).Count]] بيرجّع رقم في كل نسخة (عندنا [[37]] في 7 و [[51]] في 5.1، لأن 5.1 فيها أوامر اتشالت من 7)، وكاتب ٣ أسامي من اللستة.`, sol: R`~~~powershell
+$w = Get-Command -Module Microsoft.PowerShell.Management -ParameterName WhatIf
+"PS $($PSVersionTable.PSVersion.Major): $($w.Count) of $(@(Get-Command -Module Microsoft.PowerShell.Management).Count)"
+($w | Select-Object -First 3 -ExpandProperty Name) -join ', '
+~~~
+
+~~~text الناتج
+PS 7: 37 of 61
+Add-Content, Clear-Content, Clear-Item
+
+PS 5: 51 of 89
+Add-Computer, Add-Content, Clear-Content
+~~~
+
+**ليه كده:** [[-ParameterName WhatIf]] بيرجّع الأوامر اللي عندها parameter بالاسم ده بس، من غير ما تفتح كل أمر. في 7: ٣٧ من ٦١ أمر. في 5.1: ٥١ من ٨٩، لأن 5.1 فيها أوامر اتشالت من 7 زي [[Add-Computer]] و [[Clear-EventLog]] و [[Remove-Computer]].
+
+**ليه الرقم مهم:** أكتر من نص أوامر الموديول بتغيّر حاجة (ملفات، خدمات، جهاز)، وكلها بتقبل [[-WhatIf]]. يعني قبل ما تشغّل أي واحد منهم على حاجة مهمة عندك طريقة تجرّب.
+
+**الغلطة الشائعة:** تعدّ بـ [[(Get-Command -ParameterName WhatIf).Count]] من غير [[-Module]]، فيطلع رقم كل الموديولات المحمّلة (٨٤ في 7.7 عندنا)، وبيتغيّر كل ما موديول يتحمّل.` },
           ],
-          sol: R`~~~text الناتج (PowerShell 7.6)
+          sol: R`~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7)
 PS> Get-Command -Noun Item
 
 CommandType Name           Version  Source
@@ -345,7 +1118,7 @@ PS> (Get-Command -Module Microsoft.PowerShell.Management).Count
           },
           teach: R`## الفكرة
 
-[[Get-Command]] بيرد على سؤال «فيه أمر بيعمل كذا؟». هنمشي على خمس طرق مختلفة تسأله بيهم، وكل واحدة بناتجها الحقيقي (PowerShell 7.6 على ويندوز 11).
+[[Get-Command]] بيرد على سؤال «فيه أمر بيعمل كذا؟». هنمشي على خمس طرق مختلفة تسأله بيهم، وكل واحدة بناتجها الحقيقي (PowerShell 7.7 على ويندوز 11).
 
 ---
 
@@ -355,7 +1128,7 @@ PS> (Get-Command -Module Microsoft.PowerShell.Management).Count
 Get-Command -Verb Restart -Noun Computer
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CommandType Name             Version Source
 ----------- ----             ------- ------
      Cmdlet Restart-Computer 7.0.0.0 Microsoft.PowerShell.Management
@@ -380,7 +1153,7 @@ CommandType Name             Version Source
 Get-Command *shutdown*
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CommandType Name                Source
 ----------- ----                ------
 Application shutdown.exe        C:\WINDOWS\system32\shutdown.exe
@@ -401,7 +1174,7 @@ Application SlideToShutDown.exe C:\WINDOWS\system32\SlideToShutDown.exe
 (Get-Command -Module Microsoft.PowerShell.Management).Count
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 61
 ~~~
 
@@ -418,8 +1191,8 @@ Application SlideToShutDown.exe C:\WINDOWS\system32\SlideToShutDown.exe
 Get-Command -ParameterName WhatIf | Select-Object -First 8 -ExpandProperty Name
 ~~~
 
-~~~text الناتج
-83
+~~~text الناتج (اتشغّل فعلًا)
+84
 mkdir
 Add-Content
 Clear-Content
@@ -446,8 +1219,8 @@ Clear-Variable
 (Get-Command -CommandType Application).Count
 ~~~
 
-~~~text الناتج (بيختلف من جهاز لجهاز)
-1083
+~~~text الناتج (اتشغّل فعلًا؛ بيختلف من جهاز لجهاز)
+1129
 ~~~
 
 دي كل البرامج التنفيذية اللي ويندوز يقدر يلاقيها من غير ما تكتب مسارها كامل (اللي في متغير [[PATH]]). الرقم عندك هيبقى مختلف حسب اللي متسطب.
@@ -487,6 +1260,13 @@ Clear-Variable
 
         {
           cmd: "Get-Command -Syntax",
+          pre: ["ps/Get-Command", "ps/param()"],
+          ref: [
+            { t: "Microsoft Learn: about_Command_Syntax", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_syntax" },
+            { t: "Microsoft Learn: about_Parameter_Sets", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parameter_sets" },
+            { t: "Microsoft Learn: about_Parameters", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parameters" },
+            { t: "Microsoft Learn: Get-Command", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command" },
+          ],
           title: "اقرا سطر الاستخدام: الأقواس معناها إيه",
           learn: R`تقرا سطر الاستخدام: إيه إجباري، إيه اختياري، وإيه اللي بياخد قايمة.`,
           out: R`تستخدم أمر جديد صح من غير ما تجرّب وتغلط.`,
@@ -514,13 +1294,134 @@ Get-ChildItem C:\Windows -Filter *.ini
 Get-ChildItem -Path C:\Windows -Filter *.ini`,
           try: R`اطبع [[Get-Command New-Item -Syntax]]، وجاوب من السطر: إيه الـ parameter الإجباري؟ وإيه القيم المسموحة لـ [[-ItemType]]؟`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اقرا [[Get-Command Copy-Item -Syntax]] وقول من السطر الأول مين بالموقع ومين إجباري.`, done: R`[[-Path]] إجباري وبالموقع (الاسم بس بين أقواس)، و [[-Destination]] اختياري بالكامل وبالموقع التاني، فـ [[Copy-Item a.txt b.txt]] صح من غير أسامي parameters.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** جرّب [[Get-Process -Name pwsh -Id $PID]]، وبعدين [[(Get-Command Get-Process).ParameterSets.Name]].`, done: R`الأول بيرفض بـ [[Parameter set cannot be resolved using the specified named parameters]]، والتاني بيوريك إن [[Name]] و [[Id]] في مجموعتين مختلفتين، فمينفعوش مع بعض.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعرف أنهي parameters في [[Get-ChildItem]] بتاخد قيمتها من الـ pipeline، من غير صفحة المساعدة: [[(Get-Command Get-ChildItem).Parameters.Values | Where-Object { $_.Attributes.ValueFromPipelineByPropertyName -contains $true }]].`, done: R`بيطلع [[Path]] و [[LiteralPath]] بس، في 7 و 5.1. وده اللي بيخلي [[Get-Item C:\Windows | Get-ChildItem]] تشتغل: الـ object الداخل بيتربط بالمسار.` },
-            { lvl: 'سريع', t: R`**اشرحها:** من [[Get-Command New-Item -Syntax]] هات مثال لكل شكل من الأربعة: [[-Name <string>]] لوحده، و [[[-Path] <string[]>]]، ونفس الـ Path لما يبقى هو ونوعه جوه قوسين مربعين كمان (في الـ set بتاع Name)، و [[[-Force]]]. واكتب لزميل معنى كل شكل في سطر.`, done: R`أربع سطور، كل سطر فيه parameter حقيقي من الأمر ومعناه: إجباري بالاسم، إجباري وينفع من غير اسم، اختياري وينفع من غير اسم، و switch مالوش قيمة. وكل سطر جنبه أمر شغّلته بالشكل ده.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** من [[Get-Command Get-Service -Syntax]] بس: كام طريقة (parameter set) تقدر تنادي بيها الأمر؟ وأنهي واحدة بتاخد objects من الـ pipeline؟ اتأكد بعدها بـ [[(Get-Command Get-Service).ParameterSets.Name]].`, done: R`[[3]] طرق: [[Default]] و [[DisplayName]] و [[InputObject]] (نفس الناتج في 7 و 5.1)، والتالتة هي اللي بتاخد من الـ pipeline، وعدد السطور في [[-Syntax]] طابق العدد.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اقرا [[Get-Command Copy-Item -Syntax]] وقول من السطر الأول مين بالموقع ومين إجباري.`, done: R`[[-Path]] إجباري وبالموقع (الاسم بس بين أقواس)، و [[-Destination]] اختياري بالكامل وبالموقع التاني، فـ [[Copy-Item a.txt b.txt]] صح من غير أسامي parameters.`, sol: R`~~~powershell
+Get-Command Copy-Item -Syntax
+'hi' | Set-Content a.txt
+Copy-Item a.txt b.txt
+Test-Path b.txt
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Copy-Item [-Path] <string[]> [[-Destination] <string>] [-Container] [-Force] [-Filter <string>] [-Include <string[]>] [-Exclude <string[]>] [-Recurse] [-PassThru] [-Credential <pscredential>] [-WhatIf] [-Confirm] [-FromSession <PSSession>] [-ToSession <PSSession>] [<CommonParameters>]
+
+Copy-Item [[-Destination] <string>] -LiteralPath <string[]> [-Container] [-Force] [-Filter <string>] [-Include <string[]>] [-Exclude <string[]>] [-Recurse] [-PassThru] [-Credential <pscredential>] [-WhatIf] [-Confirm] [-FromSession <PSSession>] [-ToSession <PSSession>] [<CommonParameters>]
+
+True
+~~~
+
+**في 5.1:** نفس السطرين وزيادة [[-UseTransaction]].
+
+**اقرا السطر الأول كده:**
+
+~~~text
+[-Path] <string[]>           الاسم بس بين أقواس: تقدر تشيل كلمة -Path، والقيمة إجبارية (الأولى بالموقع)
+[[-Destination] <string>]    الاسم والقيمة بين أقواس: الـ parameter كله اختياري (التاني بالموقع)
+~~~
+
+فـ [[Copy-Item a.txt b.txt]] معناها [[-Path a.txt -Destination b.txt]]، و [[Test-Path b.txt]] رجّع [[True]].
+
+**الغلطة الشائعة:** تفتكر إن «اختياري» معناه «مش مهم». لو نسيت [[-Destination]] الأمر بينسخ للفولدر الحالي، ولو انت فيه أصلًا بيقع بإن الملف بينسخ نفسه.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** جرّب [[Get-Process -Name pwsh -Id $PID]]، وبعدين [[(Get-Command Get-Process).ParameterSets.Name]].`, done: R`الأول بيرفض بـ [[Parameter set cannot be resolved using the specified named parameters]]، والتاني بيوريك إن [[Name]] و [[Id]] في مجموعتين مختلفتين، فمينفعوش مع بعض.`, sol: R`~~~powershell
+$me = (Get-Process -Id $PID).ProcessName
+Get-Process -Name $me -Id $PID
+(Get-Command Get-Process).ParameterSets.Name
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Get-Process: Parameter set cannot be resolved using the specified named parameters. One or more parameters issued cannot be used together or an insufficient number of parameters were provided.
+Name
+NameWithUserName
+Id
+IdWithUserName
+InputObject
+InputObjectWithUserName
+~~~
+
+**في 5.1:** نفس الرسالة (أقصر)، ونفس الست مجموعات بترتيب تاني.
+
+**ليه وقع:** الأمر له ٦ طرق نداء (parameter sets). [[Name]] موجود في مجموعات [[Name]] و [[NameWithUserName]] بس، و [[Id]] في [[Id]] و [[IdWithUserName]] بس. مفيش مجموعة فيها الاتنين، فـ PowerShell مش لاقي طريقة يفهم بيها الأمر. استخدمت [[$me]] بدل [[pwsh]] عشان نفس السطر يشتغل في 5.1 (اسم العملية هناك [[powershell]]).
+
+**التصليح:** اختار واحد: [[Get-Process -Id $PID]] (الأدق، رقم واحد بس) أو [[Get-Process -Name pwsh]] (كل النوافذ).
+
+**الغلطة الشائعة:** تزوّد parameters «للتأكيد» زي ما بتعمل في SQL ([[WHERE name AND id]]). هنا كل مجموعة طريقة مستقلة، مش فلاتر بتتجمع.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعرف أنهي parameters في [[Get-ChildItem]] بتاخد قيمتها من الـ pipeline، من غير صفحة المساعدة: [[(Get-Command Get-ChildItem).Parameters.Values | Where-Object { $_.Attributes.ValueFromPipelineByPropertyName -contains $true }]].`, done: R`بيطلع [[Path]] و [[LiteralPath]] بس، في 7 و 5.1. وده اللي بيخلي [[Get-Item C:\Windows | Get-ChildItem]] تشتغل: الـ object الداخل بيتربط بالمسار.`, sol: R`~~~powershell
+(Get-Command Get-ChildItem).Parameters.Values |
+    Where-Object { $_.Attributes.ValueFromPipelineByPropertyName -contains $true } |
+    Select-Object -ExpandProperty Name
+Get-Item C:\Windows | Get-ChildItem -Filter win.ini | Select-Object -ExpandProperty FullName
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Path
+LiteralPath
+C:\Windows\win.ini
+~~~
+
+**ليه كده:** كل parameter عنده [[Attributes]]، ومنهم [[ParameterAttribute]] فيه [[ValueFromPipelineByPropertyName]]. ولأن الـ parameter ممكن يبقى في كذا مجموعة، [[Attributes.ValueFromPipelineByPropertyName]] بيرجّع لستة قيم، فاستخدمنا [[-contains $true]] بدل [[-eq $true]].
+
+**إزاي [[Get-Item C:\Windows | Get-ChildItem]] اشتغل:** الـ object اللي طالع من [[Get-Item]] فيه خاصية اسمها [[PSPath]]، و [[LiteralPath]] عنده alias بالاسم ده، فالـ pipeline ربطهم بالاسم. عشان كده [[Get-ChildItem]] عرف يفتح الفولدر من غير ما تكتب مسار.
+
+**الغلطة الشائعة:** تدوّر على [[ValueFromPipeline]] بس (الـ object كله)، فتفوّت الربط بالاسم اللي هو اللي بيحصل فعلًا هنا.` },
+            { lvl: 'سريع', t: R`**اشرحها:** من [[Get-Command New-Item -Syntax]] هات مثال لكل شكل من الأربعة: [[-Name <string>]] لوحده، و [[[-Path] <string[]>]]، ونفس الـ Path لما يبقى هو ونوعه جوه قوسين مربعين كمان (في الـ set بتاع Name)، و [[[-Force]]]. واكتب لزميل معنى كل شكل في سطر.`, done: R`أربع سطور، كل سطر فيه parameter حقيقي من الأمر ومعناه: إجباري بالاسم، إجباري وينفع من غير اسم، اختياري وينفع من غير اسم، و switch مالوش قيمة. وكل سطر جنبه أمر شغّلته بالشكل ده.`, sol: R`~~~powershell
+Get-Command New-Item -Syntax
+New-Item -Name one.txt -ItemType File | Select-Object -ExpandProperty Name   # -Name إجباري بالاسم
+New-Item two.txt | Select-Object -ExpandProperty Name                        # [-Path] من غير اسم
+New-Item -Name three.txt -Path . | Select-Object -ExpandProperty Name        # [[-Path]] في set الـ Name: اختياري
+New-Item two.txt -Force | Select-Object -ExpandProperty Name                 # [-Force] switch من غير قيمة
+~~~
+
+~~~text الناتج (PowerShell 7.7؛ 5.1 نفسه وزيادة -UseTransaction)
+New-Item [-Path] <string[]> [-ItemType <string>] [-Value <Object>] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [<CommonParameters>]
+
+New-Item [[-Path] <string[]>] -Name <string> [-ItemType <string>] [-Value <Object>] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [<CommonParameters>]
+
+one.txt
+two.txt
+three.txt
+two.txt
+~~~
+
+**الأربع سطور لزميلك (إجابة نموذجية):**
+
+~~~text
+-Name <string>          من غير أقواس خالص: إجباري، ولازم تكتب اسمه (-Name one.txt). في المجموعة التانية بس
+[-Path] <string[]>      الاسم بين أقواس والقيمة لأ: إجباري، بس تقدر تشيل كلمة -Path (New-Item two.txt)
+[[-Path] <string[]>]    في مجموعة Name الـ Path كله بين أقواس: اختياري، ولو مكتبتوش الملف بيتعمل في الفولدر الحالي
+[-Force]                مفيش نوع بعده: switch، وجوده بس معناه «آه». هنا خلاه يكتب فوق two.txt من غير ما يقع
+~~~
+
+**الغلطة الشائعة:** تكتب [[-Force $true]] زي أي parameter: الـ switch مبياخدش قيمة بمسافة (شوف تمرين [[-WhatIf $false]] في الدرس الجاي).` },
+            { lvl: 'تطبيق', t: R`**مسألة:** من [[Get-Command Get-Service -Syntax]] بس: كام طريقة (parameter set) تقدر تنادي بيها الأمر؟ وأنهي واحدة بتاخد objects من الـ pipeline؟ اتأكد بعدها بـ [[(Get-Command Get-Service).ParameterSets.Name]].`, done: R`[[3]] طرق: [[Default]] و [[DisplayName]] و [[InputObject]] (نفس الناتج في 7 و 5.1)، والتالتة هي اللي بتاخد من الـ pipeline، وعدد السطور في [[-Syntax]] طابق العدد.`, sol: R`~~~powershell
+Get-Command Get-Service -Syntax
+(Get-Command Get-Service).ParameterSets.Name
+(Get-Command Get-Service).Parameters['InputObject'].Attributes |
+    Where-Object { $_ -is [System.Management.Automation.ParameterAttribute] } |
+    Select-Object ParameterSetName, ValueFromPipeline
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Get-Service [[-Name] <string[]>] [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [<CommonParameters>]
+
+Get-Service -DisplayName <string[]> [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [<CommonParameters>]
+
+Get-Service [-DependentServices] [-RequiredServices] [-Include <string[]>] [-Exclude <string[]>] [-InputObject <ServiceController[]>] [<CommonParameters>]
+
+Default
+DisplayName
+InputObject
+
+ParameterSetName ValueFromPipeline
+---------------- -----------------
+InputObject                   True
+~~~
+
+**في 5.1:** نفس التلات طرق، وكل سطر فيه [[-ComputerName]] زيادة (اتشال من 7).
+
+**ليه كده:** كل سطر في [[-Syntax]] = parameter set واحد، فتلات سطور = تلات طرق: بالاسم، بالاسم الظاهر، أو بـ objects جاهزة. والتالت هو اللي فيه [[-InputObject <ServiceController[]>]]، والـ attribute بتاعه [[ValueFromPipeline = True]]، يعني [[$services | Get-Service]] بيدخل من هنا.
+
+**الغلطة الشائعة:** تعدّ الـ parameters بدل السطور. العدد اللي يهمك هو عدد الطرق، لأن كل طريقة ليها parameters مسموحة مختلفة.` },
           ],
-          sol: R`~~~text الناتج (PowerShell 7.6)
+          sol: R`~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7)
 PS> Get-Command New-Item -Syntax
 
 New-Item [-Path] <string[]> [-ItemType <string>] [-Value <Object>] [-Force] [-Credential <pscredential>] [-WhatIf] [-Confirm] [<CommonParameters>]
@@ -567,13 +1468,15 @@ Get-ChildItem [[-Path] <string[]>] [[-Filter] <string>] [-Recurse] [-Depth <uint
 Get-Command Get-ChildItem -Syntax
 ~~~
 
-~~~text الناتج (اتقص للوضوح)
+~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7، أول سطر بس واتقسم عشان يتقري)
 Get-ChildItem [[-Path] <string[]>] [[-Filter] <string>] [-Include <string[]>]
   [-Exclude <string[]>] [-Recurse] [-Depth <uint>] [-Force] [-Name]
-  [-Attributes {None | ReadOnly | Hidden | System | Directory | Archive | ...}]
+  [-Attributes <FlagsExpression[FileAttributes]>]
   [-FollowSymlink] [-Directory] [-File] [-Hidden] [-ReadOnly] [-System]
   [<CommonParameters>]
 ~~~
+
+ونفس الأمر في [[Get-Help Get-ChildItem]] بيكتب القيم المسموحة بدل النوع: [[-Attributes {None | ReadOnly | Hidden | System | Directory | Archive | ...}]] (اتشغّل فعلًا في 7.7 و 5.1). عشان كده العلامة الرابعة تحت بتقابلك في المساعدة أكتر من [[-Syntax]].
 
 ### العلامات الأربعة
 
@@ -635,7 +1538,7 @@ Get-ChildItem -Recurse
 
 ## ٢. [[Get-Command Stop-Service -Syntax]]: تلات سطور يعني تلات طرق
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Stop-Service [-InputObject] <ServiceController[]> [-Force] [-NoWait] ...
 
 Stop-Service [-Name] <string[]> [-Force] [-NoWait] ...
@@ -659,7 +1562,7 @@ Stop-Service -DisplayName <string[]> [-Force] [-NoWait] ...
 Stop-Service -Name Spooler -DisplayName "Print Spooler"
 ~~~
 
-~~~text الناتج (من الـ docs: Parameter set cannot be resolved)
+~~~text الناتج (اتشغّل فعلًا: 7.7 و 5.1)
 Stop-Service: Parameter set cannot be resolved using the specified named parameters.
 ~~~
 
@@ -671,7 +1574,7 @@ Stop-Service: Parameter set cannot be resolved using the specified named paramet
 (Get-Command Get-Process).ParameterSets | Select-Object Name, IsDefault
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Name                    IsDefault
 ----                    ---------
 Name                         True
@@ -679,7 +1582,7 @@ NameWithUserName            False
 Id                          False
 IdWithUserName              False
 InputObject                 False
-IdWithUserName              False
+InputObjectWithUserName     False
 ~~~
 
 - ستة أطقم. [[IsDefault = True]] على [[Name]] معناه: لو كتبت [[Get-Process]] من غير أي parameter، هو بيستخدم الطقم ده.
@@ -733,6 +1636,12 @@ Mode                 LastWriteTime         Length Name
 
         {
           cmd: "-WhatIf و -Confirm",
+          pre: ["ps/Remove-Item", "ps/[CmdletBinding()]"],
+          ref: [
+            { t: "Microsoft Learn: about_CommonParameters", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_commonparameters" },
+            { t: "Microsoft Learn: about_Preference_Variables", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables" },
+            { t: "Microsoft Learn: about_Functions_CmdletBindingAttribute", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_cmdletbindingattribute" },
+          ],
           title: "شوف الأمر هيعمل إيه قبل ما يعمله",
           learn: R`تشغّل أي أمر خطير في وضع المعاينة: بيقولك هيعمل إيه من غير ما يعمله.`,
           out: R`تجرّب أوامر المسح والقفل على بياناتك من غير خوف.`,
@@ -760,13 +1669,107 @@ $WhatIfPreference = $false`,
           flag: "danger",
           try: R`اعمل فولدر تجربة وحط فيه ملفات، وجرّب [[Get-ChildItem -Recurse | Remove-Item -WhatIf]] وعدّ كام سطر «What if» طلع. بعدين غيّر الفلتر لـ [[-Filter *.log]] وشوف الفرق.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[New-Item test.txt -WhatIf]] وبعدها [[Test-Path test.txt]].`, done: R`سطر [[What if: Performing the operation "Create File"]] وبعده False: الأمر قالك هيعمل إيه ومعملوش.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[$WhatIfPreference = $true]] في الجلسة، وبعدين [[Remove-Item *.txt]] و [[Set-Content x.txt hi -WhatIf:$false]]، وبعدين رجّعه [[$false]].`, done: R`كل ملفات [[txt]] لسه موجودة وطلع سطر [[What if]] لكل واحد، و [[x.txt]] اتعمل فعلًا رغم إن الوضع شغال لأن [[-WhatIf:$false]] بتكسبه، وبعد ما رجّعته كل حاجة بتتنفّذ عادي.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** دوّر على أوامر بتغيّر حاجة ومفيهاش [[-WhatIf]] أصلًا: [[Get-Command -Verb Set, Remove, Clear -Module Microsoft.PowerShell.* | Where-Object { $_.Parameters -and -not $_.Parameters.ContainsKey('WhatIf') }]].`, done: R`القايمة فيها أوامر زي [[Set-StrictMode]] و [[Set-Location]]، وتقدر تقول لكل واحد فيهم ليه مينفعش تعتمد على [[-WhatIf]] معاه وتجرّبه إزاي بأمان (في نافذة لوحدها أو على نسخة).` },
-            { lvl: 'تطبيق', t: R`**ابني:** دالة [[Remove-Tmp]] فيها [[[CmdletBinding(SupportsShouldProcess)]]] وجواها [[Get-ChildItem *.tmp | Remove-Item]] بس. شغّلها بـ [[-WhatIf]] في فولدر فيه ملفين tmp.`, done: R`طلع سطرين [[What if: Performing the operation "Remove File"]] و [[(Get-ChildItem *.tmp).Count]] لسه [[2]]: الـ WhatIf اتنقل لوحده لـ Remove-Item اللي جوه الدالة من غير ما تكتب ولا if. في 7 و 5.1.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Remove-Item a.txt -WhatIf $false]] بيقع. اقرا الرسالة واكتبه صح.`, done: R`الرسالة [[A positional parameter cannot be found that accepts argument 'False'.]]: الـ switch مبياخدش قيمة بمسافة، فـ [[$false]] اتقرت كـ argument زيادة. والصح [[-WhatIf:$false]] (بنقطتين ومن غير مسافة).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[New-Item test.txt -WhatIf]] وبعدها [[Test-Path test.txt]].`, done: R`سطر [[What if: Performing the operation "Create File"]] وبعده False: الأمر قالك هيعمل إيه ومعملوش.`, sol: R`~~~powershell
+New-Item test.txt -WhatIf
+Test-Path test.txt
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Create File" on target "Destination: C:\Users\student\lab\test.txt".
+False
+~~~
+
+**ليه كده:** [[-WhatIf]] بيخلي الأمر يمشي لحد النقطة اللي كان هيغيّر فيها حاجة، ويطبع سطر بيوصفها بدل ما يعملها. فالسطر بيقولك العملية ([[Create File]]) والهدف بالمسار الكامل، و [[Test-Path]] بيأكد إن مفيش ملف اتعمل.
+
+**الغلطة الشائعة:** تحاول تحفظ سطر الـ What if في متغير ([[$x = New-Item test.txt -WhatIf]]): الـ What if بيتكتب للشاشة مباشرة مش للـ output، فـ [[$x]] بيفضل فاضي.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[$WhatIfPreference = $true]] في الجلسة، وبعدين [[Remove-Item *.txt]] و [[Set-Content x.txt hi -WhatIf:$false]]، وبعدين رجّعه [[$false]].`, done: R`كل ملفات [[txt]] لسه موجودة وطلع سطر [[What if]] لكل واحد، و [[x.txt]] اتعمل فعلًا رغم إن الوضع شغال لأن [[-WhatIf:$false]] بتكسبه، وبعد ما رجّعته كل حاجة بتتنفّذ عادي.`, sol: R`~~~powershell
+'a' | Set-Content one.txt; 'b' | Set-Content two.txt
+$WhatIfPreference = $true
+Remove-Item *.txt
+Set-Content x.txt hi -WhatIf:$false
+$WhatIfPreference = $false
+Get-ChildItem -Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\one.txt".
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\two.txt".
+one.txt
+two.txt
+x.txt
+~~~
+
+**ليه كده:** [[$WhatIfPreference = $true]] بيخلي كل أمر بيدعم [[-WhatIf]] يشتغل كأنك كتبته، فـ [[Remove-Item]] طبع سطرين ومامسحش. لكن [[-WhatIf:$false]] على أمر معيّن بيكسب الـ preference، فـ [[x.txt]] اتعمل فعلًا. وبعد ما رجّعناه [[$false]] كل حاجة بتتنفّذ عادي، والـ ٣ ملفات موجودين.
+
+**الغلطة الشائعة:** تنسى ترجّعه [[$false]]، فتشغّل سكربت بعدها وتفتكر إنه اشتغل وهو مالمسش حاجة. المتغير ده بيعيش لحد ما تقفل النافذة.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** دوّر على أوامر بتغيّر حاجة ومفيهاش [[-WhatIf]] أصلًا: [[Get-Command -Verb Set, Remove, Clear -Module Microsoft.PowerShell.* | Where-Object { $_.Parameters -and -not $_.Parameters.ContainsKey('WhatIf') }]].`, done: R`القايمة فيها أوامر زي [[Set-StrictMode]] و [[Set-Location]]، وتقدر تقول لكل واحد فيهم ليه مينفعش تعتمد على [[-WhatIf]] معاه وتجرّبه إزاي بأمان (في نافذة لوحدها أو على نسخة).`, sol: R`~~~powershell
+Get-Command -Verb Set, Remove, Clear -Module Microsoft.PowerShell.* |
+    Where-Object { $_.Parameters -and -not $_.Parameters.ContainsKey('WhatIf') } |
+    Select-Object -ExpandProperty Name
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Remove-Alias
+Set-Location
+Set-MarkdownOption
+Set-PSBreakpoint
+Set-PSDebug
+Set-StrictMode
+Set-TraceSource
+~~~
+
+**في 5.1:** [[Set-Location]] و [[Set-PSBreakpoint]] و [[Set-PSDebug]] و [[Set-StrictMode]] و [[Set-TraceSource]] بس ([[Remove-Alias]] و [[Set-MarkdownOption]] مش موجودين هناك).
+
+**ليه الشرط ده:** [[$_.Parameters]] بيبقى فاضي لو الأمر مش متحمّل لسه أو alias، فـ [[$_.Parameters -and]] بيستبعدهم الأول، وبعدها [[-not ...ContainsKey('WhatIf')]] بيسيب اللي ملوش.
+
+**تجرّبهم إزاي بأمان:**
+- [[Set-StrictMode]] و [[Set-PSDebug]] و [[Set-TraceSource]]: بيغيّروا سلوك الجلسة كلها، فجرّبهم في نافذة جديدة ([[pwsh -NoProfile]]) واقفلها.
+- [[Set-Location]]: مبيغيّرش حاجة على الديسك، بس الأوامر اللي بعده بتشتغل في مكان تاني؛ استخدم [[Push-Location]] و [[Pop-Location]] عشان ترجع.
+- [[Remove-Alias]]: بيشيل الاختصار من الجلسة دي بس، وبيرجع مع نافذة جديدة.
+- [[Set-PSBreakpoint]]: بيأثّر على السكربت وهو بيشتغل، فجرّبه على نسخة من السكربت.
+
+**الغلطة الشائعة:** تفتكر إن [[$WhatIfPreference = $true]] بيحميك من كل حاجة. الأوامر دي بتتجاهله لأنها مش بتعرفه أصلًا.` },
+            { lvl: 'تطبيق', t: R`**ابني:** دالة [[Remove-Tmp]] فيها [[[CmdletBinding(SupportsShouldProcess)]]] وجواها [[Get-ChildItem *.tmp | Remove-Item]] بس. شغّلها بـ [[-WhatIf]] في فولدر فيه ملفين tmp.`, done: R`طلع سطرين [[What if: Performing the operation "Remove File"]] و [[(Get-ChildItem *.tmp).Count]] لسه [[2]]: الـ WhatIf اتنقل لوحده لـ Remove-Item اللي جوه الدالة من غير ما تكتب ولا if. في 7 و 5.1.`, sol: R`~~~powershell
+'x' | Set-Content a.tmp; 'y' | Set-Content b.tmp
+function Remove-Tmp {
+    [CmdletBinding(SupportsShouldProcess)]
+    param()
+    Get-ChildItem *.tmp | Remove-Item
+}
+Remove-Tmp -WhatIf
+(Get-ChildItem *.tmp).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\a.tmp".
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\b.tmp".
+2
+~~~
+
+**ليه كده:** [[SupportsShouldProcess]] بيدّي الدالة [[-WhatIf]] و [[-Confirm]] جاهزين. ولما تناديها بـ [[-WhatIf]]، PowerShell بيحط [[$WhatIfPreference = $true]] جوه نطاق الدالة، فأي أمر جواها بيدعم [[-WhatIf]] ([[Remove-Item]] هنا) بيورثه لوحده. عشان كده مكتبناش ولا [[if]].
+
+**الغلطة الشائعة:** تكتب جوه الدالة حاجة مش بتدعم [[-WhatIf]] (زي [[[IO.File]::Delete()]] أو برنامج خارجي): دي بتتنفّذ عادي حتى مع [[-WhatIf]]. وقتها لازم [[if ($PSCmdlet.ShouldProcess($path)) { ... }]] بإيدك.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Remove-Item a.txt -WhatIf $false]] بيقع. اقرا الرسالة واكتبه صح.`, done: R`الرسالة [[A positional parameter cannot be found that accepts argument 'False'.]]: الـ switch مبياخدش قيمة بمسافة، فـ [[$false]] اتقرت كـ argument زيادة. والصح [[-WhatIf:$false]] (بنقطتين ومن غير مسافة).`, sol: R`~~~powershell
+'a' | Set-Content a.txt
+Remove-Item a.txt -WhatIf $false
+Remove-Item a.txt -WhatIf:$false
+Test-Path a.txt
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Remove-Item: A positional parameter cannot be found that accepts argument 'False'.
+False
+~~~
+
+**في 5.1:** نفس الرسالة بالشكل الطويل ([[Remove-Item : A positional parameter ...]] و [[PositionalParameterNotFound]]).
+
+**ليه وقع:** [[-WhatIf]] switch، يعني وجوده لوحده معناه [[$true]] ومبياخدش القيمة اللي بعده. فـ PowerShell فهم [[-WhatIf]] لوحدها، وبعدين لقى [[$false]] كلمة زيادة، وراح يدوّر على parameter بالموقع ياخدها، ملقاش ([[a.txt]] أخد مكان [[-Path]] خلاص). والرسالة بتقولك اسم الحاجة اللي ملهاش مكان: [[False]].
+
+**الصح:** [[-WhatIf:$false]] بنقطتين ومن غير مسافة، وده اتنفّذ فعلًا و [[Test-Path]] رجّع [[False]] (الملف اتمسح).
+
+**الغلطة الشائعة:** تفتكر إن السطر الأول اتنفّذ كـ WhatIf وعدّى. لأ، الأمر كله اترفض قبل ما يبدأ، ومفيش سطر What if اتطبع أصلًا.` },
           ],
-          sol: R`~~~text الناتج (PowerShell 7.6، فولدر فيه a.txt و b.txt و old.log)
+          sol: R`~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7، فولدر فيه a.txt و b.txt و old.log)
 PS> Remove-Item *.txt -WhatIf
 What if: Performing the operation "Remove File" on target "C:\...\lab\a.txt".
 What if: Performing the operation "Remove File" on target "C:\...\lab\b.txt".
@@ -814,7 +1817,7 @@ old.log
 
 [[-WhatIf]] بيحوّل أي أمر خطير لـ «معاينة». هنشوفه على ملفات، وعلى خدمة، وعلى أخطر أمر في الجهاز كله: قفل الجهاز.
 
-كل الناتج اللي تحت من تشغيل حقيقي على PowerShell 7.6 / ويندوز 11، **ومحصلش أي تغيير**.
+كل الناتج اللي تحت من تشغيل حقيقي على PowerShell 7.7 / ويندوز 11، **ومحصلش أي تغيير**.
 
 ---
 
@@ -826,7 +1829,7 @@ old.log
 Remove-Item *.txt -WhatIf
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 What if: Performing the operation "Remove File" on target "C:\...\lab\a.txt".
 What if: Performing the operation "Remove File" on target "C:\...\lab\b.txt".
 ~~~
@@ -847,7 +1850,7 @@ What if: Performing the operation "Remove File" on target "C:\...\lab\b.txt".
 Get-ChildItem | Select-Object -ExpandProperty Name
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.txt
 b.txt
 old.log
@@ -865,7 +1868,7 @@ old.log
 Stop-Service -Name Spooler -WhatIf
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 What if: Performing the operation "Stop-Service" on target "Print Spooler (Spooler)".
 ~~~
 
@@ -881,13 +1884,13 @@ What if: Performing the operation "Stop-Service" on target "Print Spooler (Spool
 Restart-Computer -WhatIf
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 What if: Performing the operation "Enable the Local shutdown access rights and restart the computer." on target "localhost (LAB-PC)".
 ~~~
 
 و [[Stop-Computer -WhatIf]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 What if: Performing the operation "Stop-Computer" on target "localhost (LAB-PC)".
 ~~~
 
@@ -934,7 +1937,7 @@ $WhatIfPreference = $true
 Remove-Item old.log
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 What if: Performing the operation "Remove File" on target "C:\...\lab\old.log".
 ~~~
 
@@ -962,8 +1965,8 @@ $WhatIfPreference = $false
 (Get-Command -ParameterName WhatIf).Count
 ~~~
 
-~~~text الناتج
-83
+~~~text الناتج (اتشغّل فعلًا)
+84
 ~~~
 
 ٨٣ أمر في الجلسة. ولو أمر معين مش منهم، يبقى هو مش بيغيّر حاجة أصلًا (زي [[Get-]])، أو إنه مش بيدعم المعاينة فخد بالك منه.
@@ -989,6 +1992,13 @@ $WhatIfPreference = $false
 
         {
           cmd: "Get-Alias",
+          pre: ["ps/History والاختصارات", "ps/function"],
+          ref: [
+            { t: "Microsoft Learn: Get-Alias", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-alias" },
+            { t: "Microsoft Learn: Set-Alias", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/set-alias" },
+            { t: "Microsoft Learn: about_Aliases", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_aliases" },
+            { t: "Microsoft Learn: about_Command_Precedence", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_command_precedence" },
+          ],
           title: "الاختصارات: تفك كود غيرك وتكتب كود مفهوم",
           learn: R`تعرف إن [[ls]] و [[dir]] و [[gci]] كلهم نفس الأمر، وتلاقي الاسم الحقيقي.`,
           out: R`تفهم سكربتات غيرك المليانة اختصارات.`,
@@ -1012,11 +2022,149 @@ Set-Alias gh Get-Help
 Get-Command gci | Select-Object CommandType, Name, Definition`,
           try: R`شوف [[%]] و [[?]] بيشاوروا على إيه بـ [[Get-Alias -Definition ForEach-Object]] و [[Get-Alias -Definition Where-Object]]. وبعدين حاول [[Get-Alias '?']] وشوف الناتج الغريب واعرف ليه.`,
           practice: [
-            { lvl: 'سريع', t: R`**refactor:** فك [[gci | ? Length -gt 1KB | % Name]] بـ [[Get-Alias]] واكتبه بالأسامي الكاملة.`, done: R`كتبته [[Get-ChildItem | Where-Object Length -gt 1KB | ForEach-Object Name]]، والسطرين في نفس الفولدر بيطلّعوا نفس الأسامي ([[Compare-Object]] بين الناتجين مبيطبعش حاجة).` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[Get-Alias curl]] في [[pwsh -NoProfile]] وفي [[powershell -NoProfile]].`, done: R`في 5.1 بيرد [[curl -> Invoke-WebRequest]]، وفي 7 بيقول مفيش alias، فـ [[curl]] هناك بيشغّل [[curl.exe]] الحقيقي. ودي ليه سكربت فيه [[curl -o]] بيشتغل في نسخة وبيقع في التانية.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[expand-aliases.ps1]] بياخد ملف .ps1 ويطبع كل اختصار فيه واسمه الكامل. قارن بالاسم بالظبط ([[Get-Alias | Where-Object Name -eq $word]])، مش [[Get-Alias $word]].`, done: R`على ملف فيه [[gci]] و [[?]] و [[%]] بيطبع ٣ سطور بالظبط. ولو استخدمت [[Get-Alias '?']] هتلاقيها بترجّع ٤ اختصارات، لأن [[?]] هناك wildcard معناها «أي حرف واحد».` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ls]] في PowerShell هو [[Get-ChildItem]]. توقّع [[ls -la]] هيعمل إيه زي لينكس ولا لأ، وبعدين شغّله.`, done: R`بيقع بـ [[A parameter cannot be found that matches parameter name 'la'.]] في 7 و 5.1: الـ alias بيغيّر الاسم بس مش الـ flags. والمقابل [[ls -Force]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Set-Alias ll 'Get-ChildItem -Force']] وبعدين [[ll]]. اقرا الرسالة، واعمل [[ll]] اللي بيشتغل فعلًا.`, done: R`[[ll]] بيطلع [[The term 'Get-ChildItem -Force' is not recognized]]: الـ alias اسم تاني لأمر واحد ومينفعش ياخد parameters. والحل [[function ll { Get-ChildItem -Force @args }]]، و [[ll *.txt]] بيشتغل.` },
+            { lvl: 'سريع', t: R`**refactor:** فك [[gci | ? Length -gt 1KB | % Name]] بـ [[Get-Alias]] واكتبه بالأسامي الكاملة.`, done: R`كتبته [[Get-ChildItem | Where-Object Length -gt 1KB | ForEach-Object Name]]، والسطرين في نفس الفولدر بيطلّعوا نفس الأسامي ([[Compare-Object]] بين الناتجين مبيطبعش حاجة).`, sol: R`**فك الاختصارات الأول:**
+
+~~~powershell
+Get-Alias -Name gci, '%' | Format-Table Name, Definition -AutoSize
+Get-Alias -Definition Where-Object | Format-Table Name, Definition -AutoSize
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Name Definition
+---- ----------
+gci  Get-ChildItem
+%    ForEach-Object
+
+Name  Definition
+----  ----------
+?     Where-Object
+where Where-Object
+~~~
+
+**وبعدين قارن الناتجين** (في فولدر فيه [[big.txt]] و [[mid.log]] أكبر من 1KB و [[small.txt]] صغير):
+
+~~~powershell
+$short = gci | ? Length -gt 1KB | % Name
+$long = Get-ChildItem | Where-Object Length -gt 1KB | ForEach-Object Name
+$long
+"compare: " + @(Compare-Object $short $long).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+big.txt
+mid.log
+compare: 0
+~~~
+
+**ليه [[?]] لوحده:** لو كتبت [[Get-Alias gci, ?, %]] كلهم مع بعض، [[?]] هيتفهم wildcard («أي اسم حرف واحد») ويرجّع [[h]] و [[r]] كمان. فدوّرنا عليه بالعكس بـ [[-Definition Where-Object]].
+
+**ليه [[Compare-Object]]:** بيطبع الفروق بس، فـ [[0]] معناها الناتجين متطابقين. يعني الـ refactor مغيّرش السلوك، وده الشرط الوحيد لأي refactor.
+
+**الغلطة الشائعة:** تكتب [[% Name]] بالكامل [[ForEach-Object -Process Name]]. الصح [[ForEach-Object Name]] (أو [[-MemberName Name]])، لأن الكلمة لوحدها بتروح لـ [[-MemberName]] مش [[-Process]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل [[Get-Alias curl]] في [[pwsh -NoProfile]] وفي [[powershell -NoProfile]].`, done: R`في 5.1 بيرد [[curl -> Invoke-WebRequest]]، وفي 7 بيقول مفيش alias، فـ [[curl]] هناك بيشغّل [[curl.exe]] الحقيقي. ودي ليه سكربت فيه [[curl -o]] بيشتغل في نسخة وبيقع في التانية.`, sol: R`~~~powershell
+"PS $($PSVersionTable.PSVersion.Major)"
+Get-Alias curl -ErrorAction SilentlyContinue | Format-Table Name, Definition -AutoSize
+(Get-Command curl).CommandType.ToString() + ' -> ' + (Get-Command curl).Name
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+PS 7
+Application -> curl.exe
+~~~
+
+~~~text الناتج (PowerShell 5.1)
+PS 5
+
+Name Definition
+---- ----------
+curl Invoke-WebRequest
+
+Alias -> curl
+~~~
+
+**ليه كده:** 5.1 فيها alias اسمه [[curl]] بيشاور على [[Invoke-WebRequest]]، والـ alias بيكسب البرنامج في ترتيب البحث، فـ [[curl]] هناك عمره ما بيوصل لـ [[curl.exe]]. في PowerShell 6 الـ alias ده اتشال (هو و [[wget]])، فـ [[curl]] في 7 بيشغّل [[C:\Windows\System32\curl.exe]] اللي جاي مع ويندوز.
+
+**ليه السكربت بيقع:** [[curl -o file.zip https://...]] في 7 = [[curl.exe]] بالـ flags بتاعته، وده صح. في 5.1 = [[Invoke-WebRequest -o ...]]، و [[-o]] هناك بيتفهم اختصار لـ [[-OutFile]] أو [[-OutVariable]] (الاتنين بيبدأوا بـ o)، فالأمر بيقع بـ parameter مش واضح.
+
+**الحل في أي سكربت:** اكتب [[curl.exe]] صراحة لو عايز البرنامج، أو [[Invoke-WebRequest]] باسمه الكامل لو عايز الـ cmdlet. الاسم الكامل بيشتغل نفس الشغل في النسختين.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[expand-aliases.ps1]] بياخد ملف .ps1 ويطبع كل اختصار فيه واسمه الكامل. قارن بالاسم بالظبط ([[Get-Alias | Where-Object Name -eq $word]])، مش [[Get-Alias $word]].`, done: R`على ملف فيه [[gci]] و [[?]] و [[%]] بيطبع ٣ سطور بالظبط. ولو استخدمت [[Get-Alias '?']] هتلاقيها بترجّع ٤ اختصارات، لأن [[?]] هناك wildcard معناها «أي حرف واحد».`, sol: R`**الملف اللي هنجرّب عليه** ([[sample.ps1]]):
+
+~~~powershell sample.ps1
+gci -File | ? Length -gt 0 | % Name
+Write-Output done
+~~~
+
+~~~powershell expand-aliases.ps1
+param([Parameter(Mandatory)][string]$Path)
+$tokens = [System.Management.Automation.PSParser]::Tokenize((Get-Content $Path -Raw), [ref]$null)
+foreach ($t in $tokens | Where-Object Type -eq 'Command') {
+    $a = Get-Alias | Where-Object Name -eq $t.Content
+    if ($a) { '{0,-4} -> {1}   (line {2})' -f $a.Name, $a.Definition, $t.StartLine }
+}
+~~~
+
+~~~powershell
+.\expand-aliases.ps1 .\sample.ps1
+"--- Get-Alias '?' بالـ wildcard:"
+Get-Alias '?' | Format-Table Name, Definition -AutoSize
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ ترتيب الجدول التاني مختلف في 5.1)
+gci  -> Get-ChildItem   (line 1)
+?    -> Where-Object   (line 1)
+%    -> ForEach-Object   (line 1)
+--- Get-Alias '?' بالـ wildcard:
+
+Name Definition
+---- ----------
+?    Where-Object
+%    ForEach-Object
+h    Get-History
+r    Invoke-History
+~~~
+
+**ليه [[PSParser]]:** لو قسّمت السطر بالمسافات هتمسك كلمات مش أوامر ([[-File]] و [[Length]] و [[Name]] و [[done]]). [[Tokenize]] بيقرا الكود زي ما PowerShell بيقراه، والـ tokens اللي نوعها [[Command]] هي اللي في مكان الأمر بس، فطلعت [[gci]] و [[?]] و [[%]] و [[Write-Output]]، و [[Write-Output]] اتخطّى لأنه مش alias. وشغال في 7 و 5.1.
+
+**ليه [[-eq]]:** [[Get-Alias '?']] بيعامل [[?]] كـ wildcard فرجّع ٤ اختصارات (كل اسم حرف واحد)، فلو استخدمته هتطبع ٤ سطور لـ [[?]] لوحدها. [[Where-Object Name -eq]] بيقارن حرف بحرف من غير wildcards.
+
+**الغلطة الشائعة:** تستبدل الاختصار بـ [[-replace]] على النص كله، فتبوّظ كلمة [[gci]] لو موجودة جوه string أو comment. الـ tokens بتفرّق بين الأمر والنص.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ls]] في PowerShell هو [[Get-ChildItem]]. توقّع [[ls -la]] هيعمل إيه زي لينكس ولا لأ، وبعدين شغّله.`, done: R`بيقع بـ [[A parameter cannot be found that matches parameter name 'la'.]] في 7 و 5.1: الـ alias بيغيّر الاسم بس مش الـ flags. والمقابل [[ls -Force]].`, sol: R`~~~powershell
+ls -la
+ls -Force | Select-Object -First 1 -ExpandProperty Name
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Get-ChildItem: A parameter cannot be found that matches parameter name 'la'.
+~~~
+
+**في 5.1:** نفس الرسالة بالشكل الطويل ([[NamedParameterNotFound]]). والسطر التاني مطبعش حاجة في النسختين لأن فولدر التجربة كان فاضي؛ في فولدر فيه ملفات بيطبع أول اسم (حتى المخفي).
+
+**ليه:** [[ls]] اسم تاني لـ [[Get-ChildItem]] وبس. الـ flags اللي بتكتبها بعده بتروح لـ [[Get-ChildItem]]، وهو معندوش [[-la]] (ولا حتى parameter بيبدأ بـ la). لاحظ إن الرسالة جاية من [[Get-ChildItem]] مش من [[ls]]: ده دليل إن الـ alias اتحوّل قبل التنفيذ.
+
+**المقابل:** [[-a]] في لينكس (اعرض المخفي) = [[-Force]] هنا. و [[-l]] (التفاصيل) مش محتاجها، لأن [[Get-ChildItem]] بيطبع جدول بالتفاصيل لوحده.
+
+**الغلطة الشائعة:** تفتكر إن [[ls]] في PowerShell 7 على لينكس نفس الحاجة: هناك [[ls]] مش alias أصلًا، وبيشغّل [[/bin/ls]] الحقيقي، فـ [[ls -la]] بيشتغل.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Set-Alias ll 'Get-ChildItem -Force']] وبعدين [[ll]]. اقرا الرسالة، واعمل [[ll]] اللي بيشتغل فعلًا.`, done: R`[[ll]] بيطلع [[The term 'Get-ChildItem -Force' is not recognized]]: الـ alias اسم تاني لأمر واحد ومينفعش ياخد parameters. والحل [[function ll { Get-ChildItem -Force @args }]]، و [[ll *.txt]] بيشتغل.`, sol: R`~~~powershell
+Set-Alias ll 'Get-ChildItem -Force'
+ll
+Remove-Item Alias:ll
+function ll { Get-ChildItem -Force @args }
+ll *.txt | Select-Object -ExpandProperty Name
+~~~
+
+~~~text الناتج (PowerShell 7.7، في فولدر فيه a.txt و b.log و .hidden.txt مخفي)
+ll: The term 'Get-ChildItem -Force' is not recognized as a name of a cmdlet, function, script file, or executable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+.hidden.txt
+a.txt
+~~~
+
+**في 5.1:** نفس الكلام، والرسالة [[is not recognized as the name of a cmdlet, function, script file, or operable program]].
+
+**ليه:** [[Set-Alias]] مبيتأكدش من حاجة، بيحفظ النص زي ما هو. ولما تكتب [[ll]]، PowerShell بيدوّر على أمر **اسمه** [[Get-ChildItem -Force]] بالمسافة، ومفيش. الـ alias اسم تاني لأمر واحد، مش أمر بـ parameters.
+
+**الـ function:** [[@args]] بيبعت أي حاجة كتبتها بعد [[ll]] زي ما هي لـ [[Get-ChildItem]]، فـ [[ll *.txt]] = [[Get-ChildItem -Force *.txt]]، وطلع [[.hidden.txt]] المخفي (بسبب [[-Force]]) و [[a.txt]]، ومطلعش [[b.log]]. و [[Remove-Item Alias:ll]] قبلها عشان الـ alias بيكسب الـ function في ترتيب البحث.
+
+**الغلطة الشائعة:** تعرّف الـ function وتنسى تشيل الـ alias القديم من البروفايل، فتفضل الرسالة تطلع وانت متأكد إن الـ function صح.` },
             { lvl: 'تحدي', t: R`**ابني أداة صغيرة:** دالة [[Test-FunctionName]] بتاخد اسم أو أكتر، وتقول لكل واحد: فاضي ولا محجوز، ولو محجوز محجوز بإيه (alias ولا cmdlet ولا برنامج). جرّبها على [[Type]] و [[Send-Text]] و [[Sort]] و [[Notify]] و [[Move-Robot]] و [[ping]].`, done: R`بترجّع object لكل اسم فيه [[Name]] و [[Free]] و [[TakenBy]]، و [[Type]] محجوز بـ [[Alias:type]]، و [[Send-Text]] و [[Move-Robot]] فاضيين، و [[ping]] محجوز ببرنامج، في 7 و 5.1.`, sol: R`~~~powershell namecheck.ps1
 function Test-FunctionName {
     param([Parameter(Mandatory)][string[]]$Name)
@@ -1029,7 +2177,7 @@ function Test-FunctionName {
 Test-FunctionName Type, Send-Text, Sort, Notify, Move-Robot, ping
 ~~~
 
-~~~text الناتج (7.6 و 5.1)
+~~~text الناتج (اتشغّل فعلًا: 7.7 و 5.1)
 Name        Free TakenBy
 ----        ---- -------
 Type       False Alias:type
@@ -1073,7 +2221,7 @@ my R ran: report
 
 **الغلطة الشائعة:** تعرّف function باسم حرف أو حرفين ([[r]] و [[h]] و [[ls]] و [[sc]]) من غير ما تسأل [[Get-Command <الاسم> -All]] الأول: كتير منهم aliases جاهزة.` },
           ],
-          sol: R`~~~text الناتج (PowerShell 7.6)
+          sol: R`~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7)
 PS> Get-Alias -Definition ForEach-Object
 
 CommandType     Name                      Definition
@@ -1146,7 +2294,7 @@ function ll { Get-ChildItem -Force @args }
 
 الاختصار في PowerShell هو **اسم تاني لنفس الأمر**. هنشوف إزاي نفكه، وإزاي نعمل واحد، وإزاي ده بيختلف عن bash و CMD.
 
-كل الناتج من PowerShell 7.6 على ويندوز 11.
+كل الناتج من PowerShell 7.7 على ويندوز 11.
 
 ---
 
@@ -1156,7 +2304,7 @@ function ll { Get-ChildItem -Force @args }
 Get-Alias ls, gci, cat, cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Name Definition    Options
 ---- ----------    -------
 ls   Get-ChildItem    None
@@ -1186,7 +2334,7 @@ cd   Set-Location  AllScope
 Get-Alias -Definition Get-ChildItem
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CommandType     Name
 -----------     ----
 Alias           dir -> Get-ChildItem
@@ -1208,8 +2356,8 @@ Alias           ls -> Get-ChildItem
 Get-Alias | Measure-Object
 ~~~
 
-~~~text الناتج (بيختلف حسب الموديولات المحمّلة)
-Count    : 154
+~~~text الناتج (اتشغّل فعلًا: 7.7 = 140 و 5.1 = 158؛ بيختلف حسب الموديولات المحمّلة)
+Count    : 140
 Average  :
 Sum      :
 Maximum  :
@@ -1228,7 +2376,7 @@ Set-Alias gh Get-Help
 Get-Alias gh
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Name Definition Options
 ---- ---------- -------
 gh   Get-Help      None
@@ -1242,11 +2390,14 @@ gh   Get-Help      None
 
 ~~~powershell
 Set-Alias ll "Get-ChildItem -Force"
+ll
 ~~~
 
-~~~text الناتج
-Set-Alias: The term 'Get-ChildItem -Force' is not recognized as a name of a cmdlet...
+~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7)
+ll: The term 'Get-ChildItem -Force' is not recognized as a name of a cmdlet, function, script file, or executable program.
 ~~~
+
+[[Set-Alias]] نفسه عدّى من غير ولا كلمة: مبيتأكدش من حاجة. الخطأ بيطلع لما تنادي [[ll]].
 
 **ليه؟** لأن الـ alias اسم لأمر، مش نص بيتلصق. هو دوّر على أمر **اسمه** [[Get-ChildItem -Force]] (بالمسافة والشرطة) وملقاهوش.
 
@@ -1269,7 +2420,7 @@ ll
 Get-Command gci | Select-Object CommandType, Name, Definition
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CommandType Name Definition
 ----------- ---- ----------
       Alias gci  Get-ChildItem
@@ -1290,7 +2441,7 @@ function Move($to) { "moving to $to" }
 Move "room2"
 ~~~
 
-~~~text الناتج (PowerShell 7.6، المسار اتقصّر)
+~~~text الناتج (اتشغّل فعلًا: PowerShell 7.7، المسار اتقصّر)
 Get-Content: ...\alias1.ps1:2
 Line |
    2 |  Type "hello"
@@ -1322,7 +2473,7 @@ Move-Item: ...\alias1.ps1:4
 Get-Command Type -All | Format-Table CommandType, Name -AutoSize
 ~~~
 
-~~~text الناتج (7.6 و 5.1، بعد ما الدالة اتعرّفت)
+~~~text الناتج (اتشغّل فعلًا: 7.7 و 5.1، بعد ما الدالة اتعرّفت)
 CommandType Name
 ----------- ----
       Alias type
@@ -1340,11 +2491,11 @@ function Send-Text($text) { "typing: $text" }
 Send-Text "hello"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 typing: hello
 ~~~
 
-وكلمات إنجليزي قصيرة كتير محجوزة. اتجرّبت في 7.6 و 5.1 وكلها alias: [[Type]] و [[Move]] و [[Copy]] و [[Start]] و [[Sort]] و [[Where]] و [[Select]] و [[Measure]] و [[Group]].
+وكلمات إنجليزي قصيرة كتير محجوزة. اتجرّبت في 7.7 و 5.1 وكلها alias: [[Type]] و [[Move]] و [[Copy]] و [[Start]] و [[Sort]] و [[Where]] و [[Select]] و [[Measure]] و [[Group]].
 
 | البديل | ليه اترفض |
 |---|---|
@@ -1392,6 +2543,13 @@ typing: hello
 
         {
           cmd: "Update-Help و about_",
+          pre: ["ps/Get-Help"],
+          ref: [
+            { t: "Microsoft Learn: Update-Help", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/update-help" },
+            { t: "Microsoft Learn: Get-Help", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-help" },
+            { t: "Microsoft Learn: about_Updatable_Help", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_updatable_help" },
+            { t: "Microsoft Learn: about_Automatic_Variables", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables" },
+          ],
           title: "صفحات المفاهيم، ولما المساعدة مش متحمّلة",
           learn: R`تجيب التوثيق الكامل على جهازك، وتقرا مواضيع الشرح (about_) مش الأوامر بس.`,
           out: R`يبقى معاك مرجع شغال من غير إنترنت.`,
@@ -1415,13 +2573,132 @@ Update-Help -Scope CurrentUser -ErrorAction SilentlyContinue
 Get-Help Get-ChildItem -Examples`,
           try: R`شغّل [[Get-Help about_*]] على جهازك وعدّ كام موضوع طلع. لو أقل من ٢٠، يبقى ملفات المساعدة مش متحمّلة. وجرّب [[Get-Help about_Comparison_Operators -Online]] من غير أي تحميل.`,
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** اعدّ صفحات المفاهيم عندك: [[(Get-Help about_*).Count]].`, done: R`لو الرقم صغير (أقل من ٢٠) ملفات المساعدة مش متحمّلة. اكتب الرقم، وبعد [[Update-Help -Scope CurrentUser]] في 7 اعدّ تاني والرقم يزيد.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[Get-Help Get-ChildItem -Examples]] قبل التحميل وبعده.`, done: R`قبل التحميل بيطلّع الاسم والاختصارات بس، ومعاهم [[Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying only partial help.]]. وبعد التحميل بيطلّع أمثلة مرقّمة كل واحد فيه كود وشرح.` },
-            { lvl: 'تحدي', t: R`**ابني:** اعمل cheat sheet للعوامل: لكل صفحة من [[Get-Help about_*Operators*]] اكتب في [[operators.md]] عنوان باسمها وتحته الـ Synopsis.`, done: R`الملف فيه عنوان لكل صفحة رجعت من الأمر (نفس العدد)، ومفيش عنوان تحته سطر فاضي. ولو المساعدة مش متحمّلة السكربت بيقول كده ويقف بدل ما يكتب ملف فاضي.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[Get-Help about_Automatic_Variables]] (أو [[-Online]] لو مش متحمّلة)، اعرف [[$PSItem]] ده إيه وعلاقته بـ [[$_]].`, done: R`لقيت في الصفحة إنهم نفس الحاجة، و [[1..3 | % { $PSItem * 2 }]] بيطبع [[2]] و [[4]] و [[6]] زي [[$_]] بالظبط، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** شغّل [[(Get-Command Update-Help).Parameters.ContainsKey('Scope')]] في النسختين، واكتب لزميل ٣ سطور: ليه [[Update-Help]] في 5.1 محتاج نافذة أدمن وفي 7 لأ.`, done: R`7 بيرجّع [[True]] و 5.1 بيرجّع [[False]]، والشرح فيه إن 5.1 بيحط ملفات المساعدة جنب الموديولات في فولدر النظام، و 7 يقدر يحطها في فولدرك بـ [[-Scope CurrentUser]].` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** اعدّ صفحات المفاهيم عندك: [[(Get-Help about_*).Count]].`, done: R`لو الرقم صغير (أقل من ٢٠) ملفات المساعدة مش متحمّلة. اكتب الرقم، وبعد [[Update-Help -Scope CurrentUser]] في 7 اعدّ تاني والرقم يزيد.`, sol: R`~~~powershell
+(Get-Help about_*).Count
+Get-Help about_* | Select-Object -ExpandProperty Name
+~~~
+
+~~~text الناتج (7.7 و 5.1 على جهاز التجربة)
+5
+about_BeforeEach_AfterEach
+about_Mocking
+about_Pester
+about_should
+about_TestDrive
+~~~
+
+**ليه ٥:** الصفحات الخمسة دي جاية مع موديول Pester اللي في ويندوز أصلًا، مش مع PowerShell. يعني ملفات مساعدة PowerShell نفسها مش متحمّلة خالص (المساعدة بتتحمّل منفصلة من النت). جهاز متحمّل عليه المساعدة بيطلّع أكتر من ١٠٠ صفحة.
+
+**بعد التحميل (من التوثيق، ماتشغّلش هنا):** [[Update-Help -Scope CurrentUser]] في 7 بينزّل الملفات لفولدرك ([[Documents\PowerShell\Help]]) من غير أدمن، وبعدها نفس العدّ بيطلع بالمئات. ماشغّلناهوش في التجربة عشان بينزّل من النت ويكتب في البروفايل الحقيقي.
+
+**الغلطة الشائعة:** تفتكر إن [[about_]] فاضية يعني الأمر بايظ. هي مش بايظة، الملفات مش موجودة؛ وكل صفحة ليها نسخة على Microsoft Learn بـ [[-Online]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[Get-Help Get-ChildItem -Examples]] قبل التحميل وبعده.`, done: R`قبل التحميل بيطلّع الاسم والاختصارات بس، ومعاهم [[Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying only partial help.]]. وبعد التحميل بيطلّع أمثلة مرقّمة كل واحد فيه كود وشرح.`, sol: R`~~~powershell
+Get-Help Get-ChildItem -Examples
+~~~
+
+~~~text الناتج قبل التحميل (PowerShell 7.7)
+NAME
+    Get-ChildItem
+
+ALIASES
+    gci
+    ls
+    dir
+
+REMARKS
+    Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying only partial help.
+        -- To download and install Help files for the module that includes this cmdlet, use Update-Help.
+        -- To view the Help topic for this cmdlet online, type: "Get-Help Get-ChildItem -Online" or
+           go to https://go.microsoft.com/fwlink/?LinkID=2096492.
+~~~
+
+**في 5.1:** نفس الشكل، والرابط [[LinkID=113308]].
+
+**بعد التحميل (من صفحة Get-ChildItem على Microsoft Learn):** نفس الأمر بيطلّع قسم [[EXAMPLES]] فيه أمثلة مرقّمة: كل واحد عنوانه زي [[Example 1: Get child items from a file system directory]]، وتحته الكود، وتحته شرح، وساعات الناتج.
+
+**ليه كده:** من غير ملفات المساعدة، [[Get-Help]] بيبني صفحة من الـ cmdlet نفسه: الاسم والاختصارات (والـ syntax من غير [[-Examples]]). الأمثلة والشرح مكتوبين بإيد في ملفات XML منفصلة، فمش موجودين.
+
+**الغلطة الشائعة:** تقرا سطر [[REMARKS]] وتفتكر إن مفيش أمثلة خالص. [[Get-Help Get-ChildItem -Online]] بيفتح نفس الأمثلة في المتصفح على طول.` },
+            { lvl: 'تحدي', t: R`**ابني:** اعمل cheat sheet للعوامل: لكل صفحة من [[Get-Help about_*Operators*]] اكتب في [[operators.md]] عنوان باسمها وتحته الـ Synopsis.`, done: R`الملف فيه عنوان لكل صفحة رجعت من الأمر (نفس العدد)، ومفيش عنوان تحته سطر فاضي. ولو المساعدة مش متحمّلة السكربت بيقول كده ويقف بدل ما يكتب ملف فاضي.`, sol: R`~~~powershell cheat.ps1
+param([string]$Pattern = 'about_*Operators*', [string]$Out = 'operators.md')
+$topics = @(Get-Help $Pattern -ErrorAction SilentlyContinue | Where-Object Category -eq 'HelpFile')
+if ($topics.Count -eq 0) {
+    Write-Warning "مفيش صفحات بالاسم $Pattern. المساعدة مش متحمّلة؟ شغّل Update-Help الأول."
+    exit 1
+}
+$md = foreach ($t in $topics) {
+    $syn = "$($t.Synopsis)".Trim()
+    if (-not $syn) { $syn = '(مفيش وصف)' }
+    "## $($t.Name)"; ''; $syn; ''
+}
+$md | Set-Content $Out -Encoding utf8
+"كتبت $($topics.Count) صفحة في $Out"
+~~~
+
+~~~powershell
+.\cheat.ps1
+"exit: $LASTEXITCODE; file exists: $(Test-Path operators.md)"
+.\cheat.ps1 -Pattern 'about_*Pester*' -Out pester.md
+Get-Content pester.md
+~~~
+
+~~~text الناتج (7.7 و 5.1 على جهاز من غير مساعدة)
+WARNING: مفيش صفحات بالاسم about_*Operators*. المساعدة مش متحمّلة؟ شغّل Update-Help الأول.
+exit: 1; file exists: False
+كتبت 1 صفحة في pester.md
+## about_Pester
+
+Pester is a BDD based test runner for PowerShell.
+~~~
+
+**ليه كده:** على جهاز التجربة المساعدة مش متحمّلة، فـ [[Get-Help about_*Operators*]] رجّع صفر، والسكربت قال كده وخرج بـ [[1]] ومعملش ملف فاضي. وعشان نتأكد إن جزء الكتابة نفسه شغال، جرّبناه على صفحات Pester الموجودة: عنوان لكل صفحة وتحته الـ Synopsis، ونفس العدد ([[1]]).
+
+**التفاصيل:** [[@( )]] بيخلي [[.Count]] صح حتى لو صفحة واحدة. و [[Category -eq 'HelpFile']] بيستبعد أي cmdlet اسمه بيطابق النمط بالصدفة. و [[-Encoding utf8]] عشان الملف فيه عربي في الرسالة، وفي 5.1 من غيره بيتكتب بترميز تاني.
+
+**على جهاز متحمّل عليه المساعدة** (من التوثيق): بيطلع صفحات زي [[about_Arithmetic_Operators]] و [[about_Comparison_Operators]] و [[about_Logical_Operators]] وغيرهم، كل واحدة بعنوان وسطر وصف.
+
+**الغلطة الشائعة:** تكتب الملف الأول وتتأكد بعدين، فتلاقي [[operators.md]] فاضي وفاكره نجح.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[Get-Help about_Automatic_Variables]] (أو [[-Online]] لو مش متحمّلة)، اعرف [[$PSItem]] ده إيه وعلاقته بـ [[$_]].`, done: R`لقيت في الصفحة إنهم نفس الحاجة، و [[1..3 | % { $PSItem * 2 }]] بيطبع [[2]] و [[4]] و [[6]] زي [[$_]] بالظبط، في 7 و 5.1.`, sol: R`~~~powershell
+Get-Help about_Automatic_Variables
+1..3 | % { $PSItem * 2 }
+1..3 | % { $_ * 2 }
+~~~
+
+~~~text الناتج (PowerShell 7.7 من غير مساعدة)
+Get-Help: Get-Help could not find about_Automatic_Variables in a help file in this session. To download updated help topics type: "Update-Help". To get help online, search for the help topic in the TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.
+2
+4
+6
+2
+4
+6
+~~~
+
+**اللي في الصفحة (من [[about_Automatic_Variables]] على Microsoft Learn):** قسم [[$PSItem]] بيقول إنه نفس [[$_]] بالظبط: الـ object الحالي في الـ pipeline، جوه scriptblock زي [[ForEach-Object]] و [[Where-Object]] و [[catch]]. والاسم الطويل اتضاف في PowerShell 3 عشان يبقى مقروء أكتر.
+
+**ليه الناتج متطابق:** الاتنين اسمين لنفس المتغير، فالسطرين طبعوا [[2]] و [[4]] و [[6]]، في 7 و 5.1.
+
+**الغلطة الشائعة:** تستخدم [[$_]] جوه [[catch]] وانت جوه [[ForEach-Object]]: جوه الـ catch بيبقى الـ error مش العنصر. احفظ العنصر في متغير الأول ([[$item = $_]]).` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** شغّل [[(Get-Command Update-Help).Parameters.ContainsKey('Scope')]] في النسختين، واكتب لزميل ٣ سطور: ليه [[Update-Help]] في 5.1 محتاج نافذة أدمن وفي 7 لأ.`, done: R`7 بيرجّع [[True]] و 5.1 بيرجّع [[False]]، والشرح فيه إن 5.1 بيحط ملفات المساعدة جنب الموديولات في فولدر النظام، و 7 يقدر يحطها في فولدرك بـ [[-Scope CurrentUser]].`, sol: R`~~~powershell
+"PS $($PSVersionTable.PSVersion.Major): " + (Get-Command Update-Help).Parameters.ContainsKey('Scope')
+~~~
+
+~~~text الناتج
+PS 7: True
+PS 5: False
+~~~
+
+**الشرح لزميلك (إجابة نموذجية):**
+
+1. في 5.1، [[Update-Help]] بيحط ملفات المساعدة جنب الموديولات نفسها في [[C:\Windows\System32\WindowsPowerShell\v1.0]]، وده فولدر نظام محتاج أدمن عشان تكتب فيه.
+2. في 7، فيه [[-Scope CurrentUser]] (الأمر رجّع [[True]])، فالملفات بتتحط في فولدر المستندات بتاعك، ومش محتاج أدمن. والافتراضي في 7 بقى [[CurrentUser]] أصلًا.
+3. فلو [[Update-Help]] في 5.1 وقع بـ Access denied، يا تفتحه كأدمن يا تستخدم المساعدة أونلاين بـ [[-Online]].
+
+**ليه [[ContainsKey]]:** [[Parameters]] على أي أمر hashtable أسماء parameters، فـ [[ContainsKey('Scope')]] بيقولك الأمر ده في النسخة دي بيدعم الحاجة دي ولا لأ، من غير ما تجرّبه وتستنى error.
+
+**الغلطة الشائعة:** تنصح حد بـ [[Update-Help -Scope CurrentUser]] وهو على 5.1: هيقع بـ [[A parameter cannot be found that matches parameter name 'Scope']].` },
           ],
-          sol: R`~~~text الناتج على جهاز لسه مشغّلش Update-Help (PowerShell 7.6)
+          sol: R`~~~text الناتج على جهاز لسه مشغّلش Update-Help (اتشغّل فعلًا: PowerShell 7.7)
 PS> Get-Help about_*
 
 Name                     Category  Module   Synopsis
@@ -1494,7 +2771,7 @@ Get-Help about_Comparison_Operators | Out-String -Stream | Select-String "like"
 
 مساعدة PowerShell نوعين: صفحة لكل **أمر**، وصفحة لكل **مفهوم** (اللي اسمها [[about_]]). وفي الاتنين فيه مفاجأة على ويندوز: مش متسطبين أصلًا. هنشوف ده بالناتج الحقيقي.
 
-جهاز الاختبار: ويندوز 11، PowerShell 7.6، **لسه مشغّلش [[Update-Help]]**.
+جهاز الاختبار: ويندوز 11، PowerShell 7.7، **لسه مشغّلش [[Update-Help]]**.
 
 ---
 
@@ -1504,7 +2781,7 @@ Get-Help about_Comparison_Operators | Out-String -Stream | Select-String "like"
 Get-Help about_*
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Name                       Category  Module  Synopsis
 ----                       --------  ------  --------
 about_BeforeEach_AfterEach HelpFile
@@ -1530,7 +2807,7 @@ about_TestDrive            HelpFile
 Get-Help about_Operators
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Get-Help: Get-Help could not find about_Operators in a help file in this session. To download
 updated help topics type: "Update-Help". To get help online, search for the help topic in the
 TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.
@@ -1555,7 +2832,7 @@ TechNet library at https://go.microsoft.com/fwlink/?LinkID=107116.
 Get-Help Get-ChildItem
 ~~~
 
-~~~text الناتج (اتقص)
+~~~text الناتج (اتشغّل فعلًا: 7.7، اتقص)
 NAME
     Get-ChildItem
 
@@ -1677,6 +2954,13 @@ Get-Help about_Comparison_Operators | Out-String -Stream | Select-String "match"
 
         {
           cmd: "Tab و Ctrl+Space",
+          pre: ["ps/Get-Member", "ps/param()"],
+          ref: [
+            { t: "Microsoft Learn: about_Tab_Expansion", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_tab_expansion" },
+            { t: "Microsoft Learn: TabExpansion2", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/tabexpansion2" },
+            { t: "Microsoft Learn: Get-PSReadLineKeyHandler", url: "https://learn.microsoft.com/en-us/powershell/module/psreadline/get-psreadlinekeyhandler" },
+            { t: "Microsoft Learn: about_Functions_Argument_Completion", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_functions_argument_completion" },
+          ],
           title: "الإكمال التلقائي: أسرع طريقة تكتشف",
           learn: R`الإكمال التلقائي بيكمّل أسماء الأوامر والـ parameters وحتى القيم المسموحة.`,
           out: R`تكتب أسرع وتغلط أقل في الأسامي.`,
@@ -1702,15 +2986,109 @@ Get-PSReadLineKeyHandler -Bound | Where-Object Function -like '*Complete*'`,
           flag: "keys",
           try: R`في الترمنال: اكتب [[Get-Ch]] ودوس Tab. وبعدين اكتب [[Get-Service -]] ودوس [[Ctrl+Space]] وشوف القايمة. وبعدين [[New-Item -ItemType ]] ودوس Tab كذا مرة.`,
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[New-Item -ItemType ]] ودوس Tab كذا مرة، وقارن بـ [[TabExpansion2]] على نفس السطر.`, done: R`بيلف على ٥ قيم: [[File]] و [[Directory]] و [[SymbolicLink]] و [[Junction]] و [[HardLink]]، ونفس الخمسة طلعوا من [[TabExpansion2]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** اكتب [[Get-Process | Sort-Object ]] ودوس [[Ctrl+Space]].`, done: R`القايمة فيها خصائص الـ process نفسها (منها [[CPU]] و [[WorkingSet64]] و [[StartTime]])، يعني الإكمال عارف نوع الـ object اللي جاي من الـ pipeline. اختار [[CPU]] وزوّد [[-Descending]] وشغّله.` },
-            { lvl: 'تحدي', t: R`**ابني:** اكتب دالة [[Set-Mode]] فيها parameter عليه [[ValidateSet('fast','safe','off')]]، وشوف الإكمال بيقترح إيه بعد [[Set-Mode -Mode ]].`, done: R`Tab بيلف على التلات قيم بس، و [[TabExpansion2]] بيرجّعهم [[fast]] و [[off]] و [[safe]] (مترتبين أبجديًا). يعني أي ValidateSet بتكتبه بيدّي اليوزر إكمال مجانًا.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تدوس Tab بعد [[Get-ChildItem -Fi]]، اكتب الاقتراحات اللي هتطلع بالترتيب. وبعدين اتأكد بـ [[TabExpansion2]].`, done: R`اقتراحين بس: [[-Filter]] وبعده [[-File]]، في 7 و 5.1. وكل Tab بيلف بينهم.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** كام parameter بيقترحهم الإكمال بعد [[Get-ChildItem -]]؟ احسبها بـ [[(TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.Count]] و [[$s = 'Get-ChildItem -']].`, done: R`الرقم [[28]] عندنا في 7 و 5.1 (فيهم الـ common parameters زي [[-ErrorAction]])، وكاتب ٣ منهم أول مرة تعرفهم وجرّبت واحد.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** اكتب [[New-Item -ItemType ]] ودوس Tab كذا مرة، وقارن بـ [[TabExpansion2]] على نفس السطر.`, done: R`بيلف على ٥ قيم: [[File]] و [[Directory]] و [[SymbolicLink]] و [[Junction]] و [[HardLink]]، ونفس الخمسة طلعوا من [[TabExpansion2]].`, sol: R`~~~powershell
+$s = 'New-Item -ItemType '
+(TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+File
+Directory
+SymbolicLink
+Junction
+HardLink
+~~~
+
+**ليه كده:** [[TabExpansion2]] هو نفس المحرّك اللي Tab بيناديه، فبياخد السطر ومكان المؤشر ويرجّع الاقتراحات. و [[-ItemType]] نوعه [[string]] بس الـ provider بيعرّف القيم المسموحة، فالإكمال عارفها. ودوس Tab في النافذة بيلف على نفس الخمسة بنفس الترتيب (الدوسة نفسها مبتتسجلش في سكربت، فـ [[TabExpansion2]] هو اللي اتشغّل فعلًا هنا).
+
+**الغلطة الشائعة:** تحط [[-cursorColumn]] أقل من طول السطر، فالإكمال يشتغل على كلمة قبلها ويرجّع حاجة تانية خالص.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** اكتب [[Get-Process | Sort-Object ]] ودوس [[Ctrl+Space]].`, done: R`القايمة فيها خصائص الـ process نفسها (منها [[CPU]] و [[WorkingSet64]] و [[StartTime]])، يعني الإكمال عارف نوع الـ object اللي جاي من الـ pipeline. اختار [[CPU]] وزوّد [[-Descending]] وشغّله.`, sol: R`~~~powershell
+$s = 'Get-Process | Sort-Object '
+$m = (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches
+"count: $($m.Count)"
+'CPU', 'WorkingSet64', 'StartTime' | ForEach-Object { "$_ in list: " + ($m.CompletionText -contains $_) }
+($m | Select-Object -First 6 -ExpandProperty CompletionText) -join ', '
+$top = Get-Process | Sort-Object CPU -Descending | Select-Object -First 3
+"top 3 sorted: " + (($top[0].CPU -ge $top[1].CPU) -and ($top[1].CPU -ge $top[2].CPU))
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+count: 105
+CPU in list: True
+WorkingSet64 in list: True
+StartTime in list: True
+__NounName, BaseAddress, BasePriority, CommandLine, Comments, Company
+top 3 sorted: True
+~~~
+
+**في 5.1:** [[count: 103]] (مفيش [[CommandLine]]، اتضاف في 7)، والباقي زي ما هو.
+
+**ليه كده:** الإكمال بيعرف إن اللي جاي من [[Get-Process]] نوعه [[System.Diagnostics.Process]]، فبعد [[Sort-Object]] بيقترح خصايص النوع ده بالظبط (١٠٥ خاصية). و [[Ctrl+Space]] بيعرض نفس اللستة دي كقايمة. والسطر الأخير اتأكد إن الترتيب نازل فعلًا من غير ما يطبع أسامي البرامج اللي شغالة عندك.
+
+**الغلطة الشائعة:** تكتب [[Sort-Object Memory]] من دماغك: مفيش خاصية بالاسم ده، و [[Sort-Object]] مش هيقولك، هيرتّب بحاجة فاضية والترتيب يطلع عشوائي. اختار من الإكمال.` },
+            { lvl: 'تحدي', t: R`**ابني:** اكتب دالة [[Set-Mode]] فيها parameter عليه [[ValidateSet('fast','safe','off')]]، وشوف الإكمال بيقترح إيه بعد [[Set-Mode -Mode ]].`, done: R`Tab بيلف على التلات قيم بس، و [[TabExpansion2]] بيرجّعهم [[fast]] و [[off]] و [[safe]] (مترتبين أبجديًا). يعني أي ValidateSet بتكتبه بيدّي اليوزر إكمال مجانًا.`, sol: R`~~~powershell
+function Set-Mode {
+    param([ValidateSet('fast', 'safe', 'off')][string]$Mode)
+    "mode = $Mode"
+}
+$s = 'Set-Mode -Mode '
+(TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText
+Set-Mode -Mode safe
+Set-Mode -Mode slow
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+fast
+off
+safe
+mode = safe
+Set-Mode: Cannot validate argument on parameter 'Mode'. The argument "slow" does not belong to the set "fast,safe,off" specified by the ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+~~~
+
+**في 5.1:** نفس التلات قيم ونفس الرسالة بالشكل الطويل.
+
+**ليه كده:** [[ValidateSet]] بيعمل حاجتين بسطر واحد: بيرفض أي قيمة برا اللستة (زي [[slow]])، وبيدّي الإكمال اللستة نفسها. والإكمال رتّبهم أبجديًا ([[fast]] ثم [[off]] ثم [[safe]])، مش بترتيب ما كتبتهم.
+
+**الغلطة الشائعة:** تتأكد من القيمة بـ [[if ($Mode -notin ...)]] جوه الدالة: بيرفض صح، بس اليوزر مش هيلاقي إكمال، والرسالة بتطلع بعد ما الدالة بدأت مش قبلها.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تدوس Tab بعد [[Get-ChildItem -Fi]]، اكتب الاقتراحات اللي هتطلع بالترتيب. وبعدين اتأكد بـ [[TabExpansion2]].`, done: R`اقتراحين بس: [[-Filter]] وبعده [[-File]]، في 7 و 5.1. وكل Tab بيلف بينهم.`, sol: R`~~~powershell
+$s = 'Get-ChildItem -Fi'
+(TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.CompletionText
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+-Filter
+-File
+~~~
+
+**ليه بالترتيب ده:** الإكمال بيرتّب الـ parameters بترتيبها في تعريف الأمر، مش أبجديًا. و [[-Filter]] رقم ٢ بالموقع في [[Get-ChildItem]] (بعد [[-Path]])، و [[-File]] متعرّف بعده. لو أبجدي كان [[-File]] جه الأول. وكل Tab بيلف بين الاتنين.
+
+**الغلطة الشائعة:** تكتب [[-Fi]] وتدوس Enter على طول: PowerShell بيرفض الاختصار لما يطابق أكتر من parameter ([[Parameter cannot be processed because the parameter name 'Fi' is ambiguous]])، فكمّل لحد ما يبقى فريد.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** كام parameter بيقترحهم الإكمال بعد [[Get-ChildItem -]]؟ احسبها بـ [[(TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches.Count]] و [[$s = 'Get-ChildItem -']].`, done: R`الرقم [[28]] عندنا في 7 و 5.1 (فيهم الـ common parameters زي [[-ErrorAction]])، وكاتب ٣ منهم أول مرة تعرفهم وجرّبت واحد.`, sol: R`~~~powershell
+$s = 'Get-ChildItem -'
+$m = (TabExpansion2 -inputScript $s -cursorColumn $s.Length).CompletionMatches
+$m.Count
+($m.CompletionText) -join ' '
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+28
+-Path -LiteralPath -Filter -Include -Exclude -Recurse -Depth -Force -Name -Attributes -FollowSymlink -Directory -File -Hidden -ReadOnly -System -Verbose -Debug -ErrorAction -WarningAction -InformationAction -ProgressAction -ErrorVariable -WarningVariable -InformationVariable -OutVariable -OutBuffer -PipelineVariable
+~~~
+
+**في 5.1:** برضه [[28]]، بس فيها [[-UseTransaction]] بدل [[-ProgressAction]] (اتضاف في 7.4).
+
+**ليه ٢٨:** ١٦ parameter بتوع الأمر نفسه، و ١٢ common parameters ([[-Verbose]] لحد [[-PipelineVariable]]) موجودين في أي أمر عليه [[CmdletBinding]].
+
+**تلاتة ممكن تكون أول مرة تعرفهم (إجابة نموذجية):**
+- [[-Depth]]: بيحدد [[-Recurse]] ينزل كام مستوى. [[Get-ChildItem -Recurse -Depth 1]] بيوقف عند الفولدرات اللي جوه على طول.
+- [[-FollowSymlink]]: مع [[-Recurse]] بيدخل جوه الـ symbolic links (افتراضيًا مش بيدخل عشان ميلفش في دايرة).
+- [[-OutVariable]]: بيحفظ الناتج في متغير وفي نفس الوقت يطبعه: [[Get-ChildItem -OutVariable files]] وبعدين [[$files.Count]].
+
+**الغلطة الشائعة:** تفتكر إن العدد ده ثابت. أي parameter بيتضاف في نسخة جديدة (زي [[-ProgressAction]]) بيغيّره.` },
           ],
           sol: R`[[Get-Ch]] + Tab بتكمّل لـ [[Get-ChildItem]] على طول، لأن فيه احتمال واحد بس:
 
-~~~text ناتج TabExpansion2 (PowerShell 7.6)
+~~~text ناتج TabExpansion2 (اتشغّل فعلًا: PowerShell 7.7)
 CompletionText ResultType
 -------------- ----------
 Get-ChildItem     Command
@@ -1781,7 +3159,7 @@ Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 
 Tab مش اختصار كتابة، ده **سؤال للنظام**. هنشوف الاحتمالات اللي بيرجّعها فعلًا، بدالة [[TabExpansion2]] اللي شغالة تحته.
 
-كل الناتج من PowerShell 7.6 / PSReadLine 2.4.5 على ويندوز 11.
+كل الناتج من PowerShell 7.7 / PSReadLine 2.4.5 على ويندوز 11.
 
 ---
 
@@ -1801,7 +3179,7 @@ $r.CompletionMatches | Select-Object CompletionText, ResultType
 | [[CompletionText]] | النص اللي هيتحط |
 | [[ResultType]] | نوعه: أمر؟ parameter؟ ملف؟ |
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 CompletionText ResultType
 -------------- ----------
 Get-ChildItem     Command
@@ -1821,7 +3199,7 @@ $r2.CompletionMatches | Select-Object -First 10 -ExpandProperty CompletionText
 
 [[$s.Length]] بيدّي طول النص، يعني المؤشر في آخره.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 -Name
 -DependentServices
 -RequiredServices
@@ -1879,7 +3257,7 @@ $d.<Tab>
 Get-PSReadLineKeyHandler -Bound | Where-Object Function -like '*Complete*'
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Key           Function            Description
 ---           --------            -----------
 Ctrl+@        MenuComplete        Complete the input if there is a single completion, otherwise...
@@ -1944,6 +3322,13 @@ Set-PSReadLineKeyHandler -Key Tab -Function MenuComplete
 
         {
           cmd: "اقرا رسالة الخطأ",
+          pre: ["ps/try / catch", "ps/-ErrorAction و $Error"],
+          ref: [
+            { t: "Microsoft Learn: about_Error_Handling", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_error_handling" },
+            { t: "Microsoft Learn: about_Try_Catch_Finally", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally" },
+            { t: "Microsoft Learn: Get-Error", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-error" },
+            { t: "Microsoft Learn: about_Automatic_Variables", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables" },
+          ],
           title: "الخطأ مش حيطة، ده دليل استخدام",
           learn: R`تفك رسالة الخطأ: النوع، والسطر، والـ parameter اللي زعل.`,
           out: R`تصلّح غلطتك بنفسك بدل ما تنسخ الرسالة في جوجل.`,
@@ -1972,11 +3357,141 @@ $Error[0].InvocationInfo.ScriptLineNumber
 Get-Error`,
           try: R`غلّط بنفسك: شغّل [[Get-Content "C:\Windows\System32\config\SAM"]] (ملف محمي)، وبعدين [[Get-Content "C:\nope.txt"]] (ملف مش موجود). قارن [[$Error[0].Exception.GetType().FullName]] في الحالتين.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-Item C:\nope]] وبعدها [[$Error[0].FullyQualifiedErrorId]].`, done: R`بيطبع [[PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand]] في 7 و 5.1: قبل الفاصلة السبب، وبعدها الأمر اللي طلّعه.` },
-            { lvl: 'تطبيق', t: R`**ابني:** اكتب [[try]]/[[catch]] بيمسك نوع [[ItemNotFoundException]] بس ويطبع «الملف مش موجود»، وجرّبه على [[Get-Content C:\nope.txt -ErrorAction Stop]] وعلى [[Get-Content C:\Windows\System32\config\SAM -ErrorAction Stop]].`, done: R`الملف المش موجود بيطبع رسالتك انت، والملف المحمي مبيدخلش الـ catch ده وبيطلع error أحمر نوعه [[System.UnauthorizedAccessException]]، لأن ده غلط تاني محتاج حل تاني.` },
-            { lvl: 'تحدي', t: R`**مسألة:** دالة [[Show-LastError]] بتطبع لآخر خطأ: النوع، و [[FullyQualifiedErrorId]]، ورقم السطر، والسطر نفسه ([[InvocationInfo.Line]]). جرّبها على ٣ أخطاء: مسار غلط، و [[Get-ChildItem -Depht 1]]، وملف محمي.`, done: R`التلاتة بيطلّعوا ٣ أنواع مختلفة: [[ItemNotFoundException]] و [[ParameterBindingException]] (والكود بيبدأ بـ [[NamedParameterNotFound]]) و [[UnauthorizedAccessException]]. ولو [[$Error]] فاضي الدالة بتقول كده بدل ما تقع.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-Content C:\Program Files\x.txt]] بيطلع [[A positional parameter cannot be found that accepts argument 'Files\x.txt'.]]. من الرسالة بس: إيه اللي اتقسم؟ وصلّحه.`, done: R`الكلمة اللي في الرسالة [[Files\x.txt]] هي نص المسار التاني: المسافة قسمته لاتنين. والتصليح بعلامات تنصيص [[Get-Content 'C:\Program Files\x.txt']] بيوصل لرسالة مختلفة ([[Cannot find path]]) يعني المسار بقى واحد.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** امسح [[$Error.Clear()]]، وغلّط ٣ مرات: مسارين مش موجودين و [[Get-ChildItem -Depht 1]]. وبعدين لخّص [[$Error]] بالسبب: [[$Error | Group-Object { $_.FullyQualifiedErrorId.Split(',')[0] }]].`, done: R`الجدول فيه سطرين: [[PathNotFound]] عدده [[2]] و [[NamedParameterNotFound]] عدده [[1]]، في 7 و 5.1. وبقيت تعرف تلخّص أخطاء سكربت طويل بنفس الطريقة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Get-Item C:\nope]] وبعدها [[$Error[0].FullyQualifiedErrorId]].`, done: R`بيطبع [[PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand]] في 7 و 5.1: قبل الفاصلة السبب، وبعدها الأمر اللي طلّعه.`, sol: R`~~~powershell
+Get-Item C:\nope
+$Error[0].FullyQualifiedErrorId
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Get-Item: Cannot find path 'C:\nope' because it does not exist.
+PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+~~~
+
+**في 5.1:** الرسالة بالشكل الطويل وفي آخرها سطر [[FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand]]، يعني 5.1 بيطبع الـ Id لوحده مع كل خطأ، و 7 بيخبّيه لحد ما تطلبه.
+
+**اقراه كده:** [[PathNotFound]] قبل الفاصلة = السبب (اسم ثابت تقدر تدوّر بيه وتعمل عليه if). و [[Microsoft.PowerShell.Commands.GetItemCommand]] بعدها = الكلاس اللي طلّع الخطأ، يعني [[Get-Item]]. نفس الرسالة بالكلام ممكن تتغيّر بلغة الويندوز، لكن الـ Id ثابت.
+
+**الغلطة الشائعة:** تعمل [[if ($_.Exception.Message -like '*Cannot find*')]]: على ويندوز بلغة تانية الرسالة نفسها بتتترجم والشرط بيفشل. قارن بالـ Id أو بنوع الـ Exception.` },
+            { lvl: 'تطبيق', t: R`**ابني:** اكتب [[try]]/[[catch]] بيمسك نوع [[ItemNotFoundException]] بس ويطبع «الملف مش موجود»، وجرّبه على [[Get-Content C:\nope.txt -ErrorAction Stop]] وعلى [[Get-Content C:\Windows\System32\config\SAM -ErrorAction Stop]].`, done: R`الملف المش موجود بيطبع رسالتك انت، والملف المحمي مبيدخلش الـ catch ده وبيطلع error أحمر نوعه [[System.UnauthorizedAccessException]]، لأن ده غلط تاني محتاج حل تاني.`, sol: R`~~~powershell
+function Read-Safe($p) {
+    try {
+        Get-Content $p -ErrorAction Stop
+    }
+    catch [System.Management.Automation.ItemNotFoundException] {
+        "الملف مش موجود: $p"
+    }
+}
+Read-Safe 'C:\nope.txt'
+try { Read-Safe 'C:\Windows\System32\config\SAM' }
+catch { "فلت من الـ catch: " + $_.Exception.GetType().FullName + ' | ' + $_.Exception.Message }
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+الملف مش موجود: C:\nope.txt
+فلت من الـ catch: System.UnauthorizedAccessException | Access to the path 'C:\Windows\System32\config\SAM' is denied.
+~~~
+
+**في 5.1:** نفس النوع، والرسالة [[Access is denied]] بس.
+
+**ليه كده:** الـ catch اللي عليه نوع بيمسك النوع ده بس. الملف المش موجود طلّع [[ItemNotFoundException]] فدخل وطبع رسالتنا. ملف [[SAM]] (قاعدة بيانات اليوزرز، مقفولة حتى قدام الأدمن) طلّع [[UnauthorizedAccessException]]، ده نوع تاني، فعدّى من الـ catch وطلع برا الدالة. لفّيناه بـ try تاني برا عشان نطبع نوعه؛ من غيره السكربت كان هيقف عنده بـ error أحمر.
+
+**الغلطة الشائعة:** تكتب [[catch { "الملف مش موجود" }]] من غير نوع: كده كل الأخطاء (صلاحيات، ملف مقفول، ديسك مليان) هتقول «مش موجود»، وتدوّر على المسار ساعة والمشكلة صلاحيات.` },
+            { lvl: 'تحدي', t: R`**مسألة:** دالة [[Show-LastError]] بتطبع لآخر خطأ: النوع، و [[FullyQualifiedErrorId]]، ورقم السطر، والسطر نفسه ([[InvocationInfo.Line]]). جرّبها على ٣ أخطاء: مسار غلط، و [[Get-ChildItem -Depht 1]]، وملف محمي.`, done: R`التلاتة بيطلّعوا ٣ أنواع مختلفة: [[ItemNotFoundException]] و [[ParameterBindingException]] (والكود بيبدأ بـ [[NamedParameterNotFound]]) و [[UnauthorizedAccessException]]. ولو [[$Error]] فاضي الدالة بتقول كده بدل ما تقع.`, sol: R`~~~powershell
+function Show-LastError {
+    if ($Error.Count -eq 0) { 'مفيش أخطاء في الجلسة دي'; return }
+    $e = $Error[0]
+    [pscustomobject]@{
+        Type = $e.Exception.GetType().Name
+        Id   = $e.FullyQualifiedErrorId
+        Line = $e.InvocationInfo.ScriptLineNumber
+        Code = $e.InvocationInfo.Line.Trim()
+    } | Format-List
+}
+Show-LastError
+Get-Item C:\nope -ErrorAction SilentlyContinue
+Show-LastError
+try { Get-ChildItem -Depht 1 } catch { }
+Show-LastError
+try { Get-Content C:\Windows\System32\config\SAM -ErrorAction Stop } catch { }
+Show-LastError
+~~~
+
+~~~text الناتج (7.7 و 5.1، من ملف سكربت عشان أرقام السطور)
+مفيش أخطاء في الجلسة دي
+
+Type : ItemNotFoundException
+Id   : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+Line : 12
+Code : Get-Item C:\nope -ErrorAction SilentlyContinue
+
+Type : ParameterBindingException
+Id   : NamedParameterNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand
+Line : 14
+Code : try { Get-ChildItem -Depht 1 } catch { }
+
+Type : UnauthorizedAccessException
+Id   : ItemExistsUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetContentCommand
+Line : 16
+Code : try { Get-Content C:\Windows\System32\config\SAM -ErrorAction Stop } catch { }
+~~~
+
+**ليه كده:** كل خطأ بيتسجل في [[$Error]] حتى لو اتمسك بـ catch أو اتسكّت بـ [[SilentlyContinue]]، و [[$Error[0]]] دايمًا الأحدث. ومنه: [[Exception.GetType().Name]] للنوع، و [[InvocationInfo]] للسطر ورقمه. والشرط في الأول بيخلي الدالة تقول «مفيش» بدل ما تقع على [[$null]].
+
+**فخ اتكشف وأنا بجرّب:** لو قريت الملف المحمي بـ [[-ErrorAction SilentlyContinue]] بدل [[Stop]]، [[Get-Content]] بيسجّل **خطأين**، والأحدث مضلّل:
+
+~~~powershell
+$Error.Clear()
+Get-Content C:\Windows\System32\config\SAM -ErrorAction SilentlyContinue
+"count: $($Error.Count)"
+$Error | ForEach-Object { $_.Exception.GetType().Name + ' | ' + $_.Exception.Message }
+~~~
+
+~~~text الناتج (PowerShell 7.7؛ 5.1 نفسه والرسالة التانية Access is denied)
+count: 2
+ItemNotFoundException | Cannot find path 'C:\Windows\System32\config\SAM' because it does not exist.
+UnauthorizedAccessException | Access to the path 'C:\Windows\System32\config\SAM' is denied.
+~~~
+
+يعني [[$Error[0]]] بيقولك «الملف مش موجود» وهو موجود! السبب الحقيقي في [[$Error[1]]]. عشان كده لما تشخّص، استخدم [[-ErrorAction Stop]] جوه try: بيوقف عند أول خطأ بس.
+
+**الغلطة الشائعة:** تثق في أحدث خطأ بس. بص على [[$Error[0..2]]] لو الرسالة مش منطقية.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-Content C:\Program Files\x.txt]] بيطلع [[A positional parameter cannot be found that accepts argument 'Files\x.txt'.]]. من الرسالة بس: إيه اللي اتقسم؟ وصلّحه.`, done: R`الكلمة اللي في الرسالة [[Files\x.txt]] هي نص المسار التاني: المسافة قسمته لاتنين. والتصليح بعلامات تنصيص [[Get-Content 'C:\Program Files\x.txt']] بيوصل لرسالة مختلفة ([[Cannot find path]]) يعني المسار بقى واحد.`, sol: R`~~~powershell
+Get-Content C:\Program Files\x.txt
+Get-Content 'C:\Program Files\x.txt'
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Get-Content: A positional parameter cannot be found that accepts argument 'Files\x.txt'.
+Get-Content: Cannot find path 'C:\Program Files\x.txt' because it does not exist.
+~~~
+
+**في 5.1:** نفس الرسالتين بالشكل الطويل، والأولى [[PositionalParameterNotFound]] والتانية [[PathNotFound]].
+
+**ليه:** المسافة بتفصل الـ arguments. فـ [[C:\Program]] راح لـ [[-Path]] (أول parameter بالموقع)، و [[Files\x.txt]] بقى argument تاني ملوش مكان، والرسالة قالت اسمه بالظبط. أي كلمة في رسالة [[positional parameter]] = حتة اتفصلت من حاجة كان المفروض تبقى واحدة.
+
+**بعد التنصيص:** الرسالة اتغيّرت لـ [[Cannot find path 'C:\Program Files\x.txt']]: المسار بقى واحد كامل، والمشكلة دلوقتي إن الملف نفسه مش موجود. رسالة جديدة = تقدّم، مش فشل.
+
+**الغلطة الشائعة:** تحط علامات تنصيص مزدوجة حوالين مسار فيه [[$]]: [[" "]] بتفك المتغيرات جواها. المسار الثابت حطه بين [[' ']].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** امسح [[$Error.Clear()]]، وغلّط ٣ مرات: مسارين مش موجودين و [[Get-ChildItem -Depht 1]]. وبعدين لخّص [[$Error]] بالسبب: [[$Error | Group-Object { $_.FullyQualifiedErrorId.Split(',')[0] }]].`, done: R`الجدول فيه سطرين: [[PathNotFound]] عدده [[2]] و [[NamedParameterNotFound]] عدده [[1]]، في 7 و 5.1. وبقيت تعرف تلخّص أخطاء سكربت طويل بنفس الطريقة.`, sol: R`~~~powershell
+$Error.Clear()
+Get-Item C:\nope1 -ErrorAction SilentlyContinue
+Get-Item C:\nope2 -ErrorAction SilentlyContinue
+try { Get-ChildItem -Depht 1 } catch { }
+$Error | Group-Object { $_.FullyQualifiedErrorId.Split(',')[0] } | Select-Object Count, Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Count Name
+----- ----
+    1 NamedParameterNotFound
+    2 PathNotFound
+~~~
+
+**ليه كده:** [[Split(',')[0]]] بياخد الجزء اللي قبل الفاصلة من الـ Id (السبب)، و [[Group-Object]] بيعدّ كل سبب اتكرر كام مرة. و [[SilentlyContinue]] و [[catch]] الاتنين بيخلّوا الخطأ يتسجل في [[$Error]] من غير ما يطبع، فالجدول طلع كامل والشاشة نضيفة.
+
+**في سكربت طويل:** نفس السطر بعد ما السكربت يخلص بيقولك أكتر غلطة اتكررت، فتبدأ بيها. و [[$Error]] فيه آخر ٢٥٦ خطأ بس ([[$MaximumErrorCount]])، فامسحه بـ [[$Error.Clear()]] قبل السكربت زي ما عملنا.
+
+**الغلطة الشائعة:** تعمل [[Group-Object FullyQualifiedErrorId]] بالـ Id كله، فـ [[PathNotFound]] من [[Get-Item]] ومن [[Get-Content]] يطلعوا صفين مختلفين وانت عايزهم سبب واحد.` },
           ],
           sol: R`الاتنين بيفشلوا، بس بنوعين مختلفين — وده بيحدد الحل:
 
@@ -1985,7 +3500,7 @@ Get-Error`,
 | ملف مش موجود | [[System.Management.Automation.ItemNotFoundException]] | المسار غلط |
 | ملف محمي | [[System.UnauthorizedAccessException]] | المسار صح، الصلاحية ناقصة |
 
-~~~text الناتج لملف مش موجود (PowerShell 7.6)
+~~~text الناتج لملف مش موجود (اتشغّل فعلًا: PowerShell 7.7)
 PS> Get-Item "C:\nope\missing.txt"
 Get-Item: Cannot find path 'C:\nope\missing.txt' because it does not exist.
 
@@ -2039,7 +3554,7 @@ catch [System.Management.Automation.ItemNotFoundException] { "مش موجود" }
 
 في PowerShell الخطأ مش نص أحمر، ده **object** تقدر تسأله أسئلة. هنغلّط غلطة بسيطة ونفكّ الـ object اللي طلع منها.
 
-كل الناتج من تشغيل حقيقي على PowerShell 7.6 / ويندوز 11.
+كل الناتج من تشغيل حقيقي على PowerShell 7.7 / ويندوز 11.
 
 ---
 
@@ -2049,7 +3564,7 @@ catch [System.Management.Automation.ItemNotFoundException] { "مش موجود" }
 Get-Item "C:\nope\missing.txt"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Get-Item: Cannot find path 'C:\nope\missing.txt' because it does not exist.
 ~~~
 
@@ -2065,7 +3580,7 @@ Get-Item: Cannot find path 'C:\nope\missing.txt' because it does not exist.
 $Error[0].Exception.Message
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Cannot find path 'C:\nope\missing.txt' because it does not exist.
 ~~~
 
@@ -2086,7 +3601,7 @@ Cannot find path 'C:\nope\missing.txt' because it does not exist.
 $Error[0].Exception.GetType().FullName
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 System.Management.Automation.ItemNotFoundException
 ~~~
 
@@ -2124,7 +3639,7 @@ catch [System.Management.Automation.ItemNotFoundException] {
 $Error[0].FullyQualifiedErrorId
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
 ~~~
 
@@ -2152,7 +3667,7 @@ PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
 $Error[0].CategoryInfo.Category
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ObjectNotFound
 ~~~
 
@@ -2174,7 +3689,7 @@ $Error[0].InvocationInfo.Line.Trim()
 $Error[0].InvocationInfo.ScriptLineNumber
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 try { Get-Item "C:\nope\missing.txt" -ErrorAction Stop } catch { }
 2
 ~~~
@@ -2220,7 +3735,7 @@ Get-ChildItem C:\does-not-exist-xyz -ErrorAction SilentlyContinue
 $?
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 False
 ~~~
 
