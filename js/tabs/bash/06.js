@@ -5,13 +5,374 @@ MORE("bash", [
       l: 3,
       n: "يوزرز وجروبات بالأوامر الأصلية، و sudo لأمر واحد بس، وصلاحيات أدق من rwx: setgid و umask و ACL و chattr",
       projects: [
-        { lvl: 'صغير', t: R`يوزر للتطبيق`, what: R`على جهاز تجربة: يوزر سيستم [[myapp]] بـ [[useradd -r -M -s /usr/sbin/nologin]]، وفولدر [[/opt/myapp]] ملكه بـ [[chown]] وصلاحياته [[750]]. ده اليوزر اللي الخدمة هتشتغل بيه بدل root. من دروس useradd و id و chown.`, done: R`[[id myapp]] رقمه أقل من 1000، و [[sudo su - myapp]] بيقول [[This account is currently not available.]]، و [[ls -ld /opt/myapp]] بيبدأ بـ [[drwxr-x---]] ومالكه [[myapp]]، ويوزرك العادي ميقدرش يعمل [[ls]] جواه.` },
-        { lvl: 'صغير', t: R`مين عنده sudo؟`, what: R`طلّع كل اليوزرز اللي يقدروا يبقوا root: أعضاء جروب [[sudo]] من [[getent group sudo]]، وأي ملف في [[/etc/sudoers.d]] بـ [[sudo grep -r ALL /etc/sudoers.d]]، وكل يوزر رقمه 0 بـ [[awk -F: '$3 == 0' /etc/passwd]]. من دروس getent و visudo.`, done: R`عندك لستة بالأسامي، وكل اسم فيها [[sudo -l -U اسمه]] بيأكّد إن عنده صلاحية، ولستة الرقم 0 فيها [[root]] بس (لو فيها غيره ده إنذار).` },
-        { lvl: 'متوسط', t: R`فولدر فريق مشترك صح`, what: R`جروب [[webteam]] فيه يوزرين، وفولدر [[/srv/webteam]] بـ [[chgrp webteam]] و [[chmod 3775]] (setgid عشان الجروب يتورّث، و sticky عشان محدش يمسح ملف زميله)، و default ACL للجروب بـ [[setfacl -d -m g:webteam:rwX]] عشان الملفات الجديدة تتعدّل من الفريق كله مهما كان umask صاحبها. بيجمع groupadd و setuid/setgid و setfacl و umask.`, done: R`ملف عمله اليوزر الأول جروبه [[webteam]]، والتاني يقدر يزوّد فيه سطر بـ [[>>]] بس ميقدرش يمسحه ([[Operation not permitted]])، وده شغال حتى لو الأول عامل [[umask 077]]، و [[stat -c '%a %A' /srv/webteam]] بيطبع [[3775 drwxrwsr-t]].` },
-        { lvl: 'متوسط', t: R`يوزر deploy بصلاحية واحدة`, what: R`يوزر [[deploy]] وملف [[/etc/sudoers.d/deploy]] معمول بـ [[visudo -f]] بيسمحله يعمل restart و status لخدمة واحدة بس من غير باسورد، وباسورده مقفول بـ [[passwd -l]] (هيدخل بمفتاح ssh بس). بيجمع useradd و visudo و passwd -l.`, done: R`[[sudo visudo -c]] بيقول [[parsed OK]] لكل الملفات، و [[stat -c %a /etc/sudoers.d/deploy]] بـ [[440]]، و [[sudo -l -U deploy]] فيه السطرين بس، و [[sudo -u deploy sudo -n whoami]] بيقول [[a password is required]]، و [[passwd -S deploy]] فيه [[L]].` },
-        { lvl: 'كبير', t: R`سكربت استقبال وتوديع الموظفين`, what: R`[[onboard.sh users.txt]]: كل سطر في الملف [[اسم جروبات]] (زي [[sara webteam,docker]]). أوله [[set -euo pipefail]]، ولو مش root يخرج بـ 1. لكل سطر: لو اليوزر مش موجود ([[getent passwd]] رجّع 2) يعمله بـ [[useradd -m -s /bin/bash]] ويجبره يغيّر الباسورد أول دخول بـ [[chage -d 0]]، والجروب الناقص يتعمل بـ [[groupadd]]، والإضافة دايمًا بـ [[usermod -aG]] (أبدًا من غير [[-a]]). و [[offboard.sh اسم]] بيقفل الحساب بـ [[usermod -L]] و [[chage -E 0]] من غير ما يمسح الـ home. وكل خطوة سطر في [[/var/log/onboard.log]] فيه الوقت. بيجمع الوحدة كلها مع «Pipes» و «البحث».`, done: R`تشغيله على ملف فيه ٣ يوزرز بيعملهم، و [[id -nG]] لكل واحد فيه جروباته بالظبط. تشغيله تاني بيكتب «موجود» لكل واحد ومبيغيّرش [[id -nG]] ولا بيشيل جروب. بعد [[offboard.sh sara]]: [[passwd -S sara]] فيه [[L]] و [[chage -l sara]] بيقول إن الحساب منتهي، والـ home لسه موجود. واللوج فيه سطر لكل خطوة في التشغيلات كلها.`, ext: R`زوّد عمود في الملف لـ shell مختلف أو مفتاح ssh عام يتحط في [[~/.ssh/authorized_keys]] بصلاحيات [[600]]، وخلّي offboard يعمل أرشيف للـ home قبل ما تقرّر تمسحه بعد ٣٠ يوم.` },
-        { lvl: 'كبير', t: R`تدقيق أمان اليوزرز والصلاحيات`, what: R`[[audit.sh]] بيدوّر على: أي يوزر غير root رقمه 0، وأي حساب الحقل التاني بتاعه في [[/etc/shadow]] فاضي (من غير باسورد)، وأي ملف setuid خارج لستة معروفة بـ [[find / -xdev -perm -4000]]، وأي ملف في [[/etc]] كله يكتب فيه بـ [[find /etc -perm -o+w -type f]]، وأي ملف في [[/etc/sudoers.d]] صلاحياته مش [[440]]، وأي ملف عليه [[chattr +i]] في [[/etc]] بـ [[lsattr]]. أوله [[set -euo pipefail]]، وخلي بالك إن [[grep]] و [[find]] الفاضيين مش أخطاء. بيكتب النتايج في لوج بالتاريخ ويخرج بـ 1 لو لقى حاجة. بيجمع الوحدة كلها مع «البحث» و «Pipes».`, done: R`على جهاز تجربة نضيف بيخرج بـ 0. لما تزرع مشكلتين عن قصد (يوزر [[useradd -o -u 0 toor]]، ونسخة من [[/usr/bin/id]] عليها [[chmod 4755]] في [[/usr/local/bin]]) بيطلّعهم الاتنين بالاسم ويخرج بـ 1. بعد ما تشيلهم بيرجع 0. وتشغيله مرتين بيدي نفس النتيجة واللوج فيه الاتنين.`, ext: R`زوّد فحص لليوزرز اللي ليهم shell حقيقي ومدخلوش من ٩٠ يوم ([[lastlog]])، وابعته مع تقرير السيرفر اليومي لما توصل لـ cron.` },
-        { lvl: 'فكرة', t: R`سياسة الحسابات بتاعتك`, what: R`اكتب سياسة لسيرفر فريق صغير: مين ياخد sudo كامل ومين ياخد أوامر محددة، ومدة الباسورد، وإيه اللي بيحصل لما حد يمشي، والفولدرات المشتركة شكلها إيه، و [[umask]] كام. وبعدين طبّقها على جهاز تجربة. انت اللي بتقرر القواعد.`, done: R`عندك السياسة مكتوبة في صفحة، وكل قاعدة جنبها الأمر اللي بيطبّقها والأمر اللي بيتأكد منها ([[chage -l]] و [[sudo -l -U]] و [[getfacl]] و [[stat]])، وجرّبتها على ٣ يوزرز تجربة.`, ext: R`حوّل السياسة لسكربت بيطبّقها وسكربت تاني بيفحصها، ولما توصل لـ Ansible اكتبها playbook تتطبّق على كذا سيرفر.` },
+        { lvl: 'صغير', t: R`يوزر للتطبيق`, what: R`على جهاز تجربة: يوزر سيستم [[myapp]] بـ [[useradd -r -M -s /usr/sbin/nologin]]، وفولدر [[/opt/myapp]] ملكه بـ [[chown]] وصلاحياته [[750]]. ده اليوزر اللي الخدمة هتشتغل بيه بدل root. من دروس useradd و id و chown.`, done: R`[[id myapp]] رقمه أقل من 1000، و [[sudo su - myapp]] بيقول [[This account is currently not available.]]، و [[ls -ld /opt/myapp]] بيبدأ بـ [[drwxr-x---]] ومالكه [[myapp]]، ويوزرك العادي ميقدرش يعمل [[ls]] جواه.`, sol: R`**هتشوف إيه:** يوزر سيستم مقفول للدخول، وفولدر للتطبيق محدش غيره يدخله.
+
+~~~bash
+sudo useradd -r -M -s /usr/sbin/nologin myapp
+sudo mkdir -p /opt/myapp
+sudo chown myapp:myapp /opt/myapp
+sudo chmod 750 /opt/myapp
+id myapp
+sudo su - myapp; echo $?
+ls -ld /opt/myapp
+ls /opt/myapp; echo $?
+~~~
+
+~~~text الناتج
+uid=999(myapp) gid=999(myapp) groups=999(myapp)
+su: warning: cannot change directory to /home/myapp: No such file or directory
+This account is currently not available.
+1
+drwxr-x--- 2 myapp myapp 4096 Dec 23 10:22 /opt/myapp
+ls: cannot open directory '/opt/myapp': Permission denied
+2
+~~~
+
+**كل حتة:** [[-r -M -s nologin]] = يوزر سيستم (999) من غير home ومن غير shell. [[750]] = myapp كل حاجة، وجروب myapp يقرا، والباقي (يوزرك) ولا حاجة، فـ [[ls]] اترفض. لما الخدمة تتعمل لها unit في systemd هتكتب [[User=myapp]].
+
+**الغلطة الشائعة:** الـ warning بتاع [[cannot change directory to /home/myapp]] مش مشكلة: [[-M]] عمدًا. المشكلة لو [[su -]] فتح shell فعلًا.` },
+        { lvl: 'صغير', t: R`مين عنده sudo؟`, what: R`طلّع كل اليوزرز اللي يقدروا يبقوا root: أعضاء جروب [[sudo]] من [[getent group sudo]]، وأي ملف في [[/etc/sudoers.d]] بـ [[sudo grep -r ALL /etc/sudoers.d]]، وكل يوزر رقمه 0 بـ [[awk -F: '$3 == 0' /etc/passwd]]. من دروس getent و visudo.`, done: R`عندك لستة بالأسامي، وكل اسم فيها [[sudo -l -U اسمه]] بيأكّد إن عنده صلاحية، ولستة الرقم 0 فيها [[root]] بس (لو فيها غيره ده إنذار).`, sol: R`**هتشوف إيه:** كل اللي يقدر يبقى root بأي طريقة، ورقم 0 لـ root بس.
+
+~~~bash
+getent group sudo
+sudo grep -r ALL /etc/sudoers.d
+awk -F: '$3 == 0' /etc/passwd
+sudo -l -U sara | tail -2
+sudo -l -U mona
+~~~
+
+~~~text الناتج (sara في جروب sudo، و mona يوزر عادي)
+sudo:x:27:ubuntu,sara
+/etc/sudoers.d/ali:ali ALL=(ALL) NOPASSWD:ALL
+root:x:0:0:root:/root:/bin/bash
+User sara may run the following commands on lab:
+    (ALL : ALL) ALL
+User mona is not allowed to run sudo on lab.
+~~~
+
+**اللستة:** [[ubuntu]] و [[sara]] (جروب sudo)، و [[ali]] (ملف في sudoers.d)، و root. [[sudo -l -U]] أكّد كل واحد، و mona مش مسموحلها.
+
+**كل حتة:** [[getent group sudo]] الحقل الأخير الأعضاء. [[grep -r ALL]] بيلاقي القواعد اللي فيها ALL (صلاحية كاملة أو واسعة). و [[$3 == 0]] أي يوزر رقمه 0 هو root فعليًا مهما كان اسمه.
+
+**الغلطة الشائعة:** تكتفي بجروب sudo وتنسى [[/etc/sudoers.d]] و [[/etc/sudoers]] نفسه (ممكن فيه سطر باسم يوزر أو جروب [[admin]]).` },
+        { lvl: 'متوسط', t: R`فولدر فريق مشترك صح`, what: R`جروب [[webteam]] فيه يوزرين، وفولدر [[/srv/webteam]] بـ [[chgrp webteam]] و [[chmod 3775]] (setgid عشان الجروب يتورّث، و sticky عشان محدش يمسح ملف زميله)، و default ACL للجروب بـ [[setfacl -d -m g:webteam:rwX]] عشان الملفات الجديدة تتعدّل من الفريق كله مهما كان umask صاحبها. بيجمع groupadd و setuid/setgid و setfacl و umask.`, done: R`ملف عمله اليوزر الأول جروبه [[webteam]]، والتاني يقدر يزوّد فيه سطر بـ [[>>]] بس ميقدرش يمسحه ([[Operation not permitted]])، وده شغال حتى لو الأول عامل [[umask 077]]، و [[stat -c '%a %A' /srv/webteam]] بيطبع [[3775 drwxrwsr-t]].`, sol: R`**هتشوف إيه:** ملف عملته sara بـ [[umask 077]] جروبه webteam و mona تضيف فيه بس متمسحوش، والفولدر [[3775 drwxrwsr-t]].
+
+~~~bash
+sudo groupadd webteam; sudo usermod -aG webteam sara; sudo usermod -aG webteam mona
+sudo mkdir -p /srv/webteam
+sudo chgrp webteam /srv/webteam
+sudo chmod 3775 /srv/webteam
+sudo setfacl -d -m g:webteam:rwX /srv/webteam
+stat -c '%a %A' /srv/webteam
+sudo -u sara bash -c 'umask 077; echo v1 > /srv/webteam/plan.txt'
+ls -l /srv/webteam/plan.txt
+getfacl -p /srv/webteam/plan.txt
+sudo -u mona bash -c 'echo v2 >> /srv/webteam/plan.txt; echo $?; rm -f /srv/webteam/plan.txt; echo $?'
+cat /srv/webteam/plan.txt
+~~~
+
+~~~text الناتج
+3775 drwxrwsr-t
+-rw-rw-r--+ 1 sara webteam 3 Dec 23 10:22 /srv/webteam/plan.txt
+# file: /srv/webteam/plan.txt
+# owner: sara
+# group: webteam
+user::rw-
+group::rwx	#effective:rw-
+group:webteam:rwx	#effective:rw-
+mask::rw-
+other::r--
+
+0
+rm: cannot remove '/srv/webteam/plan.txt': Operation not permitted
+1
+v1
+v2
+~~~
+
+**كل حتة:**
+- 2 (setgid): الملف جروبه webteam مش sara.
+- 1 (sticky): mona متقدرش تمسح ملف sara.
+- [[setfacl -d -m g:webteam:rwX]]: الـ default ACL بتتغلب على الـ umask بتاع اللي عمل الملف، فرغم [[umask 077]] الجروب خد [[rw-]].
+
+**نفس الحكاية من غير default ACL (اتجرّب):** في فولدر [[/srv/noacl]] بنفس الـ 3775 بس من غير [[setfacl]]: ملف sara بـ [[umask 077]] طلع [[-rw------- sara webteam]]، و mona خدت [[Permission denied]] وهي بتضيف.
+
+**الغلطة الشائعة:** تعتمد على إن «كل الفريق umask 002». واحد بس عنده 077 في [[.bashrc]] والملفات بتاعته تتقفل على الكل.` },
+        { lvl: 'متوسط', t: R`يوزر deploy بصلاحية واحدة`, what: R`يوزر [[deploy]] وملف [[/etc/sudoers.d/deploy]] معمول بـ [[visudo -f]] بيسمحله يعمل restart و status لخدمة واحدة بس من غير باسورد، وباسورده مقفول بـ [[passwd -l]] (هيدخل بمفتاح ssh بس). بيجمع useradd و visudo و passwd -l.`, done: R`[[sudo visudo -c]] بيقول [[parsed OK]] لكل الملفات، و [[stat -c %a /etc/sudoers.d/deploy]] بـ [[440]]، و [[sudo -l -U deploy]] فيه السطرين بس، و [[sudo -u deploy sudo -n whoami]] بيقول [[a password is required]]، و [[passwd -S deploy]] فيه [[L]].`, sol: R`**هتشوف إيه:** deploy يعمل restart للخدمة بس من غير باسورد، وأي حاجة تانية مرفوضة، وباسورده مقفول.
+
+~~~text deploy.rule
+Cmnd_Alias MYAPP = /usr/bin/systemctl restart myapp, /usr/bin/systemctl status myapp
+deploy ALL=(root) NOPASSWD: MYAPP
+~~~
+
+~~~bash
+sudo useradd -m -s /bin/bash deploy
+sudo visudo -cf deploy.rule
+sudo install -m 440 -o root -g root deploy.rule /etc/sudoers.d/deploy
+sudo visudo -c
+stat -c %a /etc/sudoers.d/deploy
+sudo -l -U deploy | tail -2
+sudo -u deploy sudo -n whoami; echo $?
+sudo -u deploy sudo -n systemctl restart myapp; echo $?
+sudo -u deploy sudo -n systemctl stop myapp; echo $?
+echo deploy:Tmp-pass9 | sudo chpasswd     # باسورد مؤقت عشان نشوف القفل
+sudo passwd -S deploy
+sudo passwd -l deploy
+sudo passwd -S deploy
+~~~
+
+~~~text الناتج
+deploy.rule: parsed OK
+/etc/sudoers: parsed OK
+/etc/sudoers.d/README: parsed OK
+/etc/sudoers.d/ali: parsed OK
+/etc/sudoers.d/deploy: parsed OK
+440
+User deploy may run the following commands on lab:
+    (root) NOPASSWD: /usr/bin/systemctl restart myapp, /usr/bin/systemctl status myapp
+sudo: a password is required
+1
+systemctl stub: restart myapp
+0
+sudo: a password is required
+1
+deploy P 2026-12-23 0 99999 7 -1
+passwd: password changed.
+deploy L 2026-12-23 0 99999 7 -1
+~~~
+
+**كل حتة:**
+- [[visudo -cf]] قبل ما الملف يوصل لمكانه، و [[install -m 440 -o root -g root]] بيحطه بالصلاحيات والمالك في خطوة واحدة.
+- [[stop]] اترفض لأن القاعدة فيها [[restart]] و [[status]] بس بالـ arguments دي بالظبط.
+- [[passwd -l]]: deploy هيدخل بمفتاح ssh بس. (وقبل الباسورد المؤقت، [[passwd -S]] كان بيقول [[L]] برضه: الحساب الجديد من غير باسورد مقفول أصلًا.)
+- [[systemctl]] في الـ container سكربت صغير بيطبع الـ arguments (مفيش systemd)؛ المهم إن sudo سمح بيه.
+
+**الغلطة الشائعة:** [[deploy ALL=(ALL) NOPASSWD: ALL]] «مؤقتًا لحد ما أظبطها»: المؤقت بيعيش سنين، وأي حد ياخد مفتاح deploy بقى root.` },
+        { lvl: 'كبير', t: R`سكربت استقبال وتوديع الموظفين`, what: R`[[onboard.sh users.txt]]: كل سطر في الملف [[اسم جروبات]] (زي [[sara webteam,docker]]). أوله [[set -euo pipefail]]، ولو مش root يخرج بـ 1. لكل سطر: لو اليوزر مش موجود ([[getent passwd]] رجّع 2) يعمله بـ [[useradd -m -s /bin/bash]] ويجبره يغيّر الباسورد أول دخول بـ [[chage -d 0]]، والجروب الناقص يتعمل بـ [[groupadd]]، والإضافة دايمًا بـ [[usermod -aG]] (أبدًا من غير [[-a]]). و [[offboard.sh اسم]] بيقفل الحساب بـ [[usermod -L]] و [[chage -E 0]] من غير ما يمسح الـ home. وكل خطوة سطر في [[/var/log/onboard.log]] فيه الوقت. بيجمع الوحدة كلها مع «Pipes» و «البحث».`, done: R`تشغيله على ملف فيه ٣ يوزرز بيعملهم، و [[id -nG]] لكل واحد فيه جروباته بالظبط. تشغيله تاني بيكتب «موجود» لكل واحد ومبيغيّرش [[id -nG]] ولا بيشيل جروب. بعد [[offboard.sh sara]]: [[passwd -S sara]] فيه [[L]] و [[chage -l sara]] بيقول إن الحساب منتهي، والـ home لسه موجود. واللوج فيه سطر لكل خطوة في التشغيلات كلها.`, ext: R`زوّد عمود في الملف لـ shell مختلف أو مفتاح ssh عام يتحط في [[~/.ssh/authorized_keys]] بصلاحيات [[600]]، وخلّي offboard يعمل أرشيف للـ home قبل ما تقرّر تمسحه بعد ٣٠ يوم.`, sol: R`**هتشوف إيه:** أول تشغيل بيعمل ٣ يوزرز والجروبات الناقصة، والتاني بيقول «موجود» ومبيغيّرش حاجة، و offboard بيقفل sara والـ home فاضل، وكل خطوة في اللوج.
+
+~~~bash onboard.sh
+#!/usr/bin/env bash
+# onboard.sh users.txt: كل سطر «اسم جروب1,جروب2»؛ بيعمل اللي ناقص بس
+set -euo pipefail
+list="$__{1:?usage: onboard.sh users.txt}"
+log=/var/log/onboard.log
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "onboard: شغّله بـ sudo" >&2
+  exit 1
+fi
+
+say() { echo "$(date '+%F %T') $*" | tee -a "$log"; }
+
+while read -r user groups; do
+  [ -z "$user" ] && continue                 # سطر فاضي
+  case "$user" in \#*) continue ;; esac      # تعليق
+
+  if getent passwd "$user" > /dev/null; then
+    say "$user: موجود"
+  else
+    useradd -m -s /bin/bash "$user"
+    chage -d 0 "$user"                      # لازم يغيّر الباسورد أول دخول
+    say "$user: اتعمل"
+  fi
+
+  for g in $__{groups//,/ }; do
+    if ! getent group "$g" > /dev/null; then
+      groupadd "$g"
+      say "group $g: اتعمل"
+    fi
+    if id -nG "$user" | tr ' ' '\n' | grep -qx "$g"; then
+      continue
+    fi
+    usermod -aG "$g" "$user"                 # -a دايمًا: من غيرها بيشيل باقي الجروبات
+    say "$user: اتضاف لـ $g"
+  done
+done < "$list"
+~~~
+
+~~~bash offboard.sh
+#!/usr/bin/env bash
+# offboard.sh USER: يقفل الحساب من غير ما يمسح الـ home
+set -euo pipefail
+user="$__{1:?usage: offboard.sh USER}"
+log=/var/log/onboard.log
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "offboard: شغّله بـ sudo" >&2
+  exit 1
+fi
+if ! getent passwd "$user" > /dev/null; then
+  echo "offboard: مفيش يوزر اسمه $user" >&2
+  exit 1
+fi
+
+usermod -L "$user"       # يقفل الباسورد
+chage -E 0 "$user"       # الحساب منتهي (حتى الدخول بمفتاح ssh)
+echo "$(date '+%F %T') $user: اتقفل (الـ home فضل)" | tee -a "$log"
+~~~
+
+~~~text users.txt
+# name groups
+sara webteam,docker
+omar webteam
+
+lina docker,ops
+~~~
+
+~~~text الناتج
+$ bash onboard.sh users.txt; echo $?
+onboard: شغّله بـ sudo
+1
+$ sudo bash onboard.sh users.txt
+2026-12-23 10:22:54 sara: اتعمل
+2026-12-23 10:22:54 group webteam: اتعمل
+2026-12-23 10:22:54 sara: اتضاف لـ webteam
+2026-12-23 10:22:54 group docker: اتعمل
+2026-12-23 10:22:55 sara: اتضاف لـ docker
+2026-12-23 10:22:55 omar: اتعمل
+2026-12-23 10:22:55 omar: اتضاف لـ webteam
+2026-12-23 10:22:55 lina: اتعمل
+2026-12-23 10:22:55 lina: اتضاف لـ docker
+2026-12-23 10:22:55 group ops: اتعمل
+2026-12-23 10:22:55 lina: اتضاف لـ ops
+$ for u in sara omar lina; do echo "$u: $(id -nG $u)"; done
+sara: sara webteam docker
+omar: omar webteam
+lina: lina docker ops
+$ sudo chage -l omar | head -2
+Last password change					: password must be changed
+Password expires					: password must be changed
+$ sudo bash onboard.sh users.txt
+2026-12-23 10:22:55 sara: موجود
+2026-12-23 10:22:55 omar: موجود
+2026-12-23 10:22:55 lina: موجود
+$ for u in sara omar lina; do echo "$u: $(id -nG $u)"; done
+sara: sara webteam docker
+omar: omar webteam
+lina: lina docker ops
+$ sudo bash offboard.sh sara
+2026-12-23 10:22:55 sara: اتقفل (الـ home فضل)
+$ sudo passwd -S sara
+sara L 1970-01-01 0 99999 7 -1
+$ sudo chage -l sara | grep "Account expires"
+Account expires						: Jan 01, 1970
+$ ls -ld /home/sara
+drwxr-x--- 2 sara sara 4096 Dec 23 10:22 /home/sara
+$ sudo bash offboard.sh nobodyhere; echo $?
+offboard: مفيش يوزر اسمه nobodyhere
+1
+~~~
+
+و [[/var/log/onboard.log]] فيه الـ 15 سطر بتوع التشغيلات التلاتة بالترتيب، و [[shellcheck onboard.sh offboard.sh]] مطلّعش ملاحظات.
+
+**كل حتة بتعمل إيه:**
+- [[while read -r user groups]]: أول كلمة في [[user]] والباقي في [[groups]]. السطر الفاضي والتعليق بيتعدّوا.
+- [[getent passwd "$user" > /dev/null]]: 0 موجود، 2 مش موجود. ده اللي بيخلي التشغيل التاني آمن.
+- [[chage -d 0]]: تاريخ آخر تغيير = 0، فأول دخول بيجبره يغيّر ([[password must be changed]]).
+- [[$__{groups//,/ }]]: بيبدّل كل فاصلة بمسافة عشان [[for]] يلف عليهم.
+- [[grep -qx "$g"]]: الجروب موجود بالظبط (مش جزء من اسم تاني) فميتضافش تاني ومش بيتكتب سطر في اللوج.
+- [[usermod -L]] + [[chage -E 0]]: الأول الباسورد، والتاني الحساب كله (ssh كمان). الـ home فضل عشان لو محتاج ملفاته.
+- [[tee -a "$log"]]: السطر على الشاشة وفي اللوج.
+
+**الغلطة الشائعة:** [[usermod -G "$groups"]] بدل [[-aG]]: التشغيل التاني هيشيل أي جروب اتضاف يدوي بعد الأول (زي [[sudo]]).` },
+        { lvl: 'كبير', t: R`تدقيق أمان اليوزرز والصلاحيات`, what: R`[[audit.sh]] بيدوّر على: أي يوزر غير root رقمه 0، وأي حساب الحقل التاني بتاعه في [[/etc/shadow]] فاضي (من غير باسورد)، وأي ملف setuid خارج لستة معروفة بـ [[find / -xdev -perm -4000]]، وأي ملف في [[/etc]] كله يكتب فيه بـ [[find /etc -perm -o+w -type f]]، وأي ملف في [[/etc/sudoers.d]] صلاحياته مش [[440]]، وأي ملف عليه [[chattr +i]] في [[/etc]] بـ [[lsattr]]. أوله [[set -euo pipefail]]، وخلي بالك إن [[grep]] و [[find]] الفاضيين مش أخطاء. بيكتب النتايج في لوج بالتاريخ ويخرج بـ 1 لو لقى حاجة. بيجمع الوحدة كلها مع «البحث» و «Pipes».`, done: R`على جهاز تجربة نضيف بيخرج بـ 0. لما تزرع مشكلتين عن قصد (يوزر [[useradd -o -u 0 toor]]، ونسخة من [[/usr/bin/id]] عليها [[chmod 4755]] في [[/usr/local/bin]]) بيطلّعهم الاتنين بالاسم ويخرج بـ 1. بعد ما تشيلهم بيرجع 0. وتشغيله مرتين بيدي نفس النتيجة واللوج فيه الاتنين.`, ext: R`زوّد فحص لليوزرز اللي ليهم shell حقيقي ومدخلوش من ٩٠ يوم ([[lastlog]])، وابعته مع تقرير السيرفر اليومي لما توصل لـ cron.`, sol: R`**هتشوف إيه:** على الجهاز النضيف «كله سليم» وكود 0. بعد زرع يوزر [[toor]] رقمه 0 ونسخة setuid من [[id]]: الاتنين بالاسم وكود 1. بعد الشيل: 0 تاني.
+
+~~~bash audit.sh
+#!/usr/bin/env bash
+# audit.sh: تدقيق اليوزرز والصلاحيات؛ بيخرج بـ 1 لو لقى حاجة
+set -euo pipefail
+log="audit-$(date +%F).log"
+found=0
+report() { echo "$*" | tee -a "$log"; found=1; }
+
+if [ "$(id -u)" -ne 0 ]; then echo "audit: شغّله بـ sudo" >&2; exit 1; fi
+echo "== $(date '+%F %T')" >> "$log"
+
+# ١) أي يوزر غير root رقمه 0
+while read -r u; do report "uid 0: $u"; done < <(awk -F: '$3 == 0 && $1 != "root" {print $1}' /etc/passwd)
+
+# ٢) حساب الحقل التاني بتاعه في shadow فاضي (يدخل من غير باسورد)
+while read -r u; do report "no password: $u"; done < <(awk -F: '$2 == "" {print $1}' /etc/shadow)
+
+# ٣) setuid خارج لستة معروفة
+known='^/usr/(bin/(chfn|chsh|gpasswd|mount|newgrp|passwd|su|sudo|umount)|lib/openssh/ssh-keysign)$'
+while read -r f; do
+  [[ "$f" =~ $known ]] || report "setuid: $f"
+done < <(find / -xdev -perm -4000 -type f 2>/dev/null)
+
+# ٤) ملفات في /etc أي حد يكتب فيها
+while read -r f; do report "world-writable: $f"; done < <(find /etc -xdev -type f -perm -o+w 2>/dev/null)
+
+# ٥) sudoers.d صلاحياته مش 440
+while read -r f; do report "sudoers mode: $f"; done < <(find /etc/sudoers.d -type f ! -perm 440)
+
+# ٦) ملفات عليها +i في /etc (lsattr ممكن يشتكي على ملفات خاصة، فنرمي الأخطاء)
+while read -r attrs f; do
+  [[ "$attrs" == *i* ]] && report "immutable: $f"
+done < <(lsattr -R /etc 2>/dev/null | grep -v '^$' | grep -v ':$' || true)
+
+[ "$found" -eq 0 ] && echo "كله سليم" | tee -a "$log"
+exit "$found"
+~~~
+
+~~~text الناتج
+$ sudo bash audit.sh; echo $?
+كله سليم
+0
+$ sudo useradd -o -u 0 toor
+useradd warning: toor's uid 0 outside of the UID_MIN 1000 and UID_MAX 60000 range.
+$ sudo cp /usr/bin/id /usr/local/bin/myid
+$ sudo chmod 4755 /usr/local/bin/myid
+$ sudo bash audit.sh; echo $?
+uid 0: toor
+setuid: /usr/local/bin/myid
+1
+$ sudo userdel -f toor; sudo rm /usr/local/bin/myid
+userdel: user toor is currently used by process 60
+$ sudo bash audit.sh; echo $?
+كله سليم
+0
+$ sudo bash audit.sh; echo $?
+كله سليم
+0
+$ cat audit-*.log
+== 2026-12-23 10:26:28
+كله سليم
+== 2026-12-23 10:26:28
+uid 0: toor
+setuid: /usr/local/bin/myid
+== 2026-12-23 10:26:28
+كله سليم
+== 2026-12-23 10:26:28
+كله سليم
+~~~
+
+و [[shellcheck audit.sh]] مطلّعش ملاحظات. وفي تشغيلة تانية كان ملف [[/etc/sudoers.d/ali]] بتاع الـ lab لسه 644، والفحص الخامس مسكه: [[sudoers mode: /etc/sudoers.d/ali]] وكود 1.
+
+**كل حتة بتعمل إيه:**
+- [[report()]]: بيطبع ويكتب في اللوج ويخلي [[found=1]]، فكود الخروج في الآخر بيقول لقى ولا لأ.
+- [[while read ... done < <(أمر)]]: process substitution بدل [[أمر | while]]، عشان [[found=1]] يتغيّر في الشيل الأساسي مش في subshell بتاع الـ pipe.
+- الأوامر الفاضية مش أخطاء: [[awk]] و [[find]] بيرجّعوا 0 حتى لو مطلّعوش حاجة، و [[grep]] الوحيد اللي بيرجّع 1، فعليه [[|| true]].
+- [[-xdev]]: [[find]] ميعدّيش لـ filesystems تانية (زي [[/proc]] أو ديسكات متركبة).
+- [[known]]: لستة الـ setuid اللي على أوبونتو 24.04 النضيف (اتطبعت بـ [[find / -xdev -perm -4000 -type f]]: mount و chsh و gpasswd و passwd و umount و newgrp و su و chfn و sudo)، و [[ssh-keysign]] لو openssh متسطّب.
+
+**فخ اتلقى في التجربة (اتجرّب):** [[sudo userdel toor]] رفض بـ [[userdel: user toor is currently used by process 55]] وكود 8: toor رقمه 0، فأي process شغال كـ root «بتاعه». [[userdel -f]] شاله (ونفس التحذير طلع بس الكود 0)، و [[getent passwd toor]] بعدها رجّع 2.
+
+**الغلطة الشائعة:** [[awk ... | while read u; do found=1; done]]: الـ [[while]] جوه pipe بيشتغل في subshell، فـ [[found]] بيرجع 0 بعد اللوب والسكربت يقول «سليم» وهو لقى.` },
+        { lvl: 'فكرة', t: R`سياسة الحسابات بتاعتك`, what: R`اكتب سياسة لسيرفر فريق صغير: مين ياخد sudo كامل ومين ياخد أوامر محددة، ومدة الباسورد، وإيه اللي بيحصل لما حد يمشي، والفولدرات المشتركة شكلها إيه، و [[umask]] كام. وبعدين طبّقها على جهاز تجربة. انت اللي بتقرر القواعد.`, done: R`عندك السياسة مكتوبة في صفحة، وكل قاعدة جنبها الأمر اللي بيطبّقها والأمر اللي بيتأكد منها ([[chage -l]] و [[sudo -l -U]] و [[getfacl]] و [[stat]])، وجرّبتها على ٣ يوزرز تجربة.`, ext: R`حوّل السياسة لسكربت بيطبّقها وسكربت تاني بيفحصها، ولما توصل لـ Ansible اكتبها playbook تتطبّق على كذا سيرفر.`, sol: R`**نسخة نموذجية (سياسة فريق من ٣):**
+
+| القاعدة | الأمر اللي بيطبّقها | الأمر اللي بيتأكد |
+|---|---|---|
+| واحد بس ياخد sudo كامل | [[sudo usermod -aG sudo lead]] | [[getent group sudo]] |
+| deploy: restart الخدمة بس | ملف في [[sudoers.d]] بـ [[visudo -f]] | [[sudo -l -U deploy]] |
+| الباسورد كل ٩٠ يوم | [[sudo chage -M 90 -W 7 user]] | [[sudo chage -l user]] |
+| اللي يمشي: قفل، والـ home يفضل ٣٠ يوم | [[offboard.sh]] | [[passwd -S]] فيه [[L]] |
+| فولدر الفريق | [[chmod 3775]] + [[setfacl -d -m g:team:rwX]] | [[stat -c '%a %A']] و [[getfacl]] |
+| umask 027 | ملف [[/etc/profile.d/umask.sh]] فيه سطر [[umask 027]] (اتعمل بـ [[sudo tee]]) | [[sudo su - user -c umask]] طبع [[0027]] |
+
+**ليه كده:** كل قاعدة ليها أمر بيطبّقها وأمر بيكشفها، فتقدر تتأكد بعد شهور إن محدش غيّر حاجة. الأوامر دي كلها اتشغّلت في التمارين والمشاريع اللي فوق على يوزرز تجربة ([[sara]] و [[omar]] و [[lina]]).
+
+**الغلطة الشائعة:** سياسة مكتوبة من غير أوامر تحقق: بعد أول موظف جديد بتتنسي.` },
       ],
       items: [
         {
@@ -49,9 +410,60 @@ sudo usermod -U sara
 sudo userdel -r olduser`,
           try: R`اعمل يوزر sara بالأمر الأول، وضيفها لجروب docker (لو الجروب مش موجود: [[sudo groupadd docker]]). اعمل جروب devs، وجرّب [[usermod -G devs]] من غير [[-a]] وقارن [[id sara]] قبل وبعد، ورجّع جروباتها. وفي الآخر امسحها بـ [[userdel -r]].`,
           practice: [
-            { lvl: 'سريع', t: R`على جهاز تجربة: [[sudo useradd -m -s /bin/bash sara]] و [[getent passwd sara]] و [[ls -ld /home/sara]].`, done: R`سطر [[getent]] آخره [[:/home/sara:/bin/bash]]، والفولدر [[/home/sara]] موجود ومالكه [[sara]].` },
-            { lvl: 'تطبيق', t: R`يوزر لخدمة: [[sudo useradd -r -M -s /usr/sbin/nologin myapp]]، وبعدين [[id myapp]] و [[sudo su - myapp]].`, done: R`[[id]] رقمه أقل من 1000 (يوزرز السيستم بتبدأ من 999 لتحت)، و [[su -]] رد بـ [[This account is currently not available.]] لأن الـ shell بتاعه [[nologin]]، و [[ls /home/myapp]] مش موجود ([[-M]]).` },
-            { lvl: 'تحدي', t: R`الفخ الأشهر: sara في جروبات [[sudo]] و [[docker]]. اعمل [[sudo usermod -G devs sara]] من غير [[-a]] وشوف [[id -nG sara]]، ورجّع كل حاجة بأمر واحد. وفي الآخر امسحها بـ [[sudo userdel -r sara]].`, done: R`بعد [[-G devs]] [[id -nG sara]] بقى [[sara devs]] بس: [[sudo]] و [[docker]] راحوا. بعد [[sudo usermod -aG sudo,docker sara]] رجعوا ومعاهم [[devs]]. وبعد [[userdel -r]]، [[getent passwd sara; echo $?]] مبيطبعش سطر و [[$?]] بـ 2، و [[/home/sara]] اتمسح.` },
+            { lvl: 'سريع', t: R`على جهاز تجربة: [[sudo useradd -m -s /bin/bash sara]] و [[getent passwd sara]] و [[ls -ld /home/sara]].`, done: R`سطر [[getent]] آخره [[:/home/sara:/bin/bash]]، والفولدر [[/home/sara]] موجود ومالكه [[sara]].`, sol: R`~~~bash
+sudo useradd -m -s /bin/bash sara
+getent passwd sara
+ls -ld /home/sara
+~~~
+
+~~~text الناتج
+sara:x:1002:1002::/home/sara:/bin/bash
+drwxr-x--- 2 sara sara 4096 Dec 23 10:21 /home/sara
+~~~
+
+**ليه كده:** [[-m]] بيعمل الـ home وبينسخ فيه ملفات [[/etc/skel]]، و [[-s]] بيحدد الـ shell. سطر [[getent]] سبع حقول بـ [[:]]: الاسم، و [[x]] (الباسورد في shadow)، والـ UID، والـ GID، والوصف (فاضي)، والـ home، والـ shell. الرقم 1002 لأن 1000 و 1001 كانوا متاخدين (يوزر [[ubuntu]] اللي في الـ image، و [[ali]]).
+
+**الغلطة الشائعة:** [[useradd sara]] من غير [[-m]] و [[-s]]: مفيش home، والـ shell [[/bin/sh]]، فاليوزر يدخل يلاقي نفسه في [[/]] من غير history ولا أسهم. على أوبونتو [[adduser]] (أمر تاني) بيعمل ده كله ويسأل عن الباسورد.` },
+            { lvl: 'تطبيق', t: R`يوزر لخدمة: [[sudo useradd -r -M -s /usr/sbin/nologin myapp]]، وبعدين [[id myapp]] و [[sudo su - myapp]].`, done: R`[[id]] رقمه أقل من 1000 (يوزرز السيستم بتبدأ من 999 لتحت)، و [[su -]] رد بـ [[This account is currently not available.]] لأن الـ shell بتاعه [[nologin]]، و [[ls /home/myapp]] مش موجود ([[-M]]).`, sol: R`~~~bash
+sudo useradd -r -M -s /usr/sbin/nologin myapp
+id myapp
+sudo su - myapp; echo $?
+ls /home/myapp
+~~~
+
+~~~text الناتج
+uid=999(myapp) gid=999(myapp) groups=999(myapp)
+su: warning: cannot change directory to /home/myapp: No such file or directory
+This account is currently not available.
+1
+ls: cannot access '/home/myapp': No such file or directory
+~~~
+
+**ليه كده:** [[-r]] يوزر سيستم: رقمه من تحت 1000 (أول واحد 999)، ومبيظهرش في شاشة الدخول. [[-M]] من غير home. و [[nologin]] برنامج بيطبع الرسالة دي ويخرج بـ 1، فمحدش يقدر يفتح shell بالحساب ده، بس الخدمة تقدر تشتغل بيه.
+
+**الغلطة الشائعة:** تشغّل التطبيق بـ root «عشان أسهل». لو اتخترق، المخترق بقى root. يوزر لكل خدمة، وصلاحيات على فولدرها بس.` },
+            { lvl: 'تحدي', t: R`الفخ الأشهر: sara في جروبات [[sudo]] و [[docker]]. اعمل [[sudo usermod -G devs sara]] من غير [[-a]] وشوف [[id -nG sara]]، ورجّع كل حاجة بأمر واحد. وفي الآخر امسحها بـ [[sudo userdel -r sara]].`, done: R`بعد [[-G devs]] [[id -nG sara]] بقى [[sara devs]] بس: [[sudo]] و [[docker]] راحوا. بعد [[sudo usermod -aG sudo,docker sara]] رجعوا ومعاهم [[devs]]. وبعد [[userdel -r]]، [[getent passwd sara; echo $?]] مبيطبعش سطر و [[$?]] بـ 2، و [[/home/sara]] اتمسح.`, sol: R`~~~bash
+sudo groupadd docker; sudo groupadd devs
+sudo usermod -aG sudo,docker sara
+id -nG sara
+sudo usermod -G devs sara
+id -nG sara
+sudo usermod -aG sudo,docker sara
+id -nG sara
+sudo userdel -r sara
+getent passwd sara; echo $?
+~~~
+
+~~~text الناتج
+sara sudo docker
+sara devs
+sara sudo docker devs
+2
+~~~
+
+**ليه حصل كده:** [[-G]] لوحدها معناها «دي **لستة** الجروبات الإضافية كلها»، فاستبدلت [[sudo docker]] بـ [[devs]]. [[-a]] (append) بتخليها «ضيف على اللي موجود». والرجوع بأمر واحد: [[-aG]] بالجروبين مفصولين بفاصلة من غير مسافة. و [[userdel -r]] مسح اليوزر والـ home، و [[getent]] رجّع 2 = مش موجود.
+
+**الغلطة الشائعة:** [[sudo usermod -G docker ali]] على اليوزر بتاعك: [[sudo]] بيتشال منك، وأول ما تخرج مش هتقدر تعمل sudo تاني. لو حصل، محتاج root من طريق تاني (recovery mode أو console السيرفر).` },
           ],
           flag: "danger",
           mac: ["linux", R`على الماك اليوزرز في Directory Services مش في [[/etc/passwd]]: [[sudo sysadminctl -addUser sara -fullName "Sara" -password -]] (الشرطة يعني اسألني الباسورد)، و [[sudo dseditgroup -o edit -a sara -t user admin]] بدل [[usermod -aG sudo]]، و [[sudo sysadminctl -deleteUser sara]] للمسح.`],
@@ -294,9 +706,51 @@ awk -F: '$3 >= 1000 && $3 < 60000 {print $1, $3, $7}' /etc/passwd
 sudo grep -E '^(root|sara):' /etc/shadow`,
           try: R`اعرف جروباتك انت بـ [[id]]، وبعدين اطبع كل اليوزرز «الحقيقيين» على جهازك بالـ awk، وفك سطرك في [[/etc/passwd]] و [[/etc/shadow]] حقل حقل: الـ hash بتاعك نوعه إيه، وآخر مرة غيّرت الباسورد إمتى؟`,
           practice: [
-            { lvl: 'سريع', t: R`[[id]] وبعدين [[id -nG]].`, done: R`الأول فيه [[uid=]] و [[gid=]] و [[groups=]] بالأرقام والأسامي، والتاني أسامي الجروبات بس في سطر واحد، وأول اسم فيه جروبك الأساسي.` },
-            { lvl: 'تطبيق', t: R`طلّع اليوزرز «الحقيقيين» بس: [[awk -F: '$3 >= 1000 && $3 < 60000 {print $1, $3, $7}' /etc/passwd]].`, done: R`كل سطر [[اسم رقم shell]]، و [[root]] مش فيهم (رقمه 0) و [[nobody]] مش فيهم (رقمه 65534)، واسمك موجود.` },
-            { lvl: 'تحدي', t: R`[[getent passwd nosuchuser; echo $?]]. وبعدين اقرا سطرك في [[/etc/shadow]] بـ [[sudo getent shadow $USER]] وفك الحقل التاني والتالت.`, done: R`[[getent]] مطبعش حاجة و [[$?]] بـ 2 (يعني «مش موجود»، تقدر تبني عليه في سكربت). والحقل التاني على أوبونتو 24.04 بيبدأ بـ [[$y$]] (yescrypt)، والتالت رقم حوالي ٢٠ ألف: عدد الأيام من ١ يناير ١٩٧٠ لآخر مرة غيّرت فيها الباسورد.` },
+            { lvl: 'سريع', t: R`[[id]] وبعدين [[id -nG]].`, done: R`الأول فيه [[uid=]] و [[gid=]] و [[groups=]] بالأرقام والأسامي، والتاني أسامي الجروبات بس في سطر واحد، وأول اسم فيه جروبك الأساسي.`, sol: R`~~~bash
+id
+id -nG
+~~~
+
+~~~text الناتج
+uid=1001(ali) gid=1001(ali) groups=1001(ali)
+ali
+~~~
+
+**ليه كده:** [[uid]] رقمك، و [[gid]] جروبك الأساسي (اللي بياخده أي ملف بتعمله)، و [[groups]] كل الجروبات. [[-n]] أسامي بدل أرقام، و [[-G]] كل الجروبات، وأول اسم هو الأساسي. في الـ lab اليوزر في جروبه بس؛ على جهازك هتلاقي [[sudo]] وغيره.
+
+**الغلطة الشائعة:** تفتكر [[sudo]] لازم يظهر في [[id]] عشان يبقى عندك sudo. ممكن الصلاحية جاية من ملف في [[/etc/sudoers.d]] باسمك (زي الـ lab)، فالمرجع [[sudo -l]].` },
+            { lvl: 'تطبيق', t: R`طلّع اليوزرز «الحقيقيين» بس: [[awk -F: '$3 >= 1000 && $3 < 60000 {print $1, $3, $7}' /etc/passwd]].`, done: R`كل سطر [[اسم رقم shell]]، و [[root]] مش فيهم (رقمه 0) و [[nobody]] مش فيهم (رقمه 65534)، واسمك موجود.`, sol: R`~~~bash
+awk -F: '$3 >= 1000 && $3 < 60000 {print $1, $3, $7}' /etc/passwd
+awk -F: '$1=="nobody"{print $3}' /etc/passwd
+~~~
+
+~~~text الناتج
+ubuntu 1000 /bin/bash
+ali 1001 /bin/bash
+sara 1002 /bin/bash
+65534
+~~~
+
+**ليه كده:** [[-F:]] الفاصل نقطتين، و [[$3]] الـ UID و [[$7]] الـ shell. اليوزرز «الحقيقيين» على أوبونتو من 1000 لـ 60000 (القيم دي [[UID_MIN]] و [[UID_MAX]] في [[/etc/login.defs]]). root رقمه 0 و nobody 65534، فالاتنين برا.
+
+**الغلطة الشائعة:** [[$3 > 1000]] بدل [[>=]]: أول يوزر اتعمل على الجهاز (رقمه 1000 بالظبط، وغالبًا ده انت) بيختفي.` },
+            { lvl: 'تحدي', t: R`[[getent passwd nosuchuser; echo $?]]. وبعدين اقرا سطرك في [[/etc/shadow]] بـ [[sudo getent shadow $USER]] وفك الحقل التاني والتالت.`, done: R`[[getent]] مطبعش حاجة و [[$?]] بـ 2 (يعني «مش موجود»، تقدر تبني عليه في سكربت). والحقل التاني على أوبونتو 24.04 بيبدأ بـ [[$y$]] (yescrypt)، والتالت رقم حوالي ٢٠ ألف: عدد الأيام من ١ يناير ١٩٧٠ لآخر مرة غيّرت فيها الباسورد.`, sol: R`~~~bash
+getent passwd nosuchuser; echo $?
+sudo getent shadow $USER | cut -d: -f1,3-
+sudo getent shadow $USER | cut -d: -f2 | cut -c1-4
+echo $(( $(date +%s) / 86400 ))
+~~~
+
+~~~text الناتج
+2
+ali:20810:0:99999:7:::
+$y$j
+20810
+~~~
+
+**ليه كده:** [[getent]] بيرجّع 2 لما المفتاح مش موجود، فتكتب [[if ! getent passwd "$u" > /dev/null; then useradd ...]]. في shadow: الحقل التاني الباسورد المتشفر (هنا أول ٤ حروف بس، والباقي متطبعش عمدًا)، و [[$y$]] = yescrypt، الافتراضي على أوبونتو 24.04. والتالت 20810 = أيام من ١ يناير ١٩٧٠، وآخر سطر حسبها من الساعة: نفس الرقم، يعني الباسورد اتغيّر النهارده.
+
+**الغلطة الشائعة:** تطبع سطر shadow كامل في لوج أو تشاركه: الـ hash ممكن يتكسر offline لو الباسورد ضعيف.` },
           ],
           mac: ["diff", R`[[id]] و [[groups]] موجودين، بس مفيش [[getent]] ولا [[/etc/shadow]]: اليوزرز في Directory Services. [[dscl . -read /Users/ali]] بيانات يوزر، و [[dscl . -list /Users UniqueID]] كل اليوزرز وأرقامهم، و [[dscacheutil -q group -a name admin]] أعضاء جروب. ويوزرز الماك بيبدأوا من 501 مش 1000.`],
           deep: {
@@ -542,9 +996,59 @@ ls -ld /srv/webteam
 sudo gpasswd -d mona webteam`,
           try: R`اعمل اليوزرين ali و mona (درس «useradd و usermod») والجروب والفولدر. ادخل كـ ali بـ [[sudo su - ali]] واعمل [[echo v1 > /srv/webteam/plan.txt]] واخرج، وبعدين ادخل كـ mona وزوّد سطر بـ [[>>]]. وبعدين كرر نفس الكلام في فولدر تاني [[chmod 775]] من غير الـ 2 وقارن.`,
           practice: [
-            { lvl: 'سريع', t: R`[[sudo groupadd webteam]] و [[sudo gpasswd -a ali webteam]] و [[getent group webteam]].`, done: R`[[gpasswd]] طبع [[Adding user ali to group webteam]]، و [[getent]] طبع سطر بالشكل [[webteam:x:رقم:ali]].` },
-            { lvl: 'تطبيق', t: R`فولدر للفريق: [[/srv/webteam]] بـ [[chgrp webteam]] و [[chmod 2775]]. كـ ali اعمل [[echo v1 > /srv/webteam/plan.txt]]. وكرّر في فولدر تاني [[775]] من غير الـ 2.`, done: R`[[ls -l /srv/webteam/plan.txt]] جروبه [[webteam]]، أما الملف في الفولدر التاني جروبه جروب ali الشخصي، فـ mona ممكن متقدرش تعدّله.` },
-            { lvl: 'تحدي', t: R`ali فاتح ترمنال. ضيفه لجروب جديد من ترمنال تاني، وفي الترمنال القديم بتاعه اكتب [[id -nG]]، وبعدين [[id -nG ali]]، وبعدين ادخل من جديد ([[su - ali]]) واكتب [[id -nG]].`, done: R`في الترمنال القديم الجروب الجديد مش ظاهر في [[id -nG]] (الجروبات بتتحدد ساعة الدخول)، بس [[id -nG ali]] بيوريه لأنه بيقرا من [[/etc/group]]، وبعد الدخول من جديد ظهر. عشان كده بعد [[usermod -aG docker]] لازم تخرج وتدخل.` },
+            { lvl: 'سريع', t: R`[[sudo groupadd webteam]] و [[sudo gpasswd -a ali webteam]] و [[getent group webteam]].`, done: R`[[gpasswd]] طبع [[Adding user ali to group webteam]]، و [[getent]] طبع سطر بالشكل [[webteam:x:رقم:ali]].`, sol: R`~~~bash
+sudo groupadd webteam
+sudo gpasswd -a ali webteam
+getent group webteam
+~~~
+
+~~~text الناتج
+Adding user ali to group webteam
+webteam:x:1005:ali
+~~~
+
+**ليه كده:** سطر الجروب أربع حقول: الاسم، و [[x]]، والـ GID، والأعضاء مفصولين بفاصلة. [[gpasswd -a]] بيضيف عضو واحد ومفيهوش فخ [[-G]] اللي في [[usermod]].
+
+**الغلطة الشائعة:** تستنى إن ali يقدر يستخدم الجروب على طول في الترمنال المفتوح (شوف التمرين التالت).` },
+            { lvl: 'تطبيق', t: R`فولدر للفريق: [[/srv/webteam]] بـ [[chgrp webteam]] و [[chmod 2775]]. كـ ali اعمل [[echo v1 > /srv/webteam/plan.txt]]. وكرّر في فولدر تاني [[775]] من غير الـ 2.`, done: R`[[ls -l /srv/webteam/plan.txt]] جروبه [[webteam]]، أما الملف في الفولدر التاني جروبه جروب ali الشخصي، فـ mona ممكن متقدرش تعدّله.`, sol: R`~~~bash
+sudo mkdir -p /srv/webteam /srv/plain
+sudo chgrp webteam /srv/webteam /srv/plain
+sudo chmod 2775 /srv/webteam; sudo chmod 775 /srv/plain
+echo v1 > /srv/webteam/plan.txt; echo v1 > /srv/plain/plan.txt    # كـ ali
+ls -l /srv/webteam/plan.txt /srv/plain/plan.txt
+sudo -u mona bash -c 'echo v2 >> /srv/webteam/plan.txt; echo $?; echo v2 >> /srv/plain/plan.txt; echo $?'
+~~~
+
+~~~text الناتج
+-rw-rw-r-- 1 ali ali     3 Dec 23 10:21 /srv/plain/plan.txt
+-rw-rw-r-- 1 ali webteam 3 Dec 23 10:21 /srv/webteam/plan.txt
+0
+bash: line 1: /srv/plain/plan.txt: Permission denied
+1
+~~~
+
+**ليه كده:** الـ 2 (setgid) على الفولدر بتخلي أي ملف جديد جواه ياخد جروب **الفولدر** ([[webteam]]) بدل جروب اللي عمله ([[ali]]). فـ mona (عضوة في webteam) قدرت تضيف عن طريق صلاحية الجروب [[rw-]]. في الفولدر التاني الملف جروبه [[ali]]، و mona بالنسبة له «الباقي» [[r--]]، فاترفضت.
+
+**الغلطة الشائعة:** تعمل [[chgrp]] على الفولدر وتنسى الـ 2: كل ملف جديد بيرجع لجروب صاحبه، والمشكلة بتظهر بعد أيام لما حد يحاول يعدّل.` },
+            { lvl: 'تحدي', t: R`ali فاتح ترمنال. ضيفه لجروب جديد من ترمنال تاني، وفي الترمنال القديم بتاعه اكتب [[id -nG]]، وبعدين [[id -nG ali]]، وبعدين ادخل من جديد ([[su - ali]]) واكتب [[id -nG]].`, done: R`في الترمنال القديم الجروب الجديد مش ظاهر في [[id -nG]] (الجروبات بتتحدد ساعة الدخول)، بس [[id -nG ali]] بيوريه لأنه بيقرا من [[/etc/group]]، وبعد الدخول من جديد ظهر. عشان كده بعد [[usermod -aG docker]] لازم تخرج وتدخل.`, sol: R`~~~bash
+id -nG                      # الترمنال المفتوح من قبل الإضافة
+sudo gpasswd -a ali ops
+id -nG
+id -nG ali
+sudo su - ali -c 'id -nG'   # دخول جديد
+~~~
+
+~~~text الناتج
+ali
+Adding user ali to group ops
+ali
+ali webteam ops
+ali webteam ops
+~~~
+
+**ليه كده:** الجروبات بتتحدد للـ process ساعة الدخول، وكل اللي بيتفتح منه بيورثها. [[id -nG]] من غير اسم بيسأل الـ process الحالي (القديم)، و [[id -nG ali]] بيقرا الملفات ([[/etc/group]]) فبيشوف الجديد. ودخول جديد ([[su - ali]]) خد الجروبات من الملفات.
+
+**الغلطة الشائعة:** بعد [[sudo usermod -aG docker $USER]] تجرّب [[docker ps]] وتلاقي [[permission denied]]، فتفتكر الإضافة فشلت. اخرج وادخل (أو [[newgrp docker]] لترمنال واحد).` },
           ],
           mac: ["linux", R`على الماك: [[sudo dseditgroup -o create webteam]] و [[sudo dseditgroup -o edit -a ali -t user webteam]]. والـ setgid على الفولدرات مش محتاجينه هناك: الماك (زي BSD) بيدّي الملف الجديد جروب الفولدر اللي هو فيه دايمًا.`],
           deep: {
@@ -726,9 +1230,65 @@ sudo usermod -e 1 ali
 sudo usermod -e "" ali`,
           try: R`على يوزر تجربة: اقفله وشوف [[passwd -S]]، وافتحه. وبعدين [[passwd -e]] وادخل بيه من ترمنال تاني ([[su - ali]] من يوزر عادي، أو ssh) وشوف بيطلب منك إيه. وفي الآخر حط تاريخ انتهاء للحساب واقرا [[chage -l]].`,
           practice: [
-            { lvl: 'سريع', t: R`على يوزر تجربة ليه باسورد: [[sudo passwd -S ali]]، وبعدين [[sudo passwd -l ali]] و [[-S]] تاني، وبعدين [[sudo passwd -u ali]] و [[-S]].`, done: R`الحرف التاني في السطر بقى [[P]] ثم [[L]] ثم [[P]]: الحساب اتقفل واتفتح والباسورد نفسه متغيّرش.` },
-            { lvl: 'تطبيق', t: R`سياسة باسورد: [[sudo chage -M 90 -m 1 -W 7 ali]] وتاريخ انتهاء للحساب في السنة الجاية بـ [[-E]]، وبعدين [[sudo chage -l ali]].`, done: R`[[chage -l]] فيه [[Maximum number of days between password change]] بـ 90، و [[Minimum]] بـ 1، و [[warning]] بـ 7، و [[Account expires]] بالتاريخ اللي حطيته، و [[Password expires]] بعد ٩٠ يوم من آخر تغيير.` },
-            { lvl: 'تحدي', t: R`(١) يوزر جديد عمرك ما حطيتله باسورد: [[sudo passwd -u newuser; echo $?]]. (٢) [[sudo usermod -e 1 ali]] و [[chage -l ali]]، وبعدين [[sudo usermod -e "" ali]] و [[chage -l ali]].`, done: R`(١) رفض بـ [[unlocking the password would result in a passwordless account]] و [[$?]] بـ 3: بيحميك من حساب يدخل من غير باسورد. (٢) [[Account expires]] بقى تاريخ في يناير ١٩٧٠ (يعني منتهي من زمان، والحساب مقفول)، وبعد [[-e ""]] رجع [[never]].` },
+            { lvl: 'سريع', t: R`على يوزر تجربة ليه باسورد: [[sudo passwd -S ali]]، وبعدين [[sudo passwd -l ali]] و [[-S]] تاني، وبعدين [[sudo passwd -u ali]] و [[-S]].`, done: R`الحرف التاني في السطر بقى [[P]] ثم [[L]] ثم [[P]]: الحساب اتقفل واتفتح والباسورد نفسه متغيّرش.`, sol: R`~~~bash
+sudo passwd -S ali
+sudo passwd -l ali
+sudo passwd -S ali
+sudo passwd -u ali
+sudo passwd -S ali
+~~~
+
+~~~text الناتج (ali ليه باسورد تجربة)
+ali P 2026-12-23 0 99999 7 -1
+passwd: password changed.
+ali L 2026-12-23 0 99999 7 -1
+passwd: password changed.
+ali P 2026-12-23 0 99999 7 -1
+~~~
+
+**ليه كده:** [[-S]] = status: الحرف التاني [[P]] باسورد صالح، [[L]] مقفول، [[NP]] من غير باسورد. [[-l]] بيحط [[!]] قدام الـ hash في shadow، فأي باسورد هيبقى غلط، و [[-u]] بيشيلها والـ hash نفسه مترجّعش متغيّر. باقي السطر: تاريخ آخر تغيير، و min، و max، و warn، و inactive.
+
+**الغلطة الشائعة:** تفتكر [[passwd -l]] بيقفل الحساب كله. الدخول بمفتاح ssh لسه شغال، لأنه مش بيستخدم الباسورد. القفل الكامل [[usermod -L]] + [[chage -E 0]] (مشروع offboard).` },
+            { lvl: 'تطبيق', t: R`سياسة باسورد: [[sudo chage -M 90 -m 1 -W 7 ali]] وتاريخ انتهاء للحساب في السنة الجاية بـ [[-E]]، وبعدين [[sudo chage -l ali]].`, done: R`[[chage -l]] فيه [[Maximum number of days between password change]] بـ 90، و [[Minimum]] بـ 1، و [[warning]] بـ 7، و [[Account expires]] بالتاريخ اللي حطيته، و [[Password expires]] بعد ٩٠ يوم من آخر تغيير.`, sol: R`~~~bash
+sudo chage -M 90 -m 1 -W 7 -E 2027-06-30 ali
+sudo chage -l ali
+~~~
+
+~~~text الناتج
+Last password change					: Dec 23, 2026
+Password expires					: Mar 23, 2027
+Password inactive					: never
+Account expires						: Jun 30, 2027
+Minimum number of days between password change		: 1
+Maximum number of days between password change		: 90
+Number of days of warning before password expires	: 7
+~~~
+
+**ليه كده:** [[-M 90]] الباسورد بيخلص بعد ٩٠ يوم (23 ديسمبر + 90 = 23 مارس)، و [[-m 1]] ميغيّرهوش تاني قبل يوم (عشان ميرجعش للقديم على طول)، و [[-W 7]] تحذير قبلها بأسبوع. و [[-E]] تاريخ انتهاء **الحساب** نفسه، ودي حاجة تانية: بعدها مفيش دخول خالص.
+
+**الغلطة الشائعة:** تخلط بين «Password expires» (يدخل ويتجبر يغيّر) و «Account expires» (ميدخلش خالص).` },
+            { lvl: 'تحدي', t: R`(١) يوزر جديد عمرك ما حطيتله باسورد: [[sudo passwd -u newuser; echo $?]]. (٢) على يوزر تجربة **مش** اليوزر اللي بتستخدم بيه sudo: [[sudo usermod -e 1 sara]] و [[sudo chage -l sara]]، وبعدين [[sudo usermod -e "" sara]] و [[sudo chage -l sara]].`, done: R`(١) رفض بـ [[unlocking the password would result in a passwordless account]] و [[$?]] بـ 3: بيحميك من حساب يدخل من غير باسورد. (٢) [[Account expires]] بقى تاريخ في يناير ١٩٧٠ (يعني منتهي من زمان، والحساب مقفول)، وبعد [[-e ""]] رجع [[never]].`, sol: R`~~~bash
+sudo useradd -m newuser
+sudo passwd -u newuser; echo $?
+sudo usermod -e 1 sara
+sudo chage -l sara | grep "Account expires"
+sudo usermod -e "" sara
+sudo chage -l sara | grep "Account expires"
+~~~
+
+~~~text الناتج
+passwd: unlocking the password would result in a passwordless account.
+You should set a password with usermod -p to unlock the password of this account.
+3
+Account expires						: Jan 02, 1970
+Account expires						: never
+~~~
+
+**ليه كده:** يوزر جديد من غير باسورد حقله في shadow [[!]] لوحده، فشيل [[!]] كان هيسيبه فاضي = دخول من غير باسورد، و [[passwd]] رفض بكود 3. و [[-e 1]] = اليوم رقم 1 من ١٩٧٠ (2 يناير)، يعني الحساب منتهي من زمان. و [[-e ""]] شال التاريخ.
+
+**فخ اتلقى في التجربة (اتجرّب):** أول مرة اتعملت على [[ali]] نفسه، اليوزر اللي في الـ lab بيعمل منه sudo: بعد [[sudo usermod -e 1 ali]] كل أمر sudo بعدها رد بـ [[sudo: account validation failure, is your account locked?]]، ومبقاش فيه طريقة أرجّع بيها التاريخ من نفس الحساب. عشان كده التمرين على يوزر تجربة.
+
+**الغلطة الشائعة:** نفس الفخ ده على سيرفر حقيقي بيقفلك برا. أي أمر بيقفل أو ينهي حساب، اتأكد من الاسم مرتين، وخلي ترمنال root مفتوح لحد ما تتأكد.` },
           ],
           flag: "danger",
           mac: ["linux", R`مفيش [[chage]] ولا [[passwd -l]] على الماك. سياسات الباسورد بـ [[pwpolicy]]، وتعطيل حساب: [[sudo pwpolicy -u ali disableuser]]، والأسهل من System Settings ← Users & Groups.`],
@@ -944,9 +1504,52 @@ sudo -l
 sudo passwd -S root`,
           try: R`من فولدر زي [[/tmp]] اعمل [[export MYVAR=hello]]، وبعدين قارن: [[su sara]] و [[su - sara]] و [[sudo -i]] و [[sudo -s]]، وفي كل واحد اكتب [[whoami; pwd; echo $MYVAR]] وبعدين [[exit]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[sudo -u sara whoami]] و [[sudo whoami]].`, done: R`الأول طبع [[sara]] والتاني [[root]]: [[-u]] بيختار اليوزر اللي الأمر يتنفّذ بيه، ومن غيرها root.` },
-            { lvl: 'تطبيق', t: R`من [[/tmp]] اعمل [[export MYVAR=hello]]، وبعدين [[sudo su sara -c 'echo $(whoami) $(pwd) MYVAR=$MYVAR']]، ونفس الأمر بـ [[sudo su - sara -c]].`, done: R`بدون الشرطة: [[sara /tmp MYVAR=hello]]: فضلت في نفس الفولدر والمتغير عدّى. بالشرطة: [[sara /home/sara MYVAR=]]: دخول نضيف كأنها فتحت ترمنال جديد. عشان كده [[su -]] هو الصح.` },
-            { lvl: 'تحدي', t: R`وانت في [[/tmp]] قارن التلاتة: [[sudo -i pwd]] و [[sudo -s pwd]] و [[sudo -u sara -i pwd]]، وتوقّع كل واحد قبل ما تشغّله.`, done: R`[[sudo -i pwd]] طبع [[/root]] (دخول كامل كـ root)، و [[sudo -s pwd]] طبع [[/tmp]] (shell بصلاحيات root في نفس مكانك)، و [[sudo -u sara -i pwd]] طبع [[/home/sara]]: [[-i]] مع [[-u]] دخول كامل لأي يوزر من غير باسورده.` },
+            { lvl: 'سريع', t: R`[[sudo -u sara whoami]] و [[sudo whoami]].`, done: R`الأول طبع [[sara]] والتاني [[root]]: [[-u]] بيختار اليوزر اللي الأمر يتنفّذ بيه، ومن غيرها root.`, sol: R`~~~bash
+sudo -u sara whoami
+sudo whoami
+~~~
+
+~~~text الناتج
+sara
+root
+~~~
+
+**ليه كده:** [[-u]] بيختار اليوزر اللي الأمر يتنفذ بيه، والافتراضي root. ده بيسألك عن **باسوردك انت** (لو مش NOPASSWD)، مش باسورد sara.
+
+**الغلطة الشائعة:** تستخدم [[sudo su - sara]] عشان تشغّل أمر واحد كـ sara. [[sudo -u sara أمر]] أقصر وبيتسجّل في لوج sudo بالأمر نفسه.` },
+            { lvl: 'تطبيق', t: R`من [[/tmp]] اعمل [[export MYVAR=hello]]، وبعدين [[sudo su sara -c 'echo $(whoami) $(pwd) MYVAR=$MYVAR']]، وبعدين نفس الأمر بـ [[sudo --preserve-env=MYVAR su sara -c]]، وبعدين بـ [[sudo --preserve-env=MYVAR su - sara -c]].`, done: R`الأول: [[sara /tmp MYVAR=]]: فضلت في نفس الفولدر، بس المتغير اتشال قبل ما [[su]] يشتغل أصلًا، لأن [[sudo]] بيعمل [[env_reset]]. التاني (المتغير معدّي من sudo): [[sara /tmp MYVAR=hello]]: [[su]] من غير شرطة ساب البيئة زي ما هي. التالت: [[sara /home/sara MYVAR=]]: الشرطة عملت دخول نضيف كأنها فتحت ترمنال جديد. عشان كده [[su -]] هو الصح.`, sol: R`~~~bash
+cd /tmp
+export MYVAR=hello
+sudo su sara -c 'echo $(whoami) $(pwd) MYVAR=$MYVAR'
+sudo --preserve-env=MYVAR su sara -c 'echo $(whoami) $(pwd) MYVAR=$MYVAR'
+sudo --preserve-env=MYVAR su - sara -c 'echo $(whoami) $(pwd) MYVAR=$MYVAR'
+~~~
+
+~~~text الناتج
+sara /tmp MYVAR=
+sara /tmp MYVAR=hello
+sara /home/sara MYVAR=
+~~~
+
+**ليه كده:** في الأول [[sudo]] نفسه مسح [[MYVAR]] (إعداد [[env_reset]] اللي ظاهر في [[sudo -l]])، فـ [[su]] استلم بيئة نضيفة أصلًا. لما عدّينا المتغير من sudo بـ [[--preserve-env]]، [[su]] من غير شرطة سابه، والفولدر فضل [[/tmp]]. ومع [[su -]] اتعمل دخول كامل: الفولدر الـ home، والمتغيرات من الأول.
+
+**الغلطة الشائعة:** [[su sara]] من غير شرطة وتشغّل برنامج، فيقرا [[PATH]] و [[HOME]] بتوعك انت ويكتب ملفات في أماكن غلط. [[su -]] دايمًا.` },
+            { lvl: 'تحدي', t: R`وانت في [[/tmp]] قارن التلاتة: [[sudo -i pwd]] و [[sudo -s pwd]] و [[sudo -u sara -i pwd]]، وتوقّع كل واحد قبل ما تشغّله.`, done: R`[[sudo -i pwd]] طبع [[/root]] (دخول كامل كـ root)، و [[sudo -s pwd]] طبع [[/tmp]] (shell بصلاحيات root في نفس مكانك)، و [[sudo -u sara -i pwd]] طبع [[/home/sara]]: [[-i]] مع [[-u]] دخول كامل لأي يوزر من غير باسورده.`, sol: R`~~~bash
+cd /tmp
+sudo -i pwd
+sudo -s pwd
+sudo -u sara -i pwd
+~~~
+
+~~~text الناتج
+/root
+/tmp
+/home/sara
+~~~
+
+**ليه كده:** [[-i]] = login shell: زي [[su -]]، بيروح للـ home ويقرا ملفات الدخول. [[-s]] = shell بصلاحيات اليوزر التاني في نفس مكانك وبيئتك تقريبًا. و [[-u sara -i]] دخول كامل كـ sara بباسوردك انت (لو sudo مسموحلك).
+
+**الغلطة الشائعة:** [[sudo -s]] جوه مشروعك وتعمل [[npm install]]: الملفات بتتعمل ملك root جوه فولدرك.` },
           ],
           mac: ["both", R`نفس الأوامر على الماك، و root مقفول هناك كمان، فـ [[sudo -i]] هو الطريق. والفرق إن جروب المديرين اسمه [[admin]].`],
           deep: {
@@ -1127,9 +1730,76 @@ sudo -u deploy sudo -n systemctl restart myapp
 sudo -u deploy sudo -n whoami`,
           try: R`على جهاز تجربة: اعمل يوزر deploy، وادّيله بالقاعدة دي صلاحية [[systemctl restart]] لخدمة واحدة بس من غير باسورد. اتأكد بـ [[sudo -l -U deploy]]، وجرّب كـ deploy أمر مسموح وأمر مش مسموح. وجرّب تحفظ قاعدة غلط (امسح النقطتين بعد NOPASSWD) وشوف visudo بيعمل إيه.`,
           practice: [
-            { lvl: 'سريع', t: R`[[sudo visudo -c]] و [[ls -l /etc/sudoers.d/]].`, done: R`كل ملف طلعله سطر [[parsed OK]]، والملفات اللي في [[sudoers.d]] صلاحياتها [[-r--r-----]] (440) ومالكها [[root root]].` },
-            { lvl: 'تطبيق', t: R`اعمل يوزر deploy وقاعدة الدرس في [[/etc/sudoers.d/deploy]] بـ [[visudo -f]]، وبعدين [[sudo -l -U deploy]] و [[sudo -u deploy sudo -n whoami; echo $?]].`, done: R`[[sudo -l -U deploy]] آخره [[(root) NOPASSWD: /usr/bin/systemctl restart myapp, /usr/bin/systemctl status myapp]]، و [[whoami]] اترفض بـ [[sudo: a password is required]] و [[$?]] بـ 1، أما [[systemctl status myapp]] كـ deploy مبيسألش عن باسورد خالص.` },
-            { lvl: 'تحدي', t: R`(١) اكتب القاعدة غلط في ملف تجربة (امسح النقطتين بعد [[NOPASSWD]]) واختبره بـ [[sudo visudo -cf الملف]]. (٢) انسخ القاعدة الصح باسم [[/etc/sudoers.d/deploy.conf]] بدل [[deploy]] وشوف [[sudo -l -U deploy]].`, done: R`(١) طلّع [[syntax error]] ومعاه رقم السطر والعمود وعلامة [[^]] تحت الغلط، و [[$?]] بـ 1. (٢) القاعدة مبتشتغلش: sudo بيتجاهل أي ملف في [[sudoers.d]] اسمه فيه نقطة أو آخره [[~]]، فـ [[deploy]] مبقاش عنده صلاحية. امسح الملف ده بعدها.` },
+            { lvl: 'سريع', t: R`[[sudo visudo -c]] و [[ls -l /etc/sudoers.d/]].`, done: R`كل ملف طلعله سطر [[parsed OK]]، والملفات اللي في [[sudoers.d]] صلاحياتها [[-r--r-----]] (440) ومالكها [[root root]].`, sol: R`~~~bash
+sudo visudo -c
+ls -l /etc/sudoers.d/
+~~~
+
+~~~text الناتج
+/etc/sudoers: parsed OK
+/etc/sudoers.d/README: parsed OK
+/etc/sudoers.d/ali: parsed OK
+total 8
+-r--r----- 1 root root 1068 Jan 29  2024 README
+-r--r----- 1 root root   27 Dec 23 09:43 ali
+~~~
+
+**ليه كده:** [[-c]] بيفحص الصيغة من غير ما يفتح editor، سطر لكل ملف. والملفات 440 ملك root: sudo نفسه بيرفض أي صلاحيات أوسع.
+
+**اتلقى في التجربة:** ملف [[ali]] في الـ lab كان معمول 644 بالغلط، و [[sudo visudo -c]] طلّع [[/etc/sudoers.d/ali: bad permissions, should be mode 0440]] وكود 1. بعد [[sudo chmod 440]] بقى [[parsed OK]].
+
+**الغلطة الشائعة:** تعمل الملف بـ [[echo ... | sudo tee /etc/sudoers.d/x]] وتنسى الـ chmod. الأحسن [[sudo visudo -f /etc/sudoers.d/x]] (بيعمله 440 ويفحصه قبل الحفظ) أو [[sudo install -m 440]].` },
+            { lvl: 'تطبيق', t: R`اعمل يوزر deploy وقاعدة الدرس في [[/etc/sudoers.d/deploy]] بـ [[visudo -f]]، وبعدين [[sudo -l -U deploy]] و [[sudo -u deploy sudo -n whoami; echo $?]].`, done: R`[[sudo -l -U deploy]] آخره [[(root) NOPASSWD: /usr/bin/systemctl restart myapp, /usr/bin/systemctl status myapp]]، و [[whoami]] اترفض بـ [[sudo: a password is required]] و [[$?]] بـ 1، أما [[systemctl status myapp]] كـ deploy مبيسألش عن باسورد خالص.`, sol: R`~~~text deploy.rule
+Cmnd_Alias MYAPP = /usr/bin/systemctl restart myapp, /usr/bin/systemctl status myapp
+deploy ALL=(root) NOPASSWD: MYAPP
+~~~
+
+~~~bash
+sudo useradd -m -s /bin/bash deploy
+sudo visudo -cf deploy.rule
+sudo install -m 440 -o root -g root deploy.rule /etc/sudoers.d/deploy
+sudo -l -U deploy
+sudo -u deploy sudo -n whoami; echo $?
+sudo -u deploy sudo -n systemctl restart myapp; echo $?
+~~~
+
+~~~text الناتج
+deploy.rule: parsed OK
+Matching Defaults entries for deploy on lab:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User deploy may run the following commands on lab:
+    (root) NOPASSWD: /usr/bin/systemctl restart myapp, /usr/bin/systemctl status myapp
+sudo: a password is required
+1
+systemctl stub: restart myapp
+0
+~~~
+
+**ليه كده:** [[Cmnd_Alias]] اسم للأمرين بالمسار الكامل والـ arguments بالظبط، و [[deploy ALL=(root) NOPASSWD: MYAPP]] = على أي جهاز، كـ root، من غير باسورد، الأوامر دي بس. [[-n]] (non-interactive) بيخلي sudo يفشل بدل ما يسأل عن باسورد، فبتعرف فورًا إن [[whoami]] مش مسموح.
+
+**ملاحظة عن الـ lab:** الـ container مفيهوش systemd، فـ [[/usr/bin/systemctl]] كان سكربت صغير بيطبع الـ arguments، عشان نشوف إن sudo سمح بيه من غير باسورد. قبل ما أعمل الملف ده، نفس الأمر قال [[a password is required]]: sudo بيطابق المسار الكامل، والأمر مش موجود فمفيش قاعدة طابقت.
+
+**الغلطة الشائعة:** [[NOPASSWD: /usr/bin/systemctl]] من غير arguments: كده deploy يقدر يعمل [[systemctl stop]] لأي خدمة، أو [[systemctl edit]] ويكتب أي حاجة كـ root.` },
+            { lvl: 'تحدي', t: R`(١) اكتب القاعدة غلط في ملف تجربة (امسح النقطتين بعد [[NOPASSWD]]) واختبره بـ [[sudo visudo -cf الملف]]. (٢) انسخ القاعدة الصح باسم [[/etc/sudoers.d/deploy.conf]] بدل [[deploy]] وشوف [[sudo -l -U deploy]].`, done: R`(١) طلّع [[syntax error]] ومعاه رقم السطر والعمود وعلامة [[^]] تحت الغلط، و [[$?]] بـ 1. (٢) القاعدة مبتشتغلش: sudo بيتجاهل أي ملف في [[sudoers.d]] اسمه فيه نقطة أو آخره [[~]]، فـ [[deploy]] مبقاش عنده صلاحية. امسح الملف ده بعدها.`, sol: R`~~~bash
+printf 'deploy ALL=(root) NOPASSWD MYAPP\n' > bad.rule
+sudo visudo -cf bad.rule; echo $?
+sudo mv /etc/sudoers.d/deploy /etc/sudoers.d/deploy.conf
+sudo -l -U deploy | tail -3
+sudo mv /etc/sudoers.d/deploy.conf /etc/sudoers.d/deploy
+~~~
+
+~~~text الناتج
+bad.rule:1:28: syntax error
+deploy ALL=(root) NOPASSWD MYAPP
+                           ^~~~~
+1
+User deploy is not allowed to run sudo on lab.
+~~~
+
+**ليه كده:** [[1:28]] السطر الأول العمود 28، والعلامة تحت [[MYAPP]]: من غير النقطتين sudo مش فاهم إن [[NOPASSWD]] tag. و [[visudo -cf]] بيفحص ملف قبل ما يوصل لمكانه، فمستحيل يبوّظ sudo. وملف اسمه فيه نقطة اتجاهل خالص (موثّق في [[man sudoers]] جزء [[@includedir]]: الملفات اللي آخرها [[~]] أو فيها [[.]] مبتتقريش) عشان نسخ الـ editor الاحتياطية زي [[deploy.bak]] متتحسبش.
+
+**الغلطة الشائعة:** تسمّي الملف [[deploy.conf]] عشان «أنضف»، وتقعد تدوّر ليه القاعدة مش شغالة و [[visudo -c]] مش بيشتكي من حاجة (لأنه مش بيقراه أصلًا).` },
           ],
           flag: "danger",
           mac: ["diff", R`[[visudo]] موجود على الماك ونفس الـ syntax، والفولدر [[/private/etc/sudoers.d]] (و [[/etc]] على الماك اختصار لـ [[/private/etc]]). وجروب المديرين [[%admin]] مش [[%sudo]].`],
@@ -1338,9 +2008,54 @@ sudo find / -xdev -perm -4000 -type f 2>/dev/null
 sudo find / -xdev -perm -2000 -type f 2>/dev/null`,
           try: R`اعمل الفولدر وحط عليه setgid و sticky واقرا الأرقام بـ [[stat]]. وبعدين جرّب [[chmod 755]] عليه وشوف الـ s اتشالت ولا لأ، وجرّب [[chmod 00755]]. وفي الآخر اعمل الـ find على جهازك وقارن باللستة اللي في الحل.`,
           practice: [
-            { lvl: 'سريع', t: R`[[ls -l /usr/bin/passwd]] و [[stat -c '%a %A' /usr/bin/passwd]].`, done: R`فيه [[s]] مكان x بتاع المالك ([[-rwsr-xr-x]])، و [[stat]] طبع [[4755]]: الـ 4 هي setuid، وعشان كده اليوزر العادي يقدر يغيّر باسورده في [[/etc/shadow]].` },
-            { lvl: 'تطبيق', t: R`[[sudo mkdir -p /srv/shared]] و [[sudo chmod 1777 /srv/shared]]. كـ ali اعمل [[/srv/shared/a.txt]]، وكـ mona حاول [[rm -f /srv/shared/a.txt]].`, done: R`mona خدت [[cannot remove '/srv/shared/a.txt': Operation not permitted]] رغم إن الفولدر 777: الـ sticky bit (الـ 1) بيخلّي كل واحد يمسح ملفاته بس، زي [[/tmp]].` },
-            { lvl: 'تحدي', t: R`[[chmod 2775]] و [[chmod +t]] على [[/srv/shared]] واقرا [[stat -c '%a %A']]، وبعدين [[chmod 755]] واقرا تاني، وبعدين [[chmod 00755]].`, done: R`الأول [[3775 drwxrwsr-t]]. بعد [[chmod 755]]: [[2755 drwxr-sr-x]]: الـ sticky راح بس الـ setgid **فضل** (على الفولدرات GNU chmod مبيشيلهاش بالأرقام). بعد [[00755]]: [[755 drwxr-xr-x]].` },
+            { lvl: 'سريع', t: R`[[ls -l /usr/bin/passwd]] و [[stat -c '%a %A' /usr/bin/passwd]].`, done: R`فيه [[s]] مكان x بتاع المالك ([[-rwsr-xr-x]])، و [[stat]] طبع [[4755]]: الـ 4 هي setuid، وعشان كده اليوزر العادي يقدر يغيّر باسورده في [[/etc/shadow]].`, sol: R`~~~bash
+ls -l /usr/bin/passwd
+stat -c '%a %A' /usr/bin/passwd
+~~~
+
+~~~text الناتج
+-rwsr-xr-x 1 root root 64152 May 30  2024 /usr/bin/passwd
+4755 -rwsr-xr-x
+~~~
+
+**ليه كده:** [[s]] مكان x المالك = setuid: البرنامج بيشتغل بصلاحيات **صاحبه** (root) مهما كان مين شغّله. فـ [[passwd]] يقدر يكتب في [[/etc/shadow]] (640 root) لما يوزر عادي يغيّر باسورده، والبرنامج نفسه بيسمح لكل واحد يغيّر باسورده هو بس.
+
+**الغلطة الشائعة:** تحط setuid على سكربت bash عشان «يشتغل كـ root». لينكس بيتجاهل setuid على السكربتات أصلًا، والطريقة الصح قاعدة sudo لأمر محدد.` },
+            { lvl: 'تطبيق', t: R`[[sudo mkdir -p /srv/shared]] و [[sudo chmod 1777 /srv/shared]]. كـ ali اعمل [[/srv/shared/a.txt]]، وكـ mona حاول [[rm -f /srv/shared/a.txt]].`, done: R`mona خدت [[cannot remove '/srv/shared/a.txt': Operation not permitted]] رغم إن الفولدر 777: الـ sticky bit (الـ 1) بيخلّي كل واحد يمسح ملفاته بس، زي [[/tmp]].`, sol: R`~~~bash
+sudo mkdir -p /srv/shared
+sudo chmod 1777 /srv/shared
+touch /srv/shared/a.txt            # كـ ali
+sudo -u mona rm -f /srv/shared/a.txt; echo $?
+ls /srv/shared
+~~~
+
+~~~text الناتج
+rm: cannot remove '/srv/shared/a.txt': Operation not permitted
+1
+a.txt
+~~~
+
+**ليه كده:** في فولدر عادي، اللي عنده w على الفولدر يقدر يمسح **أي** ملف جواه (المسح تعديل في الفولدر مش في الملف). الـ sticky bit بيضيف شرط: تمسح أو تغيّر اسم ملف لو انت صاحبه أو صاحب الفولدر أو root. و [[-f]] مبيخبّيش ده.
+
+**الغلطة الشائعة:** [[chmod 777]] على فولدر مشترك من غير الـ 1: أي حد يقدر يمسح شغل زمايله.` },
+            { lvl: 'تحدي', t: R`[[chmod 2775]] و [[chmod +t]] على [[/srv/shared]] واقرا [[stat -c '%a %A']]، وبعدين [[chmod 755]] واقرا تاني، وبعدين [[chmod 00755]].`, done: R`الأول [[3775 drwxrwsr-t]]. بعد [[chmod 755]]: [[2755 drwxr-sr-x]]: الـ sticky راح بس الـ setgid **فضل** (على الفولدرات GNU chmod مبيشيلهاش بالأرقام). بعد [[00755]]: [[755 drwxr-xr-x]].`, sol: R`~~~bash
+sudo chmod 2775 /srv/shared; sudo chmod +t /srv/shared
+stat -c '%a %A' /srv/shared
+sudo chmod 755 /srv/shared
+stat -c '%a %A' /srv/shared
+sudo chmod 00755 /srv/shared
+stat -c '%a %A' /srv/shared
+~~~
+
+~~~text الناتج
+3775 drwxrwsr-t
+2755 drwxr-sr-x
+755 drwxr-xr-x
+~~~
+
+**ليه كده:** 3 = 2 (setgid، الـ [[s]] مكان x الجروب) + 1 (sticky، الـ [[t]] مكان x الباقي). [[chmod 755]] بـ ٣ أرقام شال الـ sticky بس ساب الـ setgid: GNU chmod على الفولدرات مبيشيلش setuid و setgid إلا لو كتبتهم صراحة (موثّق في [[info coreutils]] «Directories and the Set-User-ID and Set-Group-ID Bits»). [[00755]] بالـ 0 الزيادة شالهم.
+
+**الغلطة الشائعة:** تفتكر [[chmod 755]] «رجّع الفولدر للعادي» والملفات الجديدة لسه بتاخد جروب الفولدر. اقرا [[stat]] بعدها دايمًا.` },
           ],
           mac: ["both", R`نفس الفكرة والحروف على الماك، و [[find / -perm -4000 -type f 2>/dev/null]] شغال (من غير [[-xdev]] هياخد وقت). و [[/tmp]] هناك اختصار لـ [[/private/tmp]] وعليه t.`],
           deep: {
@@ -1561,9 +2276,53 @@ umask 022
 echo 'umask 027' >> ~/.bashrc`,
           try: R`في [[~/lab]] جرّب ٤ قيم (022 و 002 و 027 و 077)، وفي كل مرة اعمل ملف وفولدر واقرا صلاحياتهم. وبعدين جرّب [[umask 033]] وتوقّع النتيجة قبل ما تشوفها.`,
           practice: [
-            { lvl: 'سريع', t: R`[[umask 027]]، وبعدين [[touch f]] و [[mkdir d]] و [[stat -c '%a %n' f d]].`, done: R`[[f]] بـ [[640]] و [[d]] بـ [[750]]: الملفات بتبدأ من 666 والفولدرات من 777 والـ umask بيشيل منهم.` },
-            { lvl: 'تطبيق', t: R`اعمل ملف مفتاح محمي من أول لحظة من غير ما تغيّر الـ umask بتاع الترمنال: [[(umask 077; touch key.txt)]] وبعدين [[umask]] و [[stat -c %a key.txt]].`, done: R`[[key.txt]] بـ [[600]] من غير [[chmod]]، و [[umask]] بعدها لسه القيمة القديمة: القوسين شغّلوا subshell والتغيير مات معاه.` },
-            { lvl: 'تحدي', t: R`توقّع الأول، وبعدين جرّب [[umask 033]] وملف وفولدر.`, done: R`الملف [[644]] والفولدر [[744]]: الفولدر من غير x للجروب والباقي، فمحدش غيرك يقدر يدخله رغم إن عنده [[r]]. عشان كده الـ umask بيبقى 022 أو 027 أو 077، مش أرقام فردية.` },
+            { lvl: 'سريع', t: R`[[umask 027]]، وبعدين [[touch f]] و [[mkdir d]] و [[stat -c '%a %n' f d]].`, done: R`[[f]] بـ [[640]] و [[d]] بـ [[750]]: الملفات بتبدأ من 666 والفولدرات من 777 والـ umask بيشيل منهم.`, sol: R`~~~bash
+umask 027
+touch f; mkdir d
+stat -c "%a %n" f d
+~~~
+
+~~~text الناتج
+640 f
+750 d
+~~~
+
+**ليه كده:** الملفات بتتعمل من 666 (من غير x) والفولدرات من 777، والـ umask بيقول البتات اللي **تتشال**: 027 = متشيلش حاجة من المالك، وشيل w من الجروب، وشيل كل حاجة من الباقي. 666 → 640، و 777 → 750.
+
+**الغلطة الشائعة:** تطرح بالحساب العادي (666 − 027 = 639). ده شيل بتات مش طرح: 6 مع شيل 7 = 0.` },
+            { lvl: 'تطبيق', t: R`اعمل ملف مفتاح محمي من أول لحظة من غير ما تغيّر الـ umask بتاع الترمنال: [[(umask 077; touch key.txt)]] وبعدين [[umask]] و [[stat -c %a key.txt]].`, done: R`[[key.txt]] بـ [[600]] من غير [[chmod]]، و [[umask]] بعدها لسه القيمة القديمة: القوسين شغّلوا subshell والتغيير مات معاه.`, sol: R`~~~bash
+umask            # كانت 0027 من التمرين اللي فات
+(umask 077; touch key.txt)
+umask
+stat -c %a key.txt
+~~~
+
+~~~text الناتج
+0027
+0027
+600
+~~~
+
+**ليه كده:** القوسين بيشغّلوا subshell: process ابن ورث الـ umask وغيّره لنفسه، وعمل الملف، ومات. فالملف اتعمل 600 من أول لحظة (مفيش ثانية كان فيها مقروء لحد)، والترمنال الأصلي معرفش حاجة.
+
+**الغلطة الشائعة:** [[touch key.txt && chmod 600 key.txt]]: بين الأمرين الملف كان 644 لحظة. على جهاز عليه يوزرز تانيين، ده وقت كفاية لبرنامج يفتحه.` },
+            { lvl: 'تحدي', t: R`توقّع الأول، وبعدين جرّب [[umask 033]] وملف وفولدر.`, done: R`الملف [[644]] والفولدر [[744]]: الفولدر من غير x للجروب والباقي، فمحدش غيرك يقدر يدخله رغم إن عنده [[r]]. عشان كده الـ umask بيبقى 022 أو 027 أو 077، مش أرقام فردية.`, sol: R`~~~bash
+umask 033
+touch f; mkdir d
+stat -c "%a %A %n" f d
+sudo -u mona bash -c "cd $PWD/d; echo rc=\$?"
+~~~
+
+~~~text الناتج
+644 -rw-r--r-- f
+744 drwxr--r-- d
+bash: line 1: cd: /home/ali/lab/um2/d: Permission denied
+rc=1
+~~~
+
+**ليه كده:** 033 بيشيل w و x من الجروب والباقي. الملف أصلًا مفيهوش x فطلع 644 عادي، بس الفولدر خسر x: 744. يوزر تاني معاه [[r]] على الفولدر بس من غير [[x]]، فمقدرش يدخله (فتحت الفولدرات اللي فوقه مؤقتًا عشان أتأكد إن ده السبب).
+
+**الغلطة الشائعة:** تحط umask بأرقام فيها 3 أو 1 (بيشيل x لوحده): الفولدرات بتبوظ بالشكل ده. القيم المفيدة 022 و 027 و 077.` },
           ],
           mac: ["both", R`نفس الكلام، والافتراضي على الماك [[0022]]. ولو عايزها ثابتة لكل البرامج مش الترمنال بس: [[sudo launchctl config user umask 027]] وبعدين ريستارت.`],
           deep: {
@@ -1744,9 +2503,84 @@ sudo setfacl -x u:ali /srv/reports/q3.txt
 sudo setfacl -b /srv/reports`,
           try: R`اعمل [[/srv/reports]] ملك mona بـ [[chmod 750]] واتأكد إن ali مش قادر يعمل [[ls]] فيه. ادّيله ACL واتأكد إنه بقى يقدر. وبعدين خلّي mona تعمل ملف جديد جوه وشوف ali عنده صلاحية عليه ولا لأ، قبل [[-d]] وبعدها. وفي الآخر اعمل [[chmod 750]] تاني على الفولدر واقرا [[getfacl]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[/srv/reports]] ملك mona و [[750]]. كـ ali [[ls /srv/reports]]، وبعدين [[sudo setfacl -m u:ali:rwx /srv/reports]] وجرّب تاني و [[ls -ld /srv/reports]].`, done: R`الأول [[Permission denied]]، وبعد الـ ACL نجح، و [[ls -ld]] آخر الصلاحيات فيه [[+]] ([[drwxrwx---+]]): العلامة اللي بتقولك «فيه ACL، اقرا [[getfacl]]».` },
-            { lvl: 'تطبيق', t: R`خلّي mona تعمل ملف [[n1]] جوه واقرا [[getfacl n1]]، وبعدين [[sudo setfacl -d -m u:ali:rwx /srv/reports]] وتعمل [[n2]] واقرا [[getfacl n2]].`, done: R`[[n1]] مفيهوش سطر لـ ali (الـ ACL على الفولدر مش بيتورّث لوحده)، و [[n2]] فيه [[user:ali:rwx]] وجنبه [[#effective:rw-]] لأن الملفات الجديدة مبتاخدش x.` },
-            { lvl: 'تحدي', t: R`بعد الـ ACL اعمل [[sudo chmod 750 /srv/reports]] واقرا [[getfacl /srv/reports]]، وجرّب كـ ali تعمل ملف جوه. وبعدين صلّحها بـ [[sudo setfacl -m m::rwx /srv/reports]]، وفي الآخر [[sudo setfacl -b /srv/reports]].`, done: R`بعد [[chmod 750]] السطر بقى [[user:ali:rwx #effective:r-x]] و [[mask::r-x]]، و ali مقدرش يعمل ملف: [[chmod]] على ملف عليه ACL بيغيّر الـ mask مش الجروب. بعد [[m::rwx]] رجع يقدر، وبعد [[-b]] الـ [[+]] اختفت من [[ls -ld]].` },
+            { lvl: 'سريع', t: R`[[/srv/reports]] ملك mona و [[750]]. كـ ali [[ls /srv/reports]]، وبعدين [[sudo setfacl -m u:ali:rwx /srv/reports]] وجرّب تاني و [[ls -ld /srv/reports]].`, done: R`الأول [[Permission denied]]، وبعد الـ ACL نجح، و [[ls -ld]] آخر الصلاحيات فيه [[+]] ([[drwxrwx---+]]): العلامة اللي بتقولك «فيه ACL، اقرا [[getfacl]]».`, sol: R`~~~bash
+sudo mkdir -p /srv/reports; sudo chown mona:mona /srv/reports; sudo chmod 750 /srv/reports
+ls /srv/reports; echo $?
+sudo setfacl -m u:ali:rwx /srv/reports
+ls /srv/reports; echo $?
+ls -ld /srv/reports
+~~~
+
+~~~text الناتج
+ls: cannot open directory '/srv/reports': Permission denied
+2
+0
+drwxrwx---+ 2 mona mona 4096 Dec 23 10:21 /srv/reports
+~~~
+
+**ليه كده:** ali مش المالك ولا في جروب mona، فكان «الباقي» [[---]]. الـ ACL بتضيف سطر صلاحيات ليوزر بالاسم من غير ما تغيّر المالك ولا الجروب. و [[+]] في آخر الصلاحيات معناها «فيه ACL». (الـ [[rwx]] اللي في نص [[ls -ld]] بقت الـ mask مش الجروب؛ التمرين التالت.)
+
+**الغلطة الشائعة:** تشوف [[drwxrwx---]] وتفتكر إن جروب [[mona]] بقى يكتب. لما تلاقي [[+]]، اقرا [[getfacl]].` },
+            { lvl: 'تطبيق', t: R`خلّي mona تعمل ملف [[n1]] جوه واقرا [[getfacl n1]]، وبعدين [[sudo setfacl -d -m u:ali:rwx /srv/reports]] وتعمل [[n2]] واقرا [[getfacl n2]].`, done: R`[[n1]] مفيهوش سطر لـ ali (الـ ACL على الفولدر مش بيتورّث لوحده)، و [[n2]] فيه [[user:ali:rwx]] وجنبه [[#effective:rw-]] لأن الملفات الجديدة مبتاخدش x.`, sol: R`~~~bash
+sudo -u mona touch /srv/reports/n1
+getfacl /srv/reports/n1
+sudo setfacl -d -m u:ali:rwx /srv/reports
+sudo -u mona touch /srv/reports/n2
+getfacl /srv/reports/n2
+~~~
+
+~~~text الناتج
+getfacl: Removing leading '/' from absolute path names
+# file: srv/reports/n1
+# owner: mona
+# group: mona
+user::rw-
+group::rw-
+other::r--
+
+getfacl: Removing leading '/' from absolute path names
+# file: srv/reports/n2
+# owner: mona
+# group: mona
+user::rw-
+user:ali:rwx	#effective:rw-
+group::r-x	#effective:r--
+mask::rw-
+other::---
+~~~
+
+**ليه كده:** [[-m]] على الفولدر بيأثر على الفولدر نفسه بس. [[-d]] (default) بتعمل «قالب» بيتنسخ على أي حاجة جديدة جواه، فـ [[n2]] اتولد وفيه [[user:ali:rwx]]. و [[#effective:rw-]] لأن الملفات الجديدة بتتعمل من غير x، فالـ mask بقى [[rw-]] وبيقص أي حاجة أكبر منه.
+
+**الغلطة الشائعة:** تعمل [[-d]] بس وتنسى الملفات اللي موجودة: الـ default للجديد بس. للقديم [[setfacl -R -m u:ali:rwX]].` },
+            { lvl: 'تحدي', t: R`بعد الـ ACL اعمل [[sudo chmod 750 /srv/reports]] واقرا [[getfacl /srv/reports]]، وجرّب كـ ali تعمل ملف جوه. وبعدين صلّحها بـ [[sudo setfacl -m m::rwx /srv/reports]]، وفي الآخر [[sudo setfacl -b /srv/reports]].`, done: R`بعد [[chmod 750]] السطر بقى [[user:ali:rwx #effective:r-x]] و [[mask::r-x]]، و ali مقدرش يعمل ملف: [[chmod]] على ملف عليه ACL بيغيّر الـ mask مش الجروب. بعد [[m::rwx]] رجع يقدر، وبعد [[-b]] الـ [[+]] اختفت من [[ls -ld]].`, sol: R`~~~bash
+sudo chmod 750 /srv/reports
+getfacl /srv/reports | head -8
+touch /srv/reports/mine; echo $?
+sudo setfacl -m m::rwx /srv/reports
+touch /srv/reports/mine; echo $?
+sudo setfacl -b /srv/reports
+ls -ld /srv/reports
+~~~
+
+~~~text الناتج
+getfacl: Removing leading '/' from absolute path names
+# file: srv/reports
+# owner: mona
+# group: mona
+user::rwx
+user:ali:rwx	#effective:r-x
+group::r-x
+mask::r-x
+other::---
+touch: cannot touch '/srv/reports/mine': Permission denied
+1
+0
+drwxr-x--- 2 mona mona 4096 Dec 23 10:21 /srv/reports
+~~~
+
+**ليه كده:** على ملف عليه ACL، الرقم اللي في النص في [[chmod]] بيتحط في الـ **mask**، والـ mask هو أقصى صلاحية لأي سطر ACL (ما عدا المالك والباقي). [[chmod 750]] خلّى الـ mask [[r-x]]، فسطر ali اتقص لـ [[r-x]] وما قدرش يكتب. [[m::rwx]] رجّع الـ mask، و [[-b]] شال كل الـ ACL والـ [[+]] اختفت.
+
+**الغلطة الشائعة:** سكربت صلاحيات زي [[chmod -R 750]] يتشغّل على فولدر عليه ACL، وفجأة ناس كانت بتكتب مبقتش تكتب ومحدش فاهم ليه. [[getfacl]] بيقولك [[#effective]].` },
           ],
           mac: ["diff", R`الماك عنده ACL بشكل تاني ومفيش setfacl: [[chmod +a "ali allow read,write,execute" dir]] يضيف، و [[ls -le]] يعرضها، و [[chmod -a "ali allow read,write,execute" dir]] يشيل.`],
           deep: {
@@ -1974,9 +2808,70 @@ echo "wipe" | sudo tee /var/log/myapp.log
 sudo chattr -a /var/log/myapp.log`,
           try: R`في [[~/lab]]: اعمل ملف وحط عليه [[+i]]، وجرّب تمسحه وتعدّله وتغيّر اسمه وتعمله chmod، حتى بـ sudo. شيلها وامسحه. وبعدين جرّب [[+a]] على ملف لوج: ضيف سطر بـ [[>>]] واكتب فوقه بـ [[>]]. ومتنساش [[-a]] في الآخر.`,
           practice: [
-            { lvl: 'سريع', t: R`في [[~/lab]]: [[sudo chattr +i .env]] و [[lsattr .env]] و [[sudo rm -f .env]]، وبعدين [[sudo chattr -i .env]].`, done: R`[[lsattr]] فيه حرف [[i]] وسط الشرطات (على ext4 بيبقى [[----i---------e-------]])، و [[rm]] حتى بـ sudo و [[-f]] طلّع [[Operation not permitted]]، وبعد [[-i]] [[lsattr]] رجع من غير [[i]].` },
-            { lvl: 'تطبيق', t: R`لوج append-only: [[sudo touch /var/log/myapp.log]] و [[sudo chattr +a]] عليه، وبعدين [[echo ok | sudo tee -a /var/log/myapp.log]] و [[echo wipe | sudo tee /var/log/myapp.log]]. وفي الآخر [[sudo chattr -a]].`, done: R`[[tee -a]] نجح والسطر اتضاف، و [[tee]] من غير [[-a]] طلّع [[Operation not permitted]] والسطور القديمة لسه موجودة: حتى root ميقدرش يمسح اللوج.` },
-            { lvl: 'تحدي', t: R`على [[.env]] عليه [[+i]] جرّب كيوزرك صاحب الملف: [[chmod 600 .env]] و [[mv .env x]] و [[echo x >> .env]]. وقارن الرسالة برسالة [[cat /etc/shadow]].`, done: R`التلاتة [[Operation not permitted]] حتى وانت صاحب الملف، أما [[cat /etc/shadow]] [[Permission denied]]. الأولى «ممنوع على أي حد» والتانية «انت معندكش صلاحية». ولو root قالك [[Operation not permitted]] على ملف عادي، أول أمر [[lsattr]]. وفي الآخر [[sudo chattr -i .env]].` },
+            { lvl: 'سريع', t: R`في [[~/lab]]: [[sudo chattr +i .env]] و [[lsattr .env]] و [[sudo rm -f .env]]، وبعدين [[sudo chattr -i .env]].`, done: R`[[lsattr]] فيه حرف [[i]] وسط الشرطات (على ext4 بيبقى [[----i---------e-------]])، و [[rm]] حتى بـ sudo و [[-f]] طلّع [[Operation not permitted]]، وبعد [[-i]] [[lsattr]] رجع من غير [[i]].`, sol: R`~~~bash
+echo "DB_PASS=secret" > .env
+sudo chattr +i .env
+lsattr .env
+sudo rm -f .env; echo $?
+sudo chattr -i .env
+lsattr .env
+~~~
+
+~~~text الناتج (ext4، container معاه CAP_LINUX_IMMUTABLE)
+----i---------e------- .env
+rm: cannot remove '.env': Operation not permitted
+1
+--------------e------- .env
+~~~
+
+**ليه كده:** [[+i]] (immutable) علامة على مستوى الـ filesystem: الملف ميتعدّلش ولا يتمسح ولا يتغيّر اسمه، **حتى من root**، لحد ما حد يشيلها بـ [[-i]]. الـ [[e]] (extents) طبيعية على ext4. (Docker بيمنع chattr من غير الصلاحية [[LINUX_IMMUTABLE]]، فالـ container اتشغّل بـ [[--cap-add LINUX_IMMUTABLE]].)
+
+**الغلطة الشائعة:** تنسى إنك عملت [[+i]]، وبعد شهور [[apt upgrade]] يفشل يحدّث ملف في [[/etc]] ومحدش فاهم ليه.` },
+            { lvl: 'تطبيق', t: R`لوج append-only: [[sudo touch /var/log/myapp.log]] و [[sudo chattr +a]] عليه، وبعدين [[echo ok | sudo tee -a /var/log/myapp.log]] و [[echo wipe | sudo tee /var/log/myapp.log]]. وفي الآخر [[sudo chattr -a]].`, done: R`[[tee -a]] نجح والسطر اتضاف، و [[tee]] من غير [[-a]] طلّع [[Operation not permitted]] والسطور القديمة لسه موجودة: حتى root ميقدرش يمسح اللوج.`, sol: R`~~~bash
+sudo touch /data/myapp.log
+sudo chattr +a /data/myapp.log
+echo ok | sudo tee -a /data/myapp.log
+echo wipe | sudo tee /data/myapp.log; echo $?
+cat /data/myapp.log
+sudo rm -f /data/myapp.log; echo $?
+sudo chattr -a /data/myapp.log
+~~~
+
+~~~text الناتج
+ok
+wipe
+tee: /data/myapp.log: Operation not permitted
+1
+ok
+rm: cannot remove '/data/myapp.log': Operation not permitted
+1
+~~~
+
+**ليه كده:** [[+a]] (append only): الإضافة في الآخر مسموحة، وأي فتح للكتابة من الأول أو مسح ممنوع حتى لـ root. [[tee]] طبع [[wipe]] على الشاشة (ده شغله) بس فشل يفتح الملف، والسطر القديم فضل. (في الـ lab اللوج على [[/data]] (volume ext4) بدل [[/var/log]]؛ نفس السلوك.)
+
+**الغلطة الشائعة:** [[+a]] على لوج بيعمله logrotate rotate: الـ rotate هيفشل لأنه محتاج يغيّر الاسم أو يفضّي الملف.` },
+            { lvl: 'تحدي', t: R`على [[.env]] عليه [[+i]] جرّب كيوزرك صاحب الملف: [[chmod 600 .env]] و [[mv .env x]] و [[echo x >> .env]]. وقارن الرسالة برسالة [[cat /etc/shadow]].`, done: R`التلاتة [[Operation not permitted]] حتى وانت صاحب الملف، أما [[cat /etc/shadow]] [[Permission denied]]. الأولى «ممنوع على أي حد» والتانية «انت معندكش صلاحية». ولو root قالك [[Operation not permitted]] على ملف عادي، أول أمر [[lsattr]]. وفي الآخر [[sudo chattr -i .env]].`, sol: R`~~~bash
+sudo chattr +i .env
+chmod 600 .env; echo $?
+mv .env x; echo $?
+echo x >> .env; echo $?
+cat /etc/shadow
+sudo chattr -i .env
+~~~
+
+~~~text الناتج
+chmod: changing permissions of '.env': Operation not permitted
+1
+mv: cannot move '.env' to 'x': Operation not permitted
+1
+bash: .env: Operation not permitted
+1
+cat: /etc/shadow: Permission denied
+~~~
+
+**ليه كده:** «Operation not permitted» (EPERM) = العملية ممنوعة بغض النظر عن صلاحياتك، وده اللي [[+i]] بيعمله حتى لصاحب الملف. «Permission denied» (EACCES) = صلاحيات الملف مش بتسمحلك انت.
+
+**الغلطة الشائعة:** تشوف [[Operation not permitted]] كـ root فتجرّب [[chmod 777]] و [[chown]]، والاتنين يفشلوا بنفس الرسالة. أول خطوة [[lsattr]].` },
           ],
           flag: "danger",
           mac: ["diff", R`الماك مفيهوش chattr: [[sudo chflags schg file]] (system immutable، زي [[+i]]) و [[chflags uchg file]] (صاحبه يقدر يشيلها)، و [[ls -lO]] بيعرض الـ flags، و [[chflags noschg]] تشيلها. و [[schg]] في الوضع العادي محتاجة sudo بس، أما لو الجهاز في securelevel أعلى فمش هتتشال غير من recovery.`],
