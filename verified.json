@@ -6240,9 +6240,9 @@
   "on": "Windows 11 pwsh 7 + Node 24.22.1 + Chrome 158 (C:\\lab\\shot); Linux: debian:bookworm-slim Chromium 156 in Docker; docs: chrome_result_codes.h, user_data_dir.md"
  },
  "diag|GOMEMLIMIT والـ CPU": {
-  "hash": "89519bb71a4d",
-  "date": "2026-11-03",
-  "on": "privileged ubuntu:24.04 netns/TUN + dnsmasq lab, golang image, read-only Windows event log/mutex; netsh/route changes from docs"
+  "hash": "4a24cd8129c9",
+  "date": "2026-12-23",
+  "on": "ci: docker golang 1.25 و 1.26"
  },
  "diag|Grafana provisioning": {
   "hash": "09e3e9782c15",
