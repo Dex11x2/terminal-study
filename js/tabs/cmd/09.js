@@ -1076,6 +1076,64 @@ SUCCESS: The scheduled task "HelloOnce" was successfully deleted.
 
 ---
 
+## ٩. اقرا مهام ويندوز نفسها: [[schtasks /query]] من غير ما تغيّر حاجة
+
+الأقسام اللي فاتت بتعمل وتمسح. الأمان إنك تتعلم القراية الأول على المهام اللي ويندوز عاملها لوحده (مفيش أي تغيير هنا):
+
+~~~text الناتج (اتشغّل فعلًا: schtasks /query /fo csv /nh | find /c /v "")
+284
+~~~
+
+يعني 284 مهمة على جهاز ويندوز 11 جديد تقريبًا. واحدة منهم بالاسم الكامل (فولدر + اسم):
+
+~~~text الناتج (اتشغّل فعلًا: schtasks /query /tn "\Microsoft\Windows\Defrag\ScheduledDefrag")
+
+Folder: \Microsoft\Windows\Defrag
+TaskName                                 Next Run Time          Status         
+======================================== ====================== ===============
+ScheduledDefrag                          N/A                    Ready          
+~~~
+
+و [[/v /fo list]] عليها (سطور مختارة، واسم الجهاز متغيّر):
+
+~~~text الناتج (اتشغّل فعلًا)
+HostName:                             LAB-PC
+TaskName:                             \Microsoft\Windows\Defrag\ScheduledDefrag
+Last Run Time:                        12/19/2026 7:06:14 PM
+Last Result:                          0
+Author:                               Microsoft Corporation
+Task To Run:                          %windir%\system32\defrag.exe -c -h -o -$
+Run As User:                          SYSTEM
+Schedule Type:                        On demand only
+~~~
+
+[[Task To Run]] بيقولك المهمة بتشغّل إيه بالظبط، و [[Run As User: SYSTEM]] إنها بصلاحيات النظام، و [[On demand only]] إن ويندوز بيشغّلها من الصيانة التلقائية مش بميعاد ثابت.
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[schtasks /query]] | يعرض المهام (من غير [[/tn]] كلهم) | 284 سطر بـ [[/fo csv /nh]] |
+| [[schtasks /fo csv]] | الشكل: [[table]] أو [[list]] أو [[csv]] | [["\Microsoft\Windows\Defrag\ScheduledDefrag","N/A","Ready"]] |
+| [[schtasks /nh]] | من غير سطر العناوين (مع table و csv بس) | السطر فوق من غير [["TaskName","Next Run Time","Status"]] |
+| [[schtasks /v]] | كل الخانات | 28 خانة للمهمة دي |
+| [[schtasks /xml]] | المهمة كـ XML زي ما Task Scheduler بيخزنها | أول سطر [[<?xml version="1.0" encoding="UTF-16"?>]] |
+| [[schtasks /end]] | يوقف مهمة شغالة دلوقتي (من غير ما يعطلها) | على اسم مش موجود: [[ERROR: The system cannot find the file specified.]] وكود 1 |
+
+واسم مش موجود في [[/query]] بيطلّع نفس [[ERROR: The system cannot find the file specified.]] وكود 1، فـ [[schtasks /query /tn "X" >nul 2>&1 && echo exists]] اختبار جاهز قبل [[/create]].
+
+### switches تانية لـ [[/create]] (من الوثائق)
+
+دي بتغيّر الجدولة، فمن صفحة Microsoft Learn مش متجرّبة هنا:
+
+| الـ switch | معناه | مثال |
+|---|---|---|
+| [[schtasks /mo]] | التكرار (modifier): كل كام وحدة من [[/sc]] | [[/sc minute /mo 15]] كل ربع ساعة، [[/sc daily /mo 2]] يوم آه ويوم لأ |
+| [[schtasks /et]] | ساعة النهاية للتكرار في اليوم | [[/sc minute /mo 30 /st 09:00 /et 17:00]] كل نص ساعة في ساعات الشغل |
+| [[schtasks /k]] | يوقف المهمة لما توصل [[/et]] أو [[/du]] لو لسه شغالة | مع [[/et]] |
+| [[schtasks /it]] | تشتغل بس واليوزر داخل (interactive) | مهمة بتفتح نافذة |
+| [[schtasks /du]] | مدة التكرار بدل [[/et]] | [[/du 02:00]] ساعتين |
+
+---
+
 ## الخلاصة
 
 | العملية | الشكل |
@@ -3712,6 +3770,17 @@ Access is denied.
 
 [[5]] هو كود Access is denied في ويندوز كله، و [[%errorlevel%]] بعد [[net]] بيطلع [[2]].
 
+نفس الشغل بـ [[sc]] (من وثائق Microsoft، مااتشغّلش هنا لأنه بيوقف خدمة أو يعمل خدمة أو يمسحها):
+
+| الأمر | بيعمل إيه | الفرق عن [[net]] |
+|---|---|---|
+| [[sc stop Spooler]] | يبعت أمر الإيقاف ويرجع **على طول** بحالة [[STOP_PENDING]] | [[net stop]] بيستنى لحد ما الخدمة تقف فعلًا، وبيوقف الخدمات المعتمدة عليها بعد ما يسأل |
+| [[sc start Spooler]] | يبدأ الخدمة ويرجع بحالة [[START_PENDING]] | [[net start]] بيستنى، و [[sc start]] بيقبل arguments للخدمة |
+| [[sc create LabSvc binPath= "C:\lab\svc.exe"]] | يسجّل خدمة جديدة. المسافة **بعد** [[=]] لازمة زي [[start= demand]] | مفيش مقابل في [[net]] |
+| [[sc delete LabSvc]] | يعلّم الخدمة للمسح (بتتمسح فعلًا لما تقف وكل اللي فاتحها يقفله) | مفيش مقابل في [[net]] |
+
+في سكربت بيوقف خدمة ويكمّل شغل عليها، [[net stop]] أأمن لأنه بيستنى. ولو استخدمت [[sc stop]]، لف بـ [[sc query]] لحد ما [[STATE]] يبقى [[STOPPED]] (القسم ٢ فوق).
+
 ---
 
 ## ٨. [[sc config Spooler start= demand]]
@@ -4463,6 +4532,22 @@ errorlevel 0. ولو مفيش نتايج ([[/f "zzzlab"]]): [[End of search: 0 m
 - [[/t REG_DWORD]] نوع واحد بس.
 - [[/ve]] القيمة الافتراضية اللي ملهاش اسم: [[reg query "HKCU\Environment" /ve]] طبع [[(Default)    REG_SZ    (value not set)]].
 
+### كل switches البحث على مفتاح معمل
+
+عملت مفتاح تجربة [[HKCU\Software\LabCourse]] فيه [[App]] (قيم [[Name=Shop]] و [[name2=shop]]) و [[AppData]] (قيمة [[Port]] DWORD = 3000) و [[Shop]] فاضي، وجربت ([[reg delete HKCU\Software\LabCourse /f]] في الآخر):
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[reg query /f]] | الكلمة، في كل حاجة (أسامي مفاتيح وقيم وبيانات)، من غير capital | [[/f shop /s]]: [[Name]] و [[name2]] والمفتاح [[Shop]]، [[3 match(es)]] |
+| [[reg /k]] | في أسامي المفاتيح بس | [[/f app /k /s]]: [[App]] و [[AppData]]، [[2 match(es)]] |
+| [[reg /c]] | يفرّق capital و small | [[/f Shop /s /c]]: [[Name]] (بياناته Shop) والمفتاح [[Shop]] بس، من غير [[name2]] |
+| [[reg /e]] | تطابق كامل مش جزء من الاسم | [[/f App /s /k /e]]: [[App]] بس من غير [[AppData]] |
+| [[reg /d]] | في البيانات بس | [[/f 3000 /s /d]] لقى [[Port    REG_DWORD    0xbb8]]: بيدوّر في الرقم العشري رغم إنه بيتطبع hex |
+| [[reg /se]] | حرف الفصل لما يطبع [[REG_MULTI_SZ]] | [[a.lab\0b.lab]] من غيره، و [[/se ,]] طبع [[a.lab,b.lab]] |
+| [[reg /z]] | يطبع رقم النوع جنب اسمه | للي بيقرا الناتج ببرنامج |
+
+**فخ اتشاف:** صفحة Microsoft Learn لـ [[reg add]] بتقول [[/se]] لحرف الفصل وانت **بتكتب** [[REG_MULTI_SZ]]، بس [[reg add]] على ويندوز 11 رفضها: [[ERROR: Invalid syntax.]]. الـ help بتاعه ([[reg add /?]]) بيقول [[/s Separator]]، و [[reg add ... /t REG_MULTI_SZ /d "a.lab#b.lab" /s # /f]] اشتغل. يعني [[/se]] للقراية في [[reg query]]، و [[/s]] للكتابة في [[reg add]]. لما الوثائق والـ [[/?]] يختلفوا، صدّق [[/?]] اللي على جهازك.
+
 ### نسختين من [[HKLM\SOFTWARE]]: [[/reg:32]]
 
 ~~~cmd
@@ -4920,7 +5005,15 @@ wevtutil qe errors.evtx /lf:true /c:2 /f:text
 
 ## ٥. اللي متعملوش: [[cl]]
 
-[[wevtutil cl System]] بيمسح اللوج كله (clear log)، ومحتاج أدمن. متشغّلش هنا. الوثائق بتقول [[/bu:backup.evtx]] معاه بياخد نسخة قبل المسح. بس في الشغل: المسح بيضيّع الدليل اللي محتاجه، وبرامج الحماية بتعتبر مسح Security log علامة إن حد بيخبّي حاجة (Event ID 1102 بيتكتب لما ده يحصل).
+[[wevtutil cl System]] بيمسح اللوج كله (clear log)، ومحتاج أدمن. متشغّلش هنا.
+
+| الـ switch | بيعمل إيه | جربته؟ |
+|---|---|---|
+| [[wevtutil /bu]] | مع [[cl]]: [[/bu:backup.evtx]] ياخد نسخة قبل المسح | لأ: من الوثائق (المسح ممنوع هنا) |
+| [[wevtutil /ge]] | مع [[gp]] (get publisher): يطبع كل أحداث المصدر وأرقامها | [[wevtutil gp Microsoft-Windows-Kernel-Power /ge:true | find /c "value:"]] طبع [[707]] (أرقام الأحداث والمهام والمستويات)، ومن ضمنهم [[value: 41]]: الحدث المشهور بتاع «الجهاز اتقفل فجأة» |
+
+[[gp]] من غير [[/ge]] بيطبع بيانات المصدر بس (اسمه و GUID وملف الرسايل)، و [[/ge:true /gm:true]] بيزوّد نص الرسالة لكل حدث: طلع [[message: The system has rebooted without cleanly shutting down first. ...]] (ومن غير [[/gm]] السطر ده مبيطلعش خالص)، فتعرف معنى رقم Event ID من غير ما تدوّر على النت.
+ الوثائق بتقول [[/bu:backup.evtx]] معاه بياخد نسخة قبل المسح. بس في الشغل: المسح بيضيّع الدليل اللي محتاجه، وبرامج الحماية بتعتبر مسح Security log علامة إن حد بيخبّي حاجة (Event ID 1102 بيتكتب لما ده يحصل).
 
 ---
 
