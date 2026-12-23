@@ -14970,9 +14970,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-CimInstance": {
-  "hash": "54642b524d09",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "e7bb742e8759",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|Get-Command": {
   "hash": "c7e9ce30c024",
@@ -15120,9 +15120,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Invoke-WebRequest -OutFile": {
-  "hash": "aa5c4b26e8ef",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "c317db6ba098",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|IsInRole (Admin check)": {
   "hash": "3d6f49ee016a",
@@ -15135,9 +15135,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Measure-Command": {
-  "hash": "8536e091ec8e",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "ce0d866e5a11",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|Measure-Object": {
   "hash": "b01d3389ef1c",
@@ -15300,14 +15300,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Start-BitsTransfer": {
-  "hash": "f5b758f3f9f9",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "370da8d37c72",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|Start-Job": {
-  "hash": "632d37fcb257",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "a33029e17734",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|Start-Process": {
   "hash": "ec1ecad20496",
@@ -15545,9 +15545,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|winget upgrade / export / import": {
-  "hash": "9e926ad0bbf4",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "1f7a9b9b49ad",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (winget 1.30 read-only: list/export)"
  },
  "ps|zip-folders.ps1": {
   "hash": "f4e43d2c2385",

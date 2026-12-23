@@ -32,9 +32,92 @@ powercfg /batteryreport /output "$env:TEMP\battery.html"
 ii "$env:TEMP\battery.html"`,
           try: R`اعرف الجهاز شغال بقاله كام يوم من غير restart، وطلّع تقرير البطارية وقارن DESIGN CAPACITY بـ FULL CHARGE CAPACITY.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer, Model, @{ n = "RAM_GB"; e = { [math]::Round($_.TotalPhysicalMemory / 1GB, 1) } }]]`, done: R`الشركة والموديل هما نفس اللي في Settings ← System ← About، والرام قريب من الرقم اللي هناك (أقل شوية، لأن جزء منه محجوز لكارت الشاشة أو الـ BIOS).` },
-            { lvl: 'تطبيق', t: R`نسبة الفاضي في كل درايف ثابت: [[Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"]] وحسبة [[FreeSpace / Size * 100]]، واطبع بالأصفر أي درايف أقل من 15٪.`, done: R`سطر لكل درايف بالحرف والنسبة، والأرقام قريبة من اللي في This PC. ولو غيّرت الحد مؤقتًا لـ 99 كل الدرايفات بتطلع بالأصفر، فتعرف إن الشرط شغال.` },
-            { lvl: 'تحدي', t: R`[[sysinfo.ps1]] بيجمع في object واحد: اسم الويندوز ونسخته، والأيام من آخر boot، والبروسيسور، والرام، والدرايفات (array من objects)، والبطارية، ويحفظه [[sysinfo.json]] بـ [[ConvertTo-Json -Depth 3]].`, done: R`[[Get-Content sysinfo.json -Raw | ConvertFrom-Json]] بيرجّعه من غير error، والدرايفات array حتى لو عندك درايف واحد، وعلى ديسكتوب من غير بطارية الخانة [[null]] مش error ولا السكربت وقف.` },
+            { lvl: 'سريع', t: R`[[Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer, Model, @{ n = "RAM_GB"; e = { [math]::Round($_.TotalPhysicalMemory / 1GB, 1) } }]]`, done: R`الشركة والموديل هما نفس اللي في Settings ← System ← About، والرام قريب من الرقم اللي هناك (أقل شوية، لأن جزء منه محجوز لكارت الشاشة أو الـ BIOS).`, sol: R`~~~powershell
+Get-CimInstance Win32_ComputerSystem |
+    Select-Object Manufacturer, Model, @{ n = "RAM_GB"; e = { [math]::Round($_.TotalPhysicalMemory / 1GB, 1) } }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ اسم الشركة والموديل متغيّرين)
+Manufacturer Model      RAM_GB
+------------ -----      ------
+LabVendor    LabBook 14   31.4
+~~~
+
+ولمقارنة الرام بالرقم اللي في Settings:
+
+~~~powershell
+[math]::Round(((Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum / 1GB), 1)
+~~~
+
+~~~text الناتج
+32
+~~~
+
+**ليه 31.4 مش 32:** [[TotalPhysicalMemory]] هو الرام اللي ويندوز يقدر يستخدمه، و [[Win32_PhysicalMemory]] بيعدّ شرايح الرام نفسها (٣٢). الفرق محجوز لكارت الشاشة المدمج والـ firmware، وده نفس الفرق اللي بتشوفه في Settings ← System ← About (المكتوب جنب الرام «usable»).
+
+**[[@{ n = ...; e = { ... } }]]:** عمود محسوب: [[n]] اسمه و [[e]] scriptblock بيتحسب لكل صف. [[/ 1GB]] بيحوّل البايتات لجيجا (1GB في PowerShell = 1073741824).
+
+**الغلطة الشائعة:** [[Get-WmiObject]] من شروحات قديمة: مش موجود في PowerShell 7. [[Get-CimInstance]] شغال في الاتنين.` },
+            { lvl: 'تطبيق', t: R`نسبة الفاضي في كل درايف ثابت: [[Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3"]] وحسبة [[FreeSpace / Size * 100]]، واطبع بالأصفر أي درايف أقل من 15٪.`, done: R`سطر لكل درايف بالحرف والنسبة، والأرقام قريبة من اللي في This PC. ولو غيّرت الحد مؤقتًا لـ 99 كل الدرايفات بتطلع بالأصفر، فتعرف إن الشرط شغال.`, sol: R`~~~powershell
+$limit = 15
+foreach ($d in Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3") {
+    $pct = [math]::Round($d.FreeSpace / $d.Size * 100, 1)
+    $line = '{0} {1}% free' -f $d.DeviceID, $pct
+    if ($pct -lt $limit) { Write-Host $line -ForegroundColor Yellow } else { Write-Host $line }
+}
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1؛ E: هو اللي بالأصفر)
+C: 19.5% free
+D: 21.1% free
+E: 1% free
+~~~
+
+ولما غيّرت [[$limit = 99]] التلاتة طلعوا بالأصفر (في التجربة اتطبعت علامة [[YELLOW]] جنب كل سطر بدل اللون عشان الناتج اتحفظ في ملف).
+
+**ليه:** [[-Filter "DriveType=3"]] بيجيب الديسكات الثابتة بس (٢ فلاشة، ٤ شبكة، ٥ CD). الفلتر بيتنفّذ جوه WMI نفسه، فأسرع من [[Where-Object]] بعدين. [[FreeSpace / Size * 100]] النسبة، و [[[math]::Round(..., 1)]] رقم عشري واحد.
+
+**ليه تجرّب بـ 99:** شرط مبيتحققش أبدًا على جهازك شكله زي شرط بايظ. تغيير الحد مؤقتًا بيثبت إن فرع الأصفر شغال فعلًا.
+
+**الغلطة الشائعة:** [[Write-Host]] بالألوان وانت عايز الناتج يتحفظ في ملف أو يروح لأمر تاني: Write-Host للشاشة بس. لو محتاج الاتنين، رجّع objects وخلّي اللون في سكربت العرض.` },
+            { lvl: 'تحدي', t: R`[[sysinfo.ps1]] بيجمع في object واحد: اسم الويندوز ونسخته، والأيام من آخر boot، والبروسيسور، والرام، والدرايفات (array من objects)، والبطارية، ويحفظه [[sysinfo.json]] بـ [[ConvertTo-Json -Depth 3]].`, done: R`[[Get-Content sysinfo.json -Raw | ConvertFrom-Json]] بيرجّعه من غير error، والدرايفات array حتى لو عندك درايف واحد، وعلى ديسكتوب من غير بطارية الخانة [[null]] مش error ولا السكربت وقف.`, sol: R`~~~powershell sysinfo.ps1
+$os = Get-CimInstance Win32_OperatingSystem
+$cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+$bat = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
+$info = [pscustomobject]@{
+    OS         = $os.Caption
+    Version    = $os.Version
+    UptimeDays = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalDays, 1)
+    CPU        = $cpu.Name.Trim()
+    RAM_GB     = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1)
+    Drives     = @(Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {
+        [pscustomobject]@{ Drive = $_.DeviceID; SizeGB = [math]::Round($_.Size / 1GB); FreePct = [math]::Round($_.FreeSpace / $_.Size * 100) }
+    })
+    Battery    = if ($bat) { [pscustomobject]@{ Charge = $bat.EstimatedChargeRemaining; Status = $bat.BatteryStatus } } else { $null }
+}
+$info | ConvertTo-Json -Depth 3 | Set-Content (Join-Path $PSScriptRoot 'sysinfo.json') -Encoding utf8
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\sysinfo.ps1
+> $j = Get-Content sysinfo.json -Raw | ConvertFrom-Json
+> $j.PSObject.Properties.Name -join ','
+OS,Version,UptimeDays,CPU,RAM_GB,Drives,Battery
+> $j.Drives -is [array]; @($j.Drives).Count
+True
+3
+~~~
+
+جهاز التجربة لابتوب فالبطارية object. حالة الديسكتوب اتجرّبت بـ object فيه [[Battery = $null]] ودرايف واحد:
+
+~~~text الناتج
+> [pscustomobject]@{ Battery = $null; Drives = @([pscustomobject]@{ Drive = 'C:' }) } | ConvertTo-Json -Depth 3 -Compress
+{"Battery":null,"Drives":[{"Drive":"C:"}]}
+~~~
+
+**ليه:** [[-ErrorAction SilentlyContinue]] على [[Win32_Battery]] و [[if ($bat) ... else { $null }]] بيخلّوا الديسكتوب يكتب [[null]] بدل ما السكربت يقع. [[@(...)]] حوالين الدرايفات بيضمن array حتى لو درايف واحد. [[TotalVisibleMemorySize]] بالكيلوبايت، فـ [[/ 1MB]] بيدّي جيجا. و [[-Depth 3]] عشان الدرايفات (عمق ٢) وخصايصها تتكتب.
+
+**الغلطة الشائعة:** [[Drives = Get-CimInstance ... | ForEach-Object {...}]] من غير [[@()]]: على جهاز فيه درايف واحد هيبقى object مش array، وأي حد بيعمل loop على [[Drives]] في JSON هيتلخبط.` },
           ],
           deep: {
             why: R`«الجهاز ده فيه رام كام؟ البروسيسور إيه؟ البطارية حالتها إيه؟ آخر restart إمتى؟» أسئلة بتتسأل في الدعم الفني، وقبل ما تسطّب برنامج تقيل، ولما تشتري لابتوب مستعمل. بدل ما تلف في Settings و Task Manager و Device Manager، كله من مكان واحد وتقدر تحفظه في ملف أو تبعته.`,
@@ -228,9 +311,55 @@ Get-Clipboard -Raw | Measure-Object -Line -Word -Character
 Get-Clipboard | Sort-Object -Unique | Set-Clipboard`,
           try: R`انسخ من أي مكان كذا سطر فيهم تكرار (مثلًا banana و apple و banana و cherry و apple كل واحد في سطر)، وشغّل آخر سطر، والصق في Notepad.`,
           practice: [
-            { lvl: 'سريع', t: R`[[(Get-Location).Path | Set-Clipboard]] والصقه في خانة العنوان فوق في Explorer.`, done: R`Explorer بيفتح نفس الفولدر اللي الترمنال واقف فيه.` },
-            { lvl: 'تطبيق', t: R`في فولدر فيه ملفات: [[Get-ChildItem -Name | Set-Clipboard]] والصق في Notepad.`, done: R`كل اسم في سطر لوحده، وعدد السطور في Notepad بيساوي [[(Get-ChildItem).Count]].` },
-            { lvl: 'تحدي', t: R`«منضّف الحافظة»: انسخ من أي مكان نص فيه مسافات زيادة في أول وآخر السطور وسطور فاضية وتكرار، واكتب سكربت بيقرا [[Get-Clipboard]] ويعمل [[.Trim()]] لكل سطر ويشيل الفاضي والمتكرر ويرجّعه للحافظة.`, done: R`بعد السكربت [[(Get-Clipboard) -eq '']] مبيرجّعش حاجة (مفيش سطر فاضي)، ومفيش سطر بيبدأ بمسافة، وعدد السطور بقى عدد الحاجات المختلفة بس. والـ paste في أي برنامج بيطلع نفس النتيجة.` },
+            { lvl: 'سريع', t: R`[[(Get-Location).Path | Set-Clipboard]] والصقه في خانة العنوان فوق في Explorer.`, done: R`Explorer بيفتح نفس الفولدر اللي الترمنال واقف فيه.`, sol: R`~~~powershell
+(Get-Location).Path | Set-Clipboard
+~~~
+
+وبعدين في Explorer: اضغط على خانة العنوان (أو Alt+D) والصق بـ Ctrl+V و Enter. Explorer بيفتح نفس الفولدر.
+
+**من التوثيق:** الخطوة دي متجرّبتش على جهاز التجربة عشان منكتبش فوق حافظة صاحب الجهاز ومنفتحش نوافذ. [[Set-Clipboard]] بيحط النص اللي جاله في الحافظة (موجود في 7 و 5.1).
+
+**ليه [[.Path]]:** [[Get-Location]] بيرجّع object من نوع PathInfo؛ [[.Path]] بيدّي النص بس، وده اللي عايزه في الحافظة.
+
+**الغلطة الشائعة:** [[Set-Clipboard]] جوه سكربت بيتشغّل من Task Scheduler: الحافظة تبع جلسة اليوزر اللي قدام الشاشة، والمهمة اللي شغالة في الخلفية ممكن متوصلهاش.` },
+            { lvl: 'تطبيق', t: R`في فولدر فيه ملفات: [[Get-ChildItem -Name | Set-Clipboard]] والصق في Notepad.`, done: R`كل اسم في سطر لوحده، وعدد السطور في Notepad بيساوي [[(Get-ChildItem).Count]].`, sol: R`~~~powershell
+Get-ChildItem -Name | Set-Clipboard
+(Get-ChildItem).Count
+~~~
+
+**من التوثيق (نفس السبب):** [[Set-Clipboard]] لما يستلم أكتر من عنصر بيحطهم سطر لكل عنصر، فالـ paste في Notepad بيدّي سطر لكل اسم وعدد السطور = [[(Get-ChildItem).Count]].
+
+اللي اتجرّب: [[Get-ChildItem -Name]] بيرجّع نصوص (أسامي بس)، وده اللي بيروح للحافظة. من غير [[-Name]] هيروح [[FileInfo]] objects، و Set-Clipboard بيحوّل كل واحد لنص.
+
+**الغلطة الشائعة:** [[Get-ChildItem | Set-Clipboard]] وانت عايز الجدول بالأعمدة: لازم [[Get-ChildItem | Out-String | Set-Clipboard]] عشان يتنسخ شكل الجدول زي ما بتشوفه.` },
+            { lvl: 'تحدي', t: R`«منضّف الحافظة»: انسخ من أي مكان نص فيه مسافات زيادة في أول وآخر السطور وسطور فاضية وتكرار، واكتب سكربت بيقرا [[Get-Clipboard]] ويعمل [[.Trim()]] لكل سطر ويشيل الفاضي والمتكرر ويرجّعه للحافظة.`, done: R`بعد السكربت [[(Get-Clipboard) -eq '']] مبيرجّعش حاجة (مفيش سطر فاضي)، ومفيش سطر بيبدأ بمسافة، وعدد السطور بقى عدد الحاجات المختلفة بس. والـ paste في أي برنامج بيطلع نفس النتيجة.`, sol: R`~~~powershell clean-clip.ps1
+$lines = Get-Clipboard
+$clean = $lines | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique
+$clean | Set-Clipboard
+"اتنضّف: $(@($lines).Count) سطر بقوا $(@($clean).Count)"
+~~~
+
+الحتة اللي بتنضّف اتجرّبت على array بنفس شكل اللي [[Get-Clipboard]] بيرجّعه (سطر لكل عنصر):
+
+~~~powershell
+$lines = @('  milk  ', '', 'bread', 'milk', '   ', '  eggs', 'bread  ')
+$clean = $lines | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique
+$clean -join '|'
+'empty: ' + @($clean | Where-Object { $_ -eq '' }).Count + '; leading space: ' + @($clean | Where-Object { $_ -match '^\s' }).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+milk|bread|eggs
+empty: 0; leading space: 0
+~~~
+
+**من التوثيق:** القراية من الحافظة الحقيقية والرجوع ليها ([[Get-Clipboard]] و [[Set-Clipboard]]) عشان منلمسش حافظة جهاز التجربة.
+
+**ليه:** [[.Trim()]] بيشيل المسافات من الأول والآخر، و [[Where-Object { $_ }]] بيشيل السطور الفاضية (النص الفاضي = False)، و [[Select-Object -Unique]] بيشيل التكرار وبيحافظ على ترتيب أول ظهور.
+
+**فرق اتشاف في التجربة:** [[Select-Object -Unique]] حساس للحروف: [[@('Milk', 'milk')]] بيفضلوا الاتنين. لو عايز تعتبرهم واحد استخدم [[Sort-Object -Unique]] (بيرتّب كمان): طلّع [[Milk]] في 7.7 و [[milk]] في 5.1، يعني أنهي نسخة بتفضل مش مضمون.
+
+**الغلطة الشائعة:** [[Get-Clipboard -Raw]] هنا: بيرجّع النص كله حتة واحدة، فـ [[.Trim()]] هيشيل من أول وآخر النص كله بس، والتكرار مش هيتشال.` },
           ],
           deep: {
             why: R`شغل كتير في الترمنال بيخلص بإنك تنقل حاجة لمكان تاني: مسار تبعته لزميل، أو هاش ملف، أو الـ public key لـ GitHub، أو جدول في issue. التحديد بالماوس في الترمنال بيلخبط السطور الطويلة وبيزوّد مسافات، و [[Set-Clipboard]] بينقل النص بالظبط.`,
@@ -401,11 +530,128 @@ Invoke-WebRequest $url -OutFile $out -Resume
 curl.exe -L -o jq.exe $url`,
           try: R`نزّل الملف وقارن الهاش، وبعدين غيّر حرف في الهاش المتوقع وشوف False. وجرّب [[curl.exe -o test.exe $url]] من غير [[-L]] وشوف حجم الملف.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[Invoke-WebRequest https://example.com -OutFile $env:TEMP\ex.html]] وبعدين [[Select-String -Path $env:TEMP\ex.html -Pattern '<title>']].`, done: R`الملف موجود وحجمه أكبر من صفر، والسطر اللي اتلقط فيه [[Example Domain]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اطلب لينك مش موجود ([[https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe]]) جوه try / catch واطبع نوع الـ error و [[[int]$_.Exception.Response.StatusCode]]. وفي 7 جرّب كمان [[-SkipHttpErrorCheck]] من غير try.`, done: R`الكود [[404]] في الاتنين، بس النوع [[HttpResponseException]] في 7 و [[WebException]] في 5.1 (لو بتمسك نوع معيّن خلي بالك). و [[-SkipHttpErrorCheck]] في 7 بيرجّع الرد من غير error و [[.StatusCode]] = [[404]]، وفي 5.1 بيطلع [[A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck']].` },
-            { lvl: 'تحدي', t: R`**ابني:** function [[Save-Verified -Url -Sha256 -Path]]: بتنزّل لملف [[.part]]، وتقارن [[Get-FileHash]] بالهاش اللي اتبعت، ولو مطابق تغيّر الاسم للاسم النهائي، ولو لأ تمسح الـ part وتعمل [[throw]] برسالة فيها الهاشين. جرّبها على jq بالهاش الصح وبعدين بهاش غيّرت فيه حرف.`, done: R`بالهاش الصح الملف النهائي موجود و [[& $out --version]] بيطبع [[jq-1.8.2]]. وبالغلط مفيش لا ملف نهائي ولا [[.part]] فاضل، والرسالة فيها الهاش المتوقع واللي طلع فعلًا.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html]] وفولدر [[downloads]] مش موجود. اقرا الرسالة وصلّحه بحيث يشتغل أول مرة وتاني مرة.`, done: R`الرسالة [[Could not find a part of the path '...\downloads\ex.html'.]] (في 7 و 5.1): [[-OutFile]] مبيعملش فولدرات. والتصليح سطر قبله [[New-Item -ItemType Directory downloads -Force | Out-Null]]، وبعده الملف موجود والتشغيلة التانية بتكتب فوقه من غير error.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** شريط التقدّم اللي بيظهر وقت التنزيل بيتحكّم فيه متغير. لاقيه من [[Get-Help about_Preference_Variables]] (أو [[-Online]])، واعرف القيم المسموحة من غير ما تخمّن: [[[enum]::GetNames([System.Management.Automation.ActionPreference])]].`, done: R`لقيت [[$ProgressPreference]] وقيمته الافتراضية [[Continue]]، و [[SilentlyContinue]] بتخفي الشريط (ده الشائع في السكربتات، وفي 5.1 بيخلي التنزيل أسرع بشكل ملحوظ). واللستة فيها [[Break]] في 7 بس.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[Invoke-WebRequest https://example.com -OutFile $env:TEMP\ex.html]] وبعدين [[Select-String -Path $env:TEMP\ex.html -Pattern '<title>']].`, done: R`الملف موجود وحجمه أكبر من صفر، والسطر اللي اتلقط فيه [[Example Domain]].`, sol: R`~~~powershell
+Invoke-WebRequest https://example.com -OutFile $env:TEMP\ex.html
+(Get-Item $env:TEMP\ex.html).Length -gt 0
+(Get-Content $env:TEMP\ex.html -Raw) -match '<title>(.*?)</title>' | Out-Null; $Matches[1]
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+Example Domain
+~~~
+
+و [[Select-String -Path $env:TEMP\ex.html -Pattern '<title>']] لقى السطر اللي فيه [[<title>Example Domain</title>]]، بس الصفحة كلها سطر واحد طويل (الـ HTML متضغط)، فالسطر اللي اتطبع هو الصفحة كلها تقريبًا. عشان كده السطر التالت بيطلّع العنوان بس بـ regex.
+
+**ليه:** [[-OutFile]] بيكتب الرد في ملف بدل ما يرجّعه object. [[Select-String]] بيدوّر سطر سطر، فلو الملف سطر واحد بيرجّعه كله. [[(.*?)]] بياخد أقل نص بين العلامتين، و [[$Matches[1]]] هو اللي جوه القوسين.
+
+**الغلطة الشائعة:** في 5.1 على أجهزة قديمة، من غير [[-UseBasicParsing]] الأمر ممكن يحتاج محرك Internet Explorer ويقع. في 7 الـ parameter موجود ومالوش تأثير.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اطلب لينك مش موجود ([[https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe]]) جوه try / catch واطبع نوع الـ error و [[[int]$_.Exception.Response.StatusCode]]. وفي 7 جرّب كمان [[-SkipHttpErrorCheck]] من غير try.`, done: R`الكود [[404]] في الاتنين، بس النوع [[HttpResponseException]] في 7 و [[WebException]] في 5.1 (لو بتمسك نوع معيّن خلي بالك). و [[-SkipHttpErrorCheck]] في 7 بيرجّع الرد من غير error و [[.StatusCode]] = [[404]]، وفي 5.1 بيطلع [[A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck']].`, sol: R`~~~powershell
+$bad = 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe'
+try { Invoke-WebRequest $bad | Out-Null }
+catch { 'type: ' + $_.Exception.GetType().Name + '; status: ' + [int]$_.Exception.Response.StatusCode }
+$r = Invoke-WebRequest $bad -SkipHttpErrorCheck     # 7 بس
+'SkipHttpErrorCheck StatusCode: ' + $r.StatusCode
+~~~
+
+~~~text الناتج (7.7)
+type: HttpResponseException; status: 404
+SkipHttpErrorCheck StatusCode: 404
+~~~
+
+~~~text الناتج (5.1)
+type: WebException; status: 404
+SkipHttpErrorCheck: A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck'.
+~~~
+
+**ليه:** أي رد 4xx أو 5xx بيتحوّل error بيوقف. نوعه مختلف بين النسختين لأن 7 مبني على [[HttpClient]] و 5.1 على [[WebRequest]] القديم، بس الاتنين فيهم [[.Response.StatusCode]]. [[-SkipHttpErrorCheck]] (7 بس) بيرجّع الرد عادي وانت اللي تفحص الكود.
+
+**الغلطة الشائعة:** [[catch [System.Net.WebException] { ... }]] في سكربت لازم يشتغل في الاتنين: في 7 الـ catch ده مش هيمسك. استخدم catch عام واقرا [[StatusCode]].` },
+            { lvl: 'تحدي', t: R`**ابني:** function [[Save-Verified -Url -Sha256 -Path]]: بتنزّل لملف [[.part]]، وتقارن [[Get-FileHash]] بالهاش اللي اتبعت، ولو مطابق تغيّر الاسم للاسم النهائي، ولو لأ تمسح الـ part وتعمل [[throw]] برسالة فيها الهاشين. جرّبها على jq بالهاش الصح وبعدين بهاش غيّرت فيه حرف.`, done: R`بالهاش الصح الملف النهائي موجود و [[& $out --version]] بيطبع [[jq-1.8.2]]. وبالغلط مفيش لا ملف نهائي ولا [[.part]] فاضل، والرسالة فيها الهاش المتوقع واللي طلع فعلًا.`, sol: R`~~~powershell
+function Save-Verified {
+    param([Parameter(Mandatory)][string]$Url, [Parameter(Mandatory)][string]$Sha256, [Parameter(Mandatory)][string]$Path)
+    $part = "$Path.part"
+    $old = $ProgressPreference; $ProgressPreference = 'SilentlyContinue'
+    try { Invoke-WebRequest $Url -OutFile $part -UseBasicParsing } finally { $ProgressPreference = $old }
+    $actual = (Get-FileHash $part -Algorithm SHA256).Hash
+    if ($actual -ne $Sha256) {
+        Remove-Item $part
+        throw "hash mismatch for $(Split-Path -Leaf $Path): expected $($Sha256.ToLower()) got $($actual.ToLower())"
+    }
+    Move-Item $part $Path -Force
+    Get-Item $Path
+}
+$url  = 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe'
+$good = 'a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627'
+$out  = Join-Path $PWD 'jq.exe'
+$f = Save-Verified -Url $url -Sha256 $good -Path $out
+'saved: ' + $f.Name + ' ' + $f.Length
+& $out --version
+$bad = 'b' + $good.Substring(1)
+try { Save-Verified -Url $url -Sha256 $bad -Path (Join-Path $PWD 'jq2.exe') | Out-Null } catch { 'ERR: ' + $_.Exception.Message }
+'jq2.exe exists: ' + (Test-Path .\jq2.exe) + '; part exists: ' + (Test-Path .\jq2.exe.part)
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+saved: jq.exe 1035264
+jq-1.8.2
+ERR: hash mismatch for jq2.exe: expected b6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627 got a6fc67fedaf9128a3309a1e2ebb8b986aeccf70122ee46d2cb4849e423f0c627
+jq2.exe exists: False; part exists: False
+~~~
+
+**ليه:** التنزيل في [[.part]] الأول، فلو اتقطع أو الهاش غلط، الاسم النهائي عمره ما بيتكتب بملف بايظ. [[-ne]] على النصوص مش حساس للحروف، فهاش بحروف صغيرة أو كبيرة الاتنين ماشيين. [[Move-Item]] بعد التأكد بس. و [[$ProgressPreference]] بيرجع لقيمته في [[finally]] حتى لو التنزيل وقع.
+
+**الغلطة الشائعة:** تنزّل على الاسم النهائي وبعدين تفحص: لو الهاش غلط ونسيت تمسح، أو السكربت وقع قبل المسح، الملف البايظ هيفضل مكانه بالاسم الصح.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html]] وفولدر [[downloads]] مش موجود. اقرا الرسالة وصلّحه بحيث يشتغل أول مرة وتاني مرة.`, done: R`الرسالة [[Could not find a part of the path '...\downloads\ex.html'.]] (في 7 و 5.1): [[-OutFile]] مبيعملش فولدرات. والتصليح سطر قبله [[New-Item -ItemType Directory downloads -Force | Out-Null]]، وبعده الملف موجود والتشغيلة التانية بتكتب فوقه من غير error.`, sol: R`~~~powershell
+try { Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html -ErrorAction Stop } catch { 'ERR: ' + $_.Exception.Message }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+ERR: Could not find a part of the path 'C:\Users\student\lab\downloads\ex.html'.
+~~~
+
+التصليح:
+
+~~~powershell
+New-Item -ItemType Directory downloads -Force | Out-Null
+Invoke-WebRequest https://example.com -OutFile .\downloads\ex.html
+Test-Path .\downloads\ex.html
+~~~
+
+~~~text الناتج (مرتين ورا بعض، كل مرة)
+True
+~~~
+
+**ليه:** [[-OutFile]] بيكتب ملف، ومبيعملش فولدرات. [[New-Item -Force]] بيعمل الفولدر لو مش موجود، ولو موجود مبيعملش error ومبيمسحش اللي جواه، فالسطر آمن يتكرر. والتنزيل التاني بيكتب فوق الملف عادي.
+
+**الغلطة الشائعة:** [[if (-not (Test-Path downloads)) { mkdir downloads }]]: بيشتغل، بس [[-Force]] أقصر وبيعمل كل الفولدرات اللي في النص كمان ([[a\b\c]]).` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** شريط التقدّم اللي بيظهر وقت التنزيل بيتحكّم فيه متغير. لاقيه من [[Get-Help about_Preference_Variables]] (أو [[-Online]])، واعرف القيم المسموحة من غير ما تخمّن: [[[enum]::GetNames([System.Management.Automation.ActionPreference])]].`, done: R`لقيت [[$ProgressPreference]] وقيمته الافتراضية [[Continue]]، و [[SilentlyContinue]] بتخفي الشريط (ده الشائع في السكربتات، وفي 5.1 بيخلي التنزيل أسرع بشكل ملحوظ). واللستة فيها [[Break]] في 7 بس.`, sol: R`~~~powershell
+$ProgressPreference
+[enum]::GetNames([System.Management.Automation.ActionPreference]) -join ','
+~~~
+
+~~~text الناتج (7.7)
+Continue
+SilentlyContinue,Stop,Continue,Inquire,Ignore,Suspend,Break
+~~~
+
+~~~text الناتج (5.1)
+Continue
+SilentlyContinue,Stop,Continue,Inquire,Ignore,Suspend
+~~~
+
+على جهاز التجربة [[Get-Help about_Preference_Variables]] طلّع [[Get-Help could not find about_Preference_Variables in a help file in this session. To download updated help topics type: "Update-Help".]]: ملفات الـ help مش متنزّلة. يا إما [[Update-Help -Scope CurrentUser]] مرة، يا إما [[Get-Help about_Preference_Variables -Online]] بيفتح نفس الصفحة في المتصفح. (الصفحة على Microsoft Learn بتقول إن [[$ProgressPreference]] افتراضه [[Continue]].)
+
+وقياس تنزيل jq (حوالي ١ ميجا) بالشريط ومن غيره:
+
+~~~text الناتج (مللي ثانية، مرة واحدة لكل واحد)
+7.7: with progress 1323; silent 1078
+5.1: with progress 4311; silent 1712
+~~~
+
+**ليه:** [[$ProgressPreference]] بيتحكم في كل [[Write-Progress]]، ومنهم الشريط بتاع [[Invoke-WebRequest]]. في 5.1 رسم الشريط بطيء فالفرق كبير (أكتر من الضعف هنا)، وفي 7 الفرق صغير. [[[enum]::GetNames]] بيطلّع القيم المسموحة من النوع نفسه، و [[Break]] موجودة في 7 بس.
+
+**الغلطة الشائعة:** [[$ProgressPreference = 'SilentlyContinue']] في أول سكربت ومن غير ما ترجّعه: لو السكربت اتعمله dot-source، الجلسة كلها هتفضل من غير شرايط.` },
           ],
           deep: {
             why: R`تسطيب أداة على سيرفر أو جهاز جديد من غير متصفح، أو سكربت setup بينزّل اللي محتاجه، أو تحميل backup من رابط. والتحقق بالهاش مش رفاهية: لو التحميل اتقطع، أو حد عدّل الملف في السكة، أو نزلت من mirror مضروب، الهاش بيكشفه قبل ما تشغّل حاجة.`,
@@ -603,9 +849,70 @@ Complete-BitsTransfer $job
 Get-Item "$env:TEMP\jq-async.exe"`,
           try: R`ابدأ تحميل ملف كبير (installer أو ISO) بـ [[-Asynchronous]]، واقفل PowerShell، وافتح نافذة جديدة واكتب [[Get-BitsTransfer]].`,
           practice: [
-            { lvl: 'سريع', t: R`نزّل jq بـ [[Start-BitsTransfer -Source $url -Destination $env:TEMP\jq-b.exe -DisplayName jq]] (نفس [[$url]] بتاع الدرس)، وبعدين [[(Get-Item $env:TEMP\jq-b.exe).Length]].`, done: R`[[1035264]] بايت، نفس الحجم اللي نزل بـ Invoke-WebRequest، والترمنال كان واقف لحد ما التحميل خلص (من غير [[-Asynchronous]]).` },
-            { lvl: 'تطبيق', t: R`ابدأ تحميل [[-Asynchronous]] واعمل loop بيطبع النسبة كل ثانية من [[BytesTransferred]] و [[BytesTotal]]، وبعده [[Complete-BitsTransfer]]. خلّي بالك إن [[BytesTotal]] في الأول ممكن يبقى [[18446744073709551615]] (يعني «لسه مش معروف»).`, done: R`النسبة بتتطبع من غير رقم غريب ولا قسمة بايظة في الأول (لما الحجم مش معروف بتطبع «unknown»)، وبتوصل 100، والملف موجود بعد [[Complete-BitsTransfer]] بس.` },
-            { lvl: 'تحدي', t: R`ابدأ تحميل [[-Asynchronous]] من لينك 404 (زي اللي في درس Invoke-WebRequest)، واعمل سكربت بيستنى لحد ما الحالة تبقى مش Queued ولا Connecting ولا Transferring، ولو [[Error]] يطبع [[ErrorDescription]] ويشيله بـ [[Remove-BitsTransfer]].`, done: R`الحالة بتوصل [[Error]] في ثواني، والوصف فيه [[HTTP status 404]]، وبعد [[Remove-BitsTransfer]] الأمر [[Get-BitsTransfer]] مفيهوش الـ job ده. من غير الشيل كان هيفضل معلّق في القايمة حتى بعد ما تقفل PowerShell.` },
+            { lvl: 'سريع', t: R`نزّل jq بـ [[Start-BitsTransfer -Source $url -Destination $env:TEMP\jq-b.exe -DisplayName jq]] (نفس [[$url]] بتاع الدرس)، وبعدين [[(Get-Item $env:TEMP\jq-b.exe).Length]].`, done: R`[[1035264]] بايت، نفس الحجم اللي نزل بـ Invoke-WebRequest، والترمنال كان واقف لحد ما التحميل خلص (من غير [[-Asynchronous]]).`, sol: R`~~~powershell
+$url = 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe'
+Start-BitsTransfer -Source $url -Destination $env:TEMP\jq-b.exe -DisplayName jq
+(Get-Item $env:TEMP\jq-b.exe).Length
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+1035264
+~~~
+
+**ليه:** من غير [[-Asynchronous]] الأمر بيستنى لحد ما التحميل يخلص (وبيطلّع شريط تقدّم)، والحجم نفس اللي نزل بـ [[Invoke-WebRequest]]. BITS خدمة ويندوز بتنزّل في الخلفية وبتكمّل بعد انقطاع النت، والـ jobs بتاعتها تبع اليوزر فمحتاجتش أدمن.
+
+**الغلطة الشائعة:** [[-Destination]] جوه فولدر مش موجود: اعمله الأول بـ [[New-Item -ItemType Directory -Force]] زي [[-OutFile]].` },
+            { lvl: 'تطبيق', t: R`ابدأ تحميل [[-Asynchronous]] واعمل loop بيطبع النسبة كل ثانية من [[BytesTransferred]] و [[BytesTotal]]، وبعده [[Complete-BitsTransfer]]. خلّي بالك إن [[BytesTotal]] في الأول ممكن يبقى [[18446744073709551615]] (يعني «لسه مش معروف»).`, done: R`النسبة بتتطبع من غير رقم غريب ولا قسمة بايظة في الأول (لما الحجم مش معروف بتطبع «unknown»)، وبتوصل 100، والملف موجود بعد [[Complete-BitsTransfer]] بس.`, sol: R`~~~powershell
+$job = Start-BitsTransfer -Source $url -Destination "$PWD\jq-async.exe" -Asynchronous -DisplayName jqasync
+while ($job.JobState -in 'Queued', 'Connecting', 'Transferring', 'TransientError') {
+    if ($job.BytesTotal -eq [uint64]::MaxValue) { 'unknown' }
+    else { '{0}%' -f [math]::Round($job.BytesTransferred / $job.BytesTotal * 100) }
+    Start-Sleep -Seconds 1
+}
+"state: $($job.JobState)"
+Test-Path .\jq-async.exe
+Complete-BitsTransfer $job
+Test-Path .\jq-async.exe
+~~~
+
+~~~text الناتج (7.7؛ العينات كانت كل 200 مللي في التجربة عشان التنزيل سريع)
+unknown
+0%
+7%
+26%
+51%
+83%
+state: Transferred
+False
+True
+~~~
+
+(في 5.1: [[unknown]] و [[0%]] و [[25%]] وبعدين [[Transferred]]، ونفس False ثم True.)
+
+**ليه:** [[BytesTotal]] قبل ما BITS يعرف الحجم بيبقى أكبر رقم في [[uint64]] ([[18446744073709551615]] = [[[uint64]::MaxValue]])، فالقسمة عليه بتدّي ٠ مضلل؛ الشرط بيطبع unknown بدلها. الـ loop بيقف لما الحالة تبقى حاجة غير الحالات «لسه شغال». والملف مبيظهرش باسمه لحد [[Complete-BitsTransfer]]، عشان كده [[Test-Path]] الأول False.
+
+**الغلطة الشائعة:** تنسى [[Complete-BitsTransfer]]: الـ job بيفضل [[Transferred]] في القايمة والملف عمره ما بيظهر.` },
+            { lvl: 'تحدي', t: R`ابدأ تحميل [[-Asynchronous]] من لينك 404 (زي اللي في درس Invoke-WebRequest)، واعمل سكربت بيستنى لحد ما الحالة تبقى مش Queued ولا Connecting ولا Transferring، ولو [[Error]] يطبع [[ErrorDescription]] ويشيله بـ [[Remove-BitsTransfer]].`, done: R`الحالة بتوصل [[Error]] في ثواني، والوصف فيه [[HTTP status 404]]، وبعد [[Remove-BitsTransfer]] الأمر [[Get-BitsTransfer]] مفيهوش الـ job ده. من غير الشيل كان هيفضل معلّق في القايمة حتى بعد ما تقفل PowerShell.`, sol: R`~~~powershell
+$job = Start-BitsTransfer -Source 'https://github.com/jqlang/jq/releases/download/jq-1.8.2/nope.exe' -Destination "$PWD\nope.exe" -Asynchronous -DisplayName jq404
+while ($job.JobState -in 'Queued', 'Connecting', 'Transferring') { Start-Sleep -Milliseconds 300 }
+"state: $($job.JobState)"
+if ($job.JobState -eq 'Error') {
+    'desc: ' + ($job.ErrorDescription -replace '\s+', ' ').Trim()
+    $id = $job.JobId
+    Remove-BitsTransfer $job
+    'still listed: ' + @(Get-BitsTransfer | Where-Object JobId -eq $id).Count
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+state: Error
+desc: HTTP status 404: The requested URL does not exist on the server.
+still listed: 0
+~~~
+
+**ليه:** BITS مبيرميش error في الـ async؛ الـ job بيقلب [[Error]] (هنا في أقل من ثانيتين) والسبب في [[ErrorDescription]]. [[-replace '\s+', ' ']] بيلم الرسالة في سطر لأنها جاية بسطور. [[Remove-BitsTransfer]] بيشيله، و [[Get-BitsTransfer]] بعدها مفيهوش الـ [[JobId]] ده.
+
+**الغلطة الشائعة:** تسيب الـ job: الـ jobs اللي في [[Error]] بتفضل في قايمة BITS بتاعتك بعد ما تقفل PowerShell، لحد ما تشيلها.` },
           ],
           deep: {
             why: R`ملف كبير على نت بيقطع: Invoke-WebRequest لو اتقطع بيفشل (إلا لو انت على 7 واستخدمت [[-Resume]] بنفسك). BITS بيكمّل لوحده من مكان ما وقف، حتى بعد restart، وتقدر تخليه يستخدم النت الفاضي بس عشان ميبطّأش شغلك.`,
@@ -768,9 +1075,72 @@ winget export -o "$HOME\apps.json"
 winget import -i "$HOME\apps.json" --accept-package-agreements --ignore-unavailable`,
           try: R`اعرض البرامج اللي محتاجة تحديث، وطلّع لستة برامجك في ملف وافتحه. (متشغّلش [[--all]] غير وانت فاضي ومقفّل برامجك.)`,
           practice: [
-            { lvl: 'سريع', t: R`[[winget list --upgrade-available]] (نفس فكرة [[winget upgrade]] من غير حاجة).`, done: R`جدول بالبرامج اللي ليها نسخة أحدث بس، وفيه عمود Id وعمود Available بالنسخة الجديدة. اختار Id واحد منهم عشان الـ [[--id]] في التمرين الجاي.` },
-            { lvl: 'تطبيق', t: R`[[winget export -o $env:TEMP\apps.json]]، وعدّ البرامج اللي اتكتبت: [[(Get-Content $env:TEMP\apps.json -Raw | ConvertFrom-Json).Sources.Packages.Count]]، واطبع المصادر من [[.Sources.SourceDetails.Name]].`, done: R`الرقم أقل من عدد سطور [[winget list]]، لأن البرامج اللي مش في أي مصدر بتتطبع [[Installed package is not available from any source]] ومبتدخلش الملف. والمصادر [[winget]] وغالبًا [[msstore]]، وكل عنصر جوه Packages فيه [[PackageIdentifier]].` },
-            { lvl: 'تحدي', t: R`سكربت بيشيل من ملف الـ export برامج مش عايزها على الجهاز الجديد (لستة IDs في أول السكربت)، ويكتب [[apps-clean.json]] بـ [[-Depth 10]].`, done: R`[[.Sources.Packages.Count]] في الجديد أقل بعدد اللي شلتهم بالظبط، و [[Select-String]] على أي ID منهم مبيلاقيش حاجة، والملف لسه فيه [[$schema]] و [[SourceDetails]] (لو [[-Depth]] صغير كانوا هيبقوا نص).` },
+            { lvl: 'سريع', t: R`[[winget list --upgrade-available]] (نفس فكرة [[winget upgrade]] من غير حاجة).`, done: R`جدول بالبرامج اللي ليها نسخة أحدث بس، وفيه عمود Id وعمود Available بالنسخة الجديدة. اختار Id واحد منهم عشان الـ [[--id]] في التمرين الجاي.`, sol: R`~~~powershell
+winget list --upgrade-available --accept-source-agreements
+~~~
+
+~~~text شكل الناتج (winget v1.30؛ الأسامي متغيّرة، العدد من جهاز التجربة)
+Name            Id                   Version  Available  Source
+-----------------------------------------------------------------
+LabNotes        Lab.Notes            2.1.0    2.3.1      winget
+LabZip          Lab.Zip              24.07    25.01      winget
+...
+23 upgrades available.
+~~~
+
+**ليه:** [[--upgrade-available]] بيفلتر [[winget list]] على البرامج اللي ليها نسخة أحدث في مصدر من المصادر. عمود [[Available]] النسخة الجديدة، و [[Id]] هو اللي بتستخدمه في [[winget upgrade --id <Id>]]. [[--accept-source-agreements]] بيوافق على شروط المصادر من غير سؤال (مهم في السكربتات).
+
+**الغلطة الشائعة:** تعتمد على عمود [[Name]] في سكربت: ممكن يتقص لو الشاشة ضيقة. الـ [[Id]] ثابت.` },
+            { lvl: 'تطبيق', t: R`[[winget export -o $env:TEMP\apps.json]]، وعدّ البرامج اللي اتكتبت: [[(Get-Content $env:TEMP\apps.json -Raw | ConvertFrom-Json).Sources.Packages.Count]]، واطبع المصادر من [[.Sources.SourceDetails.Name]].`, done: R`الرقم أقل من عدد سطور [[winget list]]، لأن البرامج اللي مش في أي مصدر بتتطبع [[Installed package is not available from any source]] ومبتدخلش الملف. والمصادر [[winget]] وغالبًا [[msstore]]، وكل عنصر جوه Packages فيه [[PackageIdentifier]].`, sol: R`~~~powershell
+winget export -o $env:TEMP\apps.json --accept-source-agreements
+$j = Get-Content $env:TEMP\apps.json -Raw | ConvertFrom-Json
+$j.Sources.Packages.Count
+$j.Sources.SourceDetails.Name
+($j.Sources.Packages | Select-Object -First 1).PSObject.Properties.Name
+~~~
+
+~~~text الناتج (جهاز التجربة)
+65
+msstore
+winget
+PackageIdentifier
+~~~
+
+وأثناء الـ export اتطبع [[Installed package is not available from any source]] ١٣٥ مرة (مع اسم كل برنامج)، و [[winget list]] كان ٢٢٦ سطر.
+
+**ليه الرقم أقل:** الملف فيه البرامج اللي winget يقدر يسطّبها تاني من مصدر بس. البرامج اللي اتسطّبت من برا (installer من موقع، أو جزء من ويندوز) بتظهر في [[list]] ومبتدخلش الـ export. [[.Sources.Packages]] بيلم الـ Packages من المصدرين في لستة واحدة (member enumeration).
+
+**الغلطة الشائعة:** تفتكر إن [[winget import]] على الجهاز الجديد هيرجّع كل البرامج: هيرجّع اللي في الملف بس، فراجع البرامج اللي اتطبع عليها «not available» وسطّبها بإيدك.` },
+            { lvl: 'تحدي', t: R`سكربت بيشيل من ملف الـ export برامج مش عايزها على الجهاز الجديد (لستة IDs في أول السكربت)، ويكتب [[apps-clean.json]] بـ [[-Depth 10]].`, done: R`[[.Sources.Packages.Count]] في الجديد أقل بعدد اللي شلتهم بالظبط، و [[Select-String]] على أي ID منهم مبيلاقيش حاجة، والملف لسه فيه [[$schema]] و [[SourceDetails]] (لو [[-Depth]] صغير كانوا هيبقوا نص).`, sol: R`~~~powershell clean-export.ps1
+param(
+    [string]$In = (Join-Path $PSScriptRoot 'apps.json'),
+    [string]$Out = (Join-Path $PSScriptRoot 'apps-clean.json'),
+    [string[]]$Drop = @('Lab.GameLauncher', 'Lab.OldEditor')
+)
+$data = Get-Content $In -Raw | ConvertFrom-Json
+foreach ($src in $data.Sources) {
+    $src.Packages = @($src.Packages | Where-Object { $_.PackageIdentifier -notin $Drop })
+}
+$data | ConvertTo-Json -Depth 10 | Set-Content $Out -Encoding utf8
+~~~
+
+~~~text الناتج (جهاز التجربة بـ ID-ين حقيقيين مكان الأمثلة؛ 7.7 و 5.1)
+> .\clean-export.ps1
+> $c = Get-Content apps-clean.json -Raw | ConvertFrom-Json
+> "$($j.Sources.Packages.Count) -> $($c.Sources.Packages.Count)"
+65 -> 63
+> @(Select-String -Path apps-clean.json -Pattern 'Lab.GameLauncher', 'Lab.OldEditor').Count
+0
+> [bool]$c.'$schema'; $c.Sources[0].SourceDetails.GetType().Name
+True
+PSCustomObject
+~~~
+
+**ليه:** الفلتر على كل مصدر لوحده لأن الـ Packages جوه كل source. [[@(...)]] بيخلّي Packages تفضل array حتى لو فضل برنامج واحد. [[$c.'$schema']] بتنصيص لأن الاسم فيه [[$]].
+
+**ليه [[-Depth 10]] (اتجرّب):** نفس الملف بـ [[ConvertTo-Json]] من غير [[-Depth]] وقراية تانية: [[SourceDetails]] بقت نص [[@{Argument=https://...; Id...]] و [[Packages]] بقت نص برضه، والملف كده مينفعش لـ [[winget import]].
+
+**الغلطة الشائعة:** تعمل [[-replace]] على النص عشان تشيل الـ ID: هيسيب [[{ }]] فاضية أو فاصلة زيادة، والـ JSON يبوظ.` },
           ],
           flag: "danger",
           deep: {
@@ -952,9 +1322,62 @@ $b = Measure-Command { $arr = foreach ($i in 1..20000) { $i } }
 "+= : {0:N2}s   foreach = : {1:N2}s" -f $a.TotalSeconds, $b.TotalSeconds`,
           try: R`قارن [[1..100000 | ForEach-Object { $_ * 2 }]] بـ [[foreach ($n in 1..100000) { $n * 2 }]] بـ Measure-Command، وشغّل كل واحد مرتين.`,
           practice: [
-            { lvl: 'سريع', t: R`قيس [[Get-ChildItem C:\Windows\System32 -File]] ٣ مرات ورا بعض واطبع [[.TotalMilliseconds]]، وبعدين جرّب [[Measure-Command { $x = 5 }; $x]].`, done: R`٣ أرقام، والأولى غالبًا أبطأ (ويندوز بيحفظ الفولدر في الذاكرة بعد أول قراية)، فتعرف ليه بنقيس أكتر من مرة. وآخر سطر بيطبع [[5]]: المتغيرات اللي بتتعمل جوه Measure-Command بتفضل بعده.` },
-            { lvl: 'تطبيق', t: R`اعمل ملف ١٠٠ ألف سطر في TEMP ([[1..100000 | ForEach-Object { "line $_" } | Set-Content big.txt]])، وقارن [[Get-Content big.txt]] و [[Get-Content big.txt -Raw]] و [[[IO.File]::ReadAllLines("$PWD\big.txt")]].`, done: R`[[-Raw]] و ReadAllLines أسرع من Get-Content العادي بفرق كبير. على جهازي في 7.6: حوالي 270 مللي للعادي، و 12 لـ [[-Raw]]، و 22 لـ ReadAllLines. أرقامك هتختلف بس الترتيب نفسه.` },
-            { lvl: 'تحدي', t: R`function [[Measure-Average]] بتاخد scriptblock و [[-Times]] وترجّع object فيه Min و Avg و Max بالمللي ثانية، وجرّبها على [[{ Start-Sleep -Milliseconds 100 }]] خمس مرات.`, done: R`Min أصغر من أو بيساوي Avg، و Avg أصغر من أو بيساوي Max في كل تشغيلة، والـ Avg بتاع الـ sleep أكبر شوية من 100 (مش أقل أبدًا).` },
+            { lvl: 'سريع', t: R`قيس [[Get-ChildItem C:\Windows\System32 -File]] ٣ مرات ورا بعض واطبع [[.TotalMilliseconds]]، وبعدين جرّب [[Measure-Command { $x = 5 }; $x]].`, done: R`٣ أرقام، والأولى غالبًا أبطأ (ويندوز بيحفظ الفولدر في الذاكرة بعد أول قراية)، فتعرف ليه بنقيس أكتر من مرة. وآخر سطر بيطبع [[5]]: المتغيرات اللي بتتعمل جوه Measure-Command بتفضل بعده.`, sol: R`~~~powershell
+1..3 | ForEach-Object { [int](Measure-Command { Get-ChildItem C:\Windows\System32 -File }).TotalMilliseconds }
+Measure-Command { $x = 5 } | Out-Null; $x
+~~~
+
+~~~text الناتج (7.7)
+55
+44
+47
+5
+~~~
+
+(5.1: [[92]] و [[95]] و [[86]] ثم [[5]].)
+
+**ليه:** هنا الأولى كانت أبطأ في 7 بس بفرق صغير، لأن الفولدر كان اتقري قبلها (ويندوز حافظه في الذاكرة). على جهاز لسه فاتح، أول قراية غالبًا أبطأ بوضوح. عشان كده القياس مرة واحدة مش كفاية. و [[$x]] طبع [[5]]: الـ scriptblock بتاع [[Measure-Command]] بيشتغل في نفس الـ scope بتاعك، فأي متغير جواه بيفضل.
+
+**الغلطة الشائعة:** [[Measure-Command { Get-ChildItem ... }]] وتستنى تشوف الملفات: [[Measure-Command]] بيرمي الناتج وبيرجّع الوقت بس.` },
+            { lvl: 'تطبيق', t: R`اعمل ملف ١٠٠ ألف سطر في TEMP ([[1..100000 | ForEach-Object { "line $_" } | Set-Content big.txt]])، وقارن [[Get-Content big.txt]] و [[Get-Content big.txt -Raw]] و [[[IO.File]::ReadAllLines("$PWD\big.txt")]].`, done: R`[[-Raw]] و ReadAllLines أسرع من Get-Content العادي بفرق كبير. على جهاز التجربة في 7.7: حوالي 181 مللي للعادي، و 11 لـ [[-Raw]]، و 20 لـ ReadAllLines. أرقامك هتختلف بس الترتيب نفسه.`, sol: R`~~~powershell
+1..100000 | ForEach-Object { "line $_" } | Set-Content big.txt
+'Get-Content:  ' + [int](Measure-Command { Get-Content big.txt }).TotalMilliseconds
+'-Raw:         ' + [int](Measure-Command { Get-Content big.txt -Raw }).TotalMilliseconds
+'ReadAllLines: ' + [int](Measure-Command { [IO.File]::ReadAllLines("$PWD\big.txt") }).TotalMilliseconds
+~~~
+
+~~~text الناتج (7.7)
+Get-Content:  181
+-Raw:         11
+ReadAllLines: 20
+~~~
+
+(5.1: [[369]] و [[7]] و [[9]].)
+
+**ليه:** [[Get-Content]] العادي بيعمل object لكل سطر وبيلزق فيه معلومات زيادة (اسم الملف ورقم السطر)، وده تمنه ١٠٠ ألف مرة. [[-Raw]] بيقرا الملف نص واحد، و [[ReadAllLines]] بيرجّع array نصوص عادية من غير الزيادات. و [[$PWD\big.txt]] مسار كامل لأن .NET بيحسب المسار النسبي من مكان تاني.
+
+**الغلطة الشائعة:** تستخدم [[-Raw]] وانت محتاج سطور: هتاخد نص واحد، و [[.Count]] هيبقى ١. لو محتاج سطور بسرعة: [[ReadAllLines]].` },
+            { lvl: 'تحدي', t: R`function [[Measure-Average]] بتاخد scriptblock و [[-Times]] وترجّع object فيه Min و Avg و Max بالمللي ثانية، وجرّبها على [[{ Start-Sleep -Milliseconds 100 }]] خمس مرات.`, done: R`Min أصغر من أو بيساوي Avg، و Avg أصغر من أو بيساوي Max في كل تشغيلة، والـ Avg بتاع الـ sleep أكبر شوية من 100 (مش أقل أبدًا).`, sol: R`~~~powershell
+function Measure-Average {
+    param([Parameter(Mandatory)][scriptblock]$ScriptBlock, [int]$Times = 5)
+    $ms = 1..$Times | ForEach-Object { (Measure-Command $ScriptBlock).TotalMilliseconds }
+    $m = $ms | Measure-Object -Minimum -Average -Maximum
+    [pscustomobject]@{ Min = [math]::Round($m.Minimum, 1); Avg = [math]::Round($m.Average, 1); Max = [math]::Round($m.Maximum, 1) }
+}
+Measure-Average { Start-Sleep -Milliseconds 100 } -Times 5
+~~~
+
+~~~text الناتج (7.7)
+   Min    Avg    Max
+   ---    ---    ---
+107.00 109.80 118.40
+~~~
+
+(5.1: [[105.2]] و [[111.1]] و [[123.1]].)
+
+**ليه:** [[Measure-Object -Minimum -Average -Maximum]] بيحسب التلاتة مرة واحدة. Min ≤ Avg ≤ Max دايمًا، والمتوسط أكبر من 100 لأن [[Start-Sleep]] بيستنى **على الأقل** الوقت ده، وفوقه وقت تشغيل الأمر نفسه.
+
+**الغلطة الشائعة:** تقيس بـ [[Get-Date]] قبل وبعد: دقته أقل من الـ Stopwatch اللي [[Measure-Command]] بيستخدمه.` },
           ],
           deep: {
             why: R`«ده بطيء» إحساس، و Measure-Command بيحوّله رقم. قبل ما تعدّل سكربت عشان تسرّعه، قيس: يمكن البطء في حتة تانية خالص. وبعد التعديل قيس تاني عشان تتأكد إنه اتحسّن فعلًا. ونفس الحكاية للـ profile: كل إضافة شكلها حلو بس بتاخد من وقت فتح كل نافذة.`,
@@ -1110,9 +1533,69 @@ $j | Receive-Job -Wait -AutoRemoveJob
 Start-ThreadJob { Invoke-RestMethod https://api.github.com/zen } | Receive-Job -Wait -AutoRemoveJob`,
           try: R`ابدأ job بيحسب حجم فولدر كبير (زي [[C:\Windows]] مع [[-ErrorAction SilentlyContinue]])، وفي نفس الوقت اشتغل عادي في الترمنال، وبعدين هات الناتج.`,
           practice: [
-            { lvl: 'سريع', t: R`[[$j = Start-Job { Start-Sleep 3; 'done' }]]، واكتب [[$j.State]] على طول، وبعد ٥ ثواني تاني، وبعدين [[Receive-Job $j]].`, done: R`الأول [[Running]] والتاني [[Completed]]، و [[Receive-Job]] بيطبع [[done]]، والترمنال كان فاضي ليك طول الوقت.` },
-            { lvl: 'تطبيق', t: R`٣ jobs كل واحد بيعدّ ملفات فولدر مختلف (المسار بيوصل بـ [[$using:]])، وبعدين [[Wait-Job]] و [[Receive-Job]]، وقيس الكل بـ [[Measure-Command]] قدّام نفس العدّ ورا بعض من غير jobs.`, done: R`الأرقام هي هي في الطريقتين. ولو الفولدرات صغيرة الـ jobs أبطأ، لأن كل [[Start-Job]] بيفتح PowerShell جديد وده لوحده بياخد وقت. التوازي بيكسب بس لما الشغل نفسه تقيل.` },
-            { lvl: 'تحدي', t: R`[[$a = Start-Job { throw 'boom' }]] و [[$b = Start-Job { Get-Item C:\nope }]]، و [[Wait-Job $a, $b]]، وقارن [[.State]] بتاع الاتنين، وبعدين [[Receive-Job $b]].`, done: R`الأول [[Failed]] والتاني [[Completed]] رغم إن فيه error، لأن error بتاع Get-Item مش بيوقف. و [[Receive-Job $b]] بيطلّع الـ error الأحمر. يعني [[State]] لوحده مش كفاية تعرف الشغل نجح: افحص الـ errors كمان (اتجرب على 7.6 و 5.1).` },
+            { lvl: 'سريع', t: R`[[$j = Start-Job { Start-Sleep 3; 'done' }]]، واكتب [[$j.State]] على طول، وبعد ٥ ثواني تاني، وبعدين [[Receive-Job $j]].`, done: R`الأول [[Running]] والتاني [[Completed]]، و [[Receive-Job]] بيطبع [[done]]، والترمنال كان فاضي ليك طول الوقت.`, sol: R`~~~powershell
+$j = Start-Job { Start-Sleep 3; 'done' }
+$j.State
+Start-Sleep 5
+$j.State
+Receive-Job $j
+Remove-Job $j
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Running
+Completed
+done
+~~~
+
+**ليه:** [[Start-Job]] بيشغّل الـ scriptblock في PowerShell تاني في الخلفية وبيرجّع على طول، فأول [[State]] [[Running]]. بعد ٥ ثواني الـ ٣ ثواني بتوع الـ job خلصوا. [[Receive-Job]] بيجيب الناتج، و [[Remove-Job]] بيشيله من [[Get-Job]].
+
+**الغلطة الشائعة:** [[Receive-Job]] مرتين: التانية فاضية، لأن الناتج بيتشال بعد ما بيتقري (إلا لو [[-Keep]]).` },
+            { lvl: 'تطبيق', t: R`٣ jobs كل واحد بيعدّ ملفات فولدر مختلف (المسار بيوصل بـ [[$using:]])، وبعدين [[Wait-Job]] و [[Receive-Job]]، وقيس الكل بـ [[Measure-Command]] قدّام نفس العدّ ورا بعض من غير jobs.`, done: R`الأرقام هي هي في الطريقتين. ولو الفولدرات صغيرة الـ jobs أبطأ، لأن كل [[Start-Job]] بيفتح PowerShell جديد وده لوحده بياخد وقت. التوازي بيكسب بس لما الشغل نفسه تقيل.`, sol: R`~~~powershell
+$dirs = "$PWD\f1", "$PWD\f2", "$PWD\f3"     # فيهم 30 و 20 و 10 ملفات
+$tj = Measure-Command {
+    $jobs = foreach ($d in $dirs) { Start-Job { '{0}={1}' -f (Split-Path -Leaf $using:d), @(Get-ChildItem $using:d -File).Count } }
+    $script:res = $jobs | Wait-Job | Receive-Job
+    $jobs | Remove-Job
+}
+$ts = Measure-Command { $script:res2 = foreach ($d in $dirs) { '{0}={1}' -f (Split-Path -Leaf $d), @(Get-ChildItem $d -File).Count } }
+'jobs:   ' + ($res -join ' ') + '  ms=' + [int]$tj.TotalMilliseconds
+'serial: ' + ($res2 -join ' ') + '  ms=' + [int]$ts.TotalMilliseconds
+~~~
+
+~~~text الناتج (7.7)
+jobs:   f1=30 f2=20 f3=10  ms=700
+serial: f1=30 f2=20 f3=10  ms=18
+~~~
+
+(5.1: [[441]] مقابل [[5]]، ونفس الأرقام.)
+
+**ليه:** [[$using:d]] بيبعت قيمة المتغير للـ job، لأن الـ job عملية تانية متشوفش متغيراتك. الأرقام هي هي، بس الـ jobs أبطأ بكتير: كل [[Start-Job]] بيفتح [[pwsh]] أو [[powershell]] جديد (مئات المللي)، والعدّ نفسه مللي ثواني. التوازي بيكسب لما كل حتة شغل تاخد ثواني (تنزيل، ضغط، اختبارات).
+
+**بديل أخف في 7:** [[Start-ThreadJob]] أو [[ForEach-Object -Parallel]] بيشتغلوا في نفس العملية، فالبداية أسرع بكتير.
+
+**الغلطة الشائعة:** [[Start-Job { Get-ChildItem $d }]] من غير [[$using:]]: [[$d]] جوه الـ job فاضي، فـ [[Get-ChildItem]] هيعدّ الفولدر الافتراضي للـ job.` },
+            { lvl: 'تحدي', t: R`[[$a = Start-Job { throw 'boom' }]] و [[$b = Start-Job { Get-Item C:\nope }]]، و [[Wait-Job $a, $b]]، وقارن [[.State]] بتاع الاتنين، وبعدين [[Receive-Job $b]].`, done: R`الأول [[Failed]] والتاني [[Completed]] رغم إن فيه error، لأن error بتاع Get-Item مش بيوقف. و [[Receive-Job $b]] بيطلّع الـ error الأحمر. يعني [[State]] لوحده مش كفاية تعرف الشغل نجح: افحص الـ errors كمان (اتجرب على 7.7 و 5.1).`, sol: R`~~~powershell
+$a = Start-Job { throw 'boom' }
+$b = Start-Job { Get-Item C:\nope }
+Wait-Job $a, $b | Out-Null
+'a: ' + $a.State + '; b: ' + $b.State
+$b.ChildJobs[0].Error.Count
+Receive-Job $b 2>&1 | ForEach-Object { "$_" }
+Remove-Job $a, $b
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+a: Failed; b: Completed
+1
+Cannot find path 'C:\nope' because it does not exist.
+~~~
+
+**ليه:** [[throw]] بيوقف الـ job فالحالة [[Failed]]. أما [[Get-Item]] على ملف مش موجود error مش بيوقف، فالـ job كمّل للآخر وبقى [[Completed]] رغم إن فيه error. [[ChildJobs[0].Error]] فيها الأخطاء، فعددها هو اللي يقولك. و [[Receive-Job $b]] بيطلّع الخطأ (هنا اتحوّل نص بـ [[2>&1]] عشان يبان في سطر).
+
+**فحص كامل:** [[if ($j.State -eq 'Failed' -or $j.ChildJobs[0].Error.Count) { 'problem' }]]، أو جوه الـ job استخدم [[-ErrorAction Stop]] فأي خطأ يخلّيه Failed.
+
+**الغلطة الشائعة:** [[if ($b.State -eq 'Completed') { 'ok' }]]: هيقول ok والملف مش موجود.` },
           ],
           deep: {
             why: R`حاجات بتاخد وقت ومش محتاج تتفرج عليها: حساب حجم فولدرات، أو ping طويل، أو تحميل، أو build. بدل ما تفتح تاب تاني وتنسى فيه إيه، Start-Job بيشغّلها في الخلفية وتجيب النتيجة لما تحتاجها. وفي سكربت تقدر تشغّل كذا حاجة مع بعض وتستناهم كلهم بـ [[Wait-Job]].`,
