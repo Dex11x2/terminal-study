@@ -1790,6 +1790,74 @@ certutil -hashfile node-v22.20.0-win-x64.zip SHA256
 
 ---
 
+## ٧. curl مع API: الـ switches اللي هتحتاجها
+
+التحميل نص شغل curl، والنص التاني إنك تكلّم API: تبعت method و headers وبيانات وتقرا الرد. الجداول دي اتجربت من CMD على ويندوز 11 (curl 8.23 اللي في [[System32]]) على **سيرفر معمل** على نفس الجهاز: سكربت Node صغير شغال على [[127.0.0.1:8080]] بيرجّع الطلب اللي وصله كـ JSON (الـ method والمسار والـ headers والـ body)، وفيه صفحة [[/missing]] بترد 404، و [[/secret]] محتاجة يوزر وباسورد، و [[/flaky]] بترد 503 مرتين وبعدين 200، و [[/slow]] بتستنى ٥ ثواني، ونسخة HTTPS على [[8443]] بشهادة self-signed. ليه محلي؟ عشان الناتج يبقى ثابت ومفيش بيانات حقيقية ولا VPN بيغيّر الرد.
+
+### شوف الطلب والرد
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[curl -s]] | silent: شيل جدول التقدم ورسايل الخطأ | [[curl.exe http://127.0.0.1:8080/ -o out1.json]] طبع جدول [[% Total % Received...]] على الشاشة، ونفس الأمر بـ [[-s]] مطبعش حاجة وكود 0. وفي سكربت استخدم [[-sS]]: ساكت، بس لو فيه خطأ يطبعه |
+| [[curl -I]] | هات الـ headers بس (طلب HEAD) من غير الصفحة | [[curl.exe -I http://127.0.0.1:8080/missing]] طبع [[HTTP/1.1 404 Not Found]] و [[Content-Type: text/plain]] و [[Date]] ومن غير جسم الصفحة |
+| [[curl -v]] | verbose: اطبع كل حاجة اتبعتت ورجعت | السطور اللي بتبدأ بـ [[>]] هي اللي curl بعته، و [[<]] اللي السيرفر رد بيه، و [[*]] كلام curl نفسه (الاتصال وTLS). شوف الـ fence تحت الجدول |
+| [[curl -w]] | اطبع معلومة بعد ما يخلص: [[%{http_code}]] و [[%{time_total}]] وغيرهم | [[curl.exe -s -o nul -w "code=%%{http_code} time=%%{time_total}\n" http://127.0.0.1:8080/]] جوه ملف .bat طبع [[code=200 time=0.001005]]. جوه .bat الـ [[%]] لازم تبقى [[%%]]، وفي الكونسول مباشرة [[%]] واحدة |
+
+~~~text curl.exe -v http://127.0.0.1:8080/ (اتشغّل فعلًا، من غير جدول التقدم)
+*   Trying 127.0.0.1:8080...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8080) from 127.0.0.1 port 56094
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: 127.0.0.1:8080
+> User-Agent: curl/8.23.0
+> Accept: */*
+>
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Content-Type: application/json
+< Date: Wed, 23 Dec 2026 10:48:43 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+<
+{ [90 bytes data]
+* Connection #0 to host 127.0.0.1:8080 left intact
+{"method":"GET","url":"/","accept":"*/*","token":null,"type":null,"body":null}
+~~~
+
+كلام [[-v]] بيطلع على stderr، فعشان تدوّر فيه بـ [[findstr]] لازم [[2>&1]] قبل الـ pipe (درس [[| > >> 2>&1]]).
+
+### ابعت طلب
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[curl -X]] | غيّر الـ method: [[DELETE]] و [[PUT]] و [[PATCH]] | [[curl.exe -s -X DELETE http://127.0.0.1:8080/items/7]] والسيرفر رد [[{"method":"DELETE","url":"/items/7",...}]] |
+| [[curl -H]] | ضيف header، وتكرره لكل واحد | [[curl.exe -s -H "X-Token: abc123" -H "Accept: application/json" http://127.0.0.1:8080/]]: السيرفر شاف [["accept":"application/json","token":"abc123"]]. وده مكان الـ API key عادة، فمتحطوش في سكربت بيترفع على git: خده من متغير [[%API_TOKEN%]] |
+| [[curl -d]] | ابعت بيانات في الـ body، والـ method بيبقى [[POST]] لوحده | [[curl.exe -s -d "name=Mona&age=30" http://127.0.0.1:8080/users]] وصل [[POST]] بـ [[application/x-www-form-urlencoded]]. ولـ JSON لازم تقوله النوع: [[curl.exe -s -H "Content-Type: application/json" -d "{\"name\":\"Mona\"}" ...]] وصل [[{"name":"Mona"}]]. في CMD التنصيص جوه التنصيص بيتكتب [[\"]]، والأسهل [[-d @body.json]] من ملف |
+| [[curl -u]] | يوزر وباسورد (Basic auth) | من غيره [[/secret]] رد [[login first]]، و [[curl.exe -s -u lab:pass123 ...]] رد [[welcome lab]]، وباسورد غلط [[-w "%%{http_code}"]] طبع [[401]]. ولو كتبت [[-u lab]] من غير باسورد curl بيسألك عليه، فمبيتسجلش في الـ history |
+
+### لما الدنيا تبوظ
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[curl --fail]] | هو [[-f]] باسمه الطويل: رد 400 وطالع = فشل بكود 22 | [[curl.exe -s http://127.0.0.1:8080/missing]] طبع [[no such page]] وكود **0** (curl شايف إنه جاب رد). بـ [[--fail]] مطبعش حاجة وكود 22، وبـ [[-sS --fail]] طبع [[curl: (22) The requested URL returned error: 404]] |
+| [[curl --retry]] | لو الرد خطأ مؤقت (زي 503 أو timeout) حاول تاني لحد [[n]] مرة | [[curl.exe -s --retry 3 --retry-delay 1 http://127.0.0.1:8080/flaky]] طبع [[busy]] (جسم الرد الفاشل اتكتب برضه!) وبعدين [[ok after 3 tries]] وكود 0. فلو بتحفظ في ملف بـ [[-o]]، curl بيكتب فوقه في كل محاولة والأخير هو اللي بيفضل |
+| [[curl --connect-timeout]] | أقصى وقت لـ **فتح** الاتصال بالثواني | [[curl.exe -s --connect-timeout 2 http://127.0.0.1:8099/]] (بورت مقفول) رجع على طول بكود 7 ([[Failed to connect]])، لأن الجهاز رفض فورًا. الـ timeout بيفرق لما السيرفر مبيردش خالص (فايروول بيرمي الباكتات): من غيره ممكن يستنى دقيقتين. ولوقت الطلب كله استخدم [[-m]]: [[curl.exe -sS -m 2 http://127.0.0.1:8080/slow]] طلّع [[curl: (28) Operation timed out after 2011 milliseconds with 0 bytes received]] |
+| [[curl -k]] | كمّل حتى لو شهادة HTTPS مش موثوقة | [[curl.exe -sS https://127.0.0.1:8443/]] (شهادة self-signed) طلّع [[curl: (60) schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.]]، وبـ [[-k]] جاب الرد. استخدمه على سيرفر معمل بتاعك بس: على النت معناه «أي حد في النص يقدر يقرا ويغيّر» |
+| [[curl -x]] | ابعت الطلب عن طريق proxy | [[curl.exe -s -x http://127.0.0.1:8080 http://shop.example/prices]]: الطلب راح للسيرفر المحلي، والمسار اللي وصله كان الرابط كامل [[http://shop.example/prices]]، وده شكل الطلب اللي أي proxy بيستقبله. في الشركات بيبقى [[-x http://proxy.company:3128]] |
+
+### الأكواد اللي ظهرت
+
+| الكود | معناه |
+|---|---|
+| 0 | تمام (حتى لو الرد 404، من غير [[--fail]]) |
+| 7 | معرفش يتصل (البورت مقفول أو السيرفر واقف) |
+| 22 | الرد 400 أو أكتر، مع [[--fail]] |
+| 28 | timeout |
+| 60 | الشهادة مش موثوقة |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
