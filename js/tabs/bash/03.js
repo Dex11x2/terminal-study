@@ -1307,12 +1307,236 @@ Change: 2026-10-06 07:55:20.213406175 +0000
       l: 2,
       n: "جوه الملفات وعن الملفات",
       projects: [
-        { lvl: 'صغير', t: R`لاقي كل الـ TODO في مشروعك`, what: R`[[grep -rn "TODO\|FIXME" . --exclude-dir=node_modules --exclude-dir=.git]] على مشروع حقيقي، وبعدين [[-c]] عشان تعرف كام واحد في كل ملف. من درس grep.`, done: R`عندك لستة [[ملف:سطر:النص]] مفيهاش ولا سطر من [[node_modules]] ولا [[.git]]، وتعرف أكتر ملف فيه TODO.` },
-        { lvl: 'صغير', t: R`البرامج دي متسطّبة فين؟`, what: R`لـ [[bash]] و [[git]] و [[python3]] و [[node]] و [[cd]] و [[ls]]: [[type -a]] و [[which -a]]، واكتب جنب كل واحد: builtin ولا alias ولا ملف، ولو ملف فين. من درس which/type.`, done: R`الجدول فيه إجابة لكل واحد، و [[cd]] مكتوب builtin و [[which cd]] مطلّعش حاجة، و [[ls]] مكتوب alias في الترمنال التفاعلي، واللي مش متسطّب [[type]] قال عليه [[not found]].` },
-        { lvl: 'متوسط', t: R`مين واكل المساحة؟`, what: R`في الـ home بتاعك: كل الملفات اللي أكبر من 100M بـ [[find ~ -type f -size +100M]]، وكل فولدرات [[node_modules]] بـ [[find ~ -type d -name node_modules -prune]]، والملفات اللي متلمستش من سنة بـ [[-mtime +365]]. وكل نتيجة تشوف حجمها بـ [[ls -lh]] أو [[du -sh]]. بيجمع find و wc.`, done: R`عندك ٣ لستات (كبيرة، و node_modules، وقديمة) بالأحجام، وعدد كل لستة بـ [[| wc -l]]، ومفيش ولا ملف اتمسح لسه: القرار بعد ما تشوف.` },
-        { lvl: 'متوسط', t: R`تقرير الـ 500 من لوجات متلففة`, what: R`اعمل لوجات Nginx وهمية: [[access.log]] و [[access.log.1]] عاديين و [[access.log.2.gz]] و [[access.log.3.gz]] مضغوطين بـ [[gzip]]، وفيهم سطور فيها [[" 200 "]] و [[" 500 "]]. بـ [[zgrep -c " 500 " access.log*]] طلّع العدد لكل ملف، وبـ [[zgrep -h]] اطبع السطور نفسها. بيجمع zgrep و grep و wc.`, done: R`[[zgrep -c]] بيطبع سطر لكل ملف بالشكل [[access.log.2.gz:3]]، ومجموعهم بإيدك بيساوي [[zgrep -h " 500 " access.log* | wc -l]]، والملفات المضغوطة والعادية اتقروا بنفس الأمر.` },
-        { lvl: 'كبير', t: R`فحص المشروع قبل الـ push`, what: R`[[precheck.sh]] بياخد فولدر مشروع. أوله [[set -euo pipefail]]. بيدوّر بـ [[grep -rnE]] (من غير [[node_modules]] و [[.git]]) على أسرار متسابة ([[API_KEY=]] أو [[password=]] أو [[BEGIN RSA PRIVATE KEY]])، وعلى [[console.log]]، وبـ [[find]] على ملفات أكبر من 5M وملفات [[*.tmp]] و [[*.bak]]. خلي بالك: [[grep]] بيخرج بـ 1 لما ميلاقيش حاجة، فمع [[set -e]] السكربت هيموت في المشروع النضيف؛ حطه جوه [[if grep -q ...; then]]. بيكتب التقرير في [[precheck.log]] وبيخرج بـ 1 لو لقى سر، و 0 لو مفيش. بيجمع البحث مع «قراءة الملفات».`, done: R`على مشروع نضيف: التقرير بيقول «مفيش أسرار» و [[echo $?]] بـ 0. بعد ما تضيف ملف فيه [[API_KEY=abc123]]: الملف ورقم السطر ظاهرين في التقرير و [[$?]] بـ 1، وملف جوه [[node_modules]] فيه نفس السطر متجاهَل. وتشغيله مرتين ورا بعض بيدي نفس النتيجة.`, ext: R`لما توصل لـ Git hooks حطه في [[pre-commit]] عشان يوقف الـ commit لوحده، وزوّد ملف [[.precheckignore]] بأسامي ملفات تتجاهل.` },
-        { lvl: 'فكرة', t: R`محرك بحث لملاحظاتك`, what: R`لو عندك ملاحظات كتير ([[.md]] أو [[.txt]] في فولدر)، صمّم طريقتك تدوّر فيها: بالكلمة ([[grep -rni]])، وبالاسم ([[find -iname]])، وبالتاريخ ([[find -mtime -7]] لملاحظات الأسبوع ده). انت اللي بتقرر الأوامر والشكل.`, done: R`تقدر تلاقي أي ملاحظة كتبتها الشهر ده بكلمة واحدة فيها في أقل من ١٠ ثواني، ومكتوب عندك الأوامر التلاتة اللي بتستخدمها.`, ext: R`لما توصل لـ functions في bash حوّلهم لأمر [[notes]] واحد بياخد كلمة، ولما توصل لـ [[fzf]] خليه تفاعلي.` },
+        { lvl: 'صغير', t: R`لاقي كل الـ TODO في مشروعك`, what: R`[[grep -rn "TODO\|FIXME" . --exclude-dir=node_modules --exclude-dir=.git]] على مشروع حقيقي، وبعدين [[-c]] عشان تعرف كام واحد في كل ملف. من درس grep.`, done: R`عندك لستة [[ملف:سطر:النص]] مفيهاش ولا سطر من [[node_modules]] ولا [[.git]]، وتعرف أكتر ملف فيه TODO.`, sol: R`**هتشوف إيه:** لستة بكل TODO و FIXME في المشروع بالملف ورقم السطر، من غير [[node_modules]] ولا [[.git]]، وبعدها ترتيب الملفات من الأكتر للأقل.
+
+~~~bash
+grep -rn "TODO\|FIXME" . --exclude-dir=node_modules --exclude-dir=.git
+grep -rc "TODO\|FIXME" . --exclude-dir=node_modules --exclude-dir=.git
+grep -rc "TODO\|FIXME" . --exclude-dir=node_modules --exclude-dir=.git | grep -v ":0$" | sort -t: -k2 -n -r
+~~~
+
+~~~text الناتج (مشروع تجربة، وفي node_modules و .git ملفات فيها TODO برضه)
+./src/app.js:3:// TODO: validate
+./src/money.js:1:// FIXME: rounding
+./src/money.js:2:// TODO: tests
+./src/app.js:1
+./src/money.js:2
+./README.md:0
+./src/money.js:2
+./src/app.js:1
+~~~
+
+**كل حتة:**
+- [[\|]] في الـ regex العادي معناها «أو»: TODO أو FIXME. (أو [[grep -rnE "TODO|FIXME"]] من غير الـ backslash.)
+- [[--exclude-dir]] مرتين: كل فولدر بواحدة.
+- [[-c]] بيطبع كل ملف اتقرا حتى اللي عدده صفر، فـ [[grep -v ":0$"]] شال اللي آخره [[:0]].
+- [[sort -t: -k2 -n -r]]: افصل بالنقطتين، رتّب بالحقل التاني كأرقام، من الأكبر.
+
+**الغلطة الشائعة:** تنسى [[--exclude-dir=.git]]: ملفات git الداخلية بتظهر، ولو فيها نصوص الـ commits هتلاقي TODO مش في الكود أصلًا.` },
+        { lvl: 'صغير', t: R`البرامج دي متسطّبة فين؟`, what: R`لـ [[bash]] و [[git]] و [[python3]] و [[node]] و [[cd]] و [[ls]]: [[type -a]] و [[which -a]]، واكتب جنب كل واحد: builtin ولا alias ولا ملف، ولو ملف فين. من درس which/type.`, done: R`الجدول فيه إجابة لكل واحد، و [[cd]] مكتوب builtin و [[which cd]] مطلّعش حاجة، و [[ls]] مكتوب alias في الترمنال التفاعلي، واللي مش متسطّب [[type]] قال عليه [[not found]].`, sol: R`**هتشوف إيه:** جدول لكل أمر: نوعه ومكانه، واللي مش متسطّب واضح إنه مش موجود.
+
+~~~bash table.sh
+for c in bash git python3 node cd ls; do
+  echo "== $c"
+  type -a "$c" 2>&1
+  w=$(which -a "$c") || w="(which ملقاش حاجة، كود $?)"
+  echo "which -a: $w" | tr '\n' ' '; echo
+done
+~~~
+
+~~~text الناتج (bash -i table.sh في container أوبونتو مفيهوش git ولا python3 ولا node)
+== bash
+bash is /usr/bin/bash
+bash is /bin/bash
+which -a: /usr/bin/bash /bin/bash
+== git
+bash: type: git: not found
+which -a: (which ملقاش حاجة، كود 1)
+== python3
+bash: type: python3: not found
+which -a: (which ملقاش حاجة، كود 1)
+== node
+bash: type: node: not found
+which -a: (which ملقاش حاجة، كود 1)
+== cd
+cd is a shell builtin
+which -a: (which ملقاش حاجة، كود 1)
+== ls
+ls is aliased to $__btls --color=auto'
+ls is /usr/bin/ls
+ls is /bin/ls
+which -a: /usr/bin/ls /bin/ls
+~~~
+
+**الجدول:** bash = ملف ([[/usr/bin/bash]])، cd = builtin ([[which]] ملقاش)، ls = alias فوق ملف، والباقي مش متسطّب. على جهازك هتلاقي git و node بمساراتهم.
+
+**كل حتة:**
+- [[bash -i]]: عشان الـ alias بتاع [[ls]] يظهر، لأنه متعرّف في [[.bashrc]] اللي بيتقري في التفاعلي بس.
+- [[w=$(which -a "$c") || ...]]: الكود بيتقري من الـ [[$(...)]] نفسه. لو كتبت [[which -a "$c" | tr ...]] الكود اللي بتشوفه هيبقى كود [[tr]] (دايمًا 0): ده حصل في أول تجربة.
+- [[2>&1]] على [[type]]: رسالة [[not found]] بتطلع على الـ stderr، فبنجمعها مع الناتج.
+
+**الغلطة الشائعة:** تشغّل السكربت بـ [[bash table.sh]] العادي فـ [[ls]] يطلع ملف بس من غير alias، وتفتكر الجدول غلط.` },
+        { lvl: 'متوسط', t: R`مين واكل المساحة؟`, what: R`في الـ home بتاعك: كل الملفات اللي أكبر من 100M بـ [[find ~ -type f -size +100M]]، وكل فولدرات [[node_modules]] بـ [[find ~ -type d -name node_modules -prune]]، والملفات اللي متلمستش من سنة بـ [[-mtime +365]]. وكل نتيجة تشوف حجمها بـ [[ls -lh]] أو [[du -sh]]. بيجمع find و wc.`, done: R`عندك ٣ لستات (كبيرة، و node_modules، وقديمة) بالأحجام، وعدد كل لستة بـ [[| wc -l]]، ومفيش ولا ملف اتمسح لسه: القرار بعد ما تشوف.`, sol: R`**هتشوف إيه:** ٣ لستات بالأحجام والعدد، ومفيش ولا ملف اتمسح.
+
+~~~bash
+find ~ -type f -size +100M -exec ls -lh {} +
+find ~ -type d -name node_modules -prune -exec du -sh {} +
+find ~ -type f -mtime +365
+find ~ -type f -size +100M | wc -l
+find ~ -type d -name node_modules -prune | wc -l
+find ~ -type f -mtime +365 | wc -l
+~~~
+
+~~~text الناتج (في فولدر تجربة بدل ~: فيديو 150M، و dump 120M، و node_modules جوه node_modules، وملفين عمرهم 400 يوم)
+-rw-r--r-- 1 ali ali 120M Dec 23 09:59 ./proj/dump.sql
+-rw-r--r-- 1 ali ali 150M Dec 23 09:59 ./video.mp4
+12K	./proj/node_modules
+4.0K	./web/node_modules
+./old/notes.txt
+./old/photo.jpg
+2
+2
+2
+~~~
+
+**كل حتة:**
+- [[-exec ls -lh {} +]]: الحجم مقروء جنب كل ملف كبير، بأمر [[ls]] واحد للكل.
+- [[-prune]]: من غيره [[find . -type d -name node_modules]] طلّع ٣ (منهم [[proj/node_modules/x/node_modules]] اللي جوه التاني)، فالعدد والأحجام بيتحسبوا مرتين. مع [[-prune]] لما يلاقي node_modules مبيدخلوش، فطلع ٢ بس.
+- [[du -sh]]: حجم الفولدر كله (s = summary).
+- [[| wc -l]]: عدد كل لستة.
+
+**الغلطة الشائعة:** تزوّد [[-delete]] على طول على لستة الـ [[-mtime +365]]: ملف قديم مش معناه ملف مش مهم (صور، عقود). الأول تشوف، وبعدين تقرر.` },
+        { lvl: 'متوسط', t: R`تقرير الـ 500 من لوجات متلففة`, what: R`اعمل لوجات Nginx وهمية: [[access.log]] و [[access.log.1]] عاديين و [[access.log.2.gz]] و [[access.log.3.gz]] مضغوطين بـ [[gzip]]، وفيهم سطور فيها [[" 200 "]] و [[" 500 "]]. بـ [[zgrep -c " 500 " access.log*]] طلّع العدد لكل ملف، وبـ [[zgrep -h]] اطبع السطور نفسها. بيجمع zgrep و grep و wc.`, done: R`[[zgrep -c]] بيطبع سطر لكل ملف بالشكل [[access.log.2.gz:3]]، ومجموعهم بإيدك بيساوي [[zgrep -h " 500 " access.log* | wc -l]]، والملفات المضغوطة والعادية اتقروا بنفس الأمر.`, sol: R`**هتشوف إيه:** عدد الـ 500 لكل ملف (عادي ومضغوط بنفس الأمر)، والمجموع اللي بيطابق عدد السطور.
+
+~~~bash
+printf '%s\n' '10.0.0.1 - - [20/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 512' \
+  '10.0.0.2 - - [20/Dec/2026:10:00:01 +0000] "POST /api/pay HTTP/1.1" 500 87' > access.log
+# access.log.1 فيه 2 × 500، و access.log.2 فيه 3 × 500، و access.log.3 فيه 200 بس
+gzip access.log.2 access.log.3
+ls
+zgrep -c " 500 " access.log*
+zgrep -h " 500 " access.log* | wc -l
+zgrep -h " 500 " access.log*
+~~~
+
+~~~text الناتج
+access.log
+access.log.1
+access.log.2.gz
+access.log.3.gz
+access.log:1
+access.log.1:2
+access.log.2.gz:3
+access.log.3.gz:0
+6
+10.0.0.2 - - [20/Dec/2026:10:00:01 +0000] "POST /api/pay HTTP/1.1" 500 87
+10.0.0.4 - - [19/Dec/2026:09:00:01 +0000] "GET /b HTTP/1.1" 500 1
+10.0.0.5 - - [19/Dec/2026:09:00:02 +0000] "GET /c HTTP/1.1" 500 1
+10.0.0.6 - - [18/Dec/2026:08:00:00 +0000] "GET /d HTTP/1.1" 500 1
+10.0.0.7 - - [18/Dec/2026:08:00:01 +0000] "GET /e HTTP/1.1" 500 1
+10.0.0.8 - - [18/Dec/2026:08:00:02 +0000] "GET /f HTTP/1.1" 500 1
+~~~
+
+**كل حتة:** [[printf '%s\n']] بيكتب كل argument في سطر (أسهل من [[echo]] مع علامات التنصيص اللي جوه السطر). [[gzip]] على الملفين القديمين زي ما logrotate بيعمل. المجموع بإيدك 1+2+3+0 = 6 = ناتج [[wc -l]]. و [[access.log.3.gz:0]] ظهر لأن [[-c]] بيطبع الصفر كمان.
+
+**الغلطة الشائعة:** تدوّر على [[500]] من غير مسافات: هيطابق حجم رد زي [[1500]] أو مسار فيه 500، والعدد يبقى أكبر من الحقيقة.` },
+        { lvl: 'كبير', t: R`فحص المشروع قبل الـ push`, what: R`[[precheck.sh]] بياخد فولدر مشروع. أوله [[set -euo pipefail]]. بيدوّر بـ [[grep -rnE]] (من غير [[node_modules]] و [[.git]]) على أسرار متسابة ([[API_KEY=]] أو [[password=]] أو [[BEGIN RSA PRIVATE KEY]])، وعلى [[console.log]]، وبـ [[find]] على ملفات أكبر من 5M وملفات [[*.tmp]] و [[*.bak]]. خلي بالك: [[grep]] بيخرج بـ 1 لما ميلاقيش حاجة، فمع [[set -e]] السكربت هيموت في المشروع النضيف؛ حطه جوه [[if grep -q ...; then]]. بيكتب التقرير في [[precheck.log]] وبيخرج بـ 1 لو لقى سر، و 0 لو مفيش. بيجمع البحث مع «قراءة الملفات».`, done: R`على مشروع نضيف: التقرير بيقول «مفيش أسرار» و [[echo $?]] بـ 0. بعد ما تضيف ملف فيه [[API_KEY=abc123]]: الملف ورقم السطر ظاهرين في التقرير و [[$?]] بـ 1، وملف جوه [[node_modules]] فيه نفس السطر متجاهَل. وتشغيله مرتين ورا بعض بيدي نفس النتيجة.`, ext: R`لما توصل لـ Git hooks حطه في [[pre-commit]] عشان يوقف الـ commit لوحده، وزوّد ملف [[.precheckignore]] بأسامي ملفات تتجاهل.`, sol: R`**هتشوف إيه:** على المشروع النضيف «مفيش أسرار» وكود 0. بعد ما تضيف سر و [[console.log]] وملف كبير و [[.tmp]]: كلهم في التقرير بالملف ورقم السطر وكود 1، والسر اللي جوه [[node_modules]] متجاهَل.
+
+~~~bash precheck.sh
+#!/usr/bin/env bash
+# precheck.sh <project-dir>: يفحص المشروع قبل الـ push
+set -euo pipefail
+dir="$__{1:?usage: precheck.sh <project-dir>}"
+log="precheck.log"
+found=0
+: > "$log"   # نبدأ التقرير فاضي كل مرة
+
+echo "== أسرار" >> "$log"
+if grep -rnE 'API_KEY=|password=|BEGIN RSA PRIVATE KEY' "$dir" \
+     --exclude-dir=node_modules --exclude-dir=.git >> "$log"; then
+  found=1
+else
+  echo "مفيش أسرار" >> "$log"
+fi
+
+echo "== console.log" >> "$log"
+if ! grep -rn 'console.log' "$dir" --exclude-dir=node_modules --exclude-dir=.git >> "$log"; then
+  echo "مفيش" >> "$log"
+fi
+
+echo "== ملفات أكبر من 5M و *.tmp و *.bak" >> "$log"
+find "$dir" \( -name node_modules -o -name .git \) -prune -o \
+     -type f \( -size +5M -o -name '*.tmp' -o -name '*.bak' \) -print >> "$log"
+
+cat "$log"
+exit "$found"
+~~~
+
+~~~text الناتج
+$ bash precheck.sh app; echo "rc=$?"
+== أسرار
+مفيش أسرار
+== console.log
+مفيش
+== ملفات أكبر من 5M و *.tmp و *.bak
+rc=0
+$ printf 'console.log("debug")\n' >> app/src/index.js
+$ printf 'API_KEY=abc123\n' > app/src/config.env
+$ truncate -s 6M app/src/big.bin; touch app/src/a.tmp
+$ bash precheck.sh app; echo "rc=$?"
+== أسرار
+app/src/config.env:1:API_KEY=abc123
+== console.log
+app/src/index.js:2:console.log("debug")
+== ملفات أكبر من 5M و *.tmp و *.bak
+app/src/a.tmp
+app/src/big.bin
+rc=1
+$ bash precheck.sh app | md5sum; bash precheck.sh app | md5sum
+d9d3a81197c366413f3db7aca7f3ca5f  -
+d9d3a81197c366413f3db7aca7f3ca5f  -
+$ bash precheck.sh; echo "rc=$?"
+precheck.sh: line 4: 1: usage: precheck.sh <project-dir>
+rc=1
+~~~
+
+وملف [[app/node_modules/pkg/README]] فيه [[API_KEY=abc123]] من الأول، ومظهرش في ولا تشغيلة. و [[shellcheck precheck.sh]] مطلّعش ولا ملاحظة.
+
+**كل حتة بتعمل إيه:**
+- [[$__{1:?usage...}]]: لو مفيش argument السكربت يقف برسالة واضحة بدل ما [[set -u]] يقول [[unbound variable]].
+- [[: > "$log"]]: يفضّي التقرير في أول كل تشغيلة، فالتشغيل مرتين بيدي نفس الناتج (الـ [[md5sum]] متطابق). لو استخدمت [[>>]] بس كان التقرير بيكبر كل مرة.
+- [[if grep ...; then]]: ده أهم سطر. [[grep]] بيرجّع 1 لما ميلاقيش، ومع [[set -e]] السكربت كان هيموت. الأوامر اللي جوه شرط [[if]] مستثناة من [[set -e]].
+- [[-E]] مع [[|]]: أي واحد من الأسرار التلاتة.
+- [[find ... -prune -o ... -print]]: الجزء الأول بيقطع node_modules و .git، و [[-o]] = «وإلا»، والشروط بين [[\(]] و [[\)]] = أكبر من 5M **أو** tmp **أو** bak. و [[-print]] في الآخر ضروري: من غيره [[find]] هيطبع الفولدرات المقطوعة كمان.
+- [[exit "$found"]]: 1 لو لقى سر، 0 لو لأ، فينفع في [[pre-commit]] بعدين.
+
+**ليه التقرير برا المشروع:** جرّبت أكتب التقرير جوه [[$dir]]: [[grep -r]] قرا التقرير نفسه وقال [[grep: app/precheck.log: input file is also the output]]. لو كان grep أقدم أو التقرير في فولدر تاني جوه المشروع كان هيلاقي السر جوه التقرير ويكرره كل مرة.
+
+**الغلطة الشائعة (اتجرّبت):** سكربت فيه [[set -euo pipefail]] وبعده [[grep -rn "API_KEY=" "$1"]] لوحده وبعده [[echo "مفيش أسرار"]]. على فولدر نضيف طبع **ولا حاجة** وخرج بـ 1: [[grep]] ملقاش فـ [[set -e]] قفل السكربت قبل الرسالة، والمشروع النضيف اتعامل كأنه فيه مشكلة.` },
+        { lvl: 'فكرة', t: R`محرك بحث لملاحظاتك`, what: R`لو عندك ملاحظات كتير ([[.md]] أو [[.txt]] في فولدر)، صمّم طريقتك تدوّر فيها: بالكلمة ([[grep -rni]])، وبالاسم ([[find -iname]])، وبالتاريخ ([[find -mtime -7]] لملاحظات الأسبوع ده). انت اللي بتقرر الأوامر والشكل.`, done: R`تقدر تلاقي أي ملاحظة كتبتها الشهر ده بكلمة واحدة فيها في أقل من ١٠ ثواني، ومكتوب عندك الأوامر التلاتة اللي بتستخدمها.`, ext: R`لما توصل لـ functions في bash حوّلهم لأمر [[notes]] واحد بياخد كلمة، ولما توصل لـ [[fzf]] خليه تفاعلي.`, sol: R`**نسخة نموذجية (الأوامر التلاتة):**
+
+~~~bash
+grep -rni docker notes        # بالكلمة، من غير فرق كابيتال وسمول
+find notes -iname "*meeting*" # بالاسم
+find notes -type f -mtime -7  # اتعدلت في آخر ٧ أيام
+grep -rli docker notes        # أسامي الملفات بس
+~~~
+
+~~~text الناتج (فولدر notes فيه ٣ ملفات، واحد منهم عمره 40 يوم)
+notes/Meeting-Dec.txt:1:Meeting: Docker plan
+notes/old.md:1:docker old
+notes/docker.md:1:docker volumes
+notes/Meeting-Dec.txt
+notes/Meeting-Dec.txt
+notes/docker.md
+notes/Meeting-Dec.txt
+notes/old.md
+notes/docker.md
+~~~
+
+**ليه التلاتة:** [[-i]] في [[grep]] و [[-iname]] في [[find]] عشان [[Docker]] و [[docker]] واحد. [[-mtime -7]] بالسالب = **أقل** من ٧ أيام، فـ [[old.md]] (40 يوم) مظهرش. و [[-l]] بيطبع اسم الملف مرة واحدة بس، مفيد لو هتفتحه بعدها.
+
+**الغلطة الشائعة:** [[-mtime 7]] من غير إشارة = «من ٧ أيام بالظبط»، فمش هيطلع حاجة تقريبًا. السالب «أحدث من»، والموجب «أقدم من».` },
       ],
       items: [
         {
@@ -1330,12 +1554,122 @@ grep -v "DEBUG" app.log
 grep -c "ERROR" app.log`,
           try: "في مشروع حقيقي دوّر على كل [[console.log]] وأرقام سطورها من غير node_modules.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[grep -n root /etc/passwd]].`, done: R`أول نتيجة [[1:root:x:0:0:root:/root:/bin/bash]]: الرقم اللي قبل النقطتين هو رقم السطر، والكلمة اتلقت في الحقل الأول والخامس والسادس.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** في مشروع حقيقي: [[grep -rn "console.log" . --exclude-dir=node_modules]]، وبعدين نفس الأمر بـ [[-c]] بدل [[-n]] عشان تعرف العدد في كل ملف.`, done: R`كل سطر نتيجة شكله [[ملف:رقم:النص]] ومفيش ولا مسار فيه [[node_modules]]، و [[-c]] طبع [[ملف:عدد]] لكل ملف.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[grep --help]] لاقي الفلاج اللي بيطابق الكلمة كاملة بس، واللي بيطبع سطر بعد كل نتيجة. جرّبهم على ملف فيه [[id=1]] و [[ide]] و [[ERROR x]] و [[trace]].`, done: R`[[-w]] و [[-A]] (ومعاه [[-B]] قبل و [[-C]] الاتنين). [[grep -w id]] طبع [[id=1]] بس من غير [[ide]]، و [[grep -A1 ERROR]] طبع [[ERROR x]] وتحته [[trace]]: ده اللي بتعمله لما تحتاج السطر اللي بعد الـ error في لوج.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** ملف [[app.log]] فيه ٣ سطور: [[ERROR a ERROR b]] و [[ok]] و [[ERROR c]]. قارن [[grep -c ERROR app.log]] بـ [[grep -o ERROR app.log | wc -l]]. وبعدين [[grep zzz app.log; echo $?]] و [[grep x nofile; echo $?]].`, done: R`[[-c]] طبع 2 (عدد السطور) و [[-o | wc -l]] طبع 3 (عدد المرات). و [[$?]] طبع 1 لما ملقاش و 2 لما الملف مش موجود: 0 لقى، 1 ملقاش، 2 حصل error. وده اللي السكربتات بتبني عليه.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** لوج فيه ٣ سطور بتبدأ بـ [[203.0.113.5]] و [[203x0y113z5]] و [[203.0.113.50]]، وانت عايز طلبات الـ IP الأول بس. [[grep "203.0.113.5" access.log | wc -l]] بيقول كام؟ صلّحه.`, done: R`البايظ طبع 3: النقطة في grep معناها «أي حرف»، والـ IP التالت بيبدأ بنفس الحروف. [[grep -wF "203.0.113.5" access.log]] طبع السطر الأول بس: [[-F]] النص حرفيًا من غير regex، و [[-w]] الكلمة كاملة.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[has_error.sh]] فيه سطر واحد: [[grep -q ERROR "$1"]]. اكتب [[test.sh]] بيشغّله على ٣ ملفات ويقارن كود الخروج بالمتوقّع: [[bad.log]] (فيه ERROR) يرجع 0، و [[good.log]] يرجع 1، و [[nofile.log]] (مش موجود) يرجع 2، ويطبع PASS أو FAIL لكل حالة.`, done: R`[[bash test.sh]] طبع [[PASS bad.log]] و [[PASS good.log]] و [[PASS nofile.log]]. ولو غيّرت [[-q]] لـ [[-c]] في السكربت الحالات بتفضل ناجحة بس بيطبع أرقام، ولو شلت [[2>/dev/null]] من الاختبار هتشوف رسالة الملف المش موجود: الاختبار بيحمي الأكواد الـ ٣ اللي السكربتات التانية بتعتمد عليها.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[grep -n root /etc/passwd]].`, done: R`أول نتيجة [[1:root:x:0:0:root:/root:/bin/bash]]: الرقم اللي قبل النقطتين هو رقم السطر، والكلمة اتلقت في الحقل الأول والخامس والسادس.`, sol: R`~~~bash
+grep -n root /etc/passwd
+~~~
+
+~~~text الناتج
+1:root:x:0:0:root:/root:/bin/bash
+~~~
+
+**ليه كده:** [[-n]] بيحط رقم السطر قبل النقطتين، و [[grep]] بيطبع **السطر كله** لو الكلمة لقاها في أي حتة فيه: هنا في الحقل الأول (اسم اليوزر) والخامس (الوصف) والسادس ([[/root]]). على أوبونتو 24.04 في الـ container طلع سطر واحد بس.
+
+**الغلطة الشائعة:** تفتكر [[grep root]] بيجيب اليوزر اللي اسمه root بس. هو بيدوّر على النص في أي مكان، فيوزر اسمه [[rootless]] أو مسار فيه [[/root]] هيطلع كمان. لو عايز أول حقل بالظبط: [[grep -n '^root:' /etc/passwd]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** في مشروع حقيقي: [[grep -rn "console.log" . --exclude-dir=node_modules]]، وبعدين نفس الأمر بـ [[-c]] بدل [[-n]] عشان تعرف العدد في كل ملف.`, done: R`كل سطر نتيجة شكله [[ملف:رقم:النص]] ومفيش ولا مسار فيه [[node_modules]]، و [[-c]] طبع [[ملف:عدد]] لكل ملف.`, sol: R`~~~bash
+grep -rn "console.log" . --exclude-dir=node_modules
+grep -rc "console.log" . --exclude-dir=node_modules
+~~~
+
+~~~text الناتج (مشروع تجربة فيه src و node_modules و .git)
+./src/app.js:2:console.log(a);
+./src/app.js:4:console.log("x");
+./src/money.js:2:console.log("m");
+./.git/HEAD:0
+./src/app.js:2
+./src/money.js:1
+~~~
+
+**ليه كده:** [[-r]] بيدخل الفولدرات الفرعية، و [[-n]] بيطبع [[ملف:رقم:النص]]، و [[--exclude-dir=node_modules]] شال الفولدر ده كله فملف [[node_modules/lib/index.js]] (اللي فيه [[console.log]]) مظهرش. و [[-c]] طبع [[ملف:عدد]] لكل ملف اتقرا، **حتى اللي عدده صفر** زي [[./.git/HEAD:0]].
+
+**الغلطة الشائعة:** تنسى [[.git]]: مع [[-c]] شايف إنه اتقرا. زوّد [[--exclude-dir=.git]]، ولو عايز الملفات اللي فيها حاجة بس: [[grep -rc "console.log" . --exclude-dir=node_modules | grep -v ':0$']].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[grep --help]] لاقي الفلاج اللي بيطابق الكلمة كاملة بس، واللي بيطبع سطر بعد كل نتيجة. جرّبهم على ملف فيه [[id=1]] و [[ide]] و [[ERROR x]] و [[trace]].`, done: R`[[-w]] و [[-A]] (ومعاه [[-B]] قبل و [[-C]] الاتنين). [[grep -w id]] طبع [[id=1]] بس من غير [[ide]]، و [[grep -A1 ERROR]] طبع [[ERROR x]] وتحته [[trace]]: ده اللي بتعمله لما تحتاج السطر اللي بعد الـ error في لوج.`, sol: R`~~~bash
+grep --help | grep -E '^  -(w|A|B|C),'
+printf 'id=1\nide\nERROR x\ntrace\n' > f.txt
+grep -w id f.txt
+grep -A1 ERROR f.txt
+~~~
+
+~~~text الناتج
+  -w, --word-regexp         match only whole words
+  -B, --before-context=NUM  print NUM lines of leading context
+  -A, --after-context=NUM   print NUM lines of trailing context
+  -C, --context=NUM         print NUM lines of output context
+id=1
+ERROR x
+trace
+~~~
+
+**ليه كده:** [[-w]] بيطلب إن قبل وبعد الكلمة يكون حرف مش «حرف كلمة» (حروف وأرقام و [[_]]): في [[id=1]] بعدها [[=]] فتنفع، وفي [[ide]] بعدها [[e]] فمتنفعش. و [[-A1]] (after) بيطبع سطر بعد كل نتيجة، فطلع [[trace]] تحت [[ERROR x]].
+
+**الغلطة الشائعة (اتجرّبت):** تنسى الرقم ([[grep -A ERROR f.txt]])، فـ grep يعتبر [[ERROR]] هو الرقم ويقول [[grep: ERROR: invalid context length argument]] وكود 2.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** ملف [[app.log]] فيه ٣ سطور: [[ERROR a ERROR b]] و [[ok]] و [[ERROR c]]. قارن [[grep -c ERROR app.log]] بـ [[grep -o ERROR app.log | wc -l]]. وبعدين [[grep zzz app.log; echo $?]] و [[grep x nofile; echo $?]].`, done: R`[[-c]] طبع 2 (عدد السطور) و [[-o | wc -l]] طبع 3 (عدد المرات). و [[$?]] طبع 1 لما ملقاش و 2 لما الملف مش موجود: 0 لقى، 1 ملقاش، 2 حصل error. وده اللي السكربتات بتبني عليه.`, sol: R`~~~bash
+printf 'ERROR a ERROR b\nok\nERROR c\n' > app.log
+grep -c ERROR app.log
+grep -o ERROR app.log | wc -l
+grep zzz app.log; echo $?
+grep x nofile; echo $?
+~~~
+
+~~~text الناتج
+2
+3
+1
+grep: nofile: No such file or directory
+2
+~~~
+
+**ليه كده:** [[-c]] بيعد **السطور** اللي فيها تطابق (سطرين)، و [[-o]] بيطبع كل تطابق في سطر لوحده فـ [[wc -l]] بيعد **المرات** (٣). وكود الخروج: 0 لقى، 1 ملقاش (ومش error)، 2 حصلت مشكلة زي ملف مش موجود.
+
+**الغلطة الشائعة:** تكتب [[if ! grep ...]] على إن «مش لاقي» و «الملف مش موجود» نفس الحاجة. الاتنين غير 0، فلو عايز تفرق بينهم اقرا [[$?]] نفسه: 1 ولا 2.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** لوج فيه ٣ سطور بتبدأ بـ [[203.0.113.5]] و [[203x0y113z5]] و [[203.0.113.50]]، وانت عايز طلبات الـ IP الأول بس. [[grep "203.0.113.5" access.log | wc -l]] بيقول كام؟ صلّحه.`, done: R`البايظ طبع 3: النقطة في grep معناها «أي حرف»، والـ IP التالت بيبدأ بنفس الحروف. [[grep -wF "203.0.113.5" access.log]] طبع السطر الأول بس: [[-F]] النص حرفيًا من غير regex، و [[-w]] الكلمة كاملة.`, sol: R`~~~bash
+printf '203.0.113.5 - GET /a\n203x0y113z5 - GET /b\n203.0.113.50 - GET /c\n' > access.log
+grep "203.0.113.5" access.log | wc -l
+grep -wF "203.0.113.5" access.log
+~~~
+
+~~~text الناتج
+3
+203.0.113.5 - GET /a
+~~~
+
+**ليه حصل كده:** في الـ regex النقطة معناها «أي حرف»، فـ [[203x0y113z5]] طابق. والسطر التالت [[203.0.113.50]] **بيحتوي** على النص كله وبعده [[0]]. الحل خطوتين: [[-F]] (fixed) يخلي النقطة نقطة، و [[-w]] يمنع إن بعد الـ [[5]] يكون رقم.
+
+**الغلطة الشائعة:** تصلّح بـ [[-F]] بس: هيشيل السطر التاني بس التالت هيفضل، والعدد يبقى 2 بدل 1. الاتنين مع بعض.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[has_error.sh]] فيه سطر واحد: [[grep -q ERROR "$1"]]. اكتب [[test.sh]] بيشغّله على ٣ ملفات ويقارن كود الخروج بالمتوقّع: [[bad.log]] (فيه ERROR) يرجع 0، و [[good.log]] يرجع 1، و [[nofile.log]] (مش موجود) يرجع 2، ويطبع PASS أو FAIL لكل حالة.`, done: R`[[bash test.sh]] طبع [[PASS bad.log]] و [[PASS good.log]] و [[PASS nofile.log]]. ولو غيّرت [[-q]] لـ [[-c]] في السكربت الحالات بتفضل ناجحة بس بيطبع أرقام، ولو شلت [[2>/dev/null]] من الاختبار هتشوف رسالة الملف المش موجود: الاختبار بيحمي الأكواد الـ ٣ اللي السكربتات التانية بتعتمد عليها.`, sol: R`~~~bash test.sh
+check() { # file expected
+  bash has_error.sh "$1" 2>/dev/null
+  got=$?
+  if [ "$got" -eq "$2" ]; then echo "PASS $1"; else echo "FAIL $1 (expected $2, got $got)"; fi
+}
+check bad.log 0
+check good.log 1
+check nofile.log 2
+~~~
+
+~~~bash
+echo 'grep -q ERROR "$1"' > has_error.sh
+printf 'INFO\nERROR x\n' > bad.log
+printf 'INFO\n' > good.log
+bash test.sh
+sed -i 's/-q/-c/' has_error.sh && bash test.sh
+~~~
+
+~~~text الناتج
+PASS bad.log
+PASS good.log
+PASS nofile.log
+1
+PASS bad.log
+0
+PASS good.log
+PASS nofile.log
+~~~
+
+ولما شلت [[2>/dev/null]] من [[test.sh]] ظهر قبل آخر PASS: [[grep: nofile.log: No such file or directory]].
+
+**ليه كده:** [[got=$?]] لازم يبقى **أول** سطر بعد الأمر، لأن أي أمر بعده (حتى [[echo]]) بيغيّر [[$?]]. والاختبار بيقارن الكود بالرقم المتوقّع لكل حالة من الـ ٣. ومع [[-c]] الأكواد زي ما هي (grep بيرجّع 0/1/2 بنفس القاعدة) بس بيطبع العدد، فالاختبار عدّى وبان «كلام زيادة» بيبوّظ أي سكربت بيستخدم الناتج.
+
+**الغلطة الشائعة:** تكتب [[if bash has_error.sh "$1"; then ...]] وتعتبر «غير 0» حالة واحدة: كده الحالة 2 (ملف مش موجود) هتعدّي كأنها 1 والاختبار مش هيكشف الفرق.` },
           ],
           deep: {
             why: "محتاج تلاقي كلمة جوه ملفات: فين استخدمت فانكشن معينة في مشروعك؟ فين الـ error في اللوج؟ إيه قيمة PORT في .env؟ تفتح كل ملف وتدوّر بعينك؟ [[grep]] بيعمل ده في ثانية حتى على آلاف الملفات.",
@@ -1510,12 +1844,113 @@ find . -type f -size +50M
 find ./logs -name "*.log" -mtime +7 -delete`,
           try: "اعرف فين كل فولدرات node_modules في جهازك، وبعدين اعرف حجمها بـ [[du -sh]] (في قسم المساحة).",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** في مشروع Node: [[find . -name "*.js" -not -path "*/node_modules/*"]].`, done: R`كل الملفات اللي طلعت بتبدأ بـ [[./]] ومفيش ولا واحد فيها [[node_modules]]، وملفات [[.js]] اللي في فولدرات فرعية ظاهرة كمان.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** اعمل ملف كبير وهمي [[truncate -s 60M big.bin]] ولاقيه: [[find . -type f -size +50M]].`, done: R`[[find]] طلّع [[./big.bin]]، و [[ls -lh big.bin]] بيقول [[60M]]. وبعدين امسحه بـ [[rm big.bin]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[man find]] لاقي الشرط اللي بيطبع الحجم جنب كل ملف، واطبع أكبر ٢ ملفات في فولدر فيه [[a]] (100 byte) و [[b]] (5000) و [[c]] (20): اعملهم بـ [[head -c 100 /dev/zero > a]] وهكذا.`, done: R`[[-printf '%s %p\n']]، و [[find . -type f -printf '%s %p\n' | sort -n | tail -2]] طبع [[100 ./a]] و [[5000 ./b]]. نفس الناتج في Git Bash. وعلى الماك [[find]] بتاع BSD مفيهوش [[-printf]] (من [[man find]] هناك)، استخدم [[-exec stat -f '%z %N' {} +]].` },
-            { lvl: 'تحدي', t: R`**محاكاة:** نضّف لوجات قديمة بأمان: [[touch -d "10 days ago" o1.log o2.log]] و [[touch n1.log]]. شغّل [[find . -name "*.log" -mtime +7]] الأول من غير مسح، وبعدين نفس الأمر بـ [[-delete]] في الآخر.`, done: R`التشغيلة الأولى طبعت [[./o1.log]] و [[./o2.log]] بس، وبعد [[-delete]] [[ls *.log]] فيه [[n1.log]] بس. و [[-delete]] في آخر الأمر دايمًا: لو حطيته أوله هيمسح كل حاجة قبل ما الشروط تتطبّق.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** في فولدر فيه [[a.log]] و [[b.log]] وفولدر [[sub]] جواه [[c.log]]: شغّل [[find . -name *.log]] من غير تنصيص. وبعدين امسح [[b.log]] وشغّله تاني. وفي الآخر صلّحه.`, done: R`الأولى: [[find: paths must precede expression: $__btb.log']] والكود 1 (الشيل فك النجمة لـ [[a.log b.log]] قبل find). التانية أسوأ: طبع [[./a.log]] بس ومفيش ولا error، و [[sub/c.log]] ضاع. [[find . -name "*.log"]] طبع الاتنين.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** ١٠٠٠ ملف [[touch f{1..1000}.tmp]]. عدّ كام مرة الأمر اتشغّل: [[find . -name '*.tmp' -exec echo rm {} \; | wc -l]] و [[find . -name '*.tmp' -exec echo rm {} + | wc -l]]، وقيس [[time]] على الاتنين بـ [[true]] مكان [[echo rm]].`, done: R`[[\;]] طبع 1000 (أمر لكل ملف) و [[+]] طبع 1 (أمر واحد لكل الملفات). في Docker [[\;]] خد حوالي 0.8 ثانية و [[+]] حوالي 0.003. وفي Git Bash الفرق أكبر بكتير: 19.7 ثانية مقابل 0.05، لأن تشغيل process على ويندوز تقيل.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** في مشروع Node: [[find . -name "*.js" -not -path "*/node_modules/*"]].`, done: R`كل الملفات اللي طلعت بتبدأ بـ [[./]] ومفيش ولا واحد فيها [[node_modules]]، وملفات [[.js]] اللي في فولدرات فرعية ظاهرة كمان.`, sol: R`~~~bash
+find . -name "*.js" -not -path "*/node_modules/*"
+~~~
+
+~~~text الناتج (مشروع فيه src/app.js و src/money.js و node_modules/lib/index.js)
+./src/app.js
+./src/money.js
+~~~
+
+**ليه كده:** [[-name]] بيطابق اسم الملف بس (من غير الفولدر)، و [[-path]] بيطابق المسار كله، و [[-not]] بيعكس. فأي ملف مساره فيه [[/node_modules/]] بيتشال. التنصيص بيخلي النجمة توصل لـ [[find]] نفسه بدل ما الشيل يفكّها.
+
+**الغلطة الشائعة:** [[-not -path]] بيشيل الملفات من الناتج بس، لكن [[find]] لسه **بيدخل** جوه node_modules ويلف على آلاف الملفات. في مشروع كبير الأسرع: [[find . -name node_modules -prune -o -name "*.js" -print]] (بيقف عند الفولدر ومبيدخلوش، وطلّع [[./src/a.js]] بس في التجربة).` },
+            { lvl: 'تطبيق', t: R`**مسألة:** اعمل ملف كبير وهمي [[truncate -s 60M big.bin]] ولاقيه: [[find . -type f -size +50M]].`, done: R`[[find]] طلّع [[./big.bin]]، و [[ls -lh big.bin]] بيقول [[60M]]. وبعدين امسحه بـ [[rm big.bin]].`, sol: R`~~~bash
+truncate -s 60M big.bin
+find . -type f -size +50M
+ls -lh big.bin
+du -h big.bin
+rm big.bin
+~~~
+
+~~~text الناتج
+./big.bin
+-rw-r--r-- 1 ali ali 60M Dec 23 09:58 big.bin
+0	big.bin
+~~~
+
+**ليه كده:** [[-size +50M]] = أكبر من 50 ميجا، و [[-type f]] ملفات بس. [[truncate -s]] بيعمل ملف حجمه «المكتوب» 60M من غير ما يكتب بيانات فعلًا (sparse file)، عشان كده [[ls -lh]] قال 60M و [[du -h]] قال 0: [[ls]] بيقول حجم الملف، و [[du]] بيقول المساحة اللي واخدها على الديسك فعلًا.
+
+**الغلطة الشائعة:** [[-size 50M]] من غير [[+]] معناها «بالظبط 50 ميجا» (بعد التقريب لأعلى)، فمش هيطلع حاجة تقريبًا. و [[+]] أكبر، و [[-]] أصغر.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[man find]] لاقي الشرط اللي بيطبع الحجم جنب كل ملف، واطبع أكبر ٢ ملفات في فولدر فيه [[a]] (100 byte) و [[b]] (5000) و [[c]] (20): اعملهم بـ [[head -c 100 /dev/zero > a]] وهكذا.`, done: R`[[-printf '%s %p\n']]، و [[find . -type f -printf '%s %p\n' | sort -n | tail -2]] طبع [[100 ./a]] و [[5000 ./b]]. نفس الناتج في Git Bash. وعلى الماك [[find]] بتاع BSD مفيهوش [[-printf]] (من [[man find]] هناك)، استخدم [[-exec stat -f '%z %N' {} +]].`, sol: R`~~~bash
+head -c 100 /dev/zero > a
+head -c 5000 /dev/zero > b
+head -c 20 /dev/zero > c
+find . -type f -printf '%s %p\n' | sort -n | tail -2
+~~~
+
+~~~text الناتج (أوبونتو و Git Bash نفس الشيء)
+100 ./a
+5000 ./b
+~~~
+
+**ليه كده:** [[-printf]] بيطبع بالشكل اللي تحدده: [[%s]] الحجم بالـ bytes و [[%p]] المسار، و [[\n]] سطر جديد (من غيرها كله في سطر واحد). [[sort -n]] بيرتب كأرقام، و [[tail -2]] آخر اتنين = الأكبر.
+
+**على الماك (من التوثيق):** [[find]] بتاع BSD مفيهوش [[-printf]]؛ البديل [[find . -type f -exec stat -f '%z %N' {} + | sort -n | tail -2]].
+
+**الغلطة الشائعة (اتجرّبت):** [[sort]] من غير [[-n]] بيرتب كنص حرف حرف: [[100]] ثم [[20]] ثم [[5000]]، فـ [[tail -2]] طلّع [[20 ./c]] و [[5000 ./b]] والملف [[a]] (100 byte) ضاع.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** نضّف لوجات قديمة بأمان: [[touch -d "10 days ago" o1.log o2.log]] و [[touch n1.log]]. شغّل [[find . -name "*.log" -mtime +7]] الأول من غير مسح، وبعدين نفس الأمر بـ [[-delete]] في الآخر.`, done: R`التشغيلة الأولى طبعت [[./o1.log]] و [[./o2.log]] بس، وبعد [[-delete]] [[ls *.log]] فيه [[n1.log]] بس. و [[-delete]] في آخر الأمر دايمًا: لو حطيته أوله هيمسح كل حاجة قبل ما الشروط تتطبّق.`, sol: R`~~~bash
+touch -d "10 days ago" o1.log o2.log
+touch n1.log
+find . -name "*.log" -mtime +7
+find . -name "*.log" -mtime +7 -delete
+ls *.log
+~~~
+
+~~~text الناتج
+./o2.log
+./o1.log
+n1.log
+~~~
+
+**ليه كده:** [[-mtime +7]] = آخر تعديل من أكتر من ٧ أيام كاملة. التشغيلة الأولى من غير [[-delete]] هي «البروفة»: بتشوف هيمسح إيه. لما الناتج يطلع اللي متوقعه بالظبط، تضيف [[-delete]] في الآخر بنفس الشروط. (الترتيب [[o2]] قبل [[o1]] هو ترتيب الفولدر على الديسك، مش أبجدي.)
+
+**الغلطة الشائعة:** [[find . -delete -name "*.log"]]: [[find]] بيقرا الشروط بالترتيب، فـ [[-delete]] هيتنفذ على كل ملف قبل ما يوصل لـ [[-name]]، يعني الفولدر كله يتمسح.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** في فولدر فيه [[a.log]] و [[b.log]] وفولدر [[sub]] جواه [[c.log]]: شغّل [[find . -name *.log]] من غير تنصيص. وبعدين امسح [[b.log]] وشغّله تاني. وفي الآخر صلّحه.`, done: R`الأولى: [[find: paths must precede expression: $__btb.log']] والكود 1 (الشيل فك النجمة لـ [[a.log b.log]] قبل find). التانية أسوأ: طبع [[./a.log]] بس ومفيش ولا error، و [[sub/c.log]] ضاع. [[find . -name "*.log"]] طبع الاتنين.`, sol: R`~~~bash
+mkdir sub; touch a.log b.log sub/c.log
+find . -name *.log; echo $?
+rm b.log
+find . -name *.log; echo $?
+find . -name "*.log"
+~~~
+
+~~~text الناتج
+find: paths must precede expression: $__btb.log'
+find: possible unquoted pattern after predicate $__bt-name'?
+1
+./a.log
+0
+./sub/c.log
+./a.log
+~~~
+
+**ليه حصل كده:** الشيل بيفك [[*.log]] **قبل** ما [[find]] يشتغل، على الملفات اللي في الفولدر الحالي بس. في الأول بقى الأمر [[find . -name a.log b.log]]، و [[b.log]] الزيادة عمل error. بعد ما مسحت [[b.log]] بقى [[find . -name a.log]]: أمر سليم بيدوّر على ملف اسمه [[a.log]] بالظبط، فـ [[sub/c.log]] اختفى من غير أي رسالة. ده الأخطر لأنه بيكدب وهو ساكت.
+
+**الغلطة الشائعة:** تصدّق إنه «شغال» لأنه اشتغل مرة. أي pattern لـ [[find]] أو [[grep]] يتحط بين علامتين تنصيص دايمًا.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** ١٠٠٠ ملف [[touch f{1..1000}.tmp]]. عدّ كام مرة الأمر اتشغّل: [[find . -name '*.tmp' -exec echo rm {} \; | wc -l]] و [[find . -name '*.tmp' -exec echo rm {} + | wc -l]]، وقيس [[time]] على الاتنين بـ [[true]] مكان [[echo rm]].`, done: R`[[\;]] طبع 1000 (أمر لكل ملف) و [[+]] طبع 1 (أمر واحد لكل الملفات). في Docker [[\;]] خد حوالي 0.8 ثانية و [[+]] حوالي 0.003. وفي Git Bash الفرق أكبر بكتير: 19.7 ثانية مقابل 0.05، لأن تشغيل process على ويندوز تقيل.`, sol: R`~~~bash
+touch f{1..1000}.tmp
+find . -name '*.tmp' -exec echo rm {} \; | wc -l
+find . -name '*.tmp' -exec echo rm {} + | wc -l
+time find . -name '*.tmp' -exec true {} \;
+time find . -name '*.tmp' -exec true {} +
+~~~
+
+~~~text الناتج (Docker)
+1000
+1
+real	0m0.820s
+real	0m0.003s
+~~~
+
+~~~text الناتج (Git Bash على ويندوز، نفس الأوامر)
+real	0m23.963s
+real	0m0.062s
+~~~
+
+**ليه كده:** [[\;]] بيشغّل الأمر مرة لكل ملف (١٠٠٠ process)، و [[+]] بيحط كل الأسامي في أمر واحد (أو كام أمر لو الأسامي كتير جدًا). على ويندوز تشغيل process غالي جدًا، فالفرق وصل لـ ٢٤ ثانية مرة و ١٩.٧ مرة تانية، مقابل أقل من عُشر ثانية.
+
+**الغلطة الشائعة (اتجرّبت):** [[+]] لازم ييجي بعد [[{}]] على طول. [[-exec mv {} dest/ +]] طلّع [[find: missing argument to $__bt-exec']]؛ الحل [[-exec mv -t dest/ {} +]] ([[-t]] = الفولدر الهدف الأول).` },
           ],
           flag: "danger",
           mac: ["both", "على الماك [[-delete]] و [[-mtime]] شغالين عادي، وفي بديل أسرع: [[mdfind]]."],
@@ -1644,9 +2079,55 @@ which -a python3
 type ll`,
           try: "اعرف مسار node و npm و git عندك.",
           practice: [
-            { lvl: 'سريع', t: R`[[which bash]] وبعدين [[which -a bash]].`, done: R`الأول طبع مسار واحد (على أوبونتو [[/usr/bin/bash]])، والتاني ممكن يطبع مسارين ([[/usr/bin/bash]] و [[/bin/bash]]) لأن [[/bin]] اختصار لـ [[/usr/bin]] والاتنين في الـ PATH.` },
-            { lvl: 'تطبيق', t: R`في ترمنال تفاعلي على أوبونتو: [[type ls]] و [[type ll]] و [[type cd]].`, done: R`[[ls]] طلع [[aliased to]] ومعاه [[ls --color=auto]]، و [[ll]] طلع alias لـ [[ls -alF]]، و [[cd]] طلع [[shell builtin]]. فـ [[ll]] مش برنامج: لو كتبته في سكربت هيقول [[command not found]].` },
-            { lvl: 'تحدي', t: R`[[which cd; echo $?]] وبعدين [[type -a echo]]، وفسّر الفرق.`, done: R`[[which cd]] مطبعش حاجة و [[$?]] بـ 1، و [[type -a echo]] طبع ٣ سطور: [[shell builtin]] و [[/usr/bin/echo]] و [[/bin/echo]]. [[which]] بيدوّر في فولدرات الـ PATH بس، و [[type]] بيسأل bash نفسه فبيشوف الـ builtins والـ aliases، والـ builtin بيكسب لما تكتب [[echo]].` },
+            { lvl: 'سريع', t: R`[[which bash]] وبعدين [[which -a bash]].`, done: R`الأول طبع مسار واحد (على أوبونتو [[/usr/bin/bash]])، والتاني ممكن يطبع مسارين ([[/usr/bin/bash]] و [[/bin/bash]]) لأن [[/bin]] اختصار لـ [[/usr/bin]] والاتنين في الـ PATH.`, sol: R`~~~bash
+which bash
+which -a bash
+~~~
+
+~~~text الناتج (أوبونتو)
+/usr/bin/bash
+/usr/bin/bash
+/bin/bash
+~~~
+
+**ليه كده:** [[which]] بيلف على فولدرات الـ PATH بالترتيب ويطبع أول واحد فيه ملف بالاسم ده، و [[-a]] بيكمل ويطبع كلهم. على أوبونتو [[/bin]] link لـ [[/usr/bin]]، والاتنين في الـ PATH، فنفس الملف ظهر مرتين.
+
+**في Git Bash:** [[which -a bash]] طبع [[/usr/bin/bash]] و [[/bin/bash]] (مكررين) وكمان [[/c/WINDOWS/system32/bash]]: ده launcher بتاع WSL مش Git Bash. لو عندك أكتر من bash، اللي بيكسب هو الأول في الـ PATH.
+
+**الغلطة الشائعة:** تشوف مسارين فتفتكر في نسختين مختلفتين. اتأكد بـ [[ls -l /bin]] أو قارن [[--version]] لكل مسار.` },
+            { lvl: 'تطبيق', t: R`في ترمنال تفاعلي على أوبونتو: [[type ls]] و [[type ll]] و [[type cd]].`, done: R`[[ls]] طلع [[aliased to]] ومعاه [[ls --color=auto]]، و [[ll]] طلع alias لـ [[ls -alF]]، و [[cd]] طلع [[shell builtin]]. فـ [[ll]] مش برنامج: لو كتبته في سكربت هيقول [[command not found]].`, sol: R`~~~bash
+bash -i
+type ls
+type ll
+type cd
+~~~
+
+~~~text الناتج
+ls is aliased to $__btls --color=auto'
+ll is aliased to $__btls -alF'
+cd is a shell builtin
+~~~
+
+**ليه كده:** الـ aliases دي متعرّفة في [[~/.bashrc]] على أوبونتو، وده بيتقري في الشيل **التفاعلي** بس. [[type]] بيسأل bash نفسه: alias ولا builtin ولا ملف. ([[bash -i]] هنا عشان الـ container مش تفاعلي؛ في ترمنالك العادي اكتب [[type]] على طول.)
+
+**الغلطة الشائعة:** تكتب [[ll]] في سكربت: السكربت مش تفاعلي فمبيقراش [[.bashrc]]، فيطلع [[ll: command not found]]. في السكربتات اكتب الأمر كامل [[ls -alF]].` },
+            { lvl: 'تحدي', t: R`[[which cd; echo $?]] وبعدين [[type -a echo]]، وفسّر الفرق.`, done: R`[[which cd]] مطبعش حاجة و [[$?]] بـ 1، و [[type -a echo]] طبع ٣ سطور: [[shell builtin]] و [[/usr/bin/echo]] و [[/bin/echo]]. [[which]] بيدوّر في فولدرات الـ PATH بس، و [[type]] بيسأل bash نفسه فبيشوف الـ builtins والـ aliases، والـ builtin بيكسب لما تكتب [[echo]].`, sol: R`~~~bash
+which cd; echo $?
+type -a echo
+~~~
+
+~~~text الناتج (أوبونتو)
+1
+echo is a shell builtin
+echo is /usr/bin/echo
+echo is /bin/echo
+~~~
+
+**ليه كده:** [[cd]] لازم يبقى builtin: لو كان برنامج منفصل كان هيغيّر فولدر الـ process بتاعه هو ويموت، والشيل يفضل مكانه. عشان كده مفيش ملف اسمه cd فـ [[which]] مطلّعش حاجة ورجّع 1. أما [[echo]] فموجود الاتنين: builtin وملف، و [[type -a]] بيطبعهم بالترتيب اللي bash بيدوّر بيه، فالـ builtin بيكسب.
+
+**في Git Bash:** [[which cd]] بيطبع رسالة على الـ stderr بالشكل [[which: no cd in (/usr/local/bin:/usr/bin:/bin:...)]] والكود 1 برضه.
+
+**الغلطة الشائعة:** تستخدم [[which]] في سكربت عشان تعرف «الأمر موجود ولا لأ». الأدق [[command -v cd]] لأنه بيشوف الـ builtins والـ functions كمان.` },
           ],
           deep: {
             why: "ساعات تكتب [[node -v]] فتطلعلك نسخة غير اللي انت متوقعها، أو تسطّب برنامج ويقولك command not found. محتاج تعرف: البرنامج اللي بيتشغّل ده جاي منين؟",
@@ -1746,9 +2227,54 @@ zgrep " 500 " /var/log/nginx/access.log.*.gz
 zless /var/log/nginx/error.log.2.gz`,
           try: "على السيرفر دوّر على كل الـ 500 في لوجات Nginx بتاعة الأسبوع اللي فات.",
           practice: [
-            { lvl: 'سريع', t: R`[[echo hello > p.log]] و [[gzip -k p.log]]، وبعدين [[zcat p.log.gz]] و [[file p.log.gz]].`, done: R`[[ls p.log*]] فيه الاتنين ([[-k]] خلّت الأصل)، و [[zcat]] طبع [[hello]]، و [[file]] قال [[gzip compressed data]].` },
-            { lvl: 'تطبيق', t: R`لوجات متلففة وهمية: [[app.log]] عادي و [[app.log.2.gz]] مضغوط، والاتنين فيهم سطور فيها [[" 500 "]]. اعمل [[zgrep -c " 500 " app.log*]].`, done: R`طبع سطر لكل ملف بالشكل [[app.log:N]] و [[app.log.2.gz:N]]: [[zgrep]] قرا العادي والمضغوط بنفس الأمر.` },
-            { lvl: 'تحدي', t: R`طلّع العدد الكلي من غير ما تجمع بإيدك: [[zgrep -h " 500 " app.log* | wc -l]]، وآخر ٣ أخطاء في الملف المضغوط بـ [[zcat app.log.2.gz | grep " 500 " | tail -n 3]].`, done: R`الرقم الكلي بيساوي مجموع الأرقام اللي طلعت من [[zgrep -c]]، و [[-h]] شالت أسامي الملفات من أول كل سطر، والتلات سطور الأخيرة هم آخر ٣ في الملف المضغوط فعلًا (اتأكد بـ [[zless]] و [[G]]).` },
+            { lvl: 'سريع', t: R`[[echo hello > p.log]] و [[gzip -k p.log]]، وبعدين [[zcat p.log.gz]] و [[file p.log.gz]].`, done: R`[[ls p.log*]] فيه الاتنين ([[-k]] خلّت الأصل)، و [[zcat]] طبع [[hello]]، و [[file]] قال [[gzip compressed data]].`, sol: R`~~~bash
+echo hello > p.log
+gzip -k p.log
+ls p.log*
+zcat p.log.gz
+file p.log.gz
+~~~
+
+~~~text الناتج
+p.log
+p.log.gz
+hello
+p.log.gz: gzip compressed data, was "p.log", last modified: Wed Dec 23 09:58:16 2026, from Unix, original size modulo 2^32 6
+~~~
+
+**ليه كده:** [[gzip]] لوحده بيستبدل الملف بالنسخة المضغوطة، و [[-k]] (keep) بيسيب الأصل. [[zcat]] بيفك الضغط على الشاشة من غير ما يكتب ملف. و [[file]] بيقرا أول bytes في الملف ويعرف إنه gzip، وكمان الاسم الأصلي والحجم (6 = [[hello]] + سطر جديد).
+
+**الغلطة الشائعة:** [[cat p.log.gz]]: هيطبع bytes مضغوطة زبالة على الشاشة. والتانية: [[gzip p.log]] من غير [[-k]] وانت فاكر الأصل لسه موجود.` },
+            { lvl: 'تطبيق', t: R`لوجات متلففة وهمية: [[app.log]] عادي و [[app.log.2.gz]] مضغوط، والاتنين فيهم سطور فيها [[" 500 "]]. اعمل [[zgrep -c " 500 " app.log*]].`, done: R`طبع سطر لكل ملف بالشكل [[app.log:N]] و [[app.log.2.gz:N]]: [[zgrep]] قرا العادي والمضغوط بنفس الأمر.`, sol: R`~~~bash
+printf '1.1.1.1 "GET /" 200 1\n1.1.1.2 "GET /x" 500 2\n1.1.1.3 "GET /y" 500 3\n' > app.log
+printf '2.2.2.1 "GET /a" 500 1\n2.2.2.2 "GET /b" 200 1\n2.2.2.3 "GET /c" 500 1\n2.2.2.4 "GET /d" 500 1\n2.2.2.5 "GET /e" 500 1\n' > app.log.2
+gzip app.log.2
+zgrep -c " 500 " app.log*
+~~~
+
+~~~text الناتج
+app.log:2
+app.log.2.gz:4
+~~~
+
+**ليه كده:** [[zgrep]] بيشوف كل ملف: لو مضغوط بيفكّه الأول، ولو عادي بيقراه زي ما هو، وبعدين بيمرر الفلاجات لـ [[grep]]. فـ [[-c]] طبع عدد السطور لكل ملف. والمسافات حوالين [[500]] بتمنع إنه يطابق رقم زي [[1500]] أو حجم رد فيه 500.
+
+**الغلطة الشائعة (اتجرّبت):** [[grep -c " 500 "]] العادي على ملف [[.gz]] فيه 500 فعلًا طلّع [[z2.log.gz:0]]: قرا الـ bytes المضغوطة، فتفتكر مفيش أخطاء قديمة.` },
+            { lvl: 'تحدي', t: R`طلّع العدد الكلي من غير ما تجمع بإيدك: [[zgrep -h " 500 " app.log* | wc -l]]، وآخر ٣ أخطاء في الملف المضغوط بـ [[zcat app.log.2.gz | grep " 500 " | tail -n 3]].`, done: R`الرقم الكلي بيساوي مجموع الأرقام اللي طلعت من [[zgrep -c]]، و [[-h]] شالت أسامي الملفات من أول كل سطر، والتلات سطور الأخيرة هم آخر ٣ في الملف المضغوط فعلًا (اتأكد بـ [[zless]] و [[G]]).`, sol: R`~~~bash
+zgrep -h " 500 " app.log* | wc -l
+zcat app.log.2.gz | grep " 500 " | tail -n 3
+~~~
+
+~~~text الناتج
+6
+2.2.2.3 "GET /c" 500 1
+2.2.2.4 "GET /d" 500 1
+2.2.2.5 "GET /e" 500 1
+~~~
+
+**ليه كده:** 6 = 2 + 4 بالظبط زي [[zgrep -c]]. و [[-h]] شالت [[app.log:]] من أول كل سطر (من غيرها كان بيظهر [[app.log:1.1.1.2 ...]])، وده مهم لو هتعالج السطور بعد كده. والأمر التاني: [[zcat]] بيفك، و [[grep]] بيفلتر، و [[tail -n 3]] بياخد آخر ٣ في الملف المضغوط.
+
+**الغلطة الشائعة:** [[zgrep -c ... | wc -l]] بيعد **عدد الملفات** (سطر لكل ملف) مش عدد الأخطاء. العدد الكلي بـ [[-h]] من غير [[-c]].` },
           ],
           mac: ["both", "لو [[zcat]] اشتكى على ماك قديم، استخدم [[gzcat]]."],
           deep: {
