@@ -1935,14 +1935,14 @@
   "on": "Git Bash on Windows 11 (MSYS runtime 3.6, bash 5.3)"
  },
  "bash|LS_COLORS و --color": {
-  "hash": "3e587769af5c",
+  "hash": "06cf21e6bd3c",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|PS1": {
-  "hash": "b203483f3152",
+  "hash": "9f16202622a6",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "d7d6eade50eb",
@@ -1990,9 +1990,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|bat و eza": {
-  "hash": "b76eb3a6a36c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "31ffb3b70caf",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|case": {
   "hash": "981c7eea7aea",
@@ -2210,9 +2210,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|fzf": {
-  "hash": "bd74cae1d25c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5f8bbff60d8f",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|getopts": {
   "hash": "9d1f71416b44",
@@ -2610,9 +2610,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|starship": {
-  "hash": "6f78ebe17d77",
+  "hash": "4f3d1e6a6d73",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|su - و sudo -i": {
   "hash": "b6ea038bbf02",
@@ -2750,9 +2750,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|zoxide": {
-  "hash": "b8f4aa3bde02",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "c25bc77cc700",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash||": {
   "hash": "07d887f71191",
