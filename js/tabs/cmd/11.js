@@ -9,13 +9,330 @@ MORE("cmd", [
       use: { prog: R`سكربتات البناء والتشغيل في المشاريع القديمة، وأسهل زرار دبل كليك تديه لحد مش مبرمج.`, work: R`أدوات تشغيل على أجهزة مفيهاش غير CMD.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`build.bat بتاعك`, what: R`سكربت بياخد [[dev]] أو [[prod]] بـ [[if /i "%~1"==...]]، ويرفض أي حاجة تانية برسالة واضحة وكود [[2]]، ويقف عند أول خطوة تفشل بـ [[|| exit /b 1]] (دروس set و %1، و if و errorlevel، و build.bat، ودرس «المتغير الفاضي وقّف السكربت»).`, done: R`[[build.bat dev]] و [[build.bat PROD]] بيشتغلوا، و [[build.bat]] و [[build.bat test]] بيطبعوا [[usage: build dev|prod]] و [[%errorlevel%]] = [[2]]، وخطوة فاشلة بتخليه يخرج بـ [[1]] من غير ما يكمّل.` },
-        { lvl: 'صغير', t: R`آلة حاسبة`, what: R`[[calc.bat "تعبير"]] بيحسب بـ [[set /a "R=%~1"]] (التنصيص عشان [[<]] و [[&]])، ومن غير تعبير بيطبع usage، ويطبع الناتج وباقي القسمة لو فيه [[/]] (درس set /a).`, done: R`[[calc.bat "7/2"]] طبع [[3]]، و [[calc.bat "1<<10"]] طبع [[1024]] من غير ما يقع، و [[calc.bat]] لوحده طبع usage بكود [[1]].` },
-        { lvl: 'متوسط', t: R`عدّة أدوات بقايمة`, what: R`[[tools.bat]]: قايمة بـ [[choice /c 123Q /n]] فيها ٣ أدوات من شغلك (عدّ ملفات، حجم فولدر، آخر ملف اتعدّل...) وبترجع للقايمة بعد كل أداة لحد Q. الترتيب من أكبر errorlevel لأصغر (درس set /p و choice).`, done: R`بتدوس على كل اختيار والقايمة بترجع، و Q بتقفل، وحرف مش في القايمة بيتجاهل. ونفس السيناريو بملف [[keys.txt]] ([[tools.bat < keys.txt]]) بيطلع نفس الناتج كل مرة.` },
-        { lvl: 'متوسط', t: R`مشغّل اختبارات`, what: R`[[test-all.bat]] بيلف على حالات مكتوبة في السكربت ([[الإدخال:الكود_المتوقّع]]) لسكربت من سكربتاتك (زي [[leap.bat]] أو [[prime.bat]])، ويطبع [[PASS]] أو [[FAIL got X want Y]] لكل حالة، والعدد، ويخرج بـ ١ لو فيه فشل (دروس if و errorlevel، و %errorlevel% و !errorlevel!).`, done: R`على [[leap.bat]] بـ ٥ حالات طبع [[passed=5 failed=0]] بكود 0، ولما بوّظت ترتيب الفحص في [[leap.bat]] طبع [[FAIL 2000 got 1 want 0]] و [[passed=4 failed=1]] بكود 1.` },
-        { lvl: 'كبير', t: R`pipeline بناء بلوج`, what: R`[[build2.bat]] بخطوات lint و test و build، كل خطوة عن طريق [[call :step اسم أمر || goto :fail]]، وكل خطوة بتكتب بدايتها ونهايتها وكودها والناتج بتاعها في [[build.log]] بالوقت، و [[setlocal]] في الأول، وبيخرج بكود أول خطوة فشلت، وبيتشغّل تاني من غير ما يمسح اللوج القديم. ومعاه [[test-build.bat]] بيتأكد من الحالتين (دروس build.bat و setlocal و errorlevel).`, done: R`النجاح طبع ٣ سطور [[rc=0]] و [[all steps ok]] بكود 0، والفشل وقف عند [[lint: rc=1]] وطبع [[build failed, see build.log]] بكود 1، واللوج بعد التشغيلتين فيه ١٣ سطر، و [[test-build.bat]] طبع ٣ [[PASS]]، ولما شلت [[|| goto :fail]] من الخطوات مسك [[FAIL fail-run]].`, ext: R`زوّد [[build2.bat --from test]] يبدأ من خطوة معينة، ومدة كل خطوة بالثواني من [[%time%]] (وخد بالك من درس «08 و 09 مش أرقام»)، واطبع ملخص في الآخر.` },
-        { lvl: 'كبير', t: R`بنك صغير بيفتكر`, what: R`ATM من درس set /p و choice، بس الرصيد بيتقرا من [[bal.txt]] بـ [[set /p BAL=<bal.txt]] أول ما يفتح ويتكتب فيه وهو بيقفل، وكل عملية بتتكتب في [[atm.log]]، وكل مبلغ بيتفحص (صفر وسالب وكلام وأكبر من الرصيد).`, done: R`بملف input فيه إيداع 500 وسحب 2000 وسحب [[abc]] وسحب 300: التشغيلة الأولى قفلت على [[Final balance: 1200]] والتانية على [[1400]]، و [[bal.txt]] فيه [[1400]]، و [[atm.log]] فيه سطرين. ولو مسحت [[bal.txt]] بيبدأ من 1000 تاني من غير error.`, ext: R`زوّد أكتر من حساب (ملف لكل حساب) بـ PIN، وكشف حساب بآخر ٥ عمليات من اللوج.` },
-        { lvl: 'فكرة', t: R`زرار لحاجة بتعملها كل يوم`, what: R`اختار مهمة بتعملها بإيدك كل يوم أو أسبوع على جهازك (تجهيز فولدر مشروع، أرشفة ملفات، تشغيل كذا برنامج بالترتيب) واعملها ملف [[.bat]] بيسأل اللي محتاجه بـ [[set /p]] أو [[choice]]، ويرفض الإدخال الغلط، ويقول عمل إيه.`, done: R`حد مش مبرمج دبل كليك على الملف وخلّص المهمة من غير ما يسألك، وكل إدخال غلط جرّبته طلّع رسالة مفهومة.`, ext: R`زوّد لوج، و [[test-*.bat]] للحالات المهمة، واعمل اختصار بأيقونة على سطح المكتب.` },
+        { lvl: 'صغير', t: R`build.bat بتاعك`, what: R`سكربت بياخد [[dev]] أو [[prod]] بـ [[if /i "%~1"==...]]، ويرفض أي حاجة تانية برسالة واضحة وكود [[2]]، ويقف عند أول خطوة تفشل بـ [[|| exit /b 1]] (دروس set و %1، و if و errorlevel، و build.bat، ودرس «المتغير الفاضي وقّف السكربت»).`, done: R`[[build.bat dev]] و [[build.bat PROD]] بيشتغلوا، و [[build.bat]] و [[build.bat test]] بيطبعوا [[usage: build dev|prod]] و [[%errorlevel%]] = [[2]]، وخطوة فاشلة بتخليه يخرج بـ [[1]] من غير ما يكمّل.`, sol: R`~~~batch build.bat
+@echo off
+setlocal
+if /i "%~1"=="dev" goto ok
+if /i "%~1"=="prod" goto ok
+echo usage: build dev^|prod 1>&2
+exit /b 2
+:ok
+set "MODE=%~1"
+echo building in %MODE% mode
+call fakenpm.cmd run lint || exit /b 1
+call fakenpm.cmd run build:%MODE% || exit /b 1
+echo done (%MODE%)
+~~~
+
+~~~text الناتج (fakenpm.cmd من درس build.bat مكان npm)
+> build.bat dev
+building in dev mode
+built ok
+built ok
+done (dev)                     (exit 0)
+> build.bat PROD
+building in PROD mode
+built ok
+built ok
+done (PROD)                    (exit 0)
+> build.bat
+usage: build dev|prod          (exit 2)
+> build.bat test
+usage: build dev|prod          (exit 2)
+> set FAIL=1& build.bat dev
+building in dev mode
+build broke                    (exit 1)
+~~~
+
+- **[[if /i "%~1"=="dev" goto ok]]:** التنصيص عشان الـ argument الفاضي ميوقفش السكربت (درس «المتغير الفاضي وقّف السكربت»)، و [[/i]] عشان [[PROD]] و [[prod]] واحد.
+- **أي حاجة تانية:** رسالة على stderr ([[1>&2]]) وكود 2. و [[^|]] في [[dev^|prod]] عشان [[|]] تتطبع كحرف مش pipe.
+- **[[call fakenpm.cmd ... || exit /b 1]]:** [[call]] عشان يرجع، و [[||]] بيوقف عند أول خطوة تفشل. في الحالة الأخيرة الـ lint فشلت والـ build متشغّلش، ومفيش [[done]].
+- في مشروعك الحقيقي: [[call npm run lint]] و [[call npm run build:%MODE%]] مكان [[fakenpm.cmd]].` },
+        { lvl: 'صغير', t: R`آلة حاسبة`, what: R`[[calc.bat "تعبير"]] بيحسب بـ [[set /a "R=%~1"]] (التنصيص عشان [[<]] و [[&]])، ومن غير تعبير بيطبع usage، ويطبع الناتج وباقي القسمة لو فيه [[/]] (درس set /a).`, done: R`[[calc.bat "7/2"]] طبع [[3]]، و [[calc.bat "1<<10"]] طبع [[1024]] من غير ما يقع، و [[calc.bat]] لوحده طبع usage بكود [[1]].`, sol: R`~~~batch calc.bat
+@echo off
+setlocal enabledelayedexpansion
+if "%~1"=="" (echo usage: calc "EXPRESSION"   e.g. calc "7/2" or calc "1<<10" 1>&2& exit /b 1)
+set "E=%~1"
+set /a "R=!E!" 2>nul || (echo cannot calculate: !E! 1>&2& exit /b 1)
+echo !R!
+if "!E:/=!"=="!E!" exit /b 0
+for /f "tokens=1,2 delims=/" %%a in ("!E!") do set /a "REM=(%%a) %% (%%b)" 2>nul && echo remainder: !REM!
+exit /b 0
+~~~
+
+~~~text الناتج
+> calc.bat "7/2"
+3
+remainder: 1
+> calc.bat "1<<10"
+1024
+> calc.bat "(3+4)*2"
+14
+> calc.bat "17/5"
+3
+remainder: 2
+> calc.bat "5/0"
+cannot calculate: 5/0          (exit 1)
+> calc.bat
+usage: calc "EXPRESSION"   e.g. calc "7/2" or calc "1<<10"    (exit 1)
+~~~
+
+- **[[set /a "R=!E!"]]:** التعبير جوه تنصيص، فـ [[<]] و [[&]] و الأقواس بيوصلوا لـ [[set /a]] سليمين.
+- **[[|| (...)]]:** القسمة على صفر بتخلي [[set /a]] يفشل ([[Divide by zero error.]] على stderr، و [[2>nul]] خبّاها).
+- **[[if "!E:/=!"=="!E!"]]:** [[!E:/=!]] = التعبير بعد ما تشيل كل [[/]]. لو زي ما هو، مفيش قسمة، فاخرج.
+- **الباقي:** [[for /f "tokens=1,2 delims=/"]] بيفصل ناحيتين القسمة، و [[(%%a) %% (%%b)]].
+
+**فخ ظهر في التجربة، مرتين:**
+
+١. النسخة الأولى كانت بتفحص [[/]] بـ [[echo %~1| find "/"]]. مع [[1<<10]] السطر بقى [[echo 1<<10| find]] ووقع بـ [[1<< was unexpected at this time.]] كود 255.
+٢. بعد ما شلت السطر ده، لسه وقع. المرة دي من سطر الخطأ [[(echo cannot calculate: %E% ...)]]: [[%E%]] بيتفك وقت قراية السطر، فـ [[<<]] وبعدين الأقواس في [[(3+4)*2]] بقوا جزء من الكود ([[*2 was unexpected at this time.]]). الحل: [[setlocal enabledelayedexpansion]] و [[!E!]] في كل مكان. [[!E!]] بيتفك **بعد** ما CMD يفهم السطر، فالحروف الخاصة جواه مبتأثرش على شكل الأمر.
+
+القاعدة: أي قيمة جاية من اليوزر ممكن يكون فيها [[< > & | ( )]]، اطبعها بـ [[!VAR!]] مش [[%VAR%]].` },
+        { lvl: 'متوسط', t: R`عدّة أدوات بقايمة`, what: R`[[tools.bat]]: قايمة بـ [[choice /c 123Q /n]] فيها ٣ أدوات من شغلك (عدّ ملفات، حجم فولدر، آخر ملف اتعدّل...) وبترجع للقايمة بعد كل أداة لحد Q. الترتيب من أكبر errorlevel لأصغر (درس set /p و choice).`, done: R`بتدوس على كل اختيار والقايمة بترجع، و Q بتقفل، وحرف مش في القايمة بيتجاهل. ونفس السيناريو بملف [[keys.txt]] ([[tools.bat < keys.txt]]) بيطلع نفس الناتج كل مرة.`, sol: R`~~~batch tools.bat
+@echo off
+setlocal
+:menu
+echo.
+echo 1) count files here
+echo 2) folder size
+echo 3) newest file
+echo Q) quit
+choice /c 123Q /n /m "pick: "
+if errorlevel 4 exit /b 0
+if errorlevel 3 goto newest
+if errorlevel 2 goto size
+for /f %%n in ('dir /b /a-d ^| find /c /v ""') do echo files: %%n
+goto menu
+:size
+for /f "tokens=3" %%s in ('dir /s /-c ^| findstr /c:"File(s)"') do set "BYTES=%%s"
+echo size: %BYTES% bytes
+goto menu
+:newest
+for /f "delims=" %%f in ('dir /b /a-d /o-d') do (echo newest: %%f& goto menu)
+goto menu
+~~~
+
+~~~text الناتج: tools.bat < tkeys.txt (فيه 1x23Q)
+
+1) count files here
+2) folder size
+3) newest file
+Q) quit
+pick: 1
+files: 59
+
+1) count files here
+2) folder size
+3) newest file
+Q) quit
+pick: 2
+size: 10165 bytes
+
+1) count files here
+2) folder size
+3) newest file
+Q) quit
+pick: 3
+newest: tkeys.txt
+
+1) count files here
+2) folder size
+3) newest file
+Q) quit
+pick: Q
+~~~
+
+- **الترتيب:** [[if errorlevel 4]] ثم 3 ثم 2، والباقي (1) بيكمّل تحت. من الأكبر للأصغر لأن [[if errorlevel N]] = N أو أكتر.
+- **حجم الفولدر:** [[dir /s /-c]] ([[/-c]] من غير فواصل الآلاف) وآخر سطر [[File(s)]] فيه المجموع، و [[tokens=3]] بياخد الرقم.
+- **أحدث ملف:** [[dir /b /a-d /o-d]] مترتب من الأحدث، والـ [[goto menu]] جوه اللوب بيخرج بعد أول سطر.
+- **الـ [[x]]** اتجاهلت (مش في [[/c 123Q]]). ونفس الملف بيطلّع نفس الناتج كل مرة، فده اختبار للقايمة.` },
+        { lvl: 'متوسط', t: R`مشغّل اختبارات`, what: R`[[test-all.bat]] بيلف على حالات مكتوبة في السكربت ([[الإدخال:الكود_المتوقّع]]) لسكربت من سكربتاتك (زي [[leap.bat]] أو [[prime.bat]])، ويطبع [[PASS]] أو [[FAIL got X want Y]] لكل حالة، والعدد، ويخرج بـ ١ لو فيه فشل (دروس if و errorlevel، و %errorlevel% و !errorlevel!).`, done: R`على [[leap.bat]] بـ ٥ حالات طبع [[passed=5 failed=0]] بكود 0، ولما بوّظت ترتيب الفحص في [[leap.bat]] طبع [[FAIL 2000 got 1 want 0]] و [[passed=4 failed=1]] بكود 1.`, sol: R`~~~batch test-all.bat
+@echo off
+setlocal enabledelayedexpansion
+rem test-all.bat [script]   cases are INPUT:EXPECTED_CODE
+set "SCRIPT=%~1"
+if not defined SCRIPT set "SCRIPT=leap.bat"
+if /i "%SCRIPT%"=="leap.bat" set "CASES=2024:0 1900:1 2000:0 2023:1 2100:1"
+if /i "%SCRIPT%"=="prime.bat" set "CASES=2:0 97:0 91:1 1:1 49:1"
+if not defined CASES (echo no cases for %SCRIPT%& exit /b 2)
+set /a pass=0, fail=0
+for %%c in (%CASES%) do (
+  for /f "tokens=1,2 delims=:" %%i in ("%%c") do (
+    call %SCRIPT% %%i >nul
+    if !errorlevel!==%%j (set /a pass+=1) else (echo FAIL %%i got !errorlevel! want %%j& set /a fail+=1)
+  )
+)
+echo %SCRIPT%: passed=%pass% failed=%fail%
+if %fail% gtr 0 exit /b 1
+exit /b 0
+~~~
+
+~~~text الناتج
+> test-all.bat
+leap.bat: passed=5 failed=0                 (exit 0)
+> test-all.bat prime.bat
+prime.bat: passed=5 failed=0                (exit 0)
+> test-all.bat greet.bat
+no cases for greet.bat                      (exit 2)
+> (leap.bat: فحص 100 قبل 400)
+> test-all.bat
+FAIL 2000 got 1 want 0
+leap.bat: passed=4 failed=1                 (exit 1)
+~~~
+
+- **الحالات في متغير لكل سكربت** ([[INPUT:CODE]])، فتزوّد سكربت جديد بسطر واحد.
+- **[[call %SCRIPT% %%i >nul]]** ثم **[[!errorlevel!]]** في نفس اللفة (درس %errorlevel% و !errorlevel!).
+- بيطبع الـ FAIL بس (الـ PASS بقت عدد في الآخر)، فالناتج قصير لما كله تمام.
+- سكربت مالوش حالات بيخرج بـ 2 (مش 0)، عشان محدش يفتكر إن «مفيش اختبارات» = «كله عدّى».` },
+        { lvl: 'كبير', t: R`pipeline بناء بلوج`, what: R`[[build2.bat]] بخطوات lint و test و build، كل خطوة عن طريق [[call :step اسم أمر || goto :fail]]، وكل خطوة بتكتب بدايتها ونهايتها وكودها والناتج بتاعها في [[build.log]] بالوقت، و [[setlocal]] في الأول، وبيخرج بكود أول خطوة فشلت، وبيتشغّل تاني من غير ما يمسح اللوج القديم. ومعاه [[test-build.bat]] بيتأكد من الحالتين (دروس build.bat و setlocal و errorlevel).`, done: R`النجاح طبع ٣ سطور [[rc=0]] و [[all steps ok]] بكود 0، والفشل وقف عند [[lint: rc=1]] وطبع [[build failed, see build.log]] بكود 1، واللوج بعد التشغيلتين فيه ١٢ سطر، و [[test-build.bat]] طبع ٣ [[PASS]]، ولما شلت [[|| goto :fail]] من الخطوات مسك [[FAIL fail-run]].`, ext: R`زوّد [[build2.bat --from test]] يبدأ من خطوة معينة، ومدة كل خطوة بالثواني من [[%time%]] (وخد بالك من درس «08 و 09 مش أرقام»)، واطبع ملخص في الآخر.`, sol: R`السكربتين الكاملين ([[build2.bat]] و [[test-build.bat]]) وناتجهم في تمريني ٣ و ٤ من درس build.bat. الملخص:
+
+~~~text الناتج
+> build2.bat
+lint: rc=0
+test: rc=0
+build: rc=0
+all steps ok                          (exit 0)
+> set FAIL=1& build2.bat
+lint: rc=1
+build failed, see build.log           (exit 1)
+> find /c /v "" build.log
+---------- BUILD.LOG: 12
+> test-build.bat
+PASS ok-run
+PASS fail-run
+PASS log                              (exit 0)
+> (build2.bat من غير || goto :fail)
+> test-build.bat
+PASS ok-run
+FAIL fail-run
+PASS log                              (exit 1)
+~~~
+
+- **[[setlocal]] في الأول:** [[LOG]] و [[RC]] مبيفضلوش في النافذة بعد السكربت.
+- **اللوج مبيتمسحش:** [[>>]] بس، فكل تشغيلة بتزوّد. ١٢ سطر بعد تشغيلتين.
+- **الكود:** [[:fail]] بيخرج بـ 1. لو عايز كود الخطوة نفسها: [[call :step ... || goto :fail]] ثم في [[:fail]] [[exit /b %RC%]] (و [[RC]] لسه فيه كود آخر خطوة).
+- **الاختبار** اتعلّم منه فخ: متغير [[fail]] و [[FAIL]] واحد (تمرين ٤).` },
+        { lvl: 'كبير', t: R`بنك صغير بيفتكر`, what: R`ATM من درس set /p و choice، بس الرصيد بيتقرا من [[bal.txt]] بـ [[set /p BAL=<bal.txt]] أول ما يفتح ويتكتب فيه وهو بيقفل، وكل عملية بتتكتب في [[atm.log]]، وكل مبلغ بيتفحص (صفر وسالب وكلام وأكبر من الرصيد).`, done: R`بملف input فيه إيداع 500 وسحب 2000 وسحب [[abc]] وسحب 300: التشغيلة الأولى قفلت على [[Final balance: 1200]] والتانية على [[1400]]، و [[bal.txt]] فيه [[1400]]، و [[atm.log]] فيه ٤ سطور (عمليتين ناجحتين في كل تشغيلة). ولو مسحت [[bal.txt]] بيبدأ من 1000 تاني من غير error.`, ext: R`زوّد أكتر من حساب (ملف لكل حساب) بـ PIN، وكشف حساب بآخر ٥ عمليات من اللوج.`, sol: R`~~~batch bank.bat
+@echo off
+setlocal
+set "DIR=%~dp0"
+set "BAL="
+if exist "%DIR%bal.txt" set /p BAL=<"%DIR%bal.txt"
+set /a BAL=BAL+0 2>nul
+if not exist "%DIR%bal.txt" set BAL=1000
+:menu
+echo Balance: %BAL%
+choice /c DWQ /n /m "D)eposit W)ithdraw Q)uit: "
+if errorlevel 3 goto bye
+if errorlevel 2 (set "OP=W") else (set "OP=D")
+set "AMT="
+set /p "AMT=Amount: "
+set /a AMT=AMT+0 2>nul
+if %AMT% leq 0 (echo invalid amount& goto menu)
+if "%OP%"=="D" (
+  set /a BAL+=AMT
+  >>"%DIR%atm.log" echo %date% %time:~0,8% deposit %AMT%
+  goto menu
+)
+if %AMT% gtr %BAL% (echo insufficient funds& goto menu)
+set /a BAL-=AMT
+>>"%DIR%atm.log" echo %date% %time:~0,8% withdraw %AMT%
+goto menu
+:bye
+>"%DIR%bal.txt" echo %BAL%
+echo Bye. Final balance: %BAL%
+~~~
+
+~~~text الناتج (bank-in.txt: d500 و w2000 و wabc و w300 و q)
+> bank.bat < bank-in.txt
+Balance: 1000
+D)eposit W)ithdraw Q)uit: D
+Amount: Balance: 1500
+D)eposit W)ithdraw Q)uit: W
+Amount: insufficient funds
+Balance: 1500
+D)eposit W)ithdraw Q)uit: W
+Amount: invalid amount
+Balance: 1500
+D)eposit W)ithdraw Q)uit: W
+Amount: Balance: 1200
+D)eposit W)ithdraw Q)uit: Q
+Bye. Final balance: 1200
+> bank.bat < bank-in.txt | findstr Final
+Bye. Final balance: 1400
+> type bal.txt & type atm.log
+1400
+Wed 12/23/2026  6:45:24 deposit 500
+Wed 12/23/2026  6:45:24 withdraw 300
+Wed 12/23/2026  6:45:24 deposit 500
+Wed 12/23/2026  6:45:24 withdraw 300
+> del bal.txt & echo q| bank.bat
+Balance: 1000
+D)eposit W)ithdraw Q)uit: Q
+Bye. Final balance: 1000
+~~~
+
+- **[[set /p BAL=<"%DIR%bal.txt"]]:** [[set /p]] بياخد أول سطر من الملف كإجابة. طريقة CMD تقرا ملف من سطر واحد.
+- **[[set /a BAL=BAL+0]]:** لو الملف فيه كلام بايظ يبقى صفر بدل ما يوقع السكربت. ولو الملف مش موجود أصلًا، 1000.
+- **[[>"%DIR%bal.txt" echo %BAL%]] عند الخروج بس:** التشغيلة التانية بدأت من 1200 وقفلت على 1400.
+- **اللوج:** سطر لكل عملية **نجحت** (٢ في كل تشغيلة = ٤). الرفض مش بيتسجّل، ولو عايزه زوّد سطر قبل كل [[goto menu]] في حالات الرفض.
+- **[[%~dp0]]:** الملفات جنب السكربت مهما اتشغّل منين.
+- **حدود:** لو السكربت اتقفل بالـ X قبل Q، الرصيد الجديد مش هيتحفظ. للأمان، اكتب [[bal.txt]] بعد كل عملية بدل الخروج بس.` },
+        { lvl: 'فكرة', t: R`زرار لحاجة بتعملها كل يوم`, what: R`اختار مهمة بتعملها بإيدك كل يوم أو أسبوع على جهازك (تجهيز فولدر مشروع، أرشفة ملفات، تشغيل كذا برنامج بالترتيب) واعملها ملف [[.bat]] بيسأل اللي محتاجه بـ [[set /p]] أو [[choice]]، ويرفض الإدخال الغلط، ويقول عمل إيه.`, done: R`حد مش مبرمج دبل كليك على الملف وخلّص المهمة من غير ما يسألك، وكل إدخال غلط جرّبته طلّع رسالة مفهومة.`, ext: R`زوّد لوج، و [[test-*.bat]] للحالات المهمة، واعمل اختصار بأيقونة على سطح المكتب.`, sol: R`مثال: كل مرة بتبدأ مشروع صغير بتعمل نفس الفولدرات والملفات بإيدك. السكربت ده بيسأل الاسم والنوع ويعملهم.
+
+~~~batch new-project.bat
+@echo off
+setlocal enabledelayedexpansion
+cd /d "%~dp0"
+:ask
+set "NAME="
+set /p "NAME=Project name (letters, digits, -): "
+if not defined NAME (echo please type a name& goto ask)
+for /f "delims=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-" %%x in ("!NAME!") do (echo only letters, digits and - please& goto ask)
+if exist "projects\!NAME!\" (echo projects\!NAME! already exists& goto ask)
+choice /c WNQ /n /m "Type: W)eb page  N)ode app  Q)uit: "
+if errorlevel 3 (echo nothing created& exit /b 1)
+if errorlevel 2 (set "KIND=node") else (set "KIND=web")
+mkdir "projects\!NAME!\src" || exit /b 1
+if "!KIND!"=="web" (> "projects\!NAME!\src\index.html" echo ^<h1^>!NAME!^</h1^>) else (> "projects\!NAME!\src\index.js" echo console.log('!NAME!'^))
+> "projects\!NAME!\README.md" echo # !NAME!
+>>"%~dp0new-project.log" echo %date% %time:~0,8% created !NAME! !KIND!
+echo created projects\!NAME! (!KIND!):
+dir /b /s "projects\!NAME!"
+pause
+~~~
+
+~~~text الناتج (الإدخال من ملفات عشان التجربة تتكرر)
+> new-project.bat < np-in.txt          (سطر فاضي، ثم my site، ثم shop، ثم w)
+Project name (letters, digits, -): please type a name
+Project name (letters, digits, -): only letters, digits and - please
+Project name (letters, digits, -): Type: W)eb page  N)ode app  Q)uit: W
+created projects\shop (web):
+C:\scratch\u13\projects\shop\README.md
+C:\scratch\u13\projects\shop\src
+C:\scratch\u13\projects\shop\src\index.html
+Press any key to continue . . .
+> new-project.bat < np-in2.txt         (shop، ثم api-2، ثم n)
+Project name (letters, digits, -): projects\shop already exists
+Project name (letters, digits, -): Type: W)eb page  N)ode app  Q)uit: N
+created projects\api-2 (node):
+...
+> new-project.bat < np-in3.txt         (todo، ثم q)
+Project name (letters, digits, -): Type: W)eb page  N)ode app  Q)uit: Q
+nothing created                        (exit 1)
+> type projects\shop\src\index.html & type projects\api-2\src\index.js
+<h1>shop</h1>
+console.log('api-2')
+~~~
+
+- **رفض الإدخال الغلط بالترتيب:** فاضي، ثم حروف مش مسموحة، ثم اسم موجود. كل رفض بيرجع للسؤال برسالة.
+- **فحص الحروف:** [[for /f "delims=abc...-"]] بيشيل كل الحروف المسموحة، ولو فضل حاجة (مسافة في [[my site]]) اللوب بيلف ويرفض. نفس فكرة فحص الأرقام في sleep-timer (الوحدة ١١).
+- **[[!NAME!]]** في كل مكان، عشان اسم فيه [[&]] أو [[)]] (لو عدّى) ميكسرش سطر.
+- **[[^<h1^>]]** و **[[^)]]**: حروف خاصة في سطر [[echo]] جوه بلوك.
+- **[[pause]] في الآخر:** للي بيدوس دبل كليك يشوف اتعمل إيه قبل ما النافذة تتقفل.
+- **اللوج** [[new-project.log]]: سطر لكل مشروع اتعمل.
+
+(دبل كليك من حد مش مبرمج متجرّبش. اللي اتجرّب هو نفس السيناريو بملفات إدخال.)` },
       ],
       items: [
         {
@@ -37,11 +354,96 @@ dir /b
 pause`,
           try: R`احفظه hello.bat وشغّله بدبل كليك. وبعدين امسح سطر [[@echo off]] وشغّله تاني. وبعدين امسح [[pause]] وشغّله بدبل كليك.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ملف فيه سطرين بس: [[echo hi]] و [[@echo bye]] (من غير [[@echo off]]). شغّله من CMD مفتوح واكتب توقّعك للسطور بالترتيب قبلها.`, done: R`طلع ٤ سطور: سطر فاضي، وبعده الـ prompt والأمر [[C:\lab>echo hi]]، وبعده [[hi]]، وبعده [[bye]] لوحدها. الـ [[@]] خبّت السطر التاني بس، و [[@echo off]] بيخبّي كل اللي بعده.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك حفظ الملف من Notepad وبيكتب [[hello.bat]] فيطلعله [[ 'hello.bat' is not recognized as an internal or external command]]. اعرف السبب من غير ما تفتح Explorer.`, done: R`[[dir /b hello*]] طبع [[hello.bat.txt]]: Notepad زوّد [[.txt]]. [[ren hello.bat.txt hello.bat]] حلها، والمرة الجاية Save as type: All Files.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** في ملف بعد [[@echo off]] اكتب [[echo]] و [[echo.]] و [[echo(]] ورا بعض، وبعدهم [[echo [done]]]. كل واحد طبع إيه؟`, done: R`[[echo]] لوحدها طبعت [[ECHO is off.]] (حالة الـ echo مش سطر فاضي)، و [[echo.]] و [[echo(]] طبعوا سطر فاضي، وبعدها [[[done]]]. فلو عايز سطر فاضي اكتب [[echo.]] أو [[echo(]]، و [[echo(]] أأمن لو بعدها متغير ممكن يبقى فاضي.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[info.bat]] بيطبع اسمك من [[%USERNAME%]]، والفولدر اللي انت فيه من [[%cd%]]، وعدد الملفات فيه بـ [[dir /b /a-d | find /c /v ""]]، وبعدين [[pause]]. شغّله بدبل كليك ومن CMD.`, done: R`بدبل كليك النافذة فضلت مفتوحة لحد ما دست زرار وكان فيها ٣ سطور بالقيم، ومن CMD نفس السطور والنافذة فضلت بعد [[pause]]. ورقم الملفات طلع نفس اللي [[dir /a-d]] بيقوله في آخر سطر.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** نفس السطور في ملفين، [[lv.bat]] و [[lv.cmd]]: [[@echo off]] و [[cmd /c exit 5]] و [[set x=1]] و [[echo %errorlevel%]]. شغّلهم الاتنين.`, done: R`[[lv.bat]] طبع [[5]] و [[lv.cmd]] طبع [[0]]: في [[.cmd]] أوامر زي [[set]] و [[path]] و [[prompt]] بتصفّر الـ errorlevel لما تنجح، وفي [[.bat]] لأ. ده الفرق الوحيد اللي هتحس بيه، فاختار امتداد واحد في مشروعك ومتخلطش.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ملف فيه سطرين بس: [[echo hi]] و [[@echo bye]] (من غير [[@echo off]]). شغّله من CMD مفتوح واكتب توقّعك للسطور بالترتيب قبلها.`, done: R`طلع ٤ سطور: سطر فاضي، وبعده الـ prompt والأمر [[C:\lab>echo hi]]، وبعده [[hi]]، وبعده [[bye]] لوحدها. الـ [[@]] خبّت السطر التاني بس، و [[@echo off]] بيخبّي كل اللي بعده.`, sol: R`~~~batch two.bat
+echo hi
+@echo bye
+~~~
+
+~~~text الناتج (من CMD مفتوح في الفولدر)
+
+C:\scratch\u13>echo hi
+hi
+bye
+~~~
+
+- **السطر الفاضي ثم [[C:\scratch\u13>echo hi]]:** الـ echo شغال (مفيش [[@echo off]])، فـ CMD بيطبع كل أمر قبل ما ينفّذه، بالـ prompt بتاعه وقبله سطر فاضي.
+- **[[hi]]:** ناتج الأمر.
+- **[[bye]] من غير سطر أمر:** الـ [[@]] في أول السطر بيخبّي **السطر ده بس**.
+- [[@echo off]] = اقفل الـ echo لكل اللي جاي، و [[@]] قدامها عشان سطر [[echo off]] نفسه ميتطبعش.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك حفظ الملف من Notepad وبيكتب [[hello.bat]] فيطلعله [[ 'hello.bat' is not recognized as an internal or external command]]. اعرف السبب من غير ما تفتح Explorer.`, done: R`[[dir /b hello*]] طبع [[hello.bat.txt]]: Notepad زوّد [[.txt]]. [[ren hello.bat.txt hello.bat]] حلها، والمرة الجاية Save as type: All Files.`, sol: R`~~~cmd
+hello.bat
+dir /b hello*
+ren hello.bat.txt hello.bat
+hello.bat
+~~~
+
+~~~text الناتج
+'hello.bat' is not recognized as an internal or external command,
+operable program or batch file.
+hello.bat.txt
+hello
+~~~
+
+- [[dir /b hello*]] بيطبع الاسم الحقيقي، و Explorer كان مخبّيه لأن «Hide extensions for known file types» شغال: الملف باين [[hello.bat]] وهو [[hello.bat.txt]].
+- Notepad بيزوّد [[.txt]] لما «Save as type» تبقى «Text Documents». الحل للمرة الجاية: اختار «All Files»، أو اكتب الاسم بين علامات تنصيص [["hello.bat"]] في خانة الاسم.
+- [[ren]] غيّر الاسم، والملف اشتغل.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** في ملف بعد [[@echo off]] اكتب [[echo]] و [[echo.]] و [[echo(]] ورا بعض، وبعدهم [[echo [done]]]. كل واحد طبع إيه؟`, done: R`[[echo]] لوحدها طبعت [[ECHO is off.]] (حالة الـ echo مش سطر فاضي)، و [[echo.]] و [[echo(]] طبعوا سطر فاضي، وبعدها [[[done]]]. فلو عايز سطر فاضي اكتب [[echo.]] أو [[echo(]]، و [[echo(]] أأمن لو بعدها متغير ممكن يبقى فاضي.`, sol: R`~~~batch e3.bat
+@echo off
+echo
+echo.
+echo(
+echo [done]
+~~~
+
+~~~text الناتج
+ECHO is off.
+
+
+[done]
+~~~
+
+- [[echo]] لوحدها بتطبع **حالة** الـ echo ([[ECHO is off.]])، مش سطر فاضي.
+- [[echo.]] و [[echo(]] طبعوا سطر فاضي.
+- **ليه [[echo(]] أأمن:** في فولدر فيه ملف اسمه [[echo]] (من غير امتداد)، [[echo.]] طلّع [['echo.' is not recognized as an internal or external command]] (اتجرّب). و [[echo %VAR%]] لما [[VAR]] فاضي طبع [[ECHO is off.]]، و [[echo(%VAR%]] طبع سطر فاضي.
+- السطر الأخير طبع [[done]] بأقواسه المربعة عادي: هي مش حروف خاصة في CMD.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[info.bat]] بيطبع اسمك من [[%USERNAME%]]، والفولدر اللي انت فيه من [[%cd%]]، وعدد الملفات فيه بـ [[dir /b /a-d | find /c /v ""]]، وبعدين [[pause]]. شغّله بدبل كليك ومن CMD.`, done: R`بدبل كليك النافذة فضلت مفتوحة لحد ما دست زرار وكان فيها ٣ سطور بالقيم، ومن CMD نفس السطور والنافذة فضلت بعد [[pause]]. ورقم الملفات طلع نفس اللي [[dir /a-d]] بيقوله في آخر سطر.`, sol: R`~~~batch info.bat
+@echo off
+echo user: %USERNAME%
+echo folder: %cd%
+for /f %%n in ('dir /b /a-d ^| find /c /v ""') do echo files: %%n
+pause
+~~~
+
+~~~text الناتج من CMD (و stdin من nul عشان pause ميستناش)
+user: ali
+folder: C:\scratch\u13
+files: 51
+Press any key to continue . . .
+> dir /a-d | findstr /c:"File(s)"
+              51 File(s)          7,254 bytes
+~~~
+
+- [[for /f ... ('dir /b /a-d ^| find /c /v "")]]: [[/a-d]] = ملفات بس من غير فولدرات، و [[find /c /v ""]] بيعدّ السطور، والـ [[^|]] عشان الـ pipe جوه [[for /f]].
+- الرقم نفسه اللي [[dir /a-d]] بيقوله في آخر سطر (51)، فالعدّ صح.
+- **[[pause]]:** بدبل كليك النافذة بتتقفل أول ما السكربت يخلص، فـ [[pause]] بيخليها مستنية زرار. من CMD مفتوح مش محتاجه، بس مش بيضر.
+- بدبل كليك [[%cd%]] بيبقى فولدر السكربت نفسه، ومن CMD بيبقى الفولدر اللي انت فيه. لو السكربت محتاج فولدره دايمًا: [[cd /d "%~dp0"]] في أوله.
+
+(التشغيل بدبل كليك متجرّبش هنا. اتجرّب من CMD بس.)` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** نفس السطور في ملفين، [[lv.bat]] و [[lv.cmd]]: [[@echo off]] و [[cmd /c exit 5]] و [[set x=1]] و [[echo %errorlevel%]]. شغّلهم الاتنين.`, done: R`[[lv.bat]] طبع [[5]] و [[lv.cmd]] طبع [[0]]: في [[.cmd]] أوامر زي [[set]] و [[path]] و [[prompt]] بتصفّر الـ errorlevel لما تنجح، وفي [[.bat]] لأ. ده الفرق الوحيد اللي هتحس بيه، فاختار امتداد واحد في مشروعك ومتخلطش.`, sol: R`~~~batch lv.bat
+@echo off
+cmd /c exit 5
+set x=1
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+> lv.bat
+5
+> lv.cmd
+0
+~~~
+
+نفس الأسطر بالظبط. في [[.cmd]]، [[set]] اللي نجح صفّر errorlevel، وفي [[.bat]] ساب الـ 5 زي ما هي. وده بيحصل مع [[set]] و [[path]] و [[prompt]] و [[ftype]] و [[assoc]] و [[dpath]] و [[append]] بس (من وثائق Microsoft). باقي السكربت بيتصرّف زي بعضه. فاختار امتداد واحد في المشروع، ومتعتمدش على errorlevel بعد [[set]] أصلًا: اقرا الكود على السطر اللي بعد الأمر اللي يهمك على طول.` },
           ],
           flag: "script",
           deep: {
@@ -223,12 +625,137 @@ echo Name: %NAME%, count: %COUNT%
 echo Script folder: %~dp0`,
           try: "احفظه وشغّله مرة بـ argument ومرة من غيره.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[args.bat]] فيه [[echo 1=[%1] 2=[%2] ~2=[%~2] 3=[%3] all=[%*]]]. شغّله بـ [[args.bat a "b c" d]] واكتب الناتج قبلها.`, done: R`[[1=[a] 2=["b c"] ~2=[b c] 3=[d] all=[a "b c" d]]]: التنصيص بيخلي [["b c"]] argument واحد، و [[%2]] بيجيبه بالتنصيص و [[%~2]] من غيره، و [[%*]] كل الكلام زي ما اتكتب.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** نفس الملف زوّد فيه [[echo 10=[%10]]] وشغّله بـ ١٠ arguments: [[a b c d e f g h i j]]. هيطبع [[j]]؟`, done: R`طبع [[10=[a0]]]: CMD بيقرا [[%1]] وبعدها [[0]] حرف عادي. مفيش [[%10]]، والـ argument العاشر توصله بـ [[shift]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[mode.bat]] فيه [[if %1==dev echo dev mode]] وبعده [[echo after]]. شغّله من غير arguments، وبعدين صلّحه.`, done: R`من غير argument طبع [[echo was unexpected at this time.]] والسكربت وقف ومطبعش [[after]] (كود 255)، لأن السطر بقى [[if ==dev echo ...]]. بعد [[if "%~1"=="dev"]] طبع [[after]] بس، ومع [[dev]] طبع الاتنين.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[greet.bat]]: لو مفيش اسم يطبع [[usage: greet NAME]] على stderr ([[1>&2]]) ويخرج بـ [[exit /b 1]]، ولو فيه يطبع [[Hello, الاسم!]] من غير علامات التنصيص.`, done: R`[[greet.bat Sara]] طبع [[Hello, Sara!]]، و [[greet.bat "Ali Hassan"]] طبع [[Hello, Ali Hassan!]]، و [[greet.bat 2>nul]] مطبعش حاجة و [[%errorlevel%]] بقى [[1]].` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[count.bat]] بيعدّ الـ arguments بـ loop فيها [[if "%~1"==""]] و [[shift]] و [[goto]]، والـ argument اللي فيه مسافة يتعدّ واحد.`, done: R`[[count.bat a b "c d" e]] طبع [[args=4]]، ومن غير arguments [[args=0]].` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-greet.bat]] بيشغّل [[greet.bat]] ٣ مرات (اسم عادي، اسم بمسافة، من غير اسم) ويفحص الناتج بـ [[| find "Hello, Sara!" >nul]] والكود بـ [[if errorlevel 1]]، ويطبع [[PASS]] أو [[FAIL]] لكل حالة ويخرج بـ ١ لو فيه أي FAIL.`, done: R`طبع [[PASS name]] و [[PASS spaces]] و [[PASS no-arg]] وخرج بـ [[0]]. ولما بوّظت [[greet.bat]] (شلت الـ [[~]] من [[%~1]]) حالة [[spaces]] بقت [[FAIL]] والكود [[1]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[args.bat]] فيه [[echo 1=[%1] 2=[%2] ~2=[%~2] 3=[%3] all=[%*]]]. شغّله بـ [[args.bat a "b c" d]] واكتب الناتج قبلها.`, done: R`[[1=[a] 2=["b c"] ~2=[b c] 3=[d] all=[a "b c" d]]]: التنصيص بيخلي [["b c"]] argument واحد، و [[%2]] بيجيبه بالتنصيص و [[%~2]] من غيره، و [[%*]] كل الكلام زي ما اتكتب.`, sol: R`~~~batch args.bat
+@echo off
+echo 1=[%1] 2=[%2] ~2=[%~2] 3=[%3] all=[%*]
+echo 10=[%10]
+~~~
+
+~~~text الناتج: args.bat a "b c" d
+1=[a] 2=["b c"] ~2=[b c] 3=[d] all=[a "b c" d]
+10=[a0]
+~~~
+
+- التنصيص خلّى [["b c"]] argument واحد.
+- [[%2]] جابه بالتنصيص، و [[%~2]] (التيلدا) شالت التنصيص.
+- [[%*]] كل الـ arguments زي ما اتكتبت بتنصيصها.
+- الأقواس المربعة حوالين كل قيمة بتبيّن المسافات والقيمة الفاضية.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** نفس الملف زوّد فيه [[echo 10=[%10]]] وشغّله بـ ١٠ arguments: [[a b c d e f g h i j]]. هيطبع [[j]]؟`, done: R`طبع [[10=[a0]]]: CMD بيقرا [[%1]] وبعدها [[0]] حرف عادي. مفيش [[%10]]، والـ argument العاشر توصله بـ [[shift]].`, sol: R`~~~text الناتج: args.bat a b c d e f g h i j
+1=[a] 2=[b] ~2=[b] 3=[c] all=[a b c d e f g h i j]
+10=[a0]
+~~~
+
+[[%10]] = [[%1]] وبعدها حرف [[0]]. CMD فيه [[%0]] لـ [[%9]] بس. للعاشر:
+
+~~~batch
+shift
+echo 10th=[%9]
+~~~
+
+بعد [[shift]] كل argument بيرجع خانة: اللي كان [[%10]] بقى [[%9]]. أو [[for %%a in (%*)]] بتلف على كلهم مهما كانوا كتير.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[mode.bat]] فيه [[if %1==dev echo dev mode]] وبعده [[echo after]]. شغّله من غير arguments، وبعدين صلّحه.`, done: R`من غير argument طبع [[echo was unexpected at this time.]] والسكربت وقف ومطبعش [[after]] (كود 255)، لأن السطر بقى [[if ==dev echo ...]]. بعد [[if "%~1"=="dev"]] طبع [[after]] بس، ومع [[dev]] طبع الاتنين.`, sol: R`~~~batch mode.bat
+@echo off
+if %1==dev echo dev mode
+echo after
+~~~
+
+~~~text الناتج
+> mode.bat
+echo was unexpected at this time.
+(exit 255)
+> mode.bat dev
+dev mode
+after
+~~~
+
+من غير argument، [[%1]] بقى فاضي والسطر بقى [[if ==dev echo dev mode]]. الـ [[if]] شاف [[==dev]] كأنه أول قيمة، ولقى [[echo]] مكان علامة المقارنة، فوقف السكربت **كله** بكود 255 و [[after]] متطبعتش.
+
+~~~batch mode2.bat
+@echo off
+if "%~1"=="dev" echo dev mode
+echo after
+~~~
+
+~~~text الناتج
+> mode2.bat
+after
+> mode2.bat dev
+dev mode
+after
+~~~
+
+[[if "%~1"=="dev"]]: من غير argument السطر بقى [[if ""=="dev"]]، مقارنة سليمة بين نصين. و [[~]] عشان لو اليوزر كتب [["dev"]] بتنصيص ميبقاش [[""dev""]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[greet.bat]]: لو مفيش اسم يطبع [[usage: greet NAME]] على stderr ([[1>&2]]) ويخرج بـ [[exit /b 1]]، ولو فيه يطبع [[Hello, الاسم!]] من غير علامات التنصيص.`, done: R`[[greet.bat Sara]] طبع [[Hello, Sara!]]، و [[greet.bat "Ali Hassan"]] طبع [[Hello, Ali Hassan!]]، و [[greet.bat 2>nul]] مطبعش حاجة و [[%errorlevel%]] بقى [[1]].`, sol: R`~~~batch greet.bat
+@echo off
+if "%~1"=="" (echo usage: greet NAME 1>&2& exit /b 1)
+echo Hello, %~1!
+~~~
+
+~~~text الناتج
+> greet.bat Sara
+Hello, Sara!
+> greet.bat "Ali Hassan"
+Hello, Ali Hassan!
+> greet.bat
+usage: greet NAME            (exit 1)
+> greet.bat 2>nul
+                             (مفيش ناتج، exit 1)
+~~~
+
+- [[1>&2]] بيبعت رسالة الاستخدام على stderr، فـ [[2>nul]] خبّاها. ده الصح: الناتج الطبيعي على stdout والأخطاء على stderr، عشان اللي بيعمل [[greet.bat > out.txt]] ميلاقيش رسالة خطأ جوه الملف.
+- [[%~1]] في [[Hello, %~1!]] شال التنصيص من [["Ali Hassan"]].
+- **[[!]] في آخر السطر:** اتطبعت عادي لأن delayed expansion مقفول. لو السكربت فيه [[setlocal enabledelayedexpansion]]، الـ [[!]] هتختفي (درس %errorlevel% و !errorlevel!).` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[count.bat]] بيعدّ الـ arguments بـ loop فيها [[if "%~1"==""]] و [[shift]] و [[goto]]، والـ argument اللي فيه مسافة يتعدّ واحد.`, done: R`[[count.bat a b "c d" e]] طبع [[args=4]]، ومن غير arguments [[args=0]].`, sol: R`~~~batch count.bat
+@echo off
+set n=0
+:loop
+if "%~1"=="" goto done
+set /a n+=1
+shift
+goto loop
+:done
+echo args=%n%
+~~~
+
+~~~text الناتج
+> count.bat a b "c d" e
+args=4
+> count.bat
+args=0
+~~~
+
+- [[if "%~1"==""]]: خلصت الـ arguments؟ اخرج من اللوب.
+- [[shift]] بيزحزح: [[%2]] يبقى [[%1]]، وهكذا، فكل لفة بتشوف الـ argument اللي بعده في [[%1]].
+- [["c d"]] اتعدّ واحد لأن CMD قسّمه كده من الأول.
+- **حدود:** argument فاضي في النص ([[count.bat a "" b]]) هيوقف اللوب عنده ويطبع [[args=1]]، لأن الفحص مش بيفرّق بين «خلصوا» و «فاضي».` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-greet.bat]] بيشغّل [[greet.bat]] ٣ مرات (اسم عادي، اسم بمسافة، من غير اسم) ويفحص الناتج بـ [[| find "Hello, Sara!" >nul]] والكود بـ [[if errorlevel 1]]، ويطبع [[PASS]] أو [[FAIL]] لكل حالة ويخرج بـ ١ لو فيه أي FAIL.`, done: R`طبع [[PASS name]] و [[PASS spaces]] و [[PASS no-arg]] وخرج بـ [[0]]. ولما بوّظت [[greet.bat]] (شلت الـ [[~]] من [[%~1]]) حالة [[spaces]] بقت [[FAIL]] والكود [[1]].`, sol: R`~~~batch test-greet.bat
+@echo off
+setlocal
+set fail=0
+call greet.bat Sara | find "Hello, Sara!" >nul && (echo PASS name) || (echo FAIL name& set fail=1)
+call greet.bat "Ali Hassan" | find "Hello, Ali Hassan!" >nul && (echo PASS spaces) || (echo FAIL spaces& set fail=1)
+call greet.bat 2>nul
+if errorlevel 1 (echo PASS no-arg) else (echo FAIL no-arg& set fail=1)
+exit /b %fail%
+~~~
+
+~~~text الناتج
+> test-greet.bat
+PASS name
+PASS spaces
+PASS no-arg
+(exit 0)
+> (greet.bat اتبوّظ: %1 مكان %~1)
+> test-greet.bat
+PASS name
+FAIL spaces
+PASS no-arg
+(exit 1)
+~~~
+
+- **[[call greet.bat ... | find "..." >nul]]:** [[find]] بيرجّع 0 لو لقى الجملة، فـ [[&&]] و [[||]] بيطبعوا PASS أو FAIL.
+- **حالة no-arg:** مفيش ناتج على stdout، فبنفحص الكود: [[if errorlevel 1]] = خرج بـ 1 = صح.
+- **النسخة البايظة** طبعت [[Hello, "Ali Hassan"!]] بالتنصيص، فـ [[find "Hello, Ali Hassan!"]] ملقاش وطلع FAIL والكود 1. حالة [[Sara]] عدّت لأن مفيش تنصيص أصلًا. عشان كده الاختبار فيه حالة بمسافة: هي اللي بتكشف غلطة [[~]].` },
           ],
           flag: "script",
           deep: {
@@ -383,12 +910,174 @@ echo %N%
 set /a N=08`,
           try: R`اعمل bat بيحسب كام دقيقة في عدد أيام بتكتبه كـ argument ([[%1]])، ويطبع ناتج قسمة 7 على 2 وباقيها.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب ناتج كل واحد قبل ما تشغّله في ملف: [[set /a x=7/2*2]] و [[set /a x=-7/2]] و [[set /a x=-7%%3]] و [[set /a x=0xFF]] و [[set /a y=abc+1]] (و [[abc]] مش متغير).`, done: R`[[6]] (القسمة صحيحة فـ 7/2 = 3 الأول)، و [[-3]] (بيقرّب ناحية الصفر)، و [[-1]] (الباقي بياخد إشارة الأول)، و [[255]]، و [[1]] (المتغير المش موجود في [[set /a]] = صفر من غير error).` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تحسب ٢ أُس ١٠ بالـ shift: [[set /a x=1<<10]] وبعده [[echo %x%]]. شغّله وصلّحه.`, done: R`طبع [[1<< was unexpected at this time.]] والسكربت كله وقف (كود 255)، لأن [[<]] اتفهم توجيه input. [[set /a "x=1<<10"]] بالتنصيص طبع [[1024]]، ونفس الكلام لـ [[&]] و [[|]] و [[>>]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** FizzBuzz من 1 لـ 15 بـ [[set /a m3=i %% 3, m5=i %% 5]] و [[if]] و [[goto]]: مضاعفات ٣ [[Fizz]]، و ٥ [[Buzz]]، والاتنين [[FizzBuzz]].`, done: R`١٥ سطر: [[1]] [[2]] [[Fizz]] [[4]] [[Buzz]] [[Fizz]] [[7]] [[8]] [[Fizz]] [[Buzz]] [[11]] [[Fizz]] [[13]] [[14]] [[FizzBuzz]]. وفهمت إن [[%%]] جوه الملف هي علامة الباقي، وإن الفاصلة بتخلي [[set /a]] واحد يحسب متغيرين.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[digits.bat 98765]] بيطبع مجموع الأرقام بلوب: [[set /a sum+=n %% 10, n/=10]] لحد ما [[n]] تبقى صفر.`, done: R`[[digits.bat 98765]] طبع [[sum of digits of 98765 = 35]]، و [[digits.bat 0]] طبع [[= 0]] من غير ما يلف ولا مرة.` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[prime.bat N]] بيقول الرقم أولي ولا لأ: بيجرّب القسمة من 2 لحد ما [[d*d]] يعدّي [[N]]، ولو لقى قاسم يطبعه مع الناتج، ويخرج بـ 0 للأولي و 1 لغيره.`, done: R`[[prime.bat 97]] طبع [[97 is prime]] بكود 0، و [[prime.bat 91]] طبع [[91 is not prime: 7 x 13]] بكود 1، و [[prime.bat 1]] طبع [[1 is not prime]].` },
-            { lvl: 'تحدي', t: R`**أشكال:** جدول ضرب لأي رقم بأعمدة مترصّصة: الناتج يتحط في [[set "s=   !v!"]] وتطبع آخر ٣ حروف بـ [[!s:~-3!]] (محتاج [[setlocal enabledelayedexpansion]] و [[for /l]] من القسم الجاي).`, done: R`[[table.bat 12]] طبع ١٠ سطور من [[12 x 1 =  12]] لـ [[12 x 10 = 120]]، والأرقام اللي خانتين ليها مسافة قدامها فالعمود كله على نفس الخط.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب ناتج كل واحد قبل ما تشغّله في ملف: [[set /a x=7/2*2]] و [[set /a x=-7/2]] و [[set /a x=-7%%3]] و [[set /a x=0xFF]] و [[set /a y=abc+1]] (و [[abc]] مش متغير).`, done: R`[[6]] (القسمة صحيحة فـ 7/2 = 3 الأول)، و [[-3]] (بيقرّب ناحية الصفر)، و [[-1]] (الباقي بياخد إشارة الأول)، و [[255]]، و [[1]] (المتغير المش موجود في [[set /a]] = صفر من غير error).`, sol: R`~~~batch math.bat
+@echo off
+set /a x=7/2*2
+echo 7/2*2 = %x%
+set /a x=-7/2
+echo -7/2 = %x%
+set /a x=-7%%3
+echo -7%%3 = %x%
+set /a x=0xFF
+echo 0xFF = %x%
+set /a y=abc+1
+echo abc+1 = %y%
+~~~
+
+~~~text الناتج
+7/2*2 = 6
+-7/2 = -3
+-7%3 = -1
+0xFF = 255
+abc+1 = 1
+~~~
+
+- **[[6]]:** القسمة صحيحة ومن الشمال لليمين: [[7/2]] = 3 (الكسر بيتشال) ثم [[*2]] = 6.
+- **[[-3]]:** القسمة بتقرّب ناحية الصفر، مش لتحت (رياضيًا -3.5 تحت = -4).
+- **[[-1]]:** الباقي بياخد إشارة الرقم الأول. و [[%%]] في الملف = علامة الباقي ([[%]] واحدة على سطر الأوامر)، لأن [[%]] لوحدها في الـ batch بداية متغير.
+- **[[255]]:** [[0x]] = hex. (وخلي بالك: [[0]] لوحده في الأول = octal، فـ [[010]] = 8.)
+- **[[1]]:** [[abc]] متغير مش موجود، و [[set /a]] بيعتبره صفر **من غير خطأ**. غلطة إملائية في اسم متغير مش هتبان.
+
+**ملحوظة من التجربة:** أول نسخة كانت سطور [[set /a]] لوحدها، ومطبعتش ولا رقم. [[set /a]] بيطبع الناتج على سطر الأوامر بس، وجوه ملف [[.bat]] لأ. فلازم [[echo %x%]] بعد كل واحد.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تحسب ٢ أُس ١٠ بالـ shift: [[set /a x=1<<10]] وبعده [[echo %x%]]. شغّله وصلّحه.`, done: R`طبع [[1<< was unexpected at this time.]] والسكربت كله وقف (كود 255)، لأن [[<]] اتفهم توجيه input. [[set /a "x=1<<10"]] بالتنصيص طبع [[1024]]، ونفس الكلام لـ [[&]] و [[|]] و [[>>]].`, sol: R`~~~batch shift1.bat
+@echo off
+set /a x=1<<10
+echo %x%
+~~~
+
+~~~text الناتج
+1<< was unexpected at this time.
+(exit 255)
+~~~
+
+[[<]] حرف توجيه في CMD، فـ CMD قرا [[set /a x=1]] ثم [[<]] (خد input من ملف)، ووقع قبل ما [[set /a]] يشوف حاجة. والسكربت **كله** وقف.
+
+~~~batch shift2.bat
+@echo off
+set /a "x=1<<10"
+echo %x%
+~~~
+
+~~~text الناتج
+1024
+~~~
+
+التنصيص حوالين التعبير كله بيخلي CMD يسيبه لـ [[set /a]]. نفس الكلام لـ [[&]] (AND) و [[|]] (OR) و [[^]] (XOR) و [[>>]] (shift يمين). القاعدة: أي [[set /a]] فيه علامة غير [[+ - * / %]]، حطه بين تنصيص. و [[1<<10]] = 1 مزحوح ١٠ خانات = ٢ أُس ١٠.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** FizzBuzz من 1 لـ 15 بـ [[set /a m3=i %% 3, m5=i %% 5]] و [[if]] و [[goto]]: مضاعفات ٣ [[Fizz]]، و ٥ [[Buzz]]، والاتنين [[FizzBuzz]].`, done: R`١٥ سطر: [[1]] [[2]] [[Fizz]] [[4]] [[Buzz]] [[Fizz]] [[7]] [[8]] [[Fizz]] [[Buzz]] [[11]] [[Fizz]] [[13]] [[14]] [[FizzBuzz]]. وفهمت إن [[%%]] جوه الملف هي علامة الباقي، وإن الفاصلة بتخلي [[set /a]] واحد يحسب متغيرين.`, sol: R`~~~batch fizz.bat
+@echo off
+set i=0
+:next
+set /a i+=1, m3=i %% 3, m5=i %% 5
+if %m3%==0 if %m5%==0 (echo FizzBuzz& goto check)
+if %m3%==0 (echo Fizz& goto check)
+if %m5%==0 (echo Buzz& goto check)
+echo %i%
+:check
+if %i% lss 15 goto next
+~~~
+
+~~~text الناتج
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+~~~
+
+- **[[set /a i+=1, m3=i %% 3, m5=i %% 5]]:** الفاصلة بتخلي [[set /a]] واحد يعمل ٣ حسابات بالترتيب، و [[i]] من غير [[%]] جوه [[set /a]] بتتقري من المتغير.
+- **[[if %m3%==0 if %m5%==0]]:** شرطين ورا بعض = AND. لازم قبل فحص ٣ لوحده، وإلا ١٥ هتطبع Fizz.
+- **[[goto check]] بعد كل طباعة:** عشان ميطبعش الرقم كمان.
+- [[if %i% lss 15 goto next]]: لوب بـ [[goto]] لحد ١٥.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[digits.bat 98765]] بيطبع مجموع الأرقام بلوب: [[set /a sum+=n %% 10, n/=10]] لحد ما [[n]] تبقى صفر.`, done: R`[[digits.bat 98765]] طبع [[sum of digits of 98765 = 35]]، و [[digits.bat 0]] طبع [[= 0]] من غير ما يلف ولا مرة.`, sol: R`~~~batch digits.bat
+@echo off
+setlocal
+set /a n=%~1, sum=0
+:loop
+if %n%==0 goto done
+set /a sum+=n %% 10, n/=10
+goto loop
+:done
+echo sum of digits of %~1 = %sum%
+~~~
+
+~~~text الناتج
+> digits.bat 98765
+sum of digits of 98765 = 35
+> digits.bat 0
+sum of digits of 0 = 0
+~~~
+
+- [[n %% 10]] = آخر رقم، و [[n/=10]] = شيل آخر رقم. ٩+٨+٧+٦+٥ = ٣٥.
+- الفحص [[if %n%==0 goto done]] **قبل** الحساب، فـ [[0]] بيخرج على طول من غير ولا لفة.
+- [[set /a n=%~1, sum=0]]: [[sum=0]] مهم، لأن من غيره لو [[sum]] موجود من قبل (في نفس النافذة) هيكمّل عليه. و [[setlocal]] بيضمن إن المتغيرات متفضلش بعد السكربت.` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[prime.bat N]] بيقول الرقم أولي ولا لأ: بيجرّب القسمة من 2 لحد ما [[d*d]] يعدّي [[N]]، ولو لقى قاسم يطبعه مع الناتج، ويخرج بـ 0 للأولي و 1 لغيره.`, done: R`[[prime.bat 97]] طبع [[97 is prime]] بكود 0، و [[prime.bat 91]] طبع [[91 is not prime: 7 x 13]] بكود 1، و [[prime.bat 1]] طبع [[1 is not prime]].`, sol: R`~~~batch prime.bat
+@echo off
+setlocal
+set /a n=%~1
+if %n% lss 2 (echo %n% is not prime& exit /b 1)
+set d=2
+:try
+set /a sq=d*d
+if %sq% gtr %n% (echo %n% is prime& exit /b 0)
+set /a r=n %% d
+if %r%==0 (set /a q=n/d & goto found)
+set /a d+=1
+goto try
+:found
+echo %n% is not prime: %d% x %q%
+exit /b 1
+~~~
+
+~~~text الناتج
+> prime.bat 97
+97 is prime            (exit 0)
+> prime.bat 91
+91 is not prime: 7 x 13   (exit 1)
+> prime.bat 1
+1 is not prime         (exit 1)
+~~~
+
+- **ليه لحد [[d*d > n]]:** لو [[n]] ليه قاسم أكبر من جذره، يبقى ليه قاسم تاني أصغر من جذره، وكنا لقيناه. فـ 97 محتاج يجرّب 2 لـ 9 بس.
+- [[set /a q=n/d & goto found]]: الناتج التاني للضرب.
+- الأقل من 2 مش أولي بالتعريف، والفحص في الأول.
+- الكود: 0 للأولي و 1 لغيره، فسكربت تاني يقدر يستخدمه في [[if errorlevel]] أو [[&&]].` },
+            { lvl: 'تحدي', t: R`**أشكال:** جدول ضرب لأي رقم بأعمدة مترصّصة: الناتج يتحط في [[set "s=   !v!"]] وتطبع آخر ٣ حروف بـ [[!s:~-3!]] (محتاج [[setlocal enabledelayedexpansion]] و [[for /l]] من القسم الجاي).`, done: R`[[table.bat 12]] طبع ١٠ سطور من [[12 x 1 =  12]] لـ [[12 x 10 = 120]]، والأرقام اللي خانتين ليها مسافة قدامها فالعمود كله على نفس الخط.`, sol: R`~~~batch table.bat
+@echo off
+setlocal enabledelayedexpansion
+for /l %%i in (1,1,10) do (
+  set /a v=%~1*%%i
+  set "s=   !v!"
+  set "k= %%i"
+  echo %~1 x !k:~-2! = !s:~-3!
+)
+~~~
+
+~~~text الناتج
+12 x  1 =  12
+12 x  2 =  24
+12 x  3 =  36
+12 x  4 =  48
+12 x  5 =  60
+12 x  6 =  72
+12 x  7 =  84
+12 x  8 =  96
+12 x  9 = 108
+12 x 10 = 120
+~~~
+
+- **[[set "s=   !v!"]] ثم [[!s:~-3!]]:** حط ٣ مسافات قدام الرقم وخد آخر ٣ حروف. الـ 12 بقت [[ 12]] (مسافة + رقمين) و 108 فضلت [[108]]. ده padding لليمين.
+- نفس الفكرة لرقم السطر: [[!k:~-2!]] عشان [[1]] و [[10]] يترصّوا.
+- **[[!...!]] مش [[%...%]]:** جوه بلوك [[for]]، [[%v%]] كان هيتفك مرة واحدة قبل اللوب (فاضي)، و [[!v!]] بيتقري كل لفة. ده سبب [[enabledelayedexpansion]].` },
           ],
           flag: "script",
           deep: {
@@ -572,12 +1261,189 @@ goto :eof
 echo Cancelled.`,
           try: R`احفظه ask.bat وجرّب: Enter من غير اسم، وبعدين كل اختيار من التلاتة. وبعدين بدّل ترتيب سطري [[if errorlevel]] وشوف C بتعمل إيه.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[set NAME=old]] وبعده [[set /p "NAME=Your name: "]] ودوس Enter من غير ما تكتب. [[NAME]] هيبقى إيه؟`, done: R`فضل [[old]]: Enter الفاضي مش بيغيّر المتغير، ومش بيفضّيه. عشان كده قبل كل [[set /p]] بتكتب [[set "NAME="]] لو عايز تعرف إن اليوزر مكتبش حاجة.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[choice /?]] اعرف إزاي تخلي [[choice]] يختار لوحده بعد وقت لو محدش داس، وجرّبها بـ ٢ ثانية والافتراضي N.`, done: R`[[choice /c YN /t 2 /d N /m "Continue"]]: بعد ثانيتين ظهر [[Continue [Y,N]?N]] و [[%errorlevel%]] بقى [[2]]. و [[/t]] لازم معاه [[/d]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[choice /c YNC]] وبعده [[if errorlevel 1 goto :yes]] ثم 2 ثم 3. دوس C. ليه طبع [[YES]]؟ صلّحه.`, done: R`[[if errorlevel 1]] معناها «1 أو أكتر» فـ C (3) دخلت أول سطر. الترتيب من الأكبر للأصغر (3 ثم 2 ثم 1)، أو [[if %errorlevel%==3]]، وبعدها C طبعت [[CANCEL]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[menu.bat]]: قايمة بتتكرر فيها [[1) count files here]] و [[2) show folder]] و [[Q) quit]] بـ [[choice /c 12Q /n]]، وكل اختيار بينفّذ وبيرجع للقايمة لحد Q. جرّبه وانت بتدوس، وبعدين بـ [[menu.bat < keys.txt]] و [[keys.txt]] فيه [[1x1Q]].`, done: R`القايمة اتكررت ٣ مرات: [[files:]] ورقم مرتين و Q قفلت. الـ [[x]] اتجاهلت لأنها مش في [[/c]] (وانت بتدوس بإيدك بتعمل صوت). كده عرفت تختبر قايمة من غير ما تقعد تدوس.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** ماكينة ATM: رصيد 1000، و [[choice /c DWQ]] للإيداع والسحب والخروج، و [[set /p]] للمبلغ بعد [[set "AMT="]]، و [[set /a AMT=AMT+0]] عشان أي كلام يبقى صفر، ويرفض الصفر والسالب والسحب أكتر من الرصيد. جرّبه بملف input فيه [[d500]] و [[w2000]] و [[wabc]] و [[w300]] و [[q]] كل واحد في سطر.`, done: R`الرصيد بقى [[1500]]، وبعدين [[insufficient funds]]، وبعدين [[invalid amount]]، وبعدين [[1200]]، وفي الآخر [[Bye. Final balance: 1200]]. ولاحظت إن الحرف والمبلغ لازم يبقوا في نفس السطر في الملف: [[choice]] بياخد حرف واحد و [[set /p]] بياخد باقي السطر، ولو حطيتهم في سطرين [[set /p]] بياخد السطر الفاضي.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[<nul set /p "=no newline here"]] وبعده [[echo  ^<- same line]]. ليه ده بيستخدم في progress bar؟`, done: R`الاتنين اتطبعوا على سطر واحد: [[no newline here <- same line]]. [[set /p]] بيطبع الـ prompt من غير سطر جديد، و [[<nul]] بيخليه ميستناش input، فتقدر تطبع [[.]] ورا [[.]] على نفس السطر وانت مستني حاجة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[set NAME=old]] وبعده [[set /p "NAME=Your name: "]] ودوس Enter من غير ما تكتب. [[NAME]] هيبقى إيه؟`, done: R`فضل [[old]]: Enter الفاضي مش بيغيّر المتغير، ومش بيفضّيه. عشان كده قبل كل [[set /p]] بتكتب [[set "NAME="]] لو عايز تعرف إن اليوزر مكتبش حاجة.`, sol: R`~~~batch setp.bat
+@echo off
+set NAME=old
+set /p "NAME=Your name: "
+echo.
+echo NAME=[%NAME%]
+~~~
+
+~~~text الناتج (Enter فاضي من ملف فيه سطر فاضي)
+Your name:
+NAME=[old]
+~~~
+
+Enter الفاضي ساب [[NAME]] زي ما هو. [[set /p]] بيغيّر المتغير بس لو اتكتب حاجة. فالسطر الصح:
+
+~~~batch
+set "NAME="
+set /p "NAME=Your name: "
+if not defined NAME echo you typed nothing
+~~~
+
+و [[echo.]] بعد [[set /p]] في الملف عشان الـ prompt مبيعملش سطر جديد لما الإدخال جاي من ملف.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[choice /?]] اعرف إزاي تخلي [[choice]] يختار لوحده بعد وقت لو محدش داس، وجرّبها بـ ٢ ثانية والافتراضي N.`, done: R`[[choice /c YN /t 2 /d N /m "Continue"]]: بعد ثانيتين ظهر [[Continue [Y,N]?N]] و [[%errorlevel%]] بقى [[2]]. و [[/t]] لازم معاه [[/d]].`, sol: R`~~~batch ch2.bat
+@echo off
+choice /c YN /t 2 /d N /m "Continue"
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (بعد ثانيتين من غير ما حد يدوس)
+Continue [Y,N]?N
+errorlevel=2
+~~~
+
+- [[/t 2]] = استنى ثانيتين، و [[/d N]] = الافتراضي لو الوقت خلص. [[choice]] طبع [[N]] كأنك دستها.
+- [[errorlevel=2]] لأن N تاني حرف في [[/c YN]].
+- [[/t]] من غير [[/d]] بيرفض: [[ERROR: Invalid syntax. /T can be specified only when /D is specified.]] بكود 255 (اتجرّب). وفي [[choice /?]] سطر الاستخدام كاتبهم مع بعض جوه نفس القوسين المربعين: [[/T timeout /D choice]].
+- مفيد لسكربت بيتشغّل لوحده: لو حد موجود يختار، ولو مفيش يكمّل بالافتراضي.
+
+(اتشغّل و stdin من [[nul]]، فمحدش داس وخلص الوقت.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[choice /c YNC]] وبعده [[if errorlevel 1 goto :yes]] ثم 2 ثم 3. دوس C. ليه طبع [[YES]]؟ صلّحه.`, done: R`[[if errorlevel 1]] معناها «1 أو أكتر» فـ C (3) دخلت أول سطر. الترتيب من الأكبر للأصغر (3 ثم 2 ثم 1)، أو [[if %errorlevel%==3]]، وبعدها C طبعت [[CANCEL]].`, sol: R`~~~batch ch3.bat
+@echo off
+choice /c YNC
+if errorlevel 1 goto yes
+if errorlevel 2 goto no
+if errorlevel 3 goto cancel
+:yes
+echo YES& exit /b
+:no
+echo NO& exit /b
+:cancel
+echo CANCEL
+~~~
+
+~~~text الناتج (دوست C)
+[Y,N,C]?C
+YES
+~~~
+
+[[if errorlevel 1]] = «1 **أو أكتر»**. C = 3، و 3 ≥ 1، فأول سطر صح وراح [[:yes]].
+
+~~~batch ch3b.bat
+@echo off
+choice /c YNC
+if errorlevel 3 goto cancel
+if errorlevel 2 goto no
+if errorlevel 1 goto yes
+:yes
+echo YES& exit /b
+:no
+echo NO& exit /b
+:cancel
+echo CANCEL
+~~~
+
+~~~text الناتج (دوست C)
+[Y,N,C]?C
+CANCEL
+~~~
+
+من الأكبر للأصغر: 3 الأول. أو بالمساواة [[if %errorlevel%==3 goto cancel]] على سطر لوحده، والترتيب ساعتها مش فارق.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[menu.bat]]: قايمة بتتكرر فيها [[1) count files here]] و [[2) show folder]] و [[Q) quit]] بـ [[choice /c 12Q /n]]، وكل اختيار بينفّذ وبيرجع للقايمة لحد Q. جرّبه وانت بتدوس، وبعدين بـ [[menu.bat < keys.txt]] و [[keys.txt]] فيه [[1x1Q]].`, done: R`القايمة اتكررت ٣ مرات: [[files:]] ورقم مرتين و Q قفلت. الـ [[x]] اتجاهلت لأنها مش في [[/c]] (وانت بتدوس بإيدك بتعمل صوت). كده عرفت تختبر قايمة من غير ما تقعد تدوس.`, sol: R`~~~batch menu.bat
+@echo off
+:menu
+echo.
+echo 1) count files here
+echo 2) show folder
+echo Q) quit
+choice /c 12Q /n
+if errorlevel 3 exit /b 0
+if errorlevel 2 (echo folder: %cd%& goto menu)
+for /f %%n in ('dir /b /a-d ^| find /c /v ""') do echo files: %%n
+goto menu
+~~~
+
+~~~text الناتج: menu.bat < keys.txt (فيه 1x1Q)
+
+1) count files here
+2) show folder
+Q) quit
+1
+files: 53
+
+1) count files here
+2) show folder
+Q) quit
+1
+files: 53
+
+1) count files here
+2) show folder
+Q) quit
+Q
+~~~
+
+- القايمة اتكررت ٣ مرات: 1 ثم 1 ثم Q. الـ [[x]] اتجاهلت لأنها مش في [[/c 12Q]]، و [[choice]] قرا الحرف اللي بعده.
+- [[/n]] بيخبّي سطر الاختيارات ([[1,2,Q]] وعلامة الاستفهام) لأن القايمة مكتوبة فوق.
+- **الاختبار بملف:** [[choice]] بياخد من stdin لو اتوجّه، فـ [[keys.txt]] بيمثّل ضغطات الزراير. نفس الناتج كل مرة، من غير ما تقعد تدوس.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** ماكينة ATM: رصيد 1000، و [[choice /c DWQ]] للإيداع والسحب والخروج، و [[set /p]] للمبلغ بعد [[set "AMT="]]، و [[set /a AMT=AMT+0]] عشان أي كلام يبقى صفر، ويرفض الصفر والسالب والسحب أكتر من الرصيد. جرّبه بملف input فيه [[d500]] و [[w2000]] و [[wabc]] و [[w300]] و [[q]] كل واحد في سطر.`, done: R`الرصيد بقى [[1500]]، وبعدين [[insufficient funds]]، وبعدين [[invalid amount]]، وبعدين [[1200]]، وفي الآخر [[Bye. Final balance: 1200]]. ولاحظت إن الحرف والمبلغ لازم يبقوا في نفس السطر في الملف: [[choice]] بياخد حرف واحد و [[set /p]] بياخد باقي السطر، ولو حطيتهم في سطرين [[set /p]] بياخد السطر الفاضي.`, sol: R`~~~batch atm.bat
+@echo off
+setlocal
+set BAL=1000
+:menu
+echo Balance: %BAL%
+choice /c DWQ /n /m "D)eposit W)ithdraw Q)uit: "
+if errorlevel 3 goto bye
+if errorlevel 2 (set "OP=W") else (set "OP=D")
+set "AMT="
+set /p "AMT=Amount: "
+set /a AMT=AMT+0 2>nul
+if %AMT% leq 0 (echo invalid amount& goto menu)
+if "%OP%"=="D" (set /a BAL+=AMT& goto menu)
+if %AMT% gtr %BAL% (echo insufficient funds& goto menu)
+set /a BAL-=AMT
+goto menu
+:bye
+echo Bye. Final balance: %BAL%
+~~~
+
+~~~text atm-in.txt
+d500
+w2000
+wabc
+w300
+q
+~~~
+
+~~~text الناتج: atm.bat < atm-in.txt
+Balance: 1000
+D)eposit W)ithdraw Q)uit: D
+Amount: Balance: 1500
+D)eposit W)ithdraw Q)uit: W
+Amount: insufficient funds
+Balance: 1500
+D)eposit W)ithdraw Q)uit: W
+Amount: invalid amount
+Balance: 1500
+D)eposit W)ithdraw Q)uit: W
+Amount: Balance: 1200
+D)eposit W)ithdraw Q)uit: Q
+Bye. Final balance: 1200
+~~~
+
+- **[[set "AMT="]] قبل [[set /p]]:** من غيره، سطر فاضي كان هيسيب المبلغ اللي فات (تمرين ١).
+- **[[set /a AMT=AMT+0]]:** [[abc]] مش متغير موجود، فـ [[set /a]] بيعتبره صفر، والصفر بيترفض ([[invalid amount]]). ونفس الشيء للسالب.
+- **الحرف والمبلغ في سطر واحد:** [[choice]] بياخد حرف واحد ([[w]])، و [[set /p]] بياخد باقي السطر ([[2000]]). لو كتبتهم في سطرين، [[set /p]] هياخد باقي سطر الحرف (فاضي).
+- [[Amount: Balance: 1500]] على سطر واحد لأن الـ prompt مبيعملش سطر جديد لما الإدخال من ملف. وانت بتكتب بإيدك الـ Enter بيعمل السطر.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[<nul set /p "=no newline here"]] وبعده [[echo  ^<- same line]]. ليه ده بيستخدم في progress bar؟`, done: R`الاتنين اتطبعوا على سطر واحد: [[no newline here <- same line]]. [[set /p]] بيطبع الـ prompt من غير سطر جديد، و [[<nul]] بيخليه ميستناش input، فتقدر تطبع [[.]] ورا [[.]] على نفس السطر وانت مستني حاجة.`, sol: R`~~~batch nonl.bat
+@echo off
+<nul set /p "=no newline here"
+echo  ^<- same line
+for /l %%i in (1,1,5) do <nul set /p "=."
+echo  done
+~~~
+
+~~~text الناتج
+no newline here <- same line
+..... done
+~~~
+
+- [[set /p "=text"]] بيطبع الـ prompt [[text]] ويستنى input، من غير سطر جديد بعده. واسم المتغير فاضي ([[=]] على طول)، فمفيش متغير بيتغيّر.
+- [[<nul]] بيدّيه input فاضي على طول، فمبيستناش.
+- [[echo  ^<- same line]]: [[^<]] عشان [[<]] كحرف مش توجيه.
+- **progress bar:** اللوب [[for /l]] طبع ٥ نقط على نفس السطر. في سكربت حقيقي: نقطة بعد كل ملف اتنسخ أو كل محاولة اتصال.` },
           ],
           flag: "script",
           deep: {
@@ -751,12 +1617,145 @@ if %errorlevel% neq 0 (
 echo Build OK`,
           try: "شغّله في فولدر من غير package.json.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** إيه اللي هيتطبع؟ [[if 10 gtr 9]] و [[if "10" gtr "9"]] و [[if 010 gtr 9]] و [[if Prod==prod]] و [[if /i Prod==prod]]. اكتب توقّعك وبعدين شغّلهم بـ [[(echo yes) else (echo no)]].`, done: R`[[10 gtr 9]] صح (أرقام)، و [["10" gtr "9"]] غلط (التنصيص خلاها مقارنة نصوص و [[1]] قبل [[9]])، و [[010 gtr 9]] غلط ([[010]] octal = 8)، و [[Prod==prod]] غلط، و [[/i]] صح.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[if /?]] اعرف إزاي تفرّق بين فولدر وملف بـ [[if exist]]، وإزاي تسأل «المتغير موجود؟» من غير ما تقارن قيمته.`, done: R`[[if exist sub\]] بالـ backslash في الآخر صح للفولدر بس: [[sub is a folder]]، ونفسها على ملف طبعت [[afile is not a folder]]. و [[if defined PATH]] صح و [[if not defined NOPE]] صح.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[grade.bat]] بياخد درجة ويطبع [[A]] (90 وأكتر) أو [[B]] (75) أو [[C]] (50) أو [[F]]، بسطر واحد فيه [[else if]] متسلسلة.`, done: R`[[grade.bat 95]] طبع [[A]] و [[grade.bat 75]] طبع [[B]] (الحد نفسه داخل بـ [[geq]]) و [[grade.bat 49]] طبع [[F]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[leap.bat سنة]] بيطبع [[leap]] أو [[not leap]] ويخرج بـ 0 أو 1. القاعدة: بتقبل القسمة على 400، أو على 4 ومش على 100.`, done: R`[[2024]] و [[2000]] leap بكود 0، و [[1900]] و [[2023]] و [[2100]] not leap بكود 1. وترتيب الفحص اللي اشتغل: 400 الأول، بعدين 100، بعدين 4.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-leap.bat]] فيه لستة حالات [[2024:0 1900:1 2000:0 2023:1 2100:1]] (السنة والكود المتوقّع)، بيشغّل [[leap.bat]] لكل حالة ويقارن [[%errorlevel%]] بالمتوقّع، ويطبع [[PASS]] أو [[FAIL ... got ... want ...]]، وفي الآخر العدد، ويخرج بـ 1 لو فيه فشل.`, done: R`طبع ٥ [[PASS]] و [[passed=5 failed=0]] وخرج بـ 0. ولما بدّلت ترتيب فحص 100 و 400 في [[leap.bat]] حالة [[2000]] بقت [[FAIL]] والكود 1: الاختبار مسك الغلطة.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** [[if errorlevel 0 echo ok]] بيطبع [[ok]] دايمًا، حتى بعد أمر فشل. اكتب لزميلك في سطرين ليه، والسطر الصح.`, done: R`كتبت إن [[if errorlevel N]] معناها «الكود N أو أكتر»، وأي كود من صفر لفوق ≥ 0، فهي صح دايمًا. الصح [[if errorlevel 1]] أو [[if %errorlevel% neq 0]]، وجرّبت [[if errorlevel 0]] بعد أمر ناجح وبعد أمر فاشل وطبعت في الحالتين.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** إيه اللي هيتطبع؟ [[if 10 gtr 9]] و [[if "10" gtr "9"]] و [[if 010 gtr 9]] و [[if Prod==prod]] و [[if /i Prod==prod]]. اكتب توقّعك وبعدين شغّلهم بـ [[(echo yes) else (echo no)]].`, done: R`[[10 gtr 9]] صح (أرقام)، و [["10" gtr "9"]] غلط (التنصيص خلاها مقارنة نصوص و [[1]] قبل [[9]])، و [[010 gtr 9]] غلط ([[010]] octal = 8)، و [[Prod==prod]] غلط، و [[/i]] صح.`, sol: R`~~~batch ifs.bat
+@echo off
+if 10 gtr 9 (echo 1 yes) else (echo 1 no)
+if "10" gtr "9" (echo 2 yes) else (echo 2 no)
+if 010 gtr 9 (echo 3 yes) else (echo 3 no)
+if Prod==prod (echo 4 yes) else (echo 4 no)
+if /i Prod==prod (echo 5 yes) else (echo 5 no)
+~~~
+
+~~~text الناتج
+1 yes
+2 no
+3 no
+4 no
+5 yes
+~~~
+
+١. [[10 gtr 9]]: الاتنين أرقام، فمقارنة أرقام. صح.
+٢. [["10" gtr "9"]]: التنصيص خلّاهم نصوص، والنصوص بتتقارن حرف حرف: [[1]] قبل [[9]]، فـ «10» أصغر. غلط.
+٣. [[010 gtr 9]]: [[010]] بيتقري octal = 8. غلط.
+٤. [[Prod==prod]]: [[==]] حساسة للحروف الكبيرة. غلط.
+٥. [[/i]]: تجاهل الحالة. صح.
+
+**الدرس:** متحطش أرقام بين تنصيص لو عايز مقارنة أرقام، ومتسيبش صفر في أول رقم جاي من اليوزر أو من [[%time%]].` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** من [[if /?]] اعرف إزاي تفرّق بين فولدر وملف بـ [[if exist]]، وإزاي تسأل «المتغير موجود؟» من غير ما تقارن قيمته.`, done: R`[[if exist sub\]] بالـ backslash في الآخر صح للفولدر بس: [[sub is a folder]]، ونفسها على ملف طبعت [[afile is not a folder]]. و [[if defined PATH]] صح و [[if not defined NOPE]] صح.`, sol: R`~~~batch ex.bat
+@echo off
+if exist sub\ (echo sub is a folder) else (echo sub is not a folder)
+if exist afile\ (echo afile is a folder) else (echo afile is not a folder)
+if exist afile (echo afile exists)
+if defined PATH echo PATH is defined
+if not defined NOPE echo NOPE is not defined
+~~~
+
+~~~text الناتج (sub فولدر و afile ملف)
+sub is a folder
+afile is not a folder
+afile exists
+PATH is defined
+NOPE is not defined
+~~~
+
+- **[[if exist sub\]]:** الـ backslash في الآخر معناها «جوه sub»، وده صح بس لو sub فولدر. [[if exist afile]] من غير backslash صح للملف والفولدر الاتنين.
+- **[[if defined]]:** بيسأل «المتغير موجود؟» من غير [[%...%]]. ده أأمن من [[if "%X%"==""]] لأنه مبيتلخبطش لو القيمة فيها تنصيص.
+- من [[if /?]]: [[IF DEFINED variable command]] موجود في قسم «command extensions»، والـ backslash مش مكتوب هناك صريح لكنه شغال (اتجرّب هنا).` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[grade.bat]] بياخد درجة ويطبع [[A]] (90 وأكتر) أو [[B]] (75) أو [[C]] (50) أو [[F]]، بسطر واحد فيه [[else if]] متسلسلة.`, done: R`[[grade.bat 95]] طبع [[A]] و [[grade.bat 75]] طبع [[B]] (الحد نفسه داخل بـ [[geq]]) و [[grade.bat 49]] طبع [[F]].`, sol: R`~~~batch grade.bat
+@echo off
+set /a g=%~1
+if %g% geq 90 (echo A) else if %g% geq 75 (echo B) else if %g% geq 50 (echo C) else (echo F)
+~~~
+
+~~~text الناتج
+> grade.bat 95 & grade.bat 75 & grade.bat 49 & grade.bat 50
+A
+B
+F
+C
+~~~
+
+- [[else if]] متسلسلة على سطر واحد: كل [[else]] لازم على نفس سطر القوس اللي قبله.
+- [[geq]] = أكبر من أو يساوي، فـ 75 بالظبط = B و 50 بالظبط = C.
+- **[[grade.bat 095]] وقع:** [[Invalid number.  Numeric constants are either decimal (17), hexadecimal (0x11), or octal (021).]] وبعدها [[90 was unexpected at this time.]] بكود 255. الصفر في الأول خلّاه octal، و 9 مش رقم octal، فـ [[g]] فضل فاضي والـ [[if]] باظ. شيل الأصفار من الأول لو الرقم جاي من مصدر مش مضمون (درس «08 و 09 مش أرقام»).` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[leap.bat سنة]] بيطبع [[leap]] أو [[not leap]] ويخرج بـ 0 أو 1. القاعدة: بتقبل القسمة على 400، أو على 4 ومش على 100.`, done: R`[[2024]] و [[2000]] leap بكود 0، و [[1900]] و [[2023]] و [[2100]] not leap بكود 1. وترتيب الفحص اللي اشتغل: 400 الأول، بعدين 100، بعدين 4.`, sol: R`~~~batch leap.bat
+@echo off
+setlocal
+set /a y=%~1, r400=y %% 400, r100=y %% 100, r4=y %% 4
+if %r400%==0 (echo leap& exit /b 0)
+if %r100%==0 (echo not leap& exit /b 1)
+if %r4%==0 (echo leap& exit /b 0)
+echo not leap
+exit /b 1
+~~~
+
+~~~text الناتج
+2024  leap      (exit 0)
+2000  leap      (exit 0)
+1900  not leap  (exit 1)
+2023  not leap  (exit 1)
+2100  not leap  (exit 1)
+~~~
+
+- **ترتيب الفحص:** 400 الأول (2000 كبيسة)، ثم 100 (1900 و 2100 لأ)، ثم 4 (2024 أيوه). لو 100 قبل 400، الـ 2000 هتطلع «not leap» (اتجرّب في التمرين اللي جاي).
+- كل الحسابات في [[set /a]] واحد بالفواصل.
+- كل شرط بيخرج على طول بـ [[exit /b]]، فمفيش [[else]] متداخلة.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-leap.bat]] فيه لستة حالات [[2024:0 1900:1 2000:0 2023:1 2100:1]] (السنة والكود المتوقّع)، بيشغّل [[leap.bat]] لكل حالة ويقارن [[%errorlevel%]] بالمتوقّع، ويطبع [[PASS]] أو [[FAIL ... got ... want ...]]، وفي الآخر العدد، ويخرج بـ 1 لو فيه فشل.`, done: R`طبع ٥ [[PASS]] و [[passed=5 failed=0]] وخرج بـ 0. ولما بدّلت ترتيب فحص 100 و 400 في [[leap.bat]] حالة [[2000]] بقت [[FAIL]] والكود 1: الاختبار مسك الغلطة.`, sol: R`~~~batch test-leap.bat
+@echo off
+setlocal enabledelayedexpansion
+set /a pass=0, fail=0
+for %%c in (2024:0 1900:1 2000:0 2023:1 2100:1) do (
+  for /f "tokens=1,2 delims=:" %%y in ("%%c") do (
+    call leap.bat %%y >nul
+    if !errorlevel!==%%z (echo PASS %%y& set /a pass+=1) else (echo FAIL %%y got !errorlevel! want %%z& set /a fail+=1)
+  )
+)
+echo passed=%pass% failed=%fail%
+if %fail% gtr 0 exit /b 1
+exit /b 0
+~~~
+
+~~~text الناتج
+PASS 2024
+PASS 1900
+PASS 2000
+PASS 2023
+PASS 2100
+passed=5 failed=0          (exit 0)
+> (leap.bat: فحص 100 قبل 400)
+PASS 2024
+PASS 1900
+FAIL 2000 got 1 want 0
+PASS 2023
+PASS 2100
+passed=4 failed=1          (exit 1)
+~~~
+
+- [[for %%c in (2024:0 ...)]] بيلف على الحالات، و [[for /f "tokens=1,2 delims=:"]] بيفصل السنة عن الكود.
+- [[!errorlevel!]] جوه البلوك (مش [[%errorlevel%]]): الكود اللي رجع من [[call leap.bat]] في **نفس** اللفة.
+- [[call leap.bat %%y >nul]]: [[>nul]] بيخفي [[leap]] و [[not leap]]، فالناتج PASS و FAIL بس.
+- الحالة اللي مسكت الغلطة هي 2000 بالظبط، فالاختبار لازم فيه حالة لكل قاعدة.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** [[if errorlevel 0 echo ok]] بيطبع [[ok]] دايمًا، حتى بعد أمر فشل. اكتب لزميلك في سطرين ليه، والسطر الصح.`, done: R`كتبت إن [[if errorlevel N]] معناها «الكود N أو أكتر»، وأي كود من صفر لفوق ≥ 0، فهي صح دايمًا. الصح [[if errorlevel 1]] أو [[if %errorlevel% neq 0]]، وجرّبت [[if errorlevel 0]] بعد أمر ناجح وبعد أمر فاشل وطبعت في الحالتين.`, sol: R`~~~batch el0.bat
+@echo off
+dir . >nul
+if errorlevel 0 echo ok after success
+dir nothing-here >nul 2>&1
+if errorlevel 0 echo ok after failure
+if errorlevel 1 echo errorlevel 1 caught the failure
+~~~
+
+~~~text الناتج
+ok after success
+ok after failure
+errorlevel 1 caught the failure
+~~~
+
+~~~text الرد لزميلك
+if errorlevel N معناها «الكود N أو أكتر»، وأي كود من صفر لفوق ≥ 0، فـ if errorlevel 0 صح دايمًا حتى بعد أمر فشل (السطر التاني فوق).
+الصح: if errorlevel 1 (أي فشل) أو if %errorlevel% neq 0 على سطر لوحده.
+~~~
+
+(الأكواد السالبة زي اللي بيرجّعها winget أقل من صفر، فـ [[if errorlevel 0]] هتبقى غلط معاها و [[if errorlevel 1]] كمان. لو أداة بترجّع سالب، استخدم [[if %errorlevel% neq 0]].)` },
           ],
           flag: "script",
           deep: {
@@ -916,11 +1915,108 @@ exit /b %errorlevel%
 exit /b %1`,
           try: R`احفظه codes.bat وشغّله مرتين ورا بعض، وبعد كل مرة اكتب [[echo %errorlevel%]]. وبعدين ضيف [[set errorlevel=0]] بعد السطر التالت وشوف إيه اللي اتغير.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[set errorlevel=0]] وبعده [[dir nothing-here >nul 2>&1]] وبعده [[echo %errorlevel%]] و [[if errorlevel 1 echo real code is 1]]. وبعدين [[set errorlevel=]] وكرر.`, done: R`الأول طبع [[0]] بس [[if errorlevel 1]] طبع سطره: [[%errorlevel%]] بقى متغير عادي عملته انت وغطّى على الحقيقي، و [[if errorlevel]] بيقرا الكود الحقيقي. بعد [[set errorlevel=]] رجع يطبع [[1]]. يعني عمرك ما تعمل متغير اسمه errorlevel.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[sub7.bat]] فيه [[@exit /b 7]]. من ملف تاني ناديه مرة بـ [[call sub7.bat]] وبعدها [[echo with call: %errorlevel%]]، ومرة [[sub7.bat]] من غير call وبعدها [[echo this line never runs]].`, done: R`طبع [[with call: 7]]، والسطر التاني مطبعش خالص، والسكربت كله خرج بكود [[7]]: من غير [[call]] CMD بيسلّم التحكّم للملف التاني ومش بيرجع. نفس الكلام مع [[npm]] و [[yarn]] لأنهم [[.cmd]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** جوه [[for]] على ٣ أوامر ([["dir ."]] و [["dir nothing-here"]] و [["cmd /c exit 3"]]) عايز تطبع كود كل واحد، فكتبت [[echo step -^> %errorlevel%]]. ليه الأرقام كلها زي بعض؟ صلّحه.`, done: R`[[%errorlevel%]] جوه البلوك اتفك مرة واحدة قبل اللوب. بعد [[setlocal enabledelayedexpansion]] و [[!errorlevel!]] طبع [[0]] ثم [[1]] ثم [[3]].` },
-            { lvl: 'تحدي', t: R`**ابني:** نفس اللوب بس يحفظ أكبر كود في [[max]] ([[if !errorlevel! gtr !max! set max=!errorlevel!]])، ويطبع [[worst=]]، ويخرج بيه بـ [[exit /b !max!]]. وبعد ما يخلص اطبع [[%errorlevel%]] من النافذة.`, done: R`طبع [[step dir .  -> 0]] و [[step dir nothing-here -> 1]] و [[step cmd /c exit 3 -> 3]] و [[worst=3]]، و [[echo %errorlevel%]] في النافذة بعده [[3]]: السكربت كمّل كل الخطوات ورجّع أسوأ نتيجة، زي ما CI بيحتاج.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** اكتب جدول ٣ صفوف لزميلك: إمتى تكتب [[if errorlevel 1]]، وإمتى [[%errorlevel%]]، وإمتى [[!errorlevel!]]، ومثال سطر لكل واحد من الأمثلة اللي فوق.`, done: R`الجدول فيه: [[if errorlevel 1]] (أي فشل، وأأمن حاجة لأنها مبتتغطّاش بمتغير)، و [[%errorlevel%]] (برا الأقواس، لما تحتاج الرقم نفسه)، و [[!errorlevel!]] (جوه [[(...)]] أو [[for]] مع delayed expansion)، وكل مثال منقول من ملف اشتغل.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[set errorlevel=0]] وبعده [[dir nothing-here >nul 2>&1]] وبعده [[echo %errorlevel%]] و [[if errorlevel 1 echo real code is 1]]. وبعدين [[set errorlevel=]] وكرر.`, done: R`الأول طبع [[0]] بس [[if errorlevel 1]] طبع سطره: [[%errorlevel%]] بقى متغير عادي عملته انت وغطّى على الحقيقي، و [[if errorlevel]] بيقرا الكود الحقيقي. بعد [[set errorlevel=]] رجع يطبع [[1]]. يعني عمرك ما تعمل متغير اسمه errorlevel.`, sol: R`~~~batch elvar.bat
+@echo off
+set errorlevel=0
+dir nothing-here >nul 2>&1
+echo %errorlevel%
+if errorlevel 1 echo real code is 1
+set errorlevel=
+dir nothing-here >nul 2>&1
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+0
+real code is 1
+1
+~~~
+
+- [[set errorlevel=0]] عمل متغير **عادي** اسمه errorlevel، و [[%errorlevel%]] بقى بيقراه هو، فطبع 0 بعد أمر فاشل.
+- [[if errorlevel 1]] مش متغير: بيقرا الكود الحقيقي، فمسك الفشل.
+- [[set errorlevel=]] مسح المتغير، فـ [[%errorlevel%]] رجع يقرا الكود الحقيقي (1).
+- نفس الكلام لـ [[%cd%]] و [[%date%]] و [[%time%]] و [[%random%]]: لو عملت متغير بالاسم ده، بيغطّي على القيمة الديناميكية.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[sub7.bat]] فيه [[@exit /b 7]]. من ملف تاني ناديه مرة بـ [[call sub7.bat]] وبعدها [[echo with call: %errorlevel%]]، ومرة [[sub7.bat]] من غير call وبعدها [[echo this line never runs]].`, done: R`طبع [[with call: 7]]، والسطر التاني مطبعش خالص، والسكربت كله خرج بكود [[7]]: من غير [[call]] CMD بيسلّم التحكّم للملف التاني ومش بيرجع. نفس الكلام مع [[npm]] و [[yarn]] لأنهم [[.cmd]].`, sol: R`~~~batch caller.bat
+@echo off
+call sub7.bat
+echo with call: %errorlevel%
+sub7.bat
+echo this line never runs
+~~~
+
+~~~text الناتج
+with call: 7
+(exit 7)
+~~~
+
+- [[call sub7.bat]] شغّله ورجع، و [[%errorlevel%]] = 7.
+- [[sub7.bat]] من غير [[call]]: CMD **سلّم** التحكّم للملف التاني، ولما خلص السكربت كله خلص. [[this line never runs]] متطبعتش، والسكربت خرج بكود 7.
+- [[npm]] و [[yarn]] و [[pnpm]] و [[mvn]] و [[gradle]] على ويندوز ملفات [[.cmd]]، فـ [[npm run build]] من غير [[call]] في سكربت بيوقفه بعدها.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** جوه [[for]] على ٣ أوامر ([["dir ."]] و [["dir nothing-here"]] و [["cmd /c exit 3"]]) عايز تطبع كود كل واحد، فكتبت [[echo step -^> %errorlevel%]]. ليه الأرقام كلها زي بعض؟ صلّحه.`, done: R`[[%errorlevel%]] جوه البلوك اتفك مرة واحدة قبل اللوب. بعد [[setlocal enabledelayedexpansion]] و [[!errorlevel!]] طبع [[0]] ثم [[1]] ثم [[3]].`, sol: R`~~~batch loop1.bat
+@echo off
+for %%c in ("dir ." "dir nothing-here" "cmd /c exit 3") do (
+  %%~c >nul 2>&1
+  echo step %%~c -^> %errorlevel%
+)
+~~~
+
+~~~text الناتج
+step dir . -> 0
+step dir nothing-here -> 0
+step cmd /c exit 3 -> 0
+~~~
+
+البلوك كله (من [[(]] لـ [[)]]) بيتقري مرة واحدة قبل اللوب، و [[%errorlevel%]] اتفك وقتها لـ 0 في التلات لفات.
+
+~~~batch loop2.bat
+@echo off
+setlocal enabledelayedexpansion
+for %%c in ("dir ." "dir nothing-here" "cmd /c exit 3") do (
+  %%~c >nul 2>&1
+  echo step %%~c -^> !errorlevel!
+)
+~~~
+
+~~~text الناتج
+step dir . -> 0
+step dir nothing-here -> 1
+step cmd /c exit 3 -> 3
+~~~
+
+[[setlocal enabledelayedexpansion]] و [[!errorlevel!]]: بيتقري وقت تنفيذ كل سطر. و [[%%~c]] شال التنصيص من [["dir ."]] فاتنفّذ كأمر.` },
+            { lvl: 'تحدي', t: R`**ابني:** نفس اللوب بس يحفظ أكبر كود في [[max]] ([[if !errorlevel! gtr !max! set max=!errorlevel!]])، ويطبع [[worst=]]، ويخرج بيه بـ [[exit /b !max!]]. وبعد ما يخلص اطبع [[%errorlevel%]] من النافذة.`, done: R`طبع [[step dir .  -> 0]] و [[step dir nothing-here -> 1]] و [[step cmd /c exit 3 -> 3]] و [[worst=3]]، و [[echo %errorlevel%]] في النافذة بعده [[3]]: السكربت كمّل كل الخطوات ورجّع أسوأ نتيجة، زي ما CI بيحتاج.`, sol: R`~~~batch worst.bat
+@echo off
+setlocal enabledelayedexpansion
+set max=0
+for %%c in ("dir ." "dir nothing-here" "cmd /c exit 3") do (
+  %%~c >nul 2>&1
+  echo step %%~c -^> !errorlevel!
+  if !errorlevel! gtr !max! set max=!errorlevel!
+)
+echo worst=!max!
+exit /b !max!
+~~~
+
+~~~text الناتج
+step dir . -> 0
+step dir nothing-here -> 1
+step cmd /c exit 3 -> 3
+worst=3
+> echo %errorlevel%
+3
+~~~
+
+- [[if !errorlevel! gtr !max!]]: لازم يتقري **قبل** أي أمر تاني يغيّر الكود. [[echo]] مبيغيّرش، فهنا سليم.
+- [[exit /b !max!]]: السكربت كمّل كل الخطوات ورجّع أسوأ كود، زي ما CI محتاج: يشوف كل الأخطاء مرة واحدة، والبناء يتعلّم «فشل».
+- **فخ:** [[exit /b %max%]] بعد البلوك كانت هتشتغل برضه (برّه الأقواس). بس لو حطيتها جوه [[if]] أو بلوك، لازم [[!max!]].` },
+            { lvl: 'تحدي', t: R`**اشرحها:** اكتب جدول ٣ صفوف لزميلك: إمتى تكتب [[if errorlevel 1]]، وإمتى [[%errorlevel%]]، وإمتى [[!errorlevel!]]، ومثال سطر لكل واحد من الأمثلة اللي فوق.`, done: R`الجدول فيه: [[if errorlevel 1]] (أي فشل، وأأمن حاجة لأنها مبتتغطّاش بمتغير)، و [[%errorlevel%]] (برا الأقواس، لما تحتاج الرقم نفسه)، و [[!errorlevel!]] (جوه [[(...)]] أو [[for]] مع delayed expansion)، وكل مثال منقول من ملف اشتغل.`, sol: R`| الشكل | إمتى | مثال اشتغل |
+|---|---|---|
+| [[if errorlevel 1]] | أي فشل، في أي مكان (حتى جوه بلوك)، ومبيتغطّاش بمتغير اسمه errorlevel | [[if errorlevel 1 echo real code is 1]] في elvar.bat طبع رغم [[set errorlevel=0]] |
+| [[%errorlevel%]] | برّه الأقواس، على سطر لوحده بعد الأمر، لما محتاج الرقم نفسه | [[echo with call: %errorlevel%]] في caller.bat طبع 7 |
+| [[!errorlevel!]] | جوه [[( ... )]] أو [[for]]، مع [[setlocal enabledelayedexpansion]] | [[echo step %%~c -^> !errorlevel!]] في loop2.bat طبع 0 و 1 و 3 |
+
+- **غلط:** [[%errorlevel%]] جوه بلوك (loop1.bat طبع 0 تلات مرات)، أو على نفس سطر الأمر بعد [[&]].
+- **غلط:** [[if errorlevel 0]] (صح دايمًا، el0.bat).` },
           ],
           flag: "script",
           deep: {
@@ -1099,10 +2195,98 @@ endlocal & set RESULT=%RESULT%
 echo kept: %RESULT%`,
           try: R`شغّله من CMD مفتوح، وبعده اكتب [[echo %COLOR% %TEMPVAR% %RESULT%]]. وبعدين امسح أول [[setlocal]] وشغّل تاني من نافذة جديدة وقارن.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[setlocal]] مش بيحفظ المتغيرات بس. ملف بيعمل [[cd /d "%~dp0"]] وبعده [[setlocal]] و [[cd sub]] و [[endlocal]] وبعده [[echo %cd%]]. انت فين في الآخر؟`, done: R`رجعت لفولدر السكربت مش [[sub]]: [[endlocal]] بيرجّع الفولدر الحالي كمان. يعني سكربت أوله [[setlocal]] ميسيبكش في فولدر غريب لما يخلص.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** دالة [[:square]] فيها [[setlocal]] و [[set /a OUT=%1*%1]] و [[endlocal]]، وبعد [[call :square 9]] الـ [[OUT]] فاضي. صلّحها من غير ما تشيل [[setlocal]].`, done: R`القديمة طبعت [[bad: []]] والمصلّحة بـ [[endlocal & set "OUT=%v%"]] طبعت [[good: [81]]]: السطر ده بيتفك كله قبل ما [[endlocal]] تمسح [[v]]، فالقيمة بتعدّي.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** ملف بيغيّر [[PATH]] لنفسه بس: [[setlocal]] و [[set "PATH=%~dp0tools;%PATH%"]] وبيشغّل أداة من [[tools]]، وبعد ما يخلص اكتب في نفس النافذة [[where mytool]].`, done: R`جوه السكربت الأداة اشتغلت، وبعده [[where mytool]] طبع [[INFO: Could not find files for the given pattern(s).]]: الـ PATH رجع زي ما كان من غير ما تكتب حاجة.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** loop بتعمل [[setlocal]] ٤٠ مرة من غير [[endlocal]] ([[set /a i+=1]] و [[if %i% lss 40 goto again]]). هيحصل إيه؟ وهل [[if errorlevel 1]] بعد [[setlocal]] بيمسك المشكلة؟`, done: R`اتطبع [[Maximum setlocal recursion level reached.]] ٨ مرات (يعني الحد ٣٢ في الملف الواحد) والـ loop كمّلت لـ [[reached 40]]، و [[if errorlevel 1]] بعد [[setlocal]] الفاشل مطبعش حاجة. فاللوب اللي فيها [[setlocal]] لازم تقفل كل واحد بـ [[endlocal]] جوه نفس اللفة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[setlocal]] مش بيحفظ المتغيرات بس. ملف بيعمل [[cd /d "%~dp0"]] وبعده [[setlocal]] و [[cd sub]] و [[endlocal]] وبعده [[echo %cd%]]. انت فين في الآخر؟`, done: R`رجعت لفولدر السكربت مش [[sub]]: [[endlocal]] بيرجّع الفولدر الحالي كمان. يعني سكربت أوله [[setlocal]] ميسيبكش في فولدر غريب لما يخلص.`, sol: R`~~~batch sl1.bat
+@echo off
+cd /d "%~dp0"
+setlocal
+cd sub
+echo inside: %cd%
+endlocal
+echo after endlocal: %cd%
+~~~
+
+~~~text الناتج
+inside: C:\scratch\u13\sub
+after endlocal: C:\scratch\u13
+~~~
+
+[[setlocal]] بيحفظ المتغيرات **والفولدر الحالي**، و [[endlocal]] بيرجّعهم. فسكربت أوله [[setlocal]] بيرجّعك مكانك لما يخلص، حتى لو عمل [[cd]] جوه. (لو السكربت خلص من غير [[endlocal]]، CMD بيعمله لوحده في آخر الملف.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** دالة [[:square]] فيها [[setlocal]] و [[set /a OUT=%1*%1]] و [[endlocal]]، وبعد [[call :square 9]] الـ [[OUT]] فاضي. صلّحها من غير ما تشيل [[setlocal]].`, done: R`القديمة طبعت [[bad: []]] والمصلّحة بـ [[endlocal & set "OUT=%v%"]] طبعت [[good: [81]]]: السطر ده بيتفك كله قبل ما [[endlocal]] تمسح [[v]]، فالقيمة بتعدّي.`, sol: R`~~~batch square.bat
+@echo off
+call :bad 9
+echo bad: [%OUT%]
+call :good 9
+echo good: [%OUT%]
+exit /b
+:bad
+setlocal
+set /a OUT=%1*%1
+endlocal
+exit /b
+:good
+setlocal
+set /a v=%1*%1
+endlocal & set "OUT=%v%"
+exit /b
+~~~
+
+~~~text الناتج
+bad: []
+good: [81]
+~~~
+
+- **[[:bad]]:** [[OUT]] اتعمل جوه [[setlocal]]، و [[endlocal]] مسحه.
+- **[[:good]]:** [[endlocal & set "OUT=%v%"]] على سطر واحد. CMD بيفك [[%v%]] لـ [[81]] وقت قراية السطر، **قبل** ما [[endlocal]] تشتغل وتمسح [[v]]. فاللي اتنفّذ فعلًا: [[endlocal & set "OUT=81"]]، و [[OUT]] اتعمل بعد [[endlocal]] فعدّى.
+- ده من المرات النادرة اللي فك [[%...%]] وقت القراية بيبقى ميزة مش فخ.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** ملف بيغيّر [[PATH]] لنفسه بس: [[setlocal]] و [[set "PATH=%~dp0tools;%PATH%"]] وبيشغّل أداة من [[tools]]، وبعد ما يخلص اكتب في نفس النافذة [[where mytool]].`, done: R`جوه السكربت الأداة اشتغلت، وبعده [[where mytool]] طبع [[INFO: Could not find files for the given pattern(s).]]: الـ PATH رجع زي ما كان من غير ما تكتب حاجة.`, sol: R`~~~batch usetool.bat
+@echo off
+setlocal
+set "PATH=%~dp0tools;%PATH%"
+call mytool
+~~~
+
+~~~batch tools\mytool.bat
+@echo mytool ran from %~dp0
+~~~
+
+~~~text الناتج
+> usetool.bat
+mytool ran from C:\scratch\u13\tools\
+> where mytool
+INFO: Could not find files for the given pattern(s).
+~~~
+
+- جوه السكربت، [[tools]] في أول الـ PATH، فـ [[call mytool]] لقاه.
+- بعد السكربت، [[where mytool]] ملقاهوش: الـ PATH رجع زي ما كان من غير ما تكتب حاجة، لأن [[setlocal]] حفظه.
+- [[%~dp0tools]] بالمسار الكامل، فبيشتغل من أي فولدر.
+- [[call mytool]] مش [[mytool]] لأنه [[.bat]] (تمرين ٢ في الدرس اللي فات).` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** loop بتعمل [[setlocal]] ٤٠ مرة من غير [[endlocal]] ([[set /a i+=1]] و [[if %i% lss 40 goto again]]). هيحصل إيه؟ وهل [[if errorlevel 1]] بعد [[setlocal]] بيمسك المشكلة؟`, done: R`اتطبع [[Maximum setlocal recursion level reached.]] ٨ مرات (يعني الحد ٣٢ في الملف الواحد) والـ loop كمّلت لـ [[reached 40]]، و [[if errorlevel 1]] بعد [[setlocal]] الفاشل مطبعش حاجة. فاللوب اللي فيها [[setlocal]] لازم تقفل كل واحد بـ [[endlocal]] جوه نفس اللفة.`, sol: R`~~~batch deep.bat
+@echo off
+set i=0
+:again
+setlocal
+if errorlevel 1 echo errorlevel caught it
+set /a i+=1
+if %i% lss 40 goto again
+echo reached %i%
+~~~
+
+~~~text الناتج
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+Maximum setlocal recursion level reached.
+reached 40
+~~~
+
+- الرسالة ٨ مرات من ٤٠ = أول ٣٢ [[setlocal]] اشتغلوا، والباقي فشل. الحد ٣٢ في الملف الواحد.
+- **[[if errorlevel 1]] بعد [[setlocal]] الفاشل مطبعش حاجة:** [[setlocal]] مبيغيّرش errorlevel لما يفشل. فمفيش طريقة سهلة تعرف من السكربت.
+- واللوب كمّلت لحد 40، بس بعد الـ ٣٢ أي متغير بيتعمل مش محمي.
+- **القاعدة:** [[setlocal]] جوه لوب لازم معاه [[endlocal]] في نفس اللفة. أو حطه مرة واحدة في أول السكربت.` },
           ],
           flag: "script",
           deep: {
@@ -1256,10 +2440,140 @@ echo Build failed!
 exit /b 1`,
           try: "احفظه في مشروع وشغّله بـ [[build.bat]].",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بدل npm اعمل [[fakenpm.cmd]] بيطبع [[built ok]]، وفي [[b1.bat]] ناديه من غير [[call]] وبعده [[echo after without call]]. هيطبع كام سطر؟`, done: R`سطر واحد: [[built ok]]. الـ echo اللي بعده مااتنفذش، لأن تشغيل [[.cmd]] أو [[.bat]] من غير [[call]] مش بيرجع. وعشان كده المثال فيه [[call npm run build]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[if not exist %TARGET% mkdir %TARGET%]] وشغّلت [[build.bat "my dist"]]. شغّله واقرا الرسالة، وبعدين صلّحه.`, done: R`طلع [[ 'dist' is not recognized as an internal or external command]] ومفيش فولدر اتعمل: السطر بقى [[if not exist my dist mkdir my dist]] فـ [[dist]] اتفهم أمر. بالتنصيص [[if not exist "%TARGET%" mkdir "%TARGET%"]] اتعمل [[my dist]] كفولدر واحد.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[build2.bat]] بـ ٣ خطوات (lint و test و build كلهم [[fakenpm.cmd]]) عن طريق [[call :step اسم أمر || goto :fail]]، وكل خطوة بتكتب [[start]] و [[end ... rc=]] بالوقت في [[build.log]]، و [[fakenpm.cmd]] بيفشل لو [[FAIL=1]]. شغّله مرة عادي ومرة بـ [[set FAIL=1]].`, done: R`المرة الأولى طبعت [[lint: rc=0]] و [[test: rc=0]] و [[build: rc=0]] و [[all steps ok]] بكود 0. التانية [[lint: rc=1]] و [[build failed, see build.log]] بكود 1 ومكمّلتش. و [[build.log]] بعد التشغيلتين فيه ١٣ سطر، آخرهم [[build broke]] و [[end lint rc=1]].` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-build.bat]] بيشغّل [[build2.bat]] مرة بـ [[FAIL]] فاضي ومرة بـ [[FAIL=1]] ويتأكد إن الكود 0 ثم 1، وإن آخر سطر في اللوج في الحالة التانية فيه [[rc=1]] (بـ [[findstr /c:"end lint rc=1" build.log]]).`, done: R`طبع [[PASS ok-run]] و [[PASS fail-run]] و [[PASS log]]، ولما شلت [[|| goto :fail]] من التلات خطوات حالة [[fail-run]] بقت [[FAIL]] لأن السكربت كمّل للآخر وخرج بـ 0. (لو شلتها من lint بس، test هيفشل بعدها ويمسكها، فالاختبار لسه بيعدّي.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بدل npm اعمل [[fakenpm.cmd]] بيطبع [[built ok]]، وفي [[b1.bat]] ناديه من غير [[call]] وبعده [[echo after without call]]. هيطبع كام سطر؟`, done: R`سطر واحد: [[built ok]]. الـ echo اللي بعده مااتنفذش، لأن تشغيل [[.cmd]] أو [[.bat]] من غير [[call]] مش بيرجع. وعشان كده المثال فيه [[call npm run build]].`, sol: R`~~~batch fakenpm.cmd
+@echo off
+if "%FAIL%"=="1" (echo build broke& exit /b 1)
+echo built ok
+~~~
+
+~~~batch b1.bat
+@echo off
+fakenpm.cmd
+echo after without call
+~~~
+
+~~~text الناتج
+built ok
+~~~
+
+سطر واحد. [[after without call]] متطبعتش: تشغيل [[.cmd]] من [[.bat]] من غير [[call]] بيسلّمه التحكّم ومبيرجعش (درس %errorlevel% و !errorlevel!). ونفس الشيء مع [[npm]] الحقيقي، فالمثال في الدرس فيه [[call npm run build]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[if not exist %TARGET% mkdir %TARGET%]] وشغّلت [[build.bat "my dist"]]. شغّله واقرا الرسالة، وبعدين صلّحه.`, done: R`طلع [[ 'dist' is not recognized as an internal or external command]] ومفيش فولدر اتعمل: السطر بقى [[if not exist my dist mkdir my dist]] فـ [[dist]] اتفهم أمر. بالتنصيص [[if not exist "%TARGET%" mkdir "%TARGET%"]] اتعمل [[my dist]] كفولدر واحد.`, sol: R`~~~batch mkt.bat
+@echo off
+set TARGET=%~1
+if not exist %TARGET% mkdir %TARGET%
+dir /b /ad
+~~~
+
+~~~text الناتج: mkt.bat "my dist"
+'dist' is not recognized as an internal or external command,
+operable program or batch file.
+sub
+tools
+~~~
+
+السطر بقى [[if not exist my dist mkdir my dist]]. [[if not exist my]] الشرط، والأمر اللي بعده [[dist mkdir my dist]]، فـ CMD حاول يشغّل [[dist]] كأمر. ومفيش فولدر اتعمل.
+
+~~~batch mkt2.bat
+@echo off
+set "TARGET=%~1"
+if not exist "%TARGET%" mkdir "%TARGET%"
+dir /b /ad
+~~~
+
+~~~text الناتج: mkt2.bat "my dist"
+my dist
+sub
+tools
+~~~
+
+- [[set "TARGET=%~1"]]: شيل التنصيص اللي جاي، وحط التنصيص حوالين الـ set كله (عشان مسافة في آخر السطر متدخلش في القيمة).
+- [[if not exist "%TARGET%" mkdir "%TARGET%"]]: حط التنصيص بنفسك كل مرة تستخدمه. القاعدة: خزّن من غير تنصيص، واستخدم بتنصيص.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[build2.bat]] بـ ٣ خطوات (lint و test و build كلهم [[fakenpm.cmd]]) عن طريق [[call :step اسم أمر || goto :fail]]، وكل خطوة بتكتب [[start]] و [[end ... rc=]] بالوقت في [[build.log]]، و [[fakenpm.cmd]] بيفشل لو [[FAIL=1]]. شغّله مرة عادي ومرة بـ [[set FAIL=1]].`, done: R`المرة الأولى طبعت [[lint: rc=0]] و [[test: rc=0]] و [[build: rc=0]] و [[all steps ok]] بكود 0. التانية [[lint: rc=1]] و [[build failed, see build.log]] بكود 1 ومكمّلتش. و [[build.log]] بعد التشغيلتين فيه ١٢ سطر، آخرهم [[build broke]] و [[end lint rc=1]].`, sol: R`~~~batch build2.bat
+@echo off
+setlocal
+set "LOG=%~dp0build.log"
+call :step lint fakenpm.cmd run lint || goto :fail
+call :step test fakenpm.cmd test || goto :fail
+call :step build fakenpm.cmd run build || goto :fail
+echo all steps ok
+exit /b 0
+:step
+>>"%LOG%" echo %date% %time:~0,8% start %1
+call %2 %3 %4 >>"%LOG%" 2>&1
+set "RC=%errorlevel%"
+>>"%LOG%" echo %date% %time:~0,8% end %1 rc=%RC%
+echo %1: rc=%RC%
+exit /b %RC%
+:fail
+echo build failed, see build.log
+exit /b 1
+~~~
+
+~~~text الناتج
+> build2.bat
+lint: rc=0
+test: rc=0
+build: rc=0
+all steps ok            (exit 0)
+> set FAIL=1& build2.bat
+lint: rc=1
+build failed, see build.log   (exit 1)
+~~~
+
+~~~text build.log بعد التشغيلتين (١٢ سطر)
+Wed 12/23/2026  6:44:40 start lint
+built ok
+Wed 12/23/2026  6:44:40 end lint rc=0
+Wed 12/23/2026  6:44:40 start test
+built ok
+Wed 12/23/2026  6:44:40 end test rc=0
+Wed 12/23/2026  6:44:40 start build
+built ok
+Wed 12/23/2026  6:44:40 end build rc=0
+Wed 12/23/2026  6:44:40 start lint
+build broke
+Wed 12/23/2026  6:44:40 end lint rc=1
+~~~
+
+- **[[call :step lint fakenpm.cmd run lint]]:** [[%1]] جوه [[:step]] = اسم الخطوة، و [[%2]] = الأمر، و [[%3]] [[%4]] = الـ arguments بتاعته.
+- **[[set "RC=%errorlevel%"]] على سطر لوحده** بعد [[call %2 ...]] على طول، قبل ما أي سطر لوج يغيّره.
+- **[[exit /b %RC%]]:** الدالة بترجّع كود الخطوة، فـ [[|| goto :fail]] بيمسكه.
+- **[[>>"%LOG%" 2>&1]]:** ناتج الأمر وأخطاءه في اللوج، والشاشة فيها سطر [[rc=]] بس.
+- ١٢ سطر = ٣ خطوات × ٣ سطور (start والناتج و end) + ٣ سطور لـ lint الفاشلة.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-build.bat]] بيشغّل [[build2.bat]] مرة بـ [[FAIL]] فاضي ومرة بـ [[FAIL=1]] ويتأكد إن الكود 0 ثم 1، وإن آخر سطر في اللوج في الحالة التانية فيه [[rc=1]] (بـ [[findstr /c:"end lint rc=1" build.log]]).`, done: R`طبع [[PASS ok-run]] و [[PASS fail-run]] و [[PASS log]]، ولما شلت [[|| goto :fail]] من التلات خطوات حالة [[fail-run]] بقت [[FAIL]] لأن السكربت كمّل للآخر وخرج بـ 0. (لو شلتها من lint بس، test هيفشل بعدها ويمسكها، فالاختبار لسه بيعدّي.)`, sol: R`~~~batch test-build.bat
+@echo off
+setlocal
+rem "bad" not "fail": variable names ignore case, so FAIL and fail are the same variable
+set bad=0
+set "FAIL="
+call build2.bat >nul
+if errorlevel 1 (echo FAIL ok-run& set bad=1) else (echo PASS ok-run)
+set "FAIL=1"
+call build2.bat >nul
+if errorlevel 1 (echo PASS fail-run) else (echo FAIL fail-run& set bad=1)
+set "FAIL="
+findstr /c:"end lint rc=1" build.log >nul && (echo PASS log) || (echo FAIL log& set bad=1)
+exit /b %bad%
+~~~
+
+~~~text الناتج
+> test-build.bat
+PASS ok-run
+PASS fail-run
+PASS log
+(exit 0)
+> (build2.bat من غير || goto :fail في التلات خطوات)
+> test-build.bat
+PASS ok-run
+FAIL fail-run
+PASS log
+(exit 1)
+~~~
+
+- كل حالة بتجهّز [[FAIL]] بنفسها قبل ما تنادي، ومش بتعتمد على اللي قبلها.
+- [[findstr /c:"end lint rc=1"]]: اللوج نفسه فيه دليل الفشل.
+
+**فخ ظهر في التجربة:** النسخة الأولى كان العدّاد اسمه [[fail]]، والنسخة البايظة طبعت [[FAIL fail-run]] بس خرجت بـ **0**. السبب إن أسامي المتغيرات في CMD مش حساسة للحروف: [[fail]] و [[FAIL]] متغير واحد، و [[set "FAIL="]] قبل فحص اللوج مسح العدّاد. بعد ما سمّيته [[bad]] الكود بقى 1 صح. اختار أسامي متغيرات مختلفة فعلًا، مش بالحروف الكبيرة بس.` },
           ],
           flag: "script",
           deep: {

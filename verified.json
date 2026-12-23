@@ -3430,9 +3430,9 @@
   "on": "AWS CLI 2.37 vs LocalStack 4.9: volumes, addresses, terminate, s3 rb, region sweep solCode; docs: RDS, ELB"
  },
  "cmd|%errorlevel% و !errorlevel!": {
-  "hash": "9a76dadd5044",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "f688e53b40db",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|%time% فيه مسافة و %date% فيه /": {
   "hash": "d709c04a0e28",
@@ -3490,9 +3490,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|build.bat": {
-  "hash": "bf7a8469e094",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "23b250db2fd2",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|call :label": {
   "hash": "4ce7c0c83fed",
@@ -3635,9 +3635,9 @@
   "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|if و errorlevel": {
-  "hash": "2a23ac3f11b0",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "bd4239dc4397",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|ipconfig": {
   "hash": "631021d57197",
@@ -3810,24 +3810,24 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|set /a": {
-  "hash": "a0b0921d2945",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "0ef010495be6",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|set /p و choice": {
-  "hash": "5131680658e3",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "91a4d6cd15ae",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|set و %1": {
-  "hash": "49d29e0cd337",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "df25949f9b1b",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|setlocal / endlocal": {
-  "hash": "82ca0fd3d47b",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "45f33fd4ca93",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|sfc و DISM": {
   "hash": "bbbd3999a633",
@@ -3930,9 +3930,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|أول ملف .bat": {
-  "hash": "b09839a508f2",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "bb2a1730df9d",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
  },
  "cmd|الطريقة: من مهمة لأمر في CMD": {
   "hash": "e2b4d2369cfc",
