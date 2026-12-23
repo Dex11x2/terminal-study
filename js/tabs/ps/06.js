@@ -5,13 +5,253 @@ MORE("ps", [
       l: 2,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`مين ماسك البورت ده`, what: R`سطر بياخد رقم بورت ويطبع اسم البرنامج و PID بتاعه: [[Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess]]. جرّبه على listener تجريبي ([[TcpListener]] زي تمرين الدرس) قبل ما تجرّبه على سيرفر حقيقي. من درس «مين ماسك البورت».`, done: R`وانت مشغّل الـ listener، السطر بيطبع اسم PowerShell بتاعك و Id بيساوي [[$PID]]، وبعد [[$l.Stop()]] بيطلع error فيه [[No matching MSFT_NetTCPConnection objects found]].` },
-        { lvl: 'صغير', t: R`افتح شغلك بأمر واحد`, what: R`سطور بتفتح كل اللي بتحتاجه للشغل: فولدر المشروع في Explorer ([[ii]])، والمحرر ([[Start-Process code -ArgumentList .]] لو عندك VS Code)، وصفحة الـ localhost والـ repo في المتصفح ([[Start-Process]] بلينك). من درس «شغّل حاجة».`, done: R`بتلزق السطور في نافذة جديدة وكل حاجة بتتفتح، والنافذة مش بتستنى أي برنامج يتقفل (رجعلك الـ prompt على طول).` },
-        { lvl: 'متوسط', t: R`شغّل وانتظر واعرف النتيجة`, what: R`سطور بتشغّل أمر طويل (build أو test، أو [[pwsh -NoProfile -Command 'Start-Sleep 3; exit 1']] كتجربة) مرة بـ [[Start-Process -Wait -PassThru]] ومرة بـ [[&]]، وفي الحالتين بتطبع OK أو FAIL حسب الـ exit code ([[.ExitCode]] و [[$LASTEXITCODE]]). من دروس «شغّل حاجة» و «&».`, done: R`مع [[exit 1]] الطريقتين بيطبعوا FAIL، ومع [[exit 0]] بيطبعوا OK، وتقدر تقول إمتى تستخدم أنهي واحدة (نافذة منفصلة ولا نفس النافذة).` },
-        { lvl: 'متوسط', t: R`خدمات المفروض شغالة ومش شغالة`, what: R`لستة الخدمات اللي [[StartType]] بتاعها [[Automatic]] و [[Status]] مش [[Running]]، بـ [[Where-Object]] وصدّرها CSV بالاسم و DisplayName. قراية بس: متشغّلش ولا خدمة. من درس «خدمات ويندوز» ووحدة الـ Pipeline.`, done: R`الـ CSV كل صف فيه Automatic و Stopped، وعدد الصفوف بيساوي [[.Count]] بتاع نفس الفلتر في الترمنال (ممكن يبقى صفر، وده طبيعي).` },
-        { lvl: 'كبير', t: R`dev-up و dev-down`, what: R`سكربتين لسيرفر التطوير: [[dev-up.ps1]] بيشوف البورت فاضي ([[Get-NetTCPConnection]])، ولو مشغول بيطبع مين ماسكه ويقف (من غير ما يقتل حاجة)، ولو فاضي بيشغّل السيرفر بـ [[Start-Process -PassThru]] ويحفظ الـ PID في [[.dev.pid]]، ويستنى لحد البورت ما يبقى Listen (لحد ١٠ ثواني) وإلا يقول فشل. ولو [[.dev.pid]] موجود والعملية لسه شغالة بيقول «شغال بالفعل» من غير ما يشغّل نسخة تانية. و [[dev-down.ps1]] بيقفل الـ PID اللي في الملف بس ويمسح الملف. كل خطوة سطر في [[dev.log]]. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`[[dev-up]] مرتين ورا بعض: التانية بتقول «شغال بالفعل» وعدد العمليات زي ما هو. [[dev-down]] بيقفلها و [[Get-NetTCPConnection]] على البورت بيطلع error. ولو برنامج تاني ماسك البورت، [[dev-up]] بيطبع اسمه ويخرج بكود غير صفر ومبيقفلوش.`, ext: R`خلّي البورت والأمر في ملف [[dev.json]] لكل مشروع، وزوّد [[dev-status]] بيقول شغال ولا لأ ومن امتى، وخلّي [[dev-up]] يفتح المتصفح على الصفحة أول ما البورت يبقى Listen.` },
-        { lvl: 'كبير', t: R`QA بالصور لموقعك`, what: R`طوّر [[screenshots.ps1]]: لستة الصفحات جاية من ملف [[pages.txt]]، وكل صفحة بتتصوّر بمقاسين (1440 و 390)، وكل صورة بتتفحص: موجودة ولا لأ، وحجمها مش صغير بشكل مريب (صفحة فاضية بتطلع صورة صغيرة جدًا). في الآخر ملخص بعدد OK و FAIL، وسطر لكل صورة في [[shots.log]]، و [[exit 1]] لو فيه FAIL. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`لينك صح بيطلع OK بمقاسين، ولينك لصفحة مش موجودة أو سيرفر واقف بيطلع FAIL وواضح أنهي صفحة، و [[$LASTEXITCODE]] بعدها [[1]]، وتشغيله تاني بيمسح الصور القديمة قبل ما يصوّر.`, ext: R`قارن كل صورة بصورة مرجعية محفوظة (الحجم أو الـ hash بـ [[Get-FileHash]]) وطلّع الصفحات اللي اتغيّرت بس، وزوّد مقاس تابلت، واعمل صفحة HTML فيها كل الصور جنب بعض.` },
-        { lvl: 'فكرة', t: R`حارس البرامج التقيلة`, what: R`صمّم أداة بتراقب جهازك وتنبّهك: برنامج بياكل رام أكتر من حد انت بتحدده، أو بورت اتفتح فجأة، أو خدمة مهمة ليك وقفت. انت اللي بتحدد إيه المهم وإيه الحدود. قراية وتنبيه بس، من غير ما تقفل حاجة لوحدها.`, done: R`الأداة بتشتغل دقيقة وتطبع التنبيه لما تفتح برنامج تقيل عن قصد، ومبتطبعش حاجة لما الجهاز هادي.`, ext: R`خليها تكتب لوج بالوقت، وتبعتلك إشعار ([[Invoke-RestMethod]] لـ webhook في وحدة الشبكة)، وبعد وحدة المهام المجدولة خليها تشتغل مع بداية الويندوز.` },
+        { lvl: 'صغير', t: R`مين ماسك البورت ده`, what: R`سطر بياخد رقم بورت ويطبع اسم البرنامج و PID بتاعه: [[Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess]]. جرّبه على listener تجريبي ([[TcpListener]] زي تمرين الدرس) قبل ما تجرّبه على سيرفر حقيقي. من درس «مين ماسك البورت».`, done: R`وانت مشغّل الـ listener، السطر بيطبع اسم PowerShell بتاعك و Id بيساوي [[$PID]]، وبعد [[$l.Stop()]] بيطلع error فيه [[No matching MSFT_NetTCPConnection objects found]].`, sol: R`**هتشوف إيه:** اسم البرنامج و PID بتاعه من رقم البورت.
+
+~~~powershell
+$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()
+Get-Process -Id (Get-NetTCPConnection -LocalPort 45871 -State Listen).OwningProcess
+$l.Stop()
+Get-Process -Id (Get-NetTCPConnection -LocalPort 45871 -State Listen).OwningProcess
+~~~
+
+~~~text الناتج (7.7؛ اختصرت سطر Get-Process للاسم والمقارنة بـ $PID)
+pwsh me=True
+Get-NetTCPConnection: No matching MSFT_NetTCPConnection objects found by CIM query ...
+~~~
+
+**كل حتة بتعمل إيه:** الجزء اللي جوه القوسين بيتنفّذ الأول ويطلّع رقم العملية ([[OwningProcess]])، والرقم ده بيروح لـ [[Get-Process -Id]]. بعد [[Stop()]] الجزء الجوّاني نفسه بيقع، فالـ error من [[Get-NetTCPConnection]] مش من [[Get-Process]]. على مشروع Node حقيقي غيّر 45871 لـ 3000. و [[Stop-Process]] **مش** جزء من السطر: الأول تعرف مين، وبعدين تقرر.` },
+        { lvl: 'صغير', t: R`افتح شغلك بأمر واحد`, what: R`سطور بتفتح كل اللي بتحتاجه للشغل: فولدر المشروع في Explorer ([[ii]])، والمحرر ([[Start-Process code -ArgumentList .]] لو عندك VS Code)، وصفحة الـ localhost والـ repo في المتصفح ([[Start-Process]] بلينك). من درس «شغّل حاجة».`, done: R`بتلزق السطور في نافذة جديدة وكل حاجة بتتفتح، والنافذة مش بتستنى أي برنامج يتقفل (رجعلك الـ prompt على طول).`, sol: R`**هتشوف إيه:** كل حاجة بتتفتح والـ prompt يرجعلك على طول.
+
+~~~powershell start-work.ps1
+$proj = 'C:\Users\student\code\shop'      # غيّره لمشروعك
+Set-Location $proj
+ii $proj                                    # Explorer
+if (Get-Command code -ErrorAction SilentlyContinue) { Start-Process code -ArgumentList . }
+Start-Process 'http://localhost:3000'
+Start-Process 'https://github.com/'
+~~~
+
+**اللي اتجرّب:** فتح البرامج على شاشة جهاز التجربة مينفعش في تشغيل أوتوماتيك، فاتجرّب بـ [[$WhatIfPreference = $true]] في 7.7:
+
+~~~text الناتج (7.7)
+What if: Performing the operation "Invoke Item" on target "Item: C:\Users\student\lab".
+What if: Performing the operation "Start-Process" on target "C:\Users\student\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd .".
+What if: Performing the operation "Start-Process" on target "http://localhost:3000 ".
+~~~
+
+**فخ اتشاف وإحنا بنجرّب:** في 5.1 [[Start-Process]] **ملوش** [[-WhatIf]] (اتأكدنا: [[(Get-Command Start-Process).Parameters.ContainsKey('WhatIf')]] رجّع False)، فـ [[$WhatIfPreference]] اتجاهل وVS Code والمتصفح **اتفتحوا فعلًا**. يعني [[-WhatIf]] بيحميك بس مع الأوامر اللي بتدعمه؛ اتأكد الأول قبل ما تعتمد عليه.
+
+**كل حتة بتعمل إيه:** [[ii]] = [[Invoke-Item]] (افتح بالبرنامج الافتراضي، والفولدر بيفتح في Explorer). [[code]] على الـ PATH اسمه [[code.cmd]]، و [[Start-Process]] بيلاقيه. والـ if عشان السكربت ميقعش عند حد معندوش VS Code. ولأن [[Start-Process]] مبيستناش، كل البرامج بتتفتح جنب بعض والسكربت بيخلص في ثانية.` },
+        { lvl: 'متوسط', t: R`شغّل وانتظر واعرف النتيجة`, what: R`سطور بتشغّل أمر طويل (build أو test، أو [[pwsh -NoProfile -Command 'Start-Sleep 3; exit 1']] كتجربة) مرة بـ [[Start-Process -Wait -PassThru]] ومرة بـ [[&]]، وفي الحالتين بتطبع OK أو FAIL حسب الـ exit code ([[.ExitCode]] و [[$LASTEXITCODE]]). من دروس «شغّل حاجة» و «&».`, done: R`مع [[exit 1]] الطريقتين بيطبعوا FAIL، ومع [[exit 0]] بيطبعوا OK، وتقدر تقول إمتى تستخدم أنهي واحدة (نافذة منفصلة ولا نفس النافذة).`, sol: R`**هتشوف إيه:** نفس الحكم (OK أو FAIL) بالطريقتين.
+
+~~~powershell run-check.ps1
+foreach ($code in 1, 0) {
+    $cmd = "Start-Sleep 3; exit $code"
+    $p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', $cmd -Wait -PassThru -WindowStyle Hidden
+    if ($p.ExitCode -eq 0) { "Start-Process: OK" } else { "Start-Process: FAIL ($($p.ExitCode))" }
+    & pwsh -NoProfile -Command $cmd
+    if ($LASTEXITCODE -eq 0) { "&: OK" } else { "&: FAIL ($LASTEXITCODE)" }
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Start-Process: FAIL (1)
+&: FAIL (1)
+Start-Process: OK
+&: OK
+~~~
+
+**إمتى أنهي واحدة:**
+- [[&]]: الأمر بيشتغل في نفس النافذة، وناتجه بيظهر قدامك (أو تحطه في متغير)، والكود في [[$LASTEXITCODE]]. ده الاختيار العادي لـ [[npm run build]] و [[npm test]] و [[git]].
+- [[Start-Process -Wait -PassThru]]: لما تحتاج نافذة منفصلة، أو تشغيل كأدمن ([[-Verb RunAs]])، أو تحويل الناتج لملفات بـ [[-RedirectStandardOutput]]، أو برنامج GUI. والكود في [[.ExitCode]].` },
+        { lvl: 'متوسط', t: R`خدمات المفروض شغالة ومش شغالة`, what: R`لستة الخدمات اللي [[StartType]] بتاعها [[Automatic]] و [[Status]] مش [[Running]]، بـ [[Where-Object]] وصدّرها CSV بالاسم و DisplayName. قراية بس: متشغّلش ولا خدمة. من درس «خدمات ويندوز» ووحدة الـ Pipeline.`, done: R`الـ CSV كل صف فيه Automatic و Stopped، وعدد الصفوف بيساوي [[.Count]] بتاع نفس الفلتر في الترمنال (ممكن يبقى صفر، وده طبيعي).`, sol: R`**هتشوف إيه:** CSV كل صف فيه Automatic و Stopped، وعدده = عدد الفلتر.
+
+~~~powershell auto-stopped.ps1
+$bad = Get-Service |
+    Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } |
+    Select-Object Name, DisplayName, Status, StartType
+$bad | Export-Csv auto-stopped.csv -NoTypeInformation
+$rows = Import-Csv auto-stopped.csv
+"rows=$(@($rows).Count) filter=$(@($bad).Count)"
+"all Automatic+Stopped: $(@($rows | Where-Object { $_.StartType -ne 'Automatic' -or $_.Status -ne 'Stopped' }).Count -eq 0)"
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7؛ في 5.1 كانوا ١٣ لأن خدمة اشتغلت أو وقفت بين التشغيلتين)
+rows=12 filter=12
+all Automatic+Stopped: True
+~~~
+
+**ليه:** [[Select-Object]] قبل [[Export-Csv]] عشان الـ CSV فيه الأعمدة المفيدة بس (من غيره [[Get-Service]] بيصدّر عشرات الخصايص). والفحص التاني بيقرا الـ CSV ويدوّر على أي صف مخالف: صفر مخالف = True. الـ enum [[Status]] بيتكتب في الـ CSV كاسمه ([[Stopped]])، فالمقارنة بالنص بعد [[Import-Csv]] شغالة. ممكن العدد يتغيّر من دقيقة للتانية لأن خدمات بتشتغل وتقف لوحدها، فقارن الملف بالترمنال في نفس الوقت.` },
+        { lvl: 'كبير', t: R`dev-up و dev-down`, what: R`سكربتين لسيرفر التطوير: [[dev-up.ps1]] بيشوف البورت فاضي ([[Get-NetTCPConnection]])، ولو مشغول بيطبع مين ماسكه ويقف (من غير ما يقتل حاجة)، ولو فاضي بيشغّل السيرفر بـ [[Start-Process -PassThru]] ويحفظ الـ PID في [[.dev.pid]]، ويستنى لحد البورت ما يبقى Listen (لحد ١٠ ثواني) وإلا يقول فشل. ولو [[.dev.pid]] موجود والعملية لسه شغالة بيقول «شغال بالفعل» من غير ما يشغّل نسخة تانية. و [[dev-down.ps1]] بيقفل الـ PID اللي في الملف بس ويمسح الملف. كل خطوة سطر في [[dev.log]]. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`[[dev-up]] مرتين ورا بعض: التانية بتقول «شغال بالفعل» وعدد العمليات زي ما هو. [[dev-down]] بيقفلها و [[Get-NetTCPConnection]] على البورت بيطلع error. ولو برنامج تاني ماسك البورت، [[dev-up]] بيطبع اسمه ويخرج بكود غير صفر ومبيقفلوش.`, ext: R`خلّي البورت والأمر في ملف [[dev.json]] لكل مشروع، وزوّد [[dev-status]] بيقول شغال ولا لأ ومن امتى، وخلّي [[dev-up]] يفتح المتصفح على الصفحة أول ما البورت يبقى Listen.`, sol: R`**هتشوف إيه:** تشغيل مرة واحدة بس، وقفل اللي شغّلته بس، ورفض لو حد تاني ماسك البورت.
+
+في التجربة «السيرفر» سكربت [[server.ps1]] بيفتح [[TcpListener]] على البورت بعد ثانيتين (زي سيرفر حقيقي بياخد وقت). في مشروعك غيّر سطر [[Start-Process]] لـ [[npm run dev]] أو [[node server.js]].
+
+~~~powershell server.ps1
+param([int]$Port = 45880)
+$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $Port)
+Start-Sleep 2   # زي سيرفر حقيقي بياخد وقت لحد ما يفتح البورت
+$l.Start()
+while ($true) { if ($l.Pending()) { $c = $l.AcceptTcpClient(); $c.Close() }; Start-Sleep -Milliseconds 200 }
+~~~
+
+~~~powershell dev-up.ps1
+# dev-up.ps1: شغّل سيرفر التطوير لو البورت فاضي
+param([int]$Port = 45880, [string]$PidFile = '.dev.pid', [string]$Log = 'dev.log')
+function Log($m) { Add-Content $Log ('{0:s} up   {1}' -f (Get-Date), $m) -Encoding utf8; $m }
+if (Test-Path $PidFile) {
+    $old = Get-Process -Id ([int](Get-Content $PidFile)) -ErrorAction SilentlyContinue
+    if ($old) { Log "شغال بالفعل (PID $($old.Id))"; exit 0 }
+    Remove-Item $PidFile
+}
+$busy = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($busy) {
+    $who = Get-Process -Id $busy.OwningProcess -ErrorAction SilentlyContinue
+    Log "البورت $Port مشغول بـ $($who.ProcessName) (PID $($busy.OwningProcess)). مش هقفله."
+    exit 3
+}
+$shell = (Get-Process -Id $PID).Path
+$p = Start-Process $shell -ArgumentList '-NoProfile', '-File', "$__bt"$PSScriptRoot\server.ps1$__bt"", '-Port', $Port -PassThru -WindowStyle Hidden
+Set-Content $PidFile $p.Id
+for ($i = 0; $i -lt 20; $i++) {
+    Start-Sleep -Milliseconds 500
+    if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { Log "اشتغل على $Port (PID $($p.Id)) بعد $(($i + 1) / 2) ثانية"; exit 0 }
+    if ($p.HasExited) { break }
+}
+Stop-Process -Id $p.Id -ErrorAction SilentlyContinue; Remove-Item $PidFile -ErrorAction SilentlyContinue
+Log "فشل: البورت $Port مافتحش في ١٠ ثواني"; exit 1
+~~~
+
+~~~powershell dev-down.ps1
+# dev-down.ps1: اقفل السيرفر اللي dev-up شغّله بس
+param([string]$PidFile = '.dev.pid', [string]$Log = 'dev.log')
+function Log($m) { Add-Content $Log ('{0:s} down {1}' -f (Get-Date), $m) -Encoding utf8; $m }
+if (-not (Test-Path $PidFile)) { Log 'مفيش .dev.pid: مفيش حاجة أقفلها'; exit 0 }
+$id = [int](Get-Content $PidFile)
+$p = Get-Process -Id $id -ErrorAction SilentlyContinue
+if ($p) { Stop-Process -Id $id; Log "اتقفل PID $id" } else { Log "PID $id كان مقفول أصلًا" }
+Remove-Item $PidFile
+~~~
+
+~~~text الناتج (7.7؛ 5.1 نفس السطور واسم البرنامج powershell)
+> .\dev-up.ps1
+اشتغل على 45880 (PID 10296) بعد 1.5 ثانية
+> .\dev-up.ps1
+شغال بالفعل (PID 10296)
+(عدد عمليات server.ps1 قبل التشغيلة التانية وبعدها: 1 و 1)
+> .\dev-down.ps1
+اتقفل PID 10296
+> Get-NetTCPConnection -LocalPort 45880 -State Listen
+Get-NetTCPConnection: No matching MSFT_NetTCPConnection objects found ...
+> (برنامج تاني فتح البورت) .\dev-up.ps1; $LASTEXITCODE
+البورت 45880 مشغول بـ pwsh (PID <رقم النافذة التانية>). مش هقفله.
+3
+~~~
+
+و [[dev.log]] فيه سطر لكل خطوة:
+
+~~~text
+<time> up   اشتغل على 45880 (PID <n>) بعد 1.5 ثانية
+<time> up   شغال بالفعل (PID <n>)
+<time> down اتقفل PID <n>
+<time> up   البورت 45880 مشغول بـ pwsh (PID <n>). مش هقفله.
+~~~
+
+**كل حتة مهمة:**
+- [[.dev.pid]]: الذاكرة الوحيدة بين التشغيلات. و [[dev-down]] بيقفل الرقم اللي فيه بس، فمستحيل يقفل سيرفر حد تاني أو نافذة تانية.
+- لو الملف موجود بس العملية ماتت (الجهاز اتقفل مثلًا)، [[dev-up]] بيمسح الملف القديم ويكمل عادي.
+- لوب الانتظار: كل نص ثانية يسأل البورت، ٢٠ مرة = ١٠ ثواني. ولو العملية نفسها ماتت ([[HasExited]]) بيوقف بدري بدل ما يستنى للآخر.
+- علامات التنصيص حوالين مسار [[server.ps1]] جوه [[-ArgumentList]]: من غيرها أي مسار فيه مسافة بيقع (تمرين [[Start-Process]] في نفس الوحدة).
+- الـ PID في الملف هو بتاع [[pwsh]] اللي شغّال السكربت. مع [[npm run dev]] الحقيقي، npm بيفتح [[node]] كعملية ابن، وقفل npm ممكن يسيب node شغال. الحل: شغّل [[node server.js]] مباشرة، أو اقفل صاحب البورت ([[OwningProcess]]) لو هو ابن العملية اللي في الملف.` },
+        { lvl: 'كبير', t: R`QA بالصور لموقعك`, what: R`طوّر [[screenshots.ps1]]: لستة الصفحات جاية من ملف [[pages.txt]]، وكل صفحة بتتصوّر بمقاسين (1440 و 390)، وكل صورة بتتفحص: موجودة ولا لأ، وحجمها مش صغير بشكل مريب (صفحة فاضية بتطلع صورة صغيرة جدًا). في الآخر ملخص بعدد OK و FAIL، وسطر لكل صورة في [[shots.log]]، و [[exit 1]] لو فيه FAIL. بيجمع الوحدة دي مع «ملفات وفولدرات» و «قراءة وكتابة».`, done: R`لينك صح بيطلع OK بمقاسين، ولينك لصفحة مش موجودة أو سيرفر واقف بيطلع FAIL وواضح أنهي صفحة، و [[$LASTEXITCODE]] بعدها [[1]]، وتشغيله تاني بيمسح الصور القديمة قبل ما يصوّر.`, ext: R`قارن كل صورة بصورة مرجعية محفوظة (الحجم أو الـ hash بـ [[Get-FileHash]]) وطلّع الصفحات اللي اتغيّرت بس، وزوّد مقاس تابلت، واعمل صفحة HTML فيها كل الصور جنب بعض.`, sol: R`**هتشوف إيه:** صفحة سليمة = OK بمقاسين، صفحة فاضية أو سيرفر واقف = FAIL، و [[exit 1]].
+
+~~~powershell shots-qa.ps1
+# shots-qa.ps1: صوّر كل صفحة في pages.txt بمقاسين وافحص الصور
+param([string]$Pages = 'pages.txt', [string]$OutDir = 'shots', [int]$MinKB = 10)
+$chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+if (-not (Test-Path $chrome)) { $chrome = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" }
+$log = 'shots.log'
+Remove-Item $OutDir -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory $OutDir | Out-Null
+$sizes = @{ desk = '1440,900'; mob = '390,844' }
+$ok = 0; $fail = 0; $i = 0
+foreach ($url in Get-Content $Pages | Where-Object { $_.Trim() -and -not $_.StartsWith('#') }) {
+    $i++
+    foreach ($s in $sizes.Keys | Sort-Object) {
+        $out = Join-Path (Resolve-Path $OutDir) ('{0:00}-{1}.png' -f $i, $s)
+        $a = @('--headless=new', '--disable-gpu', '--hide-scrollbars', "--user-data-dir=$env:TEMP\shot-profile",
+               "--window-size=$($sizes[$s])", '--virtual-time-budget=4000', "--screenshot=$__bt"$out$__bt"", $url)
+        Start-Process $chrome -ArgumentList $a -Wait -WindowStyle Hidden
+        if (-not (Test-Path $out)) { $state = 'FAIL'; $why = 'no image' }
+        elseif ((Get-Item $out).Length -lt $MinKB * 1KB) { $state = 'FAIL'; $why = '{0:N1} KB (too small)' -f ((Get-Item $out).Length / 1KB) }
+        else { $state = 'OK'; $why = '{0:N1} KB' -f ((Get-Item $out).Length / 1KB) }
+        if ($state -eq 'OK') { $ok++ } else { $fail++ }
+        $line = '{0,-4} {1,-4} {2}  {3}' -f $state, $s, $url, $why
+        Add-Content $log ('{0:s} {1}' -f (Get-Date), $line)
+        if ($state -eq 'OK') { Write-Host $line } else { Write-Host $line -ForegroundColor Red }
+    }
+}
+"OK=$ok FAIL=$fail"
+if ($fail) { exit 1 }
+~~~
+
+~~~text pages.txt (في التجربة: صفحة متجر، وصفحة فيها عنوان بس، وسيرفر مش شغال)
+# صفحات الموقع
+file:///C:/Users/student/lab/rich.html
+file:///C:/Users/student/lab/thin.html
+http://127.0.0.1:45999/
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+OK   desk file:///C:/Users/student/lab/rich.html  152.8 KB
+OK   mob  file:///C:/Users/student/lab/rich.html  60.1 KB
+FAIL desk file:///C:/Users/student/lab/thin.html  6.7 KB (too small)
+FAIL mob  file:///C:/Users/student/lab/thin.html  3.7 KB (too small)
+FAIL desk http://127.0.0.1:45999/  no image
+FAIL mob  http://127.0.0.1:45999/  no image
+OK=2 FAIL=4
+~~~
+
+وبعدها [[$LASTEXITCODE]] = [[1]]. وتشغيلة تانية بصفحة المتجر بس، وفي فولدر [[shots]] ملف قديم [[stale.png]]: الناتج [[OK=2 FAIL=0]] و exit 0، والفولدر فيه [[01-desk.png 01-mob.png]] بس (القديم اتمسح). و [[shots.log]] بقى فيه ٨ سطور (٦ + ٢).
+
+**كل حتة مهمة:**
+- سيرفر واقف: Chrome مبيكتبش صورة خالص لما الصفحة مبتفتحش، فـ [[Test-Path]] هو اللي مسكها ([[no image]]). والصفحة الفاضية اتمسكت بالحجم.
+- [[Remove-Item $OutDir -Recurse]] في الأول: من غيره صورة قديمة ناجحة كانت هتخلي صفحة واقعة النهارده تبان OK.
+- [[Resolve-Path $OutDir]]: Chrome محتاج مسار كامل للصورة، لأنه مبيعرفش انت واقف فين في PowerShell.
+- علامات التنصيص حوالين [[--screenshot]]: عشان مسار فيه مسافة (نفس فخ [[-ArgumentList]]).
+- السطور اللي بتبدأ بـ [[#]] في [[pages.txt]] تعليقات، والفاضية بتتشال.` },
+        { lvl: 'فكرة', t: R`حارس البرامج التقيلة`, what: R`صمّم أداة بتراقب جهازك وتنبّهك: برنامج بياكل رام أكتر من حد انت بتحدده، أو بورت اتفتح فجأة، أو خدمة مهمة ليك وقفت. انت اللي بتحدد إيه المهم وإيه الحدود. قراية وتنبيه بس، من غير ما تقفل حاجة لوحدها.`, done: R`الأداة بتشتغل دقيقة وتطبع التنبيه لما تفتح برنامج تقيل عن قصد، ومبتطبعش حاجة لما الجهاز هادي.`, ext: R`خليها تكتب لوج بالوقت، وتبعتلك إشعار ([[Invoke-RestMethod]] لـ webhook في وحدة الشبكة)، وبعد وحدة المهام المجدولة خليها تشتغل مع بداية الويندوز.`, sol: R`**نسخة نموذجية:** بتراقب ٣ حاجات كل ٥ ثواني لمدة دقيقة، وبتنبّه بس لما حاجة تتغيّر.
+
+~~~powershell guard.ps1
+param([int]$RamMB = 1500, [string[]]$Services = @('Spooler'), [int]$Seconds = 60)
+$knownPorts = @(Get-NetTCPConnection -State Listen).LocalPort | Sort-Object -Unique
+$end = (Get-Date).AddSeconds($Seconds); $warned = @{}
+while ((Get-Date) -lt $end) {
+    foreach ($p in Get-Process | Where-Object { $_.WorkingSet64 -gt $RamMB * 1MB }) {
+        if (-not $warned["ram$($p.Id)"]) { $warned["ram$($p.Id)"] = 1; "{0:T} RAM  {1} ({2}) = {3} MB" -f (Get-Date), $p.Name, $p.Id, [math]::Round($p.WorkingSet64 / 1MB) }
+    }
+    foreach ($port in @(Get-NetTCPConnection -State Listen).LocalPort | Sort-Object -Unique) {
+        if ($port -notin $knownPorts -and -not $warned["port$port"]) { $warned["port$port"] = 1; "{0:T} PORT {1} اتفتح جديد" -f (Get-Date), $port }
+    }
+    foreach ($s in $Services) {
+        $st = (Get-Service $s -ErrorAction SilentlyContinue).Status
+        if ($st -ne 'Running' -and -not $warned["svc$s"]) { $warned["svc$s"] = 1; "{0:T} SVC  {1} حالتها {2}" -f (Get-Date), $s, $st }
+    }
+    Start-Sleep 5
+}
+~~~
+
+**اتجرّب إزاي:** [[.\guard.ps1 -RamMB 100000 -Seconds 12]] (حد رام عالي جدًا) ومطبعش ولا سطر. وبعدين نفس الأمر و [[Start-Job]] في الخلفية بيفتح listener تجريبي على 45871 بعد ٤ ثواني:
+
+~~~text الناتج (7.7)
+7:10:46 AM PORT 45871 اتفتح جديد
+~~~
+
+**ليه التصميم ده:**
+- قراية بس: مفيش [[Stop-Process]] ولا [[Stop-Service]]. الأداة بتقولك وانت تقرر.
+- [[$warned]] hashtable: كل تنبيه بيتطبع **مرة واحدة**، من غيره نفس البرنامج التقيل هيتطبع كل ٥ ثواني.
+- البورتات بتتقارن بلستة أول ثانية، فالبورتات اللي كانت مفتوحة أصلًا مش بتعتبر «جديدة».
+
+«خليه بتاعك»: حدود من ملف JSON، أو تنبيه بصوت أو toast، أو تشغيله كل ربع ساعة بـ Task Scheduler (وحدة المهام المجدولة).` },
       ],
       items: [
         {
@@ -27,11 +267,76 @@ Stop-Process -Name node
 Stop-Process -Id 1234 -Force`,
           try: "افتح notepad واقفله بـ Stop-Process بالاسم.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-Process -Id $PID]] في 7 وفي 5.1.`, done: R`الاسم [[pwsh]] في 7 و [[powershell]] في 5.1، والـ Id هو نفسه [[$PID]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** شغّل عملية تجريبية: [[$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 60' -WindowStyle Hidden -PassThru]]، واقفلها بـ [[Stop-Process -Id $p.Id]]، وبعدين [[Get-Process -Id $p.Id]].`, done: R`آخر أمر بيطلع [[Cannot find a process with the process identifier]] ومعاه الرقم، يعني العملية دي بالذات اتقفلت وانت متأكد إنك مقفلتش حاجة تانية.` },
-            { lvl: 'تحدي', t: R`**ابني:** سطر بيقول برنامج شغال ولا لأ من غير error: [[if (Get-Process notepad -ErrorAction SilentlyContinue) { 'running' } else { 'not running' }]]. وجرّب [[Stop-Process -Name nosuchproc]] عشان تشوف الـ error اللي بتهرب منه.`, done: R`السطر بيطبع الحالة الصح وانت فاتح notepad وقافله، و [[Stop-Process -Name nosuchproc]] بيطلع [[Cannot find a process with the name "nosuchproc"]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** أكتر ٥ برامج بتاكل رام دلوقتي، ومعاهم عمود MB مقرّب بدل الـ bytes: [[Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, @{ n = 'MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }]].`, done: R`٥ سطور، والـ MB نازل من فوق لتحت، وأول اسم هو نفسه اللي فوق في Task Manager لما ترتّب بالـ Memory (الأرقام قريبة مش متطابقة لأن Task Manager بيحسب بطريقة تانية).` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة pwsh، لو كتبت [[Stop-Process -Name pwsh]] هيقفل إيه بالظبط؟ توقّع، وبعدين اتأكد **بـ [[-WhatIf]] بس**.`, done: R`عدد سطور [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] بيساوي [[@(Get-Process pwsh).Count]]، وواحد منهم رقمه [[$PID]]: يعني الأمر كان هيقفل كل نوافذ pwsh ومعاهم النافذة اللي انت فيها. وعشان كده [[-Id]] أأمن من [[-Name]].` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-Process -Id $PID]] في 7 وفي 5.1.`, done: R`الاسم [[pwsh]] في 7 و [[powershell]] في 5.1، والـ Id هو نفسه [[$PID]].`, sol: R`~~~powershell
+Get-Process -Id $PID
+(Get-Process -Id $PID).ProcessName
+(Get-Process -Id $PID).Id -eq $PID
+~~~
+
+~~~text الناتج (السطرين الأخيرين)
+7.7:  pwsh        True
+5.1:  powershell  True
+~~~
+
+**ليه:** [[$PID]] متغير تلقائي فيه رقم العملية بتاعة النافذة اللي انت فيها. فـ [[Get-Process -Id $PID]] بيجيب نفسه. PowerShell 7 برنامج اسمه [[pwsh.exe]]، و Windows PowerShell 5.1 اسمه [[powershell.exe]]، والاتنين ممكن يبقوا مفتوحين جنب بعض. ده نفسه أسرع طريقة تعرف انت في أنهي نسخة لو الـ prompt مش باين عليه (والتانية [[$PSVersionTable.PSVersion]]).` },
+            { lvl: 'تطبيق', t: R`**مسألة:** شغّل عملية تجريبية: [[$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 60' -WindowStyle Hidden -PassThru]]، واقفلها بـ [[Stop-Process -Id $p.Id]]، وبعدين [[Get-Process -Id $p.Id]].`, done: R`آخر أمر بيطلع [[Cannot find a process with the process identifier]] ومعاه الرقم، يعني العملية دي بالذات اتقفلت وانت متأكد إنك مقفلتش حاجة تانية.`, sol: R`~~~powershell
+$p = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 60' -WindowStyle Hidden -PassThru
+$p.HasExited
+Stop-Process -Id $p.Id
+Get-Process -Id $p.Id
+~~~
+
+~~~text الناتج (7.7؛ الرقم بيتغيّر)
+False
+Get-Process: Cannot find a process with the process identifier 10296.
+~~~
+
+**ليه:** [[-PassThru]] بيرجّع object العملية اللي اتفتحت، فمعاك [[$p.Id]] بالظبط. [[Stop-Process -Id]] بيقفل الرقم ده بس، فمستحيل يقفل نافذة pwsh تانية. وبعد القفل [[Get-Process -Id]] بيقول إن الرقم مش موجود: ده التأكيد. في 5.1 نفس الرسالة بالشكل القديم ([[Get-Process : Cannot find a process with the process identifier ...]])، ولو [[pwsh]] مش متسطب عندك اكتب [[powershell]] مكانه.` },
+            { lvl: 'تحدي', t: R`**ابني:** سطر بيقول برنامج شغال ولا لأ من غير error: [[if (Get-Process notepad -ErrorAction SilentlyContinue) { 'running' } else { 'not running' }]]. وجرّب [[Stop-Process -Name nosuchproc]] عشان تشوف الـ error اللي بتهرب منه.`, done: R`السطر بيطبع الحالة الصح وانت فاتح notepad وقافله، و [[Stop-Process -Name nosuchproc]] بيطلع [[Cannot find a process with the name "nosuchproc"]].`, sol: R`~~~powershell
+if (Get-Process notepad -ErrorAction SilentlyContinue) { 'running' } else { 'not running' }
+Stop-Process -Name nosuchproc
+~~~
+
+~~~text الناتج (Notepad مقفول، 7.7)
+not running
+Stop-Process: Cannot find a process with the name "nosuchproc". Verify the process name and call the cmdlet again.
+~~~
+
+وبعد ما فتحت Notepad نفس السطر الأول طبع [[running]]، وبعد ما قفلته رجع [[not running]] (7.7 و 5.1).
+
+**ليه:** [[Get-Process notepad]] بيرجّع العمليات لو موجودة، ولا حاجة لو مش موجودة، و [[-ErrorAction SilentlyContinue]] بيخفي الـ error بتاع «مش لاقي». والـ if بيعتبر «فيه حاجة» True و «ولا حاجة» False.
+
+**حاجة اتشافت في التجربة على ويندوز 11:** [[Start-Process notepad -PassThru]] فتح **عمليتين** باسم notepad، و [[Stop-Process -Id $n.Id]] قفل واحدة بس والتانية فضلت (والسطر فضل يقول [[running]]). Notepad الجديد بيسلّم الشغل لعملية تانية. فلو فتحت برنامج من سكربت وعايز تقفله، اتأكد بـ [[Get-Process]] بعد القفل، وماتفترضش إن الـ Id اللي رجعلك هو البرنامج كله.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** أكتر ٥ برامج بتاكل رام دلوقتي، ومعاهم عمود MB مقرّب بدل الـ bytes: [[Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, @{ n = 'MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }]].`, done: R`٥ سطور، والـ MB نازل من فوق لتحت، وأول اسم هو نفسه اللي فوق في Task Manager لما ترتّب بالـ Memory (الأرقام قريبة مش متطابقة لأن Task Manager بيحسب بطريقة تانية).`, sol: R`~~~powershell
+Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, @{ n = 'MB'; e = { [math]::Round($_.WorkingSet64 / 1MB) } }
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7؛ أسامي البرامج اتشالت)
+Name MB
+---- --
+app1 4758
+app2 1717
+app3 1660
+app4 1193
+app5 1186
+~~~
+
+**ليه:** [[WorkingSet64]] الرام اللي العملية ماسكاها دلوقتي بالبايت، والقسمة على [[1MB]] بتحوّل لميجا. والـ 64 مهمة: [[WorkingSet]] القديمة رقم 32 bit وبتلف لأي عملية فوق ٢ جيجا (زي app1 هنا). Task Manager بيعرض «Memory (private working set)» وده جزء من الـ working set، فأرقامه أقل شوية، بس الترتيب غالبًا واحد. لو عايز نفس رقم Task Manager تقريبًا: [[PrivateMemorySize64]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة pwsh، لو كتبت [[Stop-Process -Name pwsh]] هيقفل إيه بالظبط؟ توقّع، وبعدين اتأكد **بـ [[-WhatIf]] بس**.`, done: R`عدد سطور [[What if: Performing the operation "Stop-Process" on target "pwsh (...)"]] بيساوي [[@(Get-Process pwsh).Count]]، وواحد منهم رقمه [[$PID]]: يعني الأمر كان هيقفل كل نوافذ pwsh ومعاهم النافذة اللي انت فيها. وعشان كده [[-Id]] أأمن من [[-Name]].`, sol: R`~~~powershell
+Stop-Process -Name pwsh -WhatIf
+@(Get-Process pwsh).Count
+(Get-Process pwsh).Id -contains $PID
+~~~
+
+~~~text الناتج (7.7؛ ٣ نوافذ pwsh مفتوحة، الأرقام بتتغيّر)
+What if: Performing the operation "Stop-Process" on target "pwsh (4568)".
+What if: Performing the operation "Stop-Process" on target "pwsh (5864)".
+What if: Performing the operation "Stop-Process" on target "pwsh (21172)".
+3
+True
+~~~
+
+**ليه:** [[-Name pwsh]] بيقفل **كل** عملية اسمها pwsh، ومنهم النافذة اللي انت كاتب فيها (السطر الأخير True = رقمك في اللستة). [[-WhatIf]] بيطبع اللي كان هيحصل من غير ما يعمله. في 5.1 نفس الفكرة بـ [[powershell]]. القاعدة: [[-Name]] لما تكون عايز تقفل البرنامج كله فعلًا، و [[-Id]] لما تقصد عملية واحدة.` },
           ],
           flag: "danger",
           deep: {
@@ -144,9 +449,51 @@ Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProce
 Stop-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess -Force`,
           try: "شغّل [[npx http-server -p 3000]] واقفله من نافذة تانية بالبورت.",
           practice: [
-            { lvl: 'سريع', t: R`[[Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess -First 10]].`, done: R`جدول بورتات مترتبة، وكل بورت قصاده رقم عملية تقدر تجيب اسمها بـ [[Get-Process -Id]].` },
-            { lvl: 'تطبيق', t: R`افتح بورت تجريبي من PowerShell نفسه: [[$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()]]، وبعدين [[Get-NetTCPConnection -LocalPort 45871 -State Listen]]، وبعدين [[$l.Stop()]] واسأل تاني.`, done: R`وهو شغال: [[LocalAddress]] بـ [[127.0.0.1]] و [[OwningProcess]] بيساوي [[$PID]]. بعد Stop: error فيه [[No matching MSFT_NetTCPConnection objects found]]، في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`سطر بيطبع لكل بورت Listen اسم البرنامج اللي ماسكه بدل الرقم: [[Get-NetTCPConnection -State Listen | Select-Object LocalPort, @{ n = 'Name'; e = { (Get-Process -Id $_.OwningProcess).ProcessName } } | Sort-Object LocalPort -Unique]].`, done: R`كل سطر فيه بورت واسم برنامج، ولو الـ listener التجريبي شغال، البورت 45871 قصاده [[pwsh]] أو [[powershell]] حسب النافذة.` },
+            { lvl: 'سريع', t: R`[[Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess -First 10]].`, done: R`جدول بورتات مترتبة، وكل بورت قصاده رقم عملية تقدر تجيب اسمها بـ [[Get-Process -Id]].`, sol: R`~~~powershell
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Select-Object LocalAddress, LocalPort, OwningProcess -First 10
+~~~
+
+~~~text الناتج (مختصر؛ عمود الاسم جاي من Get-Process -Id OwningProcess، والعنوان المحلي اتغيّر)
+LocalAddress  LocalPort Name
+------------  --------- ----
+0.0.0.0             135 svchost
+::                  135 svchost
+192.168.1.65        139 System
+::                  445 System
+127.0.0.1          1001 System
+0.0.0.0            5040 svchost
+~~~
+
+**اقرا الجدول:** [[0.0.0.0]] و [[::]] = البورت مفتوح على كل كروت الشبكة (IPv4 و IPv6)، يعني أي جهاز على الشبكة يقدر يوصله لو الـ firewall سايبه. [[127.0.0.1]] = الجهاز نفسه بس. وعنوان زي [[192.168.1.65]] = كارت واحد بعينه. [[135]] و [[139]] و [[445]] بورتات ويندوز معروفة (RPC و NetBIOS و SMB)، و [[System]] = الـ kernel نفسه. وكل رقم في [[OwningProcess]] تقدر تسأل عنه: [[Get-Process -Id 1234]].` },
+            { lvl: 'تطبيق', t: R`افتح بورت تجريبي من PowerShell نفسه: [[$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()]]، وبعدين [[Get-NetTCPConnection -LocalPort 45871 -State Listen]]، وبعدين [[$l.Stop()]] واسأل تاني.`, done: R`وهو شغال: [[LocalAddress]] بـ [[127.0.0.1]] و [[OwningProcess]] بيساوي [[$PID]]. بعد Stop: error فيه [[No matching MSFT_NetTCPConnection objects found]]، في 7 و 5.1.`, sol: R`~~~powershell
+$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()
+$c = Get-NetTCPConnection -LocalPort 45871 -State Listen
+"$($c.LocalAddress) $($c.LocalPort) $($c.State) owner=me:$($c.OwningProcess -eq $PID)"
+$l.Stop()
+Get-NetTCPConnection -LocalPort 45871 -State Listen
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+127.0.0.1 45871 Listen owner=me:True
+Get-NetTCPConnection: No matching MSFT_NetTCPConnection objects found by CIM query for instances of the ROOT/StandardCimv2/MSFT_NetTCPConnection class on the  CIM server: SELECT * FROM MSFT_NetTCPConnection  WHERE ((LocalPort = 45871)) AND ((State = 2)). Verify query parameters and retry.
+~~~
+
+**ليه:** [[TcpListener]] كلاس .NET بيفتح بورت ويستنى اتصالات، و [[Loopback]] = [[127.0.0.1]]، فمحدش من برّه الجهاز يشوفه ومحتاجش أدمن ولا firewall. [[OwningProcess]] = [[$PID]] لأن النافذة نفسها هي اللي فتحته. وبعد [[Stop()]] مفيش حاجة على البورت، و [[Get-NetTCPConnection]] بيرجّع error مش لستة فاضية، فلو هتستخدمه في if زوّد [[-ErrorAction SilentlyContinue]]. (اخترنا بورت عالي زي 45871 عشان غالبًا محدش ماسكه.)` },
+            { lvl: 'تحدي', t: R`سطر بيطبع لكل بورت Listen اسم البرنامج اللي ماسكه بدل الرقم: [[Get-NetTCPConnection -State Listen | Select-Object LocalPort, @{ n = 'Name'; e = { (Get-Process -Id $_.OwningProcess).ProcessName } } | Sort-Object LocalPort -Unique]].`, done: R`كل سطر فيه بورت واسم برنامج، ولو الـ listener التجريبي شغال، البورت 45871 قصاده [[pwsh]] أو [[powershell]] حسب النافذة.`, sol: R`~~~powershell
+$l = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 45871); $l.Start()
+Get-NetTCPConnection -State Listen -LocalPort 45871 |
+    Select-Object LocalPort, @{ n = 'Name'; e = { (Get-Process -Id $_.OwningProcess).ProcessName } } |
+    Sort-Object LocalPort -Unique
+$l.Stop()
+~~~
+
+~~~text الناتج (7.7؛ في 5.1 الاسم powershell)
+LocalPort Name
+--------- ----
+    45871 pwsh
+~~~
+
+**ليه:** العمود المحسوب بيسأل [[Get-Process]] عن كل رقم ويحط الاسم مكانه. و [[Sort-Object LocalPort -Unique]] عشان البورت الواحد بيظهر مرتين لو مفتوح على IPv4 و IPv6 ([[0.0.0.0]] و [[::]] زي التمرين اللي فات). من غير [[-LocalPort]] بيطلع كل البورتات بأسامي برامجها، وده بديل [[netstat -ano]] بس بأسامي. (هنا فلترنا على البورت التجريبي عشان باقي بورتات الجهاز بتعتمد على البرامج اللي عندك.)` },
           ],
           deep: {
             why: R`أشهر error لأي حد بيشغّل سيرفر محلي: [[EADDRINUSE]]، يعني سيرفر قديم لسه ماسك البورت (غالبًا node في نافذة نسيتها). الأمر ده بيوصلك للبرنامج ويقفله في سطر، زي [[lsof -i]] و [[ss -tlnp]] في لينكس.`,
@@ -266,11 +613,79 @@ Start-Process powershell -Verb RunAs
 ii .`,
           try: "افتح الفولدر الحالي في Explorer بـ [[ii .]].",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** افتح صفحة مساعدة PowerShell في المتصفح: [[Start-Process 'https://learn.microsoft.com/powershell/']].`, done: R`المتصفح الافتراضي اتفتح على الصفحة، والـ prompt رجعلك على طول من غير ما يستنى المتصفح يتقفل.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعرف الـ exit code بتاع برنامج اتشغّل في نافذة لوحده: [[(Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'exit 3' -Wait -PassThru).ExitCode]].`, done: R`بيطبع [[3]]. من غير [[-Wait]] الأمر بيرجع قبل ما البرنامج يخلص، ومن غير [[-PassThru]] مفيش object تسأله عن ExitCode أصلًا.` },
-            { lvl: 'تحدي', t: R`**ابني:** شغّل أمر واحفظ ناتجه في ملف من غير ما تفتح نافذة: [[Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Get-Date -Format yyyy' -Wait -NoNewWindow -RedirectStandardOutput out.txt]].`, done: R`[[Get-Content out.txt]] بيطبع السنة الحالية، ومفيش نافذة اتفتحت. لو [[pwsh]] مش موجود عندك، نفس السطر بـ [[powershell]] شغال.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اعمل [['"ran with space"' | Set-Content 'my script.ps1']]، وبعدين [[Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\my script.ps1" -Wait -NoNewWindow]]. السكربت مش بيشتغل؛ اعرف ليه وصلّحه.`, done: R`pwsh بيطلع [[The argument '...\my' is not recognized as the name of a script file.]] (و 5.1 بيقول [[failed because the file does not have a '.ps1' extension]]): Start-Process بيلزق الـ arguments بمسافات من غير تنصيص. والتصليح تنصيص جوه القيمة نفسها: [['"' + "$PWD\my script.ps1" + '"']]، والناتج [[ran with space]].` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** شغّل ٣ عمليات مخفية بتنام ١ و ٢ و ٣ ثواني بـ [[-PassThru]] واستنّاهم كلهم بـ [[Wait-Process]]، وقيس الوقت كله بـ [[Measure-Command]]. قارنه بمجموع الأوقات.`, done: R`[[Measure-Command { $ps = 1..3 | % { Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "Start-Sleep $_" -PassThru -WindowStyle Hidden }; $ps | Wait-Process }]] بيطلع حوالي ٣ ونص ثانية (عندنا 3.6 في 7 و 3.4 في 5.1) مش ٦: العمليات اشتغلت جنب بعض والوقت = أطولهم + وقت الفتح.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** افتح صفحة مساعدة PowerShell في المتصفح: [[Start-Process 'https://learn.microsoft.com/powershell/']].`, done: R`المتصفح الافتراضي اتفتح على الصفحة، والـ prompt رجعلك على طول من غير ما يستنى المتصفح يتقفل.`, sol: R`**من التوثيق والتجربة على أوامر شبيهة** (الأمر ده بيفتح المتصفح على شاشتك، فماشغّلناهوش في التجربة الأوتوماتيك):
+
+~~~powershell
+Start-Process 'https://learn.microsoft.com/powershell/'
+~~~
+
+**اللي بيحصل:** [[Start-Process]] لما تديله لينك مش برنامج، بيطلب من ويندوز «افتح ده بالبرنامج الافتراضي»، زي ما تدوس دبل كليك. فالمتصفح الافتراضي بيفتح على الصفحة. والـ prompt بيرجعلك على طول لأن [[Start-Process]] مبيستناش غير لو كتبت [[-Wait]] (التمرين اللي جاي بيقيس ده بالظبط على pwsh مخفي: من غير [[-Wait]] العملية كانت لسه شغالة لما السطر خلص).
+
+**أشكال تانية بنفس الفكرة:** [[Start-Process report.pdf]] يفتح الملف ببرنامجه، و [[Start-Process .]] أو [[ii .]] يفتح الفولدر في Explorer.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعرف الـ exit code بتاع برنامج اتشغّل في نافذة لوحده: [[(Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'exit 3' -Wait -PassThru).ExitCode]].`, done: R`بيطبع [[3]]. من غير [[-Wait]] الأمر بيرجع قبل ما البرنامج يخلص، ومن غير [[-PassThru]] مفيش object تسأله عن ExitCode أصلًا.`, sol: R`~~~powershell
+(Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'exit 3' -Wait -PassThru).ExitCode
+$np = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 2; exit 3' -PassThru
+"nowait exited=$($np.HasExited) code=[$($np.ExitCode)]"
+$x = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'exit 3' -Wait
+"no passthru: [$x]"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+3
+nowait exited=False code=[]
+no passthru: []
+~~~
+
+**ليه:** [[-Wait]] بيستنى العملية تخلص، و [[-PassThru]] بيرجّع object العملية فتسأله عن [[ExitCode]]. من غير [[-Wait]] السطر رجع والعملية لسه شغالة ([[HasExited]] = False) والـ ExitCode فاضي. ومن غير [[-PassThru]] الأمر مبيرجّعش حاجة خالص. (في التجربة زوّدنا [[-WindowStyle Hidden]] عشان النوافذ متفتحش.)` },
+            { lvl: 'تحدي', t: R`**ابني:** شغّل أمر واحفظ ناتجه في ملف من غير ما تفتح نافذة: [[Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Get-Date -Format yyyy' -Wait -NoNewWindow -RedirectStandardOutput out.txt]].`, done: R`[[Get-Content out.txt]] بيطبع السنة الحالية، ومفيش نافذة اتفتحت. لو [[pwsh]] مش موجود عندك، نفس السطر بـ [[powershell]] شغال.`, sol: R`~~~powershell
+Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Get-Date -Format yyyy' -Wait -NoNewWindow -RedirectStandardOutput out.txt
+Get-Content out.txt
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+2026
+~~~
+
+**ليه:** [[-NoNewWindow]] بيشغّل البرنامج في نفس الكونسول بدل نافذة جديدة، و [[-RedirectStandardOutput]] بيبعت ناتجه لملف بدل الشاشة. و [[-Wait]] لازم عشان الملف يتكتب كامل قبل ما تقراه. فيه كمان [[-RedirectStandardError]] للأخطاء، والتمرين اللي جاي بيستخدمه. (لو هتشغّل برنامج وعايز ناتجه في متغير، [[&]] أبسط: [[$y = & pwsh -NoProfile -Command 'Get-Date -Format yyyy']].)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اعمل [['"ran with space"' | Set-Content 'my script.ps1']]، وبعدين [[Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\my script.ps1" -Wait -NoNewWindow]]. السكربت مش بيشتغل؛ اعرف ليه وصلّحه.`, done: R`pwsh بيطلع [[The argument '...\my' is not recognized as the name of a script file.]] (و 5.1 بيقول [[failed because the file does not have a '.ps1' extension]]): Start-Process بيلزق الـ arguments بمسافات من غير تنصيص. والتصليح تنصيص جوه القيمة نفسها: [['"' + "$PWD\my script.ps1" + '"']]، والناتج [[ran with space]].`, sol: R`~~~powershell
+'"ran with space"' | Set-Content 'my script.ps1'
+Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\my script.ps1" -Wait -NoNewWindow
+~~~
+
+~~~text الناتج في 7.7 (أول سطر الـ error، وبعده pwsh بيطبع طريقة الاستخدام)
+The argument 'C:\Users\student\lab\my' is not recognized as the name of a script file. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+~~~
+
+~~~text الناتج في 5.1
+Processing -File 'C:\Users\student\lab\my' failed because the file does not have a '.ps1' extension. Specify a valid Windows PowerShell script file name, and then try again.
+~~~
+
+**ليه:** [[-ArgumentList]] بيلزّق العناصر بمسافة بينهم ويبعتهم كسطر واحد، من غير ما يحط علامات تنصيص حوالين اللي فيه مسافة. فالبرنامج استلم [[-File C:\Users\student\lab\my script.ps1]] وفهم إن الملف اسمه [[...\my]] و [[script.ps1]] argument تاني.
+
+**التصليح:** تنصيص جوه القيمة نفسها:
+
+~~~powershell
+Start-Process pwsh -ArgumentList '-NoProfile', '-File', ('"' + "$PWD\my script.ps1" + '"') -Wait -NoNewWindow
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+ran with space
+~~~
+
+ده بيحصل في أي مسار فيه مسافة: [[Program Files]]، أو فولدر يوزر اسمه فيه مسافة. [[&]] مبيقعش في الغلطة دي لأنه بيبعت كل argument لوحده (درس الـ call operator).` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** شغّل ٣ عمليات مخفية بتنام ١ و ٢ و ٣ ثواني بـ [[-PassThru]] واستنّاهم كلهم بـ [[Wait-Process]]، وقيس الوقت كله بـ [[Measure-Command]]. قارنه بمجموع الأوقات.`, done: R`[[Measure-Command { $ps = 1..3 | % { Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "Start-Sleep $_" -PassThru -WindowStyle Hidden }; $ps | Wait-Process }]] بيطلع حوالي ٣ ونص ثانية (عندنا 3.7 في 7 و 3.6 في 5.1) مش ٦: العمليات اشتغلت جنب بعض والوقت = أطولهم + وقت الفتح.`, sol: R`~~~powershell
+Measure-Command {
+    $ps = 1..3 | ForEach-Object { Start-Process pwsh -ArgumentList '-NoProfile', '-Command', "Start-Sleep $_" -PassThru -WindowStyle Hidden }
+    $ps | Wait-Process
+} | Select-Object -ExpandProperty TotalSeconds
+~~~
+
+~~~text الناتج بالثواني (جهاز التجربة)
+7.7:  3.7
+5.1:  3.6
+~~~
+
+**ليه:** [[Start-Process]] من غير [[-Wait]] بيرجع على طول، فالتلات عمليات بدأوا ورا بعض في جزء من الثانية واشتغلوا **جنب بعض**. [[Wait-Process]] بيستنى كل اللي اتبعتله يخلصوا. فالوقت = أطول واحدة (٣ ثواني) + وقت فتح pwsh (حوالي نص ثانية)، مش ١ + ٢ + ٣ = ٦. ده أبسط شكل للشغل المتوازي في PowerShell؛ وحدة الـ jobs فيها طرق أنضف ([[Start-Job]] و [[ForEach-Object -Parallel]] في 7).` },
           ],
           deep: {
             why: R`عايز تفتح لينك أو ملف بالبرنامج بتاعه، أو تفتح PowerShell كأدمن من غير ما تقفل اللي انت فيه، أو سكربت يشغّل برنامج ويستناه يخلص. Start-Process بيعمل الحاجات دي كلها، زي [[start]] في CMD و [[xdg-open]] في لينكس.`,
@@ -386,11 +801,78 @@ $chromeArgs = @("--headless=new", "--screenshot=$env:TEMP\page.png", "http://loc
 & $chrome $chromeArgs`,
           try: R`اكتب [["C:\Program Files\nodejs\node.exe" --version]] وشوف الـ error، وبعدين حط [[&]] قبلها.`,
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** شغّل برنامج مساره في متغير جاهز من ويندوز: [[& $env:ComSpec /c ver]].`, done: R`[[$env:ComSpec]] مسار [[cmd.exe]]، والناتج سطر فيه [[Microsoft Windows]] ورقم الـ Version، وده نفس اللي بيطلع لو كتبت [[ver]] في CMD.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[& powershell -NoProfile -Command 'exit 5'; $LASTEXITCODE]].`, done: R`بيطبع [[5]]. مع [[&]] البرنامج بيشتغل في نفس النافذة وكوده بيتحط في [[$LASTEXITCODE]] لوحده، من غير Start-Process.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** ابعت arguments فيها مسافات وعلامات تنصيص من array: [[$exe = (Get-Process -Id $PID).Path; $a = @('-NoProfile', '-Command', 'Write-Output "args ok"'); & $exe $a]]. جرّبه في 7 وفي 5.1.`, done: R`في 7 بيطبع سطر واحد [[args ok]]. في 5.1 بيطبع سطرين ([[args]] و [[ok]]): 5.1 بيشيل علامات التنصيص الجوّانية وهو بيبعت الكلام للبرنامج. فلو سكربتك لازم يشتغل في 5.1، متعتمدش على تنصيص جوه argument.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$exe = (Get-Process -Id $PID).Path; $exe -NoProfile -Command 1]]. اقرا الرسالة وصلّحه بحرف واحد.`, done: R`الرسالة [[Unexpected token '-NoProfile' in expression or statement.]]: من غير [[&]] المتغير بيتقرا كقيمة (نص) مش كأمر. و [[& $exe -NoProfile -Command 1]] بيطبع [[1]]، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**ابني:** سطرين بيشغّلوا برنامج خارجي ويقفوا لو فشل: [[& cmd /c exit 3; if ($LASTEXITCODE -ne 0) { throw "failed with $LASTEXITCODE" }]]. جرّبه بـ [[exit 0]] وبـ [[exit 3]].`, done: R`مع [[exit 0]] مفيش أي ناتج، ومع [[exit 3]] بيطلع error فيه [[failed with 3]]. لأن البرامج الخارجية مبتعملش error في PowerShell لوحدها، لازم انت تسأل [[$LASTEXITCODE]].` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** شغّل برنامج مساره في متغير جاهز من ويندوز: [[& $env:ComSpec /c ver]].`, done: R`[[$env:ComSpec]] مسار [[cmd.exe]]، والناتج سطر فيه [[Microsoft Windows]] ورقم الـ Version، وده نفس اللي بيطلع لو كتبت [[ver]] في CMD.`, sol: R`~~~powershell
+& $env:ComSpec /c ver
+$env:ComSpec
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+
+Microsoft Windows [Version 10.0.26300.10253]
+C:\WINDOWS\system32\cmd.exe
+~~~
+
+**ليه:** [[$env:ComSpec]] متغير بيئة ويندوز بيحطه دايمًا، وفيه مسار [[cmd.exe]]. [[&]] بيقول «شغّل اللي في المتغير ده كأمر». و [[/c ver]] = «نفّذ [[ver]] واقفل». الفايدة إن السطر بيشتغل حتى لو ويندوز متسطب على درايف تاني، لأنك مش كاتب المسار بإيدك. (رقم الـ Version بيختلف حسب تحديث جهازك.)` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[& powershell -NoProfile -Command 'exit 5'; $LASTEXITCODE]].`, done: R`بيطبع [[5]]. مع [[&]] البرنامج بيشتغل في نفس النافذة وكوده بيتحط في [[$LASTEXITCODE]] لوحده، من غير Start-Process.`, sol: R`~~~powershell
+& powershell -NoProfile -Command 'exit 5'; $LASTEXITCODE
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+5
+~~~
+
+**ليه:** مع [[&]] (أو لما تكتب اسم البرنامج على طول) البرنامج بيشتغل جوه نفس النافذة، و PowerShell بيستناه لوحده، وكود الخروج بيتحط في [[$LASTEXITCODE]]. ده أبسط من [[Start-Process -Wait -PassThru]]، فاستخدمه لأي برنامج console عادي (git و npm و node...)، وسيب [[Start-Process]] لما تحتاج نافذة منفصلة أو برنامج GUI أو تشغيل بصلاحيات تانية.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** ابعت arguments فيها مسافات وعلامات تنصيص من array: [[$exe = (Get-Process -Id $PID).Path; $a = @('-NoProfile', '-Command', 'Write-Output "args ok"'); & $exe $a]]. جرّبه في 7 وفي 5.1.`, done: R`في 7 بيطبع سطر واحد [[args ok]]. في 5.1 بيطبع سطرين ([[args]] و [[ok]]): 5.1 بيشيل علامات التنصيص الجوّانية وهو بيبعت الكلام للبرنامج. فلو سكربتك لازم يشتغل في 5.1، متعتمدش على تنصيص جوه argument.`, sol: R`~~~powershell
+$exe = (Get-Process -Id $PID).Path
+$a = @('-NoProfile', '-Command', 'Write-Output "args ok"')
+& $exe $a
+~~~
+
+~~~text الناتج في 7.7
+args ok
+~~~
+
+~~~text الناتج في 5.1
+args
+ok
+~~~
+
+**ليه:** لما تدّي [[&]] array، كل عنصر بيبقى argument لوحده. بس البرنامج في الآخر بيستلم سطر نص واحد، و PowerShell لازم يبنيه. 7 (من 7.3) بيهرب علامات التنصيص الجوّانية صح، فالبرنامج استلم [[Write-Output "args ok"]] كاملة. 5.1 بيشيل علامات التنصيص الجوّانية، فالبرنامج استلم [[Write-Output args ok]] = كلمتين = سطرين. ده الإعداد [[$PSNativeCommandArgumentPassing]] في 7 (قيمته الافتراضية [[Windows]]).
+
+**لو لازم يشتغل في الاتنين:** ابعد عن التنصيص الجوّاني: [['Write-Output ''args ok''']] (single quotes جوه، اتعملت مرتين عشان تتهرب)، أو ابعت السكربت بـ [[-EncodedCommand]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$exe = (Get-Process -Id $PID).Path; $exe -NoProfile -Command 1]]. اقرا الرسالة وصلّحه بحرف واحد.`, done: R`الرسالة [[Unexpected token '-NoProfile' in expression or statement.]]: من غير [[&]] المتغير بيتقرا كقيمة (نص) مش كأمر. و [[& $exe -NoProfile -Command 1]] بيطبع [[1]]، في 7 و 5.1.`, sol: R`~~~powershell
+$exe = (Get-Process -Id $PID).Path
+$exe -NoProfile -Command 1
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ ده parse error فالسطر كله مبيتنفّذش)
+Unexpected token '-NoProfile' in expression or statement.
+Unexpected token '-Command' in expression or statement.
+~~~
+
+**التصليح:**
+
+~~~powershell
+& $exe -NoProfile -Command 1
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+1
+~~~
+
+**ليه:** لما السطر يبدأ بمتغير، PowerShell بيقراه في «expression mode»: قيمة، زي [[$x + 1]]. فالـ [[-NoProfile]] بعده ملهوش معنى كعامل. [[&]] بيحوّل السطر لـ «command mode»: اللي بعده أمر واللي بعدها arguments. نفس الحاجة لو المسار مكتوب بين علامات تنصيص: [['C:\Program Files\Git\cmd\git.exe' --version]] بيقع، و [[& 'C:\Program Files\Git\cmd\git.exe' --version]] بيشتغل.` },
+            { lvl: 'تطبيق', t: R`**ابني:** سطرين بيشغّلوا برنامج خارجي ويقفوا لو فشل: [[& cmd /c exit 3; if ($LASTEXITCODE -ne 0) { throw "failed with $LASTEXITCODE" }]]. جرّبه بـ [[exit 0]] وبـ [[exit 3]].`, done: R`مع [[exit 0]] مفيش أي ناتج، ومع [[exit 3]] بيطلع error فيه [[failed with 3]]. لأن البرامج الخارجية مبتعملش error في PowerShell لوحدها، لازم انت تسأل [[$LASTEXITCODE]].`, sol: R`~~~powershell
+& cmd /c exit 0; if ($LASTEXITCODE -ne 0) { throw "failed with $LASTEXITCODE" }
+& cmd /c exit 3; if ($LASTEXITCODE -ne 0) { throw "failed with $LASTEXITCODE" }
+~~~
+
+~~~text الناتج (7.7؛ السطر الأول مطبعش حاجة)
+Exception: failed with 3
+~~~
+
+**ليه:** البرنامج الخارجي لما يفشل بيرجّع كود غير صفر، بس PowerShell مبيعتبرهوش error (مفيش أحمر، والسكربت بيكمل). فلازم تسأل [[$LASTEXITCODE]] بعد كل برنامج مهم. [[throw]] بيوقف السكربت برسالتك. في 5.1 الرسالة نفسها [[failed with 3]] بشكل الـ error القديم.
+
+وفي 7.4+ فيه اختصار: [[$PSNativeCommandUseErrorActionPreference = $true]] مع [[$ErrorActionPreference = 'Stop']] بيخلّي أي كود غير صفر يوقف السكربت لوحده، بس ده مش في 5.1.` },
           ],
           deep: {
             why: "أي برنامج في [[C:\\Program Files]] مساره فيه مسافة، فلازم يتحط بين علامات تنصيص. بس في PowerShell أي حاجة بين علامات تنصيص في أول السطر بتبقى نص مش أمر، فبيطلعلك error غريب أو المسار يتطبع وخلاص.",
@@ -537,9 +1019,54 @@ foreach ($p in $pages) {
 ii $outDir`,
           try: "شغّل موقعك محليًا، وغيّر اللستة لصفحاتك، وقارن صورة اللابتوب بصورة الموبايل.",
           practice: [
-            { lvl: 'سريع', t: R`صوّر صفحة واحدة بس بـ Chrome (أو Edge: [[msedge.exe]] Chromium برضه وبيقبل نفس الـ flags، اتجرّب): غيّر [[$pages]] لعنصر واحد فيه [[https://example.com]].`, done: R`ملف الصورة موجود و [[(Get-Item $out).Length]] أكبر من صفر، والسطر اللي اتطبع [[OK]] مش [[FAIL]].` },
-            { lvl: 'تطبيق', t: R`صوّر نفس الصفحة بمقاس موبايل [[390,844]]، واتأكد من أبعاد الصورة: [[Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()]].`, done: R`بيطبع [[390x844]] بالظبط (اتجرّب في 7 و 5.1 بـ Chrome)، يعني [[--window-size]] هو مقاس الصورة.` },
-            { lvl: 'تحدي', t: R`زوّد فحص: لو الصورة أصغر من ١٠ KB اعتبرها FAIL (غالبًا صفحة فاضية أو error)، وفي الآخر اطبع عدد OK و FAIL واخرج بـ [[exit 1]] لو فيه FAIL.`, done: R`صفحة HTML فيها عنوان واحد بس بتطلع صورة حوالي ٣ KB فبتبقى FAIL، وصفحة موقعك الحقيقية بتبقى OK، و [[$LASTEXITCODE]] بعد السكربت بيقول [[1]] لو فيه ولو صورة واحدة فاشلة.` },
+            { lvl: 'سريع', t: R`صوّر صفحة واحدة بس بـ Chrome (أو Edge: [[msedge.exe]] Chromium برضه وبيقبل نفس الـ flags، اتجرّب): غيّر [[$pages]] لعنصر واحد فيه [[https://example.com]].`, done: R`ملف الصورة موجود و [[(Get-Item $out).Length]] أكبر من صفر، والسطر اللي اتطبع [[OK]] مش [[FAIL]].`, sol: R`~~~powershell
+$pages = @( @{ file = "example.png"; url = "https://example.com"; w = 1440; h = 900 } )
+~~~
+
+(وباقي السكربت زي الدرس.)
+
+~~~text الناتج (Chrome، 7.7 و 5.1)
+OK   example.png
+~~~
+
+و [[(Get-Item $out).Length]] = [[38340]] بايت.
+
+**ليه:** السكربت بيمسح الصورة القديمة الأول، فـ [[Test-Path]] بعد Chrome معناه إن Chrome كتب صورة **دلوقتي**. وحجم أكبر من صفر معناه إن الصورة مش ملف فاضي. لو بتجرّب بـ Edge: [[$chrome = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"]] ونفس الـ flags.` },
+            { lvl: 'تطبيق', t: R`صوّر نفس الصفحة بمقاس موبايل [[390,844]]، واتأكد من أبعاد الصورة: [[Add-Type -AssemblyName System.Drawing; $img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()]].`, done: R`بيطبع [[390x844]] بالظبط (اتجرّب في 7 و 5.1 بـ Chrome)، يعني [[--window-size]] هو مقاس الصورة.`, sol: R`~~~powershell
+$pages = @( @{ file = "example-m.png"; url = "https://example.com"; w = 390; h = 844 } )
+# بعد السكربت:
+Add-Type -AssemblyName System.Drawing
+$img = [System.Drawing.Image]::FromFile($out); "$($img.Width)x$($img.Height)"; $img.Dispose()
+~~~
+
+~~~text الناتج (Chrome، 7.7 و 5.1)
+390x844
+~~~
+
+**ليه:** [[System.Drawing]] مكتبة .NET بتقرا الصور، و [[Add-Type]] بيحمّلها. والأبعاد = [[--window-size]] بالظبط. [[$img.Dispose()]] مهم: من غيره الملف بيفضل مقفول عند PowerShell ومتقدرش تمسحه أو تكتب فوقه في التشغيلة الجاية. (لو عايز صورة الصفحة كلها مش أول شاشة بس، ده محتاج أداة زي Playwright، Chrome headless بيصوّر مقاس النافذة.)` },
+            { lvl: 'تحدي', t: R`زوّد فحص: لو الصورة أصغر من ١٠ KB اعتبرها FAIL (غالبًا صفحة فاضية أو error)، وفي الآخر اطبع عدد OK و FAIL واخرج بـ [[exit 1]] لو فيه FAIL.`, done: R`صفحة HTML فيها عنوان واحد بس بتطلع صورة حوالي ٧ KB بمقاس 1440 (وحوالي ٤ KB بمقاس الموبايل) فبتبقى FAIL، وصفحة موقعك الحقيقية بتبقى OK، و [[$LASTEXITCODE]] بعد السكربت بيقول [[1]] لو فيه ولو صورة واحدة فاشلة.`, sol: R`**التعديل:** بدل سطر الـ OK/FAIL في الدرس:
+
+~~~powershell
+$ok = 0; $fail = 0
+# جوه الـ foreach، بعد Start-Process:
+if ((Test-Path $out) -and (Get-Item $out).Length -ge 10KB) { $ok++; Write-Host "OK   $($p.file)" }
+else { $fail++; Write-Host "FAIL $($p.file)" -ForegroundColor Red }
+# بعد الـ foreach:
+"OK=$ok FAIL=$fail"
+if ($fail) { exit 1 }
+~~~
+
+~~~text الناتج (صفحة غنية، وصفحة فيها عنوان بس، 7.7 و 5.1)
+OK   rich.png
+FAIL thin.png
+OK=1 FAIL=1
+~~~
+
+وبعدها [[$LASTEXITCODE]] = [[1]] لما السكربت اتشغّل بـ [[pwsh -File]].
+
+**الأحجام اللي اتقاست:** صفحة فيها [[<h1>Hello</h1>]] بس = ٦٩٠٧ بايت (حوالي ٧ KB) بمقاس 1440، وصفحة متجر فيها header ملوّن و ٩ كروت = ١٥٦٤٢٧ بايت. فحد الـ 10KB بيفصل بينهم بوضوح. الحد ده تقريبي: صفحة بيضا كبيرة ممكن تبقى فوقه، فهو بيمسك «فاضي تمامًا» بس.
+
+**ليه [[exit 1]]:** أي أداة بتشغّل السكربت (CI، أو سكربت تاني) بتعرف إنه فشل من الكود، من غير ما تقرا الكلام.` },
           ],
           flag: "script",
           deep: {
@@ -752,12 +1279,106 @@ Get-Service *docker*
 Restart-Service com.docker.service`,
           try: "اعرف حالة خدمة Docker أو أي خدمة عندك.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** عدّ الخدمات الشغالة والواقفة: [[Get-Service | Group-Object Status -NoElement]].`, done: R`سطر لكل حالة (غالبًا Running و Stopped)، ومجموعهم بيساوي [[(Get-Service).Count]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Service -Name nosuchsvc]]، وبعدين نفس الأمر بـ [[-ErrorAction SilentlyContinue]] جوه [[if]] يطبع «مش متسطبة».`, done: R`الأول بيطلع [[Cannot find any service with service name 'nosuchsvc'.]]، والتاني بيطبع رسالتك بس من غير أحمر. ونفس السطر على [[Spooler]] (خدمة الطباعة) بيرجّع الخدمة.` },
-            { lvl: 'تحدي', t: R`**مسألة:** الخدمات اللي المفروض تبدأ مع الويندوز ومش شغالة: [[Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName]]. قراية بس.`, done: R`كل سطر في الناتج [[StartType]] بتاعه Automatic وحالته مش Running (ممكن الناتج يبقى فاضي، أو فيه خدمات بتشتغل وتقف لوحدها زي خدمات التحديث، وده طبيعي).` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** في Services بتشوف اسم «Windows Update»، بس الأوامر محتاجة الاسم القصير. لاقيه من الاسم اللي بيظهر بـ [[-DisplayName]] وwildcard.`, done: R`[[Get-Service -DisplayName '*Windows Update*']] بيرجّع [[wuauserv]]، وبقيت تقدر تكتب [[Get-Service wuauserv]] على طول، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[(Get-Service Spooler).Status]] شكله نص [[Running]]. توقّع نوعه الحقيقي، وهل [[-eq 'Running']] هتشتغل عليه؟ وبعدين اتأكد بـ [[.GetType().Name]].`, done: R`النوع [[ServiceControllerStatus]] (enum مش string)، ومع ذلك [[(Get-Service Spooler).Status -eq 'Running']] بترجّع [[True]] لأن PowerShell بيحوّل النص للـ enum. بس خد بالك: قيمة غلط زي [['Runing']] بترجّع [[False]] ساكتة من غير error (اتجرّب في 7 و 5.1)، فغلطة إملا هتبان كأن الخدمة واقفة.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox أو VM بس (مش جهازك): [[Stop-Service Spooler -WhatIf]]، وبعدين من نافذة أدمن [[Stop-Service Spooler]] و [[Get-Service Spooler]] و [[Start-Service Spooler]].`, done: R`الـ WhatIf طبع سطر [[What if]] ومغيّرش حاجة، و Status بقى [[Stopped]] بعد الإيقاف ورجع [[Running]] بعد التشغيل. وجرّبت نفس الإيقاف من نافذة مش أدمن في الـ Sandbox واتسجّلت الرسالة اللي طلعت.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** عدّ الخدمات الشغالة والواقفة: [[Get-Service | Group-Object Status -NoElement]].`, done: R`سطر لكل حالة (غالبًا Running و Stopped)، ومجموعهم بيساوي [[(Get-Service).Count]].`, sol: R`~~~powershell
+Get-Service | Group-Object Status -NoElement
+(Get-Service).Count
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7)
+Count Name
+----- ----
+  167 Stopped
+  145 Running
+
+312
+~~~
+
+**ليه:** [[Group-Object Status]] بيعدّ الخدمات بحالتها، و ١٦٧ + ١٤٥ = ٣١٢. الواقف أكتر من الشغال طبيعي: أغلب خدمات ويندوز Manual وبتشتغل لما حد يحتاجها. حالات تانية ممكن تشوفها لثواني: [[StartPending]] و [[StopPending]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Service -Name nosuchsvc]]، وبعدين نفس الأمر بـ [[-ErrorAction SilentlyContinue]] جوه [[if]] يطبع «مش متسطبة».`, done: R`الأول بيطلع [[Cannot find any service with service name 'nosuchsvc'.]]، والتاني بيطبع رسالتك بس من غير أحمر. ونفس السطر على [[Spooler]] (خدمة الطباعة) بيرجّع الخدمة.`, sol: R`~~~powershell
+Get-Service -Name nosuchsvc
+if (Get-Service -Name nosuchsvc -ErrorAction SilentlyContinue) { 'installed' } else { 'مش متسطبة' }
+Get-Service -Name Spooler
+~~~
+
+~~~text الناتج (7.7)
+Get-Service: Cannot find any service with service name 'nosuchsvc'.
+مش متسطبة
+
+Status   Name               DisplayName
+------   ----               -----------
+Running  Spooler            Print Spooler
+~~~
+
+**ليه:** نفس فكرة [[Get-Command]] و [[Get-Process]]: الأمر بيرجّع object لو لقى، ولا حاجة لو ملقاش، و [[SilentlyContinue]] بيخفي الأحمر بس. فالـ if بيدّيك «متسطبة ولا لأ» من غير ما السكربت يطلع شكله مكسور. في 5.1 نفس الرسالة بالشكل القديم.` },
+            { lvl: 'تحدي', t: R`**مسألة:** الخدمات اللي المفروض تبدأ مع الويندوز ومش شغالة: [[Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, DisplayName]]. قراية بس.`, done: R`كل سطر في الناتج [[StartType]] بتاعه Automatic وحالته مش Running (ممكن الناتج يبقى فاضي، أو فيه خدمات بتشتغل وتقف لوحدها زي خدمات التحديث، وده طبيعي).`, sol: R`~~~powershell
+Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } | Select-Object Name, Status, StartType
+~~~
+
+~~~text الناتج (جهاز التجربة: ١٢ خدمة؛ دي اللي من ويندوز نفسه، والباقي برامج متسطبة)
+Name         Status  StartType
+----         ------  ---------
+MapsBroker   Stopped Automatic
+sppsvc       Stopped Automatic
+StiSvc       Stopped Automatic
+WslInstaller Stopped Automatic
+~~~
+
+**ليه:** قراية بس. ومش كل سطر هنا مشكلة: [[sppsvc]] (التفعيل) بتشتغل وتقف لوحدها، و [[MapsBroker]] بتشتغل لما الخرائط تحتاج تحديث، وخدمات تحديث البرامج (زي [[edgeupdate]]) بتشتغل بجدول. خدمة Automatic **ووقفت بـ error** هي اللي تستاهل تبص عليها، وده في Event Viewer (وحدة اللوجات). وفيه نوع [[Automatic (Delayed Start)]]: [[StartType]] بتاعه برضه [[Automatic]] في PowerShell.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** في Services بتشوف اسم «Windows Update»، بس الأوامر محتاجة الاسم القصير. لاقيه من الاسم اللي بيظهر بـ [[-DisplayName]] وwildcard.`, done: R`[[Get-Service -DisplayName '*Windows Update*']] بيرجّع [[wuauserv]]، وبقيت تقدر تكتب [[Get-Service wuauserv]] على طول، في 7 و 5.1.`, sol: R`~~~powershell
+Get-Service -DisplayName '*Windows Update*' | Select-Object Name, DisplayName
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Name       DisplayName
+----       -----------
+wuappupsvc Windows Update Automatic App Updater
+wuauserv   Windows Update
+~~~
+
+**ليه:** كل خدمة ليها [[Name]] قصير (اللي الأوامر بتستخدمه، وبيتسجّل في الـ registry) و [[DisplayName]] (اللي بتشوفه في Services). [[-DisplayName]] بيقبل wildcard، والـ [[*]] من الناحيتين بيجيب أي اسم فيه الكلام ده، فطلع اتنين واللي بيطابق بالظبط هو [[wuauserv]]. من هنا [[Get-Service wuauserv]] على طول.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[(Get-Service Spooler).Status]] شكله نص [[Running]]. توقّع نوعه الحقيقي، وهل [[-eq 'Running']] هتشتغل عليه؟ وبعدين اتأكد بـ [[.GetType().Name]].`, done: R`النوع [[ServiceControllerStatus]] (enum مش string)، ومع ذلك [[(Get-Service Spooler).Status -eq 'Running']] بترجّع [[True]] لأن PowerShell بيحوّل النص للـ enum. بس خد بالك: قيمة غلط زي [['Runing']] بترجّع [[False]] ساكتة من غير error (اتجرّب في 7 و 5.1)، فغلطة إملا هتبان كأن الخدمة واقفة.`, sol: R`~~~powershell
+(Get-Service Spooler).Status.GetType().Name
+(Get-Service Spooler).Status -eq 'Running'
+(Get-Service Spooler).Status -eq 'Runing'
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+ServiceControllerStatus
+True
+False
+~~~
+
+**ليه:** [[Status]] enum: لستة قيم ثابتة بأسامي ([[Running]] و [[Stopped]]...). لما تقارنه بنص، PowerShell بيحوّل النص للنوع اللي على الشمال، فـ [['Running']] اتحوّلت لقيمة الـ enum والمقارنة اشتغلت. بس [['Runing']] (غلطة إملا) رجّعت False من غير أي error، فسكربت فيه الغلطة دي هيقول دايمًا «الخدمة واقفة». والمفاجأة إن [[-eq [System.ServiceProcess.ServiceControllerStatus]::Runing]] برضه رجّعت False ساكتة (قراية عضو static مش موجود بترجّع [[$null]]). اللي بيمسك الغلطة هو الـ cast بنص: [[[System.ServiceProcess.ServiceControllerStatus]'Runing']] طلّع error فيه الأسامي الصح كلها:
+
+~~~text
+Cannot convert value "Runing" to type "System.ServiceProcess.ServiceControllerStatus". Error: "Unable to match the identifier name Runing to a valid enumerator name. Specify one of the following enumerator names and try again:
+Stopped, StartPending, StopPending, Running, ContinuePending, PausePending, Paused"
+~~~
+
+في 5.1 النوع ده مبيتعرفش غير بعد أول [[Get-Service]] في الجلسة (قبلها: [[Unable to find type]]).` },
+            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox أو VM بس (مش جهازك): [[Stop-Service Spooler -WhatIf]]، وبعدين من نافذة أدمن [[Stop-Service Spooler]] و [[Get-Service Spooler]] و [[Start-Service Spooler]].`, done: R`الـ WhatIf طبع سطر [[What if]] ومغيّرش حاجة، و Status بقى [[Stopped]] بعد الإيقاف ورجع [[Running]] بعد التشغيل. وجرّبت نفس الإيقاف من نافذة مش أدمن في الـ Sandbox واتسجّلت الرسالة اللي طلعت.`, sol: R`**الجزء اللي اتشغّل (على جهاز التجربة، من غير أدمن):**
+
+~~~powershell
+Stop-Service Spooler -WhatIf
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Stop-Service" on target "Print Spooler (Spooler)".
+~~~
+
+**الباقي من التوثيق (بيغيّر حالة النظام، فمكانه Sandbox أو VM، وماشغّلناهوش على جهاز حقيقي):**
+
+~~~powershell
+# من نافذة أدمن جوه Windows Sandbox:
+Stop-Service Spooler
+(Get-Service Spooler).Status      # Stopped
+Start-Service Spooler
+(Get-Service Spooler).Status      # Running
+~~~
+
+ومن نافذة **مش** أدمن، [[Stop-Service Spooler]] بيقع برسالة شكلها: [[Service 'Print Spooler (Spooler)' cannot be stopped due to the following error: Cannot open Spooler service on computer '.'.]] (إيقاف خدمة محتاج صلاحية أدمن).
+
+**ليه Sandbox:** Windows Sandbox (في Pro و Enterprise) نسخة ويندوز نضيفة بتتمسح كلها لما تقفلها، فأي غلطة فيها مبتأثرش على جهازك. وخدمة الطباعة اختيار آمن للتجربة: وقوفها دقيقة مش بيبوّظ حاجة.` },
           ],
           deep: {
             why: R`Docker مش شغال، أو Postgres المتسطب على الجهاز ماسك بورت 5432، أو الطباعة واقفة: كلها خدمات ويندوز. Get-Service بيوريك حالتها، و Restart-Service يعيد تشغيلها، زي [[systemctl status]] و [[systemctl restart]] في لينكس.`,

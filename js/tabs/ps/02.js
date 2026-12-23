@@ -5,12 +5,212 @@ MORE("ps", [
       l: 1,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`جرد مشروع`, what: R`في فولدر مشروع عندك، [[Get-ChildItem -Recurse -File -Name]] بيطلّع كل ملف بمساره النسبي. احفظه في [[inventory.txt]] بـ [[>]]، وبعدين اعمل نفس الحاجة بـ [[-Force]] في ملف تاني وقارن. من درس «اعرض الملفات».`, done: R`كل سطر في الملف مسار نسبي زي [[src\app.js]] مش مسار كامل، والملف التاني فيه سطور زيادة لملفات مخفية (زي اللي جوه [[.git]] لو المشروع git).` },
-        { lvl: 'صغير', t: R`مين المخفي هنا`, what: R`[[Get-ChildItem -Hidden]] بيعرض المخفي بس. شغّله في ٣ فولدرات (مشروع، و [[~]]، و [[C:\]]) واكتب كل حاجة مخفية لقيتها وبتاعة مين. من درس «اعرض الملفات» و «اتنقل».`, done: R`عندك لستة لكل فولدر، وكل اسم فيها عمود Mode بتاعه فيه حرف [[h]]، ومفيش ولا اسم منهم ظهر في [[Get-ChildItem]] العادي.` },
-        { lvl: 'متوسط', t: R`لاقي كل مشاريع git عندك`, what: R`من فولدر المشاريع بتاعك، [[Get-ChildItem -Recurse -Directory -Force -Filter .git -Depth 2]] بيلاقي كل فولدر [[.git]]. بعدها ادخل كل مشروع بـ [[Push-Location]] واتأكد إنه فيه [[package.json]] أو لأ بـ [[Get-ChildItem -Filter]]، وارجع بـ [[Pop-Location]]. من كل دروس الوحدة.`, done: R`لستة مسارات مشاريع git، وجنب كل واحد «فيه package.json» أو «مفيش»، وبعد ما خلصت [[Get-Location]] بيطبع نفس الفولدر اللي بدأت منه بالظبط.` },
-        { lvl: 'متوسط', t: R`أكبر الفولدرات اللي فوق`, what: R`في فولدر فيه مشاريع كتير، اعرض الفولدرات بس ([[-Directory]])، وادخل كل واحد بـ [[Push-Location]] واعدّ ملفاته بـ [[(Get-ChildItem -Recurse -File).Count]] واكتب الرقم، و [[Pop-Location]]. من دروس الوحدة و «Get-Member» (الـ [[.Count]]).`, done: R`جدول بإيدك فيه اسم كل فولدر وعدد ملفاته، والفولدر اللي فيه [[node_modules]] باين إنه الأكبر بفرق كبير، وانت لسه واقف مكانك.` },
-        { lvl: 'كبير', t: R`خريطة مشروع بتتشغّل من أي مكان`, what: R`سكربت [[map.ps1]] أوله [[Push-Location D:\projects\myapp -ErrorAction Stop]] (لو المسار غلط يقف بدل ما يكمّل في الفولدر الغلط)، وبعدها بيكتب ٣ ملفات في فولدر [[map]]: الملفات بـ [[-File -Recurse -Name]]، والفولدرات بـ [[-Directory -Recurse -Name]]، والمخفي بـ [[-Hidden -Recurse -Name]]، وفي الآخر [[Pop-Location]]. وفي أوله سطر بيطبع الوقت ومكانك ([[Get-Date]] و [[Get-Location]]). بيجمع الوحدة دي مع اللي قبلها.`, done: R`تشغّله من [[C:\]] ومن [[~]] ومن جوه المشروع نفسه: في التلات حالات بيكتب نفس الملفات، وبعده [[Get-Location]] بيرجع المكان اللي بدأت منه. ولو غيّرت المسار لحاجة مش موجودة، بيطلع error أحمر واحد ومفيش ولا ملف في [[map]] اتغيّر.`, ext: R`خلّي المسار parameter بدل ما يبقى مكتوب جوه السكربت (درس [[param()]] بعدين)، وزوّد ملف رابع بالملفات اللي اتعدّلت النهارده، وقارن خريطة النهارده بخريطة امبارح.` },
-        { lvl: 'فكرة', t: R`محطات شغلك اليومية`, what: R`فكّر في الفولدرات اللي بتروحلها كل يوم (مشروع الشغل، والتحميلات، وفولدر الملاحظات...) وصمّم طريقة توصلك لكل واحد بأقل كتابة: aliases في ملف، أو [[Push-Location]] بأسامي stacks ([[-StackName]])، أو متغيرات بالمسارات. انت اللي بتقرر الشكل.`, done: R`تقدر تروح لكل محطة من محطاتك بأمر واحد قصير وترجع للي قبلها، ومكتوب عندك ليه اخترت الطريقة دي.`, ext: R`لما توصل لدرس [[$PROFILE]]، حط الطريقة دي فيه عشان تبقى موجودة في كل نافذة جديدة، وزوّد أمر بيطبعلك لستة المحطات نفسها.` },
+        { lvl: 'صغير', t: R`جرد مشروع`, what: R`في فولدر مشروع عندك، [[Get-ChildItem -Recurse -File -Name]] بيطلّع كل ملف بمساره النسبي. احفظه في [[inventory.txt]] بـ [[>]]، وبعدين اعمل نفس الحاجة بـ [[-Force]] في ملف تاني وقارن. من درس «اعرض الملفات».`, done: R`كل سطر في الملف مسار نسبي زي [[src\app.js]] مش مسار كامل، والملف التاني فيه سطور زيادة لملفات مخفية (زي اللي جوه [[.git]] لو المشروع git).`, sol: R`**هتشوف إيه:** ملفين نص، كل سطر فيهم مسار نسبي، والفرق بينهم هو المخفي.
+
+~~~powershell
+Set-Location .\projects\myapp
+Get-ChildItem -Recurse -File -Name > ..\..\inventory.txt
+Get-ChildItem -Recurse -File -Name -Force > ..\..\inventory-all.txt
+Set-Location ..\..
+(Get-Content inventory.txt).Count
+(Get-Content inventory-all.txt).Count
+Get-Content inventory.txt | Select-Object -First 4
+Compare-Object (Get-Content inventory.txt) (Get-Content inventory-all.txt) | Select-Object -First 5 -ExpandProperty InputObject
+~~~
+
+~~~text الناتج (مشروع تجربة فيه git و node_modules، 7.7 و 5.1)
+43
+62
+package.json
+node_modules\lib\f1.js
+node_modules\lib\f10.js
+node_modules\lib\f11.js
+.env
+.git\config
+.git\description
+.git\HEAD
+.git\hooks\applypatch-msg.sample
+~~~
+
+**ليه كده:** [[-Name]] بيرجّع نص (المسار نسبي للفولدر اللي بدأت منه) بدل objects، فالملف مقروء ومفيهوش أعمدة. والملف بيتحفظ **برّه** المشروع ([[..\..\]]) عشان ميدخلش في الجرد نفسه. [[-Force]] زوّد ١٩ سطر: ملفات [[.git]] (فولدر مخفي) و [[.env]] اللي متخبّي. [[Compare-Object]] بيطلّع اللي في ملف واحد بس (هيتشرح في وحدة «أوامر قوية»).
+
+الغلطة الشائعة: تحفظ [[inventory.txt]] جوه المشروع، فالتشغيلة التانية تلاقيه وتعدّه، والرقم يزيد كل مرة.` },
+        { lvl: 'صغير', t: R`مين المخفي هنا`, what: R`[[Get-ChildItem -Hidden]] بيعرض المخفي بس. شغّله في ٣ فولدرات (مشروع، و [[~]]، و [[C:\]]) واكتب كل حاجة مخفية لقيتها وبتاعة مين. من درس «اعرض الملفات» و «اتنقل».`, done: R`عندك لستة لكل فولدر، وكل اسم فيها عمود Mode بتاعه فيه حرف [[h]]، ومفيش ولا اسم منهم ظهر في [[Get-ChildItem]] العادي.`, sol: R`**هتشوف إيه:** المخفي في ٣ أماكن، وكله فيه [[h]] في الـ Mode.
+
+~~~powershell
+Get-ChildItem .\projects\myapp -Hidden
+Get-ChildItem ~ -Hidden
+Get-ChildItem C:\ -Hidden
+~~~
+
+~~~text الناتج (7.7، الأسامي القياسية بس)
+مشروع:
+d--h- .git
+-a-h- .env
+
+~:
+d--h- AppData
+-a-h- NTUSER.DAT
+l--hs Application Data
+l--hs My Documents
+l--hs Start Menu
+
+C:\:
+d--hs $Recycle.Bin
+d--h- ProgramData
+-a-hs pagefile.sys
+-a-hs swapfile.sys
+d--hs System Volume Information
+l--hs Documents and Settings
+~~~
+
+**بتاعة مين:**
+- [[.git]]: git (تاريخ المشروع كله). و [[.env]] انت خبّيته.
+- [[AppData]]: إعدادات وكاش كل البرامج بتاعتك. و [[NTUSER.DAT]]: جزء الـ registry بتاعك (HKCU) كملف.
+- اللي الـ Mode بتاعه بيبدأ بـ [[l]]: links قديمة (junctions) موجودة عشان برامج ويندوز XP تلاقي الأسامي القديمة ([[My Documents]] بيشاور على [[Documents]]).
+- [[$Recycle.Bin]]: سلة المحذوفات، و [[pagefile.sys]] و [[swapfile.sys]]: الذاكرة الافتراضية، و [[System Volume Information]]: نقط الاستعادة، و [[ProgramData]]: بيانات البرامج لكل اليوزرز.
+
+حرف [[s]] = System. في 5.1 الـ links بتظهر [[d--hsl]] (الـ l في الآخر). ومحدش من دول بيظهر في [[Get-ChildItem]] العادي ([[Get-ChildItem C:\ | Where-Object Name -eq ProgramData]] رجّع ولا حاجة). **متمسحش منهم حاجة**: دي ملفات النظام نفسه.` },
+        { lvl: 'متوسط', t: R`لاقي كل مشاريع git عندك`, what: R`من فولدر المشاريع بتاعك، [[Get-ChildItem -Recurse -Directory -Force -Filter .git -Depth 2]] بيلاقي كل فولدر [[.git]]. بعدها ادخل كل مشروع بـ [[Push-Location]] واتأكد إنه فيه [[package.json]] أو لأ بـ [[Get-ChildItem -Filter]]، وارجع بـ [[Pop-Location]]. من كل دروس الوحدة.`, done: R`لستة مسارات مشاريع git، وجنب كل واحد «فيه package.json» أو «مفيش»، وبعد ما خلصت [[Get-Location]] بيطبع نفس الفولدر اللي بدأت منه بالظبط.`, sol: R`**هتشوف إيه:** كل مشروع git، وجنبه فيه [[package.json]] ولا لأ، وانت رجعت مكانك.
+
+~~~powershell find-repos.ps1
+$start = (Get-Location).Path
+Push-Location .\projects
+Get-ChildItem -Recurse -Directory -Force -Filter .git -Depth 2 | ForEach-Object {
+    $proj = $_.Parent.FullName
+    Push-Location $proj
+    $has = if (Get-ChildItem -Filter package.json -File) { 'فيه package.json' } else { 'مفيش' }
+    Pop-Location
+    '{0,-8} {1}' -f (Split-Path $proj -Leaf), $has
+}
+Pop-Location
+"back: $((Get-Location).Path -eq $start)"
+~~~
+
+~~~text الناتج (فولدر فيه myapp و api مشاريع git، و notes مش git، 7.7 و 5.1)
+api      مفيش
+myapp    فيه package.json
+back: True
+~~~
+
+**كل حتة بتعمل إيه:**
+- [[-Directory -Force -Filter .git]]: فولدر [[.git]] مخفي، فمن غير [[-Force]] مش هيلاقيه خالص.
+- [[-Depth 2]]: مش هيدخل جوه [[node_modules]] لآخره (أبطأ حاجة في أي بحث).
+- [[$_.Parent.FullName]]: الـ object بتاع فولدر [[.git]] عارف مين أبوه، وده المشروع.
+- [[if (Get-ChildItem ...)]]: لو رجّع ملف يبقى True، ولو فاضي False.
+
+الغلطة الشائعة: تنسى [[Pop-Location]] جوه الـ loop، فكل مشروع بيتدوّر عليه من جوه اللي قبله.` },
+        { lvl: 'متوسط', t: R`أكبر الفولدرات اللي فوق`, what: R`في فولدر فيه مشاريع كتير، اعرض الفولدرات بس ([[-Directory]])، وادخل كل واحد بـ [[Push-Location]] واعدّ ملفاته بـ [[(Get-ChildItem -Recurse -File).Count]] واكتب الرقم، و [[Pop-Location]]. من دروس الوحدة و «Get-Member» (الـ [[.Count]]).`, done: R`جدول بإيدك فيه اسم كل فولدر وعدد ملفاته، والفولدر اللي فيه [[node_modules]] باين إنه الأكبر بفرق كبير، وانت لسه واقف مكانك.`, sol: R`**هتشوف إيه:** عدد ملفات كل فولدر، والفولدر اللي فيه [[node_modules]] باين.
+
+~~~powershell
+Push-Location .\projects
+foreach ($d in Get-ChildItem -Directory) {
+    Push-Location $d.FullName
+    '{0,-6} {1,4}' -f $d.Name, (Get-ChildItem -Recurse -File).Count
+    Pop-Location
+}
+Pop-Location
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+api       1
+myapp    43
+notes     1
+~~~
+
+**ليه:** [[myapp]] فيه ٣ ملفات بتوعك و ٤٠ في [[node_modules\lib]]، وده نفس اللي بيحصل في المشاريع الحقيقية بأرقام أكبر بكتير (آلاف). [[{1,4}]] بيحط الرقم في ٤ خانات من اليمين فالأعمدة متساوية. و [[(...).Count]] بيعد العناصر اللي رجعت. لو الفولدر فاضي [[.Count]] بيرجّع [[0]] في 7 و 5.1 (من PowerShell 3 فيه [[Count]] على أي حاجة حتى [[$null]]).
+
+الملفات المخفية مش متعدّة هنا (مفيش [[-Force]])، فـ [[.git]] مش داخل في العدد. لو عايزه زوّد [[-Force]].` },
+        { lvl: 'كبير', t: R`خريطة مشروع بتتشغّل من أي مكان`, what: R`سكربت [[map.ps1]] أوله [[Push-Location D:\projects\myapp -ErrorAction Stop]] (لو المسار غلط يقف بدل ما يكمّل في الفولدر الغلط)، وبعدها بيكتب ٣ ملفات في فولدر [[map]]: الملفات بـ [[-File -Recurse -Name]]، والفولدرات بـ [[-Directory -Recurse -Name]]، والمخفي بـ [[-Hidden -Recurse -Name]]، وفي الآخر [[Pop-Location]]. وفي أوله سطر بيطبع الوقت ومكانك ([[Get-Date]] و [[Get-Location]]). بيجمع الوحدة دي مع اللي قبلها.`, done: R`تشغّله من [[C:\]] ومن [[~]] ومن جوه المشروع نفسه: في التلات حالات بيكتب نفس الملفات، وبعده [[Get-Location]] بيرجع المكان اللي بدأت منه. ولو غيّرت المسار لحاجة مش موجودة، بيطلع error أحمر واحد ومفيش ولا ملف في [[map]] اتغيّر.`, ext: R`خلّي المسار parameter بدل ما يبقى مكتوب جوه السكربت (درس [[param()]] بعدين)، وزوّد ملف رابع بالملفات اللي اتعدّلت النهارده، وقارن خريطة النهارده بخريطة امبارح.`, sol: R`**هتشوف إيه:** ٣ ملفات خريطة جوه [[map]]، بنفس العدد من أي مكان شغّلت منه، و error واحد لو المسار غلط.
+
+~~~powershell map.ps1
+# map.ps1: خريطة مشروع، بتتشغّل من أي مكان
+param([string]$Project = "$PSScriptRoot\projects\myapp")
+"[{0:yyyy-MM-dd HH:mm}] from {1}" -f (Get-Date), (Get-Location).Path
+Push-Location $Project -ErrorAction Stop
+try {
+    # اقرا الأول، واكتب بعدين: كده ملفات map نفسها مبتدخلش في الخريطة
+    $files  = Get-ChildItem -File -Recurse -Name | Where-Object { $_ -notlike 'map\*' }
+    $dirs   = Get-ChildItem -Directory -Recurse -Name | Where-Object { $_ -ne 'map' }
+    $hidden = Get-ChildItem -Hidden -Recurse -Name
+    New-Item -ItemType Directory map -Force | Out-Null
+    $files  > map\files.txt
+    $dirs   > map\dirs.txt
+    $hidden > map\hidden.txt
+    foreach ($f in Get-ChildItem map) { '{0,-11} {1,3} lines' -f $f.Name, (Get-Content $f.FullName).Count }
+}
+finally { Pop-Location }
+~~~
+
+~~~powershell التشغيل من ٣ أماكن
+foreach ($from in 'C:\', $HOME, "$HOME\lab\projects\myapp") {
+    Push-Location $from; & "$HOME\lab\map.ps1"; "back=$((Get-Location).Path -eq $from)"; Pop-Location
+}
+& "$HOME\lab\map.ps1" -Project C:\no-such-project
+~~~
+
+~~~text الناتج (7.7 و 5.1، من غير سطر الوقت)
+dirs.txt      3 lines
+files.txt    43 lines
+hidden.txt    2 lines
+back=True
+dirs.txt      3 lines
+files.txt    43 lines
+hidden.txt    2 lines
+back=True
+dirs.txt      3 lines
+files.txt    43 lines
+hidden.txt    2 lines
+back=True
+Push-Location: Cannot find path 'C:\no-such-project' because it does not exist.
+~~~
+
+**كل حتة بتعمل إيه:**
+- [[param(...)]]: المسار بيتغيّر من برّه ([[-Project]])، والافتراضي جنب السكربت بـ [[$PSScriptRoot]]. في مشروعك حط [[D:\projects\myapp]].
+- [[-ErrorAction Stop]]: لو المسار غلط السكربت يقف هنا، قبل أي كتابة. ومفيش ملف في [[map]] اتغيّر (اتأكدت بمقارنة [[LastWriteTime]] قبل وبعد).
+- [[try]] و [[finally]]: [[Pop-Location]] بيتنفذ حتى لو حصل error في النص.
+
+**غلطة حصلت وانا ببنيه:** النسخة الأولى كانت بتعمل [[Get-ChildItem ... > map\files.txt]] على طول. أول تشغيلة طلّعت ٤٤ سطر (الـ [[>]] بيعمل الملف **قبل** ما [[Get-ChildItem]] يخلص، فـ [[files.txt]] نفسه اتعد)، والتانية ٤٦ (الملفات التلاتة اتعدّت). الحل: اقرا كل حاجة في متغيرات الأول، واستبعد [[map\*]]، وبعدين اكتب. كده التشغيل مرة ولا عشرة نفس الناتج.` },
+        { lvl: 'فكرة', t: R`محطات شغلك اليومية`, what: R`فكّر في الفولدرات اللي بتروحلها كل يوم (مشروع الشغل، والتحميلات، وفولدر الملاحظات...) وصمّم طريقة توصلك لكل واحد بأقل كتابة: aliases في ملف، أو [[Push-Location]] بأسامي stacks ([[-StackName]])، أو متغيرات بالمسارات. انت اللي بتقرر الشكل.`, done: R`تقدر تروح لكل محطة من محطاتك بأمر واحد قصير وترجع للي قبلها، ومكتوب عندك ليه اخترت الطريقة دي.`, ext: R`لما توصل لدرس [[$PROFILE]]، حط الطريقة دي فيه عشان تبقى موجودة في كل نافذة جديدة، وزوّد أمر بيطبعلك لستة المحطات نفسها.`, sol: R`**نسخة نموذجية:** «محطات» بأسامي قصيرة، والرجوع بـ stack لوحده عشان ميتلخبطش مع أي [[Push-Location]] تاني.
+
+~~~powershell stations.ps1
+$Stations = [ordered]@{
+    work  = "$HOME\lab\projects\myapp"
+    notes = "$HOME\lab\projects\notes"
+    api   = "$HOME\lab\projects\api"
+}
+function go([string]$Name) {
+    if (-not $Stations.Contains($Name)) { "stations: $($Stations.Keys -join ', ')"; return }
+    Push-Location $Stations[$Name] -StackName stations
+}
+function back { Pop-Location -StackName stations }
+~~~
+
+~~~powershell
+. .\stations.ps1
+go work;  Split-Path (Get-Location) -Leaf
+go notes; Split-Path (Get-Location) -Leaf
+(Get-Location -StackName stations).Count
+back;     Split-Path (Get-Location) -Leaf
+back
+go nope
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+myapp
+notes
+2
+myapp
+stations: work, notes, api
+~~~
+
+**ليه التصميم ده:**
+- كل المحطات في مكان واحد (hashtable)، فإضافة محطة سطر واحد. ولما الاسم غلط بيطبع المتاح بدل error.
+- [[-StackName stations]]: stack باسم لوحده، فسكربتات تانية بتستخدم [[Push-Location]] العادي مبتلخبطش رجوعك.
+- [[. .\stations.ps1]] (dot-sourcing): بيحمّل الدوال في النافذة الحالية. عشان تبقى موجودة كل مرة، السطر ده بيتحط في الـ [[$PROFILE]] (وحدة البيئة والإعدادات).
+- [[[ordered]]] عشان الأسامي تطلع بنفس الترتيب: مع [[@{}]] العادي 7 طبع [[work, notes, api]] و 5.1 طبع [[work, api, notes]].
+
+البديل: aliases مينفعش، لأن الـ alias بيشاور على أمر بس ومينفعش ياخد arguments ثابتة زي [[Set-Location D:\work]].` },
       ],
       items: [
         {
@@ -27,11 +227,91 @@ cd ~
 Get-Location`,
           try: "روح لأي درايف تاني وارجع الـ home.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب [[cd ~]] وبعدين [[cd ..]] وبعدين [[cd \]]، وبعد كل واحد [[Get-Location]].`, done: R`التلات مسارات بالترتيب: فولدرك الشخصي، وبعده [[C:\Users]]، وبعده [[C:\]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** ادخل [[C:\Program Files]] مرة من غير علامات تنصيص ومرة بيها.`, done: R`من غيرها بيطلع [[A positional parameter cannot be found that accepts argument 'Files'.]] (فهم Files إنها argument تاني)، وبيها بتدخل عادي، في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** ادخل فولدر، وبعدين فولدر تاني، واكتب [[cd -]]. جرّبها في 7 وفي 5.1.`, done: R`في 7 بترجعك للفولدر اللي كنت فيه قبلها (و [[cd +]] بترجعك تاني لقدّام)، وفي 5.1 بتطلع [[Cannot find path ... because it does not exist]] لأنه فاكر [[-]] اسم فولدر.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** انت في [[$HOME\lab\a\b\c]] (اعملها الأول بـ [[New-Item -ItemType Directory a\b\c -Force]]). ارجع لـ [[lab]] بأمر واحد بطريقتين مختلفتين: مرة بمسار نسبي ومرة بمسار كامل.`, done: R`[[cd ..\..\..]] و [[cd $HOME\lab]] الاتنين بيخلّوا [[Get-Location]] يطبع نفس المسار اللي آخره [[\lab]]، وتقدر تقول إمتى النسبي أحسن (جوه المشروع) وإمتى الكامل (في سكربت مش عارف هيتشغّل منين).` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** [[cd]] مش للفولدرات بس. شغّل [[Get-PSDrive]] ولاقي «درايفات» مش ديسك، وادخل [[cd Env:]] واعمل [[Get-ChildItem]]، وارجع بـ [[cd C:]].`, done: R`اللستة فيها [[Env]] و [[HKCU]] و [[Variable]] و [[Function]] جنب [[C]] (و [[Temp]] في 7 بس)، و [[Get-ChildItem]] جوه [[Env:]] طلّع متغيرات البيئة بدل ملفات، و [[cd C:]] رجّعك لنفس الفولدر اللي كنت فيه على C مش لجذر الدرايف.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب [[cd ~]] وبعدين [[cd ..]] وبعدين [[cd \]]، وبعد كل واحد [[Get-Location]].`, done: R`التلات مسارات بالترتيب: فولدرك الشخصي، وبعده [[C:\Users]]، وبعده [[C:\]].`, sol: R`~~~powershell
+cd ~;  Get-Location
+cd ..; Get-Location
+cd \;  Get-Location
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+C:\Users\student
+C:\Users
+C:\
+~~~
+
+**ليه:** [[~]] اختصار فولدرك الشخصي (نفس [[$HOME]])، و [[..]] الفولدر اللي فوقك بمستوى واحد، و [[\]] في الأول معناها جذر الدرايف اللي انت عليه. [[cd]] alias لـ [[Set-Location]]، و [[Get-Location]] (alias [[pwd]]) بيرجّع object فيه [[Path]]. لو انت على درايف [[D:]] السطر التالت هيوديك [[D:\]] مش [[C:\]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** ادخل [[C:\Program Files]] مرة من غير علامات تنصيص ومرة بيها.`, done: R`من غيرها بيطلع [[A positional parameter cannot be found that accepts argument 'Files'.]] (فهم Files إنها argument تاني)، وبيها بتدخل عادي، في 7 و 5.1.`, sol: R`~~~powershell
+Set-Location C:\Program Files
+Set-Location 'C:\Program Files'
+Get-Location
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Set-Location: A positional parameter cannot be found that accepts argument 'Files'.
+
+Path
+----
+C:\Program Files
+~~~
+
+**ليه:** المسافة بتفصل الـ arguments، فـ PowerShell شاف حاجتين: [[C:\Program]] و [[Files]]. [[Set-Location]] بياخد مسار واحد بالمكان، فملقاش parameter ياخد [[Files]]. علامات التنصيص بتخلّي المسار كله قيمة واحدة. ولو كتبت أول حروف وضغطت Tab، PowerShell بيحط علامات التنصيص لوحده.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** ادخل فولدر، وبعدين فولدر تاني، واكتب [[cd -]]. جرّبها في 7 وفي 5.1.`, done: R`في 7 بترجعك للفولدر اللي كنت فيه قبلها (و [[cd +]] بترجعك تاني لقدّام)، وفي 5.1 بتطلع [[Cannot find path ... because it does not exist]] لأنه فاكر [[-]] اسم فولدر.`, sol: R`~~~powershell
+New-Item -ItemType Directory one, two -Force | Out-Null
+Set-Location one
+Set-Location ..\two
+cd -
+Get-Location
+cd +        # في 7 بس
+Get-Location
+~~~
+
+~~~text الناتج في 7.7
+...\lab\one
+...\lab\two
+~~~
+
+~~~text الناتج في 5.1
+Set-Location : Cannot find path 'C:\Users\student\lab\two\-' because it does not exist.
+~~~
+
+**ليه:** من PowerShell 6.2، [[Set-Location]] بيفتكر آخر أماكن روحتها: [[cd -]] يرجّعك خطوة لورا و [[cd +]] يقدّمك تاني. 5.1 مفيهوش الخاصية دي، فاعتبر [[-]] اسم فولدر جوه المكان الحالي ودوّر عليه. لو محتاج حاجة تشتغل في الاتنين استخدم [[Push-Location]] و [[Pop-Location]] (الدرس الجاي).` },
+            { lvl: 'تطبيق', t: R`**مسألة:** انت في [[$HOME\lab\a\b\c]] (اعملها الأول بـ [[New-Item -ItemType Directory a\b\c -Force]]). ارجع لـ [[lab]] بأمر واحد بطريقتين مختلفتين: مرة بمسار نسبي ومرة بمسار كامل.`, done: R`[[cd ..\..\..]] و [[cd $HOME\lab]] الاتنين بيخلّوا [[Get-Location]] يطبع نفس المسار اللي آخره [[\lab]]، وتقدر تقول إمتى النسبي أحسن (جوه المشروع) وإمتى الكامل (في سكربت مش عارف هيتشغّل منين).`, sol: R`~~~powershell
+New-Item -ItemType Directory a\b\c -Force | Out-Null
+Set-Location a\b\c
+cd ..\..\..      # نسبي: ٣ مستويات لفوق
+Get-Location
+Set-Location a\b\c
+cd $HOME\lab     # كامل: من الجذر
+Get-Location
+~~~
+
+~~~text الناتج (السطرين، 7.7 و 5.1)
+C:\Users\student\lab
+C:\Users\student\lab
+~~~
+
+**إمتى ده وإمتى ده:** النسبي أقصر ومش مربوط باسم اليوزر أو مكان المشروع، فأحسن جوه المشروع ([[cd ..\src]]). الكامل بيوصل لنفس المكان مهما كنت فين، فأحسن في سكربت مش عارف هيتشغّل منين، والأحسن منه في السكربتات [[$PSScriptRoot]] (فولدر السكربت نفسه، في وحدة السكربتات). الغلطة الشائعة: تكتب [[C:\Users\student\lab]] بالاسم في سكربت، فيقع على جهاز زميلك. [[$HOME]] بيحل ده.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** [[cd]] مش للفولدرات بس. شغّل [[Get-PSDrive]] ولاقي «درايفات» مش ديسك، وادخل [[cd Env:]] واعمل [[Get-ChildItem]]، وارجع بـ [[cd C:]].`, done: R`اللستة فيها [[Env]] و [[HKCU]] و [[Variable]] و [[Function]] جنب [[C]] (و [[Temp]] في 7 بس)، و [[Get-ChildItem]] جوه [[Env:]] طلّع متغيرات البيئة بدل ملفات، و [[cd C:]] رجّعك لنفس الفولدر اللي كنت فيه على C مش لجذر الدرايف.`, sol: R`~~~powershell
+Get-PSDrive
+cd Env:
+Get-ChildItem          # متغيرات البيئة
+cd C:
+Get-Location
+~~~
+
+~~~text الناتج (7.7، الدرايفات اللي مش ديسك بس، بالـ provider بتاعها)
+Alias (Alias), Cert (Certificate), Env (Environment), Function (Function), HKCU (Registry), HKLM (Registry), Temp (FileSystem), Variable (Variable), WSMan (WSMan)
+~~~
+
+~~~text جوه Env: (تلات سطور من اللستة)
+Env:\
+OS=Windows_NT
+PROCESSOR_ARCHITECTURE=AMD64
+~~~
+
+**ليه:** PowerShell بيعرض حاجات كتير كأنها درايفات بفولدرات، عن طريق «providers»: الـ registry ([[HKCU:]] و [[HKLM:]])، ومتغيرات البيئة ([[Env:]])، والـ aliases، والدوال، والشهادات. فنفس الأوامر ([[cd]] و [[Get-ChildItem]] و [[Get-Item]]) بتشتغل عليهم كلهم. جوه [[Env:]] كل عنصر نوعه [[DictionaryEntry]] (اسم وقيمة) مش ملف. في 5.1 مفيش درايف [[Temp:]] (اتضاف في 7).
+
+و [[cd C:]] من غير [[\]] بيرجّعك لآخر فولدر كنت فيه على درايف C، مش للجذر: PowerShell بيفتكر مكانك على كل درايف لوحده.` },
           ],
           deep: {
             why: R`كل أمر بتكتبه بيشتغل «من» فولدر معين، والملفات اللي بتكتب اسمها من غير مسار كامل بيدوّر عليها هناك. فأول حاجة في أي شغل إنك تقف في المكان الصح. نفس [[cd]] و [[pwd]] في bash.`,
@@ -164,11 +444,82 @@ Get-ChildItem -Recurse -Filter *.js
 Get-ChildItem -Directory`,
           try: "اعرض كل ملفات .json في مشروع عندك من غير فولدرات.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** في فولدر فيه ملف مخفي، قارن [[Get-ChildItem]] بـ [[Get-ChildItem -Force]].`, done: R`مع [[-Force]] بتظهر أسامي زيادة، وعمود Mode بتاعها فيه حرف [[h]] (Hidden)، وتقدر تشوف المخفي لوحده بـ [[Get-ChildItem -Hidden]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** في مشروع Node، هات ملفات [[.json]] اللي في أول مستويين بس: [[Get-ChildItem -Recurse -Depth 1 -Filter *.json -File]].`, done: R`[[package.json]] اللي في الجذر بيظهر، والـ json اللي جوه فولدر واحد بيظهر، واللي جوه [[node_modules\x\]] (مستوى تالت) مبيظهرش. [[-Depth 0]] بيجيب الجذر بس.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** جرّب [[Get-ChildItem . -Include *.json]] من غير [[-Recurse]] في فولدر فيه json، وبعدين [[Get-ChildItem .\* -Include *.json]].`, done: R`الأول مبيرجّعش ولا حاجة (في 7 و 5.1)، والتاني بيرجّع الملفات. [[-Include]] بيشتغل بس مع [[-Recurse]] أو مسار فيه [[*]]، وعشان كده [[-Filter]] أضمن لامتداد واحد.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-ChildItem -Filter *.js, *.css]] بيقع. اقرا الرسالة وهات الملفين بأمر واحد صح.`, done: R`الرسالة [[Cannot convert 'System.Object[]' to the type 'System.String' required by parameter 'Filter'.]] لأن [[-Filter]] بياخد قيمة واحدة بس. والتصليح [[Get-ChildItem *.js, *.css]] (الـ Path بياخد لستة) بيرجّع الملفين، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** اعرض البرامج اللي في فولدر ويندوز نفسه من غير فولدرات ومن غير ما تدخل جوه: [[Get-ChildItem $env:windir -File -Filter *.exe]]، وعدّهم بـ [[.Count]].`, done: R`الأسامي فيها [[explorer.exe]] و [[notepad.exe]] و [[regedit.exe]]، والعدد رقم صغير (على ويندوز 11 عندنا [[8]] في 7 و 5.1)، ومن غير [[-File]] كانت الفولدرات هتتعد معاهم.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** في فولدر فيه ملف مخفي، قارن [[Get-ChildItem]] بـ [[Get-ChildItem -Force]].`, done: R`مع [[-Force]] بتظهر أسامي زيادة، وعمود Mode بتاعها فيه حرف [[h]] (Hidden)، وتقدر تشوف المخفي لوحده بـ [[Get-ChildItem -Hidden]].`, sol: R`~~~powershell
+'a' | Set-Content vis.txt
+'b' | Set-Content .secret
+attrib +h .secret
+Get-ChildItem -File
+Get-ChildItem -Force -File
+Get-ChildItem -Hidden
+~~~
+
+~~~text الناتج (7.7، الـ Mode والاسم بس)
+-a--- vis.txt
+
+-a-h- .secret
+-a--- vis.txt
+
+.secret
+~~~
+
+**ليه:** [[Get-ChildItem]] مبيعرضش اللي عليه attribute [[Hidden]]، والاسم اللي بيبدأ بنقطة مش مخفي في ويندوز لوحده (عكس لينكس): خبّيناه بـ [[attrib +h]]. [[-Force]] بيعرض الكل، و [[-Hidden]] المخفي بس. وفي عمود [[Mode]] الحرف [[h]] هو المخفي و [[a]] هو Archive (اتعدّل من آخر backup). في 5.1 الـ Mode فيه خانة زيادة: [[-a-h--]].` },
+            { lvl: 'تطبيق', t: R`**مسألة:** في مشروع Node، هات ملفات [[.json]] اللي في أول مستويين بس: [[Get-ChildItem -Recurse -Depth 1 -Filter *.json -File]].`, done: R`[[package.json]] اللي في الجذر بيظهر، والـ json اللي جوه فولدر واحد بيظهر، واللي جوه [[node_modules\x\]] (مستوى تالت) مبيظهرش. [[-Depth 0]] بيجيب الجذر بس.`, sol: R`~~~powershell
+# proj\package.json و proj\config\app.json و proj\node_modules\top.json و proj\node_modules\x\package.json
+Set-Location proj
+Get-ChildItem -Recurse -Depth 1 -Filter *.json -File | Resolve-Path -Relative
+Get-ChildItem -Recurse -Depth 0 -Filter *.json -File | Resolve-Path -Relative
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+.\package.json
+.\config\app.json
+.\node_modules\top.json
+.\package.json
+~~~
+
+**ليه:** [[-Depth 1]] = الفولدر نفسه + مستوى واحد تحته، فاللي جوه [[node_modules\x\]] (مستوى تاني تحت الجذر) مظهرش. و [[-Depth]] بيشغّل [[-Recurse]] لوحده حتى لو مكتبتهوش. [[Resolve-Path -Relative]] بيطبع المسار نسبي عشان تشوف كل ملف جاي منين. لاحظ إن [[node_modules\top.json]] ظهر: [[-Depth]] بيقفل العمق بس، مبيستثنيش فولدرات. استثناء [[node_modules]] محتاج [[Where-Object FullName -notmatch 'node_modules']] (وحدة الـ pipeline).` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** جرّب [[Get-ChildItem . -Include *.json]] من غير [[-Recurse]] في فولدر فيه json، وبعدين [[Get-ChildItem .\* -Include *.json]].`, done: R`الأول مبيرجّعش ولا حاجة (في 7 و 5.1)، والتاني بيرجّع الملفات. [[-Include]] بيشتغل بس مع [[-Recurse]] أو مسار فيه [[*]]، وعشان كده [[-Filter]] أضمن لامتداد واحد.`, sol: R`~~~powershell
+Get-ChildItem . -Include *.json
+Get-ChildItem .\* -Include *.json
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+(الأول: ولا حاجة)
+package.json
+~~~
+
+**ليه:** [[-Include]] بيفلتر **العناصر اللي جوه المسار**، و [[.]] لوحده هو الفولدر نفسه: Include بيبص على اسم الفولدر ([[proj]]) ويرفضه. لما المسار ينتهي بـ [[*]] أو تضيف [[-Recurse]]، العناصر بقت اللي جوه، فالفلتر بيشتغل عليها. القاعدة: امتداد واحد استخدم [[-Filter]] (أسرع لأن ويندوز نفسه بيفلتر)، وأكتر من امتداد استخدم [[-Include]] مع [[-Recurse]] أو [[\*]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[Get-ChildItem -Filter *.js, *.css]] بيقع. اقرا الرسالة وهات الملفين بأمر واحد صح.`, done: R`الرسالة [[Cannot convert 'System.Object[]' to the type 'System.String' required by parameter 'Filter'.]] لأن [[-Filter]] بياخد قيمة واحدة بس. والتصليح [[Get-ChildItem *.js, *.css]] (الـ Path بياخد لستة) بيرجّع الملفين، في 7 و 5.1.`, sol: R`~~~powershell
+Get-ChildItem -Filter *.js, *.css
+Get-ChildItem *.js, *.css
+~~~
+
+~~~text الناتج (7.7)
+Get-ChildItem: Cannot convert 'System.Object[]' to the type 'System.String' required by parameter 'Filter'. Specified method is not supported.
+app.js
+site.css
+~~~
+
+**ليه:** [[-Filter]] نوعه [[string]] (قيمة واحدة)، والـ [[,]] عملت array، فـ PowerShell مقدرش يحوّلها. أما [[-Path]] (المكان الأول من غير اسم) نوعه [[string[]]]، فبياخد لستة. تقدر تعرف ده من [[Get-Help Get-ChildItem -Parameter Filter]] (السطر الأول بيقول [[<string>]]) مقابل [[-Path <string[]>]]. في 5.1 الرسالة من غير الجملة الأخيرة.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** اعرض البرامج اللي في فولدر ويندوز نفسه من غير فولدرات ومن غير ما تدخل جوه: [[Get-ChildItem $env:windir -File -Filter *.exe]]، وعدّهم بـ [[.Count]].`, done: R`الأسامي فيها [[explorer.exe]] و [[notepad.exe]] و [[regedit.exe]]، والعدد رقم صغير (على ويندوز 11 عندنا [[8]] في 7 و 5.1)، ومن غير [[-File]] كانت الفولدرات هتتعد معاهم.`, sol: R`~~~powershell
+$e = Get-ChildItem $env:windir -File -Filter *.exe
+$e.Name
+$e.Count
+~~~
+
+~~~text الناتج (ويندوز 11، 7.7 و 5.1)
+bfsvc.exe
+explorer.exe
+HelpPane.exe
+hh.exe
+notepad.exe
+regedit.exe
+splwow64.exe
+winhlp32.exe
+8
+~~~
+
+**ليه:** [[$env:windir]] متغير بيئة فيه [[C:\WINDOWS]]، و [[-File]] بيستبعد الفولدرات. معظم برامج ويندوز في [[System32]] مش هنا، فالعدد صغير. وهنا الفلتر [[*.exe]] أصلًا مش بيطابق فولدرات، فمن غير [[-File]] نفس العدد على الجهاز ده. بس لو عملت [[Get-ChildItem $env:windir]] من غير فلتر، الفولدرات (System32 و Fonts...) كانت هتتعد. [[$e.Name]] بيطلّع الأسامي من كل العناصر مرة واحدة (member enumeration).` },
           ],
           deep: {
             why: R`قبل ما تعمل أي حاجة في فولدر لازم تعرف فيه إيه: ملفات إيه، حجمها قد إيه، اتعدلت إمتى. وده أكتر أمر هتكتبه، زي ls في bash.`,
@@ -315,11 +666,92 @@ d----           10/6/2026  9:36 AM                src
 Pop-Location`,
           try: "اعمل pushd لفولدرين ورا بعض وبعدين popd مرتين.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[pushd C:\Windows]] وبعدها [[pushd $env:TEMP]]، واكتب [[Get-Location -Stack]]، وبعدين [[popd]] مرتين.`, done: R`الـ stack فيه مكانين قبل الـ pop، وبعد أول [[popd]] بقيت في [[C:\Windows]]، وبعد التاني رجعت للفولدر اللي بدأت منه.` },
-            { lvl: 'تطبيق', t: R`**ابني:** في سطر واحد بـ [[;]]: [[Push-Location]] لفولدر مشروع، و [[Get-ChildItem -File]]، و [[Pop-Location]].`, done: R`الناتج ملفات المشروع، وبعد السطر [[Get-Location]] بيطبع نفس المكان اللي كنت فيه قبله، كأنك ماتحركتش.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعمل [[Pop-Location]] والـ stack فاضي، وبعدين اعرف إزاي تتأكد إنه فاضي قبلها.`, done: R`[[Pop-Location]] على stack فاضي مبيطلّعش error ومبيحرّكش مكانك (اتجرّب في 7 و 5.1)، فالغلطة دي مش هتبان. و [[(Get-Location -Stack).Count]] بيرجّع [[0]] لما يبقى فاضي.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** السطر ده بيسيبك في فولدر غلط لما يحصل error: [[try { Push-Location sub; throw 'boom'; Pop-Location } catch { }]]. شغّله واعرف انت فين، وبعدين صلّحه بـ [[finally]].`, done: R`بعد النسخة البايظة [[Get-Location]] بيقول إنك جوه [[sub]] لأن [[Pop-Location]] متنفذش. والنسخة [[try { Push-Location sub; throw 'boom' } catch { } finally { Pop-Location }]] بترجّعك لنفس المكان كل مرة، في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** stack فاضي، وبعدين [[Push-Location C:\nope-xyz]] (فولدر مش موجود). توقّع: [[(Get-Location -Stack).Count]] هيبقى كام؟ وانت فين؟ وبعدين شغّل واعرف [[Pop-Location]] هيوديك فين.`, done: R`الأمر طلّع [[Cannot find path 'C:\nope-xyz' because it does not exist.]] ومع ذلك العدد بقى [[1]] (المكان القديم اتحط في الـ stack قبل ما الانتقال يفشل)، وانت لسه في فولدرك، و [[Pop-Location]] رجّعك لنفس الفولدر. في 7 و 5.1.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[pushd C:\Windows]] وبعدها [[pushd $env:TEMP]]، واكتب [[Get-Location -Stack]]، وبعدين [[popd]] مرتين.`, done: R`الـ stack فيه مكانين قبل الـ pop، وبعد أول [[popd]] بقيت في [[C:\Windows]]، وبعد التاني رجعت للفولدر اللي بدأت منه.`, sol: R`~~~powershell
+$start = (Get-Location).Path
+pushd C:\Windows
+pushd $env:TEMP
+Get-Location -Stack
+popd; Get-Location
+popd; (Get-Location).Path -eq $start
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Path
+----
+C:\Windows
+C:\Users\student\lab
+
+Path
+----
+C:\Windows
+True
+~~~
+
+**ليه:** [[pushd]] (alias [[Push-Location]]) بيحط المكان **الحالي** في الـ stack وبعدين يروح للجديد. فبعد الاتنين، الـ stack فيه [[C:\Windows]] (فوق) و [[lab]] (تحت)، وانت في [[TEMP]] (مش في الـ stack). وكل [[popd]] بيشيل اللي فوق ويوديك له: آخر داخل أول خارج.` },
+            { lvl: 'تطبيق', t: R`**ابني:** في سطر واحد بـ [[;]]: [[Push-Location]] لفولدر مشروع، و [[Get-ChildItem -File]]، و [[Pop-Location]].`, done: R`الناتج ملفات المشروع، وبعد السطر [[Get-Location]] بيطبع نفس المكان اللي كنت فيه قبله، كأنك ماتحركتش.`, sol: R`~~~powershell
+Push-Location proj; Get-ChildItem -File; Pop-Location
+Get-Location
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+    Directory: C:\Users\student\lab\proj
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/23/2026  6:30 AM              4 package.json
+
+Path
+----
+C:\Users\student\lab
+~~~
+
+**ليه:** [[;]] بيفصل أوامر في سطر واحد، فالتلاتة بيتنفذوا ورا بعض: تروح، تعرض، ترجع. ده النمط اللي هتستخدمه في السكربتات كتير. بس خد بالك: لو الأمر اللي في النص فشل بـ error يوقف السكربت، [[Pop-Location]] مش هيتنفذ (تمرين 4).` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعمل [[Pop-Location]] والـ stack فاضي، وبعدين اعرف إزاي تتأكد إنه فاضي قبلها.`, done: R`[[Pop-Location]] على stack فاضي مبيطلّعش error ومبيحرّكش مكانك (اتجرّب في 7 و 5.1)، فالغلطة دي مش هتبان. و [[(Get-Location -Stack).Count]] بيرجّع [[0]] لما يبقى فاضي.`, sol: R`~~~powershell
+while ((Get-Location -Stack).Count) { Pop-Location }   # فضّي الـ stack
+$here = (Get-Location).Path
+Pop-Location
+(Get-Location).Path -eq $here
+(Get-Location -Stack).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+0
+~~~
+
+**ليه:** [[Pop-Location]] على stack فاضي مبيعملش حاجة ومبيقولش حاجة: مفيش error ومكانك متغيّرش. فلو سكربتك عمل [[Pop-Location]] زيادة، مش هتعرف. [[(Get-Location -Stack).Count]] بيقولك فيه كام مكان، فتقدر تتأكد قبلها: [[if ((Get-Location -Stack).Count) { Pop-Location }]]. والـ [[while]] اللي فوق بيفضّي الـ stack كله لو عايز تبدأ من الصفر.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** السطر ده بيسيبك في فولدر غلط لما يحصل error: [[try { Push-Location sub; throw 'boom'; Pop-Location } catch { }]]. شغّله واعرف انت فين، وبعدين صلّحه بـ [[finally]].`, done: R`بعد النسخة البايظة [[Get-Location]] بيقول إنك جوه [[sub]] لأن [[Pop-Location]] متنفذش. والنسخة [[try { Push-Location sub; throw 'boom' } catch { } finally { Pop-Location }]] بترجّعك لنفس المكان كل مرة، في 7 و 5.1.`, sol: R`~~~powershell
+New-Item -ItemType Directory sub -Force | Out-Null
+try { Push-Location sub; throw 'boom'; Pop-Location } catch { }
+Get-Location            # لسه جوه sub
+Set-Location ..
+try { Push-Location sub; throw 'boom' } catch { } finally { Pop-Location }
+Get-Location            # رجعت
+~~~
+
+~~~text الناتج (Path بس، 7.7 و 5.1)
+C:\Users\student\lab\sub
+C:\Users\student\lab
+~~~
+
+**ليه:** [[throw]] بيقفز على طول لـ [[catch]] ويسيب باقي سطور [[try]]، فـ [[Pop-Location]] متنفذش. [[finally]] بيتنفذ **دايمًا**: نجح [[try]] أو وقع أو حتى لو [[catch]] نفسه رمى error. عشان كده أي حاجة لازم ترجع زي ما كانت (المكان، ملف مفتوح، اتصال) مكانها [[finally]]. ([[try]] و [[catch]] بالتفصيل في وحدة السكربتات.)` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** stack فاضي، وبعدين [[Push-Location C:\nope-xyz]] (فولدر مش موجود). توقّع: [[(Get-Location -Stack).Count]] هيبقى كام؟ وانت فين؟ وبعدين شغّل واعرف [[Pop-Location]] هيوديك فين.`, done: R`الأمر طلّع [[Cannot find path 'C:\nope-xyz' because it does not exist.]] ومع ذلك العدد بقى [[1]] (المكان القديم اتحط في الـ stack قبل ما الانتقال يفشل)، وانت لسه في فولدرك، و [[Pop-Location]] رجّعك لنفس الفولدر. في 7 و 5.1.`, sol: R`~~~powershell
+while ((Get-Location -Stack).Count) { Pop-Location }
+Push-Location C:\nope-xyz
+(Get-Location -Stack).Count
+Get-Location
+Pop-Location
+Get-Location
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Push-Location: Cannot find path 'C:\nope-xyz' because it does not exist.
+1
+C:\Users\student\lab
+C:\Users\student\lab
+~~~
+
+**ليه:** [[Push-Location]] بيحط مكانك في الـ stack **الأول** وبعدين يحاول يروح، فلما الانتقال فشل الـ stack فضل فيه مكان زيادة. [[Pop-Location]] رجّعك لنفس المكان اللي انت فيه أصلًا، فمحسّتش بحاجة. الخطر في السكربت: الـ stack بقى فيه عنصر زيادة، فـ [[Pop-Location]] تاني بعدين ممكن يرجّعك لمكان قديم مش متوقع. الحل في السكربتات: [[Push-Location $p -ErrorAction Stop]] جوه [[try]] (المشروع الكبير تحت).` },
           ],
           deep: {
             why: R`محتاج تروح فولدر تعمل فيه حاجة وترجع مكانك بالظبط، من غير ما تفتكر كنت فين. مفيد جدًا في السكربتات اللي بتلف على كذا مشروع.`,

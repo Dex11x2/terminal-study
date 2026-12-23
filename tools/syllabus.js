@@ -167,6 +167,24 @@ function matcher(it, ELS) {
       const re = new RegExp(it.re, 'i');
       return { cmd: t => re.test(t), named: t => spans(t).some(s => re.test(s)) || (!/\[\[/.test(t) && re.test(t)), mention: t => re.test(t) };
     }
+    // ---- PowerShell (syllabus/ps.json). Cmdlet names are unique words (Get-ChildItem): the name as code, or in a heading or lesson name
+    case 'ps-cmdlet': {
+      const re = new RegExp('(?<![\\w-])' + esc(n) + '(?![\\w-])', 'i');
+      const inName = new RegExp('(?:^|/ |و |، |\\+ )' + esc(n) + '(?![\\w-])', 'i');
+      return { cmd: t => inName.test(t), named: t => spans(t).some(s => re.test(s)) || (!/\[\[/.test(t) && re.test(t)), mention: t => re.test(t) };
+    }
+    case 'ps-param': {
+      // the parameter next to its cmdlet ([[Get-ChildItem -Recurse -File]]), or alone ([[-Recurse]]) in a lesson whose name has the cmdlet
+      const c = new RegExp('(?<![\\w-])' + esc(it.cmd) + '(?![\\w-])', 'i'), sw = new RegExp('(?:^|\\s)' + esc(it.flag) + '(?=[\\s:]|$)', 'i');
+      const args = s => s.replace(/'[^']*'|"[^"]*"/g, 'Q').split(/\||;|\(|\{|\}/).filter(x => c.test(x)).map(x => ' ' + x.slice(x.search(c)).replace(c, ''));
+      const ok = (t, l) => spans(t).concat(/\[\[/.test(t) ? [] : [t]).some(s => c.test(s) ? args(s).some(a => sw.test(a)) : sw.test(' ' + s.trim()) && s.trim().search(/-/) === 0 && l && c.test(l.cmd));
+      return { cmd: t => args(t).some(a => sw.test(a)), named: (t, h, l) => ok(t, l), mention: t => spans(t).some(s => args(s.replace(/\\"/g, '"')).some(a => sw.test(a))) };
+    }
+    case 'ps-about': case 'ps-var': case 'ps-op': {
+      // about_X by name, or its own regex (from the generator) in a heading, a table's first cell, or a [[code]] span there
+      const re = it.re ? new RegExp(it.re, 'i') : { test: () => false }, nm = new RegExp(esc(n) + '(?![\\w-])', 'i');
+      return { cmd: t => nm.test(t) || re.test(t), named: t => nm.test(t) || spans(t).some(s => re.test(s)) || (!/\[\[/.test(t) && re.test(t)), mention: t => nm.test(t) || re.test(t) };
+    }
     default: return { cmd: () => false, named: () => false, mention: () => false };
   }
 }
@@ -220,7 +238,7 @@ function summary(tab) {
   return { syl, res, bad, lessons, kinds };
 }
 
-const KIND = { 'cmd-command': 'أوامر', 'cmd-sub': 'أوامر فرعية', 'cmd-option': 'switches', 'cmd-syntax': 'صيغ (توجيه ومتغيرات و batch)', 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
+const KIND = { 'ps-cmdlet': 'cmdlets', 'ps-param': 'parameters', 'ps-about': 'مواضيع about_*', 'ps-var': 'المتغيرات التلقائية والـ preference', 'ps-op': 'العوامل (operators)', 'cmd-command': 'أوامر', 'cmd-sub': 'أوامر فرعية', 'cmd-option': 'switches', 'cmd-syntax': 'صيغ (توجيه ومتغيرات و batch)', 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
 
 function report(tab, all) {
   const { syl, res, bad, lessons, kinds } = summary(tab);
