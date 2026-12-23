@@ -3500,9 +3500,9 @@
   "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|cd": {
-  "hash": "a612de4e841e",
+  "hash": "51dd75dab7d0",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|chcp 65001": {
   "hash": "5e1237379069",
@@ -3525,9 +3525,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|cls": {
-  "hash": "336e482ad706",
+  "hash": "546c6f50290b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|cmdkey": {
   "hash": "715e051f21c2",
@@ -3560,9 +3560,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|dir": {
-  "hash": "6ed6080b6436",
+  "hash": "b7e7bfb3d137",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|diskpart": {
   "hash": "5bc3770bc035",
@@ -3880,9 +3880,9 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|tree": {
-  "hash": "5658111b7f37",
+  "hash": "dd66e2268736",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|type / more": {
   "hash": "41c3827c905f",
@@ -3945,9 +3945,9 @@
   "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|رموز CMD": {
-  "hash": "0468f9cadcc2",
+  "hash": "f66e13c98e85",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|سطر الاستخدام في CMD": {
   "hash": "6993810fa0e7",

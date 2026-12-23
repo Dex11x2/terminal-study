@@ -540,7 +540,7 @@ D:\
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab
 ~~~
 
@@ -555,7 +555,7 @@ cd \
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\
 ~~~
 
@@ -573,7 +573,7 @@ cd D:\
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab
 ~~~
 
@@ -595,7 +595,7 @@ cd /d D:\
 cd
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 D:\
 ~~~
 
@@ -611,7 +611,7 @@ cd ..
 cd
 ~~~
 
-~~~text الناتج (كنا في C:\lab\app)
+~~~text الناتج (كنا في C:\lab\app، اتشغّل فعلًا)
 C:\lab
 ~~~
 
@@ -1508,19 +1508,19 @@ small.log
 dir
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Volume in drive C has no label.
  Volume Serial Number is 1A2B-3C4D
 
  Directory of C:\lab
 
-10/06/2026  10:33 AM    <DIR>          .
-10/06/2026  10:33 AM    <DIR>          ..
-10/06/2026  10:33 AM                16 index.js
-10/06/2026  10:33 AM                 4 package.json
-10/06/2026  10:33 AM    <DIR>          src
+12/23/2026  11:19 AM    <DIR>          .
+12/23/2026  11:20 AM    <DIR>          ..
+12/23/2026  11:20 AM                16 index.js
+12/23/2026  11:19 AM                 4 package.json
+12/23/2026  11:19 AM    <DIR>          src
                2 File(s)             20 bytes
-               3 Dir(s)  47,376,674,816 bytes free
+               3 Dir(s)  62,893,637,632 bytes free
 ~~~
 
 ### نقرا الناتج
@@ -1546,11 +1546,11 @@ dir
 
 [[/a]] من attributes، يعني «اعرض بكل الـ attributes» ومنها المخفي:
 
-~~~text الناتج (الجزء المهم)
-10/06/2026  10:33 AM                10 .env
-10/06/2026  10:33 AM                16 index.js
-10/06/2026  10:33 AM                 4 package.json
-10/06/2026  10:33 AM    <DIR>          src
+~~~text الناتج (الجزء المهم، اتشغّل فعلًا)
+12/23/2026  11:19 AM                10 .env
+12/23/2026  11:20 AM                16 index.js
+12/23/2026  11:19 AM                 4 package.json
+12/23/2026  11:19 AM    <DIR>          src
                3 File(s)             30 bytes
 ~~~
 
@@ -1570,7 +1570,7 @@ dir
 dir /s /b *.js
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\index.js
 C:\lab\src\app.js
 C:\lab\src\utils\date.js
@@ -1598,7 +1598,7 @@ C:\lab\src\utils\date.js
 dir /b /o-s
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 index.js
 package.json
 src
@@ -1614,7 +1614,7 @@ src
 dir *.xyz
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Directory of C:\lab
 
 File Not Found
@@ -1781,7 +1781,7 @@ TREE [drive:][path] [/F] [/A]
 tree
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Folder PATH listing
 Volume serial number is 1A2B-3C4D
 C:.
@@ -1807,7 +1807,7 @@ C:.
 tree /f
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Folder PATH listing
 Volume serial number is 1A2B-3C4D
 C:.
@@ -1835,7 +1835,7 @@ C:.
 tree /f /a
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Folder PATH listing
 Volume serial number is 1A2B-3C4D
 C:.
@@ -1967,7 +1967,7 @@ cls
 cls /x
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The syntax of the command is incorrect.
 ~~~
 
@@ -1981,7 +1981,7 @@ The syntax of the command is incorrect.
 clear
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 'clear' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -2182,7 +2182,7 @@ echo !LINE:~1!
 echo %USERNAME% is in %CD%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ali is in C:\lab
 ~~~
 
@@ -2215,7 +2215,7 @@ MSG = hi
 echo "%MSG%"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 "Tom & Jerry"
 ~~~
 
@@ -2225,7 +2225,7 @@ echo "%MSG%"
 echo %MSG%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Tom
 'Jerry' is not recognized as an internal or external command,
 operable program or batch file.
@@ -2246,7 +2246,7 @@ echo Tom ^& Jerry
 echo 5 ^> 3 and 100%% done
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Tom & Jerry
 5 > 3 and 100% done
 ~~~
@@ -2264,7 +2264,7 @@ Tom & Jerry
 dir /b *.bat | find /c ".bat"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 3
 ~~~
 
@@ -2284,7 +2284,7 @@ dir /b *.bat | find /c ".bat"
 copy nothing.txt x.txt >nul 2>&1 && echo copied || echo copy failed
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 copy failed
 ~~~
 
@@ -2309,7 +2309,7 @@ echo first part ^
 second part
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 first part second part
 ~~~
 
