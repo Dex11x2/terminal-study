@@ -164,7 +164,7 @@ logs dir/a.log.bak: Unicode text, UTF-16, little-endian text, with CRLF line ter
 4. التشغيل التالت: [[لقيت: 0]]، مفيش حاجة تتصلّح.
 
 في 5.1 سطور السكربت نفسها طلعت بالظبط زي فوق. أما سطور [[bash -c '...'"..."...']]، فـ 5.1 قسم الـ argument بتاعها وطلّع [[grep: logs: No such file or directory]]. ده نفس فخ التنصيص اللي في درس «schtasks و المسافات»، فالتأكيد بـ Git Bash اتعمل من 7.` },
-        { lvl: 'متوسط', t: R`[[snapshot.ps1]]: صورة قبل وبعد بالأرقام`, what: R`بياخد اسم كارت واسم عملية ومدة، ويطبع ويكتب CSV فيه: حزم/ثانية داخل وخارج، و KB/s، و CPU% (مرة على core واحد ومرة زي Task Manager)، والرام، وعدد UDP و TCP sockets للعملية، و [[ParentProcessId]]. ومع ملفين CSV بيطبع الفرق بالنسبة. من درس «قيس قبل ما تغيّر».`, done: R`على عملية [[pwsh]] بتلف في loop وفاتحة ٣٠٠ socket الجدول بيقول CPU قريب من 100% و 300 UDP، وبعد ما توقفها الجدول التاني صفر، والمقارنة بتطلع النسبة صح، والأرقام مكتوبة بـ [[{0:N0}]].`, sol: R`~~~powershell snapshot.ps1
+        { lvl: 'متوسط', t: R`[[snapshot.ps1]]: صورة قبل وبعد بالأرقام`, what: R`بياخد رقم عملية ([[-Id]]، لأن الاسم ممكن يتكرر) واسم كارت (أو الكارت اللي عليه الـ default route) ومدة، ويطبع ويكتب CSV فيه: حزم/ثانية داخل وخارج، و KB/s، و CPU% (مرة على core واحد ومرة زي Task Manager)، والرام، وعدد UDP و TCP sockets للعملية، و [[ParentProcessId]]. ومع ملفين CSV بيطبع الفرق بالنسبة. من درس «قيس قبل ما تغيّر».`, done: R`على عملية [[pwsh]] بتلف في loop وفاتحة ٣٠٠ socket الجدول بيقول CPU قريب من 100% و 300 UDP، وبعد ما توقفها الجدول التاني صفر، والمقارنة بتطلع النسبة صح، والأرقام مكتوبة بـ [[{0:N0}]].`, sol: R`~~~powershell snapshot.ps1
 [CmdletBinding(DefaultParameterSetName = 'Measure')]
 param(
     [Parameter(ParameterSetName = 'Measure', Mandatory)][int]$Id,
@@ -772,7 +772,7 @@ param(
 )
 $OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
-$sections = New-Object System.Collections.Generic.List[object]
+$sections = [System.Collections.Generic.List[object]]::new()
 
 # كل قسم في try/catch لوحده: لو واحد فشل، بيتكتب السبب والباقي يكمّل
 function Add-Section([string]$Name, [scriptblock]$Body) {
@@ -879,7 +879,7 @@ $r = Get-Content .\win-doctor-report\report.json -Raw -Encoding UTF8 | ConvertFr
 .\win-doctor.ps1 -OutDir .\r2 -CodeIntegrityLog 'Lab-Missing/Operational'
 ~~~
 
-~~~text اتشغّل فعلًا · PowerShell 7.7 (و 5.1 نفس السطور، والوقت 1.7 ثانية)
+~~~text اتشغّل فعلًا · PowerShell 7.7 (و 5.1 نفس السطور، والوقت 2.1 ثانية)
 OK    versions           
 OK    admin              
 OK    smart-app-control  
@@ -888,7 +888,7 @@ OK    udp-top5
 WARN  scheduled-tasks    
 OK    code-integrity     
 التقرير: C:\Users\student\lab\win-doctor-report\report.json
-الوقت: 3.1 ثانية
+الوقت: 2.5 ثانية
 ملفات جديدة في فولدر المشروع: 2 (report.html, report.json)
 JSON: مفاتيح = Generated, Computer, Sections   أقسام = 7   مفاتيح القسم = Name, Status, Summary, Action, Data, Ms
 HTML أوله: <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
@@ -904,7 +904,7 @@ ERROR code-integrity     القسم فشل: There is not an event log on the loc
 
 **الشروط:**
 
-- **أقل من ٢٠ ثانية:** 3.1 ثانية في 7، و 1.7 في 5.1، ومن غير أدمن.
+- **أقل من ٢٠ ثانية:** 2.5 ثانية في 7، و 2.1 في 5.1، ومن غير أدمن.
 - **مبيغيّرش حاجة:** الملفات الجديدة في فولدر المشروع هي التقرير بس (٢). وكل الأوامر جوه قراية: [[Get-ItemProperty]]، و [[Get-NetUDPEndpoint]]، و [[Get-ScheduledTask]]، و [[Get-WinEvent]].
 - **JSON بيتقري** بـ [[ConvertFrom-Json]]، و ٧ أقسام بنفس المفاتيح.
 - **قسم فشل وكمّل:** لوج مش موجود ([[Lab-Missing/Operational]]) طلّع [[ERROR]] بالسبب، والستة التانيين اتعملوا عادي.
