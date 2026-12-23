@@ -1652,6 +1652,21 @@ Successfully processed 3 files; Failed processing 0 files
 
 ---
 
+## ٩. باقي الـ switches: الوراثة والمنع والمالك
+
+اتجربت في CMD على ويندوز 11 من نافذة عادية، على فولدر معمل [[acl2\sub]] فيه ملفات صغيرة (واتمسح بعدها)، واسم اليوزر اتكتب [[LAB-PC\ali]].
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[icacls /inheritance]] | [[:d]] بطّل الوراثة **وانسخ** الموروث صريح، و [[:r]] بطّلها **وامسح** الموروث، و [[:e]] رجّعها | ملف [[d.txt]] كان [[NT AUTHORITY\SYSTEM:(I)(F)]] والتلاتة بـ [[(I)]]. بعد [[icacls acl2\sub\d.txt /inheritance:d]] نفس التلات سطور من غير [[(I)]]: بقوا صريحين ومش هيتأثروا بأي تغيير فوق. أما [[icacls acl2\sub\r.txt /inheritance:r]] فساب الملف **من غير ولا سطر** ([[acl2\sub\r.txt]] وبعده فاضي)، و [[type]] عليه طلّع [[Access is denied.]] حتى لصاحبه، و [[/inheritance:e]] رجّعه ([[type]] طبع [[b]]). يعني [[:r]] على فولدر من غير ما تضيف صلاحية الأول = قفلت على نفسك |
+| [[icacls /deny]] | ضيف سطر **منع**، والمنع بيغلب أي سماح | [[icacls acl2\sub\f.txt /deny "%USERNAME%:(W)"]]: الكتابة [[echo more>>]] طلعت [[Access is denied.]]، والمفاجأة إن **القراية** [[type]] كمان اترفضت بكود 1، لأن [[(W)]] بيشمل صلاحية [[SYNCHRONIZE]] اللي فتح الملف محتاجها. بـ [[(WD)]] (كتابة بيانات بس) القراية رجعت تشتغل والكتابة لأ. والمسح: [[icacls f.txt /remove:d "%USERNAME%"]] (الـ [[:d]] = سطور المنع بس) |
+| [[icacls /save]] | احفظ الـ ACL في ملف SDDL (الخطوة ٦) | [[icacls acl2\sub /save sub.sav]] عمل ملف فيه اسم [[sub]] وسطر [[D:AI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)...]] والسطور اللي فيها [[ID]] هي الموروثة |
+| [[icacls /restore]] | رجّع الـ ACL من ملف [[/save]]، وبيتشغّل من الفولدر **اللي فوق** المسار المحفوظ | من نافذة عادية [[icacls . /restore ..\sub.sav]] طلّع [[Not all privileges or groups referenced are assigned to the caller.]] و [[Successfully processed 0 files]]، والتغيير فضل. الـ restore بيطلب صلاحية [[SeRestorePrivilege]] اللي مع الأدمن بس، فالباك أب ده بينفع في نافذة أدمن. من غير أدمن رجّع بإيدك بـ [[/reset]] أو [[/grant:r]] |
+| [[icacls /setowner]] | غيّر مالك الملف | [[icacls acl2\sub\f.txt /setowner "%USERNAME%"]] نجح (انت أصلًا المالك). و [[/setowner "*S-1-5-32-544"]] (Administrators) طلّع [[This security ID may not be assigned as the owner of this object.]] وكود 1307: من غير أدمن تقدر تعيّن نفسك بس. والبديل لأخد ملكية حاجة مش بتاعتك هو [[takeown]] (الدرس اللي بعده) |
+| [[icacls /setintegritylevel]] | مستوى الثقة (integrity) بتاع الملف: [[L]] و [[M]] و [[H]] | [[icacls f.txt /setintegritylevel L]] نجح وظهر سطر [[Mandatory Label\Low Mandatory Level:(NW)]]: برامج الـ Low (زي المتصفح في الـ sandbox) تقدر تكتب فيه. و [[H]] طلّع [[Indicates a particular Security ID may not be assigned as the label of an object.]] وكود 1299، لأن النافذة العادية Medium ومتقدرش تعلّي فوق مستواها |
+
+---
+
 ## أخطاء جرّبتها
 
 ~~~text icacls shared /grant NoSuchUser:R
@@ -1680,7 +1695,7 @@ errorlevel [[1332]]: الاسم مش موجود. و [[icacls shared /grant Users
             "[[/grant]] بيضيف صلاحية: [[Users]] (كل اليوزرز العاديين على الجهاز) تاخد [[M]] تعديل (قراية وكتابة ومسح). [[(OI)]] object inherit يعني الملفات اللي جوه ترثها، و [[(CI)]] container inherit يعني الفولدرات اللي جوه ترثها، فالصلاحية تمشي على كل الشجرة.",
             "بيعرض صلاحيات [[sub]]، وهتلاقي [[BUILTIN\\Users:(I)(OI)(CI)(M)]]. الـ [[(I)]] معناها inherited: الصلاحية جاية من [[shared]] اللي فوقه، مش متكتبة على [[sub]] نفسه، فلو اتشالت من فوق هتتشال من هنا كمان.",
             "[[/grant:r]] بيستبدل صلاحية Users الصريحة كلها بـ [[RX]] (قراية وتشغيل بس) بدل ما يضيف عليها. من غير [[:r]]، [[/grant]] كان هيضيف RX جنب الـ M اللي موجودة، فـ Users يفضلوا يقدروا يعدّلوا.",
-            "[[/save]] بيحفظ صلاحيات [[shared]] في ملف نصي، و [[/t]] بيضيف كل الملفات والفولدرات اللي جواه. الملف بصيغة SDDL ومتحفظ UTF-16 فشكله غريب لو فتحته بـ [[type]]. بترجّعه بعدين بـ [[icacls . /restore shared-acl.txt]] من الفولدر اللي فوق [[shared]] لو غيّرت حاجة غلط.",
+            "[[/save]] بيحفظ صلاحيات [[shared]] في ملف نصي، و [[/t]] بيضيف كل الملفات والفولدرات اللي جواه. الملف بصيغة SDDL ومتحفظ UTF-16 فشكله غريب لو فتحته بـ [[type]]. بترجّعه بعدين بـ [[icacls . /restore shared-acl.txt]] من الفولدر اللي فوق [[shared]] لو غيّرت حاجة غلط، بس الـ restore محتاج نافذة أدمن (من نافذة عادية بيطلّع [[Not all privileges or groups referenced are assigned to the caller.]]، القسم ٩).",
             "[[/remove]] بيشيل كل الصلاحيات الصريحة اللي ليوزر أو جروب معيّن على الفولدر ده. الموروث من فوق مش بيتشال، فلو Users ليهم صلاحية جاية من الفولدر الأب هتفضل.",
             "[[/reset]] بيمسح كل الصلاحيات الصريحة ويرجّع الفولدر يورث من الأب بس، كأنه لسه متعمل. [[/t]] على كل اللي جوه، و [[/c]] يكمّل لو ملف فشل (مثلًا مفتوح أو مفيش صلاحية)، و [[/q]] بيخفي سطر [[processed file]] لكل ملف ويطبع الملخص بس."
           ],
@@ -1867,13 +1882,21 @@ rd /s /q "D:\OldPC"
 
 ---
 
-## ٥. الملكية لجروب الأدمنز
+## ٥. الملكية لجروب الأدمنز: [[takeown /a]]
 
 ~~~cmd
 takeown /f "D:\Shared" /r /d y /a
 ~~~
 
 [[/a]] الملكية تروح لجروب Administrators مش ليوزرك، فأي أدمن على الجهاز يقدر يدير الفولدر. الرسالة بتبقى [[now owned by the administrators group.]] (من [[takeown /?]] والتوثيق).
+
+جرّبته على ملف معمل من نافذة **عادية**:
+
+~~~text takeown /f acl\sub\f.txt /a (اتشغّل فعلًا)
+ERROR: The current logged on user does not have administrative privileges.
+~~~
+
+و errorlevel 1. ونفس الملف من غير [[/a]] نجح: [[SUCCESS: The file (or folder): "C:\lab\acl\sub\f.txt" now owned by user "LAB-PC\ali".]]. يعني تاخد الملكية لنفسك من غير أدمن (على حاجة تقدر توصلها أصلًا)، لكن تديها لجروب Administrators لازم نافذة أدمن.
 
 ---
 
@@ -2057,6 +2080,19 @@ powershell -Command "Start-Process cmd -Verb RunAs"
 ## الخدمة اللي ورا runas
 
 runas بيطلب من خدمة اسمها [[seclogon]] (Secondary Logon) تعمل الدخول التاني. عندي [[sc qc seclogon]] طلّع [[START_TYPE : 3 DEMAND_START]] و [[sc query seclogon]] طلّع [[STOPPED]]: ده طبيعي، بتقوم لوحدها أول ما runas يطلبها. لو حد عملها disabled، runas هيفشل.
+
+---
+
+## switches تانية لـ runas (من الوثائق)
+
+[[runas /?]] بيكتب على الكونسول مباشرة، فمتقدرش تحوّله لملف ولا تدوّر فيه بـ [[findstr]] (جرّبت [[runas /? | findstr /i /c:"/noprofile"]] وطلع فاضي)؛ اقراه على الشاشة. والتشغيل بيوزر تاني بيفتح نافذة ويسأل باسورد، فالجدول ده من [[runas /?]] وصفحة Microsoft Learn:
+
+| الـ switch | بيعمل إيه | إمتى |
+|---|---|---|
+| [[runas /noprofile]] | متحمّلش بروفايل اليوزر التاني (الـ registry بتاعه و [[%APPDATA%]]) | أسرع، ومفيد لأمر سريع زي [[runas /noprofile /user:lab-pc\tester "cmd /c whoami > C:\lab\who.txt"]]. بس أي برنامج بيقرا إعداداته من البروفايل هيشتغل غلط أو يفشل. الافتراضي [[/profile]] |
+| [[runas /savecred]] | احفظ باسورد اليوزر التاني في Credential Manager، والمرة الجاية متسألش | **خطر**: الحساب بيتحفظ كـ [[Domain:interactive=...]] على يوزرك، فأي برنامج أو حد قاعد على يوزرك يقدر يشغّل **أي حاجة** باليوزر ده من غير باسورد. لو اليوزر ده أدمن يبقى ادّيت الكل صلاحيات أدمن. لو استخدمته بالغلط: [[cmdkey /list]] وامسح السطر ده (درس cmdkey) |
+| [[runas /env]] | استخدم متغيرات النافذة الحالية بدل بتاعة اليوزر التاني | لما عايز البرنامج يلاقي نفس [[PATH]] اللي عندك |
+| [[runas /netonly]] | اليوزر التاني للشبكة بس، والبرنامج نفسه بيوزرك | تفتح أداة على جهازك بحساب سيرفر في الشبكة |
 
 ---
 
@@ -2819,6 +2855,22 @@ cmdkey /delete:fileserver01
 
 ---
 
+## ٦. كل الـ switches في جدول
+
+[[cmdkey /list:lab.example]] على اسم مش محفوظ (اتشغّل فعلًا) طبع [[Currently stored credentials for lab.example:]] وتحته [[* NONE *]] و errorlevel 0. الباقي بيضيف أو بيمسح من Credential Manager بتاع يوزرك، فهو من [[cmdkey /?]] وصفحة Microsoft Learn ومتشغّلش هنا:
+
+| الـ switch | بيعمل إيه | مثال |
+|---|---|---|
+| [[cmdkey /add]] | احفظ حساب Domain لجهاز أو سيرفر (بيستخدمه [[net use]] و Remote Desktop) | [[cmdkey /add:fileserver01 /user:LAB\ali /pass]] |
+| [[cmdkey /generic]] | احفظ حساب عام لأي برنامج بيطلبه بالاسم ده بالظبط (زي git) | [[cmdkey /generic:git:https://git.lab.example /user:ali /pass]] |
+| [[cmdkey /user]] | اسم اليوزر للحساب اللي بتحفظه | [[/user:LAB\ali]] أو [[/user:ali@lab.example]] |
+| [[cmdkey /pass]] | الباسورد: من غير [[:]] بيسألك عليه ومبيظهرش، و [[/pass:Secret]] بيتسجل في history النافذة | استخدم [[/pass]] لوحدها دايمًا |
+| [[cmdkey /smartcard]] | الحساب من الكارت الذكي بدل باسورد | [[cmdkey /add:fileserver01 /smartcard]]: في الشركات اللي بتستخدم كروت |
+| [[cmdkey /delete]] | امسح حساب بالاسم زي ما ظاهر في [[/list]] | [[cmdkey /delete:fileserver01]] |
+| [[cmdkey /ras]] | مع [[/delete]] بس: امسح حسابات الـ dial-up والـ VPN القديمة (Remote Access) | [[cmdkey /delete /ras]] بيمسح **كل** حسابات RAS مرة واحدة، فمتكتبهوش غير وانت عارف. (لما جربت أشغّله في المعمل، الـ auto mode اللي بيراقب أوامري رفضه لأنه بيمسح حاجة حقيقية، وده الصح) |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -3119,7 +3171,7 @@ errorlevel 1، ونفس الكلام لـ [[/x]]. و [[gpresult /?]] على Home
 
 ---
 
-## ٥. يوزر تاني
+## ٥. يوزر تاني: [[gpresult /user]]
 
 ~~~cmd
 gpresult /user labnosuch /r
@@ -3129,7 +3181,27 @@ gpresult /user labnosuch /r
 
 ---
 
-## ٦. وبعدين؟ (من الوثائق)
+## ٦. التفاصيل كلها: [[gpresult /v]]
+
+[[gpresult /scope user /r]] طلّع 55 سطر، و [[gpresult /scope user /v]] طلّع 105 (اتشغّل فعلًا). الزيادة أقسام جديدة: [[The user has the following security privileges]] (الـ privileges زي [[whoami /priv]])، و [[Resultant Set Of Policies for User]] وتحته عنوان لكل نوع سياسة: [[Software Installations]] و [[Logon Scripts]] و [[Logoff Scripts]] و [[Public Key Policies]] و [[Administrative Templates]] و [[Folder Redirection]]، وتحت كل واحد [[N/A]] لو مفيش. على جهاز بيتي أغلبها فاضي؛ على جهاز شركة هو اللي بيوريك «الإعداد ده جاي من أنهي GPO». ([[/z]] أكتر من كده كمان.)
+
+---
+
+## ٧. [[gpupdate]]: طبّق السياسات دلوقتي (من الوثائق)
+
+[[gpupdate]] بيخلّي الجهاز يقرا السياسات من جديد بدل ما يستنى الدورة العادية (كل ٩٠ دقيقة تقريبًا على أجهزة الدومين). بيغيّر إعدادات الجهاز، فاتقرا من [[gpupdate /?]] (اتشغّل) ومن الوثائق بس:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[gpupdate /force]] | طبّق **كل** السياسات من الأول، مش اللي اتغيّر بس. ده اللي الـ IT بيقولك عليه بعد ما يغيّر حاجة |
+| [[gpupdate /target]] | [[/target:user]] أو [[/target:computer]]: جزء واحد بس، أسرع. سياسات اليوزر مش محتاجة أدمن، والكمبيوتر محتاجة |
+| [[gpupdate /wait]] | يستنى كام ثانية قبل ما يرجّعلك (الافتراضي 600). [[/wait:0]] ميستناش |
+
+وبعدها [[gpresult /r]] يوريك السياسات اتطبّقت ولا لأ.
+
+---
+
+## ٨. وبعدين؟ (من الوثائق)
 
 - [[gpupdate /force]] بيطبّق السياسات من جديد دلوقتي (بدل ما تستنى). بيغيّر الجهاز، فمتشغّلش هنا.
 - على Home مفيش [[gpedit.msc]]، والإعدادات اللي المقالات بتقول «اعملها من Group Policy» بتتعمل في الريجستري بنفسها (درس «reg query / reg add»)، بعد [[reg export]].
