@@ -489,7 +489,7 @@ Das ist … | هذا / هذه … (عند تقديم شخص) | Das ist Sara. | �
 
 **كلمات إضافية: الضمائر وأدوات التعريف.** [[sie]] بحرف صغير = «هي» أو «هم» (والفعل يفرّق بينهما: [[sie heißt]] هي، و [[sie heißen]] هم). و [[Sie]] بحرف كبير في أي مكان في الجملة = «أنتَ» أو «أنتِ» أو «أنتم» بصيغة الاحترام.
 
-~~~words الضماير وأدوات التعريف
+~~~words الضمائر وأدوات التعريف
 der, die, das | أداة التعريف (للمذكر والمؤنث والمحايد والجمع) | Der Mann, die Frau und das Kind sind hier. | الرجل والمرأة والطفل هنا.
 ich | أنا | Ich heiße Karim. | اسمي كريم.
 wir | نحن | Wir wohnen in Bonn. | نحن نسكن في بون.
@@ -1442,7 +1442,7 @@ jetzt | الآن | Jetzt wohne ich in Hamburg. | الآن أسكن في هامب
 
 كلمات تأتي مع سؤال «من أين؟». معنى [[fremd]] هنا «لست من هذا المكان»: [[Ich bin fremd hier]] = أنا لست من هنا (تقولها عندما تسأل عن الطريق).
 
-~~~words ناس وبلاد
+~~~words أشخاص وبلاد
 der Mensch, die Menschen | الإنسان، الناس | Hier wohnen Menschen aus vielen Ländern. | يسكن هنا أناس من بلاد كثيرة.
 die Welt | العالم | Ich möchte die Welt sehen. | أودّ أن أرى العالم.
 die Heimat | الوطن، البلد الأصلي | Meine Heimat ist Ägypten. | وطني مصر.
@@ -1854,7 +1854,7 @@ null, eins, sieben, sechs, vierunddreißig, zweiundachtzig || رقمين رقم�
 
 ## الكلمات
 
-~~~words الأرقام والسن
+~~~words الأرقام والعمر
 die Zahl, die Zahlen | الرقم (العدد) | Die Zahl ist zwölf. | الرقم ١٢.
 die Nummer, die Nummern | الرقم (رقم هاتف أو منزل) | Wie ist Ihre Nummer? | ما رقمك؟
 die Telefonnummer, die Telefonnummern | رقم الهاتف | Meine Telefonnummer ist 0176 3482 950. | رقم هاتفي 0176 3482 950.
