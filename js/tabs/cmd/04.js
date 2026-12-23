@@ -647,6 +647,31 @@ SUCCESS: The process with PID 21340 (child process of PID 15604) has been termin
 
 ---
 
+## ٥. باقي الـ switches: شكل الناتج والتفاصيل والفلاتر
+
+اتجربت في CMD على ويندوز 11 من نافذة عادية، على [[ping.exe]] شغال في الخلفية ([[start "" /b ping -n 6 127.0.0.1]]). ولتجربة القفل اتعملت نسخة من ping اسمها [[labping.exe]] عشان الفلتر ميقفلش أي ping تاني على الجهاز. اسم اليوزر اتكتب [[LAB-PC\ali]].
+
+### tasklist
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[tasklist /fo]] | شكل الناتج: [[table]] (الافتراضي) أو [[list]] أو [[csv]] | [[tasklist /fi "imagename eq ping.exe" /fo csv]] طبع [["Image Name","PID","Session Name","Session#","Mem Usage"]] وتحته [["PING.EXE","41888","Console","1","5,516 K"]]. الـ csv أسهل حاجة تتقرا بـ [[for /f "tokens=2 delims=,"]] |
+| [[tasklist /nh]] | من غير سطر العناوين | نفس الأمر بـ [[/nh]] طبع سطر القيم بس، فـ [[for /f]] مش محتاج [[skip=1]] |
+| [[tasklist /v]] | verbose: ضيف الحالة واليوزر ووقت المعالج وعنوان النافذة | [[/fo list /v]] زوّد [[Status:       Unknown]] و [[User Name:    LAB-PC\ali]] و [[CPU Time:     0:00:00]] و [[Window Title: N/A]]. [[Unknown]] لأن ping مالوش نافذة. و [[/v]] أبطأ بكتير على جهاز فيه مية عملية |
+| [[tasklist /m]] | العمليات اللي محمّلة DLL معيّنة | [[tasklist /m ws2_32.dll /fi "imagename eq ping.exe" /fo csv /nh]] طبع [["PING.EXE","41888","WS2_32.dll"]] (ws2_32 = مكتبة الشبكة). مفيد لما ويندوز يقولك «الملف مستخدم» وعايز تعرف مين ماسك DLL |
+| [[tasklist /svc]] | الخدمات اللي جوه كل عملية | [[tasklist /svc /fi "services eq Schedule"]] طبع [[svchost.exe                   2300 Schedule]]: خدمة الـ Task Scheduler عايشة جوه svchost رقم 2300. كده تعرف أنهي svchost بياكل الرامات |
+
+### taskkill /fi
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[taskkill /fi]] | اقفل كل العمليات اللي بتطابق فلتر، وممكن تكرره (كله لازم يتحقق) | تشغيلتين من [[labping.exe]]، و [[taskkill /f /fi "imagename eq labping*"]] طبع [[SUCCESS: The process with PID 10468 has been terminated.]] وتحته PID التاني. الفلتر بيقبل [[*]] في الآخر |
+| فلتر مش بيطابق حاجة | — | [[taskkill /fi "imagename eq labping.exe" /fi "memusage gt 999999"]] طبع [[INFO: No tasks running with the specified criteria.]] و errorlevel **0**، مش فشل. فسكربت بيتأكد إنه قفل حاجة لازم يدوّر على [[SUCCESS]] |
+
+وفخ: [[/fi "status eq running"]] مقفلش ping، لأن العملية اللي من غير نافذة حالتها [[Unknown]] مش [[Running]] (شوف [[/v]] فوق).
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

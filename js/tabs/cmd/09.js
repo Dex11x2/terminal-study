@@ -2490,6 +2490,14 @@ rmdir shortcut
 | symlink ملف | [[mklink link file]] | ملف | زي اللي فوقه |
 | hard link | [[mklink /H link file]] | ملف، نفس الدرايف | لأ |
 
+### الـ switches واحد واحد (اتشغّل فعلًا من نافذة عادية)
+
+| الـ switch | جربته | يعني إيه |
+|---|---|---|
+| [[mklink /d]] | [[mklink /d dlink realdir]] طلّع [[You do not have sufficient privilege to perform this operation.]] وكود 1 | symlink لفولدر محتاج أدمن أو Developer Mode. الحروف مش فارقة: [[/d]] زي [[/D]] |
+| [[mklink /h]] | [[mklink /h hlink.txt realfile.txt]] طبع [[Hardlink created for hlink.txt <<===>> realfile.txt]]. وبعد [[echo more>>hlink.txt]]، [[type realfile.txt]] طبع [[f]] و [[more]]: نفس البيانات | عشان تعرف كل أسامي الملف: [[fsutil hardlink list realfile.txt]] طبع [[\lab\realfile.txt]] و [[\lab\hlink.txt]] (المسار من غير حرف الدرايف). و [[dir]] بيوري الـ hard link ملف عادي بحجمه، مش [[<SYMLINK>]] |
+| [[mklink /j]] | [[mklink /j jlink realdir]] طبع [[Junction created for jlink <<===>> realdir]]، و [[dir]] طبع [[<JUNCTION>     jlink [C:\lab\realdir]]] | ده اللي بيشتغل من غير أدمن للفولدرات |
+
 ---
 
 ## كود الحل: نقل فولدر تقيل
@@ -4628,6 +4636,7 @@ errorlevel 0. ولو مفيش نتايج ([[/f "zzzlab"]]): [[End of search: 0 m
 | [[reg /d]] | في البيانات بس | [[/f 3000 /s /d]] لقى [[Port    REG_DWORD    0xbb8]]: بيدوّر في الرقم العشري رغم إنه بيتطبع hex |
 | [[reg /se]] | حرف الفصل لما يطبع [[REG_MULTI_SZ]] | [[a.lab\0b.lab]] من غيره، و [[/se ,]] طبع [[a.lab,b.lab]] |
 | [[reg /z]] | يطبع رقم النوع جنب اسمه | للي بيقرا الناتج ببرنامج |
+| [[reg /ve]] | القيمة الافتراضية للمفتاح (اللي اسمها فاضي، وبتبان [[(Default)]]) في [[query]] و [[add]] و [[delete]] | (اتشغّل فعلًا) [[reg add HKCU\Software\LabCourse /ve /d "default text" /f]] وبعدها [[reg query HKCU\Software\LabCourse /ve]] طبع [[(Default)    REG_SZ    default text]]. ارتباطات الملفات وأوامر كليك يمين كلها شغالة بالقيمة دي، زي [[HKCU\Software\Classes\.txt]] |
 
 **فخ اتشاف:** صفحة Microsoft Learn لـ [[reg add]] بتقول [[/se]] لحرف الفصل وانت **بتكتب** [[REG_MULTI_SZ]]، بس [[reg add]] على ويندوز 11 رفضها: [[ERROR: Invalid syntax.]]. الـ help بتاعه ([[reg add /?]]) بيقول [[/s Separator]]، و [[reg add ... /t REG_MULTI_SZ /d "a.lab#b.lab" /s # /f]] اشتغل. يعني [[/se]] للقراية في [[reg query]]، و [[/s]] للكتابة في [[reg add]]. لما الوثائق والـ [[/?]] يختلفوا، صدّق [[/?]] اللي على جهازك.
 
