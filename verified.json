@@ -3480,14 +3480,14 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|backup-date.bat": {
-  "hash": "07ffba46c390",
+  "hash": "ebbe03cb3f4b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|batch ولا PowerShell؟": {
-  "hash": "3e37685cf244",
+  "hash": "52ba06645d33",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|build.bat": {
   "hash": "2e87f4961655",
@@ -3504,10 +3504,15 @@
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
- "cmd|chcp 65001": {
-  "hash": "5e1237379069",
+ "cmd|certutil -hashfile": {
+  "hash": "bfed0637c2a9",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
+ },
+ "cmd|chcp 65001": {
+  "hash": "a1e84f2ef237",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|chkdsk": {
   "hash": "5cd5929a383d",
@@ -3515,9 +3520,9 @@
   "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs)"
  },
  "cmd|clean-temp.bat": {
-  "hash": "5d6e4c9e854b",
+  "hash": "a98d9a3ee50b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|clip": {
   "hash": "e873d68a3681",
@@ -3535,9 +3540,9 @@
   "on": "Windows 11 cmd.exe (list/count forms; docs: /add /delete)"
  },
  "cmd|color": {
-  "hash": "7a54b3d0931a",
+  "hash": "9cecf90bde77",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|copy / xcopy": {
   "hash": "9e8176b182c4",
@@ -3570,9 +3575,19 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|doskey": {
-  "hash": "4ecfc071fb46",
+  "hash": "5fb98a3c2553",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (define/list/delete/macrofile; docs: typed expansion)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
+ },
+ "cmd|expand / compact": {
+  "hash": "80b0e75331a8",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
+ },
+ "cmd|fc / comp": {
+  "hash": "00534ed7ba61",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
  },
  "cmd|findstr": {
   "hash": "92ad0b7ece94",
@@ -3604,15 +3619,20 @@
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
+ "cmd|forfiles": {
+  "hash": "ce9a3a77a2b4",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
+ },
  "cmd|getmac": {
   "hash": "39880d22dcc0",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
  "cmd|git-backup.bat": {
-  "hash": "34714d4b4e13",
+  "hash": "25e7819fcf33",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|gpresult": {
   "hash": "1ef874fad591",
@@ -3729,6 +3749,11 @@
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
+ "cmd|path": {
+  "hash": "081bda8093f6",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
+ },
  "cmd|pathping": {
   "hash": "06a0518e43eb",
   "date": "2026-12-23",
@@ -3760,9 +3785,9 @@
   "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|prompt": {
-  "hash": "c40410bc8e7b",
+  "hash": "521066656c7c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|pushd / popd": {
   "hash": "a99ad57dab3d",
@@ -3775,9 +3800,9 @@
   "on": "Windows 11 cmd.exe (query/export under HKCU; docs: reg add, reg import)"
  },
  "cmd|rename-files.bat": {
-  "hash": "e18dffbec28a",
+  "hash": "e1ab19ce8574",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|robocopy": {
   "hash": "d09aebadc50a",
@@ -3805,9 +3830,9 @@
   "on": "Windows 11 cmd.exe (query and /? forms; docs: /create /run /delete)"
  },
  "cmd|set / setx": {
-  "hash": "23aa861dae7f",
+  "hash": "fea7e007d627",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|set /a": {
   "hash": "f66d9f1ac6b3",
@@ -3844,6 +3869,11 @@
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
  },
+ "cmd|sort": {
+  "hash": "a3238436b114",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
+ },
  "cmd|start": {
   "hash": "9ddd674c89c2",
   "date": "2026-12-23",
@@ -3864,6 +3894,11 @@
   "date": "2026-12-23",
   "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
+ "cmd|tar": {
+  "hash": "ccf278bf27a2",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin), lab folder"
+ },
  "cmd|tasklist / taskkill": {
   "hash": "8bd1fc1a45ed",
   "date": "2026-12-23",
@@ -3875,9 +3910,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|title و mode con": {
-  "hash": "0d4e98565fc6",
+  "hash": "8b33550ff03c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|tree": {
   "hash": "dd66e2268736",
@@ -3894,10 +3929,20 @@
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
+ "cmd|ver / vol / date / time": {
+  "hash": "c4ea13aff35b",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin); docs: tzutil /s, date/time setting"
+ },
  "cmd|w32tm": {
   "hash": "61d767f86cb2",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (status, tz, stripchart; VPN blocks NTP, offset logic via test double)"
+ },
+ "cmd|waitfor": {
+  "hash": "5042065492a1",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin); docs: waitfor /si (signal blocked on this machine)"
  },
  "cmd|wevtutil": {
   "hash": "dd1369ba4d9c",
