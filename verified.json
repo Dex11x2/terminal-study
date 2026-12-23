@@ -9534,6 +9534,11 @@
   "date": "2026-12-20",
   "on": "Windows 11 (Git Bash) + ubuntu:24.04 (sshd, actionlint); docs: GitHub protection, rulesets, CODEOWNERS, Actions events"
  },
+ "git|دمج تصليح ثغرة في فرع ميزة، والاختبار القديم معتمد على الثغرة": {
+  "hash": "b632c8ef1d03",
+  "date": "2026-12-23",
+  "on": "Windows 11 Git Bash git 2.56.1 + Node 24, isolated repo + bare remote; ci in alpine:3.20 + git; jest part from the original case"
+ },
  "git|سكربت Python يعدّل ملف CRLF": {
   "hash": "fec7bedfbb47",
   "date": "2026-12-20",
