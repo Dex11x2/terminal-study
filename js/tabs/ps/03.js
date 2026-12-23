@@ -5,12 +5,201 @@ MORE("ps", [
       l: 1,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`هيكل مشروع في ٣ سطور`, what: R`[[New-Item -ItemType Directory src, public, tests -Force]]، وبعدين ملفات [[README.md]] و [[.env]] و [[src\index.js]]، بس كل ملف يتعمل بس لو [[Test-Path]] قال False (عشان [[New-Item -Force]] على ملف موجود بيفضّيه). من دروس «اعمل ملف أو فولدر» و «الملف ده موجود؟».`, done: R`تكتب حاجة في [[README.md]]، وتشغّل السطور تاني: مفيش ولا error، و [[(Get-Item README.md).Length]] لسه زي ما هو مش صفر.` },
-        { lvl: 'صغير', t: R`باك أب للـ config قبل ما تلعب فيه`, what: R`قبل أي تعديل في [[.env]] انسخه لاسم فيه التاريخ: [[Copy-Item .env ".env.bak-$(Get-Date -Format yyyyMMdd)"]]. من درس «انسخ» و «بيانات ملف واحد».`, done: R`فيه ملف اسمه بيخلص بتاريخ النهارده، و [[(Get-Item .env).Length]] بيساوي [[Length]] بتاع النسخة بالظبط.` },
-        { lvl: 'متوسط', t: R`منظّف فولدر التحميلات`, what: R`فولدر تجريبي فيه ١٠ ملفات بامتدادات مختلفة (pdf و png و zip و txt). اعمل فولدر لكل نوع، وانقل كل نوع بـ [[Move-Item *.pdf docs\]] وهكذا، وكل أمر نقل جرّبه بـ [[-WhatIf]] الأول. من دروس «اعمل» و «انقل» و «امسح» (الـ WhatIf).`, done: R`[[Get-ChildItem -File]] في الجذر مبيرجّعش حاجة، و [[(Get-ChildItem -Recurse -File).Count]] لسه ١٠ زي ما كان (مفيش ملف ضاع).` },
-        { lvl: 'متوسط', t: R`سلّة محذوفات بتاعتك`, what: R`بدل [[Remove-Item]]، انقل اللي عايز تمسحه لفولدر جوه [[.trash]] اسمه تاريخ النهارده بـ [[Move-Item]]. وبعدين أمر تاني بيمسح بس فولدرات [[.trash]] اللي [[LastWriteTime]] بتاعها أقدم من ٧ أيام، بـ [[-WhatIf]] الأول. من دروس «انقل» و «امسح» و «بيانات ملف واحد».`, done: R`بعد «المسح» [[Test-Path]] على المكان القديم False وعلى [[.trash]] True، وتقدر ترجّع الملف بـ Move-Item. ولو غيّرت [[LastWriteTime]] لفولدر لتاريخ قديم، أمر التنضيف بيمسحه هو بس.` },
-        { lvl: 'كبير', t: R`سكربت تجهيز مشروع جديد`, what: R`سكربت [[new-project.ps1]] بيعمل الهيكل كله (src و public و tests)، وبيعمل [[.env]] من [[.env.example]] بس لو [[.env]] مش موجود، و [[README.md]] فيه اسم المشروع بس لو مش موجود. كل خطوة بتكتب سطر في [[setup.log]] بـ [[>>]] فيه الوقت وعملت إيه أو «موجود قبل كده». والسكربت بيبدأ بـ [[Push-Location]] وبيخلص بـ [[Pop-Location]]. بيجمع الوحدة دي مع «التنقل».`, done: R`تشغّله مرتين ورا بعض: التانية مفيهاش ولا error، ومفيش ملف اتكتب فوقه (عدّلت حاجة في [[.env]] بعد الأولى ولقيتها لسه موجودة)، و [[setup.log]] فيه سطور التشغيلتين والتانية كلها «موجود»، وانت رجعت للفولدر اللي بدأت منه.`, ext: R`خليه ياخد اسم المشروع ونوعه (node أو python) ويعمل هيكل مختلف لكل نوع، ويعمل [[git init]] و [[.gitignore]] لو مش موجودين، وزوّد [[-WhatIf]] بيطبع اللي هيتعمل من غير ما يعمله.` },
-        { lvl: 'فكرة', t: R`نظام الفولدرات بتاعك`, what: R`صمّم نظام ترتيب لملفاتك انت (مشاريع، وكورسات، وفواتير، وصور...) بقواعد واضحة: كل نوع يروح فين واسمه شكله إيه. وبعدين أوامر بتطبّق النظام ده على فولدر حقيقي من غير ما تمسح ولا ملف. انت اللي بتقرر القواعد.`, done: R`عندك ملف فيه القواعد، والأوامر اتجربت بـ [[-WhatIf]] الأول وبعدين بجد، وعدد الملفات قبل وبعد واحد.`, ext: R`لما توصل لوحدة الـ Pipeline، خلّي القواعد تتطبّق لوحدها بـ [[ForEach-Object]]، وبعد كده اعملها مهمة مجدولة كل أسبوع.` },
+        { lvl: 'صغير', t: R`هيكل مشروع في ٣ سطور`, what: R`[[New-Item -ItemType Directory src, public, tests -Force]]، وبعدين ملفات [[README.md]] و [[.env]] و [[src\index.js]]، بس كل ملف يتعمل بس لو [[Test-Path]] قال False (عشان [[New-Item -Force]] على ملف موجود بيفضّيه). من دروس «اعمل ملف أو فولدر» و «الملف ده موجود؟».`, done: R`تكتب حاجة في [[README.md]]، وتشغّل السطور تاني: مفيش ولا error، و [[(Get-Item README.md).Length]] لسه زي ما هو مش صفر.`, sol: R`**هتشوف إيه:** هيكل مشروع بيتعمل مرة، والتشغيل التاني مبيلمسش الملفات اللي فيها كلام.
+
+~~~powershell scaffold.ps1
+New-Item -ItemType Directory src, public, tests -Force | Out-Null
+foreach ($f in 'README.md', '.env', 'src\index.js') {
+    if (-not (Test-Path $f)) { New-Item $f | Out-Null }
+}
+~~~
+
+~~~powershell التجربة
+.\scaffold.ps1
+'# my app' | Set-Content README.md
+.\scaffold.ps1
+(Get-Item README.md).Length
+Get-ChildItem -Recurse -Name -Force
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+10
+public
+src
+tests
+.env
+README.md
+src\index.js
+~~~
+
+**ليه كده:** الفولدرات آمنة مع [[-Force]] (مبيمسحش اللي جواها)، بس الملفات لأ، فكل ملف بيعدّي على [[Test-Path]] الأول. طول [[README.md]] فضل [[10]] (‏[[# my app]] + سطر جديد) بعد التشغيل التاني. والـ [[| Out-Null]] بيخفي جدول [[New-Item]] عشان الناتج يبقى نضيف.
+
+الغلطة الشائعة: [[New-Item README.md, .env, src\index.js -Force]] في سطر واحد: شكله أنضف، بس بيفضّي README كل مرة.` },
+        { lvl: 'صغير', t: R`باك أب للـ config قبل ما تلعب فيه`, what: R`قبل أي تعديل في [[.env]] انسخه لاسم فيه التاريخ: [[Copy-Item .env ".env.bak-$(Get-Date -Format yyyyMMdd)"]]. من درس «انسخ» و «بيانات ملف واحد».`, done: R`فيه ملف اسمه بيخلص بتاريخ النهارده، و [[(Get-Item .env).Length]] بيساوي [[Length]] بتاع النسخة بالظبط.`, sol: R`**هتشوف إيه:** نسخة من [[.env]] باسم فيه التاريخ، وبنفس الحجم بالظبط.
+
+~~~powershell
+Copy-Item .env ".env.bak-$(Get-Date -Format yyyyMMdd)"
+Get-ChildItem .env* -Force -Name
+(Get-Item .env -Force).Length
+(Get-Item ".env.bak-$(Get-Date -Format yyyyMMdd)" -Force).Length
+~~~
+
+~~~text الناتج (يوم ٢٣ ديسمبر، 7.7 و 5.1)
+.env
+.env.bak-20261223
+20
+20
+~~~
+
+**ليه:** نفس فكرة تمرين النسخة بالتاريخ. والمقارنة بالحجم أسرع تأكيد إن النسخة كاملة. الأقوى منها مقارنة البصمة: [[(Get-FileHash .env).Hash -eq (Get-FileHash .env.bak-20261223).Hash]] (وحدة «ضغط وهاش»). و [[-Force]] مع [[Get-Item]] عشان لو [[.env]] متخبّي في مشروعك.
+
+**فخ:** النسخة دي فيها أسرارك زي [[.env]] بالظبط. لو المشروع git، اتأكد إن [[.gitignore]] فيه [[.env*]] مش [[.env]] بس، وإلا النسخة هتترفع.` },
+        { lvl: 'متوسط', t: R`منظّف فولدر التحميلات`, what: R`فولدر تجريبي فيه ١٠ ملفات بامتدادات مختلفة (pdf و png و zip و txt). اعمل فولدر لكل نوع، وانقل كل نوع بـ [[Move-Item *.pdf docs\]] وهكذا، وكل أمر نقل جرّبه بـ [[-WhatIf]] الأول. من دروس «اعمل» و «انقل» و «امسح» (الـ WhatIf).`, done: R`[[Get-ChildItem -File]] في الجذر مبيرجّعش حاجة، و [[(Get-ChildItem -Recurse -File).Count]] لسه ١٠ زي ما كان (مفيش ملف ضاع).`, sol: R`**هتشوف إيه:** ١٠ ملفات اتوزعوا على ٤ فولدرات، والعدد قبل وبعد ١٠.
+
+~~~powershell organize.ps1
+$map = @{ pdf = 'docs'; png = 'images'; zip = 'archives'; txt = 'text' }
+foreach ($ext in $map.Keys) { New-Item -ItemType Directory $map[$ext] -Force | Out-Null }
+foreach ($ext in $map.Keys) { Move-Item "*.$ext" "$($map[$ext])\" -WhatIf }   # الأول
+foreach ($ext in $map.Keys) { Move-Item "*.$ext" "$($map[$ext])\" }           # بجد
+"root: $((Get-ChildItem -File).Count)  all: $((Get-ChildItem -Recurse -File).Count)"
+~~~
+
+~~~text الناتج (سطور الـ WhatIf بتاعة pdf، والنتيجة، 7.7 و 5.1)
+What if: Performing the operation "Move File" on target "Item: C:\Users\student\lab\q2\bill.pdf Destination: C:\Users\student\lab\q2\docs\bill.pdf".
+What if: Performing the operation "Move File" on target "Item: C:\Users\student\lab\q2\cv.pdf Destination: C:\Users\student\lab\q2\docs\cv.pdf".
+What if: Performing the operation "Move File" on target "Item: C:\Users\student\lab\q2\scan.pdf Destination: C:\Users\student\lab\q2\docs\scan.pdf".
+root: 0  all: 10
+archives old.zip,tools.zip
+docs     bill.pdf,cv.pdf,scan.pdf
+images   logo.png,shot.png
+text     list.txt,notes.txt,todo.txt
+~~~
+
+**ليه كده:** الـ hashtable بيربط كل امتداد بفولدره، فإضافة نوع جديد سطر واحد بدل أمر نقل جديد. سطر الـ What if بيوريك المصدر والهدف الاتنين، فتتأكد إن الهدف فولدر مش اسم ملف. والعدّ في الآخر هو الدليل إن مفيش ملف ضاع.
+
+**فخ حقيقي:** لو مفيش ولا ملف بالامتداد ده، [[Move-Item *.zip archives\]] مبيعملش حاجة ومبيطلّعش error (اتجرّب في 7 و 5.1). يعني لو كتبت الامتداد غلط ([[pfd]] بدل [[pdf]]) السكربت هيعدّي ساكت والملفات هتفضل مكانها. عشان كده العدّ في الآخر ([[root: 0]]) هو اللي بيكشف ده.` },
+        { lvl: 'متوسط', t: R`سلّة محذوفات بتاعتك`, what: R`بدل [[Remove-Item]]، انقل اللي عايز تمسحه لفولدر جوه [[.trash]] اسمه تاريخ النهارده بـ [[Move-Item]]. وبعدين أمر تاني بيمسح بس فولدرات [[.trash]] اللي [[LastWriteTime]] بتاعها أقدم من ٧ أيام، بـ [[-WhatIf]] الأول. من دروس «انقل» و «امسح» و «بيانات ملف واحد».`, done: R`بعد «المسح» [[Test-Path]] على المكان القديم False وعلى [[.trash]] True، وتقدر ترجّع الملف بـ Move-Item. ولو غيّرت [[LastWriteTime]] لفولدر لتاريخ قديم، أمر التنضيف بيمسحه هو بس.`, sol: R`**هتشوف إيه:** «امسح» بينقل لـ [[.trash\<تاريخ>]]، و «نضّف» بيمسح الأيام القديمة بس، وتقدر ترجّع أي ملف.
+
+~~~powershell trash.ps1
+function Remove-ToTrash([Parameter(Mandatory)][string]$Path) {
+    $day = Join-Path $PSScriptRoot ('.trash\' + (Get-Date -Format yyyy-MM-dd))
+    New-Item -ItemType Directory $day -Force | Out-Null
+    Move-Item -LiteralPath $Path -Destination $day -ErrorAction Stop
+    "moved $Path -> .trash\$(Split-Path $day -Leaf)"
+}
+function Clear-Trash([int]$Days = 7, [switch]$WhatIf) {
+    $cut = (Get-Date).AddDays(-$Days)
+    Get-ChildItem (Join-Path $PSScriptRoot '.trash') -Directory -ErrorAction SilentlyContinue |
+        Where-Object LastWriteTime -lt $cut |
+        Remove-Item -Recurse -Force -WhatIf:$WhatIf
+}
+~~~
+
+~~~powershell التجربة
+. .\trash.ps1
+'draft' | Set-Content draft.txt
+Remove-ToTrash draft.txt
+New-Item -ItemType Directory .trash\2026-01-01 -Force | Out-Null
+(Get-Item .trash\2026-01-01).LastWriteTime = '2026-01-01'   # فولدر قديم للتجربة
+Clear-Trash -WhatIf
+Clear-Trash
+(Get-ChildItem .trash -Directory).Name
+Move-Item ".trash\$(Get-Date -Format yyyy-MM-dd)\draft.txt" .   # ترجيع
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+moved draft.txt -> .trash\2026-12-23
+What if: Performing the operation "Remove Directory" on target "C:\Users\student\lab\q3\.trash\2026-01-01".
+2026-12-23
+~~~
+
+**كل حتة بتعمل إيه:**
+- [[-LiteralPath]] في النقل: اسم فيه [[[1]]] ميتلخبطش.
+- [[Clear-Trash]] بيفلتر بـ [[LastWriteTime]] أقدم من [[$cut]]، فبيمسح الفولدر القديم بس، وفولدر النهارده فضل.
+- [[-WhatIf:$WhatIf]]: بيعدّي الـ switch بتاع الدالة للـ [[Remove-Item]] نفسه.
+- [[. .\trash.ps1]] بيحمّل الدالتين في النافذة (dot-sourcing).
+
+**غلطة ممكن تقع فيها:** تاريخ الفولدر بيتغيّر لما تحط فيه ملف جديد. فلو «مسحت» ملف النهارده في فولدر قديم، هيبقى جديد تاني. هنا مفيش مشكلة لأن كل يوم ليه فولدر باسمه. وأسامي الملفات المكررة في نفس اليوم: [[Move-Item]] هيرفض التاني بـ error، وده أحسن من إنه يكتب فوق الأول.` },
+        { lvl: 'كبير', t: R`سكربت تجهيز مشروع جديد`, what: R`سكربت [[new-project.ps1]] بيعمل الهيكل كله (src و public و tests)، وبيعمل [[.env]] من [[.env.example]] بس لو [[.env]] مش موجود، و [[README.md]] فيه اسم المشروع بس لو مش موجود. كل خطوة بتكتب سطر في [[setup.log]] بـ [[>>]] فيه الوقت وعملت إيه أو «موجود قبل كده». والسكربت بيبدأ بـ [[Push-Location]] وبيخلص بـ [[Pop-Location]]. بيجمع الوحدة دي مع «التنقل».`, done: R`تشغّله مرتين ورا بعض: التانية مفيهاش ولا error، ومفيش ملف اتكتب فوقه (عدّلت حاجة في [[.env]] بعد الأولى ولقيتها لسه موجودة)، و [[setup.log]] فيه سطور التشغيلتين والتانية كلها «موجود»، وانت رجعت للفولدر اللي بدأت منه.`, ext: R`خليه ياخد اسم المشروع ونوعه (node أو python) ويعمل هيكل مختلف لكل نوع، ويعمل [[git init]] و [[.gitignore]] لو مش موجودين، وزوّد [[-WhatIf]] بيطبع اللي هيتعمل من غير ما يعمله.`, sol: R`**هتشوف إيه:** سكربت بيجهّز مشروع، والتشغيل التاني بيقول «موجود قبل كده» لكل حاجة ومبيلمسش تعديلاتك.
+
+~~~powershell new-project.ps1
+# new-project.ps1: بيجهّز مشروع، وتشغيله مرتين آمن
+param([string]$Path = '.', [string]$Name = (Split-Path (Resolve-Path $Path) -Leaf))
+Push-Location $Path -ErrorAction Stop
+try {
+    function Log($msg) { '{0:yyyy-MM-dd HH:mm:ss} {1}' -f (Get-Date), $msg >> setup.log; $msg }
+    foreach ($d in 'src', 'public', 'tests') {
+        if (Test-Path $d -PathType Container) { Log "$d\ موجود قبل كده" }
+        else { New-Item -ItemType Directory $d | Out-Null; Log "$d\ اتعمل" }
+    }
+    if (Test-Path .env) { Log '.env موجود قبل كده' }
+    elseif (Test-Path .env.example) { Copy-Item .env.example .env; Log '.env اتعمل من .env.example' }
+    else { Log '.env.example مش موجود، اتخطّيت .env' }
+    if (Test-Path README.md) { Log 'README.md موجود قبل كده' }
+    else { "# $Name" | Set-Content README.md -Encoding utf8; Log 'README.md اتعمل' }
+}
+finally { Pop-Location }
+~~~
+
+~~~powershell التجربة
+.\new-project.ps1 -Path myapp
+'PORT=4000' | Set-Content myapp\.env      # تعديل بين التشغيلتين
+.\new-project.ps1 -Path myapp
+Get-Content myapp\.env
+(Get-Content myapp\setup.log -Encoding utf8).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+src\ اتعمل
+public\ اتعمل
+tests\ اتعمل
+.env اتعمل من .env.example
+README.md اتعمل
+src\ موجود قبل كده
+public\ موجود قبل كده
+tests\ موجود قبل كده
+.env موجود قبل كده
+README.md موجود قبل كده
+PORT=4000
+10
+~~~
+
+**ترتيب البناء:**
+1. الهيكل الأول من غير لوج، وجرّبته مرتين.
+2. بعدين دالة [[Log]] بتكتب السطر في [[setup.log]] بـ [[>>]] (إضافة للآخر) وكمان بترجّعه للشاشة.
+3. بعدين [[Push-Location]] في الأول و [[Pop-Location]] في [[finally]]، و [[-ErrorAction Stop]] عشان مسار غلط يوقف كل حاجة.
+
+**كل حتة مهمة:** [[Split-Path (Resolve-Path $Path) -Leaf]] بيطلّع اسم الفولدر كاسم افتراضي للمشروع ([[myapp]])، و [[Test-Path -PathType Container]] بيتأكد إنه فولدر فعلًا، و [[elseif]] بيفرّق بين «.env موجود» و «مفيش example نعمل منه». **غلطة حصلت:** لو حطيت [[setup.log]] جوه [[Log]] بمسار نسبي **قبل** [[Push-Location]]، اللوج كان هيتكتب في الفولدر اللي شغّلت منه مش في المشروع. **وفخ الترميز:** [[>>]] في 5.1 بيكتب UTF-16 لو الملف جديد، والعربي بيتقرا صح بـ [[Get-Content]]، بس [[notepad]] القديم أو أدوات تانية ممكن تعرضه غلط. لو هتقراه برّه PowerShell استخدم [[Add-Content -Encoding utf8]] بدل [[>>]].` },
+        { lvl: 'فكرة', t: R`نظام الفولدرات بتاعك`, what: R`صمّم نظام ترتيب لملفاتك انت (مشاريع، وكورسات، وفواتير، وصور...) بقواعد واضحة: كل نوع يروح فين واسمه شكله إيه. وبعدين أوامر بتطبّق النظام ده على فولدر حقيقي من غير ما تمسح ولا ملف. انت اللي بتقرر القواعد.`, done: R`عندك ملف فيه القواعد، والأوامر اتجربت بـ [[-WhatIf]] الأول وبعدين بجد، وعدد الملفات قبل وبعد واحد.`, ext: R`لما توصل لوحدة الـ Pipeline، خلّي القواعد تتطبّق لوحدها بـ [[ForEach-Object]]، وبعد كده اعملها مهمة مجدولة كل أسبوع.`, sol: R`**نسخة نموذجية:** القواعد في hashtable مرتبة، والملف اللي مالوش قاعدة بيفضل مكانه.
+
+~~~powershell sort-inbox.ps1
+$rules = [ordered]@{
+    'invoice-*' = 'finance\invoices'   # فواتير: invoice-<سنة>-<شهر>-<الجهة>.pdf
+    'course-*'  = 'learning'           # كورسات
+    'IMG_*'     = 'photos'             # صور الموبايل
+    '*.docx'    = 'docs'
+}
+$before = (Get-ChildItem inbox -File -Recurse).Count
+foreach ($pat in $rules.Keys) {
+    $files = Get-ChildItem inbox -File -Filter $pat
+    if ($files) {
+        New-Item -ItemType Directory $rules[$pat] -Force | Out-Null
+        $files | Move-Item -Destination $rules[$pat] -WhatIf   # شيل -WhatIf بعد ما تراجع
+    }
+}
+"before=$before after=$((Get-ChildItem -File -Recurse).Count)"
+~~~
+
+~~~text الناتج بعد التشغيل بجد (٥ ملفات تجربة، 7.7 و 5.1)
+before=5 after=5
+.\docs\project-plan.docx
+.\finance\invoices\invoice-2026-11-acme.pdf
+.\inbox\random.bin
+.\learning\course-ps-unit1.mp4
+.\photos\IMG_20261201_101500.jpg
+~~~
+
+**ليه التصميم ده:** القواعد بيانات مش كود، فتعدّلها من غير ما تلمس الـ loop. [[[ordered]]] مهم: الترتيب بيحدد مين يكسب لو ملف بيطابق قاعدتين (أول قاعدة بتنقله والتانية مبتلاقيهوش). والملف المجهول ([[random.bin]]) فضل في [[inbox]] بدل ما يروح فولدر «متنوع» وتنساه. والعدّ قبل وبعد هو الضمان إن مفيش مسح، لأن السكربت مفيهوش ولا [[Remove-Item]] أصلًا.` },
       ],
       items: [
         {
@@ -27,11 +216,93 @@ New-Item .env -Value "PORT=3000"
 mkdir logs`,
           try: R`اعمل [[app\src]] و [[app\public]] وملف [[app\src\server.js]].`,
           practice: [
-            { lvl: 'سريع', t: R`**ابني:** [[New-Item -ItemType Directory app\src, app\public -Force]] وبعدين [[New-Item app\src\server.js]]، وبعدين [[Get-ChildItem app -Recurse -Name]].`, done: R`بيطبع ٣ سطور: [[public]] و [[src]] و [[src\server.js]]. ولو شغّلت أول سطر تاني مبيطلعش error بسبب [[-Force]].` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[New-Item notes.txt]] مرتين ورا بعض، وبعدين [[New-Item logs\today.txt]] وفولدر [[logs]] مش موجود.`, done: R`التانية بتطلع [[The file '...\notes.txt' already exists.]]، والتالتة [[Could not find a part of the path]]. ومع [[-Force]] التالتة بتعمل الفولدر والملف.` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[New-Item keep.txt -Value 'important']]، وبعدين [[New-Item keep.txt -Force]]. بص على حجم الملف قبل وبعد. وبعدين اكتب سطر بيعمل الملف بس لو مش موجود.`, done: R`بعد [[-Force]] الملف بقى فاضي ([[(Get-Item keep.txt).Length]] بقى [[0]] في 7 و 5.1): الـ Force على ملف موجود بيكتب فوقه. والسطر الآمن [[if (-not (Test-Path keep.txt)) { New-Item keep.txt }]] مبيلمسش الملف لو موجود.` },
-            { lvl: 'تطبيق', t: R`**أشكال:** اعمل هيكل موقع صغير بأقل عدد أوامر: [[site\css]] و [[site\js]] و [[site\img]]، وجواهم [[index.html]] في الجذر و [[css\style.css]] و [[js\app.js]]. واعرض الشكل بـ [[tree /f site]].`, done: R`[[(Get-ChildItem site -Recurse -File).Count]] بيرجّع [[3]] و [[(Get-ChildItem site -Recurse -Directory).Count]] بيرجّع [[3]]، والأوامر كلها سطرين: سطر للفولدرات بـ [[-Force]] وسطر للملفات (New-Item بياخد لستة مسارات).` },
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[mkdir]] و [[md]] و [[New-Item -ItemType Directory]]: اعرف كل واحد نوعه إيه بـ [[(Get-Command mkdir).CommandType]]، وجرّب كل واحد على مسار متداخل [[a\b\c]] مش موجود.`, done: R`[[mkdir]] نوعه [[Function]] و [[md]] نوعه [[Alias]]، والاتنين ومعاهم New-Item عملوا الفولدرات الوسطانية لوحدهم ([[Test-Path a\b\c]] بقى True) في 7 و 5.1، فمش محتاج تعمل كل مستوى لوحده.` },
+            { lvl: 'سريع', t: R`**ابني:** [[New-Item -ItemType Directory app\src, app\public -Force]] وبعدين [[New-Item app\src\server.js]]، وبعدين [[Get-ChildItem app -Recurse -Name]].`, done: R`بيطبع ٣ سطور: [[public]] و [[src]] و [[src\server.js]]. ولو شغّلت أول سطر تاني مبيطلعش error بسبب [[-Force]].`, sol: R`~~~powershell
+New-Item -ItemType Directory app\src, app\public -Force
+New-Item app\src\server.js
+Get-ChildItem app -Recurse -Name
+New-Item -ItemType Directory app\src, app\public -Force   # تاني: من غير error
+~~~
+
+~~~text الناتج (Get-ChildItem بس، 7.7 و 5.1)
+public
+src
+src\server.js
+~~~
+
+**ليه:** [[New-Item]] بياخد لستة مسارات مفصولة بـ [[,]] فعمل الفولدرين في سطر، وعمل [[app]] نفسه لوحده لأنه مش موجود. [[-Force]] مع الفولدرات معناه «لو موجود سيبه وكمّل» من غير error ومن غير ما يمسح اللي جواه. [[New-Item]] من غير [[-ItemType]] بيعمل ملف فاضي. و [[-Name]] بيطبع المسارات نسبية ومترتبة أبجديًا.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[New-Item notes.txt]] مرتين ورا بعض، وبعدين [[New-Item logs\today.txt]] وفولدر [[logs]] مش موجود.`, done: R`التانية بتطلع [[The file '...\notes.txt' already exists.]]، والتالتة [[Could not find a part of the path]]. ومع [[-Force]] التالتة بتعمل الفولدر والملف.`, sol: R`~~~powershell
+New-Item notes.txt
+New-Item notes.txt
+New-Item logs\today.txt
+New-Item logs\today.txt -Force
+Test-Path logs\today.txt
+~~~
+
+~~~text الناتج (الأخطاء، 7.7 و 5.1)
+New-Item: The file 'C:\Users\student\lab\notes.txt' already exists.
+New-Item: Could not find a part of the path 'C:\Users\student\lab\logs\today.txt'.
+True
+~~~
+
+**ليه:** [[New-Item]] على ملف موجود بيرفض عشان ميكتبش فوقه بالغلط. ومن غير [[-Force]] مبيعملش فولدرات ناقصة في الطريق ([[logs]] مش موجود)، فالرسالة «جزء من المسار مش موجود». [[-Force]] عمل [[logs]] والملف مع بعض. بس خد بالك: نفس الـ [[-Force]] على ملف **موجود** بيفضّيه (التمرين الجاي).` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[New-Item keep.txt -Value 'important']]، وبعدين [[New-Item keep.txt -Force]]. بص على حجم الملف قبل وبعد. وبعدين اكتب سطر بيعمل الملف بس لو مش موجود.`, done: R`بعد [[-Force]] الملف بقى فاضي ([[(Get-Item keep.txt).Length]] بقى [[0]] في 7 و 5.1): الـ Force على ملف موجود بيكتب فوقه. والسطر الآمن [[if (-not (Test-Path keep.txt)) { New-Item keep.txt }]] مبيلمسش الملف لو موجود.`, sol: R`~~~powershell
+New-Item keep.txt -Value 'important'
+(Get-Item keep.txt).Length
+New-Item keep.txt -Force
+(Get-Item keep.txt).Length
+# السطر الآمن:
+if (-not (Test-Path keep.txt)) { New-Item keep.txt }
+~~~
+
+~~~text الناتج (الطول قبل وبعد، 7.7 و 5.1)
+9
+0
+~~~
+
+**ليه:** [[-Value]] بيكتب النص من غير سطر جديد في الآخر، فالطول [[9]] = حروف [[important]]. و [[-Force]] على ملف موجود عمل ملف جديد فاضي مكانه: الـ ٩ بايت راحوا من غير أي تحذير. السطر الآمن بيسأل [[Test-Path]] الأول، فلو الملف موجود مبيلمسوش (جرّبته بعد ما رجّعت المحتوى، والطول فضل [[9]]).` },
+            { lvl: 'تطبيق', t: R`**أشكال:** اعمل هيكل موقع صغير بأقل عدد أوامر: [[site\css]] و [[site\js]] و [[site\img]]، وجواهم [[index.html]] في الجذر و [[css\style.css]] و [[js\app.js]]. واعرض الشكل بـ [[tree /f site]].`, done: R`[[(Get-ChildItem site -Recurse -File).Count]] بيرجّع [[3]] و [[(Get-ChildItem site -Recurse -Directory).Count]] بيرجّع [[3]]، والأوامر كلها سطرين: سطر للفولدرات بـ [[-Force]] وسطر للملفات (New-Item بياخد لستة مسارات).`, sol: R`~~~powershell
+New-Item -ItemType Directory site\css, site\js, site\img -Force
+New-Item site\index.html, site\css\style.css, site\js\app.js
+(Get-ChildItem site -Recurse -File).Count
+(Get-ChildItem site -Recurse -Directory).Count
+tree /f site
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+3
+3
+C:\USERS\STUDENT\LAB\SITE
+│   index.html
+│
+├───css
+│       style.css
+│
+├───img
+└───js
+        app.js
+~~~
+
+**ليه:** سطرين بس: الفولدرات بـ [[-Force]] (و [[site]] نفسه اتعمل لوحده)، والملفات في لستة. لازم الفولدرات قبل الملفات، لأن [[New-Item]] من غير [[-Force]] مبيعملش فولدر ناقص. [[tree]] برنامج من CMD ([[tree.com]]) بيشتغل جوه PowerShell عادي، و [[/f]] بيعرض الملفات. وهو بيطبع المسار بحروف كبيرة، وده عادي.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[mkdir]] و [[md]] و [[New-Item -ItemType Directory]]: اعرف كل واحد نوعه إيه بـ [[(Get-Command mkdir).CommandType]]، وجرّب كل واحد على مسار متداخل [[a\b\c]] مش موجود.`, done: R`[[mkdir]] نوعه [[Function]] و [[md]] نوعه [[Alias]]، والاتنين ومعاهم New-Item عملوا الفولدرات الوسطانية لوحدهم ([[Test-Path a\b\c]] بقى True) في 7 و 5.1، فمش محتاج تعمل كل مستوى لوحده.`, sol: R`~~~powershell
+(Get-Command mkdir).CommandType
+(Get-Command md).CommandType
+(Get-Alias md).Definition
+mkdir x1\b\c
+md x2\b\c
+New-Item -ItemType Directory x3\b\c
+Test-Path x1\b\c, x2\b\c, x3\b\c
+~~~
+
+~~~text الناتج (7.7 و 5.1، من غير جداول الإنشاء)
+Function
+Alias
+mkdir
+True
+True
+True
+~~~
+
+**ليه:** [[mkdir]] في ويندوز function جاهزة جوه PowerShell بتنادي [[New-Item -ItemType Directory]]، و [[md]] alias بيشاور على [[mkdir]]. فالتلاتة في الآخر نفس الأمر، وكلهم بيعملوا المستويات الوسطانية ([[b]]) لوحدهم. (على لينكس [[mkdir]] هو البرنامج الأصلي، ومحتاج [[-p]] للمستويات.)` },
           ],
           deep: {
             why: R`أي مشروع أو سكربت بيبدأ بهيكل: فولدرات src و logs، وملفات .env و README. New-Item بيعمل الاتنين، ومع [[-Force]] بيعمل المسار كله مرة واحدة حتى لو جزء منه موجود، ومن غير ما يقع لو شغّلت السكربت تاني.`,
@@ -170,11 +441,89 @@ Copy-Item *.js backup\
 Copy-Item src src_backup -Recurse`,
           try: "انسخ فولدر app كله لـ [[app_copy]].",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Copy-Item .env.example .env]] وبعدين [[Get-ChildItem .env*]].`, done: R`فيه ملفين، و [[Get-Content .env]] بيطبع نفس سطور [[.env.example]] بالظبط.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** في فولدر فيه ملفات js و css، اعمل [[backup]] وانسخ ملفات js بس فيه بـ [[Copy-Item *.js backup\]].`, done: R`[[Get-ChildItem backup]] فيه ملفات js بس ونفس عددها في الأصل، ومفيش ولا css.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[Copy-Item app app_copy -Recurse]] مرتين ورا بعض، وبعدين [[Get-ChildItem app_copy -Recurse -Name]]. وبعدين لاقي طريقة تنسخ تاني من غير المشكلة.`, done: R`بعد المرة التانية فيه [[app_copy\app\...]] جوه النسخة (اتجرّب في 7 و 5.1): لما الهدف موجود، الفولدر بيتنسخ **جوّاه**. والحل [[Copy-Item app\* app_copy -Recurse -Force]] (المحتوى مش الفولدر)، وتشغيلها مرتين بيسيب نفس الشكل.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** عايز تنسخ [[app]] كله من غير ملفات اللوج. لاقي الـ parameter المناسب من [[Get-Help Copy-Item -Parameter *]] من غير ما حد يقولك اسمه، وانسخ لـ [[app_nolog]].`, done: R`لقيت [[-Exclude]]، و [[Copy-Item app app_nolog -Recurse -Exclude *.log]] نسخ كل حاجة إلا ملفات [[.log]] حتى اللي جوه فولدرات فرعية، و [[(Get-ChildItem app_nolog -Recurse -Filter *.log).Count]] بيرجّع [[0]] في 7 و 5.1.` },
-            { lvl: 'سريع', t: R`**ابني:** نسخة احتياطي من [[notes.txt]] اسمها فيه تاريخ النهارده: [[Copy-Item notes.txt "notes-$(Get-Date -Format yyyyMMdd).txt"]]. شغّله مرتين.`, done: R`فيه ملف اسمه زي [[notes-20260131.txt]] بتاريخ النهارده، والتشغيلة التانية كتبت فوقه من غير error (Copy-Item بيكتب فوق الملف لو موجود)، فعدد الملفات زي ما هو.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Copy-Item .env.example .env]] وبعدين [[Get-ChildItem .env*]].`, done: R`فيه ملفين، و [[Get-Content .env]] بيطبع نفس سطور [[.env.example]] بالظبط.`, sol: R`~~~powershell
+"PORT=3000$__btnDEBUG=false" | Set-Content .env.example
+Copy-Item .env.example .env
+Get-ChildItem .env* -Force
+Get-Content .env
+~~~
+
+~~~text الناتج (الأسامي والمحتوى، 7.7 و 5.1)
+.env
+.env.example
+PORT=3000
+DEBUG=false
+~~~
+
+**ليه:** [[Copy-Item source destination]]: المصدر الأول والهدف تاني، زي [[copy]] في CMD و [[cp]] في لينكس. ولو الهدف اسم ملف مش فولدر، النسخة بتاخد الاسم ده. [[.env*]] wildcard بيطابق أي اسم بيبدأ بـ [[.env]]. ده النمط اللي هتلاقيه في أي مشروع Node: [[.env.example]] في git، و [[.env]] نسختك انت اللي فيها أسرارك وبره git.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** في فولدر فيه ملفات js و css، اعمل [[backup]] وانسخ ملفات js بس فيه بـ [[Copy-Item *.js backup\]].`, done: R`[[Get-ChildItem backup]] فيه ملفات js بس ونفس عددها في الأصل، ومفيش ولا css.`, sol: R`~~~powershell
+New-Item -ItemType Directory backup
+Copy-Item *.js backup\
+(Get-ChildItem backup).Name
+(Get-ChildItem *.js).Count -eq (Get-ChildItem backup).Count
+~~~
+
+~~~text الناتج (فولدر فيه a.js و b.js و c.css، 7.7 و 5.1)
+a.js
+b.js
+True
+~~~
+
+**ليه:** الـ wildcard [[*.js]] بيتوسّع لكل ملفات js، و [[backup\]] بالـ [[\]] في الآخر بيوضح إنه فولدر. لازم الفولدر يبقى موجود: لو مش موجود، [[Copy-Item *.js backup]] بيعمل **ملف** اسمه [[backup]] ومن غير ولا error، وكل ملف js بيكتب فوق اللي قبله، فبيفضل فيه آخر واحد بس (جرّبتها: الملف [[backup]] طلع فيه محتوى [[b.js]]). الـ [[\]] في الآخر مبتحميش من ده، الحماية إنك تعمل الفولدر الأول.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[Copy-Item app app_copy -Recurse]] مرتين ورا بعض، وبعدين [[Get-ChildItem app_copy -Recurse -Name]]. وبعدين لاقي طريقة تنسخ تاني من غير المشكلة.`, done: R`بعد المرة التانية فيه [[app_copy\app\...]] جوه النسخة (اتجرّب في 7 و 5.1): لما الهدف موجود، الفولدر بيتنسخ **جوّاه**. والحل [[Copy-Item app\* app_copy -Recurse -Force]] (المحتوى مش الفولدر)، وتشغيلها مرتين بيسيب نفس الشكل.`, sol: R`~~~powershell
+Copy-Item app app_copy -Recurse
+Copy-Item app app_copy -Recurse
+Get-ChildItem app_copy -Recurse -Name
+# الحل: انسخ المحتوى مش الفولدر
+Remove-Item app_copy -Recurse -Force
+Copy-Item app app_copy -Recurse
+Copy-Item app\* app_copy -Recurse -Force
+Copy-Item app\* app_copy -Recurse -Force
+Get-ChildItem app_copy -Recurse -Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+app
+public
+src
+app\public
+app\src
+app\src\server.js
+src\server.js
+
+public
+src
+src\server.js
+~~~
+
+**ليه:** أول مرة [[app_copy]] مش موجود، فـ [[app]] اتنسخ **باسم** [[app_copy]]. تاني مرة [[app_copy]] موجود كفولدر، فـ [[app]] اتنسخ **جوّاه** كـ [[app_copy\app]]. ده نفس سلوك [[cp -r]] في لينكس. [[app\*]] معناها «اللي جوه app»، فبتتنسخ في [[app_copy]] نفسه، و [[-Force]] بيكتب فوق الملفات الموجودة. فالتشغيل مرة ولا اتنين نفس الشكل.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** عايز تنسخ [[app]] كله من غير ملفات اللوج. لاقي الـ parameter المناسب من [[Get-Help Copy-Item -Parameter *]] من غير ما حد يقولك اسمه، وانسخ لـ [[app_nolog]].`, done: R`لقيت [[-Exclude]]، و [[Copy-Item app app_nolog -Recurse -Exclude *.log]] نسخ كل حاجة إلا ملفات [[.log]] حتى اللي جوه فولدرات فرعية، و [[(Get-ChildItem app_nolog -Recurse -Filter *.log).Count]] بيرجّع [[0]] في 7 و 5.1.`, sol: R`~~~powershell
+Get-Help Copy-Item -Parameter *    # لاقيت -Exclude
+Copy-Item app app_nolog -Recurse -Exclude *.log
+Get-ChildItem app_nolog -Recurse -Name
+(Get-ChildItem app_nolog -Recurse -Filter *.log).Count
+~~~
+
+~~~text الناتج (app فيه run.log و src\debug.log، 7.7 و 5.1)
+public
+src
+src\server.js
+0
+~~~
+
+**ليه:** [[-Exclude]] بيستبعد أي عنصر اسمه بيطابق الـ wildcard، ومع [[-Recurse]] بيشتغل في كل المستويات، فـ [[src\debug.log]] متنسخش برضه. [[Get-Help ... -Parameter *]] بيطبع كل الـ parameters ورا بعض، وأسرع طريق تلاقي فيه: [[(Get-Help Copy-Item).parameters.parameter.name]] (اسم كل واحد في سطر). خد بالك: [[-Exclude]] بيطابق الاسم بس، فـ [[-Exclude logs]] بيستبعد الفولدر [[logs]] نفسه بس لو اسمه كده بالظبط.` },
+            { lvl: 'سريع', t: R`**ابني:** نسخة احتياطي من [[notes.txt]] اسمها فيه تاريخ النهارده: [[Copy-Item notes.txt "notes-$(Get-Date -Format yyyyMMdd).txt"]]. شغّله مرتين.`, done: R`فيه ملف اسمه زي [[notes-20260131.txt]] بتاريخ النهارده، والتشغيلة التانية كتبت فوقه من غير error (Copy-Item بيكتب فوق الملف لو موجود)، فعدد الملفات زي ما هو.`, sol: R`~~~powershell
+Copy-Item notes.txt "notes-$(Get-Date -Format yyyyMMdd).txt"
+Copy-Item notes.txt "notes-$(Get-Date -Format yyyyMMdd).txt"
+(Get-ChildItem notes*).Name
+~~~
+
+~~~text الناتج (يوم ٢٣ ديسمبر ٢٠٢٦، 7.7 و 5.1)
+notes-20261223.txt
+notes.txt
+~~~
+
+**ليه:** [[$( )]] جوه الـ double quotes بيشغّل [[Get-Date -Format yyyyMMdd]] ويحط الناتج في الاسم. والتنسيق [[yyyyMMdd]] بيخلّي الأسامي تترتب صح أبجديًا = بالتاريخ ([[MM]] شهر، و [[mm]] الصغيرة دقايق: غلطة مشهورة). التشغيلة التانية كتبت فوق نسخة النهارده من غير ما تسأل، لأن [[Copy-Item]] بيكتب فوق الملف لو موجود (عكس [[New-Item]]). لو عايز نسخة لكل مرة زوّد الوقت: [[yyyyMMdd-HHmmss]].` },
           ],
           deep: {
             why: R`نسخ ملفات وفولدرات: [[.env.example]] لـ [[.env]]، أو نسخة من فولدر قبل ما تجرّب فيه حاجة خطيرة. نفس cp في bash.`,
@@ -316,11 +665,83 @@ Rename-Item old.js new.js
 Get-ChildItem *.txt | Rename-Item -NewName { $_.Name -replace '\.txt$', '.md' }`,
           try: "اعمل 3 ملفات txt وحوّلهم كلهم لـ md بالأمر الأخير.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Rename-Item old.js new.js]]، وبعدين جرّب [[Rename-Item new.js src\new.js]].`, done: R`الأولى نجحت، والتانية طلعت [[Cannot rename the specified target, because it represents a path or device name.]]: Rename الاسم بس، والنقل شغل Move-Item.` },
-            { lvl: 'تطبيق', t: R`**ابني:** فولدر فيه ملفات log و png مخلوطة: اعمل [[logs]] و [[images]] الأول، وبعدين انقل كل نوع لفولدره.`, done: R`[[Get-ChildItem -File]] في الجذر مبيطلّعش ولا log ولا png، وكل فولدر فيه النوع بتاعه بس.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** فيه [[a.txt]] و [[b.txt]]: جرّب [[Move-Item a.txt b.txt]]، وبعدين نفس الأمر بـ [[-Force]]، واعرف حصل إيه لمحتوى b.`, done: R`من غير Force بيطلع [[Cannot create a file when that file already exists.]]، وبـ Force [[a.txt]] اختفى و [[b.txt]] بقى فيه كلام a، والكلام القديم بتاع b راح خالص.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** فيه [[notes_txt.txt]] و [[plan.txt]]. السطر ده المفروض يحوّلهم md: [[Get-ChildItem *.txt | Rename-Item -NewName { $_.Name -replace '.txt', '.md' }]]. شغّله واعرف الغلط فين وصلّحه.`, done: R`النسخة البايظة عملت [[notes.md.md]] و [[plan.md]]: الـ [[.]] في [[-replace]] معناها «أي حرف» فـ [[_txt]] اتبدّلت هي كمان. والتصليح [['\.txt$']] (نقطة حقيقية وآخر الاسم بس) بيعمل [[notes_txt.md]]. نفس الناتج في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`**مسألة:** ٣ صور [[p1.jpg]] و [[p2.jpg]] و [[p3.jpg]]: زوّد [[2026-]] قبل اسم كل واحدة بـ [[Rename-Item -NewName { '2026-' + $_.Name }]]، وشغّله مرتين. وبعدين اكتب نسخة تتشغّل مرتين من غير ما تبوّظ الأسامي.`, done: R`النسخة الأولى بعد مرتين عملت [[2026-2026-p1.jpg]]. والنسخة الآمنة بتفلتر الأول [[Get-ChildItem *.jpg | Where-Object Name -notlike '2026-*' | Rename-Item ...]] وبعد أي عدد تشغيلات الأسامي [[2026-p1.jpg]] بس.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Rename-Item old.js new.js]]، وبعدين جرّب [[Rename-Item new.js src\new.js]].`, done: R`الأولى نجحت، والتانية طلعت [[Cannot rename the specified target, because it represents a path or device name.]]: Rename الاسم بس، والنقل شغل Move-Item.`, sol: R`~~~powershell
+Rename-Item old.js new.js
+Rename-Item new.js src\new.js
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Rename-Item: Cannot rename the specified target, because it represents a path or device name.
+~~~
+
+**ليه:** [[Rename-Item]] بيغيّر الاسم بس وهو في مكانه، فالـ [[-NewName]] لازم يبقى اسم من غير مسار. لو عايز تنقله وتغيّر اسمه في خطوة: [[Move-Item new.js src\new.js]]. القاعدة: Rename للاسم، و Move للمكان (والاسم معاه لو حبيت).` },
+            { lvl: 'تطبيق', t: R`**ابني:** فولدر فيه ملفات log و png مخلوطة: اعمل [[logs]] و [[images]] الأول، وبعدين انقل كل نوع لفولدره.`, done: R`[[Get-ChildItem -File]] في الجذر مبيطلّعش ولا log ولا png، وكل فولدر فيه النوع بتاعه بس.`, sol: R`~~~powershell
+New-Item -ItemType Directory logs, images
+Move-Item *.log logs\
+Move-Item *.png images\
+(Get-ChildItem -File).Count
+(Get-ChildItem logs).Name; (Get-ChildItem images).Name
+~~~
+
+~~~text الناتج (a.log و b.log و a.png و b.png، 7.7 و 5.1)
+0
+a.log
+b.log
+a.png
+b.png
+~~~
+
+**ليه:** [[Move-Item]] بياخد wildcard زي [[Copy-Item]]، والهدف فولدر موجود فالملفات بتدخل جوّاه بنفس أساميها. الفولدرات اتعملت الأول عشان [[Move-Item *.log logs]] مع ملفين ولا فولدر كان هيطلع error. [[(...).Count]] على لا شيء بيرجّع [[0]].` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** فيه [[a.txt]] و [[b.txt]]: جرّب [[Move-Item a.txt b.txt]]، وبعدين نفس الأمر بـ [[-Force]]، واعرف حصل إيه لمحتوى b.`, done: R`من غير Force بيطلع [[Cannot create a file when that file already exists.]]، وبـ Force [[a.txt]] اختفى و [[b.txt]] بقى فيه كلام a، والكلام القديم بتاع b راح خالص.`, sol: R`~~~powershell
+'AAA' | Set-Content a.txt; 'BBB' | Set-Content b.txt
+Move-Item a.txt b.txt
+Move-Item a.txt b.txt -Force
+Get-ChildItem -Name
+Get-Content b.txt
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Move-Item: Cannot create a file when that file already exists.
+b.txt
+AAA
+~~~
+
+**ليه:** [[Move-Item]] بيرفض يكتب فوق ملف موجود (عكس [[Copy-Item]]). [[-Force]] بيكتب فوقه: [[a.txt]] اتنقل واتسمّى [[b.txt]]، و [[BBB]] راح خالص من غير سلة محذوفات. لو مش متأكد، شغّل [[-WhatIf]] الأول أو اسأل [[Test-Path b.txt]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** فيه [[notes_txt.txt]] و [[plan.txt]]. السطر ده المفروض يحوّلهم md: [[Get-ChildItem *.txt | Rename-Item -NewName { $_.Name -replace '.txt', '.md' }]]. شغّله واعرف الغلط فين وصلّحه.`, done: R`النسخة البايظة عملت [[notes.md.md]] و [[plan.md]]: الـ [[.]] في [[-replace]] معناها «أي حرف» فـ [[_txt]] اتبدّلت هي كمان. والتصليح [['\.txt$']] (نقطة حقيقية وآخر الاسم بس) بيعمل [[notes_txt.md]]. نفس الناتج في 7 و 5.1.`, sol: R`~~~powershell
+Get-ChildItem *.txt | Rename-Item -NewName { $_.Name -replace '.txt', '.md' }
+Get-ChildItem -Name
+# التصليح (بعد ما رجّعت الملفين):
+Get-ChildItem *.txt | Rename-Item -NewName { $_.Name -replace '\.txt$', '.md' }
+Get-ChildItem -Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+notes.md.md
+plan.md
+notes_txt.md
+plan.md
+~~~
+
+**ليه:** [[-replace]] بياخد regex، والـ [[.]] في regex معناها «أي حرف»، فـ [['.txt']] طابقت [[_txt]] و [[.txt]] الاتنين في [[notes_txt.txt]] واتبدّلوا. [[\.]] نقطة حقيقية، و [[$]] آخر الاسم، فبيتبدّل الامتداد بس. والـ [[{ }]] بعد [[-NewName]] scriptblock بيتحسب لكل ملف، و [[$_]] الملف اللي عليه الدور. جرّب أي rename بالجملة بـ [[-WhatIf]] الأول.` },
+            { lvl: 'تحدي', t: R`**مسألة:** ٣ صور [[p1.jpg]] و [[p2.jpg]] و [[p3.jpg]]: زوّد [[2026-]] قبل اسم كل واحدة بـ [[Rename-Item -NewName { '2026-' + $_.Name }]]، وشغّله مرتين. وبعدين اكتب نسخة تتشغّل مرتين من غير ما تبوّظ الأسامي.`, done: R`النسخة الأولى بعد مرتين عملت [[2026-2026-p1.jpg]]. والنسخة الآمنة بتفلتر الأول [[Get-ChildItem *.jpg | Where-Object Name -notlike '2026-*' | Rename-Item ...]] وبعد أي عدد تشغيلات الأسامي [[2026-p1.jpg]] بس.`, sol: R`~~~powershell
+Get-ChildItem *.jpg | Rename-Item -NewName { '2026-' + $_.Name }
+Get-ChildItem *.jpg | Rename-Item -NewName { '2026-' + $_.Name }
+Get-ChildItem -Name
+# النسخة الآمنة (على صور جديدة):
+Get-ChildItem *.jpg | Where-Object Name -notlike '2026-*' | Rename-Item -NewName { '2026-' + $_.Name }
+~~~
+
+~~~text الناتج (مرتين بالنسخة الأولى، و ٣ مرات بالآمنة، 7.7 و 5.1)
+2026-2026-p1.jpg
+2026-2026-p2.jpg
+2026-2026-p3.jpg
+
+2026-p1.jpg
+2026-p2.jpg
+2026-p3.jpg
+~~~
+
+**ليه:** النسخة الأولى مبتسألش الملف اتعمله rename قبل كده ولا لأ، فكل تشغيلة بتزوّد البادئة تاني. النسخة الآمنة بتفلتر اللي اسمه بيبدأ بـ [[2026-]] الأول، فبعد أول مرة مفيش حاجة تعدّي للـ [[Rename-Item]]. ده اسمه idempotent: تشغيله مرة زي مية مرة، وهتتكلم عنه كتير في مشروع ٥.` },
           ],
           deep: {
             why: R`تنظيم الملفات في فولدرات، وتغيير أسامي ملفات كتير مرة واحدة (امتداد، أو بادئة، أو مسافات). نفس mv في bash، بس مع الـ pipe بتعمل rename جماعي من غير لوب.`,
@@ -468,11 +889,77 @@ Remove-Item node_modules -Recurse -Force -WhatIf
 Remove-Item node_modules -Recurse -Force`,
           try: "امسح [[app_copy]] بـ [[-WhatIf]] الأول واقرا الناتج، وبعدين من غيرها.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Remove-Item app_copy -Recurse -WhatIf]].`, done: R`بيطبع سطر [[What if: Performing the operation "Remove Directory" on target ...]] بالمسار الكامل، و [[Test-Path app_copy]] بعدها لسه True.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعمل ملف read-only: [[Set-ItemProperty ro.txt IsReadOnly $true]]، وامسحه من غير [[-Force]] وبعدين بيها.`, done: R`من غير Force بيطلع error فيه [[sufficient access rights]] (في 7 و 5.1)، وبـ Force اتمسح و [[Test-Path ro.txt]] بقى False.` },
-            { lvl: 'تحدي', t: R`**مسألة:** في شجرة فولدرات فيها ملفات [[.tmp]] وملفات تانية، امسح الـ tmp بس: [[Get-ChildItem -Recurse -Filter *.tmp -File | Remove-Item -WhatIf]] الأول، وبعدين من غير WhatIf.`, done: R`عدد سطور الـ What if بيساوي عدد ملفات tmp، وبعد المسح [[(Get-ChildItem -Recurse -Filter *.tmp).Count]] بيرجّع [[0]]، وعدد باقي الملفات زي ما كان.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت تنضيف فيه [[$dir = $env:CLEAN_DIR; Remove-Item "$dir\*" -Recurse]]. **متشغّلوش.** بدّل [[Remove-Item]] بـ [[Get-ChildItem]] واعرف هيلمس إيه لو المتغير فاضي، وبعدين صلّحه.`, done: R`لما [[CLEAN_DIR]] مش متعرّف، المسار بقى [[\*]] و Get-ChildItem طلّع جذر الدرايف كله ([[C:\Windows]] و [[C:\Program Files]]). والتصليح سطر قبله [[if (-not $dir) { throw 'CLEAN_DIR is empty' }]] بيوقف السكربت قبل أي مسح.` },
-            { lvl: 'سريع', t: R`**اشرحها:** اكتب لزميل ٣ سطور: Remove-Item بيودّي الملف فين؟ وليه [[-WhatIf]] الأول؟ وإيه الفرق بين [[-Recurse]] و [[-Force]]؟`, done: R`الشرح فيه إن الملف بيتمسح على طول ومش بيروح سلة المحذوفات، وإن WhatIf بيوريك القايمة من غير ما يلمس حاجة، وإن Recurse للي جوه الفولدر و Force للمخفي والـ read-only، ومثال من التمارين اللي فوق على كل واحدة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Remove-Item app_copy -Recurse -WhatIf]].`, done: R`بيطبع سطر [[What if: Performing the operation "Remove Directory" on target ...]] بالمسار الكامل، و [[Test-Path app_copy]] بعدها لسه True.`, sol: R`~~~powershell
+Remove-Item app_copy -Recurse -WhatIf
+Test-Path app_copy
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Remove Directory" on target "C:\Users\student\lab\app_copy".
+True
+~~~
+
+**ليه:** [[-WhatIf]] بيطبع اللي **كان** هيحصل بالمسار الكامل ومبينفّذش، و [[Test-Path]] بيأكد إن الفولدر لسه موجود. اقرا المسار في سطر الـ What if كويس قبل ما تشيل الـ [[-WhatIf]]: لو فيه حاجة غريبة (زي [[C:\]] بس) يبقى فيه متغير فاضي.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعمل ملف read-only: [[Set-ItemProperty ro.txt IsReadOnly $true]]، وامسحه من غير [[-Force]] وبعدين بيها.`, done: R`من غير Force بيطلع error فيه [[sufficient access rights]] (في 7 و 5.1)، وبـ Force اتمسح و [[Test-Path ro.txt]] بقى False.`, sol: R`~~~powershell
+'x' | Set-Content ro.txt
+Set-ItemProperty ro.txt IsReadOnly $true
+Remove-Item ro.txt
+Remove-Item ro.txt -Force
+Test-Path ro.txt
+~~~
+
+~~~text الناتج (7.7)
+Remove-Item: You do not have sufficient access rights to perform this operation or the item is hidden, system, or read only.
+False
+~~~
+
+~~~text الرسالة في 5.1
+Remove-Item : You do not have sufficient access rights to perform this operation.
+~~~
+
+**ليه:** [[IsReadOnly]] property على الملف بتشغّل الـ attribute [[ReadOnly]] (زي [[attrib +r]]). [[Remove-Item]] بيحترمه، و [[-Force]] بيشيله ويمسح. 7 بيوضح السبب في الرسالة، و 5.1 بيقول «مالكش صلاحية» بس، فممكن تفتكر إنها صلاحيات أدمن وهي مجرد read-only. أول حاجة تبص عليها: [[(Get-Item ro.txt).Attributes]].` },
+            { lvl: 'تحدي', t: R`**مسألة:** في شجرة فولدرات فيها ملفات [[.tmp]] وملفات تانية، امسح الـ tmp بس: [[Get-ChildItem -Recurse -Filter *.tmp -File | Remove-Item -WhatIf]] الأول، وبعدين من غير WhatIf.`, done: R`عدد سطور الـ What if بيساوي عدد ملفات tmp، وبعد المسح [[(Get-ChildItem -Recurse -Filter *.tmp).Count]] بيرجّع [[0]]، وعدد باقي الملفات زي ما كان.`, sol: R`~~~powershell
+Get-ChildItem -Recurse -Filter *.tmp -File | Remove-Item -WhatIf
+Get-ChildItem -Recurse -Filter *.tmp -File | Remove-Item
+(Get-ChildItem -Recurse -Filter *.tmp).Count
+(Get-ChildItem -Recurse -File).Name
+~~~
+
+~~~text الناتج (شجرة فيها ٣ ملفات tmp وملفين تانيين، 7.7 و 5.1)
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\t\t1.tmp".
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\t\a\t2.tmp".
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\t\a\b\t3.tmp".
+0
+keep.txt
+keep2.md
+~~~
+
+**ليه:** [[Get-ChildItem]] بيختار الملفات بالظبط، والـ pipe بيبعتها لـ [[Remove-Item]] واحد واحد. ده أأمن من [[Remove-Item -Recurse -Include *.tmp]] لأنك بتشوف القايمة الأول، وتقدر تشغّل الجزء الأول لوحده وتعدّ. [[-File]] بيضمن إن فولدر اسمه [[x.tmp]] (لو موجود) ميتمسحش بكل اللي جواه.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت تنضيف فيه [[$dir = $env:CLEAN_DIR; Remove-Item "$dir\*" -Recurse]]. **متشغّلوش.** بدّل [[Remove-Item]] بـ [[Get-ChildItem]] واعرف هيلمس إيه لو المتغير فاضي، وبعدين صلّحه.`, done: R`لما [[CLEAN_DIR]] مش متعرّف، المسار بقى [[\*]] و Get-ChildItem طلّع جذر الدرايف كله ([[C:\Windows]] و [[C:\Program Files]]). والتصليح سطر قبله [[if (-not $dir) { throw 'CLEAN_DIR is empty' }]] بيوقف السكربت قبل أي مسح.`, sol: R`~~~powershell
+$dir = $env:CLEAN_DIR          # مش متعرّف
+"path = '$dir\*'"
+Get-ChildItem "$dir\*"          # بدل Remove-Item: شوف هيلمس إيه
+# التصليح:
+if (-not $dir) { throw 'CLEAN_DIR is empty' }
+Remove-Item "$dir\*" -Recurse
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+path = '\*'
+(Get-ChildItem طلّع محتوى C:\ كله: Windows و Program Files و Users ...)
+Exception: CLEAN_DIR is empty
+~~~
+
+**ليه:** المتغير الفاضي خلّى المسار [[\*]]، و [[\]] في الأول = جذر الدرايف الحالي. فالسكربت الأصلي كان هيحاول يمسح [[C:\]] كله (أغلبه هيفشل بالصلاحيات، بس اللي يقدر عليه هيروح). [[throw]] بيوقف السكربت قبل أي سطر بعده. ومن غير [[Get-ChildItem]] بدل [[Remove-Item]] مكنتش هتعرف. (السكربت الأصلي متشغّلش، والتجربة كانت بـ [[Get-ChildItem]] بس.)
+
+كمان حل: [[Set-StrictMode -Version Latest]] مبيمسكش ده (المتغير متعرّف، بس قيمته فاضية)، فالفحص بإيدك لازم.` },
+            { lvl: 'سريع', t: R`**اشرحها:** اكتب لزميل ٣ سطور: Remove-Item بيودّي الملف فين؟ وليه [[-WhatIf]] الأول؟ وإيه الفرق بين [[-Recurse]] و [[-Force]]؟`, done: R`الشرح فيه إن الملف بيتمسح على طول ومش بيروح سلة المحذوفات، وإن WhatIf بيوريك القايمة من غير ما يلمس حاجة، وإن Recurse للي جوه الفولدر و Force للمخفي والـ read-only، ومثال من التمارين اللي فوق على كل واحدة.`, sol: R`~~~text الشرح لزميل
+1) Remove-Item بيمسح على طول: الملف مبيروحش سلة المحذوفات ومفيش Ctrl+Z (تمرين move: b.txt الأصلي راح خالص).
+2) -WhatIf الأول: بيطبع كل ملف كان هيتمسح بمساره الكامل ومبيلمسش حاجة، فتكتشف المتغير الفاضي قبل الكارثة (تمرين CLEAN_DIR: المسار كان \*).
+3) -Recurse = ادخل جوه الفولدر وامسح اللي فيه (من غيره بيسألك لو الفولدر مش فاضي)، و -Force = امسح المخفي والـ read-only كمان (تمرين ro.txt رفض من غيره).
+~~~
+
+**ليه مهم:** [[-Recurse]] و [[-Force]] حاجتين مختلفتين، وكتير بيكتبوهم مع بعض على طول من غير ما يفكروا. [[-Force]] لوحده على فولدر فيه حاجات بيسأل برضه، و [[-Recurse]] لوحده بيقف عند أول ملف read-only. ولو عايز سلة محذوفات بجد: مشروع «سلّة محذوفات بتاعتك» تحت.` },
           ],
           flag: "danger",
           deep: {
@@ -588,11 +1075,71 @@ PowerShell is in NonInteractive mode. Read and Prompt functionality is not avail
 if (Test-Path .env) { "found" } else { "missing" }`,
           try: "اختبر ملف موجود وملف مش موجود.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Test-Path .env]] على ملف موجود، و [[Test-Path .\nope.txt]] على ملف مش موجود.`, done: R`True و False، ومفيش ولا error أحمر في الحالتين.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** على فولدر، جرّب [[Test-Path app -PathType Leaf]] و [[Test-Path app -PathType Container]].`, done: R`[[Leaf]] (ملف) بيرجّع False و [[Container]] (فولدر) بيرجّع True، فتقدر تفرّق «موجود كملف» عن «موجود كفولدر».` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** اعمل ملف اسمه فيه قوسين مربعين: [[Set-Content -LiteralPath 'report[1].txt' x]]، وبعدين [[Test-Path 'report[1].txt']] و [[Test-Path -LiteralPath 'report[1].txt']].`, done: R`العادي بيرجّع False مع إن الملف موجود (لأن القوسين wildcard)، و [[-LiteralPath]] بيرجّع True. وخد بالك: [[Test-Path '']] في 7 بيرجّع False، وفي 5.1 بيطلع error [[because it is an empty string]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** سطر بيعمل [[.env]] من [[.env.example]] بس لو مش موجود، ويطبع [[created]] أو [[exists]]: [[if (-not (Test-Path .env)) { Copy-Item .env.example .env; 'created' } else { 'exists' }]]. شغّله مرتين.`, done: R`أول مرة طبع [[created]] والتانية [[exists]]، ولو عدّلت [[.env]] بين المرتين التعديل لسه موجود (السطر مبيكتبش فوقه).` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فيه [[a.txt]] بس. توقّع ناتج [[Test-Path a.txt, nope.txt]] و [[Test-Path *.txt]] و [[Test-Path *.zzz]] قبل ما تشغّل.`, done: R`الأول بيرجّع سطرين [[True]] و [[False]] (واحد لكل مسار)، و [[*.txt]] بيرجّع [[True]] لأن فيه ملف واحد على الأقل بيطابق، و [[*.zzz]] بيرجّع [[False]]. نفس الناتج في 7 و 5.1.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[Test-Path .env]] على ملف موجود، و [[Test-Path .\nope.txt]] على ملف مش موجود.`, done: R`True و False، ومفيش ولا error أحمر في الحالتين.`, sol: R`~~~powershell
+Test-Path .env
+Test-Path .\nope.txt
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+False
+~~~
+
+**ليه:** [[Test-Path]] مصمم للسؤال: بيرجّع [[$true]] أو [[$false]] ومبيطلّعش error لما الحاجة مش موجودة، عشان كده مكانه الطبيعي جوه [[if]]. لو استخدمت [[Get-Item]] للسؤال ده، هتاخد error أحمر في حالة «مش موجود».` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** على فولدر، جرّب [[Test-Path app -PathType Leaf]] و [[Test-Path app -PathType Container]].`, done: R`[[Leaf]] (ملف) بيرجّع False و [[Container]] (فولدر) بيرجّع True، فتقدر تفرّق «موجود كملف» عن «موجود كفولدر».`, sol: R`~~~powershell
+Test-Path app -PathType Leaf
+Test-Path app -PathType Container
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+False
+True
+~~~
+
+**ليه:** [[Leaf]] = آخر الشجرة (ملف)، و [[Container]] = حاجة فيها حاجات (فولدر، أو مفتاح registry). من غير [[-PathType]] الاتنين بيرجّعوا True. مهم في سكربت مستني فولدر: لو حد عمل **ملف** اسمه [[app]] بالغلط، [[Test-Path app]] لوحده هيقول True والسكربت هيقع بعدين.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** اعمل ملف اسمه فيه قوسين مربعين: [[Set-Content -LiteralPath 'report[1].txt' x]]، وبعدين [[Test-Path 'report[1].txt']] و [[Test-Path -LiteralPath 'report[1].txt']].`, done: R`العادي بيرجّع False مع إن الملف موجود (لأن القوسين wildcard)، و [[-LiteralPath]] بيرجّع True. وخد بالك: [[Test-Path '']] في 7 بيرجّع False، وفي 5.1 بيطلع error [[because it is an empty string]].`, sol: R`~~~powershell
+Set-Content -LiteralPath 'report[1].txt' x
+Test-Path 'report[1].txt'
+Test-Path -LiteralPath 'report[1].txt'
+Test-Path ''
+~~~
+
+~~~text الناتج (7.7)
+False
+True
+False
+~~~
+
+~~~text السطر الأخير في 5.1
+Test-Path : Cannot bind argument to parameter 'Path' because it is an empty string.
+~~~
+
+**ليه:** في الـ [[-Path]] العادي [[[1]]] wildcard معناها «حرف من اللي جوه القوسين»، فـ PowerShell دوّر على [[report1.txt]] ومش لاقيه. [[-LiteralPath]] بياخد الاسم حرف بحرف. أي سكربت بيلف على ملفات حقيقية (صور وتحميلات فيها [[[1]]] كتير) لازم يستخدم [[-LiteralPath]]. ونص فاضي في 5.1 error بيوقف السكربت لو [[ErrorAction]] Stop، وفي 7 False.` },
+            { lvl: 'تطبيق', t: R`**ابني:** سطر بيعمل [[.env]] من [[.env.example]] بس لو مش موجود، ويطبع [[created]] أو [[exists]]: [[if (-not (Test-Path .env)) { Copy-Item .env.example .env; 'created' } else { 'exists' }]]. شغّله مرتين.`, done: R`أول مرة طبع [[created]] والتانية [[exists]]، ولو عدّلت [[.env]] بين المرتين التعديل لسه موجود (السطر مبيكتبش فوقه).`, sol: R`~~~powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env; 'created' } else { 'exists' }
+if (-not (Test-Path .env)) { Copy-Item .env.example .env; 'created' } else { 'exists' }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+created
+exists
+~~~
+
+**ليه:** [[-not]] بيعكس النتيجة، والقوسين حوالين [[Test-Path .env]] لازمين عشان يتنفذ الأول. التشغيلة التانية لقت الملف فمعملتش حاجة، فأي تعديل في [[.env]] بين المرتين بيفضل. ده نفس منطق «اعمل لو مش موجود» اللي هيتكرر في كل سكربت تجهيز.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فيه [[a.txt]] بس. توقّع ناتج [[Test-Path a.txt, nope.txt]] و [[Test-Path *.txt]] و [[Test-Path *.zzz]] قبل ما تشغّل.`, done: R`الأول بيرجّع سطرين [[True]] و [[False]] (واحد لكل مسار)، و [[*.txt]] بيرجّع [[True]] لأن فيه ملف واحد على الأقل بيطابق، و [[*.zzz]] بيرجّع [[False]]. نفس الناتج في 7 و 5.1.`, sol: R`~~~powershell
+Test-Path a.txt, nope.txt
+Test-Path *.txt
+Test-Path *.zzz
+~~~
+
+~~~text الناتج (فولدر فيه a.txt بس، 7.7 و 5.1)
+True
+False
+True
+False
+~~~
+
+**ليه:** [[-Path]] بياخد لستة فبيرجّع نتيجة لكل مسار بالترتيب. والـ wildcard بيرجّع True لو فيه حاجة **واحدة** على الأقل بتطابق. فـ [[Test-Path *.log]] طريقة سريعة تسأل «فيه أي لوج هنا؟» من غير ما تعدّ.` },
           ],
           deep: {
             why: "تتأكد إن ملف أو فولدر موجود قبل ما تعمل حاجة. مش هيطلع error، هيرجع True أو False.",
@@ -701,11 +1248,71 @@ no logs
 Get-Item .\app.log | Format-List *`,
           try: "اعرف حجم وتاريخ آخر تعديل لأي ملف.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** اعرف حجم ملف بالكيلو: [[(Get-Item .\app.log).Length / 1KB]].`, done: R`رقم بكسور، ولو قسمت [[Length]] على 1024 بإيدك بيطلع نفس الرقم.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** جرّب [[(Get-Item .).Length]] على فولدر فيه ملفات كبيرة.`, done: R`بيرجّع [[1]] مش حجم الفولدر (اتجرّب في 7 و 5.1): الفولدر مالوش Length، و PowerShell بيدّي أي object لوحده Length و Count بـ 1. حجم الفولدر محتاج Measure-Object (درس جاي).` },
-            { lvl: 'تحدي', t: R`**مسألة:** احسب الملف ده اتعدّل من كام يوم: [[((Get-Date) - (Get-Item f.txt).LastWriteTime).Days]]. وبعدين غيّر التاريخ بـ [[(Get-Item f.txt).LastWriteTime = '2020-01-01']] واحسب تاني.`, done: R`أول مرة [[0]] لملف لسه معمول، وبعد تغيير التاريخ الرقم أكتر من ١٠٠٠، و [[(Get-Item f.txt).LastWriteTime.Year]] بيقول [[2020]].` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[(Get-Item .\nope.log).Length]] على ملف مش موجود بيطلع أحمر. اقرا الرسالة، واكتب سطر بيطبع الحجم لو الملف موجود و [[missing]] لو لأ.`, done: R`الرسالة [[Cannot find path '...\nope.log' because it does not exist.]]، والسطر [[if (Test-Path .\nope.log) { (Get-Item .\nope.log).Length } else { 'missing' }]] بيطبع [[missing]] من غير ولا أحمر.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** اعمل [[hid.txt]] وخبّيه بـ [[attrib +h hid.txt]]. جرّب [[Get-Item .\hid.txt]]، ولاقي من [[Get-Help Get-Item -Parameter *]] الـ parameter اللي يخليه يشوفه.`, done: R`من غيره بيطلع [[Could not find item ...\hid.txt.]] مع إن الملف موجود، وبـ [[-Force]] بيرجعه و [[.Attributes]] فيها [[Hidden]]. نفس الكلام في 7 و 5.1.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** اعرف حجم ملف بالكيلو: [[(Get-Item .\app.log).Length / 1KB]].`, done: R`رقم بكسور، ولو قسمت [[Length]] على 1024 بإيدك بيطلع نفس الرقم.`, sol: R`~~~powershell
+('x' * 3000) | Set-Content app.log
+(Get-Item .\app.log).Length
+(Get-Item .\app.log).Length / 1KB
+[math]::Round((Get-Item .\app.log).Length / 1KB, 2)
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+3002
+2.931640625
+2.93
+~~~
+
+**ليه:** [[Length]] بالبايت: ٣٠٠٠ حرف + سطر جديد ([[CRLF]] = ٢ بايت). و [[1KB]] رقم جاهز في PowerShell = 1024 (وفيه [[1MB]] و [[1GB]])، فالقسمة بتدّي كيلوبايت. [[3002 / 1024]] بإيدك نفس الرقم. و [[[math]::Round(x, 2)]] بيقرّب لرقمين بعد العلامة للعرض.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** جرّب [[(Get-Item .).Length]] على فولدر فيه ملفات كبيرة.`, done: R`بيرجّع [[1]] مش حجم الفولدر (اتجرّب في 7 و 5.1): الفولدر مالوش Length، و PowerShell بيدّي أي object لوحده Length و Count بـ 1. حجم الفولدر محتاج Measure-Object (درس جاي).`, sol: R`~~~powershell
+(Get-Item .).Length
+(Get-Item .).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+1
+1
+~~~
+
+**ليه:** [[DirectoryInfo]] مفيهاش property اسمها [[Length]] (افتكر تمرين Get-Member). بس PowerShell بيدّي أي object لوحده [[Count]] و [[Length]] قيمتهم [[1]] عشان الكود اللي بيعدّ يشتغل على عنصر واحد زي array. فالـ [[1]] ده «object واحد»، مش حجم. حجم الفولدر: [[(Get-ChildItem . -Recurse -File | Measure-Object Length -Sum).Sum]] (وحدة الـ pipeline).` },
+            { lvl: 'تحدي', t: R`**مسألة:** احسب الملف ده اتعدّل من كام يوم: [[((Get-Date) - (Get-Item f.txt).LastWriteTime).Days]]. وبعدين غيّر التاريخ بـ [[(Get-Item f.txt).LastWriteTime = '2020-01-01']] واحسب تاني.`, done: R`أول مرة [[0]] لملف لسه معمول، وبعد تغيير التاريخ الرقم أكتر من ١٠٠٠، و [[(Get-Item f.txt).LastWriteTime.Year]] بيقول [[2020]].`, sol: R`~~~powershell
+'f' | Set-Content f.txt
+((Get-Date) - (Get-Item f.txt).LastWriteTime).Days
+(Get-Item f.txt).LastWriteTime = '2020-01-01'
+((Get-Date) - (Get-Item f.txt).LastWriteTime).Days
+(Get-Item f.txt).LastWriteTime.Year
+~~~
+
+~~~text الناتج (التشغيل يوم ٢٣ ديسمبر ٢٠٢٦، 7.7 و 5.1)
+0
+2548
+2020
+~~~
+
+**ليه:** طرح تاريخين بيدّي [[TimeSpan]] (مدة)، و [[.Days]] عدد الأيام الكاملة فيها. و [[LastWriteTime]] property بتتكتب: لما حطيت فيها نص PowerShell حوّله لتاريخ وغيّر تاريخ الملف على الديسك فعلًا. دي الطريقة اللي هتختبر بيها أي سكربت تنضيف «أقدم من ٧ أيام» من غير ما تستنى أسبوع (مشروع سلّة المحذوفات).` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[(Get-Item .\nope.log).Length]] على ملف مش موجود بيطلع أحمر. اقرا الرسالة، واكتب سطر بيطبع الحجم لو الملف موجود و [[missing]] لو لأ.`, done: R`الرسالة [[Cannot find path '...\nope.log' because it does not exist.]]، والسطر [[if (Test-Path .\nope.log) { (Get-Item .\nope.log).Length } else { 'missing' }]] بيطبع [[missing]] من غير ولا أحمر.`, sol: R`~~~powershell
+(Get-Item .\nope.log).Length
+if (Test-Path .\nope.log) { (Get-Item .\nope.log).Length } else { 'missing' }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Get-Item: Cannot find path 'C:\Users\student\lab\nope.log' because it does not exist.
+missing
+~~~
+
+**ليه:** [[Get-Item]] بيجيب حاجة **لازم** تكون موجودة، فلما مش موجودة بيطلّع error. [[Test-Path]] بيسأل الأول. وفيه طريقة تانية: [[Get-Item .\nope.log -ErrorAction SilentlyContinue]] بترجّع لا شيء من غير أحمر، بس الـ [[if]] أوضح للي بيقرا.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** اعمل [[hid.txt]] وخبّيه بـ [[attrib +h hid.txt]]. جرّب [[Get-Item .\hid.txt]]، ولاقي من [[Get-Help Get-Item -Parameter *]] الـ parameter اللي يخليه يشوفه.`, done: R`من غيره بيطلع [[Could not find item ...\hid.txt.]] مع إن الملف موجود، وبـ [[-Force]] بيرجعه و [[.Attributes]] فيها [[Hidden]]. نفس الكلام في 7 و 5.1.`, sol: R`~~~powershell
+'h' | Set-Content hid.txt
+attrib +h hid.txt
+Get-Item .\hid.txt
+Get-Item .\hid.txt -Force
+(Get-Item .\hid.txt -Force).Attributes
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Get-Item: Could not find item C:\Users\student\lab\hid.txt.
+Hidden, Archive
+~~~
+
+**ليه:** [[Get-Item]] زي [[Get-ChildItem]] مبيشوفش المخفي من غير [[-Force]]، حتى لو كتبت اسمه بالظبط، والرسالة بتقول «مش لاقيه» مش «مخفي»، فده فخ. [[-Force]] لقيته في [[(Get-Help Get-Item).parameters.parameter.name]]. و [[Attributes]] بترجّع كل الـ flags: [[Hidden]] اللي حطيناه و [[Archive]] (الملف اتعدّل).` },
           ],
           deep: {
             why: "جلب object يمثّل ملف أو فولدر بكل properties بتاعته: الحجم، وتاريخ الإنشاء، والامتداد.",

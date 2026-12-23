@@ -28,12 +28,229 @@ Set-Location $HOME\lab`,
       l: 1,
       n: "افهم منطق PowerShell وانت هتعرف تخمّن أي أمر",
       projects: [
-        { lvl: 'صغير', t: R`انت في أنهي PowerShell؟`, what: R`سطر واحد تحفظه في ملف notes وتلزقه في أي نافذة، بيطبع الـ edition والنسخة ومسار البرنامج: [["$($PSVersionTable.PSEdition) $($PSVersionTable.PSVersion) $((Get-Process -Id $PID).Path)"]]. من درس «ثبّت PowerShell 7» و «رموز PowerShell» (الـ [[$( )]] جوه النص).`, done: R`نفس السطر بيشتغل في [[pwsh]] و [[powershell]] من غير تعديل: في 7 بيبدأ بـ [[Core 7]] والمسار بيخلص بـ [[pwsh.exe]]، وفي 5.1 بيبدأ بـ [[Desktop 5.1]] والمسار بيخلص بـ [[powershell.exe]].` },
-        { lvl: 'صغير', t: R`كارت لكل أمر جديد`, what: R`اختار ٥ أوامر عمرك ما استخدمتها (هاتهم من [[Get-Command -Verb Get]])، ولكل واحد اكتب في ملف نص: الفعل والاسم ومعناهم، والـ aliases بتاعته من [[Get-Alias -Definition]]، ومثال واحد من [[Get-Help -Examples]] أو [[-Online]]. من دروس «اسم الأمر فعل-اسم» و «اقرا الشرح» و «دوّر على أمر».`, done: R`الملف فيه ٥ كروت، كل كارت فيه التلات حاجات، وكل مثال كتبته شغّلته فعلًا واشتغل من غير error (أو كاتب جنبه «مالوش alias» لو Get-Alias رجّع error).` },
-        { lvl: 'متوسط', t: R`قاموس bash لـ PowerShell`, what: R`جدول بـ ١٠ أوامر bash انت عارفها ([[ls]] و [[cat]] و [[cd]] و [[rm]] و [[cp]] و [[mv]] و [[pwd]] و [[ps]] و [[kill]] و [[grep]])، وقصاد كل واحد الـ cmdlet الحقيقي من [[Get-Alias]]، ونوعه من [[Get-Command]]، وأهم parameter فيه من [[Get-Help -Parameter]]. اعمل الجدول مرة في 7 ومرة في 5.1. من كل دروس الوحدة.`, done: R`الجدول ١٠ سطور، والأمر اللي مالوش alias (زي [[grep]]) مكتوب قصاده «مفيش» مش متخمّن. وكاتب تحته الفرق اللي لقيته بين 7 و 5.1 (مثلًا [[curl]] alias في 5.1 بس).` },
-        { lvl: 'متوسط', t: R`خريطة ٣ objects`, what: R`اختار ٣ حاجات: ملف ([[Get-Item]])، والـ PowerShell اللي انت فيه ([[Get-Process -Id $PID]])، والتاريخ ([[Get-Date]]). لكل واحدة طلّع الـ TypeName بـ [[Get-Member]]، واختار ٥ properties مفيدة، واطبع كل واحدة بالشكل [[(Get-Date).DayOfWeek]]. من دروس «Get-Member» و «رموز PowerShell».`, done: R`عندك ١٥ سطر بيشتغلوا من غير error، وكل سطر جنبه تعليق بيقول القيمة دي معناها إيه بكلامك (مثلًا [[StartTime]] امتى النافذة اتفتحت).` },
-        { lvl: 'كبير', t: R`تقرير بيئة PowerShell`, what: R`سكربت [[env-report.ps1]] تشغّله بـ [[pwsh -File .\env-report.ps1]]، بيطبع: الـ edition والنسخة والمسار، وعدد الـ aliases ([[(Get-Alias).Count]])، وعدد الأوامر المتاحة ([[(Get-Command).Count]])، والموديول اللي جاي منه [[Get-ChildItem]]. ولو النسخة أقل من 7 بـ [[if ($PSVersionTable.PSVersion.Major -lt 7) { ... }]] يطبع تحذير واضح فيه أمر التسطيب بـ winget. وفي الآخر بيحفظ نفس الكلام في [[env-report.txt]] بـ [[>]] (بيكتب فوق النسخة القديمة، فتشغيله تاني آمن). بيجمع كل دروس الوحدة.`, done: R`[[pwsh -File .\env-report.ps1]] و [[powershell -File .\env-report.ps1]] الاتنين بيخلصوا من غير ولا سطر أحمر، والتحذير بيظهر في 5.1 بس. و [[env-report.txt]] فيه آخر تشغيلة بس، مش التشغيلتين ورا بعض. (لو 5.1 رفض يشغّل الملف، ده الـ ExecutionPolicy واتشرح في وحدة «البيئة والإعدادات».)`, ext: R`زوّد في التقرير الموديولات المتسطّبة اللي ليها نسخة أحدث، ومسار [[$PROFILE]]، وبعد وحدة الـ functions خليه دالة [[Get-EnvReport]] بترجّع object بدل نص عشان تقدر تصدّره JSON.` },
-        { lvl: 'فكرة', t: R`اتعلّم موديول لوحدك`, what: R`[[Get-Module -ListAvailable]] بيطلّع موديولات على جهازك عمرك ما فتحتها. اختار واحد، وهات أوامره بـ [[Get-Command -Module]]، واختار منهم ٣ تفهمهم بـ [[Get-Help]] و [[Get-Member]] بس، من غير ما تدوّر على النت. انت اللي بتختار الموديول والأوامر.`, done: R`عندك ملف فيه اسم الموديول، والتلات أوامر، ولكل واحد سطر شغّلته فعلًا وناتجه، وجملة بكلامك بتقول الأمر ده ينفعك في إيه.`, ext: R`كرّرها كل أسبوع بموديول جديد، وخلّي الملف ده «مرجعك» الشخصي. ولما توصل لوحدة الـ functions، حوّل كل كارت لدالة صغيرة بتطبع المثال بتاعه.` },
+        { lvl: 'صغير', t: R`انت في أنهي PowerShell؟`, what: R`سطر واحد تحفظه في ملف notes وتلزقه في أي نافذة، بيطبع الـ edition والنسخة ومسار البرنامج: [["$($PSVersionTable.PSEdition) $($PSVersionTable.PSVersion) $((Get-Process -Id $PID).Path)"]]. من درس «ثبّت PowerShell 7» و «رموز PowerShell» (الـ [[$( )]] جوه النص).`, done: R`نفس السطر بيشتغل في [[pwsh]] و [[powershell]] من غير تعديل: في 7 بيبدأ بـ [[Core 7]] والمسار بيخلص بـ [[pwsh.exe]]، وفي 5.1 بيبدأ بـ [[Desktop 5.1]] والمسار بيخلص بـ [[powershell.exe]].`, sol: R`**هتشوف إيه:** سطر واحد بيقولك انت في أنهي PowerShell ومنين اتشغّل، بنفس الكلام في النسختين.
+
+~~~powershell notes.txt (السطر اللي بتلزقه)
+"$($PSVersionTable.PSEdition) $($PSVersionTable.PSVersion) $((Get-Process -Id $PID).Path)"
+~~~
+
+~~~text الناتج في pwsh
+Core 7.7.1 C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe\pwsh.exe
+~~~
+
+~~~text الناتج في powershell
+Desktop 5.1.26100.10248 C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+~~~
+
+**كل حتة بتعمل إيه:**
+- السطر كله نص بين double quotes، فـ PowerShell بيبدّل اللي جوه [[$( )]] بالناتج.
+- [[$($PSVersionTable.PSEdition)]] و [[$($PSVersionTable.PSVersion)]]: العيلة والنسخة. لازم [[$( )]] عشان فيه [[.]] بعد اسم المتغير.
+- [[$((Get-Process -Id $PID).Path)]]: قوسين جوه بعض. الداخلي بيشغّل [[Get-Process]]، والخارجي بيحط [[.Path]] في النص.
+
+**الغلطة اللي ممكن تقع فيها:** تكتب [["$PSVersionTable.PSEdition"]] من غير [[$( )]]، فيطلع اسم نوع الـ hashtable وبعده [[.PSEdition]] كلام. لو 7 متسطّب بالـ MSI المسار هيبقى [[C:\Program Files\PowerShell\7\pwsh.exe]].` },
+        { lvl: 'صغير', t: R`كارت لكل أمر جديد`, what: R`اختار ٥ أوامر عمرك ما استخدمتها (هاتهم من [[Get-Command -Verb Get]])، ولكل واحد اكتب في ملف نص: الفعل والاسم ومعناهم، والـ aliases بتاعته من [[Get-Alias -Definition]]، ومثال واحد من [[Get-Help -Examples]] أو [[-Online]]. من دروس «اسم الأمر فعل-اسم» و «اقرا الشرح» و «دوّر على أمر».`, done: R`الملف فيه ٥ كروت، كل كارت فيه التلات حاجات، وكل مثال كتبته شغّلته فعلًا واشتغل من غير error (أو كاتب جنبه «مالوش alias» لو Get-Alias رجّع error).`, sol: R`**هتشوف إيه:** ملف [[cards.txt]] فيه كارت لكل أمر من الخمسة، والكروت اتولّدت بسكربت عشان متغلطش في نسخ الأسامي بإيدك.
+
+~~~powershell cards.ps1
+$names = 'Get-Uptime', 'Get-TimeZone', 'Get-Culture', 'Get-Random', 'Get-Verb'
+$cards = foreach ($n in $names) {
+    $cmd = Get-Command $n -ErrorAction SilentlyContinue
+    if (-not $cmd) { "## $n$__btnمش موجود في النسخة دي$__btn"; continue }
+    $verb, $noun = $n -split '-', 2
+    $al = (Get-Alias -Definition $n -ErrorAction SilentlyContinue).Name -join ', '
+    if (-not $al) { $al = 'مالوش alias' }
+    "## $n$__btnالفعل: $verb | الاسم: $noun | الموديول: $($cmd.Source)$__btnالـ aliases: $al$__btn"
+}
+$cards | Set-Content cards.txt -Encoding utf8
+Get-Content cards.txt -Encoding utf8
+~~~
+
+~~~text الناتج في 7.7 (أول ٣ كروت)
+## Get-Uptime
+الفعل: Get | الاسم: Uptime | الموديول: Microsoft.PowerShell.Utility
+الـ aliases: مالوش alias
+
+## Get-TimeZone
+الفعل: Get | الاسم: TimeZone | الموديول: Microsoft.PowerShell.Management
+الـ aliases: gtz
+
+## Get-Culture
+الفعل: Get | الاسم: Culture | الموديول: Microsoft.PowerShell.Utility
+الـ aliases: مالوش alias
+~~~
+
+وبعد كده تكمّل كل كارت بإيدك بمعنى الفعل والاسم ومثال شغّلته. الأمثلة اللي اتشغّلت هنا: [[Get-Uptime]] بيرجّع [[TimeSpan]] (مدة من آخر تشغيل للجهاز)، و [[Get-TimeZone]] المنطقة الزمنية، و [[Get-Random -Minimum 1 -Maximum 7]] رقم زي زهر الطاولة (الحد الأقصى مش داخل)، و [[(Get-Verb).Count]] عدد الأفعال المعتمدة ([[100]] في 7.7 و [[98]] في 5.1).
+
+**ليه كده:** [[$verb, $noun = $n -split '-', 2]] بيقسم الاسم عند أول شرطة ويحط الجزئين في متغيرين مرة واحدة. و [[-ErrorAction SilentlyContinue]] بيخلّي الأمر اللي مالوش alias يرجّع فاضي بدل error.
+
+**اللي ظهر في 5.1:** [[Get-Uptime]] مش موجود (اتضاف في 6)، فالسكربت كتب «مش موجود في النسخة دي» بدل ما يقع، و [[Get-Verb]] عموده Source فاضي لأنه في 5.1 function مش cmdlet. **وفخ:** لو كتبت [[cards.ps1]] في 7 وحفظته UTF-8 من غير BOM وشغّلته في 5.1، العربي هيطلع حروف غريبة، لأن 5.1 بيقرا الملف بترميز ويندوز القديم. احفظه بـ BOM أو خليه إنجليزي (وحدة قراءة وكتابة الملفات).` },
+        { lvl: 'متوسط', t: R`قاموس bash لـ PowerShell`, what: R`جدول بـ ١٠ أوامر bash انت عارفها ([[ls]] و [[cat]] و [[cd]] و [[rm]] و [[cp]] و [[mv]] و [[pwd]] و [[ps]] و [[kill]] و [[grep]])، وقصاد كل واحد الـ cmdlet الحقيقي من [[Get-Alias]]، ونوعه من [[Get-Command]]، وأهم parameter فيه من [[Get-Help -Parameter]]. اعمل الجدول مرة في 7 ومرة في 5.1. من كل دروس الوحدة.`, done: R`الجدول ١٠ سطور، والأمر اللي مالوش alias (زي [[grep]]) مكتوب قصاده «مفيش» مش متخمّن. وكاتب تحته الفرق اللي لقيته بين 7 و 5.1 (مثلًا [[curl]] alias في 5.1 بس).`, sol: R`**هتشوف إيه:** جدول bash ← PowerShell اتولّد من الجهاز نفسه، مش من الذاكرة، ومعاه الفرق بين النسختين.
+
+~~~powershell bash-map.ps1
+$map = 'ls','cat','cd','rm','cp','mv','pwd','ps','kill','grep','curl','wget','sort','diff'
+foreach ($b in $map) {
+    $a = Get-Alias $b -ErrorAction SilentlyContinue
+    if ($a) { '{0,-5} -> {1,-16} ({2})' -f $b, $a.Definition, (Get-Command $a.Definition).CommandType }
+    else {
+        $c = Get-Command $b -ErrorAction SilentlyContinue
+        '{0,-5} -> مفيش alias{1}' -f $b, $(if ($c) { " (فيه $($c.CommandType): $($c.Name))" } else { '' })
+    }
+}
+~~~
+
+~~~text الناتج في pwsh (7.7)
+ls    -> Get-ChildItem    (Cmdlet)
+cat   -> Get-Content      (Cmdlet)
+cd    -> Set-Location     (Cmdlet)
+rm    -> Remove-Item      (Cmdlet)
+cp    -> Copy-Item        (Cmdlet)
+mv    -> Move-Item        (Cmdlet)
+pwd   -> Get-Location     (Cmdlet)
+ps    -> Get-Process      (Cmdlet)
+kill  -> Stop-Process     (Cmdlet)
+grep  -> مفيش alias
+curl  -> مفيش alias (فيه Application: curl.exe)
+wget  -> مفيش alias
+sort  -> Sort-Object      (Cmdlet)
+diff  -> Compare-Object   (Cmdlet)
+~~~
+
+~~~text الاختلاف في powershell (5.1)
+curl  -> Invoke-WebRequest (Cmdlet)
+wget  -> Invoke-WebRequest (Cmdlet)
+~~~
+
+وأهم parameter لكل واحد (من [[Get-Help <cmdlet> -Parameter]]): [[ls -Recurse]]، [[cat -Tail]]، [[cd -Path]]، [[rm -Recurse]]، [[cp -Destination]]، [[mv -Destination]]، [[ps -Name]]، [[kill -Id]]، [[sort -Descending]]، و [[grep]] بديله [[Select-String -Pattern]].
+
+**ليه كده:** [['{0,-5} -> {1,-16}' -f]] بيعمل أعمدة: [[{0,-5}]] القيمة الأولى في ٥ خانات من الشمال. ولما مفيش alias السكربت بيسأل [[Get-Command]] يمكن فيه برنامج بالاسم ده: في 7 [[curl]] هو [[curl.exe]] الحقيقي بتاع ويندوز، وفي 5.1 alias لـ [[Invoke-WebRequest]] (فـ [[curl -I]] بتاعة لينكس مبتشتغلش فيه). ده أهم فرق في الجدول.
+
+**الغلطة الشائعة:** تفتكر [[rm -rf]] هتشتغل زي لينكس. [[rm]] هنا [[Remove-Item]] و [[-rf]] مش parameter بتاعه، والصح [[rm -Recurse -Force]]. **ملحوظة تشغيل:** شغّل الجدول من نافذة PowerShell عادية، مش من Git Bash، لأن Git Bash بيحط برامج GNU ([[grep]] و [[sort]]) في الـ PATH فـ [[Get-Command grep]] هيلاقي [[grep.exe]].` },
+        { lvl: 'متوسط', t: R`خريطة ٣ objects`, what: R`اختار ٣ حاجات: ملف ([[Get-Item]])، والـ PowerShell اللي انت فيه ([[Get-Process -Id $PID]])، والتاريخ ([[Get-Date]]). لكل واحدة طلّع الـ TypeName بـ [[Get-Member]]، واختار ٥ properties مفيدة، واطبع كل واحدة بالشكل [[(Get-Date).DayOfWeek]]. من دروس «Get-Member» و «رموز PowerShell».`, done: R`عندك ١٥ سطر بيشتغلوا من غير error، وكل سطر جنبه تعليق بيقول القيمة دي معناها إيه بكلامك (مثلًا [[StartTime]] امتى النافذة اتفتحت).`, sol: R`**هتشوف إيه:** ١٥ سطر، ٥ لكل object، وكل واحد بيطبع قيمة حقيقية.
+
+~~~powershell objects-map.ps1
+$f = Get-Item .\notes.txt       # ملف
+$p = Get-Process -Id $PID       # الـ PowerShell اللي انت فيه
+$d = Get-Date '2026-12-23 09:30' # تاريخ ثابت عشان الناتج يتكرر
+($f | Get-Member)[0].TypeName; ($p | Get-Member)[0].TypeName; ($d | Get-Member)[0].TypeName
+$f.Name            # الاسم بالامتداد
+$f.Length          # الحجم بالبايت
+$f.Extension       # الامتداد بالنقطة
+$f.DirectoryName   # الفولدر اللي فيه
+$f.LastWriteTime   # آخر تعديل
+$p.ProcessName     # اسم البرنامج من غير .exe
+$p.Id              # نفس $PID
+$p.StartTime       # النافذة اتفتحت إمتى
+$p.WorkingSet64    # الرام اللي واخدها بالبايت
+$p.Path            # مسار البرنامج
+$d.DayOfWeek       # اليوم في الأسبوع
+$d.DayOfYear       # رقم اليوم في السنة
+$d.Month           # الشهر
+$d.Hour            # الساعة
+$d.ToString('yyyy-MM-dd')  # التاريخ بشكل ثابت
+~~~
+
+~~~text الناتج (7.7، القيم اللي ثابتة بين التشغيلات)
+System.IO.FileInfo
+System.Diagnostics.Process
+System.DateTime
+notes.txt
+7
+.txt
+C:\Users\student\lab
+pwsh
+Wednesday
+357
+12
+9
+2026-12-23
+~~~
+
+[[LastWriteTime]] و [[Id]] و [[StartTime]] و [[WorkingSet64]] بيتغيّروا كل مرة فمش مكتوبين هنا، و [[$p.Path]] زي تمرين [[$PID]]. و [[Length]] = 7 لأن [[hello]] خمس حروف + سطر جديد في ويندوز (حرفين [[CRLF]]). في 5.1 [[ProcessName]] بيبقى [[powershell]].
+
+**ليه كده:** [[(... | Get-Member)[0].TypeName]] بياخد أول member ويقرا منه اسم النوع. والتاريخ ثابت عشان تقدر تقارن ناتجك. **الغلطة:** [[$d.DayOfWeek]] بيرجّع enum مش نص: [[$d.DayOfWeek -eq 'Wednesday']] بتشتغل لأن PowerShell بيحوّل، بس [[$d.DayOfWeek.Length]] مش هتديك طول الكلمة.` },
+        { lvl: 'كبير', t: R`تقرير بيئة PowerShell`, what: R`سكربت [[env-report.ps1]] تشغّله بـ [[pwsh -File .\env-report.ps1]]، بيطبع: الـ edition والنسخة والمسار، وعدد الـ aliases ([[(Get-Alias).Count]])، وعدد الأوامر المتاحة ([[(Get-Command).Count]])، والموديول اللي جاي منه [[Get-ChildItem]]. ولو النسخة أقل من 7 بـ [[if ($PSVersionTable.PSVersion.Major -lt 7) { ... }]] يطبع تحذير واضح فيه أمر التسطيب بـ winget. وفي الآخر بيحفظ نفس الكلام في [[env-report.txt]] بـ [[>]] (بيكتب فوق النسخة القديمة، فتشغيله تاني آمن). بيجمع كل دروس الوحدة.`, done: R`[[pwsh -File .\env-report.ps1]] و [[powershell -File .\env-report.ps1]] الاتنين بيخلصوا من غير ولا سطر أحمر، والتحذير بيظهر في 5.1 بس. و [[env-report.txt]] فيه آخر تشغيلة بس، مش التشغيلتين ورا بعض. (لو 5.1 رفض يشغّل الملف، ده الـ ExecutionPolicy واتشرح في وحدة «البيئة والإعدادات».)`, ext: R`زوّد في التقرير الموديولات المتسطّبة اللي ليها نسخة أحدث، ومسار [[$PROFILE]]، وبعد وحدة الـ functions خليه دالة [[Get-EnvReport]] بترجّع object بدل نص عشان تقدر تصدّره JSON.`, sol: R`**هتشوف إيه:** سكربت واحد بيشتغل في النسختين، وبيحذّر في 5.1 بس، وملف تقرير فيه آخر تشغيلة.
+
+~~~powershell env-report.ps1
+# env-report.ps1: تقرير عن الـ PowerShell اللي انت فيه
+$lines = @(
+    "Edition : $($PSVersionTable.PSEdition)"
+    "Version : $($PSVersionTable.PSVersion)"
+    "Path    : $((Get-Process -Id $PID).Path)"
+    "Aliases : $((Get-Alias).Count)"
+    "Commands: $((Get-Command).Count)"
+    "Get-ChildItem comes from: $((Get-Command Get-ChildItem).ModuleName)"
+)
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $lines += "WARNING: this is Windows PowerShell $($PSVersionTable.PSVersion). Install 7 with:"
+    $lines += "  winget install --id Microsoft.PowerShell --source winget"
+}
+$lines
+$lines > (Join-Path $PSScriptRoot 'env-report.txt')
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\env-report.ps1; "exit=$LASTEXITCODE"
+powershell -NoProfile -File .\env-report.ps1; "exit=$LASTEXITCODE"
+Get-Content .\env-report.txt
+~~~
+
+~~~text الناتج
+Edition : Core
+Version : 7.7.1
+Path    : C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe\pwsh.exe
+Aliases : 140
+Commands: 1783
+Get-ChildItem comes from: Microsoft.PowerShell.Management
+exit=0
+Edition : Desktop
+Version : 5.1.26100.10248
+Path    : C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+Aliases : 158
+Commands: 1742
+Get-ChildItem comes from: Microsoft.PowerShell.Management
+WARNING: this is Windows PowerShell 5.1.26100.10248. Install 7 with:
+  winget install --id Microsoft.PowerShell --source winget
+exit=0
+~~~
+
+و [[env-report.txt]] بعد التشغيلتين فيه ٨ سطور: تشغيلة 5.1 بس (التانية)، لأن [[>]] بيكتب فوق الملف.
+
+**كل حتة بتعمل إيه:**
+- [[$lines = @( ... )]]: array، كل سطر جواها عنصر. مفيش فواصل لأن كل سطر جديد جوه [[@( )]] عنصر لوحده.
+- [[$lines += ...]]: بيضيف عناصر للآخر (بيعمل array جديدة، وده كويس لعدد صغير زي ده).
+- [[$lines]] لوحدها: بتطبع على الشاشة. والسطر الأخير بيحفظ نفس الكلام.
+- [[Join-Path $PSScriptRoot 'env-report.txt']]: الملف بيتكتب جنب السكربت مهما كنت فين وانت بتشغّله.
+
+**اللي حصل أثناء البناء:** الأرقام في الناتج مختلفة شوية عن أي تشغيلة تانية (مثلًا [[1783]] بدل [[1782]]) لأن عدد الأوامر بيتغيّر لما موديول بيتحمّل. **وفخ الترميز:** [[>]] في 5.1 بيكتب الملف UTF-16، وفي 7 UTF-8، فلو فتحت الملف في برنامج قديم هتلاقي مسافات بين الحروف بعد تشغيلة 5.1. ولو 5.1 رفض يشغّل الملف خالص، ده الـ ExecutionPolicy (جهاز التجربة عليه [[RemoteSigned]] فالملفات المحلية بتشتغل).` },
+        { lvl: 'فكرة', t: R`اتعلّم موديول لوحدك`, what: R`[[Get-Module -ListAvailable]] بيطلّع موديولات على جهازك عمرك ما فتحتها. اختار واحد، وهات أوامره بـ [[Get-Command -Module]]، واختار منهم ٣ تفهمهم بـ [[Get-Help]] و [[Get-Member]] بس، من غير ما تدوّر على النت. انت اللي بتختار الموديول والأوامر.`, done: R`عندك ملف فيه اسم الموديول، والتلات أوامر، ولكل واحد سطر شغّلته فعلًا وناتجه، وجملة بكلامك بتقول الأمر ده ينفعك في إيه.`, ext: R`كرّرها كل أسبوع بموديول جديد، وخلّي الملف ده «مرجعك» الشخصي. ولما توصل لوحدة الـ functions، حوّل كل كارت لدالة صغيرة بتطبع المثال بتاعه.`, sol: R`**هتشوف إيه:** نسخة نموذجية: موديول [[International]] (جاي مع ويندوز) واتفهم من الجهاز بس.
+
+~~~powershell
+Get-Module -ListAvailable International
+(Get-Command -Module International).Count
+(Get-Command -Module International -Verb Get).Name
+Get-WinHomeLocation | Get-Member -MemberType Property
+Get-TimeZone | Get-Member -MemberType Property | Select-Object -First 5 -ExpandProperty Name
+~~~
+
+~~~text الناتج (7.7، الأسامي بس)
+19
+Get-WinAcceptLanguageFromLanguageListOptOut, Get-WinCultureFromLanguageListOptOut, Get-WinDefaultInputMethodOverride, Get-WinHomeLocation, Get-WinLanguageBarOption, Get-WinSystemLocale, Get-WinUILanguageOverride, Get-WinUserLanguageList
+   TypeName: Microsoft.InternationalSettings.Commands.WinGeoId
+GeoId, HomeLocation
+BaseUtcOffset
+DaylightName
+DisplayName
+HasIanaId
+Id
+~~~
+
+~~~text الملف (نموذج)
+الموديول: International (19 أمر، ٨ منهم Get)
+1) Get-WinHomeLocation: البلد المتسجّلة للجهاز. بيرجّع GeoId (رقم) و HomeLocation (اسم). ينفعني أعرف ليه موقع بيوريني محتوى بلد معينة.
+2) Get-WinSystemLocale: لغة البرامج القديمة اللي مش Unicode. ينفعني لما برنامج قديم بيطلّع العربي علامات استفهام.
+3) Get-WinUserLanguageList: لغات الكيبورد بالترتيب. ينفعني في سكربت بيجهّز جهاز جديد (وحدة «جهاز جديد في أمر واحد»).
+~~~
+
+**ليه اخترت ده:** الأوامر كلها [[Get]] فالتجربة آمنة (مش بتغيّر حاجة)، وأساميها بتشرح نفسها بالفعل والاسم، فده تدريب على اللي اتعلمته: الاسم يقولك الأمر بيعمل إيه، و [[Get-Member]] يقولك بيرجّع إيه. أوامر [[Set-Win...]] في نفس الموديول بتغيّر إعدادات الجهاز، فاقراها بـ [[Get-Help]] بس. (الناتج الحقيقي للأوامر دي فيه لغة جهازك وبلدك، فمش مكتوب هنا.)` },
       ],
       items: [
         {
@@ -49,11 +266,102 @@ pwsh
 $PSVersionTable.PSVersion`,
           try: "سطّبه واتأكد إن النسخة 7 أو أكتر.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** افتح [[pwsh]] و [[powershell]] واكتب في كل واحد [[$PSVersionTable.PSEdition]] وبعده [[$PSVersionTable.PSVersion.Major]].`, done: R`7 بيطبع [[Core]] و [[7]]، و 5.1 بيطبع [[Desktop]] و [[5]]. وبقيت تعرف انت في أنهي واحد من غير ما تبص على لون النافذة.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعرف مسار البرنامج اللي شغّال حاليًا بـ [[(Get-Process -Id $PID).Path]] في النسختين. [[$PID]] رقم العملية بتاعة النافذة اللي انت فيها.`, done: R`في 7 المسار بيخلص بـ [[pwsh.exe]]، وفي 5.1 بيخلص بـ [[System32\WindowsPowerShell\v1.0\powershell.exe]]. يعني فعلًا برنامجين منفصلين على الديسك.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** من جوه نافذة 7، شغّل أمر واحد في 5.1 ورجّع نتيجته من غير ما تفتح نافذة: [[powershell -NoProfile -Command '$PSVersionTable.PSVersion.ToString()']].`, done: R`بيطبع رقم بيبدأ بـ [[5.1.]]، وبعدها [[$PSVersionTable.PSVersion.Major]] في نفس النافذة لسه بيقول [[7]]. وتقدر تشرح ليه الـ single quotes مهمة هنا (من غيرها 7 كان هيبدّل المتغير بقيمته هو قبل ما يبعته).` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من غير ما تدوّر على النت، اقرا [[pwsh -?]] ولاقي الـ flag اللي بيشغّل من غير ما يحمّل الـ profile، والـ flag اللي بيسيب النافذة مفتوحة بعد ما الأمر يخلص.`, done: R`لقيت [[-NoProfile]] و [[-NoExit]] في الشرح، و [[pwsh -NoProfile -Command 1+1]] بيطبع [[2]] ويرجعك للنافذة اللي انت فيها.` },
-            { lvl: 'تطبيق', t: R`**ابني:** سكربت [[needs7.ps1]] أول سطر فيه [[#Requires -Version 7]] وتاني سطر بيطبع [['ok from ' + $PSVersionTable.PSVersion]]. شغّله بـ [[pwsh -File .\needs7.ps1]] وبعدين بـ [[powershell -ExecutionPolicy Bypass -File .\needs7.ps1]] (الـ Bypass للتشغيلة دي بس، وهتتشرح في درس ExecutionPolicy).`, done: R`7 بيطبع [[ok from 7.]] وبعده رقم النسخة، و 5.1 مبيشغّلش ولا سطر وبيطلع [[cannot be run because it contained a "#requires" statement for Windows PowerShell 7.0]]. يعني السكربت بيحمي نفسه بدل ما يقع في النص.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** افتح [[pwsh]] و [[powershell]] واكتب في كل واحد [[$PSVersionTable.PSEdition]] وبعده [[$PSVersionTable.PSVersion.Major]].`, done: R`7 بيطبع [[Core]] و [[7]]، و 5.1 بيطبع [[Desktop]] و [[5]]. وبقيت تعرف انت في أنهي واحد من غير ما تبص على لون النافذة.`, sol: R`~~~powershell
+$PSVersionTable.PSEdition
+$PSVersionTable.PSVersion.Major
+~~~
+
+~~~text الناتج في pwsh (7.7)
+Core
+7
+~~~
+
+~~~text الناتج في powershell (5.1)
+Desktop
+5
+~~~
+
+**ليه:** [[$PSVersionTable]] hashtable جاهزة في أي نافذة، و [[PSEdition]] بتقول العيلة: [[Core]] يعني PowerShell 7 (مبني على .NET الجديد وبيشتغل على ويندوز ولينكس والماك)، و [[Desktop]] يعني Windows PowerShell 5.1 اللي جاي مع ويندوز. و [[PSVersion.Major]] الرقم الكبير بس من النسخة.
+
+الغلطة الشائعة: تحكم من لون النافذة أو اسمها في Windows Terminal. اللون بيتغيّر من الإعدادات، لكن السطرين دول مبيكدبوش.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعرف مسار البرنامج اللي شغّال حاليًا بـ [[(Get-Process -Id $PID).Path]] في النسختين. [[$PID]] رقم العملية بتاعة النافذة اللي انت فيها.`, done: R`في 7 المسار بيخلص بـ [[pwsh.exe]]، وفي 5.1 بيخلص بـ [[System32\WindowsPowerShell\v1.0\powershell.exe]]. يعني فعلًا برنامجين منفصلين على الديسك.`, sol: R`~~~powershell
+(Get-Process -Id $PID).Path
+~~~
+
+~~~text الناتج في 7.7 (متسطّب من Microsoft Store / winget)
+C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe\pwsh.exe
+~~~
+
+~~~text الناتج في 5.1
+C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe
+~~~
+
+**ليه:** [[$PID]] رقم العملية بتاعة النافذة نفسها، و [[Get-Process -Id]] بيرجّع object العملية دي، والقوسين بيخلّوا PowerShell يشغّل الأمر الأول وبعدين ياخد منه [[.Path]]. المسارين مختلفين، فهما برنامجين مستقلين: تسطيب 7 مبيمسحش ولا بيغيّر 5.1.
+
+لو سطّبت 7 بملف الـ MSI هتلاقي المسار [[C:\Program Files\PowerShell\7\pwsh.exe]] بدل فولدر [[WindowsApps]]. والفولدر [[v1.0]] في مسار 5.1 اسم قديم فضل من أيام النسخة الأولى، مش رقم النسخة.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** من جوه نافذة 7، شغّل أمر واحد في 5.1 ورجّع نتيجته من غير ما تفتح نافذة: [[powershell -NoProfile -Command '$PSVersionTable.PSVersion.ToString()']].`, done: R`بيطبع رقم بيبدأ بـ [[5.1.]]، وبعدها [[$PSVersionTable.PSVersion.Major]] في نفس النافذة لسه بيقول [[7]]. وتقدر تشرح ليه الـ single quotes مهمة هنا (من غيرها 7 كان هيبدّل المتغير بقيمته هو قبل ما يبعته).`, sol: R`~~~powershell
+# من جوه pwsh (7):
+powershell -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+$PSVersionTable.PSVersion.Major
+# نفس الأمر بـ double quotes عشان تشوف الفرق:
+powershell -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"
+~~~
+
+~~~text الناتج (7.7 بيشغّل 5.1)
+5.1.26100.10248
+7
+At line:1 char:68
++ System.Management.Automation.PSVersionHashTable.PSVersion.ToString()
++                                                                    ~
+An expression was expected after '('.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : ExpectedExpression
+~~~
+
+**ليه:** [[powershell -Command]] بيفتح 5.1 كعملية جديدة، ينفّذ النص، يطبع الناتج، ويقفل. والنافذة اللي انت فيها لسه 7 (السطر التاني [[7]]).
+
+الـ single quotes بتبعت النص زي ما هو، فـ 5.1 هو اللي بيقرا [[$PSVersionTable]] بتاعه. أما الـ double quotes فـ 7 بيبدّل [[$PSVersionTable]] بقيمته **قبل** ما يبعت، فاللي وصل لـ 5.1 كان كلام زي [[System.Management.Automation.PSVersionHashTable.PSVersion.ToString()]]، و 5.1 مفهمش [[()]] الفاضية في الآخر فطلّع parser error.
+
+القاعدة: لما تبعت كود لـ PowerShell تاني، حطه بين single quotes.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** من غير ما تدوّر على النت، اقرا [[pwsh -?]] ولاقي الـ flag اللي بيشغّل من غير ما يحمّل الـ profile، والـ flag اللي بيسيب النافذة مفتوحة بعد ما الأمر يخلص.`, done: R`لقيت [[-NoProfile]] و [[-NoExit]] في الشرح، و [[pwsh -NoProfile -Command 1+1]] بيطبع [[2]] ويرجعك للنافذة اللي انت فيها.`, sol: R`~~~powershell
+pwsh -? | Select-String 'NoProfile|NoExit'
+pwsh -NoProfile -Command 1+1
+~~~
+
+~~~text الناتج (7.7، أول سطور بس)
+                  [-Interactive] [-MTA] [-NoExit] [-NoLogo] [-NonInteractive] [-NoProfile]
+-NoExit | -noe
+    Example: "pwsh -NoExit -Command Get-Date"
+2
+~~~
+
+**الإجابة:**
+- [[-NoProfile]] (اختصاره [[-nop]]): بيشغّل من غير ما يحمّل ملف [[$PROFILE]]، فالتشغيل أسرع والنتيجة مش متأثرة بإعداداتك. ده اللي بتحطه في أي سكربت أو مهمة مجدولة.
+- [[-NoExit]] (اختصاره [[-noe]]): بيسيب النافذة مفتوحة بعد ما [[-Command]] يخلص، عشان تكمّل فيها.
+
+[[pwsh -NoProfile -Command 1+1]] فتح 7 جديد، حسب، طبع [[2]]، وقفل ورجّعك للنافذة الأصلية. [[Select-String]] هنا بيفلتر شرح [[pwsh -?]] الطويل للسطور اللي فيها الكلمتين بس (هيتشرح في وحدة البحث).` },
+            { lvl: 'تطبيق', t: R`**ابني:** سكربت [[needs7.ps1]] أول سطر فيه [[#Requires -Version 7]] وتاني سطر بيطبع [['ok from ' + $PSVersionTable.PSVersion]]. شغّله بـ [[pwsh -File .\needs7.ps1]] وبعدين بـ [[powershell -ExecutionPolicy Bypass -File .\needs7.ps1]] (الـ Bypass للتشغيلة دي بس، وهتتشرح في درس ExecutionPolicy).`, done: R`7 بيطبع [[ok from 7.]] وبعده رقم النسخة، و 5.1 مبيشغّلش ولا سطر وبيطلع [[cannot be run because it contained a "#requires" statement for Windows PowerShell 7.0]]. يعني السكربت بيحمي نفسه بدل ما يقع في النص.`, sol: R`~~~powershell needs7.ps1
+#Requires -Version 7
+'ok from ' + $PSVersionTable.PSVersion
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\needs7.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\needs7.ps1
+~~~
+
+~~~text الناتج
+ok from 7.7.1
+The script 'needs7.ps1' cannot be run because it contained a "#requires" statement for Windows PowerShell 7.0. The
+version of Windows PowerShell that is required by the script does not match the currently running version of Windows
+PowerShell 5.1.26100.10248.
+    + CategoryInfo          : ResourceUnavailable: (needs7.ps1:String) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : ScriptRequiresUnmatchedPSVersion
+~~~
+
+**ليه:** [[#Requires]] مش تعليق عادي رغم إنه بيبدأ بـ [[#]]: PowerShell بيقراه **قبل** ما ينفّذ أي سطر. فـ 5.1 رفض الملف كله، مش وقع في النص بعد ما عمل نص الشغل.
+
+لاحظ إن [[+]] هنا شغالة كدمج نصوص لأن الشمال نص ([['ok from ']])، فالنسخة اتحوّلت لنص لوحدها. الغلطة الشائعة: تحط [[#Requires]] بعد سطر كود، وده مسموح بس مبيغيّرش حاجة. اكتبه في أول الملف عشان اللي يقرا يشوفه.` },
           ],
           deep: {
             why: "PowerShell مش مجرد terminal بديل لـ CMD. هو بيئة برمجة كاملة على ويندوز، وبيشتغل كمان على الماك ولينكس. لما بتشتغل على ويندوز، ده اللي هتستخدمه للأتمتة وإدارة السيرفرات.",
@@ -191,11 +499,93 @@ Major  Minor  Build  Revision
 Get-Alias -Definition Get-ChildItem`,
           try: "اعرف كل aliases بتاعة Get-Content.",
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** اعرف كل الـ aliases بتاعة [[Get-Content]] و [[Get-ChildItem]] بـ [[Get-Alias -Definition]].`, done: R`Get-Content ليه [[cat]] و [[gc]] و [[type]]، و Get-ChildItem ليه [[dir]] و [[gci]] و [[ls]]، ونفس التلاتة في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** عايز «تمسح» حاجة ومش متأكد الفعل اسمه إيه: جرّب [[Get-Verb Remove]] و [[Get-Verb Delete]].`, done: R`[[Remove]] بيرجّع سطر في جروب [[Common]]، و [[Delete]] مبيرجّعش حاجة لأنه مش فعل معتمد. فتعرف تخمّن إن الأمر [[Remove-Item]] مش Delete-Item.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** من غير ما تدوّر، خمّن اسم الأمر اللي بيوقف خدمة، واللي بيعمل متغير جديد، واللي بيجيب التاريخ. وبعدين اتأكد بـ [[Get-Command]] على التلات أسامي (Get-Command بيدوّر بس، مش بيشغّل حاجة).`, done: R`التلات أسامي ([[Stop-Service]] و [[New-Variable]] و [[Get-Date]]) بيرجعوا من Get-Command من غير error، وكاتب جنب كل واحد الفعل والاسم وليه اخترتهم.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك كتب [[Delete-Item notes.txt]] و [[Get-Files]]. شغّلهم، واقرا الرسالة، وصلّحهم بالفعل والاسم الصح.`, done: R`الاتنين بيطلعوا [[is not recognized as a name of a cmdlet]] في 7 ([[as the name of a cmdlet]] في 5.1)، والتصليح [[Remove-Item notes.txt]] و [[Get-ChildItem]] اشتغلوا، وكاتب جنب كل واحد ليه الاسم القديم غلط (Delete مش فعل معتمد، و Files مش اسم بصيغة المفرد).` },
-            { lvl: 'تحدي', t: R`**اشرحها:** شغّل [[New-Module -Name labmod -ScriptBlock { function Delete-Log {} } | Import-Module]] واقرا التحذير، واكتب لزميل في ٣ سطور ليه PowerShell بيهتم إن الفعل يبقى من [[Get-Verb]].`, done: R`ظهر [[WARNING: The names of some imported commands from the module 'labmod' include unapproved verbs]] (نفس النص في 7 و 5.1)، والشرح فيه: الناس بتدوّر بـ [[Get-Command -Verb Remove]] فـ Delete-Log مش هيظهر، وإن الاسم الصح [[Remove-Log]].` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** اعرف كل الـ aliases بتاعة [[Get-Content]] و [[Get-ChildItem]] بـ [[Get-Alias -Definition]].`, done: R`Get-Content ليه [[cat]] و [[gc]] و [[type]]، و Get-ChildItem ليه [[dir]] و [[gci]] و [[ls]]، ونفس التلاتة في 7 و 5.1.`, sol: R`~~~powershell
+Get-Alias -Definition Get-Content, Get-ChildItem
+~~~
+
+~~~text الناتج (7.7، و 5.1 نفس الأسامي)
+CommandType Name                 Version Source
+----------- ----                 ------- ------
+Alias       cat -> Get-Content
+Alias       gc -> Get-Content
+Alias       type -> Get-Content
+Alias       dir -> Get-ChildItem
+Alias       gci -> Get-ChildItem
+Alias       ls -> Get-ChildItem
+~~~
+
+**ليه:** [[-Definition]] بيدوّر بالأمر الحقيقي ويرجّع كل الأسامي المختصرة اللي بتشاور عليه، وبياخد أكتر من اسم مفصولين بـ [[,]]. [[Get-Alias cat]] من غير [[-Definition]] بيعمل العكس: بيقولك [[cat]] بيشاور على إيه.
+
+فايدتها: [[cat]] جاية من لينكس، و [[type]] من CMD، و [[gc]] اختصار PowerShell نفسه، والتلاتة نفس الأمر. في السكربتات اكتب الاسم الكامل [[Get-Content]]، والـ aliases للكتابة السريعة في النافذة.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** عايز «تمسح» حاجة ومش متأكد الفعل اسمه إيه: جرّب [[Get-Verb Remove]] و [[Get-Verb Delete]].`, done: R`[[Remove]] بيرجّع سطر في جروب [[Common]]، و [[Delete]] مبيرجّعش حاجة لأنه مش فعل معتمد. فتعرف تخمّن إن الأمر [[Remove-Item]] مش Delete-Item.`, sol: R`~~~powershell
+Get-Verb Remove
+Get-Verb Delete
+~~~
+
+~~~text الناتج (7.7)
+Verb   AliasPrefix Group  Description
+----   ----------- -----  -----------
+Remove r           Common Deletes a resource from a container
+~~~
+
+**ليه:** [[Get-Verb]] بيرجّع قايمة الأفعال المعتمدة بس. [[Remove]] موجود في جروب [[Common]]، و [[Delete]] مرجّعش ولا سطر ولا error: مش موجود في القايمة أصلًا. فأي أمر بيمسح في PowerShell اسمه [[Remove-...]]: [[Remove-Item]] و [[Remove-Service]] و [[Remove-Variable]].
+
+في 5.1 الجدول عموده [[Verb]] و [[Group]] بس، من غير [[AliasPrefix]] و [[Description]]. نفس الفكرة: [[Delete]] مش هتلاقيه.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** من غير ما تدوّر، خمّن اسم الأمر اللي بيوقف خدمة، واللي بيعمل متغير جديد، واللي بيجيب التاريخ. وبعدين اتأكد بـ [[Get-Command]] على التلات أسامي (Get-Command بيدوّر بس، مش بيشغّل حاجة).`, done: R`التلات أسامي ([[Stop-Service]] و [[New-Variable]] و [[Get-Date]]) بيرجعوا من Get-Command من غير error، وكاتب جنب كل واحد الفعل والاسم وليه اخترتهم.`, sol: R`~~~powershell
+Get-Command Stop-Service, New-Variable, Get-Date
+~~~
+
+~~~text الناتج (7.7)
+CommandType Name         Version Source
+----------- ----         ------- ------
+Cmdlet      Stop-Service 7.0.0.0 Microsoft.PowerShell.Management
+Cmdlet      New-Variable 7.0.0.0 Microsoft.PowerShell.Utility
+Cmdlet      Get-Date     7.0.0.0 Microsoft.PowerShell.Utility
+~~~
+
+**التخمين وليه:**
+- بيوقف خدمة: [[Stop]] (الفعل المعتمد للإيقاف) + [[Service]] (اسم مفرد) = [[Stop-Service]].
+- بيعمل متغير جديد: [[New]] (إنشاء حاجة مش موجودة) + [[Variable]] = [[New-Variable]].
+- بيجيب التاريخ: [[Get]] + [[Date]] = [[Get-Date]].
+
+[[Get-Command]] بيدوّر بس ومش بينفّذ، فآمن تجرّبه على [[Stop-Service]]. التلاتة رجعوا من غير error، يعني التخمين صح. في 5.1 نفس الجدول ورقم النسخة [[3.1.0.0]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك كتب [[Delete-Item notes.txt]] و [[Get-Files]]. شغّلهم، واقرا الرسالة، وصلّحهم بالفعل والاسم الصح.`, done: R`الاتنين بيطلعوا [[is not recognized as a name of a cmdlet]] في 7 ([[as the name of a cmdlet]] في 5.1)، والتصليح [[Remove-Item notes.txt]] و [[Get-ChildItem]] اشتغلوا، وكاتب جنب كل واحد ليه الاسم القديم غلط (Delete مش فعل معتمد، و Files مش اسم بصيغة المفرد).`, sol: R`~~~powershell
+Delete-Item notes.txt
+Get-Files
+# التصليح:
+Remove-Item notes.txt
+Get-ChildItem
+~~~
+
+~~~text الناتج (7.7)
+Delete-Item: The term 'Delete-Item' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+Get-Files: The term 'Get-Files' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+~~~
+
+~~~text نفس الرسالة في 5.1
+The term 'Delete-Item' is not recognized as the name of a cmdlet, function, script file, or operable program. ...
+~~~
+
+**ليه غلط:** [[Delete]] مش فعل معتمد (الفعل [[Remove]])، و [[Files]] جمع والأسامي في PowerShell مفرد دايمًا ([[Get-ChildItem]] مش Get-ChildItems، و [[Get-Process]] مش Get-Processes). الرسالة معناها «مفيش أمر بالاسم ده خالص»، مش إن الملف مش موجود.
+
+الغلطة الشائعة: تفتكر إن المشكلة في [[notes.txt]] وتدوّر على الملف. لما الرسالة بتقول [[is not recognized]] يبقى الاسم نفسه غلط، وأسرع طريق تلاقي الصح [[Get-Command -Verb Remove]] أو [[Get-Command *item*]].` },
+            { lvl: 'تحدي', t: R`**اشرحها:** شغّل [[New-Module -Name labmod -ScriptBlock { function Delete-Log {} } | Import-Module]] واقرا التحذير، واكتب لزميل في ٣ سطور ليه PowerShell بيهتم إن الفعل يبقى من [[Get-Verb]].`, done: R`ظهر [[WARNING: The names of some imported commands from the module 'labmod' include unapproved verbs]] (نفس النص في 7 و 5.1)، والشرح فيه: الناس بتدوّر بـ [[Get-Command -Verb Remove]] فـ Delete-Log مش هيظهر، وإن الاسم الصح [[Remove-Log]].`, sol: R`~~~powershell
+New-Module -Name labmod -ScriptBlock { function Delete-Log {} } | Import-Module
+~~~
+
+~~~text الناتج (7.7، ونفس النص في 5.1)
+WARNING: The names of some imported commands from the module 'labmod' include unapproved verbs that might make them less discoverable. To find the commands with unapproved verbs, run the Import-Module command again with the Verbose parameter. For a list of approved verbs, type Get-Verb.
+~~~
+
+~~~text الشرح لزميل
+1) PowerShell بيحذّر لأن Delete مش في Get-Verb. الأمر اشتغل عادي، بس اسمه مش متوقع.
+2) الناس بتلاقي الأوامر بالفعل: Get-Command -Verb Remove مش هيطلّع Delete-Log، فمحدش هيلاقيه.
+3) الاسم الصح Remove-Log، وكده هيظهر جنب Remove-Item و Remove-Service.
+~~~
+
+**ليه:** [[New-Module]] بيعمل موديول في الذاكرة بس (مفيش ملف)، و [[Import-Module]] هو اللي بيفحص الأسامي ويطلّع التحذير. التحذير مش error: [[Get-Command -Module labmod]] بيطلّع [[Delete-Log]] شغال. الموديول بيختفي لما تقفل النافذة.` },
           ],
           deep: {
             why: "PowerShell بيستخدم نظام تسمية ثابت: فعل-اسم. [[Get-Process]] تجيب، و[[Stop-Process]] توقّف، و[[New-Item]] تعمل. لما تعرف الفعل، تقدر تخمّن الأمر بشكل معقول.",
@@ -307,11 +697,89 @@ Alias           ls -> Get-ChildItem
 Get-Help Get-ChildItem -Online`,
           try: "اقرا أمثلة [[Remove-Item]] قبل ما تستخدمه.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اقرا شرح parameter واحد بس: [[Get-Help Remove-Item -Parameter Recurse]].`, done: R`بيطبع الـ parameter ده لوحده من غير باقي الصفحة، وفيه سطر [[Required?]] قيمته [[false]] (يعني اختياري) وسطر [[Position?]] قيمته [[Named]] (لازم تكتب اسمه).` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** قبل ما تستخدم [[Stop-Process]] لأول مرة: اعرف من [[Get-Help Stop-Process]] الفرق بين [[-Name]] و [[-Id]]، واتأكد إن فيه [[-WhatIf]] بـ [[(Get-Command Stop-Process).Parameters.ContainsKey('WhatIf')]].`, done: R`كاتب سطرين بالشكل الكامل للأمر (واحد بالاسم وواحد بالرقم)، والسطر التاني بيرجّع [[True]] في 7 و 5.1.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** على جهاز جديد [[Get-Help about_Comparison_Operators]] مش هيلاقي حاجة لحد ما تعمل Update-Help. افتحه بـ [[-Online]]، واقرا منه الفرق بين [[-like]] و [[-match]].`, done: R`كاتب ومشغّل ٤ سطور: [['report.txt' -like '*.txt']] و [['report.txt' -match '\.txt$']] بيرجعوا True، ومثال لكل واحد بيرجّع False، وتقدر تقول مين فيهم بيستخدم wildcard ومين regex.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Copy-Item -Recursive src src_backup]] بيقع. من غير ما تخمّن، هات أسامي الـ parameters بتاعة الأمر بـ [[(Get-Help Copy-Item).parameters.parameter.name]] وصلّحه.`, done: R`الـ error [[A parameter cannot be found that matches parameter name 'Recursive'.]]، واللستة فيها [[Recurse]] (و [[UseTransaction]] زيادة في 5.1 بس)، والأمر المتصلّح نسخ الفولدر.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** اكتب لزميل جديد ٤ سطور: إمتى يستخدم [[Get-Help -Examples]]، وإمتى [[-Parameter]]، وإمتى [[-Full]]، وإمتى [[-Online]]. لكل سطر حالة حقيقية من أوامر الوحدة دي.`, done: R`الأربع سطور كل واحد فيهم أمر شغّلته فعلًا (مثلًا [[Get-Help Remove-Item -Parameter Recurse]]) وجنبه ليه ده الأنسب، وواحد منهم بيقول إن [[-Online]] هو الحل لما [[Update-Help]] متعملش.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اقرا شرح parameter واحد بس: [[Get-Help Remove-Item -Parameter Recurse]].`, done: R`بيطبع الـ parameter ده لوحده من غير باقي الصفحة، وفيه سطر [[Required?]] قيمته [[false]] (يعني اختياري) وسطر [[Position?]] قيمته [[Named]] (لازم تكتب اسمه).`, sol: R`~~~powershell
+Get-Help Remove-Item -Parameter Recurse
+~~~
+
+~~~text الناتج (7.7)
+-Recurse
+
+    Required?                    false
+    Position?                    Named
+    Accept pipeline input?       false
+    Parameter set name           (All)
+    Aliases                      None
+    Dynamic?                     false
+    Accept wildcard characters?  false
+~~~
+
+**اقرا السطور:**
+- [[Required? false]]: اختياري، الأمر بيشتغل من غيره.
+- [[Position? Named]]: لازم تكتب اسمه [[-Recurse]]. لو كان رقم (زي [[0]]) كان ينفع تكتب القيمة من غير الاسم.
+- [[Accept pipeline input? false]]: مينفعش تبعتله قيمة بالـ pipe.
+
+ده switch (مفيش قيمة بعده). الجهاز هنا مفيهوش help متحدّث، فالشرح نفسه مش ظاهر بس الخصائص دي PowerShell بيطلّعها من الأمر نفسه. بعد [[Update-Help]] هيظهر تحت [[-Recurse]] سطر شرح بالإنجليزي. في 5.1 نفس الجدول من غير السطر الأخير.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** قبل ما تستخدم [[Stop-Process]] لأول مرة: اعرف من [[Get-Help Stop-Process]] الفرق بين [[-Name]] و [[-Id]]، واتأكد إن فيه [[-WhatIf]] بـ [[(Get-Command Stop-Process).Parameters.ContainsKey('WhatIf')]].`, done: R`كاتب سطرين بالشكل الكامل للأمر (واحد بالاسم وواحد بالرقم)، والسطر التاني بيرجّع [[True]] في 7 و 5.1.`, sol: R`~~~powershell
+Get-Help Stop-Process
+(Get-Command Stop-Process).Parameters.ContainsKey('WhatIf')
+~~~
+
+~~~text الناتج (السطر التاني، 7.7 و 5.1)
+True
+~~~
+
+~~~powershell السطرين بالشكل الكامل
+Stop-Process -Name notepad -WhatIf
+Stop-Process -Id 4242 -WhatIf
+~~~
+
+**الفرق:** [[-Name]] بياخد اسم العملية (من غير [[.exe]]) وبيوقف **كل** العمليات اللي بالاسم ده، و [[-Id]] بياخد رقم عملية واحدة بعينها (اللي بتشوفه في [[Get-Process]]). الاتنين في parameter set مختلف، فمتكتبهمش مع بعض.
+
+[[Parameters]] على object الأمر dictionary فيها كل الـ parameters، و [[ContainsKey('WhatIf')]] بيرجّع [[True]]، يعني تقدر تجرّب أي سطر بـ [[-WhatIf]] الأول فيطبع اللي **كان** هيحصل من غير ما يوقف حاجة. (رقم [[4242]] مثال: هات الرقم الحقيقي من [[Get-Process notepad]].)` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** على جهاز جديد [[Get-Help about_Comparison_Operators]] مش هيلاقي حاجة لحد ما تعمل Update-Help. افتحه بـ [[-Online]]، واقرا منه الفرق بين [[-like]] و [[-match]].`, done: R`كاتب ومشغّل ٤ سطور: [['report.txt' -like '*.txt']] و [['report.txt' -match '\.txt$']] بيرجعوا True، ومثال لكل واحد بيرجّع False، وتقدر تقول مين فيهم بيستخدم wildcard ومين regex.`, sol: R`~~~powershell
+Get-Help about_Comparison_Operators -Online   # بيفتح الصفحة في المتصفح
+'report.txt' -like '*.txt'
+'report.txt' -match '\.txt$'
+'report.txt.bak' -like '*.txt'
+'report.txt.bak' -match '\.txt$'
+~~~
+
+~~~text الناتج (السطور الأربعة، 7.7 و 5.1)
+True
+True
+False
+False
+~~~
+
+~~~text من غير -Online على جهاز مفيهوش help متحدّث
+Get-Help could not find about_Comparison_Operators in a help file in this session. To download updated help topics type: "Update-Help". ...
+~~~
+
+**الفرق (من صفحة about_Comparison_Operators):** [[-like]] بيقارن بـ wildcard: [[*]] أي عدد حروف و [[?]] حرف واحد، والنمط لازم يطابق **النص كله**. و [[-match]] بيقارن بـ regex: النمط ممكن يطابق جزء من النص، و [[\.]] نقطة حقيقية، و [[$]] آخر النص.
+
+عشان كده [['report.txt.bak' -like '*.txt']] رجّع False (النص مش بيخلص بـ [[.txt]])، و [[-match '\.txt$']] رجّع False لنفس السبب. لو شلت [[$]] من الـ regex هيرجّع True لأن [[.txt]] موجودة في النص. الغلطة الشائعة: [[-match '*.txt']] بنمط wildcard، ده regex غلط وبيطلّع [[Invalid pattern '*.txt' at offset 1. Quantifier '*' following nothing.]] (الـ [[*]] في regex معناها «كرّر اللي قبلي»، وهنا مفيش حاجة قبلها).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Copy-Item -Recursive src src_backup]] بيقع. من غير ما تخمّن، هات أسامي الـ parameters بتاعة الأمر بـ [[(Get-Help Copy-Item).parameters.parameter.name]] وصلّحه.`, done: R`الـ error [[A parameter cannot be found that matches parameter name 'Recursive'.]]، واللستة فيها [[Recurse]] (و [[UseTransaction]] زيادة في 5.1 بس)، والأمر المتصلّح نسخ الفولدر.`, sol: R`~~~powershell
+Copy-Item -Recursive src src_backup
+(Get-Help Copy-Item).parameters.parameter.name
+Copy-Item -Recurse src src_backup
+~~~
+
+~~~text الناتج (7.7)
+Copy-Item: A parameter cannot be found that matches parameter name 'Recursive'.
+Confirm Container Credential Destination Exclude Filter Force FromSession Include LiteralPath PassThru Path Recurse ToSession WhatIf
+~~~
+
+**ليه:** الـ error بيقولك بالظبط الاسم اللي مش موجود ([[Recursive]])، واللستة فيها [[Recurse]] من غير [[-ive]]. بعد التصليح الفولدر اتنسخ بكل اللي فيه ([[Get-ChildItem src_backup]] بيطلّع [[a.txt]]). في 5.1 اللستة فيها [[UseTransaction]] زيادة (اتشال من 7).
+
+تقدر تكتب أول كام حرف بس: [[-Rec]] بتشتغل لأنها مفيهاش غير parameter واحد بيبدأ بيها. بس في السكربتات اكتب الاسم كامل عشان أي نسخة جاية تضيف parameter بنفس البداية متكسرش سكربتك.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** اكتب لزميل جديد ٤ سطور: إمتى يستخدم [[Get-Help -Examples]]، وإمتى [[-Parameter]]، وإمتى [[-Full]]، وإمتى [[-Online]]. لكل سطر حالة حقيقية من أوامر الوحدة دي.`, done: R`الأربع سطور كل واحد فيهم أمر شغّلته فعلًا (مثلًا [[Get-Help Remove-Item -Parameter Recurse]]) وجنبه ليه ده الأنسب، وواحد منهم بيقول إن [[-Online]] هو الحل لما [[Update-Help]] متعملش.`, sol: R`~~~text الأربع سطور
+1) -Examples: أول مرة تستخدم أمر وعايز تشوف شكله. مثال: Get-Help Copy-Item -Examples قبل ما تنسخ فولدر.
+2) -Parameter: عارف الأمر وعايز تتأكد من parameter واحد. مثال: Get-Help Remove-Item -Parameter Recurse (اختياري؟ لازم اسمه؟).
+3) -Full: محتاج كل حاجة: كل الـ parameters والأنواع والـ inputs والـ outputs والملاحظات. مثال: Get-Help Stop-Process -Full قبل ما تكتبه في سكربت.
+4) -Online: الجهاز مفيهوش help متحدّث (Get-Help about_Comparison_Operators بيقول could not find) أو مش هتعمل Update-Help دلوقتي: Get-Help about_Comparison_Operators -Online بيفتح الصفحة الرسمية.
+~~~
+
+**ليه التقسيمة دي:** [[-Examples]] أسرع طريق للشكل الصح، و [[-Parameter]] بيوفّر قراية صفحة كاملة، و [[-Full]] للتفاصيل، و [[-Online]] دايمًا محدّثة ومش محتاجة صلاحيات. على جهاز التجربة (من غير Update-Help) [[-Examples]] و [[-Full]] بيطلّعوا الـ syntax بس، وده نفسه سبب تستخدم [[-Online]].` },
           ],
           deep: {
             why: "أي أمر محتاج تعرف parameters بتاعه أو مثال عليه. Get-Help هو man في PowerShell.",
@@ -440,11 +908,90 @@ SYNTAX
 Get-Command -Verb Get -Noun *Item*`,
           try: "لاقي كل الأوامر اللي ليها علاقة بـ service.",
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** هات كل أوامر الخدمات بـ [[Get-Command -Noun Service]].`, done: R`لستة كلها بتخلص بـ [[-Service]] (Get و Start و Stop و Restart وغيرهم). [[Remove-Service]] موجود في 7 بس، ومش هتلاقيه في 5.1.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعرف [[Get-ChildItem]] جاي من أنهي موديول بـ [[(Get-Command Get-ChildItem).ModuleName]]، وبعدين هات كل أوامر الموديول ده بـ [[Get-Command -Module]].`, done: R`الموديول [[Microsoft.PowerShell.Management]]، ولستة أوامره فيها [[Copy-Item]] و [[Remove-Item]] و [[Get-Process]]. يعني أوامر الملفات والعمليات كلها في مكان واحد.` },
-            { lvl: 'تحدي', t: R`**مسألة:** عايز تضغط فولدر zip ومش عارف اسم الأمر: لاقيه بـ Get-Command بكلمة واحدة وwildcard، واقرا أمثلته بـ Get-Help، واضغط فولدر تجريبي في [[lab]].`, done: R`[[Get-Command *archive*]] بيطلّع [[Compress-Archive]] و [[Expand-Archive]]، وملف الـ zip اتعمل وبيظهر في [[Get-ChildItem *.zip]]، وفكّيته في فولدر تاني ولقيت الملفات زي ما هي.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Command -Name *process* -Verb Stop]] بيقع. اقرا الرسالة واكتبه صح.`, done: R`الرسالة [[Parameter set cannot be resolved using the specified named parameters.]] (في 7 و 5.1): [[-Name]] و [[-Verb]] مينفعوش مع بعض. والصح [[Get-Command -Verb Stop -Noun *Process*]] وبيرجّع [[Stop-Process]].` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** اعرف عدد الأوامر المتاحة في النسختين بـ [[(Get-Command).Count]] في [[pwsh]] وفي [[powershell]]، وبعدين عدد الـ cmdlets بس بـ [[-CommandType Cmdlet]].`, done: R`كاتب ٤ أرقام من جهازك (الأرقام بتختلف من جهاز لجهاز حسب الموديولات)، وكاتب جملة بتقول أنهي نسخة فيها أكتر، وأمر واحد موجود في واحدة بس (زي [[Remove-Service]]).` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** هات كل أوامر الخدمات بـ [[Get-Command -Noun Service]].`, done: R`لستة كلها بتخلص بـ [[-Service]] (Get و Start و Stop و Restart وغيرهم). [[Remove-Service]] موجود في 7 بس، ومش هتلاقيه في 5.1.`, sol: R`~~~powershell
+Get-Command -Noun Service
+~~~
+
+~~~text الناتج (7.7)
+CommandType Name            Version Source
+----------- ----            ------- ------
+     Cmdlet Get-Service     7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet New-Service     7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Remove-Service  7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Restart-Service 7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Resume-Service  7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Set-Service     7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Start-Service   7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Stop-Service    7.0.0.0 Microsoft.PowerShell.Management
+     Cmdlet Suspend-Service 7.0.0.0 Microsoft.PowerShell.Management
+~~~
+
+**ليه:** [[-Noun]] بيدوّر على الجزء اللي بعد الشرطة بالظبط، فبيجيب كل الأفعال اللي ممكن تعملها على خدمة. في 5.1 نفس اللستة من غير [[Remove-Service]] (٨ أوامر بدل ٩)، لأنه اتضاف في PowerShell 6. مش محتاج تحفظ: لو عايز تمسح خدمة من 5.1 هتعرف من هنا إن مفيش أمر، وتستخدم [[sc.exe delete]] بدل ما تتوه.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعرف [[Get-ChildItem]] جاي من أنهي موديول بـ [[(Get-Command Get-ChildItem).ModuleName]]، وبعدين هات كل أوامر الموديول ده بـ [[Get-Command -Module]].`, done: R`الموديول [[Microsoft.PowerShell.Management]]، ولستة أوامره فيها [[Copy-Item]] و [[Remove-Item]] و [[Get-Process]]. يعني أوامر الملفات والعمليات كلها في مكان واحد.`, sol: R`~~~powershell
+(Get-Command Get-ChildItem).ModuleName
+(Get-Command -Module Microsoft.PowerShell.Management).Count
+(Get-Command -Module Microsoft.PowerShell.Management | Select-Object -First 12).Name -join ', '
+~~~
+
+~~~text الناتج (7.7)
+Microsoft.PowerShell.Management
+61
+Add-Content, Clear-Content, Clear-Item, Clear-ItemProperty, Clear-RecycleBin, Convert-Path, Copy-Item, Copy-ItemProperty, Debug-Process, Get-ChildItem, Get-Clipboard, Get-ComputerInfo
+~~~
+
+**ليه:** [[ModuleName]] property على object الأمر بتقول هو جاي منين. والموديول ده فيه أوامر الملفات ([[Copy-Item]] و [[Remove-Item]]) والعمليات ([[Get-Process]]) والخدمات. في 5.1 العدد [[89]] لأن فيه أوامر قديمة اتشالت من 7 (زي [[Checkpoint-Computer]] و [[Clear-EventLog]] و [[Add-Computer]]). [[-join ', ']] بيحط الأسامي في سطر واحد بدل عمود طويل.` },
+            { lvl: 'تحدي', t: R`**مسألة:** عايز تضغط فولدر zip ومش عارف اسم الأمر: لاقيه بـ Get-Command بكلمة واحدة وwildcard، واقرا أمثلته بـ Get-Help، واضغط فولدر تجريبي في [[lab]].`, done: R`[[Get-Command *archive*]] بيطلّع [[Compress-Archive]] و [[Expand-Archive]]، وملف الـ zip اتعمل وبيظهر في [[Get-ChildItem *.zip]]، وفكّيته في فولدر تاني ولقيت الملفات زي ما هي.`, sol: R`~~~powershell
+Get-Command *archive*
+Get-Help Compress-Archive -Examples
+New-Item -ItemType Directory src -Force | Out-Null; 'x' | Set-Content src\a.txt
+Compress-Archive -Path src -DestinationPath src.zip
+Get-ChildItem *.zip
+Expand-Archive src.zip -DestinationPath unz
+Get-ChildItem unz -Recurse
+~~~
+
+~~~text الناتج (7.7)
+CommandType Name             Version Source
+----------- ----             ------- ------
+   Function Compress-Archive 1.2.7   Microsoft.PowerShell.Archive
+   Function Compress-Archive 1.0.1.0 Microsoft.PowerShell.Archive
+   Function Expand-Archive   1.2.7   Microsoft.PowerShell.Archive
+   Function Expand-Archive   1.0.1.0 Microsoft.PowerShell.Archive
+
+src.zip
+.\unz\src
+.\unz\src\a.txt
+~~~
+
+**ليه:** [[*archive*]] wildcard بيدوّر في الأسامي كلها، والكلمة «archive» هي الاسم اللي PowerShell بيستخدمه للضغط (مش zip). والموديول ظاهر مرتين في 7: نسخة [[1.2.7]] بتاعة 7، ونسخة [[1.0.1.0]] بتاعة 5.1 اللي 7 شايف فولدرها كمان، والأحدث هو اللي بيتحمّل. في 5.1 بيظهر [[1.0.1.0]] بس.
+
+الـ zip فيه فولدر [[src]] نفسه، فبعد الفك الملف في [[unz\src\a.txt]]. لو عايز اللي جوه الفولدر بس من غير الفولدر: [[-Path src\*]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[Get-Command -Name *process* -Verb Stop]] بيقع. اقرا الرسالة واكتبه صح.`, done: R`الرسالة [[Parameter set cannot be resolved using the specified named parameters.]] (في 7 و 5.1): [[-Name]] و [[-Verb]] مينفعوش مع بعض. والصح [[Get-Command -Verb Stop -Noun *Process*]] وبيرجّع [[Stop-Process]].`, sol: R`~~~powershell
+Get-Command -Name *process* -Verb Stop
+Get-Command -Verb Stop -Noun *Process*
+~~~
+
+~~~text الناتج (7.7)
+Get-Command: Parameter set cannot be resolved using the specified named parameters. One or more parameters issued cannot be used together or an insufficient number of parameters were provided.
+
+CommandType Name         Source
+----------- ----         ------
+     Cmdlet Stop-Process Microsoft.PowerShell.Management
+~~~
+
+**ليه:** [[Get-Command]] ليه طريقتين (parameter sets): بالاسم كله ([[-Name]]) أو بالأجزاء ([[-Verb]] و [[-Noun]]). لما تخلط الاتنين PowerShell مش عارف يختار أنهي طريقة، فبيطلّع الرسالة دي. في 5.1 الرسالة أقصر (الجملة الأولى بس). [[Get-Command -Syntax]] أو [[Get-Help Get-Command]] بيوريك الـ sets، وكل سطر syntax فيهم طريقة لوحدها.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** اعرف عدد الأوامر المتاحة في النسختين بـ [[(Get-Command).Count]] في [[pwsh]] وفي [[powershell]]، وبعدين عدد الـ cmdlets بس بـ [[-CommandType Cmdlet]].`, done: R`كاتب ٤ أرقام من جهازك (الأرقام بتختلف من جهاز لجهاز حسب الموديولات)، وكاتب جملة بتقول أنهي نسخة فيها أكتر، وأمر واحد موجود في واحدة بس (زي [[Remove-Service]]).`, sol: R`~~~powershell
+(Get-Command).Count
+(Get-Command -CommandType Cmdlet).Count
+[bool](Get-Command Remove-Service -ErrorAction SilentlyContinue)
+~~~
+
+~~~text الناتج (جهاز التجربة)
+pwsh (7.7):        1782 أمر، 649 cmdlet، Remove-Service: True
+powershell (5.1):  1743 أمر، 642 cmdlet، Remove-Service: False
+~~~
+
+**ليه:** [[Get-Command]] من غير حاجة بيعد كل الأوامر اللي ممكن يلاقيها: cmdlets و functions و aliases من كل الموديولات المتسطّبة. والأرقام دي بتاعة جهاز التجربة: كل موديول ويندوز (الشبكة والديسكات...) بيزوّدها، فأرقامك هتختلف. 7 فيه أكتر هنا لأنه شايف موديولات 5.1 كمان. و [[[bool]]] بيحوّل النتيجة لـ True/False: لو الأمر موجود الـ object بيبقى True، ولو مش موجود [[-ErrorAction SilentlyContinue]] بيخلّي النتيجة فاضية فتبقى False من غير error أحمر.` },
           ],
           deep: {
             why: R`بتدوّر على أوامر من غير ما تعرف اسمها بالظبط. زي [[which]] و [[apropos]] في لينكس مع بعض، بس بيفهم نظام Verb-Noun فبيخليك تخمّن صح.`,
@@ -554,11 +1101,75 @@ Cmdlet      Get-ItemPropertyValue     7.0.0.0 Microsoft.PowerShell.Management
 Get-Item .\notes.txt | Get-Member -MemberType Property`,
           try: R`اعرف الـ properties بتاعة أي ملف، وبعدين اطبع [[(Get-Item .\notes.txt).LastWriteTime]].`,
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** قارن [[Get-Item . | Get-Member]] بـ [[Get-Item .\notes.txt | Get-Member]]: بص على أول سطر بس.`, done: R`الفولدر الـ TypeName بتاعه [[System.IO.DirectoryInfo]] والملف [[System.IO.FileInfo]]، والملف عنده [[Length]] والفولدر لأ.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[Get-Date | Get-Member -MemberType Property]] ولاقي الخاصية اللي بتقول النهارده يوم إيه في الأسبوع، واطبعها لوحدها.`, done: R`[[(Get-Date).DayOfWeek]] بيطبع اسم اليوم بالإنجليزي وهو نفس اليوم اللي في الساعة عندك، و [[(Get-Date).Year]] بيطبع السنة كرقم.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** قارن [[@(1, 'a') | Get-Member]] بـ [[Get-Member -InputObject @(1, 'a')]]، واشرح ليه الناتج مختلف.`, done: R`الأول بيطبع نوعين ([[System.Int32]] و [[System.String]]) لأن الـ pipe بيفكّ الـ array ويبعت كل عنصر لوحده. والتاني بيطبع نوع واحد بس هو الـ array نفسها (اسمه [[System.Object]] وبعده قوسين مربعين).` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تشغّل، اكتب الـ TypeName اللي هيطلع لـ [[42 | Get-Member]] و [['42' | Get-Member]] و [[42.0 | Get-Member]] و [[@() | Get-Member]]. وبعدين شغّلهم.`, done: R`التلاتة الأولانيين [[System.Int32]] و [[System.String]] و [[System.Double]]، والرابع مبيطلّعش نوع: بيطلع error [[You must specify an object for the Get-Member cmdlet.]] لأن الـ array الفاضية مبتبعتش ولا عنصر في الـ pipe (نفس الناتج في 7 و 5.1).` },
-            { lvl: 'تطبيق', t: R`**مسألة:** عايز اسم الملف من غير الامتداد، والامتداد لوحده. لاقي الاتنين من [[Get-Item .\notes.txt | Get-Member -MemberType Property]] من غير ما تقطّع النص بإيدك.`, done: R`[[(Get-Item .\notes.txt).BaseName]] بيطبع [[notes]] و [[.Extension]] بيطبع [[.txt]] (بالنقطة)، وده في 7 و 5.1.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** قارن [[Get-Item . | Get-Member]] بـ [[Get-Item .\notes.txt | Get-Member]]: بص على أول سطر بس.`, done: R`الفولدر الـ TypeName بتاعه [[System.IO.DirectoryInfo]] والملف [[System.IO.FileInfo]]، والملف عنده [[Length]] والفولدر لأ.`, sol: R`~~~powershell
+Get-Item . | Get-Member
+Get-Item .\notes.txt | Get-Member
+(Get-Item . | Get-Member -Name Length) -ne $null
+(Get-Item .\notes.txt | Get-Member -Name Length) -ne $null
+~~~
+
+~~~text الناتج (أول سطر من كل واحد، والسطرين الأخيرين)
+   TypeName: System.IO.DirectoryInfo
+   TypeName: System.IO.FileInfo
+False
+True
+~~~
+
+**ليه:** [[Get-Item]] بيرجّع object نوعه حسب الحاجة: فولدر [[DirectoryInfo]] وملف [[FileInfo]]. و [[Length]] (الحجم بالبايت) موجودة في [[FileInfo]] بس، لأن الفولدر ملوش حجم واحد (حجمه مجموع اللي جواه، وده بيتحسب بـ [[Measure-Object]] في وحدة الـ pipeline). عشان كده [[Where-Object Length -gt 1KB]] على فولدرات مش بيرجّع حاجة. نفس الناتج في 7 و 5.1.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[Get-Date | Get-Member -MemberType Property]] ولاقي الخاصية اللي بتقول النهارده يوم إيه في الأسبوع، واطبعها لوحدها.`, done: R`[[(Get-Date).DayOfWeek]] بيطبع اسم اليوم بالإنجليزي وهو نفس اليوم اللي في الساعة عندك، و [[(Get-Date).Year]] بيطبع السنة كرقم.`, sol: R`~~~powershell
+Get-Date | Get-Member -MemberType Property
+(Get-Date).DayOfWeek
+(Get-Date).Year
+~~~
+
+~~~text الناتج (7.7، أسامي الـ properties في سطر واحد، والتشغيل يوم ٢٣ ديسمبر ٢٠٢٦)
+Date, Day, DayOfWeek, DayOfYear, Hour, Kind, Microsecond, Millisecond, Minute, Month, Nanosecond, Second, Ticks, TimeOfDay, Year
+Wednesday
+2026
+~~~
+
+**ليه:** [[-MemberType Property]] بيخبّي الـ methods ويسيب البيانات بس، فاللستة قصيرة. [[DayOfWeek]] بترجع اسم اليوم بالإنجليزي، و [[Year]] رقم (تقدر تحسب بيه: [[(Get-Date).Year - 2000]]). في 5.1 مفيش [[Microsecond]] و [[Nanosecond]] (اتضافوا في .NET 7).` },
+            { lvl: 'تحدي', t: R`**اشرحها:** قارن [[@(1, 'a') | Get-Member]] بـ [[Get-Member -InputObject @(1, 'a')]]، واشرح ليه الناتج مختلف.`, done: R`الأول بيطبع نوعين ([[System.Int32]] و [[System.String]]) لأن الـ pipe بيفكّ الـ array ويبعت كل عنصر لوحده. والتاني بيطبع نوع واحد بس هو الـ array نفسها (اسمه [[System.Object]] وبعده قوسين مربعين).`, sol: R`~~~powershell
+@(1, 'a') | Get-Member
+Get-Member -InputObject @(1, 'a')
+~~~
+
+~~~text الناتج (سطور TypeName بس، 7.7 و 5.1)
+   TypeName: System.Int32
+   TypeName: System.String
+   TypeName: System.Object[]
+~~~
+
+**ليه:** الـ pipe بيفكّ أي array ويبعت العناصر واحد واحد، فـ [[Get-Member]] شاف رقم ونص وطلّع جدول لكل نوع. لكن [[-InputObject]] بياخد الـ array كحاجة واحدة، فطلّع نوعها هي: [[System.Object[]]] (array من أي حاجة)، وفيها [[Count]] و [[Length]] و methods زي [[Contains]].
+
+الدرس: لو عايز تعرف الـ array نفسها فيها إيه من properties، استخدم [[-InputObject]] أو [[,$arr | Get-Member]] (الـ comma بتلف الـ array جوه array تانية فالـ pipe يفكّ الغلاف بس).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تشغّل، اكتب الـ TypeName اللي هيطلع لـ [[42 | Get-Member]] و [['42' | Get-Member]] و [[42.0 | Get-Member]] و [[@() | Get-Member]]. وبعدين شغّلهم.`, done: R`التلاتة الأولانيين [[System.Int32]] و [[System.String]] و [[System.Double]]، والرابع مبيطلّعش نوع: بيطلع error [[You must specify an object for the Get-Member cmdlet.]] لأن الـ array الفاضية مبتبعتش ولا عنصر في الـ pipe (نفس الناتج في 7 و 5.1).`, sol: R`~~~powershell
+42 | Get-Member
+'42' | Get-Member
+42.0 | Get-Member
+@() | Get-Member
+~~~
+
+~~~text الناتج (TypeName بس، 7.7 و 5.1)
+System.Int32
+System.String
+System.Double
+Get-Member: You must specify an object for the Get-Member cmdlet.
+~~~
+
+**ليه:** [[42]] رقم صحيح (Int32)، و [['42']] بين علامات تنصيص يبقى نص حتى لو شكله رقم، و [[42.0]] فيه علامة عشرية فـ Double. والـ array الفاضية مبتبعتش ولا عنصر في الـ pipe، فـ [[Get-Member]] ملقاش حاجة يوصفها وطلّع error. ده نفس السبب اللي بيخلّي pipeline بعد [[Get-ChildItem]] على فولدر فاضي ميعملش حاجة: مفيش objects تعدّي.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** عايز اسم الملف من غير الامتداد، والامتداد لوحده. لاقي الاتنين من [[Get-Item .\notes.txt | Get-Member -MemberType Property]] من غير ما تقطّع النص بإيدك.`, done: R`[[(Get-Item .\notes.txt).BaseName]] بيطبع [[notes]] و [[.Extension]] بيطبع [[.txt]] (بالنقطة)، وده في 7 و 5.1.`, sol: R`~~~powershell
+Get-Item .\notes.txt | Get-Member -MemberType Property
+(Get-Item .\notes.txt).BaseName
+(Get-Item .\notes.txt).Extension
+~~~
+
+~~~text الناتج (السطرين الأخيرين، 7.7 و 5.1)
+notes
+.txt
+~~~
+
+**ليه:** [[FileInfo]] فيه الاسم مقسوم جاهز: [[Name]] الاسم كامل، و [[BaseName]] من غير الامتداد، و [[Extension]] الامتداد بالنقطة. ده أحسن من [[-split '\.']] لأن ملف زي [[report.v2.txt]] فيه نقطتين: [[BaseName]] بيرجّع [[report.v2]] صح، والتقطيع بإيدك هيقطع غلط. [[BaseName]] نفسها مش property حقيقية في .NET: PowerShell بيضيفها ([[ScriptProperty]] في ناتج [[Get-Member]]).` },
           ],
           deep: {
             why: "في PowerShell كل حاجة object، وأي object ليه properties وmethods. [[Get-Member]] بيقولك إيه المتاح.",
@@ -732,11 +1343,79 @@ Get-ChildItem -Path . $__bt
     -Filter *.json`,
           try: R`اكتب [[Get-ChildItem | ? Length -gt 1KB | % Name]] وبعدين نفس الأمر بالأسامي الكاملة من غير أي اختصار. وجرّب [["5" + 1]] و [[[int]"5" + 1]].`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب [["5" + 1]] وبعدين [[1 + "5"]].`, done: R`الأول [[51]] (نص، لأن الشمال نص) والتاني [[6]] (رقم، لأن الشمال رقم). اللي على الشمال هو اللي بيحدد نوع العملية.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعمل hashtable [[$srv = @{ name = 'web'; port = 8080 }]]، واطبع منه جملة بـ double quotes: [["$($srv.name) on $($srv.port)"]]، وبعدين نفس الجملة بـ single quotes.`, done: R`الـ double بيطبع [[web on 8080]]، والـ single بيطبع الكلام زي ما هو بالـ [[$]] والأقواس. وفهمت إن [[$( )]] لازمة عشان [[$srv.name]] لوحدها جوه النص بتطبع [[System.Collections.Hashtable.name]]: بيحط الـ hashtable كنص وبعده [[.name]] كلام عادي.` },
-            { lvl: 'تحدي', t: R`**refactor:** خد [[Get-ChildItem | ? Length -gt 1KB | % Name]] واكتبه بالأسامي الكاملة على ٣ سطور من غير backtick: كل سطر بيخلص بـ [[|]].`, done: R`الـ ٣ سطور بيشتغلوا كأمر واحد (PowerShell بيستنى السطر الجاي لما السطر بيخلص بـ pipe) وبيطلّعوا نفس الأسامي اللي طلعت من السطر المختصر، في 7 و 5.1.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** [[Get-Alias %]] بيقولك [[%]] ده إيه. جرّب [[Get-Alias ?]]، وفسّر ليه رجع أكتر من سطر، ولاقي طريقة تجيب الـ aliases بتاعة [[Where-Object]] بس.`, done: R`[[Get-Alias ?]] رجّع كل alias اسمه حرف واحد ([[?]] و [[%]] و [[h]] و [[r]]) لأن [[?]] wildcard معناها «أي حرف». و [[Get-Alias -Definition Where-Object]] رجّع [[?]] و [[where]] بس.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[$name = 'web'; "Folder: $name_backup"]] بيطبع [[Folder: ]] وبس. ليه؟ وصلّحه من غير ما تغيّر اسم المتغير.`, done: R`فهمت إن PowerShell قرا [[$name_backup]] كاسم متغير واحد (الـ [[_]] جزء من الاسم) ومفيش متغير بالاسم ده. والتصليح [["Folder: $($name)_backup"]] بيطبع [[Folder: web_backup]] في 7 و 5.1.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب [["5" + 1]] وبعدين [[1 + "5"]].`, done: R`الأول [[51]] (نص، لأن الشمال نص) والتاني [[6]] (رقم، لأن الشمال رقم). اللي على الشمال هو اللي بيحدد نوع العملية.`, sol: R`~~~powershell
+"5" + 1
+1 + "5"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+51
+6
+~~~
+
+**ليه:** PowerShell بيبص على اللي على **الشمال** ويحوّل اليمين لنوعه. الشمال نص، فـ [[1]] اتحوّل لنص واتلزقوا: [[51]]. الشمال رقم، فـ [["5"]] اتحوّل لرقم واتجمعوا: [[6]]. الغلطة الشائعة: تقرا رقم من ملف أو من [[Read-Host]] (نص دايمًا) وتجمع عليه، فيطلع لزق بدل جمع. الحل [[[int]$x + 1]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اعمل hashtable [[$srv = @{ name = 'web'; port = 8080 }]]، واطبع منه جملة بـ double quotes: [["$($srv.name) on $($srv.port)"]]، وبعدين نفس الجملة بـ single quotes.`, done: R`الـ double بيطبع [[web on 8080]]، والـ single بيطبع الكلام زي ما هو بالـ [[$]] والأقواس. وفهمت إن [[$( )]] لازمة عشان [[$srv.name]] لوحدها جوه النص بتطبع [[System.Collections.Hashtable.name]]: بيحط الـ hashtable كنص وبعده [[.name]] كلام عادي.`, sol: R`~~~powershell
+$srv = @{ name = 'web'; port = 8080 }
+"$($srv.name) on $($srv.port)"
+'$($srv.name) on $($srv.port)'
+"$srv.name"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+web on 8080
+$($srv.name) on $($srv.port)
+System.Collections.Hashtable.name
+~~~
+
+**ليه:** جوه الـ double quotes PowerShell بيبدّل المتغيرات، و [[$( )]] بيشغّل اللي جواه ويحط الناتج. الـ single quotes مبتبدّلش أي حاجة. والسطر الأخير بيوضح ليه [[$( )]] لازمة: PowerShell بدّل [[$srv]] لوحده (اسم النوع [[System.Collections.Hashtable]]) وساب [[.name]] كلام عادي، لأن جوه النص بيقرا اسم المتغير بس من غير أي [[.]] بعده.` },
+            { lvl: 'تحدي', t: R`**refactor:** خد [[Get-ChildItem | ? Length -gt 1KB | % Name]] واكتبه بالأسامي الكاملة على ٣ سطور من غير backtick: كل سطر بيخلص بـ [[|]].`, done: R`الـ ٣ سطور بيشتغلوا كأمر واحد (PowerShell بيستنى السطر الجاي لما السطر بيخلص بـ pipe) وبيطلّعوا نفس الأسامي اللي طلعت من السطر المختصر، في 7 و 5.1.`, sol: R`~~~powershell
+Get-ChildItem | ? Length -gt 1KB | % Name
+# نفس الأمر بالأسامي الكاملة:
+Get-ChildItem |
+    Where-Object Length -gt 1KB |
+    ForEach-Object Name
+~~~
+
+~~~text الناتج (فولدر فيه big.txt حجمه ٢٠٠٠ بايت و s.txt صغير، 7.7 و 5.1)
+big.txt
+big.txt
+~~~
+
+**ليه:** [[?]] هو [[Where-Object]] و [[%]] هو [[ForEach-Object]]. والسطر اللي بيخلص بـ [[|]] ناقص، فـ PowerShell بيكمّل في السطر اللي بعده من غير backtick. ده أحسن من الـ backtick لأن مسافة واحدة بعد الـ backtick بتبوّظ السطر ومش بتبان. [[1KB]] رقم جاهز = 1024. وفي 7 بس تقدر تحط الـ [[|]] في **أول** السطر الجاي بدل آخر السطر.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** [[Get-Alias %]] بيقولك [[%]] ده إيه. جرّب [[Get-Alias ?]]، وفسّر ليه رجع أكتر من سطر، ولاقي طريقة تجيب الـ aliases بتاعة [[Where-Object]] بس.`, done: R`[[Get-Alias ?]] رجّع كل alias اسمه حرف واحد ([[?]] و [[%]] و [[h]] و [[r]]) لأن [[?]] wildcard معناها «أي حرف». و [[Get-Alias -Definition Where-Object]] رجّع [[?]] و [[where]] بس.`, sol: R`~~~powershell
+Get-Alias ?
+Get-Alias -Definition Where-Object
+~~~
+
+~~~text الناتج (7.7)
+CommandType Name                Version Source
+----------- ----                ------- ------
+Alias       ? -> Where-Object
+Alias       % -> ForEach-Object
+Alias       h -> Get-History
+Alias       r -> Invoke-History
+
+CommandType Name                  Version Source
+----------- ----                  ------- ------
+Alias       ? -> Where-Object
+Alias       where -> Where-Object
+~~~
+
+**ليه:** [[Get-Alias]] بياخد wildcard، و [[?]] في الـ wildcard معناها «أي حرف واحد»، فرجّع كل alias اسمه حرف واحد بس. [[-Definition]] بيدوّر بالعكس (الأمر الحقيقي)، فطلّع [[?]] و [[where]] بس. الـ [[h]] ده فخ حقيقي: لو كتبت دالة اسمها [[h]] في سكربت، الـ alias بيكسبها لأن الـ alias أولويته أعلى من الدالة (about_Command_Precedence)، وده حصل وأنا بكتب سكربت التجربة نفسه.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[$name = 'web'; "Folder: $name_backup"]] بيطبع [[Folder: ]] وبس. ليه؟ وصلّحه من غير ما تغيّر اسم المتغير.`, done: R`فهمت إن PowerShell قرا [[$name_backup]] كاسم متغير واحد (الـ [[_]] جزء من الاسم) ومفيش متغير بالاسم ده. والتصليح [["Folder: $($name)_backup"]] بيطبع [[Folder: web_backup]] في 7 و 5.1.`, sol: R`~~~powershell
+$name = 'web'
+"Folder: $name_backup"
+"Folder: $($name)_backup"
+"Folder: $__{name}_backup"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Folder:
+Folder: web_backup
+Folder: web_backup
+~~~
+
+**ليه:** الـ [[_]] حرف مسموح في أسامي المتغيرات، فـ PowerShell قرا [[$name_backup]] كمتغير واحد، ومفيش متغير بالاسم ده، فطلع فاضي من غير ولا error. [[$($name)]] بيقفل اسم المتغير بالأقواس. والشكل التالت [[$__{name}]] بيعمل نفس الحاجة وأقصر. الغلطة دي أخطر من error لأنها ساكتة: [[Set-StrictMode -Version Latest]] (وحدة السكربتات) بيحوّلها لـ error واضح.` },
           ],
           flag: "script",
           deep: {
