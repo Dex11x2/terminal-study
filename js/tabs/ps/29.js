@@ -1940,7 +1940,21 @@ foreach ($lv in 'ERROR', 'INFO', 'WARN') { '{0,7} {1}' -f (Select-String -Path a
 - [[sort | uniq -c]]: [[uniq]] بيعد التكرار **المتجاور** بس، فلازم [[sort]] قبله.
 
 و [[Select-String]] قرا UTF-16 من غير أي إعداد، لأنه بيشوف الـ BOM. و [[-CaseSensitive]] و [[^...]] بمسافة عشان كلمة [[ERROR]] جوه السطر متتعدش غلط.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help Out-File -Parameter Encoding]] في 5.1 وفي 7، اكتب القيمة الافتراضية في كل نسخة وكل القيم المسموحة، وأنهي قيمة في 7 بتكتب BOM.`, done: R`كتبت إن 5.1 افتراضيه [[unicode]] و 7 افتراضيه [[utf8NoBOM]]، وإن [[utf8BOM]] في 7 هو اللي بيكتب BOM و [[utf8]] في 7 من غير BOM (عكس 5.1)، وجرّبت واحدة بـ [[Format-Hex]].`, sol: R`**ملحوظة:** [[Get-Help Out-File -Parameter Encoding]] مش هيطلع حاجة هنا، لأن الـ help مش متسطّب على الجهاز ([[Get-Help could not find...]] زي الدرس اللي فات). فاتقرت المعلومة من الأمر نفسه ([[Get-Command]]، و Tab completion)، واتجرّبت بالـ bytes. وصفحة [[Out-File]] على learn.microsoft.com بتقول نفس الكلام.
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help Out-File -Parameter Encoding]] في 5.1 وفي 7، اكتب القيمة الافتراضية في كل نسخة وكل القيم المسموحة، وأنهي قيمة في 7 بتكتب BOM.`, done: R`كتبت إن 5.1 افتراضيه [[unicode]] و 7 افتراضيه [[utf8NoBOM]]، وإن [[utf8BOM]] في 7 هو اللي بيكتب BOM و [[utf8]] في 7 من غير BOM (عكس 5.1)، وجرّبت واحدة بـ [[Format-Hex]].`, sol: R`**ملحوظة:** [[Get-Help Out-File -Parameter Encoding]] اشتغل، بس من غير وصف ولا قيم، لأن الـ help الكامل مش متسطّب على الجهاز. PowerShell بيطلّع الجزء اللي بيعرفه من الأمر نفسه:
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (وفي 5.1 نفس الشكل بس [[-Encoding <string>]])
+-Encoding <Encoding>
+    
+    Required?                    false
+    Position?                    1
+    Accept pipeline input?       false
+    Parameter set name           (All)
+    Aliases                      None
+    Dynamic?                     false
+    Accept wildcard characters?  false
+~~~
+
+النوع بس هو اللي اختلف ([[<Encoding>]] في 7 و [[<string>]] في 5.1). فالقيم المسموحة والافتراضي اتقروا من الأمر نفسه ([[Get-Command]]، و Tab completion)، واتجرّبوا بالـ bytes. وصفحة [[Out-File]] على learn.microsoft.com بتقول نفس الكلام.
 
 ~~~powershell
 $c = (Get-Command Out-File).Parameters['Encoding']
@@ -2567,7 +2581,7 @@ schtasks /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" 
 | الـ switch | بيعمل إيه |
 |---|---|
 | [[/TN LabTask]] | اسم المهمة |
-| [[/TR "..."]] | البرنامج والـ arguments في نص واحد. [[schtasks]] بيقسمه: لو أوله تنصيص، البرنامج لحد التنصيص اللي بيقفل، وإلا لحد أول مسافة |
+| [[/TR "..."]] | البرنامج والـ arguments في نص واحد. المتوقع إن [[schtasks]] بيقسمه زي أي سطر أوامر في ويندوز: لو أوله تنصيص، البرنامج لحد التنصيص اللي بيقفل، وإلا لحد أول مسافة. (القاعدة دي مش مكتوبة في الوثائق، والوثائق بتقول إن [[schtasks]] مبيتأكدش إن البرنامج موجود) |
 | [[/SC ONLOGON]] | تشتغل مع تسجيل دخول أي يوزر |
 | [[/RL HIGHEST]] | بأعلى صلاحية متاحة (أدمن من غير نافذة UAC) |
 | [[/DELAY 0000:20]] | استنى ٢٠ ثانية بعد الدخول ([[mmmm:ss]]) |
@@ -2644,7 +2658,7 @@ cmd /c 'node argv.js /TR "\"C:\Program Files\Lab\app.exe\" --autostart"'
 - والتالت (CMD) صح في الاتنين، لأن [[cmd /c '...']] بيبعت السطر لـ CMD زي ما هو، فـ CMD هو اللي بيقسم.
 
 الشكل الغلط في كل نسخة بيبوظ بطريقة مختلفة: 5.1 **قسم** القيمة لعنصرين، و 7 **زوّد** backslashes.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو [[/TR]] وصل [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص)، [[Exec.Command]] و [[Exec.Arguments]] هيبقوا إيه؟ ولو وصل [[\"C:\Program Files\Lab\app.exe\" --autostart]]؟`, done: R`الأولى: [[Command]] = [[C:\Program]] و [[Arguments]] = [[Files\Lab\app.exe --autostart]]. التانية: [[Command]] بيبدأ بـ backslash. وكتبت إن الاتنين المهمة مش هتلاقي البرنامج.`, sol: R`**القاعدة** (من وثائق [[schtasks]]): [[/TR]] بيتقسم كده: لو أوله تنصيص، البرنامج لحد التنصيص اللي بيقفل. وإلا، البرنامج لحد أول مسافة، والباقي arguments.
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو [[/TR]] وصل [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص)، [[Exec.Command]] و [[Exec.Arguments]] هيبقوا إيه؟ ولو وصل [[\"C:\Program Files\Lab\app.exe\" --autostart]]؟`, done: R`الأولى: [[Command]] = [[C:\Program]] و [[Arguments]] = [[Files\Lab\app.exe --autostart]]. التانية: [[Command]] بيبدأ بـ backslash. وكتبت إن الاتنين المهمة مش هتلاقي البرنامج.`, sol: R`**القاعدة المتوقعة:** [[/TR]] بيتقسم كده: لو أوله تنصيص، البرنامج لحد التنصيص اللي بيقفل. وإلا، البرنامج لحد أول مسافة، والباقي arguments. وخد بالك: القاعدة دي **مش مكتوبة** في صفحة [[schtasks create]]، ومتجرّبتش هنا. هي نفس قواعد تقسيم سطر الأوامر في ويندوز اللي [[argv.js]] وراهالك. اللي الوثائق بتقوله صراحةً: [[Schtasks doesn't verify program file locations]]، يعني المهمة بتتعمل بنجاح حتى لو المسار غلط، ومش هتشتغل.
 
 **الحالة الأولى:** [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص).
 
@@ -2659,7 +2673,7 @@ cmd /c 'node argv.js /TR "\"C:\Program Files\Lab\app.exe\" --autostart"'
 - [[Arguments]] = [[Files\Lab\app.exe\" --autostart]]
 - اسم برنامج أوله backslash وتنصيص، فبرضه مش هيتلاقي.
 
-**التأكيد:** إني أعمل مهمة عشان أشوف التقسيم ده تغيير في الجهاز، فالجزء ده من الوثائق ومتجرّبش. اللي اتجرّب (قراية بس) هو إن المهمة بتتخزّن فعلًا خانتين منفصلين، على مهمة ويندوز موجودة وعلى action معمول في الذاكرة من غير تسجيل:
+**التأكيد:** إني أعمل مهمة عشان أشوف التقسيم ده تغيير في الجهاز، فالجزء ده توقع ومتجرّبش (ولا موجود في الوثائق). اللي اتجرّب (قراية بس) هو إن المهمة بتتخزّن فعلًا خانتين منفصلين، على مهمة ويندوز موجودة وعلى action معمول في الذاكرة من غير تسجيل:
 
 ~~~powershell
 $x = [xml](schtasks /Query /TN '\Microsoft\Windows\Defrag\ScheduledDefrag' /XML | Out-String)
@@ -3023,7 +3037,14 @@ state: Minimized  rect: 199x34
 
 نافذة minimized بتفضل موجودة في الشجرة، بس حجمها بيبقى صغير جدًا (هنا 199×34، نفس رقم الحالة الحقيقية بالظبط). فلو لقيت نافذة البرنامج بالحجم ده: مش مقفولة ولا واقعة، متصغّرة.
 
-ولما نفس [[form.ps1]] اشتغل بـ 5.1، نفس الأوامر طلّعت [[state: Normal  rect: 400x225]] وبعد التصغير [[rect: -Infinityx-Infinity]]. الـ ٤٠٠×٢٢٥ = ٣٢٠×١٨٠ × ١.٢٥: الشاشة عليها تكبير ١٢٥٪، و WinForms على .NET Framework مش بيظبط نفسه على التكبير، فويندوز بيمطّه والإحداثيات بتطلع بالـ pixels الحقيقية. و [[-Infinity]] معناه مستطيل فاضي ([[Rect.Empty]]): النافذة متصغّرة ومالهاش مكان على الشاشة. فـ «حجم صغير» مش القاعدة الوحيدة: [[WindowVisualState]] هو اللي بيقول بثقة.
+ولما نفس [[form.ps1]] اشتغل بـ 5.1، نفس الأوامر طلّعت [[state: Normal  rect: 400x225]] وبعد التصغير [[rect: -Infinityx-Infinity]]. الـ ٤٠٠×٢٢٥ = ٣٢٠×١٨٠ × ١.٢٥: الشاشة عليها تكبير ١٢٥٪. والفرق بين النسختين في الـ DPI awareness بتاع العملية اللي شغّالة الفورم. قريته بـ [[GetProcessDpiAwareness]] من [[shcore.dll]] (قراية بس):
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (نفس form.ps1، مرة بكل شل)
+pwsh        DpiAwareness=1 (SystemAware)  rect=320x180
+powershell  DpiAwareness=0 (Unaware)  rect=400x225
+~~~
+
+عملية [[Unaware]] ويندوز بيكبّر نافذتها كصورة (×١.٢٥)، فالإحداثيات بتطلع بالـ pixels الحقيقية. و [[SystemAware]] البرنامج بيرسم بنفسه، والـ ٣٢٠×١٨٠ اللي في الكود هي اللي بتطلع. (في تشغيل أقدم بـ 7.6 كانت نافذة [[pwsh]] برضه [[400x225]]، فالسلوك ده اتغيّر بين النسخ.) و [[-Infinity]] معناه مستطيل فاضي ([[Rect.Empty]]): النافذة متصغّرة ومالهاش مكان على الشاشة. فـ «حجم صغير» مش القاعدة الوحيدة: [[WindowVisualState]] هو اللي بيقول بثقة.
 
 ---
 
