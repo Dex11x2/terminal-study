@@ -3620,9 +3620,9 @@
   "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|help و /?": {
-  "hash": "2ec7304c5840",
+  "hash": "b47e16c423d5",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|hosts": {
   "hash": "f382db3a3661",
@@ -3935,9 +3935,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|الطريقة: من مهمة لأمر في CMD": {
-  "hash": "cf4bef977a37",
+  "hash": "8627af9f638b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|المتغير الفاضي وقّف السكربت": {
   "hash": "15191c0792e4",
@@ -3950,9 +3950,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|سطر الاستخدام في CMD": {
-  "hash": "6993810fa0e7",
+  "hash": "9371594a84fb",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|مشروع — errorlevel: الفخ اللي بيضيّع وقت": {
   "hash": "87dd5d1a60f7",
