@@ -955,7 +955,7 @@ OS Name:                       Microsoft Windows 11 Home Single Language
 OS Version:                    10.0.26300 N/A Build 26300
 Original Install Date:         2/28/2026, 1:45:48 AM
 System Boot Time:              10/6/2026, 9:23:44 AM
-System Manufacturer:           ASUSTeK COMPUTER INC.
+System Manufacturer:           LAB Computer Maker
 System Type:                   x64-based PC
 Processor(s):                  1 Processor(s) Installed.
 Total Physical Memory:         32,175 MB

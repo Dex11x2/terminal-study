@@ -680,7 +680,7 @@ netsh بيسمح بقاعدتين بنفس الاسم، فلو شغّلت add م
 netsh advfirewall show currentprofile
 ~~~
 
-~~~text الناتج (أول جزء)
+~~~text الناتج (أول جزء، اتشغّل فعلًا)
 Public Profile Settings:
 ----------------------------------------------------------------------
 State                                 ON
@@ -730,12 +730,12 @@ netsh advfirewall firewall show rule name=all dir=in | findstr /c:"Rule Name:"
 - [[findstr]] بيطبع السطور اللي فيها كلام معين بس (درس findstr).
 - [[/c:"Rule Name:"]] دوّر على الكلام ده **كجملة واحدة بالمسافة**. من غير [[/c:]]، [[findstr "Rule Name:"]] بيعتبر المسافة فاصل ويطبع أي سطر فيه Rule **أو** Name:.
 
-~~~text الناتج (أول ٥ سطور من مئات)
-Rule Name:                            HNS Container Networking - DNS (UDP-In) - 790E58B4-...
-Rule Name:                            HNS Container Networking - ICS DNS (TCP-In) - 790E58B4-...
+~~~text الناتج (سطور من 433، اتشغّل فعلًا؛ أسامي برامج الجهاز اتشالت)
+Rule Name:                            Microsoft Edge (mDNS-In)
 Rule Name:                            Google Chrome (mDNS-In)
-Rule Name:                            ARMOURY CRATE Service
-Rule Name:                            AnyDesk
+Rule Name:                            Core Networking - Dynamic Host Configuration Protocol (DHCP-In)
+Rule Name:                            Core Networking - Internet Group Management Protocol (IGMP-In)
+Rule Name:                            Core Networking - IPv6 (IPv6-In)
 ~~~
 
 ولو عايز العدد بس: [[netsh advfirewall firewall show rule name=all dir=in | find /c "Rule Name:"]]. [[find /c]] (c = count) بيعدّ السطور اللي فيها الكلام بدل ما يطبعها، وطلّع هنا [[367]]: قواعد ويندوز والبرامج اللي اتسطبت (Docker و WSL و Chrome وغيرهم).
@@ -748,7 +748,7 @@ Rule Name:                            AnyDesk
 netsh advfirewall firewall show rule name="Google Chrome (mDNS-In)"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Rule Name:                            Google Chrome (mDNS-In)
 ----------------------------------------------------------------------
 Enabled:                              Yes
@@ -807,7 +807,7 @@ netsh advfirewall firewall add rule name="Dev 5173" dir=in action=allow protocol
 
 نفس أمر العرض بتاع الخطوة ٢ على الاسم الجديد. بعد الإضافة بيطبع القاعدة بنفس شكل جدول Chrome اللي فوق. وقبلها (جرّبته هنا):
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 No rules match the specified criteria.
 ~~~
 
@@ -1016,7 +1016,7 @@ exit=1
 netsh interface show interface
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا، واسم كارت الـ VPN متغيّر)
 Admin State    State          Type             Interface Name
 -------------------------------------------------------------------------
 Enabled        Disconnected   Dedicated        Ethernet
@@ -1437,6 +1437,21 @@ User profiles
 
 [[connect]] بيطلب من الكارت يتصل، و [[name=]] اسم الـ profile من الخطوة ٣ (لازم يكون محفوظ قبل كده، عشان الباسورد جواه). حسب التوثيق بيطبع [[Connection request was completed successfully.]]، وده معناه إن الطلب اتبعت مش إن الاتصال نجح، فاتأكد بـ [[show interfaces]]. مشغّلتهوش هنا عشان ميقطعش اتصال الجهاز.
 
+اللي اتشغّل فعلًا هو المساعدة بتاعته، وهي بتقول قواعد مهمة:
+
+~~~text من netsh wlan connect ? (اتشغّل فعلًا، الجزء المهم)
+    Parameter profile name is required but ssid is optional. If only one
+    SSID exists in the profile, then this SSID is used to connect.
+
+    If the specified interface is already connected to a wireless network,
+    this command will first disconnect from the currently connected network,
+    then attempt to connect to the new network.
+~~~
+
+- [[name=]] لازم، و [[ssid=]] اختياري (إلا لو الـ profile فيه أكتر من SSID).
+- [[interface=]] لازم لو عندك أكتر من كارت واي فاي.
+- لو انت متصل بشبكة تانية، هيفصلها الأول. عشان كده متجرّبهوش على جهاز بعيد انت داخل عليه بالشبكة دي.
+
 ---
 
 ## ٥. انقل الشبكات لجهاز تاني: [[export]] و [[add profile]]
@@ -1616,7 +1631,7 @@ Winsock (من Windows Sockets) هو الطبقة اللي أي برنامج بي
 - [[show catalog]] اعرض اللستة. الناتج طويل (حوالي ١٥ سطر لكل مزوّد).
 - [[| findstr /c:"Description:"]] خد سطر الاسم بس من كل واحد (درس findstr).
 
-~~~text الناتج على ويندوز 11 هنا
+~~~text الناتج على ويندوز 11 هنا (أوله، اتشغّل فعلًا)
 Description:                        Hyper-V RAW
 Description:                        AF_UNIX
 Description:                        MSAFD Tcpip [TCP/IPv6]
@@ -2534,7 +2549,7 @@ reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnec
 
 الاسم بالنفي: «Deny = 0» يعني «مسموح». عشان تشوف القيمة من غير ما تغيّرها: [[reg query]] بنفس المفتاح و [[/v]]. جرّبته على الجهاز هنا:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server
     fDenyTSConnections    REG_DWORD    0x1
 ~~~
@@ -2561,7 +2576,7 @@ netsh advfirewall firewall set rule group="remote desktop" new enable=Yes
 
 جرّبت على الجهاز هنا (Home): [[sc query TermService]] (الخدمة اللي بتستقبل Remote Desktop) طلّع:
 
-~~~text الناتج
+~~~text الناتج (أوله، اتشغّل فعلًا)
 SERVICE_NAME: TermService
         TYPE               : 20  WIN32_SHARE_PROCESS
         STATE              : 1  STOPPED
@@ -2776,7 +2791,7 @@ shutdown /r /m \\192.168.1.50 /t 60 /c "Restarting for updates in 1 minute"
 
 الأرقام كلها في [[shutdown /?]]. ده جزء منها من الجهاز هنا:
 
-~~~text من ناتج shutdown /?
+~~~text من ناتج shutdown /? (اتشغّل فعلًا، سطور منه)
 E P     0       0       Other (Planned)
 E P     1       1       Hardware: Maintenance (Planned)
 E P     2       4       Operating System: Reconfiguration (Planned)
@@ -2939,7 +2954,7 @@ ip route replace 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 → exit=0  (موجود)
 
 ## ٣. [[store=active]]: الـ route الدائم
 
-~~~text netsh interface ipv4 add route /? | findstr /c:"default" (قراية بس)
+~~~text netsh interface ipv4 add route /? | findstr /c:"default" (اتشغّل فعلًا، قراية بس)
                                          the default.
 ~~~
 
@@ -2952,7 +2967,7 @@ ip route replace 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 → exit=0  (موجود)
 
 يعني [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]] من غير [[store=]] بيعمل route **بيرجع بعد الـ restart**، والكارت ممكن ميكونش موجود ساعتها، فالنت يروح لكارت مش موجود. ده بيبان في [[route print]] تحت [[Persistent Routes]]:
 
-~~~text route print -4 (جهاز سليم)
+~~~text route print -4 (اتشغّل فعلًا، جهاز سليم)
 Persistent Routes:
   None
 ~~~

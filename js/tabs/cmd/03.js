@@ -2713,6 +2713,19 @@ clip بيكتب في الـ clipboard بس ومش بيقرا منه. فعشان 
 
 ده اللي استخدمته في كل الخطوات اللي فاتت.
 
+ولو نسيت clip بيعمل إيه، [[clip /?]] بيقولك، ومبيلمسش الـ clipboard:
+
+~~~text من clip /? (اتشغّل فعلًا، الجزء المهم)
+Description:
+    Redirects output of command line tools to the Windows clipboard.
+    This text output can then be pasted into other programs.
+
+Parameter List:
+    /?                  Displays this help message.
+~~~
+
+يعني clip معندوش switches غير [[/?]]: كل شغله إنه ياخد اللي داخل له من [[|]] أو [[<]].
+
 ---
 
 ## الخلاصة

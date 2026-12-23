@@ -427,11 +427,11 @@ ipconfig /? | findstr /i "release6 renew6"
 
 من [[ipconfig /all]] على الجهاز ده، تحت كارت الواي فاي:
 
-~~~text الناتج (جزء)
+~~~text الناتج (اتشغّل فعلًا، جزء؛ الـ IP متغيّر)
    DHCP Enabled. . . . . . . . . . . : Yes
    IPv4 Address. . . . . . . . . . . : 192.168.1.65(Preferred)
-   Lease Obtained. . . . . . . . . . : Tuesday, October 6, 2026 9:24:09 AM
-   Lease Expires . . . . . . . . . . : Wednesday, October 7, 2026 9:24:08 AM
+   Lease Obtained. . . . . . . . . . : Wednesday, December 23, 2026 11:03:19 AM
+   Lease Expires . . . . . . . . . . : Thursday, December 24, 2026 11:03:19 AM
    DHCP Server . . . . . . . . . . . : 192.168.1.1
 ~~~
 
@@ -703,6 +703,18 @@ example.com	text =
 ~~~text الناتج
 *** UnKnown can't find nosuchdomain-zz9.com: Non-existent domain
 ~~~
+
+وفيه رسالة تانية شبهها ومعناها مختلف خالص. جرّب تسأل عنوان مفيش عليه سيرفر DNS أصلًا، زي جهازك نفسه:
+
+~~~text nslookup nosuchdomain-zz9.invalid 127.0.0.1 (اتشغّل فعلًا)
+Server:  UnKnown
+Address:  127.0.0.1
+
+*** UnKnown can't find nosuchdomain-zz9.invalid: No response from server
+~~~
+
+- [[Non-existent domain]]: السيرفر **رد** وقال «الاسم ده مش موجود». المشكلة في الاسم.
+- [[No response from server]]: محدش رد خالص (مفيش DNS على [[127.0.0.1]]). المشكلة في السيرفر أو الطريق ليه، مش في الاسم. وده نفس اللي هتشوفه لو الـ DNS بتاع الراوتر واقع.
 
 ---
 
@@ -1513,7 +1525,7 @@ Successfully processed 1 files; Failed processing 0 files
 
 المسار ده ثابت في كل ويندوز، والملف اسمه [[hosts]] من غير امتداد.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا: أول سطور الملف على ويندوز 11)
 # Copyright (c) 1993-2009 Microsoft Corp.
 #
 # This is a sample HOSTS file used by Microsoft TCP/IP for Windows.
