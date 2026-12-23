@@ -4,12 +4,350 @@ MORE("bash", [
       t: "الشبكات بعمق",
       l: 3,
       projects: [
-        { lvl: 'صغير', t: R`DNS اتنشر؟`, what: R`سكربت [[dns-check.sh DOMAIN]] بيسأل [[1.1.1.1]] و [[8.8.8.8]] و [[9.9.9.9]] بـ [[dig +short]]، ويرتب كل إجابة بـ [[sort]]، ويقول «متطابقين» أو يطبع الفرق. من درس «dig».`, done: R`على [[example.com]] بيقول «متطابقين»، وعلى دومين مش موجود بيقول إن مفيش إجابة بدل ما يطبع سطر فاضي، وترتيب الـ IPs مبيعملش فرق وهمي.` },
-        { lvl: 'صغير', t: R`tunnel بكلمة واحدة`, what: R`[[alias dbup]] في [[~/.bashrc]] بيفتح [[ssh -f -N -o ExitOnForwardFailure=yes -L 5433:127.0.0.1:5432]] لسيرفرك، و [[alias dbdown]] بيقفله بـ [[pkill -f]]. من درس «ssh -L» ودرس «alias و .bashrc».`, done: R`بعد [[dbup]] الـ [[nc -zv localhost 5433]] بيقول succeeded، وبعد [[dbdown]] بيقول refused، و [[dbup]] مرتين ورا بعض مبيفتحش اتنين (التاني بيفشل بكود 255).` },
-        { lvl: 'متوسط', t: R`مراقب الشهادات`, what: R`[[domains.txt]] فيه دومين في كل سطر، وسكربت بيطبع لكل واحد [[notAfter]] و «تمام» أو «بتخلص قريب» بـ [[-checkend 1209600]] (١٤ يوم)، وبيخرج بكود 1 لو فيه واحد على الأقل قرّب. من درس «openssl s_client».`, done: R`بـ [[example.com]] لوحده الكود 0، ولما تزوّد [[expired.badssl.com]] بيتعلّم «بتخلص قريب» والكود 1، ودومين مش موجود بيطبع error لوحده ومبيوقّفش الباقي.` },
-        { lvl: 'متوسط', t: R`سيرفرك من بره قبل وبعد`, what: R`احفظ [[nmap -p- -oG - HOST | grep -o '[0-9]*/open' | sort]] في [[before.txt]]، وغيّر حاجة (شغّل أو اقفل خدمة في كونتينر تجربة)، وخد [[after.txt]] وقارن بـ [[diff]]. من دروس «nmap» و «diff».`, done: R`الـ diff بيوري البورت اللي اتفتح أو اتقفل بس، ولو مفيش تغيير مفيش ناتج والكود 0، وكل ده على كونتينر أو سيرفر بتاعك انت.` },
-        { lvl: 'كبير', t: R`فحص صحة موقع من بره`, what: R`سكربت [[site-health.sh DOMAIN]] أوله [[set -euo pipefail]] وبيعمل ٥ فحوصات بالترتيب: الاسم بيرد في [[dig +short]]، وبورت 443 مفتوح ([[nc -zw 3]])، والشهادة [[Verify return code: 0]]، ومش هتخلص قبل ١٤ يوم، و [[curl -fsS -o /dev/null]] نجح. كل فحص سطر بـ [[printf]] في جدول، وكله بيتكتب في [[site-health.log]] بالوقت، والكود النهائي 0 لو كله عدّى و 1 لو أي فحص فشل. الفحص اللي بيفشل مبيوقّفش الباقي (اعمله [[|| true]] وسجّل النتيجة).`, done: R`[[example.com]] كله ✓ والكود 0. [[expired.badssl.com]] فحص الشهادة بيفشل والباقي بيتطبع والكود 1. دومين مش موجود بيفشل في DNS وبيقول كده. وتشغيله كذا مرة ورا بعض بيزوّد سطور في اللوج وبس.`, ext: R`اقرا الدومينات من ملف وافحصهم بالتوازي بـ [[xargs -P]]، وابعت تنبيه بس لما النتيجة تتغير عن آخر مرة.` },
-        { lvl: 'فكرة', t: R`اقفش الطلب`, what: R`اعمل عدّة تشخيص لمشكلة «الطلب مش واصل»: تشغّل [[tcpdump]] على البورت في الخلفية وتحفظ pcap باسم فيه الوقت، وتعمل الطلب، وتقفل الـ capture، وتطبع ملخص بعدد الـ SYN والردود. انت اللي بتقرر تفحص إيه بالظبط.`, done: R`بأمر واحد بيطلع ملف pcap وملخص، وتقدر تقول من الملخص هل الطلب وصل الكارت ولا لأ، وهل حد رد.`, ext: R`زوّد [[dig]] و [[openssl s_client]] للطلبات اللي بالدومين، واطبع الناتج كـ JSON بـ [[jq -n]] عشان تبعته في تيكت.` },
+        { lvl: 'صغير', t: R`DNS اتنشر؟`, what: R`سكربت [[dns-check.sh DOMAIN]] بيسأل [[1.1.1.1]] و [[8.8.8.8]] و [[9.9.9.9]] بـ [[dig +short]]، ويرتب كل إجابة بـ [[sort]]، ويقول «متطابقين» أو يطبع الفرق. من درس «dig».`, done: R`على [[example.com]] بيقول «متطابقين»، وعلى دومين مش موجود بيقول إن مفيش إجابة بدل ما يطبع سطر فاضي، وترتيب الـ IPs مبيعملش فرق وهمي.`, sol: R`~~~bash dns-check.sh
+#!/usr/bin/env bash
+# dns-check.sh DOMAIN [TYPE]: بيسأل 3 سيرفرات DNS عامة ويقول إجاباتهم متطابقة ولا لأ
+set -uo pipefail
+domain=$__{1:?استخدام: dns-check.sh DOMAIN [TYPE]}
+type=$__{2:-A}
+read -ra servers <<< "$__{DNS_SERVERS:-1.1.1.1 8.8.8.8 9.9.9.9}"   # تقدر تغيّرهم: DNS_SERVERS="1.1.1.1 10.0.0.20"
+declare -A ans
+for s in "$__{servers[@]}"; do
+  # dig +short بيكتب رسالة الغلط (timed out) على stdout، فبنشيك على الكود الأول
+  if out=$(dig +short +time=3 +tries=2 "@$s" "$domain" "$type"); then
+    # sort: الترتيب بيتغيّر من سؤال للتاني (round robin)، فبنرتّب عشان الفرق يبقى في المحتوى بس
+    ans[$s]=$(grep -v '^;;' <<< "$out" | sort)
+  else
+    ans[$s]="(السيرفر مردّش)"
+  fi
+done
+first=$__{ans[$__{servers[0]}]}
+same=1
+for s in "$__{servers[@]:1}"; do [[ $__{ans[$s]} == "$first" ]] || same=0; done
+if (( same )); then
+  [[ -n $first ]] || { echo "$domain ($type): مفيش إجابة من ولا سيرفر (الاسم مش موجود أو مفيش سجل $type)"; exit 2; }
+  echo "$domain ($type): متطابقين في الـ $__{#servers[@]} سيرفرات"
+  while read -r line; do echo "  $line"; done <<< "$first"
+  exit 0
+fi
+echo "$domain ($type): مختلفين"
+for s in "$__{servers[@]}"; do
+  printf '  %-9s %s\n' "$s" "$(paste -sd' ' <<< "$__{ans[$s]:-(مفيش)}")"
+done
+exit 1
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة في container على شبكة المعمل (10.0.0.20 فيه سيرفر DNS صغير للتجربة بيرد على أي اسم بـ 203.0.113.80، كأنه لسه شايف IP قديم)
+$ shellcheck /labs/u17/*.sh && echo clean
+clean
+$ dns-check.sh example.com; echo "exit=$?"
+example.com (A): متطابقين في الـ 3 سيرفرات
+  104.20.23.154
+  172.66.147.243
+exit=0
+$ dns-check.sh no-such-name-12345.com; echo "exit=$?"
+no-such-name-12345.com (A): مفيش إجابة من ولا سيرفر (الاسم مش موجود أو مفيش سجل A)
+exit=2
+$ for i in 1 2 3; do dig +short @1.1.1.1 example.com | paste -sd" "; done
+172.66.147.243 104.20.23.154
+104.20.23.154 172.66.147.243
+104.20.23.154 172.66.147.243
+--- 10.0.0.20 سيرفر DNS في المعمل لسه بيرد بالـ IP القديم
+$ DNS_SERVERS="1.1.1.1 8.8.8.8 10.0.0.20" dns-check.sh example.com; echo "exit=$?"
+example.com (A): مختلفين
+  1.1.1.1   104.20.23.154 172.66.147.243
+  8.8.8.8   104.20.23.154 172.66.147.243
+  10.0.0.20 203.0.113.80
+exit=1
+~~~
+
+**هتشوف إيه:** example.com «متطابقين» في التلاتة. الاسم اللي مش موجود بيقول «مفيش إجابة» بكود 2 بدل سطر فاضي. اللوب بيوري إن [[1.1.1.1]] نفسه بيرجّع نفس العنوانين بترتيب مختلف من سؤال للتاني، وده سبب الـ [[sort]]. ولما واحد من السيرفرات بيرد بعنوان تاني (هنا سيرفر المعمل، وفي الحقيقة سيرفر لسه الكاش عنده قديم) بيقول «مختلفين» ويطبع كل واحد في سطر بكود 1.
+
+**كل جزء بيعمل إيه:**
+- **[[read -ra servers <<< "$__{DNS_SERVERS:-...}"]]:** لستة السيرفرات من متغير بقيمة افتراضية، فتقدر تجرّب بسيرفرات تانية من غير ما تعدّل السكربت.
+- **[[if out=$(dig ...); then]]:** [[dig +short]] لما السيرفر ميردش بيكتب [[;; communications error ... timed out]] على **stdout** وبيرجّع كود 9، فلو خدنا الناتج على طول كان سطر الغلط هيبقى «إجابة». الكود الأول، وبعدين [[grep -v '^;;']] احتياطي.
+- **[[+time=3 +tries=2]]:** من غيرهم سيرفر واقع بياخد ١٥ ثانية (٥ ثواني × ٣ محاولات).
+- **[[declare -A ans]]:** associative array: الإجابة متخزنة باسم السيرفر، فالمقارنة والطباعة سهلة.
+- **أكواد الخروج:** 0 متطابقين، 1 مختلفين، 2 مفيش إجابة خالص، فتقدر تستخدمه في [[until dns-check.sh site.com; do sleep 60; done]] تستنى الانتشار.
+
+**الغلطة اللي حصلت:** أول نسخة كانت بتاخد ناتج [[dig]] على طول، وفي تشغيلة لما [[8.8.8.8]] مردّش السكربت طبع «مختلفين» والإجابة بتاعته كانت [[;; communications error to 8.8.8.8#53: timed out ;; no servers could be reached]]. اتصلّحت بفحص كود dig. وفي تشغيلة تانية [[1.1.1.1]] نفسه مردّش (الشبكة في المعمل بطيئة) فطلع «(السيرفر مردّش)» مكان الإجابة، وده السلوك الصح.` },
+        { lvl: 'صغير', t: R`tunnel بكلمة واحدة`, what: R`[[alias dbup]] في [[~/.bashrc]] بيفتح [[ssh -f -N -o ExitOnForwardFailure=yes -L 5433:127.0.0.1:5432]] لسيرفرك، و [[alias dbdown]] بيقفله بـ [[pkill -f]]. من درس «ssh -L» ودرس «alias و .bashrc».`, done: R`بعد [[dbup]] الـ [[nc -zv localhost 5433]] بيقول succeeded، وبعد [[dbdown]] بيقول refused، و [[dbup]] مرتين ورا بعض مبيفتحش اتنين (التاني بيفشل بكود 255).`, sol: R`~~~bash ~/.bashrc
+alias dbup='ssh -f -N -o ExitOnForwardFailure=yes -L 5433:127.0.0.1:5432 deploy@10.0.0.20'
+alias dbdown="pkill -f 'L 5433:127.0.0.1:5432'"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (المعمل: السيرفر 10.0.0.20 عليه حاجة سامعة على 127.0.0.1:5432 مكان Postgres؛ script -qec بيفتح bash تفاعلي عشان الـ aliases بتشتغل في الترمنال التفاعلي بس)
+$ tail -2 ~/.bashrc
+alias dbup='ssh -f -N -o ExitOnForwardFailure=yes -L 5433:127.0.0.1:5432 deploy@10.0.0.20'
+alias dbdown="pkill -f 'L 5433:127.0.0.1:5432'"
+$ script -qec "bash -ic 'dbup; echo exit=\$?'" /dev/null | tr -d '\r'
+exit=0
+$ nc -zv localhost 5433; echo "exit=$?"
+Connection to localhost (::1) 5433 port [tcp/*] succeeded!
+exit=0
+$ script -qec "bash -ic 'dbup; echo exit=\$?'" /dev/null | tr -d '\r'
+bind [127.0.0.1]:5433: Address already in use
+channel_setup_fwd_listener_tcpip: cannot listen to port: 5433
+Could not request local forwarding.
+exit=255
+$ pgrep -fc 'L 5433:'
+1
+$ script -qec "bash -ic 'dbdown; echo exit=\$?'" /dev/null | tr -d '\r'
+exit=0
+$ nc -zv localhost 5433; echo "exit=$?"
+nc: connect to localhost (::1) port 5433 (tcp) failed: Connection refused
+nc: connect to localhost (127.0.0.1) port 5433 (tcp) failed: Connection refused
+exit=1
+~~~
+
+**هتشوف إيه:** [[dbup]] الأولى رجّعت 0 والـ prompt رجع على طول (الـ tunnel في الخلفية)، و [[nc]] قال succeeded على 5433. التانية وقعت بـ [[Address already in use]] وكود 255 من غير ما تفتح تاني ([[pgrep -fc]] لسه 1). و [[dbdown]] قفله و [[nc]] بقى refused بكود 1.
+
+**كل جزء بيعمل إيه:**
+- **[[-f -N]]:** في الخلفية ومن غير ترمنال على السيرفر، فالـ alias بيرجّعلك الـ prompt.
+- **[[ExitOnForwardFailure=yes]]:** هو اللي خلّى التانية تقع بكود 255 بدل ما تفتح ssh تاني من غير tunnel (درس «ssh -L» تمرين التحدي).
+- **[[pkill -f 'L 5433:127.0.0.1:5432']]:** بيدوّر في سطر الأمر كله على النص ده بالظبط، فمبيقفلش أي ssh تاني عندك.
+- **single quotes في [[dbup]]:** مفيش فيه متغيرات، فالـ quotes المفردة بتمنع أي توسيع وقت التعريف. و [[dbdown]] بـ double quotes من بره عشان جواه single quotes.
+
+**ليه التجربة بـ script و bash -ic:** في سكربت أو [[bash -c]] الـ alias مش موجود حتى لو عملت [[source ~/.bashrc]]:
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ bash -c 'source ~/.bashrc; dbup'; echo "exit=$?"
+bash: line 1: dbup: command not found
+exit=127
+~~~
+
+سببين: [[.bashrc]] بتاع أوبونتو أوله [[case $- in *i*) ;; *) return;; esac]] فبيرجع على طول لو الشيل مش تفاعلي، والشيل غير التفاعلي مبيفكّش الـ aliases أصلًا (إلا بـ [[shopt -s expand_aliases]]). لو عايز [[dbup]] في سكربتات كمان، اعملها function في ملف لوحده وتعمله [[source]].` },
+        { lvl: 'متوسط', t: R`مراقب الشهادات`, what: R`[[domains.txt]] فيه دومين في كل سطر، وسكربت بيطبع لكل واحد [[notAfter]] و «تمام» أو «بتخلص قريب» بـ [[-checkend 1209600]] (١٤ يوم)، وبيخرج بكود 1 لو فيه واحد على الأقل قرّب. من درس «openssl s_client».`, done: R`بـ [[example.com]] لوحده الكود 0، ولما تزوّد [[expired.badssl.com]] بيتعلّم «خلصت» (تاريخها عدّى) والكود 1، ودومين مش موجود بيطبع error لوحده ومبيوقّفش الباقي. ولو كبّرت الحد (مثلًا ٤٠٠ يوم) example.com نفسه بيتعلّم «بتخلص قريب»، وده بيأكد إن الحد شغال.`, sol: R`~~~bash certwatch.sh
+#!/usr/bin/env bash
+# certwatch.sh [domains.txt] [days]: notAfter لكل دومين، وكود 1 لو فيه واحد خلص أو هيخلص خلال الأيام دي
+set -uo pipefail
+list=$__{1:-domains.txt}
+days=$__{2:-14}
+[[ -r $list ]] || { echo "certwatch: مش لاقي $list" >&2; exit 2; }
+secs=$(( days * 86400 ))
+rc=0
+while read -r d _; do
+  [[ -z $d || $d == \#* ]] && continue
+  pem=$(echo | timeout 10 openssl s_client -connect "$d:443" -servername "$d" 2>/dev/null | openssl x509 2>/dev/null)
+  if [[ -z $pem ]]; then
+    printf '%-22s %-26s %s\n' "$d" "-" "error: مفيش شهادة (الاسم أو البورت)" >&2
+    rc=1; continue
+  fi
+  end=$(openssl x509 -noout -enddate <<< "$pem" | cut -d= -f2)
+  if ! openssl x509 -noout -checkend 0 <<< "$pem" >/dev/null; then
+    state="خلصت خلاص"; rc=1
+  elif openssl x509 -noout -checkend "$secs" <<< "$pem" >/dev/null; then
+    state="تمام"
+  else
+    state="بتخلص قريب (أقل من $days يوم)"; rc=1
+  fi
+  printf '%-22s %-26s %s\n' "$d" "$end" "$state"
+done < "$list"
+exit "$rc"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (one.txt فيه example.com بس، و domains.txt فيه example.com و expired.badssl.com ودومين مش موجود)
+$ certwatch.sh one.txt; echo "exit=$?"
+example.com            Feb 22 23:53:08 2027 GMT   تمام
+exit=0
+$ certwatch.sh domains.txt; echo "exit=$?"
+example.com            Feb 22 23:53:08 2027 GMT   تمام
+expired.badssl.com     Apr 12 23:59:59 2015 GMT   خلصت خلاص
+no-such-name-12345.com -                          error: مفيش شهادة (الاسم أو البورت)
+exit=1
+$ certwatch.sh one.txt 400; echo "exit=$?"
+example.com            Feb 22 23:53:08 2027 GMT   بتخلص قريب (أقل من 400 يوم)
+exit=1
+~~~
+
+**هتشوف إيه:** example.com لوحده «تمام» والكود 0. مع القايمة: [[expired.badssl.com]] «خلصت خلاص» (تاريخها ٢٠١٥)، والدومين اللي مش موجود سطر error لوحده والباقي اتفحص عادي، والكود 1. وبحد ٤٠٠ يوم نفس example.com بقى «بتخلص قريب» والكود 1، وده بيأكد إن الحد شغال.
+
+**كل جزء بيعمل إيه:**
+- **[[pem=$(... | openssl x509)]]:** بنجيب الشهادة مرة واحدة في متغير ونسأله كذا سؤال بـ [[<<<]]، بدل ٣ اتصالات بالسيرفر.
+- **[[timeout 10]]:** سيرفر مبيردش ميعلّقش السكربت كله.
+- **[[-checkend 0]] قبل [[-checkend $secs]]:** «خلصت فعلًا» غير «هتخلص قريب»، والأولى أخطر.
+- **الـ error على stderr ([[>&2]]):** لو حوّلت التقرير لملف، الأخطاء تفضل قدامك على الشاشة.
+- **[[while read -r d _]]:** أول كلمة في السطر هي الدومين، وأي حاجة بعدها (تعليق مثلًا) بتروح في [[_]]. والسطور الفاضية و [[#]] بتتعدّى.
+
+**الغلطة اللي حصلت:** أول نسخة كانت بتكتب «بتخلص قريب (أقل من 14 يوم)» لـ [[expired.badssl.com]] اللي خلصت من ٢٠١٥، لأنها كانت بتسأل [[-checkend 1209600]] بس. بقت تسأل [[-checkend 0]] الأول.` },
+        { lvl: 'متوسط', t: R`سيرفرك من بره قبل وبعد`, what: R`احفظ [[nmap -p- -oG - HOST | grep -o '[0-9]*/open' | sort]] في [[before.txt]]، وغيّر حاجة (شغّل أو اقفل خدمة في كونتينر تجربة)، وخد [[after.txt]] وقارن بـ [[diff]]. من دروس «nmap» و «diff».`, done: R`الـ diff بيوري البورت اللي اتفتح أو اتقفل بس، ولو مفيش تغيير مفيش ناتج والكود 0، وكل ده على كونتينر أو سيرفر بتاعك انت.`, sol: R`~~~bash
+nmap -p- -oG - 10.0.0.20 | grep -o '[0-9]*/open' | sort > before.txt; cat before.txt
+ssh deploy@10.0.0.20 'nohup python3 -m http.server 8081 > /dev/null 2>&1 &'   # التغيير
+nmap -p- -oG - 10.0.0.20 | grep -o '[0-9]*/open' | sort > after.txt; diff before.txt after.txt; echo "exit=$?"
+nmap -p- -oG - 10.0.0.20 | grep -o '[0-9]*/open' | sort > after2.txt; diff after.txt after2.txt; echo "exit=$?"
+nmap -p- 10.0.0.20 | tail -6
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (10.0.0.20 container السيرفر بتاع المعمل، على شبكة Docker داخلية)
+$ nmap -p- -oG - 10.0.0.20 | grep -o '[0-9]*/open' | sort > before.txt; cat before.txt
+22/open
+$ ssh deploy@10.0.0.20 'nohup python3 -m http.server 8081 > /dev/null 2>&1 &'
+$ nmap -p- -oG - 10.0.0.20 | grep -o '[0-9]*/open' | sort > after.txt; diff before.txt after.txt; echo "exit=$?"
+1a2
+> 8081/open
+exit=1
+$ nmap -p- -oG - 10.0.0.20 | grep -o '[0-9]*/open' | sort > after2.txt; diff after.txt after2.txt; echo "exit=$?"
+exit=0
+$ nmap -p- 10.0.0.20 | tail -6
+Not shown: 65533 closed tcp ports (conn-refused)
+PORT     STATE SERVICE
+22/tcp   open  ssh
+8081/tcp open  blackice-icecap
+
+Nmap done: 1 IP address (1 host up) scanned in 2.49 seconds
+~~~
+
+**هتشوف إيه:** قبل التغيير بورت 22 بس (sshd). بعد ما شغّلنا سيرفر على 8081 الـ diff طلّع [[> 8081/open]] بس والكود 1. ومن غير تغيير الـ diff ساكت والكود 0. والـ scan الكامل بيوري إن الـ ٦٥٥٣٣ التانيين [[closed]]، ومفيش أثر لـ 3000 و 5432 اللي شغالين على السيرفر على [[127.0.0.1]].
+
+**كل جزء بيعمل إيه:**
+- **[[-p-]]:** كل البورتات من 1 لـ 65535 مش أشهر ألف بس، عشان خدمة على بورت غريب متستخباش. على شبكة داخلية خد ٢.٥ ثانية.
+- **[[-oG -]]:** ناتج grepable: كل الجهاز في سطر واحد زي [[Ports: 22/open/tcp//ssh///]]، و [[-]] يعني على الشاشة مش ملف. و [[grep -o '[0-9]*/open']] بيطلّع [[رقم/open]] بس.
+- **[[sort]] قبل الحفظ:** عشان الترتيب ميعملش فرق وهمي في [[diff]].
+- **[[diff]] كوده 0 لو مفيش فرق و 1 لو فيه:** ينفع في cron يبعتلك بس لما حاجة تتغيّر.
+
+**الغلطة اللي حصلت:** مفيش غلطة في التشغيل، بس لاحظ: لو اكتفيت بـ [[nmap HOST]] من غير [[-p-]]، [[8081]] كان هيظهر لأنه في قايمة الألف، بس خدمة على بورت زي [[40633]] لأ.` },
+        { lvl: 'كبير', t: R`فحص صحة موقع من بره`, what: R`سكربت [[site-health.sh DOMAIN]] أوله [[set -euo pipefail]] وبيعمل ٥ فحوصات بالترتيب: الاسم بيرد في [[dig +short]]، وبورت 443 مفتوح ([[nc -zw 3]])، والشهادة [[Verify return code: 0]]، ومش هتخلص قبل ١٤ يوم، و [[curl -fsS -o /dev/null]] نجح. كل فحص سطر بـ [[printf]] في جدول، وكله بيتكتب في [[site-health.log]] بالوقت، والكود النهائي 0 لو كله عدّى و 1 لو أي فحص فشل. الفحص اللي بيفشل مبيوقّفش الباقي (اعمله [[|| true]] وسجّل النتيجة).`, done: R`[[example.com]] كله ✓ والكود 0. [[expired.badssl.com]] فحص الشهادة بيفشل والباقي بيتطبع والكود 1. دومين مش موجود بيفشل في DNS وبيقول كده. وتشغيله كذا مرة ورا بعض بيزوّد سطور في اللوج وبس.`, ext: R`اقرا الدومينات من ملف وافحصهم بالتوازي بـ [[xargs -P]]، وابعت تنبيه بس لما النتيجة تتغير عن آخر مرة.`, sol: R`~~~bash site-health.sh
+#!/usr/bin/env bash
+# site-health.sh DOMAIN: ٥ فحوصات بالترتيب، كل واحد سطر، وكله في site-health.log
+set -euo pipefail
+domain=$__{1:?استخدام: site-health.sh DOMAIN}
+LOG=$__{SITE_HEALTH_LOG:-site-health.log}
+fails=0
+row() {   # row NAME ok|fail "تفاصيل"
+  local mark="✓"; [[ $2 == ok ]] || { mark="✗"; fails=$((fails + 1)); }
+  printf '%s %-9s %s\n' "$mark" "$1" "$3"
+  printf '%s %s %s %s %s\n' "$(date '+%F %T')" "$domain" "$1" "$2" "$3" >> "$LOG"
+}
+ip=$(dig +short +time=3 +tries=1 "$domain" A | grep -E '^[0-9.]+$' | head -1 || true)
+if [[ -n $ip ]]; then row DNS ok "$ip"; else row DNS fail "مفيش A record"; fi
+if [[ -n $ip ]] && nc -zw 3 "$ip" 443 2>/dev/null; then row port443 ok "مفتوح"; else row port443 fail "مقفول أو مفيش IP"; fi
+tls=$(echo | timeout 10 openssl s_client -connect "$domain:443" -servername "$domain" 2>/dev/null || true)
+code=$(grep -o 'Verify return code: .*' <<< "$tls" || true)
+if [[ $code == "Verify return code: 0 (ok)" ]]; then row cert ok "0 (ok)"; else row cert fail "$__{code:-مفيش رد TLS}"; fi
+if openssl x509 -noout -checkend 1209600 <<< "$tls" >/dev/null 2>&1; then
+  row expiry ok "$(openssl x509 -noout -enddate <<< "$tls" | cut -d= -f2)"
+else
+  row expiry fail "بتخلص خلال ١٤ يوم أو خلصت"
+fi
+if err=$(curl -fsS -o /dev/null --max-time 10 "https://$domain/" 2>&1); then
+  row curl ok "2xx/3xx"
+else
+  err=$__{err%%$'\n'*}                  # أول سطر بس، curl بيكمّل شرح في سطور تانية
+  row curl fail "$__{err#curl: }"
+fi
+(( fails == 0 )) || { echo "فشل $fails من ٥"; exit 1; }
+echo "كله عدّى"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (site-health.log فاضي في الأول)
+$ site-health.sh example.com; echo "exit=$?"
+✓ DNS       172.66.147.243
+✓ port443   مفتوح
+✓ cert      0 (ok)
+✓ expiry    Feb 22 23:53:08 2027 GMT
+✓ curl      2xx/3xx
+كله عدّى
+exit=0
+$ site-health.sh expired.badssl.com; echo "exit=$?"
+✓ DNS       104.154.89.105
+✓ port443   مفتوح
+✗ cert      Verify return code: 10 (certificate has expired)
+✗ expiry    بتخلص خلال ١٤ يوم أو خلصت
+✗ curl      (60) SSL certificate problem: certificate has expired
+فشل 3 من ٥
+exit=1
+$ site-health.sh no-such-name-12345.com; echo "exit=$?"
+✗ DNS       مفيش A record
+✗ port443   مقفول أو مفيش IP
+✗ cert      مفيش رد TLS
+✗ expiry    بتخلص خلال ١٤ يوم أو خلصت
+✗ curl      (6) Could not resolve host: no-such-name-12345.com
+فشل 5 من ٥
+exit=1
+$ wc -l < site-health.log; tail -2 site-health.log
+15
+2026-12-23 20:08:55 no-such-name-12345.com expiry fail بتخلص خلال ١٤ يوم أو خلصت
+2026-12-23 20:08:59 no-such-name-12345.com curl fail (6) Could not resolve host: no-such-name-12345.com
+~~~
+
+**هتشوف إيه:** example.com الخمسة ✓ والكود 0. [[expired.badssl.com]] الاسم والبورت تمام، وفشل في الشهادة والتاريخ و curl، والسطور كلها اتطبعت مش وقف عند أول فشل، والكود 1. والاسم اللي مش موجود فشل في الخمسة وكل سطر بيقول ليه. واللوج فيه ١٥ سطر (٥ لكل دومين) بالوقت.
+
+**كل جزء بيعمل إيه:**
+- **[[set -euo pipefail]] مع فحوصات بتفشل:** كل أمر ممكن يفشل جوه [[if]] أو بعده [[|| true]]، فالفشل بيتسجّل ومبيوقّفش السكربت. ده الفرق بين «الفحص فشل» و «السكربت وقع».
+- **[[row]]:** فانكشن واحدة بتطبع السطر وتكتبه في اللوج وتعد الفشل، فكل فحص سطر واحد.
+- **الأسماء بالإنجليزي في العمود الأول:** [[printf '%-9s']] بيعد **بايتات** مش حروف، والحرف العربي ٢ بايت، فالأسماء العربي كانت بتطلع الجدول معووج.
+- **[[nc -zw 3 "$ip" 443]]:** على أول IP بس، عشان الدومين اللي ليه عنوانين ميضاعفش الوقت (درس «nc»).
+- **[[err=$__{err%%$'\n'*}]]:** رسالة curl للشهادة الغلط ٥ سطور، فبناخد أول سطر بس للجدول.
+
+**الغلطات اللي حصلت:**
+1. **الجدول معووج:** أول نسخة كانت أسماؤها «شهادة» و «تاريخ»، وطلعت [[✓ شهادة   0 (ok)]] مزقوقة عن الباقي، لأن [[%-12s]] حسب كل حرف عربي بـ ٢. الحل أسماء إنجليزي (أو تحسب الطول بـ [[$__{#var}]] اللي بيعد حروف لما الـ locale UTF-8: [[v=شهادة]] طلع [[5]] حروف بـ [[$__{#v}]] و [[10]] بايت بـ [[wc -c]]).
+2. **curl ملا الشاشة:** أول نسخة طبعت رسالة curl كلها ([[More details here: ...]] وفقرة كاملة) جوه الجدول. بقت أول سطر بس.` },
+        { lvl: 'فكرة', t: R`اقفش الطلب`, what: R`اعمل عدّة تشخيص لمشكلة «الطلب مش واصل»: تشغّل [[tcpdump]] على البورت في الخلفية وتحفظ pcap باسم فيه الوقت، وتعمل الطلب، وتقفل الـ capture، وتطبع ملخص بعدد الـ SYN والردود. انت اللي بتقرر تفحص إيه بالظبط.`, done: R`بأمر واحد بيطلع ملف pcap وملخص، وتقدر تقول من الملخص هل الطلب وصل الكارت ولا لأ، وهل حد رد.`, ext: R`زوّد [[dig]] و [[openssl s_client]] للطلبات اللي بالدومين، واطبع الناتج كـ JSON بـ [[jq -n]] عشان تبعته في تيكت.`, sol: R`~~~bash catch.sh
+#!/usr/bin/env bash
+# catch.sh PORT -- COMMAND...: بيسجّل الباكتات على البورت وقت ما الأمر شغال، ويطبع ملخص
+set -uo pipefail
+port=$__{1:?استخدام: catch.sh PORT -- COMMAND...}; shift
+[[ $__{1:-} == -- ]] && shift
+(( $# )) || { echo "catch: محتاج أمر بعد --" >&2; exit 2; }
+iface=$__{CATCH_IF:-any}
+pcap="catch-$port-$(date +%Y%m%d-%H%M%S).pcap"
+sudo tcpdump -i "$iface" -n -U -w "$pcap" "tcp port $port" 2>/dev/null &
+tp=$!
+sleep 1                       # tcpdump محتاج لحظة يبدأ قبل الطلب
+"$@" > /dev/null 2>&1; rc=$?
+sleep 1
+sudo kill -INT "$tp"; wait "$tp" 2>/dev/null
+sudo chown "$(id -u)" "$pcap"
+syn=$(tcpdump -r "$pcap" -n 'tcp[tcpflags] == tcp-syn' 2>/dev/null | wc -l)
+synack=$(tcpdump -r "$pcap" -n 'tcp[tcpflags] & (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)' 2>/dev/null | wc -l)
+rst=$(tcpdump -r "$pcap" -n 'tcp[tcpflags] & tcp-rst != 0' 2>/dev/null | wc -l)
+total=$(tcpdump -r "$pcap" -n 2>/dev/null | wc -l)
+printf 'الملف: %s\nكود الأمر: %s\nباكتات: %s  SYN: %s  SYN-ACK: %s  RST: %s\n' "$pcap" "$rc" "$total" "$syn" "$synack" "$rst"
+if   (( syn == 0 ));    then echo "→ الطلب مطلعش من الكارت أصلًا (DNS؟ البرنامج؟ البورت غلط؟)"
+elif (( synack > 0 ));  then echo "→ الطلب وصل وفيه حد رد (المشكلة فوق TCP: التطبيق أو TLS)"
+elif (( rst > 0 ));     then echo "→ الطلب وصل والجهاز رفضه (مفيش حد سامع على البورت)"
+else                         echo "→ الطلب طلع ومحدش رد (firewall بيرمي أو الجهاز مش موجود)"
+fi
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (سيرفر محلي على 8000، ومفيش حاجة على 8001، وبعدين السيرفر 10.0.0.20 بيرمي tcp/8000 بـ iptables، وفي الآخر اسم مش موجود)
+$ CATCH_IF=lo catch.sh 8000 -- curl -s 127.0.0.1:8000
+الملف: catch-8000-20261223-200900.pcap
+كود الأمر: 0
+باكتات: 13  SYN: 1  SYN-ACK: 1  RST: 0
+→ الطلب وصل وفيه حد رد (المشكلة فوق TCP: التطبيق أو TLS)
+$ CATCH_IF=lo catch.sh 8001 -- curl -s 127.0.0.1:8001
+الملف: catch-8001-20261223-200903.pcap
+كود الأمر: 7
+باكتات: 2  SYN: 1  SYN-ACK: 0  RST: 1
+→ الطلب وصل والجهاز رفضه (مفيش حد سامع على البورت)
+$ ssh deploy@10.0.0.20 'sudo iptables -A INPUT -p tcp --dport 8000 -j DROP'
+$ catch.sh 8000 -- curl -s -m 3 http://10.0.0.20:8000
+الملف: catch-8000-20261223-200905.pcap
+كود الأمر: 28
+باكتات: 3  SYN: 3  SYN-ACK: 0  RST: 0
+→ الطلب طلع ومحدش رد (firewall بيرمي أو الجهاز مش موجود)
+$ catch.sh 8000 -- curl -s -m 3 http://no-such-name-12345.com:8000
+الملف: catch-8000-20261223-200910.pcap
+كود الأمر: 28
+باكتات: 0  SYN: 0  SYN-ACK: 0  RST: 0
+→ الطلب مطلعش من الكارت أصلًا (DNS؟ البرنامج؟ البورت غلط؟)
+$ ls catch-*.pcap | wc -l
+4
+~~~
+
+**التصميم وليه:** السؤال اللي بيتسأل في أي مشكلة «الطلب مش واصل» هو: الطلب طلع من جهازي؟ وصل؟ حد رد؟ ورد بإيه؟ أول باكت في أي اتصال TCP بتجاوب: SYN طالع يعني الطلب خرج، SYN-ACK راجع يعني حد سامع ورد، RST يعني الجهاز وصله ورفض، ولا حاجة يعني اترمى في السكة. فالعدّة بتعد الأنواع دي وتدّي حكم، وبتسيب الـ pcap بالوقت في اسمه عشان تفتحه في Wireshark أو تبعته في تيكت.
+
+**هتشوف إيه:** الأربع حالات بأربع أحكام مختلفة: السيرفر الشغال SYN-ACK، والبورت الفاضي RST وكود curl 7، والـ firewall ٣ SYN من غير أي رد (curl بيعيد) وكود 28، والاسم الغلط صفر باكتات لأن الطلب وقف عند الـ DNS قبل ما يطلع أي TCP.
+
+**كل جزء بيعمل إيه:**
+- **[["$@"]] بعد [[--]]:** أي أمر بالـ arguments بتاعته زي ما هي، فالعدّة تشتغل مع curl أو nc أو psql.
+- **[[tcpdump -U -w]]:** [[-U]] بيكتب كل باكت في الملف أول ما ييجي بدل ما يستنى البافر يتملي، فلما نقفله مفيش حاجة تضيع.
+- **[[sleep 1]] قبل الأمر وبعده:** tcpdump محتاج لحظة يبدأ، والرد الأخير محتاج لحظة يوصل.
+- **فلاتر [[tcp[tcpflags]]]:** بتقرا بايت الـ flags في header الـ TCP: [[== tcp-syn]] SYN لوحده، و [[& (tcp-syn|tcp-ack) == (tcp-syn|tcp-ack)]] الاتنين مع بعض.
+- **[[CATCH_IF]]:** الافتراضي [[any]] (كل الكروت)، بس الطلبات لـ [[127.0.0.1]] بتبان مرتين على [[any]]، فللتجربة المحلية [[lo]].
+
+**ليه مش JSON دلوقتي:** الـ ext بيقترح [[jq -n]]؛ الملخص هنا سطرين بيتقروا بالعين، و JSON يستاهل لما تبعته لحاجة بتقراه أوتوماتيك.` },
       ],
       n: "",
       items: [
@@ -26,9 +364,74 @@ dig example.com TXT +short
 dig +trace example.com`,
           try: "اسأل 1.1.1.1 و 8.8.8.8 عن دومين غيّرت الـ DNS بتاعه حالًا وقارن.",
           practice: [
-            { lvl: 'سريع', t: R`[[dig +short example.com A]] وبعدين [[dig +short example.com AAAA]].`, done: R`الأول بيطبع عنوان IPv4 أو أكتر (أربع أرقام بنقط)، والتاني IPv6 (فيه [[:]]). ده نفس الدومين بنوعين سجلات.` },
-            { lvl: 'تطبيق', t: R`[[dig example.com | grep status]] وبعدين نفس الأمر لدومين مش موجود زي [[dig no-such-name-12345.com]].`, done: R`الأول [[status: NOERROR]] والتاني [[status: NXDOMAIN]]. لما حد يقولك «الموقع مش بيفتح»، NXDOMAIN معناها الاسم نفسه مش متسجل أو مكتوب غلط، مش السيرفر.` },
-            { lvl: 'تحدي', t: R`زوّد [[127.0.0.1 example.com]] في [[/etc/hosts]] (درس «/etc/hosts»)، وقارن [[getent hosts example.com]] بـ [[dig +short example.com]]، وبعدين امسح السطر.`, done: R`[[getent]] بيطبع [[127.0.0.1]] لأنه بيقرا [[/etc/hosts]] زي المتصفح، و [[dig]] بيطبع الـ IPs الحقيقية لأنه بيسأل الـ DNS على طول. فلو الاتنين مختلفين على جهاز حد، يبقى فيه سطر في hosts.` },
+            { lvl: 'سريع', t: R`[[dig +short example.com A]] وبعدين [[dig +short example.com AAAA]].`, done: R`الأول بيطبع عنوان IPv4 أو أكتر (أربع أرقام بنقط)، والتاني IPv6 (فيه [[:]]). ده نفس الدومين بنوعين سجلات. (جوه container على Docker Desktop التاني طلع فاضي، لأن الـ DNS بتاع Docker رجّع AAAA فاضي؛ [[dig @1.1.1.1 +short example.com AAAA]] جاب العنوانين.)`, sol: R`~~~bash
+dig +short example.com A
+dig +short example.com AAAA
+dig @1.1.1.1 +short example.com AAAA
+~~~
+
+~~~text اتشغّل فعلًا (container ubuntu:24.04 على Docker Desktop، dig 9.18)
+$ dig +short example.com A
+172.66.147.243
+104.20.23.154
+$ dig +short example.com AAAA
+$ dig @1.1.1.1 +short example.com AAAA
+2606:4700:10::ac42:93f3
+2606:4700:10::6814:179a
+~~~
+
+**ليه كده:** [[A]] و [[AAAA]] نوعين سجلات لنفس الاسم: [[A]] عنوان IPv4 (أربع أرقام بنقط) و [[AAAA]] عنوان IPv6 (أرقام hex بـ [[:]]، و [[::]] اختصار لأصفار ورا بعض). [[+short]] بيطبع الإجابة بس من غير باقي التقرير. الدومين هنا ليه عنوانين من كل نوع، والترتيب بيتغيّر من سؤال للتاني.
+
+والسطر التاني فاضي مش لأن example.com مالوش IPv6: الـ container بيسأل الـ DNS بتاع Docker ([[127.0.0.11]] في [[/etc/resolv.conf]])، وده رجّع [[AAAA]] فاضي على Docker Desktop. لما سألنا [[1.1.1.1]] على طول بـ [[@]] الإجابة ظهرت. على جهازك العادي غالبًا التاني هيطلع زي التالت.
+
+**الغلطة الشائعة:** تشوف إجابة فاضية وتستنتج إن السجل مش موجود. فاضي معناه «السيرفر ده رد بمفيش»، فاسأل سيرفر تاني بـ [[@1.1.1.1]] قبل ما تحكم.` },
+            { lvl: 'تطبيق', t: R`[[dig example.com | grep status]] وبعدين نفس الأمر لدومين مش موجود زي [[dig no-such-name-12345.com]].`, done: R`الأول [[status: NOERROR]] والتاني [[status: NXDOMAIN]]. لما حد يقولك «الموقع مش بيفتح»، NXDOMAIN معناها الاسم نفسه مش متسجل أو مكتوب غلط، مش السيرفر. (جوه Docker الـ DNS بتاعه رجّع [[SERVFAIL]] بدلها؛ [[dig @1.1.1.1 ...]] رجّع [[NXDOMAIN]]. [[SERVFAIL]] معناها السيرفر معرفش يجاوب، مش حكم على الاسم.)`, sol: R`~~~bash
+dig example.com | grep status
+dig no-such-name-12345.com | grep status
+dig @1.1.1.1 no-such-name-12345.com | grep status
+grep nameserver /etc/resolv.conf
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ dig example.com | grep status
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 42763
+$ dig no-such-name-12345.com | grep status
+;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 1257
+$ dig @1.1.1.1 no-such-name-12345.com | grep status
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 39331
+$ grep nameserver /etc/resolv.conf
+nameserver 127.0.0.11
+~~~
+
+**ليه كده:** [[status]] في سطر الـ HEADER هو رد السيرفر على السؤال: [[NOERROR]] «سؤالك تمام ودي الإجابة»، و [[NXDOMAIN]] «الاسم ده مش موجود خالص» (Non-eXistent DOMAIN)، و [[SERVFAIL]] «أنا السيرفر معرفتش أجاوب» (مشكلة عند السيرفر أو اللي وراه، مش حكم على الاسم). الـ DNS بتاع Docker ([[127.0.0.11]]) رجّع [[SERVFAIL]] للاسم اللي مش موجود، و [[1.1.1.1]] رجّع الإجابة الصح [[NXDOMAIN]]. الـ [[id]] رقم عشوائي بيربط السؤال بالرد، وبيتغيّر كل مرة.
+
+**الغلطة الشائعة:** تعامل [[SERVFAIL]] زي [[NXDOMAIN]]. [[NXDOMAIN]] معناها اكتب الاسم صح أو سجّله؛ [[SERVFAIL]] معناها اسأل سيرفر تاني أو شوف الـ DNS بتاعك (أو الـ DNSSEC بتاع الدومين) قبل ما تلوم الاسم.` },
+            { lvl: 'تحدي', t: R`زوّد [[127.0.0.1 example.com]] في [[/etc/hosts]] (درس «/etc/hosts»)، وقارن [[getent hosts example.com]] بـ [[dig +short example.com]]، وبعدين امسح السطر.`, done: R`[[getent]] بيطبع [[127.0.0.1]] لأنه بيقرا [[/etc/hosts]] زي المتصفح، و [[dig]] بيطبع الـ IPs الحقيقية لأنه بيسأل الـ DNS على طول. فلو الاتنين مختلفين على جهاز حد، يبقى فيه سطر في hosts.`, sol: R`~~~bash
+echo '127.0.0.1 example.com' | sudo tee -a /etc/hosts
+getent hosts example.com
+dig +short example.com
+# المسح: ملف مؤقت و cp (جوه Docker الـ sed -i على /etc/hosts بيفشل، درس «/etc/hosts»)
+sed '/^127.0.0.1 example.com$/d' /etc/hosts > /tmp/hosts && sudo cp /tmp/hosts /etc/hosts
+getent hosts example.com
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container، يوزر عادي معاه sudo)
+$ echo '127.0.0.1 example.com' | sudo tee -a /etc/hosts
+127.0.0.1 example.com
+$ getent hosts example.com
+127.0.0.1       example.com
+$ dig +short example.com
+104.20.23.154
+172.66.147.243
+$ sed '/^127.0.0.1 example.com$/d' /etc/hosts > /tmp/hosts && sudo cp /tmp/hosts /etc/hosts
+$ getent hosts example.com
+104.20.23.154   example.com
+172.66.147.243  example.com
+~~~
+
+**ليه كده:** [[getent hosts]] بيسأل بطريقة البرامج نفسها: بيقرا [[/etc/nsswitch.conf]] اللي بيقول «[[files]] الأول وبعدين [[dns]]»، فلقى السطر في [[/etc/hosts]] ووقف. [[dig]] أداة DNS بس: بيبعت السؤال لسيرفر الـ DNS على طول ومبيفتحش [[/etc/hosts]]، فجاب العناوين الحقيقية. وبعد المسح [[getent]] رجع للـ DNS وجاب نفس عناوين [[dig]]. الـ regex [[^127.0.0.1 example.com$]] بالـ [[^]] و [[$]] بيمسح السطر ده بالظبط بس.
+
+**الغلطة الشائعة:** تنسى السطر في [[/etc/hosts]] بعد تجربة، وبعد أسبوع الموقع «مش بيفتح» عندك بس، و [[dig]] بيقول كله تمام. لو [[getent]] و [[dig]] مختلفين، أول حاجة [[grep example.com /etc/hosts]].` },
           ],
           deep: {
             why: "غيّرت الـ DNS لدومين، والموقع لسه بيفتح القديم عند ناس ومش عند ناس. أو الإيميلات مش بتوصل. [[dig]] بيوريك الـ DNS بيقول إيه بالظبط.",
@@ -186,7 +589,16 @@ example.com.		300	IN	A	172.66.147.243
           ],
           sol: R`[[dig @1.1.1.1 +short yourdomain.com]] و [[dig @8.8.8.8 +short yourdomain.com]] كل واحد بيطبع IP أو أكتر. بعد تغيير حديث طبيعي تلاقي واحد بيرد بالـ IP الجديد والتاني لسه بالقديم، لأن كل resolver شايل الإجابة القديمة في الكاش لحد ما الـ TTL بتاعها يخلص.
 
-عشان تشوف الـ TTL الفاضل: [[dig @8.8.8.8 yourdomain.com +noall +answer]]، والرقم بعد اسم الدومين بالثواني. والإجابة الأكيدة من الـ nameserver نفسه: [[dig yourdomain.com NS +short]] وبعدين [[dig @ns1.xxx +short yourdomain.com]]. لو الـ NS نفسه لسه بيرد بالقديم، يبقى التغيير متحفظش عند شركة الـ DNS، ومش مسألة انتظار.`
+عشان تشوف الـ TTL الفاضل: [[dig @8.8.8.8 yourdomain.com +noall +answer]]، والرقم بعد اسم الدومين بالثواني. والإجابة الأكيدة من الـ nameserver نفسه: [[dig yourdomain.com NS +short]] وبعدين [[dig @ns1.xxx +short yourdomain.com]]. لو الـ NS نفسه لسه بيرد بالقديم، يبقى التغيير متحفظش عند شركة الـ DNS، ومش مسألة انتظار.`,
+          ref: [
+            { t: R`dig(1) man page (BIND 9)`, url: "https://bind9.readthedocs.io/en/latest/manpages.html#dig-dns-lookup-utility" },
+            { t: R`RFC 1035: DNS (أنواع السجلات A و MX و NS و TXT)`, url: "https://www.rfc-editor.org/rfc/rfc1035" },
+            { t: R`RFC 3596: سجل AAAA لـ IPv6`, url: "https://www.rfc-editor.org/rfc/rfc3596" },
+          ],
+          pre: [
+            "bash/ping",
+            "bash/grep",
+          ],
         },
         {
           cmd: "ssh -L",
@@ -197,9 +609,79 @@ psql -h localhost -p 5433 -U postgres
 ssh -f -N -L 8080:127.0.0.1:3000 deploy@203.0.113.10`,
           try: "افتح tunnel لتطبيق شغال على سيرفر التجربة على بورت 3000، وافتحه من المتصفح على localhost:8080.",
           practice: [
-            { lvl: 'سريع', t: R`على السيرفر شغّل [[python3 -m http.server 3000 --bind 127.0.0.1]]، ومن جهازك [[ssh -N -L 8080:127.0.0.1:3000 user@server]]، وفي ترمنال تاني [[curl -sI http://localhost:8080 | head -1]].`, done: R`بيطبع [[HTTP/1.0 200 OK]] من جهازك، مع إن [[curl http://IP-السيرفر:3000]] من جهازك بيفشل: البورت مش مفتوح للنت، والطلب داخل من جوه الـ SSH.` },
-            { lvl: 'تطبيق', t: R`افتح نفس الـ tunnel في الخلفية بـ [[-f -N]]، ولاقيه بـ [[ss -tlnp | grep 8080]]، واقفله بـ [[pkill -f 'L 8080:']]، واتأكد بـ [[nc -zv localhost 8080]] (درس «nc»).`, done: R`[[ss]] بيوري [[ssh]] سامع على [[127.0.0.1:8080]] (وغالبًا على [[::1]] بنفس البورت كمان)، وبعد الـ pkill الـ nc بيقول [[Connection refused]] والكود 1.` },
-            { lvl: 'تحدي', t: R`شغّل حاجة على 8080 عندك الأول ([[python3 -m http.server 8080]])، وبعدين افتح الـ tunnel على نفس البورت بـ [[ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8080:127.0.0.1:3000 user@server; echo $?]] (أول [[127.0.0.1:]] بتحدد العنوان اللي هيسمع عليه عندك).`, done: R`بيطبع [[bind [127.0.0.1]:8080: Address already in use]] و [[Could not request local forwarding.]] وبيخرج على طول والكود [[255]]. من غير [[ExitOnForwardFailure]] كان ssh هيكمّل ويفضل مفتوح من غير tunnel، وانت فاكره شغال.` },
+            { lvl: 'سريع', t: R`على السيرفر شغّل [[python3 -m http.server 3000 --bind 127.0.0.1]]، ومن جهازك [[ssh -N -L 8080:127.0.0.1:3000 user@server]]، وفي ترمنال تاني [[curl -sI http://localhost:8080 | head -1]].`, done: R`بيطبع [[HTTP/1.0 200 OK]] من جهازك، مع إن [[curl http://IP-السيرفر:3000]] من جهازك بيفشل: البورت مش مفتوح للنت، والطلب داخل من جوه الـ SSH.`, sol: R`~~~bash
+# على السيرفر (10.0.0.20، يوزر deploy):
+python3 -m http.server 3000 --bind 127.0.0.1
+# من جهازك:
+ssh -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20 &
+curl -sI http://localhost:8080 | head -1
+curl -sS -m 3 http://10.0.0.20:3000; echo "exit=$?"
+kill %1
+~~~
+
+~~~text اتشغّل فعلًا (معمل Docker: جهازك 10.0.0.10 والسيرفر 10.0.0.20 على شبكة داخلية، ودخول بمفتاح)
+$ ssh deploy@10.0.0.20 'ss -tln | grep 3000'
+LISTEN 0      5          127.0.0.1:3000       0.0.0.0:*          
+$ ssh -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20 &
+$ curl -sI http://localhost:8080 | head -1
+HTTP/1.0 200 OK
+$ curl -sS -m 3 http://10.0.0.20:3000; echo "exit=$?"
+curl: (7) Failed to connect to 10.0.0.20 port 3000 after 0 ms: Couldn't connect to server
+exit=7
+$ kill %1
+~~~
+
+**ليه كده:** أول سطر بيأكد إن السيرفر سامع على [[127.0.0.1:3000]] بس، يعني من جوه السيرفر نفسه. [[-L 8080:127.0.0.1:3000]] بيفتح 8080 على جهازك، وأي اتصال عليه بيتبعت جوه SSH، والسيرفر هو اللي بيتصل بـ [[127.0.0.1:3000]] عنده، فالبرنامج شايف الطلب جاي من جوه وبيرد [[200]]. ونفس البورت من بره مباشرة اترفض فورًا (كود 7، [[after 0 ms]]): مفيش حاجة سامعة على [[10.0.0.20:3000]]. [[-N]] من غير ترمنال على السيرفر، و [[&]] عشان الترمنال يفضل معاك، و [[kill %1]] قفل الـ tunnel.
+
+**الغلطة الشائعة:** تكتب [[-L 8080:10.0.0.20:3000]] على أساس إنه عنوان السيرفر: العنوان التاني في [[-L]] بيتفهم **من ناحية السيرفر**، والبرنامج سامع على [[127.0.0.1]] بس، فالـ tunnel هيفتح بس الطلب هيترفض جوه.` },
+            { lvl: 'تطبيق', t: R`افتح نفس الـ tunnel في الخلفية بـ [[-f -N]]، ولاقيه بـ [[ss -tlnp | grep 8080]]، واقفله بـ [[pkill -f 'L 8080:']]، واتأكد بـ [[nc -zv localhost 8080]] (درس «nc»).`, done: R`[[ss]] بيوري [[ssh]] سامع على [[127.0.0.1:8080]] (وغالبًا على [[::1]] بنفس البورت كمان)، وبعد الـ pkill الـ nc بيقول [[Connection refused]] والكود 1.`, sol: R`~~~bash
+ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20
+ss -tlnp | grep 8080
+pkill -f 'L 8080:'
+nc -zv localhost 8080; echo "exit=$?"
+~~~
+
+~~~text اتشغّل فعلًا (نفس المعمل)
+$ ssh -f -N -L 8080:127.0.0.1:3000 deploy@10.0.0.20
+$ ss -tlnp | grep 8080
+LISTEN 0      128        127.0.0.1:8080       0.0.0.0:*    users:(("ssh",pid=493,fd=5))
+LISTEN 0      128            [::1]:8080          [::]:*    users:(("ssh",pid=493,fd=4))
+$ pkill -f 'L 8080:'
+$ nc -zv localhost 8080; echo "exit=$?"
+nc: connect to localhost (::1) port 8080 (tcp) failed: Connection refused
+nc: connect to localhost (127.0.0.1) port 8080 (tcp) failed: Connection refused
+exit=1
+~~~
+
+**ليه كده:** [[-f]] بيخلّي ssh يروح للخلفية بعد ما يتصل، فالـ prompt رجع على طول. [[ss -tlnp]] بيوري مين سامع على البورت: [[ssh]] نفسه على [[127.0.0.1:8080]] و [[[::1]:8080]] (IPv4 و IPv6 المحليين، مش على الشبكة). [[pkill -f]] بيدوّر في سطر الأمر كله، و [[L 8080:]] جزء مميز منه فمبيقفلش أي ssh تاني. وبعدها [[nc -zv]] جرّب [[localhost]] بالعنوانين واترفض في الاتنين، والكود 1.
+
+**الغلطة الشائعة:** [[pkill ssh]] من غير [[-f]] وجزء مميز: هيقفل كل ssh عندك، ومنها الجلسة اللي انت شغال منها على السيرفر لو بتعمل كده من جوه.` },
+            { lvl: 'تحدي', t: R`شغّل حاجة على 8080 عندك الأول ([[python3 -m http.server 8080]])، وبعدين افتح الـ tunnel على نفس البورت بـ [[ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8080:127.0.0.1:3000 user@server; echo $?]] (أول [[127.0.0.1:]] بتحدد العنوان اللي هيسمع عليه عندك).`, done: R`بيطبع [[bind [127.0.0.1]:8080: Address already in use]] و [[Could not request local forwarding.]] وبيخرج على طول والكود [[255]]. من غير [[ExitOnForwardFailure]] كان ssh هيكمّل ويفضل مفتوح من غير tunnel، وانت فاكره شغال.`, sol: R`~~~bash
+python3 -m http.server 8080 &
+ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8080:127.0.0.1:3000 deploy@10.0.0.20; echo $?
+timeout 3 ssh -N -L 127.0.0.1:8080:127.0.0.1:3000 deploy@10.0.0.20; echo "exit=$?"
+kill %1
+~~~
+
+~~~text اتشغّل فعلًا (نفس المعمل، وفيه python سامع على 8080 عندك)
+$ ss -tln | grep 8080
+LISTEN 0      5            0.0.0.0:8080       0.0.0.0:*          
+$ ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8080:127.0.0.1:3000 deploy@10.0.0.20; echo $?
+bind [127.0.0.1]:8080: Address already in use
+channel_setup_fwd_listener_tcpip: cannot listen to port: 8080
+Could not request local forwarding.
+255
+--- نفس الأمر من غير ExitOnForwardFailure (بنقفله بعد 3 ثواني)
+$ timeout 3 ssh -N -L 127.0.0.1:8080:127.0.0.1:3000 deploy@10.0.0.20; echo "exit=$?"
+bind [127.0.0.1]:8080: Address already in use
+channel_setup_fwd_listener_tcpip: cannot listen to port: 8080
+Could not request local forwarding.
+exit=124
+~~~
+
+**ليه كده:** البورت 8080 محجوز لـ python ([[0.0.0.0:8080]] بيشمل [[127.0.0.1]])، فـ ssh معرفش يفتحه. مع [[ExitOnForwardFailure=yes]] ssh اعتبرها غلطة وخرج على طول بكود [[255]] (كود ssh لأي فشل عنده). من غيرها طبع نفس الرسايل **وكمّل مفتوح** من غير tunnel، ومقفلش غير لما [[timeout]] قتله بعد ٣ ثواني (كود 124). يعني في سكربت أو alias من غير الخيار ده الأمر «نجح» وانت مفيش في إيدك حاجة.
+
+**الغلطة الشائعة:** تعتمد على إن «الأمر اشتغل من غير ما يقع» يبقى الـ tunnel شغال. الرسالة اتطبعت على stderr والأمر فضل مفتوح، فلو في الخلفية بـ [[-f]] مش هتشوفها خالص. حط [[ExitOnForwardFailure=yes]] دايمًا، أو في [[~/.ssh/config]].` },
           ],
           deep: {
             why: "قاعدة البيانات على السيرفر سامعة على 127.0.0.1 بس ومقفولة في الفايروول، وده الصح. بس انت محتاج تفتحها بـ DBeaver أو pgAdmin من جهازك، من غير ما تفتح بورت للنت.",
@@ -325,7 +807,15 @@ channel 2: open failed: connect failed: Connection refused
           ],
           sol: R`على سيرفر التجربة اتأكد الأول إن التطبيق شغال على 3000: [[curl -I localhost:3000]] من جوه السيرفر. من جهازك: [[ssh -N -L 8080:127.0.0.1:3000 user@IP]]، والترمنال هيفضل ساكت، وده طبيعي لأن [[-N]] معناها «متفتحش شيل». افتح [[http://localhost:8080]] في المتصفح هتلاقي تطبيقك، و Ctrl+C في الترمنال بيقفل النفق.
 
-لو المتصفح قال connection refused والترمنال طبع [[channel 2: open failed: connect failed: Connection refused]]، يبقى النفق شغال بس مفيش حاجة بتسمع على 3000 في السيرفر. ولو ssh نفسه قال [[bind: Address already in use]]، يبقى 8080 مشغول على جهازك؛ اختار بورت تاني.`
+لو المتصفح قال connection refused والترمنال طبع [[channel 2: open failed: connect failed: Connection refused]]، يبقى النفق شغال بس مفيش حاجة بتسمع على 3000 في السيرفر. ولو ssh نفسه قال [[bind: Address already in use]]، يبقى 8080 مشغول على جهازك؛ اختار بورت تاني.`,
+          ref: [
+            { t: R`ssh(1): -L و -N و -f`, url: "https://man.openbsd.org/ssh.1" },
+            { t: R`ssh_config(5): ExitOnForwardFailure`, url: "https://man.openbsd.org/ssh_config.5" },
+          ],
+          pre: [
+            "bash/ssh",
+            "bash/127.0.0.1 و 0.0.0.0",
+          ],
         },
         {
           cmd: "openssl s_client",
@@ -338,9 +828,60 @@ channel 2: open failed: connect failed: Connection refused
           example: "echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -subject -issuer -dates",
           try: "اعرف شهادة موقعك بتخلص إمتى، ومين اللي مصدرها.",
           practice: [
-            { lvl: 'سريع', t: R`شغّل أمر الدرس على [[example.com]].`, done: R`٤ سطور: [[subject=]] و [[issuer=]] و [[notBefore=]] و [[notAfter=]]. تاريخ [[notAfter]] هو آخر يوم الشهادة شغالة.` },
-            { lvl: 'تطبيق', t: R`اسأل «الشهادة هتخلص خلال ٣٠ يوم؟» من غير ما تحسب تواريخ: نفس أمر الدرس بس آخره [[openssl x509 -noout -checkend 2592000; echo $?]] (2592000 ثانية = ٣٠ يوم).`, done: R`لو قدامها أكتر من ٣٠ يوم بيطبع [[Certificate will not expire]] والكود 0، ولو أقل [[Certificate will expire]] والكود 1. الكود ده اللي هتستخدمه في سكربت مراقبة.` },
-            { lvl: 'تحدي', t: R`قارن موقع شهادته سليمة بموقع شهادته منتهية عمدًا: [[echo | openssl s_client -connect expired.badssl.com:443 -servername expired.badssl.com 2>/dev/null | grep 'Verify return code']]، وبعدين نفس الأمر على [[example.com]].`, done: R`[[expired.badssl.com]] بيطبع [[Verify return code: 10 (certificate has expired)]]، و [[example.com]] بيطبع [[Verify return code: 0 (ok)]]. ده نفس الفحص اللي المتصفح بيعمله قبل ما يقول «غير آمن».` },
+            { lvl: 'سريع', t: R`شغّل أمر الدرس على [[example.com]].`, done: R`٤ سطور: [[subject=]] و [[issuer=]] و [[notBefore=]] و [[notAfter=]]. تاريخ [[notAfter]] هو آخر يوم الشهادة شغالة.`, sol: R`~~~bash
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، OpenSSL 3.0)
+$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -subject -issuer -dates
+subject=CN = example.com
+issuer=C = US, O = SSL Corporation, CN = Cloudflare TLS Issuing ECC CA 3
+notBefore=Nov 24 23:48:34 2026 GMT
+notAfter=Feb 22 23:53:08 2027 GMT
+~~~
+
+**ليه كده:** [[s_client]] بيعمل اتصال TLS زي المتصفح وبيطبع الشهادة اللي السيرفر بعتها. [[echo |]] بيبعتله سطر فاضي فيقفل الاتصال بدل ما يستنى تكتب. [[-servername]] بيقول للسيرفر انت عايز أنهي موقع (SNI)، لأن سيرفر واحد ممكن يشيل شهادات مواقع كتير. [[2>/dev/null]] بيخفي رسايل الاتصال. و [[openssl x509]] بيقرا الشهادة من الـ pipe: [[subject]] الشهادة لمين، و [[issuer]] مين اللي مضاها (الـ CA)، و [[notBefore]] و [[notAfter]] الفترة اللي هي صالحة فيها، بتوقيت GMT.
+
+**الغلطة الشائعة:** تنسى [[-servername]] على سيرفر شايل كذا موقع (زي Cloudflare): ممكن ياخد شهادة افتراضية لموقع تاني أو الاتصال يفشل، فتفتكر الشهادة غلط وهي سليمة.` },
+            { lvl: 'تطبيق', t: R`اسأل «الشهادة هتخلص خلال ٣٠ يوم؟» من غير ما تحسب تواريخ: نفس أمر الدرس بس آخره [[openssl x509 -noout -checkend 2592000; echo $?]] (2592000 ثانية = ٣٠ يوم).`, done: R`لو قدامها أكتر من ٣٠ يوم بيطبع [[Certificate will not expire]] والكود 0، ولو أقل [[Certificate will expire]] والكود 1. الكود ده اللي هتستخدمه في سكربت مراقبة.`, sol: R`~~~bash
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -checkend 2592000; echo $?
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -checkend 31536000; echo $?
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -checkend 2592000; echo $?
+Certificate will not expire
+0
+$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | openssl x509 -noout -checkend 31536000; echo $?
+Certificate will expire
+1
+~~~
+
+**ليه كده:** [[-checkend N]] بيسأل «الشهادة هتكون خلصت بعد N ثانية من دلوقتي؟». الشهادة دي آخرها ٢٢ فبراير وقدامها أكتر من ٣٠ يوم، فطبع [[will not expire]] والكود 0. السطر التاني بسنة ([[31536000]] ثانية) عشان نشوف الحالة التانية: السنة أطول من الباقي، فطبع [[will expire]] والكود 1. الكود هو اللي السكربت هيعتمد عليه، مش النص.
+
+**الغلطة الشائعة:** تحسب الأيام بإيدك من نص [[notAfter]] بـ [[date -d]]: الصيغة والمنطقة الزمنية بيلخبطوا. [[-checkend]] بيعمل الحساب ويدّيك كود جاهز لـ [[if]].` },
+            { lvl: 'تحدي', t: R`قارن موقع شهادته سليمة بموقع شهادته منتهية عمدًا: [[echo | openssl s_client -connect expired.badssl.com:443 -servername expired.badssl.com 2>/dev/null | grep 'Verify return code']]، وبعدين نفس الأمر على [[example.com]].`, done: R`[[expired.badssl.com]] بيطبع [[Verify return code: 10 (certificate has expired)]]، و [[example.com]] بيطبع [[Verify return code: 0 (ok)]]. ده نفس الفحص اللي المتصفح بيعمله قبل ما يقول «غير آمن».`, sol: R`~~~bash
+echo | openssl s_client -connect expired.badssl.com:443 -servername expired.badssl.com 2>/dev/null | grep 'Verify return code'
+echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | grep 'Verify return code'
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ echo | openssl s_client -connect expired.badssl.com:443 -servername expired.badssl.com 2>/dev/null | grep 'Verify return code'
+    Verify return code: 10 (certificate has expired)
+$ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/null | grep 'Verify return code'
+Verify return code: 0 (ok)
+~~~
+
+**ليه كده:** [[s_client]] بيتحقق من الشهادة بنفس شهادات الـ CA اللي في الجهاز ([[ca-certificates]])، وبيكتب النتيجة في سطر [[Verify return code]]. [[0 (ok)]] معناها السلسلة سليمة والتاريخ صالح والـ CA معروف. [[10 (certificate has expired)]] معناها الشهادة خلصت: [[badssl.com]] موقع معمول للتجارب ده، وشهادته منتهية عن قصد. السطر الأول مزاح بمسافات لأن s_client بيطبعه جوه جزء تاني من التقرير في الحالة دي، و [[grep]] بيلاقيه في الحالتين.
+
+**الغلطة الشائعة:** تعتمد على كود خروج [[s_client]] نفسه: بيرجّع 0 حتى لو الشهادة منتهية (الاتصال نفسه نجح). الحكم من سطر [[Verify return code]]، أو [[-verify_return_error]] لو عايز الأمر يفشل:
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ echo | openssl s_client -connect expired.badssl.com:443 -servername expired.badssl.com > /dev/null 2>&1; echo "exit=$?"
+exit=0
+$ echo | openssl s_client -verify_return_error -connect expired.badssl.com:443 -servername expired.badssl.com > /dev/null 2>&1; echo "exit=$?"
+exit=1
+~~~` },
           ],
           deep: {
             why: "حد بيقولك إن الموقع بيطلع «Your connection is not private»، أو عايز تعرف شهادة SSL بتخلص إمتى قبل ما تخلص فعلًا وتوقّع الموقع.",
@@ -447,7 +988,15 @@ connect:errno=0
           ],
           sol: R`الأمر بيطبع 4 سطور: [[subject=CN = example.com]] (الدومين اللي الشهادة معمولة له)، و [[issuer=...]] زي [[O = Let's Encrypt]] (مين اللي مصدرها)، و [[notBefore=]] و [[notAfter=Dec 21 12:00:00 2026 GMT]]، وده تاريخ الانتهاء. شهادات Let's Encrypt مدتها قصيرة (90 يوم أو أقل)، فلو فاضل على الانتهاء أقل من 30 يوم، غالبًا التجديد التلقائي مش شغال.
 
-لو الـ issuer طلع اسم شركة أو proxy مش متوقع، يبقى فيه حاجة في الشبكة بتفتح الـ TLS وتقفله (شبكة شغل مثلًا)، جرّب من جهاز أو شبكة تانية. ولو مطلعش حاجة خالص، شيل [[2>/dev/null]] وشوف الـ error؛ غالبًا الدومين غلط أو بورت 443 مقفول. ومتنساش [[-servername]]، من غيرها ممكن تاخد شهادة موقع تاني على نفس السيرفر.`
+لو الـ issuer طلع اسم شركة أو proxy مش متوقع، يبقى فيه حاجة في الشبكة بتفتح الـ TLS وتقفله (شبكة شغل مثلًا)، جرّب من جهاز أو شبكة تانية. ولو مطلعش حاجة خالص، شيل [[2>/dev/null]] وشوف الـ error؛ غالبًا الدومين غلط أو بورت 443 مقفول. ومتنساش [[-servername]]، من غيرها ممكن تاخد شهادة موقع تاني على نفس السيرفر.`,
+          ref: [
+            { t: R`openssl-s_client(1)`, url: "https://docs.openssl.org/3.0/man1/openssl-s_client/" },
+            { t: R`openssl-x509(1): -checkend و -dates`, url: "https://docs.openssl.org/3.0/man1/openssl-x509/" },
+            { t: R`badssl.com: مواقع بشهادات غلط للتجربة`, url: "https://badssl.com/" },
+          ],
+          pre: [
+            "bash/curl",
+          ],
         },
         {
           cmd: "nmap",
@@ -459,9 +1008,81 @@ nmap -p 1-65535 203.0.113.10
 nmap -sV -p 22,80,443 203.0.113.10`,
           try: "من جهازك اعمل scan لسيرفر التجربة قبل ufw وبعده، وقارن.",
           practice: [
-            { lvl: 'سريع', t: R`شغّل [[python3 -m http.server 8000 &]] وبعدين [[nmap -p 8000,8001 127.0.0.1]].`, done: R`سطر [[8000/tcp open]] وسطر [[8001/tcp closed]]. closed معناها الجهاز رد «مفيش حد هنا»، مش إن فايروول قفله.` },
-            { lvl: 'تطبيق', t: R`اعرف البرنامج اللي ورا البورت: [[nmap -sV -p 8000 127.0.0.1]].`, done: R`عمود [[VERSION]] فيه [[SimpleHTTPServer]] ورقم نسخة Python. ده نفس اللي أي حد بيعمل scan لسيرفرك هيشوفه، وعشان كده [[-sV]] بيوريك إنت بتعلن عن إيه.` },
-            { lvl: 'تحدي', t: R`اعمل شبكة docker بتاعتك ([[docker network create scanlab]]) وكونتينرين عليها. في الأول شغّل سيرفر على [[0.0.0.0:8000]] وسيرفر على [[127.0.0.1:9000]]، ومن التاني [[nmap -p 8000,9000 اسم-الأول]]. وفي الآخر امسح الكونتينرات والشبكة.`, done: R`8000 [[open]] و 9000 [[closed]]، مع إن الاتنين شغالين لو سألت من جوه الكونتينر الأول بـ [[ss -tln]]. ده درس «127.0.0.1 و 0.0.0.0» شايفه من بره.` },
+            { lvl: 'سريع', t: R`شغّل [[python3 -m http.server 8000 &]] وبعدين [[nmap -p 8000,8001 127.0.0.1]].`, done: R`سطر [[8000/tcp open]] وسطر [[8001/tcp closed]]. closed معناها الجهاز رد «مفيش حد هنا»، مش إن فايروول قفله.`, sol: R`~~~bash
+python3 -m http.server 8000 &
+nmap -p 8000,8001 127.0.0.1
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، nmap 7.94)
+$ nmap -p 8000,8001 127.0.0.1
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-23 20:01 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.00025s latency).
+
+PORT     STATE  SERVICE
+8000/tcp open   http-alt
+8001/tcp closed vcom-tunnel
+
+Nmap done: 1 IP address (1 host up) scanned in 0.02 seconds
+~~~
+
+**ليه كده:** [[-p 8000,8001]] بيحدد البورتات بدل الألف بورت الافتراضيين. [[open]] يعني فيه برنامج قبل الاتصال (python). [[closed]] يعني الجهاز رد فورًا «مفيش حد هنا» (TCP RST). عمود [[SERVICE]] مجرد تخمين من جدول أسماء البورتات المشهورة ([[/usr/share/nmap/nmap-services]])، مش البرنامج الحقيقي: 8001 مفيهوش حاجة أصلًا واسمه طلع [[vcom-tunnel]].
+
+**الغلطة الشائعة:** تصدّق عمود [[SERVICE]] على إنه اللي شغال. ده اسم البورت في جدول؛ البرنامج الحقيقي بيبان بـ [[-sV]] (التمرين الجاي).` },
+            { lvl: 'تطبيق', t: R`اعرف البرنامج اللي ورا البورت: [[nmap -sV -p 8000 127.0.0.1]].`, done: R`عمود [[VERSION]] فيه [[SimpleHTTPServer]] ورقم نسخة Python. ده نفس اللي أي حد بيعمل scan لسيرفرك هيشوفه، وعشان كده [[-sV]] بيوريك إنت بتعلن عن إيه.`, sol: R`~~~bash
+nmap -sV -p 8000 127.0.0.1
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container والسيرفر لسه شغال)
+$ nmap -sV -p 8000 127.0.0.1
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-23 20:01 UTC
+Nmap scan report for localhost (127.0.0.1)
+Host is up (0.00020s latency).
+
+PORT     STATE SERVICE VERSION
+8000/tcp open  http    SimpleHTTPServer 0.6 (Python 3.12.3)
+
+Service detection performed. Please report any incorrect results at https://nmap.org/submit/ .
+Nmap done: 1 IP address (1 host up) scanned in 6.32 seconds
+~~~
+
+**ليه كده:** [[-sV]] بيتكلم مع البرنامج نفسه (بيبعت طلبات تجريبية ويقرا الرد، هنا الـ header [[Server: SimpleHTTP/0.6 Python/3.12.3]])، فعرف إنه HTTP وعرف البرنامج ونسخة Python بالظبط. عشان كده خد ٦ ثواني بدل جزء من الثانية. و [[SERVICE]] بقى [[http]] الحقيقي بدل [[http-alt]] بتاع الجدول.
+
+**الغلطة الشائعة:** تسيب السيرفر بتاعك يعلن عن نسخته بالظبط: أي حد بيعمل [[-sV]] بيعرف النسخة ويدوّر على ثغراتها. في nginx مثلًا [[server_tokens off;]] بيشيل الرقم.` },
+            { lvl: 'تحدي', t: R`اعمل شبكة docker بتاعتك ([[docker network create scanlab]]) وكونتينرين عليها. في الأول شغّل سيرفر على [[0.0.0.0:8000]] وسيرفر على [[127.0.0.1:9000]]، ومن التاني [[nmap -p 8000,9000 اسم-الأول]]. وفي الآخر امسح الكونتينرات والشبكة.`, done: R`8000 [[open]] و 9000 [[closed]]، مع إن الاتنين شغالين لو سألت من جوه الكونتينر الأول بـ [[ss -tln]]. ده درس «127.0.0.1 و 0.0.0.0» شايفه من بره.`, sol: R`~~~bash
+docker network create scanlab > /dev/null
+# --mac-address اختياري: بيحدد MAC مخترع بدل اللي Docker بيولّده
+docker run -d --name scan1 --network scanlab --mac-address 02:00:00:00:00:31 bash-lab-net bash -c "python3 -m http.server 8000 --bind 0.0.0.0 & python3 -m http.server 9000 --bind 127.0.0.1 & wait" > /dev/null
+docker exec scan1 ss -tln | grep -E "8000|9000"
+docker run --rm --network scanlab bash-lab-net nmap -p 8000,9000 scan1
+docker rm -f scan1 > /dev/null; docker network rm scanlab
+~~~
+
+~~~text اتشغّل فعلًا (Docker Desktop على ويندوز من Git Bash؛ bash-lab-net صورة أوبونتو 24.04 فيها python3 و nmap، والـ MAC متحدد بـ --mac-address عشان ميظهرش عنوان حقيقي)
+$ docker network create scanlab > /dev/null
+$ docker run -d --name scan1 --network scanlab --mac-address 02:00:00:00:00:31 bash-lab-net bash -c "python3 -m http.server 8000 --bind 0.0.0.0 & python3 -m http.server 9000 --bind 127.0.0.1 & wait" > /dev/null
+$ docker exec scan1 ss -tln | grep -E "8000|9000"
+LISTEN 0      5            0.0.0.0:8000       0.0.0.0:*          
+LISTEN 0      5          127.0.0.1:9000       0.0.0.0:*          
+$ docker run --rm --network scanlab bash-lab-net nmap -p 8000,9000 scan1
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-23 20:09 UTC
+Nmap scan report for scan1 (172.20.0.2)
+Host is up (0.000066s latency).
+rDNS record for 172.20.0.2: scan1.scanlab
+
+PORT     STATE  SERVICE
+8000/tcp open   http-alt
+9000/tcp closed cslistener
+MAC Address: 02:00:00:00:00:31 (Unknown)
+
+Nmap done: 1 IP address (1 host up) scanned in 0.13 seconds
+$ docker rm -f scan1 > /dev/null; docker network rm scanlab
+scanlab
+~~~
+
+**ليه كده:** الاتنين شغالين جوه [[scan1]] زي ما [[ss]] بيوري، بس [[9000]] سامع على [[127.0.0.1]] بس، فمن container تاني على نفس الشبكة طلع [[closed]]: الـ kernel بتاع [[scan1]] رفض الاتصال اللي جاي على كارت الشبكة. و [[8000]] على [[0.0.0.0]] فبان [[open]]. Docker بيدّي كل container على شبكة بتاعتك DNS باسمه، فـ [[nmap scan1]] اشتغل بالاسم، و nmap طبع عنوان الـ MAC لأنه على نفس الشبكة.
+
+**الغلطة الشائعة:** تعمل scan لجهاز أو سيرفر مش بتاعك عشان «تجرّب». ده ممكن يتحسب هجوم، وشركات السيرفرات بتقفل الحسابات بسببه. جرّب على containers بتاعتك زي هنا، أو على [[scanme.nmap.org]] اللي nmap نفسهم سامحين بيه.` },
           ],
           mac: ["diff", "[[brew install nmap]]."],
           deep: {
@@ -574,7 +1195,16 @@ PORT     STATE    SERVICE
           ],
           sol: R`قبل ufw، [[nmap IP]] بيطلّع جدول [[PORT STATE SERVICE]] زي [[22/tcp open ssh]] و [[80/tcp open http]] و [[443/tcp open https]]، ولو فيه [[5432/tcp open postgresql]] أو [[3000/tcp open]] يبقى دي حاجات مكشوفة للنت. بعد [[sudo ufw default deny incoming]] و [[sudo ufw allow 22,80,443/tcp]] و [[sudo ufw enable]]، نفس الـ scan هيطلّع التلاتة دول بس، والباقي [[filtered]] أو مش هيظهر.
 
-[[nmap IP]] بيفحص أشهر 1000 بورت بس، فبورت زي 8123 ممكن يفوته؛ استخدم [[-p-]] للكل. ولو بورت منشور من Docker لسه ظاهر open بعد ufw، ده مش غلط في الـ scan: Docker بيكتب قواعد iptables بتعدّي ufw. وافحص سيرفراتك انت بس.`
+[[nmap IP]] بيفحص أشهر 1000 بورت بس، فبورت زي 8123 ممكن يفوته؛ استخدم [[-p-]] للكل. ولو بورت منشور من Docker لسه ظاهر open بعد ufw، ده مش غلط في الـ scan: Docker بيكتب قواعد iptables بتعدّي ufw. وافحص سيرفراتك انت بس.`,
+          ref: [
+            { t: R`nmap(1) Reference Guide`, url: "https://nmap.org/book/man.html" },
+            { t: R`Nmap: Port Scanning Basics (open و closed و filtered)`, url: "https://nmap.org/book/man-port-scanning-basics.html" },
+            { t: R`Nmap: Service and Version Detection (-sV)`, url: "https://nmap.org/book/man-version-detection.html" },
+          ],
+          pre: [
+            "bash/127.0.0.1 و 0.0.0.0",
+            "bash/ss / lsof",
+          ],
         },
         {
           cmd: "tcpdump",
@@ -585,9 +1215,68 @@ sudo tcpdump -i any -n host 198.51.100.7
 sudo tcpdump -i any -n port 443 -w capture.pcap`,
           try: "شغّله على port 80، وافتح الموقع بـ http من جهازك، وشوف الطلب وصل.",
           practice: [
-            { lvl: 'سريع', t: R`في ترمنال [[sudo tcpdump -i lo -n -c 3 port 8000]]، وفي التاني [[curl -s 127.0.0.1:8000 > /dev/null]] (والسيرفر شغال). اكتب الـ IP مش [[localhost]]: localhost بيجرب IPv6 ([[::1]]) الأول، وده بيزوّد سطور تانية.`, done: R`٣ سطور وبعدها بيقف لوحده: الأول فيه [[Flags [S] ]] والتاني [[Flags [S.] ]] والتالت [[Flags [.] ]]. دول الـ three-way handshake بتاع TCP.` },
-            { lvl: 'تطبيق', t: R`شوف الطلب نفسه كنص: [[sudo tcpdump -i lo -n -A -c 10 port 8000]] وابعت نفس الـ curl.`, done: R`وسط الناتج فيه [[GET / HTTP/1.1]] و [[User-Agent: curl/]] ورقم النسخة. يعني HTTP من غير S بيتبعت نص مقروء لأي حد في النص.` },
-            { lvl: 'تحدي', t: R`سجّل في ملف: [[sudo tcpdump -i lo -n -w cap.pcap port 8000]]، وابعت ٣ طلبات [[curl -s 127.0.0.1:8000]]، واقفل بـ Ctrl+C، وبعدين اقرا الملف: [[tcpdump -r cap.pcap -n | grep -c 'Flags \[S\]']].`, done: R`بيطبع [[3]]: طلب جديد واحد لكل curl. والملف [[cap.pcap]] نفسه ينفع تفتحه في Wireshark على جهازك.` },
+            { lvl: 'سريع', t: R`في ترمنال [[sudo tcpdump -i lo -n -c 3 port 8000]]، وفي التاني [[curl -s 127.0.0.1:8000 > /dev/null]] (والسيرفر شغال). اكتب الـ IP مش [[localhost]]: localhost بيجرب IPv6 ([[::1]]) الأول، وده بيزوّد سطور تانية.`, done: R`٣ سطور وبعدها بيقف لوحده: الأول فيه [[Flags [S] ]] والتاني [[Flags [S.] ]] والتالت [[Flags [.] ]]. دول الـ three-way handshake بتاع TCP.`, sol: R`~~~bash
+sudo tcpdump -i lo -n -c 3 port 8000 &
+sleep 1; curl -s 127.0.0.1:8000 > /dev/null; wait $!
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، tcpdump 4.99، والسيرفر شغال على 8000)
+$ sudo tcpdump -i lo -n -c 3 port 8000 & sleep 1; curl -s 127.0.0.1:8000 > /dev/null; wait $!
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+20:02:46.174168 IP 127.0.0.1.35726 > 127.0.0.1.8000: Flags [S], seq 1964985872, win 65495, options [mss 65495,sackOK,TS val 3829829291 ecr 0,nop,wscale 10], length 0
+20:02:46.174184 IP 127.0.0.1.8000 > 127.0.0.1.35726: Flags [S.], seq 3149405010, ack 1964985873, win 65483, options [mss 65495,sackOK,TS val 1692488029 ecr 3829829291,nop,wscale 10], length 0
+20:02:46.174196 IP 127.0.0.1.35726 > 127.0.0.1.8000: Flags [.], ack 1, win 64, options [nop,nop,TS val 3829829291 ecr 1692488029], length 0
+3 packets captured
+26 packets received by filter
+0 packets dropped by kernel
+~~~
+
+**ليه كده:** (هنا في ترمنال واحد: tcpdump في الخلفية بـ [[&]]، و [[sleep 1]] يدّيله وقت يبدأ، و [[wait $!]] يستنى لحد ما يقف.) كل سطر باكت: الوقت، والعنوان والبورت من > لـ، والـ Flags. [[S]] = SYN «عايز أتصل» من curl (بورت عشوائي 35726) للسيرفر، و [[S.]] = SYN-ACK «ماشي» من السيرفر، و [[.]] = ACK «تمام» من curl. دول الـ three-way handshake، وبعدهم [[-c 3]] وقّف الالتقاط. [[-n]] بيسيب الأرقام زي ما هي من غير ما يحوّلها لأسماء. والـ [[26 packets received by filter]]: الفلتر شاف باقي الطلب كمان (والـ lo بيعدّ الباكت مرتين)، بس [[-c 3]] طبع ٣ بس.
+
+**الغلطة الشائعة:** [[tcpdump]] من غير [[-i]]: هيختار أول كارت (غالبًا [[eth0]]) ومش هتشوف حاجة لأن الطلب على [[lo]]. وعلى سيرفر حقيقي من غير [[port]] أو [[host]] هيطبع آلاف السطور في ثانية، منها جلسة الـ SSH بتاعتك نفسها.` },
+            { lvl: 'تطبيق', t: R`شوف الطلب نفسه كنص: [[sudo tcpdump -i lo -n -A -c 10 port 8000]] وابعت نفس الـ curl.`, done: R`وسط الناتج فيه [[GET / HTTP/1.1]] و [[User-Agent: curl/]] ورقم النسخة. يعني HTTP من غير S بيتبعت نص مقروء لأي حد في النص.`, sol: R`~~~bash
+sudo tcpdump -i lo -n -A -c 10 port 8000 2>/dev/null | grep -aE "GET /|Host:|User-Agent" &
+sleep 1; curl -s 127.0.0.1:8000 > /dev/null; wait $!
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container؛ grep بيطلّع سطور الطلب بس من وسط الناتج الطويل)
+$ sudo tcpdump -i lo -n -A -c 10 port 8000 2>/dev/null | grep -aE "GET /|Host:|User-Agent" & sleep 1; curl -s 127.0.0.1:8000 > /dev/null; wait $!
+..MB.V..GET / HTTP/1.1
+Host: 127.0.0.1:8000
+User-Agent: curl/8.5.0
+~~~
+
+**ليه كده:** [[-A]] بيطبع محتوى كل باكت كـ ASCII. الطلب HTTP نص عادي، فظهر زي ما curl كتبه: [[GET / HTTP/1.1]] و [[Host:]] و [[User-Agent: curl/8.5.0]]. الحروف الغريبة قبل [[GET]] هي آخر بايتات الـ TCP header اتطبعت كحروف. [[grep -a]] بيعامل الناتج كنص حتى لو فيه بايتات مش مقروءة، و [[2>/dev/null]] بيشيل رسايل tcpdump نفسه.
+
+**الغلطة الشائعة:** تفتكر إن HTTP العادي «محدش هيشوفه». أي حد على نفس الشبكة أو في الطريق (واي فاي عام، راوتر) يقدر يعمل نفس الأمر ده ويقرا الطلب كله، ومعاه أي باسورد أو cookie. عشان كده HTTPS.` },
+            { lvl: 'تحدي', t: R`سجّل في ملف: [[sudo tcpdump -i lo -n -w cap.pcap port 8000]]، وابعت ٣ طلبات [[curl -s 127.0.0.1:8000]]، واقفل بـ Ctrl+C، وبعدين اقرا الملف: [[tcpdump -r cap.pcap -n | grep -c 'Flags \[S\]']].`, done: R`بيطبع [[3]]: طلب جديد واحد لكل curl. والملف [[cap.pcap]] نفسه ينفع تفتحه في Wireshark على جهازك.`, sol: R`~~~bash
+sudo tcpdump -i lo -n -w cap.pcap port 8000 &
+T=$!; sleep 1
+for i in 1 2 3; do curl -s 127.0.0.1:8000 > /dev/null; done
+sleep 1; sudo pkill -INT -x tcpdump; wait $T
+ls -l cap.pcap | cut -d" " -f3-5
+tcpdump -r cap.pcap -n | grep -c 'Flags \[S\]'
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container)
+$ sudo tcpdump -i lo -n -w cap.pcap port 8000 & T=$!; sleep 1
+tcpdump: listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+$ for i in 1 2 3; do curl -s 127.0.0.1:8000 > /dev/null; done
+$ sleep 1; sudo pkill -INT -x tcpdump; wait $T
+38 packets captured
+76 packets received by filter
+0 packets dropped by kernel
+$ ls -l cap.pcap | cut -d" " -f3-5
+tcpdump tcpdump 4568
+$ tcpdump -r cap.pcap -n | grep -c 'Flags \[S\]'
+reading from file cap.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+3
+~~~
+
+**ليه كده:** [[-w]] بيكتب الباكتات الخام في ملف بدل ما يطبعها. [[pkill -INT]] هو نفس Ctrl+C: tcpdump بيقفل الملف صح ويطبع العدد (٣٨ باكت لـ ٣ طلبات كاملة). الملف ملك يوزر [[tcpdump]] مش root ولا ali: tcpdump على أوبونتو بيتنازل عن صلاحيات root ليوزر عادي اسمه tcpdump (خيار [[-Z]] في [[man tcpdump]])، وبيخلّي الملف ملكه. [[-r]] بيقرا الملف من غير sudo، و [[Flags \[S\]]] بيمسك الـ SYN لوحده بس (مش [[S.]]) لأن [[\[]] بيخلّي القوس حرف عادي في الـ regex. ٣ SYN = ٣ اتصالات جديدة = ٣ curl. سطر [[reading from file]] على stderr فـ [[grep -c]] معدّهوش.
+
+**الغلطة الشائعة:** تقفل tcpdump بـ [[kill -9]]: آخر الباكتات اللي لسه في الذاكرة مش هتتكتب، والملف ممكن يبقى ناقص. Ctrl+C أو [[-INT]] بس.` },
           ],
           mac: ["diff", "موجود على الماك، بس استخدم [[-i en0]] بدل [[-i any]]."],
           deep: {
@@ -713,7 +1402,15 @@ tcpdump موجود، بس مفيش [[-i any]]: استخدم اسم الكارت 
           ],
           sol: R`لما تفتح [[http://IP]] من جهازك هتشوف سطور زي [[IP 198.51.100.7.52344 > 203.0.113.10.80: Flags [S], ...]]، وده أول packet في الـ handshake، وبعده [[Flags [S.]]] الرد، و [[Flags [.]]]، وبعدين packet فيه [[length]] أكبر وده الطلب نفسه (تقدر تشوف [[GET / HTTP/1.1]] لو زوّدت [[-A]]). وبعد 20 packet بيقف لوحده بسبب [[-c 20]].
 
-لو مظهرش حاجة: يا إما الموقع بيحوّل لـ https فالمتصفح راح 443 على طول (جرّب [[curl http://IP]] بدل المتصفح)، يا إما فيه Cloudflare قدام السيرفر فالطلب جاي من IP بتاعها مش بتاعك. وعلى الماك [[-i en0]] بدل [[-i any]].`
+لو مظهرش حاجة: يا إما الموقع بيحوّل لـ https فالمتصفح راح 443 على طول (جرّب [[curl http://IP]] بدل المتصفح)، يا إما فيه Cloudflare قدام السيرفر فالطلب جاي من IP بتاعها مش بتاعك. وعلى الماك [[-i en0]] بدل [[-i any]].`,
+          ref: [
+            { t: R`tcpdump(1)`, url: "https://www.tcpdump.org/manpages/tcpdump.1.html" },
+            { t: R`pcap-filter(7): port و host و tcp[tcpflags]`, url: "https://www.tcpdump.org/manpages/pcap-filter.7.html" },
+          ],
+          pre: [
+            "bash/nc",
+            "bash/grep",
+          ],
         },
         {
           cmd: "nethogs",
@@ -820,7 +1517,15 @@ To run nethogs without being root, you need to enable capabilities on the progra
           ],
           sol: R`[[sudo nethogs]] بيفتح جدول لايف فيه [[PID USER PROGRAM DEV SENT RECEIVED]]. وانت بتعمل [[docker compose pull]] هتلاقي [[dockerd]] (أو [[containerd]]، حسب إعداد Docker) طالع فوق وعمود RECEIVED فيه أرقام كبيرة بالـ KB/sec، لأن الـ daemon هو اللي بيحمّل الـ layers مش أمر docker اللي كتبته. [[m]] بيبدّل بين السرعة والإجمالي، و [[q]] بيخرج.
 
-لو ظهر [[unknown TCP]] كتير، دي اتصالات nethogs مش قادر يربطها ببرنامج (غالبًا من جوه containers). ولو الجدول فاضي خالص، اتأكد إنك شغّلته بـ sudo. وعلى الماك مفيش nethogs، استخدم تاب Network في Activity Monitor.`
+لو ظهر [[unknown TCP]] كتير، دي اتصالات nethogs مش قادر يربطها ببرنامج (غالبًا من جوه containers). ولو الجدول فاضي خالص، اتأكد إنك شغّلته بـ sudo. وعلى الماك مفيش nethogs، استخدم تاب Network في Activity Monitor.`,
+          ref: [
+            { t: R`nethogs(8) (Ubuntu noble)`, url: "https://manpages.ubuntu.com/manpages/noble/man8/nethogs.8.html" },
+            { t: R`NetHogs على GitHub`, url: "https://github.com/raboof/nethogs" },
+          ],
+          pre: [
+            "bash/wget",
+            "bash/sort و uniq",
+          ],
         }
       ]
     }
