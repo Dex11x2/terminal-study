@@ -2629,6 +2629,229 @@ HasExited after 2s: True
 - [[busy-paused]] لسه [[CloseMainWindow: False]] طول ما السؤال مفتوح: ده طبيعي لأي modal باين، الفرق إن اليوزر شايفه.` },
           ],
         },
+        {
+          cmd: "المتصفح الآلي معلّق مش الموقع واقع",
+          title: "سكربت الأتمتة بيقول Timeout على كل صفحة بعد أمر اتوقف في النص: قبل ما تقول «الموقع واقع» اسأل السيرفر بأداة تانية مالهاش علاقة بالعميل (curl -w)، ولو رد في ثانية يبقى العيب في العميل: افتحه من جديد",
+          learn: R`تفرّق بين «السيرفر مبيردش» و «العميل بتاعي مش قادر يبعت». تسأل السيرفر بأداة مستقلة مبتشاركش العميل في أي حاجة ([[curl -s -o /dev/null -w "%{http_code} %{time_total}s"]] أو [[Invoke-WebRequest]])، وتقرا الرقمين. وتشوف في معمل عميل عنده اتصال واحد، وخطوة اتقطعت سابت stream مفتوح ماسكه، فكل طلب بعده بيستنى في الطابور لحد الـ timeout، وعميل جديد بيفتح نفس الصفحة في ملّي ثانية. وتعرف ليه timeout الـ socket مبيشتغلش على طلب لسه مستني socket.`,
+          out: R`[[1) 200 in 10ms]]، وبعد الخطوة اللي اتقطعت [[2) goto /: Timeout 3000ms exceeded]]، وفي نفس الوقت [[curl while the robot waits: 200 0.001283s]]، وعميل جديد [[3) 200 in 2ms]]. و [[probe.sh]]: [[server OK: 200 in 0.008245s -> the problem is in the client]]، ولما السيرفر يقف: [[curl exit 7 (no answer)]].`,
+          desc: R`سكربت أتمتة (Playwright أو Puppeteer أو أي «متصفح آلي») بيفتح صفحات الموقع ويختبرها. أمر اتوقف في النص (Ctrl+C، أو خطوة علّقت)، ومن ساعتها كل [[page.goto]] بيقع: [[Timeout 60000ms exceeded]]، حتى مع [[waitUntil: 'domcontentloaded']]. أول فكرة: «الموقع وقع».
+1. **العَرَض:** كل فتح صفحة من السكربت بيقع بـ timeout.
+2. **التضييق:** اسأل السيرفر **بأداة تانية**: [[curl -s -o /dev/null -w "%{http_code} %{time_total}s" URL]] → [[200]] في ثانية. السيرفر سليم.
+3. **السبب:** العيب في العميل: المتصفح الآلي فضل في حالة بايظة من الأمر اللي اتقطع (اتصالات مفتوحة، صفحة معلّقة، profile مقفول). في المعمل: عميل عنده اتصال واحد، والخطوة اللي اتقطعت سابت stream مفتوح ماسكه، فأي طلب جديد بيستنى في الطابور.
+4. **الحل:** اقفل المتصفح الآلي وافتح واحد جديد. في الحالة الأصلية الصفحة فتحت في ٠٫٩ ثانية.
+5. **التأكيد:** نفس الصفحة من العميل الجديد بترجع، و [[curl]] لسه سريع.`,
+          example: R`curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" http://127.0.0.1:3207/
+curl -s -o /dev/null -w "%{http_code} connect=%{time_connect}s first-byte=%{time_starttransfer}s total=%{time_total}s\n" http://127.0.0.1:3207/
+node robot.js
+sh probe.sh http://127.0.0.1:3207/
+# Windows (PowerShell):
+(Invoke-WebRequest http://127.0.0.1:3207/ -TimeoutSec 5).StatusCode`,
+          lines: [
+            R`[[-s]] من غير progress، [[-o /dev/null]] ارمي الصفحة نفسها، [[-w]] اطبع بس اللي يهمني: [[%{http_code}]] كود الرد و [[%{time_total}]] الوقت كله بالثواني.`,
+            R`نفس السؤال مفصّل: [[time_connect]] لحد ما الاتصال اتفتح، و [[time_starttransfer]] لحد أول بايت من الرد (ده وقت السيرفر وهو بيفكر). لو الاتصال بطيء يبقى شبكة، ولو أول بايت بطيء يبقى التطبيق.`,
+            R`العميل التجريبي: صفحة، وبعدين خطوة «اتقطعت» وسابت stream مفتوح، وبعدين صفحة تانية، وبعدين عميل جديد.`,
+            R`سكربت بيسأل السيرفر ويقول العيب فين: السيرفر، ولا التطبيق، ولا العميل.`,
+            R`من PowerShell: [[Invoke-WebRequest]] أداة مستقلة برضه. [[-TimeoutSec 5]] عشان متستناش للأبد. [[.StatusCode]] = [[200]].`,
+          ],
+          try: R`شغّل [[server.js]]، وبعدين [[robot.js]]، وفي ترمنال تاني وانت مستني [[2)]] اعمل [[curl -w]]. وبعدين اقفل [[server.js]] وشغّل [[probe.sh]]: إيه اللي اتغيّر في الرسالة وكود الخروج؟`,
+          pre: [{ to: "diag/السيرفر ولا جهازي؟", why: R`نفس السؤال على مستوى الشبكة: العيب عندي ولا عنده` }, { to: "diag/Chrome headless و --user-data-dir نسبي", why: R`مشاكل المتصفح الآلي والـ profile` }, "bash/curl -w '%{http_code}'"],
+          teach: R`## ١. المعمل: موقع سليم، وعميل عنده اتصال واحد
+
+~~~js server.js
+// server.js: a lab site. "/" answers fast, "/live" is a stream that never ends (like a live-updates page)
+const http = require('http');
+http.createServer((req, res) => {
+  if (req.url === '/live') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    const t = setInterval(() => res.write('data: tick\n\n'), 1000);
+    req.on('close', () => clearInterval(t));
+    return;
+  }
+  if (req.url !== '/') { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found\n'); }
+  res.writeHead(200, { 'Content-Type': 'text/html' });
+  res.end('<h1>shop lab</h1>\n');
+}).listen(3207, () => console.log('lab site on 3207, pid', process.pid));
+~~~
+
+~~~js robot.js
+// robot.js: an automation client with ONE connection, like a browser profile that is still busy
+const http = require('http');
+const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
+function goto(path, ms, a = agent) {
+  const t0 = Date.now();
+  return new Promise((resolve, reject) => {
+    const req = http.get({ host: '127.0.0.1', port: 3207, path, agent: a }, res => {
+      res.resume(); res.on('end', () => { clearTimeout(timer); resolve($__bt$__{res.statusCode} in $__{Date.now() - t0}ms$__bt); });
+    });
+    const timer = setTimeout(() => { req.destroy(); reject(new Error($__btgoto $__{path}: Timeout $__{ms}ms exceeded$__bt)); }, ms);
+  });
+}
+(async () => {
+  console.log('1)', await goto('/', 5000));
+  http.get({ host: '127.0.0.1', port: 3207, path: '/live', agent }, res => res.resume()); // the interrupted step: a stream left open
+  try { console.log('2)', await goto('/', 3000)); } catch (e) { console.log('2)', e.message); }
+  const fresh = new http.Agent({ keepAlive: true, maxSockets: 1 });              // a fresh browser
+  console.log('3)', await goto('/', 5000, fresh));
+  process.exit(0);
+})();
+~~~
+
+- [[maxSockets: 1]]: العميل بيفتح اتصال واحد بس، وأي طلب تاني بيستنى لحد ما يفضى. المتصفحات الحقيقية عندها حد للاتصالات لكل موقع، وأدوات الأتمتة عندها حالة (صفحات مفتوحة، طلبات معلّقة) بتفضل بعد ما أمر يتقطع.
+- [[/live]] بيبعت كل ثانية ومبيخلصش، زي صفحة تحديثات لايف. الخطوة ٢ فتحته ومستنتش، فالاتصال الوحيد بقى مشغول للأبد.
+- [[fresh]] = عميل جديد، زي ما تقفل المتصفح الآلي وتفتح واحد.
+
+## ٢. العَرَض، والسؤال المستقل في نفس اللحظة
+
+~~~text node robot.js   (وفي ترمنال تاني curl أثناء ما هو مستني)
+1) 200 in 10ms
+curl while the robot waits: 200 0.001283s
+2) goto /: Timeout 3000ms exceeded
+3) 200 in 2ms
+~~~
+
+- [[2)]]: نفس الصفحة اللي فتحت في 10ms، دلوقتي timeout.
+- [[curl]] في **نفس اللحظة**: [[200]] في ملّي ثانية ونص. السيرفر بيرد عادي.
+- [[3)]]: عميل جديد، نفس الصفحة، 2ms.
+
+السيرفر كان سليم طول الوقت. لو كنت صدّقت الـ timeout، كنت هتعمل restart للسيرفر (ومش هيفرق، لأن العميل لسه بايظ) أو تدوّر في لوجات الموقع على حاجة مش موجودة.
+
+**[[curl]] مستقل بجد:** بروسس تاني، واتصال جديد، ومفيش cookies ولا cache ولا profile مشترك مع العميل. ده اللي بيخلّي إجابته شهادة عن السيرفر لوحده.
+
+## ٣. اقرا أرقام [[curl -w]]
+
+~~~text
+$ curl -s -o /dev/null -w "%{http_code} connect=%{time_connect}s first-byte=%{time_starttransfer}s total=%{time_total}s\n" http://127.0.0.1:3207/
+200 connect=0.000683s first-byte=0.001283s total=0.001326s
+~~~
+
+| الرقم | معناه | لو كبير |
+|---|---|---|
+| [[time_connect]] | لحد ما الاتصال اتفتح | شبكة، أو firewall، أو السيرفر مش بيقبل اتصالات |
+| [[time_starttransfer]] | لحد أول بايت من الرد | التطبيق بطيء (قاعدة بيانات، حسبة) |
+| [[time_total]] | لحد آخر بايت | الصفحة كبيرة أو الشبكة بطيئة |
+| [[http_code]] [[000]] | مفيش رد خالص | السيرفر واقف أو مش واصل |
+
+## ٤. فخ في الكود: timeout مبيشتغلش
+
+أول نسخة من [[robot.js]] كانت بـ [[req.setTimeout(ms, …)]]، والخطوة ٢ **علّقت للأبد** من غير ما تقول timeout. [[req.setTimeout]] بيتحسب على الـ socket، والطلب ده لسه مستني socket في الطابور، فالعدّاد مبدأش أصلًا. الحل اللي فوق: [[setTimeout]] عادي على العملية كلها بيعمل [[req.destroy()]]. (وده نفس اللي أدوات الأتمتة بتعمله: [[page.goto]] ليه timeout على العملية كلها.)
+
+## ٥. سكربت بيقول العيب فين
+
+~~~sh probe.sh
+#!/bin/sh
+# probe.sh URL: ask the server directly, with a tool that shares nothing with the stuck client
+url=$__{1:?usage: probe.sh URL}
+out=$(curl -s -o /dev/null --max-time 10 -w "%{http_code} %{time_total}" "$url"); code=$?
+set -- $out
+if [ "$code" -ne 0 ]; then echo "SERVER? curl exit $code (no answer) -> look at the server"; exit 1; fi
+case $1 in
+  2*|3*) echo "server OK: $1 in $__{2}s -> the problem is in the client (restart the browser/profile)";;
+  *)     echo "server answers but with $1 in $__{2}s -> look at the app"; exit 2;;
+esac
+~~~
+
+~~~text
+$ sh probe.sh http://127.0.0.1:3207/; echo "exit=$?"
+server OK: 200 in 0.008245s -> the problem is in the client (restart the browser/profile)
+exit=0
+$ sh probe.sh http://127.0.0.1:3207/missing-page; echo "exit=$?"
+server answers but with 404 in 0.002332s -> look at the app
+exit=2
+$ taskkill //PID 26124 //F        # stop the lab server
+$ sh probe.sh http://127.0.0.1:3207/; echo "exit=$?"
+SERVER? curl exit 7 (no answer) -> look at the server
+exit=1
+~~~
+
+- [[--max-time 10]]: الـ probe نفسه مبيعلّقش.
+- [[code=$?]] كود [[curl]] نفسه: [[0]] = جاله رد (أي رد)، [[7]] = مقدرش يتصل، [[28]] = timeout.
+- [[set -- $out]] بيقسّم [["200 0.008"]] لـ [[$1]] و [[$2]].
+- تلات إجابات بتلات أكواد خروج، فينفع يتحط في سكربت قبل ما يعيد تشغيل أي حاجة.
+
+ومن PowerShell:
+
+~~~text pwsh
+PS> $r = Invoke-WebRequest http://127.0.0.1:3207/ -TimeoutSec 5; "$($r.StatusCode) $($r.Content.Trim())"
+200 <h1>shop lab</h1>
+~~~
+
+(لو السيرفر مبعتش [[Content-Type]] نصي، [[Content]] بيرجع بايتات و [[.Trim()]] بيقع بـ [[Method invocation failed because [System.Byte] does not contain a method named 'Trim'.]]. ده حصل في أول نسخة من المعمل قبل ما نضيف [[text/html]].)
+
+## ٦. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| restart للسيرفر | السيرفر سليم، والعميل لسه بايظ، فالـ timeout هيفضل |
+| تزوّد الـ timeout لـ ١٢٠ ثانية | الطلب مستني اتصال مش هيفضى، فهيستنى أطول ويقع برضه |
+| [[waitUntil: 'domcontentloaded']] بدل [[load]] | جربناها في الحالة الأصلية: نفس الـ timeout، لأن الطلب مبيوصلش للسيرفر أصلًا |
+| تسأل السيرفر من نفس العميل | العميل هو المشكوك فيه، ومش هيشهد على نفسه |`,
+          deep: {
+            why: R`أي عَرَض شايفه من خلال أداة هو عَرَض للأداة **و** للسيرفر مع بعض. الـ timeout معناه «العميل مستلمش رد في الوقت ده»، ومبيقولش السبب في أنهي ناحية. الأداة المستقلة بتشيل نص المعادلة: لو هي جالها رد، العيب في النص التاني.`,
+            how: R`(١) [[curl -s -o /dev/null -w "%{http_code} %{time_total}s"]] على نفس الرابط. (٢) [[200]] سريع = السيرفر تمام، العيب في العميل: اقفله وافتح واحد جديد (أو profile جديد). (٣) [[4xx]] أو [[5xx]] = السيرفر بيرد بغلط: لوجات التطبيق. (٤) مفيش رد ([[000]]، exit [[7]] أو [[28]]) = السيرفر أو الشبكة. (٥) بعد الحل: نفس الصفحة من العميل، و [[curl]] تاني.`,
+            when: R`سكربت أتمتة أو اختبار E2E بقى يقع بـ timeout فجأة، خصوصًا بعد أمر اتقطع أو خطوة علّقت، أو تطبيق (موبايل، ديسكتوب) بيقول «مفيش اتصال» والموقع فاتح عندك، أو أي مرة هتقول فيها «الموقع واقع».`,
+            mistakes: R`- تحكم إن السيرفر واقع من رسالة العميل.
+- تعيد تشغيل السيرفر قبل ما تسأله.
+- تزوّد الـ timeout.
+- تختبر السيرفر من نفس العميل البايظ.
+- [[req.setTimeout]] وتفتكره timeout على الطلب كله.
+- [[curl]] من غير [[--max-time]] في سكربت.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: Node 24 للسيرفر والعميل، و [[curl]] من Git Bash، و pwsh 7.7.1. العميل التجريبي ([[robot.js]]) بيقلّد العَرَض باتصال واحد مشغول، مش متصفح حقيقي. رسالة [[Timeout 60000ms exceeded]] و [[waitUntil]] والـ ٠٫٩ ثانية من الحالة الأصلية (Playwright)، ومتعادتش هنا.`,
+          ref: [
+            { t: "curl --write-out variables", url: "https://everything.curl.dev/usingcurl/verbose/writeout.html" },
+            { t: "curl exit codes", url: "https://everything.curl.dev/cmdline/exitcode.html" },
+            { t: "Node.js http.Agent (maxSockets, keepAlive)", url: "https://nodejs.org/api/http.html#class-httpagent" },
+            { t: "Playwright page.goto (timeout, waitUntil)", url: "https://playwright.dev/docs/api/class-page#page-goto" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الناتج:** [[curl -w]] طلّع [[200 connect=0.000683s first-byte=0.001283s total=0.001326s]] والسكربت الآلي بيقول timeout. العيب فين؟ ولو كان [[000]] و exit [[7]]؟ ولو [[first-byte=8.9s]]؟`, done: R`قلت: الأولى العميل، والتانية السيرفر واقف أو مش واصل، والتالتة التطبيق بطيء (السيرفر بيقبل الاتصال بس بيتأخر في الرد).`, sol: R`إجابة نموذجية:
+
+~~~text
+200 بسرعة         -> السيرفر تمام. العيب في العميل (افتحه من جديد).
+000 و exit 7       -> مفيش حد بيسمع على البورت: السيرفر واقف، أو العنوان/البورت غلط.
+first-byte 8.9s   -> الاتصال اتفتح بسرعة، بس التطبيق اتأخر في أول بايت: قاعدة بيانات أو حسبة.
+~~~
+
+~~~text الناتج الحقيقي لما السيرفر واقف
+$ curl -sS -o /dev/null http://127.0.0.1:3207/; echo "curl exit=$?"
+curl: (7) Failed to connect to 127.0.0.1:3207 after 0 ms: Could not connect to server
+curl exit=7
+~~~
+
+- [[-sS]]: ساكت بس بيطبع الغلط لو فيه.
+- الغلطة الشائعة: تشوف [[time_total]] بس. الرقمين اللي قبله بيقولوا الوقت راح فين.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في [[robot.js]] استبدل الـ [[setTimeout]] بـ [[req.setTimeout(ms, …)]] وشغّله. الخطوة ٢ هتعمل إيه؟ وليه؟ وصلّحه.`, done: R`شفت إن الخطوة ٢ علّقت من غير ما تطبع timeout (وقفتها بـ [[taskkill //PID … //F]])، وشرحت إن [[req.setTimeout]] مستني socket، ورجّعت الـ [[setTimeout]] العادي فطبع [[Timeout 3000ms exceeded]].`, sol: R`~~~js النسخة البايظة (جوه goto)
+const req = http.get({ host: '127.0.0.1', port: 3207, path, agent: a }, res => {
+  res.resume(); res.on('end', () => resolve($__bt$__{res.statusCode} in $__{Date.now() - t0}ms$__bt));
+});
+req.setTimeout(ms, () => { req.destroy(); reject(new Error($__btgoto $__{path}: Timeout $__{ms}ms exceeded$__bt)); });
+~~~
+
+~~~text الناتج
+1) 200 in 14ms
+   (... nothing more, the robot hangs; stopped it by PID after checking its command line)
+SUCCESS: The process with PID 24632 has been terminated.
+~~~
+
+- [[req.setTimeout]] = «لو الـ socket سكت المدة دي». الطلب في الطابور ملوش socket لسه، فالعدّاد عمره ما بدأ، والطلب بيستنى للأبد.
+- [[setTimeout]] عادي بيتحسب من لحظة ما طلبت، مهما كان الطلب فين. وفي الرد الناجح [[clearTimeout(timer)]] عشان ميقعش بعدين.
+- والدرس الأكبر: عميل «معلّق من غير أي رسالة» ممكن يكون طلب مستني في طابور جوه العميل نفسه.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[probe.sh URL]] (القسم ٥): تلات إجابات بتلات أكواد خروج: [[0]] السيرفر تمام والعيب في العميل، [[2]] السيرفر بيرد بغلط، [[1]] مفيش رد. وبـ [[--max-time]] عشان ميعلّقش هو كمان. جرّبه على [[/]] و [[/missing-page]] وبعد ما تقفل السيرفر.`, done: R`[[server OK: 200 …]] و [[exit=0]]، [[server answers but with 404 …]] و [[exit=2]]، [[SERVER? curl exit 7 (no answer)]] و [[exit=1]].`, sol: R`الكود في القسم ٥ من الشرح، والناتج:
+
+~~~text
+server OK: 200 in 0.008245s -> the problem is in the client (restart the browser/profile)
+exit=0
+server answers but with 404 in 0.002332s -> look at the app
+exit=2
+SERVER? curl exit 7 (no answer) -> look at the server
+exit=1
+~~~
+
+- [[curl]] بيخرج بـ [[0]] حتى مع [[404]] (جاله رد). الفرق بين «رد بغلط» و «مفيش رد» بيجي من [[http_code]] مش من كود [[curl]]. (لو عايز [[curl]] نفسه يفشل على 4xx/5xx: [[--fail]]، بس ساعتها تخسر التفرقة.)
+- [[case $1 in 2*|3*)]]: [[2xx]] و [[3xx]] (redirect) يعتبروا رد سليم.
+- استخدمه قبل أي restart: [[sh probe.sh URL || echo "don't restart the browser, look at the server"]].` },
+          ],
+        },
       ],
     }
 ]);

@@ -6374,6 +6374,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab inner Docker/Compose + git"
  },
+ "diag|المتصفح الآلي معلّق مش الموقع واقع": {
+  "hash": "a753fb758f04",
+  "date": "2026-12-23",
+  "on": "Windows 11: Node 24 lab server + one-socket client (robot.js), curl -w from Git Bash, pwsh 7.7.1 Invoke-WebRequest"
+ },
  "diag|المعالج 100٪": {
   "hash": "46f3711bb5d7",
   "date": "2026-10-06",
