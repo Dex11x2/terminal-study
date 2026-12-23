@@ -4,12 +4,364 @@ MORE("bash", [
       t: "معالجة النصوص",
       l: 3,
       projects: [
-        { lvl: 'صغير', t: R`أكتر ١٠ زوار`, what: R`سكربت صغير [[top-ips.sh]] بياخد مسار لوج Nginx ويطبع أكتر ١٠ IPs بالعدد، بالسطر المشهور من درس «sort و uniq» و «awk». جرّبه على لوج عملته بإيدك فيه IP واحد مكرر كتير زي بوت.`, done: R`الـ IP اللي كررته أكتر بيطلع أول سطر بالعدد الصح، والناتج ١٠ سطور أو أقل، ولو الملف مش موجود بيطلع error من [[awk]] مش ناتج فاضي ساكت.` },
-        { lvl: 'صغير', t: R`تقرير مبيعات من CSV`, what: R`ملف [[sales.csv]] فيه [[date,city,amount]]. طلّع إجمالي المبيعات لكل مدينة مترتبين من الأكبر بـ [[awk -F,]] (array زي تمرين [[awk]]) و [[sort -rn]]، ومن غير سطر العناوين.`, done: R`سطر لكل مدينة، ومجموع الأرقام كلها بيساوي [[awk -F, 'NR>1 {s+=$3} END {print s}' sales.csv]]، وكلمة [[city]] مش في الناتج.` },
-        { lvl: 'متوسط', t: R`مقارن .env`, what: R`سكربت [[envcheck.sh]] بيقارن أسامي المتغيرات بس بين [[.env.example]] و [[.env]] بـ [[cut]] و [[sort]] و [[diff]] (درس «diff»)، وبيشيل الـ [[\r]] الأول بـ [[tr]] لو الملف جاي من ويندوز، وبيطبع «ناقص:» و «زيادة:».`, done: R`لو شلت متغير من [[.env]] بيظهر تحت «ناقص» واسمه بس من غير القيمة، ولو الملف محفوظ بـ CRLF النتيجة هي هي، ولو الاتنين متطابقين مبيطبعش حاجة غير «تمام».` },
-        { lvl: 'متوسط', t: R`لوحة لوج Nginx`, what: R`أمر واحد (أو سكربت) بيطبع ٣ أقسام من نفس اللوج: عدد كل status code، وأكتر ٥ صفحات بتطلع 404، وإجمالي البايتات اللي اتبعتت بالـ MB. بـ [[awk]] و [[sort]] و [[uniq -c]] و [[grep]].`, done: R`مجموع أعداد الـ status codes بيساوي [[wc -l]] للوج، وأول صفحة 404 هي اللي كررتها أكتر في ملف التجربة، والـ MB هو مجموع العمود العاشر مقسوم على 1048576.` },
-        { lvl: 'كبير', t: R`تقرير لوج يومي متين`, what: R`سكربت [[logreport.sh]] أوله [[set -euo pipefail]] (هتفهمه بالتفصيل في «سكربت محترم»)، بياخد مسار اللوج، ويتأكد إنه موجود ومقروء وإلا يخرج بكود 2 ورسالة على stderr، ويشيل [[\r]] بـ [[tr]]، ويطلّع أقسام «لوحة لوج Nginx» في [[reports/$(date +%F).txt]]، ويكتب سطر في [[logreport.log]] بالوقت وعدد السطور. ولو اللوج فاضي يكتب تقرير فيه «مفيش زيارات» بدل ما يقع.`, done: R`تشغيله مرتين في نفس اليوم بيكتب نفس التقرير فوق القديم من غير تكرار، و [[logreport.log]] فيه سطرين. مسار غلط بيرجّع [[$?]] بـ 2، ولوج فاضي بيرجّع 0 والتقرير فيه الرسالة، و [[diff]] بين تقريرين لنفس اللوج مفيش ناتج.`, ext: R`زوّد مقارنة بتقرير امبارح بـ [[diff]]، وابعت التقرير لنفسك بـ [[curl]] على بوت تيليجرام، وشغّله من cron كل يوم بالليل.` },
-        { lvl: 'فكرة', t: R`حارس الـ API بتاعك`, what: R`اختار API عام بيرجّع JSON (أسعار، طقس، repos على GitHub...) واعمل أداة بتاخد منه الحقول اللي تهمك بس بـ [[jq]]، وتحفظها في ملف بالتاريخ، وتقارن بآخر مرة بـ [[diff]] وتقولك إيه اللي اتغيّر. انت اللي بتقرر تراقب إيه وإزاي يظهر.`, done: R`أول تشغيل بيحفظ لقطة، والتاني بيطبع الفرق بس أو «مفيش تغيير»، والـ JSON اللي بيتحفظ مترتب بـ [[jq -S]] عشان الـ diff ميطلعش فروق وهمية من ترتيب المفاتيح.`, ext: R`زوّد CSV للتاريخ كله تقدر تفتحه في Excel، وتنبيه لو قيمة عدّت رقم معين، وشغّله كل ساعة لما توصل لـ cron.` },
+        { lvl: 'صغير', t: R`أكتر ١٠ زوار`, what: R`سكربت صغير [[top-ips.sh]] بياخد مسار لوج Nginx ويطبع أكتر ١٠ IPs بالعدد، بالسطر المشهور من درس «sort و uniq» و «awk». جرّبه على لوج عملته بإيدك فيه IP واحد مكرر كتير زي بوت.`, done: R`الـ IP اللي كررته أكتر بيطلع أول سطر بالعدد الصح، والناتج ١٠ سطور أو أقل، ولو الملف مش موجود بيطلع error من [[awk]] مش ناتج فاضي ساكت.`, sol: R`~~~bash top-ips.sh
+#!/usr/bin/env bash
+# top-ips.sh LOG: أكتر ١٠ IPs بعدد طلباتهم من لوج Nginx
+set -o pipefail
+log=$__{1:?الاستخدام: top-ips.sh /var/log/nginx/access.log}
+awk '{print $1}' "$log" | sort | uniq -c | sort -rn | head -10
+~~~
+
+~~~text الناتج (لوج تجربة ٤٠ سطر: bot على 198.51.100.7 بيضرب كتير)
+$ shellcheck top-ips.sh && echo clean
+clean
+$ wc -l < access.log; head -2 access.log
+40
+203.0.113.10 - - [23/Dec/2026:10:01:00 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0"
+192.0.2.33 - - [23/Dec/2026:10:02:00 +0000] "GET /products HTTP/1.1" 200 20480 "-" "Mozilla/5.0"
+$ top-ips.sh access.log
+     15 198.51.100.7
+     10 203.0.113.10
+      5 192.0.2.33
+      2 10.0.0.3
+      2 10.0.0.1
+      1 192.0.2.79
+      1 192.0.2.71
+      1 192.0.2.63
+      1 192.0.2.55
+      1 192.0.2.47
+$ top-ips.sh access.log | wc -l
+10
+$ grep -c '^198.51.100.7 ' access.log
+15
+$ top-ips.sh nofile; echo "exit=$?"
+awk: cannot open "nofile" (No such file or directory)
+exit=2
+~~~
+
+**هتشوف إيه:** الـ bot فوق بـ 15 (نفس عدد [[grep -c]])، والناتج ١٠ سطور بالظبط رغم إن اللوج فيه IPs أكتر، وملف مش موجود بيطلّع رسالة awk وكود 2.
+
+**كل جزء بيعمل إيه:**
+- **[[$__{1:?...}]]:** من غير argument السكربت بيقف برسالة الاستخدام، بدل ما awk يستنى على stdin ويبان إنه معلّق.
+- **[[set -o pipefail]]:** من غيره كود الـ pipe هو كود [[head]] (دايمًا 0)، فملف مش موجود كان هيرجّع 0 ونتيجة فاضية. معاه بيرجّع كود awk (2).
+- **السلسلة:** [[awk '{print $1}']] الـ IP، و [[sort]] يجمّع، و [[uniq -c]] يعدّ، و [[sort -rn]] من الأكبر، و [[head -10]].
+
+**الغلطة الشائعة:** على سيرفر ورا Cloudflare أو load balancer أول عمود هيبقى IP البروكسي نفسه لكل الطلبات. ساعتها الـ IP الحقيقي في [[X-Forwarded-For]] ولازم تظبط [[log_format]] الأول.` },
+        { lvl: 'صغير', t: R`تقرير مبيعات من CSV`, what: R`ملف [[sales.csv]] فيه [[date,city,amount]]. طلّع إجمالي المبيعات لكل مدينة مترتبين من الأكبر بـ [[awk -F,]] (array زي تمرين [[awk]]) و [[sort -rn]]، ومن غير سطر العناوين.`, done: R`سطر لكل مدينة، ومجموع الأرقام كلها بيساوي [[awk -F, 'NR>1 {s+=$3} END {print s}' sales.csv]]، وكلمة [[city]] مش في الناتج.`, sol: R`~~~bash sales-report.sh
+#!/usr/bin/env bash
+# sales-report.sh FILE: إجمالي المبيعات لكل مدينة، من الأكبر
+set -o pipefail
+awk -F, 'NR>1 {total[$2] += $3} END {for (c in total) printf "%s %.2f\n", c, total[c]}' "$__{1:-sales.csv}" |
+  sort -k2,2rn
+~~~
+
+~~~text sales.csv
+date,city,amount
+2026-12-01,Cairo,120.50
+2026-12-01,Giza,80
+2026-12-02,Cairo,300
+2026-12-02,Alex,45.25
+2026-12-03,Giza,200
+2026-12-03,Tanta,15
+2026-12-04,Cairo,10
+~~~
+
+~~~text الناتج
+$ sales-report.sh sales.csv
+Cairo 430.50
+Giza 280.00
+Alex 45.25
+Tanta 15.00
+$ sales-report.sh sales.csv | awk '{s+=$2} END {printf "%.2f\n", s}'; awk -F, 'NR>1 {s+=$3} END {printf "%.2f\n", s}' sales.csv
+770.75
+770.75
+$ sales-report.sh sales.csv | grep -c city
+0
+~~~
+
+**هتشوف إيه:** سطر لكل مدينة من الأكبر، ومجموع التقرير = مجموع العمود كله (770.75)، وكلمة [[city]] مش في الناتج.
+
+**كل جزء بيعمل إيه:**
+- **[[NR>1]]:** بيشيل سطر العناوين، من غيره كان هيطلع سطر [[city 0.00]].
+- **[[total[$2] += $3]]:** array مفتاحها المدينة.
+- **[[printf "%s %.2f\n"]]:** رقمين بعد العلامة دايمًا، فـ [[280]] بقت [[280.00]] والأعمدة شكلها واحد.
+- **[[sort -k2,2rn]]:** بالعمود التاني كرقم من الأكبر، لأن [[for in]] ملوش ترتيب.
+
+**الغلطة الشائعة:** ملف جاي من Excel بفاصلة جوه اسم المدينة ([["Giza, EG"]]) هيكسر [[-F,]] (تمرين [[cut]] الأخير)، وملف جاي من ويندوز آخر كل سطر [[\r]]: الرقم [[300\r]] awk بيقراه صح، بس لو المدينة آخر عمود هتبقى [[Cairo\r]] و [[Cairo]] اسمين مختلفين. [[tr -d '\r']] الأول.` },
+        { lvl: 'متوسط', t: R`مقارن .env`, what: R`سكربت [[envcheck.sh]] بيقارن أسامي المتغيرات بس بين [[.env.example]] و [[.env]] بـ [[cut]] و [[sort]] و [[diff]] (درس «diff»)، وبيشيل الـ [[\r]] الأول بـ [[tr]] لو الملف جاي من ويندوز، وبيطبع «ناقص:» و «زيادة:».`, done: R`لو شلت متغير من [[.env]] بيظهر تحت «ناقص» واسمه بس من غير القيمة، ولو الملف محفوظ بـ CRLF النتيجة هي هي، ولو الاتنين متطابقين مبيطبعش حاجة غير «تمام».`, sol: R`~~~bash envcheck.sh
+#!/usr/bin/env bash
+# envcheck.sh [EXAMPLE] [ENV]: بيقارن أسامي المتغيرات بس (من غير القيم)
+set -uo pipefail
+example=$__{1:-.env.example} env=$__{2:-.env}
+for f in "$example" "$env"; do
+  [[ -r $f ]] || { echo "envcheck: مش لاقي $f" >&2; exit 2; }
+done
+names() {   # الاسم بس: من غير \r ولا تعليقات ولا سطور فاضية
+  tr -d '\r' < "$1" | grep -vE '^[[:space:]]*(#|$)' | cut -d= -f1 | sort -u
+}
+d=$(diff <(names "$example") <(names "$env"))
+if [[ -z $d ]]; then echo "تمام"; exit 0; fi
+if grep -q '^<' <<< "$d"; then echo "ناقص:"; grep '^<' <<< "$d" | sed 's/^< /  /'; fi
+if grep -q '^>' <<< "$d"; then echo "زيادة:"; grep '^>' <<< "$d" | sed 's/^> /  /'; fi
+exit 1
+~~~
+
+~~~text الملفات
+.env.example:
+# app settings
+PORT=3000
+DB_URL=postgres://localhost/app
+JWT_SECRET=change-me
+
+SMTP_HOST=smtp.example.com
+
+.env:
+PORT=4000
+DB_URL=postgres://db/app
+JWT_SECRET=real-secret-value
+SMTP_HOST=mail.example.com
+~~~
+
+~~~text الناتج
+$ envcheck.sh; echo "exit=$?"
+تمام
+exit=0
+$ sed -i '/^SMTP_HOST/d' .env; echo 'DEBUG=1' >> .env
+$ envcheck.sh; echo "exit=$?"
+ناقص:
+  SMTP_HOST
+زيادة:
+  DEBUG
+exit=1
+$ sed -i 's/$/\r/' .env; cat -A .env | head -2
+PORT=4000^M$
+DB_URL=postgres://db/app^M$
+$ envcheck.sh; echo "exit=$?"
+ناقص:
+  SMTP_HOST
+زيادة:
+  DEBUG
+exit=1
+$ envcheck.sh .env.example nope; echo "exit=$?"
+envcheck: مش لاقي nope
+exit=2
+$ envcheck.sh | grep -c secret
+0
+~~~
+
+**هتشوف إيه:** الملفين متطابقين في الأسامي فـ «تمام» رغم إن القيم مختلفة والـ example فيه تعليق وسطر فاضي. بعد ما شلنا [[SMTP_HOST]] وزوّدنا [[DEBUG]] ظهروا تحت «ناقص» و «زيادة» بالاسم بس. وبعد ما حوّلنا [[.env]] لـ CRLF ([[^M]]) النتيجة هي هي. ولا قيمة سرية ظهرت ([[grep -c secret]] = 0).
+
+**كل جزء بيعمل إيه:**
+- **[[names]]:** [[tr -d '\r']] الأول، وإلا [[PORT\r]] و [[PORT]] هيبقوا اسمين مختلفين وكل المتغيرات هتطلع ناقصة وزيادة في نفس الوقت. و [[grep -vE]] (بالنمط اللي في السكربت) يشيل السطور اللي أولها مسافات وبعدها [[#]] واللي فاضية، و [[cut -d= -f1]] الاسم، و [[sort -u]].
+- **[[diff]] بين الاتنين:** سطور [[<]] في الـ example بس = ناقص، و [[>]] في [[.env]] بس = زيادة.
+- **الأكواد:** 0 تمام، و 1 فيه فرق، و 2 ملف مش موجود، فينفع في CI: [[./envcheck.sh || exit 1]].
+
+**الغلطة اللي حصلت:** أول نسخة كانت بتحط الناقص في متغير وتطبعه بـ [[sed <<< "$missing"]]، و shellcheck طلّع SC2001 (اقتراح استخدام [[$__{var//}]]). بقت تطبع من [[grep]] على طول. ولما شغّلنا shellcheck من غير [[LANG]] وقع بـ [[commitBuffer: invalid argument (invalid character)]] لأن الملف فيه عربي والـ locale [[C]]؛ [[LANG=C.UTF-8 shellcheck]] حلها.` },
+        { lvl: 'متوسط', t: R`لوحة لوج Nginx`, what: R`أمر واحد (أو سكربت) بيطبع ٣ أقسام من نفس اللوج: عدد كل status code، وأكتر ٥ صفحات بتطلع 404، وإجمالي البايتات اللي اتبعتت بالـ MB. بـ [[awk]] و [[sort]] و [[uniq -c]] و [[grep]].`, done: R`مجموع أعداد الـ status codes بيساوي [[wc -l]] للوج، وأول صفحة 404 هي اللي كررتها أكتر في ملف التجربة، والـ MB هو مجموع العمود العاشر مقسوم على 1048576.`, sol: R`~~~bash nginx-dash.sh
+#!/usr/bin/env bash
+# nginx-dash.sh LOG: عدد كل status، وأكتر ٥ صفحات 404، وإجمالي البايتات بالـ MB
+set -o pipefail
+log=$__{1:?الاستخدام: nginx-dash.sh access.log}
+[[ -r $log ]] || { echo "nginx-dash: مش قادر أقرا $log" >&2; exit 2; }
+echo "== status codes"
+awk '{print $9}' "$log" | sort | uniq -c | sort -rn
+echo "== أكتر ٥ صفحات 404"
+awk '$9 == 404 {print $7}' "$log" | sort | uniq -c | sort -rn | head -5
+echo "== البايتات"
+awk '{b += $10} END {printf "%.2f MB\n", b / 1048576}' "$log"
+~~~
+
+~~~text الناتج (نفس لوج التجربة ٤٠ سطر)
+$ nginx-dash.sh access.log
+== status codes
+     20 404
+     15 200
+      5 500
+== أكتر ٥ صفحات 404
+     15 /wp-login.php
+      4 /old-page
+      1 /.env
+== البايتات
+0.13 MB
+$ nginx-dash.sh access.log | awk '/^==/ {sec++} sec==1 && NF==2 {s+=$1} END {print s}'; wc -l < access.log
+40
+40
+$ awk '{s+=$10} END {print s, s/1048576}' access.log
+133810 0.127611
+~~~
+
+**هتشوف إيه:** مجموع أعداد الـ status (20 + 15 + 5) = 40 = عدد سطور اللوج، يعني ولا سطر ضاع. وأول صفحة 404 هي [[/wp-login.php]] اللي الـ bot بيجرّبها. والبايتات 133810 ÷ 1048576 = 0.1276 فاتقربت لـ 0.13.
+
+**كل جزء بيعمل إيه:**
+- **الأعمدة في شكل لوج Nginx العادي (combined):** [[$7]] المسار، و [[$9]] الـ status، و [[$10]] حجم الرد. التاريخ [[[23/Dec/2026:10:01:00]]] و [[+0000]] عمودين، و [["GET]] عمود لوحده، فالعدّ بيطلع كده.
+- **[[$9 == 404]]:** مقارنة على العمود بالظبط، أدق من [[grep ' 404 ']] (حجم رد قيمته 404 كان هيتعد).
+- **[[b / 1048576]]:** الميجا = 1024 × 1024 بايت.
+- **سطر التحقق:** [[sec]] بيزيد مع كل عنوان [[==]]، فبنجمع العمود الأول من القسم الأول بس.
+
+**الغلطة الشائعة:** لو [[log_format]] على السيرفر مختلف (فيه [[$request_time]] أو IP زيادة) الأعمدة بتتزحزح والأرقام بتطلع غلط من غير أي رسالة. بص على سطر واحد الأول وعِدّ الأعمدة بـ [[awk '{print NF}' | sort -u]].` },
+        { lvl: 'كبير', t: R`تقرير لوج يومي متين`, what: R`سكربت [[logreport.sh]] أوله [[set -euo pipefail]] (هتفهمه بالتفصيل في «سكربت محترم»)، بياخد مسار اللوج، ويتأكد إنه موجود ومقروء وإلا يخرج بكود 2 ورسالة على stderr، ويشيل [[\r]] بـ [[tr]]، ويطلّع أقسام «لوحة لوج Nginx» في [[reports/$(date +%F).txt]]، ويكتب سطر في [[logreport.log]] بالوقت وعدد السطور. ولو اللوج فاضي يكتب تقرير فيه «مفيش زيارات» بدل ما يقع.`, done: R`تشغيله مرتين في نفس اليوم بيكتب نفس التقرير فوق القديم من غير تكرار، و [[logreport.log]] فيه سطرين. مسار غلط بيرجّع [[$?]] بـ 2، ولوج فاضي بيرجّع 0 والتقرير فيه الرسالة، و [[diff]] بين تقريرين لنفس اللوج مفيش ناتج.`, ext: R`زوّد مقارنة بتقرير امبارح بـ [[diff]]، وابعت التقرير لنفسك بـ [[curl]] على بوت تيليجرام، وشغّله من cron كل يوم بالليل.`, sol: R`~~~bash logreport.sh
+#!/usr/bin/env bash
+# logreport.sh LOG: تقرير يومي في reports/YYYY-MM-DD.txt وسطر في logreport.log
+set -euo pipefail
+log=$__{1:-}
+if [[ -z $log || ! -f $log || ! -r $log ]]; then
+  echo "logreport: «$log» مش ملف موجود ومقروء" >&2
+  exit 2
+fi
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+mkdir -p -- "$here/reports"
+out=$here/reports/$(date +%F).txt
+tmp=$(mktemp)
+trap 'rm -f -- "$tmp"' EXIT
+tr -d '\r' < "$log" > "$tmp"
+lines=$(wc -l < "$tmp")
+{
+  echo "تقرير $(basename -- "$log") — $lines سطر"
+  if (( lines == 0 )); then
+    echo "مفيش زيارات"
+  else
+    echo "== status codes"
+    awk '{print $9}' "$tmp" | sort | uniq -c | sort -rn
+    echo "== أكتر ٥ صفحات 404"
+    awk '$9 == 404 {print $7}' "$tmp" | sort | uniq -c | sort -k1,1rn -k2 | head -5
+    echo "== البايتات"
+    awk '{b += $10} END {printf "%.2f MB\n", b / 1048576}' "$tmp"
+  fi
+} > "$out.part"
+mv -- "$out.part" "$out"            # التقرير القديم بيتبدّل مرة واحدة، مفيش نص تقرير
+printf '%s %s lines=%s\n' "$(date '+%F %T')" "$log" "$lines" >> "$here/logreport.log"
+echo "اتكتب $out"
+~~~
+
+~~~text الشجرة بعد التشغيل
+app/
+├── logreport.sh
+├── logreport.log
+└── reports/
+    └── 2026-12-23.txt
+~~~
+
+~~~text الناتج (اللوج جاي بـ CRLF، و empty.log فاضي)
+$ app/logreport.sh access.log; echo "exit=$?"
+اتكتب /root/lab/p4/app/reports/2026-12-23.txt
+exit=0
+$ cat app/reports/*.txt
+تقرير access.log — 40 سطر
+== status codes
+     20 404
+     15 200
+      5 500
+== أكتر ٥ صفحات 404
+     15 /wp-login.php
+      4 /old-page
+      1 /.env
+== البايتات
+0.13 MB
+$ cp app/reports/$(date +%F).txt first.txt; app/logreport.sh access.log >/dev/null; diff first.txt app/reports/$(date +%F).txt && echo "نفس التقرير"
+نفس التقرير
+$ ls app/reports; wc -l < app/logreport.log; cut -d" " -f3- app/logreport.log
+2026-12-23.txt
+2
+access.log lines=40
+access.log lines=40
+$ app/logreport.sh nope.log; echo "exit=$?"
+logreport: «nope.log» مش ملف موجود ومقروء
+exit=2
+$ app/logreport.sh; echo "exit=$?"
+logreport: «» مش ملف موجود ومقروء
+exit=2
+$ app/logreport.sh empty.log; echo "exit=$?"; cat app/reports/$(date +%F).txt
+اتكتب /root/lab/p4/app/reports/2026-12-23.txt
+exit=0
+تقرير empty.log — 0 سطر
+مفيش زيارات
+$ ls app/reports
+2026-12-23.txt
+~~~
+
+**هتشوف إيه:** التشغيلين في نفس اليوم كتبوا نفس الملف ([[diff]] ساكت، وملف واحد في [[reports]])، و [[logreport.log]] فيه سطرين. مسار غلط أو من غير argument = كود 2 ورسالة على stderr. ولوج فاضي = كود 0 وتقرير فيه «مفيش زيارات».
+
+**ترتيب البناء:**
+1. الفحص الأول: [[-f]] ملف عادي (مش فولدر)، و [[-r]] مقروء. [[$__{1:-}]] عشان [[set -u]] ميوقعش السكربت لو مفيش argument قبل ما نطبع رسالتنا.
+2. نسخة نضيفة من اللوج في [[mktemp]] من غير [[\r]]، و [[trap ... EXIT]] بيمسحها مهما حصل.
+3. التقرير بيتكتب في [[.part]] وبعدين [[mv]]: لو السكربت وقع في النص التقرير القديم يفضل سليم بدل ما يبقى نص تقرير.
+4. سطر في اللوج بالوقت وعدد السطور.
+
+**كل جزء مهم:**
+- **[[here=$(cd -- "$(dirname -- "$0")" && pwd)]]:** [[reports]] و [[logreport.log]] جنب السكربت مهما كان الفولدر اللي شغّلته منه (مهم لما cron يشغّله من [[/]]).
+- **[[(( lines == 0 ))]]:** من غيره [[awk]] على ملف فاضي بيطبع [[0.00 MB]] والأقسام فاضية، والتقرير يبان بايظ.
+- **[[sort -k1,1rn -k2]]:** ترتيب ثابت للصفحات اللي ليها نفس العدد (بالاسم)، عشان تقريرين لنفس اللوج يطلعوا متطابقين بالحرف.
+- **[[$(date +%F)]]:** [[2026-12-23]]، فالملفات بتترتب صح بالاسم.
+
+**الغلطة الشائعة:** [[set -e]] مع [[grep]] بيطلّعش حاجة: [[grep -c 404]] على لوج مفيهوش 404 بيرجّع 1 والسكربت بيقف ساكت. هنا الـ 404 بـ [[awk]] اللي بيرجّع 0 حتى لو ملقاش حاجة.` },
+        { lvl: 'فكرة', t: R`حارس الـ API بتاعك`, what: R`اختار API عام بيرجّع JSON (أسعار، طقس، repos على GitHub...) واعمل أداة بتاخد منه الحقول اللي تهمك بس بـ [[jq]]، وتحفظها في ملف بالتاريخ، وتقارن بآخر مرة بـ [[diff]] وتقولك إيه اللي اتغيّر. انت اللي بتقرر تراقب إيه وإزاي يظهر.`, done: R`أول تشغيل بيحفظ لقطة، والتاني بيطبع الفرق بس أو «مفيش تغيير»، والـ JSON اللي بيتحفظ مترتب بـ [[jq -S]] عشان الـ diff ميطلعش فروق وهمية من ترتيب المفاتيح.`, ext: R`زوّد CSV للتاريخ كله تقدر تفتحه في Excel، وتنبيه لو قيمة عدّت رقم معين، وشغّله كل ساعة لما توصل لـ cron.`, sol: R`~~~bash apiwatch.sh
+#!/usr/bin/env bash
+# apiwatch.sh: ياخد الحقول اللي تهمك من API، ويحفظ لقطة بالتاريخ، ويقارن بآخر لقطة
+set -euo pipefail
+URL=$__{API_URL:-https://api.github.com/repos/jqlang/jq}
+FIELDS=$__{API_FIELDS:-'{stars: .stargazers_count, forks: .forks_count, issues: .open_issues_count, pushed: .pushed_at}'}
+DIR=$__{SNAP_DIR:-$HOME/.apiwatch}
+mkdir -p -- "$DIR"
+new=$DIR/$(date +%F-%H%M%S).json
+trap 'rm -f -- "$new.part"' EXIT     # لو curl أو jq فشل منسيبش نص لقطة
+curl -fsS --max-time 15 "$URL" | jq -S "$FIELDS" > "$new.part"
+mv -- "$new.part" "$new"
+prev=$(find "$DIR" -name '*.json' ! -path "$new" | sort | tail -1)
+if [[ -z $prev ]]; then
+  echo "أول لقطة: $new"; cat -- "$new"; exit 0
+fi
+if diff -q -- "$prev" "$new" >/dev/null; then
+  echo "مفيش تغيير من $(basename -- "$prev" .json)"
+  rm -f -- "$new"                   # منكررش نفس اللقطة
+else
+  echo "اتغيّر من $(basename -- "$prev" .json):"
+  diff -- "$prev" "$new" | grep '^[<>]' || true
+fi
+~~~
+
+~~~text الناتج (API_URL=file://.../api.json: نفس شكل رد GitHub في ملف محلي عشان نقدر نغيّره ونشوف الفرق)
+$ apiwatch.sh
+أول لقطة: /root/lab/p5/snaps/2026-12-23-142523.json
+{
+  "forks": 1600,
+  "issues": 520,
+  "pushed": "2026-12-20T10:00:00Z",
+  "stars": 31000
+}
+$ apiwatch.sh
+مفيش تغيير من 2026-12-23-142523
+$ sed -i 's/31000/31012/; s/2026-12-20T10/2026-12-23T09/' api.json; apiwatch.sh
+اتغيّر من 2026-12-23-142523:
+<   "pushed": "2026-12-20T10:00:00Z",
+<   "stars": 31000
+>   "pushed": "2026-12-23T09:00:00Z",
+>   "stars": 31012
+$ ls snaps
+2026-12-23-142523.json
+2026-12-23-142526.json
+$ API_URL=file:///nope.json apiwatch.sh; echo "exit=$?"; ls snaps
+curl: (37) Couldn't open file /nope.json
+exit=37
+2026-12-23-142523.json
+2026-12-23-142526.json
+~~~
+
+~~~text ومن غير API_URL على GitHub الحقيقي (أول ٣ سطور)
+$ apiwatch.sh | head -3
+أول لقطة: /root/lab/p5/real/2026-12-23-142526.json
+{
+  "forks": 2045,
+~~~
+
+**التصميم وليه:** الأداة بتحفظ الحقول اللي تهمك بس، مش الرد كله: رد GitHub فيه عشرات الحقول بتتغيّر كل شوية (زي [[updated_at]] و [[watchers]])، ولو حفظته كله كل مقارنة هتطلع فروق مش مهمة. والحقول والـ URL من متغيرات ([[API_URL]] و [[API_FIELDS]] و [[SNAP_DIR]]) فنفس السكربت يراقب أي API.
+
+**كل جزء بيعمل إيه:**
+- **[[jq -S]]:** بيرتّب المفاتيح أبجديًا ([[forks]] قبل [[issues]] قبل [[pushed]] قبل [[stars]]) مهما كان ترتيبها في الرد، فلو الـ API رجّع نفس البيانات بترتيب تاني الـ diff هيفضل ساكت.
+- **[[curl -fsS --max-time 15]]:** [[-f]] يفشل على 404 و 500 بدل ما يدّي صفحة الغلط لـ jq، و [[-sS]] ساكت إلا الأخطاء، و [[--max-time]] ميعلّقش للأبد.
+- **[[find ... ! -path "$new" | sort | tail -1]]:** آخر لقطة قبل دي، والأسامي بالتاريخ والوقت فالترتيب بالاسم = ترتيب زمني.
+- **«مفيش تغيير» بيمسح اللقطة الجديدة:** الفولدر بيفضل فيه اللقطات اللي فيها تغيير بس (اتنين في التجربة مش تلاتة).
+
+**الغلطة اللي حصلت:** أول نسخة لما curl فشل ([[file:///nope.json]]، كود 37) سابت ملف [[...json.part]] في الفولدر: [[set -e]] وقف السكربت بعد الـ pipe، بس الشيل كان فتح [[$new.part]] للكتابة قبلها. [[trap 'rm -f -- "$new.part"' EXIT]] بيمسحه في أي خروج، و [[ls snaps]] بعدها بقى فيه اللقطتين بس.` },
       ],
       n: "تحليل لوجات وملفات CSV",
       items: [
@@ -26,11 +378,115 @@ sort -u names.txt
 awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head`,
           try: "اعمل ملف فيه أسامي متكررة واعرف كل اسم اتكرر كام مرة.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[names.txt]] بـ [[printf '%s\n' ali sara ali omar sara ali > names.txt]]، وشغّل [[sort names.txt | uniq -c | sort -rn]]، وبعدين نفس الأمر من غير أول [[sort]].`, done: R`مع [[sort]] بيطلع ٣ سطور بس: [[3 ali]] فوق، وبعده [[2 sara]]، وبعده [[1 omar]]. ومن غيره بيطلع ٦ سطور كل واحد قدامه ١، لأن مفيش اسمين متكررين جنب بعض.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** عندك ملف أحجام أو أرقام بورتات: [[printf '%s\n' 10 9 100 2 > n.txt]]. رتّبه بـ [[sort]] لوحده، وبعدين بـ [[sort -n]]، وبعدين بـ [[sort -rn | head -1]] عشان تطلع الأكبر.`, done: R`[[sort]] لوحده بيطلع [[10 100 2 9]] (ترتيب حروف)، و [[sort -n]] بيطلع [[2 9 10 100]]، والأخير بيطبع [[100]] بس.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[sales.csv]] فيه [[pen,2,5]] و [[bag,3,100]] و [[book,1,40]]. من [[sort --help]] لاقي إزاي تحدد الفاصل والعمود، ورتّبه بالسعر (العمود التالت) كرقم.`, done: R`[[-t]] للفاصل و [[-k]] للعمود. [[sort -t, -k3,3n sales.csv]] طبع [[pen,2,5]] وبعده [[book,1,40]] وبعده [[bag,3,100]]. و [[3,3]] معناها «من العمود ٣ لحد ٣»: من غير [[,3]] المفتاح بيكمّل لآخر السطر.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اكتب بإيدك [[access.log]] فيه ٢٠ سطر بشكل لوج Nginx من ٤ IPs، وكام سطر منهم status بتاعه 404. طلّع أكتر ٣ IPs جابوا 404 في سطر واحد بـ [[grep]] و [[awk]] و [[sort]] و [[uniq -c]] و [[head -3]].`, done: R`الناتج ٣ سطور بالظبط، كل سطر عدد وبعده IP ومترتبين من الأكبر. والعدد اللي قدام أول IP بيساوي اللي بيطلعه [[grep ' 404 ' access.log | grep -c '^IP ']] لنفس الـ IP.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[du.txt]] فيه أحجام [[1.5M]] و [[512K]] و [[20K]] (كل واحد جنبه اسم بعد tab). [[sort -n du.txt]] بيرتّبهم إزاي؟ صلّحه.`, done: R`[[sort -n]] رتّب [[1.5M]] الأول وبعده [[20K]] وبعده [[512K]]: قرا الأرقام وتجاهل الحرف، فـ 1.5 أصغر من 20. [[sort -h]] رتّب [[20K]] و [[512K]] و [[1.5M]] صح. نفس الناتج في Git Bash. ده اللي بيخلي [[du -sh * | sort -h]] شغال.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[names.txt]] بـ [[printf '%s\n' ali sara ali omar sara ali > names.txt]]، وشغّل [[sort names.txt | uniq -c | sort -rn]]، وبعدين نفس الأمر من غير أول [[sort]].`, done: R`مع [[sort]] بيطلع ٣ سطور بس: [[3 ali]] فوق، وبعده [[2 sara]]، وبعده [[1 omar]]. ومن غيره بيطلع ٦ سطور كل واحد قدامه ١، لأن مفيش اسمين متكررين جنب بعض.`, sol: R`~~~bash
+printf '%s\n' ali sara ali omar sara ali > names.txt
+sort names.txt | uniq -c | sort -rn
+uniq -c names.txt | sort -rn
+~~~
+
+~~~text الناتج (ubuntu:24.04)
+$ sort names.txt | uniq -c | sort -rn
+      3 ali
+      2 sara
+      1 omar
+$ uniq -c names.txt | sort -rn
+      1 sara
+      1 sara
+      1 omar
+      1 ali
+      1 ali
+      1 ali
+~~~
+
+**ليه كده:** [[uniq]] بيدمج السطور المتكررة **اللي جنب بعض بس**. أول [[sort]] بيحط كل الـ [[ali]] ورا بعض، فـ [[uniq -c]] بيعدّهم ٣ في سطر واحد. من غيره الملف [[ali sara ali omar sara ali]] مفيهوش ولا اسمين جنب بعض، فكل سطر بقى لوحده بعدد 1 (٦ سطور). و [[sort -rn]] في الآخر بيرتّب بالعدد كرقم ([[-n]]) من الأكبر ([[-r]]).
+
+**الغلطة الشائعة:** [[cat file | uniq]] على لوج مش مترتب وتفتكر إن التكرار اتشال. الصح دايمًا [[sort | uniq]] أو [[sort -u]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** عندك ملف أحجام أو أرقام بورتات: [[printf '%s\n' 10 9 100 2 > n.txt]]. رتّبه بـ [[sort]] لوحده، وبعدين بـ [[sort -n]]، وبعدين بـ [[sort -rn | head -1]] عشان تطلع الأكبر.`, done: R`[[sort]] لوحده بيطلع [[10 100 2 9]] (ترتيب حروف)، و [[sort -n]] بيطلع [[2 9 10 100]]، والأخير بيطبع [[100]] بس.`, sol: R`~~~bash
+printf '%s\n' 10 9 100 2 > n.txt
+sort n.txt | tr '\n' ' '; echo
+sort -n n.txt | tr '\n' ' '; echo
+sort -rn n.txt | head -1
+~~~
+
+~~~text الناتج
+$ sort n.txt | tr '\n' ' '; echo
+10 100 2 9
+$ sort -n n.txt | tr '\n' ' '; echo
+2 9 10 100
+$ sort -rn n.txt | head -1
+100
+~~~
+
+**ليه كده:** [[sort]] من غير خيارات بيقارن حرف حرف زي القاموس: [[1]] قبل [[2]] قبل [[9]]، فـ [[10]] و [[100]] (أولهم 1) جم قبل [[2]]. [[-n]] بيقرا السطر كرقم كامل. و [[-rn | head -1]] الأكبر لأن الترتيب بقى من الأكبر وأخدنا أول سطر. ([[tr '\n' ' ']] بس عشان الناتج يبان في سطر واحد.)
+
+**الغلطة الشائعة:** ترتّب أحجام أو بورتات أو أعداد بـ [[sort]] لوحده وتاخد أول سطر على إنه الأصغر.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[sales.csv]] فيه [[pen,2,5]] و [[bag,3,100]] و [[book,1,40]]. من [[sort --help]] لاقي إزاي تحدد الفاصل والعمود، ورتّبه بالسعر (العمود التالت) كرقم.`, done: R`[[-t]] للفاصل و [[-k]] للعمود. [[sort -t, -k3,3n sales.csv]] طبع [[pen,2,5]] وبعده [[book,1,40]] وبعده [[bag,3,100]]. و [[3,3]] معناها «من العمود ٣ لحد ٣»: من غير [[,3]] المفتاح بيكمّل لآخر السطر.`, sol: R`~~~bash
+printf '%s\n' pen,2,5 bag,3,100 book,1,40 > sales.csv
+sort --help | grep -E '^ +-(t|k),'
+sort -t, -k3,3n sales.csv
+~~~
+
+~~~text الناتج
+$ sort --help | grep -E '^ +-(t|k),'
+  -k, --key=KEYDEF          sort via a key; KEYDEF gives location and type
+  -t, --field-separator=SEP  use SEP instead of non-blank to blank transition
+$ sort -t, -k3,3n sales.csv
+pen,2,5
+book,1,40
+bag,3,100
+$ sort -t, -k3 sales.csv
+bag,3,100
+book,1,40
+pen,2,5
+~~~
+
+**ليه كده:** [[-t,]] بيقول إن الفاصل فاصلة، و [[-k3,3n]] المفتاح من العمود ٣ لحد العمود ٣ كرقم. آخر أمر من غير [[n]] رتّب [[100]] قبل [[40]] قبل [[5]] ترتيب حروف. ولو كتبت [[-k3n]] من غير [[,3]] المفتاح بيبدأ من العمود ٣ ويكمّل لآخر السطر؛ هنا العمود التالت هو الأخير فالناتج واحد، بس في ملف فيه أعمدة بعده الترتيب ممكن يتأثر بيها.
+
+**الغلطة الشائعة:** [[sort -k3]] من غير [[-t,]]: الفاصل الافتراضي هو الانتقال من مسافة لحرف، والسطر كله مفيهوش مسافات، فالعمود ٣ مش موجود والترتيب بيبقى على السطر كله.` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** اكتب بإيدك [[access.log]] فيه ٢٠ سطر بشكل لوج Nginx من ٤ IPs، وكام سطر منهم status بتاعه 404. طلّع أكتر ٣ IPs جابوا 404 في سطر واحد بـ [[grep]] و [[awk]] و [[sort]] و [[uniq -c]] و [[head -3]].`, done: R`الناتج ٣ سطور بالظبط، كل سطر عدد وبعده IP ومترتبين من الأكبر. والعدد اللي قدام أول IP بيساوي اللي بيطلعه [[grep ' 404 ' access.log | grep -c '^IP ']] لنفس الـ IP.`, sol: R`~~~text access.log (٢٠ سطر من ٤ IPs، أول سطرين للشكل)
+203.0.113.10 - - [23/Dec/2026:10:00:01 +0000] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0"
+203.0.113.10 - - [23/Dec/2026:10:00:02 +0000] "GET /old HTTP/1.1" 404 162 "-" "Mozilla/5.0"
+~~~
+
+~~~bash
+grep ' 404 ' access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -3
+grep ' 404 ' access.log | grep -c '^198.51.100.7 '
+~~~
+
+~~~text الناتج
+$ wc -l < access.log
+20
+$ grep ' 404 ' access.log | awk '{print $1}' | sort | uniq -c | sort -rn | head -3
+      6 198.51.100.7
+      2 203.0.113.10
+      2 192.0.2.33
+$ grep ' 404 ' access.log | grep -c '^198.51.100.7 '
+6
+~~~
+
+**ليه كده:** [[grep ' 404 ']] بالمسافتين عشان يمسك الـ status بس، مش رقم 404 جوه مسار أو حجم. [[awk '{print $1}']] الـ IP، وبعدين السلسلة المشهورة: [[sort]] يجمّع، و [[uniq -c]] يعدّ، و [[sort -rn]] من الأكبر، و [[head -3]] أول ٣. والعد بـ [[grep -c]] للـ IP الأول طلع 6 زي اللي فوق بالظبط.
+
+**الغلطة الشائعة:** [[grep 404]] من غير مسافات: سطر حجمه [[14040]] أو طلبه [[/page404]] هيتعد غلط. وفي الـ IP كمان [[^198.51.100.7 ]] بمسافة في الآخر، عشان [[198.51.100.70]] ميتحسبش معاه.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[du.txt]] فيه أحجام [[1.5M]] و [[512K]] و [[20K]] (كل واحد جنبه اسم بعد tab). [[sort -n du.txt]] بيرتّبهم إزاي؟ صلّحه.`, done: R`[[sort -n]] رتّب [[1.5M]] الأول وبعده [[20K]] وبعده [[512K]]: قرا الأرقام وتجاهل الحرف، فـ 1.5 أصغر من 20. [[sort -h]] رتّب [[20K]] و [[512K]] و [[1.5M]] صح. نفس الناتج في Git Bash. ده اللي بيخلي [[du -sh * | sort -h]] شغال.`, sol: R`~~~bash
+printf '1.5M\tnode_modules\n512K\tsrc\n20K\tdocs\n' > du.txt
+sort -n du.txt
+sort -h du.txt
+~~~
+
+~~~text الناتج (ubuntu:24.04، وطلع نفسه في Git Bash)
+$ sort -n du.txt
+1.5M	node_modules
+20K	docs
+512K	src
+$ sort -h du.txt
+20K	docs
+512K	src
+1.5M	node_modules
+~~~
+
+**ليه كده:** [[-n]] بيقرا الرقم اللي في أول السطر ويقف عند أول حرف مش رقم، فبيشوف 1.5 و 20 و 512 ويتجاهل [[M]] و [[K]]. [[-h]] (human numeric) بيفهم اللواحق [[K]] و [[M]] و [[G]]، فـ 1.5M بقت أكبر من 512K. ده اللي بيخلّي [[du -sh * | sort -h]] يطلّع أكبر فولدر في الآخر.
+
+**الغلطة الشائعة:** تخلط وحدات [[ls -lh]] و [[du -sh]] مع [[sort -n]] وتفتكر إن أكبر حاجة هي اللي رقمها أكبر.` },
           ],
           deep: {
             why: "عندك لوج فيه ١٠٠ ألف زيارة، وعايز تعرف أكتر ١٠ IPs زاروا الموقع، أو أكتر صفحة بتطلع 404. [[sort]] و [[uniq]] مع بعض بيعملوا ده في سطر واحد.",
@@ -227,7 +683,16 @@ awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head
 
 أشهر غلطة إنك تكتب [[uniq -c names.txt]] من غير sort: [[uniq]] بيعدّ التكرار المتجاور بس، فهيطلعلك [[1 Ali]] أكتر من مرة. وخلي بالك من المسافات في آخر السطر: [[Ali]] و [[Ali ]] بالنسبة له اسمين مختلفين.`,
           solCode: R`printf 'Ali\nSara\nAli\nOmar\nSara\nAli\n' > names.txt
-sort names.txt | uniq -c | sort -rn`
+sort names.txt | uniq -c | sort -rn`,
+          ref: [
+            { t: R`GNU Coreutils: sort invocation (-n, -h, -r, -t, -k, -u)`, url: "https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html" },
+            { t: R`GNU Coreutils: uniq invocation (-c, -d)`, url: "https://www.gnu.org/software/coreutils/manual/html_node/uniq-invocation.html" },
+            { t: R`POSIX: sort`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html" },
+          ],
+          pre: [
+            "bash/|",
+            "bash/head / tail",
+          ],
         },
         {
           cmd: "cut",
@@ -241,11 +706,88 @@ sort names.txt | uniq -c | sort -rn`
 cut -d: -f1 /etc/passwd`,
           try: "اعرض أسامي اليوزرز بس من [[/etc/passwd]].",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** اطبع اسم كل يوزر والشيل بتاعه من [[/etc/passwd]]: [[cut -d: -f1,7 /etc/passwd | head -3]].`, done: R`كل سطر فيه حاجتين بينهم [[:]]، وأول سطر [[root:/bin/bash]]. [[-f1,7]] بيطبع العمودين بالفاصل الأصلي بينهم.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** اعمل [[users.csv]] أول سطر فيه [[name,email,city]] وتحته ٤ يوزرز. طلّع الإيميلات بس من غير سطر العناوين بـ [[tail -n +2 users.csv | cut -d, -f2]].`, done: R`بيطلع ٤ سطور بالظبط (اتأكد بـ [[| wc -l]])، كلهم فيهم [[@]]، ومفيش سطر فيه كلمة [[email]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[cut --help]] لاقي الفلاج اللي بيغيّر الفاصل في الناتج، واطبع اسم كل يوزر والشيل بتاعه بينهم [[ -> ]].`, done: R`[[--output-delimiter]]. [[cut -d: -f1,7 --output-delimiter=' -> ' /etc/passwd | head -1]] طبع [[root -> /bin/bash]]. موجود في GNU (أوبونتو وGit Bash)، و [[cut]] بتاع BSD على الماك مفيهوش (من [[man cut]] هناك).` },
-            { lvl: 'تحدي', t: R`**اشرحها:** اعرف أنهي شيل أكتر واحد متسجّل على جهازك: [[cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn]]. وبعدين جرّب [[echo "a   b" | cut -d' ' -f2 | cat -A]] وفسّر الناتج.`, done: R`أول سطر غالبًا [[/usr/sbin/nologin]] (يوزرز السيستم اللي محدش بيدخل بيهم؛ في كونتينر Ubuntu 24.04 كانوا ١٦). والأمر التاني بيطبع [[$]] بس، يعني العمود التاني فاضي: [[cut]] بيعتبر كل مسافة فاصل، وده سبب إن الأعمدة اللي بينها مسافات كتير مكانها [[awk]].` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** سطر CSV فيه خانة بين تنصيص فيها فاصلة: [[echo 'ali,"Cairo, EG",30' | cut -d, -f3]]. توقّع الناتج قبل ما تشغّل.`, done: R`طبع [[ EG"]] مش [[30]]: [[cut]] مبيفهمش التنصيص، وبيقسم على كل فاصلة. أي CSV ممكن يكون فيه خانات زي كده محتاج أداة بتفهم CSV (زي [[python3 -c 'import csv...']] أو [[mlr]])، و [[cut]] للملفات اللي فاصلها مضمون زي [[/etc/passwd]].` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** اطبع اسم كل يوزر والشيل بتاعه من [[/etc/passwd]]: [[cut -d: -f1,7 /etc/passwd | head -3]].`, done: R`كل سطر فيه حاجتين بينهم [[:]]، وأول سطر [[root:/bin/bash]]. [[-f1,7]] بيطبع العمودين بالفاصل الأصلي بينهم.`, sol: R`~~~bash
+cut -d: -f1,7 /etc/passwd | head -3
+~~~
+
+~~~text الناتج (ubuntu:24.04)
+$ cut -d: -f1,7 /etc/passwd | head -3
+root:/bin/bash
+daemon:/usr/sbin/nologin
+bin:/usr/sbin/nologin
+~~~
+
+**ليه كده:** [[/etc/passwd]] كل سطر فيه ٧ خانات بينهم [[:]]: الاسم أولهم والشيل آخرهم. [[-d:]] الفاصل، و [[-f1,7]] الخانتين دول. و [[cut]] بيطبعهم بنفس الفاصل الأصلي بينهم.
+
+**الغلطة الشائعة:** [[-f1-7]] بدل [[-f1,7]]: الشرطة معناها «من لحد»، فهتطبع السطر كله.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** اعمل [[users.csv]] أول سطر فيه [[name,email,city]] وتحته ٤ يوزرز. طلّع الإيميلات بس من غير سطر العناوين بـ [[tail -n +2 users.csv | cut -d, -f2]].`, done: R`بيطلع ٤ سطور بالظبط (اتأكد بـ [[| wc -l]])، كلهم فيهم [[@]]، ومفيش سطر فيه كلمة [[email]].`, sol: R`~~~bash
+printf 'name,email,city\nali,ali@example.com,Cairo\nsara,sara@example.com,Giza\nomar,omar@example.com,Alex\nmona,mona@example.com,Tanta\n' > users.csv
+tail -n +2 users.csv | cut -d, -f2
+tail -n +2 users.csv | cut -d, -f2 | wc -l
+~~~
+
+~~~text الناتج
+$ tail -n +2 users.csv | cut -d, -f2
+ali@example.com
+sara@example.com
+omar@example.com
+mona@example.com
+$ tail -n +2 users.csv | cut -d, -f2 | wc -l
+4
+~~~
+
+**ليه كده:** [[tail -n +2]] معناها «من السطر التاني لحد الآخر»، فسطر العناوين اتشال قبل [[cut]]. و [[-f2]] الخانة التانية بعد كل فاصلة.
+
+**الغلطة الشائعة:** [[tail -n 2]] من غير [[+]]: دي آخر سطرين بس.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[cut --help]] لاقي الفلاج اللي بيغيّر الفاصل في الناتج، واطبع اسم كل يوزر والشيل بتاعه بينهم [[ -> ]].`, done: R`[[--output-delimiter]]. [[cut -d: -f1,7 --output-delimiter=' -> ' /etc/passwd | head -1]] طبع [[root -> /bin/bash]]. موجود في GNU (أوبونتو وGit Bash)، و [[cut]] بتاع BSD على الماك مفيهوش (من [[man cut]] هناك).`, sol: R`~~~bash
+cut --help | grep -A1 output-delimiter
+cut -d: -f1,7 --output-delimiter=' -> ' /etc/passwd | head -1
+~~~
+
+~~~text الناتج
+$ cut --help | grep -A1 output-delimiter
+      --output-delimiter=STRING  use STRING as the output delimiter
+                            the default is to use the input delimiter
+$ cut -d: -f1,7 --output-delimiter=' -> ' /etc/passwd | head -1
+root -> /bin/bash
+~~~
+
+**ليه كده:** [[--output-delimiter]] بيغيّر اللي بيتحط بين الخانات في الناتج بس، والفاصل اللي بيقسم بيه لسه [[-d:]]. القيمة بين quotes عشان فيها مسافات. ده موجود في GNU coreutils (أوبونتو و Git Bash)؛ [[cut]] بتاع BSD على الماك مفيهوش (من [[man cut]] هناك، مش متجرّب هنا)، والبديل اللي شغال في كل حتة [[awk -F: '{print $1 " -> " $7}']].
+
+**الغلطة الشائعة:** تدوّر على الخيار في [[man]] وانت عارف إنه موجود بس مش فاكر اسمه: [[cut --help | grep -i delim]] أسرع.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** اعرف أنهي شيل أكتر واحد متسجّل على جهازك: [[cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn]]. وبعدين جرّب [[echo "a   b" | cut -d' ' -f2 | cat -A]] وفسّر الناتج.`, done: R`أول سطر غالبًا [[/usr/sbin/nologin]] (يوزرز السيستم اللي محدش بيدخل بيهم؛ في كونتينر Ubuntu 24.04 كانوا ١٦). والأمر التاني بيطبع [[$]] بس، يعني العمود التاني فاضي: [[cut]] بيعتبر كل مسافة فاصل، وده سبب إن الأعمدة اللي بينها مسافات كتير مكانها [[awk]].`, sol: R`~~~bash
+cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
+echo 'a   b' | cut -d' ' -f2 | cat -A
+echo 'a   b' | awk '{print $2}'
+~~~
+
+~~~text الناتج (container ubuntu:24.04)
+$ cut -d: -f7 /etc/passwd | sort | uniq -c | sort -rn
+     16 /usr/sbin/nologin
+      2 /bin/bash
+      1 /bin/sync
+$ echo 'a   b' | cut -d' ' -f2 | cat -A
+$
+$ echo 'a   b' | awk '{print $2}'
+b
+~~~
+
+**الشرح لزميل:** الأمر الأول بيطلّع الشيل من كل يوزر ويعدّ كل نوع: ١٦ يوزر بيشيل [[nologin]]، ودول يوزرز السيستم (زي [[daemon]] و [[www-data]]) اللي البرامج بتشتغل بيهم ومحدش المفروض يدخل بيهم. والتاني طبع [[$]] بس (يعني سطر فاضي): [[cut -d' ']] بيعتبر **كل** مسافة فاصل، فبين [[a]] و [[b]] فيه ٣ مسافات = خانتين فاضيين، والخانة التانية فاضية. [[awk]] بيعتبر أي عدد مسافات فاصل واحد، فطبع [[b]]. عشان كده ناتج أوامر زي [[ps]] و [[df]] (أعمدة بمسافات كتير) بيتقرا بـ [[awk]] مش [[cut]].` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** سطر CSV فيه خانة بين تنصيص فيها فاصلة: [[echo 'ali,"Cairo, EG",30' | cut -d, -f3]]. توقّع الناتج قبل ما تشغّل.`, done: R`طبع [[ EG"]] مش [[30]]: [[cut]] مبيفهمش التنصيص، وبيقسم على كل فاصلة. أي CSV ممكن يكون فيه خانات زي كده محتاج أداة بتفهم CSV (زي [[python3 -c 'import csv...']] أو [[mlr]])، و [[cut]] للملفات اللي فاصلها مضمون زي [[/etc/passwd]].`, sol: R`~~~bash
+echo 'ali,"Cairo, EG",30' | cut -d, -f3
+echo 'ali,"Cairo, EG",30' | python3 -c 'import csv,sys; print(next(csv.reader(sys.stdin))[2])'
+~~~
+
+~~~text الناتج (السطر الأول ubuntu:24.04، والتاني في container فيه python3)
+$ echo 'ali,"Cairo, EG",30' | cut -d, -f3
+ EG"
+$ echo 'ali,"Cairo, EG",30' | python3 -c 'import csv,sys; print(next(csv.reader(sys.stdin))[2])'
+30
+~~~
+
+**ليه كده:** [[cut]] مبيعرفش حاجة عن التنصيص: بيقسم على كل فاصلة، فالخانات بقت [[ali]] و [["Cairo]] و [[ EG"]] و [[30]]، والتالتة [[ EG"]]. موديول [[csv]] في Python بيفهم إن الفاصلة اللي جوه [["..."]] جزء من الخانة، فالتالتة [[30]]. [[python3]] مش في صورة ubuntu:24.04 النضيفة، فالسطر التاني اتجرّب في container فيه python3.
+
+**الغلطة الشائعة:** تثق في [[cut -d,]] على CSV جاي من Excel أو من برنامج: أي عنوان أو اسم فيه فاصلة هيزحزح كل الأعمدة اللي بعده من غير أي رسالة غلط.` },
           ],
           deep: {
             why: "ملف فيه أعمدة (CSV، أو [[/etc/passwd]]، أو ناتج أمر) وانت محتاج عمود واحد منهم بس.",
@@ -382,7 +924,16 @@ b
           ],
           sol: R`[[cut -d: -f1 /etc/passwd]] بيطبع اسم في كل سطر: [[root]] و [[daemon]] و [[bin]] و [[sys]]... واسمك غالبًا قرب الآخر. أغلبهم يوزرز نظام للخدمات مش ناس. ولو عايز اليوزرز العاديين بس (UID من 1000 وطالع): [[awk -F: '$3 >= 1000 {print $1}' /etc/passwd]]، وهيطلع معاهم [[nobody]] لأن رقمه 65534.
 
-لو نسيت [[-d:]] هيطبع السطر كامل، لأن الفاصل الافتراضي Tab مش [[:]]. وعلى الماك [[/etc/passwd]] فيه يوزرز النظام بس ومعاهم سطور تعليقات، واليوزرز الحقيقيين بتشوفهم بـ [[dscl . list /Users]].`
+لو نسيت [[-d:]] هيطبع السطر كامل، لأن الفاصل الافتراضي Tab مش [[:]]. وعلى الماك [[/etc/passwd]] فيه يوزرز النظام بس ومعاهم سطور تعليقات، واليوزرز الحقيقيين بتشوفهم بـ [[dscl . list /Users]].`,
+          ref: [
+            { t: R`GNU Coreutils: cut invocation (-d, -f, --output-delimiter)`, url: "https://www.gnu.org/software/coreutils/manual/html_node/cut-invocation.html" },
+            { t: R`POSIX: cut`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/cut.html" },
+            { t: R`passwd(5): شكل /etc/passwd`, url: "https://man7.org/linux/man-pages/man5/passwd.5.html" },
+          ],
+          pre: [
+            "bash/|",
+            "bash/sort و uniq",
+          ],
         },
         {
           cmd: "awk",
@@ -396,12 +947,132 @@ b
 awk -F, '{sum += $3} END {print sum}' sales.csv`,
           try: "اعمل CSV فيه عمود أرقام واجمعه بـ awk.",
           practice: [
-            { lvl: 'سريع', t: R`**مسألة:** اعمل [[sales.csv]] بـ [[printf 'item,qty,price\npen,2,5\nbook,1,40\nbag,3,100\n' > sales.csv]]، واحسب الإجمالي (الكمية في السعر) بـ [[awk -F, 'NR>1 {sum += $2*$3} END {print sum}' sales.csv]].`, done: R`بيطبع [[350]]، وده نفس اللي بتحسبه بإيدك: ١٠ و ٤٠ و ٣٠٠. ولو شلت [[NR>1]] الرقم مبيتغيرش، بس لو سطر العناوين فيه رقم كان هيبوّظ الجمع.` },
-            { lvl: 'سريع', t: R`**أشكال:** اطبع مثلث نجوم ٤ سطور بـ awk لوحده (من غير ملف): أول سطر نجمة، والتاني اتنين، لحد أربعة.`, done: R`[[awk 'BEGIN{for(i=1;i<=4;i++){s="";for(j=1;j<=i;j++)s=s"*";print s}}']] طبع [[*]] و [[**]] و [[***]] و [[****]]. [[BEGIN]] بيشتغل قبل ما يقرا أي سطر، فمش محتاج input خالص.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** اطبع الديسكات اللي مليانة أكتر من 50%: [[df -P | awk 'NR>1 && $5+0 > 50 {print $6, $5}']]. وبعدين غيّر 50 لـ 0.`, done: R`كل سطر فيه مسار الـ mount ونسبة أكبر من 50%. ولما تخليها 0 بيطلع كل سطر في [[df -P]] ما عدا العناوين. و [[$5+0]] بيحوّل [[85%]] لرقم ٨٥ عشان المقارنة تبقى بالأرقام.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[echo "a b c" | awk "{print $1}"]] و [[echo "a b c" | awk '{print $1 $2}']]. الاتنين مكانوش عايزين يطلعوا كده. صلّحهم.`, done: R`الأول طبع [[a b c]] كله: الـ double quotes خلّت الشيل يفك [[$1]] (فاضي) قبل awk، فبقى [[{print }]]. الصح [[awk '{print $1}']] طبع [[a]]. والتاني طبع [[ab]] لازقين: من غير فاصلة awk بيلزق النصوص، و [[{print $1, $2}]] طبع [[a b]].` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** على [[access.log]] بتاع تمرين [[sort]]: اجمع حجم الرد (العمود العاشر) لكل IP بـ [[awk '{b[$1]+=$10} END {for (ip in b) print b[ip], ip}' access.log | sort -rn]].`, done: R`سطر لكل IP مترتبين بالأكبر، ومجموع الأرقام كلها بيساوي اللي بيطلعه [[awk '{s+=$10} END {print s}' access.log]].` },
-            { lvl: 'تحدي', t: R`**refactor:** [[app.log]] فيه سطور زي [[10:00 ERROR db]]. السلسلة [[grep ERROR app.log | awk '{print $3}' | sort | uniq -c]] شغالة. اكتبها بـ awk واحد بيعد بنفسه، وقارن الناتج.`, done: R`[[awk '/ERROR/ {c[$3]++} END {for (k in c) print c[k], k}' app.log | sort -k2]] طبع نفس الأعداد ([[1 auth]] و [[2 db]] في التجربة) بعملية واحدة بدل أربعة. الـ [[sort]] في الآخر لأن [[for (k in c)]] ملوش ترتيب مضمون.` },
+            { lvl: 'سريع', t: R`**مسألة:** اعمل [[sales.csv]] بـ [[printf 'item,qty,price\npen,2,5\nbook,1,40\nbag,3,100\n' > sales.csv]]، واحسب الإجمالي (الكمية في السعر) بـ [[awk -F, 'NR>1 {sum += $2*$3} END {print sum}' sales.csv]].`, done: R`بيطبع [[350]]، وده نفس اللي بتحسبه بإيدك: ١٠ و ٤٠ و ٣٠٠. ولو شلت [[NR>1]] الرقم مبيتغيرش، بس لو سطر العناوين فيه رقم كان هيبوّظ الجمع.`, sol: R`~~~bash
+printf 'item,qty,price\npen,2,5\nbook,1,40\nbag,3,100\n' > sales.csv
+awk -F, 'NR>1 {sum += $2*$3} END {print sum}' sales.csv
+awk -F, '{sum += $2*$3} END {print sum}' sales.csv
+printf 'item,qty,price\npen,2,5\n' | awk -F, '{print $2*$3}'
+~~~
+
+~~~text الناتج (awk الافتراضي في أوبونتو 24.04 = mawk)
+$ awk -F, 'NR>1 {sum += $2*$3} END {print sum}' sales.csv
+350
+$ awk -F, '{sum += $2*$3} END {print sum}' sales.csv
+350
+$ printf 'item,qty,price\npen,2,5\n' | awk -F, '{print $2*$3}'
+0
+10
+~~~
+
+**ليه كده:** [[-F,]] الفاصل، و [[NR>1]] شرط «من السطر التاني» ([[NR]] رقم السطر). كل سطر بيزوّد الكمية في السعر على [[sum]]، و [[END]] بيطبع بعد آخر سطر: ١٠ + ٤٠ + ٣٠٠ = 350. من غير [[NR>1]] الرقم هو هو لأن [[qty*price]] كنص بيتحسب صفر (آخر أمر بيوري ده)، بس لو العناوين فيها رقم (زي [[q1]]) كان الجمع هيبوّظ، فـ [[NR>1]] بيحميك.
+
+**الغلطة الشائعة:** تعتمد على إن النص بيتحسب صفر: سطر عناوين زي [[2024,2025]] كان هيدخل في الجمع.` },
+            { lvl: 'سريع', t: R`**أشكال:** اطبع مثلث نجوم ٤ سطور بـ awk لوحده (من غير ملف): أول سطر نجمة، والتاني اتنين، لحد أربعة.`, done: R`[[awk 'BEGIN{for(i=1;i<=4;i++){s="";for(j=1;j<=i;j++)s=s"*";print s}}']] طبع [[*]] و [[**]] و [[***]] و [[****]]. [[BEGIN]] بيشتغل قبل ما يقرا أي سطر، فمش محتاج input خالص.`, sol: R`~~~bash
+awk 'BEGIN{for(i=1;i<=4;i++){s="";for(j=1;j<=i;j++)s=s"*";print s}}'
+~~~
+
+~~~text الناتج
+$ awk 'BEGIN{for(i=1;i<=4;i++){s="";for(j=1;j<=i;j++)s=s"*";print s}}'
+*
+**
+***
+****
+~~~
+
+**ليه كده:** [[BEGIN]] بيتنفّذ قبل ما awk يقرا أي input، ولو البرنامج كله [[BEGIN]] awk مبيستناش input خالص. اللوب الخارجي رقم السطر [[i]]، والداخلي بيلزق [[*]] على [[s]] عدد [[i]] مرات ([[s=s"*"]]: في awk النصين جنب بعض = لزق)، و [[s=""]] في أول كل سطر عشان النجوم متتراكمش.
+
+**الغلطة الشائعة:** تنسى [[s=""]]: السطر التاني هيبقى ٣ نجوم والتالت ٦.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** اطبع الديسكات اللي مليانة أكتر من 50%: [[df -P | awk 'NR>1 && $5+0 > 50 {print $6, $5}']]. وبعدين غيّر 50 لـ 0.`, done: R`كل سطر فيه مسار الـ mount ونسبة أكبر من 50%. ولما تخليها [[>= 0]] بيطلع كل سطر في [[df -P]] ما عدا العناوين (بـ [[> 0]] السطور اللي نسبتها [[0%]] بتتشال). و [[$5+0]] بيحوّل [[85%]] لرقم ٨٥ عشان المقارنة تبقى بالأرقام.`, sol: R`~~~bash
+df -P | awk 'NR>1 && $5+0 > 50 {print $6, $5}'
+df -P | awk 'NR>1 && $5+0 > 0 {print $6, $5}'
+df -P | awk 'NR>1 && $5+0 >= 0 {print $6, $5}'
+~~~
+
+~~~text الناتج (container فيه tmpfs اسمه /data مليان 7 من 10 ميجا عشان يبقى فيه حاجة فوق 50%)
+$ df -P | awk 'NR>1 && $5+0 > 50 {print $6, $5}'
+/data 70%
+$ df -P | awk 'NR>1 && $5+0 > 0 {print $6, $5}'
+/ 1%
+/data 70%
+/etc/hosts 1%
+$ df -P | awk 'NR>1 && $5+0 >= 0 {print $6, $5}'
+/ 1%
+/dev 0%
+/dev/shm 0%
+/data 70%
+/etc/hosts 1%
+/proc/acpi 0%
+$ df -P | awk 'NR>1' | wc -l
+6
+$ echo '85%' | awk '{print ($1 > 9), ($1+0 > 9)}'
+0 1
+~~~
+
+**ليه كده:**
+- [[df -P]] شكل POSIX: كل ديسك في سطر واحد حتى لو اسمه طويل، فالعمود الخامس دايمًا النسبة والسادس مكان الـ mount.
+- [[$5+0]]: [[85%]] نص؛ لما تجمع عليه صفر awk بياخد الرقم اللي في أوله. آخر سطر بيوري الفرق: [[$1 > 9]] اتقارن كنص ([["85%"]] قبل [["9"]] في الحروف) فطلع 0 (غلط)، و [[$1+0 > 9]] طلع 1.
+- [[> 0]] شال السطور اللي [[0%]]، فعشان «كل السطور» لازم [[>= 0]] (٦ سطور زي [[wc -l]]).
+
+**الغلطة الشائعة:** على جهاز كل ديسكاته تحت 50% الأمر مش هيطبع حاجة، وتفتكر إنه بايظ. جرّب بحد أقل الأول عشان تتأكد إن الأمر نفسه شغال.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[echo "a b c" | awk "{print $1}"]] و [[echo "a b c" | awk '{print $1 $2}']]. الاتنين مكانوش عايزين يطلعوا كده. صلّحهم.`, done: R`الأول طبع [[a b c]] كله: الـ double quotes خلّت الشيل يفك [[$1]] (فاضي) قبل awk، فبقى [[{print }]]. الصح [[awk '{print $1}']] طبع [[a]]. والتاني طبع [[ab]] لازقين: من غير فاصلة awk بيلزق النصوص، و [[{print $1, $2}]] طبع [[a b]].`, sol: R`~~~bash
+echo "a b c" | awk "{print $1}"      # البايظ
+echo "a b c" | awk '{print $1}'      # الصح
+echo "a b c" | awk '{print $1 $2}'   # البايظ
+echo "a b c" | awk '{print $1, $2}'  # الصح
+~~~
+
+~~~text الناتج
+$ echo "a b c" | awk "{print $1}"
+a b c
+$ echo "a b c" | awk '{print $1}'
+a
+$ echo "a b c" | awk '{print $1 $2}'
+ab
+$ echo "a b c" | awk '{print $1, $2}'
+a b
+~~~
+
+**ليه كده:** في الأول الـ double quotes خلّت **الشيل** يفك [[$1]] قبل ما awk يشوفه، و [[$1]] بتاع الشيل فاضي، فـ awk استلم [[{print }]] وده بيطبع السطر كله. الـ single quotes بتوصّل [[$1]] لـ awk زي ما هو. وفي التاني، في awk نصين جنب بعض = لزق، فطلع [[ab]]؛ الفاصلة بتحط بينهم [[OFS]] (مسافة افتراضيًا).
+
+**الغلطة الشائعة:** تحتاج متغير من الشيل جوه awk فتفتح double quotes. الصح [[awk -v n="$name" '{print n, $1}']].` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** على [[access.log]] بتاع تمرين [[sort]]: اجمع حجم الرد (العمود العاشر) لكل IP بـ [[awk '{b[$1]+=$10} END {for (ip in b) print b[ip], ip}' access.log | sort -rn]].`, done: R`سطر لكل IP مترتبين بالأكبر، ومجموع الأرقام كلها بيساوي اللي بيطلعه [[awk '{s+=$10} END {print s}' access.log]].`, sol: R`~~~bash
+awk '{b[$1]+=$10} END {for (ip in b) print b[ip], ip}' access.log | sort -rn
+awk '{s+=$10} END {print s}' access.log
+~~~
+
+~~~text الناتج (نفس access.log بتاع تمرين sort #3)
+$ awk '{b[$1]+=$10} END {for (ip in b) print b[ip], ip}' access.log | sort -rn
+24900 192.0.2.33
+11588 203.0.113.10
+972 198.51.100.7
+8 10.0.0.5
+$ awk '{s+=$10} END {print s}' access.log
+37468
+$ awk '{b[$1]+=$10} END {for (ip in b) print b[ip], ip}' access.log | awk '{s+=$1} END {print s}'
+37468
+~~~
+
+**ليه كده:** [[b[$1]]] array مفتاحها الـ IP، وكل سطر بيزوّد حجم الرد (العمود العاشر في شكل لوج Nginx العادي) على الـ IP بتاعه. [[for (ip in b)]] بيلف على المفاتيح في [[END]]. والتأكيد: مجموع العمود الأول من الناتج = 37468 = مجموع العمود العاشر كله، يعني ولا سطر ضاع.
+
+**الغلطة الشائعة:** تسيب الترتيب لـ [[for in]]: ترتيبه مش مضمون ويختلف بين mawk و gawk، فلازم [[sort]] بعده.` },
+            { lvl: 'تحدي', t: R`**refactor:** [[app.log]] فيه سطور زي [[10:00 ERROR db]]. السلسلة [[grep ERROR app.log | awk '{print $3}' | sort | uniq -c]] شغالة. اكتبها بـ awk واحد بيعد بنفسه، وقارن الناتج.`, done: R`[[awk '/ERROR/ {c[$3]++} END {for (k in c) print c[k], k}' app.log | sort -k2]] طبع نفس الأعداد ([[1 auth]] و [[2 db]] في التجربة) بعملية واحدة بدل أربعة. الـ [[sort]] في الآخر لأن [[for (k in c)]] ملوش ترتيب مضمون.`, sol: R`~~~bash
+printf '10:00 ERROR db\n10:01 INFO ok\n10:02 ERROR auth\n10:03 ERROR db\n10:04 WARN slow\n' > app.log
+grep ERROR app.log | awk '{print $3}' | sort | uniq -c
+awk '/ERROR/ {c[$3]++} END {for (k in c) print c[k], k}' app.log | sort -k2
+~~~
+
+~~~text الناتج
+$ grep ERROR app.log | awk '{print $3}' | sort | uniq -c
+      1 auth
+      2 db
+$ awk '/ERROR/ {c[$3]++} END {for (k in c) print c[k], k}' app.log | sort -k2
+1 auth
+2 db
+~~~
+
+**ليه كده:** [[/ERROR/]] شرط زي [[grep]]: الأكشن بيشتغل على السطور اللي فيها ERROR بس. [[c[$3]++]] بيعدّ كل اسم في العمود التالت، فبقى awk واحد بيعمل شغل [[grep]] و [[awk]] و [[sort]] و [[uniq -c]]. نفس الأعداد بالظبط، والفرق الوحيد إن [[uniq -c]] بيحط مسافات قدام الرقم. و [[sort -k2]] عشان الترتيب يبقى بالاسم زي [[uniq]].
+
+**الغلطة الشائعة:** [[/ERROR/]] بيمسك ERROR في أي حتة في السطر، حتى في رسالة زي [[INFO no ERROR found]]. لو العمود التاني هو المستوى، [[$2 == "ERROR"]] أدق.` },
           ],
           deep: {
             why: "لما [[cut]] ميكفيش: عايز أعمدة مفصولة بمسافات متغيرة، أو تحسب مجموع عمود، أو تفلتر سطور بشرط على قيمة. [[awk]] لغة برمجة صغيرة معمولة للأعمدة.",
@@ -545,7 +1216,16 @@ awk -F, 'NR > 1 {sum += $3} END {print sum}' sales.csv
 
 لو طلعلك [[0]] يبقى نسيت [[-F,]]: awk قسم على المسافات، فالسطر كله بقى [[$1]] و [[$3]] فاضي. ولو الأرقام فيها فاصلة الآلاف أو فيه قيم بين علامات تنصيص جواها فاصلة، awk هيقسم غلط؛ ساعتها استخدم أداة بتفهم CSV أو Python.`,
           solCode: R`printf 'name,qty,price\npen,2,10\nbook,1,55.5\nbag,3,120\n' > sales.csv
-awk -F, 'NR > 1 {sum += $3} END {print sum}' sales.csv`
+awk -F, 'NR > 1 {sum += $3} END {print sum}' sales.csv`,
+          ref: [
+            { t: R`The GNU Awk User's Guide`, url: "https://www.gnu.org/software/gawk/manual/gawk.html" },
+            { t: R`POSIX: awk`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/awk.html" },
+            { t: R`mawk(1) (awk الافتراضي في أوبونتو)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/mawk.1.html" },
+          ],
+          pre: [
+            "bash/cut",
+            { to: "bash/sort و uniq", why: R`awk ... | sort | uniq -c بيتكرر في التمارين` },
+          ],
         },
         {
           cmd: "sed",
@@ -567,12 +1247,137 @@ sed -n '10,20p' app.log`,
 **ليه كده:** النسخة القديمة كانت بتعتمد على [[set -e]]، بس [[sed]] لما ملاقيش النمط بيرجّع 0، فمفيش فشل يتمسك. الفحص بـ [[grep -qF]] لكل الملفات **قبل** أي كتابة بيحوّل «النمط مش موجود» لفشل حقيقي في وقت لسه مفيش حاجة اتغيّرت. و [[already]] (النص الجديد موجود) بيخلي كل خطوة تعرف هي اتعملت ولا لأ، فإعادة التشغيل بتكمّل بدل ما تكرر أو تقع.
 
 الغلطة الشائعة: تصلّح بإنك تضيف [[grep -q]] **بعد** كل [[sed]]: ده بيكتشف المشكلة، بس بعد ما الملفات اللي قبلها اتكتبت، فترجع لنص الشغل تاني.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اطبع السطور من ٢ لـ ٤ بس من [[seq 10]]: [[seq 10 | sed -n '2,4p']]، وبعدين نفس الأمر من غير [[-n]].`, done: R`بـ [[-n]] بيطلع [[2]] و [[3]] و [[4]] بس. ومن غيرها كل سطر بيطلع، والتلاتة دول بيتكرروا مرتين.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** في [[.env]] فيه [[PORT=3000]] و [[DB_PORT=3000]]: غيّر بورت التطبيق بس لـ 4000 وخلي نسخة احتياطي: [[sed -i.bak 's/^PORT=.*/PORT=4000/' .env]].`, done: R`[[cat .env]] فيه [[PORT=4000]] و [[DB_PORT=3000]] زي ما هو، و [[.env.bak]] فيه النسخة القديمة. علامة [[^]] هي اللي حمت [[DB_PORT]]: من غيرها [[s/3000/4000/]] كان هيغيّرهم الاتنين. (على الماك شوف ملاحظة [[-i]] في الدرس.)` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[OLD=/var/www; NEW=/srv/app; echo /var/www/x | sed "s/$OLD/$NEW/"]]. اقرا الرسالة وصلّح السطر من غير ما تهرّب كل [[/]].`, done: R`طلع [[sed: couldn't open file ww//srv/app/: No such file or directory]]: الـ [[/]] اللي في المسارات قطّعت الأمر، و sed فهم [[w]] كأمر «اكتب في ملف». غيّر الفاصل: [[sed "s|$OLD|$NEW|"]] طبع [[/srv/app/x]]. أي حرف بعد [[s]] بيبقى الفاصل. نفس الرسالة في Git Bash.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** خد نسخة من أي ملف config طويل (زي [[cp /etc/ssh/sshd_config /tmp/s.conf]] أو أي ملف عندك) واطبعه من غير تعليقات ولا سطور فاضية: [[sed -e '/^\s*#/d' -e '/^\s*$/d' /tmp/s.conf]].`, done: R`الناتج مفيهوش ولا سطر بيبدأ بـ [[#]] (لو بعته لـ [[grep -c '^#']] بيطبع 0)، وعدد سطوره قد [[grep -vcE '^\s*(#|$)' /tmp/s.conf]] بالظبط.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[sed --help]] لاقي الفلاج اللي بيشغّل الـ regex الممتد (الأقواس من غير backslash)، واستخدمه تبدّل [[a=1]] لـ [[1=a]].`, done: R`[[-E]]. [[echo 'a=1' | sed -E 's/(.*)=(.*)/\2=\1/']] طبع [[1=a]]: [[\1]] و [[\2]] اللي اتمسك في القوسين. و [[-E]] شغال بنفس الشكل في GNU والماك، عكس [[-i]].` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** بعد أمر [[sed -i]] بتاع الدرس على [[.env]] (فيه [[PORT=3000]] و [[DB_PORT=3000]])، اكتب سطر اختبار بيطبع PASS لو [[PORT=4000]] موجود و [[DB_PORT=3000]] لسه زي ما هو، و FAIL لو لأ. وشغّل الأمر والاختبار مرتين.`, done: R`[[grep -qx 'PORT=4000' .env && grep -qx 'DB_PORT=3000' .env && echo PASS || echo FAIL]] طبع PASS في المرتين، يعني الأمر بيتشغّل تاني من غير ما يبوّظ حاجة. ولو شلت [[^]] من الـ sed الاختبار طبع FAIL لأن [[DB_PORT]] اتغيّر.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اطبع السطور من ٢ لـ ٤ بس من [[seq 10]]: [[seq 10 | sed -n '2,4p']]، وبعدين نفس الأمر من غير [[-n]].`, done: R`بـ [[-n]] بيطلع [[2]] و [[3]] و [[4]] بس. ومن غيرها كل سطر بيطلع، والتلاتة دول بيتكرروا مرتين.`, sol: R`~~~bash
+seq 10 | sed -n '2,4p'
+seq 10 | sed '2,4p' | tr '\n' ' '; echo
+~~~
+
+~~~text الناتج
+$ seq 10 | sed -n '2,4p'
+2
+3
+4
+$ seq 10 | sed '2,4p' | tr '\n' ' '; echo
+1 2 2 3 3 4 4 5 6 7 8 9 10
+~~~
+
+**ليه كده:** sed من نفسه بيطبع كل سطر في الآخر. [[p]] بيطبع السطر مرة زيادة، فمن غير [[-n]] السطور ٢ و ٣ و ٤ ظهروا مرتين. [[-n]] بيوقف الطباعة التلقائية، فمبيطلعش غير اللي [[p]] طبعه.
+
+**الغلطة الشائعة:** [[sed -n '2,4']] من غير [[p]]: مش هيطبع حاجة خالص.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** في [[.env]] فيه [[PORT=3000]] و [[DB_PORT=3000]]: غيّر بورت التطبيق بس لـ 4000 وخلي نسخة احتياطي: [[sed -i.bak 's/^PORT=.*/PORT=4000/' .env]].`, done: R`[[cat .env]] فيه [[PORT=4000]] و [[DB_PORT=3000]] زي ما هو، و [[.env.bak]] فيه النسخة القديمة. علامة [[^]] هي اللي حمت [[DB_PORT]]: من غيرها [[s/3000/4000/]] كان هيغيّرهم الاتنين. (على الماك شوف ملاحظة [[-i]] في الدرس.)`, sol: R`~~~bash
+printf 'PORT=3000\nDB_PORT=3000\n' > .env
+sed -i.bak 's/^PORT=.*/PORT=4000/' .env
+cat .env; echo ---; cat .env.bak
+~~~
+
+~~~text الناتج
+$ sed -i.bak 's/^PORT=.*/PORT=4000/' .env
+$ cat .env; echo ---; cat .env.bak
+PORT=4000
+DB_PORT=3000
+---
+PORT=3000
+DB_PORT=3000
+$ sed 's/3000/4000/' .env2
+PORT=4000
+DB_PORT=4000
+~~~
+
+**ليه كده:** [[^PORT=]] لازم في **أول** السطر، فـ [[DB_PORT=3000]] (أوله [[D]]) ميطابقش. و [[.*]] باقي السطر كله، فالقيمة القديمة أيًا كانت بتتبدّل. [[-i.bak]] بيعدّل الملف نفسه وبيحفظ القديم في [[.env.bak]]. آخر أمر (على نسخة من غير [[^]] ومن غير [[-i]]) بيوري إن [[s/3000/4000/]] كان هيغيّر الاتنين.
+
+**الغلطة الشائعة:** [[sed -i .bak]] بمسافة: GNU sed هيفهم [[.bak]] كاسم ملف تاني يعدّل فيه. الامتداد لازق في [[-i]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[OLD=/var/www; NEW=/srv/app; echo /var/www/x | sed "s/$OLD/$NEW/"]]. اقرا الرسالة وصلّح السطر من غير ما تهرّب كل [[/]].`, done: R`طلع [[sed: couldn't open file ww//srv/app/: No such file or directory]]: الـ [[/]] اللي في المسارات قطّعت الأمر، و sed فهم [[w]] كأمر «اكتب في ملف». غيّر الفاصل: [[sed "s|$OLD|$NEW|"]] طبع [[/srv/app/x]]. أي حرف بعد [[s]] بيبقى الفاصل. نفس الرسالة في Git Bash.`, sol: R`~~~bash
+OLD=/var/www; NEW=/srv/app
+echo /var/www/x | sed "s/$OLD/$NEW/"    # البايظ
+echo /var/www/x | sed "s|$OLD|$NEW|"    # الصح
+~~~
+
+~~~text الناتج (ubuntu:24.04، ونفس الرسالة في Git Bash بـ sed 4.10)
+$ echo /var/www/x | sed "s/$OLD/$NEW/"
+sed: couldn't open file ww//srv/app/: No such file or directory
+$ echo /var/www/x | sed "s|$OLD|$NEW|"
+/srv/app/x
+~~~
+
+**ليه كده:** بعد ما الشيل فك المتغيرات الأمر بقى [[s//var/www//srv/app/]]. sed شاف [[s]] بنمط فاضي وبدل [[var]]، وبعدين [[www//srv/app/]] اتقرا كـ flags: [[w]] معناها «اكتب السطر في ملف» واسم الملف باقي الكلام [[ww//srv/app/]]، فطلعت رسالة «مش قادر أفتح الملف». أي حرف بعد [[s]] بيبقى الفاصل، فـ [[|]] (أو [[#]]) مش موجود في المسارات والأمر بقى سليم.
+
+**الغلطة الشائعة:** تهرّب كل [[/]] بـ [[\/]]: بيشتغل بس صعب يتقري، وبيبوظ لو المتغير جاي من برا وفيه [[/]] انت مش متوقعها.` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** خد نسخة من أي ملف config طويل (زي [[cp /etc/ssh/sshd_config /tmp/s.conf]] أو أي ملف عندك) واطبعه من غير تعليقات ولا سطور فاضية: [[sed -e '/^\s*#/d' -e '/^\s*$/d' /tmp/s.conf]].`, done: R`الناتج مفيهوش ولا سطر بيبدأ بـ [[#]] (لو بعته لـ [[grep -c '^#']] بيطبع 0)، وعدد سطوره قد [[grep -vcE '^\s*(#|$)' /tmp/s.conf]] بالظبط.`, sol: R`~~~text s.conf (نسخة تجربة شكلها زي sshd_config، ١٢ سطر)
+# demo sshd-like config
+Include /etc/ssh/sshd_config.d/*.conf
+
+#Port 22
+Port 2222
+	# indented comment
+PermitRootLogin no
+
+PasswordAuthentication no
+
+#Banner none
+X11Forwarding no
+~~~
+
+~~~bash
+sed -e '/^\s*#/d' -e '/^\s*$/d' s.conf
+~~~
+
+~~~text الناتج
+$ sed -e '/^\s*#/d' -e '/^\s*$/d' s.conf
+Include /etc/ssh/sshd_config.d/*.conf
+Port 2222
+PermitRootLogin no
+PasswordAuthentication no
+X11Forwarding no
+$ sed -e '/^\s*#/d' -e '/^\s*$/d' s.conf | grep -c '^#'
+0
+$ sed -e '/^\s*#/d' -e '/^\s*$/d' s.conf | wc -l; grep -vcE '^\s*(#|$)' s.conf
+5
+5
+~~~
+
+**ليه كده:** كل [[-e]] أمر لوحده، و sed بيطبّقهم بالترتيب على كل سطر. [[/^\s*#/d]] امسح أي سطر أوله مسافات (أو tab) وبعدها [[#]]، فالتعليق المزاح لجوه اتشال كمان. [[/^\s*$/d]] امسح السطر الفاضي أو اللي فيه مسافات بس (السطر العاشر فيه ٣ مسافات). من ١٢ سطر فضل ٥ إعدادات فعلية، ونفس العدد من [[grep -vcE]].
+
+**الغلطة الشائعة:** [[/^#/d]] بس: التعليقات المزاحة والسطور اللي فيها مسافات بتفضل، وفي ملف إعدادات حقيقي بتبان كأنها إعدادات.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[sed --help]] لاقي الفلاج اللي بيشغّل الـ regex الممتد (الأقواس من غير backslash)، واستخدمه تبدّل [[a=1]] لـ [[1=a]].`, done: R`[[-E]]. [[echo 'a=1' | sed -E 's/(.*)=(.*)/\2=\1/']] طبع [[1=a]]: [[\1]] و [[\2]] اللي اتمسك في القوسين. و [[-E]] شغال بنفس الشكل في GNU والماك، عكس [[-i]].`, sol: R`~~~bash
+sed --help | grep -E '^ +-E'
+echo 'a=1' | sed -E 's/(.*)=(.*)/\2=\1/'
+~~~
+
+~~~text الناتج
+$ sed --help | grep -E '^ +-E'
+  -E, -r, --regexp-extended
+$ echo 'a=1' | sed -E 's/(.*)=(.*)/\2=\1/'
+1=a
+$ echo 'a=1' | sed 's/(.*)=(.*)/\2=\1/'
+sed: -e expression #1, char 18: invalid reference \2 on $__bts' command's RHS
+~~~
+
+**ليه كده:** في الـ regex العادي (BRE) الأقواس حروف عادية، والمجموعات بتتكتب [[\(...\)]]. [[-E]] بيشغّل الـ extended (ERE) فالأقواس بتمسك من غير backslash. [[\1]] أول مجموعة ([[a]]) و [[\2]] التانية ([[1]]). من غير [[-E]] مفيش مجموعات خالص، فـ sed قال إن [[\2]] بيشاور على حاجة مش موجودة.
+
+**الغلطة الشائعة:** تستخدم [[-r]] لأنك شفته في مثال قديم: شغال في GNU بس، و [[-E]] شغال في GNU و BSD (الماك) الاتنين.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** بعد أمر [[sed -i]] بتاع الدرس على [[.env]] (فيه [[PORT=3000]] و [[DB_PORT=3000]])، اكتب سطر اختبار بيطبع PASS لو [[PORT=4000]] موجود و [[DB_PORT=3000]] لسه زي ما هو، و FAIL لو لأ. وشغّل الأمر والاختبار مرتين.`, done: R`[[grep -qx 'PORT=4000' .env && grep -qx 'DB_PORT=3000' .env && echo PASS || echo FAIL]] طبع PASS في المرتين، يعني الأمر بيتشغّل تاني من غير ما يبوّظ حاجة. ولو شلت [[^]] من الـ sed الاختبار طبع FAIL لأن [[DB_PORT]] اتغيّر.`, sol: R`~~~bash
+printf 'PORT=3000\nDB_PORT=3000\n' > .env
+sed -i 's/^PORT=.*/PORT=4000/' .env
+grep -qx 'PORT=4000' .env && grep -qx 'DB_PORT=3000' .env && echo PASS || echo FAIL
+~~~
+
+~~~text الناتج (الأمر والاختبار مرتين، وبعدين نسخة من غير ^)
+$ sed -i 's/^PORT=.*/PORT=4000/' .env
+$ grep -qx 'PORT=4000' .env && grep -qx 'DB_PORT=3000' .env && echo PASS || echo FAIL
+PASS
+$ sed -i 's/^PORT=.*/PORT=4000/' .env
+$ grep -qx 'PORT=4000' .env && grep -qx 'DB_PORT=3000' .env && echo PASS || echo FAIL
+PASS
+$ sed -i 's/PORT=.*/PORT=4000/' .env; cat .env
+PORT=4000
+DB_PORT=4000
+$ grep -qx 'PORT=4000' .env && grep -qx 'DB_PORT=3000' .env && echo PASS || echo FAIL
+FAIL
+~~~
+
+**ليه كده:** [[grep -qx]]: [[-x]] السطر كله لازم يطابق (فـ [[PORT=40000]] أو [[XPORT=4000]] ميعدّوش)، و [[-q]] ساكت ويرجّع كود بس. الاختبار بيفحص الحاجتين: اللي اتغيّر صح، واللي **مكانش** المفروض يتغيّر لسه زي ما هو. التشغيل التاني PASS برضه، يعني الأمر idempotent. ولما شلنا [[^]] الاختبار مسك الباج: [[DB_PORT]] اتغيّر.
+
+**الغلطة الشائعة:** اختبار بيفحص التغيير بس ([[grep -q 4000]]): كان هيطبع PASS حتى في النسخة البايظة.` },
           ],
           mac: ["diff", "على الماك [[sed -i '' 's/a/b/g' file]]، بـ '' بعد -i."],
           deep: {
@@ -820,7 +1625,15 @@ sed هناك نسخة BSD، و [[-i]] لازم بعده امتداد للباك 
 
 على الماك [[sed -i 's/...' .env]] هيطلّع [[invalid command code .]]؛ لازم [[sed -i '' 's/3000/4000/g' .env]]. ولو عايز تشوف النتيجة قبل ما تكتب في الملف، شيل [[-i]] الأول، والناتج هيطلع على الشاشة بس والملف زي ما هو.`,
           solCode: R`sed -i 's/^PORT=3000$/PORT=4000/' .env
-cat .env`
+cat .env`,
+          ref: [
+            { t: R`GNU sed manual`, url: "https://www.gnu.org/software/sed/manual/sed.html" },
+            { t: R`POSIX: sed`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sed.html" },
+          ],
+          pre: [
+            "bash/grep",
+            { to: "bash/> و >>", why: R`ليه sed f > f بيمسح الملف، و -i بيحل ده` },
+          ],
         },
         {
           cmd: "jq",
@@ -834,9 +1647,78 @@ jq '.dependencies | keys' package.json
 docker inspect api | jq '.[0].State.Status'`,
           try: "اطبع أسامي كل الـ repos بتاعتك على GitHub بأمر واحد.",
           practice: [
-            { lvl: 'سريع', t: R`[[echo '{"name":"api","port":3000,"tags":["web","prod"]}' | jq -r '.name, .port, .tags[0]']]`, done: R`٣ سطور: [[api]] و [[3000]] و [[web]]، من غير علامات تنصيص عشان [[-r]].` },
-            { lvl: 'تطبيق', t: R`اعمل [[users.json]] فيه array من ٣ يوزرز، كل واحد ليه [[name]] و [[active]] (true أو false)، واطبع أسامي الـ active بس: [[jq -r '.[] | select(.active) | .name' users.json]].`, done: R`بيطبع أسامي اللي [[active]] بتاعهم true بس، كل اسم في سطر. ولو غيّرت واحد لـ false وشغّلت الأمر تاني اسمه بيختفي.` },
-            { lvl: 'تحدي', t: R`غيّر [[port]] في [[c.json]] لـ 4000 بأمان: [[jq '.port = 4000' c.json > tmp && mv tmp c.json]]، واتأكد بـ [[jq -e '.port == 4000' c.json; echo $?]]. وبعدين جرّب الطريقة الغلط على نسخة: [[jq . c2.json > c2.json]].`, done: R`الفحص بيطبع [[true]] و [[0]]، ولو سألت عن [[.port == 1]] بيطبع [[false]] و [[1]]، عشان كده [[jq -e]] ينفع في سكربت. والطريقة الغلط بتسيب [[c2.json]] فاضي (٠ بايت في [[ls -l]])، لأن [[>]] بيفضّي الملف قبل ما jq يقراه.` },
+            { lvl: 'سريع', t: R`[[echo '{"name":"api","port":3000,"tags":["web","prod"]}' | jq -r '.name, .port, .tags[0]']]`, done: R`٣ سطور: [[api]] و [[3000]] و [[web]]، من غير علامات تنصيص عشان [[-r]].`, sol: R`~~~bash
+echo '{"name":"api","port":3000,"tags":["web","prod"]}' | jq -r '.name, .port, .tags[0]'
+~~~
+
+~~~text الناتج (jq 1.7 من apt في أوبونتو 24.04)
+$ echo '{"name":"api","port":3000,"tags":["web","prod"]}' | jq -r '.name, .port, .tags[0]'
+api
+3000
+web
+$ echo '{"name":"api","port":3000,"tags":["web","prod"]}' | jq '.name, .port, .tags[0]'
+"api"
+3000
+"web"
+~~~
+
+**ليه كده:** الفاصلة في jq بتطلّع كذا نتيجة ورا بعض، كل واحدة في سطر. [[.tags[0]]] أول عنصر في الـ array (العد من صفر). [[-r]] (raw) بيطبع النصوص من غير علامات التنصيص، وده اللي محتاجه لما تحط القيمة في متغير شيل. الرقم مالوش تنصيص في الحالتين.
+
+**الغلطة الشائعة:** [[name=$(jq '.name' f.json)]] من غير [[-r]]: المتغير هيبقى [["api"]] بالتنصيص، وأي مقارنة بعدها هتفشل.` },
+            { lvl: 'تطبيق', t: R`اعمل [[users.json]] فيه array من ٣ يوزرز، كل واحد ليه [[name]] و [[active]] (true أو false)، واطبع أسامي الـ active بس: [[jq -r '.[] | select(.active) | .name' users.json]].`, done: R`بيطبع أسامي اللي [[active]] بتاعهم true بس، كل اسم في سطر. ولو غيّرت واحد لـ false وشغّلت الأمر تاني اسمه بيختفي.`, sol: R`~~~json users.json
+[
+  {"name": "ali", "active": true},
+  {"name": "sara", "active": false},
+  {"name": "omar", "active": true}
+]
+~~~
+
+~~~bash
+jq -r '.[] | select(.active) | .name' users.json
+jq '.[0].active = false' users.json > t.json && mv t.json users.json
+jq -r '.[] | select(.active) | .name' users.json
+~~~
+
+~~~text الناتج
+$ jq -r '.[] | select(.active) | .name' users.json
+ali
+omar
+$ jq '.[0].active = false' users.json > t.json && mv t.json users.json
+$ jq -r '.[] | select(.active) | .name' users.json
+omar
+~~~
+
+**ليه كده:** [[.[]]] بيفك الـ array لعناصر، كل يوزر لوحده في الـ pipe. [[select(.active)]] بيعدّي العنصر لو الشرط true بس، و [[.name]] بياخد الاسم. وبعد ما غيّرنا [[ali]] لـ false (بملف مؤقت و [[mv]]، شوف التمرين الجاي) اسمه اختفى.
+
+**الغلطة الشائعة:** [[select(.active == "true")]]: [[true]] في JSON قيمة boolean مش نص، فالمقارنة بالنص عمرها ما بتطابق والناتج فاضي.` },
+            { lvl: 'تحدي', t: R`غيّر [[port]] في [[c.json]] لـ 4000 بأمان: [[jq '.port = 4000' c.json > tmp && mv tmp c.json]]، واتأكد بـ [[jq -e '.port == 4000' c.json; echo $?]]. وبعدين جرّب الطريقة الغلط على نسخة: [[jq . c2.json > c2.json]].`, done: R`الفحص بيطبع [[true]] و [[0]]، ولو سألت عن [[.port == 1]] بيطبع [[false]] و [[1]]، عشان كده [[jq -e]] ينفع في سكربت. والطريقة الغلط بتسيب [[c2.json]] فاضي (٠ بايت في [[ls -l]])، لأن [[>]] بيفضّي الملف قبل ما jq يقراه.`, sol: R`~~~bash
+printf '{"name": "api", "port": 3000}\n' > c.json; cp c.json c2.json
+jq '.port = 4000' c.json > tmp && mv tmp c.json
+jq -e '.port == 4000' c.json; echo $?
+jq -e '.port == 1' c.json; echo $?
+jq . c2.json > c2.json      # الطريقة الغلط
+~~~
+
+~~~text الناتج
+$ jq '.port = 4000' c.json > tmp && mv tmp c.json
+$ cat c.json
+{
+  "name": "api",
+  "port": 4000
+}
+$ jq -e '.port == 4000' c.json; echo $?
+true
+0
+$ jq -e '.port == 1' c.json; echo $?
+false
+1
+$ jq . c2.json > c2.json; ls -l c2.json | awk '{print $5, $9}'
+0 c2.json
+~~~
+
+**ليه كده:** jq مفيهوش تعديل في المكان زي [[sed -i]]، فبنكتب في ملف مؤقت، و [[&&]] بيضمن إن [[mv]] مبيحصلش لو jq فشل (JSON بايظ مثلًا)، فالأصلي ميتمسحش. [[-e]] بيخلّي كود الخروج حسب النتيجة: [[true]] = 0 و [[false]] أو [[null]] = 1، فينفع في [[if]]. والطريقة الغلط: الشيل بيفتح [[c2.json]] للكتابة ويفضّيه **قبل** ما jq يبدأ، فـ jq قرا ملف فاضي ومطلّعش حاجة: ٠ بايت.
+
+**الغلطة الشائعة:** نفس فخ [[sort f > f]] و [[grep x f > f]]: أي أمر بيقرا ويكتب لنفس الملف بـ [[>]] بيمسحه.` },
           ],
           mac: ["diff", "على macOS 15 وأحدث jq موجود أصلًا، على الأقدم [[brew install jq]]."],
           deep: {
@@ -988,7 +1870,15 @@ jq: error (at <stdin>:5): Cannot index string with string "name"
           ],
           sol: R`[[curl -s "https://api.github.com/users/USERNAME/repos?per_page=100" | jq -r '.[].name']] بيطبع اسم كل repo في سطر، من غير علامات تنصيص (ده شغل [[-r]]).
 
-أول غلطة: من غير [[per_page=100]] هتاخد أول 30 بس، لأن GitHub بيقسم النتايج صفحات؛ ولو عندك أكتر من 100 زوّد [[&page=2]]. التانية: اسم يوزر غلط بيرجّع [[{"message":"Not Found"}]]، و [[.[].name]] عليه بيطلّع [[jq: error ... Cannot index string with string "name"]]. والتالتة: من غير [[-r]] كل اسم هيطلع بين علامات تنصيص. والـ repos الـ private مش هتظهر من غير token.`
+أول غلطة: من غير [[per_page=100]] هتاخد أول 30 بس، لأن GitHub بيقسم النتايج صفحات؛ ولو عندك أكتر من 100 زوّد [[&page=2]]. التانية: اسم يوزر غلط بيرجّع [[{"message":"Not Found"}]]، و [[.[].name]] عليه بيطلّع [[jq: error ... Cannot index string with string "name"]]. والتالتة: من غير [[-r]] كل اسم هيطلع بين علامات تنصيص. والـ repos الـ private مش هتظهر من غير token.`,
+          ref: [
+            { t: R`jq Manual (1.7)`, url: "https://jqlang.org/manual/v1.7/" },
+            { t: R`jq: Invoking jq (-r, -e, -S)`, url: "https://jqlang.org/manual/v1.7/#invoking-jq" },
+          ],
+          pre: [
+            "bash/curl",
+            "bash/|",
+          ],
         },
         {
           cmd: "diff",
@@ -1001,9 +1891,76 @@ jq: error (at <stdin>:5): Cannot index string with string "name"
           example: "diff -u .env.example .env",
           try: "قارن .env بـ .env.example واعرف المتغيرات الناقصة.",
           practice: [
-            { lvl: 'سريع', t: R`[[printf 'a\nb\n' > a.txt; printf 'a\nc\n' > b.txt]]، وبعدين [[diff a.txt b.txt; echo $?]] و [[diff a.txt a.txt; echo $?]].`, done: R`الأولى بتطبع [[2c2]] وتحته [[< b]] و [[---]] و [[> c]]، والكود 1. والتانية مفيش ناتج والكود 0. يعني [[diff]] ينفع شرط في سكربت.` },
-            { lvl: 'تطبيق', t: R`قارن أسامي المتغيرات بس (من غير القيم والباسوردات) بين [[.env.example]] و [[.env]]: [[diff <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort)]].`, done: R`كل متغير ناقص من [[.env]] بيظهر في سطر بيبدأ بـ [[<]]، والزيادة بـ [[>]]، ومفيش ولا قيمة سرية ظهرت على الشاشة. ولو الأسامي متطابقة مفيش ناتج والكود 0.` },
-            { lvl: 'تحدي', t: R`عندك فولدرين config (نسخة السيرفر ونسختك). اعمل [[d1]] و [[d2]] فيهم ملف بنفس الاسم ومحتوى مختلف، وملف في [[d1]] بس، وقارنهم بـ [[diff -rq d1 d2]]، وبعدين [[diff -ru d1 d2]] عشان تشوف الفرق نفسه.`, done: R`[[-rq]] بتطبع سطرين: [[Files d1/a and d2/a differ]] و [[Only in d1: only]]، والكود 1. و [[-ru]] بتطبع الفرق بـ [[-]] و [[+]] لكل ملف.` },
+            { lvl: 'سريع', t: R`[[printf 'a\nb\n' > a.txt; printf 'a\nc\n' > b.txt]]، وبعدين [[diff a.txt b.txt; echo $?]] و [[diff a.txt a.txt; echo $?]].`, done: R`الأولى بتطبع [[2c2]] وتحته [[< b]] و [[---]] و [[> c]]، والكود 1. والتانية مفيش ناتج والكود 0. يعني [[diff]] ينفع شرط في سكربت.`, sol: R`~~~bash
+printf 'a\nb\n' > a.txt; printf 'a\nc\n' > b.txt
+diff a.txt b.txt; echo $?
+diff a.txt a.txt; echo $?
+~~~
+
+~~~text الناتج
+$ diff a.txt b.txt; echo $?
+2c2
+< b
+---
+> c
+1
+$ diff a.txt a.txt; echo $?
+0
+~~~
+
+**ليه كده:** [[2c2]] معناها «السطر ٢ في الأول اتغيّر (change) للسطر ٢ في التاني». [[<]] من الملف الأول و [[>]] من التاني. الكود 1 لما فيه فرق و 0 لما متطابقين (و 2 لو حصل غلط زي ملف مش موجود)، فـ [[if diff -q a b >/dev/null; then]] شرط عادي.
+
+**الغلطة الشائعة:** سكربت بـ [[set -e]] فيه [[diff]] عادي: أول فرق هيوقف السكربت كأنه غلط. استخدم [[diff ... || true]] لو الفرق متوقع.` },
+            { lvl: 'تطبيق', t: R`قارن أسامي المتغيرات بس (من غير القيم والباسوردات) بين [[.env.example]] و [[.env]]: [[diff <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort)]].`, done: R`كل متغير ناقص من [[.env]] بيظهر في سطر بيبدأ بـ [[<]]، والزيادة بـ [[>]]، ومفيش ولا قيمة سرية ظهرت على الشاشة. ولو الأسامي متطابقة مفيش ناتج والكود 0.`, sol: R`~~~bash
+diff <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort); echo "exit=$?"
+~~~
+
+~~~text الملفين (القيم في .env سرية ومش المفروض تظهر)
+.env.example: PORT=3000  DB_URL=postgres://localhost/app  JWT_SECRET=change-me  SMTP_HOST=smtp.example.com
+.env:         PORT=4000  JWT_SECRET=s3cr3t-real-value  DB_URL=postgres://db/app  DEBUG=1
+~~~
+
+~~~text الناتج
+$ diff <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort); echo "exit=$?"
+1a2
+> DEBUG
+4d4
+< SMTP_HOST
+exit=1
+$ diff <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env.example | sort); echo "exit=$?"
+exit=0
+~~~
+
+**ليه كده:** [[<( )]] (process substitution) بيخلّي ناتج أمر يبان لـ diff كأنه ملف. [[cut -d= -f1]] الاسم قبل [[=]] بس، فولا قيمة دخلت الـ diff. و [[sort]] للاتنين عشان ترتيب السطور في الملفين ميعملش فروق وهمية ([[JWT_SECRET]] و [[DB_URL]] مكانهم مختلف). [[SMTP_HOST]] ناقص من [[.env]] (سطر [[<]])، و [[DEBUG]] زيادة ([[>]]).
+
+**الغلطة الشائعة:** [[diff .env.example .env]] على طول: هيطبع كل القيم السرية على الشاشة (وفي لوج الـ CI لو اتشغّل هناك).` },
+            { lvl: 'تحدي', t: R`عندك فولدرين config (نسخة السيرفر ونسختك). اعمل [[d1]] و [[d2]] فيهم ملف بنفس الاسم ومحتوى مختلف، وملف في [[d1]] بس، وقارنهم بـ [[diff -rq d1 d2]]، وبعدين [[diff -ru d1 d2]] عشان تشوف الفرق نفسه.`, done: R`[[-rq]] بتطبع سطرين: [[Files d1/a and d2/a differ]] و [[Only in d1: only]]، والكود 1. و [[-ru]] بتطبع الفرق بـ [[-]] و [[+]] لكل ملف.`, sol: R`~~~bash
+mkdir d1 d2
+printf 'port=80\nworkers=2\n' > d1/a; printf 'port=8080\nworkers=2\n' > d2/a
+echo x > d1/only; echo same > d1/s; echo same > d2/s
+diff -rq d1 d2; echo "exit=$?"
+diff -ru d1 d2
+~~~
+
+~~~text الناتج
+$ diff -rq d1 d2; echo "exit=$?"
+Files d1/a and d2/a differ
+Only in d1: only
+exit=1
+$ diff -ru d1 d2
+diff -ru d1/a d2/a
+--- d1/a	2026-12-23 14:22:10.978847728 +0000
++++ d2/a	2026-12-23 14:22:10.978847728 +0000
+@@ -1,2 +1,2 @@
+-port=80
++port=8080
+ workers=2
+Only in d1: only
+~~~
+
+**ليه كده:** [[-r]] بيدخل الفولدرات، و [[-q]] بيقول «مختلف» بس من غير التفاصيل، فدي أسرع نظرة على فولدرين كبار. الملف [[s]] متطابق فمظهرش. و [[-u]] الشكل الموحّد: [[-]] السطر في الأول و [[+]] في التاني، والسطور من غير علامة سياق، وده نفس شكل [[git diff]] والـ patch files.
+
+**الغلطة الشائعة:** تقارن فولدر السيرفر بتاعك وفيه [[node_modules]] أو [[.git]]: الناتج هيبقى آلاف السطور. [[diff -rq -x node_modules -x .git d1 d2]] بيستثنيهم.` },
           ],
           deep: {
             why: "عايز تعرف إيه الفرق بين ملفين: ملف إعدادات السيرفر ونسختك، أو [[.env]] و [[.env.example]] عشان تعرف المتغيرات الناقصة.",
@@ -1121,7 +2078,16 @@ JWT_SECRET
           sol: R`[[diff -u .env.example .env]] بيطبع سطرين عناوين ([[---]] للملف الأول و [[+++]] للتاني)، وبعدين كل سطر عليه [[-]] موجود في الـ example بس، وكل سطر عليه [[+]] في .env بس. المتغير الناقص هو اللي عليه [[-]] ومفيش سطر [[+]] بنفس الاسم، زي [[-JWT_SECRET=]].
 
 المشكلة إن القيم أكيد مختلفة ([[PORT=3000]] مقابل [[PORT=4000]])، فهتلاقي سطور كتير فيها [[-]] و [[+]] وتتلخبط. الأوضح إنك تقارن الأسامي بس زي الكود تحت، وده بيطبع [[JWT_SECRET]] لوحده. و exit code بتاع [[diff]] بيبقى 1 لما فيه فرق، ودي مش غلطة.`,
-          solCode: R`comm -23 <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort)`
+          solCode: R`comm -23 <(cut -d= -f1 .env.example | sort) <(cut -d= -f1 .env | sort)`,
+          ref: [
+            { t: R`GNU Diffutils manual`, url: "https://www.gnu.org/software/diffutils/manual/diffutils.html" },
+            { t: R`POSIX: diff`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/diff.html" },
+            { t: R`Bash Reference Manual: Process Substitution`, url: "https://www.gnu.org/software/bash/manual/html_node/Process-Substitution.html" },
+          ],
+          pre: [
+            "bash/cut",
+            "bash/&& و || و ;",
+          ],
         },
         {
           cmd: "tr",
@@ -1137,9 +2103,75 @@ tr -d '\r' < win.txt > unix.txt
 echo "a    b   c" | tr -s ' '`,
           try: "اطبع [[$PATH]] كل فولدر في سطر، وبعدين حوّل اسمك لكابيتال.",
           practice: [
-            { lvl: 'سريع', t: R`[[echo "Hello World" | tr 'a-z' 'A-Z']] وبعدين [[echo "Hello World" | tr -d ' ']].`, done: R`الأول [[HELLO WORLD]] والتاني [[HelloWorld]].` },
-            { lvl: 'تطبيق', t: R`ملف جالك من ويندوز: [[printf 'a\r\nb\r\n' > win.txt]]. شوفه بـ [[cat -A win.txt]]، وصلّحه بـ [[tr -d '\r' < win.txt > unix.txt]]، وشوفه تاني، وقارن الحجم بـ [[wc -c win.txt unix.txt]].`, done: R`قبل التصليح كل سطر آخره [[^M$]]، وبعده آخره [[$]] بس. والحجم نزل من 6 لـ 4 بايت: بايت لكل سطر.` },
-            { lvl: 'تحدي', t: R`اعمل أكتر ٥ كلمات تكرارًا في أي ملف نص (README مثلًا): [[tr -cs 'A-Za-z' '\n' < README.md | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn | head -5]].`, done: R`٥ سطور كل واحد عدد وكلمة بالسمول. والعدد اللي قدام [[the]] (لو طلعت) بيساوي [[grep -oiw the README.md | wc -l]]: [[-cs]] حوّل كل حاجة مش حرف لسطر جديد واحد، فكل كلمة بقت في سطر.` },
+            { lvl: 'سريع', t: R`[[echo "Hello World" | tr 'a-z' 'A-Z']] وبعدين [[echo "Hello World" | tr -d ' ']].`, done: R`الأول [[HELLO WORLD]] والتاني [[HelloWorld]].`, sol: R`~~~bash
+echo 'Hello World' | tr 'a-z' 'A-Z'
+echo 'Hello World' | tr -d ' '
+~~~
+
+~~~text الناتج
+$ echo 'Hello World' | tr 'a-z' 'A-Z'
+HELLO WORLD
+$ echo 'Hello World' | tr -d ' '
+HelloWorld
+~~~
+
+**ليه كده:** [[tr]] بيبدّل حرف بحرف: كل حرف في المجموعة الأولى بيبقى الحرف اللي في نفس مكانه في التانية، فـ [[a]] بقت [[A]] و [[z]] بقت [[Z]]. [[-d]] بيمسح كل الحروف اللي في المجموعة، هنا المسافة.
+
+**الغلطة الشائعة:** [[tr 'abc' 'xyz']] على أساس إنه بيبدّل الكلمة [[abc]]: هو بيبدّل كل [[a]] لـ [[x]] وكل [[b]] لـ [[y]] في أي حتة. لتبديل كلمة استخدم [[sed]].` },
+            { lvl: 'تطبيق', t: R`ملف جالك من ويندوز: [[printf 'a\r\nb\r\n' > win.txt]]. شوفه بـ [[cat -A win.txt]]، وصلّحه بـ [[tr -d '\r' < win.txt > unix.txt]]، وشوفه تاني، وقارن الحجم بـ [[wc -c win.txt unix.txt]].`, done: R`قبل التصليح كل سطر آخره [[^M$]]، وبعده آخره [[$]] بس. والحجم نزل من 6 لـ 4 بايت: بايت لكل سطر.`, sol: R`~~~bash
+printf 'a\r\nb\r\n' > win.txt
+cat -A win.txt
+tr -d '\r' < win.txt > unix.txt
+cat -A unix.txt
+wc -c win.txt unix.txt
+~~~
+
+~~~text الناتج
+$ cat -A win.txt
+a^M$
+b^M$
+$ tr -d '\r' < win.txt > unix.txt
+$ cat -A unix.txt
+a$
+b$
+$ wc -c win.txt unix.txt
+ 6 win.txt
+ 4 unix.txt
+10 total
+~~~
+
+**ليه كده:** ويندوز بيختم كل سطر بحرفين: [[\r]] (اللي [[cat -A]] بيوريه [[^M]]) وبعده [[\n]] ([[$]]). [[tr -d '\r']] بيمسح الـ [[\r]] بس. و [[tr]] بيقرا من stdin بس، فلازم [[<]]. الحجم نزل بايتين: بايت لكل سطر.
+
+**الغلطة الشائعة:** [[tr -d '\r' < win.txt > win.txt]]: الشيل بيفضّي الملف قبل ما tr يقرا، فهتخسره. اكتب في ملف تاني وبعدين [[mv]].` },
+            { lvl: 'تحدي', t: R`اعمل أكتر ٥ كلمات تكرارًا في أي ملف نص (README مثلًا): [[tr -cs 'A-Za-z' '\n' < README.md | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn | head -5]].`, done: R`٥ سطور كل واحد عدد وكلمة بالسمول. والعدد اللي قدام [[the]] (لو طلعت) بيساوي [[grep -oiw the README.md | wc -l]]: [[-cs]] حوّل كل حاجة مش حرف لسطر جديد واحد، فكل كلمة بقت في سطر.`, sol: R`~~~text README.md (ملف تجربة قصير)
+# Shop API
+
+The API serves the shop. The shop has products, carts and orders.
+Run the server with $__btnpm start$__bt, then open the docs at /docs.
+The tests run with $__btnpm test$__bt. The CI runs the tests on every push.
+## Deploy
+Push to main and the pipeline builds the image and deploys the API.
+~~~
+
+~~~bash
+tr -cs 'A-Za-z' '\n' < README.md | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn | head -5
+grep -oiw the README.md | wc -l
+~~~
+
+~~~text الناتج
+$ tr -cs 'A-Za-z' '\n' < README.md | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn | head -5
+     11 the
+      3 shop
+      3 api
+      3 and
+      2 with
+$ grep -oiw the README.md | wc -l
+11
+~~~
+
+**ليه كده:** [[-c]] بيعكس المجموعة: «أي حاجة **مش** حرف إنجليزي»، و [[-s]] بيضغط التكرار، فكل مسافة أو نقطة أو [[#]] أو backtick (حتى لو كذا واحد ورا بعض) بقت سطر جديد واحد، وكل كلمة بقت في سطر. [[tr 'A-Z' 'a-z']] عشان [[The]] و [[the]] يتعدّوا مع بعض، وبعدين سلسلة العد. والتأكيد: [[grep -oiw]] (كل ظهور، من غير فرق كابيتال، كلمة كاملة) طلّع 11 برضه.
+
+**الغلطة الشائعة:** من غير [[-s]] هيبقى فيه سطور فاضية كتير، و [[uniq -c]] هيعدّها وتطلع «أكتر كلمة» سطر فاضي.` },
           ],
           deep: {
             why: "تحويلات سريعة على الحروف: كابيتال لسمول، فاصل لسطر جديد، أو تشيل حروف ويندوز الخفية اللي بتبوّظ السكربتات.",
@@ -1237,7 +2269,15 @@ tr حرف بحرف، ومدخله من [[|]] أو [[<]] بس. أشهر استخ�
           ],
           sol: R`[[echo "$PATH" | tr ':' '\n']] بيطبع كل فولدر في سطر، زي [[/usr/local/bin]] و [[/usr/bin]] و [[/bin]]، بنفس الترتيب اللي الشيل بيدوّر بيه على البرامج. و [[echo "ali" | tr 'a-z' 'A-Z']] بيطبع [[ALI]].
 
-[[tr]] بيشتغل على الحروف واحد واحد، مش كلمات: [[tr 'ali' 'ALI']] هيبدّل كل a و l و i في أي مكان. والحروف العربي ملهاش كابيتال، فـ [[علي ali]] هتبقى [[علي ALI]]. والأدق من [[a-z]] إنك تكتب [[tr '[:lower:]' '[:upper:]']].`
+[[tr]] بيشتغل على الحروف واحد واحد، مش كلمات: [[tr 'ali' 'ALI']] هيبدّل كل a و l و i في أي مكان. والحروف العربي ملهاش كابيتال، فـ [[علي ali]] هتبقى [[علي ALI]]. والأدق من [[a-z]] إنك تكتب [[tr '[:lower:]' '[:upper:]']].`,
+          ref: [
+            { t: R`GNU Coreutils: tr invocation`, url: "https://www.gnu.org/software/coreutils/manual/html_node/tr-invocation.html" },
+            { t: R`POSIX: tr`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/tr.html" },
+          ],
+          pre: [
+            "bash/|",
+            "bash/> و >>",
+          ],
         },
         {
           cmd: "sed -i في Git Bash وملفات CRLF",
