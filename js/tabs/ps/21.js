@@ -1045,6 +1045,33 @@ ping       False Application:PING.EXE
 والاسم «الفاضي» دلوقتي ممكن يتحجز بعدين: لو موديول اتحمّل فيه alias بنفس الاسم. فعل-اسم بيقلل الفرصة دي جدًا.
 
 الغلطة الشائعة: [[Get-Command $n]] من غير [[-All]]، فتشوف أول واحد بس، ومتعرفش إن فيه برنامج بنفس الاسم مستخبي وراه.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** function صغيرة اسمها [[R]] بتطبع تقرير: [[function R([string]$Name) { "my R ran: $Name" }]]، وبعدين [[R report]]. اقرا الرسالة واعرف مين اللي اشتغل.`, done: R`الرسالة [[Cannot locate the history for command line report.]] في 7 و 5.1: فيه alias جاهز اسمه [[r]] لـ [[Invoke-History]]، والـ alias بيكسب الـ function في ترتيب البحث، والأسامي مش حساسة للحروف. [[Get-Command R -All]] بيوري الاتنين. والحل اسم تاني ([[Show-Report]])، أو [[Remove-Item Alias:R]] في الجلسة.`, sol: R`~~~powershell
+function R([string]$Name) { "my R ran: $Name" }
+try { R report } catch { 'ERR: ' + $_.Exception.Message }
+try { R 42 } catch { 'ERR: ' + $_.Exception.Message }
+Get-Command R -All | ForEach-Object { '{0} {1} -> {2}' -f $_.CommandType, $_.Name, $_.Definition }
+(Get-Command R).CommandType
+Remove-Item Alias:R
+R report
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+ERR: Cannot locate the history for command line report.
+ERR: Cannot locate the history for Id 42.
+Alias r -> Invoke-History
+Function R -> param([string]$Name)
+ "my R ran: $Name"
+Alias
+my R ran: report
+~~~
+
+**ليه:** لما اسم واحد يبقى alias و function، PowerShell بيدوّر بالترتيب: alias الأول، وبعدين function، وبعدين cmdlet، وبعدين برنامج. و [[r]] و [[R]] نفس الاسم لأن الأسامي مش حساسة للحروف. فـ [[R report]] شغّل [[Invoke-History report]]، اللي بيدوّر في تاريخ الجلسة على أمر بيبدأ بـ report (ولو رقم بيدوّر على Id)، وملقاش. [[Get-Command R -All]] بيطلّع كل اللي بالاسم ده بالترتيب، و [[(Get-Command R).CommandType]] بيقول مين اللي هيكسب: [[Alias]].
+
+**الأخطر من الرسالة:** في نافذة عادية فيها تاريخ، [[R]] من غير كلام بعده بيعيد تشغيل **آخر أمر** كتبته (ده شغل [[Invoke-History]] من التوثيق). في التجربة بـ [[-Command]] مكانش فيه تاريخ، فطلع [[Cannot locate most recent history.]] بس.
+
+**الحل:** اسم function بصيغة فعل-اسم ([[Show-Report]]) مش هيتصادم مع alias جاهز. ولو لازم الاسم القصير: [[Remove-Item Alias:R]] بيشيل الـ alias من الجلسة دي بس (حطه في البروفايل لو عايزه دايمًا)، وبعدها [[R report]] طبع [[my R ran: report]].
+
+**الغلطة الشائعة:** تعرّف function باسم حرف أو حرفين ([[r]] و [[h]] و [[ls]] و [[sc]]) من غير ما تسأل [[Get-Command <الاسم> -All]] الأول: كتير منهم aliases جاهزة.` },
           ],
           sol: R`~~~text الناتج (PowerShell 7.6)
 PS> Get-Alias -Definition ForEach-Object

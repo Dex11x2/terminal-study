@@ -1253,6 +1253,33 @@ no
 ~~~
 
 **ليه:** [[Get-Command]] بيرجّع object لو لقى (True في الـ if)، ولا حاجة لو ملقاش (False). [[-ErrorAction SilentlyContinue]] بيخفي رسالة الـ error بس النتيجة نفسها فاضية، فالـ if بيشتغل صح. من غيره الرسالة بتطلع (نوعها [[CommandNotFoundException]]) وبعدين [[no]]. استخدمت [[git]] كأداة موجودة لأن [[docker]] مش متسطب على جهاز التجربة، وده نفسه اللي السطر ده بيكشفه.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** في نافذة واحدة شيل فولدرات PowerShell 7 من PATH للجلسة دي بس ([[$env:Path = ($env:Path -split ';' | Where-Object { $_ -notmatch '\\PowerShell\\7' }) -join ';']])، وبعدين اسأل [[Get-Command pwsh]] و [[where.exe pwsh]]. هيلاقوا pwsh ولا لأ؟`, done: R`لسه بيلاقوه، بس في [[%LOCALAPPDATA%\Microsoft\WindowsApps\]]: ده App Execution Alias (ملف حجمه ٠ وهو reparse point)، وفولدره في PATH لوحده فشيل فولدر PowerShell 7 مبيأثرش عليه. عشان تعرف بيشغّل إيه فعلًا، شغّله واطبع [[$PSHOME]] ونسخته، في 7 و 5.1.`, sol: R`~~~powershell
+$env:Path = ($env:Path -split ';' | Where-Object { $_ -notmatch '\\PowerShell\\7' }) -join ';'
+(Get-Command pwsh).Source
+where.exe pwsh
+$i = Get-Item (Get-Command pwsh).Source
+'length: ' + $i.Length + '; reparse: ' + [bool]($i.Attributes -band [IO.FileAttributes]::ReparsePoint)
+pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString(); $PSHOME -like ''*WindowsApps*'''
+~~~
+
+~~~text الناتج (5.1 على جهاز التجربة؛ التغيير في PATH للنافذة دي بس)
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe
+C:\Users\student\AppData\Local\Microsoft\WindowsApps\pwsh.exe
+length: 0; reparse: True
+7.7.1
+True
+~~~
+
+(السطر الأخير اتكتب من غير [["]] جوه الـ [[']] عن قصد: أول نسخة كان فيها [["version " + ...]]، واشتغلت في 7.7 ووقعت في 5.1 بـ [[You must provide a value expression following the '-like' operator.]]، لأن 5.1 بيشيل علامات [["]] اللي جوه الكلام اللي بيبعته لبرنامج خارجي. 7.3 وأحدث بيبعتها زي ما هي.)
+
+**ليه:** [[%LOCALAPPDATA%\Microsoft\WindowsApps]] فولدر لوحده في PATH بتاع اليوزر، وفيه «App Execution Aliases»: ملفات حجمها صفر (reparse points) ويندوز بيحوّلها لبرنامج من Microsoft Store. شيل فولدر PowerShell 7 من PATH مبيلمسش الفولدر ده، فـ [[Get-Command]] و [[where.exe]] لسه بيلاقوا [[pwsh.exe]]. على جهاز التجربة PowerShell 7 متسطّب من الـ Store ([[Get-AppxPackage Microsoft.PowerShell]] موجود)، فالـ alias بيشغّل 7.7.1 حقيقي و [[$PSHOME]] جوه WindowsApps.
+
+**مش دايمًا نفس البرنامج:** نفس الشكل موجود لـ [[python.exe]] من غير ما Python يكون متسطّب: الـ alias ساعتها بيفتح صفحة الـ Store بدل ما يشغّل حاجة (درس متغيرات البيئة). فالـ [[Source]] لوحده مش دليل؛ شغّل البرنامج واسأله عن نفسه ([[$PSHOME]] أو [[--version]]).
+
+**إزاي تقفله:** Settings ← Apps ← Advanced app settings ← App execution aliases، وتقفل الـ alias اللي مش عايزه (من التوثيق؛ متجرّبش على جهاز التجربة عشان ده إعداد للجهاز).
+
+**الغلطة الشائعة:** تشيل برنامج من PATH وتتأكد بـ [[Get-Command]] إنه «اختفى»، ويطلع لسه موجود فتفتكر التغيير متطبقش. بص على [[Source]]: لو جوه WindowsApps يبقى ده الـ alias مش النسخة اللي شلتها.` },
           ],
           deep: {
             why: "إيجاد مكان برنامج أو الـ alias اللي بيستخدمه. زي [[which]] أو [[type]] في bash.",
