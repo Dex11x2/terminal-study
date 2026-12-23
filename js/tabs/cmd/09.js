@@ -674,7 +674,7 @@ shutdown /s /t 3600
 
 السطر ده مش بيطبع حاجة في CMD لو نجح، وويندوز بيطلّع إشعار إن الجهاز هيقفل. والمهم اللي مكتوب في [[shutdown /?]]:
 
-~~~text من shutdown /?
+~~~text من shutdown /? (اتشغّل فعلًا)
 /t xxx     Set the time-out period before shutdown to xxx seconds.
            The valid range is 0-315360000 (10 years), with a default of 30.
            If the timeout period is greater than 0, the /f parameter is
@@ -725,7 +725,7 @@ shutdown /s /t 0
 
 وليه ده مختلف عن زرار Shut down في Start؟ الزرار بيستخدم **Fast Startup**: بيحفظ الـ kernel والدرايفرات في ملف عشان الفتح الجاي يبقى أسرع. [[shutdown /s]] من CMD بيعمل قفلة كاملة إلا لو كتبت [[/hybrid]]:
 
-~~~text من shutdown /?
+~~~text من shutdown /? (اتشغّل فعلًا)
 /hybrid    Performs a shutdown of the computer and prepares it for fast startup.
            Must be used with /s option.
 ~~~
@@ -3662,11 +3662,11 @@ pnputil /enum-devices /problem
 [[/enum-devices]] الأجهزة نفسها مش الدرايفرات، و [[/class Display]] كروت الشاشة بس.
 
 ~~~text الناتج (مختصر)
-Device Description:         AMD Radeon(TM) Graphics
+Device Description:         LAB Integrated Graphics
 Status:                     Started
 Driver Name:                oem54.inf
 
-Device Description:         NVIDIA GeForce RTX 3070 Laptop GPU
+Device Description:         LAB Discrete GPU
 Status:                     Started
 Driver Name:                oem71.inf
 ~~~
@@ -3773,7 +3773,7 @@ pnputil /add-driver D:\DriversBackup\*.inf /subdirs /install
 [[Class Name: System]]
 [[Driver Version: 08/01/2024 6.0.0.79]]
 [[Signer Name: Microsoft Windows Hardware Compatibility Publisher]]
-و [[/enum-devices /class Display]] عرض [[AMD Radeon(TM) Graphics]] بـ [[Driver Name: oem54.inf]] و [[NVIDIA GeForce RTX 3070 Laptop GPU]] بـ [[oem71.inf]]، والاتنين [[Status: Started]]. و [[/enum-devices /problem]] طلّع [[No devices were found on the system.]] (مفيش جهاز فيه مشكلة). و [[driverquery]] أول سطوره [[Module Name  Display Name  Driver Type  Link Date]] وتحتها [[1394ohci  1394 OHCI Compliant Ho  Kernel]] (العمود بيقص الاسم الطويل، و [[/fo list]] بيعرضه كامل).
+و [[/enum-devices /class Display]] عرض [[LAB Integrated Graphics]] بـ [[Driver Name: oem54.inf]] و [[LAB Discrete GPU]] بـ [[oem71.inf]]، والاتنين [[Status: Started]]. و [[/enum-devices /problem]] طلّع [[No devices were found on the system.]] (مفيش جهاز فيه مشكلة). و [[driverquery]] أول سطوره [[Module Name  Display Name  Driver Type  Link Date]] وتحتها [[1394ohci  1394 OHCI Compliant Ho  Kernel]] (العمود بيقص الاسم الطويل، و [[/fo list]] بيعرضه كامل).
 
 (تصدير الكل والـ add مشغّلتهمش هنا: الـ add محتاج أدمن وبيسطّب درايفرات. جرّبت تصدير درايفر واحد بس من CMD عادي، وطبع [[Driver package exported successfully.]].) الـ export بيعمل فولدر لكل درايفر وبيطبع سطر لكل واحد وهو بيصدّره، وبعد الفرمتة الـ add بيطبع كل inf اتضاف وهل اتسطب على جهاز.`
         },
@@ -3936,12 +3936,14 @@ NoSuchLabSvc: not installed (1060)
 net start
 ~~~
 
-~~~text الناتج (أوله)
+~~~text الناتج (سطور منه، اتشغّل فعلًا)
 These Windows services are started:
 
-   AMD Crash Defender Service
-   AMD External Events Utility
-   AMD User Experience Program Data Uploader
+   Application Information
+   Background Tasks Infrastructure Service
+   Base Filtering Engine
+   DHCP Client
+   DNS Client
 ~~~
 
 لستة بالأسامي **الظاهرة** للخدمات الشغالة بس، وعندي كانت 149.
@@ -3954,7 +3956,7 @@ These Windows services are started:
 sc query Spooler
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 SERVICE_NAME: Spooler
         TYPE               : 110  WIN32_OWN_PROCESS  (interactive)
         STATE              : 4  RUNNING
@@ -3997,7 +3999,7 @@ sc qc Spooler
 
 [[qc]] = query config: الإعدادات مش الحالة.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا، سطور منه)
 [SC] QueryServiceConfig SUCCESS
 
 SERVICE_NAME: Spooler
@@ -4027,7 +4029,7 @@ SERVICE_NAME: Spooler
 sc getkeyname "Print Spooler"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 [SC] GetServiceKeyName SUCCESS
 Name = Spooler
 ~~~
@@ -4094,11 +4096,11 @@ sc query state= all type= service | find /c "SERVICE_NAME"
 - [[sc query]] من غير اسم بيعرض الشغالة بس، و [[state= all]] كمان المتوقفة، و [[type= service]] خدمات بس من غير الدرايفرات.
 - [[| find /c "SERVICE_NAME"]] عدّ السطور اللي فيها الكلمة دي، وكل خدمة ليها سطر واحد منها.
 
-~~~text الناتج
-308
+~~~text الناتج (اتشغّل فعلًا: الرقم بيختلف من جهاز لجهاز ومن تحديث لتحديث)
+312
 ~~~
 
-308 خدمة متسطبة، منهم 149 شغالين.
+312 خدمة متسطبة، منهم 141 شغالين (في تشغيلة ٢٣ ديسمبر؛ كانوا 308 و 149 في جولة قبلها: الأرقام بتتغير مع التحديثات والبرامج).
 
 ---
 
@@ -4261,12 +4263,15 @@ FAKE_OFF=-12.0000000s  → offset=-12.0000000s  clock is off by more than a seco
 w32tm /query /status
 ~~~
 
-~~~text الناتج
-Leap Indicator: 3(not synchronized)
-Stratum: 0 (unspecified)
+~~~text الناتج (اتشغّل فعلًا، ٢٣ ديسمبر)
+Leap Indicator: 0(no warning)
+Stratum: 5 (secondary reference - syncd by (S)NTP)
 Precision: -23 (119.209ns per tick)
-Last Successful Sync Time: unspecified
-Source: Local CMOS Clock
+Root Delay: 0.0744901s
+Root Dispersion: 8.3021853s
+ReferenceId: 0x14653909 (source IP:  20.101.57.9)
+Last Successful Sync Time: 12/23/2026 1:13:04 PM
+Source: time.windows.com,0x9
 Poll Interval: 10 (1024s)
 ~~~
 
@@ -4286,12 +4291,16 @@ Poll Interval: 10 (1024s)
 w32tm /query /peers
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 #Peers: 1
 
 Peer: time.windows.com,0x9
-State: Pending
-Time Remaining: 14369.9324478s
+State: Active
+Time Remaining: 15697.5811443s
+Mode: 3 (Client)
+Stratum: 4 (secondary reference - syncd by (S)NTP)
+PeerPoll Interval: 17 (out of valid range)
+HostPoll Interval: 10 (1024s)
 ~~~
 
 سيرفر واحد ([[time.windows.com]])، وحالته [[Pending]] (مستني)، وفاضل حوالي 4 ساعات على المحاولة الجاية. و [[0x9]] أعلام: [[0x1]] زامن كل فترة ثابتة + [[0x8]] اشتغل كـ client.
@@ -4333,8 +4342,8 @@ The current time is 10/6/2026 10:30:06 AM.
 w32tm /tz
 ~~~
 
-~~~text الناتج
-Time zone: Current:TIME_ZONE_ID_DAYLIGHT Bias: -120min (UTC=LocalTime+Bias)
+~~~text الناتج (اتشغّل فعلًا، في الشتا)
+Time zone: Current:TIME_ZONE_ID_STANDARD Bias: -120min (UTC=LocalTime+Bias)
   [Standard Name:"Egypt Standard Time" Bias:0min Date:(M:10 D:5 DoW:4)]
   [Daylight Name:"Egypt Daylight Time" Bias:-60min Date:(M:4 D:5 DoW:5)]
 ~~~
@@ -4525,7 +4534,7 @@ Microsoft Windows 11 Home Single Language
 wmic cpu get name
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا، Build 26300)
 'wmic' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -4554,7 +4563,7 @@ powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Select-Object 
 powershell -NoProfile -Command Get-CimInstance Win32_Processor | Select-Object Name
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 'Select-Object' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -4569,10 +4578,10 @@ CMD شاف [[|]] الأول، فاعتبرها pipe بتاعته وحاول يش
 
 خد الأعمدة دي بس، زي [[get name,numberofcores]] في wmic.
 
-~~~text الناتج
-Name                                    NumberOfCores NumberOfLogicalProcessors
-----                                    ------------- -------------------------
-AMD Ryzen 7 5800H with Radeon Graphics             8                        16
+~~~text الناتج (اتشغّل فعلًا، واسم المعالج متغيّر)
+Name                                            NumberOfCores NumberOfLogicalProcessors
+----                                            ------------- -------------------------
+LAB-CPU 8-Core Processor                                    8                        16
 ~~~
 
 8 cores حقيقية، وكل واحد بيشغّل اتنين في نفس الوقت (SMT)، فويندوز شايف 16.
@@ -4602,10 +4611,10 @@ LABSSD-B-1TB    1000202273280 OK
 powershell -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, LastBootUpTime"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Caption                                   Version    LastBootUpTime
 -------                                   -------    --------------
-Microsoft Windows 11 Home Single Language 10.0.26300 10/6/2026 9:23:44 AM
+Microsoft Windows 11 Home Single Language 10.0.26300 12/23/2026 11:02:52 AM
 ~~~
 
 [[Caption]] اسم النسخة، و [[Version]] رقمها (ويندوز 11 لسه رقمه 10.0، والـ build بعده)، و [[LastBootUpTime]] آخر مرة الجهاز فتح؛ لو تاريخ قديم، الجهاز معملش restart من زمان.
@@ -4644,7 +4653,7 @@ powershell -NoProfile -Command "(Get-CimInstance Win32_BIOS).SerialNumber"
             R`الـ serial بتاع الجهاز (للضمان).`
           ],
           sol: R`على ويندوز 11 (build 26300): [[wmic cpu get name]] طلّع [['wmic' is not recognized as an internal or external command,]] و errorlevel 9009. والبدايل اشتغلت من CMD:
-البروسيسور: [[AMD Ryzen 7 5800H with Radeon Graphics]] و [[8]] cores و [[16]] logical processors (في شكل جدول).
+البروسيسور: [[LAB-CPU 8-Core Processor]] و [[8]] cores و [[16]] logical processors (في شكل جدول).
 الديسكات: [[LABSSD-A-1TB  1024203640320  OK]] و [[LABSSD-B-1TB  1000202273280  OK]] (أسامي الموديلات اتغيّرت، والأحجام زي ما طلعت. الحجم بالبايت: حوالي 1 تيرا بحساب الشركات).
 ويندوز: [[Microsoft Windows 11 Home Single Language]] و [[10.0.26300]] ووقت آخر boot.
 والـ serial سطر واحد (مش هكتبه هنا).

@@ -869,7 +869,7 @@ BUILTIN\Administrators                                        Alias            S
 net localgroup
 ~~~
 
-~~~text الناتج (سطور منه)
+~~~text الناتج (سطور منه، اتشغّل فعلًا)
 Aliases for \\ALI-PC
 
 -------------------------------------------------------------------------------
@@ -952,7 +952,7 @@ The specified local group does not exist.
 net localgroup Users
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Alias name     Users
 Comment        Users are prevented from making accidental or intentional system-wide changes and can run most applications
 
@@ -1172,7 +1172,7 @@ whoami /groups /fo list | findstr /c:"Mandatory Label"
 - [[/fo list]] (format) كل جروب في كذا سطر، وأول سطر فيهم [[Group Name: ...]].
 - [[| findstr /c:"Mandatory Label"]] خلّي السطر اللي فيه الكلام ده بس. و [[/c:]] عشان الكلام فيه مسافة: من غيرها findstr هيدوّر على [[Mandatory]] **أو** [[Label]].
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Group Name: Mandatory Label\Medium Mandatory Level
 ~~~
 
@@ -1188,7 +1188,7 @@ whoami /groups | findstr /i "Administrators"
 
 [[/i]] من غير فرق بين كابيتال وسمول. والشكل الافتراضي جدول، سطر لكل جروب:
 
-~~~text الناتج (مختصر)
+~~~text الناتج (مختصر، اتشغّل فعلًا)
 NT AUTHORITY\Local account and member of Administrators group  S-1-5-114     Group used for deny only
 BUILTIN\Administrators                                         S-1-5-32-544  Group used for deny only
 ~~~
@@ -1203,7 +1203,7 @@ BUILTIN\Administrators                                         S-1-5-32-544  Gro
 whoami /priv
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Privilege Name                Description                          State
 ============================= ==================================== ========
 SeShutdownPrivilege           Shut down the system                 Disabled
@@ -1236,7 +1236,7 @@ whoami /groups | find "S-1-16-12288" >nul || echo NOT-ELEVATED
 
 والعلامتين [[||]] في النص معناهم: لو اللي قبلهم فشل (find ملقاش)، نفّذ اللي بعدهم (درس && و || و &).
 
-~~~text الناتج في النافذة العادية
+~~~text الناتج في النافذة العادية (اتشغّل فعلًا)
 NOT-ELEVATED
 ~~~
 
@@ -2080,6 +2080,22 @@ powershell -Command "Start-Process cmd -Verb RunAs"
 ## الخدمة اللي ورا runas
 
 runas بيطلب من خدمة اسمها [[seclogon]] (Secondary Logon) تعمل الدخول التاني. عندي [[sc qc seclogon]] طلّع [[START_TYPE : 3 DEMAND_START]] و [[sc query seclogon]] طلّع [[STOPPED]]: ده طبيعي، بتقوم لوحدها أول ما runas يطلبها. لو حد عملها disabled، runas هيفشل.
+
+~~~text sc qc seclogon (اتشغّل فعلًا من CMD عادي)
+[SC] QueryServiceConfig SUCCESS
+
+SERVICE_NAME: seclogon
+        TYPE               : 20  WIN32_SHARE_PROCESS
+        START_TYPE         : 3   DEMAND_START
+        ERROR_CONTROL      : 1   NORMAL
+        BINARY_PATH_NAME   : C:\WINDOWS\system32\svchost.exe -k netsvcs -p
+        DISPLAY_NAME       : Secondary Logon
+        SERVICE_START_NAME : LocalSystem
+~~~
+
+- [[START_TYPE : 3 DEMAND_START]]: بتقوم لما حد يطلبها (Manual).
+- [[svchost.exe -k netsvcs]]: مش برنامج لوحدها؛ عايشة جوه [[svchost]] مع خدمات تانية.
+- [[SERVICE_START_NAME : LocalSystem]]: بتشتغل بأعلى حساب في الجهاز، وده اللي بيخليها تقدر تعمل دخول باسم يوزر تاني.
 
 ---
 

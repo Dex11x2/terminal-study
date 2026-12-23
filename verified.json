@@ -3430,54 +3430,54 @@
   "on": "AWS CLI 2.37 vs LocalStack 4.9: volumes, addresses, terminate, s3 rb, region sweep solCode; docs: RDS, ELB"
  },
  "cmd|%errorlevel% و !errorlevel!": {
-  "hash": "42272408337b",
+  "hash": "23fb0b5bc8e7",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|%time% فيه مسافة و %date% فيه /": {
-  "hash": "d45ac5429e10",
+  "hash": "d24efe06ad0c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|%~dp0 و %~nx1": {
-  "hash": "60e1c7430611",
+  "hash": "e428b7a5265b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|&& و || و &": {
-  "hash": "9b2092307a43",
+  "hash": "9da0176fedab",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|08 و 09 مش أرقام": {
-  "hash": "6bcddb8ca552",
+  "hash": "ab32cc681061",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|2>&1 قبل ولا بعد >nul": {
-  "hash": "b509ad3b18eb",
+  "hash": "5db9938f5530",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|Run as Administrator": {
-  "hash": "da8f7ee9a211",
+  "hash": "449ee4617251",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (DRYRUN, PS 5.1 ArgumentList error, cd /d fix; docs: UAC)"
+  "on": "Windows 11 cmd.exe (DRYRUN, PS 5.1 ArgumentList error, cd /d fix; docs: UAC); round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|arp / route": {
-  "hash": "7ffe6af1075e",
+  "hash": "83769cbef91d",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
+  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|assoc / ftype": {
-  "hash": "3e174408b9ba",
+  "hash": "b016e582fbeb",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|attrib": {
-  "hash": "72912feca63d",
+  "hash": "a1ec26a5cf51",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|backup-date.bat": {
   "hash": "ebbe03cb3f4b",
@@ -3485,19 +3485,19 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|batch ولا PowerShell؟": {
-  "hash": "52ba06645d33",
+  "hash": "18bc8aa2f224",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|build.bat": {
-  "hash": "2e87f4961655",
+  "hash": "dbfe54072f36",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|call :label": {
-  "hash": "f61233a9a20c",
+  "hash": "92885ecaa753",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|cd": {
   "hash": "ae13b1c86c8d",
@@ -3515,9 +3515,9 @@
   "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|chkdsk": {
-  "hash": "5cd5929a383d",
+  "hash": "eb3847b9be35",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs)"
+  "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|clean-temp.bat": {
   "hash": "5549bded8959",
@@ -3525,19 +3525,19 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|clip": {
-  "hash": "e873d68a3681",
+  "hash": "3dbaa357ffd0",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|cls": {
-  "hash": "546c6f50290b",
+  "hash": "b8a41d988e91",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|cmdkey": {
-  "hash": "715e051f21c2",
+  "hash": "16f8bb553a4e",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (list/count forms; docs: /add /delete)"
+  "on": "Windows 11 cmd.exe (list/count forms; docs: /add /delete); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|color": {
   "hash": "9cecf90bde77",
@@ -3545,24 +3545,24 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|copy / xcopy": {
-  "hash": "1d19fb1e4226",
+  "hash": "28b38f33a30b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|curl.exe": {
-  "hash": "f5ace93afafd",
+  "hash": "cb98c611c03b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (public sites + local node test server)"
+  "on": "Windows 11 cmd.exe (public sites + local node test server); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|del *.htm بيمسح .html كمان": {
-  "hash": "736ca9f890ab",
+  "hash": "4cdf05b522f9",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|del / rd": {
-  "hash": "abb6b65f3165",
+  "hash": "303ac9c2af28",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds); then (2026-12-23): new switches table run in a lab folder (docs-only rows say so)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds); then (2026-12-23): new switches table run in a lab folder (docs-only rows say so); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|dir": {
   "hash": "56d77528f93a",
@@ -3570,9 +3570,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so)"
  },
  "cmd|diskpart": {
-  "hash": "5bc3770bc035",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "21030a898e83",
+  "date": "2026-12-23",
+  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs; round 4: teach/sol from Microsoft Learn docs only (diskpart needs Admin and opens its own window; never run). docs: diskpart"
  },
  "cmd|doskey": {
   "hash": "5fb98a3c2553",
@@ -3595,29 +3595,29 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so)"
  },
  "cmd|findstr مش regex كامل": {
-  "hash": "ed4cd7696a5f",
+  "hash": "314cc12045b1",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|for /f": {
-  "hash": "258a0a51551b",
+  "hash": "e5c5491de4cd",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|for /f بياكل سطور": {
-  "hash": "a27c27febae2",
+  "hash": "018bf3033912",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|for على الملفات": {
-  "hash": "ed09d6f9823a",
+  "hash": "9cc0d43d5ff2",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|for و delayed expansion": {
-  "hash": "bcb068bbba8a",
+  "hash": "c0f5d5bdbd95",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|forfiles": {
   "hash": "ce9a3a77a2b4",
@@ -3625,9 +3625,9 @@
   "on": "Windows 11 cmd.exe (no Admin), lab folder"
  },
  "cmd|getmac": {
-  "hash": "39880d22dcc0",
+  "hash": "bad8149a3ee3",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|git-backup.bat": {
   "hash": "25e7819fcf33",
@@ -3635,39 +3635,39 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|gpresult": {
-  "hash": "1ef874fad591",
+  "hash": "af4d17f55f91",
   "date": "2026-12-23",
-  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|help و /?": {
-  "hash": "b47e16c423d5",
+  "hash": "79030efe0140",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|hosts": {
-  "hash": "f382db3a3661",
+  "hash": "637c507c30e4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
+  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|icacls": {
-  "hash": "6b6449af3e13",
+  "hash": "4d388eed99a2",
   "date": "2026-12-23",
-  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|if و errorlevel": {
-  "hash": "9ea2d68c0310",
+  "hash": "da5c5d03f415",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|ipconfig": {
-  "hash": "631021d57197",
+  "hash": "163ba123c8d3",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|ipconfig /release /renew": {
-  "hash": "d0fd034cdcc5",
+  "hash": "f46c61b5f3cc",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew itself from docs: it cuts the network)"
+  "on": "Windows 11 cmd.exe (release/renew itself from docs: it cuts the network); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|mkdir": {
   "hash": "9ed4382d0aae",
@@ -3675,34 +3675,34 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|mklink": {
-  "hash": "af3f226203fe",
+  "hash": "392a2cef8e4e",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin; junction/hardlink, locked-file robocopy test)"
+  "on": "Windows 11 cmd.exe (non-admin; junction/hardlink, locked-file robocopy test); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|move / ren": {
-  "hash": "f49429341a0f",
+  "hash": "8df7884b24d9",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|mstsc": {
-  "hash": "3742177746ed",
+  "hash": "dc2e3e2eea33",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
+  "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|net localgroup": {
-  "hash": "f80841f9624e",
+  "hash": "ed26e5bced3b",
   "date": "2026-12-23",
-  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|net session": {
-  "hash": "14e619a533c1",
+  "hash": "eabd9cd44d97",
   "date": "2026-12-23",
-  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs); round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|net share / net use": {
-  "hash": "cd03b988226c",
+  "hash": "7688aa59b1e6",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|net user": {
   "hash": "021714c256ad",
@@ -3710,44 +3710,44 @@
   "on": "Windows 11 cmd.exe (read forms; docs: /add /times /active /delete); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|netsh": {
-  "hash": "1fd320e838d5",
+  "hash": "73127c3c0d31",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
+  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|netsh advfirewall firewall": {
-  "hash": "47fbc132227c",
+  "hash": "bc8286d4b3cf",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|netsh interface ip set address": {
-  "hash": "6af087973f68",
+  "hash": "046a574a8573",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|netsh winsock reset": {
-  "hash": "ef39dd738608",
+  "hash": "004a9ae17a71",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|netsh wlan connect": {
-  "hash": "4d09e1b6f018",
+  "hash": "639758a0fbba",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|netsh: The object already exists": {
-  "hash": "8aef82bda7de",
+  "hash": "6263fd12d3d4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (lab.bat, netsh /? help), Docker ubuntu:24.04 (ip, lab-net.sh)"
+  "on": "Windows 11 cmd.exe (lab.bat, netsh /? help), Docker ubuntu:24.04 (ip, lab-net.sh); round 4: Linux table re-run in docker ubuntu:24.04 with the scrubbed 10.66.0.x addresses (same errors and exit codes); Windows read-only lines (add route /?, route print -4) re-run in cmd.exe; netsh add on vpnlab0 from the real case"
  },
  "cmd|netstat -ano": {
-  "hash": "6fc5c99fb3dc",
+  "hash": "5a1cb88c43fa",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|nslookup": {
-  "hash": "94d0b9a89df9",
+  "hash": "08082c36925a",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
+  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|path": {
   "hash": "081bda8093f6",
@@ -3755,34 +3755,34 @@
   "on": "Windows 11 cmd.exe (no Admin), lab folder"
  },
  "cmd|pathping": {
-  "hash": "06a0518e43eb",
+  "hash": "98732434acf5",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
+  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|ping -a و nbtstat -A": {
-  "hash": "faa3863db562",
+  "hash": "ee5341260161",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|ping / tracert / nslookup": {
-  "hash": "2744d48e2ab6",
+  "hash": "001917d247f7",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (lab VPN answers any IPv4 ping and blocks direct DNS; nslookup results partly from the first run)"
+  "on": "Windows 11 cmd.exe (lab VPN answers any IPv4 ping and blocks direct DNS; nslookup results partly from the first run); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|ping نجح ومفيش جهاز": {
-  "hash": "0d61aca2e6c0",
+  "hash": "4880d63c2b89",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|pnputil و driverquery": {
-  "hash": "5c257a94bcea",
+  "hash": "13f98a6d99e3",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin)"
+  "on": "Windows 11 cmd.exe (non-admin); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|powercfg": {
-  "hash": "56979d22e7f9",
+  "hash": "590dfd617f71",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin)"
+  "on": "Windows 11 cmd.exe (non-admin); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|prompt": {
   "hash": "521066656c7c",
@@ -3790,14 +3790,14 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|pushd / popd": {
-  "hash": "a99ad57dab3d",
+  "hash": "c3ac5453aca6",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|reg query / reg add": {
-  "hash": "0ce914f70de8",
+  "hash": "0d46ac309cf2",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (query/export under HKCU; docs: reg add, reg import); then (2026-12-23): reg query search switches (/f /k /c /e /d /se /z) run on HKCU\\Software\\LabCourse (deleted after); reg add /s vs /se run"
+  "on": "Windows 11 cmd.exe (query/export under HKCU; docs: reg add, reg import); then (2026-12-23): reg query search switches (/f /k /c /e /d /se /z) run on HKCU\\Software\\LabCourse (deleted after); reg add /s vs /se run; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|rename-files.bat": {
   "hash": "e1ab19ce8574",
@@ -3805,39 +3805,39 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created; then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|robocopy": {
-  "hash": "d09aebadc50a",
+  "hash": "9c8e3c3c5769",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|robocopy نجح وسكربتك قال فشل": {
-  "hash": "a1f640a413cc",
+  "hash": "17e3bdff53dc",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|runas": {
-  "hash": "abf3776cea74",
+  "hash": "5bcd87fa2cd4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (runas < nul only; docs: other users, /netonly, RunAs)"
+  "on": "Windows 11 cmd.exe (runas < nul only; docs: other users, /netonly, RunAs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|sc و net start": {
-  "hash": "240c92382ceb",
+  "hash": "4ae959be0b03",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin); then (2026-12-23): docs: sc stop/start/create/delete table (needs Admin, not run)"
+  "on": "Windows 11 cmd.exe (non-admin); then (2026-12-23): docs: sc stop/start/create/delete table (needs Admin, not run); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|schtasks": {
-  "hash": "14e1aa082364",
+  "hash": "425a4ba0807e",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (query and /? forms; docs: /create /run /delete); then (2026-12-23): schtasks /query read-only section run (/fo csv /nh /v /xml); docs: extra /create switches table (/mo /et /k /it /du)"
+  "on": "Windows 11 cmd.exe (query and /? forms; docs: /create /run /delete); then (2026-12-23): schtasks /query read-only section run (/fo csv /nh /v /xml); docs: extra /create switches table (/mo /et /k /it /du); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|set / setx": {
-  "hash": "fea7e007d627",
+  "hash": "43ae1ffd3ed1",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
+  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|set /a": {
-  "hash": "f66d9f1ac6b3",
+  "hash": "5df88b2590b4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|set /p و choice": {
   "hash": "c6380eb7f9ea",
@@ -3845,29 +3845,29 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; choice /n /cs /t /d rows run (hidden console / piped input)"
  },
  "cmd|set و %1": {
-  "hash": "c11ee6aa3c47",
+  "hash": "7effa919c0ea",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|setlocal / endlocal": {
-  "hash": "3f7bf29d841d",
+  "hash": "e6ae90a49623",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|sfc و DISM": {
-  "hash": "1813a19f3892",
+  "hash": "675fa02ee0d1",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin refusal, UTF-16 output checks, /? only; docs: scans and repairs)"
+  "on": "Windows 11 cmd.exe (non-admin refusal, UTF-16 output checks, /? only; docs: scans and repairs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|shutdown": {
-  "hash": "2634ac34305d",
+  "hash": "8cf9a5d80f24",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (/? and echo dry runs only; docs: /s /r /a)"
+  "on": "Windows 11 cmd.exe (/? and echo dry runs only; docs: /s /r /a); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|shutdown /m": {
-  "hash": "fc317012b0d5",
+  "hash": "1032c8732b4b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
+  "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|sort": {
   "hash": "a3238436b114",
@@ -3875,24 +3875,24 @@
   "on": "Windows 11 cmd.exe (no Admin), lab folder"
  },
  "cmd|start": {
-  "hash": "9ddd674c89c2",
+  "hash": "a24b5e5ff373",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|subst": {
-  "hash": "41add3d68346",
+  "hash": "4695ac147f7e",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|systeminfo / whoami": {
-  "hash": "9daf963afc30",
+  "hash": "275ec1c9e484",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|takeown": {
-  "hash": "b8bb87b8f8c0",
+  "hash": "d805fe59acad",
   "date": "2026-12-23",
-  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|tar": {
   "hash": "ccf278bf27a2",
@@ -3900,14 +3900,14 @@
   "on": "Windows 11 cmd.exe (no Admin), lab folder"
  },
  "cmd|tasklist / taskkill": {
-  "hash": "8bd1fc1a45ed",
+  "hash": "5a6fff806f84",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|timeout و ping": {
-  "hash": "16a74d5452e4",
+  "hash": "b608644368e5",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|title و mode con": {
   "hash": "8b33550ff03c",
@@ -3915,9 +3915,9 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write); then (2026-12-23): Windows 11 cmd.exe (no Admin), lab folder; teach outputs re-run"
  },
  "cmd|tree": {
-  "hash": "dd66e2268736",
+  "hash": "75b1c033eeed",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|type / more": {
   "hash": "8f9e8818b152",
@@ -3925,19 +3925,19 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; then (2026-12-23): new switches table run in a lab folder (docs-only rows say so)"
  },
  "cmd|type nul / echo >": {
-  "hash": "efbaf0ef96c2",
+  "hash": "74129fb59747",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|ver / vol / date / time": {
-  "hash": "c4ea13aff35b",
+  "hash": "c6d6030ad1e4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin); docs: tzutil /s, date/time setting"
+  "on": "Windows 11 cmd.exe (no Admin); docs: tzutil /s, date/time setting; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|w32tm": {
-  "hash": "61d767f86cb2",
+  "hash": "d2118afedc6a",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (status, tz, stripchart; VPN blocks NTP, offset logic via test double)"
+  "on": "Windows 11 cmd.exe (status, tz, stripchart; VPN blocks NTP, offset logic via test double); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|waitfor": {
   "hash": "5042065492a1",
@@ -3945,79 +3945,79 @@
   "on": "Windows 11 cmd.exe (no Admin); docs: waitfor /si (signal blocked on this machine)"
  },
  "cmd|wevtutil": {
-  "hash": "9bc8c6fff1f8",
+  "hash": "21fa78afe1bf",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin); then (2026-12-23): gp /ge and /gm run; docs: cl /bu"
+  "on": "Windows 11 cmd.exe (non-admin); then (2026-12-23): gp /ge and /gm run; docs: cl /bu; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|where": {
-  "hash": "0b8ca34d58c8",
+  "hash": "46406004057c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|whoami /groups /priv": {
-  "hash": "fc1904c5742a",
+  "hash": "8f82b41267b8",
   "date": "2026-12-23",
-  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|winget upgrade": {
-  "hash": "64a4a42a278f",
+  "hash": "dcfba32afc1d",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (list/upgrade --disable-interactivity, setup.bat /dry; docs: install, export, search behind VPN)"
+  "on": "Windows 11 cmd.exe (list/upgrade --disable-interactivity, setup.bat /dry; docs: install, export, search behind VPN); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|wmic": {
-  "hash": "aabb0406e504",
+  "hash": "53066b72bf5b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin)"
+  "on": "Windows 11 cmd.exe (non-admin); round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|| > >> 2>&1": {
-  "hash": "2796bf317a23",
+  "hash": "1c8109915ccf",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|أول ملف .bat": {
-  "hash": "415ee662404d",
+  "hash": "97e593cdc72c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|الطريقة: من مهمة لأمر في CMD": {
-  "hash": "8627af9f638b",
+  "hash": "c1bb9d89137b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|المتغير الفاضي وقّف السكربت": {
-  "hash": "15191c0792e4",
+  "hash": "cbbbe6c2db7c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|رموز CMD": {
-  "hash": "f66e13c98e85",
+  "hash": "a9a4ac0e19cb",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4 (2026-12-23): new switch/command sections and «اتشغّل فعلًا» outputs run in a scratch lab in cmd.exe without Admin; parts labelled «من الوثائق» are docs only"
  },
  "cmd|سطر الاستخدام في CMD": {
-  "hash": "9371594a84fb",
+  "hash": "b446b1e10e61",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|مشروع — errorlevel: الفخ اللي بيضيّع وقت": {
-  "hash": "87dd5d1a60f7",
+  "hash": "f9bf1e25c035",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|مشروع — for /f: اقرا ملف الخطوات": {
-  "hash": "644ec2b4beed",
+  "hash": "2399ab0b7768",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|مشروع — إمتى تسيب batch": {
-  "hash": "e92f4c4d85c7",
+  "hash": "3d5aec1230d7",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23; round 4: since the last run only ref links / privacy scrubs changed (diffed against the marked version), commands unchanged"
  },
  "cmd|مشروع — ملف بيتداس عليه ويشتغل من أي مكان": {
-  "hash": "a09720107c4d",
+  "hash": "f969703d60c3",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23; round 4: echo 2> in.txt (size=0) and choice < empty file (255, went to BYE) re-run in cmd.exe"
  },
  "cpp|C++ في المسابقات": {
   "hash": "dbc4edee8a2a",
