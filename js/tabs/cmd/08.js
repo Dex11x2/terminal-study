@@ -5,7 +5,7 @@ MORE("cmd", [
       l: 2,
       n: "",
       time: R`حوالي نص ساعة`,
-      goal: [R`تعمل متغيرات للجلسة، وتعرف الفرق بين [[set]] و [[setx]].`, R`تعمل اختصارات لأوامرك الطويلة بـ [[doskey]]، وتخليها تتحمّل مع كل نافذة.`],
+      goal: [R`تعمل متغيرات للجلسة، وتعرف الفرق بين [[set]] و [[setx]].`, R`تعمل اختصارات لأوامرك الطويلة بـ [[doskey]]، وتخليها تتحمّل مع كل نافذة.`, R`تزوّد فولدر للـ PATH في النافذة دي بس بـ [[path]]، وتعرف ليه برنامج بيكسب على التاني.`],
       use: { prog: R`[[PATH]] متغير. و«الأمر مش موجود» بعد تسطيب برنامج سببها غالبًا إن النافذة المفتوحة لسه شايفة [[PATH]] القديم.`, work: R`سكربتات البناء بتقرا إعداداتها من متغيرات.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
@@ -754,7 +754,190 @@ operable program or batch file.
           sol: R`[[doskey ll=dir /a $*]] مش بيطبع حاجة. [[ll]] بعدها بيطبع dir بالملفات المخفية، و [[ll src]] بيعرض src لأن [[$*]] بتاخد أي حاجة بعد ll.
 
 الـ alias بيروح لما تقفل النافذة، ومش بيشتغل في PowerShell ولا جوه ملفات bat. لو [[ll]] قالك is not recognized، يبقى انت في نافذة جديدة أو في PowerShell. و [[doskey /macros]] بيعرض كل الـ aliases اللي عملتها.`
-        }
+        },
+        {
+          cmd: "path",
+          title: "أمر path: اعرض وغيّر الـ PATH للنافذة دي بس",
+          desc: R`[[path]] أمر داخلي في CMD بيعرض أو بيغيّر متغير [[PATH]]: لستة الفولدرات اللي CMD بيدوّر فيها لما تكتب اسم برنامج من غير مساره.
+
+- [[path]] لوحده: يطبع [[PATH=...]].
+- [[path C:\tools;%PATH%]]: يحط فولدر **قدام** الموجود، فبرامجه تكسب.
+- [[path ;]]: يفضّي الـ PATH (مفيش برامج خارجية خالص غير بالمسار الكامل).
+
+التغيير ده للنافذة دي بس، وبيروح لما تقفلها. التغيير الدائم بـ [[setx]] أو من إعدادات ويندوز (درس [[set / setx]]).`,
+          example: R`path
+path %CD%\tools;%PATH%
+path
+where mytool
+path ;`,
+          try: R`اعمل فولدر [[tools]] فيه [[mytool.bat]] بيطبع [[hello from mytool]]. اكتب [[mytool]] (هيقول not recognized)، وبعدين [[path %CD%\tools;%PATH%]] وجرّب تاني. افتح نافذة CMD جديدة وجرّب: لسه شغال؟`,
+          teach: R`## الفكرة
+
+لما تكتب [[git]]، CMD بيدوّر على [[git.exe]] (أو [[.bat]] أو [[.cmd]]...) في الفولدر الحالي الأول، وبعدين في كل فولدر في [[PATH]] بالترتيب، وأول واحد يلاقيه هو اللي بيشتغل. [[path]] بيعرض اللستة دي ويغيّرها للنافذة الحالية.
+
+جهّزت [[C:\lab\tools\mytool.bat]] فيه [[@echo hello from mytool]]، وعشان الناتج يبقى قصير بدأت بـ PATH صغير ([[set "PATH=C:\Windows\System32;C:\Windows"]] جوه [[setlocal]]). اتشغّل في cmd.exe على ويندوز 11.
+
+---
+
+## ١. [[path]]: اعرض
+
+~~~text الناتج (اتشغّل فعلًا)
+PATH=C:\Windows\System32;C:\Windows
+~~~
+
+نفس [[echo %PATH%]] بس بكلمة [[PATH=]] قدامه. الفولدرات مفصولة بـ [[;]]. على جهازك الحقيقي هيطلع سطر طويل جدًا، فاعرضه سطر لكل فولدر:
+
+~~~cmd
+for %p in ("%PATH:;=" "%") do @echo %~p
+~~~
+
+[[%PATH:;=" "%]] بيبدّل كل [[;]] بـ [[" "]]، فكل فولدر بقى بين تنصيص لوحده، و [[for]] بيلف عليهم.
+
+---
+
+## ٢. [[path %CD%\tools;%PATH%]]: زوّد فولدر
+
+~~~text الناتج (اتشغّل فعلًا)
+'mytool' is not recognized as an internal or external command,
+operable program or batch file.
+PATH=C:\lab\tools;C:\Windows\System32;C:\Windows
+hello from mytool
+~~~
+
+(من [[call mytool]] ثم [[path %CD%\tools;%PATH%]] ثم [[path]] ثم [[call mytool]].)
+
+- [[%PATH%]] في الآخر **مهم**: هو اللي بيحط القديم بعد الجديد. لو كتبت [[path C:\lab\tools]] لوحده، الـ PATH بقى الفولدر ده بس، و [[where]] و [[findstr]] وكل حاجة تانية وقفت.
+- **قدام ولا ورا؟** [[path C:\tools;%PATH%]] الجديد يكسب لو فيه برنامج بنفس الاسم في مكان تاني. [[path %PATH%;C:\tools]] القديم يكسب. للتجربة السريعة لنسخة جديدة من أداة: قدام.
+- [[call]] قبل اسم ملف [[.bat]] جوه سكربت، وإلا السكربت بيتنقل له ومبيرجعش (درس [[call :label]]).
+
+---
+
+## ٣. [[path ;]]: فضّيه
+
+~~~text الناتج (اتشغّل فعلًا)
+PATH=(null)
+'where' is not recognized as an internal or external command,
+operable program or batch file.
+~~~
+
+PATH فاضي = CMD مش لاقي أي برنامج خارجي ([[where.exe]] نفسه برنامج). الأوامر الداخلية ([[dir]] و [[echo]] و [[cd]]) شغالة عادي لأنها جوه cmd.exe. مفيد تختبر سكربت إنه مش معتمد على حاجة في الـ PATH، بس استخدمه جوه [[setlocal]].
+
+---
+
+## ٤. التغيير بيعيش قد إيه؟
+
+| | النافذة دي | نافذة جديدة | بعد ما تقفل |
+|---|---|---|---|
+| [[path ...]] أو [[set PATH=...]] | اتغيّر | زي الأول | راح |
+| جوه [[setlocal]] | لحد [[endlocal]] | | |
+| [[setx PATH ...]] | زي الأول | اتغيّر | فضل |
+
+جربت [[path ;]] جوه [[setlocal]]، وبعد [[endlocal]] رجع زي ما كان ([[path | find /c "System32"]] طبع [[1]]). و [[cmd /d /c "path C:\only & path"]] غيّره جوه نافذة جديدة بس، والنافذة الأصلية مااتأثرتش.
+
+**متعملش [[setx PATH "%PATH%;C:\x"]]**: [[%PATH%]] في النافذة = PATH بتاع النظام + بتاعك متلزقين، فـ setx بيكتب الاتنين في بتاعك، وبيقص أي حاجة بعد 1024 حرف. التغيير الدائم من Settings › «Edit environment variables for your account» أسلم.
+
+---
+
+## ٥. [[PATHEXT]]: ليه [[mytool]] من غير [[.bat]] اشتغل؟
+
+~~~text الناتج (اتشغّل فعلًا: echo %PATHEXT%)
+.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL
+~~~
+
+لما الاسم من غير امتداد، CMD بيجرّب الامتدادات دي بالترتيب في كل فولدر. فلو فيه [[mytool.exe]] و [[mytool.bat]] في نفس الفولدر، الـ [[.exe]] يكسب.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| تشوف الـ PATH | [[path]] |
+| سطر لكل فولدر | [[for %p in ("%PATH:;=" "%") do @echo %~p]] |
+| فولدر قدام للنافذة دي | [[path C:\tools;%PATH%]] |
+| مين هيشتغل | [[where mytool]] |
+| تفضّيه للتجربة | [[setlocal & path ;]] |
+
+في PowerShell: [[$env:Path]]، والتغيير بـ [[$env:Path = "C:\tools;" + $env:Path]].`,
+          lines: [
+            R`بيطبع [[PATH=]] وبعده كل الفولدرات اللي CMD بيدوّر فيها، مفصولة بـ [[;]].`,
+            R`بيحط فولدر [[tools]] جوه الفولدر الحالي قدام الـ PATH القديم كله ([[%PATH%]] في الآخر). من دلوقتي [[mytool]] بيشتغل من أي مكان في النافذة دي بس.`,
+            R`تتأكد إن التغيير حصل: أول فولدر بقى [[C:\lab\tools]].`,
+            R`[[where]] بيقولك المسار اللي هيشتغل فعلًا لما تكتب [[mytool]]: [[C:\lab\tools\mytool.bat]].`,
+            R`بيفضّي الـ PATH خالص: [[path]] بعدها طبع [[PATH=(null)]]، وأي برنامج خارجي (حتى [[where]]) بقى not recognized. استخدمه جوه [[setlocal]] بس.`,
+          ],
+          deep: {
+            why: R`أداة نزّلتها في فولدر ومش عايز تحطها في الـ PATH الدائم، أو نسختين من Node أو Python وعايز تجرّب واحدة في النافذة دي بس، أو سكربت بناء محتاج أدوات من فولدر المشروع. [[path]] بيعمل ده من غير ما يلمس إعدادات الجهاز.`,
+            how: R`[[path]] أمر داخلي بيغيّر متغير [[PATH]] في بيئة cmd.exe الحالية، زي [[set PATH=]] بالظبط. أي برنامج تشغّله بعدها بياخد نسخة من البيئة دي، لكن النوافذ التانية والجهاز مش بيتأثروا. والبحث: الفولدر الحالي الأول (إلا لو [[NoDefaultCurrentDirectoryInExePath]] متعرّف)، بعدين فولدرات PATH بالترتيب، وفي كل فولدر امتدادات [[PATHEXT]] بالترتيب.`,
+            when: R`في أول سكربت بناء ([[path %~dp0tools;%PATH%]] عشان أدوات المشروع تكسب)، أو تجرّب نسخة أداة، أو تكتشف ليه نسخة غلط بتشتغل (مع [[where]])، أو تختبر سكربت بـ PATH فاضي.`,
+            mistakes: R`تنسى [[;%PATH%]] فالـ PATH يبقى فولدر واحد وكل الأوامر تقف. تحط الفولدر ورا وتستغرب إن النسخة القديمة لسه بتشتغل. تستخدم [[setx PATH %PATH%;...]] فتلزق PATH النظام في بتاعك وتقصه عند 1024. تفتكر إن [[path]] في نافذة بيأثر على نافذة تانية مفتوحة.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** اطبع فولدرات الـ PATH بتاعك سطر لكل فولدر، وعدّهم.`, done: R`طلع سطر لكل فولدر، و [[find /c /v ""]] طلّع العدد.`, sol: R`~~~cmd
+for %p in ("%PATH:;=" "%") do @echo %~p
+(for %p in ("%PATH:;=" "%") do @echo %~p) | find /c /v ""
+~~~
+
+~~~text الناتج (اتشغّل فعلًا بـ PATH المعمل الصغير)
+C:\Windows\System32
+C:\Windows
+2
+~~~
+
+على جهازك الحقيقي العدد هيبقى أكبر بكتير (عشرات). لو الـ PATH فيه [[;;]] أو بيخلص بـ [[;]] هيطلع سطر فاضي، وده مش مشكلة بس علامة إن حد عدّله بإيده.` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[dev.bat]] جنب فولدر [[tools]] بيحط [[tools]] قدام الـ PATH ويفتح نافذة CMD جديدة جاهزة (من غير ما يغيّر النافذة اللي شغّلته منها).`, done: R`النافذة الجديدة فيها [[mytool]] شغال، والنافذة القديمة لسه بتقول not recognized.`, sol: R`~~~bat dev.bat
+@echo off
+setlocal
+path %~dp0tools;%PATH%
+title dev shell
+start "dev shell" cmd /k "echo tools ready: & where mytool"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: نفس السطر بـ cmd /d /c بدل start عشان يطبع في نفس النافذة)
+tools ready:
+C:\lab\tools\mytool.bat
+~~~
+
+- [[%~dp0]] فولدر السكربت نفسه، فبيشتغل من أي مكان (درس [[%~dp0 و %~nx1]]).
+- [[setlocal]] بيخلي التغيير ميطلعش برّه السكربت للنافذة الأصلية.
+- [[start ... cmd /k]] بيفتح نافذة جديدة بتورث الـ PATH الجديد وتفضل مفتوحة ([[/k]]).` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** في فولدر [[a]] فيه [[hi.bat]] بيطبع [[A]]، وفي [[b]] فيه [[hi.bat]] بيطبع [[B]]. [[path %CD%\a;%CD%\b;%PATH%]] ثم [[call hi]]. وبعدين [[path %CD%\b;%PATH%]] ثم [[call hi]]. هيطبع إيه في كل مرة؟`, done: R`توقعت [[A]] ثم [[B]] وطلع كده، وعرفت إن أول فولدر في الترتيب يكسب.`, sol: R`~~~bat order.bat
+@echo off
+setlocal
+cd /d "%~dp0"
+path %CD%\a;%CD%\b;%PATH%
+call hi
+path %CD%\b;%PATH%
+call hi
+where hi
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+A
+B
+C:\lab\b\hi.bat
+C:\lab\a\hi.bat
+~~~
+
+المرة التانية [[b]] بقى أول فولدر، فـ [[hi]] بتاعه كسب. و [[where]] بيطبع كل نسخة بترتيب البحث: [[b]] الأول. [[b]] بقى في الـ PATH مرتين (قدام وبعد [[a]])، و [[where]] طبعه مرة واحدة، بس الـ PATH نفسه بيطول كل ما تزوّد نفس الفولدر في نفس النافذة.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: path", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/path" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+setlocal
+mkdir tools
+> tools\mytool.bat echo @echo hello from mytool
+path %CD%\tools;%PATH%
+call mytool
+path ;
+path
+endlocal
+path | find /c "System32"`, expect: [R`hello from mytool`, R`PATH=(null)`, R`1`] },
+          ],
+          sol: R`أول [[mytool]] طلّع [['mytool' is not recognized as an internal or external command,]]، وبعد [[path %CD%\tools;%PATH%]] طبع [[hello from mytool]]. في نافذة CMD جديدة رجع not recognized: [[path]] بيغيّر النافذة دي بس. ولو عايزه دايمًا، زوّد الفولدر من «Edit environment variables for your account».`
+        },
       ]
     },
     {
