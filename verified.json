@@ -1905,14 +1905,14 @@
   "on": "Git Bash on Windows, Node 24 (util.parseArgs), bash 5; invented tools"
  },
  "bash|/etc/hosts": {
-  "hash": "821f337bb4e1",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "64e68a5345f0",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|127.0.0.1 و 0.0.0.0": {
-  "hash": "118f4dcea660",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "79d768444324",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|2>&1": {
   "hash": "355a88508bff",
@@ -1935,14 +1935,14 @@
   "on": "Git Bash on Windows 11 (MSYS runtime 3.6, bash 5.3)"
  },
  "bash|LS_COLORS و --color": {
-  "hash": "3e587769af5c",
+  "hash": "06cf21e6bd3c",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|PS1": {
-  "hash": "b203483f3152",
+  "hash": "9f16202622a6",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "d7d6eade50eb",
@@ -1975,9 +1975,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|awk": {
-  "hash": "955f67fd384d",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "d29d0d6d0975",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|backticks جوه double quotes": {
   "hash": "8301e0584c4c",
@@ -1990,9 +1990,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|bat و eza": {
-  "hash": "b76eb3a6a36c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "31ffb3b70caf",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|case": {
   "hash": "981c7eea7aea",
@@ -2080,9 +2080,9 @@
   "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
  },
  "bash|cut": {
-  "hash": "d71b10234cf4",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "0b5ae64dfd6b",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|date +%F": {
   "hash": "45fcd1e743de",
@@ -2105,9 +2105,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|diff": {
-  "hash": "e9cc0fd9babf",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "9de5a220e0db",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|diff <( ) و comm و cmp": {
   "hash": "ce55495c4246",
@@ -2210,9 +2210,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|fzf": {
-  "hash": "bd74cae1d25c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5f8bbff60d8f",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|getopts": {
   "hash": "9d1f71416b44",
@@ -2270,9 +2270,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|ip a / ip route": {
-  "hash": "d78e9be17f30",
-  "date": "2026-11-03",
-  "on": "docs: ISP IP replaced with documentation range, commands unchanged"
+  "hash": "8e2611b1ec84",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|ip link و ip addr add": {
   "hash": "82625004f2c9",
@@ -2280,9 +2280,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|jq": {
-  "hash": "851d912ab387",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "621874bd4b66",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|kill": {
   "hash": "6664f46918d3",
@@ -2375,9 +2375,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|nc": {
-  "hash": "2dbe33aa4079",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "8b41bd6e2bfd",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|nethogs": {
   "hash": "ce96b60c7df8",
@@ -2500,9 +2500,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|sed": {
-  "hash": "a42dd86fd19e",
-  "date": "2026-12-22",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: multi-file edit case (naive.sh, safe.sh 3 runs) + drill: Git Bash (rest as before)"
+  "hash": "af82148d4d10",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
   "hash": "42ec25a26a1a",
@@ -2585,9 +2585,9 @@
   "on": "Git Bash + ubuntu:24.04 docker (locale-gen en_US.UTF-8) + pwsh 7.7"
  },
  "bash|sort و uniq": {
-  "hash": "601b22fee925",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "4198b716facf",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|source lib.sh": {
   "hash": "7d60cc271acc",
@@ -2610,9 +2610,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|starship": {
-  "hash": "6f78ebe17d77",
+  "hash": "4f3d1e6a6d73",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash|su - و sudo -i": {
   "hash": "b6ea038bbf02",
@@ -2655,14 +2655,14 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|tr": {
-  "hash": "f0db7695ec05",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "8d633c9ce843",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|traceroute / mtr": {
-  "hash": "9ad5017c1a3d",
-  "date": "2026-11-03",
-  "on": "docs: ISP IP replaced with documentation range, commands unchanged"
+  "hash": "4ae988a1991a",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|trap": {
   "hash": "0bf29851effc",
@@ -2710,14 +2710,14 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|wget": {
-  "hash": "973db512fca9",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "e05cb30cd935",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|wget -i و --limit-rate": {
-  "hash": "d8129e5e08f7",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "6267eb7dd7b4",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
  },
  "bash|which / type": {
   "hash": "02b48a32dd14",
@@ -2750,9 +2750,9 @@
   "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|zoxide": {
-  "hash": "b8f4aa3bde02",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "c25bc77cc700",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
  },
  "bash||": {
   "hash": "07d887f71191",

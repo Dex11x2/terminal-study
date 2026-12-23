@@ -5,12 +5,604 @@ MORE("bash", [
       l: 2,
       n: "prompt بيقولك انت فين وعلى أنهي branch، وألوان تفرّق الملف من الفولدر، وأدوات بتلاقي الملف أو الفولدر أو الأمر القديم بكلمتين",
       projects: [
-        { lvl: 'صغير', t: R`الـ prompt بتاعك`, what: R`prompt في [[~/.bashrc]] فيه: كود الخروج بالأحمر لو آخر أمر فشل، والمسار مختصر بـ [[PROMPT_DIRTRIM=2]]، واسم الـ branch و [[*]] لو فيه تعديلات، ولون مختلف على السيرفر ([[$SSH_CONNECTION]] مش فاضي). من درس «PS1».`, done: R`[[false]] بيطلّع الرقم، و [[true]] بيخفيه. في repo فيه تعديل بيظهر [[*]]. وانت داخل بـ ssh اللون بيتغيّر. و [[bash -n ~/.bashrc]] ساكت.` },
-        { lvl: 'صغير', t: R`اقرا اللوج بألوان`, what: R`فانكشن [[logview FILE]] بتلوّن [[ERROR]] أحمر و [[WARN]] أصفر بـ [[grep --color=always -E 'ERROR|WARN|$']] (الـ [[$]] عشان باقي السطور تفضل ظاهرة) وتفتح الناتج في [[less -R]]. ولو [[batcat]] موجود تستخدم [[batcat -l log]]. من درسي «LS_COLORS و --color» و «bat و eza».`, done: R`على ملف فيه ١٠ سطور منهم ٢ ERROR و ١ WARN: كل الـ ١٠ ظاهرين، والكلمات دي بس ملوّنة. و [[logview FILE | cat]] مبيكسرش حاجة.` },
-        { lvl: 'متوسط', t: R`عدّة fzf`, what: R`٤ فانكشنز: [[fe]] (اختار ملف وافتحه في المحرر)، و [[fkill]] (اختار عمليات واقفلها)، و [[fcd]] (اختار فولدر وادخله)، و [[fh]] (اختار أمر من الـ history وحطه في السطر). كلهم بيتعاملوا صح مع Esc ومع أسماء فيها مسافات. من دروس «fzf» و «zoxide» و «bat و eza».`, done: R`كل فانكشن مع Esc بترجع من غير ما تعمل حاجة ومن غير رسالة غلط. [[fe]] على ملف اسمه [[my notes.txt]] بيفتحه صح. [[fkill]] على اتنين [[sleep]] بيخلّي [[pgrep -c sleep]] ينقص اتنين.` },
-        { lvl: 'متوسط', t: R`تجهيز ترمنال جديد`, what: R`[[setup-term.sh]]: لكل أداة (fzf و zoxide و bat و eza و starship) بيشوف بـ [[command -v]] هي موجودة، ولو لأ يسطّبها بـ [[apt]]، وبيضيف سطر الـ init بتاعها لـ [[~/.bashrc]] لو مش موجود ([[grep -qF]])، وبيطبع جدول في الآخر: الأداة، والنسخة، واتعملت دلوقتي ولا كانت موجودة. من دروس الوحدة كلها.`, done: R`تشغيله مرتين: التانية كل الأدوات «كانت موجودة» و [[grep -c 'zoxide init' ~/.bashrc]] لسه 1. ترمنال جديد بيفتح من غير أخطاء و [[z]] و Ctrl+R (fzf) شغالين.` },
-        { lvl: 'كبير', t: R`dotfiles الترمنال`, what: R`[[~/.bashrc.d/]] فيه ملف لكل حاجة ([[10-history.sh]] و [[20-prompt.sh]] و [[30-aliases.sh]] و [[40-fzf.sh]] و [[50-zoxide.sh]])، و [[.bashrc]] بيحمّلهم بالترتيب بلوب [[for f in ~/.bashrc.d/*.sh]]. كل ملف بيشتغل حتى لو أداته مش موجودة ([[command -v]] وإلا يعدّي بهدوء). و [[install.sh]] بـ [[set -euo pipefail]] بيعمل symlinks، وياخد نسخة من الموجود، ويعمل [[bash -n]] على كل ملف، ويكتب لوج، ويتشغّل تاني من غير ما يكرر حاجة. وتست: [[docker run --rm]] بيركّب ويفتح [[bash -ic exit]] ويتأكد إن مفيش stderr. من دروس الوحدة دي و «البيئة والسرعة».`, done: R`في container أوبونتو نضيف: التركيب بيعدّي، و [[bash -ic exit 2>&1 | wc -l]] بيطبع 0 (مفيش ولا رسالة غلط) حتى من غير fzf و zoxide متسطّبين. على جهازك بعد التركيب كل الأدوات شغالة. التركيب التاني مبيعملش نسخ جديدة. وملف فيه غلطة بيوقف التركيب برسالة فيها اسمه.`, ext: R`زوّد ثيمات (فاتح وغامق) بتتغيّر بأمر واحد، أو ملف لكل جهاز، أو قيس وقت فتح الترمنال ([[time bash -ic exit]]) وخليه تحت ٢٠٠ ملّي ثانية.` },
-        { lvl: 'فكرة', t: R`ترمنالك بشخصيتك`, what: R`اعمل ترمنال يحسّسك إنه بتاعك: ترحيب بيتغيّر حسب الوقت، ورسالة لو فيه تحديثات أو الديسك قرب يتملى، وprompt بيوري حاجات تهمك انت (Docker context، نسخة Node في المشروع، الـ venv).`, done: R`أي حد يقعد على ترمنالك يعرف إنه بتاعك، وانت بتعرف حالة الجهاز والمشروع من أول نظرة من غير ما تكتب ولا أمر.`, ext: R`شيّره كـ repo مع صورة قبل وبعد، أو خلّيه يتظبط لوحده على أي سيرفر جديد بتدخله بـ ssh.` },
+        { lvl: 'صغير', t: R`الـ prompt بتاعك`, what: R`prompt في [[~/.bashrc]] فيه: كود الخروج بالأحمر لو آخر أمر فشل، والمسار مختصر بـ [[PROMPT_DIRTRIM=2]]، واسم الـ branch و [[*]] لو فيه تعديلات، ولون مختلف على السيرفر ([[$SSH_CONNECTION]] مش فاضي). من درس «PS1».`, done: R`[[false]] بيطلّع الرقم، و [[true]] بيخفيه. في repo فيه تعديل بيظهر [[*]]. وانت داخل بـ ssh اللون بيتغيّر. و [[bash -n ~/.bashrc]] ساكت.`, sol: R`~~~bash ~/.bashrc.d/prompt.sh (وفي آخر ~/.bashrc: . ~/.bashrc.d/prompt.sh)
+# prompt: كود الخروج بالأحمر، ومسار مختصر، و git branch، ولون تاني على السيرفر
+[ -r /usr/lib/git-core/git-sh-prompt ] && . /usr/lib/git-core/git-sh-prompt
+PROMPT_DIRTRIM=2
+# shellcheck disable=SC2034  # المتغير ده بتقراه __git_ps1 من الملف اللي فوق
+GIT_PS1_SHOWDIRTYSTATE=1
+__prompt() {
+  local rc=$?                                   # أول سطر، قبل ما أي أمر يغيّره
+  local red='\[\e[1;31m\]' green='\[\e[32m\]' magenta='\[\e[1;35m\]'
+  local blue='\[\e[34m\]' yellow='\[\e[33m\]' reset='\[\e[0m\]'
+  local host=$green
+  [[ -n $__{SSH_CONNECTION-} ]] && host=$magenta  # داخل بـ ssh
+  PS1=''
+  (( rc != 0 )) && PS1+="$__{red}[$__{rc}]$__{reset} "
+  PS1+="$__{host}\u@\h$__{reset}:$__{blue}\w$__{reset}"
+  # بين quotes مفردة: __git_ps1 بتتنفّذ وقت عرض الـ prompt، واسم الـ branch مبيتفكّش تاني
+  declare -F __git_ps1 >/dev/null && PS1+="$__{yellow}"'$(__git_ps1 " (%s)")'"$__{reset}"
+  PS1+='\$ '
+}
+PROMPT_COMMAND=__prompt
+~~~
+
+~~~text الناتج (ترمنال حقيقي في repo فيه commit واحد، أوبونتو 24.04)
+$ bash -n prompt.sh; echo "exit=$?"
+exit=0
+$ shellcheck -s bash prompt.sh
+In prompt.sh line 2:
+[ -r /usr/lib/git-core/git-sh-prompt ] && . /usr/lib/git-core/git-sh-prompt
+                                            ^-- SC1091 (info): Not following: /usr/lib/git-core/git-sh-prompt was not specified as input (see shellcheck -x).
+$ . prompt.sh
+ali@lab:~/lab/p0/repo (main)$ false
+[1] ali@lab:~/lab/p0/repo (main)$ true
+ali@lab:~/lab/p0/repo (main)$ echo x >> a
+ali@lab:~/lab/p0/repo (main *)$ cd ~/lab/a/b/c/d
+ali@lab:~/.../c/d$ cd ~/lab/p0/repo
+ali@lab:~/lab/p0/repo (main *)$
+~~~
+
+~~~text نفس الـ prompt بالألوان زي ما وصلت للترمنال (^[ = ESC)، محلي وبعدين بـ SSH_CONNECTION
+^[[32mali@lab^[[0m:^[[34m~/lab/p0/repo^[[0m^[[33m (main *)^[[0m$ SSH_CONNECTION="192.0.2.5 50000 192.0.2.10 22"
+^[[1;35mali@lab^[[0m:^[[34m~/lab/p0/repo^[[0m^[[33m (main *)^[[0m$
+~~~
+
+~~~text و ssh حقيقي بيحط المتغير ده لوحده
+$ ssh lab-web 'echo "SSH_CONNECTION=$SSH_CONNECTION"'
+SSH_CONNECTION=127.0.0.1 44310 127.0.0.1 22
+~~~
+
+**هتشوف إيه:** بعد [[false]] الـ prompt بيبدأ بـ [[[1]]] أحمر وبيختفي بعد [[true]]. وبعد ما عدّلت ملف بقى [[(main *)]]. وفي فولدر عميق المسار بقى [[~/.../c/d]]. واليوزر والجهاز أخضر ([[32m]]) محليًا وبنفسجي غامق ([[1;35m]]) لما [[SSH_CONNECTION]] فيه قيمة، وده اللي ssh بيعمله فعلًا (آخر fence).
+
+**كل جزء بيعمل إيه:**
+- **[[PROMPT_COMMAND=__prompt]]:** bash بيشغّل الفانكشن قبل كل prompt، فالـ PS1 بيتبني من جديد بعد كل أمر بالكود بتاعه.
+- **[[local rc=$?]] أول سطر:** أي أمر قبله (حتى [[local red=...]]) كان هيغيّر [[$?]] لـ 0.
+- **[[\[ \]]] حوالين الألوان:** بيقولوا لـ readline إن الرموز دي مش بتاخد مكان على الشاشة. من غيرها السطر الطويل بيلف غلط والأسهم بتبوّظ اللي مكتوب.
+- **[[PROMPT_DIRTRIM=2]]:** [[\w]] بيوري آخر فولدرين بس وقبلهم [[...]].
+- **[[GIT_PS1_SHOWDIRTYSTATE=1]]:** [[__git_ps1]] بيحط [[*]] لو فيه تعديلات مش متضافة. shellcheck بيفتكر المتغير مش مستخدم (SC2034) لأنه مش شايف الملف اللي بيقراه، فالتعليق [[# shellcheck disable=SC2034]] بيقوله إن ده مقصود. وتحذير SC1091 الباقي معلومة بس: shellcheck مبيدخلش الملفات اللي بتتعمل [[.]] من غير [[-x]].
+- **[['$(__git_ps1 " (%s)")']] بين quotes مفردة:** كده [[$( )]] بتتنفّذ كل ما الـ prompt يتعرض. لو بين quotes مزدوجة كانت هتتنفّذ مرة وقت بناء PS1 بس، وده كان شغال برضه هنا لأن الفانكشن بتتبني كل مرة، بس الـ single quotes بتمنع كمان إن اسم branch فيه [[$(...)]] يتنفّذ كأمر.
+- **[[declare -F __git_ps1]]:** لو git مش متسطّب الملف مش موجود، فمنضيفش الجزء ده بدل ما يطلّع [[command not found]] في كل prompt.
+
+**الغلطة اللي حصلت:** أول نسخة shellcheck طلّع عليها SC2034 (warning)، والحل كان التعليق اللي فوق المتغير، مش [[export]]: [[__git_ps1]] فانكشن في نفس الشيل فبتشوفه من غير export.` },
+        { lvl: 'صغير', t: R`اقرا اللوج بألوان`, what: R`فانكشن [[logview FILE]] بتلوّن [[ERROR]] أحمر و [[WARN]] أصفر بـ [[grep --color=always -E 'ERROR|WARN|$']] (الـ [[$]] عشان باقي السطور تفضل ظاهرة) وتفتح الناتج في [[less -R]]، ولما الناتج رايح لـ pipe أو ملف تطبع النص من غير ألوان. وقارن بـ [[batcat -l log]] على نفس الملف: بيلوّن إيه وميلوّنش إيه. من درسي «LS_COLORS و --color» و «bat و eza».`, done: R`على ملف فيه ١٠ سطور منهم ٢ ERROR و ١ WARN: كل الـ ١٠ ظاهرين، والكلمات دي بس ملوّنة. و [[logview FILE | cat]] مبيكسرش حاجة.`, sol: R`~~~bash ~/.bashrc.d/logview.sh
+# logview FILE: ERROR بالأحمر و WARN بالأصفر، وفي الترمنال يفتح في less
+logview() {
+  local f=$__{1:?اكتب اسم ملف اللوج}
+  [[ -r $f ]] || { echo "logview: مش قادر أقرا «$f»" >&2; return 1; }
+  if [[ ! -t 1 ]]; then            # رايح لـ pipe أو ملف: النص زي ما هو
+    cat -- "$f"; return
+  fi
+  # 'ERROR|$': كل سطر بيطابق (الـ $ آخر السطر) فكله بيظهر، والكلمة بس اللي بتتلوّن
+  GREP_COLORS='ms=01;31' grep --color=always -E 'ERROR|$' -- "$f" |
+    GREP_COLORS='ms=01;33' grep --color=always -E 'WARN|$' |
+    less -RFX                      # R ألوان، F يخرج لو الملف قد الشاشة، X ميمسحش الشاشة
+}
+~~~
+
+~~~text app.log (١٠ سطور: ٢ ERROR و ١ WARN)
+10:00 INFO server started
+10:01 WARN slow query: 1.8s
+10:02 INFO GET /orders 200
+10:02 ERROR db: connection refused
+10:03 INFO retrying
+10:03 ERROR db: connection refused
+10:04 INFO GET /health 200
+10:05 INFO GET /products 200
+10:06 INFO GET /health 200
+10:07 INFO shutdown requested
+~~~
+
+~~~text الناتج
+$ shellcheck -s bash logview.sh && echo clean
+clean
+$ logview app.log | cat | wc -l; logview app.log | grep -c $'\e'
+10
+0
+$ logview nofile; echo "exit=$?"
+logview: مش قادر أقرا «nofile»
+exit=1
+~~~
+
+~~~text في ترمنال حقيقي: السطور اللي فيها ألوان زي ما وصلت (^[ = ESC، و 01;31 أحمر و 01;33 أصفر)
+10:01 ^[[01;33mWARN^[[m slow query: 1.8s^[[m
+10:02 ^[[01;31mERROR^[[m db: connection refused^[[m
+10:03 ^[[01;31mERROR^[[m db: connection refused^[[m
+~~~
+
+~~~text المقارنة: batcat -l log على نفس الملف (bat 0.24.0، الثيم الافتراضي)
+^[[38;5;141m10^[[0m^[[38;5;231m:^[[0m^[[38;5;141m01^[[0m^[[38;5;231m ^[[0m^[[38;5;231mWARN^[[0m^[[38;5;231m slow query: ^[[0m^[[38;5;141m1^[[0m^[[38;5;231m.8s^[[0m
+^[[38;5;141m10^[[0m^[[38;5;231m:^[[0m^[[38;5;141m02^[[0m^[[38;5;231m ^[[0m^[[38;5;231mERROR^[[0m^[[38;5;231m db: connection refused^[[0m
+~~~
+
+**هتشوف إيه:** الـ ١٠ سطور كلهم في الترمنال، و [[ERROR]] بس أحمر و [[WARN]] بس أصفر. ولما الناتج رايح لـ pipe ([[| cat]]) مفيش ولا رمز ESC ([[grep -c]] = 0) والسطور ١٠ زي ما هي.
+
+**كل جزء بيعمل إيه:**
+- **[['ERROR|$']]:** الـ [[$]] بيطابق آخر أي سطر (مطابقة فاضية)، فـ grep بيطبع كل السطور، بس التلوين بيقع على [[ERROR]] بس لأن المطابقة الفاضية مفيهاش حروف تتلوّن. من غير [[|$]] كانت هتطلع سطرين بس.
+- **grep مرتين بلونين:** [[GREP_COLORS='ms=01;31']] قبل الأولى و [[ms=01;33]] قبل التانية. التانية بتقرا ناتج الأولى (فيه ألوان) وبتلوّن [[WARN]] بس.
+- **[[[[ ! -t 1 ]]]]:** [[-t 1]] صح لو الـ stdout ترمنال. لو مش ترمنال بنطبع الملف زي ما هو، فـ [[logview app.log | grep ...]] بيشتغل على نص نضيف.
+- **[[less -RFX]]:** [[-R]] يعرض الألوان بدل ما يطبع الرموز، و [[-F]] يخرج لوحده لو الملف أقصر من الشاشة، و [[-X]] ميمسحش الشاشة وهو خارج فالسطور تفضل قدامك.
+- **[[$__{1:?...}]]:** من غير اسم ملف الفانكشن بتقف برسالة بدل ما [[grep]] يستنى على stdin.
+
+**ليه شلنا [[batcat]]:** أول نسخة كانت بتستخدم [[batcat -l log]] لو موجود. القياس (آخر fence) بيوري إنه بيلوّن التاريخ والأرقام ([[38;5;141]] بنفسجي) بس [[ERROR]] و [[WARN]] بنفس لون النص العادي ([[38;5;231]])، فكان بيفشل في المطلوب الأساسي. فالنسخة النهائية [[grep]] بس، و batcat مفيد لو عايز تشوف الأرقام والتواريخ بوضوح.` },
+        { lvl: 'متوسط', t: R`عدّة fzf`, what: R`٤ فانكشنز: [[fe]] (اختار ملف وافتحه في المحرر)، و [[fkill]] (اختار عمليات واقفلها)، و [[fcd]] (اختار فولدر وادخله)، و [[fh]] (اختار أمر من الـ history وحطه في السطر). كلهم بيتعاملوا صح مع Esc ومع أسماء فيها مسافات. من دروس «fzf» و «zoxide» و «bat و eza».`, done: R`كل فانكشن مع Esc بترجع من غير ما تعمل حاجة ومن غير رسالة غلط. [[fe]] على ملف اسمه [[my notes.txt]] بيفتحه صح. [[fkill]] على اتنين [[sleep]] بيخلّي [[pgrep -c sleep]] ينقص اتنين.`, sol: R`~~~bash ~/.bashrc.d/fzf-tools.sh
+# عدّة fzf: fe و fkill و fcd و fh. Esc في أي واحدة = ترجع من غير ما تعمل حاجة
+
+# fe: اختار ملف وافتحه في المحرر
+fe() {
+  local f
+  f=$(fzf --preview 'batcat --color=always --style=numbers -- {} 2>/dev/null || cat -- {}') || return 0
+  "$__{EDITOR:-nano}" -- "$f"
+}
+
+# fkill: اختار عملية أو أكتر (Tab) واقفلها
+fkill() {
+  local pids
+  pids=$(ps -u "$USER" -o pid=,etime=,cmd= | fzf -m --layout=reverse --header 'Tab = اختار أكتر من واحدة' | awk '{print $1}') || return 0
+  xargs -r kill <<< "$pids"
+}
+
+# fcd: اختار فولدر (من غير .git و node_modules) وادخله
+fcd() {
+  local d
+  d=$(find "$__{1:-.}" \( -name .git -o -name node_modules \) -prune -o -type d -print 2>/dev/null |
+      fzf --preview 'ls -A -- {}') || return 0
+  cd -- "$d" || return
+}
+
+# fh: اختار أمر من الـ history، يتحط في السطر تعدّله، و Enter يشغّله
+fh() {
+  local cmd
+  cmd=$(HISTTIMEFORMAT='' history | sed 's/^ *[0-9]* *//' | tac | awk '!seen[$0]++' | fzf --no-sort) || return 0
+  read -r -e -i "$cmd" -p '$ ' cmd || return 0
+  history -s "$cmd"
+  eval "$cmd"
+}
+~~~
+
+~~~text الناتج (ترمنال حقيقي، fzf 0.44.1؛ الضغطات اتبعتت لـ fzf، و EDITOR محرر تجربة بيطبع اسم الملف اللي وصله)
+$ shellcheck -s bash fzf-tools.sh && echo clean
+clean
+$ . fzf-tools.sh; export EDITOR=~/edit.sh
+$ fe
+# Esc
+$ echo "exit=$?"
+exit=0
+$ fe
+# كتبت notes و Enter
+EDITOR got: [my notes.txt]
+hello from my notes
+
+$ sleep 700 & sleep 701 & sleep 702 &
+$ pgrep -c sleep
+3
+$ fkill
+# كتبت sleep 70 و Tab و Tab و Enter
+$ pgrep -c sleep
+1
+$ fkill
+# Esc
+$ echo "exit=$?"; pgrep -c sleep
+exit=0
+1
+
+$ fcd
+# كتبت old و Enter
+$ pwd
+/home/ali/lab/p2/docs/old stuff
+$ fcd
+# Esc
+$ echo "exit=$?"; pwd
+exit=0
+/home/ali/lab/p2/docs/old stuff
+
+$ echo first-cmd
+first-cmd
+$ echo second-cmd
+second-cmd
+$ echo first-cmd
+first-cmd
+$ fh
+# اللستة (الأحدث تحت جنب البحث، و first-cmd مرة واحدة بس):
+#   . fzf-tools.sh
+#   echo second-cmd
+#   echo first-cmd
+# كتبت first و Enter، فالأمر اتحط في السطر جاهز للتعديل، و Enter تاني
+$ echo first-cmd
+first-cmd
+$ fh
+# Esc
+$ echo "exit=$?"
+exit=0
+~~~
+
+**هتشوف إيه:** كل فانكشن مع Esc رجعت بـ 0 ومن غير ولا رسالة. [[fe]] فتح [[my notes.txt]] كاسم واحد رغم المسافة، و [[fkill]] قفل اتنين من التلاتة ([[3]] ← [[1]])، و [[fcd]] دخل [[old stuff]]، و [[fh]] حط الأمر في السطر تعدّله قبل ما يشتغل.
+
+**كل جزء بيعمل إيه:**
+- **[[|| return 0]] في كل واحدة:** Esc بيخلّي fzf يخرج بـ 130، و [[var=$(...)]] بياخد الكود ده، فبنرجع قبل ما نعمل أي حاجة. ونرجّع 0 لأن الإلغاء مش غلط.
+- **المسافات:** [[$f]] و [[$d]] دايمًا بين quotes، و [[--]] قبل المسار عشان اسم ملف أوله [[-]] ميتقريش كـ option. و [[{}]] في [[--preview]] fzf بيحطه بين quotes لوحده.
+- **[[--layout=reverse]] في fkill:** Tab في fzf «علّم وانزل لتحت»، وفي الشكل العادي أول سطر تحت خالص، فـ Tab التانية كانت هتلغي الأولى (اتجرّب في درس fzf). مع reverse اللستة من فوق لتحت فـ Tab بتمشي معاها.
+- **[[ps -u "$USER" -o pid=,etime=,cmd=]]:** عملياتك انت بس (مش هتقدر تقفل غيرها أصلًا)، و [[=]] بعد كل عمود بيشيل العناوين. [[awk '{print $1}']] الـ PID، و [[xargs -r kill <<< "$pids"]] مبيشغّلش kill لو فاضي.
+- **[[find ... -prune -o -type d -print]]:** بيقطع [[.git]] و [[node_modules]] من غير ما يدخلهم خالص (أسرع بكتير في مشروع Node)، والباقي فولدرات بس.
+- **[[fh]]:** [[HISTTIMEFORMAT='']] عشان الوقت ميدخلش في السطر، و [[sed]] بيشيل الرقم، و [[tac]] الأحدث الأول، و [[awk '!seen[$0]++']] بيشيل التكرار ويسيب أول ظهور (الأحدث). [[read -e -i "$cmd"]] بيحط الأمر في سطر readline تعدّله، و [[history -s]] بيسجّله في الـ history كأنك كتبته (من غيره [[fh]] هو اللي هيتسجّل)، و [[eval]] بيشغّله بكل الـ pipes والـ quotes اللي فيه.
+
+**الغلطة اللي حصلت:** أول تجربة لـ [[fkill]] كانت من غير [[--layout=reverse]]، وقفلت واحدة بس من الاتنين. والتانية: أول تجربة لـ [[fh]] كانت بتعرض أوامر من جلسات قديمة لأن [[history]] بيقرا [[~/.bash_history]]، وده صح؛ بس للتجربة مسحنا الملف عشان اللستة تبقى واضحة.` },
+        { lvl: 'متوسط', t: R`تجهيز ترمنال جديد`, what: R`[[setup-term.sh]]: لكل أداة (fzf و zoxide و bat و eza و starship) بيشوف بـ [[command -v]] هي موجودة، ولو لأ يسطّبها بـ [[apt]]، وبيضيف سطر الـ init بتاعها لـ [[~/.bashrc]] لو مش موجود ([[grep -qF]])، وبيطبع جدول في الآخر: الأداة، والنسخة، واتعملت دلوقتي ولا كانت موجودة. من دروس الوحدة كلها.`, done: R`تشغيله مرتين: التانية كل الأدوات «كانت موجودة» و [[grep -c 'zoxide init' ~/.bashrc]] لسه 1. ترمنال جديد بيفتح من غير أخطاء و [[z]] و Ctrl+R (fzf) شغالين.`, sol: R`~~~bash setup-term.sh
+#!/usr/bin/env bash
+# setup-term.sh: يسطّب أدوات الترمنال الناقصة ويضيف سطور الـ init لـ .bashrc مرة واحدة
+# shellcheck disable=SC2016  # سطور الـ init لازم تتكتب في .bashrc زي ما هي: $( ) يتفك هناك مش هنا
+set -euo pipefail
+RC=$__{RC:-$HOME/.bashrc}
+order=(fzf zoxide batcat eza starship)            # اسم الأمر
+declare -A pkg=([fzf]=fzf [zoxide]=zoxide [batcat]=bat [eza]=eza)   # اسم الباكدج في apt
+declare -A init=(
+  [zoxide]='eval "$(zoxide init bash)"'
+  [starship]='eval "$(starship init bash)"'
+)
+declare -A state
+updated=0
+
+for tool in "$__{order[@]}"; do
+  if command -v "$tool" >/dev/null; then
+    state[$tool]="كانت موجودة"
+  else
+    if [[ $tool == starship ]]; then             # مش في apt بتاع أوبونتو 24.04
+      curl -fsSL https://starship.rs/install.sh | sh -s -- -y >/dev/null
+    else
+      (( updated )) || { sudo apt-get update -qq; updated=1; }
+      sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$__{pkg[$tool]}" >/dev/null
+    fi
+    state[$tool]="اتسطبت دلوقتي"
+  fi
+done
+
+# fzf 0.48 أو أحدث عنده --bash، والأقدم (أوبونتو 24.04) ملفه في examples
+if fzf --bash >/dev/null 2>&1; then
+  init[fzf]='eval "$(fzf --bash)"'
+else
+  kb=/usr/share/doc/fzf/examples/key-bindings.bash
+  if [[ ! -r $kb ]]; then        # أوبونتو المتصغّر (صور Docker) بيشيل /usr/share/doc وقت التسطيب
+    kb=$HOME/.local/share/fzf/key-bindings.bash
+    if [[ ! -r $kb ]]; then      # نطلّعه من ملف الـ .deb نفسه
+      tmp=$(mktemp -d)
+      (cd "$tmp" && apt-get download -qq fzf >/dev/null 2>&1 && dpkg-deb -x fzf_*.deb x)
+      mkdir -p -- "$__{kb%/*}"
+      cp -- "$tmp/x/usr/share/doc/fzf/examples/key-bindings.bash" "$kb"
+      rm -rf -- "$tmp"
+    fi
+  fi
+  init[fzf]=". $kb"
+fi
+
+touch -- "$RC"
+for tool in fzf zoxide starship; do
+  grep -qxF -- "$__{init[$tool]}" "$RC" || printf '%s\n' "$__{init[$tool]}" >> "$RC"
+done
+
+printf '%-9s %-8s %s\n' "الأداة" "النسخة" "الحالة"
+for tool in "$__{order[@]}"; do
+  ver=$("$tool" --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1 || true)
+  printf '%-9s %-8s %s\n' "$tool" "$__{ver:-?}" "$__{state[$tool]}"
+done
+~~~
+
+~~~text الناتج (container ubuntu:24.04 جديد، يوزر عنده sudo، ومتشغّل مرتين)
+$ shellcheck -s bash setup-term.sh >/dev/null && echo clean
+clean
+$ ./setup-term.sh
+debconf: delaying package configuration, since apt-utils is not installed
+debconf: delaying package configuration, since apt-utils is not installed
+debconf: delaying package configuration, since apt-utils is not installed
+debconf: delaying package configuration, since apt-utils is not installed
+الأداة النسخة الحالة
+fzf       0.44.1   اتسطبت دلوقتي
+zoxide    0.9.3    اتسطبت دلوقتي
+batcat    0.24.0   اتسطبت دلوقتي
+eza       0.18.2   اتسطبت دلوقتي
+starship  1.28.1   اتسطبت دلوقتي
+$ ./setup-term.sh
+الأداة النسخة الحالة
+fzf       0.44.1   كانت موجودة
+zoxide    0.9.3    كانت موجودة
+batcat    0.24.0   كانت موجودة
+eza       0.18.2   كانت موجودة
+starship  1.28.1   كانت موجودة
+$ grep -c 'zoxide init' ~/.bashrc
+1
+$ tail -3 ~/.bashrc
+. /home/ali/.local/share/fzf/key-bindings.bash
+eval "$(zoxide init bash)"
+eval "$(starship init bash)"
+$ bash -ic true 2>&1 | grep -v "job control\|terminal process" | wc -l
+0
+$ bash -ic "type z | head -1; bind -X | grep -c fzf"
+z is a function
+2
+~~~
+
+**هتشوف إيه:** أول مرة الخمسة «اتسطبت دلوقتي»، والتانية «كانت موجودة»، وسطر [[zoxide init]] في [[.bashrc]] مرة واحدة بس. وترمنال جديد بيفتح من غير ولا رسالة، و [[z]] فانكشن، و [[bind -X]] فيه اختصارين بتوع fzf (Ctrl+R و Alt+C). سطور [[debconf: delaying...]] تنبيه عادي من apt في صورة مفيهاش apt-utils، مش غلط.
+
+**كل جزء بيعمل إيه:**
+- **[[declare -A pkg]]:** اسم الأمر مش دايمًا اسم الباكدج ([[batcat]] جاي من باكدج [[bat]])، فالـ associative array بيربط الاتنين.
+- **[[(( updated )) || { ...; updated=1; }]]:** [[apt-get update]] مرة واحدة بس وأول ما نحتاجه، مش مع كل أداة، ولا خالص لو كله موجود.
+- **starship:** مش في apt بتاع أوبونتو 24.04، فبيتسطّب من السكربت الرسمي بـ [[-y]] من غير أسئلة.
+- **[[grep -qxF]]:** [[-x]] السطر كله بالظبط، و [[-F]] نص مش regex (السطر فيه [[$]] و [[(]])، و [[-q]] ساكت. لو موجود منكتبوش تاني: ده اللي بيخلّي التشغيل التاني ميكررش.
+- **[[# shellcheck disable=SC2016]] قبل [[set]]:** shellcheck بينبّه إن [[$( )]] جوه quotes مفردة مش هتتفك، واحنا عايزين كده بالظبط. التعليق قبل أول أمر في الملف بيطبّق على الملف كله.
+
+**الغلطات اللي حصلت وإزاي اتصلحت:**
+1. **ملف fzf مش موجود:** أول تشغيل كتب [[. /usr/share/doc/fzf/examples/key-bindings.bash]] وترمنال جديد طلّع [[bash: /usr/share/doc/fzf/examples/key-bindings.bash: No such file or directory]] و [[bind -X | grep -c fzf]] = 0. السبب: صور أوبونتو الخاصة بـ Docker «متصغّرة»: فيها [[/etc/dpkg/dpkg.cfg.d/excludes]] بسطر [[path-exclude=/usr/share/doc/*]]، فـ apt بيسطّب fzf من غير الملف ده، مع إنه موجود في الباكدج ([[dpkg -c fzf_*.deb]] بيوريه). الحل: لو الملف مش موجود، نطلّعه من الـ .deb نفسه بـ [[apt-get download]] و [[dpkg-deb -x]] في [[~/.local/share/fzf]]. على أوبونتو عادي (مش Docker) الملف موجود والفرع ده مش بيشتغل.
+2. **shellcheck مكانش ساكت:** التعليق كان في السطر الرابع بعد [[set]]، فطبّق على السطر اللي بعده بس. نقلناه قبل أول أمر.
+3. **[[bash -ic exit]] كان بيطلّع سطر:** الشيل التفاعلي بيطبع كلمة [[exit]] على stderr وهو خارج، فالعد كان 1 مع إن مفيش غلط. الفحص بقى بـ [[bash -ic true]].` },
+        { lvl: 'كبير', t: R`dotfiles الترمنال`, what: R`[[~/.bashrc.d/]] فيه ملف لكل حاجة ([[10-history.sh]] و [[20-prompt.sh]] و [[30-aliases.sh]] و [[40-fzf.sh]] و [[50-zoxide.sh]])، و [[.bashrc]] بيحمّلهم بالترتيب بلوب [[for f in ~/.bashrc.d/*.sh]]. كل ملف بيشتغل حتى لو أداته مش موجودة ([[command -v]] وإلا يعدّي بهدوء). و [[install.sh]] بـ [[set -euo pipefail]] بيعمل symlinks، وياخد نسخة من الموجود، ويعمل [[bash -n]] على كل ملف، ويكتب لوج، ويتشغّل تاني من غير ما يكرر حاجة. وتست: [[docker run --rm]] بيركّب ويفتح [[bash -ic exit]] ويتأكد إن مفيش stderr. من دروس الوحدة دي و «البيئة والسرعة».`, done: R`في container أوبونتو نضيف: التركيب بيعدّي، و [[bash -ic true 2>&1 | wc -l]] بيطبع 0 (مفيش ولا رسالة غلط؛ و [[true]] مش [[exit]] لأن الشيل التفاعلي بيطبع كلمة [[exit]] على stderr وهو خارج) حتى من غير fzf و zoxide متسطّبين. على جهازك بعد التركيب كل الأدوات شغالة. التركيب التاني مبيعملش نسخ جديدة. وملف فيه غلطة بيوقف التركيب برسالة فيها اسمه.`, ext: R`زوّد ثيمات (فاتح وغامق) بتتغيّر بأمر واحد، أو ملف لكل جهاز، أو قيس وقت فتح الترمنال ([[time bash -ic exit]]) وخليه تحت ٢٠٠ ملّي ثانية.`, sol: R`~~~text الشجرة
+~/term/
+├── install.sh
+├── test.sh
+└── bashrc.d/
+    ├── 10-history.sh
+    ├── 20-prompt.sh
+    ├── 30-aliases.sh
+    ├── 40-fzf.sh
+    └── 50-zoxide.sh
+~~~
+
+~~~bash ~/term/install.sh
+#!/usr/bin/env bash
+# install.sh: يربط ملفات bashrc.d في ~/.bashrc.d ويضيف لوب التحميل لـ .bashrc مرة واحدة
+set -euo pipefail
+SRC=$(cd -- "$(dirname -- "$0")" && pwd)/bashrc.d
+DEST=$HOME/.bashrc.d
+LOG=$(dirname -- "$SRC")/install.log
+stamp=$(date +%F-%H%M%S)
+changed=0
+log() { echo "$*"; printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
+
+# ١) افحص كل الملفات الأول
+for f in "$SRC"/*.sh; do
+  bash -n "$f" || { echo "غلطة في $(basename -- "$f")، مفيش حاجة اتغيّرت" >&2; exit 1; }
+done
+
+# ٢) اربط كل ملف، وخد نسخة من أي حاجة تانية مكانه
+mkdir -p -- "$DEST"
+for f in "$SRC"/*.sh; do
+  dst=$DEST/$(basename -- "$f")
+  [[ -L $dst && $(readlink -- "$dst") == "$f" ]] && continue
+  if [[ -e $dst || -L $dst ]]; then
+    mv -- "$dst" "$dst.bak-$stamp"; log "نسخة احتياطي: $dst.bak-$stamp"
+  fi
+  ln -s -- "$f" "$dst"; log "ربط: $dst"
+  changed=1
+done
+
+# ٣) لوب التحميل في .bashrc (سطر واحد عشان grep -qxF)
+loader='for f in ~/.bashrc.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f'
+touch -- "$HOME/.bashrc"
+if ! grep -qxF -- "$loader" "$HOME/.bashrc"; then
+  printf '\n%s\n' "$loader" >> "$HOME/.bashrc"; log "اتضاف لوب التحميل لـ .bashrc"; changed=1
+fi
+(( changed )) || echo "كله مظبوط، مفيش حاجة اتغيّرت"
+~~~
+
+~~~bash ~/term/bashrc.d/10-history.sh
+# 10-history.sh: history أكبر وبالوقت ومن غير تكرار
+HISTCONTROL=ignoreboth
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTTIMEFORMAT='%F %T '
+shopt -s histappend
+~~~
+
+~~~bash ~/term/bashrc.d/20-prompt.sh
+# prompt: كود الخروج بالأحمر، ومسار مختصر، و git branch، ولون تاني على السيرفر
+[ -r /usr/lib/git-core/git-sh-prompt ] && . /usr/lib/git-core/git-sh-prompt
+PROMPT_DIRTRIM=2
+# shellcheck disable=SC2034  # المتغير ده بتقراه __git_ps1 من الملف اللي فوق
+GIT_PS1_SHOWDIRTYSTATE=1
+__prompt() {
+  local rc=$?                                   # أول سطر، قبل ما أي أمر يغيّره
+  local red='\[\e[1;31m\]' green='\[\e[32m\]' magenta='\[\e[1;35m\]'
+  local blue='\[\e[34m\]' yellow='\[\e[33m\]' reset='\[\e[0m\]'
+  local host=$green
+  [[ -n $__{SSH_CONNECTION-} ]] && host=$magenta  # داخل بـ ssh
+  PS1=''
+  (( rc != 0 )) && PS1+="$__{red}[$__{rc}]$__{reset} "
+  PS1+="$__{host}\u@\h$__{reset}:$__{blue}\w$__{reset}"
+  # بين quotes مفردة: __git_ps1 بتتنفّذ وقت عرض الـ prompt، واسم الـ branch مبيتفكّش تاني
+  declare -F __git_ps1 >/dev/null && PS1+="$__{yellow}"'$(__git_ps1 " (%s)")'"$__{reset}"
+  PS1+='\$ '
+}
+PROMPT_COMMAND=__prompt
+~~~
+
+~~~bash ~/term/bashrc.d/30-aliases.sh
+# 30-aliases.sh: اختصارات بتشتغل بالأداة لو موجودة، وببديل لو لأ
+if command -v eza >/dev/null; then
+  alias ll='eza -la --git --group-directories-first'
+  alias lt='eza --tree --level=2 --git-ignore'
+else
+  alias ll='ls -lah'
+  alias lt='find . -maxdepth 2 -not -path "*/.git*"'
+fi
+if command -v batcat >/dev/null; then alias bat='batcat'; fi
+alias ..='cd ..'
+~~~
+
+~~~bash ~/term/bashrc.d/40-fzf.sh
+# 40-fzf.sh: Ctrl+R و Ctrl+T بتوع fzf، لو fzf موجود
+command -v fzf >/dev/null || return 0
+if fzf --bash >/dev/null 2>&1; then
+  eval "$(fzf --bash)"
+elif [ -r /usr/share/doc/fzf/examples/key-bindings.bash ]; then
+  . /usr/share/doc/fzf/examples/key-bindings.bash
+fi
+~~~
+
+~~~bash ~/term/bashrc.d/50-zoxide.sh
+# 50-zoxide.sh: z و zi، لو zoxide موجود
+command -v zoxide >/dev/null || return 0
+eval "$(zoxide init bash)"
+~~~
+
+~~~bash ~/term/test.sh
+#!/usr/bin/env bash
+# test.sh: يركّب في container أوبونتو نضيف ويتأكد إن الترمنال بيفتح من غير ولا سطر على stderr
+set -euo pipefail
+# Git Bash: pwd -W بيدي C:/... اللي docker على ويندوز فاهمه، وعلى لينكس pwd العادي
+here=$(cd -- "$(dirname -- "$0")" && { pwd -W 2>/dev/null || pwd; })
+MSYS_NO_PATHCONV=1 docker run --rm -t -v "$here:/src:ro" ubuntu:24.04 bash -euc '
+  cp -r /src ~/term
+  ~/term/install.sh >/dev/null
+  n=$(bash -ic true 2>&1 >/dev/null | wc -l)
+  echo "stderr lines: $n"
+  bash -ic "type ll" | head -1
+  [ "$n" -eq 0 ]
+  bash -ic "type ll" | grep -q "ls -lah"'
+echo "PASS"
+~~~
+
+~~~text الناتج: test.sh من Git Bash على ويندوز
+$ ./test.sh; echo "exit=$?"
+stderr lines: 0
+ll is aliased to $__btls -lah'
+PASS
+exit=0
+~~~
+
+~~~text الناتج: جلسة في ubuntu:24.04 نضيف (مفيهوش fzf ولا zoxide ولا eza)، وفيه 30-aliases.sh قديم في ~/.bashrc.d
+$ ~/term/install.sh
+ربط: /home/ali/.bashrc.d/10-history.sh
+ربط: /home/ali/.bashrc.d/20-prompt.sh
+نسخة احتياطي: /home/ali/.bashrc.d/30-aliases.sh.bak-2026-12-23-141230
+ربط: /home/ali/.bashrc.d/30-aliases.sh
+ربط: /home/ali/.bashrc.d/40-fzf.sh
+ربط: /home/ali/.bashrc.d/50-zoxide.sh
+اتضاف لوب التحميل لـ .bashrc
+$ script -qec "bash -ic true" /dev/null | wc -l
+0
+$ ~/term/install.sh; ls ~/.bashrc.d | grep -c bak
+كله مظبوط، مفيش حاجة اتغيّرت
+1
+$ grep -cxF 'for f in ~/.bashrc.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f' ~/.bashrc
+1
+$ cut -c21- ~/term/install.log
+ربط: /home/ali/.bashrc.d/10-history.sh
+ربط: /home/ali/.bashrc.d/20-prompt.sh
+نسخة احتياطي: /home/ali/.bashrc.d/30-aliases.sh.bak-2026-12-23-141230
+ربط: /home/ali/.bashrc.d/30-aliases.sh
+ربط: /home/ali/.bashrc.d/40-fzf.sh
+ربط: /home/ali/.bashrc.d/50-zoxide.sh
+اتضاف لوب التحميل لـ .bashrc
+$ echo 'if [ 1 ; then' >> ~/term/bashrc.d/30-aliases.sh
+$ ~/term/install.sh; echo "exit=$?"
+/home/ali/term/bashrc.d/30-aliases.sh: line 12: syntax error: unexpected end of file
+غلطة في 30-aliases.sh، مفيش حاجة اتغيّرت
+exit=1
+$ time (script -qec "bash -ic true" /dev/null)
+real	0m0.028s
+~~~
+
+~~~text الناتج: على جهاز فيه fzf و zoxide و eza (نفس التركيب)
+$ for f in ~/term/install.sh ~/term/test.sh ~/term/bashrc.d/*.sh; do shellcheck -S warning -s bash "$f" || echo "WARN $f"; done; echo checked
+checked
+$ script -qec "bash -ic true" /dev/null | wc -l
+0
+$ script -qec "bash -ic '. /tmp/chk.sh'" /dev/null
+ll is aliased to $__bteza -la --git --group-directories-first'
+z is a function
+HISTSIZE=10000
+2
+ok
+~~~
+
+**هتشوف إيه:** على أوبونتو نضيف التركيب عدّى والترمنال فتح من غير ولا سطر، و [[ll]] بقى [[ls -lah]] لأن eza مش موجود. على جهاز فيه الأدوات [[ll]] بقى eza و [[z]] فانكشن واختصارات fzf اتحمّلت ([[2]]). التركيب التاني «كله مظبوط» ومفيش نسخة احتياطي جديدة ([[grep -c bak]] لسه 1). وملف فيه غلطة وقف التركيب باسمه وبكود 1. وفتح الترمنال ٢٨ ملّي ثانية في الـ container، تحت الـ ٢٠٠ اللي في الـ ext بكتير.
+
+**ترتيب البناء:**
+1. ملفات [[bashrc.d]] الأول، كل واحد لوحده، وكل ملف أداة يبدأ بـ [[command -v X >/dev/null || return 0]]: [[return]] في ملف متعمله [[.]] بيخرج من الملف ده بس، فالباقي بيكمّل.
+2. [[install.sh]]: الفحص كله قبل أي تغيير (لو [[bash -n]] فشل في ملف، ولا لينك اتعمل)، وبعدين اللينكات، وبعدين سطر التحميل.
+3. [[test.sh]] في container نضيف، عشان «شغال على جهازي» ميخدعكش (جهازك فيه الأدوات، والسيرفر الجديد لأ).
+
+**كل جزء مهم بيعمل إيه:**
+- **الأرقام في أول الأسماء:** اللوب [[for f in ~/.bashrc.d/*.sh]] بيمشي بالترتيب الأبجدي، فـ [[10-history]] قبل [[20-prompt]]. الـ prompt محتاج يتعمل قبل fzf و zoxide لأن zoxide بيضيف نفسه لـ [[PROMPT_COMMAND]] اللي الـ prompt بيعيّنه.
+- **[[[[ -L $dst && $(readlink -- "$dst") == "$f" ]]]]:** لو اللينك موجود ومشاور على نفس الملف نعدّيه، وده اللي بيخلّي التركيب التاني ساكت. وأي حاجة تانية مكانه (ملف قديم أو لينك لمكان تاني) بتتنقل لـ [[.bak-التاريخ]] مش بتتمسح.
+- **سطر التحميل في سطر واحد:** عشان [[grep -qxF]] يقدر يتأكد إنه موجود بالظبط مرة واحدة.
+- **[[shellcheck -S warning]]:** بيطلّع التحذيرات والأخطاء بس. اللي اتبقى من غيره [[info]]: SC2016 في [[install.sh]] (السطر لازم يتكتب زي ما هو) و SC1091 (ملفات بتتعمل [[.]] shellcheck مش بيفتحها).
+
+**الغلطات اللي حصلت وإزاي اتصلحت:**
+1. **التست كان بيعدّي وهو فاشل:** أول نسخة من [[test.sh]] اتشغّلت من Git Bash فطبعت [[cp: cannot stat '/src': No such file or directory]] وبعدها [[stderr lines: 0]] وكود 0! سببين: Git Bash حوّل مسار الـ [[-v]] لحاجة docker مفهمهاش فالفولدر متركّبش، والسكربت اللي جوه الـ container كان من غير [[-e]] فكمّل بعد ما [[cp]] فشل، و [[bash -ic]] على أوبونتو من غير تركيب برضه ساكت. الحل: [[bash -euc]] جوه الـ container، و [[pwd -W]] و [[MSYS_NO_PATHCONV=1]] على ويندوز، وفحص إن [[ll]] هو بتاعنا ([[ls -lah]]) مش بتاع أوبونتو ([[ls -alF]])، عشان التست يفشل لو التركيب ماحصلش.
+2. **[[bash -ic exit]]:** بيطبع [[exit]] على stderr، فاتغيّر لـ [[bash -ic true]] (والـ done اتصلّح).` },
+        { lvl: 'فكرة', t: R`ترمنالك بشخصيتك`, what: R`اعمل ترمنال يحسّسك إنه بتاعك: ترحيب بيتغيّر حسب الوقت، ورسالة لو فيه تحديثات أو الديسك قرب يتملى، وprompt بيوري حاجات تهمك انت (Docker context، نسخة Node في المشروع، الـ venv).`, done: R`أي حد يقعد على ترمنالك يعرف إنه بتاعك، وانت بتعرف حالة الجهاز والمشروع من أول نظرة من غير ما تكتب ولا أمر.`, ext: R`شيّره كـ repo مع صورة قبل وبعد، أو خلّيه يتظبط لوحده على أي سيرفر جديد بتدخله بـ ssh.`, sol: R`~~~bash ~/.bashrc.d/60-welcome.sh
+# 60-welcome.sh: ترحيب حسب الوقت وتنبيهات الجهاز، و prompt فيه حالة المشروع
+__welcome() {
+  local h msg use
+  h=$(date +%H); h=$__{h#0}
+  if   (( h < 12 )); then msg="صباح الخير"
+  elif (( h < 18 )); then msg="مساء النور"
+  else                    msg="سهرانين النهارده"
+  fi
+  echo "$msg يا $USER، النهارده $(date '+%A %d %B')"
+  use=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+  (( use >= $__{DISK_WARN:-85} )) && echo "⚠ الديسك / مليان $__{use}%"
+  if [[ -r /var/lib/update-notifier/updates-available ]]; then
+    grep -m1 -E '^[0-9]+ ' /var/lib/update-notifier/updates-available
+  fi
+  return 0
+}
+# أجزاء بتظهر بس لما يكون ليها معنى
+__ctx() {
+  local out=()
+  if [[ -n $__{VIRTUAL_ENV-} ]]; then
+    local v=$__{VIRTUAL_ENV##*/}
+    [[ $v == .venv || $v == venv ]] && { v=$__{VIRTUAL_ENV%/*}; v=$__{v##*/}; }   # .venv مش اسم مفيد: خد اسم المشروع
+    out+=("venv:$v")
+  fi
+  if [[ -f package.json ]]; then
+    out+=("node:$(node -v 2>/dev/null || echo '?')")
+  fi
+  if command -v docker >/dev/null; then
+    local c; c=$(docker context show 2>/dev/null)
+    [[ -n $c && $c != default ]] && out+=("docker:$c")
+  fi
+  (( $__{#out[@]} )) && printf '[%s] ' "$__{out[*]}"
+  return 0
+}
+[[ $- == *i* ]] && __welcome
+# بيتضاف قدام أي PS1 (حتى لو فانكشن prompt تانية بتبنيه من جديد كل مرة)، ومرة واحدة بس
+__ctx_ps1() { [[ $PS1 == '$(__ctx)'* ]] || PS1='$(__ctx)'"$PS1"; }
+PROMPT_COMMAND="$__{PROMPT_COMMAND:+$PROMPT_COMMAND; }__ctx_ps1"
+~~~
+
+~~~text الناتج (ترمنال حقيقي الساعة ٢ الضهر؛ DISK_WARN=1 عشان نشوف التنبيه، والـ container مفيهوش node)
+$ shellcheck -S warning -s bash 60-welcome.sh && echo clean
+clean
+$ DISK_WARN=1 . 60-welcome.sh
+مساء النور يا ali، النهارده Wednesday 23 December
+⚠ الديسك / مليان 1%
+$ cd ~/lab/p5/shop-web
+[node:?] $ cd ../api
+$ VIRTUAL_ENV=/home/ali/lab/p5/api/.venv
+[venv:api] $ true
+[venv:api] $
+~~~
+
+~~~text مع الـ prompt بتاع المشروع الأول (فانكشن بتبني PS1 من الأول كل مرة)
+$ . prompt.sh; . 60-welcome.sh
+مساء النور يا ali، النهارده Wednesday 23 December
+ali@lab:~/lab$ cd ~/lab/p5/shop-web
+[node:?] ali@lab:~/lab/p5/shop-web$ false
+[node:?] [1] ali@lab:~/lab/p5/shop-web$
+$ bash -c ". 60-welcome.sh" | wc -l
+0
+~~~
+
+**التصميم وليه:** الفكرة إن الترمنال يقولك اللي محتاج تعرفه من غير ما تسأل، ويسكت لما مفيش حاجة. فالترحيب سطر واحد، والتنبيهات (الديسك والتحديثات) بتظهر بس لو فيه مشكلة، وأجزاء الـ prompt بتظهر بس في المكان اللي ليها فيه معنى: [[node]] في فولدر فيه [[package.json]]، و [[venv]] لما يكون فيه venv شغال، و Docker لو الـ context مش الافتراضي. كده الـ prompt مبيطولش على الفاضي.
+
+**كل جزء بيعمل إيه:**
+- **[[h=$__{h#0}]]:** [[date +%H]] بيطلّع [[08]] و [[09]]، و [[(( ))]] بيقرا الرقم اللي أوله صفر كـ octal فـ [[09]] بيطلّع [[value too great for base]]. شيل الصفر الأول الأول.
+- **[[df --output=pcent /]]:** النسبة بس، و [[tr -dc '0-9']] بيشيل [[%]] والمسافات فيبقى رقم ينفع في [[(( ))]].
+- **[[[[ $- == *i* ]]]]:** [[$-]] فيه [[i]] لو الشيل تفاعلي. كده [[scp]] أو [[bash -c]] اللي بيقروا الملف مش بيطبعوا ترحيب (آخر سطر: [[wc -l]] = 0). ترحيب في شيل مش تفاعلي ممكن يبوّظ [[scp]] و [[rsync]].
+- **[[__ctx_ps1]] في [[PROMPT_COMMAND]]:** بيضيف [[$(__ctx)]] قدام أي PS1 لو مش موجود، فبيشتغل مع أي prompt حتى لو فانكشن تانية بتبنيه من جديد كل مرة (زي بتاع المشروع الأول). و [[$__{PROMPT_COMMAND:+...; }]] بيزوّد على الموجود بدل ما يمسحه.
+- **[[return 0]] في آخر الفانكشنز:** آخر سطر فيهم شرط ممكن يبقى false، والـ prompt بتاع المشروع الأول كان هيطلّع [1] أحمر بعد كل أمر.
+
+**الغلطة اللي حصلت:** أول نسخة كانت بتطلّع [[venv:.venv]] لأن أغلب الناس بيسمّوا الفولدر [[.venv]]. دلوقتي لو الاسم [[.venv]] أو [[venv]] بناخد اسم الفولدر اللي فوقه ([[api]]).` },
       ],
       items: [
         {
@@ -297,7 +889,16 @@ source /usr/lib/git-core/git-sh-prompt
 GIT_PS1_SHOWDIRTYSTATE=1
 PS1='\[\e[32m\]\u\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$ '
 EOF
-source ~/.bashrc`
+source ~/.bashrc`,
+          ref: [
+            { t: R`Bash Reference Manual: Controlling the Prompt (رموز PS1)`, url: "https://www.gnu.org/software/bash/manual/html_node/Controlling-the-Prompt.html" },
+            { t: R`Bash Reference Manual: Bash Variables (PROMPT_COMMAND و PROMPT_DIRTRIM)`, url: "https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html" },
+            { t: R`git-sh-prompt (__git_ps1)`, url: "https://github.com/git/git/blob/master/contrib/completion/git-prompt.sh" },
+          ],
+          pre: [
+            { to: "bash/export و env", why: R`PS1 متغير شيل، والفرق بينه وبين المتغير اللي بيتعمله export` },
+            { to: "bash/alias و .bashrc", why: R`التغيير بيتحفظ في .bashrc` },
+          ],
         },
         {
           cmd: "LS_COLORS و --color",
@@ -580,7 +1181,17 @@ dircolors -p > ~/.dircolors
 sed -i 's/^DIR 01;34/DIR 01;33/' ~/.dircolors
 echo '.log 00;90' >> ~/.dircolors
 source ~/.bashrc
-ls`
+ls`,
+          ref: [
+            { t: R`GNU Coreutils: ls General output formatting (--color)`, url: "https://www.gnu.org/software/coreutils/manual/html_node/General-output-formatting.html" },
+            { t: R`GNU Coreutils: dircolors invocation`, url: "https://www.gnu.org/software/coreutils/manual/html_node/dircolors-invocation.html" },
+            { t: R`GNU grep: Environment Variables (GREP_COLORS)`, url: "https://www.gnu.org/software/grep/manual/html_node/Environment-Variables.html" },
+            { t: R`NO_COLOR`, url: "https://no-color.org/" },
+          ],
+          pre: [
+            "bash/ls",
+            "bash/less",
+          ],
         },
         {
           cmd: "starship",
@@ -884,7 +1495,15 @@ symbol = "git "
 
 [nodejs]
 disabled = true
-EOF`
+EOF`,
+          ref: [
+            { t: R`Starship: Installation`, url: "https://starship.rs/guide/" },
+            { t: R`Starship: Configuration`, url: "https://starship.rs/config/" },
+            { t: R`Starship: Presets`, url: "https://starship.rs/presets/" },
+          ],
+          pre: [
+            "bash/PS1",
+          ],
         },
         {
           cmd: "fzf",
@@ -897,7 +1516,7 @@ EOF`
 
 ولوحده: [[nano "$(fzf)"]] بيفتح الملف اللي تختاره: [[$( )]] بتحط ناتج fzf جوه الأمر (درس [[$( )]])، والـ double quotes عشان الأسامي اللي فيها مسافات؛ ونفس الفكرة مع [[vim]] أو [[code]]. و [[--preview 'أمر {}']] بيعرض جنب اللستة ناتج أمر على السطر اللي انت واقف عليه، و [[{}]] بيتبدّل بالسطر ده؛ [[batcat --color=always {}]] بيعرض الملف ملوّن (درس «bat و eza»). و [[--height 60%]] بيفتحه في جزء من الشاشة، و [[--reverse]] بيحط مربع البحث فوق.
 
-جوه fzf: الأسهم أو Ctrl+J و Ctrl+K تتحرك، و Enter تختار، و Esc تلغي. ومع [[-m]] تختار كذا حاجة بـ Tab. وفي البحث: [['main]] بعلامة ' قبلها تطابق الكلمة بالظبط مش حروف متفرقة، و [[^src]] لازم في أول السطر، و [[.js$]] لازم في آخره، و [[!test]] اللي مفيهوش test.`,
+جوه fzf: الأسهم أو Ctrl+J و Ctrl+K تتحرك، و Enter تختار، و Esc تلغي. ومع [[-m]] تختار كذا حاجة بـ Tab، بس خلي بالك: Tab بتعلّم السطر وتنزل لتحت، وفي الشكل العادي أول سطر هو اللي تحت خالص، فـ Tab التانية بتقع على نفس السطر وتلغيه (اتجرّب في fzf 0.44: العداد رجع من (1) لـ (0)). استخدم Shift+Tab (بتعلّم وتطلع لفوق)، أو افتحه بـ [[--reverse]] فتبقى Tab ماشية مع اللستة. وفي البحث: [['main]] بعلامة ' قبلها تطابق الكلمة بالظبط مش حروف متفرقة، و [[^src]] لازم في أول السطر، و [[.js$]] لازم في آخره، و [[!test]] اللي مفيهوش test.`,
           example: R`sudo apt install fzf
 fzf --version
 # أوبونتو 24.04 و 22.04. لو fzf 0.48 أو أحدث، حط بدل السطر الجاي: echo 'eval "$(fzf --bash)"' >> ~/.bashrc
@@ -908,9 +1527,98 @@ fzf --preview 'batcat --color=always {}' --height 60% --reverse
 git switch "$(git branch --format='%(refname:short)' | fzf)"`,
           try: R`فعّل الاختصارات، واضغط Ctrl+R واكتب [[dock]]. وفي فولدر مشروع اكتب [[cat ]] (بمسافة) واضغط Ctrl+T واختار ملف. وجرّب Alt+C، و [[nano "$(fzf)"]] واكتب حروف متفرقة من اسم ملف.`,
           practice: [
-            { lvl: 'سريع', t: R`fzf من غير شاشة (للسكربتات): [[printf 'apple\nbanana\napricot\n' | fzf --filter ap]].`, done: R`بيطبع [[apple]] و [[apricot]] بس ويخلص على طول من غير ما يفتح شاشة الاختيار، لأن [[--filter]] بيعمل نفس البحث ويطبع اللي طابق.` },
-            { lvl: 'تطبيق', t: R`اقفل عمليات بالاختيار: شغّل ٣ [[sleep 600 &]]، وبعدين [[ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill]]. اكتب [[sleep]] واختار اتنين بـ Tab ودوس Enter.`, done: R`[[pgrep -c sleep]] بقى 1. ولو دوست Esc من غير ما تختار، [[xargs -r]] مبيشغّلش [[kill]] أصلًا فمفيش حاجة بتتقفل.` },
-            { lvl: 'تحدي', t: R`فانكشن [[gb]] في [[~/.bashrc]]: لستة الـ branches في fzf مع [[--preview 'git log --oneline -5 {}']]، و [[git switch]] للي اخترته، ومتعملش حاجة لو دوست Esc.`, done: R`في repo فيه ٣ branches، [[gb]] بيعرضهم وجنب كل واحد آخر ٥ commits، واختيار واحد بيخلّي [[git branch --show-current]] يطبع اسمه. Esc بيرجّعك من غير رسالة غلط والـ branch زي ما هو (fzf بيخرج بـ 130 لما تلغي، فافحص الكود قبل [[git switch]]).` },
+            { lvl: 'سريع', t: R`fzf من غير شاشة (للسكربتات): [[printf 'apple\nbanana\napricot\n' | fzf --filter ap]].`, done: R`بيطبع [[apple]] و [[apricot]] بس ويخلص على طول من غير ما يفتح شاشة الاختيار، لأن [[--filter]] بيعمل نفس البحث ويطبع اللي طابق.`, sol: R`~~~bash
+printf 'apple\nbanana\napricot\n' | fzf --filter ap; echo "exit=$?"
+printf 'apple\nbanana\n' | fzf --filter zz; echo "exit=$?"
+~~~
+
+~~~text الناتج (fzf 0.44.1، أوبونتو 24.04)
+$ printf 'apple\nbanana\napricot\n' | fzf --filter ap; echo "exit=$?"
+apple
+apricot
+exit=0
+$ printf 'apple\nbanana\n' | fzf --filter zz; echo "exit=$?"
+exit=1
+~~~
+
+**ليه كده:** [[--filter ap]] بيعمل نفس البحث اللي بتعمله وانت بتكتب في الشاشة، بس من غير شاشة: بيقرا اللستة، ويطبع السطور اللي فيها [[a]] وبعدها [[p]] بالترتيب، ويخلص. [[banana]] فيها [[a]] بس مفيهاش [[p]] بعدها فاتشالت. ولما مفيش ولا سطر طابق، كود الخروج 1 زي [[grep]]، فتقدر تكتب [[if fzf --filter "$q" < list >/dev/null; then]] في سكربت.
+
+**الغلطة الشائعة:** تستخدم [[fzf]] العادي جوه سكربت بيشتغل من cron أو CI: مفيش ترمنال، فـ fzf هيقع أو يستنى. في السكربتات استخدم [[--filter]] (أو [[grep]] لو مش محتاج البحث المتفرّق).` },
+            { lvl: 'تطبيق', t: R`اقفل عمليات بالاختيار: شغّل ٣ [[sleep 600 &]]، وبعدين [[ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill]]. اكتب [[sleep]] واختار اتنين بـ Shift+Tab (أو Tab وانت فاتحه بـ [[--reverse]]) ودوس Enter.`, done: R`[[pgrep -c sleep]] بقى 1. ولو دوست Esc من غير ما تختار، [[xargs -r]] مبيشغّلش [[kill]] أصلًا فمفيش حاجة بتتقفل.`, sol: R`~~~bash
+sleep 600 & sleep 601 & sleep 602 &
+pgrep -c sleep
+ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill
+# جوه fzf: اكتب 'sleep 60 وبعدين Shift+Tab مرتين و Enter
+pgrep -c sleep
+ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill
+# المرة دي Esc على طول
+echo "pipe=$__{PIPESTATUS[*]}"; pgrep -c sleep
+~~~
+
+~~~text الناتج (ترمنال حقيقي، الضغطات اتبعتت لـ fzf 0.44.1؛ شاشة fzf نفسها مش ظاهرة هنا)
+$ sleep 600 & sleep 601 & sleep 602 &
+$ pgrep -c sleep
+3
+$ ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill
+$ pgrep -c sleep
+1
+$ ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill
+$ echo "pipe=$__{PIPESTATUS[*]}"; pgrep -c sleep
+pipe=0 0 130 0 0
+1
+~~~
+
+~~~text نفس الخطوات بـ Tab مرتين بدل Shift+Tab: واحدة بس اتقفلت
+$ pgrep -c sleep
+3
+$ ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill
+$ pgrep -c sleep
+2
+~~~
+
+**ليه كده:**
+- [[ps -ef | sed 1d]]: كل العمليات من غير سطر العناوين، عشان fzf ميعرضوش كاختيار.
+- [['sleep 60]]: الـ [[']] بيخلّي البحث مطابقة بالظبط مش حروف متفرقة، فبتفضل سطور [[sleep 600]] و [[601]] و [[602]] بس.
+- [[fzf -m]]: اختيار أكتر من سطر، والسطور المختارة بتطلع كل واحد في سطر. [[awk '{print $2}']] بياخد العمود التاني (الـ PID)، و [[xargs -r kill]] بيقفلهم.
+- **ليه Tab مرتين قفلت واحدة بس؟** Tab في fzf معناها «علّم وانزل لتحت»، وفي الشكل العادي أول سطر هو اللي تحت خالص، فمفيش تحت تنزله: Tab التانية وقعت على نفس السطر ولغت علامته، و Enter طلّع السطر اللي واقف عليه بس. العداد اللي جنب البحث بيوريها: [[3/3 (1)]] وبعدين [[3/3 (0)]]. Shift+Tab بتعلّم وتطلع لفوق، فاتعلّم اتنين فعلًا ([[(2)]]). ونفس Tab بتشتغل صح لو فتحت fzf بـ [[--reverse]].
+- **Esc:** fzf بيخرج بـ 130 من غير ما يطبع حاجة. [[PIPESTATUS]] بيوري كود كل أمر في الـ pipe: [[0 0 130 0 0]]. و [[xargs -r]] لما ميوصلوش ولا سطر مبيشغّلش [[kill]] أصلًا؛ من غير [[-r]] كان هيشغّل [[kill]] فاضي ويطبع رسالة الاستخدام بتاعته.
+
+**الغلطة الشائعة:** تقرا الـ PID بـ [[cut -d' ' -f2]]: [[ps]] بيحط مسافات كتير بين الأعمدة، فـ cut هيطلّع فاضي. [[awk]] بيعتبر أي عدد مسافات فاصل واحد.` },
+            { lvl: 'تحدي', t: R`فانكشن [[gb]] في [[~/.bashrc]]: لستة الـ branches في fzf مع [[--preview 'git log --oneline -5 {}']]، و [[git switch]] للي اخترته، ومتعملش حاجة لو دوست Esc.`, done: R`في repo فيه ٣ branches، [[gb]] بيعرضهم وجنب كل واحد آخر ٥ commits، واختيار واحد بيخلّي [[git branch --show-current]] يطبع اسمه. Esc بيرجّعك من غير رسالة غلط والـ branch زي ما هو (fzf بيخرج بـ 130 لما تلغي، فافحص الكود قبل [[git switch]]).`, sol: R`~~~bash ~/.bashrc (أو ملف لوحده وتعمله source)
+# gb: اختار branch من fzf (وجنبه آخر ٥ commits) وروح عليه
+gb() {
+  local b
+  b=$(git branch --format='%(refname:short)' |
+      fzf --height 40% --preview 'git log --oneline -5 {}') || return 0
+  git switch "$b"
+}
+~~~
+
+~~~text الناتج (repo فيه main و feature-login و fix-cart؛ ترمنال حقيقي والضغطات اتبعتت لـ fzf)
+$ shellcheck -s bash gb.sh && echo shellcheck-clean
+shellcheck-clean
+$ . gb.sh
+$ gb
+# كتبت fix: الـ preview على اليمين فيه آخر commits بتوع fix-cart، و Enter
+3bb6c4d fix cart total
+b947e3a init
+Switched to branch 'fix-cart'
+$ git branch --show-current
+fix-cart
+$ gb
+# Esc على طول
+$ echo "exit=$?"; git branch --show-current
+exit=0
+fix-cart
+~~~
+
+**ليه كده:**
+- [[git branch --format='%(refname:short)']] بيطبع أسامي الـ branches بس، من غير [[*]] ولا مسافات قدام الحالي، فاللي هيطلع من fzf اسم صافي ينفع يتدّى لـ [[git switch]] على طول. لو استخدمت [[git branch]] العادي، الحالي هيطلع [[* main]].
+- [[--preview 'git log --oneline -5 {}']]: fzf بيشغّل الأمر ده لكل سطر انت واقف عليه، و [[{}]] بيتبدّل باسم الـ branch.
+- [[|| return 0]]: لو دوست Esc، fzf بيخرج بـ 130 والـ [[$( )]] بياخد الكود ده، فالفانكشن بترجع بهدوء قبل ما توصل لـ [[git switch]]. من غيرها كان [[git switch ""]] هيتنفّذ ويطبع غلط.
+- [[local b]] في سطر لوحده: لو كتبت [[local b=$(...)]] في سطر واحد، كود الخروج هيبقى بتاع [[local]] (دايمًا 0) مش بتاع fzf، و [[|| return]] عمره ما هيشتغل.
+
+**الغلطة الشائعة:** [[return]] من غير رقم بعد Esc: الفانكشن هترجع 130، والـ prompt اللي بيلوّن الأكواد هيطلّع [130] أحمر كأن فيه مشكلة. [[return 0]] لأن الإلغاء مش غلط.` },
           ],
           mac: ["both", R`[[brew install fzf]] بيجيب آخر نسخة، فحط [[source <(fzf --zsh)]] في [[~/.zshrc]] (السطر اللي في شرح fzf الرسمي لـ zsh)، أو [[eval "$(fzf --bash)"]] لو bash. وعشان Alt+C يشتغل في Terminal فعّل «Use Option as Meta key».`],
           deep: {
@@ -1092,7 +1800,16 @@ Switched to branch 'feature/login'
 
 و Ctrl+T بعد [[cat ]] بيكمّل السطر بالمسار اللي اخترته: [[cat src/components/Button.jsx]]. و Alt+C بيدخلك الفولدر على طول ويرجعلك الـ prompt. وفي fzf 0.44 بتاع أوبونتو 24.04 الملفات المخفية زي [[.env]] مبتظهرش، و [[node_modules]] بتظهر وبتزحم اللستة؛ ومن 0.48 العكس: [[.env]] بتظهر، و [[node_modules]] و [[.git]] بيتخطوا لوحدهم.
 
-لو Ctrl+R لسه بيعمل البحث القديم [[(reverse-i-search)]]، يبقى ملف الاختصارات ماتحمّلش: اتأكد من السطر في [[~/.bashrc]] واعمل [[source ~/.bashrc]]. ولو Alt+C على الماك بيكتب [[ç]]، فعّل «Use Option as Meta key» في إعدادات Terminal. ولو دوست Esc في [[nano "$(fzf)"]]، fzf مبيطبعش حاجة و nano بيفتح ملف جديد فاضي.`
+لو Ctrl+R لسه بيعمل البحث القديم [[(reverse-i-search)]]، يبقى ملف الاختصارات ماتحمّلش: اتأكد من السطر في [[~/.bashrc]] واعمل [[source ~/.bashrc]]. ولو Alt+C على الماك بيكتب [[ç]]، فعّل «Use Option as Meta key» في إعدادات Terminal. ولو دوست Esc في [[nano "$(fzf)"]]، fzf مبيطبعش حاجة و nano بيفتح ملف جديد فاضي.`,
+          ref: [
+            { t: R`fzf README (البحث والاختصارات و --preview)`, url: "https://github.com/junegunn/fzf#readme" },
+            { t: R`fzf(1) man page`, url: "https://manpages.ubuntu.com/manpages/noble/man1/fzf.1.html" },
+          ],
+          pre: [
+            { to: "bash/$( )", why: R`nano "$(fzf)" بيحط ناتج fzf جوه الأمر` },
+            { to: "bash/xargs", why: R`fzf -m | xargs -r kill` },
+            "bash/history",
+          ],
         },
         {
           cmd: "zoxide",
@@ -1117,9 +1834,87 @@ zi shop
 zoxide query -ls`,
           try: R`بعد التسطيب ادخل [[shop-api]] مرة و [[shop-web]] مرتين و [[blog]] مرة (كل [[cd]] في سطر لوحده)، وارجع [[cd ~]]. جرّب [[z shop]] و [[z api]] و [[z -]]، وبعدين [[zoxide query -ls]]، و [[z]] بكلمة مش موجودة.`,
           practice: [
-            { lvl: 'سريع', t: R`بعد ما تدخل [[shop-api]] مرة و [[shop-web]] مرتين (زي الـ try)، اسأل zoxide من غير ما تتنقل: [[zoxide query shop]] و [[zoxide query api]].`, done: R`[[zoxide query shop]] بيطبع مسار [[shop-web]] (اللي زرته أكتر)، و [[zoxide query api]] بيطبع [[shop-api]]. و [[zoxide query -ls]] بيعرض الاتنين وجنب كل واحد الـ score بتاعه.` },
-            { lvl: 'تطبيق', t: R`نضّف القايمة: [[zoxide remove ~/lab/projects/blog]]، وبعدين [[zoxide query -l | grep -c blog]].`, done: R`بيطبع 0، و [[z blog]] بعدها مبيلاقيش حاجة. ده اللي تعمله لما تمسح أو تنقل مشروع ومش عايز [[z]] يوديك لمكانه القديم.` },
-            { lvl: 'تحدي', t: R`امنع فولدرات معينة تتسجّل: [[export _ZO_EXCLUDE_DIRS="$HOME:/tmp/*"]] قبل سطر [[zoxide init]] في [[~/.bashrc]]، وبعدين ادخل [[/tmp/x]] وكام فولدر تاني.`, done: R`[[zoxide query -l | grep -c /tmp]] بيطبع 0 بعد ما دخلت [[/tmp/x]]، والفولدرات التانية ظاهرة عادي. والمتغير لازم يتعمل **قبل** [[zoxide init]] وإلا مش هيتطبّق.` },
+            { lvl: 'سريع', t: R`بعد ما تدخل [[shop-api]] مرة و [[shop-web]] مرتين (زي الـ try)، اسأل zoxide من غير ما تتنقل: [[zoxide query shop]] و [[zoxide query api]].`, done: R`[[zoxide query shop]] بيطبع مسار [[shop-web]] (اللي زرته أكتر)، و [[zoxide query api]] بيطبع [[shop-api]]. و [[zoxide query -ls]] بيعرض الاتنين وجنب كل واحد الـ score بتاعه.`, sol: R`~~~bash
+eval "$(zoxide init bash)"
+cd ~/lab/projects/shop-api
+cd ~/lab/projects/shop-web
+cd ~
+cd ~/lab/projects/shop-web
+cd ~/lab/projects/blog
+cd ~
+zoxide query shop
+zoxide query api
+zoxide query -ls
+~~~
+
+~~~text الناتج (zoxide 0.9.3، أوبونتو 24.04)
+$ zoxide query shop
+/home/ali/lab/projects/shop-web
+$ zoxide query api
+/home/ali/lab/projects/shop-api
+$ zoxide query -ls
+   8.0 /home/ali/lab/projects/shop-web
+   4.0 /home/ali/lab/projects/blog
+   4.0 /home/ali/lab/projects/shop-api
+~~~
+
+**ليه كده:** كل [[cd]] بيزوّد الـ score بتاع الفولدر (بعد [[zoxide init]] فيه hook بيشغّل [[zoxide add]] كل ما الفولدر يتغيّر). [[shop-web]] اتزار مرتين فالـ score بتاعه 8، والباقي مرة بس فـ 4. [[zoxide query shop]] بيدوّر على الكلمة في المسار ويختار أعلى score، فطلع [[shop-web]] مش [[shop-api]]. و [[query api]] مفيش غير فولدر واحد فيه [[api]]. و [[-l]] لستة كلها و [[-s]] جنبها الـ score، فتعرف ليه [[z]] اختار اللي اختاره. الـ home نفسه مش في اللستة لأن zoxide بيستبعده لوحده (القيمة الافتراضية لـ [[_ZO_EXCLUDE_DIRS]] هي [[$HOME]]).
+
+**الغلطة الشائعة:** تستغرب إن [[z shop]] وداك لـ [[shop-web]] وانت عايز [[shop-api]]. اكتب كلمة أدق ([[z shop api]] أو [[z api]])، أو [[zi shop]] يفتحلك الاتنين في fzf تختار.` },
+            { lvl: 'تطبيق', t: R`نضّف القايمة: [[zoxide remove ~/lab/projects/blog]]، وبعدين [[zoxide query -l | grep -c blog]].`, done: R`بيطبع 0، و [[z blog]] بعدها مبيلاقيش حاجة. ده اللي تعمله لما تمسح أو تنقل مشروع ومش عايز [[z]] يوديك لمكانه القديم.`, sol: R`~~~bash
+zoxide remove ~/lab/projects/blog
+zoxide query -l | grep -c blog
+z blog; echo "exit=$?"; pwd
+~~~
+
+~~~text الناتج (نفس الجلسة اللي فاتت)
+$ zoxide remove ~/lab/projects/blog
+$ zoxide query -l | grep -c blog
+0
+$ z blog; echo "exit=$?"; pwd
+zoxide: no match found
+exit=1
+/home/ali
+~~~
+
+**ليه كده:** [[zoxide remove]] بيشيل المسار من قاعدة البيانات بتاعته ([[~/.local/share/zoxide/db.zo]]) من غير ما يلمس الفولدر نفسه. بعدها [[grep -c blog]] بيطبع 0، و [[z blog]] بيقول [[no match found]] وبيرجّع 1 ومبيتنقلش ([[pwd]] لسه الـ home). ده اللي تعمله بعد ما تمسح أو تنقل مشروع، عشان [[z]] ميوديكش لمكان قديم.
+
+**الغلطة الشائعة:** تفتكر إن [[zoxide remove]] بيمسح الفولدر. هو بينسى المسار بس، والفولدر زي ما هو. ولو دخلت الفولدر تاني بـ [[cd]] هيرجع للستة.` },
+            { lvl: 'تحدي', t: R`امنع فولدرات معينة تتسجّل: [[export _ZO_EXCLUDE_DIRS="$HOME:/tmp/*"]] قبل سطر [[zoxide init]] في [[~/.bashrc]]، وبعدين ادخل [[/tmp/x]] وكام فولدر تاني.`, done: R`[[zoxide query -l | grep -c /tmp]] بيطبع 0 بعد ما دخلت [[/tmp/x]]، والفولدرات التانية ظاهرة عادي. ووثائق zoxide بتقول المتغيرات تتعمل **قبل** [[zoxide init]]؛ في 0.9.3 جرّبناه بعده واشتغل برضه لأن [[zoxide add]] بيقرا المتغير كل مرة، بس خليه قبل عشان ده المضمون في كل نسخة.`, sol: R`~~~bash ~/.bashrc
+export _ZO_EXCLUDE_DIRS="$HOME:/tmp/*"   # قبل سطر init
+eval "$(zoxide init bash)"
+~~~
+
+~~~text الناتج (قاعدة zoxide فاضية في الأول)
+$ export _ZO_EXCLUDE_DIRS="$HOME:/tmp/*"
+$ eval "$(zoxide init bash)"
+$ cd /tmp/x
+$ cd ~/lab/projects/blog
+$ cd ~
+$ cd ~/lab/projects/shop-api
+$ zoxide query -l
+/home/ali/lab/projects/shop-api
+/home/ali/lab/projects/blog
+$ zoxide query -l | grep -c /tmp
+0
+~~~
+
+~~~text نفس التجربة والمتغير بعد init (zoxide 0.9.3): برضه 0
+$ eval "$(zoxide init bash)"
+$ export _ZO_EXCLUDE_DIRS="$HOME:/tmp/*"
+$ cd /tmp/x
+$ cd ~
+$ zoxide query -l | grep -c /tmp
+0
+~~~
+
+**ليه كده:**
+- [[_ZO_EXCLUDE_DIRS]] لستة patterns بينهم [[:]] زي [[PATH]]. [[/tmp/*]] بيمسك أي حاجة جوه [[/tmp]]، و [[$HOME]] الـ home نفسه.
+- ليه [[$HOME]] في اللستة؟ لأن القيمة الافتراضية للمتغير ده هي [[$HOME]] بس، ولما تحط قيمتك بتستبدلها مش بتزوّد عليها. لو كتبت [[/tmp/*]] لوحدها الـ home هيبدأ يتسجّل.
+- **قبل ولا بعد init؟** الـ hook اللي init بيعمله بيشغّل [[zoxide add]] كبرنامج منفصل في كل [[cd]]، والبرنامج ده بيقرا الـ environment ساعتها، فالـ export اللي بعد init اشتغل في 0.9.3. الوثائق بتقول «قبل init»، فاكتبه قبل: كده مضمون حتى لو نسخة جاية بقت تقرا المتغير وقت init.
+- [[export]] مهم: من غيره المتغير بيفضل في الشيل بس، و [[zoxide add]] (برنامج تاني) مش هيشوفه.
+
+**الغلطة الشائعة:** تستبعد [[/tmp]] من غير [[/*]]: ده بيستبعد [[/tmp]] نفسه بس، و [[/tmp/x]] هيتسجّل عادي.` },
           ],
           mac: ["both", R`[[brew install zoxide]]، والسطر في [[~/.zshrc]]: [[eval "$(zoxide init zsh)"]]. مكان قاعدة البيانات بيختلف، بس الاستخدام واحد.`],
           deep: {
@@ -1273,7 +2068,15 @@ zoxide بيتعلم من [[cd]] بتاعك. [[z كلمة]] لأعلى فولدر
 [[4.0 /home/ali/lab/projects/blog]]
 الأرقام دي عدد الزيارات (و [[z]] نفسها زيارة) مضروب في 4، لأن كلها في آخر ساعة. والـ home مش في اللستة لأن zoxide بيتجاهله.
 
-و [[z nothing]] بيطبع [[zoxide: no match found]] ويرجّع 1 ومكانك مبيتغيرش. ولو [[z]] قالك [[command not found]]، يبقى سطر [[eval]] مش في [[.bashrc]] أو لسه ماعملتش [[source]]. ولو فولدر دخلته ومش ظاهر، اتأكد إنك دخلته في ترمنال فيه zoxide شغال، وإن [[cd]] كان في سطر لوحده: zoxide بيسجّل مكانك لما الـ prompt يظهر، فـ [[cd a && cd b]] بيسجّل b بس.`
+و [[z nothing]] بيطبع [[zoxide: no match found]] ويرجّع 1 ومكانك مبيتغيرش. ولو [[z]] قالك [[command not found]]، يبقى سطر [[eval]] مش في [[.bashrc]] أو لسه ماعملتش [[source]]. ولو فولدر دخلته ومش ظاهر، اتأكد إنك دخلته في ترمنال فيه zoxide شغال، وإن [[cd]] كان في سطر لوحده: zoxide بيسجّل مكانك لما الـ prompt يظهر، فـ [[cd a && cd b]] بيسجّل b بس.`,
+          ref: [
+            { t: R`zoxide README (z و zi والمتغيرات _ZO_*)`, url: "https://github.com/ajeetdsouza/zoxide#readme" },
+            { t: R`zoxide(1) man page`, url: "https://manpages.ubuntu.com/manpages/noble/man1/zoxide.1.html" },
+          ],
+          pre: [
+            "bash/cd",
+            "bash/fzf",
+          ],
         },
         {
           cmd: "bat و eza",
@@ -1339,7 +2142,44 @@ $ eza --tree --level=2 --git-ignore
 **ليه كده:** [[--tree]] بيرسم الفولدرات جوه بعض، و [[--level=2]] بيقف عند مستويين (من غيره كان هيدخل جوه [[express/lib]] وكل حاجة). [[--git-ignore]] بيقرا [[.gitignore]] ويخبّي أي حاجة متجاهلة، فبيفضل اللي git بيتابعه بس، وده شكل المشروع الحقيقي.
 
 **الغلطة الشائعة:** (من الدوكيومنتيشن) تجرّب [[--git-ignore]] في فولدر مش git repo (من غير [[git init]]): eza مش هيقرا [[.gitignore]] و [[node_modules]] هيفضل ظاهر.` },
-            { lvl: 'تحدي', t: R`اختصارات بتشتغل حتى على جهاز مفيهوش الأدوات دي: في [[~/.bashrc]] [[if command -v eza >/dev/null; then alias ll='eza -la --git'; else alias ll='ls -lah'; fi]]، ونفس الفكرة لـ [[bat]] (اسمه [[batcat]] على أوبونتو).`, done: R`[[bash -n ~/.bashrc]] ساكت. على جهازك [[type ll]] بيقول eza. وفي container جديد مفيهوش eza ولا bat ([[docker run --rm -it ubuntu:24.04]] وانسخ الـ .bashrc) الترمنال بيفتح من غير ولا رسالة غلط، و [[type ll]] بيقول [[ls -lah]].` },
+            { lvl: 'تحدي', t: R`اختصارات بتشتغل حتى على جهاز مفيهوش الأدوات دي: في [[~/.bashrc]] [[if command -v eza >/dev/null; then alias ll='eza -la --git'; else alias ll='ls -lah'; fi]]، ونفس الفكرة لـ [[bat]] (اسمه [[batcat]] على أوبونتو).`, done: R`[[bash -n ~/.bashrc]] ساكت. على جهازك [[type ll]] بيقول eza. وفي container جديد مفيهوش eza ولا bat ([[docker run --rm -it ubuntu:24.04]] وانسخ الـ .bashrc) الترمنال بيفتح من غير ولا رسالة غلط، و [[type ll]] بيقول [[ls -lah]].`, sol: R`~~~bash ~/.bashrc
+# اختصارات بتشتغل حتى على جهاز مفيهوش eza و bat
+if command -v eza >/dev/null; then
+  alias ll='eza -la --git --group-directories-first'
+else
+  alias ll='ls -lah'
+fi
+if command -v batcat >/dev/null; then
+  alias bat='batcat'          # أوبونتو بيسمّيه batcat
+elif ! command -v bat >/dev/null; then
+  alias bat='cat'
+fi
+~~~
+
+~~~text الناتج على جهاز فيه eza و bat (أوبونتو 24.04)
+$ bash -n rc-tools.sh; echo "exit=$?"
+exit=0
+$ bash -ic ". ./rc-tools.sh; type ll; type bat"
+ll is aliased to $__bteza -la --git --group-directories-first'
+bat is aliased to $__btbatcat'
+~~~
+
+~~~text الناتج في ubuntu:24.04 نضيف مفيهوش ولا واحد فيهم
+$ command -v eza batcat bat; echo "exit=$?"
+exit=1
+$ bash -ic ". ./rc-tools.sh; type ll; type bat"
+ll is aliased to $__btls -lah'
+bat is aliased to $__btcat'
+$ bash -ic ". ./rc-tools.sh" 2>&1 | grep -v "job control\|terminal process" | wc -l
+0
+~~~
+
+**ليه كده:**
+- [[command -v eza >/dev/null]] بيرجّع 0 لو الأمر موجود في الـ PATH و 1 لو لأ، من غير ما يطبع حاجة، فبيتحط في [[if]] على طول. ده اللي بيخلّي نفس الـ [[.bashrc]] ينفع على جهازك وعلى أي سيرفر.
+- أوبونتو بيسمّي bat [[batcat]] (فيه برنامج تاني اسمه bat)، فالأول بنشوف [[batcat]]، ولو مش موجود ومفيش [[bat]] برضه، [[bat]] يبقى [[cat]] عشان إيدك متتعودش على أمر يطلّع [[command not found]].
+- السطرين اللي اتشالوا بـ [[grep -v]] هما تحذير [[bash -ic]] من غير ترمنال حقيقي ([[cannot set terminal process group]] و [[no job control]])، مش من الملف. في ترمنال حقيقي مش بيظهروا.
+
+**الغلطة الشائعة:** تكتب [[alias ll='eza -la'; ]] من غير شرط: على السيرفر [[ll]] هيطلّع [[eza: command not found]] كل مرة، والأسوأ إنك مش هتلاحظ إن [[ls]] العادي كان كفاية.` },
           ],
           mac: ["both", R`[[brew install bat eza]]، والأمر هناك اسمه [[bat]] على طول من غير [[batcat]].`],
           deep: {
@@ -1533,7 +2373,16 @@ drwxrwxr-x   - ali  6 Oct 09:10 -- src
 [[.rw-r--r-- 34 ali  2 Oct 10:09 -- package.json]]
 [[-M]] متعدّل ولسه من غير add، و [[N-]] ملف جديد عملتله [[git add]]، و [[--]] زي ما هو في آخر commit. ولو عملت add للملف المتعدّل هيبقى [[M-]].
 
-و [[batcat -A .env]] بيطبع [[PORT=3000␍␊]] و [[NAME=my·shop␍␊]]: الـ [[␍]] هو الـ CR، يعني الملف ده محتاج يتحوّل ([[sed -i 's/\r$//' .env]] أو [[dos2unix]]). ولو [[bat]] قالك [[command not found]] وانت عامل الـ link، يبقى [[~/.local/bin]] لسه مش في الـ PATH: [[source ~/.profile]].`
+و [[batcat -A .env]] بيطبع [[PORT=3000␍␊]] و [[NAME=my·shop␍␊]]: الـ [[␍]] هو الـ CR، يعني الملف ده محتاج يتحوّل ([[sed -i 's/\r$//' .env]] أو [[dos2unix]]). ولو [[bat]] قالك [[command not found]] وانت عامل الـ link، يبقى [[~/.local/bin]] لسه مش في الـ PATH: [[source ~/.profile]].`,
+          ref: [
+            { t: R`bat README`, url: "https://github.com/sharkdp/bat#readme" },
+            { t: R`eza README`, url: "https://github.com/eza-community/eza#readme" },
+          ],
+          pre: [
+            "bash/cat",
+            "bash/ls",
+            "bash/tree",
+          ],
         }
       ]
     }
