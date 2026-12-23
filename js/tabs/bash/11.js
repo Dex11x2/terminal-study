@@ -1894,6 +1894,359 @@ run.png 1278,480
 - [[-t 0.8]] بيضمن إن الشبكة متتملاش بكادرات من بعد اللحظة اللي عايزها. ولو المقطع ٦٠ كادر في الثانية، نفس الـ [[0.8]] = ٤٨ كادر، فكبّر الشبكة لـ [[8x6]].` },
           ],
         },
+        {
+          cmd: "ffmpeg مع برنامجك: صور وصوت خام وفريمات في pipe وقص عند السكتات",
+          title: "ffmpeg كجزء من برنامج: فيديو ← صور بعدد فريمات ثابت جوه إطار، وصوت ← أرقام float خام على stdout، وبرنامج بيبعت فريمات rawvideo على stdin (وفخ الـ deadlock لو محدش بيقرا الـ stderr)، وقص كلام عند سكتاته بـ silencedetect و afade. ومعاهم «Invalid value NaN for volume» و «width not divisible by 2»",
+          learn: R`تستخدم ffmpeg من برنامج مش بإيدك: تطلّع صور بعدد ثابت في الثانية ومقاس جوه إطار من غير ما الصورة تتمط ([[fps]] و [[force_original_aspect_ratio=decrease]])، وتطلّع الصوت أرقام خام على الـ stdout ([[-f f32le -]]) وتتأكد من المدة بعدد البايتات، وتبعت فريمات من برنامجك لـ ffmpeg على الـ stdin ([[-f rawvideo -i -]]) وتعرف ليه البرنامج ممكن يعلّق للأبد لو الـ stderr متقراش، وتلاقي السكتات في تسجيل ([[silencedetect]]) وتقص من غير طقطقة ([[afade]]).`,
+          out: R`[[72]] صورة لـ ٣ ثواني × ٢٤، والإطار [[1350,1080]] لصورة ١٠٠٠×٨٠٠. الصوت: [[576000]] بايت = ٣ × ٤٨٠٠٠ × ٤. الفريمات: [[h264,video,64,48,12]] (٦٣×٤٧ اتزوّدت بكسل). الـ stderr المتسابة: البرنامج علّق لحد [[timeout]] والملف [[48]] بايت. السكتات: [[silence_start: 1.002667]] و [[silence_end: 1.514667]].`,
+          desc: R`لما برنامج (Python، Node، Rust) محتاج يقرا فيديو أو صوت أو يكتبه، أسهل طريق إنه يشغّل ffmpeg ويكلّمه بالـ pipes بدل مكتبة. أربع حركات بتتكرر:
+1. **فيديو ← صور:** [[-vf "fps=24,scale=1920:1080:force_original_aspect_ratio=decrease"]] و [[out/%06d.jpg]]. عدد الصور = المدة × الـ fps.
+2. **صوت ← أرقام:** [[-vn -ac 1 -ar 48000 -f f32le -]]: كل ٤ بايت = عينة واحدة (رقم عشري)، على الـ stdout من غير ملف وسيط.
+3. **برنامجك ← فيديو:** [[-f rawvideo -pix_fmt rgba -s WxH -r 12 -i -]]: كل فريم بالظبط عرض × طول × ٤ بايت على الـ stdin، وقفل الـ stdin = «خلصت».
+4. **قص عند السكتات:** [[silencedetect]] بيطبع أماكن السكوت على الـ stderr، وتقص بينهم بـ [[-ss]] و [[-to]] ومعاهم [[afade]] صغير في الأول والآخر.
+
+والفخ اللي بيوقّف البرامج: لو الـ stderr بتاع ffmpeg راح لـ pipe ومحدش بيقراه، الـ pipe بيتملي، ffmpeg بيقف، وبرنامجك واقف مستنيه. الاتنين مستنيين بعض للأبد.`,
+          example: R`ffmpeg -v error -nostdin -y -i in.mp4 -vf "fps=24,scale=1920:1080:force_original_aspect_ratio=decrease" -q:v 3 out/%06d.jpg
+ffmpeg -v error -nostdin -i voice.mp3 -vn -ac 1 -ar 48000 -f f32le - | wc -c
+ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 63x47 -r 12 -i - -c:v libx264 -crf 18 -pix_fmt yuv420p -vf "pad=ceil(iw/2)*2:ceil(ih/2)*2" -movflags +faststart clip.mp4
+ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,nb_read_frames -of csv=p=0 clip.mp4
+ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f null - 2>&1 | grep -oE 'silence_(start|end): [0-9.]+'
+ffmpeg -v error -nostdin -y -ss 1.514667 -to 2.517333 -i talk.ogg -af "afade=t=in:d=0.02,afade=t=out:st=0.963:d=0.04" part2.wav`,
+          lines: [
+            R`[[fps=24]]: ٢٤ صورة في الثانية مهما كان الفيديو الأصلي (هنا ٣٠). [[force_original_aspect_ratio=decrease]]: صغّر لحد ما الصورة **تدخل** الإطار من غير ما تتمط. [[-q:v 3]] جودة الـ JPG (٢ أحسن، ٣١ أوحش). [[%06d]] = ترقيم بست خانات من [[000001]]. و [[-nostdin]] عشان ffmpeg ميستناش كيبورد لما برنامج يشغّله.`,
+            R`[[-vn]] من غير فيديو، [[-ac 1]] قناة واحدة، [[-ar 48000]] ٤٨ ألف عينة في الثانية، [[-f f32le]] أرقام float 32-bit بترتيب little-endian، و [[-]] = الـ stdout. [[wc -c]] بيعدّ البايتات عشان نتأكد من المدة.`,
+            R`[[-f rawvideo -pix_fmt rgba -s 63x47 -r 12 -i -]]: «اللي جاي على الـ stdin فريمات خام، كل بكسل ٤ بايت (أحمر، أخضر، أزرق، شفافية)، ٦٣×٤٧، ١٢ في الثانية». [[pad=ceil(iw/2)*2:ceil(ih/2)*2]] بيزوّد بكسل لو الطول أو العرض فردي، لأن [[yuv420p]] محتاجهم زوجي. [[+faststart]] بيحط الفهرس في أول الملف عشان المتصفح يشغّله قبل ما ينزل كله.`,
+            R`[[-count_frames]] بيعدّ الفريمات فعلًا، و [[csv=p=0]] بيطبع القيم مفصولة بفاصلة من غير اسم القسم. والقيم بتطلع بترتيب ffprobe، مش بالترتيب اللي كتبته.`,
+            R`[[silencedetect]] بيعتبر أي حاجة أوطى من [[-32dB]] لمدة [[0.22]] ثانية أو أكتر سكوت، وبيطبع البداية والنهاية على الـ stderr (عشان كده [[2>&1]]). [[-f null -]] = حلّل ومتكتبش ملف.`,
+            R`قص من نهاية السكتة الأولى لبداية التانية، و [[afade]] بيعلّي الصوت من صفر في أول ٢٠ مللي ثانية ويوطّيه في آخر ٤٠. [[st]] = المدة ناقص ٠.٠٤.`,
+          ],
+          try: R`اعمل فيديو تجربة ٣ ثواني بـ [[testsrc2]] وطلّع منه صور بـ [[fps=24]]: لازم يطلع [[72]]. وبعدين طلّع صوت [[sine]] ٣ ثواني كـ [[f32le]] وعدّ البايتات: لازم [[576000]].`,
+          pre: [{ to: "bash/ffmpeg", why: R`[[-i]] و [[-vf]] و [[-c:v]] و [[testsrc2]] أول مرة` }, { to: "bash/ffmpeg: افحص فيديو من غير ما تتفرج عليه", why: R`[[ffprobe -count_frames]] و [[select]] و [[volumedetect]]` }, { to: "bash/2>&1", why: R`الـ stdout للبيانات والـ stderr للرسايل` }],
+          mac: ["both", "ffmpeg من [[brew install ffmpeg]] بنفس الأوامر. و [[wc -c]] على الماك بيحط مسافات قبل الرقم."],
+          teach: R`## ١. فيديو ← صور بعدد ثابت ومقاس جوه إطار
+
+~~~bash
+ffmpeg -v error -nostdin -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=3" -c:v libx264 -pix_fmt yuv420p in.mp4
+mkdir -p out
+ffmpeg -v error -nostdin -y -i in.mp4 -vf "fps=24,scale=1920:1080:force_original_aspect_ratio=decrease" -q:v 3 out/%06d.jpg
+ls out | wc -l; ls out | head -2; ls out | tail -1
+ffprobe -v error -show_entries stream=width,height -of csv=p=0 out/000001.jpg
+~~~
+
+~~~text ffmpeg 9.0.2، Git Bash
+72
+000001.jpg
+000002.jpg
+000072.jpg
+1920,1080
+~~~
+
+- ٣ ثواني × ٢٤ = **٧٢**. ده التأكيد: لو العدد مختلف، المدة أو الـ fps مش زي ما انت فاكر. والفيديو الأصلي كان ٣٠ في الثانية، و [[fps=24]] بيسيب فريمات عشان يوصل لـ ٢٤.
+- الترقيم بيبدأ من **1** مش 0. لو برنامجك بيدوّر على [[000000.jpg]] مش هيلاقيه.
+- [[1280x720]] بقت [[1920,1080]]: نفس النسبة (16:9)، فكبرت لحد الإطار بالظبط.
+
+والفرق الحقيقي لما النسبة مختلفة (صورة ١٠٠٠×٨٠٠):
+
+~~~text
+scale=1920:1080:force_original_aspect_ratio=decrease   →   1350,1080
+scale=1920:1080                                          →   1920,1080   (متمطوطة بالعرض)
+~~~
+
+[[decrease]] صغّر/كبّر لحد ما الطول بقى ١٠٨٠ والعرض ١٣٥٠ (نفس نسبة ١٠٠٠:٨٠٠)، فالصورة جوه الإطار من غير تشويه. ولو محتاج المقاس ١٩٢٠×١٠٨٠ بالظبط، زوّد [[pad=1920:1080:(ow-iw)/2:(oh-ih)/2]] بعدها (شرايط سودا على الجنبين).
+
+صورة واحدة بس (غلاف مثلًا): [[-frames:v 1]] من غير [[fps]].
+
+## ٢. صوت ← أرقام خام على الـ stdout
+
+~~~bash
+ffmpeg -v error -nostdin -y -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -c:a libmp3lame -q:a 2 voice.mp3
+ffmpeg -v error -nostdin -i voice.mp3 -vn -ac 1 -ar 48000 -f f32le - | wc -c
+~~~
+
+~~~text
+576000
+~~~
+
+**التأكيد بالحساب:** ٣ ثواني × ٤٨٠٠٠ عينة × ٤ بايت = ٥٧٦٠٠٠. الصوت الأصلي ٤٤١٠٠، و [[-ar 48000]] حوّله.
+
+أي برنامج يقدر يقرا البايتات دي كأرقام. ده برنامج Node صغير بيقرا من الـ stdin ويطبع أعلى قيمة في كل فترة:
+
+~~~js peaks.js
+// read raw f32le mono 48 kHz from stdin, print the peak of every N seconds (default 0.5)
+const chunks = []; process.stdin.on('data', d => chunks.push(d)).on('end', () => {
+  const b = Buffer.concat(chunks), n = b.length / 4, per = +(process.argv[2] || 0.5) * 48000, out = [];
+  for (let s = 0; s < n; s += per) { let m = 0; for (let i = s; i < Math.min(n, s + per); i++) m = Math.max(m, Math.abs(b.readFloatLE(i * 4))); out.push(m.toFixed(3)); }
+  console.log($__bt$__{n} samples = $__{(n / 48000).toFixed(3)} s; peaks: $__{out.join(' ')}$__bt);
+});
+~~~
+
+~~~text ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -ac 1 -ar 48000 -f f32le - | node peaks.js
+144000 samples = 3.000 s; peaks: 0.125 0.125 0.125 0.125 0.125 0.125
+~~~
+
+- [[readFloatLE(i * 4)]]: العينة رقم [[i]] تبدأ عند البايت [[i × 4]]، و LE = little-endian (نفس [[f32le]]).
+- [[0.125]] = ١/٨. صوت [[sine]] الافتراضي واطي (أعلى قيمة ممكنة ١). لو رسمت الموجة دي على مقياس من -١ لـ ١ هتطلع شبه خط. ظبّط الرسمة على أعلى قيمة فعلية، أو زوّد [[volume=8]].
+
+### صوت بيعلى وبيوطى (زي الكلام) وفخ NaN
+
+~~~bash
+ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=220:sample_rate=44100:duration=3" -af "volume='0.1+0.9*abs(sin(2*PI*0.5*t))'" -ac 1 -ar 48000 -f f32le - | node peaks.js
+~~~
+
+~~~text
+[Parsed_volume_0 @ 00000259fe6a0700] Invalid value NaN for volume
+[Parsed_volume_0 @ 00000259fe6a0700] Failed to configure output pad on Parsed_volume_0
+...
+[out#0/f32le @ 00000259fe5e02c0] Nothing was written into output file, because at least one of its streams received no packets.
+0 samples = 0.000 s; peaks: 
+~~~
+
+فلتر [[volume]] بيحسب الـ expression **مرة واحدة** وقت التجهيز (ده الافتراضي [[eval=once]])، ووقتها [[t]] (الوقت) لسه مالوش قيمة = [[NaN]]. عشان يتحسب لكل frame:
+
+~~~text نفس الأمر بـ :eval=frame، ثانية واحدة، أعلى قيمة كل ٠.١ ثانية
+48000 samples = 1.000 s; peaks: 0.045 0.074 0.099 0.119 0.125 0.125 0.121 0.104 0.082 0.053
+~~~
+
+طلع ونزل زي جملة. ولاحظ إن الـ pipe كمّل و [[node]] طبع [[0 samples]] لما ffmpeg فشل: برنامجك لازم يتأكد إن البايتات مش صفر (أو يشوف رقم خروج ffmpeg)، مش يكمّل بصوت فاضي.
+
+## ٣. برنامجك ← فيديو: فريمات خام على الـ stdin
+
+~~~js frames.js
+// draws W x H RGBA frames (a square moving right) and pipes them into ffmpeg's stdin
+// node frames.js <out.mp4> <stderr: file|pipe-unread> [frames]
+const { spawn } = require('child_process'), fs = require('fs');
+const [out, mode = 'file'] = process.argv.slice(2), W = 63, H = 47, N = +(process.argv[4] || 12);
+const err = mode === 'file' ? fs.openSync('ffmpeg.log', 'w') : 'pipe';
+const ff = spawn('ffmpeg', ['-y', '-loglevel', mode === 'file' ? 'error' : 'debug',
+  '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', $__bt$__{W}x$__{H}$__bt, '-r', '12', '-i', '-',
+  '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p',
+  '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2', '-movflags', '+faststart', out],
+  { stdio: ['pipe', 'ignore', err] });
+for (let f = 0; f < N; f++) {
+  const px = Buffer.alloc(W * H * 4, 255);                    // white, opaque
+  for (let y = 10; y < 30; y++) for (let x = (f * 4) % 51; x < (f * 4) % 51 + 12; x++) {
+    const i = (y * W + x) * 4; px[i] = 220; px[i + 1] = 40; px[i + 2] = 40;  // red square
+  }
+  ff.stdin.write(px);                                        // exactly W*H*4 bytes per frame
+}
+ff.stdin.on('error', e => console.log('stdin:', e.code));
+ff.stdin.end();                                              // EOF = "no more frames", ffmpeg finishes the file
+ff.on('exit', code => console.log($__btffmpeg exit $__{code}, wrote $__{N} frames of $__{W * H * 4} bytes$__bt));
+~~~
+
+~~~bash
+node frames.js clip.mp4 file
+ffprobe -v error -count_frames -show_entries stream=codec_name,codec_type,width,height,nb_read_frames -of csv=p=0 clip.mp4
+~~~
+
+~~~text
+ffmpeg exit 0, wrote 12 frames of 11844 bytes
+h264,video,64,48,12
+~~~
+
+- كل فريم = ٦٣ × ٤٧ × ٤ = **١١٨٤٤** بايت بالظبط. بايت زيادة أو ناقص، وكل الفريمات اللي بعده هتتزحلق وتطلع ألوان مكسّرة.
+- [[stdio: ['pipe', 'ignore', err]]]: الـ stdin pipe (هنكتب فيه)، والـ stdout متجاهل (ffmpeg بيكتب في ملف)، والـ stderr لملف [[ffmpeg.log]].
+- [[ff.stdin.end()]]: قفل الـ stdin = «مفيش فريمات تاني». من غيره ffmpeg هيفضل مستني، والملف عمره ما هيتقفل.
+- [[64,48]]: الـ [[pad]] زوّد بكسل لكل بُعد. ومن غيره:
+
+~~~text head -c $((63*47*4*2)) /dev/zero | ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s 63x47 -r 12 -i - -c:v libx264 -pix_fmt yuv420p odd.mp4
+[libx264 @ 0000011c76d22300] width not divisible by 2 (63x47)
+[vost#0:0/libx264 @ 0000011c76d22080] [enc:libx264 @ 0000011c76d0b5c0] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.
+...
+~~~
+
+**فخ ترتيب ffprobe:** طلبت الحقول بالعكس:
+
+~~~text ffprobe … -show_entries stream=nb_read_frames,height,width,codec_type,codec_name -of csv=p=0 clip.mp4
+h264,video,64,48,12
+~~~
+
+نفس الترتيب. ffprobe بيطبع الحقول بترتيبه هو، مش بترتيبك. اختبار بيقارن [[12,48,64,…]] هيفشل. لو برنامجك بيقرا القيم، استخدم [[-of default=nw=1]] ([[width=64]] سطر لكل حقل) أو [[-of json]] واقرا بالاسم.
+
+### فخ الـ deadlock: الـ stderr اللي محدش بيقراه
+
+نفس البرنامج بـ [[pipe-unread]]: الـ stderr بقى pipe، وffmpeg بيكتب لوج كتير ([[debug]])، والبرنامج مبيقراهوش:
+
+~~~text time (timeout 15 node frames.js stuck.mp4 pipe-unread 600; echo "exit=$?")
+stdin: EOF
+ffmpeg exit 143, wrote 600 frames of 11844 bytes
+exit=124
+
+real	0m15.114s
+~~~
+
+~~~text نفس الـ 600 فريم والـ stderr لملف
+ffmpeg exit 0, wrote 600 frames of 11844 bytes
+real	0m0.211s
+~~~
+
+اللي حصل:
+
+1. الـ pipe ليه مساحة صغيرة في نظام التشغيل (عشرات الكيلوبايت).
+2. ffmpeg بيكتب لوج على الـ stderr، والمساحة اتملت، فـ ffmpeg **وقف** عند الكتابة مستني حد يقرا.
+3. ffmpeg واقف = مبيقراش الـ stdin. وبرنامجك مستني ffmpeg يخلص.
+4. محدش هيتحرك. فضل واقف لحد ما [[timeout]] قتله بعد ١٥ ثانية ([[exit=124]])، والملف [[48]] بايت بس (header من غير فيديو).
+
+في Node الكتابة async فالبرنامج نفسه مبيتجمدش، بس بيفضل عايش للأبد. في Python بـ [[proc.stdin.write]] عادي البرنامج نفسه بيقف على السطر ده.
+
+**الحل:** الـ stderr يروح لملف (زي [[mode=file]])، أو [[DEVNULL]] مع [[-v error]]، أو thread/event بيقراه طول الوقت. وفي Python: [[proc.communicate()]] بيقرا الاتنين مع بعض.
+
+### تراك صوت من ملف خام
+
+~~~bash
+ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=440:duration=1" -ac 1 -ar 48000 -f f32le - > sound.f32
+ffmpeg -v error -nostdin -y -i clip.mp4 -f f32le -ar 48000 -ac 1 -i sound.f32 -map 0:v -map 1:a -c:v copy -c:a aac -shortest withsound.mp4
+ffprobe -v error -show_entries stream=codec_type,codec_name -of csv=p=0 withsound.mp4
+~~~
+
+~~~text
+h264,video
+aac,audio
+~~~
+
+الملف الخام مالوش header، فلازم تقول لـ ffmpeg شكله **قبل** [[-i]] بتاعه ([[-f f32le -ar 48000 -ac 1]]). من غيرهم:
+
+~~~text ffmpeg -i clip.mp4 -i sound.f32 …
+[in#1 @ 00000220e3b0c680] Error opening input: Invalid data found when processing input
+Error opening input file sound.f32.
+~~~
+
+و [[-map 0:v -map 1:a]] = الفيديو من أول ملف والصوت من التاني.
+
+## ٤. قص كلام عند السكتات
+
+تسجيل معمل: نغمة ٤ ثواني، فيها سكوت من ١.٠ لـ ١.٥ ومن ٢.٥ لـ ٣.٠:
+
+~~~bash
+ffmpeg -v error -nostdin -y -f lavfi -i "sine=frequency=300:sample_rate=48000:duration=4" -af "volume=0:enable='between(t,1.0,1.5)+between(t,2.5,3.0)'" -c:a libopus talk.ogg
+ffmpeg -hide_banner -nostdin -i talk.ogg -af silencedetect=noise=-32dB:d=0.22 -f null - 2>&1 | grep silencedetect
+~~~
+
+~~~text
+[Parsed_silencedetect_0 @ 0000020f982aa600] silence_start: 1.002667
+[Parsed_silencedetect_0 @ 0000020f982aa600] silence_end: 1.514667 | silence_duration: 0.512
+[Parsed_silencedetect_0 @ 0000020f982aa600] silence_start: 2.517333
+[Parsed_silencedetect_0 @ 0000020f982aa600] silence_end: 3.008 | silence_duration: 0.490667
+~~~
+
+- [[noise=-32dB]]: أوطى من كده = سكوت. تسجيل فيه دوشة خلفية محتاج رقم أعلى (-25dB مثلًا). جرّب على عينة.
+- [[d=0.22]]: أقل مدة تتحسب سكتة. أقل من كده بيقطع الكلمات في النص (الوقفة بين حرفين).
+- الناتج على الـ **stderr**: [[2>/dev/null | wc -c]] طلّع [[0]]. برنامجك يقرا الـ stderr، مش الـ stdout.
+
+القيم بس، كل سكتة في سطر:
+
+~~~text … 2>&1 | grep -oE 'silence_(start|end): [0-9.]+' | paste - -
+silence_start: 1.002667	silence_end: 1.514667
+silence_start: 2.517333	silence_end: 3.008
+~~~
+
+الجملة التانية = من [[1.514667]] (آخر السكتة الأولى) لـ [[2.517333]] (أول التانية):
+
+~~~bash
+s=1.514667 e=2.517333; d=$(node -p "($e-$s).toFixed(3)"); st=$(node -p "($d-0.04).toFixed(3)")
+ffmpeg -v error -nostdin -y -ss $s -to $e -i talk.ogg -af "afade=t=in:d=0.02,afade=t=out:st=$st:d=0.04" part2.wav
+ffmpeg -v error -nostdin -y -ss $s -to $e -i talk.ogg part2-raw.wav
+~~~
+
+~~~text أعلى قيمة في كل ١٠ مللي ثانية (أول ٣)
+part2-raw.wav  peaks: 0.126 0.127 0.126 ...
+part2.wav      peaks: 0.060 0.122 0.126 ...
+~~~
+
+من غير [[afade]] الصوت بيبدأ من [[0.126]] فجأة: السماعة بتنط من صفر لقيمة عالية في عينة واحدة = **طقطقة**. مع [[afade]] أول ١٠ مللي ثانية [[0.060]] (لسه طالع). و [[-ss]] قبل [[-i]] بيخلّي وقت الملف الخارج يبدأ من صفر، فـ [[st]] محسوب من أول القطعة ([[d - 0.04]] = [[0.963]]) مش من أول التسجيل.
+
+## ٥. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تحفظ كل حاجة في ملفات وسيطة وتقراها | بيشتغل، بس أبطأ وبيملا الديسك (فيديو خام = ميجات لكل فريم). الـ pipe مباشر |
+| [[stderr=PIPE]] ومتقراهوش | الـ deadlock اللي فوق |
+| تثق في الـ fps اللي في الملف | [[fps=24]] صريح، وعدّ الصور بعدها |
+| [[scale=1920:1080]] لوحده | بيمط الصورة لو النسبة مختلفة |
+| تقص من غير fade | طقطقة في أول وآخر كل مقطع |`,
+          deep: {
+            why: R`ffmpeg بيعرف كل الصيغ، وبرنامجك عايز حاجة واحدة بسيطة: بكسلات أو أرقام صوت. الـ pipes بتخلي ffmpeg يعمل الجزء الصعب (فك وضغط)، وبرنامجك يتعامل مع بايتات بشكل ثابت ومعروف ([[rgba]]، [[f32le]]). والثمن إنك مسؤول عن الحجم بالظبط (بايتات الفريم)، وعن قراية الـ stderr، وعن قفل الـ stdin.`,
+            how: R`(١) دايمًا [[-nostdin]] (لو مش بتبعت على الـ stdin) و [[-v error]]. (٢) صور: [[fps]] ثم [[scale=…:force_original_aspect_ratio=decrease]]، والتأكيد العدد = المدة × fps. (٣) صوت: [[-f f32le -ac 1 -ar 48000 -]]، والتأكيد بايتات ÷ ٤ ÷ ٤٨٠٠٠ = المدة. (٤) فريمات: [[-f rawvideo -pix_fmt rgba -s WxH -r FPS -i -]] و [[pad]] للزوجي، والـ stderr لملف، و [[end()]] في الآخر، والتأكيد [[ffprobe -count_frames]]. (٥) سكتات: [[silencedetect]] من الـ stderr، وقص بـ [[afade]].`,
+            when: R`برنامج بيصدّر رسوم متحركة كفيديو، أو بيرسم موجة الصوت، أو بيحلل كلام (تقطيع تسجيل لجمل)، أو بيعمل صور مصغّرة لفيديوهات، أو أداة بتجهّز فيديو لموقع بعدد كادرات ثابت.`,
+            mistakes: R`- [[stderr=PIPE]] من غير ما تقراه.
+- فريم حجمه غلط ببايت.
+- طول أو عرض فردي مع [[yuv420p]].
+- تنسى [[-f f32le -ar -ac]] قبل [[-i]] الملف الخام.
+- [[volume='…t…']] من غير [[eval=frame]].
+- تقرا [[silencedetect]] من الـ stdout.
+- تقارن ناتج [[ffprobe csv]] بترتيب الحقول اللي كتبتها.
+- ترقيم الصور تفتكره من صفر.`,
+          },
+          sol: R`اتجرّب بـ ffmpeg 9.0.2 (Gyan build) و Node 24 على ويندوز من Git Bash، على فيديو وصوت متولّدين ([[testsrc2]] و [[sine]]). الـ deadlock اتعاد بـ [[-loglevel debug]] و ٦٠٠ فريم وقفه [[timeout 15]]. سلوك Python ([[communicate]]) من وثائق [[subprocess]].`,
+          ref: [
+            { t: "ffmpeg: scale (force_original_aspect_ratio), fps, pad", url: "https://ffmpeg.org/ffmpeg-filters.html#scale-1" },
+            { t: "ffmpeg: volume (eval)", url: "https://ffmpeg.org/ffmpeg-filters.html#volume" },
+            { t: "ffmpeg: silencedetect, afade", url: "https://ffmpeg.org/ffmpeg-filters.html#silencedetect" },
+            { t: "ffmpeg formats: rawvideo, f32le (raw PCM)", url: "https://ffmpeg.org/ffmpeg-formats.html#rawvideo" },
+            { t: "ffprobe (-count_frames, -show_entries, -of)", url: "https://ffmpeg.org/ffprobe.html" },
+            { t: "Python subprocess: communicate() and deadlocks", url: "https://docs.python.org/3/library/subprocess.html#subprocess.Popen.communicate" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**احسب قبل ما تشغّل:** فيديو مدته ٢.٥ ثانية، وطلّعت منه صور بـ [[fps=12]]: كام صورة؟ وصوت ٢.٥ ثانية بـ [[-ac 2 -ar 44100 -f s16le]] (عينات 16-bit، قناتين): كام بايت؟ وبعدين شغّل الاتنين واتأكد.`, done: R`توقعت [[30]] صورة و [[441000]] بايت، والتشغيل طلّع نفس الأرقام.`, sol: R`**الحساب:** ٢.٥ × ١٢ = **٣٠** صورة. والصوت: ٢.٥ × ٤٤١٠٠ عينة × ٢ قناة × ٢ بايت = **٤٤١٠٠٠** بايت.
+
+~~~bash
+ffmpeg -v error -nostdin -y -f lavfi -i "testsrc2=size=320x240:rate=30:duration=2.5" -c:v libx264 -pix_fmt yuv420p short.mp4
+mkdir -p f12 && ffmpeg -v error -nostdin -y -i short.mp4 -vf fps=12 f12/%04d.png && ls f12 | wc -l
+ffmpeg -v error -nostdin -f lavfi -i "sine=frequency=330:duration=2.5" -ac 2 -ar 44100 -f s16le - | wc -c
+~~~
+
+~~~text
+30
+441000
+~~~
+
+- [[s16le]]: كل عينة ٢ بايت (رقم صحيح)، مش ٤ زي [[f32le]].
+- مع قناتين العينات بتتداخل: يسار، يمين، يسار، يمين. برنامجك لازم يعرف ده وهو بيقرا.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** السكربت ده المفروض يقص الجملة التانية من [[talk.ogg]] ويطلع ملف فيه صوت، بس الملف بيطلع فيه طقطقة في الآخر، والـ fade out مش بيبان. لاقي الغلط وصلّحه: [[ffmpeg -v error -y -ss 1.514667 -to 2.517333 -i talk.ogg -af "afade=t=in:d=0.02,afade=t=out:st=2.477:d=0.04" bad.wav]]`, done: R`آخر ١٠ مللي ثانية في الملف المصلّح قيمتها صغيرة (بيوطى)، مش [[0.125]].`, sol: R`**الغلط:** [[st=2.477]] محسوب من أول **التسجيل** (2.517 - 0.04). بس [[-ss]] قبل [[-i]] بيخلّي وقت القطعة يبدأ من صفر، والقطعة كلها ١.٠٠٣ ثانية، فـ [[st=2.477]] بعد آخرها: الـ fade عمره ما بيبدأ.
+
+~~~bash
+for f in bad fixed; do
+  st=$([ $f = bad ] && echo 2.477 || echo 0.963)
+  ffmpeg -v error -nostdin -y -ss 1.514667 -to 2.517333 -i talk.ogg -af "afade=t=in:d=0.02,afade=t=out:st=$st:d=0.04" $f.wav
+  printf '%-6s last 3 x 10ms: ' $f; ffmpeg -v error -nostdin -i $f.wav -ac 1 -ar 48000 -f f32le - | node peaks.js 0.01 | grep -oE '[0-9.]+ [0-9.]+ [0-9.]+$'
+done
+~~~
+
+~~~text
+bad    last 3 x 10ms: 0.125 0.125 0.126
+fixed  last 3 x 10ms: 0.068 0.037 0.006
+~~~
+
+- [[st]] = مدة القطعة ([[e - s]]) ناقص مدة الـ fade، مش وقت النهاية في التسجيل الأصلي.
+- البديل اللي ميحتاجش حساب: [[areverse,afade=t=in:d=0.04,areverse]] (اقلب، اعمل fade in، اقلب تاني)، بس ده بيحمّل الصوت كله في الذاكرة.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[split-talk.sh]] بياخد ملف صوت، ويلاقي السكتات، ويقص كل جملة بين سكتتين لملف [[part-01.wav]] و [[part-02.wav]] … بـ fade في الأول والآخر، ويطبع مدة كل جزء. (الجملة الأولى من صفر لأول سكتة، والأخيرة من آخر سكتة لنهاية الملف.) جرّبه على [[talk.ogg]].`, done: R`٣ ملفات، مدتهم تقريبًا [[1.003]] و [[1.003]] و [[0.992]].`, sol: R`~~~bash split-talk.sh
+in=$1
+end=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$in")
+marks=$(ffmpeg -hide_banner -nostdin -i "$in" -af silencedetect=noise=-32dB:d=0.22 -f null - 2>&1 |
+        grep -oE 'silence_(start|end): [0-9.]+' | awk '{print $2}')
+set -- 0 $marks $end                       # cut points: 0, start1, end1, start2, end2, ..., END
+i=0
+while [ $# -ge 2 ]; do
+  s=$1 e=$2; shift 2; i=$((i + 1))
+  d=$(node -p "($e-$s).toFixed(3)"); st=$(node -p "Math.max(0,$d-0.04).toFixed(3)")
+  out=$(printf 'part-%02d.wav' $i)
+  ffmpeg -v error -nostdin -y -ss "$s" -to "$e" -i "$in" -af "afade=t=in:d=0.02,afade=t=out:st=$st:d=0.04" "$out"
+  echo "$out $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$out")"
+done
+~~~
+
+~~~text bash split-talk.sh talk.ogg
+part-01.wav 1.002667
+part-02.wav 1.002667
+part-03.wav 0.992000
+~~~
+
+- الفكرة: النقط [[0, start1, end1, start2, end2, END]]. كل زوج متتالي بعد الأول (0 مع start1، و end1 مع start2، و end2 مع END) = جملة.
+- [[set --]] بيحط النقط في [[$1 $2 …]]، و [[shift 2]] بيمشي زوج زوج.
+- [[Math.max(0, …)]]: جملة أقصر من ٤٠ مللي ثانية متطلعش [[st]] بالسالب.
+- لو الملف بيبدأ بسكتة، أول زوج هيطلع جزء سكوت قصير. سكربت حقيقي يتخطى الأجزاء اللي أقصر من حد معين.` },
+          ],
+        },
       ]
     }
 ]);

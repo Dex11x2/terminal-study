@@ -2164,6 +2164,11 @@
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
+ "bash|ffmpeg مع برنامجك: صور وصوت خام وفريمات في pipe وقص عند السكتات": {
+  "hash": "4267f2b360ae",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), Node 24; generated testsrc2/sine media; deadlock reproduced with timeout"
+ },
  "bash|ffmpeg: افحص فيديو من غير ما تتفرج عليه": {
   "hash": "4b07e0f0b36a",
   "date": "2026-12-22",
