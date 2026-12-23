@@ -71,6 +71,16 @@
 
 ## الشغل الجاي (بالترتيب)
 
+### كورس CMD (ROADMAP، بدأ ٢٣ ديسمبر ٢٠٢٦، فرع cmd-course)
+
+**الحالة:** <!--cmd-status-->المنهج `syllabus/cmd.json` (١٤٠٥ بند: ٧٥٦ في المنهج و ٦٤٩ مستبعد بسبب) من فهرس Microsoft Learn «Windows commands» (ريبو MicrosoftDocs/windowsserverdocs: TOC.yml وجداول الـ Parameters وأقسام Examples) ومن `help` و `<cmd> /?` و `net help` على ويندوز 11. المولّد `tools/syllabus-gen/cmd.js` (طريقة تجهيز المراجع في أوله)، والقياس `node tools/syllabus.js cmd` (اتضافله matchers لـ cmd-command و cmd-sub و cmd-option و cmd-syntax). **نقطة البداية: ٣٥٠ من ٧٥٦ (٤٦٪).** الحلول: الوحدة ١ و ٢ كاملين (٧٤ تمرين و ١٢ مشروع).<!--/cmd-status-->
+
+**الناقص من المنهج (الدفعة الجاية، القايمة كاملة في `syllabus/cmd.md`):**
+- أوامر من غير درس: `fc` و `comp` و `sort` (درس «قارن ورتّب»)، و `certutil -hashfile` (بصمة ملف نزّلته)، و `tar` و `expand` و `compact` (ضغط)، و `date` و `time` و `ver` و `vol` و `path` (مذكورين بس)، و `waitfor`، و `tzutil` و `msinfo32` و `cleanmgr` و `defrag` و `eventcreate` و `msiexec` (صيانة).
+- أوامر فرعية: `schtasks create/query/run/end/delete/change` كأقسام بأساميها في درس schtasks، و `sc stop/delete`، و `route add/delete/change`، و `winget install/show/search/list/uninstall/export/import`، و `reg save/restore/copy`، و `netsh dump/http/trace/winhttp/dnsclient`، و `net stop/statistics/helpmsg`، و `wevtutil el/gl/cl/epl`.
+- switches (٣٢٤): أكترها يتقفل بجدول switches في درس الأمر نفسه (صف لكل switch بمثال متشغّل): robocopy (٢٧)، و curl (١٣)، و fc و comp و sort و more و findstr و where و tasklist و start و ping و tracert و netstat و setx و doskey و cmd و attrib و copy و xcopy و dir. والمهم منهم لدارس: `ping -t/-w/-l/-4`، و `tracert -d`، و `netstat -b/-r/-s`، و `tasklist /v /fo /nh /svc /m`، و `start /b /min /d`، و `dir /p /w /q /t /x /r`، و `robocopy /mt /log /tee /xo /maxage /move`.
+- مفيش درس فيه `ref` ولا وحدة فيها `pre` لسه (ROADMAP القاعدة ١ و ٢): يتضافوا من روابط المنهج.
+
 ### كورس Git (ROADMAP، الشغل الحالي)
 
 **الوحدة ١ ✓ (١٩ ديسمبر): «اقرا التاريخ: من أي commit لأي سطر»** (`js/tabs/git/11.js`): ٧ دروس، و ٣٥ تمرين و ٦ مشاريع كلها بحل متشغّل. المنهج ٢٦٧ ← ٣٥٣ من ١٠٠٢.
