@@ -3435,9 +3435,9 @@
   "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|%time% فيه مسافة و %date% فيه /": {
-  "hash": "d709c04a0e28",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "d45ac5429e10",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|%~dp0 و %~nx1": {
   "hash": "096cef15dade",
@@ -3450,14 +3450,14 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|08 و 09 مش أرقام": {
-  "hash": "8e46ff8e2f13",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "6bcddb8ca552",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|2>&1 قبل ولا بعد >nul": {
-  "hash": "659284f82b16",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "b509ad3b18eb",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|Run as Administrator": {
   "hash": "da8f7ee9a211",
@@ -3550,9 +3550,9 @@
   "on": "Windows 11 cmd.exe (public sites + local node test server)"
  },
  "cmd|del *.htm بيمسح .html كمان": {
-  "hash": "bf6e5b4b0fbe",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "736ca9f890ab",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|del / rd": {
   "hash": "ec2bb253656b",
@@ -3580,9 +3580,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|findstr مش regex كامل": {
-  "hash": "64b6955cbf5e",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "ed4cd7696a5f",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|for /f": {
   "hash": "76cc4474db53",
@@ -3590,9 +3590,9 @@
   "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|for /f بياكل سطور": {
-  "hash": "643f20e75e4c",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "a27c27febae2",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|for على الملفات": {
   "hash": "cc0ae7b4b46d",
@@ -3745,9 +3745,9 @@
   "on": "Windows 11 cmd.exe (lab VPN answers any IPv4 ping and blocks direct DNS; nslookup results partly from the first run)"
  },
  "cmd|ping نجح ومفيش جهاز": {
-  "hash": "2f25e17bd1a8",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "0d61aca2e6c0",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|pnputil و driverquery": {
   "hash": "5c257a94bcea",
@@ -3785,9 +3785,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|robocopy نجح وسكربتك قال فشل": {
-  "hash": "1e83ad09a7ca",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "a1f640a413cc",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|runas": {
   "hash": "abf3776cea74",
@@ -3940,9 +3940,9 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
  },
  "cmd|المتغير الفاضي وقّف السكربت": {
-  "hash": "f69394d7c47d",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "15191c0792e4",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|رموز CMD": {
   "hash": "0468f9cadcc2",
