@@ -3445,9 +3445,9 @@
   "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|&& و || و &": {
-  "hash": "6f8d902dfc72",
+  "hash": "9b2092307a43",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|08 و 09 مش أرقام": {
   "hash": "6bcddb8ca552",
@@ -3575,9 +3575,9 @@
   "on": "Windows 11 cmd.exe (define/list/delete/macrofile; docs: typed expansion)"
  },
  "cmd|findstr": {
-  "hash": "7c285e05df3c",
+  "hash": "92ad0b7ece94",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|findstr مش regex كامل": {
   "hash": "ed4cd7696a5f",
@@ -3885,9 +3885,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|type / more": {
-  "hash": "41c3827c905f",
+  "hash": "59f65d4991c8",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|type nul / echo >": {
   "hash": "efbaf0ef96c2",
@@ -3905,9 +3905,9 @@
   "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|where": {
-  "hash": "af9b968dfab4",
+  "hash": "0b8ca34d58c8",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|whoami /groups /priv": {
   "hash": "fc1904c5742a",
@@ -3925,9 +3925,9 @@
   "on": "Windows 11 cmd.exe (non-admin)"
  },
  "cmd|| > >> 2>&1": {
-  "hash": "0f4f3af4ff51",
+  "hash": "2796bf317a23",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|أول ملف .bat": {
   "hash": "bb2a1730df9d",

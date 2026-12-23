@@ -397,7 +397,7 @@ find /c /v "" < app.log
 type package.json
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 {
   "name": "lab",
   "version": "1.0.0"
@@ -430,7 +430,7 @@ package.json
 
 ### ملف مش موجود
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The system cannot find the file specified.
 ~~~
 
@@ -461,7 +461,7 @@ The system cannot find the file specified.
 more +3 app.log
 ~~~
 
-~~~text الناتج (الملف فيه line 1 لحد line 5)
+~~~text الناتج (الملف فيه line 1 لحد line 5، اتشغّل فعلًا)
 line 4
 line 5
 ~~~
@@ -655,7 +655,7 @@ app.log      INFO start / ERROR db down / INFO retry / ERROR db down again
 findstr "PORT" .env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PORT=3000
 DB_PORT=5432
 ~~~
@@ -672,7 +672,7 @@ DB_PORT=5432
 findstr /s /i /n "TODO" *.js
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 main.js:1:// TODO later
 src\app.js:1:// todo: login
 src\app.js:3:// TODO fix api
@@ -700,7 +700,7 @@ src\app.js:3:// TODO fix api
 find /c "ERROR" app.log
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ---------- APP.LOG: 2
 ~~~
 
@@ -716,7 +716,7 @@ find /c "ERROR" app.log
 findstr "hello world" h.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 say hello world
 hello there
 world peace
@@ -728,7 +728,7 @@ findstr فهم المسافة «أو»: أي سطر فيه hello **أو** world.
 findstr /c:"hello world" h.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 say hello world
 ~~~
 
@@ -909,7 +909,7 @@ where node
 where git
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\Program Files\nodejs\node.exe
 C:\Program Files\Git\cmd\git.exe
 ~~~
@@ -924,7 +924,7 @@ C:\Program Files\Git\cmd\git.exe
 where python
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\Users\ali\AppData\Local\Microsoft\WindowsApps\python.exe
 C:\Users\ali\AppData\Local\Python\bin\python.exe
 ~~~
@@ -933,7 +933,7 @@ C:\Users\ali\AppData\Local\Python\bin\python.exe
 
 ### استثناء صغير
 
-~~~text الناتج بتاع where code
+~~~text الناتج بتاع where code (اتشغّل فعلًا)
 C:\Users\ali\AppData\Local\Programs\Microsoft VS Code\bin\code
 C:\Users\ali\AppData\Local\Programs\Microsoft VS Code\bin\code.cmd
 ~~~
@@ -949,7 +949,7 @@ where nothing123
 echo %errorlevel%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 INFO: Could not find files for the given pattern(s).
 1
 ~~~
@@ -966,7 +966,7 @@ INFO: Could not find files for the given pattern(s).
 where /q nothing123 || echo Install it first
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Install it first
 ~~~
 
@@ -1352,9 +1352,9 @@ exit=0
 dir | findstr .env
 ~~~
 
-~~~text الناتج
-10/06/2026  10:27 AM                 3 .env
-10/06/2026  10:27 AM                 3 .env.example
+~~~text الناتج (اتشغّل فعلًا)
+12/23/2026  11:22 AM                 3 .env
+12/23/2026  11:22 AM                 3 .env.example
 ~~~
 
 [[|]] (اسمها pipe، ماسورة) بتاخد **الناتج العادي** للأمر اللي على الشمال، ومتطبعهوش، وتدّيه للأمر اللي على اليمين كأنه ملف بيقراه. فـ [[findstr]] قرا ناتج [[dir]] كله وطبع السطرين اللي فيهم [[.env]] بس.
@@ -1373,11 +1373,11 @@ dir | findstr .env
 npm run build > build.log
 ~~~
 
-~~~text الناتج على الشاشة
+~~~text الناتج على الشاشة (اتشغّل فعلًا)
 Error: missing file src/app.js
 ~~~
 
-~~~text اللي في build.log (سطر الأمر الطويل مختصر بـ ...)
+~~~text اللي في build.log (سطر الأمر الطويل مختصر بـ ...، اتشغّل فعلًا)
 > lab@1.0.0 build
 > node -e "..."
 
@@ -1394,7 +1394,7 @@ npm run build > build.log 2>&1
 
 الشاشة فاضية خالص، والملف فيه كله:
 
-~~~text اللي في build.log (سطر الأمر الطويل مختصر بـ ...)
+~~~text اللي في build.log (سطر الأمر الطويل مختصر بـ ...، اتشغّل فعلًا)
 > lab@1.0.0 build
 > node -e "..."
 
@@ -1410,7 +1410,7 @@ Error: missing file src/app.js
 npm run build 2>&1 > build2.log
 ~~~
 
-~~~text الناتج على الشاشة
+~~~text الناتج على الشاشة (اتشغّل فعلًا)
 Error: missing file src/app.js
 ~~~
 
@@ -1424,7 +1424,7 @@ CMD بينفّذ التوجيه من الشمال لليمين: [[2>&1]] الأ�
 dir not-here
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Volume in drive C has no label.
  Volume Serial Number is 1A2B-3C4D
 
@@ -1437,7 +1437,7 @@ File Not Found
 dir not-here 2>nul
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
  Volume in drive C has no label.
  Volume Serial Number is 1A2B-3C4D
 
@@ -1620,7 +1620,7 @@ npm run build && echo SERVER STARTING
 echo %errorlevel%
 ~~~
 
-~~~text الناتج (الـ build هنا متعمول عشان يفشل)
+~~~text الناتج (الـ build هنا متعمول عشان يفشل، اتشغّل فعلًا)
 1
 ~~~
 
@@ -1638,7 +1638,7 @@ mkdir app || echo already exists
 
 أول مرة: [[app]] اتعمل، فمطبعش حاجة. تاني مرة:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A subdirectory or file app already exists.
 already exists
 ~~~
@@ -1655,12 +1655,12 @@ cd lab & dir
 
 [[&]] واحدة معناها «ورا بعض» من غير شرط: [[dir]] هيشتغل حتى لو [[cd]] فشل. وده المقابل لـ [[;]] في bash. والفرق اتجرب:
 
-~~~text الناتج: mkdir app & echo done (و app موجود)
+~~~text الناتج: mkdir app & echo done (و app موجود، اتشغّل فعلًا)
 A subdirectory or file app already exists.
 done
 ~~~
 
-~~~text الناتج: mkdir app && echo done (و app موجود)
+~~~text الناتج: mkdir app && echo done (و app موجود، اتشغّل فعلًا)
 A subdirectory or file app already exists.
 ~~~
 
@@ -1672,7 +1672,7 @@ A subdirectory or file app already exists.
 mkdir app && echo created || echo failed
 ~~~
 
-~~~text الناتج (و app موجود)
+~~~text الناتج (و app موجود، اتشغّل فعلًا)
 A subdirectory or file app already exists.
 failed
 ~~~
