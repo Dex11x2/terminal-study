@@ -12,6 +12,11 @@
      ~~~read [title]                  reading like the exam (a note, an e-mail): the text lines («text || عربي», the translation stays closed),
                                       then «? statement» and «- option» lines like ~~~hear. No sound: reading is the skill. Several blocks.
      ~~~speak [title]                 lines to say: ▶ the model, then record yourself and play the two one after the other.
+     ~~~quiz [title]                  questions checked on the spot, no sound: «? question || عربي», «- option» lines (« *» on the right one),
+                                      and «> why» (Egyptian) shown once it is answered. Several questions in one fence. Every rule ends with one.
+     ~~~fill [title]                  complete the sentences: «She (be) [is] a teacher. || هي معلّمة.»; each [answer] is a gap ([is not/isn't]: either), checked on «تحقّق».
+     ~~~order [title]                 put the words in order: «What / is / she / like? || هي عاملة إزاي؟» a line; the reader taps the pieces.
+   After every ~~~words box the page builds a short game from its cards (the meaning of a word, and hear it and pick it): nothing to write.
      ~~~yt <id> [title]               a YouTube video (youtube-nocookie; the title says which channel), with the tasks written under it as the fence body.
    Every German line has an mp3 made once by tools/de/audio.js (Piper, then checked by whisper), named by deHash below;
    the same function is in that tool. Offline or in the single file, a missing file falls back to the hosted site, then to the browser's own German voice. */
@@ -43,10 +48,10 @@ const deFile = (text, v, code) => 'audio/'+(code || langCode())+'/'+deHash((v ||
    German into (dictation, «تمرّن», the lesson note on language tabs). The owner asked for it (1 Dec). */
 // small letters, then capitals: two groups, so a narrow screen wraps between them and not in the middle
 const DE_KEYS = [['ä', 'ö', 'ü', 'ß'], ['Ä', 'Ö', 'Ü']];
-const deKeys = () => !langOf().keys ? '' : '<div class="de-keys" role="group" aria-label="حروف ألماني مش على الكيبورد: دوس على الحرف يتكتب في الخانة" dir="ltr" lang="'+langCode()+'">'+
+const deKeys = () => !langOf().keys ? '' : '<div class="de-keys" role="group" aria-label="حروف ألمانية ليست على لوحة المفاتيح: اضغط على الحرف ليُكتب في الخانة" dir="ltr" lang="'+langCode()+'">'+
   langOf().keys.map(g => '<span class="de-kg">'+g.map(c => '<button type="button" class="de-key" data-ch="'+c+'" aria-label="اكتب '+c+'">'+c+'</button>').join('')+'</span>').join('')+'</div>';
 /* the field a row belongs to: the input or textarea in the same box */
-const deKeyField = row => row.parentElement && row.parentElement.querySelector('input[type="text"], textarea');
+const deKeyField = row => row.parentElement && (row.parentElement.querySelector('.fl-g.last') || row.parentElement.querySelector('input[type="text"], textarea')); // ~~~fill: the gap typed in last
 /* «Lena: Hallo! || أهلًا» -> {who, voice, de, ar} with the speakers of the fence head (Lena=f) */
 function deLine(l, speakers){
   let who = '', de = l, ar = '';
@@ -153,6 +158,9 @@ const LANG_ICON = {
   hear: 'M3 18v-6a9 9 0 0 1 18 0v6M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z',
   read: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8',
   yt: 'M5 3l14 9-14 9z',
+  quiz: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
+  order: 'M3 6h7M3 12h11M3 18h5M17 8l3-3 3 3M20 5v14',
+  fill: 'M4 20h16M6 16l9-9 3 3-9 9H6v-3z',
   play: 'M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.2 2.1L9 15h6l1.8 2.1A3 3 0 0 0 22 15l-.7-6.4A4 4 0 0 0 17.3 5z'
 };
 const langIcon = k => '<svg class="li" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+LANG_ICON[k]+'"/></svg>';
@@ -165,7 +173,7 @@ function hqOpt(s){
 }
 const hqBtn = o => '<button type="button" class="hq-o" dir="ltr" lang="'+langCode()+'" data-ok="'+(o.ok ? 1 : 0)+'">'+esc(o.t)+
   (o.ar || o.fixed ? '<span class="hq-oa'+(o.fixed ? ' on' : '')+'" dir="rtl" lang="ar">'+fmt(o.ar || o.fixed)+'</span>' : '')+'</button>';
-const LANG_KIND = {de: 'حوار وجمل', words: 'كلمات', dictate: 'إملا', speak: 'اتكلم', hear: 'سمع', read: 'قراية', yt: 'فيديو'};
+const LANG_KIND = {de: 'حوار وجمل', words: 'كلمات', dictate: 'إملاء', speak: 'تحدّث', hear: 'استماع', read: 'قراءة', yt: 'فيديو', quiz: 'اختر', order: 'رتّب', fill: 'أكمل'};
 /* what a lesson trains, counted from its teach: [[kind, n, label]] for the strip under the lesson's title and the lesson cards */
 function langSkills(t){
   if (!t) return [];
@@ -178,8 +186,8 @@ function langSkills(t){
   }
   // Arabic counting: 3 to 10 take the plural (٥ كلمات), 1, 2 and 11 up the singular (١٢ كلمة)
   const cnt = (x, one, many) => AR(x)+' '+(x >= 3 && x <= 10 ? many : one);
-  const L = {words: x => cnt(x, 'كلمة', 'كلمات'), hear: x => cnt(x, 'سؤال سمع', 'أسئلة سمع'), read: x => cnt(x, 'سؤال قراية', 'أسئلة قراية'),
-    dictate: x => cnt(x, 'جملة إملا', 'جمل إملا'), speak: x => cnt(x, 'جملة نطق', 'جمل نطق'), yt: () => 'فيديو'};
+  const L = {words: x => cnt(x, 'كلمة', 'كلمات'), hear: x => cnt(x, 'سؤال استماع', 'أسئلة استماع'), read: x => cnt(x, 'سؤال قراءة', 'أسئلة قراءة'),
+    dictate: x => cnt(x, 'جملة إملاء', 'جمل إملاء'), speak: x => cnt(x, 'جملة نطق', 'جمل نطق'), yt: () => 'فيديو'};
   return Object.keys(L).filter(k => n[k]).map(k => [k, n[k], L[k](n[k])]);
 }
 const skillsHTML = t => { const s = langSkills(t); return s.length ? '<div class="skills">'+s.map(([k, , l]) => '<span class="sk sk-'+k+'">'+langIcon(k)+l+'</span>').join('')+'</div>' : ''; };
@@ -187,25 +195,26 @@ function langFence(kind, lines, head){
   const code = langCode(), L = langOf(code);
   if (LANGS[kind]) kind = 'de';   // ~~~de, ~~~en: the same box, in the tab's language
   // every box says what kind of material it is (icon + name), then its own title if it has one
-  const box = (cls, title, body) => '<div class="de-box '+cls+'"><div class="de-h">'+(LANG_KIND[kind] ? '<span class="de-k">'+langIcon(kind)+LANG_KIND[kind]+'</span>' : '')+(title ? '<span class="de-ttl">'+esc(title)+'</span>' : '')+'</div>'+body+'</div>';
+  const box = (cls, title, body) => '<div class="de-box '+cls+'"><div class="de-h">'+(LANG_KIND[kind] ? '<span class="de-k">'+langIcon(kind)+LANG_KIND[kind]+'</span>' : '')+(title ? '<span class="de-ttl">'+boxTitle(title, code)+'</span>' : '')+'</div>'+body+'</div>';
   if (kind === 'de'){
     const sp = deSpeakers(head), rows = lines.filter(l => l.trim()).map(l => {
       const x = deLine(l, sp);
       return '<div class="de-l'+(x.who ? ' de-who-'+x.voice : '')+'">'+sayBtns(x.de, x.voice)+(x.who ? '<b class="de-who">'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+
         '<span class="de-t" lang="'+code+'" dir="ltr">'+esc(x.de)+'</span>'+(x.ar ? '<span class="de-ar">'+fmt(x.ar)+'</span>' : '')+'</div>';
     });
-    return box('de-say', deTitle(head), '<div class="de-lines" dir="ltr">'+rows.join('')+'</div>'+(lines.some(l => l.includes(' || ')) ? '<button type="button" class="de-tr">اخفي الترجمة</button>' : '')+'<p class="dtap-hint">دوس على أي كلمة '+L.adj+' عشان تشوف معناها</p>');
+    return box('de-say', deTitle(head), '<div class="de-lines" dir="ltr">'+rows.join('')+'</div>'+(lines.some(l => l.includes(' || ')) ? '<button type="button" class="de-tr">أخفِ الترجمة</button>' : '')+'<p class="dtap-hint">اضغط على أي كلمة '+L.adj+' لترى معناها</p>');
   }
   if (kind === 'words'){
     // cards, not a table: on a phone a 3-column table pushed the meaning and the example off the screen (measured at 400px)
     const rows = lines.filter(l => l.trim()).map(l => {
       const [w, ar, ex0, exAr] = l.split(' | ').map(s => (s || '').trim()), [ex, exV] = deExample(ex0);
-      return '<li class="de-wi"><div class="de-wd" dir="ltr" lang="'+code+'">'+sayBtns(w, 'm')+' <span class="de-w">'+deArt(w)+'</span></div><div class="de-wa">'+fmt(ar)+'</div>'+
+      const pic = langPic(w, code);
+      return '<li class="de-wi">'+(pic ? '<span class="wc-pic" aria-hidden="true">'+pic+'</span>' : '')+'<div class="de-wd" dir="ltr" lang="'+code+'">'+sayBtns(w, 'm')+' <span class="de-w">'+deArt(w)+'</span></div><div class="de-wa">'+fmt(ar)+'</div>'+
         (ex ? '<div class="de-wx" dir="ltr" lang="'+code+'">'+sayBtns(ex, exV)+' <span class="de-wxt">'+deMark(ex, w)+'</span></div>' : '')+
         (ex && exAr ? '<div class="de-wxa">'+fmt(exAr)+'</div>' : '')+'</li>';
     });
-    return box('de-words', head || '', '<ul class="de-wl">'+rows.join('')+'</ul>'+
-      '<p class="de-note">الكلمات دي دخلت «اختبرني» و «عليك مراجعة»: السؤال بالعربي، وإنت تقول الكلمة '+L.wordNote+'.</p>');
+    return box('de-words', head || '', '<ul class="de-wl">'+rows.join('')+'</ul>'+wordGame(lines, code, L)+
+      '<p class="de-note">أُضيفت هذه الكلمات إلى «اختبرني» و«عليك مراجعة»: السؤال بالعربية، وأنت تقول الكلمة '+L.wordNote+'.</p>');
   }
   if (kind === 'dictate'){
     const items = lines.filter(l => l.trim()).map((l, i) => {
@@ -214,9 +223,9 @@ function langFence(kind, lines, head){
       const k = 'dict:'+L.ns+deHash(x.voice+'|'+say+'|'+ans), ok = typeof store !== 'undefined' && store.get(k) === '1';
       return '<li class="dict'+(ok ? ' ok' : '')+'" data-ans="'+esc(ans)+'" data-k="'+esc(k)+'">'+sayBtns(say, x.voice)+
         '<input type="text" dir="ltr" lang="'+code+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="اكتب الجملة '+(i+1)+' اللي سمعتها">'+
-        '<button type="button" class="dict-go">صحّح</button>'+deKeys()+'<div class="dict-res" role="status">'+(ok ? '✓ حلّيتها قبل كده' : '')+'</div></li>';
+        '<button type="button" class="dict-go">تحقّق</button>'+deKeys()+'<div class="dict-res" role="status">'+(ok ? '✓ حللتها من قبل' : '')+'</div></li>';
     });
-    return box('de-dict', head || 'اسمع واكتب', '<p class="de-note">اسمع الجملة (مرة أو مرتين، والسلحفاة أبطأ)، واكتبها بالظبط. '+L.dictNote+'</p><ol class="dict-l">'+items.join('')+'</ol>');
+    return box('de-dict', head || 'استمع واكتب', '<p class="de-note">استمع إلى الجملة (مرة أو مرتين، والسلحفاة أبطأ)، واكتبها كما هي تمامًا. '+L.dictNote+'</p><ol class="dict-l">'+items.join('')+'</ol>');
   }
   if (kind === 'speak'){
     const items = lines.filter(l => l.trim()).map(l => {
@@ -224,14 +233,14 @@ function langFence(kind, lines, head){
       return '<li class="spk" data-de="'+esc(x.de)+'">'+sayBtns(x.de, x.voice)+'<span class="de-t" lang="'+code+'" dir="ltr">'+esc(x.de)+'</span>'+(x.ar ? '<span class="de-ar">'+fmt(x.ar)+'</span>' : '')+
         '<span class="spk-c"><button type="button" class="spk-rec"><span class="spk-i" aria-hidden="true">'+SPK_MIC+'</span><span class="spk-tx">سجّل صوتك</span><span class="spk-time" hidden>0:00</span></button><button type="button" class="spk-me" hidden><span class="spk-i" aria-hidden="true">▶</span>صوتك</button><button type="button" class="spk-both" title="الأصل وبعده صوتك" aria-label="قارن: الأصل وبعده صوتك" hidden><span class="spk-i" aria-hidden="true">⇄</span>قارن</button></span></li>';
     });
-    return box('de-speak', head || '', '<p class="de-note">اسمع الأصل، وسجّل نفسك وإنت بتقولها، واسمع الاتنين ورا بعض بزرار «قارن». التسجيل بيفضل على جهازك ومش بيتبعت لأي حتة، وبيتمسح لما تقفل الصفحة.</p><ol class="spk-l">'+items.join('')+'</ol>');
+    return box('de-speak', head || '', '<p class="de-note">استمع إلى الأصل، وسجّل صوتك وأنت تقولها، ثم استمع إليهما متتاليين بزر «قارن». يبقى التسجيل على جهازك ولا يُرسل إلى أي مكان، ويُحذف عند إغلاق الصفحة.</p><ol class="spk-l">'+items.join('')+'</ol>');
   }
   if (kind === 'yt'){
     const [id, ...t] = head.split(/\s+/), title = t.join(' ') || 'فيديو';
     if (!/^[\w-]{11}$/.test(id)) return '';
     const link = 'https://www.youtube.com/watch?v='+id;
     return box('de-yt', title, '<div class="yt-f"><iframe loading="lazy" title="'+esc(title)+'" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+id+'?hl='+code+'&amp;cc_lang_pref='+code+'"></iframe></div>'+
-      '<p class="de-note">مش ظاهر (من غير نت أو اتقفل)؟ <a href="'+link+'" target="_blank" rel="noopener">افتحه على YouTube</a>. الفيديو من YouTube (القناة مكتوبة تحت الفيديو)، مش من الموقع.</p>'+(lines.join('').trim() ? mdHTML(lines.join('\n')) : ''));
+      '<p class="de-note">لا يظهر (لا يوجد اتصال أو حُذف)؟ <a href="'+link+'" target="_blank" rel="noopener">افتحه على YouTube</a>. الفيديو من YouTube (اسم القناة مكتوب تحته)، وليس من الموقع.</p>'+(lines.join('').trim() ? mdHTML(lines.join('\n')) : ''));
   }
   if (kind === 'hear'){
     // blocks: the sound (one or more lines, «f:»/«m:» or a speaker of the head), then «? question || عربي», then «- option» with « *» on the right one
@@ -252,10 +261,10 @@ function langFence(kind, lines, head){
         return '<div class="hq" data-k="'+esc(k+':'+qi)+'"><p class="hq-q"><span dir="ltr" lang="'+code+'">'+esc(qt)+'</span>'+(qa ? ' <span class="de-ar">'+fmt(qa)+'</span>' : '')+'</p>'+
           q.opts.map(hqBtn).join('')+'<span class="hq-r" role="status"></span></div>';
       }).join('');
-      return '<li class="hear">'+b.say.map(x => sayBtns(x.de, x.voice)).join('')+' <span class="de-note">اسمع (مرتين لو عايز)، وبعدين جاوب</span>'+qs+
-        '<details class="hear-t"><summary>اظهر النص</summary><div dir="ltr" lang="'+code+'">'+b.say.map(x => '<p>'+(x.who ? '<b>'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+esc(x.de)+(x.ar ? '<span class="hear-ar" dir="rtl" lang="ar">'+fmt(x.ar)+'</span>' : '')+'</p>').join('')+'</div></details></li>';
+      return '<li class="hear">'+b.say.map(x => sayBtns(x.de, x.voice)).join('')+' <span class="de-note">استمع (مرتين إن أردت)، ثم أجب</span>'+qs+
+        '<details class="hear-t"><summary>أظهر النص</summary><div dir="ltr" lang="'+code+'">'+b.say.map(x => '<p>'+(x.who ? '<b>'+esc(x.who.replace(/_/g, ' '))+':</b> ' : '')+esc(x.de)+(x.ar ? '<span class="hear-ar" dir="rtl" lang="ar">'+fmt(x.ar)+'</span>' : '')+'</p>').join('')+'</div></details></li>';
     });
-    return box('de-hear', deTitle(head) || 'اسمع وجاوب', '<ol class="hear-l">'+items.join('')+'</ol>');
+    return box('de-hear', deTitle(head) || 'استمع وأجب', '<ol class="hear-l">'+items.join('')+'</ol>');
   }
   if (kind === 'read'){
     // blocks: the text lines, then «? statement || عربي» and «- option» lines (« *» on the right one); a text line after questions starts the next text
@@ -279,13 +288,124 @@ function langFence(kind, lines, head){
       }).join('');
       const tr = b.text.filter(x => x.ar);
       return '<li class="hear read"><div class="read-t" dir="ltr" lang="'+code+'">'+b.text.map(x => '<p'+(x.ar ? ' data-ar="'+esc(x.ar)+'"' : '')+'>'+esc(x.de)+'</p>').join('')+'</div>'+qs+
-        (tr.length ? '<details class="hear-t"><summary>اظهر الترجمة</summary>'+tr.map(x => '<p>'+fmt(x.ar)+'</p>').join('')+'</details>' : '')+'</li>';
+        (tr.length ? '<details class="hear-t"><summary>أظهر الترجمة</summary>'+tr.map(x => '<p>'+fmt(x.ar)+'</p>').join('')+'</details>' : '')+'</li>';
     });
-    return box('de-hear de-read', head || 'اقرا وجاوب', '<ol class="hear-l">'+items.join('')+'</ol>');
+    return box('de-hear de-read', head || 'اقرأ وأجب', '<ol class="hear-l">'+items.join('')+'</ol>');
+  }
+  if (kind === 'quiz'){
+    // «? question || عربي», «- option *», «> why»: like ~~~hear's questions, without the sound; the why opens once it is answered
+    const qs = [];
+    for (const raw of lines){
+      const l = raw.trim();
+      if (!l) continue;
+      if (l.startsWith('? ')) qs.push({q: l.slice(2), opts: [], why: ''});
+      else if (l.startsWith('- ') && qs.length) qs[qs.length-1].opts.push(hqOpt(l.slice(2)));
+      else if (l.startsWith('> ') && qs.length) qs[qs.length-1].why = l.slice(2);
+    }
+    const items = qs.map(q => {
+      const [qt, qa] = q.q.split(' || '), k = 'quiz:'+L.ns+deHash(qt+'|'+q.opts.map(o => o.t).join('|'));
+      return '<div class="hq qz" data-k="'+esc(k)+'"><p class="hq-q">'+(/[\u0600-\u06FF]/.test(qt) ? '<span>'+fmt(qt)+'</span>' : '<span dir="ltr" lang="'+code+'">'+esc(qt)+'</span>')+(qa ? ' <span class="de-ar">'+fmt(qa)+'</span>' : '')+'</p>'+
+        '<div class="hq-os">'+q.opts.map((o, i) => [parseInt(deHash(qt+'|'+i), 16), o]).sort((x, y) => x[0] - y[0]).map(x => hqBtn(x[1])).join('')+'</div><span class="hq-r" role="status"></span>'+(q.why ? '<div class="qz-why" hidden>'+fmt(q.why)+'</div>' : '')+'</div>';
+    });
+    return box('de-quiz', head || 'اختر الإجابة الصحيحة', items.join(''));
+  }
+  if (kind === 'order'){
+    // «What / is / she / like? || عربي»: the pieces come mixed (the same mix every visit), the reader taps them into the line
+    const items = lines.filter(l => l.trim()).map(l => {
+      const [en, ar = ''] = l.split(' || '), parts = en.split(' / ').map(x => x.trim()).filter(Boolean), ans = parts.join(' ');
+      const k = 'ord:'+L.ns+deHash(ans), mix = ordMix(parts, deHash(ans));
+      return '<li class="ord" data-k="'+esc(k)+'" data-ans="'+esc(ans)+'">'+(ar ? '<p class="ord-q">'+fmt(ar.trim())+'</p>' : '')+
+        '<div class="ord-a" dir="ltr" lang="'+code+'" aria-label="جملتك"></div><div class="ord-b" dir="ltr" lang="'+code+'">'+
+        mix.map(x => '<button type="button" class="ord-t">'+esc(x)+'</button>').join('')+'</div><span class="hq-r" role="status"></span>'+
+        '<button type="button" class="ord-show" hidden>أظهر الحل</button></li>';
+    });
+    return box('de-order', head || 'رتّب الكلمات', '<p class="de-note">اضغط على الكلمات بالترتيب الصحيح. وإذا أخطأت، اضغط على الكلمة في الأعلى لتعود إلى مكانها.</p><ol class="ord-l">'+items.join('')+'</ol>');
+  }
+  if (kind === 'fill'){
+    // «She (be) [is] a teacher. || هي معلّمة.»: every [answer] is a gap the reader types into ([is not/isn't]: either is right), (hint) stays shown
+    const items = lines.filter(l => l.trim()).map(l => {
+      const [en, ar = ''] = l.split(' || '), parts = en.trim().split(/\[([^\]]+)\]/), k = 'fill:'+L.ns+deHash(en.trim());
+      const ok = typeof store !== 'undefined' && store.get(k) === '1';
+      // a gap stays on one line with what touches it («you [are]?», «ni[gh]t»), so a «?» or half a word never drops to a line of its own
+      const gap = p => '<input type="text" class="fl-g" dir="ltr" lang="'+code+'" data-ans="'+esc(p)+'" size="'+Math.max(4, Math.max(...p.split('/').map(x => x.length)) + 1)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="الفراغ"'+(ok ? ' value="'+esc(p.split('/')[0])+'"' : '')+'>';
+      const s = parts.map((p, i) => i % 2 ? '' : esc(p)).map((t, i, a) => {
+        if (i % 2) return '';
+        const g = i + 1 < parts.length ? gap(parts[i + 1]) : '', nx = a[i + 2] || '', glue = (nx.match(/^[^\s]*/) || [''])[0];
+        const tail = g ? (t.match(/[^\s]*$/) || [''])[0] : '';
+        if (g && (glue || tail)){ a[i + 2] = nx.slice(glue.length); return t.slice(0, t.length - tail.length)+'<span class="fl-w">'+tail+g+glue+'</span>'; }
+        return t+g;
+      }).join('');
+      return '<li class="fl'+(ok ? ' ok' : '')+'" data-k="'+esc(k)+'"><p class="fl-s" dir="ltr" lang="'+code+'">'+s+'</p>'+(ar ? '<p class="ord-q">'+fmt(ar.trim())+'</p>' : '')+
+        '<button type="button" class="fl-go">تحقّق</button>'+deKeys()+'<span class="hq-r" role="status">'+(ok ? '✓ حللتها من قبل' : '')+'</span><button type="button" class="ord-show fl-show" hidden>أظهر الحل</button></li>';
+    });
+    return box('de-fill', head || 'أكمل', '<p class="de-note">اكتب الكلمة الناقصة في كل فراغ، ثم اضغط «تحقّق». وإذا وجدت كلمة بين قوسين فهي تساعدك.</p><ol class="ord-l">'+items.join('')+'</ol>');
   }
   return null;
 }
-const LANG_FENCES = ['de', 'en', 'words', 'dictate', 'speak', 'hear', 'read', 'yt'];
+/* a box's title: «Complete the sentences. (أكمل الجمل)» is a textbook rubric, the English left to right with the Arabic under it */
+function boxTitle(t, code){
+  const m = t.match(/^([^\u0600-\u06FF]+?)\s*\(([^)]*[\u0600-\u06FF][^)]*)\)\s*$/);
+  if (m) return '<span class="de-rub" dir="ltr" lang="'+code+'">'+esc(m[1])+'</span><span class="de-rub-ar">'+esc(m[2])+'</span>';
+  return /[\u0600-\u06FF]/.test(t) ? esc(t) : '<span dir="ltr" lang="'+code+'">'+esc(t)+'</span>';
+}
+/* ~~~fill: one line's gaps against their answers. Case counts in German (nouns), not in English; ’ is ', a final full stop is ignored */
+function fillCheck(li){
+  const L = langOf(), n = s => L.norm(s.replace(/[’‘]/g, "'")), cs = !!L.keys, r = li.querySelector('.hq-r');
+  const gs = [...li.querySelectorAll('.fl-g')];
+  if (gs.some(g => !g.value.trim())){ r.textContent = 'املأ كل الفراغات أولًا.'; return; }
+  let note = '';
+  const bad = gs.filter(g => {
+    const got = n(g.value), alts = g.dataset.ans.split('/').map(n);
+    if (alts.some(a => cs ? a === got : a.toLowerCase() === got.toLowerCase())) return false;
+    if (cs && alts.some(a => L.ascii(a) === L.ascii(got))){ note = ' اكتب الحروف هكذا: '+g.dataset.ans.split('/')[0]; return false; }
+    if (cs && alts.some(a => a.toLowerCase() === got.toLowerCase())){ note = ' انتبه للحرف الكبير: '+g.dataset.ans.split('/')[0]; }
+    return true;
+  });
+  gs.forEach(g => g.classList.toggle('no', bad.includes(g)));
+  if (!bad.length){ li.classList.add('ok'); li.classList.remove('bad'); r.textContent = '✓ صحيح.'+note; store.set(li.dataset.k, '1'); return; }
+  li.classList.add('bad'); li.dataset.miss = +(li.dataset.miss || 0) + 1;
+  r.textContent = '✗ ليست صحيحة. راجع القاعدة وحاول مرة أخرى.'+note;
+  if (+li.dataset.miss >= 2) li.querySelector('.fl-show').hidden = false;
+}
+/* a picture for a card (js/lang-pics.js: LANG_PICS[code][word]): the word without its article, lower case */
+function langPic(w, code){
+  const m = typeof LANG_PICS !== 'undefined' && LANG_PICS[code];
+  if (!m) return '';
+  const k = w.split(/,\s*/)[0].replace(/\s*\([^)]*\)/g, '').replace(/^(a|an|the|to|der|die|das)\s+/i, '').trim().toLowerCase();
+  return m[k] || '';
+}
+/* the pieces of an ~~~order line in a fixed mixed order (seeded by the line), never the right order itself */
+function ordMix(parts, seed){
+  let x = parseInt(seed, 16) || 1;
+  const rnd = () => (x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d) >>> 0, (x >>> 8) / 16777216);
+  const a = parts.slice();
+  for (let n = 0; n < 6; n++){
+    for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    if (a.join(' ') !== parts.join(' ') || a.length < 2) break;
+  }
+  return a;
+}
+/* the game after a word box, built from its own cards: «what does it mean?» (the word → its meaning) and «what did you hear?» (the sound → the word).
+   Up to 4 questions, the other cards of the box are the wrong options. Nothing in it is new text, so nothing new to record. */
+function wordGame(lines, code, L){
+  const cards = lines.filter(l => l.trim()).map(l => { const [w, ar] = l.split(' | ').map(s => (s || '').trim()); return {w, ar, head: w.split(/,\s*/)[0]}; }).filter(c => c.w && c.ar);
+  if (cards.length < 3) return '';
+  const pick = (i, n) => { const o = []; for (let d = 1; o.length < n && d < cards.length; d++) o.push(cards[(i + d * 3) % cards.length]); return o.filter((c, j, a) => c !== cards[i] && a.indexOf(c) === j); };
+  const order = (arr, seed) => arr.map((c, i) => [parseInt(deHash(seed+'|'+i), 16), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const step = Math.max(1, Math.floor(cards.length / 4)), qs = [];
+  for (let i = 0, n = 0; i < cards.length && n < 4; i += step, n++){
+    const c = cards[i], others = pick(i, 3);
+    if (n % 2 === 0){
+      const opts = order([c, ...others], c.w).map(o => '<button type="button" class="hq-o hq-ar" dir="rtl" lang="ar" data-ok="'+(o === c ? 1 : 0)+'">'+fmt(o.ar)+'</button>').join('');
+      qs.push('<div class="hq wg" data-k="'+esc('wg:'+L.ns+deHash('m|'+c.w))+'"><p class="hq-q">ما معنى <b dir="ltr" lang="'+code+'">'+deArt(c.head)+'</b>؟ '+sayBtns(c.w, 'm')+'</p><div class="hq-os">'+opts+'</div><span class="hq-r" role="status"></span></div>');
+    } else {
+      const opts = order([c, ...others], c.w).map(o => '<button type="button" class="hq-o" dir="ltr" lang="'+code+'" data-ok="'+(o === c ? 1 : 0)+'">'+esc(o.head)+'</button>').join('');
+      qs.push('<div class="hq wg" data-k="'+esc('wg:'+L.ns+deHash('h|'+c.w))+'"><p class="hq-q">استمع: ما الكلمة؟ '+sayBtns(c.w, 'm')+'</p><div class="hq-os">'+opts+'</div><span class="hq-r" role="status"></span></div>');
+    }
+  }
+  return '<div class="wg-box"><div class="wg-h">'+langIcon('play')+'اختبر نفسك في هذه الكلمات</div>'+qs.join('')+'</div>';
+}
+const LANG_FENCES = ['de', 'en', 'words', 'dictate', 'speak', 'hear', 'read', 'yt', 'quiz', 'order', 'fill'];
 
 /* ---------- playing ---------- */
 let deAudio = null, deBtn = null, deTok = 0;
@@ -343,14 +463,14 @@ const deNorm = s => s.normalize('NFC').replace(/[„“”"«»]/g, '').replace(
 const deAscii = s => s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
 function dictCheck(li){
   const L = langOf(), shown = li.dataset.ans, want = L.norm(shown), got = L.norm(li.querySelector('input').value), res = li.querySelector('.dict-res');
-  if (!got){ res.textContent = 'اكتب اللي سمعته الأول.'; return; }
+  if (!got){ res.textContent = 'اكتب ما سمعته أولًا.'; return; }
   let ok = false, msg;
-  if (got === want){ ok = true; msg = '✓ بالظبط.'; }
-  else if (L.ascii(got) === L.ascii(want)){ ok = true; msg = '✓ صح، بس اكتب الحروف دي كده: '+shown; }
-  else if (got.toLowerCase() === want.toLowerCase()) msg = '✗ الكلام صح والحروف الكبيرة لأ. '+L.caseNote+' الصح: '+shown;
+  if (got === want){ ok = true; msg = '✓ صحيح تمامًا.'; }
+  else if (L.ascii(got) === L.ascii(want)){ ok = true; msg = '✓ صحيح، لكن اكتب هذه الحروف هكذا: '+shown; }
+  else if (got.toLowerCase() === want.toLowerCase()) msg = '✗ الكلمات صحيحة لكن الحروف الكبيرة ليست صحيحة. '+L.caseNote+' الصحيح: '+shown;
   else {
     const w = want.split(' '), g = got.split(' '), bad = w.filter((x, i) => L.ascii(x).toLowerCase() !== L.ascii(g[i] || '').toLowerCase());
-    msg = '✗ قارن كلمة كلمة. الكلمات اللي اختلفت: '+bad.join('، ')+'. الصح: '+shown;
+    msg = '✗ قارن كلمة بكلمة. الكلمات المختلفة: '+bad.join('، ')+'. الصحيح: '+shown;
   }
   res.textContent = msg;
   li.classList.toggle('ok', ok); li.classList.toggle('no', !ok);
@@ -368,12 +488,12 @@ function deForm(w){
 LANGS.de = {
   tts: 'de-DE', ns: '', adj: 'ألماني', keys: DE_KEYS, speech: deSpeech, norm: deNorm, ascii: deAscii, markIdx: deMarkIdx,
   artRe: /(^|, )(der|die|das)\b/g, articles: ['der', 'die', 'das'],
-  fixed: {Richtig: 'صح', Falsch: 'غلط', Ja: 'أيوه', Nein: 'لأ'},
+  fixed: {Richtig: 'صح', Falsch: 'خطأ', Ja: 'نعم', Nein: 'لا'},
   form: deForm, stem: s => s.replace(/(en|n)$/, ''),
-  exactNote: 'الحروف الكبيرة و ä ö ü ß بتفرق.', artNote: 'الأداة ناقصة. الاسم بيتحفظ بأداته.',
-  wordNote: 'بأداتها وجمعها', sayHint: ': بأداتها (der أو die أو das) وجمعها لو اسم',
-  dictNote: 'الحروف الكبيرة بتفرق في الألماني. مفيش ä في كيبوردك؟ دوس على الحرف من الزراير اللي تحت الخانة، أو اكتب ae (و oe و ue و ss) وهتتقبل مع تنبيه.',
-  caseNote: 'في الألماني كل اسم (Name, Land, Stadt) بيبدأ بحرف كبير، و Sie (حضرتك) كمان.'
+  exactNote: 'الحروف الكبيرة و ä ö ü ß مهمة.', artNote: 'الأداة ناقصة. يُحفظ الاسم مع أداته.',
+  wordNote: 'مع أداتها وجمعها', sayHint: ': مع أداتها (der أو die أو das) وجمعها إن كانت اسمًا',
+  dictNote: 'الحروف الكبيرة مهمة في الألمانية. لا يوجد ä في لوحة المفاتيح؟ اضغط على الحرف من الأزرار تحت الخانة، أو اكتب ae (و oe و ue و ss) وستُقبل مع تنبيه.',
+  caseNote: 'في الألمانية يبدأ كل اسم (Name, Land, Stadt) بحرف كبير، وكذلك Sie (حضرتك).'
 };
 
 /* ---------- recording (MediaRecorder; nothing leaves the device) ---------- */
@@ -384,23 +504,34 @@ async function spkRecord(li, btn){
   const st = deRec.get(li) || {};
   if (st.rec && st.rec.state === 'recording'){ st.rec.stop(); return; }
   const tx = btn.querySelector('.spk-tx'), time = btn.querySelector('.spk-time'), icon = btn.querySelector('.spk-i');
-  if (!navigator.mediaDevices || !window.MediaRecorder){ tx.textContent = 'المتصفح ده مبيسجّلش صوت'; return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder){ tx.textContent = 'هذا المتصفح لا يسجّل الصوت'; return; }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
-  catch (e){ tx.textContent = 'مفيش إذن للمايك (اسمح بيه من جنب العنوان وجرّب تاني)'; return; }
+  catch (e){ tx.textContent = 'لا يوجد إذن للميكروفون (اسمح به من جانب شريط العنوان وحاول مرة أخرى)'; return; }
   const chunks = [], rec = new MediaRecorder(stream);
   rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
   rec.onstop = () => {
     stream.getTracks().forEach(t => t.stop());
     if (st.url) URL.revokeObjectURL(st.url);
     st.url = URL.createObjectURL(new Blob(chunks, {type: rec.mimeType}));
-    clearInterval(st.tick); time.hidden = true; icon.innerHTML = SPK_MIC; tx.textContent = 'سجّل تاني'; btn.classList.remove('on');
+    clearInterval(st.tick); time.hidden = true; icon.innerHTML = SPK_MIC; tx.textContent = 'سجّل مرة أخرى'; btn.classList.remove('on');
     li.querySelector('.spk-me').hidden = li.querySelector('.spk-both').hidden = false;
   };
   st.rec = rec; deRec.set(li, st);
-  rec.start(); icon.innerHTML = SPK_STOP; tx.textContent = 'وقّف'; btn.classList.add('on');
+  rec.start(); icon.innerHTML = SPK_STOP; tx.textContent = 'أوقف'; btn.classList.add('on');
   const t0 = Date.now(); time.textContent = '0:00'; time.hidden = false;
   st.tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 60)+':'+String(s % 60).padStart(2, '0'); }, 250);
+}
+/* a tapped piece moves between the bank and the line; when the bank is empty the line is checked */
+function ordTap(t){
+  const li = t.closest('.ord'), a = li.querySelector('.ord-a'), b = li.querySelector('.ord-b'), r = li.querySelector('.hq-r');
+  if (li.classList.contains('ok')) return;
+  (t.parentElement === a ? b : a).appendChild(t);
+  li.classList.remove('bad'); r.textContent = '';
+  if (b.children.length) return;
+  const got = [...a.children].map(x => x.textContent).join(' ');
+  if (got === li.dataset.ans){ li.classList.add('ok'); r.textContent = '✓ صحيح'; store.set(li.dataset.k, '1'); }
+  else { li.classList.add('bad'); li.dataset.miss = +(li.dataset.miss || 0) + 1; r.textContent = '✗ الترتيب ليس صحيحًا. اضغط على الكلمة التي في غير مكانها لتعود، وحاول مرة أخرى.'; if (+li.dataset.miss >= 2) li.querySelector('.ord-show').hidden = false; }
 }
 function spkMine(li){ const st = deRec.get(li); if (!st || !st.url) return Promise.resolve(); deStop(); return new Promise(done => { const a = deAudio = new Audio(st.url); a.onended = a.onerror = done; a.play().catch(done); }); }
 
@@ -427,9 +558,18 @@ if (typeof document !== 'undefined'){
       const q = ho.closest('.hq'), ok = ho.dataset.ok === '1';
       q.querySelectorAll('.hq-o').forEach(b => b.classList.remove('picked', 'right', 'wrong'));
       ho.classList.add('picked', ok ? 'right' : 'wrong');
-      q.querySelector('.hq-r').textContent = ok ? '✓ صح' : q.closest('.read') ? '✗ لأ. ارجع للنص ودوّر على الجملة اللي بتتكلم عن ده' : '✗ لأ. اسمع تاني، وركّز في الكلمة اللي بتجاوب السؤال';
-      if (ok){ store.set(q.dataset.k, '1'); q.classList.add('hq-ok'); }
+      q.querySelector('.hq-r').textContent = ok ? '✓ صحيح' : q.classList.contains('qz') ? '✗ ليست صحيحة. راجع القاعدة وحاول مرة أخرى.' : q.classList.contains('wg') ? '✗ ليست صحيحة. انظر إلى البطاقة مرة أخرى وحاول.' : q.closest('.read') ? '✗ ليست صحيحة. ارجع إلى النص وابحث عن الجملة التي تتحدث عن ذلك.' : '✗ ليست صحيحة. استمع مرة أخرى، وركّز على الكلمة التي تجيب عن السؤال.';
+      if (ok){ store.set(q.dataset.k, '1'); q.classList.add('hq-ok'); const w = q.querySelector('.qz-why'); if (w) w.hidden = false; }
       return;
+    }
+    const fg = e.target.closest('.fl-go');
+    if (fg){ fillCheck(fg.closest('.fl')); return; }
+    const fs = e.target.closest('.fl-show');
+    if (fs){ const li = fs.closest('.fl'); li.querySelector('.hq-r').textContent = 'الحل: '+[...li.querySelectorAll('.fl-g')].map(g => g.dataset.ans.split('/').join(' أو ')).join(' | '); fs.hidden = true; return; }
+    const ot = e.target.closest('.ord-t');
+    if (ot){ ordTap(ot); return; }
+    const os = e.target.closest('.ord-show');
+    if (os){ const li = os.closest('.ord'); li.querySelector('.hq-r').textContent = 'الحل: '+li.dataset.ans; os.hidden = true; return;
     }
     const dg = e.target.closest('.dict-go');
     if (dg){ dictCheck(dg.closest('.dict')); return; }
@@ -440,5 +580,9 @@ if (typeof document !== 'undefined'){
     const bb = e.target.closest('.spk-both');
     if (bb){ const li = bb.closest('.spk'), s = li.querySelector('.say'); deSay(s.dataset.de, s.dataset.v, false, null, s.dataset.l || 'de').then(() => spkMine(li)); return; }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('.dict input')){ e.preventDefault(); dictCheck(e.target.closest('.dict')); } });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('.dict input')){ e.preventDefault(); dictCheck(e.target.closest('.dict')); }
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('.fl-g')){ e.preventDefault(); fillCheck(e.target.closest('.fl')); }
+  });
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('.fl-g')){ e.target.closest('.fl').querySelectorAll('.fl-g').forEach(g => g.classList.toggle('last', g === e.target)); } });
 }
