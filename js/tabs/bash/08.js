@@ -5,12 +5,469 @@ MORE("bash", [
       l: 2,
       n: "تطفي أو تعمل ريستارت بميعاد، وتشغّل أمر مرة واحدة بعدين، وتتابع حاجة لحد ما تتغير، وتخلي الجهاز ينبّهك لما شغلانة طويلة تخلص",
       projects: [
-        { lvl: 'صغير', t: R`مؤقّت`, what: R`فانكشن [[timer MIN "رسالة"]]: [[sleep]] بالدقايق، وبعدين [[notify-send]] و [[spd-say]] و [[printf '\a']]. ولو اتنادت من غير رقم صحيح تطبع طريقة الاستخدام. من درس «notify-send و spd-say».`, done: R`[[timer 1 test]] بعد دقيقة بيطلّع إشعار وصوت. [[timer abc]] بيطبع [[usage: timer MIN MSG]] ويخرج 1 من غير ما يستنى.` },
-        { lvl: 'صغير', t: R`لوحة السيرفر في الترمنال`, what: R`[[dash.sh]] فيه [[uptime]] و [[free -h]] و [[df -h /]] وآخر ٥ سطور من [[ss -tln]]، وبيتشغّل بـ [[watch -n 2 -d ./dash.sh]]. من درس «watch».`, done: R`الشاشة بتتحدّث كل ثانيتين والأرقام اللي بتتغير عليها تظليل، وأي أقسام فاضية (أمر مش موجود) بتطبع «مش متاح» بدل ما الشاشة تتكسر.` },
-        { lvl: 'متوسط', t: R`فاحص الكود وانت بتكتب`, what: R`[[inotifywait -m -r -e close_write]] على [[src/]] (من غير [[node_modules]] و [[.git]])، ولكل ملف [[.js]] [[node --check]] ولكل [[.sh]] [[bash -n]]، والنتيجة إشعار بـ [[ding]]. من دروس «inotifywait» و «notify-send و spd-say».`, done: R`حفظ ملف فيه غلطة بيطلّع إشعار فيه اسم الملف و [[exit 1]] في خلال ثانية. حفظ ملف سليم بيطلّع [[exit 0]]. وحفظ ملف جوه [[node_modules]] مبيعملش حاجة.` },
-        { lvl: 'متوسط', t: R`[[later]]: شغّل ده بعدين`, what: R`[[later.sh "TIME" command...]] بيجدول الأمر بـ [[at]] ويحوّل ناتجه وأخطاءه لـ [[~/logs/at.log]] بسطر فيه الوقت قبل كل تشغيل. و [[later.sh list]] بيطبع كل جوب من [[atq]] وجنبه الأمر بتاعه (من [[at -c]]). و [[later.sh cancel N]]. من درسي «at» و «shutdown».`, done: R`[[later.sh "now + 1 minute" df -h /]] وبعدين [[later.sh list]] بيطلّع الرقم وجنبه [[df -h /]]. بعد دقيقة [[~/logs/at.log]] فيه الوقت وناتج df. و [[cancel]] برقم مش موجود بيطبع غلط ويخرج 1.` },
-        { lvl: 'كبير', t: R`منظّم فولدر Downloads`, what: R`[[organize.sh]] بـ [[set -euo pipefail]]: بيراقب [[~/Downloads]] بـ [[inotifywait -m -e close_write,moved_to]]، ويرتّب كل ملف حسب امتداده (صور، فيديو، PDF، أرشيف، تاني)، ويسيب [[.part]] و [[.crdownload]] لحد ما يكمّلوا، ولو الاسم موجود يزود رقم بدل ما يكتب فوقه. فيه [[--dry-run]] (يطبع من غير ما ينقل)، و [[--once]] (يرتّب الموجود ويخرج)، ولوج بالوقت لكل نقل، وبيتشغّل في الخلفية بـ [[nohup]] أو user service. من دروس «inotifywait» و «notify-send و spd-say» ودروس الوحدات اللي فاتت.`, done: R`[[a.pdf]] مرتين: بيبقوا [[PDF/a.pdf]] و [[PDF/a-1.pdf]] ومفيش حاجة اتكتب فوق حاجة. [[x.part]] بيفضل مكانه لحد ما تغيّر اسمه لـ [[x.zip]] فيتنقل. [[--once]] مرتين ورا بعض: التانية بتطبع «مفيش جديد». [[--dry-run]] مبيغيّرش [[ls]]. واللوج فيه سطر لكل نقل بالوقت ومنين لفين.`, ext: R`زوّد قواعد من ملف config (امتداد ← فولدر)، أو إشعار بملخص كل ساعة، أو مسح الملفات اللي في «تاني» بعد ٣٠ يوم بـ [[find -mtime +30]] مع [[--dry-run]] الأول.` },
-        { lvl: 'فكرة', t: R`الجهاز بيكلّمك`, what: R`سكربت واحد بيتابع كذا حاجة ويقولك لما حاجة تحصل: الديسك عدّى ٩٠٪، أو build طويل خلص، أو ملف وصل لفولدر، أو موقع وقع. كل حاجة بإشعار وجملة بـ [[spd-say]]، وبحد أدنى بين التنبيهات عشان ميزعجكش.`, done: R`كل حدث بيطلّع تنبيه واحد بس (مش كل ثانية)، وتقدر تقفل أو تفتح أي نوع تنبيه من غير ما تعدّل الكود.`, ext: R`ابعت التنبيهات لموبايلك (مثلًا [[curl]] لبوت تليجرام أو ntfy)، أو خلّيه يتشغّل مع الدخول كـ user service.` },
+        { lvl: 'صغير', t: R`مؤقّت`, what: R`فانكشن [[timer MIN "رسالة"]]: [[sleep]] بالدقايق، وبعدين [[notify-send]] و [[spd-say]] و [[printf '\a']]. ولو اتنادت من غير رقم صحيح تطبع طريقة الاستخدام. من درس «notify-send و spd-say».`, done: R`[[timer 1 test]] بعد دقيقة بيطلّع إشعار وصوت. [[timer abc]] بيطبع [[usage: timer MIN MSG]] ويخرج 1 من غير ما يستنى.`, sol: R`**هتشوف إيه:** [[timer abc]] بيرجع على طول بطريقة الاستخدام وكود 1، و [[timer 1 test]] بيقولك هينبّهك امتى، وبعد دقيقة بالظبط إشعار وجملة وصوت bell وسطر في الترمنال.
+
+~~~bash timer.sh (حطه في ~/.bashrc أو source)
+# timer MIN "رسالة": استنى MIN دقيقة وبعدين نبّهني
+timer() {
+  local min="$1"; shift
+  if [[ ! "$min" =~ ^[0-9]+$ ]] || (( min == 0 )); then
+    echo "usage: timer MIN MSG" >&2
+    return 1
+  fi
+  local msg="$__{*:-الوقت خلص}"
+  echo "هنبّهك الساعة $(date -d "+$min minutes" +%H:%M): $msg"
+  sleep "$(( min * 60 ))"
+  notify-send -u critical "⏰ timer" "$msg" 2>/dev/null
+  spd-say "$msg" 2>/dev/null
+  printf '\a'
+  echo "⏰ $msg"
+}
+~~~
+
+~~~text الناتج (اتجرّب في container من غير شاشة: الإشعار والصوت فشلوا بهدوء وفضل السطر)
+$ source timer.sh
+$ time timer abc; echo "rc=$?"
+usage: timer MIN MSG
+
+real	0m0.000s
+rc=1
+$ timer 0 x; echo "rc=$?"
+usage: timer MIN MSG
+rc=1
+$ time timer 1 test
+هنبّهك الساعة 10:47: test
+⏰ test
+
+real	1m0.005s
+$ shellcheck -s bash timer.sh && echo shellcheck-clean
+shellcheck-clean
+~~~
+
+**كل حتة:** [[shift]] بيشيل الرقم فـ [[$*]] بقى الرسالة كلها حتى لو فيها مسافات. الـ regex [[^[0-9]+$]] بيرفض [[abc]] و [[1.5]] و [[-3]]، و [[min == 0]] بيرفض الصفر. [[return]] مش [[exit]] لأنها فانكشن في الشيل بتاعك ([[exit]] كان هيقفل الترمنال). [[date -d "+1 minutes"]] بيحسب وقت التنبيه. كل أداة تنبيه عليها [[2>/dev/null]]: اللي متاح يشتغل واللي مش موجود ميطلّعش غلط.
+
+**الغلطة الشائعة:** تشغّل [[timer 25 "استراحة"]] وتقفل الترمنال: الـ sleep بيموت معاه. لو عايزه يكمّل: [[timer 25 x &]] و [[disown]]، أو استخدم [[at]].` },
+        { lvl: 'صغير', t: R`لوحة السيرفر في الترمنال`, what: R`[[dash.sh]] فيه [[uptime]] و [[free -h]] و [[df -h /]] وآخر ٥ سطور من [[ss -tln]]، وبيتشغّل بـ [[watch -n 2 -d ./dash.sh]]. من درس «watch».`, done: R`الشاشة بتتحدّث كل ثانيتين والأرقام اللي بتتغير عليها تظليل، وأي أقسام فاضية (أمر مش موجود) بتطبع «مش متاح» بدل ما الشاشة تتكسر.`, sol: R`**هتشوف إيه:** ٤ أقسام بعناوين، بتتحدّث كل ثانيتين والأرقام اللي اتغيرت (الوقت، الـ load) متظللة. وقسم أمره مش موجود بيكتب «مش متاح» والباقي بيكمّل.
+
+~~~bash dash.sh
+#!/usr/bin/env bash
+# dash.sh: لوحة صغيرة للسيرفر؛ شغّلها بـ: watch -n 2 -d ./dash.sh
+part() {                       # part "العنوان" أمر...
+  echo "== $1"; shift
+  if command -v "$1" >/dev/null 2>&1; then
+    "$@" 2>&1
+  else
+    echo "مش متاح ($1 مش موجود)"
+  fi
+  echo
+}
+part "uptime"      uptime
+part "الذاكرة"     free -h
+part "الديسك"      df -h /
+part "البورتات"    bash -c 'ss -tln | tail -5'
+~~~
+
+~~~text الناتج (اتجرّب: ./dash.sh لوحده)
+== uptime
+ 10:47:56 up  1:22,  0 user,  load average: 0.04, 0.02, 0.00
+
+== الذاكرة
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.0Gi        14Gi       3.8Mi       553Mi        14Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+== الديسك
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G  8.7G  948G   1% /
+
+== البورتات
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      5            0.0.0.0:8080      0.0.0.0:*
+LISTEN 0      5            0.0.0.0:8090      0.0.0.0:*
+~~~
+
+~~~text قسم أمره مش متسطب (part "حرارة" sensors)
+== حرارة
+مش متاح (sensors مش موجود)
+~~~
+
+~~~text مع watch (اتسجّل بـ script لمدة ٥ ثواني)
+$ watch -n 2 -d ./dash.sh      # أول سطر: Every 2.0s: ./dash.sh   ... وفيه 3 تظليلات اتسجلت
+~~~
+
+**كل حتة:** [[part]] بتاخد العنوان وبعده الأمر كـ arguments منفصلة، و [[command -v "$1"]] بيتأكد إن البرنامج موجود قبل ما يشغّله، فلو مش موجود القسم بيكتب «مش متاح» بدل [[command not found]] في نص الشاشة. [[2>&1]] عشان أخطاء الأمر تظهر جوه watch (watch بيعرض الـ stdout بس). [[bash -c '...']] للبورتات لأن فيها pipe، والـ pipe مينفعش يتبعت كـ arguments. و [[watch -d]] بيظلل الحروف اللي اتغيرت بين لفتين.
+
+**الغلطة الشائعة:** تشغّل [[watch -n 2 dash.sh]] من غير [[./]]: watch بيشغّل الأمر بـ [[sh -c]]، والفولدر الحالي مش في PATH، فهيطلع [[not found]].` },
+        { lvl: 'متوسط', t: R`فاحص الكود وانت بتكتب`, what: R`[[inotifywait -m -r -e close_write]] على [[src/]] (من غير [[node_modules]] و [[.git]])، ولكل ملف [[.js]] [[node --check]] ولكل [[.sh]] [[bash -n]]، والنتيجة إشعار بـ [[ding]]. من دروس «inotifywait» و «notify-send و spd-say».`, done: R`حفظ ملف فيه غلطة بيطلّع إشعار فيه اسم الملف وكود غير صفر في خلال ثانية ([[bash -n]] بيرجّع 2 و [[node --check]] بيرجّع 1). حفظ ملف سليم بيطلّع [[exit 0]]. وحفظ ملف جوه [[node_modules]] مبيعملش حاجة.`, sol: R`**هتشوف إيه:** سطر «براقب src» وبعدين مع كل حفظ لملف [[.sh]] أو [[.js]] تنبيه فيه اسمه والكود: السليم 0، اللي فيه غلطة 2 (bash) أو 1 (node) والغلط نفسه تحته. ملفات [[node_modules]] و [[.txt]] مبيحصلهاش حاجة.
+
+~~~bash check-watch.sh
+#!/usr/bin/env bash
+# check-watch.sh [DIR]: كل ما ملف .js أو .sh يتحفظ جوه DIR (افتراضي src) افحصه
+dir="$__{1:-src}"
+[[ -d "$dir" ]] || { echo "مفيش فولدر: $dir" >&2; exit 1; }
+# shellcheck source=/dev/null
+source ~/.ding.sh                     # فيها فانكشن ding من درس notify-send
+
+check() {                             # check FILE: بترجّع كود الفحص
+  case "$1" in
+    *.js) if command -v node >/dev/null; then node --check "$1"
+          else echo "node مش متسطب، هتخطّى $1" >&2; return 0; fi ;;
+    *.sh) bash -n "$1" ;;
+    *)    return 0 ;;
+  esac
+}
+
+echo "براقب $dir ... (Ctrl+C للخروج)"
+inotifywait -q -m -r -e close_write,moved_to \
+    --exclude '/(node_modules|\.git)/' --format '%w%f' "$dir" |
+while read -r f; do
+  case "$f" in *.js|*.sh) ;; *) continue ;; esac
+  check "$f" 2>&1 | sed 's/^/  /'
+  rc=$__{PIPESTATUS[0]}
+  (exit "$rc"); ding "$__{f##*/}"        # مش $(basename): الـ $( ) كانت هتمسح $?
+done
+~~~
+
+~~~text الناتج (اتجرّب: حفظت good.sh، lib/bad.sh ناقصه fi، node_modules/pkg/x.sh، notes.txt، app.js)
+$ cat watch.log
+براقب src ... (Ctrl+C للخروج)
+[ding] good.sh: exit 0
+  src/lib/bad.sh: line 3: syntax error: unexpected end of file
+[ding] bad.sh: exit 2
+  node مش متسطب، هتخطّى src/app.js
+[ding] app.js: exit 0
+$ ./check-watch.sh nosuch; echo "rc=$?"
+مفيش فولدر: nosuch
+rc=1
+~~~
+
+~~~text node --check لوحده (اتجرّب في node:22-alpine)
+$ echo "let a = ;" > a.js; node --check a.js; echo "rc=$?"
+/a.js:1
+let a = ;
+        ^
+
+SyntaxError: Unexpected token ';'
+rc=1
+~~~
+
+**كل حتة:** [[-r]] بيراقب الفولدرات اللي جوه كمان، و [[--exclude]] regex على المسار الكامل فـ [[/(node_modules|\.git)/]] بيشيلهم من البداية (inotify مبيحطش watch جواهم أصلًا، وده مهم لأن node_modules فيه آلاف الفولدرات). [[%w%f]] = الفولدر + الاسم = مسار كامل. [[bash -n]] و [[node --check]] بيقروا الملف ويتأكدوا من الصيغة من غير ما يشغّلوه. [[sed 's/^/  /']] بيزق الغلط لجوه عشان يبان تحت اسم الملف، بس كده الـ [[$?]] بقى بتاع sed، فـ [[$__{PIPESTATUS[0]}]] بيجيب كود [[check]]. و [[(exit "$rc")]] بيرجّع الكود ده لـ [[$?]] عشان ding تقراه.
+
+**الغلطة اللي ظهرت في التجربة:** أول نسخة كانت [[ding "$(basename "$f")"]]، والملف الغلط طلع [[exit 0]]. بـ [[bash -x]] بان إن [[rc=2]] صح، بس جوه ding [[local rc=0]]: الـ [[$( )]] اتنفذت قبل ding ومسحت الكود. [[$__{f##*/}]] بيعمل نفس شغل basename من غير ما يشغّل أمر.
+
+**الغلطة الشائعة:** تراقب [[modify]]: محرر واحد بيعمل كذا MODIFY في الحفظة الواحدة، فالفحص يجري ٣ مرات وأحيانًا على ملف نصه مكتوب.` },
+        { lvl: 'متوسط', t: R`[[later]]: شغّل ده بعدين`, what: R`[[later.sh "TIME" command...]] بيجدول الأمر بـ [[at]] ويحوّل ناتجه وأخطاءه لـ [[~/logs/at.log]] بسطر فيه الوقت قبل كل تشغيل. و [[later.sh list]] بيطبع كل جوب من [[atq]] وجنبه الأمر بتاعه (من [[at -c]]). و [[later.sh cancel N]]. من درسي «at» و «shutdown».`, done: R`[[later.sh "now + 1 minute" df -h /]] وبعدين [[later.sh list]] بيطلّع الرقم وجنبه [[df -h /]]. بعد دقيقة [[~/logs/at.log]] فيه الوقت وناتج df. و [[cancel]] برقم مش موجود بيطبع غلط ويخرج 1.`, sol: R`**هتشوف إيه:** [[later.sh "TIME" cmd]] بيرد بـ [[job N at ...]]، و [[list]] بيطلّع كل جوب وجنبه أمرك (مش السكربت الطويل بتاع at)، و [[cancel]] برقم غلط بيقول وبيخرج 1، وبعد الميعاد [[~/logs/at.log]] فيه سطر [[---]] بالوقت والأمر وتحته الناتج.
+
+~~~bash later.sh
+#!/usr/bin/env bash
+# later.sh "TIME" command...   جدول أمر بـ at وناتجه يروح ~/logs/at.log
+# later.sh list                 الجوبز المستنية والأمر بتاع كل واحدة
+# later.sh cancel N             الغي جوب
+set -uo pipefail
+log=~/logs/at.log
+
+shq() {                 # تنصيص يفهمه /bin/sh (اللي at بيشغّل بيه): كل ' بتبقى '\''
+  local out="" a
+  for a in "$@"; do out+="'$__{a//\'/\'\\\'\'}' "; done
+  printf '%s' "$__{out% }"
+}
+mkdir -p ~/logs
+
+case "$__{1:-}" in
+  ""|-h|--help)
+    echo "usage: later.sh \"TIME\" command... | list | cancel N" >&2; exit 1 ;;
+  list)
+    atq | sort -n | while read -r n rest; do
+      cmd=$(at -c "$n" | grep -F '# later:' | head -1 | cut -d' ' -f3-)
+      printf '%-4s %s   %s\n' "$n" "$rest" "$__{cmd:-?}"
+    done
+    exit 0 ;;
+  cancel)
+    n="$__{2:?usage: later.sh cancel N}"
+    if atq | cut -f1 | grep -qx -- "$n"; then
+      atrm "$n" && echo "اتلغى $n"
+    else
+      echo "مفيش جوب رقم $n" >&2; exit 1
+    fi ;;
+  *)
+    when="$1"; shift
+    (( $# )) || { echo "ناقص الأمر بعد الوقت" >&2; exit 1; }
+    cmd=$(shq "$@")                   # كل كلمة متنصّصة عشان المسافات والـ ' تفضل زي ما هي
+    out=$({
+      echo "# later: $*"
+      echo "{ echo \"--- \$(date '+%F %T')\" $(shq "$*"); $cmd; } >> $(shq "$log") 2>&1"
+    } | at "$when" 2>&1)
+    if grep -q '^job ' <<<"$out"; then
+      grep -o 'job [0-9]*.*' <<<"$out"
+    else
+      echo "at رفض الميعاد: $out" >&2; exit 1
+    fi ;;
+esac
+~~~
+
+~~~text الناتج (اتجرّب، من غير LANG زي السيرفرات)
+$ ./later.sh "now + 1 minute" echo "it's  done، خلاص"
+job 11 at Wed Dec 23 11:03:00 2026
+$ ./later.sh "now + 1 minute" df -h /
+job 12 at Wed Dec 23 11:03:00 2026
+$ ./later.sh list
+11   Wed Dec 23 11:03:00 2026 a ali   echo it's  done، خلاص
+12   Wed Dec 23 11:03:00 2026 a ali   df -h /
+$ at -c 11 | tail -3
+# later: echo it's  done، خلاص
+{ echo "--- $(date '+%F %T')" 'echo it'\''s  done، خلاص'; 'echo' 'it'\''s  done، خلاص'; } >> '/home/ali/logs/at.log' 2>&1
+
+$ ./later.sh cancel 999; echo "rc=$?"
+مفيش جوب رقم 999
+rc=1
+$ ./later.sh "bad time" ls; echo "rc=$?"
+at رفض الميعاد: syntax error. Last token seen: b
+Garbled time
+rc=1
+$ ./later.sh "now + 1 minute"; echo "rc=$?"
+ناقص الأمر بعد الوقت
+rc=1
+$ cat ~/logs/at.log          # بعد الدقيقة
+--- 2026-12-23 11:03:00 echo it's  done، خلاص
+it's  done، خلاص
+--- 2026-12-23 11:03:00 df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G  8.7G  948G   1% /
+~~~
+
+**كل حتة:** [[case]] على أول كلمة: [[list]] و [[cancel]] أوامر، وأي حاجة تانية ميعاد. سطر [[# later: ...]] تعليق بيتحط في أول الجوب، فـ sh بيتجاهله وقت التنفيذ، و [[list]] بيلاقيه بـ [[grep -F]] في [[at -c]] بدل ما يحاول يفهم السكربت كله. [[shq]] بيحط كل كلمة بين [[' ']] (نفس فكرة remind)، فالمسافتين في «two  spaces» والـ [[']] والعربي وصلوا زي ما هم. [[\$(date ...)]] متهرّبة عشان تتفك وقت التشغيل. و [[cancel]] بيتأكد من [[atq]] الأول لأن [[atrm]] برقم مش موجود بيطبع رسالة بس.
+
+**الغلطة اللي ظهرت في التجربة:** أول نسخة كانت [[... | at "$when" 2>&1 | grep -o 'job ...']]، والميعاد الغلط خرج 1 **من غير أي رسالة**: الـ grep بلع غلط at. دلوقتي الناتج بيتحفظ في [[out]] وبيتطبع لو مفيهوش [[job]]. ونسخة تانية كانت بـ [[printf %q]] ووقعت في نفس فخ [[$'...']] اللي في درس at.
+
+**الغلطة الشائعة:** جوبين في نفس الدقيقة بيكتبوا في نفس اللوج في نفس الوقت، فالسطور بتتلخبط (في تشغيلة من التجارب سطري [[---]] بتوع الجوبين جم ورا بعض والنواتج الاتنين بعدهم). لو ده مهم، خلّي كل جوب يكتب في ملف باسم رقمه، أو استخدم [[flock]].` },
+        { lvl: 'كبير', t: R`منظّم فولدر Downloads`, what: R`[[organize.sh]] بـ [[set -euo pipefail]]: بيراقب [[~/Downloads]] بـ [[inotifywait -m -e close_write,moved_to]]، ويرتّب كل ملف حسب امتداده (صور، فيديو، PDF، أرشيف، تاني)، ويسيب [[.part]] و [[.crdownload]] لحد ما يكمّلوا، ولو الاسم موجود يزود رقم بدل ما يكتب فوقه. فيه [[--dry-run]] (يطبع من غير ما ينقل)، و [[--once]] (يرتّب الموجود ويخرج)، ولوج بالوقت لكل نقل، وبيتشغّل في الخلفية بـ [[nohup]] أو user service. من دروس «inotifywait» و «notify-send و spd-say» ودروس الوحدات اللي فاتت.`, done: R`[[a.pdf]] مرتين: بيبقوا [[PDF/a.pdf]] و [[PDF/a-1.pdf]] ومفيش حاجة اتكتب فوق حاجة. [[x.part]] بيفضل مكانه لحد ما تغيّر اسمه لـ [[x.zip]] فيتنقل. [[--once]] مرتين ورا بعض: التانية بتطبع «مفيش جديد». [[--dry-run]] مبيغيّرش [[ls]]. واللوج فيه سطر لكل نقل بالوقت ومنين لفين.`, ext: R`زوّد قواعد من ملف config (امتداد ← فولدر)، أو إشعار بملخص كل ساعة، أو مسح الملفات اللي في «تاني» بعد ٣٠ يوم بـ [[find -mtime +30]] مع [[--dry-run]] الأول.`, sol: R`**هتشوف إيه:** [[--dry-run]] بيطبع كل نقلة ومبيغيّرش حاجة. [[--once]] بيرتّب ويخرج، ومرة تانية «مفيش جديد». نفس الاسم بيبقى [[a-1.pdf]] و [[a-2.pdf]]. [[x.part]] بيفضل مكانه، ولما يتعمله rename لـ [[.zip]] بيتنقل في ساعتها. وكل نقلة في [[.organize.log]] بالوقت.
+
+~~~bash organize.sh
+#!/usr/bin/env bash
+# organize.sh [--once] [--dry-run] [DIR]
+#   من غير --once: بيرتّب الموجود وبعدين بيراقب DIR ويرتّب كل ملف جديد
+#   --once: يرتّب الموجود ويخرج     --dry-run: يطبع اللي هيعمله من غير ما ينقل (ويخرج)
+set -euo pipefail
+
+once=0 dry=0
+while (( $# )); do
+  case "$1" in
+    --once)    once=1 ;;
+    --dry-run) dry=1 ;;
+    -h|--help) echo "usage: organize.sh [--once] [--dry-run] [DIR]"; exit 0 ;;
+    -*)        echo "خيار مش معروف: $1" >&2; exit 2 ;;
+    *)         break ;;
+  esac
+  shift
+done
+dir="$__{1:-$HOME/Downloads}"
+[[ -d "$dir" ]] || { echo "مفيش فولدر: $dir" >&2; exit 1; }
+log="$dir/.organize.log"
+
+folder_for() {                         # folder_for NAME: الفولدر حسب الامتداد
+  local ext="$__{1##*.}"
+  [[ "$1" == *.* ]] || ext=""
+  case "$__{ext,,}" in                   # ,, = حروف صغيرة: JPG زي jpg
+    jpg|jpeg|png|gif|webp|svg) echo "صور" ;;
+    mp4|mkv|webm|mov|avi)      echo "فيديو" ;;
+    pdf)                       echo "PDF" ;;
+    zip|tar|gz|tgz|xz|7z|rar)  echo "أرشيف" ;;
+    *)                         echo "تاني" ;;
+  esac
+}
+
+free_name() {                          # free_name DEST_DIR NAME: اسم مش موجود
+  local d="$1" name="$2" base ext n=1
+  [[ -e "$d/$name" ]] || { echo "$name"; return; }
+  if [[ "$name" == ?*.* ]]; then base="$__{name%.*}" ext=".$__{name##*.}"
+  else base="$name" ext=""; fi
+  while [[ -e "$d/$base-$n$ext" ]]; do (( n++ )); done
+  echo "$base-$n$ext"
+}
+
+move_one() {                           # move_one NAME: بيرجع 0 لو نقل، 1 لو اتخطّى
+  local name="$1" src="$dir/$1" sub dest
+  [[ -f "$src" ]] || return 1          # اتمسح أو اتنقل قبل ما نوصله، أو فولدر
+  case "$name" in
+    .*|*.part|*.crdownload|*.tmp) return 1 ;;   # مخفي أو لسه بيتحمّل
+  esac
+  sub=$(folder_for "$name")
+  dest=$(free_name "$dir/$sub" "$name")
+  if (( dry )); then
+    echo "[dry-run] $name -> $sub/$dest"
+    return 0
+  fi
+  mkdir -p "$dir/$sub"
+  mv -n -- "$src" "$dir/$sub/$dest"
+  echo "$(date '+%F %T') $name -> $sub/$dest" | tee -a "$log"
+}
+
+sort_existing() {
+  local f moved=0
+  for f in "$dir"/*; do
+    [[ -f "$f" ]] || continue
+    if move_one "$__{f##*/}"; then (( ++moved )); fi
+  done
+  (( moved )) || echo "مفيش جديد"
+}
+
+sort_existing
+(( once || dry )) && exit 0          # dry-run مالوش معنى في المراقبة: بيرتّب مرة ويخرج
+
+command -v inotifywait >/dev/null || { echo "محتاج inotify-tools" >&2; exit 1; }
+echo "براقب $dir ... (Ctrl+C للخروج)"
+exec 3< <(inotifywait -q -m -e close_write,moved_to --format '%f' "$dir")
+watcher=$!
+trap 'kill "$watcher" 2>/dev/null' EXIT
+while read -r name <&3; do
+  move_one "$name" || true
+done
+~~~
+
+~~~text الناتج (اتجرّب على فولدر dl فيه: a.pdf photo.JPG movie.mkv notes x.part "my file.zip" .hidden)
+$ shellcheck organize.sh && echo shellcheck-clean
+shellcheck-clean
+$ ./organize.sh --dry-run dl
+[dry-run] a.pdf -> PDF/a.pdf
+[dry-run] movie.mkv -> فيديو/movie.mkv
+[dry-run] my file.zip -> أرشيف/my file.zip
+[dry-run] notes -> تاني/notes
+[dry-run] photo.JPG -> صور/photo.JPG
+$ ls -A dl
+.hidden  a.pdf  movie.mkv  my file.zip  notes  photo.JPG  x.part
+$ ./organize.sh --once dl
+2026-12-23 10:55:13 a.pdf -> PDF/a.pdf
+2026-12-23 10:55:13 movie.mkv -> فيديو/movie.mkv
+2026-12-23 10:55:13 my file.zip -> أرشيف/my file.zip
+2026-12-23 10:55:13 notes -> تاني/notes
+2026-12-23 10:55:13 photo.JPG -> صور/photo.JPG
+$ ./organize.sh --once dl
+مفيش جديد
+$ touch dl/a.pdf; ./organize.sh --once dl
+2026-12-23 10:55:13 a.pdf -> PDF/a-1.pdf
+~~~
+
+~~~text وضع المراقبة (اتجرّب: ./organize.sh dl في الخلفية)
+$ echo data > dl/a.pdf
+$ echo part > dl/big.part; ls dl
+PDF  big.part  x.part  أرشيف  تاني  صور  فيديو
+$ mv dl/big.part dl/big.zip
+$ printf 'x' > dl/song.mp4
+$ cat run.log
+مفيش جديد
+براقب dl ... (Ctrl+C للخروج)
+2026-12-23 10:55:14 a.pdf -> PDF/a-2.pdf
+2026-12-23 10:55:15 big.zip -> أرشيف/big.zip
+2026-12-23 10:55:15 song.mp4 -> فيديو/song.mp4
+$ ls dl/PDF
+a-1.pdf  a-2.pdf  a.pdf
+$ kill -- -$W; pgrep -a inotifywait || echo "مفيش inotifywait فاضل"
+مفيش inotifywait فاضل
+$ ./organize.sh --bogus dl; echo "rc=$?"
+خيار مش معروف: --bogus
+rc=2
+~~~
+
+**كل حتة:**
+- لوب الخيارات بـ [[while (( $# ))]] و [[shift]]: أي ترتيب ([[--once --dry-run dl]] أو العكس)، وأول حاجة مش خيار هي الفولدر.
+- [[folder_for]]: [[$__{1##*.}]] الامتداد و [[$__{ext,,}]] حروف صغيرة، فـ [[photo.JPG]] راح «صور». ملف من غير نقطة ([[notes]]) امتداده فاضي فراح «تاني».
+- [[free_name]] بيجرّب [[a-1.pdf]] و [[a-2.pdf]] لحد ما يلاقي اسم فاضي، و [[mv -n]] حماية تانية: لو حصل سباق ميكتبش فوق حاجة.
+- [[move_one]] بيتخطّى المخفي (فاللوج نفسه [[.organize.log]] ميتنقلش) و [[.part]] و [[.crdownload]]. المتصفح لما يخلّص بيعمل rename، وده حدث [[moved_to]]، فالملف بيتنقل ساعتها.
+- [[sort_existing]] بيعد النقلات، وصفر = «مفيش جديد».
+- المراقبة بـ [[exec 3< <( )]] و [[trap]] زي درس inotifywait، عشان [[inotifywait]] ميفضلش شغال بعد ما السكربت يموت.
+
+**الغلطات اللي ظهرت في التجربة:**
+- أول نسخة [[--dry-run]] من غير [[--once]] دخلت وضع المراقبة وفضلت شغالة للأبد. دلوقتي [[dry-run]] بيرتّب مرة ويخرج.
+- مع [[set -e]]، [[(( moved++ ))]] لما moved = 0 بترجّع 1 (قيمة التعبير قبل الزيادة = 0 = «false») والسكربت بيموت ساكت. اتجرّب: [[bash -ec 'm=0; (( m++ )); echo reached']] مطبعش حاجة وخرج 1، و [[(( ++m ))]] طبع [[reached 1]].
+
+**تشغيله في الخلفية:** [[nohup ~/bin/organize.sh > /dev/null 2>&1 &]]، أو user service بـ [[ExecStart=%h/bin/organize.sh]] و [[systemctl --user enable --now organize]] (من وحدة systemctl).
+
+**الغلطة الشائعة:** ترتّب على [[create]]: الملف بيتنقل وهو لسه بيتكتب، والبرنامج اللي بيكتبه يكمّل في مكان مالوش وجود أو يطلع غلط.` },
+        { lvl: 'فكرة', t: R`الجهاز بيكلّمك`, what: R`سكربت واحد بيتابع كذا حاجة ويقولك لما حاجة تحصل: الديسك عدّى ٩٠٪، أو build طويل خلص، أو ملف وصل لفولدر، أو موقع وقع. كل حاجة بإشعار وجملة بـ [[spd-say]]، وبحد أدنى بين التنبيهات عشان ميزعجكش.`, done: R`كل حدث بيطلّع تنبيه واحد بس (مش كل ثانية)، وتقدر تقفل أو تفتح أي نوع تنبيه من غير ما تعدّل الكود.`, ext: R`ابعت التنبيهات لموبايلك (مثلًا [[curl]] لبوت تليجرام أو ntfy)، أو خلّيه يتشغّل مع الدخول كـ user service.`, sol: R`**هتشوف إيه:** سطر لكل حدث وقت ما يحصل: الديسك عدّى الحد، ملفات وصلت، الموقع وقع أو رجع. نفس الحدث مبيتكررش قبل فترة الـ cooldown، وتقفل أي نوع بسطر في ملف الإعدادات.
+
+~~~bash alerts.sh
+#!/usr/bin/env bash
+# alerts.sh: بيتابع كذا حاجة وينبّهك مرة واحدة لكل حدث
+#   الإعدادات في ~/.config/alerts.conf (سطر لكل نوع: disk=on / inbox=off / site=on)
+set -uo pipefail
+conf="$__{ALERTS_CONF:-$HOME/.config/alerts.conf}"
+every="$__{ALERTS_EVERY:-30}"          # كل كام ثانية يفحص
+cooldown="$__{ALERTS_COOLDOWN:-600}"   # أقل وقت بين تنبيهين من نفس النوع
+disk_max="$__{DISK_MAX:-90}"
+inbox="$__{INBOX:-$HOME/inbox}"
+site="$__{SITE:-http://127.0.0.1:8000}"
+
+declare -A last=()                   # آخر مرة نبّهنا فيها لكل نوع
+declare -A state=()                  # آخر حالة شفناها (عشان ننبّه على التغيير بس)
+
+enabled() {                          # enabled TYPE: مفتوح في الإعدادات؟ (الافتراضي on)
+  local v
+  v=$(grep -E "^$1=" "$conf" 2>/dev/null | tail -1 | cut -d= -f2)
+  [[ "$__{v:-on}" == on ]]
+}
+
+say() {                              # say TYPE "رسالة": تنبيه واحد مع حد أدنى بين التنبيهات
+  local type="$1" msg="$2" now=$SECONDS
+  enabled "$type" || return 0
+  if [[ -n "$__{last[$type]:-}" ]] && (( now - last[$type] < cooldown )); then
+    return 0
+  fi
+  last[$type]=$now
+  echo "$(date +%T) [$type] $msg"
+  notify-send -u critical "$type" "$msg" 2>/dev/null || true
+  spd-say "$msg" 2>/dev/null || true
+}
+
+check_disk() {
+  local use
+  use=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+  (( use >= disk_max )) && say disk "الديسك وصل $__{use}%"
+}
+
+check_inbox() {
+  local n
+  n=$(find "$inbox" -maxdepth 1 -type f 2>/dev/null | wc -l)
+  if [[ -n "$__{state[inbox]:-}" ]] && (( n > state[inbox] )); then
+    say inbox "وصل $(( n - state[inbox] )) ملف جديد في $inbox"
+  fi
+  state[inbox]=$n
+}
+
+check_site() {
+  local now=down
+  curl -sf -o /dev/null --max-time 3 "$site" && now=up
+  if [[ -n "$__{state[site]:-}" && "$now" != "$__{state[site]}" ]]; then
+    say site "الموقع بقى $now"
+  fi
+  state[site]=$now
+}
+
+while :; do
+  check_disk; check_inbox; check_site
+  sleep "$every"
+done
+~~~
+
+~~~text الناتج (اتجرّب بأرقام صغيرة عشان كله يحصل في ١٠ ثواني: يفحص كل ثانية، cooldown ٤ ثواني، حد الديسك 1%)
+$ ALERTS_CONF=$PWD/alerts.conf ALERTS_EVERY=1 ALERTS_COOLDOWN=4 DISK_MAX=1 ./alerts.sh &
+# بعد ثانية ونص: touch ~/inbox/1.txt ~/inbox/2.txt
+# بعدها: python3 -m http.server 8000 اشتغل، وبعد ٢ ثانية disk=off في alerts.conf، وبعد ٤ السيرفر اتقفل
+10:55:36 [disk] الديسك وصل 1%
+10:55:38 [inbox] وصل 2 ملف جديد في /home/ali/inbox
+10:55:39 [site] الموقع بقى up
+10:55:40 [disk] الديسك وصل 1%
+10:55:45 [site] الموقع بقى down
+~~~
+
+**كل حتة:**
+- [[declare -A]] = associative array (مفتاح نص): «last[disk]» وقت آخر تنبيه للديسك، «state[site]» آخر حالة للموقع.
+- الديسك حالة مستمرة، فالـ cooldown هو اللي بيمنع التكرار: اتنبّه 36 وبعد ٤ ثواني 40، وبعدين سكت لما [[disk=off]] اتكتب في الملف (الملف بيتقري في كل تنبيه، فالتغيير بيشتغل من غير ريستارت).
+- الـ inbox والموقع **أحداث**: بننبّه على التغيير بس (عدد زاد، up بقت down)، وأول لفة بتسجّل الحالة من غير تنبيه عشان التشغيل ميطلّعش إنذار كاذب.
+- كل الإعدادات متغيرات بيئة ليها قيم افتراضية، فالتجربة بأرقام صغيرة من غير ما تعدّل الكود.
+
+**التوسعة:** «build طويل خلص» ممكن يبقى نوع تاني بيراقب ملف علامة بيعمله الـ build في الآخر ([[make && touch ~/.build-done]]). وللموبايل: سطر [[curl -d "$msg" https://ntfy.sh/topic-name]] جوه [[say]].
+
+**الغلطة الشائعة:** تنبّه في كل لفة على أي حالة سيئة من غير cooldown ومن غير «اتغيرت؟»: الديسك المليان هيطلّع إشعار كل ٣٠ ثانية طول الليل، فتقفل التنبيهات كلها وتفوّت الحاجة المهمة.` },
       ],
       items: [
         {
@@ -35,9 +492,102 @@ sudo systemctl reboot
 systemctl suspend`,
           try: R`على جهازك (مش سيرفر): جدول إطفاء بعد ١٠ دقايق برسالة، واتأكد بـ [[shutdown --show]]، وبعدين الغيه واتأكد إنه اتلغى.`,
           practice: [
-            { lvl: 'سريع', t: R`على جهازك (مش سيرفر عليه ناس): جدول إطفاء بعد ٣٠ دقيقة برسالة ([[sudo shutdown -h +30 "test"]])، واتأكد بـ [[shutdown --show]]، والغيه بـ [[sudo shutdown -c]].`, done: R`[[shutdown --show]] بيطبع ميعاد بعد ٣٠ دقيقة من دلوقتي بالظبط. بعد [[-c]] نفس الأمر مبقاش بيطلّع ميعاد، والجهاز فضل شغال.` },
-            { lvl: 'تطبيق', t: R`سكربت للسيرفر بيجدول ريستارت الساعة ٤ الفجر **بس لو** أوبونتو قال إنه محتاج، يعني لو الملف [[/var/run/reboot-required]] موجود (بيتعمل بعد تحديث الكيرنل أو مكتبات مهمة).`, done: R`على جهاز مفيهوش الملف السكربت بيطبع «مش محتاج ريستارت» ويخرج 0 من غير ما يجدول حاجة. ولو عملت الملف بإيدك للتجربة ([[sudo touch /var/run/reboot-required]]) [[shutdown --show]] بيطلّع ميعاد الساعة ٤:٠٠. وفي الآخر الغيه بـ [[shutdown -c]] وامسح الملف.` },
-            { lvl: 'تحدي', t: R`«اطفي لما يخلص»: سكربت بياخد PID لشغلانة طويلة (تحميل أو باك أب)، يستنى بـ [[kill -0]] كل ١٠ ثواني لحد ما تخلص، وبعدين يجدول [[shutdown -h +5]] برسالة، عشان يبقى عندك ٥ دقايق تلغي لو غيّرت رأيك.`, done: R`جرّبه على [[sleep 30 &]]: طول ما الـ sleep شغال [[shutdown --show]] مفيهوش حاجة. بعد حوالي ٣٠ ثانية بيطلّع ميعاد بعد ٥ دقايق، و [[sudo shutdown -c]] بيلغيه. ورقم PID مش موجود بيطلّع رسالة غلط ويخرج 1 من غير ما يجدول.` },
+            { lvl: 'سريع', t: R`على جهازك (مش سيرفر عليه ناس): جدول إطفاء بعد ٣٠ دقيقة برسالة ([[sudo shutdown -h +30 "test"]])، واتأكد بـ [[shutdown --show]]، والغيه بـ [[sudo shutdown -c]].`, done: R`[[shutdown --show]] بيطبع ميعاد بعد ٣٠ دقيقة من دلوقتي بالظبط. بعد [[-c]] نفس الأمر مبقاش بيطلّع ميعاد، والجهاز فضل شغال.`, sol: R`~~~bash
+date +%T
+sudo shutdown -h +30 "test"
+shutdown --show
+sudo shutdown -c
+shutdown --show; echo $?
+~~~
+
+~~~text الناتج (container فيه systemd، اتجرّب)
+10:39:54
+Shutdown scheduled for Wed 2026-12-23 11:09:54 UTC, use 'shutdown -c' to cancel.
+Shutdown scheduled for Wed 2026-12-23 11:09:54 UTC, use 'shutdown -c' to cancel.
+No scheduled shutdown.
+1
+~~~
+
+**ليه كده:** [[+30]] يعني بعد ٣٠ دقيقة من **اللحظة دي** (10:39:54 بقت 11:09:54 بالثانية)، و [[-h]] يعني halt/إطفاء. الرسالة بتتبعت لكل اللي فاتحين ترمنال على الجهاز. [[shutdown --show]] بيقرا الميعاد المتسجّل من غير ما يغيّر حاجة، ومبيحتاجش sudo. بعد [[-c]] بيقول [[No scheduled shutdown.]] ويخرج بـ 1، فتقدر تستخدمه في سكربت: [[shutdown --show >/dev/null 2>&1 && echo "فيه إطفاء متجدول"]].
+
+**على Mac (من الدوكيومنتيشن):** [[sudo shutdown -h +30]] موجود، بس مفيش [[--show]]؛ الإلغاء بيبقى بـ [[sudo killall shutdown]].
+
+**الغلطة الشائعة:** تكتب [[shutdown -h 30]] من غير [[+]]: ده معناه الساعة ٣٠؟ لأ، ده بيترفض أو بيتفهم غلط. الدقايق من دلوقتي لازم [[+N]]، والساعة شكلها [[HH:MM]].` },
+            { lvl: 'تطبيق', t: R`سكربت للسيرفر بيجدول ريستارت الساعة ٤ الفجر **بس لو** أوبونتو قال إنه محتاج، يعني لو الملف [[/var/run/reboot-required]] موجود (بيتعمل بعد تحديث الكيرنل أو مكتبات مهمة).`, done: R`على جهاز مفيهوش الملف السكربت بيطبع «مش محتاج ريستارت» ويخرج 0 من غير ما يجدول حاجة. ولو عملت الملف بإيدك للتجربة ([[sudo touch /var/run/reboot-required]]) [[shutdown --show]] بيطلّع ميعاد الساعة ٤:٠٠. وفي الآخر الغيه بـ [[shutdown -c]] وامسح الملف.`, sol: R`~~~bash reboot-if-needed.sh
+#!/usr/bin/env bash
+# reboot-if-needed.sh: يجدول ريستارت الساعة ٤ الفجر لو أوبونتو قال إنه محتاج
+set -euo pipefail
+flag=/var/run/reboot-required
+if [ ! -f "$flag" ]; then
+  echo "مش محتاج ريستارت"
+  exit 0
+fi
+pkgs=$(tr '\n' ' ' 2>/dev/null < /var/run/reboot-required.pkgs || true)   # 2>/dev/null قبل < : الترتيب مهم
+echo "محتاج ريستارت بسبب: $__{pkgs:-(مش مكتوب)}"
+shutdown -r 04:00 "Scheduled reboot after updates"
+~~~
+
+~~~text الناتج (اتجرّب، والملفات اتعملت بإيدي للتجربة)
+$ shellcheck reboot-if-needed.sh && echo shellcheck-clean
+shellcheck-clean
+$ sudo bash reboot-if-needed.sh; echo $?
+مش محتاج ريستارت
+0
+$ sudo touch /var/run/reboot-required
+$ printf "linux-image-6.8.0-51-generic\nlibc6\n" | sudo tee /var/run/reboot-required.pkgs >/dev/null
+$ sudo bash reboot-if-needed.sh; echo $?
+محتاج ريستارت بسبب: linux-image-6.8.0-51-generic libc6
+Reboot scheduled for Thu 2026-12-24 04:00:00 UTC, use 'shutdown -c' to cancel.
+0
+$ shutdown --show
+Reboot scheduled for Thu 2026-12-24 04:00:00 UTC, use 'shutdown -c' to cancel.
+$ sudo shutdown -c
+$ sudo rm /var/run/reboot-required /var/run/reboot-required.pkgs
+$ sudo touch /var/run/reboot-required; bash reboot-if-needed.sh; echo $?
+محتاج ريستارت بسبب: (مش مكتوب)
+Failed to set wall message, ignoring: Access denied
+Failed to schedule shutdown: Access denied
+1
+~~~
+
+**ليه كده:** أوبونتو بيعمل [[/var/run/reboot-required]] بعد تحديث الكيرنل أو مكتبة زي libc، وجنبه [[reboot-required.pkgs]] فيه أسامي الباكدجات. [[04:00]] لو الساعة عدّتها النهارده بيتجدول بكرة (لاحظ Thu). [[set -e]] مع [[shutdown]] في الآخر بيخلّي كود السكربت هو كود الجدولة: من غير sudo طلع [[Access denied]] وخرج 1، فالـ cron أو اللي شغّله يعرف إنه فشل.
+
+**الغلطة اللي ظهرت في التجربة:** أول نسخة كانت [[tr ... < file 2>/dev/null]]، ولما ملف الـ pkgs مكانش موجود طلع [[No such file or directory]] برغم الـ [[2>/dev/null]]. السبب: التحويلات بتتنفّذ من الشمال لليمين، فالـ [[<]] فشل قبل ما الـ stderr يتحوّل. الحل: [[2>/dev/null]] الأول. و [[|| true]] عشان [[set -e]] ميقفلش السكربت لما الملف مش موجود.
+
+**الغلطة الشائعة:** تجدول [[shutdown -r now]] في cron على طول: لو التحديث نزل الساعة ١٢ الضهر السيرفر هيقع في عز الشغل. الميعاد الثابت بالليل + [[shutdown -c]] متاح لو حد محتاج يأجّل.` },
+            { lvl: 'تحدي', t: R`«اطفي لما يخلص»: سكربت بياخد PID لشغلانة طويلة (تحميل أو باك أب)، يستنى بـ [[kill -0]] كل ١٠ ثواني لحد ما تخلص، وبعدين يجدول [[shutdown -h +5]] برسالة، عشان يبقى عندك ٥ دقايق تلغي لو غيّرت رأيك.`, done: R`جرّبه على [[sleep 30 &]]: طول ما الـ sleep شغال [[shutdown --show]] مفيهوش حاجة. بعد حوالي ٣٠ ثانية بيطلّع ميعاد بعد ٥ دقايق، و [[sudo shutdown -c]] بيلغيه. ورقم PID مش موجود بيطلّع رسالة غلط ويخرج 1 من غير ما يجدول.`, sol: R`~~~bash off-when-done.sh
+#!/usr/bin/env bash
+# off-when-done.sh PID: يستنى الشغلانة تخلص وبعدين يجدول إطفاء بعد ٥ دقايق
+set -euo pipefail
+pid="$__{1:?usage: off-when-done.sh PID}"
+if ! kill -0 "$pid" 2>/dev/null; then
+  echo "مفيش عملية بالرقم $pid" >&2
+  exit 1
+fi
+while kill -0 "$pid" 2>/dev/null; do
+  sleep 10
+done
+shutdown -h +5 "Job $pid finished, powering off in 5 minutes (shutdown -c to cancel)"
+~~~
+
+~~~text الناتج (اتجرّب)
+$ sudo bash off-when-done.sh 999999; echo $?
+مفيش عملية بالرقم 999999
+1
+$ sleep 30 & sudo bash off-when-done.sh $! > odw.out 2>&1 &
+$ sleep 5; shutdown --show; echo $?
+No scheduled shutdown.
+1
+$ wait; cat odw.out
+Shutdown scheduled for Wed 2026-12-23 10:45:24 UTC, use 'shutdown -c' to cancel.
+$ shutdown --show
+Shutdown scheduled for Wed 2026-12-23 10:45:24 UTC, use 'shutdown -c' to cancel.
+$ sudo shutdown -c
+~~~
+
+**ليه كده:** [[kill -0]] مبيبعتش إشارة حقيقية: بيسأل الكرنل «العملية دي موجودة وأقدر أكلّمها؟» ويرجّع 0 أو 1. أول فحص قبل اللوب هو اللي بيمسك الرقم الغلط ويخرج 1 من غير جدولة. اللوب بيصحى كل ١٠ ثواني (مش كل ثانية، عشان ميكلّش CPU على الفاضي). بعد ما الـ sleep خلص بحوالي ٣٠ ثانية اتجدول الإطفاء بعد ٥ دقايق، و [[shellcheck]] نضيف.
+
+**الغلطة الشائعة:** تشغّل السكربت ده كيوزر عادي على عملية بتاعة root: [[kill -0]] بيرجّع 1 (Operation not permitted) فالسكربت يفتكرها خلصت ويطفي على طول. شغّله بـ sudo زي ما فوق.` },
           ],
           flag: "danger",
           mac: ["diff", R`على الماك نفس [[sudo shutdown -h +30]] و [[sudo shutdown -r now]]، بس الساعة بتتكتب [[2330]] من غير [[:]]، ومفيش [[-c]] ولا [[systemctl]]: تلغي بـ [[sudo killall shutdown]]. و [[-s]] بيعمل sleep، و [[pmset sleepnow]] sleep على طول.`],
@@ -189,9 +739,88 @@ at -c 2 | tail -3
 atrm 2`,
           try: R`سطّبه، وجدول [[date > ~/lab/at-test.txt]] بعد دقيقتين، وبص على [[atq]]، واستنى وافتح الملف. وبعدين جدول حاجة لبكرة، واعرض محتواها بـ [[at -c]]، والغيها.`,
           practice: [
-            { lvl: 'سريع', t: R`جدول [[echo hi > ~/lab/at1.txt]] بعد دقيقة ([[echo "..." | at now + 1 minute]])، وبص على [[atq]]، واستنى.`, done: R`[[at]] بيرد بـ [[job N at]] والميعاد، و [[atq]] بيطلّع سطر فيه نفس الرقم والميعاد. بعد الدقيقة [[cat ~/lab/at1.txt]] بيطبع hi، و [[atq]] بقى فاضي.` },
-            { lvl: 'تطبيق', t: R`جدول باك أب لـ [[~/lab]] الساعة ٢ بالليل: [[echo "tar -czf /tmp/lab.tgz ~/lab >> ~/at.log 2>&1" | at 02:00]]. واعرض اللي هيتنفّذ بـ [[at -c N | tail -3]]، وبعدين الغيه.`, done: R`[[at -c N | tail -3]] بيطلّع أمر الـ tar بتاعك (قبله [[}]] وبعده سطر فاضي، لأن [[at -c]] بيطبع قبله كل متغيرات البيئة اللي هيشغّله بيها). بعد [[atrm N]]، [[atq]] مبقاش فيه الرقم ده.` },
-            { lvl: 'تحدي', t: R`فانكشن [[remind MIN "رسالة"]] بتجدول بـ [[at]] سطر بيتكتب في [[~/reminders.log]] فيه الوقت والرسالة، وبتطبع رقم الجوب. (الشغلانة اللي بتشتغل من at مالهاش شاشة، فـ [[notify-send]] جواها غالبًا مش هيظهر، عشان كده الأول نكتب في ملف.)`, done: R`[[remind 1 "اقفل الفرن"]] بيطبع رقم، و [[atq]] فيه الجوب. بعد دقيقة [[tail -1 ~/reminders.log]] فيه الوقت والرسالة. ورسالة فيها مسافات وعلامة تنصيص زي [[it's done]] بتوصل زي ما هي (استخدم [[printf %q]]).` },
+            { lvl: 'سريع', t: R`جدول [[echo hi > ~/lab/at1.txt]] بعد دقيقة ([[echo "..." | at now + 1 minute]])، وبص على [[atq]]، واستنى.`, done: R`[[at]] بيرد بـ [[job N at]] والميعاد، و [[atq]] بيطلّع سطر فيه نفس الرقم والميعاد. بعد الدقيقة [[cat ~/lab/at1.txt]] بيطبع hi، و [[atq]] بقى فاضي.`, sol: R`~~~bash
+echo "echo hi > ~/lab/at1.txt" | at now + 1 minute
+atq
+# بعد دقيقة:
+cat ~/lab/at1.txt
+atq
+~~~
+
+~~~text الناتج (اتجرّب)
+warning: commands will be executed using /bin/sh
+job 1 at Wed Dec 23 10:41:00 2026
+1	Wed Dec 23 10:41:00 2026 a ali
+hi
+~~~
+
+**ليه كده:** [[at]] بياخد الأوامر من الـ stdin (فعشان كده [[echo ... |]])، ويرد برقم الجوب والميعاد. [[now + 1 minute]] بيتقرّب لأول الدقيقة الجاية (10:41:00 مش 10:41:37). سطر [[atq]]: الرقم، الميعاد، [[a]] اسم الطابور، واسم اليوزر. التحذير بتاع [[/bin/sh]] مش غلط: معناه إن الأوامر هتتشغّل بـ sh مش bash. بعد التنفيذ [[atq]] فضي.
+
+**الغلطة الشائعة:** الخدمة [[atd]] مش شغالة (على أوبونتو بتتسطب وتشتغل مع [[apt install at]]، بس في container أو سيرفر متقلّص ممكن تبقى واقفة): [[at]] بيقبل الجوب ويديك رقم، والجوب عمره ما بيتنفّذ. اتأكد بـ [[systemctl status atd]].` },
+            { lvl: 'تطبيق', t: R`جدول باك أب لـ [[~/lab]] الساعة ٢ بالليل: [[echo "tar -czf /tmp/lab.tgz ~/lab >> ~/at.log 2>&1" | at 02:00]]. واعرض اللي هيتنفّذ بـ [[at -c N | tail -3]]، وبعدين الغيه.`, done: R`[[at -c N | tail -3]] بيطلّع أمر الـ tar بتاعك (قبله [[}]] وبعده سطر فاضي، لأن [[at -c]] بيطبع قبله كل متغيرات البيئة اللي هيشغّله بيها). بعد [[atrm N]]، [[atq]] مبقاش فيه الرقم ده.`, sol: R`~~~bash
+echo "tar -czf /tmp/lab.tgz ~/lab >> ~/at.log 2>&1" | at 02:00
+at -c 2 | tail -3
+at -c 2 | wc -l
+atrm 2
+atq
+~~~
+
+~~~text الناتج (اتجرّب)
+warning: commands will be executed using /bin/sh
+job 2 at Thu Dec 24 02:00:00 2026
+}
+tar -czf /tmp/lab.tgz ~/lab >> ~/at.log 2>&1
+
+17
+~~~
+
+**ليه كده:** الساعة كانت 10:41 الصبح فـ [[02:00]] اتجدولت بكرة الفجر. [[at -c N]] بيطبع السكربت الكامل اللي هيتشغّل: الأول بيحفظ متغيرات البيئة والفولدر اللي كنت فيه (عشان الأمر يشتغل في نفس الظروف)، وبعدين [[}]] قفلة فانكشن جواه، وبعدين أمرك، وسطر فاضي. [[atrm 2]] مبيطبعش حاجة لو نجح، و [[atq]] بعده فاضي.
+
+**الغلطة الشائعة:** تنسى [[>> ~/at.log 2>&1]]. الناتج بتاع جوب [[at]] بيتبعت بالـ mail لليوزر، ولو الجهاز مفيهوش mail (أغلب الأجهزة) الناتج والأخطاء بيضيعوا ومش هتعرف الباك أب فشل ليه.` },
+            { lvl: 'تحدي', t: R`فانكشن [[remind MIN "رسالة"]] بتجدول بـ [[at]] سطر بيتكتب في [[~/reminders.log]] فيه الوقت والرسالة، وبتطبع رقم الجوب. (الشغلانة اللي بتشتغل من at مالهاش شاشة، فـ [[notify-send]] جواها غالبًا مش هيظهر، عشان كده الأول نكتب في ملف.)`, done: R`[[remind 1 "اقفل الفرن"]] بيطبع رقم، و [[atq]] فيه الجوب. بعد دقيقة [[tail -1 ~/reminders.log]] فيه الوقت والرسالة. ورسالة فيها مسافات وعلامة تنصيص زي [[it's done]] بتوصل زي ما هي. (خلي بالك: [[at]] بيشغّل بـ [[/bin/sh]] مش bash، فالتنصيص لازم يبقى بالـ ' العادية، مش [[printf %q]] اللي ممكن يطلّع شكل [[$'...']] اللي sh مبيفهموش.)`, sol: R`~~~bash remind.sh
+# remind MIN "رسالة": يكتب الرسالة في ~/reminders.log بعد MIN دقيقة
+remind() {
+  local min="$__{1:?usage: remind MIN MSG}"; shift
+  local msg="$*" q
+  [[ "$min" =~ ^[0-9]+$ ]] || { echo "usage: remind MIN MSG" >&2; return 1; }
+  q="'$__{msg//\'/\'\\\'\'}'"          # تنصيص يفهمه /bin/sh: كل ' بتبقى '\''
+  # shellcheck disable=SC2016  # الـ $( ) مقصود إنها متتفكّش هنا: at هو اللي هيفكّها وقت التشغيل
+  printf 'echo "$(date +%%T) "%s >> ~/reminders.log\n' "$q" \
+    | at now + "$min" minutes 2>&1 | grep -o 'job [0-9]*'
+}
+~~~
+
+~~~text الناتج (اتجرّب)
+$ source remind.sh
+$ remind 1 "it's done, اقفل الفرن"
+job 10
+$ atq
+10	Wed Dec 23 10:57:00 2026 a ali
+$ at -c 10 | tail -2
+echo "$(date +%T) "'it'\''s done, اقفل الفرن' >> ~/reminders.log
+
+$ remind abc x; echo $?
+usage: remind MIN MSG
+1
+$ tail -1 ~/reminders.log      # بعد دقيقة
+10:57:00 it's done, اقفل الفرن
+~~~
+
+**ليه كده:** الرسالة بتتحط بين [[' ']]، وكل [[']] جواها بتتبدل بـ [[ '\'' ]] (اقفل التنصيص، ' متهرّبة، افتح تاني). ده الشكل الوحيد اللي أي sh بيفهمه. [[$(date +%T)]] جوه [[' ']] في الـ printf فمبتتفكّش دلوقتي: بتتكتب زي ما هي في الجوب وتتفك **وقت التشغيل**، فالوقت في اللوج هو وقت التنبيه مش وقت الجدولة. و [[%%T]] لأن [[%]] لوحدها في printf ليها معنى. و [[2>&1 | grep -o]] بيشيل التحذير ويسيب رقم الجوب بس.
+
+**ليه مش printf %q (اتجرّب):** على جهاز الـ locale فيه [[LANG=]] فاضي (سيرفرات، cron، containers)، [[%q]] بيحوّل الحروف العربي لـ [[$'...\330\247...']]:
+
+~~~text
+$ printf '%q\n' "it's done, اقفل الفرن"
+$'it\'s done, \330\247\331\202\331\201\331\204 \330\247\331\204\331\201\330\261\331\206'
+$ printf 'echo %q\n' "it's done, اقفل الفرن" | sh; echo rc=$?
+sh: 2: Syntax error: Unterminated quoted string
+rc=2
+~~~
+
+الشكل [[$'...']] بتاع bash بس، و [[at]] بيشغّل بـ sh (على أوبونتو [[dash]])، فالجوب بيفشل ساكت وملف اللوج عمره ما بيتعمل. مع [[LANG=C.UTF-8]] نفس الأمر طلّع [[it\'s\ done\,\ اقفل\ الفرن]] واشتغل، يعني الغلطة بتظهر على جهاز وتختفي على التاني.
+
+**الغلطة الشائعة:** [[notify-send]] جوه الجوب: [[at]] بيشغّل من غير شاشة ولا DBus session، فالإشعار مش هيظهر (الأمر بيقول [[Cannot autolaunch D-Bus without X11 $DISPLAY]]). الملف هو الطريقة المضمونة.` },
           ],
           mac: ["diff", R`[[at]] موجود على الماك، بس الخدمة اللي بتشغّل المهام (atrun) مقفولة افتراضيًا، فالمهام هتفضل في [[atq]] ومش هتتنفّذ إلا لو شغّلتها بـ [[sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.atrun.plist]]. وفي الغالب launchd أنسب هناك (تاب zsh).`],
           deep: {
@@ -358,9 +987,57 @@ watch -g 'ls ~/Downloads' && echo "new file arrived"
 timeout --foreground 10 watch -n 1 date`,
           try: R`افتح ترمنالين. في الأول [[watch -n 1 -d 'ls -l ~/lab']]، وفي التاني اعمل ملفات في [[~/lab]] وامسحها واتفرج. وبعدين جرّب [[watch -g -n 1 'ls ~/lab' && echo "new file arrived"]] واعمل ملف من الترمنال التاني.`,
           practice: [
-            { lvl: 'سريع', t: R`[[watch -n 1 -d date]] وبص على أول سطر وعلى الثواني، واخرج بـ Ctrl+C.`, done: R`أول سطر فيه [[Every 1.0s: date]] واسم الجهاز والوقت، والرقم اللي اتغيّر عليه تظليل كل ثانية، و Ctrl+C بيرجّعك للترمنال زي ما كان.` },
-            { lvl: 'تطبيق', t: R`في ترمنال اعمل ملف كبير بـ [[dd if=/dev/zero of=big.bin bs=1M count=2000 status=none]]، وفي التاني تابعه وهو بيتكتب بـ [[watch -n 1 'ls -lh big.bin; df -h .']].`, done: R`الحجم في [[ls -lh]] بيكبر قدامك لحد [[2.0G]] ويثبت لما الـ dd يخلص، و Used في [[df]] زاد تقريبًا بنفس القدر. وفي الآخر امسح [[big.bin]].` },
-            { lvl: 'تحدي', t: R`استنى ملف [[done.flag]] يظهر في [[~/lab]] بحد أقصى دقيقة: [[timeout --foreground 60 watch -g -n 1 'ls ~/lab' && echo "وصل"]]. جرّبه مرة تعمل الملف من ترمنال تاني، ومرة تسيبه.`, done: R`لو عملت الملف، [[watch]] بيخرج لوحده ويطبع «وصل» و [[echo $?]] = 0. ولو مفيش حاجة اتغيّرت، بعد دقيقة بيقف ومبيطبعش «وصل»، و [[echo $?]] بيطبع 124 (كود [[timeout]] لما الوقت يخلص).` },
+            { lvl: 'سريع', t: R`[[watch -n 1 -d date]] وبص على أول سطر وعلى الثواني، واخرج بـ Ctrl+C.`, done: R`أول سطر فيه [[Every 1.0s: date]] واسم الجهاز والوقت، والرقم اللي اتغيّر عليه تظليل كل ثانية، و Ctrl+C بيرجّعك للترمنال زي ما كان.`, sol: R`~~~bash
+watch -n 1 -d date
+# Ctrl+C للخروج
+~~~
+
+~~~text اللي ظهر على الشاشة (اتسجّل بـ script في ترمنال 70 عمود، اتجرّب)
+Every 1.0s: date                         lab: Wed Dec 23 10:46:41 2026
+
+Wed Dec 23 10:46:41 UTC 2026
+~~~
+
+**ليه كده:** أول سطر: الأمر اللي بيتكرر وكل قد إيه ([[Every 1.0s: date]])، وعلى اليمين اسم الجهاز ([[lab]]) ووقت آخر تحديث. تحته ناتج الأمر. لما فكّينا التسجيل لقينا إن [[watch]] كل ثانية مبيرسمش الشاشة كلها: بيكتب الرقم اللي اتغير بس (الثانية 2 وبعدين 3) ومعاه كود [[ESC[7m]] (ألوان معكوسة)، وده التظليل بتاع [[-d]]. Ctrl+C بيرجّع الترمنال زي ما كان لأن watch بيستخدم «شاشة بديلة» زي less.
+
+**على Mac (من الدوكيومنتيشن):** [[watch]] مش موجود افتراضيًا: [[brew install watch]].
+
+**الغلطة الشائعة:** [[watch ls | grep x]]: الـ pipe بيتطبّق على watch نفسه مش على الأمر. حط الأمر كله بين علامتين: [[watch 'ls | grep x']].` },
+            { lvl: 'تطبيق', t: R`في ترمنال اعمل ملف كبير بـ [[dd if=/dev/zero of=big.bin bs=1M count=2000 status=none]]، وفي التاني تابعه وهو بيتكتب بـ [[watch -n 1 'ls -lh big.bin; df -h .']].`, done: R`الحجم في [[ls -lh]] بيكبر قدامك لحد [[2.0G]] ويثبت لما الـ dd يخلص، و Used في [[df]] زاد تقريبًا بنفس القدر. وفي الآخر امسح [[big.bin]].`, sol: R`~~~bash
+# ترمنال ١:
+dd if=/dev/zero of=big.bin bs=1M count=2000 status=none
+# ترمنال ٢:
+watch -n 1 'ls -lh big.bin; df -h .'
+~~~
+
+~~~text اللي اتشاف كل ثانية (اتجرّب: نفس الأمرين في لوب عشان الناتج يتسجّل)
+1.1G big.bin
+2.0G big.bin
+2.0G big.bin
+overlay        1007G   11G  946G   2% /     ← وهو موجود
+overlay        1007G  8.7G  948G   1% /     ← بعد rm big.bin
+~~~
+
+**ليه كده:** [[dd]] بيكتب ٢٠٠٠ قطعة كل واحدة 1M من [[/dev/zero]] (أصفار)، و [[status=none]] بيسكّته. في أول ثانية كان كتب 1.1G، وبعدين وصل [[2.0G]] وثبت. الـ Used في [[df]] نزل حوالي 2.3G بعد المسح (الفرق عن 2.0 تقريب الأرقام في [[-h]] + الـ cache). الـ [[;]] جوه [[' ']] بتخلّي الأمرين يتنفّذوا في كل لفة.
+
+**الغلطة الشائعة:** تمسح الملف وانت لسه فاتحه في برنامج (أو الـ dd لسه شغال): [[df]] مبينزلش، لأن المساحة مبتترجعش غير لما آخر برنامج يقفل الملف.` },
+            { lvl: 'تحدي', t: R`استنى ملف [[done.flag]] يظهر في [[~/lab]] بحد أقصى دقيقة: [[timeout --foreground 60 watch -g -n 1 'ls ~/lab' && echo "وصل"]]. جرّبه مرة تعمل الملف من ترمنال تاني، ومرة تسيبه.`, done: R`لو عملت الملف، [[watch]] بيخرج لوحده ويطبع «وصل» و [[echo $?]] = 0. ولو مفيش حاجة اتغيّرت، بعد دقيقة بيقف ومبيطبعش «وصل»، و [[echo $?]] بيطبع 124 (كود [[timeout]] لما الوقت يخلص).`, sol: R`~~~bash
+timeout --foreground 60 watch -g -n 1 'ls ~/lab' && echo "وصل"; echo $?
+# من ترمنال تاني (المرة الأولى بس):
+touch ~/lab/done.flag
+~~~
+
+~~~text الناتج (اتجرّب جوه ترمنال حقيقي pty، بحد أقصى 60 ومرة 4 ثواني عشان التجربة متطولش)
+# المرة اللي الملف اتعمل فيها بعد ٣ ثواني:
+وصل
+0
+# المرة اللي محصلش فيها حاجة:
+124
+~~~
+
+**ليه كده:** [[-g]] (أو [[--chgexit]]) بيخلّي watch يخرج بـ 0 أول ما ناتج الأمر يتغير، فالـ [[&&]] بيطبع «وصل». [[timeout 60]] بيقتله لو عدّت دقيقة ويخرج بـ 124، فالـ [[&&]] مبيكمّلش. [[--foreground]] لازم: من غيره timeout بيشغّل watch في الخلفية بالنسبة للترمنال، و watch محتاج الترمنال عشان يرسم.
+
+**الغلطة الشائعة:** تستنى ملف بـ [[watch -g]] وفي نفس الفولدر حاجة بتتغير لوحدها (لوج، ملف مؤقت): watch هيخرج على أول تغيير مش على ملفك. ضيّق الأمر: [[watch -g 'ls ~/lab/done.flag 2>/dev/null']]. ولو مش في ترمنال (cron)، watch مش هينفع خالص ([[Error opening terminal]])؛ استخدم [[inotifywait]] أو لوب [[until [ -e f ]; do sleep 1; done]].` },
           ],
           mac: ["diff", R`[[watch]] مش موجود على الماك: [[brew install watch]]، وبعدها نفس الكلام.`],
           deep: {
@@ -502,9 +1179,81 @@ while read -r f; do
 done`,
           try: R`في فولدر مشروع شغّل الأمر التاني، وافتح ترمنال تاني: احفظ ملف .js سليم، وبعدين ملف فيه غلطة ([[echo "const = ;" > src/bad.js]])، وبعدين ملف .txt، وراقب الترمنال الأول.`,
           practice: [
-            { lvl: 'سريع', t: R`في ترمنال [[inotifywait -m ~/lab]]، وفي التاني [[echo x > ~/lab/a.txt]] وبعدين [[rm ~/lab/a.txt]].`, done: R`بعد [[Watches established.]] بيطبع سطر لكل حدث بالترتيب: [[CREATE a.txt]] و [[OPEN]] و [[MODIFY]] و [[CLOSE_WRITE,CLOSE]]، وفي الآخر [[DELETE a.txt]]، وكل سطر أوله مسار الفولدر.` },
-            { lvl: 'تطبيق', t: R`استنى ملف معين يوصل وكمّل بعده: [[inotifywait -e close_write --include 'report\.csv$' ~/lab/inbox && echo "وصل التقرير"]]. من ترمنال تاني اكتب ملف تاني الأول، وبعدين [[report.csv]]. وجرّب كمان [[-t 5]] من غير ما تكتب حاجة.`, done: R`كتابة الملف التاني مبتخلّيهوش يخلص، وأول ما [[report.csv]] يتقفل بيطبع سطره و «وصل التقرير» و [[echo $?]] = 0. ومع [[-t 5]] ومفيش حاجة، بيخرج بعد ٥ ثواني و [[echo $?]] = 2.` },
-            { lvl: 'تحدي', t: R`باك أب تلقائي: كل ما ملف في [[~/notes]] يتحفظ، يتنسخ لـ [[~/notes-bak]] باسم فيه الوقت ([[$(date +%H%M%S)]])، من غير ملفات [[.swp]] والملفات اللي آخرها [[~]] (ملفات المحررات المؤقتة).`, done: R`تلات حفظات لنفس الملف بينهم ثانية = ٣ نسخ في [[~/notes-bak]] بأسماء مختلفة، و [[touch ~/notes/x.swp]] مبيعملش نسخة. وقفل اللوب بـ Ctrl+C مبيسيبش [[inotifywait]] شغال ([[pgrep inotifywait]] فاضي).` },
+            { lvl: 'سريع', t: R`في ترمنال [[inotifywait -m ~/lab]]، وفي التاني [[echo x > ~/lab/a.txt]] وبعدين [[rm ~/lab/a.txt]].`, done: R`بعد [[Watches established.]] بيطبع سطر لكل حدث بالترتيب: [[CREATE a.txt]] و [[OPEN]] و [[MODIFY]] و [[CLOSE_WRITE,CLOSE]]، وفي الآخر [[DELETE a.txt]]، وكل سطر أوله مسار الفولدر.`, sol: R`~~~bash
+# ترمنال ١:
+inotifywait -m ~/lab
+# ترمنال ٢:
+echo x > ~/lab/a.txt
+rm ~/lab/a.txt
+~~~
+
+~~~text الناتج (اتجرّب)
+Setting up watches.
+Watches established.
+/home/ali/lab/i0/ CREATE a.txt
+/home/ali/lab/i0/ OPEN a.txt
+/home/ali/lab/i0/ MODIFY a.txt
+/home/ali/lab/i0/ CLOSE_WRITE,CLOSE a.txt
+/home/ali/lab/i0/ DELETE a.txt
+~~~
+
+**ليه كده:** [[>]] واحدة عملت أربع أحداث: [[CREATE]] (الملف اتعمل)، [[OPEN]] (اتفتح)، [[MODIFY]] (اتكتب فيه)، [[CLOSE_WRITE,CLOSE]] (اتقفل بعد كتابة). والـ [[rm]] عمل [[DELETE]]. [[-m]] = فضل شغال (من غيره بيخرج بعد أول حدث). أول كلمة في كل سطر هي الفولدر، وآخر كلمة اسم الملف.
+
+**الغلطة اللي ظهرت في التجربة:** أول مرة حوّلت الناتج لـ [[ev.log]] **جوه نفس الفولدر اللي بيتراقب**. كل سطر بيتكتب في اللوج = حدث [[MODIFY ev.log]] جديد = سطر جديد... في ثانية ونص اتكتب ٢٣٩٢١٧ سطر (7 ميجا). اللوج دايمًا برا الفولدر المراقَب، أو استبعده بـ [[--exclude]].
+
+**على Mac (من الدوكيومنتيشن):** inotify حاجة في كرنل لينكس بس؛ البديل [[fswatch]] ([[brew install fswatch]]).` },
+            { lvl: 'تطبيق', t: R`استنى ملف معين يوصل وكمّل بعده: [[inotifywait -e close_write --include 'report\.csv$' ~/lab/inbox && echo "وصل التقرير"]]. من ترمنال تاني اكتب ملف تاني الأول، وبعدين [[report.csv]]. وجرّب كمان [[-t 5]] من غير ما تكتب حاجة.`, done: R`كتابة الملف التاني مبتخلّيهوش يخلص، وأول ما [[report.csv]] يتقفل بيطبع سطره و «وصل التقرير» و [[echo $?]] = 0. ومع [[-t 5]] ومفيش حاجة، بيخرج بعد ٥ ثواني و [[echo $?]] = 2.`, sol: R`~~~bash
+mkdir -p ~/lab/inbox
+inotifywait -e close_write --include 'report\.csv$' ~/lab/inbox && echo 'وصل التقرير'; echo $?
+# من ترمنال تاني:  echo a > ~/lab/inbox/other.csv   وبعدين   echo b > ~/lab/inbox/report.csv
+inotifywait -t 5 -e close_write ~/lab/inbox; echo $?
+~~~
+
+~~~text الناتج (اتجرّب)
+Setting up watches.
+Watches established.
+/home/ali/lab/inbox/ CLOSE_WRITE,CLOSE report.csv
+وصل التقرير
+0
+Setting up watches.
+Watches established.
+2
+~~~
+
+**ليه كده:** [[-e close_write]] = حدث واحد بس: «ملف اتقفل بعد ما اتكتب»، يعني الكتابة خلصت. [[--include]] بياخد regex على المسار، فـ [[other.csv]] اتجاهل والأمر فضل مستني. [[\.]] لأن [[.]] لوحدها في regex = أي حرف، و [[$]] = آخر الاسم. من غير [[-m]] بيخرج 0 بعد أول حدث مطابق. و [[-t 5]] = timeout: عدّت ٥ ثواني من غير حدث فخرج بـ 2 (وده كود مختلف عن الغلط اللي هو 1، فتقدر تفرّق في سكربت).
+
+**الغلطة الشائعة:** تستنى [[create]] بدل [[close_write]]: [[CREATE]] بيحصل أول ما الملف يتعمل وهو لسه فاضي، فالسكربت يقرا ملف نصه مكتوب.` },
+            { lvl: 'تحدي', t: R`باك أب تلقائي: كل ما ملف في [[~/notes]] يتحفظ، يتنسخ لـ [[~/notes-bak]] باسم فيه الوقت ([[$(date +%H%M%S)]])، من غير ملفات [[.swp]] والملفات اللي آخرها [[~]] (ملفات المحررات المؤقتة).`, done: R`تلات حفظات لنفس الملف بينهم ثانية = ٣ نسخ في [[~/notes-bak]] بأسماء مختلفة، و [[touch ~/notes/x.swp]] مبيعملش نسخة. وقفل اللوب بـ Ctrl+C مبيسيبش [[inotifywait]] شغال ([[pgrep inotifywait]] فاضي).`, sol: R`~~~bash notes-bak.sh
+#!/usr/bin/env bash
+# notes-bak.sh: كل حفظ في ~/notes يتنسخ لـ ~/notes-bak باسم فيه الوقت
+mkdir -p ~/notes ~/notes-bak
+exec 3< <(inotifywait -q -m -e close_write,moved_to --exclude '(\.swp|~)$' --format '%f' ~/notes)
+watcher=$!
+trap 'kill "$watcher" 2>/dev/null' EXIT
+while read -r f <&3; do
+  cp -- ~/notes/"$f" ~/notes-bak/"$__{f%.*}-$(date +%H%M%S).$__{f##*.}"
+  echo "اتنسخ: $f"
+done
+~~~
+
+~~~text الناتج (اتجرّب: حفظتين بينهم ثانية، وبعدين x.swp، وبعدين kill للسكربت)
+$ cat bak.log
+اتنسخ: todo.md
+اتنسخ: todo.md
+$ ls ~/notes-bak
+todo-104531.md
+todo-104532.md
+$ kill $B; pgrep -a inotifywait || echo "مفيش inotifywait فاضل"
+مفيش inotifywait فاضل
+$ shellcheck notes-bak.sh && echo shellcheck-clean
+shellcheck-clean
+~~~
+
+**ليه كده:** [[moved_to]] جنب [[close_write]] لأن محررات زي vim و VS Code بتحفظ في ملف مؤقت وبعدين تعمله rename فوق الأصلي. [[--exclude]] regex بيشيل [[.swp]] واللي آخره [[~]]. [[--format '%f']] اسم الملف بس. [[$__{f%.*}]] الاسم من غير الامتداد و [[$__{f##*.}]] الامتداد. والتلات حفظات في الطلب = ٣ نسخ (في التجربة عملت اتنين، الفكرة واحدة؛ لازم ثانية بينهم وإلا الاسم يتكرر ويكتب فوق اللي قبله).
+
+**ليه exec 3< <( ) مش pipe (اتجرّب):** النسخة البسيطة [[inotifywait ... | while ...]] اشتغلت، بس لما قفلت السكربت بـ [[kill]] (مش Ctrl+C) فضل [[inotifywait]] شغال لوحده ([[pgrep]] لقاه). Ctrl+C بيبعت للمجموعة كلها فبيقفلهم سوا، لكن [[kill PID]] بيقفل bash بس. هنا [[$!]] بيدّينا رقم [[inotifywait]] نفسه، و [[trap ... EXIT]] بيقفله مع خروج السكربت بأي طريقة.
+
+**الغلطة الشائعة:** [[trap 'kill 0' EXIT]] كحل سريع: [[kill 0]] بيقتل **مجموعة العمليات كلها**، ولو السكربت اتشغّل من سكربت تاني (مش ترمنال تفاعلي) المجموعة دي فيها الأب كمان. في التجربة الأب اتقتل معاه ([[rc=143]]) ومكمّلش.` },
           ],
           flag: "script",
           mac: ["diff", R`مفيش inotify على الماك. البديل [[brew install fswatch]]: [[fswatch -o src | xargs -n1 -I{} npm test]] بيشغّل الاختبارات مرة مع كل دفعة تغييرات ([[-o]] سطر واحد لكل دفعة بدل سطر لكل ملف).`],
@@ -689,9 +1438,74 @@ ding() { local rc=$?; notify-send "Finished (exit $rc)" "$*"; printf '\a'; retur
 ls /nope; ding "ls"`,
           try: R`شغّل [[sleep 10; alert]] واعمل minimize للترمنال واستنى. وبعدين حط فانكشن [[ding]] في [[~/.bashrc]] وجرّبها مع أمر بيفشل: [[ls /nope; ding "ls"]]، وبعدها [[echo $?]].`,
           practice: [
-            { lvl: 'سريع', t: R`على الديسكتوب: [[sleep 5; notify-send "خلص" "sleep 5"]]، واعمل minimize للترمنال على طول.`, done: R`بعد ٥ ثواني بيظهر إشعار من النظام عنوانه «خلص». (على سيرفر من غير شاشة مش هيظهر حاجة: الأمر ده للديسكتوب.)` },
-            { lvl: 'تطبيق', t: R`حط فانكشن [[ding]] من المثال في [[~/.bashrc]]، وجرّبها بعد أمر ناجح وبعد أمر فاشل: [[true; ding ok]] وبعدين [[false; ding x; echo $?]].`, done: R`الإشعار الأول فيه [[exit 0]] والتاني فيه [[exit 1]]، و [[echo $?]] بعد التاني لسه بيطبع 1، يعني [[ding]] مبتبلعش كود الأمر اللي قبلها، فتقدر تستخدمها في نص [[&&]].` },
-            { lvl: 'تحدي', t: R`سكربت [[wait-up.sh URL]] بيسأل كل ٣ ثواني بـ [[curl -sf]] لحد ما الموقع يرد، وساعتها يعمل [[notify-send -u critical]] و [[spd-say]] ويخرج 0، ولو عدّت ١٠ دقايق يخرج 1 برسالة.`, done: R`السيرفر [[python3 -m http.server 8000]] مقفول، شغّل [[./wait-up.sh http://127.0.0.1:8000]]، وبعدين شغّل السيرفر: في خلال ٣ ثواني بيظهر الإشعار وبتسمع الجملة والسكربت يخلص و [[echo $?]] = 0.` },
+            { lvl: 'سريع', t: R`على الديسكتوب: [[sleep 5; notify-send "خلص" "sleep 5"]]، واعمل minimize للترمنال على طول.`, done: R`بعد ٥ ثواني بيظهر إشعار من النظام عنوانه «خلص». (على سيرفر من غير شاشة مش هيظهر حاجة: الأمر ده للديسكتوب.)`, sol: R`~~~bash
+sleep 5; notify-send "خلص" "sleep 5"
+~~~
+
+~~~text الناتج على جهاز من غير شاشة (اتجرّب في container)
+Cannot autolaunch D-Bus without X11 $DISPLAY
+~~~
+
+**ليه كده:** [[notify-send]] مبيرسمش حاجة بنفسه: بيبعت رسالة على الـ DBus session لبرنامج الإشعارات بتاع سطح المكتب (GNOME أو KDE)، وهو اللي بيظهر الفقاعة. على سيرفر أو container مفيش DBus session ولا شاشة، فطلع الغلط ده وخرج بـ 1. على الديسكتوب (من الدوكيومنتيشن، ماتجرّبش هنا) بيظهر إشعار عنوانه «خلص» ونصه «sleep 5» بعد ٥ ثواني، حتى لو الترمنال minimized.
+
+**على Mac (من الدوكيومنتيشن):** [[osascript -e 'display notification "sleep 5" with title "خلص"']].
+
+**الغلطة الشائعة:** تستخدمه في cron أو systemd service أو ssh: نفس الغلط بالظبط، لأن مفيش [[DBUS_SESSION_BUS_ADDRESS]] في البيئة دي.` },
+            { lvl: 'تطبيق', t: R`حط فانكشن [[ding]] من المثال في [[~/.bashrc]]، وجرّبها بعد أمر ناجح وبعد أمر فاشل: [[true; ding ok]] وبعدين [[false; ding x; echo $?]].`, done: R`الإشعار الأول فيه [[exit 0]] والتاني فيه [[exit 1]]، و [[echo $?]] بعد التاني لسه بيطبع 1، يعني [[ding]] مبتبلعش كود الأمر اللي قبلها، فتقدر تستخدمها في نص [[&&]].`, sol: R`~~~bash ~/.bashrc
+ding() {
+  local rc=$?
+  notify-send "$__{1:-done}" "exit $rc" 2>/dev/null || echo "[ding] $__{1:-done}: exit $rc"
+  return $rc
+}
+~~~
+
+~~~text الناتج (اتجرّب من غير شاشة، فاشتغل الـ fallback)
+$ true; ding ok
+[ding] ok: exit 0
+$ false; ding x; echo $?
+[ding] x: exit 1
+1
+$ false; ding "$(date +%T)"
+[ding] 10:48:53: exit 0
+~~~
+
+**ليه كده:** [[local rc=$?]] لازم يبقى **أول سطر**: أي أمر قبله كان هيغيّر [[$?]]. و [[return $rc]] بيرجّع نفس الكود، فـ [[false; ding x; echo $?]] لسه 1، وتقدر تكتب [[make; ding build && ./run]]. لو مفيش شاشة [[notify-send]] بيفشل فالـ [[||]] بيطبع في الترمنال بدل ما التنبيه يضيع.
+
+**الغلطة اللي ظهرت في التجربة:** [[ding "$(date +%T)"]] قال [[exit 0]] بعد [[false]]. الـ [[$( )]] في الـ arguments بتتنفّذ **قبل** ما ding تبدأ، وهي اللي بتسيب [[$?]] = 0. استخدم توسيع متغيرات مش أوامر: [[ding "$__{PWD##*/}"]] طلع [[exit 1]] صح.` },
+            { lvl: 'تحدي', t: R`سكربت [[wait-up.sh URL]] بيسأل كل ٣ ثواني بـ [[curl -sf]] لحد ما الموقع يرد، وساعتها يعمل [[notify-send -u critical]] و [[spd-say]] ويخرج 0، ولو عدّت ١٠ دقايق يخرج 1 برسالة.`, done: R`السيرفر [[python3 -m http.server 8000]] مقفول، شغّل [[./wait-up.sh http://127.0.0.1:8000]]، وبعدين شغّل السيرفر: في خلال ٣ ثواني بيظهر الإشعار وبتسمع الجملة والسكربت يخلص و [[echo $?]] = 0.`, sol: R`~~~bash wait-up.sh
+#!/usr/bin/env bash
+# wait-up.sh URL: استنى لحد ما الموقع يرد، بحد أقصى ١٠ دقايق
+url="$__{1:?usage: wait-up.sh URL}"
+limit="$__{WAIT_LIMIT:-600}"          # ثواني؛ تقدر تصغّره للتجربة
+start=$SECONDS
+until curl -sf -o /dev/null --max-time 2 "$url"; do
+  if (( SECONDS - start >= limit )); then
+    echo "الموقع مردّش بعد $limit ثانية: $url" >&2
+    exit 1
+  fi
+  sleep 3
+done
+echo "الموقع رد بعد $(( SECONDS - start )) ثانية"
+notify-send -u critical "الموقع رجع" "$url" 2>/dev/null || true
+spd-say "server is up" 2>/dev/null || printf '\a'
+~~~
+
+~~~text الناتج (اتجرّب: السيرفر اشتغل بعد ٥ ثواني)
+$ ( sleep 5; python3 -m http.server 8000 --bind 127.0.0.1 ) &
+$ ./wait-up.sh http://127.0.0.1:8000; echo "rc=$?"
+الموقع رد بعد 6 ثانية
+rc=0
+$ WAIT_LIMIT=6 ./wait-up.sh http://127.0.0.1:8000; echo "rc=$?"     # السيرفر مقفول
+الموقع مردّش بعد 6 ثانية: http://127.0.0.1:8000
+rc=1
+$ ./wait-up.sh; echo "rc=$?"
+./wait-up.sh: line 3: 1: usage: wait-up.sh URL
+rc=1
+~~~
+
+**ليه كده:** [[curl -s]] ساكت، [[-f]] بيخلّي رد زي 404 أو 500 يتحسب فشل (من غيره أي رد = نجاح)، [[--max-time 2]] عشان سيرفر معلّق ميوقفش اللوب. [[until]] = كرر طول ما الأمر فاشل. [[SECONDS]] متغير في bash بيعد الثواني من ساعة ما السكربت بدأ، فمش محتاج [[date]]. الحد بمتغير بيئة [[WAIT_LIMIT]] عشان تجرّب الحالة الفاشلة في ٦ ثواني بدل ١٠ دقايق. الإشعار والصوت بـ [[|| true]] و [[|| printf '\a']] عشان السكربت ميفشلش على جهاز مفيهوش شاشة أو [[spd-say]] (هنا مكانش متسطب، فطلع الـ bell).
+
+**الغلطة الشائعة:** [[sleep 3]] من غير حد أقصى: لو كتبت البورت غلط السكربت هيفضل يلف للأبد وانت فاكر السيرفر لسه بيقوم.` },
           ],
           mac: ["diff", R`مفيش notify-send على الماك. الإشعار: [[osascript -e 'display notification "Build finished" with title "Done"']]، والصوت: [[say "build finished"]] و [[afplay /System/Library/Sounds/Glass.aiff]]. و [[printf '\a']] شغال في كل حتة.`],
           deep: {
@@ -866,9 +1680,68 @@ fastfetch --gen-config
 echo 'fastfetch -l ubuntu_small -s OS:Uptime:Memory:Disk' >> ~/.bashrc`,
           try: R`سطّبه واعرض الملخص الكامل. وبعدين اعمل ملف إعدادات بلوجو صغير وفيه OS و Kernel و Uptime و Memory و Disk بس، وخلّي [[fastfetch]] يظهر مع كل ترمنال جديد.`,
           practice: [
-            { lvl: 'سريع', t: R`اعرض ٣ معلومات بس من غير لوجو: [[fastfetch --logo none -s OS:Kernel:Uptime]].`, done: R`٣ سطور بس بالترتيب: [[OS:]] واسم التوزيعة ونسختها، و [[Kernel:]]، و [[Uptime:]] الجهاز شغال بقاله قد إيه.` },
-            { lvl: 'تطبيق', t: R`اعمل ملف إعدادات بـ [[fastfetch --gen-config]]، وسيب في [[modules]] بس OS و Kernel و Uptime و Memory و Disk.`, done: R`الأمر بيطبع مسار الملف اللي عمله (عادةً [[~/.config/fastfetch/config.jsonc]])، و [[fastfetch]] من غير أي خيارات بقى بيعرض الخمس معلومات دول بس.` },
-            { lvl: 'تحدي', t: R`للسكربتات: [[fastfetch --format json -s OS:Memory]] بيطلّع JSON. حوّله بـ [[jq]] لسطر واحد [[RAM: USED / TOTAL GiB]] بأرقام برقم عشري واحد.`, done: R`بيطبع سطر واحد زي [[RAM: 1.8 / 15.3 GiB]]، والأرقام قريبة من [[free -h]]، لأن [[result.used]] و [[result.total]] في الـ JSON بالبايت وانت قسمتهم على 1073741824.` },
+            { lvl: 'سريع', t: R`اعرض ٣ معلومات بس من غير لوجو: [[fastfetch --logo none -s OS:Kernel:Uptime]].`, done: R`٣ سطور بس بالترتيب: [[OS:]] واسم التوزيعة ونسختها، و [[Kernel:]]، و [[Uptime:]] الجهاز شغال بقاله قد إيه.`, sol: R`~~~bash
+fastfetch --logo none -s OS:Kernel:Uptime
+~~~
+
+~~~text الناتج (fastfetch 2.73.1، اتجرّب)
+OS: Ubuntu 24.04.5 LTS (Noble Numbat) x86_64
+Kernel: Linux 6.18.33.2-microsoft-standard-WSL2
+Uptime: 1 hour, 20 mins
+~~~
+
+**ليه كده:** [[-s]] (أو [[--structure]]) بياخد أسامي الموديولز مفصولة بـ [[:]] وبيعرضهم **بنفس الترتيب**. [[--logo none]] بيشيل الرسمة. الكيرنل هنا كيرنل Docker Desktop على ويندوز (container بيستخدم كيرنل الجهاز اللي شغّاله)، على أوبونتو عادي هتشوف حاجة زي [[6.8.0-51-generic]].
+
+**الغلطة الشائعة:** تكتب الأسامي بمسافات أو فواصل ([[-s OS,Kernel]]): الفاصل [[:]] بس.` },
+            { lvl: 'تطبيق', t: R`اعمل ملف إعدادات بـ [[fastfetch --gen-config]]، وسيب في [[modules]] بس OS و Kernel و Uptime و Memory و Disk.`, done: R`الأمر بيطبع مسار الملف اللي عمله (عادةً [[~/.config/fastfetch/config.jsonc]])، و [[fastfetch]] من غير أي خيارات بقى بيعرض الخمس معلومات دول بس.`, sol: R`~~~bash
+fastfetch --gen-config
+nano ~/.config/fastfetch/config.jsonc      # وسيب modules كده:
+~~~
+
+~~~json ~/.config/fastfetch/config.jsonc
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/master/doc/json_schema.json",
+  "modules": [
+    "os",
+    "kernel",
+    "uptime",
+    "memory",
+    "disk"
+  ]
+}
+~~~
+
+~~~text الناتج (اتجرّب)
+$ fastfetch --gen-config
+✓ Configuration file generated: $__bt/home/ali/.config/fastfetch/config.jsonc$__bt
+* Tip: Use a JSON schema-aware editor for better editing experience
+* Documentation: https://github.com/fastfetch-cli/fastfetch/wiki/Configuration
+$ fastfetch --logo none
+OS: Ubuntu 24.04.5 LTS (Noble Numbat) x86_64
+Kernel: Linux 6.18.33.2-microsoft-standard-WSL2
+Uptime: 1 hour, 20 mins
+Memory: 1019.07 MiB / 15.33 GiB (6%)
+Disk (/): 8.62 GiB / 1006.85 GiB (1%) - overlay
+~~~
+
+**ليه كده:** [[--gen-config]] بيكتب ملف فيه الإعدادات الافتراضية (34 سطر، فيه قايمة [[modules]] طويلة). القايمة دي هي اللي بتحدد إيه اللي يظهر وبأي ترتيب، فلما سبت خمسة بس، [[fastfetch]] من غير خيارات بقى يعرضهم بس. [[jsonc]] = JSON بيسمح بتعليقات [[//]]. موديول [[disk]] بيطلّع سطر لكل فولدر متركّب (في الـ container طلع سطور زيادة لـ [[/etc/resolv.conf]] ولفولدر متشارك، اتشالوا من الناتج فوق).
+
+**الغلطة الشائعة:** فاصلة زيادة بعد آخر عنصر ([[ "disk", ]]) أو قوس ناقص: fastfetch بيطبع غلط في قراية الملف. لو حصل، امسح الملف واعمل [[--gen-config]] تاني.` },
+            { lvl: 'تحدي', t: R`للسكربتات: [[fastfetch --format json -s OS:Memory]] بيطلّع JSON. حوّله بـ [[jq]] لسطر واحد [[RAM: USED / TOTAL GiB]] بأرقام برقم عشري واحد.`, done: R`بيطبع سطر واحد زي [[RAM: 1.8 / 15.3 GiB]]، والأرقام قريبة من [[free -h]]، لأن [[result.used]] و [[result.total]] في الـ JSON بالبايت وانت قسمتهم على 1073741824.`, sol: R`~~~bash
+fastfetch --format json -s OS:Memory | jq -r '.[] | select(.type=="Memory") | .result | "\(.used) \(.total)"' \
+  | awk '{printf "RAM: %.1f / %.1f GiB\n", $1/2^30, $2/2^30}'
+free -h | head -2
+~~~
+
+~~~text الناتج (اتجرّب)
+RAM: 1.0 / 15.3 GiB
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.0Gi        14Gi       3.8Mi       541Mi        14Gi
+~~~
+
+**ليه كده:** [[--format json]] بيطلّع array، كل عنصر فيه [[type]] (اسم الموديول) و [[result]]. [[select(.type=="Memory")]] بياخد عنصر الرام بس بدل ما تعتمد على ترتيبه. [[result.used]] و [[result.total]] بالبايت، و [[2^30]] = 1073741824 = GiB. و [[printf "%.1f"]] في awk بيثبّت رقم عشري واحد.
+
+**الغلطة اللي ظهرت في التجربة:** أول محاولة كانت كلها في jq بـ [[(.used/1073741824*10|round)/10]]، وطلّعت [[RAM: 1 / 15.3 GiB]]: jq بيطبع 1.0 كـ [[1]] لأنه مبيفرّقش بين الصحيح والعشري. jq مفيهوش printf، فالتنسيق بيتساب لـ awk أو [[printf]] بتاع الشيل.` },
           ],
           mac: ["both", R`[[brew install fastfetch]]، وبيعرض لوجو آبل ونوع الشريحة (زي Apple M2) والـ GPU. والسطر هناك في [[~/.zshrc]].`],
           deep: {

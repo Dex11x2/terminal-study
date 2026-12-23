@@ -5,12 +5,344 @@ MORE("bash", [
       l: 2,
       n: "الديسك اتملى؟ ابدأ من هنا",
       projects: [
-        { lvl: 'صغير', t: R`تقرير المساحة`, what: R`[[space.sh]] بيطبع [[df -h]] للديسكات الحقيقية بس ([[-x tmpfs -x devtmpfs]] أو [[--output]])، وتحته أكبر ٥ فولدرات في الـ home بـ [[du -sh]] و [[sort -h]]. من درس «df / du».`, done: R`[[./space.sh]] مفيهوش سطور tmpfs، والقسم التاني ٥ سطور مترتبين من الأكبر، والأخطاء بتاعة الفولدرات اللي مش مسموحلك تقراها مش ظاهرة ([[2>/dev/null]]).` },
-        { lvl: 'صغير', t: R`zip للتسليم`, what: R`[[pack.sh]] بيعمل [[NAME-$(date +%F).zip]] من فولدر مشروع من غير [[node_modules]] و [[.git]] و [[.env]] و [[*.log]]، وبيطبع عدد الملفات والحجم في الآخر. من درس «zip / unzip».`, done: R`[[unzip -l]] على الملف الناتج مفيهوش ولا سطر فيه [[node_modules]] أو [[.env]] ([[grep -c]] بيطبع 0)، و [[unzip -t]] بيقول مفيش أخطاء.` },
-        { lvl: 'متوسط', t: R`أرشفة اللوجات القديمة`, what: R`[[archive-logs.sh DIR]]: بيلاقي ملفات [[*.log]] اللي أقدم من ٧ أيام بـ [[find -mtime +7]]، ويحطهم في [[logs-$(date +%F).tar.gz]]، ويتأكد بـ [[gzip -t]] وإن عدد الملفات في [[tar -tzf]] نفس اللي لقاهم، وبعدين بس يمسح الأصليين. من دروس «tar» و «df / du».`, done: R`جهّز التجربة بـ [[touch -d '10 days ago' old1.log old2.log]] وملف جديد: بعد التشغيل الأرشيف فيه الاتنين القدام بس، والجديد لسه مكانه. ولو بوظت الأرشيف قبل خطوة الفحص (أو خليت الفحص يفشل) الملفات الأصلية مبتتمسحش.` },
-        { lvl: 'متوسط', t: R`تنبيه الديسك`, what: R`[[disk-alert.sh PERCENT]]: بيقرا Use% بـ [[df --output=pcent /]]، ولو عدّى النسبة يطبع تحذير وأكبر ١٠ فولدرات في [[/var]] و [[~]] ويخرج 1. من دروس «df / du» و «notify-send و spd-say» لو على ديسكتوب.`, done: R`[[./disk-alert.sh 1]] (أكيد عدّاها) بيطبع التحذير والقايمة و [[echo $?]] = 1. [[./disk-alert.sh 100]] ساكت و [[echo $?]] = 0. ورقم مش صحيح زي [[abc]] بيطبع طريقة الاستخدام ويخرج 2.` },
-        { lvl: 'كبير', t: R`باك أب يومي بدوران`, what: R`[[backup.sh]] بـ [[set -euo pipefail]]: بيعمل [[NAME-$(date +%F).tar.gz]] لفولدرات من ملف config مع [[--exclude]]، بيتأكد من الأرشيف ([[gzip -t]] و [[tar -tzf]])، بيكتب [[sha256sum]] جنبه، بيسيب آخر ٧ بس، ولو باك أب النهارده موجود وسليم ميعملوش تاني. ولوج بوقت كل خطوة وحجم الأرشيف، وقفل بـ [[flock]]، وبيتشغّل بـ [[nice -n 19]] و [[ionice -c3]]. من دروس «tar» و «df / du» و «nice و renice و ionice».`, done: R`تشغيلتين في نفس اليوم: التانية بتطبع «موجود وسليم» ومبتعملش ملف جديد. [[sha256sum -c]] على ملف الـ hash بيقول OK. لو غيّرت التاريخ (أو عملت ٩ نسخ بأسماء مختلفة للتجربة) بيفضل ٧ بس. لو الديسك اللي هيحفظ عليه مش موجود بيقف برسالة واضحة من غير أرشيف نص كامل. واللوج فيه سطر بداية ونهاية وحجم.`, ext: R`زوّد [[--restore DATE]] بيفك نسخة معينة في [[/tmp]] ويعمل [[diff -r]]، أو ابعت النسخة لسيرفر تاني بـ [[rsync]]، أو شفّرها بـ [[gpg]] قبل ما تخرج من الجهاز.` },
-        { lvl: 'فكرة', t: R`مين أكل الديسك؟`, what: R`أداة بتفتكر حجم كل فولدر مهم كل يوم (من [[du -s]]) في ملف، وتقولك مين كبر أكتر من آخر مرة وبكام، عشان تعرف المشكلة قبل ما الديسك يتملى.`, done: R`تقدر تقول أنهي فولدر زاد أكتر في آخر أسبوع وبقد إيه، من غير ما تلف على الفولدرات بإيدك.`, ext: R`اعرضها كرسم بسيط بحروف في الترمنال، أو ضيف اقتراحات تنظيف (كاش npm وصور Docker القديمة و [[journalctl --vacuum-size]]) بس **بتسأل** قبل أي مسح.` },
+        { lvl: 'صغير', t: R`تقرير المساحة`, what: R`[[space.sh]] بيطبع [[df -h]] للديسكات الحقيقية بس ([[-x tmpfs -x devtmpfs]] أو [[--output]])، وتحته أكبر ٥ فولدرات في الـ home بـ [[du -sh]] و [[sort -h]]. من درس «df / du».`, done: R`[[./space.sh]] مفيهوش سطور tmpfs، والقسم التاني ٥ سطور مترتبين من الأكبر، والأخطاء بتاعة الفولدرات اللي مش مسموحلك تقراها مش ظاهرة ([[2>/dev/null]]).`, sol: R`**هتشوف إيه:** قسم الديسكات من غير tmpfs، وتحته ٥ سطور بأكبر حاجات في الـ home مترتبة من الأكبر، من غير أي [[Permission denied]].
+
+~~~bash space.sh
+#!/usr/bin/env bash
+# space.sh: الديسكات الحقيقية، وأكبر ٥ فولدرات في الـ home
+echo "== الديسكات"
+df -h -x tmpfs -x devtmpfs -x squashfs --output=source,size,used,avail,pcent,target 2>/dev/null \
+  || df -h -x tmpfs -x devtmpfs
+echo
+echo "== أكبر ٥ في $HOME"
+du -sh "$HOME"/* "$HOME"/.[!.]* 2>/dev/null | sort -rh | head -5
+~~~
+
+~~~text الناتج (اتجرّب في container فيه ~/projects بـ 3M)
+== الديسكات
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G  8.9G  947G   1% /
+/dev/sdd       1007G  8.9G  947G   1% /etc/hosts
+
+== أكبر ٥ في /home/ali
+2.9M	/home/ali/projects
+4.0K	/home/ali/lab
+4.0K	/home/ali/.profile
+4.0K	/home/ali/.bashrc
+4.0K	/home/ali/.bash_logout
+~~~
+
+**كل حتة:** [[-x TYPE]] بيستبعد نوع filesystem (tmpfs و devtmpfs في الرام، و squashfs بتاع snap). [[--output]] بيختار الأعمدة، ولو [[df]] قديم مبيدعموش، الـ [[||]] بيشغّل النسخة البسيطة. [[.[!.]*]] = الملفات المخفية من غير [[.]] و [[..]]. [[sort -rh]] من الأكبر، و [[head -5]]. (في container، [[/etc/hosts]] بيبان كديسك لأن Docker بيركّبه من برا؛ على جهاز عادي هتشوف [[/]] و [[/boot]] وأي ديسك تاني.)
+
+**الغلطة الشائعة:** [[df -h | grep -v tmpfs]]: بيشيل أي سطر فيه الكلمة حتى لو اسم ديسك، و [[-x]] أدق.` },
+        { lvl: 'صغير', t: R`zip للتسليم`, what: R`[[pack.sh]] بيعمل [[NAME-$(date +%F).zip]] من فولدر مشروع من غير [[node_modules]] و [[.git]] و [[.env]] و [[*.log]]، وبيطبع عدد الملفات والحجم في الآخر. من درس «zip / unzip».`, done: R`[[unzip -l]] على الملف الناتج مفيهوش ولا سطر فيه [[node_modules]] أو [[.env]] ([[grep -c]] بيطبع 0)، و [[unzip -t]] بيقول مفيش أخطاء.`, sol: R`**هتشوف إيه:** سطر واحد فيه اسم الـ zip بتاريخ النهارده وعدد الملفات والحجم، والـ zip مفيهوش node_modules ولا .git ولا .env ولا لوجات.
+
+~~~bash pack.sh
+#!/usr/bin/env bash
+# pack.sh DIR: يعمل NAME-YYYY-MM-DD.zip من غير الحاجات اللي ملهاش لازمة
+set -euo pipefail
+dir="$__{1:?usage: pack.sh DIR}"
+[[ -d "$dir" ]] || { echo "مفيش فولدر: $dir" >&2; exit 1; }
+name="$(basename "$(realpath "$dir")")"
+out="$PWD/$name-$(date +%F).zip"
+rm -f "$out"
+( cd "$(dirname "$(realpath "$dir")")" &&
+  zip -qr "$out" "$name" -x '*/node_modules/*' '*/.git/*' '*/.env' '*.log' )
+unzip -tq "$out" >/dev/null
+files=$(unzip -Z1 "$out" | grep -vc '/$')
+echo "$(basename "$out"): $files ملف، $(du -h "$out" | cut -f1)"
+~~~
+
+~~~text الناتج (اتجرّب: shop فيه src/a.js و README.md و .env و debug.log و node_modules و .git)
+$ ./pack.sh shop
+shop-2026-12-23.zip: 2 ملف، 4.0K
+$ unzip -l shop-*.zip
+Archive:  shop-2026-12-23.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-23 11:17   shop/
+        0  2026-12-23 11:17   shop/src/
+        2  2026-12-23 11:17   shop/src/a.js
+        2  2026-12-23 11:17   shop/README.md
+---------                     -------
+        4                     4 files
+$ unzip -l shop-*.zip | grep -cE 'node_modules|\.env|\.git/|\.log'
+0
+$ unzip -tq shop-*.zip
+No errors detected in compressed data of shop-2026-12-23.zip.
+~~~
+
+**كل حتة:** [[realpath]] عشان [[pack.sh .]] كمان يطلع اسم الفولدر الحقيقي مش [[.]]. الـ zip بيتعمل من الفولدر الأب ([[cd "$(dirname ...)"]]) عشان كل المسارات تبدأ بـ [[shop/]]، والـ [[( )]] عشان الـ cd ميأثرش على باقي السكربت. [[-x '*/node_modules/*']] بالنجوم من الناحيتين عشان يطابق في أي مستوى. [[rm -f "$out"]] الأول لأن zip على ملف موجود **بيضيف** عليه مش بيبدأ من جديد. [[grep -vc '/$']] = عدد السطور اللي مش فولدرات.
+
+**الغلطة الشائعة:** تنسى الـ [[rm -f]]: تاني تسليم في نفس اليوم فيه ملفات اتمسحت من المشروع لسه جوه الـ zip.` },
+        { lvl: 'متوسط', t: R`أرشفة اللوجات القديمة`, what: R`[[archive-logs.sh DIR]]: بيلاقي ملفات [[*.log]] اللي أقدم من ٧ أيام بـ [[find -mtime +7]]، ويحطهم في [[logs-$(date +%F).tar.gz]]، ويتأكد بـ [[gzip -t]] وإن عدد الملفات في [[tar -tzf]] نفس اللي لقاهم، وبعدين بس يمسح الأصليين. من دروس «tar» و «df / du».`, done: R`جهّز التجربة بـ [[touch -d '10 days ago' old1.log old2.log]] وملف جديد: بعد التشغيل الأرشيف فيه الاتنين القدام بس، والجديد لسه مكانه. ولو بوظت الأرشيف قبل خطوة الفحص (أو خليت الفحص يفشل) الملفات الأصلية مبتتمسحش.`, sol: R`**هتشوف إيه:** اللوجات القديمة بس اتأرشفت واتمسحت، والجديد وأي حاجة مش [[.log]] فضلوا. ولو الأرشيف بايظ مفيش حاجة بتتمسح.
+
+~~~bash archive-logs.sh
+#!/usr/bin/env bash
+# archive-logs.sh DIR: يأرشف *.log الأقدم من ٧ أيام، ويمسح الأصليين بس لو الأرشيف سليم
+set -euo pipefail
+dir="$__{1:?usage: archive-logs.sh DIR}"
+cd "$dir"
+mapfile -t files < <(find . -maxdepth 1 -name '*.log' -mtime +7 -printf '%f\n' | sort)
+(( $__{#files[@]} )) || { echo "مفيش لوجات أقدم من ٧ أيام"; exit 0; }
+out="logs-$(date +%F).tar.gz"
+[[ -e "$out" ]] && { echo "$out موجود قبل كده، مش هكتب فوقه" >&2; exit 1; }
+
+tar -czf "$out" -- "$__{files[@]}"
+"$__{CORRUPT_TEST:-true}" "$out"          # للتجربة بس: CORRUPT_TEST=./corrupt.sh يبوّظ الأرشيف
+
+if ! gzip -t "$out" 2>/dev/null; then
+  rm -f "$out"; echo "الأرشيف بايظ (واتمسح هو)، الأصليين زي ما هم" >&2; exit 1
+fi
+n=$(tar -tzf "$out" | wc -l)
+if (( n != $__{#files[@]} )); then
+  rm -f "$out"; echo "العدد مش مظبوط ($n من $__{#files[@]})، الأصليين زي ما هم" >&2; exit 1
+fi
+rm -- "$__{files[@]}"
+echo "اتأرشف $__{#files[@]} ملف في $out واتمسحوا: $__{files[*]}"
+~~~
+
+~~~text الناتج (اتجرّب: old1.log و old2.log عمرهم ١٠ أيام بـ touch -d، و new.log جديد)
+$ CORRUPT_TEST=$PWD/corrupt.sh ./archive-logs.sh logs; echo "rc=$?"; ls logs
+الأرشيف بايظ (واتمسح هو)، الأصليين زي ما هم
+rc=1
+new.log
+old1.log
+old2.log
+$ ./archive-logs.sh logs; echo "rc=$?"
+اتأرشف 2 ملف في logs-2026-12-23.tar.gz واتمسحوا: old1.log old2.log
+rc=0
+$ ls logs
+logs-2026-12-23.tar.gz
+new.log
+$ tar -tzf logs/logs-*.tar.gz
+old1.log
+old2.log
+$ ./archive-logs.sh logs
+مفيش لوجات أقدم من ٧ أيام
+~~~
+
+**كل حتة:** [[-mtime +7]] = آخر تعديل من أكتر من ٧ أيام كاملة. [[-maxdepth 1]] عشان ميدخلش فولدرات فرعية. [[mapfile]] بيحط الأسامي في array فالمسافات في الأسامي سليمة. [[--]] قبل الأسامي عشان ملف اسمه [[-x.log]] ميتفهمش خيار. الفحص على مرحلتين: [[gzip -t]] (الملف سليم) وعدد العناصر = عدد الملفات (مفيش حاجة وقعت). [[corrupt.sh]] للتجربة بس: [[truncate -s 20]] بيقص الأرشيف بعد ما اتعمل. و [[rm]] آخر خطوة خالص.
+
+**الغلطة اللي ظهرت في التجربة:** أول نسخة لما الأرشيف كان بايظ سابته مكانه، والتشغيلة الجاية قالت «موجود قبل كده» ورفضت. دلوقتي الأرشيف البايظ بيتمسح هو، والأصليين بيفضلوا.
+
+**الغلطة الشائعة:** [[find ... -mtime +7 -delete]] في نفس الأمر بعد tar: لو tar فشل في النص، [[-delete]] بيمسح برضه.` },
+        { lvl: 'متوسط', t: R`تنبيه الديسك`, what: R`[[disk-alert.sh PERCENT]]: بيقرا Use% بـ [[df --output=pcent /]]، ولو عدّى النسبة يطبع تحذير وأكبر ١٠ فولدرات في [[/var]] و [[~]] ويخرج 1. من دروس «df / du» و «notify-send و spd-say» لو على ديسكتوب.`, done: R`[[./disk-alert.sh 1]] (أكيد عدّاها) بيطبع التحذير والقايمة و [[echo $?]] = 1. [[./disk-alert.sh 100]] ساكت و [[echo $?]] = 0. ورقم مش صحيح زي [[abc]] بيطبع طريقة الاستخدام ويخرج 2.`, sol: R`**هتشوف إيه:** نسبة أقل من الحد = ساكت وكود 0. نسبة عدّت = تحذير وقايمة بأكبر ١٠ وكود 1. رقم غلط = طريقة الاستخدام وكود 2.
+
+~~~bash disk-alert.sh
+#!/usr/bin/env bash
+# disk-alert.sh PERCENT: لو / عدّى النسبة: تحذير وأكبر ١٠ فولدرات ويخرج 1
+max="$__{1:-}"
+if [[ ! "$max" =~ ^[0-9]+$ ]] || (( max > 100 )); then
+  echo "usage: disk-alert.sh PERCENT   (رقم من 0 لـ 100)" >&2
+  exit 2
+fi
+use=$(df --output=pcent / | tail -1 | tr -dc '0-9')
+(( use < max )) && exit 0
+echo "⚠ الديسك / مليان $__{use}% (الحد $__{max}%)"
+notify-send -u critical "الديسك $__{use}%" 2>/dev/null || true
+echo "== أكبر ١٠ في /var و $HOME"
+du -xsh /var/* "$HOME"/* 2>/dev/null | sort -rh | head -10
+exit 1
+~~~
+
+~~~text الناتج (اتجرّب)
+$ ./disk-alert.sh 1; echo "rc=$?"
+⚠ الديسك / مليان 1% (الحد 1%)
+== أكبر ١٠ في /var و /home/ali
+63M	/var/lib
+30M	/home/ali/backups
+25M	/var/log
+13M	/home/ali/lab
+1.7M	/var/cache
+24K	/var/spool
+12K	/home/ali/notes-bak
+8.0K	/var/tmp
+8.0K	/home/ali/notes
+8.0K	/home/ali/logs
+rc=1
+$ ./disk-alert.sh 100; echo "rc=$?"
+rc=0
+$ ./disk-alert.sh abc; echo "rc=$?"
+usage: disk-alert.sh PERCENT   (رقم من 0 لـ 100)
+rc=2
+~~~
+
+**كل حتة:** [[df --output=pcent /]] عمود النسبة بس، و [[tail -1]] يشيل العنوان، و [[tr -dc '0-9']] يشيل المسافات والـ [[%]]. ٣ أكواد مختلفة عشان cron أو سكربت تاني يفرّق: 0 تمام، 1 الديسك عدّى، 2 انت كتبت غلط. [[du -x]] ميعدّيش لديسك تاني متركّب جوه [[/var]]. [[notify-send ... || true]] عشان على سيرفر من غير شاشة ميبقاش غلط.
+
+**الغلطة الشائعة:** «if [ "$use" > "$max" ]»: الـ [[>]] جوه القوسين المفردين تحويل لملف اسمه الرقم، مش مقارنة. استخدم [[(( ))]] أو [[-gt]].` },
+        { lvl: 'كبير', t: R`باك أب يومي بدوران`, what: R`[[backup.sh]] بـ [[set -euo pipefail]]: بيعمل [[NAME-$(date +%F).tar.gz]] لفولدرات من ملف config مع [[--exclude]]، بيتأكد من الأرشيف ([[gzip -t]] و [[tar -tzf]])، بيكتب [[sha256sum]] جنبه، بيسيب آخر ٧ بس، ولو باك أب النهارده موجود وسليم ميعملوش تاني. ولوج بوقت كل خطوة وحجم الأرشيف، وقفل بـ [[flock]]، وبيتشغّل بـ [[nice -n 19]] و [[ionice -c3]]. من دروس «tar» و «df / du» و «nice و renice و ionice».`, done: R`تشغيلتين في نفس اليوم: التانية بتطبع «موجود وسليم» ومبتعملش ملف جديد. [[sha256sum -c]] على ملف الـ hash بيقول OK. لو غيّرت التاريخ (أو عملت ٩ نسخ بأسماء مختلفة للتجربة) بيفضل ٧ بس. لو الديسك اللي هيحفظ عليه مش موجود بيقف برسالة واضحة من غير أرشيف نص كامل. واللوج فيه سطر بداية ونهاية وحجم.`, ext: R`زوّد [[--restore DATE]] بيفك نسخة معينة في [[/tmp]] ويعمل [[diff -r]]، أو ابعت النسخة لسيرفر تاني بـ [[rsync]]، أو شفّرها بـ [[gpg]] قبل ما تخرج من الجهاز.`, sol: R`**هتشوف إيه:** أول تشغيلة: سطر «بدأ» و «خلص» بالحجم وعدد العناصر. التانية في نفس اليوم: «موجود وسليم». [[sha256sum -c]] = OK. بعد ٩ أيام ٧ أرشيفات بس. مكان حفظ مش موجود = رسالة وكود 2 من غير أي ملف. وأرشيف اتبوظ بيتعمل تاني.
+
+~~~text ~/.config/backup.conf
+/home/ali/lab/q4/docs
+# تعليق
+exclude node_modules
+exclude *.tmp
+~~~
+
+~~~bash backup.sh
+#!/usr/bin/env bash
+# backup.sh: tar.gz يومي للفولدرات اللي في الـ config، بفحص و sha256 ودوران آخر 7
+#   الـ config: سطر لكل فولدر، وسطور "exclude PATTERN"
+set -euo pipefail
+conf="$__{CONF:-$HOME/.config/backup.conf}"
+dest="$__{DEST:-/mnt/backup}"
+keep="$__{KEEP:-7}"
+name="$__{NAME:-home}"
+day="$__{DAY:-$(date +%F)}"               # DAY للتجربة بس (تمثيل أيام تانية)
+out="$dest/$name-$day.tar.gz"
+
+[[ -r "$conf" ]] || { echo "مفيش config: $conf" >&2; exit 2; }
+[[ -d "$dest" && -w "$dest" ]] || { echo "مكان الحفظ مش موجود أو مش قابل للكتابة: $dest" >&2; exit 2; }
+
+exec 9> "$dest/.backup.lock"
+flock -n 9 || { echo "فيه باك أب شغال بالفعل" >&2; exit 1; }
+
+log="$dest/backup.log"
+say() { echo "$(date '+%F %T') $*" | tee -a "$log"; }
+
+verify() {                              # verify FILE: gzip + tar + sha256 لو موجود
+  gzip -t "$1" 2>/dev/null && tar -tzf "$1" >/dev/null 2>&1 || return 1
+  [[ ! -f "$1.sha256" ]] || ( cd "$(dirname "$1")" && sha256sum -c --quiet "$(basename "$1").sha256" )
+}
+
+dirs=() excl=()
+while read -r a b; do
+  [[ -z "$a" || "$a" == \#* ]] && continue
+  if [[ "$a" == exclude ]]; then excl+=(--exclude="$b")
+  elif [[ "$a" == /* ]]; then dirs+=("$__{a#/}")          # من غير أول / ، وtar هيبدأ من / بـ -C
+  else echo "المسار لازم يبقى كامل (يبدأ بـ /): $a" >&2; exit 2; fi
+done < "$conf"
+(( $__{#dirs[@]} )) || { echo "الـ config مفيهوش فولدرات" >&2; exit 2; }
+
+if [[ -f "$out" ]] && verify "$out"; then
+  say "باك أب $day موجود وسليم، مش هعمله تاني"
+  exit 0
+fi
+
+say "بدأ $out ($__{dirs[*]})"
+nice -n 19 ionice -c3 tar -czf "$out.part" "$__{excl[@]}" -C / -- "$__{dirs[@]}"
+mv "$out.part" "$out"
+( cd "$dest" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256" )
+verify "$out" || { say "الأرشيف طلع بايظ!"; exit 1; }
+say "خلص $(basename "$out") ($(du -h "$out" | cut -f1)، $(tar -tzf "$out" | wc -l) عنصر)"
+
+mapfile -t old < <(printf '%s\n' "$dest/$name"-*.tar.gz | sort | head -n -"$keep")
+for f in "$__{old[@]}"; do
+  rm -f -- "$f" "$f.sha256"
+  say "اتمسح القديم $(basename "$f")"
+done
+~~~
+
+~~~text الناتج (اتجرّب، DEST=~/bk)
+$ ./backup.sh
+2026-12-23 11:17:47 بدأ /home/ali/bk/home-2026-12-23.tar.gz (home/ali/lab/q4/docs)
+2026-12-23 11:17:47 خلص home-2026-12-23.tar.gz (108K، 5 عنصر)
+$ ./backup.sh
+2026-12-23 11:17:47 باك أب 2026-12-23 موجود وسليم، مش هعمله تاني
+$ tar -tzf ~/bk/home-*.tar.gz
+home/ali/lab/q4/docs/
+home/ali/lab/q4/docs/projects/
+home/ali/lab/q4/docs/projects/app/
+home/ali/lab/q4/docs/projects/app/main.js
+home/ali/lab/q4/docs/notes.md
+$ cd ~/bk && sha256sum -c home-*.tar.gz.sha256
+home-2026-12-23.tar.gz: OK
+$ for d in 01 02 03 04 05 06 07 08 09; do DAY=2026-12-$d ./backup.sh > /dev/null; done
+$ ls ~/bk | grep -c "tar.gz$"
+7
+$ tail -3 ~/bk/backup.log
+2026-12-23 11:17:32 بدأ /home/ali/bk/home-2026-12-09.tar.gz (/home/ali/lab/q4/docs)
+2026-12-23 11:17:32 خلص home-2026-12-09.tar.gz (108K، 5 عنصر)
+2026-12-23 11:17:32 اتمسح القديم home-2026-12-03.tar.gz
+$ DEST=/mnt/nosuch ./backup.sh; echo "rc=$?"
+مكان الحفظ مش موجود أو مش قابل للكتابة: /mnt/nosuch
+rc=2
+$ truncate -s 100 ~/bk/home-2026-12-23.tar.gz; DAY=2026-12-23 ./backup.sh | tail -1
+2026-12-23 11:17:48 خلص home-2026-12-23.tar.gz (108K، 5 عنصر)
+$ ./backup.sh; echo "rc=$?"          # ونسخة تانية ماسكة القفل
+فيه باك أب شغال بالفعل
+rc=1
+$ CONF=rel.conf ./backup.sh; echo "rc=$?"       # فيه "docs" من غير /
+المسار لازم يبقى كامل (يبدأ بـ /): docs
+rc=2
+~~~
+
+**كل حتة:**
+- الفحوصات قبل أي حاجة: الـ config موجود، ومكان الحفظ موجود وقابل للكتابة (لو ديسك خارجي مش متركّب، [[/mnt/backup]] بيبقى فولدر فاضي أو مش موجود).
+- [[flock -n 9]] قفل زي مشروع rsync.
+- [[verify]] بيتأكد على ٣ مستويات: gzip سليم، tar بيقرا القايمة، و sha256 مطابق لو الملف بتاعه موجود. نفس الفانكشن بتقرر «موجود وسليم» وبتفحص الجديد.
+- المسارات من الـ config بتتشال منها الـ [[/]] الأولى ويتبعت [[-C /]]، فـ tar ميطبعش [[Removing leading]] والأرشيف بيتفك في أي مكان بـ [[-C]].
+- [[nice -n 19 ionice -c3]] أقل أولوية على الـ CPU والديسك، فالجهاز ميتقلش وانت شغال.
+- الكتابة في [[.part]] وبعدين [[mv]]، و sha256 بيتكتب بالاسم بس (من جوه الفولدر) عشان [[sha256sum -c]] يشتغل لو نقلت الفولدر.
+- الدوران: الأسامي فيها التاريخ فـ [[sort]] = من الأقدم، و [[head -n -7]] = كله ما عدا آخر ٧.
+
+**الغلطات اللي ظهرت في التجربة:**
+- النسخة الأولى كانت بتبعت المسارات كاملة، وكل تشغيلة طبعت [[tar: Removing leading $__bt/' from member names]] (اللوج فوق من النسخة دي).
+- فحص «موجود وسليم» كان قبل قراءة الـ config، فـ config فيه مسار غلط عدّى بكود 0 في يوم عنده أرشيف. دلوقتي الـ config بيتفحص الأول.
+
+**الغلطة الشائعة:** الباك أب على نفس الديسك اللي عليه الداتا: لو الديسك مات الاتنين راحوا. ابعت نسخة لمكان تاني (التوسعة بـ rsync).` },
+        { lvl: 'فكرة', t: R`مين أكل الديسك؟`, what: R`أداة بتفتكر حجم كل فولدر مهم كل يوم (من [[du -s]]) في ملف، وتقولك مين كبر أكتر من آخر مرة وبكام، عشان تعرف المشكلة قبل ما الديسك يتملى.`, done: R`تقدر تقول أنهي فولدر زاد أكتر في آخر أسبوع وبقد إيه، من غير ما تلف على الفولدرات بإيدك.`, ext: R`اعرضها كرسم بسيط بحروف في الترمنال، أو ضيف اقتراحات تنظيف (كاش npm وصور Docker القديمة و [[journalctl --vacuum-size]]) بس **بتسأل** قبل أي مسح.`, sol: R`**هتشوف إيه:** [[snap]] بيضيف سطر لكل فولدر في ملف CSV، و [[top]] بيطبع مين كبر أكتر في آخر N يوم بعلامة + أو -.
+
+~~~bash du-watch.sh
+#!/usr/bin/env bash
+# du-watch.sh snap|top [DAYS]
+#   snap: يسجّل حجم كل فولدر من الـ config في ~/.du-history.csv (تاريخ,KB,فولدر)
+#   top [DAYS]: مين كبر أكتر في آخر DAYS يوم (افتراضي 7)
+set -uo pipefail
+hist="$__{HIST:-$HOME/.du-history.csv}"
+conf="$__{CONF:-$HOME/.config/du-watch.conf}"
+today="$__{DAY:-$(date +%F)}"
+
+case "$__{1:-}" in
+  snap)
+    while read -r d; do
+      [[ -z "$d" || "$d" == \#* ]] && continue
+      kb=$(du -sk "$d" 2>/dev/null | cut -f1) || continue
+      echo "$today,$__{kb:-0},$d"
+    done < "$conf" >> "$hist" ;;
+  top)
+    since=$(date -d "$today - $__{2:-7} days" +%F)
+    awk -F, -v s="$since" '$1 >= s {
+        if (!($3 in first)) first[$3] = $2
+        last[$3] = $2
+      }
+      END { for (d in last) printf "%d %s\n", last[d] - first[d], d }' "$hist" |
+    sort -rn | head -5 |
+    while read -r kb d; do
+      sign=+; (( kb < 0 )) && sign=-
+      printf '%s%-6s %s\n' "$sign" "$(numfmt --to=iec --from-unit=1024 -- "$__{kb#-}")" "$d"
+    done ;;
+  *) echo "usage: du-watch.sh snap | top [DAYS]" >&2; exit 1 ;;
+esac
+~~~
+
+~~~text الناتج (اتجرّب: ٣ snapshots بتواريخ 16 و 20 و 23 بـ DAY، والـ cache كبر، واللوج اتمسح)
+$ cat ~/.du-history.csv
+2026-12-16,4,~/lab/q5/cache
+2026-12-16,4,~/lab/q5/logs
+2026-12-16,4,~/lab/q5/app
+2026-12-20,4888,~/lab/q5/cache
+2026-12-20,200,~/lab/q5/logs
+2026-12-20,4,~/lab/q5/app
+2026-12-23,34188,~/lab/q5/cache
+2026-12-23,4,~/lab/q5/logs
+2026-12-23,984,~/lab/q5/app
+$ ./du-watch.sh top 7
++34M    ~/lab/q5/cache
++980K   ~/lab/q5/app
++0      ~/lab/q5/logs
+$ ./du-watch.sh top 3
++29M    ~/lab/q5/cache
++980K   ~/lab/q5/app
+-196K   ~/lab/q5/logs
+~~~
+
+**كل حتة:** [[du -sk]] بالـ KB كرقم (مش [[-h]]) عشان نطرح. الـ CSV بالتاريخ [[YYYY-MM-DD]] فـ awk بيقارن التواريخ كنص صح. [[date -d "$today - 7 days"]] بداية الفترة. awk بيحفظ أول قيمة وآخر قيمة لكل فولدر في الفترة ويطبع الفرق، و [[sort -rn]] الأكبر زيادة الأول. [[numfmt --to=iec --from-unit=1024]] بيحوّل الـ KB لـ K/M/G، والعلامة بتتحط بإيدنا لأن numfmt مبيقبلش سالب هنا. يتشغّل يوميًا من cron: [[0 3 * * * $HOME/bin/du-watch.sh snap]].
+
+**التوسعة:** رسم بالحروف: [[printf '%*s' $((kb/1024)) '' | tr ' ' '#']] بيطبع شريط طوله بالميجا.
+
+**الغلطة الشائعة:** تخزّن [[du -sh]] (زي «4.8M») في الـ CSV: مينفعش تطرح نصوص، وتحويلها بعدين وجع دماغ.` },
       ],
       items: [
         {
@@ -27,11 +359,100 @@ du -sh * | sort -h
 du -sh /var/log/* | sort -h | tail`,
           try: "اعرف أكبر 3 فولدرات في الـ home بتاعك.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[df -h /]] عشان تعرف الديسك فاضل فيه قد إيه، وبعدين أكبر ٣ حاجات في الـ home: [[du -sh ~/* 2>/dev/null | sort -h | tail -3]].`, done: R`[[df]] بيطلّع سطر عناوين وسطر واحد فيه Size و Used و Avail و Use% للديسك اللي عليه [[/]]. و [[du]] بيطلّع ٣ سطور آخرهم الأكبر، وكل سطر حجم بحرف (K أو M أو G) وجنبه المسار.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** «ليه [[ls]] و [[du]] مختلفين؟»: اعمل ملفين بـ [[truncate -s 100M sparse.img]] و [[fallocate -l 100M real.img]]، وقارن [[ls -lh]] بـ [[du -h]] على الاتنين.`, done: R`[[ls -lh]] بيقول 100M للاتنين، لكن [[du -h]] بيقول 100M لـ [[real.img]] و 0 لـ [[sparse.img]]: [[ls]] بيعرض الحجم «المعلن» و [[du]] بيعرض اللي واخده فعلًا على الديسك. وده نفس اللي بيحصل مع ديسكات الـ VMs وملفات الداتابيز. امسحهم في الآخر.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[du --help]] لاقي الفلاج اللي بيحدد العمق بدل [[-s]] لكل حاجة. اطبع أكبر ٣ فولدرات جوه [[/usr]] على مستوى واحد.`, done: R`[[-d]] (أو [[--max-depth]]). [[du -h -d 1 /usr 2>/dev/null | sort -h | tail -3]] على ubuntu:24.04 الخام طبع [[19M /usr/bin]] و [[49M /usr/lib]] و [[79M /usr]] (آخر سطر هو الفولدر نفسه بالمجموع). على الماك [[du -d]] موجود بس [[sort -h]] محتاج نسخة GNU.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** «مسحت الملف والديسك مفضيش»: [[dd if=/dev/zero of=big.bin bs=1M count=500]]، وبعدين [[tail -f big.bin > /dev/null &]] (برنامج ماسك الملف)، وبعدين [[rm big.bin]]. لاقي مين ماسكه ورجّع المساحة.`, done: R`بعد [[rm]] الـ Used في [[df -h .]] متغيّرش. [[lsof +L1]] بيطلّع [[tail]] وجنب اسم الملف [[(deleted)]]. وبعد [[kill]] للـ tail الـ Used بيقل حوالي 500M. ده بالظبط اللي بيحصل لما تمسح لوج كبير والسيرفر لسه كاتب فيه.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** السيرفر بيقول [[No space left on device]] و [[df -h]] بيقول الديسك مليان ٤٠٪ بس. اكتب لزميلك في ٣ سطور السبب المحتمل والأمر اللي يتأكد بيه.`, done: R`الشرح: كل ملف بياخد inode، وعددهم محدود من وقت ما الديسك اتعمل، فملايين الملفات الصغيرة (cache أو sessions) بتخلّصهم قبل المساحة. الأمر [[df -i /]] وعمود [[IUse%]] (في Docker كان [[2%]]، ولو قرب من 100٪ هو ده السبب). والحل تمسح الملفات الصغيرة، مش الكبيرة.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[df -h /]] عشان تعرف الديسك فاضل فيه قد إيه، وبعدين أكبر ٣ حاجات في الـ home: [[du -sh ~/* 2>/dev/null | sort -h | tail -3]].`, done: R`[[df]] بيطلّع سطر عناوين وسطر واحد فيه Size و Used و Avail و Use% للديسك اللي عليه [[/]]. و [[du]] بيطلّع ٣ سطور آخرهم الأكبر، وكل سطر حجم بحرف (K أو M أو G) وجنبه المسار.`, sol: R`~~~bash
+df -h /
+du -sh ~/* 2>/dev/null | sort -h | tail -3
+~~~
+
+~~~text الناتج (اتجرّب في container)
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G  8.9G  947G   1% /
+12K	/home/ali/notes-bak
+9.9M	/home/ali/lab
+30M	/home/ali/backups
+~~~
+
+**ليه كده:** [[df]] بيقرا من الـ filesystem نفسه (المساحة الكلية والمستخدمة) فبيرد على طول. [[-h]] بالـ K/M/G. [[du -s]] بيلف على كل ملف جوه كل فولدر ويجمع، فممكن ياخد وقت على فولدرات كبيرة. [[sort -h]] بيفهم إن 9.9M أكبر من 12K (الـ sort العادي مش بيفهم الحروف)، و [[tail -3]] الأكبر في الآخر. [[2>/dev/null]] بيشيل [[Permission denied]] لو فيه فولدرات مش بتاعتك. (هنا [[overlay]] لأن ده container؛ على جهاز عادي هتشوف حاجة زي [[/dev/sda2]] أو [[/dev/nvme0n1p2]].)
+
+**الغلطة الشائعة:** [[du -sh ~/*]] مبيشوفش الفولدرات المخفية ([[~/.cache]] و [[~/.local]] و [[~/.npm]])، ودول غالبًا الأكبر. زوّد [[~/.[!.]*]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** «ليه [[ls]] و [[du]] مختلفين؟»: اعمل ملفين بـ [[truncate -s 100M sparse.img]] و [[fallocate -l 100M real.img]]، وقارن [[ls -lh]] بـ [[du -h]] على الاتنين.`, done: R`[[ls -lh]] بيقول 100M للاتنين، لكن [[du -h]] بيقول 100M لـ [[real.img]] و 0 لـ [[sparse.img]]: [[ls]] بيعرض الحجم «المعلن» و [[du]] بيعرض اللي واخده فعلًا على الديسك. وده نفس اللي بيحصل مع ديسكات الـ VMs وملفات الداتابيز. امسحهم في الآخر.`, sol: R`~~~bash
+truncate -s 100M sparse.img
+fallocate -l 100M real.img
+ls -lh sparse.img real.img
+du -h sparse.img real.img
+du -h --apparent-size sparse.img
+rm sparse.img real.img
+~~~
+
+~~~text الناتج (اتجرّب)
+-rw-r--r-- 1 ali ali 100M Dec 23 11:16 real.img
+-rw-r--r-- 1 ali ali 100M Dec 23 11:16 sparse.img
+0	sparse.img
+100M	real.img
+100M	sparse.img
+~~~
+
+**ليه كده:** [[truncate -s]] بيغيّر الحجم «المعلن» بس من غير ما يكتب ولا بايت، فالملف sparse: ثقوب بتتقري أصفار بس مش واخدة مكان. [[fallocate]] بيحجز البلوكات فعلًا. [[ls]] بيعرض الحجم المعلن، و [[du]] بيعرض البلوكات المستخدمة. [[--apparent-size]] بيخلّي [[du]] يعرض المعلن زي [[ls]].
+
+**الغلطة الشائعة:** تنسخ ديسك VM sparse بـ [[cp]] عادي لمكان تاني أو تبعته بـ [[scp]]: بيتحوّل لملف كامل بالحجم المعلن. [[cp --sparse=always]] أو [[rsync -S]] بيحافظوا عليه.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[du --help]] لاقي الفلاج اللي بيحدد العمق بدل [[-s]] لكل حاجة. اطبع أكبر ٣ فولدرات جوه [[/usr]] على مستوى واحد.`, done: R`[[-d]] (أو [[--max-depth]]). [[du -h -d 1 /usr 2>/dev/null | sort -h | tail -3]] على ubuntu:24.04 الخام طبع [[19M /usr/bin]] و [[49M /usr/lib]] و [[79M /usr]] (آخر سطر هو الفولدر نفسه بالمجموع). على الماك [[du -d]] موجود بس [[sort -h]] محتاج نسخة GNU.`, sol: R`~~~bash
+du --help | grep -E -- '-d, |max-depth'
+du -h -d 1 /usr 2>/dev/null | sort -h | tail -3
+~~~
+
+~~~text الناتج (اتجرّب على ubuntu:24.04 الخام)
+  -d, --max-depth=N     print the total for a directory (or file, with --all)
+                          line argument;  --max-depth=0 is the same as
+19M	/usr/bin
+49M	/usr/lib
+79M	/usr
+~~~
+
+**ليه كده:** [[-d 1]] = اطبع مجموع كل فولدر على مستوى واحد تحت [[/usr]] (ومعاهم [[/usr]] نفسه بالمجموع الكلي، وده آخر سطر لأنه الأكبر). [[-d 0]] = نفس [[-s]]. نفس الأمر في الـ container اللي فيه أدوات زيادة طلّع [[63M /usr/bin]] و [[153M /usr/lib]] و [[245M /usr]]، يعني الأرقام بتعتمد على اللي متسطب.
+
+**على Mac (من الدوكيومنتيشن):** [[du -d 1]] موجود في BSD، بس [[sort -h]] محتاج [[gsort -h]] من coreutils (brew).
+
+**الغلطة الشائعة:** تقرا آخر سطر على إنه «أكبر فولدر»: ده المجموع بتاع الفولدر اللي انت سألت عليه. الأكبر فعلًا هو اللي قبله.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** «مسحت الملف والديسك مفضيش»: [[dd if=/dev/zero of=big.bin bs=1M count=500]]، وبعدين [[tail -f big.bin > /dev/null &]] (برنامج ماسك الملف)، وبعدين [[rm big.bin]]. لاقي مين ماسكه ورجّع المساحة.`, done: R`بعد [[rm]] الـ Used في [[df -h .]] متغيّرش. [[lsof +L1]] بيطلّع [[tail]] وجنب اسم الملف [[(deleted)]]. وبعد [[kill]] للـ tail الـ Used بيقل حوالي 500M. ده بالظبط اللي بيحصل لما تمسح لوج كبير والسيرفر لسه كاتب فيه.`, sol: R`~~~bash
+dd if=/dev/zero of=big.bin bs=1M count=500 status=none; df -h . | tail -1
+tail -f big.bin > /dev/null &
+rm big.bin; df -h . | tail -1
+lsof +L1 2>/dev/null | grep -E "COMMAND|deleted"
+ls -l /proc/$!/fd | grep deleted
+kill $!; sleep 0.5; df -h . | tail -1
+~~~
+
+~~~text الناتج (اتجرّب)
+overlay        1007G  9.4G  947G   1% /
+overlay        1007G  9.4G  947G   1% /
+COMMAND  PID USER   FD   TYPE DEVICE  SIZE/OFF NLINK  NODE NAME
+tail    6630  ali    3r   REG   0,91 524288000     0 98018 /home/ali/lab/d3/big.bin (deleted)
+lr-x------ 1 ali ali 64 Dec 23 11:16 3 -> /home/ali/lab/d3/big.bin (deleted)
+overlay        1007G  8.9G  947G   1% /
+~~~
+
+**ليه كده:** [[rm]] بيشيل **الاسم** من الفولدر بس. الملف نفسه بيفضل على الديسك طول ما فيه برنامج فاتحه، فالـ Used فضل 9.4G. [[lsof +L1]] = الملفات المفتوحة اللي عدد أساميها أقل من 1 (يعني اتمسحت)، وعمود [[NLINK]] صفر و [[(deleted)]] جنب الاسم. [[/proc/PID/fd]] نفس المعلومة من غير lsof. بعد [[kill]] البرنامج قفل الملف، فالكرنل رجّع المساحة ونزل لـ 8.9G (حوالي 500M).
+
+**لو مش عايز تقفل البرنامج (سيرفر شغال):** [[: > /proc/PID/fd/3]] بيفضّي الملف وهو مفتوح (من الدوكيومنتيشن، الأسلم ريستارت للخدمة).
+
+**الغلطة الشائعة:** تمسح لوج nginx كبير بـ [[rm]] والديسك يفضل مليان. فضّيه بـ [[truncate -s 0 file]] أو [[: > file]] بدل [[rm]]، أو اعمل reload للخدمة بعد المسح.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** السيرفر بيقول [[No space left on device]] و [[df -h]] بيقول الديسك مليان ٤٠٪ بس. اكتب لزميلك في ٣ سطور السبب المحتمل والأمر اللي يتأكد بيه.`, done: R`الشرح: كل ملف بياخد inode، وعددهم محدود من وقت ما الديسك اتعمل، فملايين الملفات الصغيرة (cache أو sessions) بتخلّصهم قبل المساحة. الأمر [[df -i /]] وعمود [[IUse%]] (في container التجربة كان [[1%]]، ولو قرب من 100٪ هو ده السبب). والحل تمسح الملفات الصغيرة، مش الكبيرة.`, sol: R`~~~bash
+df -i / | head -2
+~~~
+
+~~~text الناتج (اتجرّب)
+Filesystem       Inodes  IUsed    IFree IUse% Mounted on
+overlay        67108864 109121 66999743    1% /
+~~~
+
+**الشرح لزميلك في ٣ سطور:**
+١. كل ملف (حتى لو فاضي) بياخد inode، وعدد الـ inodes بيتحدد لما الديسك يتعمل (ext4).
+٢. ملايين الملفات الصغيرة (sessions أو cache أو mail queue) بتخلّص الـ inodes والمساحة لسه فاضية، فيطلع [[No space left on device]].
+٣. اتأكد بـ [[df -i /]]: لو [[IUse%]] قريب من 100٪ هو ده، ولاقي الفولدر بـ [[du --inodes -d 1 /var 2>/dev/null | sort -n | tail]].
+
+**ليه كده:** [[-i]] بيخلّي [[df]] يعد inodes بدل bytes: [[IUsed]] المستخدم و [[IFree]] الفاضي. هنا 1٪ بس.
+
+**الغلطة الشائعة:** تمسح الملفات الكبيرة عشان «تفضّي مكان»: المساحة كانت فاضية أصلًا، والـ inodes لسه مخلّصة.` },
           ],
           deep: {
             why: "لما الديسك يتملى، حاجات كتير بتقع مرة واحدة: قاعدة البيانات مش قادرة تكتب، واللوجات بتفشل، والموقع بيطلع errors غريبة. والرسالة «No space left on device». محتاج تعرف المساحة راحت فين.",
@@ -181,11 +602,102 @@ mkdir -p /tmp/restore
 tar -xzvf backup.tar.gz -C /tmp/restore`,
           try: "اضغط فولدر app، امسح الأصلي، وفك الضغط ورجعه.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[tar -czf lab.tar.gz lab/]]، وبعدين اعرض اللي جواه من غير ما تفكه بـ [[tar -tzf lab.tar.gz]].`, done: R`كل المسارات في القايمة بتبدأ بـ [[lab/]] (يعني لما تفكه هيطلع فولدر واحد مش ملفات متبعترة)، وعددهم ([[tar -tzf lab.tar.gz | wc -l]]) نفس [[find lab | wc -l]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** باك أب لمشروع من غير الحاجات اللي بتتعمل تاني: [[tar --exclude=node_modules --exclude=.git -czf app-$(date +%F).tar.gz app/]].`, done: R`اسم الملف فيه تاريخ النهارده بصيغة [[2025-01-31]] (سنة-شهر-يوم، فبيترتبوا صح بـ [[ls]])، و [[tar -tzf app-*.tar.gz | grep -c node_modules]] بيطبع 0، والحجم ([[ls -lh]]) أصغر بكتير من [[du -sh app]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[tar -czf b.tgz /tmp/home-x/app]] بمسار كامل، وبعدين [[tar -tzf b.tgz]] وفكه في [[r]]: [[tar -xzf b.tgz -C r]] و [[find r -type f]]. صلّحه عشان الأرشيف يبدأ بـ [[app/]].`, done: R`طبع [[tar: Removing leading $__bt/' from member names]]، والمسارات جوه [[tmp/home-x/app/...]]، والفك عمل [[r/tmp/home-x/app/a.txt]]. الصح [[tar -czf b.tgz -C /tmp/home-x app]]: [[-C]] بيدخل الفولدر الأول، و [[tar -tzf]] بقى يطبع [[app/]] و [[app/a.txt]].` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** اتأكد إن الباك أب سليم قبل ما تحتاجه: فكه في [[/tmp/r]] وقارنه بالأصل بـ [[diff -r]]، ورجّع ملف واحد بس منه ([[tar -xzf ... -C /tmp/one app/config.json]])، واعمل نسخة بايظة ([[head -c 1000 app.tar.gz > bad.tgz]]) واختبرها بـ [[gzip -t]].`, done: R`[[diff -r app /tmp/r/app]] مبيطبعش حاجة و [[echo $?]] = 0. [[find /tmp/one]] فيه [[config.json]] بس. و [[gzip -t bad.tgz]] بيطبع [[unexpected end of file]] و [[echo $?]] = 1، يعني تقدر تحطه في سكربت يتأكد قبل ما يمسح النسخ القديمة.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[tar --help]] لاقي الفلاج اللي بيختار الضغط من الامتداد لوحده، واللي بيشيل أول فولدر من المسارات وانت بتفك. جرّب [[tar -caf x.tar.xz app]] و [[file x.tar.xz]]، وبعدين فكه في [[out]] من غير [[app/]].`, done: R`[[-a]] (auto-compress) و [[--strip-components]]. [[file]] طبع [[XZ compressed data, checksum CRC64]] من غير ما تكتب [[-J]]، و [[tar -xf x.tar.xz --strip-components=1 -C out]] حط [[src/m.js]] على طول في [[out]]. نفس الناتج في Git Bash.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[tar -czf lab.tar.gz lab/]]، وبعدين اعرض اللي جواه من غير ما تفكه بـ [[tar -tzf lab.tar.gz]].`, done: R`كل المسارات في القايمة بتبدأ بـ [[lab/]] (يعني لما تفكه هيطلع فولدر واحد مش ملفات متبعترة)، وعددهم ([[tar -tzf lab.tar.gz | wc -l]]) نفس [[find lab | wc -l]].`, sol: R`~~~bash
+mkdir -p lab/sub; echo a > lab/a.txt; echo b > lab/sub/b.txt
+tar -czf lab.tar.gz lab/
+tar -tzf lab.tar.gz
+tar -tzf lab.tar.gz | wc -l; find lab | wc -l
+~~~
+
+~~~text الناتج (اتجرّب)
+lab/
+lab/a.txt
+lab/sub/
+lab/sub/b.txt
+4
+4
+~~~
+
+**ليه كده:** [[c]] create، [[z]] gzip، [[f]] اسم الملف (لازم يبقى بعدها على طول)، [[t]] list. كل المسارات بتبدأ بـ [[lab/]] لأنك أرشفت الفولدر نفسه، فالفك هيعمل فولدر واحد. العدد 4 = الفولدرين + الملفين، زي [[find]] بالظبط.
+
+**الغلطة الشائعة:** [[tar -cfz lab.tar.gz lab/]]: الـ [[f]] خدت [[z]] كاسم ملف! الـ [[f]] دايمًا آخر حرف قبل الاسم.` },
+            { lvl: 'تطبيق', t: R`**ابني:** باك أب لمشروع من غير الحاجات اللي بتتعمل تاني: [[tar --exclude=node_modules --exclude=.git -czf app-$(date +%F).tar.gz app/]].`, done: R`اسم الملف فيه تاريخ النهارده بصيغة [[2025-01-31]] (سنة-شهر-يوم، فبيترتبوا صح بـ [[ls]])، و [[tar -tzf app-*.tar.gz | grep -c node_modules]] بيطبع 0، والحجم ([[ls -lh]]) أصغر بكتير من [[du -sh app]].`, sol: R`~~~bash
+tar --exclude=node_modules --exclude=.git -czf app-$(date +%F).tar.gz app/
+ls -lh app-*.tar.gz | awk '{print $5, $9}'
+tar -tzf app-*.tar.gz | grep -c node_modules
+du -sh app
+~~~
+
+~~~text الناتج (اتجرّب: node_modules فيه 2M)
+164 app-2026-12-23.tar.gz
+0
+2.0M	app
+~~~
+
+**ليه كده:** [[--exclude]] بيطابق اسم أي ملف أو فولدر في أي مستوى، فـ [[node_modules]] اتشال بكل اللي جواه. [[date +%F]] = [[2026-12-23]] (سنة-شهر-يوم)، فالترتيب بالاسم = الترتيب بالتاريخ. الأرشيف 164 بايت والفولدر 2M لأن كل الحجم كان في node_modules.
+
+**الغلطة الشائعة:** [[--exclude]] **بعد** الفولدر ([[tar -czf x.tgz app/ --exclude=node_modules]]): نسخ tar قديمة بتتجاهله. حطه قبل.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[tar -czf b.tgz /tmp/home-x/app]] بمسار كامل، وبعدين [[tar -tzf b.tgz]] وفكه في [[r]]: [[tar -xzf b.tgz -C r]] و [[find r -type f]]. صلّحه عشان الأرشيف يبدأ بـ [[app/]].`, done: R`طبع [[tar: Removing leading $__bt/' from member names]]، والمسارات جوه [[tmp/home-x/app/...]]، والفك عمل [[r/tmp/home-x/app/a.txt]]. الصح [[tar -czf b.tgz -C /tmp/home-x app]]: [[-C]] بيدخل الفولدر الأول، و [[tar -tzf]] بقى يطبع [[app/]] و [[app/a.txt]].`, sol: R`~~~bash
+mkdir -p /tmp/home-x/app r; echo a > /tmp/home-x/app/a.txt
+tar -czf b.tgz /tmp/home-x/app
+tar -tzf b.tgz
+tar -xzf b.tgz -C r; find r -type f
+# الصح:
+tar -czf b.tgz -C /tmp/home-x app
+tar -tzf b.tgz
+~~~
+
+~~~text الناتج (اتجرّب)
+tar: Removing leading $__bt/' from member names
+tmp/home-x/app/
+tmp/home-x/app/a.txt
+r/tmp/home-x/app/a.txt
+app/
+app/a.txt
+~~~
+
+**ليه كده:** tar بيشيل الـ [[/]] الأولانية عشان الفك ميكتبش فوق ملفات النظام، بس بيسيب باقي المسار، فالفك عمل [[r/tmp/home-x/app]]. [[-C DIR]] بيخلّي tar يدخل الفولدر **قبل** ما يقرا الأسامي اللي بعده، فالمسار في الأرشيف بقى [[app/]].
+
+**الغلطة الشائعة:** تفك أرشيف مش عارف شكله في [[/]] أو في الـ home على طول. [[tar -tzf]] الأول، وفك في فولدر فاضي بـ [[-C]].` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** اتأكد إن الباك أب سليم قبل ما تحتاجه: فكه في [[/tmp/r]] وقارنه بالأصل بـ [[diff -r]]، ورجّع ملف واحد بس منه ([[tar -xzf ... -C /tmp/one app/config.json]])، واعمل نسخة بايظة ([[head -c 1000 app.tar.gz > bad.tgz]]) واختبرها بـ [[gzip -t]].`, done: R`[[diff -r app /tmp/r/app]] مبيطبعش حاجة و [[echo $?]] = 0. [[find /tmp/one]] فيه [[config.json]] بس. و [[gzip -t bad.tgz]] بيطبع [[unexpected end of file]] و [[echo $?]] = 1، يعني تقدر تحطه في سكربت يتأكد قبل ما يمسح النسخ القديمة.`, sol: R`~~~bash
+tar -czf app.tar.gz app
+mkdir -p /tmp/r /tmp/one
+tar -xzf app.tar.gz -C /tmp/r; diff -r app /tmp/r/app; echo $?
+tar -xzf app.tar.gz -C /tmp/one app/config.json; find /tmp/one
+head -c 100 app.tar.gz > bad.tgz; gzip -t bad.tgz; echo $?
+~~~
+
+~~~text الناتج (اتجرّب: app.tar.gz كله 197 بايت فالبايظ أول 100 منه)
+0
+/tmp/one
+/tmp/one/app
+/tmp/one/app/config.json
+
+gzip: bad.tgz: unexpected end of file
+1
+~~~
+
+**ليه كده:** [[diff -r]] بيقارن فولدرين ملف بملف، وساكت + 0 = متطابقين. اسم الملف بعد اسم الأرشيف = فك ده بس، والاسم لازم يبقى **بالظبط** زي اللي في [[tar -tzf]] ([[app/config.json]] مش [[config.json]]). [[gzip -t]] بيقرا الملف كله ويتأكد من الـ checksum من غير ما يكتب حاجة. (في الطلب [[head -c 1000]]، بس الأرشيف هنا أصغر من 1000 بايت فكان هيبقى نسخة كاملة سليمة؛ عشان كده 100.)
+
+**الغلطة الشائعة:** تختبر الباك أب بـ [[ls -lh]] («الحجم معقول يبقى سليم»): أرشيف اتقطع في النص حجمه برضه معقول.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[tar --help]] لاقي الفلاج اللي بيختار الضغط من الامتداد لوحده، واللي بيشيل أول فولدر من المسارات وانت بتفك. جرّب [[tar -caf x.tar.xz app]] و [[file x.tar.xz]]، وبعدين فكه في [[out]] من غير [[app/]].`, done: R`[[-a]] (auto-compress) و [[--strip-components]]. [[file]] طبع [[XZ compressed data, checksum CRC64]] من غير ما تكتب [[-J]]، و [[tar -xf x.tar.xz --strip-components=1 -C out]] حط [[src/m.js]] على طول في [[out]]. نفس الناتج في Git Bash.`, sol: R`~~~bash
+tar --help | grep -E -- '-a, |strip-components'
+tar -caf x.tar.xz app; file x.tar.xz
+mkdir -p out; tar -xf x.tar.xz --strip-components=1 -C out; find out
+~~~
+
+~~~text الناتج (اتجرّب)
+  -a, --auto-compress        use archive suffix to determine the compression
+      --strip-components=NUMBER   strip NUMBER leading components from file
+x.tar.xz: XZ compressed data, checksum CRC64
+out
+out/src
+out/src/m.js
+~~~
+
+**ليه كده:** [[-a]] بيختار الضغط من الامتداد ([[.xz]] = xz، [[.gz]] = gzip، [[.zst]] = zstd). وفي الفك مش محتاج تقول النوع خالص: [[tar -xf]] بيعرفه لوحده. [[--strip-components=1]] بيشيل أول جزء من كل مسار ([[app/]])، فـ [[app/src/m.js]] بقى [[out/src/m.js]].
+
+**الغلطة الشائعة:** [[-a]] من غير أداة الضغط متسطبة: في container التجربة [[xz]] مكانش موجود أصلًا واتسطب بـ [[apt install xz-utils]] قبلها.` },
           ],
           deep: {
             why: "عشان تجمع فولدر كامل فيه آلاف الملفات في ملف واحد مضغوط، تنقله أو تعمله باك أب بسهولة.",
@@ -362,9 +874,111 @@ tar شال الـ [[/]] الأولانية عشان الفك ميكتبش فوق
 unzip site.zip -d out/`,
           try: "اعمل zip لفولدر وفكه في فولدر تاني.",
           practice: [
-            { lvl: 'سريع', t: R`اعمل [[dist]] فيه [[index.html]] وفولدر [[js]] جواه ملف، وبعدين [[zip -r site.zip dist/]] و [[unzip -l site.zip]].`, done: R`[[unzip -l]] بيعرض كل ملف بحجمه وتاريخه، والفولدرات نفسها كمان (آخرها [[/]])، وآخر سطر فيه الحجم الكلي وعدد العناصر، والعدد ده نفس [[find dist | wc -l]].` },
-            { lvl: 'تطبيق', t: R`zip للتسليم من غير الحاجات اللي ملهاش لازمة: [[zip -r site.zip dist -x '*.map']]، وفكه في فولدر تاني بـ [[unzip site.zip -d out/]].`, done: R`[[unzip -l site.zip | grep -c '\.map']] بيطبع 0، و [[ls out]] فيه [[dist]] بكل اللي جواه ما عدا ملفات [[.map]].` },
-            { lvl: 'تحدي', t: R`[[safe-unzip.sh FILE.zip]]: يختبر الملف الأول بـ [[unzip -t]]، ويبص بـ [[unzip -Z1]] هل كل الملفات جوه فولدر واحد. لو آه يفكه مكانه، ولو لأ يفكه في فولدر باسم الـ zip، عشان ميتبعترش في الفولدر اللي انت فيه.`, done: R`[[unzip -t]] على zip سليم آخر سطر فيه [[No errors detected in compressed data of]] واسم الملف. zip فيه ملفات من غير فولدر بيطلع في [[NAME/]]، و zip فيه فولدر واحد بيطلع الفولدر ده بس، وفي الحالتين [[ls]] قبل وبعد فرقه عنصر واحد. وملف بايظ بيوقف السكربت بكود غير صفر من غير ما يفك حاجة.` },
+            { lvl: 'سريع', t: R`اعمل [[dist]] فيه [[index.html]] وفولدر [[js]] جواه ملف، وبعدين [[zip -r site.zip dist/]] و [[unzip -l site.zip]].`, done: R`[[unzip -l]] بيعرض كل ملف بحجمه وتاريخه، والفولدرات نفسها كمان (آخرها [[/]])، وآخر سطر فيه الحجم الكلي وعدد العناصر، والعدد ده نفس [[find dist | wc -l]].`, sol: R`~~~bash
+mkdir -p dist/js; echo h > dist/index.html; echo j > dist/js/app.js; echo m > dist/js/app.js.map
+zip -r site.zip dist/
+unzip -l site.zip
+find dist | wc -l
+~~~
+
+~~~text الناتج (اتجرّب)
+  adding: dist/ (stored 0%)
+  adding: dist/js/ (stored 0%)
+  adding: dist/js/app.js.map (stored 0%)
+  adding: dist/js/app.js (stored 0%)
+  adding: dist/index.html (stored 0%)
+Archive:  site.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-12-23 11:16   dist/
+        0  2026-12-23 11:16   dist/js/
+        2  2026-12-23 11:16   dist/js/app.js.map
+        2  2026-12-23 11:16   dist/js/app.js
+        2  2026-12-23 11:16   dist/index.html
+---------                     -------
+        6                     5 files
+5
+~~~
+
+**ليه كده:** [[-r]] بيدخل الفولدرات (من غيره بيضيف الفولدر فاضي). [[stored 0%]] = اتحط من غير ضغط، لأن ملف 2 بايت مفيش فايدة من ضغطه. [[unzip -l]] بيعرض المحتوى من غير ما يفك، والفولدرات ليها سطور آخرها [[/]]، والعدد 5 زي [[find]] (اللي بيعد [[dist]] نفسه).
+
+**الغلطة الشائعة:** [[zip site.zip dist]] من غير [[-r]]: الـ zip فيه سطر واحد [[dist/]] فاضي، وبيتبعت للعميل كده.` },
+            { lvl: 'تطبيق', t: R`zip للتسليم من غير الحاجات اللي ملهاش لازمة: [[zip -r site.zip dist -x '*.map']]، وفكه في فولدر تاني بـ [[unzip site.zip -d out/]].`, done: R`[[unzip -l site.zip | grep -c '\.map']] بيطبع 0، و [[ls out]] فيه [[dist]] بكل اللي جواه ما عدا ملفات [[.map]].`, sol: R`~~~bash
+zip -r site.zip dist -x '*.map'
+unzip -l site.zip | grep -c '\.map'
+unzip -q site.zip -d out/; find out
+~~~
+
+~~~text الناتج (اتجرّب)
+  adding: dist/ (stored 0%)
+  adding: dist/js/ (stored 0%)
+  adding: dist/js/app.js (stored 0%)
+  adding: dist/index.html (stored 0%)
+0
+out
+out/dist
+out/dist/js
+out/dist/js/app.js
+out/dist/index.html
+~~~
+
+**ليه كده:** [[-x]] بياخد patterns على المسار الكامل جوه الـ zip، و [[*]] في zip بتطابق [[/]] كمان، فـ [['*.map']] شالت [[dist/js/app.js.map]]. التنصيص مهم: من غيره الشيل كان هيفك [[*.map]] على ملفات الفولدر الحالي قبل zip. [[-d out/]] = فك هنا، و [[-q]] من غير سطر لكل ملف.
+
+**الغلطة الشائعة:** [[-x node_modules]] عشان تستبعد فولدر: مبيطابقش حاجة، لأن المسارات جوه [[dist/node_modules/...]]. الصح [['*/node_modules/*']].` },
+            { lvl: 'تحدي', t: R`[[safe-unzip.sh FILE.zip]]: يختبر الملف الأول بـ [[unzip -t]]، ويبص بـ [[unzip -Z1]] هل كل الملفات جوه فولدر واحد. لو آه يفكه مكانه، ولو لأ يفكه في فولدر باسم الـ zip، عشان ميتبعترش في الفولدر اللي انت فيه.`, done: R`[[unzip -t]] على zip سليم آخر سطر فيه [[No errors detected in compressed data of]] واسم الملف. zip فيه ملفات من غير فولدر بيطلع في [[NAME/]]، و zip فيه فولدر واحد بيطلع الفولدر ده بس، وفي الحالتين [[ls]] قبل وبعد فرقه عنصر واحد. وملف بايظ بيوقف السكربت بكود غير صفر من غير ما يفك حاجة.`, sol: R`~~~bash safe-unzip.sh
+#!/usr/bin/env bash
+# safe-unzip.sh FILE.zip: اختبر، ولو الملفات مش جوه فولدر واحد فكّها في فولدر باسم الـ zip
+set -euo pipefail
+zip="$__{1:?usage: safe-unzip.sh FILE.zip}"
+unzip -tq "$zip" || { echo "الملف بايظ، مفيش حاجة اتفكت: $zip" >&2; exit 1; }
+
+tops=$(unzip -Z1 "$zip" | cut -d/ -f1 | sort -u)
+first=$(unzip -Z1 "$zip" | head -1)
+if [[ $(wc -l <<<"$tops") -eq 1 && "$first" == */* ]]; then
+  echo "كله جوه $tops/ ، بفكه هنا"
+  unzip -q "$zip"
+else
+  dest="$(basename "$zip" .zip)"
+  [[ -e "$dest" ]] && { echo "موجود قبل كده: $dest" >&2; exit 1; }
+  echo "ملفات متبعترة، بفكها في $dest/"
+  unzip -q "$zip" -d "$dest"
+fi
+~~~
+
+~~~text الناتج (اتجرّب: wrapped.zip كله جوه proj/، و loose.zip ملفين من غير فولدر، و one-dir.zip اتعمل من جوه الفولدر، و broken.zip أول 150 بايت)
+$ unzip -Z1 wrapped.zip; unzip -Z1 loose.zip
+proj/
+proj/src/
+proj/src/a.js
+proj/README.md
+loose1.txt
+loose2.txt
+$ ls | wc -l; ./safe-unzip.sh wrapped.zip; ls | wc -l
+4
+No errors detected in compressed data of wrapped.zip.
+كله جوه proj/ ، بفكه هنا
+5
+$ ./safe-unzip.sh loose.zip; ls loose
+No errors detected in compressed data of loose.zip.
+ملفات متبعترة، بفكها في loose/
+loose1.txt
+loose2.txt
+$ ./safe-unzip.sh one-dir.zip; ls one-dir
+No errors detected in compressed data of one-dir.zip.
+ملفات متبعترة، بفكها في one-dir/
+README.md
+src
+$ ./safe-unzip.sh broken.zip; echo "rc=$?"
+[broken.zip]
+  End-of-central-directory signature not found.  Either this file is not
+  a zipfile, or it constitutes one disk of a multi-part archive.  ...
+الملف بايظ، مفيش حاجة اتفكت: broken.zip
+rc=1
+~~~
+
+**ليه كده:** [[unzip -tq]] بيختبر كل ملف جوه ويطبع سطر الملخص بس. [[unzip -Z1]] اسم في كل سطر من غير جدول، و [[cut -d/ -f1 | sort -u]] = أول جزء من كل مسار من غير تكرار. لو طلع اسم واحد **وأول عنصر فيه [[/]]** يبقى فولدر ونفكه مكانه. التاني مهم: zip فيه ملف واحد [[README.md]] برضه بيطلّع اسم واحد بس هو مش فولدر. و [[basename "$zip" .zip]] = اسم الفولدر الجديد. كل حالة زوّدت عنصر واحد في [[ls]].
+
+**الغلطة الشائعة:** تفك zip نازل من النت في الـ Downloads على طول: ٥٠ ملف متبعترين وسط ملفاتك ومش عارف مين جه منين.` },
           ],
           deep: {
             why: "نفس فكرة tar، بس الصيغة اللي ويندوز والماك بيفتحوها بدبل كليك. لو هتبعت ملفات لحد مش مطور، أو ترفعها على لوحة تحكم استضافة، zip أسهل.",
