@@ -6314,6 +6314,11 @@
   "date": "2026-10-06",
   "on": "ubuntu container real SMTP/DNS; docs: compose logs"
  },
+ "diag|البرنامج معلّق ورا رسالة مخفية": {
+  "hash": "604d617d05e9",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, WinForms lab app.ps1 (5 modes), EnumWindows probe via Add-Type"
+ },
  "diag|البورت مقفول من بره بس": {
   "hash": "976f1bcb9c22",
   "date": "2026-10-06",
