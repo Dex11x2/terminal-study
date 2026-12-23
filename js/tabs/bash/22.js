@@ -972,7 +972,7 @@ photo | jpg
           pre: [
             "bash/${#VAR} و ${VAR:0:3}",
             "bash/mv",
-            "bash/date +%F",
+            "bash/VAR=value",
           ],
         },
         {
