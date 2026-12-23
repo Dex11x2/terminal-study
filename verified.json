@@ -2065,9 +2065,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|curl": {
-  "hash": "0b6589c76936",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "3e59213419ed",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|curl -w '%{http_code}'": {
   "hash": "53f64d58779e",
@@ -2450,9 +2450,9 @@
   "on": "re-verified: Git Bash login shell (LANG=en_US.UTF-8) vs empty LANG; export LC_ALL on its own line"
  },
  "bash|ping": {
-  "hash": "2551497fe1ea",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "dd944598cf83",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|preflight.sh": {
   "hash": "bb39a2405069",
@@ -2495,9 +2495,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|scp / rsync": {
-  "hash": "b53954a9673b",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "1578b8119197",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|sed": {
   "hash": "a42dd86fd19e",
@@ -2595,14 +2595,14 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|ss / lsof": {
-  "hash": "f506c814da57",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "80051db146f6",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|ssh": {
-  "hash": "e50bfcf95d6c",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "b749fe3b3c0b",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|ssh -L": {
   "hash": "d398a2bf4595",

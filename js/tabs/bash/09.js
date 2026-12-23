@@ -5,12 +5,420 @@ MORE("bash", [
       l: 2,
       n: "اتصال وتحميل ونقل ملفات",
       projects: [
-        { lvl: 'صغير', t: R`موقعي شغال؟`, what: R`[[sites.sh]] بيقرا [[sites.txt]] (URL في كل سطر)، ولكل واحد بيطبع الكود والوقت بـ [[curl -s -o /dev/null -w]] و [[--max-time 5]]، والمواقع الواقعة بكلمة DOWN في الأول. من درس «curl».`, done: R`[[./sites.sh]] على ٣ مواقع منهم [[http://127.0.0.1:9/]]: سطرين فيهم 200 أو 301 وسطر DOWN، والسكربت بيخرج 1 لو فيه ولو واحد DOWN و 0 لو كله تمام. وسطر فاضي أو بادئ بـ [[#]] في الملف بيتعدّى.` },
-        { lvl: 'صغير', t: R`مين فاتح بورتات على جهازي؟`, what: R`[[ports.sh]] بيحوّل [[ss -tlnp]] لجدول نضيف: البورت، والعنوان، واسم البرنامج، وعلامة تحذير جنب أي حاجة سامعة على [[0.0.0.0]] أو [[::]] (IPv6). من درس «ss / lsof».`, done: R`مع [[python3 -m http.server 8000]] و [[python3 -m http.server 8001 --bind 127.0.0.1]] شغالين: 8000 عليه تحذير و 8001 لأ، واسم [[python3]] ظاهر قدام الاتنين.` },
-        { lvl: 'متوسط', t: R`سيرفراتك في ssh config`, what: R`مفتاح ed25519 لكل سيرفر (أو واحد للكل)، و [[Host]] لكل سيرفر في [[~/.ssh/config]]، وسكربت [[ssh-check.sh]] بيلف عليهم بـ [[BatchMode=yes]] و [[ConnectTimeout=5]] ويطبع لكل واحد: وصلت ولا لأ، و [[uptime]] و [[df -h /]]. من دروس «ssh» و «ping» و «curl».`, done: R`[[ssh -G NAME]] لكل سيرفر بيطلّع الـ HostName والـ User الصح، و [[ssh-check.sh]] بيخلص في أقل من ٥ ثواني لكل سيرفر حتى الواقع، ومبيسألش عن باسورد أبدًا، وبيخرج 1 لو فيه سيرفر مش واصل.` },
-        { lvl: 'متوسط', t: R`deploy بـ rsync`, what: R`[[deploy.sh]]: يعمل [[rsync -avz --delete --exclude-from=.deployignore --dry-run]] ويعرض اللي هيتغيّر، ويسألك [[read -p]] «أكمّل؟»، وبعدين التشغيل الحقيقي، وفي الآخر [[curl]] على الموقع يتأكد إنه بيرد 200. من دروس «scp / rsync» و «curl» و «ssh».`, done: R`لو رديت بلأ مفيش ولا ملف اتغيّر على السيرفر. الملفات اللي في [[.deployignore]] (زي [[node_modules]] و [[.env]]) مش بتتنقل. تشغيله مرتين ورا بعض: التانية الـ dry-run فاضية تقريبًا. ولو الـ health check فشل السكربت بيخرج بغير صفر ويقول كده.` },
-        { lvl: 'كبير', t: R`باك أب snapshots من السيرفر`, what: R`[[pull-backup.sh]] بـ [[set -euo pipefail]]: بيسحب فولدر من السيرفر بـ [[rsync -a -e ssh --link-dest]] لفولدر بالتاريخ والوقت، بيكتب الأول في [[NAME.partial]] وبعدين [[mv]] (عشان باك أب اتقطع ميبانش كامل)، وبيحدّث رابط [[latest]]، وبيسيب آخر ٧ بس، وبيقفل نفسه بـ [[flock]] عشان ميتشغّلش مرتين، وكل خطوة في لوج بالوقت والحجم. من دروس «scp / rsync» و «ssh» ودروس «df / du» و [[ln -s]].`, done: R`تشغيلتين ورا بعض: فيه فولدرين، و [[stat -c %h]] على ملف متغيرش بيطبع 2 أو أكتر. لو قطعته بـ Ctrl+C في النص، مفيش غير [[.partial]] والتشغيل الجاي بيمسحه ويكمّل. بعد ٩ تشغيلات فيه ٧ فولدرات بس. تشغيلتين في نفس الوقت: التانية بتطبع «شغال بالفعل» وتخرج. و [[readlink latest]] بيشاور على آخر واحد.`, ext: R`زوّد [[--dry-run]]، أو تحقق بعد كل باك أب بـ [[rsync -n --checksum]] إن مفيش فرق، أو جدوله بـ cron وابعت تنبيه لو فشل أو لو الحجم نزل فجأة.` },
-        { lvl: 'فكرة', t: R`مراقب uptime شخصي`, what: R`أداة بتلف على مواقعك وسيرفراتك كل دقيقة ([[curl]] للمواقع و [[ping]] و [[ssh]] للسيرفرات)، وبتحفظ النتايج في CSV، ومبتنبّهكش غير لما الحالة **تتغيّر** (وقع أو رجع)، وفي الآخر بتطبع نسبة الـ uptime لكل واحد.`, done: R`وقوع موقع بيطلّع تنبيه واحد، ورجوعه بيطلّع تنبيه واحد، وتقدر تقول نسبة الـ uptime لأي موقع في آخر ٢٤ ساعة من الـ CSV.`, ext: R`اعمل منه صفحة HTML ثابتة بتتولّد من الـ CSV، أو ابعت التنبيهات لموبايلك، أو زوّد فحص لتاريخ انتهاء شهادة HTTPS.` },
+        { lvl: 'صغير', t: R`موقعي شغال؟`, what: R`[[sites.sh]] بيقرا [[sites.txt]] (URL في كل سطر)، ولكل واحد بيطبع الكود والوقت بـ [[curl -s -o /dev/null -w]] و [[--max-time 5]]، والمواقع الواقعة بكلمة DOWN في الأول. من درس «curl».`, done: R`[[./sites.sh]] على ٣ مواقع منهم [[http://127.0.0.1:9/]]: سطرين فيهم 200 أو 301 وسطر DOWN، والسكربت بيخرج 1 لو فيه ولو واحد DOWN و 0 لو كله تمام. وسطر فاضي أو بادئ بـ [[#]] في الملف بيتعدّى.`, sol: R`**هتشوف إيه:** سطر لكل موقع فيه الحالة والكود والوقت، والسطور الفاضية والتعليقات بتتعدّى، والموقع الواقع أوله DOWN وكود curl، والسكربت بيخرج 1 لو فيه واحد واقع.
+
+~~~bash sites.sh
+#!/usr/bin/env bash
+# sites.sh [sites.txt]: الكود والوقت لكل موقع؛ بيخرج 1 لو فيه ولو موقع واحد DOWN
+list="$__{1:-sites.txt}"
+down=0
+while read -r url; do
+  [[ -z "$url" || "$url" == \#* ]] && continue
+  out=$(curl -s -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' "$url")
+  rc=$?
+  read -r code secs <<<"$out"
+  if (( rc != 0 )) || [[ ! "$code" =~ ^[23] ]]; then
+    printf 'DOWN  %-3s %6ss  %s  (curl exit %d)\n' "$code" "$secs" "$url" "$rc"
+    down=1
+  else
+    printf 'ok    %-3s %6ss  %s\n' "$code" "$secs" "$url"
+  fi
+done < "$list"
+exit "$down"
+~~~
+
+~~~text الناتج (اتجرّب: sites.txt فيه تعليق وسطر فاضي و ٣ مواقع)
+$ cat sites.txt
+# مواقعي
+https://example.com
+
+http://127.0.0.1:8000/blog
+http://127.0.0.1:9/
+$ ./sites.sh; echo "rc=$?"
+ok    200 0.229185s  https://example.com
+ok    301 0.001069s  http://127.0.0.1:8000/blog
+DOWN  000 0.000152s  http://127.0.0.1:9/  (curl exit 7)
+rc=1
+$ ./sites.sh ok.txt; echo "rc=$?"
+ok    200 0.223937s  https://example.com
+ok    200 0.003085s  http://127.0.0.1:8000/
+rc=0
+~~~
+
+**كل حتة:** أول سطر في اللوب (الشرط بـ [[-z]] و [[== \#*]] وبعده [[continue]]) بيعدّي الفاضي والتعليق. [[-w '%{http_code} %{time_total}']] الاتنين في سطر و [[read]] بيقسمهم. DOWN لو curl نفسه فشل (الكود 000 = مفيش رد خالص) أو الكود مش 2xx/3xx. [[printf '%-3s %6s']] بيثبّت عرض الأعمدة عشان تتقري. و [[down]] بيبدأ 0 ويبقى 1 مع أول واقع، وهو كود الخروج، فتقدر تكتب [[./sites.sh || notify-send "موقع واقع"]].
+
+**الغلطة الشائعة:** ملف [[sites.txt]] اتكتب على ويندوز وفي آخر كل سطر [[\r]]: curl بيقول [[URL rejected: Malformed input]] أو يكلّم عنوان غلط. نضّفه بـ [[dos2unix]] أو [[tr -d '\r']].` },
+        { lvl: 'صغير', t: R`مين فاتح بورتات على جهازي؟`, what: R`[[ports.sh]] بيحوّل [[ss -tlnp]] لجدول نضيف: البورت، والعنوان، واسم البرنامج، وعلامة تحذير جنب أي حاجة سامعة على [[0.0.0.0]] أو [[::]] (IPv6). من درس «ss / lsof».`, done: R`مع [[python3 -m http.server 8000]] و [[python3 -m http.server 8001 --bind 127.0.0.1]] شغالين: 8000 عليه تحذير و 8001 لأ، واسم [[python3]] ظاهر قدام الاتنين.`, sol: R`**هتشوف إيه:** جدول مرتب بالبورت: العنوان واسم البرنامج، وعلامة ⚠ جنب أي حاجة سامعة على [[0.0.0.0]] أو «[::]».
+
+~~~bash ports.sh
+#!/usr/bin/env bash
+# ports.sh: البورتات اللي سامعة (TCP) في جدول، وتحذير جنب اللي مفتوح للشبكة
+printf '%-6s %-16s %-14s %s\n' PORT ADDRESS PROGRAM ""
+ss -tlnpH | while read -r _ _ _ local _ users; do
+  port="$__{local##*:}"
+  addr="$__{local%:*}"
+  prog=$(grep -o '"[^"]*"' <<<"$users" | head -1 | tr -d '"')
+  warn=""
+  case "$addr" in 0.0.0.0|\[::\]|\*) warn="⚠ مفتوح للشبكة" ;; esac
+  printf '%-6s %-16s %-14s %s\n' "$port" "$addr" "$__{prog:--}" "$warn"
+done | sort -n -k1,1 -k2,2
+~~~
+
+~~~text الناتج (اتجرّب: 8000 من غير --bind و 8001 بـ --bind 127.0.0.1)
+$ ./ports.sh
+PORT   ADDRESS          PROGRAM
+22     0.0.0.0          -              ⚠ مفتوح للشبكة
+22     [::]             -              ⚠ مفتوح للشبكة
+8000   0.0.0.0          python3        ⚠ مفتوح للشبكة
+8001   127.0.0.1        python3
+8080   0.0.0.0          python3        ⚠ مفتوح للشبكة
+8090   0.0.0.0          -              ⚠ مفتوح للشبكة
+~~~
+
+**كل حتة:** [[ss -tlnpH]] من غير عناوين. [[$__{local##*:}]] البورت (بعد آخر [[:]]) و [[$__{local%:*}]] العنوان (قبله)، فـ «[::]:22» اتقسم صح. [[grep -o '"[^"]*"']] بيطلّع أول اسم بين علامتين من عمود [[users:(("python3",...))]]. [[sort -n -k1,1 -k2,2]] بالبورت كرقم وبعدين بالعنوان. البرامج اللي مش بتاعتك (sshd و خدمة على 8090 شغالة كـ root) اسمها [[-]]: شغّله بـ [[sudo]] عشان تشوفهم.
+
+**الغلطة اللي ظهرت في التجربة:** أول نسخة كانت [[sort -u -k1,1]] عشان تشيل التكرار، فشالت سطر «[::]:22» لأنه نفس البورت. سطر IPv6 مش تكرار: ده باب تاني مفتوح.
+
+**الغلطة الشائعة:** تفتكر إن [[127.0.0.1]] كفاية حماية لـ Docker: بورت متنشر بـ [[-p 8000:8000]] بيسمع على [[0.0.0.0]] وبيعدّي الـ firewall بتاع ufw. استخدم [[-p 127.0.0.1:8000:8000]].` },
+        { lvl: 'متوسط', t: R`سيرفراتك في ssh config`, what: R`مفتاح ed25519 لكل سيرفر (أو واحد للكل)، و [[Host]] لكل سيرفر في [[~/.ssh/config]]، وسكربت [[ssh-check.sh]] بيلف عليهم بـ [[BatchMode=yes]] و [[ConnectTimeout=5]] ويطبع لكل واحد: وصلت ولا لأ، و [[uptime]] و [[df -h /]]. من دروس «ssh» و «ping» و «curl».`, done: R`[[ssh -G NAME]] لكل سيرفر بيطلّع الـ HostName والـ User الصح، و [[ssh-check.sh]] مبياخدش أكتر من حوالي ٥ ثواني (الـ ConnectTimeout) لكل سيرفر حتى الواقع، ومبيسألش عن باسورد أبدًا، وبيخرج 1 لو فيه سيرفر مش واصل.`, sol: R`**هتشوف إيه:** [[ssh -G]] بيطلّع لكل اسم الـ hostname والـ user، و [[ssh-check.sh]] بيطبع ✓ ومعاه الـ uptime والديسك، أو ✗ ومعاه سبب الفشل ووقته، ومبيسألش باسورد.
+
+~~~text ~/.ssh/config (أسامي lab، السيرفرين على نفس الجهاز في التجربة)
+Host lab-web lab-db
+    User deploy
+    IdentityFile ~/.ssh/lab_key
+
+Host lab-nokey
+    HostName 127.0.0.1
+    User nokey
+    IdentityFile ~/.ssh/lab_key
+
+Host lab-down
+    HostName 192.0.2.10
+~~~
+
+~~~bash ssh-check.sh
+#!/usr/bin/env bash
+# ssh-check.sh [servers.txt]: لكل سيرفر: وصلت؟ و uptime و df؛ بيخرج 1 لو فيه سيرفر مش واصل
+list="$__{1:-servers.txt}"
+bad=0
+while read -r host; do
+  [[ -z "$host" || "$host" == \#* ]] && continue
+  start=$SECONDS
+  if out=$(ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$host" \
+             'echo "up: $(uptime -p)"; df -h / | tail -1' 2>&1); then
+    echo "✓ $host"
+  else
+    echo "✗ $host (بعد $(( SECONDS - start )) ثانية)"
+    bad=1
+  fi
+  printf '%s\n' "$out" | sed 's/^/    /'
+done < "$list"
+exit "$bad"
+~~~
+
+~~~text الناتج (اتجرّب)
+$ for h in lab-web lab-db lab-down; do ssh -G $h 2>/dev/null | grep -E "^(hostname|user) " | tr "\n" " "; echo "<- $h"; done
+user deploy hostname lab-web <- lab-web
+user deploy hostname lab-db <- lab-db
+user ali hostname 192.0.2.10 <- lab-down
+$ time ./ssh-check.sh; echo "rc=$?"
+✓ lab-web
+    up: up 1 hour, 43 minutes
+    overlay        1007G  8.7G  947G   1% /
+✓ lab-db
+    up: up 1 hour, 43 minutes
+    overlay        1007G  8.7G  947G   1% /
+✗ lab-nokey (بعد 0 ثانية)
+    nokey@127.0.0.1: Permission denied (publickey,password).
+✗ lab-down (بعد 5 ثانية)
+    ssh: connect to host 192.0.2.10 port 22: Connection timed out
+rc=1
+
+real	0m5.567s
+~~~
+
+**كل حتة:** المفتاح اتعمل بـ [[ssh-keygen -t ed25519]] واتحط على السيرفر بـ [[ssh-copy-id -i ~/.ssh/lab_key.pub deploy@SERVER]] (في الـ lab اتنسخ لـ [[authorized_keys]] بـ 600). [[Host lab-web lab-db]] سطر واحد لأكتر من اسم. [[lab-down]] من غير User فـ ssh -G طلّع [[user ali]] (اليوزر المحلي). الأوامر على السيرفر بين [[' ']] فبتتفك هناك. [[if out=$(ssh ...)]] بيحفظ الناتج ويشوف الكود في خطوة واحدة. [[SECONDS]] بيقيس كل سيرفر خد قد إيه. و [[-n]] عشان ssh ميكلش [[servers.txt]].
+
+**الغلطة الشائعة:** صلاحيات [[~/.ssh/config]] أو [[authorized_keys]] مفتوحة (مثلًا 664): ssh بيرفض يقراها ([[Bad owner or permissions]]) أو sshd بيتجاهل المفتاح ويطلب باسورد. 600 للملفات و 700 للفولدر.` },
+        { lvl: 'متوسط', t: R`deploy بـ rsync`, what: R`[[deploy.sh]]: يعمل [[rsync -avz --delete --exclude-from=.deployignore --dry-run]] ويعرض اللي هيتغيّر، ويسألك [[read -p]] «أكمّل؟»، وبعدين التشغيل الحقيقي، وفي الآخر [[curl]] على الموقع يتأكد إنه بيرد 200. من دروس «scp / rsync» و «curl» و «ssh».`, done: R`لو رديت بلأ مفيش ولا ملف اتغيّر على السيرفر. الملفات اللي في [[.deployignore]] (زي [[node_modules]] و [[.env]]) مش بتتنقل. تشغيله مرتين ورا بعض: التانية الـ dry-run فاضية تقريبًا. ولو الـ health check فشل السكربت بيخرج بغير صفر ويقول كده.`, sol: R`**هتشوف إيه:** قايمة باللي هيتغير ([[*deleting]] و [[<f+++++++++]] للجديد)، وسؤال. بـ n مفيش حاجة بتتغير، وبـ y بينقل ويقول ✓ 200. تاني مرة الـ dry-run فاضي، و health check فاشل بيخرج 1.
+
+~~~text .deployignore
+node_modules/
+.env
+*.log
+~~~
+
+~~~bash deploy.sh
+#!/usr/bin/env bash
+# deploy.sh: يعرض اللي هيتغيّر، يسأل، ينقل، ويتأكد إن الموقع بيرد 200
+set -euo pipefail
+src="./site/"                         # الشرطة في الآخر = اللي جوه الفولدر
+dest="lab-web:app/"
+health="$__{HEALTH_URL:-http://lab-web:8100/}"
+opts=(-az --delete --exclude-from=.deployignore)
+
+echo "== اللي هيتغيّر (dry-run):"
+rsync "$__{opts[@]}" --dry-run --itemize-changes "$src" "$dest"
+read -r -p "أكمّل؟ [y/N] " ans
+[[ "$ans" == y ]] || { echo "اتلغى، مفيش حاجة اتغيّرت"; exit 0; }
+
+rsync "$__{opts[@]}" "$src" "$dest"
+echo "== اتنقل. بفحص $health"
+code=$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$health") || true
+if [[ "$code" == 200 ]]; then
+  echo "✓ الموقع بيرد 200"
+else
+  echo "✗ الـ health check فشل (الكود: $__{code:-مفيش رد})" >&2
+  exit 1
+fi
+~~~
+
+~~~text الناتج (اتجرّب: السيرفر فيه old.html، و site فيه index.html و css/a.css و .env و node_modules)
+$ echo n | ./deploy.sh; echo "rc=$?"
+== اللي هيتغيّر (dry-run):
+*deleting   old.html
+.d...p..... ./
+<f+++++++++ index.html
+cd+++++++++ css/
+<f+++++++++ css/a.css
+اتلغى، مفيش حاجة اتغيّرت
+rc=0
+$ ssh lab-web "ls -A app"
+old.html
+$ echo y | ./deploy.sh; echo "rc=$?"
+== اللي هيتغيّر (dry-run):
+*deleting   old.html
+.d...p..... ./
+<f+++++++++ index.html
+cd+++++++++ css/
+<f+++++++++ css/a.css
+== اتنقل. بفحص http://lab-web:8100/
+✓ الموقع بيرد 200
+rc=0
+$ ssh lab-web "ls -A app; ls -A app/css"
+css
+index.html
+a.css
+$ echo n | ./deploy.sh
+== اللي هيتغيّر (dry-run):
+اتلغى، مفيش حاجة اتغيّرت
+$ echo y | HEALTH_URL=http://lab-web:8199/ ./deploy.sh; echo "rc=$?"     # بعد تعديل index.html
+== اللي هيتغيّر (dry-run):
+<f..t...... index.html
+== اتنقل. بفحص http://lab-web:8199/
+✗ الـ health check فشل (الكود: 000)
+rc=1
+~~~
+
+**كل حتة:** الخيارات في array [[opts]] عشان الـ dry-run والتشغيل الحقيقي يبقوا **نفس** الخيارات بالظبط. [[--itemize-changes]] بيطبع سطر لكل تغيير: [[<f]] ملف رايح للسيرفر، [[+++++++++]] جديد، [[c]] فولدر هيتعمل، [[t]] الوقت اتغير، [[p]] الصلاحيات. [[read -r -p]] والافتراضي «لأ». [[.env]] و [[node_modules]] مظهروش في أي سطر لأنهم في [[--exclude-from]]. [[curl ... || true]] عشان [[set -e]] ميقفلش السكربت قبل ما يطبع سبب الفشل. والـ health check الفاشل بعد ما الملفات اتنقلت فعلًا: الكود 1 بيقولك «اتنقل بس الموقع مش بيرد».
+
+**الغلطة الشائعة:** [[.env]] مش في [[.deployignore]] و [[--delete]] شغال: ملف الإعدادات اللي على السيرفر (فيه باسوردات الإنتاج) يتمسح أو يتبدّل بنسختك المحلية.` },
+        { lvl: 'كبير', t: R`باك أب snapshots من السيرفر`, what: R`[[pull-backup.sh]] بـ [[set -euo pipefail]]: بيسحب فولدر من السيرفر بـ [[rsync -a -e ssh --link-dest]] لفولدر بالتاريخ والوقت، بيكتب الأول في [[NAME.partial]] وبعدين [[mv]] (عشان باك أب اتقطع ميبانش كامل)، وبيحدّث رابط [[latest]]، وبيسيب آخر ٧ بس، وبيقفل نفسه بـ [[flock]] عشان ميتشغّلش مرتين، وكل خطوة في لوج بالوقت والحجم. من دروس «scp / rsync» و «ssh» ودروس «df / du» و [[ln -s]].`, done: R`تشغيلتين ورا بعض: فيه فولدرين، و [[stat -c %h]] على ملف متغيرش بيطبع 2 أو أكتر. لو قطعته بـ Ctrl+C في النص، مفيش غير [[.partial]] والتشغيل الجاي بيمسحه ويكمّل. بعد ٩ تشغيلات فيه ٧ فولدرات بس. تشغيلتين في نفس الوقت: التانية بتطبع «شغال بالفعل» وتخرج. و [[readlink latest]] بيشاور على آخر واحد.`, ext: R`زوّد [[--dry-run]]، أو تحقق بعد كل باك أب بـ [[rsync -n --checksum]] إن مفيش فرق، أو جدوله بـ cron وابعت تنبيه لو فشل أو لو الحجم نزل فجأة.`, sol: R`**هتشوف إيه:** كل تشغيلة بتعمل فولدر بالتاريخ والوقت وسطرين في اللوج (بدأ وخلص وحجم الجديد بس)، و [[latest]] بيشاور على آخر واحد، والملف اللي متغيرش عدد لينكاته 2. القطع بيسيب [[.partial]] بس، والتشغيلة الجاية بتمسحه. أكتر من ٧ بيتمسح الأقدم. وتشغيلة تانية في نفس الوقت بتقول «شغال بالفعل».
+
+~~~bash pull-backup.sh
+#!/usr/bin/env bash
+# pull-backup.sh: snapshot من السيرفر بـ rsync --link-dest، ويسيب آخر KEEP بس
+set -euo pipefail
+src="$__{SRC:-lab-web:data/}"
+root="$__{ROOT:-$HOME/backups}"
+keep="$__{KEEP:-7}"
+bw="$__{BWLIMIT:-}"                      # KB/s، عشان الباك أب ميخنقش الشبكة (فاضي = من غير حد)
+log="$root/backup.log"
+mkdir -p "$root"
+
+exec 9> "$root/.lock"                  # file descriptor 9 مربوط بملف القفل
+if ! flock -n 9; then
+  echo "شغال بالفعل (فيه نسخة تانية ماسكة $root/.lock)" >&2
+  exit 1
+fi
+
+say() { echo "$(date '+%F %T') $*" | tee -a "$log"; }
+
+rm -rf "$root"/*.partial               # بقايا تشغيلة اتقطعت
+name=$(date +%F_%H%M%S)
+[[ -e "$root/$name" ]] && { say "الاسم $name موجود، استنى ثانية"; exit 1; }
+
+link=() extra=()
+[[ -d "$root/latest" ]] && link=(--link-dest="$root/latest/")
+[[ -n "$bw" ]] && extra=(--bwlimit="$bw")
+say "بدأ $name من $src"
+rsync -a -e "ssh -o BatchMode=yes -o ConnectTimeout=5" "$__{link[@]}" "$__{extra[@]}" "$src" "$root/$name.partial/"
+mv "$root/$name.partial" "$root/$name"
+if [[ -d "$root/latest" ]]; then       # du على الاتنين سوا بيعد المشترك مرة: السطر التاني = الجديد بس
+  size=$(du -sh "$root/latest/" "$root/$name" | tail -1 | cut -f1)
+else
+  size=$(du -sh "$root/$name" | cut -f1)
+fi
+ln -sfn "$name" "$root/latest"         # -n: متدخلش جوه الرابط القديم
+say "خلص $name (الجديد فيه $size)"
+
+mapfile -t old < <(find "$root" -mindepth 1 -maxdepth 1 -type d -name '20*' -printf '%f\n' | sort | head -n -"$keep")
+for d in "$__{old[@]}"; do
+  rm -rf "$__{root:?}/$d"
+  say "اتمسح القديم $d"
+done
+~~~
+
+~~~text الناتج (اتجرّب: السيرفر lab-web فيه data/big.txt و data/docs/note.txt، والملاحظة اتغيرت بين التشغيلتين)
+$ ./pull-backup.sh
+2026-12-23 11:10:04 بدأ 2026-12-23_111004 من lab-web:data/
+2026-12-23 11:10:04 خلص 2026-12-23_111004 (الجديد فيه 1.3M)
+$ ./pull-backup.sh
+2026-12-23 11:10:06 بدأ 2026-12-23_111006 من lab-web:data/
+2026-12-23 11:10:06 خلص 2026-12-23_111006 (الجديد فيه 12K)
+$ ./pull-backup.sh; echo "rc=$?"          # ونسخة تانية ماسكة القفل
+شغال بالفعل (فيه نسخة تانية ماسكة /home/ali/backups/.lock)
+rc=1
+$ BWLIMIT=2000 timeout -s INT 3 ./pull-backup.sh; echo "rc=$?"    # ملف 30M بسرعة محدودة، واتقطع
+2026-12-23 11:10:07 بدأ 2026-12-23_111007 من lab-web:data/
+rsync error: unexplained error (code 255) at rsync.c(895) [generator=3.2.8]
+rsync: [generator] write error: Broken pipe (32)
+rsync error: received SIGINT, SIGTERM, or SIGHUP (code 20) at io.c(543) [receiver=3.2.8]
+rc=124
+$ ls ~/backups
+2026-12-23_111004
+2026-12-23_111006
+2026-12-23_111007.partial
+backup.log
+latest
+$ ./pull-backup.sh
+2026-12-23 11:10:12 بدأ 2026-12-23_111012 من lab-web:data/
+2026-12-23 11:10:12 خلص 2026-12-23_111012 (الجديد فيه 29M)
+$ ls ~/backups
+2026-12-23_111004
+2026-12-23_111006
+2026-12-23_111012
+backup.log
+latest
+$ stat -c "%h %n" ~/backups/20*/big.txt ~/backups/20*/docs/note.txt
+3 /home/ali/backups/2026-12-23_111004/big.txt
+3 /home/ali/backups/2026-12-23_111006/big.txt
+3 /home/ali/backups/2026-12-23_111012/big.txt
+1 /home/ali/backups/2026-12-23_111004/docs/note.txt
+2 /home/ali/backups/2026-12-23_111006/docs/note.txt
+2 /home/ali/backups/2026-12-23_111012/docs/note.txt
+~~~
+
+~~~text بعد ٩ تشغيلات (اتجرّب)
+$ ls -d ~/backups/20* | wc -l
+7
+$ tail -3 ~/backups/backup.log
+2026-12-23 11:09:42 بدأ 2026-12-23_110942 من lab-web:data/
+2026-12-23 11:09:42 خلص 2026-12-23_110942 (30M لوحده)
+2026-12-23 11:09:42 اتمسح القديم 2026-12-23_110933
+$ readlink ~/backups/latest
+2026-12-23_110942
+~~~
+
+**كل حتة:**
+- [[exec 9> .lock]] بيفتح ملف القفل على رقم 9 طول عمر السكربت، و [[flock -n 9]] بياخد القفل أو يفشل على طول ([[-n]] = متستناش). القفل بيتفك لوحده لما السكربت يموت بأي طريقة، حتى kill -9.
+- الكتابة في [[NAME.partial]] وبعدين [[mv]]: الـ mv في نفس الديسك لحظي، فمفيش لحظة فيها فولدر باسم نهائي ونصه ناقص. أول السكربت بيمسح أي [[.partial]] قديم.
+- [[--link-dest="$root/latest/"]] مسار كامل (مش نسبي) عشان يتحسب صح. أول مرة مفيش latest فالـ array فاضي ومبيتبعتش.
+- [[ln -sfn]]: [[-f]] يكتب فوق الرابط، و [[-n]] يعامل [[latest]] كرابط مش كفولدر (من غيره بيعمل الرابط الجديد **جوه** الفولدر القديم).
+- التنضيف: الأسامي بالتاريخ فـ [[sort]] العادي = الأقدم الأول، و [[head -n -7]] = كله ما عدا آخر ٧.
+- [[BWLIMIT]] اختياري بالـ KB/s عشان باك أب كبير ميخنقش شبكة السيرفر.
+
+**الغلطة اللي ظهرت في التجربة:** أول نسخة كانت بتكتب الحجم بـ [[du -sh "$root/$name"]] وطلّعت 1.3M لكل تشغيلة (و 30M بعد ما الملف الكبير اتضاف) حتى لو مفيش حاجة اتغيرت. [[du]] على فولدر لوحده بيعد الـ hard links كاملة. [[du -sh latest/ new]] في أمر واحد بيعد المشترك مرة، فالسطر التاني = الجديد بس (12K). اللوج بتاع الـ ٩ تشغيلات فوق من النسخة القديمة دي.
+
+**الغلطة الشائعة:** الباك أب على نفس ديسك السيرفر أو مفيش حد بيتأكد منه: اعمل restore تجربة كل فترة ([[rsync -an --checksum latest/ lab-web:data/]] المفروض ميطلّعش فرق).` },
+        { lvl: 'فكرة', t: R`مراقب uptime شخصي`, what: R`أداة بتلف على مواقعك وسيرفراتك كل دقيقة ([[curl]] للمواقع و [[ping]] و [[ssh]] للسيرفرات)، وبتحفظ النتايج في CSV، ومبتنبّهكش غير لما الحالة **تتغيّر** (وقع أو رجع)، وفي الآخر بتطبع نسبة الـ uptime لكل واحد.`, done: R`وقوع موقع بيطلّع تنبيه واحد، ورجوعه بيطلّع تنبيه واحد، وتقدر تقول نسبة الـ uptime لأي موقع في آخر ٢٤ ساعة من الـ CSV.`, ext: R`اعمل منه صفحة HTML ثابتة بتتولّد من الـ CSV، أو ابعت التنبيهات لموبايلك، أو زوّد فحص لتاريخ انتهاء شهادة HTTPS.`, sol: R`**هتشوف إيه:** [[check]] مبيطبعش حاجة طول ما مفيش تغيير، وبيطبع ALERT مرة واحدة بس لما موقع يقع أو يرجع. [[report]] بيطبع نسبة الـ uptime لكل هدف من الـ CSV.
+
+~~~text targets.txt
+url http://127.0.0.1:8005/
+ping 127.0.0.1
+ssh lab-web
+ssh lab-nokey
+~~~
+
+~~~bash uptime-mon.sh
+#!/usr/bin/env bash
+# uptime-mon.sh check|report [targets.txt]
+#   targets.txt: سطر لكل هدف: "url https://..." أو "ping HOST" أو "ssh HOST"
+#   check: يفحص الكل مرة، يكتب في checks.csv، وينبّه لو الحالة اتغيرت بس
+#   report [HOURS]: نسبة الـ uptime لكل هدف في آخر HOURS ساعة (افتراضي 24)
+set -uo pipefail
+dir="$__{MON_DIR:-$HOME/.uptime}"
+csv="$dir/checks.csv" state="$dir/state"
+mkdir -p "$dir"; touch "$state"
+[[ -s "$csv" ]] || echo "epoch,kind,target,status" > "$csv"
+
+probe() {                              # probe KIND TARGET: 0 = up
+  case "$1" in
+    url)  curl -sf -o /dev/null --max-time 5 "$2" ;;
+    ping) ping -c 1 -W 2 "$2" >/dev/null 2>&1 ;;
+    ssh)  ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$2" true 2>/dev/null ;;
+    *)    return 2 ;;
+  esac
+}
+
+alert() {
+  echo "ALERT $(date +%T) $*"
+  notify-send -u critical "uptime" "$*" 2>/dev/null || true
+}
+
+check() {
+  local kind target now status prev
+  now=$(date +%s)
+  while read -r kind target; do
+    [[ -z "$kind" || "$kind" == \#* ]] && continue
+    if probe "$kind" "$target"; then status=up; else status=down; fi
+    echo "$now,$kind,$target,$status" >> "$csv"
+    prev=$(awk -v t="$target" '$1 == t { print $2 }' "$state")
+    if [[ -n "$prev" && "$prev" != "$status" ]]; then
+      alert "$target بقى $status"
+    fi
+    { awk -v t="$target" '$1 != t' "$state"; echo "$target $status"; } > "$state.new"
+    mv "$state.new" "$state"
+  done < "$__{1:-targets.txt}"
+}
+
+report() {
+  local since=$(( $(date +%s) - $__{1:-24} * 3600 ))
+  awk -F, -v s="$since" 'NR > 1 && $1 >= s { n[$3]++; if ($4 == "up") u[$3]++ }
+    END { for (t in n) printf "%6.1f%%  %3d فحص  %s\n", 100 * u[t] / n[t], n[t], t }' "$csv" | sort -k3
+}
+
+case "$__{1:-}" in
+  check)  check "$__{2:-targets.txt}" ;;
+  report) report "$__{2:-24}" ;;
+  *)      echo "usage: uptime-mon.sh check [targets.txt] | report [HOURS]" >&2; exit 1 ;;
+esac
+~~~
+
+~~~text الناتج (اتجرّب: ٥ فحوصات، السيرفر على 8005 اشتغل بعد الأول واتقفل بعد التالت)
+$ ./uptime-mon.sh check
+$ ./uptime-mon.sh check
+ALERT 11:10:21 http://127.0.0.1:8005/ بقى up
+$ ./uptime-mon.sh check
+$ ./uptime-mon.sh check
+ALERT 11:10:22 http://127.0.0.1:8005/ بقى down
+$ ./uptime-mon.sh check
+$ cat ~/.uptime/state
+http://127.0.0.1:8005/ down
+127.0.0.1 up
+lab-web up
+lab-nokey down
+$ head -3 ~/.uptime/checks.csv
+epoch,kind,target,status
+1798024219,url,http://127.0.0.1:8005/,down
+1798024219,ping,127.0.0.1,up
+$ ./uptime-mon.sh report
+ 100.0%    5 فحص  127.0.0.1
+  40.0%    5 فحص  http://127.0.0.1:8005/
+   0.0%    5 فحص  lab-nokey
+ 100.0%    5 فحص  lab-web
+~~~
+
+**كل حتة:**
+- [[probe]] فانكشن واحدة لكل أنواع الفحص بترجّع 0 أو غيره، فالباقي مش فارق معاه النوع.
+- ملف [[state]] فيه آخر حالة لكل هدف، والتنبيه بس لما الجديدة غير القديمة. أول فحص مفيش قديمة فمفيش تنبيه (lab-nokey واقع من الأول ومنبّهش).
+- التحديث بـ [[awk '$1 != t']] لملف جديد وبعدين [[mv]]: مقارنة بالكلمة الأولى كلها، فـ [[lab-web]] مش هيمسح [[lab-web2]].
+- الـ CSV فيه الوقت كـ epoch (ثواني) عشان [[report]] يفلتر آخر ٢٤ ساعة بمقارنة أرقام. والنسبة = عدد up ÷ عدد الفحوصات.
+- يتشغّل كل دقيقة من cron: [[* * * * * $HOME/bin/uptime-mon.sh check $HOME/targets.txt >> $HOME/.uptime/alerts.log]].
+
+**التوسعة:** صفحة HTML من الـ CSV بـ awk بيطبع جدول، أو فحص انتهاء الشهادة بـ [[curl -vI https://site 2>&1 | grep 'expire date']].
+
+**الغلطة الشائعة:** تنبّه على كل فحص فاشل: نت متقطع ثانية واحدة يطلّع إنذار. ممكن تزود شرط «فشل مرتين ورا بعض» قبل ما تعتبره down.` },
       ],
       items: [
         {
@@ -27,11 +435,130 @@ curl -X POST http://localhost:3000/api/users -H "Content-Type: application/json"
 curl -o logo.png https://example.com/logo.png`,
           try: "هات بيانات يوزر GitHub بتاعك، وبعدين اعرض الهيدرز بس لموقع من مواقعك.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعرف كود الرد بس من غير الصفحة: [[curl -s -o /dev/null -w '%{http_code}\n' https://example.com]].`, done: R`بيطبع 200 لوحده في سطر، من غير HTML. وجرّب نفس الأمر على [[https://example.com/nope]] وشوف الكود اتغيّر لإيه.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** API محلي تجرّب عليه: في فولدر فيه [[data.json]] (مثلًا [[{"a":1}]]) شغّل [[python3 -m http.server 8000]]، وكلّمه بـ [[curl -s 127.0.0.1:8000/data.json | jq .]]، وبص على الهيدرز بـ [[-I]]، واطلب ملف مش موجود.`, done: R`الـ JSON بيطلع متنسّق، و [[curl -sI 127.0.0.1:8000/data.json | grep -i content-type]] بيقول [[application/json]]. الملف المش موجود: [[-w '%{http_code}']] بيطبع 404، و [[curl -sf]] عليه مبيطبعش حاجة و [[echo $?]] = 22.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** شغّل [[python3 -m http.server 8000]] في فولدر فيه فولدر [[docs]]. من [[curl --help all]] لاقي الفلاج اللي بيتبع الـ redirect، وقارن [[curl -s -o /dev/null -w '%{http_code}\n' 127.0.0.1:8000/docs]] بنفس الأمر ومعاه الفلاج.`, done: R`[[-L]]. من غيره طبع [[301]] (السيرفر بيقول روح [[/docs/]])، ومعاه طبع [[200]] بعد ما اتبع التحويل. أي سكربت فحص من غير [[-L]] ممكن يشوف 301 ويفتكر الموقع تمام أو بايظ.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[check-url.sh URL]] بـ [[--max-time 5]]: يطبع الكود والوقت ([[%{time_total}]])، ويخرج 0 لو الكود 2xx أو 3xx، و 1 لو غير كده أو لو [[curl]] نفسه فشل (ويقول ليه).`, done: R`على [[https://example.com]] بيطبع 200 والوقت بالثواني و [[echo $?]] = 0. على [[http://127.0.0.1:9/]] (بورت مقفول) [[curl]] بيفشل بكود 7، والسكربت بيقول «مش واصل» ويخرج 1. وعلى ملف مش موجود في السيرفر المحلي بيطبع 404 ويخرج 1.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[curl -d "{"name":"ali"}" -H 'Content-Type: application/json' URL]] والسيرفر بيرد إن الـ JSON غلط. شوف curl استلم إيه فعلًا بـ [[echo "{"name":"ali"}"]]، وصلّحه.`, done: R`[[echo]] طبع [[{name:ali}]]: الشيل شال علامات التنصيص اللي جوه قبل ما curl يشوفها. بـ single quotes [[echo '{"name":"ali"}']] طبع [[{"name":"ali"}]] زي ما هو، فالصح [[curl -d '{"name":"ali"}' ...]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعرف كود الرد بس من غير الصفحة: [[curl -s -o /dev/null -w '%{http_code}\n' https://example.com]].`, done: R`بيطبع 200 لوحده في سطر، من غير HTML. وجرّب نفس الأمر على [[https://example.com/nope]] وشوف الكود اتغيّر لإيه.`, sol: R`~~~bash
+curl -s -o /dev/null -w '%{http_code}\n' https://example.com
+curl -s -o /dev/null -w '%{http_code}\n' https://example.com/nope
+~~~
+
+~~~text الناتج (اتجرّب)
+200
+404
+~~~
+
+**ليه كده:** [[-o /dev/null]] بيرمي جسم الصفحة (الـ HTML)، و [[-s]] بيسكّت عدّاد التحميل، و [[-w]] بيطبع اللي انت عايزه **بعد** ما الطلب يخلص: [[%{http_code}]] = كود الرد. الـ [[\n]] عشان الـ prompt ميلزقش في الرقم. الصفحة المش موجودة بترجع 404، بس [[curl]] نفسه خرج بـ 0 في الحالتين: هو وصل للسيرفر واستلم رد، والرد نفسه هو اللي بيقول «مش موجود».
+
+**الغلطة الشائعة:** تعتمد على [[echo $?]] بعد curl عشان تعرف الصفحة سليمة: 404 و 500 بيرجعوا 0. يا تقرا [[%{http_code}]] يا تزود [[-f]].` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** API محلي تجرّب عليه: في فولدر فيه [[data.json]] (مثلًا [[{"a":1}]]) شغّل [[python3 -m http.server 8000]]، وكلّمه بـ [[curl -s 127.0.0.1:8000/data.json | jq .]]، وبص على الهيدرز بـ [[-I]]، واطلب ملف مش موجود.`, done: R`الـ JSON بيطلع متنسّق، و [[curl -sI 127.0.0.1:8000/data.json | grep -i content-type]] بيقول [[application/json]]. الملف المش موجود: [[-w '%{http_code}']] بيطبع 404، و [[curl -sf]] عليه مبيطبعش حاجة و [[echo $?]] = 22.`, sol: R`~~~bash
+mkdir api && cd api
+echo '{"a":1,"list":[1,2]}' > data.json
+python3 -m http.server 8000 --bind 127.0.0.1 &
+curl -s 127.0.0.1:8000/data.json | jq .
+curl -sI 127.0.0.1:8000/data.json
+curl -sI 127.0.0.1:8000/data.json | grep -i content-type
+curl -s -o /dev/null -w '%{http_code}\n' 127.0.0.1:8000/nope.json
+curl -sf 127.0.0.1:8000/nope.json; echo $?
+~~~
+
+~~~text الناتج (اتجرّب)
+{
+  "a": 1,
+  "list": [
+    1,
+    2
+  ]
+}
+HTTP/1.0 200 OK
+Server: SimpleHTTP/0.6 Python/3.12.3
+Date: Wed, 23 Dec 2026 11:05:07 GMT
+Content-type: application/json
+Content-Length: 21
+Last-Modified: Wed, 23 Dec 2026 11:05:06 GMT
+
+Content-type: application/json
+404
+22
+~~~
+
+**ليه كده:** [[jq .]] بيقرا JSON ويطبعه متنسّق (الـ [[.]] = «الكل زي ما هو»). [[-I]] بيبعت طلب [[HEAD]]: الهيدرز بس من غير جسم. السيرفر عرف إنه JSON من الامتداد [[.json]]. [[grep -i]] لأن اسم الهيدر هنا [[Content-type]] بحرف t صغير، وأسامي الهيدرز في HTTP مش حساسة لحالة الحروف. [[-f]] بيخلّي curl يعتبر أي كود 400 أو أكتر فشل: مبيطبعش صفحة الغلط ويخرج 22.
+
+**الغلطة الشائعة:** [[grep content-type]] من غير [[-i]]: سيرفر بيكتبه [[Content-Type]] والتاني [[content-type]]، فالسكربت يشتغل على واحد ويقع على التاني.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** شغّل [[python3 -m http.server 8000]] في فولدر فيه فولدر [[docs]]. من [[curl --help all]] لاقي الفلاج اللي بيتبع الـ redirect، وقارن [[curl -s -o /dev/null -w '%{http_code}\n' 127.0.0.1:8000/docs]] بنفس الأمر ومعاه الفلاج.`, done: R`[[-L]]. من غيره طبع [[301]] (السيرفر بيقول روح [[/docs/]])، ومعاه طبع [[200]] بعد ما اتبع التحويل. أي سكربت فحص من غير [[-L]] ممكن يشوف 301 ويفتكر الموقع تمام أو بايظ.`, sol: R`~~~bash
+mkdir -p docs && echo hi > docs/index.html      # في نفس فولدر السيرفر
+curl --help all | grep -E -- '-L, |--location'
+curl -s -o /dev/null -w '%{http_code}\n' 127.0.0.1:8000/docs
+curl -sL -o /dev/null -w '%{http_code}\n' 127.0.0.1:8000/docs
+curl -sI 127.0.0.1:8000/docs | grep -i location
+curl -sL -o /dev/null -w '%{http_code} %{num_redirects} %{url_effective}\n' 127.0.0.1:8000/docs
+~~~
+
+~~~text الناتج (اتجرّب)
+ -L, --location    Follow redirects
+     --location-trusted Like --location, and send auth to other hosts
+301
+200
+Location: /docs/
+200 1 http://127.0.0.1:8000/docs/
+~~~
+
+**ليه كده:** [[curl --help]] لوحده بيطبع أهم الخيارات بس، و [[--help all]] بيطبعهم كلهم، و [[grep -E -- ...]] الـ [[--]] عشان grep ميفتكرش [[-L]] خيار ليه. السيرفر رد على [[/docs]] بـ 301 وهيدر [[Location: /docs/]] (الفولدر لازم ينتهي بـ [[/]]). من غير [[-L]] curl بيوقف عند أول رد، ومعاه بيروح للعنوان الجديد. [[%{num_redirects}]] = اتحوّل كام مرة، و [[%{url_effective}]] = آخر عنوان وصله.
+
+**الغلطة الشائعة:** سكربت فحص بيعتبر 301 «تمام» من غير [[-L]]: الموقع ممكن يحوّل لصفحة واقعة (500) والسكربت مش شايف.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[check-url.sh URL]] بـ [[--max-time 5]]: يطبع الكود والوقت ([[%{time_total}]])، ويخرج 0 لو الكود 2xx أو 3xx، و 1 لو غير كده أو لو [[curl]] نفسه فشل (ويقول ليه).`, done: R`على [[https://example.com]] بيطبع 200 والوقت بالثواني و [[echo $?]] = 0. على [[http://127.0.0.1:9/]] (بورت مقفول) [[curl]] بيفشل بكود 7، والسكربت بيقول «مش واصل» ويخرج 1. وعلى ملف مش موجود في السيرفر المحلي بيطبع 404 ويخرج 1.`, sol: R`~~~bash check-url.sh
+#!/usr/bin/env bash
+# check-url.sh URL: الكود والوقت؛ 0 لو 2xx/3xx، و 1 لو غير كده أو curl فشل
+url="$__{1:?usage: check-url.sh URL}"
+out=$(curl -s -o /dev/null --max-time 5 -w '%{http_code} %{time_total}' "$url")
+rc=$?
+read -r code secs <<<"$out"
+if (( rc != 0 )); then
+  case $rc in
+    6)  why="مش لاقي الاسم (DNS)" ;;
+    7)  why="مش واصل (البورت مقفول أو السيرفر واقع)" ;;
+    28) why="الوقت خلص (أكتر من ٥ ثواني)" ;;
+    *)  why="curl فشل" ;;
+  esac
+  echo "FAIL $url: $why (curl exit $rc)"
+  exit 1
+fi
+echo "$code $__{secs}s $url"
+[[ "$code" =~ ^[23] ]]
+~~~
+
+~~~text الناتج (اتجرّب)
+$ ./check-url.sh https://example.com; echo $?
+200 0.224257s https://example.com
+0
+$ ./check-url.sh http://127.0.0.1:9/; echo $?
+FAIL http://127.0.0.1:9/: مش واصل (البورت مقفول أو السيرفر واقع) (curl exit 7)
+1
+$ ./check-url.sh http://127.0.0.1:8000/nope; echo $?
+404 0.000836s http://127.0.0.1:8000/nope
+1
+$ ./check-url.sh http://no.such.host.invalid/; echo $?
+FAIL http://no.such.host.invalid/: مش لاقي الاسم (DNS) (curl exit 6)
+1
+~~~
+
+**ليه كده:** [[rc=$?]] لازم على طول بعد [[$( )]]: كود الـ command substitution هو كود curl. الكودين في سطر واحد فـ [[read -r code secs]] بيقسمهم. أكواد curl المهمة: 6 الاسم مش موجود، 7 الاتصال اترفض، 28 الوقت خلص (من [[--max-time]]). آخر سطر (مقارنة الكود بـ «=~ ^[23]») هو آخر أمر، فكوده (0 أو 1) هو كود السكربت من غير [[if]].
+
+**الغلطة الشائعة:** من غير [[--max-time]]، سيرفر بيقبل الاتصال ومبيردش بيعلّق السكربت دقايق (curl ملوش timeout افتراضي للرد).` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[curl -d "{"name":"ali"}" -H 'Content-Type: application/json' URL]] والسيرفر بيرد إن الـ JSON غلط. شوف curl استلم إيه فعلًا بـ [[echo "{"name":"ali"}"]]، وصلّحه.`, done: R`[[echo]] طبع [[{name:ali}]]: الشيل شال علامات التنصيص اللي جوه قبل ما curl يشوفها. بـ single quotes [[echo '{"name":"ali"}']] طبع [[{"name":"ali"}]] زي ما هو، فالصح [[curl -d '{"name":"ali"}' ...]].`, sol: R`~~~bash
+echo "{"name":"ali"}"
+echo '{"name":"ali"}'
+curl -s -d "{"name":"ali"}" -H 'Content-Type: application/json' 127.0.0.1:8002/
+curl -s -d '{"name":"ali"}' -H 'Content-Type: application/json' 127.0.0.1:8002/
+~~~
+
+~~~text الناتج (اتجرّب على سيرفر تجربة صغير بيرد بـ 400 لو الـ JSON غلط)
+{name:ali}
+{"name":"ali"}
+{"error":"invalid JSON: {name:ali}"}
+{"ok":true}
+~~~
+
+**ليه كده:** الشيل بيقرا [[ "{"name":"ali"}" ]] كده: تنصيص بيتقفل عند أول [["]] جوه، فبقى [[{]] + [[name]] + [[:]] + [[ali]] + [[}]] ملزوقين من غير علامات تنصيص. curl استلم [[{name:ali}]] وده مش JSON. بين [[' ']] الشيل مبيلمسش أي حرف، فالـ [["]] بتوصل زي ما هي.
+
+**الغلطة الشائعة:** محتاج متغير جوه الـ JSON فترجع لـ [["]]: الأسلم [[jq -n --arg n "$NAME" '{name:$n}']] يبني الـ JSON ويهرّب أي حرف غريب في الاسم، وتبعته بـ [[-d @-]].` },
           ],
           deep: {
             why: "عشان تكلّم أي موقع أو API من الترمنال من غير متصفح: تجرب الـ API بتاعك قبل ما الـ frontend يبقى جاهز، وتتأكد إن الموقع شغال من السيرفر نفسه، وتنزّل ملفات.",
@@ -201,9 +728,93 @@ curl -X POST http://localhost:3000/api/users -H "Content-Type: application/json"
           example: "ping -c 4 google.com",
           try: "اعمل ping على IP السيرفر بتاعك وشوف الـ time.",
           practice: [
-            { lvl: 'سريع', t: R`[[ping -c 4 127.0.0.1]] واقرا آخر سطرين.`, done: R`الأمر بيقف لوحده بعد ٤ ردود، وآخر سطرين: [[4 packets transmitted, 4 received, 0% packet loss]] وسطر [[rtt min/avg/max/mdev]] بأرقام صغيرة جدًا (أقل من ملّي ثانية) لأنك بتكلّم جهازك.` },
-            { lvl: 'تطبيق', t: R`ملف [[hosts.txt]] فيه ٣ أسماء أو IPs (منهم [[127.0.0.1]] واسم غلط زي [[no.such.host.invalid]]). لكل واحد: [[ping -c 1 -W 2 HOST >/dev/null]] واطبع up أو down وكود الخروج.`, done: R`[[127.0.0.1]] بيطلع up على طول بكود 0. والاسم الغلط بيطلع down بكود 2 (مش عارف يحوّل الاسم لـ IP)، وده غير كود 1 اللي بيطلع لما الجهاز موجود بس مبيردش. يعني الكود بيقولك المشكلة في الـ DNS ولا في السيرفر.` },
-            { lvl: 'تحدي', t: R`[[ping-log.sh]] بيعمل [[ping -c 5 -q]] لكل host في [[hosts.txt]] ويكتب سطر CSV: الوقت، والـ host، ونسبة الفقد، ومتوسط الوقت (بـ [[awk]] من آخر سطرين). وشغّله كل دقيقة بـ [[watch -n 60]] أو لوب.`, done: R`[[head -3 ping.csv]]: أول سطر عناوين ([[time,host,loss,avg]])، وبعده سطور زي [[...,127.0.0.1,0,0.045]]. والـ host اللي مبيردش خالص بيطلع loss 100 والمتوسط فاضي (لأن ping مبيطبعش سطر rtt أصلًا لما مفيش ولا رد)، والسكربت ميقعش بسببه.` },
+            { lvl: 'سريع', t: R`[[ping -c 4 127.0.0.1]] واقرا آخر سطرين.`, done: R`الأمر بيقف لوحده بعد ٤ ردود، وآخر سطرين: [[4 packets transmitted, 4 received, 0% packet loss]] وسطر [[rtt min/avg/max/mdev]] بأرقام صغيرة جدًا (أقل من ملّي ثانية) لأنك بتكلّم جهازك.`, sol: R`~~~bash
+ping -c 4 127.0.0.1
+~~~
+
+~~~text الناتج (اتجرّب)
+PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.139 ms
+64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.042 ms
+64 bytes from 127.0.0.1: icmp_seq=3 ttl=64 time=0.033 ms
+64 bytes from 127.0.0.1: icmp_seq=4 ttl=64 time=0.072 ms
+
+--- 127.0.0.1 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3052ms
+rtt min/avg/max/mdev = 0.033/0.071/0.139/0.041 ms
+~~~
+
+**ليه كده:** [[-c 4]] = ٤ محاولات ويقف (على لينكس من غيره بيفضل شغال لحد Ctrl+C). [[icmp_seq]] رقم المحاولة، [[time]] وقت الرحلة رايح جاي. آخر سطرين الملخص: اتبعت ٤ ووصل ٤ و 0% فقد، و [[rtt]] أقل/متوسط/أكبر/تذبذب بالملّي ثانية. أرقام زي 0.07 ms لأن الطلب مخرجش من الجهاز أصلًا.
+
+**على ويندوز (من الدوكيومنتيشن):** [[ping]] بتاع ويندوز بيقف بعد ٤ لوحده، والعدد بـ [[-n]] مش [[-c]].
+
+**الغلطة الشائعة:** سيرفر مبيردش على ping فتقول «واقع»: سيرفرات كتير وخدمات cloud بتقفل ICMP بالـ firewall وهي شغالة عادي. افحص الخدمة نفسها ([[curl]] أو [[ssh]]).` },
+            { lvl: 'تطبيق', t: R`ملف [[hosts.txt]] فيه ٣ أسماء أو IPs (منهم [[127.0.0.1]] واسم غلط زي [[no.such.host.invalid]]). لكل واحد: [[ping -c 1 -W 2 HOST >/dev/null]] واطبع up أو down وكود الخروج.`, done: R`[[127.0.0.1]] بيطلع up على طول بكود 0. والاسم الغلط بيطلع down بكود 2 (مش عارف يحوّل الاسم لـ IP)، وده غير كود 1 اللي بيطلع لما الجهاز موجود بس مبيردش. يعني الكود بيقولك المشكلة في الـ DNS ولا في السيرفر.`, sol: R`~~~bash
+printf '127.0.0.1\nno.such.host.invalid\n192.0.2.10\n' > hosts.txt
+while read -r h; do
+  ping -c 1 -W 2 "$h" >/dev/null 2>&1
+  rc=$?
+  if (( rc == 0 )); then s=up; else s=down; fi
+  echo "$h $s (exit $rc)"
+done < hosts.txt
+~~~
+
+~~~text الناتج (اتجرّب)
+127.0.0.1 up (exit 0)
+no.such.host.invalid down (exit 2)
+192.0.2.10 down (exit 1)
+~~~
+
+~~~text الرسالة لكل واحد من غير التحويل
+$ ping -c 1 -W 2 no.such.host.invalid; echo $?
+ping: no.such.host.invalid: Name or service not known
+2
+$ ping -c 1 -W 2 192.0.2.10; echo $?
+PING 192.0.2.10 (192.0.2.10) 56(84) bytes of data.
+
+--- 192.0.2.10 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+1
+~~~
+
+**ليه كده:** [[-W 2]] = استنى الرد ثانيتين بالكتير. [[192.0.2.10]] عنوان محجوز للأمثلة، الاسم اتحوّل لـ IP عادي بس محدش رد، فالكود 1. الاسم الـ [[.invalid]] محجوز إنه ميتحلّش أبدًا، فـ ping ملقاش IP أصلًا وخرج 2 من غير ما يبعت حاجة. [[rc=$?]] على طول بعد ping عشان الـ [[if]] ميضيّعهوش.
+
+**الغلطة الشائعة:** [[if ping ...; then up; else down; fi]] من غير ما تفرّق بين 1 و 2: كل مشكلة DNS هتبان كأنها «السيرفر واقع» وتدوّر في المكان الغلط.` },
+            { lvl: 'تحدي', t: R`[[ping-log.sh]] بيعمل [[ping -c 5 -q]] لكل host في [[hosts.txt]] ويكتب سطر CSV: الوقت، والـ host، ونسبة الفقد، ومتوسط الوقت (بـ [[awk]] من آخر سطرين). وشغّله كل دقيقة بـ [[watch -n 60]] أو لوب.`, done: R`[[head -3 ping.csv]]: أول سطر عناوين ([[time,host,loss,avg]])، وبعده سطور زي [[...,127.0.0.1,0,0.045]]. والـ host اللي مبيردش خالص بيطلع loss 100 والمتوسط فاضي (لأن ping مبيطبعش سطر rtt أصلًا لما مفيش ولا رد)، والسكربت ميقعش بسببه.`, sol: R`~~~bash ping-log.sh
+#!/usr/bin/env bash
+# ping-log.sh [hosts.txt] [ping.csv]: سطر CSV لكل host: الوقت، الاسم، نسبة الفقد، متوسط الوقت
+hosts="$__{1:-hosts.txt}" csv="$__{2:-ping.csv}"
+[[ -s "$csv" ]] || echo "time,host,loss,avg" > "$csv"
+while read -r h; do
+  [[ -z "$h" || "$h" == \#* ]] && continue
+  out=$(ping -c 5 -q -W 2 "$h" 2>&1)
+  loss=$(awk -F', ' '/packet loss/ { sub(/%.*/, "", $3); print $3 }' <<<"$out")
+  avg=$(awk -F'/' '/^rtt/ { print $5 }' <<<"$out")
+  echo "$(date +%FT%T),$h,$__{loss:-100},$avg" >> "$csv"
+done < "$hosts"
+~~~
+
+~~~text الناتج (اتجرّب: تشغيلتين ورا بعض)
+$ ping -c 5 -q 127.0.0.1 | tail -2
+5 packets transmitted, 5 received, 0% packet loss, time 4097ms
+rtt min/avg/max/mdev = 0.026/0.036/0.049/0.008 ms
+$ ping -c 2 -q -W 1 192.0.2.10 | tail -2
+2 packets transmitted, 0 received, 100% packet loss, time 1021ms
+
+$ ./ping-log.sh; ./ping-log.sh; cat ping.csv
+time,host,loss,avg
+2026-12-23T11:05:42,127.0.0.1,0,0.038
+2026-12-23T11:05:42,no.such.host.invalid,100,
+2026-12-23T11:05:48,192.0.2.10,100,
+2026-12-23T11:05:52,127.0.0.1,0,0.042
+2026-12-23T11:05:53,no.such.host.invalid,100,
+2026-12-23T11:05:59,192.0.2.10,100,
+~~~
+
+**ليه كده:** [[-q]] بيطبع الملخص بس. سطر الفقد متقسّم بـ [[, ]]، فالحقل التالت [[0% packet loss]] و [[sub(/%.*/, "")]] بيشيل كل حاجة من [[%]] لآخره فيفضل الرقم. سطر الـ rtt متقسّم بـ [[/]]: الحقل الخامس هو المتوسط. لما مفيش ولا رد، ping مبيطبعش سطر rtt خالص فـ [[avg]] فاضي، والاسم الغلط مبيطبعش حتى سطر الفقد فـ [[$__{loss:-100}]] بيحط 100. سطر العناوين بيتكتب مرة واحدة بس ([[-s]] = الملف موجود ومش فاضي). للتكرار كل دقيقة: [[while :; do ./ping-log.sh; sleep 60; done]].
+
+**الغلطة الشائعة:** تقرا المتوسط بـ [[cut -d/ -f5]] على الناتج كله: هياخد الحقل الخامس من سطور تانية فيها [[/]] أو يطبع حاجة غلط لما سطر rtt مش موجود. [[awk '/^rtt/']] بيشتغل على السطر الصح بس.` },
           ],
           deep: {
             why: "أبسط سؤال في الشبكات: الجهاز ده بيرد عليا؟ وقد إيه الاتصال سريع؟",
@@ -303,9 +914,86 @@ sudo ss -tulpn | grep 3000
 lsof -i :3000`,
           try: "شغّل [[python3 -m http.server 3000]] واعرف الـ PID بتاعه من البورت.",
           practice: [
-            { lvl: 'سريع', t: R`[[python3 -m http.server 8000 &]]، وبعدين [[ss -tlnp | grep 8000]] وقارن الرقم بـ [[echo $!]].`, done: R`سطر فيه [[LISTEN]] و [[0.0.0.0:8000]] وفي آخره [[users:(("python3",pid=...]] بنفس الرقم اللي طبعه [[echo $!]]. (من غير sudo [[ss]] بيوريك اسم البرنامج للبرامج بتاعتك انت بس.)` },
-            { lvl: 'تطبيق', t: R`«Address already in use»: والسيرفر اللي فات شغال، شغّل [[python3 -m http.server 8000]] تاني في ترمنال تاني. اقرا الغلطة، ولاقي رقم الأول بـ [[lsof -t -i :8000]] واقفله.`, done: R`التاني بيقع وآخر سطر فيه [[Address already in use]] (Errno 98). [[lsof -t -i :8000]] بيطبع رقم واحد بس من غير جدول (عشان تحطه في [[kill $(...)]] على طول). وبعد الـ kill [[ss -tln | grep -c ':8000 ']] بيطبع 0.` },
-            { lvl: 'تحدي', t: R`سكربت [[port-check.sh PORT]]: يقول البورت فاضي ويخرج 0، أو مين ماسكه (اسم البرنامج والـ PID) ويخرج 1، ويقول كمان هو سامع على [[0.0.0.0]] (أي حد على الشبكة يوصله) ولا على [[127.0.0.1]] بس.`, done: R`سيرفر بـ [[python3 -m http.server 8001 --bind 127.0.0.1]] السكربت بيقول «محلي بس» و [[python3]]، وعلى 8000 من غير [[--bind]] بيقول «مفتوح للشبكة»، وعلى بورت فاضي [[echo $?]] = 0. و [[ss -tln]] بيأكد: [[127.0.0.1:8001]] و [[0.0.0.0:8000]].` },
+            { lvl: 'سريع', t: R`[[python3 -m http.server 8000 &]]، وبعدين [[ss -tlnp | grep 8000]] وقارن الرقم بـ [[echo $!]].`, done: R`سطر فيه [[LISTEN]] و [[0.0.0.0:8000]] وفي آخره [[users:(("python3",pid=...]] بنفس الرقم اللي طبعه [[echo $!]]. (من غير sudo [[ss]] بيوريك اسم البرنامج للبرامج بتاعتك انت بس.)`, sol: R`~~~bash
+python3 -m http.server 8000 > /dev/null 2>&1 &
+echo $!
+ss -tlnp | grep 8000
+~~~
+
+~~~text الناتج (اتجرّب)
+4459
+LISTEN 0      5            0.0.0.0:8000      0.0.0.0:*    users:(("python3",pid=4459,fd=3))
+~~~
+
+**ليه كده:** [[-t]] TCP، [[-l]] اللي سامع (LISTEN) بس، [[-n]] أرقام البورتات من غير ما يحوّلها لأسامي (8000 مش [[irdmi]])، [[-p]] البرنامج. [[0.0.0.0:8000]] = سامع على كل الكروت، و [[fd=3]] رقم الملف المفتوح جوه البرنامج. الرقم 4459 هو نفس [[$!]].
+
+**الغلطة الشائعة:** من غير sudo، [[ss -p]] بيسيب عمود البرنامج فاضي لأي حاجة مش بتاعتك (زي sshd)، فتفتكر «مفيش حد على البورت ده». البورت ظاهر، الاسم بس اللي مستخبي.` },
+            { lvl: 'تطبيق', t: R`«Address already in use»: والسيرفر اللي فات شغال، شغّل [[python3 -m http.server 8000]] تاني في ترمنال تاني. اقرا الغلطة، ولاقي رقم الأول بـ [[lsof -t -i :8000]] واقفله.`, done: R`التاني بيقع وآخر سطر فيه [[Address already in use]] (Errno 98). [[lsof -t -i :8000]] بيطبع رقم واحد بس من غير جدول (عشان تحطه في [[kill $(...)]] على طول). وبعد الـ kill [[ss -tln | grep -c ':8000 ']] بيطبع 0.`, sol: R`~~~bash
+python3 -m http.server 8000 2>&1 | tail -1      # والأول لسه شغال
+lsof -i :8000
+lsof -t -i :8000
+kill $(lsof -t -i :8000); sleep 0.5; ss -tln | grep -c ':8000 '
+~~~
+
+~~~text الناتج (اتجرّب)
+OSError: [Errno 98] Address already in use
+COMMAND  PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+python3 4459  ali    3u  IPv4 136262      0t0  TCP *:8000 (LISTEN)
+4459
+0
+~~~
+
+**ليه كده:** بورت واحد ميسمعش عليه غير برنامج واحد على نفس العنوان، فالتاني وقع بـ Errno 98. [[lsof -i :8000]] جدول بكل اللي فاتح البورت، و [[-t]] (terse) الأرقام بس، سطر لكل رقم، فينفع جوه [[kill $(...)]]. و [[grep -c ':8000 ']] بالمسافة عشان ميعدّش [[:80001]] أو [[:8000x]]، وطلع 0 = البورت فضي.
+
+**الغلطة الشائعة:** [[kill -9]] على طول: السيرفر ميلحقش يقفل الاتصالات والملفات. [[kill]] العادي (TERM) الأول، و [[-9]] لو فضل عايش بعد ثواني.` },
+            { lvl: 'تحدي', t: R`سكربت [[port-check.sh PORT]]: يقول البورت فاضي ويخرج 0، أو مين ماسكه (اسم البرنامج والـ PID) ويخرج 1، ويقول كمان هو سامع على [[0.0.0.0]] (أي حد على الشبكة يوصله) ولا على [[127.0.0.1]] بس.`, done: R`سيرفر بـ [[python3 -m http.server 8001 --bind 127.0.0.1]] السكربت بيقول «محلي بس» و [[python3]]، وعلى 8000 من غير [[--bind]] بيقول «مفتوح للشبكة»، وعلى بورت فاضي [[echo $?]] = 0. و [[ss -tln]] بيأكد: [[127.0.0.1:8001]] و [[0.0.0.0:8000]].`, sol: R`~~~bash port-check.sh
+#!/usr/bin/env bash
+# port-check.sh PORT: فاضي (0) ولا مين ماسكه (1) وسامع على إيه
+port="$__{1:?usage: port-check.sh PORT}"
+[[ "$port" =~ ^[0-9]+$ ]] || { echo "رقم بورت غلط: $port" >&2; exit 2; }
+lines=$(ss -tlnpH "sport = :$port")
+if [[ -z "$lines" ]]; then
+  echo "البورت $port فاضي"
+  exit 0
+fi
+while read -r _ _ _ local _ users; do
+  addr="$__{local%:*}"
+  prog=$(grep -o '"[^"]*",pid=[0-9]*' <<<"$users" | head -1 | tr -d '"' | sed 's/,pid=/ (pid /; s/$/)/')
+  case "$addr" in
+    127.0.0.1|\[::1\]) where="محلي بس" ;;
+    0.0.0.0|\[::\]|\*) where="مفتوح للشبكة" ;;
+    *)                 where="على $addr بس" ;;
+  esac
+  echo "البورت $port مع $__{prog:-برنامج مش بتاعك (جرّب sudo)}: $where ($local)"
+done <<<"$lines"
+exit 1
+~~~
+
+~~~text الناتج (اتجرّب: 8000 من غير --bind و 8001 بـ --bind 127.0.0.1)
+$ ./port-check.sh 8001; echo $?
+البورت 8001 مع python3 (pid 4483): محلي بس (127.0.0.1:8001)
+1
+$ ./port-check.sh 8000; echo $?
+البورت 8000 مع python3 (pid 4482): مفتوح للشبكة (0.0.0.0:8000)
+1
+$ ./port-check.sh 8009; echo $?
+البورت 8009 فاضي
+0
+$ ./port-check.sh 22; echo $?
+البورت 22 مع برنامج مش بتاعك (جرّب sudo): مفتوح للشبكة (0.0.0.0:22)
+البورت 22 مع برنامج مش بتاعك (جرّب sudo): مفتوح للشبكة ([::]:22)
+1
+$ ./port-check.sh abc; echo $?
+رقم بورت غلط: abc
+2
+$ ss -tln | grep -E ':800[01] '
+LISTEN 0      5          127.0.0.1:8001      0.0.0.0:*
+LISTEN 0      5            0.0.0.0:8000      0.0.0.0:*
+~~~
+
+**ليه كده:** [[ss]] عنده فلتر خاص بيه: [[sport = :8000]] = البورت المحلي بالظبط، فمش محتاج [[grep]] اللي ممكن يلقط 80001. [[-H]] من غير سطر العناوين. [[read -r _ _ _ local _ users]] بياخد العمود الرابع (العنوان:البورت) والباقي في [[users]]، و [[$__{local%:*}]] بيشيل آخر [[:]] وما بعدها، فبيشتغل مع IPv6 زي «[::]:22» كمان. البورت 22 طالع مرتين: سطر IPv4 وسطر IPv6.
+
+**الغلطة الشائعة:** تقسم بـ [[cut -d: -f1]]: عنوان IPv6 فيه [[:]] كتير فبيتقطع غلط. شيل **آخر** [[:]] بس.` },
           ],
           mac: ["diff", "مفيش [[ss]] على الماك، استخدم [[lsof -i :3000]]."],
           deep: {
@@ -453,11 +1141,153 @@ ssh root@203.0.113.10
 ssh -p 2222 user@203.0.113.10`,
           try: "اعمل مفتاح وادخل سيرفرك بيه، وبعدين اعمل alias في [[~/.ssh/config]] (Host، HostName، User) وادخل بـ [[ssh myvps]].",
           practice: [
-            { lvl: 'سريع', t: R`**ابني:** اعمل مفتاح للتجربة من غير باسورد: [[ssh-keygen -t ed25519 -f ~/.ssh/lab_key -N '' -C lab]]، وبعدين اعرض بصمته بـ [[ssh-keygen -lf ~/.ssh/lab_key.pub]].`, done: R`فيه ملفين [[lab_key]] و [[lab_key.pub]]، و [[stat -c %a ~/.ssh/lab_key]] بيطبع 600 (انت بس اللي تقراه)، والبصمة سطر أوله [[256 SHA256:]] وآخره [[lab (ED25519)]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** في [[~/.ssh/config]] اعمل [[Host myvps]] فيه [[HostName]] و [[User]] و [[Port]] و [[IdentityFile ~/.ssh/lab_key]]. وقبل ما تتصل، اعرف ssh هيستخدم إيه فعلًا بـ [[ssh -G myvps]].`, done: R`[[ssh -G myvps | grep -E '^(hostname|user|port|identityfile) ']] بيطبع ٤ سطور بالقيم اللي كتبتها بالظبط، من غير ما يحاول يتصل. ولو عندك سيرفر حقيقي، [[ssh myvps hostname]] بيطبع اسم السيرفر ويرجّعك للترمنال على طول.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تطبع الـ home بتاع اليوزر على السيرفر: [[ssh lab-web "echo $HOME"]]. قارنه بـ [[ssh lab-web 'echo $HOME']] وصلّح الأول.`, done: R`في الـ lab الأول طبع [[/root]] (الـ home بتاع الجهاز اللي انت عليه: الشيل بتاعك فك [[$HOME]] قبل ما يبعت)، والتاني طبع [[/home/deploy]]. القاعدة: الأمر اللي هيتنفذ على السيرفر بين single quotes، إلا لو عايز تبعت قيمة من عندك.` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[run-all.sh 'df -h /']] بيشغّل الأمر على كل سيرفر في [[servers.txt]] بـ [[ssh -o BatchMode=yes -o ConnectTimeout=5]] (عشان ميقفش يسأل عن باسورد)، ويطبع اسم كل سيرفر قبل ناتجه، وفي الآخر لستة اللي فشلوا ويخرج 1 لو فيه حد فشل.`, done: R`سيرفر مش موجود أو مقفول بيفشل في خلال ٥ ثواني بالكتير، وسيرفر مفيهوش مفتاحك بيفشل على طول بـ [[Permission denied]] من غير ما يسأل باسورد. في الحالتين [[ssh]] بيرجع 255، والسكربت بيكمّل على الباقي ويطبع لستة الفاشلين في الآخر.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** الأداة اللي بتشغّل منها الأوامر بتقطع أي أمر بعد وقت. مثّلها بـ [[timeout 5]]: [[timeout 5 ssh lab-web 'bash build.sh'; echo $?]] على بيلد بياخد ١٢ ثانية، وبعدين [[ssh lab-web 'pgrep -af build.sh']]. وبعدين اعملها صح بالطريقة اللي في قسم «٤» في درس nohup.`, done: R`الأولى طبعت [[Building ...]] وبعدها 124 بعد ٥ ثواني بالظبط، و [[pgrep]] على السيرفر لسه بيطبع [[bash build.sh]]: البيلد مكمّل من وراك ومحدش هيشوف ناتجه. بـ [[ssh lab-web '( nohup bash build.sh > build.log 2>&1 & )']] رجع في حوالي 0.2 ثانية، والحلقة [[until ssh lab-web 'tail -2 build.log | grep -q Built'; do sleep 3; done]] خلصت لما البيلد خلص.` },
+            { lvl: 'سريع', t: R`**ابني:** اعمل مفتاح للتجربة من غير باسورد: [[ssh-keygen -t ed25519 -f ~/.ssh/lab_key -N '' -C lab]]، وبعدين اعرض بصمته بـ [[ssh-keygen -lf ~/.ssh/lab_key.pub]].`, done: R`فيه ملفين [[lab_key]] و [[lab_key.pub]]، و [[stat -c %a ~/.ssh/lab_key]] بيطبع 600 (انت بس اللي تقراه)، والبصمة سطر أوله [[256 SHA256:]] وآخره [[lab (ED25519)]].`, sol: R`~~~bash
+ssh-keygen -t ed25519 -f ~/.ssh/lab_key -N '' -C lab
+ls -l ~/.ssh
+stat -c %a ~/.ssh/lab_key ~/.ssh/lab_key.pub ~/.ssh
+ssh-keygen -lf ~/.ssh/lab_key.pub
+~~~
+
+~~~text الناتج (اتجرّب، المفتاح ده اتعمل للتجربة واتمسح)
+Created directory '/home/ali/.ssh'.
+Generating public/private ed25519 key pair.
+Your identification has been saved in /home/ali/.ssh/lab_key
+Your public key has been saved in /home/ali/.ssh/lab_key.pub
+The key fingerprint is:
+SHA256:TUdkv/XiuLVVF70jgnBK2M3FWDdUv45rmrM/cUvYgKI lab
+The key's randomart image is:
++--[ED25519 256]--+
+|          ++=+.. |
+|      o o..+... o|
+...
++----[SHA256]-----+
+-rw------- 1 ali ali 387 Dec 23 11:06 lab_key
+-rw-r--r-- 1 ali ali  85 Dec 23 11:06 lab_key.pub
+600
+644
+700
+256 SHA256:TUdkv/XiuLVVF70jgnBK2M3FWDdUv45rmrM/cUvYgKI lab (ED25519)
+~~~
+
+**ليه كده:** [[-t ed25519]] النوع الحديث (صغير وسريع)، [[-f]] اسم الملف بدل الافتراضي [[id_ed25519]]، [[-N '']] باسورد فاضي (للتجربة بس)، [[-C lab]] تعليق بيظهر في آخر المفتاح العام. ssh-keygen عمل [[~/.ssh]] بـ 700 والمفتاح الخاص بـ 600 لوحده. [[-l]] بيطبع البصمة: 256 = طول المفتاح بالبت، وبعدها SHA256، والتعليق، والنوع. البصمة دي اللي بتقارنها لما حد يقولك «ده مفتاحي».
+
+**الغلطة الشائعة:** تبعت [[lab_key]] بدل [[lab_key.pub]] لحد عشان يضيفك: الملف اللي من غير [[.pub]] هو المفتاح السري، واللي معاه يدخل مكانك.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** في [[~/.ssh/config]] اعمل [[Host myvps]] فيه [[HostName]] و [[User]] و [[Port]] و [[IdentityFile ~/.ssh/lab_key]]. وقبل ما تتصل، اعرف ssh هيستخدم إيه فعلًا بـ [[ssh -G myvps]].`, done: R`[[ssh -G myvps | grep -E '^(hostname|user|port|identityfile) ']] بيطبع ٤ سطور بالقيم اللي كتبتها بالظبط، من غير ما يحاول يتصل. ولو عندك سيرفر حقيقي، [[ssh myvps hostname]] بيطبع اسم السيرفر ويرجّعك للترمنال على طول.`, sol: R`~~~text ~/.ssh/config
+Host myvps
+    HostName 203.0.113.10
+    User deploy
+    Port 2222
+    IdentityFile ~/.ssh/lab_key
+~~~
+
+~~~bash
+chmod 600 ~/.ssh/config
+ssh -G myvps | grep -E '^(hostname|user|port|identityfile) '
+~~~
+
+~~~text الناتج (اتجرّب)
+user deploy
+hostname 203.0.113.10
+port 2222
+identityfile ~/.ssh/lab_key
+~~~
+
+**ليه كده:** [[ssh -G]] بيقرا الإعدادات كلها ([[~/.ssh/config]] وبعدين [[/etc/ssh/ssh_config]]) ويطبع القيم النهائية اللي هيستخدمها، **من غير ما يتصل**. فتعرف لو فيه [[Host *]] تحت أو فوق غيّر حاجة. الأسامي بتطلع بحروف صغيرة. (في الـ lab طلع قبلهم سطر [[Pseudo-terminal will not be allocated because stdin is not a terminal.]] لأن التجربة كانت من غير ترمنال، ومالوش علاقة بالنتيجة.)
+
+**مع سيرفر حقيقي (اتجرّب على سيرفر lab محلي):** أول اتصال بـ [[BatchMode=yes]] قال [[Host key verification failed.]] وخرج 255، لأن ssh عايز يسألك «تثق في السيرفر ده؟» و BatchMode ممنوع يسأل. [[ssh-keyscan -t ed25519 lab-web >> ~/.ssh/known_hosts]] (بعد ما تتأكد من البصمة من صاحب السيرفر) وبعدها [[ssh lab-web hostname]] طبع [[lab]] ورجع على طول.
+
+**الغلطة الشائعة:** أول [[Host]] بيطابق هو اللي بيكسب لكل إعداد. لو حطيت [[Host *]] فيه [[User root]] **فوق** [[Host myvps]]، الـ User هيبقى root. العام دايمًا في الآخر.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تطبع الـ home بتاع اليوزر على السيرفر: [[ssh lab-web "echo $HOME"]]. قارنه بـ [[ssh lab-web 'echo $HOME']] وصلّح الأول.`, done: R`الأول طبع الـ home بتاعك انت على جهازك (في الـ lab طلع [[/home/ali]]، ولو انت root هيطلع [[/root]]): الشيل بتاعك فك [[$HOME]] قبل ما يبعت. والتاني طبع [[/home/deploy]] (الـ home على السيرفر). القاعدة: الأمر اللي هيتنفذ على السيرفر بين single quotes، إلا لو عايز تبعت قيمة من عندك.`, sol: R`~~~bash
+ssh lab-web "echo $HOME"
+ssh lab-web 'echo $HOME'
+ssh lab-web "echo \$HOME"
+~~~
+
+~~~text الناتج (اتجرّب: انت ali وعلى السيرفر deploy)
+/home/ali
+/home/deploy
+/home/deploy
+~~~
+
+**ليه كده:** بين [["]] الشيل بتاعك بيفك [[$HOME]] **قبل** ما ssh يشتغل، فالسيرفر استلم [[echo /home/ali]] وطبعه. بين [[']] السيرفر استلم [[echo $HOME]] بالحرف، وفكّه هو بـ home بتاع deploy. والتالتة [[\$]] بتعمل نفس الحاجة جوه [["]]: مفيدة لو الأمر فيه متغير من عندك ومتغير من السيرفر في نفس الوقت: [[ssh lab-web "tar czf /tmp/$NAME.tgz \$HOME/app"]].
+
+**الغلطة الشائعة:** [[ssh server "rm -rf $DIR/*"]] و [[DIR]] فاضي عندك: السيرفر بيستلم [[rm -rf /*]].` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[run-all.sh 'df -h /']] بيشغّل الأمر على كل سيرفر في [[servers.txt]] بـ [[ssh -o BatchMode=yes -o ConnectTimeout=5]] (عشان ميقفش يسأل عن باسورد)، ويطبع اسم كل سيرفر قبل ناتجه، وفي الآخر لستة اللي فشلوا ويخرج 1 لو فيه حد فشل.`, done: R`سيرفر مش موجود أو مقفول بيفشل في خلال ٥ ثواني بالكتير، وسيرفر مفيهوش مفتاحك بيفشل على طول بـ [[Permission denied]] من غير ما يسأل باسورد. في الحالتين [[ssh]] بيرجع 255، والسكربت بيكمّل على الباقي ويطبع لستة الفاشلين في الآخر.`, sol: R`~~~bash run-all.sh
+#!/usr/bin/env bash
+# run-all.sh 'CMD' [servers.txt]: شغّل أمر على كل السيرفرات، وفي الآخر لستة الفاشلين
+cmd="$__{1:?usage: run-all.sh 'CMD' [servers.txt]}"
+list="$__{2:-servers.txt}"
+failed=()
+while read -r host; do
+  [[ -z "$host" || "$host" == \#* ]] && continue
+  echo "=== $host"
+  ssh -n -o BatchMode=yes -o ConnectTimeout=5 "$host" "$cmd"
+  rc=$?
+  if (( rc != 0 )); then
+    echo "!!! $host فشل (exit $rc)" >&2
+    failed+=("$host")
+  fi
+done < "$list"
+if (( $__{#failed[@]} )); then
+  echo "فشلوا: $__{failed[*]}" >&2
+  exit 1
+fi
+echo "كله تمام"
+~~~
+
+~~~text الناتج (اتجرّب: lab-web و lab-db شغالين، lab-nokey يوزر مفيهوش المفتاح، lab-down عنوان مبيردش)
+$ time ./run-all.sh 'df -h / | tail -1'; echo "rc=$?"
+=== lab-web
+overlay        1007G  8.7G  947G   1% /
+=== lab-db
+overlay        1007G  8.7G  947G   1% /
+=== lab-nokey
+nokey@127.0.0.1: Permission denied (publickey,password).
+!!! lab-nokey فشل (exit 255)
+=== lab-down
+ssh: connect to host 192.0.2.10 port 22: Connection timed out
+!!! lab-down فشل (exit 255)
+فشلوا: lab-nokey lab-down
+
+real	0m5.562s
+rc=1
+~~~
+
+**ليه كده:** [[BatchMode=yes]] = ممنوع يسأل عن أي حاجة، فاليوزر اللي مفيهوش مفتاح فشل على طول بدل ما يستنى باسورد. [[ConnectTimeout=5]] بيقطع السيرفر الواقع بعد ٥ ثواني (من الـ 5.5 ثانية الكلية). [[rc=$?]] بعد ssh على طول: لو الأمر وصل، الكود هو كود الأمر على السيرفر ([[exit 3]] هناك = 3 هنا)، و 255 = ssh نفسه فشل.
+
+**الغلطتين اللي ظهروا في التجربة:**
+- من غير [[-n]] السكربت اشتغل على **أول سيرفر بس** وقال «كله تمام». ssh بيقرا من الـ stdin، والـ stdin بتاع اللوب هو [[servers.txt]]، فأكل باقي السطور. [[-n]] بيدّيه [[/dev/null]] بدل كده.
+- أول نسخة كانت [[if ! ssh ...; then echo "exit $?"]] وطبعت [[exit 0]] لكل فاشل: الـ [[!]] بتقلب الكود، فـ [[$?]] جوه الـ then بقى 0. اتجرّب: [[bash -c 'if ! false; then echo "exit $?"; fi']] طبع [[exit 0]].
+
+**الغلطة الشائعة:** تشغّل السكربت ده من cron ومفتاحك عليه باسورد: BatchMode هيفشل على كل السيرفرات. لـ cron استخدم مفتاح مخصص من غير باسورد وصلاحياته محدودة.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** الأداة اللي بتشغّل منها الأوامر بتقطع أي أمر بعد وقت. مثّلها بـ [[timeout 5]]: [[timeout 5 ssh lab-web 'bash build.sh'; echo $?]] على بيلد بياخد ١٢ ثانية، وبعدين [[ssh lab-web 'pgrep -af build.sh']]. وبعدين اعملها صح بالطريقة اللي في قسم «٤» في درس nohup.`, done: R`الأولى طبعت [[Building ...]] وبعدها 124 بعد ٥ ثواني بالظبط، و [[pgrep]] على السيرفر لسه بيطبع [[bash build.sh]]: البيلد مكمّل من وراك ومحدش هيشوف ناتجه. بـ [[ssh lab-web '( nohup bash build.sh > build.log 2>&1 & )']] رجع في حوالي 0.2 ثانية، والحلقة [[until ssh lab-web 'tail -2 build.log | grep -q Built'; do sleep 3; done]] خلصت لما البيلد خلص.`, sol: R`~~~bash
+# على السيرفر: build.sh بيطبع Building ... وينام ١٢ ثانية ويطبع Built
+timeout 5 ssh lab-web 'bash build.sh'; echo $?
+ssh lab-web 'pgrep -fx "bash build.sh"; echo $?'
+# بعد ١٠ ثواني كمان:
+ssh lab-web 'pgrep -fx "bash build.sh"; echo $?'
+# الطريقة الصح:
+time ssh lab-web '( nohup bash build.sh > build.log 2>&1 & )'
+until ssh lab-web 'tail -2 build.log | grep -q Built'; do sleep 3; done
+ssh lab-web 'cat build.log'
+~~~
+
+~~~text الناتج (اتجرّب)
+Building ...
+124
+5003
+0
+1
+real	0m0.201s
+Building ...
+Built
+~~~
+
+**ليه كده:** [[timeout]] قتل ssh اللي عندك بعد ٥ ثواني (124)، بس [[bash build.sh]] على السيرفر مكمّل (pgrep لقاه، رقم 5003) ومحدش بيستقبل ناتجه؛ بعد ما وقته خلص اختفى. الطريقة الصح: [[nohup]] + [[&]] جوه [[( )]] + تحويل الناتج لملف: ssh رجع في 0.2 ثانية، واللوب بيسأل كل ٣ ثواني لحد ما [[Built]] تظهر في اللوج (خلص في حوالي ١٣ ثانية). [[pgrep -fx]] بيطابق سطر الأوامر كله بالظبط، عشان ميلقطش أمر الـ ssh نفسه اللي فيه كلمة build.sh.
+
+**الغلطة اللي ظهرت في التجربة:** [[ssh lab-web 'nohup bash build.sh &']] من غير تحويل الناتج: ssh فضل مستني ١٢ ثانية كاملة وطبع [[Building ...]] و [[Built]]. ssh مبيقفلش طول ما فيه برنامج ماسك الـ stdout بتاع الجلسة، و [[&]] لوحده مبيقفلوش. التحويل لـ [[build.log]] هو اللي بيحرر الجلسة.
+
+**الغلطة الشائعة:** تفتكر إن قطع الاتصال لغى الشغلانة، فتشغّلها تاني: كده بقى فيه بيلدين شغالين على نفس الفولدر.` },
           ],
           deep: {
             why: "عشان تدخل على السيرفر وتتحكم فيه من الترمنال بتاعك، بطريقة آمنة محدش يقدر يتجسس عليها.",
@@ -642,9 +1472,93 @@ rsync -avz --exclude node_modules ./ root@203.0.113.10:/var/www/app/
 rsync -avz --dry-run ./ root@203.0.113.10:/var/www/app/`,
           try: "اعمل rsync بـ [[--dry-run]] لفولدر lab على السيرفر وشوف هينقل إيه.",
           practice: [
-            { lvl: 'سريع', t: R`الشَرطة اللي في الآخر: اعمل [[src]] فيه ملفين، وبعدين [[rsync -a src/ dst1/]] و [[rsync -a src dst2/]]، وبص على الاتنين بـ [[ls]].`, done: R`[[ls dst1]] بيطلّع الملفين على طول، و [[ls dst2]] بيطلّع فولدر اسمه [[src]] والملفين جواه. يعني [[src/]] معناها «اللي جوه src» و [[src]] معناها «الفولدر نفسه».` },
-            { lvl: 'تطبيق', t: R`مزامنة زي الـ deploy: امسح ملف من [[src]]، وبعدين [[rsync -av --delete --exclude node_modules --dry-run src/ dst1/]]، وبعد ما تقرا الناتج شغّلها من غير [[--dry-run]].`, done: R`الـ dry-run بيطبع سطر [[deleting b]] (اسم الملف اللي مسحته) وفي الآخر [[(DRY RUN)]]، و [[ls dst1]] لسه فيه الملف. بعد التشغيل الحقيقي الملف اتمسح من [[dst1]]، و [[node_modules]] مبيتنقلش ولا بيتمسح.` },
-            { lvl: 'تحدي', t: R`نسخ باك أب كل يوم من غير ما تاخد مساحة كل يوم: [[rsync -a src/ snaps/d1/]]، وبعدين [[rsync -a --link-dest=../d1 src/ snaps/d2/]] (المسار نسبةً لـ [[d2]]).`, done: R`[[stat -c '%h %n' snaps/d2/a]] بيطبع 2 (نفس الملف متربط في النسختين، مش متنسخ). و [[du -sh snaps/d1 snaps/d2]] في أمر واحد بيعدّ المشترك مرة واحدة، فـ [[d2]] بيطلع حجمها صغير جدًا. وتعديل ملف في [[src]] وعمل [[d3]] بيخلّي الملف ده بس جديد.` },
+            { lvl: 'سريع', t: R`الشَرطة اللي في الآخر: اعمل [[src]] فيه ملفين، وبعدين [[rsync -a src/ dst1/]] و [[rsync -a src dst2/]]، وبص على الاتنين بـ [[ls]].`, done: R`[[ls dst1]] بيطلّع الملفين على طول، و [[ls dst2]] بيطلّع فولدر اسمه [[src]] والملفين جواه. يعني [[src/]] معناها «اللي جوه src» و [[src]] معناها «الفولدر نفسه».`, sol: R`~~~bash
+mkdir src && echo a > src/a && echo b > src/b
+rsync -a src/ dst1/
+rsync -a src dst2/
+ls dst1
+ls dst2
+ls dst2/src
+~~~
+
+~~~text الناتج (اتجرّب)
+a
+b
+src
+a
+b
+~~~
+
+**ليه كده:** [[src/]] بالشَرطة = «اللي جوه src»، فالملفين اتنسخوا في [[dst1]] على طول. [[src]] من غيرها = «الفولدر src نفسه»، فاتعمل [[dst2/src]]. الشَرطة على المصدر بس هي اللي بتفرق؛ على الهدف ([[dst1/]] أو [[dst1]]) نفس النتيجة. [[-a]] (archive) بيحافظ على الصلاحيات والوقت واللينكات وبينزل في الفولدرات الفرعية.
+
+**الغلطة الشائعة:** deploy بـ [[rsync -a dist user@server:/var/www/app/]] من غير شَرطة: الموقع بقى في [[/var/www/app/dist/]] والسيرفر لسه بيعرض النسخة القديمة.` },
+            { lvl: 'تطبيق', t: R`مزامنة زي الـ deploy: امسح ملف من [[src]]، وبعدين [[rsync -av --delete --exclude node_modules --dry-run src/ dst1/]]، وبعد ما تقرا الناتج شغّلها من غير [[--dry-run]].`, done: R`الـ dry-run بيطبع سطر [[deleting b]] (اسم الملف اللي مسحته) وفي الآخر [[(DRY RUN)]]، و [[ls dst1]] لسه فيه الملف. بعد التشغيل الحقيقي الملف اتمسح من [[dst1]]، و [[node_modules]] مبيتنقلش ولا بيتمسح.`, sol: R`~~~bash
+# src فيه a و b و node_modules، واتنسخ لـ dst1 قبل كده (و dst1/node_modules فيه keep.js)
+rm src/b
+rsync -av --delete --exclude node_modules --dry-run src/ dst1/
+ls dst1
+rsync -av --delete --exclude node_modules src/ dst1/
+ls -R dst1
+~~~
+
+~~~text الناتج (اتجرّب)
+sending incremental file list
+deleting b
+
+sent 67 bytes  received 17 bytes  168.00 bytes/sec
+total size is 2  speedup is 0.02 (DRY RUN)
+a
+b
+node_modules
+sending incremental file list
+deleting b
+
+sent 67 bytes  received 17 bytes  168.00 bytes/sec
+total size is 2  speedup is 0.02
+dst1:
+a
+node_modules
+
+dst1/node_modules:
+keep.js
+~~~
+
+**ليه كده:** [[--delete]] بيمسح من الهدف اللي مبقاش موجود في المصدر ([[deleting b]]). [[--dry-run]] (أو [[-n]]) بيعمل نفس الحساب ويطبعه من غير ما يلمس حاجة، و [[(DRY RUN)]] في الآخر علامة. [[--exclude node_modules]] بيخلّيه ميبعتهوش **ومبيمسحهوش** من الهدف كمان: [[keep.js]] فضل. من غير الـ exclude نفس الأمر كان هيقول [[deleting node_modules/keep.js]] (اتجرّب بـ dry-run).
+
+**الغلطة الشائعة:** [[--delete]] والهدف غلط (مثلًا [[/var/www/]] بدل [[/var/www/app/]]): هيمسح كل المواقع التانية. أول مرة دايمًا بـ [[--dry-run]] واقرا سطور [[deleting]].` },
+            { lvl: 'تحدي', t: R`نسخ باك أب كل يوم من غير ما تاخد مساحة كل يوم: [[rsync -a --mkpath src/ snaps/d1/]] ([[--mkpath]] بيعمل [[snaps]] لو مش موجود، أو اعمله الأول بـ [[mkdir -p snaps]])، وبعدين [[rsync -a --link-dest=../d1 src/ snaps/d2/]] (المسار نسبةً لـ [[d2]]).`, done: R`[[stat -c '%h %n' snaps/d2/a]] بيطبع 2 (نفس الملف متربط في النسختين، مش متنسخ). و [[du -sh snaps/d1 snaps/d2]] في أمر واحد بيعدّ المشترك مرة واحدة، فـ [[d2]] بيطلع حجمها صغير جدًا. وتعديل ملف في [[src]] وعمل [[d3]] بيخلّي الملف ده بس جديد.`, sol: R`~~~bash
+mkdir src && seq 100000 > src/a && echo b > src/b
+rsync -a --mkpath src/ snaps/d1/
+rsync -a --link-dest=../d1 src/ snaps/d2/
+stat -c '%h %n' snaps/d2/a snaps/d1/a
+du -sh snaps/d1 snaps/d2
+du -sh snaps/d2
+echo changed >> src/b
+rsync -a --link-dest=../d2 src/ snaps/d3/
+stat -c '%h %i %n' snaps/*/a snaps/*/b
+~~~
+
+~~~text الناتج (اتجرّب، rsync 3.2.8)
+2 snaps/d2/a
+2 snaps/d1/a
+584K	snaps/d1
+4.0K	snaps/d2
+584K	snaps/d2
+3 98025 snaps/d1/a
+3 98025 snaps/d2/a
+3 98025 snaps/d3/a
+2 98026 snaps/d1/b
+2 98026 snaps/d2/b
+1 98029 snaps/d3/b
+~~~
+
+**ليه كده:** [[--link-dest]] بيقول لـ rsync: أي ملف زي اللي في الفولدر ده بالظبط، متنسخوش، اعمله hard link. فـ [[a]] بقى نفس الـ inode (98025) في التلات نسخ وعدد اللينكات 3، و [[b]] اللي اتغير بس اتعمل جديد (98029، لينك واحد). [[du]] على الفولدرين في أمر واحد بيعد المشترك مرة: d2 طلعت 4K. لوحدها [[du -sh snaps/d2]] بتقول 584K، لأنها نسخة كاملة فعلًا (امسح d1 وd2 لسه سليمة).
+
+**الغلطات اللي ظهرت في التجربة:**
+- من غير [[--mkpath]] و [[snaps]] مش موجود: [[mkdir "/home/ali/lab/r2/snaps/d1" failed: No such file or directory]] وكود 11. rsync بيعمل آخر فولدر في المسار بس، مش اللي قبله.
+- [[--link-dest=d2]] (من غير [[../]]): قال [[--link-dest arg does not exist: .../snaps/d4/d2]] **وكمّل** نسخ كامل (اللينكات 1). المسار النسبي بيتحسب من فولدر الهدف، فالأسلم مسار كامل: [[--link-dest="$PWD/snaps/d2"]].
+
+**الغلطة الشائعة:** تعدّل ملف جوه snapshot قديم: هو نفس الـ inode في كل النسخ، فالتعديل بيظهر في كلهم.` },
           ],
           deep: {
             why: "محتاج تنقل ملفات بين جهازك والسيرفر: ترفع ملفات الموقع، أو تنزّل لوج أو باك أب.",
