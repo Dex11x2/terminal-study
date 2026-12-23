@@ -286,7 +286,7 @@ for tool in "$__{order[@]}"; do
 done
 ~~~
 
-~~~text الناتج (container ubuntu:24.04 جديد، يوزر عنده sudo، ومتشغّل مرتين)
+~~~text اتشغّل فعلًا: تشغيلة واحدة في container ubuntu:24.04 جديد، يوزر عنده sudo، والسكربت متشغّل مرتين
 $ shellcheck -s bash setup-term.sh >/dev/null && echo clean
 clean
 $ ./setup-term.sh
@@ -315,12 +315,14 @@ eval "$(zoxide init bash)"
 eval "$(starship init bash)"
 $ bash -ic true 2>&1 | grep -v "job control\|terminal process" | wc -l
 0
-$ bash -ic "type z | head -1; bind -X | grep -c fzf"
+$ bash -ic "type z | head -1; bind -X | grep fzf; bind -s | grep -o '^\"[^\"]*\".*__fzf_cd__' | cut -c1-30" 2>&1 | grep -v "job control\|terminal process"
 z is a function
-2
+"\C-r": "__fzf_history__"
+"\C-t": "fzf-file-widget"
+"\ec": " \C-b\C-k \C-u$__bt__fzf_c
 ~~~
 
-**هتشوف إيه:** أول مرة الخمسة «اتسطبت دلوقتي»، والتانية «كانت موجودة»، وسطر [[zoxide init]] في [[.bashrc]] مرة واحدة بس. وترمنال جديد بيفتح من غير ولا رسالة، و [[z]] فانكشن، و [[bind -X]] فيه اختصارين بتوع fzf (Ctrl+R و Alt+C). سطور [[debconf: delaying...]] تنبيه عادي من apt في صورة مفيهاش apt-utils، مش غلط.
+**هتشوف إيه:** أول مرة الخمسة «اتسطبت دلوقتي»، والتانية «كانت موجودة»، وسطر [[zoxide init]] في [[.bashrc]] مرة واحدة بس. وترمنال جديد بيفتح من غير ولا رسالة، و [[z]] فانكشن، و [[bind -X]] فيه الاختصارين اللي بيشغّلوا فانكشن: [[\C-r]] (Ctrl+R، الـ history) و [[\C-t]] (Ctrl+T، ملف). و Alt+C مش في [[bind -X]] لأنه macro بيكتب أمر [[__fzf_cd__]] ويشغّله، فبيظهر في [[bind -s]] باسم [[\ec]] (يعني Esc+c، وهو نفسه Alt+C). الأمر الأخير بيقص السطر عند ٣٠ حرف عشان الـ macro طويل. سطور [[debconf: delaying...]] تنبيه عادي من apt في صورة مفيهاش apt-utils، مش غلط.
 
 **كل جزء بيعمل إيه:**
 - **[[declare -A pkg]]:** اسم الأمر مش دايمًا اسم الباكدج ([[batcat]] جاي من باكدج [[bat]])، فالـ associative array بيربط الاتنين.
@@ -467,17 +469,28 @@ PASS
 exit=0
 ~~~
 
-~~~text الناتج: جلسة في ubuntu:24.04 نضيف (مفيهوش fzf ولا zoxide ولا eza)، وفيه 30-aliases.sh قديم في ~/.bashrc.d
+~~~text اتشغّل فعلًا: تشغيلة واحدة في container ubuntu:24.04 نضيف (يوزر ali)، فيه 30-aliases.sh قديم في ~/.bashrc.d. النص الأول من غير fzf ولا zoxide ولا eza، والتاني في نفس الـ container بعد ما سطّبناهم
+--- من غير الأدوات
+$ command -v fzf zoxide eza; echo "found: $?"
+found: 1
+$ for f in ~/term/install.sh ~/term/test.sh ~/term/bashrc.d/*.sh; do shellcheck -S warning -s bash "$f" || echo "WARN $f"; done; echo checked
+checked
 $ ~/term/install.sh
 ربط: /home/ali/.bashrc.d/10-history.sh
 ربط: /home/ali/.bashrc.d/20-prompt.sh
-نسخة احتياطي: /home/ali/.bashrc.d/30-aliases.sh.bak-2026-12-23-141230
+نسخة احتياطي: /home/ali/.bashrc.d/30-aliases.sh.bak-2026-12-23-191436
 ربط: /home/ali/.bashrc.d/30-aliases.sh
 ربط: /home/ali/.bashrc.d/40-fzf.sh
 ربط: /home/ali/.bashrc.d/50-zoxide.sh
 اتضاف لوب التحميل لـ .bashrc
 $ script -qec "bash -ic true" /dev/null | wc -l
 0
+$ script -qec "bash -ic '. /tmp/chk.sh'" /dev/null | tr -d '\r'
+ll is aliased to $__btls -lah'
+bash: type: z: not found
+HISTSIZE=10000
+0
+ok
 $ ~/term/install.sh; ls ~/.bashrc.d | grep -c bak
 كله مظبوط، مفيش حاجة اتغيّرت
 1
@@ -486,7 +499,7 @@ $ grep -cxF 'for f in ~/.bashrc.d/*.sh; do [ -r "$f" ] && . "$f"; done; unset f'
 $ cut -c21- ~/term/install.log
 ربط: /home/ali/.bashrc.d/10-history.sh
 ربط: /home/ali/.bashrc.d/20-prompt.sh
-نسخة احتياطي: /home/ali/.bashrc.d/30-aliases.sh.bak-2026-12-23-141230
+نسخة احتياطي: /home/ali/.bashrc.d/30-aliases.sh.bak-2026-12-23-191436
 ربط: /home/ali/.bashrc.d/30-aliases.sh
 ربط: /home/ali/.bashrc.d/40-fzf.sh
 ربط: /home/ali/.bashrc.d/50-zoxide.sh
@@ -496,16 +509,21 @@ $ ~/term/install.sh; echo "exit=$?"
 /home/ali/term/bashrc.d/30-aliases.sh: line 12: syntax error: unexpected end of file
 غلطة في 30-aliases.sh، مفيش حاجة اتغيّرت
 exit=1
+$ sed -i '$d' ~/term/bashrc.d/30-aliases.sh
 $ time (script -qec "bash -ic true" /dev/null)
-real	0m0.028s
-~~~
 
-~~~text الناتج: على جهاز فيه fzf و zoxide و eza (نفس التركيب)
-$ for f in ~/term/install.sh ~/term/test.sh ~/term/bashrc.d/*.sh; do shellcheck -S warning -s bash "$f" || echo "WARN $f"; done; echo checked
-checked
+real	0m0.024s
+user	0m0.006s
+sys	0m0.004s
+--- نفس الـ container: نسطّب الأدوات زي أوبونتو الديسكتوب (صورة Docker بتشيل /usr/share/doc وقت التسطيب، فبنشيل الاستثناء ده الأول)
+$ sudo rm /etc/dpkg/dpkg.cfg.d/excludes
+$ sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq fzf zoxide eza >/dev/null 2>&1; command -v fzf zoxide eza
+/usr/bin/fzf
+/usr/bin/zoxide
+/usr/bin/eza
 $ script -qec "bash -ic true" /dev/null | wc -l
 0
-$ script -qec "bash -ic '. /tmp/chk.sh'" /dev/null
+$ script -qec "bash -ic '. /tmp/chk.sh'" /dev/null | tr -d '\r'
 ll is aliased to $__bteza -la --git --group-directories-first'
 z is a function
 HISTSIZE=10000
@@ -513,7 +531,9 @@ HISTSIZE=10000
 ok
 ~~~
 
-**هتشوف إيه:** على أوبونتو نضيف التركيب عدّى والترمنال فتح من غير ولا سطر، و [[ll]] بقى [[ls -lah]] لأن eza مش موجود. على جهاز فيه الأدوات [[ll]] بقى eza و [[z]] فانكشن واختصارات fzf اتحمّلت ([[2]]). التركيب التاني «كله مظبوط» ومفيش نسخة احتياطي جديدة ([[grep -c bak]] لسه 1). وملف فيه غلطة وقف التركيب باسمه وبكود 1. وفتح الترمنال ٢٨ ملّي ثانية في الـ container، تحت الـ ٢٠٠ اللي في الـ ext بكتير.
+**هتشوف إيه:** على أوبونتو نضيف التركيب عدّى والترمنال فتح من غير ولا سطر، و [[ll]] بقى [[ls -lah]] لأن eza مش موجود، و [[z]] مش موجود، واختصارات fzf صفر، ومفيش ولا رسالة غلط (كل ملف أداة خرج بهدوء بـ [[return 0]]). بعد ما سطّبنا الأدوات في نفس الـ container ومن غير ما نشغّل التركيب تاني: [[ll]] بقى eza و [[z]] فانكشن واختصارات fzf اتحمّلت ([[2]]: Ctrl+R و Ctrl+T)، لأن ملفات [[bashrc.d]] بتفحص الأدوات كل ما ترمنال يفتح. التركيب التاني «كله مظبوط» ومفيش نسخة احتياطي جديدة ([[grep -c bak]] لسه 1). وملف فيه غلطة وقف التركيب باسمه وبكود 1. وفتح الترمنال ٢٤ ملّي ثانية في الـ container، تحت الـ ٢٠٠ اللي في الـ ext بكتير.
+
+(ليه شلنا [[excludes]]: صورة أوبونتو بتاعة Docker متصغّرة ومبتسطّبش [[/usr/share/doc]]، وملف اختصارات fzf 0.44 جوه الفولدر ده، فـ [[40-fzf.sh]] مكانش هيلاقيه. على أوبونتو الديسكتوب أو السيرفر العادي الملف موجود من غير الخطوة دي. لو هتستخدم التركيب جوه صور Docker، زوّد في [[40-fzf.sh]] مكان تاني للملف زي اللي [[setup-term.sh]] بيطلّعه فيه.)
 
 **ترتيب البناء:**
 1. ملفات [[bashrc.d]] الأول، كل واحد لوحده، وكل ملف أداة يبدأ بـ [[command -v X >/dev/null || return 0]]: [[return]] في ملف متعمله [[.]] بيخرج من الملف ده بس، فالباقي بيكمّل.
@@ -1543,7 +1563,18 @@ exit=1
 
 **ليه كده:** [[--filter ap]] بيعمل نفس البحث اللي بتعمله وانت بتكتب في الشاشة، بس من غير شاشة: بيقرا اللستة، ويطبع السطور اللي فيها [[a]] وبعدها [[p]] بالترتيب، ويخلص. [[banana]] فيها [[a]] بس مفيهاش [[p]] بعدها فاتشالت. ولما مفيش ولا سطر طابق، كود الخروج 1 زي [[grep]]، فتقدر تكتب [[if fzf --filter "$q" < list >/dev/null; then]] في سكربت.
 
-**الغلطة الشائعة:** تستخدم [[fzf]] العادي جوه سكربت بيشتغل من cron أو CI: مفيش ترمنال، فـ fzf هيقع أو يستنى. في السكربتات استخدم [[--filter]] (أو [[grep]] لو مش محتاج البحث المتفرّق).` },
+**الغلطة الشائعة:** تستخدم [[fzf]] العادي جوه سكربت بيشتغل من cron أو CI: مفيش ترمنال، فـ fzf بيقع على طول. في السكربتات استخدم [[--filter]] (أو [[grep]] لو مش محتاج البحث المتفرّق):
+
+~~~text اتشغّل فعلًا (container من غير ترمنال، زي cron)
+$ tty
+not a tty
+$ printf "apple\nbanana\n" | fzf; echo "exit=$?"
+inappropriate ioctl for device
+exit=2
+$ printf "apple\nbanana\n" | fzf --filter ap; echo "exit=$?"
+apple
+exit=0
+~~~` },
             { lvl: 'تطبيق', t: R`اقفل عمليات بالاختيار: شغّل ٣ [[sleep 600 &]]، وبعدين [[ps -ef | sed 1d | fzf -m | awk '{print $2}' | xargs -r kill]]. اكتب [[sleep]] واختار اتنين بـ Shift+Tab (أو Tab وانت فاتحه بـ [[--reverse]]) ودوس Enter.`, done: R`[[pgrep -c sleep]] بقى 1. ولو دوست Esc من غير ما تختار، [[xargs -r]] مبيشغّلش [[kill]] أصلًا فمفيش حاجة بتتقفل.`, sol: R`~~~bash
 sleep 600 & sleep 601 & sleep 602 &
 pgrep -c sleep

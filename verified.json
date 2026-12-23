@@ -1905,9 +1905,9 @@
   "on": "Git Bash on Windows, Node 24 (util.parseArgs), bash 5; invented tools"
  },
  "bash|/etc/hosts": {
-  "hash": "64e68a5345f0",
+  "hash": "485e9c81ead7",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "on": "bash-lab-net on 10.0.0.0/24 lab network, one pass"
  },
  "bash|127.0.0.1 و 0.0.0.0": {
   "hash": "79d768444324",
@@ -2210,9 +2210,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|fzf": {
-  "hash": "5f8bbff60d8f",
+  "hash": "c807d8854f57",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2.21, fzf 0.44.1, zoxide 0.9.3, bat 0.24.0, eza 0.18.2, starship 1.28.1) via real pty + Git Bash for test.sh"
+  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|getopts": {
   "hash": "9d1f71416b44",
@@ -2375,9 +2375,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash; less/nano keys by hand"
  },
  "bash|nc": {
-  "hash": "8b41bd6e2bfd",
+  "hash": "2d46f2b27711",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|nethogs": {
   "hash": "ce96b60c7df8",
@@ -2500,9 +2500,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|sed": {
-  "hash": "af82148d4d10",
+  "hash": "be286d4f097b",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
+  "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|sed -i في Git Bash وملفات CRLF": {
   "hash": "42ec25a26a1a",
@@ -2660,9 +2660,9 @@
   "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|traceroute / mtr": {
-  "hash": "4ae988a1991a",
+  "hash": "f0b353df1905",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 containers on a 3-network Docker lab (router + NAT router, documentation subnets) + real wget/curl/nc to public test hosts"
+  "on": "docs: ref URL fixed (checked with curl)"
  },
  "bash|trap": {
   "hash": "0bf29851effc",
