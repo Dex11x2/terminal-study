@@ -546,7 +546,7 @@ cefr:599 | 9.1 | Wie ist Ihr
 cefr:600 | 7.1 | tut .{0,12}weh
 cefr:621 | 8.7 | Schreiben Teil 1
 cefr:647 | 10.1 | Meine Hobbys sind Fotografieren
-cefr:648 | 8.5 | كارت بوستال من الأجازة
+cefr:648 | 8.5 | كارت بوستال من الأجازة|بطاقة بريدية من الإجازة
 cefr:649 | 2.6 | Schreiben Teil 2
 cefr:661 | 8.7 | Schreiben Teil 1
 cefr:662 | 10.4 | Bin im Supermarkt, zurück um fünf
