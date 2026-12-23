@@ -1930,19 +1930,19 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|Git Bash و سويتشات ويندوز": {
-  "hash": "85a5bc244706",
-  "date": "2026-12-22",
-  "on": "Git Bash 2.56 with tasklist (read-only) ; 2026-12-22: path inside python -c section + drill: Git Bash, Python 3.14, node (rest as before)"
+  "hash": "7f48aa13b95a",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows 11 (MSYS runtime 3.6, bash 5.3)"
  },
  "bash|LS_COLORS و --color": {
-  "hash": "e62d5fd5bf56",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "3e587769af5c",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
  },
  "bash|PS1": {
-  "hash": "f51236f1b473",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "b203483f3152",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "d7d6eade50eb",
@@ -1955,9 +1955,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: $-in-password case + drill: Git Bash + bash -uc (rest as before)"
  },
  "bash|alias و .bashrc": {
-  "hash": "003131b5c585",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "773c4e0da6b0",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|arrays": {
   "hash": "fe710c41bac3",
@@ -1965,9 +1965,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|at": {
-  "hash": "61b7dc3f2045",
+  "hash": "db6121ff3655",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|avahi-browse و .local": {
   "hash": "ce834e144c26",
@@ -2150,9 +2150,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|export و env": {
-  "hash": "fc002cdec043",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "b8f43a096ea2",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|fastfetch": {
   "hash": "119022c86552",
@@ -2160,14 +2160,14 @@
   "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
  },
  "bash|fdisk و mkfs و dd": {
-  "hash": "7c58e5fb6b6e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "50efd3a62d7f",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|ffmpeg": {
-  "hash": "483fec94c3a9",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "2ac6b59f089a",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|ffmpeg مع برنامجك: صور وصوت خام وفريمات في pipe وقص عند السكتات": {
   "hash": "4267f2b360ae",
@@ -2200,9 +2200,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|free -h": {
-  "hash": "0b99a750351e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "6f6f938da30c",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|function": {
   "hash": "19fbd6bc80eb",
@@ -2250,9 +2250,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية ; 2026-12-22: heredoc inside bash -c section + drill: Git Bash (rest as before)"
  },
  "bash|history": {
-  "hash": "3c5e3068192c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "89d77b4c3de6",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|id و groups و getent": {
   "hash": "4820f1f578ac",
@@ -2265,9 +2265,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|inotifywait": {
-  "hash": "5b661a246ef7",
+  "hash": "dc84d51a187a",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|ip a / ip route": {
   "hash": "d78e9be17f30",
@@ -2330,9 +2330,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|lsusb و lspci و lshw": {
-  "hash": "0208fabf833f",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5d3a91cbb52d",
+  "date": "2026-12-23",
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|make": {
   "hash": "6adb86518e93",
@@ -2350,9 +2350,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|man / --help": {
-  "hash": "ac440c7df07e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "d851a2337452",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|mkdir": {
   "hash": "2fd7b0957695",
@@ -2395,9 +2395,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|nice و renice و ionice": {
-  "hash": "2823a0a2eda6",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "87b852c55a2e",
+  "date": "2026-12-23",
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|nmap": {
   "hash": "d7a7051f8f51",
@@ -2497,7 +2497,7 @@
  "bash|scp / rsync": {
   "hash": "1578b8119197",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|sed": {
   "hash": "a42dd86fd19e",
@@ -2560,9 +2560,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|shutdown": {
-  "hash": "a80ca95eaec4",
+  "hash": "800c07a4a07f",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container (bash 5.2, at/atd, inotify-tools, fastfetch 2.73.1, script pty for watch); node --check in node:22-alpine; desktop notify/spd-say from docs"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|site-check.sh": {
   "hash": "eec80faae08c",
@@ -2610,9 +2610,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|starship": {
-  "hash": "8dfd3c2ad80a",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "6f78ebe17d77",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
  },
  "bash|su - و sudo -i": {
   "hash": "b6ea038bbf02",
@@ -2630,9 +2630,9 @@
   "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
  },
  "bash|tar": {
-  "hash": "966fe99bf83d",
+  "hash": "af7e24440cc9",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
+  "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|tcpdump": {
   "hash": "4f95af65afe7",
@@ -2690,9 +2690,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|vmstat و iostat": {
-  "hash": "7b8c0c8a1dae",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "d8bcab4a812b",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|wakeonlan و ethtool": {
   "hash": "98958ae9aadd",

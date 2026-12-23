@@ -5,12 +5,473 @@ MORE("bash", [
       l: 2,
       n: "اختصارات هتوفر عليك ساعات",
       projects: [
-        { lvl: 'صغير', t: R`ملف اختصاراتي`, what: R`[[~/.bash_aliases]] فيه ١٠ aliases من أكتر أوامرك (من التمرين بتاع [[history]])، و ٣ فانكشنز: [[mkcd]]، و [[up N]] (تطلع N فولدرات لفوق)، و [[bak FILE]] (تعمل نسخة [[FILE.bak-DATE]]). من درسي «alias و .bashrc» و «history».`, done: R`[[bash -n ~/.bash_aliases]] ساكت. في ترمنال جديد [[type up]] بيقول function، و [[up 2]] من [[~/lab/a/b]] بيوديك [[~/lab]]، و [[bak notes.txt]] بيعمل نسخة جنبه.` },
-        { lvl: 'صغير', t: R`أكتر أوامرك`, what: R`[[topcmds.sh N]] بيقرا [[~/.bash_history]] (من غير سطور [[#]] اللي فيها الوقت)، ويشيل [[sudo]] من أول الأمر، ويطبع أكتر N أوامر وعددهم ونسبتهم. من درس «history».`, done: R`[[./topcmds.sh 5]] بيطبع ٥ سطور، و [[sudo apt]] بتتعد [[apt]]. والنسب مجموعها مش أكتر من ١٠٠. و [[./topcmds.sh]] من غير رقم بيستخدم ١٠.` },
-        { lvl: 'متوسط', t: R`[[loadenv]]: حمّل .env صح`, what: R`فانكشن [[loadenv FILE VAR...]]: بتتجاهل السطور الفاضية والتعليقات، وبتشيل [[\r]] لو الملف جاي من ويندوز، وبتعمل export لكل متغير، وبتطلع بغلط لو أي VAR من اللي طلبتهم مش موجود. من دروس «export و env» و «alias و .bashrc».`, done: R`ملف بنهايات ويندوز ([[printf 'PORT=3000\r\n']]) بعد [[loadenv .env PORT]] [[printf '%s' "$PORT" | od -c]] مفيهوش [[\r]]. و [[loadenv .env DB_URL]] من غير DB_URL بيطبع اسمه ويرجع 1. و [[bash -c 'echo $PORT']] بعدها بيطبع 3000.` },
-        { lvl: 'متوسط', t: R`[[cheat]]: ورقة الغش بتاعتك`, what: R`[[cheat CMD]] بيطبع ملاحظاتك انت من [[~/cheats/CMD.md]] لو موجودة، ولو لأ يجرّب [[tldr CMD]]، ولو مش متسطّب يطبع أول ٣٠ سطر من [[CMD --help]]. و [[cheat -e CMD]] بيفتح ملفك في المحرر. من درس «man / --help».`, done: R`أمر ليه ملف عندك بيطبع ملفك. أمر ملوش ملف ولا tldr بيطبع أول ٣٠ سطر من [[--help]]. أمر مش موجود خالص بيقول كده ويخرج 1. و [[-e]] بيعمل الملف لو مش موجود.` },
-        { lvl: 'كبير', t: R`dotfiles في repo وسكربت تركيب`, what: R`فولدر [[~/dotfiles]] (git repo) فيه [[bash_aliases]] و [[bashrc.local]] و [[inputrc]]، و [[install.sh]] بـ [[set -euo pipefail]]: لكل ملف، لو فيه ملف حقيقي مكانه ياخد منه نسخة [[.bak-DATE]] وبعدين يعمل symlink، ويضيف سطر [[source ~/.bashrc.local]] لـ [[.bashrc]] **مرة واحدة بس** ([[grep -qxF]])، ويعمل [[bash -n]] على كل ملف قبل ما يربطه، وفيه [[--dry-run]] ولوج. من دروس الوحدة كلها ودروس الملفات والـ [[ln -s]].`, done: R`تشغيل [[install.sh]] مرتين: التانية بتطبع «كله مظبوط» ومبتعملش نسخ احتياطي جديدة، و [[grep -c 'bashrc.local' ~/.bashrc]] بيطبع 1. ملف فيه syntax error بيوقف التركيب قبل ما يغيّر حاجة. [[--dry-run]] مبيغيّرش [[ls -la ~]]. وجرّبه في container جديد ([[docker run --rm -it ubuntu:24.04]] وانسخ الفولدر): ترمنال جديد بيفتح من غير أخطاء والاختصارات شغالة.`, ext: R`زوّد [[uninstall.sh]] بيرجّع النسخ الاحتياطي، أو ملفات خاصة بكل جهاز ([[bashrc.$(hostname)]])، أو GitHub Action بيعمل [[bash -n]] و [[shellcheck]] على كل push.` },
-        { lvl: 'فكرة', t: R`مساعد الترمنال`, what: R`حاجة بتراقب الـ history بتاعك وتقترح: أوامر طويلة بتكتبها كتير محتاجة alias، وأوامر بتغلط فيها كتير (زي [[gti]])، وتطبع اقتراح أسبوعي.`, done: R`كل أسبوع بتطلعلك ٣ اقتراحات alias حقيقية من استخدامك، وتقدر تقبل واحد فيتضاف لـ [[~/.bash_aliases]] لوحده.`, ext: R`خلّيه يحسب الوقت اللي وفّرته (عدد الحروف × عدد المرات)، أو يكتشف الأوامر اللي فيها باسوردات في الـ history وينبّهك تمسحها.` },
+        { lvl: 'صغير', t: R`ملف اختصاراتي`, what: R`[[~/.bash_aliases]] فيه ١٠ aliases من أكتر أوامرك (من التمرين بتاع [[history]])، و ٣ فانكشنز: [[mkcd]]، و [[up N]] (تطلع N فولدرات لفوق)، و [[bak FILE]] (تعمل نسخة [[FILE.bak-DATE]]). من درسي «alias و .bashrc» و «history».`, done: R`[[bash -n ~/.bash_aliases]] ساكت. في ترمنال جديد [[type up]] بيقول function، و [[up 2]] من [[~/lab/a/b]] بيوديك [[~/lab]]، و [[bak notes.txt]] بيعمل نسخة جنبه.`, sol: R`~~~bash ~/.bash_aliases
+# ~/.bash_aliases: اختصاراتي (Ubuntu بيحمّله من ~/.bashrc لوحده)
+alias ll='ls -lah'
+alias la='ls -A'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias gs='git status -sb'
+alias gl='git log --oneline -15'
+alias gd='git diff'
+alias ports='ss -tlnp'
+alias dfh='df -h -x tmpfs -x overlay'
+alias h='history | tail -25'
+
+# mkcd DIR: اعمل الفولدر وادخل جواه
+mkcd() { mkdir -p -- "$1" && cd -- "$1" || return; }
+
+# up [N]: اطلع N فولدرات لفوق (الافتراضي 1)
+up() {
+  local n=$__{1:-1} p=""
+  [[ $n =~ ^[0-9]+$ ]] || { echo "up: محتاج رقم، مش «$n»" >&2; return 2; }
+  while (( n > 0 )); do p+="../"; (( n-- )); done
+  cd -- "$__{p:-.}" || return
+}
+
+# bak FILE: نسخة FILE.bak-YYYY-MM-DD-HHMMSS جنبه
+bak() {
+  [[ -f $1 ]] || { echo "bak: مفيش ملف اسمه «$1»" >&2; return 1; }
+  local to
+  to="$1.bak-$(date +%F-%H%M%S)"
+  cp -p -- "$1" "$to" && echo "اتعملت $to"
+}
+~~~
+
+~~~text الناتج (ubuntu:24.04، بعد ما الملف اتنسخ في ~/.bash_aliases؛ اتشالت سطور تحذير job control اللي bash -ic بيطبعها من غير terminal)
+$ bash -n ~/.bash_aliases; echo "exit=$?"
+exit=0
+$ shellcheck -s bash ~/.bash_aliases && echo shellcheck-clean
+shellcheck-clean
+$ bash -ic 'type up | head -1; cd ~/lab/a/b && up 2 && pwd; up x; echo "exit=$?"' 2>&1
+up is a function
+/home/ali/lab
+up: محتاج رقم، مش «x»
+exit=2
+$ bash -ic 'cd ~/lab/p0 && bak notes.txt && ls; bak nofile; echo "exit=$?"' 2>&1
+اتعملت notes.txt.bak-2026-12-23-114951
+notes.txt
+notes.txt.bak-2026-12-23-114951
+bak: مفيش ملف اسمه «nofile»
+exit=1
+$ bash -ic 'cd ~/lab/p0; mkcd new/dir && pwd; cd /tmp && up 0 && pwd; mkcd /proc/x; echo "exit=$?"' 2>&1
+/home/ali/lab/p0/new/dir
+/tmp
+mkdir: cannot create directory ‘/proc/x’: No such file or directory
+exit=1
+~~~
+
+**هتشوف إيه:** في أي ترمنال جديد الـ ١٠ اختصارات والتلات فانكشنز جاهزين: [[up 2]] بيطلعك فولدرين، و [[bak]] بيعمل نسخة بالتاريخ والساعة جنب الملف، و [[mkcd]] بيعمل الفولدر ويدخلك.
+
+**كل جزء بيعمل إيه:**
+- **الـ aliases:** أوامر ثابتة من غير arguments في النص، فالـ alias كفاية. [[gs]] و [[gl]] و [[gd]] لـ git، و [[ports]] بيوريك مين سامع على أنهي بورت، و [[dfh]] بيخبّي الديسكات الوهمية ([[tmpfs]] و [[overlay]]).
+- **[[up]]:** [[$__{1:-1}]] يعني «لو مفيش رقم خد 1». الـ regex [[^[0-9]+$]] بيرفض أي حاجة مش رقم برسالة وكود 2. اللوب بيلزق [[../]] N مرة، و [[$__{p:-.}]] بيخلي [[up 0]] يفضل مكانه بدل ما [[cd ""]] يعمل حاجة غريبة.
+- **[[bak]]:** بيتأكد إن الملف موجود، و [[cp -p]] بيحافظ على الصلاحيات والوقت بتوع الأصل، و [[date +%F-%H%M%S]] بيخلّي كل نسخة باسم مختلف حتى لو عملت اتنين في نفس اليوم.
+- **[[--]]** قبل المسارات في [[mkdir]] و [[cd]] و [[cp]]: لو اسم الملف بادئ بـ [[-]] ميتفهمش خيار.
+- **[[|| return]]** بعد [[cd]]: shellcheck نبّه (SC2164) إن الـ cd ممكن يفشل، فالفانكشن بترجع بكود الفشل بدل ما تكمّل كأن مفيش حاجة.
+
+**الغلطة الشائعة:** تعمل [[up]] كـ alias أو كسكربت: الـ alias مياخدش N في النص، والسكربت هيعمل cd جوه نفسه ويموت وانت مكانك. اللي بيغيّر فولدر الترمنال لازم يبقى function.` },
+        { lvl: 'صغير', t: R`أكتر أوامرك`, what: R`[[topcmds.sh N]] بيقرا [[~/.bash_history]] (من غير سطور [[#]] اللي فيها الوقت)، ويشيل [[sudo]] من أول الأمر، ويطبع أكتر N أوامر وعددهم ونسبتهم. من درس «history».`, done: R`[[./topcmds.sh 5]] بيطبع ٥ سطور، و [[sudo apt]] بتتعد [[apt]]. ونسب أول ٥ مجموعها أقل من ١٠٠، ونسب كل الأوامر مجموعها حوالي ١٠٠ (ممكن تطلع ١٠٠.١ من تقريب كل نسبة لرقم عشري واحد). و [[./topcmds.sh]] من غير رقم بيستخدم ١٠.`, sol: R`~~~bash topcmds.sh
+#!/usr/bin/env bash
+# topcmds.sh [N]: أكتر N أوامر في ~/.bash_history ونسبة كل واحد (الافتراضي 10)
+set -euo pipefail
+n=$__{1:-10}
+[[ $n =~ ^[1-9][0-9]*$ ]] || { echo "الاستخدام: $0 [N]" >&2; exit 2; }
+hist=$__{HISTFILE:-$HOME/.bash_history}
+[[ -s $hist ]] || { echo "مفيش history في $hist" >&2; exit 1; }
+
+awk '
+  /^#[0-9]+$/ { next }                       # سطر وقت من HISTTIMEFORMAT
+  { sub(/^[ \t]*(sudo[ \t]+)?/, "") }        # شيل المسافات و sudo من الأول: sudo apt = apt
+  NF { c[$1]++; total++ }
+  END { for (k in c) printf "%5d  %5.1f%%  %s\n", c[k], 100 * c[k] / total, k }
+' "$hist" | sort -k1,1nr -k3,3 | head -n "$n"
+~~~
+
+~~~text الناتج (على history تجربة فيها سطور وقت و sudo)
+$ HISTFILE=./hist ./topcmds.sh 5
+    4   30.8%  git
+    3   23.1%  apt
+    2   15.4%  ls
+    1    7.7%  cd
+    1    7.7%  docker
+$ HISTFILE=./hist ./topcmds.sh 5 | awk '{s+=$2} END {print s"%"}'
+84.7%
+$ HISTFILE=./hist ./topcmds.sh | awk '{s+=$2} END {print NR" سطر، "s"%"}'
+7 سطر، 100.1%
+$ HISTFILE=./hist ./topcmds.sh x; echo "exit=$?"
+الاستخدام: ./topcmds.sh [N]
+exit=2
+$ HISTFILE=./nothing ./topcmds.sh; echo "exit=$?"
+مفيش history في ./nothing
+exit=1
+~~~
+
+**هتشوف إيه:** جدول صغير: العدد، والنسبة من كل الأوامر، واسم الأمر، مترتب من الأكتر. [[sudo apt update]] و [[sudo apt install]] اتعدوا ٣ مع [[apt list]]، وسطر [[sudo]] لوحده اتعد [[sudo]] عادي (مش فاضي).
+
+**كل جزء بيعمل إيه:**
+- **[[n=$__{1:-10}]] والـ regex:** الافتراضي ١٠، وأي حاجة مش رقم موجب بترجع 2 برسالة الاستخدام.
+- **[[HISTFILE]]:** السكربت بيقرا [[$__{HISTFILE:-$HOME/.bash_history}]]، فتقدر تجرّبه على ملف تجربة من غير ما تلمس الـ history بتاعك (زي الناتج فوق).
+- **[[/^#[0-9]+$/ { next }]]:** سطور الوقت اللي [[HISTTIMEFORMAT]] بيكتبها في الملف بتتخطّى.
+- **[[sub(/^[ \t]*(sudo[ \t]+)?/, "")]]:** بيشيل المسافات اللي في الأول و [[sudo ]] لو موجودة، فالخانة الأولى بقت اسم الأمر الحقيقي. ([[sudo]] لوحدها مفيش بعدها مسافة فبتفضل.)
+- **[[c[$1]++; total++]]:** عدّاد لكل أمر وعدّاد للكل، وفي [[END]] النسبة = العدد ÷ الكل × ١٠٠.
+- **[[sort -k1,1nr -k3,3]]:** بالعدد من الكبير، ولو اتساووا بالاسم أبجديًا، فالناتج ثابت كل مرة.
+
+**ليه ١٠٠.١:** كل نسبة متقرّبة لرقم عشري واحد (٧.٦٩ بقت ٧.٧)، ولما تجمع كذا رقم متقرّب الفرق بيتجمّع. ده طبيعي في أي جدول نسب.
+
+**الغلطة الشائعة:** تقرا [[history]] بدل الملف: [[history]] builtin جوه الترمنال التفاعلي، وجوه سكربت هيطلع فاضي. والتانية إنك تعد [[$2]] من [[history]] وفيه وقت، فالأمر الأشهر يطلع تاريخ النهارده.` },
+        { lvl: 'متوسط', t: R`[[loadenv]]: حمّل .env صح`, what: R`فانكشن [[loadenv FILE VAR...]]: بتتجاهل السطور الفاضية والتعليقات، وبتشيل [[\r]] لو الملف جاي من ويندوز، وبتعمل export لكل متغير، وبتطلع بغلط لو أي VAR من اللي طلبتهم مش موجود. من دروس «export و env» و «alias و .bashrc».`, done: R`ملف بنهايات ويندوز ([[printf 'PORT=3000\r\n']]) بعد [[loadenv .env PORT]] [[printf '%s' "$PORT" | od -c]] مفيهوش [[\r]]. و [[loadenv .env DB_URL]] من غير DB_URL بيطبع اسمه ويرجع 1. و [[bash -c 'echo $PORT']] بعدها بيطبع 3000.`, sol: R`~~~bash loadenv.sh
+# loadenv FILE [VAR...]: حمّل ملف .env وصدّر متغيراته، واتأكد إن الـ VARs المطلوبة موجودة
+# بنقرا سطر سطر بدل source: الملف بيانات مش كود، و source بينفّذ $(...) وبيسيب \r
+loadenv() {
+  local file=$__{1-} line key val missing=0
+  [[ -f $file ]] || { echo "loadenv: مفيش ملف «$file»" >&2; return 1; }
+  shift
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=$__{line%$'\r'}                              # نهاية سطر ويندوز
+    [[ $line =~ ^[[:space:]]*(#|$) ]] && continue   # فاضي أو تعليق
+    line=$__{line#export }
+    key=$__{line%%=*} val=$__{line#*=}
+    if [[ $line != *=* || ! $key =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+      echo "loadenv: سطر مش مفهوم: $line" >&2; continue
+    fi
+    if [[ $val =~ ^\"(.*)\"$ || $val =~ ^\'(.*)\'$ ]]; then val=$__{BASH_REMATCH[1]}; fi
+    export "$key=$val"
+  done < "$file"
+  for key; do
+    [[ -n $__{!key-} ]] || { echo "loadenv: $key مش موجود في $file" >&2; missing=1; }
+  done
+  return "$missing"
+}
+~~~
+
+~~~text الناتج (ملف .env بنهايات ويندوز ومن غير سطر جديد في الآخر)
+$ printf 'PORT=3000\r\n# الإعدادات\r\n\r\nexport NAME="My Shop"\r\nDEBUG=1' > .env
+$ set -a; . ./.env; set +a; printf '%s' "$PORT" | od -c | head -1
+./.env: line 3: $'\r': command not found
+0000000   3   0   0   0  \r
+$ source loadenv.sh; loadenv .env PORT; echo "exit=$?"; printf "%s" "$PORT" | od -c | head -1
+exit=0
+0000000   3   0   0   0
+$ echo "<$NAME> <$DEBUG>"
+<My Shop> <1>
+$ loadenv .env PORT DB_URL 2>&1; echo "exit=$?"
+loadenv: DB_URL مش موجود في .env
+exit=1
+$ bash -c 'echo $PORT'
+3000
+$ printf 'PORT=3000\nTOKEN=$(touch hacked)\n2BAD=x\n' > .env2
+$ loadenv .env2; echo "<$TOKEN>"; ls hacked 2>&1
+loadenv: سطر مش مفهوم: 2BAD=x
+<$(touch hacked)>
+ls: cannot access 'hacked': No such file or directory
+~~~
+
+**هتشوف إيه:** الطريقة العادية ([[set -a; .]]) ساعتها [[PORT]] فيه [[\r]] في الآخر (باين في [[od -c]]) والسطر الفاضي طلّع غلط. [[loadenv]] طلّع [[3 0 0 0]] بس، وفك الـ quotes حوالين [[My Shop]]، وقرا آخر سطر مع إنه من غير newline، ولما DB_URL مش موجود قال اسمه ورجع 1، و [[bash -c]] (عملية ابن) شاف [[PORT]] يعني اتعمله export فعلًا.
+
+**كل جزء بيعمل إيه:**
+- **[[while IFS= read -r line]] ومعاه [[-n $line]] بعد [[||]]:** بيقرا سطر سطر من غير ما يشيل مسافات ([[IFS=]]) أو يفك backslash ([[-r]])، والجزء بعد [[||]] بيمسك آخر سطر لو الملف مخلّص من غير newline (من غيره [[DEBUG=1]] كان هيضيع).
+- **[[$__{line%$'\r'}]]:** بيشيل [[\r]] من آخر السطر لو موجودة.
+- **أول [[continue]]:** الـ regex بيمسك سطر كله مسافات أو بادئ بـ [[#]]، فالفاضي والتعليق بيتخطّوا.
+- **[[$__{line#export }]]:** بيقبل الشكل [[export NAME=...]] اللي ناس كتير بتكتبه.
+- **[[key=$__{line%%=*}]] و [[val=$__{line#*=}]]:** الاسم قبل أول [[=]]، والقيمة كل اللي بعده (فقيمة فيها [[=]] زي connection string بتفضل سليمة).
+- **التحقق من الاسم:** لازم حرف أو [[_]] في الأول وبعدين حروف وأرقام، فـ [[2BAD]] بيترفض برسالة بدل ما [[export]] يطلّع غلط مش مفهوم.
+- **[[$__{BASH_REMATCH[1]}]]:** لو القيمة بين علامتين مزدوجتين أو مفردتين بناخد اللي جوه بس.
+- **[[export "$key=$val"]]:** القيمة بتتحط زي ما هي، مبتتنفّذش. علشان كده [[$(touch hacked)]] فضل نص وملف [[hacked]] متعملش، عكس [[source]] اللي كان هينفّذه.
+- **[[$__{!key-}]]:** indirect expansion: قيمة المتغير اللي **اسمه** جوه [[key]]. والـ [[-]] بتمنع غلط لو شغّال بـ [[set -u]].
+
+**الغلطة الشائعة:** تحط [[loadenv]] في سكربت وتشغّله ([[bash loadenv.sh]]) وتستنى المتغيرات في الترمنال: هتتعمل في العملية دي وتموت معاها. لازم [[source loadenv.sh]] (أو تحطه في [[.bashrc]]) عشان الفانكشن تشتغل جوه الشل بتاعك.` },
+        { lvl: 'متوسط', t: R`[[cheat]]: ورقة الغش بتاعتك`, what: R`[[cheat CMD]] بيطبع ملاحظاتك انت من [[~/cheats/CMD.md]] لو موجودة، ولو لأ يجرّب [[tldr CMD]]، ولو مش متسطّب يطبع أول ٣٠ سطر من [[CMD --help]]. و [[cheat -e CMD]] بيفتح ملفك في المحرر. من درس «man / --help».`, done: R`أمر ليه ملف عندك بيطبع ملفك. أمر ملوش ملف ولا tldr بيطبع أول ٣٠ سطر من [[--help]]. أمر مش موجود خالص بيقول كده ويخرج 1. و [[-e]] بيعمل الملف لو مش موجود.`, sol: R`~~~bash ~/bin/cheat
+#!/usr/bin/env bash
+# cheat [-e] CMD: ملاحظاتي من ~/cheats/CMD.md، وإلا tldr، وإلا أول 30 سطر من --help
+set -uo pipefail
+dir=$__{CHEAT_DIR:-$HOME/cheats}
+edit=0
+if [[ $__{1-} == -e ]]; then edit=1; shift; fi
+cmd=$__{1-}
+[[ -n $cmd ]] || { echo "الاستخدام: cheat [-e] CMD" >&2; exit 2; }
+file=$dir/$cmd.md
+
+if (( edit )); then
+  mkdir -p -- "$dir"
+  [[ -f $file ]] || printf '# %s\n\n' "$cmd" > "$file"
+  exec "$__{EDITOR:-nano}" "$file"
+fi
+
+if [[ -f $file ]]; then
+  cat -- "$file"
+elif command -v tldr >/dev/null 2>&1 && tldr "$cmd" 2>/dev/null; then
+  :
+elif command -v -- "$cmd" >/dev/null 2>&1; then
+  "$cmd" --help </dev/null 2>&1 | head -n 30
+else
+  echo "cheat: مفيش أمر اسمه «$cmd» ولا ملاحظات ليه" >&2
+  exit 1
+fi
+exit 0
+~~~
+
+~~~text الناتج
+$ printf '# tar\nفك: tar -xzf file.tar.gz -C dir\nاعمل: tar -czf out.tar.gz dir/\n' > ~/cheats/tar.md
+$ cheat tar
+# tar
+فك: tar -xzf file.tar.gz -C dir
+اعمل: tar -czf out.tar.gz dir/
+$ cheat rsync | head -3; cheat rsync | wc -l
+rsync  version 3.2.8  protocol version 31
+Copyright (C) 1996-2026 by Andrew Tridgell, Wayne Davison, and others.
+Web site: https://rsync.samba.org/
+30
+$ cheat nosuchcmd; echo "exit=$?"
+cheat: مفيش أمر اسمه «nosuchcmd» ولا ملاحظات ليه
+exit=1
+$ EDITOR=cat cheat -e jq; ls ~/cheats
+# jq
+
+jq.md
+tar.md
+$ cheat; echo "exit=$?"
+الاستخدام: cheat [-e] CMD
+exit=2
+~~~
+
+~~~text فرع tldr (الـ lab مفيهوش tldr، فحطّينا سكربت وهمي اسمه tldr في ~/bin عشان نتأكد من الترتيب بس)
+$ cheat rsync
+(tldr وهمي للتجربة) صفحة rsync
+~~~
+
+**هتشوف إيه:** ملاحظاتك انت الأول ([[tar]])، ولو مفيش يجرّب tldr، ولو مش موجود أول ٣٠ سطر من [[--help]] بالظبط ([[wc -l]] = 30)، وأمر مش موجود خالص برسالة وكود 1. و [[-e]] عمل [[jq.md]] بعنوان جاهز وفتحه (هنا [[EDITOR=cat]] بدل nano عشان التجربة تخلص لوحدها).
+
+**كل جزء بيعمل إيه:**
+- **[[CHEAT_DIR]]:** الفولدر الافتراضي [[~/cheats]]، وتقدر تغيّره من غير ما تعدّل السكربت.
+- **[[-e]]:** لو أول argument [[-e]] نشيله بـ [[shift]] ونفتكر إننا في وضع التعديل. [[exec]] بيستبدل السكربت بالمحرر، فلما تقفل المحرر ترجع للترمنال على طول.
+- **الترتيب بـ [[if / elif]]:** ملفك، وبعدين [[command -v tldr && tldr "$cmd"]] (لو tldr موجود **ونجح**؛ لو ملوش صفحة للأمر بيكمّل للي بعده)، وبعدين [[command -v -- "$cmd"]] يعني الأمر موجود، فنطبع [[--help]].
+- **[[</dev/null]] و [[2>&1]]:** أمر ممكن يستنى input أو يطبع المساعدة على stderr، فالأول بيمنعه يعلّق والتاني بيخليه يعدّي على [[head]].
+- **[[exit 0]] في الآخر:** [[head -n 30]] بيقفل بدري، والأمر اللي قبله ممكن ياخد SIGPIPE، فمع [[pipefail]] كود الخروج كان هيطلع غلط مع إن كل حاجة تمام.
+
+**الغلطة الشائعة:** تخلي [[cheat -e]] يفتح [[$EDITOR]] من غير قيمة افتراضية: على سيرفر [[EDITOR]] مش متعرّف، فـ [[exec ""]] هيقع. [[$__{EDITOR:-nano}]] بيحل ده.` },
+        { lvl: 'كبير', t: R`dotfiles في repo وسكربت تركيب`, what: R`فولدر [[~/dotfiles]] (git repo) فيه [[bash_aliases]] و [[bashrc.local]] و [[inputrc]]، و [[install.sh]] بـ [[set -euo pipefail]]: لكل ملف، لو فيه ملف حقيقي مكانه ياخد منه نسخة [[.bak-DATE]] وبعدين يعمل symlink، ويضيف سطر [[source ~/.bashrc.local]] لـ [[.bashrc]] **مرة واحدة بس** ([[grep -qxF]])، ويعمل [[bash -n]] على كل ملف قبل ما يربطه، وفيه [[--dry-run]] ولوج. من دروس الوحدة كلها ودروس الملفات والـ [[ln -s]].`, done: R`تشغيل [[install.sh]] مرتين: التانية بتطبع «كله مظبوط» ومبتعملش نسخ احتياطي جديدة، و [[grep -c 'bashrc.local' ~/.bashrc]] بيطبع 1. ملف فيه syntax error بيوقف التركيب قبل ما يغيّر حاجة. [[--dry-run]] مبيغيّرش [[ls -la ~]]. وجرّبه في container جديد ([[docker run --rm -it ubuntu:24.04]] وانسخ الفولدر): ترمنال جديد بيفتح من غير أخطاء والاختصارات شغالة.`, ext: R`زوّد [[uninstall.sh]] بيرجّع النسخ الاحتياطي، أو ملفات خاصة بكل جهاز ([[bashrc.$(hostname)]])، أو GitHub Action بيعمل [[bash -n]] و [[shellcheck]] على كل push.`, sol: R`~~~bash ~/dotfiles/install.sh
+#!/usr/bin/env bash
+# install.sh [--dry-run]: يربط ملفات ~/dotfiles في الـ home بأمان، ويتشغّل كذا مرة من غير ضرر
+set -euo pipefail
+DOT=$(cd -- "$(dirname -- "$0")" && pwd)
+DRY=0
+[[ $__{1-} == --dry-run ]] && DRY=1
+LOG=$DOT/install.log
+stamp=$(date +%F-%H%M%S)
+changed=0
+files=(bash_aliases bashrc.local inputrc)
+
+log() { echo "$*"; (( DRY )) || printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; }
+run() { if (( DRY )); then echo "  [dry-run] $*"; else "$@"; fi; }
+
+# ١) افحص كل الملفات قبل أي تغيير: غلطة في ملف = مفيش حاجة تتغيّر
+for f in "$__{files[@]}"; do
+  [[ -f $DOT/$f ]] || { echo "ناقص $DOT/$f، مفيش حاجة اتغيّرت" >&2; exit 1; }
+  [[ $f == inputrc ]] && continue          # inputrc مش bash
+  bash -n "$DOT/$f" || { echo "syntax error في $f، مفيش حاجة اتغيّرت" >&2; exit 1; }
+done
+
+# ٢) اربط كل ملف، وخد نسخة من أي ملف حقيقي مكانه
+for f in "$__{files[@]}"; do
+  src=$DOT/$f dst=$HOME/.$f
+  if [[ -L $dst && $(readlink -- "$dst") == "$src" ]]; then
+    continue                                # مربوط صح من قبل
+  fi
+  if [[ -e $dst || -L $dst ]]; then
+    run mv -- "$dst" "$dst.bak-$stamp"
+    log "نسخة احتياطي: $dst.bak-$stamp"
+  fi
+  run ln -s -- "$src" "$dst"
+  log "ربط: $dst -> $src"
+  changed=1
+done
+
+# ٣) سطر الـ source في .bashrc مرة واحدة بس
+line='[ -f ~/.bashrc.local ] && . ~/.bashrc.local'
+if ! grep -qxF -- "$line" "$HOME/.bashrc" 2>/dev/null; then
+  if (( DRY )); then echo "  [dry-run] هيتضاف لـ .bashrc: $line"
+  else printf '\n%s\n' "$line" >> "$HOME/.bashrc"; fi
+  log "اتضاف سطر source لـ .bashrc"
+  changed=1
+fi
+
+(( changed )) || echo "كله مظبوط، مفيش حاجة اتغيّرت"
+~~~
+
+~~~text الملفات اللي في الـ repo
+~/dotfiles/
+├── bash_aliases     # ll و la و .. و mkcd
+├── bashrc.local     # HISTCONTROL و HISTSIZE و HISTTIMEFORMAT و histappend و EDITOR
+├── inputrc          # $include /etc/inputrc، والسهم لفوق بيدوّر باللي كتبته
+└── install.sh
+~~~
+
+~~~text الناتج (جلسة واحدة في home تجربة فيه .inputrc قديم؛ الـ home كان ~/lab/p4/home والمسارات متقصّرة لـ /home/ali، واتشالت سطور تحذير job control بتاعة bash -ic)
+$ cd ~/dotfiles && git init -q && git -c user.name=lab -c user.email=lab@example.com add . && git -c user.name=lab -c user.email=lab@example.com commit -qm "dotfiles" && git log --oneline; cd ~
+3185788 dotfiles
+$ ls -la ~ > ../before.txt; ~/dotfiles/install.sh --dry-run | grep -c dry-run; ls -la ~ > ../after.txt; diff ../before.txt ../after.txt && echo "dry-run مغيّرش حاجة"
+5
+dry-run مغيّرش حاجة
+$ ~/dotfiles/install.sh
+ربط: /home/ali/.bash_aliases -> /home/ali/dotfiles/bash_aliases
+ربط: /home/ali/.bashrc.local -> /home/ali/dotfiles/bashrc.local
+نسخة احتياطي: /home/ali/.inputrc.bak-2026-12-23-115040
+ربط: /home/ali/.inputrc -> /home/ali/dotfiles/inputrc
+اتضاف سطر source لـ .bashrc
+$ ~/dotfiles/install.sh
+كله مظبوط، مفيش حاجة اتغيّرت
+$ ls -a ~ | grep -c bak; grep -c bashrc.local ~/.bashrc
+1
+1
+$ bash -ic 'type ll; type mkcd | head -1; echo $HISTSIZE; bind -v | grep completion-ignore-case' 2>&1
+ll is aliased to $__btls -lah'
+mkcd is a function
+10000
+set completion-ignore-case on
+$ echo 'if then' >> ~/dotfiles/bashrc.local
+(هنا شيلنا الـ link ورجّعنا ~/.bash_aliases ملف عادي، نسخة من ملف المشروع الأول، عشان نشوف هيتلمس ولا لأ)
+$ ~/dotfiles/install.sh; echo "exit=$?"; test -L ~/.bash_aliases || echo "~/.bash_aliases لسه ملف عادي"
+/home/ali/dotfiles/bashrc.local: line 7: syntax error near unexpected token $__btthen'
+/home/ali/dotfiles/bashrc.local: line 7: $__btif then'
+syntax error في bashrc.local، مفيش حاجة اتغيّرت
+exit=1
+~/.bash_aliases لسه ملف عادي
+~~~
+
+~~~text container جديد (docker run --rm ubuntu:24.04، والفولدر متنسخ فيه)
+ربط: /root/.bash_aliases -> /root/dotfiles/bash_aliases
+ربط: /root/.bashrc.local -> /root/dotfiles/bashrc.local
+ربط: /root/.inputrc -> /root/dotfiles/inputrc
+اتضاف سطر source لـ .bashrc
+ll is aliased to $__btls -lah'
+mkcd is a function
+HISTSIZE=10000
+كله مظبوط، مفيش حاجة اتغيّرت
+~~~
+
+**هتشوف إيه:** أول تشغيل بيربط التلات ملفات ويحفظ [[.inputrc]] القديم باسم فيه التاريخ، والتاني بيقول «كله مظبوط» من غير نسخ جديدة، والسطر في [[.bashrc]] موجود مرة واحدة. ترمنال جديد فيه الاختصارات والـ HISTSIZE الجديد وإعداد [[inputrc]]. ولو أي ملف فيه غلط مفيش ولا حاجة بتتغيّر. وفي container فاضي كل ده اشتغل من أول مرة.
+
+**كل جزء بيعمل إيه:**
+- **[[DOT=$(cd -- "$(dirname -- "$0")" && pwd)]]:** المسار الكامل لفولدر السكربت، فيشتغل سواء شغّلته من جوه الفولدر أو من برّه.
+- **[[log]] و [[run]]:** [[run]] في وضع [[--dry-run]] بيطبع الأمر بدل ما ينفّذه، و [[log]] بيطبع دايمًا وبيكتب في [[install.log]] بس لو مش dry-run. كده كل الأوامر اللي بتغيّر حاجة بتعدّي من مكان واحد.
+- **الخطوة ١ (الفحص قبل أي تغيير):** لوب منفصل بيتأكد إن كل ملف موجود وبيعمل [[bash -n]] على ملفات bash (والـ inputrc مش bash فبيتخطّاه). لو حاجة غلط بيخرج قبل ما يلمس الـ home، وده اللي حصل في تجربة الـ syntax error.
+- **الخطوة ٢ (الربط):** لو [[~/.X]] أصلًا link رايح للملف الصح ([[readlink]]) نتخطّاه، وده اللي بيخلّي التشغيل التاني ميعملش حاجة. لو فيه أي حاجة تانية مكانه (ملف أو link قديم) بننقلها لـ [[.bak-التاريخ]] الأول، وبعدين [[ln -s]].
+- **الخطوة ٣ ([[grep -qxF]]):** [[-x]] السطر كله لازم يطابق، و [[-F]] النص حرفيًا مش regex (السطر فيه نقط وأقواس مربعة)، و [[-q]] من غير طباعة. لو مش موجود بس بنضيفه، فمهما شغّلته يفضل مرة واحدة. والسطر نفسه بيبدأ بـ [[-f]] فمبيقعش لو الملف اتشال.
+- **[[changed]]:** لو ولا خطوة غيّرت حاجة بيطبع «كله مظبوط».
+
+**الغلطة الشائعة:** تعمل [[>>]] للسطر في [[.bashrc]] من غير ما تتأكد إنه موجود: كل مرة تشغّل السكربت السطر بيتكرر، والـ bashrc بيتحمّل الملف ٥ مرات. والتانية إنك تفحص الملف وتربطه في نفس اللوب: ملف رقم ٣ فيه غلط بعد ما الأولين اتربطوا، والـ home يفضل نص متغيّر.` },
+        { lvl: 'فكرة', t: R`مساعد الترمنال`, what: R`حاجة بتراقب الـ history بتاعك وتقترح: أوامر طويلة بتكتبها كتير محتاجة alias، وأوامر بتغلط فيها كتير (زي [[gti]])، وتطبع اقتراح أسبوعي.`, done: R`كل أسبوع بتطلعلك ٣ اقتراحات alias حقيقية من استخدامك، وتقدر تقبل واحد فيتضاف لـ [[~/.bash_aliases]] لوحده.`, ext: R`خلّيه يحسب الوقت اللي وفّرته (عدد الحروف × عدد المرات)، أو يكتشف الأوامر اللي فيها باسوردات في الـ history وينبّهك تمسحها.`, sol: R`~~~bash suggest.sh
+#!/usr/bin/env bash
+# suggest.sh [--accept N]: ٣ اقتراحات alias من الـ history، وأوامر بتغلط في كتابتها
+set -euo pipefail
+hist=$__{HISTFILE:-$HOME/.bash_history}
+aliases=$__{ALIASES:-$HOME/.bash_aliases}
+min=$__{MIN_LEN:-15}             # أقصر أمر يستاهل alias
+touch -- "$aliases"
+
+# الأوامر الطويلة اللي اتكررت ٣ مرات أو أكتر، مترتبة بالحروف اللي هتتوفّر
+candidates() {
+  awk -v min="$min" '
+    /^#[0-9]+$/ { next }
+    { sub(/^[ \t]+/, "") }
+    length($0) >= min { c[$0]++ }
+    END { for (k in c) if (c[k] >= 3) printf "%d\t%d\t%s\n", c[k] * (length(k) - 4), c[k], k }
+  ' "$hist" | sort -t$'\t' -k1,1nr |
+  while IFS=$'\t' read -r saved n cmd; do
+    grep -qF -- "='$(quote "$cmd")'" "$aliases" && continue   # متعمله alias قبل كده
+    printf '%s\t%s\t%s\n' "$saved" "$n" "$cmd"
+  done | head -3
+}
+
+# اسم مقترح: أول حرف من أول ٤ كلمات (docker compose logs -f api -> dcla)
+name_for() {
+  local name
+  name=$(awk '{ n = ""; for (i = 1; i <= NF && i <= 4; i++) { w = $i; gsub(/[^a-zA-Z]/, "", w); n = n substr(w, 1, 1) } print tolower(n) }' <<< "$1")
+  while type -t "$name" >/dev/null 2>&1 || grep -q "^alias $name=" "$aliases"; do name+=2; done
+  echo "$name"
+}
+
+# جوه '...' العلامة ' بتتكتب '\'' (اقفل، علامة متهرّبة، افتح)
+quote() { local q="'\\''"; printf "%s" "$__{1//\'/$q}"; }
+
+sorted() { grep -o . <<< "$1" | sort | tr -d '\n'; }
+
+if [[ $__{1-} == --accept ]]; then
+  pick=$__{2:?اكتب رقم الاقتراح}
+  line=$(candidates | sed -n "$__{pick}p")
+  [[ -n $line ]] || { echo "مفيش اقتراح رقم $pick" >&2; exit 1; }
+  cmd=$__{line#*$'\t'*$'\t'}
+  new="alias $(name_for "$cmd")='$(quote "$cmd")'"
+  printf '%s\n' "$new" >> "$aliases"
+  bash -n "$aliases" && echo "اتضاف لـ $aliases: $new"
+  exit 0
+fi
+
+echo "== اقتراحات alias"
+i=0
+while IFS=$'\t' read -r saved n cmd; do
+  i=$((i + 1))
+  echo "$i) $cmd  ($n مرات) -> alias $(name_for "$cmd")  (هيوفّر حوالي $saved حرف)"
+done < <(candidates)
+(( i )) || echo "مفيش أوامر طويلة متكررة لسه"
+
+echo "== أوامر بتغلط في كتابتها"
+awk '/^#[0-9]+$/ { next } { print $1 }' "$hist" | sort | uniq -c |
+while read -r n w; do
+  (( n >= 2 )) || continue
+  type -t "$w" >/dev/null 2>&1 && continue                 # أمر حقيقي
+  for real in git ls cd docker npm grep sudo ssh; do
+    [[ $w != "$real" && $(sorted "$w") == "$(sorted "$real")" ]] && echo "«$w» اتكتبت $n مرات، غالبًا قصدك $real"
+  done
+done
+echo "(اقبل اقتراح بـ: $0 --accept رقمه)"
+~~~
+
+~~~text الناتج (على history تجربة، والـ aliases في ملف تجربة)
+$ export HISTFILE=./hist ALIASES=./aliases
+$ ./suggest.sh
+== اقتراحات alias
+1) ssh deploy@lab-web 'tail -f /var/log/app.log'  (3 مرات) -> alias sdtf  (هيوفّر حوالي 123 حرف)
+2) docker compose logs -f api  (4 مرات) -> alias dclf  (هيوفّر حوالي 88 حرف)
+3) kubectl get pods -n shop-staging  (3 مرات) -> alias kgpn  (هيوفّر حوالي 84 حرف)
+== أوامر بتغلط في كتابتها
+«gti» اتكتبت 2 مرات، غالبًا قصدك git
+(اقبل اقتراح بـ: ./suggest.sh --accept رقمه)
+$ ./suggest.sh --accept 1; cat aliases
+اتضاف لـ ./aliases: alias sdtf='ssh deploy@lab-web '\''tail -f /var/log/app.log'\'''
+alias sdtf='ssh deploy@lab-web '\''tail -f /var/log/app.log'\'''
+$ bash -c "shopt -s expand_aliases; . ./aliases; alias sdtf"
+alias sdtf='ssh deploy@lab-web '\''tail -f /var/log/app.log'\'''
+$ ./suggest.sh | sed -n "1,3p"
+== اقتراحات alias
+1) docker compose logs -f api  (4 مرات) -> alias dclf  (هيوفّر حوالي 88 حرف)
+2) kubectl get pods -n shop-staging  (3 مرات) -> alias kgpn  (هيوفّر حوالي 84 حرف)
+$ ./suggest.sh --accept 9; echo "exit=$?"
+مفيش اقتراح رقم 9
+exit=1
+~~~
+
+**هتشوف إيه:** أطول ٣ أوامر بتكررها، مترتبين بالحروف اللي هتوفّرها، وكل واحد باسم alias مقترح. الأمر اللي فيه [[gti]] اتمسك. ولما قبلت الاقتراح الأول اتضاف للملف واختفى من الاقتراحات.
+
+**كل جزء بيعمل إيه:**
+- **[[candidates]]:** awk بيعد كل سطر طوله ١٥ حرف أو أكتر (من غير سطور الوقت)، وبيطلّع اللي اتكرر ٣ مرات أو أكتر، والترتيب بـ «المرات × (الطول - ٤)» يعني تقريبًا الحروف اللي هتتوفّر لو الـ alias ٤ حروف. وبعدها لوب بيشيل أي أمر متعمله alias قبل كده.
+- **[[name_for]]:** أول حرف من أول ٤ كلمات (بعد ما نشيل أي حاجة مش حروف). ولو الاسم ده أمر موجود ([[type -t]]) أو alias عندك، بيزوّد [[2]].
+- **[[quote]]:** جوه quotes مفردة مفيش أي هروب، فالعلامة [[']] نفسها بتتكتب [[']] (اقفل) + [[\']] + [[']] (افتح). ده اللي خلّى الأمر اللي فيه [[tail -f ...]] بين quotes يتسجّل صح.
+- **[[--accept N]]:** بياخد سطر رقم N من نفس الاقتراحات، ويضيف الـ alias، ويعمل [[bash -n]] على الملف عشان تعرف لو حاجة باظت.
+- **الأخطاء الإملائية:** أول كلمة في كل سطر اتكررت مرتين وهي مش أمر موجود ([[type -t]] فشل)، ولو حروفها مترتبة = حروف أمر معروف مترتبة ([[gti]] و [[git]] الاتنين [[git]] بعد الترتيب) يبقى غالبًا غلطة كتابة. و [[$w != "$real"]] بيمنع إن أمر يطلع غلطة لنفسه (أول نسخة طلّعت «docker غالبًا قصدك docker» لأن docker مش متسطّب في الـ lab).
+
+**كل أسبوع:** سطر cron زي [[0 9 * * 1 $HOME/bin/suggest.sh > $HOME/suggest.txt]] بيكتب الاقتراحات كل اتنين الصبح، وتقراها وتقبل اللي عاجبك.
+
+**الغلطة الشائعة:** تكتب الأمر بين quotes من غير هروب. أول نسخة من السكربت كتبت [[alias sdtf='ssh deploy@lab-web 'tail -f /var/log/app.log'']]، و [[bash -n]] عدّاها لأنها syntax سليم، لكن لما الملف اتحمّل:
+
+~~~text
+./bad-al: line 1: alias: -f: not found
+./bad-al: line 1: alias: /var/log/app.log: not found
+alias sdtf='ssh deploy@lab-web tail'
+~~~
+
+يعني الـ alias اتعمل ناقص والباقي اتفهم أسماء aliases تانية. [[bash -n]] بيمسك الـ syntax بس، مش المعنى، فجرّب الـ alias نفسه بعد ما تضيفه.` },
       ],
       items: [
         {
@@ -27,11 +488,100 @@ export API_URL=http://localhost:3000
 env | grep NODE`,
           try: "اعمل export لمتغير، اطبعه، اقفل الترمنال وافتح تاني ولاحظ إنه راح.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** الفرق بين متغير عادي ومتغير بيئة: [[X=1; bash -c 'echo "<$X>"']]، وبعدين [[export X=1; bash -c 'echo "<$X>"']].`, done: R`الأولى بتطبع [[<>]] (البرنامج الابن مشافش X)، والتانية بتطبع [[<1>]]. يعني [[export]] هو اللي بيخلّي البرامج اللي بتشغّلها (node و python و docker) تشوف المتغير.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** متغير لأمر واحد بس من غير ما يفضل في الشل: [[PORT=4000 python3 -c 'import os; print(os.environ["PORT"])']]، وبعدين [[echo "<$PORT>"]].`, done: R`الأول بيطبع 4000، والتاني بيطبع [[<>]]: المتغير وصل للأمر ده بس ومفضلش في الترمنال. ده اللي بتعمله لما تشغّل [[NODE_ENV=production npm start]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في ترمنال تجربة (أو جوه [[( ... )]]) اكتب [[export PATH=~/bin]] وبعدين [[ls]]. صلّحه.`, done: R`طلع [[bash: ls: command not found]] والكود 127: انت مسحت كل المسارات القديمة. الصح [[export PATH="$HOME/bin:$PATH"]] بيزوّد قدامهم. ولو حصلت فعلًا افتح ترمنال جديد، أو اكتب [[export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin]].` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[run.sh]] بيحمّل [[.env]] بـ [[set -a; . ./.env; set +a]]، وبيتأكد إن المتغيرات المهمة موجودة بسطر زي [[: "$__{DB_URL:?missing}"]] قبل ما يكمّل، وبعدين يطبع [[env | grep -E '^(DB_URL|PORT)=']].`, done: R`من غير [[DB_URL]] في الملف، [[bash run.sh]] بيقف عند السطر ده برسالة فيها [[DB_URL: missing]] و [[echo $?]] = 1 ومبيطبعش حاجة بعدها. ومع [[DB_URL]] بيكمّل والـ grep بيطلّع السطرين، يعني المتغيرات بقت export للبرامج اللي السكربت هيشغّلها.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[env --help]] لاقي الفلاج اللي بيشغّل الأمر ببيئة فاضية، واللي بيشيل متغير واحد. جرّب [[env -i bash -c 'echo "<$HOME> <$PATH>"']] و [[X=1 env -u X bash -c 'echo "<$X>"']].`, done: R`[[-i]] و [[-u]]. الأولى طبعت [[<>]] للـ HOME، والـ PATH طلع [[/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin]] (ده الافتراضي اللي bash بيحطه لوحده)، والتانية طبعت [[<>]]. كده بتختبر سكربت كأنه شغال من cron اللي بيئته شبه فاضية.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** الفرق بين متغير عادي ومتغير بيئة: [[X=1; bash -c 'echo "<$X>"']]، وبعدين [[export X=1; bash -c 'echo "<$X>"']].`, done: R`الأولى بتطبع [[<>]] (البرنامج الابن مشافش X)، والتانية بتطبع [[<1>]]. يعني [[export]] هو اللي بيخلّي البرامج اللي بتشغّلها (node و python و docker) تشوف المتغير.`, sol: R`~~~bash
+X=1; bash -c 'echo "<$X>"'
+export X=1; bash -c 'echo "<$X>"'
+~~~
+
+~~~text الناتج (ubuntu:24.04، bash 5.2)
+$ X=1; bash -c 'echo "<$X>"'
+<>
+$ export X=1; bash -c 'echo "<$X>"'
+<1>
+~~~
+
+**ليه كده:** [[X=1]] لوحده بيعمل متغير **في الشل ده بس**. أول ما تكتب [[bash -c]] انت بتشغّل برنامج جديد (عملية ابن)، والابن بياخد نسخة من **البيئة** (environment) بس، مش من كل متغيرات الشل. [[export]] بيعلّم المتغير إنه يتنسخ للبيئة، فالابن شافه. والعلامات [[<>]] حوالين المتغير بتخليك تشوف بعينك إنه فاضي بدل سطر فاضي ممكن متاخدش بالك منه. والـ quotes المفردة حوالين الكود بتمنع الشل بتاعك إنه يفك [[$X]] قبل ما [[bash -c]] يستلمه.
+
+**الغلطة الشائعة:** تعمل [[X=1]] في الترمنال وتشغّل [[node app.js]] وتستغرب إن [[process.env.X]] فاضي. أي برنامج بتشغّله محتاج [[export]] (أو [[X=1 node app.js]] للأمر ده بس).` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** متغير لأمر واحد بس من غير ما يفضل في الشل: [[PORT=4000 python3 -c 'import os; print(os.environ["PORT"])']]، وبعدين [[echo "<$PORT>"]].`, done: R`الأول بيطبع 4000، والتاني بيطبع [[<>]]: المتغير وصل للأمر ده بس ومفضلش في الترمنال. ده اللي بتعمله لما تشغّل [[NODE_ENV=production npm start]].`, sol: R`~~~bash
+PORT=4000 python3 -c 'import os; print(os.environ["PORT"])'
+echo "<$PORT>"
+~~~
+
+~~~text الناتج
+$ PORT=4000 python3 -c 'import os; print(os.environ["PORT"])'
+4000
+$ echo "<$PORT>"
+<>
+~~~
+
+**ليه كده:** لما تكتب [[VAR=value]] قبل الأمر على نفس السطر، bash بيحط المتغير في بيئة **الأمر ده بس** وهو بيشغّله، ومبيعملوش في الشل نفسه. فـ python شافه (4000)، وبعد ما خلص الشل لسه معندوش [[PORT]]، فالـ echo طبع [[<>]].
+
+**الغلطة الشائعة:** تكتبهم على سطرين ([[PORT=4000]] وبعدين [[python3 ...]]): كده بقى متغير شل عادي مش متصدّر، والبرنامج مش هيشوفه (زي التمرين اللي فات). أو تحط [[;]] بينهم ([[PORT=4000; npm start]]) بنفس النتيجة.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في ترمنال تجربة (أو جوه [[( ... )]]) اكتب [[export PATH=~/bin]] وبعدين [[ls]]. صلّحه.`, done: R`طلع [[bash: ls: command not found]] والكود 127: انت مسحت كل المسارات القديمة. الصح [[export PATH="$HOME/bin:$PATH"]] بيزوّد قدامهم. ولو حصلت فعلًا افتح ترمنال جديد، أو اكتب [[export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin]].`, sol: R`~~~bash
+( export PATH=~/bin; ls; echo "exit=$?" )
+( export PATH="$HOME/bin:$PATH"; ls -d /tmp; echo "exit=$?"; echo "$PATH" | cut -d: -f1-2 )
+~~~
+
+~~~text الناتج (اتجرّب في ترمنال تفاعلي)
+$ ( export PATH=~/bin; ls; echo "exit=$?" )
+bash: ls: command not found
+exit=127
+$ ( export PATH="$HOME/bin:$PATH"; ls -d /tmp; echo "exit=$?"; echo "$PATH" | cut -d: -f1-2 )
+/tmp
+exit=0
+/home/ali/bin:/usr/local/sbin
+~~~
+
+**ليه كده:** [[PATH]] هو قايمة الفولدرات اللي bash بيدوّر فيها على أي أمر تكتبه. [[PATH=~/bin]] **استبدل** القايمة كلها بفولدر واحد، فـ [[ls]] (اللي في [[/usr/bin]]) مبقاش له أثر، والكود 127 معناه «الأمر مش موجود». النسخة الصح بتحط [[~/bin]] **قدام** القديم و [[:]] بينهم، فبيدوّر في فولدرك الأول وبعدين في الباقي، و [[cut -d: -f1-2]] بيوريك أول مسارين بس. والقوسين [[( ... )]] بيشغّلوا التجربة في subshell، فأي بوظان بيختفي أول ما تقفل القوس.
+
+**الغلطة الشائعة:** تكتب السطر البايظ في [[~/.bashrc]] نفسه: كل ترمنال جديد هيفتح بايظ. ساعتها شغّل الأوامر بمسارها الكامل ([[/usr/bin/nano ~/.bashrc]]) وصلّح السطر، أو اكتب الـ PATH الافتراضي اللي في الـ done.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[run.sh]] بيحمّل [[.env]] بـ [[set -a; . ./.env; set +a]]، وبيتأكد إن المتغيرات المهمة موجودة بسطر زي [[: "$__{DB_URL:?missing}"]] قبل ما يكمّل، وبعدين يطبع [[env | grep -E '^(DB_URL|PORT)=']].`, done: R`من غير [[DB_URL]] في الملف، [[bash run.sh]] بيقف عند السطر ده برسالة فيها [[DB_URL: missing]] و [[echo $?]] = 1 ومبيطبعش حاجة بعدها. ومع [[DB_URL]] بيكمّل والـ grep بيطلّع السطرين، يعني المتغيرات بقت export للبرامج اللي السكربت هيشغّلها.`, sol: R`~~~bash run.sh
+#!/usr/bin/env bash
+# run.sh: يحمّل .env ويتأكد من المتغيرات المهمة قبل ما يكمّل
+set -a; . ./.env; set +a
+: "$__{DB_URL:?missing}"
+: "$__{PORT:?missing}"
+env | grep -E '^(DB_URL|PORT)=' | sort
+~~~
+
+~~~text الناتج (مرة من غير DB_URL ومرة بيه)
+$ printf 'PORT=3000\n# DB_URL لسه مش متحط\n' > .env
+$ bash run.sh; echo "exit=$?"
+run.sh: line 4: DB_URL: missing
+exit=1
+$ printf 'PORT=3000\nDB_URL=postgres://app@localhost/shop\n' > .env
+$ bash run.sh; echo "exit=$?"
+DB_URL=postgres://app@localhost/shop
+PORT=3000
+exit=0
+~~~
+
+**ليه كده:**
+- [[set -a]] بيخلّي أي متغير يتعمل بعده يتعمله export لوحده، فالسطور اللي في [[.env]] (اللي شكلها [[PORT=3000]]) بقت متغيرات بيئة. و [[set +a]] بيقفل الوضع ده تاني عشان باقي السكربت ميتأثرش.
+- [[: "$__{DB_URL:?missing}"]]: الأمر [[:]] مبيعملش حاجة، بس bash لازم يفك الـ argument بتاعه الأول، و [[:?]] معناها «لو المتغير مش موجود أو فاضي اطبع الرسالة واقفل السكربت بكود 1». كده السكربت بيقع في أول سطر بدل ما يكمّل ويفشل بعدين في حتة مش مفهومة.
+- [[env | grep]] بيثبت إن المتغيرات بقت في **البيئة** (يعني أي برنامج هيشغّله السكربت هيشوفها)، مش بس متغيرات شل.
+
+**الغلطة الشائعة:** تنسى [[set -a]] وتكتب [[. ./.env]] بس: المتغيرات هتبقى موجودة في السكربت لكن [[node]] أو [[docker]] اللي بتشغّلهم مش هيشوفوها، و [[env | grep]] مش هيطلّع حاجة. وخلي بالك إن [[.]] بينفّذ الملف كود: سطر فيه [[$(...)]] هيتنفّذ، وملف بنهايات ويندوز هيحط [[\r]] في آخر كل قيمة (المشروع «loadenv» بيحل الاتنين). وshellcheck بيقول SC1091 (info) لأنه مش شايف [[.env]]؛ سطر [[# shellcheck source=/dev/null]] فوقه بيسكّته.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[env --help]] لاقي الفلاج اللي بيشغّل الأمر ببيئة فاضية، واللي بيشيل متغير واحد. جرّب [[env -i bash -c 'echo "<$HOME> <$PATH>"']] و [[X=1 env -u X bash -c 'echo "<$X>"']].`, done: R`[[-i]] و [[-u]]. الأولى طبعت [[<>]] للـ HOME، والـ PATH طلع [[/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin]] (ده الافتراضي اللي bash بيحطه لوحده)، والتانية طبعت [[<>]]. كده بتختبر سكربت كأنه شغال من cron اللي بيئته شبه فاضية.`, sol: R`~~~bash
+env --help | grep -E '^ +-(i|u)'
+env -i bash -c 'echo "<$HOME> <$PATH>"'
+X=1 env -u X bash -c 'echo "<$X>"'
+~~~
+
+~~~text الناتج
+$ env --help | grep -E '^ +-(i|u)'
+  -i, --ignore-environment  start with an empty environment
+  -u, --unset=NAME     remove variable from the environment
+$ env -i bash -c 'echo "<$HOME> <$PATH>"'
+<> </usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin>
+$ X=1 env -u X bash -c 'echo "<$X>"'
+<>
+~~~
+
+**ليه كده:** سطور الخيارات في [[--help]] بتبدأ بمسافات وبعدين [[-]] وحرف، فالـ regex [[^ +-(i|u)]] بيلاقي السطرين دول بس. [[env -i]] بيشغّل الأمر ببيئة فاضية تمامًا: مفيش HOME، و PATH اللي ظهر مش من بيئتك، ده قيمة افتراضية bash بيحطها لنفسه لما ميلاقيش PATH. و [[env -u X]] بيشيل متغير واحد بس من بيئة الأمر وسايب الباقي.
+
+**الغلطة الشائعة:** تفتكر إن السكربت اللي اشتغل في الترمنال هيشتغل زي ما هو في cron أو systemd. هناك البيئة شبه فاضية، فـ [[env -i bash script.sh]] بيوريك المشكلة بدري (أوامر في [[~/bin]] مش لاقيها، أو [[$HOME]] فاضي).` },
           ],
           deep: {
             why: "البرامج محتاجة إعدادات: أنهي قاعدة بيانات تتصل بيها، وأنهي بورت، وشغالة development ولا production. متغيرات البيئة هي الطريقة اللي بتدّي بيها الإعدادات دي من غير ما تكتبها جوه الكود.",
@@ -194,9 +744,80 @@ echo "alias ll='ls -lah'" >> ~/.bashrc
 source ~/.bashrc`,
           try: "اعمل alias اسمه dc لـ [[docker compose]] وحطه في .bashrc.",
           practice: [
-            { lvl: 'سريع', t: R`[[alias ll='ls -lah']]، وبعدين [[type ll]]، وبعدين [[unalias ll]] و [[type ll]] تاني.`, done: R`الأولى بتطبع [[ll is aliased to]] وبعدها [[ls -lah]] بين علامتين. بعد [[unalias]] بتطبع [[type: ll: not found]]. و [[type]] ده اللي تستخدمه لما أمر يعمل حاجة غريبة وعايز تعرف هو alias ولا برنامج.` },
-            { lvl: 'تطبيق', t: R`الـ alias مبياخدش arguments في النص، فاعمل فانكشن: [[mkcd() { mkdir -p "$1" && cd "$1"; }]] في [[~/.bashrc]]، و [[source ~/.bashrc]]، وجرّبها.`, done: R`[[mkcd ~/lab/a/b]] بيعمل الفولدرين ويدخلك جوه، و [[pwd]] بيطبع المسار ده. و [[type mkcd]] أول سطر فيه [[mkcd is a function]] وتحته الكود.` },
-            { lvl: 'تحدي', t: R`نظّم اختصاراتك في [[~/.bash_aliases]] بدل ما تحطها في [[.bashrc]] نفسه: ٥ aliases وفانكشن [[mkcd]]. واتأكد إن الملف بيتحمّل، وجرّب تعدّي الـ alias وتشغّل الأمر الأصلي.`, done: R`[[grep -n bash_aliases ~/.bashrc]] بيلاقي سطر [[if [ -f ~/.bash_aliases ]; then]] (موجود في .bashrc الافتراضي في أوبونتو). [[bash -n ~/.bash_aliases]] مبيطبعش حاجة. في ترمنال جديد [[alias]] فيه اختصاراتك، و [[\ls]] أو [[command ls]] بيشغّل [[ls]] الأصلي من غير الـ alias.` },
+            { lvl: 'سريع', t: R`[[alias ll='ls -lah']]، وبعدين [[type ll]]، وبعدين [[unalias ll]] و [[type ll]] تاني.`, done: R`الأولى بتطبع [[ll is aliased to]] وبعدها [[ls -lah]] بين علامتين. بعد [[unalias]] بتطبع [[type: ll: not found]]. و [[type]] ده اللي تستخدمه لما أمر يعمل حاجة غريبة وعايز تعرف هو alias ولا برنامج.`, sol: R`~~~bash
+alias ll='ls -lah'
+type ll
+unalias ll
+type ll
+~~~
+
+~~~text الناتج (ترمنال تفاعلي)
+$ alias ll='ls -lah'
+$ type ll
+ll is aliased to $__btls -lah'
+$ unalias ll
+$ type ll
+bash: type: ll: not found
+~~~
+
+**ليه كده:** [[alias]] بيقول لـ bash «لما تلاقي الكلمة دي أول الأمر بدّلها بالنص ده». [[type]] بيقولك bash هيعمل إيه بالكلمة: alias ولا function ولا builtin ولا برنامج في PATH. بعد [[unalias]] الكلمة مبقتش أي حاجة، فـ type قال not found وخرج بكود 1.
+
+**الغلطة الشائعة:** تجرّب الـ aliases جوه سكربت ([[bash script.sh]]): الـ aliases مبتتفكّش في الشل غير التفاعلي، وفي تجربتنا [[type ll]] جوه سكربت قال not found حتى بعد [[alias ll=...]] على طول. في السكربتات استخدم function.` },
+            { lvl: 'تطبيق', t: R`الـ alias مبياخدش arguments في النص، فاعمل فانكشن: [[mkcd() { mkdir -p "$1" && cd "$1"; }]] في [[~/.bashrc]]، و [[source ~/.bashrc]]، وجرّبها.`, done: R`[[mkcd ~/lab/a/b]] بيعمل الفولدرين ويدخلك جوه، و [[pwd]] بيطبع المسار ده. و [[type mkcd]] أول سطر فيه [[mkcd is a function]] وتحته الكود.`, sol: R`~~~bash
+echo 'mkcd() { mkdir -p "$1" && cd "$1"; }' >> ~/.bashrc
+source ~/.bashrc
+mkcd ~/lab/a1/x/y && pwd
+type mkcd | head -3
+~~~
+
+~~~text الناتج
+$ mkcd ~/lab/a1/x/y && pwd
+/home/ali/lab/a1/x/y
+$ type mkcd | head -3
+mkcd is a function
+mkcd ()
+{
+~~~
+
+**ليه كده:** الـ alias نص بيتلزق أول السطر، فمينفعش تحط [[$1]] في نصه. الـ function بتاخد arguments زي أي سكربت ([[$1]] أول واحد)، وبتتنفّذ **جوه الشل بتاعك**، فـ [[cd]] اللي فيها بيغيّر فولدرك انت (سكربت منفصل مكانش هيقدر). [[mkdir -p]] بيعمل كل الفولدرات اللي في السكة، و [[&&]] بيمنع الـ cd لو الـ mkdir فشل. و [[source]] بيقرا [[.bashrc]] في الترمنال الحالي بدل ما تفتح واحد جديد.
+
+**الغلطة الشائعة:** تعملها سكربت [[~/bin/mkcd]]: الفولدر بيتعمل بس انت مبتدخلوش، لأن السكربت شغال في عملية لوحده والـ cd بيحصل جواها وبيموت معاها.` },
+            { lvl: 'تحدي', t: R`نظّم اختصاراتك في [[~/.bash_aliases]] بدل ما تحطها في [[.bashrc]] نفسه: ٥ aliases وفانكشن [[mkcd]]. واتأكد إن الملف بيتحمّل، وجرّب تعدّي الـ alias وتشغّل الأمر الأصلي.`, done: R`[[grep -n bash_aliases ~/.bashrc]] بيلاقي سطر [[if [ -f ~/.bash_aliases ]; then]] (موجود في .bashrc الافتراضي في أوبونتو). [[bash -n ~/.bash_aliases]] مبيطبعش حاجة. في ترمنال جديد [[alias]] فيه اختصاراتك، و [[\ls]] أو [[command ls]] بيشغّل [[ls]] الأصلي من غير الـ alias.`, sol: R`~~~bash ~/.bash_aliases
+# ~/.bash_aliases: اختصاراتي (بيتحمّل من .bashrc)
+alias ll='ls -lah'
+alias la='ls -A'
+alias ..='cd ..'
+alias gs='git status -sb'
+alias ports='ss -tlnp'
+mkcd() { mkdir -p "$1" && cd "$1"; }
+~~~
+
+~~~text الناتج
+$ grep -n bash_aliases ~/.bashrc
+101:# ~/.bash_aliases, instead of adding them here directly.
+104:if [ -f ~/.bash_aliases ]; then
+105:    . ~/.bash_aliases
+$ bash -n ~/.bash_aliases; echo "exit=$?"
+exit=0
+$ bash -ic 'alias | head -5; type ls'
+alias ..='cd ..'
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" ...'
+alias egrep='egrep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias grep='grep --color=auto'
+ls is aliased to $__btls --color=auto'
+$ alias ls='ls -F'
+$ ls
+notes.txt  src/
+$ \ls
+notes.txt  src
+$ command ls
+notes.txt  src
+~~~
+
+**ليه كده:** [[.bashrc]] بتاع أوبونتو فيه بالفعل [[if [ -f ~/.bash_aliases ]; then]] يعني «لو الملف موجود حمّله»، فملفك بيتقري في كل ترمنال جديد من غير ما تلمس [[.bashrc]]، ولو بوّظت حاجة بتعرف تشيلها لوحدها. [[bash -n]] بيقرا الملف ويتأكد من الـ syntax من غير ما ينفّذه. [[bash -ic]] بيفتح شل تفاعلي (بيحمّل [[.bashrc]]) ينفّذ أمر ويقفل، فدي طريقة سريعة تجرّب «ترمنال جديد». والـ alias اللي عملته على [[ls]] بيزوّد [[-F]] (لاحظ [[src/]])، والـ backslash قبل الأمر ([[\ls]]) أو [[command ls]] بيتخطّوا الـ alias ويشغّلوا الأمر نفسه.
+
+**الغلطة الشائعة:** تسمّي alias باسم أمر موجود وتنسى، وبعدين أمر يعمل حاجة غريبة. [[type الاسم]] أول حاجة تعملها، و [[\الاسم]] لما تحتاج الأصلي.` },
           ],
           mac: ["diff", "على الماك الملف اسمه [[~/.zshrc]]."],
           deep: {
@@ -340,9 +961,83 @@ alias ls='ls --color=auto'
 !42`,
           try: "اضغط Ctrl+R واكتب [[mkdir]]، هيجيبلك آخر mkdir كتبته. اضغط Ctrl+R تاني للي قبله.",
           practice: [
-            { lvl: 'سريع', t: R`[[cat /etc/shadow]] (هيقول Permission denied)، وبعدين [[sudo !!]].`, done: R`bash بيطبع الأمر كامل [[sudo cat /etc/shadow]] قبل ما ينفّذه (عشان تشوف إيه اللي هيتشغّل)، والمرة دي بيشتغل بعد الباسورد. و [[history | tail -2]] فيه الأمر الكامل مش [[!!]].` },
-            { lvl: 'تطبيق', t: R`أكتر ١٠ أوامر بتستخدمها: [[history | awk '{print $2}' | sort | uniq -c | sort -rn | head]].`, done: R`١٠ سطور، كل سطر رقم واسم أمر، مترتبين من الأكتر للأقل. ودول أول ناس تعملهم alias. (لو عندك [[HISTTIMEFORMAT]] الخانة التانية هتبقى التاريخ، فاستخدم [[$4]] بدل [[$2]].)` },
-            { lvl: 'تحدي', t: R`ظبّط الـ history في [[~/.bashrc]]: [[HISTCONTROL=ignoreboth]] و [[HISTSIZE=10000]] و [[HISTTIMEFORMAT='%F %T ']] و [[shopt -s histappend]] و [[PROMPT_COMMAND='history -a']]. وافتح ترمنالين.`, done: R`[[history | tail -3]] كل سطر فيه تاريخ ووقت قبل الأمر. أمر بادئ بمسافة (زي [[ echo secret]]) مبيظهرش في [[history]] خالص. وأمر كتبته في ترمنال بيظهر في [[tail -2 ~/.bash_history]] على طول من غير ما تقفل (وقبله سطر [[#]] ورقم، وده الوقت).` },
+            { lvl: 'سريع', t: R`[[cat /etc/shadow]] (هيقول Permission denied)، وبعدين [[sudo !!]].`, done: R`bash بيطبع الأمر كامل [[sudo cat /etc/shadow]] قبل ما ينفّذه (عشان تشوف إيه اللي هيتشغّل)، والمرة دي بيشتغل بعد الباسورد. و [[history | tail -2]] فيه الأمر الكامل مش [[!!]].`, sol: R`~~~bash
+cat /etc/shadow
+sudo !! | head -2
+history | tail -2
+~~~
+
+~~~text الناتج (الـ lab فيه sudo من غير باسورد، عندك هيسألك عليه)
+$ cat /etc/shadow
+cat: /etc/shadow: Permission denied
+$ sudo !! | head -2
+sudo cat /etc/shadow | head -2
+root:*:20801:0:99999:7:::
+daemon:*:20801:0:99999:7:::
+$ history | tail -2
+   27  sudo cat /etc/shadow | head -2
+   28  history | tail -2
+~~~
+
+**ليه كده:** [[!!]] معناها «الأمر اللي فات بالظبط»، و bash بيبدّلها **قبل** ما ينفّذ وبيطبع السطر بعد التبديل (السطر التاني في الناتج) عشان تشوف إيه اللي اتشغّل. و [[history]] بيسجّل السطر بعد التبديل، مش [[!!]]، فلو رجعت له بعدين هتلاقي الأمر الحقيقي. أنا زوّدت [[| head -2]] عشان الملف فيه بيانات الباسوردات؛ والـ [[!!]] بيتبدّل بالأمر بس والباقي فضل زي ما هو.
+
+**الغلطة الشائعة:** تكتب [[sudo !!]] بعد أمر مختلف عن اللي في دماغك (مثلًا بعد [[ls]]) فيتنفّذ [[sudo ls]]. ولو عايز تشوف التبديل من غير تنفيذ: [[!!:p]] بيطبعه بس.` },
+            { lvl: 'تطبيق', t: R`أكتر ١٠ أوامر بتستخدمها: [[history | awk '{print $2}' | sort | uniq -c | sort -rn | head]].`, done: R`١٠ سطور، كل سطر رقم واسم أمر، مترتبين من الأكتر للأقل. ودول أول ناس تعملهم alias. (لو عندك [[HISTTIMEFORMAT]] الخانة التانية هتبقى التاريخ، فاستخدم [[$4]] بدل [[$2]].)`, sol: R`~~~bash
+history | awk '{print $2}' | sort | uniq -c | sort -rn | head
+~~~
+
+~~~text الناتج (على history تجربة فيه أوامر git و ls و docker)
+      7 git
+      5 ls
+      3 docker
+      3 cd
+      2 type
+      2 sudo
+      2 npm
+      2 history
+      2 alias
+      1 unalias
+~~~
+
+**ليه كده:** [[history]] بيطبع كل سطر برقمه وبعده الأمر، فالخانة التانية ([[$2]] في awk) هي اسم البرنامج. [[sort]] بيجمّع الأسماء المتشابهة جنب بعض عشان [[uniq -c]] (اللي بيعد السطور المتكررة **المتجاورة** بس) يعدهم صح، و [[sort -rn]] بيرتّب بالعدد من الكبير للصغير، و [[head]] بياخد أول ١٠. لاحظ إن [[sudo]] اتعد اسم أمر لوحده، فـ [[sudo apt]] مش محسوب على [[apt]] (المشروع «أكتر أوامرك» بيصلّح ده).
+
+**الغلطة الشائعة:** تشيل [[sort]] الأولانية: [[uniq -c]] هيعد كل مجموعة متجاورة لوحدها، و [[git]] هيظهر كذا مرة بأرقام صغيرة.` },
+            { lvl: 'تحدي', t: R`ظبّط الـ history في [[~/.bashrc]]: [[HISTCONTROL=ignoreboth]] و [[HISTSIZE=10000]] و [[HISTTIMEFORMAT='%F %T ']] و [[shopt -s histappend]] و [[PROMPT_COMMAND='history -a']]. وافتح ترمنالين.`, done: R`[[history | tail -3]] كل سطر فيه تاريخ ووقت قبل الأمر. أمر بادئ بمسافة (زي [[ echo secret]]) مبيظهرش في [[history]] خالص. وأمر كتبته في ترمنال بيظهر في [[tail -2 ~/.bash_history]] على طول من غير ما تقفل (وقبله سطر [[#]] ورقم، وده الوقت).`, sol: R`~~~bash ~/.bashrc (آخر الملف)
+# history: أكبر، بالوقت، ومن غير تكرار أو أوامر بادئة بمسافة
+HISTCONTROL=ignoreboth
+HISTSIZE=10000
+HISTFILESIZE=20000
+HISTTIMEFORMAT='%F %T '
+shopt -s histappend
+PROMPT_COMMAND='history -a'
+~~~
+
+~~~text الناتج (ترمنال جديد بعد التعديل)
+$ echo visible
+visible
+$  echo secret
+secret
+$ echo visible
+visible
+$ history | tail -3
+    1  2026-12-23 11:40:42 . ~/.bashrc; PS1='$ '
+    2  2026-12-23 11:40:43 echo visible
+    3  2026-12-23 11:40:47 history | tail -3
+$ bash -c 'tail -4 ~/.bash_history'
+#1798026043
+echo visible
+#1798026047
+history | tail -3
+~~~
+
+**ليه كده:**
+- [[ignoreboth]] = [[ignorespace]] (الأمر البادئ بمسافة مبيتسجّلش، فـ [[ echo secret]] اختفى) + [[ignoredups]] (الأمر المكرر ورا بعضه بيتسجّل مرة، فـ [[echo visible]] التانية مظهرتش).
+- [[HISTSIZE]] عدد الأوامر في الذاكرة، و [[HISTFILESIZE]] عددها في الملف.
+- [[HISTTIMEFORMAT]] بيضيف التاريخ والوقت في [[history]]، وفي الملف بيتسجّل الوقت سطر [[#]] ورقم (ثواني من ١٩٧٠) قبل كل أمر.
+- [[histappend]] بيخلّي الترمنال لما يقفل **يزوّد** على الملف بدل ما يكتب فوقه (من غيره آخر ترمنال يتقفل بيمسح أوامر الباقيين).
+- [[PROMPT_COMMAND='history -a']] بيشغّل [[history -a]] قبل كل prompt، فكل أمر بيتكتب في الملف على طول. علشان كده [[tail]] من شل تاني لقى الأوامر والترمنال لسه مفتوح.
+
+**الغلطة الشائعة:** تعتمد على المسافة عشان تخبّي باسورد وانت ناسي [[HISTCONTROL]]: من غيره الأمر بيتسجّل عادي. والأحسن أصلًا متكتبش الباسورد في الأمر (خليه يتقري من ملف أو من [[read -s]]).` },
           ],
           mac: ["diff", "في zsh [[history]] بتعرض آخر 16 بس، اكتب [[history 1]] عشان الكل."],
           deep: {
@@ -472,9 +1167,81 @@ ls --help
 tldr tar`,
           try: "سطّب tldr واقرا أمثلة [[find]].",
           practice: [
-            { lvl: 'سريع', t: R`لاقي معنى خيار من غير ما تفتح الـ manual كله: [[ls --help | grep -- ' -S ']].`, done: R`سطر واحد: [[-S]] وجنبه [[sort by file size, largest first]]. و [[--]] قبل الكلمة مهمة: من غيرها [[grep]] هيفتكر [[-S]] خيار ليه هو.` },
-            { lvl: 'تطبيق', t: R`لاقي أمر من غير ما تعرف اسمه: [[man -k partition]] (أو [[apropos partition]]). وبعدين قارن [[man crontab]] بـ [[man 5 crontab]].`, done: R`[[man -k]] بيطلّع سطور شكلها اسم أمر وجنبه رقم بين قوسين وشرح قصير (زي [[fdisk (8)]]). و [[man 5 crontab]] بيفتح شرح **شكل الملف** (الخمس خانات)، مش شرح الأمر اللي في section 1.` },
-            { lvl: 'تحدي', t: R`الأوامر اللي جوه bash نفسه: [[type -a echo]] و [[type cd]]، وبعدين [[help cd]] بدل [[man cd]]، ولاقي فيه الفرق بين [[-P]] و [[-L]].`, done: R`[[type -a echo]] بيطبع [[echo is a shell builtin]] وبعدها مسار أو اتنين زي [[/usr/bin/echo]]، يعني فيه نسختين والـ builtin هو اللي بيشتغل. [[type cd]] بيقول builtin بس (مفيش برنامج اسمه cd)، و [[help cd]] بيشرح [[-L]] (يمشي ورا الـ symlinks) و [[-P]] (المسار الحقيقي).` },
+            { lvl: 'سريع', t: R`لاقي معنى خيار من غير ما تفتح الـ manual كله: [[ls --help | grep -- ' -S ']].`, done: R`سطر واحد: [[-S]] وجنبه [[sort by file size, largest first]]. و [[--]] معناها «اللي بعدي مش خيارات»: هنا الكلمة بادئة بمسافة فـ grep كان هيفهمها من غيرها كمان، لكن لو كتبت [[grep '-S']] من غير مسافة grep بيفتكرها خيار ليه ويقول [[invalid option -- 'S']]. فعوّد نفسك على [[--]] قبل أي كلمة بتدوّر عليها بادئة بـ [[-]].`, sol: R`~~~bash
+ls --help | grep -- ' -S '
+ls --help | grep '-S'; echo "exit=$?"
+~~~
+
+~~~text الناتج
+$ ls --help | grep -- ' -S '
+  -S                         sort by file size, largest first
+$ ls --help | grep '-S'; echo "exit=$?"
+grep: invalid option -- 'S'
+Usage: grep [OPTION]... PATTERNS [FILE]...
+Try 'grep --help' for more information.
+exit=2
+~~~
+
+**ليه كده:** [[--help]] بيطبع كل الخيارات سطر سطر، و grep بيجيب السطر اللي فيه [[ -S ]] بالمسافات حواليه (عشان ميجيبش [[--size]] أو كلمات فيها S). و [[--]] بتقول لـ grep «خلّصت الخيارات، اللي جاي ده الكلمة». في السطر التاني الكلمة [[-S]] من غير مسافة قبلها، فـ grep افتكرها خيار ليه وقال invalid option وخرج بكود 2.
+
+**الغلطة الشائعة:** تشيل المسافات وتكتب [[grep -- -S]]: هيطلّع كل سطر فيه [[-S]] في أي حتة، زي [[--si]] لو بقت كابيتال أو أمثلة. المسافات جزء من الـ pattern.` },
+            { lvl: 'تطبيق', t: R`لاقي أمر من غير ما تعرف اسمه: [[man -k partition]] (أو [[apropos partition]]). وبعدين قارن [[man crontab]] بـ [[man 5 crontab]].`, done: R`[[man -k]] بيطلّع سطور شكلها اسم أمر وجنبه رقم بين قوسين وشرح قصير (زي [[fdisk (8)]]). و [[man 5 crontab]] بيفتح شرح **شكل الملف** (الخمس خانات)، مش شرح الأمر اللي في section 1.`, sol: R`~~~bash
+man -k partition | head -5
+whatis crontab
+man crontab
+man 5 crontab
+~~~
+
+~~~text الناتج (ubuntu:24.04 بعد ما رجّعنا الـ man pages: الصورة الأصلية «minimized» ومن غيرها man بيطبع رسالة بس)
+$ man -k partition | head -5
+proc_partitions (5)  - major and minor numbers of partitions
+addpart (8)          - tell the kernel about the existence of a partition
+cfdisk (8)           - display or manipulate a disk partition table
+delpart (8)          - tell the kernel to forget about a partition
+fdisk (8)            - manipulate disk partition table
+$ whatis crontab
+crontab (1)          - maintain crontab files for individual users (Vixie Cron)
+crontab (5)          - tables for driving cron
+$ MANPAGER=cat man crontab | sed -n "/^NAME/,+1p"
+NAME
+       crontab - maintain crontab files for individual users (Vixie Cron)
+$ MANPAGER=cat man 5 crontab | grep -m1 -A6 "field.*allowed values"
+              field          allowed values
+              -----          --------------
+              minute         0-59
+              hour           0-23
+              day of month   0-31
+              month          0-12 (or names, see below)
+              day of week    0-7 (0 or 7 is Sun, or use names)
+~~~
+
+**ليه كده:** [[man -k]] (هو نفسه [[apropos]]) بيدوّر في **أسماء وأوصاف** كل الصفحات مش في محتواها، فبتلاقي [[fdisk]] وانت مش عارف اسمه. الرقم بين القوسين هو الـ section: 1 أوامر عادية، 5 أشكال ملفات، 8 أوامر إدارة النظام. [[whatis]] بيوريك إن [[crontab]] له صفحتين، و [[man crontab]] من غير رقم بيفتح أول واحدة (الأمر)، و [[man 5 crontab]] بيفتح شكل الملف بجدول الخمس خانات. و [[MANPAGER=cat]] بيطبع الصفحة بدل ما يفتحها في [[less]]، فتقدر تعدّيها على grep.
+
+**الغلطة الشائعة:** (من الدوكيومنتيشن، لأن احنا عملنا [[mandb]] قبل أول تجربة) [[man -k]] يطبع [[nothing appropriate]] على سيرفر جديد: قاعدة البيانات بتاعته لسه متعملتش، و [[sudo mandb]] بيعملها. وفي صور Docker الصغيرة الصفحات نفسها متشالة، والحل هناك [[unminimize]] أو [[--help]].` },
+            { lvl: 'تحدي', t: R`الأوامر اللي جوه bash نفسه: [[type -a echo]] و [[type cd]]، وبعدين [[help cd]] بدل [[man cd]]، ولاقي فيه الفرق بين [[-P]] و [[-L]].`, done: R`[[type -a echo]] بيطبع [[echo is a shell builtin]] وبعدها مسار أو اتنين زي [[/usr/bin/echo]]، يعني فيه نسختين والـ builtin هو اللي بيشتغل. [[type cd]] بيقول builtin بس (مفيش برنامج اسمه cd)، و [[help cd]] بيشرح [[-L]] (يمشي ورا الـ symlinks) و [[-P]] (المسار الحقيقي).`, sol: R`~~~bash
+type -a echo
+type cd; type -a cd
+help cd | grep -E '^ +-(L|P)' -A1
+~~~
+
+~~~text الناتج
+$ type -a echo
+echo is a shell builtin
+echo is /usr/bin/echo
+echo is /bin/echo
+$ type cd; type -a cd
+cd is a shell builtin
+cd is a shell builtin
+$ help cd | grep -E '^ +-(L|P)' -A1
+      -L	force symbolic links to be followed: resolve symbolic
+    		links in DIR after processing instances of $__bt..'
+      -P	use the physical directory structure without following
+    		symbolic links: resolve symbolic links in DIR before
+~~~
+
+**ليه كده:** [[type -a]] بيطبع **كل** حاجة بالاسم ده بالترتيب اللي bash بيدوّر بيه، والأولى هي اللي بتشتغل: [[echo]] الـ builtin بيكسب على [[/usr/bin/echo]] (و [[/bin/echo]] نفس الملف لأن [[/bin]] في أوبونتو link لـ [[/usr/bin]]). [[cd]] builtin بس: لازم يكون جوه الشل لأنه بيغيّر فولدر الشل نفسه. والـ builtins ملهاش [[man]] لوحدها (هتفتحلك صفحة bash الضخمة كلها)، و [[help]] هو الـ manual بتاعها. [[-L]] (الافتراضي) بيمشي ورا الـ symlink ويفتكر المسار اللي دخلت منه، و [[-P]] بيروح للمسار الحقيقي على الديسك.
+
+**الغلطة الشائعة:** تقرا [[man echo]] وتستخدم خيار من هناك وميشتغلش زي ما متوقّع: انت بتقرا صفحة [[/usr/bin/echo]] والشغال هو الـ builtin. [[help echo]] هو المرجع الصح.` },
           ],
           mac: ["diff", "أوامر كتير على الماك مش بتفهم [[--help]]، استخدم [[man]]."],
           deep: {
@@ -869,12 +1636,211 @@ id,name
 
 اتجرّب في Git Bash (Git 2.56، [[UCRT64]]) على ويندوز 11.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: ليه [[tasklist /FI]] بيفشل في Git Bash؟ واكتب ٣ طرق تصلّحه.`, done: R`كتبت إن [[/FI]] بيتحوّل لمسار تحت فولدر Git لأن البرنامج native، والحلول [[//FI]] و [[MSYS_NO_PATHCONV=1]] و [[MSYS2_ARG_CONV_EXCL='*']]، وجرّبت واحد منهم.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه اللي هيوصل لـ [[cmd //c echo]] من دول: [[/all]]، و [[//all]]، و [[/c/Windows]]، و [[C:/x]]، و [[--x=/tmp]]، و [[a/b]]. اكتب توقعك وبعدين شغّل.`, done: R`كتبت التوقعات الست، والـ ٣ الأولى طابقت ([[/all]] بقت مسار تحت Git، و [[//all]] بقت [[/all]]، و [[/c/Windows]] بقت [[C:/Windows]])، واللي ماطابقش كتبت جنبه السبب من ناتج التجربة.` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيتشغّل في Git Bash: [[pid=$!; if tasklist /FI "PID eq $pid" >/dev/null; then taskkill /PID $pid /F; fi]]. فيه ٣ مشاكل.`, done: R`لقيت: السويتشات بتتحوّل (محتاج [[//]])، و [[$!]] رقم bash مش ويندوز (محتاج [[WINPID]] من [[ps]] أو [[tasklist //FO CSV]])، و [[tasklist]] بيرجع 0 دايمًا فالـ [[if]] مالوش لازمة (محتاج [[grep]]). والنسخة الجديدة قفلت [[ping]] تجربة فعلًا.` },
-            { lvl: 'تطبيق', t: R`ابني function [[winkill]] في [[.bashrc]] بتاخد اسم برنامج ([[winkill PING.EXE]])، وتقفل كل نسخه بـ [[taskkill //IM ... //F]]، وتستنى لحد ١٠ ثواني إنها تختفي، وترجع 0 لو اختفت و 1 لو لأ.`, done: R`مع ٣ [[ping]] شغّالين في الخلفية: [[winkill PING.EXE]] بيقفلهم ويرجع 0 في أقل من ثانيتين، ومن غير ولا [[ping]] بيرجع 0 برسالة إنه مش شغّال، والـ function مش بتعمل [[export MSYS_NO_PATHCONV]].` },
-            { lvl: 'تحدي', t: R`قارن وقيس: اعمل جدول بـ ٨ أوامر ويندوز فيها سويتشات ([[ipconfig /all]]، و [[netstat -ano]]، و [[findstr /i]]، و [[robocopy /L]]، و [[schtasks /Query]]، و [[sc query]]، و [[where /?]]، و [[cmd /c]])، وجرّب كل واحد في Git Bash من غير تعديل. أنهي اتبوّظ وأنهي لأ؟ ليه [[netstat -ano]] مثلًا سليم؟`, done: R`الجدول ٨ سطور بالنتيجة الحقيقية، واللي بيستخدم [[-]] (زي [[netstat -ano]]) سليم لأن التحويل للـ [[/]] بس، واللي اتبوّظ اتصلّح بـ [[//]] واتجرّب تاني.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من صفحة «Known issues» أو الـ release notes بتاعة Git for Windows ومن وثائق MSYS2 (Filesystem Paths)، اكتب ٣ قواعد للتحويل غير اللي في الدرس (مثلًا arguments فيها [[=]] أو [[;]] أو [[:]]).`, done: R`كتبت ٣ قواعد ومعاهم مثال اتجرّب بـ [[cmd //c echo]] لكل واحدة والناتج الحقيقي.` },
+            { lvl: 'سريع', t: R`من غير ما تبص: ليه [[tasklist /FI]] بيفشل في Git Bash؟ واكتب ٣ طرق تصلّحه.`, done: R`كتبت إن [[/FI]] بيتحوّل لمسار تحت فولدر Git لأن البرنامج native، والحلول [[//FI]] و [[MSYS_NO_PATHCONV=1]] و [[MSYS2_ARG_CONV_EXCL='*']]، وجرّبت واحد منهم.`, sol: R`~~~bash
+# Git Bash (Windows):
+tasklist /FI "IMAGENAME eq explorer.exe"; echo "exit=$?"
+tasklist //FI "IMAGENAME eq explorer.exe" //NH
+MSYS_NO_PATHCONV=1 tasklist /FI "IMAGENAME eq explorer.exe" /NH
+MSYS2_ARG_CONV_EXCL='*' tasklist /FI "IMAGENAME eq explorer.exe" /NH
+~~~
+
+~~~text الناتج (Git Bash على ويندوز 11)
+$ tasklist /FI "IMAGENAME eq explorer.exe"; echo "exit=$?"
+ERROR: Invalid argument/option - 'C:/Program Files/Git/FI'.
+Type "TASKLIST /?" for usage.
+exit=1
+$ tasklist //FI "IMAGENAME eq explorer.exe" //NH
+
+explorer.exe                 11940 Console                    1    231,972 K
+$ MSYS_NO_PATHCONV=1 tasklist /FI "IMAGENAME eq explorer.exe" /NH
+
+explorer.exe                 11940 Console                    1    231,972 K
+$ MSYS2_ARG_CONV_EXCL='*' tasklist /FI "IMAGENAME eq explorer.exe" /NH
+
+explorer.exe                 11940 Console                    1    231,972 K
+~~~
+
+**ليه كده:** [[tasklist]] برنامج ويندوز عادي (native) مش جزء من Git Bash، فقبل ما Git Bash يشغّله بيحوّل أي argument شكله مسار Linux لمسار ويندوز عشان البرنامج يفهمه. [[/FI]] شكله مسار من الجذر، والجذر في Git Bash هو فولدر تسطيب Git، فوصل لـ tasklist [[C:/Program Files/Git/FI]] (باين في رسالة الغلط). الحلول التلاتة:
+- [[//FI]]: الشرطتين معناها «ده مش مسار» فبيتبعت [[/FI]] زي ما هو. أسهل حل لأمر واحد.
+- [[MSYS_NO_PATHCONV=1]] قبل الأمر: بيقفل التحويل خالص للأمر ده بس (Git for Windows بس، مش MSYS2 العادي).
+- [[MSYS2_ARG_CONV_EXCL='*']]: بيستثني أي argument يبدأ بالـ prefix ده، و [[*]] يعني كله (بيشتغل في MSYS2 كمان).
+
+**الغلطة الشائعة:** تعمل [[export MSYS_NO_PATHCONV=1]] في [[.bashrc]] عشان «تخلص»: كده المسارات اللي **محتاجة** تتحوّل (زي [[/c/Users/ali/file.txt]] لبرنامج ويندوز) مش هتتحوّل وهتبوظ حاجات تانية. خلّيه قبل الأمر اللي محتاجه بس.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه اللي هيوصل لـ [[cmd //c echo]] من دول: [[/all]]، و [[//all]]، و [[/c/Windows]]، و [[C:/x]]، و [[--x=/tmp]]، و [[a/b]]. اكتب توقعك وبعدين شغّل.`, done: R`كتبت التوقعات الست، والـ ٣ الأولى طابقت ([[/all]] بقت مسار تحت Git، و [[//all]] بقت [[/all]]، و [[/c/Windows]] بقت [[C:/Windows]])، واللي ماطابقش كتبت جنبه السبب من ناتج التجربة.`, sol: R`~~~bash
+# Git Bash (Windows):
+cmd //c echo /all //all /c/Windows C:/x --x=/tmp a/b
+~~~
+
+~~~text الناتج
+$ cmd //c echo /all //all /c/Windows C:/x --x=/tmp a/b
+"C:/Program Files/Git/all" /all C:/Windows C:/x --x=C:/Users/ali/AppData/Local/Temp a/b
+~~~
+
+| اللي كتبته | اللي وصل | ليه |
+|---|---|---|
+| [[/all]] | [[C:/Program Files/Git/all]] | بادئ بـ [[/]] فاتعامل مسار من جذر Git |
+| [[//all]] | [[/all]] | الـ [[//]] معناها «مش مسار»، فشال واحدة وبعته |
+| [[/c/Windows]] | [[C:/Windows]] | [[/c/]] هو درايف C في Git Bash |
+| [[C:/x]] | [[C:/x]] | ده مسار ويندوز أصلًا، مفيش حاجة تتحوّل |
+| [[--x=/tmp]] | [[--x=C:/Users/ali/AppData/Local/Temp]] | اللي بعد [[=]] بيتحوّل لو شكله مسار، و [[/tmp]] في Git Bash هو فولدر Temp بتاعك |
+| [[a/b]] | [[a/b]] | مسار نسبي مش بادئ بـ [[/]] فمتلمسش |
+
+**ليه كده:** [[cmd //c echo]] بيطبع الـ arguments زي ما وصلت لبرنامج ويندوز، فدي أحسن طريقة تشوف التحويل بعينك. و [[//c]] نفسها لازم تبقى بشرطتين، وإلا [[/c]] هتتحوّل لـ [[C:/]] (حرف واحد بعد [[/]] بيتفهم درايف) و cmd هيفتح شل تفاعلي بدل ما ينفّذ.
+
+**الغلطة الشائعة:** تتوقع إن [[--x=/tmp]] متلمسش لأنه بادئ بـ [[--]]: التحويل بيبص على اللي بعد [[=]] كمان، وده اللي بيبوّظ أوامر زي [[docker run -v /data:/data]] و [[--prefix=/usr]] من Git Bash.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيتشغّل في Git Bash: [[pid=$!; if tasklist /FI "PID eq $pid" >/dev/null; then taskkill /PID $pid /F; fi]]. فيه ٣ مشاكل.`, done: R`لقيت: السويتشات بتتحوّل (محتاج [[//]])، و [[$!]] رقم bash مش ويندوز (محتاج [[WINPID]] من [[ps]] أو [[tasklist //FO CSV]])، و [[tasklist]] بيرجع 0 دايمًا فالـ [[if]] مالوش لازمة (محتاج [[grep]]). والنسخة الجديدة قفلت [[ping]] تجربة فعلًا.`, sol: R`~~~text الأول: السكربت الأصلي وهو بيفشل بهدوء
+$ ping -n 30 127.0.0.1 >/dev/null & pid=$!
+$ echo "bash pid=$pid"; if tasklist /FI "PID eq $pid" >/dev/null; then taskkill /PID $pid /F; fi; echo "exit=$?"
+bash pid=15070
+ERROR: Invalid argument/option - 'C:/Program Files/Git/FI'.
+Type "TASKLIST /?" for usage.
+exit=0
+$ tasklist //FI "PID eq 999999" //NH; echo "exit=$?"
+INFO: No tasks are running which match the specified criteria.
+exit=0
+~~~
+
+~~~bash killping.sh
+#!/usr/bin/env bash
+# killping.sh: يشغّل ping في الخلفية ويقفله بالـ PID بتاع ويندوز (Git Bash)
+ping -n 30 127.0.0.1 >/dev/null &
+pid=$!
+sleep 1
+winpid=$(ps -p "$pid" | awk 'NR == 2 { print $4 }')   # عمود WINPID
+echo "bash pid=$pid  windows pid=$winpid"
+if tasklist //FI "PID eq $winpid" //NH | grep -qi 'ping'; then
+  taskkill //PID "$winpid" //F
+fi
+sleep 1
+tasklist //FI "PID eq $winpid" //NH
+~~~
+
+~~~text الناتج
+$ bash killping.sh
+bash pid=15078  windows pid=17988
+SUCCESS: The process with PID 17988 has been terminated.
+INFO: No tasks are running which match the specified criteria.
+~~~
+
+**ليه كده:** التلات مشاكل:
+- **السويتشات:** [[/FI]] و [[/PID]] و [[/F]] اتحوّلوا لمسارات تحت Git. الحل [[//]].
+- **الرقم الغلط:** [[$!]] رقم العملية **عند Git Bash** (15070)، وويندوز ميعرفوش. [[ps -p]] في Git Bash بيطبع عمود [[WINPID]] (الخانة الرابعة) وده الرقم اللي [[tasklist]] و [[taskkill]] بيفهموه.
+- **الـ if مالوش لازمة:** [[tasklist]] بيرجع 0 حتى لو ملقاش حاجة (شوف [[999999]] فوق)، فالـ if كان هيبقى صح دايمًا. [[grep -qi ping]] بيرجع 0 بس لو السطر موجود فعلًا.
+
+ولاحظ إن السكربت الأصلي طبع [[exit=0]] مع إن ولا حاجة اشتغلت: الـ if فشل في الشرط فمدخلش، والـ [[$?]] بعد [[fi]] بيبقى 0. علشان كده الغلط ده مبيبانش غير لما تبص إن ping لسه شغال.
+
+**الغلطة الشائعة:** تفتكر إن [[kill]] بتاع Git Bash بيوصل لأي برنامج. لو انت اللي شغّلت ping من نفس Git Bash، [[kill $!]] قفله فعلًا في تجربتنا ([[wait]] رجّع 143). لكن ping اتشغّل من PowerShell (رقمه في ويندوز 33924) ملوش رقم عند bash أصلًا:
+
+~~~text
+$ kill 33924; echo "kill exit=$?"
+bash: kill: (33924) - No such process
+kill exit=1
+$ /usr/bin/kill -f 33924; echo "kill -f exit=$?"
+kill: 33924: No such process
+kill -f exit=0
+$ tasklist //FI "PID eq 33924" //NH
+PING.EXE                     33924 Console                    1      5,552 K
+~~~
+
+[[kill -f]] كمان قال No such process **ورجع 0** والبرنامج لسه شغال. أي برنامج مش من الشل ده، [[taskkill //PID]] بالرقم بتاع ويندوز هو اللي بيقفله.` },
+            { lvl: 'تطبيق', t: R`ابني function [[winkill]] في [[.bashrc]] بتاخد اسم برنامج ([[winkill PING.EXE]])، وتقفل كل نسخه بـ [[taskkill //IM ... //F]]، وتستنى لحد ١٠ ثواني إنها تختفي، وترجع 0 لو اختفت و 1 لو لأ.`, done: R`مع ٣ [[ping]] شغّالين في الخلفية: [[winkill PING.EXE]] بيقفلهم ويرجع 0 في أقل من ثانيتين، ومن غير ولا [[ping]] بيرجع 0 برسالة إنه مش شغّال، والـ function مش بتعمل [[export MSYS_NO_PATHCONV]].`, sol: R`~~~bash ~/.bashrc
+# winkill IMAGE: يقفل كل نسخ برنامج ويندوز ويستنى لحد ١٠ ثواني إنها تختفي
+winkill() {
+  local img=$__{1:?اكتب اسم البرنامج زي PING.EXE} i
+  if ! tasklist //FI "IMAGENAME eq $img" //NH | grep -qi -- "$img"; then
+    echo "$img مش شغّال"; return 0
+  fi
+  taskkill //IM "$img" //F >/dev/null
+  for (( i = 0; i < 20; i++ )); do
+    tasklist //FI "IMAGENAME eq $img" //NH | grep -qi -- "$img" || { echo "$img اتقفل"; return 0; }
+    sleep 0.5
+  done
+  echo "$img لسه شغّال بعد ١٠ ثواني" >&2; return 1
+}
+~~~
+
+~~~text الناتج (٣ ping شغالين في الخلفية)
+$ for i in 1 2 3; do ping -n 60 127.0.0.1 >/dev/null & done
+$ tasklist //FI "IMAGENAME eq PING.EXE" //NH | grep -ci ping
+3
+$ time winkill PING.EXE; echo "exit=$?"
+PING.EXE اتقفل
+
+real	0m0.834s
+user	0m0.121s
+sys	0m0.123s
+exit=0
+$ winkill PING.EXE; echo "exit=$?"
+PING.EXE مش شغّال
+exit=0
+$ declare -p MSYS_NO_PATHCONV
+bash: declare: MSYS_NO_PATHCONV: not found
+~~~
+
+**ليه كده:**
+- [[$__{1:?...}]] بيوقف الـ function برسالة لو نسيت الاسم.
+- أول [[tasklist | grep]] بيفرّق بين «مش شغال» (نرجع 0، ده مش غلط) و «شغال».
+- [[taskkill //IM ... //F]] بيقفل **كل** النسخ بالاسم مرة واحدة، و [[//F]] بالعافية.
+- اللوب ٢٠ لفة × نص ثانية = ١٠ ثواني: الـ taskkill بيبعت الأمر ويرجع، والبرنامج ممكن ياخد لحظة يختفي، فبنتأكد بعينينا بدل ما نصدّق.
+- كل السويتشات مكتوبة [[//]] جوه الـ function نفسها، فمش محتاجين [[MSYS_NO_PATHCONV]] خالص، والسطر الأخير بيثبت إنه مش متعرّف في الشل.
+
+**الغلطة الشائعة:** ترجع 1 لما البرنامج مش شغال: سكربت بيعمل [[winkill app.exe && start]] هيقف من غير سبب. «مش شغّال» هي النتيجة اللي انت عايزها أصلًا.` },
+            { lvl: 'تحدي', t: R`قارن وقيس: اعمل جدول بـ ٨ أوامر ويندوز فيها سويتشات ([[ipconfig /all]]، و [[netstat -ano]]، و [[findstr /i]]، و [[robocopy /L]]، و [[schtasks /Query]]، و [[sc query]]، و [[where /?]]، و [[cmd /c]])، وجرّب كل واحد في Git Bash من غير تعديل. أنهي اتبوّظ وأنهي لأ؟ ليه [[netstat -ano]] مثلًا سليم؟`, done: R`الجدول ٨ سطور بالنتيجة الحقيقية، واللي بيستخدم [[-]] (زي [[netstat -ano]]) سليم لأن التحويل للـ [[/]] بس، واللي اتبوّظ اتصلّح بـ [[//]] واتجرّب تاني.`, sol: R`~~~text الناتج (كل أمر اتجرّب في Git Bash من غير تعديل، وبعدين بـ //؛ مكتوب سطر واحد مهم من الناتج)
+ipconfig /all                  exit=1   Error: unrecognized or incomplete command line.
+ipconfig //all                 exit=0   Windows IP Configuration
+netstat -ano                   exit=0   Active Connections
+echo Hello | findstr /i hello  exit=1   FINDSTR: Cannot open hello
+echo Hello | findstr //i hello exit=0   Hello
+robocopy /L src dst            exit=16  ERROR 3 (0x00000003) Accessing Source Directory L:\
+robocopy //L src dst           exit=1   (قايمة الملفات اللي كانت هتتنسخ)
+schtasks /Query                exit=1   ERROR: Invalid argument/option - 'C:/Program Files/Git/Query'.
+schtasks //Query //FO LIST     exit=0   Folder: \
+sc query Spooler               exit=0   SERVICE_NAME: Spooler
+where /?                       exit=0   WHERE [/R dir] [/Q] [/F] [/T] pattern...
+where //?                      exit=2   ERROR: Invalid argument or option - '//?'.
+cmd /c echo hi                 exit=0   Microsoft Windows [Version 10.0.26300.10253]
+cmd //c echo hi                exit=0   hi
+~~~
+
+| الأمر | من غير تعديل | ليه |
+|---|---|---|
+| [[ipconfig /all]] | اتبوّظ | [[/all]] بقى مسار تحت Git |
+| [[netstat -ano]] | سليم | بيستخدم [[-]] والتحويل بيبص على [[/]] بس |
+| [[findstr /i]] | اتبوّظ بهدوء | [[/i]] حرف واحد فبقى [[I:/]]، و findstr افتكره الكلمة و [[hello]] اسم ملف |
+| [[robocopy /L]] | اتبوّظ (16) | [[/L]] بقى درايف [[L:]]، و 16 في robocopy = غلط خطير. و 1 مع [[//L]] معناها «فيه ملفات هتتنسخ» مش غلط |
+| [[schtasks /Query]] | اتبوّظ | زي ipconfig |
+| [[sc query]] | سليم | مفيش سويتشات بـ [[/]] أصلًا |
+| [[where /?]] | سليم | الـ argument اللي فيه [[?]] مبيتحوّلش خالص، وعلشان كده [[//?]] وصل زي ما هو واتبوّظ |
+| [[cmd /c]] | اتبوّظ | [[/c]] بقى [[C:/]]، فـ cmd فتح شل تفاعلي بدل ما ينفّذ |
+
+**ليه كده:** القاعدة اللي بتطلع من الجدول: أي argument بادئ بـ [[/]] واحدة بيتحوّل، وحرف واحد بعدها ([[/c]] و [[/i]] و [[/L]]) بيتفهم درايف. والأوامر اللي بتاخد [[-]] (زي netstat) أو مبتاخدش سويتشات سليمة. والاستثناء الغريب [[/?]] اللي التحويل بيسيبه.
+
+**الغلطة الشائعة:** تصدّق كود الخروج لوحده: [[findstr /i]] رجع 1 وده نفس كود «ملقتش حاجة»، فسكربت هيفتكر إن الكلمة مش موجودة وهو أصلًا مدوّرش. ولما تجرّب الأوامر دي متنسخش الناتج الكامل في أي حتة عامة: [[ipconfig /all]] فيه عناوين الكروت و [[netstat -ano]] فيه الاتصالات بتاعتك.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من صفحة «Known issues» أو الـ release notes بتاعة Git for Windows ومن وثائق MSYS2 (Filesystem Paths)، اكتب ٣ قواعد للتحويل غير اللي في الدرس (مثلًا arguments فيها [[=]] أو [[;]] أو [[:]]).`, done: R`كتبت ٣ قواعد ومعاهم مثال اتجرّب بـ [[cmd //c echo]] لكل واحدة والناتج الحقيقي.`, sol: R`~~~bash
+# Git Bash (Windows):
+cmd //c echo x=/tmp /a:/b -I/usr/include "/a;/b" //server/share /c/x:/d/y @/tmp "-X:/tmp"
+MSYS2_ARG_CONV_EXCL="--x=" cmd //c echo --x=/tmp /tmp
+~~~
+
+~~~text الناتج (Git for Windows، MSYS runtime 3.6)
+$ cmd //c echo x=/tmp /a:/b -I/usr/include "/a;/b" //server/share /c/x:/d/y @/tmp "-X:/tmp"
+x=C:/Users/ali/AppData/Local/Temp a:/b "-IC:/Program Files/Git/usr/include" /a;/b //server/share C:\x;D:\y @C:/Users/ali/AppData/Local/Temp -X:C:/Users/ali/AppData/Local/Temp
+$ MSYS2_ARG_CONV_EXCL="--x=" cmd //c echo --x=/tmp /tmp
+--x=/tmp C:/Users/ali/AppData/Local/Temp
+~~~
+
+القواعد (من صفحة MSYS2 «Filesystem Paths» وكل واحدة متأكد منها بالناتج فوق):
+
+1. **[[=]]:** اللي بعد [[=]] بيتحوّل لو شكله مسار ([[x=/tmp]] بقت [[x=C:/Users/ali/...]]).
+2. **[[:]] بين مسارين:** بيتفهم قايمة مسارات زي PATH، فبيتحوّل كل واحد ويتحط [[;]] بينهم بأسلوب ويندوز ([[/c/x:/d/y]] بقت [[C:\x;D:\y]]).
+3. **[[;]]:** argument فيه [[;]] بيتفهم إنه قايمة ويندوز جاهزة فمبيتلمسش ([[/a;/b]] وصلت زي ما هي).
+4. **خيار لازق فيه مسار:** [[-I/usr/include]] و [[-X:/tmp]] و [[@/tmp]] اتحوّلوا كلهم، يعني الـ prefix قبل المسار مش بيحميه.
+5. **[[//server/share]]:** مسار شبكة (UNC) وصل زي ما هو.
+6. **[[MSYS2_ARG_CONV_EXCL]]** بياخد prefixes مفصولة بـ [[;]]، والـ argument اللي بادئ بيها بس هو اللي بيتساب ([[--x=/tmp]] اتساب و [[/tmp]] اتحوّل في نفس الأمر).
+
+**ليه كده:** Git Bash مبيعرفش البرنامج اللي بيشغّله بيستنى إيه، فبيخمّن من **شكل** كل argument. القواعد دي هي التخمين ده. والـ [[/a:/b]] اللي بقت [[a:/b]] مثال على تخمين غلط: اتفهمت قايمة فيها حرف درايف.
+
+**الغلطة الشائعة:** تحفظ القواعد وتبطّل تجرّب. التحويل بيتغيّر بين نسخ Git for Windows، فأول ما أمر ويندوز يتصرّف غريب في Git Bash، [[cmd //c echo]] بنفس الـ arguments بيوريك اللي وصل فعلًا في ثانية.` },
             { lvl: 'تطبيق', t: R`صلّح الكود البايظ: السطر ده في Git Bash بيقع بـ [[FileNotFoundError]] والملف موجود: [[python -c "import json; print(len(json.load(open('$PWD/data/orders.json'))))"]]. اعمل فولدر تجربة فيه [[data/orders.json]] (array من ٣ عناصر)، وصلّحه بطريقتين.`, done: R`الطريقتين بيطبعوا [[3]]، وعارف تقول ليه المسار في الأول متحوّلش وفي التاني اتحوّل.`, sol: R`~~~bash
 mkdir -p ~/lab/orders/data && cd ~/lab/orders
 echo '[{"id":1},{"id":2},{"id":3}]' > data/orders.json
