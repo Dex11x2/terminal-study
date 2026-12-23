@@ -2051,18 +2051,18 @@ Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon.
 ## تدريب: Teil 2
 
 ~~~read Lesen Teil 2
-a: www.wohnen-heute.de — Wohnungen kaufen: Häuser und Wohnungen in Köln, gute Preise, Beratung kostenlos. || أ: موقع wohnen-heute — شراء شقق: بيوت وشقق في كولونيا، أسعار جيدة، استشارة مجانية.
-b: www.zimmer-koeln.de — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350 € im Monat, sofort frei. || ب: موقع zimmer-koeln — استئجار غرف وشقق: غرف مفروشة من ٣٥٠ يورو في الشهر، متاحة فورًا.
+a: www.wohnen-heute.de — Wohnungen kaufen: Häuser und Wohnungen in Köln, gute Preise, Beratung kostenlos. || أ: موقع wohnen-heute، شراء شقق: بيوت وشقق في كولونيا، أسعار جيدة، استشارة مجانية.
+b: www.zimmer-koeln.de — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350 € im Monat, sofort frei. || ب: موقع zimmer-koeln، استئجار غرف وشقق: غرف مفروشة من ٣٥٠ يورو في الشهر، متاحة فورًا.
 ? Sie sind Student und suchen ein Zimmer in Köln. Sie möchten es mieten. || أنت طالب وتبحث عن غرفة في كولونيا للإيجار.
 - a
 - b *
-a: Möbelhaus Kraft — Sofas, Betten, Schränke. Lieferung am nächsten Tag. Montag bis Samstag 9–20 Uhr. || أ: معرض أثاث كرافت — أرائك، وأسرّة، وخزائن. التوصيل في اليوم التالي. من الاثنين إلى السبت ٩–٢٠.
-b: Flohmarkt im Hof — alte Möbel, Bücher, Kleidung. Nur am Sonntag, 10–16 Uhr. || ب: سوق مستعمل في الفناء — أثاث قديم، وكتب، وملابس. يوم الأحد فقط، ١٠–١٦.
+a: Möbelhaus Kraft — Sofas, Betten, Schränke. Lieferung am nächsten Tag. Montag bis Samstag 9–20 Uhr. || أ: معرض أثاث كرافت: أرائك، وأسرّة، وخزائن. التوصيل في اليوم التالي. من الاثنين إلى السبت ٩–٢٠.
+b: Flohmarkt im Hof — alte Möbel, Bücher, Kleidung. Nur am Sonntag, 10–16 Uhr. || ب: سوق مستعمل في الفناء: أثاث قديم، وكتب، وملابس. يوم الأحد فقط، ١٠–١٦.
 ? Sie brauchen am Sonntag einen Schrank. Er darf alt sein. || تحتاج إلى خزانة يوم الأحد، ولا مانع أن تكون قديمة.
 - a
 - b *
-a: Umzug Schnell — Wir helfen beim Umzug in Berlin. Auto mit Fahrer ab 49 € pro Stunde. || أ: شركة نقل «شنيل» — نساعدك في الانتقال داخل برلين. سيارة مع سائق من ٤٩ يورو في الساعة.
-b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führerschein. || ب: تأجير سيارات برلين — سيارات صغيرة من ٢٩ يورو في اليوم. برخصة قيادة فقط.
+a: Umzug Schnell — Wir helfen beim Umzug in Berlin. Auto mit Fahrer ab 49 € pro Stunde. || أ: شركة نقل «شنيل»: نساعدك في الانتقال داخل برلين. سيارة مع سائق من ٤٩ يورو في الساعة.
+b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führerschein. || ب: تأجير سيارات برلين: سيارات صغيرة من ٢٩ يورو في اليوم. برخصة قيادة فقط.
 ? Sie ziehen um und haben keinen Führerschein. Sie brauchen Hilfe. || أنت تنتقل وليست لديك رخصة قيادة، وتحتاج إلى مساعدة.
 - a *
 - b
@@ -2153,13 +2153,13 @@ nachmittags | بعد الظهر | m: Nachmittags gehe ich in den Kurs. | بعد 
             { lvl: 'تطبيق', t: R`**Lesen Sie: Teil 2.** (تدريب إضافي)
 
 ~~~read
-a: www.ferienwohnung-ostsee.de — Ferienwohnungen am Meer, 2–6 Personen, mit Küche, ab 60 € pro Nacht. || أ: موقع ferienwohnung-ostsee — شقق إجازة على البحر، من ٢ إلى ٦ أشخاص، بمطبخ، من ٦٠ يورو في الليلة.
-b: www.hotel-ostsee.de — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstück, ab 80 € pro Nacht. || ب: موقع hotel-ostsee — فندق على البحر، غرف مفردة ومزدوجة مع الفطور، من ٨٠ يورو في الليلة.
+a: www.ferienwohnung-ostsee.de — Ferienwohnungen am Meer, 2–6 Personen, mit Küche, ab 60 € pro Nacht. || أ: موقع ferienwohnung-ostsee: شقق إجازة على البحر، من ٢ إلى ٦ أشخاص، بمطبخ، من ٦٠ يورو في الليلة.
+b: www.hotel-ostsee.de — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstück, ab 80 € pro Nacht. || ب: موقع hotel-ostsee: فندق على البحر، غرف مفردة ومزدوجة مع الفطور، من ٨٠ يورو في الليلة.
 ? Sie machen mit Ihrer Familie (5 Personen) Urlaub und möchten selbst kochen. || تقضي إجازة مع عائلتك (٥ أشخاص) وتريدون أن تطبخوا بأنفسكم.
 - a *
 - b
-a: Sprachschule Lingua — Deutschkurse am Abend, Montag und Mittwoch, 18–20 Uhr. || أ: مدرسة لغات لينغوا — دورات ألمانية مساءً، الاثنين والأربعاء، ٦–٨.
-b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || ب: Volkshochschule (مركز تعليم الكبار) — دورات ألمانية صباحًا، من الاثنين إلى الجمعة، ٩–١٢.
+a: Sprachschule Lingua — Deutschkurse am Abend, Montag und Mittwoch, 18–20 Uhr. || أ: مدرسة لغات لينغوا: دورات ألمانية مساءً، الاثنين والأربعاء، ٦–٨.
+b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || ب: Volkshochschule (مركز تعليم الكبار): دورات ألمانية صباحًا، من الاثنين إلى الجمعة، ٩–١٢.
 ? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen. || تعمل من ٨ إلى ٥ وتريد أن تتعلم الألمانية.
 - a *
 - b
@@ -2196,8 +2196,8 @@ Hunde bitte an die Leine! Spielplatz: keine Hunde. || الكلاب من فضلك
               sol: R`**نموذج للإجابة:**
 
 ~~~read
-a: Wohnung in Bonn — 3 Zimmer, Küche, Balkon, 850 € warm. Haustiere nicht erlaubt. || أ: شقة في بون — ٣ غرف، مطبخ، شرفة، ٨٥٠ يورو شاملة التكاليف. ممنوع الحيوانات الأليفة.
-b: Wohnung in Bonn — 3 Zimmer, Küche, Garten, 870 € warm. Hunde und Katzen willkommen. || ب: شقة في بون — ٣ غرف، مطبخ، حديقة، ٨٧٠ يورو شاملة التكاليف. الكلاب والقطط مرحّب بها.
+a: Wohnung in Bonn — 3 Zimmer, Küche, Balkon, 850 € warm. Haustiere nicht erlaubt. || أ: شقة في بون: ٣ غرف، مطبخ، شرفة، ٨٥٠ يورو شاملة التكاليف. ممنوع الحيوانات الأليفة.
+b: Wohnung in Bonn — 3 Zimmer, Küche, Garten, 870 € warm. Hunde und Katzen willkommen. || ب: شقة في بون: ٣ غرف، مطبخ، حديقة، ٨٧٠ يورو شاملة التكاليف. الكلاب والقطط مرحّب بها.
 ? Sie suchen eine 3-Zimmer-Wohnung in Bonn. Sie haben einen Hund. || تبحث عن شقة من ٣ غرف في بون. ولديك كلب.
 - a
 - b *
