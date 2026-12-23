@@ -1,6 +1,6 @@
 MORE("dea1", [
     {
-      t: "العيلة والناس (Familie und Freunde)",
+      t: "العائلة والأصدقاء (Familie und Freunde)",
       l: 1,
       pre: ["dea1/Ich möchte einen Kaffee", "dea1/Wo finde ich Reis?"],
       n: R`مَن في عائلتك، وكم أخًا وأختًا لديك وكم أعمارهم، وهل أنت متزوج أم لا، وكيف تصف شخصًا (شكله وطبعه)، وتهنّئ في عيد ميلاد أو عرس، وتدعو شخصًا أو تردّ على دعوة. ثم رأيك وشعورك (يعجبني أو لا يعجبني، راضٍ، مهتم، أتمنى، قلق، والمجاملة والوعد)، والكلمات الصغيرة التي تمسك الحوار (Stimmt و Doch و Ach so و Also و Übrigens، و «لا أعرف»، و «هل فهمت صحيحًا؟»). والقاعدة الكبيرة هنا أدوات الملكية ([[mein]] و [[dein]] و [[sein]] و [[ihr]]…: لي، لك، له، لها)، ومعها الجمع. وتنتهي الوحدة بجزأين من الامتحان: Lesen Teil 1 (رسالة إلكترونية وملاحظة: صحيح أم خطأ) و Hören Teil 1 (حوارات قصيرة: تختار من ٣).`,
@@ -106,7 +106,7 @@ deine Lea || صديقتك ليا
           done: R`نصان، و ٥ جمل، و ٣ فخاخ مختلفة (يوم أو ساعة تغيّرت، من الذي يفعل الشيء، نفي)، ولكل جملة السطر الذي يثبت الإجابة`,
           sol: R`**نموذج للإجابة:**
 
-~~~read امتحان من عندك
+~~~read امتحان من إعدادك
 Lieber Paul, || عزيزي بول،
 mein Bruder hat am Freitag Geburtstag. || عيد ميلاد أخي يوم الجمعة.
 Wir feiern aber erst am Samstag, um sieben Uhr. || لكننا سنحتفل يوم السبت، في الساعة السابعة.
@@ -270,7 +270,7 @@ Wie heißt dein Sohn? || ما اسم ابنك؟
 
 ## الكلمات: العائلة
 
-~~~words العيلة
+~~~words العائلة
 die Familie, die Familien | العائلة | Meine Familie ist groß. | عائلتي كبيرة.
 die Eltern | الوالدان (الأب والأم)، جمع فقط | Meine Eltern wohnen in Kairo. | والداي يسكنان في القاهرة.
 die Mutter, die Mütter | الأم | Meine Mutter kocht sehr gut. | أمي تطبخ جيدًا جدًا.
@@ -340,7 +340,7 @@ m: Das hier ist mein Bruder, und das sind meine Großeltern. || هذا أخي، 
 - die Großeltern * || الجد والجدة
 - die Kinder || الأطفال
 
-f: Ist das dein Sohn? — Nein, das ist mein Bruder. Mein Sohn ist noch ein Baby. || هل هذا ابنك؟ — لا، هذا أخي. ابني ما زال رضيعًا.
+f: Ist das dein Sohn? — Nein, das ist mein Bruder. Mein Sohn ist noch ein Baby. || هل هذا ابنك؟ لا، هذا أخي. ابني ما زال رضيعًا.
 ? Wer ist auf dem Foto? || مَن في الصورة؟
 - der Sohn || الابن
 - der Bruder * || الأخ
@@ -570,7 +570,7 @@ Meine Schwester ist geschieden. || أختي مطلّقة.
 | [[der Bruder, -ü]] | ¨ على الحرف ودون نهاية | [[die Brüder]] |
 | [[der Sohn, -ö, e]] | ¨ وأضف [[e]] | [[die Söhne]] |
 | [[das Mädchen, –]] | كما هو | [[die Mädchen]] |
-| [[die Eltern (pl.)]] | جمع فقط | — |
+| [[die Eltern (pl.)]] | جمع فقط | [[die Eltern]] |
 
 ~~~fill Schreiben Sie den Plural. (اكتب الجمع)
 die Tante, -n → die [Tanten] || العمّات
@@ -580,7 +580,7 @@ der Vater, -ä → die [Väter] || الآباء
 
 ## الكلمات
 
-~~~words الحالة والسن
+~~~words الحالة الاجتماعية والعمر
 verheiratet | متزوج | Meine Schwester ist verheiratet. | أختي متزوجة.
 ledig | أعزب، غير متزوج | Ich bin noch ledig. | ما زلت عزباء.
 der Familienstand | الحالة الاجتماعية | Familienstand: verheiratet. | الحالة الاجتماعية: متزوج.
@@ -870,7 +870,7 @@ Karims Frau kommt aus Alexandria. || زوجة كريم من الإسكندرية
 
 ## الكلمات
 
-~~~words ناس حواليك
+~~~words الناس من حولك
 der Kollege, die Kollegen | الزميل | Mein Kollege heißt Jonas. | زميلي اسمه يوناس.
 der Bekannte, die Bekannten | شخص تعرفه (ليس صديقًا مقرّبًا) | Er ist ein Bekannter von mir. | هو أحد معارفي.
 der Partner, die Partner | الشريك (في الحياة أو العمل) | Ihr Partner kommt aus Spanien. | شريك حياتها من إسبانيا.
@@ -886,7 +886,7 @@ lieben | يحب (حبًّا قويًّا) | Ich liebe meine Familie. | أحب ع
 
 [[euer]] تفقد حرف e في الوسط عندما تأتي بعدها نهاية ([[eure Eltern]]، [[euren Vater]]، لا «euere»). و [[dich]] و [[ihn]] للمفعول به المباشر (Akkusativ)، و [[dir]] و [[ihm]] و [[ihr]] بعد [[danken]] و [[helfen]] و [[geben]] (Dativ).
 
-~~~words الضماير والملكية
+~~~words الضمائر والملكية
 dein, deine | ـكَ، ـكِ (الخاص بك) | Wie heißt dein Bruder? | ما اسم أخيك؟
 unser, unsere | ـنا (الخاص بنا) | Unsere Familie wohnt in Bonn. | عائلتنا تسكن في بون.
 euer, eure | ـكم (الخاص بكم) | Wie geht es euren Eltern? | كيف حال والديكم؟
@@ -1186,7 +1186,7 @@ die Leute | الناس (جمع فقط) | Die Leute hier sind sehr nett. | الن
 
 [[der Jugendliche]] و [[der Verwandte]] أصلهما صفة، فيتغيّران مثل الصفة: [[ein Verwandter]] و [[die Verwandten]]. و [[böse auf]] = غاضب من.
 
-~~~words ناس ومشاعر
+~~~words أشخاص ومشاعر
 die Dame, die Damen | السيدة (بأدب) | Die Dame dort ist meine Lehrerin. | السيدة التي هناك هي مدرّستي.
 der Jugendliche, die Jugendlichen | الشاب الصغير، المراهق | Im Park spielen Jugendliche Fußball. | في الحديقة يلعب شباب صغار كرة القدم.
 der Verwandte, die Verwandten | القريب (من العائلة) | Am Sonntag besuchen wir Verwandte. | يوم الأحد نزور أقاربنا.
@@ -1514,7 +1514,7 @@ Sie / wohnt / jetzt / in Hamburg. || تسكن الآن في هامبورغ. (ا�
 
 ## الكلمات
 
-~~~words تهاني وعزايم
+~~~words تهانٍ ودعوات
 der Glückwunsch, die Glückwünsche | التهنئة | Herzlichen Glückwunsch! | مبارك! (وأيضًا: كل عام وأنت بخير)
 herzlich | قلبي، من القلب | Herzliche Grüße aus Kairo! | تحياتي القلبية من القاهرة! (في آخر الرسالة)
 gratulieren | يهنّئ | Ich gratuliere dir! | مبارك! (حرفيًا: أهنّئك)
@@ -1975,7 +1975,7 @@ Ich bringe dir das Buch morgen mit. [Versprochen]! || سأحضر لك الكتا
 
 ## الكلمات
 
-~~~words رأي وإحساس
+~~~words الرأي والشعور
 gefallen | يُعجب | Die Jacke gefällt mir. | تعجبني السترة. (حرفيًا: السترة تعجبني، والسترة هي الفاعل)
 toll | رائع | m: Der Film ist toll! | الفيلم رائع!
 super | ممتاز | Das Essen ist super. | الطعام ممتاز.
