@@ -1935,14 +1935,14 @@
   "on": "Git Bash on Windows 11 (MSYS runtime 3.6, bash 5.3)"
  },
  "bash|LS_COLORS و --color": {
-  "hash": "e62d5fd5bf56",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "3e587769af5c",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
  },
  "bash|PS1": {
-  "hash": "f51236f1b473",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "b203483f3152",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
  },
  "bash|SYNOPSIS: اقرا سطر الاستخدام": {
   "hash": "d7d6eade50eb",
@@ -2610,9 +2610,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|starship": {
-  "hash": "8dfd3c2ad80a",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "6f78ebe17d77",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2, git-sh-prompt, starship 1.28.1 via official script; prompts in a pty)"
  },
  "bash|su - و sudo -i": {
   "hash": "b6ea038bbf02",

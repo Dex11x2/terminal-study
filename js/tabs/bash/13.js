@@ -35,9 +35,96 @@ PS1='\[\e[32m\]\u\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$
 echo "$__{PS1@P}"`,
           try: R`جرّب السطور واحد واحد، وبعد آخر [[PS1]] ادخل فولدر فيه git repo. عدّل ملف فيه واتفرج على الـ prompt، واعمل [[git add]] واتفرج تاني. وبعدين خلّي آخر prompt دايم في [[~/.bashrc]] وافتح ترمنال جديد تتأكد.`,
           practice: [
-            { lvl: 'سريع', t: R`جرّب prompt فيه الساعة واسم الفولدر بس: [[PS1='(\t) \W \$ ']]، وبعدين اطبعه كنص بـ [[echo "$__{PS1@P}"]].`, done: R`الـ prompt بقى شكله [[(14:05:09) lab $ ]] (الساعة بالثواني واسم الفولدر الحالي بس من غير المسار)، و [[echo "$__{PS1@P}"]] بيطبع نفس الشكل كسطر عادي، فتقدر تجرّب أي PS1 من غير ما تبوّظ الترمنال. وترمنال جديد بيرجع للقديم.` },
-            { lvl: 'تطبيق', t: R`اعرض كود الخروج في الـ prompt بالأحمر **بس** لو آخر أمر فشل: فانكشن [[set_ps1]] بتاخد [[$?]] في أول سطر، وتبني [[PS1]] منه، و [[PROMPT_COMMAND=set_ps1]].`, done: R`بعد [[false]] الـ prompt بيبدأ بـ [1] أحمر، وبعد [[ls /nope]] بـ [2]، وبعد [[true]] الرقم بيختفي. ولو نسيت تاخد [[$?]] في **أول** سطر في الفانكشن، هتلاقيه دايمًا 0 لأن أي أمر جواها بيغيّره.` },
-            { lvl: 'تحدي', t: R`prompt كامل للشغل: [[PROMPT_DIRTRIM=2]] عشان المسارات الطويلة، واسم الـ branch بـ [[__git_ps1]] مع [[GIT_PS1_SHOWDIRTYSTATE=1]]، ولون أحمر ونهاية [[#]] لو [[$EUID]] = 0. وخليه دايم في [[~/.bashrc]].`, done: R`في [[~/lab/a/b/c/d]] الـ prompt بيطبع [[~/.../c/d]]. في git repo بيظهر [[(main)]]، وبعد ما تعدّل ملف بيبقى [[(main *)]]. [[sudo -i]] بيطلّعه أحمر وآخره [[#]]. و [[bash -n ~/.bashrc]] ساكت، وترمنال جديد بيفتح بيه.` },
+            { lvl: 'سريع', t: R`جرّب prompt فيه الساعة واسم الفولدر بس: [[PS1='(\t) \W \$ ']]، وبعدين اطبعه كنص بـ [[echo "$__{PS1@P}"]].`, done: R`الـ prompt بقى شكله [[(14:05:09) lab $ ]] (الساعة بالثواني واسم الفولدر الحالي بس من غير المسار)، و [[echo "$__{PS1@P}"]] بيطبع نفس الشكل كسطر عادي، فتقدر تجرّب أي PS1 من غير ما تبوّظ الترمنال. وترمنال جديد بيرجع للقديم.`, sol: R`~~~bash
+PS1='(\t) \W \$ '
+echo "$__{PS1@P}"
+cd /etc
+~~~
+
+~~~text الناتج (ترمنال تفاعلي)
+$ PS1='(\t) \W \$ '
+(11:53:56) lab $ echo "$__{PS1@P}"
+(11:53:57) lab $
+(11:53:57) lab $ cd /etc
+(11:53:59) etc $
+~~~
+
+**ليه كده:** [[PS1]] متغير عادي، والترمنال بيفكّ الرموز اللي فيه قبل كل سطر: [[\t]] الساعة بالثواني، و [[\W]] اسم الفولدر الحالي بس (مش المسار كله زي [[\w]])، و [[\$]] بتبقى [[$]] لليوزر العادي و [[#]] للـ root. الـ quotes المفردة مهمة: من غيرها الشل كان هيحاول يفك الـ backslashes وقت التعريف. و [[$__{PS1@P}]] بيعمل نفس فكّ الـ prompt ويديهولك كنص، فـ echo طبع سطر شكله زي الـ prompt بالظبط. بعد [[cd /etc]] الـ [[\W]] بقت [[etc]] لوحدها. والتغيير في الترمنال ده بس: أي ترمنال جديد بيقرا [[PS1]] من [[.bashrc]] تاني.
+
+**الغلطة الشائعة:** تكتب [[PS1="(\t) \W \$ "]] بـ quotes مزدوجة: الشل بيفك [[\$]] لـ [[$]] وقت التعريف، فالـ root هيشوف [[$]] بدل [[#]] ومش هيعرف إنه root.` },
+            { lvl: 'تطبيق', t: R`اعرض كود الخروج في الـ prompt بالأحمر **بس** لو آخر أمر فشل: فانكشن [[set_ps1]] بتاخد [[$?]] في أول سطر، وتبني [[PS1]] منه، و [[PROMPT_COMMAND=set_ps1]].`, done: R`بعد [[false]] الـ prompt بيبدأ بـ [1] أحمر، وبعد [[ls /nope]] بـ [2]، وبعد [[true]] الرقم بيختفي. ولو نسيت تاخد [[$?]] في **أول** سطر في الفانكشن، هتلاقيه دايمًا 0 لأن أي أمر جواها بيغيّره.`, sol: R`~~~bash ps1.sh
+# كود الخروج بالأحمر قبل الـ prompt لو آخر أمر فشل
+set_ps1() {
+  local rc=$?                       # لازم أول سطر: أي أمر بعده هيغيّر $?
+  local red='\[\e[1;31m\]' reset='\[\e[0m\]'
+  PS1=''
+  (( rc != 0 )) && PS1+="$__{red}[$__{rc}]$__{reset} "
+  PS1+='\W \$ '
+}
+PROMPT_COMMAND=set_ps1
+~~~
+
+~~~text الناتج (ترمنال تفاعلي؛ الرقم بيظهر أحمر في الترمنال)
+$ . ~/lab/ps1/ps1.sh
+ps1 $ false
+[1] ps1 $ ls /nope
+ls: cannot access '/nope': No such file or directory
+[2] ps1 $ true
+ps1 $
+~~~
+
+~~~text نفس الفكرة بس $? مقروء بعد أوامر تانية جوه الفانكشن
+$ . ~/lab/ps1/ps1-bad.sh
+ps1 $ false
+ps1 $ ls /nope
+ls: cannot access '/nope': No such file or directory
+ps1 $
+~~~
+
+**ليه كده:**
+- [[PROMPT_COMMAND]] فانكشن بيشغّلها bash قبل ما يطبع كل prompt، فـ [[PS1]] بيتبني من جديد بعد كل أمر.
+- [[local rc=$?]] في أول سطر بياخد كود الأمر اللي انت كتبته قبل ما أي حاجة تانية تغيّره. في النسخة البايظة أول سطر كان [[local red=...]]، وده أمر نجح فـ [[$?]] بقت 0، فالرقم عمره ما ظهر.
+- «\[ ... \]» حوالين كود اللون بتقول لـ bash «دول حروف مبتاخدش مكان في السطر»، فبيحسب طول الـ prompt صح.
+- [[\e[1;31m]] أحمر غامق و [[\e[0m]] رجوع للعادي.
+
+**الغلطة الشائعة:** تنسى «\[ \]» حوالين الألوان: الـ prompt بيبان كويس، بس لما تكتب أمر طويل أو ترجع في الـ history السطر بيلف في مكان غلط ويكتب فوق نفسه، لأن bash فاكر إن الـ prompt أطول من الحقيقة.` },
+            { lvl: 'تحدي', t: R`prompt كامل للشغل: [[PROMPT_DIRTRIM=2]] عشان المسارات الطويلة، واسم الـ branch بـ [[__git_ps1]] مع [[GIT_PS1_SHOWDIRTYSTATE=1]]، ولون أحمر ونهاية [[#]] لو [[$EUID]] = 0. وخليه دايم في [[~/.bashrc]].`, done: R`في [[~/lab/a/b/c/d]] الـ prompt بيطبع [[~/.../c/d]]. في git repo بيظهر [[(main)]]، وبعد ما تعدّل ملف بيبقى [[(main *)]]. [[bash -n ~/.bashrc]] ساكت، وترمنال جديد بيفتح بيه. و [[sudo -i]] بيحمّل [[.bashrc]] بتاع root مش بتاعك، فهتشوف prompt الـ root العادي؛ عشان تشوف الفرع الأحمر اللي آخره [[#]] جرّب [[sudo bash --rcfile ~/.bashrc -i]] (أو حط نفس السطور في [[/root/.bashrc]]).`, sol: R`~~~bash ~/.bashrc (آخر الملف)
+# prompt الشغل: مسار مختصر، و git branch، وأحمر بـ # للـ root
+. /usr/lib/git-core/git-sh-prompt
+PROMPT_DIRTRIM=2
+GIT_PS1_SHOWDIRTYSTATE=1
+if (( EUID == 0 )); then
+  PS1='\[\e[1;31m\]\u@\h:\w$(__git_ps1 " (%s)")\[\e[0m\]# '
+else
+  PS1='\[\e[32m\]\u@\h\[\e[0m\]:\[\e[34m\]\w\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\]\$ '
+fi
+~~~
+
+~~~text الناتج (ترمنال جديد بيحمّل .bashrc)
+$ bash -n ~/.bashrc; echo "exit=$?"
+exit=0
+ali@lab:~/lab/ps2/repo (main)$ cd ~/lab/a/b/c/d
+ali@lab:~/.../c/d$ cd ~/lab/ps2/repo
+ali@lab:~/lab/ps2/repo (main)$ echo change >> f
+ali@lab:~/lab/ps2/repo (main *)$ true
+ali@lab:~/lab/ps2/repo (main *)$ sudo -i
+root@lab:~# exit
+logout
+ali@lab:~/lab/ps2/repo (main *)$ sudo bash --rcfile /home/ali/.bashrc -i
+root@lab:.../ps2/repo (main *)# exit
+exit
+~~~
+
+**ليه كده:**
+- [[git-sh-prompt]] ملف بييجي مع git فيه الفانكشن [[__git_ps1]]، و [[.]] بيحمّله. الفانكشن بتطبع اسم الـ branch بالشكل اللي تديهوله ([[" (%s)"]])، وبرّه أي repo مبتطبعش حاجة.
+- [[GIT_PS1_SHOWDIRTYSTATE=1]] بيزوّد [[*]] لو فيه تعديل مش متعمله add.
+- [[PROMPT_DIRTRIM=2]] بيخلّي [[\w]] يوري آخر فولدرين بس ويحط [[...]] مكان الباقي.
+- [[$(__git_ps1 ...)]] جوه quotes مفردة، فبيتنفّذ مع كل prompt مش مرة واحدة وقت التعريف.
+- [[EUID]] رقم اليوزر الفعلي، والـ root رقمه 0.
+
+ولاحظ [[sudo -i]]: فتح شل root بـ [[.bashrc]] بتاع root (اللي فيه prompt أوبونتو العادي)، فمظهرش الفرع الأحمر. لما حمّلنا ملفك انت بـ [[--rcfile]] ظهر [[#]] والـ branch، والمسار بقى [[.../ps2/repo]] لأن [[~]] بتاع root هو [[/root]] فالمسار مش تحته.
+
+**الغلطة الشائعة:** تكتب [[$(__git_ps1)]] جوه quotes مزدوجة: بيتنفّذ مرة واحدة وانت بتعرّف PS1، فالـ branch اللي يظهر يفضل هو هو مهما تنقّلت.` },
           ],
           mac: ["diff", R`الماك بيستخدم zsh، والـ prompt هناك متغير اسمه [[PROMPT]] في [[~/.zshrc]] ورموزه بـ [[%]]: [[%n]] اليوزر، و [[%m]] الجهاز، و [[%~]] الفولدر، بدل [[\u]] و [[\h]] و [[\w]]. ولو شغال bash على الماك، [[PS1]] زي ما هو، بس ملف [[git-sh-prompt]] مكانه بيختلف حسب طريقة تسطيب git.`],
           deep: {
@@ -234,9 +321,89 @@ ls --color=auto
 echo "error: disk full" | GREP_COLORS='mt=01;32' grep --color=auto error`,
           try: R`في [[~/lab]] اعمل فولدر [[src]] وملف [[app.log]] وسكربت [[run.sh]] عليه [[chmod +x]] وملف [[archive.tar.gz]]، وبص على ألوانهم. بعدين خلّي الفولدرات أصفر وملفات الـ log رمادي، وخلّي التعديل دايم بـ [[~/.dircolors]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[ls --color=always /etc | less]]، وبعدين نفس الأمر بـ [[less -R]]. وبعدين [[ls --color=auto /etc | less]].`, done: R`من غير [[-R]] بتشوف رموز زي [[ESC[01;34m]] جنب الأسماء بدل الألوان، ومع [[-R]] الألوان بتظهر. ومع [[--color=auto]] مفيش ألوان ولا رموز خالص، لأن [[ls]] عرف إن الناتج رايح لـ pipe مش لترمنال.` },
-            { lvl: 'تطبيق', t: R`خلّي ملفات [[.bak]] تظهر أحمر في كل ترمنال: [[dircolors -p > ~/.dircolors]]، ولاقي فيه سطر [[.bak]] (الافتراضي [[00;90]] يعني رمادي) وغيّره لـ [[.bak 01;31]]، وفي [[~/.bashrc]] [[eval "$(dircolors -b ~/.dircolors)"]].`, done: R`[[echo "$LS_COLORS" | tr ':' '\n' | grep bak]] بيطبع سطر واحد [[*.bak=01;31]] (لو زوّدت سطر جديد بدل ما تعدّل القديم هتلاقي الاتنين، والأخير هو اللي بيكسب)، و [[touch x.bak; ls]] في ترمنال جديد بيطلّع [[x.bak]] أحمر غامق.` },
-            { lvl: 'تحدي', t: R`سكربت [[status.sh]] بيطبع [[ERROR]] بالأحمر **بس** لو الناتج رايح لترمنال ([[test -t 1]]) ومفيش متغير [[NO_COLOR]]، زي ما [[ls --color=auto]] بيعمل.`, done: R`[[./status.sh]] في الترمنال ملوّن. [[./status.sh | grep -c $'\e']] بيطبع 0 (مفيش ولا رمز ESC لما بيروح لـ pipe أو ملف). و [[NO_COLOR=1 ./status.sh]] من غير ألوان حتى في الترمنال.` },
+            { lvl: 'سريع', t: R`[[ls --color=always /etc | less]]، وبعدين نفس الأمر بـ [[less -R]]. وبعدين [[ls --color=auto /etc | less]].`, done: R`من غير [[-R]] بتشوف رموز زي [[ESC[01;34m]] جنب الأسماء بدل الألوان، ومع [[-R]] الألوان بتظهر. ومع [[--color=auto]] مفيش ألوان ولا رموز خالص، لأن [[ls]] عرف إن الناتج رايح لـ pipe مش لترمنال.`, sol: R`~~~bash
+ls --color=always /etc | less
+ls --color=always /etc | less -R
+ls --color=auto /etc | less
+~~~
+
+~~~text اللي بيظهر في less من غير -R (أول السطور)
+adduser.conf
+ESC[0mESC[01;34malternativesESC[0m
+ESC[01;34mapparmor.dESC[0m
+ESC[01;34maptESC[0m
+~~~
+
+~~~text نفس السطر من جوه الترمنال (الحروف الخام، ^[ هو ESC)
+$ ls --color=always /etc | less -R
+^[[0m^[[01;34malternatives^[[0m
+$ ls --color=auto /etc | less
+alternatives
+~~~
+
+**ليه كده:** الألوان في الترمنال مش حاجة سحرية: هي حروف تحكم بتبدأ بـ ESC ([[ESC[01;34m]] يعني أزرق غامق، و [[ESC[0m]] رجّع العادي). [[--color=always]] بيبعتها حتى لو الناتج رايح لـ pipe. [[less]] من غير [[-R]] بيعرض الحروف دي كنص («ESC[...]»)، و [[-R]] بيسيبها توصل للترمنال فتبقى ألوان. و [[--color=auto]] (اللي الـ alias بتاع أوبونتو بيستخدمه) بيبص: الناتج رايح لترمنال؟ لو لأ مبيبعتش ألوان خالص، فالـ pipe بيستلم الأسماء نظيفة.
+
+**الغلطة الشائعة:** تلاقي [[ls --color=always]] مش ملوّن جوه [[docker exec]] أو cron. في تجربتنا من غير [[TERM]]: [[ls --color=always /etc | head -2 | cat -v]] طلّع الأسماء من غير ولا ESC، ومع [[TERM=xterm-256color]] طلّع [[alternatives]] وقبلها ESC وكود اللون [01;34m. لما [[LS_COLORS]] مش متعرّف، ls بيبص على [[TERM]] عشان يعرف الترمنال بيدعم ألوان ولا لأ.` },
+            { lvl: 'تطبيق', t: R`خلّي ملفات [[.bak]] تظهر أحمر في كل ترمنال: [[dircolors -p > ~/.dircolors]]، ولاقي فيه سطر [[.bak]] (الافتراضي [[00;90]] يعني رمادي) وغيّره لـ [[.bak 01;31]]، وفي [[~/.bashrc]] [[eval "$(dircolors -b ~/.dircolors)"]].`, done: R`[[echo "$LS_COLORS" | tr ':' '\n' | grep bak]] بيطبع سطر واحد [[*.bak=01;31]] (لو زوّدت سطر جديد بدل ما تعدّل القديم هتلاقي الاتنين، والأخير هو اللي بيكسب)، و [[touch x.bak; ls]] في ترمنال جديد بيطلّع [[x.bak]] أحمر غامق.`, sol: R`~~~bash
+dircolors -p > ~/.dircolors
+grep -n '^\.bak' ~/.dircolors
+sed -i 's/^\.bak .*/.bak 01;31/' ~/.dircolors
+echo 'eval "$(dircolors -b ~/.dircolors)"' >> ~/.bashrc
+~~~
+
+~~~text الناتج
+$ dircolors -p > ~/.dircolors; grep -n "^\.bak" ~/.dircolors
+216:.bak 00;90
+$ sed -i 's/^\.bak .*/.bak 01;31/' ~/.dircolors; grep -n '^\.bak' ~/.dircolors
+216:.bak 01;31
+$ eval "$(dircolors -b ~/.dircolors)"; echo "$LS_COLORS" | tr ":" "\n" | grep bak
+*.bak=01;31
+$ touch x.bak y.txt; ls --color=always | cat -v
+^[[0m^[[01;31mx.bak^[[0m
+y.txt
+~~~
+
+~~~text لو زوّدت سطر جديد بدل ما تعدّل القديم
+$ echo ".bak 01;32" >> ~/.dircolors; eval "$(dircolors -b ~/.dircolors)"; echo "$LS_COLORS" | tr ":" "\n" | grep bak; ls --color=always x.bak | cat -v
+*.bak=01;31
+*.bak=01;32
+^[[0m^[[01;32mx.bak^[[0m
+~~~
+
+**ليه كده:** [[dircolors -p]] بيطبع الإعدادات الافتراضية كاملة (٢٣٦ سطر) كملف تقدر تعدّله: كل سطر امتداد وجنبه كود اللون ([[00;90]] رمادي، و [[01;31]] أحمر غامق). [[dircolors -b FILE]] بيحوّل الملف لأمر شل بيعمل [[LS_COLORS]] ويصدّره، و [[eval]] بينفّذ الأمر ده، فبيتحط في [[.bashrc]] عشان يحصل في كل ترمنال. و [[tr ':' '\n']] بيفرد [[LS_COLORS]] (اللي هو سطر واحد طويل مفصول بـ [[:]]) عشان grep يلاقي سطر [[*.bak]]. ولما الامتداد اتكرر، الأخير (الأخضر) هو اللي ls استخدمه.
+
+**الغلطة الشائعة:** تجرّب [[dircolors -b]] في مكان [[TERM]] فيه فاضي أو ترمنال مش معروف: الملف فيه سطور [[TERM ...]] بتحدد الترمنالات اللي تتلوّن، و [[TERM= dircolors -b ~/.dircolors]] طلّع [[LS_COLORS='';]] بس، يعني كل الألوان راحت.` },
+            { lvl: 'تحدي', t: R`سكربت [[status.sh]] بيطبع [[ERROR]] بالأحمر **بس** لو الناتج رايح لترمنال ([[test -t 1]]) ومفيش متغير [[NO_COLOR]]، زي ما [[ls --color=auto]] بيعمل.`, done: R`[[./status.sh]] في الترمنال ملوّن. [[./status.sh | grep -c $'\e']] بيطبع 0 (مفيش ولا رمز ESC لما بيروح لـ pipe أو ملف). و [[NO_COLOR=1 ./status.sh]] من غير ألوان حتى في الترمنال.`, sol: R`~~~bash status.sh
+#!/usr/bin/env bash
+# status.sh: ERROR بالأحمر بس لو الناتج رايح لترمنال ومفيش NO_COLOR
+if [[ -t 1 && -z $__{NO_COLOR-} ]]; then
+  red=$'\e[1;31m' green=$'\e[32m' reset=$'\e[0m'
+else
+  red='' green='' reset=''
+fi
+echo "$__{green}OK$__{reset}    web: 200"
+echo "$__{red}ERROR$__{reset} db: connection refused"
+~~~
+
+~~~text الناتج
+$ ./status.sh | grep -c $'\e'
+0
+$ ./status.sh > out.txt; grep -c $'\e' out.txt
+0
+~~~
+
+~~~text في الترمنال (الحروف الخام، ^[ هو ESC)
+$ ./status.sh
+^[[32mOK^[[0m    web: 200
+^[[1;31mERROR^[[0m db: connection refused
+$ NO_COLOR=1 ./status.sh
+OK    web: 200
+ERROR db: connection refused
+~~~
+
+**ليه كده:** [[test -t 1]] (أو «[[ -t 1 ]]» جوه [[if]]) بيسأل: الـ file descriptor 1 (stdout) متوصّل بترمنال؟ في الترمنال آه، ومع [[|]] أو [[>]] لأ. [[$'\e[1;31m']] بيعمل حرف ESC حقيقي (الـ quoting ده بيفك [[\e]]). و [[$__{NO_COLOR-}]] بيقرا المتغير من غير غلط لو مش موجود، و [[NO_COLOR]] عُرف متفق عليه بين برامج كتير: أي قيمة فيه معناها «مش عايز ألوان». ولما الألوان مقفولة المتغيرات بتبقى فاضية، فنفس سطور [[echo]] بتشتغل في الحالتين.
+
+**الغلطة الشائعة:** تلوّن دايمًا: [[./status.sh | grep ERROR]] هيشتغل، بس [[grep -c '^ERROR']] هيطلع 0 لأن السطر بيبدأ بـ ESC مش بـ E، واللوج اللي بيتكتب في ملف هيبقى مليان ESC وأكواد زي [1;31m.` },
           ],
           mac: ["diff", R`[[ls]] بتاع الماك بيلوّن بـ [[ls -G]] (أو [[export CLICOLOR=1]] في [[~/.zshrc]])، وألوانه في متغير اسمه [[LSCOLORS]] بصيغة حروف مختلفة، ومفيش [[dircolors]]. لو عايز نفس سلوك لينكس: [[brew install coreutils]] و [[gls --color=auto]]. و [[grep --color=auto]] شغال زي ما هو.`],
           deep: {
@@ -434,9 +601,70 @@ mkdir -p ~/.config
 starship preset plain-text-symbols -o ~/.config/starship.toml`,
           try: R`سطّبه وادخل فولدر فيه git repo و [[package.json]] وبص على الـ prompt. شغّل [[sleep 3]] واتفرج على السطر اللي بعده، وبعدين [[false]]. وبعدين اكتب ملف إعدادات بنفسك: من غير السطر الفاضي اللي قبل الـ prompt، ورمز الـ branch كلمة [[git]]، ومن غير نسخة Node.`,
           practice: [
-            { lvl: 'سريع', t: R`بعد التسطيب، في فولدر git repo: [[starship explain]].`, done: R`بيطبع [[Here's a breakdown of your prompt:]] وتحته كل جزء ظاهر في الـ prompt دلوقتي (الفولدر، والـ branch، والـ character [[❯]]) وجنب كل واحد شرحه في سطر. ولو الـ prompt بطيء، [[starship timings]] بيقولك كل جزء أخد قد إيه.` },
-            { lvl: 'تطبيق', t: R`في [[~/.config/starship.toml]]: [[add_newline = false]]، وتحت قسم [[cmd_duration]] سطر [[min_time = 500]]. وبعدين [[sleep 1]] وبص على السطر اللي بعده.`, done: R`مفيش سطر فاضي قبل الـ prompt، وبعد [[sleep 1]] الـ prompt فيه [[took 1s]] (أي أمر أطول من نص ثانية بيظهر وقته). وتقدر تشوف نفس الكلام من غير ما تستنى: [[starship prompt --cmd-duration 1500]] فيه [[took 1s]].` },
-            { lvl: 'تحدي', t: R`module بتاعك: قسم اسمه [[custom.envfile]] فيه [[when = "test -f .env"]] و [[format = "[.env](red) "]]، عشان تفتكر إن فيه أسرار في الفولدر ده قبل ما تعمل [[git add .]].`, done: R`في فولدر فيه [[.env]] الـ prompt فيه [[.env]] بالأحمر، وفي فولدر من غيره مش ظاهر. [[starship prompt]] في الفولدرين بيأكد ده، و [[starship explain]] بيعرض الـ module بتاعك في اللستة وجنبه [[<custom config>]].` },
+            { lvl: 'سريع', t: R`بعد التسطيب، في فولدر git repo: [[starship explain]].`, done: R`بيطبع [[Here's a breakdown of your prompt:]] وتحته كل جزء ظاهر في الـ prompt دلوقتي (الفولدر، والـ branch، والـ character [[❯]]) وجنب كل واحد شرحه في سطر. ولو الـ prompt بطيء، [[starship timings]] بيقولك كل جزء أخد قد إيه.`, sol: R`~~~bash
+cd ~/lab/st0/repo      # git repo فيه commit واحد
+starship explain
+~~~
+
+~~~text الناتج (starship 1.28.1 جوه container، والألوان باينة كأكواد)
+ Here's a breakdown of your prompt:
+ [1;36mrepo[0m         -  The current working directory
+ on [1;35m main[0m    -  The active branch of the current Git repo
+ [1;2;31m⬢ [Docker][0m   -  The container indicator, if inside a container.
+ [1;32m❯[0m            -  A character (usually an arrow) beside where the text is entered in your terminal
+~~~
+
+**ليه كده:** starship بيبني الـ prompt من modules، كل واحد بيظهر بس لو ليه معنى في الفولدر ده: [[directory]] دايمًا، و [[git_branch]] عشان احنا جوه repo، و [[container]] عشان التجربة جوه Docker (على جهازك مش هيظهر)، و [[character]] السهم. [[starship explain]] بيطبع الأجزاء الظاهرة **دلوقتي** وجنب كل واحد بيعمل إيه. والأرقام زي 1;36m أكواد الألوان، باينة هنا لأن الناتج اتنسخ لملف؛ في الترمنال بتبقى ألوان.
+
+**الغلطة الشائعة:** تدوّر على module في [[explain]] ومتلاقيهوش فتفتكر الإعداد بايظ: بيظهر بس لو شرطه متحقق (مثلًا [[nodejs]] مش هيظهر غير في فولدر فيه [[package.json]]).` },
+            { lvl: 'تطبيق', t: R`في [[~/.config/starship.toml]]: [[add_newline = false]]، وتحت قسم [[cmd_duration]] سطر [[min_time = 500]]. وبعدين [[sleep 1]] وبص على السطر اللي بعده.`, done: R`مفيش سطر فاضي قبل الـ prompt، وبعد [[sleep 1]] الـ prompt فيه [[took 1s]] (أي أمر أطول من نص ثانية بيظهر وقته). وتقدر تشوف نفس الكلام من غير ما تستنى: [[starship prompt --cmd-duration 1500]] فيه [[took 1s]].`, sol: R`~~~toml ~/.config/starship.toml
+add_newline = false
+
+[cmd_duration]
+min_time = 500
+~~~
+
+~~~text الناتج (الألوان متشالة)
+$ starship prompt --cmd-duration 1500
+~/lab/st1 took 1s
+⬢ [Docker] ❯
+$ starship prompt --cmd-duration 300
+~/lab/st1
+⬢ [Docker] ❯
+~~~
+
+~~~text في الترمنال بعد eval "$(starship init bash)"
+~/lab/st1
+⬢ [Docker] ❯ sleep 1
+~/lab/st1 took 1s
+⬢ [Docker] ❯ true
+~/lab/st1
+⬢ [Docker] ❯
+~~~
+
+**ليه كده:** [[add_newline = false]] بيشيل السطر الفاضي اللي starship بيحطه قبل كل prompt. قسم «[cmd_duration]» هو إعدادات module وقت الأمر، و [[min_time]] بالملّي ثانية: أي أمر أطول من 500ms بيظهر وقته. [[sleep 1]] أخد ثانية فظهر [[took 1s]]، و [[true]] بعدها خلص على طول فاختفى. و [[starship prompt --cmd-duration 1500]] بيطبع الـ prompt كأن آخر أمر أخد 1500ms، فبتجرّب الإعداد من غير ما تستنى (و 300 أقل من الحد فمظهرش).
+
+**الغلطة الشائعة:** تكتب [[min_time = 500]] فوق خالص من غير «[cmd_duration]»: كده بقى إعداد عام starship مبيعرفوش، ومش هيتطبّق على الـ module.` },
+            { lvl: 'تحدي', t: R`module بتاعك: قسم اسمه [[custom.envfile]] فيه [[when = "test -f .env"]] و [[format = "[.env](red) "]]، عشان تفتكر إن فيه أسرار في الفولدر ده قبل ما تعمل [[git add .]].`, done: R`في فولدر فيه [[.env]] الـ prompt فيه [[.env]] بالأحمر، وفي فولدر من غيره مش ظاهر. [[starship prompt]] في الفولدرين بيأكد ده، و [[starship explain]] بيعرض الـ module بتاعك في اللستة وجنبه [[<custom config>]].`, sol: R`~~~toml ~/.config/starship.toml (زيادة)
+[custom.envfile]
+when = "test -f .env"
+format = "[.env](red) "
+~~~
+
+~~~text الناتج (<c> مكان كود لون)
+$ cd with && starship prompt | cat -v | sed "s/\^\[\[[0-9;]*m/<c>/g"
+<c>lab/st2/with<c> <c>.env<c>
+...
+$ cd without && starship prompt | cat -v | sed "s/\^\[\[[0-9;]*m/<c>/g"
+<c>lab/st2/without<c>
+...
+$ cd with && starship explain | grep -A1 -i env
+ [31m.env[0m            -  <custom config>
+~~~
+
+**ليه كده:** أي قسم اسمه [[custom.NAME]] بيعمل module جديد. [[when]] أمر شل بيتشغّل في الفولدر الحالي، ولو رجع 0 الـ module بيظهر. [[test -f .env]] بيرجع 0 بس لو الملف موجود. و [[format]] بيقول يظهر إزاي: «[.env](red)» يعني النص [[.env]] بالأحمر (الكود 31m في الناتج). في [[with]] ظهر، وفي [[without]] لأ، و [[explain]] كتب جنبه [[<custom config>]] لأنه module انت عامله.
+
+**الغلطة الشائعة:** تحط أمر تقيل في [[when]] (زي [[git status]] على repo كبير): بيتشغّل مع كل prompt، فالترمنال يبقى بطيء. خلّيه حاجة سريعة زي [[test -f]]، ولو بطيء [[starship timings]] بيوريك مين السبب.` },
           ],
           mac: ["both", R`[[brew install starship]]، والسطر في [[~/.zshrc]]: [[eval "$(starship init zsh)"]]. وملف [[starship.toml]] نفسه تنسخه زي ما هو بين الماك ولينكس وويندوز.`],
           deep: {
@@ -1068,8 +1296,49 @@ eza --tree --level=2
 alias ll='eza -la --git --group-directories-first'`,
           try: R`في فولدر مشروع فيه git: عدّل سطر في ملف .js وضيف سطر جديد، واعمل ملف تاني جديد واعمله [[git add]]، وبعدين [[batcat]] على الملف المتعدّل و [[eza -l --git]]. واعمل [[.env]] بنهايات ويندوز ([[printf 'PORT=3000\r\nNAME=my shop\r\n' > .env]]) وشوفه بـ [[batcat -A]].`,
           practice: [
-            { lvl: 'سريع', t: R`اعمل [[.env]] بنهايات ويندوز ([[printf 'PORT=3000\r\nNAME=my shop\r\n' > .env]])، واعرضه بـ [[batcat -A .env]]، وصلّحه بـ [[sed -i 's/\r$//' .env]]، واعرضه تاني.`, done: R`أول مرة كل سطر آخره [[␍␊]] (CR وبعده LF)، والمسافة في [[my shop]] بتظهر [[·]]. بعد [[sed]] كل سطر آخره [[␊]] بس. وده سبب أخطاء زي [[$'\r': command not found]] في السكربتات اللي اتكتبت على ويندوز.` },
-            { lvl: 'تطبيق', t: R`في مشروع git فيه [[.gitignore]] فيه [[node_modules]]: قارن [[eza --tree --level=2]] بـ [[eza --tree --level=2 --git-ignore]].`, done: R`الأولى فيها [[node_modules]] وكل اللي جواه، والتانية مفيهاش، فبتشوف شكل المشروع الحقيقي بس. ده الأمر اللي تستخدمه لما تشرح لحد المشروع متقسّم ازاي.` },
+            { lvl: 'سريع', t: R`اعمل [[.env]] بنهايات ويندوز ([[printf 'PORT=3000\r\nNAME=my shop\r\n' > .env]])، واعرضه بـ [[batcat -A .env]]، وصلّحه بـ [[sed -i 's/\r$//' .env]]، واعرضه تاني.`, done: R`أول مرة كل سطر آخره [[␍␊]] (CR وبعده LF)، والمسافة في [[my shop]] بتظهر [[·]]. بعد [[sed]] كل سطر آخره [[␊]] بس. وده سبب أخطاء زي [[$'\r': command not found]] في السكربتات اللي اتكتبت على ويندوز.`, sol: R`~~~bash
+printf 'PORT=3000\r\nNAME=my shop\r\n' > .env
+batcat -A .env
+sed -i 's/\r$//' .env
+batcat -A .env
+~~~
+
+~~~text الناتج (bat 0.24)
+$ batcat -A .env
+PORT=3000␍␊
+NAME=my·shop␍␊
+$ sed -i 's/\r$//' .env; batcat -A .env
+PORT=3000␊
+NAME=my·shop␊
+~~~
+
+**ليه كده:** [[-A]] (show-all) بيخلّي bat يرسم الحروف اللي مبتتشافش: [[␍]] هو CR ([[\r]])، و [[␊]] هو LF ([[\n]])، و [[·]] مسافة. ويندوز بيخلّص السطر بالاتنين، ولينكس بـ LF بس، فالـ CR الزيادة بيبقى جزء من القيمة ([[3000\r]]). [[sed 's/\r$//']] بيشيل CR لو في آخر السطر، و [[-i]] بيعدّل الملف نفسه.
+
+**الغلطة الشائعة:** تكتب [[sed 's/\r//g']] وتفتكرها زي بعض: بتشيل أي CR في أي حتة في السطر، حتى لو كان مقصود جوه قيمة. [[\r$]] بيشيل اللي في الآخر بس، وده اللي ويندوز بيحطه.` },
+            { lvl: 'تطبيق', t: R`في مشروع git فيه [[.gitignore]] فيه [[node_modules]]: قارن [[eza --tree --level=2]] بـ [[eza --tree --level=2 --git-ignore]].`, done: R`الأولى فيها [[node_modules]] وكل اللي جواه، والتانية مفيهاش، فبتشوف شكل المشروع الحقيقي بس. ده الأمر اللي تستخدمه لما تشرح لحد المشروع متقسّم ازاي.`, sol: R`~~~bash
+eza --tree --level=2
+eza --tree --level=2 --git-ignore
+~~~
+
+~~~text الناتج (مشروع فيه .gitignore فيه node_modules، eza 0.18)
+$ eza --tree --level=2
+.
+├── node_modules
+│  ├── express
+│  └── lodash
+├── package.json
+└── src
+   └── app.js
+$ eza --tree --level=2 --git-ignore
+.
+├── package.json
+└── src
+   └── app.js
+~~~
+
+**ليه كده:** [[--tree]] بيرسم الفولدرات جوه بعض، و [[--level=2]] بيقف عند مستويين (من غيره كان هيدخل جوه [[express/lib]] وكل حاجة). [[--git-ignore]] بيقرا [[.gitignore]] ويخبّي أي حاجة متجاهلة، فبيفضل اللي git بيتابعه بس، وده شكل المشروع الحقيقي.
+
+**الغلطة الشائعة:** تجرّب [[--git-ignore]] في فولدر مش git repo (من غير [[git init]]): eza مش هيقرا [[.gitignore]] و [[node_modules]] هيفضل ظاهر.` },
             { lvl: 'تحدي', t: R`اختصارات بتشتغل حتى على جهاز مفيهوش الأدوات دي: في [[~/.bashrc]] [[if command -v eza >/dev/null; then alias ll='eza -la --git'; else alias ll='ls -lah'; fi]]، ونفس الفكرة لـ [[bat]] (اسمه [[batcat]] على أوبونتو).`, done: R`[[bash -n ~/.bashrc]] ساكت. على جهازك [[type ll]] بيقول eza. وفي container جديد مفيهوش eza ولا bat ([[docker run --rm -it ubuntu:24.04]] وانسخ الـ .bashrc) الترمنال بيفتح من غير ولا رسالة غلط، و [[type ll]] بيقول [[ls -lah]].` },
           ],
           mac: ["both", R`[[brew install bat eza]]، والأمر هناك اسمه [[bat]] على طول من غير [[batcat]].`],
