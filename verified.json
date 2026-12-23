@@ -2444,6 +2444,11 @@
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
+ "bash|pdftotext -layout": {
+  "hash": "51acd824206a",
+  "date": "2026-12-23",
+  "on": "Alpine container: poppler-utils 25.12 (pdftotext/pdfinfo), Python 3.14.11, busybox sh/awk; subs.sh and awk also in Git Bash"
+ },
  "bash|ping": {
   "hash": "2551497fe1ea",
   "date": "2026-10-29",

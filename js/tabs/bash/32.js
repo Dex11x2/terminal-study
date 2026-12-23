@@ -1529,6 +1529,358 @@ nano
 
 > [[comm]] من غير [[sort]] بيطلع ناتج غلط وبيكمّل. و [[<( )]] bash بس، مش [[sh]].`
         },
+        {
+          cmd: "pdftotext -layout",
+          title: "تطلّع جدول من PDF لبيانات: pdftotext -layout بيحافظ على الأعمدة، والعمود يتعرف من أكتر مكان بيبدأ فيه نص، والمسافات اللي في أول السطر بيانات (read من غير IFS= بيمسحها)، وكلمة مقسومة بشَرطة مش زي «der Ausländer, -». وبعد أي قراية آلية: اطبع العينات الغريبة وراجعها بعينك",
+          learn: R`تحوّل PDF فيه جدول (قايمة كلمات، فاتورة، كشف) لصفوف: [[pdftotext]] العادي بيقرا عمود عمود ويلخبط الصفوف، و [[-layout]] بيحطهم في أعمدة بالمسافات. تحدد بداية كل عمود من أكتر مكان بيبدأ فيه نص بعد مسافتين، وتعرف إن الإزاحة في أول السطر (مدخل فرعي) معلومة، و [[while read -r line]] بيمسحها وبيخلّيها تختفي من غير error ([[IFS= read -r]] بيحافظ عليها). وتفرّق بين كلمة مقسومة على سطرين ([[confir-]] / [[mation]]) وشَرطة ليها معنى ([[der Ausländer, -]] = الجمع زي المفرد)، وتعرف إن [[awk]] بيعدّ بايتات مش حروف. وفي الآخر: سكربت بيطلّع الصفوف الغريبة عشان تراجعها.`,
+          out: R`[[pdftotext]] العادي: [[Wort]] و [[Plural]] و [[Bedeutung]] كل واحد لوحده. [[-layout]]: [[der Apfel           die Äpfel             apple]]. [[columns start at [0, 20, 42] ]]. [[read -r]]: ولا مدخل فرعي، و [[IFS= read -r]]: [[SUB:   der Apfelsaft …]]. القاعدة الساذجة: [["der Ausländer, die Bescheinigung"]] و [["foreigner mation from an office"]]، والصح: [["a written confirmation from an office"]]. والمراجعة: ٣ صفوف بأسبابها.`,
+          desc: R`عندك PDF فيه جدول كلمات (أو أسعار، أو درجات) وعايزه بيانات: صف لكل كلمة، والأعمدة منفصلة. الـ PDF مفيهوش «جدول»: فيه نصوص متحطوطة في أماكن على الصفحة، والأداة بتخمّن.
+1. **الاستخراج:** [[pdftotext -layout file.pdf out.txt]] (من [[poppler-utils]]) بيحط كل نص في مكانه بالمسافات، فالأعمدة بتفضل أعمدة. من غير [[-layout]] بيقرا كتلة كتلة والصفوف بتتفرّق.
+2. **الأعمدة:** العمود بيبدأ في المكان اللي أكتر سطور بتبدأ فيه نص بعد مسافتين أو أكتر. بتعدّ وبتاخد أكتر ٣ أماكن.
+3. **الفخاخ:** (أ) المسافات في أول السطر بيانات (مدخل فرعي تحت مدخل)، وأي حاجة بتعمل strip ([[read -r]] من غير [[IFS=]]، [[strip()]] بدري) بتمسحها. (ب) سطر فيه العمود الأخير بس = تكملة للصف اللي فوقه، ولو الصف اللي فوق خلص بـ حرف وشَرطة يبقى كلمة اتقسمت. بس [[der Ausländer, -]] شَرطتها معناها «الجمع زي المفرد». (ج) سطرين في خانة واحدة لازقين بمسافة.
+4. **المراجعة:** بعد أي قراية آلية، اطبع الصفوف الغريبة (معنى أطول من ٤ كلمات، حرف كابيتال في النص، رمز غريب) وبصّ عليها بعينك.`,
+          example: R`pdftotext words.pdf - | head -8
+pdftotext -layout words.pdf words.txt
+cat -A words.txt | head -4
+while IFS= read -r line; do case $line in " "*) echo "SUB: $line";; esac; done < words.txt
+python3 parse.py words.txt > rows.jsonl
+python3 review.py rows.jsonl`,
+          lines: [
+            R`[[pdftotext FILE -]]: النص على الشاشة ([[-]] = stdout). [[head -8]] أول ٨ سطور. هتشوف كل عمود لوحده.`,
+            R`[[-layout]] = حافظ على مكان كل نص بالمسافات. والناتج في [[words.txt]].`,
+            R`[[cat -A]] عشان تشوف المسافات وآخر السطر ([[$]]) والـ [[^L]] (فاصل الصفحة اللي [[pdftotext]] بيحطه بعد كل صفحة).`,
+            R`[[IFS=]] = متشيلش أي مسافات من الأول والآخر، و [[-r]] = متفسّرش [[\]]. [[case $line in " "*)]] = السطر بيبدأ بمسافة.`,
+            R`المحلّل: الأعمدة من أكتر مكان بيبدأ فيه نص، وكل سطر خانات، والتكملة بتتلزق في اللي فوقها. سطر JSON لكل صف.`,
+            R`المراجعة: الصفوف اللي شكلها غريب وسبب كل واحد.`,
+          ],
+          try: R`اعمل [[words.pdf]] بـ [[gen_pdf.py]] (القسم ١)، وقارن [[pdftotext]] بـ [[-layout]] ومن غيره. وبعدين زوّد صف معناه طويل لدرجة إنه يتقسم على ٣ سطور، وشوف المحلّل لزقه صح ولا لأ.`,
+          pre: [{ to: "files/.pdf", why: R`[[pdftotext]] و [[pdfinfo]] أول مرة، وليه الـ PDF مفيهوش «سطر» ولا «فقرة»` }, "bash/while read", { to: "bash/سكربت تعديل وقف والنص شكله مطابق", why: R`[[od]] لما حرف مش باين` }],
+          teach: R`## ١. المعمل: PDF فيه جدول كلمات
+
+مش لازم برنامج: الـ PDF نص. السكربت ده بيكتب صفحة فيها ٣ أعمدة (الكلمة، والجمع، والمعنى) بالخط Helvetica:
+
+~~~python gen_pdf.py
+"""gen_pdf.py OUT.pdf: a one-page word list (3 columns) written as raw PDF, no libraries."""
+import sys
+rows = [  # (x, y, text): x=50 word, x=210 plural, x=330 meaning
+    (50, 760, "Wort"), (210, 760, "Plural"), (330, 760, "Bedeutung"),
+    (50, 735, "der Apfel"), (210, 735, "die \xc4pfel"), (330, 735, "apple"),
+    (62, 720, "der Apfelsaft"), (210, 720, "die Apfels\xe4fte"), (330, 720, "apple juice"),
+    (50, 700, "der Ausl\xe4nder, -"), (210, 700, "die Ausl\xe4nder"), (330, 700, "foreigner"),
+    (50, 680, "die Bescheinigung"), (210, 680, "die Bescheinigungen"), (330, 680, "a written confir-"),
+    (330, 667, "mation from an office"),
+    (50, 647, "das Rad"), (210, 647, "die R\xe4der"), (330, 647, "wheel; bike"),
+    (62, 632, "das Fahrrad"), (210, 632, "die Fahrr\xe4der"), (330, 632, "bicycle Ich fahre Rad."),
+    (50, 612, "der Zug"), (210, 612, "die Z\xfcge"), (330, 612, "train"),
+]
+def esc(s):
+    return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+content = "".join(f"BT /F1 10 Tf {x} {y} Td ({esc(t)}) Tj ET\n" for x, y, t in rows).encode("latin-1")
+objs = [
+    b"<< /Type /Catalog /Pages 2 0 R >>",
+    b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    b"<< /Length %d >>\nstream\n" % len(content) + content + b"endstream",
+]
+out = bytearray(b"%PDF-1.4\n")
+offsets = []
+for i, o in enumerate(objs, 1):
+    offsets.append(len(out))
+    out += b"%d 0 obj\n" % i + o + b"\nendobj\n"
+xref = len(out)
+out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)
+out += b"".join(b"%010d 00000 n \n" % off for off in offsets)
+out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref)
+open(sys.argv[1], "wb").write(out)
+print("wrote", sys.argv[1], len(out), "bytes")
+~~~
+
+- كل خانة = أمر [[BT … Td (text) Tj ET]]: «روح للنقطة (x, y) واكتب». مفيش أي معلومة إن دي «خانة في جدول». ده بالظبط اللي [[pdftotext]] بيشتغل عليه.
+- [[x=62]] لمدخلين فرعيين ([[der Apfelsaft]] تحت [[der Apfel]]): مزاحين شوية لجوه.
+- المعنى بتاع [[Bescheinigung]] متقسم على سطرين بشَرطة، و [[der Ausländer, -]] فيه شَرطة ليها معنى، و [[bicycle Ich fahre Rad.]] معنى ومثال لازقين.
+- [[\xc4]] و [[\xe4]] = [[Ä]] و [[ä]] في ترميز WinAnsi اللي الخط متعرّف بيه.
+
+~~~text Ubuntu أو Alpine
+$ apt-get install -y poppler-utils     # Alpine: apk add poppler-utils
+$ python3 gen_pdf.py words.pdf
+wrote words.pdf 1675 bytes
+~~~
+
+## ٢. من غير [[-layout]] ومعاه
+
+~~~text pdftotext words.pdf - | head -14
+Wort
+
+Plural
+
+Bedeutung
+
+der Apfel
+der Apfelsaft
+
+die Äpfel
+die Apfelsäfte
+
+apple
+apple juice
+~~~
+
+الأداة جمّعت كل عمود في كتلة وطلّعتهم ورا بعض. ربط [[der Apfel]] بـ [[apple]] ضاع.
+
+~~~text pdftotext -layout words.pdf - | cat -A
+Wort                Plural                Bedeutung$
+$
+der Apfel           die M-CM-^Dpfel             apple$
+  der Apfelsaft     die ApfelsM-CM-$fte        apple juice$
+$
+der AuslM-CM-$nder, -    die AuslM-CM-$nder         foreigner$
+$
+die Bescheinigung   die Bescheinigungen   a written confir-$
+                                          mation from an office$
+$
+das Rad             die RM-CM-$der             wheel; bike$
+  das Fahrrad       die FahrrM-CM-$der         bicycle Ich fahre Rad.$
+$
+der Zug             die ZM-CM-<ge              train$
+^L
+~~~
+
+- كل صف في سطر، والأعمدة بالمسافات. [[M-CM-$]] هو [[ä]] (بايتين UTF-8 بيطبعهم [[cat -A]] كده)، و [[^L]] آخر الصفحة.
+- المدخلين الفرعيين بيبدأوا بمسافتين.
+- السطر اللي بيبدأ بـ ٤٢ مسافة = تكملة لعمود المعنى.
+
+(ولاحظ: [[pdftotext]] من غير [[-layout]] بيلزق الكلمات المقسومة لوحده: طلّع [[a written confirmation from an office]]. بس الصفوف ضايعة، فمش هينفع.)
+
+## ٣. فين بيبدأ كل عمود؟
+
+العمود = المكان اللي سطور كتير بتبدأ فيه نص بعد مسافتين أو أكتر (أو في أول السطر). مسافة واحدة جوه الخانة ([[der Apfel]]) مش فاصل.
+
+~~~python parse.py
+"""parse.py WORDS.txt [--naive]: rows from a pdftotext -layout word list."""
+import collections, json, re, sys
+naive = "--naive" in sys.argv
+lines = [l.rstrip("\f") for l in open(sys.argv[1], encoding="utf-8").read().split("\n")]
+# 1) columns = the positions where text most often starts after 2+ spaces (or at column 0)
+starts = collections.Counter()
+for l in lines:
+    for m in re.finditer(r"(?:^|\s{2,})(\S)", l):
+        starts[m.start(1)] += 1
+cols = sorted(p for p, _ in starts.most_common(3))
+print("columns start at", cols, file=sys.stderr)
+def cells(l):
+    edges = cols[1:] + [None]
+    return [l[a:b].strip() if b else l[a:].strip() for a, b in zip(cols, edges)] , l[:cols[1]]
+rows = []
+for l in lines[1:]:                       # line 0 = header
+    if not l.strip():
+        continue
+    (word, plural, meaning), left = cells(l)
+    if not word and not plural and rows:  # only the meaning column: continuation of the row above
+        prev = rows[-1]
+        ends_cut = prev["meaning"].endswith("-") if naive else re.search(r"[a-zäöüß]-$", prev["meaning"])
+        prev["meaning"] = prev["meaning"][:-1] + meaning if ends_cut else prev["meaning"] + " " + meaning
+        continue
+    if naive and rows and rows[-1]["word"].endswith("-"):   # "ends with -" = word cut in two?
+        rows[-1]["word"] = rows[-1]["word"][:-1] + word
+        continue
+    sub = len(left) - len(left.lstrip(" ")) > 0
+    rows.append({"word": word, "plural": plural, "meaning": meaning, "sub": sub})
+for r in rows:
+    print(json.dumps(r, ensure_ascii=False))
+~~~
+
+- [[(?:^|\s{2,})(\S)]] = أول حرف بعد أول السطر أو بعد مسافتين أو أكتر. [[m.start(1)]] مكانه بالحروف.
+- [[Counter.most_common(3)]] = أكتر ٣ أماكن، و [[sorted]] بالترتيب من الشمال: [[0, 20, 42]].
+- [[cells]] بتقطع السطر عند الأماكن دي، و [[left]] = الجزء قبل العمود التاني، عشان نشوف فيه إزاحة ولا لأ. **الإزاحة بتتقاس قبل [[strip()]]**.
+- سطر الكلمة والجمع فاضيين فيه = تكملة: بيتلزق في المعنى اللي فوق.
+- الكلمة المقسومة: الصف اللي فوق بيخلص بـ **حرف** وبعده [[-]] ([[[a-zäöüß]-$]]). [[der Ausländer, -]] قبل الشَرطة مسافة وفاصلة، فمش كلمة مقسومة.
+- [[--naive]] بيشغّل القاعدة الغلط: «أي حاجة بتخلص بـ [[-]] كملتها في السطر اللي بعده».
+
+## ٤. القاعدة الساذجة: صفّين اتخلطوا
+
+~~~text python3 parse.py words.txt --naive
+columns start at [0, 20, 42]
+{"word": "der Apfel", "plural": "die Äpfel", "meaning": "apple", "sub": false}
+{"word": "der Apfelsaft", "plural": "die Apfelsäfte", "meaning": "apple juice", "sub": true}
+{"word": "der Ausländer, die Bescheinigung", "plural": "die Ausländer", "meaning": "foreigner mation from an office", "sub": false}
+{"word": "das Rad", "plural": "die Räder", "meaning": "wheel; bike", "sub": false}
+...
+~~~
+
+[[der Ausländer, -]] اتفهم «كلمة مقسومة»، فالصف اللي بعده ([[die Bescheinigung]]) اتلزق فيه واختفى، وتكملة معناه ([[mation from an office]]) راحت لـ [[foreigner]]. غلطة واحدة في قاعدة ضيّعت صف وبوّظت التاني، **من غير أي error**.
+
+~~~text python3 parse.py words.txt
+{"word": "der Ausländer, -", "plural": "die Ausländer", "meaning": "foreigner", "sub": false}
+{"word": "die Bescheinigung", "plural": "die Bescheinigungen", "meaning": "a written confirmation from an office", "sub": false}
+{"word": "das Rad", "plural": "die Räder", "meaning": "wheel; bike", "sub": false}
+{"word": "das Fahrrad", "plural": "die Fahrräder", "meaning": "bicycle Ich fahre Rad.", "sub": true}
+{"word": "der Zug", "plural": "die Züge", "meaning": "train", "sub": false}
+~~~
+
+## ٥. المسافات في أول السطر بيانات
+
+~~~sh subs.sh
+#!/bin/sh
+# subs.sh WORDS.txt: list the indented (sub) entries
+echo "--- read -r:"
+while read -r line; do case $line in " "*) echo "SUB: $line";; esac; done < "$1"
+echo "--- IFS= read -r:"
+while IFS= read -r line; do case $line in " "*) echo "SUB: $line";; esac; done < "$1"
+~~~
+
+~~~text sh subs.sh words.txt   (Alpine و Git Bash نفس الناتج)
+--- read -r:
+--- IFS= read -r:
+SUB:   der Apfelsaft     die Apfelsäfte        apple juice
+SUB:                                           mation from an office
+SUB:   das Fahrrad       die Fahrräder         bicycle Ich fahre Rad.
+~~~
+
+- [[read]] بيشيل المسافات من أول السطر وآخره (لأنها في [[IFS]] الافتراضي). فـ [[read -r]] لوحده: ولا سطر بيبدأ بمسافة، والمدخلات الفرعية **اختفت كمعلومة** من غير error.
+- [[IFS= read -r]]: السطر زي ما هو. وفي الحالة الأصلية نفس الغلطة (قطع النص من نص السطر بعد ما اتعمله strip) خلّت كل صفحة كاملة تتفهم «فرعية».
+- ولاحظ [[mation from an office]] بتبدأ بمسافات هي كمان: الإزاحة لوحدها مش كفاية، لازم تشوف هي **قبل أنهي عمود** (المحلّل بيقيسها قبل العمود التاني).
+
+## ٦. وليه مش awk؟
+
+~~~text
+$ printf "die \303\204pfel\n" | awk '{print length($0)}'
+10
+~~~
+
+[[die Äpfel]] ٩ حروف، و [[awk]] (busybox في Alpine، و gawk في Git Bash من غير locale UTF-8) قال ١٠: بيعدّ بايتات، و [[Ä]] بايتين. [[pdftotext -layout]] بيرصّ الأعمدة بالحروف، فأي صف فيه umlaut أو عربي هيتقطع في المكان الغلط. Python بيعدّ حروف ([[str]]).
+
+## ٧. راجع بعينك اللي شكله غريب
+
+~~~python review.py
+"""review.py ROWS.jsonl: print rows a human should look at."""
+import json, re, sys
+for n, line in enumerate(open(sys.argv[1], encoding="utf-8"), 1):
+    r = json.loads(line)
+    why = []
+    if len(r["meaning"].split()) > 4: why.append("meaning > 4 words")
+    if re.search(r"[A-Z]", r["meaning"][1:]): why.append("capital letter inside meaning")
+    if re.search(r"[^\w\s,;.()'-]", r["word"] + r["meaning"]): why.append("odd symbol")
+    if r["word"].endswith("-"): why.append("word ends with -")
+    if why: print(f"row {n}: {r['word']!r} | {r['meaning']!r}  <- {', '.join(why)}")
+~~~
+
+~~~text python3 review.py rows.jsonl
+row 3: 'der Ausländer, -' | 'foreigner'  <- word ends with -
+row 4: 'die Bescheinigung' | 'a written confirmation from an office'  <- meaning > 4 words
+row 6: 'das Fahrrad' | 'bicycle Ich fahre Rad.'  <- capital letter inside meaning
+~~~
+
+- ٣ صفوف من ٧ تتبصّ عليهم بدل ٧. في قايمة ٢٠٠٠ كلمة ده الفرق بين مراجعة ساعة ومراجعة دقايق.
+- row 3 صح (الشَرطة معناها الجمع زي المفرد)، row 4 صح (المعنى طويل فعلًا)، و **row 6 غلط**: [[Ich fahre Rad.]] مثال لازق في المعنى بمسافة واحدة. مفيش قاعدة هتمسكه بأمان، العين هي اللي بتقرر.
+- القاعدة: أي قراية آلية من PDF = تخمين. اطبع الغريب وراجعه قبل ما تبني عليه.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[pdftotext]] من غير [[-layout]] | الصفوف بتتفرّق، كل عمود كتلة لوحده |
+| أماكن أعمدة ثابتة بالإيد ([[cut -c1-20]]) | PDF تاني أو صفحة تانية بأعمدة مختلفة شوية هيتقطع غلط |
+| «أي شَرطة في الآخر = كلمة مقسومة» | [[der Ausländer, -]] |
+| [[awk]] لحساب الأعمدة | بايتات مش حروف |
+| تثق في الناتج من غير مراجعة | [[bicycle Ich fahre Rad.]] |`,
+          deep: {
+            why: R`الـ PDF وصف لشكل الصفحة: «اكتب النص ده في النقطة دي بالخط ده». مفيش فيه جدول ولا صف ولا عمود ولا كلمة مقسومة. أي أداة بتطلّع منه «جدول» بتخمّن من الأماكن، والتخمين بيغلط في الحالات اللي الشكل فيها بيشبه حاجة تانية: شَرطة جمع شبه كسر كلمة، ومثال لازق شبه معنى طويل.`,
+            how: R`(١) [[pdftotext -layout]]. (٢) [[cat -A]] تبص على الشكل. (٣) الأعمدة = أكتر أماكن بيبدأ فيها نص بعد مسافتين، بالحروف مش بالبايتات. (٤) لكل سطر: الإزاحة قبل العمود التاني (قبل أي strip)، والخانات، والتكملة لو العمود الأخير بس. (٥) الكلمة المقسومة = حرف وبعده شَرطة في آخر الخانة **والسطر اللي بعده تكملة**. (٦) سكربت مراجعة بيطبع الغريب، وانت تقرر.`,
+            when: R`قوايم كلمات أو مصطلحات من كتاب، وفواتير وكشوف حساب، وجداول أسعار أو درجات، وأي PDF «فيه البيانات بس مش بتتنسخ». ولو الـ PDF صورة (scan) مفيهوش نص أصلًا: [[pdftotext]] هيطلّع فاضي، وده شغل OCR.`,
+            mistakes: R`- [[pdftotext]] من غير [[-layout]] لجدول.
+- [[while read -r]] من غير [[IFS=]] والإزاحة مهمة.
+- [[strip()]] قبل ما تقيس الإزاحة.
+- أي شَرطة في الآخر = كلمة مقسومة.
+- أعمدة بأرقام ثابتة.
+- [[awk]] أو [[cut -c]] على نص فيه حروف غير إنجليزي (بايتات).
+- تبني على الناتج من غير ما تراجع العينات الغريبة.`,
+          },
+          sol: R`اتجرّب في container (Alpine، poppler-utils 25.12 فيه [[pdftotext]] و [[pdfinfo]]، و Python 3.14.11)، و [[subs.sh]] و [[awk]] كمان في Git Bash على ويندوز 11. الـ PDF اتعمل بـ [[gen_pdf.py]] اللي في الشرح، والكلمات مخترعة للمعمل. على Ubuntu الباكدج اسمها [[poppler-utils]] برضه (من الوثائق).`,
+          ref: [
+            { t: "pdftotext (poppler) man page", url: "https://manpages.ubuntu.com/manpages/noble/man1/pdftotext.1.html" },
+            { t: "bash: read builtin (IFS, -r)", url: "https://www.gnu.org/software/bash/manual/bash.html#index-read" },
+            { t: "PDF 1.7 reference (text objects: BT, Td, Tj)", url: "https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf" },
+            { t: "Python collections.Counter", url: "https://docs.python.org/3/library/collections.html#collections.Counter" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في [[words.txt]] (ناتج [[-layout]])، [[while read -r line]] و [[case $line in " "*)]]: كام سطر هيطلع؟ ومع [[IFS=]]؟ وأنهي سطر من دول مش مدخل فرعي؟`, done: R`قلت: صفر، وبعدين ٣، و [[mation from an office]] مش فرعي (تكملة معنى).`, sol: R`الكود [[subs.sh]] في القسم ٥، والناتج:
+
+~~~text
+--- read -r:
+--- IFS= read -r:
+SUB:   der Apfelsaft     die Apfelsäfte        apple juice
+SUB:                                           mation from an office
+SUB:   das Fahrrad       die Fahrräder         bicycle Ich fahre Rad.
+~~~
+
+- [[read]] بيقسّم السطر بـ [[IFS]] (مسافة وtab وسطر جديد)، وبيشيل اللي منها في الأول والآخر. [[IFS=]] قبل الأمر = [[IFS]] فاضي للأمر ده بس، فمفيش حاجة تتشال.
+- [[mation from an office]] بيبدأ بمسافات بس النص بتاعه في عمود المعنى، يعني تكملة. الفرعي = إزاحة صغيرة **قبل** العمود التاني.
+- الغلطة الشائعة: تفتكر إن مفيش مدخلات فرعية في الملف، لأن السكربت مطلعش حاجة ومطلعش error.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** شغّل [[parse.py --naive]] وقول أنهي صفين اتبوّظوا وليه، وإيه السطر في الكود اللي عمل ده، وإزاي القاعدة الصح بتفرّق بين [[confir-]] و [[der Ausländer, -]].`, done: R`قلت: [[der Ausländer, -]] اتلزق فيه [[die Bescheinigung]]، و [[mation from an office]] راحت لـ [[foreigner]]، والسبب [[rows[-1]["word"].endswith("-")]]، والصح [[[a-zäöüß]-$]] وبس في التكملة.`, sol: R`~~~text python3 parse.py words.txt --naive   (السطر اللي اتبوّظ)
+{"word": "der Ausländer, die Bescheinigung", "plural": "die Ausländer", "meaning": "foreigner mation from an office", "sub": false}
+~~~
+
+- السطر الغلط: [[if naive and rows and rows[-1]["word"].endswith("-"):]]: أي كلمة بتخلص بـ [[-]] اتفهمت مقسومة، فالصف الجاي اتلزق فيها **واتمسح** (الـ [[continue]] منع إنه يبقى صف لوحده).
+- وبعدها [[mation from an office]] (تكملة) اتلزقت في آخر صف موجود: [[foreigner]]. غلطة جابت غلطة.
+- القاعدة الصح في [[parse.py]]: الكلمة المقسومة تتدوّر **بس** لما السطر الجاي تكملة (العمود الأخير بس)، و [[re.search(r"[a-zäöüß]-$", …)]] = حرف صغير وبعده شَرطة على طول. [[confir-]]: [[r]] وبعدها [[-]] ✓. [[der Ausländer, -]]: مسافة قبل الشَرطة ✗.
+- الغلطة الشائعة: تحل [[Ausländer]] باستثناء للكلمة دي. القاعدة لازم تتكلم عن الشكل (حرف + شَرطة + سطر تكملة)، مش كلمة بعينها.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية الشكل:** حوّل [[rows.jsonl]] لـ CSV ([[word,plural,meaning,sub]]) بحيث [[der Ausländer, -]] (فيه فاصلة) يفضل خانة واحدة، وافتحه بـ [[column]] أو اقراه تاني بـ Python وعدّ الصفوف.`, done: R`ملف [[words.csv]] فيه ٨ سطور (عنوان + ٧)، و [[der Ausländer, -]] بين [[""]]، وقرايته بـ [[csv.reader]] بتدّي ٤ خانات في كل صف.`, sol: R`~~~python to_csv.py
+import csv, json, sys
+rows = [json.loads(l) for l in open(sys.argv[1], encoding="utf-8")]
+with open("words.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.DictWriter(f, fieldnames=["word", "plural", "meaning", "sub"])
+    w.writeheader()
+    w.writerows(rows)
+back = list(csv.reader(open("words.csv", encoding="utf-8")))
+print(len(back), "lines,", {len(r) for r in back}, "fields each")
+~~~
+
+~~~text الناتج
+$ python3 to_csv.py rows.jsonl
+8 lines, {4} fields each
+$ sed -n '4p' words.csv
+"der Ausländer, -",die Ausländer,foreigner,False
+~~~
+
+- [[csv.DictWriter]] بيحط [[""]] حوالين أي خانة فيها فاصلة لوحده. لو كتبتها بـ [[",".join]] كان [[der Ausländer, -]] هيبقى خانتين والصف كله يتزحزح.
+- [[newline=""]] في [[open]]: الوثائق بتطلبها مع [[csv]]، عشان الموديول هو اللي يتحكم في نهايات السطور.
+- [[{len(r) for r in back}]] = مجموعة أطوال الصفوف. [[{4}]] = كل الصفوف ٤ خانات.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[review.py]] زوّد عليه: لو عمود الجمع مش بيبدأ بـ [[die]] (أدوات التعريف في الجمع الألماني دايمًا [[die]]) يتطبع [[plural without die]]، وفي الآخر سطر ملخّص: كام صف اتراجع من كام. وجرّبه على صف متبوّظ معمول بإيدك.`, done: R`على [[rows.jsonl]]: نفس الـ ٣ صفوف وآخر سطر [[3 of 7 rows need a look]]. ولما تزوّد صف [[{"word": "der Tisch", "plural": "Tische", …}]]: [[plural without die]] و [[4 of 8]].`, sol: R`~~~python review2.py
+"""review2.py ROWS.jsonl: print rows a human should look at, and a summary."""
+import json, re, sys
+total = flagged = 0
+for n, line in enumerate(open(sys.argv[1], encoding="utf-8"), 1):
+    r = json.loads(line); total += 1
+    why = []
+    if len(r["meaning"].split()) > 4: why.append("meaning > 4 words")
+    if re.search(r"[A-Z]", r["meaning"][1:]): why.append("capital letter inside meaning")
+    if re.search(r"[^\w\s,;.()'-]", r["word"] + r["meaning"]): why.append("odd symbol")
+    if r["word"].endswith("-"): why.append("word ends with -")
+    if r["plural"] and not r["plural"].startswith("die "): why.append("plural without die")
+    if why:
+        flagged += 1
+        print(f"row {n}: {r['word']!r} | {r['meaning']!r}  <- {', '.join(why)}")
+print(f"{flagged} of {total} rows need a look")
+~~~
+
+~~~text الناتج
+$ python3 review2.py rows.jsonl
+row 3: 'der Ausländer, -' | 'foreigner'  <- word ends with -
+row 4: 'die Bescheinigung' | 'a written confirmation from an office'  <- meaning > 4 words
+row 6: 'das Fahrrad' | 'bicycle Ich fahre Rad.'  <- capital letter inside meaning
+3 of 7 rows need a look
+$ cp rows.jsonl bad.jsonl; echo '{"word": "der Tisch", "plural": "Tische", "meaning": "table", "sub": false}' >> bad.jsonl
+$ python3 review2.py bad.jsonl | tail -2
+row 8: 'der Tisch' | 'table'  <- plural without die
+4 of 8 rows need a look
+~~~
+
+- [[r["plural"] and …]]: خانة الجمع الفاضية (كلمة ملهاش جمع) مش غلط.
+- الملخّص بيقولك حجم المراجعة قبل ما تبدأ، ولو الرقم كبير قوي يبقى المحلّل نفسه غلط مش الصفوف.
+- القواعد دي مش بتصلّح، بتشاور. القرار ليك.` },
+          ],
+        },
       ],
     }
 ]);
