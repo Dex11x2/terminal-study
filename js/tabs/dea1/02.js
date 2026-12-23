@@ -1041,11 +1041,11 @@ Ich sehe nie fern. || لا أشاهد التلفاز أبدًا.
 - immer *
 - manchmal
 > «كل صباح دون استثناء» = [[immer]].
-? Ich rauche ___. Das ist ungesund. || لا أدخّن أبدًا. هذا مضرّ بالصحة.
+? Ich sehe ___ fern. Ich habe keinen Fernseher. || لا أشاهد التلفاز أبدًا، فليس لديّ جهاز تلفاز.
 - nie *
 - oft
 - immer
-> «لا … أبدًا» = [[nie]]، وليس في الجملة [[nicht]].
+> ليس لديه تلفاز، فهو لا يشاهده أبدًا = [[nie]]. ولاحظ مكانها: بعد الفعل وقبل [[fern]].
 ~~~
 
 ## ترتيب الأحداث في اليوم
@@ -1088,7 +1088,7 @@ zweimal | مرتين | Ich rufe zweimal an. | سأتصل مرتين.
 
 ~~~fill Ergänzen Sie. (أكمل)
 Ich lerne [schon] lange Deutsch. || أتعلّم الألمانية منذ مدة طويلة.
-Ich trinke [zweimal] am Tag Kaffee. || أشرب القهوة مرتين في اليوم.
+Ich trinke am Morgen und am Abend Kaffee, also [zweimal] am Tag. || أشرب القهوة في الصباح وفي المساء، أي مرتين في اليوم.
 Ich war nur [einmal] in Wien. || ذهبت إلى ڤيينا مرة واحدة فقط.
 ~~~
 

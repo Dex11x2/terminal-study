@@ -208,7 +208,7 @@ act:informationsaustausch-benennen-definieren-identifizieren | 4.1 | Das ist
 act:informationsaustausch-beschreiben | 4.4 | sieht .{0,20} aus
 act:informationsaustausch-erklaren | 9.5 | Das heißt|bedeutet
 act:informationsaustausch-berichten | 6.5 | gestern
-act:informationsaustausch-mitteilung-ankundigung | 2.6 | رسايل صوتية
+act:informationsaustausch-mitteilung-ankundigung | 2.6 | رسايل صوتية|رسائل صوتية
 act:informationsaustausch-nachfrage | 1.3 | Wie bitte
 act:informationsaustausch-zweck-und-bestimmung-angeben | 10.4 | Wofür
 act:informationsaustausch-wissen-unwissen | 4.7 | weiß es nicht
@@ -580,7 +580,7 @@ cefr:1177 | 1.2 | ~~~de
 cefr:1193 | 1.3 | نطق
 cefr:1201 | 1.3 | نطق
 cefr:1202 | 1.3 | نطق
-cefr:1210 | 2.4 | Betonung|نبرة|الضغط على
+cefr:1210 | 2.4 | Betonung|نبرة|نبر|الضغط على
 cefr:1220 | 1.3 | ~~~dictate
 cefr:1221 | 1.3 | buchstabier
 cefr:1222 | 1.3 | علامة الاستفهام|Fragezeichen|النقطة
