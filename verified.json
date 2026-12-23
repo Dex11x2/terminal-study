@@ -3720,9 +3720,9 @@
   "on": "Windows 11 cmd.exe (lab.bat, netsh /? help), Docker ubuntu:24.04 (ip, lab-net.sh)"
  },
  "cmd|netstat -ano": {
-  "hash": "237757a9df02",
+  "hash": "6fc5c99fb3dc",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|nslookup": {
   "hash": "94d0b9a89df9",
@@ -3845,9 +3845,9 @@
   "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
  },
  "cmd|start": {
-  "hash": "920e010e8dbd",
+  "hash": "9ddd674c89c2",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|subst": {
   "hash": "41add3d68346",
@@ -3855,9 +3855,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|systeminfo / whoami": {
-  "hash": "5300576d9f4f",
+  "hash": "9daf963afc30",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|takeown": {
   "hash": "b8bb87b8f8c0",
@@ -3865,9 +3865,9 @@
   "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|tasklist / taskkill": {
-  "hash": "03400408a2b8",
+  "hash": "8bd1fc1a45ed",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|timeout و ping": {
   "hash": "a0c1b193e94b",
