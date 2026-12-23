@@ -19,10 +19,383 @@ MORE("ps", [
       lab: R`New-Item -ItemType Directory "$HOME\lab\wincase" -Force | Out-Null
 Set-Location "$HOME\lab\wincase"`,
       projects: [
-        { lvl: 'صغير', t: R`[[where-am-i.ps1]]: أنا فين وبأنهي صلاحية؟`, what: R`سكربت بيطبع في سطور قليلة: النسخة ([[$PSVersionTable.PSVersion]]) والـ edition، وأدمن ولا لأ (بـ [[IsInRole]])، ومستوى الـ integrity من [[whoami /groups]]، والمسار الحقيقي لسطح المكتب والمستندات من [[[Environment]::GetFolderPath()]]، والـ encoding اللي [[>]] بيكتب بيه في النسخة دي. من دروس «تجربة أدمن» و «لوج UTF-16».`, done: R`في [[pwsh]] و [[powershell]] بيشتغل من غير ولا سطر أحمر، وسطر الـ encoding بيقول [[utf-16le]] في 5.1 و [[utf-8]] في 7 (بيكتب ملف تجربة ويقرا أول bytes منه)، ومسار سطح المكتب هو اللي [[Test-Path]] بيرجّع له [[True]].` },
-        { lvl: 'صغير', t: R`[[fix-encoding.ps1]]: لاقي الملفات الـ UTF-16 وحوّلها`, what: R`بياخد فولدر، ويدوّر على كل [[*.log]] و [[*.txt]] و [[*.csv]] اللي أول bytes فيها [[FF FE]] أو [[FE FF]]، ويطبع اسمها وحجمها. ومع [[-Fix]] بيعمل نسخة [[.bak]] ويكتب الملف UTF-8 من غير BOM. من درس «لوج UTF-16».`, done: R`على فولدر فيه ٣ ملفات (واحد من 5.1 بـ [[>]] وواحد UTF-8 وواحد فاضي) بيطلّع الأول بس، وبعد [[-Fix]] الـ [[grep]] من Git Bash بيلاقي الكلمة فيه، وتشغيله تاني مبيلاقيش حاجة يصلّحها.` },
-        { lvl: 'متوسط', t: R`[[snapshot.ps1]]: صورة قبل وبعد بالأرقام`, what: R`بياخد اسم كارت واسم عملية ومدة، ويطبع ويكتب CSV فيه: حزم/ثانية داخل وخارج، و KB/s، و CPU% (مرة على core واحد ومرة زي Task Manager)، والرام، وعدد UDP و TCP sockets للعملية، و [[ParentProcessId]]. ومع ملفين CSV بيطبع الفرق بالنسبة. من درس «قيس قبل ما تغيّر».`, done: R`على عملية [[pwsh]] بتلف في loop وفاتحة ٣٠٠ socket الجدول بيقول CPU قريب من 100% و 300 UDP، وبعد ما توقفها الجدول التاني صفر، والمقارنة بتطلع النسبة صح، والأرقام مكتوبة بـ [[{0:N0}]].` },
-        { lvl: 'متوسط', t: R`[[task-audit.ps1]]: مهام بمسارات من غير تنصيص`, what: R`بيقرا كل المهام بـ [[Get-ScheduledTask]] (قراية بس)، ولكل [[Exec]] action بيطبع [[Execute]] و [[Arguments]]، ويعلّم [[WARN]] لو المسار فيه مسافة ومش متنصّص، أو الملف مش موجود بعد [[ExpandEnvironmentVariables]]. من درس «schtasks و المسافات».`, done: R`بيخلص على جهازك من غير أدمن ومن غير ما يغيّر حاجة، وبيطبع عدد المهام اللي اتفحصت، ولو اديته مهمة تجربة في XML ملف (من [[schtasks /Query /XML]] متعدّل بإيدك) مسارها [[C:\Program Files\Lab\app.exe]] من غير تنصيص بيعلّمها [[WARN]].` },
+        { lvl: 'صغير', t: R`[[where-am-i.ps1]]: أنا فين وبأنهي صلاحية؟`, what: R`سكربت بيطبع في سطور قليلة: النسخة ([[$PSVersionTable.PSVersion]]) والـ edition، وأدمن ولا لأ (بـ [[IsInRole]])، ومستوى الـ integrity من [[whoami /groups]]، والمسار الحقيقي لسطح المكتب والمستندات من [[[Environment]::GetFolderPath()]]، والـ encoding اللي [[>]] بيكتب بيه في النسخة دي. من دروس «تجربة أدمن» و «لوج UTF-16».`, done: R`في [[pwsh]] و [[powershell]] بيشتغل من غير ولا سطر أحمر، وسطر الـ encoding بيقول [[utf-16le]] في 5.1 و [[utf-8]] في 7 (بيكتب ملف تجربة ويقرا أول bytes منه)، ومسار سطح المكتب هو اللي [[Test-Path]] بيرجّع له [[True]].`, sol: R`**الفكرة:** ٦ أسئلة، كل واحد بأمر قراية بس، والناتج سطر لكل سؤال. ده أول حاجة تشغّلها لما حد يقولك «السكربت بيشتغل عندي ومش عنده».
+
+~~~powershell where-am-i.ps1
+# أنا فين وبأنهي صلاحية؟ قراية بس
+$v = $PSVersionTable
+$id = [Security.Principal.WindowsIdentity]::GetCurrent()
+$admin = ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+
+# whoami بالمسار الكامل: في Git Bash فيه whoami تاني (/usr/bin/whoami) مبيعرفش /groups
+$whoami = Join-Path $env:SystemRoot 'System32\whoami.exe'
+$label = & $whoami /groups /fo csv | ConvertFrom-Csv |
+    Where-Object { $_.'Group Name' -like 'Mandatory Label\*' } |
+    Select-Object -First 1 -ExpandProperty 'Group Name'
+$integrity = if ($label) { $label -replace '^Mandatory Label\\', '' } else { 'مش معروف' }
+
+# الـ encoding بتاع > في النسخة دي: نكتب ملف تجربة ونقرا أول bytes
+$probe = Join-Path ([IO.Path]::GetTempPath()) "where-am-i-$PID.txt"
+'x' > $probe
+$b = [IO.File]::ReadAllBytes($probe)
+Remove-Item -LiteralPath $probe
+$enc = if ($b.Length -ge 2 -and $b[0] -eq 0xFF -and $b[1] -eq 0xFE) { 'utf-16le' }
+       elseif ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) { 'utf-8 (BOM)' }
+       else { 'utf-8' }
+$hex = ($b | Select-Object -First 4 | ForEach-Object { $_.ToString('X2') }) -join ' '
+
+$desk = [Environment]::GetFolderPath('Desktop')
+$docs = [Environment]::GetFolderPath('MyDocuments')
+
+'PowerShell : {0} ({1})' -f $v.PSVersion, $v.PSEdition
+'أدمن       : {0}' -f $admin
+'Integrity  : {0}' -f $integrity
+'Desktop    : {0}  (موجود: {1})' -f $desk, (Test-Path -LiteralPath $desk)
+'Documents  : {0}  (موجود: {1})' -f $docs, (Test-Path -LiteralPath $docs)
+'> بيكتب    : {0}  (أول bytes: {1})' -f $enc, $hex
+~~~
+
+**الحتت المهمة:**
+
+- **[[IsInRole(...Administrator)]]:** بيسأل «التوكن بتاع العملية دي فيه Administrators؟». في نافذة عادية بيقول [[False]] حتى لو اليوزر أدمن، لأن UAC بيدّي توكن محدود (درس «تجربة أدمن»).
+- **[[whoami.exe]] بالمسار الكامل:** لو السكربت اتشغّل من pwsh اتفتح من Git Bash، [[whoami]] لوحده بيطلع [[/usr/bin/whoami]] بتاع Git، ومبيعرفش [[/groups]].
+- **[[/fo csv | ConvertFrom-Csv]]:** بيرجّع objects بدل نص بأعمدة، فنفلتر بـ [[Group Name]]. سطر [[Mandatory Label\...]] هو مستوى الـ integrity: [[Medium]] نافذة عادية، و [[High]] أدمن.
+- **[[$PID]] في اسم ملف التجربة:** لو نسختين اشتغلوا مع بعض، كل واحدة بملفها. وبيتمسح بعد القراية.
+- **[[GetTempPath()]]:** فولدر الـ TEMP، مش سطح المكتب ولا فولدر شغلك.
+
+**التشغيل:**
+
+~~~text اتشغّل فعلًا · pwsh -NoProfile -File .\where-am-i.ps1 (PowerShell 7.7)
+PowerShell : 7.7.1 (Core)
+أدمن       : False
+Integrity  : Medium Mandatory Level
+Desktop    : C:\Users\student\OneDrive\Desktop  (موجود: True)
+Documents  : C:\Users\student\OneDrive\Documents  (موجود: True)
+> بيكتب    : utf-8  (أول bytes: 78 0D 0A)
+~~~
+
+~~~text اتشغّل فعلًا · powershell -NoProfile -File .\where-am-i.ps1 (Windows PowerShell 5.1)
+PowerShell : 5.1.26100.10248 (Desktop)
+أدمن       : False
+Integrity  : Medium Mandatory Level
+Desktop    : C:\Users\student\OneDrive\Desktop  (موجود: True)
+Documents  : C:\Users\student\OneDrive\Documents  (موجود: True)
+> بيكتب    : utf-16le  (أول bytes: FF FE 78 00)
+~~~
+
+**الشروط:** النسختين من غير ولا سطر أحمر. سطر الـ encoding [[utf-16le]] في 5.1 و [[utf-8]] في 7، وده من ملف اتكتب واتقرا فعلًا مش من رقم النسخة. وسطح المكتب [[OneDrive\Desktop]] و [[Test-Path]] عليه [[True]].` },
+        { lvl: 'صغير', t: R`[[fix-encoding.ps1]]: لاقي الملفات الـ UTF-16 وحوّلها`, what: R`بياخد فولدر، ويدوّر على كل [[*.log]] و [[*.txt]] و [[*.csv]] اللي أول bytes فيها [[FF FE]] أو [[FE FF]]، ويطبع اسمها وحجمها. ومع [[-Fix]] بيعمل نسخة [[.bak]] ويكتب الملف UTF-8 من غير BOM. من درس «لوج UTF-16».`, done: R`على فولدر فيه ٣ ملفات (واحد من 5.1 بـ [[>]] وواحد UTF-8 وواحد فاضي) بيطلّع الأول بس، وبعد [[-Fix]] الـ [[grep]] من Git Bash بيلاقي الكلمة فيه، وتشغيله تاني مبيلاقيش حاجة يصلّحها.`, sol: R`~~~powershell fix-encoding.ps1
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$Path,
+    [switch]$Fix
+)
+# المسار الكامل الأول: [IO.File] بيحسب المسارات النسبية من فولدر البروسيس مش من $PWD
+$root = (Resolve-Path -LiteralPath $Path -ErrorAction Stop).Path
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$found = 0
+Get-ChildItem -LiteralPath $root -File -Recurse |
+    Where-Object { $_.Extension -in '.log', '.txt', '.csv' } |
+    ForEach-Object {
+        $f = $_
+        $head = New-Object byte[] 2
+        $fs = [IO.File]::OpenRead($f.FullName)
+        try { $n = $fs.Read($head, 0, 2) } finally { $fs.Dispose() }
+        $enc = if ($n -eq 2 -and $head[0] -eq 0xFF -and $head[1] -eq 0xFE) { [Text.Encoding]::Unicode }
+               elseif ($n -eq 2 -and $head[0] -eq 0xFE -and $head[1] -eq 0xFF) { [Text.Encoding]::BigEndianUnicode }
+               else { $null }
+        if (-not $enc) { return }
+        $found++
+        $kind = if ($head[0] -eq 0xFF) { 'utf-16le' } else { 'utf-16be' }
+        if ($Fix) {
+            Copy-Item -LiteralPath $f.FullName -Destination "$($f.FullName).bak" -Force
+            $text = [IO.File]::ReadAllText($f.FullName, $enc)
+            [IO.File]::WriteAllText($f.FullName, $text, $utf8NoBom)
+            '{0}  {1}  {2:N0} bytes -> {3:N0} bytes (اتعمل {0}.bak)' -f $f.Name, $kind, $f.Length, (Get-Item -LiteralPath $f.FullName).Length
+        } else {
+            '{0}  {1}  {2:N0} bytes' -f $f.Name, $kind, $f.Length
+        }
+    }
+"لقيت: $found"
+~~~
+
+**الحتت المهمة:**
+
+- **[[Resolve-Path]] في الأول:** [[[IO.File]]] بيحسب المسار النسبي من فولدر البروسيس، مش من [[$PWD]] (الفخ اللي في درس «مسار فيه مسافة»). و [[FullName]] بتاع [[Get-ChildItem]] كامل أصلًا.
+- **[[Where-Object { $_.Extension -in ... }]] مش [[-Include]]:** [[-Include]] مع [[-LiteralPath]] سلوكه بيختلف بين النسخ. الفلتر بعدها واضح وواحد في الاتنين.
+- **بيقرا ٢ bytes بس** بـ [[FileStream]]، ومبيحمّلش الملف. وملف فاضي ([[$n = 0]]) بيعدّي.
+- **[[return]] جوه [[ForEach-Object]]:** بيعدّي للملف اللي بعده (زي [[continue]]).
+- **[[UTF8Encoding($false)]]:** [[$false]] = من غير BOM. ده الطريق الوحيد في 5.1، لأن [[-Encoding UTF8]] هناك بيكتب BOM.
+- **[[.bak]] قبل الكتابة:** لو حاجة غلطت، الأصل موجود. وامتداده [[.bak]] فمش هيتفحص تاني.
+
+**المعمل:** فولدر اسمه فيه مسافة وجواه ٣ ملفات: [[a.log]] من 5.1 بـ [[>]]، و [[b.txt]] UTF-8، و [[c.csv]] فاضي:
+
+~~~powershell
+New-Item -ItemType Directory 'logs dir' -Force | Out-Null
+powershell -NoProfile -Command "'connected','ERROR route add failed' > 'logs dir\a.log'"
+[IO.File]::WriteAllText("$PWD\logs dir\b.txt", "ERROR in utf8$__btr$__btn", (New-Object System.Text.UTF8Encoding($false)))
+New-Item 'logs dir\c.csv' -ItemType File | Out-Null
+.\fix-encoding.ps1 -Path '.\logs dir'
+bash -c 'grep -c ERROR "logs dir/a.log"; echo "grep exit=$?"'
+.\fix-encoding.ps1 -Path '.\logs dir' -Fix
+bash -c 'grep ERROR "logs dir/a.log"; echo "grep exit=$?"; file "logs dir/a.log" "logs dir/a.log.bak"'
+.\fix-encoding.ps1 -Path '.\logs dir' -Fix
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (والـ bash -c بيشغّل Git Bash)
+a.log  utf-16le  72 bytes
+لقيت: 1
+0
+grep exit=1
+a.log  utf-16le  72 bytes -> 35 bytes (اتعمل a.log.bak)
+لقيت: 1
+ERROR route add failed
+grep exit=0
+logs dir/a.log:     ASCII text, with CRLF line terminators
+logs dir/a.log.bak: Unicode text, UTF-16, little-endian text, with CRLF line terminators
+لقيت: 0
+~~~
+
+**القراية:**
+
+1. الفحص لقى [[a.log]] بس. [[b.txt]] (UTF-8) و [[c.csv]] (فاضي) عدّوا.
+2. [[grep]] قبل الإصلاح: [[0]] وكود 1.
+3. بعد [[-Fix]] الحجم نزل من 72 لـ 35 byte (نص بالظبط وشوية، لأن BOM الـ ٢ byte اتشال)، و [[grep]] لقى السطر، و [[file]] بيقول [[ASCII text]]. والنسخة [[.bak]] لسه UTF-16.
+4. التشغيل التالت: [[لقيت: 0]]، مفيش حاجة تتصلّح.
+
+في 5.1 سطور السكربت نفسها طلعت بالظبط زي فوق. أما سطور [[bash -c '...'"..."...']]، فـ 5.1 قسم الـ argument بتاعها وطلّع [[grep: logs: No such file or directory]]. ده نفس فخ التنصيص اللي في درس «schtasks و المسافات»، فالتأكيد بـ Git Bash اتعمل من 7.` },
+        { lvl: 'متوسط', t: R`[[snapshot.ps1]]: صورة قبل وبعد بالأرقام`, what: R`بياخد اسم كارت واسم عملية ومدة، ويطبع ويكتب CSV فيه: حزم/ثانية داخل وخارج، و KB/s، و CPU% (مرة على core واحد ومرة زي Task Manager)، والرام، وعدد UDP و TCP sockets للعملية، و [[ParentProcessId]]. ومع ملفين CSV بيطبع الفرق بالنسبة. من درس «قيس قبل ما تغيّر».`, done: R`على عملية [[pwsh]] بتلف في loop وفاتحة ٣٠٠ socket الجدول بيقول CPU قريب من 100% و 300 UDP، وبعد ما توقفها الجدول التاني صفر، والمقارنة بتطلع النسبة صح، والأرقام مكتوبة بـ [[{0:N0}]].`, sol: R`~~~powershell snapshot.ps1
+[CmdletBinding(DefaultParameterSetName = 'Measure')]
+param(
+    [Parameter(ParameterSetName = 'Measure', Mandatory)][int]$Id,
+    [Parameter(ParameterSetName = 'Measure')][string]$Adapter,
+    [Parameter(ParameterSetName = 'Measure')][int]$Seconds = 5,
+    [Parameter(ParameterSetName = 'Measure')][string]$Csv,
+    [Parameter(ParameterSetName = 'Compare', Mandatory)][string]$Before,
+    [Parameter(ParameterSetName = 'Compare', Mandatory)][string]$After
+)
+$cols = 'InPps', 'OutPps', 'InKBps', 'CpuCore', 'CpuTotal', 'RamMB', 'Udp', 'Tcp'
+
+if ($PSCmdlet.ParameterSetName -eq 'Compare') {
+    $a = Import-Csv -LiteralPath $Before
+    $b = Import-Csv -LiteralPath $After
+    foreach ($c in $cols) {
+        $x = [double]$a.$c; $y = [double]$b.$c
+        $change = if ($x -eq 0) { if ($y -eq 0) { '0%' } else { 'من صفر' } }
+                  else { '{0:+0;-0;0}%' -f ((($y - $x) / $x) * 100) }
+        [pscustomobject]@{ Metric = $c; Before = '{0:N1}' -f $x; After = '{0:N1}' -f $y; Change = $change }
+    }
+    return
+}
+
+# الكارت: لو متحددش، اللي عليه الـ default route (مش أول كارت Up: ممكن يبقى virtual)
+if (-not $Adapter) {
+    $Adapter = (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction Stop | Sort-Object RouteMetric | Select-Object -First 1).InterfaceAlias
+}
+$p = Get-Process -Id $Id -ErrorAction Stop
+$s1 = Get-NetAdapterStatistics -Name $Adapter -ErrorAction Stop
+$c1 = $p.TotalProcessorTime.TotalSeconds
+Start-Sleep -Seconds $Seconds
+$p.Refresh()
+$s2 = Get-NetAdapterStatistics -Name $Adapter
+$cpuCore = (($p.TotalProcessorTime.TotalSeconds - $c1) / $Seconds) * 100
+
+$row = [pscustomobject]@{
+    Time     = (Get-Date).ToString('HH:mm:ss')
+    Id       = $p.Id
+    ParentId = (Get-CimInstance Win32_Process -Filter "ProcessId=$($p.Id)").ParentProcessId
+    InPps    = [math]::Round(($s2.ReceivedUnicastPackets - $s1.ReceivedUnicastPackets) / $Seconds)
+    OutPps   = [math]::Round(($s2.SentUnicastPackets - $s1.SentUnicastPackets) / $Seconds)
+    InKBps   = [math]::Round(($s2.ReceivedBytes - $s1.ReceivedBytes) / 1KB / $Seconds, 1)
+    CpuCore  = [math]::Round($cpuCore)
+    CpuTotal = [math]::Round($cpuCore / [Environment]::ProcessorCount, 1)
+    RamMB    = [math]::Round($p.WorkingSet64 / 1MB)
+    Udp      = @(Get-NetUDPEndpoint -OwningProcess $p.Id -ErrorAction SilentlyContinue).Count
+    Tcp      = @(Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue).Count
+}
+if ($Csv) {
+    # 5.1 محتاج -NoTypeInformation، و 7.7 بيطلّع عليه WARNING إنه obsolete
+    if ($PSVersionTable.PSVersion.Major -ge 6) { $row | Export-Csv -LiteralPath $Csv }
+    else { $row | Export-Csv -LiteralPath $Csv -NoTypeInformation }
+}
+'{0} id={1} parent={2} | in {3:N0} pps  out {4:N0} pps  {5:N1} KB/s | cpu {6:N0}% (Task Manager {7:N1}%) | ram {8:N0} MB | udp {9:N0} tcp {10:N0}' -f $__bt
+    $row.Time, $row.Id, $row.ParentId, $row.InPps, $row.OutPps, $row.InKBps, $row.CpuCore, $row.CpuTotal, $row.RamMB, $row.Udp, $row.Tcp
+~~~
+
+**التصميم:**
+
+- **parameter sets:** [[Measure]] ([[-Id]] و [[-Seconds]] و [[-Csv]]) و [[Compare]] ([[-Before]] و [[-After]]). [[$PSCmdlet.ParameterSetName]] بيقول أنهي واحد اتطلب، فمتقدرش تخلط بينهم بالغلط.
+- **[[-Id]] مش اسم:** عشان ممكن يبقى فيه ١٠ عمليات [[pwsh]] (الفخ اللي في درس «قيس قبل ما تغيّر»).
+- **الكارت:** اللي عليه الـ default route، مش أول كارت شغّال (ممكن يطلع virtual).
+- **CPU:** [[TotalProcessorTime]] قبل وبعد، ÷ الثواني × 100 = على core واحد، و ÷ عدد الـ cores = زي Task Manager. و [[Refresh()]] قبل القراية التانية، عشان الرام محفوظة في الـ object.
+- **[[ParentId]]** من [[Win32_Process]]، لأن [[Get-Process]] في 5.1 مالوش [[Parent]].
+- **[[Export-Csv]] بشرط على النسخة:** 5.1 محتاج [[-NoTypeInformation]] (وإلا أول سطر [[#TYPE ...]])، و 7.7 بيطلّع WARNING إنه obsolete لو اتكتب.
+- **المقارنة:** النسبة = (بعد − قبل) ÷ قبل. ولو «قبل» صفر، القسمة مش ممكنة فبيكتب [[من صفر]].
+
+**المعمل:** عملية [[pwsh]] بتفتح ٣٠٠ UDP socket على [[127.0.0.1]] وتلف ١٢ ثانية، وبعدين تقفلهم وتنام. صورة وهي بتلف، وصورة بعد ما هديت، ومقارنة:
+
+~~~powershell
+$code = '$l = 1..300 | ForEach-Object { [Net.Sockets.UdpClient]::new([Net.IPEndPoint]::new([Net.IPAddress]::Loopback, 0)) }; $end = (Get-Date).AddSeconds(12); $x = 0; while ((Get-Date) -lt $end) { $x++ }; $l | ForEach-Object { $_.Dispose() }; Start-Sleep 60'
+$busy = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', $code -PassThru -WindowStyle Hidden
+try {
+    Start-Sleep 3
+    .\snapshot.ps1 -Id $busy.Id -Seconds 5 -Csv before.csv
+    Start-Sleep 7
+    .\snapshot.ps1 -Id $busy.Id -Seconds 5 -Csv after.csv
+    .\snapshot.ps1 -Before before.csv -After after.csv | Format-Table -AutoSize
+} finally { Stop-Process -Id $busy.Id -ErrorAction SilentlyContinue }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+01:04:27 id=39472 parent=8120 | in 15 pps  out 18 pps  3.2 KB/s | cpu 101% (Task Manager 6.3%) | ram 175 MB | udp 300 tcp 0
+01:04:41 id=39472 parent=8120 | in 13 pps  out 14 pps  3.0 KB/s | cpu 0% (Task Manager 0.0%) | ram 183 MB | udp 0 tcp 0
+
+Metric   Before After Change
+------   ------ ----- ------
+InPps    15.0   13.0  -13%
+OutPps   18.0   14.0  -22%
+InKBps   3.2    3.0   -6%
+CpuCore  101.0  0.0   -100%
+CpuTotal 6.3    0.0   -100%
+RamMB    175.0  183.0 +5%
+Udp      300.0  0.0   -100%
+Tcp      0.0    0.0   0%
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (نفس الأوامر)
+01:04:56 id=36156 parent=27524 | in 22 pps  out 23 pps  6.5 KB/s | cpu 101% (Task Manager 6.3%) | ram 186 MB | udp 300 tcp 0
+01:05:09 id=36156 parent=27524 | in 11 pps  out 13 pps  0.8 KB/s | cpu 0% (Task Manager 0.0%) | ram 197 MB | udp 0 tcp 0
+...
+CpuCore  101.0  0.0   -100% 
+Udp      300.0  0.0   -100% 
+~~~
+
+**القراية:**
+
+- **CPU:** 101% على core واحد وقت اللفة = core كامل. و Task Manager كان هيقول 6.3% بس (÷ 16 core). وبعدها صفر.
+- **الـ sockets:** 300 وبعدها 0. و TCP صفر طول الوقت، لأنها UDP بس.
+- **الحزم والـ KB/s:** دي للكارت كله، مش للعملية لوحدها، لأن ويندوز مبيعدّش الحزم لكل عملية. فاللي اتغيّر فيها حركة الجهاز العادية، مش العملية (الـ sockets دي على [[127.0.0.1]] ومبتعدّيش على الكارت). والنسبة بتقولك ده: [[-13%]] و [[-50%]] بين تشغيلتين، يعني ضوضاء.
+- **الرام** زادت شوية بعد ما الـ sockets اتقفلت: الـ garbage collector مش بيرجّع الذاكرة لويندوز على طول. فرقم الرام لوحده مش دليل على تسريب.
+
+و [[before.csv]] من 5.1 أوله [["Time","Id","ParentId","InPps",...]] من غير سطر [[#TYPE]].` },
+        { lvl: 'متوسط', t: R`[[task-audit.ps1]]: مهام بمسارات من غير تنصيص`, what: R`بيقرا كل المهام بـ [[Get-ScheduledTask]] (قراية بس)، ولكل [[Exec]] action بيطبع [[Execute]] و [[Arguments]]، ويعلّم [[WARN]] لو البرنامج مش موجود بعد [[ExpandEnvironmentVariables]] (ده شكل [[/TR]] اللي اتقسم غلط)، و [[INFO]] لو المسار فيه مسافة ومش متنصّص بس موجود ([[Execute]] خانة لوحدها فده سليم). من درس «schtasks و المسافات».`, done: R`بيخلص على جهازك من غير أدمن ومن غير ما يغيّر حاجة، وبيطبع عدد المهام اللي اتفحصت، ولو اديته ملفات XML تجربة (من [[schtasks /Query /XML]] متعدّلين بإيدك): [[Command]] = [[C:\Program]] و [[Arguments]] = [[Files\Lab\app.exe --autostart]] بيعلّمه [[WARN]]، وبرنامج موجود مساره فيه مسافة بيعلّمه [[INFO]] مش [[WARN]].`, sol: R`**تعديل على المواصفات:** الأول كانت [[WARN]] لأي مسار فيه مسافة ومش متنصّص. بس التجربة في درس «schtasks و المسافات» طلّعت إن ده بيعلّم مهام سليمة: [[Execute]] خانة لوحدها، والمسافة جواها مش مشكلة. فـ [[WARN]] بقت «البرنامج مش موجود»، والمسافة من غير تنصيص بقت [[INFO]].
+
+~~~powershell task-audit.ps1
+# بيفحص برامج مهام Task Scheduler: قراية بس
+[CmdletBinding()]
+param(
+    [string[]]$XmlPath   # ملفات XML (من schtasks /Query /XML) بدل مهام الجهاز، للتجربة
+)
+function Test-Program([string]$Execute) {
+    $path = [Environment]::ExpandEnvironmentVariables($Execute.Trim('"'))
+    if (Test-Path -LiteralPath $path -PathType Leaf) { return $true }
+    # اسم برنامج من غير مسار (زي cmd أو powershell.exe) بيتلاقي في الـ PATH
+    return [bool](Get-Command $path -CommandType Application -ErrorAction SilentlyContinue)
+}
+function Get-Verdict([string]$Execute) {
+    if (-not (Test-Program $Execute)) {
+        return 'WARN', 'البرنامج مش موجود: المهمة هتفشل (مسار اتقسم غلط، أو برنامج اتشال)'
+    }
+    if ($Execute -match ' ' -and $Execute -notmatch '^"') {
+        return 'INFO', 'فيه مسافة ومن غير تنصيص، بس Command خانة لوحدها فده سليم'
+    }
+    return 'OK', ''
+}
+
+$actions = if ($XmlPath) {
+    foreach ($f in $XmlPath) {
+        $x = [xml](Get-Content -LiteralPath $f -Raw)
+        foreach ($e in $x.Task.Actions.Exec) {
+            [pscustomobject]@{ Task = Split-Path $f -Leaf; Execute = $e.Command; Arguments = $e.Arguments }
+        }
+    }
+} else {
+    foreach ($t in Get-ScheduledTask) {
+        foreach ($a in $t.Actions) {
+            if ($a.CimClass.CimClassName -eq 'MSFT_TaskExecAction' -and $a.Execute) {
+                [pscustomobject]@{ Task = $t.TaskPath + $t.TaskName; Execute = $a.Execute; Arguments = $a.Arguments }
+            }
+        }
+    }
+}
+foreach ($a in $actions) {
+    $status, $why = Get-Verdict $a.Execute
+    [pscustomobject]@{ Status = $status; Task = $a.Task; Execute = $a.Execute; Arguments = $a.Arguments; Why = $why }
+}
+~~~
+
+**الحتت المهمة:**
+
+- **[[Test-Program]]:**
+  - [[ExpandEnvironmentVariables]] عشان [[%windir%\system32\defrag.exe]].
+  - [[Trim('"')]] لو المسار متنصّص.
+  - [[-PathType Leaf]]: ملف مش فولدر. ده مهم لأن [[C:\Program]] ممكن يتطابق مع فولدر لو موجود.
+  - [[Get-Command -CommandType Application]] لاسم برنامج من غير مسار.
+- **[[return 'WARN', '...']]:** بيرجّع قيمتين، و [[$status, $why = ...]] بيوزّعهم على متغيّرين.
+- **[[-XmlPath]]:** نفس الفحص على ملفات XML بدل الجهاز. كده تجرّب حالات «بايظة» من غير ما تعمل مهمة.
+- السكربت بيرجّع objects، فتقدر تعمل عليها [[Group-Object]] أو [[Where-Object]] أو [[Export-Csv]].
+
+**على الجهاز** (من غير أدمن). العدد بس هنا، والصفوف كانت هتتعرض لمهام ويندوز نفسها لو كان فيها [[WARN]]:
+
+~~~powershell
+$all = .\task-audit.ps1
+"اتفحص: $(@($all).Count)"
+$all | Group-Object Status | Sort-Object Name | ForEach-Object { '{0,-5} {1}' -f $_.Name, $_.Count }
+$all | Where-Object { $_.Status -eq 'WARN' -and $_.Task -like '\Microsoft\Windows\*' } | Format-Table Status, Task, Execute -AutoSize
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الأعداد)
+اتفحص: 101
+INFO  14
+OK    84
+WARN  3
+~~~
+
+جدول الـ [[WARN]] طلع فاضي، لأن التلاتة مش من مهام ويندوز. والـ ١٦ اللي الفلتر القديم كان بيعلّمهم بقوا ١٤ [[INFO]] (سليمين) واتنين جوه الـ ٣ [[WARN]] (برنامجهم مش موجود فعلًا).
+
+**ملفات التجربة:** ٣ نسخ من XML مهمة الـ defrag (قراية بس)، متعدّلين بإيدنا ومتحفوظين في المعمل:
+
+~~~powershell
+$base = [xml](schtasks /Query /TN '\Microsoft\Windows\Defrag\ScheduledDefrag' /XML | Out-String)
+New-Item -ItemType Directory 'Program Files Lab' -Force | Out-Null
+Set-Content 'Program Files Lab\app.exe' 'dummy'
+$cases = [ordered]@{
+    'spec.xml'      = @('C:\Program Files\Lab\app.exe', '--autostart')
+    'truncated.xml' = @('C:\Program', 'Files\Lab\app.exe --autostart')
+    'exists.xml'    = @("$PWD\Program Files Lab\app.exe", '--autostart')
+}
+foreach ($k in $cases.Keys) {
+    $x = $base.Clone()
+    $x.Task.Actions.Exec.Command = $cases[$k][0]
+    $x.Task.Actions.Exec.Arguments = $cases[$k][1]
+    $x.Save("$PWD\$k")
+}
+.\task-audit.ps1 -XmlPath (Resolve-Path *.xml) | Format-List
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (و 5.1 نفس الحالات)
+Status    : INFO
+Task      : exists.xml
+Execute   : C:\Users\student\lab\Program Files Lab\app.exe
+Arguments : --autostart
+Why       : فيه مسافة ومن غير تنصيص، بس Command خانة لوحدها فده سليم
+
+Status    : WARN
+Task      : spec.xml
+Execute   : C:\Program Files\Lab\app.exe
+Arguments : --autostart
+Why       : البرنامج مش موجود: المهمة هتفشل (مسار اتقسم غلط، أو برنامج اتشال)
+
+Status    : WARN
+Task      : truncated.xml
+Execute   : C:\Program
+Arguments : Files\Lab\app.exe --autostart
+Why       : البرنامج مش موجود: المهمة هتفشل (مسار اتقسم غلط، أو برنامج اتشال)
+~~~
+
+- [[truncated.xml]] هو شكل [[/TR]] اللي اتقسم غلط: [[WARN]].
+- [[spec.xml]] كمان [[WARN]]، بس لسبب تاني: [[C:\Program Files\Lab\app.exe]] مش موجود على الجهاز ده. على جهاز البرنامج متسطّب عليه هيطلع [[INFO]].
+- [[exists.xml]] برنامج موجود ومساره فيه مسافة: [[INFO]] مش [[WARN]].` },
         { lvl: 'كبير', t: R`موديول [[SafeChange]]: أي تغيير بيرجع لوحده`, what: R`موديول فيه [[Invoke-SafeChange -Steps $steps -For 150]]: كل خطوة ليها [[do]] و [[undo]]، والخطوات بتتنفّذ بالترتيب وأول ما خطوة تفشل يرجّع اللي اتعمل بالعكس، وبعد المدة يرجّع الكل. فيه mutex بيمنع تشغيلين، ولوج UTF-8 فيه رقم العملية في كل سطر، وملف حالة بأوامر الرجوع بيتكتب قبل أي تغيير، و [[Invoke-SafeChange -Cleanup]] بيقرا الملف ده ويرجّع لو النافذة اتقفلت في النص، و [[-WhatIf]] بيطبع الخطة بس. من درس «تجربة أدمن بتغيّر الشبكة».`, done: R`في وضع المعمل (خطوات بتعمل وتمسح ملفات): التشغيل السليم بيرجّع كل حاجة، وفشل الخطوة ٢ بيرجّع الخطوة ١ بس وكود الخروج 1، وتشغيل تاني والأول شغّال بيرفض بكود 3، وقفل النافذة بـ [[Stop-Process]] على الأول وبعده [[-Cleanup]] بيرجّع كله، و [[Invoke-Pester]] على الموديول بيعدّي.`, ext: R`زوّد إنه يكتب الخطة ونتيجتها JSON عشان أداة تانية تقراها، وخطوات جاهزة للـ routes والـ DNS (بـ [[store=active]] دايمًا) مكتوبة من الوثائق وتتجرّب على جهاز تجارب أو VM بس.` },
         { lvl: 'كبير', t: R`[[win-doctor.ps1]]: تقرير تشخيص لجهاز ويندوز`, what: R`سكربت قراية بس بيطلّع تقرير HTML و JSON: النسخ (PowerShell و Git Bash و node)، وأدمن ولا لأ، وحالة Smart App Control من الـ registry، ومسارات سطح المكتب والمستندات الحقيقية، وأكتر ٥ عمليات فاتحة UDP sockets، ومهام Task Scheduler اللي مسارها فيه مسافة ومش متنصّص، وآخر ٥ أحداث Code Integrity برقمها. وكل قسم بيقول [[OK]] أو [[WARN]] وجملة «تعمل إيه». من كل دروس الوحدة.`, done: R`بيشتغل في أقل من ٢٠ ثانية من غير أدمن، ومبيغيّرش حاجة (تتأكد بإن [[Get-ChildItem -Recurse]] على فولدر المشروع بس فيه ملفات جديدة)، والـ HTML بيفتح في المتصفح، و JSON بيتقري بـ [[ConvertFrom-Json]]، ولو قسم فشل (مثلًا مفيش صلاحية لـ log) بيكتب السبب ويكمّل.`, ext: R`خليه يقارن تقريرين (النهارده وامبارح) ويطبع اللي اتغيّر بس، وابعته لزميل يشغّله على جهازه ويرجّعلك الـ JSON بدل ما تسأله ٢٠ سؤال.` },
         { lvl: 'فكرة', t: R`اختبار واجهة لبرنامجك انت`, what: R`لو عندك برنامج ويندوز (WinForms أو WPF أو أي حاجة): اكتب اختبار بـ UI Automation بيفتحه، ويدوس على الزراير المهمة، ويقرا النص اللي ظهر، ويقفله بـ [[CloseMainWindow()]]، ويكتب النتيجة. انت اللي بتختار السيناريوهات.`, done: R`عندك ٣ سيناريوهات على الأقل بتتشغّل بأمر واحد، وكل واحد بيطبع [[PASS]] أو [[FAIL]] مع السبب، والبرنامج بيتقفل في الآخر حتى لو سيناريو فشل (try و finally).`, ext: R`شغّله في GitHub Actions على [[windows-latest]] بعد كل build، وصوّر الشاشة لما سيناريو يفشل وارفعها كـ artifact.` },
