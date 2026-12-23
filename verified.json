@@ -12724,6 +12724,11 @@
   "date": "2026-11-03",
   "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
  },
+ "net|سجلات DNS لخدمة إيميل: كل سجل بنوعه ومن سيرفر الدومين نفسه": {
+  "hash": "e52c6f81285c",
+  "date": "2026-12-23",
+  "on": "Windows 11: BIND 9 (alpine:3.20 + bind) in Docker on 127.0.0.1:53, Windows nslookup + Resolve-DnsName, dig in container; public ANY queries to 8.8.8.8/1.1.1.1/Cloudflare NS for example.com"
+ },
  "net|شبكتين وراوتر في النص": {
   "hash": "2dfeee02f813",
   "date": "2026-10-29",
