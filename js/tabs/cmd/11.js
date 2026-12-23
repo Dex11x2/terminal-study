@@ -546,7 +546,7 @@ echo %errorlevel%
 
 افتراضيًا CMD وهو بيشغّل ملف bat بيطبع كل أمر قبل ما ينفّذه، بالـ prompt بتاعه. ده اللي طلع لما مسحت السطر ده:
 
-~~~text الناتج من غير @echo off (أول سطرين)
+~~~text الناتج من غير @echo off (أول سطرين، اتشغّل فعلًا)
 C:\lab>REM hello.bat: my first batch file
 
 C:\lab>title My first script
@@ -594,9 +594,9 @@ echo Today is %date% and the time is %time%
 | [[%date%]] | تاريخ النهارده، بالشكل المظبوط في إعدادات ويندوز |
 | [[%time%]] | الوقت دلوقتي، لحد جزء من مية من الثانية |
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Hello, ali!
-Today is Tue 10/06/2026 and the time is 10:54:22.92
+Today is Wed 12/23/2026 and the time is 11:26:00.74
 ~~~
 
 شكل التاريخ ده (يوم، وبعدين شهر/يوم/سنة) لأن ويندوز هنا إعداداته أمريكاني. على جهاز إعداداته مختلفة هيطلع شكل تاني.
@@ -611,7 +611,7 @@ echo.
 
 النقطة لازقة في [[echo]] من غير مسافة. ليه مش [[echo]] لوحدها؟ جربتها:
 
-~~~text الناتج: echo لوحدها
+~~~text الناتج: echo لوحدها (اتشغّل فعلًا)
 ECHO is off.
 ~~~
 
@@ -628,7 +628,7 @@ dir /b
 
 [[dir]] بيعرض محتوى الفولدر الحالي، و [[/b]] (من bare) يعني أسامي بس من غير تاريخ وحجم:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Files here:
 hello.bat
 notes.txt
@@ -644,7 +644,7 @@ notes.txt
 pause
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Press any key to continue . . .
 ~~~
 
@@ -913,19 +913,19 @@ echo Script folder: %~dp0
 
 ## ٦. التشغيل والناتج
 
-~~~text الناتج: test.bat myapp
+~~~text الناتج: test.bat myapp (اتشغّل فعلًا)
 Name: myapp, count: 10
 Script folder: C:\lab\t02 dir\
 ~~~
 
-~~~text الناتج: test.bat "my app"
+~~~text الناتج: test.bat "my app" (اتشغّل فعلًا)
 Name: my app, count: 10
 Script folder: C:\lab\t02 dir\
 ~~~
 
 ومن غير argument، بعت للسكربت كلمة Sara من الـ input:
 
-~~~text الناتج: test.bat (وكتبت Sara)
+~~~text الناتج: test.bat (وكتبت Sara، اتشغّل فعلًا)
 Project name: Name: Sara, count: 10
 ~~~
 
@@ -1233,7 +1233,7 @@ set /a N=08
 
 أي رقم بيبدأ بـ [[0]] بيتقري **octal** (أساس 8، الأرقام من 0 لـ 7 بس). فـ [[010]] = 8 مش 10. و [[08]] مفيهوش 8 في الـ octal أصلًا:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 8
 Invalid number.  Numeric constants are either decimal (17),
 hexadecimal (0x11), or octal (021).
@@ -1257,12 +1257,12 @@ echo 7 / 2 = %Q% remainder %R%
 - [[%~1*24*60]]: الأيام × ساعات اليوم × دقايق الساعة.
 - [[set /a Q=7/2, R=7%%2]]: حسبتين في سطر واحد بفاصلة.
 
-~~~text الناتج: minutes.bat 3
+~~~text الناتج: minutes.bat 3 (اتشغّل فعلًا)
 3 days = 4320 minutes
 7 / 2 = 3 remainder 1
 ~~~
 
-~~~text الناتج: minutes.bat abc
+~~~text الناتج: minutes.bat abc (اتشغّل فعلًا)
 abc days = 0 minutes
 ~~~
 
@@ -1609,19 +1609,19 @@ if errorlevel 2 goto :no
 
 ## ٦. الناتج
 
-~~~text الناتج: Sara ثم y
+~~~text الناتج: Sara ثم y (اتشغّل فعلًا)
 Your name: Hi Sara
 Deploy to production? (Yes/No/Cancel) [Y,N,C]?Y
 Deploying...
 ~~~
 
-~~~text الناتج: Enter فاضي ثم n
+~~~text الناتج: Enter فاضي ثم n (اتشغّل فعلًا)
 Your name: Hi guest
 Deploy to production? (Yes/No/Cancel) [Y,N,C]?N
 Skipped.
 ~~~
 
-~~~text الناتج: Ali ثم c
+~~~text الناتج: Ali ثم c (اتشغّل فعلًا)
 Your name: Hi Ali
 Deploy to production? (Yes/No/Cancel) [Y,N,C]?C
 Cancelled.
@@ -1899,7 +1899,7 @@ if %errorlevel% neq 0 (
 
 [[if errorlevel 1]] معناها «1 **أو أكتر**». و npm لما مبيلاقيش package.json بيرجّع رقم **سالب**:
 
-~~~text الناتج في فولدر فاضي (مختصر)
+~~~text الناتج في فولدر فاضي (مختصر، اتشغّل فعلًا)
 Not a Node project
 npm error code ENOENT
 npm error errno -4058
@@ -1915,7 +1915,7 @@ Build failed
 
 في فولدر فيه package.json فيه [[build]] بيطبع 42:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Node project
 
 > build
@@ -2132,7 +2132,7 @@ if %errorlevel% neq 0 echo Failed with code %errorlevel%
 - [[2>&1]]: ابعت الأخطاء (رقمها 2) لنفس مكان الناتج العادي (رقمه 1)، يعني nul برضه. فالأمر بيفشل في صمت.
 - [[neq]]: مش بيساوي.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 errorlevel is 1
 Failed with code 1
 ~~~
@@ -2150,7 +2150,7 @@ Failed with code 1
 
 [[dir .]] (الفولدر الحالي) هينجح فالرقم يبقى 0. بس:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 inside block: 1 vs 0
 ~~~
 
@@ -2170,7 +2170,7 @@ exit /b %1
 
 [[call :check 5]] بينط لـ label اسمه [[:check]] وبيبعتله 5. جواها [[%1]] = 5، و [[exit /b %1]] بيرجع للي ناداها برقم 5 (درس call :label).
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 check returned 5
 ~~~
 
@@ -2196,7 +2196,7 @@ exit /b %errorlevel%
 
 [[cmd /c]] بيفتح CMD صغير ينفّذ الأمر ويقفل، و [[exit 3]] جواه بيقفله برقم 3. فالطريقة دي بتخلّي errorlevel أي رقم انت عايزه. والسطر الأخير بيخرج من السكربت بنفس الرقم، عشان اللي شغّله يشوفه.
 
-~~~text الناتج كله
+~~~text الناتج كله (اتشغّل فعلًا)
 errorlevel is 1
 Failed with code 1
 inside block: 1 vs 0
@@ -2400,7 +2400,7 @@ echo inside: %COLOR% %TEMPVAR%
 
 [[setlocal]] بياخد «صورة» من كل المتغيرات دلوقتي. وبعدها COLOR اتغيّر و TEMPVAR اتعمل:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 inside: red 123
 ~~~
 
@@ -2413,7 +2413,7 @@ endlocal
 echo outside: %COLOR% [%TEMPVAR%]
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 outside: blue []
 ~~~
 
@@ -2440,7 +2440,7 @@ echo kept: %RESULT%
 
 و [[&]] معناها «نفّذ الأمرين ورا بعض». لو كتبتهم في سطرين، السطر التاني هيتقري بعد ما RESULT اختفى، فيطلع فاضي (جربتها).
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 kept: 42
 ~~~
 
@@ -2732,7 +2732,7 @@ exit /b 1
 
 ## ٦. الناتج
 
-~~~text الناتج: build.bat
+~~~text الناتج: build.bat (اتشغّل فعلًا)
 > build
 > node -e console.log(42)
 
@@ -2740,14 +2740,14 @@ exit /b 1
 Build done in dist
 ~~~
 
-~~~text الناتج: build.bat "my out" (من غير سطور npm)
+~~~text الناتج: build.bat "my out" (من غير سطور npm، اتشغّل فعلًا)
 42
 Build done in my out
 ~~~
 
 والفولدر بقى فيه [[dist]] و [[my out]]. ومن غير package.json، بعد رسايل npm:
 
-~~~text الناتج (آخر سطرين)
+~~~text الناتج (آخر سطرين، اتشغّل فعلًا)
 npm error A complete log of this run can be found in: ...
 Build failed!
 ~~~

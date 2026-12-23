@@ -3430,9 +3430,9 @@
   "on": "AWS CLI 2.37 vs LocalStack 4.9: volumes, addresses, terminate, s3 rb, region sweep solCode; docs: RDS, ELB"
  },
  "cmd|%errorlevel% و !errorlevel!": {
-  "hash": "f688e53b40db",
+  "hash": "42272408337b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|%time% فيه مسافة و %date% فيه /": {
   "hash": "d45ac5429e10",
@@ -3490,9 +3490,9 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|build.bat": {
-  "hash": "23b250db2fd2",
+  "hash": "2e87f4961655",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|call :label": {
   "hash": "ab1f40ff4662",
@@ -3635,9 +3635,9 @@
   "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|if و errorlevel": {
-  "hash": "bd4239dc4397",
+  "hash": "9ea2d68c0310",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|ipconfig": {
   "hash": "631021d57197",
@@ -3810,24 +3810,24 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|set /a": {
-  "hash": "0ef010495be6",
+  "hash": "f66d9f1ac6b3",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|set /p و choice": {
-  "hash": "91a4d6cd15ae",
+  "hash": "e2dad4219c80",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|set و %1": {
-  "hash": "df25949f9b1b",
+  "hash": "c11ee6aa3c47",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|setlocal / endlocal": {
-  "hash": "45f33fd4ca93",
+  "hash": "3f7bf29d841d",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|sfc و DISM": {
   "hash": "1813a19f3892",
@@ -3930,9 +3930,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|أول ملف .bat": {
-  "hash": "bb2a1730df9d",
+  "hash": "415ee662404d",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|الطريقة: من مهمة لأمر في CMD": {
   "hash": "cf4bef977a37",
