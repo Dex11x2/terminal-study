@@ -124,7 +124,7 @@ grammar:syntax-negation-mit-nicht-und-kein | 3.3 | nicht
 grammar:syntax-entscheidungsfrage-ja-nein | 1.5 | Kommst du|Sprechen Sie
 grammar:syntax-erganzungsfrage-w-fragen | 1.2 | Wie heißen
 grammar:syntax-satzverbindungen-und-oder-aber-denn-dann | 9.5 | \bdenn\b
-grammar:wortbildung-nomen-auf-er-arbeiter-und-ung-wohnung | 9.6 | -ung: الحاجة أو العملية
+grammar:wortbildung-nomen-auf-er-arbeiter-und-ung-wohnung | 9.6 | -ung: الحاجة أو العملية|-ung: الشيء أو العملية
 grammar:wortbildung-feminine-formen-auf-in-kollegin | 6.1 | -in
 grammar:wortbildung-komposita-reisegruppe-zahnarzt-passfoto | 9.6 | Reisegruppe
 grammar:wortbildung-partizip-als-nomen-reisender | 9.6 | der Reisende
@@ -355,21 +355,21 @@ rc:e-1-1-2 | 11.2 | Können Sie mich bitte korrigieren
 rc:e-1-1-3 | 11.2 | Gibt es noch mehr Übungen
 rc:e-1-1-4 | 10.4 | Gibt es hier in der Nähe einen Deutschkurs
 rc:e-2-1-1 | 9.5 | احفظ الاسم بأداته وجمعه
-rc:e-2-1-2 | 9.5 | رتّب الكلمات بمواضيع
+rc:e-2-1-2 | 9.5 | رتّب الكلمات بمواضيع|رتّب الكلمات حسب المواضيع
 rc:e-2-1-3 | 9.5 | راجع بانتظام
-rc:e-2-1-4 | 9.5 | اكتب الكلمة بإيدك
+rc:e-2-1-4 | 9.5 | اكتب الكلمة بإيدك|اكتب الكلمة بيدك
 rc:e-2-1-5 | 11.3 | قاموسك الشخصي
 rc:e-2-2-1 | 11.4 | تتمرّن على السمع لوحدك
 rc:e-2-2-2 | 11.4 | امسك في الجزر
 rc:e-2-2-3 | 11.4 | اتوقّع قبل ما تسمع
-rc:e-2-3-1 | 9.5 | اتفرّج بترجمة ألماني
-rc:e-2-3-2 | 9.5 | والصورة بتساعدك تفهم
+rc:e-2-3-1 | 9.5 | اتفرّج بترجمة ألماني|شاهد بترجمة ألمانية
+rc:e-2-3-2 | 9.5 | والصورة بتساعدك تفهم|والصورة تساعدك على الفهم
 rc:e-2-3-3 | 11.4 | الفكرة العامة من الفيديو
 rc:e-2-4-1 | 5.7 | Anzeige
 rc:e-2-4-2 | 9.5 | خمّن من السياق والكلمات الدولية
 rc:e-2-4-3 | 11.4 | شكل النص
 rc:e-2-4-4 | 11.4 | كلمات الربط
-rc:e-2-5-1 | 9.5 | احفظ جمل كاملة
+rc:e-2-5-1 | 9.5 | احفظ جمل كاملة|احفظ جملًا كاملة
 rc:e-2-5-2 | 11.3 | كروت التعبيرات
 rc:e-2-5-3 | 9.5 | Wie sagt man
 rc:e-2-5-4 | 8.1 | إشارة|شاور
@@ -562,7 +562,7 @@ cefr:833 | 11.5 | بوستر ويافطة: انقل لصاحبك
 cefr:850 | 11.5 | بالقاموس
 cefr:851 | 11.5 | تنقل نص مطبوع بإيدك
 cefr:861 | 11.5 | ترجم شفوي لصاحبك
-cefr:870 | 9.5 | القاموس بيكتب الكلمة كده
+cefr:870 | 9.5 | القاموس بيكتب الكلمة كده|يكتب القاموس الكلمة
 cefr:904 | 10.3 | عمل فني حسّسك بإيه
 cefr:936 | 4.7 | Verstehst du
 cefr:955 | 4.6 | Wie findest du
