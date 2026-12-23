@@ -14885,9 +14885,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin)"
  },
  "ps|Compare-Object": {
-  "hash": "b6d200c821d2",
+  "hash": "83b5c2a0d3f5",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab (u28 follow-up reruns; UAC prompt and vault registration from docs)"
  },
  "ps|Compress-Archive": {
   "hash": "9c62debf4a71",
@@ -15005,9 +15005,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Get-Credential و الأسرار": {
-  "hash": "dd69cd1c0176",
+  "hash": "90f001e24391",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab (u28 follow-up reruns; UAC prompt and vault registration from docs)"
  },
  "ps|Get-FileHash": {
   "hash": "1ea553a9096b",
@@ -15285,9 +15285,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|Set-StrictMode": {
-  "hash": "0bdfecf1c991",
+  "hash": "ca2cc79af9e2",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab (u28 follow-up reruns; UAC prompt and vault registration from docs)"
  },
  "ps|Smart App Control": {
   "hash": "e692c9247c37",
@@ -15315,9 +15315,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Start-Process -Verb RunAs": {
-  "hash": "2df9cff6ab1e",
+  "hash": "50b8f0dfd337",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab (u28 follow-up reruns; UAC prompt and vault registration from docs)"
  },
  "ps|Start-Transcript": {
   "hash": "3ab9d3108d1d",
@@ -15355,9 +15355,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|UI Automation": {
-  "hash": "4489e6332151",
+  "hash": "516659274348",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + CMD + node argv.js in temp lab; UIA on a lab WinForms window started/stopped by id; schtasks /Create,/Delete and Register-ScheduledTask from docs (read-only queries only)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (+ Git Bash, node) in temp lab; follow-up reruns (Get-Help output, DPI awareness)"
  },
  "ps|Update-Help و about_": {
   "hash": "5cb432ca520f",
@@ -15505,9 +15505,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (drills+projects run in lab folders; local test web server on 127.0.0.1; code/Invoke-Item replaced by stand-ins, browser/VS Code opening from docs; scheduled-task registration from docs)"
  },
  "ps|schtasks و المسافات": {
-  "hash": "7ee67f8c58d4",
+  "hash": "91654c175a14",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + CMD + node argv.js in temp lab; UIA on a lab WinForms window started/stopped by id; schtasks /Create,/Delete and Register-ScheduledTask from docs (read-only queries only)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (+ Git Bash, node) in temp lab; follow-up reruns (Get-Help output, DPI awareness)"
  },
  "ps|screenshots.ps1": {
   "hash": "d0cd14a1a95a",
@@ -15625,9 +15625,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab folders (netsh/route via stub, docs: real route changes, Task Manager reading)"
  },
  "ps|لوج UTF-16": {
-  "hash": "d76aea735511",
+  "hash": "e6f0a7b03c6c",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + Git Bash (grep 3.12, libiconv 1.19, file 5.48) in temp lab folders; SAC read-only (state change from docs)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (+ Git Bash, node) in temp lab; follow-up reruns (Get-Help output, DPI awareness)"
  },
  "ps|مسار فيه مسافة": {
   "hash": "b8a2bedd38d8",

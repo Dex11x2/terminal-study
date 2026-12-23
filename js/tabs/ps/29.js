@@ -761,8 +761,236 @@ Tests Passed: 5, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 - كل تست بفولدر جديد تحت [[$TestDrive]] (Pester بيمسحه بعدها)، و mutex باسم جديد، فالتستات متأثرش في بعض.
 - تست الـ mutex بيمسكه في التست نفسه، ويجرّب من **عملية تانية** ([[Start-Job]]). الـ mutex بيتمسك تاني عادي من نفس الـ thread، فلو جرّبت من نفس العملية كان هيعدّي غلط.
 - تست [[-Cleanup]] بيبني ملف الحالة بإيده، زي اللي بتسيبه عملية اتقتلت.` },
-        { lvl: 'كبير', t: R`[[win-doctor.ps1]]: تقرير تشخيص لجهاز ويندوز`, what: R`سكربت قراية بس بيطلّع تقرير HTML و JSON: النسخ (PowerShell و Git Bash و node)، وأدمن ولا لأ، وحالة Smart App Control من الـ registry، ومسارات سطح المكتب والمستندات الحقيقية، وأكتر ٥ عمليات فاتحة UDP sockets، ومهام Task Scheduler اللي مسارها فيه مسافة ومش متنصّص، وآخر ٥ أحداث Code Integrity برقمها. وكل قسم بيقول [[OK]] أو [[WARN]] وجملة «تعمل إيه». من كل دروس الوحدة.`, done: R`بيشتغل في أقل من ٢٠ ثانية من غير أدمن، ومبيغيّرش حاجة (تتأكد بإن [[Get-ChildItem -Recurse]] على فولدر المشروع بس فيه ملفات جديدة)، والـ HTML بيفتح في المتصفح، و JSON بيتقري بـ [[ConvertFrom-Json]]، ولو قسم فشل (مثلًا مفيش صلاحية لـ log) بيكتب السبب ويكمّل.`, ext: R`خليه يقارن تقريرين (النهارده وامبارح) ويطبع اللي اتغيّر بس، وابعته لزميل يشغّله على جهازه ويرجّعلك الـ JSON بدل ما تسأله ٢٠ سؤال.` },
-        { lvl: 'فكرة', t: R`اختبار واجهة لبرنامجك انت`, what: R`لو عندك برنامج ويندوز (WinForms أو WPF أو أي حاجة): اكتب اختبار بـ UI Automation بيفتحه، ويدوس على الزراير المهمة، ويقرا النص اللي ظهر، ويقفله بـ [[CloseMainWindow()]]، ويكتب النتيجة. انت اللي بتختار السيناريوهات.`, done: R`عندك ٣ سيناريوهات على الأقل بتتشغّل بأمر واحد، وكل واحد بيطبع [[PASS]] أو [[FAIL]] مع السبب، والبرنامج بيتقفل في الآخر حتى لو سيناريو فشل (try و finally).`, ext: R`شغّله في GitHub Actions على [[windows-latest]] بعد كل build، وصوّر الشاشة لما سيناريو يفشل وارفعها كـ artifact.` },
+        { lvl: 'كبير', t: R`[[win-doctor.ps1]]: تقرير تشخيص لجهاز ويندوز`, what: R`سكربت قراية بس بيطلّع تقرير HTML و JSON: النسخ (PowerShell و Git Bash و node)، وأدمن ولا لأ، وحالة Smart App Control من الـ registry، ومسارات سطح المكتب والمستندات الحقيقية، وأكتر ٥ عمليات فاتحة UDP sockets، ومهام Task Scheduler اللي برنامجها مش موجود (شكل [[/TR]] اللي اتقسم غلط)، وآخر ٥ أحداث Code Integrity برقمها. وكل قسم بيقول [[OK]] أو [[WARN]] وجملة «تعمل إيه». من كل دروس الوحدة.`, done: R`بيشتغل في أقل من ٢٠ ثانية من غير أدمن، ومبيغيّرش حاجة (تتأكد بإن [[Get-ChildItem -Recurse]] على فولدر المشروع بس فيه ملفات جديدة)، والـ HTML بيفتح في المتصفح، و JSON بيتقري بـ [[ConvertFrom-Json]]، ولو قسم فشل (مثلًا مفيش صلاحية لـ log) بيكتب السبب ويكمّل.`, ext: R`خليه يقارن تقريرين (النهارده وامبارح) ويطبع اللي اتغيّر بس، وابعته لزميل يشغّله على جهازه ويرجّعلك الـ JSON بدل ما تسأله ٢٠ سؤال.`, sol: R`**تعديل على المواصفات:** قسم المهام بقى «المهام اللي **برنامجها مش موجود**»، مش «المسار فيه مسافة ومش متنصّص». ده نفس اللي اتعدّل في [[task-audit.ps1]]، لأن الفلتر القديم بيعلّم مهام سليمة.
+
+~~~powershell win-doctor.ps1
+# تقرير تشخيص لجهاز ويندوز: قراية بس. بيكتب report.json و report.html في -OutDir
+[CmdletBinding()]
+param(
+    [string]$OutDir = (Join-Path $PWD 'win-doctor-report'),
+    [string]$CodeIntegrityLog = 'Microsoft-Windows-CodeIntegrity/Operational'
+)
+$OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
+New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
+$sections = New-Object System.Collections.Generic.List[object]
+
+# كل قسم في try/catch لوحده: لو واحد فشل، بيتكتب السبب والباقي يكمّل
+function Add-Section([string]$Name, [scriptblock]$Body) {
+    $t = [Diagnostics.Stopwatch]::StartNew()
+    try {
+        $r = & $Body
+        $sections.Add([pscustomobject]@{ Name = $Name; Status = $r.Status; Summary = $r.Summary; Action = $r.Action; Data = $r.Data; Ms = $t.ElapsedMilliseconds })
+    } catch {
+        $sections.Add([pscustomobject]@{ Name = $Name; Status = 'ERROR'; Summary = "القسم فشل: $($_.Exception.Message)"; Action = 'شوف السبب، والباقي اتعمل عادي'; Data = $null; Ms = $t.ElapsedMilliseconds })
+    }
+}
+function Get-Version([string]$Exe, [string]$Arg) {
+    $c = Get-Command $Exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $c) { return 'مش موجود' }
+    ((& $c.Source $Arg 2>&1) | Select-Object -First 1) -as [string]
+}
+
+Add-Section 'versions' {
+    $d = [ordered]@{ PowerShell = "$($PSVersionTable.PSVersion) ($($PSVersionTable.PSEdition))"; Git = Get-Version git '--version'; Node = Get-Version node '--version' }
+    $missing = @($d.Keys | Where-Object { $d[$_] -eq 'مش موجود' })
+    @{ Status = $(if ($missing) { 'WARN' } else { 'OK' }); Summary = ($d.Values -join ' | ')
+       Action = $(if ($missing) { "سطّب: $($missing -join ', ')" } else { '' }); Data = $d }
+}
+Add-Section 'admin' {
+    $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    @{ Status = 'OK'; Summary = "أدمن: $admin"; Action = $(if ($admin) { 'التقرير مش محتاج أدمن: شغّله من نافذة عادية' } else { '' }); Data = $admin }
+}
+Add-Section 'smart-app-control' {
+    $v = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction Stop).VerifiedAndReputablePolicyState
+    $name = switch ($v) { 0 { 'Off' } 1 { 'On' } 2 { 'Evaluation' } default { "unknown ($v)" } }
+    @{ Status = $(if ($v -eq 1) { 'WARN' } else { 'OK' }); Summary = "SAC: $v ($name)"
+       Action = $(if ($v -eq 1) { 'ملفات بتبنيها ومش موقّعة ممكن تتحجب: ابني واختبر في WSL أو Docker أو CI' } else { '' }); Data = $v }
+}
+Add-Section 'folders' {
+    $d = [ordered]@{ Desktop = [Environment]::GetFolderPath('Desktop'); Documents = [Environment]::GetFolderPath('MyDocuments') }
+    $bad = @($d.Keys | Where-Object { -not (Test-Path -LiteralPath $d[$_]) })
+    $one = $d.Desktop -match '\\OneDrive'
+    @{ Status = $(if ($bad) { 'WARN' } else { 'OK' }); Summary = "Desktop في OneDrive: $one"
+       Action = $(if ($one) { 'متحطّش ملفات فيها أسرار على سطح المكتب: بتترفع' } else { '' }); Data = $d }
+}
+Add-Section 'udp-top5' {
+    $g = Get-NetUDPEndpoint -ErrorAction Stop | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 5
+    $rows = foreach ($x in $g) {
+        $p = Get-Process -Id ([int]$x.Name) -ErrorAction SilentlyContinue
+        [pscustomobject]@{ Id = [int]$x.Name; Name = $(if ($p) { $p.ProcessName } else { '?' }); Udp = $x.Count }
+    }
+    $max = ($rows | Measure-Object Udp -Maximum).Maximum
+    @{ Status = $(if ($max -gt 200) { 'WARN' } else { 'OK' }); Summary = "أكتر عملية فاتحة $max UDP socket"
+       Action = $(if ($max -gt 200) { 'عملية فاتحة sockets كتير: قيسها بـ snapshot.ps1' } else { '' }); Data = @($rows) }
+}
+Add-Section 'scheduled-tasks' {
+    $missing = foreach ($t in Get-ScheduledTask -ErrorAction Stop) {
+        foreach ($a in $t.Actions) {
+            if ($a.CimClass.CimClassName -ne 'MSFT_TaskExecAction' -or -not $a.Execute) { continue }
+            $path = [Environment]::ExpandEnvironmentVariables($a.Execute.Trim('"'))
+            $ok = (Test-Path -LiteralPath $path -PathType Leaf) -or [bool](Get-Command $path -CommandType Application -ErrorAction SilentlyContinue)
+            if (-not $ok) { [pscustomobject]@{ Task = $t.TaskPath + $t.TaskName; Execute = $a.Execute } }
+        }
+    }
+    $n = @($missing).Count
+    @{ Status = $(if ($n) { 'WARN' } else { 'OK' }); Summary = "مهام برنامجها مش موجود: $n"
+       Action = $(if ($n) { 'افحصها بـ task-audit.ps1: مسار اتقسم غلط أو برنامج اتشال' } else { '' }); Data = @($missing) }
+}
+Add-Section 'code-integrity' {
+    $ev = Get-WinEvent -LogName $CodeIntegrityLog -MaxEvents 5 -ErrorAction Stop
+    $rows = @($ev | ForEach-Object { [pscustomobject]@{ Time = $_.TimeCreated.ToString('s'); Id = $_.Id } })
+    $blocks = @($rows | Where-Object { $_.Id -in 3077 }).Count
+    @{ Status = $(if ($blocks) { 'WARN' } else { 'OK' }); Summary = "آخر 5 أحداث: $(($rows.Id) -join ', ')"
+       Action = $(if ($blocks) { 'فيه حجب فعلي (3077): شوف رسالة الحدث' } else { '' }); Data = $rows }
+}
+
+$report = [pscustomobject]@{ Generated = (Get-Date).ToString('s'); Computer = 'LAB-PC'; Sections = $sections }
+$json = Join-Path $OutDir 'report.json'
+$html = Join-Path $OutDir 'report.html'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+[IO.File]::WriteAllText($json, ($report | ConvertTo-Json -Depth 5), $utf8)
+$body = $sections | Select-Object Name, Status, Summary, Action, Ms | ConvertTo-Html -Fragment
+$page = ConvertTo-Html -Title 'win-doctor' -Head '<meta charset="utf-8"><style>td{padding:4px 8px}</style>' -Body "<h1>win-doctor</h1>$body" | Out-String
+[IO.File]::WriteAllText($html, $page, $utf8)
+$sections | ForEach-Object { '{0,-5} {1,-18} {2}' -f $_.Status, $_.Name, $(if ($_.Status -eq 'ERROR') { $_.Summary } else { '' }) }
+"التقرير: $json"
+~~~
+
+**التصميم:**
+
+- **[[Add-Section]]:** كل قسم scriptblock بيرجّع [[Status]] و [[Summary]] و [[Action]] و [[Data]]، وبيتشغّل جوه [[try/catch]] لوحده. لو قسم فشل، بيتسجّل [[ERROR]] بالسبب والباقي يكمّل. و [[Ms]] بيقول كل قسم أخد قد إيه، عشان لو التقرير بطيء تعرف مين السبب.
+- **[[-ErrorAction Stop]]** جوه الأقسام: من غيره [[Get-WinEvent]] على لوج مش موجود بيطلّع خطأ non-terminating، والـ [[catch]] مش هيشوفه.
+- **[[Summary]] من غير أسامي:** الأسامي (العمليات والمهام) في [[Data]] جوه الـ JSON بس، والشاشة والـ HTML فيهم الأعداد. كده التقرير تقدر تبعته لحد من غير ما تكشف إيه متسطّب.
+- **[[Computer = 'LAB-PC']]:** اسم ثابت بدل [[$env:COMPUTERNAME]]. لو هتبعت التقرير لزميل وعايزين تفرّقوا بين الأجهزة، حط اسم انت اللي تختاره.
+- **[[UTF8Encoding($false)]] و [[WriteAllText]]:** نفس الملف بالظبط في 5.1 و 7، و [[<meta charset="utf-8">]] عشان المتصفح يعرض العربي صح.
+- **[[Get-Version]]:** [[Get-Command -CommandType Application]] الأول، فلو [[node]] مش موجود يكتب [[مش موجود]] بدل خطأ أحمر.
+
+**التشغيل** (نافذة عادية). القسم بيطبع سطر الحالة بس، والتفاصيل في التقرير:
+
+~~~powershell
+$before = @(Get-ChildItem -Recurse -File).Count
+$t = Measure-Command { $out = .\win-doctor.ps1 }
+$out
+'الوقت: {0:N1} ثانية' -f $t.TotalSeconds
+"ملفات جديدة في فولدر المشروع: $(@(Get-ChildItem -Recurse -File).Count - $before) ($((Get-ChildItem -Recurse -File win-doctor-report | ForEach-Object Name) -join ', '))"
+$r = Get-Content .\win-doctor-report\report.json -Raw -Encoding UTF8 | ConvertFrom-Json
+"JSON: مفاتيح = $(($r.PSObject.Properties.Name) -join ', ')   أقسام = $(@($r.Sections).Count)   مفاتيح القسم = $(($r.Sections[0].PSObject.Properties.Name) -join ', ')"
+"HTML أوله: $((Get-Content .\win-doctor-report\report.html -TotalCount 1))"
+.\win-doctor.ps1 -OutDir .\r2 -CodeIntegrityLog 'Lab-Missing/Operational'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (و 5.1 نفس السطور، والوقت 1.7 ثانية)
+OK    versions           
+OK    admin              
+OK    smart-app-control  
+OK    folders            
+OK    udp-top5           
+WARN  scheduled-tasks    
+OK    code-integrity     
+التقرير: C:\Users\student\lab\win-doctor-report\report.json
+الوقت: 3.1 ثانية
+ملفات جديدة في فولدر المشروع: 2 (report.html, report.json)
+JSON: مفاتيح = Generated, Computer, Sections   أقسام = 7   مفاتيح القسم = Name, Status, Summary, Action, Data, Ms
+HTML أوله: <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+OK    versions           
+OK    admin              
+OK    smart-app-control  
+OK    folders            
+OK    udp-top5           
+WARN  scheduled-tasks    
+ERROR code-integrity     القسم فشل: There is not an event log on the localhost computer that matches "Lab-Missing/Operational".
+التقرير: C:\Users\student\lab\r2\report.json
+~~~
+
+**الشروط:**
+
+- **أقل من ٢٠ ثانية:** 3.1 ثانية في 7، و 1.7 في 5.1، ومن غير أدمن.
+- **مبيغيّرش حاجة:** الملفات الجديدة في فولدر المشروع هي التقرير بس (٢). وكل الأوامر جوه قراية: [[Get-ItemProperty]]، و [[Get-NetUDPEndpoint]]، و [[Get-ScheduledTask]]، و [[Get-WinEvent]].
+- **JSON بيتقري** بـ [[ConvertFrom-Json]]، و ٧ أقسام بنفس المفاتيح.
+- **قسم فشل وكمّل:** لوج مش موجود ([[Lab-Missing/Operational]]) طلّع [[ERROR]] بالسبب، والستة التانيين اتعملوا عادي.
+- الـ [[WARN]] في المهام: نفس الـ ٣ اللي طلعوا في [[task-audit.ps1]]، وتفاصيلهم في [[Data]].
+- ملف الـ HTML اتعمل وأوله صح. فتحه في المتصفح خطوة عندك ([[Start-Process .\win-doctor-report\report.html]])، ومتعملتش هنا.` },
+        { lvl: 'فكرة', t: R`اختبار واجهة لبرنامجك انت`, what: R`لو عندك برنامج ويندوز (WinForms أو WPF أو أي حاجة): اكتب اختبار بـ UI Automation بيفتحه، ويدوس على الزراير المهمة، ويقرا النص اللي ظهر، ويقفله بـ [[CloseMainWindow()]]، ويكتب النتيجة. انت اللي بتختار السيناريوهات.`, done: R`عندك ٣ سيناريوهات على الأقل بتتشغّل بأمر واحد، وكل واحد بيطبع [[PASS]] أو [[FAIL]] مع السبب، والبرنامج بيتقفل في الآخر حتى لو سيناريو فشل (try و finally).`, ext: R`شغّله في GitHub Actions على [[windows-latest]] بعد كل build، وصوّر الشاشة لما سيناريو يفشل وارفعها كـ artifact.`, sol: R`**ده مشروع «فكرة»:** على برنامجك انت. اللي تحت نموذج كامل اتجرّب على فورم المعمل بتاع درس «UI Automation»، وفيه ٤ سيناريوهات (واحد منهم بيفشل بقصد) عشان تشوف شكل الـ [[FAIL]] وإن البرنامج بيتقفل برضه.
+
+~~~powershell ui-test.ps1
+# اختبار واجهة: بيفتح البرنامج، ويشغّل السيناريوهات، ويقفله في الآخر حتى لو سيناريو فشل
+param([string]$App = (Join-Path $PWD 'form.ps1'))
+. (Join-Path $PSScriptRoot 'uia.ps1')
+$results = [System.Collections.Generic.List[object]]::new()   # مش New-Object: @() عليها بيرمي Argument types do not match
+function Get-Value($win) {
+    $edit = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+    $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+}
+function Get-Element($win, [string]$Name) {
+    $el = Find-ByName $win $Name
+    if (-not $el) { throw "مفيش عنصر اسمه '$Name'" }
+    $el
+}
+$scenarios = [ordered]@{
+    'الحالة في الأول idle' = { param($w) $v = Get-Value $w; if ($v -ne 'idle') { throw "اتقرا '$v'" } }
+    'Connect بيكتب connected' = { param($w)
+        (Get-Element $w 'Connect').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 200
+        $v = Get-Value $w; if ($v -ne 'connected') { throw "اتقرا '$v'" } }
+    'Share on LAN بيتقلب On' = { param($w)
+        $t = (Get-Element $w 'Share on LAN').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+        $t.Toggle(); if ("$($t.Current.ToggleState)" -ne 'On') { throw "الحالة $($t.Current.ToggleState)" } }
+    'زرار Settings موجود' = { param($w) $null = Get-Element $w 'Settings' }
+}
+$p = Start-Process pwsh -ArgumentList '-NoProfile', '-File', $App -PassThru
+try {
+    $win = Wait-Window $p.Id
+    foreach ($name in $scenarios.Keys) {
+        try { & $scenarios[$name] $win; $results.Add([pscustomobject]@{ Result = 'PASS'; Scenario = $name; Why = '' }) }
+        catch { $results.Add([pscustomobject]@{ Result = 'FAIL'; Scenario = $name; Why = $_.Exception.Message }) }
+    }
+} finally {
+    # بلطف الأول (زي X)، ولو مقفلش في ٣ ثواني يتقفل بالعافية
+    if (-not $p.HasExited) { $null = $p.CloseMainWindow(); if (-not $p.WaitForExit(3000)) { Stop-Process -Id $p.Id } }
+}
+$results | Format-Table -AutoSize | Out-String -Width 120
+"البرنامج اتقفل: $($p.HasExited)"
+$failed = @($results | Where-Object Result -eq 'FAIL').Count
+"PASS $($results.Count - $failed) / FAIL $failed"
+exit [int]($failed -gt 0)
+~~~
+
+[[uia.ps1]] هو نفس الملف اللي في حل أول تمرين في درس «UI Automation» ([[Wait-Window]] و [[Find-ByName]]).
+
+**التصميم:**
+
+- **السيناريوهات جدول** ([[[ordered]@{ اسم = scriptblock }]]): كل واحد بياخد النافذة، ولو فيه حاجة غلط بيرمي خطأ برسالة. زيادة سيناريو = سطر.
+- **[[try/catch]] لكل سيناريو:** الـ [[FAIL]] بيتسجّل بالسبب، والسيناريو اللي بعده بيكمّل.
+- **[[try/finally]] حوالين الكل:** البرنامج بيتقفل حتى لو [[Wait-Window]] نفسه فشل. [[CloseMainWindow()]] الأول (زي X)، ولو مقفلش في ٣ ثواني [[Stop-Process]].
+- **[[Get-Element]] بيرمي لو العنصر مش موجود:** من غيره [[FindFirst]] بيرجّع [[$null]] والخطأ يبقى [[null-valued expression]] ملوش معنى.
+- **كود الخروج 1 لو فيه [[FAIL]]:** CI بيعتبر الخطوة فاشلة.
+
+~~~powershell
+pwsh -NoProfile -File .\ui-test.ps1
+"exit=$LASTEXITCODE"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (ومن 5.1 نفس الجدول ونفس كود الخروج)
+Result Scenario                Why
+------ --------                ---
+PASS   الحالة في الأول idle    
+PASS   Connect بيكتب connected 
+PASS   Share on LAN بيتقلب On  
+FAIL   زرار Settings موجود     مفيش عنصر اسمه 'Settings'
+
+البرنامج اتقفل: True
+PASS 3 / FAIL 1
+exit=1
+~~~
+
+**فخ ظهر هنا تاني:** أول نسخة كانت [[$results = New-Object System.Collections.Generic.List[object]]]، وسطر [[@($results).Count]] وقع بـ [[Argument types do not match]] (نفس فخ مشروع SafeChange). الحل [[::new()]] و [[$results.Count]].
+
+**على برنامجك:**
+
+- غيّر [[-App]] وسطر [[Start-Process]] لبرنامجك.
+- اكتب ٣ سيناريوهات على الأقل للحاجات اللي لو باظت هتعرف متأخر.
+- دوّر بـ [[AutomationIdProperty]] بدل [[NameProperty]] لو البرنامج بيحدده، عشان الاسم بيتغيّر مع اللغة.
+- لو البرنامج WinForms على .NET Framework، هتلاقي العناصر [[Pane]] زي ما الدرس ورّى، فابنيه على .NET الحديث أو ظبّط الـ accessibility بتاعه.` },
       ],
       n: R`قضايا من أداة VPN اتعملت لويندوز، اتعادت في معمل بأسامي مخترعة: تجربة أدمن بترجع لوحدها، وقياس قبل التغيير، ومسار فيه مسافة، ولوج UTF-16، و Smart App Control، ومهمة Task Scheduler بمسار فيه مسافة، و UI Automation`,
       items: [
@@ -6249,6 +6477,7 @@ cat out.txt`, expect: [R`job exit=0`, R`summary saved`] },
         },
         {
           cmd: "الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)",
+          pre: ["ps/Get-ChildItem", "ps/Measure-Object", "ps/Measure-Command"],
           title: "الدرايف C فاضل فيه ٧ جيجا ومحدش فاهم ليه: سكربت بيحسب حجم كل فولدر فرعي بسرعة (EnumerationOptions)، ومبيعدّش الـ junction مرتين، وبيبيّن الملفات اللي على الجذر نفسه، وتنزل طبقة طبقة على الأكبر بس. وفخ @() و op_Addition",
           learn: R`تعرف مين واخد المساحة قبل ما تمسح أي حاجة: حجم كل فولدر فرعي بسكربت أسرع من [[Get-ChildItem -Recurse]] (حوالي ٦ مرات في القياس)، بـ [[IgnoreInaccessible]] (الفولدرات المقفولة متوقفش السكربت) و [[AttributesToSkip = ReparsePoint]] (الـ junction ميتعدّش مرتين)، وسطر [[(files here)]] للملفات اللي على الجذر (زي [[pagefile.sys]]). وتعرف ليه [[$x = foreach …]] بيقع بـ [[op_Addition]] لما الناتج عنصر واحد، وليه السكربت ده مبيشتغلش في Windows PowerShell 5.1.`,
           out: R`في الدرايف المعمل: [[Users 88.00]] و [[(files here) 60.00]] و [[Windows 25.00]]، ولما تنزل لـ [[AppData\Local]]: [[uv 40.00]] و [[npm-cache 20.00]] و [[Temp 12.00]]. من غير [[AttributesToSkip]]: [[ali 128.00]] (٤٠ ميجا زيادة من الـ junction). ومن غير [[@()]]: [[Method invocation failed because [System.Management.Automation.PSObject] does not contain a method named 'op_Addition'.]]`,
@@ -6487,6 +6716,7 @@ Users  88 MB
         },
         {
           cmd: "تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها",
+          pre: [{"to":"ps/الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)","why":"الجولة اللي قبل دي: مين واخد المساحة"}, "ps/Remove-Item", "ps/Test-Path"],
           title: "عرفت مين واخد المساحة، دلوقتي تمسح من غير ما تكسر حاجة: uv cache clean و pip cache purge و npm cache clean (وفخ _npx اللي مبيتمسحش)، وسكربت بيمسح target و .next و node_modules بس لما ملف العلامة جنبهم، وبيتأكد بـ Test-Path إن المسح حصل فعلًا، ومبيلمسش مشروع شغال",
           learn: R`تمسح الكاشات بأمر الأداة اللي عاملاها ([[uv cache prune]]/[[uv cache clean]] و [[pip cache purge]] و [[npm cache clean --force]] و [[npm cache npx rm]] و [[cargo clean]]) بدل ما تمسح فولدرات بإيدك. وتكتب سكربت بيلاقي الفولدرات اللي بتتبني تاني ([[target]] و [[.next]] و [[node_modules]] و [[build]]) ومبيمسحش منها إلا اللي جنبها ملف العلامة ([[Cargo.toml]]، [[package.json]] + lockfile، [[pubspec.yaml]])، ويعمل dry run الأول، ويتأكد بعد كل [[Remove-Item]] بـ [[Test-Path]]، ويسيب أي مشروع فيه عملية شغالة دلوقتي ([[Win32_Process]] و [[CommandLine]]).`,
           out: R`[[uv cache clean]] بيطبع [[Removed 19 files (69.5KiB)]]، و [[pip cache purge]] بيطبع [[Files removed: 8 (64 kB)]]. [[npm cache clean]] من غير [[--force]] بيرفض بـ [[npm error As of npm@5, the npm cache self-heals…]] و exit 1. وبعد [[--force]] فولدر [[_npx]] فضل زي ما هو ([[1,105 KB]]). السكربت: [[safe to delete: 4 folders, 67 MB]]، ومع ملف مفتوح: [[STILL THERE: shop-site\.next]] و [[deleted: 3  failed: 1]].`,
