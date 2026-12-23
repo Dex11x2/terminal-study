@@ -15045,9 +15045,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Get-NetIPAddress": {
-  "hash": "7fad84897e1c",
-  "date": "2026-11-03",
-  "on": "docs: real machine name / ISP IP replaced with invented ones, commands unchanged"
+  "hash": "9f9e17b7dba1",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-NetNeighbor + ping sweep": {
   "hash": "a27ca5d5b7d9",
@@ -15060,9 +15060,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-NetTCPConnection -State Listen": {
-  "hash": "a0e9c5e217c7",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "aab0a994c5af",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-PhysicalDisk": {
   "hash": "46bbe364b044",
@@ -15225,9 +15225,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Resolve-DnsName": {
-  "hash": "eb0632cbdc05",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "5f38a8d7bab4",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Restart-Computer -ComputerName": {
   "hash": "2d1cd0699a17",
@@ -15345,9 +15345,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Test-NetConnection -TraceRoute": {
-  "hash": "d9cefd800a5f",
-  "date": "2026-11-03",
-  "on": "docs: real machine name / ISP IP replaced with invented ones, commands unchanged"
+  "hash": "599a4a04e9a7",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Test-Path": {
   "hash": "e6e09867b40c",
@@ -15460,9 +15460,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|hosts": {
-  "hash": "b8ef89ba28eb",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "bfbe2e2bec46",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|if / switch": {
   "hash": "1dcc64b4ed0b",
@@ -15525,9 +15525,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|ssh -L": {
-  "hash": "faaeb67c3646",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "0d528f893fd2",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|ssh / scp": {
   "hash": "d8ec48d2deb2",
