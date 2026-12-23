@@ -6834,6 +6834,11 @@
   "date": "2026-10-28",
   "on": "Docker 29.6.1 / WSL2 على ويندوز 11 — كل أمر اتشغّل: ubuntu:24.04 و alpine:3.21، و diff و commit (211MB) مقابل Dockerfile (118MB)، و cp في الاتجاهين، و /dev/kvm مش موجود حتى بـ --privileged"
  },
+ "docker|تعدّل ملفين في كونتينر شغال من غير rebuild، وفخ diff من غير -i": {
+  "hash": "a03bf39880f1",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, Docker Desktop, image built on node:22-alpine (lab-shop, removed after)"
+ },
  "docker|تنضيف": {
   "hash": "38da5a5bd2aa",
   "date": "2026-10-06",

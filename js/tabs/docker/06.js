@@ -2100,7 +2100,285 @@ exit=0
 set -o pipefail
 sh -c "echo container exited; exit 1" | tail -1; echo "exit=$?"`, expect: [R`container exited`, R`exit=0`, R`exit=1`] },
           ],
-        }
+        },
+        {
+          cmd: "تعدّل ملفين في كونتينر شغال من غير rebuild، وفخ diff من غير -i",
+          title: "تضيف ملف إعدادات وسكربت seed لكونتينر شغال من غير rebuild (عشان الـ rebuild هيرفع تعديلات تانية لسه مااتنشرتش): تتأكد إن الكونتينر = السورس بـ docker exec -i و diff، وتجرّب الملف الجديد في /tmp، و docker cp ثم restart واستنى healthy. وفخ: من غير -i الـ diff بيقول إن كل سطر اتمسح",
+          learn: R`تقارن ملفات جوه كونتينر بنسختها عندك من غير ما تطلّعها ([[docker exec -i app sh -c 'diff -q /app/f -' < f]])، وتعرف ليه من غير [[-i]] الـ stdin مبيوصلش و [[diff]] بيقول إن الملف اتمسح كله. تجرّب الملف الجديد جوه الكونتينر قبل ما تحطه مكانه ([[docker cp]] لـ [[/tmp]] و [[node --check]])، وتعمل [[docker restart]] وتستنى [[State.Health.Status]] = [[healthy]]، وتشغّل السكربت بالترتيب الصح. وتعرف إن التعديل ده في طبقة الكونتينر: بيعيش مع [[restart]] وبيضيع مع أي كونتينر جديد من الـ image.`,
+          out: R`من غير [[-i]]: [[Files /app/server.js and - differ]] و [[-[{"name":"basic"},{"name":"pro"}]]] (كأن الملف اتمسح). بـ [[-i]]: [[same server.js]] و [[same plans.json]]. [[node --check]] مسك [[SyntaxError: Unexpected end of input]]. بعد [[restart]]: [[health: healthy after 3s]]. و [[docker diff]] طلّع [[A /app/scripts/seed.js]]، وبعد كونتينر جديد: [[No such file or directory]].`,
+          desc: R`الـ backend شغال في كونتينر على السيرفر. عايز تضيف ملف config وسكربت seed بيضيف باقة جديدة مخفية. الـ rebuild الكامل هيبني من السورس اللي عندك، وفيه تعديلات تانية لسه متراجعتش، فمش عايزها تطلع دلوقتي.
+1. **اتأكد إن الكونتينر = السورس:** [[docker exec -i app sh -c 'diff -q /app/$f -' < $f]] لكل ملف. لو فيه فرق، فيه حاجة اتعدلت على السيرفر أو عندك، وتقف وتفهم.
+2. **الفخ:** من غير [[-i]]، [[docker exec]] مبيوصّلش الـ stdin بتاعك للكونتينر، فـ [[diff]] بيقارن بملف فاضي ويقول إن كل سطر اتمسح. شكلها اختلاف كبير وهي مش.
+3. **جرّب في [[/tmp]] الأول:** [[docker cp f app:/tmp/x.js && docker exec app node --check /tmp/x.js]]. على السيرفر نفسه ممكن ميبقاش فيه node خالص، فالكونتينر هو المكان اللي يتجرّب فيه.
+4. **حطه مكانه:** [[docker cp]] ثم [[docker restart app]]، واستنى [[healthy]].
+5. **الترتيب:** restart الأول (عشان الكود اللي بيخبّي الباقات الجديدة يشتغل)، وبعدين [[docker exec app node scripts/seed.js --only=team]]. العكس = الباقة تبان للناس ثواني.
+6. **متنساش السورس:** التعديل ده في طبقة الكونتينر. [[docker compose up --build]] أو أي كونتينر جديد هيرجع للـ image القديمة، فالتعديل يتعمل في السورس كمان.`,
+          example: R`docker exec lab-app sh -c 'diff -q /app/server.js -' < server.js
+docker exec -i lab-app sh -c "diff -q /app/$f - >/dev/null && echo 'same  $f' || echo 'DIFF  $f'" < $f
+docker cp seed.js lab-app:/tmp/seed.js && docker exec lab-app node --check /tmp/seed.js
+docker cp seed.js lab-app:/app/scripts/seed.js && docker restart lab-app
+docker inspect -f '{{.State.Health.Status}}' lab-app
+docker exec lab-app node scripts/seed.js --only=team`,
+          lines: [
+            R`الغلط: من غير [[-i]]. [[<]] بيوصّل الملف لـ stdin بتاع أمر [[docker]] على جهازك، بس [[docker exec]] مبيبعتهوش للكونتينر، فـ [[diff]] جوه شايف stdin فاضي. [[-]] في [[diff]] = «الملف التاني هو الـ stdin».`,
+            R`الصح: [[-i]] = «وصّل الـ stdin». و [[-q]] بيقول «مختلفين» بس من غير التفاصيل، و [[&&]]/[[||]] بيطبعوا كلمة واحدة لكل ملف. التنصيص المزدوج عشان [[$f]] يتحوّل عندك قبل ما الأمر يروح.`,
+            R`[[docker cp]] بينسخ من جهازك للكونتينر (حتى لو مفيش volume). [[node --check]] بيقرا الملف ويتأكد إن مفيش غلطة كتابة، من غير ما يشغّله.`,
+            R`المكان الحقيقي، وبعدين [[restart]]: نفس الكونتينر بيقوم تاني (طبقته بتفضل)، والبرنامج بيقرا الملفات من جديد.`,
+            R`حالة الـ healthcheck اللي في الـ Dockerfile: [[starting]] ثم [[healthy]] أو [[unhealthy]]. استنى [[healthy]] قبل أي خطوة بعدها.`,
+            R`السكربت بيتشغّل جوه الكونتينر بالـ node والملفات اللي هناك. [[--only=team]] = باقة واحدة بس، مش كل الـ seed.`,
+          ],
+          try: R`ابني الـ image اللي في القسم ١ وشغّلها، وقارن [[server.js]] بالسطر الغلط (من غير [[-i]]) وبالصح. وبعدين زوّد سطر في [[server.js]] عندك وقارن تاني: لازم يطلع السطر ده بس.`,
+          pre: [{ to: "docker/docker exec", why: R`[[-i]] و [[-t]] و [[sh -c]] أول مرة` }, { to: "docker/الملفات رايحة جاية", why: R`[[docker cp]] و bind mount` }, { to: "docker/restart policies", why: R`الـ healthcheck والـ restart` }],
+          teach: R`## ١. المعمل: تطبيق Node صغير في كونتينر بـ healthcheck
+
+~~~js src/server.js
+const http = require('http');
+const plans = require('./plans.json');
+http.createServer((q, s) => {
+  if (q.url === '/health') return s.end('ok');
+  s.setHeader('content-type', 'application/json');
+  s.end(JSON.stringify(plans.filter(p => !p.hidden).map(p => p.name)));
+}).listen(3000, () => console.log('listening on 3000'));
+~~~
+
+~~~dockerfile Dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY src/ .
+HEALTHCHECK --interval=2s --timeout=2s --retries=3 CMD wget -qO- http://127.0.0.1:3000/health || exit 1
+CMD ["node", "server.js"]
+~~~
+
+~~~bash
+echo '[{"name":"basic"},{"name":"pro"}]' > src/plans.json
+docker build -q -t lab-shop:1 .
+docker run -d --name lab-app -p 127.0.0.1:3010:3000 lab-shop:1
+docker inspect -f '{{.State.Health.Status}}' lab-app; curl -s 127.0.0.1:3010/
+~~~
+
+~~~text
+healthy
+["basic","pro"]
+~~~
+
+السيرفر بيعرض الباقات اللي مش [[hidden]] بس. (في Git Bash على ويندوز: [[export MSYS_NO_PATHCONV=1]] قبل أوامر docker اللي فيها مسارات زي [[/app/...]]، عشان Git Bash ميحوّلهاش لمسار ويندوز.)
+
+## ٢. الكونتينر = السورس؟ والفخ
+
+~~~bash
+docker exec lab-app sh -c 'diff -q /app/server.js -' < server.js; echo "exit=$?"
+docker exec lab-app sh -c 'diff /app/plans.json -' < plans.json
+~~~
+
+~~~text من غير -i
+Files /app/server.js and - differ
+exit=1
+--- /app/plans.json
++++ -
+@@ -1 +0,0 @@
+-[{"name":"basic"},{"name":"pro"}]
+~~~
+
+[[@@ -1 +0,0 @@]] و السطر بـ [[-]]: «السطر ده موجود في الكونتينر ومش موجود في التاني». يعني التاني فاضي. والملف عندك مش فاضي: الـ stdin ماوصلش.
+
+~~~bash
+for f in server.js plans.json; do
+  docker exec -i lab-app sh -c "diff -q /app/$f - >/dev/null && echo 'same  $f' || echo 'DIFF  $f'" < $f
+done
+~~~
+
+~~~text بـ -i
+same  server.js
+same  plans.json
+~~~
+
+وعشان تتأكد إن المقارنة بتشوف فعلًا، زوّد سطر عندك:
+
+~~~text echo '  // local tweak' >> server.js; docker exec -i lab-app sh -c 'diff /app/server.js -' < server.js
+--- /app/server.js
++++ -
+@@ -5,3 +5,4 @@
+   s.setHeader('content-type', 'application/json');
+   s.end(JSON.stringify(plans.filter(p => !p.hidden).map(p => p.name)));
+ }).listen(3000, () => console.log('listening on 3000'));
++  // local tweak
+~~~
+
+السطر بتاعك بس، بـ [[+]]. ده الشكل اللي تثق فيه.
+
+**ليه [[-i]] مش افتراضي؟** لأن أغلب أوامر [[docker exec]] مبتقراش stdin، ولو كان مفتوح على طول، أمر جوه script كان هياكل الـ stdin بتاع السكربت (زي [[ssh]] جوه [[while read]]). فلازم تطلبه.
+
+**وفي ملفات CRLF:** لو الملف عندك اتعمله checkout على ويندوز بـ [[core.autocrlf=true]]، كل سطر هيطلع مختلف. [[diff --strip-trailing-cr]] (في GNU diff؛ [[diff]] بتاع busybox في alpine معندوش الخيار ده)، أو قارن بـ [[git show HEAD:path]] بدل الملف اللي على الديسك.
+
+## ٣. جرّب الملف الجديد في /tmp
+
+~~~js seed.js
+// add a plan to plans.json: node scripts/seed.js --only=team
+const fs = require('fs'), path = require('path');
+const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7);
+if (!only) { console.error('usage: node scripts/seed.js --only=<name>'); process.exit(2); }
+const file = path.join(__dirname, '..', 'plans.json');
+const plans = JSON.parse(fs.readFileSync(file, 'utf8'));
+if (plans.some(p => p.name === only)) { console.log('already there:', only); process.exit(0); }
+plans.push({ name: only, hidden: true });
+fs.writeFileSync(file, JSON.stringify(plans));
+console.log('added (hidden):', only);
+~~~
+
+نسخة فيها قوس ناقص، في [[/tmp]] جوه الكونتينر:
+
+~~~text docker cp seed-bad.js lab-app:/tmp/seed.js && docker exec lab-app node --check /tmp/seed.js
+/tmp/seed.js:11
+
+
+
+SyntaxError: Unexpected end of input
+    at wrapSafe (node:internal/modules/cjs/loader:1713:18)
+    at checkSyntax (node:internal/main/check_syntax:78:3)
+
+Node.js v22.24.0
+~~~
+
+اتمسكت قبل ما تلمس مكان التطبيق. بعد التصليح: [[syntax ok]]. و [[/tmp]] بالذات عشان مفيش حاجة بتقراه: ملف بايظ هناك ميوقعش التطبيق.
+
+## ٤. حطه مكانه، و restart، واستنى healthy
+
+~~~bash
+docker exec lab-app mkdir -p /app/scripts && docker cp seed.js lab-app:/app/scripts/seed.js
+docker restart lab-app >/dev/null
+for i in $(seq 1 20); do s=$(docker inspect -f '{{.State.Health.Status}}' lab-app); [ "$s" = healthy ] && break; sleep 1; done; echo "health: $s after $__{i}s"
+docker exec lab-app node scripts/seed.js --only=team
+docker exec lab-app node scripts/seed.js --only=team
+curl -s 127.0.0.1:3010/
+~~~
+
+~~~text
+health: healthy after 3s
+added (hidden): team
+already there: team
+["basic","pro"]
+~~~
+
+- الحلقة بتستنى لحد ٢٠ ثانية. لو خلصت ومطلعش [[healthy]]، [[docker logs lab-app --tail 30]] قبل أي حاجة.
+- السكربت اتشغّل مرتين: التانية قالت [[already there]] ومكررتش. ده اللي يخلّيه آمن لو اتشغّل تاني بالغلط.
+- الباقة [[team]] [[hidden]]، فمش ظاهرة في القايمة العامة. لو السكربت اتشغّل **قبل** الـ restart، والكود القديم (اللي مبيعرفش [[hidden]]) لسه شغال، كانت هتبان لحد الـ restart. عشان كده الترتيب: الكود الأول، وبعدين الداتا.
+
+## ٥. التعديل ده عايش لحد إمتى؟
+
+~~~text docker restart lab-app; docker diff lab-app
+C /tmp
+A /tmp/seed.js
+C /app
+C /app/plans.json
+C /app/scripts
+A /app/scripts/seed.js
+~~~
+
+[[docker diff]] بيوريك اللي اتغيّر في طبقة الكونتينر عن الـ image: [[A]] اتضاف، و [[C]] اتغيّر. فضل بعد [[restart]]. لكن كونتينر جديد من نفس الـ image:
+
+~~~text docker rm -f lab-app; docker run -d --name lab-app … lab-shop:1; docker exec lab-app ls /app/scripts/seed.js
+ls: /app/scripts/seed.js: No such file or directory
+~~~
+
+| الأمر | التعديل بتاعك |
+|---|---|
+| [[docker restart]] / [[docker stop]] ثم [[start]] | بيفضل (نفس الكونتينر) |
+| [[docker compose up -d]] من غير تغيير | بيفضل (compose مبيعيدش الكونتينر لو مفيش تغيير) |
+| [[docker compose up -d --build]] أو image جديدة أو [[docker rm]] | بيضيع |
+
+يعني [[docker cp]] حل للنهارده. نفس الملفين لازم يدخلوا السورس ويتعمل commit، عشان أول rebuild ميمسحهمش.
+
+## ٦. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[docker compose up -d --build]] على طول | هيبني من السورس كله، ومعاه التعديلات اللي لسه متراجعتش |
+| تحط الملف مكانه من غير تجربة | غلطة في [[seed.js]] مش هتوقع التطبيق، بس غلطة في ملف التطبيق نفسه هتوقعه بعد الـ restart |
+| تقارن من غير [[-i]] وتقول «كله مختلف، هعمل rebuild» | المقارنة نفسها كانت غلط |
+| [[docker exec -it]] وتعدّل بـ [[vi]] جوه | مفيش نسخة عندك، ومفيش مقارنة، وصعب تعرف عملت إيه |`,
+          deep: {
+            why: R`الكونتينر = image (ملفات للقراية بس) + طبقة كتابة فوقها خاصة بيه. [[docker cp]] و [[docker exec]] بيكتبوا في الطبقة دي، فالتعديل سريع ومن غير build، بس مربوط بالكونتينر ده. والـ stdin في [[docker exec]] مقفول إلا لو طلبته بـ [[-i]]، فأي أمر جوه بيقرا stdin (diff، psql، mysql، tar) بيشوف فاضي من غير ما يشتكي.`,
+            how: R`(١) [[docker exec -i app sh -c 'diff -q /app/f -' < f]] لكل ملف هتلمسه، وجرّب سطر زيادة عشان تتأكد إن المقارنة شغالة. (٢) [[docker cp f app:/tmp/]] و [[node --check]] (أو [[python -m py_compile]] أو [[nginx -t]]). (٣) [[docker cp]] للمكان، و [[docker restart]]، وحلقة على [[State.Health.Status]]. (٤) الكود قبل الداتا: restart الأول، وبعدين السكربت اللي بيكتب بيانات. (٥) نفس التعديل في السورس و commit، و [[docker diff]] يأكدلك إن مفيش حاجة تانية اتغيّرت في الكونتينر من غير ما تعرف.`,
+            when: R`تصليح عاجل لملف واحد، أو سكربت تشغّله مرة، أو إعداد ناقص، والـ rebuild هيجيب معاه حاجات مش جاهزة، أو هياخد وقت طويل والموقع واقف.`,
+            mistakes: R`- [[docker exec]] من غير [[-i]] مع [[<]]، وتصدّق إن الملف اتمسح.
+- تنسى إن الملفات اللي عندك ممكن تكون CRLF.
+- تحط الملف مكانه من غير [[--check]].
+- seed قبل الكود اللي بيخبّيه.
+- تفتكر التعديل اتنشر للأبد وأول [[--build]] يمسحه.
+- تكمّل قبل [[healthy]].`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز بـ Docker Desktop، بـ image مبنية على [[node:22-alpine]] (Node 22.24.0، و [[diff]] بتاع busybox)، والتطبيق والباقات مخترعين. سلوك [[docker compose up -d]] من غير تغيير من وثائق compose (المعمل استخدم [[docker run]]/[[docker rm]]). [[--strip-trailing-cr]] من وثائق GNU diff.`,
+          ref: [
+            { t: "docker container exec (-i)", url: "https://docs.docker.com/reference/cli/docker/container/exec/" },
+            { t: "docker container cp", url: "https://docs.docker.com/reference/cli/docker/container/cp/" },
+            { t: "docker container diff", url: "https://docs.docker.com/reference/cli/docker/container/diff/" },
+            { t: "Dockerfile HEALTHCHECK", url: "https://docs.docker.com/reference/dockerfile/#healthcheck" },
+            { t: "docker compose up (--build, recreate)", url: "https://docs.docker.com/reference/cli/docker/compose/up/" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وحلّل:** زميلك شغّل [[docker exec app sh -c 'diff /app/.env -' < .env]] وطلعله كل سطور الملف بـ [[-]] قدامها، فقال «اللي على السيرفر مختلف خالص، هرفع ملفي فوقه». إيه الغلط، وإيه الأمر الصح؟`, done: R`قلت إن الـ stdin ماوصلش (ناقص [[-i]])، وكتبت الأمر بـ [[-i]].`, sol: R`**الغلط:** من غير [[-i]]، [[docker exec]] مبيبعتش الـ stdin للكونتينر. [[diff]] قارن [[/app/.env]] بملف فاضي، فكل سطر طلع «اتمسح» ([[-]]). ده بالظبط اللي حصل في المعمل:
+
+~~~text
+--- /app/plans.json
++++ -
+@@ -1 +0,0 @@
+-[{"name":"basic"},{"name":"pro"}]
+~~~
+
+**الصح:**
+
+~~~bash
+docker exec -i app sh -c 'diff /app/.env -' < .env
+~~~
+
+ورفع ملفه فوقه كان هيمسح أي قيمة اتظبطت على السيرفر (أسرار، روابط إنتاج) ومش موجودة عنده. وخلي بالك إن [[diff]] على [[.env]] هيطبع الأسرار على الشاشة: [[diff -q]] الأول، ولو مختلفين قارن أسامي المفاتيح بس ([[cut -d= -f1]]).` },
+            { lvl: 'تطبيق', t: R`**ابني:** سكربت [[same-as-src.sh CONTAINER DIR]] بيمشي على كل ملفات [[src/]] عندك ويقارن كل واحد بنسخته في [[/app]] جوه الكونتينر، ويطبع [[same]] أو [[DIFF]] أو [[MISSING]] (مش موجود جوه)، ويخرج بـ 1 لو فيه أي حاجة غير [[same]].`, done: R`على الكونتينر الجديد: كله [[same]] و [[exit=0]]. بعد ما تزوّد ملف [[src/extra.js]] عندك: [[MISSING extra.js]] و [[exit=1]].`, sol: R`~~~bash same-as-src.sh
+c=$1 dir=$2 bad=0
+for f in $(cd "$dir" && find . -type f | sed 's|^\./||'); do
+  if ! docker exec "$c" test -f "/app/$f"; then echo "MISSING $f"; bad=1; continue; fi
+  if docker exec -i "$c" sh -c "diff -q '/app/$f' - >/dev/null" < "$dir/$f"; then echo "same    $f"; else echo "DIFF    $f"; bad=1; fi
+done
+exit $bad
+~~~
+
+~~~text bash same-as-src.sh lab-app src; echo "exit=$?"
+same    plans.json
+same    server.js
+exit=0
+~~~
+
+~~~text بعد echo 'x' > src/extra.js
+MISSING extra.js
+same    plans.json
+same    server.js
+exit=1
+~~~
+
+- [[docker exec "$c" test -f]]: رقم خروج [[test]] جوه الكونتينر بيرجع لحد عندك، فالـ [[if]] شغال عادي. ده من غير [[-i]] لأنه مش بيقرا stdin.
+- [[sh -c "diff -q '/app/$f' -"]]: [[$f]] بيتحوّل عندك، والتنصيص المفرد جوه بيحمي اسم ملف فيه مسافة.
+- فولدر [[scripts]] الفاضي اللي في الـ image مش بيظهر لأن [[find -type f]] بيدوّر على ملفات بس.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** اعمل نفس التعديل (ملف [[seed.js]] جديد) بطريقتين: [[docker cp]] + [[restart]]، و rebuild كامل ([[docker build]] بـ tag جديد + كونتينر جديد). قيس الوقت في الاتنين لحد [[healthy]]، و [[docker diff]] في الاتنين. وقول إمتى تختار كل واحدة.`, done: R`رقمين بالثواني، و [[docker diff]] في الـ rebuild مفيهوش [[/app/scripts/seed.js]] (لأنه بقى جزء من الـ image).`, sol: R`~~~bash
+wait_healthy() { for i in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' lab-app)" = healthy ] && return; sleep 0.5; done; return 1; }
+t0=$(date +%s.%N); docker cp seed.js lab-app:/app/scripts/seed.js && docker restart lab-app >/dev/null && wait_healthy
+echo "cp+restart: $(node -p "($(date +%s.%N)-$t0).toFixed(1)") s"; docker diff lab-app | grep seed
+cp seed.js src/scripts/ && t0=$(date +%s.%N)
+docker build -q -t lab-shop:2 . >/dev/null && docker rm -f lab-app >/dev/null && docker run -d --name lab-app -p 127.0.0.1:3010:3000 lab-shop:2 >/dev/null && wait_healthy
+echo "rebuild: $(node -p "($(date +%s.%N)-$t0).toFixed(1)") s"; docker diff lab-app | grep seed || echo "(seed.js is in the image now)"
+~~~
+
+~~~text
+cp+restart: 13.5 s
+A /app/scripts/seed.js
+rebuild: 7.5 s
+(seed.js is in the image now)
+~~~
+
+- **مفاجأة:** الـ restart أبطأ! [[time docker restart lab-app]] لوحده = [[10.7]] ثانية، و [[docker restart -t 1]] = [[1.8]]. السبب: [[node server.js]] هو البروسس رقم ١ في الكونتينر، ومبيتعاملش مع إشارة [[SIGTERM]]، فـ docker بيستنى المهلة الافتراضية (١٠ ثواني) وبعدين يقتله. الحل الدائم: [[docker run --init]] (أو [[init: true]] في compose)، أو التطبيق يسمع [[SIGTERM]] ويقفل بنفسه.
+- الـ rebuild هنا سريع لأن الـ image صغيرة والـ cache شغال. في مشروع حقيقي ([[npm ci]] و build للـ frontend) الـ rebuild دقايق.
+- **الفرق المهم مش الوقت:** الـ rebuild بيبني **كل** السورس اللي عندك. لو فيه تعديلات تانية مش جاهزة، هتطلع معاه. والـ [[docker cp]] بيغيّر ملف واحد بس، بس بيضيع مع أول rebuild.
+- اختار [[docker cp]] لتصليح عاجل أو سكربت مرة واحدة، **ومعاه** commit في السورس. واختار rebuild لأي حاجة هتفضل، لما السورس كله جاهز.` },
+          ],
+        },
       ]
     }
 ]);
