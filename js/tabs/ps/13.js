@@ -694,6 +694,41 @@ Write-Output "Hello, $Name! It's $now"
 
 ---
 
+## ٨. الكلمات المحجوزة (language keywords)
+
+فيه كلمات هي اللغة نفسها، مش أوامر: [[if]] و [[foreach]] و [[function]] وغيرهم. PowerShell بيعرف يطلّع اللستة بنفسه من الـ tokenizer بتاعه:
+
+~~~powershell
+$T = [System.Management.Automation.Language.TokenTraits]
+$kw = [enum]::GetValues([System.Management.Automation.Language.TokenKind]) |
+  Where-Object { $T::HasTrait($_, 'Keyword') } | ForEach-Object { $T::Text($_) }
+$kw.Count
+$kw -join ' '
+$tok = $null
+$null = [System.Management.Automation.Language.Parser]::ParseInput('foreach ($x in 1) { if ($x) { break } else { return } }', [ref]$tok, [ref]$null)
+($tok | Where-Object { $_.TokenFlags -band 'Keyword' } | ForEach-Object Text) -join ' '
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+52
+begin break catch class continue data define do dynamicparam else elseif end exit filter finally for foreach from function if in param process return switch throw trap try until using var while workflow parallel sequence inlinescript configuration <dynamic keyword> public private static interface enum namespace module type assembly command hidden base default clean
+foreach in if break else return
+~~~
+
+في Windows PowerShell 5.1 طلع [[50]]: نفس اللستة من غير [[default]] و [[clean]] (اتضافوا في 7).
+
+| المجموعة | الكلمات | هتتعلمها في |
+|---|---|---|
+| القرار والتكرار | [[if]] [[elseif]] [[else]] [[switch]] [[foreach]] [[for]] [[while]] [[do]] [[until]] [[break]] [[continue]] | دروس [[if / switch]] و [[foreach / for / while]] |
+| الدوال | [[function]] [[filter]] [[param]] [[begin]] [[process]] [[end]] [[clean]] [[dynamicparam]] [[return]] [[exit]] | [[function]] و [[pipeline function]] |
+| الأخطاء | [[try]] [[catch]] [[finally]] [[throw]] [[trap]] | [[try / catch]] |
+| الأنواع | [[class]] [[enum]] [[hidden]] [[static]] [[using]] | [[enum]] و [[class]] في «array و hashtable» |
+| خاصة أو محجوزة | [[workflow]] [[parallel]] [[sequence]] [[inlinescript]] [[configuration]] [[data]] [[define]] [[from]] [[var]] | الأربعة الأولانين لـ workflows اللي كانت في 5.1 بس، و [[configuration]] لـ DSC، و [[data]] لقسم بيانات في سكربت، و [[define]] و [[from]] و [[var]] محجوزة من غير استخدام (من التوثيق about_Language_Keywords) |
+
+السطر الأخير في الخرج بيوريك الـ parser بيعلّم الكلمات المحجوزة جوه سطر حقيقي. الفايدة العملية: متسمّيش متغيرات أو دوال بالكلمات دي، والـ editor بيلوّنها بلون مختلف عن الأوامر.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر | ليه |
@@ -1558,6 +1593,48 @@ $v -replace '^v(\d+)\.(\d+)\.(\d+)$', '$2'
 | [['$2']] | بدّل النص كله بالمجموعة التانية بس |
 
 فيه ٣ مجموعات: 2 و 15 و 0، والتانية 15. و [['$2']] بين single quotes لازم، وإلا PowerShell يفتكرها متغير اسمه 2.
+
+---
+
+## ١٠. نفس الكلام بيتقري إزاي؟ argument mode و expression mode (parsing)
+
+PowerShell بيقرا السطر بطريقتين. لو أوله اسم أمر، الباقي **arguments** (كلام). لو أوله رقم أو متغير أو قوس، يبقى **expression** (حساب).
+
+~~~powershell
+Write-Output 2+3
+Write-Output (2+3)
+Write-Output $(2+3)
+Write-Output -5
+2+3
+cmd /c echo a;b
+cmd /c echo 'a;b'
+cmd /c echo --% a;b %OS%
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (السطر السادس طلّع خطأ، وده مختصره)
+2+3
+5
+5
+-5
+5
+a
+The term 'b' is not recognized as a name of a cmdlet, function, script file, or executable program. ...
+a;b
+ a;b Windows_NT
+~~~
+
+وفي Windows PowerShell 5.1 نفس النتايج، ورسالة الخطأ بصيغة 5.1: [[b : The term 'b' is not recognized as the name of a cmdlet, function, script file, or operable program.]]
+
+| السطر | الوضع | ليه طلع كده |
+|---|---|---|
+| [[Write-Output 2+3]] | argument | [[2+3]] بعد اسم أمر = نص، فاتطبع زي ما هو |
+| [[Write-Output (2+3)]] | الأقواس بتفتح expression | اتحسب [[5]]. ونفس الكلام [[$( )]] |
+| [[Write-Output -5]] | argument | [[-5]] رقم سالب، مش اسم parameter، لأنه بيبدأ برقم |
+| [[2+3]] | expression | السطر بيبدأ برقم، فاتحسب |
+| [[cmd /c echo a;b]] | الـ [[;]] بتقفل الأمر | PowerShell بعت [[a]] بس، وحاول يشغّل [[b]] كأمر لوحده |
+| [[--%]] (stop-parsing) | كل اللي بعده يتبعت زي ما هو | [[;]] وصلت لـ cmd، و [[%OS%]] اتفكّت جوه cmd مش PowerShell |
+
+القاعدة: لو قيمة فيها [[;]] أو [[|]] أو [[$]] رايحة لبرنامج خارجي، حطها بين [['...']]. و [[--%]] للحالات اللي فيها سطر cmd جاهز عايز تبعته من غير ما PowerShell يلمسه (ومينفعش تحط بعده متغيرات PowerShell).
 
 ---
 
@@ -3656,6 +3733,45 @@ False
 | [[[int]::TryParse('42', [ref]$num)]] | methods كتير في .NET بترجّع النتيجة في متغير [[[ref]]]: الـ [[True]] معناه نجح، والرقم في [[$num]] |
 
 الأقواس في [[([ref]$count)]] لازمة: من غيرها PowerShell بيقرا [[[ref]$count]] نص. وفي سكربتاتك، الأوضح إن الدالة **ترجّع** القيمة الجديدة ([[$count = Add-One $count]])، و [[[ref]]] سيبه لـ methods .NET اللي محتاجاه.
+
+---
+
+## ٩. اسمين لنفس الأمر: مين يكسب؟ (command precedence)
+
+لو عملت دالة بنفس اسم cmdlet أو برنامج، PowerShell بيدوّر بترتيب ثابت وأول واحد يلاقيه هو اللي يشتغل.
+
+~~~powershell
+function Get-Date { 'دالة اسمها Get-Date' }
+Get-Date
+Get-Command Get-Date -All | Select-Object CommandType, Name, Source
+Microsoft.PowerShell.Utility\Get-Date -Year 2030 -Month 1 -Day 1 -Format yyyy-MM-dd
+Remove-Item function:Get-Date
+Set-Alias ping Get-Date
+(Get-Command ping).CommandType
+Remove-Item alias:ping
+(Get-Command ping).CommandType
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور، وعرض الجدول بس اللي بيفرق)
+دالة اسمها Get-Date
+
+CommandType Name     Source
+----------- ----     ------
+   Function Get-Date
+     Cmdlet Get-Date Microsoft.PowerShell.Utility
+2030-01-01
+Alias
+Application
+~~~
+
+| الترتيب | النوع | اللي حصل فوق |
+|---|---|---|
+| ١ | [[Alias]] | [[ping]] بقى alias، فكسب [[ping.exe]] |
+| ٢ | [[Function]] | دالتنا [[Get-Date]] كسبت الـ cmdlet |
+| ٣ | [[Cmdlet]] | الـ cmdlet الأصلي لسه موجود، و [[Get-Command -All]] بيوريك الاتنين بالترتيب |
+| ٤ | برنامج خارجي ([[Application]]) | بعد ما شلنا الـ alias رجع [[ping]] يبقى [[ping.exe]] |
+
+عايز الـ cmdlet الأصلي غصب عن أي دالة؟ اكتبه باسم الموديول: [[Microsoft.PowerShell.Utility\Get-Date]]. وعشان كده متسمّيش دوالك بأسماء cmdlets موجودة: الأحسن تستخدم بادئة ليك ([[Get-LabDate]]).
 
 ---
 

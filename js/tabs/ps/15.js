@@ -1155,6 +1155,46 @@ WARNING: Resulting JSON is truncated as serialization has exceeded the set depth
 
 ---
 
+## ٥. ملف إعدادات بلغة PowerShell: [[.psd1]] و [[Import-PowerShellDataFile]]
+
+جنب JSON، فيه شكل إعدادات خاص بـ PowerShell: ملف [[.psd1]] فيه hashtable واحد، تقراه بـ [[Import-PowerShellDataFile]]. ميزته إنه بيرفض أي كود جوه الملف.
+
+~~~powershell
+@'
+@{
+  Name    = 'lab-backup'
+  Keep    = 7
+  Folders = @('docs', 'photos')
+}
+'@ | Set-Content settings.psd1
+$cfg = Import-PowerShellDataFile settings.psd1
+$cfg.GetType().Name
+"$($cfg.Name) keep=$($cfg.Keep) folders=$($cfg.Folders -join ',')"
+"@{ Name = (Get-Date) }" | Set-Content bad.psd1
+try { Import-PowerShellDataFile bad.psd1 } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Hashtable
+lab-backup keep=7 folders=docs,photos
+Cannot generate a PowerShell object for a ScriptBlock evaluating dynamic expressions. Dynamic expression: @{ Name = (Get-Date) }.
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (آخر سطر بس اللي بيفرق)
+Exception calling "SafeGetValue" with "0" argument(s): "Cannot generate a Windows PowerShell object for a ScriptBlock evaluating dynamic expressions. Dynamic expression: @{ Name = (Get-Date) }."
+~~~
+
+| | [[.psd1]] | JSON |
+|---|---|---|
+| بيرجع | [[Hashtable]] | [[PSCustomObject]] |
+| تعليقات | [[#]] مسموحة في 7.7 و 5.1 (جربناها) | [[//]] اتقبلت في [[ConvertFrom-Json]] بتاع 7.7، و 5.1 رفضها: [[Invalid object passed in, ':' or '}' expected.]] |
+| كود جوه الملف | مرفوض: [[(Get-Date)]] طلّع الخطأ اللي فوق، فمحدش يقدر يحط أمر في ملف إعداداتك ويتنفّذ | مفيش كود أصلًا |
+| يتقري من برّه PowerShell | لأ | أي لغة |
+
+الـ manifest بتاع الموديول ([[MyTools.psd1]]) هو نفس الشكل. واستخدم [[.psd1]] لإعدادات سكربت PowerShell بس، و JSON لو برنامج تاني هيقرا الملف.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الكود |

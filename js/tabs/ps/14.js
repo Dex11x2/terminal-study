@@ -778,6 +778,80 @@ Skipping checks
 
 ---
 
+## ٨. خلّي [[Get-Help]] يشرح سكربتك (comment-based help)
+
+بلوك تعليق [[<# #>]] جوه الدالة أو في أول السكربت، فيه كلمات مفتاحية زي [[.SYNOPSIS]]، و [[Get-Help]] بيقراه زي help الـ cmdlets بالظبط.
+
+~~~powershell
+function Get-LabSize {
+  <#
+  .SYNOPSIS
+  Sums the size of the files in a folder.
+  .PARAMETER Path
+  The folder to measure.
+  .EXAMPLE
+  Get-LabSize -Path .\lab
+  #>
+  param([string]$Path = '.')
+  (Get-ChildItem $Path -File | Measure-Object Length -Sum).Sum
+}
+(Get-Help Get-LabSize).Synopsis
+(Get-Help Get-LabSize -Parameter Path).Description.Text
+(Get-Help Get-LabSize -Examples).Examples.Example.Code
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Sums the size of the files in a folder.
+The folder to measure.
+Get-LabSize -Path .\lab
+~~~
+
+| الكلمة | بتكتب فيها |
+|---|---|
+| [[.SYNOPSIS]] | سطر واحد: الدالة بتعمل إيه |
+| [[.DESCRIPTION]] | الشرح الطويل |
+| [[.PARAMETER Path]] | شرح parameter واحد، باسمه بالظبط |
+| [[.EXAMPLE]] | مثال: أول سطر هو الأمر، واللي تحته شرحه. ينفع تكرّرها |
+
+البلوك لازم يبقى أول حاجة جوه الدالة (أو قبل [[function]] على طول، أو أول السكربت قبل [[param()]]). لو حطيت سطر كود قبله ([[$x = 1]] مثلًا)، [[Get-Help]] بيتجاهله: جربناها و [[.Synopsis]] رجّع اسم الدالة بس ([[Get-Bad]]).
+
+---
+
+## ٩. اقتراحات Tab للـ parameter (argument completion)
+
+[[ValidateSet]] بيقفل القيم. لو عايز **تقترح** قيم بالـ Tab من غير ما تمنع غيرها، استخدم [[ArgumentCompleter]]:
+
+~~~powershell
+function Get-LabEnv {
+  param(
+    [ArgumentCompleter({ param($cmd, $param, $word) 'dev', 'test', 'prod' | Where-Object { $_ -like "$word*" } })]
+    [string]$Name
+  )
+  "env: $Name"
+}
+(TabExpansion2 -inputScript 'Get-LabEnv -Name ' -cursorColumn 17).CompletionMatches.CompletionText -join ', '
+(TabExpansion2 -inputScript 'Get-LabEnv -Name p' -cursorColumn 18).CompletionMatches.CompletionText -join ', '
+Register-ArgumentCompleter -CommandName Get-LabEnv -ParameterName Name -ScriptBlock { 'alpha', 'beta' }
+(TabExpansion2 -inputScript 'Get-LabEnv -Name ' -cursorColumn 17).CompletionMatches.CompletionText -join ', '
+Get-LabEnv -Name anything
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+dev, test, prod
+prod
+alpha, beta
+env: anything
+~~~
+
+| الجزء | بيعمل إيه |
+|---|---|
+| [[[ArgumentCompleter({ ... })]]] | بلوك بيرجّع الاقتراحات. [[$word]] هو اللي اليوزر كتبه لحد دلوقتي، فبنفلتر بـ [[-like "$word*"]] |
+| [[TabExpansion2]] | الدالة اللي الـ Tab نفسه بيناديها. بنستخدمها هنا عشان نشوف الاقتراحات من غير ما ندوس Tab |
+| [[Register-ArgumentCompleter]] | نفس الفكرة من **برّه** الدالة: لدالة مش بتاعتك، أو لبرنامج خارجي بـ [[-Native]]. واللي اتسجّل كده كسب اللي جوه الدالة ([[alpha, beta]]) |
+| [[Get-LabEnv -Name anything]] | اشتغلت: الاقتراحات مش قيود. لو عايز ترفض، ضيف [[ValidateSet]] أو [[ValidateScript]] |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب فوق الـ parameter أو جنبه |
@@ -1885,6 +1959,41 @@ shop
 
 ---
 
+## ٦. PowerShell بيلاقي الموديول منين؟ [[$env:PSModulePath]]
+
+[[Import-Module .\tools\MyTools.psm1]] محتاج المسار. الموديولات اللي بتتحمّل **بالاسم بس** (وأوتوماتيك أول ما تنادي دالة منها) لازم تبقى في فولدر بنفس اسمها جوه واحد من فولدرات [[PSModulePath]].
+
+~~~powershell
+($env:PSModulePath -split [IO.Path]::PathSeparator).Count
+New-Item -ItemType Directory mods\LabTools -Force | Out-Null
+'function Get-LabHello { "hello from LabTools" }' | Set-Content mods\LabTools\LabTools.psm1
+Get-Module -ListAvailable LabTools | Measure-Object | ForEach-Object Count
+$env:PSModulePath = (Resolve-Path mods).Path + [IO.Path]::PathSeparator + $env:PSModulePath
+Get-Module -ListAvailable LabTools | ForEach-Object Name
+Get-LabHello
+(Get-Module LabTools).Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+5
+0
+LabTools
+hello from LabTools
+LabTools
+~~~
+
+في Windows PowerShell 5.1 أول سطر طلع [[3]] (فولدرات أقل) والباقي زي ما هو.
+
+| السطر | ليه |
+|---|---|
+| [[-split [IO.Path]::PathSeparator]] | الفولدرات مفصولة بـ [[;]] على ويندوز و [[:]] على لينكس، و [[PathSeparator]] بيجيب الصح |
+| أول [[Get-Module -ListAvailable LabTools]] | [[0]]: فولدر [[mods]] لسه مش في المسار |
+| بعد ما ضفناه في الأول | الموديول ظهر، و [[Get-LabHello]] اشتغلت **من غير** [[Import-Module]]: ده الـ auto-loading، و [[Get-Module]] بعدها بيقول إنه اتحمّل |
+
+التغيير في [[$env:PSModulePath]] جوه الجلسة بيعيش لحد ما تقفلها. عشان يبقى دايم، حط الموديول في فولدر اليوزر (أول فولدر في اللستة: [[Documents\PowerShell\Modules]] في 7 و [[Documents\WindowsPowerShell\Modules]] في 5.1، وعلى الجهاز ده الاتنين جوه [[OneDrive]] لأنه بينقل Documents)، أو ضيف السطر في الـ [[$PROFILE]].
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -2202,6 +2311,55 @@ trap مسك: Cannot convert value "abc" to type "System.Int32". Error: "The inpu
 | ولا حاجة | بيطبع الخطأ ويكمّل، زي [[continue]] بس الخطأ بيظهر |
 
 **في الكود الجديد استخدم [[try / catch]]:** بيبيّن بالظبط أنهي سطور محمية، و [[trap]] بيمسك من أي مكان في الـ scope حتى لو مكتوب في الآخر.
+
+---
+
+## ٥. وقّف السكربت عند سطر: [[Set-PSBreakpoint]] (الـ debugger)
+
+لما النتيجة غلط ومفيش خطأ، عايز تشوف القيم **وهو شغّال**. الـ breakpoint بيوقّف السكربت عند سطر، أو لما متغير يتكتب، أو لما أمر يتنادى.
+
+~~~powershell
+'function Get-Total($list) {
+  $sum = 0
+  foreach ($n in $list) {
+    $sum += $n
+  }
+  $sum
+}
+Get-Total 1, 2, 3' | Set-Content calc.ps1
+$bp = Set-PSBreakpoint -Script .\calc.ps1 -Line 4 -Action { Write-Host "line 4: sum=$sum n=$n" }
+.\calc.ps1
+"line=$($bp.Line) hits=$($bp.HitCount)"
+$bp | Remove-PSBreakpoint
+$null = Set-PSBreakpoint -Script .\calc.ps1 -Variable sum -Mode Write -Action { Write-Host "sum اتكتب: $sum" }
+.\calc.ps1
+Get-PSBreakpoint | Remove-PSBreakpoint
+(Get-PSBreakpoint).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+line 4: sum=0 n=1
+line 4: sum=1 n=2
+line 4: sum=3 n=3
+6
+line=4 hits=3
+sum اتكتب: 0
+sum اتكتب: 1
+sum اتكتب: 3
+sum اتكتب: 6
+6
+0
+~~~
+
+| الجزء | بيعمل إيه |
+|---|---|
+| [[-Line 4]] | يقف **قبل** ما سطر 4 يتنفّذ: عشان كده أول مرة [[sum=0]] |
+| [[-Action { }]] | بدل ما يوقّف، ينفّذ البلوك ويكمّل. اكتب فيه [[Write-Host]]: جربنا نرجّع نص عادي من البلوك ومظهرش |
+| [[-Variable sum -Mode Write]] | يقف كل مرة [[$sum]] يتكتب: 4 مرات (الـ [[= 0]] وتلات [[+=]]) |
+| [[HitCount]] | السطر اتوصله كام مرة |
+| [[Get-PSBreakpoint \| Remove-PSBreakpoint]] | امسح كله، والعدد بقى [[0]] |
+
+**من غير [[-Action]]** السكربت بيقف فعلًا والـ prompt بيبقى [[[DBG]]]. من هناك (حسب about_Debuggers، مش متجرّب هنا لأنه تفاعلي): [[s]] سطر سطر داخل الدوال، و [[v]] سطر سطر من غير ما يدخل، و [[o]] يكمّل لحد ما يخرج من الدالة، و [[c]] يكمّل لحد الـ breakpoint الجاي، و [[k]] الـ call stack، و [[q]] يوقّف السكربت. وتقدر تكتب أي متغير ([[$sum]]) تشوف قيمته. و [[Wait-Debugger]] جوه السكربت نفسه بيوقّفه في المكان ده.
 
 ---
 

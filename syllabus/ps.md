@@ -1,26 +1,26 @@
-# منهج PowerShell (ps): 431 من 843 بند متغطي (51٪)
+# منهج PowerShell (ps): 444 من 843 بند متغطي (52٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 147 | 67 | 27 | 121 |
+| cmdlets | 241 | 152 | 64 | 25 | 121 |
 | parameters | 399 | 97 | 70 | 232 | 315 |
-| مواضيع about_* | 112 | 96 | 14 | 2 | 35 |
+| مواضيع about_* | 112 | 104 | 6 | 2 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## cmdlets: ناقص 94
+## cmdlets: ناقص 89
 
 - **الجهاز والوقت** ناقص: `Invoke-CimMethod` `Get-HotFix` `Get-TimeZone` `Get-Culture`. مذكور من غير شرح: `Get-CimClass` (2) `Get-ComputerInfo` (2) `Stop-Computer` (4) `Get-Random` (4) `Get-Uptime` (2) `New-TimeSpan` (2)
 - **الأساسيات والمساعدة** ناقص: `Clear-History` `Get-Host` `New-Alias`. مذكور من غير شرح: `Clear-Host` (2) `Remove-Alias` (1)
 - **الـ remoting (الأساس)** ناقص: `New-PSSession` `Remove-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (2) `Test-WSMan` (2)
-- **التنقل والـ providers** ناقص: `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `Convert-Path` (1) `New-PSDrive` (2) `Resolve-Path` (18)
+- **التنقل والـ providers** ناقص: `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `Convert-Path` (1) `New-PSDrive` (2) `Resolve-Path` (19)
 - **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `Get-ItemProperty` (7) `Get-ItemPropertyValue` (1) `New-ItemProperty` (1) `Set-ItemProperty` (2)
 - **الأمان** ناقص: `Set-AuthenticodeSignature`. مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2) `Get-AuthenticodeSignature` (1)
-- **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Import-PowerShellDataFile` (3) `Select-Xml` (1)
+- **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Select-Xml` (1)
 - **الـ pipeline والـ objects** ناقص: `Format-Wide` `Join-String`. مذكور من غير شرح: `Out-Host` (2) `Get-Unique` (1)
-- **السكربتات والدوال والموديولات** ناقص: `Get-PSBreakpoint` `Get-PSCallStack` `Remove-PSBreakpoint`. مذكور من غير شرح: `New-ModuleManifest` (3) `Register-ArgumentCompleter` (2) `Remove-Module` (2) `Test-ModuleManifest` (1) `Set-PSBreakpoint` (1)
+- **السكربتات والدوال والموديولات** ناقص: `Get-PSCallStack`. مذكور من غير شرح: `New-ModuleManifest` (3) `Remove-Module` (2) `Test-ModuleManifest` (1)
 - **ملفات وفولدرات** ناقص: `New-TemporaryFile`. مذكور من غير شرح: `Clear-Content` (2) `Clear-RecycleBin` (1) `Invoke-Item` (5) `Set-Item` (5)
 - **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
 - **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
@@ -91,9 +91,9 @@
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
 
-## مواضيع about_*: ناقص 16
+## مواضيع about_*: ناقص 8
 
-- **about_*** ناقص: `about_PSConsoleHostReadLine` `about_Update_Notifications`. مذكور من غير شرح: `about_Command_Precedence` (3) `about_Comment_Based_Help` (3) `about_Data_Files` (5) `about_Debuggers` (1) `about_Functions_Argument_Completion` (3) `about_Language_Keywords` (3) `about_Parsing` (8) `about_PSModulePath` (9) `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
+- **about_*** ناقص: `about_PSConsoleHostReadLine` `about_Update_Notifications`. مذكور من غير شرح: `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
