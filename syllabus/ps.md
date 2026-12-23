@@ -1,19 +1,17 @@
-# منهج PowerShell (ps): 457 من 843 بند متغطي (54٪)
+# منهج PowerShell (ps): 477 من 843 بند متغطي (56٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 156 | 62 | 23 | 121 |
+| cmdlets | 241 | 176 | 49 | 16 | 121 |
 | parameters | 399 | 98 | 70 | 231 | 315 |
 | مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## cmdlets: ناقص 85
+## cmdlets: ناقص 65
 
-- **الجهاز والوقت** ناقص: `Invoke-CimMethod` `Get-HotFix` `Get-TimeZone` `Get-Culture`. مذكور من غير شرح: `Get-CimClass` (2) `Get-ComputerInfo` (2) `Stop-Computer` (4) `Get-Random` (4) `Get-Uptime` (2) `New-TimeSpan` (2)
-- **الأساسيات والمساعدة** ناقص: `Clear-History` `Get-Host` `New-Alias`. مذكور من غير شرح: `Clear-Host` (2) `Remove-Alias` (1)
 - **الـ remoting (الأساس)** ناقص: `New-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (3) `Remove-PSSession` (1) `Test-WSMan` (2)
 - **التنقل والـ providers** ناقص: `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `Convert-Path` (1) `New-PSDrive` (2) `Resolve-Path` (19)
 - **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `New-ItemProperty` (1) `Set-ItemProperty` (2)
@@ -26,7 +24,6 @@
 - **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (2) `Write-Information` (3)
 - **العمليات والخدمات** مذكور من غير شرح: `Wait-Process` (4)
 - **الأمان** مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2)
-- **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (3) `Set-Variable` (1)
 - **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
 - **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
 - **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)

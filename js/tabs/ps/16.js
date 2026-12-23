@@ -772,6 +772,89 @@ The query is not valid for the specified query language.
 
 ---
 
+## ٨. الوقت: [[Get-Uptime]] و [[New-TimeSpan]] و [[Get-TimeZone]] و [[Get-Culture]] و [[Get-Random]]
+
+~~~powershell
+(Get-Uptime).GetType().Name
+(Get-Uptime -Since) -lt (Get-Date)
+(Get-TimeZone -ListAvailable).Count -gt 100
+$utc = Get-TimeZone -Id 'UTC'
+"$($utc.Id) offset=$($utc.BaseUtcOffset)"
+$d = [datetime]'2026-12-24 18:30'
+$d.ToString('D', (Get-Culture -Name ar-EG))
+$d.ToString('D', (Get-Culture -Name en-US))
+$span = New-TimeSpan -Start '2026-12-24 08:00' -End '2026-12-24 17:45'
+"$($span.Hours)h $($span.Minutes)m total=$($span.TotalMinutes)"
+(New-TimeSpan -Days 1 -Hours 2).TotalHours
+$r = Get-Random -Minimum 1 -Maximum 7
+$r -ge 1 -and $r -le 6
+(Get-Random -InputObject 'a', 'b', 'c' -Count 3 | Sort-Object) -join ','
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+TimeSpan
+True
+True
+UTC offset=00:00:00
+الخميس، 24 ديسمبر 2026
+Thursday, December 24, 2026
+9h 45m total=585
+26
+True
+a,b,c
+~~~
+
+| الأمر | بيرجّع | ملاحظة |
+|---|---|---|
+| [[Get-Uptime]] | [[TimeSpan]]: الجهاز شغّال بقاله قد إيه. و [[-Since]] وقت آخر تشغيل كـ [[DateTime]] | 7 بس. في 5.1: [[(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime]] (§٢) |
+| [[New-TimeSpan -Start -End]] | المدة بين وقتين | [[Hours]] و [[Minutes]] أجزاء، و [[TotalMinutes]] المدة كلها بالدقايق ([[585]]) |
+| [[New-TimeSpan -Days 1 -Hours 2]] | مدة تبنيها بنفسك | [[TotalHours]] = [[26]] |
+| [[Get-TimeZone]] | المنطقة الزمنية للجهاز، و [[-ListAvailable]] كل المناطق، و [[-Id]] واحدة بالاسم | تغييرها ([[Set-TimeZone]]) محتاج أدمن |
+| [[Get-Culture]] | لغة وتنسيق اليوزر (التاريخ والأرقام) | [[-Name ar-EG]] يجيب أي ثقافة (7 بس)، فنفس التاريخ اتكتب بالعربي وبالإنجليزي |
+| [[Get-Random]] | رقم عشوائي، و [[-Maximum]] **مش داخل** في الرينج | [[1..6]] زي زهر الطاولة. و [[-InputObject -Count]] يختار من لستة من غير تكرار |
+
+في Windows PowerShell 5.1 السطرين الأولانين بيقولوا [[The term 'Get-Uptime' is not recognized]]، و [[Get-Culture -Name]] بيقول [[A parameter cannot be found that matches parameter name 'Name'.]]؛ البديل هناك [[[cultureinfo]'ar-EG']]، وطلّع [[24 ديسمبر, 2026]] (بيانات اللغات في .NET Framework أقدم من 7). والباقي زي ما هو.
+
+---
+
+## ٩. أبعد من القراية: [[Get-CimClass]] و [[Invoke-CimMethod]] و [[Get-HotFix]] و [[Get-ComputerInfo]]
+
+~~~powershell
+(Get-HotFix | Measure-Object).Count -gt 0
+(Get-HotFix | Select-Object -First 1).PSObject.Properties.Name -contains 'HotFixID'
+$ci = Get-ComputerInfo -Property OsArchitecture, OsType, CsNumberOfLogicalProcessors
+"$($ci.OsArchitecture) $($ci.OsType) cpus>0=$($ci.CsNumberOfLogicalProcessors -gt 0)"
+(Get-CimClass -ClassName Win32_Process).CimClassMethods.Name -join ', '
+(Get-CimClass -ClassName Win32_Process).CimClassMethods['Create'].Parameters.Name -join ', '
+(Get-CimClass -ClassName Win32_Bat*).CimClassName -join ', '
+$res = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'cmd.exe /c exit 0' }
+"ReturnValue=$($res.ReturnValue) pid>0=$($res.ProcessId -gt 0)"
+Stop-Computer -WhatIf
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور، واسم الجهاز في آخر سطر اتغيّر)
+True
+True
+64-bit WINNT cpus>0=True
+Create, Terminate, GetOwner, GetOwnerSid, SetPriority, AttachDebugger, GetAvailableVirtualSize
+CommandLine, CurrentDirectory, ProcessStartupInformation, ProcessId
+Win32_Battery
+ReturnValue=0 pid>0=True
+What if: Performing the operation "Stop-Computer" on target "localhost (LAB-PC)".
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[Get-HotFix]] | تحديثات ويندوز المتسطّبة: [[HotFixID]] (رقم KB) و [[InstalledOn]]. مفيد تسأل «التحديث الفلاني نزل؟»: [[Get-HotFix -Id KB5000000]] |
+| [[Get-ComputerInfo]] | تقرير كبير عن الجهاز والويندوز بخصايص كتير. [[-Property]] بيجيب اللي انت عايزه بس |
+| [[Get-CimClass]] | يوصف الـ class نفسه: خصايصه و **methods** بتاعته وكل method بتاخد إيه. وبيقبل [[*]] |
+| [[Invoke-CimMethod]] | ينادي method من دول. [[Create]] شغّلت [[cmd.exe /c exit 0]] (بيقفل لوحده)، و [[ReturnValue=0]] معناها نجح |
+| [[Stop-Computer -WhatIf]] | بيقفل الجهاز. [[-WhatIf]] قال بس هيعمل إيه ومقفلش حاجة. و [[Restart-Computer]] أخوه للـ restart |
+
+**[[ReturnValue]] مش استثناء:** لو [[Create]] فشلت [[Invoke-CimMethod]] مش بيرمي خطأ، بيرجّع رقم غير الصفر. جربنا [[CommandLine = 'C:\nope\missing.exe']] ورجع [[9]] (يعني المسار مش موجود) في 7.7 و 5.1 من غير ولا رسالة. افحصه دايمًا.
+
+---
+
 ## الخلاصة
 
 | عايز | الـ class | الخانات |

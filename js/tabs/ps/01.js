@@ -697,6 +697,44 @@ Alias           ls -> Get-ChildItem
 
 ---
 
+## ٣. اعمل alias بنفسك وامسحه: [[New-Alias]] و [[Remove-Alias]]
+
+~~~powershell
+New-Alias -Name gh2 -Value Get-Help -Description 'lab alias'
+(Get-Alias gh2).Definition
+try { New-Alias -Name gh2 -Value Get-Date -ErrorAction Stop } catch { $_.Exception.Message }
+Set-Alias -Name gh2 -Value Get-Date
+(Get-Alias gh2).Definition
+Remove-Alias gh2
+Test-Path alias:gh2
+$h = Get-Host
+"$($h.Name) $($h.Version.Major)"
+(Get-Command Clear-Host).CommandType
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Get-Help
+The alias is not allowed, because an alias with the name 'gh2' already exists.
+Get-Date
+False
+ConsoleHost 7
+Function
+~~~
+
+في Windows PowerShell 5.1 [[Remove-Alias]] مش موجود ([[The term 'Remove-Alias' is not recognized]]) فـ [[Test-Path]] فضل [[True]]، و [[Get-Host]] قال [[ConsoleHost 5]]. البديل في 5.1: [[Remove-Item alias:gh2]].
+
+| الأمر | الفرق |
+|---|---|
+| [[New-Alias]] | يعمل alias **جديد** بس، ولو الاسم موجود يرفض (السطر التالت) |
+| [[Set-Alias]] | يعمل أو يغيّر، من غير ما يسأل |
+| [[Remove-Alias]] | يمسحه (PowerShell 6 وما بعده) |
+| [[Get-Host]] | البرنامج اللي شايل PowerShell ونسخته: هنا [[ConsoleHost]] (الترمنال العادي)، والـ editors اللي فيها PowerShell بيبقى ليها host باسم تاني |
+| [[Clear-Host]] | يمسح الشاشة، و [[cls]] و [[clear]] الاتنين alias ليه (جربناها في 7.7 و 5.1). دالة مش cmdlet |
+
+الـ alias بيعيش في الجلسة بس: عشان يفضل، حط [[Set-Alias]] في الـ [[$PROFILE]].
+
+---
+
 ## الخلاصة
 
 - اسم أي cmdlet = فعل-اسم، والكابيتال مش مهم.

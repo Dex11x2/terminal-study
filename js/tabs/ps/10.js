@@ -1008,6 +1008,50 @@ Ali
 | قراية | [[$x]] | [[$x]] |
 | ناتج أمر | [[$f = Get-ChildItem]] = objects | [[f=$(ls)]] = نص |
 
+## ٥. المتغيرات بالأوامر: [[New-Variable]] وأخواتها
+
+[[$x = 1]] كفاية في ٩٩٪ من الوقت. الأوامر دي للحالات اللي محتاجة أكتر: متغير متتغيّرش قيمته، أو اسم متغير جاي في نص، أو تمسح متغير خالص.
+
+~~~powershell
+New-Variable -Name Limit -Value 10 -Option ReadOnly -Description 'max items'
+$Limit
+try { $Limit = 20 } catch { $_.Exception.Message }
+Set-Variable -Name Limit -Value 20 -Force
+$Limit
+Get-Variable Limit | Select-Object Name, Value, Options | Format-Table -AutoSize | Out-String -Stream | Where-Object { $_ }
+Get-Variable -Name Lim* -ValueOnly
+Clear-Variable Limit -Force
+"[$Limit]"
+Remove-Variable Limit -Force
+Test-Path variable:Limit
+New-Variable Port -Value 80 -Option Constant
+try { Remove-Variable Port -Force -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+10
+Cannot overwrite variable Limit because it is read-only or constant.
+20
+Name  Value  Options
+----  -----  -------
+Limit    20 ReadOnly
+20
+[]
+False
+Cannot remove variable Port because it is constant or read-only. If the variable is read-only, try the operation again specifying the Force option.
+~~~
+
+| الأمر | بيعمل إيه | اللي حصل |
+|---|---|---|
+| [[New-Variable -Option ReadOnly]] | متغير جديد بخيارات: [[ReadOnly]] متتغيّرش بالـ [[=]] | [[$Limit = 20]] اترفضت |
+| [[Set-Variable -Force]] | يغيّر القيمة، و [[-Force]] بيعدّي الـ [[ReadOnly]] | بقى [[20]] |
+| [[Get-Variable]] | المتغير كـ object (اسمه وقيمته وخياراته)، وبـ [[-ValueOnly]] القيمة بس. بيقبل [[*]] | [[Lim*]] لقى [[Limit]] |
+| [[Clear-Variable]] | يفضّي القيمة ([[$null]]) والمتغير لسه موجود | [[[]]] فاضي |
+| [[Remove-Variable]] | يمسح المتغير نفسه | [[Test-Path variable:Limit]] بقى [[False]] |
+| [[-Option Constant]] | مينفعش يتغيّر ولا يتمسح حتى بـ [[-Force]]، لحد ما الجلسة تقفل | آخر سطر |
+
+[[variable:]] درايف زي [[env:]]: [[Get-ChildItem variable:]] بيعرض كل المتغيرات اللي في الجلسة.
+
 ## الخلاصة
 
 ~~~text
@@ -1542,6 +1586,41 @@ Microsoft.PowerShell.Core\Set-StrictMode -Off
 | [[ReadLine(...)]] | الدالة كلها نداء لمحرّك PSReadLine |
 
 ولو عرّفت دالة بنفس الاسم في الـ [[$PROFILE]]، دالتك هي اللي هتقرا السطر بدل PSReadLine (حسب about_PSConsoleHostReadLine). ده نادر الاستخدام؛ المهم تعرف إن لو التلوين والاختصارات اختفوا فجأة، أول سؤال: [[Get-Module PSReadLine]] متحمّل؟
+
+## ٤. امسح من الـ history: [[Clear-History]]
+
+في سكربت مفيش history (هي للأوامر اللي بتكتبها بإيدك)، فالمثال بيضيف تلات أوامر بـ [[Add-History]] الأول:
+
+~~~powershell
+foreach ($c in 'Get-Date', 'Get-Location', 'Get-Process') {
+  $now = Get-Date
+  Add-History -InputObject ([pscustomobject]@{
+    CommandLine = $c; ExecutionStatus = [System.Management.Automation.Runspaces.PipelineState]::Completed
+    StartExecutionTime = $now; EndExecutionTime = $now.AddSeconds(1) })
+}
+(Get-History).CommandLine -join ', '
+Clear-History -Count 1
+(Get-History).CommandLine -join ', '
+Clear-History -CommandLine 'Get-Process'
+(Get-History).CommandLine -join ', '
+Clear-History
+(Get-History).Count
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Get-Date, Get-Location, Get-Process
+Get-Location, Get-Process
+Get-Location
+0
+~~~
+
+| الأمر | بيمسح |
+|---|---|
+| [[Clear-History -Count 1]] | أقدم أمر ([[Get-Date]]). ومع [[-Newest]] الأحدث |
+| [[Clear-History -CommandLine 'Get-Process']] | الأوامر اللي نصها كده |
+| [[Clear-History]] | كله |
+
+**الفخ:** [[Clear-History]] بيمسح history **الجلسة** بس. اللي بيرجع بالسهم لفوق بعد ما تفتح شباك جديد جاي من ملف PSReadLine ([[(Get-PSReadLineOption).HistorySavePath]])، ومحتاج يتمسح من هناك لو كتبت باسورد بالغلط في سطر.
 
 ## الخلاصة
 
