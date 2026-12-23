@@ -1541,6 +1541,17 @@ Set-Content s51.iss '[Setup]' -Encoding UTF8
         },
         {
           cmd: "لوج UTF-16",
+          pre: ["ps/Set-Content / Add-Content", "ps/Select-String", "bash/grep", "bash/file / stat"],
+          ref: [
+            { t: "Microsoft Learn: about_Character_Encoding", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_character_encoding" },
+            { t: "Microsoft Learn: Out-File", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/out-file" },
+            { t: "Microsoft Learn: about_Redirection", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection" },
+            { t: "Microsoft Learn: Format-Hex", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/format-hex" },
+            { t: "Microsoft Learn: Select-String", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/select-string" },
+            { t: "Microsoft Learn: Add-Content", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/add-content" },
+            { t: ".NET: Environment.GetFolderPath", url: "https://learn.microsoft.com/en-us/dotnet/api/system.environment.getfolderpath" },
+            { t: "Microsoft Support: Back up your folders with OneDrive", url: "https://support.microsoft.com/en-us/office/back-up-your-folders-with-onedrive-d61a7930-a6fb-4b95-b28a-6552e77c3057" },
+          ],
           title: "لوج اتكتب بـ > في PowerShell 5.1: grep مش شايفه، و Desktop مش في المكان اللي فاكره",
           learn: R`تعرف إن [[>]] و [[Out-File]] في 5.1 بيكتبوا UTF-16 من أول bytes في الملف، وتقراه من Git Bash بـ [[iconv]]، وتكتب لوجات UTF-8 من الأول، وتجيب مسار سطح المكتب الحقيقي لما يكون اتنقل لـ OneDrive.`,
           out: R`[[file run.log]] بيقول [[UTF-16, little-endian]]، و [[grep ERROR run.log]] بيرجع 1 من غير ولا كلمة، و [[iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR]] بيلاقيه.`,
@@ -1574,7 +1585,7 @@ iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR`,
 
 سكربت الأداة بيتشغّل بـ [[powershell -File]] (5.1) وبيكتب [[run.log]] بـ [[>]]. ومن Git Bash:
 
-~~~text grep ERROR run.log; echo "exit=$?"
+~~~text اتشغّل فعلًا · Git Bash: grep ERROR run.log; echo "exit=$?"
 exit=1
 ~~~
 
@@ -1589,7 +1600,7 @@ powershell -NoProfile -Command "'connected to 203.0.113.9','ERROR route add fail
 pwsh -NoProfile -Command "'connected to 203.0.113.9','ERROR route add failed' > run7.log"
 ~~~
 
-~~~text أول bytes والحجم (اتقرت بـ [IO.File]::ReadAllBytes)
+~~~text اتشغّل فعلًا · أول bytes والحجم (اتقرت بـ [IO.File]::ReadAllBytes)
 run.log  : FF FE 63 00 6F 00  size=114
 run7.log : 63 6F 6E 6E 65 63  size=50
 ~~~
@@ -1603,7 +1614,7 @@ run7.log : 63 6F 6E 6E 65 63  size=50
 
 ومن Git Bash:
 
-~~~text file run.log run7.log
+~~~text اتشغّل فعلًا · Git Bash (file-5.48): file run.log run7.log
 run.log:  Unicode text, UTF-16, little-endian text, with CRLF line terminators
 run7.log: ASCII text, with CRLF line terminators
 ~~~
@@ -1624,7 +1635,7 @@ run7.log: ASCII text, with CRLF line terminators
 
 ## ٢. ليه [[grep]] ساكت؟
 
-~~~text cat -A run.log | head -2
+~~~text اتشغّل فعلًا · Git Bash: cat -A run.log | head -2
 M-^?M-~c^@o^@n^@n^@e^@c^@t^@e^@d^@ ^@t^@o^@ ^@2^@0^@3^@.^@0^@.^@1^@1^@3^@.^@9^@^M^@$
 ^@E^@R^@R^@O^@R^@ ^@r^@o^@u^@t^@e^@ ^@a^@d^@d^@ ^@f^@a^@i^@l^@e^@d^@^M^@$
 ~~~
@@ -1637,7 +1648,7 @@ M-^?M-~c^@o^@n^@n^@e^@c^@t^@e^@d^@ ^@t^@o^@ ^@2^@0^@3^@.^@0^@.^@1^@1^@3^@.^@9^@^
 
 ## ٣. القراية: [[iconv]]
 
-~~~text iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR
+~~~text اتشغّل فعلًا · Git Bash: iconv -f UTF-16 -t UTF-8 run.log | tr -d '\r' | grep ERROR
 ERROR route add failed
 ~~~
 
@@ -1648,7 +1659,7 @@ ERROR route add failed
 | [[tr -d '\r']] | امسح [[\r]]: سطور ويندوز آخرها [[\r\n]]، و [[grep 'failed$']] مش هيلاقي [[failed]] في آخر السطر من غيرها |
 | [[grep ERROR]] | دلوقتي عادي |
 
-~~~text iconv -f UTF-16 -t UTF-8 run.log | cat -A | head -2
+~~~text اتشغّل فعلًا · Git Bash: iconv -f UTF-16 -t UTF-8 run.log | cat -A | head -2
 connected to 203.0.113.9^M$
 ERROR route add failed^M$
 ~~~
@@ -1675,18 +1686,18 @@ $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 
 ## ٥. الغلطة التانية: [[Could not find a part of the path]]
 
-~~~text 'x' | Out-File "$HOME\Desktop\x.json" (Windows PowerShell 5.1)
-Out-File : Could not find a part of the path 'C:\Users\you\Desktop\x.json'.
+~~~text اتشغّل فعلًا · 'x' | Out-File "$HOME\Desktop\x.json" (Windows PowerShell 5.1)
+Out-File : Could not find a part of the path 'C:\Users\student\Desktop\x.json'.
     + CategoryInfo          : OpenError: (:) [Out-File], DirectoryNotFoundException
     + FullyQualifiedErrorId : FileOpenFailure,Microsoft.PowerShell.Commands.OutFileCommand
 ~~~
 
 [[Could not find a part of the path]] = **الفولدر** مش موجود (مش الملف؛ [[Out-File]] بيعمل الملف لكن مش الفولدر). وعلى الجهاز ده:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · جهاز سطح مكتبه في OneDrive
 False                            ← Test-Path "$HOME\Desktop"
-C:\Users\you\OneDrive\Desktop    ← [Environment]::GetFolderPath('Desktop')
-C:\Users\you\OneDrive\Documents  ← [Environment]::GetFolderPath('MyDocuments')
+C:\Users\student\OneDrive\Desktop    ← [Environment]::GetFolderPath('Desktop')
+C:\Users\student\OneDrive\Documents  ← [Environment]::GetFolderPath('MyDocuments')
 ~~~
 
 OneDrive «حماية الفولدرات» بينقل سطح المكتب والمستندات جوه فولدر OneDrive. فـ [[$HOME\Desktop]] مبقاش موجود أصلًا. [[GetFolderPath]] بيقرا الإعداد الحقيقي (نفس اللي في الـ registry تحت [[User Shell Folders]]) فبيرجّع المكان الصح.
@@ -1723,16 +1734,257 @@ OneDrive «حماية الفولدرات» بينقل سطح المكتب وال
           },
           sol: R`[[run.log]] من 5.1: [[FF FE 63 00 6F 00]] و [[size=114]]، و [[run7.log]] من 7: [[63 6F 6E 6E 65 63]] و [[size=50]]. و [[file]]: [[Unicode text, UTF-16, little-endian text, with CRLF line terminators]] و [[ASCII text, with CRLF line terminators]]. و [[grep ERROR run.log]] من غير ناتج و [[exit=1]]، و [[iconv ... | grep ERROR]] طبع [[ERROR route add failed]]. وفي 5.1: [[Out-File]] = [[FF FE]]، و [[Set-Content]] = [[78 0D 0A]]، و [[-Encoding UTF8]] و [[$PSDefaultParameterValues]] = [[EF BB BF]]، و [[WriteAllLines]] = [[61 0D 0A]].
 
-و [[Out-File]] لفولدر مش موجود: [[Could not find a part of the path]] مع [[DirectoryNotFoundException]]. وعلى جهاز التجربة [[Test-Path "$HOME\Desktop"]] = [[False]] و [[GetFolderPath('Desktop')]] = [[C:\Users\you\OneDrive\Desktop]] (اسم اليوزر متغيّر).
+و [[Out-File]] لفولدر مش موجود: [[Could not find a part of the path]] مع [[DirectoryNotFoundException]]. وعلى جهاز التجربة [[Test-Path "$HOME\Desktop"]] = [[False]] و [[GetFolderPath('Desktop')]] = [[C:\Users\student\OneDrive\Desktop]] (اسم اليوزر متغيّر).
 
-اتجرّب على ويندوز 11 في PowerShell 5.1 و 7.6 و Git Bash (Git 2.56).`,
+اتجرّب على ويندوز 11 في PowerShell 5.1 و 7.7 و Git Bash (Git 2.56).`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: أول ٢ bytes في ملف UTF-16LE إيه؟ وفي UTF-8 بـ BOM؟ وأنهي أمر في 5.1 بيكتب كل واحد؟`, done: R`[[FF FE]] لـ UTF-16LE من [[>]] و [[Out-File]]، و [[EF BB BF]] لـ UTF-8 بـ BOM من [[Set-Content -Encoding UTF8]]، وجرّبتهم بـ [[Format-Hex]].` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: ملف UTF-16 فيه [[ERROR]]. توقّع ناتج وكود خروج: [[grep ERROR]]، و [[grep -a ERROR]]، و [[grep -c E]]، و [[iconv -f UTF-16 -t UTF-8 f | grep -c ERROR]]. وبعدين شغّلهم.`, done: R`الأولين مفيش ناتج وكود 1، و [[grep -c E]] بيعد سطور فيها [[E]] (لأن الحرف لوحده موجود)، و [[iconv]] بيطلع العدد الصح. وكتبت ليه [[-c E]] اشتغل و [[ERROR]] لأ.` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيتشغّل بـ [[powershell -File]]: [[Get-Date | Out-File C:\lab\out.txt; "ERROR x" >> C:\lab\out.txt; Get-Content C:\lab\out.txt | Set-Content "$HOME\Desktop\report.txt"]]. لاقي ٣ مشاكل.`, done: R`لقيت: الملف UTF-16 فـ [[grep]] من Git Bash مش هيشوفه، و [[Set-Content]] بيحوّله ANSI، و [[$HOME\Desktop]] ممكن ميكونش موجود. والنسخة الجديدة فيها [[-Encoding UTF8]] في الكتابات و [[GetFolderPath('Desktop')]]، و [[grep ERROR]] من Git Bash لقاها.` },
-            { lvl: 'تطبيق', t: R`ابني [[Get-FileEncoding]]: function بتقرا أول ٤ bytes وترجّع [[utf-16le]] أو [[utf-16be]] أو [[utf-8-bom]] أو [[no-bom]]. وشغّلها على كل ملفات المعمل.`, done: R`بترجّع [[utf-16le]] لـ [[run.log]] و [[no-bom]] لـ [[run7.log]] و [[utf-8-bom]] لـ [[setup.iss]] بتاع الدرس اللي فات، ومبتقعش على ملف فاضي (صفر bytes).` },
-            { lvl: 'تحدي', t: R`بيانات حقيقية: اعمل ٣ لوجات من 5.1 بـ [[>]] فيهم ٥٠ سطر عشوائي من [[INFO]] و [[WARN]] و [[ERROR]]. من Git Bash بأمر واحد اطبع عدد كل نوع في الـ ٣ ملفات مع بعض.`, done: R`الأمر شكله [[for f in *.log; do iconv -f UTF-16 -t UTF-8 "$f"; done | tr -d '\r' | awk '{print $1}' | sort | uniq -c]]، والأرقام مجموعها ١٥٠ وبتطابق [[Select-String]] من PowerShell.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help Out-File -Parameter Encoding]] في 5.1 وفي 7، اكتب القيمة الافتراضية في كل نسخة وكل القيم المسموحة، وأنهي قيمة في 7 بتكتب BOM.`, done: R`كتبت إن 5.1 افتراضيه [[unicode]] و 7 افتراضيه [[utf8NoBOM]]، وإن [[utf8BOM]] في 7 هو اللي بيكتب BOM و [[utf8]] في 7 من غير BOM (عكس 5.1)، وجرّبت واحدة بـ [[Format-Hex]].` },
+            { lvl: 'سريع', t: R`من غير ما تبص: أول ٢ bytes في ملف UTF-16LE إيه؟ وفي UTF-8 بـ BOM؟ وأنهي أمر في 5.1 بيكتب كل واحد؟`, done: R`[[FF FE]] لـ UTF-16LE من [[>]] و [[Out-File]]، و [[EF BB BF]] لـ UTF-8 بـ BOM من [[Set-Content -Encoding UTF8]]، وجرّبتهم بـ [[Format-Hex]].`, sol: R`**الإجابة:**
+
+- UTF-16LE أوله [[FF FE]]. ده اللي بيكتبه [[>]] و [[Out-File]] في 5.1 (افتراضيًا).
+- UTF-8 بـ BOM أوله [[EF BB BF]]. ده اللي بيكتبه [[Set-Content -Encoding UTF8]] (أو [[Out-File -Encoding UTF8]]) في 5.1.
+
+**التأكيد:**
+
+~~~powershell
+'x' > gt.log
+'x' | Set-Content -Encoding UTF8 bom.log
+Format-Hex gt.log
+Format-Hex bom.log
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (سطر الـ bytes من كل Format-Hex)
+gt.log  : 00000000   FF FE 78 00 0D 00 0A 00                          .þx.....
+bom.log : 00000000   EF BB BF 78 0D 0A                                ï»¿x..
+~~~
+
+~~~text اتشغّل فعلًا · نفس السطور في PowerShell 7.7
+gt.log  : 0000000000000000 78 0D 0A                                        x��
+bom.log : 0000000000000000 78 0D 0A                                        x��
+~~~
+
+**اللي تاخده:** في 5.1 الحرف [[x]] (0x78) بقى [[78 00]]، وحتى [[\r\n]] بقت [[0D 00 0A 00]]. أما في 7 الاتنين طلعوا UTF-8 **من غير** BOM: [[-Encoding UTF8]] في 7 معناها من غير BOM، عكس 5.1. فنفس السطر بيكتب ملف مختلف حسب النسخة اللي شغّلته.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: ملف UTF-16 فيه [[ERROR]]. توقّع ناتج وكود خروج: [[grep ERROR]]، و [[grep -a ERROR]]، و [[grep -c E]]، و [[iconv -f UTF-16 -t UTF-8 f | grep -c ERROR]]. وبعدين شغّلهم.`, done: R`الأولين مفيش ناتج وكود 1، و [[grep -c E]] بيعد سطور فيها [[E]] (لأن الحرف لوحده موجود)، و [[iconv]] بيطلع العدد الصح. وكتبت ليه [[-c E]] اشتغل و [[ERROR]] لأ.`, sol: R`**التوقع:**
+
+- [[grep ERROR]]: الكلمة على الديسك [[E\0R\0R\0O\0R\0]]، فمش هيلاقيها. مفيش ناتج، وكود 1.
+- [[grep -a ERROR]]: [[-a]] بيقول «عامل الملف كنص» بس، والأصفار لسه بين الحروف. نفس النتيجة.
+- [[grep -c E]]: الحرف [[E]] لوحده موجود كـ byte. فهيعد السطور اللي فيها [[E]] كبيرة.
+- [[iconv ... | grep -c ERROR]]: بعد التحويل الكلمة طبيعية، فالعدد الصح.
+
+**الملف:** ٤ سطور، منهم اتنين فيهم [[ERROR]]:
+
+~~~powershell
+powershell -NoProfile -Command "'connected','ERROR route add failed','ERROR dns failed','done' > f"
+~~~
+
+~~~bash
+grep ERROR f; echo "grep ERROR -> exit=$?"
+grep -a ERROR f; echo "grep -a ERROR -> exit=$?"
+echo "grep -c E -> $(grep -c E f)"
+echo "iconv | grep -c ERROR -> $(iconv -f UTF-16 -t UTF-8 f | grep -c ERROR)"
+grep -a E f | od -c | head -3
+~~~
+
+~~~text اتشغّل فعلًا · Git Bash (GNU grep 3.12)
+grep ERROR -> exit=1
+grep -a ERROR -> exit=1
+grep -c E -> 2
+iconv | grep -c ERROR -> 2
+0000000  \0   E  \0   R  \0   R  \0   O  \0   R  \0      \0   r  \0   o
+0000020  \0   u  \0   t  \0   e  \0      \0   a  \0   d  \0   d  \0    
+0000040  \0   f  \0   a  \0   i  \0   l  \0   e  \0   d  \0  \r  \0  \n
+~~~
+
+**ليه [[-c E]] اشتغل و [[ERROR]] لأ:** [[grep]] بيدوّر على bytes ورا بعض. [[E]] حرف واحد = byte واحد، وموجود في السطر. أما [[ERROR]] فـ ٥ bytes لازم ييجوا لازقين، وبينهم أصفار. الـ [[od -c]] بيوريك ده بعينك: [[\0 E \0 R \0 R]].
+
+وخد بالك إن [[-c E]] طلع 2 بالصدفة: السطور اللي فيها [[E]] كبيرة هي نفسها سطور [[ERROR]]. لو فيه سطر [[WARN Error]] كان هيتعد. فده مش حل، ده بس بيثبت إن الحروف موجودة متفرقة.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيتشغّل بـ [[powershell -File]]: [[Get-Date | Out-File C:\lab\out.txt; "ERROR x" >> C:\lab\out.txt; Get-Content C:\lab\out.txt | Set-Content "$HOME\Desktop\report.txt"]]. لاقي ٣ مشاكل.`, done: R`لقيت: الملف UTF-16 فـ [[grep]] من Git Bash مش هيشوفه، و [[Set-Content]] بيحوّله ANSI، و [[$HOME\Desktop]] ممكن ميكونش موجود. والنسخة الجديدة فيها [[-Encoding UTF8]] في الكتابات و [[GetFolderPath('Desktop')]]، و [[grep ERROR]] من Git Bash لقاها.`, sol: R`**المشاكل التلاتة:**
+
+1. [[Out-File]] و [[>>]] في 5.1 بيكتبوا UTF-16LE، فـ [[grep]] من Git Bash (أو أي أداة لينكس) مش هيلاقي [[ERROR]].
+2. [[Set-Content]] من غير [[-Encoding]] في 5.1 بيكتب ANSI (صفحة كود الجهاز). إنجليزي بس يعدّي، لكن أي عربي بيبوظ على الأجهزة العادية.
+3. [[$HOME\Desktop]] ممكن ميكونش موجود (سطح المكتب في OneDrive)، فـ [[Could not find a part of the path]].
+
+**الأصلي في المعمل.** [[C:\lab]] بقى فولدر المعمل، و [[$HOME\Desktop]] بقى فولدر [[NoDesktop]] مش موجود، زي جهاز سطح مكتبه في OneDrive:
+
+~~~powershell orig.ps1
+Get-Date -Format 'yyyy-MM-dd' | Out-File .\out.txt; "ERROR x" >> .\out.txt; Get-Content .\out.txt | Set-Content ".\NoDesktop\report.txt"
+~~~
+
+~~~text اتشغّل فعلًا · powershell -NoProfile -File .\orig.ps1 (أول سطرين من الخطأ)، وبعده الـ bytes و grep
+Set-Content : Could not find a part of the path 
+'C:\Users\student\lab\NoDesktop\report.txt'.
+out.txt أوله: FF FE 32 00
+grep exit=1
+~~~
+
+**المصلّح:**
+
+~~~powershell fixed.ps1
+$out = Join-Path $PWD 'out.txt'
+Remove-Item $out -ErrorAction SilentlyContinue
+Get-Date -Format 'yyyy-MM-dd' | Out-File $out -Encoding UTF8
+'ERROR x' | Add-Content $out -Encoding UTF8
+$desk = [Environment]::GetFolderPath('Desktop')
+"Desktop الحقيقي: $desk"
+$desk = Join-Path $PWD 'lab desk'   # في المعمل بس: مش هنكتب على سطح المكتب الحقيقي
+Get-Content $out -Encoding UTF8 | Set-Content (Join-Path $desk 'report.txt') -Encoding UTF8
+'تم'
+~~~
+
+~~~text اتشغّل فعلًا · powershell -NoProfile -File .\fixed.ps1، وبعده grep من Git Bash
+Desktop الحقيقي: C:\Users\student\OneDrive\Desktop
+تم
+out.txt:ERROR x
+lab desk/report.txt:ERROR x
+grep exit=0
+~~~
+
+**ليه بيشتغل:**
+
+- كل كتابة ليها [[-Encoding UTF8]] صريح. وفي 5.1 ده UTF-8 بـ BOM. [[grep]] لقى الكلمة عادي، لأن الـ BOM في أول الملف بس.
+- [[Get-Content -Encoding UTF8]] بيقرا صح حتى لو فيه عربي.
+- [[GetFolderPath('Desktop')]] رجّع مكان سطح المكتب الحقيقي (جوه OneDrive). في سكربتك الحقيقي شيل السطر اللي بعده (بتاع المعمل)، وهيكتب هناك.` },
+            { lvl: 'تطبيق', t: R`ابني [[Get-FileEncoding]]: function بتقرا أول ٤ bytes وترجّع [[utf-16le]] أو [[utf-16be]] أو [[utf-8-bom]] أو [[no-bom]]. وشغّلها على كل ملفات المعمل.`, done: R`بترجّع [[utf-16le]] لـ [[run.log]] و [[no-bom]] لـ [[run7.log]] و [[utf-8-bom]] لـ [[setup.iss]] بتاع الدرس اللي فات، ومبتقعش على ملف فاضي (صفر bytes).`, sol: R`~~~powershell Get-FileEncoding.ps1
+function Get-FileEncoding {
+    param([Parameter(Mandatory, ValueFromPipeline, ValueFromPipelineByPropertyName)][Alias('FullName')][string]$Path)
+    process {
+        $full = (Resolve-Path -LiteralPath $Path).Path
+        $fs = [IO.File]::OpenRead($full)
+        try {
+            $b = New-Object byte[] 4
+            $n = $fs.Read($b, 0, 4)
+        } finally { $fs.Dispose() }
+        $enc = if ($n -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) { 'utf-8-bom' }
+               elseif ($n -ge 2 -and $b[0] -eq 0xFF -and $b[1] -eq 0xFE) { 'utf-16le' }
+               elseif ($n -ge 2 -and $b[0] -eq 0xFE -and $b[1] -eq 0xFF) { 'utf-16be' }
+               else { 'no-bom' }
+        [pscustomobject]@{ Name = Split-Path $full -Leaf; Encoding = $enc; Bytes = $n }
+    }
+}
+~~~
+
+**سطر سطر:**
+
+- [[ValueFromPipelineByPropertyName]] و [[[Alias('FullName')]]]: عشان [[Get-ChildItem | Get-FileEncoding]] يشتغل. الـ [[FileInfo]] فيه خاصية [[FullName]]، فبتتربط بـ [[-Path]].
+- [[[IO.File]::OpenRead]] و [[Read($b, 0, 4)]]: بيقرا ٤ bytes بس، مش الملف كله (لوج حجمه 2GB مش هيتحمّل في الرام). و [[$n]] بيقول اتقرا كام فعلًا.
+- [[try/finally]] و [[Dispose()]]: الملف يتقفل حتى لو حصل خطأ، فمتمسكوش وتمنع برنامج تاني يكتب فيه.
+- الشروط بتبص على [[$n]] الأول: ملف فاضي ([[$n = 0]]) أو فيه byte واحد ميقعش على [[$b[1]]].
+- [[EF BB BF]] بيتفحص قبل [[FF FE]]. الترتيب هنا مش فارق لأنهم مختلفين من أول byte، بس لو ضفت UTF-32 ([[FF FE 00 00]]) لازم يتفحص قبل UTF-16.
+
+**التجربة على ملفات المعمل:**
+
+~~~powershell
+. .\Get-FileEncoding.ps1
+powershell -NoProfile -Command "'ERROR x' > run.log"
+pwsh -NoProfile -Command "'ERROR x' > run7.log"
+[IO.File]::WriteAllBytes("$PWD\setup.iss", [byte[]](0xEF,0xBB,0xBF) + [Text.Encoding]::UTF8.GetBytes("[Setup]$__btr$__btn"))
+[IO.File]::WriteAllText("$PWD\be.txt", 'hi', [Text.UnicodeEncoding]::new($true, $true))
+New-Item empty.txt -ItemType File -Force | Out-Null
+Get-ChildItem -File | Where-Object Extension -in '.log', '.iss', '.txt' | Get-FileEncoding | Format-Table -AutoSize
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+Name      Encoding  Bytes
+----      --------  -----
+be.txt    utf-16be      4
+empty.txt no-bom        0
+run.log   utf-16le      4
+run7.log  no-bom        4
+setup.iss utf-8-bom     4
+~~~
+
+[[setup.iss]] اتكتب بالـ bytes بإيدنا عشان يطلع بـ BOM في النسختين. و [[be.txt]] اتكتب بـ [[UnicodeEncoding($true, $true)]] (big-endian وبـ BOM) عشان نجرّب الفرع ده. و [[empty.txt]] (صفر bytes) طلع [[no-bom]] من غير خطأ.
+
+**حدود الفانكشن:** [[no-bom]] مش معناه UTF-8. ممكن يكون ASCII، أو ANSI، أو UTF-16 من غير BOM. الـ BOM بس هو اللي بيقول بثقة.` },
+            { lvl: 'تحدي', t: R`بيانات حقيقية: اعمل ٣ لوجات من 5.1 بـ [[>]] فيهم ٥٠ سطر عشوائي من [[INFO]] و [[WARN]] و [[ERROR]]. من Git Bash بأمر واحد اطبع عدد كل نوع في الـ ٣ ملفات مع بعض.`, done: R`الأمر شكله [[for f in *.log; do iconv -f UTF-16 -t UTF-8 "$f"; done | tr -d '\r' | awk '{print $1}' | sort | uniq -c]]، والأرقام مجموعها ١٥٠ وبتطابق [[Select-String]] من PowerShell.`, sol: R`**عمل اللوجات من 5.1.** [[System.Random]] بـ seed ثابت لكل ملف، عشان الأرقام تتكرر لو شغّلتها تاني:
+
+~~~powershell
+powershell -NoProfile -Command @'
+$levels = 'INFO', 'WARN', 'ERROR'
+foreach ($i in 1..3) {
+    $r = New-Object System.Random ($i * 7)
+    1..50 | ForEach-Object { '{0} line {1}' -f $levels[$r.Next(3)], $_ } > "app$i.log"
+}
+'@
+~~~
+
+**العد من Git Bash بأمر واحد:**
+
+~~~bash
+for f in app*.log; do iconv -f UTF-16 -t UTF-8 "$f"; done | tr -d '\r' | awk '{print $1}' | sort | uniq -c
+~~~
+
+**والمقارنة من PowerShell:**
+
+~~~powershell
+foreach ($lv in 'ERROR', 'INFO', 'WARN') { '{0,7} {1}' -f (Select-String -Path app*.log -Pattern "^$lv " -CaseSensitive).Count, $lv }
+~~~
+
+~~~text اتشغّل فعلًا · الاتنين (Git Bash فوق، و PowerShell 7.7 تحت)
+--- Git Bash
+     61 ERROR
+     41 INFO
+     48 WARN
+--- PowerShell (Select-String)
+     61 ERROR
+     41 INFO
+     48 WARN
+~~~
+
+61 + 41 + 48 = 150 = ٣ ملفات × ٥٠ سطر، والطريقتين اتفقوا.
+
+**الـ pipeline حتة حتة:**
+
+- [[for ... iconv]]: كل ملف يتحوّل لوحده، وده بيسيبلك مكان تزوّد فيه حاجة لكل ملف (زي اسمه). و [[iconv -f UTF-16 -t UTF-8 app1.log app2.log app3.log]] مرة واحدة طلّع نفس الأرقام بالظبط هنا (GNU libiconv 1.19 بيشيل الـ BOM من كل ملف).
+- [[tr -d '\r']]: يشيل [[\r]] عشان متبقاش جزء من آخر كلمة.
+- [[awk '{print $1}']]: أول كلمة في السطر (النوع).
+- [[sort | uniq -c]]: [[uniq]] بيعد التكرار **المتجاور** بس، فلازم [[sort]] قبله.
+
+و [[Select-String]] قرا UTF-16 من غير أي إعداد، لأنه بيشوف الـ BOM. و [[-CaseSensitive]] و [[^...]] بمسافة عشان كلمة [[ERROR]] جوه السطر متتعدش غلط.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help Out-File -Parameter Encoding]] في 5.1 وفي 7، اكتب القيمة الافتراضية في كل نسخة وكل القيم المسموحة، وأنهي قيمة في 7 بتكتب BOM.`, done: R`كتبت إن 5.1 افتراضيه [[unicode]] و 7 افتراضيه [[utf8NoBOM]]، وإن [[utf8BOM]] في 7 هو اللي بيكتب BOM و [[utf8]] في 7 من غير BOM (عكس 5.1)، وجرّبت واحدة بـ [[Format-Hex]].`, sol: R`**ملحوظة:** [[Get-Help Out-File -Parameter Encoding]] مش هيطلع حاجة هنا، لأن الـ help مش متسطّب على الجهاز ([[Get-Help could not find...]] زي الدرس اللي فات). فاتقرت المعلومة من الأمر نفسه ([[Get-Command]]، و Tab completion)، واتجرّبت بالـ bytes. وصفحة [[Out-File]] على learn.microsoft.com بتقول نفس الكلام.
+
+~~~powershell
+$c = (Get-Command Out-File).Parameters['Encoding']
+"النوع: $($c.ParameterType.Name)"
+$vs = $c.Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }
+if ($vs) { "ValidateSet: $($vs.ValidValues -join ', ')" }
+"Tab بيكمّل: $(((TabExpansion2 'Out-File -Encoding ' 19).CompletionMatches.CompletionText) -join ', ')"
+foreach ($e in 'default', 'utf8', 'utf8BOM', 'utf8NoBOM', 'unicode') {
+    $f = "e-$e.txt"
+    try {
+        if ($e -eq 'default') { 'a' | Out-File $f } else { 'a' | Out-File $f -Encoding $e -ErrorAction Stop }
+        '{0,-10} -> {1}' -f $e, (([IO.File]::ReadAllBytes("$PWD\$f")[0..3] | ForEach-Object { $_.ToString('X2') }) -join ' ')
+    } catch { '{0,-10} -> خطأ: {1}' -f $e, $_.Exception.Message.Split([char]10)[0] }
+}
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+النوع: String
+ValidateSet: unknown, string, unicode, bigendianunicode, utf8, utf7, utf32, ascii, default, oem
+Tab بيكمّل: ascii, bigendianunicode, default, oem, string, unicode, unknown, utf32, utf7, utf8
+default    -> FF FE 61 00
+utf8       -> EF BB BF 61
+utf8BOM    -> خطأ: Cannot validate argument on parameter 'Encoding'. The argument "utf8BOM" does not belong to the set "unknown,string,unicode,bigendianunicode,utf8,utf7,utf32,ascii,default,oem" specified by the ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+utf8NoBOM  -> خطأ: Cannot validate argument on parameter 'Encoding'. The argument "utf8NoBOM" does not belong to the set "unknown,string,unicode,bigendianunicode,utf8,utf7,utf32,ascii,default,oem" specified by the ValidateSet attribute. Supply an argument that is in the set and then try the command again.
+unicode    -> FF FE 61 00
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+النوع: Encoding
+Tab بيكمّل: ansi, ascii, bigendianunicode, bigendianutf32, oem, unicode, utf7, utf8, utf8BOM, utf8NoBOM, utf32
+default    -> 61 0D 0A
+utf8       -> 61 0D 0A
+utf8BOM    -> EF BB BF 61
+utf8NoBOM  -> 61 0D 0A
+unicode    -> FF FE 61 00
+~~~
+
+**الإجابة:**
+
+- **5.1:** الافتراضي [[unicode]] (UTF-16LE، [[FF FE]]). القيم المسموحة هي الـ ١٠ اللي في الـ ValidateSet، ومفيش [[utf8BOM]] ولا [[utf8NoBOM]]: الاتنين رجعوا خطأ.
+- **7:** الافتراضي [[utf8NoBOM]] (أول byte هو الحرف نفسه). القيم ١١ كلمة، وكمان بيقبل رقم code page أو object من نوع [[Encoding]] (عشان كده [[ParameterType]] بقى [[Encoding]] مش [[String]]).
+- **مين بيكتب BOM في 7:** [[utf8BOM]] بس من عيلة UTF-8. و [[utf8]] في 7 من غير BOM، عكس 5.1 اللي [[utf8]] فيه بـ BOM. و [[unicode]] بيكتب [[FF FE]] في الاتنين.
+
+**الفخ:** سكربت فيه [[-Encoding utf8]] بيكتب ملفين مختلفين حسب النسخة. ولو محتاج BOM في الاتنين: في 7 [[utf8BOM]]، وفي 5.1 [[utf8]].` },
           ],
           ci: [
             { os: [R`windows`], sh: R`powershell`, run: R`'connected','ERROR route add failed' > run.log
@@ -1752,6 +2004,17 @@ $b = [IO.File]::ReadAllBytes("$PWD\run51.log")
         },
         {
           cmd: "Smart App Control",
+          pre: ["ps/Get-WinEvent", "ps/ExecutionPolicy", "ps/Get-Item"],
+          ref: [
+            { t: "Microsoft Learn: Get-AuthenticodeSignature", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature" },
+            { t: "Microsoft Learn: Get-WinEvent", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent" },
+            { t: "Microsoft Learn: Get-ItemProperty", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-itemproperty" },
+            { t: "Microsoft Learn: Add-Type", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/add-type" },
+            { t: "Microsoft Learn: Smart App Control overview", url: "https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview" },
+            { t: "Microsoft Support: Smart App Control FAQ", url: "https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003" },
+            { t: "Microsoft Learn: App Control event IDs", url: "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/event-id-explanations" },
+            { t: "Microsoft Learn: System Error Codes (4000-5999)", url: "https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--4000-5999-" },
+          ],
           title: "An Application Control policy has blocked this file: ملف بنيته لسه اتحجب",
           learn: R`تعرف إن الحجب جاي من Smart App Control (مش من الكود)، وتقرا حالته من الـ registry من غير ما تغيّره، وتشوف الملف موقّع ولا لأ، وتلاقي الحدث في لوج Code Integrity، وتختار حل من غير ما تقفل حماية مبترجعش.`,
           out: R`[[VerifiedAndReputablePolicyState]] رقمه بيقول الحالة، و [[Get-AuthenticodeSignature]] على ملفك [[NotSigned]] وعلى ملف ويندوز [[Valid]].`,
@@ -1805,7 +2068,7 @@ An Application Control policy has blocked this file. (0x800711C7)
 Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' | Select-Object VerifiedAndReputablePolicyState
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text اتشغّل فعلًا · PowerShell 7.7 (جهاز التجربة)
 VerifiedAndReputablePolicyState
 -------------------------------
                               0
@@ -1831,9 +2094,9 @@ Get-AuthenticodeSignature lab.ps1 | Select-Object Status, StatusMessage
 Get-AuthenticodeSignature "$env:windir\System32\notepad.exe" | Select-Object Status, SignatureType
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · PowerShell 7.7
 Status        : NotSigned
-StatusMessage : The file C:\...\lab.ps1 is not digitally signed. You cannot run this script on the current system. ...
+StatusMessage : The file C:\Users\student\lab\lab.ps1 is not digitally signed. You cannot run this script on the current system. ...
 
 Status        : Valid
 SignatureType : Catalog
@@ -1856,17 +2119,17 @@ SignatureType : Catalog
 Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 200 | Group-Object Id | Sort-Object Count -Descending | Select-Object Count, Name
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text اتشغّل فعلًا · PowerShell 7.7 (جهاز التجربة، آخر ٢٠٠ حدث)
 Count Name
 ----- ----
-  118 3089
-   60 3033
-   10 3099
-   10 3116
-    2 3084
+   91 3099
+   91 3116
+   18 3084
 ~~~
 
-~~~text رسالة حدث 3033 (المسارات اتشالت)
+الأرقام دي بتتغيّر مع الوقت: في تشغيل قبلها على نفس الجهاز كان أكترهم [[3089]] و [[3033]]. ولما تدوّر على رقم معيّن متعتمدش على آخر ٢٠٠: اطلبه بالاسم، [[Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; Id = 3033 } -MaxEvents 1]].
+
+~~~text اتشغّل فعلًا · رسالة آخر حدث 3033 (المسارات اتشالت)
 Code Integrity determined that a process (<path>) attempted to load <path> that did not meet the Microsoft signing level requirements.
 ~~~
 
@@ -1876,7 +2139,7 @@ Code Integrity determined that a process (<path>) attempted to load <path> that 
 | [[3089]] | تفاصيل التوقيع لحدث تاني (نفس الـ Correlation Id) |
 | [[3077]] | (لما سياسة WDAC أو SAC بتحجب فعلًا) الملف اتمنع بسبب السياسة |
 
-على الجهاز ده الـ 3033 جاية من برامج ويندوز نفسها (مش حجب SAC). عندك، لو SAC هو السبب، هتلاقي حدث وقت الخطأ بالظبط ومسار الـ DLL بتاعك فيه. [[Where-Object Id -eq 3033]] و [[TimeCreated]] بيوصلوك ليه.
+على الجهاز ده SAC مقفول ([[0]])، فالـ 3033 اللي في اللوج مش من SAC. عندك، لو SAC هو السبب، هتلاقي حدث وقت الخطأ بالظبط ومسار الـ DLL بتاعك فيه. [[Where-Object Id -eq 3033]] و [[TimeCreated]] بيوصلوك ليه.
 
 ---
 
@@ -1918,15 +2181,187 @@ Code Integrity determined that a process (<path>) attempted to load <path> that 
             when: R`أي ملف بتبنيه على ويندوز 11 وبيتشغّل محلي: [[dotnet test]]، و DLL لـ native addon في Node، و [[.exe]] من Go أو Rust أو PyInstaller. ولما تبعت برنامجك لناس عليهم ويندوز 11 جديد: نفس الحجب هيحصلهم.`,
             mistakes: R`تدوّر في الكود. وتعمل clean و rebuild كتير. وتقفل SAC فتخسره للأبد. وتفتكر إن شهادة self-signed هتحل. وتفتكر إن [[Unblock-File]] هيحل. وتكتب في الـ registry بتاع [[CI\Policy]] بإيدك.`
           },
-          sol: R`على جهاز التجربة: [[VerifiedAndReputablePolicyState]] = [[0]] (مقفول)، و [[lab.ps1]] [[NotSigned]] برسالة [[is not digitally signed]]، و [[notepad.exe]] [[Valid]] و [[Catalog]]. ولوج Code Integrity فيه [[3089]] و [[3033]] و [[3099]] و [[3116]] و [[3084]]، ورسالة [[3033]]: [[Code Integrity determined that a process (...) attempted to load ... that did not meet the Microsoft signing level requirements.]]
+          sol: R`على جهاز التجربة: [[VerifiedAndReputablePolicyState]] = [[0]] (مقفول)، و [[lab.ps1]] [[NotSigned]] برسالة [[is not digitally signed]]، و [[notepad.exe]] [[Valid]] و [[Catalog]]. وآخر ٢٠٠ حدث في لوج Code Integrity كانوا [[3099]] و [[3116]] و [[3084]] (وفي تشغيل قبلها [[3089]] و [[3033]])، ورسالة [[3033]]: [[Code Integrity determined that a process (...) attempted to load ... that did not meet the Microsoft signing level requirements.]]
 
-اتجرّب قراية بس على ويندوز 11 في PowerShell 7.6. رسالة [[An Application Control policy has blocked this file. (0x800711C7)]] ومعاني قيم [[VerifiedAndReputablePolicyState]] وإن قفل SAC مبيرجعش من غير إعادة تسطيب: من الحالة الأصلية ووثائق Microsoft، ومتكررتش هنا لأن SAC مقفول على الجهاز.`,
+اتجرّب قراية بس على ويندوز 11 في PowerShell 7.7 و 5.1. رسالة [[An Application Control policy has blocked this file. (0x800711C7)]] ومعاني قيم [[VerifiedAndReputablePolicyState]] وإن قفل SAC مبيرجعش من غير إعادة تسطيب: من الحالة الأصلية ووثائق Microsoft، ومتكررتش هنا لأن SAC مقفول على الجهاز.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: رسالة [[An Application Control policy has blocked this file]] جاية من مين؟ واكتب ٣ أوامر قراية بس تأكد بيهم.`, done: R`كتبت إنها من ويندوز (Code Integrity و SAC أو WDAC) مش من الكود، والأوامر: قراية [[VerifiedAndReputablePolicyState]]، و [[Get-AuthenticodeSignature]] على الملف، و [[Get-WinEvent]] على لوج [[CodeIntegrity/Operational]].` },
-            { lvl: 'تطبيق', t: R`قارن: شغّل [[Get-AuthenticodeSignature]] على ٥ ملفات: [[notepad.exe]]، و [[pwsh.exe]] (من [[(Get-Command pwsh).Source]])، و [[git.exe]]، وسكربت عملته، وأي exe في Downloads. اعمل جدول بالـ [[Status]] و [[SignatureType]] واسم الموقّع.`, done: R`الجدول ٥ سطور، وفيه على الأقل [[Catalog]] لملف ويندوز و [[Embedded]] لبرنامج من بره و [[NotSigned]] لسكربتك، واسم الموقّع من [[SignerCertificate.Subject]].` },
-            { lvl: 'تطبيق', t: R`بيانات حقيقية: من لوج Code Integrity عندك، طلّع آخر ٥٠ حدث [[3033]] وجمّعهم بالملف اللي اتمنع (من الرسالة) بـ regex، واعرض أكتر ٣.`, done: R`عندك جدول ٣ سطور فيه اسم الملف (من غير المسار الكامل) وعدد المرات، والـ regex بيطلّع الجزء بعد [[attempted to load]].` },
-            { lvl: 'تطبيق', t: R`اشرحها: زميلك عايز يقفل SAC عشان [[dotnet test]] بيقع. اكتبله رسالة ٥ سطور: ليه بيحصل، وليه القفل قرار وحش، والبديل اللي يعمله النهارده.`, done: R`الرسالة فيها: الملف الجديد مش موقّع ومالوش سمعة، والقفل مبيرجعش من غير إعادة تسطيب، والبديل [[dotnet test]] في WSL أو Docker أو CI، وأمر قراية واحد يتأكد بيه.` },
-            { lvl: 'تحدي', t: R`ابني [[Test-SacBlock]]: function بتاخد مسار ملف، وتطبع حالة SAC، وتوقيع الملف، وآخر حدث Code Integrity (من آخر ساعة) فيه اسم الملف، وحكم في سطر: «SAC مقفول: مش هو السبب» أو «الملف مش موقّع و SAC شغّال: غالبًا هو» أو «فيه حدث للملف ده: هو».`, done: R`على جهاز SAC مقفول بتطبع الحكم الأول لأي ملف، ومبتكتبش في الـ registry، ولو اللوج مش متاح (صلاحيات) بتقول كده وتكمّل، وبتخلص في أقل من ٣ ثواني.` },
+            { lvl: 'سريع', t: R`من غير ما تبص: رسالة [[An Application Control policy has blocked this file]] جاية من مين؟ واكتب ٣ أوامر قراية بس تأكد بيهم.`, done: R`كتبت إنها من ويندوز (Code Integrity و SAC أو WDAC) مش من الكود، والأوامر: قراية [[VerifiedAndReputablePolicyState]]، و [[Get-AuthenticodeSignature]] على الملف، و [[Get-WinEvent]] على لوج [[CodeIntegrity/Operational]].`, sol: R`**جاية من مين:** من ويندوز نفسه، مش من الكود. بالتحديد من Code Integrity، وده الجزء اللي بيطبّق سياسات Smart App Control أو WDAC (سياسة شركة). ودليلك كلمة [[Application Control policy]] والكود [[0x800711C7]]. مفيش stack trace من برنامجك، لأن الملف اتمنع **قبل** ما يتحمّل أصلًا.
+
+**التلات أوامر (قراية بس):**
+
+~~~powershell
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy').VerifiedAndReputablePolicyState
+Add-Type -TypeDefinition 'public static class LabTool { public static string Hi() { return "hi"; } }' -OutputAssembly .\LabTool.dll -OutputType Library
+(Get-AuthenticodeSignature .\LabTool.dll).Status
+$ev = Get-WinEvent -LogName 'Microsoft-Windows-CodeIntegrity/Operational' -MaxEvents 1 -ErrorAction SilentlyContinue
+"log readable: $([bool]$ev)"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+0
+NotSigned
+log readable: True
+~~~
+
+1. **حالة SAC:** هنا [[0]]، يعني مقفول. فعلى الجهاز ده SAC مش هو السبب، ولو الرسالة ظهرت تدوّر على WDAC (سياسة من الشركة).
+2. **توقيع الملف:** [[LabTool.dll]] اتبنى في المعمل بـ [[Add-Type -OutputAssembly]]، زي أي DLL بيطلع من build: [[NotSigned]].
+3. **اللوج:** اتقرا من غير أدمن. فيه الدليل: الحدث، والوقت، ومسار الملف.
+
+ولا أمر فيهم بيغيّر حاجة: [[Get-ItemProperty]] و [[Get-AuthenticodeSignature]] و [[Get-WinEvent]] كلهم قراية.` },
+            { lvl: 'تطبيق', t: R`قارن: شغّل [[Get-AuthenticodeSignature]] على ٥ ملفات: [[notepad.exe]]، و [[pwsh.exe]] (من [[(Get-Command pwsh).Source]])، و [[git.exe]]، وسكربت عملته، وأي exe في Downloads. اعمل جدول بالـ [[Status]] و [[SignatureType]] واسم الموقّع.`, done: R`الجدول ٥ سطور، وفيه على الأقل [[Catalog]] لملف ويندوز و [[Authenticode]] (التوقيع جوه الملف نفسه) لبرنامج من بره و [[NotSigned]] لسكربتك، واسم الموقّع من [[SignerCertificate.Subject]].`, sol: R`**تعديل على التمرين:** «أي exe في Downloads» اتشال من التجربة دي، لأن فولدر Downloads فيه حاجات شخصية. ومكانه DLL اتبنى في المعمل، وده نفس نوع الملف اللي اتحجب في الحالة الحقيقية.
+
+~~~powershell
+Add-Type -TypeDefinition 'public static class LabTool { public static string Hi() { return "hi"; } }' -OutputAssembly .\LabTool.dll -OutputType Library
+Set-Content lab.ps1 '"hi"'
+$files = "$env:windir\System32\notepad.exe", (Get-Process -Id $PID).Path, (Get-Command git).Source, "$PWD\lab.ps1", "$PWD\LabTool.dll"
+$files | ForEach-Object {
+    $s = Get-AuthenticodeSignature -LiteralPath $_ -ErrorAction Stop
+    [pscustomobject]@{
+        File   = Split-Path $_ -Leaf
+        Status = $s.Status
+        Type   = $s.SignatureType
+        Signer = if ($s.SignerCertificate) { ($s.SignerCertificate.Subject -split ',')[0] } else { '-' }
+    }
+} | Format-Table -AutoSize
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+File           Status         Type Signer
+----           ------         ---- ------
+notepad.exe     Valid      Catalog CN=Microsoft Windows
+pwsh.exe        Valid Authenticode CN=Microsoft Corporation
+git.exe         Valid Authenticode CN=Johannes Schindelin
+lab.ps1     NotSigned         None -
+LabTool.dll NotSigned         None -
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (السطر التاني هو الشل نفسه)
+File              Status         Type Signer
+----              ------         ---- ------
+notepad.exe        Valid      Catalog CN=Microsoft Windows
+powershell.exe     Valid      Catalog CN=Microsoft Windows
+git.exe            Valid Authenticode CN=Johannes Schindelin
+lab.ps1        NotSigned         None -
+LabTool.dll    NotSigned         None -
+~~~
+
+**القراية:**
+
+- [[Catalog]]: التوقيع مش جوه الملف. ويندوز شايل hash الملف في ملف كتالوج موقّع (ملفات النظام زي [[notepad.exe]] و [[powershell.exe]]).
+- [[Authenticode]]: التوقيع **جوه** الملف نفسه (برامج من بره زي [[pwsh.exe]] و [[git.exe]]). القيمة اسمها كده في PowerShell، مش «Embedded».
+- [[None]] و [[NotSigned]]: أي حاجة لسه انت كاتبها أو بانيها.
+- [[Signer]]: أول جزء من [[SignerCertificate.Subject]] ([[CN=...]]) = اسم الجهة اللي وقّعت.
+
+**فخين وقعت فيهم أول مرة:**
+
+1. **[[(Get-Command pwsh).Source]]** على جهاز pwsh فيه من الـ Store بيرجّع execution alias تحت [[WindowsApps]]، مش الـ exe الحقيقي. و [[Get-AuthenticodeSignature]] عليه بيفشل:
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+خطأ: The file cannot be accessed by the system. : 'C:\Users\student\AppData\Local\Microsoft\WindowsApps\Microsoft.PowerShell_8wekyb3d8bbwe\pwsh.exe'.
+~~~
+
+   عشان كده الحل فوق [[(Get-Process -Id $PID).Path]]: مسار الـ exe الحقيقي للشل اللي شغّال.
+
+2. **من غير [[-ErrorAction Stop]]**: أول نسخة كانت [[$s = Get-AuthenticodeSignature $_]]. لما الأمر فشل على الـ alias، [[$s]] فضل بقيمته من اللفة اللي قبلها ([[notepad.exe]]). فالجدول طلّع [[pwsh.exe  Valid  Catalog  CN=Microsoft Windows]]، وده **كدب**. خطأ non-terminating مبيمسحش المتغيّر. [[-ErrorAction Stop]] بيوقّف الـ pipeline بدل ما يطلّع سطر غلط.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: من لوج Code Integrity عندك، طلّع آخر ٥٠ حدث [[3033]] وجمّعهم بالملف اللي اتمنع (من الرسالة) بـ regex، واعرض أكتر ٣.`, done: R`عندك جدول ٣ سطور فيه اسم الملف (من غير المسار الكامل) وعدد المرات، والـ regex بيطلّع الجزء بعد [[attempted to load]].`, sol: R`**تعديل للخصوصية:** أسامي الملفات في لوج Code Integrity بتقول إيه متسطّب على الجهاز، فالناتج هنا بيطبع العدد وطول الاسم والامتداد بس. على جهازك اطبع [[$_.Name]] عادي.
+
+~~~powershell
+$ev = Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; Id = 3033 } -MaxEvents 50 -ErrorAction SilentlyContinue
+"أحداث 3033 اتقرت: $(@($ev).Count)"
+$top = $ev | ForEach-Object {
+    if ($_.Message -match 'attempted to load (?<f>.+?) that did not meet') { Split-Path $Matches.f -Leaf }
+} | Group-Object | Sort-Object Count -Descending | Select-Object -First 3
+'--- أكتر ٣ (الأسامي اتشالت للخصوصية؛ عدد الحروف بس)'
+$i = 0
+$top | ForEach-Object { $i++; '{0,5}  <file-{1}> ({2} حرف، امتداده {3})' -f $_.Count, $i, $_.Name.Length, [IO.Path]::GetExtension($_.Name) }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+أحداث 3033 اتقرت: 50
+--- أكتر ٣ (الأسامي اتشالت للخصوصية؛ عدد الحروف بس)
+   46  <file-1> (10 حرف، امتداده .dll)
+    4  <file-2> (13 حرف، امتداده .dll)
+~~~
+
+**سطر سطر:**
+
+- [[-FilterHashtable @{ ...; Id = 3033 }]]: الفلترة بتحصل في خدمة اللوج نفسها، فبيرجع ٥٠ حدث [[3033]] بالظبط. لو استخدمت [[-MaxEvents 200 | Where-Object Id -eq 3033]]، ممكن متلاقيش ولا واحد لو آخر ٢٠٠ حدث كلهم أرقام تانية (وده اللي حصل في تشغيل الـ teach).
+- [[(?<f>.+?) that did not meet]]: group اسمه [[f]]، و [[.+?]] lazy عشان يقف عند أول [[that did not meet]]. ومسار الملف في الرسالة نفسها، بعد [[attempted to load]].
+- [[Split-Path -Leaf]]: الاسم من غير المسار. المسار بيبقى بصيغة [[\Device\HarddiskVolume3\...]]، ومش مفيد في الجدول.
+- [[Group-Object | Sort-Object Count -Descending | Select-Object -First 3]]: عدّ، ورتّب، وخد الأول.
+
+النتيجة طلعت سطرين بس مش ٣، لأن الـ ٥٠ حدث كلهم لملفين. ده مش غلط: [[-First 3]] بياخد لحد ٣.` },
+            { lvl: 'تطبيق', t: R`اشرحها: زميلك عايز يقفل SAC عشان [[dotnet test]] بيقع. اكتبله رسالة ٥ سطور: ليه بيحصل، وليه القفل قرار وحش، والبديل اللي يعمله النهارده.`, done: R`الرسالة فيها: الملف الجديد مش موقّع ومالوش سمعة، والقفل مبيرجعش من غير إعادة تسطيب، والبديل [[dotnet test]] في WSL أو Docker أو CI، وأمر قراية واحد يتأكد بيه.`, sol: R`**الرسالة:**
+
+> الـ test بيقع لأن كل build بيطلّع DLL جديد مش موقّع، ومحدش في العالم شافه قبل كده. و Smart App Control بيسمح بس بالموقّع أو اللي Microsoft عارفة سمعته، فبيحجبه قبل ما يتحمّل (عشان كده مفيش stack trace من الكود).
+> قفل SAC قرار مبيترجعش فيه: وثائق Microsoft بتقول إنه ميرجعش يشتغل من غير ما تسطّب ويندوز من الأول. يعني حماية الجهاز كله تضيع عشان test.
+> البديل النهارده: شغّل [[dotnet test]] في WSL أو في container ([[docker run --rm -v $__{PWD}:/src -w /src mcr.microsoft.com/dotnet/sdk:8.0 dotnet test]])، أو سيبه لـ CI. SAC بيحمي ويندوز بس، والـ tests هناك مش بتتأثر.
+> ولو عايز تتأكد إن SAC هو السبب: [[(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy').VerifiedAndReputablePolicyState]]. [[1]] يبقى شغّال.
+> ولو هنوزّع البرنامج لناس: الحل الحقيقي التوقيع بشهادة code signing من جهة معتمدة. self-signed مش هتنفع.
+
+**أمر التأكيد اتشغّل:**
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1
+0
+~~~
+
+على الجهاز ده [[0]] (مقفول)، فلو الـ test وقع هنا يبقى السبب حاجة تانية (WDAC من الشركة مثلًا). سطر الـ Docker اتكتب من وثائق صورة [[mcr.microsoft.com/dotnet/sdk]] ومتجرّبش هنا، لأن مفيش مشروع .NET في المعمل. وإن القفل مبيرجعش: من وثائق Microsoft (صفحة Smart App Control).` },
+            { lvl: 'تحدي', t: R`ابني [[Test-SacBlock]]: function بتاخد مسار ملف، وتطبع حالة SAC، وتوقيع الملف، وآخر حدث Code Integrity (من آخر ساعة) فيه اسم الملف، وحكم في سطر: «SAC مقفول: مش هو السبب» أو «الملف مش موقّع و SAC شغّال: غالبًا هو» أو «فيه حدث للملف ده: هو».`, done: R`على جهاز SAC مقفول بتطبع الحكم الأول لأي ملف، ومبتكتبش في الـ registry، ولو اللوج مش متاح (صلاحيات) بتقول كده وتكمّل، وبتخلص في أقل من ٣ ثواني.`, sol: R`~~~powershell Test-SacBlock.ps1
+function Test-SacBlock {
+    param([Parameter(Mandatory)][string]$Path)
+    $full = (Resolve-Path -LiteralPath $Path).Path
+    $leaf = Split-Path $full -Leaf
+    $state = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+    $stateName = switch ($state) { 0 { 'Off' } 1 { 'On' } 2 { 'Evaluation' } default { 'unknown' } }
+    $sig = (Get-AuthenticodeSignature -LiteralPath $full).Status
+    $hit = $null; $logNote = ''
+    try {
+        $hit = Get-WinEvent -FilterHashtable @{
+            LogName = 'Microsoft-Windows-CodeIntegrity/Operational'; Id = 3033, 3077; StartTime = (Get-Date).AddHours(-1)
+        } -ErrorAction Stop | Where-Object { $_.Message -like "*$leaf*" } | Select-Object -First 1
+    } catch {
+        if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { } else { $logNote = "اللوج مش متاح: $($_.Exception.Message)" }
+    }
+    $verdict = if ($hit) { "فيه حدث $($hit.Id) للملف ده الساعة $($hit.TimeCreated.ToString('HH:mm')): هو" }
+               elseif ($state -ne 1) { "SAC $($stateName): مش هو السبب" }
+               elseif ($sig -ne 'Valid') { 'الملف مش موقّع و SAC شغّال: غالبًا هو' }
+               else { 'الملف موقّع و SAC شغّال ومفيش حدث: دوّر في حتة تانية' }
+    [pscustomobject]@{ File = $leaf; Sac = "$state ($stateName)"; Signature = $sig; Log = $(if ($logNote) { $logNote } else { 'اتقرا' }); Verdict = $verdict }
+}
+~~~
+
+**سطر سطر:**
+
+- **الـ registry:** [[Get-ItemProperty ... -ErrorAction SilentlyContinue]] قراية بس. ولو المفتاح مش موجود (ويندوز 10 مثلًا)، [[$state]] بيبقى [[$null]] و [[switch]] بيقول [[unknown]].
+- **التوقيع:** [[Get-AuthenticodeSignature -LiteralPath]] على المسار الكامل.
+- **اللوج:** [[StartTime = (Get-Date).AddHours(-1)]] جوه الـ FilterHashtable (آخر ساعة)، و [[Id = 3033, 3077]] (رفض تحميل، ومنع بسبب السياسة). وبعدين [[-like "*$leaf*"]] على الرسالة.
+- **[[try/catch]]:** [[Get-WinEvent]] لما ميلاقيش ولا حدث بيرمي خطأ [[NoMatchingEventsFound]]. ده مش مشكلة، فبنتجاهله. أي خطأ تاني (صلاحيات، أو لوج مش موجود) بيتكتب في [[Log]] والفانكشن بتكمّل.
+- **الحكم بالترتيب:** حدث للملف ده يغلب أي حاجة. بعده SAC مش [[1]] = مش هو. بعده ملف مش موقّع و SAC شغّال = غالبًا هو.
+
+**التجربة:**
+
+~~~powershell
+. .\Test-SacBlock.ps1
+Add-Type -TypeDefinition 'public static class LabTool2 { public static int N() { return 1; } }' -OutputAssembly .\LabTool.dll -OutputType Library
+$t = Measure-Command { $r = Test-SacBlock .\LabTool.dll }
+$r | Format-List
+$r2 = Test-SacBlock "$env:windir\System32\notepad.exe"
+"notepad: $($r2.Signature) / $($r2.Verdict)"
+'الوقت: {0:N1} ثانية' -f $t.TotalSeconds
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+File      : LabTool.dll
+Sac       : 0 (Off)
+Signature : NotSigned
+Log       : اتقرا
+Verdict   : SAC Off: مش هو السبب
+
+notepad: Valid / SAC Off: مش هو السبب
+الوقت: 0.3 ثانية
+~~~
+
+في 5.1 نفس الناتج، والوقت [[0.2]] ثانية. على جهاز SAC مقفول الحكم الأول طلع للملفين، والفانكشن خلصت في أقل من ثانية، ومكتبتش في الـ registry. فرع «SAC شغّال» متجرّبش هنا، لأن تشغيل SAC تغيير في النظام (ومن غير إعادة تسطيب مش بيتشغّل أصلًا). الفرع ده مكتوب من معاني القيم في وثائق Microsoft.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`Set-Content lab.ps1 '"hi"'

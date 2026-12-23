@@ -15290,9 +15290,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
  },
  "ps|Smart App Control": {
-  "hash": "2cb0d251f26e",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "e692c9247c37",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + Git Bash (grep 3.12, libiconv 1.19, file 5.48) in temp lab folders; SAC read-only (state change from docs)"
  },
  "ps|Sort-Object": {
   "hash": "495175003060",
@@ -15625,9 +15625,9 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab folders (netsh/route via stub, docs: real route changes, Task Manager reading)"
  },
  "ps|لوج UTF-16": {
-  "hash": "4c94daeadbfe",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "d76aea735511",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + Git Bash (grep 3.12, libiconv 1.19, file 5.48) in temp lab folders; SAC read-only (state change from docs)"
  },
  "ps|مسار فيه مسافة": {
   "hash": "b8a2bedd38d8",
