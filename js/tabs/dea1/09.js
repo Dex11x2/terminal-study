@@ -697,7 +697,7 @@ Der Kontostand ist tausendvierhundertzwanzig Euro.
               done: R`٧ أسطر، فيها [[Ich würde gern …]] أو [[Können Sie …?]]، والمشكلة بالماضي (Perfekt أو [[war]])، وسؤال بـ [[welch-]]، وحل`,
               sol: R`~~~de Mona=f Bankberater=m
 Mona: Guten Tag! Ich habe ein Problem. Der Automat hat meine Karte nicht zurückgegeben. || طاب يومك! عندي مشكلة. الصرّاف الآلي لم يُرجع بطاقتي.
-Bankberater: Oh, das tut mir leid. An welchem Automaten war das? || آه، يؤسفني ذلك. عند أيّ صرّاف حدث هذا؟
+Bankberater: Oh, das tut mir leid. An welchem Automaten war das? || أوه، يؤسفني ذلك. عند أيّ صرّاف حدث هذا؟
 Mona: Hier draußen, vor zehn Minuten. || هنا في الخارج، قبل عشر دقائق.
 Bankberater: Wie ist Ihr Name, bitte? || ما اسمك، من فضلك؟ (رسمي)
 Mona: Mona Adel. Ich würde gern meine Karte zurückhaben. || منى عادل. أودّ أن أستعيد بطاقتي.
@@ -1222,7 +1222,7 @@ Meine Telefonnummer ist null eins sieben sechs, eins zwei drei vier fünf sechs 
               sol: R`~~~de Karim=m Frau=f Mann=m
 Karim: Entschuldigung, wem gehört das Handy hier? || عفوًا، لمن هذا الهاتف؟
 Frau: Mir nicht. Meins ist in meiner Tasche. || ليس لي. هاتفي في حقيبتي.
-Mann: Oh, das gehört mir! Vielen Dank! || آه، هذا لي! شكرًا جزيلًا!
+Mann: Oh, das gehört mir! Vielen Dank! || أوه، هذا لي! شكرًا جزيلًا!
 Karim: Wirklich? Welche Farbe hat die Hülle? || حقًّا؟ ما لون الغلاف؟
 Mann: Grün, und hinten ist ein Foto von meinem Hund. || أخضر، وعلى ظهره صورة كلبي.
 Karim: Ja, das stimmt. Hier, bitte! || نعم، هذا صحيح. تفضّل!
