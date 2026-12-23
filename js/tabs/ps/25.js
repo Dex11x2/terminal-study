@@ -1596,7 +1596,7 @@ exit: 1
 
 **الـ AST**: [[Parser]]::[[ParseFile]] بيحلل الـ psm1 من غير ما يشغّله (يعني مفيش [[Register-ArgumentCompleter]] ولا أي حاجة هتتنفّذ)، و [[FindAll]] بيجيب كل [[function]] متعرّفة. التاني [[$false]] معناه «متدخلش جوه الدوال»، فدالة متعرّفة جوه دالة تانية مش هتتحسب.
 
-**[[Get-PcSchedul]]** (ناقصة حرف) مش هتطلّع error في أي حتة تانية: [[Import-Module]] بيتجاهل الاسم اللي ملوش دالة، والأمر هيختفي بس. عشان كده الفحص ده بيوفّر عليك ساعة تدوير.` },
+**[[Get-PcSchedul]]** (ناقصة حرف) مش هتطلّع error في أي حتة تانية: [[Import-Module]] بيتجاهل الاسم اللي ملوش دالة، والأمر هيختفي بس. جرّبته بـ manifest فيه [[Stop-PcSchedul]]: [[Import-Module -Verbose]] طبع [[Importing function]] لـ [[Get-PcSchedule]] و [[Set-PcSchedule]] بس، و [[$Error.Count]] فضل [[0]]، و [[Stop-PcSchedule]] بعدها رمى [[CommandNotFoundException]] (نفس الكلام في 7.7 و 5.1). عشان كده الفحص ده بيوفّر عليك ساعة تدوير.` },
           ],
           flag: "script",
           deep: {

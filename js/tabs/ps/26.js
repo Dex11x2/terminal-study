@@ -63,7 +63,7 @@ Name       Runs OkPct LastFail
 
 **٨ من ١٠ = ٨٠٪** بالظبط زي ما حسبتها بإيدك، و [[LastFail]] الساعة ٣ العصر لأن الدورة التامنة = ٨ الصبح + ٧ ساعات.
 
-**[[[int]]] قبل [[[math]::Round]]**: في أول تشغيل من غيرها، 7.7 طبع العمود [[80.00]] و [[100.00]]: [[[math]::Round]] اختار النسخة اللي بتاخد [[decimal]] (لأن [[100 * 8 / 10]] طلع رقم صحيح)، والجدول بيطبع الـ decimal بخانتين. الـ [[[int]]] بيخلي الشكل واحد في النسختين.
+**[[[int]]] قبل [[[math]::Round]]**: في أول تشغيل من غيرها، 7.7 طبع العمود [[80.00]] و [[100.00]]: [[[math]::Round]] اختار النسخة اللي بتاخد [[decimal]] (لأن [[100 * 8 / 10]] طلع رقم صحيح؛ اتأكدت: [[(100 * 8 / 10).GetType().Name]] = [[Int32]] و [[[math]::Round(100 * 8 / 10).GetType().Name]] = [[Decimal]] في 7.7 و 5.1، و [[[math]::Round(80.5)]] بيرجّع [[Double]])، والجدول بيطبع الـ decimal بخانتين. الـ [[[int]]] بيخلي الشكل واحد في النسختين.
 
 **[[Group-Object name]]** بيرجّع مجموعة لكل فحص، و [[$_.Group]] فيها السطور بتاعته. ومن هنا كل رقم سطر: العدد [[$_.Count]]، والتمام [[Where-Object ok]]، وآخر فشل [[Measure-Object -Maximum]] على التواريخ.
 
@@ -185,7 +185,15 @@ Run-Watch 'دورة ٦: git add -f .env'
 
 **إشعار واحد مهما شغّلت**: دورات ٣ و ٤ فاشلة بس ساكتة، لأن [[Get-Alert]] بيقارن بالحالة اللي في [[state.json]]. ونفس المحرّك ونفس الدوال بالظبط بتوع فحوصات الجهاز؛ اللي اتغيّر هو القايمة بس.
 
-**فرق 5.1 في دورة ٢**: الاختبار كتب [[1 test failed]] على stderr، و [[2>&1]] مع [[$ErrorActionPreference = 'Stop']] في 5.1 بيحوّل أي سطر stderr من برنامج خارجي لـ error بيوقّف (NativeCommandError). فـ [[Invoke-Npm]] وقع قبل ما يقرا الكود، و [[catch]] بتاع [[Invoke-Check]] كتب نص الـ stderr. الفحص لسه فاشل صح، بس السبب مختلف. في 7.7 stderr مبقاش بيرمي، فوصلنا لـ [[$LASTEXITCODE]]. لو عايز نفس السلوك في الاتنين، خلّي [[$ErrorActionPreference = 'Continue']] جوه [[Invoke-Npm]] بس.
+**فرق 5.1 في دورة ٢**: الاختبار كتب [[1 test failed]] على stderr، و [[2>&1]] مع [[$ErrorActionPreference = 'Stop']] في 5.1 بيحوّل أي سطر stderr من برنامج خارجي لـ error بيوقّف (NativeCommandError). فـ [[Invoke-Npm]] وقع قبل ما يقرا الكود، و [[catch]] بتاع [[Invoke-Check]] كتب نص الـ stderr. الفحص لسه فاشل صح، بس السبب مختلف. في 7.7 stderr مبقاش بيرمي، فوصلنا لـ [[$LASTEXITCODE]]. لو عايز نفس السلوك في الاتنين، خلّي [[$ErrorActionPreference = 'Continue']] جوه [[Invoke-Npm]] بس. جرّبتها ببرنامج بيكتب [[1 test failed]] على stderr ويخرج بـ ١، والسكربت كله [[Stop]]:
+
+~~~text اتشغّل فعلًا (5.1)
+Invoke-Tool -> رمت: 1 test failed
+Invoke-ToolC -> Ok=False Value=كود 1
+بعد الدالة: ErrorActionPreference = Stop
+~~~
+
+[[Invoke-ToolC]] هي اللي فيها السطر ده، ووصلت لـ [[$LASTEXITCODE]] زي 7.7 (اللي طلّع [[Ok=False Value=كود 1]] للاتنين). والمتغير ده محلي للدالة: بره، الـ preference لسه [[Stop]].
 
 **[[git ls-files .env]]** بيطبع الاسم لو الملف متتبّع وبس. [[.gitignore]] مبيمنعش [[git add -f]]، وده بالظبط الغلط اللي الفحص بيمسكه قبل ما يتعمل push.
 
@@ -479,7 +487,7 @@ At C:\Users\student\lab\watch\watch.ps1:5 char:38
 
 **إشعار واحد بس**: «وقع» في الدورة اللي الإصلاح فشل فيها، والدورة التانية ساكتة، و «رجع» لما الإصلاح نجح. والإصلاح اللي نجح من أول مرة مكانش هيبلّغ خالص لأن الفحص رجع [[Ok]].
 
-**القفل**: [[[IO.File]::Open(... 'None')]] بيفتح الملف ومبيسمحش لأي حد تاني يفتحه. النسخة التانية بترمي [[IOException]]، فبتطبع «شغالة بالفعل» وتخرج بـ ٠ (مش فشل، دي حالة طبيعية لو دورة طوّلت). و [[finally]] بيقفل الملف حتى لو حاجة رمت، و [[exit]] جوه [[try]] بيشغّل الـ [[finally]] برضه. ولو العملية ماتت خالص، ويندوز بيقفل الملف لوحده، فمفيش «قفل عالق» زي لو كنا بنعتمد على إن الملف موجود.
+**القفل**: [[[IO.File]::Open(... 'None')]] بيفتح الملف ومبيسمحش لأي حد تاني يفتحه. النسخة التانية بترمي [[IOException]]، فبتطبع «شغالة بالفعل» وتخرج بـ ٠ (مش فشل، دي حالة طبيعية لو دورة طوّلت). و [[finally]] بيقفل الملف حتى لو حاجة رمت، و [[exit]] جوه [[try]] بيشغّل الـ [[finally]] برضه (جرّبته في 7.7 و 5.1: سكربت فيه [[try { 'جوه try'; exit 3 } finally { 'finally اتنفّذ' }]] طبع السطرين، وكود الخروج فضل [[3]]). ولو العملية ماتت خالص، ويندوز بيقفل الملف لوحده، فمفيش «قفل عالق» زي لو كنا بنعتمد على إن الملف موجود.
 
 **[[.GetNewClosure()]]** على كل [[Run]]: من غيرها كل الفحوصات كانت هتقرا [[$c]] وقت التشغيل = آخر فحص في القايمة.
 
@@ -1111,12 +1119,13 @@ Limit-Log .\watch.jsonl -KeepDays 0
 
 **[[$keep[-$MaxLines..-1]]]** بياخد آخر N عنصر (الأرقام السالبة بتعد من الآخر). والسطور مكتوبة بالترتيب، فالآخر = الأحدث. و [[@( )]] حوالين الـ foreach ضرورية: لو فضل سطر واحد، [[$keep]] كان هيبقى string و [[$keep[-2..-1]]] كان هيقطّع حروف.
 
-**[[Resolve-Path]] أول سطر**: من غيره، [[[IO.File]::ReadLines('.\watch.jsonl')]] بيدوّر في فولدر العملية مش في [[$PWD]]. جرّبت الدالة الأصلية بمسار نسبي:
+**[[Resolve-Path]] أول سطر**: من غيره، [[[IO.File]::ReadLines('.\watch.jsonl')]] بيدوّر في فولدر العملية مش في [[$PWD]]. جرّبت نسخة من الدالة من غير [[Resolve-Path]] بمسار نسبي، وبعدها الدالة اللي فوق:
 
 ~~~text الناتج (7.7 و 5.1)
 PWD = C:\Users\student\lab
 [Environment]::CurrentDirectory = C:\Users\student\scratch\ps2
-Limit-Log بمسار نسبي: Could not find file 'C:\Users\student\scratch\ps2\watch.jsonl'.
+من غير Resolve-Path: Could not find file 'C:\Users\student\scratch\ps2\watch.jsonl'.
+بـ Resolve-Path: اشتغل، والسطور 1
 ~~~
 
 PowerShell غيّر فولدره بـ [[Set-Location]]، لكن .NET لسه واقف في الفولدر اللي العملية بدأت فيه. أي method من .NET بتاخد مسار ([[ReadLines]] و [[ZipFile]] و [[File]]::[[WriteAllText]]) لازم تديها مسار كامل.
@@ -1199,7 +1208,8 @@ Move-Item -Path $tmp -Destination $Path -Force
 ~~~text اتشغّل فعلًا (7.7 و 5.1)
 PWD = C:\Users\student\lab
 [Environment]::CurrentDirectory = C:\Users\student\scratch\ps2
-Limit-Log بمسار نسبي: Could not find file 'C:\Users\student\scratch\ps2\watch.jsonl'.
+من غير Resolve-Path: Could not find file 'C:\Users\student\scratch\ps2\watch.jsonl'.
+بـ Resolve-Path: اشتغل، والسطور 1
 ~~~
 
   عشان كده [[(Resolve-Path $Path).Path]] بيحوّله لمسار كامل الأول.
@@ -1431,7 +1441,18 @@ Get-Content $state -Encoding utf8
 
 **[[$__{cycle}:]]** بالأقواس: من غيرها PowerShell كان هيقرا [[$cycle:]] كـ scope زي [[$env:]] و [[$script:]].
 
-**[[Save-State]] بالكتابة الذرّية** (tmp وبعدين [[Move-Item]]) رجّع الملف JSON سليم، فالدورة التانية قرت مفتاح واحد وسكتت.` },
+**[[Save-State]] بالكتابة الذرّية** (tmp وبعدين [[Move-Item]]) رجّع الملف JSON سليم، فالدورة التانية قرت مفتاح واحد وسكتت. ودي الدالة اللي اتشغّلت في التجربة (في [[core.ps1]] مع باقي دوال الوحدة):
+
+~~~powershell core.ps1
+function Save-State {
+    param([hashtable]$State, [string]$Path)
+    $tmp = "$Path.tmp"
+    $State | ConvertTo-Json | Set-Content -Path $tmp -Encoding utf8
+    Move-Item -Path $tmp -Destination $Path -Force
+}
+~~~
+
+بتكتب في ملف جنبه الأول، وبعدين [[Move-Item -Force]] بيستبدل القديم مرة واحدة. لو الجهاز قفل وسط الكتابة، اللي باظ هو الـ [[.tmp]] بس، و [[state.json]] القديم لسه سليم.` },
             { lvl: 'تحدي', t: R`امنع التذبذب (flapping): «وقع» يتبعت بس بعد فشلين ورا بعض، و «رجع» يتبعت على طول بس لو كان اتبعت «وقع» قبلها. الحالة هتبقى عدّاد وعلامة «اتبلّغ» مش [[True]] و [[False]] بس.`, done: R`التسلسل تمام، فاشل، تمام، فاشل، فاشل بيدّي إشعار واحد بس، في الدورة الخامسة. ولو بعده تمام بيدّي «رجع». والتسلسل تمام، فاشل، تمام مبيدّيش ولا إشعار.`, sol: R`الحالة لكل فحص بقت hashtable صغير: عدد مرات الفشل ورا بعض، وهل اتبعت «وقع» ولا لأ.
 
 ~~~powershell
