@@ -5397,6 +5397,16 @@ C:\pagefile.sys              8192          671
 - **الرام** (٣١٫٤ جيجا على جهاز الدرس): الذاكرة الحقيقية.
 - **حد الـ commit** = الرام + الـ pagefile (هنا ٣١٫٤ + ٨ = ٣٩٫٤). ويندوز بيوعد كل بروسس إن أي ذاكرة حجزتها ([[commit]]) هيلاقيلها مكان، في الرام أو في الـ pagefile. مبيوعدش بأكتر من الحد.
 - **الـ commit الفاضي** = الحد ناقص اللي اتوعد بيه. لما يخلص، أي حجز جديد بيفشل، **حتى لو الرام فاضية**، لأن اللي حاجزين مستخدمين الرام لسه ممكن يلمسوا اللي حجزوه.
+- الحد ده ممكن يكبر لوحده لو الـ pagefile مسموح له يكبر:
+
+~~~text
+PS> Get-CimInstance Win32_PageFileSetting | Select-Object Name, InitialSize, MaximumSize
+Name            InitialSize MaximumSize
+----            ----------- -----------
+C:\pagefile.sys        8192       12288
+~~~
+
+  هنا بيبدأ ٨ جيجا ويقدر يوصل ١٢، فالحد ممكن يزيد ٤ جيجا وقت الزنقة (وعشان كده حجز ١١ جيجا في المعمل نجح والفاضي كان ٩٫٧). يعني [[FreeVirtualMemory]] مؤشر مش حد بالثانية؛ لو قريب من الصفر والـ pagefile وصل أقصاه، الحجز التالي هيفشل.
 
 ## ٢. شوفها بعينك: حجز من غير استخدام
 
@@ -5424,7 +5434,20 @@ after release          RAM free  14.3 GB   commit free   9.5 GB
 - [[VirtualAlloc]] بـ [[MEM_COMMIT]]: «احجزلي ٢ جيجا» من غير ما نكتب فيهم ولا بايت.
 - الـ commit الفاضي نزل ٢ جيجا بالظبط. الرام الفاضية متحركتش.
 - البروسس نفسها: [[WorkingSet]] ١٦٠ ميجا (في الرام فعلًا) و [[PagedMemorySize]] ٢١٢٩ ميجا (محجوز).
-- ده اللي الـ JVM بيعمله: [[-Xmx8G]] و [[-Xms]] بيحجزوا مساحة الـ heap، وأي JVM تانية (Kotlin daemon، إضافة المحرر) بتحجز بتاعتها. كام JVM مع [[rustc]] و [[rust-analyzer]] = الـ commit يخلص والرام لسه فيها ١٠ جيجا.
+### حجز عنوان (reserve) مش زي حجز ذاكرة (commit)
+
+~~~text
+PS> # same Add-Type as above; this time MEM_RESERVE (0x2000) for 8 GB, then MEM_COMMIT (0x1000) for 1 GB inside it
+before                     commit free   7.8 GB   this pwsh commit     78 MB
+after reserve 8 GB         commit free   7.8 GB   this pwsh commit     79 MB
+after commit 1 GB of it    commit free   6.8 GB   this pwsh commit  1,105 MB
+after release              commit free   7.7 GB   this pwsh commit     79 MB
+~~~
+
+- [[MEM_RESERVE]] لـ ٨ جيجا والفاضي ٧٫٨ بس: **نجح**، والـ commit متحركش. ده حجز عناوين بس، مفيش وعد بذاكرة.
+- لما بنعمل [[MEM_COMMIT]] لجيجا جوه المساحة دي، ساعتها الـ commit بينزل.
+- ده اللي الـ JVM بيعمله (من توثيق HotSpot): [[-Xmx8G]] بيعمل **reserve** لـ ٨ جيجا عناوين، و [[-Xms]] بس اللي بيتعمله commit في الأول، والباقي بيتعمله commit وهو بيكبر. عشان كده Gradle بيقوم عادي، وبيقع **في نص البناء** لما الـ heap يكبر ويخبط في الـ commit الفاضي: [[malloc failed]] وسط الشغل، زي الحالة الأصلية.
+- وكل JVM تانية (Kotlin daemon، إضافة المحرر) بتعمل نفس الحكاية. كام JVM بتكبر مع [[rustc]] و [[rust-analyzer]] = الـ commit يخلص والرام لسه فيها ١٠ جيجا.
 
 ## ٣. مين حاجز الـ commit؟
 
@@ -5503,13 +5526,29 @@ PS> Move-Item -Force android\gradle.properties.bak android\gradle.properties
 | تعيد البناء على أمل | نفس الذاكرة، نفس الوقعة |
 | تدوّر في الكود | [[hs_err]] قال «ذاكرة» من أول سطر |
 
-## ٦. ملف الـ crash (من الحالة الأصلية)
+## ٦. ملف الـ crash
 
-~~~text hs_err_pidNNNN.log (أول سطور)
+أول سطور الملف في الحالة الأصلية:
+
+~~~text hs_err_pidNNNN.log (أول سطور، من الحالة الأصلية)
 #
 # There is insufficient memory for the Java Runtime Environment to continue.
 # Native memory allocation (malloc) failed ...
 ~~~
+
+في المعمل عملنا ملف بنفس الشكل ([[android\hs_err_pid4242.log]]) عشان نجرّب أمر القراية:
+
+~~~text
+PS> Get-Content (Get-ChildItem -Recurse -Filter 'hs_err_pid*.log' | Select-Object -First 1).FullName -TotalCount 40
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (malloc) failed to allocate 1048576 bytes. Error detail: AllocateHeap
+PS> Remove-Item android\hs_err_pid4242.log
+PS> Get-Content (Get-ChildItem -Recurse -Filter 'hs_err_pid*.log' | Select-Object -First 1).FullName -TotalCount 40
+Get-Content: Cannot bind argument to parameter 'Path' because it is null.
+~~~
+
+- لو مفيش ملف، [[Get-ChildItem]] بيرجّع ولا حاجة، و [[.FullName]] يبقى [[$null]]، فالغلطة دي معناها «ملقيتش ملف هنا» مش «الأمر بايظ». دوّر في فولدر تاني.
 
 [[Get-Content … -TotalCount 40]] بيكفي: السبب في الأول، وبعده إعدادات الـ JVM ([[-Xmx]]) وحالة الذاكرة. والملف ده مكانه مكتوب في سطر [[JVM crash log found: file:///…]]؛ لو مش ظاهر دوّر عليه بـ [[Get-ChildItem -Recurse -Filter 'hs_err_pid*.log']] في فولدر المشروع و [[%USERPROFILE%\.gradle\daemon]].`,
           deep: {
@@ -5523,7 +5562,7 @@ PS> Move-Item -Force android\gradle.properties.bak android\gradle.properties
 - تقفل كل [[java.exe]] من غير ما تعرف مين بتاع مين.
 - تنسى ترجّع [[gradle.properties]].`,
           },
-          sol: R`اتجرّب على ويندوز 11 (رام ٣١٫٤ جيجا، pagefile ٨ جيجا) في pwsh 7.7.1، والأرقام من [[Get-CimInstance]] و [[Get-Counter]] و [[Get-Process]] متقاسة فعلًا. البروسس الحاجزة سكربت pwsh بـ [[VirtualAlloc]] بدل JVM، واتقفلت بالـ PID بتاعها. Gradle والـ hs_err ونص الرسايل وأرقام الحالة (١٠ جيجا رام، ٣ commit) والقيم اللي نجحت من الحالة الأصلية. (محاولة حجز أكتر من الـ commit الفاضي ظاهريًا نجحت في المعمل، فالرقم ده مش حد صارم بالثانية؛ متعاملش معاه كده.)`,
+          sol: R`اتجرّب على ويندوز 11 (رام ٣١٫٤ جيجا، pagefile ٨ جيجا) في pwsh 7.7.1، والأرقام من [[Get-CimInstance]] و [[Get-Counter]] و [[Get-Process]] متقاسة فعلًا. البروسس الحاجزة سكربت pwsh بـ [[VirtualAlloc]] بدل JVM، واتقفلت بالـ PID بتاعها. Gradle والـ hs_err ونص الرسايل وأرقام الحالة (١٠ جيجا رام، ٣ commit) والقيم اللي نجحت من الحالة الأصلية. و [[hs_err_pid4242.log]] في المعمل ملف عملناه بنفس شكل الملف الحقيقي عشان نجرّب أمر القراية. وسلوك الـ JVM (reserve لـ [[-Xmx]] و commit وهو بيكبر) من توثيق HotSpot؛ اللي اتقاس هو نفس الفرق بـ [[VirtualAlloc]] ([[MEM_RESERVE]] مقابل [[MEM_COMMIT]]). وحجز ١١ جيجا نجح والفاضي ٩٫٧ لأن الـ pagefile هنا مسموح له يكبر من ٨ لـ ١٢ جيجا.`,
           ref: [
             { t: "Pushing the Limits of Windows: Virtual Memory (commit charge and limit)", url: "https://techcommunity.microsoft.com/blog/windowsblog/pushing-the-limits-of-windows-virtual-memory/723747" },
             { t: "Win32_OperatingSystem (FreePhysicalMemory, FreeVirtualMemory)", url: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-operatingsystem" },
@@ -5533,16 +5572,17 @@ PS> Move-Item -Force android\gradle.properties.bak android\gradle.properties
             { t: "Java troubleshooting: fatal error log (hs_err_pid)", url: "https://docs.oracle.com/en/java/javase/21/troubleshoot/fatal-error-log.html" },
           ],
           practice: [
-            { lvl: 'سريع', t: R`**اقرا الأرقام:** [[RAM free 10.1 GB]] و [[commit limit 24.0 GB]] و [[commit free 2.9 GB]]، و Gradle عايز [[-Xmx4G]]. هينجح؟ وليه؟ وإيه أسرع حاجة تعملها؟`, done: R`قلت لأ (الـ heap محتاج يتحجز من الـ commit الفاضي ٢٫٩)، والأسرع: قلّل [[-Xmx]] للمشروع ده أو اقفل شغلك التاني اللي حاجز commit.`, sol: R`إجابة نموذجية:
+            { lvl: 'سريع', t: R`**اقرا الأرقام:** [[RAM free 10.1 GB]] و [[commit limit 24.0 GB]] و [[commit free 2.9 GB]]، و Gradle عايز [[-Xmx4G]]. هيقوم؟ هيخلّص؟ وليه؟ وإيه أسرع حاجة تعملها؟`, done: R`قلت: هيقوم (الـ [[-Xmx]] حجز عناوين بس)، وغالبًا هيقع في النص لما الـ heap يكبر فوق الـ ٢٫٩ الفاضيين، والأسرع: قلّل [[-Xmx]] للمشروع ده أو اقفل شغلك التاني اللي حاجز commit.`, sol: R`إجابة نموذجية:
 
 ~~~text
--Xmx4G asks Windows to commit up to 4 GB for the heap (plus metaspace, threads, code cache).
-commit free = 2.9 GB  ->  the JVM can't get it  ->  "insufficient memory ... malloc failed"
+-Xmx4G only reserves 4 GB of addresses at start; the heap is committed as it grows (plus metaspace, threads, code cache).
+it starts fine, then the heap grows past commit free = 2.9 GB  ->  "insufficient memory ... malloc failed" mid-build
 RAM free 10.1 GB does not matter: the limit is the commit (RAM + pagefile), not free RAM.
 fastest: org.gradle.jvmargs=-Xmx2G for this project (backup first), or close your own heavy process
 ~~~
 
-- الغلطة الشائعة: تشوف ١٠ جيجا فاضية وتزوّد [[-Xmx]] لـ ٨: كده بتطلب commit أكتر.` },
+- الغلطة الشائعة: تشوف ١٠ جيجا فاضية وتزوّد [[-Xmx]] لـ ٨: كده بتسمح للـ heap يكبر ويطلب commit أكتر.
+- ولو الـ pagefile مسموح له يكبر، الحد ممكن يزيد شوية؛ بس متعتمدش على ده.` },
             { lvl: 'تطبيق', t: R`**ابني:** سطر واحد بيطبع لكل بروسس من أكبر ٥ حاجزين commit: الاسم، والـ PID، والـ commit، والرام، و **النسبة** (commit ÷ رام). إيه اللي النسبة الكبيرة بتقوله؟`, done: R`جدول فيه [[Ratio]]، ولقيت بروسس بنسبة > ١٠ (حاجزة أكتر بكتير من اللي بتستخدمه).`, sol: R`~~~powershell
 Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 5 ProcessName, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}, @{n='Ratio';e={[math]::Round($_.PagedMemorySize64 / [math]::Max($_.WorkingSet64, 1), 1)}} | Format-Table -AutoSize
 ~~~
