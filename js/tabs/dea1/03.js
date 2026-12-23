@@ -288,7 +288,7 @@ Zum [Abendessen] esse ich Brot mit Käse. || في العشاء آكل الخبز
 
 ## الكلمات: الطعام
 
-~~~words أكل
+~~~words الطعام
 das Brot, die Brote | الخبز (الرغيف) | Ich esse Brot mit Käse. | آكل الخبز بالجبن.
 das Brötchen, die Brötchen | خبز صغير (رغيف صغير مستدير) | Zum Frühstück esse ich zwei Brötchen. | في الفطور آكل رغيفين صغيرين.
 die Butter | الزبدة | Ich esse Brot mit Butter. | آكل الخبز بالزبدة.
@@ -324,7 +324,7 @@ der Kuchen, die Kuchen | الكعكة | Der Kuchen ist sehr gut. | الكعكة 
 
 ## الكلمات: الشراب والوجبات
 
-~~~words شرب ووجبات
+~~~words المشروبات والوجبات
 das Wasser | الماء | Ich trinke viel Wasser. | أشرب الكثير من الماء.
 der Kaffee | القهوة | Trinkst du Kaffee? | هل تشرب القهوة؟
 der Tee | الشاي | Ich trinke lieber Tee. | أفضّل الشاي. (حرفيًا: أشرب الشاي أفضل)
@@ -347,7 +347,7 @@ der Durst | العطش | Hast du auch Durst? | هل أنت عطشان أيضًا
 
 تستعمل [[riechen]] للشيء الذي له رائحة: [[Das riecht gut!]] = رائحته طيبة. و [[bitter]] = مُرّ.
 
-~~~words أكل وطعم
+~~~words الطعام والمذاق
 die Birne, die Birnen | الكمثرى | m: Ich esse gern Birnen. | أحب أكل الكمثرى.
 der Schinken, die Schinken | لحم مدخّن (غالبًا من لحم الخنزير) | m: Ich esse keinen Schinken. | لا آكل اللحم المدخّن.
 bitter | مُرّ | Der Kaffee ist bitter. | القهوة مُرّة.
@@ -670,7 +670,7 @@ Ich komme nicht ohne dich! || لن آتي بدونك!
 
 ## الكلمات
 
-~~~words في المخبز والكافيه
+~~~words في المخبز والمقهى
 die Bäckerei, die Bäckereien | المخبز | Die Bäckerei öffnet um sechs. | يفتح المخبز في الساعة السادسة.
 das Café, die Cafés | المقهى | Wir gehen ins Café. | نذهب إلى المقهى.
 möchten | يريد، يودّ (ich möchte، du möchtest) | Ich möchte einen Tee. | أريد شايًا من فضلك. (möchte: «أريد» بأسلوب مهذب)
@@ -689,7 +689,7 @@ brauchen | يحتاج | Ich brauche einen Kuli. | أحتاج إلى قلم.
 
 [[anbieten]] فعل منفصل: [[Darf ich Ihnen etwas anbieten?]] = هل أقدّم لك شيئًا؟ (رسمي). و [[Pommes frites]] جمع دائمًا، وفي الكلام يقولون [[Pommes]] فقط.
 
-~~~words في الكافيه
+~~~words في المقهى
 anbieten | يعرض، يقدّم | Darf ich Ihnen einen Kaffee anbieten? | هل يمكنني أن أقدّم لك قهوة؟ (رسمي)
 die Pommes frites | بطاطس مقلية (جمع) | m: Einmal Pommes frites, bitte. | طبق بطاطس مقلية من فضلك.
 ~~~
@@ -1535,7 +1535,7 @@ die Farbe, die Farben | اللون | Welche Farbe möchten Sie? | أي لون ت
 
 [[sich anziehen]] = يرتدي ملابسه، و [[etwas anziehen]] = يرتدي شيئًا: [[Ich ziehe eine Jacke an]]. والفعل منفصل مثل [[aufstehen]].
 
-~~~words لبس ووزن
+~~~words الملابس والوزن
 (sich) anziehen | يلبس، يرتدي | Ich ziehe eine Jacke an. | أرتدي سترة.
 das Gewicht | الوزن | Das Gewicht ist zwei Kilo. | الوزن ٢ كيلو.
 ~~~
