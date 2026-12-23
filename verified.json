@@ -3460,7 +3460,7 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|attrib": {
-  "hash": "36193aa67f5f",
+  "hash": "cac95040810e",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
@@ -3630,9 +3630,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|ipconfig /release /renew": {
-  "hash": "2e1ab60c5b71",
+  "hash": "d0fd034cdcc5",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
+  "on": "Windows 11 cmd.exe (release/renew itself from docs: it cuts the network)"
  },
  "cmd|mkdir": {
   "hash": "70b2e20945df",
