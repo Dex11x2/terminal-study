@@ -2056,8 +2056,8 @@ b: www.zimmer-koeln.de — Zimmer und Wohnungen mieten: möblierte Zimmer ab 350
 ? Sie sind Student und suchen ein Zimmer in Köln. Sie möchten es mieten. || أنت طالب وتبحث عن غرفة في كولونيا للإيجار.
 - a
 - b *
-a: Möbelhaus Kraft — Sofas, Betten, Schränke. Lieferung am nächsten Tag. Montag bis Samstag 9–20 Uhr. || أ: معرض أثاث كرافت: أرائك، وأسرّة، وخزائن. التوصيل في اليوم التالي. من الاثنين إلى السبت ٩–٢٠.
-b: Flohmarkt im Hof — alte Möbel, Bücher, Kleidung. Nur am Sonntag, 10–16 Uhr. || ب: سوق مستعمل في الفناء: أثاث قديم، وكتب، وملابس. يوم الأحد فقط، ١٠–١٦.
+a: Möbelhaus Kraft — Sofas, Betten, Schränke. Lieferung am nächsten Tag. Montag bis Samstag 9–20 Uhr. || أ: معرض أثاث كرافت: أرائك، وأسرّة، وخزائن. التوصيل في اليوم التالي. من الاثنين إلى السبت من ٩ إلى ٢٠.
+b: Flohmarkt im Hof — alte Möbel, Bücher, Kleidung. Nur am Sonntag, 10–16 Uhr. || ب: سوق مستعمل في الفناء: أثاث قديم، وكتب، وملابس. يوم الأحد فقط، من ١٠ إلى ١٦.
 ? Sie brauchen am Sonntag einen Schrank. Er darf alt sein. || تحتاج إلى خزانة يوم الأحد، ولا مانع أن تكون قديمة.
 - a
 - b *
@@ -2082,7 +2082,7 @@ b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führersch
 
 ~~~read Lesen Teil 3
 An der Tür einer Arztpraxis || على باب عيادة طبيب
-Sprechzeiten: Mo, Di, Do 8–12 Uhr und 15–18 Uhr. Mittwoch und Freitag nur vormittags. || مواعيد الاستقبال: الاثنين والثلاثاء والخميس ٨–١٢ و ٣–٦. الأربعاء والجمعة صباحًا فقط.
+Sprechzeiten: Mo, Di, Do 8–12 Uhr und 15–18 Uhr. Mittwoch und Freitag nur vormittags. || مواعيد الاستقبال: الاثنين والثلاثاء والخميس من ٨ إلى ١٢ و من ٣ إلى ٦. الأربعاء والجمعة صباحًا فقط.
 ? Am Freitagnachmittag kann man zum Arzt gehen. || يمكن الذهاب إلى الطبيب يوم الجمعة بعد الظهر.
 - Richtig
 - Falsch *
@@ -2158,8 +2158,8 @@ b: www.hotel-ostsee.de — Hotel am Meer, Einzel- und Doppelzimmer mit Frühstü
 ? Sie machen mit Ihrer Familie (5 Personen) Urlaub und möchten selbst kochen. || تقضي إجازة مع عائلتك (٥ أشخاص) وتريدون أن تطبخوا بأنفسكم.
 - a *
 - b
-a: Sprachschule Lingua — Deutschkurse am Abend, Montag und Mittwoch, 18–20 Uhr. || أ: مدرسة لغات لينغوا: دورات ألمانية مساءً، الاثنين والأربعاء، ٦–٨.
-b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || ب: Volkshochschule (مركز تعليم الكبار): دورات ألمانية صباحًا، من الاثنين إلى الجمعة، ٩–١٢.
+a: Sprachschule Lingua — Deutschkurse am Abend, Montag und Mittwoch, 18–20 Uhr. || أ: مدرسة لغات لينغوا: دورات ألمانية مساءً، الاثنين والأربعاء، من ٦ إلى ٨.
+b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr. || ب: Volkshochschule (مركز تعليم الكبار): دورات ألمانية صباحًا، من الاثنين إلى الجمعة، من ٩ إلى ١٢.
 ? Sie arbeiten von 8 bis 17 Uhr und möchten Deutsch lernen. || تعمل من ٨ إلى ٥ وتريد أن تتعلم الألمانية.
 - a *
 - b
@@ -2167,7 +2167,7 @@ b: Volkshochschule — Deutschkurse am Vormittag, Montag bis Freitag, 9–12 Uhr
               done: R`الاثنان صحيحان، وتعرف التفصيل الذي فرّق`,
               sol: R`**الإجابات:** a، a.
 
-**لماذا:** (١) عائلة من ٥ أشخاص يريدون أن يطبخوا: [[a]] حتى ٦ أشخاص و [[mit Küche]]، و [[b]] فندق بغرف مفردة ومزدوجة. (٢) تعمل صباحًا حتى الخامسة: [[b]] صباحًا (وأنت في العمل)، و [[a]] مساءً ٦–٨.` },
+**لماذا:** (١) عائلة من ٥ أشخاص يريدون أن يطبخوا: [[a]] حتى ٦ أشخاص و [[mit Küche]]، و [[b]] فندق بغرف مفردة ومزدوجة. (٢) تعمل صباحًا حتى الخامسة: [[b]] صباحًا (وأنت في العمل)، و [[a]] مساءً من ٦ إلى ٨.` },
             { lvl: 'تطبيق', t: R`**Lesen Sie: Teil 3.** (تدريب إضافي)
 
 ~~~read
