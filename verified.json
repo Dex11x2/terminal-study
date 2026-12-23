@@ -15720,29 +15720,29 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders, PSModulePath per session, shutdown.exe stubbed)"
  },
  "ps|مشروع ٤ — إشعار من غير إزعاج": {
-  "hash": "e1117a4ca8c0",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "3c9e15e3aa74",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
  },
  "ps|مشروع ٤ — الفحوصات كبيانات": {
-  "hash": "3785761dde47",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "a6439b0442d0",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
  },
  "ps|مشروع ٤ — خليه يشتغل لوحده": {
-  "hash": "7d597c5dba97",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "270c17d090f5",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
  },
  "ps|مشروع ٤ — لما يفشل وانت مش موجود": {
-  "hash": "e0f439ad2710",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "509442dc8337",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
  },
  "ps|مشروع ٤ — لوج بيتقلّم لوحده": {
-  "hash": "f3f1ce721110",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "14da3959727f",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
  },
  "ps|مشروع ٥ — الإعدادات بـ git config": {
   "hash": "54ce5f1f3f60",
