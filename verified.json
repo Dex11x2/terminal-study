@@ -18884,6 +18884,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 containers (OpenSSH 9.6) (simulated GitHub); docs: real GitHub reply"
  },
+ "sshc|من ويندوز للسيرفر: المفتاح بسطر واحد، و BatchMode، وتنصيص بيضيع": {
+  "hash": "448ec662b8d0",
+  "date": "2026-12-23",
+  "on": "Windows 11: Git Bash ssh (OpenSSH 10.6p2) + Windows ssh.exe 9.5p2 from pwsh 7.7.1 and PowerShell 5.1, against alpine:3.20 sshd container on 127.0.0.1:2222; docs: Ubuntu systemctl reload ssh, sshd_config.d"
+ },
  "start|--help و man": {
   "hash": "90e4519d8edd",
   "date": "2026-10-05",
