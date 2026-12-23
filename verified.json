@@ -1930,9 +1930,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|Git Bash و سويتشات ويندوز": {
-  "hash": "85a5bc244706",
-  "date": "2026-12-22",
-  "on": "Git Bash 2.56 with tasklist (read-only) ; 2026-12-22: path inside python -c section + drill: Git Bash, Python 3.14, node (rest as before)"
+  "hash": "7f48aa13b95a",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows 11 (MSYS runtime 3.6, bash 5.3)"
  },
  "bash|LS_COLORS و --color": {
   "hash": "e62d5fd5bf56",
@@ -1955,9 +1955,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: $-in-password case + drill: Git Bash + bash -uc (rest as before)"
  },
  "bash|alias و .bashrc": {
-  "hash": "003131b5c585",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "773c4e0da6b0",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|arrays": {
   "hash": "fe710c41bac3",
@@ -2150,9 +2150,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|export و env": {
-  "hash": "fc002cdec043",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "b8f43a096ea2",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|fastfetch": {
   "hash": "119022c86552",
@@ -2250,9 +2250,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية ; 2026-12-22: heredoc inside bash -c section + drill: Git Bash (rest as before)"
  },
  "bash|history": {
-  "hash": "3c5e3068192c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "89d77b4c3de6",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|id و groups و getent": {
   "hash": "4820f1f578ac",
@@ -2350,9 +2350,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|man / --help": {
-  "hash": "ac440c7df07e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "d851a2337452",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 systemd container (bash 5.2; man-db restored; interactive parts in a pty)"
  },
  "bash|mkdir": {
   "hash": "2fd7b0957695",
