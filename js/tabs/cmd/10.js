@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "اليوزرز والصلاحيات",
+      pre: ["cmd/systeminfo / whoami", "cmd/reg query / reg add"],
       l: 2,
       n: R`مين على الجهاز وبصلاحيات إيه: اليوزرز والجروبات و UAC وصلاحيات الملفات والتشغيل كيوزر تاني. العرض من CMD عادي، والتغيير محتاج CMD كأدمن والخطير عليه علامة`,
       time: R`حوالي ساعتين`,
@@ -400,6 +401,7 @@ usage: check-admins.bat ALLOWED_NAME [...]     (exit 2)
       items: [
         {
           cmd: "net user",
+          ref: [{ t: "Microsoft Learn: net user", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/net-user" }],
           title: "اليوزرز: اعرض واعمل وعطّل وامسح",
           desc: R`[[net user]] بيعرض اليوزرز اللي على الجهاز وتفاصيل كل واحد، وبيعمل يوزر جديد أو يعطّله أو يمسحه. شغال في Home و Pro، وده مهم لأن [[lusrmgr.msc]] (الواجهة الرسومية لليوزرز والجروبات) مش موجودة في Home.
 
@@ -737,6 +739,7 @@ Lockout duration (minutes):                           10
         },
         {
           cmd: "net localgroup",
+          ref: [{ t: "Microsoft Learn: Net commands", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh875576(v=ws.11)" }],
           title: "الجروبات: مين أدمن ومين لأ",
           desc: R`[[net localgroup]] بيعرض الجروبات المحلية ومين جوه كل جروب، وبيضيف يوزر لجروب أو يشيله منه. الجروب هو اللي بيحدد الصلاحيات: اللي في [[Administrators]] أدمن، واللي في [[Users]] بس يوزر عادي.
 
@@ -966,6 +969,7 @@ The command completed successfully.
         },
         {
           cmd: "whoami /groups /priv",
+          ref: [{ t: "Microsoft Learn: whoami", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami" }],
           title: "النافذة دي أدمن ولا لأ؟ (integrity level)",
           desc: R`[[whoami /groups]] بيعرض الجروبات اللي في «التوكن» بتاع النافذة دي، ومنها سطر [[Mandatory Label]] اللي بيقولك هي شغالة بصلاحيات أدمن فعلًا ولا لأ. و [[whoami /priv]] بيعرض الـ privileges: صلاحيات خاصة زي «اقفل الجهاز» و «غيّر المنطقة الزمنية».
 
@@ -1256,6 +1260,7 @@ ali-pc\ali   S-1-5-21-...-1001
         },
         {
           cmd: "icacls",
+          ref: [{ t: "Microsoft Learn: icacls", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls" }],
           title: "صلاحيات الملفات والفولدرات",
           desc: R`[[icacls]] بيعرض صلاحيات ملف أو فولدر (الـ ACL: مين يقدر يعمل إيه) ويغيّرها: يدّي صلاحية، أو يمنع، أو يشيل، أو يرجّعها للموروث، أو ياخد منها نسخة احتياطي. ده المقابل لـ [[chmod]] و [[chown]] في لينكس، بس أدق بكتير.
 
@@ -1668,6 +1673,7 @@ rmdir /s /q test-acl`
         },
         {
           cmd: "takeown",
+          ref: [{ t: "Microsoft Learn: takeown", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/takeown" }],
           title: "خد ملكية فولدر مش راضي يتمسح",
           desc: R`[[takeown]] بيخلّيك صاحب (owner) ملف أو فولدر، وصاحب الحاجة يقدر يغيّر صلاحياتها دايمًا. فلما فولدر يقولك [[Access is denied]] وانت أدمن (جاي من هارد قديم، أو من يوزر اتمسح، أو من ويندوز تاني)، الحل خطوتين: خد الملكية، وبعدين ادّي نفسك صلاحية بـ icacls.
 
@@ -1866,6 +1872,7 @@ takeown /f "D:\Shared" /r /d y /a
         },
         {
           cmd: "runas",
+          ref: [{ t: "Microsoft Learn: runas", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771525(v=ws.11)" }],
           title: "شغّل برنامج كيوزر تاني",
           desc: R`[[runas]] بيشغّل برنامج باسم يوزر تاني وبصلاحياته، وانت فاضل داخل بيوزرك. بيسألك على باسورد اليوزر ده في نفس النافذة، ومش بيظهر وانت بتكتبه.
 
@@ -2047,6 +2054,7 @@ runas يعني يوزر تاني، مش أدمن.`,
         },
         {
           cmd: "Run as Administrator",
+          ref: [{ t: "Microsoft Learn: runas", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc771525(v=ws.11)" }],
           title: "افتح CMD كأدمن، وخلّي سكربتك يطلبها لوحده",
           learn: R`تفتح نافذة CMD كأدمن بأكتر من طريقة (Win+X، و Ctrl+Shift+Enter، وسطر من النافذة اللي انت فيها)، وتعرف الأوامر اللي بتقول «محتاج أدمن» بأي رسالة، وتكتب [[.bat]] بيطلب الصلاحية لوحده ويكمّل بنفس الـ arguments.`,
           out: R`أي أمر يقولك Access is denied أو requires elevation هتعرف ده سببه ولا لأ، وتفتح النافذة الصح في ثانيتين من غير ما تقفل اللي انت فيه.`,
@@ -2364,6 +2372,7 @@ exit /b 0`, expect: [R`label-ok`, R`helpmsg-ok`, R`mode=`] },
         },
         {
           cmd: "net session",
+          ref: [{ t: "Microsoft Learn: Net commands", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh875576(v=ws.11)" }],
           title: "السكربت يعرف لوحده: انا أدمن ولا لأ",
           learn: R`تكتب أول سطرين في أي [[.bat]] محتاج أدمن: فحص بـ [[net session]] ورسالة واضحة، وتعرف فخ [[%errorlevel%]] على نفس السطر، والبدايل ([[fltmc]] و [[whoami /groups]]) وإمتى كل واحد يفشل.`,
           out: R`سكربتاتك مش هتقع في النص بعشرين رسالة «Access is denied»، هتقف من أول سطر وتقول السبب.`,
@@ -2647,6 +2656,7 @@ exit /b 0`, expect: [R`check=`, R`label-ok`, R`helpmsg-ok`] },
         },
         {
           cmd: "cmdkey",
+          ref: [{ t: "Microsoft Learn: cmdkey", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmdkey" }],
           title: "الباسوردات اللي ويندوز فاكرها (Credential Manager)",
           learn: R`تعرض الحسابات المحفوظة في Credential Manager، وتدوّر على واحد بالاسم، وتعرف أنواعها (Domain و Generic) ومين بيكتبها (Remote Desktop و الشير و git و [[runas /savecred]])، وإزاي [[/add]] و [[/delete]] بيتكتبوا من غير ما الباسورد يفضل في الـ history.`,
           out: R`«git بيستخدم الحساب القديم» أو «الشير بيفتح باسم حد تاني» أو «Remote Desktop مش بيسأل على الباسورد» هتعرف إن السبب حساب محفوظ وتلاقيه وتشيله.`,
@@ -2944,6 +2954,7 @@ exit /b 0`, expect: [R`none-ok`, R`bad=1`] },
         },
         {
           cmd: "gpresult",
+          ref: [{ t: "Microsoft Learn: gpresult", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult" }],
           title: "إيه السياسات (Group Policy) اللي متطبّقة عليك؟",
           learn: R`تقرا تقرير [[gpresult /r]]: الجهاز على دومين ولا لأ، وآخر مرة السياسات اتطبّقت، وأنهي GPO اتطبّق واتفلتر، وجروباتك، وتعرف الفرق بين [[/scope user]] و [[computer]]، وإن [[/h]] و [[/x]] مش موجودين في Home.`,
           out: R`«الإعداد ده مقفول ومكتوب Some settings are managed by your organization» هتعرف مين اللي قافله ومنين، بدل ما تدوّر في Settings.`,

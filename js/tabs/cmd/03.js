@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "قراءة وبحث",
+      pre: ["cmd/dir", "cmd/type nul / echo >"],
       l: 1,
       n: "",
       time: R`حوالي نص ساعة`,
@@ -277,6 +278,7 @@ src\db.js:2:const password = 'hunter2-demo';
       items: [
         {
           cmd: "type / more",
+          ref: [{ t: "Microsoft Learn: type", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/type" }, { t: "Microsoft Learn: more", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/more" }],
           title: "اقرا ملف",
           desc: R`[[type]] بيطبع محتوى ملف نصي على الشاشة، زي [[cat]] في bash. ولو كتبت أكتر من ملف بيطبعهم ورا بعض. مناسب للملفات الصغيرة زي .env و package.json.
 
@@ -491,6 +493,7 @@ line 5
         },
         {
           cmd: "findstr",
+          ref: [{ t: "Microsoft Learn: findstr", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/findstr" }],
           title: "دوّر على نص (grep)",
           desc: R`[[findstr]] بيدوّر على كلام جوه ملفات أو جوه ناتج أمر، ويطبع السطور اللي فيها الكلمة، زي [[grep]] في bash. الشكل: الكلمة بين علامات تنصيص، وبعدها الملفات.
 
@@ -770,6 +773,7 @@ say hello world
         },
         {
           cmd: "where",
+          ref: [{ t: "Microsoft Learn: where", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where" }],
           title: "البرنامج فين",
           desc: R`[[where]] بيدوّر على برنامج في كل الفولدرات اللي في الـ PATH (والفولدر الحالي)، ويطبع المسار الكامل لكل نسخة لقاها، زي [[which -a]] في bash. اللي في أول سطر هو اللي بيشتغل لما تكتب الاسم.
 
@@ -1757,6 +1761,7 @@ if not %errorlevel%==0 echo failed-as-expected`, expect: [R`2cf24dba5fb0a30e26e8
     },
     {
       t: "الربط والتوجيه",
+      pre: ["cmd/type / more", "cmd/findstr"],
       l: 2,
       n: "نفس فكرة bash تقريبًا",
       time: R`حوالي نص ساعة`,
@@ -1944,6 +1949,7 @@ no log found in srv\
       items: [
         {
           cmd: "| > >> 2>&1",
+          ref: [{ t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }, { t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }],
           title: "pipe وتوجيه",
           desc: R`نفس رموز bash بنفس المعنى تقريبًا. [[|]] (pipe) بتاخد ناتج الأمر اللي على الشمال وتديه للي على اليمين، فـ [[dir | findstr .env]] بتفلتر ناتج dir. و [[>]] بتكتب الناتج في ملف بدل الشاشة وبتمسح اللي كان فيه، و [[>>]] بتضيف في آخره.
 
@@ -2240,6 +2246,7 @@ ipconfig | clip
         },
         {
           cmd: "&& و || و &",
+          ref: [{ t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }, { t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }],
           title: "اربط أوامر",
           desc: R`تلات طرق تربط بيهم أكتر من أمر في سطر واحد. [[&&]] نفّذ التاني بس لو الأول نجح، فـ [[npm install && npm run dev]] مش هيشغّل السيرفر لو التسطيب فشل. و [[||]] نفّذ التاني بس لو الأول فشل، مفيد لرسالة أو بديل. و [[&]] واحدة نفّذ الاتنين ورا بعض في كل الأحوال، وده المقابل لـ [[;]] في bash (الـ [[;]] في CMD ملهاش المعنى ده).
 
@@ -2473,6 +2480,7 @@ echo done && echo next
         },
         {
           cmd: "clip",
+          ref: [{ t: "Microsoft Learn: clip", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/clip" }],
           title: "انسخ ناتج أمر للـ clipboard",
           desc: R`[[clip]] بياخد أي كلام بيوصله من [[|]] أو من ملف بـ [[<]] ويحطه في الـ clipboard، فتعمل Ctrl+V في أي برنامج. زي [[pbcopy]] في الماك و [[xclip]] في لينكس، وموجود في كل ويندوز.
 

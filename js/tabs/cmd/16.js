@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "مطبّات CMD: اللي بيحصل فعلًا",
+      pre: ["cmd/for /f", "cmd/if و errorlevel"],
       l: 2,
       time: R`حوالي ساعتين`,
       goal: [
@@ -705,6 +706,7 @@ exit=0
       items: [
         {
           cmd: "del *.htm بيمسح .html كمان",
+          ref: [{ t: "Microsoft Learn: del", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del" }, { t: "Microsoft Learn: dir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir" }],
           title: "الأسماء القصيرة من أيام DOS لسه موجودة",
           learn: R`تعرف ليه [[*.htm]] بيطابق [[.html]]، وتفحص قبل أي مسح بـ wildcard.`,
           out: R`متمسحش ملفات مكانتش في نيتك.`,
@@ -1051,6 +1053,7 @@ REM PowerShell:  5.1 -Filter *.htm -> report.htm, report.html  |  7 -> report.ht
 
         {
           cmd: "المتغير الفاضي وقّف السكربت",
+          ref: [{ t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }, { t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }],
           title: "if %env%==prod لما env فاضي",
           learn: R`تكتب [[if]] بيستحمل المتغير الفاضي، وتعرف [[if defined]].`,
           out: R`السكربت بيكمّل حتى لو متغير ناقص.`,
@@ -1416,6 +1419,7 @@ REM   after-if`
 
         {
           cmd: "%time% فيه مسافة و %date% فيه /",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: date", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/date" }, { t: "Microsoft Learn: time", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/time" }],
           title: "ملف الـ backup اللي اسمه اتكسر الساعة ٢ بالليل",
           learn: R`تعمل اسم ملف بالتاريخ والوقت بشكل ثابت مبيتغيّرش من جهاز لجهاز.`,
           out: R`[[backup-20261029-020506.zip]] على أي جهاز وفي أي ساعة.`,
@@ -1696,6 +1700,7 @@ REM   backup-20261029-020506.zip`
 
         {
           cmd: "08 و 09 مش أرقام",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }],
           title: "set /a بيفتكر الصفر في الأول معناه octal",
           learn: R`تعرف ليه [[set /a 08]] بيفشل و [[010]] بيطلع ٨، وتحوّل أي رقم بصفر في أوله.`,
           out: R`حسابات الساعات والأيام والشهور ماتقعش في أغسطس وسبتمبر.`,
@@ -2036,6 +2041,7 @@ REM   8`
 
         {
           cmd: "robocopy نجح وسكربتك قال فشل",
+          ref: [{ t: "Microsoft Learn: robocopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy" }],
           title: "كل أداة ليها معنى خاص لكود الخروج",
           learn: R`تقرا كود خروج [[robocopy]] صح، وتعرف إن «صفر = نجاح» مش قاعدة عامة.`,
           out: R`سكربت backup بيقول «فشل» لما يفشل بس.`,
@@ -2365,6 +2371,7 @@ REM   ok, code=0  |  FAILED, code=16`
 
         {
           cmd: "findstr مش regex كامل",
+          ref: [{ t: "Microsoft Learn: findstr", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/findstr" }],
           title: "المسافة معناها «أو»، و + و ? مش موجودين",
           learn: R`تعرف حدود [[findstr]]: المسافة = OR، و [[/c:]] للجملة، والـ regex الناقص.`,
           out: R`تدوّر على جملة وتلاقيها هي بس.`,
@@ -2674,6 +2681,7 @@ findstr /r "colou?r" words.txt   -> ملقاش`
 
         {
           cmd: "2>&1 قبل ولا بعد >nul",
+          ref: [{ t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }],
           title: "ترتيب التحويل بيفرق",
           learn: R`تعرف ليه [[>nul 2>&1]] بيسكّت كل حاجة و [[2>&1 >nul]] لأ.`,
           out: R`تسكّت أمر بالكامل لما تقصد.`,
@@ -2926,6 +2934,7 @@ REM   [b] above printed?`
 
         {
           cmd: "for /f بياكل سطور",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "السطر الفاضي والسطر اللي بيبدأ بـ ; اختفوا",
           learn: R`تعرف السطور اللي [[for /f]] بيتجاهلها، وتقرا ملف كامل من غير ما تضيّع سطر.`,
           out: R`سكربت بيقرا كل سطر في ملف، حتى الفاضي.`,
@@ -3242,6 +3251,7 @@ REM   line 4: [two]`
 
         {
           cmd: "ping نجح ومفيش جهاز",
+          ref: [{ t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }],
           title: "ping ثم TCP ثم الطلب الحقيقي — وكل خطوة بتثبت أقل مما تفتكر",
           learn: R`تفرّق بين «فيه رد على ping» و«البورت مفتوح» و«الخدمة شغالة»، وتفحص المستوى اللي يهمك.`,
           out: R`متقولش «السيرفر شغال» لأن ping رد.`,

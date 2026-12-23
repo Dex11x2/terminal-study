@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "توصل للأمر بنفسك",
+      pre: ["cmd/findstr", "cmd/| > >> 2>&1"],
       l: 1,
       n: R`CMD مفيهوش [[man]] ولا [[Get-Help]]، بس فيه فهرس كامل بأوامره و [[/?]] لكل برنامج. القسم ده بيوريك توصل بيهم لأي أمر، وامتى تسيب CMD وتروح لـ PowerShell`,
       time: R`حوالي نص ساعة`,
@@ -431,6 +432,7 @@ System Boot Time:              12/22/2026, 6:40:41 PM
       items: [
         {
           cmd: "help و /?",
+          ref: [{ t: "Microsoft Learn: help", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help" }, { t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }],
           title: "فهرس أوامر CMD، والفرق بين الاتنين",
           desc: R`[[help]] لوحده بيطبع **فهرس كامل** بكل أوامر CMD الداخلية مع سطر وصف لكل واحد. على ويندوز 11 بيطلّع ٨٣ أمر. ودي أسرع طريقة تعرف CMD بيقدّم إيه أصلًا.
 
@@ -894,6 +896,7 @@ dir /? | find /i "subdirect"
 
         {
           cmd: "سطر الاستخدام في CMD",
+          ref: [{ t: "Microsoft Learn: Command-line syntax key", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/command-line-syntax-key" }, { t: "Microsoft Learn: help", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help" }],
           title: "الأقواس والشرطة المايلة والنقطتين",
           desc: R`سطر الـ [[Usage]] في ويندوز بيستخدم نفس فكرة لينكس بس بعلامات مختلفة شوية. وأغرب واحدة فيهم موجودة في [[dir /?]]:
 
@@ -1313,6 +1316,7 @@ Get-Process chrome | Select-Object Id, WorkingSet
 
         {
           cmd: "الطريقة: من مهمة لأمر في CMD",
+          ref: [{ t: "Microsoft Learn: Windows commands", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands" }, { t: "Microsoft Learn: help", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help" }],
           title: "الدورة، وامتى تسيب CMD",
           desc: R`الدورة في CMD أقصر من لينكس و PowerShell، لأن أدوات الاكتشاف أقل:
 

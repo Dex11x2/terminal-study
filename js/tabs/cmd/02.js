@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "ملفات وفولدرات",
+      pre: ["cmd/cd", "cmd/dir"],
       l: 1,
       n: "",
       time: R`حوالي ساعة`,
@@ -297,6 +298,7 @@ Wed 12/23/2026 deleted C:\lab\projects\blog\cache.tmp
       items: [
         {
           cmd: "mkdir",
+          ref: [{ t: "Microsoft Learn: mkdir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mkdir" }],
           title: "اعمل فولدر",
           desc: R`[[mkdir]] (أو اختصاره [[md]]) بيعمل فولدر جديد، زي bash. ميزتين في CMD: لو كتبت مسار فيه كذا فولدر مش موجودين ([[app\src\components]])، بيعملهم كلهم في السكة لوحده من غير [[-p]]. وتقدر تكتب كذا مسار مفصولين بمسافة في أمر واحد، زي السطر التاني اللي بيعمل public و logs مع بعض.
 
@@ -533,6 +535,7 @@ The syntax of the command is incorrect.
         },
         {
           cmd: "type nul / echo >",
+          ref: [{ t: "Microsoft Learn: type", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/type" }, { t: "Microsoft Learn: echo", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/echo" }, { t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }],
           title: "اعمل ملف",
           desc: R`مفيش [[touch]] في CMD، فبتعمل الملف بالتوجيه. [[type nul > index.js]]: [[type]] بيطبع ملف، و [[nul]] هو «الملف الفاضي» بتاع ويندوز (زي [[/dev/null]])، و [[>]] بتوجّه الناتج لملف جديد بدل الشاشة. فالنتيجة ملف فاضي اسمه index.js. خلي بالك إن [[>]] لو الملف موجود بتفضّيه.
 
@@ -797,6 +800,7 @@ echo.>> .env
         },
         {
           cmd: "copy / xcopy",
+          ref: [{ t: "Microsoft Learn: copy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/copy" }, { t: "Microsoft Learn: xcopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/xcopy" }],
           title: "انسخ",
           desc: R`[[copy]] بينسخ ملفات (مش فولدرات)، زي [[cp]] في bash: المصدر الأول والهدف بعده. لو الهدف اسم ملف بيتعمل بالاسم ده، ولو فولدر موجود بيتحط جواه. و [[*.txt]] يعني كل ملفات txt، و [[backup\]] بالـ [[\]] في الآخر عشان يبان إنه فولدر (ولازم يبقى موجود).
 
@@ -1083,6 +1087,7 @@ app
         },
         {
           cmd: "robocopy",
+          ref: [{ t: "Microsoft Learn: robocopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy" }],
           title: "نسخ قوي للفولدرات الكبيرة",
           desc: R`[[robocopy]] (من Robust Copy) أقوى أداة نسخ في ويندوز: بينسخ فولدرات كاملة، وبيعيد المحاولة لو ملف مشغول، وبيكمّل من مكان ما وقف، وفي التشغيلة التانية بينسخ اللي اتغير بس. الشكل: المصدر، والهدف، والإضافات (وكلها فولدرات، مش ملفات). المقابل في لينكس [[rsync]].
 
@@ -1387,6 +1392,7 @@ robocopy src backup\src /MIR /XD node_modules /L
         },
         {
           cmd: "move / ren",
+          ref: [{ t: "Microsoft Learn: move", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/move" }, { t: "Microsoft Learn: ren", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ren" }],
           title: "انقل وغيّر الاسم",
           desc: R`[[move]] بينقل ملف أو فولدر لمكان تاني، و [[ren]] (أو [[rename]]) بيغيّر الاسم في نفس المكان. في bash الاتنين [[mv]]. الشكل: القديم الأول وبعده الجديد. و [[move *.log logs\]] بينقل كل ملفات .log لفولدر logs، والـ [[\]] في الآخر بتوضح إنه فولدر.
 
@@ -1661,6 +1667,7 @@ ren *.txt md
         },
         {
           cmd: "del / rd",
+          ref: [{ t: "Microsoft Learn: del", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del" }, { t: "Microsoft Learn: rd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rd" }],
           title: "امسح",
           desc: R`[[del]] (أو [[erase]]) بيمسح ملفات، و [[rd]] (أو [[rmdir]]) بيمسح فولدرات. المسح نهائي: مفيش سلة محذوفات، ومفيش undo.
 
@@ -1957,6 +1964,7 @@ Access is denied.
         },
         {
           cmd: "attrib",
+          ref: [{ t: "Microsoft Learn: attrib", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib" }],
           title: "خبّي أو أظهر ملف",
           desc: R`كل ملف في ويندوز عليه علامات (attributes) غير الاسم والمحتوى: [[H]] مخفي (hidden)، و [[R]] قراءة بس (read-only)، و [[S]] ملف نظام (system)، و [[A]] اتعدل من آخر باك أب (archive). [[attrib]] بيعرضهم ويغيّرهم.
 

@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "العمليات",
+      pre: ["cmd/findstr", "cmd/| > >> 2>&1"],
       l: 2,
       n: "",
       time: R`حوالي نص ساعة`,
@@ -355,6 +356,7 @@ SUCCESS: The process with PID 5120 (child process of PID ...) has been terminate
       items: [
         {
           cmd: "tasklist / taskkill",
+          ref: [{ t: "Microsoft Learn: tasklist", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tasklist" }, { t: "Microsoft Learn: taskkill", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/taskkill" }],
           title: "العمليات ووقفها",
           desc: R`[[tasklist]] بيعرض البرامج الشغالة، زي [[ps]] في bash: لكل عملية اسمها و PID (رقمها) والرام. و [[| findstr node]] بيفلتر السطور اللي فيها node. و [[taskkill]] بيقفل عملية، زي [[kill]].
 
@@ -669,6 +671,7 @@ SUCCESS: The process with PID 21340 (child process of PID 15604) has been termin
         },
         {
           cmd: "netstat -ano",
+          ref: [{ t: "Microsoft Learn: netstat", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat" }],
           title: "مين ماسك البورت",
           desc: R`لما سيرفر يقولك البورت مستخدم (EADDRINUSE)، [[netstat]] بيوريك مين ماسكه. [[-a]] كل الاتصالات والبورتات اللي بتسمع، و [[-n]] الأرقام بدل الأسامي (أسرع)، و [[-o]] رقم العملية (PID) في آخر عمود. ومتجمعين [[-ano]].
 
@@ -913,6 +916,7 @@ SUCCESS: The process with PID 1852 has been terminated.
         },
         {
           cmd: "start",
+          ref: [{ t: "Microsoft Learn: start", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/start" }],
           title: "افتح حاجة",
           desc: R`[[start]] بيفتح أي حاجة بالبرنامج المناسب ليها ومش بيستناه يخلص، زي [[xdg-open]] في لينكس و [[open]] في الماك. [[start .]] بيفتح Explorer على الفولدر الحالي (النقطة هي الفولدر الحالي)، و [[start notepad]] بيشغّل برنامج، و [[start https://github.com]] بيفتح اللينك في المتصفح الافتراضي، و [[start report.pdf]] بيفتح الملف بالبرنامج بتاعه.
 
@@ -1132,6 +1136,7 @@ errorlevel after /wait = 3
         },
         {
           cmd: "assoc / ftype",
+          ref: [{ t: "Microsoft Learn: assoc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/assoc" }, { t: "Microsoft Learn: ftype", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ftype" }],
           title: "مين بيفتح الملف ده؟",
           learn: R`تعرف الامتداد ده مربوط بأنهي «نوع ملف»، والنوع ده بيتفتح بأنهي أمر، وليه [[start file.txt]] أو دبل كليك على [[.js]] بيعمل حاجة غير اللي انت متوقعها.`,
           out: R`لما ملف يتفتح ببرنامج غلط (أو مبيتفتحش خالص)، تعرف تقرا الربط من CMD في ثانيتين بدل ما تخمّن، وتعرف إمتى الربط ده مش هو اللي بيحكم.`,

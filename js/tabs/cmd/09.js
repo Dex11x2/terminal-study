@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "تحكّم في الجهاز وصيانته",
+      pre: ["cmd/tasklist / taskkill", "cmd/systeminfo / whoami"],
       l: 2,
       n: R`إيقاف ومهام مجدولة وطاقة وتحميل وتحديث وصيانة وفلاشات ودرايفرات وخدمات ووقت. كتير منها محتاج CMD كأدمن، والخطير عليه علامة`,
       time: R`حوالي ٣ ساعات`,
@@ -511,6 +512,7 @@ every script writes one line per action to kit.log.
       items: [
         {
           cmd: "shutdown",
+          ref: [{ t: "Microsoft Learn: shutdown", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown" }],
           title: "اقفل الجهاز أو اعمل restart بميعاد",
           desc: R`[[shutdown]] بيقفل الجهاز أو يعمل restart أو sign out، فورًا أو بعد عدد ثواني. أشهر استخدام: «اقفل الجهاز بعد ساعة» وانت سايب حاجة بتنزل، و [[shutdown /a]] بيلغي لو غيّرت رأيك.
 
@@ -786,6 +788,7 @@ shutdown /r /fw /t 0
         },
         {
           cmd: "schtasks",
+          ref: [{ t: "Microsoft Learn: schtasks", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks" }],
           title: "شغّل أمر لوحده في ميعاد",
           desc: R`[[schtasks]] هو Task Scheduler من سطر الأوامر: بيخلي ويندوز يشغّل أمر أو سكربت لوحده في ميعاد، مرة واحدة أو كل يوم أو كل أسبوع، زي [[cron]] في لينكس. وبيعرض المهام ويشغّلها ويعطّلها ويمسحها.
 
@@ -1161,6 +1164,7 @@ Schedule Type:                        On demand only
         },
         {
           cmd: "powercfg",
+          ref: [{ t: "Microsoft Learn: powercfg", url: "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options" }],
           title: "صحة البطارية والنوم والطاقة",
           desc: R`[[powercfg]] أداة ويندوز لكل حاجة ليها علاقة بالطاقة: تقرير عن صحة البطارية، وأنواع النوم اللي جهازك بيدعمها، ومين مانع الجهاز ينام، ومواعيد قفل الشاشة والنوم.
 
@@ -1443,6 +1447,7 @@ Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)
         },
         {
           cmd: "curl.exe",
+          ref: [{ t: "curl man page", url: "https://curl.se/docs/manpage.html" }],
           title: "نزّل ملف واتأكد إنه سليم",
           desc: R`[[curl]] موجود جوه ويندوز 10 (من نسخة 1803) و 11 من غير تسطيب، وبينزّل أي ملف من لينك من سطر الأوامر. ومعاه [[certutil -hashfile]] تتأكد إن الملف اللي نزل هو نفسه اللي صاحبه رفعه.
 
@@ -1821,6 +1826,7 @@ certutil -hashfile node-v22.20.0-win-x64.zip SHA256`
         },
         {
           cmd: "winget upgrade",
+          ref: [{ t: "Microsoft Learn: winget", url: "https://learn.microsoft.com/en-us/windows/package-manager/winget/" }],
           title: "حدّث كل البرامج بأمر واحد",
           desc: R`[[winget upgrade]] بيقارن البرامج المتسطبة على جهازك بآخر نسخة في مصادر winget، ويوريك اللي ليه تحديث، ويحدّثه واحد واحد أو كله مرة واحدة. ومعاه [[winget export]] و [[winget import]] بتنقل لستة برامجك لجهاز جديد.
 
@@ -2108,6 +2114,7 @@ winget import -i "%USERPROFILE%\apps.json" --accept-package-agreements
         },
         {
           cmd: "mklink",
+          ref: [{ t: "Microsoft Learn: mklink", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mklink" }],
           title: "فولدر بيشاور على مكان تاني (junction)",
           desc: R`[[mklink]] بيعمل «لينك» في نظام الملفات: اسم شكله فولدر أو ملف عادي، بس محتواه في مكان تاني. أي برنامج يفتح اللينك بيشتغل على الأصل من غير ما يعرف، فتقدر تنقل فولدر تقيل من C لدرايف تاني من غير ما تبوّظ البرامج اللي بتدوّر عليه في مكانه القديم.
 
@@ -2456,6 +2463,7 @@ dir /al`
         },
         {
           cmd: "sfc و DISM",
+          ref: [{ t: "Microsoft Learn: sfc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sfc" }, { t: "Microsoft Learn: dism", url: "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/what-is-dism" }],
           title: "صلّح ملفات ويندوز البايظة",
           desc: R`[[sfc /scannow]] بيفحص ملفات ويندوز المحمية ويرجّع أي ملف بايظ أو ناقص من نسخة سليمة، و [[DISM]] بيصلّح المخزن اللي sfc بياخد منه النسخ السليمة. الترتيب اللي Microsoft بتقوله: DISM الأول وبعده sfc، والاتنين من CMD كأدمن.
 
@@ -2695,6 +2703,7 @@ findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log > "%USERPROFILE%\sfcdetails.txt"
         },
         {
           cmd: "chkdsk",
+          ref: [{ t: "Microsoft Learn: chkdsk", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk" }],
           title: "افحص الديسك وصلّح نظام الملفات",
           desc: R`[[chkdsk]] (check disk) بيفحص نظام الملفات على درايف (NTFS أو FAT) ويقولك فيه أخطاء ولا لأ، ومع [[/f]] أو [[/r]] بيصلّحها. محتاج CMD كأدمن في كل الحالات.
 
@@ -2930,6 +2939,7 @@ Cannot query state of drive C:
         },
         {
           cmd: "diskpart",
+          ref: [{ t: "Microsoft Learn: diskpart", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/diskpart" }],
           title: "صلّح فلاشة: حجم غلط أو write protected أو RAW",
           desc: R`[[diskpart]] أداة الديسكات والبارتيشنات في ويندوز، وبتشتغل في نافذة لوحدها بـ prompt [[DISKPART>]] ومحتاجة أدمن. أشهر استخدام: فلاشة بتقول حجمها 32 ميجا وهي 32 جيجا، أو «The disk is write protected»، أو ويندوز بيقولك «You need to format the disk» (RAW)، فتمسح جدولها خالص وتعملها من الأول.
 
@@ -3190,6 +3200,7 @@ DISKPART> exit
         },
         {
           cmd: "pnputil و driverquery",
+          ref: [{ t: "Microsoft Learn: pnputil", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pnputil" }, { t: "Microsoft Learn: driverquery", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/driverquery" }],
           title: "الدرايفرات: اعرضها واعملها باك أب قبل الفرمتة",
           desc: R`[[driverquery]] بيعرض كل الدرايفرات المسجلة على الجهاز، و [[pnputil]] بيدير «مخزن الدرايفرات» (driver store): يعرض الدرايفرات اللي اتسطبت من برا ويندوز، ويصدّرها لفولدر، ويسطّبها من فولدر. أهم استخدام: قبل ما تفرمت خد نسخة من كل درايفرات جهازك، وبعد الفرمتة سطّبها بأمر واحد.
 
@@ -3497,6 +3508,7 @@ pnputil /add-driver D:\DriversBackup\*.inf /subdirs /install
         },
         {
           cmd: "sc و net start",
+          ref: [{ t: "Microsoft Learn: sc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sc-query" }, { t: "Microsoft Learn: Net commands", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh875576(v=ws.11)" }],
           title: "الخدمات: اعرض وشغّل ووقّف",
           desc: R`الخدمات (services) برامج بتشتغل في الخلفية من غير نافذة: Windows Update، والطباعة، و Docker، وقواعد البيانات اللي بتسطّبها. [[sc]] و [[net start]] بيعرضوها ويشغّلوها ويوقفوها، وبيغيّروا هل تشتغل لوحدها مع الجهاز.
 
@@ -3848,6 +3860,7 @@ sc query state= all type= service | find /c "SERVICE_NAME"
         },
         {
           cmd: "w32tm",
+          ref: [{ t: "Microsoft Learn: w32tm", url: "https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings" }],
           title: "ساعة الجهاز غلط؟ اعرف وزامن",
           desc: R`[[w32tm]] أداة خدمة الوقت في ويندوز (Windows Time): بتقولك آخر مرة الساعة اتزامنت إمتى ومن أنهي سيرفر، وتقيس الفرق بين ساعتك وسيرفر وقت، وتطلب مزامنة دلوقتي.
 
@@ -4144,6 +4157,7 @@ w32tm /config /manualpeerlist:"time.windows.com,0x9 pool.ntp.org,0x9" /syncfromf
         },
         {
           cmd: "wmic",
+          ref: [{ t: "Microsoft Learn: wmic", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wmic" }],
           title: "wmic اتشال: البديل من CMD",
           desc: R`[[wmic]] كان أمر في CMD بيجيب معلومات الجهاز (البروسيسور والديسكات والـ BIOS والعمليات)، وهتلاقيه في إجابات وسكربتات قديمة كتير. Microsoft شالته: من ويندوز 11 22H2 بقى ميزة اختيارية (Feature on Demand)، ومش موجود في التسطيبات الجديدة من 24H2، وبيتشال مع الترقية لـ 25H2. البديل [[Get-CimInstance]] في PowerShell، وبيتشغّل من CMD بسطر واحد.
 
@@ -4368,6 +4382,7 @@ powershell -NoProfile -Command "(Get-CimInstance Win32_BIOS).SerialNumber"
         },
         {
           cmd: "reg query / reg add",
+          ref: [{ t: "Microsoft Learn: reg query", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-query" }, { t: "Microsoft Learn: reg add", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-add" }, { t: "Microsoft Learn: reg export", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-export" }, { t: "Microsoft Learn: reg compare", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/reg-compare" }],
           title: "اقرا الريجستري واعمله باك أب قبل ما تلمسه",
           learn: R`تقرا أي قيمة من الريجستري بـ [[reg query]] وتطلّعها لمتغير في سكربت، وتدوّر جواه بـ [[/f]]، وتاخد نسخة بـ [[reg export]] وتقارن بـ [[reg compare]]، وتعرف [[reg add]] و [[reg delete]] و [[reg import]] بيتكتبوا إزاي وإمتى.`,
           out: R`أي إجابة على النت بتقولك «غيّر القيمة دي في الريجستري» هتعرف تقراها الأول، وتاخد نسخة منها، وترجّعها لو حاجة باظت.`,
@@ -4830,6 +4845,7 @@ exit /b 0`, expect: [R`build-ok`, R`missing-ok`, R`find-none=1`, R`export-ok`, R
         },
         {
           cmd: "wevtutil",
+          ref: [{ t: "Microsoft Learn: wevtutil", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil" }],
           title: "اقرا Event Viewer من سطر الأوامر",
           learn: R`تعرض اللوجات اللي ويندوز بيكتبها، وتطلّع آخر الأخطاء أو حدث معيّن بالـ ID أو آخر ٢٤ ساعة بفلتر XPath، وتصدّر لوج لملف [[.evtx]] تبعته لحد، وتقرا التاريخ صح.`,
           out: R`«الجهاز عمل restart لوحده» أو «الخدمة وقعت إمتى» هتجاوبها بسطر واحد بدل ما تقلّب في Event Viewer، ومن سكربت يشتغل على أي جهاز.`,

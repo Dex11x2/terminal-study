@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "batch بعمق",
+      pre: ["cmd/if و errorlevel", "cmd/setlocal / endlocal"],
       l: 3,
       n: R`اللوب على الملفات وناتج الأوامر، والـ subroutines، ومسارات السكربت، والانتظار`,
       time: R`حوالي ساعتين`,
@@ -412,6 +413,7 @@ fails=1                         (exit 1)
       items: [
         {
           cmd: "for و delayed expansion",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }],
           title: "اللوب وأغرب حاجة في batch",
           desc: R`[[for %%f in (*.log) do ( ... )]] بيلف على كل ملف log، و [[%%f]] اسم الملف في كل لفة (بعلامتين في ملف bat، و [[%f]] لو كتبته في الشاشة). والأنواع التانية (فولدرات وأرقام وناتج أوامر) في دروس «for على الملفات» و «for /f».
 
@@ -703,6 +705,7 @@ Total: 4
         },
         {
           cmd: "for على الملفات",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "لف على ملفات وفولدرات وأرقام: for و /r و /d و /l",
           desc: R`[[for %%f in (*.txt) do ...]] بيلف على كل ملف بيطابق الـ wildcard اللي بين الأقواس، وفي كل لفة [[%%f]] بيبقى اسم الملف. وتقدر تحط كذا pattern: [[(*.jpg *.png)]]. ولازم تعرف الفرق: جوه ملف bat متغير اللوب [[%%f]] بعلامتين، ولو كتبت الأمر في CMD مباشرة [[%f]] بعلامة واحدة. والاسم حرف واحد، وبيفرّق بين الكابيتال والسمول.
 
@@ -995,6 +998,7 @@ CMD وهو بيقرا ملف bat بيعامل [[%]] كبداية متغير زي
         },
         {
           cmd: "for /f",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "اقرا ملف سطر سطر، أو قطّع ناتج أمر",
           desc: R`[[for /f]] بيلف على سطور: سطور ملف لو كتبت اسمه بين الأقواس، أو سطور ناتج أمر لو كتبته بين [[' ']] (single quotes). وبيقطّع كل سطر لأجزاء (tokens) حسب فاصل. ده المقابل لـ [[while read]] و [[cut]] و [[$(command)]] في bash، وهو الطريقة الوحيدة تحط ناتج أمر في متغير.
 
@@ -1368,6 +1372,7 @@ echo branch: %BRANCH%
         },
         {
           cmd: "call :label",
+          ref: [{ t: "Microsoft Learn: call", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call" }, { t: "Microsoft Learn: goto", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto" }],
           title: "subroutines في batch: نادي جزء من الملف بـ arguments",
           desc: R`batch مفيهوش functions، بس فيه حاجة شبهها: [[call :name]] بينادي label جوه نفس الملف كأنه سكربت صغير، ولما يوصل لـ [[exit /b]] بيرجع للسطر اللي بعد الـ call ويكمّل. والكلام بعد اسم الـ label بيوصل arguments: جوه الـ subroutine [[%1]] و [[%2]] بتاعتها هي مش بتاعة السكربت، و [[%~1]] نفس الحاجة من غير علامات التنصيص (فـ [["Ahmed Ali"]] توصل Ahmed Ali).
 
@@ -1676,6 +1681,7 @@ Hello,  and
         },
         {
           cmd: "%~dp0 و %~nx1",
+          ref: [{ t: "Microsoft Learn: call", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call" }, { t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }],
           title: "فولدر السكربت، وتفكيك أي مسار لأجزاء",
           desc: R`[[%0]] هو السكربت نفسه زي ما اتشغّل، و [[%1]] لـ [[%9]] الـ arguments، و [[%*]] كلهم مرة واحدة. وبين [[%]] والرقم تقدر تحط [[~]] وحروف تاخد جزء معين من المسار: [[%~1]] من غير علامات التنصيص، و [[%~f1]] المسار الكامل، و [[%~d1]] الدرايف (C:)، و [[%~p1]] الفولدرات من غير الدرايف، و [[%~n1]] الاسم من غير امتداد، و [[%~x1]] الامتداد، و [[%~z1]] الحجم بالبايت، و [[%~t1]] تاريخ آخر تعديل. والحروف بتتجمع: [[%~nx1]] الاسم بالامتداد، و [[%~dp1]] الدرايف والفولدر.
 
@@ -1940,6 +1946,7 @@ all=[a b c] one=[b]
         },
         {
           cmd: "timeout و ping",
+          ref: [{ t: "Microsoft Learn: timeout", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/timeout" }, { t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }],
           title: "استنى ثواني، أو استنى لحد ما حاجة تجهز",
           desc: R`[[timeout /t 5]] بيستنى ٥ ثواني وبيعد تنازلي على الشاشة، وأي زرار بيوقف الانتظار بدري. [[/nobreak]] بيخلي الزراير متقطعهوش (Ctrl+C بس)، و [[>nul]] بيخفي العداد. ده المقابل لـ [[sleep 5]] في bash.
 
@@ -2360,6 +2367,7 @@ echo bad=%errorlevel%`, expect: [R`Timed out waiting for 'CiLabSignal'.`, R`el=1
         },
         {
           cmd: "chcp 65001",
+          ref: [{ t: "Microsoft Learn: chcp", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chcp" }],
           title: "خلّي العربي يظهر صح في ملف bat",
           desc: R`cmd افتراضيًا بيقرا ملف الـ bat بصفحة ترميز قديمة (غالبًا 437، أو 720 على ويندوز عربي)، فالعربي يطلع رموز غريبة. [[chcp 65001]] في أول الملف بيحوّل النافذة لـ UTF-8، و [[>nul]] يخفي رسالة «Active code page». والملف نفسه لازم يتحفظ UTF-8 من غير BOM.`,
           example: R`@echo off

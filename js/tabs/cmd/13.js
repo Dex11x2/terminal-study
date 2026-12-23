@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "سكربتات batch جاهزة",
+      pre: ["cmd/for /f", "cmd/%~dp0 و %~nx1"],
       l: 3,
       n: R`سكربتات كاملة لمهام حقيقية. اللي بيمسح أو بيغيّر أسامي جرّبه الأول بـ echo قبل الأمر أو بوضع /dry`,
       time: R`حوالي ساعة`,
@@ -741,6 +742,7 @@ errorlevel=1
       items: [
         {
           cmd: "git-backup.bat",
+          ref: [{ t: "Microsoft Learn: goto", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto" }, { t: "Microsoft Learn: exit", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/exit" }, { t: "Microsoft Learn: timeout", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/timeout" }],
           title: "زرار باك أب على GitHub بدبل كليك",
           desc: R`ملف bat لحد مش مبرمج: يدخل فولدر المشروع بـ [[%~dp0]]، يسحب آخر نسخة، ولو فيه تغييرات يعمل commit بالتاريخ ([[%date% %time%]]) ويرفع. وفي الآخر [[timeout /t 5]] يسيب النافذة مفتوحة ثواني يقرا فيها النتيجة، ولو فيه خطأ [[pause]] يستناه يدوس زرار.`,
           example: R`@echo off
@@ -1134,6 +1136,7 @@ cd -> pull --(فشل)--> :fail -> pause
         },
         {
           cmd: "rename-files.bat",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: ren", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ren" }, { t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }],
           title: "رقّم صور كتير بالترتيب: photo_001 و photo_002",
           desc: R`سكربت بيغيّر أسامي كل ملفات [[.jpg]] في الفولدر لـ [[photo_001.jpg]] و [[photo_002.jpg]] وهكذا، بترتيب التاريخ. والبادئة من أول argument: [[rename-files.bat trip]] بيعمل trip_001. وده بيجمع أغلب اللي فات في batch.
 
@@ -1459,6 +1462,7 @@ Renamed 3 files
         },
         {
           cmd: "clean-temp.bat",
+          ref: [{ t: "Microsoft Learn: forfiles", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/forfiles" }, { t: "Microsoft Learn: del", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del" }, { t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }],
           title: "نضّف TEMP والملفات القديمة بدبل كليك",
           desc: R`سكربت بيعمل حاجتين: يفضّي فولدر [[%TEMP%]] (الملفات المؤقتة اللي البرامج بتسيبها)، ويمسح ملفات [[.tmp]] و [[.log]] أقدم من 30 يوم في فولدر تاني (Downloads هنا). ولو شغلته بـ [[clean-temp.bat /dry]] بيطبع اللي كان هيمسحه بس.
 
@@ -1783,6 +1787,7 @@ ERROR: No files found with the specified search criteria.
         },
         {
           cmd: "backup-date.bat",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: robocopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy" }],
           title: "باك أب zip باسم فيه التاريخ (من غير مشاكل %date%)",
           desc: R`سكربت بيضغط فولدر في zip اسمه فيه التاريخ والوقت ([[work_2026-10-01_21-30.zip]])، في فولدر backups، ويمسح الباك أب الأقدم من 14 يوم. المصدر من أول argument، أو فولدر افتراضي.
 
@@ -2095,6 +2100,7 @@ Saved C:\lab\fake user\backups\work dir_2026-10-06_10-59.zip
         },
         {
           cmd: "batch ولا PowerShell؟",
+          ref: [{ t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }, { t: "Microsoft Learn: powershell", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/powershell" }],
           title: "إمتى تبطّل batch، وإزاي تشغّل ps1 بدبل كليك",
           desc: R`batch كويس في حاجة واحدة: أوامر قليلة ورا بعض، وزرار دبل كليك لأي حد. أول ما تحتاج حاجة من دول، انقل لـ PowerShell (التاب اللي جنبه): تواريخ وأوقات بشكل ثابت (درس backup-date.bat)، أو أرقام بكسور أو كبيرة، أو JSON أو CSV حقيقي أو XML، أو تعامل مع نصوص (تقطيع وتبديل وregex)، أو لستات وقواميس، أو error handling حقيقي، أو أسامي ملفات فيها [[!]] و [[%]] و [[&]] و يونيكود، أو السكربت عدّى ٥٠ سطر تقريبًا وبقى مليان goto. نفس السكربت في PowerShell بيبقى أقصر وأوضح وأأمن.
 

@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "الشبكة والنظام",
+      pre: ["cmd/findstr", "cmd/| > >> 2>&1"],
       l: 2,
       n: "",
       time: R`حوالي نص ساعة`,
@@ -281,6 +282,7 @@ goto loop
       items: [
         {
           cmd: "ipconfig",
+          ref: [{ t: "Microsoft Learn: ipconfig", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" }],
           title: "إعدادات الشبكة",
           desc: R`[[ipconfig]] بيعرض إعدادات الشبكة لكل كارت (Wi-Fi و Ethernet والكروت الافتراضية)، زي [[ip a]] في لينكس. أهم سطرين تحت الكارت اللي انت متوصل بيه: [[IPv4 Address]] ده عنوان جهازك على شبكة البيت، و [[Default Gateway]] ده الراوتر.
 
@@ -507,6 +509,7 @@ Successfully flushed the DNS Resolver Cache.
         },
         {
           cmd: "ping / tracert / nslookup",
+          ref: [{ t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }, { t: "Microsoft Learn: tracert", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert" }, { t: "Microsoft Learn: nslookup", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" }],
           title: "اختبار الاتصال",
           desc: R`تلات أوامر لتشخيص «النت مش شغال» أو «الموقع مش بيفتح». [[ping]] بيبعت رسايل صغيرة للجهاز ويقيس الوقت لحد ما يرد: لو رد يبقى واصل. و [[-n 4]] عدد المرات (في ويندوز الافتراضي 4 وبيقف لوحده، و [[-t]] يفضل لحد Ctrl+C). خلي بالك: [[-n]] في لينكس معناها حاجة تانية، والعدد هناك [[-c]].
 
@@ -786,6 +789,7 @@ Addresses:  2606:4700:10::ac42:93f3
         },
         {
           cmd: "systeminfo / whoami",
+          ref: [{ t: "Microsoft Learn: systeminfo", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/systeminfo" }, { t: "Microsoft Learn: whoami", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami" }],
           title: "معلومات الجهاز",
           desc: R`[[systeminfo]] بيطلع تقرير كامل عن الجهاز: اسم الجهاز، ونسخة ويندوز ورقم الـ build، والرام الكلية والفاضية، وتاريخ التسطيب، وآخر مرة اشتغل فيها (System Boot Time)، والتحديثات المتسطبة. بياخد ثواني قبل ما يطبع، وده طبيعي.
 
@@ -1002,6 +1006,7 @@ LAB-PC
         },
         {
           cmd: "getmac",
+          ref: [{ t: "Microsoft Learn: getmac", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/getmac" }],
           title: "الـ MAC لكل كارت",
           learn: R`تطلّع الـ MAC address لكل كارت شبكة في سطر واحد، وتعرف أنهي كارت متوصل، وتاخد الناتج CSV لسكربت، وتعرف ليه [[getmac]] بيطلّع كروت أقل من [[ipconfig /all]].`,
           out: R`لما الراوتر أو الـ IT يطلب «الـ MAC بتاع جهازك» (حجز IP، أو فلتر MAC، أو Wake-on-LAN) تديله الرقم الصح للكارت الصح من غير ما تقلّب في Settings.`,

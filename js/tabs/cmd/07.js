@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "تحكّم في الشبكة والأجهزة اللي معاك",
+      pre: ["cmd/netsh", "cmd/arp / route"],
       l: 2,
       n: R`فايروول و IP ثابت وواي فاي وتصليح النت وشير و Remote Desktop وأجهزة تانية على شبكتك. أغلب التغيير محتاج CMD كأدمن والخطير عليه علامة، واللي بيدوّر على أجهزة: على شبكتك انت بس أو بإذن صاحبها`,
       time: R`حوالي ساعة ونص`,
@@ -500,6 +501,7 @@ if /i not "%~1"=="/nostart" start "" "%OUT%"
       items: [
         {
           cmd: "netsh advfirewall firewall",
+          ref: [{ t: "Microsoft Learn: netsh advfirewall", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-advfirewall" }],
           title: "افتح بورت أو امنع برنامج في الفايروول",
           desc: R`[[netsh advfirewall firewall]] بيعرض قواعد Windows Firewall ويضيف قواعد جديدة ويمسحها، و [[netsh advfirewall]] لوحده بيعرض حالة الفايروول نفسه. أشهر استخدام: «الموبايل مش شايف السيرفر اللي شغال على جهازي»، فتفتح بورت واحد على الشبكات الخاصة بس.
 
@@ -887,6 +889,7 @@ netsh advfirewall firewall delete rule name="Dev 8000"`
         },
         {
           cmd: "netsh interface ip set address",
+          ref: [{ t: "Microsoft Learn: netsh interface", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-interface" }],
           title: "IP ثابت و DNS من سطر الأوامر",
           desc: R`[[netsh interface ip set address]] بيدّي كارت الشبكة IP ثابت بدل اللي الراوتر بيوزّعه، و [[set dns]] بيغيّر سيرفر الـ DNS، و [[dhcp]] بيرجّع الاتنين أوتوماتيك. مفيد لجهاز شغال كسيرفر في البيت (NAS أو جهاز بتعمله SSH أو طابعة) عشان عنوانه ميتغيّرش.
 
@@ -1178,6 +1181,7 @@ netsh interface ip set dns name="Wi-Fi" dhcp
         },
         {
           cmd: "netsh wlan connect",
+          ref: [{ t: "Microsoft Learn: netsh wlan", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wlan" }],
           title: "الواي فاي من الترمنال: الإشارة والقنوات والاتصال",
           desc: R`[[netsh wlan]] بيتحكم في الواي فاي من سطر الأوامر: بيعرض قوة الإشارة والقناة اللي انت عليها، والشبكات اللي حواليك وقنواتها، ويتصل ويفصل، وينقل الشبكات المحفوظة لجهاز جديد. (عرض باسورد شبكة محفوظة في درس netsh.)
 
@@ -1494,6 +1498,7 @@ You must run this command from a command prompt with administrator privilege.
         },
         {
           cmd: "netsh winsock reset",
+          ref: [{ t: "Microsoft Learn: netsh winsock", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-winsock" }],
           title: "النت بايظ على جهاز واحد: التصليح بالترتيب",
           desc: R`لما النت مش شغال على جهازك بس (الموبايل على نفس الواي فاي شغال)، فيه ترتيب أوامر بيصلّح أغلب الحالات من الأخف للأتقل. [[netsh winsock reset]] و [[netsh int ip reset]] هما الأتقل: بيرجّعوا إعدادات الشبكة في ويندوز لأصلها ومحتاجين restart.
 
@@ -1729,6 +1734,7 @@ You must restart the computer in order to complete the reset.
         },
         {
           cmd: "net share / net use",
+          ref: [{ t: "Microsoft Learn: Net commands", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh875576(v=ws.11)" }],
           title: "شير فولدر ووصّل درايف شبكة",
           desc: R`[[net share]] بيعرض الفولدرات اللي جهازك عاملها شير على الشبكة، وبيعمل شير جديد أو يشيله. و [[net use]] الناحية التانية: بيوصّل فولدر متشير على جهاز تاني كدرايف بحرف (زي Z:)، ويعرض الدرايفات دي ويفصلها.
 
@@ -2055,6 +2061,7 @@ net share Docs /delete
         },
         {
           cmd: "ping -a و nbtstat -A",
+          ref: [{ t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }, { t: "Microsoft Learn: nbtstat", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nbtstat" }],
           title: "مين الأجهزة دي؟ اسم الجهاز من الـ IP",
           desc: R`بعد ما [[arp -a]] يوريك IPs الأجهزة اللي على شبكتك (درس arp / route)، الأوامر دي بتحاول تعرف اسم كل جهاز: [[ping -a]] و [[nbtstat -A]] و [[nslookup]]. كل واحد بيسأل بطريقة مختلفة وكتير منهم مش هيلاقي، فجرّب التلاتة. واستخدمهم على شبكتك انت أو بإذن صاحبها بس.
 
@@ -2325,6 +2332,7 @@ The list of servers for this workgroup is not currently available
         },
         {
           cmd: "mstsc",
+          ref: [{ t: "Microsoft Learn: mstsc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mstsc" }],
           title: "Remote Desktop: افتح جهاز ويندوز تاني",
           desc: R`[[mstsc]] هو برنامج Remote Desktop Connection: بيفتح شاشة جهاز ويندوز تاني في نافذة عندك، وتشتغل عليه كأنك قدامه. الإضافات بتتكتب بـ [[/]] وبعدها [[:]] والقيمة.
 
@@ -2537,6 +2545,7 @@ SERVICE_NAME: TermService
         },
         {
           cmd: "shutdown /m",
+          ref: [{ t: "Microsoft Learn: shutdown", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/shutdown" }],
           title: "restart أو إيقاف لجهاز تاني على الشبكة",
           desc: R`[[shutdown /m \\PC]] بيبعت أمر الإيقاف أو الـ restart لجهاز تاني على شبكتك بدل جهازك، بنفس إضافات درس shutdown. و [[shutdown /i]] بيفتح نافذة Remote Shutdown تختار منها أكتر من جهاز.
 
@@ -2776,6 +2785,7 @@ E P     5       19      Security issue (Planned)
         },
         {
           cmd: "netsh: The object already exists",
+          ref: [{ t: "Microsoft Learn: netsh", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh" }, { t: "Microsoft Learn: netsh advfirewall", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-advfirewall" }],
           title: "The object already exists: أوامر إعداد وتراجع تتشغّل مرتين من غير ما تبوظ (idempotent)",
           learn: R`تفهم ليه [[add]] بيفشل في التشغيلة التانية، وتكتب خطوات إعداد بتعتبر «موجود أصلًا» نجاح، وتسجّل أمر التراجع لكل خطوة نجحت، وترجع بالعكس عند أول فشل، وتخلي [[netsh]] يعمل routes مؤقتة بـ [[store=active]].`,
           out: R`تشغيل [[up]] مرتين ورا بعض الاتنين [[ok]]، و [[down]] بيرجّع كل خطوة مرة واحدة بس، وفشل خطوة بيرجّع اللي قبلها و [[exit=1]].`,

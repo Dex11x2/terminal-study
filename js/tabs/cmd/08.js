@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "المتغيرات والاختصارات",
+      pre: ["cmd/where", "cmd/&& و || و &"],
       l: 2,
       n: "",
       time: R`حوالي نص ساعة`,
@@ -265,6 +266,7 @@ C:\Users\ali
       items: [
         {
           cmd: "set / setx",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: setx", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setx" }],
           title: "متغيرات البيئة",
           desc: R`متغيرات البيئة قيم بيشوفها أي برنامج بتشغّله، زي [[PATH]] (الفولدرات اللي بيدوّر فيها على البرامج) و [[USERPROFILE]] و [[TEMP]]. [[set]] لوحده بيعرضهم كلهم، و [[set PORT=3000]] بيعمل متغير للنافذة دي بس، ومن غير مسافات حوالين [[=]]. وبتقرا القيمة بالمتغير بين علامتين [[%]]: [[echo %PORT%]]، زي [[$PORT]] في bash.
 
@@ -559,6 +561,7 @@ C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.6.0_x6
         },
         {
           cmd: "doskey",
+          ref: [{ t: "Microsoft Learn: doskey", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/doskey" }],
           title: "اختصارات",
           desc: R`[[doskey]] بيعمل اختصارات (macros) للأوامر الطويلة، زي [[alias]] في bash. الشكل: الاسم الجديد، و [[=]]، والأمر الحقيقي. فـ [[doskey gs=git status]] بيخلي [[gs]] تشغّل git status.
 
@@ -942,6 +945,7 @@ path | find /c "System32"`, expect: [R`hello from mytool`, R`PATH=(null)`, R`1`]
     },
     {
       t: "شكّل CMD بتاعك",
+      pre: ["cmd/set / setx", "cmd/doskey"],
       l: 2,
       n: R`الألوان والـ prompt والعنوان والحجم، وإزاي تخليهم يفتحوا معاك في كل نافذة`,
       time: R`حوالي ربع ساعة`,
@@ -1119,6 +1123,7 @@ Wed 12/23/2026  5:48:24
       items: [
         {
           cmd: "color",
+          ref: [{ t: "Microsoft Learn: color", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/color" }],
           title: "لوّن شاشة CMD",
           desc: R`[[color]] بيغيّر لون الخلفية ولون الكلام في نافذة CMD كلها مرة واحدة. بياخد رقمين لازقين في بعض: الأول للخلفية والتاني للكلام، فـ [[color 0A]] يعني خلفية سودا وكلام أخضر فاتح.
 
@@ -1352,6 +1357,7 @@ same.
         },
         {
           cmd: "prompt",
+          ref: [{ t: "Microsoft Learn: prompt", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/prompt" }],
           title: "غيّر شكل الـ prompt",
           desc: R`[[prompt]] بيغيّر الكلام اللي CMD بيكتبه قبل كل أمر (الافتراضي [[C:\lab>]]). بتكتب النص اللي عايزه، وجواه أكواد بتبدأ بـ [[$]] بتتبدّل كل مرة الـ prompt بيتطبع: المسار، والوقت، وسطر جديد، وألوان.
 
@@ -1622,6 +1628,7 @@ Environment variable PROMPT not defined
         },
         {
           cmd: "title و mode con",
+          ref: [{ t: "Microsoft Learn: title", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/title" }, { t: "Microsoft Learn: mode", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/mode" }],
           title: "عنوان النافذة وحجمها",
           desc: R`[[title]] بيغيّر العنوان اللي فوق النافذة (أو اسم التاب في Windows Terminal)، و [[mode con]] بيعرض حجم النافذة ويغيّره بعدد الأعمدة والسطور. الاتنين بيخلّوك تعرف كل نافذة فيها إيه من أول نظرة.
 
