@@ -1899,6 +1899,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
+  "hash": "0fec333dc224",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, Node 24 (util.parseArgs), bash 5; invented tools"
+ },
  "bash|/etc/hosts": {
   "hash": "821f337bb4e1",
   "date": "2026-10-29",
@@ -2069,6 +2074,11 @@
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
+ "bash|curl رجّع 403 للينك سليم": {
+  "hash": "fc4311f59043",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
+ },
  "bash|cut": {
   "hash": "d71b10234cf4",
   "date": "2026-11-03",
@@ -2158,6 +2168,11 @@
   "hash": "483fec94c3a9",
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+ },
+ "bash|ffmpeg مع برنامجك: صور وصوت خام وفريمات في pipe وقص عند السكتات": {
+  "hash": "4267f2b360ae",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, ffmpeg 9.0.2 (Gyan), Node 24; generated testsrc2/sine media; deadlock reproduced with timeout"
  },
  "bash|ffmpeg: افحص فيديو من غير ما تتفرج عليه": {
   "hash": "4b07e0f0b36a",
@@ -6474,6 +6489,11 @@
   "date": "2026-11-03",
   "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs"
  },
+ "diag|وقفت التاسك والسيرفر القديم لسه ماسك البورت": {
+  "hash": "e199f6c18809",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 (Start-Process/Stop-Process, Get-NetTCPConnection), Git Bash netstat/taskkill, Node 24 lab server on 3101"
+ },
  "docker|-f و -p": {
   "hash": "5b93b216c9fe",
   "date": "2026-10-06",
@@ -6823,6 +6843,11 @@
   "hash": "21f7a365909e",
   "date": "2026-10-28",
   "on": "Docker 29.6.1 / WSL2 على ويندوز 11 — كل أمر اتشغّل: ubuntu:24.04 و alpine:3.21، و diff و commit (211MB) مقابل Dockerfile (118MB)، و cp في الاتجاهين، و /dev/kvm مش موجود حتى بـ --privileged"
+ },
+ "docker|تعدّل ملفين في كونتينر شغال من غير rebuild، وفخ diff من غير -i": {
+  "hash": "a03bf39880f1",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, Docker Desktop, image built on node:22-alpine (lab-shop, removed after)"
  },
  "docker|تنضيف": {
   "hash": "38da5a5bd2aa",
@@ -9169,6 +9194,11 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
+ "git|git push | tail -1 قال Everything up-to-date والـ push فشل": {
+  "hash": "dc2ac27cf601",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows (git 2.56.1, Node 24 lab server returning 408/cut); pwsh 7.7.1 and PowerShell 5.1 for LASTEXITCODE; dash/busybox pipefail in docker ubuntu:24.04 and alpine:3.20"
+ },
  "git|git range-diff": {
   "hash": "8a123885800f",
   "date": "2026-12-20",
@@ -9468,6 +9498,11 @@
   "hash": "fec7bedfbb47",
   "date": "2026-12-20",
   "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
+ },
+ "git|سكربت انتظار الـ CI قال «عدّى» وهو ماشافش حاجة": {
+  "hash": "17b48aad233a",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, real gh 2.103.2 against a fake GitHub API (GH_HOST=github.localhost); section 4 (runner not acquired) docs + one real GitHub run"
  },
  "git|شغل في المشروع الغلط": {
   "hash": "ac609130c62d",
@@ -15504,6 +15539,11 @@
   "date": "2026-11-03",
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
+ "ps|قبل ما تمسح أو تنقل: المكرر بالـ hash، والنقل الآمن بين درايفين، وحجم البرامج من الريجستري": {
+  "hash": "a29243d4588b",
+  "date": "2026-12-23",
+  "on": "pwsh 7.7.1 + Windows PowerShell 5.1 on Windows 11 (lab folder C->D via PSDrive, registry read-only); docs: DISM, pagefile Set-CimInstance, QuickEdit"
+ },
  "ps|قيس قبل ما تغيّر": {
   "hash": "b19a7a59e1bd",
   "date": "2026-11-03",
@@ -18858,6 +18898,11 @@
   "hash": "d494f508893d",
   "date": "2026-10-06",
   "on": "ubuntu-24.04 containers (OpenSSH 9.6) (simulated GitHub); docs: real GitHub reply"
+ },
+ "sshc|من ويندوز للسيرفر: المفتاح بسطر واحد، و BatchMode، وتنصيص بيضيع": {
+  "hash": "448ec662b8d0",
+  "date": "2026-12-23",
+  "on": "Windows 11: Git Bash ssh (OpenSSH 10.6p2) + Windows ssh.exe 9.5p2 from pwsh 7.7.1 and PowerShell 5.1, against alpine:3.20 sshd container on 127.0.0.1:2222; docs: Ubuntu systemctl reload ssh, sshd_config.d"
  },
  "start|--help و man": {
   "hash": "90e4519d8edd",

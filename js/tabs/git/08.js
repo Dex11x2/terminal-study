@@ -3004,6 +3004,326 @@ fsck ok
 - حل تاني صحيح: [[git clone --filter=blob:none]] (نجح بـ [[4.9M]] و ٦ commits)، لو السيرفر بيسمح بالـ filter.` },
           ],
         },
+        {
+          cmd: "git push | tail -1 قال Everything up-to-date والـ push فشل",
+          title: "git push 2>&1 | tail -1 طبع «Everything up-to-date» والـ push فشل: آخر سطر مش النتيجة، ورقم خروج الـ pipe بتاع tail مش git. تتأكد من الرفع بـ git status -sb و rev-parse",
+          learn: R`تفهم ليه [[git push]] الفاشل بيطبع [[Everything up-to-date]] في الآخر، وليه [[| tail -1]] بيخبّي الفشل ورقمه، وتعرف رقم خروج git نفسه بـ [[PIPESTATUS]] و [[pipefail]]، وتتأكد إن الرفع وصل فعلًا بـ [[git status -sb]] و [[git rev-parse]]، وتكتب حلقة إعادة محاولة لما السبب النت.`,
+          out: R`الـ push الفاشل: [[error: RPC failed; HTTP 408]] وآخره [[Everything up-to-date]] و [[exit=1]]. ومع [[| tail -1]]: السطر الأخير بس و [[exit=0]]. والكشف: [[## main...origin/main [ahead 3]]] و [[PIPESTATUS=1 0]].`,
+          desc: R`النت بطيء، ورفعت بـ [[git push origin main 2>&1 | tail -1]] عشان الناتج يبقى سطر واحد. السطر قال [[Everything up-to-date]]، فكمّلت. بعد شوية لقيت السيرفر لسه على الـ commit القديم.
+1. **العَرَض:** [[Everything up-to-date]] و [[$?]] = 0، والتعديلات مش فوق.
+2. **التضييق:** [[git fetch]] ثم [[git status -sb]] قال [[[ahead 3]]]: تلات commits عندك ومش عند السيرفر.
+3. **السبب:** الـ push الكامل طلّع [[error: RPC failed; HTTP 408]] وتلات سطور خطأ، وبعدهم [[Everything up-to-date]] لأن git مالحقش يحدّث ولا ref. و [[tail -1]] خد آخر سطر بس، ورقم خروج الـ pipe هو رقم [[tail]] (0) مش [[git]] (1).
+4. **الحل:** متقصّش ناتج أمر مهم، أو اعرف رقم git بـ [[PIPESTATUS[0]]] أو [[set -o pipefail]]، واتأكد بعد كل push.
+5. **التأكيد:** [[git rev-parse HEAD]] = [[git rev-parse origin/main]] بعد [[git fetch]].`,
+          example: R`git push origin main 2>&1 | tail -1; echo "exit=$?"
+git push origin main 2>&1 | tail -1; echo "PIPESTATUS=$__{PIPESTATUS[*]}"
+set -o pipefail; git push origin main 2>&1 | tail -1; echo "exit=$?"
+git fetch -q && git status -sb | head -1
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && echo pushed || echo "NOT pushed"
+for i in 1 2 3; do git push -q origin main && break; sleep 5; done`,
+          lines: [
+            R`آخر سطر بس من الـ push، ورقم الخروج اللي بيطبعه [[$?]] هنا بتاع [[tail]]: [[Everything up-to-date]] و [[exit=0]] والـ push فاشل.`,
+            R`[[PIPESTATUS]] مصفوفة فيها رقم خروج كل أمر في آخر pipe بالترتيب: [[1 0]] = git فشل و tail نجح. لازم تقراها في السطر اللي بعد الـ pipe على طول، لأن أي أمر تاني بيكتب فوقها.`,
+            R`[[pipefail]] بيخلّي رقم الـ pipe = آخر أمر فشل فيه (من الشمال لليمين)، فبقى [[exit=1]]. بيفضل شغال لحد آخر السكربت أو لحد [[set +o pipefail]].`,
+            R`[[fetch]] بيحدّث [[origin/main]] من السيرفر، و [[status -sb]] أول سطره بيقارن فرعك بيه: [[[ahead 3]]] = تلات commits لسه ماترفعتش.`,
+            R`المقارنة الأوضح: الهاش اللي انت عليه = الهاش اللي السيرفر عليه؟ ده بيشتغل في سكربت من غير ما تقرا كلام.`,
+            R`إعادة محاولة لما السبب النت: [[&& break]] بيخرج أول ما ينجح. [[-q]] بيسكّت التقدم، والأخطاء بتفضل ظاهرة.`,
+          ],
+          try: R`ابني المعمل اللي تحت (ريبو bare ورا سيرفر Node بيرد 408 على الرفع)، واعمل ٣ commits، وجرّب [[git push]] كامل، وبعدين بـ [[| tail -1]]، وقارن [[$?]] في الاتنين، وبعدين اكشف إن الرفع موصلش بـ [[git status -sb]].`,
+          pre: [{ to: "git/git clone بيقع في النص: RPC failed; curl 18", why: R`نفس فكرة السيرفر اللي بيقطع، بس للتحميل` }, { to: "bash/|", why: R`[[PIPESTATUS]] و [[pipefail]] أول مرة` }, "git/git remote / push / pull"],
+          teach: R`## ١. المعمل: سيرفر بيرفض الرفع
+
+نفس فكرة سيرفر درس «RPC failed; curl 18»: [[git http-backend]] ورا سيرفر Node صغير، بس المرة دي الطلب اللي بيرفع ([[POST git-receive-pack]]) هو اللي بيفشل، زي نت بطيء أو بروكسي قفل الطلب قبل ما يخلص:
+
+~~~js srvp.js
+// lab git server for push: git http-backend, but a POST to git-receive-pack can fail
+// FAIL=408: answer "408 Request Timeout" ; FAIL=cut: drop the connection mid-upload
+// FAILS=n: only the first n pushes fail
+const http = require('http'), { spawn } = require('child_process'), path = require('path');
+const root = path.resolve(process.argv[2] || '.'), port = +process.argv[3] || 8790;
+const mode = process.env.FAIL || ''; let fails = +(process.env.FAILS || 1e9);
+http.createServer((req, res) => {
+  console.log(req.method, req.url);
+  const [p, q = ''] = req.url.split('?');
+  if (mode && fails > 0 && req.method === 'POST' && p.endsWith('/git-receive-pack')) {
+    fails--;
+    if (mode === '408') { req.resume(); req.on('end', () => { res.writeHead(408); res.end('timeout\n'); }); console.log('-> 408'); return; }
+    let got = 0; req.on('data', d => { got += d.length; if (got > 20000) { console.log('-> cut after', got); req.socket.destroy(); } });
+    return;
+  }
+  const cgi = spawn('git', ['http-backend'], { env: { ...process.env,
+    GIT_PROJECT_ROOT: root, GIT_HTTP_EXPORT_ALL: '1', PATH_INFO: p, QUERY_STRING: q,
+    REQUEST_METHOD: req.method, CONTENT_TYPE: req.headers['content-type'] || '',
+    GIT_PROTOCOL: req.headers['git-protocol'] || '', REMOTE_USER: 'lab' } });
+  req.pipe(cgi.stdin);
+  let head = Buffer.alloc(0);
+  cgi.stdout.on('data', d => {
+    if (head !== null) {
+      head = Buffer.concat([head, d]); const i = head.indexOf('\r\n\r\n'); if (i < 0) return;
+      for (const line of head.slice(0, i).toString().split('\r\n')) {
+        const k = line.slice(0, line.indexOf(': ')), v = line.slice(line.indexOf(': ') + 2);
+        if (k === 'Status') res.statusCode = parseInt(v); else res.setHeader(k, v);
+      }
+      d = head.slice(i + 4); head = null;
+    }
+    res.write(d);
+  });
+  cgi.stdout.on('end', () => res.end());
+}).listen(port, () => console.log('listening on', port));
+~~~
+
+- [[p.endsWith('/git-receive-pack')]] مع [[POST]]: ده الطلب اللي فيه الـ commits نفسها. الطلب اللي قبله ([[GET info/refs?service=git-receive-pack]]) بيسأل عن الفروع، وبنسيبه ينجح عشان الفشل يبقى في النص زي الحقيقة.
+- [[FAIL=408]]: بيقرا الطلب كله وبعدين يرد [[408 Request Timeout]]، زي سيرفر أو بروكسي زهق من رفع بطيء.
+- [[FAIL=cut]]: بيقفل الاتصال بعد ٢٠ ألف بايت من الرفع ([[req.socket.destroy()]])، زي واي فاي فصل.
+- [[REMOTE_USER: 'lab']]: [[git http-backend]] بيرفض الرفع من غير مستخدم متعرّف (عشان الأمان). في المعمل بنقوله إن فيه مستخدم.
+- [[FAILS=n]]: أول [[n]] رفعات بس اللي بتفشل، عشان نجرّب إعادة المحاولة.
+
+~~~bash mk.sh
+git init -q --bare shop.git && git -C shop.git config http.receivepack true
+git clone -q shop.git work && cd work
+echo hi > a.txt && git add . && git commit -qm first && git push -q origin main
+for i in 1 2 3; do head -c 200000 /dev/urandom > b$i.bin; git add .; git commit -qm "asset $i"; done
+cd .. && FAIL=408 node srvp.js . 8790 &
+git -C work remote set-url origin http://127.0.0.1:8790/shop.git
+~~~
+
+[[http.receivepack true]]: من غيرها [[http-backend]] بيقبل التحميل بس. وأول push بيروح للفولدر مباشرة (من غير السيرفر) عشان يبقى فيه نقطة بداية، وبعدين ٣ commits جداد والـ remote بقى السيرفر اللي بيرفض.
+
+## ٢. الـ push الكامل: اقرا كل السطور
+
+~~~bash
+git push origin main; echo "exit=$?"
+~~~
+
+~~~text Git Bash (git 2.56.1)
+error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+Everything up-to-date
+exit=1
+~~~
+
+- [[RPC failed; HTTP 408 curl 22]]: طلب الرفع رجع بكود HTTP 408 (السيرفر زهق يستنى)، و [[curl 22]] هو كود مكتبة curl لـ «الرد كان خطأ HTTP».
+- [[send-pack: unexpected disconnect]] و [[the remote end hung up]]: نتيجة الأولى. البرنامج اللي بيبعت الـ commits ([[send-pack]]) لقى الاتصال اتقفل.
+- [[Everything up-to-date]]: هنا السطر اللي بيضحك عليك. git بيطبعه لما ميحدّثش ولا ref على السيرفر. ومحدّثش فعلًا، بس عشان فشل، مش عشان مفيش جديد.
+- [[exit=1]]: رقم خروج git صح. الكارثة بتحصل في السطر الجاي.
+
+ونفس الشكل مع قطع الاتصال ([[FAIL=cut]] على بورت تاني):
+
+~~~text
+error: RPC failed; curl 56 Recv failure: Connection was reset
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+Everything up-to-date
+exit=1
+~~~
+
+[[curl 56]] = الاستلام فشل (الاتصال اتعمله reset). السبب مختلف، والسطر الأخير هو هو.
+
+## ٣. نفس الـ push بـ | tail -1
+
+~~~bash
+git push origin main 2>&1 | tail -1; echo "exit=$?"
+~~~
+
+~~~text
+Everything up-to-date
+exit=0
+~~~
+
+غلطتين في سطر واحد:
+
+1. **آخر سطر مش النتيجة.** git بيكتب الأخطاء الأول وبعدين ملخص. [[tail -1]] شال الأخطاء وساب الملخص المضلّل.
+2. **رقم الـ pipe بتاع آخر أمر فيه.** في bash، [[$?]] بعد [[a | b]] هو رقم [[b]]. و [[tail]] نجح (قرا وطبع سطر)، فـ 0. يعني حتى [[git push … | tail -1 && deploy]] كان هينشر.
+
+## ٤. تعرف رقم git: PIPESTATUS و pipefail
+
+~~~bash
+git push origin main 2>&1 | tail -1; echo "PIPESTATUS=$__{PIPESTATUS[*]}"
+set -o pipefail; git push origin main 2>&1 | tail -1; echo "exit=$?"; set +o pipefail
+~~~
+
+~~~text
+Everything up-to-date
+PIPESTATUS=1 0
+Everything up-to-date
+exit=1
+~~~
+
+| الطريقة | بتعمل إيه | خد بالك |
+|---|---|---|
+| [[$__{PIPESTATUS[0]}]] | رقم أول أمر في آخر pipe | اقراها فورًا: [[echo]] نفسه بيكتب فوقها. خزّنها: [[s=("$__{PIPESTATUS[@]}")]] |
+| [[set -o pipefail]] | رقم الـ pipe = آخر أمر فشل فيه | bash و zsh و ksh و sh بتاع alpine (busybox). وفي [[sh]] بتاع Ubuntu (dash): [[sh: 1: set: Illegal option -o pipefail]]، فسكربت [[#!/bin/sh]] ميعتمدش عليه |
+| من غير pipe خالص | [[git push > push.log 2>&1]] ورقمه في [[$?]] | الأوضح: الناتج كله في ملف تقراه لو فشل |
+
+ولو انت في PowerShell، الوضع مختلف: [[$LASTEXITCODE]] بيفضل بتاع git حتى بعد الـ pipe:
+
+~~~text pwsh 7.7 و Windows PowerShell 5.1 (نفس الناتج)
+PS> git push origin main 2>&1 | Select-Object -Last 1; "LASTEXITCODE=$LASTEXITCODE ?=$?"
+Everything up-to-date
+LASTEXITCODE=1 ?=False
+~~~
+
+يعني PowerShell مبيخبّيش الرقم، بس السطر الأخير لسه مضلّل لو قريته بعينك.
+
+## ٥. التأكيد: الرفع وصل ولا لأ؟
+
+أي push مهم (قبل deploy، قبل ما تقفل الجهاز، قبل ما تقول لحد «رفعت») يتبعه سؤال للسيرفر نفسه:
+
+~~~bash
+git fetch -q && git status -sb | head -1
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && echo pushed || echo "NOT pushed: $(git rev-list --count origin/main..HEAD) commits"
+git ls-remote origin main
+~~~
+
+~~~text
+## main...origin/main [ahead 3]
+NOT pushed: 3 commits
+05fce683cf3e377c4043aef42daeab56ce63081f	refs/heads/main
+~~~
+
+- [[[ahead 3]]]: عندك ٣ commits مش فوق. بعد push ناجح السطر بيبقى [[## main...origin/main]] من غير أقواس.
+- [[rev-list --count origin/main..HEAD]]: عدد الـ commits اللي في [[HEAD]] ومش في [[origin/main]].
+- [[ls-remote]]: بيسأل السيرفر مباشرة (من غير ما يحدّث حاجة عندك) هو على أنهي هاش. [[05fce68]] = الـ commit الأول، والـ HEAD عندك [[d381f86]].
+
+**ليه [[fetch]] الأول؟** [[origin/main]] نسخة محلية من آخر مرة كلّمت فيها السيرفر. من غير fetch، [[status]] بيقارن بمعلومة قديمة. (الـ push الناجح بيحدّثها لوحده، والفاشل لأ.)
+
+## ٦. إعادة المحاولة لما السبب النت
+
+السيرفر دلوقتي بيرفض أول رفعتين بس ([[FAILS=2]]، زي نت بيقطع ساعات):
+
+~~~bash push-retry.sh
+for i in 1 2 3; do
+  git push -q origin main && break
+  [ "$i" = 3 ] && { echo "push failed 3 times" >&2; exit 1; }
+  echo "try $i failed, waiting" >&2; sleep 5
+done
+git fetch -q origin
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && echo "pushed $(git rev-parse --short HEAD)"
+~~~
+
+~~~text
+error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+try 1 failed, waiting
+error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+try 2 failed, waiting
+pushed d381f86
+~~~
+
+- [[-q]]: مع النجاح مفيش ولا سطر، ومع الفشل الأخطاء بتطلع (وملاحظة: [[Everything up-to-date]] مبتطلعش مع [[-q]]).
+- إعادة الـ push آمنة: السيرفر مبيحدّثش الفرع إلا لما الـ pack يوصل كامل، فالرفعة الناقصة كأنها محصلتش، والمحاولة الجاية بتبدأ من نفس النقطة.
+- الحلقة دي للنت بس. [[rejected (non-fast-forward)]] أو [[Permission denied]] هيفشلوا التلات مرات بنفس الرسالة: اقرا الخطأ.
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[git config http.postBuffer 524288000]] | بيكبّر الـ buffer اللي git بيجهّز فيه الرفع قبل ما يبعته، لمشكلة سيرفر مبيقبلش الرفع المقسّم. هنا الطلب وصل والسيرفر رد 408. جرّبته: نفس [[RPC failed; HTTP 408]] بالظبط |
+| تقرا [[Everything up-to-date]] وتكمّل | ده بيتطبع مع الفشل كمان |
+| [[| tail -1]] عشان «الناتج طويل» | استخدم [[-q]] أو ملف لوج، مش قص |
+
+## ٨. المنع
+
+- أي سكربت فيه pipe: [[set -euo pipefail]] في أوله (درس «سكربت محترم» في bash).
+- بعد أي push مهم: [[git status -sb]] (من غير [[ahead]]) أو مقارنة [[rev-parse]].
+- الناتج الطويل يروح لملف ([[> push.log 2>&1]])، وتطبع آخره لو فشل بس.`,
+          deep: {
+            why: R`الـ pipe بيوصّل stdout أمر بـ stdin أمر تاني، و bash بيرجّع رقم آخر أمر لأن ده اللي بيطلع ناتجه على الشاشة. ده منطقي لـ [[grep … | wc -l]]، بس معناه إن فشل أول أمر بيضيع بصمت. و git مصمّم يطبع ملخص في الآخر، والملخص بيوصف اللي اتعمل (ولا ref اتحدّث)، مش هل نجح.`,
+            how: R`(١) متقراش آخر سطر وتحكم، اقرا أول [[error:]] أو [[fatal:]]. (٢) في السكربت: [[set -o pipefail]] أو [[PIPESTATUS]] أو من غير pipe. (٣) تأكيد مستقل: [[git fetch]] ثم [[status -sb]] أو [[rev-parse]] أو [[ls-remote]]. (٤) لو السبب نت (408، أو curl 56، أو hung up): حلقة إعادة بحد أقصى ٣ مرات وانتظار بينهم. لو السبب [[rejected]] أو [[Permission denied]]: الإعادة مش هتفيد، صلّح السبب الأول.`,
+            when: R`نت بطيء أو بروكسي شركة أو VPN، ورفع فيه ملفات كبيرة، وسكربتات deploy بتعمل push وبعدين تنشر، و CI بيعمل push لـ tag أو branch.`,
+            mistakes: R`- تصدّق [[Everything up-to-date]] بعد سطور [[error:]].
+- [[git push … | tail -1 && deploy.sh]]: هينشر كود ماترفعش.
+- تقرا [[$__{PIPESTATUS[0]}]] بعد [[echo]] تاني: بقت بتاعة [[echo]].
+- [[git status]] من غير [[fetch]]: بيقارن بمعلومة قديمة.
+- ترفع [[http.postBuffer]] على أي [[RPC failed]].`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (git 2.56.1، Node 24) بالسيرفر اللي فوق على [[127.0.0.1]]، و [[$LASTEXITCODE]] في pwsh 7.7.1 و Windows PowerShell 5.1. الريبو وأسماءه مخترعة. معنى [[http.postBuffer]] من وثائق [[git config]].`,
+          ref: [
+            { t: "git push", url: "https://git-scm.com/docs/git-push" },
+            { t: "git status (-s, -b)", url: "https://git-scm.com/docs/git-status" },
+            { t: "git http-backend (http.receivepack)", url: "https://git-scm.com/docs/git-http-backend" },
+            { t: "Bash manual: Pipelines (pipefail)", url: "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html" },
+            { t: "Bash manual: PIPESTATUS", url: "https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export GIT_AUTHOR_NAME=ali GIT_AUTHOR_EMAIL=ali@example.com GIT_COMMITTER_NAME=ali GIT_COMMITTER_EMAIL=ali@example.com
+git init -q --bare -b main shop.git
+printf '#!/bin/sh\necho "server busy" >&2\nexit 1\n' > shop.git/hooks/pre-receive && chmod +x shop.git/hooks/pre-receive
+git init -q -b main work && cd work && git commit -q --allow-empty -m one
+git remote add origin ../shop.git
+git push origin main 2>&1 | tail -1
+s=("$__{PIPESTATUS[@]}"); echo "status=$__{s[*]}"
+set -o pipefail
+git push origin main 2>&1 | tail -1; echo "pipefail=$?"
+git fetch -q origin
+git rev-parse -q --verify origin/main >/dev/null && echo "on server" || echo "not on server"`, expect: [R`status=1 0`, R`pipefail=1`, R`not on server`] },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** سكربت فيه السطر ده، والـ push فشل بـ [[RPC failed; HTTP 408]]. هيطبع إيه، وهل [[deploying...]] هتظهر؟ [[git push origin main 2>&1 | tail -1 && echo "deploying..."]]`, done: R`توقعت السطرين وعرفت ليه، وبعدين شغّلته على سيرفر المعمل وطلع زي ما قلت.`, sol: R`~~~bash ship-bad.sh
+git push origin main 2>&1 | tail -1 && echo "deploying..."
+~~~
+
+~~~text bash ship-bad.sh; echo "exit=$?"
+Everything up-to-date
+deploying...
+exit=0
+~~~
+
+- [[tail -1]] طبع آخر سطر من ناتج git، وهو [[Everything up-to-date]] (git بيطبعه لأنه محدّثش ولا ref).
+- [[&&]] بيبص على رقم الـ pipe، ورقم الـ pipe بتاع [[tail]] = 0، فـ [[deploying...]] اشتغلت.
+- السكربت كله رجع 0. لو ده جوه CI كان هيبقى أخضر وهو نشر كود مش على السيرفر.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** اكتب [[ship.sh]] بدل السطر اللي فوق: لو الـ push فشل، يطبع آخر ٤ سطور من الخطأ على stderr ويخرج بـ 1. ولو نجح، يتأكد إن السيرفر على نفس الهاش قبل ما يطبع [[deploying <hash>...]]. جرّبه على سيرفر بيرفض، وعلى سيرفر بيقبل.`, done: R`مع الرفض: [[push failed:]] والأخطاء و [[exit=1]]. مع القبول: [[deploying <hash>...]] و [[exit=0]].`, sol: R`~~~bash ship.sh
+if ! git push origin main > push.log 2>&1; then
+  echo "push failed:" >&2; tail -n 4 push.log >&2; exit 1
+fi
+git fetch -q origin
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "server is not at HEAD" >&2; exit 1; }
+echo "deploying $(git rev-parse --short HEAD)..."
+~~~
+
+~~~text السيرفر بيرد 408
+push failed:
+error: RPC failed; HTTP 408 curl 22 The requested URL returned error: 408
+send-pack: unexpected disconnect while reading sideband packet
+fatal: the remote end hung up unexpectedly
+Everything up-to-date
+exit=1
+~~~
+
+~~~text السيرفر بيقبل
+deploying 14e23b5...
+exit=0
+~~~
+
+- [[if ! git push … > push.log 2>&1]]: مفيش pipe، فالـ [[if]] شايف رقم git نفسه. والناتج كله محفوظ في ملف.
+- [[tail -n 4 push.log]] بيتطبع **بعد** ما عرفنا إنه فشل. هنا [[tail]] بيعرض، مش بيحكم.
+- سطر [[rev-parse]] تأكيد تاني مستقل: حتى لو git رجع 0 لسبب غريب، منشرش إلا لما السيرفر يكون على نفس الهاش.
+- الغلطة الشائعة: تحط [[set -o pipefail]] وتسيب [[| tail -1]]. الرقم بقى صح، بس لما يفشل مش هتشوف ليه.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك + قارن:** من [[git help status]] اعرف إيه اللي بيظهر في أول سطر بتاع [[git status -sb]] لما فرعك **وراء** السيرفر، ولما يكون **قدامه ووراه** في نفس الوقت. وبعدين اعمل الحالتين في المعمل (من غير السيرفر: [[git clone]] تاني من [[shop.git]] وارفع منه).`, done: R`شفت [[[behind N]]] و [[[ahead N, behind M]]] بنفسك، وعرفت أنهي واحدة محتاجة [[pull]] وأنهي محتاجة [[pull --rebase]] أو merge.`, sol: R`~~~bash
+# من فولدر المعمل، والـ remote بتاع work هو shop.git نفسه: git -C work remote set-url origin "$PWD/shop.git"
+git clone -q shop.git mate && cd mate
+echo "mate" > m.txt && git add . && git commit -qm "from mate" && git push -q origin main && cd ..
+cd work && git fetch -q && git status -sb | head -1
+echo "mine" > w.txt && git add . && git commit -qm "mine" && git status -sb | head -1
+git push origin main 2>&1 | grep rejected
+~~~
+
+~~~text
+## main...origin/main [behind 1]
+## main...origin/main [ahead 1, behind 1]
+ ! [rejected]        main -> main (non-fast-forward)
+~~~
+
+- من [[git help status]]: الـ [[-b]] بيضيف سطر الفرع، وفيه [[ahead N]] و/أو [[behind M]] بالنسبة للـ upstream.
+- [[[behind 1]]]: السيرفر فيه commit انت معندكش. [[git pull --ff-only]] بيجيبه من غير merge.
+- [[[ahead 1, behind 1]]]: اتفرّعتوا. [[git push]] اترفض بـ [[(non-fast-forward)]]، والحل [[git pull --rebase]] (أو merge) وبعدين push. ولاحظ إن الرفض ده هيفشل في حلقة إعادة المحاولة التلات مرات بنفس الرسالة: مش نت.
+- وده ليه السكربت بيقارن [[rev-parse]] بالتساوي، مش بيدوّر على كلمة [[ahead]] بس: [[behind]] برضه معناه إن السيرفر مش على HEAD بتاعك.` },
+          ],
+        },
       ]
     }
 ]);

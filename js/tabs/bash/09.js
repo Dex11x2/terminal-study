@@ -801,7 +801,271 @@ app/index.html
           sol: R`[[rsync -avz --dry-run ~/lab/ root@IP:/root/lab/]] بيطبع [[sending incremental file list]] وبعدها لستة الملفات اللي كان هينقلها، وفي الآخر [[total size is ... speedup is ... (DRY RUN)]]. مفيش ولا ملف اتنقل فعلًا. ولو نقلت مرة من غير [[--dry-run]] وبعدين رجعت عملت dry-run، اللستة هتبقى شبه فاضية، لأن rsync بينقل اللي اتغير بس.
 
 خلي بالك من الـ [[/]] في آخر المصدر: [[~/lab/]] بينقل اللي جوه lab، و [[~/lab]] بينقل الفولدر نفسه فيبقى [[/root/lab/lab]] على السيرفر. وده بالظبط اللي الـ dry-run بيكشفه قبل ما يحصل.`
-        }
+        },
+        {
+          cmd: "curl رجّع 403 للينك سليم",
+          title: "curl بيرجّع 403 (أو 000) للينك بيفتح عادي في المتصفح: السيرفر بيرفض اللي شكله سكربت. اعرف ده من -w (الكود والنوع والحجم)، وغيّر الـ User-Agent بس وقارن، واعرف الملف من content_type و file. وسكربت فحص اللينكات يقول «مش متأكد» بدل «مكسور»",
+          learn: R`تعرف تفرّق بين «الصفحة اتمسحت» و «السيرفر رافضني أنا»: [[-w "%{http_code} %{content_type} %{size_download}"]] بيبيّن إن الرد صفحة HTML صغيرة مش الملف، وتغيير [[-A]] لوحده بيثبت إن السبب الـ User-Agent، و [[%{exitcode}]] بيفرّق [[000]] بتاع «مفيش سيرفر» عن «السيرفر قفل في وشّي». وتعرف نوع ملف نازل من لينك ملوش امتداد من [[content_type]] وأول بايتات الملف ([[file]]). وتكتب لوب فحص لينكات بيحط [[403]] و [[000]] في خانة «مش متأكد».`,
+          out: R`[[403 text/html 80]] لـ curl العادي، و [[000 0]] و [[exit=52]] بـ UA متصفح من غير headers متصفح، و [[200 application/pdf 5009]] لما الـ headers بقت زي المتصفح. اللينك اللي ملوش امتداد: [[spreadsheetml.sheet]] و [[Zip archive data]] و [[P K 003 004]]. واللوب: [[ok 200]] و [[BROKEN 404]] و [[UNSURE 403]] و [[UNSURE 000]].`,
+          desc: R`لوب بيفحص لينكات المراجع: ٢٠ لينك [[200]]، ولينك واحد [[403]]. اللينك ده بيفتح عادي في المتصفح، وكان [[200]] امبارح.
+1. **العَرَض:** [[curl -sIL URL]] ← [[HTTP/1.1 403 Forbidden]] و [[content-type: text/html]]، والمتوقع PDF.
+2. **التضييق:** [[-w "%{http_code} %{content_type} %{size_download}"]] ← [[403 text/html 80]]: صفحة HTML ٨٠ بايت، يعني صفحة «ممنوع»، مش الملف ومش 404.
+3. **غيّر حاجة واحدة:** نفس الأمر بـ [[-A "Mozilla/5.0 …"]]. لو الرد اتغيّر، السيرفر بيحكم على الطلب من شكله.
+4. **السبب:** حماية على السيرفر (bot protection) بترفض الـ User-Agent بتاع [[curl/8.x]]، وساعات بتقفل الاتصال لو الطلب مش شبه المتصفح في باقي الـ headers.
+5. **الحل:** السكربت ميحكمش على [[403]] و [[000]] إنهم «مكسورين». يطبعهم لوحدهم، وتتأكد منهم من متصفح.
+6. **الحد:** ده عشان تتأكد من لينك عام أو تنزّل ملف عام ببلاش. مش عشان تعدّي حماية موقع قاصد يمنع السكربتات أو تخالف شروطه.`,
+          example: R`curl -sIL "$URL" | head -3
+curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" "$URL"
+curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" -A "$UA" "$URL"
+curl -s -o /dev/null -w "%{http_code} exit=%{exitcode} %{errormsg}\n" -A "$UA" "$URL"
+curl -sS -o dl.bin -w "%{http_code} %{content_type}\n" -A "$UA" -H "Accept-Language: en" "$DL"
+file dl.bin`,
+          lines: [
+            R`[[-I]] بيطلب الـ headers بس (HEAD)، و [[-L]] بيتبع أي تحويل. أول ٣ سطور: الحالة والنوع والتاريخ.`,
+            R`[[-o /dev/null]] بيرمي الجسم، و [[-w]] بيطبع متغيرات curl بعد ما الطلب يخلص: الكود، ونوع الرد، وعدد البايتات اللي نزلت. ده أسرع سطر يقولك «اللي جالك ده إيه».`,
+            R`نفس السطر، والفرق الوحيد [[-A]] (الـ User-Agent). تغيير حاجة واحدة بس هو اللي بيخليك تقول «السبب هو دي».`,
+            R`[[%{exitcode}]] رقم خروج curl و [[%{errormsg}]] رسالته: [[000]] لوحده ممكن يعني «مفيش سيرفر» أو «السيرفر قفل»، والرقم بيفرّق.`,
+            R`تنزيل فعلي بـ headers زي المتصفح. [[-sS]]: ساكت إلا لو حصل خطأ.`,
+            R`[[file]] بيقرا أول بايتات الملف (مش الامتداد) ويقول نوعه.`,
+          ],
+          try: R`شغّل سيرفر المعمل ([[guard.js]])، وجرّب اللينك بـ curl العادي، وبعدين بـ [[-A]] بس، وبعدين بـ [[-A]] و [[-H "Accept-Language: en"]]. اكتب الكود والنوع والحجم في كل مرة، وقول السيرفر بيحكم على إيه.`,
+          pre: [{ to: "bash/curl", why: R`[[-I]] و [[-L]] و [[-o]] أول مرة` }, { to: "bash/&& و || و ;", why: R`اللوب و [[case]] بيستخدموا أرقام الخروج` }],
+          mac: ["both", "نفس الـ curl على الماك. و [[file]] موجود."],
+          teach: R`## ١. المعمل: سيرفر عليه «حماية من البوتات»
+
+~~~js guard.js
+// lab site behind a "bot guard": blocks clients that look like scripts
+const http = require('http');
+const xlsx = require('fs').readFileSync('sheet.xlsx');           // an .xlsx file is a zip inside
+http.createServer((req, res) => {
+  const ua = req.headers['user-agent'] || '';
+  console.log(req.method, req.url, JSON.stringify(ua));
+  if (/curl\/|python-requests|wget/i.test(ua)) {             // script-looking UA: a small HTML page, not the file
+    res.writeHead(403, { 'content-type': 'text/html' });
+    return res.end('<html><body><h1>Access denied</h1><p>Checking your browser...</p></body></html>\n');
+  }
+  if (!req.headers['accept-language']) return req.socket.destroy();   // "browser" UA but no browser headers: drop it
+  if (req.url === '/docs/report.pdf') { res.writeHead(200, { 'content-type': 'application/pdf' }); return res.end('%PDF-1.7\n' + 'x'.repeat(5000)); }
+  if (req.url === '/dl/16809ed2c7') {
+    res.writeHead(200, { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    return res.end(xlsx);
+  }
+  res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found\n');
+}).listen(+process.argv[2] || 8795, () => console.log('guard on', +process.argv[2] || 8795));
+~~~
+
+- سطر الـ [[regex]]: أي User-Agent فيه [[curl/]] أو [[python-requests]] أو [[wget]] ياخد [[403]] وصفحة HTML صغيرة. ده أبسط شكل لحماية حقيقية (الحقيقية بتبص على حاجات أكتر بكتير).
+- [[accept-language]]: المتصفح دايمًا بيبعت اللغات اللي بيفضّلها. طلب بيقول إنه متصفح ومش باعتها = مشكوك فيه، فالسيرفر بيقفل الاتصال من غير رد.
+- [[sheet.xlsx]]: ملف zip صغير اتعمل بـ [[System.IO.Compression.ZipFile]] في PowerShell، بيترد على لينك ملوش امتداد.
+
+~~~bash
+node guard.js 8795 &
+URL=http://127.0.0.1:8795/docs/report.pdf
+UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'
+~~~
+
+## ٢. العَرَض: 403 من curl
+
+~~~text curl -sIL "$URL" | head -3   (curl 8.23.0، Git Bash)
+HTTP/1.1 403 Forbidden
+content-type: text/html
+Date: Wed, 23 Dec 2026 00:16:31 GMT
+~~~
+
+[[403]] = «فهمت طلبك ومش هديك». بس مين اللي مش هيديك؟ الصفحة ممنوعة على الكل، ولا عليك انت بس؟
+
+## ٣. التضييق: كود ونوع وحجم، وبعدين غيّر حاجة واحدة
+
+~~~bash
+curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" "$URL"
+curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" -A "$UA" "$URL"; echo "exit=$?"
+curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" -A "$UA" -H "Accept-Language: en-US,en;q=0.9" "$URL"
+~~~
+
+~~~text
+403 text/html 80
+000  0
+exit=52
+200 application/pdf 5009
+~~~
+
+اقرا التلات سطور:
+
+| الطلب | الناتج | معناه |
+|---|---|---|
+| curl عادي | [[403 text/html 80]] | صفحة HTML صغيرة. اللينك عايز PDF، فده مش الملف، ده صفحة «ممنوع» |
+| [[-A]] متصفح بس | [[000]] و 0 بايت و [[exit=52]] | السيرفر قفل الاتصال من غير ما يرد ([[curl: (52) Empty reply from server]]). الـ UA عدّى، وحاجة تانية لأ |
+| [[-A]] و [[Accept-Language]] | [[200 application/pdf 5009]] | الملف نفسه |
+
+يعني اللينك سليم، والسيرفر بيحكم على **شكل الطلب**. ولوج السيرفر بيأكّد:
+
+~~~text guard.log
+HEAD /docs/report.pdf "curl/8.23.0"
+GET /docs/report.pdf "curl/8.23.0"
+GET /docs/report.pdf "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+~~~
+
+**ليه حاجة واحدة في كل مرة؟** لو غيّرت الـ UA والـ headers مع بعض ونجح، مش هتعرف مين فيهم اللي فرق. وفي الحالة الحقيقية [[-A]] لوحده عدّى عند سيرفر، ورجّع [[000]] عند سيرفر تاني.
+
+## ٤. 000 مش رقم واحد: exitcode بيفرّق
+
+~~~bash
+for u in http://127.0.0.1:8799/down "$URL"; do
+  curl -s -o /dev/null -A "$UA" -w "%{http_code} exit=%{exitcode} %{errormsg}\n" "$u"
+done
+~~~
+
+~~~text
+000 exit=7 Failed to connect to 127.0.0.1:8799 after 0 ms: Could not connect to server
+000 exit=52 Empty reply from server
+~~~
+
+- [[exit=7]]: مفيش حد بيسمع على البورت ده خالص (السيرفر واقف، أو العنوان غلط).
+- [[exit=52]]: فيه سيرفر، وقبل الاتصال، وقفله من غير رد. ده شكل حماية أو بروكسي، مش لينك ميت.
+- [[%{exitcode}]] و [[%{errormsg}]] موجودين في curl 7.75 والأحدث. في نسخة أقدم: [[echo $?]] بعد الأمر.
+
+## ٥. الملف اللي ملوش امتداد
+
+لينك تنزيل زي [[/dl/16809ed2c7]]: نزل ملف، بس ده إيه؟
+
+~~~bash
+curl -sS -o dl.bin -w "%{http_code} %{content_type} %{size_download}\n" -A "$UA" -H "Accept-Language: en" http://127.0.0.1:8795/dl/16809ed2c7
+file dl.bin
+head -c 4 dl.bin | od -c | head -1
+~~~
+
+~~~text
+200 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet 266
+dl.bin: Zip archive data, made by v2.0, extract using at least v2.0, last modified Dec 23 2026 02:16:52, uncompressed size 4, method=deflate
+0000000   P   K 003 004
+~~~
+
+- [[content_type]] من السيرفر: [[spreadsheetml.sheet]] = ملف Excel الحديث ([[.xlsx]]).
+- [[file]] بيقرا أول بايتات ويقول [[Zip archive data]]: ملفات [[.xlsx]] و [[.docx]] و [[.pptx]] كلها zip من جوه. ([[file]] بيقول [[Microsoft Excel 2007+]] لما يلاقي ملفات Excel الحقيقية جوه الـ zip، وملف المعمل ده بسيط فشافه zip بس.)
+- [[PK 003 004]]: أول ٤ بايتات في أي zip (الحرفين [[PK]] من اسم صاحب الصيغة).
+- الاتنين متفقين، فـ [[mv dl.bin report.xlsx]]. ولو [[file]] قال [[HTML document]] يبقى اللي نزل صفحة خطأ، مش الملف، حتى لو الكود [[200]].
+
+## ٦. PowerShell: نفس السيرفر
+
+~~~text pwsh 7.7
+PS> try { Invoke-WebRequest $URL } catch { "{0} {1}" -f [int]$_.Exception.Response.StatusCode, $_.Exception.Message }
+0 An error occurred while sending the request.
+PS> (Invoke-WebRequest $URL -Headers @{ 'Accept-Language' = 'en' }).Headers['Content-Type']
+application/pdf
+~~~
+
+والـ UA اللي PowerShell بعته (من لوج السيرفر): [[Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26300; en-US) PowerShell/7.7.1]]. بيبدأ بـ [[Mozilla/5.0]]، فعدّى أول فحص، ووقع في التاني. يعني نفس الرابط ممكن يقع مع أداة وينجح مع تانية لسبب مالوش علاقة بالرابط.
+
+## ٧. سكربت فحص اللينكات: «مكسور» ولا «مش متأكد»؟
+
+~~~bash links.sh
+while read -r url; do
+  code=$(curl -s -o /dev/null -L --max-time 10 -w "%{http_code}" "$url")
+  case $code in
+    2??)             echo "ok      $code $url" ;;
+    404|410)         echo "BROKEN  $code $url" ;;
+    401|403|429|000) echo "UNSURE  $code $url  (open it in a browser before calling it broken)" ;;
+    *)               echo "CHECK   $code $url" ;;
+  esac
+done < links.txt
+~~~
+
+~~~text bash links.sh
+ok      200 http://127.0.0.1:8796/guide
+BROKEN  404 http://127.0.0.1:8796/gone
+UNSURE  403 http://127.0.0.1:8795/docs/report.pdf  (open it in a browser before calling it broken)
+UNSURE  000 http://127.0.0.1:8799/down  (open it in a browser before calling it broken)
+~~~
+
+- [[404]] و [[410]]: السيرفر قال صراحة إن الصفحة مش موجودة. ده «مكسور».
+- [[401]] و [[403]] و [[429]] (كتير عليك، استنى) و [[000]]: السيرفر رفضك **انت** أو مارد. ده «مش متأكد»، ويتأكد من متصفح حقيقي أو من أرشيف الويب.
+- [[--max-time 10]]: سيرفر بيعلّق ميوقفش اللوب كله.
+- [[case]] مع [[2??]]: أي كود بيبدأ بـ 2.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تمسح اللينك من المراجع لأنه 403 | اللينك شغال. السكربت هو اللي اترفض |
+| تحط UA متصفح في كل سكربت وتقفل الموضوع | ممكن يعدّي فحص ويقع في التاني (زي [[000]] هنا)، وفيه مواقع قاصدة تمنع السكربتات، واحترام ده جزء من الشغل |
+| تصدّق [[200]] من غير ما تبص على النوع | صفحات خطأ كتير بترجع [[200]] و [[text/html]]. [[content_type]] و [[file]] بيكشفوها |`,
+          deep: {
+            why: R`الكود لوحده بيقول السيرفر قرّر إيه، مش ليه. والحماية من البوتات بتحكم على الطلب من شكله (الـ User-Agent، والـ headers، وترتيبهم، وسرعة الطلبات)، فنفس اللينك بيرد مختلف حسب مين بيسأل. علشان كده [[403]] من سكربت معناه «السيرفر مش عايز يكلّم السكربت ده»، مش «الصفحة مش موجودة».`,
+            how: R`(١) [[-w "%{http_code} %{content_type} %{size_download}"]]: الرد صفحة صغيرة ولا الملف؟ (٢) غيّر [[-A]] بس، وبعدها header واحد كمان لو لزم. (٣) [[000]]: بص على [[%{exitcode}]] (7 = مفيش سيرفر، 52 = قفل من غير رد، 28 = timeout). (٤) ملف من غير امتداد: [[content_type]] و [[file]] و أول بايتات. (٥) في السكربت: [[403/401/429/000]] = UNSURE.`,
+            when: R`فحص لينكات مراجع أو documentation، وتنزيل ملفات عامة (PDF، Excel) في سكربت، و CI بيفحص اللينكات الميتة، وأي مرة لينك «شغال في المتصفح ومش شغال في الترمنال».`,
+            mistakes: R`- تحكم إن اللينك ميت من [[403]].
+- تغيّر كذا حاجة مع بعض، فمتعرفش مين اللي فرق.
+- تحفظ صفحة HTML باسم [[.pdf]] لأن الكود كان [[200]].
+- تعتبر [[000]] كله واحد.
+- تستخدم UA متصفح عشان تعدّي حماية موقع قافل السكربتات قاصد.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز (curl 8.23.0، و [[file]] بتاع Git Bash) وفي pwsh 7.7.1 ([[Invoke-WebRequest]])، بسيرفر Node المعمل على [[127.0.0.1]]. السيرفر بيقلّد حماية بسيطة بس، والحمايات الحقيقية بتبص على حاجات أكتر (من وثائقها، مش متجرّبة هنا). معنى أكواد الخروج 7 و 52 و 28 من صفحة exit codes في وثائق curl.`,
+          ref: [
+            { t: "curl man page (-A, -H, -w, --max-time)", url: "https://curl.se/docs/manpage.html" },
+            { t: "curl --write-out variables (http_code, content_type, exitcode)", url: "https://everything.curl.dev/usingcurl/verbose/writeout.html" },
+            { t: "curl exit codes", url: "https://curl.se/libcurl/c/libcurl-errors.html" },
+            { t: "MDN: 403 Forbidden", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403" },
+            { t: "file(1)", url: "https://man7.org/linux/man-pages/man1/file.1.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وحلّل:** فحص لينك طلّع السطر ده: [[403 text/html 80]]، ونفس اللينك بـ [[-A "Mozilla/5.0 …"]] طلّع [[200 application/pdf 5009]]. اللينك مكسور؟ ولو تاني سطر كان [[403 text/html 80]] برضه، تعمل إيه؟`, done: R`قلت إن الأول مش مكسور (السيرفر بيرفض الـ UA)، وفي التاني جرّبت header زيادة ومتصفح قبل ما تحكم.`, sol: R`**الإجابة:**
+
+- **مش مكسور.** الفرق الوحيد بين الطلبين هو الـ User-Agent، والتاني جاب الـ PDF نفسه ([[application/pdf]] و ٥٠٠٩ بايت). السيرفر بيرفض شكل curl.
+- لو الاتنين [[403]]: لسه مش «مكسور». جرّب header تاني بيبعته المتصفح ([[Accept-Language]])، وبعدين افتحه في متصفح حقيقي. في المعمل، الـ UA لوحده رجّع [[000]] و [[exit=52]]، والـ UA مع [[Accept-Language]] رجّع [[200]].
+- لو المتصفح كمان قال 403 أو «Access denied»: الصفحة فعلًا ممنوعة (محتاجة تسجيل دخول، أو اتقفلت).` },
+            { lvl: 'تطبيق', t: R`**ابني:** وسّع [[links.sh]] بحيث يطبع في سطر الـ UNSURE رقم خروج curl ورسالته، ويطبع في الآخر عدد كل نوع (ok، BROKEN، UNSURE). جرّبه على نفس [[links.txt]].`, done: R`سطر الـ [[000]] فيه [[exit=7]] ورسالة [[Failed to connect]]، وسطر الـ [[403]] فيه [[exit=0]]، وفي الآخر [[ok=1 BROKEN=1 UNSURE=2]].`, sol: R`~~~bash links2.sh
+declare -A n
+while read -r url; do
+  read -r code ex msg < <(curl -s -o /dev/null -L --max-time 10 -w "%{http_code} %{exitcode} %{errormsg}\n" "$url")
+  case $code in
+    2??)             k=ok ;;
+    404|410)         k=BROKEN ;;
+    401|403|429|000) k=UNSURE ;;
+    *)               k=CHECK ;;
+  esac
+  n[$k]=$(( $__{n[$k]:-0} + 1 ))
+  if [ "$k" = UNSURE ]; then echo "UNSURE  $code $url  exit=$ex $msg"; else echo "$k  $code $url"; fi
+done < links.txt
+echo "ok=$__{n[ok]:-0} BROKEN=$__{n[BROKEN]:-0} UNSURE=$__{n[UNSURE]:-0}"
+~~~
+
+~~~text bash links2.sh
+ok  200 http://127.0.0.1:8796/guide
+BROKEN  404 http://127.0.0.1:8796/gone
+UNSURE  403 http://127.0.0.1:8795/docs/report.pdf  exit=0 
+UNSURE  000 http://127.0.0.1:8799/down  exit=7 Failed to connect to 127.0.0.1:8799 after 0 ms: Could not connect to server
+ok=1 BROKEN=1 UNSURE=2
+~~~
+
+- [[read -r code ex msg < <(…)]]: سطر الـ [[-w]] فيه ٣ أجزاء، و [[read]] بيقسمهم: أول كلمة للكود، والتانية لرقم الخروج، والباقي كله (بمسافاته) لـ [[msg]].
+- [[exit=0]] مع [[403]]: curl نفسه نجح (وصل واستلم رد). الـ 403 قرار السيرفر. [[exit]] مش صفر = الطلب نفسه ماكملش.
+- [[declare -A n]]: مصفوفة بأسماء (bash 4 والأحدث، ومش موجودة في bash 3.2 بتاع الماك القديم). [[$__{n[$k]:-0}]] = صفر لو لسه متعدّش.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك + بيانات:** نزّل ملف من لينك ملوش امتداد في المعمل ([[/dl/16809ed2c7]])، واكتب سكربت [[name-it.sh]] بياخد الملف ويختار الامتداد الصح من [[content_type]] (اللي curl رجّعه)، ويرفض لو الملف طلع HTML. مستعيناً بـ [[man curl]]: إزاي تخلي curl نفسه يكتب الـ [[content_type]] في متغير وانت بتنزّل؟`, done: R`[[report.xlsx]] اتعمل، وصفحة الـ 403 اترفضت برسالة.`, sol: R`~~~bash name-it.sh
+url=$1 base=$2
+ct=$(curl -sS -o dl.tmp -w "%{content_type}" -A "$UA" -H "Accept-Language: en" "$url") || exit 1
+case $ct in
+  application/pdf*)                                   ext=pdf ;;
+  *spreadsheetml.sheet*)                              ext=xlsx ;;
+  *wordprocessingml.document*)                        ext=docx ;;
+  text/html*) echo "got an HTML page, not a file ($ct)" >&2; rm -f dl.tmp; exit 2 ;;
+  *) echo "unknown type: $ct" >&2; exit 3 ;;
+esac
+mv dl.tmp "$base.$ext" && echo "saved $base.$ext ($(wc -c < "$base.$ext" | tr -d ' ') bytes)"
+~~~
+
+~~~text
+$ bash name-it.sh http://127.0.0.1:8795/dl/16809ed2c7 report
+saved report.xlsx (266 bytes)
+$ UA=curl/8 bash name-it.sh http://127.0.0.1:8795/docs/report.pdf guide
+got an HTML page, not a file (text/html)
+~~~
+
+- من [[man curl]] (قسم [[-w, --write-out]]): [[-w "%{content_type}"]] بيطبع النوع **بعد** ما التنزيل يخلص، و [[-o]] بيكتب الجسم في ملف، فالـ stdout فيه النوع بس، و [[ct=$(…)]] بياخده.
+- [[case]] بـ [[*spreadsheetml.sheet*]]: النوع ممكن ييجي معاه [[; charset=…]]، فالنجوم بتخلي المقارنة تشتغل.
+- رفض [[text/html]] أهم سطر: من غيره صفحة «Access denied» كانت هتتحفظ باسم [[guide.pdf]].
+- [[UA=curl/8]]: عشان نشوف حالة الرفض، شغّلناه بـ UA شكله سكربت.` },
+          ],
+        },
       ]
     }
 ]);

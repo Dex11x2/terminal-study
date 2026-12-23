@@ -1526,7 +1526,309 @@ sed -i.bak "/ ai-agent$/d" authorized_keys
 echo "after remove: $(grep -c ai-agent authorized_keys)"
 wc -l < authorized_keys | tr -d ' '`, expect: [R`256 (ED25519)`, R`from="127.0.0.1,::1",no-agent-forwarding,no-port-forwarding,no-X11-forwarding`, R`after remove: 0`] },
         ],
-      }
+      },
+        {
+          cmd: "من ويندوز للسيرفر: المفتاح بسطر واحد، و BatchMode، وتنصيص بيضيع",
+          title: "من PowerShell على ويندوز لسيرفر لينكس: تحط المفتاح العام بـ pipe لـ ssh (مفيش ssh-copy-id)، وتتأكد إنه شغال بـ BatchMode=yes، وتقفل الباسورد بأمان. وفخين: «The token '&&' is not a valid statement separator» في 5.1، و «Cannot: command not found» لما علامات \" جوه الأمر بتضيع",
+          learn: R`تحط مفتاحك على السيرفر من PowerShell في سطر واحد ([[Get-Content key.pub | ssh … "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 …"]])، وتعرف إن اللي بين التنصيص بيتنفّذ على السيرفر مش عندك. تتأكد إن الدخول بالمفتاح شغال من غير ما يسألك باسورد ([[-o BatchMode=yes]])، وبعدها بس تقفل [[PasswordAuthentication]] بعد [[sshd -t]]. وتفهم ليه [[&&]] بيقع في Windows PowerShell 5.1، وليه أمر فيه [[" "]] جوه [[' ']] بيتكسر على السيرفر من 5.1 وبيشتغل من pwsh 7.`,
+          out: R`قبل المفتاح: [[Permission denied (publickey,password,keyboard-interactive).]] و [[exit=255]]. بعد الـ pipe: [[ok]] و [[-rw------- authorized_keys]]. بعد قفل الباسورد: [[Permission denied (publickey).]] للباسورد، و [[key still ok]]. ومن 5.1: [[bash: line 1: Cannot: command not found]]، ومن pwsh 7.7 نفس السطر طلّع النتيجة.`,
+          desc: R`عايز تدخل سيرفر لينكس بمفتاح بدل الباسورد، وانت على ويندوز. الشات قالك تلصق [[mkdir -p ~/.ssh && echo '…' >> ~/.ssh/authorized_keys]]. لصقته في PowerShell **على جهازك** بالغلط.
+1. **العَرَض الأول:** [[The token '&&' is not a valid statement separator in this version.]]: ده Windows PowerShell 5.1 (مفيهوش [[&&]])، ومحصلش أي حاجة. (في pwsh 7 [[&&]] شغال، والسطر كان هيتنفّذ **على جهازك** مش السيرفر.)
+2. **الطريقة الصح من جهازك:** [[Get-Content key.pub | ssh user@host "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"]]. المفتاح بيعدّي على الـ stdin، واللي بين التنصيص بيتنفّذ في bash على السيرفر.
+3. **[[Permission denied, please try again.]] تلات مرات:** الباسورد غلط. في الـ console القديم [[Ctrl+V]] ممكن ميلصقش في خانة الباسورد (ومبيظهرش حاجة)، فالصق بكليك يمين.
+4. **التأكيد:** [[ssh -o BatchMode=yes user@host echo ok]]: [[BatchMode]] بيمنع أي سؤال، فلو المفتاح مش شغال بيقول [[Permission denied (publickey,…)]] على طول بدل ما يسألك باسورد ويخبّي المشكلة.
+5. **بعدها:** [[PasswordAuthentication no]] و [[sshd -t]] و reload، وانت سايب جلسة مفتوحة.
+6. **الفخ التاني:** أمر زي [['pm2 logs api --nostream | grep -iE "error|Cannot find"']] من 5.1 طلّع [[bash: line 1: Cannot: command not found]]: علامات [["]] ضاعت وهي رايحة لـ [[ssh.exe]]، فالـ [[|]] اللي جوه النمط بقى pipe على السيرفر.`,
+          example: R`Get-Content key.pub | ssh -p 2222 app@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+ssh -p 2222 -i key -o BatchMode=yes app@127.0.0.1 echo ok
+sudo sshd -t && sudo systemctl reload ssh
+ssh app@host 'pm2 logs api --nostream | grep -iE "error|Cannot find|listening"'
+ssh app@host 'pm2 logs api --nostream | grep -iE error\|listening\|Cannot.find'
+ssh app@host 'pm2 logs api --nostream | grep -iE ''error|Cannot find|listening'''`,
+          lines: [
+            R`[[Get-Content key.pub]] بيطبع المفتاح العام، و [[|]] بيبعته لـ stdin بتاع ssh. على السيرفر: [[mkdir -p]] بيعمل الفولدر لو مش موجود، و [[cat >>]] بيضيف اللي جاي من الـ stdin في آخر الملف (من غير ما يمسح مفاتيح قديمة)، و [[chmod 600]] لأن sshd بيرفض الملف لو حد تاني يقدر يكتب فيه. السطر بيسألك الباسورد مرة واحدة.`,
+            R`[[-i key]] المفتاح الخاص، و [[BatchMode=yes]] = ممنوع تسألني أي حاجة. [[ok]] = المفتاح شغال. أي حاجة تانية = لسه.`,
+            R`على السيرفر: [[sshd -t]] بيفحص ملف الإعدادات من غير ما يغيّر حاجة، والـ reload بيحصل بس لو الفحص عدّى (الخدمة اسمها [[ssh]] في Ubuntu و [[sshd]] في توزيعات تانية).`,
+            R`من Windows PowerShell 5.1 ده بيتكسر: علامات [["]] بتضيع، والسيرفر بيشوف [[grep -iE error|Cannot find|listening]].`,
+            R`الحل الأبسط: نمط من غير مسافات ولا [["]]. [[\|]] = «أو» في الـ regex، و [[.]] بدل المسافة (أي حرف).`,
+            R`أو جوه [[' ']] في PowerShell، علامة [[']] بتتكتب [['']] (اتنين ورا بعض)، فالسيرفر بيستلم النمط بين [[' ']].`,
+          ],
+          try: R`شغّل سيرفر SSH في Docker (القسم ١)، واعمل مفتاح جديد في فولدر المعمل، وحطه بالـ pipe من PowerShell، واتأكد بـ [[BatchMode]]. وبعدين جرّب سطر [[grep]] اللي فيه [["]] من [[powershell]] (5.1) ومن [[pwsh]] (7).`,
+          pre: [{ to: "bash/ssh", why: R`[[ssh-keygen]] و [[ssh-copy-id]] والمفتاح العام والخاص أول مرة` }, { to: "sshc/أتمتة SSH من غير باسورد", why: R`لما المفتاح يشتغل، السكربتات بتعتمد على [[BatchMode]]` }, { to: "ps/; و && و ||", why: R`ليه [[&&]] موجود في 7 ومش في 5.1` }],
+          teach: R`## ١. المعمل: سيرفر SSH في Docker على جهازك
+
+~~~bash
+docker run -d --name lab-sshd -p 127.0.0.1:2222:22 alpine:3.20 sh -c '
+  for i in 1 2 3 4 5; do apk add --no-cache openssh bash && break; sleep 3; done
+  ssh-keygen -A
+  adduser -D -s /bin/bash app && echo "app:lab-pass-123" | chpasswd
+  sed -i "s/^#*PasswordAuthentication.*/PasswordAuthentication yes/" /etc/ssh/sshd_config
+  exec /usr/sbin/sshd -D -e'
+docker logs lab-sshd 2>&1 | tail -2
+~~~
+
+~~~text
+Server listening on 0.0.0.0 port 22.
+Server listening on :: port 22.
+~~~
+
+- [[-p 127.0.0.1:2222:22]]: البورت ٢٢ جوه الكونتينر يبان على ٢٢٢٢ على جهازك بس (مش على الشبكة).
+- اللوب حوالين [[apk add]]: النت كان بيقطع، وأول مرة طلع [[openssh (no such package)]] لأن الفهرس مانزلش. التكرار حلّها.
+- [[ssh-keygen -A]]: مفاتيح السيرفر نفسه. و [[app]] مستخدم بباسورد معمل.
+
+وعلى جهازك مفتاح جديد **في فولدر المعمل** (مش [[~/.ssh]] بتاعك)، وملف إعدادات فاضي و known_hosts خاص بالمعمل:
+
+~~~bash
+: > cfg && ssh-keygen -q -t ed25519 -N "" -C "lab-laptop" -f key
+O="-F cfg -o UserKnownHostsFile=kh -o StrictHostKeyChecking=accept-new -p 2222"
+~~~
+
+[[-F cfg]]: متقراش [[~/.ssh/config]] بتاعك. [[UserKnownHostsFile=kh]]: متكتبش في الـ known_hosts بتاعك. ([[-N ""]] = من غير passphrase، للمعمل بس. مفتاحك الحقيقي يبقى عليه passphrase و [[ssh-agent]].)
+
+## ٢. الفخ الأول: لصقت أوامر السيرفر في PowerShell عندك
+
+~~~text powershell -NoProfile (Windows PowerShell 5.1)
+PS> mkdir -p ~/.ssh && echo 'ssh-ed25519 AAAA lab' >> ~/.ssh/authorized_keys
+At line:1 char:17
++ mkdir -p ~/.ssh && echo 'ssh-ed25519 AAAA lab' >> ~/.ssh/authorized_k ...
++                 ~~
+The token '&&' is not a valid statement separator in this version.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+~~~
+
+- ده خطأ **قراية** (ParserError): السطر ماتنفّذش خالص، ولا حتى [[mkdir]]. كويس إنه وقع.
+- [[&&]] دخل PowerShell في نسخة 7. في pwsh 7 نفس السطر كان هيشتغل **على جهازك**: [[mkdir -p ~/.ssh]] على ويندوز، والمفتاح يتكتب في ملف على اللابتوب. مفيش خطأ، ومفيش حاجة اتعملت على السيرفر.
+- القاعدة: أوامر السيرفر تتكتب **بعد** ما تدخل السيرفر (البرومبت بيبقى [[app@server:~$]])، أو جوه التنصيص بتاع [[ssh]] زي الجاي.
+
+## ٣. قبل المفتاح: BatchMode بيقولك الحقيقة
+
+~~~text ssh $O -i key -o BatchMode=yes app@127.0.0.1 echo ok; echo "exit=$?"
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+app@127.0.0.1: Permission denied (publickey,password,keyboard-interactive).
+exit=255
+~~~
+
+من غير [[BatchMode]]، ssh كان هيسألك الباسورد، وانت تكتبه وتدخل، وتفتكر المفتاح شغال. [[BatchMode=yes]] بيقول «لو مش هتعرف تدخل من غير ما تسألني، افشل». والقوسين بيقولوا السيرفر بيقبل إيه: [[publickey]] و [[password]] و [[keyboard-interactive]]. [[exit=255]] = ssh نفسه فشل (مش الأمر اللي على السيرفر).
+
+## ٤. الباسورد الغلط
+
+~~~text (الباسورد غلط، ومن غير المفتاح)
+Permission denied, please try again.
+Permission denied, please try again.
+app@127.0.0.1: Permission denied (publickey,password,keyboard-interactive).
+~~~
+
+تلات محاولات (رقم افتراضي في sshd) والتالتة بتقفل. لو متأكد إنك بتكتبه صح: خانة الباسورد مبتعرضش حاجة، و [[Ctrl+V]] في console قديم ممكن ميلصقش. الصق بكليك يمين، أو اكتبه بإيدك. ولو لوحة الـ VPS فيها «Browser terminal»، ادخل منها وحط المفتاح من هناك.
+
+(في المعمل الباسورد اتبعت بـ [[SSH_ASKPASS]] و [[SSH_ASKPASS_REQUIRE=force]]: برنامج صغير بيطبع الباسورد بدل ما تكتبه، عشان التجربة تتعاد من غير إيد. متستخدمهاش بباسورد حقيقي محطوط في ملف.)
+
+## ٥. حط المفتاح بسطر واحد
+
+~~~bash
+cat key.pub | ssh $O -o PubkeyAuthentication=no app@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+ssh $O -i key -o BatchMode=yes app@127.0.0.1 echo ok
+ssh $O -i key -o BatchMode=yes app@127.0.0.1 'ls -l ~/.ssh/authorized_keys; wc -l < ~/.ssh/authorized_keys'
+~~~
+
+~~~text
+ok
+-rw-------    1 app      app             92 Dec 23 00:32 /home/app/.ssh/authorized_keys
+1
+~~~
+
+- اللي بين التنصيص بيتنفّذ في bash **على السيرفر**. [[~]] هناك = [[/home/app]].
+- [[cat >>]] على السيرفر بيقرا اللي جاي في الـ stdin بتاع ssh، وده المفتاح اللي [[cat key.pub]] بعته.
+- [[-rw-------]]: صاحب الملف بس. لو الملف أو الفولدر مفتوحين للكتابة لغيرك، sshd بيتجاهل المفتاح (والرسالة في لوج السيرفر، مش عندك).
+
+ونفس الحركة من **pwsh** بـ [[ssh.exe]] بتاع ويندوز، لمفتاح تاني (والدخول بالأول):
+
+~~~text pwsh 7.7 (OpenSSH_for_Windows_9.5p2)
+PS> Get-Content key2.pub | ssh.exe -F cfg -o UserKnownHostsFile=kh -p 2222 -i key app@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"; "exit=$LASTEXITCODE"
+exit=0
+PS> ssh.exe -F cfg -o UserKnownHostsFile=kh -p 2222 -i key2 -o BatchMode=yes app@127.0.0.1 "wc -l < ~/.ssh/authorized_keys"
+2
+~~~
+
+على جهازك الحقيقي المفتاح في [[$env:USERPROFILE\.ssh\id_ed25519.pub]]. وفي Git Bash فيه [[ssh-copy-id]] بيعمل نفس الحاجة.
+
+## ٦. اقفل الباسورد، بالترتيب ده
+
+~~~bash
+ssh $O -i key -o BatchMode=yes app@127.0.0.1 true && echo "key works, safe to turn passwords off"
+# على السيرفر (في المعمل بـ docker exec، وعلى VPS بـ sudo):
+sed -i "s/^PasswordAuthentication yes/PasswordAuthentication no/; s/^#*KbdInteractiveAuthentication.*/KbdInteractiveAuthentication no/" /etc/ssh/sshd_config
+sshd -t && echo "config ok" && kill -HUP 1
+~~~
+
+~~~text
+key works, safe to turn passwords off
+config ok
+~~~
+
+~~~text بعدها: الباسورد، والمفتاح
+app@127.0.0.1: Permission denied (publickey).
+key still ok
+~~~
+
+- **الترتيب:** المفتاح يتأكد بـ BatchMode **الأول**. لو قفلت الباسورد والمفتاح مش شغال، اتقفلت بره السيرفر.
+- [[sshd -t]] قبل الـ reload. سطر غلط في الملف:
+
+~~~text
+/etc/ssh/sshd_config line 122: unsupported option "maybe".
+~~~
+
+  والـ [[&&]] بيمنع الـ reload، فالسيرفر بيفضل شغال بالإعدادات القديمة.
+- [[kill -HUP 1]] في الكونتينر (sshd هو البروسس رقم ١). على VPS بـ systemd: [[sudo systemctl reload ssh]].
+- القوسين بقوا [[(publickey)]] بس: السيرفر مبقاش بيقبل باسورد.
+- **سيب جلسة مفتوحة** وانت بتعدّل، وجرّب من جلسة جديدة. لو حاجة باظت، صلّح من القديمة.
+- في Ubuntu فيه ملفات في [[/etc/ssh/sshd_config.d/]] (زي ملف cloud-init) ممكن تكتب [[PasswordAuthentication yes]] وتغلب الملف الأساسي (من وثائق Ubuntu). [[sudo sshd -T | grep -i passwordauth]] بيطبع القيمة اللي sshd هيستخدمها فعلًا.
+
+## ٧. الفخ التاني: علامات " بتضيع في الطريق لـ ssh.exe
+
+على السيرفر برنامج اسمه [[pm2]] (هنا سكربت معمل بيطبع ٣ سطور لوج). عايز السطور اللي فيها [[error]] أو [[Cannot find]] أو [[listening]]:
+
+~~~powershell q.ps1
+$ssh = 'C:\Windows\System32\OpenSSH\ssh.exe'
+$o = @('-F','cfg','-o','UserKnownHostsFile=kh','-p','2222','-i','key','-o','BatchMode=yes','app@127.0.0.1')
+"== PS $($PSVersionTable.PSVersion) mode=$PSNativeCommandArgumentPassing"
+'--- A: double quotes inside single quotes'
+& $ssh @o 'pm2 logs api --nostream | grep -iE "error|Cannot find|listening"'
+'--- B: pattern without spaces or quotes'
+& $ssh @o 'pm2 logs api --nostream | grep -iE error\|listening\|Cannot.find'
+"--- C: single quotes doubled"
+& $ssh @o 'pm2 logs api --nostream | grep -iE ''error|Cannot find|listening'''
+~~~
+
+~~~text powershell -NoProfile -File q.ps1   (Windows PowerShell 5.1)
+== PS 5.1.26100.10248 mode=
+--- A: double quotes inside single quotes
+bash: line 1: Cannot: command not found
+bash: line 1: listening: command not found
+--- B: pattern without spaces or quotes
+0|api | Server listening on port 3000
+0|api | Error: Cannot find module x
+--- C: single quotes doubled
+0|api | Server listening on port 3000
+0|api | Error: Cannot find module x
+~~~
+
+~~~text pwsh -NoProfile -File q.ps1   (pwsh 7.7)
+== PS 7.7.1 mode=Windows
+--- A: double quotes inside single quotes
+0|api | Server listening on port 3000
+0|api | Error: Cannot find module x
+...
+~~~
+
+اللي حصل في A على 5.1:
+
+1. PowerShell بيبني سطر أوامر نصّي لـ [[ssh.exe]] (البرامج العادية في ويندوز بتاخد سطر واحد وتقسمه بنفسها).
+2. 5.1 بيحط الـ argument بين [["]] من غير ما يهرّب الـ [["]] اللي جواه، فـ [[ssh.exe]] بيقسم السطر غلط والعلامات بتختفي.
+3. السيرفر استلم [[pm2 logs api --nostream | grep -iE error|Cannot find|listening]]: تلات pipes. [[Cannot find]] و [[listening]] بقوا أسامي أوامر: [[command not found]].
+
+**إزاي تعرف إن ده السبب:** الأمر اللي قبل أول [[|]] اشتغل، والكلمات اللي في الخطأ ([[Cannot]]، [[listening]]) **من جوه النمط بتاعك**. يعني المشكلة في التنصيص عندك، مش في السيرفر.
+
+**pwsh 7.3 والأحدث** بيهرّب العلامات صح (المتغير [[$PSNativeCommandArgumentPassing]] قيمته [[Windows]] على ويندوز). ولو حد رجّعه لـ [[Legacy]]:
+
+~~~text pwsh 7.7 و $PSNativeCommandArgumentPassing = "Legacy"
+--- A: double quotes inside single quotes
+bash: line 1: Cannot: command not found
+bash: line 1: listening: command not found
+~~~
+
+| الحل | يشتغل في | ليه |
+|---|---|---|
+| B: نمط من غير مسافات ولا [["]] | 5.1 و 7 و Git Bash | مفيش حاجة تتهرّب |
+| C: [['']] جوه [[' ']] | 5.1 و 7 | السيرفر بيستلم النمط بين [[' ']]، و bash هناك بيحميه |
+| شغّل الأمر من Git Bash | Git Bash | bash بيبعت الـ argument زي ما هو (جرّبته: نفس السطور) |
+| pwsh 7.3+ | 7 بس | التهريب اتصلّح |
+| سكربت على السيرفر ([[ssh host ./logs.sh]]) | كله | مفيش تنصيص معقد بيعدّي خالص |
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تنسخ المفتاح وتلصقه في [[nano]] على السيرفر | بيشتغل، بس السطر الطويل بيتقسم أو بيتقص وانت بتلصق، والمفتاح يبوظ من غير رسالة |
+| تقفل الباسورد قبل BatchMode | لو المفتاح مش شغال، اتقفلت بره |
+| [[chmod 777 ~/.ssh]] «عشان يشتغل» | sshd بيرفض المفاتيح لما الملفات مفتوحة لغيرك |
+| تصلّح [[command not found]] على السيرفر (تسطّب حاجة) | الكلمة من جوه النمط بتاعك: التنصيص هو المشكلة |`,
+          deep: {
+            why: R`ssh بيبعت الأمر للسيرفر كنص واحد، وبيعدّي الـ stdin زي ما هو، فده بيخليك تحط ملف على السيرفر بـ pipe من غير أي أداة. والـ BatchMode بيشيل الاحتمال الوحيد اللي بيخبّي المشكلة (إنك تدخل بالباسورد وتفتكره المفتاح). وفخ التنصيص بييجي من إن ويندوز بيدّي البرامج سطر نصّي واحد، وكل shell بيبني السطر ده بطريقته، و 5.1 كان بيبنيه غلط لما يكون فيه [["]] جوه.`,
+            how: R`(١) [[Get-Content key.pub | ssh host "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"]]. (٢) [[ssh -o BatchMode=yes host echo ok]]. (٣) على السيرفر: [[PasswordAuthentication no]]، و [[sshd -t]]، و [[sshd -T | grep passwordauth]]، و reload، وجلسة قديمة مفتوحة. (٤) أمر فيه [[|]] أو [["]] من 5.1: نمط من غير مسافات، أو [['']]، أو Git Bash، أو سكربت على السيرفر. (٥) لو الكلمة اللي في [[command not found]] من جوه نمطك، المشكلة في التنصيص عندك: جرّب نفس السطر من Git Bash أو pwsh 7 قبل ما تلمس السيرفر.`,
+            when: R`أول مرة تدخل VPS جديد، أو بتضيف جهاز تاني لسيرفر، أو بتقفل الدخول بالباسورد بعد ما لاقيت محاولات كتير في اللوج، أو بتشغّل أوامر سريعة على السيرفر من PowerShell (لوج، حالة خدمة).`,
+            mistakes: R`- تلصق أوامر السيرفر في PowerShell عندك.
+- تقول «المفتاح شغال» لأنك دخلت (وانت دخلت بالباسورد).
+- تقفل الباسورد من غير [[sshd -t]] ومن غير جلسة احتياطي.
+- [[>]] بدل [[>>]]: بيمسح المفاتيح اللي كانت موجودة.
+- تنسى ملفات [[sshd_config.d]] اللي بتغلب.
+- تدوّر على [[Cannot]] على السيرفر وهو جزء من نمطك.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: [[ssh]] بتاع Git Bash (OpenSSH 10.6p2) و [[ssh.exe]] بتاع ويندوز (OpenSSH_for_Windows 9.5p2) من pwsh 7.7.1 و Windows PowerShell 5.1، ضد سيرفر [[alpine:3.20]] فيه openssh على [[127.0.0.1:2222]]، بمفاتيح وملف known_hosts وإعدادات في فولدر المعمل (من غير ما نلمس [[~/.ssh]]). [[systemctl reload ssh]] وملفات [[sshd_config.d]] في Ubuntu من وثائق Ubuntu (المعمل استخدم [[kill -HUP 1]]). سطر [[mkdir -p ~/.ssh && …]] في pwsh 7 متشغّلش عشان ميكتبش في بروفايل الجهاز.`,
+          ref: [
+            { t: "ssh(1): BatchMode, -i, -F", url: "https://man.openbsd.org/ssh" },
+            { t: "sshd_config(5): PasswordAuthentication, KbdInteractiveAuthentication", url: "https://man.openbsd.org/sshd_config" },
+            { t: "sshd(8): -t and -T", url: "https://man.openbsd.org/sshd" },
+            { t: "about_Parsing: passing arguments to native commands ($PSNativeCommandArgumentPassing)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_parsing" },
+            { t: "OpenSSH key management on Windows", url: "https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement" },
+            { t: "Ubuntu Server: OpenSSH server", url: "https://documentation.ubuntu.com/server/how-to/security/openssh-server/" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من Windows PowerShell 5.1، أنهي سطر من دول هيوصل للسيرفر سليم؟ (أ) [[ssh h 'grep -c "a b" f']] (ب) [[ssh h 'grep -c a.b f']] (ج) [[ssh h 'grep -c ''a b'' f']]. وليه؟`, done: R`قلت (ب) و (ج)، وعرفت إن (أ) هيوصل [[grep -c a b f]] (تلات arguments).`, sol: R`**الإجابة:** (ب) و (ج).
+
+جرّبتها من 5.1 على ملف [[f]] على السيرفر فيه سطرين ([[a b]] و [[ab]]):
+
+~~~text
+(a)
+f:2
+grep: b: No such file or directory
+(b)
+1
+(c)
+1
+~~~
+
+- (أ): 5.1 شال علامات [["]] اللي جوه، فالسيرفر استلم [[grep -c a b f]]: [[grep]] دوّر على [[a]] في ملفين [[b]] و [[f]]. [[b]] مش موجود، و [[f:2]] = السطرين فيهم [[a]]. رقم غلط **ومعاه** خطأ، بس لو الخطأ اتبلع في سكربت هتصدّق الـ ٢.
+- (ب): [[.]] في الـ regex = أي حرف، فبتطابق [[a b]] من غير مسافة في الأمر.
+- (ج): [[''a b'']] جوه [[' ']] بتاعة PowerShell = [['a b']]، والسيرفر بيستلمها بين [[' ']].
+
+اتجرّبت الحالة A بالظبط في الشرح (القسم ٧): [[bash: line 1: Cannot: command not found]] من 5.1، والنتيجة الصح من B و C.` },
+            { lvl: 'تطبيق', t: R`**ابني:** من pwsh، اعمل مفتاح تاني ([[key2]])، وحطه على سيرفر المعمل بالـ pipe وانت داخل بالمفتاح الأول، واثبت بـ BatchMode إن [[key2]] لوحده بيدخل وإن الملف فيه سطرين.`, done: R`[[exit=0]] بعد الإضافة، و [[2]] من [[wc -l]] وانت داخل بـ [[key2]].`, sol: R`~~~powershell
+ssh-keygen -q -t ed25519 -N '""' -C "lab-desktop" -f key2      # من pwsh: '""' = باسورد فاضي
+Get-Content key2.pub | ssh.exe -F cfg -o UserKnownHostsFile=kh -p 2222 -i key app@127.0.0.1 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"; "exit=$LASTEXITCODE"
+ssh.exe -F cfg -o UserKnownHostsFile=kh -p 2222 -i key2 -o BatchMode=yes app@127.0.0.1 "wc -l < ~/.ssh/authorized_keys"
+~~~
+
+~~~text
+exit=0
+2
+~~~
+
+- الدخول هنا بـ [[-i key]] (المفتاح الأول)، فمفيش سؤال باسورد، والسطر يتعاد في سكربت.
+- [[>>]] مش [[>]]: الأول بيضيف. [[>]] كان هيمسح [[key]] من السيرفر، وتتقفل بره لو [[key2]] فيه مشكلة.
+- [[-i key2 -o BatchMode=yes]]: الدليل إن [[key2]] لوحده كفاية.
+- [[-N '""']] من pwsh 7.7: اتجرّب، والمفتاح اتعمل من غير passphrase ([[ssh-keygen -y -P '""' -f key3]] قرا المفتاح العام من غير ما يسأل). في Git Bash بتتكتب [[-N ""]].` },
+            { lvl: 'تحدي', t: R`**رتّب وصلّح:** زميلك عايز يقفل الباسورد، وكتب الخطوات دي بالترتيب ده: (١) [[sed -i 's/yes/no/' /etc/ssh/sshd_config]] (٢) [[systemctl restart ssh]] (٣) يقفل الجلسة (٤) يجرّب المفتاح. لاقي ٤ مشاكل واكتب الترتيب الصح بأوامره.`, done: R`لقيت: المفتاح مش متجرّب الأول، و [[sed]] بيغيّر كل [[yes]] في الملف، ومفيش [[sshd -t]]، وقفل الجلسة قبل التجربة.`, sol: R`**المشاكل:**
+
+1. المفتاح بيتجرّب **في الآخر**. لو مش شغال، هو برّه السيرفر خلاص.
+2. [[s/yes/no/]] بيغيّر أول [[yes]] في **كل سطر**، مش سطر الباسورد بس (فيه سطور تانية فيها yes). لازم يحدد السطر: [[s/^PasswordAuthentication yes/PasswordAuthentication no/]].
+3. مفيش [[sshd -t]]: ملف فيه غلطة + restart = ممكن sshd ميقومش.
+4. قفل الجلسة قبل التجربة من جلسة جديدة.
+
+**الترتيب الصح:**
+
+~~~bash
+ssh -o BatchMode=yes -i ~/.ssh/id_ed25519 app@host true && echo "key ok"     # (١) من جهازك
+# (٢) في جلسة مفتوحة على السيرفر، وتسيبها مفتوحة:
+sudo sed -i 's/^#*PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config
+sudo sshd -t && sudo sshd -T | grep -i '^passwordauthentication'               # (٣) فحص + القيمة الفعلية
+sudo systemctl reload ssh                                                      # (٤) reload مش restart
+ssh -o BatchMode=yes app@host echo ok                                          # (٥) من جلسة جديدة
+~~~
+
+في المعمل: [[sshd -t]] على سطر غلط طلّع [[/etc/ssh/sshd_config line 122: unsupported option "maybe".]]، وبعد الإعداد الصح الباسورد بقى [[Permission denied (publickey).]] والمفتاح [[key still ok]]. و [[reload]] بيخلّي الجلسات المفتوحة شغالة.` },
+          ],
+        },
     ]
   }
 ]);

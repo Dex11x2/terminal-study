@@ -4142,6 +4142,297 @@ ghost: missing
 - اللي الوهمي **مش** بيختبره: إن GitHub بيرجّع 404 كمان لريبو private انت مش عندك صلاحية عليه (مش 403)، حسب وثائق GitHub. لو سكربتك بيقول «missing»، ممكن يكون موجود ومخفي عنك.` },
           ],
         },
+        {
+          cmd: "سكربت انتظار الـ CI قال «عدّى» وهو ماشافش حاجة",
+          title: "سكربت بيستنى الـ CI قال «CI done» و exit 0، والحقيقة إن gh كان فاشل أو القايمة فاضية: الانتظار يتأكد إن الأمر نجح، ويفرّق «فاضي» عن «خلص»، ويدوّر على completed/success مش على غياب كلمة. و job اتلغى من غير ولا step",
+          learn: R`تعرف ليه حلقة بتعدّ [[queued|in_progress]] وتخرج لما العدد صفر بتنجح غلط في حالتين (gh فشل، أو [[--commit]] بالهاش القصير رجّع [[[]]])، وتكتب حلقة انتظار بتفحص رقم خروج [[gh]] الأول، وبتعتبر القايمة الفاضية «لسه»، وبتخرج بـ 0 بس لما كل run يبقى [[completed success]]، وبحد أقصى. وتعرف تقرا job اتلغى من غير ولا step (الـ runner ماستلمش الشغل) وتعيده بـ [[gh run rerun --failed]].`,
+          out: R`السكربت الغلط: [[CI done]] و [[exit=0]] والسيرفر مقفول، ونفس الكلام بالهاش القصير. السكربت الصح: [[try 1: gh failed: failed to get runs: …]] و [[gave up after 2 tries]] و [[exit=2]]، و [[not green: lessons]] و [[exit=1]] لما run اتلغى، و [[all green: 2 runs]] و [[exit=0]].`,
+          desc: R`بعد push، سكربت بيلف على [[gh run list]] ويخرج لما «مفيش حاجة لسه شغالة». خرج بسرعة وقال [[CI done]]، فكمّلت. الـ runs كانت لسه شغالة، وواحد منهم اتلغى بعدها.
+1. **العَرَض:** [[CI done]] و exit 0 في أول لفة.
+2. **التضييق:** شغّلت [[gh run list]] بإيدك: [[failed to get runs: … proxyconnect tcp …]] و exit 1 (النت وقع لحظتها). ومرة تانية بالهاش القصير: [[[]]] و exit 0.
+3. **السبب:** السكربت بيدوّر على **غياب** كلمة ([[grep -c 'queued|in_progress']] = 0). سطر الخطأ مفيهوش الكلمة، والقايمة الفاضية مفيهاش الكلمة، فالاتنين «خلصوا».
+4. **الحل:** اسأل الأمر نجح ولا لأ ([[if ! out=$(gh …)]])، والقايمة الفاضية = «لسه» مش «خلص»، والخروج بنجاح بس لما تلاقي القيمة اللي انت عايزها ([[completed success]]) في كل سطر، وحد أقصى للفّات.
+5. **حالة معاها:** job على macOS اتلغى بعد ١٥ دقيقة من غير ولا step: الـ runner ماستلمش الشغل، مش الكود. [[gh run rerun RUN --failed]] بيعيد الواقع والملغي بس.`,
+          example: R`gh run list --commit "$SHA" --json status --jq '.[].status' 2>&1 | grep -cE 'queued|in_progress|waiting'
+sha=$(git rev-parse --verify "$1^{commit}") || exit 2
+if ! out=$(gh run list --commit "$sha" --json status,conclusion,name --jq '.[] | "\(.status) \(.conclusion) \(.name)"' 2>&1); then continue; fi
+if [ -z "$out" ]; then continue; fi
+printf '%s\n' "$out" | grep -qv '^completed ' && continue
+gh run rerun 7102 --failed`,
+          lines: [
+            R`السطر الغلط: بيعدّ السطور اللي فيها كلمة «شغال». لو gh طبع خطأ (و [[2>&1]] دخّله في نفس الـ pipe)، أو القايمة فاضية، العدد = 0، والحلقة بتخرج كأن كله خلص.`,
+            R`أول حاجة: الهاش الكامل. [[--commit]] بيقارن الأربعين حرف، و [[^{commit}]] بيرفض أي اسم مش commit. لو الاسم غلط، اخرج بـ 2 بدل ما تلف على قايمة فاضية للأبد.`,
+            R`[[out=$(…)]] جوه [[if !]]: الـ [[if]] بيشوف رقم خروج [[gh]] نفسه (مفيش pipe هنا). فشل = استنى وجرّب تاني، مش «خلص». و [[--jq]] بيطلّع كل run في سطر: الحالة والنتيجة والاسم.`,
+            R`مفيش ولا سطر = مفيش runs لسه (الـ workflow لسه ماتسجلش، أو الهاش غلط). ده «لسه»، مش «خلص».`,
+            R`لو فيه أي سطر مش بادئ بـ [[completed ]]، فيه run لسه شغال. [[grep -qv]]: صامت، ونجاحه معناه «لقيت سطر مش مطابق».`,
+            R`بيعيد الـ jobs اللي فشلت **أو اتلغت** بس في الـ run ده، والناجح بيفضل زي ما هو.`,
+          ],
+          try: R`ابني الـ API الوهمي اللي تحت، وشغّل السكربت الغلط مرة والسيرفر مقفول ومرة بالهاش القصير، وشوفه بيقول [[CI done]] في الاتنين. وبعدين شغّل [[wait-ci.sh]] على نفس الحالات، وعلى run متلغي، وعلى كله أخضر.`,
+          pre: [{ to: "git/جرّب gh (أو أي CLI) على API وهمي بدل الحقيقي", why: R`المعمل هنا هو نفس الـ API الوهمي، بمسار runs زيادة` }, { to: "git/gh run", why: R`[[gh run list]] و [[rerun]] وفخ الهاش القصير أول مرة` }, { to: "git/git push | tail -1 قال Everything up-to-date والـ push فشل", why: R`نفس العيلة: آخر سطر أو غياب كلمة مش دليل نجاح` }],
+          teach: R`## ١. المعمل: API وهمي فيه runs
+
+نفس السيرفر الوهمي بتاع درس «جرّب gh على API وهمي»، بمسارين زيادة: لستة الـ workflows، ولستة الـ runs بتتقري من ملف [[runs.json]] في كل طلب (عشان تغيّر الحالة وانت شغال):
+
+~~~js fake.js
+// fake GitHub API for the wait lab: runs come from runs.json, read on every request
+const http = require('http'), fs = require('fs');
+const port = +process.argv[2] || 8793;
+const routes = {
+  'GET /repos/lab-org/shop/actions/workflows': () => ({ total_count: 2, workflows: [
+    { id: 1, name: 'ci', path: '.github/workflows/ci.yml', state: 'active' },
+    { id: 2, name: 'lessons', path: '.github/workflows/lessons.yml', state: 'active' }] }),
+  'GET /repos/lab-org/shop/actions/runs': u => {
+    const all = JSON.parse(fs.readFileSync('runs.json', 'utf8'));
+    const sha = u.searchParams.get('head_sha');               // GitHub compares the FULL sha
+    const runs = sha ? all.filter(r => r.head_sha === sha) : all;
+    return { total_count: runs.length, workflow_runs: runs };
+  },
+};
+http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://' + req.headers.host);
+  const key = req.method + ' ' + u.pathname;
+  const route = routes[key];
+  console.log(route ? 200 : 404, key + u.search);
+  res.writeHead(route ? 200 : 404, { 'content-type': 'application/json', 'x-oauth-scopes': 'repo' });
+  res.end(JSON.stringify(route ? route(u) : { message: 'Not Found (fake)' }));
+}).listen(port, () => console.log('fake api on', port));
+~~~
+
+- [[head_sha]]: ده اللي [[gh run list --commit X]] بيبعته. الوهمي بيقارن بالمساواة الكاملة زي GitHub، فالهاش القصير مبيطابقش حاجة.
+- مسار الـ workflows: [[gh run list]] بيطلبه عشان يعرض أسامي الـ workflows. من غيره: [[failed to get runs: HTTP 404: Not Found (fake)]] (ده اللي حصل أول مرة، واللوج قال المسار الناقص).
+
+~~~bash
+git init -q -b main . && git commit -q --allow-empty -m "docs: hours"
+git remote add origin https://github.localhost/lab-org/shop.git
+node fake.js 8793 > fake.log 2>&1 &
+export GH_HOST=github.localhost GH_TOKEN=lab-token-123 GH_CONFIG_DIR="$PWD/ghcfg" HTTP_PROXY=http://127.0.0.1:8793
+gh run list --commit "$(git rev-parse HEAD)" --json name,status,conclusion
+gh run list --commit "$(git rev-parse --short HEAD)" --json name,status
+~~~
+
+~~~text
+[{"conclusion":"success","name":"ci","status":"completed"},{"conclusion":"","name":"lessons","status":"in_progress"}]
+[]
+~~~
+
+[[runs.json]] فيه run اسمه [[ci]] خلص، و [[lessons]] لسه شغال (عملته بسكربت node صغير بيكتب الهاش الحالي في كل run). والهاش القصير: [[[]]] و exit 0، من غير ولا كلمة خطأ.
+
+## ٢. السكربت الغلط
+
+~~~bash wait-bad.sh
+SHA=$1
+while :; do
+  n=$(gh run list --commit "$SHA" --json status --jq '.[].status' 2>&1 | grep -cE 'queued|in_progress|waiting')
+  [ "$n" = 0 ] && break
+  sleep "$__{WAIT:-20}"
+done
+echo "CI done"
+~~~
+
+شكله معقول: طول ما فيه run حالته «في الطابور» أو «شغال» أو «مستني»، استنى. جرّبه في الحالتين اللي حصلوا فعلًا:
+
+~~~text bash wait-bad.sh c74cc66   (هاش قصير، و lessons لسه in_progress)
+CI done
+exit=0
+~~~
+
+~~~text bash wait-bad.sh <الهاش الكامل>   (السيرفر الوهمي مقفول، زي نت وقع)
+CI done
+exit=0
+~~~
+
+ده الخطأ اللي gh طبعه في الحالة التانية، لو شغّلته لوحده:
+
+~~~text gh run list --commit <sha> --json status; echo "exit=$?"
+failed to get runs: Get "http://api.github.localhost/repos/lab-org/shop/actions/runs?exclude_pull_requests=true&head_sha=c74cc66679911df63369f5b7d23f71d9b3cfebe9&per_page=20": proxyconnect tcp: dial tcp 127.0.0.1:8793: connectex: No connection could be made because the target machine actively refused it.
+exit=1
+~~~
+
+الحالتين بيوصلوا لنفس النتيجة من طريقين:
+
+| الحالة | ناتج gh | [[grep -c]] | السكربت فهم |
+|---|---|---|---|
+| هاش قصير | [[[]]] (ولا سطر بعد [[--jq]]) | 0 | «مفيش حاجة شغالة» = خلص |
+| النت وقع | سطر [[failed to get runs]] | 0 (مفيهوش [[in_progress]]) | «مفيش حاجة شغالة» = خلص |
+| شغال فعلًا | [[completed]] و [[in_progress]] | 1 | استنى (الحالة الوحيدة اللي اشتغل فيها صح) |
+
+**القاعدة:** غياب الكلمة اللي بتدوّر عليها مش دليل على حاجة. ممكن تكون غايبة لأن مفيش ناتج أصلًا.
+
+## ٣. السكربت الصح
+
+~~~bash wait-ci.sh
+sha=$(git rev-parse --verify "$1^{commit}") || exit 2; tries=$__{2:-60}
+for i in $(seq 1 "$tries"); do
+  if ! out=$(gh run list --commit "$sha" --json status,conclusion,name --jq '.[] | "\(.status) \(.conclusion) \(.name)"' 2>&1); then
+    echo "try $i: gh failed: $__{out:0:60}..." >&2; sleep "$__{WAIT:-20}"; continue
+  fi
+  if [ -z "$out" ]; then echo "try $i: no runs for $sha yet" >&2; sleep "$__{WAIT:-20}"; continue; fi
+  if printf '%s\n' "$out" | grep -qv '^completed '; then echo "try $i: still running" >&2; sleep "$__{WAIT:-20}"; continue; fi
+  bad=$(printf '%s\n' "$out" | grep -v '^completed success ' | cut -d' ' -f3-)
+  if [ -z "$bad" ]; then echo "all green: $(printf '%s\n' "$out" | wc -l | tr -d ' ') runs"; exit 0; fi
+  echo "not green: $bad"; exit 1
+done
+echo "gave up after $tries tries" >&2; exit 2
+~~~
+
+كل سطر بيقفل باب من اللي فوق:
+
+- **السطر الأول:** الهاش الكامل من أي اسم ([[HEAD]]، [[c74cc66]]، اسم فرع). اسم غلط: [[fatal: Needed a single revision]] و exit 2 على طول.
+- **[[if ! out=$(…)]]:** فشل gh = محاولة ضايعة، مش نتيجة. [[$__{out:0:60}]] أول ٦٠ حرف من الخطأ بس عشان اللوج ميتملاش.
+- **[[-z "$out"]]:** القايمة الفاضية = «لسه». (لو فضلت فاضية للآخر، الحد الأقصى هيوقفها برسالة واضحة.)
+- **[[grep -qv '^completed ']]:** أي run مش خالص = استنى.
+- **[[bad=…]]:** كله خلص، بس خلص إزاي؟ أي سطر مش [[completed success]] اسمه بيتطبع. [[cancelled]] و [[failure]] و [[timed_out]] و [[skipped]] كلهم «مش أخضر».
+- **التلات أرقام خروج:** 0 = أخضر، 1 = خلص ومش أخضر، 2 = ماقدرتش أعرف (gh فاشل، أو مفيش runs، أو اسم غلط). اللي بينادي السكربت يفرّق بينهم.
+
+النتايج ([[WAIT=1]] عشان المعمل يخلص بسرعة):
+
+~~~text bash wait-ci.sh <hash> 2   (السيرفر مقفول)
+try 1: gh failed: failed to get runs: Get "http://api.github.localhost/repos/l...
+try 2: gh failed: failed to get runs: Get "http://api.github.localhost/repos/l...
+gave up after 2 tries
+exit=2
+~~~
+
+~~~text bash wait-ci.sh c74cc66 2   (lessons لسه شغال)
+try 1: still running
+try 2: still running
+gave up after 2 tries
+exit=2
+~~~
+
+~~~text bash wait-ci.sh c74cc66 1   (ci و release نجحوا، و lessons اتلغى)
+not green: lessons
+exit=1
+~~~
+
+~~~text bash wait-ci.sh HEAD 1   (الاتنين نجحوا)
+all green: 2 runs
+exit=0
+~~~
+
+لاحظ إن الهاش القصير بقى شغال: السطر الأول حوّله للكامل.
+
+## ٤. حالة: job اتلغى من غير ولا step
+
+الـ CI فيه ٤ workflows. تلاتة عدّوا، والرابع فيه job على macOS حالته [[cancelled]] بعد ١٥ دقيقة بالظبط. الإغراء: «تلاتة من أربعة، يبقى تمام». السكربت الصح قال [[not green]]، فبصّيت:
+
+~~~bash
+gh run view 7102 --json jobs --jq '.jobs[] | "\(.name) \(.conclusion) steps=\(.steps | length)"'
+gh api repos/OWNER/REPO/check-runs/JOB_ID/annotations --jq '.[].message'
+gh run rerun 7102 --failed
+~~~
+
+- [[steps=0]]: الـ job ماشتغلش فيه ولا خطوة، ولا حتى [[Set up job]]. يعني كودك ماتشغلش أصلًا، فده مش اختبار فاشل.
+- الـ annotations (ملاحظات GitHub على الـ job) قالت إن الـ job [[was not acquired by Runner of type hosted even after multiple attempts]]، ومعاها ملاحظة إن runners بتاعة macOS arm64 عليها زحمة. يعني GitHub مالقاش جهاز فاضي يشغّله.
+- [[--failed]] بيعيد الـ jobs اللي فشلت أو اتلغت بس. الإعادة الأولى ممكن تتلغي بنفس السبب لو الزحمة لسه موجودة: استنى شوية وأعد، وشغّل [[wait-ci.sh]] تاني على نفس الـ commit.
+
+| البديل | ليه لأ |
+|---|---|
+| تعتبره ناجح لأن ٣ من ٤ عدّوا | الرابع ماتشغلش. ممكن يكون هو اللي كان هيلاقي المشكلة (درس مبيشتغلش على macOS مثلًا) |
+| [[gh run rerun 7102]] من غير [[--failed]] | بيعيد اللي نجح كمان، وقت ودقايق CI على الفاضي |
+| تعدّل الكود وترفع عشان «يتعاد» | commit جديد ملوش علاقة بالمشكلة، والتاريخ بيتوسّخ |
+
+## ٥. القاعدة لأي حلقة انتظار
+
+1. الأمر نفسه نجح؟ (رقم الخروج، مش شكل الناتج)
+2. فيه ناتج أصلًا؟ (فاضي = لسه، أو غلط في السؤال)
+3. دوّر على القيمة اللي **عايزها** ([[completed success]])، مش على غياب اللي مش عايزه.
+4. حد أقصى، وأرقام خروج مختلفة لـ «نجح» و «فشل» و «ماعرفتش».
+
+وده نفس درس [[git push | tail -1]]: آخر سطر، أو غياب كلمة، مش دليل.`,
+          deep: {
+            why: R`الحلقات دي بتتكتب وكل حاجة شغالة، فبتتجرّب على الحالة السعيدة بس. وأسهل شرط تكتبه هو «لو مفيش X، خلصنا»، وده بيعدّي أي فشل بيمسح X: نت، صلاحيات، فلتر غلط، API غيّر اسم الحقل. والشرط الإيجابي («لقيت success في كل سطر») بيفشل في كل الحالات دي بدل ما ينجح غلط.`,
+            how: R`(١) الهاش الكامل بـ [[git rev-parse --verify "$1^{commit}"]]. (٢) [[if ! out=$(cmd 2>&1)]] من غير pipe. (٣) [[[ -z "$out" ]]] = لسه. (٤) كله [[completed]]؟ (٥) كله [[success]]؟ (٦) أرقام خروج 0/1/2 وحد أقصى، عشان اللي بينادي السكربت (deploy مثلًا) يكمّل في 0 بس، ويقف في 1، ويعيد أو ينبّه في 2. ولما job يتلغى: [[gh run view --json jobs]] (عدد الـ steps)، والـ annotations، و [[gh run rerun --failed]].`,
+            when: R`أي سكربت بيستنى حاجة بره جهازك: CI، أو deploy لحد ما الـ health يبقى ok، أو DNS لحد ما يتحدّث، أو كونتينر لحد ما يبقى healthy، أو ملف لحد ما يظهر.`,
+            mistakes: R`- [[grep -c 'running']] = 0 يعني خلص.
+- [[2>&1]] جوه الـ pipe، فرسالة الخطأ بقت «ناتج».
+- الهاش القصير في [[--commit]].
+- مفيش حد أقصى، فالفلتر الغلط بيلف للأبد (أو بيخرج غلط على طول).
+- «٣ من ٤ عدّوا» = نجح.
+- تعيد الـ run كله بدل [[--failed]].`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز بـ [[gh]] 2.103.2 الحقيقي ضد الـ API الوهمي اللي فوق ([[GH_HOST=github.localhost]] و [[HTTP_PROXY]] وتوكن مخترع و [[GH_CONFIG_DIR]] فاضي)، و «النت وقع» = السيرفر الوهمي مقفول (رسالة gh الحقيقية). الريبو [[lab-org/shop]] مخترع. القسم ٤ (job ماستلمش runner، ونص الـ annotation) من run حقيقي على GitHub ومن وثائق [[gh run rerun]]، ومينفعش يتعاد في المعمل.`,
+          ref: [
+            { t: "gh run list", url: "https://cli.github.com/manual/gh_run_list" },
+            { t: "gh run rerun (--failed)", url: "https://cli.github.com/manual/gh_run_rerun" },
+            { t: "gh run view (--json jobs)", url: "https://cli.github.com/manual/gh_run_view" },
+            { t: "REST: list workflow runs (head_sha)", url: "https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository" },
+            { t: "REST: check run annotations", url: "https://docs.github.com/en/rest/checks/runs#list-check-run-annotations" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في [[wait-bad.sh]]، لو [[gh]] طبع [[HTTP 401: Bad credentials]] (التوكن انتهى)، السكربت هيعمل إيه؟ ولو شلت [[2>&1]] من السطر، هيفرق؟`, done: R`قلت إنه هيقول [[CI done]] في الحالتين، وعرفت ليه شيل [[2>&1]] مش حل.`, sol: R`**الإجابة:**
+
+جرّبتها بنسخة من الـ API الوهمي بترد [[401]] لما التوكن فيه كلمة [[expired]] ([[GH_TOKEN=expired-token]]):
+
+~~~text gh run list --commit <sha> --json status; echo "exit=$?"
+failed to get runs: HTTP 401: Bad credentials (http://api.github.localhost/repos/lab-org/shop/actions/runs?exclude_pull_requests=true&head_sha=c74cc66679911df63369f5b7d23f71d9b3cfebe9&per_page=20)
+Try authenticating with:  gh auth login -h github.localhost
+exit=1
+~~~
+
+~~~text bash wait-bad.sh <sha>   (مع 2>&1)
+CI done
+exit=0
+~~~
+
+~~~text نفس السكربت من غير 2>&1
+failed to get runs: HTTP 401: Bad credentials (http://api.github.localhost/repos/lab-org/shop/actions/runs?exclude_pull_requests=true&head_sha=c74cc66679911df63369f5b7d23f71d9b3cfebe9&per_page=20)
+Try authenticating with:  gh auth login -h github.localhost
+CI done
+exit=0
+~~~
+
+- مع [[2>&1]]: سطرين الخطأ دخلوا [[grep -c]]، مفيهمش [[queued]] ولا [[in_progress]]، فالعدد 0، و [[CI done]]. نفس اللي حصل مع السيرفر المقفول.
+- من غير [[2>&1]]: الخطأ طلع على الشاشة بدل ما يتعدّ، بس الـ stdout فاضي، فـ [[grep -c]] برضه 0، و [[CI done]]. الفرق الوحيد إنك شفت الخطأ.
+- الحل مش في الـ pipe، الحل إنك تسأل رقم خروج gh ([[if ! out=$(gh …)]]) قبل ما تفسّر الناتج.` },
+            { lvl: 'تطبيق', t: R`**صلّح بأقل تعديل:** خلّي [[wait-bad.sh]] (من غير ما تكتبه من الأول) ميخرجش إلا لما gh ينجح **و** يرجّع runs **و** كلها [[completed]]. جرّبه: run شغال وبيخلص بعد ثانيتين ونص، والسيرفر مقفول ٤ ثواني ([[timeout 4]]).`, done: R`الأولى: [[CI done]] بعد ما الـ run خلص. التانية: رسالة «مفيش رد» كل لفة و [[timeout]] قتله ([[exit=124]])، من غير [[CI done]].`, sol: R`~~~bash wait-fix.sh
+SHA=$(git rev-parse --verify "$1^{commit}") || exit 2
+while :; do
+  if out=$(gh run list --commit "$SHA" --json status --jq '.[].status' 2>/dev/null) && [ -n "$out" ]; then
+    printf '%s\n' "$out" | grep -qv '^completed$' || break
+  else
+    echo "no answer from gh, or no runs yet" >&2
+  fi
+  sleep "$__{WAIT:-20}"
+done
+echo "CI done"
+~~~
+
+~~~text WAIT=1، و runs.json اتغيّر بعد ٢.٥ ثانية لـ completed
+CI done
+exit=0
+~~~
+
+~~~text WAIT=1 timeout 4 bash wait-fix.sh HEAD   (السيرفر مقفول)
+no answer from gh, or no runs yet
+no answer from gh, or no runs yet
+no answer from gh, or no runs yet
+no answer from gh, or no runs yet
+exit=124
+~~~
+
+- السطر الأول: الهاش الكامل (ده لوحده كان بيصلّح حالة الهاش القصير).
+- [[out=$(…) && [ -n "$out" ]]]: نجح **و** فيه ناتج. غير كده = رسالة واستنى.
+- [[grep -qv '^completed$' || break]]: لو مفيش ولا سطر مش [[completed]]، اخرج.
+- اللي لسه ناقص عن [[wait-ci.sh]]: مبيفرّقش بين نجح واتلغى (كله «done»)، وملوش حد أقصى (الـ [[timeout 4]] هنا من بره). ده التمرين الجاي.` },
+            { lvl: 'تحدي', t: R`**بيانات + اشرحها:** خلّي [[runs.json]] فيه ٤ runs: ٣ [[success]] و [[lessons]] [[cancelled]]. بـ [[gh run list --jq]] بس (من غير grep)، اطبع أسامي اللي مش [[success]]، وعدد الناجحين. وبعدين اكتب في ٣ سطور لزميلك ليه «٣ من ٤» مش نجاح، وإيه أول أمرين يشغّلهم.`, done: R`طلع [[lessons]] و [[3]]، والشرح فيه: ماتشغلش، وعدد الـ steps، و [[rerun --failed]].`, sol: R`~~~bash
+gh run list --commit "$sha" --json name,conclusion --jq '.[] | select(.conclusion != "success") | .name'
+gh run list --commit "$sha" --json name,conclusion --jq '[.[] | select(.conclusion == "success")] | length'
+~~~
+
+~~~text
+lessons
+3
+~~~
+
+- [[select(.conclusion != "success")]]: فلتر jq بيسيب العناصر اللي الشرط عليها صح بس. [[.name]] بعده بيطلّع الاسم.
+- [[[ … ] | length]]: الأقواس بتجمع الناتج في مصفوفة عشان تعدّها.
+
+**الشرح لزميل:**
+
+> الـ run اللي اتلغى ماختبرش حاجة، فمعندناش أي معلومة عن الكود على النظام ده، ومش «نجح بنسبة ٧٥٪». أول حاجة: [[gh run view RUN --json jobs --jq '.jobs[] | "\(.name) \(.conclusion) steps=\(.steps | length)"']]: لو الـ steps صفر، الـ runner ماستلمش الشغل (مش كودنا). وبعدها [[gh run rerun RUN --failed]] ونستنى نتيجته بـ [[wait-ci.sh]].` },
+          ],
+        },
       ],
     },
 ]);
