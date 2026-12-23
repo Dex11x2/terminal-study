@@ -3440,9 +3440,9 @@
   "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|%~dp0 و %~nx1": {
-  "hash": "096cef15dade",
+  "hash": "60e1c7430611",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|&& و || و &": {
   "hash": "9b2092307a43",
@@ -3495,9 +3495,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|call :label": {
-  "hash": "ab1f40ff4662",
+  "hash": "f61233a9a20c",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|cd": {
   "hash": "51dd75dab7d0",
@@ -3585,9 +3585,9 @@
   "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|for /f": {
-  "hash": "76cc4474db53",
+  "hash": "258a0a51551b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|for /f بياكل سطور": {
   "hash": "a27c27febae2",
@@ -3595,14 +3595,14 @@
   "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|for على الملفات": {
-  "hash": "cc0ae7b4b46d",
+  "hash": "ed09d6f9823a",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|for و delayed expansion": {
-  "hash": "9d25bcf57780",
+  "hash": "bcb068bbba8a",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|getmac": {
   "hash": "39880d22dcc0",
@@ -3870,9 +3870,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|timeout و ping": {
-  "hash": "a0c1b193e94b",
+  "hash": "16a74d5452e4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|title و mode con": {
   "hash": "0d4e98565fc6",
