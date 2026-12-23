@@ -15,6 +15,7 @@ const L = require('./lib.js');
 const DIR = path.join(L.ROOT, 'syllabus');
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const spans = s => [...String(s).matchAll(/\[\[(.+?)\]\]/g)].map(m => m[1]);
+const BN = t => String(t).split('$__{').join('${').split('$__bt').join('`');
 const tok = n => new RegExp('(?<![\\w<@:.#-])' + esc(n) + '(?![\\w-])');
 
 function lessonPlaces(item) {
@@ -185,6 +186,27 @@ function matcher(it, ELS) {
       const re = it.re ? new RegExp(it.re, 'i') : { test: () => false }, nm = new RegExp(esc(n) + '(?![\\w-])', 'i');
       return { cmd: t => nm.test(t) || re.test(t), named: t => nm.test(t) || spans(t).some(s => re.test(s)) || (!/\[\[/.test(t) && re.test(t)), mention: t => nm.test(t) || re.test(t) };
     }
+    // ---- bash (syllabus/bash.json). Raw lesson text writes $__{ for a dollar-brace and $__bt for a backtick: put them back before matching
+    case 'bash-command': case 'bash-builtin': {
+      // names are plain words (test, time, read, sort) or symbols (. : [): only at the start of a [[span]], a heading or the lesson's name (after sudo is fine)
+      const word = /^[\w-]+$/.test(n), re = new RegExp((word ? '(?<![\\w$%:/\\\\.=-])' : '(?<!\\S)') + esc(n) + (word ? '(?![\\w-])' : '(?=\\s|$)'));
+      const head = s => new RegExp('^(?:sudo (?:-\\S+ )*)?' + re.source).test(BN(s).trim());
+      const inName = new RegExp('(?:^|/ |و |، )' + re.source);
+      return { cmd: t => inName.test(t), named: t => spans(t).some(head) || (!/\[\[/.test(t) && head(t)), mention: t => spans(t).some(s => re.test(BN(s))) };
+    }
+    case 'bash-option': {
+      // the flag next to its command ([[ls -lah]] has -l -a -h), or alone ([[-r]]) in a lesson whose name has the command; case-sensitive
+      const fl = it.names, c = new RegExp('(?<![\\w$/.-])' + esc(it.cmd) + '(?![\\w-])');
+      const one = f => f === '+' ? /(?:^|\s)\+%/ : f === 'aux' ? /(?:^|\s)aux\b/ : (f.startsWith('--') || it.cmd === 'find' || f.length > 2) ? new RegExp('(?:^|\\s)' + esc(f) + '(?![\\w-])') : new RegExp('(?:^|\\s)-(?!-)[A-Za-z0-9]*' + esc(f[1]) + '[A-Za-z0-9]*(?![\\w-])');
+      const has = s => fl.some(f => one(f).test(s));
+      const args = s => BN(s).replace(/'[^']*'|"[^"]*"/g, 'Q').split(/\\?\||&&|;|\$\(|`/).filter(x => c.test(x)).map(x => ' ' + x.slice(x.search(c)).replace(c, ''));
+      const ok = (t, l) => spans(t).concat(/\[\[/.test(t) ? [] : [t]).some(s => c.test(s) ? args(s).some(has) : /^[-+]/.test(s.trim()) && has(' ' + s.trim()) && l && c.test(l.cmd));
+      return { cmd: t => args(t).some(has), named: (t, h, l) => ok(t, l), mention: t => spans(t).some(s => args(s).some(has)) };
+    }
+    case 'bash-syntax': case 'bash-var': {
+      const re = new RegExp(it.re);
+      return { cmd: t => re.test(BN(t)), named: t => spans(t).some(s => re.test(BN(s))) || (!/\[\[/.test(t) && re.test(BN(t))), mention: t => re.test(BN(t)) };
+    }
     default: return { cmd: () => false, named: () => false, mention: () => false };
   }
 }
@@ -238,7 +260,7 @@ function summary(tab) {
   return { syl, res, bad, lessons, kinds };
 }
 
-const KIND = { 'ps-cmdlet': 'cmdlets', 'ps-param': 'parameters', 'ps-about': 'مواضيع about_*', 'ps-var': 'المتغيرات التلقائية والـ preference', 'ps-op': 'العوامل (operators)', 'cmd-command': 'أوامر', 'cmd-sub': 'أوامر فرعية', 'cmd-option': 'switches', 'cmd-syntax': 'صيغ (توجيه ومتغيرات و batch)', 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
+const KIND = { 'bash-builtin': 'builtins', 'bash-command': 'برامج', 'bash-option': 'flags', 'bash-syntax': 'صيغ (اقتباس وتوسيعات وتوجيه وشروط…)', 'bash-var': 'متغيرات الشيل', 'ps-cmdlet': 'cmdlets', 'ps-param': 'parameters', 'ps-about': 'مواضيع about_*', 'ps-var': 'المتغيرات التلقائية والـ preference', 'ps-op': 'العوامل (operators)', 'cmd-command': 'أوامر', 'cmd-sub': 'أوامر فرعية', 'cmd-option': 'switches', 'cmd-syntax': 'صيغ (توجيه ومتغيرات و batch)', 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
 
 function report(tab, all) {
   const { syl, res, bad, lessons, kinds } = summary(tab);
