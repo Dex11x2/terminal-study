@@ -21004,6 +21004,11 @@
   "date": "2026-11-03",
   "on": "Docker lab: ubuntu:24.04 servers with Docker 29 on a 203.0.113.0/24 network, mongo:7, postgres:16; pwsh 7.6/5.1; DNS and some flags from docs"
  },
+ "vps|نشر على سيرفر مش git checkout": {
+  "hash": "75ef6b112c06",
+  "date": "2026-12-23",
+  "on": "Alpine container: git (isolated config, fixed dates), GNU tar 1.35, GNU diff 3.12, procps ps, Node 22.24 node:sqlite; server = folder, ssh replaced by sh -c"
+ },
  "vps|نشر ملف يدوي بـ md5sum": {
   "hash": "94f3858bdae8",
   "date": "2026-12-22",
