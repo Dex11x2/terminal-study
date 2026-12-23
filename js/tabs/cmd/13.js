@@ -1743,10 +1743,16 @@ Press any key to continue . . .
 
 ومن غير /dry، المسح ساكت (مفيش سطور ملفات)، وبعده الفولدرات بقت:
 
-~~~text الناتج: اللي فضل (اتشغّل فعلًا)
-fake temp:  (فاضي)
-Downloads:  old stuff\  keep.txt  new.tmp
+~~~text الناتج: dir /b /s للفولدرين (اتشغّل فعلًا)
+C:\lab>dir /b /s "fake temp"
+
+C:\lab>dir /b /s "fake user\Downloads"
+C:\lab\fake user\Downloads\keep.txt
+C:\lab\fake user\Downloads\new.tmp
+C:\lab\fake user\Downloads\old stuff
 ~~~
+
+[[fake temp]] مطلعش منه ولا سطر: فضي خالص، ملفات وفولدرات. و [[old stuff]] فضل فولدر فاضي، لأن forfiles هنا بيمسح ملفات بس.
 
 ولو forfiles ملقاش حاجة، من غير [[2>nul]]:
 
