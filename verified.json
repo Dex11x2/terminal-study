@@ -14900,9 +14900,9 @@
   "on": "Windows 11 pwsh-7.7 read-only (Get-MpPreference, Get-WinEvent); docs: enabling/allowing apps (not changed)"
  },
  "ps|ConvertFrom-Json": {
-  "hash": "f774fd579bd6",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "9b776c504f96",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|ConvertTo-Json -Depth": {
   "hash": "752d5953161e",
@@ -14925,9 +14925,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|Export-Csv / ConvertTo-Json": {
-  "hash": "ae58955dc0ac",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "34c8d96ae43b",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|FileSystemWatcher": {
   "hash": "6b5901c18026",
@@ -14935,9 +14935,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|ForEach-Object": {
-  "hash": "31397868c121",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "8f899b6bf2fb",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|ForEach-Object -Parallel": {
   "hash": "b15dd0d56123",
@@ -14980,9 +14980,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-Command (which)": {
-  "hash": "c867da8a07f5",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "ee1123a54196",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-Command -Syntax": {
   "hash": "18de7b91cacb",
@@ -14995,9 +14995,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|Get-Content": {
-  "hash": "f451f6a65564",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "6be00cf23173",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-Counter": {
   "hash": "7472a6e3a274",
@@ -15095,9 +15095,9 @@
   "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: CIM/Get-Counter/Get-Process measured, VirtualAlloc commit lab, taskkill own PID, gradle.properties backup/restore; Gradle/hs_err text from original case"
  },
  "ps|Group-Object": {
-  "hash": "4fbbc1fdba2f",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "c34c931cd6f3",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|History والاختصارات": {
   "hash": "54909de60cd1",
@@ -15140,9 +15140,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Measure-Object": {
-  "hash": "cabef9a48caa",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "b01d3389ef1c",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|MessageBox / BurntToast": {
   "hash": "f70fe86d3546",
@@ -15240,14 +15240,14 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Select-Object": {
-  "hash": "218f803dd480",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "d2d0ef0ebb8b",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Select-String": {
-  "hash": "1f37bd8b60c0",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "99e906b3ece3",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Set-Clipboard / Get-Clipboard": {
   "hash": "cbed01b5e9a2",
@@ -15255,9 +15255,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Set-Content / Add-Content": {
-  "hash": "7e1b2f6c7c6f",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "329709375ceb",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Set-DnsClientServerAddress": {
   "hash": "c73ad85c0a41",
@@ -15295,9 +15295,9 @@
   "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
  },
  "ps|Sort-Object": {
-  "hash": "e00ba9f3d3fc",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "495175003060",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Start-BitsTransfer": {
   "hash": "f5b758f3f9f9",
@@ -15375,9 +15375,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Where-Object": {
-  "hash": "595b18901f29",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "e92ce4cc89b3",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Win32_StartupCommand": {
   "hash": "8f15c86426cf",
