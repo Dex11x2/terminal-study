@@ -442,7 +442,7 @@ mkdir app\public app\logs
 tree /a app
 ~~~
 
-~~~text الناتج (بعد سطر الهيدر)
+~~~text الناتج (بعد سطر الهيدر، اتشغّل فعلًا)
 +---logs
 +---public
 \---src
@@ -460,7 +460,7 @@ mkdir app\src\components
 echo %errorlevel%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A subdirectory or file app\src\components already exists.
 1
 ~~~
@@ -487,7 +487,8 @@ mkdir "My Folder"
 dir /b
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
+app
 Folder
 My
 My Folder
@@ -503,7 +504,7 @@ My Folder
 mkdir app/src
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The syntax of the command is incorrect.
 ~~~
 
@@ -688,8 +689,8 @@ type nul > index.js
 dir index.js
 ~~~
 
-~~~text الناتج (السطر المهم)
-10/06/2026  10:36 AM                 0 index.js
+~~~text الناتج (السطر المهم، اتشغّل فعلًا)
+12/23/2026  11:21 AM                 0 index.js
 ~~~
 
 > [[>]] لو الملف موجود **بتفضّيه** الأول. فـ [[type nul > index.js]] على ملف فيه كود بتمسح الكود كله من غير سؤال.
@@ -707,8 +708,8 @@ echo PORT=3000 > bad.env
 dir bad.env
 ~~~
 
-~~~text الناتج (السطر المهم)
-10/06/2026  10:36 AM                12 bad.env
+~~~text الناتج (السطر المهم، اتشغّل فعلًا)
+12/23/2026  11:21 AM                12 bad.env
 ~~~
 
 12 byte؟ [[PORT=3000]] تسع حروف، وآخر السطر في ويندوز حرفين ([[\r\n]])، يعني المفروض 11. الحرف الزيادة **مسافة**: [[echo]] بيطبع كل حاجة لحد [[>]]، ومنها المسافة اللي قبلها. فالقيمة بقت [["3000 "]]، ومش هتشوفها بعينك.
@@ -720,7 +721,7 @@ echo DEBUG=1> bad2.env
 type bad2.env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 DEBUG=
 ~~~
 
@@ -733,7 +734,7 @@ DEBUG=
 type good2.env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 DEBUG=1
 ~~~
 
@@ -749,7 +750,7 @@ DEBUG=1
 type .env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PORT=3000
 NODE_ENV=development
 ~~~
@@ -961,7 +962,7 @@ errorlevel=0
 copy .env.example .env
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
         1 file(s) copied.
 ~~~
 
@@ -975,7 +976,7 @@ copy .env.example .env
 copy *.txt backup\
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.txt
 b.txt
         2 file(s) copied.
@@ -992,7 +993,7 @@ b.txt
 xcopy src src_backup /E /I
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 src\app.js
 src\utils\date.js
 2 File(s) copied
@@ -1002,7 +1003,7 @@ src\utils\date.js
 dir /s /b src_backup
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\src_backup\app.js
 C:\lab\src_backup\empty
 C:\lab\src_backup\utils
@@ -1043,7 +1044,7 @@ copy src src_copy
 type src_copy
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 src\app.js
         1 file(s) copied.
 app
@@ -1295,7 +1296,7 @@ robocopy src backup\src /E
 
 ### الملخص
 
-~~~text الجزء التالت
+~~~text الجزء التالت (اتشغّل فعلًا)
                Total    Copied   Skipped  Mismatch    FAILED    Extras
     Dirs :         4         4         0         0         0         0
    Files :         3         3         0         0         0         0
@@ -1314,7 +1315,7 @@ robocopy src backup\src /E
 
 ## ٢. نفس الأمر تاني
 
-~~~text الملخص في المرة التانية
+~~~text الملخص في المرة التانية (اتشغّل فعلًا)
                Total    Copied   Skipped  Mismatch    FAILED    Extras
     Dirs :         4         0         4         0         0         0
    Files :         3         0         3         0         0         0
@@ -1558,7 +1559,7 @@ C:\lab\images\logo.png
 move *.log logs\
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\a.log
 C:\lab\b.log
         2 file(s) moved.
@@ -1584,7 +1585,7 @@ ren old.js new.js
 ren new.js src\x.js
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The syntax of the command is incorrect.
 ~~~
 
@@ -1599,7 +1600,7 @@ ren *.txt *.md
 dir /b
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.md
 b.md
 logs
@@ -1617,7 +1618,7 @@ src
 ren *.txt *.md
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A duplicate file name exists, or the file
 cannot be found.
 ~~~
@@ -1836,7 +1837,7 @@ del notes.txt
 
 مش بيطبع حاجة لو نجح. ولو الملف مش موجود:
 
-~~~text الناتج (لما كررته)
+~~~text الناتج (لما كررته، اتشغّل فعلًا)
 Could Not Find C:\lab\notes.txt
 ~~~
 
@@ -1860,7 +1861,7 @@ C:\lab\a.tmp, Delete (Y/N)? n
 del /s /q *.tmp
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Deleted file - C:\lab\a.tmp
 Deleted file - C:\lab\sub\b.tmp
 ~~~
@@ -1880,7 +1881,7 @@ Deleted file - C:\lab\sub\b.tmp
 rd app_copy
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 The directory is not empty.
 ~~~
 
@@ -1919,7 +1920,7 @@ C:\lab\dd\*, Are you sure (Y/N)? y
 
 ### الملف الـ read-only
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\lab\ro.txt
 Access is denied.
 ~~~
@@ -2083,7 +2084,7 @@ File Not Found
 attrib secret.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A                    C:\lab\secret.txt
 ~~~
 
@@ -2100,7 +2101,7 @@ attrib +h secret.txt
 attrib secret.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A   H                C:\lab\secret.txt
 ~~~
 
@@ -2124,7 +2125,7 @@ A   H                C:\lab\secret.txt
 attrib +r secret.txt
 ~~~
 
-~~~text الناتج (والملف لسه مخفي)
+~~~text الناتج (والملف لسه مخفي، اتشغّل فعلًا)
 Not resetting hidden file - C:\lab\secret.txt
 ~~~
 
@@ -2135,7 +2136,7 @@ attrib -h -r secret.txt
 attrib secret.txt
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 A                    C:\lab\secret.txt
 ~~~
 

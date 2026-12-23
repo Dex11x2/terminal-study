@@ -3475,9 +3475,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|attrib": {
-  "hash": "cac95040810e",
+  "hash": "f77e988fd0a9",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|backup-date.bat": {
   "hash": "07ffba46c390",
@@ -3540,9 +3540,9 @@
   "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|copy / xcopy": {
-  "hash": "ffb8af82dff6",
+  "hash": "9e8176b182c4",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|curl.exe": {
   "hash": "f5ace93afafd",
@@ -3555,9 +3555,9 @@
   "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|del / rd": {
-  "hash": "ec2bb253656b",
+  "hash": "60e63522a36e",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|dir": {
   "hash": "b7e7bfb3d137",
@@ -3650,9 +3650,9 @@
   "on": "Windows 11 cmd.exe (release/renew itself from docs: it cuts the network)"
  },
  "cmd|mkdir": {
-  "hash": "70b2e20945df",
+  "hash": "cb68e6235843",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|mklink": {
   "hash": "af3f226203fe",
@@ -3660,9 +3660,9 @@
   "on": "Windows 11 cmd.exe (non-admin; junction/hardlink, locked-file robocopy test)"
  },
  "cmd|move / ren": {
-  "hash": "6a6544fee4d4",
+  "hash": "52efba713352",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|mstsc": {
   "hash": "3742177746ed",
@@ -3780,9 +3780,9 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run in lab folders (git against local bare repos; TEMP/USERPROFILE/LOCALAPPDATA pointed at lab folders; Git Bash for drill 6); schtasks /create from docs only, no task created"
  },
  "cmd|robocopy": {
-  "hash": "096f45677339",
+  "hash": "d09aebadc50a",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|robocopy نجح وسكربتك قال فشل": {
   "hash": "a1f640a413cc",
@@ -3890,9 +3890,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|type nul / echo >": {
-  "hash": "53f0ccec2eed",
+  "hash": "efbaf0ef96c2",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|w32tm": {
   "hash": "61d767f86cb2",
