@@ -3665,9 +3665,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|mstsc": {
-  "hash": "0a371fbc4032",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "3742177746ed",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
  },
  "cmd|net localgroup": {
   "hash": "aa61435f5b52",
@@ -3680,9 +3680,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|net share / net use": {
-  "hash": "89edd4d4c9f6",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "cd03b988226c",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|net user": {
   "hash": "a4f680ed1539",
@@ -3695,29 +3695,29 @@
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
  "cmd|netsh advfirewall firewall": {
-  "hash": "6b3707845459",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "47fbc132227c",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|netsh interface ip set address": {
-  "hash": "0cfc2b0c52eb",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "6af087973f68",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|netsh winsock reset": {
-  "hash": "c8e67d338e89",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "ef39dd738608",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|netsh wlan connect": {
-  "hash": "f815596a2257",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "4d09e1b6f018",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|netsh: The object already exists": {
-  "hash": "da3e2a59e502",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "8aef82bda7de",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (lab.bat, netsh /? help), Docker ubuntu:24.04 (ip, lab-net.sh)"
  },
  "cmd|netstat -ano": {
   "hash": "237757a9df02",
@@ -3735,9 +3735,9 @@
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
  "cmd|ping -a و nbtstat -A": {
-  "hash": "21dba785c1f0",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "faa3863db562",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|ping / tracert / nslookup": {
   "hash": "2744d48e2ab6",
@@ -3840,9 +3840,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|shutdown /m": {
-  "hash": "35b4c269eab3",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "fc317012b0d5",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
  },
  "cmd|start": {
   "hash": "920e010e8dbd",
