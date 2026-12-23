@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "لغة batch",
+      pre: ["cmd/set / setx", "cmd/&& و || و &"],
       l: 3,
       n: R`ملفات .bat: هتقابلها في مشاريع قديمة وأدوات ويندوز، وهي أسهل زرار دبل كليك. ابدأ بأول درس، وكل ملف بعده بيتحفظ ويتشغّل بنفس الطريقة`,
       time: R`حوالي ساعتين`,
@@ -407,6 +408,7 @@ console.log('api-2')
       items: [
         {
           cmd: "أول ملف .bat",
+          ref: [{ t: "Microsoft Learn: echo", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/echo" }, { t: "Microsoft Learn: rem", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/rem" }, { t: "Microsoft Learn: pause", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pause" }],
           title: "اكتب أول ملف bat وشغّله من الصفر",
           desc: R`ملف الـ bat (أو [[.cmd]]، نفس الحكاية) ملف نصي فيه أوامر CMD ورا بعض، بيتشغّل كلها بدبل كليك أو باسمه. اعمله: [[notepad hello.bat]] من CMD (هيسألك تعمل ملف جديد، Yes)، أو من VS Code. اكتب المثال واحفظ. لو بتحفظ من Notepad بـ Save As، اختار «All Files» عشان ميتحفظش [[hello.bat.txt]]، وشغّل إظهار الامتدادات في Explorer (تاب «الملفات وامتداداتها»).
 
@@ -681,6 +683,7 @@ Press any key to continue . . .
         },
         {
           cmd: "set و %1",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: call", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call" }],
           title: "المتغيرات والـ arguments",
           desc: R`[[set NAME=value]] بيعمل متغير، ومن غير مسافات حوالين [[=]]: [[set NAME = value]] بيعمل متغير اسمه [["NAME "]] بمسافة. وبتقرا القيمة بـ [[%NAME%]]. و [[%1]] أول كلمة اتكتبت بعد اسم السكربت، و [[%2]] التانية، لحد [[%9]]، و [[%*]] كلهم، و [[%0]] السكربت نفسه.
 
@@ -960,6 +963,7 @@ Project name: Name: Sara, count: 10
         },
         {
           cmd: "set /a",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }],
           title: "حسابات بالأرقام في batch",
           desc: R`[[set /a]] (الـ a من arithmetic) بيحسب ويحط الناتج في متغير: [[set /a TOTAL=10+5*2]] بيطلع 20، والضرب قبل الجمع زي الرياضيات العادية. من غير [[/a]] كان [[TOTAL]] هيبقى النص [["10+5*2"]] زي ما هو.
 
@@ -1309,6 +1313,7 @@ echo 7 / 2 = %Q% remainder %R%`
         },
         {
           cmd: "set /p و choice",
+          ref: [{ t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: choice", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/choice" }, { t: "Microsoft Learn: goto", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto" }],
           title: "اسأل المستخدم: كتابة حرة أو اختيار",
           desc: R`[[set /p "NAME=Your name: "]] بيطبع الرسالة اللي بعد [[=]] ويستنى المستخدم يكتب ويدوس Enter، وبيحط اللي اتكتب في NAME (زي [[read]] في bash). لو داس Enter من غير ما يكتب، المتغير بيفضل زي ما كان (فاضي لو مكانش موجود)، عشان كده السطر اللي بعده بيحط قيمة افتراضية لو فاضي. وعلامات التنصيص حوالين [[NAME=...]] بتحافظ على المسافة اللي بعد [[:]]: من غيرها المسافة دي بتبقى في آخر السطر ومش باينة، وبتضيع بسهولة لما تنسخ، فالكتابة تلزق في السؤال ([[Your name:Sara]]).
 
@@ -1573,6 +1578,12 @@ choice /c YNC /m "Deploy to production? (Yes/No/Cancel)"
 |---|---|
 | [[/c YNC]] | الحروف المسموحة (c من choices): Y و N و C |
 | [[/m "..."]] | الرسالة (m من message) |
+| [[/n]] | ميطبعش الحروف بعد الرسالة، فتكتبها انت بشكلك: [[echo C\| choice /c YNC /n /m "Continue? [Y]es [N]o [C]ancel"]] طبع [[Continue? [Y]es [N]o [C]ancel C]] و errorlevel 3 |
+| [[/cs]] | يفرّق capital و small، فـ [[/c Yy]] يبقى اختيارين: [[echo y| choice /c Yy /cs]] رجّع 2 و [[echo Y|]] رجّع 1. من غيره [[y]] و [[Y]] واحد |
+| [[/t 2]] | بعد ثانيتين يختار الافتراضي لوحده. من غير [[/d]]: [[ERROR: Invalid syntax. /T can be specified only when /D is specified.]] و errorlevel 255 |
+| [[/d N]] | الحرف الافتراضي مع [[/t]]: [[choice /c YN /t 2 /d N /m "Deploy now"]] طبع [[Deploy now [Y,N]?N]] و errorlevel 2. حرف مش في [[/c]]: [[ERROR: Invalid syntax. Default choice is not found in the specified choices.]] |
+
+(اتشغّل فعلًا في cmd.exe على ويندوز 11، والإجابة جاية من [[echo ...|]] أو مفيش إجابة. وحرف مكرر في [[/c YY]] بيطلّع [[ERROR: Duplicate choices are not allowed.]] و 255.)
 
 [[choice]] بيضيف لوحده الحروف بين أقواس مربعة، وبيقبل حرف واحد من دول بس من غير Enter. وأهم حاجة: بيحط **ترتيب** الحرف في [[errorlevel]]:
 
@@ -1664,6 +1675,7 @@ Cancelled.
         },
         {
           cmd: "if و errorlevel",
+          ref: [{ t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }],
           title: "الشروط والـ exit code",
           desc: R`[[if]] في batch ليه ٣ أشكال: [[if exist file]] (الملف موجود؟)، و [[if "%A%"=="%B%"]] (نصين زي بعض؟ و [[/i]] بعد if من غير فرق كابيتال وسمول)، و [[if errorlevel 1]] (آخر أمر فشل؟). و [[not]] بعد if بيعكس. ولو أكتر من سطر: أقواس، و [[) else (]] لازم على نفس السطر بالظبط زي المثال.
 
@@ -1960,6 +1972,7 @@ Build OK
         },
         {
           cmd: "%errorlevel% و !errorlevel!",
+          ref: [{ t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }, { t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }],
           title: "أنماط الـ exit code في batch",
           desc: R`كل برنامج بيخلص برقم (exit code): 0 نجح، وغيره فشل. CMD بيحطه في [[%errorlevel%]]. فيه ٣ طرق تفحصه، وكل واحدة ليها مكانها: [[if errorlevel 1]] (يعني 1 أو أكتر، درس if و errorlevel)، و [[if %errorlevel% neq 0]] (مقارنة بالرقم بالظبط: [[neq]] مش يساوي، و [[equ]] يساوي، و [[geq]] أكبر من أو يساوي، و [[lss]] و [[gtr]] و [[leq]])، و [[&&]] و [[||]] اللي بيشوفوا نجاح الأمر اللي قبلهم على طول.
 
@@ -2245,6 +2258,7 @@ after cmd /c exit 3: 3
         },
         {
           cmd: "setlocal / endlocal",
+          ref: [{ t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }, { t: "Microsoft Learn: endlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/endlocal" }],
           title: "خلّي متغيرات السكربت متطلعش بره",
           desc: R`أي [[set]] جوه ملف bat بيفضل في نافذة CMD بعد ما السكربت يخلص، فالسكربت ممكن يبوّظ متغيرات زي PATH أو يسيب زبالة. [[setlocal]] بيبدأ «منطقة» جديدة: أي متغير يتعمل أو يتغيّر بعدها بيرجع زي ما كان أول ما توصل [[endlocal]] أو السكربت يخلص. عشان كده [[setlocal]] في أول أي سكربت عادة كويسة.
 
@@ -2487,6 +2501,7 @@ COLOR = blue (اتعمل بره المنطقة)، TEMPVAR فاضي (المساف
         },
         {
           cmd: "build.bat",
+          ref: [{ t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }, { t: "Microsoft Learn: call", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call" }, { t: "Microsoft Learn: exit", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/exit" }],
           title: "goto و labels",
           desc: R`ملف bat كامل بيشغّل build لمشروع ويقول نجح ولا فشل. الجديد فيه الـ labels: سطر بيبدأ بـ [[:]] زي [[:error]] اسمه label، علامة في الملف، و [[goto :error]] بينقل التنفيذ للسطر ده على طول. وده الـ «if/else» والـ «دالة» بتاعة batch.
 

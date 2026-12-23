@@ -25,6 +25,7 @@ cd /d %USERPROFILE%\lab`,
   categories: [
     {
       t: "التنقل",
+      pre: [{ to: "start", why: R`لو أول مرة تفتح ترمنال أو تكتب أمر` }],
       l: 1,
       n: "",
       time: R`حوالي نص ساعة`,
@@ -327,6 +328,7 @@ gs=git status -sb
       items: [
         {
           cmd: "cd",
+          ref: [{ t: "Microsoft Learn: cd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cd" }],
           title: "اتنقل واعرف انت فين",
           desc: R`[[cd]] (أو [[chdir]]) بيغيّر الفولدر اللي انت واقف فيه، والـ prompt بيوريك انت فين ([[C:\lab>]]). لوحدها من غير أي حاجة بتطبع المكان الحالي زي [[pwd]] في bash. و [[..]] الفولدر اللي فوق، و [[\]] لوحدها جذر الدرايف ([[C:\]]). والمسار اللي فيه مسافات حطه بين علامات تنصيص: [[cd "C:\Program Files"]].
 
@@ -619,6 +621,16 @@ C:\lab
 
 ---
 
+### اسم تاني لنفس الأمر
+
+| الأمر | هو هو | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[chdir]] | [[cd]] بالظبط، بنفس الـ switches | [[chdir shop]] وبعدها [[chdir]] لوحدها طبعت [[C:\lab\shop]]، و [[chdir /d C:\Windows]] نقل الدرايف والفولدر مرة واحدة زي [[cd /d]] |
+
+هتشوف [[chdir]] في سكربتات قديمة. اكتب [[cd]] لأنه أقصر وأشهر.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -646,6 +658,7 @@ C:\lab
         },
         {
           cmd: "pushd / popd",
+          ref: [{ t: "Microsoft Learn: pushd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pushd" }, { t: "Microsoft Learn: popd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/popd" }],
           title: "روح فولدر وارجع مكانك",
           learn: R`تروح لفولدر وانت فاكر انت كنت فين، وترجع بأمر واحد، حتى لو الفولدر على درايف تاني، وتستخدمها في سكربت يرجّع اللي شغّله مكانه.`,
           out: R`مش هتكتب المسار الطويل تاني عشان ترجع، وسكربتاتك مش هتسيب النافذة في فولدر غريب بعد ما تخلص.`,
@@ -1055,6 +1068,7 @@ pushd nofolder 2>nul || echo pushd-failed`, expect: [R`pushed-ok`, R`popped-ok`,
         },
         {
           cmd: "subst",
+          ref: [{ t: "Microsoft Learn: subst", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/subst" }],
           title: "حرف درايف لفولدر طويل",
           learn: R`تخلي فولدر عميق زي [[C:\Users\ali\Documents\very long project name]] يبان كدرايف [[W:]]، وتعرف تعرض وتشيل الحرف، وحدوده: لحد إمتى بيعيش ومين بيشوفه.`,
           out: R`مسارات قصيرة في الترمنال والسكربتات، وطريقة سريعة تتفادى حد طول المسار القديم في أدوات قديمة.`,
@@ -1334,6 +1348,7 @@ if not exist W:\src echo gone`, expect: [R`subst-ok`, R`seen-through-W`, R`secon
         },
         {
           cmd: "dir",
+          ref: [{ t: "Microsoft Learn: dir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir" }],
           title: "اعرض الملفات",
           desc: R`[[dir]] بيعرض اللي جوه فولدر، زي [[ls -l]] في bash. لكل ملف التاريخ والوقت والحجم بالبايت، وقدام الفولدرات [[<DIR>]]، وفي الآخر عدد الملفات والمساحة الفاضية على الدرايف.
 
@@ -1649,6 +1664,7 @@ File Not Found
         },
         {
           cmd: "tree",
+          ref: [{ t: "Microsoft Learn: tree", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tree" }],
           title: "شجرة الفولدرات",
           desc: R`[[tree]] بيرسم شجرة الفولدرات اللي جوه الفولدر الحالي، كل مستوى بمسافة وخطوط، فتشوف هيكل المشروع كله مرة واحدة. من غير إضافات بيعرض الفولدرات بس.
 
@@ -1873,6 +1889,7 @@ C:.
         },
         {
           cmd: "cls",
+          ref: [{ t: "Microsoft Learn: cls", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cls" }],
           title: "امسح الشاشة",
           desc: R`[[cls]] (من clear screen) بيمسح كل اللي على الشاشة ويرجّع الـ prompt لوحده فوق، زي [[clear]] في bash و PowerShell. مش بياخد أي إضافات، ومش بيمسح حاجة غير العرض: الأوامر اللي فاتت لسه بتتجاب بسهم فوق، والملفات زي ما هي.
 
@@ -2010,6 +2027,7 @@ operable program or batch file.
         },
         {
           cmd: "رموز CMD",
+          ref: [{ t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }, { t: "Microsoft Learn: dir", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir" }],
           title: "كل رمز في CMD معناه إيه",
           desc: R`CMD قديم وفيه رموز معناها مختلف عن bash و PowerShell. دي كلها في مكان واحد (والرموز العامة في تاب «الرموز»):
 

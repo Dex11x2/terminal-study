@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "سكربتات batch جاهزة",
+      pre: ["cmd/for /f", "cmd/%~dp0 و %~nx1"],
       l: 3,
       n: R`سكربتات كاملة لمهام حقيقية. اللي بيمسح أو بيغيّر أسامي جرّبه الأول بـ echo قبل الأمر أو بوضع /dry`,
       time: R`حوالي ساعة`,
@@ -741,6 +742,7 @@ errorlevel=1
       items: [
         {
           cmd: "git-backup.bat",
+          ref: [{ t: "Microsoft Learn: goto", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/goto" }, { t: "Microsoft Learn: exit", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/exit" }, { t: "Microsoft Learn: timeout", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/timeout" }],
           title: "زرار باك أب على GitHub بدبل كليك",
           desc: R`ملف bat لحد مش مبرمج: يدخل فولدر المشروع بـ [[%~dp0]]، يسحب آخر نسخة، ولو فيه تغييرات يعمل commit بالتاريخ ([[%date% %time%]]) ويرفع. وفي الآخر [[timeout /t 5]] يسيب النافذة مفتوحة ثواني يقرا فيها النتيجة، ولو فيه خطأ [[pause]] يستناه يدوس زرار.`,
           example: R`@echo off
@@ -1033,7 +1035,8 @@ if %errorlevel%==0 (
 - [[git diff --cached]]: قارن اللي اتجهّز بآخر commit. [[--quiet]]: متطبعش حاجة، رجّع رقم بس: [[0]] لو مفيش فرق و [[1]] لو فيه.
 - لو 0: قول كده، واستنى 4 ثواني ([[timeout /t 4 >nul]]، درس timeout و ping)، واخرج بنجاح. من غير الفحص ده [[git commit]] كان هيفشل برسالة «nothing to commit» ويروح لـ fail.
 
-~~~text الناتج: من غير تغييرات
+~~~text الناتج: من غير تغييرات (اتشغّل فعلًا)
+From ../origin
  * branch            main       -> FETCH_HEAD
 Already up to date.
 مفيش تغييرات جديدة.
@@ -1053,16 +1056,20 @@ exit /b 0
 
 [[%date%]] و [[%time%]] بيتبدّلوا بالتاريخ والوقت قبل ما git يشوف السطر، فكل commit رسالته مختلفة. وبعد ما زودت سطر في ملف:
 
-~~~text الناتج: بعد تعديل
+~~~text الناتج: بعد تعديل (اتشغّل فعلًا)
+From ../origin
+ * branch            main       -> FETCH_HEAD
 Already up to date.
-[main a38c378] backup: Tue 10/06/2026 10:58:32.68
+[main f60d580] backup: Wed 12/23/2026 12:20:05.43
  1 file changed, 1 insertion(+)
-   d64b77c..a38c378  main -> main
+To ../origin.git
+   e9b36fc..f60d580  main -> main
 تم رفع النسخة الاحتياطية.
 ~~~
 
-- [[[main a38c378]]]: الفرع، وأول حروف الـ hash بتاع الـ commit الجديد.
-- [[d64b77c..a38c378  main -> main]]: الريموت كان على d64b77c وبقى على a38c378.
+- [[From ../origin]] و [[To ../origin.git]]: عنوان الريموت (في المعمل ده ريبو bare في فولدر جنبه، وعندك هيبقى عنوان GitHub).
+- [[main f60d580]] اللي بين القوسين المربعين: الفرع، وأول حروف الـ hash بتاع الـ commit الجديد.
+- [[e9b36fc..f60d580  main -> main]]: الريموت كان على e9b36fc وبقى على f60d580.
 
 و [[exit /b 0]] قبل [[:fail]] عشان النجاح ميكمّلش على جزء الفشل.
 
@@ -1077,7 +1084,7 @@ pause
 exit /b 1
 ~~~
 
-~~~text الناتج: الريموت مش متاح
+~~~text الناتج: الريموت مش متاح (اتشغّل فعلًا)
 fatal: unable to access 'https://github.invalid/x/y.git/': Could not resolve host: github.invalid
 حصل خطأ، اتأكد من النت وجرّب تاني.
 Press any key to continue . . .
@@ -1134,6 +1141,7 @@ cd -> pull --(فشل)--> :fail -> pause
         },
         {
           cmd: "rename-files.bat",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: ren", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ren" }, { t: "Microsoft Learn: setlocal", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/setlocal" }],
           title: "رقّم صور كتير بالترتيب: photo_001 و photo_002",
           desc: R`سكربت بيغيّر أسامي كل ملفات [[.jpg]] في الفولدر لـ [[photo_001.jpg]] و [[photo_002.jpg]] وهكذا، بترتيب التاريخ. والبادئة من أول argument: [[rename-files.bat trip]] بيعمل trip_001. وده بيجمع أغلب اللي فات في batch.
 
@@ -1353,7 +1361,7 @@ set N=0
 
 جوه الـ for فيه أمر [[dir]]. جربته لوحده:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 z.jpg
 IMG 2.jpg
 IMG 1.jpg
@@ -1391,7 +1399,7 @@ for /f "delims=" %%f in ('dir /b /a-d /od *.jpg 2^>nul') do (
 
 الحيلة: حط صفرين قبل الرقم، وبعدين خد **آخر ٣ حروف**. [[!NUM:~-3!]] معناها «من المتغير NUM، ابدأ من ٣ حروف قبل الآخر». جربتها على 3 أرقام:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 007 -> 007
 0012 -> 012
 00345 -> 345
@@ -1412,7 +1420,7 @@ for /f "delims=" %%f in ('dir /b /a-d /od *.jpg 2^>nul') do (
 
 حطيت [[echo]] قبل [[ren]] وشغّلت [[rename-files.bat trip]]. الأوامر اتطبعت بدل ما تتنفذ:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ren "z.jpg" "trip_001.jpg"
 ren "IMG 2.jpg" "trip_002.jpg"
 ren "IMG 1.jpg" "trip_003.jpg"
@@ -1421,7 +1429,7 @@ Renamed 3 files
 
 قريتها، شكلها صح، فشلت [[echo]] وشغّلت بجد:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Renamed 3 files
 ~~~
 
@@ -1459,6 +1467,7 @@ Renamed 3 files
         },
         {
           cmd: "clean-temp.bat",
+          ref: [{ t: "Microsoft Learn: forfiles", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/forfiles" }, { t: "Microsoft Learn: del", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/del" }, { t: "Microsoft Learn: if", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/if" }],
           title: "نضّف TEMP والملفات القديمة بدبل كليك",
           desc: R`سكربت بيعمل حاجتين: يفضّي فولدر [[%TEMP%]] (الملفات المؤقتة اللي البرامج بتسيبها)، ويمسح ملفات [[.tmp]] و [[.log]] أقدم من 30 يوم في فولدر تاني (Downloads هنا). ولو شغلته بـ [[clean-temp.bat /dry]] بيطبع اللي كان هيمسحه بس.
 
@@ -1718,7 +1727,7 @@ forfiles /p "%TARGET%" /s /m *.tmp /d -%DAYS% /c "cmd /c %ACTION% @path" 2>nul
 
 ## ٤. الناتج
 
-~~~text الناتج: clean-temp.bat /DRY (المسارات متختصرة)
+~~~text الناتج: clean-temp.bat /DRY (المسارات متختصرة، اتشغّل فعلًا)
 [1/2] Emptying C:\lab\fake temp (files in use are skipped)
 [2/2] .tmp and .log files older than 30 days in C:\lab\fake user\Downloads
 
@@ -1734,14 +1743,20 @@ Press any key to continue . . .
 
 ومن غير /dry، المسح ساكت (مفيش سطور ملفات)، وبعده الفولدرات بقت:
 
-~~~text الناتج: اللي فضل
-fake temp:  (فاضي)
-Downloads:  old stuff\  keep.txt  new.tmp
+~~~text الناتج: dir /b /s للفولدرين (اتشغّل فعلًا)
+C:\lab>dir /b /s "fake temp"
+
+C:\lab>dir /b /s "fake user\Downloads"
+C:\lab\fake user\Downloads\keep.txt
+C:\lab\fake user\Downloads\new.tmp
+C:\lab\fake user\Downloads\old stuff
 ~~~
+
+[[fake temp]] مطلعش منه ولا سطر: فضي خالص، ملفات وفولدرات. و [[old stuff]] فضل فولدر فاضي، لأن forfiles هنا بيمسح ملفات بس.
 
 ولو forfiles ملقاش حاجة، من غير [[2>nul]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ERROR: No files found with the specified search criteria.
 ~~~
 
@@ -1783,6 +1798,7 @@ ERROR: No files found with the specified search criteria.
         },
         {
           cmd: "backup-date.bat",
+          ref: [{ t: "Microsoft Learn: for", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/for" }, { t: "Microsoft Learn: set", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/set_1" }, { t: "Microsoft Learn: robocopy", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy" }],
           title: "باك أب zip باسم فيه التاريخ (من غير مشاكل %date%)",
           desc: R`سكربت بيضغط فولدر في zip اسمه فيه التاريخ والوقت ([[work_2026-10-01_21-30.zip]])، في فولدر backups، ويمسح الباك أب الأقدم من 14 يوم. المصدر من أول argument، أو فولدر افتراضي.
 
@@ -1957,8 +1973,8 @@ for %%F in ("%SRC%") do set "NAME=%%~nxF"
 echo date=[%date%] time=[%time%]
 ~~~
 
-~~~text الناتج
-date=[Tue 10/06/2026] time=[10:59:22.15]
+~~~text الناتج (اتشغّل فعلًا)
+date=[Wed 12/23/2026] time=[12:18:50.84]
 ~~~
 
 شوف المشاكل: فيه [[/]] و [[:]]، ودول ممنوعين في أسامي الملفات في ويندوز. والشكل ده بيتبع إعدادات المنطقة: على جهاز تاني ممكن يبقى [[06/10/2026]] أو أرقام عربي. والحيل اللي بتقطّعه زي [[%date:~-4%]] (آخر 4 حروف، طلعت [[2026]] هنا) بتشتغل على جهاز وتبوظ على غيره.
@@ -1980,8 +1996,8 @@ for /f %%i in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HH-m
 | [[for /f %%i in ('...')]] | خد ناتج الأمر (درس for /f) |
 | [[set "STAMP=%%i"]] | حطه في STAMP |
 
-~~~text ناتج الأمر لوحده
-2026-10-06_10-59
+~~~text ناتج الأمر لوحده (اتشغّل فعلًا)
+2026-12-23_12-18
 ~~~
 
 نفس الشكل على أي جهاز، ومفيهوش رموز ممنوعة.
@@ -2000,8 +2016,12 @@ if not exist "%DEST%" mkdir "%DEST%"
 
 الـ [[\]] في آخر [["%SRC%\"]] معناها «فولدر». جربت بمسار مش موجود، وبمسار **ملف** (السكربت نفسه)، والاتنين:
 
-~~~text الناتج
-Source folder not found: C:\lab\t19\nope
+~~~text الناتج (اتشغّل فعلًا)
+date=[Wed 12/23/2026] time=[12:18:50.27]
+Source folder not found: C:\lab\nope
+
+date=[Wed 12/23/2026] time=[12:20:46.38]
+Source folder not found: C:\lab\backup-date.bat
 ~~~
 
 و errorlevel 1. وبعدين اعمل backups لو مش موجود.
@@ -2026,7 +2046,7 @@ tar -a -c -f "%DEST%\%NAME%_%STAMP%.zip" -C "%SRC%" .
 
 ليه [[-C]] و [[.]]؟ عشان الملفات تبقى في أول الـ zip على طول. عرضت محتواه بـ [[tar -tf]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ./
 ./notes.txt
 ./sub/
@@ -2045,12 +2065,19 @@ forfiles /p "%DEST%" /m "%NAME%_*.zip" /d -14 /c "cmd /c del @path" 2>nul
 
 نفس forfiles بتاع درس clean-temp.bat: في backups، الأسامي [["work dir_*.zip"]]، الأقدم من 14 يوم، امسحها. والـ [[/m]] بين تنصيص عشان المسافة في الاسم، وفيها اسم الفولدر عشان zips تانية متتمسحش.
 
-~~~text الناتج
-date=[Tue 10/06/2026] time=[10:59:22.15]
-Saved C:\lab\fake user\backups\work dir_2026-10-06_10-59.zip
+~~~text الناتج (اتشغّل فعلًا)
+date=[Wed 12/23/2026] time=[12:21:15.10]
+Saved C:\lab\fake user\backups\work dir_2026-12-23_12-21.zip
 ~~~
 
-وفي backups فضل [[other.zip]] و [[work dir_2026-10-06_10-59.zip]] بس: الـ zip القديم بتاع work dir اتمسح، و other.zip مالوش علاقة فمتلمسش. والسكربت كله خد نص ثانية.
+قبلها كان في backups ملفين عمرهم 33 يوم: [[work dir_2026-11-20_09-00.zip]] و [[other.zip]]. بعدها [[dir /b "fake user\backups"]]:
+
+~~~text الناتج (اتشغّل فعلًا)
+other.zip
+work dir_2026-12-23_12-21.zip
+~~~
+
+الـ zip القديم بتاع work dir اتمسح، و other.zip مالوش علاقة فمتلمسش رغم إنه قديم. والسكربت كله خد أقل من ثانية (0.62s).
 
 ---
 
@@ -2095,6 +2122,7 @@ Saved C:\lab\fake user\backups\work dir_2026-10-06_10-59.zip
         },
         {
           cmd: "batch ولا PowerShell؟",
+          ref: [{ t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }, { t: "Microsoft Learn: powershell", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/powershell" }],
           title: "إمتى تبطّل batch، وإزاي تشغّل ps1 بدبل كليك",
           desc: R`batch كويس في حاجة واحدة: أوامر قليلة ورا بعض، وزرار دبل كليك لأي حد. أول ما تحتاج حاجة من دول، انقل لـ PowerShell (التاب اللي جنبه): تواريخ وأوقات بشكل ثابت (درس backup-date.bat)، أو أرقام بكسور أو كبيرة، أو JSON أو CSV حقيقي أو XML، أو تعامل مع نصوص (تقطيع وتبديل وregex)، أو لستات وقواميس، أو error handling حقيقي، أو أسامي ملفات فيها [[!]] و [[%]] و [[&]] و يونيكود، أو السكربت عدّى ٥٠ سطر تقريبًا وبقى مليان goto. نفس السكربت في PowerShell بيبقى أقصر وأوضح وأأمن.
 
@@ -2277,7 +2305,7 @@ where pwsh >nul 2>&1 && (set "PS=pwsh") || (set "PS=powershell")
 
 - [[where pwsh]]: دوّر على برنامج اسمه pwsh في الـ PATH (درس where). بيرجّع 0 لو لقاه، و 1 لو لأ:
 
-~~~text الناتج: where nothing-here
+~~~text الناتج: where nothing-here (اتشغّل فعلًا)
 INFO: Could not find files for the given pattern(s).
 ~~~
 
@@ -2333,23 +2361,24 @@ exit /b %CODE%
 
 [[tool.ps1]] كان بيطبع تحية ونسخة PowerShell ويعمل [[exit 2]]:
 
-~~~text الناتج: run.bat -Name Sara
-Hello from PowerShell, Sara (7.6.6)
+~~~text الناتج: run.bat -Name Sara (اتشغّل فعلًا)
+Hello from PowerShell, Sara (7.7.1)
 tool.ps1 failed with exit code 2
 Press any key to continue . . .
 ~~~
 
 [[-Name Sara]] وصلت للـ ps1 بفضل [[%*]]. وبعد ما خليته [[exit 0]]:
 
-~~~text الناتج
-Hello from PowerShell
+~~~text الناتج (اتشغّل فعلًا)
+Hello from PowerShell, Sara (7.7.1)
 ~~~
 
-ومن غير pause. ولما شلت PowerShell 7 من الـ PATH، [[where]] ملقاهوش والسكربت اشتغل بـ 5.1:
+ومن غير pause. ولما شلت PowerShell 7 من الـ PATH، [[where]] ملقاهوش والسكربت اشتغل بـ 5.1. وخد بالك: أول مرة شلت فولدر [[PowerShell\7]] بس وبرضه اشتغل 7، لأن [[where pwsh]] لقى [[...\Microsoft\WindowsApps\pwsh.exe]]: ده اسم مختصر بيتحط لما PowerShell يتسطّب من الـ Store. فاتشال فولدر WindowsApps كمان (في الجلسة دي بس):
 
-~~~text الناتج
-Hello from 5.1.26100.9549
+~~~text الناتج (اتشغّل فعلًا)
+Hello from PowerShell, Sara (5.1.26100.10248)
 tool.ps1 failed with exit code 2
+Press any key to continue . . .
 ~~~
 
 ### لو tool.ps1 مش موجود

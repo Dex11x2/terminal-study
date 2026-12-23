@@ -1,39 +1,32 @@
-# منهج CMD (Command Prompt) (cmd): 350 من 756 بند متغطي (46٪)
+# منهج CMD (Command Prompt) (cmd): 452 من 756 بند متغطي (59٪)
 
-اتبنى 2026-12-23 من: [Microsoft Learn: Windows commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)، [cmd.exe على ويندوز 11: help و <cmd> /?](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help)، [Using command redirection operators](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)). الكورس فيه 109 درس. الملف ده بيتولّد بـ `node tools/syllabus.js cmd --write`، متعدّلوش بإيدك.
+اتبنى 2026-12-23 من: [Microsoft Learn: Windows commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)، [cmd.exe على ويندوز 11: help و <cmd> /?](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help)، [Using command redirection operators](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)). الكورس فيه 118 درس. الملف ده بيتولّد بـ `node tools/syllabus.js cmd --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| أوامر | 120 | 92 | 18 | 10 | 166 |
-| أوامر فرعية | 60 | 25 | 15 | 20 | 73 |
-| switches | 485 | 161 | 95 | 229 | 409 |
-| صيغ (توجيه ومتغيرات و batch) | 91 | 72 | 16 | 3 | 8 |
+| أوامر | 120 | 110 | 5 | 5 | 166 |
+| أوامر فرعية | 60 | 41 | 7 | 12 | 73 |
+| switches | 485 | 227 | 84 | 174 | 409 |
+| صيغ (توجيه ومتغيرات و batch) | 91 | 74 | 14 | 3 | 8 |
 
-## أوامر: ناقص 28
+## أوامر: ناقص 10
 
-- **صيانة الجهاز** ناقص: `cleanmgr` `defrag` `eventcreate` `msiexec` `msinfo32` `tzutil`. مذكور من غير شرح: `format` (3)
-- **قراءة وبحث ومقارنة** ناقص: `comp`. مذكور من غير شرح: `certutil` (2) `fc` (3) `sort` (4)
-- **ملفات وفولدرات** ناقص: `compact` `expand`. مذكور من غير شرح: `erase` (2) `fsutil` (3) `md` (2) `rename` (1) `replace` (1) `rmdir` (3)
-- **العمليات والخدمات** ناقص: `waitfor`
-- **التنقل** مذكور من غير شرح: `chdir` (2) `label` (7) `vol` (1)
-- **المتغيرات والبيئة وشكل CMD** مذكور من غير شرح: `date` (8) `path` (22) `time` (21) `ver` (7)
+- **صيانة الجهاز** ناقص: `cleanmgr` `defrag` `eventcreate` `msiexec` `msinfo32`. مذكور من غير شرح: `format` (3)
+- **ملفات وفولدرات** مذكور من غير شرح: `fsutil` (4) `replace` (1)
 - **اليوزرز والصلاحيات** مذكور من غير شرح: `gpupdate` (1)
+- **التنقل** مذكور من غير شرح: `label` (8)
 
-## أوامر فرعية: ناقص 35
+## أوامر فرعية: ناقص 19
 
 - **netsh** ناقص: `netsh dnsclient` `netsh dump` `netsh http` `netsh trace` `netsh winhttp`
 - **reg** ناقص: `reg copy` `reg restore` `reg save`
-- **schtasks** ناقص: `schtasks change` `schtasks create` `schtasks delete` `schtasks end` `schtasks query` `schtasks run`
-- **sc** ناقص: `sc delete` `sc stop`. مذكور من غير شرح: `sc create` (1) `sc start` (1)
 - **route** ناقص: `route change`. مذكور من غير شرح: `route add` (2) `route delete` (1)
 - **winget** ناقص: `winget install` `winget show`. مذكور من غير شرح: `winget search` (1) `winget list` (2) `winget uninstall` (1) `winget export` (1) `winget import` (1)
-- **net** ناقص: `net statistics`. مذكور من غير شرح: `net stop` (1) `net helpmsg` (9)
-- **wevtutil** مذكور من غير شرح: `wevtutil el` (1) `wevtutil gl` (1) `wevtutil cl` (1) `wevtutil epl` (1)
+- **net** ناقص: `net statistics`
 
-## switches: ناقص 324
+## switches: ناقص 258
 
 - **dir** ناقص: `dir /p` `dir /t` `dir /r`. مذكور من غير شرح: `dir /q` (1) `dir /w` (2) `dir /x` (1)
-- **rmdir** ناقص: `rmdir /q`. مذكور من غير شرح: `rmdir /s` (1)
 - **copy** ناقص: `copy /v` `copy /z` `copy /a`. مذكور من غير شرح: `copy /b` (1)
 - **xcopy** ناقص: `xcopy /p` `xcopy /c` `xcopy /q` `xcopy /l` `xcopy /u` `xcopy /k` `xcopy /h` `xcopy /exclude`
 - **robocopy** ناقص: `robocopy /s` `robocopy /z` `robocopy /b` `robocopy /zb` `robocopy /copy` `robocopy /dcopy` `robocopy /purge` `robocopy /mov` `robocopy /a+` `robocopy /a-` `robocopy /mt` `robocopy /iorate` `robocopy /xc` `robocopy /xn` `robocopy /xo` `robocopy /maxage` `robocopy /minage` `robocopy /xj` `robocopy /fft` `robocopy /np` `robocopy /eta` `robocopy /log` `robocopy /log+` `robocopy /tee`. مذكور من غير شرح: `robocopy /move` (1) `robocopy /nfl` (1) `robocopy /ndl` (1)
@@ -41,27 +34,17 @@
 - **erase** ناقص: `erase /a`
 - **attrib** ناقص: `attrib +a` `attrib -a`. مذكور من غير شرح: `attrib /s` (1) `attrib /d` (1) `attrib +r` (1) `attrib -r` (1) `attrib +s` (1)
 - **replace** ناقص: `replace /a` `replace /p` `replace /s` `replace /u`
-- **compact** ناقص: `compact /c` `compact /u` `compact /s` `compact /i` `compact /f` `compact /q` `compact /exe`
-- **expand** ناقص: `expand -r` `expand -d` `expand -f`
-- **tar** ناقص: `tar -v` `tar -z` `tar -x` `tar -t`. مذكور من غير شرح: `tar -c` (1) `tar -f` (1) `tar -C` (1)
-- **forfiles** ناقص: `forfiles /s`. مذكور من غير شرح: `forfiles /p` (1) `forfiles /m` (3)
 - **more** ناقص: `more /c` `more /p` `more /s` `more /t` `more /e` `more +n`
 - **find** ناقص: `find /n`
-- **findstr** ناقص: `findstr /o` `findstr /p`. مذكور من غير شرح: `findstr /b` (4) `findstr /e` (2) `findstr /l` (3) `findstr /f` (1)
+- **findstr** ناقص: `findstr /o` `findstr /p`. مذكور من غير شرح: `findstr /b` (6) `findstr /e` (2) `findstr /l` (3) `findstr /f` (2)
 - **where** ناقص: `where /f`. مذكور من غير شرح: `where /r` (2) `where /t` (1)
-- **sort** ناقص: `sort /o` `sort /unique` `sort /+n`. مذكور من غير شرح: `sort /r` (1)
-- **fc** ناقص: `fc /a` `fc /b` `fc /l` `fc /u` `fc /w`. مذكور من غير شرح: `fc /c` (1) `fc /n` (1)
-- **comp** ناقص: `comp /d` `comp /l` `comp /n` `comp /c` `comp /m`
-- **certutil** ناقص: `certutil -encode` `certutil -decode`. مذكور من غير شرح: `certutil -hashfile` (2)
 - **tasklist** ناقص: `tasklist /m`. مذكور من غير شرح: `tasklist /v` (1) `tasklist /fo` (3) `tasklist /nh` (3) `tasklist /svc` (1)
 - **start** ناقص: `start /affinity` `start /max` `start /high` `start /low`. مذكور من غير شرح: `start /d` (1) `start /b` (2) `start /min` (1)
-- **schtasks** ناقص: `schtasks /et` `schtasks /k` `schtasks /it` `schtasks /mo`. مذكور من غير شرح: `schtasks /f` (2) `schtasks /query` (2) `schtasks /fo` (2) `schtasks /nh` (1) `schtasks /v` (2)
 - **shutdown** ناقص: `shutdown /hybrid` `shutdown /e` `shutdown /o`
 - **powershell** ناقص: `powershell -encodedcommand`
 - **pwsh** ناقص: `pwsh -command` `pwsh -file` `pwsh -noprofile`
-- **waitfor** ناقص: `waitfor /si` `waitfor /t`
 - **ipconfig** ناقص: `ipconfig /setclassid` `ipconfig /showclassid`. مذكور من غير شرح: `ipconfig /registerdns` (1)
-- **ping** ناقص: `ping /t` `ping /f` `ping /i` `ping /6`. مذكور من غير شرح: `ping /l` (1) `ping /w` (3) `ping /4` (1)
+- **ping** ناقص: `ping /f` `ping /i` `ping /6`. مذكور من غير شرح: `ping /t` (1) `ping /l` (1) `ping /w` (3) `ping /4` (1)
 - **tracert** ناقص: `tracert /j` `tracert /4` `tracert /6`. مذكور من غير شرح: `tracert /d` (1) `tracert /h` (1) `tracert /w` (1)
 - **netstat** ناقص: `netstat -b` `netstat -e` `netstat -p` `netstat -q` `netstat -s` `netstat -r` `netstat -f`
 - **arp** ناقص: `arp -N` `arp -s`. مذكور من غير شرح: `arp -d` (1)
@@ -70,53 +53,51 @@
 - **curl** ناقص: `curl -v` `curl -X` `curl -H` `curl -d` `curl -u` `curl -k` `curl --fail` `curl --retry` `curl --connect-timeout` `curl -x`. مذكور من غير شرح: `curl -I` (1) `curl -s` (4) `curl -w` (2)
 - **mstsc** ناقص: `mstsc /admin` `mstsc /span`
 - **setx** ناقص: `setx /k` `setx /f` `setx /a` `setx /r` `setx /x` `setx /d`. مذكور من غير شرح: `setx /m` (1)
-- **doskey** ناقص: `doskey /reinstall` `doskey /listsize` `doskey /exename`. مذكور من غير شرح: `doskey /history` (3) `doskey /macrofile` (1)
-- **date** ناقص: `date /t`
-- **time** ناقص: `time /t`
-- **cmd** ناقص: `cmd /s` `cmd /d` `cmd /u` `cmd /e` `cmd /f`. مذكور من غير شرح: `cmd /q` (1)
+- **cmd** ناقص: `cmd /s` `cmd /u` `cmd /e` `cmd /f`. مذكور من غير شرح: `cmd /q` (1) `cmd /d` (1)
 - **systeminfo** ناقص: `systeminfo /nh`. مذكور من غير شرح: `systeminfo /fo` (1)
 - **whoami** ناقص: `whoami /fqdn` `whoami /logonid` `whoami /claims`. مذكور من غير شرح: `whoami /upn` (2) `whoami /user` (1) `whoami /fo` (2) `whoami /nh` (2)
-- **icacls** ناقص: `icacls /setowner` `icacls /setintegritylevel` `icacls /inheritance`. مذكور من غير شرح: `icacls /save` (1) `icacls /deny` (1) `icacls /restore` (1)
+- **icacls** ناقص: `icacls /setowner` `icacls /setintegritylevel` `icacls /inheritance`. مذكور من غير شرح: `icacls /save` (2) `icacls /deny` (1) `icacls /restore` (1)
 - **takeown** ناقص: `takeown /a`
 - **runas** ناقص: `runas /noprofile`. مذكور من غير شرح: `runas /savecred` (1)
 - **cmdkey** ناقص: `cmdkey /smartcard` `cmdkey /ras`. مذكور من غير شرح: `cmdkey /add` (1) `cmdkey /generic` (1) `cmdkey /user` (1) `cmdkey /pass` (1) `cmdkey /delete` (1)
 - **gpresult** ناقص: `gpresult /v`. مذكور من غير شرح: `gpresult /user` (1)
 - **gpupdate** ناقص: `gpupdate /target`. مذكور من غير شرح: `gpupdate /force` (1)
 - **shift** ناقص: `shift /n`
-- **choice** ناقص: `choice /cs`. مذكور من غير شرح: `choice /n` (1) `choice /t` (1) `choice /d` (1)
 - **chkdsk** ناقص: `chkdsk /i` `chkdsk /c`. مذكور من غير شرح: `chkdsk /spotfix` (1)
 - **sfc** ناقص: `sfc /scanfile` `sfc /verifyfile` `sfc /offwindir` `sfc /offbootdir`
 - **dism** ناقص: `dism /startcomponentcleanup` `dism /get-features` `dism /enable-feature`
 - **defrag** ناقص: `defrag /a` `defrag /c` `defrag /h` `defrag /l` `defrag /m` `defrag /o` `defrag /u` `defrag /v`
 - **cleanmgr** ناقص: `cleanmgr /sageset` `cleanmgr /sagerun` `cleanmgr /tuneup`
-- **powercfg** ناقص: `powercfg /list` `powercfg /setactive` `powercfg /hibernate` `powercfg /lastwake` `powercfg /sleepstudy`. مذكور من غير شرح: `powercfg /batteryreport` (1)
+- **powercfg** ناقص: `powercfg /list` `powercfg /hibernate` `powercfg /lastwake` `powercfg /sleepstudy`. مذكور من غير شرح: `powercfg /setactive` (1) `powercfg /batteryreport` (1)
 - **pnputil** ناقص: `pnputil -a` `pnputil -d` `pnputil -e` `pnputil -i` `pnputil /scan-devices`. مذكور من غير شرح: `pnputil /enum-devices` (1) `pnputil /delete-driver` (1) `pnputil /export-driver` (1)
-- **reg** ناقص: `reg /se` `reg /k` `reg /c` `reg /e`. مذكور من غير شرح: `reg /ve` (2)
-- **wevtutil** ناقص: `wevtutil /ge` `wevtutil /bu`. مذكور من غير شرح: `wevtutil /f` (1) `wevtutil /rd` (1)
 - **eventcreate** ناقص: `eventcreate /l` `eventcreate /so` `eventcreate /t` `eventcreate /id` `eventcreate /d`
 - **format** ناقص: `format /q` `format /fs` `format /v`
-- **tzutil** ناقص: `tzutil /g` `tzutil /s` `tzutil /l`
 - **msinfo32** ناقص: `msinfo32 /nfo` `msinfo32 /showcategories` `msinfo32 /categories`
 - **msiexec** ناقص: `msiexec /i` `msiexec /x` `msiexec /passive` `msiexec /qn` `msiexec /norestart` `msiexec /l*v`
+- **rmdir** مذكور من غير شرح: `rmdir /s` (3) `rmdir /q` (2)
 - **move** مذكور من غير شرح: `move /y` (2)
 - **mklink** مذكور من غير شرح: `mklink /d` (1) `mklink /h` (1)
 - **taskkill** مذكور من غير شرح: `taskkill /fi` (1)
+- **schtasks** مذكور من غير شرح: `schtasks /f` (2)
 - **pathping** مذكور من غير شرح: `pathping /p` (1)
 - **diskpart** مذكور من غير شرح: `diskpart /s` (1)
 - **driverquery** مذكور من غير شرح: `driverquery /fo` (1) `driverquery /nh` (1) `driverquery /v` (1) `driverquery /si` (1)
 - **winget** مذكور من غير شرح: `winget --id` (1) `winget -e` (1)
+- **reg** مذكور من غير شرح: `reg /ve` (2)
+- **wevtutil** مذكور من غير شرح: `wevtutil /f` (1) `wevtutil /rd` (1)
+- **tzutil** مذكور من غير شرح: `tzutil /g` (1) `tzutil /s` (1) `tzutil /l` (1)
 
-## صيغ (توجيه ومتغيرات و batch): ناقص 19
+## صيغ (توجيه ومتغيرات و batch): ناقص 17
 
-- **متغيرات النظام** ناقص: `%ProgramFiles%` `%COMSPEC%`. مذكور من غير شرح: `%APPDATA% و %LOCALAPPDATA%` (2) `%OS% و %PROCESSOR_ARCHITECTURE%` (1)
-- **cmd** ناقص: `cmd /u (خرج Unicode)`. مذكور من غير شرح: `cmd /v:on` (2) `cmd /d (من غير AutoRun)` (3)
-- **التوجيه (redirection)** مذكور من غير شرح: `أسامي الأجهزة المحجوزة (con و prn و aux و nul)` (1)
-- **ربط الأوامر** مذكور من غير شرح: `علامات التنصيص والمسافات في المسارات` (59)
-- **الـ wildcards** مذكور من غير شرح: `الأسامي القصيرة 8.3 (dir /x)` (3)
-- **المتغيرات** مذكور من غير شرح: `جزء من متغير %VAR:~start,len%` (6) `استبدال جوه متغير %VAR:old=new%` (3)
-- **المتغيرات الديناميكية** مذكور من غير شرح: `%CD%` (10) `%RANDOM%` (1)
-- **modifiers (%~)** مذكور من غير شرح: `%~a (الـ attributes)` (2) `%~$PATH:1 (دوّر في PATH)` (1)
-- **لوحة المفاتيح** مذكور من غير شرح: `تاريخ الأوامر (F7 و F8 و ↑) و doskey /history` (3) `إكمال الأسامي بـ Tab` (4) `Ctrl+C يوقف الأمر و Terminate batch job` (9)
+- **متغيرات النظام** ناقص: `%ProgramFiles%` `%COMSPEC%`. مذكور من غير شرح: `%APPDATA% و %LOCALAPPDATA%` (3) `%OS% و %PROCESSOR_ARCHITECTURE%` (1)
+- **cmd** ناقص: `cmd /u (خرج Unicode)`. مذكور من غير شرح: `cmd /v:on` (2) `cmd /d (من غير AutoRun)` (5)
+- **التوجيه (redirection)** مذكور من غير شرح: `أسامي الأجهزة المحجوزة (con و prn و aux و nul)` (4)
+- **ربط الأوامر** مذكور من غير شرح: `علامات التنصيص والمسافات في المسارات` (70)
+- **الـ wildcards** مذكور من غير شرح: `الأسامي القصيرة 8.3 (dir /x)` (4)
+- **المتغيرات** مذكور من غير شرح: `جزء من متغير %VAR:~start,len%` (17) `استبدال جوه متغير %VAR:old=new%` (10)
+- **المتغيرات الديناميكية** مذكور من غير شرح: `%RANDOM%` (3)
+- **modifiers (%~)** مذكور من غير شرح: `%~a (الـ attributes)` (5) `%~$PATH:1 (دوّر في PATH)` (1)
+- **لوحة المفاتيح** مذكور من غير شرح: `إكمال الأسامي بـ Tab` (5) `Ctrl+C يوقف الأمر و Terminate batch job` (9)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
@@ -250,16 +231,16 @@
 - **مفيش مثال رسمي بيستخدمه: في attrib /?.** (1): `attrib /l`
 - **مفيش مثال رسمي بيستخدمه: في replace /?.** (2): `replace /r` `replace /w`
 - **مفيش مثال رسمي بيستخدمه: في compact /?.** (3): `compact /a` `compact /compactos` `compact /windir`
-- **مفيش مثال رسمي بيستخدمه: في expand /?.** (1): `expand -i`
+- **مفيش مثال رسمي بيستخدمه: في expand /?.** (1): `expand -i`✓
 - **مفيش مثال رسمي بيستخدمه: في tar /?.** (6): `tar -b` `tar -w` `tar -k` `tar -m` `tar -O` `tar -p`
 - **مفيش مثال رسمي بيستخدمه: في findstr /?.** (3): `findstr /off` `findstr /d` `findstr /a`
-- **مفيش مثال رسمي بيستخدمه: في sort /?.** (4): `sort /m` `sort /l` `sort /rec` `sort /t`
+- **مفيش مثال رسمي بيستخدمه: في sort /?.** (4): `sort /m`✓ `sort /l`✓ `sort /rec`✓ `sort /t`✓
 - **مفيش مثال رسمي بيستخدمه: في fc /?.** (3): `fc /lb` `fc /off` `fc /t`
-- **مفيش مثال رسمي بيستخدمه: في comp /?.** (2): `comp /a` `comp /off`
+- **مفيش مثال رسمي بيستخدمه: في comp /?.** (2): `comp /a`✓ `comp /off`
 - **مفيش مثال رسمي بيستخدمه: في certutil /?.** (46): `certutil -admin` `certutil -anonymous` `certutil -cert` `certutil -clientcertificate` `certutil -config` `certutil -csp` `certutil -dc` `certutil -enterprise` `certutil -f` `certutil -generatesstfromwu` `certutil -gmt` `certutil -grouppolicy` `certutil -idispatch` `certutil -kerberos` `certutil -location` `certutil -mt` `certutil -nocr` `certutil -nocrlf` `certutil -nullsign` `certutil -oldpfx` `certutil -out` `certutil -p` `certutil -pin` `certutil -policyserver` `certutil -privatekey` `certutil -protect` `certutil -protectto` `certutil -restrict` `certutil -reverse` `certutil -seconds` `certutil -service` `certutil -sid` `certutil -silent` `certutil -split` `certutil -sslpolicy` `certutil -symkeyalg` `certutil -syncwithwu` `certutil -t` `certutil -unicode` `certutil -unicodetext` `certutil -urlfetch` `certutil -user` `certutil -username` `certutil -ut` `certutil -v` `certutil -v1`
 - **تشغيل الأمر على جهاز تاني بيوزر وباسورد: محتاج شبكة شركة ودومين.** (35): `tasklist /s` `tasklist /u` `tasklist /p` `taskkill /s` `taskkill /u` `taskkill /p` `schtasks /s`✓ `schtasks /u` `schtasks /p` `schtasks /ru` `schtasks /rp` `waitfor /s` `waitfor /u` `waitfor /p` `getmac /s` `getmac /u` `getmac /p` `setx /s` `setx /u` `setx /p` `systeminfo /s` `systeminfo /u` `systeminfo /p` `takeown /s` `takeown /u` `takeown /p` `gpresult /s` `gpresult /u` `gpresult /p` `driverquery /s` `driverquery /u` `driverquery /p` `eventcreate /s` `eventcreate /u` `eventcreate /p`
 - **مفيش مثال رسمي بيستخدمه: في start /?.** (3): `start /i` `start /node` `start /machine`
-- **مفيش مثال رسمي بيستخدمه: في schtasks /?.** (17): `schtasks /ri` `schtasks /rl` `schtasks /du` `schtasks /sd` `schtasks /ed` `schtasks /enable` `schtasks /disable` `schtasks /z` `schtasks /d` `schtasks /m` `schtasks /i` `schtasks /ec` `schtasks /np` `schtasks /xml` `schtasks /v1` `schtasks /delay` `schtasks /hresult`
+- **مفيش مثال رسمي بيستخدمه: في schtasks /?.** (17): `schtasks /ri` `schtasks /rl` `schtasks /du`✓ `schtasks /sd` `schtasks /ed` `schtasks /enable` `schtasks /disable` `schtasks /z` `schtasks /d` `schtasks /m` `schtasks /i` `schtasks /ec` `schtasks /np` `schtasks /xml`✓ `schtasks /v1` `schtasks /delay` `schtasks /hresult`
 - **مفيش مثال رسمي بيستخدمه: في shutdown /?.** (4): `shutdown /sg` `shutdown /g` `shutdown /p` `shutdown /fw`✓
 - **مفيش مثال رسمي بيستخدمه: في ipconfig /?.** (2): `ipconfig /release6` `ipconfig /renew6`
 - **مفيش مثال رسمي بيستخدمه: في ping /?.** (5): `ping /v` `ping /r` `ping /s` `ping /j` `ping /k`
@@ -283,7 +264,7 @@
 - **مفيش مثال رسمي بيستخدمه: في powercfg /?.** (25): `powercfg /query` `powercfg /queryaltitudes` `powercfg /changename` `powercfg /duplicatescheme` `powercfg /delete` `powercfg /deletesetting` `powercfg /getactivescheme` `powercfg /setacvalueindex` `powercfg /setdcvalueindex` `powercfg /import` `powercfg /export` `powercfg /aliases` `powercfg /getsecuritydescriptor` `powercfg /setsecuritydescriptor` `powercfg /availablesleepstates` `powercfg /devicequery` `powercfg /deviceenablewake` `powercfg /devicedisablewake` `powercfg /waketimers` `powercfg /requestsoverride` `powercfg /srumutil` `powercfg /systemsleepdiagnostics` `powercfg /systempowerreport` `powercfg /powerthrottling` `powercfg /provisioningxml`
 - **مفيش مثال رسمي بيستخدمه: في pnputil /?.** (1): `pnputil -f`
 - **مفيش مثال رسمي بيستخدمه: في winget /?.** (1): `winget -v`
-- **مفيش مثال رسمي بيستخدمه: في reg /?.** (8): `reg /reg`✓ `reg /oa` `reg /od` `reg /os` `reg /on` `reg /va` `reg /y` `reg /z`
+- **مفيش مثال رسمي بيستخدمه: في reg /?.** (8): `reg /reg`✓ `reg /oa` `reg /od` `reg /os` `reg /on` `reg /va` `reg /y` `reg /z`✓
 - **مفيش مثال رسمي بيستخدمه: في wevtutil /?.** (20): `wevtutil /e` `wevtutil /i` `wevtutil /lfn` `wevtutil /rt` `wevtutil /ab` `wevtutil /ms` `wevtutil /l` `wevtutil /k` `wevtutil /ca` `wevtutil /gm` `wevtutil /lf` `wevtutil /sq` `wevtutil /bm` `wevtutil /sbm` `wevtutil /ow` `wevtutil /r` `wevtutil /u` `wevtutil /p` `wevtutil /a` `wevtutil /uni`
 - **مفيش مثال رسمي بيستخدمه: في format /?.** (22): `format /fs:filesystem` `format /v:label` `format /c` `format /x` `format /r:revision` `format /d` `format /l` `format /a:size` `format /f:size` `format /t:tracks` `format /n:sectors` `format /p:count` `format /s:state` `format /txf:state` `format /i:state` `format /dax` `format /logsize` `format /norepairlogs` `format /notrim` `format /devdrv` `format /sha256checksums` `format /y`
 - **مفيش مثال رسمي بيستخدمه: في msinfo32 /?.** (4): `msinfo32 /pch` `msinfo32 /report` `msinfo32 /computer` `msinfo32 /category`

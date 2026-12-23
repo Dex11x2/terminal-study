@@ -2,6 +2,7 @@
 MORE("cmd", [
     {
       t: "الشبكات بعمق",
+      pre: ["cmd/ipconfig", "cmd/ping / tracert / nslookup"],
       l: 2,
       n: "",
       time: R`حوالي ساعة`,
@@ -345,6 +346,7 @@ gave up after 2 rounds
       items: [
         {
           cmd: "ipconfig /release /renew",
+          ref: [{ t: "Microsoft Learn: ipconfig", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" }],
           title: "جدد الـ IP",
           desc: R`الجهاز بياخد الـ IP بتاعه من الراوتر أوتوماتيك (اسمها DHCP). [[ipconfig /release]] بيسيب العنوان الحالي (النت بيقطع)، و [[ipconfig /renew]] بيطلب عنوان جديد من الراوتر. مع بعض بيحلوا مشاكل زي IP بيبدأ بـ 169.254، أو اتصال واقف بعد ما غيّرت الراوتر أو الشبكة.
 
@@ -492,6 +494,7 @@ The requested operation requires elevation.
         },
         {
           cmd: "nslookup",
+          ref: [{ t: "Microsoft Learn: nslookup", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" }],
           title: "DNS بالتفصيل",
           desc: R`[[nslookup]] بيسأل الـ DNS عن دومين ويوريك الرد، زي [[dig]] في لينكس. أول جزء في الناتج ([[Server]] و [[Address]]) هو سيرفر الـ DNS اللي سألته، والجزء التاني [[Name]] و [[Address]] هو الرد. و «Non-authoritative answer» معناها إن الرد جه من كاش سيرفر وسيط، ودي حاجة عادية.
 
@@ -728,6 +731,7 @@ example.com	text =
         },
         {
           cmd: "arp / route",
+          ref: [{ t: "Microsoft Learn: arp", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/arp" }, { t: "Microsoft Learn: route", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/route_ws2008" }],
           title: "الأجهزة اللي حواليك والطريق",
           desc: R`[[arp -a]] بيعرض الأجهزة اللي جهازك اتكلم معاها على نفس الشبكة المحلية مؤخرًا: لكل واحد الـ IP بتاعه والـ MAC (العنوان الثابت لكارت الشبكة). مفيد تعرف IP جهاز تاني في البيت (طابعة أو Raspberry Pi) أو تتأكد إن الراوتر شايفك.
 
@@ -935,6 +939,7 @@ Network Destination        Netmask          Gateway       Interface  Metric
         },
         {
           cmd: "pathping",
+          ref: [{ t: "Microsoft Learn: pathping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/pathping" }],
           title: "traceroute مع نسبة الخسارة",
           desc: R`[[pathping]] بيجمع tracert و ping: الأول بيرسم الطريق للسيرفر راوتر راوتر، وبعدين بيبعت باكتات كتير لكل راوتر لمدة دقايق، وفي الآخر يطلع جدول فيه نسبة الضياع (packet loss) عند كل واحد. ده المقابل لـ [[mtr]] في لينكس.
 
@@ -1098,6 +1103,7 @@ hops [[3]] و [[4]] و [[5]] عليهم **100%**، وده يخض. بس بص عل
         },
         {
           cmd: "netsh",
+          ref: [{ t: "Microsoft Learn: netsh", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh" }],
           title: "إعدادات الشبكة",
           desc: R`[[netsh]] أداة كبيرة لإعدادات الشبكة من سطر الأوامر، مقسومة لأقسام (contexts): [[interface]] للكروت والـ IP، و [[wlan]] للواي فاي، و [[advfirewall]] للفايروول. كل أمر بيبدأ باسم القسم وبعده [[show]] للعرض أو [[set]] للتغيير.
 
@@ -1306,6 +1312,7 @@ Profile "NoSuchNet123" is not found on the system.
         },
         {
           cmd: "hosts",
+          ref: [{ t: "Microsoft Learn: ipconfig", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" }, { t: "Microsoft Learn: nslookup", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup" }, { t: "Microsoft Learn: ping", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping" }],
           title: "ملف hosts",
           desc: R`ملف [[hosts]] بيخلّي جهازك يربط اسم دومين بـ IP بنفسه قبل ما يسأل أي DNS، زي [[/etc/hosts]] في لينكس. مكانه [[C:\Windows\System32\drivers\etc\hosts]] (من غير امتداد). كل سطر فيه IP ومسافة واسم، واللي بيبدأ بـ [[#]] تعليق.
 

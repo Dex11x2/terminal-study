@@ -2,10 +2,11 @@
 MORE("cmd", [
     {
       t: "قراءة وبحث",
+      pre: ["cmd/dir", "cmd/type nul / echo >"],
       l: 1,
       n: "",
       time: R`حوالي نص ساعة`,
-      goal: [R`تقرا ملف من غير ما تفتحه في برنامج.`, R`تدوّر على كلمة في ملفات كتير بـ [[findstr]]، وتعرف حدوده.`, R`تعرف أنهي برنامج بالظبط بيشتغل لما تكتب اسمه، بـ [[where]].`],
+      goal: [R`تقرا ملف من غير ما تفتحه في برنامج.`, R`تدوّر على كلمة في ملفات كتير بـ [[findstr]]، وتعرف حدوده.`, R`تعرف أنهي برنامج بالظبط بيشتغل لما تكتب اسمه، بـ [[where]].`, R`تقارن ملفين بـ [[fc]] و [[comp]]، وترتّب سطور بـ [[sort]]، وتتأكد إن ملف وصل سليم ببصمته بـ [[certutil -hashfile]].`],
       use: { prog: R`«أنهي node ده؟» — [[where node]] بيرد لو عندك أكتر من نسخة.`, work: R`تدوّر على رسالة خطأ في لوجات سيرفر ويندوز من غير ما تنزّلها.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
@@ -277,6 +278,7 @@ src\db.js:2:const password = 'hunter2-demo';
       items: [
         {
           cmd: "type / more",
+          ref: [{ t: "Microsoft Learn: type", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/type" }, { t: "Microsoft Learn: more", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/more" }],
           title: "اقرا ملف",
           desc: R`[[type]] بيطبع محتوى ملف نصي على الشاشة، زي [[cat]] في bash. ولو كتبت أكتر من ملف بيطبعهم ورا بعض. مناسب للملفات الصغيرة زي .env و package.json.
 
@@ -491,6 +493,7 @@ line 5
         },
         {
           cmd: "findstr",
+          ref: [{ t: "Microsoft Learn: findstr", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/findstr" }],
           title: "دوّر على نص (grep)",
           desc: R`[[findstr]] بيدوّر على كلام جوه ملفات أو جوه ناتج أمر، ويطبع السطور اللي فيها الكلمة، زي [[grep]] في bash. الشكل: الكلمة بين علامات تنصيص، وبعدها الملفات.
 
@@ -770,6 +773,7 @@ say hello world
         },
         {
           cmd: "where",
+          ref: [{ t: "Microsoft Learn: where", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/where" }],
           title: "البرنامج فين",
           desc: R`[[where]] بيدوّر على برنامج في كل الفولدرات اللي في الـ PATH (والفولدر الحالي)، ويطبع المسار الكامل لكل نسخة لقاها، زي [[which -a]] في bash. اللي في أول سطر هو اللي بيشتغل لما تكتب الاسم.
 
@@ -996,11 +1000,768 @@ Install it first
           sol: R`[[where python]] بيطبع كل مسار في سطر، زي [[C:\Users\ali\AppData\Local\Programs\Python\Python313\python.exe]]، وممكن تحته [[C:\Users\ali\AppData\Local\Microsoft\WindowsApps\python.exe]]. لو سطّبت Python من python.org بالـ installer العادي، التاني ده مش Python حقيقي، ده اختصار بيفتح Microsoft Store، ولو هو الأول في الترتيب [[python]] هيفتحلك الـ Store بدل ما يشتغل. أما لو سطّبته من الـ Store أو بالـ Python install manager الجديد، فالاختصار ده هو Python الحقيقي: عندي طلع الأول، و [[python --version]] منه طبع [[Python 3.14.3]].
 
 الحل إنك تقفل الاختصار من Settings، App execution aliases، أو تنزل مسار Python الحقيقي فوقه في الـ PATH. ولو طلع [[INFO: Could not find files for the given pattern(s).]] يبقى python مش في الـ PATH خالص، جرب [[where py]] (الـ launcher الرسمي).`
-        }
+        },
+        {
+          cmd: "fc / comp",
+          title: "قارن ملفين: fc سطر سطر و comp بايت بايت",
+          desc: R`[[fc]] (File Compare) بيقارن ملفين ويطبع **الأجزاء اللي اختلفت** بس، زي [[diff]] في لينكس. و [[comp]] أقدم وأبسط: بيقارن بايت بايت ويقولك **مكان** أول اختلافات، ولو حجم الملفين مختلف بيقف على طول.
+
+الاستخدام اليومي: [[fc old.env new.env]] تعرف إيه اللي اتغيّر في ملف إعدادات، و [[fc /n]] بأرقام السطور، و [[fc /c]] من غير ما تفرّق بين capital و small، و [[fc /w]] من غير ما المسافات تفرق، و [[fc /b]] لملفات مش نصية (صور، zip، exe).
+
+والأهم في السكربتات: الـ errorlevel. [[fc]] بيرجّع 0 لو الملفين زي بعض، و 1 لو مختلفين، و 2 لو ملف مش موجود. فـ [[fc a b >nul && echo same]] اختبار جاهز.`,
+          example: R`fc old.env new.env
+fc /n old.env new.env
+fc /c /w old.env case.env
+fc /b a.bin b.bin
+comp a.bin b.bin /a /m
+fc old.env same.env >nul && echo same || echo different`,
+          try: R`اعمل [[old.env]] فيه [[PORT=3000]] و [[DEBUG=0]]، وانسخه [[new.env]] وغيّر البورت وزوّد سطر [[CACHE=1]]. شغّل [[fc /n old.env new.env]] واقرا كل بلوك [[*****]] معناه إيه، وبعدين [[echo %errorlevel%]].`,
+          teach: R`## الفكرة
+
+عندك ملفين شبه بعض (إعدادات قبل وبعد، لوج النهارده وامبارح، نسختين من سكربت) وعايز تعرف إيه اللي اختلف من غير ما تقراهم سطر سطر. ويندوز فيه أمرين:
+
+| الأمر | بيقارن إزاي | بيطبع إيه |
+|---|---|---|
+| [[fc]] | سطر سطر (أو بايت بايت بـ [[/b]]) | البلوكات اللي اختلفت، بالسطر اللي قبلها واللي بعدها |
+| [[comp]] | بايت بايت | مكان كل بايت مختلف (لحد 10)، ولو الحجم مختلف بيقف |
+
+جهّزت الملفات دي في [[C:\lab]] (اتشغّل على ويندوز 11، cmd.exe من غير Admin):
+
+~~~text الملفات
+old.env    PORT=3000 / DEBUG=0 / NAME=shop
+new.env    PORT=8080 / DEBUG=0 / NAME=shop / CACHE=1
+case.env   زي old بس NAME=Shop (S كبيرة)
+space.env  زي old بس "DEBUG=0   " (مسافات في آخر السطر)
+same.env   نسخة من old.env
+a.bin      ABCDEFGH
+b.bin      ABCDXFGH
+~~~
+
+---
+
+## ١. [[fc old.env new.env]]: إيه اللي اتغيّر؟
+
+~~~text الناتج (اتشغّل فعلًا)
+Comparing files old.env and NEW.ENV
+***** old.env
+PORT=3000
+DEBUG=0
+***** NEW.ENV
+PORT=8080
+DEBUG=0
+*****
+
+***** old.env
+***** NEW.ENV
+CACHE=1
+*****
+~~~
+
+اقراه كده:
+
+- كل اختلاف ليه **بلوك** بيبدأ بـ [[***** الملف الأول]] وبعده سطوره، وبعدين [[***** الملف التاني]] وسطوره، وبيقفل بـ [[*****]] لوحدها.
+- البلوك الأول: [[PORT]] اتغيّر. [[DEBUG=0]] ظهر في الناحيتين لأنه السطر اللي **بعد** الاختلاف: [[fc]] بيطبعه عشان تعرف الاختلاف خلص فين (ده اسمه سطر «إعادة المزامنة»). ولو فيه سطر **قبل** الاختلاف بيطبعه هو كمان: ملفين [[HOST=a / PORT=1 / NAME=x]] و [[HOST=a / PORT=2 / NAME=x]] طلّعوا التلات سطور في كل ناحية.
+- البلوك التاني: ناحية old فاضية وناحية new فيها [[CACHE=1]]، يعني السطر ده **اتزوّد** في new.
+- اسم الملف التاني بيطلع CAPITAL ([[NEW.ENV]]): ده شكل [[fc]] بس، مش اسم الملف اتغيّر.
+
+---
+
+## ٢. [[fc /n]]: بأرقام السطور
+
+~~~text الناتج (اتشغّل فعلًا)
+***** old.env
+    1:  PORT=3000
+    2:  DEBUG=0
+***** NEW.ENV
+    1:  PORT=8080
+    2:  DEBUG=0
+*****
+
+***** old.env
+***** NEW.ENV
+    4:  CACHE=1
+*****
+~~~
+
+دلوقتي تعرف إن [[CACHE=1]] في السطر 4 من new، فتروحله في المحرر على طول.
+
+---
+
+## ٣. [[fc /c]] و [[fc /w]]: اختلافات مش فارقة معاك
+
+[[case.env]] فرقه حرف S كبير، و [[space.env]] فرقه مسافات في آخر سطر. [[fc]] العادي شايفهم مختلفين (errorlevel 1)، بس مع الـ switch المناسب:
+
+~~~text الناتج (اتشغّل فعلًا)
+fc old.env case.env >nul      → el=1
+fc /c old.env case.env        → FC: no differences encountered   el=0
+fc old.env space.env >nul     → el=1
+fc /w old.env space.env       → FC: no differences encountered   el=0
+~~~
+
+- [[/c]] (case): [[shop]] و [[Shop]] واحد.
+- [[/w]] (white space): المسافات والـ tabs المتتالية بتبقى مسافة واحدة، واللي في أول وآخر السطر بتتشال.
+
+ودول بيتجمعوا: [[fc /c /w]].
+
+---
+
+## ٤. [[fc /b]] لأي ملف مش نص
+
+~~~text الناتج (اتشغّل فعلًا)
+Comparing files a.bin and B.BIN
+00000004: 45 58
+~~~
+
+كل سطر: **مكان** البايت (بالـ hex، من 0)، وبعدين قيمته في الأول وقيمته في التاني بالـ hex. [[45]] هي [[E]] و [[58]] هي [[X]]، والمكان 4 يعني الحرف الخامس. [[fc]] بيختار binary لوحده لو الامتداد [[.exe]] أو [[.com]] أو [[.sys]] أو [[.obj]] أو [[.lib]] أو [[.bin]]، ولأي امتداد تاني اكتب [[/b]] بنفسك: نفس الملفين باسم [[a.txt]] و [[b.txt]] طلعوا سطرين نص كاملين، ومع [[/b]] طلعوا [[00000004: 45 58]].
+
+---
+
+## ٥. [[comp a.bin b.bin /a /m]]
+
+~~~text الناتج (اتشغّل فعلًا)
+Comparing a.bin and b.bin...
+Compare error at OFFSET 4
+file1 = E
+file2 = X
+~~~
+
+- من غير [[/a]] القيم بتطلع hex ([[file1 = 45]])، و [[/a]] بيطبعها حروف، و [[/d]] أرقام عشري ([[115]] و [[83]]).
+- [[/m]] مهم: من غيره [[comp]] بيسأل [[Compare more files (Y/N) ?]] ويستنى، فالسكربت يقف.
+- [[OFFSET]] بالـ hex: في old و case الاختلاف عند [[OFFSET 19]] يعني البايت رقم 25 عشري (11 بايت للسطر الأول + 9 للتاني + 5 لـ [[NAME=]]).
+- [[/l]] بيقولك رقم السطر بدل المكان: [[Compare error at LINE 3]].
+- لو الحجم مختلف: [[Files are different sizes.]] ومبيقارنش خالص. ده أكبر فرق بينه وبين [[fc]].
+
+---
+
+## ٦. في سكربت: الـ errorlevel
+
+~~~cmd
+fc old.env same.env >nul && echo same || echo different
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+same
+~~~
+
+| الحالة | [[fc]] بيرجّع | جربته |
+|---|---|---|
+| زي بعض | 0 | [[FC: no differences encountered]] |
+| مختلفين | 1 | البلوكات |
+| ملف مش موجود | 2 | [[FC: cannot open NOTHERE.ENV - No such file or folder]] |
+
+و [[>nul]] بيخفي البلوكات عشان السكربت يهمه الرقم بس.
+
+---
+
+## كل الـ switches المهمة
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[fc /a]] | يختصر البلوك الطويل: أول سطر و [[...]] وآخر سطر | [[a]] ثم [[...]] ثم [[f]] بدل 6 سطور |
+| [[fc /b]] | مقارنة بايت بايت | [[00000004: 45 58]] |
+| [[fc /c]] | يتجاهل capital و small | [[Shop]] = [[shop]] |
+| [[fc /l]] | يقارن كنص حتى لو الامتداد binary | على [[a.bin]] فضل يطبع بايتات ([[00000004: 45 58]])، فمتعتمدش عليه مع [[.bin]] |
+| [[fc /n]] | أرقام السطور | [[    4:  CACHE=1]] |
+| [[fc /u]] | الملفين Unicode (UTF-16) | من غيره ملف UTF-16 طلع حروف مقطّعة ([[=]] و [[1]] كل واحد في سطر)، ومعاه [[PORT=1]] و [[PORT=2]] |
+| [[fc /w]] | يتجاهل المسافات الزيادة | [[DEBUG=0   ]] = [[DEBUG=0]] |
+| [[comp /a]] | القيم حروف | [[file1 = E]] |
+| [[comp /d]] | القيم أرقام عشري | [[file1 = 115]] |
+| [[comp /l]] | رقم السطر بدل الـ offset | [[Compare error at LINE 3]] |
+| [[comp /n=2]] | يقارن أول 2 سطر بس | [[Files compare OK]] لأن الاختلاف في سطر 3 |
+| [[comp /c]] | يتجاهل capital و small | [[Files compare OK]] |
+| [[comp /m]] | ميسألش «Compare more files» | السكربت كمّل لوحده |
+
+وفيه [[fc /lb5]] (أقصى عدد سطور مختلفة متتالية قبل ما يستسلم، الافتراضي 100) و [[fc /2]] (عدد السطور اللي لازم تتطابق عشان يعتبر الاختلاف خلص)، و [[fc *.env old.env]] بيقارن كل ملف [[.env]] بـ old واحد واحد.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| إيه اللي اتغيّر بين نسختين | [[fc /n a b]] |
+| من غير capital/مسافات | [[fc /c /w a b]] |
+| ملف مش نص | [[fc /b a b]] |
+| أول بايت مختلف وفين | [[comp a b /m]] |
+| شرط في سكربت | [[fc a b >nul && ...]] |
+
+في PowerShell [[fc]] اختصار لـ [[Format-Custom]] مش للأمر ده: اكتب [[fc.exe]]، والمقارنة الحديثة هناك [[Compare-Object (Get-Content a) (Get-Content b)]].`,
+          lines: [
+            R`بيقارن الملفين سطر سطر ويطبع كل اختلاف في بلوك: سطور الأول تحت [[***** old.env]] وسطور التاني تحت [[***** NEW.ENV]]، ومعاهم السطر اللي بعد الاختلاف عشان تعرف رجعوا يتطابقوا فين.`,
+            R`[[/n]] بيحط رقم السطر قبل كل سطر في البلوكات ([[    4:  CACHE=1]])، فتعرف تروح فين في المحرر بدل ما تدوّر.`,
+            R`[[/c]] بيخلي [[Shop]] و [[shop]] واحد، و [[/w]] بيتجاهل المسافات الزيادة. مع الاتنين [[old.env]] و [[case.env]] طلعوا [[FC: no differences encountered]] والـ errorlevel بقى 0.`,
+            R`[[/b]] بيقارن بايت بايت ويطبع لكل بايت مختلف مكانه وقيمته في الملفين بالـ hex: [[00000004: 45 58]] يعني البايت الخامس كان [[E]] وبقى [[X]].`,
+            R`[[comp]] بيقول مكان أول اختلافات ([[Compare error at OFFSET 4]])، و [[/a]] بيطبع القيم حروف ([[file1 = E]] و [[file2 = X]])، و [[/m]] بيمنعه يسأل [[Compare more files (Y/N) ?]] ويوقف السكربت.`,
+            R`[[>nul]] بيخفي ناتج [[fc]]، و [[&&]] بيشغّل [[echo same]] لو رجّع 0 (الملفين زي بعض)، و [[||]] بيشغّل [[echo different]] لو رجّع 1 أو 2. ده شكل الاختبار في أي سكربت.`,
+          ],
+          deep: {
+            why: R`قبل ما ترفع إعدادات جديدة لسيرفر، أو لما حاجة باظت بعد تعديل، أول سؤال «إيه اللي اتغيّر؟». [[fc]] بيجاوب في ثانية من غير ما تسطّب حاجة، وموجود على أي ويندوز حتى السيرفر اللي مفيهوش Git ولا VS Code.`,
+            how: R`[[fc]] بيقرا الملفين في buffer (الافتراضي 100 سطر، [[/lb]] بيغيّره)، ولما يلاقي سطر مختلف بيدوّر قدام على أول مكان يتطابق فيه سطرين متتاليين ([[/nnnn]]، الافتراضي 2) ويعتبر ده آخر الاختلاف. عشان كده بيطبع السطر اللي بعد الاختلاف. لو الاختلاف أطول من الـ buffer بيطبع [[Resync Failed.  Files are too different.]] ويقف. ونوع المقارنة بيتحدد من الامتداد: [[.exe .com .sys .obj .lib .bin]] binary، والباقي نص.
+
+[[comp]] أبسط: بيقرا بايت بايت من الأول، ولو الحجمين مختلفين مبيبدأش، وبعد 10 اختلافات بيقول [[10 mismatches - ending compare]] (جربته على ملفين 300 سطر [[line]] و [[LINE]]: وقف بعد 10). والـ OFFSET بالـ hex دايمًا.`,
+            when: R`[[fc]]: ملفات إعدادات وسكربتات ولوجات قبل وبعد، والتأكد إن نسخة باك أب زي الأصل ([[fc /b]])، وفي السكربت تعرف لو الناتج اتغيّر عن المرة اللي فاتت. [[comp]]: لما يهمك «فيه اختلاف فين بالظبط» في ملف binary صغير. وللتأكد إن ملف كبير زي التاني، الـ hash ([[certutil -hashfile]]) أسرع وأوضح.`,
+            mistakes: R`تكتب [[fc]] في PowerShell فيشتغل [[Format-Custom]] (اكتب [[fc.exe]]). تنسى [[/m]] مع [[comp]] في سكربت فيقف مستني Y/N. تقرا [[OFFSET 19]] على إنه البايت 19 وهو hex (يعني 25). تقارن ملف UTF-16 من غير [[/u]] فتطلع حروف مقطّعة. تعتمد على [[fc /l]] مع امتداد [[.bin]]: جربته وفضل binary.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** عندك [[config.ini]] و [[config.bak]]. اكتب أمر يقولك إيه اللي اتغيّر بأرقام السطور ومن غير ما الـ capital يفرق.`, done: R`كتبت [[fc /n /c config.ini config.bak]]، ولما جربته على ملفين فرقهم سطر واحد طلع بلوك واحد بالرقم.`, sol: R`~~~cmd
+> config.bak echo HOST=localhost
+>> config.bak echo PORT=3000
+> config.ini echo host=localhost
+>> config.ini echo PORT=4000
+fc /n /c config.ini config.bak
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+Comparing files config.ini and CONFIG.BAK
+***** config.ini
+    1:  host=localhost
+    2:  PORT=4000
+***** CONFIG.BAK
+    1:  HOST=localhost
+    2:  PORT=3000
+*****
+~~~
+
+الاختلاف الحقيقي في السطر 2 بس، و [[/n]] حط الأرقام. السطر 1 ظهر رغم إن [[/c]] خلّى [[host]] و [[HOST]] واحد: [[fc]] بيطبع السطر اللي **قبل** الاختلاف كمان كـ سياق (جربت ملفين سطرهم الأول [[HOST=a]] بالظبط في الاتنين وطلع برضه). عشان تتأكد إن [[/c]] اشتغل: لو الفرق الوحيد كان capital كان هيطبع [[FC: no differences encountered]]. والترتيب مش فارق: [[fc /c /n]] و [[fc config.ini config.bak /n /c]] طلّعوا نفس الناتج.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[comp old.env new.env /m]] و [[old.env]] 3 سطور و [[new.env]] 4. هيطبع إيه؟ وليه [[fc]] أحسن هنا؟`, done: R`توقعت [[Files are different sizes.]] من غير أي مقارنة، وجربت فطلعت كده، وعرفت إن [[fc]] بيطبع السطور المختلفة حتى لو الحجم مختلف.`, sol: R`~~~cmd
+comp old.env new.env /a /l /m
+echo %errorlevel%
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+Comparing old.env and new.env...
+Files are different sizes.
+
+1
+~~~
+
+[[comp]] بيقارن بايت بايت في نفس المكان، فلو الحجم مختلف مفيش معنى يكمّل عنده. وده بيحصل كل مرة سطر يتزوّد أو يتشال، يعني أغلب تعديلات الإعدادات. [[fc]] بيدوّر على المكان اللي الملفين يرجعوا يتطابقوا فيه، فبيطبع [[PORT]] اللي اتغيّر و [[CACHE=1]] اللي اتزوّد.` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[check-config.bat]] بيقارن [[app.env]] بنسخة مرجعية [[app.env.ref]]: لو زي بعض يطبع [[OK]]، ولو مختلفين يطبع الاختلاف بأرقام السطور ويخرج بكود 1، ولو ملف ناقص يطبع [[MISSING]] ويخرج بكود 2.`, done: R`السكربت طبع [[OK]] (كود 0) على نسختين زي بعض، والبلوك (كود 1) بعد ما غيّرت سطر، و [[MISSING]] (كود 2) بعد ما شلت المرجع.`, sol: R`~~~bat check-config.bat
+@echo off
+setlocal
+fc app.env app.env.ref >nul 2>&1
+set "rc=%errorlevel%"
+if %rc%==0 echo OK& exit /b 0
+if %rc%==2 echo MISSING& exit /b 2
+fc /n app.env app.env.ref
+exit /b 1
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: 3 مرات)
+OK
+--- بعد ما غيّرت PORT في app.env
+Comparing files app.env and APP.ENV.REF
+***** app.env
+    1:  PORT=9000
+***** APP.ENV.REF
+    1:  PORT=3000
+*****
+
+--- بعد ما مسحت app.env.ref
+MISSING
+~~~
+
+- الـ errorlevel اتحفظ في [[rc]] على طول، لأن أي أمر بعد [[fc]] (حتى [[if]] على [[echo]]) ممكن يغيّره.
+- أول [[fc]] صامت ([[>nul 2>&1]]) عشان نعرف الحالة بس، والتاني بيطبع البلوك للي بيقرا.
+- [[echo OK& exit /b 0]] من غير مسافة قبل [[&]]، وإلا الـ OK هيتطبع بمسافة في آخره.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** نسخت صورة [[logo.png]] لـ [[logo-copy.png]]. اتأكد إنهم زي بعض بثلاث طرق: [[fc /b]] و [[comp /m]] والـ hash بـ [[certutil -hashfile]]. أنهي واحدة تستخدمها لملف 2 جيجا ليه؟`, done: R`التلاتة قالوا «زي بعض»، وكتبت إن الـ hash أحسن للملف الكبير لأنك بتحسبه مرة وتحفظه وتقارنه بعدين من غير ما الأصل يكون معاك.`, sol: R`~~~cmd
+copy /y C:\Windows\Web\Screen\img100.jpg logo.png >nul
+copy /y logo.png logo-copy.png >nul
+fc /b logo.png logo-copy.png
+comp logo.png logo-copy.png /m
+certutil -hashfile logo.png SHA256 | findstr /v CertUtil
+certutil -hashfile logo-copy.png SHA256 | findstr /v CertUtil
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+Comparing files logo.png and LOGO-COPY.PNG
+FC: no differences encountered
+
+Comparing logo.png and logo-copy.png...
+Files compare OK
+
+SHA256 hash of logo.png:
+61643221d2f14be9e180e507d98abea29eebfb7472797342ec3e25073b7e4cad
+SHA256 hash of logo-copy.png:
+61643221d2f14be9e180e507d98abea29eebfb7472797342ec3e25073b7e4cad
+~~~
+
+[[fc /b]] و [[comp]] محتاجين الملفين جنب بعض في نفس اللحظة. الـ hash بيتحسب لكل ملف لوحده: تحسبه على السيرفر وتحسبه عندك بعد التنزيل وتقارن نص قصير. وده اللي مواقع التنزيل بتعمله (درس [[certutil -hashfile]]).` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: fc", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fc" },
+            { t: "Microsoft Learn: comp", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/comp" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+> a.txt echo PORT=3000
+> b.txt echo PORT=8080
+copy /y a.txt c.txt >nul
+fc a.txt c.txt >nul
+echo same=%errorlevel%
+fc a.txt b.txt >nul
+echo diff=%errorlevel%
+fc a.txt nothere.txt >nul 2>&1
+echo missing=%errorlevel%
+comp a.txt b.txt /a /m
+exit /b 0`, expect: [R`same=0`, R`diff=1`, R`missing=2`, R`Compare error at OFFSET 5`, R`file1 = 3`] },
+          ],
+          sol: R`[[fc /n old.env new.env]] طبع بلوكين: الأول فيه [[1:  PORT=3000]] قصاد [[1:  PORT=8080]] ومعاهم [[2:  DEBUG=0]] (السطر اللي بعد الاختلاف)، والتاني ناحية old فاضية وناحية new فيها [[4:  CACHE=1]]. و [[echo %errorlevel%]] بعده طبع [[1]]: الملفين مختلفين. لو قارنت old بنسخة منه بيطبع [[FC: no differences encountered]] والكود 0.`
+        },
+        {
+          cmd: "sort",
+          title: "رتّب السطور: sort و /r و /+n و /unique و /o",
+          desc: R`[[sort]] بياخد سطور (من ملف أو من [[|]]) ويطبعها مترتبة أبجديًا. [[sort app.log]] بيرتب ملف، و [[dir /b | sort /r]] بيرتب ناتج أمر بالعكس.
+
+أهم الـ switches: [[/r]] بالعكس، و [[/+12]] يبدأ المقارنة من الحرف رقم 12 (ترتّب لوج بعمود في النص)، و [[/unique]] يشيل السطور المكررة، و [[/o out.txt]] يكتب الناتج في ملف (وينفع يكون نفس الملف اللي بيترتب).
+
+فخّين: [[sort]] بيرتب **نص** مش أرقام ([[10]] قبل [[9]])، ومش بيفرّق بين capital و small خالص. ولو Git متسطب ومساره في الـ PATH قبل System32، [[sort]] بتاع Git بيشتغل مكانه ويرفض [[/r]].`,
+          example: R`sort app.log
+sort /r app.log
+sort /+12 app.log
+sort /unique fruits.txt
+sort app.log /o sorted.log
+type app.log | find "ERROR" | sort /r`,
+          try: R`اعمل [[fruits.txt]] فيه [[banana]] و [[Apple]] و [[cherry]] و [[apple]] و [[banana]] و [[10]] و [[9]] و [[100]]، ورتّبه بـ [[sort]] ثم [[sort /r]] ثم [[sort /unique]]. ليه [[10]] جه قبل [[9]]؟ وراحت أنهي apple في [[/unique]]؟`,
+          teach: R`## الفكرة
+
+[[sort.exe]] بيقرا كل السطور، يرتبها، ويطبعها. مش بيغيّر الملف الأصلي إلا لو قلتله بـ [[/o]]. جهّزت ملفين في [[C:\lab]] (cmd.exe على ويندوز 11):
+
+~~~text app.log
+2026-12-01 ERROR db down
+2026-11-30 INFO start
+2026-12-02 WARN slow
+2026-11-29 ERROR disk
+~~~
+
+~~~text fruits.txt
+banana / Apple / cherry / apple / banana / 10 / 9 / 100   (كل كلمة في سطر)
+~~~
+
+---
+
+## ١. [[sort fruits.txt]]
+
+~~~text الناتج (اتشغّل فعلًا)
+10
+100
+9
+apple
+Apple
+banana
+banana
+cherry
+~~~
+
+حاجتين لازم تفهمهم:
+
+- **نص مش أرقام:** بيقارن حرف حرف، و [[1]] قبل [[9]]، فـ [[10]] و [[100]] قبل [[9]]. الحل في ملفاتك: اكتب الأرقام بنفس العرض ([[002]] و [[009]] و [[010]] و [[100]] اترتبوا صح لما جربت)، أو رتّب بـ PowerShell ([[Sort-Object {[int]$_}]]).
+- **مش بيفرّق capital و small:** [[sort /?]] نفسه بيقول [[The sort is always case insensitive.]] فـ [[apple]] و [[Apple]] متساويين، وترتيبهم بينهم مش مضمون.
+
+---
+
+## ٢. [[sort /r]]: بالعكس
+
+~~~text الناتج (اتشغّل فعلًا: sort /r app.log)
+2026-12-02 WARN slow
+2026-12-01 ERROR db down
+2026-11-30 INFO start
+2026-11-29 ERROR disk
+~~~
+
+لأن التاريخ مكتوب [[YYYY-MM-DD]]، الترتيب الأبجدي هو نفسه الترتيب الزمني، و [[/r]] بيجيب الأحدث فوق. (لو التاريخ [[DD/MM/YYYY]] مكنش هينفع: درس «[[%time%]] فيه مسافة و [[%date%]] فيه /».)
+
+---
+
+## ٣. [[sort /+n]]: رتّب من عمود معين
+
+[[/+12]] يعني «ابدأ المقارنة من الحرف رقم 12». في [[app.log]] الحرف 12 هو أول المستوى ([[ERROR]] أو [[INFO]] أو [[WARN]]):
+
+~~~text الناتج (اتشغّل فعلًا: sort /+12 app.log)
+2026-12-01 ERROR db down
+2026-11-29 ERROR disk
+2026-11-30 INFO start
+2026-12-02 WARN slow
+~~~
+
+السطور اترتبت بالمستوى، والتاريخ اتجاهل. العدّ من 1 مش من 0، و [[/+0]] بيطلّع [[Sort position must be greater than zero.]] وكود 1. والسطر الأقصر من n بييجي الأول.
+
+---
+
+## ٤. [[sort /unique]]: من غير تكرار
+
+~~~text الناتج (اتشغّل فعلًا)
+10
+100
+9
+apple
+banana
+cherry
+~~~
+
+8 سطور بقوا 6 ([[sort /unique fruits.txt | find /c /v ""]] طبع [[6]]). [[banana]] التاني راح، و [[Apple]] راح كمان لأنه «نفس» [[apple]] عند sort. لو الـ capital فارق معاك متستخدمش [[/unique]].
+
+---
+
+## ٥. [[sort /o]]: اكتب في ملف
+
+~~~cmd
+sort app.log /o sorted.log
+~~~
+
+مبيطبعش حاجة، والملف [[sorted.log]] فيه السطور مترتبة. الفرق عن [[sort app.log > sorted.log]]: [[/o]] بيقرا الملف كله الأول وبعدين يكتب، فينفع **نفس الملف**: [[sort f2.txt /o f2.txt]] رتّبه مكانه. أما [[sort f2.txt > f2.txt]] فالـ [[>]] بيفضّي الملف ويمسكه قبل ما sort يقراه: sort طلّع [[The process cannot access the file because it is being used by another process.]] والملف بقى 0 بايت.
+
+---
+
+## ٦. في pipe
+
+~~~cmd
+type app.log | find "ERROR" | sort /r
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+2026-12-01 ERROR db down
+2026-11-29 ERROR disk
+~~~
+
+[[find]] بيسيب سطور ERROR، و [[sort /r]] يرتبهم الأحدث فوق. sort لازم يقرا **كل** السطور قبل ما يطبع أول سطر، فمع ناتج مالوش آخر ([[ping -t]]) مش هيطبع حاجة أبدًا.
+
+---
+
+## الفخ: sort تاني في الـ PATH
+
+لو Git for Windows متسطب واخترت «Use Git and optional Unix tools from the Command Prompt»، فولدر [[C:\Program Files\Git\usr\bin]] بيتحط في الـ PATH، وفيه [[sort.exe]] بتاع لينكس. جربت أحطه قبل System32:
+
+~~~text الناتج (اتشغّل فعلًا)
+C:\Program Files\Git\usr\bin\sort.exe
+C:\Windows\System32\sort.exe
+sort: cannot read: /r: No such file or directory
+el=2
+~~~
+
+[[where sort]] بيقولك مين الأول. الحل: اكتب المسار كامل [[C:\Windows\System32\sort.exe /r app.log]]، أو رجّع ترتيب الـ PATH. ونفس الحكاية بتحصل مع [[find]] (درس [[where]]).
+
+---
+
+## كل الـ switches
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[sort /r]] | بالعكس (Z لـ A) | الأحدث فوق في اللوج |
+| [[sort /+n]] | يبدأ المقارنة من الحرف رقم n، زي [[/+12]] | رتّب بالمستوى |
+| [[sort /unique]] | يشيل المكرر (من غير ما يفرّق capital) | 8 سطور بقوا 6 |
+| [[sort /o]] | يكتب الناتج في ملف، ولو نفس الملف | [[sort f2.txt /o f2.txt]] |
+| [[sort /l]] | [[/l C]]: ترتيب الـ C locale الأسرع | نفس الترتيب على ملفاتي |
+| [[sort /m]] | كام كيلوبايت ذاكرة يستخدم | للملفات الضخمة بس |
+| [[sort /t]] | فولدر الملفات المؤقتة لو الملف أكبر من الذاكرة | للملفات الضخمة بس |
+| [[sort /rec]] | أقصى طول للسطر (الافتراضي 4096) | للسطور الطويلة جدًا |
+
+والعربي: بعد [[chcp 65001]] ملف UTF-8 فيه [[محمد]] و [[أحمد]] و [[سارة]] و [[علي]] اترتب [[أحمد]] ثم [[سارة]] ثم [[علي]] ثم [[محمد]].`,
+          lines: [
+            R`بيطبع سطور [[app.log]] مترتبة أبجديًا من غير ما يغيّر الملف. ولأن التاريخ في أول السطر بشكل [[YYYY-MM-DD]]، الترتيب الأبجدي طلع هو الزمني.`,
+            R`[[/r]] بيعكس الترتيب فالأحدث يطلع فوق: [[2026-12-02 WARN slow]] أول سطر.`,
+            R`[[/+12]] بيبدأ المقارنة من الحرف رقم 12 في كل سطر (أول كلمة المستوى)، فالسطور اترتبت ERROR ثم INFO ثم WARN والتاريخ اتجاهل.`,
+            R`[[/unique]] بيشيل السطور المتكررة بعد الترتيب، ولأن sort مش بيفرّق capital و small، [[Apple]] و [[apple]] اتحسبوا سطر واحد.`,
+            R`[[/o sorted.log]] بيكتب الناتج في ملف بدل الشاشة، وبيقرا الأول وبعدين يكتب، فينفع تكتب على نفس الملف اللي بترتبه.`,
+            R`[[find "ERROR"]] بيسيب سطور الأخطاء بس، و [[sort /r]] بيرتبهم الأحدث فوق. sort بيستنى لحد ما كل السطور توصله قبل ما يطبع.`,
+          ],
+          deep: {
+            why: R`ترتيب السطور حاجة يومية: أسامي ملفات، لوج بالتاريخ، لستة إيميلات من غير تكرار، أو مقارنة لستتين بعد ما تترتبوا. [[sort]] موجود في كل ويندوز من غير ما تسطّب حاجة، وبيشتغل في pipe مع [[dir]] و [[findstr]] و [[type]].`,
+            how: R`[[sort.exe]] بيقرا كل الـ input في الذاكرة (لحد 90٪ من الذاكرة الفاضية لو الدخل والخرج ملفات)، ولو أكبر بيرتب على أجزاء في ملفات مؤقتة ([[/t]]) وبعدين يدمجهم. المقارنة حسب الـ locale بتاع الجهاز ومن غير ما يفرّق capital، و [[/l C]] بيقارن بالترتيب الأبسط. [[/o]] بيفتح ملف الخرج بعد ما القراية تخلص، وده اللي بيخليه ينفع لنفس الملف.`,
+            when: R`لوج مكتوب بتاريخ [[YYYY-MM-DD]] وعايز الأحدث فوق ([[/r]])، أو ترتيب بعمود جوه السطر ([[/+n]])، أو لستة من غير تكرار ([[/unique]])، أو ترتيب ملف مكانه ([[/o]]). للأرقام الحقيقية أو للـ CSV بعمود أو لترتيب يفرّق capital: PowerShell ([[Sort-Object]]).`,
+            mistakes: R`تتوقع [[9]] قبل [[10]] (ده ترتيب نصوص). تستخدم [[/unique]] على لستة الـ capital فيها فارق فتخسر سطور. تكتب [[sort f.txt > f.txt]] فالملف يتفضّى. تنسى إن sort بتاع Git ممكن يكون قبل بتاع ويندوز في الـ PATH فـ [[/r]] تطلع [[cannot read: /r]]. تعدّ [[/+n]] من 0.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** رتّب أسامي الملفات في الفولدر الحالي من Z لـ A، واكتبها في [[files.txt]].`, done: R`كتبت [[dir /b | sort /r /o files.txt]] (أو [[> files.txt]])، والملف فيه الأسامي بالعكس.`, sol: R`~~~cmd
+dir /b | sort /r /o files.txt
+type files.txt
+~~~
+
+~~~text الناتج (اتشغّل فعلًا، أول 4 سطور)
+u2.txt
+u1.txt
+space.env
+sorted.log
+~~~
+
+[[dir /b]] بيطبع الأسامي بس، و [[sort /r]] يعكسها، و [[/o files.txt]] يكتبها في ملف. خد بالك إن [[files.txt]] نفسه ممكن يظهر في اللستة المرة الجاية لأنه بقى ملف في الفولدر.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** [[nums.txt]] فيه [[10]] و [[9]] و [[100]] و [[2]]، و [[sort nums.txt]] طلّع [[10]] ثم [[100]] ثم [[2]] ثم [[9]]. خليه يطلع [[2]] و [[9]] و [[10]] و [[100]] من غير PowerShell.`, done: R`كتبت الأرقام بنفس العرض ([[002]] و [[009]] و [[010]] و [[100]]) فـ sort رتبهم صح، وعرفت ليه.`, sol: R`~~~cmd
+(echo 010& echo 009& echo 100& echo 002)> pad.txt
+sort pad.txt
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+002
+009
+010
+100
+~~~
+
+sort بيقارن حرف حرف من الشمال. لما كل الأرقام بنفس العدد من الخانات، الترتيب الأبجدي بقى هو الترتيب العددي. ولو الأرقام جاية من برنامج ومش في إيدك تكتبها كده: [[powershell -NoProfile -c "Get-Content nums.txt | Sort-Object {[int]$_}"]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** من [[app.log]] اطلع أسامي المستويات ([[ERROR]] و [[INFO]] و [[WARN]]) مرة واحدة لكل مستوى، مترتبة.`, done: R`طلع 3 سطور بالظبط: [[ERROR]] و [[INFO]] و [[WARN]].`, sol: R`~~~bat levels.bat
+@echo off
+(for /f "tokens=2" %%L in (app.log) do @echo %%L)> levels.tmp
+sort /unique levels.tmp
+del levels.tmp
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+ERROR
+INFO
+WARN
+~~~
+
+[[for /f "tokens=2"]] بياخد الكلمة التانية من كل سطر (المستوى)، والقوسين حوالين الـ for بيجمعوا ناتجها كله في ملف مؤقت، و [[sort /unique]] يرتب ويشيل التكرار.
+
+ليه مش [[(for ...) | sort /unique]] على طول؟ جربتها: الكلام طلع [[ERROR ]] بمسافة في الآخر (طبعته بين قوسين مربعين عشان تبان). CMD بيعيد كتابة البلوك اللي على شمال الـ pipe ويحط مسافة قبل [[)]]، فـ [[echo]] بيطبعها. للعرض على الشاشة مش فارقة، بس لو هتقارن الناتج أو تحطه في متغير، الملف المؤقت أأمن. وفي نافذة CMD مباشرة اكتب [[%L]] بعلامة واحدة بدل [[%%L]].` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[sort f2.txt > f2.txt]] و [[sort f2.txt /o f2.txt]]. هيحصل إيه في كل واحدة؟ جرّب على نسخة.`, done: R`الأولى فضّت الملف (حجمه 0) مع رسالة [[The process cannot access the file]]، والتانية رتّبته مكانه، وعرفت إن [[>]] بيفضّي الملف قبل ما الأمر يبدأ.`, sol: R`~~~cmd
+copy /y fruits.txt f2.txt >nul
+sort f2.txt > f2.txt
+for %f in (f2.txt) do @echo size=%~zf
+copy /y fruits.txt f2.txt >nul
+sort f2.txt /o f2.txt
+type f2.txt
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+f2.txtThe process cannot access the file because it is being used by another process.
+size=0
+10
+100
+9
+apple
+Apple
+banana
+banana
+cherry
+~~~
+
+CMD بيجهّز الـ [[>]] (يفتح الملف ويفضّيه ويمسكه للكتابة) **قبل** ما يشغّل sort، فـ sort مقدرش يفتحه أصلًا ([[The process cannot access the file]]) والملف فضل فاضي: بياناتك راحت. [[/o]] بيفتح ملف الخرج بعد ما يخلص قراية، فالترتيب في نفس الملف بيشتغل.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: sort", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sort" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+(echo b& echo a& echo B& echo c)> s.txt
+C:\Windows\System32\sort.exe /unique s.txt | find /c /v ""
+C:\Windows\System32\sort.exe /r s.txt /o s.txt
+set /p first=<s.txt
+echo first=%first%
+C:\Windows\System32\sort.exe /+0 s.txt
+echo el=%errorlevel%`, expect: [R`3`, R`first=c`, R`Sort position must be greater than zero.`, R`el=1`] },
+          ],
+          sol: R`[[sort fruits.txt]] طلّع [[10]] و [[100]] و [[9]] ثم [[apple]] و [[Apple]] و [[banana]] مرتين و [[cherry]]: الأرقام اترتبت كنص (الـ [[1]] قبل الـ [[9]]). [[sort /r]] عكسهم ([[cherry]] فوق و [[10]] تحت). و [[sort /unique]] طلّع 6 سطور: [[banana]] التاني راح، و [[Apple]] راح كمان لأن sort مش بيفرّق capital و small، فشافه نفس [[apple]].`
+        },
+        {
+          cmd: "certutil -hashfile",
+          title: "بصمة ملف (hash) و base64 بـ certutil",
+          desc: R`[[certutil]] أداة شهادات في ويندوز، بس أكتر استخدام ليها عند المبرمجين حاجتين: [[certutil -hashfile file SHA256]] بيطلّع **بصمة** الملف (hash)، و [[certutil -encode]] و [[-decode]] بيحوّلوا ملف لـ base64 وبالعكس.
+
+البصمة نص ثابت الطول بيتغيّر خالص لو بايت واحد في الملف اتغيّر. فلما موقع يكتب «SHA256: cd2e…» جنب ملف تنزيل، بتحسب بصمة اللي نزل عندك وتقارن: لو زي بعض يبقى الملف وصل سليم ومحدش لعب فيه.
+
+من غير خوارزمية بيستخدم SHA1، فاكتب [[SHA256]] دايمًا. والمتاح: [[MD5]] و [[SHA1]] و [[SHA256]] و [[SHA384]] و [[SHA512]].`,
+          example: R`certutil -hashfile hello.txt SHA256
+certutil -hashfile hello.txt MD5
+certutil -hashfile hello.txt SHA256 | findstr /v CertUtil
+certutil -encode hello.txt hello.b64
+certutil -f -decode hello.b64 back.txt`,
+          try: R`اعمل [[hello.txt]] فيه كلمة [[hello]] بـ [[echo hello> hello.txt]]، واحسب الـ SHA256 بتاعه. غيّر حرف واحد ([[echo hellO> hello.txt]]) واحسب تاني: كام حرف في البصمة فضل زي ما هو؟`,
+          teach: R`## الفكرة
+
+**الـ hash** (البصمة) دالة بتاخد ملف بأي حجم وتطلّع رقم ثابت الطول (SHA256 = 64 حرف hex). نفس الملف = نفس البصمة دايمًا، وأي تغيير ولو بايت = بصمة مختلفة تمامًا. ومن البصمة مينفعش ترجع للملف.
+
+جهّزت [[hello.txt]] فيه [[hello]] وسطر جديد (7 بايت: 5 حروف + [[\r\n]]). اتشغّل في cmd.exe على ويندوز 11.
+
+---
+
+## ١. [[certutil -hashfile hello.txt SHA256]]
+
+~~~text الناتج (اتشغّل فعلًا)
+SHA256 hash of hello.txt:
+cd2eca3535741f27a8ae40c31b0c41d4057a7a7b912b33b9aed86485d1c84676
+CertUtil: -hashfile command completed successfully.
+~~~
+
+3 سطور: عنوان، والبصمة، وسطر «نجح». البصمة بتطلع small، فلو الموقع كاتبها CAPITAL قارن من غير ما تفرّق ([[find /i]]).
+
+---
+
+## ٢. الخوارزميات
+
+| الأمر | طول البصمة | إمتى |
+|---|---|---|
+| [[certutil -hashfile hello.txt]] | 40 (SHA1 افتراضي) | متعتمدش عليه |
+| [[certutil -hashfile hello.txt MD5]] | 32 | ملفات قديمة بتنشر MD5 بس، للتأكد من التنزيل مش للأمان |
+| [[certutil -hashfile hello.txt SHA256]] | 64 | الافتراضي في أي حاجة جديدة |
+| [[certutil -hashfile hello.txt SHA512]] | 128 | لو الموقع بينشره |
+
+اللي طلع عندي: SHA1 [[aa5916ae7fd159a18b1b72ea905c757207e26689]]، و MD5 [[af5597c29467a96523a70787c319f4db]]. واسم الخوارزمية مش بيفرق capital ([[sha256]] اشتغل). أما اسم غلط زي [[SHA3]]:
+
+~~~text الناتج (اتشغّل فعلًا)
+CertUtil: -hashfile command FAILED: 0xd0000225 (NT: 0xc0000225 STATUS_NOT_FOUND)
+CertUtil: The object was not found.
+~~~
+
+والـ errorlevel مش 1: طلع [[-805305819]]. وملف مش موجود طلّع [[0x80070002 (WIN32: 2 ERROR_FILE_NOT_FOUND)]] و errorlevel [[-2147024894]]. فالاختبار الصح في سكربت [[if errorlevel 1]] مش شغال هنا (الرقم سالب)؛ استخدم [[if not %errorlevel%==0]].
+
+---
+
+## ٣. البصمة لوحدها في متغير
+
+~~~bat hash.bat
+@echo off
+for /f "skip=1 delims=" %%h in ('certutil -hashfile hello.txt SHA256 ^| findstr /v /c:"CertUtil"') do set "H=%%h"
+echo H=%H%
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+H=cd2eca3535741f27a8ae40c31b0c41d4057a7a7b912b33b9aed86485d1c84676
+~~~
+
+- [[findstr /v /c:"CertUtil"]] بيشيل سطر «completed successfully».
+- [[skip=1]] بيتخطى سطر العنوان، فالباقي البصمة بس.
+- [[^|]]: الـ pipe جوه [[for /f]] لازم تتهرّب بـ [[^]] (درس [[for /f]]).
+
+---
+
+## ٤. [[certutil -encode]] و [[-decode]]: base64
+
+base64 بيحوّل أي بايتات لحروف عادية (A-Z و a-z و 0-9 و + و /)، عشان تتحط في JSON أو إيميل أو متغير بيئة.
+
+~~~text الناتج (اتشغّل فعلًا: certutil -encode hello.txt hello.b64 ثم type hello.b64)
+Input Length = 7
+Output Length = 70
+CertUtil: -encode command completed successfully.
+-----BEGIN CERTIFICATE-----
+aGVsbG8NCg==
+-----END CERTIFICATE-----
+~~~
+
+- [[aGVsbG8NCg==]] هي [[hello\r\n]] بالـ base64.
+- certutil بيلفّها بسطرين [[BEGIN CERTIFICATE]] و [[END CERTIFICATE]] لأنها أداة شهادات. لو محتاج الـ base64 بس، شيل أول وآخر سطر ([[findstr /v CERTIFICATE hello.b64]]).
+- لو ملف الخرج موجود بيرفض: [[CertUtil: The file exists.]] (errorlevel [[-2147024816]]). [[-f]] (force) بيكتب فوقه.
+
+و [[certutil -f -decode hello.b64 back.txt]] رجّع الملف، و [[fc /b hello.txt back.txt]] قال [[FC: no differences encountered]].
+
+---
+
+## الأمان
+
+- البصمة بتثبت إن الملف **زي** الأصل، مش إن الأصل نفسه سليم. لو الموقع اتخترق ممكن يغيّر الملف والبصمة مع بعض، فخد البصمة من مكان تاني لو تقدر (صفحة الإصدار على GitHub مثلًا).
+- MD5 و SHA1 اتكسروا (ممكن حد يعمل ملفين بنفس البصمة قاصد)، فـ SHA256 للأمان.
+- base64 **مش تشفير**: أي حد يفكّه في ثانية. متخبيش بيه باسورد.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| بصمة للمقارنة | [[certutil -hashfile file SHA256]] |
+| البصمة بس | [[for /f "skip=1 delims=" ...]] مع [[findstr /v CertUtil]] |
+| ملف لـ base64 | [[certutil -encode in out]] |
+| base64 لملف | [[certutil -f -decode in out]] |
+
+في PowerShell: [[Get-FileHash file]] (SHA256 افتراضي، والبصمة CAPITAL).`,
+          lines: [
+            R`بيحسب بصمة SHA256 للملف ويطبعها في سطر لوحدها بين سطر العنوان وسطر [[completed successfully]]. 64 حرف hex، وبتتغيّر خالص لو بايت واحد في الملف اتغيّر.`,
+            R`نفس الحكاية بخوارزمية MD5: بصمة أقصر (32 حرف). استخدمها لو الموقع ناشر MD5 بس، وللتأكد من التنزيل مش للأمان.`,
+            R`[[findstr /v CertUtil]] بيشيل سطر النجاح، فيفضل العنوان والبصمة، وده أنضف لو هتنسخها أو تقارنها بعينك.`,
+            R`[[-encode]] بيكتب نسخة base64 من الملف في [[hello.b64]]، ملفوفة بسطرين [[BEGIN CERTIFICATE]] و [[END CERTIFICATE]]. لو [[hello.b64]] موجود بيرفض بـ [[The file exists.]].`,
+            R`[[-decode]] بيرجّع الملف الأصلي من الـ base64، و [[-f]] بيكتب فوق [[back.txt]] لو موجود. بعدها [[fc /b]] قال إنه زي الأصل بالظبط.`,
+          ],
+          deep: {
+            why: R`أي ملف بتنزّله (installer، أداة، ISO) ممكن يوصل بايظ أو متغيّر. البصمة بتأكدلك في ثانية إنه نفس الملف اللي صاحبه نشره، وده أول دفاع ضد ملفات متلعب فيها. و base64 بتحتاجه لما تحط ملف (صورة صغيرة، مفتاح، شهادة) جوه JSON أو متغير بيئة في CI.`,
+            how: R`[[certutil]] بيقرا الملف كله ويحسب عليه الخوارزمية من مكتبة التشفير بتاعة ويندوز (CNG)، فالوقت بيكبر مع حجم الملف بس الذاكرة لأ. الـ errorlevel هو كود الخطأ بتاع ويندوز كرقم signed، عشان كده سالب ([[0x80070002]] = [[-2147024894]]). و [[-encode]] بيكتب الصيغة PEM (base64 بسطور 64 حرف بين BEGIN و END) لأن ده شكل ملفات الشهادات.`,
+            when: R`بعد أي تنزيل من موقع بيكتب البصمة، وقبل ما ترفع ملف مهم وبعده (تحسب الاتنين وتقارن)، وفي سكربت باك أب يتأكد إن النسخة زي الأصل، أو تعرف لو ملف إعدادات اتغيّر من آخر مرة. و base64 لما خدمة بتطلب الملف كنص.`,
+            mistakes: R`تنسى الخوارزمية فتطلع SHA1 وتقارنها بـ SHA256 فتقول «الملف بايظ». تقارن CAPITAL بـ small بـ [[==]] من غير [[/i]]. تختبر النجاح بـ [[if errorlevel 1]] والكود سالب. تفتكر base64 تشفير. تاخد البصمة من نفس الصفحة اللي ممكن تكون متخترقة.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** احسب SHA256 لـ [[C:\Windows\System32\notepad.exe]] واطبع البصمة بس من غير السطرين التانيين.`, done: R`طلع سطر واحد 64 حرف hex، من غير [[SHA256 hash of]] ولا [[CertUtil:]].`, sol: R`~~~cmd
+certutil -hashfile C:\Windows\System32\notepad.exe SHA256 | findstr /v /c:"hash of" /c:"CertUtil"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: البصمة بتختلف حسب نسخة ويندوز)
+2d0b3948c1edc5c6a1d1f3e3658613252cfbbfa1b98b46cb7cc8e5bf2efb158f
+~~~
+
+[[findstr /v]] مع أكتر من [[/c:]] بيشيل أي سطر فيه **أي** كلمة منهم: سطر العنوان فيه [[hash of]]، وسطر النجاح فيه [[CertUtil]]. فاضل البصمة بس. البصمة عندك هتبقى مختلفة لو نسخة notepad مختلفة، وده بالظبط الفكرة.` },
+            { lvl: 'تطبيق', t: R`**ابني سكربت:** [[verify.bat file expected]] بيحسب SHA256 للملف ويقارنه بالبصمة اللي اتكتبت (من غير ما يفرق capital): يطبع [[OK]] وكود 0، أو [[MISMATCH]] والبصمتين وكود 1.`, done: R`[[verify.bat hello.txt CD2ECA35...]] (CAPITAL) طبع OK، وبصمة غلط طبعت MISMATCH وكود 1.`, sol: R`~~~bat verify.bat
+@echo off
+setlocal
+if "%~2"=="" echo usage: verify file sha256& exit /b 2
+set "H="
+for /f "skip=1 delims=" %%h in ('certutil -hashfile "%~1" SHA256 ^| findstr /v /c:"CertUtil"') do set "H=%%h"
+if not defined H echo cannot hash %~1& exit /b 2
+if /i "%H%"=="%~2" (echo OK& exit /b 0)
+echo MISMATCH
+echo   got:      %H%
+echo   expected: %~2
+exit /b 1
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+> verify.bat hello.txt CD2ECA3535741F27A8AE40C31B0C41D4057A7A7B912B33B9AED86485D1C84676
+OK
+> verify.bat hello.txt 0000
+MISMATCH
+  got:      cd2eca3535741f27a8ae40c31b0c41d4057a7a7b912b33b9aed86485d1c84676
+  expected: 0000
+> echo %errorlevel%
+1
+> verify.bat nothere.txt 0000
+cannot hash nothere.txt
+~~~
+
+- [[if /i]] بيقارن من غير capital، لأن مواقع كتير بتكتب البصمة CAPITAL و certutil بيطبعها small.
+- [[set "H="]] قبل الـ for و [[if not defined H]] بعده: لو الملف مش موجود مفيش سطر بصمة، فـ H يفضل فاضي ونطلع بكود 2 بدل ما نقارن فاضي.
+- [["%~1"]] بين تنصيص عشان المسارات اللي فيها مسافات.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** غيّرت [[hello]] لـ [[hellO]] (حرف واحد). كام حرف في بصمة SHA256 هيفضل في نفس مكانه؟ جرّب.`, done: R`البصمة اتغيّرت كلها تقريبًا، وعرفت إن ده مقصود (اسمه avalanche effect).`, sol: R`~~~cmd
+echo hello> h1.txt
+echo hellO> h2.txt
+certutil -hashfile h1.txt SHA256 | findstr /v /c:"hash of" /c:"CertUtil"
+certutil -hashfile h2.txt SHA256 | findstr /v /c:"hash of" /c:"CertUtil"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+cd2eca3535741f27a8ae40c31b0c41d4057a7a7b912b33b9aed86485d1c84676
+cc640354410f9df4dd7b2dc2377c317d6cc0f91ffb40031015db3e4fce3e5505
+~~~
+
+حرف واحد اتغيّر (بت واحد تقريبًا) والبصمة اتغيّرت كلها؛ أي حرف بيفضل في مكانه صدفة (احتمال 1 من 16 لكل خانة). ده اللي بيخلي البصمة تكشف أي تعديل: مفيش «تعديل صغير بيدّي بصمة قريبة».` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[certutil -?]] (أو [[certutil -hashfile -?]]) اعرف الخوارزميات المسموحة، وجرّب [[SHA384]].`, done: R`لقيت قايمة الخوارزميات ([[MD2 MD4 MD5 SHA1 SHA256 SHA384 SHA512]])، و SHA384 طلّع بصمة 96 حرف.`, sol: R`~~~cmd
+certutil -hashfile -? | findstr /i "HashAlgorithm MD5"
+certutil -hashfile hello.txt SHA384 | findstr /v /c:"hash of" /c:"CertUtil"
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+  CertUtil [Options] -hashfile InFile [HashAlgorithm]
+Hash algorithms: MD2 MD4 MD5 SHA1 SHA256 SHA384 SHA512
+a279fdf4de5fc62c15063d4fef9bca0960699ce328f6d95bb5f3a116cb9d6b7bd371a90f9c3c493db89a08a128072f3c
+~~~
+
+الـ help بتاع أي أمر فرعي في certutil بيتطلب بـ [[-?]] بعده. MD2 و MD4 قدام جدًا ومكسورين، فمتستخدمهمش غير لو ملف قديم بيطلبهم.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: certutil", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+<nul set /p "=hello"> h.txt
+certutil -hashfile h.txt SHA256 | findstr /v /c:"hash of" /c:"CertUtil"
+certutil -encode h.txt h.b64 >nul
+findstr /v CERTIFICATE h.b64
+certutil -hashfile nothere.txt SHA256 >nul
+if not %errorlevel%==0 echo failed-as-expected`, expect: [R`2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824`, R`aGVsbG8=`, R`failed-as-expected`] },
+          ],
+          sol: R`[[certutil -hashfile hello.txt SHA256]] طلّع [[cd2eca3535741f27a8ae40c31b0c41d4057a7a7b912b33b9aed86485d1c84676]] (لملف فيه [[hello]] وسطر جديد). بعد [[echo hellO> hello.txt]] البصمة اتغيّرت كلها، ومفيش جزء منها فضل زي ما هو غير بالصدفة: ده المقصود، عشان أي تعديل ولو حرف يبان.`
+        },
       ]
     },
     {
       t: "الربط والتوجيه",
+      pre: ["cmd/type / more", "cmd/findstr"],
       l: 2,
       n: "نفس فكرة bash تقريبًا",
       time: R`حوالي نص ساعة`,
@@ -1188,6 +1949,7 @@ no log found in srv\
       items: [
         {
           cmd: "| > >> 2>&1",
+          ref: [{ t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }, { t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }],
           title: "pipe وتوجيه",
           desc: R`نفس رموز bash بنفس المعنى تقريبًا. [[|]] (pipe) بتاخد ناتج الأمر اللي على الشمال وتديه للي على اليمين، فـ [[dir | findstr .env]] بتفلتر ناتج dir. و [[>]] بتكتب الناتج في ملف بدل الشاشة وبتمسح اللي كان فيه، و [[>>]] بتضيف في آخره.
 
@@ -1484,6 +2246,7 @@ ipconfig | clip
         },
         {
           cmd: "&& و || و &",
+          ref: [{ t: "Microsoft Learn: cmd", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd" }, { t: "Microsoft Learn: Using command redirection operators", url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)" }],
           title: "اربط أوامر",
           desc: R`تلات طرق تربط بيهم أكتر من أمر في سطر واحد. [[&&]] نفّذ التاني بس لو الأول نجح، فـ [[npm install && npm run dev]] مش هيشغّل السيرفر لو التسطيب فشل. و [[||]] نفّذ التاني بس لو الأول فشل، مفيد لرسالة أو بديل. و [[&]] واحدة نفّذ الاتنين ورا بعض في كل الأحوال، وده المقابل لـ [[;]] في bash (الـ [[;]] في CMD ملهاش المعنى ده).
 
@@ -1717,6 +2480,7 @@ echo done && echo next
         },
         {
           cmd: "clip",
+          ref: [{ t: "Microsoft Learn: clip", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/clip" }],
           title: "انسخ ناتج أمر للـ clipboard",
           desc: R`[[clip]] بياخد أي كلام بيوصله من [[|]] أو من ملف بـ [[<]] ويحطه في الـ clipboard، فتعمل Ctrl+V في أي برنامج. زي [[pbcopy]] في الماك و [[xclip]] في لينكس، وموجود في كل ويندوز.
 
