@@ -2779,6 +2779,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|سكربت تعديل وقف والنص شكله مطابق": {
+  "hash": "1fd3417cc458",
+  "date": "2026-12-23",
+  "on": "Alpine container: Python 3.14.11, git, busybox grep/od (isolated HOME/GIT_CONFIG_GLOBAL); Git Bash grep with default locale and LC_ALL=C.UTF-8"
+ },
  "bash|طبقات الـ escape: الـ backslash بيتاكل في السكة": {
   "hash": "e87adc2aaa4f",
   "date": "2026-12-22",
