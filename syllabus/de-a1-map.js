@@ -499,7 +499,7 @@ cefr:80 | 2.6 | Hören Teil 3
 cefr:95 | 10.3 | Neu! Der Joghurt
 cefr:105 | 4.8 | Lesen Teil 1
 cefr:121 | 8.5 | Postkarte aus Hamburg
-cefr:122 | 4.8 | إيميل
+cefr:122 | 4.8 | إيميل|رسالة إلكترونية
 cefr:141 | 5.7 | Teil 3
 cefr:142 | 9.1 | Stock
 cefr:143 | 8.5 | Frühstück
@@ -515,7 +515,7 @@ cefr:232 | 4.4 | sieht
 cefr:258 | 1.7 | Sprechen Teil 1
 cefr:259 | 2.4 | stehe
 cefr:272 | 3.4 | Farbe
-cefr:314 | 4.5 | كلمة قصيرة متحضّرة
+cefr:314 | 4.5 | كلمة قصيرة متحضّرة|كلمة قصيرة مُعدّة
 cefr:322 | 6.6 | Schreiben
 cefr:323 | 2.6 | Schreiben
 cefr:346 | 4.3 | Sein Bruder
