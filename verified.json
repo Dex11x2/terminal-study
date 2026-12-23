@@ -3620,9 +3620,9 @@
   "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|help و /?": {
-  "hash": "9e4dfee8d588",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "2ec7304c5840",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
  },
  "cmd|hosts": {
   "hash": "f382db3a3661",
@@ -3935,9 +3935,9 @@
   "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|الطريقة: من مهمة لأمر في CMD": {
-  "hash": "e2b4d2369cfc",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "cf4bef977a37",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
  },
  "cmd|المتغير الفاضي وقّف السكربت": {
   "hash": "f69394d7c47d",
@@ -3950,9 +3950,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|سطر الاستخدام في CMD": {
-  "hash": "d3c2be96adbf",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "6993810fa0e7",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
  },
  "cmd|مشروع — errorlevel: الفخ اللي بيضيّع وقت": {
   "hash": "f0da9c17195f",
