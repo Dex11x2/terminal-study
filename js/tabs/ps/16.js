@@ -737,6 +737,41 @@ Battery life report saved to file path C:\...\battery.html.
 
 ---
 
+## ٧. اسأل بلغة الاستعلام: WQL و [[-Filter]]
+
+[[Get-CimInstance]] بيقبل سؤال بلغة شبه SQL اسمها **WQL**، والفلترة بتحصل جوه ويندوز قبل ما النتايج توصلك، فأسرع من [[Where-Object]] بعدين.
+
+~~~powershell
+(Get-CimInstance -Query "SELECT * FROM Win32_Process WHERE Name = 'pwsh.exe' OR Name = 'powershell.exe'" | Measure-Object).Count -ge 1
+Get-CimInstance -Query "SELECT Name, ProcessId FROM Win32_Process WHERE ProcessId = $PID" | ForEach-Object Name
+Get-CimInstance Win32_Process -Filter "ProcessId = $PID" | ForEach-Object Name
+Get-CimInstance Win32_Service -Filter "Name LIKE 'Win%' AND State = 'Running'" | Select-Object -First 1 -ExpandProperty Name
+try { Get-CimInstance -Query "SELECT * FROM Win32_Process WHERE Name == 'x'" -ErrorAction Stop } catch { $_.Exception.Message.Trim() }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+pwsh.exe
+pwsh.exe
+WinDefend
+The query is not valid for the specified query language.
+~~~
+
+في Windows PowerShell 5.1 السطرين التاني والتالت [[powershell.exe]]، وآخر سطر [[Invalid query]].
+
+| الجزء | WQL بيقول |
+|---|---|
+| [[SELECT * FROM Win32_Process]] | هات كل الخصايص من الـ class ده. [[SELECT Name, ProcessId]] يجيب الخصايص دي بس |
+| [[WHERE Name = 'pwsh.exe']] | المساواة بـ [[=]] واحدة، والنص بين [[' ']] |
+| [[LIKE 'Win%']] | [[%]] أي حروف (زي [[*]] في PowerShell) و [[_]] حرف واحد |
+| [[AND]] و [[OR]] | زي [[-and]] و [[-or]] |
+| [[-Filter "..."]] | جزء الـ [[WHERE]] بس، والـ class في parameter لوحده: الأسهل في الاستعمال اليومي |
+| [[==]] | مش WQL: الخطأ اللي في آخر سطر |
+
+الفخ اللي بيوقع ناس كتير: [[-Filter "Name = pwsh.exe"]] من غير [[' ']] غلط، و [[-eq]] جوه الـ filter غلط. الـ filter بيتبعت لويندوز زي ما هو، فلازم يبقى WQL مش PowerShell.
+
+---
+
 ## الخلاصة
 
 | عايز | الـ class | الخانات |

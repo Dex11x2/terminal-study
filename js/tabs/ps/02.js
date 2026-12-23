@@ -406,6 +406,55 @@ Temp              255.76         45.55 FileSystem    C:\Users\ali\AppData\Local\
 
 ---
 
+## ٦. الريجستري درايف: [[cd HKCU:\]] (registry provider)
+
+[[Get-PSDrive]] طلّع درايفات مش ديسكات، منها [[HKCU]] و [[HKLM]]: دول الريجستري، وبتتنقل فيه بنفس أوامر الفولدرات. الـ **key** زي الفولدر، والـ **value** (اسم وقيمة) زي خاصية جوه الفولدر. الأمثلة دي قراية بس:
+
+~~~powershell
+Get-PSDrive -PSProvider Registry | ForEach-Object Name
+Set-Location HKCU:\
+(Get-Location).Path
+Set-Location 'HKCU:\Control Panel\Desktop'
+(Get-ChildItem | Measure-Object).Count -gt 0
+Get-ItemPropertyValue . -Name WheelScrollLines
+Test-Path 'HKCU:\Software\LabDoesNotExist'
+(Get-Item .).GetType().Name
+Set-Location C:\
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+HKCU
+HKLM
+HKCU:\
+True
+3
+False
+RegistryKey
+~~~
+
+| الأمر | في الريجستري معناه |
+|---|---|
+| [[Set-Location HKCU:\]] | ادخل فرع اليوزر الحالي ([[HKEY_CURRENT_USER]]). [[HKLM:]] فرع الجهاز كله، والكتابة فيه محتاجة أدمن |
+| [[Get-ChildItem]] | الـ keys اللي جوه (زي الفولدرات الفرعية) |
+| [[Get-ItemPropertyValue . -Name X]] | قيمة value واحدة. [[3]] هنا = عدد سطور سكرول الماوس |
+| [[Get-ItemProperty .]] | كل الـ values في الـ key كـ object واحد |
+| [[Test-Path]] | الـ key موجود؟ قبل ما تقرا منه |
+| [[Registry::HKEY_CLASSES_ROOT\...]] | أي فرع مالوش درايف ([[HKCR]] مثلًا) بتوصله بالمسار الكامل بالشكل ده |
+
+**الكتابة** (من التوثيق about_Registry_Provider، مش متشغّلة على الجهاز ده عشان متغيّرش إعداداته):
+
+~~~powershell
+New-Item -Path HKCU:\Software\LabTool                                  # key جديد
+New-ItemProperty -Path HKCU:\Software\LabTool -Name Level -Value 3 -PropertyType DWord
+Set-ItemProperty -Path HKCU:\Software\LabTool -Name Level -Value 5     # غيّر القيمة
+Remove-ItemProperty -Path HKCU:\Software\LabTool -Name Level           # امسح value
+Remove-Item -Path HKCU:\Software\LabTool -Recurse                      # امسح الـ key باللي فيه
+~~~
+
+[[-PropertyType]] بيحدد نوع القيمة: [[String]] و [[DWord]] (رقم 32 بت) و [[QWord]] و [[MultiString]] و [[ExpandString]] و [[Binary]]. وقبل أي تعديل في [[HKLM:]] خد نسخة بـ [[reg export]].
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

@@ -1994,6 +1994,40 @@ LabTools
 
 ---
 
+## ٧. موديول بتاع 5.1 بس من جوه PowerShell 7: [[-UseWindowsPowerShell]]
+
+فيه موديولات ويندوز قديمة مبتشتغلش جوه 7 (مبنية على .NET Framework). [[Import-Module -UseWindowsPowerShell]] بيشغّل Windows PowerShell 5.1 في الخلفية، يحمّل الموديول **هناك**، ويديك أوامره في 7 كـ proxy (ده الـ compatibility feature).
+
+~~~powershell
+$m = Import-Module PKI -UseWindowsPowerShell -PassThru -WarningAction SilentlyContinue
+$m.ModuleType
+(Get-PSSession | Where-Object Name -eq WinPSCompatSession).Name
+Invoke-Command -Session (Get-PSSession -Name WinPSCompatSession) { $PSVersionTable.PSEdition }
+(Get-Command Get-Certificate).CommandType
+Remove-Module PKI
+Get-PSSession -Name WinPSCompatSession -ErrorAction SilentlyContinue | Remove-PSSession
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Script
+WinPSCompatSession
+Desktop
+Function
+~~~
+
+| السطر | بيوريك إيه |
+|---|---|
+| [[$m.ModuleType]] = [[Script]] | اللي اتحمّل في 7 مش الموديول الأصلي، ده موديول proxy اتولّد |
+| [[WinPSCompatSession]] | جلسة remoting محلية اسمها كده، فيها 5.1 |
+| [[PSEdition]] = [[Desktop]] | الكود جوه الجلسة دي بيتنفّذ في 5.1 فعلًا |
+| [[Get-Certificate]] بقى [[Function]] | الأمر في 7 دالة بتبعت الطلب للجلسة وترجّع النتيجة |
+
+الفخ: النتيجة بتعدّي من جلسة لجلسة، فبترجع **نسخة**: جربنا [[(Invoke-Command -Session $s { Get-Item C:\Windows }).PSObject.TypeNames[0]]] ورجع [[Deserialized.System.IO.DirectoryInfo]]، يعني خصايص بس من غير methods. ولو الأمر محتاج object حي، اشتغل في 5.1 مباشرة.
+
+وفيه موديولات PowerShell 7 **مش** هيحمّلها بالطريقة دي أبدًا، مكتوبة في [[powershell.config.json]] جنب [[pwsh.exe]] تحت [[WindowsPowerShellCompatibilityModuleDenyList]]. على الجهاز ده: [[PSScheduledJob, BestPractices, UpdateServices]].
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

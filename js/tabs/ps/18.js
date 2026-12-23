@@ -1582,6 +1582,36 @@ Enter-PSSession -HostName 192.168.1.20 -UserName admin
 
 ---
 
+## ٧. قبل ما تبدأ: الجهاز جاهز للـ remoting؟ (remote requirements)
+
+قبل [[Enable-PSRemoting]] اعرف الجهاز واقف فين. الفحص ده قراية بس ومش محتاج أدمن:
+
+~~~powershell
+(Get-Service WinRM).Status
+(Get-Service WinRM).StartType
+try { Test-WSMan -ErrorAction Stop | Out-Null } catch { if ($_.Exception.Message -match '<f:Message>(.*?)</f:Message>') { $Matches[1].Trim() } else { $_.Exception.Message } }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 على جهاز ويندوز 11 Home (نفس السطور)
+Stopped
+Manual
+The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig".
+~~~
+
+[[Test-WSMan]] بيرجّع الخطأ كـ XML، فالـ [[-match]] بيطلّع جملة [[<f:Message>]] بس. الخلاصة: خدمة [[WinRM]] واقفة، فمحدش يقدر يوصل للجهاز ده بـ [[Enter-PSSession]] (وده الطبيعي على أي ويندوز لحد ما حد يشغّله).
+
+| الشرط (من about_Remote_Requirements وصفحة Enable-PSRemoting) | تفحصه بـ |
+|---|---|
+| خدمة [[WinRM]] شغّالة وبتقوم لوحدها | [[Get-Service WinRM]]: هنا [[Stopped]] و [[Manual]] |
+| فيه listener بيرد | [[Test-WSMan]] (وعلى جهاز تاني [[Test-WSMan -ComputerName LAB-PC]]) |
+| أدمن على الجهاز اللي هيستقبل | [[Enable-PSRemoting]] نفسه محتاج «Run as administrator» |
+| الشبكة مش [[Public]] | [[Get-NetConnectionProfile]]: [[Enable-PSRemoting]] بيرفض يفتح الـ firewall على شبكة Public إلا بـ [[-SkipNetworkProfileCheck]] |
+| اليوزر عضو في Administrators أو Remote Management Users على الجهاز التاني | [[Get-LocalGroupMember Administrators]] هناك |
+
+بعد ما الشروط دي تتظبط، كمّل من §١ ([[Enable-PSRemoting]] على الجهاز اللي هيستقبل). وعلى PowerShell 7 مع SSH (§٦) مفيش WinRM خالص، والشرط يبقى خدمة [[sshd]] بس.
+
+---
+
 ## الخلاصة
 
 | | WinRM | SSH |

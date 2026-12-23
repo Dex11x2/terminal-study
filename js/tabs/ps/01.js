@@ -468,6 +468,31 @@ Major  Minor  Build  Revision
 
 ---
 
+## ٤. رسالة «نسخة جديدة متاحة»: [[POWERSHELL_UPDATECHECK]]
+
+PowerShell 7 بيفحص لوحده لو فيه نسخة أحدث، ولو لقى بيكتب سطر تحت الـ banner أول ما تفتحه. الفحص بيتحكم فيه متغير بيئة اسمه [[POWERSHELL_UPDATECHECK]]:
+
+~~~powershell
+"[$([Environment]::GetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'User'))]"
+$env:POWERSHELL_UPDATECHECK = 'Off'
+pwsh -NoProfile -Command '"child sees: $env:POWERSHELL_UPDATECHECK"'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+[]
+child sees: Off
+~~~
+
+| القيمة (من about_Update_Notifications) | يعني |
+|---|---|
+| مش موجود أو [[Default]] | يبلّغ عن أي نسخة أحدث (الحالة هنا: [[[]]] فاضي) |
+| [[LTS]] | يبلّغ عن نسخ الـ LTS بس |
+| [[Off]] | ميفحصش خالص |
+
+السطر التاني غيّر المتغير للجلسة دي واللي بتفتحه منها بس ([[child sees: Off]])، و PowerShell بيقرا المتغير أول ما يفتح، فلازم يبقى متظبط **قبل** تشغيل [[pwsh]]. عشان يبقى دايم: [[[Environment]::SetEnvironmentVariable('POWERSHELL_UPDATECHECK', 'Off', 'User')]] (مااتشغّلش هنا عشان بيغيّر إعدادات اليوزر). Windows PowerShell 5.1 مفيهوش الخاصية دي.
+
+---
+
 ## الخلاصة
 
 | الخطوة | الأمر | بيعمل إيه |

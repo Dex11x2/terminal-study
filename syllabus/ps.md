@@ -1,23 +1,22 @@
-# منهج PowerShell (ps): 444 من 843 بند متغطي (52٪)
+# منهج PowerShell (ps): 457 من 843 بند متغطي (54٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 152 | 64 | 25 | 121 |
-| parameters | 399 | 97 | 70 | 232 | 315 |
-| مواضيع about_* | 112 | 104 | 6 | 2 | 35 |
+| cmdlets | 241 | 156 | 62 | 23 | 121 |
+| parameters | 399 | 98 | 70 | 231 | 315 |
+| مواضيع about_* | 112 | 112 | 0 | 0 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
-## cmdlets: ناقص 89
+## cmdlets: ناقص 85
 
 - **الجهاز والوقت** ناقص: `Invoke-CimMethod` `Get-HotFix` `Get-TimeZone` `Get-Culture`. مذكور من غير شرح: `Get-CimClass` (2) `Get-ComputerInfo` (2) `Stop-Computer` (4) `Get-Random` (4) `Get-Uptime` (2) `New-TimeSpan` (2)
 - **الأساسيات والمساعدة** ناقص: `Clear-History` `Get-Host` `New-Alias`. مذكور من غير شرح: `Clear-Host` (2) `Remove-Alias` (1)
-- **الـ remoting (الأساس)** ناقص: `New-PSSession` `Remove-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (2) `Test-WSMan` (2)
+- **الـ remoting (الأساس)** ناقص: `New-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (3) `Remove-PSSession` (1) `Test-WSMan` (2)
 - **التنقل والـ providers** ناقص: `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `Convert-Path` (1) `New-PSDrive` (2) `Resolve-Path` (19)
-- **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `Get-ItemProperty` (7) `Get-ItemPropertyValue` (1) `New-ItemProperty` (1) `Set-ItemProperty` (2)
-- **الأمان** ناقص: `Set-AuthenticodeSignature`. مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2) `Get-AuthenticodeSignature` (1)
+- **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `New-ItemProperty` (1) `Set-ItemProperty` (2)
 - **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Select-Xml` (1)
 - **الـ pipeline والـ objects** ناقص: `Format-Wide` `Join-String`. مذكور من غير شرح: `Out-Host` (2) `Get-Unique` (1)
 - **السكربتات والدوال والموديولات** ناقص: `Get-PSCallStack`. مذكور من غير شرح: `New-ModuleManifest` (3) `Remove-Module` (2) `Test-ModuleManifest` (1)
@@ -26,15 +25,16 @@
 - **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
 - **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (2) `Write-Information` (3)
 - **العمليات والخدمات** مذكور من غير شرح: `Wait-Process` (4)
+- **الأمان** مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2)
 - **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (3) `Set-Variable` (1)
 - **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
 - **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
 - **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)
 - **الديسكات والأمان (موديولات ويندوز)** مذكور من غير شرح: `Get-Disk` (2) `Get-Volume` (2) `Get-Partition` (2) `Start-MpScan` (1)
-- **اليوزرز (موديولات ويندوز)** مذكور من غير شرح: `Get-LocalGroup` (1) `Get-LocalGroupMember` (2)
+- **اليوزرز (موديولات ويندوز)** مذكور من غير شرح: `Get-LocalGroup` (1) `Get-LocalGroupMember` (3)
 - **Windows PowerShell 5.1 بس** مذكور من غير شرح: `Get-ComputerRestorePoint` (1) `Get-WmiObject` (1)
 
-## parameters: ناقص 302
+## parameters: ناقص 301
 
 - **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (7)
 - **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
@@ -77,9 +77,9 @@
 - **Test-Connection** ناقص: `Test-Connection -BufferSize` `Test-Connection -Delay` `Test-Connection -Detailed` `Test-Connection -IPv4` `Test-Connection -MaxHops` `Test-Connection -TargetName` `Test-Connection -Traceroute`
 - **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
 - **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (2) `Receive-Job -Wait` (1)
-- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -Session` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
+- **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1) `Invoke-Command -Session` (1)
 - **Get-WinEvent** ناقص: `Get-WinEvent -ComputerName` `Get-WinEvent -FilterXml` `Get-WinEvent -FilterXPath` `Get-WinEvent -ListLog` `Get-WinEvent -ListProvider` `Get-WinEvent -Oldest` `Get-WinEvent -Path`. مذكور من غير شرح: `Get-WinEvent -LogName` (4)
-- **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`. مذكور من غير شرح: `Get-CimInstance -Filter` (4)
+- **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`
 - **Compress-Archive** ناقص: `Compress-Archive -CompressionLevel` `Compress-Archive -Update`. مذكور من غير شرح: `Compress-Archive -Force` (1)
 - **Get-FileHash** ناقص: `Get-FileHash -InputStream` `Get-FileHash -Path`
 - **Get-Date** ناقص: `Get-Date -AsUTC` `Get-Date -Date` `Get-Date -Day` `Get-Date -DisplayHint` `Get-Date -Month` `Get-Date -UFormat` `Get-Date -UnixTimeSeconds` `Get-Date -Year`
@@ -90,10 +90,6 @@
 - **Set-ExecutionPolicy** ناقص: `Set-ExecutionPolicy -ExecutionPolicy`
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
-
-## مواضيع about_*: ناقص 8
-
-- **about_*** ناقص: `about_PSConsoleHostReadLine` `about_Update_Notifications`. مذكور من غير شرح: `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
@@ -165,7 +161,7 @@
 - **debugging متقدم.** (1): `Wait-Debugger`
 - **إعدادات WSMan نفسها: أدمن سيرفرات، و Test-WSMan بيكفي للدارس.** (14): `Connect-WSMan` `Disable-WSManCredSSP` `Disconnect-WSMan` `Enable-WSManCredSSP` `Get-WSManCredSSP` `Get-WSManInstance` `Invoke-WSManAction` `New-WSManInstance` `New-WSManSessionOption` `Remove-WSManInstance` `Set-WSManInstance` `Set-WSManQuickConfig` `Disable-WSManTrace` `Enable-WSManTrace`
 - **PSDiagnostics: تتبع ETW للمحرك، للمتخصصين.** (8): `Disable-PSTrace` `Disable-PSWSManCombinedTrace` `Enable-PSTrace` `Enable-PSWSManCombinedTrace` `Get-LogProperties` `Set-LogProperties` `Start-Trace` `Stop-Trace`
-- **الدالة اللي PSReadLine بيستبدل بيها القراية: داخلي.** (1): `PSConsoleHostReadLine`
+- **الدالة اللي PSReadLine بيستبدل بيها القراية: داخلي.** (1): `PSConsoleHostReadLine`✓
 - **عكس Set-PSReadLineKeyHandler: بيتذكر جواه.** (1): `Remove-PSReadLineKeyHandler`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Help -Parameter Category.** (1): `Get-Help -Category`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Get-Help -Parameter Component.** (1): `Get-Help -Component`
@@ -475,7 +471,7 @@
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter RequiredVersion.** (1): `Import-Module -RequiredVersion`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Scope.** (1): `Import-Module -Scope`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter SkipEditionCheck.** (1): `Import-Module -SkipEditionCheck`
-- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter UseWindowsPowerShell.** (1): `Import-Module -UseWindowsPowerShell`
+- **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter UseWindowsPowerShell.** (1): `Import-Module -UseWindowsPowerShell`✓
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Import-Module -Parameter Variable.** (1): `Import-Module -Variable`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Write-Host -Parameter Object.** (1): `Write-Host -Object`
 - **مفيش مثال رسمي بيستخدمه: في Get-Help Set-ExecutionPolicy -Parameter Force.** (1): `Set-ExecutionPolicy -Force`

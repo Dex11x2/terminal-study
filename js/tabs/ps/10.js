@@ -1501,6 +1501,48 @@ C:\Users\ali\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost
 | آخر أمر | سهم فوق و Enter | [[!!]] |
 | دوّر | Ctrl+R | Ctrl+R |
 
+## ٣. مين بيقرا اللي بتكتبه؟ [[PSConsoleHostReadLine]]
+
+كل مرة الـ prompt بيستنى سطر، PowerShell بينادي دالة اسمها [[PSConsoleHostReadLine]]. الدالة دي جاية من موديول PSReadLine، وهي اللي بتدي التلوين والـ history والاختصارات اللي فوق.
+
+~~~powershell
+(Get-Module PSReadLine) -ne $null
+(Get-Command PSConsoleHostReadLine -ErrorAction SilentlyContinue).Source
+Import-Module PSReadLine
+$c = Get-Command PSConsoleHostReadLine
+"$($c.CommandType) من $($c.Source)"
+$c.Definition.Trim()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (شغّال بـ -File، مش جلسة تفاعلية)
+False
+PSReadLine
+Function من PSReadLine
+[System.Diagnostics.DebuggerHidden()]
+    param()
+
+    ## Get the execution status of the last accepted user input.
+    ## This needs to be done as the first thing because any script run will flush $?.
+    $lastRunStatus = $?
+    Microsoft.PowerShell.Core\Set-StrictMode -Off
+    [Microsoft.PowerShell.PSConsoleReadLine]::ReadLine($host.Runspace, $ExecutionContext, $lastRunStatus)
+~~~
+
+وفي Windows PowerShell 5.1 (PSReadLine أقدم) التعريف سطرين بس، والنداء من غير [[$lastRunStatus]]:
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+Microsoft.PowerShell.Core\Set-StrictMode -Off
+    [Microsoft.PowerShell.PSConsoleReadLine]::ReadLine($host.Runspace, $ExecutionContext)
+~~~
+
+| اللي اتشاف | معناه |
+|---|---|
+| أول سطر [[False]] | في سكربت شغّال بـ [[-File]] الموديول مش متحمّل: PSReadLine بيتحمّل بس في الجلسة التفاعلية |
+| [[Source]] = [[PSReadLine]] | الأمر موجود في الموديول، فـ [[Get-Command]] لاقاه من غير ما يحمّله |
+| [[ReadLine(...)]] | الدالة كلها نداء لمحرّك PSReadLine |
+
+ولو عرّفت دالة بنفس الاسم في الـ [[$PROFILE]]، دالتك هي اللي هتقرا السطر بدل PSReadLine (حسب about_PSConsoleHostReadLine). ده نادر الاستخدام؛ المهم تعرف إن لو التلوين والاختصارات اختفوا فجأة، أول سؤال: [[Get-Module PSReadLine]] متحمّل؟
+
 ## الخلاصة
 
 ~~~text
@@ -1767,6 +1809,75 @@ What if: Performing the operation "Set-ExecutionPolicy" on target "RemoteSigned"
 ## على لينكس والماك
 
 الـ ExecutionPolicy ميزة ويندوز بس. على لينكس والماك [[Get-ExecutionPolicy]] بيرجع [[Unrestricted]] ومبيتغيرش، والتحكم هناك بصلاحية التنفيذ على الملف ([[chmod +x]]).
+
+## ٣. التوقيع: [[Get-AuthenticodeSignature]] و [[Set-AuthenticodeSignature]] (signing)
+
+[[AllSigned]] و [[RemoteSigned]] بيسألوا: السكربت **موقّع**؟ التوقيع بلوك في آخر الملف فيه hash الملف متشفّر بشهادة code signing. لو حرف واحد اتغيّر بعد التوقيع، الـ hash مبيطابقش.
+
+الشهادة هنا معمولة **في الذاكرة بس** بـ .NET (مش في الـ certificate store)، عشان التجربة متسيبش أثر على الجهاز:
+
+~~~powershell
+'"hello from a signed script"' | Set-Content hello.ps1
+(Get-AuthenticodeSignature hello.ps1).Status
+(Get-AuthenticodeSignature (Get-Process -Id $PID).Path).Status
+$rsa = [System.Security.Cryptography.RSA]::Create(2048)
+$req = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=Lab Code Signing', $rsa, 'SHA256', [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+$oids = [System.Security.Cryptography.OidCollection]::new(); $null = $oids.Add([System.Security.Cryptography.Oid]::new('1.3.6.1.5.5.7.3.3'))
+$req.CertificateExtensions.Add([System.Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension]::new($oids, $false))
+$cert = $req.CreateSelfSigned([datetime]::Now, [datetime]::Now.AddDays(1))
+$s = Set-AuthenticodeSignature hello.ps1 -Certificate $cert
+$s.Status
+$s.StatusMessage
+(Get-Content hello.ps1 | Select-String 'SIG #').Line
+(Get-Content hello.ps1) -replace 'hello from', 'HELLO from' | Set-Content hello.ps1
+(Get-AuthenticodeSignature hello.ps1).Status
+"x" | Add-Content hello.ps1; (Get-AuthenticodeSignature hello.ps1).Status
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (5.1 بس من غير النقطة في آخر الرسالة)
+NotSigned
+Valid
+UnknownError
+A certificate chain processed, but terminated in a root certificate which is not trusted by the trust provider.
+# SIG # Begin signature block
+# SIG # End signature block
+HashMismatch
+NotSigned
+~~~
+
+| الحالة | معناها | اتشافت لما |
+|---|---|---|
+| [[NotSigned]] | مفيش بلوك توقيع (أو البلوك مش آخر حاجة في الملف) | الملف الجديد، وآخر سطر بعد ما ضفنا كلام **بعد** البلوك |
+| [[Valid]] | موقّع، والشهادة من جهة الجهاز بيثق فيها، والملف متغيّرش | [[pwsh.exe]] نفسه، موقّع من Microsoft |
+| [[UnknownError]] | التوقيع اتعمل، بس الشهادة self-signed والجهاز مش بيثق في الـ root بتاعها | توقيعنا بالشهادة اللي في الذاكرة |
+| [[HashMismatch]] | الملف اتعدّل بعد التوقيع | غيّرنا [[hello]] لـ [[HELLO]] |
+
+في الشغل الحقيقي الشهادة بتبقى من جهة موثوقة، أو شهادة الشركة متوزّعة على الأجهزة في [[Cert:\CurrentUser\TrustedPublisher]]. و [[New-SelfSignedCertificate -Type CodeSigningCert -CertStoreLocation Cert:\CurrentUser\My]] بيعمل شهادة **في الـ store** (من التوثيق، مااتشغّلش هنا عشان بيكتب في الجهاز).
+
+## ٤. «Run with PowerShell» من الكليك يمين
+
+كليك يمين على [[.ps1]] في File Explorer فيه **Run with PowerShell**. الأمر اللي بيتنفّذ مكتوب في الريجستري، فنقدر نقراه:
+
+~~~powershell
+Get-ChildItem 'Registry::HKEY_CLASSES_ROOT\SystemFileAssociations\.ps1\Shell' -Recurse |
+  ForEach-Object { $_.Name -replace '^HKEY_CLASSES_ROOT\\', ''; $_.GetValue('') }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 على ويندوز 11 (نفس السطور)
+SystemFileAssociations\.ps1\Shell\Edit
+SystemFileAssociations\.ps1\Shell\Edit\Command
+"C:\Windows\System32\WindowsPowerShell\v1.0\powershell_ise.exe" "%1"
+SystemFileAssociations\.ps1\Shell\Windows.PowerShell.Run
+SystemFileAssociations\.ps1\Shell\Windows.PowerShell.Run\Command
+"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" "-file" " %1 "
+~~~
+
+| اللي اتشاف | معناه |
+|---|---|
+| [[Windows.PowerShell.Run\Command]] | الأمر: [[powershell.exe -file "%1"]]، و [[%1]] مسار الملف. ده **5.1** مش 7، ومفيش أي [[-ExecutionPolicy]]: الـ execution policy بتاعتك بتتطبّق عادي |
+| [[Edit\Command]] | «Edit» بيفتح الملف في PowerShell ISE |
+
+حسب about_Run_With_PowerShell: الشباك بيظهر ثانية ويقفل أول ما السكربت يخلص، فالاختيار ده لسكربت **مالوش parameters ومش بيطبع حاجة لازم تقراها ومش بيسأل اليوزر**. وفيه «Run with PowerShell 7» بأمر [[pwsh.exe -Command "...; & '%1'"]]، بس التوثيق بيقول إنه مش بيظهر في قايمة ويندوز 11 (ومش موجود في الريجستري فوق). لو عايز الشباك يفضل مفتوح تقرا الخرج: [[pwsh -NoExit -File .\script.ps1]].
 
 ## الخلاصة
 
