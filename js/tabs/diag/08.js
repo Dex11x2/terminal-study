@@ -2371,6 +2371,339 @@ cut -d' ' -f1,3 "$d/shop_ed25519.pub"
 rm -rf "$d"`, expect: [R`Connection refused`, R`exit=255`, R`sshpass -p '***' ssh webadmin@198.51.100.20`, R`ssh-ed25519 laptop->shop`] },
           ],
         },
+        {
+          cmd: "الدفع مش بيتم: اللوج والداتابيز قبل الكود",
+          title: "«صفر أخطاء توقيع في اللوج» طلع معناها «تلات إشعارات في أسبوعين»: اعرف اللوج مغطّي من إمتى، وعدّ الطلبات من سطور الـ access log، وقارنها بجدول المدفوعات مجمّع بالشهر والحالة وسبب الرفض، ولاقي الدفعة اليتيمة (اتخصمت ومفيش طلب). وفخين: NODE_ENV مكتوب بمسافات، وإزاي تقرا الداتابيز من غير ما تطبع الباسورد",
+          learn: R`تبدأ أي شكوى دفع من البيانات: أول وآخر وقت في اللوج ([[grep -m1 -oE]] على شكل وقت nginx)، وعدد طلبات الـ webhook من الـ access log مش من رسايل الكود، وأنواع الإشعارات ([[TOKEN]] حفظ كارت مش دفع، [[TRANSACTION]] العملية نفسها)، وسطور حوالين عملية معيّنة بـ [[awk '/id/{n=NR} n && NR<n+3']]. وبعدين الجدول: [[GROUP BY gateway, status, DATE_FORMAT(created_at, '%Y-%m')]] بيبيّن إن مفيش ولا نجاح من شهرين، و [[GROUP BY country, status, error_message]] بيبيّن إن الرفض من البنك المُصدِر ([[Restricted card]] و [[Do not honour]]) مش من الكود. وتلاقي الدفعة اليتيمة بالمبلغ بعد تحويل العملة وآخر ٤ أرقام و [[paymentable_id IS NULL]]. وتقرا [[.env]] صح ([[grep "^NODE_ENV="]] مجابش حاجة لأن السطر فيه مسافات، و node بيقبله و [[docker --env-file]] بيرفضه)، وتسأل الداتابيز من غير ما الباسورد يظهر في الأمر ولا في الشاشة.`,
+          out: R`اللوج من [[[01/Dec/2026:00:00:04]]] لـ [[[16/Dec/2026:08:00:00]]]، و [[signature]] = [[0]]، و webhook = [[3]] بس ([[2 type=TRANSACTION]] و [[1 type=TOKEN]]). الجدول: [[SUCCESS 2026-09 2]] و [[SUCCESS 2026-10 1]] وبعدين [[FAILED 2026-11 3]]. وبالسبب: [[EG FAILED Restricted card 2]] و [[EG FAILED Do not honour 2]]. واليتيمة: [[9 SUCCESS 45.00 3317 ORDER NULL 2026-12-05 18:01:00]] و طلبات الأيام دي [[0]]. و [[grep "^NODE_ENV=" .env]] → exit [[1]]، و [[grep -n NODE_ENV]] → [[6:NODE_ENV = "production1"]]، و node: [[process.env.NODE_ENV]] = [["production1"]]، و docker: [[invalid env file (.env): variable 'NODE_ENV ' contains whitespaces]].`,
+          desc: R`متجر [[shop-backend]] وبوابة دفع (في المعمل اسمها [[cardpay]]). اتقال «الدفع شغال، صفر أخطاء توقيع في اللوج». بعد ما اتعدّ: الصفر معناه إن الإشعارات نفسها قليلة جدًا، والدفع نفسه بايظ من شهور.
+1. **اللوج مغطّي من إمتى:** اللوج بيتلف (rotate)، فـ «مفيش أخطاء» في ١٦ يوم مش «مفيش أخطاء من سبتمبر».
+2. **عدّ الطلبات نفسها** من سطور الـ access log ([[POST /api/payments/webhook]])، مش من رسايل الكود اللي ممكن متتكتبش.
+3. **الجدول مجمّع بالشهر والحالة:** آخر نجاح من شهرين، وكل اللي بعده [[FAILED]] أو [[PENDING]].
+4. **صنّف قبل ما تصلّح:** بالبلد وسبب الرفض: [[Restricted card]] و [[Do not honour]] = البنك المُصدِر رافض (في الحالة الأصلية البوابة كانت حساب دولة تانية فالكارت المحلي اتعامل كعملية دولية). الحل قرار تجاري (حساب بوابة محلي) مش تعديل كود.
+5. **«اتخصم ومفيش طلب»:** الدفعة لقيناها بالمبلغ بعد تحويل العملة وآخر ٤ أرقام، و [[paymentable_id]] فاضي: الـ checkout مكانش بيعمل الطلب قبل ما يحوّل للبوابة.
+6. **وفخ:** [[grep "^NODE_ENV=" .env]] مجابش حاجة، والسطر موجود بمسافات وبقيمة غريبة ([[production1]])، والقيمة الغريبة دي كانت معمولة عن قصد عشان تهرب من فرع في الكود: متصححهاش من غير ما تقرا كل مكان بيقارنها.`,
+          example: R`grep -m1 -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)" out.log
+grep -cE '"POST /api/payments/webhook' out.log
+grep -oE "type=[A-Z]+" out.log | sort | uniq -c
+awk '/intention=int_7004/{n=NR} n && NR<n+3' out.log
+MYSQL_PWD=$(grep -E '^DB_PASS=' .env | cut -d= -f2-) docker exec -e MYSQL_PWD shop-db mysql -ushop shop -t -e "SELECT gateway, status, DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS n FROM payments WHERE type='TRANSACTION' GROUP BY gateway, status, month ORDER BY month, status"
+grep -n NODE_ENV .env
+sed -E '/PASS|SECRET|KEY|TOKEN/ s/=.*/=<hidden>/' .env`,
+          lines: [
+            R`أول وقت في اللوج: [[-m1]] أول سطر بس، [[-o]] الجزء اللي طابق بس، والنمط شكل وقت nginx ([[[01/Dec/2026:00:00:04]]). نفس الأمر على [[tail -1]] بيدّيك آخر وقت.`,
+            R`عدد طلبات الـ webhook اللي وصلت فعلًا، من سطر الـ access log اللي بيتكتب لكل طلب مهما الكود عمل إيه.`,
+            R`أنواع الإشعارات وعدد كل نوع: [[sort | uniq -c]] بيجمّع.`,
+            R`سطر العملية واللي بعده بسطرين: [[n=NR]] لما يلاقي الـ id، وبعدين يطبع لحد [[n+3]]. أحسن من [[grep -A]] لما محتاج تكمّل منطق.`,
+            R`الباسورد بيتقرا من [[.env]] لمتغير على السطر ده بس، و [[-e MYSQL_PWD]] من غير قيمة بينقله للكونتينر. مبيظهرش في الأمر ولا في [[ps]] ولا في الشاشة. [[-t]] جدول بحدود.`,
+            R`[[-n]] رقم السطر، ومن غير [[^]]: السطر الحقيقي [[NODE_ENV = "production1"]] بمسافات.`,
+            R`اعرض الملف من غير الأسرار: أي سطر فيه [[PASS]] أو [[SECRET]] أو [[KEY]] أو [[TOKEN]] قيمته تبقى [[<hidden>]]، والباقي (زي الـ ref بتاع المشروع) يفضل باين عشان تقارنه.`,
+          ],
+          try: R`ابني المعمل (MySQL 8 في Docker و [[out.log]])، وقبل ما تقرا الحل: كام webhook وصل؟ وآخر دفعة ناجحة إمتى؟ وفيه دفعة ناجحة من غير طلب؟`,
+          pre: ["diag/webhook مش واصل", "diag/غيّر إعداد في الداتابيز من السيرفر", "bash/awk"],
+          teach: R`## ١. المعمل
+
+~~~text .env
+PORT=4000
+DB_HOST=shop-db
+DB_USER=shop
+DB_PASS=Lab-Only-Pass-7f3k
+DB_NAME=shop
+NODE_ENV = "production1"
+GATEWAY_PROJECT_REF=prj_lab_42aa
+~~~
+
+~~~bash
+docker run -d --name shop-db -e MYSQL_ROOT_PASSWORD=Lab-Only-Root-9x -e MYSQL_DATABASE=shop -e MYSQL_USER=shop -e MYSQL_PASSWORD=Lab-Only-Pass-7f3k -v "$PWD:/lab:ro" mysql:8.0
+for i in $(seq 1 60); do docker exec shop-db mysqladmin ping -h127.0.0.1 --silent 2>/dev/null && break; sleep 2; done
+docker exec -e MYSQL_PWD=Lab-Only-Pass-7f3k shop-db sh -c 'mysql -ushop shop < /lab/seed.sql'
+~~~
+
+[[seed.sql]] فيه جدولين: [[orders]] و [[payments]] (البوابة، والنوع [[TRANSACTION]]/[[TOKEN]]، والحالة، والمبلغ، وآخر ٤ أرقام، والتليفون، وسبب الرفض، و [[paymentable_type]]/[[paymentable_id]] = الطلب أو الاشتراك اللي الدفعة دي ليه). ١١ صف من سبتمبر لديسمبر. و [[out.log]] لوج nginx + التطبيق من ١ لـ ١٦ ديسمبر.
+
+(أول محاولة كانت [[docker run --env-file .env …]] ووقعت: [[docker: --env-file: invalid env file (.env): variable 'NODE_ENV ' contains whitespaces]]. نفس الملف اللي التطبيق شغال بيه. القسم ٦.)
+
+## ٢. اللوج: من إمتى، وكام طلب
+
+~~~text
+$ grep -m1 -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)" out.log
+[01/Dec/2026:00:00:04
+$ tail -1 out.log | grep -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)"
+[16/Dec/2026:08:00:00
+$ grep -ci "signature" out.log
+0
+$ grep -cE '"POST /api/payments/webhook' out.log
+3
+$ grep -oE "type=[A-Z]+" out.log | sort | uniq -c
+      1 type=TOKEN
+      2 type=TRANSACTION
+~~~
+
+- اللوج بيبدأ ١ ديسمبر. أي سؤال عن نوفمبر أو قبله مش هيتجاوب منه.
+- صفر [[signature]]، وتلات إشعارات بس في ١٦ يوم، واحد منهم [[TOKEN]] (حفظ كارت، مش دفع). يعني «صفر أخطاء» معناها «مفيش حاجة تتغلط فيها أصلًا».
+- العدّ من سطر الـ access log: nginx بيكتبه لكل طلب، حتى لو الكود وقع قبل ما يكتب حاجة.
+
+عملية معيّنة، واللي حواليها:
+
+~~~text
+$ awk '/intention=int_7004/{n=NR} n && NR<n+3' out.log
+[app] Received webhook type=TRANSACTION intention=int_7004 success=false
+172.18.0.1 - - [05/Dec/2026:18:00:30 +0000] "POST /api/payments/checkout HTTP/1.1" 200 88
+172.18.0.1 - - [05/Dec/2026:18:01:02 +0000] "POST /api/payments/webhook HTTP/1.1" 200 2
+~~~
+
+- لو العميل قال «ضغطت ادفع ومحصلش حاجة»: دوّر على الـ intention بتاعته. لو مفيش ولا webhook [[TRANSACTION]] بعده، العملية موصلتش البنك أصلًا، والمشكلة في صفحة الدفع نفسها (في الحالة الأصلية: شاشة Apple Pay بتطلب «عنوان شحن» فاضي لمنتج رقمي، أو المتصفح جوه تطبيق تاني).
+- رسالة [[Payment not found for TOKEN webhook]] مش هي المشكلة: [[TOKEN]] ملوش دفعة.
+- في الحقيقة: [[docker logs --since 168h shop-backend > be.log]] مرة واحدة، وبعدين كل الـ [[grep]] على الملف، بدل ما تسحب اللوج من Docker مع كل سؤال.
+
+## ٣. الداتابيز: مجمّع بالشهر والحالة
+
+~~~text
+$ MYSQL_PWD=$(grep -E '^DB_PASS=' .env | cut -d= -f2-) docker exec -e MYSQL_PWD shop-db mysql -ushop shop -t -e "SELECT gateway, status, DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS n FROM payments WHERE type='TRANSACTION' GROUP BY gateway, status, month ORDER BY month, status"
++---------+---------+---------+---+
+| gateway | status  | month   | n |
++---------+---------+---------+---+
+| cardpay | SUCCESS | 2026-09 | 2 |
+| cardpay | SUCCESS | 2026-10 | 1 |
+| cardpay | FAILED  | 2026-11 | 3 |
+| cardpay | PENDING | 2026-11 | 1 |
+| cardpay | FAILED  | 2026-12 | 1 |
+| cardpay | PENDING | 2026-12 | 1 |
+| cardpay | SUCCESS | 2026-12 | 1 |
++---------+---------+---------+---+
+~~~
+
+- نوفمبر كله فشل. ديسمبر نجاح واحد. المحاولات موجودة، والنجاح لأ: **الدفع نفسه** بايظ، مش الإشعارات.
+- [[WHERE type='TRANSACTION']]: من غيرها [[TOKEN]] بـ [[SUCCESS]] كان هيتعدّ نجاح.
+- [[DATE_FORMAT(created_at, '%Y-%m')]] = [[2026-11]]: تجميع بالشهر. (في Postgres: [[to_char(created_at, 'YYYY-MM')]].)
+
+**ليه [[MYSQL_PWD]]:**
+
+~~~text
+$ docker exec shop-db mysql -ushop -pLab-Only-Pass-7f3k shop -e "SELECT 1"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+$ docker exec -e MYSQL_PWD shop-db mysql -ushop shop -N -e "SELECT 1"     # MYSQL_PWD not set on the host
+ERROR 1045 (28000): Access denied for user 'shop'@'localhost' (using password: NO)
+~~~
+
+- [[-p<pass>]] بيظهر في history الشيل وفي [[ps]] لأي حد على السيرفر.
+- [[-e MYSQL_PWD]] من غير [[=قيمة]]: Docker بيقرا القيمة من متغير بنفس الاسم على الجهاز. لو المتغير مش موجود، الكونتينر بيستلمه فاضي: [[using password: NO]].
+- في الحالة الأصلية كان سكربت node بيقرا [[.env]] بـ dotenv ومبيطبعش الباسورد. نفس الفكرة: السر بيتقرا من الملف في الذاكرة، ومحدش بيكتبه.
+
+## ٤. صنّف قبل ما تصلّح
+
+~~~text
+$ … -e "SELECT CASE WHEN phone LIKE '+20%' THEN 'EG' WHEN phone LIKE '+966%' THEN 'SA' ELSE '?' END AS country, status, COALESCE(error_message, '-') AS reason, COUNT(*) AS n FROM payments WHERE type='TRANSACTION' GROUP BY country, status, reason ORDER BY country, n DESC"
++---------+---------+-----------------+---+
+| country | status  | reason          | n |
++---------+---------+-----------------+---+
+| EG      | SUCCESS | -               | 3 |
+| EG      | FAILED  | Restricted card | 2 |
+| EG      | FAILED  | Do not honour   | 2 |
+| EG      | PENDING | -               | 1 |
+| SA      | SUCCESS | -               | 1 |
+| SA      | PENDING | -               | 1 |
++---------+---------+-----------------+---+
+~~~
+
+| السبب | معناه | الحل فين |
+|---|---|---|
+| [[Restricted card]] و [[Do not honour]] | البنك اللي طلّع الكارت رفض | مش في الكود: إعدادات حساب البوابة (بلده وعملته) أو العميل يكلّم البنك |
+| [[did not pass risk checks]] (نفس الكارت ٢٠ مرة في الحالة الأصلية) | محرّك الاحتيال عند البوابة | مش عطل |
+| [[PENDING]] كتير | العميل فتح صفحة الدفع وقفلها | مش فشل |
+| مفيش webhook [[TRANSACTION]] خالص بعد الـ checkout | العملية موصلتش البنك | صفحة الدفع نفسها |
+
+في الحالة الأصلية: عملاء بلد معيّن ٩٪ نجاح، والكود فيه [[baseURL]] البوابة لحساب دولة تانية، فكل كارت محلي بقى «عملية دولية» والبنوك رافضاها. الحل كان حساب بوابة محلي، مش سطر كود.
+
+## ٥. «اتخصم ومفيش طلب»: الدفعة اليتيمة
+
+العميل باعت كشف بنك: خصم [[2214]] جنيه، سعر الصرف المكتوب [[49.2]]، يوم ٥ ديسمبر.
+
+~~~text
+$ … -e "SELECT id, status, amount, card_last4, paymentable_type, paymentable_id, created_at FROM payments WHERE amount BETWEEN 2214/49.2 - 0.5 AND 2214/49.2 + 0.5 AND created_at BETWEEN '2026-12-04' AND '2026-12-07'"
++----+---------+--------+------------+------------------+----------------+---------------------+
+| id | status  | amount | card_last4 | paymentable_type | paymentable_id | created_at          |
++----+---------+--------+------------+------------------+----------------+---------------------+
+|  9 | SUCCESS |  45.00 | 3317       | ORDER            |           NULL | 2026-12-05 18:01:00 |
++----+---------+--------+------------+------------------+----------------+---------------------+
+$ … -e "SELECT COUNT(*) AS n FROM orders WHERE created_at BETWEEN '2026-12-04' AND '2026-12-07'"
++---+
+| n |
++---+
+| 0 |
++---+
+~~~
+
+- المبلغ بعملة البوابة: [[2214 / 49.2 = 45]]. وهامش [[± 0.5]] عشان التقريب والرسوم.
+- التاريخ ± يوم: فرق التوقيت بين البلاد بيغيّر اليوم.
+- **الإثبات:** آخر ٤ أرقام [[3317]] زي الكشف.
+- [[paymentable_id]] = [[NULL]]: الدفعة نجحت ومفيش طلب اتربط بيها، ومفيش طلب أصلًا في الأيام دي.
+
+السبب في الحالة الأصلية: كود الـ checkout كان بيعمل الاشتراك **قبل** ما يحوّل للبوابة، والمنتجات لأ. الإصلاح: اعمل الطلب الأول ([[PENDING]]) وابعت رقمه مع الدفع، والـ webhook يعلّمه [[PAID]]. وكل الدفعات اليتيمة في استعلام واحد:
+
+~~~text
+$ … -e "SELECT id, amount, currency, card_last4, created_at FROM payments WHERE status='SUCCESS' AND paymentable_type='ORDER' AND paymentable_id IS NULL"
++----+--------+----------+------------+---------------------+
+| id | amount | currency | card_last4 | created_at          |
++----+--------+----------+------------+---------------------+
+|  9 |  45.00 | USD      | 3317       | 2026-12-05 18:01:00 |
++----+--------+----------+------------+---------------------+
+~~~
+
+«الدفع نجح» و «الطلب موجود» حاجتين منفصلتين، واختبار الشراء لازم يشيك على الاتنين.
+
+## ٦. فخ: [[NODE_ENV]] بمسافات
+
+~~~text
+$ grep "^NODE_ENV=" .env; echo "exit=$?"
+exit=1
+$ grep -n NODE_ENV .env
+6:NODE_ENV = "production1"
+$ node -e 'process.loadEnvFile(".env"); console.log(JSON.stringify(process.env.NODE_ENV), JSON.stringify(process.env["NODE_ENV "]))'
+"production1" undefined
+$ docker run --env-file .env …
+docker: --env-file: invalid env file (.env): variable 'NODE_ENV ' contains whitespaces
+~~~
+
+- [[^NODE_ENV=]] مطابقش لأن فيه مسافة قبل [[=]]. لو وقفت هنا كنت هتقول «مفيش NODE_ENV».
+- Node 24 ([[process.loadEnvFile]]) قبل السطر وشال المسافات والعلامات: [["production1"]]. (و dotenv قبله برضه في الحالة الأصلية.) Docker رفضه. **نفس الملف، تلات قرايات.**
+- [[production1]] شكلها غلطة إملائية. في الحالة الأصلية كانت معمولة عن قصد: الكود فيه [[if (NODE_ENV === 'production')]] بيحمّل ملفات [[.js]] متجمّعة مش موجودة، فالقيمة الغريبة بتهرب من الفرع ده. «تصليحها» كان هيوقّع السيرفر. اقرا كل مكان بيقارنها الأول ([[grep -rn "NODE_ENV" src]]).
+
+## ٧. اعرض [[.env]] من غير الأسرار
+
+~~~text
+$ sed -E '/PASS|SECRET|KEY|TOKEN/ s/=.*/=<hidden>/' .env
+PORT=4000
+DB_HOST=shop-db
+DB_USER=shop
+DB_PASS=<hidden>
+DB_NAME=shop
+NODE_ENV = "production1"
+GATEWAY_PROJECT_REF=prj_lab_42aa
+$ grep -E '^\s*GATEWAY_PROJECT_REF\s*=' .env | cut -d= -f2-
+prj_lab_42aa
+~~~
+
+- الأسرار مخفية، والباقي باين. ده اللي تبعته لزميل أو تحطه في تذكرة.
+- [[GATEWAY_PROJECT_REF]] مش سر: ده **أنهي حساب/مشروع** التطبيق موصل بيه. لو أداة (لوحة البوابة، أو CLI، أو إضافة في المحرر) مش لاقية المشروع، قارن الـ ref ده بقايمة المشاريع في الحساب اللي الأداة موصلة بيه **قبل** ما تقول «المشروع مش موجود»: غالبًا الأداة على حساب تاني.
+- البديل الأعمى [[sed -E 's/=.{6,}/=<set>/']] (كل قيمة ٦ حروف أو أكتر) بيخفي الـ ref كمان، فمتعرفش تقارن.
+- [[\s*]] في الـ grep: عشان السطور اللي فيها مسافات زي [[NODE_ENV]].
+
+| البديل | ليه لأ |
+|---|---|
+| «صفر أخطاء توقيع» = تمام | الصفر من قلة الإشعارات، واللوج مغطّي ١٦ يوم بس |
+| تصلّح كود الدفع على طول | الرفض من البنك المُصدِر، والحل حساب بوابة |
+| تدوّر على الدفعة بالمبلغ اللي في كشف البنك | عملة الكشف غير عملة البوابة |
+| تصحّح [[production1]] | كانت بتهرب من فرع بيوقّع السيرفر |
+| [[mysql -p<pass>]] | الباسورد في الـ history و [[ps]] |`,
+          deep: {
+            why: R`«مفيش أخطاء» جملة عن اللوج مش عن الدنيا: ممكن اللوج قصير، أو الطلبات مش بتوصل، أو الكود مبيكتبش. والداتابيز بتقول اللي حصل فعلًا: كام محاولة، وكام نجحت، وليه اترفضت. التصنيف بيحوّل «الدفع مش شغال» لـ «البنوك المحلية رافضة لأن الحساب أجنبي»، وده قرار تاني خالص.`,
+            how: R`(١) اللوج من إمتى لإمتى. (٢) عدّ الطلبات من الـ access log، وأنواعها. (٣) الجدول [[GROUP BY]] بالشهر والحالة. (٤) بالبلد وسبب الرفض. (٥) لعملية معيّنة: الـ intention في اللوج، والدفعة بالمبلغ بعد التحويل وآخر ٤ أرقام. (٦) [[paymentable_id IS NULL]] لكل اليتامى. (٧) اقرا [[.env]] بـ [[grep -n]] من غير [[^]]، والأسرار مخفية.`,
+            when: R`«الدفع مش بيتم»، «اتخصم ومفيش طلب»، «البوابة شغالة؟»، أو قبل ما تقول إن خدمة خارجية سليمة من لوجها.`,
+            mistakes: R`- تحكم من «صفر أخطاء» من غير ما تعرف اللوج مغطّي قد إيه.
+- تعدّ من رسايل الكود بدل الـ access log.
+- تعدّ [[TOKEN]] كدفعة.
+- تصلّح الكود والرفض من البنك.
+- تدوّر بالمبلغ بعملة العميل.
+- [[grep "^KEY="]] على [[.env]] فيه مسافات.
+- تصحّح قيمة غريبة من غير ما تقرا مين بيقارنها.
+- الباسورد في الأمر.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: [[mysql:8.0]] في Docker، و [[grep]]/[[awk]]/[[sed]] من Git Bash، و Node 24.22 لـ [[process.loadEnvFile]]. البيانات واللوج والمتجر والبوابة مخترعين. الـ ٩٪ و [[baseURL]] و Apple Pay و risk checks و dotenv من الحالة الأصلية.`,
+          ref: [
+            { t: "MySQL DATE_FORMAT()", url: "https://dev.mysql.com/doc/refman/8.0/en/date-and-time-functions.html#function_date-format" },
+            { t: "MySQL: MYSQL_PWD and password security", url: "https://dev.mysql.com/doc/refman/8.0/en/password-security-user.html" },
+            { t: "docker run --env-file (format)", url: "https://docs.docker.com/reference/cli/docker/container/run/#env" },
+            { t: "Node.js process.loadEnvFile", url: "https://nodejs.org/api/process.html#processloadenvfilepath" },
+            { t: "nginx log_format (combined)", url: "https://nginx.org/en/docs/http/ngx_http_log_module.html#log_format" },
+            { t: "GNU awk: NR and patterns", url: "https://www.gnu.org/software/gawk/manual/html_node/Auto_002dset.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الجدول:** [[SUCCESS 2026-09 2]]، [[SUCCESS 2026-10 1]]، [[FAILED 2026-11 3]]، [[PENDING 2026-11 1]]. وزميل بيقول «اللوج مفيهوش ولا خطأ توقيع». إيه الاستنتاج؟ وإيه السؤالين اللي تسألهم قبل ما تصدّق الزميل؟`, done: R`قلت: الدفع وقف ينجح من نوفمبر، والسؤالين: اللوج من إمتى؟ وكام webhook وصل؟`, sol: R`إجابة نموذجية:
+
+~~~text
+- no SUCCESS since October: payments stopped working in November (attempts exist, success doesn't)
+- before trusting "no signature errors":
+  1) what time range does the log cover?   grep -m1 -oE "\[[0-9]{2}/..." out.log ; tail -1 ...
+  2) how many webhook requests arrived?     grep -cE '"POST /api/payments/webhook' out.log
+~~~
+
+~~~text في المعمل
+[01/Dec/2026:00:00:04   ... [16/Dec/2026:08:00:00
+3
+~~~
+
+- اللوج بدأ ١ ديسمبر، فمش هيقول حاجة عن نوفمبر خالص.
+- ٣ إشعارات في ١٦ يوم: «صفر أخطاء» من صفر فرص.` },
+            { lvl: 'تطبيق', t: R`**اكتب استعلام:** كل دفعة ناجحة لـ [[SUBSCRIPTION]] أو [[ORDER]] من غير ما تكون مربوطة بحاجة، مجمّعة بالنوع، بالعدد والمجموع.`, done: R`[[ORDER 1 45.00]] (و [[SUBSCRIPTION]] مش ظاهر لأن الاشتراكات كلها مربوطة).`, sol: R`~~~sql
+SELECT paymentable_type, COUNT(*) AS n, SUM(amount) AS total
+FROM payments
+WHERE type = 'TRANSACTION' AND status = 'SUCCESS' AND paymentable_id IS NULL
+GROUP BY paymentable_type;
+~~~
+
+~~~text الناتج
++------------------+---+-------+
+| paymentable_type | n | total |
++------------------+---+-------+
+| ORDER            | 1 | 45.00 |
++------------------+---+-------+
+~~~
+
+- [[IS NULL]] مش [[= NULL]]: [[= NULL]] عمره ما بيبقى true. اتجرّب: [[SELECT COUNT(*) FROM payments WHERE paymentable_id = NULL]] رجّع [[0]]، و [[IS NULL]] رجّع [[8]].
+- [[type = 'TRANSACTION']]: صف الـ [[TOKEN]] كمان [[SUCCESS]] ومش مربوط، ومش دفعة.
+- الاشتراكات مش ظاهرة لأن الكود كان بيعملها قبل التحويل، وده بالظبط الفرق اللي كشف السبب.` },
+            { lvl: 'تطبيق', t: R`**صلّح الأمر البايظ:** زميل كتب ده عشان يشوف قيمة [[NODE_ENV]] على السيرفر، وطلّع فاضي. صلّحه بحيث يطلع القيمة نظيفة ([[production1]]) سواء فيه مسافات أو علامات تنصيص أو لأ.
+~~~bash
+grep "^NODE_ENV=" .env | cut -d= -f2
+~~~`, done: R`[[production1]] من السطر اللي فيه مسافات، ومن سطر [[NODE_ENV=production]] من غير مسافات.`, sol: R`~~~bash
+grep -E '^\s*NODE_ENV\s*=' .env | tail -1 | sed -E 's/^[^=]*=\s*//; s/^"(.*)"\s*$/\1/'
+~~~
+
+~~~text الناتج
+production1
+$ printf 'NODE_ENV=production\n' > t.env && grep -E '^\s*NODE_ENV\s*=' t.env | tail -1 | sed -E 's/^[^=]*=\s*//; s/^"(.*)"\s*$/\1/'
+production
+~~~
+
+- [[\s*]] قبل وبعد [[=]] بيقبل المسافات.
+- [[s/^[^=]*=\s*//]]: شيل كل حاجة لحد أول [[=]] والمسافات بعدها.
+- [[s/^"(.*)"\s*$/\1/]]: شيل علامات التنصيص لو موجودة.
+- [[tail -1]] مش [[head -1]]: لو المفتاح متكرر، Node بياخد **آخر** واحد. اتجرّب: ملف فيه [[NODE_ENV=a]] ثم [[NODE_ENV=b]]، و [[process.loadEnvFile]] رجّع [[b]]. (مكتبات تانية ممكن تاخد الأول؛ اختبر بأداة التطبيق نفسها.)` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[log-window.sh LOG PATTERN]] بيطبع: أول وآخر وقت في اللوج، وعدد سطور الـ access log اللي فيها [[PATTERN]]، ولو العدد صفر يقول صراحة «no requests matched in this window» بدل ما يسكت.`, done: R`على [[out.log]] بـ [[/api/payments/webhook]]: [[from [01/Dec/2026:00:00:04 to [16/Dec/2026:08:00:00: 3 requests]]، وبـ [[/api/refund]]: [[no requests matched in this window]] و exit [[1]].`, sol: R`~~~sh log-window.sh
+#!/bin/sh
+# log-window.sh LOG PATTERN: which time range does this log cover, and how many requests matched
+log=$__{1:?usage: log-window.sh LOG PATTERN}; pat=$__{2:?pattern}
+ts='\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)'
+first=$(grep -m1 -oE "$ts" "$log"); last=$(grep -oE "$ts" "$log" | tail -1)
+n=$(grep -cF "\"POST $pat" "$log")
+if [ "$n" -eq 0 ]; then echo "from $first to $last: no requests matched in this window"; exit 1; fi
+echo "from $first to $last: $n requests"
+~~~
+
+~~~text الناتج
+$ sh log-window.sh out.log /api/payments/webhook; echo "exit=$?"
+from [01/Dec/2026:00:00:04 to [16/Dec/2026:08:00:00: 3 requests
+exit=0
+$ sh log-window.sh out.log /api/refund; echo "exit=$?"
+from [01/Dec/2026:00:00:04 to [16/Dec/2026:08:00:00: no requests matched in this window
+exit=1
+~~~
+
+- آخر وقت من [[grep -oE … | tail -1]] مش من [[tail -1 log]]: آخر سطر ممكن يكون رسالة تطبيق من غير وقت.
+- [[grep -cF]]: نص ثابت، فالـ [[/]] و [[.]] في المسار متتفهمش regex.
+- الصفر بيتقال **مع** المدة، فمحدش يقرا «مفيش طلبات» من غير ما يعرف «في أنهي فترة».` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`printf 'PORT=4000\nDB_PASS=secret-123456\nNODE_ENV = "production1"\nAPI_REF=prj_lab_1\n' > .env
+grep "^NODE_ENV=" .env; echo "exit=$?"
+grep -n NODE_ENV .env
+sed -E '/PASS|SECRET|KEY|TOKEN/ s/=.*/=<hidden>/' .env | grep DB_PASS
+printf '1.2.3.4 - - [01/Dec/2026:00:00:04 +0000] "GET / HTTP/1.1" 200 1\n1.2.3.4 - - [03/Dec/2026:10:00:09 +0000] "POST /api/payments/webhook HTTP/1.1" 200 2\n[app] Received webhook type=TOKEN\n' > out.log
+grep -m1 -oE "\[([0-9]{2}/[A-Za-z]{3}/[0-9]{4}:[0-9:]+)" out.log
+echo "hooks=$(grep -cE '"POST /api/payments/webhook' out.log)"`, expect: [R`exit=1`, R`3:NODE_ENV = "production1"`, R`DB_PASS=<hidden>`, R`[01/Dec/2026:00:00:04`, R`hooks=1`] },
+          ],
+        },
       ],
     }
 ]);

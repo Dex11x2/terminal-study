@@ -6339,6 +6339,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab + client (ufw, iptables, tcpdump)"
  },
+ "diag|الدفع مش بيتم: اللوج والداتابيز قبل الكود": {
+  "hash": "8c5633f3395c",
+  "date": "2026-12-23",
+  "on": "Windows 11: mysql:8.0 in Docker, Git Bash grep/awk/sed, Node 24.22 process.loadEnvFile; invented shop data and log"
+ },
  "diag|الدومين بيشاور على مين": {
   "hash": "18752a7594da",
   "date": "2026-10-06",
