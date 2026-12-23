@@ -14885,9 +14885,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin)"
  },
  "ps|Compare-Object": {
-  "hash": "9241c2326d25",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "b6d200c821d2",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
  },
  "ps|Compress-Archive": {
   "hash": "9c62debf4a71",
@@ -14940,9 +14940,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|ForEach-Object -Parallel": {
-  "hash": "b15dd0d56123",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "b99dfbb65cbd",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
  },
  "ps|Format-Volume / Clear-Disk": {
   "hash": "93c8b1c742e3",
@@ -15005,9 +15005,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Get-Credential و الأسرار": {
-  "hash": "c2252b584779",
-  "date": "2026-12-22",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي ; 2026-12-22: $-in-password section + drill: pwsh-7.7 + powershell-5.1, node (rest as before)"
+  "hash": "dd69cd1c0176",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
  },
  "ps|Get-FileHash": {
   "hash": "1ea553a9096b",
@@ -15285,9 +15285,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|Set-StrictMode": {
-  "hash": "53e22d995fd1",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "0bdfecf1c991",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
  },
  "ps|Smart App Control": {
   "hash": "2cb0d251f26e",
@@ -15315,9 +15315,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Start-Process -Verb RunAs": {
-  "hash": "e19223420fef",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "2df9cff6ab1e",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile (labs in temp; UAC/elevated parts and SecretStore vault from docs)"
  },
  "ps|Start-Transcript": {
   "hash": "3ab9d3108d1d",
