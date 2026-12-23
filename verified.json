@@ -3955,24 +3955,24 @@
   "on": "Windows 11 cmd.exe, no admin: every drill and project run (timeout 3 in a new hidden console window); DISKPART/BCDEDIT/FORMAT never run, not even with /?"
  },
  "cmd|مشروع — errorlevel: الفخ اللي بيضيّع وقت": {
-  "hash": "f0da9c17195f",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "87dd5d1a60f7",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
  },
  "cmd|مشروع — for /f: اقرا ملف الخطوات": {
-  "hash": "5069be4b795a",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "644ec2b4beed",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
  },
  "cmd|مشروع — إمتى تسيب batch": {
-  "hash": "8a8221d499d4",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "e92f4c4d85c7",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
  },
  "cmd|مشروع — ملف بيتداس عليه ويشتغل من أي مكان": {
-  "hash": "c53128513734",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "a09720107c4d",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (no Admin): unit 17 drills + 6 projects run in a scratch lab, 2026-12-23"
  },
  "cpp|C++ في المسابقات": {
   "hash": "dbc4edee8a2a",
