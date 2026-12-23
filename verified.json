@@ -15389,6 +15389,11 @@
   "date": "2026-10-29",
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
+ "ps|cargo clean وقف بـ Access is denied": {
+  "hash": "e54ab89aac77",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 + cmd + Git Bash; DLL lab (version.dll copy loaded with LoadLibrary in a child pwsh), no Rust; cargo messages docs/original case"
+ },
  "ps|check-site.ps1": {
   "hash": "1486c031e399",
   "date": "2026-10-29",
