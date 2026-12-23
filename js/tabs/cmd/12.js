@@ -643,7 +643,7 @@ set COUNT=0
 
 غيّرت سطر الطباعة لـ [[echo %COUNT%: %%f]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 0: a.log
 0: b.log
 0: c.log
@@ -666,7 +666,7 @@ setlocal enabledelayedexpansion
 - [[setlocal enabledelayedexpansion]]: فعّل «القراية المتأخرة» (delayed expansion).
 - [[!COUNT!]] بعلامات تعجب: اقرا القيمة وقت تنفيذ السطر في كل لفة، مش وقت قراية البلوك.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 1: a.log
 2: b.log
 3: c.log
@@ -863,7 +863,7 @@ for %%f in (*.txt) do echo text file: %%f
 
 [[%%f]] في كل لفة اسم ملف بيطابق [[*.txt]]. ومن غير أقواس بعد [[do]] لأنه أمر واحد.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 text file: a.txt
 text file: b c.txt
 ~~~
@@ -882,7 +882,7 @@ for %%f in (*.jpg *.png) do echo image: %%~nf (%%~zf bytes)
 - [[%%~nf]]: الـ [[~n]] بين [[%%]] واسم المتغير معناها «الاسم من غير امتداد» (n من name).
 - [[%%~zf]]: الحجم بالبايت (z من size).
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 image: p1 (4 bytes)
 image: my pic (2 bytes)
 ~~~
@@ -899,7 +899,7 @@ for /r %%f in (*.log) do echo log: %%f
 
 [[/r]] من recursive: ادخل الفولدر الحالي وكل فولدر جواه. و [[%%f]] هنا المسار الكامل:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 log: C:\lab\logs\y.log
 log: C:\lab\sub\x.log
 ~~~
@@ -914,7 +914,7 @@ for /d %%d in (*) do echo folder: %%d
 
 [[/d]] من directory. و [[(*)]] كل حاجة، بس [[/d]] بيخليها الفولدرات بس:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 folder: logs
 folder: sub
 ~~~
@@ -939,7 +939,7 @@ for %%x in (dev staging prod) do echo deploying to %%x
 
 مفيش [[*]] ولا [[?]]، فـ for مش بيدوّر على ملفات، بيلف على الكلمات زي ما هي:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 deploying to dev
 deploying to staging
 deploying to prod
@@ -955,14 +955,14 @@ deploying to prod
 for %f in (*.txt) do @echo %f
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 a.txt
 b c.txt
 ~~~
 
 نفس السطر في ملف bat:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 f was unexpected at this time.
 ~~~
 
@@ -1243,7 +1243,7 @@ for /f "delims=" %%L in (servers.txt) do echo server: %%L
 | [["delims="]] | الإعدادات بين علامات تنصيص. [[delims]] الفاصل اللي بيقطّع بيه، وفاضي يعني «متقطّعش، خد السطر كله» |
 | [[(servers.txt)]] | اسم ملف من غير علامات تنصيص = اقرا الملف ده |
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 server: web01
 server: api01
 server: db 01
@@ -1266,7 +1266,7 @@ for /f "skip=1 tokens=1,3 delims=," %%a in (users.csv) do echo %%a is %%b
 - [[tokens=1,3]]: خد الحتة الأولى والتالتة.
 - [[%%a]]: أول token بيروح للمتغير اللي انت كتبته. والتاني بيروح **أوتوماتيك** للحرف اللي بعده: [[%%b]].
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Ali is 31
 Sara is 24
 ~~~
@@ -1284,8 +1284,8 @@ echo %GITVER%
 
 الأمر بين **single quotes** [[' ']] معناها «شغّل الأمر ده ولف على سطور ناتجه». ده الطريقة الوحيدة في batch تحط ناتج أمر في متغير، زي [[$(git --version)]] في bash.
 
-~~~text الناتج
-git version 2.56.0.windows.1
+~~~text الناتج (اتشغّل فعلًا)
+git version 2.56.1.windows.2
 ~~~
 
 ---
@@ -1296,10 +1296,10 @@ git version 2.56.0.windows.1
 for /f "tokens=3" %%w in ('git --version') do echo just the number: %%w
 ~~~
 
-الفاصل الافتراضي المسافة، فالناتج اتقطّع: [[git]] (1) و [[version]] (2) و [[2.56.0.windows.1]] (3).
+الفاصل الافتراضي المسافة، فالناتج اتقطّع: [[git]] (1) و [[version]] (2) و [[2.56.1.windows.2]] (3).
 
-~~~text الناتج
-just the number: 2.56.0.windows.1
+~~~text الناتج (اتشغّل فعلًا)
+just the number: 2.56.1.windows.2
 ~~~
 
 ---
@@ -1312,7 +1312,7 @@ for /f "usebackq delims=" %%L in ("my list.txt") do echo [%%L]
 
 المشكلة: [[("my list.txt")]] بعلامات تنصيص for /f بيعتبره **نص** مش ملف. [[usebackq]] بيغيّر القواعد: علامات التنصيص العادية بقت = اسم ملف.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 [line with spaces]
 ~~~
 
@@ -1327,7 +1327,7 @@ echo branch: %BRANCH%
 
 [[2>nul]] يخفي رسالة git لو مش في ريبو. بس جوه [[' ']] لازم [[^]] قبل [[>]]، وإلا CMD بيفهمها توجيه لسطر الـ for نفسه. جربت من غيرها:
 
-~~~text الناتج من غير ^
+~~~text الناتج من غير ^ (اتشغّل فعلًا)
 2> was unexpected at this time.
 ~~~
 
@@ -1563,7 +1563,7 @@ exit /b 0
 
 - [[:]] في [[call :greet]] لازمة: معناها «label في نفس الملف». من غيرها CMD دوّر على برنامج اسمه greet:
 
-~~~text الناتج: call greet Sara
+~~~text الناتج: call greet Sara (اتشغّل فعلًا)
 'greet' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
@@ -1572,7 +1572,7 @@ operable program or batch file.
 - [[%~2]] بيشيل علامات التنصيص.
 - [[exit /b 0]] ارجع للي ناداك برقم 0.
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Hello, Sara and Ahmed Ali
 ~~~
 
@@ -1601,7 +1601,7 @@ exit /b 0
 | [[set /a R=7 + 5]] | R = 12 |
 | [[endlocal & set "%~3=%R%"]] | CMD بيبدّل السطر كله الأول، فيبقى [[endlocal & set "SUM=12"]]، وبعدين ينفّذ: يقفل المنطقة (R يختفي) ويعمل SUM |
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 7 + 5 = 12
 ~~~
 
@@ -1619,7 +1619,7 @@ if exist "%~1" (exit /b 0) else (exit /b 1)
 
 [[exit /b 1]] بيخلّي errorlevel = 1 بعد الـ call، و [[if errorlevel 1]] بيقراه. في الفولدر الفاضي:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 package.json is missing
 ~~~
 
@@ -1631,7 +1631,7 @@ package.json is missing
 
 CMD بينفّذ الملف من فوق لتحت، والـ labels مجرد علامات. مسحت السطر ده:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Hello, Sara and Ahmed Ali
 7 + 5 = 12
 package.json is missing
@@ -1837,7 +1837,7 @@ info.bat "C:\lab\My Files\report.pdf" second
 
 ## ٢. الـ arguments: [[%*]] و [[%1]] و [[%~1]]
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 All args: "C:\lab\My Files\report.pdf" second
 Arg1 raw: "C:\lab\My Files\report.pdf"
 Arg1 no quotes: C:\lab\My Files\report.pdf
@@ -1851,11 +1851,11 @@ Arg1 no quotes: C:\lab\My Files\report.pdf
 
 ## ٣. تفكيك المسار
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Full path: C:\lab\My Files\report.pdf
 Drive: C:  Path: \lab\My Files\
 Name: report  Ext: .pdf
-Size: 6 bytes  Modified: 10/06/2026 10:55 AM
+Size: 6 bytes  Modified: 12/23/2026 11:28 AM
 ~~~
 
 | الكتابة | الحرف من | الناتج |
@@ -1874,7 +1874,7 @@ Size: 6 bytes  Modified: 10/06/2026 10:55 AM
 
 [[info.bat nothere.txt]] وأنا واقف في فولدر اسمه [[t12]]:
 
-~~~text الناتج (السطور المهمة)
+~~~text الناتج (السطور المهمة، اتشغّل فعلًا)
 Full path: C:\lab\t12\nothere.txt
 Name: nothere  Ext: .txt
 Size:  bytes  Modified:
@@ -1893,13 +1893,13 @@ echo After shift, arg1 is: %1
 
 [[shift]] بيزحلق الـ arguments خطوة: التاني يبقى [[%1]]، والتالت [[%2]].
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 After shift, arg1 is: second
 ~~~
 
 و [[%*]] مش بيتأثر بيه. جربت سكربت صغير بيطبع [[%*]] و [[%1]] قبل shift وبعده، بـ [[a b c]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 all=[a b c] one=[a]
 all=[a b c] one=[b]
 ~~~
@@ -2084,7 +2084,7 @@ Waiting for 1 seconds, press CTRL+C to quit ...0
 
 [[timeout]] لازم نافذة حقيقية يقرا منها الكيبورد. لما شغّلته من أداة الـ input بتاعها متوجّه:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ERROR: Input redirection is not supported, exiting the process immediately.
 ~~~
 
@@ -2096,7 +2096,7 @@ ERROR: Input redirection is not supported, exiting the process immediately.
 
 الطريقة القديمة. [[127.0.0.1]] جهازك نفسه، و [[-n 3]] ابعت 3 pings. ping بيستنى ثانية بين كل واحد والتاني، فـ 3 = ثانيتين:
 
-~~~text الناتج من غير >nul (مختصر)
+~~~text الناتج من غير >nul (مختصر، اتشغّل فعلًا)
 Reply from 127.0.0.1: bytes=32 time<1ms TTL=128
 Reply from 127.0.0.1: bytes=32 time<1ms TTL=128
 Reply from 127.0.0.1: bytes=32 time<1ms TTL=128

@@ -453,7 +453,7 @@ Wireless LAN adapter Wi-Fi:
 [[/all]] بيضيف لكل كارت سطور كتير. ده الجزء الزيادة في كارت الواي فاي (الـ MAC متخبي جزء منه):
 
 ~~~text الناتج (جزء)
-   Description . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX200 160MHz
+   Description . . . . . . . . . . . : Intel(R) Wi-Fi Adapter
    Physical Address. . . . . . . . . : 84-1B-77-XX-XX-XX
    DHCP Enabled. . . . . . . . . . . : Yes
    Lease Obtained. . . . . . . . . . : Tuesday, October 6, 2026 9:24:09 AM
@@ -909,7 +909,7 @@ Disabled معناها «موجودة بس مش متفعّلة دلوقتي». أ
 بياخد ثواني قبل ما يطبع (بيجمع معلومات من حتت كتير)، وبعدين بيطلع حوالي ٤٠ سطر. دي أهم السطور (شلت منها سطور فيها بيانات شخصية زي الإيميل ورقم الترخيص):
 
 ~~~text الناتج (جزء)
-Host Name:                     ALI-PC
+Host Name:                     LAB-PC
 OS Name:                       Microsoft Windows 11 Home Single Language
 OS Version:                    10.0.26300 N/A Build 26300
 Original Install Date:         2/28/2026, 1:45:48 AM
@@ -941,7 +941,7 @@ Hotfix(s):                     9 Hotfix(s) Installed.
 systeminfo | findstr /B /C:"OS Name" /C:"Total Physical"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 OS Name:                       Microsoft Windows 11 Home Single Language
 Total Physical Memory:         32,175 MB
 ~~~
@@ -959,8 +959,8 @@ Total Physical Memory:         32,175 MB
 whoami
 ~~~
 
-~~~text الناتج
-ali-pc\ali
+~~~text الناتج (اتشغّل فعلًا)
+lab-pc\ali
 ~~~
 
 الشكل [[اسم-الجهاز\اسم-اليوزر]]، بحروف سمول. الجزء الأول هنا اسم الجهاز لأنه يوزر محلي، ولو جهاز شركة متوصل بـ domain بيبقى اسم الدومين.
@@ -973,11 +973,11 @@ ali-pc\ali
 hostname
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 LAB-PC
 ~~~
 
-اسم الجهاز بس، بالحروف زي ما اتكتب. ([[systeminfo]] كتبه [[ALI-PC]] كابيتال، و [[whoami]] كتبه سمول، والتلاتة نفس الاسم.) و [[hostname]] نفس الأمر في لينكس والماك.
+اسم الجهاز بس، بالحروف زي ما اتكتب. ([[systeminfo]] كتبه [[LAB-PC]] كابيتال، و [[whoami]] كتبه سمول، والتلاتة نفس الاسم.) و [[hostname]] نفس الأمر في لينكس والماك.
 
 ---
 

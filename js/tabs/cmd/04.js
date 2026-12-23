@@ -551,13 +551,13 @@ Reason: This is critical system process. Taskkill cannot end this process.
 tasklist
 ~~~
 
-~~~text الناتج (أول سطور)
+~~~text الناتج (أول سطور، اتشغّل فعلًا)
 Image Name                     PID Session Name        Session#    Mem Usage
 ========================= ======== ================ =========== ============
 System Idle Process              0 Services                   0          8 K
-System                           4 Services                   0      4,932 K
-Registry                       280 Services                   0     41,640 K
-smss.exe                       900 Services                   0      1,600 K
+System                           4 Services                   0        176 K
+Secure System                  236 Services                   0    113,188 K
+Registry                       280 Services                   0     65,704 K
 ~~~
 
 ### نقرا الأعمدة
@@ -584,7 +584,7 @@ node.exe                     17940 Console                    1     59,064 K
 
 على الجهاز ده طلع حوالي **٣٠ عملية node** شغالين، من محرر الكود وأدوات تانية، مش سيرفر واحد. افتكر الرقم ده في الخطوة الجاية.
 
-وفيه فلتر جوه tasklist نفسه أدق: [[tasklist /fi "imagename eq node.exe"]]. [[/fi]] من filter، و [[eq]] من equal. وكمان بالرقم: [[tasklist /fi "pid eq 14864"]].
+وفيه فلتر جوه tasklist نفسه أدق: [[tasklist /fi "imagename eq node.exe"]]. [[/fi]] من filter، و [[eq]] من equal. وكمان بالرقم: [[tasklist /fi "pid eq 11400"]].
 
 ---
 
@@ -599,7 +599,7 @@ node.exe                     17940 Console                    1     59,064 K
 
 ولو كتبت الاسم من غير [[.exe]]، جربتها:
 
-~~~text الناتج: taskkill /IM PING /F
+~~~text الناتج: taskkill /IM PING /F (اتشغّل فعلًا)
 ERROR: The process "PING" not found.
 ~~~
 
@@ -609,36 +609,36 @@ ERROR: The process "PING" not found.
 
 ### بالرقم من غير [[/F]]
 
-شغلت [[ping]] طويل رقمه طلع 14864، وقفلته:
+شغلت [[ping]] طويل رقمه طلع 11400، وقفلته:
 
 ~~~cmd
-taskkill /PID 14864
+taskkill /PID 11400
 ~~~
 
-~~~text الناتج
-SUCCESS: Sent termination signal to the process with PID 14864.
+~~~text الناتج (اتشغّل فعلًا)
+SUCCESS: Sent termination signal to the process with PID 11400.
 ~~~
 
 من غير [[/F]]، taskkill **بيطلب** من البرنامج يقفل (فبرنامج زي notepad ممكن يسألك تحفظ الأول). ولما كررت الأمر بعدها:
 
-~~~text الناتج
-ERROR: The process "14864" not found.
+~~~text الناتج (اتشغّل فعلًا)
+ERROR: The process "11400" not found.
 ~~~
 
 خلاص اتقفل.
 
 ### [[/T]]: العملية واللي هي شغّلاه
 
-شغلت [[cmd]] بيشغّل [[ping]] جواه، وقفلت الـ cmd برقمه (41016):
+شغلت [[cmd]] بيشغّل [[ping]] جواه، وقفلت الـ cmd برقمه (21340):
 
 ~~~cmd
-taskkill /PID 41016 /F /T
+taskkill /PID 21340 /F /T
 ~~~
 
-~~~text الناتج
-SUCCESS: The process with PID 29296 (child process of PID 41016) has been terminated.
-SUCCESS: The process with PID 31524 (child process of PID 41016) has been terminated.
-SUCCESS: The process with PID 41016 (child process of PID 42240) has been terminated.
+~~~text الناتج (اتشغّل فعلًا)
+SUCCESS: The process with PID 11656 (child process of PID 21340) has been terminated.
+SUCCESS: The process with PID 4560 (child process of PID 21340) has been terminated.
+SUCCESS: The process with PID 21340 (child process of PID 15604) has been terminated.
 ~~~
 
 [[/T]] من tree: قفل العملية وكل «الأولاد» اللي فتحتهم الأول ([[child process]])، وبعدين هي نفسها. وده مهم مع [[npm run dev]]: npm بيشغّل node تحته، فلو قفلت npm بس، node ممكن يفضل ماسك البورت.
@@ -679,11 +679,11 @@ SUCCESS: The process with PID 41016 (child process of PID 42240) has been termin
 taskkill /PID 1234 /F`,
           try: "شغّل سيرفر على 3000 واقفله بالطريقة دي.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل ملف [[net.txt]] فيه ناتج netstat ده (سطر لكل اتصال): [[0.0.0.0:3000 LISTENING 8216]] و [[0.0.0.0:30001 LISTENING 9120]] و [[127.0.0.1:59370 → 127.0.0.1:3000 TIME_WAIT 0]] و [[[::]:3000 LISTENING 8216]] (بنفس أعمدة netstat). قبل ما تشغّل: [[findstr :3000 net.txt]] هيطبع كام سطر؟ وبعدين [[findstr /r /c:":3000 .*LISTENING" net.txt]]؟`, done: R`الأول طبع ٤ سطور، ومنهم سيرفر تاني خالص على [[30001]] واتصال [[TIME_WAIT]]. التاني طبع سطرين بس، الاتنين [[LISTENING]] ورقمهم [[8216]] (IPv4 و IPv6 لنفس السيرفر). المسافة بعد [[:3000]] في الـ regex هي اللي شالت [[30001]].`, sol: R`~~~text net.txt
-  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل ملف [[net.txt]] فيه ناتج netstat ده (سطر لكل اتصال): [[0.0.0.0:3000 LISTENING 1852]] و [[0.0.0.0:30001 LISTENING 9120]] و [[127.0.0.1:58867 → 127.0.0.1:3000 TIME_WAIT 0]] و [[[::]:3000 LISTENING 1852]] (بنفس أعمدة netstat). قبل ما تشغّل: [[findstr :3000 net.txt]] هيطبع كام سطر؟ وبعدين [[findstr /r /c:":3000 .*LISTENING" net.txt]]؟`, done: R`الأول طبع ٤ سطور، ومنهم سيرفر تاني خالص على [[30001]] واتصال [[TIME_WAIT]]. التاني طبع سطرين بس، الاتنين [[LISTENING]] ورقمهم [[1852]] (IPv4 و IPv6 لنفس السيرفر). المسافة بعد [[:3000]] في الـ regex هي اللي شالت [[30001]].`, sol: R`~~~text net.txt
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       1852
   TCP    0.0.0.0:30001          0.0.0.0:0              LISTENING       9120
-  TCP    127.0.0.1:59370        127.0.0.1:3000         TIME_WAIT       0
-  TCP    [::]:3000              [::]:0                 LISTENING       8216
+  TCP    127.0.0.1:58867        127.0.0.1:3000         TIME_WAIT       0
+  TCP    [::]:3000              [::]:0                 LISTENING       1852
 ~~~
 
 ~~~cmd
@@ -692,29 +692,29 @@ findstr /r /c:":3000 .*LISTENING" net.txt
 ~~~
 
 ~~~text الناتج
-  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       1852
   TCP    0.0.0.0:30001          0.0.0.0:0              LISTENING       9120
-  TCP    127.0.0.1:59370        127.0.0.1:3000         TIME_WAIT       0
-  TCP    [::]:3000              [::]:0                 LISTENING       8216
+  TCP    127.0.0.1:58867        127.0.0.1:3000         TIME_WAIT       0
+  TCP    [::]:3000              [::]:0                 LISTENING       1852
 ---
-  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
-  TCP    [::]:3000              [::]:0                 LISTENING       8216
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       1852
+  TCP    [::]:3000              [::]:0                 LISTENING       1852
 ~~~
 
 [[:3000]] لوحدها جزء من [[:30001]]، وموجودة كمان في العمود البعيد بتاع [[TIME_WAIT]]. الـ regex [[":3000 .*LISTENING"]] فيه ٣ شروط: [[:3000]] وبعدها **مسافة** (فالبورت خلص)، وبعدين أي حاجة، وبعدين [[LISTENING]] (سيرفر سامع مش اتصال). والـ [[/c:]] عشان المسافة متقسمش النمط. السطرين الباقيين لنفس السيرفر (IPv4 و IPv6).` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت «اقفل اللي على 3000»: [[for /f "tokens=5" %%p in ('netstat -ano ^| findstr :3000') do taskkill /PID %%p /F]]. جرّبه على [[net.txt]] بـ [[echo would kill %%p]] بدل [[taskkill]] (و [[findstr :3000 net.txt]] بدل netstat). هيقفل مين؟`, done: R`طبع [[would kill 8216]] و [[would kill 9120]] و [[would kill 0]] و [[would kill 8216]]: كان هيقفل سيرفر تاني بريء على 30001، ويحاول يقفل PID صفر ([[taskkill /PID 0 /F]] بيرد [[ERROR: The process with PID 0 could not be terminated.]]). بعد التصليح بـ [[findstr /r /c:":3000 .*LISTENING"]] طبع [[8216]] بس (مرتين، فمش مشكلة).`, sol: R`~~~cmd
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت «اقفل اللي على 3000»: [[for /f "tokens=5" %%p in ('netstat -ano ^| findstr :3000') do taskkill /PID %%p /F]]. جرّبه على [[net.txt]] بـ [[echo would kill %%p]] بدل [[taskkill]] (و [[findstr :3000 net.txt]] بدل netstat). هيقفل مين؟`, done: R`طبع [[would kill 1852]] و [[would kill 9120]] و [[would kill 0]] و [[would kill 1852]]: كان هيقفل سيرفر تاني بريء على 30001، ويحاول يقفل PID صفر ([[taskkill /PID 0 /F]] بيرد [[ERROR: The process with PID 0 could not be terminated.]]). بعد التصليح بـ [[findstr /r /c:":3000 .*LISTENING"]] طبع [[1852]] بس (مرتين، فمش مشكلة).`, sol: R`~~~cmd
 for /f "tokens=5" %p in ('findstr :3000 net.txt') do @echo would kill %p
 for /f "tokens=5" %p in ('findstr /r /c:":3000 .*LISTENING" net.txt') do @echo would kill %p
 ~~~
 
 ~~~text الناتج
-would kill 8216
+would kill 1852
 would kill 9120
 would kill 0
-would kill 8216
+would kill 1852
 ---
-would kill 8216
-would kill 8216
+would kill 1852
+would kill 1852
 ~~~
 
 (في سطر الأوامر [[%p]] بعلامة واحدة، وفي ملف [[.bat]] [[%%p]].) النسخة الأولى كانت هتقفل سيرفر بريء على [[30001]] وتحاول تقفل PID صفر ([[taskkill /PID 0 /F]] بيرد [[ERROR: The process with PID 0 could not be terminated.]]). التجربة بـ [[echo would kill]] على ملف عينة هي الطريقة الآمنة: بتشوف هيقفل مين قبل ما تخلّيه يقفل. ولو عايز من غير تكرار شوف [[kill-port.bat]] في مشاريع الوحدة.` },
@@ -729,7 +729,7 @@ would kill 8216
 ~~~
 
 [[-an]] خلص في ٥٢ ميلي ثانية، و [[-a]] أخد ٣٢٦ ثانية (أكتر من ٥ دقايق). الفرق كله إن [[-a]] من غير [[-n]] بيحاول يجيب اسم كل عنوان وبورت من الـ DNS، وكل عنوان ملوش اسم بيستنى timeout. الرقم بيفرق من جهاز لجهاز ومن شبكة لشبكة (مرة قبل كده على نفس الجهاز كانت حوالي ٤ دقايق)، بس دايمًا أبطأ بكتير. القاعدة: [[netstat -ano]] دايمًا.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[who-port.bat PORT]]: بيدوّر على سطر [[LISTENING]] للبورت ده بس، ولكل واحد يطبع الـ PID واسم البرنامج من [[tasklist /fi "pid eq ..." /fo csv /nh]]. من غير بورت يطبع طريقة الاستخدام ويخرج بـ [[2]]، ولو محدش ماسكه يقول كده ويخرج بـ [[1]].`, done: R`[[call who-port.bat]] طبع [[usage: who-port PORT]] و [[errorlevel]] [[2]]، و [[call who-port.bat 4322]] (بورت فاضي) طبع [[nobody listens on 4322]] و [[errorlevel]] [[1]]، وعلى سيرفر شغال بيطبع سطر زي [[port 3000  pid 8216  node.exe]] (سطرين لو سامع على IPv4 و IPv6).`, sol: R`~~~bat who-port.bat
+            { lvl: 'تطبيق', t: R`**ابني:** [[who-port.bat PORT]]: بيدوّر على سطر [[LISTENING]] للبورت ده بس، ولكل واحد يطبع الـ PID واسم البرنامج من [[tasklist /fi "pid eq ..." /fo csv /nh]]. من غير بورت يطبع طريقة الاستخدام ويخرج بـ [[2]]، ولو محدش ماسكه يقول كده ويخرج بـ [[1]].`, done: R`[[call who-port.bat]] طبع [[usage: who-port PORT]] و [[errorlevel]] [[2]]، و [[call who-port.bat 4322]] (بورت فاضي) طبع [[nobody listens on 4322]] و [[errorlevel]] [[1]]، وعلى سيرفر شغال بيطبع سطر زي [[port 3000  pid 1852  node.exe]] (سطرين لو سامع على IPv4 و IPv6).`, sol: R`~~~bat who-port.bat
 @echo off
 rem who-port.bat PORT : who is LISTENING on this port (PID + program)
 setlocal
@@ -783,8 +783,8 @@ The requested operation requires elevation.
 ~~~
 
 [[-c]] بيرتّب العمليات بعدد البورتات (مفيد لو برنامج بيسرّب اتصالات)، و [[-b]] بيحتاج أدمن. ملحوظة: [[netstat /? | findstr ...]] مفلترش حاجة وطبع الـ help كله: الـ help بيطلع على stream الأخطاء ([[netstat /? 2>nul | find /c /v ""]] طبع 0)، فلازم [[netstat /? 2>&1 | findstr ...]].` },
-            { lvl: 'تحدي', t: R`**اشرحها:** زميلك شاف [[TCP 127.0.0.1:59370 127.0.0.1:3000 TIME_WAIT 0]] وعايز يقفل PID صفر عشان «ده اللي ماسك البورت». اكتبله ٣ سطور: إيه الاتصال ده، وليه PID صفر، وهو المفروض يعمل إيه.`, done: R`السطور فيها: ده اتصال قديم خلص (البورت [[3000]] في العمود البعيد مش المحلي)، وPID صفر معناه ملوش صاحب والنظام بيستنى شوية قبل ما ينساه، والمطلوب سطر [[LISTENING]] اللي فيه [[:3000]] في العمود الأول بس.`, sol: R`~~~text الرد
-1) ده مش سيرفر: ده اتصال قديم خلص. البرنامج اللي على 59370 (عندك) كلّم السيرفر على 3000، و 3000 هنا في العمود التالت (البعيد)، مش التاني (المحلي).
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك شاف [[TCP 127.0.0.1:58867 127.0.0.1:3000 TIME_WAIT 0]] وعايز يقفل PID صفر عشان «ده اللي ماسك البورت». اكتبله ٣ سطور: إيه الاتصال ده، وليه PID صفر، وهو المفروض يعمل إيه.`, done: R`السطور فيها: ده اتصال قديم خلص (البورت [[3000]] في العمود البعيد مش المحلي)، وPID صفر معناه ملوش صاحب والنظام بيستنى شوية قبل ما ينساه، والمطلوب سطر [[LISTENING]] اللي فيه [[:3000]] في العمود الأول بس.`, sol: R`~~~text الرد
+1) ده مش سيرفر: ده اتصال قديم خلص. البرنامج اللي على 58867 (عندك) كلّم السيرفر على 3000، و 3000 هنا في العمود التالت (البعيد)، مش التاني (المحلي).
 2) TIME_WAIT معناها الاتصال اتقفل والنظام سايبه شوية (دقيقة أو اتنين) عشان أي باكت متأخرة متتلخبطش، و PID صفر لأنه ملوش برنامج صاحب دلوقتي: النظام نفسه ماسكه، وهيختفي لوحده.
 3) اللي ماسك البورت هو سطر LISTENING اللي فيه :3000 في العمود المحلي: netstat -ano | findstr /r /c:":3000 .*LISTENING"، وتقفل الـ PID اللي في آخره (لو صفر أو 4 متقربش).
 ~~~
@@ -838,10 +838,10 @@ Active Connections
 netstat -ano | findstr :3000
 ~~~
 
-~~~text الناتج
-  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
-  TCP    127.0.0.1:59370        127.0.0.1:3000         TIME_WAIT       0
-  TCP    [::]:3000              [::]:0                 LISTENING       8216
+~~~text الناتج (اتشغّل فعلًا)
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       1852
+  TCP    127.0.0.1:58867        127.0.0.1:3000         TIME_WAIT       0
+  TCP    [::]:3000              [::]:0                 LISTENING       1852
 ~~~
 
 النقطتين قبل الرقم ([[:3000]]) عشان ميمسكش سطور فيها 13000 مثلًا. نقرا كل عمود:
@@ -852,7 +852,7 @@ netstat -ano | findstr :3000
 | [[Local Address]] | [[0.0.0.0:3000]] | العنوان والبورت على جهازك. [[0.0.0.0]] يعني «سامع على كل الكروت» (يعني حتى من موبايل على نفس الواي فاي) |
 | [[Foreign Address]] | [[0.0.0.0:0]] | الطرف التاني. أصفار يعني لسه مفيش حد، هو مستني |
 | [[State]] | [[LISTENING]] | بيستنى طلبات: **ده السيرفر** |
-| [[PID]] | [[8216]] | رقم العملية اللي ماسكة البورت |
+| [[PID]] | [[1852]] | رقم العملية اللي ماسكة البورت |
 
 والسطرين التانيين:
 
@@ -866,27 +866,27 @@ netstat -ano | findstr :3000
 ## ٣. اتأكد قبل ما تقفل
 
 ~~~cmd
-tasklist /fi "pid eq 8216"
+tasklist /fi "pid eq 1852"
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Image Name                     PID Session Name        Session#    Mem Usage
 ========================= ======== ================ =========== ============
-node.exe                      8216 Console                    1     60,680 K
+node.exe                      1852 Console                    1     54,792 K
 ~~~
 
 node فعلًا، يعني ده السيرفر بتاعنا مش حاجة تانية.
 
 ---
 
-## ٤. [[taskkill /PID 8216 /F]]
+## ٤. [[taskkill /PID 1852 /F]]
 
 ~~~cmd
-taskkill /PID 8216 /F
+taskkill /PID 1852 /F
 ~~~
 
-~~~text الناتج
-SUCCESS: The process with PID 8216 has been terminated.
+~~~text الناتج (اتشغّل فعلًا)
+SUCCESS: The process with PID 1852 has been terminated.
 ~~~
 
 وبعدها [[netstat -ano | findstr :3000]] طلع سطر الـ [[TIME_WAIT]] بس: البورت فضي، والسيرفر الجديد يقدر يقوم.
@@ -899,8 +899,8 @@ SUCCESS: The process with PID 8216 has been terminated.
 |---|---|
 | ١. مين على البورت | [[netstat -ano | findstr :3000]] |
 | ٢. خد الـ PID من سطر [[LISTENING]] | آخر عمود |
-| ٣. اتأكد ده إيه | [[tasklist /fi "pid eq 8216"]] |
-| ٤. اقفله | [[taskkill /PID 8216 /F]] |
+| ٣. اتأكد ده إيه | [[tasklist /fi "pid eq 1852"]] |
+| ٤. اقفله | [[taskkill /PID 1852 /F]] |
 
 المقابل في لينكس [[ss -tlnp]] أو [[lsof -i :3000]]، وفي PowerShell [[Get-NetTCPConnection -LocalPort 3000]].`,
           lines: [
@@ -1085,7 +1085,7 @@ start "" /b cmd /c echo hello from start /b
 echo this line ran without waiting
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 this line ran without waiting
 hello from start /b
 ~~~
@@ -1099,7 +1099,7 @@ start "" /b /wait cmd /c "echo inside & exit /b 3"
 echo errorlevel after /wait = %errorlevel%
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 inside
 errorlevel after /wait = 3
 ~~~

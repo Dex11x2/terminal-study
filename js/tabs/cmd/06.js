@@ -882,7 +882,7 @@ Interface: 192.168.1.65 --- 0xd
 
 ~~~text الناتج (جزء)
 Interface List
- 13...84 1b 77 xx xx xx ......Intel(R) Wi-Fi 6 AX200 160MHz
+ 13...84 1b 77 xx xx xx ......Intel(R) Wi-Fi Adapter
   1...........................Software Loopback Interface 1
  53...00 15 5d xx xx xx ......Hyper-V Virtual Ethernet Adapter
 ~~~
