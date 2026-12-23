@@ -122,8 +122,8 @@ if ($Lab) {
 } else {
   $steps = @(
     @{ name = 'add route 0.0.0.0/1'
-       do   = { netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1 store=active; if ($LASTEXITCODE) { throw "netsh exit $LASTEXITCODE" } }
-       undo = { netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1 store=active } }
+       do   = { netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active; if ($LASTEXITCODE) { throw "netsh exit $LASTEXITCODE" } }
+       undo = { netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active } }
   )
 }
 
@@ -277,7 +277,7 @@ tasklist | findstr /i "vpnlab"
           practice: [
             { lvl: 'سريع', t: R`من غير ما تبص: اكتب طريقتين تعرف بيهم النافذة أدمن ولا لأ، واحدة بتطبع نص وواحدة بترجّع [[True]]/[[False]]. وشغّلهم في نافذة عادية ونافذة أدمن.`, done: R`كتبت [[net session >$null 2>&1 && 'ADMIN' || 'not admin']] و [[IsInRole('Administrators')]]، والنتيجة اتعكست بين النافذتين، وكتبت سطر [[Mandatory Label]] من الاتنين ([[Medium]] و [[High]]).` },
             { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو شلت [[$ErrorActionPreference = 'Stop']] من [[run.ps1]] وخليت الخطوة التانية [[Remove-Item C:\lab\nothing-here]] (ملف مش موجود)، اللوج هيقول إيه؟ اكتب توقعك، وبعدين جرّب بـ [[-Lab]].`, done: R`توقعت إن [[Remove-Item]] هيطبع خطأ أحمر بس السكربت يكمّل ويكتب [[applied 2 step(s)]] كأنها نجحت، وده اللي حصل. ورجّعت السطر وشفت إنها بقت [[FAILED]] واترجعت الأولى.` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت ده: [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1; Start-Sleep 150; netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1]]. لاقي ٤ مشاكل على الأقل واكتب النسخة الآمنة (من غير ما تشغّل [[netsh]]).`, done: R`لقيت: مفيش [[store=active]] (الـ route دائم)، ومفيش فحص [[$LASTEXITCODE]]، ومفيش [[try/finally]] فـ Ctrl+C بيسيب الـ route، ومفيش لوج ولا mutex. والنسخة بتاعتك فيها الخمسة.` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده: [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1; Start-Sleep 150; netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]]. لاقي ٤ مشاكل على الأقل واكتب النسخة الآمنة (من غير ما تشغّل [[netsh]]).`, done: R`لقيت: مفيش [[store=active]] (الـ route دائم)، ومفيش فحص [[$LASTEXITCODE]]، ومفيش [[try/finally]] فـ Ctrl+C بيسيب الـ route، ومفيش لوج ولا mutex. والنسخة بتاعتك فيها الخمسة.` },
             { lvl: 'تطبيق', t: R`زوّد على [[run.ps1]] خطوة تالتة في وضع [[-Lab]] بتكتب ملف [[dns.on]] وترجّعه، وخلّي [[FAIL_STEP=3]] يفشّلها. شغّل بـ [[FAIL_STEP]] بـ ١ و ٢ و ٣.`, done: R`مع ٣: اترجعت الخطوتين ١ و ٢ بالترتيب ده (٢ قبل ١). ومع ٢: اترجعت ١ بس. ومع ١ (لو خليتها تفشل): مفيش ولا [[undo]] وآخر سطر [[reverted]] وكود 1 في الكل.` },
             { lvl: 'تحدي', t: R`قيس: افتح نافذتين، وشغّل [[run.ps1 -Lab -For 20]] في الأولى، وفي التانية لفّة بتحاول كل ثانية لحد ما تنجح: [[do { powershell -NoProfile -ExecutionPolicy Bypass -File C:\lab\run.ps1 -Lab -For 1 | Out-Null } until ($LASTEXITCODE -ne 3)]]. التانية اشتغلت بعد كام ثانية؟ وبعدين اقفل النافذة الأولى بالـ X في النص، وشوف اللوج.`, done: R`التانية فضلت ترجع 3 لحد ما الأولى خلصت (حوالي ٢٠ ثانية) وبعدين نجحت. ولما قفلت الأولى بالـ X: لقيت إن [[reverted]] مش مضمون يظهر وملف [[route-0.0.0.0_1.on]] ممكن يفضل، وكتبت جملة: ليه محتاج ملف حالة و [[-Cleanup]].` },
             { lvl: 'تحدي', t: R`اشرحها: اكتب لزميل في ٥ سطور ليه «اتشغّل مرتين» خطر في تجربة شبكة، وإزاي الـ mutex بيمنعها، وإيه اللي بيحصل للـ mutex لو العملية ماتت.`, done: R`الشرح فيه: النسختين بيكتبوا ويمسحوا نفس الـ routes فواحدة تمسح شغل التانية، و [[WaitOne(0)]] بيرفض التانية فورًا، وويندوز بيفك الـ mutex لما العملية تموت (و .NET بيقول [[AbandonedMutexException]] للي بعدها).` },

@@ -9,13 +9,504 @@ MORE("cmd", [
       use: { work: R`صيانة جهاز أو سيرفر ويندوز من غير ما تفتح عشر شاشات.`, prog: R`[[winget]] بيسطّب بيئة تطويرك كلها من سكربت.`, cs: R`الخدمات (services) برامج شغالة من غير يوزر — نفس فكرة systemd في لينكس.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`مؤقّت إيقاف بعد ما التنزيل يخلص`, what: R`[[sleep-timer.bat]] بياخد دقايق، ويتأكد إنها رقم من ١ لـ ٦٠٠، وبيعمل [[shutdown /s /t]] برسالة، وبيطبع أمر الإلغاء، وفيه وضع تجربة بيطبع الأمر بس. من درس shutdown.`, done: R`من غير argument أو بحروف بيطلّع رسالة الاستخدام وكود 1، ووضع التجربة بيطبع [[shutdown /s /t 3600 /c "..."]] لـ ٦٠ دقيقة، و [[shutdown /a]] بعد التشغيل الحقيقي بيلغيه، والتانية بتطبع [[(1116)]] وانت فاهمها.` },
-        { lvl: 'صغير', t: R`تحميل بيتأكد من نفسه`, what: R`[[get-tool.bat]] بينزّل ملف بـ [[curl -fsSL -C -]] وملف البصمة بتاعه، ويقارنهم بـ [[certutil -hashfile ... SHA256]]، ويمسح الملف لو البصمة مش مطابقة. من درس curl.exe.`, done: R`ملف سليم بيطبع PASS وكود 0، ولو غيّرت حرف في البصمة المتوقعة بيطبع FAIL ويمسح الملف وكود 1، ولينك 404 بيقف بكود 22 من غير ما يحفظ صفحة الخطأ.` },
-        { lvl: 'متوسط', t: R`كشف الخدمات اللي تهمك`, what: R`[[svc-report.bat]] بيقرا [[services.txt]] (اسم خدمة في كل سطر: [[Spooler]] و [[wuauserv]] و [[w32time]] وخدمات أدواتك زي Docker أو قاعدة البيانات)، ويطبع لكل واحدة الحالة ونوع التشغيل والحساب، ويعلّم أي خدمة [[AUTO_START]] وهي [[STOPPED]]. قراية بس. من درس sc و net start.`, done: R`الجدول فيه سطر لكل خدمة، والمش متسطّبة مكتوب جنبها [[1060]] والسكربت كمّل، والخدمة الأوتوماتيك الواقفة عليها علامة، ومفيش ولا start أو stop في الكود.` },
-        { lvl: 'متوسط', t: R`نقل فولدر تقيل من C بأمان`, what: R`[[move-and-link.bat SRC DEST]]: [[robocopy /E /MOVE]] وبعدها [[mklink /J]] مكان القديم، ويرفض لو الهدف موجود، ويعدّي لو المصدر أصلًا junction، ويكتب لوج. جرّبه على فولدر تجربة الأول (كاش npm أو فولدر Downloads قديم). من دروس mklink و robocopy.`, done: R`بعد التشغيل الملفات ظاهرة من المسار القديم و [[dir /al]] فيه [[<JUNCTION>]]، والتشغيلة التانية بتطبع «already a junction» وكود 0، والهدف الموجود بيطبع رسالة وكود 1، واللوج فيه سطر لكل نقل.` },
-        { lvl: 'كبير', t: R`تقرير صحة الجهاز (قراية بس)`, what: R`[[health.bat]] بيعمل فولدر باسم فيه التاريخ، وجواه: [[powercfg /batteryreport]] و [[powercfg /a]]، و [[w32tm /query /status]] و stripchart، و [[driverquery /v /fo csv]] و [[pnputil /enum-devices /problem]]، و [[sc query]] للخدمات المهمة، و [[schtasks /query /fo csv]]، وآخر الأخطاء من [[wevtutil qe System]]، ولو النافذة أدمن ([[net session]]) يزوّد [[chkdsk C: /scan]] و [[DISM /CheckHealth]]. كل خطوة بكودها في [[health.log]]. من كل دروس الوحدة.`, done: R`من نافذة عادية بيخلص وكل خطوة أدمن مكتوب جنبها «skipped: not admin» مش error، ومن نافذة أدمن بيعمل كل الخطوات. لو خطوة فشلت (مثلًا مفيش نت للـ stripchart) بتتكتب بكودها والباقي بيكمّل، وتشغيله مرتين بيعمل فولدرين ومبيكتبش فوق الأول، ومفيش ولا أمر بيغيّر حاجة في الجهاز.`, ext: R`زوّد ملخص في أول التقرير (صحة البطارية بالنسبة، وفرق الساعة، وعدد الأجهزة اللي فيها مشكلة)، واعمله مهمة أسبوعية بـ [[schtasks]] في Sandbox الأول، وقارن تقرير الأسبوع ده باللي قبله بـ [[fc]].` },
-        { lvl: 'كبير', t: R`سكربت تجهيز جهاز جديد بيتشغّل تاني من غير مشاكل`, what: R`[[setup.bat]] بيقرا [[apps.txt]] (Id لكل سطر)، ولكل برنامج: [[winget list --id ... -e]] الأول، ولو مش موجود [[winget install --id ... -e --silent --accept-package-agreements]]، ولو موجود [[winget upgrade]]، ويكمّل لو واحد فشل، ويكتب الكود في لوج. ومعاه [[apps.json]] من [[winget export]] كنسخة احتياطي. من درس winget upgrade. جرّبه في Windows Sandbox، مش على جهازك.`, done: R`في الـ Sandbox: أول تشغيلة بتسطّب الكل، والتانية بتطبع «already installed» أو بتحدّث بس من غير ما تعيد التسطيب، و Id غلط ([[Lab.NoSuchApp]]) بيتكتب في اللوج بكوده ([[-1978335212]] لـ «مش لاقيه») والباقي بيكمّل، وآخر سطر فيه عدد اللي نجح واللي فشل.`, ext: R`زوّد إعدادات بعد التسطيب (git config، خطة الطاقة بـ [[powercfg /setactive]]، و junction لفولدر الكاش على درايف تاني)، وخلّيه يعمل نقطة رجوع بـ [[reg export]] لأي مفتاح هيغيّره.` },
-        { lvl: 'فكرة', t: R`عدّة الصيانة بتاعتك`, what: R`فكّر في أكتر ٣ مشاكل بتحصل على أجهزة اللي حواليك (بطء، ساعة غلط، طابعة معلّقة، درايفر ناقص بعد فرمتة، ديسك بيتملى) وحوّل كل واحدة لسكربت: تشخيص قراية الأول، والتصليح بعد سؤال، وكله بلوج. انت اللي بتختار المشاكل والأوامر.`, done: R`كل سكربت بيطبع التشخيص قبل أي تغيير ويسأل بـ [[choice]] قبل أي أمر خطير، وبيرفض يكمّل التصليح من غير أدمن برسالة واضحة، وفيه README بيقول كل سكربت بيعمل إيه وإزاي ترجّع اللي عمله.`, ext: R`اجمعهم في قايمة واحدة ([[menu.bat]]) بأرقام، وخلّي كل تصليح يحفظ الحالة قبله (مثلًا [[sc qc]] أو [[reg export]]) عشان يقدر يرجّعها.` },
+        { lvl: 'صغير', t: R`مؤقّت إيقاف بعد ما التنزيل يخلص`, what: R`[[sleep-timer.bat]] بياخد دقايق، ويتأكد إنها رقم من ١ لـ ٦٠٠، وبيعمل [[shutdown /s /t]] برسالة، وبيطبع أمر الإلغاء، وفيه وضع تجربة بيطبع الأمر بس. من درس shutdown.`, done: R`من غير argument أو بحروف بيطلّع رسالة الاستخدام وكود 1، ووضع التجربة بيطبع [[shutdown /s /t 3600 /c "..."]] لـ ٦٠ دقيقة، و [[shutdown /a]] بعد التشغيل الحقيقي بيلغيه، والتانية بتطبع [[(1116)]] وانت فاهمها.`, sol: R`~~~batch sleep-timer.bat
+@echo off
+setlocal
+set "RUN=echo"
+if /i "%~2"=="go" set "RUN="
+if "%~1"=="" (echo usage: sleep-timer.bat MINUTES [go]& exit /b 1)
+set "M=%~1"
+for /f "delims=0123456789" %%x in ("%M%") do (echo minutes must be 1..600& exit /b 1)
+set /a sec=M*60
+if %sec% lss 60 (echo minutes must be 1..600& exit /b 1)
+if %sec% gtr 36000 (echo minutes must be 1..600& exit /b 1)
+%RUN% shutdown /s /t %sec% /c "Sleep timer: %M% min"
+echo cancel with: shutdown /a
+exit /b 0
+~~~
+
+~~~text الناتج (وضع التجربة)
+> sleep-timer.bat
+usage: sleep-timer.bat MINUTES [go]          (exit 1)
+> sleep-timer.bat abc
+minutes must be 1..600                       (exit 1)
+> sleep-timer.bat 700
+minutes must be 1..600                       (exit 1)
+> sleep-timer.bat 60
+shutdown /s /t 3600 /c "Sleep timer: 60 min"
+cancel with: shutdown /a                     (exit 0)
+~~~
+
+**الفكرة:** السكربت بيطبع الأمر بس لحد ما تكتب [[go]] صريحة كـ argument تاني. كده تجرّبه ألف مرة من غير ما الجهاز يقفل.
+
+- **الفحص بالترتيب:** فاضي، بعدين فيه حرف مش رقم ([[for /f "delims=0123456789"]] بيلف لو فضل حاجة بعد شيل الأرقام)، بعدين الحدود بالثواني (٦٠ لـ ٣٦٠٠٠).
+- **[[/c "..."]]** هي الرسالة اللي بتظهر لليوزر في إشعار ويندوز، فيعرف مين اللي هيقفل الجهاز وليه.
+- **الإلغاء:** [[shutdown /a]] بيلغي أي إيقاف مستني. لو مفيش حاجة مستنية بيطبع:
+
+~~~text
+Unable to abort the system shutdown because no shutdown was in progress.(1116)
+~~~
+
+ورقم [[1116]] ده رقم خطأ ويندوز. يعني ده مش عطل في السكربت، الإيقاف اتلغى فعلًا أو عمره ما بدأ.
+
+- **فخ [[08]]** (اتشرح في تمرين الدرس): [[set /a]] بيقرا الرقم اللي أوله صفر octal، فـ [[08]] بيترفض.
+
+(التشغيل بـ [[go]] و [[shutdown /a]] بعده متجرّبوش على جهاز التجربة، لأن القواعد هنا بتمنع [[shutdown]] من غير [[/?]]. رسالة [[1116]] من وثائق Microsoft.)` },
+        { lvl: 'صغير', t: R`تحميل بيتأكد من نفسه`, what: R`[[get-tool.bat]] بينزّل ملف بـ [[curl -fsSL -C -]] وملف البصمة بتاعه، ويقارنهم بـ [[certutil -hashfile ... SHA256]]، ويمسح الملف لو البصمة مش مطابقة. من درس curl.exe.`, done: R`ملف سليم بيطبع PASS وكود 0، ولو غيّرت حرف في البصمة المتوقعة بيطبع FAIL ويمسح الملف وكود 1، ولينك 404 بيقف بكود 22 من غير ما يحفظ صفحة الخطأ.`, sol: R`~~~batch get-tool.bat
+@echo off
+setlocal
+if "%~1"=="" (echo usage: get-tool.bat URL [EXPECTED_SHA256]& exit /b 2)
+set "URL=%~1"
+set "FILE=%~nx1"
+curl -fsSL -C - -o "%FILE%" "%URL%"
+set "RC=%errorlevel%"
+if not "%RC%"=="0" goto curlfail
+set "WANT=%~2"
+if defined WANT goto check
+curl -fsSL -o "%FILE%.sha256" "%URL%.sha256"
+set "RC=%errorlevel%"
+if not "%RC%"=="0" goto curlfail
+for /f "usebackq tokens=1" %%h in ("%FILE%.sha256") do set "WANT=%%h"
+:check
+certutil -hashfile "%FILE%" SHA256 | findstr /i /x "%WANT%" >nul
+if errorlevel 1 (echo FAIL: hash mismatch, deleting %FILE%& del "%FILE%" & exit /b 1)
+echo PASS %FILE% %WANT%
+exit /b 0
+:curlfail
+echo download failed (curl %RC%)
+exit /b %RC%
+~~~
+
+~~~text الناتج (سيرفر محلي على 127.0.0.1:8765 فيه tool.zip و tool.zip.sha256)
+> get-tool.bat http://127.0.0.1:8765/tool.zip
+PASS tool.zip cff848f5cd89f375d863167ab5e6f2c443cfab98bac3a26cfede135ae279ef08      (exit 0)
+> dir /b
+get-tool.bat
+tool.zip
+tool.zip.sha256
+> get-tool.bat http://127.0.0.1:8765/tool.zip 0000000000000000000000000000000000000000000000000000000000000000
+FAIL: hash mismatch, deleting tool.zip                                              (exit 1)
+> dir /b
+get-tool.bat
+> get-tool.bat http://127.0.0.1:8765/nope.zip
+curl: (22) The requested URL returned error: 404
+download failed (curl 22)                                                           (exit 22)
+> dir /b
+get-tool.bat
+~~~
+
+- **[[curl -fsSL -C -]]:** [[-f]] = لو السيرفر رد بخطأ (404) متحفظش صفحة الخطأ وارجع بكود 22. [[-sS]] = ساكت بس اطبع الأخطاء. [[-L]] = امشي ورا الـ redirects. [[-C -]] = لو فيه جزء متنزّل قبل كده كمّل منه.
+- **البصمة:** لو مدّيتهاش كـ argument تاني، السكربت بينزّل [[URL.sha256]] وياخد أول كلمة فيه.
+- **[[certutil -hashfile ... SHA256 | findstr /i /x]]:** [[certutil]] بيطبع البصمة في سطر لوحدها. [[/x]] = السطر كله لازم يطابق، و [[/i]] = حروف كبيرة أو صغيرة مش فارقة (certutil بيطبع صغير، وناس بتنشر البصمة كابيتال).
+- لو مطابقتش: [[del]] على طول، عشان محدش يشغّل ملف متغيّر بالغلط.
+
+**فخ ظهر في التجربة:** النسخة الأولى كانت:
+
+~~~cmd
+if errorlevel 1 (set "RC=%errorlevel%" & goto curlfail)
+~~~
+
+وطبعت [[download failed (curl 0)]] مع إن curl رجّع 22. السبب إن [[%errorlevel%]] جوه البلوك بيتفك وقت قراية السطر كله، يعني قبل ما curl يشتغل. الحل اللي في السكربت: [[set "RC=%errorlevel%"]] على سطر **لوحده** بعد curl على طول.` },
+        { lvl: 'متوسط', t: R`كشف الخدمات اللي تهمك`, what: R`[[svc-report.bat]] بيقرا [[services.txt]] (اسم خدمة في كل سطر: [[Spooler]] و [[wuauserv]] و [[w32time]] وخدمات أدواتك زي Docker أو قاعدة البيانات)، ويطبع لكل واحدة الحالة ونوع التشغيل والحساب، ويعلّم أي خدمة [[AUTO_START]] وهي [[STOPPED]]. قراية بس. من درس sc و net start.`, done: R`الجدول فيه سطر لكل خدمة، والمش متسطّبة مكتوب جنبها [[1060]] والسكربت كمّل، والخدمة الأوتوماتيك الواقفة عليها علامة، ومفيش ولا start أو stop في الكود.`, sol: R`~~~text services.txt
+Spooler
+wuauserv
+w32time
+com.docker.service
+NoSuchLabSvc
+sppsvc
+~~~
+
+~~~batch svc-report.bat
+@echo off
+setlocal enabledelayedexpansion
+if not exist "%~dp0services.txt" (echo services.txt not found& exit /b 2)
+echo NAME                 STATE      START          ACCOUNT
+for /f "usebackq delims=" %%n in ("%~dp0services.txt") do (
+  sc query "%%n" >nul 2>&1
+  if errorlevel 1060 (
+    echo %%n                 - not installed ^(1060^)
+  ) else (
+    set "st=" & set "tp=" & set "acct="
+    for /f "tokens=4" %%s in ('sc query "%%n" ^| findstr /c:"STATE"') do set "st=%%s"
+    for /f "tokens=4" %%t in ('sc qc "%%n" ^| findstr /c:"START_TYPE"') do set "tp=%%t"
+    for /f "tokens=2 delims=:" %%a in ('sc qc "%%n" ^| findstr /c:"SERVICE_START_NAME"') do set "acct=%%a"
+    set "flag="
+    if "!tp!"=="AUTO_START" if "!st!"=="STOPPED" set "flag=  <-- auto but stopped"
+    set "line=%%n                    "
+    set "s2=!st!           "
+    set "t2=!tp!               "
+    echo !line:~0,20! !s2:~0,10! !t2:~0,14! !acct:~1!!flag!
+  )
+)
+~~~
+
+~~~text الناتج (جهاز التجربة)
+NAME                 STATE      START          ACCOUNT
+Spooler              RUNNING    AUTO_START     LocalSystem
+wuauserv             STOPPED    DEMAND_START   LocalSystem
+w32time              RUNNING    AUTO_START     NT AUTHORITY\LocalService
+com.docker.service   STOPPED    DEMAND_START   LocalSystem
+NoSuchLabSvc                 - not installed (1060)
+sppsvc               STOPPED    AUTO_START     NT AUTHORITY\NetworkService  <-- auto but stopped
+~~~
+
+- **[[enabledelayedexpansion]] و [[!st!]]:** المتغيرات بتتغيّر جوه بلوك اللوب، فلازم [[!..!]] عشان تتقري وقت التنفيذ مش وقت قراية البلوك.
+- **الأعمدة:** [[set "line=%%n                    "]] بيزوّد مسافات، و [[!line:~0,20!]] بياخد أول ٢٠ حرف. كده كل عمود بيبدأ من نفس المكان.
+- **الحساب:** [[tokens=2 delims=:]] على [[SERVICE_START_NAME : LocalSystem]] بيدّي [[ LocalSystem]] بمسافة في الأول، و [[!acct:~1!]] بيشيلها.
+- **العلامة:** [[if "!tp!"=="AUTO_START" if "!st!"=="STOPPED"]] = شرطين ورا بعض (CMD معندوش and).
+- **[[sppsvc]] ظهرت عليها العلامة وده طبيعي:** دي خدمة ترخيص ويندوز، نوعها Automatic بس بتقوم لما حاجة تطلبها وبتقف لوحدها. فالعلامة معناها «بص عليها»، مش «فيه عطل». الخدمات اللي زيها ليها triggers أو تشغيل متأخر ([[AUTO_START (DELAYED)]] في [[sc qc]]).
+- مفيش ولا [[start]] ولا [[stop]] في الكود: قراية بس.` },
+        { lvl: 'متوسط', t: R`نقل فولدر تقيل من C بأمان`, what: R`[[move-and-link.bat SRC DEST]]: [[robocopy /E /MOVE]] وبعدها [[mklink /J]] مكان القديم، ويرفض لو الهدف موجود، ويعدّي لو المصدر أصلًا junction، ويكتب لوج. جرّبه على فولدر تجربة الأول (كاش npm أو فولدر Downloads قديم). من دروس mklink و robocopy.`, done: R`بعد التشغيل الملفات ظاهرة من المسار القديم و [[dir /al]] فيه [[<JUNCTION>]]، والتشغيلة التانية بتطبع «already a junction» وكود 0، والهدف الموجود بيطبع رسالة وكود 1، واللوج فيه سطر لكل نقل.`, sol: R`~~~batch move-and-link.bat
+@echo off
+setlocal
+if "%~2"=="" (echo usage: move-and-link.bat SRC DEST& exit /b 2)
+set "SRC=%~f1" & set "DEST=%~f2"
+set "LOG=%~dp0move-and-link.log"
+if not exist "%SRC%\" (echo no such folder: %SRC%& exit /b 1)
+dir /al "%SRC%\.." 2>nul | findstr /i /c:"<JUNCTION>     %~nx1 [" >nul && (echo already a junction: %SRC%& >>"%LOG%" echo %date% %time:~0,8% skip %SRC% already junction& exit /b 0)
+if exist "%DEST%" (echo destination exists: %DEST% - not moving& >>"%LOG%" echo %date% %time:~0,8% refused %DEST% exists& exit /b 1)
+robocopy "%SRC%" "%DEST%" /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 (echo robocopy failed with %errorlevel%& >>"%LOG%" echo %date% %time:~0,8% robocopy failed %errorlevel%& exit /b 1)
+if exist "%SRC%\" rmdir "%SRC%" 2>nul
+mklink /J "%SRC%" "%DEST%" >nul || (echo mklink failed - files are in %DEST%& exit /b 1)
+echo moved %SRC% -^> %DEST% and linked
+>>"%LOG%" echo %date% %time:~0,8% moved %SRC% to %DEST%
+exit /b 0
+~~~
+
+~~~text الناتج (فولدرات تجربة في TEMP: cache فيه a.txt و sub\b.txt)
+> move-and-link.bat cache big-drive\cache
+moved C:\scratch\mk3\cache -> C:\scratch\mk3\big-drive\cache and linked        (exit 0)
+> dir /b /s cache
+C:\scratch\mk3\cache\a.txt
+C:\scratch\mk3\cache\sub
+C:\scratch\mk3\cache\sub\b.txt
+> dir /al | findstr JUNCTION
+12/23/2026  06:56 AM    <JUNCTION>     cache [C:\scratch\mk3\big-drive\cache]
+> move-and-link.bat cache big-drive\cache
+already a junction: C:\scratch\mk3\cache                                       (exit 0)
+> mkdir other & move-and-link.bat other big-drive\cache
+destination exists: C:\scratch\mk3\big-drive\cache - not moving                (exit 1)
+> move-and-link.bat nope x
+no such folder: C:\scratch\mk3\nope                                            (exit 1)
+~~~
+
+**الشرح خطوة خطوة:**
+
+- **[[%~f1]] و [[%~f2]]:** المسار الكامل، عشان الـ junction يتعمل بمسار مطلق ويفضل شغال لو اتنادى من فولدر تاني.
+- **«already a junction»:** [[dir /al]] على الفولدر الأب بيطبع سطر [[<JUNCTION>]] جنب اسم الفولدر لو هو لينك. من غير الفحص ده، التشغيلة التانية كانت هتنقل الملفات من اللينك لنفسها.
+- **الهدف موجود = رفض:** عشان ميخلطش ملفات فولدرين.
+- **[[robocopy /E /MOVE /R:1 /W:1]]:** [[/E]] كل الفولدرات حتى الفاضية، و [[/MOVE]] انقل وامسح من الأصل، و [[/R:1 /W:1]] محاولة واحدة زيادة بعد ثانية لو ملف مقفول. من غيرهم robocopy بيعيد المحاولة مليون مرة كل ٣٠ ثانية (الافتراضي في وثائق robocopy)، يعني السكربت كان هيبان معلّق.
+- **[[if errorlevel 8]]:** كود robocopy من 0 لـ 7 نجاح بأنواعه، و 8 أو أكتر فيه ملفات فشلت (درس «robocopy نجح وسكربتك قال فشل»).
+- **[[rmdir "%SRC%"]]:** robocopy ممكن يسيب الفولدر الأصلي فاضي، و [[mklink]] مش هيعمل لينك بنفس الاسم وهو موجود.
+- **اللوج:** سطر لكل نقل ولكل رفض.
+
+**جرّبته وملف مفتوح** (PowerShell فاتح [[lock-src\b.txt]] ومانع أي حد تاني منه):
+
+~~~text الناتج
+> move-and-link.bat lock-src big-drive\lock-src
+robocopy failed with 9                         (exit 1، بعد ثانية واحدة)
+> dir /b lock-src & echo --- & dir /b big-drive\lock-src
+b.txt
+---
+a.txt
+> (قفلت الملف) move-and-link.bat lock-src big-drive\lock-src
+destination exists: C:\scratch\mk\big-drive\lock-src - not moving     (exit 1)
+~~~
+
+- **9 = 8 + 1:** 8 = فيه ملف فشل (b.txt)، و 1 = فيه ملفات اتنسخت (a.txt). السكربت وقف قبل [[rmdir]] و [[mklink]]، فمفيش لينك.
+- **الحالة نص نص:** a.txt راح الهدف، و b.txt فضل في الأصل. والتشغيلة التانية رفضت لأن الهدف بقى موجود. ده صح (مش هيخلط)، بس لازم تكمّل بإيدك:
+
+~~~cmd
+robocopy lock-src big-drive\lock-src /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+rem الكود طلع 3 = 1 (اتنسخ b.txt) + 2 (فيه ملفات زيادة في الهدف: a.txt). أقل من 8 = تمام
+if exist lock-src\ rmdir lock-src
+mklink /J lock-src big-drive\lock-src
+dir /b lock-src
+~~~
+
+~~~text الناتج
+Junction created for lock-src <<===>> big-drive\lock-src
+a.txt
+b.txt
+~~~
+
+**قبل ما تشغّله على فولدر حقيقي:** اقفل البرنامج اللي بيستخدم الفولدر الأول، والهدف لازم يكون درايف محلي (الـ junction مبيشاورش على فولدر شبكة). والرجوع: [[rmdir cache]] (بيشيل اللينك بس، من غير [[/s]]) ثم [[robocopy big-drive\cache cache /E /MOVE]].` },
+        { lvl: 'كبير', t: R`تقرير صحة الجهاز (قراية بس)`, what: R`[[health.bat]] بيعمل فولدر باسم فيه التاريخ، وجواه: [[powercfg /batteryreport]] و [[powercfg /a]]، و [[w32tm /query /status]] و stripchart، و [[driverquery /v /fo csv]] و [[pnputil /enum-devices /problem]]، و [[sc query]] للخدمات المهمة، و [[schtasks /query /fo csv]]، وآخر الأخطاء من [[wevtutil qe System]]، ولو النافذة أدمن ([[net session]]) يزوّد [[chkdsk C: /scan]] و [[DISM /CheckHealth]]. كل خطوة بكودها في [[health.log]]. من كل دروس الوحدة.`, done: R`من نافذة عادية بيخلص وكل خطوة أدمن مكتوب جنبها «skipped: not admin» مش error، ومن نافذة أدمن بيعمل كل الخطوات. لو خطوة فشلت (مثلًا مفيش نت للـ stripchart) بتتكتب بكودها والباقي بيكمّل، وتشغيله مرتين بيعمل فولدرين ومبيكتبش فوق الأول، ومفيش ولا أمر بيغيّر حاجة في الجهاز.`, ext: R`زوّد ملخص في أول التقرير (صحة البطارية بالنسبة، وفرق الساعة، وعدد الأجهزة اللي فيها مشكلة)، واعمله مهمة أسبوعية بـ [[schtasks]] في Sandbox الأول، وقارن تقرير الأسبوع ده باللي قبله بـ [[fc]].`, sol: R`~~~batch health.bat
+@echo off
+setlocal
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "D=%~dp0health-%%d"
+mkdir "%D%" || exit /b 1
+set "LOG=%D%\health.log"
+set "ADMIN=0"
+net session >nul 2>&1 && set "ADMIN=1"
+powercfg /batteryreport /output "%D%\battery.html" > "%D%\battery.txt" 2>&1 & call :rec battery
+powercfg /a                                  > "%D%\sleep.txt" 2>&1 & call :rec sleep
+w32tm /query /status                         > "%D%\time.txt" 2>&1 & call :rec time
+w32tm /stripchart /computer:time.windows.com /samples:1 /dataonly > "%D%\offset.txt" 2>&1 & call :rec offset
+findstr /c:"error:" "%D%\offset.txt" >nul && >>"%LOG%" echo offset     FAIL: no reply from the time server (w32tm still said 0)
+driverquery /v /fo csv                       > "%D%\drivers.csv" 2>&1 & call :rec drivers
+pnputil /enum-devices /problem               > "%D%\problems.txt" 2>&1 & call :rec problems
+sc query Spooler                             > "%D%\services.txt" 2>&1 & call :rec services
+schtasks /query /fo csv /nh                  > "%D%\tasks.csv" 2>&1 & call :rec tasks
+wevtutil qe System /c:20 /rd:true /f:text /q:"*[System[(Level=1 or Level=2)]]" > "%D%\errors.txt" 2>&1 & call :rec errors
+if %ADMIN%==0 (
+  >>"%LOG%" echo chkdsk     skipped: not admin
+  >>"%LOG%" echo dism       skipped: not admin
+  goto done
+)
+chkdsk C: /scan                              > "%D%\chkdsk.txt" 2>&1 & call :rec chkdsk
+DISM /Online /Cleanup-Image /CheckHealth     > "%D%\dism.txt" 2>&1 & call :rec dism
+:done
+echo report in %D%
+type "%LOG%"
+exit /b 0
+
+:rec
+>>"%LOG%" echo %~1       code %errorlevel%
+exit /b 0
+~~~
+
+~~~text الناتج (نافذة عادية، مرتين)
+report in C:\lab\health-20261223-062104
+battery       code 0
+sleep       code 0
+time       code 0
+offset       code 0
+offset     FAIL: no reply from the time server (w32tm still said 0)
+drivers       code 0
+problems       code 0
+services       code 0
+tasks       code 0
+errors       code 0
+chkdsk     skipped: not admin
+dism       skipped: not admin
+> dir /b /ad health-*
+health-20261223-061034
+health-20261223-062104
+> dir /b health-20261223-062104
+battery.html
+battery.txt
+drivers.csv
+errors.txt
+health.log
+offset.txt
+problems.txt
+services.txt
+sleep.txt
+tasks.csv
+time.txt
+~~~
+
+- **كل خطوة على سطر:** [[أمر > ملف 2>&1 & call :rec اسم]]. الـ [[call]] بيخلي [[:rec]] يتقري من جديد بعد الأمر، فـ [[%errorlevel%]] جواه بيبقى كود الأمر ده فعلًا.
+- **[[ADMIN]]:** [[net session]] بينجح من نافذة أدمن بس. لو مش أدمن، الخطوتين بيتكتبوا «skipped: not admin» والسكربت بيكمّل لـ [[:done]] بكود 0.
+- **فخ الساعة:** [[w32tm /stripchart]] رجّع [[0]] حتى والعينة [[error: 0x800705B4]] (الـ VPN على جهاز التجربة بيقفل NTP)، فالكود لوحده كان هيقول «تمام». السطر اللي بعده بيدوّر على [[error:]] في الملف ويكتب FAIL بسبب واضح. وده التطبيق العملي لقاعدة «اقرا الناتج مش الكود بس».
+- **فخ أول نسخة:** كنت بلم أسامي الخطوات وأكوادها في لوب بـ [[shift]] في الآخر، فوقعت بـ [[=1 was unexpected at this time.]] لأن متغير فاضي اتفك جوه [[if]]. تسجيل كل خطوة وقتها أبسط وأوضح.
+- **قراية بس:** [[powercfg /batteryreport]] بيكتب ملف HTML جوه فولدر التقرير، و [[chkdsk /scan]] أونلاين ومبيصلّحش بنفسه، و [[DISM /CheckHealth]] قراية علامة.
+
+(من نافذة أدمن متجرّبش. السطرين دول من وثائق chkdsk و DISM.)` },
+        { lvl: 'كبير', t: R`سكربت تجهيز جهاز جديد بيتشغّل تاني من غير مشاكل`, what: R`[[setup.bat]] بيقرا [[apps.txt]] (Id لكل سطر)، ولكل برنامج: [[winget list --id ... -e]] الأول، ولو مش موجود [[winget install --id ... -e --silent --accept-package-agreements]]، ولو موجود [[winget upgrade]]، ويكمّل لو واحد فشل، ويكتب الكود في لوج. ومعاه [[apps.json]] من [[winget export]] كنسخة احتياطي. من درس winget upgrade. جرّبه في Windows Sandbox، مش على جهازك.`, done: R`في الـ Sandbox: أول تشغيلة بتسطّب الكل، والتانية بتطبع «already installed» أو بتحدّث بس من غير ما تعيد التسطيب، و Id غلط ([[Lab.NoSuchApp]]) بيتكتب في اللوج بكوده ([[-1978335212]] لـ «مش لاقيه») والباقي بيكمّل، وآخر سطر فيه عدد اللي نجح واللي فشل.`, ext: R`زوّد إعدادات بعد التسطيب (git config، خطة الطاقة بـ [[powercfg /setactive]]، و junction لفولدر الكاش على درايف تاني)، وخلّيه يعمل نقطة رجوع بـ [[reg export]] لأي مفتاح هيغيّره.`, sol: R`~~~text apps.txt
+# my apps
+Git.Git
+Lab.NoSuchApp
+~~~
+
+~~~batch setup.bat
+@echo off
+setlocal enabledelayedexpansion
+rem setup.bat [/dry]   reads apps.txt (one winget Id per line)
+set "W=winget"
+if /i "%~1"=="/dry" set "W=echo [dry] winget"
+set "LOG=%~dp0setup.log"
+if not exist "%~dp0apps.txt" (echo apps.txt not found next to setup.bat& exit /b 2)
+set /a ok=0, fail=0
+>>"%LOG%" echo ==== %date% %time:~0,8%
+for /f "usebackq eol=# tokens=1" %%i in ("%~dp0apps.txt") do (
+  winget list --id %%i -e --disable-interactivity >nul 2>&1
+  if !errorlevel!==0 (
+    %W% upgrade --id %%i -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+  ) else (
+    %W% install --id %%i -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+  )
+  set "rc=!errorlevel!"
+  if !rc!==0 (set /a ok+=1 & >>"%LOG%" echo %%i ok) else if !rc!==-1978335189 (set /a ok+=1 & >>"%LOG%" echo %%i already up to date) else (set /a fail+=1 & >>"%LOG%" echo %%i FAIL !rc!)
+)
+echo ok=%ok% fail=%fail%
+>>"%LOG%" echo ok=%ok% fail=%fail%
+if %fail% gtr 0 exit /b 1
+exit /b 0
+~~~
+
+~~~text الناتج: setup.bat /dry على جهاز التجربة
+[dry] winget upgrade --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+[dry] winget install --id Lab.NoSuchApp -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+ok=1 fail=1
+~~~
+
+~~~text setup.log
+==== Wed 12/23/2026  6:11:02
+Git.Git ok
+Lab.NoSuchApp FAIL -1978335212
+ok=1 fail=1
+~~~
+
+~~~text من غير apps.txt
+apps.txt not found next to setup.bat          (exit 2)
+~~~
+
+- **[[eol=#]]:** السطور اللي بتبدأ بـ [[#]] تعليقات بتتشال، فتقدر تكتب ملاحظات في [[apps.txt]].
+- **[[winget list --id ... -e]] الأول:** موجود؟ يبقى [[upgrade]]. مش موجود؟ يبقى [[install]]. كده التشغيلة التانية مبتعيدش التسطيب.
+- **[[--disable-interactivity]]** في كل أمر: من غيره winget علّق على جهاز التجربة ٧ دقايق مستني رد (درس winget).
+- **وضع [[/dry]]:** [[W]] بقى [[echo [dry] winget]]، فالسطر بيطبع الأمر بس. الكود في اللوج في الوضع ده جاي من [[winget list]] مش من الأمر المطبوع، لأن [[echo]] مبيغيّرش [[errorlevel]]. وده بيكشف حاجة مفيدة: [[Lab.NoSuchApp]] طلع [[-1978335212]] = [[0x8A150014]] = «مفيش باكدج بالـ Id ده».
+- **[[-1978335189]]** (= [[0x8A15002B]]) بيتحسب نجاح: ده كود winget لـ «مفيش تحديث متاح». (من وثائق winget return codes، ومتجرّبش هنا.)
+- **[[if !rc!==0 (...) else if ... else (...)]]:** بيكمّل للبرنامج اللي بعده مهما حصل، والعدّاد بيتكتب في الآخر.
+- **[[winget export -o apps.json]]** للنسخة الاحتياطي: على جهاز التجربة طلع بكود [[-1]] ومن غير ملف (الـ VPN بيقفل الـ sources)، فمكتوب هنا من التوثيق. في الـ Sandbox بيكتب JSON فيه كل Id.
+
+(التسطيب الحقيقي متجرّبش، لا على الجهاز ولا في Sandbox. اللي اتجرّب هو [[/dry]]، وهو بيشغّل [[winget list]] بجد.)` },
+        { lvl: 'فكرة', t: R`عدّة الصيانة بتاعتك`, what: R`فكّر في أكتر ٣ مشاكل بتحصل على أجهزة اللي حواليك (بطء، ساعة غلط، طابعة معلّقة، درايفر ناقص بعد فرمتة، ديسك بيتملى) وحوّل كل واحدة لسكربت: تشخيص قراية الأول، والتصليح بعد سؤال، وكله بلوج. انت اللي بتختار المشاكل والأوامر.`, done: R`كل سكربت بيطبع التشخيص قبل أي تغيير ويسأل بـ [[choice]] قبل أي أمر خطير، وبيرفض يكمّل التصليح من غير أدمن برسالة واضحة، وفيه README بيقول كل سكربت بيعمل إيه وإزاي ترجّع اللي عمله.`, ext: R`اجمعهم في قايمة واحدة ([[menu.bat]]) بأرقام، وخلّي كل تصليح يحفظ الحالة قبله (مثلًا [[sc qc]] أو [[reg export]]) عشان يقدر يرجّعها.`, sol: R`مثال لعدّة من ٣ مشاكل: طابعة معلّقة، ساعة غلط، درايفر ناقص بعد فرمتة. كل سكربت بيشخّص الأول (قراية)، والتصليح بس لو كتبت [[fix]]، وبعد فحص أدمن، وبعد [[choice]].
+
+~~~batch common.bat
+@echo off
+rem common.bat :admin  -> errorlevel 0 if admin, 1 if not (prints message)
+net session >nul 2>&1 && exit /b 0
+echo this fix needs an admin window - right click CMD, Run as administrator
+exit /b 1
+~~~
+
+~~~batch printer.bat
+@echo off
+setlocal
+set "LOG=%~dp0kit.log"
+echo [diagnose] Print Spooler
+set "st="
+for /f "tokens=4" %%s in ('sc query Spooler ^| findstr /c:"STATE"') do set "st=%%s"
+echo   service state: %st%
+>>"%LOG%" echo %date% %time:~0,8% printer diag state=%st%
+if /i not "%~1"=="fix" (echo   to fix: printer.bat fix& exit /b 0)
+call "%~dp0common.bat" || (>>"%LOG%" echo %date% %time:~0,8% printer fix refused not admin& exit /b 1)
+sc qc Spooler > "%~dp0spooler-before.txt"
+choice /c yn /m "Stop Spooler, clear the queue, start it again"
+if errorlevel 2 (echo cancelled& exit /b 0)
+net stop spooler
+del /q "%windir%\System32\spool\PRINTERS\*"
+net start spooler
+>>"%LOG%" echo %date% %time:~0,8% printer fix done code %errorlevel%
+~~~
+
+~~~batch clock.bat
+@echo off
+setlocal
+set "LOG=%~dp0kit.log"
+echo [diagnose] clock
+for /f "tokens=1,* delims=:" %%a in ('w32tm /query /status ^| findstr /b "Source Last"') do echo   %%a:%%b
+>>"%LOG%" echo %date% %time:~0,8% clock diag
+if /i not "%~1"=="fix" (echo   to fix: clock.bat fix& exit /b 0)
+call "%~dp0common.bat" || (>>"%LOG%" echo %date% %time:~0,8% clock fix refused not admin& exit /b 1)
+choice /c yn /m "Resync the clock now"
+if errorlevel 2 (echo cancelled& exit /b 0)
+w32tm /resync
+>>"%LOG%" echo %date% %time:~0,8% clock fix code %errorlevel%
+~~~
+
+~~~batch drivers.bat
+@echo off
+setlocal
+set "LOG=%~dp0kit.log"
+echo [diagnose] devices with driver problems
+set "n=0"
+for /f %%c in ('pnputil /enum-devices /problem ^| find /c "Instance ID"') do set "n=%%c"
+echo   problem devices: %n%
+>>"%LOG%" echo %date% %time:~0,8% drivers diag problems=%n%
+if /i not "%~1"=="fix" (echo   to fix: drivers.bat fix FOLDER_WITH_INF_FILES& exit /b 0)
+if "%~2"=="" (echo give the folder that has the .inf files& exit /b 2)
+call "%~dp0common.bat" || (>>"%LOG%" echo %date% %time:~0,8% drivers fix refused not admin& exit /b 1)
+choice /c yn /m "Install every driver under %~2"
+if errorlevel 2 (echo cancelled& exit /b 0)
+pnputil /add-driver "%~2\*.inf" /subdirs /install
+>>"%LOG%" echo %date% %time:~0,8% drivers fix code %errorlevel%
+~~~
+
+~~~batch menu.bat
+@echo off
+setlocal
+:menu
+echo.
+echo 1  printer stuck
+echo 2  clock wrong
+echo 3  driver missing
+echo 4  exit
+choice /c 1234 /n /m "pick: "
+if errorlevel 4 exit /b 0
+if errorlevel 3 (call "%~dp0drivers.bat" & goto menu)
+if errorlevel 2 (call "%~dp0clock.bat" & goto menu)
+call "%~dp0printer.bat"
+goto menu
+~~~
+
+~~~text الناتج (نافذة عادية)
+> printer.bat
+[diagnose] Print Spooler
+  service state: RUNNING
+  to fix: printer.bat fix                                  (exit 0)
+> printer.bat fix
+[diagnose] Print Spooler
+  service state: RUNNING
+this fix needs an admin window - right click CMD, Run as administrator   (exit 1)
+> clock.bat
+[diagnose] clock
+  Last Successful Sync Time: 12/23/2026 3:49:24 AM
+  Source: time.windows.com,0x9
+  to fix: clock.bat fix                                    (exit 0)
+> drivers.bat fix
+[diagnose] devices with driver problems
+  problem devices: 0
+give the folder that has the .inf files                    (exit 2)
+> drivers.bat fix C:\drv
+[diagnose] devices with driver problems
+  problem devices: 0
+this fix needs an admin window - right click CMD, Run as administrator   (exit 1)
+> menu.bat < keys.txt          (keys.txt فيه: 34)
+1  printer stuck
+2  clock wrong
+3  driver missing
+4  exit
+pick: 3
+[diagnose] devices with driver problems
+  problem devices: 0
+  to fix: drivers.bat fix FOLDER_WITH_INF_FILES
+
+1  printer stuck
+...
+pick: 4
+~~~
+
+~~~text kit.log (مقتطف)
+Wed 12/23/2026  6:20:34 printer diag state=RUNNING
+Wed 12/23/2026  6:20:34 printer fix refused not admin
+Wed 12/23/2026  6:20:35 clock fix refused not admin
+Wed 12/23/2026  6:20:35 drivers diag problems=0
+Wed 12/23/2026  6:20:35 drivers fix refused not admin
+~~~
+
+~~~text README.txt
+printer.bat [fix]   diagnose: Spooler state. fix (admin): saves "sc qc Spooler" to spooler-before.txt,
+                    stops Spooler, empties the print queue, starts it again.
+                    undo: nothing to undo; the deleted files were stuck print jobs. Print again.
+clock.bat [fix]     diagnose: time source and last sync. fix (admin): w32tm /resync.
+                    undo: none needed; it only asks the time server again.
+drivers.bat fix DIR diagnose: devices with problems. fix (admin): pnputil /add-driver DIR\*.inf /subdirs /install.
+                    undo: pnputil /enum-drivers to find the new oemNN.inf, then pnputil /delete-driver oemNN.inf /uninstall.
+menu.bat            numbers 1-3 run the diagnose part only. Fixes always need "fix" typed on purpose.
+every script writes one line per action to kit.log.
+~~~
+
+- **[[common.bat]]:** فحص الأدمن في مكان واحد. [[call "%~dp0common.bat" || (...)]] بيرجّع بكود 1 لو مش أدمن، فالـ [[||]] بيكتب في اللوج ويخرج.
+- **الترتيب جوه كل تصليح:** أدمن، ثم حفظ الحالة قبله ([[sc qc Spooler > spooler-before.txt]])، ثم [[choice]]، ثم الأمر، ثم سطر في اللوج بالكود.
+- **[[choice /c yn]]:** بيرجّع رقم الحرف: [[y]] = 1 و [[n]] = 2. و [[if errorlevel 2]] معناها «2 أو أكتر»، فبنفحص الأكبر الأول. ونفس الشيء في [[menu.bat]]: [[4]] ثم [[3]] ثم [[2]].
+- **[[choice]] بياخد الإجابة من ملف:** [[menu.bat < keys.txt]] اشتغل لأن [[choice]] بيقرا من stdin لو اتوجّه. وده اللي خلّى تجربة القايمة ممكنة من غير ضغط زراير.
+- **القايمة بتشغّل التشخيص بس:** التصليح لازم تكتب [[fix]] بنفسك. ده بيمنع تصليح بضغطة غلط.
+
+(اتجرّب من نافذة عادية: التشخيص كله والرفض. التصليح نفسه من نافذة أدمن متجرّبش، لأنه بيوقف خدمة ويغيّر الساعة ويسطّب درايفرات. الأوامر من وثائق Microsoft لـ net stop و w32tm /resync و pnputil /add-driver.)` },
       ],
       items: [
         {
@@ -48,10 +539,104 @@ shutdown /r /fw /t 0`,
           try: R`احفظ شغلك الأول. جدول shutdown بعد 10 دقايق برسالة بتاعتك ([[/t 600]] و [[/c]])، وشوف الإشعار، وبعدين الغيه بـ [[shutdown /a]]. وجرّب [[shutdown /a]] تاني وشوف الـ error.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** مفيش أي shutdown متجدول، وكتبت [[shutdown /a]] وبعدها [[echo %errorlevel%]]. هيطبع إيه في السطرين؟ وبعدين شغّلهم (آمن: مفيش حاجة هتتلغي).`, done: R`السطر الأول [[Unable to abort the system shutdown because no shutdown was in progress.(1116)]] والتاني [[1116]]: الرقم اللي بين القوسين في آخر الرسالة هو نفسه الـ errorlevel، و [[net helpmsg 1116]] بيطبع نفس الجملة. فسكربت يقدر يفرّق بين «اتلغى» (0) و «مكانش فيه حاجة» (1116).` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[shutdown /? > sh.txt]] و [[findstr]] عليه، لاقي: السويتش اللي بيفتح نافذة الإيقاف الرسومية، وأكبر قيمة لـ [[/t]]، وشكل [[/d]] اللي بيسجّل سبب الإيقاف.`, done: R`[[/i]] جنبه [[Display the graphical user interface (GUI).]]، و [[The valid range is 0-315360000 (10 years), with a default of 30.]]، و [[/d [p|u:]xx:yy  Provide the reason for the restart or shutdown.]]. والملف كله ٨٤ سطر ([[find /c /v "" sh.txt]]).` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[sleep-timer.bat]] بياخد عدد دقايق في [[%1]]، ويرفض الفاضي والحروف وأي حاجة برا ١–٦٠٠، ويحسب الثواني بـ [[set /a]]، ويطبع أمر الإلغاء. خلّيه «تجربة» افتراضيًا: [[set "RUN=echo"]] قدام [[shutdown]]، ومش بينفّذ بجد غير لو [[%2]] = [[go]].`, done: R`من غير arguments: [[usage: sleep-timer.bat MINUTES [go] ]] و errorlevel 1. و [[abc]] و [[700]]: [[minutes must be 1..600]] و 1 ([[set /a sec=abc*60]] بيطلّع 0 لأن [[abc]] متغير فاضي). و [[60]]: طبع [[shutdown /s /t 3600 /c "Sleep timer: 60 min"]] و [[cancel with: shutdown /a]] من غير ما يجدول حاجة. ([[go]] نفسها جرّبها وانت مستعد تلغي بـ [[/a]].)` },
-            { lvl: 'تحدي', t: R`**اشرحها:** زميلك بيقول «[[shutdown /s /t 0]] هو نفس زرار Shut down». اكتبله ٣ سطور: الفرق في Fast Startup، وإمتى ده يفرق مع درايفر معلّق، وليه [[/t 60]] لوحدها خطر على شغله المفتوح.`, done: R`السطور فيها: الزرار بيعمل hybrid (زي [[/s /hybrid]]) وبيحفظ kernel ويندوز على الديسك، و [[/s]] من CMD قفلة كاملة فالدرايفر بيتحمّل من الأول، وأي [[/t]] أكبر من صفر بتفعّل [[/f]] لوحدها فالبرامج بتتقفل من غير ما تسأل (من [[shutdown /?]]).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** مفيش أي shutdown متجدول، وكتبت [[shutdown /a]] وبعدها [[echo %errorlevel%]]. هيطبع إيه في السطرين؟ وبعدين شغّلهم (آمن: مفيش حاجة هتتلغي).`, done: R`السطر الأول [[Unable to abort the system shutdown because no shutdown was in progress.(1116)]] والتاني [[1116]]: الرقم اللي بين القوسين في آخر الرسالة هو نفسه الـ errorlevel، و [[net helpmsg 1116]] بيطبع نفس الجملة. فسكربت يقدر يفرّق بين «اتلغى» (0) و «مكانش فيه حاجة» (1116).`, sol: R`~~~cmd
+shutdown /a
+echo %errorlevel%
+net helpmsg 1116
+~~~
+
+~~~text الناتج (السطرين الأولانيين من الدرس، والتالت اتشغّل)
+Unable to abort the system shutdown because no shutdown was in progress.(1116)
+1116
+Unable to abort the system shutdown because no shutdown was in progress.
+~~~
+
+- الرقم بين القوسين في آخر الرسالة هو نفسه الـ errorlevel، و [[net helpmsg 1116]] بيطبع نفس الجملة من غير رقم.
+- يعني السكربت يقدر يفرّق: [[0]] = «فيه إيقاف متجدول واتلغى»، و [[1116]] = «مكانش فيه حاجة». الاتنين مش مشكلة، فسكربت إلغاء يعتبر الاتنين نجاح.
+
+(قواعد المعمل هنا متسمحش بتشغيل [[shutdown]] غير بـ [[/?]]، حتى [[/a]] الآمن، فأول سطرين من الدرس، و [[net helpmsg]] اتشغّل.)` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[shutdown /? > sh.txt]] و [[findstr]] عليه، لاقي: السويتش اللي بيفتح نافذة الإيقاف الرسومية، وأكبر قيمة لـ [[/t]]، وشكل [[/d]] اللي بيسجّل سبب الإيقاف.`, done: R`[[/i]] جنبه [[Display the graphical user interface (GUI).]]، و [[The valid range is 0-315360000 (10 years), with a default of 30.]]، و [[/d [p|u:]xx:yy  Provide the reason for the restart or shutdown.]]. والملف كله ٨٤ سطر ([[find /c /v "" sh.txt]]).`, sol: R`~~~cmd
+shutdown /? > sh.txt
+findstr /c:"/i " /c:"valid range" /c:"/d [p|u:]xx:yy" sh.txt
+find /c /v "" sh.txt
+~~~
+
+~~~text الناتج
+Usage: shutdown [/i | /l | /s | /sg | /r | /g | /a | /p | /h | /e | /o] [/hybrid] [/soft] [/fw] [/f]
+    [/m \\computer][/t xxx][/d [p|u:]xx:yy [/c "comment"]]
+    /i         Display the graphical user interface (GUI).
+               The valid range is 0-315360000 (10 years), with a default of 30.
+    /d [p|u:]xx:yy  Provide the reason for the restart or shutdown.
+
+---------- SH.TXT: 84
+~~~
+
+- **[[/i]]** بيفتح نافذة الإيقاف الرسومية (تختار جهاز وسبب بالماوس).
+- **أكبر [[/t]]**: [[315360000]] ثانية = ١٠ سنين، والافتراضي [[30]].
+- **[[/d [p|u:]xx:yy]]**: سبب الإيقاف بيتسجّل في الـ Event Log. [[p]] = متخطط له، و [[u]] = من اليوزر، و [[xx:yy]] رقمين للسبب (لستتهم في آخر [[shutdown /?]]).
+- [[sh.txt]] ٨٤ سطر زي الـ done.
+
+**ليه سطر الـ Usage طلع؟** [[/c:"/i "]] بيدوّر على [[/i]] وبعدها مسافة، والسطر الأول فيه [[/i | /l]]. لو عايز سطر الشرح بس: [[findstr /b /c:"    /i "]] (بداية السطر بالمسافات).
+
+فخ: [[findstr "/m /a"]] من غير [[/c:]] بيقع بـ [[FINDSTR: Bad command line]]، لأن أي كلمة بتبدأ بـ [[/]] بيعتبرها switch ليه. اتجرّب على [[shutdown /? | findstr "/m"]] وطلّع نفس الرسالة. [[/c:"/m"]] بيحلها.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[sleep-timer.bat]] بياخد عدد دقايق في [[%1]]، ويرفض الفاضي والحروف وأي حاجة برا ١–٦٠٠، ويحسب الثواني بـ [[set /a]]، ويطبع أمر الإلغاء. خلّيه «تجربة» افتراضيًا: [[set "RUN=echo"]] قدام [[shutdown]]، ومش بينفّذ بجد غير لو [[%2]] = [[go]].`, done: R`من غير arguments: [[usage: sleep-timer.bat MINUTES [go] ]] و errorlevel 1. و [[abc]] و [[700]]: [[minutes must be 1..600]] و 1 ([[set /a sec=abc*60]] بيطلّع 0 لأن [[abc]] متغير فاضي). و [[60]]: طبع [[shutdown /s /t 3600 /c "Sleep timer: 60 min"]] و [[cancel with: shutdown /a]] من غير ما يجدول حاجة. ([[go]] نفسها جرّبها وانت مستعد تلغي بـ [[/a]].)`, sol: R`~~~batch sleep-timer.bat
+@echo off
+setlocal
+set "RUN=echo"
+if /i "%~2"=="go" set "RUN="
+if "%~1"=="" (echo usage: sleep-timer.bat MINUTES [go]& exit /b 1)
+set "M=%~1"
+for /f "delims=0123456789" %%x in ("%M%") do (echo minutes must be 1..600& exit /b 1)
+set /a sec=M*60
+if %sec% lss 60 (echo minutes must be 1..600& exit /b 1)
+if %sec% gtr 36000 (echo minutes must be 1..600& exit /b 1)
+%RUN% shutdown /s /t %sec% /c "Sleep timer: %M% min"
+echo cancel with: shutdown /a
+exit /b 0
+~~~
+
+~~~text الناتج
+> sleep-timer.bat
+usage: sleep-timer.bat MINUTES [go]          (exit 1)
+> sleep-timer.bat abc
+minutes must be 1..600                       (exit 1)
+> sleep-timer.bat 700
+minutes must be 1..600                       (exit 1)
+> sleep-timer.bat 0
+minutes must be 1..600                       (exit 1)
+> sleep-timer.bat 60
+shutdown /s /t 3600 /c "Sleep timer: 60 min"
+cancel with: shutdown /a                     (exit 0)
+> sleep-timer.bat 08
+minutes must be 1..600                       (exit 1)
+~~~
+
+- [[set "RUN=echo"]] افتراضي: السطر بيطبع الأمر بس. [[go]] بتفضّي [[RUN]] فالأمر يتنفّذ بجد.
+- [[for /f "delims=0123456789"]]: لو بعد ما تشيل كل الأرقام فضل حرف، اللوب بيلف مرة ويرفض. ده بيقفل [[abc]] و [[5x]] و [[-3]].
+- الحد الأعلى ٦٠٠ دقيقة = [[36000]] ثانية.
+
+**فخ ظهر في التجربة: [[08]].** الأرقام اللي بتبدأ بصفر [[set /a]] بيقراها octal (أساس ٨)، و [[8]] و [[9]] مش موجودين في octal: [[set /a x=08*60]] طلّع [[Invalid number.  Numeric constants are either decimal (17), hexadecimal (0x11), or octal (021).]]، و [[set /a x=010]] طلّع [[8]] مش [[10]]. السكربت رفض [[08]] لأن [[sec]] فضل فاضي فطلع أقل من ٦٠. لو عايز تقبله: شيل الأصفار من الأول قبل الحساب. ونفس الفخ هيقابلك مع الساعة والدقيقة من [[%time%]] ([[08]] و [[09]] الصبح).
+
+(اتجرّب بـ [[echo]] بس. [[go]] متشغّلتش هنا.)` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك بيقول «[[shutdown /s /t 0]] هو نفس زرار Shut down». اكتبله ٣ سطور: الفرق في Fast Startup، وإمتى ده يفرق مع درايفر معلّق، وليه [[/t 60]] لوحدها خطر على شغله المفتوح.`, done: R`السطور فيها: الزرار بيعمل hybrid (زي [[/s /hybrid]]) وبيحفظ kernel ويندوز على الديسك، و [[/s]] من CMD قفلة كاملة فالدرايفر بيتحمّل من الأول، وأي [[/t]] أكبر من صفر بتفعّل [[/f]] لوحدها فالبرامج بتتقفل من غير ما تسأل (من [[shutdown /?]]).`, sol: R`~~~cmd
+shutdown /? | findstr /n /c:"implied" /c:"greater than 0" /c:"/hybrid"
+~~~
+
+~~~text الناتج
+...
+    /hybrid    Performs a shutdown of the computer and prepares it for fast startup.
+35:               If the timeout period is greater than 0, the /f parameter is
+36:               implied.
+40:               The /f parameter is implied when a value greater than 0 is
+~~~
+
+~~~text الرد لزميلك
+١) زرار Shut down في ويندوز بيعمل قفلة hybrid لو Fast Startup شغال: بيقفل البرامج ويحفظ الـ kernel والدرايفرات على الديسك، فالفتحة الجاية أسرع. ده زي shutdown /s /hybrid. لكن shutdown /s من CMD قفلة كاملة.
+٢) فلو درايفر معلّق أو جهاز مش شغال صح، الزرار ممكن يرجّعه معلّق زي ما هو بعد الفتح، والقفلة الكاملة (أو Restart) بتحمّله من الأول.
+٣) و /t 60: الـ help بيقول إن أي /t أكبر من صفر بيفعّل /f لوحده، يعني البرامج بتتقفل من غير ما تسألك «تحفظ؟». شغلك اللي مش محفوظ بيروح.
+~~~
+
+(النقطة التالتة بنص [[shutdown /?]] اللي اتشغّل. الفرق بين الزرار و [[/s]] من توثيق Microsoft عن Fast Startup و [[/hybrid]].)` },
           ],
           deep: {
             why: R`سايب ملف كبير بينزل أو build طويل أو رندر فيديو، ومش عايز الجهاز يفضل شغال طول الليل. أو محتاج restart نضيف بعد تسطيب درايفر، أو تدخل الـ UEFI تغيّر حاجة ومش لاحق تدوس الزرار وقت الـ boot (أجهزة كتير بتفتح بسرعة جدًا). shutdown بيعمل كل ده من سطر واحد، وتقدر تحطه في سكربت أو مهمة مجدولة (الدرس اللي بعده).`,
@@ -225,12 +810,122 @@ schtasks /delete /tn "NightShutdown" /f`,
           try: R`اعمل مهمة مرة واحدة بعد دقيقتين من دلوقتي تفتح notepad، واستناها تفتح لوحدها، وبعدين اقرا Last Result بـ [[/query /v /fo list]] وامسحها.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** عدّ المهام المجدولة على جهازك بطريقتين: [[schtasks /query /fo csv /nh > tasks.csv]] و [[find /c /v "" tasks.csv]]، و [[schtasks /query /fo list | find /c "TaskName:"]].`, done: R`الرقمين زي بعض (عندنا 284 في الاتنين): [[/nh]] شالت سطر العناوين فكل سطر في الـ CSV مهمة، و [[/fo list]] بيكتب [[TaskName:]] مرة لكل مهمة. أغلبهم مهام ويندوز نفسه تحت [[\Microsoft\Windows\]]، فمتلمسهمش.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[schtasks /query /tn "LabNoSuchTask" >nul 2>&1 && echo exists || echo missing]]. هيطبع إيه؟ وإيه اللي اتخبّى بـ [[2>nul]]؟`, done: R`طبع [[missing]]. ومن غير التوجيه الرسالة [[ERROR: The system cannot find the file specified.]] و errorlevel 1. ده الفحص اللي سكربت الإنشاء بيعمله قبل [[/create]] عشان يبقى آمن لو اتشغّل مرتين.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** مهمة ويندوز المدمجة [[\Microsoft\Windows\Defrag\ScheduledDefrag]]: اعرض [[/v /fo list]] وطلّع منها ٤ سطور بس بـ [[findstr /c:"Last Result" /c:"Run As User" /c:"Schedule Type" /c:"Logon Mode"]].`, done: R`عندنا: [[Last Result: 0]] و [[Run As User: SYSTEM]] و [[Schedule Type: On demand only]] و [[Logon Mode: Interactive/Background]]. يعني بتشتغل بحساب SYSTEM حتى لو محدش داخل، وده اللي محتاج أدمن عشان تعمله بـ [[/ru SYSTEM]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** نفس المهمة بالتلات أشكال: [[/fo table]] و [[/fo csv]] و [[/fo list]]، وعدّ سطور كل واحد بـ [[find /c /v ""]]. أنهي شكل تقراه بـ [[for /f]] أسهل؟`, done: R`table طلع 5 سطور (فيهم سطر [[Folder:]] وسطر فاضي وسطر شرط)، و csv سطرين بس ([["TaskName","Next Run Time","Status"]] وسطر المهمة)، و list 7. الـ CSV مع [[/nh]] هو اللي [[for /f "tokens=1,2 delims=,"]] بيقراه من غير ما تعدّي سطور.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت فيه [[schtasks /create /tn "Backup" /tr C:\Lab Tools\backup.bat /sc daily /st 02:00]]، والمسار فيه مسافة. اقرا [[schtasks /create /?]] (قراية بس) واعرف الأمر هيتقسم إزاي، واكتبه صح. والتجربة الفعلية في Windows Sandbox أو VM مش على جهازك.`, done: R`من غير تنصيص [[/tr]] بياخد [[C:\Lab]] بس و [[Tools\backup.bat]] بتبقى argument زيادة فالأمر بيترفض. الصح [[/tr "\"C:\Lab Tools\backup.bat\""]]: التنصيص الخارجي لـ CMD، و [[\"]] جواه بيوصل علامة التنصيص للمهمة نفسها (ده من أمثلة [[schtasks /create /?]] ووثائق Microsoft، ومتجرّبش هنا لأن الإنشاء بيغيّر الجهاز).` },
-            { lvl: 'تحدي', t: R`**ابني:** [[ensure-task.bat]]: لو [[LabNightly]] موجودة يطبع «already there» ويخرج بـ 0، ولو مش موجودة يعملها بـ [[/create ... /f]] ويطبع رسالة النجاح. جرّب جزء الفحص على جهازك، والإنشاء في Sandbox.`, done: R`على جهازك من غير إنشاء: طبع [[LabNightly missing: would create]] (الفحص بـ [[schtasks /query /tn]] و [[if errorlevel 1]]). وفي الـ Sandbox: أول مرة [[SUCCESS: The scheduled task "LabNightly" has successfully been created.]]، والتانية «already there» ومفيش سؤال Y/N ولا مهمة متكررة.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** عدّ المهام المجدولة على جهازك بطريقتين: [[schtasks /query /fo csv /nh > tasks.csv]] و [[find /c /v "" tasks.csv]]، و [[schtasks /query /fo list | find /c "TaskName:"]].`, done: R`الرقمين زي بعض (عندنا 284 في الاتنين): [[/nh]] شالت سطر العناوين فكل سطر في الـ CSV مهمة، و [[/fo list]] بيكتب [[TaskName:]] مرة لكل مهمة. أغلبهم مهام ويندوز نفسه تحت [[\Microsoft\Windows\]]، فمتلمسهمش.`, sol: R`~~~cmd
+schtasks /query /fo csv /nh > tasks.csv
+find /c /v "" tasks.csv
+schtasks /query /fo list | find /c "TaskName:"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+---------- TASKS.CSV: 286
+286
+~~~
+
+- [[/nh]] (no header) شالت سطر العناوين، فكل سطر في الـ CSV = مهمة.
+- [[/fo list]] بيكتب كل مهمة بلوك، وفي كل بلوك [[TaskName:]] مرة.
+- الرقم بيتغيّر مع البرامج (الـ done كان ٢٨٤ وقت ما اتكتب، ودلوقتي ٢٨٦).
+
+أغلبهم مهام ويندوز تحت [[\Microsoft\Windows\]]. مهامك انت أو برامجك بتبقى في أول المجلد. عشان تشوف اللي مش بتاع ويندوز: [[findstr /v /c:"\Microsoft\" tasks.csv]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[schtasks /query /tn "LabNoSuchTask" >nul 2>&1 && echo exists || echo missing]]. هيطبع إيه؟ وإيه اللي اتخبّى بـ [[2>nul]]؟`, done: R`طبع [[missing]]. ومن غير التوجيه الرسالة [[ERROR: The system cannot find the file specified.]] و errorlevel 1. ده الفحص اللي سكربت الإنشاء بيعمله قبل [[/create]] عشان يبقى آمن لو اتشغّل مرتين.`, sol: R`~~~cmd
+schtasks /query /tn "LabNoSuchTask" >nul 2>&1 && echo exists || echo missing
+schtasks /query /tn "LabNoSuchTask"
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+missing
+ERROR: The system cannot find the file specified.
+1
+~~~
+
+- [[2>nul]] خبّى رسالة [[ERROR: The system cannot find the file specified.]]: الرسالة دي على stderr.
+- الرسالة بتتكلم عن «file» لأن كل مهمة متخزّنة كملف XML في [[C:\Windows\System32\Tasks]]. «الملف مش موجود» = «المهمة مش موجودة».
+- الكود [[1]] هو اللي بيخلي [[&&]] و [[||]] يشتغلوا: ده الفحص اللي قبل [[/create]] (تمرين 6).` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** مهمة ويندوز المدمجة [[\Microsoft\Windows\Defrag\ScheduledDefrag]]: اعرض [[/v /fo list]] وطلّع منها ٤ سطور بس بـ [[findstr /c:"Last Result" /c:"Run As User" /c:"Schedule Type" /c:"Logon Mode"]].`, done: R`عندنا: [[Last Result: 0]] و [[Run As User: SYSTEM]] و [[Schedule Type: On demand only]] و [[Logon Mode: Interactive/Background]]. يعني بتشتغل بحساب SYSTEM حتى لو محدش داخل، وده اللي محتاج أدمن عشان تعمله بـ [[/ru SYSTEM]].`, sol: R`~~~cmd
+schtasks /query /tn \Microsoft\Windows\Defrag\ScheduledDefrag /v /fo list | findstr /c:"Last Result" /c:"Run As User" /c:"Schedule Type" /c:"Logon Mode"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Logon Mode:                           Interactive/Background
+Last Result:                          0
+Run As User:                          SYSTEM
+Schedule Type:                        On demand only
+~~~
+
+- **Last Result [[0]]**: آخر مرة اشتغلت نجحت. أي رقم تاني هو كود خروج البرنامج اللي المهمة شغّلته (زي [[errorlevel]]).
+- **Run As User [[SYSTEM]]**: بتشتغل بحساب النظام، حتى لو محدش داخل. عشان تعمل مهمة زي كده محتاج أدمن ([[/ru SYSTEM]]).
+- **Schedule Type [[On demand only]]**: مفيش ميعاد ثابت. ويندوز نفسه بيشغّلها وقت الصيانة.
+- **Logon Mode [[Interactive/Background]]**: بتشتغل سواء اليوزر داخل أو لأ.
+
+الترتيب في الناتج هو ترتيب الحقول في البلوك، مش ترتيب الـ [[/c:]] في الأمر.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** نفس المهمة بالتلات أشكال: [[/fo table]] و [[/fo csv]] و [[/fo list]]، وعدّ سطور كل واحد بـ [[find /c /v ""]]. أنهي شكل تقراه بـ [[for /f]] أسهل؟`, done: R`table طلع 5 سطور (فيهم سطر [[Folder:]] وسطر فاضي وسطر شرط)، و csv سطرين بس ([["TaskName","Next Run Time","Status"]] وسطر المهمة)، و list 7. الـ CSV مع [[/nh]] هو اللي [[for /f "tokens=1,2 delims=,"]] بيقراه من غير ما تعدّي سطور.`, sol: R`~~~cmd
+schtasks /query /tn \Microsoft\Windows\Defrag\ScheduledDefrag /fo table | find /c /v ""
+schtasks /query /tn \Microsoft\Windows\Defrag\ScheduledDefrag /fo csv | find /c /v ""
+schtasks /query /tn \Microsoft\Windows\Defrag\ScheduledDefrag /fo list | find /c /v ""
+schtasks /query /tn \Microsoft\Windows\Defrag\ScheduledDefrag /fo csv
+~~~
+
+~~~text الناتج
+5
+2
+7
+"TaskName","Next Run Time","Status"
+"\Microsoft\Windows\Defrag\ScheduledDefrag","N/A","Ready"
+~~~
+
+- **table [[5]]**: سطر فاضي، وسطر [[Folder:]]، وعناوين، وشرط [[====]]، والمهمة. عشان تقرا المهمة لازم تعدّي ٤ سطور.
+- **csv [[2]]**: العناوين والمهمة، ومع [[/nh]] سطر واحد بس.
+- **list [[7]]**: حقل في كل سطر. سهل للعين وصعب لـ [[for /f]] لأن كل مهمة ٧ سطور.
+
+الأسهل لـ [[for /f]]: [[/fo csv /nh]] و [[for /f "tokens=1,3 delims=," %%a in ('schtasks /query /fo csv /nh') do echo %%~a %%~b]]. [[%%~a]] بيشيل علامات التنصيص اللي حوالين كل قيمة.
+
+فخ: لو قيمة فيها [[,]] (زي اسم مهمة)، [[delims=,]] هيقطّعها. في المهام دي مفيش، بس خليك عارف.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت فيه [[schtasks /create /tn "Backup" /tr C:\Lab Tools\backup.bat /sc daily /st 02:00]]، والمسار فيه مسافة. اقرا [[schtasks /create /?]] (قراية بس) واعرف الأمر هيتقسم إزاي، واكتبه صح. والتجربة الفعلية في Windows Sandbox أو VM مش على جهازك.`, done: R`من غير تنصيص [[/tr]] بياخد [[C:\Lab]] بس و [[Tools\backup.bat]] بتبقى argument زيادة فالأمر بيترفض. الصح [[/tr "\"C:\Lab Tools\backup.bat\""]]: التنصيص الخارجي لـ CMD، و [[\"]] جواه بيوصل علامة التنصيص للمهمة نفسها (ده من أمثلة [[schtasks /create /?]] ووثائق Microsoft، ومتجرّبش هنا لأن الإنشاء بيغيّر الجهاز).`, sol: R`~~~cmd
+schtasks /create /? | findstr /n /c:"\\\"" /c:"/TR "
+~~~
+
+~~~text الناتج (جزء)
+4:    [/M months] [/I idletime] /TN taskname /TR taskrun [/ST starttime]
+61:    /TR   taskrun      Specifies the path and file name of the program to be
+201:           /tr "'c:\program files\internet explorer\iexplorer.exe'
+202:           \"c:\log data\today.xml\"" ...
+~~~
+
+**الأمر هيتقسم إزاي:** [[/tr C:\Lab Tools\backup.bat]] من غير تنصيص: [[/tr]] بياخد [[C:\Lab]] بس، و [[Tools\backup.bat]] بتبقى كلمة زيادة مالهاش switch، فـ [[schtasks]] بيرفض الأمر كله (من التوثيق).
+
+**الصح:**
+
+~~~cmd
+schtasks /create /tn "Backup" /tr "\"C:\Lab Tools\backup.bat\"" /sc daily /st 02:00
+~~~
+
+- التنصيص الخارجي [["..."]] لـ CMD: عشان المسار كله يوصل لـ [[schtasks]] كـ argument واحد.
+- [[\"]] جواه: بيوصّل علامة تنصيص حقيقية للمهمة نفسها، فلما المهمة تشتغل بعد كده تشغّل [["C:\Lab Tools\backup.bat"]] صح.
+- مثال الـ help نفسه (السطر ٢٠١) بيستخدم شكل تاني: علامة [[']] حوالين مسار البرنامج، و [[\"]] حوالين الـ argument اللي فيه مسافة. الاتنين صح.
+
+(قراية [[schtasks /create /?]] اتشغّلت. الإنشاء نفسه بيغيّر الجهاز فمتجرّبش هنا، وبيتجرّب في Windows Sandbox.)` },
+            { lvl: 'تحدي', t: R`**ابني:** [[ensure-task.bat]]: لو [[LabNightly]] موجودة يطبع «already there» ويخرج بـ 0، ولو مش موجودة يعملها بـ [[/create ... /f]] ويطبع رسالة النجاح. جرّب جزء الفحص على جهازك، والإنشاء في Sandbox.`, done: R`على جهازك من غير إنشاء: طبع [[LabNightly missing: would create]] (الفحص بـ [[schtasks /query /tn]] و [[if errorlevel 1]]). وفي الـ Sandbox: أول مرة [[SUCCESS: The scheduled task "LabNightly" has successfully been created.]]، والتانية «already there» ومفيش سؤال Y/N ولا مهمة متكررة.`, sol: R`~~~batch ensure-task.bat
+@echo off
+setlocal
+set "RUN=echo would create:"
+if /i "%~1"=="/real" set "RUN="
+schtasks /query /tn "LabNightly" >nul 2>&1
+if not errorlevel 1 (echo LabNightly already there& exit /b 0)
+if defined RUN (echo LabNightly missing: would create& %RUN% schtasks /create /tn "LabNightly" /tr "\"%~dp0nightly.bat\"" /sc daily /st 02:00 /f& exit /b 0)
+schtasks /create /tn "LabNightly" /tr "\"%~dp0nightly.bat\"" /sc daily /st 02:00 /f || exit /b 1
+~~~
+
+~~~text الناتج على جهاز التجربة (من غير /real)
+LabNightly missing: would create
+would create: schtasks /create /tn "LabNightly" /tr "\"C:\lab\nightly.bat\"" /sc daily /st 02:00 /f
+~~~
+
+- الفحص الأول: [[schtasks /query /tn]] بكود [[0]] = موجودة، فبيطبع [[already there]] ويخرج بـ [[0]] من غير ما يلمس حاجة.
+- [[if not errorlevel 1]] = «الكود أقل من 1»، يعني نجح.
+- [[/f]] في [[/create]]: لو حاجة عملت المهمة بين الفحص والإنشاء، مفيش سؤال [[(Y/N)]] يعلّق السكربت.
+- من غير [[/real]] بيطبع الأمر بس: كده اتجرّب على جهاز التجربة من غير ما يتعمل حاجة.
+
+(الإنشاء الحقيقي بـ [[/real]] في Windows Sandbox. المتوقع من التوثيق: [[SUCCESS: The scheduled task "LabNightly" has successfully been created.]] أول مرة، و [[LabNightly already there]] تاني مرة.)` },
           ],
           deep: {
             why: R`حاجات المفروض تتعمل كل يوم وانت مش فاكرها: باك أب بالليل (درس backup-date.bat)، أو تنضيف TEMP كل أسبوع (درس clean-temp.bat)، أو قفل الجهاز لو نسيته شغال. schtasks بيعمل ده من غير برنامج زيادة، وبأمر تقدر تحطه في سكربت setup أو تبعته لحد.`,
@@ -427,10 +1122,97 @@ powercfg /change monitor-timeout-ac 10
 powercfg /change standby-timeout-ac 0`,
           try: R`اعمل تقرير البطارية وافتحه، واحسب صحة البطارية: FULL CHARGE CAPACITY على DESIGN CAPACITY. وشوف [[powercfg /a]] عندك فيه S3 ولا S0.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من CMD عادي (مش أدمن) [[powercfg /requests]] وبعدها [[echo %errorlevel%]].`, done: R`[[This command requires administrator privileges and must be executed from an elevated command prompt.]] و errorlevel 1. أما [[powercfg /a]] و [[/list]] و [[/batteryreport]] فاشتغلوا من نفس النافذة بـ 0: القراية مسموحة، والكشف على البرامج اللي مانعة النوم لأ.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** طلّع الـ GUID واسم خطة الطاقة الشغالة في متغيرين من [[powercfg /getactivescheme]] بـ [[for /f]]: [[tokens=4]] للـ GUID، و [[tokens=2 delims=()]] للاسم.`, done: R`طبع [[guid=27fa6203-3987-4dcc-918d-748559d549ec]] و [[name=Performance]] على جهاز التجربة (عندك ممكن [[381b4222-f694-41f0-9685-ff5bb260df2e]] و Balanced). الـ GUIDs دي ثابتة لخطط ويندوز المعروفة، فتنفع في سكربت.` },
-            { lvl: 'تحدي', t: R`**مسألة:** التقرير بيكتب السعة بفاصلة: [[41,200 mWh]] و [[50,000 mWh]]. احسب صحة البطارية بـ [[set /a h=41,200*100/50000]] وشوف الناتج، وبعدين صلّحه.`, done: R`طلع [[h=41]]، مش 82: الفاصلة في [[set /a]] بتفصل بين تعبيرين، فـ [[h]] خدت 41 والباقي اتحسب واترمى من غير error. الإصلاح تشيل الفاصلة الأول: [[set "fc=%fc:,=%"]] وبعدين [[set /a h=%fc%*100/50000]] طلّع [[82]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** في [[powercfg /a]] على جهازك: أنهي حالات نوم متاحة، و Microsoft بتقول إيه عن S3 لما S0 متاح؟`, done: R`على لابتوب التجربة: المتاح [[Standby (S0 Low Power Idle) Network Connected]] و [[Hibernate]] و [[Fast Startup]]، و S3 مش متاح وتحته [[This standby state is disabled when S0 low power idle is supported.]]. يعني الجهاز بيعمل Modern Standby وبيفضل على النت وهو نايم.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من CMD عادي (مش أدمن) [[powercfg /requests]] وبعدها [[echo %errorlevel%]].`, done: R`[[This command requires administrator privileges and must be executed from an elevated command prompt.]] و errorlevel 1. أما [[powercfg /a]] و [[/list]] و [[/batteryreport]] فاشتغلوا من نفس النافذة بـ 0: القراية مسموحة، والكشف على البرامج اللي مانعة النوم لأ.`, sol: R`~~~cmd
+powercfg /requests
+echo %errorlevel%
+powercfg /a > nul
+echo %errorlevel%
+powercfg /list | find /c "GUID"
+~~~
+
+~~~text الناتج (نافذة عادية)
+This command requires administrator privileges and must be executed from an elevated command prompt.
+1
+0
+3
+~~~
+
+- [[/requests]] بيكشف البرامج اللي مانعة الجهاز ينام، ودي معلومة عن كل البرامج على الجهاز، فمحتاجة أدمن.
+- [[/a]] و [[/list]] (٣ خطط طاقة هنا) قراية عادية واشتغلوا بـ [[0]]. و [[/batteryreport]] اشتغل كمان ([[Battery life report saved to file path C:\lab\br.html.]]).
+
+القاعدة في [[powercfg]]: اللي بيقرا إعداداتك مسموح، واللي بيبص على برامج تانية أو بيغيّر إعدادات النظام محتاج أدمن.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** طلّع الـ GUID واسم خطة الطاقة الشغالة في متغيرين من [[powercfg /getactivescheme]] بـ [[for /f]]: [[tokens=4]] للـ GUID، و [[tokens=2 delims=()]] للاسم.`, done: R`طبع [[guid=27fa6203-3987-4dcc-918d-748559d549ec]] و [[name=Performance]] على جهاز التجربة (عندك ممكن [[381b4222-f694-41f0-9685-ff5bb260df2e]] و Balanced). الـ GUIDs دي ثابتة لخطط ويندوز المعروفة، فتنفع في سكربت.`, sol: R`~~~batch pc.bat
+@echo off
+for /f "tokens=4" %%g in ('powercfg /getactivescheme') do set "guid=%%g"
+for /f "tokens=2 delims=()" %%n in ('powercfg /getactivescheme') do set "name=%%n"
+echo guid=%guid%
+echo name=%name%
+~~~
+
+~~~text الناتج (جهاز التجربة)
+guid=27fa6203-3987-4dcc-918d-748559d549ec
+name=Performance
+~~~
+
+السطر الأصلي: [[Power Scheme GUID: 27fa6203-3987-4dcc-918d-748559d549ec  (Performance)]].
+
+- [[tokens=4]] بالمسافات: [[Power]] (1) [[Scheme]] (2) [[GUID:]] (3) والـ GUID (4).
+- [[tokens=2 delims=()]]: القوسين فواصل، فالجزء التاني هو اللي بينهم = الاسم. ده بيشتغل حتى لو الاسم فيه مسافة ([[High performance]])، لكن [[tokens=5]] بالمسافات كان هياخد [[(High]] بس.
+
+GUID الخطة دي على جهاز التجربة اسمها Performance (خطة الشركة المصنّعة)، وخطة Balanced بتاعة ويندوز رقمها ثابت [[381b4222-f694-41f0-9685-ff5bb260df2e]] على أي جهاز، فينفع تتكتب في سكربت: [[powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e]] (التغيير متجرّبش هنا).` },
+            { lvl: 'تحدي', t: R`**مسألة:** التقرير بيكتب السعة بفاصلة: [[41,200 mWh]] و [[50,000 mWh]]. احسب صحة البطارية بـ [[set /a h=41,200*100/50000]] وشوف الناتج، وبعدين صلّحه.`, done: R`طلع [[h=41]]، مش 82: الفاصلة في [[set /a]] بتفصل بين تعبيرين، فـ [[h]] خدت 41 والباقي اتحسب واترمى من غير error. الإصلاح تشيل الفاصلة الأول: [[set "fc=%fc:,=%"]] وبعدين [[set /a h=%fc%*100/50000]] طلّع [[82]].`, sol: R`~~~batch h.bat
+@echo off
+set /a h=41,200*100/50000
+echo h=%h%
+set "fc=41,200"
+set "fc=%fc:,=%"
+set /a h=%fc%*100/50000
+echo h=%h%
+~~~
+
+~~~text الناتج
+h=41
+h=82
+~~~
+
+- [[set /a h=41,200*100/50000]]: الفاصلة في [[set /a]] بتفصل بين تعبيرين حسابيين. فـ [[h=41]] اتنفّذ، وبعدين [[200*100/50000]] اتحسب واترمى. ومفيش ولا error.
+- [[%fc:,=%]] بيبدّل كل [[,]] بلا حاجة، فـ [[41200]].
+- [[41200*100/50000]] = [[82]]: البطارية شايلة ٨٢٪ من سعتها الأصلية.
+
+ترتيب الحساب مهم: [[set /a]] مفيهوش كسور، فـ [[41200/50000*100]] هتطلع [[0]] (القسمة الأول بتطلع 0). اضرب في ١٠٠ الأول وبعدين اقسم.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** في [[powercfg /a]] على جهازك: أنهي حالات نوم متاحة، و Microsoft بتقول إيه عن S3 لما S0 متاح؟`, done: R`على لابتوب التجربة: المتاح [[Standby (S0 Low Power Idle) Network Connected]]، و [[Hibernate]] و [[Fast Startup]] مش متاحين لأن Hibernate مقفول ([[Hibernation has not been enabled.]]، وده بيختلف من جهاز لجهاز)، و S3 مش متاح وتحته [[This standby state is disabled when S0 low power idle is supported.]]. يعني الجهاز بيعمل Modern Standby وبيفضل على النت وهو نايم.`, sol: R`~~~cmd
+powercfg /a
+~~~
+
+~~~text الناتج (جهاز التجربة)
+The following sleep states are available on this system:
+    Standby (S0 Low Power Idle) Network Connected
+
+The following sleep states are not available on this system:
+    Standby (S1)
+	The system firmware does not support this standby state.
+	This standby state is disabled when S0 low power idle is supported.
+    ...
+    Standby (S3)
+	The system firmware does not support this standby state.
+	This standby state is disabled when S0 low power idle is supported.
+
+    Hibernate
+	Hibernation has not been enabled.
+
+    Hybrid Sleep
+	Standby (S3) is not available.
+	Hibernation is not available.
+	The hypervisor does not support this standby state.
+
+    Fast Startup
+	Hibernation is not available.
+~~~
+
+- **المتاح حالة واحدة بس**: [[Standby (S0 Low Power Idle) Network Connected]] = Modern Standby: الجهاز وهو «نايم» لسه على النت (إيميل وتحديثات).
+- **S3**: تحتها [[This standby state is disabled when S0 low power idle is supported.]]. يعني Microsoft بتقفل النوم القديم (S3) لما الجهاز يدعم S0.
+- **Hibernate و Fast Startup مش متاحين هنا** ([[Hibernation has not been enabled.]])، والـ done كان كاتب إنهم متاحين: ده بيتغيّر من جهاز لجهاز. Fast Startup معتمد على Hibernate، فلما Hibernate مقفول هو كمان مش موجود. وده معناه إن زرار Shut down على الجهاز ده بيعمل قفلة كاملة.
+- **[[The hypervisor does not support this standby state.]]**: لأن Hyper-V شغال (عشان WSL و Docker).` },
           ],
           deep: {
             why: R`«البطارية بقت بتخلص بسرعة» أو «اللابتوب صحي لوحده بالليل» أو «الشاشة مش بتقفل لوحدها». الحاجات دي ليها أسباب بتتقاس، و powercfg بيوريك الأرقام بدل التخمين، ومن غير أي برنامج.`,
@@ -626,12 +1408,158 @@ certutil -hashfile cacert.pem SHA256
 curl -fL -C - -O --progress-bar https://nodejs.org/dist/v22.20.0/node-v22.20.0-win-x64.zip`,
           try: R`نزّل zip الـ Node من السطر الأخير، واقطعه بـ Ctrl+C في النص، وشغّل نفس السطر تاني وشوفه بيكمّل. وبعدين نزّل [[SHASUMS256.txt]] من نفس الفولدر على السيرفر وقارن البصمة.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[curl -s -o nf.html -w "%{http_code}\n" https://example.com/nope-lab]] وبعدها [[echo %errorlevel%]]. وبعدين نفس الأمر بـ [[-f]] وبص هل [[nf.html]] اتعمل.`, done: R`من غير [[-f]]: [[404]] و errorlevel 0، وصفحة الخطأ اتحفظت كأنها الملف. ومع [[-sf]]: errorlevel 22 والملف متحفظش أصلًا. ده سبب [[-f]] في أي سكربت تنزيل.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[curl -s -o setup.exe https://example.com/nope-lab && echo downloaded OK]] بيطبع «downloaded OK» وده كدب. صلّحه بحيث يفشل ويقول ليه.`, done: R`[[curl -fsS -o setup.exe https://example.com/nope-lab && echo downloaded OK]] طبع [[curl: (22) The requested URL returned error: 404]] ومطبعش OK. [[-f]] خلّت الـ 404 فشل، و [[-S]] رجّعت رسالة الخطأ اللي [[-s]] بتخبيها.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[curl -sI https://example.com | findstr /i "HTTP/ content-type"]]: الـ headers بس من غير الصفحة.`, done: R`طبع [[HTTP/1.1 200 OK]] و [[Content-Type: text/html; charset=utf-8]]. [[-I]] بيبعت طلب HEAD، فمفيش body بيتنزل خالص.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[curl -s -o nul -w "%{http_code} %{time_total}\n" https://example.com]] مرتين، وبعدين نفس الأمر على [[http://localhost:59999]] (مفيش حد بيسمع).`, done: R`عندنا [[200 0.429653]] و [[200 0.383221]] (الوقت بالثواني ومتغيّر)، و localhost طلّع [[000]] و errorlevel 7، ومع [[-sS]] الرسالة [[curl: (7) Failed to connect to localhost:59999 after 0 ms: Could not connect to server]]. [[000]] معناها مفيش رد HTTP أصلًا.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[fetch.bat URL FILE]] بيستخدم [[curl -fsSL -m 10]]، ويحوّل الكود لرسالة: 6 «host not found»، و 7 «nobody listening»، و 22 «server returned an error»، و 28 «timed out»، ويكتب سطر في [[fetch.log]] فيه التاريخ والكود، ويخرج بنفس كود curl.`, done: R`على [[https://example.com]] [[rc=0 ok]]، و [[/nope-lab]] [[rc=22]]، و [[https://no-such-host.invalid]] [[rc=6]]، و [[http://localhost:59999]] [[rc=7]]، و [[fetch.log]] فيه ٤ سطور. و 28 جرّبتها بـ [[curl -sS -m 1 https://10.255.255.1]]: [[curl: (28) Connection timed out after 1005 milliseconds]].` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[verify.bat FILE SHA256]] بيطلّع PASS أو FAIL بـ [[certutil -hashfile ... SHA256 | findstr /i /x]]. اختبره على ٣ حالات: [[echo hello lab> h.txt]] بالبصمة الصح، وبعد [[echo x>> h.txt]]، وملف مش موجود.`, done: R`البصمة الصح [[92d2ec3066fa2ade82c09998410a044a1831553446f0b7c9fa5e17acd17e14fa]] طلّعت [[PASS h.txt]] و 0، وبعد التعديل [[FAIL h.txt]] و 1، والملف المش موجود [[FAIL missing nosuch.txt]] و 2. ولو سبت certutil يتعامل لوحده مع الملف المش موجود: [[CertUtil: -hashfile command FAILED: 0x80070002 (WIN32: 2 ERROR_FILE_NOT_FOUND)]] و errorlevel سالب ([[-2147024894]]).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[curl -s -o nf.html -w "%{http_code}\n" https://example.com/nope-lab]] وبعدها [[echo %errorlevel%]]. وبعدين نفس الأمر بـ [[-f]] وبص هل [[nf.html]] اتعمل.`, done: R`من غير [[-f]]: [[404]] و errorlevel 0، وصفحة الخطأ اتحفظت كأنها الملف. ومع [[-sf]]: errorlevel 22 والملف متحفظش أصلًا. ده سبب [[-f]] في أي سكربت تنزيل.`, sol: R`~~~batch c1.bat
+@echo off
+curl -s -o nf.html -w "%%{http_code}\n" https://example.com/nope-lab
+echo errorlevel=%errorlevel%
+if exist nf.html (for %%f in (nf.html) do echo nf.html %%~zf bytes)
+del nf.html
+curl -sf -o nf.html -w "%%{http_code}\n" https://example.com/nope-lab
+echo errorlevel=%errorlevel%
+if exist nf.html (echo nf.html exists) else (echo no nf.html)
+~~~
+
+~~~text الناتج
+404
+errorlevel=0
+nf.html 577 bytes
+404
+errorlevel=22
+no nf.html
+~~~
+
+- من غير [[-f]]: curl شايف إنه «نجح يكلّم السيرفر ويجيب رد»، فالكود [[0]] وصفحة الخطأ (٥٧٧ بايت) اتحفظت باسم الملف كأنها هو.
+- مع [[-f]] (fail): أي رد ٤٠٠ أو أكتر = فشل بكود [[22]]، والملف مبيتحفظش.
+- **[[%%{http_code}]] في ملف [[.bat]]**: الـ [[%]] لازم تتكتب مرتين، وإلا CMD هيعتبر [[%{http_code}]] متغير. في النافذة مباشرة [[%{http_code}]] بواحدة (زي ما التمرين مكتوب).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[curl -s -o setup.exe https://example.com/nope-lab && echo downloaded OK]] بيطبع «downloaded OK» وده كدب. صلّحه بحيث يفشل ويقول ليه.`, done: R`[[curl -fsS -o setup.exe https://example.com/nope-lab && echo downloaded OK]] طبع [[curl: (22) The requested URL returned error: 404]] ومطبعش OK. [[-f]] خلّت الـ 404 فشل، و [[-S]] رجّعت رسالة الخطأ اللي [[-s]] بتخبيها.`, sol: R`~~~cmd
+curl -s -o setup.exe https://example.com/nope-lab && echo downloaded OK
+curl -fsS -o setup.exe https://example.com/nope-lab && echo downloaded OK
+~~~
+
+~~~text الناتج
+downloaded OK
+curl: (22) The requested URL returned error: 404
+~~~
+
+- الأول كدب: [[setup.exe]] بقى صفحة HTML فيها «404»، والسكربت هيحاول يشغّلها.
+- [[-f]] خلّت الـ 404 فشل (كود [[22]])، فـ [[&&]] مشتغلش.
+- [[-S]] (show-error) رجّعت سطر الخطأ اللي [[-s]] (silent) بتخبيه. [[-sS]] = «اسكت عن شريط التقدّم، بس قول الأخطاء».
+
+القاعدة لأي سكربت تنزيل: [[curl -fsSL]]. و [[-L]] بيتبع الـ redirects (أغلب لينكات التنزيل بتعمل redirect).` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[curl -sI https://example.com | findstr /i "HTTP/ content-type"]]: الـ headers بس من غير الصفحة.`, done: R`طبع [[HTTP/1.1 200 OK]] و [[Content-Type: text/html; charset=utf-8]]. [[-I]] بيبعت طلب HEAD، فمفيش body بيتنزل خالص.`, sol: R`~~~cmd
+curl -sI https://example.com | findstr /i "HTTP/ content-type"
+~~~
+
+~~~text الناتج
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+~~~
+
+- [[-I]] بيبعت طلب HEAD: السيرفر بيرد بالـ headers بس من غير الصفحة، فمفيش حاجة بتتنزّل.
+- [[findstr /i "HTTP/ content-type"]]: المسافة بين الكلمتين = «أي واحدة فيهم»، و [[/i]] عشان السيرفرات بتكتب [[content-type]] بأشكال مختلفة.
+
+استخدامه: تعرف حجم ملف قبل ما تنزّله ([[Content-Length]])، أو نوعه، أو إن اللينك شغال، من غير ما تستنى التنزيل.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[curl -s -o nul -w "%{http_code} %{time_total}\n" https://example.com]] مرتين، وبعدين نفس الأمر على [[http://localhost:59999]] (مفيش حد بيسمع).`, done: R`عندنا [[200 0.429653]] و [[200 0.383221]] (الوقت بالثواني ومتغيّر)، و localhost طلّع [[000]] و errorlevel 7، ومع [[-sS]] الرسالة [[curl: (7) Failed to connect to localhost:59999 after 0 ms: Could not connect to server]]. [[000]] معناها مفيش رد HTTP أصلًا.`, sol: R`~~~batch c4.bat
+@echo off
+curl -s -o nul -w "%%{http_code} %%{time_total}\n" https://example.com
+curl -s -o nul -w "%%{http_code} %%{time_total}\n" https://example.com
+curl -s -o nul -w "%%{http_code} %%{time_total}\n" http://localhost:59999
+echo errorlevel=%errorlevel%
+curl -sS -o nul http://localhost:59999
+~~~
+
+~~~text الناتج (جهاز التجربة)
+200 1.628104
+200 1.268672
+000 0.001546
+errorlevel=7
+curl: (7) Failed to connect to localhost:59999 after 1 ms: Could not connect to server
+~~~
+
+- الوقت بالثواني: هنا ١.٦ و ١.٣ ثانية، والـ done كان كاتب حوالي ٠.٤. جهاز التجربة عليه VPN، فكل طلب بيلف عليه. المرتين نفسهم مختلفين، فخد متوسط كذا مرة.
+- [[000]] = مفيش رد HTTP أصلًا. السيرفر مش موجود، فمفيش كود.
+- كود [[7]] = «مقدرتش أوصل». وخلص في ١ ملّي ثانية: الجهاز نفسه رد «مفيش حد على البورت ده» على طول.
+
+الفرق بين [[000]] بكود [[7]] و [[404]] بكود [[22]]: الأول السيرفر مش شغال، والتاني السيرفر شغال والصفحة مش موجودة.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[fetch.bat URL FILE]] بيستخدم [[curl -fsSL -m 10]]، ويحوّل الكود لرسالة: 6 «host not found»، و 7 «nobody listening»، و 22 «server returned an error»، و 28 «timed out»، ويكتب سطر في [[fetch.log]] فيه التاريخ والكود، ويخرج بنفس كود curl.`, done: R`على [[https://example.com]] [[rc=0 ok]]، و [[/nope-lab]] [[rc=22]]، و [[https://no-such-host.invalid]] [[rc=6]] (أو [[rc=28]] مع [[Resolving timed out]] لو VPN بيقفل الـ DNS زي جهاز التجربة)، و [[http://localhost:59999]] [[rc=7]]، و [[fetch.log]] فيه ٤ سطور. و 28 جرّبتها بـ [[curl -sS -m 1 https://10.255.255.1]]: [[curl: (28) Connection timed out after 1005 milliseconds]].`, sol: R`~~~batch fetch.bat
+@echo off
+setlocal
+if "%~2"=="" (echo usage: fetch.bat URL FILE& exit /b 1)
+curl -fsSL -m 10 -o "%~2" "%~1" 2> curl.err
+set "RC=%errorlevel%"
+set "MSG=curl error"
+if %RC%==0  set "MSG=ok"
+if %RC%==6  set "MSG=host not found"
+if %RC%==7  set "MSG=nobody listening"
+if %RC%==22 set "MSG=server returned an error"
+if %RC%==28 set "MSG=timed out"
+echo rc=%RC% %MSG%
+if not %RC%==0 type curl.err
+>>"%~dp0fetch.log" echo %date% %time:~0,8% rc=%RC% %MSG% %~1
+del curl.err
+exit /b %RC%
+~~~
+
+~~~text الناتج (جهاز التجربة)
+> fetch.bat https://example.com page.html
+rc=0 ok
+> fetch.bat https://example.com/nope-lab x.html
+rc=22 server returned an error
+curl: (22) The requested URL returned error: 404
+> fetch.bat https://no-such-host.invalid x.html
+rc=28 timed out
+curl: (28) Resolving timed out after 10009 milliseconds
+> fetch.bat http://localhost:59999 x.html
+rc=7 nobody listening
+curl: (7) Failed to connect to localhost:59999 after 0 ms: Could not connect to server
+~~~
+
+~~~text fetch.log
+Wed 12/23/2026  5:57:06 rc=0 ok https://example.com
+Wed 12/23/2026  5:57:09 rc=22 server returned an error https://example.com/nope-lab
+Wed 12/23/2026  5:57:19 rc=28 timed out https://no-such-host.invalid
+Wed 12/23/2026  5:57:19 rc=7 nobody listening http://localhost:59999
+~~~
+
+- [[set "RC=%errorlevel%"]] **على طول** بعد curl في سطر لوحده: أي أمر بعده ممكن يغيّره.
+- [[2> curl.err]]: رسالة curl بتتحفظ وتتطبع بس لو فيه فشل.
+- [[-m 10]]: أقصى وقت للعملية كلها ١٠ ثواني.
+
+**الدومين الغلط طلع [[28]] مش [[6]]:** الـ done متوقع [[rc=6]] ([[Could not resolve host]]). على جهاز التجربة الـ VPN بيقفل الـ DNS المباشر، فسؤال «فين no-such-host.invalid؟» مردّش خالص لحد ما الـ [[-m 10]] خلص: [[Resolving timed out after 10009 milliseconds]]. على شبكة عادية الـ DNS بيرد «مش موجود» على طول وتطلع [[6]]. عشان كده السكربت فيه رسالة للاتنين، وكلمة [[Resolving]] في رسالة الـ 28 بتقولك إن المشكلة في الـ DNS مش السيرفر.
+
+و [[28]] الحقيقي (السيرفر مبيردش): [[curl -sS -m 1 -o nul https://10.255.255.1]] طلّع [[curl: (28) Connection timed out after 1005 milliseconds]].` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[verify.bat FILE SHA256]] بيطلّع PASS أو FAIL بـ [[certutil -hashfile ... SHA256 | findstr /i /x]]. اختبره على ٣ حالات: [[echo hello lab> h.txt]] بالبصمة الصح، وبعد [[echo x>> h.txt]]، وملف مش موجود.`, done: R`البصمة الصح [[92d2ec3066fa2ade82c09998410a044a1831553446f0b7c9fa5e17acd17e14fa]] طلّعت [[PASS h.txt]] و 0، وبعد التعديل [[FAIL h.txt]] و 1، والملف المش موجود [[FAIL missing nosuch.txt]] و 2. ولو سبت certutil يتعامل لوحده مع الملف المش موجود: [[CertUtil: -hashfile command FAILED: 0x80070002 (WIN32: 2 ERROR_FILE_NOT_FOUND)]] و errorlevel سالب ([[-2147024894]]).`, sol: R`~~~batch verify.bat
+@echo off
+setlocal
+if "%~2"=="" (echo usage: verify.bat FILE SHA256& exit /b 2)
+if not exist "%~1" (echo FAIL missing %~1& exit /b 2)
+certutil -hashfile "%~1" SHA256 | findstr /i /x "%~2" >nul
+if errorlevel 1 (echo FAIL %~1& exit /b 1)
+echo PASS %~1
+exit /b 0
+~~~
+
+~~~text الاختبارات
+> echo hello lab> h.txt& certutil -hashfile h.txt SHA256
+SHA256 hash of h.txt:
+92d2ec3066fa2ade82c09998410a044a1831553446f0b7c9fa5e17acd17e14fa
+CertUtil: -hashfile command completed successfully.
+> verify.bat h.txt 92d2ec3066fa2ade82c09998410a044a1831553446f0b7c9fa5e17acd17e14fa
+PASS h.txt                     (exit 0)
+> echo x>> h.txt& verify.bat h.txt 92d2ec...14fa
+FAIL h.txt                     (exit 1)
+> verify.bat nosuch.txt 92d2ec...14fa
+FAIL missing nosuch.txt        (exit 2)
+> verify.bat h.txt
+usage: verify.bat FILE SHA256  (exit 2)
+~~~
+
+- [[certutil -hashfile]] بيطبع ٣ سطور، والبصمة لوحدها في السطر التاني. [[findstr /x]] = السطر **كله** لازم يساوي البصمة، فمفيش حاجة تتطابق بالغلط مع جزء من سطر.
+- [[/i]]: بصمات كتير بتتنشر بحروف كبيرة، و certutil بيطبع صغير.
+- حرف واحد زيادة ([[x]]) غيّر البصمة كلها.
+- **الملف المش موجود**: بنفحصه إحنا بـ [[if not exist]] الأول، عشان certutil لوحده بيطبع [[CertUtil: -hashfile command FAILED: 0x80070002 (WIN32: 2 ERROR_FILE_NOT_FOUND)]] وكود [[-2147024894]] (سالب، و [[if errorlevel 1]] مبيشوفهوش لأنه أقل من 1).
+
+كده ٣ أكواد مختلفة: [[0]] سليم، [[1]] اتغيّر، [[2]] مفيش ملف أو مفيش بصمة. أي سكربت بيستخدم [[verify.bat]] يعرف يفرّق.` },
           ],
           deep: {
             why: R`على سيرفر ويندوز أو جهاز من غير متصفح، أو جوه سكربت setup، محتاج تنزّل installer أو ملف. curl بيعمل ده من غير ما تسطّب حاجة، وبيكمّل التحميل لو النت قطع. والتحقق بالبصمة بيحميك من ملف ناقص أو ملف حد عدّل فيه (مواقع تحميل مزيفة، أو mirror اتخترق).`,
@@ -856,11 +1784,125 @@ winget export -o "%USERPROFILE%\apps.json"
 winget import -i "%USERPROFILE%\apps.json" --accept-package-agreements`,
           try: R`اعرض اللي محتاج تحديث عندك، وحدّث برنامج واحد بالـ Id بتاعه، واعمل export للستة وافتحها في notepad.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[winget upgrade --id Lab.NoSuchApp -e]] وبعدها [[echo %errorlevel%]] (آمن: مفيش برنامج بالاسم ده).`, done: R`[[No installed package found matching input criteria.]] و errorlevel [[-1978335212]]. ده رقم سالب لأن winget بيرجّع HRESULT: نفس الرقم بالـ hex [[0x8A150014]] (٢^٣٢ ناقص 1978335212). و [[winget list --id Lab.NoSuchApp -e]] بيرجّع نفس الكود.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[winget upgrade --help]] لاقي: الاسم الطويل لـ [[--all]]، والفلاج اللي بيحدّث البرامج المتثبّتة على نسخة (pinned)، واللي بيشيل النسخة القديمة بعد التحديث.`, done: R`[[-r,--recurse,--all]]، و [[--pinned,--include-pinned]] ([[Upgrade packages even if they have a non-blocking pin]])، و [[--uninstall-previous]]. وكمان [[-u,--unknown,--include-unknown]]. (winget v1.29).` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[winget export -o apps.json --accept-source-agreements]] وبعدين [[find /c "PackageIdentifier" apps.json]]، وافتح الملف واعرف شكله.`, done: R`طبع عدد البرامج اللي winget عارفها (عندنا 61)، والملف JSON فيه [[Sources]] وجوه كل مصدر [[Packages]] وكل برنامج [[PackageIdentifier]] بس من غير نسخة. ده اللي [[winget import -i]] بيسطّبه على جهاز جديد.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[winget search --id Git.Git -e]] و [[winget search git]]: عدّ الصفوف في الاتنين.`, done: R`الأولى صف واحد بالظبط ([[Git  Git.Git 2.56.0.4 winget]] وقت التجربة)، والتانية صفوف كتير لأي حاجة فيها «git» في الاسم أو الـ Id أو الـ tag. عشان كده السكربتات بتستخدم [[--id ... -e]] دايمًا.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[update-list.bat]] بيقرا [[ids.txt]] (Id في كل سطر)، ولكل واحد [[winget list --id %%i -e]] الأول: لو مش متسطّب يكتب في [[update.log]] «not installed» ويكمّل، ولو متسطّب يحدّثه بـ [[--silent --accept-package-agreements]] ويكتب الكود. التحديث الحقيقي في Sandbox، وعلى جهازك جرّبه بـ [[echo]] قدام [[winget upgrade]].`, done: R`بملف فيه [[Lab.NoSuchApp]] السطر في اللوج فيه [[-1978335212 not installed]] والسكربت كمّل للسطر اللي بعده. ومع [[echo]] بيطبع أمر التحديث لكل Id متسطّب من غير ما يغيّر حاجة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[winget upgrade --id Lab.NoSuchApp -e]] وبعدها [[echo %errorlevel%]] (آمن: مفيش برنامج بالاسم ده).`, done: R`[[No installed package found matching input criteria.]] و errorlevel [[-1978335212]]. ده رقم سالب لأن winget بيرجّع HRESULT: نفس الرقم بالـ hex [[0x8A150014]] (٢^٣٢ ناقص 1978335212). و [[winget list --id Lab.NoSuchApp -e]] بيرجّع نفس الكود.`, sol: R`~~~batch wg.bat
+@echo off
+winget list --id Lab.NoSuchApp -e --disable-interactivity
+echo list exit=%errorlevel%
+winget upgrade --id Lab.NoSuchApp -e --disable-interactivity
+echo upgrade exit=%errorlevel%
+~~~
+
+~~~text الناتج (winget v1.30)
+No installed package found matching input criteria.
+list exit=-1978335212
+No installed package found matching input criteria.
+upgrade exit=-1978335212
+~~~
+
+- winget بيرجّع HRESULT (رقم ٣٢ بت) زي برامج ويندوز الحديثة، و CMD بيعرضه كرقم سالب. [[-1978335212]] = [[0x8A150014]] (٢^٣٢ − 1978335212 = 2316632084 = 0x8A150014)، ومعناه «مفيش برنامج متسطّب بالمواصفات دي».
+- [[list]] و [[upgrade]] نفس الكود، فـ [[winget list --id X -e]] اختبار «متسطّب ولا لأ».
+- **[[if errorlevel 1]] مش هيشوف الرقم ده** لأنه سالب. افحص بـ [[if not "%errorlevel%"=="0"]] أو [[if %errorlevel% neq 0]].
+
+**فخ ظهر في التجربة:** أول تشغيل لـ [[winget upgrade --id Lab.NoSuchApp -e --accept-source-agreements]] فضل ٧ دقايق من غير ناتج لحد ما وقّفته. winget بيحدّث لستة البرامج من النت في الأول، وعلى جهاز التجربة (فيه VPN) الطلب ده علّق. بعدها بـ [[--disable-interactivity]] خلص في ثواني. في سكربت: [[--disable-interactivity]] دايمًا، عشان winget ميستناش سؤال أو شريط تقدّم.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[winget upgrade --help]] لاقي: الاسم الطويل لـ [[--all]]، والفلاج اللي بيحدّث البرامج المتثبّتة على نسخة (pinned)، واللي بيشيل النسخة القديمة بعد التحديث.`, done: R`[[-r,--recurse,--all]]، و [[--pinned,--include-pinned]] ([[Upgrade packages even if they have a non-blocking pin]])، و [[--uninstall-previous]]. وكمان [[-u,--unknown,--include-unknown]]. (winget v1.29).`, sol: R`~~~cmd
+winget upgrade --help | findstr /i /c:"--all" /c:"pinned" /c:"uninstall-previous" /c:"unknown"
+~~~
+
+~~~text الناتج (winget v1.30.320)
+  --allow-reboot                       Allows a reboot if applicable
+  -r,--recurse,--all                   Upgrade all installed packages to latest if available
+  -u,--unknown,--include-unknown       Upgrade packages even if their current version cannot be determined
+  --pinned,--include-pinned            Upgrade packages even if they have a non-blocking pin
+  --uninstall-previous                 Uninstall the previous version of the package during upgrade
+~~~
+
+- **[[--all]]**: اسمه الطويل [[--recurse]]، وفيه [[-r]] قصير.
+- **pinned**: [[--include-pinned]]: برنامج انت «ثبّته» على نسخة بـ [[winget pin add]]، وده بيحدّثه برضه لو الـ pin مش blocking.
+- **[[--uninstall-previous]]**: يشيل النسخة القديمة بعد التحديث (برامج بتتسطّب جنب بعض زي بعض الـ SDKs).
+- **[[--include-unknown]]**: برامج winget مش عارف نسختها، فمبيحدّثهاش من غير الفلاج ده.
+- [[--allow-reboot]] طلع لأن فيه كلمة [[all]] جوه [[allow]]: [[/c:"--all"]] بيدوّر على النص في أي حتة.
+
+الـ done كان مكتوب على v1.29، والنسخة هنا v1.30: نفس الفلاجات.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[winget export -o apps.json --accept-source-agreements]] وبعدين [[find /c "PackageIdentifier" apps.json]]، وافتح الملف واعرف شكله.`, done: R`طبع عدد البرامج اللي winget عارفها (عندنا 61)، والملف JSON فيه [[Sources]] وجوه كل مصدر [[Packages]] وكل برنامج [[PackageIdentifier]] بس من غير نسخة. ده اللي [[winget import -i]] بيسطّبه على جهاز جديد.`, sol: R`~~~cmd
+winget export -o apps.json --accept-source-agreements
+find /c "PackageIdentifier" apps.json
+~~~
+
+**على جهاز التجربة:** الأمر طبع سطر لكل برنامج مش هيتصدّر (زي [[Installed package is not available from any source: ...]] لبرامج متسطّبة من برا winget، و [[Exported package requires license agreement to install: ...]])، وخرج بكود [[-1]] ومكتبش [[apps.json]] خالص (والسطور دي مش منشورة هنا لأنها أسامي برامج الجهاز).
+
+الشكل اللي المفروض يطلع (من توثيق [[winget export]] على Microsoft Learn):
+
+~~~text apps.json (شكل)
+{
+  "$schema" : "https://aka.ms/winget-packages.schema.2.0.json",
+  "Sources" : [
+    {
+      "Packages" : [
+        { "PackageIdentifier" : "Git.Git" },
+        { "PackageIdentifier" : "Microsoft.VisualStudioCode" }
+      ],
+      "SourceDetails" : { "Name" : "winget", ... }
+    }
+  ]
+}
+~~~
+
+- البرامج متقسّمة حسب المصدر ([[winget]] و [[msstore]])، وكل برنامج [[PackageIdentifier]] بس من غير نسخة. [[winget import -i apps.json]] بيسطّب أحدث نسخة من كل واحد.
+- [[find /c "PackageIdentifier"]] بيعدّ البرامج اللي اتصدّرت. البرامج اللي اتسطّبت من موقعها مش من winget بتتسجّل في الرسايل ومش في الملف، فالعدد هيبقى أقل من اللي في Settings.
+- الملف ده نسخة احتياطية لـ «إيه اللي على جهازي»، و [[setup.bat]] في مشروع ٦ بيستخدم فكرته.
+
+(اتشغّل، بس على جهاز التجربة فشل بـ [[-1]]. شكل الملف من التوثيق.)` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[winget search --id Git.Git -e]] و [[winget search git]]: عدّ الصفوف في الاتنين.`, done: R`الأولى صف واحد بالظبط ([[Git  Git.Git 2.56.0.4 winget]] وقت التجربة)، والتانية صفوف كتير لأي حاجة فيها «git» في الاسم أو الـ Id أو الـ tag. عشان كده السكربتات بتستخدم [[--id ... -e]] دايمًا.`, sol: R`~~~cmd
+winget search --id Git.Git -e
+winget search git
+~~~
+
+**على جهاز التجربة** [[winget search]] علّق أكتر من دقيقة ونص من غير ناتج ووقّفته (نفس مشكلة لستة المصادر ورا الـ VPN في تمرين 1). فالأرقام من الدرس والتوثيق:
+
+~~~text المتوقع
+search --id Git.Git -e → صف واحد:  Git  Git.Git  <النسخة>  winget
+search git             → صفوف كتير: أي حاجة فيها git في الاسم أو الـ Id أو الـ tags
+~~~
+
+- [[--id]] = دوّر في الـ Id بس، و [[-e]] (exact) = المطابقة بالظبط وبنفس الحروف.
+- [[search git]] من غيرهم بيدوّر في الاسم والـ Id والـ tag والـ moniker، فبيطلع GitHub Desktop و GitKraken وغيرهم.
+- لذلك أي سكربت (install أو upgrade أو list) لازم يبقى فيه [[--id ... -e]]: من غيرهم ممكن winget يختار برنامج تاني أو يقول «لقيت كذا واحد» ويقف.
+
+النسخة على جهاز التجربة من [[reg query]] على مفتاح Uninstall بتاع Git: [[DisplayVersion    REG_SZ    2.56.1.2]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[update-list.bat]] بيقرا [[ids.txt]] (Id في كل سطر)، ولكل واحد [[winget list --id %%i -e]] الأول: لو مش متسطّب يكتب في [[update.log]] «not installed» ويكمّل، ولو متسطّب يحدّثه بـ [[--silent --accept-package-agreements]] ويكتب الكود. التحديث الحقيقي في Sandbox، وعلى جهازك جرّبه بـ [[echo]] قدام [[winget upgrade]].`, done: R`بملف فيه [[Lab.NoSuchApp]] السطر في اللوج فيه [[-1978335212 not installed]] والسكربت كمّل للسطر اللي بعده. ومع [[echo]] بيطبع أمر التحديث لكل Id متسطّب من غير ما يغيّر حاجة.`, sol: R`~~~batch update-list.bat
+@echo off
+setlocal enabledelayedexpansion
+set "W=echo winget"
+if /i "%~1"=="/real" set "W=winget"
+for /f "usebackq tokens=1" %%i in ("%~dp0ids.txt") do (
+  winget list --id %%i -e --disable-interactivity >nul 2>&1
+  set "rc=!errorlevel!"
+  if not "!rc!"=="0" (
+    >>"%~dp0update.log" echo %date% %%i !rc! not installed
+  ) else (
+    %W% upgrade --id %%i -e --silent --accept-package-agreements --disable-interactivity
+    >>"%~dp0update.log" echo %date% %%i upgrade code !errorlevel!
+  )
+)
+type "%~dp0update.log"
+~~~
+
+~~~text ids.txt
+Lab.NoSuchApp
+Git.Git
+~~~
+
+~~~text الناتج (من غير /real)
+winget upgrade --id Git.Git -e --silent --accept-package-agreements --disable-interactivity
+Wed 12/23/2026 Lab.NoSuchApp -1978335212 not installed
+Wed 12/23/2026 Git.Git upgrade code 0
+~~~
+
+- [[!errorlevel!]] بالـ [[!]] جوه البلوك: [[%errorlevel%]] كان هيتفك مرة واحدة قبل اللوب.
+- [[if not "!rc!"=="0"]] مش [[if errorlevel 1]]: كود winget سالب (تمرين 1).
+- **فخ في وضع التجربة:** [[upgrade code 0]] لـ Git مش معناه إن التحديث نجح: [[echo]] مبيغيّرش [[errorlevel]]، فالرقم ده لسه بتاع [[winget list]]. في [[/real]] الرقم بيبقى بتاع [[winget upgrade]] الحقيقي.
+
+(اتشغّل من غير [[/real]] على جهاز التجربة. التحديث الحقيقي في Windows Sandbox.)` },
           ],
           deep: {
             why: R`ويندوز مفيهوش «حدّث كل البرامج» زي [[sudo apt upgrade]] في لينكس، فكل برنامج بيحدّث نفسه بطريقته أو مبيحدّثش خالص، والبرامج القديمة (Git و Node و Python و 7-Zip) هي اللي بيبقى فيها ثغرات معروفة. winget بيخليها أمر واحد. و export و import بيوفروا عليك يوم كامل وانت بتجهز جهاز جديد.`,
@@ -1028,12 +2070,167 @@ dir
 rmdir shortcut`,
           try: R`في lab: اعمل فولدر big فيه ملفين، انقله لمكان تاني (درايف تاني لو عندك) بـ [[robocopy big D:\moved\big /E /MOVE]]، واعمل مكانه junction بنفس الاسم، وافتح [[big]] واتأكد إن الملفين ظاهرين.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir real]] و [[mklink /J jlink real]] مرتين ورا بعض، و [[echo %errorlevel%]] بعد كل واحدة.`, done: R`الأولى [[Junction created for jlink <<===>> real]] و 0، والتانية [[Cannot create a file when that file already exists.]] و 1. فسكربت بيعمل لينك لازم يفحص الأول ([[if exist jlink\]]) عشان يتشغّل مرتين من غير error.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** من CMD عادي من غير Developer Mode، جرّب الأربع أنواع: [[mklink slink.txt real\a.txt]] و [[mklink /D dlink real]] و [[mklink /H hard.txt real\a.txt]] و [[mklink /J jlink real]].`, done: R`الـ symlink بنوعيه طلّع [[You do not have sufficient privilege to perform this operation.]] و 1، والـ hard link [[Hardlink created for hard.txt <<===>> real\a.txt]] والـ junction اشتغلوا من غير أدمن. وده سبب إن [[/J]] هو اللي بتستخدمه أغلب الوقت.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** بعد الـ hard link: [[echo two>> hard.txt]] وبعدين [[type real\a.txt]]، و [[fsutil hardlink list hard.txt]].`, done: R`[[type real\a.txt]] طبع [[one]] و [[two]]: الاسمين نفس البيانات. و [[fsutil hardlink list]] طبع مسارين ([[\Users\ali\...\real\a.txt]] و [[\Users\ali\...\hard.txt]]) من غير حرف الدرايف.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت تنضيف فيه [[del /q j2]] عشان «يشيل اللينك». اعمل [[real2\k.txt]] و [[mklink /J j2 real2]] وشغّله، وبعدين [[dir /b real2]]. صلّحه.`, done: R`بعد [[del /q j2]] الأمر [[dir /b real2]] مطبعش حاجة: [[k.txt]] اتمسح من الأصل واللينك لسه موجود. الصح [[rmdir j2]] (من غير [[/s]]): بيشيل اللينك بس و [[real2\k.txt]] بيفضل.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[mklink /J jl2 C:\no\such\folder]] على فولدر مش موجود: هينجح ولا يرفض؟ وبعدها [[dir jl2]].`, done: R`نجح: [[Junction created for jl2 <<===>> C:\no\such\folder]]، و mklink مبيتأكدش إن الأصل موجود. و [[dir jl2]] طبع [[File Not Found]] و errorlevel 1. يعني لينك «مقطوع»، فافحص الأصل بـ [[if exist "target\"]] قبل ما تعمله.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[move-and-link.bat SRC DEST]]: ينقل الفولدر بـ [[robocopy /E /MOVE]] ويعمل مكانه [[mklink /J]]، ويرفض لو [[DEST]] موجود، ويعدّي بهدوء لو [[SRC]] أصلًا junction (من [[dir /al]] على الفولدر الأب)، ويكتب لوج. جرّبه على فولدرات تجربة في TEMP بس.`, done: R`أول تشغيلة الملفات ظاهرة من المكان القديم و [[dir /al]] فيه [[<JUNCTION>]]، والتانية بتطبع «already a junction» وتخرج بـ 0 من غير ما تنقل حاجة، و [[DEST]] موجود بيطلّع رسالة وكود 1. وكود robocopy من 0 لـ 7 اعتبرته نجاح (درس «robocopy نجح وسكربتك قال فشل»).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir real]] و [[mklink /J jlink real]] مرتين ورا بعض، و [[echo %errorlevel%]] بعد كل واحدة.`, done: R`الأولى [[Junction created for jlink <<===>> real]] و 0، والتانية [[Cannot create a file when that file already exists.]] و 1. فسكربت بيعمل لينك لازم يفحص الأول ([[if exist jlink\]]) عشان يتشغّل مرتين من غير error.`, sol: R`~~~cmd
+mkdir real
+mklink /J jlink real
+echo %errorlevel%
+mklink /J jlink real
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+Junction created for jlink <<===>> real
+0
+Cannot create a file when that file already exists.
+1
+~~~
+
+- [[<<===>>]] في الرسالة معناها «الاسم ده بيشاور على ده».
+- التانية رفضت: [[jlink]] موجود فعلًا (فولدر لينك). [[mklink]] مبيكتبش فوق حاجة موجودة.
+- عشان السكربت يتشغّل مرتين: [[if not exist jlink\ mklink /J jlink real]]. الـ [[\]] بتخلي الشرط على فولدر.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** من CMD عادي من غير Developer Mode، جرّب الأربع أنواع: [[mklink slink.txt real\a.txt]] و [[mklink /D dlink real]] و [[mklink /H hard.txt real\a.txt]] و [[mklink /J jlink real]].`, done: R`الـ symlink بنوعيه طلّع [[You do not have sufficient privilege to perform this operation.]] و 1، والـ hard link [[Hardlink created for hard.txt <<===>> real\a.txt]] والـ junction اشتغلوا من غير أدمن. وده سبب إن [[/J]] هو اللي بتستخدمه أغلب الوقت.`, sol: R`~~~cmd
+mklink slink.txt real\a.txt
+mklink /D dlink real
+mklink /H hard.txt real\a.txt
+mklink /J jlink2 real
+~~~
+
+~~~text الناتج (نافذة عادية، Developer Mode مقفول)
+You do not have sufficient privilege to perform this operation.
+You do not have sufficient privilege to perform this operation.
+Hardlink created for hard.txt <<===>> real\a.txt
+Junction created for jlink2 <<===>> real
+~~~
+
+| النوع | من غير أدمن؟ | بيشاور على |
+|---|---|---|
+| symlink ملف (من غير switch) | لأ (كود 1) | ملف، حتى على درايف تاني أو شبكة |
+| symlink فولدر [[/D]] | لأ (كود 1) | فولدر، حتى على شبكة |
+| hard link [[/H]] | أيوه | ملف على **نفس** الدرايف بس |
+| junction [[/J]] | أيوه | فولدر على نفس الجهاز (أي درايف محلي) |
+
+الـ symlinks محتاجة صلاحية خاصة (أدمن أو Developer Mode من Settings) لأن symlink ممكن يشاور على مكان شبكة ويخدع برامج. الـ junction بيعمل نفس الشغل للفولدرات المحلية من غير الصلاحية دي، وده سبب إن [[/J]] هو اللي بتستخدمه أغلب الوقت.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** بعد الـ hard link: [[echo two>> hard.txt]] وبعدين [[type real\a.txt]]، و [[fsutil hardlink list hard.txt]].`, done: R`[[type real\a.txt]] طبع [[one]] و [[two]]: الاسمين نفس البيانات. و [[fsutil hardlink list]] طبع مسارين ([[\Users\ali\...\real\a.txt]] و [[\Users\ali\...\hard.txt]]) من غير حرف الدرايف.`, sol: R`~~~cmd
+echo one> real\a.txt
+mklink /H hard.txt real\a.txt
+echo two>> hard.txt
+type real\a.txt
+fsutil hardlink list hard.txt
+~~~
+
+~~~text الناتج
+one
+two
+\Users\ali\AppData\Local\Temp\scratch\mk\hard.txt
+\Users\ali\AppData\Local\Temp\scratch\mk\real\a.txt
+~~~
+
+- كتبت في [[hard.txt]] وظهر في [[real\a.txt]]: الاتنين **اسمين لنفس البيانات** على الديسك، مش نسخة ولا لينك.
+- [[fsutil hardlink list]] بيطبع كل الأسامي من غير حرف الدرايف (لأن hard link لازم يبقى على نفس الدرايف).
+- تمسح واحد من الاسمين؟ التاني بيفضل والبيانات موجودة. البيانات بتتمسح لما آخر اسم يتمسح.
+
+([[fsutil hardlink list]] اشتغل من غير أدمن. المسار هنا مختصر، وفي التجربة كان فولدر في TEMP.)` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت تنضيف فيه [[del /q j2]] عشان «يشيل اللينك». اعمل [[real2\k.txt]] و [[mklink /J j2 real2]] وشغّله، وبعدين [[dir /b real2]]. صلّحه.`, done: R`بعد [[del /q j2]] الأمر [[dir /b real2]] مطبعش حاجة: [[k.txt]] اتمسح من الأصل واللينك لسه موجود. الصح [[rmdir j2]] (من غير [[/s]]): بيشيل اللينك بس و [[real2\k.txt]] بيفضل.`, sol: R`~~~cmd
+mkdir real2
+echo k> real2\k.txt
+mklink /J j2 real2
+del /q j2
+dir /b real2
+~~~
+
+~~~text الناتج
+Junction created for j2 <<===>> real2
+~~~
+
+[[dir /b real2]] مطبعش حاجة: [[k.txt]] اتمسح من الفولدر **الأصلي**. [[del /q j2]] دخل جوه اللينك ومسح الملفات اللي جواه، واللينك نفسه لسه موجود.
+
+التصليح:
+
+~~~cmd
+echo k> real2\k.txt
+rmdir j2
+dir /b real2
+if exist j2 (echo j2 still here) else (echo j2 gone)
+~~~
+
+~~~text الناتج
+k.txt
+j2 gone
+~~~
+
+[[rmdir j2]] من غير [[/s]] بيشيل اللينك بس، والملفات فضلت. **و [[rmdir /s j2]] خطر**: بيمسح اللي جوه زي [[del]]. القاعدة: اللينك بيتشال بـ [[rmdir]] (أو [[rd]]) لوحدها، والـ hard link أو الـ symlink للملف بـ [[del]].` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[mklink /J jl2 C:\no\such\folder]] على فولدر مش موجود: هينجح ولا يرفض؟ وبعدها [[dir jl2]].`, done: R`نجح: [[Junction created for jl2 <<===>> C:\no\such\folder]]، و mklink مبيتأكدش إن الأصل موجود. و [[dir jl2]] طبع [[File Not Found]] و errorlevel 1. يعني لينك «مقطوع»، فافحص الأصل بـ [[if exist "target\"]] قبل ما تعمله.`, sol: R`~~~cmd
+mklink /J jl2 C:\no\such\folder
+dir jl2
+echo %errorlevel%
+dir /al
+~~~
+
+~~~text الناتج
+Junction created for jl2 <<===>> C:\no\such\folder
+ Volume in drive C has no label.
+ Volume Serial Number is 1A2B-3C4D
+
+ Directory of C:\scratch\mk\jl2
+
+File Not Found
+1
+...
+12/23/2026  05:59 AM    <JUNCTION>     jl2 [C:\no\such\folder]
+~~~
+
+- [[mklink]] نجح من غير ما يتأكد إن الأصل موجود: هو بيكتب «اللينك ده بيشاور على المسار ده» وبس.
+- [[dir jl2]] قال [[File Not Found]] بكود [[1]]: لينك «مقطوع».
+- [[dir /al]] (a = attribute، l = reparse point) بيبيّن كل اللينكات ومسار كل واحد بين قوسين مربعين، فده أسرع طريقة تلاقي بيها لينك مقطوع: المسار اللي بين القوسين مش موجود.
+
+في السكربت: [[if not exist "%TARGET%\" (echo target missing& exit /b 1)]] قبل [[mklink]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[move-and-link.bat SRC DEST]]: ينقل الفولدر بـ [[robocopy /E /MOVE]] ويعمل مكانه [[mklink /J]]، ويرفض لو [[DEST]] موجود، ويعدّي بهدوء لو [[SRC]] أصلًا junction (من [[dir /al]] على الفولدر الأب)، ويكتب لوج. جرّبه على فولدرات تجربة في TEMP بس.`, done: R`أول تشغيلة الملفات ظاهرة من المكان القديم و [[dir /al]] فيه [[<JUNCTION>]]، والتانية بتطبع «already a junction» وتخرج بـ 0 من غير ما تنقل حاجة، و [[DEST]] موجود بيطلّع رسالة وكود 1. وكود robocopy من 0 لـ 7 اعتبرته نجاح (درس «robocopy نجح وسكربتك قال فشل»).`, sol: R`~~~batch move-and-link.bat
+@echo off
+setlocal
+if "%~2"=="" (echo usage: move-and-link.bat SRC DEST& exit /b 2)
+set "SRC=%~f1" & set "DEST=%~f2"
+set "LOG=%~dp0move-and-link.log"
+if not exist "%SRC%\" (echo no such folder: %SRC%& exit /b 1)
+dir /al "%SRC%\.." 2>nul | findstr /i /c:"<JUNCTION>     %~nx1 [" >nul && (echo already a junction: %SRC%& >>"%LOG%" echo %date% %time:~0,8% skip %SRC% already junction& exit /b 0)
+if exist "%DEST%" (echo destination exists: %DEST% - not moving& >>"%LOG%" echo %date% %time:~0,8% refused %DEST% exists& exit /b 1)
+robocopy "%SRC%" "%DEST%" /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 (echo robocopy failed with %errorlevel%& >>"%LOG%" echo %date% %time:~0,8% robocopy failed %errorlevel%& exit /b 1)
+if exist "%SRC%\" rmdir "%SRC%" 2>nul
+mklink /J "%SRC%" "%DEST%" >nul || (echo mklink failed - files are in %DEST%& exit /b 1)
+echo moved %SRC% -^> %DEST% and linked
+>>"%LOG%" echo %date% %time:~0,8% moved %SRC% to %DEST%
+exit /b 0
+~~~
+
+~~~text الناتج (فولدر تجربة في TEMP: cache فيه a.txt و sub\b.txt)
+> move-and-link.bat cache big-drive\cache
+moved C:\scratch\mk\cache -> C:\scratch\mk\big-drive\cache and linked
+> dir /b /s cache & dir /al | findstr JUNCTION
+C:\scratch\mk\cache\a.txt
+C:\scratch\mk\cache\sub
+C:\scratch\mk\cache\sub\b.txt
+12/23/2026  06:00 AM    <JUNCTION>     cache [C:\scratch\mk\big-drive\cache]
+> move-and-link.bat cache big-drive\cache
+already a junction: C:\scratch\mk\cache         (exit 0)
+> mkdir other & move-and-link.bat other big-drive\cache
+destination exists: C:\scratch\mk\big-drive\cache - not moving      (exit 1)
+> move-and-link.bat nope x
+no such folder: C:\scratch\mk\nope              (exit 1)
+~~~
+
+~~~text move-and-link.log
+Wed 12/23/2026  6:00:00 moved C:\scratch\mk\cache to C:\scratch\mk\big-drive\cache
+Wed 12/23/2026  6:00:00 skip C:\scratch\mk\cache already junction
+Wed 12/23/2026  6:00:00 refused C:\scratch\mk\big-drive\cache exists
+~~~
+
+- [[%~f1]]: المسار الكامل، عشان اللينك يتعمل بمسار مطلق مش نسبي.
+- **«already a junction»**: [[dir /al]] على الفولدر الأب ([[%SRC%\..]]) بيطبع سطر فيه [[<JUNCTION>]] واسم الفولدر لو الفولدر لينك. من غير الفحص ده، التشغيلة التانية كانت هتنقل الملفات من اللينك لنفسها.
+- **robocopy**: [[/E]] كل الفولدرات الفرعية حتى الفاضية، و [[/MOVE]] انقل وامسح من الأصل. و [[/R:1 /W:1]] محاولة واحدة زيادة بعد ثانية لو ملف مقفول، بدل الافتراضي (مليون محاولة كل ٣٠ ثانية). والكود من 0 لـ 7 نجاح، و 8 أو أكتر فشل، فـ [[if errorlevel 8]] (درس «robocopy نجح وسكربتك قال فشل»).
+- [[rmdir "%SRC%"]] بعد النقل: robocopy ممكن يسيب الفولدر الفاضي، و [[mklink]] مش هيعرف يعمل لينك بنفس الاسم وهو موجود.
+- لو [[mklink]] فشل، الرسالة بتقول الملفات راحت فين، عشان متتوهش.
+
+(اتجرّب على فولدرات تجربة في TEMP بس، زي ما التمرين بيقول.)` },
           ],
           deep: {
             why: R`درايف C بيتملي من كاشات أدوات التطوير (npm و Gradle و NuGet) وفولدرات برامج مبتسألكش تتسطب فين. لو نقلت الفولدر بإيدك، البرنامج هيدوّر عليه في مكانه القديم ويعمل واحد جديد فاضي أو يبوظ. الـ junction بيخلّي المكان القديم «باب» للجديد. وكمان مفيد تخلي كذا مشروع يشوفوا نفس الفولدر (مكتبة مشتركة أو إعدادات).`,
@@ -1223,10 +2420,83 @@ sfc /scannow
 findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log > "%USERPROFILE%\sfcdetails.txt"`,
           try: R`من Terminal (Admin): شغّل [[DISM /Online /Cleanup-Image /CheckHealth]] واقرا النتيجة، وبعدين [[sfc /verifyonly]] (فحص من غير تصليح). ولو بتعمل الصيانة بجد، شغّل خطوات المثال بالترتيب وافتح sfcdetails.txt.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من CMD عادي: [[sfc /verifyonly]] و [[DISM /Online /Cleanup-Image /CheckHealth]]، و [[echo %errorlevel%]] بعد كل واحد. (آمنين: من غير أدمن مش هيعملوا حاجة.)`, done: R`sfc طبع [[You must be an administrator running a console session in order to use the sfc utility.]] و 1، و DISM طبع [[Error: 740]] و [[Elevated permissions are required to run DISM.]] و 740. و [[net helpmsg 740]] بيقول [[The requested operation requires elevation.]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت بيعمل [[sfc /verifyonly | findstr /i "administrator"]] عشان يعرف هل محتاج أدمن، و [[findstr]] مش بيلاقي حاجة مع إن الكلمة في الرسالة. ليه؟`, done: R`errorlevel 1 من findstr: sfc بيكتب ناتجه UTF-16، فلما يتوجّه بيبقى كل حرف بعده بايت صفر (بيبان [[Y o u   m u s t]]) والكلمة متتلاقاش. اعتمد على errorlevel بتاع sfc نفسه أو افحص الأدمن قبلها بـ [[net session]]، واللوج اقراه من [[CBS.log]] بـ [[findstr /c:"[SR]"]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[repair.bat]] بيبدأ بـ [[net session >nul 2>&1 || (echo run me as admin & exit /b 1)]]، وبعدين DISM CheckHealth ثم ScanHealth ثم sfc /scannow، ويكتب كل خطوة وكودها في [[repair.log]]. شغّل جزء الفحص من نافذة عادية، والسكربت كله في نافذة أدمن أو VM.`, done: R`من نافذة عادية طبع [[run me as admin]] وخرج بـ 1 من غير ما يلمس حاجة. وفي الأدمن اللوج فيه ٣ سطور خطوات بأكوادها، وآخر سطر بيقول هل محتاج restart (من رسالة sfc، والنصوص من وثائق Microsoft).` },
-            { lvl: 'تحدي', t: R`**اشرحها:** في ٣ سطور لزميل: ليه DISM قبل sfc ومش العكس، وإيه اللي [[/RestoreHealth]] محتاجه ومش محتاجه [[/CheckHealth]].`, done: R`فيهم: sfc بياخد النسخ السليمة من الـ component store، فلو المخزن نفسه بايظ هيصلّح بنسخ بايظة، و DISM بيصلّح المخزن الأول؛ و [[/RestoreHealth]] بينزّل من Windows Update فمحتاج نت ووقت، و [[/CheckHealth]] بيقرا علامة متسجلة بس في ثواني.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من CMD عادي: [[sfc /verifyonly]] و [[DISM /Online /Cleanup-Image /CheckHealth]]، و [[echo %errorlevel%]] بعد كل واحد. (آمنين: من غير أدمن مش هيعملوا حاجة.)`, done: R`sfc طبع [[You must be an administrator running a console session in order to use the sfc utility.]] و 1، و DISM طبع [[Error: 740]] و [[Elevated permissions are required to run DISM.]] و 740. و [[net helpmsg 740]] بيقول [[The requested operation requires elevation.]].`, sol: R`~~~cmd
+sfc /verifyonly
+echo %errorlevel%
+DISM /Online /Cleanup-Image /CheckHealth
+echo %errorlevel%
+net helpmsg 740
+~~~
+
+~~~text الناتج (نافذة عادية)
+You must be an administrator running a console session in order to use the sfc utility.
+1
+
+Error: 740
+
+Elevated permissions are required to run DISM.
+Use an elevated command prompt to complete these tasks.
+740
+
+The requested operation requires elevation.
+~~~
+
+- [[sfc]] بيرجّع [[1]] لأي مشكلة، و [[DISM]] بيرجّع رقم خطأ ويندوز الحقيقي [[740]] = «محتاج elevation». و [[net helpmsg 740]] بيترجمه.
+- ولا واحد فيهم لمس حاجة: الرفض بيحصل قبل أي فحص.
+
+ملحوظة: لما ناتج [[sfc]] اتسجّل من أداة، طلع بمسافة بين كل حرف ([[Y o u   m u s t ...]])، وده موضوع التمرين اللي جاي.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت بيعمل [[sfc /verifyonly | findstr /i "administrator"]] عشان يعرف هل محتاج أدمن، و [[findstr]] مش بيلاقي حاجة مع إن الكلمة في الرسالة. ليه؟`, done: R`errorlevel 1 من findstr: sfc بيكتب ناتجه UTF-16، فلما يتوجّه بيبقى كل حرف بعده بايت صفر (بيبان [[Y o u   m u s t]]) والكلمة متتلاقاش. اعتمد على errorlevel بتاع sfc نفسه أو افحص الأدمن قبلها بـ [[net session]]، واللوج اقراه من [[CBS.log]] بـ [[findstr /c:"[SR]"]].`, sol: R`~~~cmd
+sfc /verifyonly | findstr /i "administrator"
+echo %errorlevel%
+sfc /verifyonly > sfc.txt
+certutil -encodehex -f sfc.txt sfc.hex 4 >nul
+type sfc.hex
+~~~
+
+~~~text الناتج
+1
+0d 00 0d 00 0a 00 59 00  6f 00 75 00 20 00 6d 00 ...
+~~~
+
+- [[findstr]] رجّع [[1]] (ملقاش) مع إن الكلمة في الرسالة.
+- الـ hex بيقول السبب: [[59 00 6f 00 75 00]] = [[Y]] و [[o]] و [[u]] وبعد كل حرف بايت صفر. [[sfc]] بيكتب ناتجه **UTF-16** (حرفين بايت لكل حرف) لما يتوجّه، و [[findstr]] بيدوّر على [[administrator]] بايتات ورا بعض، فمبيلاقيهاش.
+- [[certutil -encodehex ... 4]] بيطبع البايتات hex بس، وده بيكشف مشاكل الترميز دي في أي ملف.
+
+الحل: متقراش ناتج [[sfc]] بـ [[findstr]]. (١) افحص الأدمن قبلها بـ [[net session >nul 2>&1]]. (٢) اعتمد على كود [[sfc]] نفسه. (٣) النتيجة التفصيلية من [[%windir%\Logs\CBS\CBS.log]] (ملف نص عادي) بـ [[findstr /c:"[SR]"]]. و [[type sfc.txt | find "admin"]] **مش** بيحلها: اتجرّب ورجّع [[1]]، و [[type sfc.txt]] لوحده طبع الحروف بمسافات ([[Y o u   m u s t ...]]). [[type]] بيحوّل UTF-16 بس لو الملف بيبدأ بعلامة BOM ([[FF FE]])، وناتج [[sfc]] مفيهوش (الـ hex فوق بيبدأ بـ [[0d 00]]). ملف [[reg export]] فيه BOM، فـ [[type]] اشتغل معاه في درس reg. لو لازم تقرا ناتج زي ده: [[powershell -NoProfile -Command "Get-Content sfc.txt -Encoding Unicode | Select-String admin"]] طبع السطر صح.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[repair.bat]] بيبدأ بـ [[net session >nul 2>&1 || (echo run me as admin & exit /b 1)]]، وبعدين DISM CheckHealth ثم ScanHealth ثم sfc /scannow، ويكتب كل خطوة وكودها في [[repair.log]]. شغّل جزء الفحص من نافذة عادية، والسكربت كله في نافذة أدمن أو VM.`, done: R`من نافذة عادية طبع [[run me as admin]] وخرج بـ 1 من غير ما يلمس حاجة. وفي الأدمن اللوج فيه ٣ سطور خطوات بأكوادها، وآخر سطر بيقول هل محتاج restart (من رسالة sfc، والنصوص من وثائق Microsoft).`, sol: R`~~~batch repair.bat
+@echo off
+setlocal
+net session >nul 2>&1 || (echo run me as admin& exit /b 1)
+set "LOG=%~dp0repair.log"
+>>"%LOG%" echo ==== %date% %time:~0,8%
+DISM /Online /Cleanup-Image /CheckHealth
+>>"%LOG%" echo CheckHealth %errorlevel%
+DISM /Online /Cleanup-Image /ScanHealth
+>>"%LOG%" echo ScanHealth %errorlevel%
+sfc /scannow
+>>"%LOG%" echo sfc %errorlevel%
+findstr /c:"[SR]" %windir%\Logs\CBS\CBS.log | find /c "Repairing" >>"%LOG%"
+echo done - see repair.log; restart if sfc said files were repaired
+~~~
+
+~~~text الناتج من نافذة عادية على جهاز التجربة
+run me as admin
+(exit 1)
+~~~
+
+- أول سطر بعد [[setlocal]] بيقفل الباب: من غير أدمن مفيش ولا أمر صيانة بيبدأ.
+- كل خطوة الكود بتاعها بيتكتب في سطر لوحده بعدها على طول.
+- الترتيب: [[CheckHealth]] (ثواني، بيقرا علامة) ثم [[ScanHealth]] (دقايق، فحص كامل للمخزن) ثم [[sfc /scannow]] (بيصلّح ملفات النظام من المخزن).
+- آخر سطر بيعدّ سطور [[Repairing]] في الـ CBS log: لو أكتر من صفر، [[sfc]] صلّح حاجة ومحتاج restart.
+
+(اتشغّل جزء الفحص من نافذة عادية. السكربت كامل في نافذة أدمن أو VM، والمتوقع من وثائق Microsoft: [[No component store corruption detected.]] من DISM، و [[Windows Resource Protection did not find any integrity violations.]] من sfc على جهاز سليم.)` },
+            { lvl: 'تحدي', t: R`**اشرحها:** في ٣ سطور لزميل: ليه DISM قبل sfc ومش العكس، وإيه اللي [[/RestoreHealth]] محتاجه ومش محتاجه [[/CheckHealth]].`, done: R`فيهم: sfc بياخد النسخ السليمة من الـ component store، فلو المخزن نفسه بايظ هيصلّح بنسخ بايظة، و DISM بيصلّح المخزن الأول؛ و [[/RestoreHealth]] بينزّل من Windows Update فمحتاج نت ووقت، و [[/CheckHealth]] بيقرا علامة متسجلة بس في ثواني.`, sol: R`~~~text الرد لزميلك
+١) sfc بيصلّح ملف النظام البايظ بنسخة سليمة بياخدها من الـ component store (فولدر WinSxS). لو المخزن نفسه بايظ، sfc هيحط نسخة بايظة مكان البايظة، أو يقول إنه مقدرش يصلّح. فـ DISM الأول يصلّح المخزن، وبعدين sfc ياخد منه نسخ سليمة.
+٢) DISM /RestoreHealth بيجيب النسخ السليمة من Windows Update، فمحتاج نت ووقت (ممكن ٢٠ دقيقة أو أكتر)، أو مصدر محلي بـ /Source.
+٣) DISM /CheckHealth مش محتاج حاجة من دول: بيقرا علامة متسجّلة إن كان فيه فساد اتلاحظ قبل كده، في ثواني ومن غير نت.
+~~~
+
+(من وثائق Microsoft عن DISM و sfc. الأوامر نفسها محتاجة أدمن، فاللي اتجرّب هنا هو الرفض في تمرين 1.)` },
           ],
           deep: {
             why: R`ويندوز بيبدأ يعمل حاجات غريبة: برامج ويندوز نفسها بتقفل لوحدها، أو Start أو الإعدادات مش بتفتح، أو update بيفشل كل مرة، أو بعد ما الكهربا قطعت والجهاز بيعمل update. أحيانًا السبب ملفات نظام بايظة، و sfc و DISM بيصلّحوها من غير ما تفرمت أو تخسر ملفاتك وبرامجك.`,
@@ -1388,9 +2658,72 @@ chkntfs C:`,
           try: R`من CMD أدمن: شغّل [[chkdsk C: /scan]] واقرا آخر سطرين. ولو عندك فلاشة مفيهاش حاجة مهمة، جرّب [[chkdsk E: /f]] عليها (حط حرفها بدل E) بعد ما تقفل أي ملف مفتوح منها.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من CMD عادي: [[chkdsk C:]] و [[chkntfs C:]] و [[fsutil dirty query C:]]، والـ errorlevel بعد كل واحد. (قراية بس، ومن غير أدمن هيترفضوا.)`, done: R`chkdsk: [[Access Denied as you do not have sufficient privileges or]] و [[the disk may be locked by another process.]] و 3. و chkntfs: [[Cannot query state of drive C:]] و 2. و fsutil: [[Error 5: Access is denied.]] و 1. التلاتة محتاجين نافذة أدمن حتى للقراية.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[chkdsk /?]] اعرف الفرق بين [[/scan]] و [[/spotfix]] و [[/f]]، ومن وثائق Microsoft معنى أكواد الخروج 0 و 1 و 2 و 3.`, done: R`[[/scan]] فحص أونلاين والدرايف شغال، و [[/spotfix]] بيصلّح اللي اتسجل من الـ scan في ثواني (على C بيحتاج restart)، و [[/f]] تصليح كامل بيقفل الدرايف. والأكواد من الوثائق: 0 مفيش أخطاء، 1 لقى وصلّح، 2 عمل تنضيف أو محتاج [[/f]]، 3 مقدرش يفحص (وده اللي شفناه من غير أدمن).` },
-            { lvl: 'تحدي', t: R`**محاكاة:** فحص read-only على D طلّع إن فيه مشاكل، وعلى C نفس الكلام. اكتب الأمر اللي بعده لكل درايف، وإيه اللي هيحصل لو برنامج فاتح ملف من D، وإيه السؤال اللي هيطلع على C.`, done: R`D: [[chkdsk D: /f]] وهيطلب يقفل الدرايف (لو فيه ملف مفتوح هيسأل يعمل dismount أو يأجّل)، و C: [[chkdsk C: /f]] بيطلّع [[Would you like to schedule this volume to be checked the next time the system restarts? (Y/N)]] والفحص بيحصل في الـ boot. (من الدرس ووثائق Microsoft، ومتشغّلش على جهازك.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من CMD عادي: [[chkdsk C:]] و [[chkntfs C:]] و [[fsutil dirty query C:]]، والـ errorlevel بعد كل واحد. (قراية بس، ومن غير أدمن هيترفضوا.)`, done: R`chkdsk: [[Access Denied as you do not have sufficient privileges or]] و [[the disk may be locked by another process.]] و 3. و chkntfs: [[Cannot query state of drive C:]] و 2. و fsutil: [[Error 5: Access is denied.]] و 1. التلاتة محتاجين نافذة أدمن حتى للقراية.`, sol: R`~~~cmd
+chkdsk C:
+echo %errorlevel%
+chkntfs C:
+echo %errorlevel%
+fsutil dirty query C:
+echo %errorlevel%
+~~~
+
+~~~text الناتج (نافذة عادية)
+Access Denied as you do not have sufficient privileges or
+the disk may be locked by another process.
+You have to invoke this utility running in elevated mode
+and make sure the disk is unlocked.
+3
+Cannot query state of drive C:
+2
+Error 5: Access is denied.
+1
+~~~
+
+- التلاتة محتاجين أدمن حتى للقراية، لأنهم بيفتحوا الدرايف نفسه مش ملفات عليه.
+- كل واحد بيرجّع رقم مختلف لنفس السبب: [[chkdsk]] كوده [[3]] (من التوثيق: «مقدرش يفحص»)، و [[chkntfs]] [[2]]، و [[fsutil]] [[1]] ومعاه [[Error 5]] (رقم ويندوز لـ Access is denied). فمتعمّمش كود أداة على أداة تانية.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[chkdsk /?]] اعرف الفرق بين [[/scan]] و [[/spotfix]] و [[/f]]، ومن وثائق Microsoft معنى أكواد الخروج 0 و 1 و 2 و 3.`, done: R`[[/scan]] فحص أونلاين والدرايف شغال، و [[/spotfix]] بيصلّح اللي اتسجل من الـ scan في ثواني (على C بيحتاج restart)، و [[/f]] تصليح كامل بيقفل الدرايف. والأكواد من الوثائق: 0 مفيش أخطاء، 1 لقى وصلّح، 2 عمل تنضيف أو محتاج [[/f]]، 3 مقدرش يفحص (وده اللي شفناه من غير أدمن).`, sol: R`~~~cmd
+chkdsk /? | findstr /i /c:"/scan" /c:"/spotfix" /c:"/F "
+~~~
+
+~~~text الناتج
+CHKDSK [volume[[path]filename]]] [/F] [/V] [/R] [/X] [/I] [/C] [/L[:size]] [/B] [/scan] [/spotfix]
+  /F                  Fixes errors on the disk.
+                      (implies /F, when /scan not specified).
+  /scan               NTFS only: Runs an online scan on the volume
+  /forceofflinefix    NTFS only: (Must be used with "/scan")
+                      are queued for offline repair (i.e. "chkdsk /spotfix").
+  /perf               NTFS only: (Must be used with "/scan")
+  /spotfix            NTFS only: Runs spot fixing on the volume
+~~~
+
+~~~text الإجابة
+/scan     فحص أونلاين والدرايف شغال عادي. اللي بيلاقيه بيتسجّل عشان يتصلّح بعدين.
+/spotfix  بيصلّح بس اللي /scan سجّله، في ثواني. على C بيحتاج restart لأن الدرايف مستخدم.
+/f        تصليح كامل: بيقفل الدرايف (أو يأجّل للـ boot على C) ويعدّي على كل حاجة.
+الأكواد (من وثائق chkdsk على Microsoft Learn):
+0  مفيش أخطاء
+1  لقى أخطاء وصلّحها
+2  عمل تنضيف (زي garbage collection) أو محتاج /f
+3  مقدرش يفحص، أو لقى أخطاء ومصلّحهاش لأن /f مش موجود   ← ده اللي طلع في تمرين 1
+~~~
+
+الأكواد مش مكتوبة في [[chkdsk /?]]، فهي من التوثيق. ونقطة مهمة: [[/r]] (يدوّر على sectors بايظة) **بيتضمّن** [[/f]]، فمتكتبش الاتنين مع بعض على أمل إن ده «أقوى».` },
+            { lvl: 'تحدي', t: R`**محاكاة:** فحص read-only على D طلّع إن فيه مشاكل، وعلى C نفس الكلام. اكتب الأمر اللي بعده لكل درايف، وإيه اللي هيحصل لو برنامج فاتح ملف من D، وإيه السؤال اللي هيطلع على C.`, done: R`D: [[chkdsk D: /f]] وهيطلب يقفل الدرايف (لو فيه ملف مفتوح هيسأل يعمل dismount أو يأجّل)، و C: [[chkdsk C: /f]] بيطلّع [[Would you like to schedule this volume to be checked the next time the system restarts? (Y/N)]] والفحص بيحصل في الـ boot. (من الدرس ووثائق Microsoft، ومتشغّلش على جهازك.)`, sol: R`~~~text الإجابة
+D: (مش درايف النظام):
+   chkdsk D: /f
+   chkdsk محتاج يقفل الدرايف لوحده. لو برنامج فاتح ملف من D هيسأل:
+   «Chkdsk cannot run because the volume is in use by another process. Would you like to force a dismount on this volume? (Y/N)»
+   Y = البرنامج يفقد الملف المفتوح (ممكن يضيع شغل مش محفوظ)، N = هيعرض يأجّل للـ restart.
+C: (درايف النظام):
+   chkdsk C: /f
+   ويندوز شغال من C فمستحيل يتقفل، فبيسأل:
+   «Would you like to schedule this volume to be checked the next time the system restarts? (Y/N)»
+   Y = الفحص بيحصل في الـ boot قبل ما ويندوز يفتح (شاشة سودا فيها نسبة)، وده ممكن ياخد وقت على هارد كبير.
+~~~
+
+الأحسن على ويندوز 10 و 11 قبل [[/f]]: [[chkdsk C: /scan]] الأول (أونلاين، الجهاز شغال)، وبعدين [[chkdsk C: /spotfix]] لو لقى حاجة: restart قصير بدل فحص كامل.
+
+(الأسئلة بنصها من وثائق Microsoft. ولا أمر هنا اتشغّل لأنهم محتاجين أدمن وبيقفلوا الدرايف.)` },
           ],
           deep: {
             why: R`الجهاز اتقفل فجأة (كهربا أو تعليق)، أو فلاشة اتشالت من غير Eject، أو ملفات بقت مش بتفتح أو فولدر مش بيتمسح ويقولك [[The file or directory is corrupted and unreadable]]. ده غالبًا خطأ في نظام الملفات نفسه (مش في محتوى الملف)، و chkdsk هو اللي بيصلّحه.`,
@@ -1567,9 +2900,55 @@ exit`,
           try: R`من CMD أدمن: افتح diskpart واكتب [[list disk]] و [[list volume]] بس، واعرف رقم كل ديسك وحجمه، وبعدين [[exit]]. select و clean على فلاشة متأكد إن مفيهاش حاجة بس، وبعد ما تفصل أي هارد خارجي تاني.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**محاكاة:** [[list disk]] طلّع [[Disk 0  Online  476 GB]] و [[Disk 1  Online  931 GB]] و [[Disk 2  Online  28 GB]]. الفلاشة ٣٢ جيجا. أنهي رقم؟ وإيه الأمر اللي تتأكد بيه قبل [[clean]]؟`, done: R`Disk 2 (الفلاشات بتبان أقل من المكتوب عليها: ٣٢ «جيجا» بالعشري حوالي ٢٨–٢٩ GiB)، والتأكيد [[detail disk]] بعد [[select disk 2]]: لازم [[Type : USB]] والموديل بتاع الفلاشة. (مثال مخترع، diskpart متشغّلش هنا.)` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** ملف [[usb.txt]] فيه [[select disk 2]] و [[clean]] و [[create partition primary]] و [[format fs=exfat quick]] و [[assign]]، واتشغّل بـ [[diskpart /s usb.txt]] بعد ما وصّلت هارد خارجي قبل الفلاشة. إيه اللي ممكن يحصل؟`, done: R`أرقام الديسكات بتتغيّر بترتيب التوصيل، فممكن Disk 2 يبقى الهارد الخارجي و [[clean]] يمسحه من غير أي سؤال، لأن [[/s]] مفيهاش لحظة تبص فيها. فالسكربت ده بيتكتب في VM بس أو بعد [[detail disk]] يدوي كل مرة.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من وثائق Microsoft لـ diskpart: الفرق بين [[clean]] و [[clean all]]، وبين [[list disk]] و [[list volume]]، وإزاي تجرّب السكربت على ديسك وهمي ([[create vdisk]]) في VM أو Windows Sandbox بدل فلاشة حقيقية.`, done: R`[[clean]] بيمسح جدول البارتيشنات بس، و [[clean all]] بيكتب أصفار على كل sector (ساعات)؛ [[list disk]] الديسكات الفيزيائية و [[list volume]] الفوليومات بحروفها؛ و [[create vdisk file=C:\lab\test.vhdx maximum=512 type=expandable]] ثم [[attach vdisk]] بيدّيك ديسك تجرّب عليه [[clean]] و [[format]] من غير خطر. (كله من الوثائق.)` },
+            { lvl: 'سريع', t: R`**محاكاة:** [[list disk]] طلّع [[Disk 0  Online  476 GB]] و [[Disk 1  Online  931 GB]] و [[Disk 2  Online  28 GB]]. الفلاشة ٣٢ جيجا. أنهي رقم؟ وإيه الأمر اللي تتأكد بيه قبل [[clean]]؟`, done: R`Disk 2 (الفلاشات بتبان أقل من المكتوب عليها: ٣٢ «جيجا» بالعشري حوالي ٢٨–٢٩ GiB)، والتأكيد [[detail disk]] بعد [[select disk 2]]: لازم [[Type : USB]] والموديل بتاع الفلاشة. (مثال مخترع، diskpart متشغّلش هنا.)`, sol: R`~~~text الإجابة
+Disk 2.
+الفلاشة مكتوب عليها 32 GB بالعشري (32,000,000,000 بايت)، و diskpart بيعرض بالـ binary
+(GiB = 1,073,741,824 بايت): 32,000,000,000 ÷ 1,073,741,824 ≈ 29.8، ومع المساحة المحجوزة بتبان 28–29.
+الـ 476 GB ده SSD الجهاز (512 GB)، و 931 GB هارد 1 TB.
+قبل clean:
+   select disk 2
+   detail disk
+ولازم detail disk يقول Type : USB، واسم الموديل بتاع الفلاشة، والحجم ~28 GB.
+~~~
+
+ليه [[detail disk]] مش [[list disk]] بس: هارد خارجي ممكن يبقى بحجم قريب، والرقم بيتغيّر بترتيب التوصيل (التمرين اللي جاي). [[detail disk]] بيقولك النوع ([[USB]] أو [[SATA]] أو [[NVMe]]) والموديل والفوليومات اللي عليه بحروفها، فتعرف بالظبط.
+
+(مثال مخترع. [[diskpart]] متشغّلش على جهاز التجربة خالص، ومحتاج أدمن.)` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** ملف [[usb.txt]] فيه [[select disk 2]] و [[clean]] و [[create partition primary]] و [[format fs=exfat quick]] و [[assign]]، واتشغّل بـ [[diskpart /s usb.txt]] بعد ما وصّلت هارد خارجي قبل الفلاشة. إيه اللي ممكن يحصل؟`, done: R`أرقام الديسكات بتتغيّر بترتيب التوصيل، فممكن Disk 2 يبقى الهارد الخارجي و [[clean]] يمسحه من غير أي سؤال، لأن [[/s]] مفيهاش لحظة تبص فيها. فالسكربت ده بيتكتب في VM بس أو بعد [[detail disk]] يدوي كل مرة.`, sol: R`~~~text اللي ممكن يحصل
+١) أرقام الديسكات بتتوزّع بترتيب ما ويندوز شافها. الهارد الخارجي اتوصّل الأول، فممكن ياخد Disk 2 والفلاشة Disk 3.
+٢) diskpart /s usb.txt بينفّذ السطور ورا بعض من غير ما يسألك ومن غير ما تشوف list disk: select disk 2 ← clean.
+٣) clean بيمسح جدول البارتيشنات للهارد الخارجي في ثانية، وبعده create partition و format بيكتبوا فوقه. البيانات راحت.
+~~~
+
+الحماية:
+
+- متكتبش رقم ديسك ثابت في سكربت [[/s]] يتشغّل على أجهزة حقيقية.
+- لو لازم سكربت: الأول [[list disk]] و [[detail disk]] بإيدك، وبعدين اكتب الرقم في الملف وشغّله على طول، في نفس الجلسة.
+- أو اختار بالفوليوم مش بالديسك ([[select volume E]]) لو الفلاشة ليها حرف تعرفه.
+- والتجربة على VHD (التمرين اللي جاي).
+
+(مفيش تشغيل لـ [[diskpart]] هنا. السلوك من وثائق Microsoft: [[clean]] مفيهوش تأكيد.)` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من وثائق Microsoft لـ diskpart: الفرق بين [[clean]] و [[clean all]]، وبين [[list disk]] و [[list volume]]، وإزاي تجرّب السكربت على ديسك وهمي ([[create vdisk]]) في VM أو Windows Sandbox بدل فلاشة حقيقية.`, done: R`[[clean]] بيمسح جدول البارتيشنات بس، و [[clean all]] بيكتب أصفار على كل sector (ساعات)؛ [[list disk]] الديسكات الفيزيائية و [[list volume]] الفوليومات بحروفها؛ و [[create vdisk file=C:\lab\test.vhdx maximum=512 type=expandable]] ثم [[attach vdisk]] بيدّيك ديسك تجرّب عليه [[clean]] و [[format]] من غير خطر. (كله من الوثائق.)`, sol: R`~~~text الإجابة (من وثائق diskpart على Microsoft Learn)
+clean       يمسح جدول البارتيشنات (MBR أو GPT) بس. البيانات نفسها لسه على الديسك، وبرامج الاسترجاع ممكن ترجّعها. ثواني.
+clean all   يكتب أصفار على كل sector. البيانات مستحيل ترجع بالطرق العادية. ساعات على ديسك كبير.
+list disk   الديسكات الفيزيائية (أو الافتراضية): رقم، حالة، حجم، مساحة فاضية.
+list volume الفوليومات (البارتيشنات المتنسّقة) بحروفها وأساميها ونوع الـ file system.
+~~~
+
+~~~text vdisk-lab.txt (يتشغّل بـ diskpart /s vdisk-lab.txt في VM أو Windows Sandbox من نافذة أدمن)
+create vdisk file=C:\lab\test.vhdx maximum=512 type=expandable
+select vdisk file=C:\lab\test.vhdx
+attach vdisk
+create partition primary
+format fs=ntfs quick label=LAB
+assign letter=T
+list volume
+~~~
+
+- [[create vdisk]] بيعمل ملف [[.vhdx]] بحجم ٥١٢ ميجا بيكبر مع الاستخدام، و [[attach vdisk]] بيخليه يبان كديسك جديد. تجرّب عليه [[clean]] و [[format]] براحتك.
+- بعد التجربة: [[select vdisk file=C:\lab\test.vhdx]] ثم [[detach vdisk]]، وامسح الملف.
+
+(كله من الوثائق، ومتشغّلش هنا لأن [[diskpart]] ممنوع في المعمل ده.)` },
           ],
           deep: {
             why: R`فلاشة اتكتب عليها ISO (لينكس أو ويندوز بـ Rufus أو dd) بقت بتظهر بحجم صغير أو مش بتظهر خالص، أو كارت ميموري من كاميرا بقى RAW، أو الفرمتة من Explorer بتفشل. Explorer بيفرمت البارتيشن الموجود بس، و diskpart بيمسح الجدول نفسه ويبدأ من الصفر.`,
@@ -1775,10 +3154,82 @@ pnputil /add-driver D:\DriversBackup\*.inf /subdirs /install`,
           try: R`اعرض الدرايفرات اللي من برا ويندوز وعدّهم ([[pnputil /enum-drivers | find /c "Published Name"]])، واعرف درايفر كارت الشاشة من [[/enum-devices /class Display]]. ولو هتفرمت قريب: اعمل الـ export على فلاشة.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[driverquery /fo csv /nh > drv.csv]] و [[find /c /v "" drv.csv]]، وبعدين [[driverquery /fo csv | findstr /i /c:"File System" | find /c /v ""]].`, done: R`على جهاز التجربة 467 درايفر منهم 41 نوعهم File System (زي NTFS و FAT). [[/nh]] شالت سطر العناوين فالعدد = عدد الدرايفرات.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[pnputil /enum-drivers | find /c "Published Name"]] جنب رقم [[driverquery]]. ليه الفرق كبير؟`, done: R`pnputil طلّع 125 و driverquery 467: pnputil بيعرض باكدجات الدرايفرات اللي اتضافت للـ driver store من برا ([[oemNN.inf]])، و driverquery كل الدرايفرات المسجلة ومنها مئات من ويندوز نفسه. الـ backup قبل الفرمتة محتاج الـ 125 بس.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[driverquery /nosuch]] و [[pnputil /enum-drivers /class Nosuchclass]]، و errorlevel بعد كل واحد.`, done: R`driverquery: [[ERROR: Invalid argument/option - '/nosuch'.]] و 1. و pnputil: [[No published driver packages were found on the system.]] و errorlevel **0**: «ملقيتش» مش فشل عنده، فسكربت بيعتمد على الكود هيفتكر إن فيه درايفرات.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[drivers-report.bat]] بيعمل فولدر باسم فيه التاريخ (درس «%time% فيه مسافة و %date% فيه /»)، وجواه [[driverquery /v /fo csv]] و [[pnputil /enum-drivers]] و [[pnputil /enum-devices /problem]]، ويطبع في الآخر عدد الأجهزة اللي فيها مشكلة.`, done: R`الفولدر فيه ٣ ملفات، والسطر الأخير بيقول عدد المشاكل ([[find /c "Instance ID"]] على ملف [[/problem]]، عندنا 0)، وتشغيله مرتين في نفس اليوم مبيمسحش التقرير الأول (اسم بالوقت أو لاحقة).` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[driverquery /fo csv /nh > drv.csv]] و [[find /c /v "" drv.csv]]، وبعدين [[driverquery /fo csv | findstr /i /c:"File System" | find /c /v ""]].`, done: R`على جهاز التجربة 467 درايفر منهم 41 نوعهم File System (زي NTFS و FAT). [[/nh]] شالت سطر العناوين فالعدد = عدد الدرايفرات.`, sol: R`~~~cmd
+driverquery /fo csv /nh > drv.csv
+find /c /v "" drv.csv
+driverquery /fo csv | findstr /i /c:"File System" | find /c /v ""
+~~~
+
+~~~text الناتج (جهاز التجربة)
+---------- DRV.CSV: 466
+41
+~~~
+
+- ٤٦٦ درايفر (الـ done كان ٤٦٧ وقت ما اتكتب: درايفر اتشال أو اتضاف من ساعتها). [[/nh]] شالت سطر العناوين فالعدد = عدد الدرايفرات.
+- ٤١ نوعهم [[File System]]: درايفرات بتفهم أنواع الديسكات والفلاتر اللي فوقها (NTFS و FAT و exFAT و ReFS، وفلاتر زي الـ antivirus).
+
+لو عايز الأنواع التانية: العمود التالت في الـ CSV هو النوع ([[Kernel]] و [[File System]]).` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[pnputil /enum-drivers | find /c "Published Name"]] جنب رقم [[driverquery]]. ليه الفرق كبير؟`, done: R`pnputil طلّع 125 و driverquery 467: pnputil بيعرض باكدجات الدرايفرات اللي اتضافت للـ driver store من برا ([[oemNN.inf]])، و driverquery كل الدرايفرات المسجلة ومنها مئات من ويندوز نفسه. الـ backup قبل الفرمتة محتاج الـ 125 بس.`, sol: R`~~~cmd
+pnputil /enum-drivers | find /c "Published Name"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+128
+~~~
+
+- [[pnputil]] = ١٢٨، و [[driverquery]] = ٤٦٦.
+- [[pnputil /enum-drivers]] بيعرض **باكدجات** الدرايفرات اللي اتضافت للـ driver store من برا ويندوز (كل واحد اسمه [[oemNN.inf]]): كارت الشاشة والصوت والواي فاي والطابعة.
+- [[driverquery]] بيعرض كل **خدمة درايفر** متسجّلة، ومنها مئات جاية مع ويندوز نفسه، وباكدج واحد ممكن يسجّل كذا درايفر.
+- الباك أب قبل الفرمتة محتاج الـ ١٢٨ دول بس: [[pnputil /export-driver * C:\drivers-backup]] (من التوثيق، محتاج أدمن).` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[driverquery /nosuch]] و [[pnputil /enum-drivers /class Nosuchclass]]، و errorlevel بعد كل واحد.`, done: R`driverquery: [[ERROR: Invalid argument/option - '/nosuch'.]] و 1. و pnputil: [[No published driver packages were found on the system.]] و errorlevel **0**: «ملقيتش» مش فشل عنده، فسكربت بيعتمد على الكود هيفتكر إن فيه درايفرات.`, sol: R`~~~cmd
+driverquery /nosuch
+echo %errorlevel%
+pnputil /enum-drivers /class Nosuchclass
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+ERROR: Invalid argument/option - '/nosuch'.
+Type "DRIVERQUERY /?" for usage.
+1
+Microsoft PnP Utility
+
+No published driver packages were found on the system.
+0
+~~~
+
+[[pnputil]] اعتبر «ملقيتش درايفرات من النوع ده» نتيجة عادية بكود [[0]]، حتى لو اسم الـ class نفسه غلط. سكربت كاتب [[pnputil ... /class Net && echo found drivers]] هيطبع «found» وهو ملقاش حاجة. افحص الناتج نفسه: [[find /c "Published Name"]] أكبر من صفر.
+
+ونفس السلوك مع [[pnputil /enum-devices /problem]] على جهاز سليم: [[No devices were found on the system.]] بكود [[0]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[drivers-report.bat]] بيعمل فولدر باسم فيه التاريخ (درس «%time% فيه مسافة و %date% فيه /»)، وجواه [[driverquery /v /fo csv]] و [[pnputil /enum-drivers]] و [[pnputil /enum-devices /problem]]، ويطبع في الآخر عدد الأجهزة اللي فيها مشكلة.`, done: R`الفولدر فيه ٣ ملفات، والسطر الأخير بيقول عدد المشاكل ([[find /c "Instance ID"]] على ملف [[/problem]]، عندنا 0)، وتشغيله مرتين في نفس اليوم مبيمسحش التقرير الأول (اسم بالوقت أو لاحقة).`, sol: R`~~~batch drivers-report.bat
+@echo off
+setlocal
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "D=%~dp0drivers-%%d"
+mkdir "%D%" || exit /b 1
+driverquery /v /fo csv > "%D%\driverquery.csv"
+pnputil /enum-drivers > "%D%\store-drivers.txt"
+pnputil /enum-devices /problem > "%D%\problem-devices.txt"
+for /f %%n in ('find /c "Instance ID" ^< "%D%\problem-devices.txt"') do set "P=%%n"
+echo saved to %D%
+echo devices with problems: %P%
+~~~
+
+~~~text الناتج: تشغيلتين ورا بعض
+saved to C:\lab\drivers-20261223-060816
+devices with problems: 0
+> dir /b /ad drivers-*
+drivers-20261223-060816
+drivers-20261223-060824
+> (جوه كل فولدر)
+driverquery.csv
+problem-devices.txt
+store-drivers.txt
+~~~
+
+- اسم الفولدر فيه الوقت لحد الثانية، فتشغيلتين = فولدرين.
+- [[find /c "Instance ID" ^< file]]: [[find]] بياخد الملف من [[<]] بدل اسمه، فبيطبع الرقم لوحده من غير سطر [[---------- FILE:]]، و [[for /f]] بياخده على طول. الـ [[^]] عشان [[<]] جوه أمر [[for /f]].
+- كل جهاز فيه مشكلة ليه سطر [[Instance ID:]] في ناتج [[/problem]]، فعدّها = عدد الأجهزة. هنا [[0]].
+- التاريخ من PowerShell مش [[%date%]]: شكل [[%date%]] بيتغيّر مع اللغة (درس «%time% فيه مسافة و %date% فيه /»).` },
           ],
           deep: {
             why: R`بعد الفرمتة ويندوز بيلاقي أغلب الدرايفرات لوحده بس مش كلها: التاتش باد، أو كارت واي فاي معين (فمفيش نت أصلًا عشان تنزّل الدرايفر)، أو أزرار اللابتوب، أو الصوت. لو معاك فولدر الباك أب، أمر واحد بيرجّعهم. وكمان العرض بيوريك درايفر مش موقّع أو جهاز من غير درايفر قبل ما يعمل مشكلة.`,
@@ -2011,12 +3462,116 @@ sc query state= all type= service | find /c "SERVICE_NAME"`,
           try: R`اعرض الخدمات الشغالة، واعرف حالة وإعدادات Windows Update ([[wuauserv]]) و Remote Registry ([[RemoteRegistry]]) بـ query و qc. ولو الطباعة معلّقة عندك: من CMD أدمن وقّف Spooler وشغّله تاني.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[sc query NoSuchLabSvc]] و [[echo %errorlevel%]].`, done: R`[[[SC] EnumQueryServicesStatus:OpenService FAILED 1060:]] وتحتها [[The specified service does not exist as an installed service.]]، و errorlevel 1060. فـ [[if errorlevel 1060]] في سكربت معناها «مش متسطّبة».` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من غير ما تفتح services.msc: الاسم القصير لـ «Print Spooler»، والاسم الظاهر لـ [[wuauserv]].`, done: R`[[sc getkeyname "Print Spooler"]] طبع [[Name = Spooler]]، و [[sc getdisplayname wuauserv]] طبع [[Name = Windows Update]]. الأوامر كلها بتاخد الاسم القصير.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[sc qc Spooler | findstr /i "START_TYPE SERVICE_START_NAME"]] و [[sc qc wuauserv | findstr /i "START_TYPE"]].`, done: R`Spooler: [[START_TYPE : 2 AUTO_START]] و [[SERVICE_START_NAME : LocalSystem]]. و wuauserv: [[3 DEMAND_START]]، يعني Windows Update مش بتشتغل مع الجهاز، حاجة بتطلبها لما تحتاجها.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ بتلات طرق: [[sc query | find /c "SERVICE_NAME"]] و [[sc query state= all type= service | find /c "SERVICE_NAME"]] و [[net start | find /c /v ""]]. ليه التلاتة مختلفين؟`, done: R`عندنا 149 و 311 و 154: [[sc query]] لوحده الشغالة بس، و [[state= all]] الشغالة والمتوقفة، و [[net start]] الشغالة بس بس فيه سطر عنوان وسطر [[The command completed successfully.]] وسطور فاضية. و [[state=all]] لازقة اتقبلت برضه على ويندوز 11 وطلّعت 311.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** Spooler شغالة، وكتبت [[net start Spooler]]. توقّع الرسالة من غير ما تشغّله، واتأكد بـ [[net helpmsg 2182]].`, done: R`[[The requested service has already been started.]] وتحتها [[More help is available by typing NET HELPMSG 2182.]]: مش مشكلة حقيقية، بس جاية في شكل error، فسكربت التشغيل يتأكد بـ [[sc query ... | findstr RUNNING]] الأول بدل ما يقرا الرسالة. (الـ start نفسه متشغّلش هنا؛ النص من [[net helpmsg 2182]].)` },
-            { lvl: 'تحدي', t: R`**ابني:** [[svc-check.bat]] بياخد أسامي خدمات كتير ([[shift]] و [[goto]])، ولكل واحدة يطبع سطر: الاسم والحالة ونوع التشغيل من [[for /f "tokens=4"]] على [[sc query]] و [[sc qc]]، والمش متسطّبة يطبع «not installed (1060)».`, done: R`[[svc-check.bat Spooler wuauserv NoSuchLabSvc]] طبع [[Spooler: RUNNING AUTO_START]] و [[wuauserv: STOPPED DEMAND_START]] و [[NoSuchLabSvc: not installed (1060)]]، من غير ولا start أو stop.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[sc query NoSuchLabSvc]] و [[echo %errorlevel%]].`, done: R`[[[SC] EnumQueryServicesStatus:OpenService FAILED 1060:]] وتحتها [[The specified service does not exist as an installed service.]]، و errorlevel 1060. فـ [[if errorlevel 1060]] في سكربت معناها «مش متسطّبة».`, sol: R`~~~cmd
+sc query NoSuchLabSvc
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+[SC] EnumQueryServicesStatus:OpenService FAILED 1060:
+
+The specified service does not exist as an installed service.
+1060
+~~~
+
+[[sc]] بيرجّع رقم خطأ ويندوز الحقيقي، فـ [[1060]] = «الخدمة مش متسطّبة»، و [[5]] = «مش مسموحلك»، و [[0]] = تمام. وده بيسهّل السكربت: [[if errorlevel 1060]] معناها «1060 أو أكتر»، فالأأمن [[if %errorlevel%==1060]] لو عايز السبب ده بالظبط.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** من غير ما تفتح services.msc: الاسم القصير لـ «Print Spooler»، والاسم الظاهر لـ [[wuauserv]].`, done: R`[[sc getkeyname "Print Spooler"]] طبع [[Name = Spooler]]، و [[sc getdisplayname wuauserv]] طبع [[Name = Windows Update]]. الأوامر كلها بتاخد الاسم القصير.`, sol: R`~~~cmd
+sc getkeyname "Print Spooler"
+sc getdisplayname wuauserv
+~~~
+
+~~~text الناتج
+[SC] GetServiceKeyName SUCCESS
+Name = Spooler
+[SC] GetServiceDisplayName SUCCESS
+Name = Windows Update
+~~~
+
+- كل خدمة ليها اسمين: الظاهر (اللي في services.msc) والقصير (key name). [[sc]] و [[net start]] بياخدوا القصير.
+- [[getkeyname]] من الظاهر للقصير، و [[getdisplayname]] العكس.
+- الاسم الظاهر فيه مسافة، فلازم بين علامات تنصيص.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[sc qc Spooler | findstr /i "START_TYPE SERVICE_START_NAME"]] و [[sc qc wuauserv | findstr /i "START_TYPE"]].`, done: R`Spooler: [[START_TYPE : 2 AUTO_START]] و [[SERVICE_START_NAME : LocalSystem]]. و wuauserv: [[3 DEMAND_START]]، يعني Windows Update مش بتشتغل مع الجهاز، حاجة بتطلبها لما تحتاجها.`, sol: R`~~~cmd
+sc qc Spooler | findstr /i "START_TYPE SERVICE_START_NAME"
+sc qc wuauserv | findstr /i "START_TYPE"
+~~~
+
+~~~text الناتج
+        START_TYPE         : 2   AUTO_START
+        SERVICE_START_NAME : LocalSystem
+        START_TYPE         : 3   DEMAND_START
+~~~
+
+- [[qc]] = query config: الإعدادات، مش الحالة.
+- Spooler [[AUTO_START]] (بتقوم مع الجهاز) بحساب [[LocalSystem]] (أعلى صلاحية).
+- wuauserv [[DEMAND_START]] (= Manual): ويندوز بيشغّلها لما يحتاج يدوّر على تحديثات، وبتقف لوحدها بعدها. فلو لقيتها [[STOPPED]] ده طبيعي.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ بتلات طرق: [[sc query | find /c "SERVICE_NAME"]] و [[sc query state= all type= service | find /c "SERVICE_NAME"]] و [[net start | find /c /v ""]]. ليه التلاتة مختلفين؟`, done: R`عندنا 149 و 311 و 154: [[sc query]] لوحده الشغالة بس، و [[state= all]] الشغالة والمتوقفة، و [[net start]] الشغالة بس بس فيه سطر عنوان وسطر [[The command completed successfully.]] وسطور فاضية. و [[state=all]] لازقة اتقبلت برضه على ويندوز 11 وطلّعت 311.`, sol: R`~~~cmd
+sc query | find /c "SERVICE_NAME"
+sc query state= all type= service | find /c "SERVICE_NAME"
+sc query state=all type= service | find /c "SERVICE_NAME"
+net start | find /c /v ""
+~~~
+
+~~~text الناتج (جهاز التجربة)
+146
+312
+312
+151
+~~~
+
+- [[sc query]] لوحده: الخدمات **الشغالة** بس (١٤٦).
+- [[state= all]]: الشغالة والواقفة (٣١٢). الصيغة الرسمية فيها مسافة **بعد** [[=]]، و [[state=all]] لازقة اتقبلت برضه على ويندوز 11.
+- [[net start]]: الشغالة برضه، بس الرقم [[151]] = ١٤٦ وكمان سطر العنوان ([[These Windows services are started:]]) وسطور فاضية وسطر [[The command completed successfully.]]. [[find /c /v ""]] بيعدّ كل السطور.
+
+الأرقام عندك هتبقى غير دي، لأن عدد الخدمات الشغالة بيتغيّر من دقيقة للتانية (خدمات Manual بتقوم وتقف).` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** Spooler شغالة، وكتبت [[net start Spooler]]. توقّع الرسالة من غير ما تشغّله، واتأكد بـ [[net helpmsg 2182]].`, done: R`[[The requested service has already been started.]] وتحتها [[More help is available by typing NET HELPMSG 2182.]]: مش مشكلة حقيقية، بس جاية في شكل error، فسكربت التشغيل يتأكد بـ [[sc query ... | findstr RUNNING]] الأول بدل ما يقرا الرسالة. (الـ start نفسه متشغّلش هنا؛ النص من [[net helpmsg 2182]].)`, sol: R`~~~cmd
+net helpmsg 2182
+sc query Spooler | findstr STATE
+~~~
+
+~~~text الناتج
+The requested service has already been started.
+        STATE              : 4  RUNNING
+~~~
+
+التوقع لـ [[net start Spooler]] والخدمة شغالة:
+
+~~~text
+The requested service has already been started.
+
+More help is available by typing NET HELPMSG 2182.
+~~~
+
+- ده مش عطل: الحالة المطلوبة (شغالة) موجودة. بس [[net]] بيطبعها في شكل خطأ وبيرجّع [[2]].
+- سكربت التشغيل الصح يسأل الأول: [[sc query Spooler | findstr RUNNING >nul || net start Spooler]]. كده مفيش رسالة خطأ لو شغالة.
+
+([[net start Spooler]] نفسه متشغّلش لأنه محتاج أدمن ومش آمن في المعمل. الرسالة من [[net helpmsg 2182]]، والحالة من [[sc query]].)` },
+            { lvl: 'تحدي', t: R`**ابني:** [[svc-check.bat]] بياخد أسامي خدمات كتير ([[shift]] و [[goto]])، ولكل واحدة يطبع سطر: الاسم والحالة ونوع التشغيل من [[for /f "tokens=4"]] على [[sc query]] و [[sc qc]]، والمش متسطّبة يطبع «not installed (1060)».`, done: R`[[svc-check.bat Spooler wuauserv NoSuchLabSvc]] طبع [[Spooler: RUNNING AUTO_START]] و [[wuauserv: STOPPED DEMAND_START]] و [[NoSuchLabSvc: not installed (1060)]]، من غير ولا start أو stop.`, sol: R`~~~batch svc-check.bat
+@echo off
+setlocal
+if "%~1"=="" (echo usage: svc-check.bat NAME [NAME...]& exit /b 2)
+:next
+if "%~1"=="" exit /b 0
+sc query "%~1" >nul 2>&1
+if errorlevel 1060 (echo %~1: not installed ^(1060^)& shift & goto next)
+set "st=" & set "tp="
+for /f "tokens=4" %%s in ('sc query "%~1" ^| findstr /c:"STATE"') do set "st=%%s"
+for /f "tokens=4" %%t in ('sc qc "%~1" ^| findstr /c:"START_TYPE"') do set "tp=%%t"
+echo %~1: %st% %tp%
+shift
+goto next
+~~~
+
+~~~text الناتج: svc-check.bat Spooler wuauserv NoSuchLabSvc
+Spooler: RUNNING AUTO_START
+wuauserv: STOPPED DEMAND_START
+NoSuchLabSvc: not installed (1060)
+~~~
+
+- [[shift]] و [[goto next]]: كل لفة بتاخد [[%1]] وتزحزح الباقي، لحد ما [[%1]] يبقى فاضي.
+- [[tokens=4]]: [[STATE]] (1) [[:]] (2) [[4]] (3) [[RUNNING]] (4). ونفس العدّ في [[START_TYPE : 2 AUTO_START]].
+- [[set "st=" & set "tp="]] في أول كل خدمة: من غيرها خدمة مالهاش سطر هتاخد قيمة اللي قبلها.
+- [[^(1060^)]]: الأقواس جوه بلوك [[if]] محتاجة [[^]].
+- مفيش ولا [[start]] أو [[stop]] في السكربت.` },
           ],
           deep: {
             why: R`خدمة معلّقة (الطباعة واقفة، أو Docker مش بيقوم، أو Windows Update واقف على نسبة)، أو قاعدة بيانات متسطبة (MySQL أو PostgreSQL أو SQL Server) شغالة على طول وبتاكل رام وانت محتاجها وقت الشغل بس، أو تتأكد إن خدمة زي Remote Registry متقفلة. من الترمنال أسرع من [[services.msc]]، وبيتحط في سكربت.`,
@@ -2244,10 +3799,90 @@ w32tm /resync
 w32tm /config /manualpeerlist:"time.windows.com,0x9 pool.ntp.org,0x9" /syncfromflags:manual /update`,
           try: R`قيس الفرق بين ساعتك و time.windows.com بالـ stripchart، وشوف آخر مزامنة من [[/query /status]]. لو الفرق أكتر من ثانيتين أو [[Last Successful Sync Time: unspecified]]: من CMD أدمن اعمل [[/resync]] وقيس تاني.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[w32tm /query /status | findstr /b "Source Stratum Last"]]: الجهاز بياخد الوقت منين وآخر مزامنة إمتى.`, done: R`عندنا [[Source: time.windows.com,0x9]] و [[Stratum: 5 (secondary reference - syncd by (S)NTP)]] و [[Last Successful Sync Time:]] بتاريخ النهارده. لو [[Stratum: 0]] و [[unspecified]] يبقى عمره ما اتزامن.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** من CMD عادي [[w32tm /query /source]] و [[echo %errorlevel%]]. وحوّل الرقم لـ hex.`, done: R`[[The following error occurred: Access is denied. (0x80070005)]] و errorlevel [[-2147024891]]، وده نفس [[0x80070005]] (٢^٣٢ ناقص 2147024891). يعني [[/status]] مسموح من نافذة عادية و [[/source]] لأ على الجهاز ده.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[w32tm /stripchart /computer:time.windows.com /samples:2 /dataonly]]، وبعدين نفس الأمر على [[no-such-host.invalid]].`, done: R`سطرين زي [[18:40:07, -00.2272594s]] (ساعتك متأخرة حوالي ٢٢٧ ملّي ثانية، طبيعي)، والاسم الغلط طبع [[The following error occurred: No such host is known. (0x80072AF9)]].` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[clock-ok.bat]] بياخد عينة واحدة من stripchart، ويطلّع الفرق بـ [[for /f "tokens=2"]] على السطر اللي بيبدأ بساعة ([[findstr /r "^[0-9][0-9]:"]])، ويقول OK لو أقل من ثانية و «سنكرن الساعة» لو أكتر. الثواني فيها كسور، فقارن الجزء الصحيح كنص.`, done: R`طبع [[offset=-00.1911247s]] وبعدين OK. الجزء قبل النقطة ([[-00]] أو [[+00]]) هو اللي بتقارنه، لأن [[set /a]] مبيعرفش كسور، و [[00]] و [[-00]] الاتنين أقل من ثانية.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[w32tm /query /status | findstr /b "Source Stratum Last"]]: الجهاز بياخد الوقت منين وآخر مزامنة إمتى.`, done: R`عندنا [[Source: time.windows.com,0x9]] و [[Stratum: 5 (secondary reference - syncd by (S)NTP)]] و [[Last Successful Sync Time:]] بتاريخ النهارده. لو [[Stratum: 0]] و [[unspecified]] يبقى عمره ما اتزامن.`, sol: R`~~~cmd
+w32tm /query /status | findstr /b "Source Stratum Last"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Stratum: 5 (secondary reference - syncd by (S)NTP)
+Last Successful Sync Time: 12/23/2026 3:49:24 AM
+Source: time.windows.com,0x9
+~~~
+
+- **Source**: الجهاز بياخد الوقت من [[time.windows.com]]، و [[0x9]] flags للطريقة (client + special interval).
+- **Stratum [[5]]**: بعده عن الساعة الذرية: ١ = سيرفر متوصل بساعة مرجعية، وكل خطوة بتزوّد ١.
+- **Last Successful Sync Time**: النهارده، فالساعة متزامنة.
+- [[findstr /b]] = السطر **بيبدأ** بأي كلمة من التلاتة (المسافة بين الكلمات = «أو»).
+
+لو [[Source: Local CMOS Clock]] و [[Stratum: 0 (unspecified)]] يبقى عمره ما اتزامن، والجهاز ماشي على ساعة اللوحة الأم.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** من CMD عادي [[w32tm /query /source]] و [[echo %errorlevel%]]. وحوّل الرقم لـ hex.`, done: R`[[The following error occurred: Access is denied. (0x80070005)]] و errorlevel [[-2147024891]]، وده نفس [[0x80070005]] (٢^٣٢ ناقص 2147024891). يعني [[/status]] مسموح من نافذة عادية و [[/source]] لأ على الجهاز ده.`, sol: R`~~~cmd
+w32tm /query /source
+echo %errorlevel%
+~~~
+
+~~~text الناتج (نافذة عادية)
+The following error occurred: Access is denied. (0x80070005)
+-2147024891
+~~~
+
+- [[-2147024891]] = [[0x80070005]]: لأن ٢^٣٢ − 2147024891 = 2147942405 = [[0x80070005]].
+- [[0x8007....]] معناها «رقم خطأ ويندوز عادي جوه HRESULT»، والجزء الأخير [[0005]] = 5 = Access is denied. فـ [[net helpmsg 5]] بيقول نفس الكلام.
+- [[/status]] اشتغل و [[/source]] لأ على نفس النافذة: الصلاحيات في [[w32tm]] مختلفة من سؤال للتاني.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[w32tm /stripchart /computer:time.windows.com /samples:2 /dataonly]]، وبعدين نفس الأمر على [[no-such-host.invalid]].`, done: R`سطرين زي [[18:40:07, -00.2272594s]] (ساعتك متأخرة حوالي ٢٢٧ ملّي ثانية، طبيعي)، والاسم الغلط طبع [[The following error occurred: No such host is known. (0x80072AF9)]].`, sol: R`~~~cmd
+w32tm /stripchart /computer:time.windows.com /samples:2 /dataonly
+w32tm /stripchart /computer:no-such-host.invalid /samples:1 /dataonly
+~~~
+
+~~~text الناتج (جهاز التجربة، مرتين في أوقات مختلفة)
+المحاولة الأولى:
+The following error occurred: No such host is known. (0x80072AF9)
+The following error occurred: No such host is known. (0x80072AF9)
+
+المحاولة التانية (time.windows.com اتعرف):
+Tracking time.windows.com [51.145.123.29:123].
+Collecting 1 samples.
+The current time is 12/23/2026 6:10:09 AM.
+06:10:09, error: 0x800705B4
+~~~
+
+- الاسم الغلط: [[No such host is known. (0x80072AF9)]]، زي ما الـ done قال.
+- لكن [[time.windows.com]] كمان فشل على جهاز التجربة: مرة الاسم متعرفش (الـ VPN بيقفل أغلب الـ DNS المباشر)، ومرة اتعرف بس العينة طلعت [[error: 0x800705B4]] = timeout (الـ VPN مش بيعدّي NTP على بورت 123). ونفس الكلام على عناوين NTP بالأرقام.
+- على شبكة عادية هتطلع سطور زي [[18:40:07, -00.2272594s]] (من تشغيل الدرس الأول): الساعة متأخرة ٠.٢٢ ثانية.
+
+**فخ:** [[w32tm /stripchart]] رجّع كود [[0]] حتى والعينة [[error]]. السكربت لازم يقرا السطر نفسه مش الكود (التمرين اللي جاي).` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[clock-ok.bat]] بياخد عينة واحدة من stripchart، ويطلّع الفرق بـ [[for /f "tokens=2"]] على السطر اللي بيبدأ بساعة ([[findstr /r "^[0-9][0-9]:"]])، ويقول OK لو أقل من ثانية و «سنكرن الساعة» لو أكتر. الثواني فيها كسور، فقارن الجزء الصحيح كنص.`, done: R`طبع [[offset=-00.1911247s]] وبعدين OK. الجزء قبل النقطة ([[-00]] أو [[+00]]) هو اللي بتقارنه، لأن [[set /a]] مبيعرفش كسور، و [[00]] و [[-00]] الاتنين أقل من ثانية.`, sol: R`~~~batch clock-ok.bat
+@echo off
+setlocal
+set "off="
+for /f "tokens=2" %%o in ('w32tm /stripchart /computer:%~1 /samples:1 /dataonly ^| findstr /r "^[0-9][0-9]:"') do set "off=%%o"
+if not defined off (echo no sample from %~1& exit /b 2)
+echo offset=%off%
+if "%off:~0,1%"=="e" (echo no sample: %off%& exit /b 2)
+set "whole=%off:~0,3%"
+if "%whole%"=="-00" (echo OK& exit /b 0)
+if "%whole%"=="+00" (echo OK& exit /b 0)
+echo clock is off by more than a second - sync it
+exit /b 1
+~~~
+
+~~~text الناتج الحقيقي على جهاز التجربة (الـ VPN بيقفل NTP)
+> clock-ok.bat 216.239.35.0
+offset=error:
+no sample: error:
+(exit 2)
+~~~
+
+~~~text اختبار المنطق: w32tm.bat وهمي في الفولدر بيطبع "18:40:07, %FAKE_OFF%"
+FAKE_OFF=-00.1911247s  → offset=-00.1911247s  OK                                         (exit 0)
+FAKE_OFF=+00.0034511s  → offset=+00.0034511s  OK                                         (exit 0)
+FAKE_OFF=+03.5512200s  → offset=+03.5512200s  clock is off by more than a second - sync it (exit 1)
+FAKE_OFF=-12.0000000s  → offset=-12.0000000s  clock is off by more than a second - sync it (exit 1)
+~~~
+
+- [[findstr /r "^[0-9][0-9]:"]] بياخد سطر العينة بس (بيبدأ بساعة)، و [[tokens=2]] بالمسافات بياخد الفرق.
+- [[set /a]] مبيعرفش كسور، فبنقارن أول ٣ حروف كنص: [[-00]] أو [[+00]] = أقل من ثانية.
+- **حالة الـ error**: سطر العينة الفاشلة [[06:10:09, error: 0x800705B4]] بيبدأ بساعة برضه، فالـ token التاني بقى كلمة [[error:]]. من غير سطر [[if "%off:~0,1%"=="e"]] كان السكربت هيقول «clock is off» وده غلط. ده ظهر في التشغيل الحقيقي.
+- الـ test double [[w32tm.bat]] اشتغل لأن CMD بيدوّر في الفولدر الحالي قبل [[System32]]، واتمسح بعد التجربة.` },
           ],
           deep: {
             why: R`لابتوب كان مقفول فترة طويلة أو بطارية الـ BIOS (CMOS) بتاعته ضعفت، أو جهاز dual boot مع لينكس (لينكس بيعتبر ساعة الـ BIOS بتوقيت UTC وويندوز بيعتبرها محلي، فكل ما تبدّل الساعة تتزحلق ساعتين أو تلاتة)، أو VM اتعملها pause. الأعراض: «Your clock is ahead» في المتصفح، أو [[certificate is not yet valid]] في git أو curl، أو أكواد 2FA مش راضية.`,
@@ -2457,9 +4092,62 @@ powershell -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Select-O
 powershell -NoProfile -Command "(Get-CimInstance Win32_BIOS).SerialNumber"`,
           try: R`لو لقيت سطر wmic في إجابة قديمة (زي [[wmic diskdrive get model,size]])، اكتب بديله بـ Get-CimInstance وشغّله من CMD.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[wmic cpu get name]] و [[where wmic]] على ويندوز 11 حديث، والـ errorlevel بعد كل واحد.`, done: R`[['wmic' is not recognized as an internal or external command,]] و 9009، و [[INFO: Could not find files for the given pattern(s).]] و 1. 9009 هو كود CMD لـ «الأمر مش موجود» في أي سكربت.` },
-            { lvl: 'تطبيق', t: R`**refactor:** سكربت قديم فيه [[wmic os get caption]] و [[wmic cpu get numberoflogicalprocessors]]. اكتب بدلهم سطرين [[powershell -NoProfile -Command]] بـ [[Get-CimInstance]].`, done: R`[[(Get-CimInstance Win32_OperatingSystem).Caption]] طبع [[Microsoft Windows 11 Home Single Language]]، و [[Get-CimInstance Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors]] طبع 16. [[-ExpandProperty]] بيطبع الرقم لوحده من غير عنوان، فـ [[for /f]] يقراه على طول.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت بيجرّب wmic الأول، ولو errorlevel = 9009 يطبع «wmic missing, using PowerShell» ويكمّل بـ Get-CimInstance، عشان يشتغل على أجهزة قديمة وجديدة.`, done: R`على ويندوز 11 26300 طبع [[wmic missing, using PowerShell]] وتحتها اسم النظام. والشرط [[if %errorlevel%==9009]] بعد [[wmic ... >nul 2>&1]] على سطر لوحده (مش بعد [[&]] على نفس السطر، وإلا [[%errorlevel%]] بيتفك قبل ما wmic يشتغل).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[wmic cpu get name]] و [[where wmic]] على ويندوز 11 حديث، والـ errorlevel بعد كل واحد.`, done: R`[['wmic' is not recognized as an internal or external command,]] و 9009، و [[INFO: Could not find files for the given pattern(s).]] و 1. 9009 هو كود CMD لـ «الأمر مش موجود» في أي سكربت.`, sol: R`~~~cmd
+wmic cpu get name
+echo %errorlevel%
+where wmic
+echo %errorlevel%
+~~~
+
+~~~text الناتج (ويندوز 11 Build 26300)
+'wmic' is not recognized as an internal or external command,
+operable program or batch file.
+9009
+INFO: Could not find files for the given pattern(s).
+1
+~~~
+
+- [[wmic]] اتشال من النسخة دي خالص (Microsoft أعلنت إنه deprecated من ويندوز 10 21H1، واتشال كـ «Feature on Demand» في ويندوز 11).
+- [[9009]] = كود CMD لـ «الأمر مش موجود» جوه أي سكربت. ولو شغّلته بـ [[cmd /c wmic ...]] من برا، كود خروج الـ process نفسه بيطلع [[1]] (اتجرّب)، فافحص [[9009]] **جوه** الـ batch.
+- [[where]] رجّع [[1]]: ملقاش [[wmic.exe]] في أي فولدر في الـ PATH.` },
+            { lvl: 'تطبيق', t: R`**refactor:** سكربت قديم فيه [[wmic os get caption]] و [[wmic cpu get numberoflogicalprocessors]]. اكتب بدلهم سطرين [[powershell -NoProfile -Command]] بـ [[Get-CimInstance]].`, done: R`[[(Get-CimInstance Win32_OperatingSystem).Caption]] طبع [[Microsoft Windows 11 Home Single Language]]، و [[Get-CimInstance Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors]] طبع 16. [[-ExpandProperty]] بيطبع الرقم لوحده من غير عنوان، فـ [[for /f]] يقراه على طول.`, sol: R`~~~cmd
+powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).Caption"
+powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Select-Object -ExpandProperty NumberOfLogicalProcessors"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Microsoft Windows 11 Home Single Language
+16
+~~~
+
+- [[Get-CimInstance]] بيقرا نفس الـ classes اللي [[wmic]] كان بيقراها ([[Win32_OperatingSystem]] بدل [[os]]، و [[Win32_Processor]] بدل [[cpu]]).
+- [[(...).Caption]] و [[-ExpandProperty]] بيطبعوا القيمة لوحدها من غير عنوان ولا سطور فاضية، فـ [[for /f "delims="]] يقراها على طول:
+
+~~~cmd
+for /f "delims=" %a in ('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).Caption"') do set "os=%a"
+~~~
+
+- [[-NoProfile]]: من غيره PowerShell بيحمّل ملف البروفايل بتاعك، وده أبطأ وممكن يطبع حاجات زيادة.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت بيجرّب wmic الأول، ولو errorlevel = 9009 يطبع «wmic missing, using PowerShell» ويكمّل بـ Get-CimInstance، عشان يشتغل على أجهزة قديمة وجديدة.`, done: R`على ويندوز 11 26300 طبع [[wmic missing, using PowerShell]] وتحتها اسم النظام. والشرط [[if %errorlevel%==9009]] بعد [[wmic ... >nul 2>&1]] على سطر لوحده (مش بعد [[&]] على نفس السطر، وإلا [[%errorlevel%]] بيتفك قبل ما wmic يشتغل).`, sol: R`~~~batch oscap.bat
+@echo off
+setlocal
+wmic os get caption >nul 2>&1
+if %errorlevel%==9009 goto ps
+for /f "skip=1 delims=" %%a in ('wmic os get caption ^| findstr /r "[a-z]"') do echo %%a
+exit /b 0
+:ps
+echo wmic missing, using PowerShell
+for /f "delims=" %%a in ('powershell -NoProfile -Command "(Get-CimInstance Win32_OperatingSystem).Caption"') do echo %%a
+~~~
+
+~~~text الناتج (ويندوز 11 Build 26300)
+wmic missing, using PowerShell
+Microsoft Windows 11 Home Single Language
+~~~
+
+- [[if %errorlevel%==9009]] على سطر **لوحده** بعد [[wmic]]: لو كتبته على نفس السطر بعد [[&]]، [[%errorlevel%]] بيتفك قبل ما [[wmic]] يشتغل.
+- فرع [[wmic]] للأجهزة القديمة: [[skip=1]] بيتخطى سطر العنوان ([[Caption]])، و [[findstr /r "[a-z]"]] بيشيل السطور الفاضية اللي [[wmic]] بيطبعها في الآخر. (الفرع ده متجرّبش هنا لأن [[wmic]] مش موجود، وشكل ناتجه من الدرس.)
+- الأسهل على المدى الطويل: استخدم PowerShell على طول. الفرع القديم مفيد بس لو السكربت لازم يشتغل على ويندوز 7 أو 8 من غير PowerShell حديث.` },
           ],
           deep: {
             why: R`سكربتات bat قديمة وإجابات Stack Overflow بتستخدم wmic، وعلى جهاز جديد بتقع بـ «not recognized»، فلازم تعرف تترجمها. وكمان wmic كان من أشهر الأدوات اللي البرامج الخبيثة بتستخدمها (مسح نسخ Shadow Copy وتعطيل الحماية)، وده من أسباب شيله.`,
@@ -2900,12 +4588,148 @@ PowerShell بيرجّع القيمة نفسها (رقم أو نص) فمش محت
 
 [[reg export "HKCU\Console" console.reg /y]] طبع [[The operation completed successfully.]]، و [[findstr QuickEdit console.reg]] طبع [[FINDSTR: Warning - input file console.reg is in Unicode format.]] ومالقاش حاجة لأن الملف UTF-16، و [[type console.reg | find /c "QuickEdit"]] طبع [[3]]: مرة في [[HKCU\Console]] نفسه ومرتين في مفاتيح نوافذ PowerShell اللي تحته. اتجرّب على ويندوز 11 في CMD عادي، و [[reg add/delete/import]] من وثائق Microsoft ومتشغّلوش.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[reg query "HKCU\Software\NoSuchKeyLab"]] و [[reg query HKXX\Software]] و [[reg query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion /v CurrentBuild]] (من غير تنصيص). اكتب الرسالة والكود لكل واحد قبل ما تشغّل.`, done: R`الأول [[ERROR: The system was unable to find the specified registry key or value.]]، والتاني [[ERROR: Invalid key name.]]، والتالت [[ERROR: Invalid syntax.]]، والتلاتة errorlevel 1. فالكود لوحده مش بيفرّق بين «مش موجود» و «كتبته غلط».` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[for /f "tokens=3" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName ^| findstr ProductName') do set "os=%%a"]] وبعدها [[echo os=%os%]]. إيه اللي اتطبع؟ صلّحه، وبعدين قول ليه حتى بعد التصليح القيمة دي متنفعش تعرف بيها ويندوز 11.`, done: R`البايظ طبع [[os=Windows]] بس. بـ [[tokens=2,*]] و [[%%b]] طبع [[os=Windows 10 Home Single Language]] كاملة، وعلى ويندوز 11! فالسكربت يقرا [[CurrentBuild]] (هنا [[26300]]) ويقارنه بـ 22000 بـ [[if %build% GEQ 22000]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" | find /c "HKEY_"]] وبعدين نفس الأمر بـ [[/reg:32]]. وطلّع [[DisplayName]] لأي برنامج من مفتاحه بـ [[/v DisplayName]].`, done: R`رقمين مختلفين: الأول مفاتيح برامج الـ 64 بت والتاني برامج الـ 32 بت ([[WOW6432Node]])، وده سبب إن برنامج «مش لاقيه» في الريجستري. وقريت اسم برنامج من [[DisplayName]] و [[DisplayVersion]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[reg export "HKCU\Console" c.reg /y]]، وبعدين [[findstr QuickEdit c.reg]] جنب [[type c.reg | find /c "QuickEdit"]]. وجرّب [[echo n| reg export "HKCU\Console" c.reg]] من غير [[/y]] واطبع [[%errorlevel%]] على سطر لوحده.`, done: R`findstr طبع [[FINDSTR: Warning - input file c.reg is in Unicode format.]] ومالقاش، و [[type | find]] طبع 3. والـ [[n]] طبع [[The operation was canceled by the user.]] و errorlevel **0**: الإلغاء مش بيبان في الكود، فـ [[/y]] إجباري في السكربت.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[regbackup.bat "KEY" NAME]] بيعمل [[backups\NAME-<تاريخ ووقت>.reg]] (درس «%time% فيه مسافة و %date% فيه /»)، ويخرج بكود 1 برسالة واضحة لو المفتاح مش موجود، ويكتب سطر في [[backups\log.txt]]، ومبيسألش أبدًا.`, done: R`على [[HKCU\Console]] بيعمل ملف جديد كل مرة (تشغيلتين = ملفين)، وعلى [[HKCU\Software\NoSuchKeyLab]] بيطبع رسالتك وكود 1 ومبيعملش ملف فاضي، واللوج فيه سطر لكل تشغيلة بنتيجتها، والسكربت بيخلص لوحده من غير ما يستنى keyboard.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox (مش جهازك): [[regbackup.bat "HKCU\Console" console]] ← [[reg add "HKCU\Console" /v QuickEdit /t REG_DWORD /d 0 /f]] ← افتح CMD جديد وجرّب الكليك ← [[reg import]] للنسخة ← [[reg query ... /v QuickEdit]].`, done: R`بعد الـ add [[QuickEdit    REG_DWORD    0x0]] والكليك في النافذة الجديدة مبقاش بيحدد، وبعد الـ import رجعت [[0x1]]. وكتبت إن الإعداد بيتقري وقت فتح النافذة، فالنافذة المفتوحة قبلها مبتتغيّرش. (الخطوات دي من وثائق Microsoft، ومتجرّبتش على جهاز التجربة.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[reg query "HKCU\Software\NoSuchKeyLab"]] و [[reg query HKXX\Software]] و [[reg query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion /v CurrentBuild]] (من غير تنصيص). اكتب الرسالة والكود لكل واحد قبل ما تشغّل.`, done: R`الأول [[ERROR: The system was unable to find the specified registry key or value.]]، والتاني [[ERROR: Invalid key name.]]، والتالت [[ERROR: Invalid syntax.]]، والتلاتة errorlevel 1. فالكود لوحده مش بيفرّق بين «مش موجود» و «كتبته غلط».`, sol: R`~~~cmd
+reg query "HKCU\Software\NoSuchKeyLab"
+reg query HKXX\Software
+reg query HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion /v CurrentBuild
+~~~
+
+~~~text الناتج (الكود بعد كل واحد 1)
+ERROR: The system was unable to find the specified registry key or value.
+ERROR: Invalid key name.
+Type "REG QUERY /?" for usage.
+ERROR: Invalid syntax.
+Type "REG QUERY /?" for usage.
+~~~
+
+- الأول: المفتاح مكتوب صح بس مش موجود.
+- التاني: [[HKXX]] مش جذر معروف (المعروفين [[HKLM]] و [[HKCU]] و [[HKCR]] و [[HKU]] و [[HKCC]]).
+- التالت: من غير تنصيص، المسافة في [[Windows NT]] قسمت المسار لاتنين، فـ [[reg]] شاف argument زيادة.
+
+التلاتة كودهم [[1]]، فالكود لوحده مش بيقولك «مش موجود» ولا «كتبته غلط». لو السكربت محتاج يفرّق، اقرا الرسالة ([[2>&1 | findstr /c:"unable to find"]]).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[for /f "tokens=3" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName ^| findstr ProductName') do set "os=%%a"]] وبعدها [[echo os=%os%]]. إيه اللي اتطبع؟ صلّحه، وبعدين قول ليه حتى بعد التصليح القيمة دي متنفعش تعرف بيها ويندوز 11.`, done: R`البايظ طبع [[os=Windows]] بس. بـ [[tokens=2,*]] و [[%%b]] طبع [[os=Windows 10 Home Single Language]] كاملة، وعلى ويندوز 11! فالسكربت يقرا [[CurrentBuild]] (هنا [[26300]]) ويقارنه بـ 22000 بـ [[if %build% GEQ 22000]].`, sol: R`~~~batch r2.bat
+@echo off
+for /f "tokens=3" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName ^| findstr ProductName') do set "os=%%a"
+echo os=%os%
+for /f "tokens=2,*" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v ProductName ^| findstr ProductName') do set "os=%%b"
+echo os=%os%
+for /f "tokens=3" %%a in ('reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion" /v CurrentBuild ^| findstr CurrentBuild') do set "build=%%a"
+echo build=%build%
+if %build% GEQ 22000 (echo Windows 11) else (echo Windows 10)
+~~~
+
+~~~text الناتج (جهاز التجربة: ويندوز 11)
+os=Windows
+os=Windows 10 Home Single Language
+build=26300
+Windows 11
+~~~
+
+- السطر الأصلي: [[    ProductName    REG_SZ    Windows 10 Home Single Language]]. [[tokens=3]] بالمسافات بياخد كلمة [[Windows]] بس.
+- [[tokens=2,*]]: [[%%a]] = [[REG_SZ]]، و [[*]] = كل الباقي بمسافاته في [[%%b]].
+- **ويندوز 11 بيقول عن نفسه «Windows 10»** في [[ProductName]]: Microsoft سابت القيمة دي زي ما هي عشان برامج قديمة متتلخبطش. الطريقة الصح [[CurrentBuild]]: ويندوز 11 بيبدأ من [[22000]]، والجهاز هنا [[26300]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" | find /c "HKEY_"]] وبعدين نفس الأمر بـ [[/reg:32]]. وطلّع [[DisplayName]] لأي برنامج من مفتاحه بـ [[/v DisplayName]].`, done: R`رقمين مختلفين: الأول مفاتيح برامج الـ 64 بت والتاني برامج الـ 32 بت ([[WOW6432Node]])، وده سبب إن برنامج «مش لاقيه» في الريجستري. وقريت اسم برنامج من [[DisplayName]] و [[DisplayVersion]].`, sol: R`~~~cmd
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" | find /c "HKEY_"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /reg:32 | find /c "HKEY_"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1" /v DisplayName
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1" /v DisplayVersion
+~~~
+
+~~~text الناتج (جهاز التجربة)
+147
+190
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1
+    DisplayName    REG_SZ    Git
+
+HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Git_is1
+    DisplayVersion    REG_SZ    2.56.1.2
+~~~
+
+- ١٤٧ برنامج ٦٤ بت، و ١٩٠ برنامج ٣٢ بت. [[/reg:32]] بيخلي [[reg]] يقرا الريجستري زي ما برنامج ٣٢ بت بيشوفه، يعني من [[WOW6432Node]].
+- ده سبب إن برنامج «مش لاقيه» في الريجستري: بتدوّر في ناحية وهو في التانية. وفيه كمان برامج متسطّبة لليوزر بس في [[HKCU\...\Uninstall]].
+- كل برنامج مفتاح، وجواه [[DisplayName]] و [[DisplayVersion]] و [[UninstallString]] (الأمر اللي Settings بيشغّله لما تدوس Uninstall).
+
+(العدد فيه سطر المفتاح الأب نفسه، فعدد البرامج = الرقم ناقص ١.)` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[reg export "HKCU\Console" c.reg /y]]، وبعدين [[findstr QuickEdit c.reg]] جنب [[type c.reg | find /c "QuickEdit"]]. وجرّب [[echo n| reg export "HKCU\Console" c.reg]] من غير [[/y]] واطبع [[%errorlevel%]] على سطر لوحده.`, done: R`findstr طبع [[FINDSTR: Warning - input file c.reg is in Unicode format.]] ومالقاش، و [[type | find]] طبع 3. والـ [[n]] طبع [[The operation was canceled by the user.]] و errorlevel **0**: الإلغاء مش بيبان في الكود، فـ [[/y]] إجباري في السكربت.`, sol: R`~~~cmd
+reg export "HKCU\Console" c.reg /y
+findstr QuickEdit c.reg
+type c.reg | find /c "QuickEdit"
+~~~
+
+~~~text الناتج
+The operation completed successfully.
+FINDSTR: Warning - input file c.reg is in Unicode format.
+3
+~~~
+
+~~~batch re.bat
+@echo off
+echo n| reg export "HKCU\Console" c.reg
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+File c.reg already exists. Overwrite (Yes/No)?The operation was canceled by the user.
+
+errorlevel=0
+~~~
+
+- [[reg export]] بيكتب UTF-16، و [[findstr]] مبيقراش UTF-16 فاعتذر بتحذير ومالقاش. [[type]] بيحوّله لنص عادي، فـ [[type | find]] لقى ٣ سطور (المفتاح الأساسي ومفتاحين فرعيين).
+- **الإلغاء بكود [[0]]**: [[reg]] سأل «تكتب فوقه؟»، والإجابة [[n]] جات من [[echo]]، فاتلغى. والكود [[0]] كأنه نجح. سكربت مش هيعرف إن الباك أب متعملش.
+- عشان كده [[/y]] إجباري في أي سكربت: مفيش سؤال، والملف بيتكتب دايمًا.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[regbackup.bat "KEY" NAME]] بيعمل [[backups\NAME-<تاريخ ووقت>.reg]] (درس «%time% فيه مسافة و %date% فيه /»)، ويخرج بكود 1 برسالة واضحة لو المفتاح مش موجود، ويكتب سطر في [[backups\log.txt]]، ومبيسألش أبدًا.`, done: R`على [[HKCU\Console]] بيعمل ملف جديد كل مرة (تشغيلتين = ملفين)، وعلى [[HKCU\Software\NoSuchKeyLab]] بيطبع رسالتك وكود 1 ومبيعملش ملف فاضي، واللوج فيه سطر لكل تشغيلة بنتيجتها، والسكربت بيخلص لوحده من غير ما يستنى keyboard.`, sol: R`~~~batch regbackup.bat
+@echo off
+setlocal
+if "%~2"=="" (echo usage: regbackup.bat "KEY" NAME& exit /b 2)
+set "B=%~dp0backups"
+if not exist "%B%" mkdir "%B%"
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "TS=%%d"
+reg query "%~1" >nul 2>&1 || (echo key not found: %~1& >>"%B%\log.txt" echo %TS% FAIL %~1 not found& exit /b 1)
+reg export "%~1" "%B%\%~2-%TS%.reg" /y >nul || (echo export failed: %~1& >>"%B%\log.txt" echo %TS% FAIL export %~1& exit /b 1)
+echo saved %B%\%~2-%TS%.reg
+>>"%B%\log.txt" echo %TS% OK %~1 -^> %~2-%TS%.reg
+exit /b 0
+~~~
+
+~~~text الناتج
+> regbackup.bat "HKCU\Console" console
+saved C:\lab\backups\console-20261223-060237.reg
+> regbackup.bat "HKCU\Console" console
+saved C:\lab\backups\console-20261223-060238.reg
+> regbackup.bat "HKCU\Software\NoSuchKeyLab" nokey
+key not found: HKCU\Software\NoSuchKeyLab          (exit 1)
+> dir /b backups & type backups\log.txt
+console-20261223-060237.reg
+console-20261223-060238.reg
+log.txt
+20261223-060237 OK HKCU\Console -> console-20261223-060237.reg
+20261223-060238 OK HKCU\Console -> console-20261223-060238.reg
+20261223-060239 FAIL HKCU\Software\NoSuchKeyLab not found
+~~~
+
+- [[reg query]] الأول: لو المفتاح مش موجود بيقف **قبل** [[reg export]]، فمفيش ملف فاضي أو ناقص.
+- [[/y]]: مفيش سؤال أبدًا، فالسكربت بيخلص لوحده (التمرين اللي فات).
+- الوقت لحد الثانية في الاسم: تشغيلتين = ملفين.
+- [[-^>]] في سطر اللوج: [[>]] كحرف مش redirect.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox (مش جهازك): [[regbackup.bat "HKCU\Console" console]] ← [[reg add "HKCU\Console" /v QuickEdit /t REG_DWORD /d 0 /f]] ← افتح CMD جديد وجرّب الكليك ← [[reg import]] للنسخة ← [[reg query ... /v QuickEdit]].`, done: R`بعد الـ add [[QuickEdit    REG_DWORD    0x0]] والكليك في النافذة الجديدة مبقاش بيحدد، وبعد الـ import رجعت [[0x1]]. وكتبت إن الإعداد بيتقري وقت فتح النافذة، فالنافذة المفتوحة قبلها مبتتغيّرش. (الخطوات دي من وثائق Microsoft، ومتجرّبتش على جهاز التجربة.)`, sol: R`~~~text الخطوات في Windows Sandbox
+1) regbackup.bat "HKCU\Console" console
+2) reg add "HKCU\Console" /v QuickEdit /t REG_DWORD /d 0 /f
+3) افتح نافذة CMD جديدة وجرّب تحدد كلام بالماوس
+4) reg import backups\console-<الوقت>.reg
+5) reg query "HKCU\Console" /v QuickEdit
+~~~
+
+~~~text المتوقع
+بعد 2:  QuickEdit    REG_DWORD    0x0   ← النافذة الجديدة: الكليك مبقاش بيحدد
+بعد 5:  QuickEdit    REG_DWORD    0x1   ← رجعت زي ما كانت
+~~~
+
+- [[/t REG_DWORD /d 0]]: النوع رقم ٣٢ بت والقيمة صفر. و [[/f]] من غير سؤال.
+- الإعداد بيتقري **وقت فتح النافذة**، فالنافذة اللي كانت مفتوحة قبل التغيير بتفضل زي ما هي. لازم نافذة جديدة عشان تشوف الأثر.
+- [[reg import]] بيرجّع **كل** اللي في الملف وقت الباك أب. أي حاجة اتضافت للمفتاح بعد الباك أب بتفضل (import مش بيمسح حاجة)، فالرجوع الكامل محتاج [[reg delete]] للقيم الجديدة كمان.
+
+(الخطوة ١ اتجرّبت على جهاز التجربة في التمرين اللي فات. [[reg add]] و [[reg import]] على [[HKCU\Console]] بيغيّروا إعداد حقيقي، فمتجرّبوش هنا، والسلوك من وثائق Microsoft.)` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off
@@ -3136,12 +4960,165 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5
 
 [[wevtutil epl System sys.evtx]] بفلتر [[(Level=2)]] عمل الملف بـ errorlevel 0، وتاني مرة من غير [[/ow:true]] طبع [[Failed to export log System.]] و [[The file exists.]] و 80. و [[wevtutil qe sys.evtx /lf:true /f:text | find /c "Event["]] طبع عدد الأخطاء اللي في الملف (عندنا 2081). اتجرّب على ويندوز 11 في CMD عادي، و [[wevtutil cl]] من الوثائق ومتشغّلش.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة عادية: [[wevtutil qe Security /c:1]] و [[wevtutil qe NoSuchLogLab /c:1]]، واطبع [[%errorlevel%]] على سطر لوحده بعد كل واحد.`, done: R`Security: [[Access is denied.]] و [[Failed to open event query.]] و 5. واللوج الغلط: [[The specified channel could not be found.]] و 15007. الكود بيفرّق بين «ممنوع» و «مش موجود»، فسكربت يقدر يقول للمستخدم يفتح نافذة أدمن.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** خد فلتر الأخطاء بالشكل الطويل اللي في الشرح، وامسح القوس [[)]] اللي بعد [[Level=2]] بس، وشغّله من ملف [[.bat]]. الأمر بيفشل:  اقرا الرسالة، ولاقي رقم الحرف اللي فيه الغلط، وصلّحه.`, done: R`[[A syntax error occurred at position 18]] و [[The specified query is invalid.]] و errorlevel 15001. الحرف ١٨ هو أول قوس مربع قافل بعد [[Level=2]]: القوس [[(]] اتفتح ومتقفلش. الصح [[(Level=2)]] بقوسه، أو الشكل القصير ([[System/Level=2]] بين قوسين مربعين) اللي مفيهوش أقواس عادية أصلًا.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** آخر حدث [[6005]] بـ [[/f:text]] ومن غيرها (XML). قارن الساعة في الاتنين، واعرف المنطقة الزمنية من [[w32tm /tz]] (درس w32tm).`, done: R`[[/f:text]] طبع [[20:54:41]] بـ [[Z]]، والـ XML [[SystemTime='...18:54:41...Z']]، و [[w32tm /tz]] قال [[Bias: -120min]]: الفرق ساعتين بالظبط، والـ XML هو اللي UTC بجد.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** آخر ٢٠ خطأ في System (سطر المثال الرابع بـ [[/c:20]])، ووصّله بـ [[findstr /c:"  Source:"]] و [[sort]]، وعدّ كل مصدر بـ [[find /c]].`, done: R`عندنا ١٤ من [[Microsoft-Windows-DistributedCOM]] و ٤ [[NDIS]] وواحد [[Schannel]] وواحد [[Tcpip]]. وكتبت إن DCOM 10028 غالبًا مش هو سبب أي عطل، وإن الحدث اللي يهمك هو اللي وقته قريب من وقت المشكلة.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[collect-logs.bat]] بيعمل فولدر باسم فيه التاريخ والوقت، ويصدّر فيه [[System]] و [[Application]] (Critical و Error في آخر ٧ أيام، يعني [[604800000]] ملّي ثانية) بـ [[epl ... /ow:true]]، ويكتب في [[summary.txt]] عدد الأحداث في كل ملف، ويحاول Security ولو [[errorlevel 5]] يكتب «needs admin» ويكمّل.`, done: R`من نافذة عادية: ملفين [[.evtx]] و [[summary.txt]] فيه رقمين وسطر «Security: needs admin»، والسكربت خرج بـ 0. تشغيله مرتين بيعمل فولدرين، والملفات بتتفتح بـ [[wevtutil qe file.evtx /lf:true]].` },
-            { lvl: 'تحدي', t: R`**مسألة:** اعرف آخر مرة الجهاز اتقفل فجأة: دوّر على [[EventID=41]] أو [[EventID=6008]] في System، ولو مفيش اطبع «no unexpected shutdowns». خلّي السكربت يفرّق بين «لقى» و «ملقاش» من غير ما يعتمد على errorlevel بتاع [[qe]].`, done: R`[[qe]] بيرجّع 0 حتى لو ملقاش حاجة، فعملت [[| find /c "Event["]] وقارنت الرقم بـ 0 في [[for /f]]. على جهاز التجربة طبع النتيجة الصح للحالتين: لو فيه أحداث بيطبع تاريخ أحدثها، ولو مفيش بيطبع الرسالة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة عادية: [[wevtutil qe Security /c:1]] و [[wevtutil qe NoSuchLogLab /c:1]]، واطبع [[%errorlevel%]] على سطر لوحده بعد كل واحد.`, done: R`Security: [[Access is denied.]] و [[Failed to open event query.]] و 5. واللوج الغلط: [[The specified channel could not be found.]] و 15007. الكود بيفرّق بين «ممنوع» و «مش موجود»، فسكربت يقدر يقول للمستخدم يفتح نافذة أدمن.`, sol: R`~~~batch d1.bat
+@echo off
+wevtutil qe Security /c:1
+echo errorlevel=%errorlevel%
+wevtutil qe NoSuchLogLab /c:1
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (نافذة عادية)
+Access is denied.
+
+Failed to open event query.
+Access is denied.
+errorlevel=5
+The specified channel could not be found.
+
+Failed to open event query.
+The specified channel could not be found.
+errorlevel=15007
+~~~
+
+- [[wevtutil]] بيرجّع رقم خطأ ويندوز الحقيقي: [[5]] = Access is denied، و [[15007]] = [[ERROR_EVT_CHANNEL_NOT_FOUND]] (اللوج ده مش موجود). وتقدر تتأكد بـ [[net helpmsg 15007]].
+- الرسالة بتتطبع مرتين: مرة كسبب، ومرة بعد [[Failed to open event query.]]. ده شكل [[wevtutil]] العادي مع أي خطأ.
+- **ليه لوج Security بالذات ممنوع؟** فيه تسجيلات الدخول والصلاحيات، فويندوز مقفّله على الأدمن. و System و Application مفتوحين لأي يوزر.
+
+في السكربت: [[if %errorlevel%==5 echo open an admin window]] و [[if %errorlevel%==15007 echo check the log name]]، كل واحد على سطر لوحده بعد الأمر.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** خد فلتر الأخطاء بالشكل الطويل اللي في الشرح، وامسح القوس [[)]] اللي بعد [[Level=2]] بس، وشغّله من ملف [[.bat]]. الأمر بيفشل:  اقرا الرسالة، ولاقي رقم الحرف اللي فيه الغلط، وصلّحه.`, done: R`[[A syntax error occurred at position 18]] و [[The specified query is invalid.]] و errorlevel 15001. الحرف ١٨ هو أول قوس مربع قافل بعد [[Level=2]]: القوس [[(]] اتفتح ومتقفلش. الصح [[(Level=2)]] بقوسه، أو الشكل القصير ([[System/Level=2]] بين قوسين مربعين) اللي مفيهوش أقواس عادية أصلًا.`, sol: R`~~~batch wv2.bat
+@echo off
+wevtutil qe System /c:1 /rd:true /f:text /q:"*[System[(Level=2]]"
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+A syntax error occurred at position 18
+
+Failed to open event query.
+The specified query is invalid.
+errorlevel=15001
+~~~
+
+عدّ الحروف من الصفر في الفلتر: النجمة رقم صفر، والقوس المربع ١، و [[System]] من ٢ لـ ٧، والقوس المربع ٨، و [[(]] رقم ٩، و [[Level=2]] من ١٠ لـ ١٦. فالحرف ١٧ أول قوس مربع قافل، و ١٨ التاني. الـ parser وصل للآخر والقوس [[(]] لسه مفتوح، فاشتكى هناك. الرقم بيشاور على **المكان اللي اكتشف فيه الغلط**، مش دايمًا مكان الحرف الناقص بالظبط، بس بيقرّبك منه.
+التصليح:
+
+~~~cmd
+wevtutil qe System /c:1 /rd:true /f:text /q:"*[System[(Level=2)]]"
+~~~
+
+ده رجّع حدث بكود [[0]]. والشكل القصير ([[System/Level=2]] بين قوسين مربعين بعد النجمة) مفيهوش أقواس عادية خالص، فمفيش حاجة تنساها.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** آخر حدث [[6005]] بـ [[/f:text]] ومن غيرها (XML). قارن الساعة في الاتنين، واعرف المنطقة الزمنية من [[w32tm /tz]] (درس w32tm).`, done: R`[[/f:text]] طبع [[20:54:41]] بـ [[Z]]، والـ XML [[SystemTime='...18:54:41...Z']]، و [[w32tm /tz]] قال [[Bias: -120min]]: الفرق ساعتين بالظبط، والـ XML هو اللي UTC بجد.`, sol: R`~~~cmd
+wevtutil qe System /c:1 /rd:true /f:text /q:"*[System[(EventID=6005)]]" | findstr /c:"Date:"
+wevtutil qe System /c:1 /rd:true /q:"*[System[(EventID=6005)]]"
+w32tm /tz | findstr Bias
+~~~
+
+~~~text الناتج (السطر التاني مقتطف من الـ XML الطويل)
+  Date: 2026-12-22T18:40:53.5860000Z
+<TimeCreated SystemTime='2026-12-22T16:40:53.5866567Z'/>
+Time zone: Current:TIME_ZONE_ID_STANDARD Bias: -120min (UTC=LocalTime+Bias)
+~~~
+
+- [[/f:text]] طبع [[18:40]] ومعاها [[Z]]. الـ XML طبع [[16:40]] بـ [[Z]]. فرق ساعتين بالظبط.
+- [[w32tm /tz]] بيقول [[Bias: -120min]] ومعاها المعادلة: UTC = الوقت المحلي + Bias = ١٨:٤٠ − ٢ ساعة = ١٦:٤٠. يعني **الـ XML هو اللي UTC بجد**، و [[/f:text]] بيطبع الوقت المحلي وبيحط جنبه [[Z]] غلط.
+- الفايدة: لو هتقارن أحداث من أجهزة في مناطق مختلفة، أو هتقارن بلوج سيرفر بـ UTC، خد الوقت من الـ XML.
+- كمان الدقة: الـ XML فيه ٧ أرقام بعد الثانية، و [[/f:text]] فيه ٣ وبعدهم أصفار.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** آخر ٢٠ خطأ في System (سطر المثال الرابع بـ [[/c:20]])، ووصّله بـ [[findstr /c:"  Source:"]] و [[sort]]، وعدّ كل مصدر بـ [[find /c]].`, done: R`سطر لكل مصدر بعدده، والأرقام بتختلف من جهاز ليوم (مرة طلع ١٤ من [[Microsoft-Windows-DistributedCOM]] و ٤ [[NDIS]]، ومرة ٧ [[Service Control Manager]] و ٥ [[Schannel]] و ٤ [[Volsnap]]). وكتبت إن DCOM 10028 غالبًا مش هو سبب أي عطل، وإن الحدث اللي يهمك هو اللي وقته قريب من وقت المشكلة.`, sol: R`~~~cmd
+wevtutil qe System /c:20 /rd:true /f:text /q:"*[System[(Level=1 or Level=2)]]" | findstr /c:"  Source:" | sort > src.txt
+~~~
+
+~~~batch srccount.bat
+@echo off
+setlocal enabledelayedexpansion
+set "prev="
+for /f "tokens=1,* delims=:" %%a in (src.txt) do (
+  set "s=%%b"
+  set "s=!s:~1!"
+  if not "!s!"=="!prev!" (
+    for /f %%n in ('findstr /x /c:"%%a:%%b" src.txt ^| find /c /v ""') do echo %%n !s!
+    set "prev=!s!"
+  )
+)
+~~~
+
+~~~text الناتج (جهاز التجربة)
+2 Microsoft-Windows-DistributedCOM
+2 Microsoft-Windows-Windows Firewall With Advanced Security
+5 Schannel
+7 Service Control Manager
+4 Volsnap
+~~~
+
+- [[findstr /c:"  Source:"]] بمسافتين: سطور [[/f:text]] متزحزحة بمسافتين، فكده بياخد سطر المصدر بس.
+- [[sort]] بيجمّع السطور المتشابهة ورا بعض، فالسكربت بيعدّ كل اسم أول مرة يقابله بس ([[prev]]).
+- [[findstr /x /c:"..."]]: السطر **كله** بالظبط، عشان [[Service Control Manager]] ميتحسبش جوه اسم أطول.
+- الأرقام هنا غير اللي في الـ done لأن الأخطاء بتختلف من جهاز للتاني ومن يوم ليوم. الطريقة هي المهمة.
+
+**فخ ظهر في التجربة:** المحاولة الأولى كانت متغير لكل مصدر ([[set /a c_!s!+=1]]) ووقعت بـ [[Missing operand.]]. السبب إن أسامي زي [[Microsoft-Windows-DistributedCOM]] فيها [[-]]، و [[set /a]] بيقرا [[-]] كعلامة طرح. العدّ بـ [[findstr /x]] مبيحتاجش أسامي متغيرات.
+
+القراية: [[Service Control Manager]] (خدمة قامت وفشلت) و [[Schannel]] (اتصالات TLS فشلت، وده متوقع ورا VPN بيقطع اتصالات) أخطاء متكررة ومش لازم تبقى عطل. الخطأ اللي يهمك هو اللي **وقته** قريب من وقت المشكلة اللي حصلت.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[collect-logs.bat]] بيعمل فولدر باسم فيه التاريخ والوقت، ويصدّر فيه [[System]] و [[Application]] (Critical و Error في آخر ٧ أيام، يعني [[604800000]] ملّي ثانية) بـ [[epl ... /ow:true]]، ويكتب في [[summary.txt]] عدد الأحداث في كل ملف، ويحاول Security ولو [[errorlevel 5]] يكتب «needs admin» ويكمّل.`, done: R`من نافذة عادية: ملفين [[.evtx]] و [[summary.txt]] فيه رقمين وسطر «Security: needs admin»، والسكربت خرج بـ 0. تشغيله مرتين بيعمل فولدرين، والملفات بتتفتح بـ [[wevtutil qe file.evtx /lf:true]].`, sol: R`~~~batch collect-logs.bat
+@echo off
+setlocal
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "D=%~dp0logs-%%d"
+mkdir "%D%" || exit /b 1
+set "Q=*[System[(Level=1 or Level=2) and TimeCreated[timediff(@SystemTime) <= 604800000]]]"
+for %%L in (System Application) do (
+  wevtutil epl %%L "%D%\%%L.evtx" /q:"%Q%" /ow:true
+  for /f %%n in ('wevtutil qe "%D%\%%L.evtx" /lf:true /f:text ^| find /c "Event["') do >>"%D%\summary.txt" echo %%L: %%n events
+)
+wevtutil epl Security "%D%\Security.evtx" /q:"%Q%" /ow:true 2>nul
+if errorlevel 5 (>>"%D%\summary.txt" echo Security: needs admin) else (>>"%D%\summary.txt" echo Security: exported)
+echo saved to %D%
+type "%D%\summary.txt"
+exit /b 0
+~~~
+
+~~~text الناتج (نافذة عادية، مرتين)
+saved to C:\lab\logs-20261223-060320
+System: 148 events
+Application: 2900 events
+Security: needs admin
+> dir /b /ad logs-*
+logs-20261223-060315
+logs-20261223-060320
+> dir /b logs-20261223-060320
+Application.evtx
+summary.txt
+System.evtx
+~~~
+
+- **الفلتر:** [[Level=1 or Level=2]] = Critical و Error، و [[timediff(@SystemTime) <= 604800000]] = الحدث عمره أقل من ٧ أيام (٧ × ٢٤ × ٣٦٠٠ × ١٠٠٠ ملّي ثانية).
+- **[[epl]]** (export-log) بيكتب ملف [[.evtx]] تقدر تفتحه في Event Viewer على أي جهاز، و [[/ow:true]] = اكتب فوقه لو موجود.
+- **العدّ:** [[qe file.evtx /lf:true]] (lf = log file) بيقرا الملف المصدَّر نفسه، و [[find /c "Event["]] بيعدّ الأحداث (كل حدث في [[/f:text]] بيبدأ بسطر فيه كلمة [[Event]] ورقمه بين قوسين مربعين).
+- **Security:** [[2>nul]] بيخفي الرسالة، و [[if errorlevel 5]] بيكتب السطر ويكمّل، فالسكربت بيخرج بـ [[0]].
+- **Application ٢٩٠٠ في أسبوع:** رقم كبير، وغالبًا برنامج واحد بيكتب نفس الخطأ كل شوية. الخطوة الجاية تعدّ المصادر زي تمرين ٤.` },
+            { lvl: 'تحدي', t: R`**مسألة:** اعرف آخر مرة الجهاز اتقفل فجأة: دوّر على [[EventID=41]] أو [[EventID=6008]] في System، ولو مفيش اطبع «no unexpected shutdowns». خلّي السكربت يفرّق بين «لقى» و «ملقاش» من غير ما يعتمد على errorlevel بتاع [[qe]].`, done: R`[[qe]] بيرجّع 0 حتى لو ملقاش حاجة، فعملت [[| find /c "Event["]] وقارنت الرقم بـ 0 في [[for /f]]. على جهاز التجربة طبع النتيجة الصح للحالتين: لو فيه أحداث بيطبع تاريخ أحدثها، ولو مفيش بيطبع الرسالة.`, sol: R`~~~batch unexpected.bat
+@echo off
+setlocal
+set "Q=*[System[(EventID=41 or EventID=6008)]]"
+set n=0
+for /f %%n in ('wevtutil qe System /q:"%Q%" /f:text ^| find /c "Event["') do set n=%%n
+if %n%==0 (echo no unexpected shutdowns& exit /b 0)
+echo %n% unexpected shutdown event(s). Latest:
+wevtutil qe System /q:"%Q%" /c:1 /rd:true /f:text | findstr /c:"Date:" /c:"Event ID:"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+12 unexpected shutdown event(s). Latest:
+  Date: 2026-12-18T16:23:39.7790000Z
+  Event ID: 41
+~~~
+
+~~~text نفس السكربت بفلتر EventID=99999 (عشان نجرّب حالة «ملقاش»)
+no unexpected shutdowns
+~~~
+
+- **ليه مش errorlevel؟** [[wevtutil qe]] بيرجّع [[0]] سواء لقى أحداث أو لأ: «الاستعلام نجح» حاجة، و«فيه نتايج» حاجة تانية. فبنعدّ سطور الأحداث بـ [[find /c]] ونقارن الرقم بصفر.
+- **[[set n=0]] قبل اللوب:** [[find /c]] بيطبع رقم دايمًا (حتى [[0]])، بس لو الأمر نفسه فشل [[for /f]] مش هيلف و [[n]] كان هيفضل فاضي، و [[if ==0]] هيقع.
+- **[[41]]** = Kernel-Power: الجهاز رجع اشتغل من غير ما يتقفل صح (فصل كهربا، تعليق وزرار الباور). **[[6008]]** = «الإيقاف اللي قبله كان مش متوقع»، وبيتكتب بعد الـ boot.
+- **[[/rd:true /c:1]]:** الأحدث الأول، وواحد بس. والتاريخ هنا من [[/f:text]]، فهو وقت محلي رغم الـ [[Z]] (تمرين ٣).` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off

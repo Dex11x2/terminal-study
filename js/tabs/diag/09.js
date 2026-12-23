@@ -22,7 +22,7 @@ MORE("diag", [
 docker exec diagcases bash -c "apt-get update -qq && apt-get install -y -qq python3 curl iproute2 iptables dnsmasq-base dnsutils openssl procps >/dev/null"
 docker exec -it diagcases bash`,
       projects: [
-        { lvl: 'صغير', t: R`[[resolve-first.sh]]: حل الاسم قبل ما تلمس الجدول`, what: R`سكربت بياخد اسم سيرفر، ويحلّه (IPv4) **قبل** أي تغيير، ويرفض لو الحل فشل أو رجّع IP من [[10.255.0.0/24]] أو [[127.0.0.0/8]]، ويطبع الـ IP وسطر [[ip route add <ip>/32 via <gw>]] جاهز. من قضية «ديدلوك الـ DNS».`, done: R`على معمل الدرس بيطبع [[203.0.113.9]] والسطر صح قبل الـ routes، وبعد [[/1+/1]] والكاش فاضي بيرفض في أقل من ٥ ثواني برسالة واضحة (مش بيستنى ٢٠ ثانية)، واسم مش موجود كود خروج 2.` },
+        { lvl: 'صغير', t: R`[[resolve-first.sh]]: حل الاسم قبل ما تلمس الجدول`, what: R`سكربت بياخد اسم سيرفر، ويحلّه (IPv4) **قبل** أي تغيير، ويرفض لو الحل فشل أو رجّع IP من [[10.66.0.0/24]] أو [[127.0.0.0/8]]، ويطبع الـ IP وسطر [[ip route add <ip>/32 via <gw>]] جاهز. من قضية «ديدلوك الـ DNS».`, done: R`على معمل الدرس بيطبع [[203.0.113.9]] والسطر صح قبل الـ routes، وبعد [[/1+/1]] والكاش فاضي بيرفض في أقل من ٥ ثواني برسالة واضحة (مش بيستنى ٢٠ ثانية)، واسم مش موجود كود خروج 2.` },
         { lvl: 'صغير', t: R`[[who-owns.ps1]]: البروسس ده ابن مين؟`, what: R`سكربت قراية بس بياخد اسم برنامج، ولكل نسخة شغّالة يطبع: الـ PID، والـ [[ParentProcessId]]، وهل الأب لسه عايش، و [[StartTime]]، و [[CommandLine]]. ويعلّم [[ORPHAN]] لو الأب مات. من قضية «عملية يتيمة و routes».`, done: R`مع معمل [[ping -t]] اللي في الدرس بيطلع [[ORPHAN]] بعد ما الأب يتقفل، ومن غيره بيطلع سطر سليم، واسم برنامج مش شغّال بيقول [[not running]] من غير خطأ أحمر.` },
         { lvl: 'متوسط', t: R`[[tunnel-check.sh]] بتقرير`, what: R`فحص النفق اللي في القضية، بس بيكتب كل جولة في لوج بالوقت، ويطلع في الآخر سطر [[tunnel checks: N, answered A, vouched by traffic V, failed F]]، ويقبل [[--expect]] و [[--if]] و [[--rounds]]، ونسخة PowerShell بتقرا [[Get-NetAdapterStatistics]].`, done: R`على المعمل: سليم = كله answered، ومع قفل سيرفر الفحص وتنزيل شغّال = vouched، ومع قطع النفق = ٣ failed وسطر [[reconnect]]، والأرقام في السطر الأخير بتطابق اللوج.` },
         { lvl: 'متوسط', t: R`[[single.ps1]]: نسخة واحدة لأي سكربت`, what: R`دالة [[Use-SingleInstance -Name <x> -DataDir <dir>]] بتعمل mutex اسمه مشتق من hash فولدر البيانات، وترجع false لو فيه نسخة تانية وتكتب رقمها في لوج، و [[Remove-SingleInstance]] في [[finally]]. من قضية «نسختين بعد الصحيان».`, done: R`تشغيل سكربتين بنفس الفولدر ورا بعض بـ ٥ ملي ثانية: واحد بس بيكمّل والتاني كود 3، وبفولدرين مختلفين الاتنين بيكمّلوا، ولو النسخة الأولى اتقفلت غصب (Stop-Process) التانية بتاخد الـ mutex (AbandonedMutex) من غير ما تعلّق.` },
@@ -92,7 +92,7 @@ curl -sS -m 8 --cacert ca.pem --resolve vpn.example:443:$IP https://vpn.example/
    dl (الجهاز)                          isp (المزوّد)
    127.0.0.1  كاش DNS (dnsmasq)         198.51.100.53  DNS المزوّد: vpn.example = 203.0.113.9
    wifi0 192.168.1.20 ─────────────── lan0 192.168.1.1
-   vpnlab0 10.255.0.2 (برنامج بيقرا ومبيردش)   203.0.113.9:443  سيرفر TLS بشهادة vpn.example
+   vpnlab0 10.66.0.2 (برنامج بيقرا ومبيردش)   203.0.113.9:443  سيرفر TLS بشهادة vpn.example
 ~~~
 
 ~~~bash
@@ -105,7 +105,7 @@ C ip route add default via 192.168.1.1
 S dnsmasq --no-resolv --no-hosts --listen-address=198.51.100.53 --bind-interfaces --address=/vpn.example/203.0.113.9 --local-ttl=300
 mkdir -p /etc/netns/dl; echo "nameserver 127.0.0.1" > /etc/netns/dl/resolv.conf
 C dnsmasq --no-resolv --no-hosts --listen-address=127.0.0.1 --bind-interfaces --server=198.51.100.53 --cache-size=100
-C ip tuntap add dev vpnlab0 mode tun; C ip addr add 10.255.0.2/24 dev vpnlab0; C ip link set vpnlab0 up
+C ip tuntap add dev vpnlab0 mode tun; C ip addr add 10.66.0.2/24 dev vpnlab0; C ip link set vpnlab0 up
 ~~~
 
 (وكمان [[ip link set ... up]] للكروت و [[lo]]، وبرنامج Python صغير بيفتح [[vpnlab0]] ويقرا ويرمي: يعني الكارت «متصل» بس مفيش حد بيوصّل للسيرفر.)
@@ -123,8 +123,8 @@ C ip tuntap add dev vpnlab0 mode tun; C ip addr add 10.255.0.2/24 dev vpnlab0; C
 
 ~~~bash
 C getent hosts vpn.example
-C ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0
-C ip route add 128.0.0.0/1 via 10.255.0.1 dev vpnlab0
+C ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+C ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0
 C getent hosts vpn.example
 kill $(cat /run/dns-cache.pid); cache_start
 C getent hosts vpn.example; echo "getent exit=$? after ...s"
@@ -139,7 +139,7 @@ C getent hosts vpn.example; echo "getent exit=$? after ...s"
 getent exit=2 after 20s
 ;; communications error to 198.51.100.53#53: timed out
 ;; no servers could be reached
-198.51.100.53 via 10.255.0.1 dev vpnlab0 src 10.255.0.2 uid 0
+198.51.100.53 via 10.66.0.1 dev vpnlab0 src 10.66.0.2 uid 0
     cache
 ~~~
 
@@ -171,7 +171,7 @@ Resolve-DnsName: vpn.example : DNS name does not exist.
 C ip route del 0.0.0.0/1; C ip route del 128.0.0.0/1
 IP=$(C getent ahostsv4 vpn.example | awk 'NR==1{print $1}'); echo "resolved before routes: $IP"
 C ip route add $IP/32 via 192.168.1.1 dev wifi0
-C ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0; C ip route add 128.0.0.0/1 via 10.255.0.1 dev vpnlab0
+C ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0; C ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0
 C ip route get $IP
 kill $(cat /run/dns-cache.pid)
 C curl -sS -m 8 --cacert ca.pem --resolve vpn.example:443:$IP https://vpn.example/ -o /dev/null -w "by IP, SNI+cert=vpn.example: %{http_code}\n"
@@ -227,7 +227,7 @@ curl: (60) SSL: no alternative certificate subject name matches target host name
             when: R`أي أداة نفق أو VPN أو proxy بيركّب routes وبيتصل بسيرفر **باسم**. وأي «VPN متصل وصفر بيانات». وأي سيستم فيه خدمة محتاجة DNS عشان تقوم والـ DNS نفسه وراها (DNS على VM والـ VM محتاج DNS يقوم، أو service mesh). وأي «اشتغل أول مرة بس».`,
             mistakes: R`تفتكر إن «اشتغلت مرة» يعني الإعداد سليم. وتمسح الكاش وتعتبر ده الحل لأنه «أحيانًا بيصلّح» (هو بيأجّل). وتحط الاسم في hosts وتنسى. وتبدّل الاسم بالـ IP في كل حتة فالشهادة تفشل وتقفل التحقق. وتعمل route للـ DNS برّه النفق فتسرّب كل الأسامي. وتخلط [[timed out]] بـ [[does not exist]]. وفي المعمل: تسأل الـ DNS بـ [[dig]] بدل [[getent]] وتنسى إن [[dig]] مبيعدّيش على الكاش المحلي لو اديته سيرفر.`
           },
-          sol: R`المعمل: قبل الـ routes [[getent hosts vpn.example]] = [[203.0.113.9]]. بعد [[/1+/1]] والاسم في الكاش: نفس الإجابة. بعد restart الكاش: [[getent exit=2 after 20s]]، و [[dig +time=2 +tries=1 @198.51.100.53]] طبع [[;; communications error to 198.51.100.53#53: timed out]] و [[;; no servers could be reached]]، و [[ip route get 198.51.100.53]] = [[via 10.255.0.1 dev vpnlab0]]، و [[curl https://vpn.example/]] = [[curl: (28) Resolving timed out after 8000 milliseconds]]. بعد الترتيب الصح: [[resolved before routes: 203.0.113.9]] و [[203.0.113.9 via 192.168.1.1 dev wifi0]] و [[by IP, SNI+cert=vpn.example: 200]] والكاش ميت، و [[curl https://203.0.113.9/]] = [[(60) SSL: no alternative certificate subject name matches target host name '203.0.113.9']].
+          sol: R`المعمل: قبل الـ routes [[getent hosts vpn.example]] = [[203.0.113.9]]. بعد [[/1+/1]] والاسم في الكاش: نفس الإجابة. بعد restart الكاش: [[getent exit=2 after 20s]]، و [[dig +time=2 +tries=1 @198.51.100.53]] طبع [[;; communications error to 198.51.100.53#53: timed out]] و [[;; no servers could be reached]]، و [[ip route get 198.51.100.53]] = [[via 10.66.0.1 dev vpnlab0]]، و [[curl https://vpn.example/]] = [[curl: (28) Resolving timed out after 8000 milliseconds]]. بعد الترتيب الصح: [[resolved before routes: 203.0.113.9]] و [[203.0.113.9 via 192.168.1.1 dev wifi0]] و [[by IP, SNI+cert=vpn.example: 200]] والكاش ميت، و [[curl https://203.0.113.9/]] = [[(60) SSL: no alternative certificate subject name matches target host name '203.0.113.9']].
 
 ويندوز 11 (قراية بس): [[Resolve-DnsName vpn.example]] = [[DNS name does not exist.]]، و [[-Server 192.0.2.1 -QuickTimeout]] = [[This operation returned because the timeout period expired.]]، و [[nslookup]] = [[*** UnKnown can't find vpn.example: Non-existent domain]]، و [[ipconfig /displaydns]] = [[The requested operation requires elevation.]]. [[ServerAddressOverride]] حقل في الأداة الأصلية، و [[ipconfig /flushdns]] من وثائق Microsoft ومتشغّلش.`,
           practice: [
@@ -244,10 +244,10 @@ ip link add wifi0 type veth peer name isp0
 ip addr add 192.168.1.20/24 dev wifi0 && ip link set wifi0 up && ip link set isp0 up
 ip route add default via 192.168.1.1 dev wifi0
 ip tuntap add dev vpnlab0 mode tun
-ip addr add 10.255.0.2/24 dev vpnlab0 && ip link set vpnlab0 up
+ip addr add 10.66.0.2/24 dev vpnlab0 && ip link set vpnlab0 up
 echo "dns before tunnel: $(ip route get 198.51.100.53 | grep -o 'dev [a-z0-9]*')"
-ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink
-ip route add 128.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink
+ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink
+ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink
 echo "dns after tunnel:  $(ip route get 198.51.100.53 | grep -o 'dev [a-z0-9]*')"
 ip route add 203.0.113.9/32 via 192.168.1.1 dev wifi0
 echo "server pinned:     $(ip route get 203.0.113.9 | grep -o 'dev [a-z0-9]*')"
@@ -478,7 +478,7 @@ tasklist | findstr /i "xray vpnlab"
 route print -4 | findstr "128.0.0.0 203.0.113.9 Persistent"
 Get-CimInstance Win32_Process -Filter "Name='xray.exe'" | Select-Object ProcessId, ParentProcessId, CommandLine
 Get-Process -Id 42116 -ErrorAction SilentlyContinue
-netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1
+netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1
 # Linux (and WSL): المعمل
 ps -o pid,ppid,stat,cmd -p $(pgrep -f miniproxy.py)
 setpriv --pdeathsig KILL python3 miniproxy.py &
@@ -513,9 +513,9 @@ trap 'cleanup; exit' EXIT INT TERM HUP`,
 cd /root
 python3 miniproxy.py > xray.log 2>&1 &
 sleep 1
-ip addr add 10.255.0.2/24 dev vpnlab0; ip link set vpnlab0 up
-ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink
-ip route add 128.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink
+ip addr add 10.66.0.2/24 dev vpnlab0; ip link set vpnlab0 up
+ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink
+ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink
 echo "connected: session pid $$, xray pid $!"
 wait
 ~~~
@@ -528,9 +528,9 @@ before close:
 after closing the window (kill -9 session):
     PID    PPID STAT CMD
    4473       1 S    python3 miniproxy.py
-0.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink
-10.255.0.0/24 dev vpnlab0 proto kernel scope link src 10.255.0.2
-128.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink
+0.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink
+10.66.0.0/24 dev vpnlab0 proto kernel scope link src 10.66.0.2
+128.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink
 vpnlab0          UNKNOWN        <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP>
 ~~~
 
@@ -605,10 +605,10 @@ cleanup                                          # بقايا جلسة قديم�
 setpriv --pdeathsig KILL python3 miniproxy.py > xray.log 2>&1 &   # (١) الابن يموت مع الأب
 echo "kill $!" >> "$STATE"                       # (٣) أمر التراجع يتكتب قبل التغيير
 sleep 1
-ip addr add 10.255.0.2/24 dev vpnlab0; ip link set vpnlab0 up
+ip addr add 10.66.0.2/24 dev vpnlab0; ip link set vpnlab0 up
 for half in 0.0.0.0/1 128.0.0.0/1; do
   echo "ip route del $half dev vpnlab0" >> "$STATE"
-  ip route add $half via 10.255.0.1 dev vpnlab0 onlink
+  ip route add $half via 10.66.0.1 dev vpnlab0 onlink
 done
 echo "connected: session pid $$, xray pid $!"
 wait
@@ -672,8 +672,8 @@ Persistent Routes:
 لو شفت تحت [[Persistent Routes:]] سطر فيه [[0.0.0.0]] بـ mask [[128.0.0.0]]، ده بقايا أداة. والصح في الأداة (من الوثائق، أدمن، ومتشغّلش هنا):
 
 ~~~powershell
-netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1 store=active
-netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1
+netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
+netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1
 ~~~
 
 [[store=active]] = الـ route يعيش لحد الـ restart بس. والسطر التاني أمر الطوارئ لو فيه بقايا. (و [[New-NetRoute]] في PowerShell عنده [[-PolicyStore ActiveStore]] لنفس المعنى.) والأوامر دي ودرس [[netsh]] المتكرر بأمان في تاب cmd.
@@ -1469,7 +1469,7 @@ if [ "$LOCK" = 1 ]; then
   flock -n 9 || { log "$2" "another instance holds /run/vpnlab.lock -> exiting"; exit 3; }
 fi
 log "$2" "connected"
-ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 onlink 2>&1 | sed "s/^/$(date +%T.%3N) [$2 $$] /"
+ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 onlink 2>&1 | sed "s/^/$(date +%T.%3N) [$2 $$] /"
 sleep 2
 ~~~
 
@@ -1765,7 +1765,7 @@ table=20MB GOMEMLIMIT= heap=23MB gc_runs=2437 cpu=123% throughput=10020 MB/s
   "ip": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "fc00::/7"] }
 ~~~
 
-(وخلي بالك: [[10.255.0.0/24]] بتاع الكارت و multicast لازم يتمسكوا قبلها بقاعدة [[block]]: درس «حلقة التضخيم» في تاب net. القضيتين حصلوا في نفس الأسبوع على نفس الأداة.)
+(وخلي بالك: [[10.66.0.0/24]] بتاع الكارت و multicast لازم يتمسكوا قبلها بقاعدة [[block]]: درس «حلقة التضخيم» في تاب net. القضيتين حصلوا في نفس الأسبوع على نفس الأداة.)
 
 ---
 

@@ -9,13 +9,493 @@ MORE("cmd", [
       use: { net: R`تجهيز جهاز كسيرفر صغير على شبكة البيت أو المكتب.`, work: R`جهاز من غير واجهة، أو بتساعد حد عن بعد.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`تقرير الواي فاي`, what: R`[[wifi-report.bat]] (قراية بس): من [[netsh wlan show interfaces]] الإشارة والقناة والـ Band والـ Radio type، ومن [[netsh wlan show drivers]] الكارت بيدعم إيه، ومن [[show networks mode=bssid]] كام شبكة على كل قناة من [[1]] و [[6]] و [[11]]، وفي الآخر سطر «أفضى قناة». من درس «netsh wlan connect».`, done: R`التقرير ٥–٦ سطور وفيه القناة الحالية (على جهاز التجربة [[Channel                : 7]]) واقتراح بقناة من التلاتة. ولو الـ Location مقفول بيطبع رسالة الـ location بتاعة netsh وطريقة الحل بدل ما يطبع أصفار.` },
-        { lvl: 'صغير', t: R`جرد شبكة البيت`, what: R`[[who-is-here.bat]] بيكتب [[devices.csv]] فيه [[IP,MAC,NAME]] لكل سطر [[dynamic]] في [[arp -a]]، والاسم من [[ping -a]] أو [[nbtstat -A]] أو [[?]]. على شبكتك انت بس. من دروس «ping -a و nbtstat -A» و «arp / route».`, done: R`[[devices.csv]] بيتفتح في Excel بعمود لكل حاجة، والراوتر فيه، وعدد السطور = [[arp -a | find /c "dynamic"]] وقت التشغيل، وتشغيله تاني بيكتب الملف من الأول.` },
-        { lvl: 'متوسط', t: R`سيرفر صغير على شبكتك`, what: R`(على جهازك من نافذة أدمن، أو في VM) [[serve-lan.bat up|down]]: [[up]] بيدّي الجهاز IP ثابت برا مدى الـ DHCP، ويضيف قاعدة فايروول [[profile=private]] لبورت واحد لو مش موجودة، ويطبع اللينك اللي تفتحه من الموبايل. [[down]] بيرجّع [[dhcp]] ويمسح القاعدة. من دروس «netsh interface ip set address» و «netsh advfirewall firewall».`, done: R`بعد [[up]] الموبايل على نفس الواي فاي فتح الصفحة، و [[show rule name="..."]] فيه قاعدة واحدة حتى لو [[up]] اتشغّل مرتين. وبعد [[down]]: [[show config]] بيقول [[DHCP enabled: Yes]] و [[show rule]] بيقول [[No rules match the specified criteria.]]، و [[down]] التانية مبتطلعش error.` },
-        { lvl: 'متوسط', t: R`لقطة الشبكة قبل وبعد`, what: R`[[net-snapshot.bat NAME]] بيحفظ في [[snap-NAME.txt]]: [[route print -4]] وأسامي الـ Winsock catalog وأسامي قواعد الفايروول الداخلة. خد لقطة قبل ما تسطّب VPN أو برنامج شبكة، ولقطة بعده، وقارن بـ [[fc]]. من دروس «netsh winsock reset» و «netsh advfirewall firewall» و «arp / route».`, done: R`لقطتين ورا بعض من غير ما تغيّر حاجة: [[fc]] قال [[FC: no differences encountered]] و [[errorlevel]] [[0]] (على جهاز التجربة كل لقطة حوالي ٣٨ كيلو). وبعد تسطيب برنامج، [[fc]] بيطلّع بس السطور اللي البرنامج زوّدها (قاعدة فايروول أو route أو LSP).` },
-        { lvl: 'كبير', t: R`مساعد الشبكة للمكتب`, what: R`[[office-net.bat]] قايمة بـ [[choice]] لمكتب صغير: ١ وصّل كل الدرايفات من [[shares.txt]] ([[Z: \\PC\Docs]] في كل سطر) ويتخطى المتوصل أصلًا، ٢ افصلهم، ٣ افتح Remote Desktop لجهاز من [[pcs.txt]] بملف [[.rdp]] جاهز، ٤ restart لجهاز بعد تأكيد ورسالة (بـ [[/t 300]] عشان يتلغي)، ٥ تقرير الشبكة. كل عملية بتتكتب في [[office-net.log]] بالوقت والنتيجة والكود، وأي حاجة محتاجة أدمن بيرفضها برسالة لو النافذة مش أدمن ([[net session >nul 2>&1]]). من كل دروس الوحدة.`, done: R`١ مرتين: التانية كل السطور [[already connected]] ومفيش error. جهاز مقفول في [[shares.txt]] بيتكتب [[FAIL 53]] والباقي بيكمّل. ٤ بيسأل قبل ما يعمل حاجة، ولو قلت لأ اللوج بيقول [[cancelled]]. وكل خيار بيرجعك للقايمة، والـ log فيه سطر لكل عملية.`, ext: R`زوّد خيار «تشغيل جاف» ([[/dry]]) بيطبع الأوامر من غير ما ينفّذها، وخلّي [[shares.txt]] و [[pcs.txt]] يتقروا من فولدر الشبكة نفسه عشان أي تعديل يوصل للكل.` },
-        { lvl: 'كبير', t: R`إعداد شبكة تجارب يتراجع لوحده`, what: R`(في VM أو Windows Sandbox) [[lab-setup.bat up|down|status]] بيعمل ٣ حاجات بالترتيب: قاعدة فايروول، و route تجربة بـ [[store=active]]، وسطر في [[hosts]]. كل خطوة نجحت (أو كانت موجودة أصلًا، [[The object already exists.]]) بتتسجل في [[lab.state]] بأمر التراجع بتاعها، ولو خطوة فشلت بيرجّع اللي قبلها بالعكس. [[down]] بينفّذ اللي في [[lab.state]] بس. من درس «netsh: The object already exists» ودرس «hosts».`, done: R`[[up]] مرتين: التانية كلها [[ok]] من غير فشل. خطوة متعمّد فيها خطأ بترجّع اللي قبلها و [[exit]] بكود [[1]]. [[down]] بيرجّع الـ ٣ وبعده [[route print]] و [[show rule]] و [[hosts]] زي ما كانوا (قارن بـ [[net-snapshot.bat]] قبل وبعد: [[FC: no differences encountered]]). و [[down]] تاني بيقول [[nothing to undo]].`, ext: R`خلّي الخطوات نفسها في ملف [[steps.txt]] (أمر ||| تراجع) بدل ما تبقى مكتوبة في السكربت، وزوّد [[/dry]] يطبع الخطة بس.` },
-        { lvl: 'فكرة', t: R`لوحة تحكم الشبكة للبيت`, what: R`أداة واحدة لكل اللي في البيت: مين متوصل دلوقتي، والإشارة في أوضة أوضة (تقيسها وانت ماشي)، وأفضى قناة، ومين بيستخدم شير الملفات، وزرار «اعمل restart للجهاز ده». انت اللي تختار الخيارات والشكل.`, done: R`الأداة بتشتغل من نافذة عادية لكل حاجة قراية، ومبتطلبش أدمن غير للخيارات اللي بتغيّر، وكل خيار بيغيّر حاجة ليه خيار بيرجّعها.`, ext: R`اعملها صفحة HTML بتتولّد من السكربت ([[echo]] لملف [[.html]] وبعدين [[start]])، فيها جدول الأجهزة وتاريخ آخر مرة اتشافوا.` },
+        { lvl: 'صغير', t: R`تقرير الواي فاي`, what: R`[[wifi-report.bat]] (قراية بس): من [[netsh wlan show interfaces]] الإشارة والقناة والـ Band والـ Radio type، ومن [[netsh wlan show drivers]] الكارت بيدعم إيه، ومن [[show networks mode=bssid]] كام شبكة على كل قناة من [[1]] و [[6]] و [[11]]، وفي الآخر سطر «أفضى قناة». من درس «netsh wlan connect».`, done: R`التقرير ٥–٦ سطور وفيه القناة الحالية (على جهاز التجربة [[Channel                : 7]]) واقتراح بقناة من التلاتة. ولو الـ Location مقفول بيطبع رسالة الـ location بتاعة netsh وطريقة الحل بدل ما يطبع أصفار.`, sol: R`**هتشوف إيه:** تقرير ٩ سطور: الإشارة والقناة والـ Band والـ Radio type، والكارت بيدعم إيه، وعدد الشبكات على ١ و ٦ و ١١، وأفضى قناة.
+
+~~~text الناتج: wifi-report.bat (جهاز التجربة)
+Signal: 86%
+Channel: 7
+Band: 2.4 GHz
+Radio type: 802.11n
+Card supports: 802.11b 802.11g 802.11n 802.11a 802.11ac 802.11ax
+Networks on channel 1: 0
+Networks on channel 6: 0
+Networks on channel 11: 0
+Emptiest channel: 1
+~~~
+
+~~~batch wifi-report.bat
+@echo off
+setlocal enabledelayedexpansion
+netsh wlan show interfaces > wlan.tmp 2>&1
+findstr /c:"location permission" wlan.tmp >nul && (
+  type wlan.tmp
+  echo Fix: Settings ^> Privacy ^& security ^> Location ^> on, then run again.
+  del wlan.tmp & exit /b 2
+)
+for %%k in ("Signal" "Channel" "Band" "Radio type") do (
+  for /f "tokens=1,* delims=:" %%a in ('findstr /r /c:"^ *%%~k  *:" wlan.tmp') do (
+    set "v=%%b" & echo %%~k:!v!
+  )
+)
+for /f "tokens=2 delims=:" %%a in ('netsh wlan show drivers ^| findstr /c:"Radio types supported"') do echo Card supports:%%a
+set best=
+for %%c in (1 6 11) do (
+  set /a n%%c=0
+  for /f %%n in ('netsh wlan show networks mode^=bssid ^| findstr /r /c:"^ *Channel  *: %%c$" ^| find /c /v ""') do set /a n%%c=%%n
+  echo Networks on channel %%c: !n%%c!
+  if not defined best (set best=%%c) else (for %%b in (!best!) do if !n%%c! lss !n%%b! set best=%%c)
+)
+echo Emptiest channel: !best!
+del wlan.tmp
+~~~
+
+**الحتت المهمة:**
+
+- [[netsh wlan show interfaces]] بيتشغّل **مرة واحدة** في [[wlan.tmp]]، والأربع قيم بتتقرا من الملف. ٤ تشغيلات كانت هتاخد ٤ أضعاف الوقت، والقيم ممكن تتغيّر بينهم.
+- [[findstr /r /c:"^ *%%~k  *:"]]: السطر لازم **يبدأ** بالكلمة وبعدها مسافات و [[:]]. من غير ده، [[Channel]] ممكن تلقط سطر تاني فيه الكلمة في النص.
+- [[tokens=1,* delims=:]]: [[*]] = «كل الباقي»، عشان قيمة فيها [[:]] متتقطعش.
+- [[mode^=bssid]]: الـ [[=]] جوه أمر [[for /f]] محتاج [[^]]، وإلا CMD بيعتبره فاصل.
+- [[: %%c$]]: [[$]] آخر السطر، عشان القناة [[1]] متلقطش [[11]].
+- أفضى قناة = أقل عدد، ولو اتساووا يكسب الأول. على جهاز التجربة التلاتة صفر (مفيش غير شبكة واحدة وهي على ٧)، فالاقتراح ١.
+
+**اللي متجرّبش:** فرع الـ location (الـ Location شغال على جهاز التجربة، وقفله تعديل في الإعدادات)، ونص الرسالة من الدرس: [[Network shell commands need location permission to access WLAN information.]]، و [[findstr /c:"location permission"]] بيلقطها.` },
+        { lvl: 'صغير', t: R`جرد شبكة البيت`, what: R`[[who-is-here.bat]] بيكتب [[devices.csv]] فيه [[IP,MAC,NAME]] لكل سطر [[dynamic]] في [[arp -a]]، والاسم من [[ping -a]] أو [[nbtstat -A]] أو [[?]]. على شبكتك انت بس. من دروس «ping -a و nbtstat -A» و «arp / route».`, done: R`[[devices.csv]] بيتفتح في Excel بعمود لكل حاجة، والراوتر فيه، وعدد السطور = [[arp -a | find /c "dynamic"]] وقت التشغيل، وتشغيله تاني بيكتب الملف من الأول.`, sol: R`**هتشوف إيه:** ملف [[devices.csv]] بعمود لكل حاجة، وسطر لكل جهاز في جدول الـ ARP.
+
+~~~text الناتج (جهاز التجربة، العناوين اتغيّرت)
+IP,MAC,NAME
+192.168.1.1,a4-91-b1-0c-55-01,?
+10.8.0.1,-,?
+172.20.0.5,00-15-5d-0a-0b-0c,?
+arp dynamic lines: 3
+~~~
+
+~~~batch who-is-here.bat
+@echo off
+setlocal enabledelayedexpansion
+> devices.csv echo IP,MAC,NAME
+for /f "tokens=1,2" %%a in ('arp -a ^| findstr /c:"dynamic"') do (
+  set "mac=%%b"
+  if /i "!mac!"=="dynamic" set "mac=-"
+  set "name=?"
+  for /f "tokens=2" %%n in ('ping -a -n 1 -w 500 %%a ^| findstr /c:"Pinging"') do if not "%%n"=="%%a" set "name=%%n"
+  if "!name!"=="?" for /f "tokens=1" %%n in ('nbtstat -A %%a ^| findstr /c:"<00>  UNIQUE"') do set "name=%%n"
+  >> devices.csv echo %%a,!mac!,!name!
+)
+type devices.csv
+for /f %%n in ('arp -a ^| find /c "dynamic"') do echo arp dynamic lines: %%n
+~~~
+
+- [[> devices.csv]] في الأول بيمسح الملف ويكتب العناوين، فتشغيله تاني بيبدأ من الأول. وكل سطر بعدها [[>>]].
+- الاسم بـ ٣ محاولات بالترتيب: [[ping -a]] (hosts و DNS)، وبعدين [[nbtstat -A]] (أجهزة ويندوز، الاسم في سطر [[<00>  UNIQUE]])، وبعدين [[?]].
+- آخر سطر بيعدّ الـ [[dynamic]] في [[arp -a]] وقت التشغيل، ولازم يساوي عدد سطور الـ CSV من غير العناوين (٣ = ٣ هنا).
+- سطر [[10.8.0.1,-]]: بوابة VPN ملهاش MAC، ومن غير [[if /i "!mac!"=="dynamic"]] عمود الـ MAC كان هيبقى فيه كلمة [[dynamic]] (الباج من تمرين [[who-is-here.bat]] في الدرس).
+
+فخ Excel: لو إعدادات جهازك عربي أو أوروبي، Excel ممكن يفتح الـ CSV كله في عمود واحد لأن الفاصل عنده [[;]]. الحل: Data ← From Text/CSV واختار الفاصل [[,]].` },
+        { lvl: 'متوسط', t: R`سيرفر صغير على شبكتك`, what: R`(على جهازك من نافذة أدمن، أو في VM) [[serve-lan.bat up|down]]: [[up]] بيدّي الجهاز IP ثابت برا مدى الـ DHCP، ويضيف قاعدة فايروول [[profile=private]] لبورت واحد لو مش موجودة، ويطبع اللينك اللي تفتحه من الموبايل. [[down]] بيرجّع [[dhcp]] ويمسح القاعدة. من دروس «netsh interface ip set address» و «netsh advfirewall firewall».`, done: R`بعد [[up]] الموبايل على نفس الواي فاي فتح الصفحة، و [[show rule name="..."]] فيه قاعدة واحدة حتى لو [[up]] اتشغّل مرتين. وبعد [[down]]: [[show config]] بيقول [[DHCP enabled: Yes]] و [[show rule]] بيقول [[No rules match the specified criteria.]]، و [[down]] التانية مبتطلعش error.`, sol: R`**هتشوف إيه:** أمرين: [[serve-lan.bat up]] يجهّز الجهاز كسيرفر على شبكة البيت ويطبع اللينك، و [[down]] يرجّع كل حاجة.
+
+~~~batch serve-lan.bat
+@echo off
+setlocal
+rem settings: change for your network
+set "NIC=Wi-Fi"
+set "IP=192.168.1.50"
+set "MASK=255.255.255.0"
+set "GW=192.168.1.1"
+set "PORT=8080"
+set "RULE=LAN %PORT%"
+
+if /i not "%~1"=="up" if /i not "%~1"=="down" (echo usage: serve-lan.bat up^|down & exit /b 1)
+net session >nul 2>&1 || (echo This needs an admin window. & exit /b 1)
+if /i "%~1"=="down" goto down
+
+netsh interface ipv4 set address name="%NIC%" static %IP% %MASK% %GW% || exit /b 1
+netsh interface ipv4 set dnsservers name="%NIC%" static %GW% primary validate=no
+netsh advfirewall firewall show rule name="%RULE%" >nul 2>&1 || netsh advfirewall firewall add rule name="%RULE%" dir=in action=allow protocol=TCP localport=%PORT% profile=private
+echo Open this on your phone (same Wi-Fi): http://%IP%:%PORT%
+exit /b 0
+
+:down
+netsh interface ipv4 set address name="%NIC%" dhcp
+netsh interface ipv4 set dnsservers name="%NIC%" dhcp
+netsh advfirewall firewall show rule name="%RULE%" >nul 2>&1 && netsh advfirewall firewall delete rule name="%RULE%" >nul
+echo Back to DHCP, rule "%RULE%" removed.
+exit /b 0
+~~~
+
+~~~text اللي اتجرّب على جهاز التجربة (نافذة عادية)
+> serve-lan.bat
+usage: serve-lan.bat up|down
+> serve-lan.bat up
+This needs an admin window.
+~~~
+
+**ليه كده:**
+
+- الإعدادات كلها فوق في متغيرات: تغيّر الشبكة أو البورت في مكان واحد.
+- العنوان [[192.168.1.50]] برا مدى الـ DHCP (تمرين [[netsh interface ip set address]] 2).
+- الـ DNS = الراوتر، عشان الأسامي تفضل شغالة بعد ما الـ DHCP يتشال.
+- الفايروول: [[show ... || add]] = قاعدة واحدة حتى لو [[up]] اتشغّل ١٠ مرات، و [[profile=private]] بس.
+- [[down]]: [[show ... && delete]]، فلو القاعدة مش موجودة مفيش error.
+
+**هتتأكد إزاي (على VM أو جهازك من نافذة أدمن):** شغّل أي سيرفر على البورت (مثلًا [[python -m http.server 8080]] من فولدر فيه [[index.html]])، وافتح اللينك من الموبايل. بعد [[down]]: [[netsh interface ipv4 show config name="Wi-Fi"]] فيه [[DHCP enabled:                         Yes]]، و [[show rule name="LAN 8080"]] بيقول [[No rules match the specified criteria.]] (الرسالة دي اتجرّبت في تمرين الفايروول 2).
+
+(اتشغّل: الـ usage واختبار الأدمن. تغيير العنوان والقاعدة من توثيق [[netsh]] ومن دروس الوحدة، ومتشغّلوش لأنهم بيغيّروا شبكة الجهاز والفايروول.)` },
+        { lvl: 'متوسط', t: R`لقطة الشبكة قبل وبعد`, what: R`[[net-snapshot.bat NAME]] بيحفظ في [[snap-NAME.txt]]: [[route print -4]] وأسامي الـ Winsock catalog وأسامي قواعد الفايروول الداخلة. خد لقطة قبل ما تسطّب VPN أو برنامج شبكة، ولقطة بعده، وقارن بـ [[fc]]. من دروس «netsh winsock reset» و «netsh advfirewall firewall» و «arp / route».`, done: R`لقطتين ورا بعض من غير ما تغيّر حاجة: [[fc]] قال [[FC: no differences encountered]] و [[errorlevel]] [[0]] (على جهاز التجربة كل لقطة حوالي ٣٨ كيلو). وبعد تسطيب برنامج، [[fc]] بيطلّع بس السطور اللي البرنامج زوّدها (قاعدة فايروول أو route أو LSP).`, sol: R`**هتشوف إيه:** ملف نصي لكل لقطة (حوالي ٣٨ كيلو)، و [[fc]] بيقول لو حاجة اتغيّرت بين لقطتين.
+
+~~~batch net-snapshot.bat
+@echo off
+setlocal
+if "%~1"=="" (echo usage: net-snapshot.bat NAME & exit /b 1)
+set "OUT=snap-%~1.txt"
+> "%OUT%" (
+  echo ==== routes
+  route print -4 | findstr /v /c:"====="
+  echo ==== winsock
+  netsh winsock show catalog | findstr /c:"Description:"
+  echo ==== firewall-in
+  netsh advfirewall firewall show rule name=all dir=in | findstr /c:"Rule Name:"
+)
+for %%f in ("%OUT%") do echo %OUT% %%~zf bytes
+~~~
+
+~~~text الناتج: لقطتين ورا بعض من غير أي تغيير
+> net-snapshot.bat before
+snap-before.txt 38692 bytes
+> net-snapshot.bat after & fc snap-before.txt snap-after.txt
+snap-after.txt 38692 bytes
+Comparing files snap-before.txt and SNAP-AFTER.TXT
+FC: no differences encountered
+(exit=0)
+> net-snapshot.bat
+usage: net-snapshot.bat NAME
+~~~
+
+- [[> "%OUT%" ( ... )]]: redirect واحد للبلوك كله بدل [[>>]] على كل سطر.
+- العناوين [[==== routes]] وأخواتها بتخلي ناتج [[fc]] مفهوم: لما يطلّع فرق، تعرف هو في أنهي جزء.
+- **ليه أسامي بس:** الـ winsock catalog الكامل والقواعد الكاملة فيهم تفاصيل كتير. الأسامي ([[Description:]] و [[Rule Name:]]) هي اللي بتتغيّر لما برنامج يتسطّب، فالفرق بيبقى قصير ومفهوم.
+- [[findstr /v /c:"====="]] بيشيل سطور الفواصل من [[route print]].
+- [[fc]] بيرجّع [[0]] لو مفيش فرق و [[1]] لو فيه، فينفع [[fc a b >nul || echo CHANGED]].
+
+بعد تسطيب برنامج بيفتح بورت، [[fc]] هيطلّع بلوك بالشكل ده (شكل توضيحي، مش من جهاز التجربة):
+
+~~~text
+***** snap-before.txt
+Rule Name:                            Some App
+***** SNAP-AFTER.TXT
+Rule Name:                            Some App
+Rule Name:                            Some App TCP 5000
+*****
+~~~` },
+        { lvl: 'كبير', t: R`مساعد الشبكة للمكتب`, what: R`[[office-net.bat]] قايمة بـ [[choice]] لمكتب صغير: ١ وصّل كل الدرايفات من [[shares.txt]] ([[Z: \\PC\Docs]] في كل سطر) ويتخطى المتوصل أصلًا، ٢ افصلهم، ٣ افتح Remote Desktop لجهاز من [[pcs.txt]] بملف [[.rdp]] جاهز، ٤ restart لجهاز بعد تأكيد ورسالة (بـ [[/t 300]] عشان يتلغي)، ٥ تقرير الشبكة. كل عملية بتتكتب في [[office-net.log]] بالوقت والنتيجة والكود، وأي حاجة محتاجة أدمن بيرفضها برسالة لو النافذة مش أدمن ([[net session >nul 2>&1]]). من كل دروس الوحدة.`, done: R`١ مرتين: التانية كل السطور [[already connected]] ومفيش error. جهاز مقفول أو مش موجود في [[shares.txt]] بيتكتب [[FAIL 53]] أو [[FAIL 67]] (الرقم الحقيقي من سطر System error) والباقي بيكمّل. ٤ بيسأل قبل ما يعمل حاجة، ولو قلت لأ اللوج بيقول [[cancelled]]. وكل خيار بيرجعك للقايمة، والـ log فيه سطر لكل عملية.`, ext: R`زوّد خيار «تشغيل جاف» ([[/dry]]) بيطبع الأوامر من غير ما ينفّذها، وخلّي [[shares.txt]] و [[pcs.txt]] يتقروا من فولدر الشبكة نفسه عشان أي تعديل يوصل للكل.`, sol: R`**هتشوف إيه:** قايمة بـ ٦ اختيارات، وكل عملية ليها سطر في [[office-net.log]]، وينفع تشغّل أي اختيار مباشرة ([[office-net.bat 1]]) أو تجرّبه من غير ما ينفّذ ([[/dry]]).
+
+~~~text الناتج (جهاز التجربة: shares.txt فيه الشير الإداري لنفس الجهاز وجهاز مش موجود)
+> office-net.bat 1
+Z: connected
+Y: FAIL 67
+> office-net.bat 1
+Z: already connected
+Y: FAIL 67
+> office-net.bat 5
+Gateway: 192.168.1.1
+Gateway answers
+Mapped drives: 1
+> office-net.bat 2
+Z: disconnected
+Y: was not connected
+> office-net.bat 4
+This needs an admin window.          (exit=1)
+> office-net.bat 3 /dry     (اخترت 1)
+1 RECEPTION 192.168.1.50
+2 ACCOUNTS 192.168.1.51
+PC number: [dry] start "" mstsc "C:\Users\ali\AppData\Local\Temp\RECEPTION.rdp"
+~~~
+
+~~~text office-net.log
+Wed 12/23/2026  5:15:51 connect Z: \\localhost\C$ OK
+Wed 12/23/2026  5:16:10 connect Y: \\NOPC-LAB\Docs FAIL 67
+Wed 12/23/2026  5:16:10 connect Z: \\localhost\C$ already connected
+Wed 12/23/2026  5:16:20 connect Y: \\NOPC-LAB\Docs FAIL 67
+Wed 12/23/2026  5:16:20 report gateway ok
+Wed 12/23/2026  5:16:20 disconnect Z: OK
+Wed 12/23/2026  5:16:20 disconnect Y: not connected
+Wed 12/23/2026  5:16:21 restart refused not admin
+Wed 12/23/2026  5:16:21 rdp RECEPTION 192.168.1.50 started
+~~~
+
+**الملفات** (في التجربة [[shares.txt]] كان فيه [[Z: \\localhost\C$]] و [[Y: \\NOPC-LAB\Docs]]):
+
+~~~text shares.txt
+Z: \\PC\Docs
+Y: \\ACCOUNTS\Invoices
+~~~
+
+~~~text pcs.txt
+RECEPTION 192.168.1.50
+ACCOUNTS 192.168.1.51
+~~~
+
+~~~batch office-net.bat
+@echo off
+setlocal enabledelayedexpansion
+set "HERE=%~dp0"
+set "LOG=%HERE%office-net.log"
+set "DRY="
+if /i "%~2"=="/dry" set "DRY=echo [dry]"
+if not "%~1"=="" (call :opt%~1 & exit /b !errorlevel!)
+:menu
+echo.
+echo 1 Connect shares   2 Disconnect shares   3 Remote Desktop
+echo 4 Restart a PC     5 Network report      6 Exit
+choice /c 123456 /n /m "Choose: "
+if errorlevel 6 exit /b 0
+call :opt%errorlevel%
+goto menu
+
+:log
+>>"%LOG%" echo %date% %time:~0,8% %*
+exit /b 0
+
+:opt1
+for /f "usebackq tokens=1,2" %%d in ("%HERE%shares.txt") do (
+  net use %%d >nul 2>&1 && (echo %%d already connected & call :log connect %%d %%e already connected) || (
+    %DRY% net use %%d %%e > "%TEMP%\on.tmp" 2>&1
+    if !errorlevel!==0 (echo %%d connected & call :log connect %%d %%e OK) else (
+      set "SE=2" & for /f "tokens=3" %%x in ('findstr /c:"System error" "%TEMP%\on.tmp"') do set "SE=%%x"
+      echo %%d FAIL !SE! & call :log connect %%d %%e FAIL !SE!)
+  )
+)
+del "%TEMP%\on.tmp" 2>nul
+exit /b 0
+
+:opt2
+for /f "usebackq tokens=1" %%d in ("%HERE%shares.txt") do (
+  net use %%d >nul 2>&1 && (%DRY% net use %%d /delete >nul & echo %%d disconnected & call :log disconnect %%d OK) || (echo %%d was not connected & call :log disconnect %%d not connected)
+)
+exit /b 0
+
+:opt3
+set i=0
+for /f "usebackq tokens=1,2" %%p in ("%HERE%pcs.txt") do (set /a i+=1 & set "PC!i!=%%p" & set "IP!i!=%%q" & echo !i! %%p %%q)
+set /p "n=PC number: "
+if not defined PC%n% (echo no such PC & call :log rdp bad choice "%n%" & exit /b 1)
+(echo full address:s:!IP%n%!& echo screen mode id:i:1)> "%TEMP%\!PC%n%!.rdp"
+%DRY% start "" mstsc "%TEMP%\!PC%n%!.rdp"
+call :log rdp !PC%n%! !IP%n%! started
+exit /b 0
+
+:opt4
+net session >nul 2>&1 || (echo This needs an admin window. & call :log restart refused not admin & exit /b 1)
+set /p "PC=PC name: "
+choice /c yn /m "Restart %PC% in 5 minutes"
+if errorlevel 2 (call :log restart %PC% cancelled & exit /b 0)
+%DRY% shutdown /r /m \\%PC% /t 300 /c "Office restart in 5 minutes. Save your work."
+call :log restart %PC% code !errorlevel!
+exit /b 0
+
+:opt5
+for /f "tokens=2 delims=:" %%g in ('ipconfig ^| findstr /c:"Default Gateway" ^| findstr /r "[0-9]\."') do set "GW=%%g"
+set "GW=%GW: =%"
+echo Gateway: %GW%
+ping -n 1 -4 -w 1000 %GW% | find "TTL=" >nul && (echo Gateway answers & set R=ok) || (echo Gateway does not answer & set R=FAIL)
+for /f %%n in ('net use ^| find /c ":"') do echo Mapped drives: %%n
+call :log report gateway %R%
+exit /b 0
+~~~
+
+**ترتيب البناء:** (١) [[:log]] والقايمة بخيار Exit بس. (٢) [[:opt5]] لأنه قراية بس. (٣) [[:opt1]] و [[:opt2]] على شير تجربة. (٤) [[:opt3]] بـ [[/dry]]. (٥) [[:opt4]] في الآخر، وبـ [[/dry]] الأول.
+
+**الحتت المهمة:**
+
+- [[call :opt%errorlevel%]]: [[choice]] بيرجّع رقم الاختيار ككود، فالرقم نفسه بيختار الـ label. و [[if errorlevel 6]] لازم قبل الـ call، لأن [[if errorlevel N]] معناها «N أو أكتر».
+- التشغيل المباشر [[office-net.bat 1]] بيخلي كل خيار يتجرّب من غير ما تدوس، وينفع يتحط في Task Scheduler.
+- [[set "DRY=echo [dry]"]]: في التشغيل الجاف، كل أمر بيغيّر قدامه [[%DRY%]] فبيتحول لـ [[echo]] يطبعه بس.
+- [[:opt1]] بيتخطى المتوصل ([[net use Z:]] بكود [[0]])، والجهاز اللي مبيردش بياخد رقمه من سطر [[System error]] ويكمّل للي بعده.
+- [[:opt4]] بيرفض من غير أدمن، ويسأل [[choice /c yn]] قبل أي حاجة، و «لأ» بيتكتب [[cancelled]] في اللوج.
+- [[:opt5]] بيدوّر على سطر [[Default Gateway]] اللي فيه رقم ([[findstr /r "[0-9]\."]])، لأن كروت كتير عندها السطر ده فاضي.
+
+**باجين ظهروا في التجربة:**
+
+1. **[[exit /b]] من غير رقم ضيّع الكود**: أول نسخة كانت [[(call :opt%~1 & exit /b)]]، و [[office-net.bat 4]] من نافذة عادية خرج بـ [[0]] مع إن [[:opt4]] بيعمل [[exit /b 1]]. اتصلّحت [[exit /b !errorlevel!]] وبقى [[1]]: لما تعدّي كود من [[call]] لبرا، اكتبه صريح.
+2. **جهاز مش موجود = [[FAIL 67]] مش [[53]]**: الـ done متوقع [[FAIL 53]]. ويندوز رجّع [[67]] لاسم ملوش جهاز (نفس اللي ظهر في [[map-share.bat]])، و [[53]] بيطلع لما الجهاز موجود والملفات مقفولة. السكربت بيكتب الرقم الحقيقي أيًا كان.
+
+**اللي متجرّبش:** القايمة التفاعلية نفسها ([[choice]] محتاج كيبورد، فالخيارات اتجرّبت بالتشغيل المباشر)، و [[mstsc]] الحقيقي (بـ [[/dry]] بس)، و [[shutdown /m]] الحقيقي (محتاج نافذة أدمن وجهاز تاني، من توثيق [[shutdown]]). وبعد التجربة [[net use]] رجع [[There are no entries in the list.]]` },
+        { lvl: 'كبير', t: R`إعداد شبكة تجارب يتراجع لوحده`, what: R`(في VM أو Windows Sandbox) [[lab-setup.bat up|down|status]] بيعمل ٣ حاجات بالترتيب: قاعدة فايروول، و route تجربة بـ [[store=active]]، وسطر في [[hosts]]. كل خطوة نجحت (أو كانت موجودة أصلًا، [[The object already exists.]]) بتتسجل في [[lab.state]] بأمر التراجع بتاعها، ولو خطوة فشلت بيرجّع اللي قبلها بالعكس. [[down]] بينفّذ اللي في [[lab.state]] بس. من درس «netsh: The object already exists» ودرس «hosts».`, done: R`[[up]] مرتين: التانية كلها [[ok]] من غير فشل. خطوة متعمّد فيها خطأ بترجّع اللي قبلها و [[exit]] بكود [[1]]. [[down]] بيرجّع الـ ٣ وبعده [[route print]] و [[show rule]] و [[hosts]] زي ما كانوا (قارن بـ [[net-snapshot.bat]] قبل وبعد: [[FC: no differences encountered]]). و [[down]] تاني بيقول [[nothing to undo]].`, ext: R`خلّي الخطوات نفسها في ملف [[steps.txt]] (أمر ||| تراجع) بدل ما تبقى مكتوبة في السكربت، وزوّد [[/dry]] يطبع الخطة بس.`, sol: R`**هتشوف إيه:** [[up]] بيعمل ٣ خطوات (قاعدة فايروول، و route مؤقت، وسطر hosts)، وبيتشغّل مرتين من غير مشاكل، وخطوة بايظة بترجّع اللي قبلها، و [[down]] بيرجّع كل حاجة زي ما كانت.
+
+~~~text الناتج في المعمل (netsh.bat وهمي و hosts.lab، تحت إزاي)
+> lab-setup.bat up
+ok   (0) call :fw
+ok   (0) call netsh interface ipv4 add route prefix=10.99.0.0/24 interface=1 store=active
+ok   (0) call :addhost
+up: all steps ok
+> lab-setup.bat up
+ok   (1) call :fw
+ok   (1) call netsh interface ipv4 add route prefix=10.99.0.0/24 interface=1 store=active
+ok   (1) call :addhost
+up: all steps ok
+> lab-setup.bat status
+undo order:
+  call :unhost
+  call netsh interface ipv4 delete route prefix=10.99.0.0/24 interface=1 store=active
+  call netsh advfirewall firewall delete rule name=Lab-8080
+> lab-setup.bat down
+undo call :unhost -> ok
+undo call netsh interface ipv4 delete route prefix=10.99.0.0/24 interface=1 store=active -> ok
+undo call netsh advfirewall firewall delete rule name=Lab-8080 -> ok
+> lab-setup.bat down
+nothing to undo
+> fc hosts.before hosts.lab
+FC: no differences encountered
+~~~
+
+~~~text خطوة بايظة (set PREFIX=999 بيخلي الـ route 99910.99.0.0/24)
+ok   (0) call :fw
+FAIL (1) call netsh interface ipv4 add route prefix=99910.99.0.0/24 interface=1 store=active
+The parameter is incorrect.
+rolling back
+undo call netsh advfirewall firewall delete rule name=Lab-8080 -> ok
+(exit=1)
+~~~
+
+~~~batch lab-setup.bat
+@echo off
+setlocal enabledelayedexpansion
+set "STATE=%~dp0lab.state"
+set "LOG=%~dp0step.log"
+if not defined HOSTS set "HOSTS=%SystemRoot%\System32\drivers\etc\hosts"
+set "LINE=127.0.0.1 lab.local"
+if not defined NETSH set "NETSH=netsh"
+if /i "%~1"=="down" goto down
+if /i "%~1"=="status" goto status
+if /i not "%~1"=="up" (echo usage: lab-setup.bat up^|down^|status & exit /b 1)
+net session >nul 2>&1 || if not defined LAB_TEST (echo Run this from an admin window. & exit /b 1)
+call :step "call :fw" "%NETSH% advfirewall firewall delete rule name=Lab-8080" || goto rollback
+call :step "%NETSH% interface ipv4 add route prefix=%PREFIX%10.99.0.0/24 interface=1 store=active" "%NETSH% interface ipv4 delete route prefix=10.99.0.0/24 interface=1 store=active" || goto rollback
+call :step "call :addhost" "call :unhost" || goto rollback
+echo up: all steps ok
+exit /b 0
+
+:fw
+%NETSH% advfirewall firewall show rule name=Lab-8080 >nul 2>&1 && (echo The object already exists. & exit /b 1)
+%NETSH% advfirewall firewall add rule name=Lab-8080 dir=in action=allow protocol=TCP localport=8080 profile=private
+exit /b
+
+:addhost
+findstr /x /c:"%LINE%" "%HOSTS%" >nul && (echo The object already exists. & exit /b 1)
+>>"%HOSTS%" echo %LINE%
+exit /b 0
+
+:unhost
+findstr /v /x /c:"%LINE%" "%HOSTS%" > "%HOSTS%.tmp"
+move /y "%HOSTS%.tmp" "%HOSTS%" >nul
+exit /b
+
+:step
+%~1 > "%LOG%" 2>&1
+set "RC=!errorlevel!"
+if !RC! neq 0 findstr /i /c:"already exists" "%LOG%" >nul || (echo FAIL ^(!RC!^) %~1 & type "%LOG%" & exit /b 1)
+echo ok   ^(!RC!^) %~1
+if exist "%STATE%" findstr /x /c:"%~2" "%STATE%" >nul && exit /b 0
+>>"%STATE%" echo %~2
+exit /b 0
+
+:rollback
+echo rolling back
+call :down
+exit /b 1
+
+:status
+if not exist "%STATE%" (echo nothing to undo & exit /b 0)
+echo undo order:
+set n=0
+for /f "usebackq delims=" %%L in ("%STATE%") do (set /a n+=1 & set "U!n!=%%L")
+for /l %%i in (!n!,-1,1) do echo   !U%%i!
+exit /b 0
+
+:down
+if not exist "%STATE%" (echo nothing to undo & exit /b 0)
+set n=0
+for /f "usebackq delims=" %%L in ("%STATE%") do (set /a n+=1 & set "U!n!=%%L")
+for /l %%i in (!n!,-1,1) do (!U%%i! >nul 2>&1 && echo undo !U%%i! -^> ok || echo undo !U%%i! -^> FAILED)
+del "%STATE%"
+exit /b 0
+~~~
+
+**إزاي اتجرّب من غير ما يلمس الجهاز:** ٣ متغيرات بتحوّل السكربت لمعمل:
+
+- [[HOSTS=...\hosts.lab]]: نسخة hosts في الفولدر بدل الحقيقي.
+- [[NETSH=call netsh]] ومعاه [[netsh.bat]] وهمي في نفس الفولدر: بيحفظ كل قاعدة و route كملف في [[fake\]]، ويرد [[The object already exists.]] لو موجود، و [[The parameter is incorrect.]] لعنوان بيبدأ بـ [[999]]. (CMD بيدوّر في الفولدر الحالي قبل الـ PATH، فـ [[netsh]] بيلاقي الوهمي.)
+- [[LAB_TEST=1]]: يعدّي اختبار الأدمن.
+
+وعلى VM أو Windows Sandbox من نافذة أدمن: شغّله من غير ولا متغير، فـ [[NETSH]] بيبقى [[netsh]] الحقيقي و [[HOSTS]] الحقيقي. (التشغيل الحقيقي ده متعملش على جهاز التجربة.)
+
+**الحتت المهمة:**
+
+- كل خطوة label ([[:fw]] و [[:addhost]]) لما تحتاج أكتر من أمر، و [[call :step "call :fw" "..."]] بيشغّلها زي أي أمر.
+- [[:fw]] بيسأل [[show rule]] الأول، لأن [[add rule]] مبيقولش «موجود» (بيعمل قاعدة مكررة). فالسكربت نفسه بيطبع [[The object already exists.]] عشان [[:step]] يعامله زي باقي الخطوات.
+- الـ route بـ [[store=active]]: لو الجهاز عمل restart قبل [[down]]، الـ route بيروح لوحده.
+- اسم القاعدة [[Lab-8080]] من غير مسافة: أوامر التراجع بتتكتب في [[lab.state]] وبتتقارن بـ [[findstr /x /c:"..."]]، وعلامات تنصيص جوه علامات تنصيص بتبوّظ المقارنة.
+
+**٣ باجات ظهروا في التجربة:**
+
+1. **[[netsh]] الوهمي من غير [[call]]**: أول تشغيل طلّع [[FAIL (1) call :fw]] واللوج فاضي. تشغيل [[.bat]] من جوه [[.bat]] من غير [[call]] بينقل التحكم ليه ومبيرجعش، فالـ [[:fw]] كله اتقطع. عشان كده [[NETSH=call netsh]] في المعمل (والحقيقي [[netsh.exe]] مش محتاج [[call]]).
+2. **[[:addhost]] رجّع [[1]] وهو نجح**: [[findstr]] ملقاش السطر (كود [[1]])، وبعدها [[echo]] كتب السطر بنجاح بس **مبيصفّرش** [[errorlevel]] (نفس فخ [[rmdir]] في الدرس)، فـ [[exit /b]] الفاضية رجّعت [[1]]، والخطوة اتحسبت فشل والسطر فضل في الملف. اتصلّحت [[exit /b 0]].
+3. **[[?]] في الـ test double**: أول محاولة لخطوة بايظة كانت [[PREFIX=?]]، و [[for %%a in (%*)]] جوه [[netsh.bat]] عامل [[?]] كـ wildcard لأسامي ملفات، فشال الكلمة خالص. اتغيّرت لـ [[999]].
+
+وبعد ما تخلّص: امسح [[netsh.bat]] الوهمي. لو فضل في الفولدر هيغطّي على [[netsh]] الحقيقي في أي سكربت تاني يتشغّل من هناك (ده حصل فعلًا في المشروع اللي بعده).` },
+        { lvl: 'فكرة', t: R`لوحة تحكم الشبكة للبيت`, what: R`أداة واحدة لكل اللي في البيت: مين متوصل دلوقتي، والإشارة في أوضة أوضة (تقيسها وانت ماشي)، وأفضى قناة، ومين بيستخدم شير الملفات، وزرار «اعمل restart للجهاز ده». انت اللي تختار الخيارات والشكل.`, done: R`الأداة بتشتغل من نافذة عادية لكل حاجة قراية، ومبتطلبش أدمن غير للخيارات اللي بتغيّر، وكل خيار بيغيّر حاجة ليه خيار بيرجّعها.`, ext: R`اعملها صفحة HTML بتتولّد من السكربت ([[echo]] لملف [[.html]] وبعدين [[start]])، فيها جدول الأجهزة وتاريخ آخر مرة اتشافوا.`, sol: R`**التصميم اللي اخترته:** سكربت واحد [[home-net.bat]] بيكتب صفحة [[home-net.html]] ويفتحها في المتصفح. القراية كلها من نافذة عادية، والحاجة الوحيدة اللي بتغيّر (restart لجهاز) مش جوه الصفحة: بتحيلك لـ [[office-net.bat 4]] اللي بيسأل وبيرفض من غير أدمن.
+
+~~~text home-net.html (اتولّدت على جهاز التجربة بـ home-net.bat /nostart، العناوين اتغيّرت)
+<!doctype html><meta charset="utf-8"><title>Home network</title>
+<h1>Home network - Wed 12/23/2026  5:31</h1>
+<p>Band: 2.4 GHz</p>
+<p>Channel: 7</p>
+<p>Signal: 87% </p>
+<table border=1><tr><th>IP</th><th>MAC</th><th>Name</th></tr>
+<tr><td>192.168.1.1</td><td>a4-91-b1-0c-55-01</td><td>?</td></tr>
+<tr><td>10.8.0.1</td><td>-</td><td>?</td></tr>
+<tr><td>172.20.0.5</td><td>00-15-5d-0a-0b-0c</td><td>?</td></tr>
+</table>
+<p>Shared folders on this PC: C$ D$ IPC$ ADMIN$</p>
+<p>Restart a PC: run office-net.bat 4 from an admin window (asks first, 5 minutes to cancel).</p>
+~~~
+
+~~~batch home-net.bat
+@echo off
+set "OUT=%~dp0home-net.html"
+> "%OUT%" echo ^<!doctype html^>^<meta charset="utf-8"^>^<title^>Home network^</title^>
+setlocal enabledelayedexpansion
+>>"%OUT%" echo ^<h1^>Home network - %date% %time:~0,5%^</h1^>
+for /f "tokens=1,* delims=:" %%a in ('netsh wlan show interfaces ^| findstr /r /c:"^ *Signal" /c:"^ *Channel  *:" /c:"^ *Band"') do (
+  set "k=%%a" & set "k=!k: =!"
+  >>"%OUT%" echo ^<p^>!k!:%%b^</p^>
+)
+>>"%OUT%" echo ^<table border=1^>^<tr^>^<th^>IP^</th^>^<th^>MAC^</th^>^<th^>Name^</th^>^</tr^>
+for /f "tokens=1,2" %%a in ('arp -a ^| findstr /c:"dynamic"') do (
+  set "mac=%%b" & if /i "!mac!"=="dynamic" set "mac=-"
+  set "name=?"
+  for /f "tokens=2" %%n in ('ping -a -n 1 -w 500 %%a ^| findstr /c:"Pinging"') do if not "%%n"=="%%a" set "name=%%n"
+  >>"%OUT%" echo ^<tr^>^<td^>%%a^</td^>^<td^>!mac!^</td^>^<td^>!name!^</td^>^</tr^>
+)
+>>"%OUT%" echo ^</table^>
+set "shares="
+for /f "tokens=1" %%s in ('net share ^| findstr /r "^[A-Z]*\$ "') do set "shares=!shares! %%s"
+>>"%OUT%" echo ^<p^>Shared folders on this PC:!shares!^</p^>
+>>"%OUT%" echo ^<p^>Restart a PC: run office-net.bat 4 from an admin window (asks first, 5 minutes to cancel).^</p^>
+if /i not "%~1"=="/nostart" start "" "%OUT%"
+~~~
+
+**ليه كده:**
+
+- **صفحة HTML مش ناتج في CMD**: أي حد في البيت يفتحها بدبل كليك، وينفع تتحفظ وتتقارن بكرة. وكل [[<]] و [[>]] قدامهم [[^]]، لأنهم من غيرها redirect عند CMD.
+- **قراية بس**: [[netsh wlan show]] و [[arp -a]] و [[ping -a]] و [[net share]]، كلهم اشتغلوا من غير أدمن.
+- **الإشارة في كل أوضة** مش في الصفحة دي: ده [[wifi-signal.bat]] (تمرين الدرس) وانت ماشي باللابتوب، لأن القياس محتاج وقت وحركة.
+- **[[/nostart]]**: يعمل الصفحة من غير ما يفتح المتصفح، عشان السكربت يتجرّب أو يتحط في Task Scheduler.
+- **الـ ext**: احفظ [[devices.csv]] بتاريخ في كل تشغيل (مشروع ٢)، وزوّد عمود «آخر مرة اتشاف» من أحدث ملف ظهر فيه الـ MAC.
+
+**باجين ظهروا في التجربة:**
+
+1. **[[<!doctype]] طلع [[<doctype]]**: مع [[enabledelayedexpansion]]، علامة [[!]] بتتقري بداية متغير وبتختفي من أي [[echo]]. الحل إن السطر ده يتكتب **قبل** [[setlocal enabledelayedexpansion]] (أو [[^^!]] بعدها).
+2. **قسم الواي فاي طلع فاضي** في أول تشغيل، و [[netsh wlan show interfaces]] لوحده طبع [[No rules match the specified criteria.]]! السبب إن [[netsh.bat]] الوهمي من مشروع ٦ كان لسه في نفس الفولدر، و CMD بيدوّر في الفولدر الحالي قبل الـ PATH، فكل [[netsh]] راح للوهمي. اتمسح وكل حاجة اشتغلت. ده نفس السبب اللي عشانه فيه [[NoDefaultCurrentDirectoryInExePath]] (درس «The object already exists»): ملف في الفولدر بنفس اسم أمر بيغطّي عليه. نضّف الـ test doubles بعد ما تخلّص، أو حطّهم في فولدر لوحدهم.` },
       ],
       items: [
         {
@@ -48,11 +528,119 @@ netsh advfirewall firewall delete rule name="Dev 5173"
 netsh advfirewall firewall delete rule name="Block MyApp"`,
           try: R`شغّل سيرفر على بورت (مثلًا [[python -m http.server 8000]])، وافتحه من الموبايل على نفس الواي فاي بـ IP جهازك. لو مفتحش: ضيف قاعدة للبورت ده بـ [[profile=private]] من CMD أدمن وجرّب تاني، وبعدين امسحها.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** من CMD عادي: كام قاعدة داخلة عندك؟ [[netsh advfirewall firewall show rule name=all dir=in | find /c "Rule Name:"]]. والفايروول شغال في كام profile؟ [[netsh advfirewall show allprofiles state | find /c "ON"]].`, done: R`طلعلك رقمين (على جهاز التجربة [[427]] قاعدة و [[3]] profiles شغالين: Domain و Private و Public). والاتنين اشتغلوا من غير أدمن: العرض مش محتاج صلاحيات.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[netsh advfirewall firewall show rule name="NoSuchRule-Lab"]] و [[echo %errorlevel%]]. هيطبع إيه؟`, done: R`[[No rules match the specified criteria.]] و [[errorlevel]] [[1]]. ينفع تبني عليه سكربت: [[show rule name="Dev 5173" >nul || (add rule ...)]] فالقاعدة متتضافش مرتين لو شغّلت السكربت مرتين.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ (قراية):** زميلك كتب لسيرفر Vite: [[netsh advfirewall firewall add rule name="Dev" dir=in action=allow protocol=TCP localport=5173]] وشغّله مرتين. لاقي ٣ مشاكل من غير ما تشغّله.`, done: R`١ مفيش [[profile=private]]، فالبورت مفتوح كمان على شبكات الكافيه والمطار (Public). ٢ التشغيل التاني عمل قاعدة **تانية** بنفس الاسم (netsh بيسمح بأسامي متكررة)، و [[delete rule name="Dev"]] هيمسح الاتنين مرة واحدة. ٣ الاسم عام ([[Dev]]) ومش بيقول البورت. (السلوك من توثيق netsh advfirewall؛ الإضافة محتاجة أدمن فمتجرّبتش هنا.)` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[netsh advfirewall firewall add rule ?]] (بيطبع الـ help ومش بيضيف حاجة): إزاي تخلي القاعدة تسمح لجهاز واحد بس على الشبكة (مثلًا موبايلك [[192.168.1.30]])؟ وإزاي تعمل قاعدة لمدى بورتات؟`, done: R`[[remoteip=192.168.1.30]] (والـ help فيه [[remoteip=any|localsubnet|dns|dhcp|wins|defaultgateway|]] كمان، و [[localsubnet]] لكل الشبكة المحلية)، و [[localport=5173-5175]] للمدى (مثال الـ help نفسه [[localport=5000-5010]]). كتبت القاعدة الكاملة كسطر واحد من غير ما تشغّلها، وفيها [[profile=private]].` },
-            { lvl: 'تحدي', t: R`**ابني (في VM أو Windows Sandbox):** [[dev-port.bat open|close PORT]] من CMD أدمن: [[open]] يضيف قاعدة اسمها [[Dev PORT]] بـ [[profile=private]] بس لو مش موجودة (بـ [[show rule]] الأول)، و [[close]] يمسحها، والاتنين يطبعوا النتيجة ويخرجوا بكود صح. ولو النافذة مش أدمن يرفض في الأول برسالة واضحة.`, done: R`[[open 5173]] مرتين ورا بعض: [[show rule name="Dev 5173"]] بيطلّع قاعدة واحدة بس. [[close 5173]] مرتين: التانية بتقول «مش موجودة» وتخرج بـ [[0]] مش error. ومن نافذة عادية بيقول «محتاج أدمن» قبل ما يلمس حاجة (الإضافة من غير أدمن بتطلّع [[The requested operation requires elevation (Run as administrator).]] حسب الدرس).` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** من CMD عادي: كام قاعدة داخلة عندك؟ [[netsh advfirewall firewall show rule name=all dir=in | find /c "Rule Name:"]]. والفايروول شغال في كام profile؟ [[netsh advfirewall show allprofiles state | find /c "ON"]].`, done: R`طلعلك رقمين (على جهاز التجربة [[427]] قاعدة و [[3]] profiles شغالين: Domain و Private و Public). والاتنين اشتغلوا من غير أدمن: العرض مش محتاج صلاحيات.`, sol: R`~~~cmd
+netsh advfirewall firewall show rule name=all dir=in | find /c "Rule Name:"
+netsh advfirewall show allprofiles state | find /c "ON"
+~~~
+
+~~~text الناتج (جهاز التجربة، نافذة عادية من غير أدمن)
+429
+3
+~~~
+
+- [[show rule name=all dir=in]] بيطبع بلوك لكل قاعدة داخلة، وكل بلوك أوله سطر [[Rule Name:]]. فـ [[find /c]] بيعدّ السطور دي = عدد القواعد. الرقم هنا [[429]] والـ done كان مكتوب فيه [[427]]: الرقم بيتغيّر كل ما برنامج يتسطّب أو يتشال (كل برنامج بيفتح بورت بيضيف قاعدة أو اتنين)، فرقمك انت هيبقى غير ده.
+- [[show allprofiles state]] بيطبع ٣ بلوكات (Domain و Private و Public)، وفي كل واحد سطر [[State                                 ON]]. ٣ يعني الفايروول شغال في التلاتة.
+- الاتنين اشتغلوا من غير أدمن: أي [[show]] في [[netsh advfirewall]] قراية بس.
+
+الغلطة الشائعة: [[find /c "ON"]] بيعدّ أي سطر فيه الحرفين دول. هنا مفيش غير سطور [[State]]، بس في أوامر تانية كلمة زي [[CONNECTION]] هتتعدّ معاهم. لو عايز تبقى متأكد: [[findstr /r /c:"^State  *ON"]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[netsh advfirewall firewall show rule name="NoSuchRule-Lab"]] و [[echo %errorlevel%]]. هيطبع إيه؟`, done: R`[[No rules match the specified criteria.]] و [[errorlevel]] [[1]]. ينفع تبني عليه سكربت: [[show rule name="Dev 5173" >nul || (add rule ...)]] فالقاعدة متتضافش مرتين لو شغّلت السكربت مرتين.`, sol: R`~~~cmd
+netsh advfirewall firewall show rule name="NoSuchRule-Lab"
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+No rules match the specified criteria.
+1
+~~~
+
+الكود [[1]] هو اللي بيخلّي السطر ده ينفع في سكربت:
+
+~~~cmd
+netsh advfirewall firewall show rule name="Dev 5173" >nul || netsh advfirewall firewall add rule name="Dev 5173" dir=in action=allow protocol=TCP localport=5173 profile=private
+~~~
+
+[[||]] = «لو اللي قبلي فشل». يعني لو القاعدة موجودة [[show]] بيرجّع [[0]] والإضافة مبتحصلش، ولو مش موجودة بيرجّع [[1]] فالإضافة تشتغل. السكربت يتشغّل ١٠ مرات وتفضل قاعدة واحدة.
+
+(الـ [[show]] والكود اتجرّبوا. سطر الإضافة محتاج أدمن فمتشغّلش هنا.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ (قراية):** زميلك كتب لسيرفر Vite: [[netsh advfirewall firewall add rule name="Dev" dir=in action=allow protocol=TCP localport=5173]] وشغّله مرتين. لاقي ٣ مشاكل من غير ما تشغّله.`, done: R`١ مفيش [[profile=private]]، فالبورت مفتوح كمان على شبكات الكافيه والمطار (Public). ٢ التشغيل التاني عمل قاعدة **تانية** بنفس الاسم (netsh بيسمح بأسامي متكررة)، و [[delete rule name="Dev"]] هيمسح الاتنين مرة واحدة. ٣ الاسم عام ([[Dev]]) ومش بيقول البورت. (السلوك من توثيق netsh advfirewall؛ الإضافة محتاجة أدمن فمتجرّبتش هنا.)`, sol: R`~~~cmd
+netsh advfirewall firewall show rule name="Dev 5173" >nul || netsh advfirewall firewall add rule name="Dev 5173" dir=in action=allow protocol=TCP localport=5173 profile=private
+~~~
+
+المشاكل التلاتة في سطر الزميل:
+
+1. **مفيش [[profile=private]]**: الافتراضي [[any]] (من [[add rule ?]]: [[profile=public|private|domain|any]])، فالبورت بيتفتح كمان على Public: واي فاي الكافيه والمطار، وأي حد على نفس الشبكة يوصل لسيرفر التطوير بتاعك.
+2. **التشغيلة التانية عملت قاعدة تانية**: الـ help بيقول [[Rule name should be unique and cannot be "all".]] (اتشغّل على جهاز التجربة)، بس كلمة **should** هنا نصيحة مش قفل: [[netsh]] نفسه مبيرفضش الاسم المكرر (من توثيق [[netsh advfirewall firewall]]). والنتيجة إن [[delete rule name="Dev"]] بيمسح **كل** القواعد اللي بالاسم ده مرة واحدة، و [[show rule name="Dev"]] بيطلّع بلوكين.
+3. **الاسم عام**: [[Dev]] مش بيقول البورت ولا المشروع. بعد شهر مش هتعرف القاعدة دي بتاعة إيه، ولو عملت قاعدة لبورت تاني بنفس الاسم هتتلخبط. [[Dev 5173]] بيحل ده.
+
+الحل اللي فوق بيصلّح التلاتة: [[show ... || add]] بيمنع التكرار، و [[profile=private]] بيقفل Public، والاسم فيه البورت.
+
+(الإضافة محتاجة أدمن، والـ classifier رفض تجربتها حتى من نافذة عادية، فالسلوك من الـ help اللي اتشغّل ومن توثيق Microsoft.)` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[netsh advfirewall firewall add rule ?]] (بيطبع الـ help ومش بيضيف حاجة): إزاي تخلي القاعدة تسمح لجهاز واحد بس على الشبكة (مثلًا موبايلك [[192.168.1.30]])؟ وإزاي تعمل قاعدة لمدى بورتات؟`, done: R`[[remoteip=192.168.1.30]] (والـ help فيه [[remoteip=any|localsubnet|dns|dhcp|wins|defaultgateway|]] كمان، و [[localsubnet]] لكل الشبكة المحلية)، و [[localport=5173-5175]] للمدى (مثال الـ help نفسه [[localport=5000-5010]]). كتبت القاعدة الكاملة كسطر واحد من غير ما تشغّلها، وفيها [[profile=private]].`, sol: R`~~~cmd
+netsh advfirewall firewall add rule ? | findstr /c:"remoteip" /c:"localport" /c:"5000-5010"
+~~~
+
+~~~text الناتج (help بس، مبيضيفش حاجة)
+      [remoteip=any|localsubnet|dns|dhcp|wins|defaultgateway|
+      [localport=0-65535|<port range>[,...]|RPC|RPC-EPMap|IPHTTPS|any (default=any)]
+      Add an outbound allow rule for local ports 5000-5010 for udp-
+      Add rule name="Allow port range" dir=out protocol=udp localport=5000-5010 action=allow
+~~~
+
+القاعدة الكاملة (اتكتبت ومتشغّلتش):
+
+~~~cmd
+netsh advfirewall firewall add rule name="Dev 5173-5175 phone" dir=in action=allow protocol=TCP localport=5173-5175 remoteip=192.168.1.30 profile=private
+~~~
+
+- [[remoteip=192.168.1.30]]: القاعدة بتسمح للعنوان ده بس. أي جهاز تاني على نفس الواي فاي يتقفل في وشه.
+- [[remoteip=localsubnet]]: كل أجهزة الشبكة المحلية، ومفيش حد من بره.
+- [[localport=5173-5175]]: مدى بشرطة (زي [[localport=5000-5010]] في مثال الـ help)، أو لستة بفواصل [[5173,8080]].
+- [[add rule ?]] بـ [[?]] بيطبع الـ help ويخرج، فآمن تشغّله من أي نافذة.
+
+فخ: لو الموبايل بياخد عنوانه من DHCP، العنوان ممكن يتغيّر بكرة والقاعدة تبطّل تشتغل. ثبّت عنوانه من صفحة الراوتر (DHCP reservation) أو استخدم [[localsubnet]].` },
+            { lvl: 'تحدي', t: R`**ابني (في VM أو Windows Sandbox):** [[dev-port.bat open|close PORT]] من CMD أدمن: [[open]] يضيف قاعدة اسمها [[Dev PORT]] بـ [[profile=private]] بس لو مش موجودة (بـ [[show rule]] الأول)، و [[close]] يمسحها، والاتنين يطبعوا النتيجة ويخرجوا بكود صح. ولو النافذة مش أدمن يرفض في الأول برسالة واضحة.`, done: R`[[open 5173]] مرتين ورا بعض: [[show rule name="Dev 5173"]] بيطلّع قاعدة واحدة بس. [[close 5173]] مرتين: التانية بتقول «مش موجودة» وتخرج بـ [[0]] مش error. ومن نافذة عادية بيقول «محتاج أدمن» قبل ما يلمس حاجة (الإضافة من غير أدمن بتطلّع [[The requested operation requires elevation (Run as administrator).]] حسب الدرس).`, sol: R`~~~batch dev-port.bat
+@echo off
+setlocal
+if /i not "%~1"=="open" if /i not "%~1"=="close" goto usage
+if "%~2"=="" goto usage
+set "NAME=Dev %~2"
+net session >nul 2>&1 || (echo This needs an admin window: right-click CMD, Run as administrator. & exit /b 1)
+if /i "%~1"=="close" goto close
+
+netsh advfirewall firewall show rule name="%NAME%" >nul 2>&1 && (echo Rule "%NAME%" already exists. & exit /b 0)
+netsh advfirewall firewall add rule name="%NAME%" dir=in action=allow protocol=TCP localport=%~2 profile=private >nul
+if errorlevel 1 (echo Could not add rule "%NAME%". & exit /b 1)
+echo Opened TCP %~2 on Private networks (rule "%NAME%").
+exit /b 0
+
+:close
+netsh advfirewall firewall show rule name="%NAME%" >nul 2>&1 || (echo Rule "%NAME%" does not exist. Nothing to do. & exit /b 0)
+netsh advfirewall firewall delete rule name="%NAME%" >nul
+if errorlevel 1 (echo Could not delete rule "%NAME%". & exit /b 1)
+echo Closed: rule "%NAME%" deleted.
+exit /b 0
+
+:usage
+echo usage: dev-port.bat open^|close PORT
+exit /b 1
+~~~
+
+~~~text الناتج من نافذة عادية على جهاز التجربة
+> dev-port.bat open 5173
+This needs an admin window: right-click CMD, Run as administrator.
+exit=1
+
+> dev-port.bat
+usage: dev-port.bat open|close PORT
+exit=1
+~~~
+
+- [[net session >nul 2>&1]] اختبار الأدمن الشائع: من نافذة عادية بيطلّع [[System error 5 has occurred.]] و [[Access is denied.]] بكود [[2]] (اتجرّب)، فالسكربت بيقف قبل ما يلمس حاجة.
+- [[open]]: [[show rule]] الأول، ولو لقى القاعدة يخرج بـ [[0]]. كده [[open 5173]] مرتين = قاعدة واحدة.
+- [[close]] على قاعدة مش موجودة بيخرج بـ [[0]] مش error: الحالة المطلوبة («البورت مقفول») موجودة أصلًا، وده نفس فكرة idempotent في درس «The object already exists».
+- [[^|]] في رسالة الـ usage: من غير [[^]] الـ CMD هيفهم [[|]] على إنه pipe.
+
+اللي اتجرّب: سطر الأدمن والـ usage. الإضافة والمسح محتاجين نافذة أدمن (في VM أو Windows Sandbox زي ما التمرين بيقول)، والمتوقع منهم من الدرس ومن توثيق [[netsh advfirewall firewall]]: [[Ok.]] بعد الإضافة، و [[Deleted 1 rule(s).]] بعد المسح.` },
           ],
           flag: "danger",
           deep: {
@@ -319,9 +907,82 @@ netsh interface ip set address name="Wi-Fi" dhcp
 netsh interface ip set dns name="Wi-Fi" dhcp`,
           try: R`اعرف اسم الكارت اللي انت متوصل بيه، والـ IP والـ gateway والـ DNS بتوعه من show config، واكتبهم. لو هتجرّب IP ثابت: جرّب وانت قدام الجهاز مش من Remote Desktop، ورجّع DHCP في الآخر.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[netsh interface ipv4 show config name="NoSuchAdapter-Lab"]] و [[echo %errorlevel%]]. الرسالة هتبقى «الكارت مش موجود»؟`, done: R`لأ: الرسالة [[The filename, directory name, or volume label syntax is incorrect.]] و [[errorlevel]] [[1]]. رسالة مضلّلة، فلما تشوفها مع netsh أول حاجة تشك فيها اسم الكارت (قارنه بعمود [[Interface Name]] في [[netsh interface show interface]]).` },
-            { lvl: 'تطبيق', t: R`**مسألة:** الراوتر بيوزّع من [[192.168.1.100]] لـ [[192.168.1.200]] بـ mask [[255.255.255.0]]. أنهي من دول ينفع IP ثابت لجهازك: [[192.168.1.50]] و [[192.168.1.150]] و [[192.168.2.50]] و [[192.168.1.255]] و [[192.168.1.1]]؟ ليه؟`, done: R`[[192.168.1.50]] بس. [[.150]] جوه مدى الـ DHCP (الراوتر ممكن يدّيه لجهاز تاني)، و [[192.168.2.50]] شبكة تانية (أول ٣ أرقام لازم زي الراوتر مع الـ mask ده)، و [[.255]] عنوان الـ broadcast، و [[.1]] الراوتر نفسه.` },
-            { lvl: 'تحدي', t: R`**ابني (في VM أو Windows Sandbox):** [[static-ip.bat]] بياخد لقطة من الإعدادات الحالية الأول ([[netsh interface ipv4 show config name="..." > before.txt]])، وبعدين يحط IP ثابت و DNS، ويعمل [[ping -n 2]] للـ gateway، ولو مردّش يرجّع [[dhcp]] للاتنين لوحده ويخرج بـ [[1]].`, done: R`على VM: بعد التشغيل [[show config]] بيقول [[DHCP enabled: No]] والـ IP الجديد، والـ ping للراوتر ردّ. ولو حطيت gateway غلط عن قصد، السكربت بيرجّع DHCP لوحده و [[show config]] يقول [[DHCP enabled: Yes]] تاني. (الأوامر من الدرس ومن توثيق netsh، ومتشغّلتش على جهاز التجربة لأنها بتغيّر الشبكة.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[netsh interface ipv4 show config name="NoSuchAdapter-Lab"]] و [[echo %errorlevel%]]. الرسالة هتبقى «الكارت مش موجود»؟`, done: R`لأ: الرسالة [[The filename, directory name, or volume label syntax is incorrect.]] و [[errorlevel]] [[1]]. رسالة مضلّلة، فلما تشوفها مع netsh أول حاجة تشك فيها اسم الكارت (قارنه بعمود [[Interface Name]] في [[netsh interface show interface]]).`, sol: R`~~~cmd
+netsh interface ipv4 show config name="NoSuchAdapter-Lab"
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+The filename, directory name, or volume label syntax is incorrect.
+1
+~~~
+
+الرسالة بتتكلم عن «اسم ملف أو فولدر»، ومفيش أي ملف في الموضوع: ده نص الخطأ العام بتاع ويندوز (كود 123، [[ERROR_INVALID_NAME]]) و [[netsh]] بيطبعه زي ما هو لما الاسم ميطابقش أي كارت.
+
+إزاي تعرف الأسامي الصح:
+
+~~~cmd
+netsh interface show interface
+~~~
+
+~~~text الناتج (جزء، الأسامي التانية اتشالت)
+Admin State    State          Type             Interface Name
+-------------------------------------------------------------------------
+Enabled        Disconnected   Dedicated        Ethernet
+Enabled        Connected      Dedicated        Wi-Fi
+~~~
+
+العمود الأخير هو الاسم اللي [[name=]] محتاجه بالظبط، وبين علامات تنصيص لو فيه مسافة ([[name="Ethernet 2"]]). الحروف الكبيرة والصغيرة مش فارقة، لكن المسافة والرقم فارقين.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** الراوتر بيوزّع من [[192.168.1.100]] لـ [[192.168.1.200]] بـ mask [[255.255.255.0]]. أنهي من دول ينفع IP ثابت لجهازك: [[192.168.1.50]] و [[192.168.1.150]] و [[192.168.2.50]] و [[192.168.1.255]] و [[192.168.1.1]]؟ ليه؟`, done: R`[[192.168.1.50]] بس. [[.150]] جوه مدى الـ DHCP (الراوتر ممكن يدّيه لجهاز تاني)، و [[192.168.2.50]] شبكة تانية (أول ٣ أرقام لازم زي الراوتر مع الـ mask ده)، و [[.255]] عنوان الـ broadcast، و [[.1]] الراوتر نفسه.`, sol: R`~~~text الإجابة
+192.168.1.50   ✓ ينفع: نفس الشبكة، وبرا مدى الـ DHCP (100–200)، ومش الراوتر ولا الـ broadcast
+192.168.1.150  ✗ جوه مدى الـ DHCP: الراوتر ممكن يدّيه لموبايل بكرة، والجهازين يتخانقوا على نفس العنوان
+192.168.2.50   ✗ شبكة تانية: مع mask 255.255.255.0 أول ٣ أرقام لازم 192.168.1 زي الراوتر
+192.168.1.255  ✗ عنوان الـ broadcast (الرسالة اللي بتروح لكل الأجهزة)، مينفعش لجهاز
+192.168.1.1    ✗ ده الراوتر نفسه (الـ gateway)
+~~~
+
+القاعدة: الـ mask [[255.255.255.0]] معناه إن أول ٣ أرقام اسم الشبكة والرقم الأخير رقم الجهاز. الرقم الأخير من [[1]] لـ [[254]] متاح للأجهزة، و [[0]] اسم الشبكة و [[255]] الـ broadcast. وجوه المتاح، اختار حاجة برا المدى اللي الراوتر بيوزّعه.
+
+ولما يحصل تعارض فعلًا، ويندوز بيقول [[Duplicate IP address]] أو بياخد عنوان [[169.254.x.x]] (APIPA) من [[ipconfig]]، زي درس [[ipconfig /release /renew]].` },
+            { lvl: 'تحدي', t: R`**ابني (في VM أو Windows Sandbox):** [[static-ip.bat]] بياخد لقطة من الإعدادات الحالية الأول ([[netsh interface ipv4 show config name="..." > before.txt]])، وبعدين يحط IP ثابت و DNS، ويعمل [[ping -n 2]] للـ gateway، ولو مردّش يرجّع [[dhcp]] للاتنين لوحده ويخرج بـ [[1]].`, done: R`على VM: بعد التشغيل [[show config]] بيقول [[DHCP enabled: No]] والـ IP الجديد، والـ ping للراوتر ردّ. ولو حطيت gateway غلط عن قصد، السكربت بيرجّع DHCP لوحده و [[show config]] يقول [[DHCP enabled: Yes]] تاني. (الأوامر من الدرس ومن توثيق netsh، ومتشغّلتش على جهاز التجربة لأنها بتغيّر الشبكة.)`, sol: R`~~~batch static-ip.bat
+@echo off
+setlocal
+rem usage: static-ip.bat "Wi-Fi" 192.168.1.50 255.255.255.0 192.168.1.1
+set "NIC=%~1" & set "IP=%~2" & set "MASK=%~3" & set "GW=%~4"
+if "%GW%"=="" (echo usage: static-ip.bat "Adapter" IP MASK GATEWAY & exit /b 1)
+net session >nul 2>&1 || (echo This needs an admin window. & exit /b 1)
+netsh interface ipv4 show config name="%NIC%" > before.txt 2>&1 || (type before.txt & echo No adapter named "%NIC%". & exit /b 1)
+echo Saved current settings to before.txt
+netsh interface ipv4 set address name="%NIC%" static %IP% %MASK% %GW%
+netsh interface ipv4 set dnsservers name="%NIC%" static 1.1.1.1 primary validate=no
+ping -n 4 127.0.0.1 >nul
+ping -n 2 -4 %GW% | find "TTL=" >nul && (echo Gateway %GW% answers. Static IP %IP% is working. & exit /b 0)
+echo Gateway %GW% does not answer. Going back to DHCP...
+netsh interface ipv4 set address name="%NIC%" dhcp
+netsh interface ipv4 set dnsservers name="%NIC%" dhcp
+exit /b 1
+~~~
+
+~~~text اللي اتجرّب على جهاز التجربة (نافذة عادية)
+> static-ip.bat
+usage: static-ip.bat "Adapter" IP MASK GATEWAY
+exit=1
+
+> static-ip.bat "Wi-Fi" 192.168.1.50 255.255.255.0 192.168.1.1
+This needs an admin window.
+exit=1
+~~~
+
+شرح الحتت المهمة:
+
+- [[show config ... > before.txt]] قبل أي تغيير: لو حاجة باظت، الملف فيه الـ IP والـ DNS القديمين تكتبهم بإيدك. و [[||]] بعدها بيوقف السكربت لو اسم الكارت غلط (الرسالة المضلّلة من تمرين 1).
+- [[set address ... static IP MASK GW]] الترتيب ده ثابت: العنوان وبعدين الـ mask وبعدين الـ gateway.
+- [[validate=no]]: من غير ده [[netsh]] بيحاول يكلّم الـ DNS الأول وده بيعطّل لو الشبكة لسه بتقوم.
+- [[ping -n 4 127.0.0.1 >nul]] استنى ٣ ثواني الكارت يقوم بالعنوان الجديد. مش [[timeout]]: [[timeout]] بيقع لو الـ input متحوّل ([[ERROR: Input redirection is not supported]]، اتجرّب في تمرين [[wifi-signal.bat]]).
+- [[-4]] و [[find "TTL="]]: رد IPv4 حقيقي. على جهاز التجربة فيه VPN بيرد على أي ping لـ IPv4، فالاختبار ده على VM من غير VPN بس هو اللي يقول الحقيقة.
+- الرجوع: [[set address ... dhcp]] و [[set dnsservers ... dhcp]] الاتنين. ناس كتير بترجّع العنوان وتنسى الـ DNS فيفضل [[1.1.1.1]] ثابت.
+
+(سطر الأدمن والـ usage اتشغّلوا. تغيير العنوان نفسه من توثيق [[netsh interface ipv4]] ومن الدرس، ومتشغّلش لأنه بيغيّر شبكة الجهاز. المتوقع على VM: [[DHCP enabled:                         No]] بعد النجاح، و [[Yes]] بعد الرجوع.)` },
           ],
           flag: "danger",
           deep: {
@@ -539,10 +1200,100 @@ netsh wlan delete profile name="OldCafe"
 netsh wlan show wlanreport`,
           try: R`اعرف إشارتك وقناتك من show interfaces، وبعدين show networks mode=bssid واكتب كل شبكة على أنهي قناة. لو راوترك على 2.4 GHz: أنهي قناة من 1 و 6 و 11 أفضى عندك؟`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[netsh wlan show interfaces | findstr /c:"Signal" /c:"Channel" /c:"Radio type" /c:"Band"]]. اكتب الأربع قيم، ولو طلعت رسالة الـ location اكتبها.`, done: R`٤ سطور زي [[Band                   : 2.4 GHz]] و [[Channel                : 7]] و [[Radio type             : 802.11n]] و [[Signal                 : 93%]] (دي من جهاز التجربة). أو [[Network shell commands need location permission to access WLAN information.]] لو الـ Location مقفول، والحل من الدرس.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** من الأرقام اللي طلعت: الجهاز على قناة [[7]] في 2.4 GHz. اكتب لصاحب البيت ٣ سطور: ليه 7 مش أحسن اختيار، وأحسن قناة إيه، وإزاي تتأكد بـ [[show networks mode=bssid]].`, done: R`كتبت إن 2.4 GHz فيها ٣ قنوات بس مش متداخلة ([[1]] و [[6]] و [[11]])، و 7 بتتداخل مع 6 و 11 الاتنين، فتختار من التلاتة اللي عليها شبكات أقل في [[show networks mode=bssid]] (عدّ سطور [[Channel]] لكل رقم)، أو تنقل لـ 5 GHz لو الأجهزة بتدعمه.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[netsh wlan show /?]]: أنهي أمر بيقولك كارت الواي فاي بيدعم إيه (أنواع الـ radio والـ hosted network)؟ شغّله واقرا سطر [[Radio types supported]].`, done: R`[[netsh wlan show drivers]]، والسطر فيه أنواع زي [[802.11n 802.11g 802.11b 802.11ac 802.11ax]] حسب الكارت. ولو [[802.11ax]] موجود الكارت Wi-Fi 6 حتى لو متوصل دلوقتي بـ [[802.11n]] (يعني المشكلة في الراوتر أو القناة مش في الكارت).` },
-            { lvl: 'تحدي', t: R`**ابني:** [[wifi-signal.bat N]] بيكتب الإشارة كل ٥ ثواني N مرة في [[signal.log]] (الوقت والنسبة)، من [[netsh wlan show interfaces]] بـ [[for /f "tokens=2 delims=:"]]، وفي الآخر يطبع أقل وأعلى قيمة. امشي بيه في البيت وانت شايل اللابتوب.`, done: R`[[signal.log]] فيه N سطر زي [[18:56:28.90 93%]]، والسكربت بيطبع [[min 41% max 93%]] (أرقامك انت). ولو الواي فاي اتفصل أثناء التشغيل بيكتب [[no signal]] للسطر ده ويكمّل من غير ما يقع.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[netsh wlan show interfaces | findstr /c:"Signal" /c:"Channel" /c:"Radio type" /c:"Band"]]. اكتب الأربع قيم، ولو طلعت رسالة الـ location اكتبها.`, done: R`٤ سطور زي [[Band                   : 2.4 GHz]] و [[Channel                : 7]] و [[Radio type             : 802.11n]] و [[Signal                 : 93%]] (دي من جهاز التجربة). أو [[Network shell commands need location permission to access WLAN information.]] لو الـ Location مقفول، والحل من الدرس.`, sol: R`~~~cmd
+netsh wlan show interfaces | findstr /c:"Signal" /c:"Channel" /c:"Radio type" /c:"Band"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+    Band                   : 2.4 GHz
+    Channel                : 7
+    Radio type             : 802.11n
+    Signal                 : 86%
+~~~
+
+- **Band** و **Channel**: الجهاز على قناة [[7]] في نطاق 2.4 GHz.
+- **Radio type** [[802.11n]] = Wi-Fi 4 (الاتصال الحالي، مش أقصى حاجة الكارت يقدر عليها: ده في تمرين 3).
+- **Signal** [[86%]]: في الـ done كانت [[93%]]. الإشارة بتتغيّر مع مكانك وحركة الناس والأبواب، فأي رقم فوق ٧٠٪ ممتاز.
+
+[[/c:]] أكتر من مرة = «أي سطر فيه أي واحد من دول». ولو طلعتلك بدل كده [[Network shell commands need location permission to access WLAN information.]]، ويندوز 11 بقى بيعامل أوامر الواي فاي كأنها بتعرف مكانك: افتح Settings ← Privacy & security ← Location وشغّل «Let desktop apps access your location» (من الدرس).` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** من الأرقام اللي طلعت: الجهاز على قناة [[7]] في 2.4 GHz. اكتب لصاحب البيت ٣ سطور: ليه 7 مش أحسن اختيار، وأحسن قناة إيه، وإزاي تتأكد بـ [[show networks mode=bssid]].`, done: R`كتبت إن 2.4 GHz فيها ٣ قنوات بس مش متداخلة ([[1]] و [[6]] و [[11]])، و 7 بتتداخل مع 6 و 11 الاتنين، فتختار من التلاتة اللي عليها شبكات أقل في [[show networks mode=bssid]] (عدّ سطور [[Channel]] لكل رقم)، أو تنقل لـ 5 GHz لو الأجهزة بتدعمه.`, sol: R`~~~text الرد لصاحب البيت
+١) في 2.4 GHz فيه ٣ قنوات بس مش بيداخلوا في بعض: 1 و 6 و 11. القناة 7 بتاخد حتة من 6 وحتة من 11، فبتسمع دوشة الاتنين.
+٢) اختار من 1 و 6 و 11 القناة اللي عليها شبكات أقل حواليك.
+٣) عشان تعدّ: netsh wlan show networks mode=bssid | findstr /r /c:"^ *Channel" وعدّ كام مرة كل رقم ظهر. ولو الأجهزة بتدعم 5 GHz، انقل لها: قنوات أكتر بكتير ومش بتداخل.
+~~~
+
+~~~cmd
+netsh wlan show networks mode=bssid | findstr /r /c:"^ *Channel"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+         Channel            : 7
+~~~
+
+سطر واحد: الجهاز شايف شبكة واحدة بس دلوقتي (شبكته هو). في عمارة فيها ١٥ شبكة هتلاقي ١٥ سطر، وساعتها العدّ بيفرق. [[/r]] = regex، و [[^ *Channel]] = سطر بيبدأ بمسافات وبعدين [[Channel]]، عشان ميلقطش كلمة [[Channel]] في نص سطر تاني.
+
+ليه 7 وحشة بالرقم: كل قناة في 2.4 GHz عرضها حوالي ٢٢ ميجاهرتز، والقنوات بعيدة عن بعض ٥ بس. فعشان قناتين ميداخلوش لازم بينهم ٥ أرقام: 1 و 6 و 11.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[netsh wlan show /?]]: أنهي أمر بيقولك كارت الواي فاي بيدعم إيه (أنواع الـ radio والـ hosted network)؟ شغّله واقرا سطر [[Radio types supported]].`, done: R`[[netsh wlan show drivers]]، والسطر فيه أنواع زي [[802.11n 802.11g 802.11b 802.11ac 802.11ax]] حسب الكارت. ولو [[802.11ax]] موجود الكارت Wi-Fi 6 حتى لو متوصل دلوقتي بـ [[802.11n]] (يعني المشكلة في الراوتر أو القناة مش في الكارت).`, sol: R`~~~cmd
+netsh wlan show drivers | findstr /c:"Radio types supported" /c:"Hosted network supported"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+    Radio types supported     : 802.11b 802.11g 802.11n 802.11a 802.11ac 802.11ax
+    Hosted network supported  : No
+~~~
+
+- إزاي لقيته: [[netsh wlan show /?]] بيطبع لستة كل أوامر [[show]]، وفيها [[show drivers   - Shows properties of the wireless LAN drivers on the system.]]
+- [[802.11ax]] موجود، يعني الكارت Wi-Fi 6. والاتصال الحالي [[802.11n]] (تمرين 1)، يعني الكارت مش هو اللي مقصّر: الراوتر قديم أو متظبط على 2.4 GHz بس.
+- [[Hosted network supported  : No]]: الطريقة القديمة [[netsh wlan set hostednetwork]] لعمل hotspot مش شغالة على الكارت ده. ويندوز 10 و 11 بيعملوا Mobile hotspot بطريقة تانية من Settings، عشان كده أغلب الكروت الجديدة بتقول [[No]] هنا.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[wifi-signal.bat N]] بيكتب الإشارة كل ٥ ثواني N مرة في [[signal.log]] (الوقت والنسبة)، من [[netsh wlan show interfaces]] بـ [[for /f "tokens=2 delims=:"]]، وفي الآخر يطبع أقل وأعلى قيمة. امشي بيه في البيت وانت شايل اللابتوب.`, done: R`[[signal.log]] فيه N سطر زي [[18:56:28.90 93%]]، والسكربت بيطبع [[min 41% max 93%]] (أرقامك انت). ولو الواي فاي اتفصل أثناء التشغيل بيكتب [[no signal]] للسطر ده ويكمّل من غير ما يقع.`, sol: R`~~~batch wifi-signal.bat
+@echo off
+setlocal enabledelayedexpansion
+if "%~1"=="" (echo usage: wifi-signal.bat N & exit /b 1)
+set /a min=101, max=-1
+del signal.log 2>nul
+for /l %%i in (1,1,%~1) do (
+  set "sig="
+  for /f "tokens=2 delims=:" %%s in ('netsh wlan show interfaces ^| findstr /c:"Signal"') do set "sig=%%s"
+  if defined sig (
+    set "sig=!sig: =!"
+    set /a n=!sig:%%=!
+    >>signal.log echo !time: =0! !sig!
+    if !n! lss !min! set /a min=n
+    if !n! gtr !max! set /a max=n
+  ) else (
+    >>signal.log echo !time: =0! no signal
+  )
+  if %%i lss %~1 ping -n 6 127.0.0.1 >nul
+)
+type signal.log
+if !max! geq 0 (echo min !min!%% max !max!%%) else (echo no readings)
+~~~
+
+~~~text الناتج: wifi-signal.bat 3
+05:05:41.37 86%
+05:05:46.55 86%
+05:05:51.73 86%
+min 86% max 86%
+~~~
+
+~~~text الناتج: نفس السكربت والواي فاي مش لاقي إشارة (اتجرّب بتغيير "Signal" لـ "SignalX")
+05:06:00.10 no signal
+05:06:05.31 no signal
+no readings
+~~~
+
+- [[tokens=2 delims=:]] على [[    Signal                 : 86%]] بياخد اللي بعد [[:]] = [[ 86%]]، و [[!sig: =!]] بيشيل المسافات.
+- [[set /a n=!sig:%%=!]]: [[%%]] جوه batch = علامة [[%]] واحدة، فده بيشيل الـ [[%]] ويخلي [[n]] رقم يتقارن.
+- [[set "sig="]] في أول كل لفة: من غيرها، لو الإشارة راحت، [[sig]] هيفضل فيه رقم اللفة اللي قبلها وتتسجل إشارة مش حقيقية بدل [[no signal]].
+- [[!time: =0!]]: قبل الساعة ١٠ الصبح [[%time%]] بيبدأ بمسافة ([[ 5:05:41.37]])، فده بيبدّلها بصفر.
+
+**الباج اللي ظهر في أول تشغيل:** كنت كاتب [[timeout /t 5 /nobreak >nul]] للاستنا، وطلع:
+
+~~~text
+ERROR: Input redirection is not supported, exiting the process immediately.
+~~~
+
+والقراءات التلاتة طلعت في نفس الثانية. [[timeout]] محتاج كيبورد حقيقي، ولما السكربت بيتشغّل من أداة تانية أو بـ [[< file]] بيقع فورًا. [[ping -n 6 127.0.0.1 >nul]] بيستنى حوالي ٥ ثواني (كل ping بعد التاني بثانية) وبيشتغل في أي حالة، وده اللي في الحل. والـ VPN مش بيأثر هنا لأن [[127.0.0.1]] جوه الجهاز نفسه.` },
           ],
           flag: "danger",
           deep: {
@@ -763,9 +1514,68 @@ netsh int ip reset C:\resetlog.txt
 shutdown /r /t 0`,
           try: R`من غير ما تصلّح حاجة: اعرض الـ Winsock catalog بالسطر الأول، وشوف فيه أي اسم غير MSAFD و RSVP و Hyper-V و Bluetooth و AF_UNIX. ولو النت بايظ عندك فعلًا، امشي بالترتيب ووقف عند أول خطوة تحل المشكلة.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[netsh winsock show catalog | find /c "Description:"]]. كام entry؟ وبعدين اعرض الأسامي بس بـ [[findstr /c:"Description:"]] وشوف لو فيه اسم برنامج مش من ويندوز.`, done: R`طلعلك رقم (على جهاز التجربة [[38]])، والأسامي كلها من النوع اللي في الدرس (MSAFD و RSVP و Hyper-V و AF_UNIX وغيرهم). لو لقيت اسم برنامج VPN أو antivirus قديم اتشال، ده المشتبه بيه الأول.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** رتّب الخطوات دي من الأخف للأتقل واكتب جنب كل واحدة إيه اللي بيتمسح: [[netsh int ip reset]]، Network reset من Settings، [[ipconfig /flushdns]]، [[netsh winsock reset]]، [[ipconfig /release]] و [[/renew]].`, done: R`الترتيب: release/renew (الـ IP بس) ثم flushdns (كاش الأسامي) ثم winsock reset (الـ LSPs بتاعة البرامج) ثم int ip reset (أي IP أو DNS ثابت بيروح) ثم Network reset (الكروت نفسها بتتسطّب تاني، وبرامج VPN ممكن تحتاج تتظبط تاني). وكل واحدة من الـ ٣ الأخيرة محتاجة restart.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[net-before-reset.bat]] بياخد لقطة قبل أي reset في فولدر بالتاريخ: [[netsh winsock show catalog]] و [[ipconfig /all]] و [[netsh interface ipv4 show config]] و [[route print]]، عشان لو حاجة باظت بعد الـ reset تعرف كان فيه إيه. (السكربت قراية بس؛ الـ reset نفسه من الدرس وفي VM.)`, done: R`الفولدر فيه ٤ ملفات مش فاضيين، وأي IP ثابت أو DNS متغيّر باين في ملف الـ config، وتشغيله مرتين بيعمل فولدرين بأسامي مختلفة. واتأكدت إن مفيش ولا سطر فيه [[reset]] في السكربت ([[findstr /i reset net-before-reset.bat]] مطلّعش حاجة).` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[netsh winsock show catalog | find /c "Description:"]]. كام entry؟ وبعدين اعرض الأسامي بس بـ [[findstr /c:"Description:"]] وشوف لو فيه اسم برنامج مش من ويندوز.`, done: R`طلعلك رقم (على جهاز التجربة [[38]])، والأسامي كلها من النوع اللي في الدرس (MSAFD و RSVP و Hyper-V و AF_UNIX وغيرهم). لو لقيت اسم برنامج VPN أو antivirus قديم اتشال، ده المشتبه بيه الأول.`, sol: R`~~~cmd
+netsh winsock show catalog | find /c "Description:"
+netsh winsock show catalog | findstr /c:"Description:"
+~~~
+
+~~~text الناتج (جهاز التجربة: الرقم، وعينة من الأسامي)
+38
+Description:                      Hyper-V RAW
+Description:                      MSAFD Tcpip [TCP/IP]
+Description:                      MSAFD Tcpip [UDP/IP]
+Description:                      MSAFD Tcpip [TCP/IPv6]
+Description:                      AF_UNIX
+Description:                      RSVPTCP Service Provider
+...
+~~~
+
+[[38]] زي الـ done بالظبط. كل entry في الـ catalog «مزوّد» بيعرف ويندوز إزاي يفتح نوع اتصال: TCP على IPv4، UDP على IPv6، Hyper-V للـ VMs، AF_UNIX لاتصالات WSL... وأغلبهم ليهم نسخة لكل بروتوكول، عشان كده العدد كبير.
+
+اللي تدوّر عليه: أي [[Description:]] فيه اسم برنامج (VPN، antivirus، «web filter» قديم). البرامج دي كانت زمان بتحط نفسها في الطريق (LSP)، ولو البرنامج اتشال غلط بيسيب entry بايظ والنت كله يقف. ده بالظبط اللي [[netsh winsock reset]] بيصلّحه. على جهاز التجربة كل الأسامي من ويندوز نفسه.` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** رتّب الخطوات دي من الأخف للأتقل واكتب جنب كل واحدة إيه اللي بيتمسح: [[netsh int ip reset]]، Network reset من Settings، [[ipconfig /flushdns]]، [[netsh winsock reset]]، [[ipconfig /release]] و [[/renew]].`, done: R`الترتيب: release/renew (الـ IP بس) ثم flushdns (كاش الأسامي) ثم winsock reset (الـ LSPs بتاعة البرامج) ثم int ip reset (أي IP أو DNS ثابت بيروح) ثم Network reset (الكروت نفسها بتتسطّب تاني، وبرامج VPN ممكن تحتاج تتظبط تاني). وكل واحدة من الـ ٣ الأخيرة محتاجة restart.`, sol: R`~~~text الترتيب من الأخف للأتقل
+1) ipconfig /release و /renew  → بيرجّع الـ IP من الراوتر بس. ثواني، ومن غير restart.
+2) ipconfig /flushdns         → بيمسح كاش الأسامي (الدومين بيروح لعنوان قديم). فوري.
+3) netsh winsock reset        → بيرجّع الـ Winsock catalog لأصله: بيشيل الـ LSPs بتاعة البرامج. محتاج restart.
+4) netsh int ip reset         → بيرجّع إعدادات TCP/IP كلها: أي IP ثابت أو DNS ثابت بيروح. محتاج restart.
+5) Network reset (Settings)   → بيشيل كروت الشبكة ويسطّبها تاني، وبرامج VPN ممكن تحتاج تتسطّب أو تتظبط تاني. restart إجباري بعد ٥ دقايق.
+~~~
+
+القاعدة: ابدأ من فوق وانزل خطوة خطوة، ومتروحش لخطوة إلا لو اللي قبلها مصلّحتش. الخطوات ٣ و ٤ و ٥ بتمسح حاجات انت ممكن تكون عاملها بإيدك (IP ثابت مثلًا)، فقبلهم خد لقطة بـ [[net-before-reset.bat]] (التمرين اللي جاي).
+
+(الترتيب من الدرس ومن توثيق Microsoft عن Network reset. ولا واحد من الخمسة اتشغّل على جهاز التجربة.)` },
+            { lvl: 'تحدي', t: R`**ابني:** [[net-before-reset.bat]] بياخد لقطة قبل أي reset في فولدر بالتاريخ: [[netsh winsock show catalog]] و [[ipconfig /all]] و [[netsh interface ipv4 show config]] و [[route print]]، عشان لو حاجة باظت بعد الـ reset تعرف كان فيه إيه. (السكربت قراية بس؛ الـ reset نفسه من الدرس وفي VM.)`, done: R`الفولدر فيه ٤ ملفات مش فاضيين، وأي IP ثابت أو DNS متغيّر باين في ملف الـ config، وتشغيله مرتين بيعمل فولدرين بأسامي مختلفة. واتأكدت إن مفيش ولا سطر فيه [[reset]] في السكربت ([[findstr /i reset net-before-reset.bat]] مطلّعش حاجة).`, sol: R`~~~batch net-before-reset.bat
+@echo off
+setlocal
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "D=net-before-%%d"
+mkdir "%D%" || exit /b 1
+netsh winsock show catalog        > "%D%\winsock.txt"
+ipconfig /all                     > "%D%\ipconfig.txt"
+netsh interface ipv4 show config  > "%D%\ipv4-config.txt"
+route print                       > "%D%\routes.txt"
+echo saved to %D%
+for %%f in ("%D%\*.txt") do echo   %%~nxf %%~zf bytes
+~~~
+
+~~~text الناتج: تشغيلتين ورا بعض
+saved to net-before-20261223-050744
+  ipconfig.txt 4951 bytes
+  ipv4-config.txt 3553 bytes
+  routes.txt 4565 bytes
+  winsock.txt 23581 bytes
+saved to net-before-20261223-050746
+  ...
+~~~
+
+~~~text findstr /i reset net-before-reset.bat
+(مفيش ناتج، والكود 1)
+~~~
+
+- اسم الفولدر فيه التاريخ والوقت لحد الثانية، فتشغيلتين = فولدرين.
+- [[%%~zf]] حجم الملف: لو أي ملف [[0 bytes]] يبقى الأمر بتاعه فشل.
+- [[findstr /i reset]] رجّع كود [[1]] (ملقاش): السكربت قراية بس. (اسم الملف نفسه فيه كلمة reset، بس [[findstr]] بيدوّر جوه المحتوى مش في الاسم.)
+
+**فخ التاريخ:** أول نسخة كانت بتاخد التاريخ من [[wmic os get localdatetime]]، وعلى جهاز التجربة (ويندوز 11 Build 26300) طلع [[where wmic]] بـ [[INFO: Could not find files for the given pattern(s).]]: Microsoft شالت [[wmic]] من النسخ الجديدة. و [[%date%]] نفسه شكله بيتغيّر مع إعدادات اللغة (هنا [[Wed 12/23/2026]] وعلى جهاز عربي أو أوروبي غير كده)، فمينفعش يتقطّع بأرقام ثابتة. [[powershell Get-Date -Format]] بيطلّع نفس الشكل على أي جهاز.` },
           ],
           flag: "danger",
           deep: {
@@ -945,10 +1755,129 @@ net use Y: /delete
 net share Docs /delete`,
           try: R`اعرض الشيرات اللي على جهازك والدرايفات المتوصلة. ولو عندك جهازين على شبكة Private: شير فولدر قراية بس من واحد، ووصّله كدرايف على التاني، وبعدين شيل الاتنين.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net share NoSuchShare-Lab]] و [[echo %errorlevel%]]، وبعدين [[net use]] لوحده على جهاز مفيهوش درايفات شبكة.`, done: R`الأول [[This shared resource does not exist.]] وتحتها [[More help is available by typing NET HELPMSG 2310.]] و [[errorlevel]] [[2]]. التاني [[New connections will be remembered.]] و [[There are no entries in the list.]] بكود [[0]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** الرقم [[2310]] في الرسالة دي. شغّل [[net helpmsg 2310]]، وجرّب كمان [[net helpmsg 53]] و [[net helpmsg 5]] و [[net helpmsg 1116]].`, done: R`كل رقم بيطبع الرسالة بتاعته بالإنجليزي: [[2310]] نفس «This shared resource does not exist.»، و [[53]] [[The network path was not found.]]، و [[5]] [[Access is denied.]]، و [[1116]] رسالة الـ shutdown اللي مكانش فيه حاجة يلغيها. كده لما سكربت يطبع رقم بس، تعرف معناه.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[net share]] بيعرض [[C$]] و [[ADMIN$]] و [[IPC$]]. اكتب الفرق بين التلاتة، وليه الـ [[$]] مش «حماية»، وجرّب [[dir \\localhost\C$]] من نافذة عادية واقرا الرد.`, done: R`كتبت إن [[C$]] الدرايف كله و [[ADMIN$]] فولدر ويندوز و [[IPC$]] للاتصالات (مش ملفات)، وإن [[$]] بيخفي الشير من اللستة بس، ومحدش بيدخل إلا الأدمن. وعلى جهاز التجربة (حساب أدمن، نافذة عادية) الـ [[dir]] اشتغل وطبع [[Directory of \\localhost\C$]]: الشير «المخفي» مفتوح لأي أدمن، ومن يوزر مش أدمن بيرد [[Access is denied.]] (حسب توثيق Microsoft للشيرات الإدارية). فـ [[$]] إخفاء مش قفل.` },
-            { lvl: 'تحدي', t: R`**ابني (جهازين في البيت أو VMs):** [[map-share.bat]] بيوصّل [[\\PC\Docs]] على [[Z:]] لو مش متوصل أصلًا ([[net use Z: >nul 2>&1]] الأول)، ولو [[Z:]] ماسكه شير تاني يقول ومش يغيّره، ولو الشبكة مش موجودة يطبع رسالة مفهومة بدل [[System error 53]].`, done: R`تشغيله مرتين: التانية بتقول «متوصل أصلًا» ومش بتطلع error. ولو الجهاز التاني مقفول بيطبع رسالتك وبعدها الكود [[53]]. و [[net use]] بعدها فيه سطر [[Z:]] واحد بس. (الشير نفسه بيتعمل من نافذة أدمن على الجهاز التاني، مش على جهاز التجربة.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net share NoSuchShare-Lab]] و [[echo %errorlevel%]]، وبعدين [[net use]] لوحده على جهاز مفيهوش درايفات شبكة.`, done: R`الأول [[This shared resource does not exist.]] وتحتها [[More help is available by typing NET HELPMSG 2310.]] و [[errorlevel]] [[2]]. التاني [[New connections will be remembered.]] و [[There are no entries in the list.]] بكود [[0]].`, sol: R`~~~cmd
+net share NoSuchShare-Lab
+echo %errorlevel%
+net use
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+This shared resource does not exist.
+
+More help is available by typing NET HELPMSG 2310.
+2
+New connections will be remembered.
+
+There are no entries in the list.
+0
+~~~
+
+- [[net]] بيرجّع [[2]] لأي خطأ، مهما كان نوعه. الرقم المهم هو اللي في جملة [[NET HELPMSG 2310]]، وده اللي بيفرّق «الشير مش موجود» عن «مش مسموحلك» (التمرين الجاي).
+- [[New connections will be remembered.]] مش رسالة خطأ: دي الإعداد الحالي لـ [[/persistent]]، يعني أي [[net use]] جديد هيرجع لوحده بعد الـ restart.
+- [[There are no entries in the list.]] بكود [[0]]: «مفيش» نجاح، مش فشل. السكربت اللي عايز يعرف فيه درايفات ولا لأ يعدّ السطور، مش يبص على الكود.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** الرقم [[2310]] في الرسالة دي. شغّل [[net helpmsg 2310]]، وجرّب كمان [[net helpmsg 53]] و [[net helpmsg 5]] و [[net helpmsg 1116]].`, done: R`كل رقم بيطبع الرسالة بتاعته بالإنجليزي: [[2310]] نفس «This shared resource does not exist.»، و [[53]] [[The network path was not found.]]، و [[5]] [[Access is denied.]]، و [[1116]] رسالة الـ shutdown اللي مكانش فيه حاجة يلغيها. كده لما سكربت يطبع رقم بس، تعرف معناه.`, sol: R`~~~cmd
+net helpmsg 2310
+net helpmsg 53
+net helpmsg 5
+net helpmsg 1116
+~~~
+
+~~~text الناتج
+This shared resource does not exist.
+
+The network path was not found.
+
+Access is denied.
+
+Unable to abort the system shutdown because no shutdown was in progress.
+~~~
+
+[[net helpmsg]] بيترجم أي رقم خطأ ويندوز لجملته، مش أرقام [[net]] بس: [[1116]] رقم بيرجّعه [[shutdown /a]]. وأرقام تانية هتقابلها في الوحدة دي (اتشغّلوا كلهم):
+
+| الرقم | الجملة | بيطلع امتى |
+|---|---|---|
+| [[1326]] | [[The user name or password is incorrect.]] | باسورد غلط في [[net use]] |
+| [[2250]] | [[The network connection could not be found.]] | [[net use Z:]] و Z: مش متوصلة |
+| [[85]] | [[The local device name is already in use.]] | الحرف ماسكه شير تاني |
+| [[67]] | [[The network name cannot be found.]] | اسم الشير أو الجهاز غلط |
+
+الكود بتاع [[net helpmsg]] نفسه [[0]] في كل الحالات: هو نجح في إنه يترجم.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[net share]] بيعرض [[C$]] و [[ADMIN$]] و [[IPC$]]. اكتب الفرق بين التلاتة، وليه الـ [[$]] مش «حماية»، وجرّب [[dir \\localhost\C$]] من نافذة عادية واقرا الرد.`, done: R`كتبت إن [[C$]] الدرايف كله و [[ADMIN$]] فولدر ويندوز و [[IPC$]] للاتصالات (مش ملفات)، وإن [[$]] بيخفي الشير من اللستة بس، ومحدش بيدخل إلا الأدمن. وعلى جهاز التجربة (حساب أدمن، نافذة عادية) الـ [[dir]] اشتغل وطبع [[Directory of \\localhost\C$]]: الشير «المخفي» مفتوح لأي أدمن، ومن يوزر مش أدمن بيرد [[Access is denied.]] (حسب توثيق Microsoft للشيرات الإدارية). فـ [[$]] إخفاء مش قفل.`, sol: R`~~~cmd
+net share
+dir \\localhost\C$ | findstr /c:"Directory of"
+~~~
+
+~~~text الناتج (جهاز التجربة، حساب أدمن في نافذة عادية)
+Share name   Resource                        Remark
+
+-------------------------------------------------------------------------------
+C$           C:\                             Default share
+D$           D:\                             Default share
+IPC$                                         Remote IPC
+ADMIN$       C:\WINDOWS                      Remote Admin
+The command completed successfully.
+ Directory of \\localhost\C$
+~~~
+
+~~~text الفرق
+C$ (و D$ ...)  الدرايف كله من أوله. ويندوز بيعمل واحد لكل درايف لوحده (Default share)
+ADMIN$          فولدر ويندوز نفسه (C:\WINDOWS). أدوات الإدارة بتنسخ عليه برامج تشتغل عن بعد
+IPC$            مش فولدر خالص: «قناة» للاتصالات (Remote IPC). [[net use \\PC\IPC$]] بيفتح جلسة بيوزر وباسورد، وبعدها أوامر زي [[shutdown /m]] بتشتغل عليها
+~~~
+
+- الـ [[$]] في الآخر بيخفي الشير من [[net view]] ومن Network في Explorer بس. اللي يعرف الاسم يكتبه.
+- الحماية الحقيقية هي الصلاحية: الشيرات دي للأدمن بس. و [[dir \\localhost\C$]] اشتغل هنا لأن الحساب أدمن، حتى من نافذة مش elevated. من يوزر عادي بيرد [[Access is denied.]] (من توثيق Microsoft للشيرات الإدارية، متجرّبش بيوزر تاني).
+- يعني لو باسورد حساب الأدمن ضعيف وشير الملفات مفتوح على الشبكة، أي حد يعرفه يوصل للدرايف كله. ده سبب إن الشبكة لازم تبقى Private في البيت بس، و Public برا.` },
+            { lvl: 'تحدي', t: R`**ابني (جهازين في البيت أو VMs):** [[map-share.bat]] بيوصّل [[\\PC\Docs]] على [[Z:]] لو مش متوصل أصلًا ([[net use Z: >nul 2>&1]] الأول)، ولو [[Z:]] ماسكه شير تاني يقول ومش يغيّره، ولو الشبكة مش موجودة يطبع رسالة مفهومة بدل [[System error 53]].`, done: R`تشغيله مرتين: التانية بتقول «متوصل أصلًا» ومش بتطلع error. ولو الجهاز التاني مقفول أو الاسم غلط بيطبع رسالتك وبعدها الكود ([[53]] لو الجهاز موجود والملفات مقفولة، و [[67]] لو الاسم ملوش جهاز أو شير، وده اللي طلع لجهاز مش موجود على ويندوز 11). و [[net use]] بعدها فيه سطر [[Z:]] واحد بس. (الشير نفسه بيتعمل من نافذة أدمن على الجهاز التاني، مش على جهاز التجربة.)`, sol: R`~~~batch map-share.bat
+@echo off
+setlocal
+set "DRV=Z:"
+set "SHARE=%~1"
+if "%SHARE%"=="" set "SHARE=\\PC\Docs"
+net use %DRV% >nul 2>&1
+if not errorlevel 1 (
+  for /f "tokens=3" %%r in ('net use %DRV% ^| findstr /b /c:"Remote name"') do (
+    if /i "%%r"=="%SHARE%" (echo %DRV% already connected to %SHARE% & exit /b 0)
+    echo %DRV% is taken by %%r - not changing it & exit /b 1
+  )
+)
+net use %DRV% "%SHARE%" > net.tmp 2>&1
+if not errorlevel 1 (del net.tmp & echo %DRV% connected to %SHARE% & exit /b 0)
+set "SE="
+for /f "tokens=3" %%e in ('findstr /c:"System error" net.tmp') do set "SE=%%e"
+del net.tmp
+if "%SE%"=="53" echo Cannot reach %SHARE%: the PC is off, not on this network, or file sharing is blocked.
+if "%SE%"=="67" echo No PC or no share with that name: check the spelling of %SHARE%.
+if "%SE%"=="5"  echo Access denied: wrong user or the share does not allow you.
+if not defined SE (echo Failed to map %SHARE%. & exit /b 1)
+exit /b %SE%
+~~~
+
+اتجرّب على جهاز واحد: الشير الإداري [[\\localhost\C$]] مكان [[\\PC\Docs]]، و [[\\NOPC-LAB\Docs]] لجهاز مش موجود، وفي الآخر [[net use Z: /delete]].
+
+~~~text الناتج
+> map-share.bat \\localhost\C$
+Z: connected to \\localhost\C$
+> map-share.bat \\localhost\C$
+Z: already connected to \\localhost\C$
+> map-share.bat \\127.0.0.1\C$
+Z: is taken by \\localhost\C$ - not changing it      (exit=1)
+> map-share.bat \\NOPC-LAB\Docs   (بعد ما Z: اتفصلت، خد ٢٠ ثانية)
+No PC or no share with that name: check the spelling of \\NOPC-LAB\Docs.      (exit=67)
+~~~
+
+- [[net use Z:]] لوحده بيرجّع [[0]] لو Z: متوصلة، و [[2]] مع [[The network connection could not be found.]] ([[2250]]) لو لأ. ده الاختبار الأول.
+- [[net use Z:]] بيطبع سطر [[Remote name       \\localhost\C$]]، فبنقارن الشير اللي ماسكه بالمطلوب.
+- رسالة الخطأ بتتاخد من سطر [[System error 67 has occurred.]] (الكلمة التالتة)، لأن [[net]] نفسه بيرجّع [[2]] في كل الحالات.
+
+**٣ باجات ظهروا في التجربة:**
+
+1. **[[tokens=2]]**: أول نسخة طبعت [[Z: is taken by name]]. السطر [[Remote name  \\localhost\C$]] فيه كلمتين قبل المسار، فالمسار هو الـ token التالت. اتصلّحت [[tokens=3]].
+2. **جهاز مش موجود رجّع [[67]] مش [[53]]**: الـ done كان متوقع [[53]]. لما الاسم نفسه ملوش جهاز، ويندوز بيجرّب طرق تانية (منها WebDAV) وبيرجع بـ [[The network name cannot be found.]]. [[53]] بيطلع غالبًا لما الجهاز موجود والاسم بيترجم بس SMB مش بيرد. فالسكربت لازم يفهم الاتنين.
+3. **[[/persistent:no]] غيّر الإعداد لكل اللي جاي**: أول نسخة كان فيها [[net use Z: \\... /persistent:no]]، وبعدها [[net use]] بقى يقول [[New connections will not be remembered.]]: الـ switch ده مش بيأثر على الاتصال ده بس، ده بيتحفظ كإعداد. اتصلّح بـ [[net use /persistent:yes]] (رجّع [[New connections will be remembered.]]) واتشال من السكربت. لو عايز اتصال واحد مؤقت من غير ما تغيّر الإعداد، افصله بإيدك في الآخر.
+
+وكمان التشغيل الأول كان بيعمل [[net use]] مرتين (مرة يجرّب ومرة ياخد الرسالة)، والجهاز المش موجود خد أكتر من دقيقة. الحل: مرة واحدة والناتج في [[net.tmp]].` },
           ],
           flag: "danger",
           deep: {
@@ -1143,10 +2072,101 @@ net view
 net view \\192.168.1.20`,
           try: R`على شبكة بيتك: [[arp -a]]، وخد IP جهاز تاني (موبايل أو تليفزيون أو لابتوب)، وجرّب عليه الأوامر التلاتة وشوف أنهي واحد عرف اسمه. وقارن بلستة الأجهزة في صفحة الراوتر.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ping -a -n 1 127.0.0.1 | findstr /c:"Pinging"]]. الطبيعي يطلع [[localhost]] أو اسم جهازك. جرّب وشوف عندك.`, done: R`على جهاز التجربة طلع [[Pinging kubernetes.docker.internal [127.0.0.1] with 32 bytes of data:]]: Docker Desktop بيزوّد السطر ده في [[hosts]]، و [[ping -a]] بيدوّر في [[hosts]] **الأول**. فالاسم اللي بيطلع مش لازم يكون اسم الجهاز: ممكن يكون أي سطر في hosts.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[net view]] و [[echo %errorlevel%]] على ويندوز 10 أو 11، وبعدين [[nbtstat -A 127.0.0.1]] وعدّ كام كارت قال [[Host not found.]].`, done: R`[[System error 6118 has occurred.]] و [[The list of servers for this workgroup is not currently available]] بكود [[2]]. و [[nbtstat -A 127.0.0.1]] طبع بلوك لكل كارت (أوله [[Node IpAddress]]) وتحت كل واحد [[Host not found.]] بكود [[0]]: NetBIOS مبيردش على loopback، والكود صفر حتى لما ملقاش.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** لجهاز تاني على شبكتك (من [[arp -a]])، جرّب [[ping -a -n 1]] و [[nbtstat -A]] و [[nslookup]] واعمل جدول: الأمر، لقى اسم ولا لأ، والاسم. وقارن بلستة الأجهزة في صفحة الراوتر.`, done: R`الجدول فيه ٣ صفوف لكل جهاز جرّبته، وعرفت أنهي طريقة شغالة على شبكتك (غالبًا [[nbtstat]] بيلاقي أجهزة ويندوز بس، و [[nslookup]] بيلاقي لو الراوتر بيسجّل الأسامي)، والأسامي اللي لقيتها موجودة في صفحة الراوتر.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[who-is-here.bat]] بيلف على كل سطر [[dynamic]] في [[arp -a]] (بـ [[for /f "tokens=1,2"]])، ولكل IP يجرّب [[ping -a -n 1 -w 500]] وياخد الاسم من سطر [[Pinging]]، ويطبع [[IP  MAC  NAME]] (أو [[?]] لو ملقاش اسم). على شبكتك انت بس.`, done: R`سطر لكل جهاز في جدول الـ ARP، والراوتر واحد منهم، والأجهزة اللي مالهاش اسم مكتوب قدامها [[?]]. ولو شغلته مرتين الناتج زي بعض تقريبًا (جهاز ممكن يختفي لو مكلمتهوش من مدة، وده طبيعي في الـ ARP).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[ping -a -n 1 127.0.0.1 | findstr /c:"Pinging"]]. الطبيعي يطلع [[localhost]] أو اسم جهازك. جرّب وشوف عندك.`, done: R`على جهاز التجربة طلع [[Pinging kubernetes.docker.internal [127.0.0.1] with 32 bytes of data:]]: Docker Desktop بيزوّد السطر ده في [[hosts]]، و [[ping -a]] بيدوّر في [[hosts]] **الأول**. فالاسم اللي بيطلع مش لازم يكون اسم الجهاز: ممكن يكون أي سطر في hosts.`, sol: R`~~~cmd
+ping -a -n 1 127.0.0.1 | findstr /c:"Pinging"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Pinging kubernetes.docker.internal [127.0.0.1] with 32 bytes of data:
+~~~
+
+زي الـ done بالظبط: الاسم [[kubernetes.docker.internal]] مش [[localhost]] ولا اسم الجهاز. [[ping -a]] بيعمل reverse lookup (من رقم لاسم)، وويندوز بيدوّر الأول في ملف [[hosts]]، و Docker Desktop بيكتب فيه سطر [[127.0.0.1 kubernetes.docker.internal]]. أول سطر يطابق العنوان يكسب.
+
+الدرس: الاسم اللي [[ping -a]] بيطلّعه هو «أول اسم لقيته للعنوان ده»، مش «الاسم الحقيقي للجهاز». على جهاز من غير Docker هيطلع اسم الجهاز.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[net view]] و [[echo %errorlevel%]] على ويندوز 10 أو 11، وبعدين [[nbtstat -A 127.0.0.1]] وعدّ كام كارت قال [[Host not found.]].`, done: R`[[System error 6118 has occurred.]] و [[The list of servers for this workgroup is not currently available]] بكود [[2]]. و [[nbtstat -A 127.0.0.1]] طبع بلوك لكل كارت (أوله [[Node IpAddress]]) وتحت كل واحد [[Host not found.]] بكود [[0]]: NetBIOS مبيردش على loopback، والكود صفر حتى لما ملقاش.`, sol: R`~~~cmd
+net view
+echo %errorlevel%
+nbtstat -A 127.0.0.1 | find /c "Node IpAddress"
+nbtstat -A 127.0.0.1 | find /c "Host not found."
+~~~
+
+~~~text الناتج
+System error 6118 has occurred.
+
+The list of servers for this workgroup is not currently available
+2
+8
+8
+~~~
+
+- [[net view]] بيعتمد على خدمة «Computer Browser» القديمة (SMB1)، واتشالت من ويندوز 10 و 11، فبيفشل بـ [[6118]] على أي شبكة تقريبًا. متعتمدش عليه في سكربت.
+- [[nbtstat -A 127.0.0.1]] طبع ٨ بلوكات (كارت لكل بلوك، أوله سطر [[Node IpAddress]])، وتحت **كل** واحد [[Host not found.]]: ٨ من ٨. NetBIOS مبيردش على loopback.
+- الكود [[0]] حتى وهو ملقاش حاجة (زي ما الـ done قال). فالسكربت اللي بيستخدم [[nbtstat]] لازم يدوّر على [[<00>]] في الناتج، مش يبص على الكود.
+
+(عدد البلوكات = عدد كروت الشبكة عندك، بما فيها الـ VPN و WSL. عندك هيبقى رقم تاني.)` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** لجهاز تاني على شبكتك (من [[arp -a]])، جرّب [[ping -a -n 1]] و [[nbtstat -A]] و [[nslookup]] واعمل جدول: الأمر، لقى اسم ولا لأ، والاسم. وقارن بلستة الأجهزة في صفحة الراوتر.`, done: R`الجدول فيه ٣ صفوف لكل جهاز جرّبته، وعرفت أنهي طريقة شغالة على شبكتك (غالبًا [[nbtstat]] بيلاقي أجهزة ويندوز بس، و [[nslookup]] بيلاقي لو الراوتر بيسجّل الأسامي)، والأسامي اللي لقيتها موجودة في صفحة الراوتر.`, sol: R`~~~cmd
+arp -a | findstr /c:"dynamic"
+ping -a -n 1 -4 192.168.1.1 | findstr /c:"Pinging"
+nbtstat -A 192.168.1.1 | findstr /c:"<00>" /c:"Host not found"
+nslookup -timeout=2 -retry=1 192.168.1.1
+~~~
+
+~~~text الناتج (جهاز التجربة، العناوين اتغيّرت)
+  192.168.1.1           a4-91-b1-0c-55-01     dynamic
+  10.8.0.1                                    dynamic
+  172.20.0.5            00-15-5d-0a-0b-0c     dynamic
+Pinging 192.168.1.1 with 32 bytes of data:
+    Host not found.
+    (نفس السطر ٨ مرات: مرة من كل كارت)
+*** Request to UnKnown timed-out
+DNS request timed out.
+    timeout was 2 seconds.
+~~~
+
+~~~text الجدول
+الجهاز          ping -a           nbtstat -A        nslookup
+192.168.1.1     لأ (رجّع الرقم)   لأ                لأ (الـ VPN قفل الطلب، timeout)
+~~~
+
+- [[ping -a]] لما ميلاقيش اسم بيطبع الرقم نفسه مكان الاسم ([[Pinging 192.168.1.1 with]]). ده اللي السكربت يقارن بيه.
+- الراوتر مش ويندوز، فـ [[nbtstat]] مش هيلاقيه أبدًا. [[nbtstat]] بيلاقي أجهزة ويندوز اللي NetBIOS شغال عليها بس.
+- [[nslookup]] بالعنوان بيسأل الراوتر نفسه (لو الـ DNS بتاعك هو الراوتر)، وبعض الراوترات بتسجّل أسامي الأجهزة اللي واخدة منه عنوان. على جهاز التجربة الـ VPN بيقفل الـ DNS المباشر، فالعمود ده فاضي هنا.
+- الجهاز التالت [[172.20.0.5]] ده WSL جوه الجهاز نفسه (الـ MAC بيبدأ بـ [[00-15-5D]] = Hyper-V)، والتاني [[10.8.0.1]] بوابة الـ VPN. الاتنين مش أجهزة على شبكة البيت.
+
+على شبكة بيت عادية فيها لابتوب ويندوز تاني، [[nbtstat -A]] غالبًا هيطلّع اسمه في سطر [[<00>  UNIQUE]]. والمرجع النهائي صفحة الراوتر (DHCP clients): قارن أسامي الجدول بيها.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[who-is-here.bat]] بيلف على كل سطر [[dynamic]] في [[arp -a]] (بـ [[for /f "tokens=1,2"]])، ولكل IP يجرّب [[ping -a -n 1 -w 500]] وياخد الاسم من سطر [[Pinging]]، ويطبع [[IP  MAC  NAME]] (أو [[?]] لو ملقاش اسم). على شبكتك انت بس.`, done: R`سطر لكل جهاز في جدول الـ ARP، والراوتر واحد منهم، والأجهزة اللي مالهاش اسم مكتوب قدامها [[?]]. ولو شغلته مرتين الناتج زي بعض تقريبًا (جهاز ممكن يختفي لو مكلمتهوش من مدة، وده طبيعي في الـ ARP).`, sol: R`~~~batch who-is-here.bat
+@echo off
+setlocal enabledelayedexpansion
+for /f "tokens=1,2" %%a in ('arp -a ^| findstr /c:"dynamic"') do (
+  set "mac=%%b"
+  if /i "!mac!"=="dynamic" set "mac=-"
+  set "name=?"
+  for /f "tokens=2" %%n in ('ping -a -n 1 -w 500 %%a ^| findstr /c:"Pinging"') do (
+    if not "%%n"=="%%a" set "name=%%n"
+  )
+  echo %%a  !mac!  !name!
+)
+~~~
+
+~~~text الناتج (جهاز التجربة، العناوين اتغيّرت)
+192.168.1.1  a4-91-b1-0c-55-01  ?
+10.8.0.1  -  ?
+172.20.0.5  00-15-5d-0a-0b-0c  ?
+~~~
+
+- [[tokens=1,2]] على [[  192.168.1.1   a4-91-b1-0c-55-01   dynamic]] = العنوان والـ MAC.
+- [[ping -a]] بيطبع [[Pinging NAME [IP] ...]] لو لقى اسم، و [[Pinging IP with ...]] لو ملقاش. فالـ token التاني يا الاسم يا الرقم نفسه، و [[if not "%%n"=="%%a"]] بيفرّق.
+- [[-w 500]] نص ثانية لكل جهاز بدل ٤ ثواني، فـ ٢٠ جهاز ميخدوش دقيقة ونص.
+
+**الباج اللي ظهر:** أول نسخة طبعت [[10.8.0.1  dynamic  ?]]. سطر بوابة الـ VPN في [[arp -a]] ملوش MAC خالص:
+
+~~~text
+  10.8.0.1                                    dynamic
+~~~
+
+النفق (VPN) point-to-point، مفيهوش MAC، فالـ token التاني بقى كلمة [[dynamic]] نفسها. اتصلّحت بـ [[if /i "!mac!"=="dynamic" set "mac=-"]]. أي سكربت بيقرا أعمدة لازم يفكّر في السطر اللي عمود فيه فاضي.
+
+وتشغيله تاني طلّع نفس التلات سطور. لو جهاز في البيت متكلمتش معاه من مدة بيختفي من [[arp -a]]: ده الـ ARP cache بينسى، مش الجهاز اختفى.` },
           ],
           deep: {
             why: R`عايز توصل لطابعة أو Raspberry Pi أو جهاز تاني في البيت ومش عارف عنوانه، أو بتراجع مين متوصل بالواي فاي بتاعك (جهاز غريب في arp يبقى حد معاه الباسورد). الـ IP لوحده مش بيقول حاجة، الاسم أو الـ MAC هما اللي بيقولوا.`,
@@ -1327,9 +2347,54 @@ reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnec
 netsh advfirewall firewall set rule group="remote desktop" new enable=Yes`,
           try: R`لو عندك جهاز Pro في البيت: فعّل Remote Desktop عليه من Settings، وافتحه من جهازك بـ [[mstsc /v:]] والـ IP، وجرّب [[/w /h]] و [[/f]]. لو الاتنين Home: افتح [[mstsc]] لوحده، واتفرج على Show Options، واحفظ ملف rdp وافتحه بـ [[/edit]].`,
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** جهازك بيستقبل Remote Desktop ولا لأ؟ من غير ما تفتح Settings: [[reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections]] (قراية بس).`, done: R`على جهاز التجربة (Home) [[fDenyTSConnections    REG_DWORD    0x1]]: [[1]] يعني «ارفض الاتصالات»، و [[0]] يعني مسموح. وعلى Home حتى لو بقت [[0]] مش هيستقبل، لأن الخدمة نفسها مش موجودة في النسخة دي (درس «mstsc» قسم «ليه مينفعش على Home؟»).` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** هل فيه قاعدة فايروول داخلة لبورت [[3389]] عندك؟ [[netsh advfirewall firewall show rule name=all dir=in | findstr /i /c:"LocalPort:" | findstr /r /c:" 3389$" | find /c /v ""]].`, done: R`على جهاز التجربة (Home) طلع [[0]]: مفيش قاعدة لـ RDP خالص. على جهاز Pro متفعّل عليه Remote Desktop المفروض تلاقي قواعد [[Remote Desktop - User Mode (TCP-In)]]، وده اللي بيعمله السطر الأخير في المثال.` },
-            { lvl: 'تحدي', t: R`**ابني:** ملف [[office.rdp]] نص عادي. اكتبه بإيدك بـ [[echo]] (٣ سطور: [[full address:s:192.168.1.50]] و [[screen mode id:i:1]] و [[desktopwidth:i:1600]])، وافتحه بـ [[mstsc /edit office.rdp]] واتأكد إن الإعدادات ظهرت في Show Options. ومن غير ما تتصل.`, done: R`[[type office.rdp]] فيه التلات سطور، ونافذة [[mstsc /edit]] فتحت والكمبيوتر مكتوب فيها [[192.168.1.50]] ووضع النافذة مش full screen ([[screen mode id:i:1]] = نافذة، و [[2]] = full screen، من توثيق إعدادات ملفات RDP). قفلت النافذة من غير Connect.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** جهازك بيستقبل Remote Desktop ولا لأ؟ من غير ما تفتح Settings: [[reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections]] (قراية بس).`, done: R`على جهاز التجربة (Home) [[fDenyTSConnections    REG_DWORD    0x1]]: [[1]] يعني «ارفض الاتصالات»، و [[0]] يعني مسموح. وعلى Home حتى لو بقت [[0]] مش هيستقبل، لأن الخدمة نفسها مش موجودة في النسخة دي (درس «mstsc» قسم «ليه مينفعش على Home؟»).`, sol: R`~~~cmd
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections
+~~~
+
+~~~text الناتج (جهاز التجربة: ويندوز 11 Home)
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server
+    fDenyTSConnections    REG_DWORD    0x1
+~~~
+
+- [[fDeny]] = «ارفض»، فـ [[0x1]] = الاتصالات الجاية مرفوضة، و [[0x0]] = مسموحة. الاسم معكوس عشان كده بيلخبط.
+- [[reg query]] قراية بس، ومن غير أدمن، حتى على [[HKLM]].
+- على Home القيمة دي ملهاش لازمة حتى لو بقت [[0]]: خدمة استقبال Remote Desktop مش موجودة في النسخة دي أصلًا. Home يقدر يتصل بجهاز تاني ([[mstsc]] موجود)، بس مش يستقبل.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** هل فيه قاعدة فايروول داخلة لبورت [[3389]] عندك؟ [[netsh advfirewall firewall show rule name=all dir=in | findstr /i /c:"LocalPort:" | findstr /r /c:" 3389$" | find /c /v ""]].`, done: R`على جهاز التجربة (Home) طلع [[0]]: مفيش قاعدة لـ RDP خالص. على جهاز Pro متفعّل عليه Remote Desktop المفروض تلاقي قواعد [[Remote Desktop - User Mode (TCP-In)]]، وده اللي بيعمله السطر الأخير في المثال.`, sol: R`~~~cmd
+netsh advfirewall firewall show rule name=all dir=in | findstr /i /c:"LocalPort:" | findstr /r /c:" 3389$" | find /c /v ""
+echo %errorlevel%
+~~~
+
+~~~text الناتج (جهاز التجربة: Home)
+0
+1
+~~~
+
+- السلسلة: كل القواعد الداخلة ← سطور [[LocalPort:]] بس ← اللي بتنتهي بـ [[ 3389]] بالظبط ([[$]] = آخر السطر، عشان [[33890]] متتعدّش) ← عدّهم.
+- [[0]]: مفيش ولا قاعدة لـ RDP، ومنطقي على Home.
+- خلي بالك من الكود: [[find /c]] بيرجّع [[1]] لما العدد صفر. يعني لو السكربت كاتب [[... && echo found]]، الـ [[&&]] مش هيشتغل. الرقم المطبوع هو المهم مش الكود.
+
+على Pro بعد ما تفعّل Remote Desktop من Settings، ويندوز بيضيف قواعد [[Remote Desktop - User Mode (TCP-In)]] و [[(UDP-In)]]، والرقم هيطلع [[2]] أو أكتر (من توثيق Microsoft، متجرّبش لأن جهاز التجربة Home).` },
+            { lvl: 'تحدي', t: R`**ابني:** ملف [[office.rdp]] نص عادي. اكتبه بإيدك بـ [[echo]] (٣ سطور: [[full address:s:192.168.1.50]] و [[screen mode id:i:1]] و [[desktopwidth:i:1600]])، وافتحه بـ [[mstsc /edit office.rdp]] واتأكد إن الإعدادات ظهرت في Show Options. ومن غير ما تتصل.`, done: R`[[type office.rdp]] فيه التلات سطور، ونافذة [[mstsc /edit]] فتحت والكمبيوتر مكتوب فيها [[192.168.1.50]] ووضع النافذة مش full screen ([[screen mode id:i:1]] = نافذة، و [[2]] = full screen، من توثيق إعدادات ملفات RDP). قفلت النافذة من غير Connect.`, sol: R`~~~cmd
+(echo full address:s:192.168.1.50& echo screen mode id:i:1& echo desktopwidth:i:1600)> office.rdp
+type office.rdp
+find /c /v "" office.rdp
+mstsc /edit office.rdp
+~~~
+
+~~~text الناتج (أول ٣ أوامر)
+full address:s:192.168.1.50
+screen mode id:i:1
+desktopwidth:i:1600
+
+---------- OFFICE.RDP: 3
+~~~
+
+- كل سطر في ملف [[.rdp]] = [[الاسم:النوع:القيمة]]: [[s]] نص و [[i]] رقم.
+- [[(echo ...& echo ...)> file]]: الأقواس بتجمع الـ [[echo]] التلاتة في redirect واحد. و [[&]] لازقة في القيمة عشان ميبقاش فيه مسافة في آخر السطر ([[1600 ]] بمسافة ممكن يتقري غلط).
+- [[screen mode id:i:1]] = نافذة، و [[2]] = full screen (من توثيق «Supported RDP properties» على Microsoft Learn).
+- [[mstsc /edit]] بيفتح نافذة الاتصال بالإعدادات دي من غير ما يتصل. في Show Options هتلاقي Computer مكتوب فيه [[192.168.1.50]]، وفي تاب Display الحجم.
+
+(أول ٣ أوامر اتشغّلوا. [[mstsc /edit]] متشغّلش هنا لأنه بيفتح نافذة GUI وبيستنى، وشكل النافذة من التوثيق. على جهازك شغّله واقفلها من غير Connect.)` },
           ],
           flag: "danger",
           deep: {
@@ -1494,9 +2559,94 @@ net use \\192.168.1.50\IPC$ /delete
 shutdown /i`,
           try: R`لو عندك جهازين في البيت وانت أدمن على التاني: جدول restart عليه بعد 10 دقايق برسالة، واتأكد إن الإشعار ظهر هناك، وبعدين الغيه بـ [[/a /m]]. ومن غير جهاز تاني: اقرا الشروط وخمّن هتقابل أنهي error ولّا لأ.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[shutdown /a]] على جهازك ومفيش أي إيقاف متجدول، وبعدها [[echo %errorlevel%]]. (آمن: مفيش حاجة يلغيها.)`, done: R`[[Unable to abort the system shutdown because no shutdown was in progress.(1116)]] و [[errorlevel]] [[1116]]: الرقم اللي بين القوسين هو نفسه كود الخروج، و [[net helpmsg 1116]] بيطبع نفس الجملة.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** لكل رسالة من دول اكتب السبب والحل في سطر: [[Access is denied.(5)]] و [[The network path was not found.(53)]]. استخدم قسم «لما يفشل: الأرقام» في الدرس و [[net helpmsg]].`, done: R`٥: مش أدمن على الجهاز التاني أو UAC remote restrictions شالت الأدمن (افتح جلسة [[IPC$]] بيوزر أدمن من هناك). ٥٣: الجهاز مش باين على الشبكة أو SMB (445) مقفول أو الشبكة Public. و [[net helpmsg 5]] و [[53]] طبعوا [[Access is denied.]] و [[The network path was not found.]].` },
-            { lvl: 'تحدي', t: R`**ابني (جهازين في البيت أو VMs):** [[remote-restart.bat PC]] بيتأكد الأول إن الجهاز بيرد ([[ping -n 1]] + [[TTL=]])، ويفتح جلسة [[IPC$]] ([[*]] بيسأل الباسورد)، ويجدول [[shutdown /r /m \\PC /t 300 /c "..."]]، ويطبع إزاي يتلغي، ويقفل الجلسة في الآخر حتى لو فشل.`, done: R`على VM: الإشعار ظهر على الجهاز التاني بالرسالة، و [[shutdown /a /m \\PC]] لغاه. لو الجهاز مقفول بيقف عند الـ ping برسالة واضحة. ولو الباسورد غلط بيطبع الكود ([[5]] أو [[1326]]) و [[net use]] بعدها مفيهوش جلسة متعلقة. (الأوامر من الدرس وتوثيق shutdown، ومتشغّلتش على جهاز التجربة.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[shutdown /a]] على جهازك ومفيش أي إيقاف متجدول، وبعدها [[echo %errorlevel%]]. (آمن: مفيش حاجة يلغيها.)`, done: R`[[Unable to abort the system shutdown because no shutdown was in progress.(1116)]] و [[errorlevel]] [[1116]]: الرقم اللي بين القوسين هو نفسه كود الخروج، و [[net helpmsg 1116]] بيطبع نفس الجملة.`, sol: R`~~~cmd
+shutdown /a
+echo %errorlevel%
+net helpmsg 1116
+~~~
+
+~~~text الناتج (من الدرس، وآخر سطر اتشغّل)
+Unable to abort the system shutdown because no shutdown was in progress.(1116)
+1116
+Unable to abort the system shutdown because no shutdown was in progress.
+~~~
+
+- الرقم بين القوسين في آخر الرسالة هو نفسه كود الخروج، و [[net helpmsg 1116]] بيطبع نفس الجملة من غير الرقم (اتشغّل على جهاز التجربة).
+- [[shutdown]] من الأوامر القليلة اللي كودها رقم خطأ ويندوز الحقيقي (مش [[1]] أو [[2]] زي [[net]])، فالسكربت يقدر يعرف السبب من الكود على طول.
+
+(سطر [[shutdown /a]] نفسه آمن لأنه بيلغي بس، بس قواعد المعمل هنا متسمحش بتشغيل [[shutdown]] غير بـ [[/?]]، فالناتج والكود من الدرس.)` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** لكل رسالة من دول اكتب السبب والحل في سطر: [[Access is denied.(5)]] و [[The network path was not found.(53)]]. استخدم قسم «لما يفشل: الأرقام» في الدرس و [[net helpmsg]].`, done: R`٥: مش أدمن على الجهاز التاني أو UAC remote restrictions شالت الأدمن (افتح جلسة [[IPC$]] بيوزر أدمن من هناك). ٥٣: الجهاز مش باين على الشبكة أو SMB (445) مقفول أو الشبكة Public. و [[net helpmsg 5]] و [[53]] طبعوا [[Access is denied.]] و [[The network path was not found.]].`, sol: R`~~~text الإجابة
+Access is denied.(5)            → السبب: اليوزر اللي انت متصل بيه مش أدمن على الجهاز التاني، أو UAC remote restrictions شالت صلاحية الأدمن من الاتصال الجاي من الشبكة (حساب محلي مش domain).
+                                  الحل: net use \\PC\IPC$ * /user:PC\adminuser الأول بيوزر أدمن من هناك، وبعدها shutdown /m.
+The network path was not found.(53) → السبب: الجهاز مش باين: مقفول، أو مش على نفس الشبكة، أو الشبكة عنده Public فالـ File and Printer Sharing (بورت 445) مقفول.
+                                  الحل: ping الأول، واتأكد إن الشبكة Private وإن File and Printer Sharing شغال عنده.
+~~~
+
+~~~cmd
+net helpmsg 5
+net helpmsg 53
+~~~
+
+~~~text الناتج
+Access is denied.
+
+The network path was not found.
+~~~
+
+الرقم في الرسالة هو المفتاح: [[5]] = «وصلت بس مش مسموحلك»، و [[53]] = «موصلتش أصلًا». فـ [[5]] مشكلة يوزر وصلاحية، و [[53]] مشكلة شبكة. والفرق ده بيوفّر عليك نص التشخيص.` },
+            { lvl: 'تحدي', t: R`**ابني (جهازين في البيت أو VMs):** [[remote-restart.bat PC]] بيتأكد الأول إن الجهاز بيرد ([[ping -n 1]] + [[TTL=]])، ويفتح جلسة [[IPC$]] ([[*]] بيسأل الباسورد)، ويجدول [[shutdown /r /m \\PC /t 300 /c "..."]]، ويطبع إزاي يتلغي، ويقفل الجلسة في الآخر حتى لو فشل.`, done: R`على VM: الإشعار ظهر على الجهاز التاني بالرسالة، و [[shutdown /a /m \\PC]] لغاه. لو الجهاز مقفول بيقف عند الـ ping برسالة واضحة. ولو الباسورد غلط بيطبع الكود ([[5]] أو [[1326]]) و [[net use]] بعدها مفيهوش جلسة متعلقة. (الأوامر من الدرس وتوثيق shutdown، ومتشغّلتش على جهاز التجربة.)`, sol: R`~~~batch remote-restart.bat
+@echo off
+setlocal
+if "%~1"=="" (echo usage: remote-restart.bat PC & exit /b 1)
+set "PC=%~1"
+ping -n 1 -w 1000 -4 %PC% | find "TTL=" >nul || (echo %PC% does not answer ping - is it on? & exit /b 1)
+echo Password for an admin user on %PC%:
+net use \\%PC%\IPC$ * /user:%PC%\admin 2> err.tmp
+if not errorlevel 1 goto restart
+type err.tmp
+set "RC=2"
+for /f "tokens=3" %%e in ('findstr /c:"System error" err.tmp') do set "RC=%%e"
+echo Could not open a session to %PC% (code %RC%).
+goto end
+:restart
+shutdown /r /m \\%PC% /t 300 /c "Restart from %USERNAME% in 5 minutes. Save your work."
+set "RC=%errorlevel%"
+if %RC%==0 (echo Restart scheduled. To cancel: shutdown /a /m \\%PC%) else (echo shutdown failed with code %RC%)
+:end
+del err.tmp 2>nul
+net use \\%PC%\IPC$ /delete >nul 2>&1
+net use | findstr /i /c:"\\%PC%\IPC$" >nul && echo WARNING: session still open
+exit /b %RC%
+~~~
+
+~~~text اللي اتجرّب (فيه shutdown.bat وهمي في الفولدر بيطبع بس، عشان أمان)
+> remote-restart.bat NOPC-LAB
+NOPC-LAB does not answer ping - is it on?          (exit=1)
+
+> remote-restart.bat 127.0.0.1      (الباسورد فاضي)
+Password for an admin user on 127.0.0.1:
+Type the password for \\127.0.0.1\IPC$:
+System error 1326 has occurred.
+
+The user name or password is incorrect.
+
+Could not open a session to 127.0.0.1 (code 1326).      (exit=1326)
+
+> net use
+There are no entries in the list.
+~~~
+
+- الجلسة بتتقفل في [[:end]] في كل الحالات (نجاح أو فشل)، و [[net use]] بعدها فاضي: مفيش جلسة متعلقة.
+- [[*]] في [[net use ... *]] بيخلي [[net]] يسأل عن الباسورد من غير ما يظهر، بدل ما يتكتب في السكربت أو في الـ history.
+- [[/t 300]]: خمس دقايق يقدر فيهم اللي قاعد على الجهاز يحفظ، أو انت تلغي بـ [[shutdown /a /m \\PC]].
+
+**٣ باجات ظهروا في التجربة:**
+
+1. **[[ping localhost]] قال «مش بيرد»**: [[localhost]] بيترجم لـ [[::1]] (IPv6) الأول، ورد IPv6 مفيهوش [[TTL=]] خالص ([[Reply from ::1: time<1ms]]، نفس فخ وحدة الشبكة). الحل [[-4]] في الـ ping.
+2. **الكود كان [[5]] دايمًا**: أول نسخة كانت بتكتب [[set "RC=5"]] لأي فشل. والحقيقة كانت [[1326]] (باسورد غلط). [[net]] نفسه بيرجّع [[2]]، فالرقم الحقيقي بيتاخد من سطر [[System error 1326 has occurred.]]: الـ [[2> err.tmp]] بيمسك الرسالة، و [[for /f "tokens=3"]] بياخد الرقم.
+3. **على جهاز التجربة الـ VPN بيرد على أي ping لـ IPv4**، فاختبار الـ ping هنا بيعدّي حتى لجهاز مش موجود لو كتبت عنوان رقم. بالاسم ([[NOPC-LAB]]) الاسم مبيترجمش فالـ ping بيفشل صح. على شبكة البيت من غير VPN الاختبار ده بيقول الحقيقة.
+
+(سطر [[shutdown /r /m]] الحقيقي متشغّلش: الاتصال بجهاز تاني محتاج جهازين أو VMs، وقواعد المعمل متسمحش بـ [[shutdown]] غير بـ [[/?]]. السلوك المتوقع من توثيق [[shutdown]]: إشعار على الجهاز التاني فيه الرسالة، و [[shutdown /a /m \\PC]] بيلغيه.)` },
           ],
           flag: "danger",
           deep: {
@@ -1639,13 +2789,13 @@ E P     5       19      Security issue (Planned)
           example: R`# Windows (CMD):
 netsh interface ipv6 add address vpnlab0 fd00::2/64
 netsh interface ipv6 set address vpnlab0 fd00::2/64 store=active
-netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1 store=active
+netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
 netsh interface ipv4 add route /? | findstr /c:"default"
 route print -4 | findstr /c:"Persistent Routes" /c:"None"
 .\lab.bat & .\lab.bat & .\lab.bat down
 # Linux (and WSL):
-ip addr add 10.255.0.2/24 dev vpnlab0; echo "exit=$?"
-ip addr replace 10.255.0.2/24 dev vpnlab0; echo "exit=$?"
+ip addr add 10.66.0.2/24 dev vpnlab0; echo "exit=$?"
+ip addr replace 10.66.0.2/24 dev vpnlab0; echo "exit=$?"
 sudo ./lab-net.sh up && sudo ./lab-net.sh up && sudo ./lab-net.sh down`,
           lines: [
             R`الأمر اللي فشل في الحالة الحقيقية: [[add]] بيضيف عنوان، ولو العنوان موجود على الكارت بيرد [[The object already exists.]] وبكود خروج مش صفر.`,
@@ -1687,11 +2837,11 @@ ip link add vpnlab0 type dummy && ip link set vpnlab0 up
 [[--cap-add NET_ADMIN]] بيدّي الكونتينر صلاحية يغيّر شبكته هو بس (مش شبكة جهازك). و [[type dummy]] كارت وهمي ملوش سلك.
 
 ~~~text add مرتين، و route مرتين، و del مرتين
-ip addr add 10.255.0.2/24 dev vpnlab0          → exit=0
-ip addr add 10.255.0.2/24 dev vpnlab0          → Error: ipv4: Address already assigned.   exit=2
+ip addr add 10.66.0.2/24 dev vpnlab0          → exit=0
+ip addr add 10.66.0.2/24 dev vpnlab0          → Error: ipv4: Address already assigned.   exit=2
 ip -6 addr add fd00::2/64 dev vpnlab0 (مرتين)  → Error: ipv6: address already assigned.   exit=2
-ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 (مرتين) → RTNETLINK answers: File exists   exit=2
-ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 (مرتين) → RTNETLINK answers: No such process exit=2
+ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 (مرتين) → RTNETLINK answers: File exists   exit=2
+ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 (مرتين) → RTNETLINK answers: No such process exit=2
 ~~~
 
 | الرسالة | معناها | ويندوز بيقولها إزاي |
@@ -1707,8 +2857,8 @@ ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 (مرتين) → RTNETLINK ans
 ## ٢. أوامر بتشتغل في الحالتين
 
 ~~~text replace
-ip addr replace 10.255.0.2/24 dev vpnlab0          → exit=0  (موجود)
-ip route replace 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 → exit=0  (موجود)
+ip addr replace 10.66.0.2/24 dev vpnlab0          → exit=0  (موجود)
+ip route replace 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 → exit=0  (موجود)
 ~~~
 
 [[replace]] = «خلّي الحالة دي هي الحالة»، موجودة أو لأ. وفي ويندوز:
@@ -1736,7 +2886,7 @@ ip route replace 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 → exit=0  (موجود)
                                          the default.
 ~~~
 
-يعني [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1]] من غير [[store=]] بيعمل route **بيرجع بعد الـ restart**، والكارت ممكن ميكونش موجود ساعتها، فالنت يروح لكارت مش موجود. ده بيبان في [[route print]] تحت [[Persistent Routes]]:
+يعني [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]] من غير [[store=]] بيعمل route **بيرجع بعد الـ restart**، والكارت ممكن ميكونش موجود ساعتها، فالنت يروح لكارت مش موجود. ده بيبان في [[route print]] تحت [[Persistent Routes]]:
 
 ~~~text route print -4 (جهاز سليم)
 Persistent Routes:
@@ -1745,7 +2895,7 @@ Persistent Routes:
 
 فأي [[add route]] في أداة VPN: [[store=active]]. وعناوين IPv6 كمان: [[netsh interface ipv6 add address /?]] بيقول [[persistent: Change is persistent (default).]]
 
-وأمر الطوارئ لو route دائم فضل (من الوثائق): [[netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.255.0.1]] من نافذة أدمن.
+وأمر الطوارئ لو route دائم فضل (من الوثائق): [[netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]] من نافذة أدمن.
 
 وقراية الجدول من غير ما تغيّر حاجة:
 
@@ -1777,9 +2927,9 @@ down() {
 }
 case "$1" in
   up)
-    step "ip addr add 10.255.0.2/24 dev vpnlab0"             "ip addr del 10.255.0.2/24 dev vpnlab0" &&
-    step "ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0" "ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0" &&
-    step "ip route add 128.0.0.0/1 via $__{GW:-10.255.0.1} dev vpnlab0" "ip route del 128.0.0.0/1 via $__{GW:-10.255.0.1} dev vpnlab0" ||
+    step "ip addr add 10.66.0.2/24 dev vpnlab0"             "ip addr del 10.66.0.2/24 dev vpnlab0" &&
+    step "ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0" "ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0" &&
+    step "ip route add 128.0.0.0/1 via $__{GW:-10.66.0.1} dev vpnlab0" "ip route del 128.0.0.0/1 via $__{GW:-10.66.0.1} dev vpnlab0" ||
     { echo "rolling back"; down; exit 1; } ;;
   down) down ;;
 esac
@@ -1793,34 +2943,34 @@ esac
 | [[&&]] بين الخطوات و [[||]] في الآخر | أول خطوة ترجع 1 بتوقف الباقي وتروح للـ rollback |
 | [[tac]] | اقرا ملف الحالة من تحت لفوق: التراجع بالعكس (الـ route قبل العنوان) |
 | [[rm -f "$STATE"]] | بعد التراجع: مفيش حاجة ترجع لها تاني |
-| [[$__{GW:-10.255.0.1}]] | بوابة ممكن تتغيّر من بره ([[GW=...]]) عشان نجرّب الفشل |
+| [[$__{GW:-10.66.0.1}]] | بوابة ممكن تتغيّر من بره ([[GW=...]]) عشان نجرّب الفشل |
 
 ~~~text والعنوان موجود أصلًا من «تشغيلة قديمة»: up
-ok   (2) ip addr add 10.255.0.2/24 dev vpnlab0
-ok   (0) ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0
-ok   (0) ip route add 128.0.0.0/1 via 10.255.0.1 dev vpnlab0
+ok   (2) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (0) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+ok   (0) ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0
 exit=0
 ~~~
 
 [[ok   (2)]]: الخطوة رجعت 2 بس اتحسبت نجاح، والإعداد كمّل. ده بالظبط اللي كان ناقص في الأداة.
 
 ~~~text up تاني، وبعدين down، وبعدين down تاني
-ok   (2) ip addr add 10.255.0.2/24 dev vpnlab0
-ok   (2) ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0
-ok   (2) ip route add 128.0.0.0/1 via 10.255.0.1 dev vpnlab0
-undo ip route del 128.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 0
-undo ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 0
-undo ip addr del 10.255.0.2/24 dev vpnlab0 -> 0
+ok   (2) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (2) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+ok   (2) ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0
+undo ip route del 128.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
 nothing to undo
 ~~~
 
 ~~~text GW=10.99.0.1 ./lab-net.sh up (بوابة مش على الشبكة)
-ok   (0) ip addr add 10.255.0.2/24 dev vpnlab0
-ok   (0) ip route add 0.0.0.0/1 via 10.255.0.1 dev vpnlab0
+ok   (0) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (0) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
 FAIL (2) ip route add 128.0.0.0/1 via 10.99.0.1 dev vpnlab0: Error: Nexthop has invalid gateway.
 rolling back
-undo ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 0
-undo ip addr del 10.255.0.2/24 dev vpnlab0 -> 0
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
 exit=1
 ~~~
 
@@ -1831,12 +2981,12 @@ exit=1
 أول نسخة كانت [[echo "$2" >> "$STATE"]] من غير الـ [[grep -qxF]]. بعد [[up]] مرتين، ملف الحالة بقى فيه كل أمر مرتين، و [[down]] طلّع:
 
 ~~~text
-undo ip route del 128.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 0
-undo ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 0
-undo ip addr del 10.255.0.2/24 dev vpnlab0 -> 0
-undo ip route del 128.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 2
-undo ip route del 0.0.0.0/1 via 10.255.0.1 dev vpnlab0 -> 2
-undo ip addr del 10.255.0.2/24 dev vpnlab0 -> 2
+undo ip route del 128.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
+undo ip route del 128.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 2
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 2
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 2
 ~~~
 
 الإعداد بقى idempotent والتراجع لأ. لازم الاتنين.
@@ -1981,12 +3131,223 @@ after rd ok: 1
 
 اتجرّب في [[ubuntu:24.04]] بـ [[--cap-add NET_ADMIN]] وعلى ويندوز 11 في CMD. أوامر [[netsh ... add/set/delete]] ونص [[The object already exists.]] من الحالة الأصلية ووثائق [[netsh]]، ومتشغّلتش على الجهاز.`,
           practice: [
-            { lvl: 'سريع', t: R`**اشرحها:** من غير ما تبص: اكتب ٣ رسايل معناها «موجود أصلًا» (ويندوز ولينكس)، وأمرين بيشتغلوا في الحالتين.`, done: R`[[The object already exists.]] و [[Address already assigned]] و [[RTNETLINK answers: File exists]]، و [[ip addr replace]] (أو [[ip route replace]]) و [[netsh interface ipv6 set address]].` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في [[lab-net.sh]] لو بدّلت ترتيب [[&&]] و [[||]] في آخر [[up]] بحيث [[||]] بعد كل خطوة لوحدها، فشل الخطوة التانية هيعمل إيه؟ وبعدين جرّب بـ [[GW]].`, done: R`توقعت إن الـ rollback هيحصل بس السكربت هيكمّل للخطوة اللي بعدها (لأن [[||]] بيرجّع نجاح)، وده اللي حصل، ورجّعت الترتيب.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[for /l %%i in (!n!,-1,1) do (!U%%i! >nul 2>&1 & echo undo !U%%i! -^> !errorlevel!)]] بيطبع [[-> 1]] والفولدرات اتمسحت. ليه؟ وصلّحه.`, done: R`السبب إن [[rmdir]] الناجح مبيصفّرش [[errorlevel]] فبيفضل 1 من الخطوة اللي فشلت، والإصلاح [[&& echo ... ok || echo ... FAILED]]، والناتج بقى [[ok]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** زوّد على [[lab-net.sh]] خطوة رابعة: [[ip -6 addr add fd00::2/64 dev vpnlab0]] بتراجعها، وشغّل [[up]] مرتين و [[down]] مرتين.`, done: R`[[up]] التانية فيها [[ok   (2) ip -6 addr add ...]]، و [[down]] بيرجّع ٤ خطوات أولها الـ IPv6، و [[ip -6 addr show dev vpnlab0 | grep -c fd00]] بعدها صفر.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[safe-setup.sh]] عام: بياخد ملف خطوات كل سطر فيه [[do ||| undo]]، وبينفّذ بنفس قواعد [[lab-net.sh]]، ومع [[--dry-run]] بيطبع الخطة بس، ومع [[status]] بيطبع اللي في ملف الحالة. جرّبه على خطوات [[mkdir]] و [[ip]].`, done: R`نفس ملف الخطوات بيتشغّل مرتين من غير فشل، وخطوة فيها خطأ حقيقي بترجّع اللي قبلها، و [[status]] بعد [[up]] بيطبع أوامر التراجع بالترتيب اللي هتتنفّذ بيه، و [[--dry-run]] مبيغيّرش حاجة.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[netsh interface ipv4 add route /?]] و [[netsh interface ipv6 add address /?]] و [[netsh interface ipv4 set interface /?]] (قراية بس)، اكتب لكل أمر القيمة الافتراضية لـ [[store]]، وإيه اللي [[metric]] بيعمله.`, done: R`كتبت إن [[persistent]] هو الافتراضي في الاتنين، والسطر بالنص من الـ help، وإن [[metric]] بيتضاف على metric الـ routes بتاعة الكارت (السطر [[Interface metric, added to route metrics]]).` },
+            { lvl: 'سريع', t: R`**اشرحها:** من غير ما تبص: اكتب ٣ رسايل معناها «موجود أصلًا» (ويندوز ولينكس)، وأمرين بيشتغلوا في الحالتين.`, done: R`[[The object already exists.]] و [[Address already assigned]] و [[RTNETLINK answers: File exists]]، و [[ip addr replace]] (أو [[ip route replace]]) و [[netsh interface ipv6 set address]].`, sol: R`~~~text الإجابة
+٣ رسايل معناها «موجود أصلًا»:
+  The object already exists.              ← netsh في ويندوز (عنوان أو route موجود)
+  Error: ipv4: Address already assigned.  ← ip addr add في لينكس
+  RTNETLINK answers: File exists          ← ip route add في لينكس
+أمرين بيشتغلوا في الحالتين (موجود أو لأ):
+  ip addr replace 10.66.0.2/24 dev vpnlab0          (و ip route replace ...)
+  netsh interface ipv6 set address vpnlab0 fd00::2/64 store=active
+~~~
+
+الفكرة اللي ورا الإجابة: [[add]] معناها «زوّد حاجة جديدة» فبتفشل لو الحاجة موجودة، و [[replace]] و [[set]] معناها «خلّي الحالة كده» فبتنجح في الحالتين. الرسايل التلاتة من الجدول في الدرس: الأولى من الحالة الحقيقية، والتانية والتالتة اتشغّلوا في كونتينر [[ubuntu:24.04]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في [[lab-net.sh]] لو بدّلت ترتيب [[&&]] و [[||]] في آخر [[up]] بحيث [[||]] بعد كل خطوة لوحدها، فشل الخطوة التانية هيعمل إيه؟ وبعدين جرّب بـ [[GW]].`, done: R`توقعت إن الـ rollback هيحصل بس السكربت هيكمّل للخطوة اللي بعدها (لأن [[||]] بيرجّع نجاح)، وده اللي حصل، ورجّعت الترتيب.`, sol: R`التوقع: لو كل خطوة عليها [[||]] لوحدها، الفشل بيعمل rollback، بس السطر اللي بعده بيتنفذ عادي، لأن [[{ echo "rolling back"; down; }]] نفسه بينجح. ومن غير [[exit 1]] السكربت بيخرج بـ [[0]].
+
+النسخة المقلوبة (فيها خطوة رابعة IPv6 من تمرين 4، عشان يبان «بيكمّل»):
+
+~~~bash lab-net-swapped.sh (الجزء اللي اتغيّر)
+  up)
+    step "ip addr add 10.66.0.2/24 dev vpnlab0"             "ip addr del 10.66.0.2/24 dev vpnlab0"             || { echo "rolling back"; down; }
+    step "ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0" "ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0" || { echo "rolling back"; down; }
+    step "ip route add 128.0.0.0/1 via $__{GW:-10.66.0.1} dev vpnlab0" "ip route del 128.0.0.0/1 via $__{GW:-10.66.0.1} dev vpnlab0" || { echo "rolling back"; down; }
+    step "ip -6 addr add fd00::2/64 dev vpnlab0" "ip -6 addr del fd00::2/64 dev vpnlab0" || { echo "rolling back"; down; }
+    ;;
+~~~
+
+~~~text الناتج: GW=10.99.0.1 bash lab-net-swapped.sh up (كونتينر ubuntu:24.04 بـ --cap-add NET_ADMIN)
+ok   (0) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (0) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+FAIL (2) ip route add 128.0.0.0/1 via 10.99.0.1 dev vpnlab0: Error: Nexthop has invalid gateway.
+rolling back
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
+ok   (0) ip -6 addr add fd00::2/64 dev vpnlab0
+exit=0
+~~~
+
+~~~text اللي فضل بعدها
+ip -6 addr show dev vpnlab0 | grep -c fd00   → 1
+cat /run/lab-net.undo                        → ip -6 addr del fd00::2/64 dev vpnlab0
+~~~
+
+النتيجة أسوأ من الفشل: الإعداد نصه اتعمل (IPv6 بس، من غير IPv4 ولا routes)، والسكربت قال [[exit=0]]، فأي أداة بتستناه هتفتكر الاتصال قام. والنسخة الأصلية بنفس الـ GW وقفت عند الخطوة التالتة، ورجّعت الاتنين اللي قبلها، وخرجت بـ [[exit=1]] (اتشغّلت ورا دي على طول).
+
+القاعدة: [[a && b && c || rollback]] سلسلة واحدة: أول فشل بيقطع كل اللي بعده. و [[|| rollback]] على كل سطر لوحده = «ارجع وكمّل»، ولو اضطريت لكده لازم [[exit 1]] جوه القوسين.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[for /l %%i in (!n!,-1,1) do (!U%%i! >nul 2>&1 & echo undo !U%%i! -^> !errorlevel!)]] بيطبع [[-> 1]] والفولدرات اتمسحت. ليه؟ وصلّحه.`, done: R`السبب إن [[rmdir]] الناجح مبيصفّرش [[errorlevel]] فبيفضل 1 من الخطوة اللي فشلت، والإصلاح [[&& echo ... ok || echo ... FAILED]]، والناتج بقى [[ok]].`, sol: R`~~~batch undo-bug.bat
+@echo off
+setlocal enabledelayedexpansion
+mkdir a b 2>nul
+mkdir a 2>nul
+set n=2
+set "U1=rmdir a"
+set "U2=rmdir b"
+echo --- broken:
+for /l %%i in (!n!,-1,1) do (!U%%i! >nul 2>&1 & echo undo !U%%i! -^> !errorlevel!)
+if exist a (echo a still here) else (echo a is gone)
+mkdir a b 2>nul
+mkdir a 2>nul
+echo --- fixed:
+for /l %%i in (!n!,-1,1) do (!U%%i! >nul 2>&1 && echo undo !U%%i! -^> ok || echo undo !U%%i! -^> FAILED)
+~~~
+
+~~~text الناتج
+--- broken:
+undo rmdir b -> 1
+undo rmdir a -> 1
+a is gone
+--- fixed:
+undo rmdir b -> ok
+undo rmdir a -> ok
+~~~
+
+السبب: [[mkdir a]] التانية فشلت (الفولدر موجود) فـ [[errorlevel]] بقى [[1]]. وبعدها [[rmdir]] نجح، بس [[rmdir]] (زي [[rd]] و [[echo]] و [[set]]) أمر داخلي **مبيصفّرش** [[errorlevel]] لما ينجح، فالرقم فضل [[1]] من الخطوة اللي فشلت قبله. والفولدرات اتمسحت فعلًا ([[a is gone]]).
+
+[[&&]] و [[||]] مش بيقروا [[errorlevel]]: بيبصّوا على نجاح الأمر اللي قبلهم مباشرة، فبيقولوا الحقيقة. القاعدة: بعد أمر داخلي استخدم [[&&]] و [[||]]، ومتثقش في [[%errorlevel%]] غير بعد برنامج حقيقي ([[.exe]]) أو [[exit /b N]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** زوّد على [[lab-net.sh]] خطوة رابعة: [[ip -6 addr add fd00::2/64 dev vpnlab0]] بتراجعها، وشغّل [[up]] مرتين و [[down]] مرتين.`, done: R`[[up]] التانية فيها [[ok   (2) ip -6 addr add ...]]، و [[down]] بيرجّع ٤ خطوات أولها الـ IPv6، و [[ip -6 addr show dev vpnlab0 | grep -c fd00]] بعدها صفر.`, sol: R`الخطوة الرابعة في آخر سلسلة [[up]] (قبل [[||]]):
+
+~~~bash lab-net.sh (الجزء اللي اتغيّر)
+    step "ip route add 128.0.0.0/1 via $__{GW:-10.66.0.1} dev vpnlab0" "ip route del 128.0.0.0/1 via $__{GW:-10.66.0.1} dev vpnlab0" &&
+    step "ip -6 addr add fd00::2/64 dev vpnlab0" "ip -6 addr del fd00::2/64 dev vpnlab0" ||
+    { echo "rolling back"; down; exit 1; } ;;
+~~~
+
+~~~text الناتج: up و up و down و down (كونتينر ubuntu:24.04)
+ok   (0) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (0) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+ok   (0) ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0
+ok   (0) ip -6 addr add fd00::2/64 dev vpnlab0
+exit=0
+ok   (2) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (2) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+ok   (2) ip route add 128.0.0.0/1 via 10.66.0.1 dev vpnlab0
+ok   (2) ip -6 addr add fd00::2/64 dev vpnlab0
+exit=0
+undo ip -6 addr del fd00::2/64 dev vpnlab0 -> 0
+undo ip route del 128.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
+nothing to undo
+fd00 count: 0
+~~~
+
+- [[ok   (2)]] في التشغيلة التانية: IPv6 بيرجّع [[Error: ipv6: address already assigned.]] بحرف [[a]] صغير (جدول الدرس)، و [[grep -qiE]] بـ [[-i]] بيلقطها. من غير [[-i]] الخطوة دي كانت هتتحسب فشل والإعداد كله يرجع.
+- التراجع بدأ بالـ IPv6 لأنه آخر سطر في ملف الحالة، و [[tac]] بيقرا من تحت.
+- [[fd00 count: 0]] بعد [[down]]: الكارت رجع زي ما كان.
+- جوه الكونتينر [[apt-get install -y iproute2]] الأول، لأن [[ubuntu:24.04]] مفيهوش [[ip]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[safe-setup.sh]] عام: بياخد ملف خطوات كل سطر فيه [[do ||| undo]]، وبينفّذ بنفس قواعد [[lab-net.sh]]، ومع [[--dry-run]] بيطبع الخطة بس، ومع [[status]] بيطبع اللي في ملف الحالة. جرّبه على خطوات [[mkdir]] و [[ip]].`, done: R`نفس ملف الخطوات بيتشغّل مرتين من غير فشل، وخطوة فيها خطأ حقيقي بترجّع اللي قبلها، و [[status]] بعد [[up]] بيطبع أوامر التراجع بالترتيب اللي هتتنفّذ بيه، و [[--dry-run]] مبيغيّرش حاجة.`, sol: R`~~~bash safe-setup.sh
+#!/usr/bin/env bash
+# safe-setup.sh STEPS_FILE up|down|status [--dry-run]
+STEPS=,; ACTION=$2; DRY=$3
+STATE=$__{STATE:-/run/safe-setup.$(basename "$STEPS").undo}
+[ -f "$STEPS" ] || { echo "usage: safe-setup.sh STEPS_FILE up|down|status [--dry-run]"; exit 2; }
+step() {
+  out=$(eval "," 2>&1); rc=$?
+  if [ $rc -eq 0 ] || grep -qiE 'already assigned|File exists|already exists' <<<"$out"; then
+    echo "ok   ($rc) ,"; grep -qxF "$2" "$STATE" 2>/dev/null || echo "$2" >> "$STATE"; return 0
+  fi
+  echo "FAIL ($rc) ,: $out"; return 1
+}
+down() {
+  [ -s "$STATE" ] || { echo "nothing to undo"; return 0; }
+  tac "$STATE" | while read -r cmd; do eval "$cmd" 2>/dev/null; echo "undo $cmd -> $?"; done
+  rm -f "$STATE"
+}
+case "$ACTION" in
+  up)
+    while IFS= read -r line; do
+      [[ -z "$line" || "$line" == \#* ]] && continue
+      do_cmd=$(sed 's/ *|||.*//' <<<"$line"); undo_cmd=$(sed 's/.*||| *//' <<<"$line")
+      if [ "$DRY" = "--dry-run" ]; then echo "plan: $do_cmd   (undo: $undo_cmd)"; continue; fi
+      step "$do_cmd" "$undo_cmd" </dev/null || { echo "rolling back"; down; exit 1; }
+    done < "$STEPS" ;;
+  down)   down ;;
+  status) [ -s "$STATE" ] && { echo "undo order:"; tac "$STATE" | sed 's/^/  /'; } || echo "nothing to undo" ;;
+  *) echo "usage: safe-setup.sh STEPS_FILE up|down|status [--dry-run]"; exit 2 ;;
+esac
+~~~
+
+~~~text steps.txt
+# do ||| undo
+mkdir -p /srv/lab ||| rmdir /srv/lab
+ip addr add 10.66.0.2/24 dev vpnlab0 ||| ip addr del 10.66.0.2/24 dev vpnlab0
+ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 ||| ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+~~~
+
+~~~text الناتج (كونتينر ubuntu:24.04): dry-run، و up مرتين، و status، و down مرتين
+plan: mkdir -p /srv/lab   (undo: rmdir /srv/lab)
+plan: ip addr add 10.66.0.2/24 dev vpnlab0   (undo: ip addr del 10.66.0.2/24 dev vpnlab0)
+plan: ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0   (undo: ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0)
+ls: cannot access '/srv/lab': No such file or directory
+ok   (0) mkdir -p /srv/lab
+ok   (0) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (0) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+exit=0
+ok   (0) mkdir -p /srv/lab
+ok   (2) ip addr add 10.66.0.2/24 dev vpnlab0
+ok   (2) ip route add 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+exit=0
+undo order:
+  ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0
+  ip addr del 10.66.0.2/24 dev vpnlab0
+  rmdir /srv/lab
+undo ip route del 0.0.0.0/1 via 10.66.0.1 dev vpnlab0 -> 0
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
+undo rmdir /srv/lab -> 0
+nothing to undo
+~~~
+
+~~~text خطوة فيها خطأ حقيقي (steps-bad.txt: بوابة 10.99.0.1 في السطر التالت)
+ok   (0) mkdir -p /srv/lab
+ok   (0) ip addr add 10.66.0.2/24 dev vpnlab0
+FAIL (2) ip route add 0.0.0.0/1 via 10.99.0.1 dev vpnlab0: Error: Nexthop has invalid gateway.
+rolling back
+undo ip addr del 10.66.0.2/24 dev vpnlab0 -> 0
+undo rmdir /srv/lab -> 0
+exit=1
+~~~
+
+- [[sed 's/ *|||.*//']] بياخد اللي قبل [[|||]]، و [[sed 's/.*||| *//']] اللي بعدها. [[|||]] اتختار فاصل لأن [[||]] لوحده ممكن يبقى جوه أمر.
+- [[--dry-run]] بيطبع الخطة ويعمل [[continue]] قبل [[step]]، و [[ls /srv/lab]] بعدها أكّد إن مفيش حاجة اتعملت.
+- **فخ [[</dev/null]]:** اللوب بيقرا الخطوات من stdin، وأي أمر جوه اللوب بيقرا من stdin هيبلع باقي السطور. [[</dev/null]] على [[step]] بيحمي اللوب.
+- اسم ملف الحالة جاي من اسم ملف الخطوات، فملفين خطوات مختلفين ميخلطوش حالتهم.
+- [[mkdir -p]] نجح المرتين بـ [[0]] (مش «already exists»)، لأن [[-p]] أصلًا idempotent.
+- ملف مش موجود: [[safe-setup.sh nosuch.txt up]] طبع سطر الـ usage وخرج بـ [[2]].` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[netsh interface ipv4 add route /?]] و [[netsh interface ipv6 add address /?]] و [[netsh interface ipv4 set interface /?]] (قراية بس)، اكتب لكل أمر القيمة الافتراضية لـ [[store]]، وإيه اللي [[metric]] بيعمله.`, done: R`كتبت إن [[persistent]] هو الافتراضي في الاتنين، والسطر بالنص من الـ help، وإن [[metric]] بيتضاف على metric الـ routes بتاعة الكارت (السطر [[Interface metric, added to route metrics]]).`, sol: R`~~~cmd
+netsh interface ipv4 add route /? | findstr /c:"store" /c:"persistent" /c:"metric"
+netsh interface ipv6 add address /? | findstr /i "store persistent active"
+netsh interface ipv4 set interface /? | findstr /i "store persistent active metric"
+~~~
+
+~~~text الناتج (قراية بس، من نافذة عادية)
+             [[metric=]<integer>] [[publish=]no|age|yes]
+             [[store=]active|persistent]
+       metric            - Route metric.
+       store             - One of the following values:
+                           persistent: Change is persistent. This is
+
+             [[store=]active|persistent]
+       store             - One of the following values:
+                           active: Change only lasts until next boot.
+                           persistent: Change is persistent (default).
+
+     [[currenthoplimit=]<0-255>] [[store=]active|persistent]
+   metric           - Interface metric, added to route metrics for
+   store            - active: Set only lasts until next boot.
+                      persistent: Set is persistent.
+       set interface "1" metric=2 forwarding=enabled store=active
+~~~
+
+~~~text الإجابة
+add route       الافتراضي persistent: «persistent: Change is persistent. This is» والسطر اللي تحته «the default.»
+add address     الافتراضي persistent: «persistent: Change is persistent (default).»
+set interface   الـ help مش كاتب الافتراضي، بيقول بس «persistent: Set is persistent.» (توثيق netsh interface على Microsoft Learn بيقول persistent برضه)
+metric          في add route: metric الـ route نفسه. في set interface: «Interface metric, added to route metrics»: رقم بيتجمع على metric كل route على الكارت ده، والأقل بيكسب
+~~~
+
+يعني أي [[add]] أو [[set]] من غير [[store=active]] بيفضل بعد الـ restart. والـ done بيقول «الافتراضي persistent في الاتنين»، وده صح بنص الـ help لـ [[add route]] و [[add address]]. الأمر التالت ([[set interface]]) الـ help بتاعه ساكت عن الافتراضي، فالمعلومة دي من التوثيق مش من الـ help.
+
+ومثال الـ help نفسه ([[set interface "1" metric=2 forwarding=enabled store=active]]) كاتب [[store=active]] صريح، وده اللي تقلّده.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off
@@ -2003,12 +3364,12 @@ mkdir y & rd y && echo rd said ok
 netsh interface ipv4 add route /? | findstr /c:"the default"`, expect: [R`mkdir2 errorlevel=1`, R`treated as ok`, R`after fail: 1`, R`after rd ok: 1`, R`rd said ok`, R`the default.`] },
             { os: [R`ubuntu`], sh: R`bash`, run: R`sudo unshare -n bash -c '
 ip link set lo up
-ip addr add 10.255.0.2/24 dev lo; echo "add1=$?"
-ip addr add 10.255.0.2/24 dev lo 2>&1; echo "add2=$?"
-ip addr replace 10.255.0.2/24 dev lo; echo "replace=$?"
-ip route add 0.0.0.0/1 via 10.255.0.1 dev lo
-ip route add 0.0.0.0/1 via 10.255.0.1 dev lo 2>&1; echo "route2=$?"
-ip route replace 0.0.0.0/1 via 10.255.0.1 dev lo; echo "route-replace=$?"
+ip addr add 10.66.0.2/24 dev lo; echo "add1=$?"
+ip addr add 10.66.0.2/24 dev lo 2>&1; echo "add2=$?"
+ip addr replace 10.66.0.2/24 dev lo; echo "replace=$?"
+ip route add 0.0.0.0/1 via 10.66.0.1 dev lo
+ip route add 0.0.0.0/1 via 10.66.0.1 dev lo 2>&1; echo "route2=$?"
+ip route replace 0.0.0.0/1 via 10.66.0.1 dev lo; echo "route-replace=$?"
 '`, expect: [R`add1=0`, R`Address already assigned`, R`add2=2`, R`replace=0`, R`RTNETLINK answers: File exists`, R`route2=2`, R`route-replace=0`] },
           ],
         }
