@@ -9,13 +9,393 @@ MORE("cmd", [
       use: { work: R`«Access is denied» — [[whoami /groups]] و [[icacls]] بيقولوا ليه.`, cs: R`ACL: كل ملف ليه قايمة بمين يعمل إيه. نفس فكرة [[chmod]]، بس أدق.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`افهم «Access is denied»`, what: R`فولدر تجربة في TEMP: اقفل منه الكتابة ليوزرك بـ [[icacls /deny]]، وجرّب تكتب فيه، واقرا الرسالة والـ errorlevel، ورجّع الصلاحية بـ [[/remove:d]]. من درس icacls.`, done: R`الكتابة بتطبع [[Access is denied.]] وانت عارف إن errorlevel بيفضل 0 بعد [[>]] الفاشل، وبعد الرجوع الكتابة بتنجح، و [[icacls]] على الفولدر مفيهوش سطر [[(DENY)]].` },
-        { lvl: 'صغير', t: R`أول سطرين في كل سكربت أدمن`, what: R`[[need-admin.bat]] بيفحص بـ [[net session]] ولو فشل بـ [[whoami /groups]] و [[S-1-16-12288]]، ويطبع رسالة ويرجّع 1، وكل سكربت محتاج أدمن يبدأ بـ [[call need-admin.bat || exit /b 1]]. من درسي net session و whoami /groups /priv.`, done: R`من نافذة عادية أي سكربت بيناديه بيقف من أول سطر برسالة واحدة، واختبار [[test-need-admin.bat]] بيطبع [[PASS (expected 1, got 1)]]، ومفيش ولا [[%errorlevel%]] على نفس سطر الأمر.` },
-        { lvl: 'متوسط', t: R`مين على الجهاز وبصلاحيات إيه`, what: R`[[users-report.bat]] بيطبع كل يوزر من [[net user]] ومعاه Account active و Password expires و Last logon، وجنب أي واحد في Administrators علامة، وأي يوزر شغال ومش داخل من أكتر من شهر تحذير. قراية بس. من دروس net user و net localgroup.`, done: R`التقرير فيه سطر لكل يوزر (مش لكل سطر في [[net user]])، والحسابات المدمجة ([[Administrator]] و [[Guest]] و [[DefaultAccount]] و [[WDAGUtilityAccount]]) مكتوب جنبها «built-in»، وجهاز بلغة تانية بيشتغل لأن جروب الأدمنز متقري بالـ SID [[S-1-5-32-544]].` },
-        { lvl: 'متوسط', t: R`سكربت صيانة بيطلب الأدمن لوحده`, what: R`[[fix-dns.bat]]: لو مش أدمن ينادي [[Start-Process -FilePath '%~f0' -Verb RunAs]] و [[-ArgumentList]] بس لو فيه arguments، وفي النسخة الأدمن [[cd /d "%~dp0"]] وبعدين [[ipconfig /flushdns]] ولوج. ومعاه [[DRYRUN]] بيطبع سطر الطلب من غير UAC. من درس Run as Administrator.`, done: R`بـ [[DRYRUN]] من فولدر فيه مسافة: السطر صح بـ argument ومن غيره، والدوس مرتين على السكربت بيطلّع UAC مرة واحدة، والرفض بيطبع «cancelled» وكود 1، والنسخة الأدمن بتلاقي ملفاتها جنبها.` },
-        { lvl: 'كبير', t: R`مراجعة صلاحيات فولدر مشترك`, what: R`[[acl-audit.bat FOLDER]] بيلف على كل ملف وفولدر جوه، ويطلّع: أي سطر صريح (من غير [[(I)]]) لـ Users أو Everyone، وأي [[(DENY)]]، وأي فولدر مقطوع عنه الوراثة، وصاحب كل حاجة مش بتاعتك. بياخد [[icacls /save]] كنسخة في الأول، ويكتب [[audit.csv]] و [[audit.log]] بالوقت والكود، وفيه [[--fix]] بيشيل الصريح بـ [[/reset]] بس بعد [[choice]]. من دروس icacls و takeown و whoami.`, done: R`على فولدر تجربة فيه ٣ مشاكل مزروعة (grant لـ Users، و deny، ووراثة مقطوعة) التقرير بيطلّع التلاتة بمساراتها، والتشغيل التاني من غير [[--fix]] بيطلّع نفس النتيجة ومبيغيّرش حاجة، و [[--fix]] بعد الموافقة بيخلي التقرير فاضي، ومسار مش موجود أو ممنوع بيتكتب في اللوج بكوده والباقي بيكمّل، ونسخة [[/save]] موجودة قبل أي تعديل.`, ext: R`زوّد مقارنة بين تقريرين ([[fc]]) عشان تعرف إيه اللي اتغيّر من الأسبوع اللي فات، واعمل نسخة PowerShell بـ [[Get-Acl]] بتطلّع JSON، وجرّب [[icacls /restore]] من نافذة أدمن على نسخة الـ save.` },
-        { lvl: 'كبير', t: R`تقرير «ليه مش شغال؟» للدعم الفني`, what: R`[[support-report.bat]] قراية بس، بيجمع في فولدر بالتاريخ: مستوى النافذة ([[whoami /groups]])، والحساب في Administrators ولا لأ، وملخص [[gpresult /r /scope user]] (٣ سطور)، وعدد الحسابات المحفوظة من غير أساميها ([[cmdkey /list | find /c "Target:"]])، وآخر الأخطاء ([[wevtutil qe System]] بفلتر Level=2)، ولو أدمن [[/scope computer]] كمان. وفي الآخر ملف [[summary.txt]] بأهم ٥ سطور. من كل دروس الوحدة ودرس wevtutil.`, done: R`من نافذة عادية بيخلص بكود 0، وكل خطوة محتاجة أدمن مكتوبة «needs admin» مش error، و [[summary.txt]] مفيهوش أي اسم سيرفر أو target أو باسورد (اتأكدت بـ [[findstr /i "target= password"]] ومطلعش حاجة)، وتشغيله مرتين بيعمل فولدرين.`, ext: R`خلّيه يضغط الفولدر بـ [[tar -a -cf report.zip folder]]، ويطلب الأدمن لوحده بطريقة درس Run as Administrator لو المستخدم وافق، ويطبع في الآخر مسار الملف اللي يبعته.` },
-        { lvl: 'فكرة', t: R`جهاز مشترك في البيت أو المكتب`, what: R`جهاز بيستخدمه أكتر من حد (عيلة، أو مكتب صغير): صمّم إزاي كل واحد يبقى ليه يوزر عادي، وأدمن واحد بس، وفولدر مشترك بصلاحيات واضحة، ومن غير باسوردات محفوظة غلط. ونفّذه في Windows Sandbox أو VM بسكربت.`, done: R`السكربت في الـ VM بيعمل اليوزرز والجروب والفولدر بالصلاحيات ويتشغّل مرتين من غير errors (بيفحص قبل ما يعمل)، وفيه سكربت تاني بيراجع إن مفيش يوزر زيادة في Administrators، و README بيقول كل يوزر يقدر يعمل إيه.`, ext: R`زوّد [[/times]] لحسابات الأطفال، ونسخة احتياطي للفولدر المشترك بـ [[robocopy]] و [[schtasks]]، وتقرير شهري من مراجعة الصلاحيات.` },
+        { lvl: 'صغير', t: R`افهم «Access is denied»`, what: R`فولدر تجربة في TEMP: اقفل منه الكتابة ليوزرك بـ [[icacls /deny]]، وجرّب تكتب فيه، واقرا الرسالة والـ errorlevel، ورجّع الصلاحية بـ [[/remove:d]]. من درس icacls.`, done: R`الكتابة بتطبع [[Access is denied.]] وانت عارف إن errorlevel بيفضل 0 بعد [[>]] الفاشل، وبعد الرجوع الكتابة بتنجح، و [[icacls]] على الفولدر مفيهوش سطر [[(DENY)]].`, sol: R`~~~batch deny-lab.bat
+@echo off
+icacls acl\sub /deny "%USERNAME%":(OI)(CI)W
+echo x> acl\sub\new.txt
+echo errorlevel=%errorlevel%
+if exist acl\sub\new.txt (echo file exists) else (echo no file)
+icacls acl\sub | findstr DENY
+icacls acl\sub /remove:d "%USERNAME%"
+echo x> acl\sub\new.txt
+if exist acl\sub\new.txt (echo file written)
+~~~
+
+~~~text الناتج (فولدر acl في TEMP فيه sub)
+processed file: acl\sub
+Successfully processed 1 files; Failed processing 0 files
+Access is denied.
+errorlevel=0
+no file
+acl\sub LAB-PC\ali:(OI)(CI)(DENY)(W)
+processed file: acl\sub
+Successfully processed 1 files; Failed processing 0 files
+file written
+~~~
+
+**اللي اتعلّمته من التجربة:**
+
+١. **[[Access is denied.]]** جت من CMD نفسه وهو بيفتح الملف للتوجيه، قبل ما [[echo]] يشتغل.
+٢. **[[errorlevel=0]]**: فشل [[>]] مش بيغيّر الكود. الفحص الصح [[if exist]] بعد الكتابة، أو [[(echo x> file) || echo write failed]]. الأخير اتجرّب وهو الـ deny شغال وطبع [[write failed]]: الأقواس بتخلي فشل التوجيه نتيجة للمجموعة كلها، فـ [[||]] بتشوفه.
+٣. **الـ deny غلب الـ Full** اللي جاي بالوراثة، رغم إنك صاحب الفولدر.
+٤. **[[/remove:d]]** شال الـ deny بس، والكتابة بعدها نجحت ([[file written]]).
+
+**ليه ده مهم في الشغل:** لو سكربت بيكتب لوج في فولدر اتقفل عليه (برنامج antivirus، أو صلاحيات اتغيّرت)، السكربت هيكمّل كأن كله تمام، واللوج فاضي. افحص بعد الكتابة.` },
+        { lvl: 'صغير', t: R`أول سطرين في كل سكربت أدمن`, what: R`[[need-admin.bat]] بيفحص بـ [[net session]] ولو فشل بـ [[whoami /groups]] و [[S-1-16-12288]]، ويطبع رسالة ويرجّع 1، وكل سكربت محتاج أدمن يبدأ بـ [[call need-admin.bat || exit /b 1]]. من درسي net session و whoami /groups /priv.`, done: R`من نافذة عادية أي سكربت بيناديه بيقف من أول سطر برسالة واحدة، واختبار [[test-need-admin.bat]] بيطبع [[PASS (expected 1, got 1)]]، ومفيش ولا [[%errorlevel%]] على نفس سطر الأمر.`, sol: R`~~~batch need-admin.bat
+@echo off
+net session >nul 2>&1 && exit /b 0
+whoami /groups | findstr /c:"S-1-16-12288" >nul && exit /b 0
+echo This script needs an admin window: right click CMD - Run as administrator
+exit /b 1
+~~~
+
+~~~batch test-need-admin.bat
+@echo off
+setlocal
+set "WANT=1"
+whoami /groups | findstr /c:"S-1-16-12288" >nul && set "WANT=0"
+rem start need-admin.bat with errorlevel 0, so a stale value can't hide a bug
+(call )
+call "%~dp0need-admin.bat" >nul
+set "GOT=%errorlevel%"
+if "%GOT%"=="%WANT%" (echo PASS ^(expected %WANT%, got %GOT%^)& exit /b 0)
+echo FAIL (expected %WANT%, got %GOT%)
+exit /b 1
+~~~
+
+~~~batch job.bat
+@echo off
+call need-admin.bat || exit /b 1
+echo doing admin work
+~~~
+
+~~~text الناتج (نافذة عادية)
+> job.bat
+This script needs an admin window: right click CMD - Run as administrator
+(exit 1)
+> test-need-admin.bat
+PASS (expected 1, got 1)
+~~~
+
+- **[[need-admin.bat]]:** [[net session]] الأول. لو فشل، [[whoami /groups]] بـ [[S-1-16-12288]] (High)، لأن [[net session]] بيفشل كمان لو خدمة Server واقفة حتى من نافذة أدمن.
+- **السطر الأول في كل سكربت أدمن:** [[call need-admin.bat || exit /b 1]]. [[call]] عشان يرجع، و [[||]] بيخرج بـ 1 لو مش أدمن، والرسالة واحدة في كل السكربتات.
+- **مفيش [[%errorlevel%]] على سطر أمر:** كل الفحوص [[&&]] و [[||]].
+- **[[(call )]] في الاختبار:** بيصفّر errorlevel قبل ما ينادي. من غيره، نسخة بايظة من [[need-admin.bat]] (فيها [[& if %errorlevel%==0]] على نفس السطر) **نجحت** في الاختبار بالصدفة لأن آخر كود قبلها كان 1. بعده الاختبار طلّع [[FAIL (expected 1, got 0)]] للنسخة البايظة (اتجرّب في تمرين ٥ من درس net session).
+
+(من نافذة أدمن متجرّبش. المتوقع [[PASS (expected 0, got 0)]].)` },
+        { lvl: 'متوسط', t: R`مين على الجهاز وبصلاحيات إيه`, what: R`[[users-report.bat]] بيطبع كل يوزر من [[net user]] ومعاه Account active و Password expires و Last logon، وجنب أي واحد في Administrators علامة، وأي يوزر شغال ومش داخل من أكتر من شهر تحذير. قراية بس. من دروس net user و net localgroup.`, done: R`التقرير فيه سطر لكل يوزر (مش لكل سطر في [[net user]])، والحسابات المدمجة ([[Administrator]] و [[Guest]] و [[DefaultAccount]] و [[WDAGUtilityAccount]]) مكتوب جنبها «built-in»، وجهاز بلغة تانية بيشتغل لأن جروب الأدمنز متقري بالـ SID [[S-1-5-32-544]].`, sol: R`~~~batch users-report.bat
+@echo off
+setlocal enabledelayedexpansion
+rem read-only: one line per local user
+for /f "delims=" %%g in ('powershell -NoProfile -Command "(Get-LocalGroup -SID S-1-5-32-544).Name"') do set "ADM=%%g"
+set "admins= "
+for /f "skip=6 delims=" %%m in ('net localgroup "%ADM%"') do if not "%%m"=="The command completed successfully." set "admins=!admins!%%m "
+echo USER                 ACTIVE  PW EXPIRES             LAST LOGON              NOTES
+for /f "skip=4 tokens=1-3" %%a in ('net user') do for %%u in (%%a %%b %%c) do if not "%%u"=="The" if not "%%u"=="command" if not "%%u"=="completed" call :one %%u
+exit /b 0
+
+:one
+set "act=" & set "exp=" & set "last=" & set "note="
+for /f "tokens=2*" %%x in ('net user "%~1" ^| findstr /c:"Account active"') do set "act=%%y"
+for /f "tokens=2*" %%x in ('net user "%~1" ^| findstr /c:"Password expires"') do set "exp=%%y"
+for /f "tokens=2*" %%x in ('net user "%~1" ^| findstr /c:"Last logon"') do set "last=%%y"
+echo !admins! | findstr /i /c:" %~1 " >nul && set "note=ADMIN "
+for /f %%r in ('powershell -NoProfile -Command "$u=Get-LocalUser -Name '%~1'; $r=$u.SID.Value.Split('-')[-1]; if([int]$r -lt 1000){'builtin'} elseif($u.Enabled -and $u.LastLogon -and $u.LastLogon -lt (Get-Date).AddDays(-30)){'old'}"') do (
+  if "%%r"=="builtin" set "note=!note!built-in"
+  if "%%r"=="old" set "note=!note!WARNING: no logon for 30+ days"
+)
+set "c1=%~1                    " & set "c2=!act!        " & set "c3=!exp!                      " & set "c4=!last!                        "
+echo !c1:~0,20! !c2:~0,7! !c3:~0,22! !c4:~0,23! !note!
+exit /b 0
+~~~
+
+~~~text الناتج (جهاز التجربة، نافذة عادية)
+USER                 ACTIVE  PW EXPIRES             LAST LOGON              NOTES
+ali                  Yes     Never                  Never                   ADMIN
+Administrator        No      Never                  Never                   ADMIN built-in
+DefaultAccount       No      Never                  Never                   built-in
+Guest                No      Never                  Never                   built-in
+WDAGUtilityAccount   No      4/11/2026 1:40:05 AM   Never                   built-in
+~~~
+
+- **جروب الأدمنز بالـ SID:** [[Get-LocalGroup -SID S-1-5-32-544]] بيرجّع الاسم على الجهاز ده (Administrators هنا، Administratoren على ويندوز ألماني)، وبعدين [[net localgroup "%ADM%"]] بالاسم ده. [[skip=6]] بيتخطى العنوان والتعليق والشرط.
+- **[[admins]] بمسافات حوالين كل اسم:** [[findstr /c:" ali "]] بيلاقي الاسم كامل بس، فاليوزر [[al]] مش هيتعلّم أدمن بالغلط لأنه جزء من [[ali]].
+- **سطر لكل يوزر:** [[net user]] بيرص ٣ أسامي في السطر، فـ [[tokens=1-3]] ثم [[for %%u in (...)]] بيفكّهم، والكلمات بتاعة سطر [[The command completed successfully.]] بتتشال.
+- **built-in بالـ RID:** آخر رقم في الـ SID أقل من 1000 (500 = Administrator، 501 = Guest، 503 = DefaultAccount، 504 = WDAGUtilityAccount). اليوزرز اللي انت بتعملهم بيبدأوا من 1000. ده شغال مهما الاسم اتغيّر.
+- **تحذير الـ ٣٠ يوم:** [[LastLogon]] من [[Get-LocalUser]] كتاريخ حقيقي، فالمقارنة بـ [[(Get-Date).AddDays(-30)]] صح، بدل ما تفك تاريخ [[net user]] اللي شكله بيتغيّر مع لغة الجهاز. الفرع ده متجرّبش هنا لأن مفيش يوزر عنده [[Last logon]] (كلهم [[Never]]، ويوزرك داخل بحساب Microsoft فبيبان [[Never]] برضه).
+- **الأعمدة:** [[set "c1=%~1                    "]] ثم [[!c1:~0,20!]] (زي svc-report في الوحدة اللي فاتت).
+- قراية بس: مفيش [[/add]] ولا [[/active]] ولا [[/delete]].` },
+        { lvl: 'متوسط', t: R`سكربت صيانة بيطلب الأدمن لوحده`, what: R`[[fix-dns.bat]]: لو مش أدمن ينادي [[Start-Process -FilePath '%~f0' -Verb RunAs]] و [[-ArgumentList]] بس لو فيه arguments، وفي النسخة الأدمن [[cd /d "%~dp0"]] وبعدين [[ipconfig /flushdns]] ولوج. ومعاه [[DRYRUN]] بيطبع سطر الطلب من غير UAC. من درس Run as Administrator.`, done: R`بـ [[DRYRUN]] من فولدر فيه مسافة: السطر صح بـ argument ومن غيره، والدوس مرتين على السكربت بيطلّع UAC مرة واحدة، والرفض بيطبع «cancelled» وكود 1، والنسخة الأدمن بتلاقي ملفاتها جنبها.`, sol: R`~~~batch fix-dns.bat
+@echo off
+setlocal
+net session >nul 2>&1 && goto admin
+set "PSARGS="
+if not "%~1"=="" set "PSARGS=-ArgumentList '%*'"
+set "PSCMD=Start-Process -FilePath '%~f0' %PSARGS% -Verb RunAs"
+if defined DRYRUN (echo [dry] powershell -NoProfile -Command "%PSCMD%"& exit /b 0)
+powershell -NoProfile -Command "try { %PSCMD% -ErrorAction Stop } catch { exit 1 }"
+if errorlevel 1 (echo cancelled& exit /b 1)
+exit /b 0
+
+:admin
+cd /d "%~dp0"
+ipconfig /flushdns
+>>"fix-dns.log" echo %date% %time:~0,8% flushdns code %errorlevel% args=%*
+exit /b 0
+~~~
+
+~~~text الناتج (السكربت في فولدر "lab tools"، وضع DRYRUN)
+> set DRYRUN=1& call "lab tools\fix-dns.bat" --verbose
+[dry] powershell -NoProfile -Command "Start-Process -FilePath 'C:\scratch\u12lab\lab tools\fix-dns.bat' -ArgumentList '--verbose' -Verb RunAs"
+> set DRYRUN=1& call "lab tools\fix-dns.bat"
+[dry] powershell -NoProfile -Command "Start-Process -FilePath 'C:\scratch\u12lab\lab tools\fix-dns.bat'  -Verb RunAs"
+~~~
+
+~~~text فرع الفشل: نفس الـ try/catch على ملف مش موجود بدل رفض UAC
+> powershell -NoProfile -Command "try { Start-Process -FilePath 'C:\nosuch\x.bat' -ErrorAction Stop } catch { exit 1 }"
+(exit 1)
+~~~
+
+- **السطر الأول:** لو النافذة أدمن، اقفز لـ [[:admin]] على طول.
+- **[[PSARGS]]:** [[-ArgumentList]] بس لو فيه arguments (من غيره PowerShell بيرفض قيمة فاضية، تمرين ٣ في درس Run as Administrator).
+- **[[try { ... -ErrorAction Stop } catch { exit 1 }]]:** لو المستخدم داس No في UAC، [[Start-Process]] بيرمي خطأ. من غير [[-ErrorAction Stop]] و [[catch]]، PowerShell بيطبع الخطأ بالأحمر ويخرج بكود مش مضمون. كده بيخرج بـ 1 أكيد، والسكربت يطبع [[cancelled]]. الفرع ده اتجرّب بملف مش موجود (نفس نوع الخطأ بيتمسك). الرفض الحقيقي في UAC بيطلّع حسب وثائق Microsoft [[This command cannot be run due to the error: The operation was canceled by the user.]].
+- **النسخة الأدمن:** [[cd /d "%~dp0"]] عشان اللوج يتكتب جنب السكربت مش في System32، وبعدين [[ipconfig /flushdns]].
+- **مرة واحدة UAC:** النسخة الأدمن بتلاقي [[net session]] نجح فمبتطلبش تاني، فمفيش لوب.
+
+(التشغيل من غير DRYRUN متجرّبش، لأنه بيطلّع UAC على شاشة الجهاز.)` },
+        { lvl: 'كبير', t: R`مراجعة صلاحيات فولدر مشترك`, what: R`[[acl-audit.bat FOLDER]] بيلف على كل ملف وفولدر جوه، ويطلّع: أي سطر صريح (من غير [[(I)]]) لـ Users أو Everyone، وأي [[(DENY)]]، وأي فولدر مقطوع عنه الوراثة، وصاحب كل حاجة مش بتاعتك. بياخد [[icacls /save]] كنسخة في الأول، ويكتب [[audit.csv]] و [[audit.log]] بالوقت والكود، وفيه [[--fix]] بيشيل الصريح بـ [[/reset]] بس بعد [[choice]]. من دروس icacls و takeown و whoami.`, done: R`على فولدر تجربة فيه ٣ مشاكل مزروعة (grant لـ Users، و deny، ووراثة مقطوعة) التقرير بيطلّع التلاتة بمساراتها، والتشغيل التاني من غير [[--fix]] بيطلّع نفس النتيجة ومبيغيّرش حاجة، و [[--fix]] بعد الموافقة بيخلي التقرير فاضي، ومسار مش موجود أو ممنوع بيتكتب في اللوج بكوده والباقي بيكمّل، ونسخة [[/save]] موجودة قبل أي تعديل.`, ext: R`زوّد مقارنة بين تقريرين ([[fc]]) عشان تعرف إيه اللي اتغيّر من الأسبوع اللي فات، واعمل نسخة PowerShell بـ [[Get-Acl]] بتطلّع JSON، وجرّب [[icacls /restore]] من نافذة أدمن على نسخة الـ save.`, sol: R`~~~batch acl-audit.bat
+@echo off
+setlocal enabledelayedexpansion
+rem acl-audit.bat FOLDER [--fix]
+if "%~1"=="" (echo usage: acl-audit.bat FOLDER [--fix]& exit /b 2)
+set "F=%~f1"
+set "LOG=%~dp0audit.log" & set "CSV=%~dp0audit.csv"
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "TS=%%d"
+if not exist "%F%\" (echo %TS% FAIL %F% not found>>"%LOG%"& echo not found: %F%& exit /b 1)
+icacls "%F%" /save "%~dp0acl-backup-%TS%.txt" /t /c >nul 2>&1
+>>"%LOG%" echo %TS% backup acl-backup-%TS%.txt code !errorlevel!
+> "%CSV%" echo problem,path,detail
+set /a n=0
+call :check "%F%" root
+for /f "delims=" %%p in ('dir /s /b "%F%" 2^>nul') do call :check "%%p"
+for /f "delims=" %%o in ('powershell -NoProfile -Command "Get-ChildItem -Recurse -Force -LiteralPath '%F%' -ErrorAction SilentlyContinue -ErrorVariable bad | ForEach-Object { $o=(Get-Acl -LiteralPath $_.FullName).Owner; if ($o -ne \"$env:COMPUTERNAME\$env:USERNAME\") { $o + '|' + $_.FullName } }; $bad | ForEach-Object { 'DENIED|' + $_.TargetObject }"') do (
+  for /f "tokens=1* delims=|" %%a in ("%%o") do (
+    if "%%a"=="DENIED" (>>"%LOG%" echo %TS% FAIL cannot list "%%b" access denied) else (>> "%CSV%" echo owner,"%%b",%%a& set /a n+=1)
+  )
+)
+echo problems: !n!  ^(details in audit.csv^)
+>>"%LOG%" echo %TS% audit %F% problems=!n!
+type "%CSV%"
+if /i not "%~2"=="--fix" exit /b 0
+if !n!==0 exit /b 0
+choice /c yn /m "Reset all permissions under %F% to inherited (backup saved)"
+if errorlevel 2 (echo cancelled& exit /b 0)
+icacls "%F%" /reset /t /c /q
+>>"%LOG%" echo %TS% fix reset code !errorlevel!
+exit /b 0
+
+:check
+set "P=%~1"
+icacls "%P%" > "%TEMP%\acl1.txt" 2>&1
+if errorlevel 1 (>>"%LOG%" echo %TS% FAIL icacls "%P%" code !errorlevel!& exit /b 0)
+findstr /i /c:"BUILTIN\Users:" /c:"Everyone:" "%TEMP%\acl1.txt" | findstr /v /c:"(I)" >nul && (>> "%CSV%" echo explicit,"%P%",Users or Everyone& set /a n+=1)
+findstr /c:"(DENY)" "%TEMP%\acl1.txt" >nul && (>> "%CSV%" echo deny,"%P%",DENY entry& set /a n+=1)
+if not "%~2"=="root" if exist "%P%\" findstr /c:"(I)" "%TEMP%\acl1.txt" >nul || (>> "%CSV%" echo no-inherit,"%P%",inheritance off& set /a n+=1)
+exit /b 0
+~~~
+
+~~~text التجهيز: فولدر shared فيه ٣ مشاكل مزروعة
+icacls shared\docs /grant Users:(OI)(CI)M
+icacls shared\hr /deny "%USERNAME%":(OI)(CI)W
+icacls shared\old /inheritance:d
+~~~
+
+~~~text الناتج
+> acl-audit.bat shared
+problems: 3  (details in audit.csv)
+problem,path,detail
+explicit,"C:\scratch\u12lab\shared\docs",Users or Everyone
+deny,"C:\scratch\u12lab\shared\hr",DENY entry
+no-inherit,"C:\scratch\u12lab\shared\old",inheritance off
+> acl-audit.bat shared          (تاني: نفس التلات سطور بالظبط)
+> acl-audit.bat shared --fix < no.txt
+...
+Reset all permissions under C:\scratch\u12lab\shared to inherited (backup saved) [Y,N]?N
+cancelled
+> acl-audit.bat shared --fix < yes.txt
+...
+Reset all permissions under C:\scratch\u12lab\shared to inherited (backup saved) [Y,N]?Y
+Successfully processed 7 files; Failed processing 0 files
+> acl-audit.bat shared
+problems: 0  (details in audit.csv)
+problem,path,detail
+> acl-audit.bat nosuchdir
+not found: C:\scratch\u12lab\nosuchdir      (exit 1)
+~~~
+
+~~~text audit.log
+20261223-063425 backup acl-backup-20261223-063425.txt code 0
+20261223-063425 FAIL cannot list "C:\scratch\u12lab\shared\hr" access denied
+20261223-063425 audit C:\scratch\u12lab\shared problems=3
+20261223-063427 backup acl-backup-20261223-063427.txt code 0
+20261223-063427 FAIL cannot list "C:\scratch\u12lab\shared\hr" access denied
+20261223-063427 audit C:\scratch\u12lab\shared problems=3
+20261223-063427 fix reset code 0
+20261223-063428 backup acl-backup-20261223-063428.txt code 0
+20261223-063428 audit C:\scratch\u12lab\shared problems=0
+~~~
+
+- **النسخة الأول:** [[icacls /save ... /t /c]] قبل أي فحص، باسم فيه الوقت. أي تشغيلة (حتى من غير [[--fix]]) بتسيب نسخة تقدر ترجع لها بـ [[/restore]] من نافذة أدمن.
+- **[[:check]] لكل مسار:** سطر Users أو Everyone من غير [[(I)]] = صريح. أي [[(DENY)]]. وفولدر مفيهوش ولا سطر [[(I)]] = الوراثة مقفولة.
+- **الفولدر الأساسي مستثنى من no-inherit** ([[call :check "%F%" root]]): جذر الفولدر المشترك غالبًا ليه صلاحيات خاصة بيه عن قصد. وعلى جهاز التجربة الفولدر نفسه طلع من غير [[(I)]] لأن فولدر الـ lab اللي فوقه معمول كده، فالفحص من غير الاستثناء كان هيطلّع مشكلة مش حقيقية.
+- **الصاحب:** [[Get-Acl]] لكل حاجة، ويطلّع اللي صاحبها مش انت. على جهاز التجربة كل حاجة كانت بتاعتي، فالفرع ده مطلّعش سطور. (تغيير الصاحب لحد تاني محتاج أدمن، فالحالة دي متجرّبتش.)
+- **الممنوع:** [[-ErrorVariable bad]] بيمسك الفولدرات اللي مقدرش يدخلها، وبتتكتب في اللوج [[FAIL cannot list]] والباقي بيكمّل. ده ظهر في التجربة نفسها: الـ deny على [[hr]] منع حتى قراية محتواه.
+- **[[--fix]]:** بعد [[choice]] بس، و [[/reset /t /c /q]] بيرجّع كل حاجة للموروث. ده بيشيل الصريح والـ deny ويرجّع الوراثة في خطوة واحدة.
+
+**فخين ظهروا في التجربة:**
+
+١. أول تشغيل [[Get-Acl]] طلّع [[The 'Get-Acl' command was found in the module 'Microsoft.PowerShell.Security', but the module could not be loaded.]]، فكل الملفات اتسجّلت «صاحبها مش انت». السبب إن CMD اتفتح من PowerShell 7 و [[powershell.exe]] ورث [[PSModulePath]] بتاعه (درس takeown). من نافذة CMD عادية بيشتغل.
+٢. الخطأ ده خلّى [[$o]] فاضي، والمقارنة [[-ne]] بقت صح لكل ملف. يعني فشل أمر جوه شرط بيطلّع نتيجة «فيه مشكلة» غلط. لو مش متأكد إن الأداة اشتغلت، اطبع عدد اللي فحصته جنب عدد المشاكل.` },
+        { lvl: 'كبير', t: R`تقرير «ليه مش شغال؟» للدعم الفني`, what: R`[[support-report.bat]] قراية بس، بيجمع في فولدر بالتاريخ: مستوى النافذة ([[whoami /groups]])، والحساب في Administrators ولا لأ، وملخص [[gpresult /r /scope user]] (٣ سطور)، وعدد الحسابات المحفوظة من غير أساميها ([[cmdkey /list | find /c "Target:"]])، وآخر الأخطاء ([[wevtutil qe System]] بفلتر Level=2)، ولو أدمن [[/scope computer]] كمان. وفي الآخر ملف [[summary.txt]] بأهم ٥ سطور. من كل دروس الوحدة ودرس wevtutil.`, done: R`من نافذة عادية بيخلص بكود 0، وكل خطوة محتاجة أدمن مكتوبة «needs admin» مش error، و [[summary.txt]] مفيهوش أي اسم سيرفر أو target أو باسورد (اتأكدت بـ [[findstr /i "target= password"]] ومطلعش حاجة)، وتشغيله مرتين بيعمل فولدرين.`, ext: R`خلّيه يضغط الفولدر بـ [[tar -a -cf report.zip folder]]، ويطلب الأدمن لوحده بطريقة درس Run as Administrator لو المستخدم وافق، ويطبع في الآخر مسار الملف اللي يبعته.`, sol: R`~~~batch support-report.bat
+@echo off
+setlocal
+rem read-only report for tech support
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "D=%~dp0support-%%d"
+mkdir "%D%" || exit /b 1
+set "LVL=Medium" & set "ACCT=standard account"
+whoami /groups | findstr /c:"S-1-16-12288" >nul && set "LVL=High"
+net user "%USERNAME%" | findstr /i "Administrators" >nul && set "ACCT=account in Administrators"
+whoami /groups > "%D%\groups.txt"
+gpresult /r /scope user > "%D%\gp-user.txt" 2>&1
+findstr /c:"OS Configuration" /c:"Last time Group Policy" /c:"Domain Type" "%D%\gp-user.txt" > "%D%\gp-short.txt"
+gpresult /r /scope computer > "%D%\gp-computer.txt" 2>&1
+if errorlevel 1 (set "GPC=computer policy: needs admin" & del "%D%\gp-computer.txt") else (set "GPC=computer policy: saved")
+for /f %%n in ('cmdkey /list ^| find /c "Target:"') do set "CREDS=%%n"
+wevtutil qe System /c:10 /rd:true /f:text /q:"*[System[(Level=2)]]" > "%D%\errors.txt" 2>&1
+for /f %%n in ('find /c "Event[" ^< "%D%\errors.txt"') do set "ERRS=%%n"
+(
+  echo window level: %LVL%
+  echo account: %ACCT%
+  echo %GPC%
+  echo saved credentials: %CREDS% ^(names not included^)
+  echo last System errors saved: %ERRS%
+) > "%D%\summary.txt"
+type "%D%\gp-short.txt" >> "%D%\summary.txt"
+echo report in %D%
+type "%D%\summary.txt"
+exit /b 0
+~~~
+
+~~~text الناتج (نافذة عادية، مرتين)
+report in C:\scratch\u12lab\support-20261223-063443
+window level: Medium
+account: account in Administrators
+computer policy: needs admin
+saved credentials: 17 (names not included)
+last System errors saved: 10
+OS Configuration:            Standalone Workstation
+    Last time Group Policy was applied: 12/22/2026 at 6:40:53 PM
+    Domain Type:                        <Local Computer>
+> dir /b /ad support-*
+support-20261223-063443
+support-20261223-063459
+> dir /b support-20261223-063459
+errors.txt
+gp-short.txt
+gp-user.txt
+groups.txt
+summary.txt
+> findstr /i "target= password" support-20261223-063459\summary.txt
+(مفيش ناتج، exit 1)
+~~~
+
+- **المستوى والحساب سؤالين مختلفين:** [[Medium]] + [[account in Administrators]] = حساب أدمن في نافذة عادية. ده أهم سطر للدعم الفني: «افتح نافذة أدمن» بيحل المشكلة، مش «اطلب صلاحيات».
+- **الحسابات المحفوظة بالعدد بس:** [[find /c "Target:"]] بيعدّ من غير ما يحفظ ولا اسم. الملف اللي هيتبعت مفيهوش targets.
+- **سياسة الجهاز:** لو [[gpresult /scope computer]] فشل، الملف الفاضي بيتمسح والسطر بيقول [[needs admin]].
+- **[[find /c "Event[" ^< file]]:** بياخد الملف من [[<]] فبيطبع الرقم لوحده.
+- **الملخص في بلوك واحد** [[( ... ) > summary.txt]]: كل الـ echo بيروحوا للملف مرة واحدة. والأقواس في [[^(names not included^)]] محتاجة [[^]] جوه البلوك.
+- **فحص الخصوصية:** [[findstr /i "target= password"]] على الملخص رجّع 1 (ملقاش). الملفات التانية ([[groups.txt]] و [[gp-user.txt]]) فيها اسم الجهاز واليوزر، فبص عليها قبل ما تبعتها.` },
+        { lvl: 'فكرة', t: R`جهاز مشترك في البيت أو المكتب`, what: R`جهاز بيستخدمه أكتر من حد (عيلة، أو مكتب صغير): صمّم إزاي كل واحد يبقى ليه يوزر عادي، وأدمن واحد بس، وفولدر مشترك بصلاحيات واضحة، ومن غير باسوردات محفوظة غلط. ونفّذه في Windows Sandbox أو VM بسكربت.`, done: R`السكربت في الـ VM بيعمل اليوزرز والجروب والفولدر بالصلاحيات ويتشغّل مرتين من غير errors (بيفحص قبل ما يعمل)، وفيه سكربت تاني بيراجع إن مفيش يوزر زيادة في Administrators، و README بيقول كل يوزر يقدر يعمل إيه.`, ext: R`زوّد [[/times]] لحسابات الأطفال، ونسخة احتياطي للفولدر المشترك بـ [[robocopy]] و [[schtasks]]، وتقرير شهري من مراجعة الصلاحيات.`, sol: R`مثال لجهاز بيت: أب أدمن، وطفلين ([[mona]] و [[omar]]) يوزرز عاديين، وجروب [[Family]] ليه فولدر [[C:\Shared]].
+
+~~~batch setup-shared.bat
+@echo off
+setlocal
+rem setup-shared.bat [go]   without "go" it only prints what it would do
+set "RUN=echo [dry]"
+if /i "%~1"=="go" set "RUN="
+if /i "%~1"=="go" (net session >nul 2>&1 || (echo run me as admin& exit /b 1))
+set "SHARE=C:\Shared"
+for %%u in (mona omar) do (
+  net user %%u >nul 2>&1 && (echo user %%u exists - skip) || %RUN% net user %%u * /add /logonpasswordchg:yes
+)
+net localgroup Family >nul 2>&1 && (echo group Family exists - skip) || %RUN% net localgroup Family /add /comment:"people who use C:\Shared"
+for %%u in (mona omar) do (
+  net localgroup Family 2>nul | findstr /x /i "%%u" >nul && (echo %%u already in Family) || %RUN% net localgroup Family %%u /add
+)
+if exist "%SHARE%\" (echo %SHARE% exists - skip mkdir) else (%RUN% mkdir "%SHARE%")
+%RUN% icacls "%SHARE%" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F Family:(OI)(CI)M
+echo done
+~~~
+
+~~~batch check-admins.bat
+@echo off
+setlocal enabledelayedexpansion
+rem check-admins.bat NAME [NAME...]   the names that are allowed to be admins
+if "%~1"=="" (echo usage: check-admins.bat ALLOWED_NAME [...]& exit /b 2)
+set "OK= %* "
+for /f "delims=" %%g in ('powershell -NoProfile -Command "(Get-LocalGroup -SID S-1-5-32-544).Name"') do set "ADM=%%g"
+set /a extra=0
+for /f "skip=6 delims=" %%m in ('net localgroup "%ADM%"') do if not "%%m"=="The command completed successfully." (
+  echo !OK! | findstr /i /c:" %%m " >nul && (echo ok     %%m) || (echo EXTRA  %%m& set /a extra+=1)
+)
+echo extra admins: !extra!
+if !extra! gtr 0 exit /b 1
+exit /b 0
+~~~
+
+~~~text README.txt
+setup-shared.bat        prints what it would do. "setup-shared.bat go" (admin window) does it.
+                        safe to run again: every step checks first and prints "exists - skip".
+                        users: mona, omar (standard users, must pick a new password at first logon)
+                        group Family: mona, omar. C:\Shared: Family can read/write/delete,
+                        admins and SYSTEM full, nobody else.
+check-admins.bat NAMES  lists the admins; anyone not in NAMES is EXTRA. exit 1 if any extra.
+                        run it monthly: check-admins.bat dad Administrator
+undo                    net user mona /delete, net user omar /delete, net localgroup Family /delete,
+                        rmdir C:\Shared (after copying what you need)
+~~~
+
+~~~text الناتج: setup-shared.bat من غير go على جهاز التجربة
+[dry] net user mona * /add /logonpasswordchg:yes
+[dry] net user omar * /add /logonpasswordchg:yes
+[dry] net localgroup Family /add /comment:"people who use C:\Shared"
+[dry] net localgroup Family mona /add
+[dry] net localgroup Family omar /add
+[dry] mkdir "C:\Shared"
+[dry] icacls "C:\Shared" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F Family:(OI)(CI)M
+done
+~~~
+
+~~~text الناتج: check-admins.bat
+> check-admins.bat %USERNAME% Administrator
+ok     ali
+ok     Administrator
+extra admins: 0              (exit 0)
+> check-admins.bat %USERNAME%
+ok     ali
+EXTRA  Administrator
+extra admins: 1              (exit 1)
+> check-admins.bat
+usage: check-admins.bat ALLOWED_NAME [...]     (exit 2)
+~~~
+
+- **التصميم:** يوزر عادي لكل واحد (برامج ضارة من حساب طفل مش هتوصل للنظام)، وأدمن واحد، وفولدر مشترك بجروب مش بأسامي (تزوّد حد للجروب بدل ما تعدّل صلاحيات الفولدر).
+- **إعادة التشغيل آمنة:** كل خطوة بتفحص قبلها ([[net user X >nul 2>&1 &&]]، و [[findstr /x]] على أعضاء الجروب، و [[if exist]] للفولدر). وفي وضع التجربة الفحوص دي **اتشغّلت فعلًا** (قراية بس)، ولأن مفيش حاجة موجودة كل السطور طبعت أمر الإنشاء.
+- **[[*]] في [[net user mona * /add]]:** بيسأل الباسورد وقت التشغيل، فمفيش باسورد مكتوب في السكربت. و [[/logonpasswordchg:yes]] بيخليهم يختاروا باسورد جديد أول مرة.
+- **[[icacls /inheritance:r /grant:r]]:** [[:r]] في inheritance = شيل الموروث خالص (من C:\ فيه Users يقدروا يقروا)، وبعدين ٣ قواعد بس. الأدمنز و SYSTEM بالـ SID ([[*S-1-5-32-544]] و [[*S-1-5-18]]) عشان السكربت يشتغل على أي لغة.
+- **[[check-admins.bat]]** قراية بس، واتجرّب على جهاز التجربة: لما [[Administrator]] مش في القايمة المسموحة طلّعه EXTRA وكود 1. ده ينفع مهمة شهرية بـ [[schtasks]].
+
+(التشغيل بـ [[go]] متجرّبش، لا على الجهاز ولا في VM، لأنه بيعمل يوزرز وجروب. الأوامر من وثائق Microsoft لـ net user و net localgroup و icacls، واللي اتجرّب هو وضع التجربة وفحوصه.)` },
       ],
       items: [
         {
@@ -46,11 +426,134 @@ net user Administrator /active:no`,
           try: R`اعرض اليوزرز وتفاصيل يوزرك: انت في Administrators؟ وباسوردك بينتهي إمتى؟ ولو معاك CMD أدمن: اعمل يوزر تجربة بالـ [[*]]، واعرض تفاصيله، وعطّله، وامسحه.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net user labnosuchuser]] وبعدها [[echo %errorlevel%]] على سطر لوحده.`, done: R`[[The user name could not be found.]] و [[More help is available by typing NET HELPMSG 2221.]] و errorlevel 2. و [[net helpmsg 2221]] بيطبع نفس الجملة. يعني [[net user الاسم >nul 2>&1]] بيقولك اليوزر موجود ولا لأ من الكود.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[net user %USERNAME% | findstr /c:"Account active" /c:"Password expires" /c:"Local Group"]].`, done: R`٣ سطور زي [[Account active               Yes]] و [[Password expires             Never]] و [[Local Group Memberships      *Administrators       *docker-users]]. ولو [[*Administrators]] موجودة يبقى حسابك أدمن (بس النافذة نفسها ممكن تكون عادية، درس whoami /groups /priv).` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[am-i-admin-account.bat]] بيطبع «حسابك في Administrators» أو «حساب عادي» من [[net user %USERNAME% | findstr /i "Administrators"]]، ويخرج بـ 0 أو 1.`, done: R`على حساب أدمن طبع الرسالة الأولى و errorlevel 0. وكتبت تحتها إن ده عن **الحساب** مش عن النافذة: من نافذة عادية لنفس الحساب [[net session]] لسه بيقول [[System error 5 has occurred.]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[net user | find /c /v ""]] وعدّ اليوزرز الحقيقيين من الناتج. ليه الرقم أكبر من عدد اليوزرز؟`, done: R`على جهاز التجربة 8 سطور: سطر فاضي، و [[User accounts for \\LAB-PC]]، وسطر شرط، وسطرين أسامي (الأسامي بتترص ٣ في السطر)، و [[The command completed successfully.]]. يعني [[find /c]] مش بيعدّ يوزرز، فلو عايز العدد اقرا الأسامي بـ [[for /f]] أو استخدم [[Get-LocalUser]] في PowerShell.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox (مش جهازك): اعمل [[sara]] بـ [[net user sara * /add]]، وحط لها [[/times:M-F,8AM-6PM]]، وعطّلها، وامسحها، واقرا [[net user sara]] بعد كل خطوة.`, done: R`بعد كل خطوة السطر اللي اتغيّر باين ([[Account active No]] بعد التعطيل، و [[Logon hours allowed]] فيها الأيام والساعات)، وبعد [[/delete]] الأمر [[net user sara]] بيطلّع [[The user name could not be found.]]. والإنشاء والتعديل من وثائق Microsoft، ومتجرّبوش على جهاز التجربة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net user labnosuchuser]] وبعدها [[echo %errorlevel%]] على سطر لوحده.`, done: R`[[The user name could not be found.]] و [[More help is available by typing NET HELPMSG 2221.]] و errorlevel 2. و [[net helpmsg 2221]] بيطبع نفس الجملة. يعني [[net user الاسم >nul 2>&1]] بيقولك اليوزر موجود ولا لأ من الكود.`, sol: R`~~~batch a1.bat
+@echo off
+net user labnosuchuser
+echo errorlevel=%errorlevel%
+net helpmsg 2221
+~~~
+
+~~~text الناتج
+The user name could not be found.
+
+More help is available by typing NET HELPMSG 2221.
+
+errorlevel=2
+
+The user name could not be found.
+~~~
+
+- [[net]] بيرجّع [[2]] لأي خطأ، والسبب الحقيقي في الرقم اللي في الرسالة ([[2221]])، و [[net helpmsg]] بيترجمه.
+- عشان كده فحص الوجود في سكربت بيبقى على **نجح ولا لأ** مش على رقم معيّن:
+
+~~~cmd
+net user labnosuchuser >nul 2>&1 && echo exists || echo not found
+~~~
+
+طبع [[not found]]. و [[2>&1]] مهمة: رسالة الخطأ بتطلع على stderr، ومن غيرها كانت هتظهر رغم [[>nul]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[net user %USERNAME% | findstr /c:"Account active" /c:"Password expires" /c:"Local Group"]].`, done: R`٣ سطور زي [[Account active               Yes]] و [[Password expires             Never]] و [[Local Group Memberships      *Administrators       *docker-users]]. ولو [[*Administrators]] موجودة يبقى حسابك أدمن (بس النافذة نفسها ممكن تكون عادية، درس whoami /groups /priv).`, sol: R`~~~cmd
+net user %USERNAME% | findstr /c:"Account active" /c:"Password expires" /c:"Local Group"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Account active               Yes
+Password expires             Never
+Local Group Memberships      *Administrators       *docker-users
+~~~
+
+- [[%USERNAME%]] اسمك انت، فالأمر بيشتغل على أي جهاز من غير ما تكتب اسم.
+- [[/c:"..."]] لكل جملة: من غيرها [[findstr]] كان هيعتبر كل كلمة لوحدها، ويطلّع أي سطر فيه [[Account]] أو [[active]].
+- [[*Administrators]]: الحساب في جروب الأدمنز. و [[*docker-users]] جروب عمله Docker Desktop وقت التسطيب.
+- **الحساب أدمن مش معناها النافذة أدمن.** النافذة دي نفسها عادية: [[net session]] فيها بيقول [[System error 5 has occurred.]] (التمرين اللي جاي).` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[am-i-admin-account.bat]] بيطبع «حسابك في Administrators» أو «حساب عادي» من [[net user %USERNAME% | findstr /i "Administrators"]]، ويخرج بـ 0 أو 1.`, done: R`على حساب أدمن طبع الرسالة الأولى و errorlevel 0. وكتبت تحتها إن ده عن **الحساب** مش عن النافذة: من نافذة عادية لنفس الحساب [[net session]] لسه بيقول [[System error 5 has occurred.]].`, sol: R`~~~batch am-i-admin-account.bat
+@echo off
+net user %USERNAME% | findstr /i "Administrators" >nul
+if errorlevel 1 (echo regular account& exit /b 1)
+echo your account is in Administrators
+exit /b 0
+~~~
+
+~~~text الناتج (نافذة عادية، والحساب أدمن)
+your account is in Administrators
+(exit 0)
+> net session >nul 2>&1 || echo net session: System error 5
+net session: System error 5
+~~~
+
+السكربت بيجاوب على سؤال **الحساب**: «هل الحساب ده في الجروب؟». و [[net session]] بيجاوب على سؤال **النافذة**: «هل التوكن اللي النافذة شغالة بيه فيه صلاحيات أدمن مفعّلة؟». الاتنين مختلفين بسبب UAC: الحساب الأدمن بياخد توكنين، العادي للشغل اليومي، والكامل لما توافق على UAC. لو سكربتك هيعمل حاجة محتاجة أدمن، افحص النافذة (درس net session) مش الحساب.
+
+**حدود الفحص ده:** [[findstr "Administrators"]] بيدوّر على الاسم الإنجليزي. على ويندوز بلغة تانية اسم الجروب مختلف، فالسكربت هيقول «regular» غلط. الحل بالـ SID في درس net localgroup.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[net user | find /c /v ""]] وعدّ اليوزرز الحقيقيين من الناتج. ليه الرقم أكبر من عدد اليوزرز؟`, done: R`على جهاز التجربة 8 سطور: سطر فاضي، و [[User accounts for \\LAB-PC]]، وسطر شرط، وسطرين أسامي (الأسامي بتترص ٣ في السطر)، و [[The command completed successfully.]]. يعني [[find /c]] مش بيعدّ يوزرز، فلو عايز العدد اقرا الأسامي بـ [[for /f]] أو استخدم [[Get-LocalUser]] في PowerShell.`, sol: R`~~~cmd
+net user | find /c /v ""
+net user
+~~~
+
+~~~text الناتج (جهاز التجربة)
+8
+
+User accounts for \\LAB-PC
+
+-------------------------------------------------------------------------------
+ali                      Administrator            DefaultAccount
+Guest                    WDAGUtilityAccount
+The command completed successfully.
+~~~
+
+٨ سطور، واليوزرز ٥:
+
+| السطر | فيه |
+|---|---|
+| ١ | فاضي |
+| ٢ | [[User accounts for \\LAB-PC]] |
+| ٣ | فاضي |
+| ٤ | شرط |
+| ٥ و ٦ | الأسامي، ٣ في السطر |
+| ٧ | [[The command completed successfully.]] |
+| ٨ | فاضي في الآخر |
+
+[[find /c /v ""]] بيعدّ سطور، والأسامي مرصوصة جنب بعض. عشان تعدّ يوزرز:
+
+~~~batch cnt.bat
+@echo off
+set n=0
+for /f "skip=4 tokens=1-3" %%a in ('net user ^| findstr /v /c:"The command completed"') do for %%u in (%%a %%b %%c) do set /a n+=1 >nul
+echo %n%
+~~~
+
+طبع [[5]]. ([[skip=4]] بيتخطى أول ٤ سطور، و [[for /f]] بيتخطى الفاضيين لوحده.) أو [[powershell -NoProfile -Command "(Get-LocalUser).Count"]] اللي طبع [[5]] برضه. والطريقتين بيقعوا لو اسم يوزر فيه مسافة، فـ [[Get-LocalUser]] أأمن.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox (مش جهازك): اعمل [[sara]] بـ [[net user sara * /add]]، وحط لها [[/times:M-F,8AM-6PM]]، وعطّلها، وامسحها، واقرا [[net user sara]] بعد كل خطوة.`, done: R`بعد كل خطوة السطر اللي اتغيّر باين ([[Account active No]] بعد التعطيل، و [[Logon hours allowed]] فيها الأيام والساعات)، وبعد [[/delete]] الأمر [[net user sara]] بيطلّع [[The user name could not be found.]]. والإنشاء والتعديل من وثائق Microsoft، ومتجرّبوش على جهاز التجربة.`, sol: R`~~~cmd
+rem في Windows Sandbox من نافذة أدمن:
+net user sara * /add
+net user sara | findstr /c:"Account active" /c:"Logon hours"
+net user sara /times:M-F,8AM-6PM
+net user sara | findstr /c:"Logon hours" /c:"Monday"
+net user sara /active:no
+net user sara | findstr /c:"Account active"
+net user sara /delete
+net user sara
+~~~
+
+~~~text المتوقع (من وثائق Microsoft لـ net user)
+Type a password for the user:          ← [[*]] بيسأل الباسورد من غير ما يبان
+Retype the password to confirm:
+The command completed successfully.
+Account active               Yes
+Logon hours allowed          All
+...
+Logon hours allowed          Monday 8:00:00 AM - 6:00:00 PM
+                             Tuesday 8:00:00 AM - 6:00:00 PM ...
+...
+Account active               No
+...
+The user name could not be found.
+~~~
+
+- [[*]] مكان الباسورد = اسألني. أأمن من كتابة الباسورد في الأمر، لأنه ساعتها بيتسجّل في الـ history وفي أي لوج.
+- [[/times:M-F,8AM-6PM]]: أيام من الاتنين للجمعة، والساعات. برّه الوقت ده ويندوز بيرفض الدخول.
+- [[/active:no]] بيقفل الحساب من غير ما يمسحه: ملفاته موجودة وتقدر ترجّعه بـ [[/active:yes]]. وده أأمن من [[/delete]] لو مش متأكد.
+- [[/delete]] بيمسح الحساب بس، وفولدر [[C:\Users\sara]] بيفضل لحد ما تمسحه من Settings.
+
+(متجرّبش على جهاز التجربة، لأن القواعد هنا بتمنع [[net user ... /add]]. الشكل من وثائق Microsoft.)` },
           ],
           deep: {
             why: R`جهاز في البيت عليه أكتر من حد، أو لابتوب هتسلّمه لحد يشتغل عليه فترة، أو جهاز اختبار محتاج يوزر عادي (مش أدمن) تجرّب عليه برنامجك زي ما المستخدم الحقيقي هيشوفه. وفي Home مفيش [[lusrmgr.msc]]، فالأمر ده (أو Settings) هو الطريق. وكمان أول حاجة تبص عليها لو شاكك إن حد عمل يوزر على جهازك.`,
@@ -251,9 +754,65 @@ net localgroup Users`,
           try: R`اعرف مين الأدمنز على جهازك. لو لقيت يوزر مش عارفه، اعرف تفاصيله بـ [[net user]] قبل ما تعمل أي حاجة.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net localgroup LabNoSuchGroup]] و [[net localgroup "Remote Desktop Users"]] على ويندوز Home، والـ errorlevel بعد كل واحد.`, done: R`الاتنين [[System error 1376 has occurred.]] و [[The specified local group does not exist.]] و errorlevel 2. الجروب التاني موجود في Pro بس، فنفس السكربت بيتصرّف مختلف حسب النسخة.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** مين الأدمنز على جهازك: [[net localgroup Administrators]]، وبعدين [[net user]] لكل اسم في Members.`, done: R`عرفت كل عضو: يوزرك، و [[Administrator]] المدمج (عضو دايمًا حتى وهو مقفول، و [[Account active No]])، وأي اسم تاني عرفت هو بتاع مين من [[Last logon]] و [[Password last set]].` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اسم Administrators بيتغيّر مع لغة ويندوز. اعرف الـ SID الثابت بتاعه من [[whoami /groups | findstr /c:"S-1-5-32-544"]]، واكتب ليه السكربت الصح بيستخدم الـ SID.`, done: R`السطر طلع [[BUILTIN\Administrators  Alias  S-1-5-32-544  Group used for deny only]] (من نافذة عادية). وكتبت إن [[S-1-5-32-544]] نفسه على ويندوز عربي أو ألماني، والاسم لأ، فـ [[icacls]] بـ [[*S-1-5-32-544]] بيشتغل في كل اللغات.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net localgroup LabNoSuchGroup]] و [[net localgroup "Remote Desktop Users"]] على ويندوز Home، والـ errorlevel بعد كل واحد.`, done: R`الاتنين [[System error 1376 has occurred.]] و [[The specified local group does not exist.]] و errorlevel 2. الجروب التاني موجود في Pro بس، فنفس السكربت بيتصرّف مختلف حسب النسخة.`, sol: R`~~~batch lg1.bat
+@echo off
+net localgroup LabNoSuchGroup
+echo errorlevel=%errorlevel%
+net localgroup "Remote Desktop Users"
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (ويندوز 11 Home)
+System error 1376 has occurred.
+
+The specified local group does not exist.
+
+errorlevel=2
+System error 1376 has occurred.
+
+The specified local group does not exist.
+
+errorlevel=2
+~~~
+
+- الاتنين نفس الرد بالظبط: [[1376]] = الجروب مش موجود، و errorlevel [[2]] زي أي خطأ في [[net]].
+- [[Remote Desktop Users]] موجود في Pro و Enterprise بس، لأن Home مفيهاش سيرفر Remote Desktop. فسكربت بيضيف حد للجروب ده هيشتغل على جهاز ويقع على جهاز تاني بنفس الويندوز بس نسخة مختلفة.
+- في السكربت افحص الأول: [[net localgroup "Remote Desktop Users" >nul 2>&1 || (echo this edition has no Remote Desktop& exit /b 1)]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** مين الأدمنز على جهازك: [[net localgroup Administrators]]، وبعدين [[net user]] لكل اسم في Members.`, done: R`عرفت كل عضو: يوزرك، و [[Administrator]] المدمج (عضو دايمًا حتى وهو مقفول، و [[Account active No]])، وأي اسم تاني عرفت هو بتاع مين من [[Last logon]] و [[Password last set]].`, sol: R`~~~cmd
+net localgroup Administrators
+net user Administrator | findstr /c:"Account active" /c:"Last logon" /c:"Password last set"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+Alias name     Administrators
+Comment        Administrators have complete and unrestricted access to the computer/domain
+
+Members
+
+-------------------------------------------------------------------------------
+ali
+Administrator
+The command completed successfully.
+Account active               No
+Password last set            12/23/2026 6:28:19 AM
+Last logon                   Never
+~~~
+
+- **[[ali]]**: يوزرك.
+- **[[Administrator]]**: الحساب المدمج. عضو في الجروب دايمًا، بس [[Account active No]] (مقفول من المصنع) و [[Last logon Never]] (عمر ما حد دخل بيه). ده الوضع السليم. لو لقيته [[Yes]] على جهاز حد، اسأل مين فتحه وليه.
+- لو فيه اسم تالت مش عارفه: [[net user الاسم]] وبص على [[Last logon]] و [[Password last set]] و [[Comment]]. حساب اتعمل من برنامج دعم فني قديم أو من حد صلّح الجهاز ونسيه، ده اللي بتدوّر عليه.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اسم Administrators بيتغيّر مع لغة ويندوز. اعرف الـ SID الثابت بتاعه من [[whoami /groups | findstr /c:"S-1-5-32-544"]]، واكتب ليه السكربت الصح بيستخدم الـ SID.`, done: R`السطر طلع [[BUILTIN\Administrators  Alias  S-1-5-32-544  Group used for deny only]] (من نافذة عادية). وكتبت إن [[S-1-5-32-544]] نفسه على ويندوز عربي أو ألماني، والاسم لأ، فـ [[icacls]] بـ [[*S-1-5-32-544]] بيشتغل في كل اللغات.`, sol: R`~~~cmd
+whoami /groups | findstr /c:"S-1-5-32-544"
+~~~
+
+~~~text الناتج (نافذة عادية)
+BUILTIN\Administrators                                        Alias            S-1-5-32-544     Group used for deny only
+~~~
+
+- **[[S-1-5-32-544]]** هو الـ SID (رقم الهوية) لجروب الأدمنز المدمج: [[S-1-5-32]] = BUILTIN، و [[544]] = Administrators. الرقم ده ثابت في كل نسخ ويندوز وكل اللغات، والاسم بيتغيّر (على ويندوز ألماني مثلًا [[Administratoren]]).
+- **[[Group used for deny only]]**: الجروب في التوكن بس متعطّل للسماح (درس whoami /groups /priv).
+- **ليه السكربت يستخدم الـ SID:** [[icacls folder /grant Administrators:F]] هيقع على ويندوز ألماني بـ [[No mapping between account names and security IDs was done.]]، و [[icacls folder /grant *S-1-5-32-544:F]] بيشتغل في كل مكان (النجمة قبل الرقم = ده SID مش اسم).
+- وعشان تعرف اسم الجروب على الجهاز ده من الـ SID: [[powershell -NoProfile -Command "(Get-LocalGroup -SID S-1-5-32-544).Name"]] طبع [[Administrators]].` },
           ],
           deep: {
             why: R`أي برنامج بتشغّله بياخد صلاحيات اليوزر اللي شغّله. لو انت أدمن طول اليوم، أي برنامج خبيث يوصلك يقدر ياخد صلاحيات كاملة بدوسة «Yes» واحدة على UAC. والجروبات هي اللي بتقرر مين أدمن، فلازم تعرف تشوفها وتظبطها، خصوصًا على جهاز مشترك أو جهاز حد طلب منك تراجعه.`,
@@ -425,12 +984,131 @@ whoami /groups | find "S-1-16-12288" >nul || echo NOT-ELEVATED
 whoami /all`,
           try: R`افتح نافذة CMD عادية ونافذة أدمن (Win+X ثم Terminal (Admin))، وشغّل أول سطرين في الاتنين وقارن.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة CMD عادية وحسابك أدمن: [[whoami /groups | findstr /c:"S-1-5-32-544"]]. إيه اللي في آخر السطر؟`, done: R`[[BUILTIN\Administrators ... S-1-5-32-544 ... Group used for deny only]]: الجروب في التوكن بس متعطّل للسماح. في نافذة أدمن نفس السطر بيبقى فيه [[Enabled group]].` },
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[whoami /priv | findstr /i "SeShutdownPrivilege SeTimeZonePrivilege SeChangeNotifyPrivilege"]].`, done: R`[[SeShutdownPrivilege  Shut down the system  Disabled]] و [[SeChangeNotifyPrivilege  Bypass traverse checking  Enabled]] و [[SeTimeZonePrivilege  Change the time zone  Disabled]]. [[Disabled]] هنا معناها «عندك وبتتفعّل وقت الحاجة»، مش ممنوع.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ الـ privileges في نافذة عادية: [[whoami /priv /fo csv | find /c /v ""]]، وفي نافذة أدمن (لو عندك). والجروبات: [[whoami /groups /fo csv /nh | find /c /v ""]].`, done: R`النافذة العادية طلّعت 6 سطور privileges (سطر عناوين + 5)، والجروبات 15. ونافذة الأدمن فيها privileges أكتر بكتير (زي [[SeTakeOwnershipPrivilege]] و [[SeDebugPrivilege]])، وده الفرق الحقيقي بين التوكنين.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[whoami /upn]] على حساب محلي، و [[whoami /nosuch]]، والـ errorlevel.`, done: R`الأول [[ERROR: Unable to get User Principal Name (UPN) as the current logged-on user]] و [[is not a domain user.]] و 1، والتاني [[ERROR: Invalid argument/option - '/nosuch'.]] و 1. و [[whoami /groups /priv]] مع بعض اشتغل وطبع القسمين.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[net session >nul 2>&1 & echo admin-check=%errorlevel%]] على سطر واحد في [[cmd /c]] طبع [[admin-check=0]] من نافذة عادية. ليه؟ وصلّحه.`, done: R`[[%errorlevel%]] اتفك لما CMD قرا السطر، قبل ما [[net session]] يشتغل، فطبع القيمة القديمة (0). على سطرين في ملف [[.bat]] طبع [[errorlevel=2]]، وكمان [[net session >nul 2>&1 && echo ADMIN || echo NOT ADMIN]] طبع [[NOT ADMIN]] صح لأن [[||]] بيشوف كود الأمر نفسه.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[level.bat]] بيطبع «High» أو «Medium» من [[whoami /groups | findstr /c:"S-1-16-12288"]] و [[S-1-16-8192]]، ويخرج بـ 0 للأدمن و 1 للعادي، عشان سكربتات تانية تناديه بـ [[call]].`, done: R`من نافذة عادية طبع [[MEDIUM]] و errorlevel 1، و [[call level.bat || echo need admin]] طبع [[need admin]]. والأرقام دي SIDs للـ integrity level ([[S-1-16-12288]] = High) فمش بتتغيّر مع لغة ويندوز.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة CMD عادية وحسابك أدمن: [[whoami /groups | findstr /c:"S-1-5-32-544"]]. إيه اللي في آخر السطر؟`, done: R`[[BUILTIN\Administrators ... S-1-5-32-544 ... Group used for deny only]]: الجروب في التوكن بس متعطّل للسماح. في نافذة أدمن نفس السطر بيبقى فيه [[Enabled group]].`, sol: R`~~~cmd
+whoami /groups | findstr /c:"S-1-5-32-544"
+whoami /groups | findstr /c:"Mandatory Level"
+~~~
+
+~~~text الناتج (نافذة عادية، والحساب أدمن)
+BUILTIN\Administrators                                        Alias            S-1-5-32-544     Group used for deny only
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
+~~~
+
+- آخر السطر [[Group used for deny only]]: الجروب موجود في التوكن، بس بيُستخدم في قواعد **المنع** بس، مش السماح. يعني لو ملف قافل على Administrators، هيتقفل عليك. ولو ملف مسموح لـ Administrators بس، مش هيتفتحلك.
+- ده التوكن «المتصفّى» اللي UAC بيدّيه لأي برنامج عادي، و [[Medium Mandatory Level]] بيأكد نفس الكلام.
+- في نافذة أدمن (Ctrl+Shift+Enter) نفس السطر بيبقى فيه [[Enabled by default, Enabled group, Group owner]]، والمستوى [[High Mandatory Level]]. (النافذة الأدمن من وثائق Microsoft، متجرّبتش هنا.)` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[whoami /priv | findstr /i "SeShutdownPrivilege SeTimeZonePrivilege SeChangeNotifyPrivilege"]].`, done: R`[[SeShutdownPrivilege  Shut down the system  Disabled]] و [[SeChangeNotifyPrivilege  Bypass traverse checking  Enabled]] و [[SeTimeZonePrivilege  Change the time zone  Disabled]]. [[Disabled]] هنا معناها «عندك وبتتفعّل وقت الحاجة»، مش ممنوع.`, sol: R`~~~cmd
+whoami /priv | findstr /i "SeShutdownPrivilege SeTimeZonePrivilege SeChangeNotifyPrivilege"
+~~~
+
+~~~text الناتج
+SeShutdownPrivilege           Shut down the system                 Disabled
+SeChangeNotifyPrivilege       Bypass traverse checking             Enabled
+SeTimeZonePrivilege           Change the time zone                 Disabled
+~~~
+
+- [[Disabled]] هنا مش «ممنوع». الـ privilege **موجود** في التوكن بس مش مفعّل، والبرنامج بيفعّله وقت الحاجة. مثلًا [[shutdown]] بيفعّل [[SeShutdownPrivilege]] قبل ما يقفل الجهاز. لو الـ privilege مش في القايمة خالص، ده اللي معناه ممنوع.
+- [[SeChangeNotifyPrivilege]] [[Enabled]] دايمًا: بيخليك تعدّي من فولدر مقفول عليك لفولدر جواه مسموح (traverse)، ومن غيره مسارات كتير هتقع.
+- [[findstr /i "a b c"]] بالمسافات = أي واحدة من التلاتة.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ الـ privileges في نافذة عادية: [[whoami /priv /fo csv | find /c /v ""]]، وفي نافذة أدمن (لو عندك). والجروبات: [[whoami /groups /fo csv /nh | find /c /v ""]].`, done: R`النافذة العادية طلّعت 6 سطور privileges (سطر عناوين + 5)، والجروبات 15. ونافذة الأدمن فيها privileges أكتر بكتير (زي [[SeTakeOwnershipPrivilege]] و [[SeDebugPrivilege]])، وده الفرق الحقيقي بين التوكنين.`, sol: R`~~~cmd
+whoami /priv /fo csv | find /c /v ""
+whoami /groups /fo csv /nh | find /c /v ""
+whoami /priv /fo csv
+~~~
+
+~~~text الناتج (نافذة عادية)
+6
+15
+"Privilege Name","Description","State"
+"SeShutdownPrivilege","Shut down the system","Disabled"
+"SeChangeNotifyPrivilege","Bypass traverse checking","Enabled"
+"SeUndockPrivilege","Remove computer from docking station","Disabled"
+"SeIncreaseWorkingSetPrivilege","Increase a process working set","Disabled"
+"SeTimeZonePrivilege","Change the time zone","Disabled"
+~~~
+
+- privileges: ٦ سطور = سطر عناوين + ٥.
+- الجروبات: ١٥ ([[/nh]] شال سطر العناوين).
+- في نافذة أدمن القايمة بتطول لأكتر من ٢٠ privilege، منها [[SeTakeOwnershipPrivilege]] (تاخد ملكية أي ملف، درس takeown) و [[SeDebugPrivilege]] (تفتح process أي يوزر) و [[SeBackupPrivilege]] (تقرا أي ملف للباك أب). دي الصلاحيات اللي UAC بيشيلها من التوكن العادي. (العدد في نافذة الأدمن من وثائق Microsoft، متجرّبش هنا.)` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[whoami /upn]] على حساب محلي، و [[whoami /nosuch]]، والـ errorlevel.`, done: R`الأول [[ERROR: Unable to get User Principal Name (UPN) as the current logged-on user]] و [[is not a domain user.]] و 1، والتاني [[ERROR: Invalid argument/option - '/nosuch'.]] و 1. و [[whoami /groups /priv]] مع بعض اشتغل وطبع القسمين.`, sol: R`~~~batch w4.bat
+@echo off
+whoami /upn
+echo errorlevel=%errorlevel%
+whoami /nosuch
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+ERROR: Unable to get User Principal Name (UPN) as the current logged-on user
+       is not a domain user.
+errorlevel=1
+ERROR: Invalid argument/option - '/nosuch'.
+Type "WHOAMI /?" for usage.
+errorlevel=1
+~~~
+
+- [[/upn]] (الاسم بشكل [[ali@company.com]]) موجود بس لحسابات الدومين. على جهاز بيت مفيش دومين، فبيرجّع خطأ.
+- الاتنين كودهم [[1]]، فالكود مش بيفرّق «مش متاح هنا» من «كتبته غلط». اقرا الرسالة.
+
+~~~cmd
+whoami /groups /priv | findstr /c:"GROUP INFORMATION" /c:"PRIVILEGES INFORMATION"
+~~~
+
+~~~text الناتج
+GROUP INFORMATION
+PRIVILEGES INFORMATION
+~~~
+
+الـ switches بتتجمع: الأمر طبع القسمين ورا بعض.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[net session >nul 2>&1 & echo admin-check=%errorlevel%]] على سطر واحد في [[cmd /c]] طبع [[admin-check=0]] من نافذة عادية. ليه؟ وصلّحه.`, done: R`[[%errorlevel%]] اتفك لما CMD قرا السطر، قبل ما [[net session]] يشتغل، فطبع القيمة القديمة (0). على سطرين في ملف [[.bat]] طبع [[errorlevel=2]]، وكمان [[net session >nul 2>&1 && echo ADMIN || echo NOT ADMIN]] طبع [[NOT ADMIN]] صح لأن [[||]] بيشوف كود الأمر نفسه.`, sol: R`~~~cmd
+cmd /c "net session >nul 2>&1 & echo admin-check=%errorlevel%"
+~~~
+
+~~~text الناتج (نافذة عادية)
+admin-check=0
+~~~
+
+CMD بيقرا السطر كله ويفك [[%errorlevel%]] **قبل** ما ينفّذ أي حاجة فيه. فاتكتب الرقم اللي كان موجود قبل [[net session]] (0)، مش الرقم اللي رجّعه. التصليح:
+
+~~~batch w5.bat
+@echo off
+net session >nul 2>&1
+echo errorlevel=%errorlevel%
+net session >nul 2>&1 && echo ADMIN || echo NOT ADMIN
+~~~
+
+~~~text الناتج
+errorlevel=2
+NOT ADMIN
+~~~
+
+- على سطرين: السطر التاني بيتقري بعد ما الأول خلص، فـ [[%errorlevel%]] صح.
+- [[&&]] و [[||]] مش بيستخدموا [[%errorlevel%]] خالص: بيشوفوا نتيجة الأمر اللي قبلهم وقت التنفيذ، فبيشتغلوا صح على سطر واحد.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[level.bat]] بيطبع «High» أو «Medium» من [[whoami /groups | findstr /c:"S-1-16-12288"]] و [[S-1-16-8192]]، ويخرج بـ 0 للأدمن و 1 للعادي، عشان سكربتات تانية تناديه بـ [[call]].`, done: R`من نافذة عادية طبع [[MEDIUM]] و errorlevel 1، و [[call level.bat || echo need admin]] طبع [[need admin]]. والأرقام دي SIDs للـ integrity level ([[S-1-16-12288]] = High) فمش بتتغيّر مع لغة ويندوز.`, sol: R`~~~batch level.bat
+@echo off
+whoami /groups | findstr /c:"S-1-16-12288" >nul && (echo HIGH& exit /b 0)
+whoami /groups | findstr /c:"S-1-16-8192" >nul && (echo MEDIUM& exit /b 1)
+echo UNKNOWN
+exit /b 1
+~~~
+
+~~~batch w6.bat
+@echo off
+call level.bat
+echo errorlevel=%errorlevel%
+call level.bat >nul || echo need admin
+~~~
+
+~~~text الناتج (نافذة عادية)
+MEDIUM
+errorlevel=1
+need admin
+~~~
+
+- [[S-1-16-12288]] = High، و [[S-1-16-8192]] = Medium. دي SIDs للـ integrity level، فمش بتتغيّر مع لغة ويندوز زي كلمة [[High Mandatory Level]].
+- **الترتيب مهم:** بنفحص High الأول ونخرج على طول. التوكن فيه level واحد بس، بس الفحص من الأعلى بيمنع أي لبس.
+- **[[UNKNOWN]]:** فيه levels تانية (Low للمتصفحات في الـ sandbox، و System للخدمات). السكربت مبيفترضش، وبيرجّع 1 زي Medium.
+- [[call level.bat >nul || echo need admin]]: [[call]] عشان يرجع للسكربت اللي ناداه (من غيرها الـ batch التاني مبيرجعش)، و [[>nul]] بيخفي الكلمة، و [[||]] بيشتغل على الكود.` },
           ],
           deep: {
             why: R`أغلب «Access is denied» على جهازك الشخصي مش لأنك مش أدمن، لكن لأن النافذة نفسها مش elevated. السطر الأول بيقولك ده في ثانية بدل التخمين، والسطر الرابع بيخلّي سكربت bat يتأكد إنه شغال كأدمن قبل ما يبدأ، بدل ما يفشل في النص.`,
@@ -606,12 +1284,174 @@ icacls shared /reset /t /c /q`,
           try: R`في lab: اعمل فولدر، ادّي Users صلاحية RX عليه، واعرض صلاحيات فولدر جواه وشوف [[(I)]]، وبعدين رجّع كل حاجة بـ [[/reset /t]] وامسح الفولدر.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في فولدر تجربة: [[icacls acl /grant Users:(OI)(CI)RX]] وبعدين [[icacls acl\sub\f.txt | findstr /i "Users"]].`, done: R`الأول [[processed file: acl]] و [[Successfully processed 1 files; Failed processing 0 files]]، والتاني [[acl\sub\f.txt BUILTIN\Users:(I)(RX)]]: الملف ورث RX، و [[(I)]] = جاية بالوراثة. على ملف مفيش [[(OI)(CI)]] لأنه مش فولدر.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** نفس [[/grant Users:(OI)(CI)RX]] تاني، وبعدين [[/grant:r Users:(OI)(CI)M]]. كام سطر Users هيبقى في [[icacls acl]] بعد كل واحدة؟`, done: R`بعد التكرار [[find /c "BUILTIN\Users"]] طبع 1: نفس الصلاحية مبتتكررش. وبعد [[/grant:r]] السطر بقى [[acl BUILTIN\Users:(OI)(CI)(M)]]: [[:r]] شالت RX وحطت M مكانها بدل ما تزوّد.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** امنع نفسك من الكتابة في فولدر تجربة: [[icacls acl\sub /deny "%USERNAME%":(OI)(CI)W]]، وبعدين [[echo x> acl\sub\new.txt]] و [[echo %errorlevel%]] على سطر لوحده، وبعدين رجّع بـ [[/remove:d]].`, done: R`الكتابة طبعت [[Access is denied.]] بس errorlevel كان **0**: فشل التوجيه [[>]] مش بيغيّر الكود، فسكربت بيكتب لوج مش هيعرف إنه فشل (افحص بـ [[if exist]]). وبعد [[icacls acl\sub /remove:d "%USERNAME%"]] الكتابة نجحت.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[icacls nosuchfile.txt]] و [[icacls acl /grant NoSuchLabUser:R]] و [[icacls acl /grant Users:(OI)(CI)Q]]، و errorlevel لكل واحد.`, done: R`[[nosuchfile.txt: The system cannot find the file specified.]] و 2، و [[NoSuchLabUser: No mapping between account names and security IDs was done.]] و 1332، و [[Invalid parameter "Users:(OI)(CI)Q"]] و 87. التلات أكواد بيفرّقوا ملف غلط من يوزر غلط من صلاحية غلط.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** [[icacls acl /save acl.txt /t]] وبعدين [[find /c /v "" acl.txt]] و [[type acl.txt]]. الملف شكله إيه؟ وجرّب [[icacls . /restore acl.txt]] من نافذة عادية.`, done: R`[[find /c]] طلّع رقم غريب (624) لأن الملف UTF-16، و [[type]] وراه سطر اسم الملف وتحته SDDL زي [[D:AI(A;OICI;0x1301bf;;;BU)(A;OICI;FA;;;SY)...]] ([[BU]] = Users، و [[SY]] = SYSTEM، و [[FA]] = Full). و [[/restore]] من نافذة عادية فشل بـ [[Not all privileges or groups referenced are assigned to the caller.]] و errorlevel 1300، فالـ restore بيتعمل من نافذة أدمن.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[acl-report.bat FOLDER]] بيطبع لكل ملف وفولدر جوه (بـ [[for /r]]) أي سطر صلاحية **صريح** (من غير [[(I)]]) لـ Users أو Everyone، ويكتبهم في [[acl-report.txt]]، وفي الآخر العدد. قراية بس.`, done: R`على فولدر التجربة بعد [[/grant Users:(OI)(CI)RX]] طلع سطر واحد للفولدر نفسه ومفيش للي جواه (عندهم [[(I)]])، وبعد [[icacls acl /reset /t /c /q]] (طبع [[Successfully processed 4 files]]) العدد بقى 0. والسكربت مفيهوش ولا [[/grant]] أو [[/deny]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في فولدر تجربة: [[icacls acl /grant Users:(OI)(CI)RX]] وبعدين [[icacls acl\sub\f.txt | findstr /i "Users"]].`, done: R`الأول [[processed file: acl]] و [[Successfully processed 1 files; Failed processing 0 files]]، والتاني [[acl\sub\f.txt BUILTIN\Users:(I)(RX)]]: الملف ورث RX، و [[(I)]] = جاية بالوراثة. على ملف مفيش [[(OI)(CI)]] لأنه مش فولدر.`, sol: R`~~~cmd
+mkdir acl\sub
+echo f> acl\sub\f.txt
+icacls acl /grant Users:(OI)(CI)RX
+icacls acl\sub\f.txt | findstr /i "Users"
+~~~
+
+~~~text الناتج
+processed file: acl
+Successfully processed 1 files; Failed processing 0 files
+acl\sub\f.txt BUILTIN\Users:(I)(RX)
+~~~
+
+- [[(OI)]] = Object Inherit: الملفات جوه تورث. [[(CI)]] = Container Inherit: الفولدرات جوه تورث. [[RX]] = قراية وتشغيل.
+- الملف اللي جوه فولدر فرعي ورث القاعدة لوحده: [[(I)]] = جاية بالوراثة، مش مكتوبة عليه مباشرة.
+- على الملف مفيش [[(OI)(CI)]] لأن الملف مفيش جواه حاجة تورث.
+
+**فخ ظهر وأنا بجهّز المعمل:** كتبت التجهيز على سطر واحد [[if exist acl rmdir /s /q acl & mkdir acl\sub & ...]]، وكل الأوامر بعدها طلّعت [[The system cannot find the file specified.]]. السبب إن كل اللي بعد [[if]] على نفس السطر بقى **جزء من الـ if**، والفولدر مكانش موجود، فولا أمر اتنفّذ. الحل: [[if exist acl rmdir /s /q acl]] على سطر لوحده، أو بأقواس [[(if exist acl rmdir /s /q acl) & mkdir acl\sub]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** نفس [[/grant Users:(OI)(CI)RX]] تاني، وبعدين [[/grant:r Users:(OI)(CI)M]]. كام سطر Users هيبقى في [[icacls acl]] بعد كل واحدة؟`, done: R`بعد التكرار [[find /c "BUILTIN\Users"]] طبع 1: نفس الصلاحية مبتتكررش. وبعد [[/grant:r]] السطر بقى [[acl BUILTIN\Users:(OI)(CI)(M)]]: [[:r]] شالت RX وحطت M مكانها بدل ما تزوّد.`, sol: R`~~~cmd
+icacls acl /grant Users:(OI)(CI)RX >nul
+icacls acl | find /c "BUILTIN\Users"
+icacls acl /grant:r Users:(OI)(CI)M >nul
+icacls acl | findstr /c:"BUILTIN\Users"
+~~~
+
+~~~text الناتج
+1
+acl BUILTIN\Users:(OI)(CI)(M)
+~~~
+
+- نفس الـ grant مرتين = سطر واحد: ويندوز بيدمج القاعدة المتطابقة بدل ما يكررها.
+- [[/grant]] من غير [[:r]] بيزوّد على الموجود. لو كان فيه RX وزوّدت W، هتبقى RX و W مع بعض.
+- [[/grant:r]] = replace: بيشيل كل الصلاحيات **الصريحة** لليوزر ده ويحط الجديدة بس. فـ RX راحت و M مكانها.
+- [[M]] (Modify) = قراية وكتابة ومسح، من غير تغيير الصلاحيات نفسها (دي [[F]]).` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** امنع نفسك من الكتابة في فولدر تجربة: [[icacls acl\sub /deny "%USERNAME%":(OI)(CI)W]]، وبعدين [[echo x> acl\sub\new.txt]] و [[echo %errorlevel%]] على سطر لوحده، وبعدين رجّع بـ [[/remove:d]].`, done: R`الكتابة طبعت [[Access is denied.]] بس errorlevel كان **0**: فشل التوجيه [[>]] مش بيغيّر الكود، فسكربت بيكتب لوج مش هيعرف إنه فشل (افحص بـ [[if exist]]). وبعد [[icacls acl\sub /remove:d "%USERNAME%"]] الكتابة نجحت.`, sol: R`~~~batch i3.bat
+@echo off
+icacls acl\sub /deny "%USERNAME%":(OI)(CI)W
+echo x> acl\sub\new.txt
+echo errorlevel=%errorlevel%
+if exist acl\sub\new.txt (echo file exists) else (echo no file)
+icacls acl\sub | findstr DENY
+icacls acl\sub /remove:d "%USERNAME%"
+echo x> acl\sub\new.txt
+if exist acl\sub\new.txt (echo file written)
+~~~
+
+~~~text الناتج
+processed file: acl\sub
+Successfully processed 1 files; Failed processing 0 files
+Access is denied.
+errorlevel=0
+no file
+acl\sub LAB-PC\ali:(OI)(CI)(DENY)(W)
+processed file: acl\sub
+Successfully processed 1 files; Failed processing 0 files
+file written
+~~~
+
+- **[[errorlevel=0]] مع [[Access is denied.]]:** التوجيه [[>]] بيفشل قبل ما [[echo]] يشتغل، و [[echo]] نفسه مبيغيّرش الكود. فالكود فضل زي ما هو. سكربت بيكتب لوج بـ [[>>]] ومفتكر إن الكود هيقوله، مش هيعرف إن اللوج مكتبش.
+- الفحص الصح: [[if exist]] بعد الكتابة، أو [[(echo x> file) || echo write failed]] (الأقواس بتخلي [[||]] يشوف فشل التوجيه).
+- **[[DENY]] بيغلب [[Allow]]:** انت صاحب الفولدر ومعاك Full من الوراثة، والـ deny الصريح منعك برضه.
+- [[/remove:d]] بيشيل قواعد الـ deny بس لليوزر ده ويسيب الـ grant.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[icacls nosuchfile.txt]] و [[icacls acl /grant NoSuchLabUser:R]] و [[icacls acl /grant Users:(OI)(CI)Q]]، و errorlevel لكل واحد.`, done: R`[[nosuchfile.txt: The system cannot find the file specified.]] و 2، و [[NoSuchLabUser: No mapping between account names and security IDs was done.]] و 1332، و [[Invalid parameter "Users:(OI)(CI)Q"]] و 87. التلات أكواد بيفرّقوا ملف غلط من يوزر غلط من صلاحية غلط.`, sol: R`~~~batch i4.bat
+@echo off
+icacls nosuchfile.txt
+echo errorlevel=%errorlevel%
+icacls acl /grant NoSuchLabUser:R
+echo errorlevel=%errorlevel%
+icacls acl /grant Users:(OI)(CI)Q
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+nosuchfile.txt: The system cannot find the file specified.
+Successfully processed 0 files; Failed processing 1 files
+errorlevel=2
+NoSuchLabUser: No mapping between account names and security IDs was done.
+Successfully processed 0 files; Failed processing 1 files
+errorlevel=1332
+Invalid parameter "Users:(OI)(CI)Q"
+errorlevel=87
+~~~
+
+| الكود | المعنى | ويندوز بيسميه |
+|---|---|---|
+| 2 | الملف مش موجود | ERROR_FILE_NOT_FOUND |
+| 1332 | اليوزر أو الجروب مش موجود | ERROR_NONE_MAPPED |
+| 87 | الصيغة غلط ([[Q]] مش صلاحية) | ERROR_INVALID_PARAMETER |
+
+[[icacls]] بيرجّع رقم خطأ ويندوز الحقيقي، عكس [[net]]. فسكربت يقدر يقول «اسم اليوزر غلط» لوحده: [[if %errorlevel%==1332 echo check the user name]] على سطر لوحده. وتقدر تتأكد من أي رقم بـ [[net helpmsg 1332]].` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** [[icacls acl /save acl.txt /t]] وبعدين [[find /c /v "" acl.txt]] و [[type acl.txt]]. الملف شكله إيه؟ وجرّب [[icacls . /restore acl.txt]] من نافذة عادية.`, done: R`[[find /c]] طلّع سطرين لكل مسار (١٠ لـ ٥ مسارات)، و [[type]] طبع الحروف بمسافات بينها لأن الملف UTF-16 من غير BOM، وفيه سطر اسم الملف وتحته SDDL زي [[D:AI(A;OICI;0x1301bf;;;BU)(A;OICI;FA;;;SY)...]] ([[BU]] = Users، و [[SY]] = SYSTEM، و [[FA]] = Full). و [[/restore]] من نافذة عادية فشل بـ [[Not all privileges or groups referenced are assigned to the caller.]] و errorlevel 1300، فالـ restore بيتعمل من نافذة أدمن.`, sol: R`~~~cmd
+icacls acl /save acl.txt /t
+find /c /v "" acl.txt
+type acl.txt
+~~~
+
+~~~text الناتج (مختصر)
+processed file: acl
+processed file: acl\g.txt
+processed file: acl\sub
+processed file: acl\sub\f.txt
+processed file: acl\sub\new.txt
+Successfully processed 5 files; Failed processing 0 files
+
+---------- ACL.TXT: 10
+a c l
+ D : A I ( A ; O I C I ; 0 x 1 3 0 1 b f ; ; ; B U ) ( A ; O I C I ; F A ; ; ; S Y ) ( A ; O I C I ; F A ; ; ; B A ) ...
+ a c l \ g . t x t
+ D : A I ( A ; I D ; 0 x 1 3 0 1 b f ; ; ; B U ) ...
+~~~
+
+~~~batch i5.bat
+@echo off
+icacls . /restore acl.txt
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (نافذة عادية)
+Successfully processed 0 files; Failed processing 0 files
+Not all privileges or groups referenced are assigned to the caller.
+errorlevel=1300
+~~~
+
+- **الملف:** سطرين لكل مسار: الاسم، وتحته الصلاحيات بصيغة SDDL. ٥ مسارات = ١٠ سطور.
+- **الحروف بمسافات:** الملف UTF-16 من غير BOM، فـ [[type]] مش عارف إنه UTF-16 وبيطبع البايت الصفر بعد كل حرف كمسافة. افتحه في Notepad هيبان عادي.
+- **قراية SDDL:** [[D:]] = الـ DACL، و [[AI]] = فيه وراثة تلقائية. كل قوس قاعدة: [[A]] = Allow، و [[OICI]] = (OI)(CI)، و [[ID]] = جاية بالوراثة، والآخر مين: [[BU]] = Builtin Users، و [[SY]] = SYSTEM، و [[BA]] = Builtin Administrators. و [[FA]] = File All (Full)، و [[0x1301bf]] = قناع Modify.
+- **[[/restore]] فشل بـ 1300:** الـ restore بيكتب الـ ACL كامل (ومعاه بيانات زي الـ owner) على كل ملف، وده محتاج [[SeRestorePrivilege]] اللي في توكن الأدمن بس (درس whoami /groups /priv). من نافذة أدمن بيشتغل.
+- و [[/restore]] بياخد **الفولدر الأب** ([[.]] هنا) مش [[acl]]، لأن المسارات جوه الملف نسبية ليه.
+
+(في الملف كمان SID يوزرك الطويل، زي [[S-1-5-21-1111111111-2222222222-3333333333-1001]]، وده بيختلف من جهاز للتاني.)` },
+            { lvl: 'تحدي', t: R`**ابني:** [[acl-report.bat FOLDER]] بيطبع لكل ملف وفولدر جوه (بـ [[for /r]]) أي سطر صلاحية **صريح** (من غير [[(I)]]) لـ Users أو Everyone، ويكتبهم في [[acl-report.txt]]، وفي الآخر العدد. قراية بس.`, done: R`على فولدر التجربة بعد [[/grant Users:(OI)(CI)RX]] طلع سطر واحد للفولدر نفسه ومفيش للي جواه (عندهم [[(I)]])، وبعد [[icacls acl /reset /t /c /q]] (طبع [[Successfully processed]] بعدد الفولدر واللي جواه) العدد بقى 0. والسكربت مفيهوش ولا [[/grant]] أو [[/deny]].`, sol: R`~~~batch acl-report.bat
+@echo off
+setlocal enabledelayedexpansion
+if "%~1"=="" (echo usage: acl-report.bat FOLDER& exit /b 2)
+set "OUT=%~dp0acl-report.txt"
+> "%OUT%" echo explicit Users/Everyone entries under %~f1
+set /a n=0
+call :one "%~f1"
+for /r "%~f1" %%p in (*) do call :one "%%p"
+for /d /r "%~f1" %%p in (*) do call :one "%%p"
+>> "%OUT%" echo total: !n!
+type "%OUT%"
+exit /b 0
+:one
+for /f "delims=" %%l in ('icacls "%~1" ^| findstr /i /c:"BUILTIN\Users:" /c:"Everyone:" ^| findstr /v /c:"(I)"') do (
+  >> "%OUT%" echo %~1 : %%l
+  set /a n+=1
+)
+exit /b 0
+~~~
+
+~~~text الناتج: بعد grant على الفولدر، وبعد reset
+> icacls acl /grant Users:(OI)(CI)RX & acl-report.bat acl
+explicit Users/Everyone entries under C:\scratch\u12lab\acl
+C:\scratch\u12lab\acl : C:\scratch\u12lab\acl BUILTIN\Users:(OI)(CI)(RX)
+total: 1
+> icacls acl /reset /t /c /q
+Successfully processed 5 files; Failed processing 0 files
+> acl-report.bat acl
+explicit Users/Everyone entries under C:\scratch\u12lab\acl
+total: 0
+~~~
+
+- **[[for /r ... (*)]]** بيلف على كل الملفات تحت الفولدر، و **[[for /d /r]]** على كل الفولدرات. والفولدر نفسه بنده عليه لوحده في الأول.
+- **الفلتر بخطوتين:** [[findstr]] الأول بياخد سطور Users أو Everyone، والتاني [[/v /c:"(I)"]] بيشيل الموروث. اللي فاضل = صريح.
+- الملفات اللي جوه طلع ليها صفر: كلهم ورثوا ([[(I)]])، فالمشكلة في مكان واحد بس، وده اللي تصلّحه.
+- **[[/reset /t /c /q]]:** بيرجّع الصلاحيات للموروثة بس، [[/t]] على كل اللي تحت، [[/c]] كمّل لو ملف فشل، و [[/q]] متطبعش سطر لكل ملف. ٥ ملفات (الفولدر و ٤ جواه).
+- سطر التقرير فيه المسار مرتين لأن [[icacls]] بيبدأ أول سطر باسم الملف. لو عايزه أنضف: [[%%l]] بعد ما تشيل منه [[%~1]].` },
           ],
           deep: {
             why: R`مشروع على D مش راضي يتمسح، أو برنامج شغال كخدمة مش قادر يكتب في فولدر اللوج، أو فولدر مشترك على الشبكة عايز الناس تقرا منه بس، أو مفتاح SSH ويندوز رافضه لأن صلاحياته «too open» (OpenSSH على ويندوز بيشترط إن محدش غيرك يقرا المفتاح). كل ده صلاحيات NTFS، والواجهة (Properties ثم Security) بطيئة ومش بتتحط في سكربت.`,
@@ -847,9 +1687,66 @@ takeown /f "D:\Shared" /r /d y /a`,
           try: R`اعرض صاحب الملفات في فولدر عندك بـ [[dir /q]]، وقارنه بـ [[dir /q C:\Windows\notepad.exe]]. والـ takeown نفسه جرّبه بس على حاجة متأكد إنها بتاعتك ومش من النظام.`,
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[dir /q]] على فولدر تجربة عندك، و [[dir /q C:\Windows\notepad.exe]]. مين صاحب كل واحد؟ وبص على عمود الصاحب كويس.`, done: R`ملفك صاحبه [[LAB-PC\ali]]، و notepad صاحبه TrustedInstaller بس العمود طبعه [[NT SERVICE\TrustedInsta]] لازق في اسم الملف ([[TrustedInstanotepad.exe]]): [[dir /q]] بيقص الاسم الطويل. فلما تقرا الصاحب من سكربت استخدم [[icacls]] أو PowerShell [[Get-Acl]].` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في فولدر تجربة انت صاحبه: [[takeown /f own /r /d y]]، و [[takeown /f nosuch.txt]]، والـ errorlevel.`, done: R`الأول سطر [[SUCCESS: The file (or folder): "...\own\a.txt" now owned by user "LAB-PC\ali".]] لكل ملف وفولدر (٤ سطور) و 0، من غير أدمن لأنهم أصلًا بتوعك. والتاني [[ERROR: The system cannot find the file specified.]] و 1.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** زميلك عايز يعمل [[takeown /f C:\Program Files\SomeApp /r /d y]] عشان يمسح فولدر برنامج. اكتبله ٣ سطور: إيه اللي ممكن يبوظ، والبديل الأول، وإمتى takeown هو الحل فعلًا.`, done: R`فيهم: فولدرات النظام والبرامج صاحبها TrustedInstaller أو SYSTEM وتغيير الملكية بيبوّظ التحديثات و sfc، والبديل uninstall أو [[winget uninstall]]، و takeown لفولدرات بياناتك اللي جاية من هارد قديم أو يوزر اتمسح. (ومتجرّبش takeown على ملفات النظام.)` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[dir /q]] على فولدر تجربة عندك، و [[dir /q C:\Windows\notepad.exe]]. مين صاحب كل واحد؟ وبص على عمود الصاحب كويس.`, done: R`ملفك صاحبه [[LAB-PC\ali]]، و notepad صاحبه TrustedInstaller بس العمود طبعه [[NT SERVICE\TrustedInsta]] لازق في اسم الملف ([[TrustedInstanotepad.exe]]): [[dir /q]] بيقص الاسم الطويل. فلما تقرا الصاحب من سكربت استخدم [[icacls]] أو PowerShell [[Get-Acl]].`, sol: R`~~~cmd
+dir /q acl
+dir /q C:\Windows\notepad.exe | findstr notepad
+~~~
+
+~~~text الناتج (مقتطف)
+12/23/2026  06:28 AM                 4 LAB-PC\ali             g.txt
+12/23/2026  06:28 AM    <DIR>          LAB-PC\ali             sub
+10/29/2026  08:07 PM           360,448 NT SERVICE\TrustedInstanotepad.exe
+~~~
+
+- ملفاتك صاحبها [[LAB-PC\ali]] (اسم الجهاز ثم اليوزر).
+- notepad صاحبه **TrustedInstaller**، الحساب اللي بيملك ملفات ويندوز عشان محدش (حتى الأدمن) يغيّرها من غير قصد. بس العمود عرضه ٢٣ حرف، فـ [[NT SERVICE\TrustedInstaller]] اتقص لـ [[NT SERVICE\TrustedInsta]] ولزق في اسم الملف.
+- عشان كده متقراش الصاحب من [[dir /q]] في سكربت. البديل:
+
+~~~cmd
+powershell -NoProfile -Command "(Get-Acl C:\Windows\notepad.exe).Owner"
+~~~
+
+~~~text الناتج
+NT SERVICE\TrustedInstaller
+~~~
+
+**فخ:** لما شغّلت [[Get-Acl]] من CMD اتفتح من PowerShell 7، طلّع [[The 'Get-Acl' command was found in the module 'Microsoft.PowerShell.Security', but the module could not be loaded.]]. السبب إن [[powershell.exe]] (5.1) ورث [[PSModulePath]] بتاع PowerShell 7 وحاول يحمّل موديولات مش بتاعته. من نافذة CMD عادية (من قايمة Start) بيشتغل. ولو لازم تشغّله من جوه PowerShell 7: [[set PSModulePath=]] قبل السطر.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في فولدر تجربة انت صاحبه: [[takeown /f own /r /d y]]، و [[takeown /f nosuch.txt]]، والـ errorlevel.`, done: R`الأول سطر [[SUCCESS: The file (or folder): "...\own\a.txt" now owned by user "LAB-PC\ali".]] لكل ملف وفولدر (٤ سطور) و 0، من غير أدمن لأنهم أصلًا بتوعك. والتاني [[ERROR: The system cannot find the file specified.]] و 1.`, sol: R`~~~batch t2.bat
+@echo off
+takeown /f own /r /d y
+echo errorlevel=%errorlevel%
+takeown /f nosuch.txt
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (own فيه a.txt وفولدر d فيه b.txt)
+
+SUCCESS: The file (or folder): "C:\scratch\u12lab\own" now owned by user "LAB-PC\ali".
+
+SUCCESS: The file (or folder): "C:\scratch\u12lab\own\a.txt" now owned by user "LAB-PC\ali".
+
+SUCCESS: The file (or folder): "C:\scratch\u12lab\own\d" now owned by user "LAB-PC\ali".
+
+SUCCESS: The file (or folder): "C:\scratch\u12lab\own\d\b.txt" now owned by user "LAB-PC\ali".
+errorlevel=0
+ERROR: The system cannot find the file specified.
+
+errorlevel=1
+~~~
+
+- [[/r]] = كل اللي جوه، و [[/d y]] = لو فولدر مش مسموحلك تشوف جواه، جاوب «yes» على سؤال «تاخد ملكيته؟» من غير ما يقف يسأل.
+- نجح من غير أدمن لأن الملفات أصلًا بتاعتك. على ملف صاحبه حد تاني، [[takeown]] محتاج أدمن ([[SeTakeOwnershipPrivilege]]).
+- **ملكية مش صلاحية:** إنك صاحب الملف بيدّيك حق تغيّر صلاحياته بس، مش إنك تقراه. بعد [[takeown]] على ملف حد تاني لسه محتاج [[icacls file /grant "%USERNAME%":F]] عشان تفتحه.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك عايز يعمل [[takeown /f C:\Program Files\SomeApp /r /d y]] عشان يمسح فولدر برنامج. اكتبله ٣ سطور: إيه اللي ممكن يبوظ، والبديل الأول، وإمتى takeown هو الحل فعلًا.`, done: R`فيهم: فولدرات النظام والبرامج صاحبها TrustedInstaller أو SYSTEM وتغيير الملكية بيبوّظ التحديثات و sfc، والبديل uninstall أو [[winget uninstall]]، و takeown لفولدرات بياناتك اللي جاية من هارد قديم أو يوزر اتمسح. (ومتجرّبش takeown على ملفات النظام.)`, sol: R`~~~text الرد لزميلك
+١) اللي ممكن يبوظ: فولدرات Program Files صاحبها TrustedInstaller أو SYSTEM. takeown بيغيّر الملكية لحسابك، وبعدها التحديثات وأداة الإصلاح (sfc) وبرنامج الـ uninstall نفسه ممكن ميقدروش يكتبوا هناك. ومفيش "undo" سهل، لأنك مش عارف كان مين صاحب كل ملف.
+٢) البديل الأول: شيل البرنامج صح، من Settings > Apps أو winget uninstall --id ... ولو الـ uninstall باظ: winget install نفس البرنامج تاني، وبعدين uninstall.
+٣) إمتى takeown هو الحل: فولدرات بيانات جاية من هارد قديم أو يوزر اتمسح (صاحبها SID مبقاش موجود)، ومش ملفات نظام أو برامج.
+~~~
+
+- قبل أي [[takeown]]: [[icacls folder /save backup.txt /t]] (درس icacls). ده بيحفظ الصلاحيات، والـ owner بيرجع مع [[/restore]] من نافذة أدمن.
+- الـ SID اللي مبقاش موجود بيبان في [[icacls]] كرقم طويل ([[S-1-5-21-...-1003]]) بدل اسم، وده علامة إن الملفات جاية من يوزر أو جهاز تاني.
+
+(إجابة شرح. [[takeown]] على ملفات النظام متجرّبش، والقاعدة هنا بتمنعه.)` },
           ],
           deep: {
             why: R`ركّبت هارد من جهاز قديم، أو نسخت فولدر من ويندوز تاني، والملفات صلاحياتها لسه باسم يوزرز الجهاز القديم (SIDs مش موجودة عندك، فبتظهر في icacls كأرقام [[S-1-5-21-...]]). النتيجة: Access is denied حتى وانت أدمن. takeown و icacls بيصلّحوا ده من غير برامج «unlocker» من النت.`,
@@ -985,9 +1882,60 @@ runas /netonly /user:CORP\ali cmd
 powershell -Command "Start-Process cmd -Verb RunAs"`,
           try: R`لو عندك يوزر تاني على الجهاز (أو يوزر تجربة من درس net user): افتح cmd بيه بـ runas واكتب [[whoami]] جواه. وجرّب السطر الأخير، واكتب في النافذة اللي هتفتح [[whoami /groups | findstr /c:"Mandatory Level"]].`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[runas /user:%COMPUTERNAME%\labnosuch cmd < nul]] (اليوزر مش موجود، والـ keyboard متوجّه من [[nul]]). هيطبع إيه قبل ما يقف؟ والـ errorlevel؟`, done: R`طبع [[Enter the password for LAB-PC\labnosuch:]] وخرج بـ errorlevel 1 من غير ما يجرّب يدخل: runas بيسأل الباسورد الأول قبل ما يعرف اليوزر موجود ولا لأ، فمينفعش في سكربت غير بـ [[/savecred]] (اللي خطير، اقرا الدرس).` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** من غير ما تشغّل حاجة كأدمن: اكتب جدول لـ ٣ طرق تفتح بيها برنامج «بحساب تاني أو صلاحيات تانية»: [[runas]] بيوزر تاني، و [[runas /netonly]]، و [[powershell -c "Start-Process cmd -Verb RunAs"]]. لكل واحدة: مين اللي بيبان في [[whoami]] جوه، والـ integrity level.`, done: R`[[runas /user]] اليوزر التاني و Medium، و [[/netonly]] انت نفسك في [[whoami]] والشبكة بس بالحساب التاني، و [[-Verb RunAs]] انت نفسك بس [[High Mandatory Level]]. (الجدول من الدرس ووثائق Microsoft، لأن الطرق دي بتسأل باسورد أو UAC.)` },
-            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox: اعمل يوزر تجربة بباسورد، وافتح [[runas /user:%COMPUTERNAME%\sara cmd]]، واكتب [[whoami]] و [[echo %USERPROFILE%]] جوه، وبعدين جرّب باسورد غلط.`, done: R`جوه النافذة [[whoami]] طبع اسم الجهاز و [[sara]] و [[%USERPROFILE%]] بقى [[C:\Users\sara]]، والباسورد الغلط طبع [[1326: The user name or password is incorrect.]] (من الدرس ووثائق Microsoft، ومتجرّبش على جهاز التجربة).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[runas /user:%COMPUTERNAME%\labnosuch cmd < nul]] (اليوزر مش موجود، والـ keyboard متوجّه من [[nul]]). هيطبع إيه قبل ما يقف؟ والـ errorlevel؟`, done: R`طبع [[Enter the password for LAB-PC\labnosuch:]] وخرج بـ errorlevel 1 من غير ما يجرّب يدخل: runas بيسأل الباسورد الأول قبل ما يعرف اليوزر موجود ولا لأ، فمينفعش في سكربت غير بـ [[/savecred]] (اللي خطير، اقرا الدرس).`, sol: R`~~~batch r1.bat
+@echo off
+runas /user:%COMPUTERNAME%\labnosuch cmd < nul
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+Enter the password for LAB-PC\labnosuch:
+errorlevel=1
+~~~
+
+- [[runas]] سأل الباسورد **قبل** ما يتأكد إن اليوزر موجود: التحقق كله بيحصل مرة واحدة لما تبعت الاسم والباسورد مع بعض. فمتقدرش تستخدمه تعرف بيه إن يوزر موجود.
+- [[< nul]] بعت «لا شيء» مكان الكيبورد، فالباسورد طلع فاضي وخرج بـ [[1]] من غير ما يحاول يدخل.
+- ومفيش طريقة تبعت باسورد لـ [[runas]] من ملف أو pipe: ده مقصود عشان الباسوردات متتكتبش في سكربتات. الاستثناء [[/savecred]] اللي بيحفظ الباسورد في Credential Manager، وبعدها **أي** سكربت على الجهاز يقدر يشغّل أي حاجة بالحساب ده (درس cmdkey).` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** من غير ما تشغّل حاجة كأدمن: اكتب جدول لـ ٣ طرق تفتح بيها برنامج «بحساب تاني أو صلاحيات تانية»: [[runas]] بيوزر تاني، و [[runas /netonly]]، و [[powershell -c "Start-Process cmd -Verb RunAs"]]. لكل واحدة: مين اللي بيبان في [[whoami]] جوه، والـ integrity level.`, done: R`[[runas /user]] اليوزر التاني و Medium، و [[/netonly]] انت نفسك في [[whoami]] والشبكة بس بالحساب التاني، و [[-Verb RunAs]] انت نفسك بس [[High Mandatory Level]]. (الجدول من الدرس ووثائق Microsoft، لأن الطرق دي بتسأل باسورد أو UAC.)`, sol: R`| الطريقة | [[whoami]] جوه | الـ integrity level | بيسأل |
+|---|---|---|---|
+| [[runas /user:PC\sara cmd]] | [[pc\sara]] | Medium (توكن sara العادي) | باسورد sara |
+| [[runas /netonly /user:OFFICE\ali cmd]] | انت نفسك | زي نافذتك (Medium) | باسورد الحساب التاني، ومش بيتأكد منه غير لما توصل لسيرفر |
+| [[powershell -c "Start-Process cmd -Verb RunAs"]] | انت نفسك | High | UAC (نعم/لا، أو باسورد أدمن لو انت مش أدمن) |
+
+- [[runas /user]] بيفتح البرنامج **كأنه يوزر تاني** فعلًا: البروفايل والـ [[%USERPROFILE%]] بتوعه.
+- [[/netonly]]: الجهاز شايفك انت، وأي اتصال بسيرفر على الشبكة (فولدر مشترك، قاعدة بيانات بـ Windows auth) بيستخدم الحساب التاني. مفيد لما جهازك مش على الدومين بتاع الشغل.
+- [[-Verb RunAs]]: نفس الحساب، بالتوكن الكامل. ده «Run as administrator».
+
+(الجدول من الدرس ووثائق Microsoft لـ runas و Start-Process. التلات طرق بتسأل باسورد أو UAC فمتشغّلتش.)` },
+            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox: اعمل يوزر تجربة بباسورد، وافتح [[runas /user:%COMPUTERNAME%\sara cmd]]، واكتب [[whoami]] و [[echo %USERPROFILE%]] جوه، وبعدين جرّب باسورد غلط.`, done: R`جوه النافذة [[whoami]] طبع اسم الجهاز و [[sara]] و [[%USERPROFILE%]] بقى [[C:\Users\sara]]، والباسورد الغلط طبع [[1326: The user name or password is incorrect.]] (من الدرس ووثائق Microsoft، ومتجرّبش على جهاز التجربة).`, sol: R`~~~cmd
+rem في Windows Sandbox من نافذة أدمن:
+net user sara * /add
+runas /user:%COMPUTERNAME%\sara cmd
+rem في النافذة الجديدة:
+whoami
+echo %USERPROFILE%
+~~~
+
+~~~text المتوقع (من وثائق Microsoft)
+Enter the password for SANDBOX-PC\sara:
+Attempting to start cmd as user "SANDBOX-PC\sara" ...
+(نافذة جديدة)
+sandbox-pc\sara
+C:\Users\sara
+~~~
+
+~~~text باسورد غلط
+Enter the password for SANDBOX-PC\sara:
+Attempting to start cmd as user "SANDBOX-PC\sara" ...
+RUNAS ERROR: Unable to run - cmd
+1326: The user name or password is incorrect.
+~~~
+
+- أول مرة sara تدخل، ويندوز بيعمل فولدر البروفايل بتاعها، فالنافذة بتتأخر شوية.
+- [[1326]] رقم خطأ ويندوز للباسورد أو الاسم الغلط، و [[net helpmsg 1326]] بيطبع نفس الجملة.
+- [[whoami]] بيطبع اسم الجهاز واليوزر بحروف صغيرة.
+
+(متجرّبش على جهاز التجربة، لأنه محتاج يوزر جديد. الشكل من وثائق Microsoft لـ runas.)` },
           ],
           deep: {
             why: R`تجرّب برنامجك وهو شغال بيوزر عادي من غير ما تعمل sign out، أو تفتح أداة إدارة بحساب أدمن منفصل وانت داخل بيوزر عادي (النصيحة اللي في درس net localgroup)، أو تتصل بقاعدة SQL Server أو شير في الشركة بحساب الدومين من لابتوب شخصي.`,
@@ -1298,11 +2246,113 @@ powershell -NoProfile -Command "Start-Process -FilePath 'C:\Users\ali\AppData\Lo
 
 والسكربت اللي بيرفع نفسه اتجرّب بوضع [[DRYRUN]] من فولدر فيه مسافة: طبع سطر [[Start-Process -FilePath '...\lab tools\fix-dns.bat' -ArgumentList '--verbose' -Verb RunAs]] صح، ومن غير arguments من غير [[-ArgumentList]]، والنسخة المشهورة بـ [[-ArgumentList '']] اترفضت في PowerShell 5.1 بـ [[Cannot validate argument on parameter 'ArgumentList'.]]. سؤال UAC نفسه ورسالة الإلغاء من وثائق Microsoft.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة عادية: [[net helpmsg 5]] و [[net helpmsg 740]]. وبعدين اكتب لكل رقم أمرين من الوحدة اللي فاتت بيرجّعوه.`, done: R`[[Access is denied.]] و [[The requested operation requires elevation.]]. الـ 5: [[net session]] ([[System error 5 has occurred.]]) و [[fltmc]] ([[0x80070005]]). والـ 740: [[DISM /Online ...]] ([[Error: 740]]) وتشغيل [[diskpart.exe]] من غير ShellExecute.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل أول ٣ سطور في المثال في نافذة عادية وفي نافذة أدمن (Ctrl+Shift+Enter)، وحط النتايج في جدول.`, done: R`العادية: [[Medium]] و [[NOT ADMIN]] و [[False]]، والأدمن: [[High]] و [[ADMIN]] و [[True]]. والنافذة الأدمن عنوانها بيبدأ بـ [[Administrator:]] وبتبدأ في [[C:\Windows\System32]] (ناتج النافذة الأدمن من درس whoami /groups /priv ووثائق Microsoft).` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت فيه [[powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs"]] بيشتغل لما تبعتله argument، ولما تدوس عليه مرتين مبيطلبش أدمن ومبيعملش حاجة. جرّب السطر في PowerShell 5.1 من غير [[-Verb RunAs]] و [[-ArgumentList '']] على ملف وهمي عشان تشوف السبب من غير UAC.`, done: R`طلع [[Cannot validate argument on parameter 'ArgumentList'. The argument is null or empty.]]: الدوس مرتين = من غير arguments. الإصلاح [[set "PSARGS="]] و [[if not "%~1"=="" set "PSARGS=-ArgumentList '%*'"]] وتحط [[%PSARGS%]] مكانها، والسطر من غير arguments بيطلع من غير [[-ArgumentList]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** خلّي السكربت اللي بيرفع نفسه «قابل للتجربة»: متغير [[DRYRUN]] بيخلي سطر الـ powershell يتطبع بدل ما يتنفذ. جرّبه من فولدر اسمه فيه مسافة، بـ argument ومن غيره.`, done: R`مع [[--verbose]] طبع [[-ArgumentList '--verbose']] والمسار الكامل بالمسافة جوه [[' ']]، ومن غير arguments السطر مفيهوش [[-ArgumentList]]. ومفيش UAC ظهر في الحالتين.` },
-            { lvl: 'تحدي', t: R`**مسألة:** النسخة الأدمن من السكربت بتفتح في [[C:\Windows\System32]]، وجواه [[type config.txt]] (ملف جنب السكربت). إيه اللي هيحصل؟ وصلّحه بسطر واحد يشتغل في الحالتين.`, done: R`[[type config.txt]] هيدوّر في System32 ويطبع [[The system cannot find the file specified.]]. الإصلاح [[cd /d "%~dp0"]] بعد [[setlocal]]: [[%~dp0]] فولدر السكربت (درس %~dp0 و %~nx1)، و [[/d]] لو على درايف تاني. جرّبته بـ [[call "lab tools\usecfg.bat"]] من الفولدر اللي فوقه: طبع محتوى [[config.txt]] ([[cfg-ok]]).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** من نافذة عادية: [[net helpmsg 5]] و [[net helpmsg 740]]. وبعدين اكتب لكل رقم أمرين من الوحدة اللي فاتت بيرجّعوه.`, done: R`[[Access is denied.]] و [[The requested operation requires elevation.]]. الـ 5: [[net session]] ([[System error 5 has occurred.]]) و [[fltmc]] ([[0x80070005]]). والـ 740: [[DISM /Online ...]] ([[Error: 740]]) وتشغيل [[diskpart.exe]] من غير ShellExecute.`, sol: R`~~~cmd
+net helpmsg 5
+net helpmsg 740
+fltmc
+~~~
+
+~~~text الناتج (نافذة عادية)
+
+Access is denied.
+
+
+The requested operation requires elevation.
+
+Filter listing failed with error: 0x80070005
+Access is denied.
+~~~
+
+| الرقم | المعنى | أمثلة من الوحدة اللي فاتت |
+|---|---|---|
+| 5 | Access is denied: الصلاحية مش موجودة | [[net session]] ([[System error 5 has occurred.]])، و [[fltmc]] ([[0x80070005]] = 5 جوه HRESULT)، و [[fsutil dirty query C:]] ([[Error 5]]) |
+| 740 | محتاج elevation: البرنامج نفسه بيطلب أدمن | [[DISM /Online /Cleanup-Image /CheckHealth]] ([[Error: 740]])، وأي exe عليه manifest «requireAdministrator» زي [[diskpart.exe]] لو اتشغّل من غير ShellExecute |
+
+الفرق: 5 = حاولت وويندوز رفض. 740 = البرنامج مرضيش يبدأ أصلًا لأنه عارف إنه محتاج أدمن.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل أول ٣ سطور في المثال في نافذة عادية وفي نافذة أدمن (Ctrl+Shift+Enter)، وحط النتايج في جدول.`, done: R`العادية: [[Medium]] و [[NOT ADMIN]] و [[False]]، والأدمن: [[High]] و [[ADMIN]] و [[True]]. والنافذة الأدمن عنوانها بيبدأ بـ [[Administrator:]] وبتبدأ في [[C:\Windows\System32]] (ناتج النافذة الأدمن من درس whoami /groups /priv ووثائق Microsoft).`, sol: R`~~~cmd
+whoami /groups | findstr /c:"Mandatory Level"
+net session >nul 2>&1 && echo ADMIN || echo NOT ADMIN
+powershell -NoProfile -Command "([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)"
+~~~
+
+| | نافذة عادية (اتجرّبت) | نافذة أدمن (من الوثائق) |
+|---|---|---|
+| المستوى | [[Medium Mandatory Level]] | [[High Mandatory Level]] |
+| net session | [[NOT ADMIN]] | [[ADMIN]] |
+| IsInRole | [[False]] | [[True]] |
+| العنوان | [[Command Prompt]] | [[Administrator: Command Prompt]] |
+| الفولدر اللي بتبدأ فيه | [[C:\Users\ali]] | [[C:\Windows\System32]] |
+
+[[IsInRole]] بيرجّع [[False]] في النافذة العادية حتى والحساب أدمن، لأنه بيسأل التوكن الحالي (المتصفّى) مش الحساب.
+
+(النافذة الأدمن متجرّبتش هنا، لأنها محتاجة موافقة UAC.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت فيه [[powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs"]] بيشتغل لما تبعتله argument، ولما تدوس عليه مرتين مبيطلبش أدمن ومبيعملش حاجة. جرّب السطر في PowerShell 5.1 من غير [[-Verb RunAs]] و [[-ArgumentList '']] على ملف وهمي عشان تشوف السبب من غير UAC.`, done: R`طلع [[Cannot validate argument on parameter 'ArgumentList'. The argument is null or empty.]]: الدوس مرتين = من غير arguments. الإصلاح [[set "PSARGS="]] و [[if not "%~1"=="" set "PSARGS=-ArgumentList '%*'"]] وتحط [[%PSARGS%]] مكانها، والسطر من غير arguments بيطلع من غير [[-ArgumentList]].`, sol: R`~~~cmd
+powershell -NoProfile -Command "Start-Process -FilePath 'C:\nosuch\x.bat' -ArgumentList ''"
+~~~
+
+~~~text الناتج (PowerShell 5.1)
+Start-Process : Cannot validate argument on parameter 'ArgumentList'. The argument is null or empty. Provide an
+argument that is not null or empty, and then try the command again.
+~~~
+
+- لما تدوس على السكربت مرتين مفيش arguments، فـ [[%*]] فاضي، والسطر بيبقى [[-ArgumentList '']]. PowerShell بيرفض قيمة فاضية للباراميتر ده وبيقف قبل ما يطلب UAC.
+- **التصليح:** متكتبش [[-ArgumentList]] خالص لو مفيش arguments:
+
+~~~batch
+set "PSARGS="
+if not "%~1"=="" set "PSARGS=-ArgumentList '%*'"
+powershell -NoProfile -Command "Start-Process -FilePath '%~f0' %PSARGS% -Verb RunAs"
+~~~
+
+جرّبته في التمرين اللي جاي بوضع [[DRYRUN]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** خلّي السكربت اللي بيرفع نفسه «قابل للتجربة»: متغير [[DRYRUN]] بيخلي سطر الـ powershell يتطبع بدل ما يتنفذ. جرّبه من فولدر اسمه فيه مسافة، بـ argument ومن غيره.`, done: R`مع [[--verbose]] طبع [[-ArgumentList '--verbose']] والمسار الكامل بالمسافة جوه [[' ']]، ومن غير arguments السطر مفيهوش [[-ArgumentList]]. ومفيش UAC ظهر في الحالتين.`, sol: R`~~~batch elevate.bat
+@echo off
+setlocal
+net session >nul 2>&1 && goto admin
+set "PSARGS="
+if not "%~1"=="" set "PSARGS=-ArgumentList '%*'"
+if defined DRYRUN (echo powershell -NoProfile -Command "Start-Process -FilePath '%~f0' %PSARGS% -Verb RunAs"& exit /b 0)
+powershell -NoProfile -Command "Start-Process -FilePath '%~f0' %PSARGS% -Verb RunAs"
+if errorlevel 1 (echo cancelled& exit /b 1)
+exit /b 0
+:admin
+cd /d "%~dp0"
+echo running as admin in %cd%
+~~~
+
+~~~text الناتج (السكربت في فولدر "lab tools")
+> set DRYRUN=1& call "lab tools\elevate.bat" --verbose
+powershell -NoProfile -Command "Start-Process -FilePath 'C:\scratch\u12lab\lab tools\elevate.bat' -ArgumentList '--verbose' -Verb RunAs"
+> set DRYRUN=1& call "lab tools\elevate.bat"
+powershell -NoProfile -Command "Start-Process -FilePath 'C:\scratch\u12lab\lab tools\elevate.bat'  -Verb RunAs"
+~~~
+
+- [[%~f0]] = المسار الكامل للسكربت نفسه، والمسافة في [[lab tools]] محمية جوه [[' ']] (علامات PowerShell).
+- من غير arguments فيه مسافتين مكان [[%PSARGS%]] الفاضي، ومفيش [[-ArgumentList]] خالص.
+- **[[DRYRUN]]** بيطبع السطر بدل ما ينفّذه: تجرّب بيه منطق السكربت كله من غير ما UAC يظهر.
+- **حدود:** argument فيه [[']] (زي [[it's]]) هيبوّظ السطر، لأنه هيقفل علامة PowerShell. لو محتاج ده، ابعت الـ arguments كملف.` },
+            { lvl: 'تحدي', t: R`**مسألة:** النسخة الأدمن من السكربت بتفتح في [[C:\Windows\System32]]، وجواه [[type config.txt]] (ملف جنب السكربت). إيه اللي هيحصل؟ وصلّحه بسطر واحد يشتغل في الحالتين.`, done: R`[[type config.txt]] هيدوّر في System32 ويطبع [[The system cannot find the file specified.]]. الإصلاح [[cd /d "%~dp0"]] بعد [[setlocal]]: [[%~dp0]] فولدر السكربت (درس %~dp0 و %~nx1)، و [[/d]] لو على درايف تاني. جرّبته بـ [[call "lab tools\usecfg.bat"]] من الفولدر اللي فوقه: طبع محتوى [[config.txt]] ([[cfg-ok]]).`, sol: R`~~~batch lab tools\nocd.bat
+@echo off
+type config.txt
+~~~
+
+~~~batch lab tools\usecfg.bat
+@echo off
+setlocal
+cd /d "%~dp0"
+type config.txt
+~~~
+
+~~~text الناتج (config.txt جنب السكربتين فيه cfg-ok، والتشغيل من الفولدر اللي فوق)
+> call "lab tools\nocd.bat"
+The system cannot find the file specified.
+> call "lab tools\usecfg.bat"
+cfg-ok
+~~~
+
+- النسخة الأدمن بتبدأ في [[C:\Windows\System32]]، فـ [[type config.txt]] بيدوّر هناك. نفس اللي حصل هنا لما شغّلت السكربت من فولدر تاني.
+- **[[cd /d "%~dp0"]]**: [[%~dp0]] = درايف وفولدر السكربت نفسه، و [[/d]] بيغيّر الدرايف كمان لو السكربت على D. بعد السطر ده كل المسارات النسبية بتتحسب من جنب السكربت، مهما اتشغّل منين.
+- بعد [[setlocal]] عشان الـ [[cd]] يرجع لما السكربت يخلص لو اتنادى بـ [[call]].` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off
@@ -1462,11 +2512,128 @@ fltmc says not admin
 
 اتجرّب على ويندوز 11 في CMD عادي. ناتج نافذة الأدمن ([[There are no entries in the list.]] و 0) وفشل [[net session]] لما خدمة Server مقفولة من وثائق Microsoft، ومتجرّبوش هنا.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net session]] من نافذة عادية، وبعده [[echo %errorlevel%]] على سطر لوحده. ليه الرقم مش 5 مع إن الرسالة بتقول error 5؟`, done: R`[[System error 5 has occurred.]] و [[Access is denied.]] و [[2]]. [[net]] بيرجّع 2 لأي خطأ، والـ 5 في الرسالة بس، فـ [[if %errorlevel%==5]] عمره ما هيتحقق.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[net session >nul 2>&1 & if %errorlevel%==0 (echo admin) else (echo user)]] على سطر واحد في أول ملف [[.bat]]. من نافذة عادية طبع إيه؟ صلّحه بطريقتين.`, done: R`طبع [[admin]] غلط: [[%errorlevel%]] اتفك 0 قبل ما [[net session]] يشتغل. الإصلاح [[net session >nul 2>&1 && (echo admin) || (echo user)]]، أو الفحص على سطر و [[if errorlevel 1]] على السطر اللي بعده. الاتنين طبعوا [[user]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[need-admin.bat]] صغير بيتنادى بـ [[call need-admin.bat || exit /b 1]] من أي سكربت: بيعمل الفحص بطريقتين ([[net session]] ولو فشل [[whoami /groups]] بـ [[S-1-16-12288]])، ويطبع رسالة واضحة، ويرجّع 0 أو 1.`, done: R`من نافذة عادية طبع رسالتك وخرج بـ 1، والسكربت اللي ناداه وقف عند السطر ده ومكمّلش. واتأكدت إن الطريقتين اتفقوا ([[NOT ADMIN]] و [[NOT HIGH]]).` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل التلات فحوصات ([[net session]] و [[fltmc]] و [[whoami /groups]] مع [[S-1-16-12288]]) واطبع errorlevel كل واحد على سطر لوحده.`, done: R`من نافذة عادية: net session 2، و fltmc 1 (برسالة [[Filter listing failed with error: 0x80070005]])، و findstr 1. التلاتة بيقولوا «مش أدمن» بأكواد مختلفة، فقارن بـ [[if errorlevel 1]] مش برقم معيّن.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-need-admin.bat]] بيشغّل [[need-admin.bat]] ويقارن الكود باللي متوقعه حسب مستوى النافذة (من [[whoami /groups]])، ويطبع PASS أو FAIL. شغّله في النافذة العادية، والأدمن لو متاحة.`, done: R`في النافذة العادية [[PASS (expected 1, got 1)]]، وفي نافذة الأدمن المتوقع 0. ولو بوّظت [[need-admin.bat]] بالفخ بتاع [[%errorlevel%]] على نفس السطر، الاختبار طلّع FAIL في النافذة العادية.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[net session]] من نافذة عادية، وبعده [[echo %errorlevel%]] على سطر لوحده. ليه الرقم مش 5 مع إن الرسالة بتقول error 5؟`, done: R`[[System error 5 has occurred.]] و [[Access is denied.]] و [[2]]. [[net]] بيرجّع 2 لأي خطأ، والـ 5 في الرسالة بس، فـ [[if %errorlevel%==5]] عمره ما هيتحقق.`, sol: R`~~~batch ns1.bat
+@echo off
+net session
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (نافذة عادية)
+System error 5 has occurred.
+
+Access is denied.
+
+errorlevel=2
+~~~
+
+[[net]] كله بيرجّع [[2]] لأي خطأ، والرقم الحقيقي (5) في الرسالة بس (نفس اللي في net user و net use). فـ [[if %errorlevel%==5]] عمره ما هيتحقق. افحص نجح أو فشل: [[if errorlevel 1]] أو [[||]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[net session >nul 2>&1 & if %errorlevel%==0 (echo admin) else (echo user)]] على سطر واحد في أول ملف [[.bat]]. من نافذة عادية طبع إيه؟ صلّحه بطريقتين.`, done: R`طبع [[admin]] غلط: [[%errorlevel%]] اتفك 0 قبل ما [[net session]] يشتغل. الإصلاح [[net session >nul 2>&1 && (echo admin) || (echo user)]]، أو الفحص على سطر و [[if errorlevel 1]] على السطر اللي بعده. الاتنين طبعوا [[user]].`, sol: R`~~~batch ns2.bat
+@echo off
+net session >nul 2>&1 & if %errorlevel%==0 (echo admin) else (echo user)
+~~~
+
+~~~text الناتج (نافذة عادية)
+admin
+~~~
+
+غلط: [[%errorlevel%]] اتفك لما CMD قرا السطر، وكان 0 وقتها.
+
+~~~batch ns2b.bat
+@echo off
+net session >nul 2>&1 && (echo admin) || (echo user)
+net session >nul 2>&1
+if errorlevel 1 (echo user) else (echo admin)
+~~~
+
+~~~text الناتج
+user
+user
+~~~
+
+- **الطريقة ١:** [[&&]] و [[||]] بيشوفوا نتيجة الأمر وقت التنفيذ.
+- **الطريقة ٢:** الفحص على سطر لوحده. و [[if errorlevel 1]] نفسها بتتقري وقت التنفيذ (مش [[%...%]])، فكانت هتشتغل حتى على نفس السطر. بس سطرين أوضح.
+- **فخ في الطريقة ١:** لو الأمر اللي بعد [[&&]] نفسه فشل، [[||]] هتشتغل كمان. [[echo]] مبيفشلش، فهنا آمن.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[need-admin.bat]] صغير بيتنادى بـ [[call need-admin.bat || exit /b 1]] من أي سكربت: بيعمل الفحص بطريقتين ([[net session]] ولو فشل [[whoami /groups]] بـ [[S-1-16-12288]])، ويطبع رسالة واضحة، ويرجّع 0 أو 1.`, done: R`من نافذة عادية طبع رسالتك وخرج بـ 1، والسكربت اللي ناداه وقف عند السطر ده ومكمّلش. واتأكدت إن الطريقتين اتفقوا ([[NOT ADMIN]] و [[NOT HIGH]]).`, sol: R`~~~batch need-admin.bat
+@echo off
+net session >nul 2>&1 && exit /b 0
+whoami /groups | findstr /c:"S-1-16-12288" >nul && exit /b 0
+echo This script needs an admin window: right click CMD - Run as administrator
+exit /b 1
+~~~
+
+~~~batch job.bat
+@echo off
+call need-admin.bat || exit /b 1
+echo doing admin work
+~~~
+
+~~~batch ns3b.bat
+@echo off
+net session >nul 2>&1 && (echo ADMIN) || (echo NOT ADMIN)
+whoami /groups | findstr /c:"S-1-16-12288" >nul && (echo HIGH) || (echo NOT HIGH)
+~~~
+
+~~~text الناتج (نافذة عادية)
+> job.bat
+This script needs an admin window: right click CMD - Run as administrator
+(exit 1)
+> ns3b.bat
+NOT ADMIN
+NOT HIGH
+~~~
+
+- **ليه طريقتين:** [[net session]] بيحتاج خدمة [[Server]] (LanmanServer) شغالة. على جهاز الخدمة دي واقفة فيه، هيقول «مش أدمن» حتى من نافذة أدمن. [[whoami /groups]] مبيعتمدش على أي خدمة.
+- [[job.bat]] وقف عند أول سطر و [[doing admin work]] متطبعتش: [[call ... || exit /b 1]] بيخرج بـ 1 لو [[need-admin.bat]] رجّع 1.
+- الطريقتين اتفقوا: [[NOT ADMIN]] و [[NOT HIGH]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل التلات فحوصات ([[net session]] و [[fltmc]] و [[whoami /groups]] مع [[S-1-16-12288]]) واطبع errorlevel كل واحد على سطر لوحده.`, done: R`من نافذة عادية: net session 2، و fltmc 1 (برسالة [[Filter listing failed with error: 0x80070005]])، و findstr 1. التلاتة بيقولوا «مش أدمن» بأكواد مختلفة، فقارن بـ [[if errorlevel 1]] مش برقم معيّن.`, sol: R`~~~batch ns4.bat
+@echo off
+net session >nul 2>&1
+echo net session=%errorlevel%
+fltmc >nul 2>&1
+echo fltmc=%errorlevel%
+whoami /groups | findstr /c:"S-1-16-12288" >nul
+echo findstr=%errorlevel%
+~~~
+
+~~~text الناتج (نافذة عادية)
+net session=2
+fltmc=1
+findstr=1
+~~~
+
+- [[net session]] = 2 (كود [[net]] لأي خطأ).
+- [[fltmc]] = 1، والرسالة كانت [[Filter listing failed with error: 0x80070005]]. [[fltmc]] بيعرض درايفرات الفلاتر (antivirus والتشفير) ومحتاج أدمن.
+- [[findstr]] = 1 = ملقاش High.
+- التلاتة قالوا «مش أدمن» بتلات أرقام مختلفة. فالمقارنة الصح [[if errorlevel 1]] أو [[||]] (أي حاجة غير صفر)، مش [[==2]] أو [[==1]].` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[test-need-admin.bat]] بيشغّل [[need-admin.bat]] ويقارن الكود باللي متوقعه حسب مستوى النافذة (من [[whoami /groups]])، ويطبع PASS أو FAIL. شغّله في النافذة العادية، والأدمن لو متاحة.`, done: R`في النافذة العادية [[PASS (expected 1, got 1)]]، وفي نافذة الأدمن المتوقع 0. ولو بوّظت [[need-admin.bat]] بالفخ بتاع [[%errorlevel%]] على نفس السطر، الاختبار طلّع FAIL في النافذة العادية.`, sol: R`~~~batch test-need-admin.bat
+@echo off
+setlocal
+set "WANT=1"
+whoami /groups | findstr /c:"S-1-16-12288" >nul && set "WANT=0"
+rem start need-admin.bat with errorlevel 0, so a stale value can't hide a bug
+(call )
+call "%~dp0need-admin.bat" >nul
+set "GOT=%errorlevel%"
+if "%GOT%"=="%WANT%" (echo PASS ^(expected %WANT%, got %GOT%^)& exit /b 0)
+echo FAIL (expected %WANT%, got %GOT%)
+exit /b 1
+~~~
+
+~~~text الناتج (نافذة عادية)
+> test-need-admin.bat
+PASS (expected 1, got 1)
+> (need-admin.bat اتبوّظ: net session >nul 2>&1 & if %errorlevel%==0 exit /b 0)
+> test-need-admin.bat
+FAIL (expected 1, got 0)
+> (رجّعته)
+> test-need-admin.bat
+PASS (expected 1, got 1)
+~~~
+
+- **المتوقع** من [[whoami /groups]]: High = 0، غير كده 1.
+- **[[(call )]]** (call ومسافة جوه أقواس) بيخلي errorlevel صفر.
+
+**فخ ظهر في التجربة:** النسخة الأولى من الاختبار مكانش فيها [[(call )]]، والنسخة البايظة **نجحت** ([[PASS]]). السبب إن [[findstr]] اللي قبلها ملقاش High فساب errorlevel = 1. والنسخة البايظة بتقرا [[%errorlevel%]] القديم وقت قراية السطر، فلقت 1 وخرجت بـ 1 بالصدفة. يعني الغلطة بتستخبى أو تبان حسب الأمر اللي اتنفّذ قبلها. لما الاختبار بقى يصفّر الكود قبل [[call]]، النسخة البايظة طلعت 0 والاختبار مسكها. القاعدة: الاختبار لازم يجهّز الحالة اللي تكشف الغلطة، مش يسيبها للصدفة.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off
@@ -1636,11 +2803,136 @@ cmdkey /delete:fileserver01
 
 اتجرّب على ويندوز 11 في CMD عادي بأسامي مخترعة. [[/add]] و [[/generic]] و [[/delete]] من وثائق Microsoft و [[cmdkey /?]]، ومتشغّلوش عشان ميغيّروش الحسابات المحفوظة.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[cmdkey /list:labsrv01.invalid]] وبعدها [[echo %errorlevel%]] على سطر لوحده. وبعدين [[cmdkey /nosuch]].`, done: R`الأول [[* NONE *]] و errorlevel **0**، والتاني [[The command line parameters are incorrect.]] والمساعدة و 1. فـ «مش موجود» مش error عند cmdkey.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز سطور [[/add]] و [[/generic]] من المساعدة: [[cmdkey /? | findstr /i "/add /generic"]]. إيه اللي طلع؟ صلّحه.`, done: R`طلع [[FINDSTR: /a ignored]] و [[FINDSTR: /d ignored]] و [[FINDSTR: /g ignored]] وغيرهم: findstr فهم كل كلمة بتبدأ بـ [[/]] كسويتش. الصح [[findstr /i /c:"/add" /c:"/generic"]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[has-cred.bat NAME]] بيطبع «saved» ويخرج بـ 0 لو الحساب موجود، و «not saved» و 1 لو مش موجود، من [[findstr /c:"* NONE *"]] على ناتج [[/list:]]، ومبيطبعش أي حاجة تانية من الناتج.`, done: R`[[has-cred.bat labsrv01.invalid]] طبع [[not saved]] و errorlevel 1، ومن غير argument طبع رسالة الاستخدام و 2. ولو جرّبته على اسم موجود عندك بيطبع [[saved]] بس من غير اليوزر.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** من غير ما تطبع الأسامي، اعرف أنواع الحسابات المحفوظة عندك: [[cmdkey /list | findstr /c:"Type:"]] و [[cmdkey /list | findstr /c:"persistence" /c:"logon only"]].`, done: R`على جهاز التجربة الأنواع كانت [[Type: Generic]] بس (حسابات برامج زي git)، وفي حسابات [[Local machine persistence]] وحسابات [[Saved for this logon only]]. وكتبت إن الأسامي نفسها متطبعتش.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox: [[cmdkey /add:labsrv01.invalid /user:LAB\ali /pass]] (اكتب أي باسورد)، و [[cmdkey /list:labsrv01.invalid]]، و [[cmdkey /delete:labsrv01.invalid]]، و [[/list:]] تاني.`, done: R`بعد الإضافة [[Target: Domain:target=labsrv01.invalid]] و [[Type: Domain Password]] و [[User: LAB\ali]]، والباسورد مش ظاهر، وبعد المسح [[* NONE *]]. (الخطوات والشكل من وثائق Microsoft، ومتجرّبتش على جهاز التجربة.)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[cmdkey /list:labsrv01.invalid]] وبعدها [[echo %errorlevel%]] على سطر لوحده. وبعدين [[cmdkey /nosuch]].`, done: R`الأول [[* NONE *]] و errorlevel **0**، والتاني [[The command line parameters are incorrect.]] والمساعدة و 1. فـ «مش موجود» مش error عند cmdkey.`, sol: R`~~~batch ck1.bat
+@echo off
+cmdkey /list:labsrv01.invalid
+echo errorlevel=%errorlevel%
+cmdkey /nosuch >nul
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+
+Currently stored credentials for labsrv01.invalid:
+
+* NONE *
+errorlevel=0
+errorlevel=1
+~~~
+
+و [[cmdkey /nosuch]] من غير [[>nul]] طبع:
+
+~~~text
+The command line parameters are incorrect.
+
+The syntax of this command is:
+
+CMDKEY [{/add | /generic}:targetname {/smartcard | /user:username {/pass{:password}}} | /delete{:targetname | /ras} | /list{:targetname}]
+...
+~~~
+
+- «مفيش حساب محفوظ للاسم ده» مش خطأ عند [[cmdkey]]: نتيجة بحث فاضية بكود [[0]]. الخطأ ([[1]]) لما الأمر نفسه مكتوب غلط.
+- فالفحص يبقى على النص [[* NONE *]] (تمرين ٣)، مش على الكود.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز سطور [[/add]] و [[/generic]] من المساعدة: [[cmdkey /? | findstr /i "/add /generic"]]. إيه اللي طلع؟ صلّحه.`, done: R`طلع [[FINDSTR: /a ignored]] و [[FINDSTR: /d ignored]] و [[FINDSTR: /g ignored]] وغيرهم: findstr فهم كل كلمة بتبدأ بـ [[/]] كسويتش. الصح [[findstr /i /c:"/add" /c:"/generic"]].`, sol: R`~~~cmd
+cmdkey /? | findstr /i "/add /generic"
+~~~
+
+~~~text الناتج
+FINDSTR: /a ignored
+FINDSTR: /d ignored
+FINDSTR: /d ignored
+FINDSTR: /  ignored
+FINDSTR: // ignored
+FINDSTR: /g ignored
+FINDSTR: /c ignored
+FINDSTR: Bad command line
+~~~
+
+[[findstr]] بيقرا أي كلمة بتبدأ بـ [[/]] كـ switch، حتى جوه علامات التنصيص. فـ [[/add]] بقت [[/a]] و [[/d]] و [[/d]]، ووقع في الآخر بـ [[Bad command line]] (كود 2). التصليح:
+
+~~~cmd
+cmdkey /? | findstr /i /c:"/add" /c:"/generic"
+~~~
+
+~~~text الناتج
+CMDKEY [{/add | /generic}:targetname {/smartcard | /user:username {/pass{:password}}} | /delete{:targetname | /ras} | /list{:targetname}]
+     cmdkey /add:targetname /user:username /pass:password
+     cmdkey /add:targetname /user:username /pass
+     cmdkey /add:targetname /user:username
+     cmdkey /add:targetname /smartcard
+     The /add switch may be replaced by /generic to create generic credentials
+~~~
+
+[[/c:"..."]] بيقول لـ [[findstr]] صريح «ده نص»، فالـ [[/]] جواه مبيتقريش كـ switch.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[has-cred.bat NAME]] بيطبع «saved» ويخرج بـ 0 لو الحساب موجود، و «not saved» و 1 لو مش موجود، من [[findstr /c:"* NONE *"]] على ناتج [[/list:]]، ومبيطبعش أي حاجة تانية من الناتج.`, done: R`[[has-cred.bat labsrv01.invalid]] طبع [[not saved]] و errorlevel 1، ومن غير argument طبع رسالة الاستخدام و 2. ولو جرّبته على اسم موجود عندك بيطبع [[saved]] بس من غير اليوزر.`, sol: R`~~~batch has-cred.bat
+@echo off
+setlocal
+if "%~1"=="" (echo usage: has-cred.bat TARGET& exit /b 2)
+cmdkey /list:"%~1" | findstr /c:"* NONE *" >nul && (echo not saved& exit /b 1)
+echo saved
+exit /b 0
+~~~
+
+~~~text الناتج
+> has-cred.bat labsrv01.invalid
+not saved                    (exit 1)
+> has-cred.bat
+usage: has-cred.bat TARGET   (exit 2)
+~~~
+
+- [[>nul]] بعد [[findstr]] بيخفي ناتج [[cmdkey]] كله، فمفيش اسم يوزر بيتطبع حتى لو الحساب موجود.
+- [[findstr /c:"* NONE *"]]: النجمة هنا حرف عادي لأن [[/c:]] من غير [[/r]] بيدوّر على النص حرفيًا.
+- لو الحساب موجود، [[findstr]] مبيلاقيش [[* NONE *]] فبيكمّل لـ [[echo saved]].
+
+(اتجرّب على اسم مش محفوظ بس. حالة «saved» منطقها من شكل الناتج في الوثائق، ومش هطبع حسابات حقيقية من جهاز التجربة.)` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** من غير ما تطبع الأسامي، اعرف أنواع الحسابات المحفوظة عندك: [[cmdkey /list | findstr /c:"Type:"]] و [[cmdkey /list | findstr /c:"persistence" /c:"logon only"]].`, done: R`على جهاز التجربة الأنواع كانت [[Type: Generic]] بس (حسابات برامج زي git)، وفي حسابات [[Local machine persistence]] وحسابات [[Saved for this logon only]]. وكتبت إن الأسامي نفسها متطبعتش.`, sol: R`~~~cmd
+cmdkey /list | find /c "Target:"
+cmdkey /list | findstr /c:"Type:" | sort
+cmdkey /list | findstr /c:"persistence" /c:"logon only" | sort
+~~~
+
+~~~text الناتج (جهاز التجربة، ملخص بدل ١٧ سطر متكرر)
+17
+Type: Generic          ← ١٧ مرة
+Local machine persistence    ← ١٢ مرة
+Saved for this logon only    ← مرتين
+~~~
+
+- كل الحسابات [[Generic]]: حسابات برامج (git و VS Code والمتصفح بيحفظوا توكنات هنا)، مش حسابات دخول ويندوز على سيرفرات ([[Domain Password]]).
+- [[Local machine persistence]]: محفوظ لحد ما يتمسح، وبيرجع بعد الـ restart.
+- [[Saved for this logon only]]: بيتمسح لما تعمل sign out.
+- ١٢ + ٢ = ١٤ من ١٧: التلاتة الباقيين مالهمش سطر من النوعين دول في الناتج.
+- الأمر ده مطبعش ولا اسم ولا target، وده المطلوب لما تبعت تقرير لحد.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** في Windows Sandbox: [[cmdkey /add:labsrv01.invalid /user:LAB\ali /pass]] (اكتب أي باسورد)، و [[cmdkey /list:labsrv01.invalid]]، و [[cmdkey /delete:labsrv01.invalid]]، و [[/list:]] تاني.`, done: R`بعد الإضافة [[Target: Domain:target=labsrv01.invalid]] و [[Type: Domain Password]] و [[User: LAB\ali]]، والباسورد مش ظاهر، وبعد المسح [[* NONE *]]. (الخطوات والشكل من وثائق Microsoft، ومتجرّبتش على جهاز التجربة.)`, sol: R`~~~cmd
+rem في Windows Sandbox:
+cmdkey /add:labsrv01.invalid /user:LAB\ali /pass
+cmdkey /list:labsrv01.invalid
+cmdkey /delete:labsrv01.invalid
+cmdkey /list:labsrv01.invalid
+~~~
+
+~~~text المتوقع (من وثائق Microsoft لـ cmdkey)
+Enter the password for 'LAB\ali' to connect to 'labsrv01.invalid':
+CMDKEY: Credential added successfully.
+
+Currently stored credentials for labsrv01.invalid:
+
+    Target: Domain:target=labsrv01.invalid
+    Type: Domain Password
+    User: LAB\ali
+
+CMDKEY: Credential deleted successfully.
+
+Currently stored credentials for labsrv01.invalid:
+
+* NONE *
+~~~
+
+- [[/pass]] من غير قيمة = اسألني. [[/pass:abc]] بيحط الباسورد في الـ history، فبلاش.
+- الباسورد عمره ما بيتعرض في [[/list]]: [[cmdkey]] بيكتب بس، وبيقرا الأسامي.
+- [[Domain Password]] (من [[/add]]) بيستخدمه ويندوز لوحده لما توصل للسيرفر ده ([[net use]] و [[mstsc]]). [[/generic]] للبرامج اللي بتطلبه بالاسم.
+
+(متجرّبش على جهاز التجربة، لأنه بيكتب في Credential Manager الحقيقي.)` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off
@@ -1828,11 +3120,136 @@ gpresult /user labnosuch /r
 
 اتجرّب على ويندوز 11 Home في CMD عادي. [[/h]] و [[/x]] على Pro وتقارير الدومين و [[gpupdate /force]] من وثائق Microsoft.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** من [[gpresult /r /scope user]] طلّع ٣ إجابات: الجهاز على دومين؟ آخر مرة السياسات اتطبّقت إمتى؟ فيه GPO متطبّق؟`, done: R`على جهاز التجربة: [[Standalone Workstation]] (لأ)، والوقت في سطر [[Last time Group Policy was applied]]، و [[Applied Group Policy Objects]] تحتها [[N/A]]. على جهاز شركة هتلاقي [[Member Workstation]] وأسامي GPOs.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** من نافذة عادية: [[gpresult /r /scope computer]]، و [[gpresult /h gp.html]]، و [[gpresult /user labnosuch /r]]، و errorlevel كل واحد على سطر لوحده.`, done: R`[[ERROR: Access Denied.]] و 1، و (على Home) [[ERROR: Invalid argument/option - '/h'.]] و 1، و [[INFO: The user "labnosuch" does not have RSoP data.]] و **0**. التالت مش فشل عند gpresult.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** قارن قسم الجروبات في [[gpresult /r /scope user]] بـ [[whoami /groups | findstr /c:"Mandatory Level"]] في نفس النافذة.`, done: R`gpresult قال [[High Mandatory Level]] و whoami قال [[Medium Mandatory Level]]: gpresult بيقرا اللي اتسجّل وقت تطبيق السياسات، و whoami التوكن الحالي. فلـ «النافذة أدمن؟» whoami هو الصح.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت بيقرا التاريخ من أول التقرير: [[for /f "tokens=3" %%a in ('gpresult /r /scope user ^| findstr /c:"Created on"') do set "d=%%a"]] وبعدها بيقسّمه بـ [[/]] ويعمل [[set /a]] على الشهر، والحسبة بتطلع غلط. اعرف السبب بـ PowerShell.`, done: R`[[(Get-Content gp.txt | Select-String 'Created on').Line.ToCharArray() | ? { [int]$_ -gt 127 } | % { [int]$_ }]] طلّع [[8206]] ٣ مرات: حرف U+200E مخفي قبل كل رقم، فـ [[set /a]] بيقرا حاجة مش رقم. الحل تاخد التاريخ من [[%date%]] أو [[Get-Date]] بدل التقرير.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[policy-report.bat]] بيكتب في [[policy.txt]]: سطر [[OS Configuration]] و [[Last time]] و [[Domain Type]]، وعدد الـ GPOs المتطبّقة (السطور بين [[Applied Group Policy Objects]] والقسم اللي بعده من غير [[N/A]])، ولو النافذة أدمن يزوّد [[/scope computer]]، ولو النسخة فيها [[/h]] يعمل [[gp.html]] كمان.`, done: R`على Home من نافذة عادية: [[policy.txt]] فيه التلات سطور و «Applied GPOs: 0» و «computer scope: needs admin» و «HTML: not supported on this edition»، والسكربت خرج بـ 0 من غير ما يقع على أي خطوة.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** من [[gpresult /r /scope user]] طلّع ٣ إجابات: الجهاز على دومين؟ آخر مرة السياسات اتطبّقت إمتى؟ فيه GPO متطبّق؟`, done: R`على جهاز التجربة: [[Standalone Workstation]] (لأ)، والوقت في سطر [[Last time Group Policy was applied]]، و [[Applied Group Policy Objects]] تحتها [[N/A]]. على جهاز شركة هتلاقي [[Member Workstation]] وأسامي GPOs.`, sol: R`~~~cmd
+gpresult /r /scope user | findstr /c:"OS Configuration" /c:"Last time" /c:"Domain Type" /c:"Applied Group" /c:"N/A"
+~~~
+
+~~~text الناتج (جهاز التجربة)
+OS Configuration:            Standalone Workstation
+Site Name:                   N/A
+Roaming Profile:             N/A
+    Last time Group Policy was applied: 12/22/2026 at 6:40:53 PM
+    Group Policy was applied from:      N/A
+    Domain Type:                        <Local Computer>
+    Applied Group Policy Objects
+        N/A
+~~~
+
+١. **دومين؟** لأ: [[Standalone Workstation]] و [[Domain Type: <Local Computer>]] و [[applied from: N/A]] (مفيش سيرفر).
+٢. **آخر تطبيق:** [[12/22/2026 at 6:40:53 PM]]. ده وقت الـ boot (نفس وقت حدث 6005 في درس wevtutil)، لأن السياسات المحلية بتتطبّق مع كل دخول.
+٣. **GPOs:** [[N/A]] = ولا واحدة. على جهاز شركة هتلاقي أسامي زي [[Default Domain Policy]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** من نافذة عادية: [[gpresult /r /scope computer]]، و [[gpresult /h gp.html]]، و [[gpresult /user labnosuch /r]]، و errorlevel كل واحد على سطر لوحده.`, done: R`[[ERROR: Access Denied.]] و 1، و (على Home) [[ERROR: Invalid argument/option - '/h'.]] و 1، و [[INFO: The user "labnosuch" does not have RSoP data.]] و **0**. التالت مش فشل عند gpresult.`, sol: R`~~~batch gp2.bat
+@echo off
+gpresult /r /scope computer
+echo errorlevel=%errorlevel%
+gpresult /h gp.html
+echo errorlevel=%errorlevel%
+gpresult /user labnosuch /r
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (ويندوز 11 Home، نافذة عادية)
+ERROR: Access Denied.
+errorlevel=1
+ERROR: Invalid argument/option - '/h'.
+Type "GPRESULT /?" for usage.
+errorlevel=1
+INFO: The user "labnosuch" does not have RSoP data.
+errorlevel=0
+~~~
+
+- **[[/scope computer]]**: سياسات الجهاز محتاجة أدمن.
+- **[[/h]]**: نسخة Home مفيهاش تقرير HTML خالص (مش موجود في [[gpresult /?]] بتاعها). في Pro موجود.
+- **يوزر مش موجود**: [[INFO]] مش [[ERROR]]، وكود [[0]]. [[gpresult]] شايفها «ملقيتش بيانات». فسكربت بيعتمد على الكود هيفتكره نجح. افحص كلمة [[INFO:]] أو [[ERROR:]] في الناتج.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** قارن قسم الجروبات في [[gpresult /r /scope user]] بـ [[whoami /groups | findstr /c:"Mandatory Level"]] في نفس النافذة.`, done: R`gpresult قال [[High Mandatory Level]] و whoami قال [[Medium Mandatory Level]]: gpresult بيقرا اللي اتسجّل وقت تطبيق السياسات، و whoami التوكن الحالي. فلـ «النافذة أدمن؟» whoami هو الصح.`, sol: R`~~~cmd
+gpresult /r /scope user | findstr /c:"Mandatory Level"
+whoami /groups | findstr /c:"Mandatory Level"
+~~~
+
+~~~text الناتج (نفس النافذة العادية)
+        High Mandatory Level
+Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
+~~~
+
+- [[gpresult]] قال High والنافذة Medium. [[gpresult]] بيقرا الجروبات من بيانات RSoP اللي اتسجّلت وقت تطبيق السياسات (وقت الدخول، بالتوكن الكامل للحساب). [[whoami]] بيقرا التوكن اللي النافذة شغالة بيه **دلوقتي**.
+- فلسؤال «النافذة دي أدمن؟» [[whoami]] (أو [[net session]]) هو الصح. [[gpresult]] بيجاوب «إيه اللي اتطبّق على حسابك».` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت بيقرا التاريخ من أول التقرير: [[for /f "tokens=3" %%a in ('gpresult /r /scope user ^| findstr /c:"Created on"') do set "d=%%a"]] وبعدها بيقسّمه بـ [[/]] ويعمل [[set /a]] على الشهر، والحسبة بتطلع غلط. اعرف السبب بـ PowerShell.`, done: R`[[(Get-Content gp.txt | Select-String 'Created on').Line.ToCharArray() | ? { [int]$_ -gt 127 } | % { [int]$_ }]] طلّع [[8206]] ٣ مرات: حرف U+200E مخفي قبل كل رقم، فـ [[set /a]] بيقرا حاجة مش رقم. الحل تاخد التاريخ من [[%date%]] أو [[Get-Date]] بدل التقرير.`, sol: R`~~~cmd
+gpresult /r /scope user > gp.txt
+findstr /c:"Created on" gp.txt
+powershell -NoProfile -Command "(Get-Content gp.txt | Select-String 'Created on').Line.ToCharArray() | ? { [int]$_ -gt 127 } | % { [int]$_ }"
+~~~
+
+~~~text الناتج
+Created on ‎12/‎23/‎2026 at 6:30:55 AM
+8206
+8206
+8206
+~~~
+
+~~~batch gp4.bat
+@echo off
+for /f "tokens=3" %%a in ('findstr /c:"Created on" gp.txt') do set "d=%%a"
+for /f "tokens=1 delims=/" %%m in ("%d%") do set "m=%%m"
+set /a next=m+1
+echo month=[%m%] next=%next%
+~~~
+
+~~~text الناتج
+month=[‎12] next=1
+~~~
+
+- الحرف [[8206]] = U+200E (LEFT-TO-RIGHT MARK): حرف مخفي ٣ مرات، قبل الشهر واليوم والسنة. [[gpresult]] بيحطه عشان التاريخ يتعرض صح جنب نص عربي أو عبري. على الشاشة مش باين، بس موجود في الملف.
+- قيمة [[m]] في الناتج شكلها ١٢، بس [[set /a]] شاف حرف مش رقم في الأول، فاعتبر [[m]] **اسم متغير** مش رقم، ولقاه فاضي = 0، فـ [[next]] طلع 1 بدل 13.
+- **الكشف:** [[ToCharArray()]] بيفصّص النص حرف حرف، و [[-gt 127]] بيطلّع أي حرف مش ASCII.
+- **الحل:** خد التاريخ من مصدر نضيف: [[powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"]] أو [[%date%]] (بحذر من شكله، درس %time% و %date%)، مش من تقرير معمول للعرض.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[policy-report.bat]] بيكتب في [[policy.txt]]: سطر [[OS Configuration]] و [[Last time]] و [[Domain Type]]، وعدد الـ GPOs المتطبّقة (السطور بين [[Applied Group Policy Objects]] والقسم اللي بعده من غير [[N/A]])، ولو النافذة أدمن يزوّد [[/scope computer]]، ولو النسخة فيها [[/h]] يعمل [[gp.html]] كمان.`, done: R`على Home من نافذة عادية: [[policy.txt]] فيه التلات سطور و «Applied GPOs: 0» و «computer scope: needs admin» و «HTML: not supported on this edition»، والسكربت خرج بـ 0 من غير ما يقع على أي خطوة.`, sol: R`~~~batch policy-report.bat
+@echo off
+setlocal enabledelayedexpansion
+rem policy-report.bat [saved-gpresult.txt]   (the file is for testing the counting)
+set "OUT=%~dp0policy.txt"
+set "SRC=%~1"
+if not defined SRC (set "SRC=%TEMP%\gp-user.txt" & gpresult /r /scope user > "%TEMP%\gp-user.txt" 2>&1)
+> "%OUT%" echo Policy report %date% %time:~0,8%
+findstr /c:"OS Configuration" /c:"Last time Group Policy" /c:"Domain Type" "%SRC%" >> "%OUT%"
+set "state=0" & set "n=0"
+for /f "usebackq tokens=*" %%L in ("%SRC%") do (
+  set "line=%%L"
+  if "!state!"=="2" (
+    if "!line:~0,4!"=="The " (set "state=0") else if not "!line!"=="N/A" set /a n+=1
+  )
+  if "!state!"=="1" set "state=2"
+  if "!line!"=="Applied Group Policy Objects" set "state=1"
+)
+>> "%OUT%" echo Applied GPOs: !n!
+gpresult /r /scope computer >nul 2>&1
+if errorlevel 1 (>> "%OUT%" echo computer scope: needs admin) else (gpresult /r /scope computer >> "%OUT%")
+gpresult /h "%~dp0gp.html" /f >nul 2>&1
+if errorlevel 1 (>> "%OUT%" echo HTML: not supported on this edition or no rights) else (>> "%OUT%" echo HTML: gp.html)
+type "%OUT%"
+exit /b 0
+~~~
+
+~~~text الناتج (ويندوز 11 Home، نافذة عادية)
+Policy report Wed 12/23/2026  6:32:05
+OS Configuration:            Standalone Workstation
+    Last time Group Policy was applied: 12/22/2026 at 6:40:53 PM
+    Domain Type:                        <Local Computer>
+Applied GPOs: 0
+computer scope: needs admin
+HTML: not supported on this edition or no rights
+(exit 0)
+~~~
+
+~~~text اختبار العدّ: gp-fake.txt نسخة من التقرير، و N/A اتبدّلت بـ ٣ أسامي GPOs
+> policy-report.bat gp-fake.txt | findstr Applied
+Applied GPOs: 3
+~~~
+
+- **العدّ بحالات ([[state]]):** [[0]] = برّه القسم. لما يلاقي العنوان يبقى [[1]]. السطر اللي بعده (الشرط) يقلبه [[2]] من غير ما يتعدّ. وفي [[2]] بيعدّ أي سطر لحد ما يوصل لعنوان القسم اللي بعده (بيبدأ بـ [[The ]]).
+- [[tokens=*]] بيشيل المسافات من أول السطر، فالمقارنة [[=="N/A"]] شغالة رغم الإزاحة.
+
+**فخ ظهر في التجربة:** النسخة الأولى كانت بتقفل القسم عند أي سطر بيبدأ بـ [[-]]. بس أول سطر بعد العنوان هو الشرط نفسه ([[-----]])، فالقسم كان بيتقفل قبل ما يبدأ، والعدد [[0]] دايمًا. على Home العدد الصح أصلًا 0، فالغلطة مكانتش هتبان. ملف مزيف فيه ٣ GPOs كشفها، وبعد التصليح طلع [[3]]. وده سبب إن السكربت بياخد ملف اختياري: عشان تختبر حالة مش موجودة على جهازك.
+- كل خطوة ممكن تفشل ليها رسالة، والسكربت بيخرج بـ [[0]] في الآخر.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`cmd`, run: R`@echo off

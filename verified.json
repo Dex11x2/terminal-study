@@ -3460,9 +3460,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|Run as Administrator": {
-  "hash": "6c7733e3b381",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "da8f7ee9a211",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (DRYRUN, PS 5.1 ArgumentList error, cd /d fix; docs: UAC)"
  },
  "cmd|arp / route": {
   "hash": "7ffe6af1075e",
@@ -3530,9 +3530,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|cmdkey": {
-  "hash": "575785410baf",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "715e051f21c2",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (list/count forms; docs: /add /delete)"
  },
  "cmd|color": {
   "hash": "7a54b3d0931a",
@@ -3615,9 +3615,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|gpresult": {
-  "hash": "101d82ad1f66",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "1ef874fad591",
+  "date": "2026-12-23",
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|help و /?": {
   "hash": "9e4dfee8d588",
@@ -3630,9 +3630,9 @@
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
  "cmd|icacls": {
-  "hash": "928e9a9b6cec",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "6b6449af3e13",
+  "date": "2026-12-23",
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|if و errorlevel": {
   "hash": "2a23ac3f11b0",
@@ -3670,14 +3670,14 @@
   "on": "Windows 11 cmd.exe (reg query, rdp file, net helpmsg, shutdown /?; docs: mstsc dialog, shutdown /a /m)"
  },
  "cmd|net localgroup": {
-  "hash": "aa61435f5b52",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "f80841f9624e",
+  "date": "2026-12-23",
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|net session": {
-  "hash": "10b819b1e14b",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "14e619a533c1",
+  "date": "2026-12-23",
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|net share / net use": {
   "hash": "cd03b988226c",
@@ -3685,9 +3685,9 @@
   "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|net user": {
-  "hash": "a4f680ed1539",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "2e19b5d360a4",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (read forms; docs: /add /times /active /delete)"
  },
  "cmd|netsh": {
   "hash": "1fd320e838d5",
@@ -3790,9 +3790,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|runas": {
-  "hash": "ba516139d6e2",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "abf3776cea74",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (runas < nul only; docs: other users, /netonly, RunAs)"
  },
  "cmd|sc و net start": {
   "hash": "bc6ca26f2179",
@@ -3860,9 +3860,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|takeown": {
-  "hash": "c99c78614a0e",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "b8bb87b8f8c0",
+  "date": "2026-12-23",
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|tasklist / taskkill": {
   "hash": "03400408a2b8",
@@ -3910,9 +3910,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|whoami /groups /priv": {
-  "hash": "b58b382cc9ad",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "fc1904c5742a",
+  "date": "2026-12-23",
+  "on": "Windows 11 Home cmd.exe (non-admin; admin window from docs)"
  },
  "cmd|winget upgrade": {
   "hash": "64a4a42a278f",
