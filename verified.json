@@ -14860,9 +14860,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|-WhatIf و -Confirm": {
-  "hash": "6856d43ae06e",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "21a5ae78b69c",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|-and و -or مقابل && و ||": {
   "hash": "c8bcb5d44e70",
@@ -14955,9 +14955,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (lab folders in TEMP, no admin)"
  },
  "ps|Get-Alias": {
-  "hash": "34f04daa6ff4",
-  "date": "2026-12-22",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: alias-before-function section + Test-FunctionName drill: pwsh-7.7 + powershell-5.1 (rest as before)"
+  "hash": "f13f93b85b0b",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|Get-BitLockerVolume": {
   "hash": "648c80eefb04",
@@ -14985,14 +14985,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (new drill: WindowsApps execution alias, PATH changed in the session only)"
  },
  "ps|Get-Command -Syntax": {
-  "hash": "18de7b91cacb",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "aa4356a6e7c1",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|Get-Command -Verb و -Noun": {
-  "hash": "4747f38d5f33",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "e4cea1306fcf",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|Get-Content": {
   "hash": "6be00cf23173",
@@ -15325,9 +15325,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|Tab و Ctrl+Space": {
-  "hash": "99e1375bc9ce",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "edd6bb709c21",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|Terminal-Icons": {
   "hash": "6a19c2aac92b",
@@ -15360,9 +15360,9 @@
   "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
  },
  "ps|Update-Help و about_": {
-  "hash": "f462b6a38b5f",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "5cb432ca520f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|Verb-Noun": {
   "hash": "ec5ac970ed0d",
@@ -15560,9 +15560,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|اقرا رسالة الخطأ": {
-  "hash": "dacffbe5bfa9",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "5b42537930d5",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|اقفل مصدر البيانات": {
   "hash": "c961d3523e7b",
@@ -15570,9 +15570,9 @@
   "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed, Stop-Process -Name not run"
  },
  "ps|الطريقة: من مهمة لأمر": {
-  "hash": "ef310b892303",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "b2c3334c1290",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|المتغيرات": {
   "hash": "32871ba23167",
