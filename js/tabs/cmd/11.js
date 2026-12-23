@@ -1573,6 +1573,12 @@ choice /c YNC /m "Deploy to production? (Yes/No/Cancel)"
 |---|---|
 | [[/c YNC]] | الحروف المسموحة (c من choices): Y و N و C |
 | [[/m "..."]] | الرسالة (m من message) |
+| [[/n]] | ميطبعش الحروف بعد الرسالة، فتكتبها انت بشكلك: [[echo C\| choice /c YNC /n /m "Continue? [Y]es [N]o [C]ancel"]] طبع [[Continue? [Y]es [N]o [C]ancel C]] و errorlevel 3 |
+| [[/cs]] | يفرّق capital و small، فـ [[/c Yy]] يبقى اختيارين: [[echo y| choice /c Yy /cs]] رجّع 2 و [[echo Y|]] رجّع 1. من غيره [[y]] و [[Y]] واحد |
+| [[/t 2]] | بعد ثانيتين يختار الافتراضي لوحده. من غير [[/d]]: [[ERROR: Invalid syntax. /T can be specified only when /D is specified.]] و errorlevel 255 |
+| [[/d N]] | الحرف الافتراضي مع [[/t]]: [[choice /c YN /t 2 /d N /m "Deploy now"]] طبع [[Deploy now [Y,N]?N]] و errorlevel 2. حرف مش في [[/c]]: [[ERROR: Invalid syntax. Default choice is not found in the specified choices.]] |
+
+(اتشغّل فعلًا في cmd.exe على ويندوز 11، والإجابة جاية من [[echo ...|]] أو مفيش إجابة. وحرف مكرر في [[/c YY]] بيطلّع [[ERROR: Duplicate choices are not allowed.]] و 255.)
 
 [[choice]] بيضيف لوحده الحروف بين أقواس مربعة، وبيقبل حرف واحد من دول بس من غير Enter. وأهم حاجة: بيحط **ترتيب** الحرف في [[errorlevel]]:
 

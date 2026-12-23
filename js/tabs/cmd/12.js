@@ -2187,6 +2187,178 @@ Server did not start in time
 على بورت مفيش عليه حاجة: [[Server did not start in time]] و errorlevel 1، بس بعد حوالي دقيقة (66 ثانية عندي من أول السكربت) مش 30 ثانية. السبب إن curl على ويندوز بياخد حوالي ثانيتين لوحده عشان يقول إن البورت مقفول (exit code 7)، فكل محاولة بقت حوالي 4 ثواني. ولو السكربت اتشغّل و الـ input متوجّه، timeout بيطلع رسالة الـ error ومش بيستنى خالص.`
         },
         {
+          cmd: "waitfor",
+          title: "سكربت يستنى إشارة من سكربت تاني",
+          desc: R`[[waitfor]] بيخلي سكربت **يستنى إشارة بالاسم**، وسكربت تاني (أو نفس الجهاز من نافذة تانية) يبعتها: [[waitfor LabReady]] بيقف، و [[waitfor /si LabReady]] بيصحّيه. و [[/t 30]] حد أقصى للاستنا بالثواني، بعده بيكمّل بكود 1.
+
+الفكرة زي [[timeout]] بس بيخلص **بدري** لو الإشارة وصلت: «استنى السيرفر يقوم، بحد أقصى دقيقة». الاسم حروف وأرقام بس من غير مسافات.
+
+مهم: الإشارة بتتبعت كـ broadcast على الشبكة (mailslot)، وعلى أجهزة كتير (VPN أو firewall) الإرسال بيفشل بـ [[ERROR: Cannot send the specified signal.]]. وده اللي حصل على جهاز التجربة، فجزء [[/si]] هنا من الوثائق، والباقي اتجرّب.`,
+          example: R`waitfor /t 2 LabReady
+echo %errorlevel%
+waitfor /si LabReady
+waitfor /t 1 "bad name"`,
+          try: R`شغّل [[waitfor /t 5 LabReady]] واستنى: هيطبع إيه بعد 5 ثواني؟ وبعدين اطبع [[%errorlevel%]]. وجرّب [[waitfor /si LabReady]] لوحده من غير حد مستني: نجح ولا فشل عندك؟`,
+          teach: R`## الفكرة
+
+عندك سكربتين: واحد بيشغّل سيرفر ويجهّز قاعدة بيانات، والتاني لازم يستنى لحد ما الأول يخلص. الحلول:
+
+| الطريقة | المشكلة |
+|---|---|
+| [[timeout /t 60]] | بيستنى 60 ثانية حتى لو الأول خلص في 5 |
+| لوب بيدوّر على ملف كل ثانية | شغال، بس كود أكتر (درس [[timeout و ping]]) |
+| [[waitfor]] | بيخلص أول ما الإشارة توصل، وبحد أقصى |
+
+اتشغّل في cmd.exe على ويندوز 11 من غير Admin.
+
+---
+
+## ١. [[waitfor /t]]: استنى بحد أقصى
+
+~~~text الناتج (اتشغّل فعلًا: waitfor /t 2 LabReady ثم echo %errorlevel%)
+ERROR: Timed out waiting for 'LabReady'.
+1
+~~~
+
+- [[LabReady]] اسم الإشارة: أي اسم تختاره، والتاني لازم يبعت نفس الاسم.
+- [[/t 2]] أقصى وقت بالثواني. لو الوقت خلص: الرسالة دي وكود 1.
+- من غير [[/t]] بيستنى **للأبد**، فمتكتبهوش من غيره في سكربت بيشتغل لوحده.
+- لو الإشارة وصلت قبل الوقت: بيكمّل فورًا بكود 0 (من الوثائق).
+
+---
+
+## ٢. [[waitfor /si]]: ابعت الإشارة
+
+~~~cmd
+waitfor /si LabReady
+~~~
+
+[[/si]] (signal) بيبعت الإشارة لكل اللي مستنيين الاسم ده على الجهاز وعلى الشبكة المحلية (من الوثائق). على جهاز التجربة:
+
+~~~text الناتج (اتشغّل فعلًا: سكربت مستني LabReady في الخلفية بـ start /b، وبعدها /si)
+ERROR: Cannot send the specified signal.
+~~~
+
+كود 1، والمستني فضل لحد ما الـ [[/t]] خلص. نفس الرسالة طلعت لما مكانش فيه حد مستني، ومع [[/s %COMPUTERNAME%]] و [[/s 127.0.0.1]]. السبب: الإشارة بتتبعت بـ mailslot (نفس بروتوكول مشاركة الملفات القديم)، والـ VPN اللي على الجهاز بيقفله. خدمة Workstation كانت شغالة ([[sc query LanmanWorkstation]] طلّع [[RUNNING]])، فمش هي المشكلة.
+
+يعني: [[waitfor]] ينفع على جهاز في شبكة عادية أو دومين، **ومتعتمدش عليه** في سكربت هيشتغل على أجهزة متعرفش شبكتها. البديل الأأمن ملف «جاهز»:
+
+~~~bat wait-file.bat
+@echo off
+rem the first script does: echo ok> ready.flag
+for /l %%i in (1,1,30) do (
+  if exist ready.flag goto :go
+  timeout /t 1 /nobreak >nul
+)
+echo timed out& exit /b 1
+:go
+echo ready
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: مرة من غير ready.flag ومرة بعد ما عملته)
+timed out
+ready
+~~~
+
+---
+
+## ٣. الأسامي والأخطاء
+
+| الحالة | الرسالة | الكود |
+|---|---|---|
+| الوقت خلص | [[ERROR: Timed out waiting for 'LabReady'.]] | 1 |
+| مسافة أو رمز في الاسم | [[ERROR: The signal cannot contain characters other than a-z, A-Z, 0-9]] | 1 |
+| حد تاني مستني نفس الاسم على الجهاز | [[ERROR: Cannot wait for the specified signal.]] | 1 |
+| الإرسال اتقفل | [[ERROR: Cannot send the specified signal.]] | 1 |
+
+التالتة مهمة: على نفس الجهاز **مستني واحد بس** لكل اسم. جربت سكربتين يستنوا [[Dup]]، التاني فشل على طول. فلو عندك كذا سكربت مستنيين، كل واحد باسم.
+
+---
+
+## الخلاصة
+
+| عايز | اكتب |
+|---|---|
+| استنى إشارة بحد أقصى | [[waitfor /t 60 Name]] |
+| ابعت إشارة | [[waitfor /si Name]] |
+| تعرف إنه الوقت خلص | errorlevel 1 |
+| بديل شغال في أي شبكة | ملف [[ready.flag]] + لوب بـ [[timeout]] |`,
+          lines: [
+            R`بيستنى إشارة اسمها [[LabReady]] بحد أقصى ثانيتين. محدش بعتها، فطبع [[ERROR: Timed out waiting for 'LabReady'.]] بعد ثانيتين وكمّل.`,
+            R`بيطبع [[1]]: الوقت خلص من غير إشارة. لو الإشارة وصلت كان هيبقى 0، فالسكربت يقرر يكمّل ولا يقف.`,
+            R`بيبعت إشارة [[LabReady]] لأي سكربت مستنيها. على جهاز التجربة طلّع [[ERROR: Cannot send the specified signal.]] لأن الـ VPN بيقفل طريقة الإرسال.`,
+            R`اسم فيه مسافة مرفوض: [[The signal cannot contain characters other than a-z, A-Z, 0-9]] وكود 1. الأسامي حروف وأرقام بس.`,
+          ],
+          deep: {
+            why: R`سكربتات بتشتغل مع بعض (واحد بيبني وواحد بيختبر، أو سيرفر لازم يقوم قبل الاختبارات) محتاجة تنسّق. [[timeout]] بوقت ثابت يا بيضيّع وقت يا قصير زيادة، و [[waitfor]] بيستنى بالظبط لحد ما اللي قبله يقول «خلصت».`,
+            how: R`[[waitfor.exe]] اللي مستني بيفتح mailslot باسم الإشارة على الجهاز (عشان كده مستني واحد بس لكل اسم). و [[/si]] بيكتب رسالة لـ mailslot بنفس الاسم بـ broadcast على الدومين أو الشبكة المحلية (أو جهاز واحد بـ [[/s]])، فأي جهاز عليه مستني بالاسم ده بيصحى. لأنه بيعدّي على بروتوكولات الشبكة (SMB mailslots)، أي حاجة بتقفلها (VPN أو firewall) بتبوّظ الإرسال حتى على نفس الجهاز.`,
+            when: R`شبكة شركة أو معمل عادي: سكربت مستني ملف يتنسخ من جهاز تاني، أو مرحلة deploy مستنية مرحلة. على جهازك الشخصي ورا VPN، أو في سكربت هيتوزّع على ناس: ملف علامة ([[ready.flag]]) أو انتظار بورت أأمن.`,
+            mistakes: R`[[waitfor Name]] من غير [[/t]] فيعلّق للأبد لو الإشارة مجتش. اسم بمسافة. سكربتين مستنيين نفس الاسم على نفس الجهاز. تفترض إن [[/si]] نجح من غير ما تبص على الكود. تعتمد عليه في سكربت هيشتغل ورا VPN.`
+          },
+          practice: [
+            { lvl: 'سريع', t: R`**مراجعة:** سطر يستنى إشارة [[BuildDone]] بحد أقصى 10 ثواني، ولو الوقت خلص يطبع [[build did not finish]].`, done: R`كتبت [[waitfor /t 10 BuildDone >nul 2>&1 || echo build did not finish]]، وبعد 10 ثواني طبع الرسالة.`, sol: R`~~~cmd
+waitfor /t 10 BuildDone >nul 2>&1 || echo build did not finish
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: بعد 10 ثواني)
+build did not finish
+~~~
+
+[[>nul 2>&1]] بيخفي رسالة [[ERROR: Timed out]] الإنجليزي، و [[||]] بيشغّل رسالتك بس لو الكود مش 0. لو الإشارة وصلت قبل الـ 10 ثواني، مفيش حاجة هتتطبع والسكربت يكمّل.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** فتحت نافذتين على نفس الجهاز، وكتبت في الاتنين [[waitfor /t 30 Deploy]]. هيحصل إيه في التانية؟`, done: R`التانية فشلت على طول بـ [[Cannot wait for the specified signal.]] لأن الاسم محجوز للأولى.`, sol: R`~~~cmd
+start "" /b waitfor /t 5 Dup
+waitfor /t 5 Dup
+echo %errorlevel%
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+ERROR: Cannot wait for the specified signal.
+1
+~~~
+
+المستني بيحجز mailslot بالاسم ده على الجهاز، والتاني مقدرش يحجزه. فلو عندك كذا سكربت محتاجين يستنوا نفس الحدث، كل واحد يستنى باسم مختلف، واللي بيبعت يبعت الأسامي كلها.` },
+            { lvl: 'تحدي', t: R`**ابني سكربت:** [[wait-ready.bat <seconds>]] بيستنى ملف [[ready.flag]] في الفولدر بحد أقصى عدد الثواني ده، ويطبع بعد كام ثانية لقاه، ويمسحه عشان المرة الجاية. ولو الوقت خلص كود 1.`, done: R`من غير الملف: [[timed out after 3s]] وكود 1. ولما عملت الملف في نافذة تانية بعد ثانيتين: [[ready after 2s]] والملف اتمسح.`, sol: R`~~~bat wait-ready.bat
+@echo off
+setlocal
+set "MAX=%~1"
+if not defined MAX set "MAX=30"
+set /a n=0
+:loop
+if exist ready.flag goto :found
+if %n% GEQ %MAX% (echo timed out after %MAX%s& exit /b 1)
+timeout /t 1 /nobreak >nul
+set /a n+=1
+goto :loop
+:found
+del ready.flag
+echo ready after %n%s
+exit /b 0
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: مرة من غير الملف، ومرة الملف اتعمل في الخلفية بعد ثانيتين)
+> wait-ready.bat 3
+timed out after 3s
+> start "" /b cmd /c "timeout /t 2 /nobreak >nul & echo ok> ready.flag" & wait-ready.bat 10
+ready after 2s
+~~~
+
+- لوب بـ [[goto]] بدل [[for /l]] عشان نعدّ الثواني اللي فاتت فعلًا ونخرج بدري.
+- [[timeout /t 1 /nobreak]] بيستنى ثانية من غير ما زرار يقطعه (درس [[timeout و ping]]).
+- [[del ready.flag]] بعد ما نلاقيه، وإلا التشغيل الجاي هيلاقيه على طول من المرة اللي فاتت.` },
+          ],
+          ref: [
+            { t: "Microsoft Learn: waitfor", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/waitfor" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`cmd`, run: R`@echo off
+waitfor /t 1 CiLabSignal
+echo el=%errorlevel%
+waitfor /t 1 "bad name"
+echo bad=%errorlevel%`, expect: [R`Timed out waiting for 'CiLabSignal'.`, R`el=1`, R`The signal cannot contain characters`, R`bad=1`] },
+          ],
+          sol: R`[[waitfor /t 5 LabReady]] طبع بعد 5 ثواني [[ERROR: Timed out waiting for 'LabReady'.]] و [[%errorlevel%]] بقى [[1]]. و [[waitfor /si LabReady]] على جهاز التجربة طلّع [[ERROR: Cannot send the specified signal.]] (الإرسال بيعدّي على mailslots والـ VPN بيقفلها)؛ على جهاز شبكته مش قافلة الـ mailslots المفروض الإرسال ينجح ويصحّي أي حد مستني الاسم ده (من الوثائق).`
+        },
+        {
           cmd: "chcp 65001",
           title: "خلّي العربي يظهر صح في ملف bat",
           desc: R`cmd افتراضيًا بيقرا ملف الـ bat بصفحة ترميز قديمة (غالبًا 437، أو 720 على ويندوز عربي)، فالعربي يطلع رموز غريبة. [[chcp 65001]] في أول الملف بيحوّل النافذة لـ UTF-8، و [[>nul]] يخفي رسالة «Active code page». والملف نفسه لازم يتحفظ UTF-8 من غير BOM.`,
