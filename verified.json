@@ -14815,9 +14815,9 @@
   "on": "Windows 11 local build (DB restart, AI no-key + limit); docs: Stripe CLI, prompt injection"
  },
  "ps|$?": {
-  "hash": "7d720c44a4bf",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "89ecccbe3520",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; git push to a local bare repo with isolated GIT_CONFIG_GLOBAL; docker/code/browser opening replaced by stand-ins)"
  },
  "ps|$LASTEXITCODE": {
   "hash": "8b0a8eb1188e",
@@ -14850,9 +14850,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|( ) و $( )": {
-  "hash": "777b84aaa3b8",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "850dd21decbd",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; git push to a local bare repo with isolated GIT_CONFIG_GLOBAL; docker/code/browser opening replaced by stand-ins)"
  },
  "ps|-ErrorAction و $Error": {
   "hash": "0b7eee37a272",
@@ -14865,14 +14865,14 @@
   "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; Update-Help download/after-state and the interactive Tab/Ctrl+Space key presses from docs, TabExpansion2 run instead)"
  },
  "ps|-and و -or مقابل && و ||": {
-  "hash": "c8bcb5d44e70",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "cf6dd1beb5a3",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; git push to a local bare repo with isolated GIT_CONFIG_GLOBAL; docker/code/browser opening replaced by stand-ins)"
  },
  "ps|; و && و ||": {
-  "hash": "2172eb8dff52",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "14755c96a48e",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 (drills, projects and teach fences re-run in lab folders; git push to a local bare repo with isolated GIT_CONFIG_GLOBAL; docker/code/browser opening replaced by stand-ins)"
  },
  "ps|Add-LocalGroupMember": {
   "hash": "c6d397337ddd",
