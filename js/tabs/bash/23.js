@@ -584,16 +584,16 @@ exit 1
 $ (sleep 3; touch ready.flag) & time bash wait-flag.sh; echo "exit=$?"
 ready (check 4)
 
-real	0m3.010s
-user	0m0.004s
-sys	0m0.007s
+real	0m3.011s
+user	0m0.005s
+sys	0m0.008s
 exit=0
 $ rm -f ready.flag; time bash wait-flag.sh; echo "exit=$?"
 timeout: no ready.flag after 10 checks
 
-real	0m10.023s
-user	0m0.012s
-sys	0m0.009s
+real	0m10.033s
+user	0m0.010s
+sys	0m0.019s
 exit=1
 ~~~
 
@@ -1270,10 +1270,12 @@ loops: 5
 
 **ليه كده:** [[< list.txt]] بيخلّي stdin بتاع اللوب كله هو الملف. read قرا [[one]]، وبعدين [[wc -l]] (اللي بيقرا من stdin لما ميتديلوش ملف) ورث نفس الـ stdin وقرا الأربع سطور الباقيين، فـ read ملقاش حاجة واللوب وقف بعد لفة واحدة. [[< /dev/null]] على الأمر اللي جوه بيديله stdin فاضي خاص بيه، فاللستة فضلت لـ read.
 
-**الغلطة الشائعة:** [[ssh]] جوه لوب على لستة سيرفرات: ssh بيقرا stdin عشان يبعته للسيرفر، فبيبلع باقي اللستة ويتعمل على أول سيرفر بس. الحل [[ssh -n]] (زي [[< /dev/null]]، من man ssh) أو تقرا اللستة من file descriptor تاني (رقم 3) فـ stdin يفضل للأوامر اللي جوه:
+**الغلطة الشائعة:** [[ssh]] جوه لوب على لستة سيرفرات: ssh بيقرا stdin عشان يبعته للسيرفر، فبيبلع باقي اللستة ويتعمل على أول سيرفر بس. الحل [[ssh -n]] (زي [[< /dev/null]]، من man ssh) أو تقرا اللستة من file descriptor تاني (رقم 3) فـ stdin يفضل للأوامر اللي جوه. هنا stdin جاي من pipe و [[cat]] جوه اللوب بيقراه فعلًا:
 
-~~~text اتشغّل فعلًا (نفس الترمنال، والأمر اللي جوه بيقرا stdin)
-$ n=0; while read -r x <&3; do n=$((n+1)); wc -l > /dev/null < /dev/null; done 3< list.txt; echo "loops: $n"
+~~~text اتشغّل فعلًا (نفس الفولدر، list.txt فيه ٥ سطور)
+$ printf "x\ny\n" | { n=0; while read -r x; do n=$((n+1)); cat > /dev/null; done < list.txt; echo "loops: $n"; }
+loops: 1
+$ printf "x\ny\n" | { n=0; while read -r x <&3; do n=$((n+1)); cat > /dev/null; done 3< list.txt; echo "loops: $n"; }
 loops: 5
 ~~~` },
             { lvl: 'تحدي', t: R`**محاكاة:** طابور شغل: [[queue.txt]] فيه [[a]] و [[b]] و [[c]]. اللوب بيقرا كل شغلانة، ولو موجودة في [[done.log]] ([[grep -qx]]) يطبع [[skip]]، ولو لأ يطبع [[processing]] ويكتبها في [[done.log]]. شغّله مرتين.`, done: R`أول مرة: [[processing a]] و [[processing b]] و [[processing c]]. تاني مرة: [[skip a]] و [[skip b]] و [[skip c]] ومفيش حاجة اتعملت تاني. ولو وقفته في النص وشغّلته تاني بيكمّل من اللي فاضل: ده نفس شكل سكربتات الـ migration والاستيراد.`, sol: R`~~~bash queue.sh
@@ -1566,8 +1568,8 @@ done < <(find site -type f ! -perm 644 -print0)
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ site فيه ملف 755 وملف 600 والباقي 644)
 $ ls -l site/about.html site/css/site.css
--rwxr-xr-x 1 ali ali 0 Dec 23 22:04 site/about.html
--rw------- 1 ali ali 0 Dec 23 22:04 site/css/site.css
+-rwxr-xr-x 1 ali ali 0 Dec 23 22:18 site/about.html
+-rw------- 1 ali ali 0 Dec 23 22:18 site/css/site.css
 $ bash fix-site-perms.sh
 fixed: site/about.html
 fixed: site/css/site.css
@@ -1591,8 +1593,8 @@ ls: cannot access 'site/css': Permission denied
 cat: site/css/site.css: Permission denied
 exit=1
 $ chmod 755 site; ls -ld site site/css; cat site/css/site.css; echo "exit=$?"
-drwxr-xr-x 4 ali ali 4096 Dec 23 22:04 site
-drwxr-xr-x 2 ali ali 4096 Dec 23 22:04 site/css
+drwxr-xr-x 4 ali ali 4096 Dec 23 22:18 site
+drwxr-xr-x 2 ali ali 4096 Dec 23 22:18 site/css
 exit=0
 ~~~
 
@@ -2274,18 +2276,20 @@ source "$SCRIPT_DIR/lib/common.sh"
 log "a.sh running from $PWD"
 ~~~
 
-~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ a.sh و lib/ في ~/lab/src0)
-$ cd /tmp && bash ~/lab/src0/a.sh; cd ~/lab/src0
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ a.sh و c.sh (نفس a.sh بسطر log مختلف) و lib/ في ~/lab/src0)
+$ cd /tmp && bash ~/lab/src0/a.sh; bash ~/lab/src0/c.sh; cd ~/lab/src0
 common.sh loaded
-[22:04:14] a.sh running from /tmp
+[22:19:01] a.sh running from /tmp
+common.sh loaded
+[22:19:01] c.sh running from /tmp
 $ cd / && bash ~/lab/src0/a.sh; cd ~/lab/src0
 common.sh loaded
-[22:04:14] a.sh running from /
+[22:19:01] a.sh running from /
 $ bash a.sh 2>/dev/null; echo "(nothing on stdout)"
 (nothing on stdout)
 ~~~
 
-**ليه كده:** [[$__{BASH_SOURCE[0]}]] مسار السكربت نفسه زي ما اتشغّل، و [[dirname]] فولدره، و [[cd ... && pwd]] بيحوّله لمسار كامل. فـ [[$SCRIPT_DIR/lib/common.sh]] صح مهما كان الفولدر الحالي ([[/tmp]] أو [[/]]). و [[log]] بتكتب على stderr، فـ [[2>/dev/null]] خلّى stdout فاضي: ده اللي تعوزه لما ناتج السكربت داخل pipe.
+**ليه كده:** السكربتين لقوا المكتبة من [[/tmp]]. [[$__{BASH_SOURCE[0]}]] مسار السكربت نفسه زي ما اتشغّل، و [[dirname]] فولدره، و [[cd ... && pwd]] بيحوّله لمسار كامل. فـ [[$SCRIPT_DIR/lib/common.sh]] صح مهما كان الفولدر الحالي ([[/tmp]] أو [[/]]). و [[log]] بتكتب على stderr، فـ [[2>/dev/null]] خلّى stdout فاضي: ده اللي تعوزه لما ناتج السكربت داخل pipe.
 
 **الغلطة الشائعة:** [[source lib/common.sh]] بمسار نسبي. ده نسبي للفولدر **اللي انت فيه** مش لمكان السكربت، فمن [[/tmp]] مالقاش الملف وبعدها كل استدعاء لـ log بقى [[command not found]]:
 
@@ -2351,7 +2355,7 @@ $ source lib/common.sh
 common.sh loaded
 $ source lib/common.sh
 $ log "ready"
-[22:04:16] ready
+[22:19:03] ready
 ~~~
 
 **ليه كده:**
@@ -2573,7 +2577,21 @@ $ echo "$__{#SERVERS[@]} $__{SERVERS[-1]}"
 3 db
 ~~~
 
-**ليه كده:** [[$__{#SERVERS[@]}]] عدد العناصر، و [[-1]] آخر عنصر (bash 4.3 وبعده)، و [[-2]] اللي قبله.
+**ليه كده:** [[$__{#SERVERS[@]}]] عدد العناصر، و [[-1]] آخر عنصر، و [[-2]] اللي قبله. الـ index السالب مش موجود في bash 3.2 بتاع الماك (جرّبناه في image الرسمية [[bash:3.2]])، وهناك اكتب [[$__{SERVERS[$__{#SERVERS[@]}-1]}]]:
+
+~~~text اتشغّل فعلًا (docker run bash:3.2)
+$ cat last.sh; bash last.sh; echo "exit=$?"
+a=(web1 web2 db)
+echo "$__{a[-1]}"
+last.sh: line 2: a: bad array subscript
+
+exit=0
+$ cat tv.sh; bash tv.sh
+a=(web1 web2 db)
+test -v "a[0]"; echo "test -v exit=$?"
+tv.sh: line 2: test: -v: unary operator expected
+test -v exit=2
+~~~
 
 **الغلطة الشائعة:** تكتب [[$SERVERS]] من غير index. ده بيرجّع أول عنصر بس، فاللوب لف مرة واحدة:
 
@@ -2825,7 +2843,7 @@ url.sh: unknown environment 'qa' (have: prod dev)
 exit=2
 ~~~
 
-**ليه كده:** [[declare -A]] بيعمل array بمفاتيح نصوص. [[test -v "URLS[$1]"]] بيسأل «المفتاح ده موجود؟» (bash 4.3 وبعده) من غير ما يفرّق إذا كانت القيمة فاضية ولا لأ. و [[$__{!URLS[*]}]] المفاتيح، استخدمناها في الرسالة عشان اليوزر يعرف المتاح.
+**ليه كده:** [[declare -A]] بيعمل array بمفاتيح نصوص. [[test -v "URLS[$1]"]] بيسأل «المفتاح ده موجود؟» من غير ما يفرّق إذا كانت القيمة فاضية ولا لأ ([[test -v]] مش موجود في bash 3.2، وده متشاف في أول تمرين في درس arrays، و [[declare -A]] نفسها مش موجودة هناك). و [[$__{!URLS[*]}]] المفاتيح، استخدمناها في الرسالة عشان اليوزر يعرف المتاح.
 
 **الغلطة الشائعة:** تنسى [[declare -A]]. bash بيعمل array عادي بأرقام، وأي مفتاح نص بيتحسب كرقم (متغير مش موجود = 0)، فكل المفاتيح بقت [[0]] وآخر قيمة كتبت فوق الكل:
 

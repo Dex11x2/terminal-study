@@ -657,7 +657,7 @@ kill -l 2 13
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash تفاعلي، و ^C هي Ctrl+C اتبعتت للترمنال)
 $ ls -l ne.sh
--rw-r--r-- 1 ali ali 8 Dec 23 21:32 ne.sh
+-rw-r--r-- 1 ali ali 8 Dec 23 22:16 ne.sh
 $ ./ne.sh
 bash: ./ne.sh: Permission denied
 $ echo $?
@@ -688,7 +688,16 @@ PIPE
 
 **ليه كده:** أي برنامج يموت بـ signal، bash بيديله كود 128 + رقم الـ signal. [[kill -l 2 13]] بيترجم الأرقام لأسامي: INT و PIPE. [[head -1]] خد سطر وخرج، فـ seq لما حاول يكتب السطر التاني في pipe مقفول جاله SIGPIPE ومات (141)، وده طبيعي ومش مشكلة.
 
-**الغلطة الشائعة:** تشوف 141 في سكربت فيه [[set -o pipefail]] وتفتكر حاجة باظت، والحقيقة إن [[head]] بس خد اللي محتاجه. ونفس المنطق: 127 في cron غالبًا معناها إن الـ PATH هناك أقصر والأمر مش لاقيه، مش إن الأمر نفسه بايظ.` },
+**الغلطة الشائعة:** تشوف 141 في سكربت فيه [[set -o pipefail]] وتفتكر حاجة باظت، والحقيقة إن [[head]] بس خد اللي محتاجه:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ set -o pipefail
+$ seq 100000000 | head -1; echo $?
+1
+141
+~~~
+
+ونفس المنطق: 127 في cron غالبًا معناها إن الـ PATH هناك أقصر (cron بيشغّل بـ PATH صغير، حسب man 5 crontab) والأمر مش لاقيه، مش إن الأمر نفسه بايظ.` },
           ],
           deep: {
             why: "السكربت محتاج يعرف: الأمر اللي فات نجح ولا فشل؟ عشان يكمّل ولا يوقف ولا يجرّب حاجة تانية.",
@@ -918,7 +927,7 @@ ls: cannot access '/home/ali/lab/ssh-test2': No such file or directory
 ~~~
 
 اكتب [[~/lab/ssh-test2]] من غير تنصيص أو [["$HOME/lab/ssh-test2"]]. ولما تمسح فولدر اسمه [[~]] بالغلط اكتب [[rm -r ./~]] بالـ [[./]]، عشان [[rm -r ~]] لوحدها هتمسح الـ home بتاعك.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[n.sh]] فيه [[N=$1]] و [[if [ $N -gt 5 ]; then echo big; else echo small; fi]]. شغّله من غير argument، وبعدين بـ 9. صلّحه.`, done: R`من غير argument طبع [[n.sh: line 3: [: -gt: unary operator expected]] وبعدها [[small]] والكود 0: الشرط فشل بـ error مش بـ «لأ» والسكربت كمّل. وبـ 9 طبع big. الصح [[[ "$N" -gt 5 ]]] مع فحص إن [[$N]] مش فاضي قبله، أو [[$__{1:?محتاج رقم}]].`, sol: R`~~~bash n.sh
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[n.sh]] فيه [[N=$1]] و [[if [ $N -gt 5 ]; then echo big; else echo small; fi]]. شغّله من غير argument، وبعدين بـ 9. صلّحه.`, done: R`من غير argument طبع [[n.sh: line 2: [: -gt: unary operator expected]] وبعدها [[small]] والكود 0: الشرط فشل بـ error مش بـ «لأ» والسكربت كمّل. وبـ 9 طبع big. الصح [[[ "$N" -gt 5 ]]] مع فحص إن [[$N]] مش فاضي قبله، أو [[$__{1:?محتاج رقم}]].`, sol: R`~~~bash n.sh
 #!/usr/bin/env bash
 N="$1"
 if [[ -z "$N" || "$N" == *[!0-9]* ]]; then
@@ -930,11 +939,10 @@ if [ "$N" -gt 5 ]; then echo big; else echo small; fi
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali: النسخة البايظة الأول وبعدها المتصلّحة)
 $ cat n.sh
-#!/usr/bin/env bash
 N=$1
 if [ $N -gt 5 ]; then echo big; else echo small; fi
 $ bash n.sh; echo "exit=$?"
-n.sh: line 3: [: -gt: unary operator expected
+n.sh: line 2: [: -gt: unary operator expected
 small
 exit=0
 $ bash n.sh 9
@@ -999,9 +1007,9 @@ no such folder: nope
 ~~~text اتشغّل فعلًا (نفس الفولدر)
 $ head -c 600000 /dev/zero > lg/half.log; : > lg/empty.log; ls -l lg
 total 592
--rw-r--r-- 1 ali ali      0 Dec 23 21:32 empty.log
--rw-r--r-- 1 ali ali 600000 Dec 23 21:32 half.log
--rw-r--r-- 1 ali ali    500 Dec 23 21:32 small.log
+-rw-r--r-- 1 ali ali      0 Dec 23 22:17 empty.log
+-rw-r--r-- 1 ali ali 600000 Dec 23 22:17 half.log
+-rw-r--r-- 1 ali ali    500 Dec 23 22:17 small.log
 $ find lg -type f -size -1M
 lg/empty.log
 $ find lg -type f -size -1024k
@@ -1272,7 +1280,17 @@ whole=2026-10-29 14:03:11 ERROR db timeout
 
 **ليه كده:** كل قوسين في الـ regex بيمسكوا جزء، و bash بيحطه في [[BASH_REMATCH]] بالترتيب: [[[1]]] أول قوسين (أرقام و [[-]] = التاريخ)، و [[[2]]] (أرقام و [[:]] = الوقت)، و [[[3]]] (حروف كابيتال = المستوى)، و [[[4]]] [[(.*)]] أي حاجة لآخر السطر، فالرسالة جت كاملة بالمسافة اللي فيها. و [[[0]]] الجزء اللي طابق كله.
 
-**الغلطة الشائعة:** تستخدم [[\d]] زي Python أو JavaScript. bash بيستخدم ERE بتاع POSIX اللي مفيهوش [[\d]]، فاكتب [[[0-9]]] (أو [[[[:digit:]]]]). وكمان [[BASH_REMATCH]] بتتمسح مع أي [[=~]] جديد، فاحفظ اللي محتاجه في متغيرات قبل ما تعمل match تاني.` },
+**الغلطة الشائعة:** تستخدم [[\d]] زي Python أو JavaScript. bash بيستخدم ERE بتاع POSIX اللي مفيهوش [[\d]]، فاكتب [[[0-9]]] (أو [[[[:digit:]]]]). وكمان [[BASH_REMATCH]] بتتمسح مع أي [[=~]] جديد، فاحفظ اللي محتاجه في متغيرات قبل ما تعمل match تاني:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ [[ 42 =~ ^\d+$ ]]; echo $?
+1
+$ [[ 42 =~ ^[0-9]+$ ]]; echo $?
+0
+$ line="2026-10-29 ERROR db"; [[ $line =~ ^([0-9-]+)\ ([A-Z]+) ]]; d=$__{BASH_REMATCH[1]}
+$ [[ v2 =~ ^v([0-9]+) ]]; echo "BASH_REMATCH[1]=$__{BASH_REMATCH[1]} saved d=$d"
+BASH_REMATCH[1]=2 saved d=2026-10-29
+~~~` },
             { lvl: 'تحدي', t: R`[[bump.sh VERSION patch|minor|major]]: بياخد [[v2.14.3]] ويطبع النسخة الجاية. الأرقام من BASH_REMATCH والحساب بـ [[$(( ))]]، والنسخة الغلط رسالة على stderr و exit 2.`, done: R`[[bash bump.sh v2.14.3 minor]] بيطبع [[v2.15.0]]، و [[major]] بيطبع [[v3.0.0]]، و [[patch]] بيطبع [[v2.14.4]]. و [[bash bump.sh 2.14 patch; echo $?]] بيطبع الرسالة و [[2]].`, sol: R`~~~bash bump.sh
 #!/usr/bin/env bash
 # bump.sh vX.Y.Z patch|minor|major: prints the next version
@@ -1505,7 +1523,17 @@ a.PNG: image
 
 **ليه كده:** أنماط case بتفرّق بين الحروف الكبيرة والصغيرة، فـ [[a.PNG]] مطابقش [[*.png]] ووقع في [[*)]]. [[$__{1,,}]] (bash 4 وبعده) بتطلّع نسخة small من [[$1]] **للمقارنة بس**، والمتغير نفسه زي ما هو. و [[|]] جوه النمط معناها «أو».
 
-**الغلطة الشائعة:** تزوّد [[*.PNG|*.Png|*.pNg]] بإيدك وتنسى واحدة. أو تحط [[shopt -s nocasematch]] في نص السكربت وتنساها شغالة، فكل [[[[ == ]]]] بعدها بقى مبيفرّقش بين الحروف من غير ما تاخد بالك. [[$__{1,,}]] تأثيرها في السطر ده بس.` },
+**الغلطة الشائعة:** تزوّد [[*.PNG|*.Png|*.pNg]] بإيدك وتنسى واحدة. أو تحط [[shopt -s nocasematch]] في نص السكربت وتنساها شغالة، فكل مقارنة و case بعدها بقت مبتفرّقش بين الحروف من غير ما تاخد بالك:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ shopt -s nocasematch
+$ [[ ABC == abc ]] && echo "same?!"
+same?!
+$ case PNG in png) echo "matched png";; esac
+matched png
+~~~
+
+[[$__{1,,}]] تأثيرها في السطر ده بس.` },
             { lvl: 'تطبيق', t: R`**ابني:** [[arch.sh]] زي أي installer حقيقي: حوّل ناتج [[uname -m]] لاسم المعمارية اللي في اسم الملف اللي هتنزّله. [[x86_64]] تبقى amd64، و [[aarch64|arm64]] تبقى arm64، وأي حاجة تانية unsupported و exit 1. خلّي الـ argument اختياري عشان تجرّب: [[ARCH="$__{1:-$(uname -m)}"]].`, done: R`على جهاز Intel أو AMD عادي [[bash arch.sh]] بيطبع amd64، و [[bash arch.sh arm64]] بيطبع arm64، و [[bash arch.sh armv7l; echo $?]] بيطبع unsupported و [[1]].`, sol: R`~~~bash arch.sh
 #!/usr/bin/env bash
 # arch.sh [ARCH]: the name installers put in the file name (amd64 / arm64)
@@ -1531,7 +1559,15 @@ unsupported: armv7l
 
 **ليه كده:** [[uname -m]] بيطبع اسم المعمارية بلغة الكيرنل ([[x86_64]] أو [[aarch64]])، لكن ملفات التنزيل بتتسمى بأسامي Debian و Go ([[amd64]] و [[arm64]]). الـ case بيترجم. والماك بيقول [[arm64]] مش [[aarch64]]، عشان كده [[aarch64|arm64]] في نفس الحالة. و [[$__{1:-$(uname -m)}]] بياخد الـ argument لو موجود، ولو لأ بيسأل الجهاز (درس [[$__{VAR:-default}]])، فتقدر تجرّب كل الحالات على جهاز واحد.
 
-**الغلطة الشائعة:** تنسى [[*)]] في الآخر. ساعتها على جهاز [[armv7l]] (Raspberry Pi قديم) الـ case مبيعملش حاجة والسكربت مبيطبعش أي اسم، فالـ installer يكمّل ويبني URL ناقص ([[app-linux-.tar.gz]]) ويقع بـ 404 بعيد عن السبب. اقفل أي case بحالة [[*)]] بتخرج برسالة.` },
+**الغلطة الشائعة:** تنسى [[*)]] في الآخر. ساعتها على جهاز [[armv7l]] (Raspberry Pi قديم) الـ case مبيعملش حاجة، فالـ installer يكمّل ويبني URL ناقص ويخرج 0 كأن كله تمام، والتنزيل بعدها هو اللي يقع بعيد عن السبب:
+
+~~~text اتشغّل فعلًا (arch.v1.sh: نفس الـ case من غير *)، وبيبني URL التنزيل)
+$ bash arch.v1.sh armv7l; echo "exit=$?"
+https://example.com/dl/app-linux-.tar.gz
+exit=0
+~~~
+
+اقفل أي case بحالة [[*)]] بتخرج برسالة.` },
             { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** توقّع: [[f=a.txt; case "$f" in *) echo any;; *.txt) echo text;; esac]].`, done: R`طبع [[any]]: case بيقف عند أول نمط يطابق، و [[*]] بيطابق أي حاجة. عشان كده [[*)]] دايمًا آخر حالة. بعد ما بدّلت الترتيب طبع [[text]].`, sol: R`~~~bash
 f=a.txt; case "$f" in *) echo any;; *.txt) echo text;; esac
 f=a.txt; case "$f" in *.txt) echo text;; *) echo any;; esac
@@ -1594,17 +1630,17 @@ $ ./ctl.sh; echo $?
 Usage: ./ctl.sh {start|stop|status|restart}
 2
 $ ./ctl.sh start
-started (pid 345)
+started (pid 383)
 $ curl -s -o /dev/null -w '%{http_code}\n' localhost:8000
 200
 $ ./ctl.sh status; echo $?
-running (pid 345)
+running (pid 383)
 0
 $ ./ctl.sh start
-already running (pid 345)
+already running (pid 383)
 $ ./ctl.sh restart
 stopped
-started (pid 364)
+started (pid 402)
 $ ./ctl.sh stop
 stopped
 $ ./ctl.sh status; echo $?
@@ -1614,9 +1650,9 @@ $ curl -s -o /dev/null -w '%{http_code}\n' localhost:8000
 000
 $ ./ctl.sh restart
 not running
-started (pid 378)
+started (pid 416)
 $ ./ctl.sh status; echo $?
-running (pid 378)
+running (pid 416)
 0
 ~~~
 
@@ -1639,7 +1675,7 @@ $ ./ctl.sh status; echo $?
 stopped
 1
 $ ./ctl.sh start
-started (pid 396)
+started (pid 434)
 $ ./ctl.sh stop
 stopped
 ~~~` },
@@ -1929,7 +1965,12 @@ error: cannot read nope.conf
 
 **ليه كده:** [[grep -q]] مبيطبعش حاجة وبيرجع الكود بس، و [[-s]] بيسكّت رسالة «الملف مش موجود». [[rc=$?]] على طول بعد grep (درس [[$?]]) وبعدين case على الرقم، و [[*)]] بتمسك 2 وأي حاجة أغرب. و [[exit $rc]] بيرجّع نفس رقم grep، فاللي بيستخدم السكربت يقدر يفرّق بين «ملقتش» و «مقدرتش أقرا». و [[--]] قبل [["$1"]] عشان كلمة بتبدأ بـ [[-]] متتقريش option.
 
-**الغلطة الشائعة:** تكتب [[if grep -qs ...; then found; else not found; fi]]. الـ else بيمسك 1 و 2 مع بعض، فملف مش موجود بيطلع «not found» وكأن الملف موجود والكلمة مش فيه. لو الفرق مهم (وفي الفحوصات بيبقى مهم) لازم الـ case.` },
+**الغلطة الشائعة:** تكتب [[if grep -qs ...; then found; else not found; fi]]. الـ else بيمسك 1 و 2 مع بعض، فملف مش موجود بيطلع «not found» وكأن الملف موجود والكلمة مش فيه:
+
+~~~text اتشغّل فعلًا (نفس الفولدر، nope.conf مش موجود)
+$ if grep -qs port nope.conf; then echo found; else echo "not found"; fi
+not found
+~~~ لو الفرق مهم (وفي الفحوصات بيبقى مهم) لازم الـ case.` },
             { lvl: 'تحدي', t: R`**اكتب اختبار:** لـ [[port-ok.sh]] بتاع أول تمرين: اكتب [[test-port.sh]] فيه جدول حالات ([[80 0]] و [[8080 0]] و [[70000 1]] و [[abc 2]] ومن غير argument 2)، يشغّل السكربت على كل حالة ويقارن [[$?]] ويطبع PASS أو FAIL، ويخرج 1 لو فيه FAIL.`, done: R`[[bash test-port.sh; echo $?]] طبع ٥ سطور PASS و 0. ولما غيّرت الحد في [[port-ok.sh]] من 65535 لـ 1000 بالغلط، طبع [[FAIL 8080: want 0 got 1]] والكود 1: الاختبار مسك الغلطة قبل ما تروح لـ cron.`, sol: R`~~~bash test-port.sh
 #!/usr/bin/env bash
 # test-port.sh: runs port-ok.sh on a table of cases and compares the exit codes
@@ -1988,7 +2029,7 @@ $ sed -i 's/1000/65535/' port-ok.sh
 
 ~~~text اتشغّل فعلًا (نفس الفولدر)
 $ chmod -x port-ok.sh; ls -l port-ok.sh
--rw-r--r-- 1 ali ali 321 Dec 23 21:32 port-ok.sh
+-rw-r--r-- 1 ali ali 321 Dec 23 22:17 port-ok.sh
 $ sed -i 's/bash port-ok.sh/.\/port-ok.sh/' test-port.sh; grep -n port-ok test-port.sh
 2:# test-port.sh: runs port-ok.sh on a table of cases and compares the exit codes
 6:    ./port-ok.sh 2>/dev/null
