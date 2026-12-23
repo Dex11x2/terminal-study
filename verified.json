@@ -3590,9 +3590,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|getmac": {
-  "hash": "6571b71b7e55",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "d4804280967d",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|git-backup.bat": {
   "hash": "81fb9be2c5c2",
@@ -3625,9 +3625,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|ipconfig": {
-  "hash": "e0f4b095c8bf",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "631021d57197",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|ipconfig /release /renew": {
   "hash": "16dc83ef6252",
@@ -3725,9 +3725,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|ping / tracert / nslookup": {
-  "hash": "2da68d0275bc",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "2744d48e2ab6",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|ping نجح ومفيش جهاز": {
   "hash": "2f25e17bd1a8",
@@ -3840,9 +3840,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|systeminfo / whoami": {
-  "hash": "956d8fa5a0c0",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "15ec4ae5286a",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|takeown": {
   "hash": "c99c78614a0e",
