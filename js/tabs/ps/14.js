@@ -38,12 +38,130 @@ MORE("ps", [
 if ($Force) { "Skipping checks" }`,
           try: R`احفظه deploy.ps1 وشغّله: من غير أي حاجة، وبـ [[-Project shop]]، وبـ [[-Stage live]]، وبـ [[-Port 70000]]، وبـ [[-Project shop -Stage prod -Force]]. اقرا كل رسالة.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[hello.ps1]] أوله [[param([string]$Name = "world")]] وتحته سطر [["Hello, $Name"]]، وشغّله مرة من غير حاجة ومرة بـ [[-Name Sara]].`, done: R`الأولى بتطبع [[Hello, world]] (القيمة الافتراضية) والتانية [[Hello, Sara]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** سكربت [[clean.ps1]] فيه parameter اسمه [[$Days]] نوعه int وعليه [[ValidateRange(1, 30)]] وقيمته الافتراضية 7، و [[switch]] اسمه [[$DryRun]]، وبيطبع [["Days: $Days DryRun: $DryRun"]].`, done: R`[[.\clean.ps1 -Days 0]] بيرفض قبل ما ولا سطر يشتغل، والرسالة فيها [[less than the minimum allowed range of 1]]، و [[.\clean.ps1 -Days 14 -DryRun]] بيطبع [[Days: 14 DryRun: True]]، ومن غير حاجة [[Days: 7 DryRun: False]].` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[count.ps1]] بياخد [[-Path]] كذا فولدر مفصولين بفاصلة (النوع مصفوفة نصوص)، وعليه [[ValidateScript({ Test-Path $_ })]]، وبيطبع لكل فولدر عدد الملفات اللي فيه.`, done: R`[[.\count.ps1 -Path .\d1, .\d2]] بيطبع سطر لكل فولدر بعدده، ولو واحد بس من المسارات مش موجود السكربت كله بيرفض برسالة أولها [[Cannot validate argument on parameter 'Path']] ومفيش ولا سطر عدّ اتطبع.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** سكربت أول سطر فيه [["starting"]] وتحته [[param([string]$Name = "world")]] وبعدين [["Hello, $Name"]]. شغّله بـ [[-Name Sara]] واقرا اللي حصل.`, done: R`طبع [[starting]] وبعدين [[The term 'param' is not recognized]]: [[param()]] لازم يبقى أول حاجة في السكربت (قبله comments أو [[#Requires]] بس)، وإلا بيتقرا كأمر عادي. بعد ما نقلته فوق طبع [[Hello, Sara]]. في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** سكربت فيه [[param([bool]$DryRun)]] ونسخة فيها [[param([switch]$DryRun)]]. نادي الاتنين بـ [[-DryRun]] بس.`, done: R`نسخة [[bool]] وقعت بـ [[Missing an argument for parameter 'DryRun'. Specify a parameter of type 'System.Boolean' and try again.]] ومحتاجة [[-DryRun:$true]]، ونسخة [[switch]] اشتغلت وطبعت [[True]]. فالـ «اعمل كذا أو لأ» دايمًا switch.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** من غير ما تفتح [[clean.ps1]] من التمرين اللي فات، اعرف parameters بتاعته وأنواعها بـ [[Get-Command .\clean.ps1 -Syntax]].`, done: R`بيطبع سطر فيه [[-Days]] ونوعه [[<int>]] والاتنين جوه قوسين مربعين برّانيين، وبعده [[[-DryRun]]] من غير نوع (7 بيزوّد قبله سطر بالمسار الكامل): Days رقم اختياري وينفع من غير اسم، و DryRun switch. يعني [[param()]] نفسه بيبقى المساعدة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[hello.ps1]] أوله [[param([string]$Name = "world")]] وتحته سطر [["Hello, $Name"]]، وشغّله مرة من غير حاجة ومرة بـ [[-Name Sara]].`, done: R`الأولى بتطبع [[Hello, world]] (القيمة الافتراضية) والتانية [[Hello, Sara]].`, sol: R`~~~powershell hello.ps1
+param([string]$Name = "world")
+"Hello, $Name"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\hello.ps1
+Hello, world
+> .\hello.ps1 -Name Sara
+Hello, Sara
+~~~
+
+**ليه:** [[param()]] أول سطر في السكربت بيعرّف المدخلات اللي بيقبلها. [[[string]]] النوع، و [[= "world"]] القيمة لو محدش بعت [[-Name]]. اسم الـ parameter هو اسم المتغير من غير [[$]]، فـ [[-Name Sara]] بتحط Sara في [[$Name]].
+
+**الغلطة الشائعة:** تقرا المدخلات من [[$args[0]]]. بيشتغل، بس مفيش اسم ولا نوع ولا قيمة افتراضية ولا Tab completion، واللي بيستخدم السكربت مش هيعرف هو بياخد إيه.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** سكربت [[clean.ps1]] فيه parameter اسمه [[$Days]] نوعه int وعليه [[ValidateRange(1, 30)]] وقيمته الافتراضية 7، و [[switch]] اسمه [[$DryRun]]، وبيطبع [["Days: $Days DryRun: $DryRun"]].`, done: R`[[.\clean.ps1 -Days 0]] بيرفض قبل ما ولا سطر يشتغل، والرسالة فيها [[less than the minimum allowed range of 1]]، و [[.\clean.ps1 -Days 14 -DryRun]] بيطبع [[Days: 14 DryRun: True]]، ومن غير حاجة [[Days: 7 DryRun: False]].`, sol: R`~~~powershell clean.ps1
+param(
+    [ValidateRange(1, 30)][int]$Days = 7,
+    [switch]$DryRun
+)
+"Days: $Days DryRun: $DryRun"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\clean.ps1 -Days 0
+Cannot validate argument on parameter 'Days'. The 0 argument is less than the minimum allowed range of 1. Supply an argument that is greater than or equal to 1 and then try the command again.
+> .\clean.ps1 -Days 14 -DryRun
+Days: 14 DryRun: True
+> .\clean.ps1
+Days: 7 DryRun: False
+~~~
+
+**ليه الرفض قبل أي سطر:** PowerShell بيربط المدخلات ويتحقق منها **قبل** ما يشغّل جسم السكربت، فـ [[-Days 0]] وقف من غير ما سطر الطباعة يشتغل. ده أحسن من [[if ($Days -lt 1)]] جوه السكربت: الرسالة جاهزة ومفهومة، ومستحيل تنسى الفحص.
+
+**[[[switch]]]:** parameter مش محتاج قيمة: وجوده = True وغيابه = False. لاحظ إن القيمة الافتراضية للـ switch ملهاش لازمة.
+
+**الغلطة الشائعة:** [[[ValidateRange(1, 30)]]] على [[string]]: هيقارن نصوص. خلّي النوع [[int]] جنبه.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[count.ps1]] بياخد [[-Path]] كذا فولدر مفصولين بفاصلة (النوع مصفوفة نصوص)، وعليه [[ValidateScript({ Test-Path $_ })]]، وبيطبع لكل فولدر عدد الملفات اللي فيه.`, done: R`[[.\count.ps1 -Path .\d1, .\d2]] بيطبع سطر لكل فولدر بعدده، ولو واحد بس من المسارات مش موجود السكربت كله بيرفض برسالة أولها [[Cannot validate argument on parameter 'Path']] ومفيش ولا سطر عدّ اتطبع.`, sol: R`~~~powershell count.ps1
+param([Parameter(Mandatory)][ValidateScript({ Test-Path $_ })][string[]]$Path)
+foreach ($p in $Path) { '{0}: {1} files' -f $p, @(Get-ChildItem $p -File).Count }
+~~~
+
+~~~text الناتج (d1 فيه ٣ ملفات و d2 فيه ملف؛ 7.7 و 5.1)
+> .\count.ps1 -Path .\d1, .\d2
+.\d1: 3 files
+.\d2: 1 files
+> .\count.ps1 -Path .\d1, .\nope
+Cannot validate argument on parameter 'Path'. The " Test-Path $_ " validation script for the argument with value ".\nope" did not return a result of True. Determine why the validation script failed, and then try the command again.
+~~~
+
+**ليه مفيش ولا سطر عدّ في الحالة التانية:** [[ValidateScript]] بيتشغّل على **كل** عنصر في اللستة قبل ما السكربت يبدأ، و [[$_]] جواه هو العنصر. لو واحد فشل، الربط كله بيفشل، فـ [[.\d1]] متعدّش رغم إنه سليم. ده مقصود: أحسن من سكربت يشتغل نص شغل ويقع.
+
+**[[string[]]] + فاصلة:** [[.\d1, .\d2]] من جوه PowerShell بتوصل لستة. (من [[pwsh -File]] من CMD الفاصلة مش بتعمل لستة؛ هناك [[pwsh -Command]].)
+
+**رسالة أوضح:** [[ValidateScript]] رسالته عامة. ممكن ترمي رسالتك: [[ValidateScript({ if (Test-Path $_) { $true } else { throw "مش لاقي '$_'" } })]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** سكربت أول سطر فيه [["starting"]] وتحته [[param([string]$Name = "world")]] وبعدين [["Hello, $Name"]]. شغّله بـ [[-Name Sara]] واقرا اللي حصل.`, done: R`طبع [[starting]] وبعدين [[The term 'param' is not recognized]]: [[param()]] لازم يبقى أول حاجة في السكربت (قبله comments أو [[#Requires]] بس)، وإلا بيتقرا كأمر عادي. بعد ما نقلته فوق طبع [[Hello, Sara]]. في 7 و 5.1.`, sol: R`~~~powershell bad.ps1
+"starting"
+param([string]$Name = "world")
+"Hello, $Name"
+~~~
+
+~~~text الناتج: pwsh -File .\bad.ps1 -Name Sara (7.7)
+starting
+param: C:\Users\student\lab\bad.ps1:2
+Line |
+   2 |  param([string]$Name = "world")
+     |  ~~~~~
+     | The term 'param' is not recognized as a name of a cmdlet, function, script file, or executable program. Check
+     | the spelling of the name, or if a path was included, verify that the path is correct and try again.
+Hello, world
+~~~
+
+في 5.1 نفس الحكاية: [[starting]]، وبعدين [[param : The term 'param' is not recognized as the name of a cmdlet...]]، وبعدين [[Hello, world]].
+
+**ليه:** [[param()]] كلمة خاصة بس لو جت **أول** حاجة في السكربت (قبلها تعليقات أو [[#Requires]] أو [[[CmdletBinding()]]] بس). في أي مكان تاني PowerShell بيقراها كأمر اسمه [[param]] مش موجود.
+
+**الفخ اللي ظهر:** السكربت كمّل بعد الغلطة وطبع [[Hello, world]] مش Sara. الـ [[-Name Sara]] متربطش بحاجة، و [[[string]$Name = "world"]] جوه القوسين اتنفّذت كسطر تخزين عادي. يعني سكربت شغّال بقيمة غلط من غير ما يقولك.
+
+**التصليح:** انقل [[param(...)]] لأول سطر و [["starting"]] تحته. النتيجة [[starting]] ثم [[Hello, Sara]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** سكربت فيه [[param([bool]$DryRun)]] ونسخة فيها [[param([switch]$DryRun)]]. نادي الاتنين بـ [[-DryRun]] بس.`, done: R`نسخة [[bool]] وقعت بـ [[Missing an argument for parameter 'DryRun'. Specify a parameter of type 'System.Boolean' and try again.]] ومحتاجة [[-DryRun:$true]]، ونسخة [[switch]] اشتغلت وطبعت [[True]]. فالـ «اعمل كذا أو لأ» دايمًا switch.`, sol: R`~~~powershell b1.ps1
+param([bool]$DryRun)
+"DryRun=$DryRun"
+~~~
+
+~~~powershell b2.ps1
+param([switch]$DryRun)
+"DryRun=$DryRun"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\b1.ps1 -DryRun
+Missing an argument for parameter 'DryRun'. Specify a parameter of type 'System.Boolean' and try again.
+> .\b1.ps1 -DryRun:$true
+DryRun=True
+> .\b2.ps1 -DryRun
+DryRun=True
+~~~
+
+**ليه:** [[[bool]]] parameter عادي محتاج قيمة بعده ([[$true]] أو [[$false]])، فـ [[-DryRun]] لوحده ناقص. [[[switch]]] معمول مخصوص لـ «اعمل كذا أو لأ»: الاسم لوحده = True.
+
+**[[-DryRun:$true]] بالنقطتين:** الشكل ده بيشتغل مع الاتنين. مع الـ switch مفيد لما القيمة جاية من متغير: [[.\b2.ps1 -DryRun:$isTest]].
+
+**القاعدة:** أي «on/off» = [[switch]]. ده اللي كل cmdlets PowerShell بتعمله ([[-Recurse]] و [[-Force]] و [[-WhatIf]]).` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** من غير ما تفتح [[clean.ps1]] من التمرين اللي فات، اعرف parameters بتاعته وأنواعها بـ [[Get-Command .\clean.ps1 -Syntax]].`, done: R`بيطبع سطر فيه [[-Days]] ونوعه [[<int>]] والاتنين جوه قوسين مربعين برّانيين، وبعده [[[-DryRun]]] من غير نوع (7 بيزوّد قبله سطر بالمسار الكامل): Days رقم اختياري وينفع من غير اسم، و DryRun switch. يعني [[param()]] نفسه بيبقى المساعدة.`, sol: R`~~~powershell
+Get-Command .\clean.ps1 -Syntax
+~~~
+
+~~~text الناتج (7.7)
+.\clean.ps1 (alias) -> C:\Users\student\lab\clean.ps1
+
+.\clean.ps1 [[-Days] <int>] [-DryRun]
+~~~
+
+~~~text الناتج (5.1)
+clean.ps1 [[-Days] <int>] [-DryRun]
+~~~
+
+**اقرا السطر:**
+- **[[[-Days] <int>]]:** الاسم جوه أقواس = تقدر تكتب الرقم من غير [[-Days]] ([[.\clean.ps1 14]])، لأنه أول parameter فاتعمل positional. و [[<int>]] النوع.
+- **القوسين البرّانيين حوالين الكل:** الـ parameter كله اختياري (عنده قيمة افتراضية).
+- **[[[-DryRun]]] من غير نوع:** switch.
+- **سطر 7 الزيادة:** 7 بيقول إن [[.\clean.ps1]] اتفهم كمسار واتحوّل للملف الكامل.
+
+**ليه ده مهم:** [[param()]] نفسه هو التوثيق. اللي هيستخدم السكربت يعرف المدخلات من غير ما يفتحه. ولو زوّدت comment-based help فوق [[param]]، [[Get-Help .\clean.ps1]] بيطلّعها كاملة.` },
           ],
           flag: "script",
           deep: {
@@ -238,9 +356,69 @@ foreach ($f in $files) {
 }`,
           try: R`اعمل فولدر logs فيه ملفين [[.log]]، وشغّل [[.\clear-logs.ps1 -WhatIf]] وبعدين [[Get-ChildItem logs]]، وبعدين [[.\clear-logs.ps1 -Verbose]].`,
           practice: [
-            { lvl: 'سريع', t: R`زوّد [[[CmdletBinding()]]] فوق [[param( )]] في [[hello.ps1]] بتاع درس param()، وسطر [[Write-Verbose "Name is $Name"]]، وشغّله مرة عادي ومرة بـ [[-Verbose]].`, done: R`من غير [[-Verbose]] مفيش ولا سطر [[VERBOSE:]]، ومعاه بيطلع سطر أوله [[VERBOSE: Name is]] بلون مختلف، والتحية بتتطبع في الحالتين.` },
-            { lvl: 'تطبيق', t: R`اعمل فولدر تجربة في [[$env:TEMP]] فيه ٣ ملفات [[.tmp]]، واكتب [[clean-tmp.ps1]] بـ [[SupportsShouldProcess]] و [[$PSCmdlet.ShouldProcess]] بيمسحهم، وشغّله بـ [[-WhatIf]] الأول وبعدين من غيره.`, done: R`مع [[-WhatIf]] بيطبع ٣ سطور أولها [[What if:]] و [[(Get-ChildItem $lab -Filter *.tmp).Count]] لسه ٣، ومن غيره العدد بيبقى ٠.` },
-            { lvl: 'تحدي', t: R`جوه السكربت حط function عادية (من غير CmdletBinding) بتنادي [[Remove-Item]] على ملف، وشغّل السكربت بـ [[-WhatIf]]: الـ WhatIf بيوصل للأمر اللي جوه الـ function ولا لأ؟ وفسّر ليه.`, done: R`بيوصل: بيطبع [[What if: Performing the operation "Remove File" on target]] ومسار الملف، و [[Test-Path]] على الملف بيرجّع [[True]]. السبب إن [[-WhatIf]] على السكربت بيخلّي [[$WhatIfPreference]] بـ True، وكل الأوامر اللي جواه بتورثه (اتجرب على 7.6 و 5.1).` },
+            { lvl: 'سريع', t: R`زوّد [[[CmdletBinding()]]] فوق [[param( )]] في [[hello.ps1]] بتاع درس param()، وسطر [[Write-Verbose "Name is $Name"]]، وشغّله مرة عادي ومرة بـ [[-Verbose]].`, done: R`من غير [[-Verbose]] مفيش ولا سطر [[VERBOSE:]]، ومعاه بيطلع سطر أوله [[VERBOSE: Name is]] بلون مختلف، والتحية بتتطبع في الحالتين.`, sol: R`~~~powershell hello2.ps1
+[CmdletBinding()]
+param([string]$Name = "world")
+Write-Verbose "Name is $Name"
+"Hello, $Name"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\hello2.ps1
+Hello, world
+> .\hello2.ps1 -Verbose
+VERBOSE: Name is world
+Hello, world
+~~~
+
+**ليه:** [[[CmdletBinding()]]] بيحوّل السكربت لـ «advanced script»: بياخد الـ parameters المشتركة ([[-Verbose]] و [[-Debug]] و [[-ErrorAction]] و [[-WarningAction]] و [[-OutVariable]]...) من غير ما تكتبها. [[-Verbose]] بيخلّي [[$VerbosePreference]] = Continue جوه السكربت، فـ [[Write-Verbose]] ظهر (بلون أصفر على الشاشة).
+
+**اتشاف في التجربة:** لما حوّلت stream 4 للـ output ([[4>&1]]) السطر طلع نوعه [[VerboseRecord]] والتحية [[String]]: يعني الـ verbose مش جزء من الناتج الحقيقي.
+
+**الغلطة الشائعة:** [[Write-Verbose]] من غير [[CmdletBinding]]: [[-Verbose]] هيطلع error «parameter cannot be found».` },
+            { lvl: 'تطبيق', t: R`اعمل فولدر تجربة في [[$env:TEMP]] فيه ٣ ملفات [[.tmp]]، واكتب [[clean-tmp.ps1]] بـ [[SupportsShouldProcess]] و [[$PSCmdlet.ShouldProcess]] بيمسحهم، وشغّله بـ [[-WhatIf]] الأول وبعدين من غيره.`, done: R`مع [[-WhatIf]] بيطبع ٣ سطور أولها [[What if:]] و [[(Get-ChildItem $lab -Filter *.tmp).Count]] لسه ٣، ومن غيره العدد بيبقى ٠.`, sol: R`~~~powershell clean-tmp.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param([Parameter(Mandatory)][string]$Path)
+foreach ($f in Get-ChildItem $Path -Filter *.tmp) {
+    if ($PSCmdlet.ShouldProcess($f.FullName, 'Delete temp file')) { Remove-Item $f.FullName }
+}
+~~~
+
+~~~text الناتج (فولدر تجربة فيه f1.tmp و f2.tmp و f3.tmp؛ 7.7 و 5.1)
+> .\clean-tmp.ps1 -Path $lab -WhatIf
+What if: Performing the operation "Delete temp file" on target "C:\Users\student\lab\tmplab\f1.tmp".
+What if: Performing the operation "Delete temp file" on target "C:\Users\student\lab\tmplab\f2.tmp".
+What if: Performing the operation "Delete temp file" on target "C:\Users\student\lab\tmplab\f3.tmp".
+> (Get-ChildItem $lab -Filter *.tmp).Count
+3
+> .\clean-tmp.ps1 -Path $lab
+> (Get-ChildItem $lab -Filter *.tmp).Count
+0
+~~~
+
+**كل حتة:**
+- **[[SupportsShouldProcess]]:** بيزوّد [[-WhatIf]] و [[-Confirm]] للسكربت.
+- **[[$PSCmdlet.ShouldProcess(target, action)]]:** بيرجّع False ويطبع سطر [[What if:]] لو [[-WhatIf]]، وبيسأل لو [[-Confirm]]، وبيرجّع True في التشغيل العادي. الكلام اللي بعته ([['Delete temp file']] والمسار) هو اللي في الرسالة.
+- **الـ [[if]] حوالين المسح:** هو اللي بيمنع التغيير فعلًا. من غيره [[-WhatIf]] هيطبع ويمسح برضه.` },
+            { lvl: 'تحدي', t: R`جوه السكربت حط function عادية (من غير CmdletBinding) بتنادي [[Remove-Item]] على ملف، وشغّل السكربت بـ [[-WhatIf]]: الـ WhatIf بيوصل للأمر اللي جوه الـ function ولا لأ؟ وفسّر ليه.`, done: R`بيوصل: بيطبع [[What if: Performing the operation "Remove File" on target]] ومسار الملف، و [[Test-Path]] على الملف بيرجّع [[True]]. السبب إن [[-WhatIf]] على السكربت بيخلّي [[$WhatIfPreference]] بـ True، وكل الأوامر اللي جواه بتورثه (اتجرب على 7.6 و 5.1).`, sol: R`~~~powershell inner.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param()
+function Remove-Plain($p) { Remove-Item $p }
+"WhatIfPreference inside script: $WhatIfPreference"
+Remove-Plain .\victim.txt
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> .\inner.ps1 -WhatIf
+WhatIfPreference inside script: True
+What if: Performing the operation "Remove File" on target "C:\Users\student\lab\victim.txt".
+> Test-Path .\victim.txt
+True
+~~~
+
+**الإجابة: بيوصل.** [[-WhatIf]] على سكربت أو فانكشن advanced بيحط [[$WhatIfPreference = $true]] جوّاه. المتغيرات في PowerShell بتتورث للـ scopes اللي جوه (الفانكشن العادية scope ابن)، و [[Remove-Item]] بيقرا [[$WhatIfPreference]] لما مفيش [[-WhatIf]] صريح، فاتحوّل لتجربة.
+
+**حدود ده:** بيوصل للـ cmdlets اللي بتدعم ShouldProcess بس. برنامج خارجي ([[git clean -fd]] أو [[robocopy /MIR]]) أو [[[IO.File]::Delete()]] مش بيعرفوا حاجة عن [[$WhatIfPreference]] وهيعملوا التغيير فعلًا. فلو السكربت فيه حاجة زي دي، حوطها بـ [[if ($PSCmdlet.ShouldProcess(...))]] بنفسك.` },
           ],
           flag: "script",
           deep: {
@@ -426,9 +604,77 @@ Get-ChildItem -Path . $__bt
     -Recurse`,
           try: R`اعمل hashtable للـ parameters بتاعة [[Compress-Archive]] (Path و DestinationPath و Force)، وابعته بـ splatting. وبعدين جرّب تكتب [[$copy]] بدل [[@copy]] وشوف الـ error.`,
           practice: [
-            { lvl: 'سريع', t: R`حوّل [[Get-ChildItem -Path $env:TEMP -Filter *.log -File -ErrorAction SilentlyContinue]] لـ hashtable اسمه [[$gci]] وابعته بـ [[@gci]].`, done: R`[[(Get-ChildItem @gci).Count]] بيساوي العدد اللي بيطلع من السطر الطويل بالظبط، والـ switch [[File]] مكتوب [[File = $true]].` },
-            { lvl: 'تطبيق', t: R`function [[Copy-Safe]] بتاخد [[-Path]] و [[-Destination]] و [[-DryRun]]، وبتبني hashtable لـ [[Copy-Item]]، ولو [[-DryRun]] اتبعت تزوّد عليه [[WhatIf = $true]] قبل ما تبعته.`, done: R`مع [[-DryRun]] بيطبع سطر [[What if:]] و [[Test-Path]] على مكان النسخة بيرجّع [[False]]، ومن غيره الملف موجود هناك.` },
-            { lvl: 'تحدي', t: R`function [[Get-MyFiles]] بـ [[CmdletBinding]] وفيها [[-Path]] و [[-Filter]]، وجسمها سطر واحد: [[Get-ChildItem @PSBoundParameters]] (hashtable بيعمله PowerShell لوحده فيه الـ parameters اللي اتبعتت بس).`, done: R`[[@(Get-MyFiles -Path . -Filter *.txt).Count]] بيساوي [[@(Get-ChildItem -Path . -Filter *.txt).Count]]، ولو مبعتّش [[-Filter]] بترجع كل الملفات، يعني الـ parameter اللي متبعتش مبيوصلش فاضي، مبيوصلش خالص.` },
+            { lvl: 'سريع', t: R`حوّل [[Get-ChildItem -Path $env:TEMP -Filter *.log -File -ErrorAction SilentlyContinue]] لـ hashtable اسمه [[$gci]] وابعته بـ [[@gci]].`, done: R`[[(Get-ChildItem @gci).Count]] بيساوي العدد اللي بيطلع من السطر الطويل بالظبط، والـ switch [[File]] مكتوب [[File = $true]].`, sol: R`~~~powershell
+$gci = @{ Path = '.\logs'; Filter = '*.log'; File = $true; ErrorAction = 'SilentlyContinue' }
+(Get-ChildItem @gci).Count
+(Get-ChildItem -Path .\logs -Filter *.log -File -ErrorAction SilentlyContinue).Count
+~~~
+
+~~~text الناتج (logs فيه a.log و b.log و c.txt؛ 7.7 و 5.1)
+2
+2
+~~~
+
+(جربتها على فولدر تجربة بدل [[$env:TEMP]] عشان العدد يبقى معروف.)
+
+**ليه:** [[@gci]] (بـ [[@]] مش [[$]]) بيفرد الـ hashtable: كل مفتاح بقى اسم parameter وقيمته قيمته. [[File = $true]] = [[-File]] (الـ switch بياخد [[$true]]). و [[ErrorAction]] الـ common parameters بتتفرد عادي.
+
+**إمتى تستخدمه:** سطر أوامر طويل بيتقرا أسهل كـ hashtable (مفتاح في كل سطر)، وكمان تقدر تزوّد أو تشيل parameters بشروط قبل النداء (التمرين الجاي).
+
+**الغلطة الشائعة:** [[Get-ChildItem $gci]] بـ [[$]]: هيبعت الـ hashtable نفسه كقيمة لـ [[-Path]].` },
+            { lvl: 'تطبيق', t: R`function [[Copy-Safe]] بتاخد [[-Path]] و [[-Destination]] و [[-DryRun]]، وبتبني hashtable لـ [[Copy-Item]]، ولو [[-DryRun]] اتبعت تزوّد عليه [[WhatIf = $true]] قبل ما تبعته.`, done: R`مع [[-DryRun]] بيطبع سطر [[What if:]] و [[Test-Path]] على مكان النسخة بيرجّع [[False]]، ومن غيره الملف موجود هناك.`, sol: R`~~~powershell
+function Copy-Safe {
+    param([string]$Path, [string]$Destination, [switch]$DryRun)
+    $p = @{ Path = $Path; Destination = $Destination }
+    if ($DryRun) { $p.WhatIf = $true }
+    Copy-Item @p
+}
+Copy-Safe -Path .\hello.ps1 -Destination .\copy1.ps1 -DryRun
+Test-Path .\copy1.ps1
+Copy-Safe -Path .\hello.ps1 -Destination .\copy1.ps1
+Test-Path .\copy1.ps1
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Copy File" on target "Item: C:\Users\student\lab\hello.ps1 Destination: C:\Users\student\lab\copy1.ps1".
+False
+True
+~~~
+
+**ليه splatting هنا:** الـ parameters بتتبني في الأول، و [[WhatIf]] بيتزوّد بس لو [[-DryRun]]. من غيره كنت هتكتب [[Copy-Item]] مرتين في [[if]] و [[else]] بنفس الـ parameters.
+
+**[[$p.WhatIf = $true]]:** إضافة مفتاح لـ hashtable موجود بالنقطة. مفيد كمان لـ parameters اختيارية: [[if ($Filter) { $p.Filter = $Filter }]].
+
+**بديل:** [[Copy-Item -Path $Path -Destination $Destination -WhatIf:$DryRun]] سطر واحد. splatting بيكسب لما فيه كذا parameter بشروط.` },
+            { lvl: 'تحدي', t: R`function [[Get-MyFiles]] بـ [[CmdletBinding]] وفيها [[-Path]] و [[-Filter]]، وجسمها سطر واحد: [[Get-ChildItem @PSBoundParameters]] (hashtable بيعمله PowerShell لوحده فيه الـ parameters اللي اتبعتت بس).`, done: R`[[@(Get-MyFiles -Path . -Filter *.txt).Count]] بيساوي [[@(Get-ChildItem -Path . -Filter *.txt).Count]]، ولو مبعتّش [[-Filter]] بترجع كل الملفات، يعني الـ parameter اللي متبعتش مبيوصلش فاضي، مبيوصلش خالص.`, sol: R`~~~powershell
+function Get-MyFiles { [CmdletBinding()] param([string]$Path, [string]$Filter) Get-ChildItem @PSBoundParameters }
+@(Get-MyFiles -Path .\logs -Filter *.log).Count
+@(Get-ChildItem -Path .\logs -Filter *.log).Count
+@(Get-MyFiles -Path .\logs).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+2
+2
+3
+~~~
+
+وعشان أشوف الـ hashtable نفسه:
+
+~~~powershell
+function Show-Bound { [CmdletBinding()] param([string]$Path, [string]$Filter) ($PSBoundParameters.Keys | Sort-Object) -join ',' }
+Show-Bound -Path . -Filter x
+Show-Bound -Path .
+~~~
+
+~~~text الناتج
+Filter,Path
+Path
+~~~
+
+**ليه بيشتغل:** [[$PSBoundParameters]] فيه **اللي اتبعت بس**. لما [[-Filter]] متبعتش مش موجود في الـ hashtable، فـ [[Get-ChildItem]] متبعتلوش [[-Filter '']] (اللي كان هيرجّع ولا حاجة). كده الفانكشن «غلاف» رفيع بيمرر اللي اتبعت زي ما هو.
+
+**خلي بالك:** القيمة الافتراضية مش بتدخل [[$PSBoundParameters]]. لو كتبت [[[string]$Filter = '*.txt']] ومحدش بعته، [[Get-ChildItem]] مش هيشوفه. ولو الفانكشن فيها parameter مش موجود في [[Get-ChildItem]] (زي [[-DryRun]])، شيله الأول: [[$null = $PSBoundParameters.Remove('DryRun')]].` },
           ],
           flag: "script",
           deep: {
@@ -632,9 +878,85 @@ Get-ChildItem -File | Get-FileReport -Verbose
 Get-FileReport -File (Get-Item .\notes.txt)`,
           try: R`شيل كلمة [[process]] والأقواس بتاعتها (خلّي الكود اللي جواها لوحده) وشغّل [[Get-ChildItem -File | Get-FileReport]] تاني، وعدّ الصفوف.`,
           practice: [
-            { lvl: 'سريع', t: R`function [[Add-Prefix]] فيها parameter عليه [[ValueFromPipeline]] وبلوك [[process]] بيطبع [[> ]] قبل السطر، وجرّب [['a', 'b' | Add-Prefix]].`, done: R`بيطبع سطرين: [[> a]] و [[> b]]. ولو شلت [[process]] والأقواس بيطبع [[> b]] بس (آخر واحد).` },
-            { lvl: 'تطبيق', t: R`function [[Measure-Lines]] بتستقبل ملفات من الـ pipe (النوع [[System.IO.FileInfo]]) وبتطلّع لكل ملف Name وعدد سطوره، وفي [[end]] تطبع المجموع.`, done: R`[[Get-ChildItem *.ps1 | Measure-Lines]] بيطلّع صف لكل ملف، والمجموع اللي في الآخر بيساوي [[(Get-ChildItem *.ps1 | Get-Content).Count]].` },
-            { lvl: 'تحدي', t: R`function فيها parameterين Name و Length عليهم [[ValueFromPipelineByPropertyName]]، وابعتلها مرة [[Get-ChildItem -File]] ومرة [[Import-Csv]] لملف فيه عمودين Name و Length.`, done: R`الاتنين بيطبعوا نفس الشكل ([[a.txt=3]] مثلًا)، يعني الـ function بتمسك أي object فيه خصايص بالأسامي دي، مش نوع معيّن، وعمود Length اللي جاي نص من الـ CSV بيتحوّل رقم لوحده.` },
+            { lvl: 'سريع', t: R`function [[Add-Prefix]] فيها parameter عليه [[ValueFromPipeline]] وبلوك [[process]] بيطبع [[> ]] قبل السطر، وجرّب [['a', 'b' | Add-Prefix]].`, done: R`بيطبع سطرين: [[> a]] و [[> b]]. ولو شلت [[process]] والأقواس بيطبع [[> b]] بس (آخر واحد).`, sol: R`~~~powershell
+function Add-Prefix { param([Parameter(ValueFromPipeline)][string]$Line) process { "> $Line" } }
+'a', 'b' | Add-Prefix
+function Add-PrefixNoProcess { param([Parameter(ValueFromPipeline)][string]$Line) "> $Line" }
+'a', 'b' | Add-PrefixNoProcess
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+> a
+> b
+> b
+~~~
+
+**ليه:** [[ValueFromPipeline]] بيقول «العنصر اللي جاي من الـ pipe يتحط هنا». وبلوك [[process { }]] بيتشغّل **مرة لكل عنصر**، فطبع سطرين.
+
+**من غير [[process]]:** جسم الفانكشن كله بيتعامل كأنه [[end { }]]، اللي بيتشغّل مرة واحدة بعد ما الـ pipe يخلص، و [[$Line]] ساعتها فيه آخر عنصر وصل بس ([[b]]). ده من أشهر الباجات: الفانكشن «شغّالة» على عنصر واحد وبتضيّع الباقي من غير error.` },
+            { lvl: 'تطبيق', t: R`function [[Measure-Lines]] بتستقبل ملفات من الـ pipe (النوع [[System.IO.FileInfo]]) وبتطلّع لكل ملف Name وعدد سطوره، وفي [[end]] تطبع المجموع.`, done: R`[[Get-ChildItem *.ps1 | Measure-Lines]] بيطلّع صف لكل ملف، والمجموع اللي في الآخر بيساوي [[(Get-ChildItem *.ps1 | Get-Content).Count]].`, sol: R`~~~powershell
+function Measure-Lines {
+    param([Parameter(ValueFromPipeline)][System.IO.FileInfo]$File)
+    begin { $total = 0 }
+    process {
+        $n = @(Get-Content $File.FullName).Count
+        $total += $n
+        [pscustomobject]@{ Name = $File.Name; Lines = $n }
+    }
+    end { Write-Host "Total: $total" }
+}
+Get-ChildItem s1.ps1, s2.ps1 | Measure-Lines
+(Get-ChildItem s1.ps1, s2.ps1 | Get-Content).Count
+~~~
+
+~~~text الناتج (s1.ps1 فيه ٣ سطور و s2.ps1 فيه سطرين؛ 7.7 و 5.1)
+Total: 5
+
+Name   Lines
+----   -----
+s1.ps1     3
+s2.ps1     2
+
+5
+~~~
+
+**التلات بلوكات:** [[begin]] مرة قبل أول عنصر (تصفير العدّاد)، و [[process]] لكل ملف (يحسب ويطلّع صف)، و [[end]] مرة بعد آخر عنصر (المجموع).
+
+**ليه [[Total]] ظهر فوق الجدول:** [[Write-Host]] بيطبع على طول، والجدول بيستنى شوية objects يحسب منهم عرض الأعمدة. الترتيب الحقيقي صح (الصفوف اتطلعت الأول).
+
+**[[@(...)]] حوالين [[Get-Content]]:** ملف فيه سطر واحد [[Get-Content]] بيرجّع نص مش لستة، و [[.Count]] على نص في 5.1 مش مضمون. [[@()]] بيخليه لستة دايمًا.
+
+**ليه المجموع بـ [[Write-Host]]:** عشان الناتج الحقيقي يفضل صفوف بنفس الشكل، فـ [[| Export-Csv]] يشتغل من غير سطر غريب في الآخر.` },
+            { lvl: 'تحدي', t: R`function فيها parameterين Name و Length عليهم [[ValueFromPipelineByPropertyName]]، وابعتلها مرة [[Get-ChildItem -File]] ومرة [[Import-Csv]] لملف فيه عمودين Name و Length.`, done: R`الاتنين بيطبعوا نفس الشكل ([[a.txt=3]] مثلًا)، يعني الـ function بتمسك أي object فيه خصايص بالأسامي دي، مش نوع معيّن، وعمود Length اللي جاي نص من الـ CSV بيتحوّل رقم لوحده.`, sol: R`~~~powershell
+function Show-NameLength {
+    param(
+        [Parameter(ValueFromPipelineByPropertyName)][string]$Name,
+        [Parameter(ValueFromPipelineByPropertyName)][long]$Length
+    )
+    process { "$Name=$Length" }
+}
+Get-ChildItem pf -File | Show-NameLength
+Import-Csv pf.csv | Show-NameLength
+(Import-Csv pf.csv)[0].Length.GetType().Name
+~~~
+
+~~~text pf.csv
+Name,Length
+a.txt,1
+bb.txt,3
+~~~
+
+~~~text الناتج (a.txt حجمه 1 byte و bb.txt حجمه 3؛ 7.7 و 5.1)
+a.txt=1
+bb.txt=3
+a.txt=1
+bb.txt=3
+String
+~~~
+
+**ليه:** [[ValueFromPipelineByPropertyName]] = «لو العنصر اللي جاي فيه خاصية اسمها زي الـ parameter، خد قيمتها». ملفات [[Get-ChildItem]] فيها Name و Length، وصفوف [[Import-Csv]] فيها أعمدة Name و Length، فالاتنين اشتغلوا. الفانكشن مش بتهتم بالنوع، بتهتم بالأسامي.
+
+**التحويل لوحده:** [[Length]] من الـ CSV نص ([[String]])، و [[[long]$Length]] حوّله رقم وقت الربط. لو حد كتب [[abc]] في العمود، الربط هيفشل للصف ده برسالة واضحة.` },
           ],
           flag: "script",
           deep: {
@@ -832,9 +1154,71 @@ Get-Command -Module MyTools
 Get-AppName`,
           try: R`اعمل الـ ٣ ملفات وشغّل backup.ps1. وبعدين من الترمنال جرّب [[Get-Secret]] بعد Import-Module، وجرّب [[& .\tools\helpers.ps1]] من غير نقطة وبعدها [[Get-AppName]].`,
           practice: [
-            { lvl: 'سريع', t: R`موديول [[Greet.psm1]] فيه [[Get-Greeting]]، و [[Import-Module .\Greet.psm1]]، وبعدين [[Get-Command -Module Greet]]، وبعدين [[Remove-Module Greet]] ونادي الفانكشن.`, done: R`[[Get-Command]] بيطلّع [[Get-Greeting]]، وبعد [[Remove-Module]] النداء بيطلّع [[is not recognized]].` },
-            { lvl: 'تطبيق', t: R`وانت لسه في نفس الجلسة، غيّر الكلام اللي [[Get-Greeting]] بيطبعه في الملف، واعمل [[Import-Module .\Greet.psm1]] تاني من غير [[-Force]]، وبعدين بـ [[-Force]].`, done: R`من غير [[-Force]] لسه بيطبع الكلام القديم (الموديول متحمّل أصلًا فمبيتقريش تاني)، وبـ [[-Force]] بيطبع الجديد. اتجرب على 7.6 و 5.1.` },
-            { lvl: 'تحدي', t: R`موديول فيه عدّاد خاص بيه: [[function Get-Next { $script:count++; $script:count }]]، ونادي [[Get-Next]] ٣ مرات، واطبع [[$count]] من بره، وبعدين [[Import-Module -Force]] ونادي تاني.`, done: R`النداءات بتطبع [[1]] و [[2]] و [[3]]: المتغير عايش جوه الموديول بين النداءات. و [[$count]] من بره فاضي، وبعد [[-Force]] العدّ بيرجع [[1]] لأن الموديول اتحمّل من الأول.` },
+            { lvl: 'سريع', t: R`موديول [[Greet.psm1]] فيه [[Get-Greeting]]، و [[Import-Module .\Greet.psm1]]، وبعدين [[Get-Command -Module Greet]]، وبعدين [[Remove-Module Greet]] ونادي الفانكشن.`, done: R`[[Get-Command]] بيطلّع [[Get-Greeting]]، وبعد [[Remove-Module]] النداء بيطلّع [[is not recognized]].`, sol: R`~~~powershell Greet.psm1
+function Get-Greeting { "Hello from module v1" }
+~~~
+
+~~~powershell
+Import-Module .\Greet.psm1
+(Get-Command -Module Greet).Name
+Get-Greeting
+Remove-Module Greet
+Get-Greeting
+~~~
+
+~~~text الناتج (7.7)
+Get-Greeting
+Hello from module v1
+Get-Greeting: The term 'Get-Greeting' is not recognized as a name of a cmdlet, function, script file, or executable program.
+~~~
+
+5.1 نفس الحاجة ورسالته [[...is not recognized as the name of a cmdlet, function, script file, or operable program...]].
+
+**ليه:** ملف [[.psm1]] = موديول، و [[Import-Module]] بيحمّله ويطلّع فانكشنزه في جلستك. اسم الموديول هو اسم الملف من غير الامتداد ([[Greet]])، فـ [[Get-Command -Module Greet]] بيلستة اللي جاي منه. و [[Remove-Module]] بيشيله وكل فانكشنزه معاه.
+
+**الفرق عن [[. .\file.ps1]]:** الـ dot-sourcing بيرمي كل حاجة في جلستك ومفيش طريقة «تشيله». الموديول وحدة ليها اسم: تحمّلها وتشيلها وتعرف الفانكشن جاية منين.` },
+            { lvl: 'تطبيق', t: R`وانت لسه في نفس الجلسة، غيّر الكلام اللي [[Get-Greeting]] بيطبعه في الملف، واعمل [[Import-Module .\Greet.psm1]] تاني من غير [[-Force]]، وبعدين بـ [[-Force]].`, done: R`من غير [[-Force]] لسه بيطبع الكلام القديم (الموديول متحمّل أصلًا فمبيتقريش تاني)، وبـ [[-Force]] بيطبع الجديد. اتجرب على 7.6 و 5.1.`, sol: R`~~~powershell
+Import-Module .\Greet.psm1
+Get-Greeting
+Set-Content Greet.psm1 'function Get-Greeting { "Hello from module v2" }'
+Import-Module .\Greet.psm1;        Get-Greeting
+Import-Module .\Greet.psm1 -Force; Get-Greeting
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Hello from module v1
+Hello from module v1
+Hello from module v2
+~~~
+
+**ليه:** [[Import-Module]] بيشوف إن الموديول [[Greet]] متحمّل أصلًا فبيعدّي من غير ما يقرا الملف، حتى لو الملف اتغيّر. [[-Force]] بيشيله ويحمّله من جديد.
+
+**إمتى بيقابلك:** وانت بتطوّر موديول، تعدّل وتجرّب وتلاقي الكلام القديم وتفتكر التعديل مش شغّال. القاعدة: بعد أي تعديل [[Import-Module ... -Force]]، أو افتح نافذة جديدة.` },
+            { lvl: 'تحدي', t: R`موديول فيه عدّاد خاص بيه: [[function Get-Next { $script:count++; $script:count }]]، ونادي [[Get-Next]] ٣ مرات، واطبع [[$count]] من بره، وبعدين [[Import-Module -Force]] ونادي تاني.`, done: R`النداءات بتطبع [[1]] و [[2]] و [[3]]: المتغير عايش جوه الموديول بين النداءات. و [[$count]] من بره فاضي، وبعد [[-Force]] العدّ بيرجع [[1]] لأن الموديول اتحمّل من الأول.`, sol: R`~~~powershell Counter.psm1
+function Get-Next { $script:count++; $script:count }
+~~~
+
+~~~powershell
+Import-Module .\Counter.psm1
+Get-Next; Get-Next; Get-Next
+"outside: [$count]"
+Import-Module .\Counter.psm1 -Force
+Get-Next
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+1
+2
+3
+outside: []
+1
+~~~
+
+**ليه:** كل موديول ليه scope خاص بيه (module scope)، و [[$script:count]] جوه الموديول عايش في الـ scope ده بين النداءات، فالعد كمّل 1 و 2 و 3. ومن برّه [[$count]] متغير تاني خالص (مش موجود)، فطبع فاضي.
+
+**بعد [[-Force]]:** الموديول اتحمّل من الأول فالـ scope بتاعه اتعمل جديد والعدّاد رجع لصفر.
+
+**ليه ده مفيد:** حالة خاصة بالموديول (cache أو اتصال أو عدّاد) من غير ما تلوّث متغيرات اليوزر ولا حد يغيّرها بالغلط.` },
           ],
           flag: "script",
           deep: {
@@ -1021,11 +1405,132 @@ if ($LASTEXITCODE -ne 0) {
 }`,
           try: "شغّله في فولدر مفيهوش package.json وشوف [[$LASTEXITCODE]].",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[try { Get-Content .\nope.txt -ErrorAction Stop } catch { $_.Exception.GetType().FullName }]]، وبعدين نفس السطر من غير [[-ErrorAction Stop]].`, done: R`الأول بيطبع [[System.Management.Automation.ItemNotFoundException]]، والتاني الـ catch مش بيشتغل والـ error بيطلع أحمر عادي.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[read-config.ps1]] بيقرا [[config.json]] جنبه: لو الملف مش موجود أو الـ JSON بايظ يطبع رسالة واضحة ويعمل [[exit 1]]، و [[finally]] يطبع [[done]]. جرّبه بملف سليم، ومن غير ملف، وبملف فيه [[{ "a": 1, ]] بس.`, done: R`التلات حالات بيطبعوا [[done]] (حتى لما [[exit 1]] جوه الـ catch، الـ finally بيشتغل الأول)، و [[$LASTEXITCODE]] بعد السكربت [[0]] للسليم و [[1]] للتانيين. والـ JSON البايظ بيتمسك حتى من غير [[-ErrorAction Stop]] لأن [[ConvertFrom-Json]] بيرمي error بيوقف أصلًا.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** function [[Invoke-Retry]] بتاخد scriptblock وعدد محاولات، وبين كل محاولة [[Start-Sleep 1]]، ولو كل المحاولات فشلت تعمل [[throw]] للـ error الأصلي. جرّبها على scriptblock بيفشل أول مرتين (عدّاد في [[$script:]]).`, done: R`بيطبع [[attempt 1 failed]] و [[attempt 2 failed]] وبعدين النتيجة من المحاولة التالتة. ولو خليته يفشل دايمًا، الرسالة اللي بتوصل في الآخر هي رسالة الـ throw الأصلية مش رسالة عامة.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب ترتيب اللي هيتطبع قبل ما تشغّل: [[try { 'a'; throw 'x'; 'b' } catch { 'c' } finally { 'd' }]]، وبعدين نفس السطر بـ [[Write-Error 'x']] بدل [[throw]].`, done: R`الأول [[a]] و [[c]] و [[d]] ([[b]] متنفذش). التاني [[a]] والـ error الأحمر و [[b]] و [[d]] من غير [[c]]: Write-Error مش بيوقف فالـ catch مبيشتغلش. نفس الترتيب في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[try { Get-Item nope.txt -ErrorAction Stop } catch { "failed: $_.Exception.Message" }]]. الرسالة طالعة وفي آخرها كلام زيادة. صلّحها.`, done: R`النسخة البايظة بتطبع الرسالة وبعدها [[.Exception.Message]] حرفيًا، لأن جوه النص [[$_]] بس اللي بيتبدّل. والصح [["failed: $($_.Exception.Message)"]] بيطبع [[failed: Cannot find path '...\nope.txt' because it does not exist.]].` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[try { Get-Content .\nope.txt -ErrorAction Stop } catch { $_.Exception.GetType().FullName }]]، وبعدين نفس السطر من غير [[-ErrorAction Stop]].`, done: R`الأول بيطبع [[System.Management.Automation.ItemNotFoundException]]، والتاني الـ catch مش بيشتغل والـ error بيطلع أحمر عادي.`, sol: R`~~~powershell
+try { Get-Content .\nope.txt -ErrorAction Stop } catch { $_.Exception.GetType().FullName }
+try { Get-Content .\nope.txt } catch { 'caught?!' }
+'after'
+~~~
+
+~~~text الناتج (7.7)
+System.Management.Automation.ItemNotFoundException
+Get-Content: Cannot find path 'C:\Users\student\lab\nope.txt' because it does not exist.
+after
+~~~
+
+في 5.1 السطر الأحمر بشكل 5.1 ([[Get-Content : Cannot find path ... At ... char:7]] وتحته [[CategoryInfo : ObjectNotFound]]).
+
+**ليه الـ catch مشتغلش في التانية:** [[Get-Content]] على ملف مش موجود بيكتب error **مش بيوقف** (non-terminating): بيطبعه وبيكمّل. [[try/catch]] بيمسك الـ errors اللي **بتوقف** بس. [[-ErrorAction Stop]] بيحوّل الـ error ده لواحد بيوقف، فالـ catch مسكه.
+
+**[[$_.Exception.GetType().FullName]]:** نوع الـ exception بالظبط، وده اللي بتكتبه بين أقواس عشان تمسك نوع معيّن: [[catch [System.Management.Automation.ItemNotFoundException] { ... }]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[read-config.ps1]] بيقرا [[config.json]] جنبه: لو الملف مش موجود أو الـ JSON بايظ يطبع رسالة واضحة ويعمل [[exit 1]]، و [[finally]] يطبع [[done]]. جرّبه بملف سليم، ومن غير ملف، وبملف فيه [[{ "a": 1, ]] بس.`, done: R`التلات حالات بيطبعوا [[done]] (حتى لما [[exit 1]] جوه الـ catch، الـ finally بيشتغل الأول)، و [[$LASTEXITCODE]] بعد السكربت [[0]] للسليم و [[1]] للتانيين. والـ JSON البايظ بيتمسك حتى من غير [[-ErrorAction Stop]] لأن [[ConvertFrom-Json]] بيرمي error بيوقف أصلًا.`, sol: R`~~~powershell read-config.ps1
+# read-config.ps1
+try {
+    $cfgPath = Join-Path $PSScriptRoot 'config.json'
+    $cfg = Get-Content $cfgPath -Raw -ErrorAction Stop | ConvertFrom-Json
+    "port = $($cfg.port)"
+} catch [System.Management.Automation.ItemNotFoundException] {
+    Write-Host "مفيش config.json جنب السكربت ($cfgPath)"
+    exit 1
+} catch {
+    Write-Host "config.json بايظ: $($_.Exception.Message.Split([Environment]::NewLine)[0])"
+    exit 1
+} finally {
+    'done'
+}
+~~~
+
+~~~text الناتج (7.7)
+> Set-Content config.json '{ "port": 8080 }'; pwsh -File .\read-config.ps1; $LASTEXITCODE
+port = 8080
+done
+0
+> Remove-Item config.json; pwsh -File .\read-config.ps1; $LASTEXITCODE
+مفيش config.json جنب السكربت (C:\Users\student\lab\rc\config.json)
+done
+1
+> Set-Content config.json '{ "a": 1, '; pwsh -File .\read-config.ps1; $LASTEXITCODE
+config.json بايظ: Conversion from JSON failed with error: Unexpected end when deserializing object. Path 'a', line 3, position 0.
+done
+1
+~~~
+
+في 5.1 نفس الأكواد، ورسالة الـ JSON البايظ [[Invalid object passed in, ':' or '}' expected. (12): { "a": 1,]].
+
+**كل حتة مهمة:**
+- **catch بنوع الأول وبعدين catch عام:** «الملف مش موجود» رسالة، و «أي حاجة تانية» (الـ JSON البايظ) رسالة تانية.
+- **[[-ErrorAction Stop]] على [[Get-Content]] بس:** [[ConvertFrom-Json]] على نص بايظ بيرمي error بيوقف لوحده.
+- **[[finally]] اشتغل حتى مع [[exit 1]] جوه الـ catch:** PowerShell بيشغّل الـ finally قبل ما يخرج. مكان مضمون لقفل ملفات أو [[Stop-Transcript]].
+- **[[$PSScriptRoot]]:** السكربت بيلاقي config.json جنبه مهما اتشغّل منين.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** function [[Invoke-Retry]] بتاخد scriptblock وعدد محاولات، وبين كل محاولة [[Start-Sleep 1]]، ولو كل المحاولات فشلت تعمل [[throw]] للـ error الأصلي. جرّبها على scriptblock بيفشل أول مرتين (عدّاد في [[$script:]]).`, done: R`بيطبع [[attempt 1 failed]] و [[attempt 2 failed]] وبعدين النتيجة من المحاولة التالتة. ولو خليته يفشل دايمًا، الرسالة اللي بتوصل في الآخر هي رسالة الـ throw الأصلية مش رسالة عامة.`, sol: R`~~~powershell
+function Invoke-Retry {
+    param([Parameter(Mandatory)][scriptblock]$Script, [int]$Count = 3)
+    for ($i = 1; $i -le $Count; $i++) {
+        try { return & $Script }
+        catch {
+            Write-Host "attempt $i failed: $($_.Exception.Message)"
+            if ($i -eq $Count) { throw }
+            Start-Sleep -Seconds 1
+        }
+    }
+}
+$script:tries = 0
+Invoke-Retry { $script:tries++; if ($script:tries -lt 3) { throw "server busy ($script:tries)" }; "ok on try $script:tries" }
+try { Invoke-Retry { throw 'disk full' } -Count 2 } catch { 'final: ' + $_.Exception.Message }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+attempt 1 failed: server busy (1)
+attempt 2 failed: server busy (2)
+ok on try 3
+attempt 1 failed: disk full
+attempt 2 failed: disk full
+final: disk full
+~~~
+
+**كل حتة مهمة:**
+- **[[return & $Script]]:** أول محاولة تنجح بترجع نتيجتها وتخرج من الفانكشن كلها، فمفيش محاولات زيادة.
+- **[[throw]] لوحده جوه الـ catch:** بيرمي **نفس** الـ error الأصلي تاني (مش error جديد)، فاللي برّه شاف [[disk full]] مش رسالة عامة زي «فشلت كل المحاولات». كده تعرف السبب الحقيقي.
+- **[[$script:tries]]:** العدّاد في scope السكربت عشان يفضل بين نداءات الـ scriptblock.
+- **[[Start-Sleep]] بعد الفحص:** مفيش استنى على الفاضي بعد آخر محاولة.
+
+**ليه ده مهم:** شبكة أو سيرفر بيقع لحظات: محاولة تانية بعد ثانية غالبًا بتعدّي. بس لازم حد أقصى، وإلا السكربت يلف للأبد.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اكتب ترتيب اللي هيتطبع قبل ما تشغّل: [[try { 'a'; throw 'x'; 'b' } catch { 'c' } finally { 'd' }]]، وبعدين نفس السطر بـ [[Write-Error 'x']] بدل [[throw]].`, done: R`الأول [[a]] و [[c]] و [[d]] ([[b]] متنفذش). التاني [[a]] والـ error الأحمر و [[b]] و [[d]] من غير [[c]]: Write-Error مش بيوقف فالـ catch مبيشتغلش. نفس الترتيب في 7 و 5.1.`, sol: R`~~~powershell
+try { 'a'; throw 'x'; 'b' } catch { 'c' } finally { 'd' }
+try { 'a'; Write-Error 'x'; 'b' } catch { 'c' } finally { 'd' }
+~~~
+
+~~~text الناتج (7.7)
+a
+c
+d
+a
+Write-Error: x
+b
+d
+~~~
+
+5.1 نفس الترتيب، والسطر الأحمر بشكله ([[... : x]] وتحته [[CategoryInfo : NotSpecified: (:) [Write-Error], WriteErrorException]]).
+
+**الأول:** [[throw]] بيوقف الـ try فورًا، فـ [[b]] متنفذش، والـ catch اشتغل ([[c]])، والـ finally دايمًا ([[d]]).
+
+**التاني:** [[Write-Error]] بيكتب error **مش بيوقف**: اتطبع أحمر والتنفيذ كمّل لـ [[b]]، والـ catch مشتغلش خالص. لو عايزه يتمسك: [[Write-Error 'x' -ErrorAction Stop]].
+
+**القاعدة:** جوه فانكشن، [[throw]] لما الشغل مينفعش يكمّل، و [[Write-Error]] لما عنصر واحد فشل والباقي يكمّل (زي ملف من ١٠).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[try { Get-Item nope.txt -ErrorAction Stop } catch { "failed: $_.Exception.Message" }]]. الرسالة طالعة وفي آخرها كلام زيادة. صلّحها.`, done: R`النسخة البايظة بتطبع الرسالة وبعدها [[.Exception.Message]] حرفيًا، لأن جوه النص [[$_]] بس اللي بيتبدّل. والصح [["failed: $($_.Exception.Message)"]] بيطبع [[failed: Cannot find path '...\nope.txt' because it does not exist.]].`, sol: R`~~~powershell
+try { Get-Item nope.txt -ErrorAction Stop } catch { "failed: $_.Exception.Message" }
+try { Get-Item nope.txt -ErrorAction Stop } catch { "failed: $($_.Exception.Message)" }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+failed: Cannot find path 'C:\Users\student\lab\nope.txt' because it does not exist..Exception.Message
+failed: Cannot find path 'C:\Users\student\lab\nope.txt' because it does not exist.
+~~~
+
+**ليه:** جوه double quotes [[$_]] بس اللي بيتبدّل (والـ error لما يتحوّل نص بيطلع رسالته)، و [[.Exception.Message]] بعده بقى كلام عادي اتلزق في الآخر. نفس فخ [[$total.ToString()]] في الوحدة اللي فاتت.
+
+**التصليح:** [[$( )]] حوالين أي حاجة فيها نقطة: [["failed: $($_.Exception.Message)"]].
+
+**ملحوظة:** [["failed: $_"]] لوحده كان هيطلع نفس الرسالة الصح (الـ error كنص = رسالته). [[$_.Exception.Message]] أوضح لما بتقرا الكود.` },
           ],
           flag: "script",
           deep: {
