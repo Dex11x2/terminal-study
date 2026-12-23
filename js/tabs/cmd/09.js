@@ -156,24 +156,82 @@ sppsvc               STOPPED    AUTO_START     NT AUTHORITY\NetworkService  <-- 
 - **العلامة:** [[if "!tp!"=="AUTO_START" if "!st!"=="STOPPED"]] = شرطين ورا بعض (CMD معندوش and).
 - **[[sppsvc]] ظهرت عليها العلامة وده طبيعي:** دي خدمة ترخيص ويندوز، نوعها Automatic بس بتقوم لما حاجة تطلبها وبتقف لوحدها. فالعلامة معناها «بص عليها»، مش «فيه عطل». الخدمات اللي زيها ليها triggers أو تشغيل متأخر ([[AUTO_START (DELAYED)]] في [[sc qc]]).
 - مفيش ولا [[start]] ولا [[stop]] في الكود: قراية بس.` },
-        { lvl: 'متوسط', t: R`نقل فولدر تقيل من C بأمان`, what: R`[[move-and-link.bat SRC DEST]]: [[robocopy /E /MOVE]] وبعدها [[mklink /J]] مكان القديم، ويرفض لو الهدف موجود، ويعدّي لو المصدر أصلًا junction، ويكتب لوج. جرّبه على فولدر تجربة الأول (كاش npm أو فولدر Downloads قديم). من دروس mklink و robocopy.`, done: R`بعد التشغيل الملفات ظاهرة من المسار القديم و [[dir /al]] فيه [[<JUNCTION>]]، والتشغيلة التانية بتطبع «already a junction» وكود 0، والهدف الموجود بيطبع رسالة وكود 1، واللوج فيه سطر لكل نقل.`, sol: R`السكربت الكامل وناتجه الحقيقي في تمرين ٦ من درس mklink: نفس [[move-and-link.bat]] حرف بحرف. الملخص:
-
-~~~text الناتج (فولدرات تجربة في TEMP)
-> move-and-link.bat cache big-drive\cache
-moved C:\scratch\mk\cache -> C:\scratch\mk\big-drive\cache and linked        (exit 0)
-> dir /al | findstr JUNCTION
-12/23/2026  06:00 AM    <JUNCTION>     cache [C:\scratch\mk\big-drive\cache]
-> move-and-link.bat cache big-drive\cache
-already a junction: C:\scratch\mk\cache                                       (exit 0)
-> mkdir other & move-and-link.bat other big-drive\cache
-destination exists: C:\scratch\mk\big-drive\cache - not moving                (exit 1)
+        { lvl: 'متوسط', t: R`نقل فولدر تقيل من C بأمان`, what: R`[[move-and-link.bat SRC DEST]]: [[robocopy /E /MOVE]] وبعدها [[mklink /J]] مكان القديم، ويرفض لو الهدف موجود، ويعدّي لو المصدر أصلًا junction، ويكتب لوج. جرّبه على فولدر تجربة الأول (كاش npm أو فولدر Downloads قديم). من دروس mklink و robocopy.`, done: R`بعد التشغيل الملفات ظاهرة من المسار القديم و [[dir /al]] فيه [[<JUNCTION>]]، والتشغيلة التانية بتطبع «already a junction» وكود 0، والهدف الموجود بيطبع رسالة وكود 1، واللوج فيه سطر لكل نقل.`, sol: R`~~~batch move-and-link.bat
+@echo off
+setlocal
+if "%~2"=="" (echo usage: move-and-link.bat SRC DEST& exit /b 2)
+set "SRC=%~f1" & set "DEST=%~f2"
+set "LOG=%~dp0move-and-link.log"
+if not exist "%SRC%\" (echo no such folder: %SRC%& exit /b 1)
+dir /al "%SRC%\.." 2>nul | findstr /i /c:"<JUNCTION>     %~nx1 [" >nul && (echo already a junction: %SRC%& >>"%LOG%" echo %date% %time:~0,8% skip %SRC% already junction& exit /b 0)
+if exist "%DEST%" (echo destination exists: %DEST% - not moving& >>"%LOG%" echo %date% %time:~0,8% refused %DEST% exists& exit /b 1)
+robocopy "%SRC%" "%DEST%" /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 (echo robocopy failed with %errorlevel%& >>"%LOG%" echo %date% %time:~0,8% robocopy failed %errorlevel%& exit /b 1)
+if exist "%SRC%\" rmdir "%SRC%" 2>nul
+mklink /J "%SRC%" "%DEST%" >nul || (echo mklink failed - files are in %DEST%& exit /b 1)
+echo moved %SRC% -^> %DEST% and linked
+>>"%LOG%" echo %date% %time:~0,8% moved %SRC% to %DEST%
+exit /b 0
 ~~~
 
-**قبل ما تشغّله على فولدر حقيقي:**
+~~~text الناتج (فولدرات تجربة في TEMP: cache فيه a.txt و sub\b.txt)
+> move-and-link.bat cache big-drive\cache
+moved C:\scratch\mk3\cache -> C:\scratch\mk3\big-drive\cache and linked        (exit 0)
+> dir /b /s cache
+C:\scratch\mk3\cache\a.txt
+C:\scratch\mk3\cache\sub
+C:\scratch\mk3\cache\sub\b.txt
+> dir /al | findstr JUNCTION
+12/23/2026  06:56 AM    <JUNCTION>     cache [C:\scratch\mk3\big-drive\cache]
+> move-and-link.bat cache big-drive\cache
+already a junction: C:\scratch\mk3\cache                                       (exit 0)
+> mkdir other & move-and-link.bat other big-drive\cache
+destination exists: C:\scratch\mk3\big-drive\cache - not moving                (exit 1)
+> move-and-link.bat nope x
+no such folder: C:\scratch\mk3\nope                                            (exit 1)
+~~~
 
-١. اقفل البرنامج اللي بيستخدم الفولدر. لو ملف مفتوح، robocopy هيسيبه في الأصل، و [[rmdir]] هيفشل لأن الفولدر مش فاضي، و [[mklink]] هيفشل بـ [[Cannot create a file when that file already exists.]] (نفس رسالة تمرين ١ في درس mklink). السكربت في الحالة دي بيطبع إن الملفات اتنقلت فين، وانت تكمّل بإيدك.
-٢. الهدف لازم يكون درايف محلي: الـ junction مبيشاورش على فولدر شبكة.
-٣. الرجوع: [[rmdir cache]] (بيشيل اللينك بس، من غير [[/s]]) وبعدين [[robocopy big-drive\cache cache /E /MOVE]].` },
+**الشرح خطوة خطوة:**
+
+- **[[%~f1]] و [[%~f2]]:** المسار الكامل، عشان الـ junction يتعمل بمسار مطلق ويفضل شغال لو اتنادى من فولدر تاني.
+- **«already a junction»:** [[dir /al]] على الفولدر الأب بيطبع سطر [[<JUNCTION>]] جنب اسم الفولدر لو هو لينك. من غير الفحص ده، التشغيلة التانية كانت هتنقل الملفات من اللينك لنفسها.
+- **الهدف موجود = رفض:** عشان ميخلطش ملفات فولدرين.
+- **[[robocopy /E /MOVE /R:1 /W:1]]:** [[/E]] كل الفولدرات حتى الفاضية، و [[/MOVE]] انقل وامسح من الأصل، و [[/R:1 /W:1]] محاولة واحدة زيادة بعد ثانية لو ملف مقفول. من غيرهم robocopy بيعيد المحاولة مليون مرة كل ٣٠ ثانية (الافتراضي في وثائق robocopy)، يعني السكربت كان هيبان معلّق.
+- **[[if errorlevel 8]]:** كود robocopy من 0 لـ 7 نجاح بأنواعه، و 8 أو أكتر فيه ملفات فشلت (درس «robocopy نجح وسكربتك قال فشل»).
+- **[[rmdir "%SRC%"]]:** robocopy ممكن يسيب الفولدر الأصلي فاضي، و [[mklink]] مش هيعمل لينك بنفس الاسم وهو موجود.
+- **اللوج:** سطر لكل نقل ولكل رفض.
+
+**جرّبته وملف مفتوح** (PowerShell فاتح [[lock-src\b.txt]] ومانع أي حد تاني منه):
+
+~~~text الناتج
+> move-and-link.bat lock-src big-drive\lock-src
+robocopy failed with 9                         (exit 1، بعد ثانية واحدة)
+> dir /b lock-src & echo --- & dir /b big-drive\lock-src
+b.txt
+---
+a.txt
+> (قفلت الملف) move-and-link.bat lock-src big-drive\lock-src
+destination exists: C:\scratch\mk\big-drive\lock-src - not moving     (exit 1)
+~~~
+
+- **9 = 8 + 1:** 8 = فيه ملف فشل (b.txt)، و 1 = فيه ملفات اتنسخت (a.txt). السكربت وقف قبل [[rmdir]] و [[mklink]]، فمفيش لينك.
+- **الحالة نص نص:** a.txt راح الهدف، و b.txt فضل في الأصل. والتشغيلة التانية رفضت لأن الهدف بقى موجود. ده صح (مش هيخلط)، بس لازم تكمّل بإيدك:
+
+~~~cmd
+robocopy lock-src big-drive\lock-src /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+rem الكود طلع 3 = 1 (اتنسخ b.txt) + 2 (فيه ملفات زيادة في الهدف: a.txt). أقل من 8 = تمام
+if exist lock-src\ rmdir lock-src
+mklink /J lock-src big-drive\lock-src
+dir /b lock-src
+~~~
+
+~~~text الناتج
+Junction created for lock-src <<===>> big-drive\lock-src
+a.txt
+b.txt
+~~~
+
+**قبل ما تشغّله على فولدر حقيقي:** اقفل البرنامج اللي بيستخدم الفولدر الأول، والهدف لازم يكون درايف محلي (الـ junction مبيشاورش على فولدر شبكة). والرجوع: [[rmdir cache]] (بيشيل اللينك بس، من غير [[/s]]) ثم [[robocopy big-drive\cache cache /E /MOVE]].` },
         { lvl: 'كبير', t: R`تقرير صحة الجهاز (قراية بس)`, what: R`[[health.bat]] بيعمل فولدر باسم فيه التاريخ، وجواه: [[powercfg /batteryreport]] و [[powercfg /a]]، و [[w32tm /query /status]] و stripchart، و [[driverquery /v /fo csv]] و [[pnputil /enum-devices /problem]]، و [[sc query]] للخدمات المهمة، و [[schtasks /query /fo csv]]، وآخر الأخطاء من [[wevtutil qe System]]، ولو النافذة أدمن ([[net session]]) يزوّد [[chkdsk C: /scan]] و [[DISM /CheckHealth]]. كل خطوة بكودها في [[health.log]]. من كل دروس الوحدة.`, done: R`من نافذة عادية بيخلص وكل خطوة أدمن مكتوب جنبها «skipped: not admin» مش error، ومن نافذة أدمن بيعمل كل الخطوات. لو خطوة فشلت (مثلًا مفيش نت للـ stripchart) بتتكتب بكودها والباقي بيكمّل، وتشغيله مرتين بيعمل فولدرين ومبيكتبش فوق الأول، ومفيش ولا أمر بيغيّر حاجة في الجهاز.`, ext: R`زوّد ملخص في أول التقرير (صحة البطارية بالنسبة، وفرق الساعة، وعدد الأجهزة اللي فيها مشكلة)، واعمله مهمة أسبوعية بـ [[schtasks]] في Sandbox الأول، وقارن تقرير الأسبوع ده باللي قبله بـ [[fc]].`, sol: R`~~~batch health.bat
 @echo off
 setlocal
@@ -2135,7 +2193,7 @@ set "LOG=%~dp0move-and-link.log"
 if not exist "%SRC%\" (echo no such folder: %SRC%& exit /b 1)
 dir /al "%SRC%\.." 2>nul | findstr /i /c:"<JUNCTION>     %~nx1 [" >nul && (echo already a junction: %SRC%& >>"%LOG%" echo %date% %time:~0,8% skip %SRC% already junction& exit /b 0)
 if exist "%DEST%" (echo destination exists: %DEST% - not moving& >>"%LOG%" echo %date% %time:~0,8% refused %DEST% exists& exit /b 1)
-robocopy "%SRC%" "%DEST%" /E /MOVE /NFL /NDL /NJH /NJS /NP >nul
+robocopy "%SRC%" "%DEST%" /E /MOVE /R:1 /W:1 /NFL /NDL /NJH /NJS /NP >nul
 if errorlevel 8 (echo robocopy failed with %errorlevel%& >>"%LOG%" echo %date% %time:~0,8% robocopy failed %errorlevel%& exit /b 1)
 if exist "%SRC%\" rmdir "%SRC%" 2>nul
 mklink /J "%SRC%" "%DEST%" >nul || (echo mklink failed - files are in %DEST%& exit /b 1)
@@ -2168,7 +2226,7 @@ Wed 12/23/2026  6:00:00 refused C:\scratch\mk\big-drive\cache exists
 
 - [[%~f1]]: المسار الكامل، عشان اللينك يتعمل بمسار مطلق مش نسبي.
 - **«already a junction»**: [[dir /al]] على الفولدر الأب ([[%SRC%\..]]) بيطبع سطر فيه [[<JUNCTION>]] واسم الفولدر لو الفولدر لينك. من غير الفحص ده، التشغيلة التانية كانت هتنقل الملفات من اللينك لنفسها.
-- **robocopy**: [[/E]] كل الفولدرات الفرعية حتى الفاضية، و [[/MOVE]] انقل وامسح من الأصل. والكود من 0 لـ 7 نجاح، و 8 أو أكتر فشل، فـ [[if errorlevel 8]] (درس «robocopy نجح وسكربتك قال فشل»).
+- **robocopy**: [[/E]] كل الفولدرات الفرعية حتى الفاضية، و [[/MOVE]] انقل وامسح من الأصل. و [[/R:1 /W:1]] محاولة واحدة زيادة بعد ثانية لو ملف مقفول، بدل الافتراضي (مليون محاولة كل ٣٠ ثانية). والكود من 0 لـ 7 نجاح، و 8 أو أكتر فشل، فـ [[if errorlevel 8]] (درس «robocopy نجح وسكربتك قال فشل»).
 - [[rmdir "%SRC%"]] بعد النقل: robocopy ممكن يسيب الفولدر الفاضي، و [[mklink]] مش هيعرف يعمل لينك بنفس الاسم وهو موجود.
 - لو [[mklink]] فشل، الرسالة بتقول الملفات راحت فين، عشان متتوهش.
 
@@ -2404,7 +2462,7 @@ type sfc.hex
 - الـ hex بيقول السبب: [[59 00 6f 00 75 00]] = [[Y]] و [[o]] و [[u]] وبعد كل حرف بايت صفر. [[sfc]] بيكتب ناتجه **UTF-16** (حرفين بايت لكل حرف) لما يتوجّه، و [[findstr]] بيدوّر على [[administrator]] بايتات ورا بعض، فمبيلاقيهاش.
 - [[certutil -encodehex ... 4]] بيطبع البايتات hex بس، وده بيكشف مشاكل الترميز دي في أي ملف.
 
-الحل: متقراش ناتج [[sfc]] بـ [[findstr]]. (١) افحص الأدمن قبلها بـ [[net session >nul 2>&1]]. (٢) اعتمد على كود [[sfc]] نفسه. (٣) النتيجة التفصيلية من [[%windir%\Logs\CBS\CBS.log]] (ملف نص عادي) بـ [[findstr /c:"[SR]"]]. و [[type sfc.txt | find "admin"]] كان هيشتغل، لأن [[type]] بيحوّل UTF-16 لنص عادي.` },
+الحل: متقراش ناتج [[sfc]] بـ [[findstr]]. (١) افحص الأدمن قبلها بـ [[net session >nul 2>&1]]. (٢) اعتمد على كود [[sfc]] نفسه. (٣) النتيجة التفصيلية من [[%windir%\Logs\CBS\CBS.log]] (ملف نص عادي) بـ [[findstr /c:"[SR]"]]. و [[type sfc.txt | find "admin"]] **مش** بيحلها: اتجرّب ورجّع [[1]]، و [[type sfc.txt]] لوحده طبع الحروف بمسافات ([[Y o u   m u s t ...]]). [[type]] بيحوّل UTF-16 بس لو الملف بيبدأ بعلامة BOM ([[FF FE]])، وناتج [[sfc]] مفيهوش (الـ hex فوق بيبدأ بـ [[0d 00]]). ملف [[reg export]] فيه BOM، فـ [[type]] اشتغل معاه في درس reg. لو لازم تقرا ناتج زي ده: [[powershell -NoProfile -Command "Get-Content sfc.txt -Encoding Unicode | Select-String admin"]] طبع السطر صح.` },
             { lvl: 'تطبيق', t: R`**ابني:** [[repair.bat]] بيبدأ بـ [[net session >nul 2>&1 || (echo run me as admin & exit /b 1)]]، وبعدين DISM CheckHealth ثم ScanHealth ثم sfc /scannow، ويكتب كل خطوة وكودها في [[repair.log]]. شغّل جزء الفحص من نافذة عادية، والسكربت كله في نافذة أدمن أو VM.`, done: R`من نافذة عادية طبع [[run me as admin]] وخرج بـ 1 من غير ما يلمس حاجة. وفي الأدمن اللوج فيه ٣ سطور خطوات بأكوادها، وآخر سطر بيقول هل محتاج restart (من رسالة sfc، والنصوص من وثائق Microsoft).`, sol: R`~~~batch repair.bat
 @echo off
 setlocal

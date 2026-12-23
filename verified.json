@@ -3432,7 +3432,7 @@
  "cmd|%errorlevel% و !errorlevel!": {
   "hash": "f688e53b40db",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|%time% فيه مسافة و %date% فيه /": {
   "hash": "d709c04a0e28",
@@ -3492,7 +3492,7 @@
  "cmd|build.bat": {
   "hash": "23b250db2fd2",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|call :label": {
   "hash": "4ce7c0c83fed",
@@ -3637,7 +3637,7 @@
  "cmd|if و errorlevel": {
   "hash": "bd4239dc4397",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|ipconfig": {
   "hash": "631021d57197",
@@ -3655,9 +3655,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|mklink": {
-  "hash": "e407c6aa2e4c",
+  "hash": "af3f226203fe",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin)"
+  "on": "Windows 11 cmd.exe (non-admin; junction/hardlink, locked-file robocopy test)"
  },
  "cmd|move / ren": {
   "hash": "6a6544fee4d4",
@@ -3812,27 +3812,27 @@
  "cmd|set /a": {
   "hash": "0ef010495be6",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|set /p و choice": {
   "hash": "91a4d6cd15ae",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|set و %1": {
   "hash": "df25949f9b1b",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|setlocal / endlocal": {
   "hash": "45f33fd4ca93",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|sfc و DISM": {
-  "hash": "bbbd3999a633",
+  "hash": "1813a19f3892",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (non-admin refusal and /? only; docs: scans and repairs)"
+  "on": "Windows 11 cmd.exe (non-admin refusal, UTF-16 output checks, /? only; docs: scans and repairs)"
  },
  "cmd|shutdown": {
   "hash": "2634ac34305d",
@@ -3932,7 +3932,7 @@
  "cmd|أول ملف .bat": {
   "hash": "bb2a1730df9d",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (all drills; double-click and keyboard from input files)"
+  "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|الطريقة: من مهمة لأمر في CMD": {
   "hash": "e2b4d2369cfc",

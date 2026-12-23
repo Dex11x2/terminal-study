@@ -184,34 +184,104 @@ leap.bat: passed=4 failed=1                 (exit 1)
 - **[[call %SCRIPT% %%i >nul]]** ثم **[[!errorlevel!]]** في نفس اللفة (درس %errorlevel% و !errorlevel!).
 - بيطبع الـ FAIL بس (الـ PASS بقت عدد في الآخر)، فالناتج قصير لما كله تمام.
 - سكربت مالوش حالات بيخرج بـ 2 (مش 0)، عشان محدش يفتكر إن «مفيش اختبارات» = «كله عدّى».` },
-        { lvl: 'كبير', t: R`pipeline بناء بلوج`, what: R`[[build2.bat]] بخطوات lint و test و build، كل خطوة عن طريق [[call :step اسم أمر || goto :fail]]، وكل خطوة بتكتب بدايتها ونهايتها وكودها والناتج بتاعها في [[build.log]] بالوقت، و [[setlocal]] في الأول، وبيخرج بكود أول خطوة فشلت، وبيتشغّل تاني من غير ما يمسح اللوج القديم. ومعاه [[test-build.bat]] بيتأكد من الحالتين (دروس build.bat و setlocal و errorlevel).`, done: R`النجاح طبع ٣ سطور [[rc=0]] و [[all steps ok]] بكود 0، والفشل وقف عند [[lint: rc=1]] وطبع [[build failed, see build.log]] بكود 1، واللوج بعد التشغيلتين فيه ١٢ سطر، و [[test-build.bat]] طبع ٣ [[PASS]]، ولما شلت [[|| goto :fail]] من الخطوات مسك [[FAIL fail-run]].`, ext: R`زوّد [[build2.bat --from test]] يبدأ من خطوة معينة، ومدة كل خطوة بالثواني من [[%time%]] (وخد بالك من درس «08 و 09 مش أرقام»)، واطبع ملخص في الآخر.`, sol: R`السكربتين الكاملين ([[build2.bat]] و [[test-build.bat]]) وناتجهم في تمريني ٣ و ٤ من درس build.bat. الملخص:
+        { lvl: 'كبير', t: R`pipeline بناء بلوج`, what: R`[[build2.bat]] بخطوات lint و test و build، كل خطوة عن طريق [[call :step اسم أمر || goto :fail]]، وكل خطوة بتكتب بدايتها ونهايتها وكودها والناتج بتاعها في [[build.log]] بالوقت، و [[setlocal]] في الأول، وبيخرج بكود أول خطوة فشلت، وبيتشغّل تاني من غير ما يمسح اللوج القديم. ومعاه [[test-build.bat]] بيتأكد من الحالتين (دروس build.bat و setlocal و errorlevel).`, done: R`النجاح طبع ٣ سطور [[rc=0]] و [[all steps ok]] بكود 0، والفشل في خطوة test بكود 3 وقف عند [[test: rc=3]] وطبع [[build failed with 3, see build.log]] وخرج بـ 3 (كود الخطوة نفسها)، واللوج بعد التشغيلتين فيه ١٥ سطر، و [[test-build.bat]] طبع ٤ [[PASS]]، ولما شلت [[|| goto :fail]] من الخطوات مسك [[FAIL fail-run]].`, ext: R`زوّد [[build2.bat --from test]] يبدأ من خطوة معينة، ومدة كل خطوة بالثواني من [[%time%]] (وخد بالك من درس «08 و 09 مش أرقام»)، واطبع ملخص في الآخر.`, sol: R`النسخة دي أكمل من تمرين درس build.bat في حاجة واحدة مهمة: بتخرج **بكود أول خطوة فشلت** مش 1 دايمًا، و [[fakenpm.cmd]] بقى يقدر يفشل في أي خطوة بأي كود عشان نختبر ده.
+
+~~~batch fakenpm.cmd
+@echo off
+rem fakenpm.cmd STEP   fails with %FAILCODE% when STEP equals %FAILSTEP%
+if /i "%~1"=="%FAILSTEP%" (echo %~1 broke& exit /b %FAILCODE%)
+echo %~1 ok
+~~~
+
+~~~batch build2.bat
+@echo off
+setlocal
+set "LOG=%~dp0build.log"
+set "RC=0"
+call :step lint || goto :fail
+call :step test || goto :fail
+call :step build || goto :fail
+echo all steps ok
+exit /b 0
+:step
+>>"%LOG%" echo %date% %time:~0,8% start %1
+call fakenpm.cmd %1 >>"%LOG%" 2>&1
+set "RC=%errorlevel%"
+>>"%LOG%" echo %date% %time:~0,8% end %1 rc=%RC%
+echo %1: rc=%RC%
+exit /b %RC%
+:fail
+echo build failed with %RC%, see build.log
+exit /b %RC%
+~~~
+
+~~~batch test-build.bat
+@echo off
+setlocal
+set bad=0
+set "FAILSTEP=" & set "FAILCODE="
+call build2.bat >nul
+if errorlevel 1 (echo FAIL ok-run& set bad=1) else (echo PASS ok-run)
+set "FAILSTEP=test" & set "FAILCODE=3"
+call build2.bat >nul
+if %errorlevel%==3 (echo PASS fail-run code 3) else (echo FAIL fail-run& set bad=1)
+set "FAILSTEP=" & set "FAILCODE="
+findstr /c:"end test rc=3" build.log >nul && (echo PASS log) || (echo FAIL log& set bad=1)
+findstr /c:"start build" build.log | find /c /v "" | findstr /x "1" >nul && (echo PASS stopped) || (echo FAIL stopped& set bad=1)
+exit /b %bad%
+~~~
 
 ~~~text الناتج
 > build2.bat
 lint: rc=0
 test: rc=0
 build: rc=0
-all steps ok                          (exit 0)
-> set FAIL=1& build2.bat
-lint: rc=1
-build failed, see build.log           (exit 1)
+all steps ok                                   (exit 0)
+> set FAILSTEP=test& set FAILCODE=3& build2.bat
+lint: rc=0
+test: rc=3
+build failed with 3, see build.log             (exit 3)
 > find /c /v "" build.log
----------- BUILD.LOG: 12
+---------- BUILD.LOG: 15
 > test-build.bat
 PASS ok-run
-PASS fail-run
-PASS log                              (exit 0)
+PASS fail-run code 3
+PASS log
+PASS stopped                                   (exit 0)
 > (build2.bat من غير || goto :fail)
 > test-build.bat
 PASS ok-run
 FAIL fail-run
-PASS log                              (exit 1)
+PASS log
+FAIL stopped                                   (exit 1)
 ~~~
 
-- **[[setlocal]] في الأول:** [[LOG]] و [[RC]] مبيفضلوش في النافذة بعد السكربت.
-- **اللوج مبيتمسحش:** [[>>]] بس، فكل تشغيلة بتزوّد. ١٢ سطر بعد تشغيلتين.
-- **الكود:** [[:fail]] بيخرج بـ 1. لو عايز كود الخطوة نفسها: [[call :step ... || goto :fail]] ثم في [[:fail]] [[exit /b %RC%]] (و [[RC]] لسه فيه كود آخر خطوة).
-- **الاختبار** اتعلّم منه فخ: متغير [[fail]] و [[FAIL]] واحد (تمرين ٤).` },
+~~~text build.log بعد التشغيلتين (١٥ سطر)
+Wed 12/23/2026  6:57:35 start lint
+lint ok
+Wed 12/23/2026  6:57:35 end lint rc=0
+Wed 12/23/2026  6:57:35 start test
+test ok
+Wed 12/23/2026  6:57:35 end test rc=0
+Wed 12/23/2026  6:57:35 start build
+build ok
+Wed 12/23/2026  6:57:35 end build rc=0
+Wed 12/23/2026  6:57:35 start lint
+lint ok
+Wed 12/23/2026  6:57:35 end lint rc=0
+Wed 12/23/2026  6:57:35 start test
+test broke
+Wed 12/23/2026  6:57:35 end test rc=3
+~~~
+
+- **[[setlocal]] في الأول:** [[LOG]] و [[RC]] مبيفضلوش في النافذة.
+- **[[:step]]:** بيكتب start، وبينادي الأداة وناتجها في اللوج، وبياخد الكود على سطر لوحده في [[RC]]، وبيكتب end بالكود، وبيرجّعه بـ [[exit /b %RC%]].
+- **[[|| goto :fail]]:** أول خطوة ترجع غير صفر بتقفز لـ [[:fail]]. وفي التشغيلة الفاشلة، build متشغّلتش خالص (اللوج مفيهوش start build تاني).
+- **[[exit /b %RC%]] في [[:fail]]:** [[RC]] لسه فيه كود الخطوة اللي فشلت (3)، فاللي نادى السكربت (CI أو سكربت تاني) يعرف السبب من الرقم.
+- **اللوج مبيتمسحش:** [[>>]] بس. ١٥ سطر = ٩ للتشغيلة الناجحة + ٦ للفاشلة (lint كاملة و test).
+- **[[fakenpm.cmd]]:** [[if /i "%~1"=="%FAILSTEP%"]]، فـ [[FAILSTEP]] الفاضي عمره ما يطابق اسم خطوة.
+- **الاختبار بـ ٤ فحوص:** الكود 0، والكود 3 بالظبط ([[if %errorlevel%==3]] على سطر لوحده)، وسطر [[end test rc=3]] في اللوج، و [[start build]] موجود مرة واحدة بس (من التشغيلة الناجحة) = السكربت وقف فعلًا.
+- **النسخة البايظة** (من غير [[|| goto :fail]]) كمّلت لـ build وخرجت بـ 0، والاختبار مسك ده في فحصين. والعدّاد اسمه [[bad]] مش [[fail]] (فخ تمرين ٤ في درس build.bat: [[fail]] و [[FAIL]] متغير واحد).` },
         { lvl: 'كبير', t: R`بنك صغير بيفتكر`, what: R`ATM من درس set /p و choice، بس الرصيد بيتقرا من [[bal.txt]] بـ [[set /p BAL=<bal.txt]] أول ما يفتح ويتكتب فيه وهو بيقفل، وكل عملية بتتكتب في [[atm.log]]، وكل مبلغ بيتفحص (صفر وسالب وكلام وأكبر من الرصيد).`, done: R`بملف input فيه إيداع 500 وسحب 2000 وسحب [[abc]] وسحب 300: التشغيلة الأولى قفلت على [[Final balance: 1200]] والتانية على [[1400]]، و [[bal.txt]] فيه [[1400]]، و [[atm.log]] فيه ٤ سطور (عمليتين ناجحتين في كل تشغيلة). ولو مسحت [[bal.txt]] بيبدأ من 1000 تاني من غير error.`, ext: R`زوّد أكتر من حساب (ملف لكل حساب) بـ PIN، وكشف حساب بآخر ٥ عمليات من اللوج.`, sol: R`~~~batch bank.bat
 @echo off
 setlocal
