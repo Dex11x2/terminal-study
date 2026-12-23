@@ -6334,6 +6334,11 @@
   "date": "2026-12-23",
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, WinForms lab app.ps1, EnumWindows probe"
  },
+ "diag|البرنامج واقف وكارت الشاشة شغال: حلقة إعادة رسم": {
+  "hash": "4bf87558481e",
+  "date": "2026-12-23",
+  "on": "Windows 11 laptop (AMD iGPU + NVIDIA) pwsh 7.7.1 + powershell 5.1: WPF redraw lab, Get-Counter GPU Engine/Adapter Memory, nvidia-smi; original app numbers from case"
+ },
  "diag|البورت مقفول من بره بس": {
   "hash": "976f1bcb9c22",
   "date": "2026-10-06",

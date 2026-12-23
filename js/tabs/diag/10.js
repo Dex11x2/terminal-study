@@ -1886,6 +1886,260 @@ echo "last 5xx: $(awk '$9>=500 {t=substr($4,14,8)} END {print t}' access.log)"
 awk '{t=substr($4,14,8); tot[t]++; if ($9>=500) err[t]++} END {for (t in tot) printf "%s %d/%d\n", t, err[t]+0, tot[t]}' access.log | sort | sed -n 3p`, expect: [R`200: 4`, R`502: 8`, R`error rate: 66.7% (8 of 12)`, R`first 5xx: 11:34:08`, R`last 5xx: 11:34:20`, R`11:34:08 2/2`] },
           ],
         },
+        {
+          cmd: "البرنامج واقف وكارت الشاشة شغال: حلقة إعادة رسم",
+          title: "البرنامج مفيهوش أي حركة والمروحة شغالة والبطارية بتخلص: تقيس استهلاك الـ GPU لكل بروسس من عدّادات ويندوز، وتعرف إن nvidia-smi ممكن يقول 0% لأن النافذة على كارت تاني، وتعد الرسمات في الثانية ومين طلبها، فتلاقي حتة بتطلب رسم كل فريم",
+          learn: R`تقيس الـ GPU **لكل بروسس** بـ [[Get-Counter "\GPU Engine(pid_N_*engtype_3D)\Utilization Percentage"]] وتجمع المحركات، وتقرا اسم الـ instance ([[pid_…_luid_…_phys_0_eng_0_engtype_3d]]). تعرف ليه [[nvidia-smi]] قال [[0 %]] والعدّاد قال [[4.9 %]]: اللاب فيه كارتين والنافذة على الكارت المدمج، وتطابق الـ [[luid]] بالكارت من الذاكرة المستخدمة. وتعمل التضييق جوه البرنامج: عدّاد **رسمات في الثانية**، وعدّاد **لكل مكان بيطلب رسم**، فيبان مكان واحد بيطلب ٦٠ مرة في الثانية وهو مفيش حاجة اتغيرت. وتثبت الإصلاح بنفس القياس.`,
+          out: R`[[3D 4.9 %]] و [[NVIDIA GeForce RTX 3070 Laptop GPU, 0 %]] و [[redraws/s clock=1 every-frame=62]]. ومن غير الحلقة: [[3D 0.2 %]] و [[redraws/s clock=1]]. و [[38284 pwsh avg 3D 5.1 % <- busy while idle?]] جنب [[35308 pwsh avg 3D 0.1 % ok]].`,
+          desc: R`برنامج ديسكتوب مفتوح ومفيش فيه أي حركة، والمروحة شغالة، والبطارية بتنزل، والاختبارات كلها خضرا. في الحالة الأصلية: [[59% GPU]] و [[63 W]] من برنامج رسم واقف.
+1. **قيس للبروسس دي بالذات:** عدّاد ويندوز [[GPU Engine]] لكل PID (مش رقم الكارت كله).
+2. **فخ:** [[nvidia-smi]] بيشوف كارت NVIDIA بس. لو البرنامج على الكارت المدمج هيقول [[0 %]]، والعدّاد بيشوف كل الكروت. قارن باتنين.
+3. **جوه البرنامج:** عدّاد رسمات في الثانية: لو ٦٠ والشاشة ثابتة يبقى في حلقة.
+4. **مين بيطلب:** عدّاد لكل مكان بيطلب رسم. في الحالة الأصلية مكان واحد كان ١٠٠ من ١٠٠: حدث الرسم نفسه كان محسوب «محتاج رسم»، فكل رسمة بتطلب اللي بعدها.
+5. **قبل ما تصلّح:** مين كان معتمد على الدوران ده بالصدفة؟ (منبّهات التلميحات، اختفاء رسالة بعد ثواني.) وبعد الإصلاح قيس تاني.`,
+          example: R`Get-Counter "\GPU Engine(pid_38284_*engtype_3D)\Utilization Percentage" -SampleInterval 1 -MaxSamples 3
+nvidia-smi --query-gpu=name,utilization.gpu,memory.used,power.draw --format=csv,noheader
+(Get-Counter "\GPU Adapter Memory(*)\Dedicated Usage").CounterSamples | ForEach-Object { "{0}  {1:N0} MB" -f $_.InstanceName, ($_.CookedValue/1MB) }
+Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name
+Get-Content frames.log -Tail 3`,
+          lines: [
+            R`استهلاك محرك الـ 3D لبروسس واحدة ([[pid_38284_*]])، تلات عينات كل ثانية. الـ [[*]] بيمسك كل الكروت وكل المحركات اللي من النوع ده.`,
+            R`كارت NVIDIA بس: الاسم والاستخدام والذاكرة والوات. [[noheader]] بيشيل سطر العناوين.`,
+            R`الذاكرة اللي كل كارت مستخدمها، باسم الـ [[luid]] بتاعه. منها تطابق [[luid]] بالكارت (نفس رقم [[memory.used]] اللي [[nvidia-smi]] قاله = ده NVIDIA).`,
+            R`أسامي الكروت اللي في الجهاز: لو اتنين يبقى لازم تعرف البرنامج على أنهي واحد.`,
+            R`آخر ٣ سطور من لوج البرنامج: كام رسمة في الثانية ومين طلبها.`,
+          ],
+          try: R`افتح أي برنامج فيه أنيميشن (فيديو في المتصفح مثلًا) وهات الـ PID بتاع بروسس الـ GPU بتاعته من Task Manager (عمود GPU)، وشغّل [[Get-Counter "\GPU Engine(pid_<id>_*)\Utilization Percentage"]]. وقّف الفيديو وقيس تاني: الرقم نزل؟`,
+          pre: ["diag/البرنامج معلّق ورا رسالة مخفية", "ps/Get-Counter", "docker/docker pause: شغل طويل والجهاز بيسخن"],
+          teach: R`## ١. المعمل: نافذة فيها ساعة، ونسخة فيها الغلطة
+
+~~~powershell redraw-app.ps1
+# redraw-app.ps1: a small WPF window with a clock. -Loop adds the bug: a handler that redraws on every frame
+param([switch]$Loop, [int]$Seconds = 25)
+Add-Type -AssemblyName PresentationFramework
+$win = [Windows.Window]@{ Title = 'redraw-lab'; Width = 1600; Height = 900 }
+$tb  = [Windows.Controls.TextBlock]@{ FontSize = 40; Text = 'idle' }
+$tb.Effect = [Windows.Media.Effects.BlurEffect]@{ Radius = 40 }
+$win.Content = $tb
+$script:why = @{}                                   # who asked for a redraw, per second
+function Request-Redraw($source, $text) { $script:why[$source]++; $tb.Text = $text }
+$log = Join-Path $PSScriptRoot 'frames.log'
+Set-Content $log ''
+$clock = [Windows.Threading.DispatcherTimer]@{ Interval = [TimeSpan]::FromSeconds(1) }
+$clock.Add_Tick({
+  Request-Redraw 'clock' (Get-Date -Format 'HH:mm:ss')
+  $line = ($script:why.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ' '
+  Add-Content $log "redraws/s $line"; $script:why = @{}
+})
+if ($Loop) {
+  [Windows.Media.CompositionTarget]::add_Rendering({ $script:n++; Request-Redraw 'every-frame' "$(Get-Date -Format 'HH:mm:ss') #$script:n" })
+}
+$stop = [Windows.Threading.DispatcherTimer]@{ Interval = [TimeSpan]::FromSeconds($Seconds) }
+$stop.Add_Tick({ $win.Close() })
+$clock.Start(); $stop.Start()
+[void]$win.ShowDialog()
+~~~
+
+- نافذة WPF (بترسم بالـ GPU عن طريق DirectX)، فيها نص عليه blur عشان الرسمة تبقى ليها تمن.
+- [[Request-Redraw]]: كل مكان عايز يغيّر الشاشة بيعدي من هنا ويتسجّل باسمه في [[$script:why]]. ده «عدّاد لكل مكان بيطلب رسم».
+- الساعة ([[clock]]) بتغيّر النص مرة في الثانية: رسم مشروع. وكل ثانية بتكتب في [[frames.log]] مين طلب كام.
+- [[-Loop]] بيضيف الغلطة: [[CompositionTarget.Rendering]] حدث بيشتغل **قبل كل فريم**، والمعالج بتاعه بيغيّر النص، فيطلب فريم جديد، وهكذا. نفس الحكاية الأصلية: الرسم نفسه بيطلب الرسم اللي بعده.
+- [[$stop]] بيقفل النافذة لوحده بعد [[-Seconds]]، فالمعمل مبيسيبش حاجة شغالة.
+
+## ٢. القياس لكل بروسس
+
+~~~powershell measure.ps1
+param([int]$Id, [int]$Samples = 5)
+$c = "\GPU Engine(pid_$__{Id}_*engtype_3D)\Utilization Percentage"
+1..$Samples | ForEach-Object {
+  $s = (Get-Counter $c -ErrorAction SilentlyContinue).CounterSamples
+  "{0:HH:mm:ss}  3D {1,5:N1} %" -f (Get-Date), (($s | Measure-Object CookedValue -Sum).Sum)
+}
+~~~
+
+~~~text
+PS> foreach ($mode in 'loop','idle') {
+>>   $a = @('-NoProfile','-STA','-File','redraw-app.ps1','-Seconds','12'); if ($mode -eq 'loop') { $a += '-Loop' }
+>>   $p = Start-Process pwsh -ArgumentList $a -PassThru
+>>   Start-Sleep 4
+>>   "== $mode  pid $($p.Id)"
+>>   & ./measure.ps1 -Id $p.Id -Samples 3
+>>   if ($mode -eq 'loop') { nvidia-smi --query-gpu=name,utilization.gpu --format=csv,noheader }
+>>   $p.WaitForExit(); Get-Content frames.log | Select-Object -Skip 2 -First 3
+>> }
+== loop  pid 36476
+05:47:06  3D   4.9 %
+05:47:07  3D   5.1 %
+05:47:08  3D   4.9 %
+NVIDIA GeForce RTX 3070 Laptop GPU, 0 %
+redraws/s clock=1 every-frame=62
+redraws/s clock=1 every-frame=61
+redraws/s clock=1 every-frame=62
+== idle  pid 38516
+05:47:18  3D   0.2 %
+05:47:19  3D   0.2 %
+05:47:20  3D   0.1 %
+redraws/s clock=1
+redraws/s clock=1
+redraws/s clock=1
+~~~
+
+- [[-STA]]: WPF لازم يشتغل في thread من نوع STA.
+- [[Start-Process … -PassThru]] بيرجّع البروسس، فمعاك [[$p.Id]] تقيس بيه وتستنى بـ [[WaitForExit()]].
+- [[pid_$__{Id}_*]]: الأقواس [[{}]] لازمة، من غيرها PowerShell هيدوّر على متغير اسمه [[$Id_]].
+- [[Measure-Object CookedValue -Sum]]: البروسس ممكن يبقى ليها كذا instance (كارت ومحرك)، فاجمعهم.
+- [[Get-Counter]] بياخد ثانية بنفسه لكل عينة، فمفيش [[Start-Sleep]] جوه الحلقة.
+- النتيجة: ٦٢ رسمة في الثانية والشاشة مفيهاش حاجة جديدة غير الساعة، و [[every-frame]] هو اللي بيطلبهم. من غيره: رسمة واحدة في الثانية و GPU تقريبًا صفر.
+- و [[Select-Object -Skip 2]]: أول سطرين (السطر الفاضي وأول ثانية) بيبقوا ناقصين، فاتخطاهم.
+
+## ٣. فخ: nvidia-smi قال 0 %
+
+العدّاد قال ٥٪ و [[nvidia-smi]] قال [[0 %]]. الاتنين صح:
+
+~~~text
+PS> Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name
+AMD Radeon(TM) Graphics
+NVIDIA GeForce RTX 3070 Laptop GPU
+PS> (Get-Counter "\GPU Adapter Memory(*)\Dedicated Usage").CounterSamples | ForEach-Object { "{0}  {1:N0} MB" -f $_.InstanceName, ($_.CookedValue/1MB) }
+luid_0x00000000_0x0000f2e4_phys_0  449 MB
+luid_0x00000000_0x00010132_phys_0  0 MB
+luid_0x00000000_0x00010182_phys_0  287 MB
+PS> nvidia-smi --query-gpu=name,utilization.gpu,memory.used,power.draw --format=csv,noheader
+NVIDIA GeForce RTX 3070 Laptop GPU, 0 %, 283 MiB, 13.85 W
+PS> (Get-Counter "\GPU Engine(pid_38284_*)\Utilization Percentage").CounterSamples | Where-Object CookedValue -gt 0 | ForEach-Object { "{0}  {1:N1}" -f ($_.InstanceName -replace '^pid_\d+_',''), $_.CookedValue }
+luid_0x00000000_0x0000f2e4_phys_0_eng_0_engtype_3d  4.7
+~~~
+
+- اللاب فيه كارتين: مدمج (AMD) و NVIDIA. ويندوز بيشغّل البرامج العادية على المدمج عشان البطارية.
+- [[nvidia-smi]] بيكلم درايفر NVIDIA بس، فمش شايف المدمج خالص.
+- مين [[luid]] ده؟ [[0x00010182]] مستخدم 287 MB و [[nvidia-smi]] قال 283 MiB: ده NVIDIA. فالـ [[0x0000f2e4]] اللي البروسس شغالة عليه هو المدمج.
+- الدرس: رقم واحد من أداة واحدة مش كفاية. قارن العدّاد بأداة تانية، ولو مختلفين اسأل «بيقيسوا نفس الكارت؟» قبل «مين فيهم غلط؟».
+- وجمع المحركات كمان ممكن يختلف عن رقم Task Manager (هو بيعرض **أعلى** محرك مش المجموع)، فقارن نفس الحاجة بنفس الحاجة.
+
+## ٤. فخ: حتة بتطلب رسم ومش بتغيّر حاجة
+
+أول نسخة من المعمل كان المعالج بيكتب **نفس النص** ([[$tb.Text = $tb.Text]]): العدّاد قال [[every-frame=64]] بس الـ GPU [[0.1 %]]. WPF بيتجاهل التغيير لو القيمة زي ما هي. يعني:
+
+- عدّاد «مين طلب» بيقولك **مين بيلف**، بس مش كل لفة بتكلّف. القياس بالـ GPU هو اللي بيقولك التمن.
+- في مكتبات تانية (زي الواجهات اللي بترسم كل فريم بنفسها) أي طلب رسم = رسمة كاملة. فمتفترضش إن الطلب ببلاش.
+- وفخ القياس اللي في الحالة الأصلية: **حركة الماوس** فوق النافذة بتعمل رسمات (hover). قيس والماوس بعيد، ولا تحسبش رسمات الحركة حلقة.
+
+## ٥. الإصلاح والتأكيد
+
+الإصلاح في المعمل: شيل [[add_Rendering]] (الساعة لوحدها كفاية). في الحالة الأصلية: حدث الرسم نفسه اتشال من شرط «محتاج رسم». بس قبل ما تشيله:
+
+| السؤال | ليه |
+|---|---|
+| مين كان معتمد على الدوران؟ | منبّه تلميح بيظهر بعد ثانية، رسالة بتختفي بعد ٣ ثواني: كانوا شغالين لأن فيه رسم كل فريم. بعد الإصلاح لازم يطلبوا رسم في الوقت بتاعهم |
+| فيه حاجة بترسم وانت بترسم؟ | القلم (الرسم بالماوس) لازم يفضل ناعم: هو بيطلب رسم مع كل حركة، وده مشروع |
+| هتتأكد إزاي؟ | نفس القياس: [[redraws/s clock=1]] و [[3D 0.2 %]] |
+
+البدائل اللي مش حل: تحدّد الفريمات بـ ٣٠ (نص المشكلة بس)، أو تشغّل البرنامج على الكارت المدمج (المشكلة لسه هنا وبتاكل بطارية)، أو تعتمد على إن «الاختبارات خضرا» (الاختبارات مبتقيسش الـ GPU).`,
+          deep: {
+            why: R`برنامج بيرسم ٦٠ مرة في الثانية وهو واقف بياكل البطارية ويسخّن الجهاز، والاختبارات مش هتمسكه لأن الشاشة شكلها سليم. ومن غير قياس لكل بروسس هتلوم برنامج تاني، ومن غير مقارنة أداتين ممكن [[nvidia-smi]] يطمّنك غلط.`,
+            how: R`(١) [[Get-Counter "\GPU Engine(pid_N_*engtype_3D)\Utilization Percentage"]] للبروسس دي واجمع الـ instances. (٢) قارن بـ [[nvidia-smi]]، ولو مختلفين طابق الـ [[luid]] بالكارت من [[GPU Adapter Memory]]. (٣) حط في البرنامج عدّاد رسمات في الثانية وعدّاد لكل مكان بيطلب رسم، والماوس بعيد. (٤) لاقي المكان اللي بيطلب كل فريم، واسأل مين معتمد عليه، وصلّح. (٥) قيس تاني بنفس الأمر.`,
+            when: R`مروحة شغالة أو بطارية بتخلص وبرنامجك مفيهوش حركة، أو Task Manager بيقول GPU عالي لبرنامج واقف، أو بعد ما تضيف أنيميشن أو حدث رسم جديد في واجهة.`,
+            mistakes: R`- تصدّق [[nvidia-smi]] لوحده على لاب فيه كارتين.
+- تقيس الكارت كله بدل البروسس.
+- تنسى إن حركة الماوس بتعمل رسمات.
+- تصلّح من غير ما تسأل مين كان معتمد على الدوران.
+- تحدد الفريمات بدل ما تشيل السبب.
+- تكتب [[$Id_]] من غير [[{}]] في اسم العدّاد.`,
+          },
+          sol: R`اتجرّب على ويندوز 11 (لاب فيه AMD Radeon مدمج و RTX 3070) في pwsh 7.7.1 و powershell 5.1 ([[measure.ps1]] طلّع [[3D 4.8 %]] و [[4.4 %]] من 5.1). كل الأرقام من تشغيل حقيقي، والنافذة بتقفل لوحدها بعد [[-Seconds]] واتأكدت إن مفيش [[redraw-lab]] فاضل. الحالة الأصلية (برنامج رسم بـ [[59%]] و [[63 W]]، والمكتبة اللي بتحسب حدث الرسم «محتاج رسم»، والقلم والتلميحات) أرقامها من الحالة نفسها، والمعمل بيعيد نفس الشكل بـ WPF.`,
+          ref: [
+            { t: "Get-Counter", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.diagnostics/get-counter" },
+            { t: "GPUs in the task manager (GPU Engine counters, per-engine utilization)", url: "https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/" },
+            { t: "nvidia-smi documentation (--query-gpu)", url: "https://docs.nvidia.com/deploy/nvidia-smi/index.html" },
+            { t: "CompositionTarget.Rendering event", url: "https://learn.microsoft.com/dotnet/api/system.windows.media.compositiontarget.rendering" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وقرّر:** [[nvidia-smi]] بيقول [[0 %]]، والعدّاد بيقول [[luid_0x00000000_0x0000f2e4_phys_0_eng_0_engtype_3d 4.7]]، و [[GPU Adapter Memory]] بيقول [[0x0000f2e4 449 MB]] و [[0x00010182 287 MB]]، و [[nvidia-smi]] بيقول [[283 MiB]]. البرنامج على أنهي كارت؟ ومين فيهم غلط؟`, done: R`قلت: على الكارت المدمج ([[0x0000f2e4]])، ومفيش حد غلط: [[nvidia-smi]] مبيشوفش غير NVIDIA ([[0x00010182]]، نفس الذاكرة تقريبًا).`, sol: R`إجابة نموذجية:
+
+~~~text
+0x00010182 uses 287 MB  ~=  nvidia-smi memory.used 283 MiB   ->  0x00010182 is the NVIDIA card
+the process runs on 0x0000f2e4  ->  the other card: the integrated GPU
+nvidia-smi only sees NVIDIA, so 0 % there is true and 4.7 % on the integrated card is true too
+~~~
+
+- [[MB]] في الـ format بتاعنا = [[1MB]] = 1048576 بايت، زي [[MiB]]، والفرق ٤ ميجا لأن القراءتين في لحظتين مختلفتين.
+- لو الذاكرة قريبة في الكارتين، شغّل حاجة تقيلة على NVIDIA بس (أو اقفل حاجة) وشوف أنهي [[luid]] رقمه اتحرك مع [[nvidia-smi]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[engines.ps1 -Id N]] بيطبع استهلاك البروسس **لكل نوع محرك** (3d، copy، video decode…) مش 3D بس. شغّله على [[redraw-app.ps1 -Loop]].`, done: R`سطر لكل نوع محرك، و [[3d]] هو اللي فيه الرقم والباقي [[0.0 %]].`, sol: R`~~~powershell engines.ps1
+param([int]$Id)
+(Get-Counter "\GPU Engine(pid_$__{Id}_*)\Utilization Percentage").CounterSamples |
+  Group-Object { ($_.InstanceName -split 'engtype_')[1] } |
+  ForEach-Object { "{0,-12} {1,5:N1} %" -f $_.Name, ($_.Group | Measure-Object CookedValue -Sum).Sum }
+~~~
+
+~~~text الناتج والنافذة شغالة بـ -Loop (PID 38284)
+3d             4.9 %
+compute 0      0.0 %
+compute 1      0.0 %
+copy           0.0 %
+high priority compute   0.0 %
+security 1     0.0 %
+timer 0        0.0 %
+video codec 0   0.0 %
+video decode 1   0.0 %
+video jpeg     0.0 %
+~~~
+
+- [[-split 'engtype_']] و [[[1]]]: اللي بعد [[engtype_]] هو نوع المحرك.
+- [[Group-Object]] بيجمع الكروت المختلفة تحت نفس النوع، و [[Measure-Object -Sum]] بيجمعهم.
+- [[3d]] = الرسم. لو [[video decode]] هو العالي يبقى فيديو مش حلقة رسم؛ ولو [[compute]] يبقى حسابات (AI مثلًا).` },
+            { lvl: 'تطبيق', t: R`**اقرا وقرّر:** لوج برنامج بيقول [[redraws/s clock=1 every-frame=62]] والشاشة مفيهاش غير ساعة. أنهي مصدر هو الغلطة؟ وإيه الرقم اللي المفروض تشوفه بعد الإصلاح؟ وإيه اللي تعمله قبل ما تشيله؟`, done: R`[[every-frame]] هو الغلطة، وبعد الإصلاح [[redraws/s clock=1]] و GPU قريب من الصفر، وقبل ما تشيله تدوّر على أي حاجة كانت معتمدة على الرسم المستمر.`, sol: R`إجابة نموذجية:
+
+~~~text
+clock=1         -> one redraw per second for the clock: legitimate
+every-frame=62  -> a redraw before every frame with nothing new to show: the loop
+after the fix   -> redraws/s clock=1  and  3D ~0.2 %
+before removing -> search for timers/tooltips/fades that only worked because something redrew every frame
+~~~
+
+- الناتج الحقيقي من غير [[-Loop]] (يعني بعد الإصلاح):
+
+~~~text
+05:47:18  3D   0.2 %
+redraws/s clock=1
+~~~
+
+- لو لقيت حاجة معتمدة (رسالة لازم تختفي بعد ٣ ثواني)، خليها تطلب رسم في الوقت بتاعها بتايمر، مش ترجّع الحلقة.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[watch-gpu.ps1 -Name pwsh -Seconds 5 -Max 2]] بيجيب كل البروسسات اللي بالاسم ده، ويقيس متوسط 3D لكل واحدة على ٥ ثواني، ويعلّم اللي فوق [[-Max]]. شغّل نافذتين (واحدة بـ [[-Loop]]) وشوف مين اتعلّم. ولو الاسم مش موجود يقول كده ويخرج بـ [[1]].`, done: R`النافذة اللي فيها الحلقة اتعلّمت [[<- busy while idle?]] والتانية [[ok]]، والاسم الغلط طلّع [[no process named …]].`, sol: R`~~~powershell watch-gpu.ps1
+# watch-gpu.ps1: average 3D GPU % per process of a given name over N seconds; flags the ones that never rest
+param([Parameter(Mandatory)][string]$Name, [int]$Seconds = 5, [double]$Max = 2)
+$ids = (Get-Process -Name $Name -ErrorAction SilentlyContinue).Id
+if (-not $ids) { "no process named $Name"; exit 1 }
+$sum = @{}; $ids | ForEach-Object { $sum[$_] = 0.0 }
+1..$Seconds | ForEach-Object {
+  foreach ($s in (Get-Counter '\GPU Engine(*engtype_3D)\Utilization Percentage').CounterSamples) {
+    if ($s.InstanceName -match '^pid_(\d+)_' -and $sum.ContainsKey([int]$Matches[1])) { $sum[[int]$Matches[1]] += $s.CookedValue }
+  }
+}
+foreach ($id in $ids) {
+  $avg = $sum[$id] / $Seconds
+  "{0,6} {1,-10} avg 3D {2,5:N1} %  {3}" -f $id, $Name, $avg, $(if ($avg -gt $Max) { '<- busy while idle?' } else { 'ok' })
+}
+~~~
+
+~~~text الناتج (نافذة بـ -Loop برقم 38284 ونافذة عادية 35308؛ باقي pwsh اتشال من العرض)
+ 35308 pwsh       avg 3D   0.1 %  ok
+ 38284 pwsh       avg 3D   5.1 %  <- busy while idle?
+PS> pwsh -NoProfile -File watch-gpu.ps1 -Name redraw-nope; $LASTEXITCODE
+no process named redraw-nope
+1
+~~~
+
+- عدّاد واحد بـ [[*]] لكل البروسسات أسرع من عدّاد لكل PID (طلب واحد في الثانية).
+- [[-match '^pid_(\d+)_']] و [[$Matches[1]]]: الـ PID من اسم الـ instance، و [[[int]]] عشان مفاتيح الـ hashtable أرقام.
+- [[$sum.ContainsKey]]: بيتجاهل البروسسات اللي مش بالاسم ده.
+- الغلطة الشائعة: تقيس عينة واحدة. الـ GPU بيتنطط، فالمتوسط على كام ثانية هو اللي يقول «دايمًا شغال».` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$names = 'pid_38284_luid_0x00000000_0x0000f2e4_phys_0_eng_0_engtype_3D', 'pid_38284_luid_0x00000000_0x0000f2e4_phys_0_eng_5_engtype_Copy', 'pid_35308_luid_0x00000000_0x0000f2e4_phys_0_eng_0_engtype_3D'
+foreach ($n in $names) { if ($n -match '^pid_(\d+)_') { "pid=$($Matches[1]) type=$(($n -split 'engtype_')[1])" } }
+$Id = 38284; "counter=\GPU Engine(pid_$__{Id}_*engtype_3D)\Utilization Percentage"`, expect: [R`pid=38284 type=3D`, R`pid=38284 type=Copy`, R`pid=35308 type=3D`, R`counter=\GPU Engine(pid_38284_*engtype_3D)\Utilization Percentage`] },
+          ],
+        },
       ],
     }
 ]);
