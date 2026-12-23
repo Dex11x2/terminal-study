@@ -9,12 +9,270 @@ MORE("cmd", [
       use: { prog: R`«أنهي node ده؟» — [[where node]] بيرد لو عندك أكتر من نسخة.`, work: R`تدوّر على رسالة خطأ في لوجات سيرفر ويندوز من غير ما تنزّلها.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`دوّر في مشروع`, what: R`[[findstr /s /i /n "TODO" *.js]] على مشروع عندك، واعرف كام TODO وفين، وبـ [[/m]] أسامي الملفات بس، وعدّهم بـ [[| find /c /v ""]]. وبعدين نفس الحاجة بـ [[Select-String]] في PowerShell. من درس [[findstr]].`, done: R`كتبت عدد الـ TODO وأكتر ملف فيه، والرقم من CMD زي الرقم من [[Select-String]]، ومفيش ولا سطر من [[node_modules]] (فلترته بـ [[findstr /v /i "node_modules"]]).` },
-        { lvl: 'صغير', t: R`نسخ متضاربة`, what: R`[[where python]] و [[where node]] و [[where git]] و [[where java]]. لو أي واحد طلع أكتر من مسار، اعرف أنهي اللي بيشتغل وليه (ترتيب الـ PATH، و [[PATHEXT]] جوه نفس الفولدر). من درس [[where]].`, done: R`لكل أداة كتبت المسار اللي بيشتغل ونسخته ([[--version]])، ولو فيه نسختين عرفت تخلّي اللي عايزها الأول، و [[where]] بقى يطبعها فوق.` },
-        { lvl: 'متوسط', t: R`[[logsum.bat app.log]]: ملخص لوج`, what: R`بيطبع عدد سطور [[ERROR]] و [[WARN]] (من غير فرق حروف، بـ [[findstr /i | find /c /v ""]])، وسطور الأخطاء بأرقامها ([[findstr /i /n]])، ولو الملف مش موجود يقول كده بكود 2. من دروس [[type / more]] و [[findstr]].`, done: R`على لوج تجربة ٧ سطور طبع [[ERROR: 3]] و [[WARN: 1]] (من غير [[/i]] كان هيقول 2 للأخطاء)، وملف مش موجود كود 2، واللوج الفاضي طبع أصفار من غير errors.` },
-        { lvl: 'متوسط', t: R`[[doctor.bat]]: الجهاز جاهز للمشروع؟`, what: R`لستة أدوات المشروع (git و node و npm و python...) في الملف، ولكل واحدة [[where /q]]: الموجودة يطبع نسختها ([[git --version]])، والناقصة [[missing: <اسم>]]. وفي الآخر [[ready]] وكود 0 أو [[N missing]] وكود 1. من درس [[where]].`, done: R`على جهاز ناقصه أداة: سطر [[missing]] باسمها وكود 1، وبعد ما تزوّدها في الـ PATH كود 0. ومفيش أداة اتشغّلت وهي مش موجودة (مفيش [[is not recognized]] في الناتج).` },
-        { lvl: 'كبير', t: R`[[scan.bat]]: دوّر على مشاكل في كل اللوجات`, what: R`[[scan.bat "folder" "patterns.txt"]] بيدوّر بـ [[findstr /s /i /m /g:]] على كل [[*.log]] في الفولدر واللي تحته، ويكتب [[scan-report.txt]] فيه عدد السطور المطابقة لكل ملف، وسطر في [[scan.log]] لكل تشغيلة. والأكواد زي grep: 0 نضيف، 1 لقى، 2 غلطة (مفيش arguments، أو فولدر أو ملف أنماط مش موجود). بـ [[pushd]] و [[popd]]. من كل دروس الوحدة.`, done: R`على فولدر تجربة: التقرير [[1 api.log]] و [[2 old\jobs.log]] وكود 1، وفولدر نضيف [[clean]] وكود 0، وفولدر أو أنماط مش موجودين كود 2، واللوج فيه [[FOUND]] و [[CLEAN]] و [[ERR]]. **وفخ اتمسك وانا ببنيه:** مسار الأنماط النسبي اتكسر بعد [[pushd]]، و [[findstr]] طبع [[FINDSTR: Cannot read strings from pats.txt]] ورجّع 1 زي «ملقتش»، فالسكربت قال [[clean]] غلط. الإصلاح [[set "PATS=%~f2"]] (مسار كامل قبل [[pushd]]).`, ext: R`زوّد وضع [[--since]] يدوّر في اللوجات اللي اتعدّلت النهارده بس ([[forfiles /d 0]] من الوثائق)، وخلّيه يتجدول ويكتب التقرير بالتاريخ.` },
-        { lvl: 'فكرة', t: R`صيّاد الأسرار قبل الـ push`, what: R`أداة بتدوّر في مشروعك على أسرار اتنست: [[password=]] و [[API_KEY]] و [[BEGIN PRIVATE KEY]] وتوكنات بشكل معروف، في كل الملفات ما عدا [[node_modules]] و [[.git]]. انت اللي بتقرر الأنماط وإزاي تتعامل مع الإنذارات الكدابة (سطور في ملف استثناءات).`, done: R`على مشروع تجربة فيه سر متحطوط بالقصد لقيته باسم الملف ورقم السطر، والملف [[.env.example]] اللي فيه قيم وهمية مطلعش (استثناء)، والكود 1 لما يلاقي و 0 لما يبقى نضيف.`, ext: R`اربطه بـ git hook ([[pre-commit]]) عشان يمنع الـ commit لو لقى حاجة، وطلّع الأنماط في ملف تقدر تحدّثه من غير ما تغيّر السكربت.` },
+        { lvl: 'صغير', t: R`دوّر في مشروع`, what: R`[[findstr /s /i /n "TODO" *.js]] على مشروع عندك، واعرف كام TODO وفين، وبـ [[/m]] أسامي الملفات بس، وعدّهم بـ [[| find /c /v ""]]. وبعدين نفس الحاجة بـ [[Select-String]] في PowerShell. من درس [[findstr]].`, done: R`كتبت عدد الـ TODO وأكتر ملف فيه، والرقم من CMD زي الرقم من [[Select-String]]، ومفيش ولا سطر من [[node_modules]] (فلترته بـ [[findstr /v /i "node_modules"]]).`, sol: R`**هتشوف إيه:** عدد الـ TODO في مشروعك وفين، بـ CMD وبـ PowerShell، والرقمين واحد.
+
+~~~cmd
+findstr /s /i /n "TODO" *.js
+findstr /s /i /n "TODO" *.js | findstr /v /i /c:"\\node_modules\\"
+findstr /s /i /n "TODO" *.js | findstr /v /i /b /c:"node_modules\\" /c:"\\node_modules\\"
+findstr /s /i /m "TODO" *.js | findstr /v /i "node_modules"
+findstr /s /i "TODO" *.js | findstr /v /i "node_modules" | find /c /v ""
+~~~
+
+~~~text الناتج
+node_modules\pkg\m.js:1:// TODO upstream
+src\a.js:1:// TODO fix
+src\a.js:2:const a = 1; // todo: rename
+src\lib\b.js:1:// todo later
+--- (الفلتر الأول: معملش حاجة)
+node_modules\pkg\m.js:1:// TODO upstream
+src\a.js:1:// TODO fix
+src\a.js:2:const a = 1; // todo: rename
+src\lib\b.js:1:// todo later
+---
+src\a.js:1:// TODO fix
+src\a.js:2:const a = 1; // todo: rename
+src\lib\b.js:1:// todo later
+---
+src\a.js
+src\lib\b.js
+---
+3
+~~~
+
+~~~powershell
+Get-ChildItem -Recurse -Filter *.js | Where-Object FullName -notmatch '\\node_modules\\' | Select-String 'todo' | Group-Object Path | ForEach-Object { '{0} {1}' -f $_.Count, (Split-Path $_.Name -Leaf) }
+~~~
+
+~~~text الناتج
+2 a.js
+1 b.js
+~~~
+
+٣ TODO، وأكتر ملف [[src\a.js]] (٢)، ونفس الرقم في الاتنين. **غلطة حصلت:** أول فلتر كان [[/c:"\\node_modules\\"]] زي درس [[dir]]، وزي ما باين مشالش [[node_modules\pkg\m.js]]، لأن [[findstr /s]] بيطبع مسارات **نسبية** من غير [[\]] في الأول. الإصلاح [[/b /c:"node_modules\\"]] (في أول السطر) جنب القديم (لأي فولدر جوه). و [[Select-String]] من غير [[-CaseSensitive]] زي [[/i]].` },
+        { lvl: 'صغير', t: R`نسخ متضاربة`, what: R`[[where python]] و [[where node]] و [[where git]] و [[where java]]. لو أي واحد طلع أكتر من مسار، اعرف أنهي اللي بيشتغل وليه (ترتيب الـ PATH، و [[PATHEXT]] جوه نفس الفولدر). من درس [[where]].`, done: R`لكل أداة كتبت المسار اللي بيشتغل ونسخته ([[--version]])، ولو فيه نسختين عرفت تخلّي اللي عايزها الأول، و [[where]] بقى يطبعها فوق.`, sol: R`**هتشوف إيه:** مين بيشتغل فعلًا لما تكتب اسم الأداة، وده اكتشف مشكلة حقيقية في python.
+
+~~~cmd
+for %T in (python node git java) do @(echo == %T & where %T 2>&1)
+python --version
+"%LOCALAPPDATA%\Python\bin\python.exe" --version
+node --version
+git --version
+~~~
+
+~~~text الناتج
+== python
+C:\Users\ali\AppData\Local\Microsoft\WindowsApps\python.exe
+C:\Users\ali\AppData\Local\Python\bin\python.exe
+== node
+C:\Program Files\nodejs\node.exe
+== git
+C:\Program Files\Git\cmd\git.exe
+== java
+INFO: Could not find files for the given pattern(s).
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+Python 3.14.3
+v24.22.1
+git version 2.56.1.windows.2
+~~~
+
+| الأداة | اللي بيشتغل | ليه |
+|---|---|---|
+| python | [[WindowsApps\python.exe]]: «App Execution Alias» بيفتح الـ Store مش Python | فولدر [[WindowsApps]] قبل [[Python\bin]] في الـ PATH |
+| node | [[C:\Program Files\nodejs\node.exe]] (v24) | نسخة واحدة |
+| git | [[C:\Program Files\Git\cmd\git.exe]] (2.56) | نسخة واحدة |
+| java | مش متسطب | |
+
+**التصليح:** Settings › Apps › Advanced app settings › App execution aliases، واقفل [[python.exe]] و [[python3.exe]]، أو حط فولدر Python قبل [[WindowsApps]] في الـ PATH (درس [[set / setx]]). بعدها [[where python]] بيطبع [[Python\bin\python.exe]] فوق و [[python --version]] بيطبع النسخة.` },
+        { lvl: 'متوسط', t: R`[[logsum.bat app.log]]: ملخص لوج`, what: R`بيطبع عدد سطور [[ERROR]] و [[WARN]] (من غير فرق حروف، بـ [[findstr /i | find /c /v ""]])، وسطور الأخطاء بأرقامها ([[findstr /i /n]])، ولو الملف مش موجود يقول كده بكود 2. من دروس [[type / more]] و [[findstr]].`, done: R`على لوج تجربة ٧ سطور طبع [[ERROR: 3]] و [[WARN: 1]] (من غير [[/i]] كان هيقول 2 للأخطاء)، وملف مش موجود كود 2، واللوج الفاضي طبع أصفار من غير errors.`, sol: R`**هتشوف إيه:** ملخص أي لوج في ٣ سطور + سطور الأخطاء بأرقامها.
+
+~~~bat logsum.bat
+@echo off
+rem logsum.bat <file.log> : counts of ERROR and WARN (any case) and the error lines with numbers
+setlocal
+if "%~1"=="" (echo usage: logsum.bat file.log & exit /b 2)
+if not exist "%~1" (echo no such file: %~1 & exit /b 2)
+for /f %%N in ('findstr /i "error" "%~1" ^| find /c /v ""') do set "E=%%N"
+for /f %%N in ('findstr /i "warn" "%~1" ^| find /c /v ""') do set "W=%%N"
+echo ERROR: %E%
+echo WARN: %W%
+findstr /i /n "error" "%~1"
+exit /b 0
+~~~
+
+~~~text الناتج: logsum.bat app.log
+ERROR: 3
+WARN: 1
+1:ERROR db down
+3:error: retry
+5:ERROR disk full
+~~~
+
+~~~text الناتج: nofile.log (كود 2)، و empty.log (ملف فاضي)
+no such file: nofile.log
+ERROR: 0
+WARN: 0
+~~~
+
+- [[for /f ... in ('أمر')]] بياخد ناتج الأمر في متغير، والـ [[|]] جواه لازم تتكتب [[^|]] وإلا CMD يفهمها pipe للـ [[for]] نفسها.
+- [[find /c /v ""]] بيرجّع 0 للفاضي، فالملف الفاضي طبع أصفار من غير errors.
+- [[/i]] هو اللي خلّى [[error: retry]] تتحسب: من غيره كان 2.` },
+        { lvl: 'متوسط', t: R`[[doctor.bat]]: الجهاز جاهز للمشروع؟`, what: R`لستة أدوات المشروع (git و node و npm و python...) في الملف، ولكل واحدة [[where /q]]: الموجودة يطبع نسختها ([[git --version]])، والناقصة [[missing: <اسم>]]. وفي الآخر [[ready]] وكود 0 أو [[N missing]] وكود 1. من درس [[where]].`, done: R`على جهاز ناقصه أداة: سطر [[missing]] باسمها وكود 1، وبعد ما تزوّدها في الـ PATH كود 0. ومفيش أداة اتشغّلت وهي مش موجودة (مفيش [[is not recognized]] في الناتج).`, sol: R`**هتشوف إيه:** تقرير «الجهاز جاهز؟» بنسخة كل أداة، ومسك حالة python الكدابة.
+
+~~~bat doctor.bat
+@echo off
+rem doctor.bat: is this machine ready for the project?
+setlocal enabledelayedexpansion
+set "MISS=0"
+for %%T in (git node npm python) do (
+  where /q %%T
+  if errorlevel 1 (
+    echo missing: %%T
+    set /a MISS+=1
+  ) else (
+    call %%T --version >nul 2>&1
+    if errorlevel 1 (
+      echo broken: %%T - found by where but does not run
+      set /a MISS+=1
+    ) else (
+      for /f "delims=" %%V in ('%%T --version 2^>^&1') do echo ok: %%T %%V
+    )
+  )
+)
+if !MISS! GTR 0 (echo !MISS! missing & exit /b 1)
+echo ready
+exit /b 0
+~~~
+
+~~~text الناتج (الجهاز ده)
+ok: git git version 2.56.1.windows.2
+ok: node v24.22.1
+ok: npm 11.19.1
+broken: python - found by where but does not run
+1 missing
+~~~
+
+كود 1. وبعد ما حطيت فولدر Python الحقيقي أول الـ PATH ([[set "PATH=%LOCALAPPDATA%\Python\bin;%PATH%"]]):
+
+~~~text الناتج
+ok: git git version 2.56.1.windows.2
+ok: node v24.22.1
+ok: npm 11.19.1
+ok: python Python 3.14.3
+ready
+~~~
+
+**الغلطات اللي ظهرت وأنا ببنيه:**
+1. أول نسخة كانت بتفحص بـ [[where /q]] بس، وطبعت [[ok: python Python was not found; run without arguments to install from the Microsoft Store...]] و [[ready]]. [[where]] لقى الـ alias بتاع الـ Store. الإصلاح: شغّل [[--version]] واتأكد من الكود (الـ alias بيرجّع 9009).
+2. [[call %%T]] مش [[%%T]] بس: [[npm]] ملف [[npm.cmd]]، ومن غير [[call]] التحكم بيروح له ومبيرجعش للسكربت.
+3. [[!MISS!]] جوه وبعد البلوك لأن العدّاد بيتغيّر جوه اللفة.` },
+        { lvl: 'كبير', t: R`[[scan.bat]]: دوّر على مشاكل في كل اللوجات`, what: R`[[scan.bat "folder" "patterns.txt"]] بيدوّر بـ [[findstr /s /i /m /g:]] على كل [[*.log]] في الفولدر واللي تحته، ويكتب [[scan-report.txt]] فيه عدد السطور المطابقة لكل ملف، وسطر في [[scan.log]] لكل تشغيلة. والأكواد زي grep: 0 نضيف، 1 لقى، 2 غلطة (مفيش arguments، أو فولدر أو ملف أنماط مش موجود). بـ [[pushd]] و [[popd]]. من كل دروس الوحدة.`, done: R`على فولدر تجربة: التقرير [[1 api.log]] و [[2 old\jobs.log]] وكود 1، وفولدر نضيف [[clean]] وكود 0، وفولدر أو أنماط مش موجودين كود 2، واللوج فيه [[FOUND]] و [[CLEAN]] و [[ERR]]. **وفخ اتمسك وانا ببنيه:** مسار الأنماط النسبي اتكسر بعد [[pushd]]، و [[findstr]] طبع [[FINDSTR: Cannot read strings from pats.txt]] ورجّع 2، بس الكود ده جوه [[for /f]] مبيوصلش للسكربت، فاللفة ملقتش سطور والسكربت قال [[clean]] غلط. الإصلاح [[set "PATS=%~f2"]] (مسار كامل قبل [[pushd]]).`, ext: R`زوّد وضع [[--since]] يدوّر في اللوجات اللي اتعدّلت النهارده بس ([[forfiles /d 0]] من الوثائق)، وخلّيه يتجدول ويكتب التقرير بالتاريخ.`, sol: R`**هتشوف إيه:** تقرير بالملفات اللي فيها مشاكل في كل اللوجات، وأكواد زي grep.
+
+~~~text شجرة التجربة
+logs\api.log        (فيه ERROR timeout)
+logs\web.log        (نضيف)
+logs\old\jobs.log   (FATAL و error)
+clean\a.log         (نضيف)
+pats.txt            (error و fatal)
+~~~
+
+~~~bat scan.bat
+@echo off
+rem scan.bat "folder" "patterns.txt" : like grep: 0 = clean, 1 = found, 2 = error
+setlocal
+set "LOG=%~dp0scan.log"
+set "OUT=%~dp0scan-report.txt"
+if "%~2"=="" (echo usage: scan.bat "folder" "patterns.txt" & exit /b 2)
+if not exist "%~1\" (>>"%LOG%" echo %date% %time:~0,8% ERR no folder: %~1& echo no folder: %~1& exit /b 2)
+if not exist "%~2" (>>"%LOG%" echo %date% %time:~0,8% ERR no patterns: %~2& echo no patterns: %~2& exit /b 2)
+set "PATS=%~f2"
+pushd "%~1"
+type nul > "%OUT%"
+set "FOUND=0"
+for /f "delims=" %%F in ('findstr /s /i /m /g:"%PATS%" *.log') do (
+  set "FOUND=1"
+  for /f %%N in ('findstr /i /g:"%PATS%" "%%F" ^| find /c /v ""') do >>"%OUT%" echo %%N %%F
+)
+popd
+if "%FOUND%"=="1" (
+  >>"%LOG%" echo %date% %time:~0,8% FOUND %~1
+  type "%OUT%"
+  exit /b 1
+)
+>>"%LOG%" echo %date% %time:~0,8% CLEAN %~1
+echo clean
+exit /b 0
+~~~
+
+~~~text الناتج: logs، clean، nope، nopats.txt، من غير args
+1 api.log
+2 old\jobs.log
+clean
+no folder: nope
+no patterns: nopats.txt
+usage: scan.bat "folder" "patterns.txt"
+~~~
+
+بأكواد 1 و 0 و 2 و 2 و 2. و [[scan.log]]:
+
+~~~text scan.log
+Wed 12/23/2026  4:03:30 FOUND logs
+Wed 12/23/2026  4:03:30 CLEAN clean
+Wed 12/23/2026  4:03:30 ERR no folder: nope
+Wed 12/23/2026  4:03:30 ERR no patterns: nopats.txt
+~~~
+
+**الفخ اللي اتمسك:** أول نسخة كانت بتستخدم [[%~2]] زي ما هو بعد [[pushd]]. المسار النسبي [[pats.txt]] بقى بيدوّر جوه [[logs]]:
+
+~~~text الناتج (النسخة الغلط)
+FINDSTR: Cannot read strings from pats.txt
+~~~
+
+و [[findstr]] رجّع 2، بس جوه [[for /f]] الكود مبيوصلش للسكربت والرسالة راحت على الشاشة، فاللفة ملقتش سطور و [[FOUND]] فضل 0 والسكربت قال [[clean]] على فولدر فيه أخطاء. الإصلاح [[set "PATS=%~f2"]] **قبل** [[pushd]] (مسار كامل). القاعدة: أي مسار جالك argument حوّله لـ [[%~f]] قبل ما تغيّر الفولدر.` },
+        { lvl: 'فكرة', t: R`صيّاد الأسرار قبل الـ push`, what: R`أداة بتدوّر في مشروعك على أسرار اتنست: [[password=]] و [[API_KEY]] و [[BEGIN PRIVATE KEY]] وتوكنات بشكل معروف، في كل الملفات ما عدا [[node_modules]] و [[.git]]. انت اللي بتقرر الأنماط وإزاي تتعامل مع الإنذارات الكدابة (سطور في ملف استثناءات).`, done: R`على مشروع تجربة فيه سر متحطوط بالقصد لقيته باسم الملف ورقم السطر، والملف [[.env.example]] اللي فيه قيم وهمية مطلعش (استثناء)، والكود 1 لما يلاقي و 0 لما يبقى نضيف.`, ext: R`اربطه بـ git hook ([[pre-commit]]) عشان يمنع الـ commit لو لقى حاجة، وطلّع الأنماط في ملف تقدر تحدّثه من غير ما تغيّر السكربت.`, sol: R`**هتشوف إيه:** فحص قبل الـ push بيلاقي سر متحطوط بالغلط باسم الملف ورقم السطر، ويسيب الأمثلة الوهمية.
+
+نسخة نموذجية: الأنماط والاستثناءات في ملفات جنب السكربت.
+
+~~~text secret-pats.txt
+password *= *['"]
+API_KEY *=
+BEGIN [A-Z ]*PRIVATE KEY
+ghp_[A-Za-z0-9][A-Za-z0-9][A-Za-z0-9][A-Za-z0-9]*
+~~~
+
+~~~text secret-allow.txt
+\.env\.example:
+~~~
+
+~~~bat secrets.bat
+@echo off
+rem secrets.bat "project" : 1 = found something, 0 = clean, 2 = usage or a broken pattern file
+setlocal
+if not exist "%~1\" (echo usage: secrets.bat "project-folder" & exit /b 2)
+set "PATS=%~dp0secret-pats.txt"
+set "ALLOW=%~dp0secret-allow.txt"
+set "HITS=%TEMP%\secret-hits.txt"
+pushd "%~1"
+findstr /s /n /i /r /g:"%PATS%" * > "%HITS%.all" || (if errorlevel 2 (popd & echo pattern file broken & exit /b 2))
+popd
+findstr /v /i /b /c:"node_modules\\" /c:".git\\" "%HITS%.all" | findstr /v /r /g:"%ALLOW%" > "%HITS%"
+for %%S in ("%HITS%") do if %%~zS==0 (echo clean & exit /b 0)
+type "%HITS%"
+exit /b 1
+~~~
+
+~~~text الناتج (src\db.js فيه باسورد مكتوب، و .env.example فيه قيمة وهمية، و node_modules فيها API_KEY)
+src\db.js:2:const password = 'hunter2-demo';
+~~~
+
+كود 1. وبعد ما غيّرت السطر لـ [[process.env.DB_PASSWORD]]: [[clean]] وكود 0.
+
+**ليه التصميم ده والغلطات:**
+- الأنماط في ملف ([[/g:]]) والاستثناءات في ملف، فتزوّد نمط من غير ما تلمس السكربت. [[ghp_]] شكل توكنات GitHub، و [[*]] في findstr مش [[+]]، فـ «حرف واحد أو أكتر» بتتكتب [[x[x]*]].
+- **باج 1:** فلتر [[node_modules]] كان [[findstr /r /c:"^node_modules\\"]] وطلّع [[FINDSTR: Bad command line]]، والسكربت كمّل وقال [[clean]]. السبب إن [[\\"]] قبل التنصيص الأخير بتتقري [[\]] واحدة، فالـ regex خلص بـ [[\]] لوحدها. الإصلاح [[/b /c:"node_modules\\"]] (حرفي في أول السطر).
+- **باج 2 (من نفس الحادثة):** سكربت أمان لازم يفشل لو حاجة اتكسرت، مش يقول «نضيف». عشان كده [[if errorlevel 2]] بعد البحث بيخرج 2.
+- **فخ لقيته وانا بجرّب:** أول مرة عملت ملفات التجربة من غير سطر جديد في آخرها، فالسكربت قال [[clean]] والسر موجود. [[findstr]] بيطبع آخر سطر في الملف زي ما هو، فالنتايج لزقت في سطر واحد: [[.env.example:1:API_KEY=changemenode_modules\x\i.js:1:...src\db.js:2:const password = ...]]، والسطر ده كله اتشال بفلتر الاستثناء [[\.env\.example:]]. ملفات الكود عادةً بتخلص بسطر جديد (المحررات بتحطه)، بس عشان سكربت أمان ميعديش حاجة: الفحص الأدق [[Select-String]] في PowerShell، لأنه بيطلّع كل نتيجة لوحدها.
+- الربط بـ git hook (الإضافة): [[.git\hooks\pre-commit]] بيشغّل [[secrets.bat .]] ولو الكود مش 0 الـ commit بيقف.` },
       ],
       items: [
         {
@@ -29,11 +287,93 @@ MORE("cmd", [
 type app.log | more`,
           try: "اعرض ملف كبير بـ [[type file | more]]، واتنقل بـ Space، واخرج بـ q قبل ما تخلص الملف.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[type .env b.env]] (ملفين). هيطبع المحتوى بس؟ وبعدين نفس الأمر ومعاه [[2>nul]].`, done: R`من غير [[2>nul]] بيطبع اسم كل ملف ([[.env]] و [[b.env]]) بسطور فاضية حواليه قبل محتواه، ومع [[2>nul]] المحتوى بس: [[PORT=3000]] و [[DEBUG=1]] و [[NAME=x]]. يعني الأسامي بتطلع على stream الأخطاء (2)، فـ [[type *.env > all.txt]] مبيحطهاش في الملف.` },
-            { lvl: 'سريع', t: R`**اشرحها:** [[type nofile.txt]] بيطبع إيه وبأي [[errorlevel]]؟ و [[type nonl.txt]] (ملف مفيهوش سطر جديد في آخره) وبعده [[echo after]]؟`, done: R`[[The system cannot find the file specified.]] وكود 1. والتاني طبع [[no newlineafter]] لازقين: [[type]] بيطبع الملف زي ما هو بالظبط، فآخر سطر من غير [[\r\n]] بيلزق في اللي بعده.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[more /?]] لاقي إزاي تبدأ العرض من سطر معيّن، وجرّبها على لوج ٧ سطور تتخطى أول سطرين.`, done: R`[[more +2 app.log]] طبع من التالت ([[error: retry]]) لآخر الملف: ٥ سطور. والرقم عدد السطور اللي بتتخطاها مش رقم السطر اللي تبدأ منه.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** ملف فيه [[a]] وبعده Tab وبعده [[b]]. اعرضه بـ [[type]] وبـ [[more <]]، وبعدين [[more < tab.txt > out.txt]] وقارن حجم الملفين.`, done: R`[[type]] طبعه بالـ Tab زي ما هو، و [[more]] حوّل الـ Tab لمسافات لحد العمود ٨ ([[a       b]])، والملف الناتج حجمه 11 byte بدل 5. فـ [[more]] بيغيّر الملف لو استخدمته في نسخ، وده سبب تاني تستخدم [[type]] أو [[copy]] للنسخ.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** لوج ٧ سطور. اطبع عدد السطور مرة بـ [[find /c /v "" app.log]] ومرة بـ [[type app.log | find /c /v ""]]. ليه الشكل مختلف؟`, done: R`الأول طبع [[---------- APP.LOG: 7]] (لأنه قرا الملف بنفسه فبيكتب اسمه)، والتاني [[7]] بس (لأنه قرا من pipe). في السكربت استخدم الشكل التاني أو [[find /c /v "" < app.log]] عشان الرقم يبقى لوحده.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[type .env b.env]] (ملفين). هيطبع المحتوى بس؟ وبعدين نفس الأمر ومعاه [[2>nul]].`, done: R`من غير [[2>nul]] بيطبع اسم كل ملف ([[.env]] و [[b.env]]) بسطور فاضية حواليه قبل محتواه، ومع [[2>nul]] المحتوى بس: [[PORT=3000]] و [[DEBUG=1]] و [[NAME=x]]. يعني الأسامي بتطلع على stream الأخطاء (2)، فـ [[type *.env > all.txt]] مبيحطهاش في الملف.`, sol: R`~~~cmd
+type .env b.env
+type .env b.env 2>nul
+~~~
+
+~~~text الناتج (الأول)
+
+.env
+
+
+PORT=3000
+DEBUG=1
+
+b.env
+
+
+NAME=x
+~~~
+
+~~~text الناتج (مع 2>nul)
+PORT=3000
+DEBUG=1
+NAME=x
+~~~
+
+مع أكتر من ملف [[type]] بيطبع اسم كل ملف، بس على stream الأخطاء (2) مش الخرج (1). عشان كده [[2>nul]] شالها، و [[type *.env > all.txt]] بيدمج المحتوى بس من غير أسامي، والأسامي بتفضل على الشاشة.` },
+            { lvl: 'سريع', t: R`**اشرحها:** [[type nofile.txt]] بيطبع إيه وبأي [[errorlevel]]؟ و [[type nonl.txt]] (ملف مفيهوش سطر جديد في آخره) وبعده [[echo after]]؟`, done: R`[[The system cannot find the file specified.]] وكود 1. والتاني طبع [[no newlineafter]] لازقين: [[type]] بيطبع الملف زي ما هو بالظبط، فآخر سطر من غير [[\r\n]] بيلزق في اللي بعده.`, sol: R`~~~bat t2.bat
+@echo off
+type nofile.txt
+echo errorlevel=%errorlevel%
+type nonl.txt
+echo after
+~~~
+
+~~~text الناتج
+The system cannot find the file specified.
+errorlevel=1
+no newlineafter
+~~~
+
+[[nonl.txt]] فيه [[no newline]] من غير [[\r\n]] في الآخر، و [[type]] بيطبع البايتات زي ما هي، فـ [[after]] لزقت في نفس السطر. لما تدمج ملفات بـ [[type a b > all]] أو [[copy a+b]] ده بيلزق آخر سطر في ملف في أول سطر في اللي بعده.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[more /?]] لاقي إزاي تبدأ العرض من سطر معيّن، وجرّبها على لوج ٧ سطور تتخطى أول سطرين.`, done: R`[[more +2 app.log]] طبع من التالت ([[error: retry]]) لآخر الملف: ٥ سطور. والرقم عدد السطور اللي بتتخطاها مش رقم السطر اللي تبدأ منه.`, sol: R`~~~cmd
+more /? | findstr /c:"+n"
+more +2 app.log
+~~~
+
+~~~text الناتج
+MORE [/E [/C] [/P] [/S] [/Tn] [+n]] < [drive:][path]filename
+command-name | MORE [/E [/C] [/P] [/S] [/Tn] [+n]]
+MORE /E [/C] [/P] [/S] [/Tn] [+n] [files]
+    +n      Start displaying the first file at line n
+error: retry
+WARN slow
+ERROR disk full
+version 100
+version 1.0
+~~~
+
+[[+2]] تخطّى أول سطرين وطبع الخمسة الباقيين. الوصف بيقول «at line n» بس عمليًا الرقم = عدد السطور اللي بتتخطاها (العد من صفر). ده نفس اللي استخدمناه في [[tree ... | more +3]] لشيل الهيدر.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** ملف فيه [[a]] وبعده Tab وبعده [[b]]. اعرضه بـ [[type]] وبـ [[more <]]، وبعدين [[more < tab.txt > out.txt]] وقارن حجم الملفين.`, done: R`[[type]] طبعه بالـ Tab زي ما هو، و [[more]] حوّل الـ Tab لمسافات لحد العمود ٨ ([[a       b]])، والملف الناتج حجمه 11 byte بدل 5. فـ [[more]] بيغيّر الملف لو استخدمته في نسخ، وده سبب تاني تستخدم [[type]] أو [[copy]] للنسخ.`, sol: R`~~~cmd
+type tab.txt
+more < tab.txt
+more < tab.txt > out.txt
+for %F in (tab.txt out.txt) do @echo %F=%~zF
+~~~
+
+~~~text الناتج
+a	b
+a       b
+tab.txt=5
+out.txt=11
+~~~
+
+[[type]] طبع الـ Tab زي ما هو، و [[more]] حوّله لمسافات لحد العمود ٨ (الافتراضي [[/T8]]). الملف الأصلي ٥ ([[a]] و Tab و [[b]] و [[\r\n]]) والناتج ١١ (a + ٧ مسافات + b + [[\r\n]]). يعني [[more]] للقراية على الشاشة بس، مش لنسخ ملف (ملف Makefile أو TSV هيبوظ).` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** لوج ٧ سطور. اطبع عدد السطور مرة بـ [[find /c /v "" app.log]] ومرة بـ [[type app.log | find /c /v ""]]. ليه الشكل مختلف؟`, done: R`الأول طبع [[---------- APP.LOG: 7]] (لأنه قرا الملف بنفسه فبيكتب اسمه)، والتاني [[7]] بس (لأنه قرا من pipe). في السكربت استخدم الشكل التاني أو [[find /c /v "" < app.log]] عشان الرقم يبقى لوحده.`, sol: R`~~~cmd
+find /c /v "" app.log
+type app.log | find /c /v ""
+find /c /v "" < app.log
+~~~
+
+~~~text الناتج
+---------- APP.LOG: 7
+7
+7
+~~~
+
+لما [[find]] بياخد اسم الملف بيطبع هيدر باسمه قبل الرقم، ولما بيقرا من pipe أو من [[<]] ميعرفش اسم ملف فبيطبع الرقم لوحده. في سكربت عايز الرقم في متغير: [[for /f %%N in ('find /c /v "" ^< app.log') do set N=%%N]].` },
           ],
           deep: {
             why: R`عايز تبص بسرعة على .env أو config أو لوج من غير ما تفتح محرر. type هو cat بتاع ويندوز، و more هو less المبسّط للملفات الطويلة.`,
@@ -162,12 +502,127 @@ findstr /s /i /n "TODO" *.js
 find /c "ERROR" app.log`,
           try: "دوّر على كلمة في كل ملفات مشروع.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** لوج فيه [[ERROR db down]] و [[ok]] و [[error: retry]] و [[WARN slow]] و [[ERROR disk full]] و [[version 100]] و [[version 1.0]]. اكتب ناتج [[findstr "db disk" app.log]] و [[findstr /c:"db down" app.log]] و [[findstr /b "ERROR" app.log]].`, done: R`الأول سطرين ([[db]] أو [[disk]]: المسافة = «أو»)، والتاني [[ERROR db down]] بس، والتالت سطرين بيبدأوا بـ [[ERROR]] بالكابيتال ([[error: retry]] لأ، لأن من غير [[/i]] الحروف بتفرق).` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[findstr "1.0" app.log]] و [[findstr /l "1.0" app.log]]. كام سطر في كل واحد؟`, done: R`الأول سطرين ([[version 100]] و [[version 1.0]]): النقطة في النمط معناها «أي حرف» من غير ما تقول [[/r]]. والتاني [[version 1.0]] بس: [[/l]] = حرفي. لما تدوّر على نسخة أو IP اكتب [[/l]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز السطور اللي بتبدأ بكلمة كابيتال ومسافة: [[findstr /r "^[A-Z][A-Z]* " app.log]]. طلّع الـ ٧ سطور كلهم. فيه غلطتين، لاقيهم.`, done: R`(١) المسافة في النمط فصلته لنمطين، فلازم [[/c:]]. (٢) مع [[/c:]] لسه طلّع [[version 100]]: [[[A-Z]]] في findstr بيطابق الحروف الصغيرة كمان (ترتيب الحروف بتاعه مش ASCII). الصح تكتب الحروف كلها: [[findstr /r /c:"^[ABCDEFGHIJKLMNOPQRSTUVWXYZ][ABCDEFGHIJKLMNOPQRSTUVWXYZ]* " app.log]] وطلّع ٣ سطور: سطرين [[ERROR]] و [[WARN slow]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ سطور الأخطاء بـ [[find /c "ERROR" app.log]] وبـ [[findstr /i "error" app.log | find /c /v ""]]. ليه الرقمين مختلفين؟`, done: R`[[find]] قال 2 و [[findstr /i]] قال 3: [[find]] من غير [[/i]] بيفرق بين الحروف فمحسبش [[error: retry]]. والاتنين بيعدّوا **سطور**، فسطر فيه الكلمة مرتين بيتحسب مرة.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** في مشروع: [[findstr /s /i /n "todo" *.js]] و [[findstr /s /i /m "todo" *.js]]. وبعدين خلّي الأنماط في ملف [[pats.txt]] ([[WARN]] و [[disk]]) ودوّر بيه.`, done: R`[[/n]] طبع [[src\a.js:1:// TODO fix]] و [[src\lib\b.js:1:// todo later]]، و [[/m]] أسامي الملفات بس. و [[findstr /g:pats.txt app.log]] طبع [[WARN slow]] و [[ERROR disk full]]: لستة كلمات من ملف بدل ما تكتبها في السطر.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[has-error.bat <file>]] بيخرج 0 لو الملف فيه [[ERROR]] و 1 لو مفيهوش و 2 لو الملف مش موجود. اكتب [[test.bat]] بيجرّبه على ٣ ملفات ويطبع PASS أو FAIL.`, done: R`[[findstr]] نفسه بيرجّع 1 في الحالتين (مش لاقي، والملف مش موجود مع [[FINDSTR: Cannot open nofile.txt]])، فـ [[has-error.bat]] لازم يفحص [[if not exist "%~1" exit /b 2]] الأول. و [[test.bat]] طبع [[PASS bad.log]] و [[PASS good.log]] و [[PASS nofile.log]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** لوج فيه [[ERROR db down]] و [[ok]] و [[error: retry]] و [[WARN slow]] و [[ERROR disk full]] و [[version 100]] و [[version 1.0]]. اكتب ناتج [[findstr "db disk" app.log]] و [[findstr /c:"db down" app.log]] و [[findstr /b "ERROR" app.log]].`, done: R`الأول سطرين ([[db]] أو [[disk]]: المسافة = «أو»)، والتاني [[ERROR db down]] بس، والتالت سطرين بيبدأوا بـ [[ERROR]] بالكابيتال ([[error: retry]] لأ، لأن من غير [[/i]] الحروف بتفرق).`, sol: R`~~~cmd
+findstr "db disk" app.log
+findstr /c:"db down" app.log
+findstr /b "ERROR" app.log
+~~~
+
+~~~text الناتج
+ERROR db down
+ERROR disk full
+---
+ERROR db down
+---
+ERROR db down
+ERROR disk full
+~~~
+
+- [[findstr "db disk"]]: المسافة جوه التنصيص بتقسم النص لنمطين، والسطر يطلع لو فيه **أي** واحد.
+- [[/c:"db down"]]: النص كله نمط واحد بالمسافة.
+- [[/b]]: لازم يبقى في أول السطر. و [[error: retry]] مطلعش لأن من غير [[/i]] الحروف بتفرق.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[findstr "1.0" app.log]] و [[findstr /l "1.0" app.log]]. كام سطر في كل واحد؟`, done: R`الأول سطرين ([[version 100]] و [[version 1.0]]): النقطة في النمط معناها «أي حرف» من غير ما تقول [[/r]]. والتاني [[version 1.0]] بس: [[/l]] = حرفي. لما تدوّر على نسخة أو IP اكتب [[/l]].`, sol: R`~~~cmd
+findstr "1.0" app.log
+findstr /l "1.0" app.log
+~~~
+
+~~~text الناتج
+version 100
+version 1.0
+---
+version 1.0
+~~~
+
+[[findstr]] من غير أي switch بيعامل النمط كـ regex لو فيه رموز، والنقطة = أي حرف، فـ [[1.0]] طابقت [[100]]. [[/l]] (literal) بيخلي كل حرف هو هو. أرقام النسخ والـ IPs والمسارات: [[/l]] أو [[/c:]] دايمًا.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز السطور اللي بتبدأ بكلمة كابيتال ومسافة: [[findstr /r "^[A-Z][A-Z]* " app.log]]. طلّع الـ ٧ سطور كلهم. فيه غلطتين، لاقيهم.`, done: R`(١) المسافة في النمط فصلته لنمطين، فلازم [[/c:]]. (٢) مع [[/c:]] لسه طلّع [[version 100]] و [[version 1.0]]: [[[A-Z]]] في findstr بيطابق الحروف الصغيرة كمان (ترتيب الحروف بتاعه مش ASCII). الصح تكتب الحروف كلها: [[findstr /r /c:"^[ABCDEFGHIJKLMNOPQRSTUVWXYZ][ABCDEFGHIJKLMNOPQRSTUVWXYZ]* " app.log]] وطلّع ٣ سطور: سطرين [[ERROR]] و [[WARN slow]].`, sol: R`~~~cmd
+findstr /r "^[A-Z][A-Z]* " app.log
+findstr /r /c:"^[A-Z][A-Z]* " app.log
+findstr /r /c:"^[ABCDEFGHIJKLMNOPQRSTUVWXYZ][ABCDEFGHIJKLMNOPQRSTUVWXYZ]* " app.log
+~~~
+
+~~~text الناتج (الأول: الـ ٧ سطور كلهم)
+ERROR db down
+ok
+error: retry
+WARN slow
+ERROR disk full
+version 100
+version 1.0
+~~~
+
+~~~text الناتج (التاني)
+ERROR db down
+WARN slow
+ERROR disk full
+version 100
+version 1.0
+~~~
+
+~~~text الناتج (التالت)
+ERROR db down
+WARN slow
+ERROR disk full
+~~~
+
+الغلطة الأولى: المسافة قبل آخر التنصيص قسمت النمط لاتنين، والتاني كان [[""]] فاضي فطابق كل حاجة. [[/c:]] حلها. الغلطة التانية: [[[A-Z]]] في [[findstr]] مش ASCII: الترتيب بتاعه فيه الصغير جنب الكبير ([[aAbB...]]) فـ [[version]] عدّت. كتابة الحروف صريحة هي الحل الوحيد جوه [[findstr]]، أو PowerShell [[Select-String -CaseSensitive]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ سطور الأخطاء بـ [[find /c "ERROR" app.log]] وبـ [[findstr /i "error" app.log | find /c /v ""]]. ليه الرقمين مختلفين؟`, done: R`[[find]] قال 2 و [[findstr /i]] قال 3: [[find]] من غير [[/i]] بيفرق بين الحروف فمحسبش [[error: retry]]. والاتنين بيعدّوا **سطور**، فسطر فيه الكلمة مرتين بيتحسب مرة.`, sol: R`~~~cmd
+find /c "ERROR" app.log
+findstr /i "error" app.log | find /c /v ""
+~~~
+
+~~~text الناتج
+---------- APP.LOG: 2
+3
+~~~
+
+[[find]] من غير [[/i]] بيفرق الحروف فـ [[error: retry]] متحسبش، و [[findstr /i]] حسبه. والاتنين بيعدّوا **سطور** مش مرات: سطر فيه [[ERROR]] مرتين = 1. لو محتاج عدد المرات استخدم PowerShell ([[(Select-String -AllMatches ...).Matches.Count]]).` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** في مشروع: [[findstr /s /i /n "todo" *.js]] و [[findstr /s /i /m "todo" *.js]]. وبعدين خلّي الأنماط في ملف [[pats.txt]] ([[WARN]] و [[disk]]) ودوّر بيه.`, done: R`[[/n]] طبع [[src\a.js:1:// TODO fix]] و [[src\lib\b.js:1:// todo later]]، و [[/m]] أسامي الملفات بس. و [[findstr /g:pats.txt app.log]] طبع [[WARN slow]] و [[ERROR disk full]]: لستة كلمات من ملف بدل ما تكتبها في السطر.`, sol: R`~~~cmd
+findstr /s /i /n "todo" *.js
+findstr /s /i /m "todo" *.js
+findstr /g:pats.txt app.log
+~~~
+
+~~~text الناتج
+src\a.js:1:// TODO fix
+src\lib\b.js:1:// todo later
+src\a.js
+src\lib\b.js
+WARN slow
+ERROR disk full
+~~~
+
+- [[/s]] بيدوّر في الفولدر واللي تحته، و [[/n]] بيحط [[file:line:]] قبل كل سطر.
+- [[/m]] أسامي الملفات بس، مفيد تمرّره لأمر تاني.
+- [[/g:pats.txt]]: كل سطر في الملف نمط ([[WARN]] و [[disk]]). اللستة تكبر من غير ما السطر يطول.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[has-error.bat <file>]] بيخرج 0 لو الملف فيه [[ERROR]] و 1 لو مفيهوش و 2 لو الملف مش موجود. اكتب [[test.bat]] بيجرّبه على ٣ ملفات ويطبع PASS أو FAIL.`, done: R`[[findstr]] نفسه بيرجّع 1 في الحالتين (مش لاقي، والملف مش موجود مع [[FINDSTR: Cannot open nofile.txt]])، فـ [[has-error.bat]] لازم يفحص [[if not exist "%~1" exit /b 2]] الأول. و [[test.bat]] طبع [[PASS bad.log]] و [[PASS good.log]] و [[PASS nofile.log]].`, sol: R`~~~bat has-error.bat
+@echo off
+rem has-error.bat <file>: 0 = has ERROR, 1 = clean, 2 = no such file
+if not exist "%~1" exit /b 2
+findstr /c:"ERROR" "%~1" >nul && exit /b 0
+exit /b 1
+~~~
+
+~~~bat test.bat
+@echo off
+setlocal
+call :check bad.log 0
+call :check good.log 1
+call :check nofile.log 2
+exit /b
+
+:check
+call has-error.bat %1
+if "%errorlevel%"=="%2" (echo PASS %1) else (echo FAIL %1: expected %2, got %errorlevel%)
+exit /b
+~~~
+
+~~~text الناتج
+PASS bad.log
+PASS good.log
+PASS nofile.log
+~~~
+
+ليه الفحص الأول لازم: [[findstr ERROR nofile.log]] لوحده طبع [[FINDSTR: Cannot open nofile.log]] وكود 1، نفس كود «ملقتش» في [[good.log]]. فمن غيره الاختبار التالت كان هيقول [[FAIL nofile.log: expected 2, got 1]]. و [[test.bat]] بيستخدم [[call :check]] دالة واحدة لكل حالة، والحالات بالكود المتوقع جنبها.` },
           ],
           deep: {
             why: R`بتدوّر على كل مكان فيه TODO أو اسم متغير في المشروع، أو على ERROR في لوج طويل، أو تفلتر ناتج أمر (tasklist أو netstat) على سطر واحد. findstr هو grep اللي موجود في كل ويندوز من غير تسطيب.`,
@@ -325,11 +780,101 @@ say hello world
 where git`,
           try: "اعرف فين python عندك، ولو طلع أكتر من مسار يبقى عندك أكتر من نسخة.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[where notepad]] هيطبع كام سطر؟ وأنهي واحد بيشتغل لما تكتب [[notepad]]؟`, done: R`سطرين: [[C:\Windows\System32\notepad.exe]] و [[C:\Windows\notepad.exe]]. اللي فوق هو اللي بيشتغل لأن [[System32]] قبل [[C:\Windows]] في الـ PATH. ده نفس اللي بيحصل مع نسختين node أو python.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في PowerShell اكتب [[where cmd]] وبعدين [[where.exe cmd]].`, done: R`الأول مطبعش حاجة ومفيش error (في 7 و 5.1 [[where]] = [[Where-Object]]، [[(Get-Alias where).Definition]] بتقول كده)، والتاني طبع [[C:\Windows\System32\cmd.exe]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[where /?]] لاقي: الـ switch اللي بيطبع الحجم والتاريخ، واللي بيدوّر في فولدر واللي تحته بدل الـ PATH. جرّبهم على [[cmd]] و [[whoami.exe]].`, done: R`[[where /t cmd]] طبع الحجم والتاريخ والوقت والمسار في سطر، و [[where /r C:\Windows\System32 whoami.exe]] لقاه. و [[where note*]] اشتغل بالنجمة ولقى نسخ notepad.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[need.bat]] بيتأكد إن [[git]] و [[node]] و [[npm]] موجودين، ويطبع [[missing: <اسم>]] للناقص، ويخرج 1 لو حاجة نقصت و 0 لو كله تمام. من غير ما يطبع مسارات.`, done: R`كل أداة [[where /q <اسم> || (echo missing: <اسم> & set MISSING=1)]]، وعلى جهاز ناقصه أداة طبع اسمها بس وكود 1، وبعد تسطيبها كود 0 ومفيش أي ناتج. [[where /q nosuchtool || echo missing tool]] طبع [[missing tool]].` },
-            { lvl: 'تحدي', t: R`**مسألة:** في فولدر فيه [[mytool.bat]]: [[where mytool]] لقاه من غير [[.bat]]. إزاي؟ ولو عندك [[mytool.bat]] و [[mytool.exe]] جنب بعض، أنهي اللي بيشتغل؟ اعرف من [[echo %PATHEXT%]].`, done: R`[[where]] بيجرّب كل امتداد في [[PATHEXT]] بالترتيب ([[.COM;.EXE;.BAT;.CMD;...]])، فالفولدر الحالي والامتداد اتضافوا لوحدهم. ولما الاتنين موجودين، تشغيل [[mytool]] شغّل الـ [[.exe]] لأنه قبل [[.bat]] في [[PATHEXT]]، مع إن [[where mytool]] طبع [[mytool.bat]] الأول و [[mytool.exe]] تحته. يعني جوه نفس الفولدر، أول سطر في [[where]] مش دايمًا اللي بيشتغل: [[PATHEXT]] هو اللي بيحكم.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[where notepad]] هيطبع كام سطر؟ وأنهي واحد بيشتغل لما تكتب [[notepad]]؟`, done: R`على ويندوز 11 تلات سطور: [[C:\Windows\System32\notepad.exe]] و [[C:\Windows\notepad.exe]] و [[...\WindowsApps\notepad.exe]] (اختصار Notepad الجديد من الـ Store). اللي فوق هو اللي بيشتغل لأن [[System32]] قبل [[C:\Windows]] في الـ PATH. ده نفس اللي بيحصل مع نسختين node أو python.`, sol: R`~~~cmd
+where notepad
+~~~
+
+~~~text الناتج (ويندوز 11)
+C:\Windows\System32\notepad.exe
+C:\Windows\notepad.exe
+C:\Users\ali\AppData\Local\Microsoft\WindowsApps\notepad.exe
+~~~
+
+٣ سطور على ويندوز 11: النسختين القديمتين، وفي الآخر «App Execution Alias» بتاع Notepad الجديد من الـ Store. [[where]] بيطبع بترتيب الـ PATH، و [[notepad]] بيشغّل أول واحد ([[System32]]). نفس الشكل بيطلع لما يبقى عندك نسختين node أو python، والفوق هو اللي بيكسب.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في PowerShell اكتب [[where cmd]] وبعدين [[where.exe cmd]].`, done: R`الأول مطبعش حاجة ومفيش error (في 7 و 5.1 [[where]] = [[Where-Object]]، [[(Get-Alias where).Definition]] بتقول كده)، والتاني طبع [[C:\Windows\System32\cmd.exe]].`, sol: R`~~~powershell
+where cmd
+(Get-Alias where).Definition
+where.exe cmd
+~~~
+
+~~~text الناتج (pwsh 7، ونفس الكلام في 5.1)
+Where-Object
+C:\Windows\System32\cmd.exe
+~~~
+
+[[where cmd]] في PowerShell مطبعش حاجة ومفيش error: [[where]] هناك alias لـ [[Where-Object]] (فلتر)، فأخد [[cmd]] شرط فلترة على ولا حاجة. [[where.exe]] بالامتداد بيجبر PowerShell يشغّل البرنامج. نفس الفخ مع [[sc]] (= [[Set-Content]]) و [[curl]] في 5.1.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[where /?]] لاقي: الـ switch اللي بيطبع الحجم والتاريخ، واللي بيدوّر في فولدر واللي تحته بدل الـ PATH. جرّبهم على [[cmd]] و [[whoami.exe]].`, done: R`[[where /t cmd]] طبع الحجم والتاريخ والوقت والمسار في سطر، و [[where /r C:\Windows\System32 whoami.exe]] لقاه. و [[where note*]] اشتغل بالنجمة ولقى نسخ notepad.`, sol: R`~~~cmd
+where /? | findstr /c:"/R " /c:"/T "
+where /t cmd
+where /r C:\Windows\System32 whoami.exe
+where note*
+~~~
+
+~~~text الناتج
+WHERE [/R dir] [/Q] [/F] [/T] pattern...
+    /R       Recursively searches and displays the files that match the
+    /T       Displays the file size, last modified date and time for all
+    WHERE /R c:\windows *.exe *.dll *.bat
+    WHERE /F /T *.dll
+    339968   10/29/2026    8:07:22 PM  C:\Windows\System32\cmd.exe
+C:\Windows\System32\whoami.exe
+C:\Windows\System32\notepad.exe
+C:\Windows\notepad.exe
+C:\Users\ali\AppData\Local\Microsoft\WindowsApps\notepad.exe
+~~~
+
+[[/t]] = الحجم والتاريخ (مفيد تعرف أنهي نسخة أحدث)، و [[/r <فولدر>]] بيدوّر في الفولدر ده واللي تحته بدل الـ PATH. والنجمة شغالة في الاسم.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[need.bat]] بيتأكد إن [[git]] و [[node]] و [[npm]] موجودين، ويطبع [[missing: <اسم>]] للناقص، ويخرج 1 لو حاجة نقصت و 0 لو كله تمام. من غير ما يطبع مسارات.`, done: R`كل أداة [[where /q <اسم> || (echo missing: <اسم> & set MISSING=1)]]، وعلى جهاز ناقصه أداة طبع اسمها بس وكود 1، وبعد تسطيبها كود 0 ومفيش أي ناتج. [[where /q nosuchtool || echo missing tool]] طبع [[missing tool]].`, sol: R`~~~bat need.bat
+@echo off
+rem need.bat: are git, node and npm installed? prints only what is missing
+setlocal
+set "MISSING=0"
+for %%T in (git node npm) do (
+  where /q %%T || (echo missing: %%T & set "MISSING=1")
+)
+exit /b %MISSING%
+~~~
+
+~~~text الناتج (الجهاز عليه التلاتة)
+~~~
+
+ولا سطر وكود 0. وعشان أشوف حالة الناقص من غير ما أشيل حاجة، شغّلته بـ PATH فيه [[System32]] بس:
+
+~~~cmd
+set "PATH=%SystemRoot%\system32;%SystemRoot%"
+call need.bat
+echo code=%errorlevel%
+~~~
+
+~~~text الناتج
+missing: git
+missing: node
+missing: npm
+code=1
+~~~
+
+[[where /q]] مبيطبعش حاجة وبيرجّع 0 أو 1 بس، فـ [[||]] بتشتغل للناقص. و [[set "MISSING=1"]] جوه البلوك بتتقري صح في [[exit /b %MISSING%]] لأنها **برا** البلوك. ([[where /q nosuchtool || echo missing tool]] طبع [[missing tool]].)` },
+            { lvl: 'تحدي', t: R`**مسألة:** في فولدر فيه [[mytool.bat]]: [[where mytool]] لقاه من غير [[.bat]]. إزاي؟ ولو عندك [[mytool.bat]] و [[mytool.exe]] جنب بعض، أنهي اللي بيشتغل؟ اعرف من [[echo %PATHEXT%]].`, done: R`[[where]] بيجرّب كل امتداد في [[PATHEXT]] بالترتيب ([[.COM;.EXE;.BAT;.CMD;...]])، فالفولدر الحالي والامتداد اتضافوا لوحدهم. ولما الاتنين موجودين، تشغيل [[mytool]] شغّل الـ [[.exe]] لأنه قبل [[.bat]] في [[PATHEXT]]، مع إن [[where mytool]] طبع [[mytool.bat]] الأول و [[mytool.exe]] تحته. يعني جوه نفس الفولدر، أول سطر في [[where]] مش دايمًا اللي بيشتغل: [[PATHEXT]] هو اللي بيحكم.`, sol: R`~~~cmd
+echo %PATHEXT%
+where mytool
+mytool
+~~~
+
+~~~text الناتج (فولدر فيه mytool.bat بس)
+.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL
+C:\lab\t\mytool.bat
+I am mytool.bat
+~~~
+
+بعد ما حطيت [[mytool.exe]] جنبه (نسخة من [[whoami.exe]] للتجربة):
+
+~~~text الناتج
+C:\lab\t\mytool.bat
+C:\lab\t\mytool.exe
+lab-pc\ali
+~~~
+
+CMD لما تكتب اسم من غير امتداد بيدوّر في الفولدر الحالي الأول وبعدين الـ PATH، وفي كل فولدر بيجرّب امتدادات [[PATHEXT]] بالترتيب، فـ [[.EXE]] بيكسب [[.BAT]] اللي جنبه. و [[where]] بيطبع الاتنين بترتيب أبجدي جوه الفولدر، فأول سطر **مش** هو اللي اشتغل. عشان تشغّل واحد بعينه اكتب الامتداد: [[mytool.bat]].` },
           ],
           deep: {
             why: R`سطبت برنامج والترمنال بيقول مش موجود، أو بيشغّل نسخة غير اللي سطبتها. where بيوريك كل نسخة في الـ PATH وبالترتيب، فتعرف المشكلة فين. زي [[which -a]] في bash.`,
@@ -463,12 +1008,182 @@ Install it first
       use: { prog: R`أي سكربت بيحفظ لوج أو بيقف عند أول خطأ بيستخدم دول.`, cs: R`لكل برنامج قناتين: الناتج (stdout) والأخطاء (stderr). نفس الفكرة في كل نظام تشغيل.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`لوج لسكربت`, what: R`شغّل أي سكربت بـ [[> log.txt 2>&1]] واتأكد إن الأخطاء في الملف. وبعدين جرّب الترتيب المقلوب [[2>&1 > log.txt]] (درس «2>&1 قبل ولا بعد >nul»). من درس [[| > >> 2>&1]].`, done: R`مع الترتيب الصح الشاشة فاضية والـ error جوه الملف، ومع المقلوب الـ error ظهر على الشاشة ومش في الملف، وكتبت السبب في سطر.` },
-        { lvl: 'صغير', t: R`خطوات بتقف عند الغلط`, what: R`سطر واحد بـ [[&&]] و [[||]]: اعمل فولدر [[dist]] لو مش موجود، وانسخ فيه [[src\*.txt]]، واطبع «تم»، ولو أي خطوة فشلت اطبع «فشل» وكود 1. من درس [[&& و || و &]].`, done: R`في فولدر فيه [[src]] طبع «تم» وكود 0، ومن غير [[src]] طبع «فشل» وكود 1، وتشغيله مرتين ورا بعض مطلّعش [[already exists]].` },
-        { lvl: 'متوسط', t: R`فهرس ملفات المشروع`, what: R`سطر pipe واحد: كل ملفات المشروع بمساراتها ([[dir /s /b /a-d]])، من غير [[node_modules]] و [[.git]] ([[findstr /v /i /c:"\\node_modules\\" /c:"\\.git\\"]])، ومتترتبة ([[sort]])، في [[index.txt]]، وعددهم في آخر سطر. وبعدين انسخ الفهرس بـ [[clip]]. من دروس الوحدة ودرس [[dir]].`, done: R`[[index.txt]] متترتب ومفيهوش ولا [[node_modules]]، وآخر سطر فيه العدد ونفس الرقم بيطلع من [[find /c /v "" < index.txt]] ناقص ١، واللصق في Notepad طلّع نفس الملف.` },
-        { lvl: 'متوسط', t: R`[[run-logged.bat]]: شغّل أي أمر وسجّله`, what: R`[[run-logged.bat <أمر>]] بيضيف لـ [[run.log]] سطر بالتاريخ والأمر، وبعده ناتج الأمر وأخطاءه بالترتيب، وبعده [[exit=N]]، ويخرج بنفس كود الأمر. من دروس [[| > >> 2>&1]] و [[&& و || و &]].`, done: R`[[run-logged.bat dir nofile]]: الشاشة فاضية، والكود 1، واللوج فيه [[=== <التاريخ> dir nofile]] والهيدر و [[File Not Found]] و [[exit=1]]. وتشغيله تاني ضاف تحت القديم.` },
-        { lvl: 'كبير', t: R`[[buildlog.bat]]: build بلوجات بتتلف ونسخ للخطأ`, what: R`[[buildlog.bat <أمر>]] بيحتفظ بآخر ٣ لوجات ([[build-1.log]] الأحدث، والقديم بيتزق لـ [[-2]] و [[-3]] والأقدم بيتمسح)، وكل لوج فيه التاريخ والناتج كله والكود، ولو الأمر فشل بيطلّع سطور الخطأ بـ [[findstr /i]] وينسخها بـ [[clip]] عشان تلزقها لزميل، ويخرج بنفس الكود. ومن غير أمر: usage وكود 2. من كل دروس الوحدة.`, done: R`اتجرّب: من غير أمر [[usage]] وكود 2، و [[buildlog.bat cmd /c exit 0]] طبع [[build ok]] وكود 0، و [[buildlog.bat dir nofile]] طبع [[build FAILED exit=1 - error lines copied to clipboard]] والـ clipboard فيه [[File Not Found]]، وبعد ٤ تشغيلات فولدر [[logs]] فيه ٣ ملفات بس.`, ext: R`زوّد إنه يطبع الوقت اللي الأمر خده (من [[%time%]] قبل وبعد، وخد بالك من فخ [[08]] و [[09]] في درس «08 و 09 مش أرقام»)، ويكتب سطر ملخص في [[history.log]] لكل تشغيلة.` },
-        { lvl: 'فكرة', t: R`سطر سحري لشغلك`, what: R`فكّر في حاجة بتعملها كل يوم بكذا خطوة (تجيب لوج، تدوّر فيه، تنسخ السطر، تبعته)، وحوّلها لسطر واحد أو ملف صغير بالـ pipes والتوجيه و [[&&]]، يقف عند أول فشل ويقولك فشل فين. انت اللي بتختار الشغلانة.`, done: R`الشغلانة اللي كانت دقايق بقت أمر واحد، وجرّبته في حالة نجاح وحالة فشل وكل حالة طبعت رسالة مختلفة وكود مختلف، وفيه سطر شرح فوق كل خطوة.`, ext: R`خليه يكتب لوج بكل تشغيلة، واعمله اختصار [[doskey]] أو ملف في فولدر على الـ PATH عشان تشغّله من أي مكان.` },
+        { lvl: 'صغير', t: R`لوج لسكربت`, what: R`شغّل أي سكربت بـ [[> log.txt 2>&1]] واتأكد إن الأخطاء في الملف. وبعدين جرّب الترتيب المقلوب [[2>&1 > log.txt]] (درس «2>&1 قبل ولا بعد >nul»). من درس [[| > >> 2>&1]].`, done: R`مع الترتيب الصح الشاشة فاضية والـ error جوه الملف، ومع المقلوب الـ error ظهر على الشاشة ومش في الملف، وكتبت السبب في سطر.`, sol: R`**هتشوف إيه:** نفس السكربت بترتيبين، وفين بيروح الـ error في كل مرة.
+
+~~~bat job.bat
+@echo off
+echo step 1 ok
+dir nofile
+echo step 2 ok
+~~~
+
+~~~cmd
+job.bat > log.txt 2>&1
+type log.txt
+job.bat 2>&1 > log2.txt
+type log2.txt
+~~~
+
+~~~text الناتج (الترتيب الصح: الشاشة فاضية، والملف)
+step 1 ok
+ Volume in drive C has no label.
+ Volume Serial Number is 1A2B-3C4D
+
+ Directory of C:\lab
+
+File Not Found
+step 2 ok
+~~~
+
+~~~text الناتج (المقلوب: الشاشة، والملف)
+File Not Found
+step 1 ok
+ Volume in drive C has no label.
+ Volume Serial Number is 1A2B-3C4D
+
+ Directory of C:\lab
+
+step 2 ok
+~~~
+
+السبب في سطر: [[2>&1]] بينسخ مكان stream 1 **وقت ما بيتقرا**، فلازم ييجي بعد [[> log.txt]] عشان ينسخ «الملف» مش «الشاشة».` },
+        { lvl: 'صغير', t: R`خطوات بتقف عند الغلط`, what: R`سطر واحد بـ [[&&]] و [[||]]: اعمل فولدر [[dist]] لو مش موجود، وانسخ فيه [[src\*.txt]]، واطبع «تم»، ولو أي خطوة فشلت اطبع «فشل» وكود 1. من درس [[&& و || و &]].`, done: R`في فولدر فيه [[src]] طبع «تم» وكود 0، ومن غير [[src]] طبع «فشل» وكود 1، وتشغيله مرتين ورا بعض مطلّعش [[already exists]].`, sol: R`**هتشوف إيه:** سطر واحد بيقف عند أول غلطة.
+
+~~~bat ship.bat
+@echo off
+(if not exist dist\ mkdir dist) && copy src\*.txt dist\ >nul && echo done || (echo failed& exit /b 1)
+~~~
+
+~~~text الناتج (مرتين في فولدر فيه src، ومرة في فولدر مفيهوش)
+done
+done
+failed
+~~~
+
+بأكواد 0 و 0 و 1، ومفيش [[already exists]] في التانية لأن [[if not exist dist\]] بيتخطى [[mkdir]]. الأقواس حوالين الـ [[if]] بتخلي [[&&]] تبص على نتيجة البلوك كله، و [[(echo failed& exit /b 1)]] بين أقواس عشان الخروج يحصل بس في حالة الفشل.` },
+        { lvl: 'متوسط', t: R`فهرس ملفات المشروع`, what: R`سطر pipe واحد: كل ملفات المشروع بمساراتها ([[dir /s /b /a-d]])، من غير [[node_modules]] و [[.git]] ([[findstr /v /i /c:"\\node_modules\\" /c:"\\.git\\"]])، ومتترتبة ([[sort]])، في [[index.txt]]، وعددهم في آخر سطر. وبعدين انسخ الفهرس بـ [[clip]]. من دروس الوحدة ودرس [[dir]].`, done: R`[[index.txt]] متترتب ومفيهوش ولا [[node_modules]]، وآخر سطر فيه العدد ونفس الرقم بيطلع من [[find /c /v "" < index.txt]] ناقص ١، واللصق في Notepad طلّع نفس الملف.`, sol: R`**هتشوف إيه:** [[index.txt]] متترتب بكل ملفات المشروع وعددهم في آخر سطر، ومنسوخ في الـ clipboard.
+
+~~~bat idx.bat
+@echo off
+cd /d "%~dp0proj"
+(dir /s /b /a-d | findstr /v /i /c:"\\node_modules\\" /c:"\\.git\\" | sort) > ..\index.txt
+for /f %%N in ('find /c /v "" ^< ..\index.txt') do >>..\index.txt echo %%N files
+type ..\index.txt
+find /c /v "" < ..\index.txt
+clip < ..\index.txt
+~~~
+
+~~~text الناتج
+C:\lab\proj\index.js
+C:\lab\proj\src\a.js
+C:\lab\proj\src\lib\b.js
+3 files
+4
+~~~
+
+٤ سطور = ٣ ملفات + سطر العدد. وطول الـ clipboard ([[(Get-Clipboard -Raw).Length]]) طلع نفس حجم [[index.txt]] بالبايت، يعني اتنسخ كله زي ما هو. هنا [[dir /s /b]] بيطبع مسارات كاملة فـ [[\\node_modules\\]] بتمسكها (عكس [[findstr /s]] اللي بيطبع نسبي). العدد اتحسب قبل ما سطره يتضاف، والـ [[^<]] جوه [[for /f]] عشان [[<]] تتبعت للأمر.` },
+        { lvl: 'متوسط', t: R`[[run-logged.bat]]: شغّل أي أمر وسجّله`, what: R`[[run-logged.bat <أمر>]] بيضيف لـ [[run.log]] سطر بالتاريخ والأمر، وبعده ناتج الأمر وأخطاءه بالترتيب، وبعده [[exit=N]]، ويخرج بنفس كود الأمر. من دروس [[| > >> 2>&1]] و [[&& و || و &]].`, done: R`[[run-logged.bat dir nofile]]: الشاشة فاضية، والكود 1، واللوج فيه [[=== <التاريخ> dir nofile]] والهيدر و [[File Not Found]] و [[exit=1]]. وتشغيله تاني ضاف تحت القديم.`, sol: R`**هتشوف إيه:** أي أمر بيتسجّل بالتاريخ والناتج والكود، والشاشة فاضية.
+
+~~~bat run-logged.bat
+@echo off
+rem run-logged.bat <command...> : output + errors into run.log, with a header line and the exit code
+setlocal
+set "LOG=%~dp0run.log"
+>>"%LOG%" echo ==== %date% %time:~0,8% %*
+call %* >>"%LOG%" 2>&1
+set "RC=%errorlevel%"
+>>"%LOG%" echo exit=%RC%
+exit /b %RC%
+~~~
+
+~~~text الناتج: run-logged.bat dir nofile ثم run-logged.bat echo hello ثم type run.log
+==== Wed 12/23/2026  4:03:39 dir nofile
+ Volume in drive C has no label.
+ Volume Serial Number is 1A2B-3C4D
+
+ Directory of C:\lab
+
+File Not Found
+exit=1
+==== Wed 12/23/2026  4:03:39 echo hello
+hello 
+exit=0
+~~~
+
+الشاشة مطبعتش حاجة، وكود التشغيلة الأولى 1 والتانية 0، والتانية اتضافت تحت الأولى ([[>>]] في كل السطور، مفيش [[>]] بيفضّي). كل سطر بيعمل إيه في حل التمرين 6 في درس [[| > >> 2>&1]].` },
+        { lvl: 'كبير', t: R`[[buildlog.bat]]: build بلوجات بتتلف ونسخ للخطأ`, what: R`[[buildlog.bat <أمر>]] بيحتفظ بآخر ٣ لوجات ([[build-1.log]] الأحدث، والقديم بيتزق لـ [[-2]] و [[-3]] والأقدم بيتمسح)، وكل لوج فيه التاريخ والناتج كله والكود، ولو الأمر فشل بيطلّع سطور الخطأ بـ [[findstr /i]] وينسخها بـ [[clip]] عشان تلزقها لزميل، ويخرج بنفس الكود. ومن غير أمر: usage وكود 2. من كل دروس الوحدة.`, done: R`اتجرّب: من غير أمر [[usage]] وكود 2، و [[buildlog.bat cmd /c exit 0]] طبع [[build ok]] وكود 0، و [[buildlog.bat dir nofile]] طبع [[build FAILED exit=1 - error lines copied to clipboard]] والـ clipboard فيه [[File Not Found]]، وبعد ٤ تشغيلات فولدر [[logs]] فيه ٣ ملفات بس.`, ext: R`زوّد إنه يطبع الوقت اللي الأمر خده (من [[%time%]] قبل وبعد، وخد بالك من فخ [[08]] و [[09]] في درس «08 و 09 مش أرقام»)، ويكتب سطر ملخص في [[history.log]] لكل تشغيلة.`, sol: R`**هتشوف إيه:** آخر ٣ لوجات build محفوظين، ولو فشل سطور الخطأ في الـ clipboard جاهزة تلزقها.
+
+~~~bat buildlog.bat
+@echo off
+rem buildlog.bat <command...> : keep the last 3 logs, copy error lines to the clipboard on failure
+setlocal
+if "%~1"=="" (echo usage: buildlog.bat command [args] & exit /b 2)
+set "D=%~dp0logs"
+if not exist "%D%\" mkdir "%D%"
+if exist "%D%\build-3.log" del "%D%\build-3.log"
+if exist "%D%\build-2.log" ren "%D%\build-2.log" build-3.log
+if exist "%D%\build-1.log" ren "%D%\build-1.log" build-2.log
+set "LOG=%D%\build-1.log"
+> "%LOG%" echo === %date% %time:~0,8% %*
+call %* >> "%LOG%" 2>&1
+set "RC=%errorlevel%"
+>> "%LOG%" echo exit=%RC%
+if "%RC%"=="0" (echo build ok & exit /b 0)
+findstr /i "error fail not found denied" "%LOG%" | findstr /v /b "===" | clip
+echo build FAILED exit=%RC% - error lines copied to clipboard
+exit /b %RC%
+~~~
+
+~~~text الناتج: من غير أمر، ثم cmd /c exit 0، ثم dir nofile
+usage: buildlog.bat command [args]
+build ok
+build FAILED exit=1 - error lines copied to clipboard
+~~~
+
+بأكواد 2 و 0 و 1، والـ clipboard فيه [[File Not Found]]. وبعد تشغيلتين كمان ([[cmd /c exit 0]]):
+
+~~~text dir /b logs\build-*.log ثم type logs\build-3.log
+build-1.log
+build-2.log
+build-3.log
+=== Wed 12/23/2026  4:03:49 dir nofile
+ Volume in drive C has no label.
+ Volume Serial Number is 1A2B-3C4D
+
+ Directory of C:\lab
+
+File Not Found
+exit=1
+~~~
+
+**ترتيب البناء:** الدوران الأول (امسح [[-3]]، زق [[-2]] لـ [[-3]]، و [[-1]] لـ [[-2]]) بالترتيب ده بالظبط، وإلا [[ren]] بيفشل لأن الاسم موجود ([[A duplicate file name exists]]). وبعدين اللوج الجديد بـ [[>]]، والأمر بـ [[call %*]]. سطور الخطأ بـ [[findstr /i]] بكذا كلمة، و [[findstr /v /b "==="]] بيشيل سطر الهيدر لأن الأمر نفسه ممكن يكون فيه كلمة «error». ولو الأمر نجح مبنلمسش الـ clipboard.` },
+        { lvl: 'فكرة', t: R`سطر سحري لشغلك`, what: R`فكّر في حاجة بتعملها كل يوم بكذا خطوة (تجيب لوج، تدوّر فيه، تنسخ السطر، تبعته)، وحوّلها لسطر واحد أو ملف صغير بالـ pipes والتوجيه و [[&&]]، يقف عند أول فشل ويقولك فشل فين. انت اللي بتختار الشغلانة.`, done: R`الشغلانة اللي كانت دقايق بقت أمر واحد، وجرّبته في حالة نجاح وحالة فشل وكل حالة طبعت رسالة مختلفة وكود مختلف، وفيه سطر شرح فوق كل خطوة.`, ext: R`خليه يكتب لوج بكل تشغيلة، واعمله اختصار [[doskey]] أو ملف في فولدر على الـ PATH عشان تشغّله من أي مكان.`, sol: R`**هتشوف إيه:** شغلانة يومية («افتح آخر لوج، دوّر على الأخطاء، انسخها لزميل») بقت أمر واحد بـ ٣ نتايج مختلفة.
+
+نسخة نموذجية:
+
+~~~bat lasterr.bat
+@echo off
+rem lasterr.bat: error lines of the newest log in srv\ -> clipboard (2 = no log, 1 = no errors, 0 = copied)
+setlocal
+rem 1) newest log: dir /b /o-d lists the newest first, take the first line
+set "NEWEST="
+for /f "delims=" %%F in ('dir /b /a-d /o-d "%~dp0srv\*.log" 2^>nul') do if not defined NEWEST set "NEWEST=%%F"
+if not defined NEWEST (echo no log found in srv\ & exit /b 2)
+rem 2) its error lines, 3) to the clipboard, or say there are none
+findstr /i /n "error" "%~dp0srv\%NEWEST%" > "%TEMP%\lasterr.txt" || (echo %NEWEST%: no errors & exit /b 1)
+clip < "%TEMP%\lasterr.txt" && echo %NEWEST%: errors copied && type "%TEMP%\lasterr.txt"
+~~~
+
+~~~text الناتج (٣ حالات)
+app-2.log: errors copied
+2:ERROR db timeout
+app-3.log: no errors
+no log found in srv\
+~~~
+
+بأكواد 0 (والـ clipboard فيه [[2:ERROR db timeout]]) و 1 و 2.
+
+**ليه كده:** [[dir /o-d]] = الأحدث الأول، و [[if not defined NEWEST]] بياخد أول سطر بس. كل خطوة ليها رسالة وكود مختلف، فلو اتشغّل من Task Scheduler أو من سكربت تاني تعرف وقف فين. ولما تحطه في فولدر على الـ PATH يبقى [[lasterr]] من أي مكان.` },
       ],
       items: [
         {
@@ -485,12 +1200,126 @@ dir not-here 2>nul
 ipconfig | clip`,
           try: "انسخ ناتج [[ipconfig]] بـ clip والصقه في notepad.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[dir nofile > log1.txt 2>&1]] و [[dir nofile 2>&1 > log2.txt]]. فين راح [[File Not Found]] في كل مرة؟`, done: R`في الأولى السطر جوه [[log1.txt]] والشاشة فاضية، وفي التانية [[File Not Found]] ظهر على الشاشة و [[log2.txt]] فيه الهيدر بس (أصغر). [[2>&1]] بينسخ مكان stream 1 **في اللحظة دي**، فلازم ييجي بعد [[>]].` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo hi > my file.txt]]. هيتعمل ملف اسمه إيه وفيه إيه؟`, done: R`ملف اسمه [[my]] (من غير امتداد) وجواه [[hi  file.txt]]: التوجيه أخد أول كلمة بعد [[>]] اسم ملف، والباقي رجع لـ [[echo]]. الصح [[echo hi> "my file.txt"]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تكتب ناتج على نفس الملف اللي بتقراه. ابدأ بالأبسط: [[type names.txt > names.txt]]. حجم الملف بقى كام؟ وصلّحه.`, done: R`بقى [[0]] ومن غير ولا رسالة خطأ: [[>]] بيفضّي الملف **قبل** ما [[type]] يقراه. القاعدة: الناتج يروح ملف تاني ([[> names.new]]) وبعدين [[move /y names.new names.txt]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[names.txt]] فيه [[zed]] و [[ali]] و [[mona]]. رتّبه وعدّ سطوره من غير [[type]]، بـ [[<]] بس.`, done: R`[[sort < names.txt]] طبع [[ali]] و [[mona]] و [[zed]]، و [[find /c /v "" < names.txt]] طبع [[3]] لوحده من غير اسم الملف.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في ملف bat: [[dir /b | nosuchcmd]] وبعده [[echo next line ran]]. شغّله من PowerShell بـ [[cmd /c .\p1.bat; $LASTEXITCODE]].`, done: R`طبع [['nosuchcmd' is not recognized as an internal or external command]] والسكربت **وقف**: [[next line ran]] متطبعتش و [[$LASTEXITCODE]] = 255. أمر مش موجود لوحده في سطر (من غير pipe) بيكمّل عادي. فاتأكد إن البرنامج اللي بعد [[|]] موجود ([[where /q]]) قبل ما تبني عليه.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[run-logged.bat <command>]] بيشغّل أي أمر، ويحط ناتجه وأخطاءه في [[run.log]] بالترتيب، ويضيف سطر قبلها بالتاريخ وسطر بعدها بالكود ([[exit=N]])، ويخرج بنفس كود الأمر.`, done: R`[[run-logged.bat dir nofile]] الشاشة فاضية، و [[run.log]] فيه سطر التاريخ والهيدر و [[File Not Found]] و [[exit=1]]، والكود 1. وتشغيله تاني بيضيف تحت القديم ([[>>]]) مش بيمسحه.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[dir nofile > log1.txt 2>&1]] و [[dir nofile 2>&1 > log2.txt]]. فين راح [[File Not Found]] في كل مرة؟`, done: R`في الأولى السطر جوه [[log1.txt]] والشاشة فاضية، وفي التانية [[File Not Found]] ظهر على الشاشة و [[log2.txt]] فيه الهيدر بس (أصغر). [[2>&1]] بينسخ مكان stream 1 **في اللحظة دي**، فلازم ييجي بعد [[>]].`, sol: R`~~~bat r1.bat
+@echo off
+dir nofile > log1.txt 2>&1
+dir nofile 2>&1 > log2.txt
+for %%F in (log1.txt log2.txt) do echo %%F=%%~zF
+findstr /c:"File Not Found" log1.txt log2.txt
+~~~
+
+~~~text الناتج
+File Not Found
+log1.txt=176
+log2.txt=160
+log1.txt:File Not Found
+~~~
+
+أول سطر في الناتج جه من الأمر التاني: [[File Not Found]] طلع على الشاشة. التوجيه بيتقرا من الشمال لليمين: [[2>&1]] معناها «خلّي 2 يروح مكان ما 1 رايح **دلوقتي**». في الأولى 1 كان اتحوّل للملف فـ 2 راح وراه، وفي التانية 1 كان لسه الشاشة فـ 2 فضل على الشاشة وبعدين 1 بس اتحوّل. الفرق ١٦ byte = سطر الخطأ.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo hi > my file.txt]]. هيتعمل ملف اسمه إيه وفيه إيه؟`, done: R`ملف اسمه [[my]] (من غير امتداد) وجواه [[hi  file.txt]]: التوجيه أخد أول كلمة بعد [[>]] اسم ملف، والباقي رجع لـ [[echo]]. الصح [[echo hi> "my file.txt"]].`, sol: R`~~~cmd
+echo hi > my file.txt
+dir /b my*
+type my
+~~~
+
+~~~text الناتج
+my
+hi  file.txt
+~~~
+
+CMD بياخد **كلمة واحدة** بعد [[>]] اسم ملف، والباقي بيرجع للأمر. فاتعمل ملف [[my]]، و [[echo]] طبع [[hi]] + المسافة اللي قبل [[>]] + [[file.txt]]. الصح: [[echo hi> "my file.txt"]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تكتب ناتج على نفس الملف اللي بتقراه. ابدأ بالأبسط: [[type names.txt > names.txt]]. حجم الملف بقى كام؟ وصلّحه.`, done: R`بقى [[0]] ومن غير ولا رسالة خطأ: [[>]] بيفضّي الملف **قبل** ما [[type]] يقراه. القاعدة: الناتج يروح ملف تاني ([[> names.new]]) وبعدين [[move /y names.new names.txt]].`, sol: R`~~~cmd
+type names.txt > names.txt
+for %F in (names.txt) do @echo %F=%~zF
+~~~
+
+~~~text الناتج
+names.txt=0
+~~~
+
+الملف اتفضّى ومن غير ولا رسالة: CMD بيجهّز التوجيه (يفتح [[names.txt]] للكتابة = يفضّيه) **قبل** ما يشغّل [[type]]، فـ [[type]] لقاه فاضي. نفس الحاجة مع [[sort names.txt > names.txt]] أو [[findstr ... > نفس الملف]]. الصح:
+
+~~~cmd
+sort names.txt > names.new
+move /y names.new names.txt
+type names.txt
+~~~
+
+~~~text الناتج
+ali
+mona
+zed
+~~~` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[names.txt]] فيه [[zed]] و [[ali]] و [[mona]]. رتّبه وعدّ سطوره من غير [[type]]، بـ [[<]] بس.`, done: R`[[sort < names.txt]] طبع [[ali]] و [[mona]] و [[zed]]، و [[find /c /v "" < names.txt]] طبع [[3]] لوحده من غير اسم الملف.`, sol: R`~~~cmd
+sort < names.txt
+find /c /v "" < names.txt
+~~~
+
+~~~text الناتج
+ali
+mona
+zed
+3
+~~~
+
+[[<]] بيخلي الملف هو الـ stdin بتاع الأمر، فـ [[sort]] و [[find]] بيقروه كأنه اتكتب في الكيبورد. ولأن [[find]] ميعرفش اسم ملف هنا طبع الرقم لوحده، من غير هيدر [[---------- NAMES.TXT]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في ملف bat: [[dir /b | nosuchcmd]] وبعده [[echo next line ran]]. شغّله من PowerShell بـ [[cmd /c .\p1.bat; $LASTEXITCODE]].`, done: R`طبع [['nosuchcmd' is not recognized as an internal or external command]] والسكربت **وقف**: [[next line ran]] متطبعتش و [[$LASTEXITCODE]] = 255. أمر مش موجود لوحده في سطر (من غير pipe) بيكمّل عادي. فاتأكد إن البرنامج اللي بعد [[|]] موجود ([[where /q]]) قبل ما تبني عليه.`, sol: R`~~~bat p1.bat
+@echo off
+dir /b | nosuchcmd
+echo next line ran
+~~~
+
+~~~powershell
+cmd /c .\p1.bat; $LASTEXITCODE
+~~~
+
+~~~text الناتج
+'nosuchcmd' is not recognized as an internal or external command,
+operable program or batch file.
+255
+~~~
+
+[[next line ran]] متطبعتش: pipe لأمر مش موجود بيوقف الملف كله بكود 255. ونفس الأمر لوحده في سطر (من غير pipe) جرّبته في [[p2.bat]]: طبع الـ error وبعدين [[next line ran]] وكمّل. فلو سطرك بيعتمد على أداة بعد [[|]] (زي [[jq]] أو [[clip]] على جهاز قديم) اتأكد منها بـ [[where /q]] الأول.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[run-logged.bat <command>]] بيشغّل أي أمر، ويحط ناتجه وأخطاءه في [[run.log]] بالترتيب، ويضيف سطر قبلها بالتاريخ وسطر بعدها بالكود ([[exit=N]])، ويخرج بنفس كود الأمر.`, done: R`[[run-logged.bat dir nofile]] الشاشة فاضية، و [[run.log]] فيه سطر التاريخ والهيدر و [[File Not Found]] و [[exit=1]]، والكود 1. وتشغيله تاني بيضيف تحت القديم ([[>>]]) مش بيمسحه.`, sol: R`~~~bat run-logged.bat
+@echo off
+rem run-logged.bat <command...> : output + errors into run.log, with a header line and the exit code
+setlocal
+set "LOG=%~dp0run.log"
+>>"%LOG%" echo ==== %date% %time:~0,8% %*
+call %* >>"%LOG%" 2>&1
+set "RC=%errorlevel%"
+>>"%LOG%" echo exit=%RC%
+exit /b %RC%
+~~~
+
+~~~cmd
+run-logged.bat dir nofile
+echo %errorlevel%
+run-logged.bat echo hello
+type run.log
+~~~
+
+~~~text الناتج
+1
+==== Wed 12/23/2026  4:03:39 dir nofile
+ Volume in drive C has no label.
+ Volume Serial Number is 1A2B-3C4D
+
+ Directory of C:\lab
+
+File Not Found
+exit=1
+==== Wed 12/23/2026  4:03:39 echo hello
+hello 
+exit=0
+~~~
+
+- [[%*]] = كل الـ arguments، فأي أمر بخياراته بيتشغّل.
+- [[call]] قبله عشان لو الأمر ملف [[.bat]] أو [[.cmd]] (زي [[npm]]) التحكم يرجع.
+- [[>>... 2>&1]] بالترتيب الصح، فالخرج والأخطاء بترتيب حصولهم.
+- [[set "RC=%errorlevel%"]] على طول بعد الأمر، و [[exit /b %RC%]] بيرجّع نفس الكود.
+
+لو بصيت بالظبط هتلاقي [[hello ]] بمسافة في الآخر: السطر بقى [[call echo hello >>"%LOG%" 2>&1]] و [[echo]] بيطبع لحد التوجيه. مش مشكلة في لوج، بس لو هتقارن ناتج حطّ التوجيه في أول السطر زي سطر الهيدر.` },
           ],
           deep: {
             why: "توجيه الـ output لملفات أو قنوات تانية. نفس الفكرة زي bash بس بسيطة أكتر.",
@@ -666,12 +1495,99 @@ mkdir app || echo already exists
 cd lab & dir`,
           try: "اكتب [[mkdir app && echo done]] مرتين وقارن.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir app && echo done]] مرتين، وبعدين [[mkdir app 2>nul || echo already exists]].`, done: R`الأولى [[done]]، والتانية [[A subdirectory or file app already exists.]] من غير [[done]]، والتالتة [[already exists]] بس (الرسالة الأصلية راحت [[nul]]).` },
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[(echo done && echo next)> sp.txt]] و [[(echo done&& echo next)> sp2.txt]]. اطبع الحجمين.`, done: R`[[sp=13]] و [[sp2=12]]: المسافة قبل [[&&]] اتكتبت في آخر [[done]]. لو الكلام ده هيتقارن أو يبقى قيمة، الزق [[&&]] في الكلام أو استخدم أقواس.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[cmd /c exit 0 && cmd /c exit 1 || echo C-ran]]. [[C-ran]] هتتطبع؟ ارسم مين بيشغّل مين.`, done: R`أيوه: [[&&]] و [[||]] بيتقروا من الشمال لليمين، فالأول نجح فشغّل التاني، والتاني فشل فـ [[||]] اشتغلت. يعني [[a && b || c]] مش «لو a يبقى b وإلا c»: c بتشتغل كمان لو b فشل.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[robocopy src dst && echo robo-ok || echo robo-FAILED]] طبع [[robo-FAILED]] والنسخ نجح. صلّحه.`, done: R`robocopy بيرجّع 1 لما ينسخ (نجاح)، فـ [[&&]] شافته فشل. الصح [[robocopy src dst]] وبعده [[if errorlevel 8 (echo robo-FAILED) else (echo robo-ok)]]، وطبع [[robo-ok]]. (درس «robocopy نجح وسكربتك قال فشل».)` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** ٣ سطور: [[nosuch & echo amp-still-runs]] و [[nosuch 2>nul && echo never || echo or-runs]] و [[echo a; echo b]]. اكتب ناتج كل واحد ومعنى الرمز.`, done: R`الأول الـ error وبعدها [[amp-still-runs]] ([[&]] = نفّذ في كل الأحوال)، والتاني [[or-runs]] بس، والتالت [[a; echo b]] كسطر واحد: [[;]] مش فاصل أوامر في CMD.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[ship.bat]] سطر واحد بيعمل [[dist]] لو مش موجود، وينسخ [[src\*.txt]] فيه، ويكتب [[shipped]] في [[ship.log]]، ولو أي خطوة فشلت يكتب [[FAILED]] ويخرج بكود 1. وجرّبه مرة في فولدر مفيهوش [[src]].`, done: R`السطر شكله [[(if not exist dist\ mkdir dist) && copy src\*.txt dist\ >nul && (>>ship.log echo shipped) || (>>ship.log echo FAILED& exit /b 1)]]. مع [[src]]: [[shipped]] وكود 0، ومن غيره: [[FAILED]] وكود 1. و [[call sub.bat && ...]] بيشتغل مع [[exit /b 3]] جوه السكربت ([[sub-failed]] و [[errorlevel]] = 3).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir app && echo done]] مرتين، وبعدين [[mkdir app 2>nul || echo already exists]].`, done: R`الأولى [[done]]، والتانية [[A subdirectory or file app already exists.]] من غير [[done]]، والتالتة [[already exists]] بس (الرسالة الأصلية راحت [[nul]]).`, sol: R`~~~cmd
+mkdir app && echo done
+mkdir app && echo done
+mkdir app 2>nul || echo already exists
+~~~
+
+~~~text الناتج
+done
+A subdirectory or file app already exists.
+already exists
+~~~
+
+[[&&]] = «لو اللي قبلي نجح»، و [[||]] = «لو فشل». والتالتة بتخبّي رسالة [[mkdir]] بـ [[2>nul]] وتطبع رسالتك انت. خد بالك: [[2>nul]] بيخبّي **كل** الأخطاء، حتى «Access is denied» لو الفشل سببه حاجة تانية.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[(echo done && echo next)> sp.txt]] و [[(echo done&& echo next)> sp2.txt]]. اطبع الحجمين.`, done: R`[[sp=13]] و [[sp2=12]]: المسافة قبل [[&&]] اتكتبت في آخر [[done]]. لو الكلام ده هيتقارن أو يبقى قيمة، الزق [[&&]] في الكلام أو استخدم أقواس.`, sol: R`~~~cmd
+(echo done && echo next)> sp.txt
+(echo done&& echo next)> sp2.txt
+for %F in (sp.txt sp2.txt) do @echo %F=%~zF
+~~~
+
+~~~text الناتج
+sp.txt=13
+sp2.txt=12
+~~~
+
+[[echo]] بيطبع كل حاجة لحد الرمز، فالمسافة قبل [[&&]] بقت جزء من [[done ]]. الحسبة: [[done]] + مسافة + [[\r\n]] = 7، و [[next]] + [[\r\n]] = 6، المجموع 13. لو الكلام قيمة هتتقارن ([[if "%X%"=="done"]]) المسافة دي بتبوّظ المقارنة.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[cmd /c exit 0 && cmd /c exit 1 || echo C-ran]]. [[C-ran]] هتتطبع؟ ارسم مين بيشغّل مين.`, done: R`أيوه: [[&&]] و [[||]] بيتقروا من الشمال لليمين، فالأول نجح فشغّل التاني، والتاني فشل فـ [[||]] اشتغلت. يعني [[a && b || c]] مش «لو a يبقى b وإلا c»: c بتشتغل كمان لو b فشل.`, sol: R`~~~cmd
+cmd /c exit 0 && cmd /c exit 1 || echo C-ran
+~~~
+
+~~~text الناتج
+C-ran
+~~~
+
+$__bt$__bt$__bt
+exit 0  --نجح-->  && exit 1  --فشل-->  || echo C-ran
+$__bt$__bt$__bt
+
+مفيش أولوية بين [[&&]] و [[||]]: بيتقروا بالترتيب، وكل واحد بيبص على نتيجة اللي قبله على طول. فـ [[a && b || c]] = c بتشتغل لو a فشل **أو** b فشل. لو عايز «لو a يبقى b وإلا c» بالظبط، اكتبها [[if]]/[[else]] أو اقفل b بحاجة مبتفشلش.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[robocopy src dst && echo robo-ok || echo robo-FAILED]] طبع [[robo-FAILED]] والنسخ نجح. صلّحه.`, done: R`robocopy بيرجّع 1 لما ينسخ (نجاح)، فـ [[&&]] شافته فشل. الصح [[robocopy src dst]] وبعده [[if errorlevel 8 (echo robo-FAILED) else (echo robo-ok)]]، وطبع [[robo-ok]]. (درس «robocopy نجح وسكربتك قال فشل».)`, sol: R`~~~cmd
+robocopy src dst >nul && echo robo-ok || echo robo-FAILED
+robocopy src dst2 >nul
+if errorlevel 8 (echo robo-FAILED) else (echo robo-ok)
+~~~
+
+~~~text الناتج
+robo-FAILED
+robo-ok
+~~~
+
+النسخ نجح في المرتين. [[&&]] و [[||]] بيعتبروا أي كود غير 0 فشل، و robocopy بيرجّع 1 لما ينسخ ملفات. [[if errorlevel 8]] معناها «8 أو أكتر»، وده حد الفشل الرسمي بتاع robocopy.` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** ٣ سطور: [[nosuch & echo amp-still-runs]] و [[nosuch 2>nul && echo never || echo or-runs]] و [[echo a; echo b]]. اكتب ناتج كل واحد ومعنى الرمز.`, done: R`الأول الـ error وبعدها [[amp-still-runs]] ([[&]] = نفّذ في كل الأحوال)، والتاني [[or-runs]] بس، والتالت [[a; echo b]] كسطر واحد: [[;]] مش فاصل أوامر في CMD.`, sol: R`~~~cmd
+nosuch & echo amp-still-runs
+nosuch 2>nul && echo never || echo or-runs
+echo a; echo b
+~~~
+
+~~~text الناتج
+'nosuch' is not recognized as an internal or external command,
+operable program or batch file.
+amp-still-runs
+or-runs
+a; echo b
+~~~
+
+| الرمز | معناه |
+|---|---|
+| [[&]] | نفّذ اللي بعدي في كل الأحوال |
+| [[&&]] | لو نجح |
+| [[||]] | لو فشل |
+| [[;]] | **ولا حاجة** في CMD: حرف عادي، فـ [[echo]] طبعه (في bash و PowerShell هو فاصل أوامر) |` },
+            { lvl: 'تحدي', t: R`**ابني:** [[ship.bat]] سطر واحد بيعمل [[dist]] لو مش موجود، وينسخ [[src\*.txt]] فيه، ويكتب [[shipped]] في [[ship.log]]، ولو أي خطوة فشلت يكتب [[FAILED]] ويخرج بكود 1. وجرّبه مرة في فولدر مفيهوش [[src]].`, done: R`السطر شكله [[(if not exist dist\ mkdir dist) && copy src\*.txt dist\ >nul && (>>ship.log echo shipped) || (>>ship.log echo FAILED& exit /b 1)]]. مع [[src]]: [[shipped]] وكود 0، ومن غيره: [[FAILED]] وكود 1. و [[call sub.bat && ...]] بيشتغل مع [[exit /b 3]] جوه السكربت ([[sub-failed]] و [[errorlevel]] = 3).`, sol: R`~~~bat ship.bat
+@echo off
+(if not exist dist\ mkdir dist) && copy src\*.txt dist\ >nul && (>>ship.log echo shipped) || (>>ship.log echo FAILED& exit /b 1)
+~~~
+
+~~~text الناتج (فولدر فيه src، ثم type ship.log)
+shipped
+~~~
+
+كود 0. وفي فولدر مفيهوش [[src]]: كود 1 و [[ship.log]] فيه [[FAILED]] ([[copy]] فشل بـ [[The system cannot find the path specified.]]).
+
+- [[(if not exist dist\ mkdir dist)]] بين أقواس، عشان [[&&]] اللي بعدها تبص على البلوك كله مش على [[mkdir]] بس (لو [[dist]] موجود الـ [[if]] نفسه بينجح).
+- [[(>>ship.log echo shipped)]]: التوجيه في الأول عشان مفيش مسافة تتكتب.
+- [[FAILED&]] لازقة في [[&]] عشان نفس السبب.
+
+ومع سكربت تاني: [[call sub.bat && echo sub-ok || echo sub-failed]] و [[sub.bat]] فيه [[exit /b 3]]:
+
+~~~text الناتج
+sub-failed
+errorlevel=3
+~~~
+
+يعني [[exit /b N]] في سكربت بيوصل لـ [[&&]] و [[||]] في اللي ناداه.` },
           ],
           deep: {
             why: R`«ثبّت وبعدين شغّل، بس لو التسطيب نجح» أو «اعمل الفولدر، ولو موجود قول كده». الربط بالشروط بيخلّي سطر واحد يتصرف صح من غير if، وده أساس أي سكربت bat آمن.`,
@@ -817,10 +1733,75 @@ echo|set /p=npm run dev|clip
 powershell -NoProfile -Command Get-Clipboard`,
           try: R`انسخ أسامي ملفات فولدر lab بـ clip والصقها في notepad. وبعدين انسخ [[npm run dev]] من غير سطر جديد والصقه في نص سطر في notepad، واتأكد إن المؤشر فضل في نفس السطر.`,
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** انسخ [[hello]] بتلات طرق، وبعد كل واحدة اعرف طول اللي في الـ clipboard بـ [[powershell -NoProfile -c "(Get-Clipboard -Raw).Length"]]: [[echo hello | clip]] و [[echo hello| clip]] و [[echo|set /p=hello|clip]].`, done: R`[[8]] ثم [[7]] ثم [[5]]: الأولى فيها المسافة اللي قبل [[|]] و [[\r\n]]، والتانية [[\r\n]] بس، والتالتة الكلمة بالظبط. الأخيرة هي اللي تلزقها في نص سطر أو خانة باسورد.` },
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** [[clip /?]] بيقول إيه؟ وجرّب [[clip /x]].`, done: R`بيوصف [[DIR | CLIP]] و [[CLIP < README.TXT]] بس، مفيش options. و [[clip /x]] طلّع [[ERROR: Invalid argument/option - '/x'.]] و [[Type "CLIP /?" for usage.]] وكود 1.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** انسخ سطر الخطأ اللي فيه [[db down]] بس من [[app.log]] على الـ clipboard، وبعدين محتوى [[.env]] كله بـ [[<]].`, done: R`[[findstr /c:"db down" app.log | clip]] حط [[ERROR db down]] + [[\r\n]] (طوله 15)، و [[clip < .env]] حط الملف زي ما هو (طوله 20 = [[PORT=3000]] و [[DEBUG=1]] وكل سطر وآخره [[\r\n]]).` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[type nul | clip]]. الـ clipboard هيبقى فيه إيه؟ وده مفيد في إيه؟`, done: R`فاضي (الطول 0): بيمسح أي حاجة كانت متنسخة. مفيد بعد ما تلزق باسورد أو توكن عشان ميفضلش في الـ clipboard (بس Win+V ممكن يكون حفظه في السجل، امسحه من هناك كمان).` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** انسخ [[hello]] بتلات طرق، وبعد كل واحدة اعرف طول اللي في الـ clipboard بـ [[powershell -NoProfile -c "(Get-Clipboard -Raw).Length"]]: [[echo hello | clip]] و [[echo hello| clip]] و [[echo|set /p=hello|clip]].`, done: R`[[8]] ثم [[7]] ثم [[5]]: الأولى فيها المسافة اللي قبل [[|]] و [[\r\n]]، والتانية [[\r\n]] بس، والتالتة الكلمة بالظبط. الأخيرة هي اللي تلزقها في نص سطر أو خانة باسورد.`, sol: R`~~~cmd
+echo hello | clip
+powershell -NoProfile -c "(Get-Clipboard -Raw).Length"
+echo hello| clip
+powershell -NoProfile -c "(Get-Clipboard -Raw).Length"
+echo|set /p=hello|clip
+powershell -NoProfile -c "(Get-Clipboard -Raw).Length"
+~~~
+
+~~~text الناتج
+8
+7
+5
+~~~
+
+- [[echo hello | clip]]: [[hello]] + المسافة اللي قبل [[|]] + [[\r\n]] = 8.
+- [[echo hello| clip]]: [[hello]] + [[\r\n]] = 7.
+- [[echo|set /p=hello|clip]]: [[set /p]] بيطبع الـ prompt ([[hello]]) من غير سطر جديد ومستني input، و [[echo|]] قبله بيديله سطر فاضي فبيخلص فورًا: 5 بالظبط. دي اللي تلزقها في خانة باسورد أو في نص سطر.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** [[clip /?]] بيقول إيه؟ وجرّب [[clip /x]].`, done: R`بيوصف [[DIR | CLIP]] و [[CLIP < README.TXT]] بس، مفيش options. و [[clip /x]] طلّع [[ERROR: Invalid argument/option - '/x'.]] و [[Type "CLIP /?" for usage.]] وكود 1.`, sol: R`~~~cmd
+clip /?
+clip /x
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+CLIP
+
+Description:
+    Redirects output of command line tools to the Windows clipboard.
+    This text output can then be pasted into other programs.
+
+Parameter List:
+    /?                  Displays this help message.
+
+Examples:
+    DIR | CLIP          Places a copy of the current directory
+                        listing into the Windows clipboard.
+
+    CLIP < README.TXT   Places a copy of the text from readme.txt
+                        on to the Windows clipboard.
+ERROR: Invalid argument/option - '/x'.
+Type "CLIP /?" for usage.
+1
+~~~
+
+[[clip]] ملوش أي option غير [[/?]]: بياخد الـ stdin وخلاص، يا من pipe يا من [[<]]. وعشان كده مفيش طريقة تقرا الـ clipboard من CMD نفسه: ده [[powershell -c Get-Clipboard]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** انسخ سطر الخطأ اللي فيه [[db down]] بس من [[app.log]] على الـ clipboard، وبعدين محتوى [[.env]] كله بـ [[<]].`, done: R`[[findstr /c:"db down" app.log | clip]] حط [[ERROR db down]] + [[\r\n]] (طوله 15)، و [[clip < .env]] حط الملف زي ما هو (طوله 20 = [[PORT=3000]] و [[DEBUG=1]] وكل سطر وآخره [[\r\n]]).`, sol: R`~~~cmd
+findstr /c:"db down" app.log | clip
+powershell -NoProfile -c "(Get-Clipboard -Raw).Length"
+clip < .env
+powershell -NoProfile -c "(Get-Clipboard -Raw).Length"
+~~~
+
+~~~text الناتج
+15
+20
+~~~
+
+[[ERROR db down]] ١٣ حرف + [[\r\n]] = 15. و [[.env]] (سطرين [[PORT=3000]] و [[DEBUG=1]]) = 9 + 2 + 7 + 2 = 20، يعني الملف بالظبط بآخر سطر. [[<]] أحسن من [[type .env | clip]] لأن مفيش عملية زيادة ومفيش هيدر لو الملفات كتير.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[type nul | clip]]. الـ clipboard هيبقى فيه إيه؟ وده مفيد في إيه؟`, done: R`فاضي (الطول 0): بيمسح أي حاجة كانت متنسخة. مفيد بعد ما تلزق باسورد أو توكن عشان ميفضلش في الـ clipboard (بس Win+V ممكن يكون حفظه في السجل، امسحه من هناك كمان).`, sol: R`~~~cmd
+type nul | clip
+powershell -NoProfile -c "(Get-Clipboard -Raw).Length"
+~~~
+
+~~~text الناتج
+0
+~~~
+
+[[type nul]] مبيطلّعش ولا byte، فـ [[clip]] حط نص فاضي مكان اللي كان متنسخ. استخدمه بعد ما تلزق باسورد أو توكن. بس لو «Clipboard history» شغال (Win+V) النسخة القديمة لسه في السجل: امسحها من هناك، أو من Settings › System › Clipboard › Clear.` },
           ],
           deep: {
             why: R`بدل ما تعمل select بالماوس على ناتج طويل في الترمنال (وتخسر سطور أو تاخد مسافات زيادة)، تبعته على طول للـ clipboard وتلزقه في issue أو شات أو إيميل. ومع findstr تختار الجزء اللي محتاجه بالظبط.`,

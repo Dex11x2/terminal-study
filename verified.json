@@ -3430,9 +3430,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|&& و || و &": {
-  "hash": "964dd3b77c8a",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "47730b869647",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|08 و 09 مش أرقام": {
   "hash": "8e46ff8e2f13",
@@ -3505,9 +3505,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|clip": {
-  "hash": "d59eb3d97f75",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "e873d68a3681",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|cls": {
   "hash": "336e482ad706",
@@ -3560,9 +3560,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|findstr": {
-  "hash": "45fba09d616c",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "7518578dafb8",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|findstr مش regex كامل": {
   "hash": "64b6955cbf5e",
@@ -3870,9 +3870,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|type / more": {
-  "hash": "783c4de99ccf",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "41c3827c905f",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|type nul / echo >": {
   "hash": "53f0ccec2eed",
@@ -3890,9 +3890,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|where": {
-  "hash": "99a7f2aaf51e",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "af9b968dfab4",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|whoami /groups /priv": {
   "hash": "b58b382cc9ad",
@@ -3910,9 +3910,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|| > >> 2>&1": {
-  "hash": "a31fff22c988",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "0f4f3af4ff51",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe"
  },
  "cmd|أول ملف .bat": {
   "hash": "b09839a508f2",
