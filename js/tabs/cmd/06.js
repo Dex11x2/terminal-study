@@ -1334,6 +1334,20 @@ Profile "NoSuchNet123" is not found on the system.
 
 ---
 
+## ٤. أجزاء netsh تانية: اقرا بس
+
+netsh فيه أجزاء ([[contexts]]) كتير غير [[interface]] و [[wlan]]. دول اتجرّبوا من نافذة عادية بأوامر [[show]] بس (مبيغيّروش حاجة)، والباقي من الوثائق:
+
+| الأمر | بيعمل إيه | جربته |
+|---|---|---|
+| [[netsh dnsclient show state]] | إعدادات عميل الـ DNS المتقدمة (DNSSEC و DirectAccess) | (اتشغّل فعلًا) [[Name Resolution Policy Table Options]] وتحته [[Direct Access Settings                : Not Configured]] و [[DNSSEC Settings                       : Not Configured]]: جهاز بيتي عادي. و [[netsh dnsclient]] بيقدر كمان يظبط DNS لكارت ([[set dnsservers]])، وده من الوثائق وأدمن (درس netsh interface ip set address) |
+| [[netsh winhttp show proxy]] | الـ proxy اللي خدمات ويندوز بتستخدمه (Windows Update و BITS)، وده **غير** proxy المتصفح | (اتشغّل فعلًا) [[Current WinHTTP proxy settings:]] و [[Direct access (no proxy server).]]. لو Windows Update مش بينزّل في شركة فيها proxy، ده أول حاجة تتشاف. التظبيط [[netsh winhttp set proxy proxy.lab:3128]] و [[reset proxy]] أدمن (من الوثائق) |
+| [[netsh http show urlacl]] | الـ URLs اللي محجوزة لبرامج تسمع عليها من غير أدمن (HTTP.sys) | (اتشغّل فعلًا) [[URL Reservations:]] وتحته 13 سطر [[Reserved URL            : http://*:5357/]] وغيره. لو برنامج .NET بيقول [[Access is denied]] وهو بيفتح بورت، الحل [[netsh http add urlacl]] (أدمن، من الوثائق) |
+| [[netsh trace show scenarios]] | تسجيل باكتات الشبكة ولوجاتها من غير Wireshark: لستة السيناريوهات الجاهزة | (اتشغّل فعلًا) [[Available scenarios (18):]] منها [[AddressAcquisition       : Troubleshoot address acquisition related issues]]. التسجيل نفسه [[netsh trace start capture=yes tracefile=C:\lab\net.etl]] ثم [[netsh trace stop]] محتاج أدمن (من الوثائق)، والملف بيتفتح في أدوات تحليل |
+| [[netsh dump]] | اطبع إعدادات netsh كلها كسكربت تقدر ترجّعه بـ [[netsh -f]] | (اتشغّل فعلًا) [[netsh dump > dump.txt]] طلّع 300 سطر: لكل جزء [[pushd interface ipv4]] وتحته الأوامر وبعدين [[popd]]. فيه إعدادات الجهاز (عناوين وأسامي كروت)، فمتنشرهوش؛ هنا اتكتب شكله بس |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

@@ -2176,6 +2176,41 @@ winget import -i "%USERPROFILE%\apps.json" --accept-package-agreements
 
 ---
 
+## ٦. باقي أوامر winget: [[winget show]] و [[winget list]] و [[winget install]]
+
+اتجربت من CMD عادي بـ [[--disable-interactivity]] (عشان ميقفش يسأل). اللي بيسطّب أو بيشيل برامج من الوثائق ومتشغّلش:
+
+| الأمر | بيعمل إيه | جربته |
+|---|---|---|
+| [[winget show --id Git.Git -e]] | كل تفاصيل برنامج في المصدر قبل ما تسطّبه | (اتشغّل فعلًا) طبع [[Found Git [Git.Git]]] و [[Version: 2.56.1.2]] و [[Publisher:]] و [[License: GPL-2.0]] وملاحظات النسخة، وفي الآخر قسم [[Installer:]] فيه [[Installer Type: inno]] و [[Installer Url:]] و [[Installer SHA256: 4666c082...]]. يعني تعرف هينزل منين وبصمته قبل ما تسطّب. و [[winget show --id Lab.NoSuchApp -e]] طبع [[No package found matching input criteria.]] وكود [[-1978335212]] |
+| [[winget list --id Git.Git -e]] | البرنامج ده متسطّب على جهازك؟ وبأنهي نسخة | (اتشغّل فعلًا) جدول [[Name Id      Version  Source]] وتحته [[Git  Git.Git 2.56.1.2 winget]] وكود 0. [[winget list]] لوحده بيعرض كل البرامج، حتى اللي متسطّبتش بـ winget |
+| [[winget --id]] | دوّر بالـ Id (زي [[Git.Git]]) مش بالاسم | الاسم ممكن يطابق برامج كتير، الـ Id فريد. في أي سكربت اكتب [[--id]] |
+| [[winget -e]] | exact: تطابق كامل مش جزء من الكلمة | من غيره [[--id Git]] بيطابق [[Git.Git]] و [[GitHub.cli]] وأي Id فيه Git. [[--id X -e]] = البرنامج ده بالظبط |
+| [[winget search]] | دوّر في المصدر | (درس التمرين ٣) على جهاز التجربة علّق ورا الـ VPN. الشكل: [[winget search --id Git.Git -e]] |
+| [[winget install]] | سطّب برنامج | من الوثائق: [[winget install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements]]. [[--silent]] من غير نوافذ، و [[--scope user]] ليوزرك بس من غير أدمن لو البرنامج بيدعمه، و [[--version 2.55.0]] نسخة معيّنة |
+| [[winget uninstall]] | شيل برنامج | من الوثائق: [[winget uninstall --id Git.Git -e --silent]] |
+| [[winget export]] | اكتب لستة برامجك في JSON (الخطوة ٤) | [[winget export -o apps.json]] |
+| [[winget import]] | سطّب اللي في ملف [[export]] (الخطوة ٥) | [[winget import -i apps.json --accept-package-agreements]] |
+
+---
+
+## ٧. [[msiexec]]: لما المثبّت ملف .msi (من الوثائق)
+
+برامج كتير (خصوصًا في الشركات) بتيجي ملف [[.msi]] بدل [[.exe]]، و [[msiexec]] هو اللي بيسطّبه. حتى [[msiexec /?]] بيفتح **شباك** مش نص في الكونسول، عشان كده الجدول ده كله من صفحة Microsoft Learn ومتشغّلش (التسطيب بيغيّر الجهاز):
+
+| الـ switch | بيعمل إيه | مثال |
+|---|---|---|
+| [[msiexec /i]] | install: سطّب الملف | [[msiexec /i "C:\lab\tool.msi"]] |
+| [[msiexec /x]] | uninstall: شيله (بالملف أو بالـ Product Code بتاعه) | [[msiexec /x "C:\lab\tool.msi"]] أو [[msiexec /x {GUID}]] |
+| [[msiexec /qn]] | من غير أي شباك خالص (quiet, no UI) | [[msiexec /i tool.msi /qn]] في سكربت تسطيب على أجهزة كتير. لو محتاج أدمن ومش أدمن بيفشل ساكت، فلازم اللوج |
+| [[msiexec /passive]] | شريط تقدّم بس، من غير أسئلة | للي عايز يشوف إنه شغال |
+| [[msiexec /norestart]] | متعملش restart لوحدك حتى لو التسطيب محتاجه | دايمًا مع [[/qn]] في الشغل، عشان الجهاز ميقفلش في وش حد. كود 3010 = «اتسطّب ومحتاج restart» |
+| [[msiexec /l*v]] | لوج مفصّل لكل حاجة ([[*]] كل الأنواع، و [[v]] verbose) | [[msiexec /i tool.msi /qn /l*v "C:\lab\install.log"]]. لما التسطيب يفشل دوّر في اللوج على [[return value 3]] |
+
+والأكواد المشهورة: 0 تمام، و 1602 اليوزر لغى، و 1603 فشل عام (افتح اللوج)، و 3010 محتاج restart. [[net helpmsg 1603]] بيطبع معناها. والفرق عن winget: winget بيدوّر وينزّل ويتأكد من البصمة، و [[msiexec]] بيسطّب ملف عندك أصلًا.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -3037,6 +3072,82 @@ Cannot query state of drive C:
 | [[chkdsk /i]] | NTFS بس: فحص أخف للـ index entries | فحص أسرع على درايف كبير، على حساب إنه ممكن يفوّت مشاكل |
 | [[chkdsk /c]] | NTFS بس: متفحصش الدواير جوه شجرة الفولدرات | نفس فكرة [[/i]]، وغالبًا الاتنين مع بعض |
 | [[chkdsk /spotfix]] | صلّح المشاكل اللي اتسجّلت قبل كده بس، في ثواني بدل فحص كامل | بعد [[chkdsk C: /scan]] (اللي بيشتغل والدرايف شغال): [[chkdsk C: /spotfix]] بيصلّح اللي اتلقى. على [[C:]] بيتعمل في الإقلاع الجاي |
+
+---
+
+## [[defrag]]: ترتيب الديسك (Optimize Drives)
+
+chkdsk بيصلّح الأخطاء، و [[defrag]] بيرتّب: على الهارد العادي (HDD) بيجمّع أجزاء الملف المتفرّقة جنب بعض فالقراية تبقى أسرع، وعلى الـ SSD بيعمل [[retrim]] (بيقول للـ SSD أنهي أماكن فاضية) ومبيعملش defrag. ويندوز بيعمله لوحده كل أسبوع (شباك Optimize Drives)، فنادرًا ما هتحتاجه بإيدك.
+
+جربت التحليل بس من نافذة عادية (اتشغّل فعلًا):
+
+~~~text defrag C: /A
+The storage optimizer cannot start because you have insufficient privileges to perform this operation. (0x89000024)
+~~~
+
+و errorlevel **0** رغم إنه معملش حاجة، فسكربت بيعتمد على الكود هيفتكره نجح. الـ switches من [[defrag /?]] (اتشغّل) والتشغيل الحقيقي محتاج أدمن:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[defrag /a]] | analyze: حلّل بس وقول نسبة التفتت، من غير ما ترتّب. ابدأ بيه دايمًا |
+| [[defrag /o]] | optimize: اعمل الصح لنوع الديسك (defrag للهارد، retrim للـ SSD). ده اللي تستخدمه بدل ما تختار بنفسك |
+| [[defrag /l]] | retrim بس (SSD) |
+| [[defrag /c]] | كل الدرايفات مرة واحدة ([[/AllVolumes]]) |
+| [[defrag /h]] | أولوية عادية بدل المنخفضة (الافتراضي low عشان ميبطّأش شغلك) |
+| [[defrag /m]] | كل الدرايفات بالتوازي في الخلفية |
+| [[defrag /u]] | اطبع نسبة التقدم على الشاشة |
+| [[defrag /v]] | verbose: إحصائيات التفتت بالتفصيل |
+
+في نافذة أدمن: [[defrag C: /A /V]] (تحليل مفصّل) وبعدين [[defrag C: /O /U]] لو محتاج.
+
+---
+
+## [[cleanmgr]]: تنضيف الديسك (من الوثائق)
+
+[[cleanmgr]] هو شباك Disk Cleanup: بيمسح ملفات مؤقتة وكاش التحديثات وسلة المهملات. كله شبابيك، فالجدول من صفحة Microsoft Learn ومتشغّلش (بيمسح فعلًا):
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[cleanmgr /sageset]] | [[cleanmgr /sageset:1]] بيفتح الشباك تختار فيه أنواع الملفات، ويحفظ اختيارك تحت الرقم 1 (من 0 لـ 9999) |
+| [[cleanmgr /sagerun]] | [[cleanmgr /sagerun:1]] ينضّف باختيار رقم 1 من غير أسئلة: ده اللي بتحطه في مهمة مجدولة ([[schtasks]]) |
+| [[cleanmgr /tuneup]] | زي [[/sageset]] و [[/sagerun]] مع بعض بنفس الرقم |
+
+والبديل اللي يتشاف في سكربت: [[del /q /s "%TEMP%\*"]] (درس clean-temp.bat) أو Storage Sense في الإعدادات.
+
+---
+
+## [[format]] و [[label]]: الفلاشة من غير diskpart
+
+لو الفلاشة ليها حرف أصلًا ومحتاج بس تمسحها أو تغيّر اسمها، مش محتاج diskpart (درس diskpart). وبعد format شغّل [[chkdsk E:]] لو شاكك في الفلاشة.
+
+### [[format]] (من الوثائق)
+
+[[format]] بيمسح الدرايف **كله** ويعمل نظام ملفات جديد، ومفيش رجوع. عشان كده متشغّلش في المعمل خالص، حتى [[format /?]]:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[format /fs]] | نظام الملفات: [[NTFS]] للديسكات، و [[exFAT]] لفلاشة بتتنقل بين ويندوز وماك، و [[FAT32]] لأجهزة قديمة (ملف أكبر من 4GB ممنوع) |
+| [[format /v]] | الاسم (label) الجديد |
+| [[format /q]] | quick: يمسح جدول الملفات بس من غير ما يفحص كل sector. ثواني بدل ساعات |
+
+المثال: [[format E: /fs:exFAT /v:LABUSB /q]]. بيسأل [[Proceed with Format (Y/N)?]] وبيقول الحرف تاني، فاقرا الحرف كويس: [[C:]] هنا معناها ويندوز نفسه.
+
+### [[label]]
+
+[[label]] بيغيّر اسم الدرايف اللي بيظهر في Explorer وفي [[vol]]:
+
+~~~text label /? (اتشغّل فعلًا، جزء)
+Creates, changes, or deletes the volume label of a disk.
+
+LABEL [drive:][label]
+LABEL [/MP] [volume] [label]
+~~~
+
+- [[label E: LABUSB]] بيغيّر الاسم على طول من غير سؤال.
+- [[label E:]] من غير اسم **بيسألك** على الاسم الجديد، و Enter فاضي بيسأل «امسح الاسم؟». فمتكتبهاش في سكربت.
+- [[vol E:]] (درس ver / vol) يعرض الاسم من غير ما يغيّر حاجة.
+
+تغيير الاسم بيغيّر الجهاز فمتجرّبش هنا، وعلى [[C:]] محتاج أدمن.
 
 ---
 
@@ -4822,6 +4933,30 @@ PowerShell بيرجّع القيمة نفسها (رقم أو نص) فمش محت
 
 ---
 
+## نسخ المفاتيح وحفظها: [[reg copy]] و [[reg save]] و [[reg restore]]
+
+اتجربت على مفتاح معمل [[HKCU\Software\LabCourse\A]] (فيه [[Port]] = 3000 ومفتاح جوه [[Sub]] فيه [[Name]] = shop)، واتمسح كله في الآخر (اتشغّل فعلًا):
+
+~~~text reg copy HKCU\Software\LabCourse\A HKCU\Software\LabCourse\B /s /f ثم reg query HKCU\Software\LabCourse\B /s
+The operation completed successfully.
+
+HKEY_CURRENT_USER\Software\LabCourse\B
+    Port    REG_DWORD    0xbb8
+
+HKEY_CURRENT_USER\Software\LabCourse\B\Sub
+    Name    REG_SZ    shop
+~~~
+
+| الأمر | بيعمل إيه | اللي حصل |
+|---|---|---|
+| [[reg copy]] | انسخ مفتاح لمكان تاني، و [[/s]] باللي جواه، و [[/f]] من غير سؤال | [[B]] اتعمل نسخة من [[A]] بالمفتاح اللي جوه. مفيد قبل ما تجرّب تعديل: انسخ المفتاح، عدّل، ولو باظ ارجع للنسخة |
+| [[reg save]] | احفظ مفتاح في ملف hive (بايناري، مش [[.reg]] نصي) | [[reg save HKCU\Software\LabCourse\A lab.hiv]] من نافذة عادية طلّع [[ERROR: A required privilege is not held by the client.]] وكود 1: محتاج صلاحية Backup بتاعة الأدمن حتى على مفتاح بتاعك. من غير أدمن استخدم [[reg export]] (نص) |
+| [[reg restore]] | اكتب ملف hive فوق مفتاح موجود (بيمسح اللي فيه الأول) | نفس الرسالة وكود 1: صلاحية Restore بتاعة الأدمن. وفي نافذة أدمن خطير لأنه بيبدّل المفتاح كله مش بيدمج زي [[reg import]] |
+
+الفرق: [[reg export]] و [[reg import]] نص بتقراه وبيتدمج مع الموجود، ومن غير أدمن على HKCU. و [[reg save]] و [[reg restore]] نسخة كاملة بايناري بتبدّل المفتاح، للأدمن والباك أب.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -5208,6 +5343,28 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Level=2} -MaxEvents 5
 |---|---|---|
 | [[wevtutil /f]] | شكل الناتج: [[/f:text]] أو [[/f:xml]] (الافتراضي) أو [[/f:RenderedXml]] | [[wevtutil qe System /c:1 /rd:true /f:text]] طبع [[Event[0]]] وتحته [[Log Name: System]] و [[Date: 2026-12-23T13:07:41.7270000Z]] وباقي الحقول سطر سطر. الـ xml (الافتراضي) كل حدث على سطر واحد طويل، كويس للبرامج ووحش للعين |
 | [[wevtutil /rd]] | [[/rd:true]] الأحدث الأول، و [[false]] (الافتراضي) الأقدم الأول | من غير [[/rd:true]]، [[/c:1]] بيجيب **أقدم** حدث في اللوج من شهور، مش آخر حاجة حصلت. فدايمًا [[/c:N /rd:true]] لما عايز آخر N حدث |
+
+---
+
+## [[eventcreate]]: اكتب حدث بنفسك (من الوثائق)
+
+wevtutil بيقرا، و [[eventcreate]] بيكتب: سكربت الباك أب مثلًا يسجّل «نجحت» أو «فشلت» في Event Viewer جنب أحداث ويندوز، فتشوفها مع باقي المشاكل أو تعمل عليها تنبيه. الكتابة بتغيّر لوج الجهاز وغالبًا محتاجة أدمن، فالجدول من [[eventcreate /?]] (اتشغّل) وصفحة Microsoft Learn:
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[eventcreate /t]] | النوع: [[SUCCESS]] أو [[ERROR]] أو [[WARNING]] أو [[INFORMATION]] (لازم) |
+| [[eventcreate /id]] | رقم الحدث من 1 لـ 1000 (لازم). اختار رقم لكل نوع مشكلة في سكربتك عشان تفلتر بيه |
+| [[eventcreate /d]] | الوصف (لازم)، بين تنصيص |
+| [[eventcreate /l]] | اللوج: [[APPLICATION]] أو [[SYSTEM]] |
+| [[eventcreate /so]] | المصدر: اسم البرنامج اللي هيظهر (الافتراضي [[eventcreate]]). أول مرة باسم جديد بيتسجّل المصدر، وده محتاج أدمن |
+
+المثال: [[eventcreate /t ERROR /id 501 /l APPLICATION /so LabBackup /d "backup failed: rc=16"]]، وبعدين تقراه بالدرس ده:
+
+~~~cmd
+wevtutil qe Application /q:"*[System[(EventID=501)]]" /c:1 /rd:true /f:text
+~~~
+
+(الأمر ده اتشغّل فعلًا على الجهاز ورجع فاضي وكود 0، لأن مفيش حدث 501 لسه.)
 
 ---
 

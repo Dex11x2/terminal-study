@@ -2027,6 +2027,33 @@ net share Docs /delete
 
 ---
 
+## [[net statistics]]: الشبكة اشتغلت قد إيه
+
+اتجرّب من نافذة عادية (اسم الجهاز متخبّي، اتشغّل فعلًا):
+
+~~~text net statistics
+Statistics are available for the following running services:
+
+   Workstation
+
+The command completed successfully.
+~~~
+
+~~~text net statistics workstation (سطور منه)
+Statistics since 12/23/2026 11:03:05 AM
+  Bytes received                               1822
+  Server Message Blocks (SMBs) received        10
+  Connections made                             0
+~~~
+
+| الشكل | بيعمل إيه |
+|---|---|
+| [[net statistics]] | الخدمات اللي ليها إحصائيات دلوقتي. هنا [[Workstation]] بس (الجزء اللي بيوصلك بشيرات غيرك) |
+| [[net statistics workstation]] | من إمتى الجهاز شغال ([[Statistics since]]: أسهل طريقة تعرف آخر restart)، وكام بايت و SMB اتبعتوا واستقبلوا، وكام اتصال بشيرات اتعمل وفشل |
+| [[net statistics server]] | نفس الكلام لجهازك كسيرفر شير. هنا طبع [[The syntax of this command is:]] وكود 1، لأن خدمة Server مش من ضمن اللي في اللستة فوق |
+
+---
+
 ## الخلاصة
 
 | على أنهي جهاز | عايز | الأمر |

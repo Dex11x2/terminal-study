@@ -780,6 +780,38 @@ echo.>> .env
 
 ---
 
+## [[fsutil]]: ملف بحجم معيّن، ومعلومات الدرايفات
+
+[[type nul >]] بيعمل ملف صفر بايت. ولو محتاج ملف **بحجم معيّن** (تجرّب رفع ملفات، أو تملا مساحة في اختبار، أو تتأكد إن سكربت بيتعامل مع ملف كبير)، [[fsutil file createnew]] بيعمله في لحظة. [[fsutil]] أداة كبيرة لنظام الملفات، وأغلب أوامرها محتاجة أدمن، بس فيه حتت بتشتغل من نافذة عادية. اتجرّب في CMD على ويندوز 11 (اتشغّل فعلًا):
+
+~~~cmd
+fsutil file createnew big.bin 1048576
+for %f in (big.bin) do @echo size=%~zf
+fsutil file createnew big.bin 10
+fsutil file seteof big.bin 2048
+~~~
+
+~~~text الناتج
+File C:\lab\big.bin is created
+size=1048576
+Error 80: The file exists.
+File C:\lab\big.bin eof set
+~~~
+
+| الأمر | بيعمل إيه | اللي طلع (اتشغّل فعلًا) |
+|---|---|---|
+| [[fsutil file createnew]] | ملف جديد بالحجم ده بالبايت، مليان أصفار | [[1048576]] = 1 ميجا بالظبط. ولو الملف موجود: [[Error 80: The file exists.]] وكود 1، مش بيكتب فوقه |
+| [[fsutil file seteof]] | غيّر حجم ملف موجود (يكبّره بأصفار أو يقصّه) | [[size=2048]] بعده. القص بيرمي اللي بعد الحجم ده |
+| [[fsutil fsinfo drives]] | الدرايفات اللي ليها حرف | [[Drives: C:\ D:\ E:\]] |
+| [[fsutil fsinfo drivetype]] | نوع الدرايف | [[fsutil fsinfo drivetype C:]] طبع [[C: - Fixed Drive]]. الفلاشة [[Removable Drive]] والشبكة [[Remote/Network Drive]] |
+| [[fsutil behavior query]] | إعدادات نظام الملفات | [[fsutil behavior query disablelastaccess]] طبع [[DisableLastAccess = 2  (System Managed, Last Access Time Updates ENABLED)]]: ويندوز بيحدّث «آخر مرة اتفتح» للملفات |
+| [[fsutil volume diskfree]] و [[fsutil fsinfo volumeinfo]] | المساحة الفاضية، ومعلومات الدرايف | من نافذة عادية الاتنين طلّعوا [[Error 5: Access is denied.]] وكود 1. المساحة من غير أدمن: [[dir C:\]] آخر سطر ([[bytes free]]) |
+| [[fsutil 8dot3name query]] | الأسامي القصيرة 8.3 شغالة على الدرايف ده ولا لأ | [[Failed to open the volume.]] و [[Error 5: Access is denied.]]: أدمن |
+
+و [[fsutil hardlink list]] (كل أسامي الملف الواحد) في درس mklink. و [[fsutil]] لوحده بيطبع لستة أقسامه ([[8dot3name]] و [[behavior]] و [[dirty]] و [[file]] و [[fsInfo]] و [[hardlink]] و [[volume]] ...): ابدأ منها لما تدوّر على حاجة.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
