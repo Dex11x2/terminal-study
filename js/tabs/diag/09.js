@@ -2072,6 +2072,222 @@ node --max-old-space-size=64 b.js 2>&1 | grep -o "Reached heap limit"
 node --max-old-space-size=64 b.js >/dev/null 2>&1; echo "exit=$?"`, expect: [R`Reached heap limit`, R`exit=134`] },
           ],
         },
+        {
+          cmd: "وقفت التاسك والسيرفر القديم لسه ماسك البورت",
+          title: "وقفت الـ shell اللي كان شغّال فيه السيرفر، بس node فضل ماسك البورت: البناء الجديد وقع بـ EADDRINUSE والمتصفح جاله السيرفر القديم. تلاقي صاحب البورت (netstat -ano و Get-NetTCPConnection)، وتقفله بـ taskkill //PID من Git Bash، وتتأكد إن أول رد جاي من النسخة الجديدة",
+          learn: R`تعرف إن قفل الـ shell أو التاسك على ويندوز مبيقفلش البرامج اللي شغّلها، فتتأكد بعد أي إيقاف إن البورت فضي فعلًا ([[netstat -ano | grep :3101]] أو [[Get-NetTCPConnection -LocalPort 3101 -State Listen]]). تقفل صاحبه بالـ PID ([[taskkill //PID … //F]] من Git Bash، وليه [[//]])، أو بسكربت بيتأكد من اسم البرنامج قبل ما يقفله. وبعد ما تشغّل النسخة الجديدة، أول طلب يتأكد إنها هي اللي بترد، مش القديمة.`,
+          out: R`بعد [[Stop-Process]] للـ cmd: [[shell alive: False]] و [[port 3101 owner: pid 36744 node]] و [[build v1]]. والجديد: [[Error: listen EADDRINUSE: address already in use :::3101]]. و [[taskkill /PID … /F]] من Git Bash: [[ERROR: Invalid argument/option - 'C:/Program Files/Git/PID']]، وبـ [[//]]: [[SUCCESS: The process with PID 36744 has been terminated.]] وبعدها [[build v2]].`,
+          desc: R`شغّلت [[npx next start -p 3101]] في تاسك (أو تاب ترمنال)، وبعدين وقفت التاسك عشان تبني نسخة جديدة. البناء الجديد قال [[EADDRINUSE]]، وفتحت المتصفح لقيت الصفحة القديمة، وطلبت صورة اتمسحت، وظهر [[ChunkLoadError]].
+1. **العَرَض:** السيرفر الجديد وقع بـ [[listen EADDRINUSE: address already in use :::3101]]، والمتصفح بيرد عليه سيرفر.
+2. **التضييق:** مين ماسك البورت؟ [[netstat -ano | grep :3101]] بيطلّع الـ PID، و [[Get-CimInstance Win32_Process]] بيقول ده أنهي برنامج وبأنهي أمر.
+3. **السبب:** على ويندوز، قفل الـ shell (cmd، bash، التاسك) مبيقفلش البرامج اللي هو شغّلها. [[node]] فضل لوحده ماسك البورت، والمتصفح بيكلّمه، وهو بيقدّم ملفات build قديم بيطلب chunks مبقتش موجودة.
+4. **الحل:** اقفل صاحب البورت بالـ PID. من Git Bash: [[taskkill //PID 36744 //F]] (الـ [[//]] عشان Git Bash ميحوّلش [[/F]] لمسار).
+5. **التأكيد:** البورت فضي، والنسخة الجديدة اشتغلت، **وأول رد منها** فيه رقم النسخة الجديدة.`,
+          example: R`netstat -ano | grep ':3101 ' | grep LISTENING
+taskkill //PID 36744 //F
+Get-NetTCPConnection -LocalPort 3101 -State Listen | Select-Object OwningProcess
+Get-CimInstance Win32_Process -Filter "ProcessId=36744" | Select-Object Name, CommandLine
+Stop-Process -Id 36744 -Force
+curl -s 127.0.0.1:3101/`,
+          lines: [
+            R`[[-a]] كل الاتصالات، [[-n]] أرقام من غير أسامي، [[-o]] رقم البروسس (آخر عمود). [[grep ':3101 ']] بالمسافة عشان [[:31010]] ميطلعش، و [[LISTENING]] = اللي ماسك البورت مستني اتصالات.`,
+            R`[[taskkill]] بتاع ويندوز. من Git Bash الخيارات بتتكتب [[//PID]] و [[//F]]: Git Bash بيحوّل أي argument بيبدأ بـ [[/]] لمسار ويندوز، والـ [[//]] بيقوله «سيبه». [[/F]] = بالقوة.`,
+            R`نفس السؤال من PowerShell: [[OwningProcess]] = رقم البروسس اللي ماسك البورت.`,
+            R`قبل ما تقفل حاجة، اعرف هي إيه: الاسم والأمر الكامل. ممكن يكون برنامج تاني خالص على نفس البورت.`,
+            R`القفل من PowerShell بالـ PID. [[-Force]] من غير ما يسأل. بيعمل نفس [[taskkill /F]]: البرنامج بيتقفل فورًا من غير ما يلحق ينضّف، فاستخدمه بعد ما تتأكد من الاسم والأمر.`,
+            R`أول طلب بعد التشغيل: لازم يقول النسخة الجديدة.`,
+          ],
+          try: R`شغّل [[srv.js]] من [[cmd /c]] بـ [[Start-Process]]، واقفل الـ cmd، وشوف مين لسه ماسك البورت. وبعدين اقفله بـ [[taskkill]] من Git Bash مرة بـ [[/]] ومرة بـ [[//]].`,
+          pre: [{ to: "node/البورت مشغول", why: R`[[EADDRINUSE]] وأدوات لينكس ([[lsof]]) و [[kill-port]]` }, { to: "diag/عملية يتيمة و routes", why: R`نفس الفكرة: الأب مات والابن فضل` }, "bash/ss / lsof"],
+          teach: R`## ١. المعمل: سيرفر بيقول نسخته
+
+~~~js srv.js
+const v = process.argv[3] || 'v1';
+require('http').createServer((q, s) => s.end($__btbuild $__{v}\n$__bt))
+  .listen(+process.argv[2], () => console.log($__btbuild $__{v} listening on $__{process.argv[2]} (pid $__{process.pid})$__bt));
+~~~
+
+كل رد فيه رقم النسخة. ده اللي هيخلينا نعرف مين بيرد.
+
+## ٢. اقفل الـ shell، والسيرفر يفضل
+
+~~~powershell demo.ps1
+$sh = Start-Process cmd.exe -ArgumentList '/c', 'node srv.js 3101 v1' -PassThru -WindowStyle Hidden
+Start-Sleep 1
+"shell (cmd) pid: $($sh.Id)"
+Stop-Process -Id $sh.Id -Force          # like stopping the task / closing the terminal tab
+Start-Sleep 1
+"shell alive: $((Get-Process -Id $sh.Id -ErrorAction SilentlyContinue) -ne $null)"
+$c = Get-NetTCPConnection -LocalPort 3101 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+"port 3101 owner: pid $($c.OwningProcess) $((Get-Process -Id $c.OwningProcess).ProcessName)"
+~~~
+
+~~~text pwsh -NoProfile -File demo.ps1
+shell (cmd) pid: 31356
+shell alive: False
+port 3101 owner: pid 18188 node
+~~~
+
+(الـ PID بيتغيّر كل تشغيلة. في باقي الدرس السيرفر القديم كان [[36744]].)
+
+~~~text curl -s 127.0.0.1:3101/
+build v1
+~~~
+
+- [[cmd.exe]] هو الأب (زي التاسك أو تاب الترمنال)، و [[node]] الابن.
+- [[Stop-Process]] قفل الأب. ويندوز مبيقفلش الأبناء معاه (مفيش «شجرة» بتتقفل لوحدها، إلا لو البرنامج اللي فاتحهم عامل كده)، فـ [[node]] لسه ماسك البورت وبيرد بـ [[v1]].
+
+## ٣. العَرَض: النسخة الجديدة مش قادرة تقوم
+
+~~~text node srv.js 3101 v2
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: listen EADDRINUSE: address already in use :::3101
+    at Server.setupListenHandle [as _listen2] (node:net:2390:16)
+~~~
+
+وفي الحالة الحقيقية الأسوأ إن البناء ممكن يكمّل والسيرفر الجديد يقع في الخلفية من غير ما تاخد بالك، والمتصفح يفضل يكلّم القديم: صفحة HTML قديمة بتطلب ملفات JS (chunks) أساميها فيها hash، والبناء الجديد مسحها، فـ [[ChunkLoadError]] أو صورة [[404]].
+
+## ٤. مين ماسك البورت، واقفله
+
+~~~text Git Bash
+$ netstat -ano | grep ':3101 ' | grep LISTENING
+  TCP    0.0.0.0:3101           0.0.0.0:0              LISTENING       36744
+  TCP    [::]:3101              [::]:0                 LISTENING       36744
+~~~
+
+سطرين لنفس البروسس: IPv4 و IPv6. الرقم الأخير هو الـ PID.
+
+~~~text
+$ taskkill /PID 36744 /F
+ERROR: Invalid argument/option - 'C:/Program Files/Git/PID'.
+Type "TASKKILL /?" for usage.
+$ taskkill //PID 36744 //F
+SUCCESS: The process with PID 36744 has been terminated.
+~~~
+
+Git Bash شاف [[/PID]] وافتكره مسار (يبدأ بـ [[/]] زي [[/usr]])، وحوّله لـ [[C:/Program Files/Git/PID]] قبل ما يبعته لـ [[taskkill]]. الـ [[//]] بيقوله إن ده مش مسار. (أو [[MSYS_NO_PATHCONV=1 taskkill /PID 36744 /F]]. وفي PowerShell و cmd اكتبها [[/PID]] عادي.)
+
+~~~text
+$ netstat -ano | grep -q ':3101 .*LISTENING' && echo busy || echo "3101 free"
+3101 free
+$ node srv.js 3101 v2 &
+$ curl -s 127.0.0.1:3101/
+build v2
+~~~
+
+**أول رد** فيه [[v2]]. ده التأكيد الوحيد اللي يهم: مش «السيرفر قام»، لكن «اللي بيرد هو الجديد». في موقع حقيقي: رقم النسخة أو الـ commit في صفحة [[/health]] أو [[/version]]، أو في الـ HTML.
+
+## ٥. من PowerShell، ومن غير ما تقفل حاجة غلط
+
+~~~powershell free-port.ps1
+param([Parameter(Mandatory)][int]$Port, [string]$OnlyName = 'node')
+$c = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+if (-not $c) { "port $Port is free"; exit 0 }
+$procId = $c[0].OwningProcess
+$p = Get-CimInstance Win32_Process -Filter "ProcessId=$procId"
+"port $Port -> pid $procId $($p.Name): $($p.CommandLine)"
+if ($p.Name -ne "$OnlyName.exe") { "not $OnlyName, leaving it alone"; exit 1 }
+Stop-Process -Id $procId -Force
+Start-Sleep -Milliseconds 500
+if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { "still busy"; exit 1 } else { "port $Port is free now" }
+~~~
+
+~~~text pwsh -NoProfile -File free-port.ps1 -Port 3101   (مرتين)
+port 3101 -> pid 27972 node.exe: "C:\Program Files\nodejs\node.exe" srv.js 3101 v2
+port 3101 is free now
+port 3101 is free
+~~~
+
+- [[CommandLine]] بيقولك ده أنهي node بالظبط ([[srv.js 3101 v2]])، مش أي node. على جهاز مطوّر فيه node كتير شغالين (محرر، أدوات، سيرفرات تانية).
+- [[$OnlyName]]: لو البورت ماسكه برنامج تاني (قاعدة بيانات، برنامج نظام)، السكربت بيرفض.
+- [[$procId]] مش [[$pid]]: [[$PID]] متغير محجوز في PowerShell (رقم الـ PowerShell نفسه)، والأسامي مش حساسة لحالة الحروف، فـ [[$pid = …]] هيفشل.
+- تشغيله مرتين آمن: التانية [[port 3101 is free]].
+
+## ٦. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[taskkill /IM node.exe /F]] | بيقفل **كل** node على الجهاز: المحرر، وأدوات تانية، وسيرفرات مالهاش دعوة |
+| تغيّر البورت للنسخة الجديدة (3102) | القديم لسه شغال، والمتصفح والروابط على 3101 لسه بتكلّمه |
+| restart للجهاز | بيحل، بس مبيعلّمكش مين كان ماسك البورت، وهيحصل تاني |
+| تصدّق إن «وقفت التاسك» = السيرفر وقف | ده بالظبط اللي حصل |
+
+## ٧. المنع
+
+- اقفل السيرفر بـ [[Ctrl+C]] في نفس الترمنال (بيوصل للبرنامج نفسه)، مش بقفل التاب.
+- بعد أي إيقاف: [[netstat -ano | grep :PORT]] لازم يطلع فاضي.
+- بعد أي تشغيل: أول طلب يتأكد من النسخة (التمرين التالت).`,
+          deep: {
+            why: R`على ويندوز كل بروسس مستقل بعد ما يتولد: الأب لو مات، الابن بيكمّل عادي، ومحدش بيقفله. والبورت بيفضل محجوز لحد ما البروسس اللي فاتحه يقفل. فـ «وقفت التاسك» معناها إنك قفلت الـ shell بس. وعلى لينكس الوضع شبه ده لو البرنامج اتشغّل في الخلفية أو بـ [[nohup]]، والأدوات [[ss -ltnp]] و [[lsof -i :PORT]].`,
+            how: R`(١) [[netstat -ano | grep ':PORT ']] أو [[Get-NetTCPConnection -LocalPort PORT -State Listen]] = الـ PID. (٢) [[Get-CimInstance Win32_Process -Filter "ProcessId=PID"]] = الاسم والأمر. (٣) [[taskkill //PID PID //F]] من Git Bash، أو [[Stop-Process -Id PID]]. (٤) البورت فضي. (٥) شغّل الجديد، وأول طلب بيرجّع رقم النسخة الجديدة. ولو رجّع القديمة، يبقى السيرفر الجديد مقامش: اقرا لوجه (غالبًا [[EADDRINUSE]]) وارجع للخطوة ١.`,
+            when: R`بعد ما تقفل تاسك في VS Code أو تاب ترمنال كان فيه سيرفر، أو أداة شغّلت سيرفر وقفلت، أو [[EADDRINUSE]]، أو المتصفح بيعرض نسخة قديمة بعد build جديد، أو [[ChunkLoadError]] بعد نشر.`,
+            mistakes: R`- تفتكر قفل التاسك قفل السيرفر.
+- [[taskkill /F]] من Git Bash.
+- [[taskkill /IM node.exe /F]] لكل node.
+- تقفل الـ PID من غير ما تعرف هو أنهي برنامج.
+- تصدّق إن السيرفر الجديد قام من غير ما تسأله عن نسخته.
+- [[$pid]] كاسم متغير في PowerShell.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: [[Start-Process]]/[[Stop-Process]] و [[Get-NetTCPConnection]] في pwsh 7.7.1، و [[netstat]] و [[taskkill]] من Git Bash، و Node 24، والسيرفر بتاعنا على 3101 بس. [[ChunkLoadError]] من الحالة الأصلية (Next.js) ومتعادتش في المعمل. أوامر لينكس ([[ss]] و [[lsof]]) في دروسها.`,
+          ref: [
+            { t: "taskkill", url: "https://learn.microsoft.com/windows-server/administration/windows-commands/taskkill" },
+            { t: "netstat", url: "https://learn.microsoft.com/windows-server/administration/windows-commands/netstat" },
+            { t: "Get-NetTCPConnection", url: "https://learn.microsoft.com/powershell/module/nettcpip/get-nettcpconnection" },
+            { t: "Git for Windows: path conversion (MSYS_NO_PATHCONV)", url: "https://www.msys2.org/docs/filesystem-paths/" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**صلّح:** من Git Bash كتبت [[taskkill /PID 36744 /F]] وطلع [[ERROR: Invalid argument/option - 'C:/Program Files/Git/PID'.]]. ليه؟ واكتب طريقتين صح.`, done: R`قلت إن Git Bash حوّل [[/PID]] لمسار، وكتبت [[//PID … //F]] و [[MSYS_NO_PATHCONV=1]].`, sol: R`**السبب:** Git Bash (MSYS) بيحوّل أي argument بيبدأ بـ [[/]] لمسار ويندوز قبل ما يشغّل برنامج ويندوز، عشان أوامر زي [[notepad /c/file.txt]] تشتغل. [[/PID]] اتحوّل لـ [[C:/Program Files/Git/PID]] (فولدر Git هو الـ [[/]] بتاعه).
+
+~~~bash
+taskkill //PID 36744 //F
+MSYS_NO_PATHCONV=1 taskkill /PID 36744 /F
+~~~
+
+~~~text
+SUCCESS: The process with PID 36744 has been terminated.
+~~~
+
+- [[//]] = «ده مش مسار، ابعت [[/PID]]».
+- [[MSYS_NO_PATHCONV=1]] قبل الأمر بيوقف التحويل للأمر ده بس.
+- نفس الفخ مع [[schtasks /create]] و [[robocopy /MIR]] و [[ipconfig /all]] من Git Bash.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[free-port.ps1 -Port N]] اللي في الشرح: يطبع مين ماسك البورت (الـ PID والاسم والأمر)، ويقفله بس لو اسمه [[node.exe]]، ويتأكد إن البورت فضي بعدها، وتشغيله على بورت فاضي يقول كده ويخرج بـ 0.`, done: R`أول مرة: [[port 3101 -> pid … node.exe: … srv.js 3101 v2]] و [[port 3101 is free now]]. تاني مرة: [[port 3101 is free]].`, sol: R`الكود في القسم ٥ من الشرح، والناتج:
+
+~~~text
+port 3101 -> pid 27972 node.exe: "C:\Program Files\nodejs\node.exe" srv.js 3101 v2
+port 3101 is free now
+port 3101 is free
+~~~
+
+- [[@(…)]] حوالين [[Get-NetTCPConnection]]: البورت ممكن يرجّع سطرين (IPv4 و IPv6)، أو ولا حاجة. الـ array بيخلي [[$c[0]]] و [[-not $c]] يشتغلوا في الحالتين.
+- [[Win32_Process]] مش [[Get-Process]]: [[Get-Process]] مبيرجّعش [[CommandLine]] في Windows PowerShell 5.1، و [[Win32_Process]] بيرجّعه في الاتنين.
+- الغلطة الشائعة: [[$pid = $c[0].OwningProcess]] → [[Cannot overwrite variable PID because it is read-only or constant.]]` },
+            { lvl: 'تحدي', t: R`**ابني:** [[start-check.sh PORT VERSION]] بيشغّل [[srv.js]] بالنسخة دي في الخلفية، ويستنى لحد ما البورت يرد (لحد ١٠ ثواني)، ويتأكد إن الرد [[build VERSION]] بالظبط. لو رد نسخة تانية يقول [[WRONG]] ويطبع سطر الخطأ من لوج السيرفر الجديد. جرّبه بـ [[v3]] وبعدين [[v4]] من غير ما تقفل [[v3]].`, done: R`[[OK: port 3101 answers with build v3]]، وبعدين [[WRONG: port 3101 answers 'build v3', expected build v4]] و [[EADDRINUSE]].`, sol: R`~~~bash start-check.sh
+port=$1 want=$2
+node srv.js "$port" "$want" > "srv-$want.log" 2>&1 &
+for i in $(seq 1 20); do
+  got=$(curl -s "127.0.0.1:$port/") && break
+  sleep 0.5
+done
+if [ "$got" = "build $want" ]; then echo "OK: port $port answers with build $want"; else echo "WRONG: port $port answers '$__{got:-nothing}', expected build $want"; cat "srv-$want.log" | grep -m1 EADDRINUSE; exit 1; fi
+~~~
+
+~~~text
+$ bash start-check.sh 3101 v3
+OK: port 3101 answers with build v3
+$ bash start-check.sh 3101 v4; echo "exit=$?"
+WRONG: port 3101 answers 'build v3', expected build v4
+Error: listen EADDRINUSE: address already in use :::3101
+exit=1
+~~~
+
+- ده بالظبط الفخ: «السيرفر بيرد» ✓، بس بيرد **القديم**. سكربت بيسأل «فيه رد؟» بس كان هيقول تمام.
+- [[curl -s … && break]]: [[curl]] بيرجع غير صفر لما مفيش حد بيرد (exit 7)، فالحلقة بتستنى.
+- لوج السيرفر الجديد بيقول ليه مقامش: [[EADDRINUSE]].` },
+          ],
+        },
       ],
     }
 ]);

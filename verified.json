@@ -6484,6 +6484,11 @@
   "date": "2026-11-03",
   "on": "Docker lab: Pebble, CoreDNS, systemd ubuntu:24.04, nginx 1.24/1.27, tc netem; Windows OpenSSH; flush-dns commands from docs"
  },
+ "diag|وقفت التاسك والسيرفر القديم لسه ماسك البورت": {
+  "hash": "e199f6c18809",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 (Start-Process/Stop-Process, Get-NetTCPConnection), Git Bash netstat/taskkill, Node 24 lab server on 3101"
+ },
  "docker|-f و -p": {
   "hash": "5b93b216c9fe",
   "date": "2026-10-06",
