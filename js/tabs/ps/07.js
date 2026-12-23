@@ -5,13 +5,279 @@ MORE("ps", [
       l: 2,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`النت بايظ ولا السيرفر؟`, what: R`٣ سطور بالترتيب: [[Test-NetConnection 1.1.1.1]] (فيه نت؟)، و [[Test-NetConnection github.com]] (الـ DNS شغال؟)، و [[Test-NetConnection github.com -Port 443]] (البورت بيرد؟). من درس «ping واختبار بورت».`, done: R`تقدر تقول من أنهي سطر وقع فين المشكلة: لو الأول True والتاني فشل في الاسم يبقى DNS، ولو التلاتة True يبقى المشكلة في البرنامج نفسه مش الشبكة.` },
-        { lvl: 'صغير', t: R`أحسن repos عند أي حد`, what: R`[[Invoke-RestMethod https://api.github.com/users/octocat/repos]] ورتّبهم بـ [[stargazers_count]] وطلّع أول ٥ بالاسم وعدد النجوم. من درس «كلّم API» ووحدة الـ Pipeline.`, done: R`٥ سطور مترتبة من الأكتر نجوم، والأرقام بتطابق صفحة الـ repos على GitHub.` },
-        { lvl: 'متوسط', t: R`فاحص بورتات لسيرفراتك`, what: R`ملف [[hosts.csv]] فيه عمودين [[Host]] و [[Port]]، وسطور بتقراه بـ [[Import-Csv]] وتفحص كل سطر بـ [[Test-NetConnection -InformationLevel Quiet -WarningAction SilentlyContinue]]، وتطلّع CSV بالنتيجة. من الوحدة دي و «الـ Pipeline».`, done: R`سطر لبورت مفتوح (زي [[github.com]] و [[443]]) بيطلع True، وسطر لبورت مقفول على [[127.0.0.1]] بيطلع False في حوالي ثانيتين من غير ما يوقف الباقي، والـ CSV فيه نفس عدد السطور.` },
-        { lvl: 'متوسط', t: R`health check لـ API`, what: R`سطور بتكلّم [[/health]] (أو أي endpoint) بـ [[Invoke-RestMethod -TimeoutSec 5]] جوه [[try/catch]]، وبتطبع OK أو رقم الـ status (من [[$_.Exception.Response.StatusCode]]) أو «مش بيرد»، ومعاها الوقت بالمللي ثانية ([[(Get-Date) - $start]]). من درس «كلّم API».`, done: R`ثلاث حالات: endpoint سليم بيطبع OK ووقت، و URL غلط على GitHub بيطبع [[404]]، وبورت محدش سامع عليه على [[127.0.0.1]] بيطبع «مش بيرد» بسرعة، ومفيش ولا حالة بتطلّع أحمر.` },
-        { lvl: 'كبير', t: R`مراقب uptime`, what: R`سكربت [[monitor.ps1]]: بيقرا [[urls.txt]] (لينك في كل سطر، ويتجاهل الفاضي واللي بيبدأ بـ #)، ويكلّم كل واحد بـ [[Invoke-WebRequest -TimeoutSec 10]] جوه try/catch، ويضيف سطر لكل لينك في [[uptime.csv]] بـ [[Export-Csv -Append]] (الوقت واللينك والـ status والمللي ثواني). ولو ملف الـ urls مش موجود يقف برسالة، ولو أي لينك واقع يطبع الملخص بالأحمر ويخرج بـ [[exit 1]]. بيجمع الوحدة دي مع «قراءة وكتابة» و «الـ Pipeline».`, done: R`تشغيلتين ورا بعض: [[uptime.csv]] بيكبر (مش بيتكتب فوقه) وفيه header مرة واحدة بس، واللينك اللي غلطته بيطلع بالـ status بتاعه، و [[$LASTEXITCODE]] بـ 1 لو فيه لينك واقع و 0 لو الكل شغال.`, ext: R`زوّد عمود الوقت بالمللي ثانية في ملخص يومي (المتوسط والأبطأ)، وابعت تنبيه لـ webhook لما لينك يقع بس مش كل مرة هو واقع، وبعد وحدة المهام المجدولة شغّله كل ٥ دقايق.` },
-        { lvl: 'كبير', t: R`deploy بخطوات بتقف عند أول غلطة`, what: R`سكربت [[deploy.ps1]]: يضغط [[dist]] بـ [[Compress-Archive]]، ويتأكد إن بورت 22 بيرد بـ [[Test-NetConnection -InformationLevel Quiet]]، ويرفع بـ [[scp]]، ويفك بـ [[ssh]]، وبعدها health check بـ [[Invoke-RestMethod]]. بعد كل أمر خارجي يبص على [[$LASTEXITCODE]] ويقف لو مش صفر، وكل خطوة سطر في [[deploy.log]]. السيرفر بيتكتب في متغير فوق السكربت. بيجمع الوحدة دي مع «العمليات» و «ملفات وفولدرات».`, done: R`على عنوان وهمي ([[203.0.113.10]]) بيقف عند خطوة البورت برسالة واضحة ومبيحاولش يعمل scp، واللوج آخر سطر فيه الخطوة اللي وقف عندها. وعلى سيرفر حقيقي (أو VM) بيخلص والـ health check بيرد. وتشغيله تاني بيكتب zip جديد فوق القديم من غير error.`, ext: R`احتفظ بآخر ٣ نسخ على السيرفر وزوّد خطوة rollback ترجّع للنسخة اللي قبلها لو الـ health check فشل، وخلّي السيرفر واليوزر في ملف config أو [[~/.ssh/config]] بدل السكربت.` },
-        { lvl: 'فكرة', t: R`بوت تنبيهاتك`, what: R`فكّر في حاجة على النت عايز تعرفها أول ما تحصل: سعر حاجة، أو repo نزّل release جديد، أو موقعك وقع. صمّم أداة بتسأل الـ API بتاعها وتقارن بآخر مرة (اللي محفوظة في ملف JSON) وتنبّهك لو فيه جديد. انت اللي بتختار المصدر وشكل التنبيه.`, done: R`أول تشغيلة بتحفظ الحالة، والتانية من غير تغيير مبتطبعش حاجة، ولما تغيّر الملف المحفوظ بإيدك عشان تمثّل تغيير، الأداة بتنبّهك.`, ext: R`ابعت التنبيه لـ webhook (Discord أو Slack أو Telegram) بـ [[Invoke-RestMethod -Method Post]]، وخلّي التوكن في متغير بيئة مش في الملف، وبعد وحدة المهام المجدولة شغّلها كل ساعة.` },
+        { lvl: 'صغير', t: R`النت بايظ ولا السيرفر؟`, what: R`٣ سطور بالترتيب: [[Test-NetConnection 1.1.1.1]] (فيه نت؟)، و [[Test-NetConnection github.com]] (الـ DNS شغال؟)، و [[Test-NetConnection github.com -Port 443]] (البورت بيرد؟). من درس «ping واختبار بورت».`, done: R`تقدر تقول من أنهي سطر وقع فين المشكلة: لو الأول True والتاني فشل في الاسم يبقى DNS، ولو التلاتة True يبقى المشكلة في البرنامج نفسه مش الشبكة.`, sol: R`**هتشوف إيه:** ٣ أسئلة بالترتيب، وكل واحد بيستبعد سبب.
+
+~~~powershell
+Test-NetConnection 1.1.1.1                  # 1) فيه نت؟
+Test-NetConnection github.com               # 2) الـ DNS بيحوّل الاسم؟
+Test-NetConnection github.com -Port 443     # 3) البورت بيرد؟
+~~~
+
+~~~text الناتج (مختصر للسطور المهمة، 7.7 و 5.1)
+1: PingSucceeded : True
+2: RemoteAddress : 4.158.254.48   PingSucceeded : True
+3: TcpTestSucceeded : True
+~~~
+
+ولما جرّبت اسم مش موجود:
+
+~~~text
+WARNING: Name resolution of no-such-host-zz9q8.invalid failed
+NameResolutionSucceeded : False
+~~~
+
+**ازاي تقرا النتيجة:**
+- (1) فشل: مفيش نت خالص، أو الراوتر. باقي الأسئلة ملهاش لازمة.
+- (1) نجح و (2) طلّع [[Name resolution ... failed]]: النت شغال بس الـ DNS لأ. جرّب [[Resolve-DnsName github.com -Server 1.1.1.1]] (وحدة الشبكة المتقدمة).
+- (2) نجح و (3) False: الاسم اتحوّل بس البورت مقفول أو متفلتر (firewall أو proxy).
+- التلاتة True: الشبكة سليمة، والمشكلة في البرنامج نفسه (شهادة، أو proxy settings في البرنامج، أو الـ API نفسه).
+
+**ملحوظة:** ping ممكن يفشل وكل حاجة تمام، لأن سيرفرات كتير بتقفل ICMP. فالسؤال (3) هو الحاسم.` },
+        { lvl: 'صغير', t: R`أحسن repos عند أي حد`, what: R`[[Invoke-RestMethod https://api.github.com/users/octocat/repos]] ورتّبهم بـ [[stargazers_count]] وطلّع أول ٥ بالاسم وعدد النجوم. من درس «كلّم API» ووحدة الـ Pipeline.`, done: R`٥ سطور مترتبة من الأكتر نجوم، والأرقام بتطابق صفحة الـ repos على GitHub.`, sol: R`**هتشوف إيه:** أعلى ٥ repos بالنجوم. وفيه فخ اتمسك في التجربة.
+
+**الشكل اللي بيبان صح وطلع غلط:**
+
+~~~powershell
+irm https://api.github.com/users/octocat/repos | Sort-Object stargazers_count -Descending | Select-Object -First 5 name, stargazers_count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+name stargazers_count
+---- ----------------
+~~~
+
+صف فاضي واحد. [[irm https://api.github.com/users/octocat/repos | Measure-Object]] قال [[Count = 1]]: [[Invoke-RestMethod]] بيبعت الـ JSON array كلها كـ object **واحد** في الـ pipe (في النسختين، عكس [[ConvertFrom-Json]] في 7)، فـ [[Sort-Object]] رتّب عنصر واحد، و [[Select-Object name]] دوّر على [[name]] على الـ array نفسها.
+
+**التصليح:**
+
+~~~powershell
+$repos = irm https://api.github.com/users/octocat/repos
+$repos | Sort-Object stargazers_count -Descending | Select-Object -First 5 name, stargazers_count
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الأرقام بتزيد مع الوقت)
+name              stargazers_count
+----              ----------------
+Spoon-Knife                  14382
+Hello-World                   4188
+octocat.github.io             1240
+hello-worId                    862
+linguist                       802
+~~~
+
+**ليه التصليح شغال:** لما الـ array تبقى في متغير، الـ pipe بتاع [[$repos]] بيفكّها عنصر عنصر (٨ repos). وقوسين حوالين الأمر [[(irm ...) | Sort-Object ...]] بيعملوا نفس الحاجة. ولو عند حد أكتر من ٣٠ repo، GitHub بيرجّع ٣٠ بس: زوّد [['...?per_page=100']].` },
+        { lvl: 'متوسط', t: R`فاحص بورتات لسيرفراتك`, what: R`ملف [[hosts.csv]] فيه عمودين [[Host]] و [[Port]]، وسطور بتقراه بـ [[Import-Csv]] وتفحص كل سطر بـ [[Test-NetConnection -InformationLevel Quiet -WarningAction SilentlyContinue]]، وتطلّع CSV بالنتيجة. من الوحدة دي و «الـ Pipeline».`, done: R`سطر لبورت مفتوح (زي [[github.com]] و [[443]]) بيطلع True، وسطر لبورت مقفول على [[127.0.0.1]] بيطلع False في حوالي ثانيتين من غير ما يوقف الباقي، والـ CSV فيه نفس عدد السطور.`, sol: R`**هتشوف إيه:** نتيجة لكل سطر في الـ CSV، والمقفول مبيوقفش الباقي.
+
+~~~text hosts.csv
+Host,Port
+github.com,443
+github.com,22
+127.0.0.1,45871
+localhost,45890
+~~~
+
+~~~powershell check-ports.ps1
+Import-Csv hosts.csv | ForEach-Object {
+    [pscustomobject]@{
+        Host = $_.Host
+        Port = [int]$_.Port
+        Open = Test-NetConnection $_.Host -Port $_.Port -InformationLevel Quiet -WarningAction SilentlyContinue
+        At   = (Get-Date).ToString('s')
+    }
+} | Export-Csv ports-result.csv -NoTypeInformation
+Import-Csv ports-result.csv | Select-Object Host, Port, Open
+~~~
+
+~~~text الناتج (7.7؛ localhost:45890 سيرفر تجربة شغال)
+Host       Port  Open
+----       ----  ----
+github.com 443   True
+github.com 22    True
+127.0.0.1  45871 False
+localhost  45890 True
+~~~
+
+السطور ٤ داخل و ٤ خارج، والفحص كله خد 2.1 ثانية (أغلبها البورت المقفول). في 5.1 نفس النتيجة.
+
+**كل حتة بتعمل إيه:** [[Import-Csv]] بيرجّع object لكل سطر بخصايص بأسامي الأعمدة ([[$_.Host]] و [[$_.Port]]). [[[int]$_.Port]] لأن كل حاجة من CSV نص، والـ [[Test-NetConnection]] بيقبل النص كمان، بس العمود في الناتج يبقى رقم. وعمود [[At]] عشان لو شغّلته كل ساعة تعرف كل نتيجة إمتى.` },
+        { lvl: 'متوسط', t: R`health check لـ API`, what: R`سطور بتكلّم [[/health]] (أو أي endpoint) بـ [[Invoke-RestMethod -TimeoutSec 5]] جوه [[try/catch]]، وبتطبع OK أو رقم الـ status (من [[$_.Exception.Response.StatusCode]]) أو «مش بيرد»، ومعاها الوقت بالمللي ثانية ([[(Get-Date) - $start]]). من درس «كلّم API».`, done: R`ثلاث حالات: endpoint سليم بيطبع OK ووقت، و URL غلط على GitHub بيطبع [[404]]، وبورت محدش سامع عليه على [[127.0.0.1]] بيطبع «مش بيرد» بسرعة، ومفيش ولا حالة بتطلّع أحمر.`, sol: R`**هتشوف إيه:** OK بوقت، أو رقم الـ status، أو «مش بيرد»، من غير ولا سطر أحمر.
+
+~~~powershell health.ps1
+param([string[]]$Urls)
+foreach ($u in $Urls) {
+    $start = Get-Date
+    try {
+        $null = Invoke-RestMethod $u -TimeoutSec 10 -ErrorAction Stop
+        $ms = [int]((Get-Date) - $start).TotalMilliseconds
+        '{0,-48} OK   {1} ms' -f $u, $ms
+    } catch {
+        $ms = [int]((Get-Date) - $start).TotalMilliseconds
+        $resp = $_.Exception.Response
+        if ($resp) { '{0,-48} {1}  {2} ms' -f $u, [int]$resp.StatusCode, $ms }
+        else { '{0,-48} مش بيرد  {1} ms' -f $u, $ms }
+    }
+}
+~~~
+
+~~~powershell
+.\health.ps1 -Urls 'http://localhost:45890/health', 'https://api.github.com/users/no-such-user-zz9q8', 'http://127.0.0.1:45871/health', 'http://localhost:45890/slow'
+~~~
+
+~~~text الناتج (7.7؛ /slow في سيرفر التجربة بيستنى ١٥ ثانية قبل ما يرد)
+http://localhost:45890/health                    OK   145 ms
+https://api.github.com/users/no-such-user-zz9q8  404  6202 ms
+http://127.0.0.1:45871/health                    مش بيرد  2045 ms
+http://localhost:45890/slow                      مش بيرد  10017 ms
+~~~
+
+في 5.1 نفس الأربع نتايج (الـ 404 خد 3735 ms).
+
+**كل حتة مهمة:**
+- [[$_.Exception.Response]]: موجود لو السيرفر رد (حتى لو بـ 404)، و [[$null]] لو مفيش رد خالص (بورت مقفول أو timeout). ده اللي بيفرق بين «السيرفر بيقول لأ» و «السيرفر مش موجود».
+- [[-TimeoutSec 10]]: من غيره طلب معلّق ممكن يستنى ١٠٠ ثانية (الافتراضي). وفي 7.4+ اسمه الجديد [[-ConnectionTimeoutSeconds]] و [[-TimeoutSec]] alias ليه، فالسكربت شغال في الاتنين.
+
+**غلطتين حصلوا أثناء البناء:**
+1. أول نسخة كانت [[-TimeoutSec 5]]، و GitHub على شبكة التجربة كان بياخد حوالي ٤ ثواني، فالـ 404 طلع «مش بيرد» بعد 5026 ms. الـ timeout لازم يبقى أكبر من الوقت العادي للـ API بهامش.
+2. شغّلته الأول بـ [[pwsh -File .\health.ps1 -Urls 'a', 'b']]، والـ 4 لينكات وصلوا كنص **واحد** فيه الفواصل والعلامات (سطر واحد «مش بيرد»). [[-File]] مبيفهمش arrays في الـ arguments. الحل: شغّله من جوه PowerShell ([[.\health.ps1 -Urls ...]]) أو بـ [[-Command]].` },
+        { lvl: 'كبير', t: R`مراقب uptime`, what: R`سكربت [[monitor.ps1]]: بيقرا [[urls.txt]] (لينك في كل سطر، ويتجاهل الفاضي واللي بيبدأ بـ #)، ويكلّم كل واحد بـ [[Invoke-WebRequest -TimeoutSec 10]] جوه try/catch، ويضيف سطر لكل لينك في [[uptime.csv]] بـ [[Export-Csv -Append]] (الوقت واللينك والـ status والمللي ثواني). ولو ملف الـ urls مش موجود يقف برسالة، ولو أي لينك واقع يطبع الملخص بالأحمر ويخرج بـ [[exit 1]]. بيجمع الوحدة دي مع «قراءة وكتابة» و «الـ Pipeline».`, done: R`تشغيلتين ورا بعض: [[uptime.csv]] بيكبر (مش بيتكتب فوقه) وفيه header مرة واحدة بس، واللينك اللي غلطته بيطلع بالـ status بتاعه، و [[$LASTEXITCODE]] بـ 1 لو فيه لينك واقع و 0 لو الكل شغال.`, ext: R`زوّد عمود الوقت بالمللي ثانية في ملخص يومي (المتوسط والأبطأ)، وابعت تنبيه لـ webhook لما لينك يقع بس مش كل مرة هو واقع، وبعد وحدة المهام المجدولة شغّله كل ٥ دقايق.`, sol: R`**هتشوف إيه:** CSV بيكبر مع كل تشغيلة بـ header واحد، والواقع بيطلع بالـ status، و exit code صح.
+
+~~~powershell monitor.ps1
+# monitor.ps1: افحص كل لينك في urls.txt وسجّل النتيجة
+param([string]$List = 'urls.txt', [string]$Csv = 'uptime.csv')
+if (-not (Test-Path $List)) { Write-Host "مفيش ملف $List" -ForegroundColor Red; exit 2 }
+$urls = Get-Content $List | ForEach-Object Trim | Where-Object { $_ -and -not $_.StartsWith('#') }
+$rows = foreach ($u in $urls) {
+    $start = Get-Date
+    try {
+        $r = Invoke-WebRequest $u -TimeoutSec 10 -UseBasicParsing -ErrorAction Stop
+        $status = [int]$r.StatusCode
+    } catch {
+        $status = if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+    }
+    [pscustomobject]@{ Time = (Get-Date).ToString('s'); Url = $u; Status = $status; Ms = [int]((Get-Date) - $start).TotalMilliseconds }
+}
+$rows | Export-Csv $Csv -Append -NoTypeInformation
+$down = @($rows | Where-Object { $_.Status -lt 200 -or $_.Status -ge 400 })
+$rows | Format-Table Url, Status, Ms -AutoSize | Out-String -Width 120
+if ($down) { Write-Host "$($down.Count) من $(@($rows).Count) واقع: $($down.Url -join ', ')" -ForegroundColor Red; exit 1 }
+Write-Host "الكل شغال ($(@($rows).Count))" -ForegroundColor Green
+~~~
+
+~~~text urls.txt
+# مواقعي
+http://localhost:45890/health
+
+https://api.github.com/users/octocat
+https://api.github.com/users/no-such-user-zz9q8
+~~~
+
+~~~text الناتج (7.7)
+> .\monitor.ps1 -List nope.txt; $LASTEXITCODE
+مفيش ملف nope.txt
+2
+> .\monitor.ps1; $LASTEXITCODE
+Url                                             Status   Ms
+---                                             ------   --
+http://localhost:45890/health                      200  133
+https://api.github.com/users/octocat               200 3904
+https://api.github.com/users/no-such-user-zz9q8    404 3985
+
+1 من 3 واقع: https://api.github.com/users/no-such-user-zz9q8
+1
+~~~
+
+بعد تشغيلتين: [[uptime.csv]] فيه ٧ سطور (header + ٣ + ٣) و [[Select-String '^"Time"' uptime.csv]] لقى header **واحد**. ولما شلت اللينك الغلط: [[الكل شغال (2)]] و [[$LASTEXITCODE]] = 0.
+
+**كل حتة مهمة:**
+- [[Export-Csv -Append]]: بيكتب الـ header بس لو الملف مش موجود، وبعد كده بيضيف صفوف. هنا [[-Append]] صح لأن الملف ده لوج بيتجمع، عكس الجرد (وحدة الـ Pipeline).
+- [[Status 0]] = مفيش رد خالص، وده بيتحسب واقع زي 404 و 500.
+- [[-UseBasicParsing]]: لازم في 5.1 على ويندوز 11 (درس [[Invoke-RestMethod]]).
+- [[exit 2]] لملف ناقص و [[exit 1]] لموقع واقع: اللي بيشغّل السكربت (Task Scheduler مثلًا) يفرق بين «الأداة نفسها بايظة» و «الموقع واقع».` },
+        { lvl: 'كبير', t: R`deploy بخطوات بتقف عند أول غلطة`, what: R`سكربت [[deploy.ps1]]: يضغط [[dist]] بـ [[Compress-Archive]]، ويتأكد إن بورت 22 بيرد بـ [[Test-NetConnection -InformationLevel Quiet]]، ويرفع بـ [[scp]]، ويفك بـ [[ssh]]، وبعدها health check بـ [[Invoke-RestMethod]]. بعد كل أمر خارجي يبص على [[$LASTEXITCODE]] ويقف لو مش صفر، وكل خطوة سطر في [[deploy.log]]. السيرفر بيتكتب في متغير فوق السكربت. بيجمع الوحدة دي مع «العمليات» و «ملفات وفولدرات».`, done: R`على عنوان وهمي ([[203.0.113.10]]) بيقف عند خطوة البورت برسالة واضحة ومبيحاولش يعمل scp، واللوج آخر سطر فيه الخطوة اللي وقف عندها. وعلى سيرفر حقيقي (أو VM) بيخلص والـ health check بيرد. وتشغيله تاني بيكتب zip جديد فوق القديم من غير error.`, ext: R`احتفظ بآخر ٣ نسخ على السيرفر وزوّد خطوة rollback ترجّع للنسخة اللي قبلها لو الـ health check فشل، وخلّي السيرفر واليوزر في ملف config أو [[~/.ssh/config]] بدل السكربت.`, sol: R`**هتشوف إيه:** كل خطوة بتتسجّل، وأول غلطة بتوقف كل اللي بعدها.
+
+~~~powershell deploy.ps1
+# deploy.ps1: اضغط وارفع وفك واتأكد، ووقف عند أول غلطة
+$Server = '203.0.113.10'          # عنوان السيرفر (ده عنوان توثيق وهمي)
+$User   = 'deploy'
+$Remote = '/var/www/shop'
+$Health = "http://$Server/health"
+$Log    = 'deploy.log'
+function Step($m) { Add-Content $Log ('{0:s} {1}' -f (Get-Date), $m) -Encoding utf8; Write-Host "==> $m" }
+function Fail($m) { Add-Content $Log ('{0:s} FAIL {1}' -f (Get-Date), $m) -Encoding utf8; Write-Host "FAIL: $m" -ForegroundColor Red; exit 1 }
+
+Step 'zip dist'
+if (-not (Test-Path dist)) { Fail 'مفيش فولدر dist (اعمل build الأول)' }
+Compress-Archive -Path dist\* -DestinationPath site.zip -Force
+
+Step "check $Server port 22"
+if (-not (Test-NetConnection $Server -Port 22 -InformationLevel Quiet -WarningAction SilentlyContinue)) { Fail "بورت 22 على $Server مش بيرد" }
+
+Step 'upload'
+scp site.zip "$User@$__{Server}:/tmp/site.zip"
+if ($LASTEXITCODE -ne 0) { Fail "scp خرج بـ $LASTEXITCODE" }
+
+Step 'unpack'
+ssh "$User@$Server" "rm -rf $Remote.new && mkdir -p $Remote.new && unzip -q /tmp/site.zip -d $Remote.new && rm -rf $Remote.old && (mv $Remote $Remote.old || true) && mv $Remote.new $Remote"
+if ($LASTEXITCODE -ne 0) { Fail "ssh خرج بـ $LASTEXITCODE" }
+
+Step 'health'
+try { $null = Invoke-RestMethod $Health -TimeoutSec 10 -ErrorAction Stop } catch { Fail "health check: $($_.Exception.Message)" }
+Step 'done'
+~~~
+
+~~~text الناتج على جهاز التجربة (7.7 و 5.1)
+==> zip dist
+==> check 203.0.113.10 port 22
+==> upload
+Connection closed by 203.0.113.10 port 22
+C:\WINDOWS\System32\OpenSSH\scp.exe: Connection closed
+FAIL: scp خرج بـ 255
+~~~
+
+~~~text deploy.log
+<time> zip dist
+<time> check 203.0.113.10 port 22
+<time> upload
+<time> FAIL scp خرج بـ 255
+~~~
+
+**ليه وقف عند scp مش عند البورت؟** جهاز التجربة عليه VPN بيقبل أي اتصال TCP بنفسه، فـ [[Test-NetConnection]] قال True لعنوان وهمي مفيهوش سيرفر أصلًا. على شبكة عادية الخطوة دي هي اللي بتوقف ([[بورت 22 على 203.0.113.10 مش بيرد]]، بعد حوالي ٢٠ ثانية) ومفيش scp بيتجرّب. والدرس: **True من فحص البورت معناه إن حاجة ردت، مش إن SSH شغال**، وعشان كده كل خطوة بعدها ليها فحص [[$LASTEXITCODE]] لوحدها، وهو اللي مسك الغلطة هنا (255 = كود ssh و scp لأي مشكلة اتصال).
+
+**التأكيدات التانية:** تشغيله تاني كتب [[site.zip]] فوق القديم من غير error ([[-Force]])، ومن غير فولدر [[dist]] وقف في أول خطوة: [[FAIL: مفيش فولدر dist (اعمل build الأول)]]. والخطوات بعد scp (فك الضغط والـ health) من التوثيق، لأن مفيش سيرفر حقيقي في التجربة؛ جرّبها على VM.
+
+**تفاصيل في السكربت:**
+- [[$__{Server}:]]: من غير القوسين PowerShell هيقرا [[$Server:]] كأنه drive أو scope (زي [[$env:]]) ويبوظ.
+- الفك في فولدر [[.new]] وبعدين [[mv]]: الموقع القديم بيفضل شغال لحد آخر لحظة، و [[.old]] نسخة ترجع لها لو الـ health فشل.` },
+        { lvl: 'فكرة', t: R`بوت تنبيهاتك`, what: R`فكّر في حاجة على النت عايز تعرفها أول ما تحصل: سعر حاجة، أو repo نزّل release جديد، أو موقعك وقع. صمّم أداة بتسأل الـ API بتاعها وتقارن بآخر مرة (اللي محفوظة في ملف JSON) وتنبّهك لو فيه جديد. انت اللي بتختار المصدر وشكل التنبيه.`, done: R`أول تشغيلة بتحفظ الحالة، والتانية من غير تغيير مبتطبعش حاجة، ولما تغيّر الملف المحفوظ بإيدك عشان تمثّل تغيير، الأداة بتنبّهك.`, ext: R`ابعت التنبيه لـ webhook (Discord أو Slack أو Telegram) بـ [[Invoke-RestMethod -Method Post]]، وخلّي التوكن في متغير بيئة مش في الملف، وبعد وحدة المهام المجدولة شغّلها كل ساعة.`, sol: R`**نسخة نموذجية:** بتراقب آخر release لـ repo على GitHub.
+
+~~~powershell release-watch.ps1
+# release-watch.ps1: نبّهني لما repo ينزّل release جديد
+param([string]$Repo = 'PowerShell/PowerShell', [string]$State = 'release-state.json')
+try { $latest = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest" -TimeoutSec 30 -ErrorAction Stop }
+catch { Write-Host "مقدرتش أسأل GitHub: $($_.Exception.Message)" -ForegroundColor Yellow; exit 1 }   # من غير ما ألمس الحالة
+$now = [pscustomobject]@{ repo = $Repo; tag = $latest.tag_name; published = $latest.published_at; checked = (Get-Date).ToString('s') }
+if (Test-Path $State) {
+    $old = Get-Content $State -Raw | ConvertFrom-Json
+    if ($old.tag -ne $now.tag) { Write-Host "جديد في $__{Repo}: $($old.tag) -> $($now.tag)" -ForegroundColor Green }
+} else { "أول مرة: حفظت $($now.tag)" }
+$now | ConvertTo-Json | Set-Content $State
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ <tag> = رقم آخر نسخة وقت التشغيل)
+> .\release-watch.ps1 -Repo no-such-owner-zz9/none
+مقدرتش أسأل GitHub: Response status code does not indicate success: 404 (Not Found).
+(exit 1، ومفيش ملف حالة اتعمل)
+> .\release-watch.ps1
+أول مرة: حفظت <tag>
+> .\release-watch.ps1
+(ولا سطر)
+> (غيّرت tag في الملف لـ v0.0.1) .\release-watch.ps1
+جديد في PowerShell/PowerShell: v0.0.1 -> <tag>
+~~~
+
+**غلطة حصلت في أول نسخة:** مكانش فيه try/catch، و GitHub عدّى الـ timeout (20 ثانية) مرة، فالسكربت كتب حالة فيها [[tag]] فاضي، والتشغيلة اللي بعدها قالت «جديد: -> v7.x» وهو مش جديد. القاعدة: لو السؤال فشل، **متكتبش الحالة**. والـ catch بيطبع بالأصفر ويخرج بـ 1 قبل سطر [[Set-Content]].
+
+«خليه بتاعك»: لستة repos من ملف، أو تنبيه toast، أو تشغيله كل ساعة بـ Task Scheduler. ولو هتسأل كتير زوّد token في header ([[-Headers @{ Authorization = "Bearer $env:GH_TOKEN" }]]) لأن GitHub بيسمح بـ ٦٠ طلب في الساعة من غير token.` },
       ],
       items: [
         {
@@ -27,9 +293,52 @@ Test-NetConnection 203.0.113.10 -Port 22
 Test-NetConnection localhost -Port 5432`,
           try: "اختبر إن بورت 22 و 443 مفتوحين على سيرفرك.",
           practice: [
-            { lvl: 'سريع', t: R`[[Test-NetConnection github.com -Port 443]].`, done: R`فيه سطر [[TcpTestSucceeded : True]] لو النت شغال، ومعاه [[RemoteAddress]] بالـ IP اللي الاسم اتحوّل له.` },
-            { lvl: 'تطبيق', t: R`[[Test-NetConnection 127.0.0.1 -Port 45871 -InformationLevel Quiet]] على بورت محدش سامع عليه.`, done: R`بيطبع تحذير [[TCP connect to (127.0.0.1 : 45871) failed]] وبعده [[False]] بس، في حوالي ثانيتين. ومع [[-WarningAction SilentlyContinue]] بيطبع [[False]] لوحدها، وده اللي تحطه في [[if]].` },
-            { lvl: 'تحدي', t: R`افحص ٣ بورتات على سيرفر في جدول: [[22, 80, 443 | ForEach-Object { [pscustomobject]@{ Port = $_; Open = (Test-NetConnection github.com -Port $_ -InformationLevel Quiet -WarningAction SilentlyContinue) } }]].`, done: R`جدول ٣ سطور بعمودين Port و Open، و 443 قصاده True. وجرّب نفس السطر على [[127.0.0.1]]: البورتات اللي محدش سامع عليها بتطلع False، وكل واحدة بتاخد حوالي ثانيتين.` },
+            { lvl: 'سريع', t: R`[[Test-NetConnection github.com -Port 443]].`, done: R`فيه سطر [[TcpTestSucceeded : True]] لو النت شغال، ومعاه [[RemoteAddress]] بالـ IP اللي الاسم اتحوّل له.`, sol: R`~~~powershell
+Test-NetConnection github.com -Port 443
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ عنوان الجهاز واسم الكارت اتغيّروا، وعنوان github بيتغيّر)
+ComputerName     : github.com
+RemoteAddress    : 20.26.156.215
+RemotePort       : 443
+InterfaceAlias   : Wi-Fi
+SourceAddress    : 192.168.1.65
+TcpTestSucceeded : True
+~~~
+
+**اقرا الناتج:** [[RemoteAddress]] العنوان اللي الاسم اتحوّل له (يعني الـ DNS اشتغل)، و [[SourceAddress]] عنوان جهازك على الكارت اللي خرج منه الاتصال، و [[TcpTestSucceeded : True]] = اتصال TCP اتعمل على البورت. 443 = HTTPS، فلو ده True والمتصفح مش فاتح الموقع، المشكلة مش في الشبكة. [[tnc]] اختصار [[Test-NetConnection]]، والأمر ده في ويندوز بس (موديول [[NetTCPIP]]).` },
+            { lvl: 'تطبيق', t: R`[[Test-NetConnection 127.0.0.1 -Port 45871 -InformationLevel Quiet]] على بورت محدش سامع عليه.`, done: R`بيطبع تحذير [[TCP connect to (127.0.0.1 : 45871) failed]] وبعده [[False]] بس، في حوالي ثانيتين. ومع [[-WarningAction SilentlyContinue]] بيطبع [[False]] لوحدها، وده اللي تحطه في [[if]].`, sol: R`~~~powershell
+Test-NetConnection 127.0.0.1 -Port 45871 -InformationLevel Quiet
+Test-NetConnection 127.0.0.1 -Port 45871 -InformationLevel Quiet -WarningAction SilentlyContinue
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الأول خد 2.1 ثانية)
+WARNING: TCP connect to (127.0.0.1 : 45871) failed
+False
+False
+~~~
+
+**ليه:** [[-InformationLevel Quiet]] بيرجّع True أو False بس بدل الجدول، فينفع في [[if]] على طول. والـ WARNING بيطلع على stream التحذيرات (مش الناتج)، فـ [[-WarningAction SilentlyContinue]] بيخفيه ويسيب الـ False. الثانيتين دول وقت المحاولة: على الجهاز نفسه البورت المقفول بيرفض بسرعة، وعلى جهاز بعيد بيتجاهل ممكن تستنى أكتر من ٢٠ ثانية.` },
+            { lvl: 'تحدي', t: R`افحص ٣ بورتات على سيرفر في جدول: [[22, 80, 443 | ForEach-Object { [pscustomobject]@{ Port = $_; Open = (Test-NetConnection github.com -Port $_ -InformationLevel Quiet -WarningAction SilentlyContinue) } }]].`, done: R`جدول ٣ سطور بعمودين Port و Open، و 443 قصاده True. وجرّب نفس السطر على [[127.0.0.1]]: البورتات اللي محدش سامع عليها بتطلع False، وكل واحدة بتاخد حوالي ثانيتين.`, sol: R`~~~powershell
+22, 80, 443 | ForEach-Object { [pscustomobject]@{ Port = $_; Open = (Test-NetConnection github.com -Port $_ -InformationLevel Quiet -WarningAction SilentlyContinue) } }
+22, 80, 443 | ForEach-Object { [pscustomobject]@{ Port = $_; Open = (Test-NetConnection 127.0.0.1 -Port $_ -InformationLevel Quiet -WarningAction SilentlyContinue) } }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Port Open
+---- ----
+  22 True
+  80 True
+ 443 True
+
+Port  Open
+----  ----
+  22 False
+  80 False
+ 443 False
+~~~
+
+**ليه:** [[[pscustomobject]@{ }]] بيعمل صف بعمودين لكل بورت، فالناتج جدول بدل تلات أسطر True/False مش عارف مين مين. github فاتح 22 (git عن طريق SSH) و 80 (بيحوّل لـ HTTPS) و 443. والجدول التاني خد 6.2 ثانية: كل بورت مقفول حوالي ثانيتين، وده سبب إن فحص بورتات كتير على سيرفرات بعيدة بيبقى بطيء (الحل الموازي في وحدة الـ jobs).` },
           ],
           deep: {
             why: R`قبل ما تقعد ساعة تدوّر في الكود ليه التطبيق مش واصل لقاعدة البيانات أو للسيرفر، اتأكد إن الاتصال نفسه شغال. Test-NetConnection بيجاوب في سطر: الجهاز بيرد؟ والبورت مفتوح؟ زي ping و [[nc -zv]] مع بعض.`,
@@ -190,11 +499,92 @@ Invoke-RestMethod -Uri http://localhost:3000/api/users -Method Post -ContentType
 Invoke-WebRequest https://example.com/file.zip -OutFile file.zip`,
           try: "هات بيانات GitHub بتاعك واطبع عدد الـ repos.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[(irm https://api.github.com/users/octocat).public_repos]].`, done: R`رقم واحد، ونفس الرقم في صفحة octocat على GitHub. وتقدر تكتب [[.login]] أو [[.created_at]] من غير ما تفك JSON بإيدك.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** امسك 404: [[try { irm https://api.github.com/users/no-such-user-zz9q8 } catch { [int]$_.Exception.Response.StatusCode; $_.Exception.GetType().Name }]].`, done: R`بيطبع [[404]] في النسختين، بس نوع الـ exception مختلف: [[HttpResponseException]] في 7 و [[WebException]] في 5.1. فلو بتمسك نوع معيّن في catch، السكربت مش هيشتغل نفس الشكل في الاتنين.` },
-            { lvl: 'تحدي', t: R`**ابني:** ابعت POST بـ JSON مبني من hashtable: [[$r = irm https://httpbin.org/post -Method Post -ContentType 'application/json' -Body (@{ name = 'test' } | ConvertTo-Json)]] واقرا [[$r.json.name]]. ولو في 7 جرّب [[-SkipHttpErrorCheck -StatusCodeVariable sc]] على الـ 404 اللي فات.`, done: R`[[$r.json.name]] بيطبع [[test]] (السيرفر رجّعلك اللي بعته). وفي 7 [[$sc]] بيبقى [[404]] من غير catch، وفي 5.1 الـ parameters دي مش موجودة أصلًا.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[irm https://api.github.com/search/repositories?q=powershell&per_page=3]] من غير علامات تنصيص. شغّله في 5.1 وفي 7، وصلّحه.`, done: R`5.1 بيرفض قبل ما يبعت حاجة: [[The ampersand (&) character is not allowed.]]. و 7 أخطر: [[&]] بتشغّل اللي قبلها كـ background job، والباقي [[per_page=3]] بيطلع [[is not recognized]]. والتصليح علامات تنصيص حوالين الـ URL كله، والناتج فيه [[items]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** نفس الـ URL [[https://api.github.com/users/octocat]] بـ [[Invoke-RestMethod]] وبـ [[Invoke-WebRequest -UseBasicParsing]]: اطبع [[.GetType().Name]] لكل واحد، و [[.StatusCode]] للتاني. وبعدين جرّب [[Invoke-WebRequest]] من غير [[-UseBasicParsing]] في 5.1.`, done: R`irm رجّع [[PSCustomObject]] (البيانات نفسها)، و iwr رجّع [[BasicHtmlWebResponseObject]] فيه [[StatusCode]] [[200]] و [[Content]] نص JSON لسه محتاج [[ConvertFrom-Json]]. و 5.1 من غير UseBasicParsing وقع بـ [[Object reference not set to an instance of an object.]] على ويندوز 11.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[(irm https://api.github.com/users/octocat).public_repos]].`, done: R`رقم واحد، ونفس الرقم في صفحة octocat على GitHub. وتقدر تكتب [[.login]] أو [[.created_at]] من غير ما تفك JSON بإيدك.`, sol: R`~~~powershell
+(irm https://api.github.com/users/octocat).public_repos
+$u = irm https://api.github.com/users/octocat
+$u.login; $u.created_at
+~~~
+
+~~~text الناتج (7.7)
+8
+octocat
+01/25/2011 18:44:36
+~~~
+
+**ليه:** [[irm]] = [[Invoke-RestMethod]]: بيبعت الطلب، ولو الرد JSON بيحوّله لـ object على طول، فتكتب [[.public_repos]] زي أي خاصية. لاحظ [[created_at]]: 7 حوّل النص لـ [[DateTime]] لوحده وعرضه بصيغة الجهاز، و 5.1 سابه نص زي ما هو [[2011-01-25T18:44:36Z]]. فلو هتقارن تواريخ في سكربت للاتنين، حوّل بنفسك: [[[datetime]$u.created_at]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** امسك 404: [[try { irm https://api.github.com/users/no-such-user-zz9q8 } catch { [int]$_.Exception.Response.StatusCode; $_.Exception.GetType().Name }]].`, done: R`بيطبع [[404]] في النسختين، بس نوع الـ exception مختلف: [[HttpResponseException]] في 7 و [[WebException]] في 5.1. فلو بتمسك نوع معيّن في catch، السكربت مش هيشتغل نفس الشكل في الاتنين.`, sol: R`~~~powershell
+try { irm https://api.github.com/users/no-such-user-zz9q8 } catch { [int]$_.Exception.Response.StatusCode; $_.Exception.GetType().Name }
+~~~
+
+~~~text الناتج في 7.7
+404
+HttpResponseException
+~~~
+
+~~~text الناتج في 5.1
+404
+WebException
+~~~
+
+**ليه:** [[irm]] بيعتبر أي رد 4xx أو 5xx error، فلازم [[try/catch]]. الرد نفسه جوه [[$_.Exception.Response]]، و [[[int]]] بيحوّل [[NotFound]] لـ 404. 7 مبني على [[HttpClient]] فالـ exception نوعه [[Microsoft.PowerShell.Commands.HttpResponseException]]، و 5.1 على [[WebRequest]] القديم فنوعه [[System.Net.WebException]]. فـ [[catch [System.Net.WebException] { }]] هيمسك في 5.1 بس. الآمن للاتنين: [[catch { }]] عادي وتقرا [[.Response.StatusCode]].` },
+            { lvl: 'تحدي', t: R`**ابني:** ابعت POST بـ JSON مبني من hashtable: [[$r = irm https://httpbin.org/post -Method Post -ContentType 'application/json' -Body (@{ name = 'test' } | ConvertTo-Json)]] واقرا [[$r.json.name]]. ولو في 7 جرّب [[-SkipHttpErrorCheck -StatusCodeVariable sc]] على الـ 404 اللي فات.`, done: R`[[$r.json.name]] بيطبع [[test]] (السيرفر رجّعلك اللي بعته). وفي 7 [[$sc]] بيبقى [[404]] من غير catch، وفي 5.1 الـ parameters دي مش موجودة أصلًا.`, sol: R`~~~powershell
+$r = irm https://httpbin.org/post -Method Post -ContentType 'application/json' -Body (@{ name = 'test' } | ConvertTo-Json)
+$r.json.name
+# 7 بس:
+$x = irm https://api.github.com/users/no-such-user-zz9q8 -SkipHttpErrorCheck -StatusCodeVariable sc
+"$sc $($x.message)"
+~~~
+
+~~~text الناتج (7.7)
+test
+404 Not Found
+~~~
+
+~~~text الناتج في 5.1 (أول سطر test، والجزء التاني)
+A parameter cannot be found that matches parameter name 'SkipHttpErrorCheck'.
+~~~
+
+**ليه:** httpbin.org بيرجّعلك اللي بعته في [[json]]، فده بيأكد إن الـ body اتبعت JSON صح. [[ConvertTo-Json]] بيحوّل الـ hashtable لنص JSON، و [[-ContentType]] بيقول للسيرفر يقراه كـ JSON. و [[-SkipHttpErrorCheck]] (7.0+) بيخلّي 404 رد عادي مش error، و [[-StatusCodeVariable sc]] بيحط الكود في [[$sc]] (من غير [[$]] في الاسم). والرد [[message]] جه من GitHub نفسه.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[irm https://api.github.com/search/repositories?q=powershell&per_page=3]] من غير علامات تنصيص. شغّله في 5.1 وفي 7، وصلّحه.`, done: R`5.1 بيرفض قبل ما يبعت حاجة: [[The ampersand (&) character is not allowed.]]. و 7 أخطر: [[&]] بتشغّل اللي قبلها كـ background job، والباقي [[per_page=3]] بيطلع [[is not recognized]]. والتصليح علامات تنصيص حوالين الـ URL كله، والناتج فيه [[items]].`, sol: R`**الشكل الغلط** (من التوثيق والرسايل اللي في الدرس؛ ماشغّلناهوش في 7 لأن الـ [[&]] بتشغّل نص الأمر كـ background job):
+
+~~~powershell
+irm https://api.github.com/search/repositories?q=powershell&per_page=3
+~~~
+
+5.1 بيرفض السطر وهو بيقراه ([[The ampersand (&) character is not allowed.]])، و 7 بيعتبر [[&]] آخر الأمر = شغّله في الخلفية، والباقي [[per_page=3]] أمر لوحده مش موجود.
+
+**التصليح:**
+
+~~~powershell
+$r = irm 'https://api.github.com/search/repositories?q=powershell&per_page=3'
+"items=$(@($r.items).Count) total>0=$($r.total_count -gt 0)"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+items=3 total>0=True
+~~~
+
+**ليه:** [[&]] في PowerShell ليها معنى (تشغيل أمر، أو background في 7)، وعلامات التنصيص بتخلّي الـ URL كله نص واحد. القاعدة: أي URL فيه [[?]] أو [[&]] حطه بين single quotes. ولو فيه متغيرات: [["https://api.github.com/users/$user/repos?per_page=100"]] بين double quotes.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** نفس الـ URL [[https://api.github.com/users/octocat]] بـ [[Invoke-RestMethod]] وبـ [[Invoke-WebRequest -UseBasicParsing]]: اطبع [[.GetType().Name]] لكل واحد، و [[.StatusCode]] للتاني. وبعدين جرّب [[Invoke-WebRequest]] من غير [[-UseBasicParsing]] في 5.1.`, done: R`irm رجّع [[PSCustomObject]] (البيانات نفسها)، و iwr رجّع [[BasicHtmlWebResponseObject]] فيه [[StatusCode]] [[200]] و [[Content]] نص JSON لسه محتاج [[ConvertFrom-Json]]. و 5.1 من غير UseBasicParsing وقع بـ [[Object reference not set to an instance of an object.]] على ويندوز 11.`, sol: R`~~~powershell
+$a = irm https://api.github.com/users/octocat
+$b = Invoke-WebRequest https://api.github.com/users/octocat -UseBasicParsing
+$a.GetType().Name; $b.GetType().Name; $b.StatusCode; $b.Content.GetType().Name
+($b.Content | ConvertFrom-Json).login
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+PSCustomObject
+BasicHtmlWebResponseObject
+200
+String
+octocat
+~~~
+
+~~~text 5.1 من غير -UseBasicParsing (ويندوز 11)
+Invoke-WebRequest : Object reference not set to an instance of an object.
+~~~
+
+**ليه:** [[irm]] بيرجّع البيانات بس، و [[iwr]] بيرجّع الرد كله: [[StatusCode]] و [[Headers]] و [[Content]] (نص). استخدم [[iwr]] لما تحتاج الكود أو الـ headers (مشروع uptime في الوحدة دي)، و [[irm]] لما تحتاج البيانات. وفي 5.1، [[iwr]] من غير [[-UseBasicParsing]] بيحاول يستخدم محرك Internet Explorer عشان يفك الـ HTML، و IE مش موجود في ويندوز 11، فبيقع. في 7 [[-UseBasicParsing]] ملوش تأثير (دايمًا basic)، فاكتبه دايمًا لو السكربت للاتنين.` },
           ],
           deep: {
             why: R`بتختبر API عملته، أو سكربت محتاج يجيب بيانات من GitHub أو يبعت رسالة لـ webhook. Invoke-RestMethod زي curl، بس الرد JSON بيرجع object على طول تقرا منه بالنقطة من غير jq.`,
@@ -349,9 +739,55 @@ ssh root@203.0.113.10
 scp .\dist.zip root@203.0.113.10:/var/www/`,
           try: "ادخل سيرفرك من PowerShell مباشرة.",
           practice: [
-            { lvl: 'سريع', t: R`[[ssh -V]] و [[(Get-Command ssh).Source]].`, done: R`سطر بيبدأ بـ [[OpenSSH_]] ومعاه رقم النسخة، والمسار بيقولك أنهي ssh بيشتغل (اللي جاي مع ويندوز في [[System32\OpenSSH]] أو اللي جاي مع Git).` },
-            { lvl: 'تطبيق', t: R`اعمل مفتاح تجريبي في فولدر lab مش في [[.ssh]]: [[ssh-keygen -t ed25519 -f .\test_key -C 'test@lab']] (اضغط Enter مرتين للباسورد)، وبعدين [[ssh-keygen -lf .\test_key.pub]].`, done: R`فيه ملفين [[test_key]] و [[test_key.pub]]، والـ pub بيبدأ بـ [[ssh-ed25519]]، و [[-lf]] بيطبع سطر فيه [[256 SHA256:]] والـ comment و [[(ED25519)]]. وخد بالك: [[-N '']] في 5.1 بيطلع [[Too many arguments.]] لأنه بيشيل الـ argument الفاضي، فسيبه يسألك.` },
-            { lvl: 'تحدي', t: R`اعرف ssh هيعمل إيه قبل ما يتصل: [[ssh -G 203.0.113.10]] بيطبع الإعدادات النهائية من غير اتصال. ودوّر فيها على [[user]] و [[port]] و [[identityfile]].`, done: R`فيه سطر [[hostname 203.0.113.10]] و [[port 22]]، و [[user]] قيمته اسم يوزر ويندوز بتاعك (لأنك ماكتبتش [[root@]])، و [[identityfile]] فيه المفاتيح اللي هيجرّبها بالترتيب. ولو كتبت [[root@203.0.113.10]] السطر بيتغيّر لـ [[user root]].` },
+            { lvl: 'سريع', t: R`[[ssh -V]] و [[(Get-Command ssh).Source]].`, done: R`سطر بيبدأ بـ [[OpenSSH_]] ومعاه رقم النسخة، والمسار بيقولك أنهي ssh بيشتغل (اللي جاي مع ويندوز في [[System32\OpenSSH]] أو اللي جاي مع Git).`, sol: R`~~~powershell
+ssh -V
+(Get-Command ssh).Source
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+OpenSSH_for_Windows_9.5p2, LibreSSL 3.8.2
+C:\WINDOWS\System32\OpenSSH\ssh.exe
+~~~
+
+**ليه:** [[-V]] (كبيرة) بيطبع النسخة ويخرج من غير اتصال. ويندوز 10 و 11 جايين بـ OpenSSH client جاهز في [[System32\OpenSSH]]. ولو عندك Git for Windows، فيه ssh تاني في [[C:\Program Files\Git\usr\bin]]، وأنهي واحد بيشتغل حسب ترتيب الـ PATH. ده مهم لأن مفاتيح [[ssh-agent]] بتاعة ويندوز مش بيشوفها ssh بتاع Git والعكس.` },
+            { lvl: 'تطبيق', t: R`اعمل مفتاح تجريبي في فولدر lab مش في [[.ssh]]: [[ssh-keygen -t ed25519 -f .\test_key -C 'test@lab']] (اضغط Enter مرتين للباسورد)، وبعدين [[ssh-keygen -lf .\test_key.pub]].`, done: R`فيه ملفين [[test_key]] و [[test_key.pub]]، والـ pub بيبدأ بـ [[ssh-ed25519]]، و [[-lf]] بيطبع سطر فيه [[256 SHA256:]] والـ comment و [[(ED25519)]]. وخد بالك: [[-N '']] في 5.1 بيشيل الـ argument الفاضي: لو في النص بيطلع [[Too many arguments.]]، ولو في الآخر [[option requires an argument -- N]]. فسيبه يسألك، أو استخدم 7.`, sol: R`~~~powershell
+ssh-keygen -t ed25519 -f .\test_key -C 'test@lab'
+# Enter مرتين (من غير باسورد، للتجربة بس)
+ssh-keygen -lf .\test_key.pub
+Get-Content .\test_key.pub
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ المفتاح والبصمة بيتغيّروا كل مرة)
+256 SHA256:<fingerprint> test@lab (ED25519)
+ssh-ed25519 <key> test@lab
+~~~
+
+**ليه:** [[-t ed25519]] نوع المفتاح الحديث والقصير، و [[-f]] مكان الملف (هنا في الـ lab عشان منلمسش [[~\.ssh]] بتاعك)، و [[-C]] تعليق بيتكتب في آخر المفتاح العام. الملف من غير امتداد هو المفتاح **الخاص** (مايتبعتش لحد)، و [[.pub]] العام اللي بيتحط على السيرفر. [[-lf]] بيطبع البصمة: ٢٥٦ bit و SHA256، وده اللي بتقارنه لما سيرفر يسألك «are you sure».
+
+**فخ [[-N '']] (اتجرّب):** في 7 [[-N '']] شغال (المفتاح اتعمل من غير سؤال). في 5.1 الـ argument الفاضي بيتشال: [[ssh-keygen -t ed25519 -N '' -f .\k3 -C x]] طلّع [[Too many arguments.]]، ولو [[-N '']] آخر حاجة طلّع [[option requires an argument -- N]]. في الحالتين ولا ملف اتعمل.
+
+امسح ملفات التجربة بعدها: [[Remove-Item .\test_key*]].` },
+            { lvl: 'تحدي', t: R`اعرف ssh هيعمل إيه قبل ما يتصل: [[ssh -G 203.0.113.10]] بيطبع الإعدادات النهائية من غير اتصال. ودوّر فيها على [[user]] و [[port]] و [[identityfile]].`, done: R`فيه سطر [[hostname 203.0.113.10]] و [[port 22]]، و [[user]] قيمته اسم يوزر ويندوز بتاعك (لأنك ماكتبتش [[root@]])، و [[identityfile]] فيه المفاتيح اللي هيجرّبها بالترتيب. ولو كتبت [[root@203.0.113.10]] السطر بيتغيّر لـ [[user root]].`, sol: R`~~~powershell
+ssh -G 203.0.113.10 | Select-String '^(hostname|port|user|identityfile) '
+ssh -G root@203.0.113.10 | Select-String '^user '
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ اسم اليوزر اتغيّر)
+user student
+hostname 203.0.113.10
+port 22
+identityfile ~/.ssh/id_rsa
+identityfile ~/.ssh/id_ecdsa
+identityfile ~/.ssh/id_ecdsa_sk
+identityfile ~/.ssh/id_ed25519
+identityfile ~/.ssh/id_ed25519_sk
+identityfile ~/.ssh/id_xmss
+identityfile ~/.ssh/id_dsa
+
+user root
+~~~
+
+**ليه:** [[-G]] بيطبع الإعدادات النهائية بعد ما يقرا [[~/.ssh/config]] والقيم الافتراضية، ويخرج من غير ما يتصل. [[user]] = يوزر ويندوز لأنك ماكتبتش [[user@]]، وده أشهر سبب لـ «Permission denied» أول مرة. و [[identityfile]] المفاتيح اللي هيجرّبها بالترتيب لو موجودة. لو عندك [[Host]] في الـ config، [[ssh -G اسمه]] بيوريك هل الإعدادات بتاعته اتطبقت فعلًا. ([[203.0.113.10]] عنوان توثيق محجوز للأمثلة.)` },
           ],
           deep: {
             why: R`ويندوز ١٠ و ١١ فيهم SSH client مبني جوه (OpenSSH)، فبتدخل سيرفرات لينكس وترفع ملفات من PowerShell على طول من غير PuTTY ولا WinSCP.`,
