@@ -5,12 +5,452 @@ MORE("bash", [
       l: 3,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`عدّاد الامتدادات`, what: R`[[ext-count.sh DIR]]: [[find "$DIR" -type f -print0]] و [[while read -d '']] (درس ٤)، والامتداد بـ [[$__{f##*.}]]، والعد في [[declare -A]] (درس ٨)، والطباعة مترتبة من الأكتر.`, done: R`رقم [[js]] اللي طلع نفس [[find DIR -type f -name '*.js' | wc -l]]، وملف اسمه فيه مسافة اتعد صح، وملف من غير امتداد بيتعد تحت اسم واضح زي [[(none)]] مش باسم الملف كله.` },
-        { lvl: 'صغير', t: R`مكتبة log و die`, what: R`[[~/bin/lib/common.sh]] فيه [[log]] و [[warn]] و [[die]] و [[need]] (دروس ٥ و ٦)، وسكربتين بيعملوله source بـ [[SCRIPT_DIR]]، والمكتبة بترفض تتشغّل لوحدها.`, done: R`[[cd /tmp && ~/bin/a.sh]] شغال، و [[bash ~/bin/lib/common.sh; echo $?]] بيطبع رسالة و 1، و [[need nosuchtool]] جوه السكربت بيوقفه برسالة [[missing: nosuchtool]].` },
-        { lvl: 'متوسط', t: R`users.csv لسكربت حسابات`, what: R`[[csv-to-users.sh users.csv]]: بيقرا [[name,email,group]] بـ [[while IFS=, read -r]] (درس ٣)، ويعدّي الـ header والسطور الفاضية وآخر سطر من غير newline، ويفحص الإيميل بـ =~، ويكتب في [[create-users.sh]] سطر [[useradd]] لكل سطر سليم بـ [[printf '%q']] (مش بيشغّلهم)، والسطور الغلط في stderr برقم السطر. اللستة في array (درس ٧).`, done: R`ملف فيه ٥ سطور منهم ٢ إيميلهم غلط: [[create-users.sh]] فيه ٣ سطور، و stderr فيه رقمين السطور الغلط، و [[bash -n create-users.sh]] مبيطبعش أخطاء، واسم فيه مسافة متحاط بين علامات تنصيص صح.` },
-        { lvl: 'متوسط', t: R`لقّي الملفات المتكررة`, what: R`[[dupes.sh DIR]]: [[find -print0]] و [[md5sum]] لكل ملف (درس ٤)، و [[declare -A]] من الـ hash للأسامي (درس ٨)، ويطبع كل مجموعة ملفات نفس المحتوى، والحجم اللي هيتوفّر لو مسحت النسخ.`, done: R`ملفين نفس المحتوى بأسامي مختلفة (واحد فيه مسافة) بيطلعوا في مجموعة واحدة، والملفات اللي مالهاش نسخة مبتتطبعش، وعدد المجموعات نفس [[find DIR -type f -exec md5sum {} + | sort | uniq -w32 -d | wc -l]].` },
-        { lvl: 'كبير', t: R`فاحص سيرفرات من ملف إعدادات`, what: R`[[servers.conf]] كل سطر فيه [[name host port]] وفيه تعليقات بـ [[#]] وسطور فاضية. [[check-servers.sh]] بيقراه بـ while read، ولكل سيرفر فانكشن [[check_tcp]] بتجرّب البورت بـ [[timeout 3 bash -c "echo > /dev/tcp/$host/$port"]] وترجع 0 أو 1، والنتايج في [[declare -A]]، وفي الآخر جدول مترتب وعدد الواقعين. log و die من المكتبة اللي عملتها ([[source]]). وبيكتب سطر لكل تشغيلة في [[~/logs/servers.log]]، و exit code = عدد الواقعين (بحد أقصى 100). وزوّد [[set -euo pipefail]] لما توصل للدرس بتاعه، وخد بالك من [[((n++))]].`, done: R`٥ سيرفرات منهم واحد بورته مقفول: الجدول فيه DOWN واحد و [[echo $?]] بيطبع 1. البورت المقفول على localhost بيطلع DOWN على طول، و host مبيردش خالص (زي [[10.255.255.1]]) بيطلع DOWN بعد ٣ ثواني ومبيعلّقش السكربت. سطر تعليق أو سطر فاضي في الملف مبيتفحصش. وسطر ناقص البورت بيطلع تحذير برقم السطر ومبيوقّفش الباقي.`, ext: R`خلّيه يفحص بالتوازي ([[&]] و [[wait]])، ويقبل [[-f FILE]]، ويبعت تنبيه بس لما الحالة تتغير (زي site-check).` },
-        { lvl: 'فكرة', t: R`أتمت حاجة بتعملها على كل ملف`, what: R`فكّر في حاجة بتعملها على ملفات كتير بإيدك: تغيير أسامي، تصغير، نقل، تحويل، عدّ، مقارنة. اكتبها كفانكشنز في مكتبة، ولوب آمن بـ find -print0، ولستات بدل متغيرات متكررة.`, done: R`السكربت شغال على فولدر فيه أسامي بمسافات وفولدرات جوه فولدرات من غير ما يبوّظ حاجة، وفيه وضع تجربة بيطبع بس.`, ext: R`زوّد ملخص في الآخر (كام ملف اتعمل واتعدّى وفشل) بـ declare -A، و exit code غير صفر لو فيه فشل.` },
+        { lvl: 'صغير', t: R`عدّاد الامتدادات`, what: R`[[ext-count.sh DIR]]: [[find "$DIR" -type f -print0]] و [[while read -d '']] (درس ٤)، والامتداد بـ [[$__{f##*.}]]، والعد في [[declare -A]] (درس ٨)، والطباعة مترتبة من الأكتر.`, done: R`رقم [[js]] اللي طلع نفس [[find DIR -type f -name '*.js' | wc -l]]، وملف اسمه فيه مسافة اتعد صح، وملف من غير امتداد بيتعد تحت اسم واضح زي [[(none)]] مش باسم الملف كله.`, sol: R`~~~bash ext-count.sh
+#!/usr/bin/env bash
+# ext-count.sh DIR: how many files of each extension, most first
+if [[ ! -d $__{1:-} ]]; then
+  echo "Usage: ext-count.sh DIR" >&2
+  exit 2
+fi
+declare -A n
+while IFS= read -r -d '' f; do
+  b=$__{f##*/}                                  # the name only: a dot in a folder name doesn't count
+  if [[ $__{b#.} == *.* ]]; then ext=$__{b##*.}; else ext="(none)"; fi
+  n[$ext]=$(( $__{n[$ext]:-0} + 1 ))
+done < <(find "$1" -type f -print0)
+for e in "$__{!n[@]}"; do
+  printf '%6d %s\n' "$__{n[$e]}" "$e"
+done | sort -rn
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ proj فيه 4 ملفات js منهم "my app/main file.js"، و Makefile و LICENSE و .git/config و docs/v1.2/notes)
+$ bash ext-count.sh proj
+     4 js
+     4 (none)
+     2 md
+     1 css
+$ find proj -type f -name '*.js' | wc -l
+4
+$ bash ext-count.sh; echo "exit=$?"
+Usage: ext-count.sh DIR
+exit=2
+~~~
+
+**هتشوف إيه:** [[js]] 4 زي find + wc بالظبط (ومنهم [[main file.js]] اللي في فولدر فيه مسافة)، و [[(none)]] 4: [[Makefile]] و [[LICENSE]] و [[config]] و [[notes]]، مترتبين من الأكتر. ومن غير فولدر: Usage و 2.
+
+**كل جزء بيعمل إيه:**
+- **[[find "$1" -type f -print0]] و [[read -r -d '']]:** كل اسم كامل مهما كان فيه (درس «find -print0 | while read»)، و [[< <(...)]] عشان الـ array يفضل في نفس الشيل.
+- **[[b=$__{f##*/}]] الأول:** الامتداد من اسم الملف بس.
+- **[[$__{b#.} == *.*]]:** فيه نقطة بعد ما نشيل نقطة البداية؟ يبقى فيه امتداد. [[.gitignore]] كده مالوش امتداد.
+- **[[n[$ext]=$(( $__{n[$ext]:-0} + 1 ))]]:** العدّ في [[declare -A]].
+- **[[printf '%6d %s\n' ... | sort -rn]]:** العدد الأول بعرض ثابت، و sort يرتب بالرقم من الأكبر.
+
+**الغلطة الشائعة:** تاخد الامتداد من المسار الكامل. فولدر فيه نقطة ([[v1.2]]) يخلّي ملف من غير امتداد يتعد تحت امتداد غريب:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ f="proj/docs/v1.2/notes"; echo "$__{f##*.}"
+2/notes
+$ b=$__{f##*/}; echo "$b"
+notes
+~~~` },
+        { lvl: 'صغير', t: R`مكتبة log و die`, what: R`[[~/bin/lib/common.sh]] فيه [[log]] و [[warn]] و [[die]] و [[need]] (دروس ٥ و ٦)، وسكربتين بيعملوله source بـ [[SCRIPT_DIR]]، والمكتبة بترفض تتشغّل لوحدها.`, done: R`[[cd /tmp && ~/bin/a.sh]] شغال، و [[bash ~/bin/lib/common.sh; echo $?]] بيطبع رسالة و 1، و [[need nosuchtool]] جوه السكربت بيوقفه برسالة [[missing: nosuchtool]].`, sol: R`~~~bash ~/bin/lib/common.sh
+# lib/common.sh: shared helpers. Use it with:  source "$SCRIPT_DIR/lib/common.sh"
+if [[ $__{BASH_SOURCE[0]} == "$0" ]]; then
+  echo "source me, don't run me: source $__{BASH_SOURCE[0]}" >&2
+  exit 1
+fi
+[[ -n $__{_COMMON_LOADED:-} ]] && return 0
+_COMMON_LOADED=1
+echo "common.sh loaded" >&2
+
+log()  { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
+warn() { log "WARN: $*"; }
+die()  { log "ERROR: $*"; exit 1; }
+need() { command -v "$1" > /dev/null || die "missing: $1"; }
+~~~
+
+~~~bash ~/bin/a.sh
+#!/usr/bin/env bash
+SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+log "a.sh: working in $PWD"
+warn "disk at 91%"
+~~~
+
+~~~bash ~/bin/b.sh
+#!/usr/bin/env bash
+SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+need tar
+need nosuchtool
+log "b.sh: never printed"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali، السكربتين بـ chmod +x)
+$ cd /tmp && ~/bin/a.sh; echo "exit=$?"
+common.sh loaded
+[22:12:05] a.sh: working in /tmp
+[22:12:05] WARN: disk at 91%
+exit=0
+$ bash ~/bin/lib/common.sh; echo "exit=$?"
+source me, don't run me: source /home/ali/bin/lib/common.sh
+exit=1
+$ ~/bin/b.sh; echo "exit=$?"
+common.sh loaded
+[22:12:05] ERROR: missing: nosuchtool
+exit=1
+~~~
+
+**هتشوف إيه:** [[a.sh]] من [[/tmp]] لقى المكتبة وطبع log و warn بالوقت. تشغيل المكتبة لوحدها: رسالة و 1. و [[b.sh]] عدّى [[need tar]] ووقف عند [[nosuchtool]] برسالة ERROR و 1، والسطر الأخير مطبعش.
+
+**كل جزء بيعمل إيه:**
+- **[[SCRIPT_DIR]] من [[$__{BASH_SOURCE[0]}]]:** فولدر السكربت الحقيقي، فـ [[source "$SCRIPT_DIR/lib/common.sh"]] بيشتغل من أي مكان.
+- **الحماية في أول المكتبة:** [[$__{BASH_SOURCE[0]} == "$0"]] = اتشغّلت لوحدها، فـ exit 1. و [[_COMMON_LOADED]] عشان source مرتين ميكررش.
+- **[[log]]:** [[printf '[%s] %s\n' "$(date +%T)" "$*" >&2]]: الوقت والرسالة على stderr، فناتج السكربتات الحقيقي على stdout يفضل نضيف.
+- **[[warn]] و [[die]]:** بيبنوا على log. die بيعمل [[exit 1]]، ولأن المكتبة متعملها source فالـ exit بيوقف السكربت اللي نادى die، وده المطلوب.
+- **[[need]]:** [[command -v "$1" > /dev/null || die "missing: $1"]].
+
+**الغلطة الشائعة:** تحط [[set -euo pipefail]] جوه المكتبة. أي سكربت يعملها source هيتغير سلوكه من غير ما يعرف. المكتبة بتعرّف فانكشنز بس، وكل سكربت يختار الـ options بتاعته في أوله.` },
+        { lvl: 'متوسط', t: R`users.csv لسكربت حسابات`, what: R`[[csv-to-users.sh users.csv]]: بيقرا [[name,email,group]] بـ [[while IFS=, read -r]] (درس ٣)، ويعدّي الـ header والسطور الفاضية وآخر سطر من غير newline، ويفحص الإيميل بـ =~، ويكتب في [[create-users.sh]] سطر [[useradd]] لكل سطر سليم بـ [[printf '%q']] (مش بيشغّلهم)، والسطور الغلط في stderr برقم السطر. اللستة في array (درس ٧).`, done: R`ملف فيه ٥ سطور منهم ٢ إيميلهم غلط: [[create-users.sh]] فيه ٣ سطور، و stderr فيه رقمين السطور الغلط، و [[bash -n create-users.sh]] مبيطبعش أخطاء، واسم فيه مسافة متحاط بين علامات تنصيص صح.`, sol: R`~~~bash csv-to-users.sh
+#!/usr/bin/env bash
+# csv-to-users.sh FILE: name,email,group lines -> create-users.sh with one useradd per good line.
+# It only writes the file; read it, then run it yourself with sudo.
+if [[ ! -r $__{1:-} ]]; then
+  echo "Usage: csv-to-users.sh users.csv" >&2
+  exit 2
+fi
+email_re='^[^@ ]+@[^@ ]+\.[a-z]{2,}$'
+cmds=()
+bad=0
+n=0
+while IFS=, read -r name email group || [[ -n $name ]]; do
+  n=$((n + 1))
+  [[ $n -eq 1 || -z $name ]] && continue      # the header and empty lines
+  if [[ ! $email =~ $email_re ]]; then
+    echo "line $n: bad email: $email" >&2
+    bad=$((bad + 1))
+    continue
+  fi
+  user=$__{email%@*}
+  cmds+=("$(printf 'useradd -m -c %q -G %q %q' "$name" "$group" "$user")")
+done < "$1"
+{
+  echo '#!/usr/bin/env bash'
+  echo "# made by csv-to-users.sh from $1 on $(date +%F)"
+  printf '%s\n' "$__{cmds[@]}"
+} > create-users.sh
+echo "create-users.sh: $__{#cmds[@]} user(s), $bad bad line(s)"
+[[ $bad -eq 0 ]]
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ users.csv فيه ٥ يوزرز: اتنين إيميلهم غلط، وسطر فاضي، وآخر سطر من غير newline)
+$ cat -n users.csv; echo
+     1	name,email,group
+     2	Ali Hassan,ali@example.com,dev
+     3	Mona Adel,mona.example.com,dev
+     4	
+     5	Omar O'Neil,omar@example.com,ops
+     6	Hany,hany@,ops
+     7	Laila,laila@example.org,dev
+$ bash csv-to-users.sh users.csv; echo "exit=$?"
+line 3: bad email: mona.example.com
+line 6: bad email: hany@
+create-users.sh: 3 user(s), 2 bad line(s)
+exit=1
+$ cat create-users.sh
+#!/usr/bin/env bash
+# made by csv-to-users.sh from users.csv on 2026-12-23
+useradd -m -c Ali\ Hassan -G dev ali
+useradd -m -c Omar\ O\'Neil -G ops omar
+useradd -m -c Laila -G dev laila
+$ bash -n create-users.sh && echo "syntax ok"
+syntax ok
+$ bash -c 'useradd() { printf "[%s] " "$@"; echo; }; source create-users.sh'
+[-m] [-c] [Ali Hassan] [-G] [dev] [ali] 
+[-m] [-c] [Omar O'Neil] [-G] [ops] [omar] 
+[-m] [-c] [Laila] [-G] [dev] [laila] 
+~~~
+
+**هتشوف إيه:** stderr فيه رقمين السطور الغلط (3 و 6). [[create-users.sh]] فيه 3 سطور useradd، والأسامي اللي فيها مسافة أو [[']] متأمّنة بـ [[\]]. [[bash -n]] قال الملف سليم. وآخر سطر: شغّلنا الملف و [[useradd]] متبدّلة بفانكشن بتطبع كل argument بين قوسين، فـ [[Ali Hassan]] و [[Omar O'Neil]] وصلوا argument واحد كامل.
+
+**كل جزء بيعمل إيه:**
+- **[[while IFS=, read -r name email group || [[ -n $name ]]]]:** تلات خانات، وآخر سطر من غير newline بيتقري.
+- **[[n]] و [[continue]]:** الـ header والسطور الفاضية.
+- **[[email_re]] و [[=~]]:** حاجة قبل [[@]] من غير مسافات، وحاجة بعده، ونقطة وحرفين على الأقل. الغلط رسالة برقم السطر على stderr ومبيوقفش الباقي.
+- **[[user=$__{email%@*}]]:** اسم اليوزر = اللي قبل [[@]].
+- **[[printf 'useradd -m -c %q -G %q %q']]:** [[%q]] بيكتب القيمة بالشكل اللي bash يقراها بيه زي ما هي، مهما كان فيها مسافات أو علامات.
+- **[[cmds+=(...)]] وبعدين [[printf '%s\n' "$__{cmds[@]}"]]:** نجمع الأوامر في array ونكتب الملف مرة واحدة في الآخر.
+- **[[[[ $bad -eq 0 ]]]] آخر سطر:** الـ exit code 1 لو فيه سطور غلط، عشان اللي بيشغّله يعرف.
+
+**الغلطة الشائعة:** تكتب القيم بـ [[printf '... "%s"']] (علامات تنصيص بإيدك). اسم جاي من ملف ممكن يبقى فيه [[$(...)]]، وجوه علامات تنصيص مزدوجة bash بينفّذه لما تشغّل الملف. جرّبناها بأمر بريء ([[touch /tmp/pwned]]):
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ x='$(touch /tmp/pwned)'; printf 'echo "%s"\n' "$x" > naive2.sh; cat naive2.sh; bash naive2.sh; ls /tmp/pwned
+echo "$(touch /tmp/pwned)"
+
+/tmp/pwned
+$ rm -f /tmp/pwned; printf 'echo %q\n' "$x" > safe2.sh; cat safe2.sh; bash safe2.sh; ls /tmp/pwned
+echo \$\(touch\ /tmp/pwned\)
+$(touch /tmp/pwned)
+ls: cannot access '/tmp/pwned': No such file or directory
+~~~
+
+بالـ [[%q]] نفس القيمة اتطبعت كنص ومتنفّذتش. وده السبب إن السكربت بيكتب الأوامر في ملف تقراه الأول ومبيشغّلهاش هو.` },
+        { lvl: 'متوسط', t: R`لقّي الملفات المتكررة`, what: R`[[dupes.sh DIR]]: [[find -print0]] و [[md5sum]] لكل ملف (درس ٤)، و [[declare -A]] من الـ hash للأسامي (درس ٨)، ويطبع كل مجموعة ملفات نفس المحتوى، والحجم اللي هيتوفّر لو مسحت النسخ.`, done: R`ملفين نفس المحتوى بأسامي مختلفة (واحد فيه مسافة) بيطلعوا في مجموعة واحدة، والملفات اللي مالهاش نسخة مبتتطبعش، وعدد المجموعات نفس [[find DIR -type f -exec md5sum {} + | sort | uniq -w32 -d | wc -l]].`, sol: R`~~~bash dupes.sh
+#!/usr/bin/env bash
+# dupes.sh DIR: groups of files with the same content, and the bytes you'd free by keeping one of each
+if [[ ! -d $__{1:-} ]]; then
+  echo "Usage: dupes.sh DIR" >&2
+  exit 2
+fi
+declare -A names count size
+while IFS= read -r -d '' f; do
+  sum=$(md5sum < "$f")
+  sum=$__{sum%% *}
+  names[$sum]+="$f"$'\n'
+  count[$sum]=$(( $__{count[$sum]:-0} + 1 ))
+  size[$sum]=$(stat -c %s -- "$f")
+done < <(find "$1" -type f -print0)
+groups=0
+saved=0
+for sum in "$__{!count[@]}"; do
+  (( count[$sum] > 1 )) || continue
+  groups=$((groups + 1))
+  saved=$(( saved + size[$sum] * (count[$sum] - 1) ))
+  echo "== $__{count[$sum]} copies, $__{size[$sum]} bytes each:"
+  printf '%s' "$__{names[$sum]}" | sort | sed 's/^/   /'
+done
+echo "groups: $groups, you would free $saved bytes"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ pics فيه صورة بـ 3 نسخ منهم "copy of a.jpg"، وصورة بنسختين، وصورة مالهاش نسخة)
+$ bash dupes.sh pics
+== 2 copies, 16 bytes each:
+   pics/2025/b.jpg
+   pics/backup/b.jpg
+== 3 copies, 9 bytes each:
+   pics/2025/a.jpg
+   pics/a-again.jpg
+   pics/backup/copy of a.jpg
+groups: 2, you would free 34 bytes
+$ find pics -type f -exec md5sum {} + | sort | uniq -w32 -d | wc -l
+2
+~~~
+
+**هتشوف إيه:** مجموعتين: 3 نسخ (منهم اللي اسمه فيه مسافة) و 2 نسخ، و [[c.jpg]] مطلعتش لأنها مالهاش نسخة. اللي هيتوفّر 34 بايت = 9×2 + 16×1. وعدد المجموعات 2 زي أمر find + uniq.
+
+**كل جزء بيعمل إيه:**
+- **[[md5sum < "$f"]]:** من stdin عشان الناتج يبقى الـ hash بس (من غير اسم الملف)، و [[$__{sum%% *}]] بيشيل أي حاجة بعد أول مسافة.
+- **تلات arrays بنفس المفتاح (الـ hash):** [[names]] الأسامي بـ newline بينهم ([[+=]] بيزوّد على النص)، و [[count]] العدد، و [[size]] الحجم.
+- **[[(( count[$sum] > 1 )) || continue]]:** المجموعات اللي فيها نسخة بس.
+- **[[saved += size × (count - 1)]]:** بتسيب واحدة من كل مجموعة.
+- **[[printf '%s' ... | sort | sed 's/^/   /']]:** الأسامي مترتبة ومزحزحة تحت عنوان المجموعة.
+
+**الغلطة الشائعة:** تقارن بالحجم أو بالاسم بس. ملفين بنفس الحجم ممكن يبقوا مختلفين، والصور المتكررة غالبًا بأسامي مختلفة ([[copy of a.jpg]]). الـ hash بيقارن المحتوى. و md5 كفاية هنا (مش تأمين)، ولو هتمسح على أساسه اعمل [[cmp]] على الملفين الأول.` },
+        { lvl: 'كبير', t: R`فاحص سيرفرات من ملف إعدادات`, what: R`[[servers.conf]] كل سطر فيه [[name host port]] وفيه تعليقات بـ [[#]] وسطور فاضية. [[check-servers.sh]] بيقراه بـ while read، ولكل سيرفر فانكشن [[check_tcp]] بتجرّب البورت بـ [[timeout 3 bash -c "echo > /dev/tcp/$host/$port"]] وترجع 0 أو 1، والنتايج في [[declare -A]]، وفي الآخر جدول مترتب وعدد الواقعين. log و die من المكتبة اللي عملتها ([[source]]). وبيكتب سطر لكل تشغيلة في [[~/logs/servers.log]]، و exit code = عدد الواقعين (بحد أقصى 100). وزوّد [[set -euo pipefail]] لما توصل للدرس بتاعه، وخد بالك من [[((n++))]].`, done: R`٥ سيرفرات منهم واحد بورته مقفول وواحد مبيردش خالص (زي [[192.0.2.1]]، عنوان محجوز للأمثلة): الجدول فيه DOWN اتنين و [[echo $?]] بيطبع 2. البورت المقفول على localhost بيطلع DOWN على طول، والـ host اللي مبيردش بيطلع DOWN بعد ٣ ثواني ومبيعلّقش السكربت. سطر تعليق أو سطر فاضي في الملف مبيتفحصش. وسطر ناقص البورت بيطلع تحذير برقم السطر ومبيوقّفش الباقي.`, ext: R`خلّيه يفحص بالتوازي ([[&]] و [[wait]])، ويقبل [[-f FILE]]، ويبعت تنبيه بس لما الحالة تتغير (زي site-check).`, sol: R`~~~bash check-servers.sh
+#!/usr/bin/env bash
+# check-servers.sh [CONF]: "name host port" lines -> UP/DOWN table; exit code = how many are DOWN (max 100)
+SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+CONF=$__{1:-servers.conf}
+[[ -r $CONF ]] || die "cannot read $CONF"
+need timeout
+
+check_tcp() {
+  local host=$1 port=$2
+  timeout 3 bash -c "echo > /dev/tcp/$host/$port" 2> /dev/null
+}
+
+declare -A state
+names=()
+n=0
+while read -r name host port _; do
+  n=$((n + 1))
+  [[ -z $name || $name == \#* ]] && continue          # empty line or comment
+  if [[ -z $port ]]; then
+    warn "$CONF line $n: no port for '$name', skipped"
+    continue
+  fi
+  names+=("$name")
+  if check_tcp "$host" "$port"; then
+    state[$name]="UP   $host:$port"
+  else
+    state[$name]="DOWN $host:$port"
+  fi
+done < "$CONF"
+
+for name in "$__{names[@]}"; do
+  printf '%-8s %s\n' "$name" "$__{state[$name]}"
+done | sort                                  # the table, sorted by name
+down=0
+for name in "$__{names[@]}"; do
+  [[ $__{state[$name]} == DOWN* ]] && down=$((down + 1))
+done
+mkdir -p ~/logs
+echo "$(date '+%F %T') checked $__{#names[@]}, down $down" >> ~/logs/servers.log
+log "checked $__{#names[@]}, down $down"
+exit $(( down > 100 ? 100 : down ))
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04 على شبكة تجربة معزولة، يوزر ali؛ 3 سيرفرات python على 8001-8003، و 8009 مقفول، و 192.0.2.1 جهاز «مبيردش»: قاعدة iptables في الكونتينر بترمي أي حاجة رايحاله)
+$ cat servers.conf
+# name   host          port
+web     127.0.0.1     8001
+api     127.0.0.1     8002
+
+admin   127.0.0.1     8003
+# the old box, still listed:
+legacy  127.0.0.1     8009
+backup  192.0.2.1  80
+cache   127.0.0.1
+$ time bash check-servers.sh; echo "exit=$?"
+common.sh loaded
+[22:12:09] WARN: servers.conf line 9: no port for 'cache', skipped
+admin    UP   127.0.0.1:8003
+api      UP   127.0.0.1:8002
+backup   DOWN 192.0.2.1:80
+legacy   DOWN 127.0.0.1:8009
+web      UP   127.0.0.1:8001
+[22:12:09] checked 5, down 2
+
+real	0m3.028s
+user	0m0.014s
+sys	0m0.009s
+exit=2
+$ cat ~/logs/servers.log
+2026-12-23 22:12:09 checked 5, down 2
+~~~
+
+**هتشوف إيه:** تحذير برقم السطر لـ [[cache]] (مفيهوش بورت) والباقي كمّل. الجدول مترتب: 3 UP، و [[legacy]] DOWN على طول (البورت مقفول = الجهاز رد بـ «لأ»)، و [[backup]] DOWN بعد 3 ثواني بالظبط (الـ time الكلي 3.03 ثانية) والسكربت معلّقش. التعليقات والسطر الفاضي متفحصوش. الـ exit code 2 = عدد الواقعين، وسطر في [[servers.log]].
+
+**كل جزء بيعمل إيه:**
+- **[[check_tcp]]:** [[/dev/tcp/HOST/PORT]] ميزة في bash بتفتح اتصال TCP، جوه [[bash -c]] عشان [[timeout 3]] يقدر يقتله لو علّق. بترجع 0 لو الاتصال نجح.
+- **[[while read -r name host port _]]:** الخانات على المسافات (أي عدد مسافات)، و [[_]] بياخد أي كلام زيادة في السطر.
+- **فحص [[-z $name]] أو [[$name == \#*]] وبعده [[&& continue]]:** سطر فاضي أو بيبدأ بـ [[#]]. الـ [[\#]] عشان [[#]] متتقريش تعليق.
+- **[[-z $port]]:** warn برقم السطر و continue، مش die، عشان سطر واحد بايظ ميوقفش فحص الباقي.
+- **[[names+=()]] و [[state[$name]]]:** الترتيب الأصلي في array، والنتيجة في [[declare -A]].
+- **الجدول بـ [[| sort]]، والعدّ في لوب تاني من غير pipe:** لو عدّينا جوه اللوب اللي داخل [[| sort]] العدّاد هيموت في الـ shell الفرعي (التمرين التالت في «while read»).
+- **[[exit $(( down > 100 ? 100 : down ))]]:** الـ exit code بايت، فبنحطله سقف قبل ما يلف.
+
+**الغلطة الشائعة:** تفحص من غير timeout. جهاز بيرمي الـ packets (firewall) مبيردش بـ «لأ»، فالـ kernel بيعيد المحاولة ([[tcp_syn_retries]] = 6، وده حوالي دقيقتين حسب man tcp) والسكربت يقف عند السيرفر ده:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر: timeout 3 قطع المحاولة وخرج 124)
+$ time timeout 3 bash -c "echo > /dev/tcp/192.0.2.1/80"; echo "exit=$?"
+
+real	0m3.002s
+user	0m0.003s
+sys	0m0.000s
+exit=124
+$ cat /proc/sys/net/ipv4/tcp_syn_retries
+6
+~~~
+
+وفي الوحدة الجاية لما تتعلم [[set -euo pipefail]] زوّده، وخد بالك إن العدّ هنا بـ [[$((down + 1))]] مش [[((down++))]].` },
+        { lvl: 'فكرة', t: R`أتمت حاجة بتعملها على كل ملف`, what: R`فكّر في حاجة بتعملها على ملفات كتير بإيدك: تغيير أسامي، تصغير، نقل، تحويل، عدّ، مقارنة. اكتبها كفانكشنز في مكتبة، ولوب آمن بـ find -print0، ولستات بدل متغيرات متكررة.`, done: R`السكربت شغال على فولدر فيه أسامي بمسافات وفولدرات جوه فولدرات من غير ما يبوّظ حاجة، وفيه وضع تجربة بيطبع بس.`, ext: R`زوّد ملخص في الآخر (كام ملف اتعمل واتعدّى وفشل) بـ declare -A، و exit code غير صفر لو فيه فشل.`, sol: R`مثال واحد للفكرة: [[tidy-names.sh]] بيخلّي كل الأسامي جوه فولدر سمول وبـ [[-]] بدل المسافات، بفانكشنز ومكتبة ولوب آمن ووضع تجربة.
+
+~~~bash tidy-names.sh
+#!/usr/bin/env bash
+# tidy-names.sh [-n] DIR: lower case and - instead of spaces in every name under DIR.
+#   -n  dry run: print what would change, change nothing
+SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+DRY=0
+if [[ $__{1:-} == -n ]]; then DRY=1; shift; fi
+[[ -d $__{1:-} ]] || die "Usage: tidy-names.sh [-n] DIR"
+
+declare -A sum=([renamed]=0 [same]=0 [failed]=0)
+
+tidy() {                       # "My Photo.JPG" -> "my-photo.jpg"
+  local s=$__{1,,}
+  s=$__{s// /-}
+  printf '%s' "$s"
+}
+
+rename_one() {                 # rename_one PATH -> renamed / same / failed
+  local p=$1 dir=$__{1%/*} base=$__{1##*/} new
+  new=$(tidy "$base")
+  if [[ $new == "$base" ]]; then
+    sum[same]=$(( sum[same] + 1 ))
+    return 0
+  fi
+  if [[ -e $dir/$new ]]; then
+    warn "exists, not touched: $dir/$new"
+    sum[failed]=$(( sum[failed] + 1 ))
+    return 1
+  fi
+  if (( DRY )); then
+    echo "would rename: $p -> $dir/$new"
+  else
+    mv -- "$p" "$dir/$new" && echo "renamed: $p -> $dir/$new"
+  fi
+  sum[renamed]=$(( sum[renamed] + 1 ))
+}
+
+while IFS= read -r -d '' p; do
+  rename_one "$p"
+done < <(find "$1" -mindepth 1 -depth -print0)
+
+log "renamed $__{sum[renamed]}, unchanged $__{sum[same]}, failed $__{sum[failed]}$( (( DRY )) && echo ' (dry run)')"
+(( sum[failed] == 0 ))
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali، lib/common.sh جنبه؛ Photos فيه فولدر "Summer Trip" بصورتين، و "Read Me.TXT" و read-me.txt موجود قبل كده)
+$ find Photos | sort
+Photos
+Photos/Read Me.TXT
+Photos/Summer Trip
+Photos/Summer Trip/Beach Day.png
+Photos/Summer Trip/IMG 001.JPG
+Photos/old
+Photos/old/notes.txt
+Photos/read-me.txt
+$ bash tidy-names.sh -n Photos; echo "exit=$?"
+common.sh loaded
+[22:12:12] WARN: exists, not touched: Photos/read-me.txt
+would rename: Photos/Summer Trip/IMG 001.JPG -> Photos/Summer Trip/img-001.jpg
+would rename: Photos/Summer Trip/Beach Day.png -> Photos/Summer Trip/beach-day.png
+would rename: Photos/Summer Trip -> Photos/summer-trip
+[22:12:12] renamed 3, unchanged 3, failed 1 (dry run)
+exit=1
+$ find Photos | sort
+Photos
+Photos/Read Me.TXT
+Photos/Summer Trip
+Photos/Summer Trip/Beach Day.png
+Photos/Summer Trip/IMG 001.JPG
+Photos/old
+Photos/old/notes.txt
+Photos/read-me.txt
+$ bash tidy-names.sh Photos; echo "exit=$?"
+common.sh loaded
+[22:12:12] WARN: exists, not touched: Photos/read-me.txt
+renamed: Photos/Summer Trip/IMG 001.JPG -> Photos/Summer Trip/img-001.jpg
+renamed: Photos/Summer Trip/Beach Day.png -> Photos/Summer Trip/beach-day.png
+renamed: Photos/Summer Trip -> Photos/summer-trip
+[22:12:12] renamed 3, unchanged 3, failed 1
+exit=1
+$ find Photos | sort
+Photos
+Photos/Read Me.TXT
+Photos/old
+Photos/old/notes.txt
+Photos/read-me.txt
+Photos/summer-trip
+Photos/summer-trip/beach-day.png
+Photos/summer-trip/img-001.jpg
+~~~
+
+**هتشوف إيه:** [[-n]] طبع اللي هيتعمل ومغيّرش ولا اسم ([[find]] بعدها زي ما هو). التشغيلة الحقيقية غيّرت الصورتين وبعدين الفولدر (الأعمق الأول). و [[Read Me.TXT]] متلمسش لأن [[read-me.txt]] موجود، فطلع تحذير و [[failed 1]] والـ exit code 1.
+
+**التصميم وليه:**
+- **[[find -mindepth 1 -depth -print0]]:** كل حاجة جوه الفولدر (مش الفولدر نفسه)، والأعمق الأول عشان المسارات متبوظش (التمرين الأخير في «find -print0 | while read»).
+- **[[tidy]] فانكشن صغيرة بتطبع الاسم الجديد بس:** سهل تختبرها لوحدها وتغيّر القاعدة في مكان واحد.
+- **[[rename_one]] بترجع 0 أو 1، وبتعدّ في [[sum]]:** [[declare -A sum]] فيه renamed و same و failed، وملخص في الآخر بـ log.
+- **مبيكتبش فوق حاجة:** لو الاسم الجديد موجود warn ويعدّي، ويتعد failed.
+- **[[DRY]]:** نفس المسار بالظبط، بس بدل [[mv]] بيطبع [[would rename]]. فاللي شفته في التجربة هو اللي هيحصل.
+- **exit code:** [[(( sum[failed] == 0 ))]] آخر سطر، فـ 1 لو فيه حاجة متعملتش.
+
+**ابني بتاعك:** بدّل [[tidy]] باللي بتعمله بإيدك (تصغير صور، تحويل، نقل حسب التاريخ)، وخلّي الوضع التجريبي أول حاجة تشغّلها على أي فولدر حقيقي.` },
       ],
       items: [
         {
@@ -35,11 +475,153 @@ for server in web1 web2 db; do
 done`,
           try: "اعمل لوب بيعمل 5 فولدرات day1 لـ day5.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** لوب على [[/etc/*.conf]] بيطبع اسم كل ملف وعدد سطوره ([[wc -l < "$f"]]).`, done: R`سطر لكل ملف فيه رقم، وعدد السطور اللي اتطبعت هو نفس [[ls /etc/*.conf | wc -l]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** من template واحد اعمل config لكل بيئة: [[app.conf.tpl]] فيه [[env=__ENV__]]، ولوب على [[dev staging prod]] بـ [[sed "s/__ENV__/$env/" app.conf.tpl > "app.$env.conf"]].`, done: R`٣ ملفات، و [[grep -l prod app.*.conf]] بيطبع [[app.prod.conf]] بس.` },
-            { lvl: 'تطبيق', t: R`**أشكال:** اطبع هرم نجوم ٤ سطور بلوب [[for]] و [[printf]]: كل سطر فيه مسافات على الشمال وبعدها 1 و 3 و 5 و 7 نجوم.`, done: R`[[for i in {1..4}; do printf '%*s' $((4-i)) ''; printf '*%.0s' $(seq $((2*i-1))); echo; done]] طبع الهرم: [[   *]] و [[  ***]] و [[ *****]] و [[*******]]. [[%*s]] بياخد العرض من رقم، و [[*%.0s]] بيطبع نجمة لكل argument.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** استنى لحد ما حاجة تجهز بحد أقصى: [[for i in {1..10}]] بيبص كل ثانية لو [[ready.flag]] موجود ويعمل break، ولو العشر مرات خلصوا يطبع timeout ويخرج 1. جرّبه بعد [[(sleep 3; touch ready.flag) &]]، وامسح الـ flag بين التجارب.`, done: R`مع الـ flag بيخلص في حوالي ٣ ثواني (قيس بـ [[time]]) ويخرج 0، ومن غيره بيخلص بعد ١٠ ثواني ويطبع timeout و [[echo $?]] بيطبع [[1]]. وده نفس شكل «استنى الداتابيز تقوم» في سكربتات الديبلوي.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[N=5; for i in {1..$N}; do echo "$i"; done]]: كنت عايز 1 لـ 5. شوف طبع إيه وصلّحه.`, done: R`طبع سطر واحد [[{1..5}]]: الأقواس بتتفك قبل المتغيرات، فـ [[{1..$N}]] ملهاش معنى ساعتها. الصح [[for ((i=1; i<=N; i++))]] أو [[for i in $(seq "$N")]]، وطبعوا 1 لـ 5.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** لوب على [[/etc/*.conf]] بيطبع اسم كل ملف وعدد سطوره ([[wc -l < "$f"]]).`, done: R`سطر لكل ملف فيه رقم، وعدد السطور اللي اتطبعت هو نفس [[ls /etc/*.conf | wc -l]].`, sol: R`~~~bash
+for f in /etc/*.conf; do echo "$f $(wc -l < "$f")"; done
+for f in /etc/*.conf; do echo "$f $(wc -l < "$f")"; done | wc -l
+ls /etc/*.conf | wc -l
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ for f in /etc/*.conf; do echo "$f $(wc -l < "$f")"; done
+/etc/adduser.conf 109
+/etc/ca-certificates.conf 123
+/etc/debconf.conf 83
+/etc/deluser.conf 41
+/etc/e2scrub.conf 25
+/etc/gai.conf 65
+/etc/host.conf 3
+/etc/ld.so.conf 2
+/etc/libaudit.conf 7
+/etc/mke2fs.conf 43
+/etc/nsswitch.conf 20
+/etc/pam.conf 15
+/etc/resolv.conf 8
+/etc/sudo.conf 131
+/etc/sudo_logsrvd.conf 251
+/etc/sysctl.conf 64
+/etc/ucf.conf 39
+/etc/xattr.conf 22
+$ for f in /etc/*.conf; do echo "$f $(wc -l < "$f")"; done | wc -l
+18
+$ ls /etc/*.conf | wc -l
+18
+~~~
+
+**ليه كده:** [[/etc/*.conf]] بيتفك لأسامي الملفات قبل ما اللوب يبدأ، و [[f]] بياخد اسم في كل لفة. [[wc -l < "$f"]] بالتحويل عشان wc يطبع الرقم بس من غير اسم الملف. والعدّين 18: سطر لكل ملف.
+
+**الغلطة الشائعة:** تكتب [[wc -l "$f"]] من غير [[<]]، فالاسم يطلع مرتين:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ f=/etc/host.conf; echo "$f $(wc -l "$f")"
+/etc/host.conf 3 /etc/host.conf
+~~~
+
+ وكمان [[$f]] من غير تنصيص بيقسم أي اسم فيه مسافة لكلمتين.` },
+            { lvl: 'تطبيق', t: R`**ابني:** من template واحد اعمل config لكل بيئة: [[app.conf.tpl]] فيه [[env=__ENV__]]، ولوب على [[dev staging prod]] بـ [[sed "s/__ENV__/$env/" app.conf.tpl > "app.$env.conf"]].`, done: R`٣ ملفات، و [[grep -l prod app.*.conf]] بيطبع [[app.prod.conf]] بس.`, sol: R`~~~bash
+for env in dev staging prod; do sed "s/__ENV__/$env/" app.conf.tpl > "app.$env.conf"; done
+ls app.*.conf; grep -l prod app.*.conf
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، app.conf.tpl فيه env=__ENV__ و port=8080)
+$ cat app.conf.tpl
+env=__ENV__
+port=8080
+$ for env in dev staging prod; do sed "s/__ENV__/$env/" app.conf.tpl > "app.$env.conf"; done
+$ ls app.*.conf; grep -l prod app.*.conf
+app.dev.conf
+app.prod.conf
+app.staging.conf
+app.prod.conf
+~~~
+
+**ليه كده:** اللوب بيلف على ٣ كلمات، وفي كل لفة sed بيبدّل [[__ENV__]] بقيمة [[$env]] ويكتب ملف جديد. التنصيص المزدوج حوالين أمر sed هو اللي بيخلّي bash يحط قيمة المتغير قبل ما sed يشوفه. و [[grep -l]] بيطبع أسامي الملفات اللي فيها الكلمة بس.
+
+**الغلطة الشائعة:** تحط أمر sed بين علامات تنصيص مفردة زي العادة. جوه المفردة [[$env]] مبيتفكش، فـ sed حط الكلام [[$env]] نفسه في الملفات التلاتة:
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ for env in dev staging prod; do sed 's/__ENV__/$env/' app.conf.tpl > "app.$env.conf"; done; cat app.prod.conf
+env=$env
+port=8080
+~~~` },
+            { lvl: 'تطبيق', t: R`**أشكال:** اطبع هرم نجوم ٤ سطور بلوب [[for]] و [[printf]]: كل سطر فيه مسافات على الشمال وبعدها 1 و 3 و 5 و 7 نجوم.`, done: R`[[for i in {1..4}; do printf '%*s' $((4-i)) ''; printf '*%.0s' $(seq $((2*i-1))); echo; done]] طبع الهرم: [[   *]] و [[  ***]] و [[ *****]] و [[*******]]. [[%*s]] بياخد العرض من رقم، و [[*%.0s]] بيطبع نجمة لكل argument.`, sol: R`~~~bash
+for i in {1..4}; do printf '%*s' $((4-i)) ''; printf '*%.0s' $(seq $((2*i-1))); echo; done
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ for i in {1..4}; do printf '%*s' $((4-i)) ''; printf '*%.0s' $(seq $((2*i-1))); echo; done
+   *
+  ***
+ *****
+*******
+~~~
+
+**ليه كده:**
+- [[printf '%*s' N '']]: الـ [[*]] بتاخد العرض من أول argument، فبيطبع نص فاضي بعرض N = مسافات. السطر الأول 3 مسافات والأخير 0.
+- [[printf '*%.0s' $(seq K)]]: printf بيكرر الـ format لكل argument. [[%.0s]] بيطبع 0 حروف من الـ argument، فاللي بيظهر النجمة بس، K مرة (1 و 3 و 5 و 7).
+- [[echo]] لوحده سطر جديد في آخر كل لفة.
+
+**الغلطة الشائعة:** تنسى [[echo]] في الآخر، فالنجوم كلها تطلع في سطر واحد طويل، لأن printf مبيزوّدش سطر جديد لوحده زي echo:
+
+~~~text اتشغّل فعلًا (سكربت، نفس الكونتينر)
+$ for i in {1..4}; do printf '%*s' $((4-i)) ''; printf '*%.0s' $(seq $((2*i-1))); done
+   *  *** ************
+~~~` },
+            { lvl: 'تحدي', t: R`**محاكاة:** استنى لحد ما حاجة تجهز بحد أقصى: [[for i in {1..10}]] بيبص كل ثانية لو [[ready.flag]] موجود ويعمل break، ولو العشر مرات خلصوا يطبع timeout ويخرج 1. جرّبه بعد [[(sleep 3; touch ready.flag) &]]، وامسح الـ flag بين التجارب.`, done: R`مع الـ flag بيخلص في حوالي ٣ ثواني (قيس بـ [[time]]) ويخرج 0، ومن غيره بيخلص بعد ١٠ ثواني ويطبع timeout و [[echo $?]] بيطبع [[1]]. وده نفس شكل «استنى الداتابيز تقوم» في سكربتات الديبلوي.`, sol: R`~~~bash wait-flag.sh
+#!/usr/bin/env bash
+# wait-flag.sh: wait for ready.flag, checking once a second, 10 checks at most
+for i in {1..10}; do
+  if [[ -e ready.flag ]]; then
+    echo "ready (check $i)"
+    exit 0
+  fi
+  sleep 1
+done
+echo "timeout: no ready.flag after 10 checks" >&2
+exit 1
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ (sleep 3; touch ready.flag) & time bash wait-flag.sh; echo "exit=$?"
+ready (check 4)
+
+real	0m3.011s
+user	0m0.005s
+sys	0m0.008s
+exit=0
+$ rm -f ready.flag; time bash wait-flag.sh; echo "exit=$?"
+timeout: no ready.flag after 10 checks
+
+real	0m10.033s
+user	0m0.010s
+sys	0m0.019s
+exit=1
+~~~
+
+**ليه كده:** اللوب بيبص ١٠ مرات بينهم ثانية. أول ما الملف يظهر [[exit 0]] بيخرج من السكربت كله (مش من اللوب بس)، فـ [[time]] قال 3 ثواني. من غير الملف اللوب خلص لوحده بعد ١٠ لفات، فوصلنا للسطرين اللي بعده: الرسالة على stderr و exit 1. و [[(sleep 3; touch ready.flag) &]] بيمثّل «حاجة بتقوم في الخلفية» زي داتابيز.
+
+**الغلطة الشائعة:** تكتب [[until [ -e ready.flag ]; do sleep 1; done]] من غير حد أقصى. لو الحاجة مقامتش خالص السكربت هيستنى للأبد، و cron يشغّل نسخة تانية فوقه كل مرة. أي انتظار لازم يبقى ليه عدد مرات أو وقت.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[N=5; for i in {1..$N}; do echo "$i"; done]]: كنت عايز 1 لـ 5. شوف طبع إيه وصلّحه.`, done: R`طبع سطر واحد [[{1..5}]]: الأقواس بتتفك قبل المتغيرات، فـ [[{1..$N}]] ملهاش معنى ساعتها. الصح [[for ((i=1; i<=N; i++))]] أو [[for i in $(seq "$N")]]، وطبعوا 1 لـ 5.`, sol: R`~~~bash
+N=5; for i in {1..$N}; do echo "$i"; done
+for ((i=1; i<=N; i++)); do echo "$i"; done
+for i in $(seq "$N"); do printf "%s " "$i"; done; echo
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ N=5; for i in {1..$N}; do echo "$i"; done
+{1..5}
+$ for ((i=1; i<=N; i++)); do echo "$i"; done
+1
+2
+3
+4
+5
+$ for i in $(seq "$N"); do printf "%s " "$i"; done; echo
+1 2 3 4 5 
+~~~
+
+**ليه كده:** bash بيفك الأقواس [[{1..5}]] **قبل** ما يحط قيم المتغيرات. ساعة فك الأقواس كان النص [[{1..$N}]] والـ [[$N]] لسه مش رقم، فمبقاش نمط أقواس صحيح وفضل زي ما هو، وبعدين اتحط 5 مكان [[$N]] فطلع [[{1..5}]] كنص. الحلين: [[for ((...))]] الحسابي (بيقرا [[N]] كرقم وقت التشغيل)، أو [[seq]] اللي بيطبع الأرقام وتلف عليها.
+
+**الغلطة الشائعة:** تحاول [[eval "for i in {1..$N}"]] عشان «تصلّحها». eval بيشغّل أي نص كأمر، ولو [[N]] جاي من مدخلات اليوزر يبقى ثغرة. [[for ((...))]] أوضح وأأمن.` },
           ],
           flag: "script",
           deep: {
@@ -249,7 +831,17 @@ for i in {1..5}; do [[ $i -eq 3 ]] && continue; echo $i; done
           solCode: R`for i in {1..5}; do
   mkdir -p "day$i"
 done
-ls -d day*`
+ls -d day*`,
+          ref: [
+            { t: R`bash(1): Compound Commands (for و for (( )) و break و continue) و Brace Expansion`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: Shell Command Language (The for Loop)`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+            { t: R`printf(1): العرض من argument (%*s)`, url: "https://man7.org/linux/man-pages/man1/printf.1.html" },
+          ],
+          pre: [
+            "bash/if",
+            "bash/$( )",
+            "bash/sed",
+          ],
         },
         {
           cmd: "shopt -s nullglob",
@@ -272,9 +864,92 @@ done
 echo "Total: $__{#photos[@]}"`,
           try: R`شغّله في فولدر فاضي، وبعدين اعمل [[touch "a b.JPG" c.png notes.txt]] وشغّله تاني. وبعدين امسح سطر shopt وشغّله في فولدر فاضي.`,
           practice: [
-            { lvl: 'سريع', t: R`في فولدر فاضي: [[for f in *.xyz; do echo "got: $f"; done]] مرة عادي ومرة بعد [[shopt -s nullglob]].`, done: R`الأولى بتطبع [[got: *.xyz]] (النمط نفسه كأنه اسم ملف)، والتانية مبتطبعش حاجة.` },
-            { lvl: 'تطبيق', t: R`[[archive-logs.sh]]: لو فيه [[*.log]] في الفولدر حطهم في [[logs.tar.gz]] بـ array زي المثال، ولو مفيش اطبع «nothing to archive» واخرج 0 من غير ما تعمل أرشيف فاضي.`, done: R`في فولدر فاضي بيطبع nothing to archive و [[ls logs.tar.gz]] بيقول No such file. ومع لوجين [[tar -tzf logs.tar.gz]] بيطبع الاتنين.` },
-            { lvl: 'تحدي', t: R`عدّ ملفات [[.md]] في كل الفولدرات اللي جوه بـ [[shopt -s globstar nullglob]] و [[**/*.md]]، وقارن بـ [[find . -name '*.md' | wc -l]]. اعمل فولدر مخفي فيه ملف [[.md]] كمان.`, done: R`الرقمين مختلفين بملف الفولدر المخفي: [[**]] مبيدخلش الفولدرات اللي اسمها بيبدأ بنقطة و find بيدخلها. بعد [[shopt -s dotglob]] الرقمين بيبقوا زي بعض. و [[globstar]] محتاج bash 4، فعلى الماك [[brew install bash]].` },
+            { lvl: 'سريع', t: R`في فولدر فاضي: [[for f in *.xyz; do echo "got: $f"; done]] مرة عادي ومرة بعد [[shopt -s nullglob]].`, done: R`الأولى بتطبع [[got: *.xyz]] (النمط نفسه كأنه اسم ملف)، والتانية مبتطبعش حاجة.`, sol: R`~~~bash
+for f in *.xyz; do echo "got: $f"; done
+shopt -s nullglob
+for f in *.xyz; do echo "got: $f"; done
+echo "done"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash، فولدر فاضي)
+$ for f in *.xyz; do echo "got: $f"; done
+got: *.xyz
+$ shopt -s nullglob
+$ for f in *.xyz; do echo "got: $f"; done
+$ echo "done"
+done
+~~~
+
+**ليه كده:** لما glob ميلاقيش ولا ملف، bash بيسيب النمط زي ما هو كنص، فاللوب لف مرة على [[*.xyz]] كأنه اسم ملف. بعد [[shopt -s nullglob]] النمط اللي مبيطابقش بيختفي خالص، فاللوب لف صفر مرة.
+
+**الغلطة الشائعة:** تسيب [[nullglob]] شغال وتستخدم glob مع أمر زي [[ls]]. النمط اختفى، فـ ls اشتغل من غير arguments وعرض محتوى الفولدر كله (هنا فاضي فمطبعش حاجة)، و [[rm -f *.tmp]] بقت [[rm -f]] لوحدها:
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ shopt -s nullglob
+$ ls *.xyz
+~~~
+
+عشان كده بنستخدمه مع arrays ونفحص العدد (التمرين الجاي)، أو بنقفله بعد اللوب بـ [[shopt -u nullglob]].` },
+            { lvl: 'تطبيق', t: R`[[archive-logs.sh]]: لو فيه [[*.log]] في الفولدر حطهم في [[logs.tar.gz]] بـ array زي المثال، ولو مفيش اطبع «nothing to archive» واخرج 0 من غير ما تعمل أرشيف فاضي.`, done: R`في فولدر فاضي بيطبع nothing to archive و [[ls logs.tar.gz]] بيقول No such file. ومع لوجين [[tar -tzf logs.tar.gz]] بيطبع الاتنين.`, sol: R`~~~bash archive-logs.sh
+#!/usr/bin/env bash
+# archive-logs.sh: put every *.log here in logs.tar.gz, or say there is nothing to do
+shopt -s nullglob
+logs=(*.log)
+if [[ $__{#logs[@]} -eq 0 ]]; then
+  echo "nothing to archive"
+  exit 0
+fi
+tar -czf logs.tar.gz "$__{logs[@]}"
+echo "archived $__{#logs[@]} file(s): $__{logs[*]}"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، فولدر فاضي في الأول)
+$ bash archive-logs.sh; echo "exit=$?"; ls logs.tar.gz
+nothing to archive
+exit=0
+ls: cannot access 'logs.tar.gz': No such file or directory
+$ echo "a" > app.log; echo "b" > "web server.log"; bash archive-logs.sh
+archived 2 file(s): app.log web server.log
+$ tar -tzf logs.tar.gz
+app.log
+web server.log
+~~~
+
+**ليه كده:** [[logs=(*.log)]] بيحط الأسامي في array، ومع [[nullglob]] مفيش ملفات = array فاضي و [[$__{#logs[@]}]] = 0، فبنخرج قبل ما tar يعمل أرشيف فاضي. و [["$__{logs[@]}"]] بالتنصيص بيوصّل كل اسم كعنصر، فـ [[web server.log]] دخل الأرشيف بالمسافة.
+
+**الغلطة الشائعة:** تستخدم [[$__{logs[*]}]] من غير تنصيص في أمر tar. العناصر بتتلزق بمسافات وبعدين تتقسم تاني، فـ [[web server.log]] رجع كلمتين:
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ shopt -s nullglob; logs=(*.log); tar -czf bad.tar.gz $__{logs[*]}; echo "exit=$?"
+tar: web: Cannot stat: No such file or directory
+tar: server.log: Cannot stat: No such file or directory
+tar: Exiting with failure status due to previous errors
+exit=2
+~~~
+
+ [[*]] كويسة للطباعة بس (زي سطر archived)، و [["$__{logs[@]}"]] بالتنصيص للأوامر.` },
+            { lvl: 'تحدي', t: R`عدّ ملفات [[.md]] في كل الفولدرات اللي جوه بـ [[shopt -s globstar nullglob]] و [[**/*.md]]، وقارن بـ [[find . -name '*.md' | wc -l]]. اعمل فولدر مخفي فيه ملف [[.md]] كمان.`, done: R`الرقمين مختلفين بملف الفولدر المخفي: [[**]] مبيدخلش الفولدرات اللي اسمها بيبدأ بنقطة و find بيدخلها. بعد [[shopt -s dotglob]] الرقمين بيبقوا زي بعض. و [[globstar]] محتاج bash 4، فعلى الماك [[brew install bash]].`, sol: R`~~~bash
+shopt -s globstar nullglob
+md=(**/*.md); echo "$__{#md[@]}"
+find . -name '*.md' | wc -l
+shopt -s dotglob
+md=(**/*.md); echo "$__{#md[@]}"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2؛ الفولدر فيه README.md و docs/a.md و docs/api/b.md و notes/c.md و .notes/secret.md)
+$ shopt -s globstar nullglob
+$ md=(**/*.md); echo "$__{#md[@]}"
+4
+$ find . -name '*.md' | wc -l
+5
+$ shopt -s dotglob
+$ md=(**/*.md); echo "$__{#md[@]}"
+5
+~~~
+
+**ليه كده:** [[globstar]] بيخلّي [[**]] يدخل كل الفولدرات اللي جوه، بس الـ glob عمومًا بيتجاهل الأسامي اللي بتبدأ بنقطة، فـ [[.notes/secret.md]] مدخلش (4). find مبيفرّقش (5). [[dotglob]] بيخلّي الـ glob يشوف المخفي، فبقوا 5.
+
+**الغلطة الشائعة:** تعتمد على [[**]] في سكربت باك أب وتفتكر إنه جاب كل حاجة، والفولدرات المخفية (زي [[.config]] و [[.ssh]]) مدخلتش. لو محتاج كل حاجة: find، أو [[dotglob]] وانت عارف. و [[globstar]] جه في bash 4، فعلى الماك (3.2) [[**]] بيتصرف زي [[*]] (حسب الدوكيومنتيشن؛ متجرّبش على ماك).` },
           ],
           flag: "script",
           mac: ["both", R`[[nullglob]] و [[nocaseglob]] شغالين في bash 3.2 بتاع الماك. أما [[globstar]] (اللي بيخلي [[**]] تدخل جوه الفولدرات) محتاج bash 4.`],
@@ -458,7 +1133,15 @@ p2.sh
           ],
           sol: R`في الفولدر الفاضي: [[No photos here]]. بعد الـ touch: [[Found: a b.JPG]] و [[Found: c.png]] و [[Total: 2]]. الـ JPG الكابيتال اتمسكت بسبب nocaseglob، و [[a b.JPG]] فضلت اسم واحد بسبب علامات التنصيص، و notes.txt مش صورة.
 
-ومن غير سطر shopt في فولدر فاضي: [[Found: *.jpg]] و [[Found: *.png]] و [[Total: 2]]. السكربت افتكر إن فيه صورتين اسمهم نجمة، ولو كان بيعمل حاجة عليهم كان هيطلّع errors غريبة. ده بالظبط اللي nullglob بيمنعه.`
+ومن غير سطر shopt في فولدر فاضي: [[Found: *.jpg]] و [[Found: *.png]] و [[Total: 2]]. السكربت افتكر إن فيه صورتين اسمهم نجمة، ولو كان بيعمل حاجة عليهم كان هيطلّع errors غريبة. ده بالظبط اللي nullglob بيمنعه.`,
+          ref: [
+            { t: R`bash(1): The Shopt Builtin (nullglob و globstar و dotglob و nocaseglob) و Pathname Expansion`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`glob(7)`, url: "https://man7.org/linux/man-pages/man7/glob.7.html" },
+          ],
+          pre: [
+            "bash/for",
+            "bash/tar",
+          ],
         },
         {
           cmd: "while read",
@@ -477,11 +1160,165 @@ p2.sh
 done < servers.txt`,
           try: "اكتب 3 دومينات في servers.txt (منهم واحد غلط) وشغّله.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** اطبع اليوزرز اللي الـ shell بتاعهم [[/bin/bash]] من [[/etc/passwd]] بـ [[while IFS=: read -r u _ _ _ _ _ sh]].`, done: R`فيه سطر [[root /bin/bash]]، وعدد السطور نفس [[grep -c ':/bin/bash$' /etc/passwd]].` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[users.csv]] أول سطر فيه [[name,email]]، وفي النص سطر فاضي، وآخر سطر من غير newline (اعمله بـ [[printf]]). اطبع [[Ali <ali@example.com>]] لكل يوزر.`, done: R`الـ header والسطر الفاضي مبيتطبعوش، وآخر يوزر بيتطبع. ولو شلت [[|| [ -n "$name" ] ]] بعد read، آخر سطر بيضيع من غير أي error.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[seq 5 > l.txt]]. توقّع كل [[echo]] هيطبع كام: [[c=0; cat l.txt | while read -r x; do c=$((c+1)); done; echo $c]]، وبعدين نفس اللوب بـ [[done < l.txt]].`, done: R`الأولى طبعت 0 والتانية 5: اللوب اللي بعد [[|]] بيشتغل في shell فرعي، فـ [[c]] اتغيّر هناك ومات معاه. [[done < ملف]] بيشغّل اللوب في نفس الشيل. (و [[shopt -s lastpipe]] في سكربت بيخلّي النسخة الأولى تشتغل كمان.)` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** لستة ٥ سطور، وجوه اللوب أمر بيقرا من stdin (زي [[wc -l > /dev/null]]، أو [[ssh]] في الحقيقة). عدّ اللوب لف كام مرة، وبعدين صلّحه.`, done: R`من غير تصليح بيطبع أول سطر بس، لأن الأمر اللي جوه أكل باقي اللستة من stdin. بعد [[< /dev/null]] على الأمر اللي جوه (أو [[ssh -n]]) بيطبع الخمسة.` },
-            { lvl: 'تحدي', t: R`**محاكاة:** طابور شغل: [[queue.txt]] فيه [[a]] و [[b]] و [[c]]. اللوب بيقرا كل شغلانة، ولو موجودة في [[done.log]] ([[grep -qx]]) يطبع [[skip]]، ولو لأ يطبع [[processing]] ويكتبها في [[done.log]]. شغّله مرتين.`, done: R`أول مرة: [[processing a]] و [[processing b]] و [[processing c]]. تاني مرة: [[skip a]] و [[skip b]] و [[skip c]] ومفيش حاجة اتعملت تاني. ولو وقفته في النص وشغّلته تاني بيكمّل من اللي فاضل: ده نفس شكل سكربتات الـ migration والاستيراد.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** اطبع اليوزرز اللي الـ shell بتاعهم [[/bin/bash]] من [[/etc/passwd]] بـ [[while IFS=: read -r u _ _ _ _ _ sh]].`, done: R`فيه سطر [[root /bin/bash]]، وعدد السطور نفس [[grep -c ':/bin/bash$' /etc/passwd]].`, sol: R`~~~bash
+while IFS=: read -r u _ _ _ _ _ sh; do [[ $sh == /bin/bash ]] && echo "$u $sh"; done < /etc/passwd
+grep -c ':/bin/bash$' /etc/passwd
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ while IFS=: read -r u _ _ _ _ _ sh; do [[ $sh == /bin/bash ]] && echo "$u $sh"; done < /etc/passwd
+root /bin/bash
+ubuntu /bin/bash
+ali /bin/bash
+$ grep -c ':/bin/bash$' /etc/passwd
+3
+~~~
+
+**ليه كده:** [[/etc/passwd]] سبع خانات مفصولة بـ [[:]]. [[IFS=:]] بيخلي read يقسم عليها، و [[u]] الأولى، والخمسة [[_]] بنرميهم، و [[sh]] السابعة. [[-r]] عشان أي [[\]] في السطر متتقريش escape. والعدد 3 زي grep.
+
+**الغلطة الشائعة:** تكتب متغيرات أقل من الخانات: [[read -r u sh]]. read بيحط **كل الباقي** في آخر متغير، والشرط عمره ما هيبقى صح:
+
+~~~text اتشغّل فعلًا (ترمنال bash، أول سطر في passwd)
+$ IFS=: read -r u sh < /etc/passwd; echo "u=$u sh=$sh"
+u=root sh=x:0:0:root:/root:/bin/bash
+~~~
+
+ عدد المتغيرات لازم يغطي لحد الخانة اللي عايزها.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[users.csv]] أول سطر فيه [[name,email]]، وفي النص سطر فاضي، وآخر سطر من غير newline (اعمله بـ [[printf]]). اطبع [[Ali <ali@example.com>]] لكل يوزر.`, done: R`الـ header والسطر الفاضي مبيتطبعوش، وآخر يوزر بيتطبع. ولو شلت [[|| [ -n "$name" ] ]] بعد read، آخر سطر بيضيع من غير أي error.`, sol: R`~~~bash csv-names.sh
+#!/usr/bin/env bash
+# csv-names.sh FILE: "name,email" lines -> "Name <email>", skipping the header and empty lines
+n=0
+while IFS=, read -r name email || [ -n "$name" ]; do
+  n=$((n + 1))
+  [[ $n -eq 1 || -z $name ]] && continue
+  echo "$name <$email>"
+done < "$1"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ users.csv فيه header وسطر فاضي وآخر سطر من غير newline: cat -A بيبين $ آخر كل سطر إلا الأخير)
+$ cat -A users.csv; echo
+name,email$
+Ali,ali@example.com$
+$
+Mona,mona@example.com$
+Sara,sara@example.com
+$ bash csv-names.sh users.csv
+Ali <ali@example.com>
+Mona <mona@example.com>
+Sara <sara@example.com>
+~~~
+
+**ليه كده:**
+- [[IFS=, read -r name email]] بيقسم على الفاصلة.
+- [[n=$((n + 1))]] عدّاد السطور، والشرط [[$n -eq 1 || -z $name]] مع [[&& continue]] بيعدّي الـ header والسطر الفاضي.
+- [[|| [ -n "$name" ] ]]: read بيقرا آخر سطر عادي، بس لأنه ملقاش newline بيرجع 1، فاللوب كان هيقف قبل ما يطبعه. الشرط ده بيقول «كمّل لو read قرا حاجة حتى لو رجّع 1».
+
+**الغلطة اللي حصلت:** من غير الشرط، Sara اختفت من غير أي رسالة:
+
+~~~text اتشغّل فعلًا (نفس الفولدر، csv-names.v1.sh)
+$ diff csv-names.v1.sh csv-names.sh
+4c4
+< while IFS=, read -r name email; do
+---
+> while IFS=, read -r name email || [ -n "$name" ]; do
+$ bash csv-names.v1.sh users.csv
+Ali <ali@example.com>
+Mona <mona@example.com>
+~~~
+
+الملفات اللي بتتعمل من Excel أو بإيد في محرر ويندوز كتير بتيجي كده.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[seq 5 > l.txt]]. توقّع كل [[echo]] هيطبع كام: [[c=0; cat l.txt | while read -r x; do c=$((c+1)); done; echo $c]]، وبعدين نفس اللوب بـ [[done < l.txt]].`, done: R`الأولى طبعت 0 والتانية 5: اللوب اللي بعد [[|]] بيشتغل في shell فرعي، فـ [[c]] اتغيّر هناك ومات معاه. [[done < ملف]] بيشغّل اللوب في نفس الشيل. (و [[shopt -s lastpipe]] في سكربت بيخلّي النسخة الأولى تشتغل كمان.)`, sol: R`~~~bash
+seq 5 > l.txt
+c=0; cat l.txt | while read -r x; do c=$((c+1)); done; echo $c
+c=0; while read -r x; do c=$((c+1)); done < l.txt; echo $c
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash، وبعدين سكربت فيه shopt -s lastpipe)
+$ seq 5 > l.txt
+$ c=0; cat l.txt | while read -r x; do c=$((c+1)); done; echo $c
+0
+$ c=0; while read -r x; do c=$((c+1)); done < l.txt; echo $c
+5
+$ cat lp.sh; bash lp.sh
+shopt -s lastpipe
+c=0; cat l.txt | while read -r x; do c=$((c+1)); done; echo $c
+5
+~~~
+
+**ليه كده:** كل جزء في pipe بيشتغل في shell فرعي. اللوب اللي بعد [[|]] زوّد [[c]] بتاعه لحد 5، وأول ما خلص الـ shell الفرعي مات بنسخته، و [[echo]] في الشيل الأصلي لقى 0. مع [[done < l.txt]] مفيش pipe، فاللوب في نفس الشيل. و [[shopt -s lastpipe]] بيخلّي آخر جزء في الـ pipe يشتغل في الشيل الأصلي (شغال لما job control مقفول، يعني في سكربت؛ حسب man bash).
+
+**الغلطة الشائعة:** تكتب [[find ... | while read f; do count=...; done]] وتطبع [[count]] بعد اللوب فتلاقيه صفر. الحل اللي هتشوفه في درس «find -print0 | while read»: [[done < <(find ...)]].` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** لستة ٥ سطور، وجوه اللوب أمر بيقرا من stdin (زي [[wc -l > /dev/null]]، أو [[ssh]] في الحقيقة). عدّ اللوب لف كام مرة، وبعدين صلّحه.`, done: R`من غير تصليح بيطبع أول سطر بس، لأن الأمر اللي جوه أكل باقي اللستة من stdin. بعد [[< /dev/null]] على الأمر اللي جوه (أو [[ssh -n]]) بيطبع الخمسة.`, sol: R`~~~bash
+printf "%s\n" one two three four five > list.txt
+n=0; while read -r x; do n=$((n+1)); echo "item: $x"; wc -l > /dev/null; done < list.txt; echo "loops: $n"
+n=0; while read -r x; do n=$((n+1)); echo "item: $x"; wc -l < /dev/null > /dev/null; done < list.txt; echo "loops: $n"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ printf "%s\n" one two three four five > list.txt
+$ n=0; while read -r x; do n=$((n+1)); echo "item: $x"; wc -l > /dev/null; done < list.txt; echo "loops: $n"
+item: one
+loops: 1
+$ n=0; while read -r x; do n=$((n+1)); echo "item: $x"; wc -l < /dev/null > /dev/null; done < list.txt; echo "loops: $n"
+item: one
+item: two
+item: three
+item: four
+item: five
+loops: 5
+~~~
+
+**ليه كده:** [[< list.txt]] بيخلّي stdin بتاع اللوب كله هو الملف. read قرا [[one]]، وبعدين [[wc -l]] (اللي بيقرا من stdin لما ميتديلوش ملف) ورث نفس الـ stdin وقرا الأربع سطور الباقيين، فـ read ملقاش حاجة واللوب وقف بعد لفة واحدة. [[< /dev/null]] على الأمر اللي جوه بيديله stdin فاضي خاص بيه، فاللستة فضلت لـ read.
+
+**الغلطة الشائعة:** [[ssh]] جوه لوب على لستة سيرفرات: ssh بيقرا stdin عشان يبعته للسيرفر، فبيبلع باقي اللستة ويتعمل على أول سيرفر بس. الحل [[ssh -n]] (زي [[< /dev/null]]، من man ssh) أو تقرا اللستة من file descriptor تاني (رقم 3) فـ stdin يفضل للأوامر اللي جوه. هنا stdin جاي من pipe و [[cat]] جوه اللوب بيقراه فعلًا:
+
+~~~text اتشغّل فعلًا (نفس الفولدر، list.txt فيه ٥ سطور)
+$ printf "x\ny\n" | { n=0; while read -r x; do n=$((n+1)); cat > /dev/null; done < list.txt; echo "loops: $n"; }
+loops: 1
+$ printf "x\ny\n" | { n=0; while read -r x <&3; do n=$((n+1)); cat > /dev/null; done 3< list.txt; echo "loops: $n"; }
+loops: 5
+~~~` },
+            { lvl: 'تحدي', t: R`**محاكاة:** طابور شغل: [[queue.txt]] فيه [[a]] و [[b]] و [[c]]. اللوب بيقرا كل شغلانة، ولو موجودة في [[done.log]] ([[grep -qx]]) يطبع [[skip]]، ولو لأ يطبع [[processing]] ويكتبها في [[done.log]]. شغّله مرتين.`, done: R`أول مرة: [[processing a]] و [[processing b]] و [[processing c]]. تاني مرة: [[skip a]] و [[skip b]] و [[skip c]] ومفيش حاجة اتعملت تاني. ولو وقفته في النص وشغّلته تاني بيكمّل من اللي فاضل: ده نفس شكل سكربتات الـ migration والاستيراد.`, sol: R`~~~bash queue.sh
+#!/usr/bin/env bash
+# queue.sh: run every job in queue.txt once; jobs already in done.log are skipped
+touch done.log
+while IFS= read -r job; do
+  if grep -qx -- "$job" done.log; then
+    echo "skip $job"
+  else
+    echo "processing $job"
+    sleep 0.3                    # the real work would be here
+    echo "$job" >> done.log
+  fi
+done < queue.txt
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ queue.txt فيه a و b و c، وكل شغلانة بتاخد 0.3 ثانية)
+$ bash queue.sh
+processing a
+processing b
+processing c
+$ bash queue.sh
+skip a
+skip b
+skip c
+$ rm done.log; timeout 0.5 bash queue.sh; echo "exit=$?"; cat done.log
+processing a
+processing b
+exit=124
+a
+$ bash queue.sh
+skip a
+processing b
+processing c
+~~~
+
+**ليه كده:**
+- [[grep -qx -- "$job" done.log]]: [[-x]] السطر كله لازم يطابق، فـ [[a]] متتلخبطش مع [[ab]]. و [[-q]] من غير طباعة.
+- الشغلانة بتتكتب في [[done.log]] **بعد** ما تخلص، مش قبل.
+- التشغيلة التالتة وقفناها بـ [[timeout 0.5]] في النص (exit 124): [[a]] خلصت واتكتبت، و [[b]] كانت شغالة ومتكتبتش. التشغيلة الرابعة عدّت [[a]] وعملت [[b]] من الأول و [[c]]. ده بالظبط شكل سكربتات الـ migration: اللي خلص مبيتعادش، واللي اتقطع بيتعاد كامل.
+
+**الغلطة الشائعة:** تكتب الشغلانة في [[done.log]] قبل ما تعملها (عشان «متتعملش مرتين»). لو السكربت وقع في النص الشغلانة متسجلة إنها خلصت وهي متعملتش، ومش هتتعمل تاني أبدًا.` },
           ],
           flag: "script",
           mac: [
@@ -665,7 +1502,17 @@ while IFS= read -r host; do
   else
     echo "$host DOWN"
   fi
-done < servers.txt`
+done < servers.txt`,
+          ref: [
+            { t: R`bash(1): while و read (-r و IFS و -d) و lastpipe`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: read`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/read.html" },
+            { t: R`ssh(1): -n`, url: "https://man7.org/linux/man-pages/man1/ssh.1.html" },
+          ],
+          pre: [
+            "bash/read",
+            "bash/for",
+            "bash/|",
+          ],
         },
         {
           cmd: "find -print0 | while read",
@@ -684,9 +1531,123 @@ done < <(find . -type f -size +1M -print0)
 echo "Total: $count"`,
           try: R`في فولدر تجربة اعمل [[mkdir "sub dir"]] و [[head -c 2000000 /dev/zero > "sub dir/big file.bin"]] وشغّل السكربت. وبعدين غيّر آخر سطرين في اللوب لـ [[find ... | while ...]] وشوف الـ Total.`,
           practice: [
-            { lvl: 'سريع', t: R`عدّ ملفات [[.log]] في فولدر فيه فولدرات فرعية بأسامي فيها مسافات بالطريقة دي، وقارن بـ [[find . -name '*.log' | wc -l]].`, done: R`الـ Total بتاعك نفس رقم wc بالظبط، حتى في الفولدر اللي اسمه فيه مسافة.` },
-            { lvl: 'تطبيق', t: R`صلّح صلاحيات موقع: كل ملف جوه [[site/]] صلاحياته مش 644 ([[find site -type f ! -perm 644 -print0]]) خلّيه 644 واطبع اسمه.`, done: R`الملفات اللي اتغيرت بس هي اللي اتطبعت، و [[find site -type f ! -perm 644 | wc -l]] بعدها بيطبع [[0]]، والتشغيلة التانية مبتطبعش حاجة.` },
-            { lvl: 'تحدي', t: R`غيّر كل مسافة لـ [[-]] في أسامي الملفات والفولدرات جوه [[r/]] في كل المستويات، بـ [[find r -depth -name '* *' -print0]]، والتغيير على الجزء الأخير من المسار بس ([[$__{p##*/}]] و [[$__{p%/*}]] من الوحدة اللي فاتت).`, done: R`[[find r -name '* *']] مبيطبعش حاجة، وعدد الملفات قبل وبعد زي ما هو. ومن غير [[-depth]] الفولدر بيتغير اسمه قبل اللي جواه، و mv بيقول [[cannot stat]] على المسار القديم.` },
+            { lvl: 'سريع', t: R`عدّ ملفات [[.log]] في فولدر فيه فولدرات فرعية بأسامي فيها مسافات بالطريقة دي، وقارن بـ [[find . -name '*.log' | wc -l]].`, done: R`الـ Total بتاعك نفس رقم wc بالظبط، حتى في الفولدر اللي اسمه فيه مسافة.`, sol: R`~~~bash count-logs.sh
+#!/usr/bin/env bash
+# count-logs.sh: count *.log files under the current folder, safe for any file name
+count=0
+while IFS= read -r -d '' f; do
+  count=$((count + 1))
+done < <(find . -name '*.log' -print0)
+echo "Total: $count"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ فولدر "app logs" فيه فولدر old، وملف اسمه "my notes.log")
+$ bash count-logs.sh
+Total: 4
+$ find . -name '*.log' | wc -l
+4
+~~~
+
+**ليه كده:** [[-print0]] بيفصل الأسامي بالبايت صفر (الحرف الوحيد اللي مينفعش يبقى في اسم ملف)، و [[read -d '']] بيقرا لحد البايت ده، و [[IFS=]] مبيشيلش مسافات من الأول والآخر، و [[-r]] مبيلمسش [[\]]. و [[< <(find ...)]] (process substitution) بدل pipe عشان [[count]] يفضل في نفس الشيل (التمرين التالت في «while read»).
+
+**الغلطة الشائعة:** تفتكر [[wc -l]] بيعد ملفات. هو بيعد سطور، واسم ملف فيه newline (مسموح على Linux) بيتعد مرتين:
+
+~~~text اتشغّل فعلًا (نفس الفولدر بعد ملف اسمه فيه سطر جديد)
+$ bash count-logs.sh; find . -name '*.log' | wc -l
+Total: 5
+6
+~~~` },
+            { lvl: 'تطبيق', t: R`صلّح صلاحيات موقع: كل ملف جوه [[site/]] صلاحياته مش 644 ([[find site -type f ! -perm 644 -print0]]) خلّيه 644 واطبع اسمه.`, done: R`الملفات اللي اتغيرت بس هي اللي اتطبعت، و [[find site -type f ! -perm 644 | wc -l]] بعدها بيطبع [[0]]، والتشغيلة التانية مبتطبعش حاجة.`, sol: R`~~~bash fix-site-perms.sh
+#!/usr/bin/env bash
+# fix-site-perms.sh: every file under site/ gets mode 644; prints only what it changed
+while IFS= read -r -d '' f; do
+  chmod 644 -- "$f"
+  echo "fixed: $f"
+done < <(find site -type f ! -perm 644 -print0)
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ site فيه ملف 755 وملف 600 والباقي 644)
+$ ls -l site/about.html site/css/site.css
+-rwxr-xr-x 1 ali ali 0 Dec 23 22:18 site/about.html
+-rw------- 1 ali ali 0 Dec 23 22:18 site/css/site.css
+$ bash fix-site-perms.sh
+fixed: site/about.html
+fixed: site/css/site.css
+$ find site -type f ! -perm 644 | wc -l
+0
+$ bash fix-site-perms.sh; echo "(second run done)"
+(second run done)
+~~~
+
+**ليه كده:** [[! -perm 644]] بيطلّع الملفات اللي صلاحياتها **مش** 644 بالظبط بس، فاللوب بيلمس اللي محتاج بس وبيطبع اسمه. التشغيلة التانية find مطلّعش حاجة فاللوب ملفّش. و [[--]] قبل [["$f"]] عشان ملف اسمه بيبدأ بـ [[-]].
+
+**الغلطة الشائعة:** تعمل [[chmod -R 644 site]]. ده بيشيل x من **الفولدرات** كمان، والفولدر من غير x محدش يقدر يدخله. chmod شال x من [[site]] نفسه الأول، فمقدرش يدخل جواه يكمّل، والموقع كله بقى مقفول (اللي بيقدّم الموقع هيرد بـ 403):
+
+~~~text اتشغّل فعلًا (نفس الفولدر، وبعدين الإصلاح)
+$ chmod -R 644 site; ls -ld site/css; cat site/css/site.css; echo "exit=$?"
+chmod: cannot access 'site/about.html': Permission denied
+chmod: cannot access 'site/img': Permission denied
+chmod: cannot access 'site/css': Permission denied
+chmod: cannot access 'site/index.html': Permission denied
+ls: cannot access 'site/css': Permission denied
+cat: site/css/site.css: Permission denied
+exit=1
+$ chmod 755 site; ls -ld site site/css; cat site/css/site.css; echo "exit=$?"
+drwxr-xr-x 4 ali ali 4096 Dec 23 22:18 site
+drwxr-xr-x 2 ali ali 4096 Dec 23 22:18 site/css
+exit=0
+~~~
+
+عشان كده [[-type f]] للملفات بس، والفولدرات لوحدها 755 بـ [[-type d]].` },
+            { lvl: 'تحدي', t: R`غيّر كل مسافة لـ [[-]] في أسامي الملفات والفولدرات جوه [[r/]] في كل المستويات، بـ [[find r -depth -name '* *' -print0]]، والتغيير على الجزء الأخير من المسار بس ([[$__{p##*/}]] و [[$__{p%/*}]] من الوحدة اللي فاتت).`, done: R`[[find r -name '* *']] مبيطبعش حاجة، وعدد الملفات قبل وبعد زي ما هو. ومن غير [[-depth]] الفولدر بيتغير اسمه قبل اللي جواه، و mv بيقول [[cannot stat]] على المسار القديم.`, sol: R`~~~bash despace.sh
+#!/usr/bin/env bash
+# despace.sh DIR: spaces -> - in every file and folder name under DIR (deepest first)
+while IFS= read -r -d '' p; do
+  dir=$__{p%/*}
+  base=$__{p##*/}
+  mv -n -- "$p" "$dir/$__{base// /-}"
+done < <(find "$1" -depth -name '* *' -print0)
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali: النسخة من غير -depth الأول على r، وبعدين r من جديد بالنسخة الصح)
+$ find r | sort; find r -type f | wc -l
+r
+r/My Docs
+r/My Docs/Old Files
+r/My Docs/Old Files/c d.txt
+r/My Docs/a b.txt
+r/ok.txt
+3
+$ bash despace.v1.sh r
+mv: cannot stat 'r/My Docs/a b.txt': No such file or directory
+mv: cannot stat 'r/My Docs/Old Files': No such file or directory
+mv: cannot stat 'r/My Docs/Old Files/c d.txt': No such file or directory
+$ find r | sort
+r
+r/My-Docs
+r/My-Docs/Old Files
+r/My-Docs/Old Files/c d.txt
+r/My-Docs/a b.txt
+r/ok.txt
+$ bash despace.sh r
+$ find r | sort; find r -name '* *'; find r -type f | wc -l
+r
+r/My-Docs
+r/My-Docs/Old-Files
+r/My-Docs/Old-Files/c-d.txt
+r/My-Docs/a-b.txt
+r/ok.txt
+3
+~~~
+
+**ليه كده:**
+- [[-depth]] بيخلّي find يطبع اللي جوه الفولدر **قبل** الفولدر نفسه، فبنغيّر [[c d.txt]] الأول وبعدين [[Old Files]] وبعدين [[My Docs]]، والمسارات اللي معانا لسه صح.
+- [[dir=$__{p%/*}]] و [[base=$__{p##*/}]]: بنغيّر الجزء الأخير بس. لو غيّرنا المسار كله كنا هنحاول ننقل لفولدر مش موجود لسه.
+- [[mv -n]] عشان لو [[a-b.txt]] موجود قبل كده منكتبش فوقه.
+
+في النسخة البايظة find طبع [[r/My Docs]] الأول، فاتغير اسمه، وكل المسارات اللي بعده ([[r/My Docs/...]]) بقت مش موجودة: ٣ [[cannot stat]] وملفات فضلت بمسافات. بعد النسخة الصح [[find r -name '* *']] مطبعش حاجة والعدد 3 زي ما هو.
+
+**الغلطة الشائعة:** تجرّب سكربت بيغيّر أسامي على فولدرك الحقيقي على طول. اعمل نسخة ([[cp -a]]) أو زوّد وضع تجربة بيطبع [[mv]] من غير ما ينفّذ (المشروع الأخير في الوحدة).` },
           ],
           flag: "script",
           mac: ["both", R`[[-print0]] و [[read -d '']] شغالين على الماك. بس [[find]] هناك لازم تديله فولدر البداية صريح ([[find .]] مش [[find]] لوحدها).`],
@@ -863,7 +1824,16 @@ Total: 0
           ],
           sol: R`بيطبع [[Large file: ./sub dir/big file.bin (2.0M)]] و [[Total: 1]]: الاسم وصل كامل بالمسافتين. ولو حطيت ملفات تانية أكبر من 1M هتظهر كلها، من أي فولدر جوه.
 
-وبعد التغيير لـ [[find . -type f -size +1M -print0 | while IFS= read -r -d '' f; do ... done]] هتلاقي سطر [[Large file]] زي ما هو، بس [[Total: 0]]: اللوب عدّ صح جوه الـ subshell، والعدّاد اللي بيتطبع بعده هو نسخة الشيل الأصلي اللي ماتغيرتش. ولو مطلعش ولا ملف، اتأكد إن الملف فعلًا أكبر من 1M ([[ls -lh]])، لأن [[-size +1M]] بيقرّب الحجم لميجا كاملة.`
+وبعد التغيير لـ [[find . -type f -size +1M -print0 | while IFS= read -r -d '' f; do ... done]] هتلاقي سطر [[Large file]] زي ما هو، بس [[Total: 0]]: اللوب عدّ صح جوه الـ subshell، والعدّاد اللي بيتطبع بعده هو نسخة الشيل الأصلي اللي ماتغيرتش. ولو مطلعش ولا ملف، اتأكد إن الملف فعلًا أكبر من 1M ([[ls -lh]])، لأن [[-size +1M]] بيقرّب الحجم لميجا كاملة.`,
+          ref: [
+            { t: R`find(1): -print0 و -depth و -perm`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
+            { t: R`bash(1): Process Substitution و read -d`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/while read",
+            "bash/find",
+            "bash/chmod",
+          ],
         },
         {
           cmd: "function",
@@ -895,11 +1865,161 @@ SIZE=$(folder_size /var/www)
 log "Size is $SIZE"`,
           try: "اعمل فانكشن بتاخد اسم برنامج وتقولك متسطب ولا لأ.",
           practice: [
-            { lvl: 'سريع', t: R`**ابني:** حط [[mkcd() { mkdir -p "$1" && cd "$1"; }]] في [[~/.bashrc]]، وافتح ترمنال جديد.`, done: R`[[mkcd /tmp/x/y && pwd]] بيطبع [[/tmp/x/y]]، و [[type mkcd]] أول سطره [[mkcd is a function]]. ولو كان سكربت عادي، الـ cd مكانش هيفضل بعد ما يخلص، وعشان كده فانكشن.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[require_cmd]] بتاخد أسامي برامج كتير، وتطبع [[missing: NAME]] لكل واحد ناقص (مش أول واحد بس)، وترجع 1 لو فيه ناقص.`, done: R`[[require_cmd bash tar nosuchtool; echo $?]] بيطبع [[missing: nosuchtool]] و [[1]]، و [[require_cmd bash tar]] مبيطبعش حاجة و [[0]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[name=main; set_name() { name="$1"; }; set_name temp; echo $name]]، وبعدين [[f() { return "text"; }; f; echo $?]]. صلّح الاتنين.`, done: R`الأول طبع [[temp]]: الدالة غيّرت المتغير بتاع السكربت كله. بـ [[local name="$1"]] جوه الدالة بيطبع [[main]]. والتاني طبع [[return: text: numeric argument required]] والكود 2: [[return]] بياخد رقم بس، والنص يتطبع بـ [[echo]] وتاخده بـ [[$( )]].` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** شوف [[local]] بيبلع exit code: [[f() { local out=$(false); echo $?; }]] ونسخة تانية فيها [[local out; out=$(false)]].`, done: R`الأولى بتطبع [[0]] والتانية [[1]]، لأن [[$?]] في الأولى بتاع [[local]] نفسه. ومع [[set -e]] النسخة الأولى بتكمّل عادي لو الأمر فشل، فاكتب [[local]] في سطر لوحده.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[slugify() { echo "$1" | tr 'A-Z ' 'a-z-'; }]]. اكتب [[assert_eq() { [ "$1" = "$2" ] && echo PASS || { echo "FAIL: '$1' != '$2'"; return 1; }; }]] واختبر [["Hello World"]] و [["My  App"]] (مسافتين).`, done: R`الأولى PASS ([[hello-world]])، والتانية [[FAIL: 'my--app' != 'my-app']]: الاختبار لقى باج في حالة طرفية. بعد ما زوّدت [[| tr -s '-']] الاتنين PASS.` },
+            { lvl: 'سريع', t: R`**ابني:** حط [[mkcd() { mkdir -p "$1" && cd "$1"; }]] في [[~/.bashrc]]، وافتح ترمنال جديد.`, done: R`[[mkcd /tmp/x/y && pwd]] بيطبع [[/tmp/x/y]]، و [[type mkcd]] أول سطره [[mkcd is a function]]. ولو كان سكربت عادي، الـ cd مكانش هيفضل بعد ما يخلص، وعشان كده فانكشن.`, sol: R`~~~bash ~/.bashrc
+mkcd() { mkdir -p "$1" && cd "$1"; }
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال جديد بيقرا ~/.bashrc، يوزر ali)
+ali@lab:~/lab/fn0$ mkcd /tmp/x/y && pwd
+/tmp/x/y
+ali@lab:/tmp/x/y$ type mkcd | head -1
+mkcd is a function
+~~~
+
+**ليه كده:** الفانكشن بتشتغل جوه الشيل اللي انت فيه، فالـ [[cd]] غيّر فولدر الترمنال نفسه (البرومبت بقى [[/tmp/x/y]]). [[&&]] عشان لو mkdir فشل منعملش cd. و [[type]] بيقول إن [[mkcd]] function مش برنامج.
+
+**الغلطة الشائعة:** تعمل نفس الحاجة كسكربت. السكربت بيشتغل في bash تاني، والـ cd بيحصل هناك ويموت معاه، فرجعت لنفس الفولدر:
+
+~~~text اتشغّل فعلًا (نفس الترمنال، mkcd.sh سكربت فيه نفس السطرين)
+ali@lab:~/lab/fn0$ cd ~/lab/fn0; bash mkcd.sh /tmp/x/z; pwd
+/home/ali/lab/fn0
+~~~` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[require_cmd]] بتاخد أسامي برامج كتير، وتطبع [[missing: NAME]] لكل واحد ناقص (مش أول واحد بس)، وترجع 1 لو فيه ناقص.`, done: R`[[require_cmd bash tar nosuchtool; echo $?]] بيطبع [[missing: nosuchtool]] و [[1]]، و [[require_cmd bash tar]] مبيطبعش حاجة و [[0]].`, sol: R`~~~bash require.sh
+#!/usr/bin/env bash
+require_cmd() {
+  local missing=0 c
+  for c in "$@"; do
+    if ! command -v "$c" > /dev/null; then
+      echo "missing: $c" >&2
+      missing=1
+    fi
+  done
+  return "$missing"
+}
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ source require.sh
+$ require_cmd bash tar nosuchtool nosuchtool2; echo $?
+missing: nosuchtool
+missing: nosuchtool2
+1
+$ require_cmd bash tar; echo $?
+0
+~~~
+
+**ليه كده:** [[for c in "$@"]] بيلف على كل الأسامي. أول ما واحد يبقى ناقص بنطبع ونحط [[missing=1]] **ونكمّل**، فطلع الاتنين الناقصين مرة واحدة. [[local]] عشان [[missing]] و [[c]] ميبوّظوش متغيرات بنفس الاسم برا. و [[return "$missing"]] هو الـ exit code بتاع الفانكشن.
+
+**الغلطة الشائعة:** تكتب [[command -v "$c" || return 1]] جوه اللوب. ده بيقف عند أول ناقص، فاليوزر يسطّب واحد ويشغّل تاني يلاقي التاني، وهكذا. اطبع الكل مرة واحدة.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[name=main; set_name() { name="$1"; }; set_name temp; echo $name]]، وبعدين [[f() { return "text"; }; f; echo $?]]. صلّح الاتنين.`, done: R`الأول طبع [[temp]]: الدالة غيّرت المتغير بتاع السكربت كله. بـ [[local name="$1"]] جوه الدالة بيطبع [[main]]. والتاني طبع [[return: text: numeric argument required]] والكود 2: [[return]] بياخد رقم بس، والنص يتطبع بـ [[echo]] وتاخده بـ [[$( )]].`, sol: R`~~~bash
+name=main; set_name() { name="$1"; }; set_name temp; echo $name
+name=main; set_name() { local name="$1"; }; set_name temp; echo $name
+f() { return "text"; }; f; echo $?
+f() { echo "text"; }; out=$(f); echo "$out"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ name=main; set_name() { name="$1"; }; set_name temp; echo $name
+temp
+$ name=main; set_name() { local name="$1"; }; set_name temp; echo $name
+main
+$ f() { return "text"; }; f; echo $?
+bash: return: text: numeric argument required
+2
+$ f() { echo "text"; }; out=$(f); echo "$out"
+text
+~~~
+
+**ليه كده:** المتغيرات في bash global افتراضيًا، فالفانكشن غيّرت [[name]] بتاع السكربت كله. [[local]] بيعمل نسخة جوه الفانكشن بس. و [[return]] بياخد رقم من 0 لـ 255 (exit code)، فـ [[text]] طلّعت error والكود 2. الطريقة اللي «بترجّع» نص: الفانكشن تطبعه، وانت تاخده بـ [[$( )]].
+
+**الغلطة الشائعة:** تنسى [[local]] في فانكشن فيها لوب [[for i]]، وتناديها من جوه لوب تاني بيستخدم [[i]] برضه. الفانكشن بتغيّر [[i]] بتاع اللوب الخارجي:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ f() { for i in 1 2; do :; done; }
+$ for i in a b c; do f; echo "outer i=$i"; done
+outer i=2
+outer i=2
+outer i=2
+~~~
+
+خلّي كل متغيرات الفانكشن [[local]].` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** شوف [[local]] بيبلع exit code: [[f() { local out=$(false); echo $?; }]] ونسخة تانية فيها [[local out; out=$(false)]].`, done: R`الأولى بتطبع [[0]] والتانية [[1]]، لأن [[$?]] في الأولى بتاع [[local]] نفسه. ومع [[set -e]] النسخة الأولى بتكمّل عادي لو الأمر فشل، فاكتب [[local]] في سطر لوحده.`, sol: R`~~~bash
+f() { local out=$(false); echo $?; }; f
+g() { local out; out=$(false); echo $?; }; g
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash، وبعدين سكربت فيه set -e)
+$ f() { local out=$(false); echo $?; }; f
+0
+$ g() { local out; out=$(false); echo $?; }; g
+1
+$ cat le.sh; bash le.sh; echo "exit=$?"
+set -e
+f() { local out=$(false); echo "still running"; }
+f
+g() { local out; out=$(false); echo "never printed"; }
+g
+echo end
+still running
+exit=1
+~~~
+
+**ليه كده:** في [[local out=$(false)]] فيه أمرين: [[false]] جوه [[$( )]]، وبعدين [[local]] نفسه. [[$?]] بتاع آخر أمر = [[local]] اللي نجح (0). لما فصلناهم، [[out=$(false)]] إسناد عادي، و [[$?]] بتاعه هو بتاع الأمر اللي جوه (1). ومع [[set -e]]: f كمّلت عادي وطبعت still running، و g وقفت السكربت (exit 1) قبل never printed.
+
+**الغلطة الشائعة:** نفس الحكاية مع [[export VAR=$(cmd)]] و [[declare VAR=$(cmd)]] و [[readonly]]: كلهم أوامر بتنجح وبتخبّي فشل الأمر. shellcheck بيمسكها (SC2155):
+
+~~~text اتشغّل فعلًا (shellcheck على le.sh)
+$ shellcheck le.sh
+
+In le.sh line 1:
+set -e
+^-- SC2148 (error): Tips depend on target shell and yours is unknown. Add a shebang or a 'shell' directive.
+
+
+In le.sh line 2:
+f() { local out=$(false); echo "still running"; }
+            ^-^ SC2155 (warning): Declare and assign separately to avoid masking return values.
+
+
+In le.sh line 4:
+g() { local out; out=$(false); echo "never printed"; }
+                 ^-^ SC2034 (warning): out appears unused. Verify use (or export if used externally).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2148 -- Tips depend on target shell and y...
+  https://www.shellcheck.net/wiki/SC2034 -- out appears unused. Verify use (o...
+  https://www.shellcheck.net/wiki/SC2155 -- Declare and assign separately to ...
+~~~
+
+اكتب التعريف في سطر والإسناد في سطر.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[slugify() { echo "$1" | tr 'A-Z ' 'a-z-'; }]]. اكتب [[assert_eq() { [ "$1" = "$2" ] && echo PASS || { echo "FAIL: '$1' != '$2'"; return 1; }; }]] واختبر [["Hello World"]] و [["My  App"]] (مسافتين).`, done: R`الأولى PASS ([[hello-world]])، والتانية [[FAIL: 'my--app' != 'my-app']]: الاختبار لقى باج في حالة طرفية. بعد ما زوّدت [[| tr -s '-']] الاتنين PASS.`, sol: R`~~~bash slug-test.sh
+#!/usr/bin/env bash
+slugify() { echo "$1" | tr 'A-Z ' 'a-z-' | tr -s '-'; }
+assert_eq() { [ "$1" = "$2" ] && echo PASS || { echo "FAIL: '$1' != '$2'"; return 1; }; }
+
+fail=0
+assert_eq "$(slugify "Hello World")" "hello-world" || fail=1
+assert_eq "$(slugify "My  App")" "my-app" || fail=1
+exit $fail
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali: النسخة من غير tr -s الأول، وبعدها المتصلّحة)
+$ bash slug-test.v1.sh; echo "exit=$?"
+PASS
+FAIL: 'my--app' != 'my-app'
+exit=1
+$ bash slug-test.sh; echo "exit=$?"
+PASS
+PASS
+exit=0
+~~~
+
+**ليه كده:**
+- [[assert_eq]] بتقارن الناتج بالمتوقع، وتطبع PASS أو FAIL بالقيمتين، وترجع 1 لو فشلت.
+- [[|| fail=1]] بعد كل اختبار، و [[exit $fail]] في الآخر: الاختبارات كلها بتتشغّل حتى لو واحد فشل، والملف كله بيقول نجح ولا لأ.
+- [[tr 'A-Z ' 'a-z-']] بيحوّل الحروف والمسافة، و [[tr -s '-']] بيضغط أي [[-]] متكررة لواحدة (الـ [[-s]] = squeeze). من غيره [["My  App"]] (مسافتين) بقت [[my--app]] والاختبار مسكها.
+
+**الغلطة الشائعة:** تختبر الحالة السهلة بس ([["Hello World"]]) وتقول «شغال». الباجات بتستخبى في الحالات الطرفية: مسافتين، مسافة في الأول، اسم فاضي، حروف عربي. اكتب اختبار لكل حالة لقيت فيها باج، عشان ميرجعش.` },
           ],
           flag: "script",
           deep: {
@@ -1101,7 +2221,16 @@ is_installed() {
 
 is_installed git
 is_installed node
-is_installed nothing-here || echo "exit code was $?"`
+is_installed nothing-here || echo "exit code was $?"`,
+          ref: [
+            { t: R`bash(1): Shell Function Definitions و local و return`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`ShellCheck SC2155: Declare and assign separately`, url: "https://www.shellcheck.net/wiki/SC2155" },
+          ],
+          pre: [
+            "bash/$?",
+            "bash/for",
+            "bash/alias و .bashrc",
+          ],
         },
         {
           cmd: "source lib.sh",
@@ -1124,9 +2253,123 @@ need tar
 log "Starting backup"`,
           try: R`اعمل الملفين وشغّل backup.sh من فولدر تاني خالص (مثلًا [[cd /tmp]] وبعدين المسار الكامل للسكربت). وبعدين بدّل سطر source بـ [[source lib/common.sh]] وشغّله تاني من /tmp.`,
           practice: [
-            { lvl: 'سريع', t: R`حط [[log()]] في [[lib/common.sh]]، واعمل سكربتين بيعملوله source بـ [[SCRIPT_DIR]] زي المثال.`, done: R`الاتنين بيطبعوا السطر بالوقت من أي فولدر تشغّلهم منه، و [[bash a.sh 2>/dev/null]] مبيطبعش حاجة (لأن log بتكتب على stderr).` },
-            { lvl: 'تطبيق', t: R`إعدادات من ملف: [[config.env]] فيه [[KEEP_DAYS=7]]، والسكربت بيعمل source لو الملف موجود، وبعدها [[: "$__{KEEP_DAYS:=14}"]] كقيمة افتراضية.`, done: R`بالملف بيطبع 7، ولو غيّرت اسم الملف بيطبع 14، و [[KEEP_DAYS=3 bash x.sh]] من غير الملف بيطبع 3.` },
-            { lvl: 'تحدي', t: R`خلّي [[lib/common.sh]] يرفض يتشغّل لوحده: لو [[$__{BASH_SOURCE[0]}]] هو نفسه [[$0]] اطبع «source me, don't run me» واخرج 1. وخلّيه ميتحمّلش مرتين (متغير زي [[_COMMON_LOADED]] و [[return 0]]).`, done: R`[[bash lib/common.sh; echo $?]] بيطبع الرسالة و [[1]]. و [[source lib/common.sh]] مرتين ورا بعض بيطبع «loaded» مرة واحدة بس.` },
+            { lvl: 'سريع', t: R`حط [[log()]] في [[lib/common.sh]]، واعمل سكربتين بيعملوله source بـ [[SCRIPT_DIR]] زي المثال.`, done: R`الاتنين بيطبعوا السطر بالوقت من أي فولدر تشغّلهم منه، و [[bash a.sh 2>/dev/null]] مبيطبعش حاجة (لأن log بتكتب على stderr).`, sol: R`~~~bash lib/common.sh
+# lib/common.sh: shared helpers. Use it with:  source "$SCRIPT_DIR/lib/common.sh"
+if [[ $__{BASH_SOURCE[0]} == "$0" ]]; then
+  echo "source me, don't run me: source $__{BASH_SOURCE[0]}" >&2
+  exit 1
+fi
+[[ -n $__{_COMMON_LOADED:-} ]] && return 0
+_COMMON_LOADED=1
+echo "common.sh loaded" >&2
+
+log()  { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
+warn() { log "WARN: $*"; }
+die()  { log "ERROR: $*"; exit 1; }
+need() { command -v "$1" > /dev/null || die "missing: $1"; }
+~~~
+
+~~~bash a.sh
+#!/usr/bin/env bash
+SCRIPT_DIR="$(cd "$(dirname "$__{BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/common.sh"
+log "a.sh running from $PWD"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ a.sh و c.sh (نفس a.sh بسطر log مختلف) و lib/ في ~/lab/src0)
+$ cd /tmp && bash ~/lab/src0/a.sh; bash ~/lab/src0/c.sh; cd ~/lab/src0
+common.sh loaded
+[22:19:01] a.sh running from /tmp
+common.sh loaded
+[22:19:01] c.sh running from /tmp
+$ cd / && bash ~/lab/src0/a.sh; cd ~/lab/src0
+common.sh loaded
+[22:19:01] a.sh running from /
+$ bash a.sh 2>/dev/null; echo "(nothing on stdout)"
+(nothing on stdout)
+~~~
+
+**ليه كده:** السكربتين لقوا المكتبة من [[/tmp]]. [[$__{BASH_SOURCE[0]}]] مسار السكربت نفسه زي ما اتشغّل، و [[dirname]] فولدره، و [[cd ... && pwd]] بيحوّله لمسار كامل. فـ [[$SCRIPT_DIR/lib/common.sh]] صح مهما كان الفولدر الحالي ([[/tmp]] أو [[/]]). و [[log]] بتكتب على stderr، فـ [[2>/dev/null]] خلّى stdout فاضي: ده اللي تعوزه لما ناتج السكربت داخل pipe.
+
+**الغلطة الشائعة:** [[source lib/common.sh]] بمسار نسبي. ده نسبي للفولدر **اللي انت فيه** مش لمكان السكربت، فمن [[/tmp]] مالقاش الملف وبعدها كل استدعاء لـ log بقى [[command not found]]:
+
+~~~text اتشغّل فعلًا (نفس الفولدر، rel.sh بيعمل source بمسار نسبي)
+$ cd /tmp && bash ~/lab/src0/rel.sh; echo "exit=$?"; cd ~/lab/src0
+/home/ali/lab/src0/rel.sh: line 2: lib/common.sh: No such file or directory
+/home/ali/lab/src0/rel.sh: line 3: log: command not found
+exit=127
+~~~` },
+            { lvl: 'تطبيق', t: R`إعدادات من ملف: [[config.env]] فيه [[KEEP_DAYS=7]]، والسكربت بيعمل source لو الملف موجود، وبعدها [[: "$__{KEEP_DAYS:=14}"]] كقيمة افتراضية.`, done: R`بالملف بيطبع 7، ولو غيّرت اسم الملف بيطبع 14، و [[KEEP_DAYS=3 bash x.sh]] من غير الملف بيطبع 3.`, sol: R`~~~bash keep.sh
+#!/usr/bin/env bash
+# keep.sh: KEEP_DAYS from env, else from config.env, else 14
+if [[ -f config.env ]]; then
+  source config.env
+fi
+: "$__{KEEP_DAYS:=14}"
+echo "KEEP_DAYS=$KEEP_DAYS"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ config.env فيه KEEP_DAYS=7)
+$ bash keep.sh
+KEEP_DAYS=7
+$ mv config.env config.env.off; bash keep.sh
+KEEP_DAYS=14
+$ KEEP_DAYS=3 bash keep.sh
+KEEP_DAYS=3
+~~~
+
+**ليه كده:** [[source config.env]] بيشغّل سطور الملف في نفس الشيل، فـ [[KEEP_DAYS=7]] بقى متغير. [[: "$__{KEEP_DAYS:=14}"]]: [[:=]] بيحط 14 لو المتغير فاضي أو مش موجود، و [[:]] أمر مبيعملش حاجة، موجود بس عشان الـ expansion يتنفّذ. والترتيب: env من برا ([[KEEP_DAYS=3 bash keep.sh]]) موجود قبل السكربت ما يبدأ، فلو مفيش ملف بيكسب، ولو فيه ملف الملف بيكتب فوقه (عشان الـ source جه بعده).
+
+**الغلطة الشائعة:** تعمل [[source]] لملف إعدادات حد تاني يقدر يكتب فيه. source بيشغّل أي سطر في الملف كأمر (جرّبناها بسطر echo بريء بدل حاجة مؤذية):
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ cat config.env; bash keep.sh
+KEEP_DAYS=7
+echo "this line from config.env just ran as a command"
+this line from config.env just ran as a command
+KEEP_DAYS=7
+~~~
+
+ ملف الإعدادات لازم يكون بتاعك وصلاحياته محدش غيرك يكتب فيه، أو اقراه بـ [[while IFS== read -r k v]] من غير ما تنفّذه.` },
+            { lvl: 'تحدي', t: R`خلّي [[lib/common.sh]] يرفض يتشغّل لوحده: لو [[$__{BASH_SOURCE[0]}]] هو نفسه [[$0]] اطبع «source me, don't run me» واخرج 1. وخلّيه ميتحمّلش مرتين (متغير زي [[_COMMON_LOADED]] و [[return 0]]).`, done: R`[[bash lib/common.sh; echo $?]] بيطبع الرسالة و [[1]]. و [[source lib/common.sh]] مرتين ورا بعض بيطبع «loaded» مرة واحدة بس.`, sol: R`~~~bash lib/common.sh
+# lib/common.sh: shared helpers. Use it with:  source "$SCRIPT_DIR/lib/common.sh"
+if [[ $__{BASH_SOURCE[0]} == "$0" ]]; then
+  echo "source me, don't run me: source $__{BASH_SOURCE[0]}" >&2
+  exit 1
+fi
+[[ -n $__{_COMMON_LOADED:-} ]] && return 0
+_COMMON_LOADED=1
+echo "common.sh loaded" >&2
+
+log()  { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
+warn() { log "WARN: $*"; }
+die()  { log "ERROR: $*"; exit 1; }
+need() { command -v "$1" > /dev/null || die "missing: $1"; }
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash lib/common.sh; echo "exit=$?"
+source me, don't run me: source lib/common.sh
+exit=1
+$ source lib/common.sh
+common.sh loaded
+$ source lib/common.sh
+$ log "ready"
+[22:19:03] ready
+~~~
+
+**ليه كده:**
+- لما الملف يتشغّل بـ [[bash lib/common.sh]]، [[$__{BASH_SOURCE[0]}]] و [[$0]] الاتنين اسمه، فبنطبع الرسالة و exit 1. لما يتعمله source، [[$0]] اسم السكربت (أو الشيل) اللي عمل source، فبيختلفوا.
+- [[_COMMON_LOADED]]: أول مرة فاضي فبنكمّل ونحطه 1. تاني source بيلاقيه فـ [[return 0]] بيخرج من الملف (مش من الشيل)، فـ «loaded» طلعت مرة واحدة.
+- [[$__{_COMMON_LOADED:-}]] بالـ [[:-]] عشان لو السكربت فيه [[set -u]] ميقعش على متغير مش موجود.
+
+**الغلطة الشائعة:** تكتب [[exit 0]] بدل [[return 0]] في الحماية من التحميل مرتين. exit في ملف متعمله source بيقفل السكربت اللي عمل source، ولو من الترمنال بيقفل الترمنال نفسه: تاني source قفل الشيل، والسطر التالت مالقاش حد يشغّله:
+
+~~~text اتشغّل فعلًا (ترمنال bash، lib/bad.sh فيه exit 0 بدل return 0)
+$ source lib/bad.sh
+lib loaded
+$ source lib/bad.sh
+~~~` },
           ],
           flag: "script",
           mac: ["both", R`[[BASH_SOURCE]] شغال في bash 3.2 بتاع الماك. وفي zsh الطريقة مختلفة، بس السكربت ده bash فشغّله بـ bash.`],
@@ -1294,7 +2537,16 @@ f-here
           ],
           sol: R`من [[/tmp]]: [[bash ~/proj/backup.sh]] بيطبع [[[16:27:48] Starting backup]] (بوقتك انت) و exit 0، لأن SCRIPT_DIR بيشاور على فولدر السكربت مهما كنت فين. ولو بدّلت need tar بـ [[need nothing-here]]: [[[16:27:48] missing: nothing-here]] و exit 1، والسطر اللي بعده مش بيتنفذ.
 
-وبالمسار النسبي من /tmp: [[/home/ali/proj/backup.sh: line 4: lib/common.sh: No such file or directory]] و exit 1، لأن source دوّر على lib جوه /tmp. ولو شغّلته من فولدر المشروع هيشتغل، وده اللي بيخلي الغلطة دي تستخبى لحد ما cron يشغّله من فولدر تاني.`
+وبالمسار النسبي من /tmp: [[/home/ali/proj/backup.sh: line 4: lib/common.sh: No such file or directory]] و exit 1، لأن source دوّر على lib جوه /tmp. ولو شغّلته من فولدر المشروع هيشتغل، وده اللي بيخلي الغلطة دي تستخبى لحد ما cron يشغّله من فولدر تاني.`,
+          ref: [
+            { t: R`bash(1): . (source) و BASH_SOURCE`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: dot (.)`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/function",
+            "bash/set -a و .env",
+            "bash/${VAR:-default}",
+          ],
         },
         {
           cmd: "arrays",
@@ -1314,9 +2566,106 @@ for s in "$__{SERVERS[@]}"; do
 done`,
           try: "اعمل array بأسامي 3 فولدرات واعملهم في لوب.",
           practice: [
-            { lvl: 'سريع', t: R`[[SERVERS=(web1 web2 db)]]: اطبع العدد وآخر واحد بـ [[$__{SERVERS[-1]}]].`, done: R`[[3]] و [[db]].` },
-            { lvl: 'تطبيق', t: R`ابني arguments أمر في array: [[ARGS=(-czf backup.tar.gz)]]، ولو [[EXCLUDE]] مش فاضي زوّد [[ARGS+=(--exclude="$EXCLUDE")]]، وبعدين [[tar "$__{ARGS[@]}" proj]] على فولدر فيه [[my notes.txt]] و [[node_modules]].`, done: R`[[tar -tzf backup.tar.gz]] فيه [[proj/my notes.txt]] كامل بالمسافة، ومفيهوش node_modules خالص.` },
-            { lvl: 'تحدي', t: R`[[mapfile -t lines < file.txt]] واطبعهم مترقمين من 1 باستخدام [[$__{!lines[@]}]]، وبعدين [[unset 'lines[1]']] واطبع العدد والـ indexes.`, done: R`بعد unset العدد [[2]] بس الـ indexes [[0 2]] مش [[0 1]]: الـ array في bash ممكن يبقى فيه فراغات، فاللف بـ [[$__{!lines[@]}]] أأمن من عدّاد من صفر لـ العدد.` },
+            { lvl: 'سريع', t: R`[[SERVERS=(web1 web2 db)]]: اطبع العدد وآخر واحد بـ [[$__{SERVERS[-1]}]].`, done: R`[[3]] و [[db]].`, sol: R`~~~bash
+SERVERS=(web1 web2 db)
+echo "$__{#SERVERS[@]} $__{SERVERS[-1]}"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ SERVERS=(web1 web2 db)
+$ echo "$__{#SERVERS[@]} $__{SERVERS[-1]}"
+3 db
+~~~
+
+**ليه كده:** [[$__{#SERVERS[@]}]] عدد العناصر، و [[-1]] آخر عنصر، و [[-2]] اللي قبله. الـ index السالب مش موجود في bash 3.2 بتاع الماك (جرّبناه في image الرسمية [[bash:3.2]])، وهناك اكتب [[$__{SERVERS[$__{#SERVERS[@]}-1]}]]:
+
+~~~text اتشغّل فعلًا (docker run bash:3.2)
+$ cat last.sh; bash last.sh; echo "exit=$?"
+a=(web1 web2 db)
+echo "$__{a[-1]}"
+last.sh: line 2: a: bad array subscript
+
+exit=0
+$ cat tv.sh; bash tv.sh
+a=(web1 web2 db)
+test -v "a[0]"; echo "test -v exit=$?"
+tv.sh: line 2: test: -v: unary operator expected
+test -v exit=2
+~~~
+
+**الغلطة الشائعة:** تكتب [[$SERVERS]] من غير index. ده بيرجّع أول عنصر بس، فاللوب لف مرة واحدة:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ SERVERS=(web1 web2 db)
+$ echo "$SERVERS"
+web1
+$ for s in $SERVERS; do echo "deploy $s"; done
+deploy web1
+~~~
+
+للكل: [["$__{SERVERS[@]}"]].` },
+            { lvl: 'تطبيق', t: R`ابني arguments أمر في array: [[ARGS=(-czf backup.tar.gz)]]، ولو [[EXCLUDE]] مش فاضي زوّد [[ARGS+=(--exclude="$EXCLUDE")]]، وبعدين [[tar "$__{ARGS[@]}" proj]] على فولدر فيه [[my notes.txt]] و [[node_modules]].`, done: R`[[tar -tzf backup.tar.gz]] فيه [[proj/my notes.txt]] كامل بالمسافة، ومفيهوش node_modules خالص.`, sol: R`~~~bash backup.sh
+#!/usr/bin/env bash
+EXCLUDE=node_modules
+ARGS=(-czf backup.tar.gz)
+if [[ -n $EXCLUDE ]]; then
+  ARGS+=(--exclude="$EXCLUDE")
+fi
+tar "$__{ARGS[@]}" proj
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ proj فيه "my notes.txt" و node_modules/pkg)
+$ cat backup.sh; bash backup.sh; tar -tzf backup.tar.gz
+#!/usr/bin/env bash
+EXCLUDE=node_modules
+ARGS=(-czf backup.tar.gz)
+if [[ -n $EXCLUDE ]]; then
+  ARGS+=(--exclude="$EXCLUDE")
+fi
+tar "$__{ARGS[@]}" proj
+proj/
+proj/my notes.txt
+~~~
+
+**ليه كده:** كل عنصر في الـ array argument واحد بالظبط، و [[+=]] بيزوّد في الآخر، فبنبني الأمر خطوة خطوة حسب الشروط. [["$__{ARGS[@]}"]] بيفرد العناصر كما هي. و [[--exclude=node_modules]] شال الفولدر كله، و [[my notes.txt]] دخل كامل.
+
+**الغلطة الشائعة:** تبني الأمر في نص عادي وتسيبه من غير تنصيص عشان «يتقسم». بيتقسم على **كل** مسافة، حتى اللي جوه اسم الملف:
+
+~~~text اتشغّل فعلًا (نفس الفولدر، str.sh)
+$ cat str.sh; bash str.sh; echo "exit=$?"
+#!/usr/bin/env bash
+ARGS="-czf backup2.tar.gz proj/my notes.txt"
+tar $ARGS
+tar: proj/my: Cannot stat: No such file or directory
+tar: notes.txt: Cannot stat: No such file or directory
+tar: Exiting with failure status due to previous errors
+exit=2
+~~~` },
+            { lvl: 'تحدي', t: R`[[mapfile -t lines < file.txt]] واطبعهم مترقمين من 1 باستخدام [[$__{!lines[@]}]]، وبعدين [[unset 'lines[1]']] واطبع العدد والـ indexes.`, done: R`بعد unset العدد [[2]] بس الـ indexes [[0 2]] مش [[0 1]]: الـ array في bash ممكن يبقى فيه فراغات، فاللف بـ [[$__{!lines[@]}]] أأمن من عدّاد من صفر لـ العدد.`, sol: R`~~~bash
+mapfile -t lines < file.txt
+for i in "$__{!lines[@]}"; do echo "$((i+1)) $__{lines[$i]}"; done
+unset 'lines[1]'
+echo "count=$__{#lines[@]} indexes=$__{!lines[*]}"
+for ((i=0; i<$__{#lines[@]}; i++)); do echo "[$i] $__{lines[$i]}"; done
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash؛ file.txt فيه alpha و beta و gamma)
+$ mapfile -t lines < file.txt
+$ for i in "$__{!lines[@]}"; do echo "$((i+1)) $__{lines[$i]}"; done
+1 alpha
+2 beta
+3 gamma
+$ unset 'lines[1]'
+$ echo "count=$__{#lines[@]} indexes=$__{!lines[*]}"
+count=2 indexes=0 2
+$ for ((i=0; i<$__{#lines[@]}; i++)); do echo "[$i] $__{lines[$i]}"; done
+[0] alpha
+[1] 
+~~~
+
+**ليه كده:** [[mapfile -t]] بيحط كل سطر في عنصر ويشيل الـ newline ([[-t]]). [[$__{!lines[@]}]] الـ indexes نفسها، فبنطبع [[i+1]] عشان الترقيم يبدأ من 1. [[unset 'lines[1]']] (بالتنصيص عشان [[[1]]] متتقريش glob) شال العنصر **ومخلّاش اللي بعده يتزحزح**: فضل [[0 2]].
+
+**الغلطة الشائعة:** آخر سطر: لوب بعدّاد من 0 لـ العدد (2) لف على [[0]] و [[1]]: طبع [[1]] فاضي، و [[gamma]] (اللي في 2) مطلعتش خالص. لف على [[$__{!lines[@]}]] أو [["$__{lines[@]}"]] دايمًا.` },
           ],
           flag: "script",
           deep: {
@@ -1447,7 +2796,14 @@ for d in "$__{DIRS[@]}"; do
   mkdir -p "$d"
   echo "made $d"
 done
-echo "Count: $__{#DIRS[@]}"`
+echo "Count: $__{#DIRS[@]}"`,
+          ref: [
+            { t: R`bash(1): Arrays و mapfile`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/for",
+            "bash/tar",
+          ],
         },
         {
           cmd: "declare -A",
@@ -1468,9 +2824,106 @@ done
 [[ -v PORTS[cache] ]] || echo "no cache service"`,
           try: "اعدّ كل كلمة اتكررت كام مرة في لستة كلمات باستخدام declare -A، واطبع النتيجة مترتبة بالعدد من الأكبر.",
           practice: [
-            { lvl: 'سريع', t: R`[[declare -A URLS=([prod]=https://example.com [dev]=http://localhost:3000)]]، وسكربت بيطبع URL البيئة اللي في أول argument، ويخرج 2 لو مش موجودة ([[test -v "URLS[$1]"]]).`, done: R`[[bash url.sh prod]] بيطبع [[https://example.com]]، و [[bash url.sh qa; echo $?]] بيطبع [[2]]. على الماك محتاج bash من brew زي ما الملاحظة بتقول.` },
-            { lvl: 'تطبيق', t: R`عدّ status codes من لوج كل سطر فيه زي [[GET /a 200]]: [[while read -r _ _ code]] و [[count[$code]=$(( $__{count[$code]:-0} + 1 ))]]، واطبع كل كود وعدده مترتب.`, done: R`لملف فيه ٣ مرات 200 ومرتين 404 ومرة 500 بيطبع [[200 3]] و [[404 2]] و [[500 1]].` },
-            { lvl: 'تحدي', t: R`جمّع حجم الملفات حسب الامتداد في فولدر كامل (find -print0 من الدرس اللي فات، و [[stat -c %s]])، واطبع الامتدادات مترتبة من الأكبر. ولو السكربت فيه [[set -e]] استخدم [[x=$(( x + 1 ))]] مش [[((x++))]].`, done: R`مجموع [[.log]] بتاعك نفس [[find . -name '*.log' -printf '%s\n' | awk '{s+=$1} END {print s}']]. و [[bash -c 'set -e; n=0; ((n++)); echo ok']] مبيطبعش ok وبيخرج 1: [[((n++))]] وهي صفر بيرجع فشل و set -e بيوقف.` },
+            { lvl: 'سريع', t: R`[[declare -A URLS=([prod]=https://example.com [dev]=http://localhost:3000)]]، وسكربت بيطبع URL البيئة اللي في أول argument، ويخرج 2 لو مش موجودة ([[test -v "URLS[$1]"]]).`, done: R`[[bash url.sh prod]] بيطبع [[https://example.com]]، و [[bash url.sh qa; echo $?]] بيطبع [[2]]. على الماك محتاج bash من brew زي ما الملاحظة بتقول.`, sol: R`~~~bash url.sh
+#!/usr/bin/env bash
+# url.sh ENV: prints the URL of an environment; exit 2 if there is no such environment
+declare -A URLS=([prod]=https://example.com [dev]=http://localhost:3000)
+if ! test -v "URLS[$1]"; then
+  echo "url.sh: unknown environment '$1' (have: $__{!URLS[*]})" >&2
+  exit 2
+fi
+echo "$__{URLS[$1]}"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2، يوزر ali)
+$ bash url.sh prod
+https://example.com
+$ bash url.sh qa; echo "exit=$?"
+url.sh: unknown environment 'qa' (have: prod dev)
+exit=2
+~~~
+
+**ليه كده:** [[declare -A]] بيعمل array بمفاتيح نصوص. [[test -v "URLS[$1]"]] بيسأل «المفتاح ده موجود؟» من غير ما يفرّق إذا كانت القيمة فاضية ولا لأ ([[test -v]] مش موجود في bash 3.2، وده متشاف في أول تمرين في درس arrays، و [[declare -A]] نفسها مش موجودة هناك). و [[$__{!URLS[*]}]] المفاتيح، استخدمناها في الرسالة عشان اليوزر يعرف المتاح.
+
+**الغلطة الشائعة:** تنسى [[declare -A]]. bash بيعمل array عادي بأرقام، وأي مفتاح نص بيتحسب كرقم (متغير مش موجود = 0)، فكل المفاتيح بقت [[0]] وآخر قيمة كتبت فوق الكل:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ x=(); x[web]=80; x[db]=5432; echo "$__{#x[@]} $__{x[web]}"
+1 5432
+$ declare -p x
+declare -a x=([0]="5432")
+~~~` },
+            { lvl: 'تطبيق', t: R`عدّ status codes من لوج كل سطر فيه زي [[GET /a 200]]: [[while read -r _ _ code]] و [[count[$code]=$(( $__{count[$code]:-0} + 1 ))]]، واطبع كل كود وعدده مترتب.`, done: R`لملف فيه ٣ مرات 200 ومرتين 404 ومرة 500 بيطبع [[200 3]] و [[404 2]] و [[500 1]].`, sol: R`~~~bash codes.sh
+#!/usr/bin/env bash
+# codes.sh LOG: how many times each status code appears ("GET /a 200" lines)
+declare -A count
+while read -r _ _ code; do
+  count[$code]=$(( $__{count[$code]:-0} + 1 ))
+done < "$1"
+for c in "$__{!count[@]}"; do
+  echo "$c $__{count[$c]}"
+done | sort -n
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ access.log فيه 200 تلات مرات و 404 مرتين و 500 مرة)
+$ bash codes.sh access.log
+200 3
+404 2
+500 1
+~~~
+
+**ليه كده:** [[read -r _ _ code]] بياخد الخانة التالتة. [[$__{count[$code]:-0}]] صفر لو الكود جديد، و [[+ 1]]. في الآخر بنلف على المفاتيح ونطبع، و [[| sort -n]] بيرتّب.
+
+**الغلطة الشائعة:** تشيل [[sort]] وتتوقع الترتيب. الـ associative array مالوش ترتيب، bash بيطلّع المفاتيح بترتيب داخلي:
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ declare -A n=([500]=1 [200]=3 [404]=2 [301]=1)
+$ echo "$__{!n[@]}"
+404 200 301 500
+~~~` },
+            { lvl: 'تحدي', t: R`جمّع حجم الملفات حسب الامتداد في فولدر كامل (find -print0 من الدرس اللي فات، و [[stat -c %s]])، واطبع الامتدادات مترتبة من الأكبر. ولو السكربت فيه [[set -e]] استخدم [[x=$(( x + 1 ))]] مش [[((x++))]].`, done: R`مجموع [[.log]] بتاعك نفس [[find . -name '*.log' -printf '%s\n' | awk '{s+=$1} END {print s}']]. و [[bash -c 'set -e; n=0; ((n++)); echo ok']] مبيطبعش ok وبيخرج 1: [[((n++))]] وهي صفر بيرجع فشل و set -e بيوقف.`, sol: R`~~~bash size-by-ext.sh
+#!/usr/bin/env bash
+# size-by-ext.sh [DIR]: total bytes per extension, biggest first
+set -e
+declare -A size
+while IFS= read -r -d '' f; do
+  b=$__{f##*/}
+  if [[ $__{b#.} == *.* ]]; then ext=$__{b##*.}; else ext="(none)"; fi
+  size[$ext]=$(( $__{size[$ext]:-0} + $(stat -c %s -- "$f") ))
+done < <(find "$__{1:-.}" -type f -print0)
+for e in "$__{!size[@]}"; do
+  printf '%s %s\n' "$__{size[$e]}" "$e"
+done | sort -rn
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ logs فيه a.log 3000 بايت و old/b.log 1500، و notes.txt و Makefile، والسكربت نفسه)
+$ bash size-by-ext.sh
+4500 log
+800 txt
+402 sh
+200 (none)
+$ find . -name '*.log' -printf '%s\n' | awk '{s+=$1} END {print s}'
+4500
+$ bash -c 'set -e; n=0; ((n++)); echo ok'; echo "exit=$?"
+exit=1
+$ bash -c 'set -e; n=0; n=$((n + 1)); echo ok n=$n'
+ok n=1
+~~~
+
+**ليه كده:**
+- الامتداد من **اسم الملف** بس ([[$__{f##*/}]] الأول)، عشان نقطة في اسم فولدر متتحسبش، و [[(none)]] للملفات اللي مالهاش امتداد (زي [[Makefile]]).
+- [[stat -c %s]] الحجم بالبايت، و [[size[$ext]=$(( ... + ... ))]] بيجمع.
+- [[printf '%s %s\n' الحجم الامتداد | sort -rn]]: الرقم الأول عشان sort يرتب عليه من الأكبر.
+- المجموع 4500 زي find + awk.
+
+والسكربت فيه [[set -e]]، فالعدّ بـ [[x=$(( x + 1 ))]] مش [[((x++))]]: [[((n++))]] بيرجّع القيمة **القديمة** (0)، و [[(( 0 ))]] = فشل، فـ set -e وقف السكربت قبل ok.
+
+**الغلطة الشائعة:** نفس الفخ يحصل لما أول ملف يتعد في لوب. السكربت بيقف بعد أول لفة من غير رسالة ويبان كأنه خلص. لو لازم [[((...))]] اكتب [[((++n))]] (بيرجّع القيمة الجديدة، 1 = نجاح):
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ bash -c 'set -e; n=0; ((++n)); echo ok n=$n'
+ok n=1
+~~~` },
           ],
           flag: "script",
           mac: ["diff", R`مش موجود في bash 3.2 بتاع الماك: [[declare: -A: invalid option]]. سطّب [[brew install bash]]، والـ shebang [[#!/usr/bin/env bash]] هيستخدم الجديد لوحده.`],
@@ -1647,7 +3100,16 @@ for w in apple pear apple fig apple pear; do
 done
 for w in "$__{!count[@]}"; do
   echo "$__{count[$w]} $w"
-done | sort -rn`
+done | sort -rn`,
+          ref: [
+            { t: R`bash(1): Arrays (declare -A) و test -v`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`stat(1): -c %s`, url: "https://man7.org/linux/man-pages/man1/stat.1.html" },
+          ],
+          pre: [
+            "bash/arrays",
+            "bash/while read",
+            "bash/find -print0 | while read",
+          ],
         }
       ]
     }

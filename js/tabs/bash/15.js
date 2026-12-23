@@ -161,8 +161,8 @@ echo "كود wget: $rc"
 exit "$rc"
 ~~~
 
-~~~text الناتج (urls.txt فيه 1Mb.dat و SHA256SUMS ولينك 404)
-$ shellcheck mirror.sh && echo clean
+~~~text اتشغّل فعلًا: تشغيلة واحدة (urls.txt فيه 1Mb.dat و SHA256SUMS ولينك 404، و mirror.sh في فولدر /labs/u16 اللي في الـ PATH)
+$ shellcheck /labs/u16/mirror.sh && echo clean
 clean
 $ mirror.sh; echo "exit=$?"
 فشلوا:
@@ -183,7 +183,7 @@ $ ls -l downloads | awk 'NR>1 {print $5, $9}'
 $ grep -E 'already|ERROR|saved' wget.log | tail -4
     The file is already fully retrieved; nothing to do.
     The file is already fully retrieved; nothing to do.
-2026-12-23 14:41:01 ERROR 404: Not Found.
+2026-12-23 19:16:54 ERROR 404: Not Found.
 $ sed -i '/nope.zip/d' urls.txt; mirror.sh; echo "exit=$?"
 كود wget: 0
 exit=0
@@ -195,7 +195,7 @@ exit=0
 - **[[-c]]:** بيكمّل أو بيعدّي الملف الكامل، فالسكربت ينفع يتشغّل كل يوم.
 - **[[--limit-rate="$__{RATE:-2m}"]]:** 2 ميجا في الثانية افتراضيًا، وتغيّرها بـ [[RATE=500k mirror.sh]].
 - **[[-o wget.log]]:** كل الرسايل في اللوج بدل الشاشة. اللوج بيتكتب من الأول كل مرة.
-- **قراية اللوج بـ awk:** wget بيكتب سطر [[--2026-12-23 14:41:01--  URL]] قبل كل طلب، و [[ERROR 404: Not Found.]] بعده لو فشل. awk بيفتكر آخر URL، ولما يلاقي [[ERROR]] بيطبع الكود (العمود الرابع من غير [[:]]) والـ URL.
+- **قراية اللوج بـ awk:** wget بيكتب سطر [[--2026-12-23 19:16:54--  URL]] قبل كل طلب، و [[ERROR 404: Not Found.]] بعده لو فشل. awk بيفتكر آخر URL، ولما يلاقي [[ERROR]] بيطبع الكود (العمود الرابع من غير [[:]]) والـ URL.
 - **[[rc=$?]] و [[exit "$rc"]]:** السكربت بيرجّع كود wget نفسه، فـ cron أو CI يعرف إن فيه فشل.
 
 **الغلطة اللي حصلت:** أول نسخة كانت بتطبع [[14:41:00]] بدل [[404]]: سطر الغلط أوله التاريخ والوقت ([[2026-12-23 14:41:01 ERROR 404:]])، فـ [[$2]] كان الوقت. بقى [[$4]].` },
@@ -320,21 +320,28 @@ printf '%s,%s,%s,%s,%s,%s\n' "$(date '+%F %T')" "$link" "$router" "$dns" "$inet"
 printf 'كارت:%s  راوتر:%s  DNS:%s  نت:%s\n→ %s\n' "$link" "$router" "$dns" "$inet" "$verdict"
 ~~~
 
-~~~text الناتج (container على شبكة المعمل؛ كل عطل اتعمل بإيدنا: iptables بيرمي الـ ping للراوتر، وبعدين لـ 1.1.1.1، وبعدين resolv.conf على سيرفر مش موجود)
+~~~text اتشغّل فعلًا: تشغيلة واحدة في container على شبكة المعمل (10.0.0.0/24). سطور «---» هي العطل اللي عملناه بإيدنا قبل التشغيلة اللي بعده: iptables بيرمي الـ ping للراوتر، وبعدين لـ 1.1.1.1، وبعدين resolv.conf على سيرفر مش موجود (192.0.2.1)
+$ ip route | head -1
+default via 10.0.0.1 dev eth0 
 $ homenet.sh
 كارت:ok  راوتر:ok  DNS:ok  نت:ok
 → كله تمام
+--- (الراوتر وقع: الـ ping للـ gateway بيترمي)
 $ homenet.sh
 كارت:ok  راوتر:fail  DNS:ok  نت:ok
 → الراوتر مبيردش (جوه البيت)
+--- (الشركة: الراوتر بيرد والنت العام لأ)
 $ homenet.sh
 كارت:ok  راوتر:ok  DNS:ok  نت:fail
 → الراوتر تمام والنت العام لأ (الشركة)
+--- (الـ DNS بايظ: resolv.conf بيشاور على سيرفر مش موجود)
 $ time homenet.sh
 كارت:ok  راوتر:ok  DNS:fail  نت:ok
 → النت شغال والـ DNS بايظ (غيّر الـ DNS)
 
-real	0m5.131s
+real	0m5.035s
+user	0m0.007s
+sys	0m0.009s
 $ cat ~/homenet.csv | cut -d, -f2-
 link,router,dns,internet,verdict
 ok,ok,ok,ok,كله تمام
@@ -795,29 +802,30 @@ grep -c myapp.local /etc/hosts
 getent hosts myapp.local; echo $?
 ~~~
 
-~~~text الناتج جوه container (ubuntu:24.04 على Docker)
+~~~text اتشغّل فعلًا: كله في تشغيلة واحدة جوه container (ubuntu:24.04 على Docker، يوزر عادي معاه sudo)
+$ echo '127.0.0.1 myapp.local' | sudo tee -a /etc/hosts
+127.0.0.1 myapp.local
 $ curl -s -o /dev/null -w '%{http_code}\n' http://myapp.local:8000/
 200
 $ sudo sed -i '/myapp.local/d' /etc/hosts; echo "exit=$?"
-sed: cannot rename /etc/sedZ1BTKP: Device or resource busy
+sed: cannot rename /etc/sedOtddYw: Device or resource busy
 exit=4
-$ findmnt -no TARGET /etc/hosts
-/etc/hosts
-~~~
-
-~~~text الحل اللي بيشتغل في الحالتين: اكتب الناتج في ملف مؤقت وانسخه فوق الأصلي
+$ findmnt -no TARGET,FSTYPE /etc/hosts; echo "exit=$?"
+/etc/hosts ext4
+exit=0
+$ findmnt -no TARGET /etc/passwd; echo "exit=$?"
+exit=1
 $ sed '/myapp.local/d' /etc/hosts > /tmp/hosts && sudo cp /tmp/hosts /etc/hosts
 $ grep -c myapp.local /etc/hosts
 0
 $ getent hosts myapp.local; echo $?
 2
-~~~
-
-~~~text و sed -i نفسه على ملف عادي (مش متركّب) شغال
 $ cp /etc/hosts /tmp/h2; echo '127.0.0.1 myapp.local' >> /tmp/h2; sed -i '/myapp.local/d' /tmp/h2; echo "exit=$?"; grep -c myapp.local /tmp/h2
 exit=0
 0
 ~~~
+
+(الـ server شغّال في الخلفية من أول السطر في الكود: [[python3 -m http.server 8000 &]].) [[findmnt]] بيدوّر على **نقطة تركيب** بالاسم ده بالظبط: لـ [[/etc/hosts]] لقى واحدة (يعني الملف متركّب لوحده جوه الـ container)، و [[/etc/passwd]] ملف عادي فمفيش سطر والكود 1. الحل بالملف المؤقت بيشتغل في الحالتين، و [[sed -i]] على ملف عادي ([[/tmp/h2]]) شغال.
 
 **ليه كده:** [[curl]] لقى [[myapp.local]] في [[/etc/hosts]] فراح لـ [[127.0.0.1:8000]] وجاب [[200]]. والمسح: [[sed -i]] مبيعدّلش الملف نفسه، بيكتب نسخة جديدة في نفس الفولدر وبعدين يعمل rename فوق القديم. على أوبونتو عادي ده شغال. بس Docker بيركّب [[/etc/hosts]] جوه الـ container كـ bind mount ([[findmnt]] بيوريه)، والملف المتركّب مينفعش يتعمل فوقه rename، فـ sed وقع بكود 4. [[cp]] بيكتب **جوه** نفس الملف (بيفضّيه ويكتب)، فبيشتغل في الحالتين.
 
@@ -1002,7 +1010,26 @@ nc: connect to 127.0.0.1 port 8009 (tcp) failed: Connection refused
 
 **ليه كده:** [[-z]] بيفتح الاتصال ويقفله من غير ما يبعت بيانات (فحص بس)، و [[-v]] بيطبع النتيجة. الكود 0 لو البورت مفتوح و 1 لو لأ، فينفع في [[if nc -z ...]]. [[[tcp/*]]] معناها إن البورت ملوش اسم خدمة معروف في [[/etc/services]].
 
-**الغلطة الشائعة:** [[nc -zv host 8000]] من غير [[-w]] على عنوان عليه firewall بيرمي الطلبات: هيستنى دقيقتين. حط [[-w 3]] في أي سكربت.` },
+**الغلطة الشائعة:** [[nc -zv host 8000]] من غير [[-w]] على عنوان عليه firewall بيرمي الطلبات: هيستنى أكتر من دقيقتين، لأن لينكس بيعيد طلب الاتصال ٦ مرات ([[/proc/sys/net/ipv4/tcp_syn_retries]]) وكل مرة بيستنى ضعف اللي قبلها. حط [[-w 3]] في أي سكربت:
+
+~~~text اتشغّل فعلًا (container على شبكة المعمل، والسيرفر 10.0.0.20 عليه iptables بيرمي tcp/8000)
+$ cat /proc/sys/net/ipv4/tcp_syn_retries
+6
+$ time nc -z 10.0.0.20 8000; echo "exit=$?"
+
+real	2m14.088s
+user	0m0.003s
+sys	0m0.001s
+exit=1
+$ time nc -zw 3 10.0.0.20 8000; echo "exit=$?"
+
+real	0m3.005s
+user	0m0.002s
+sys	0m0.000s
+exit=1
+~~~
+
+(التجربة دي على شبكة معمل داخلية عن قصد: لما جرّبنا [[nc -z 192.0.2.1 443]] من container على Docker Desktop (ويندوز) طلع [[Connection to 192.0.2.1 443 port [tcp/https] succeeded!]]، مع إن [[192.0.2.1]] عنوان للتوثيق بس ومفيش وراه حاجة. يعني حاجة في النص بين الـ container والنت ردّت بدل السيرفر. فلو نتيجة nc غريبة، اتأكد إن مفيش proxy أو VPN أو طبقة زي دي في الطريق.)` },
             { lvl: 'تطبيق', t: R`اعمل طلب HTTP بإيدك من غير curl: [[printf 'GET / HTTP/1.0\r\nHost: example.com\r\n\r\n' | nc -w 5 example.com 80 | head -1]].`, done: R`بيطبع سطر بيبدأ بـ [[HTTP/1.1 200 OK]]. يعني HTTP مجرد نص بيتبعت على TCP، و [[Host:]] هي اللي بتقول للسيرفر انت عايز أنهي موقع.`, sol: R`~~~bash
 printf 'GET / HTTP/1.0\r\nHost: example.com\r\n\r\n' | nc -w 5 example.com 80 | head -1
 ~~~
@@ -1016,7 +1043,7 @@ HTTP/1.1 403 Forbidden
 
 **ليه كده:** HTTP نص: سطر الطلب، وبعده الـ headers، وبعدهم سطر فاضي معناه «خلصت». كل سطر آخره [[\r\n]] زي ما البروتوكول بيقول، و [[\r\n\r\n]] في الآخر هو السطر الفاضي. [[nc]] بيبعت النص ده على TCP بورت 80 ويطبع الرد، و [[head -1]] سطر الحالة. والسطر التاني: نفس الطلب من غير [[Host:]] رجع [[403]]، لأن نفس السيرفر عليه مواقع كتير ومش عارف انت عايز أنهي واحد.
 
-**الغلطة الشائعة:** [[\n]] بس بدل [[\r\n]]: سيرفرات كتير بتقبله، بس بعضها بيستنى للأبد أو يرد [[400 Bad Request]].` },
+**الغلطة الشائعة:** [[\n]] بس بدل [[\r\n]] وتفتكر إنه صح عشان اشتغل مرة: example.com قبله ([[printf 'GET / HTTP/1.0\nHost: example.com\n\n']] طلّع [[HTTP/1.1 200 OK]] في تجربتنا)، بس معيار HTTP/1.1 (RFC 9112) بيقول إن آخر السطر [[\r\n]]، وقبول [[\n]] لوحده تساهل من السيرفر مش مضمون. في سكربت اكتب [[\r\n]] دايمًا.` },
             { lvl: 'تحدي', t: R`انقل ملف بـ nc واتأكد إنه وصل سليم: في ترمنال [[nc -l 9000 > got.txt]]، وفي التاني [[seq 1000 > file.txt; nc -N 127.0.0.1 9000 < file.txt]]، وبعدين [[diff file.txt got.txt; echo $?]].`, done: R`الاتنين بيقفلوا لوحدهم بعد ما الملف يخلص ([[-N]] بتقفل الاتصال لما الملف يخلص)، و [[diff]] مبيطبعش حاجة والكود 0.`, sol: R`~~~bash
 # ترمنال ١
 nc -l 9000 > got.txt
@@ -1364,7 +1391,7 @@ HOST: laptop        Loss%   Snt   Last   Avg  Best  Wrst StDev
 
 سطور [[* * *]] مش معناها إن الطريق مقطوع؛ راوترات كتير مش بترد على الـ probes دي. اللي يقلق إن الـ loss يبدأ عند hop معين ويفضل لحد آخر سطر، أو الوقت يقفز جامد عند hop ويفضل عالي بعده.`,
           ref: [
-            { t: R`traceroute(8)`, url: "https://manpages.ubuntu.com/manpages/noble/man8/traceroute.db.8.html" },
+            { t: R`traceroute(1)`, url: "https://manpages.ubuntu.com/manpages/noble/man1/traceroute.db.1.html" },
             { t: R`mtr(8)`, url: "https://manpages.ubuntu.com/manpages/noble/man8/mtr.8.html" },
             { t: R`Linux ip-sysctl: icmp_ratelimit`, url: "https://docs.kernel.org/networking/ip-sysctl.html" },
           ],

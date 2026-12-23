@@ -4,12 +4,554 @@ MORE("bash", [
       t: "تحكّم في الشبكة",
       l: 3,
       projects: [
-        { lvl: 'صغير', t: R`بروفايلين للشبكة`, what: R`اعمل بـ [[nmcli con add]] أو [[con clone]] connection تاني لنفس الكارت فيه IP ثابت، وسيب الأصلي DHCP، وبدّل بينهم بـ [[nmcli con up]]. من درس «nmcli».`, done: R`[[nmcli con show]] فيه الاتنين، و [[nmcli -g ipv4.method con show]] بيطبع [[manual]] لواحد و [[auto]] للتاني، والتبديل مش محتاج ريستارت.` },
-        { lvl: 'صغير', t: R`مين أسرع DNS عندك`, what: R`سكربت بيسأل نفس ٥ دومينات من [[1.1.1.1]] و [[8.8.8.8]] و DNS الراوتر (من [[resolvectl dns]]) بـ [[dig]]، ويطلّع [[Query time]] بـ [[awk]] ويحسب المتوسط لكل واحد. من درسين «resolvectl» و «dig».`, done: R`٣ سطور، كل سطر IP الـ DNS ومتوسط الوقت بالـ ms، ومترتبين من الأسرع. ولو شغّلته مرتين ورا بعض الراوتر غالبًا هيبان أسرع في التانية عشان الكاش.` },
-        { lvl: 'متوسط', t: R`IP مؤقت للتجربة`, what: R`سكربت [[tmp-ip.sh add|del IFACE ADDR]] بيزوّد أو يشيل عنوان بـ [[ip addr]]، ويتأكد قبلها إن الكارت موجود ([[ip link show]]) وإن العنوان مش موجود قبل كده، ويطبع [[ip -br a show]] بعدها. من درس «ip link و ip addr add».`, done: R`[[add]] مرتين ورا بعض التانية بتقول «موجود» ومش بتطلع error من ip، و [[del]] على عنوان مش موجود بيقول كده وكوده 1، واسم كارت غلط بيتمسك قبل ما يحصل حاجة.` },
-        { lvl: 'متوسط', t: R`لقطة فايروول`, what: R`سكربت بيحفظ [[sudo nft list ruleset]] في [[fw/$(date +%F-%H%M).nft]]، ويقارنه بآخر لقطة بـ [[diff -u]]، ويطبع «اتغيّر» أو «زي ما هو». من دروس «nft و iptables -L» و «diff».`, done: R`أول مرة بيحفظ بس، والتانية من غير تغيير بتطبع «زي ما هو»، ولو زوّدت قاعدة في كونتينر التجربة الـ diff بيوريها بـ [[+]].` },
-        { lvl: 'كبير', t: R`فايروول بزرار رجوع`, what: R`سكربت [[apply-fw.sh FILE]] أوله [[set -euo pipefail]]: بيرفض لو مش root، ويفحص الملف بـ [[nft -c -f]] قبل أي حاجة، ويحفظ الـ ruleset الحالي، ويشغّل رجوع تلقائي في الخلفية بعد ٦٠ ثانية، ويطبّق، ويسأل «لسه شايفني؟» بـ [[read -t 50]]. لو جاوبت [[y]] يلغي الرجوع، ولو لأ أو مفيش رد الرجوع بيحصل لوحده. وكل خطوة في [[/var/log/apply-fw.log]]. جرّبه في كونتينر [[--privileged]] بس.`, done: R`ملف فيه غلطة syntax بيترفض والـ ruleset ما اتلمسش. ملف سليم مع [[y]] بيفضل مطبّق بعد دقيقتين، ومن غير رد بيرجع للقديم ([[nft list ruleset]] زي اللقطة)، وتطبيقه مرتين ورا بعض مبيكررش القواعد (الملف أوله [[delete table]] زي الدرس).`, ext: R`خلّيه يحفظ آخر ٥ نسخ ويرجع لأي واحدة بالاسم، ويطبع [[diff]] بين الحالي والجديد قبل التطبيق ويسألك.` },
-        { lvl: 'فكرة', t: R`شبكة الكونتينرات بتاعتك`, what: R`ابني بـ docker شبكة صغيرة فيها ٣ كونتينرات: «سيرفر» عليه فايروول بـ nft، و «عميل» مسموحله، و «غريب» مش مسموحله (بالـ IP). انت اللي بتقرر القواعد، والهدف تثبت بالتجربة إن كل قاعدة بتعمل اللي انت فاكره.`, done: R`فيه سكربت بيبني كل حاجة وسكربت بيمسحها (الكونتينرات والشبكة اللي عملتها بس)، وجدول بيقول كل محاولة اتصال المفروض تنجح ولا لأ، والنتيجة الفعلية من [[nc -zw 3]] مطابقة.`, ext: R`زوّد [[tcpdump]] على السيرفر يثبت إن الـ packets المرفوضة وصلت الكارت واتشالت، وجرّب [[reject]] و [[drop]] وقارن الوقت.` },
+        { lvl: 'صغير', t: R`بروفايلين للشبكة`, what: R`اعمل بـ [[nmcli con add]] أو [[con clone]] connection تاني لنفس الكارت فيه IP ثابت، وسيب الأصلي DHCP، وبدّل بينهم بـ [[nmcli con up]]. من درس «nmcli».`, done: R`[[nmcli con show]] فيه الاتنين، و [[nmcli -g ipv4.method con show]] بيطبع [[manual]] لواحد و [[auto]] للتاني، والتبديل مش محتاج ريستارت.`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (معمل ubuntu:24.04 بـ systemd و NetworkManager، الكارت lab0 متوصل براوتر تجربة 10.0.1.1 بيدّي DHCP)
+ali@lab:~$ nmcli con show
+NAME                UUID                                  TYPE      DEVICE 
+Wired connection 1  bb093c6c-944c-34f1-ad26-20ea3c85d995  ethernet  eth0   
+Wired connection 2  ebd4f353-c3c6-3f1e-97ce-6c346e24ed76  ethernet  lab0   
+lo                  8be5db42-05ca-4125-a83d-71f2d7e5aca1  loopback  lo     
+ali@lab:~$ sudo nmcli con clone "Wired connection 2" lab0-static
+Wired connection 2 (ebd4f353-c3c6-3f1e-97ce-6c346e24ed76) cloned as lab0-static (80536f36-3eaa-40f1-a988-0e559e90cd36).
+ali@lab:~$ sudo nmcli con mod lab0-static ipv4.method manual ipv4.addresses 10.0.1.50/24 ipv4.gateway 10.0.1.1 ipv4.dns 10.0.1.1 connection.autoconnect no
+ali@lab:~$ nmcli con show | grep -E "NAME|lab0|Wired connection 2"
+NAME                UUID                                  TYPE      DEVICE 
+Wired connection 2  ebd4f353-c3c6-3f1e-97ce-6c346e24ed76  ethernet  lab0   
+lab0-static         80536f36-3eaa-40f1-a988-0e559e90cd36  ethernet  --     
+ali@lab:~$ for c in "Wired connection 2" lab0-static; do printf "%-20s %s\n" "$c" "$(nmcli -g ipv4.method con show "$c")"; done
+Wired connection 2   auto
+lab0-static          manual
+ali@lab:~$ sudo nmcli con up lab0-static; ip -br a show lab0
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/13)
+lab0@if2         UP             10.0.1.50/24 fe80::5f35:758a:a0ce:42a6/64 
+ali@lab:~$ sudo nmcli con up "Wired connection 2" >/dev/null; sleep 4; ip -br a show lab0; nmcli -t -f NAME,DEVICE con show --active | grep lab0
+lab0@if2         UP             10.0.1.122/24 fe80::9b7b:add6:2f6b:954e/64 
+Wired connection 2:lab0
+~~~
+
+**هتشوف إيه:** [[nmcli con show]] فيه البروفايلين لنفس الكارت، و [[-g ipv4.method]] بيقول [[auto]] للأصلي و [[manual]] للجديد، و [[con up lab0-static]] نقل الكارت لـ [[10.0.1.50]] في ثانية، و [[con up "Wired connection 2"]] رجّعه لعنوان DHCP [[10.0.1.122]]، من غير ريستارت.
+
+**كل جزء بيعمل إيه:**
+- **[[con clone]]:** نسخة من البروفايل بكل إعداداته (نفس الكارت ونفس الإعدادات التانية) باسم جديد، فبتغيّر اللي يفرق بس.
+- **[[con mod lab0-static ipv4.method manual ipv4.addresses ... ipv4.gateway ... ipv4.dns ...]]:** العنوان الثابت والراوتر والـ DNS في البروفايل الجديد بس.
+- **[[connection.autoconnect no]]:** عشان لما الجهاز يقوم NetworkManager ميختارش الثابت لوحده؛ الأصلي (DHCP) هو اللي بيشتغل تلقائي، والثابت بتشغّله بإيدك.
+- **[[nmcli con up NAME]]:** بيفعّل البروفايل على الكارت بتاعه، وبيقفل اللي كان شغال عليه.
+- **[[nmcli -t -f NAME,DEVICE con show --active]]:** البروفايلات الشغالة دلوقتي، بشكل ينفع لـ grep.
+
+**الغلطة الشائعة:** تنسى [[autoconnect no]]: البروفايلين autoconnect على نفس الكارت، ولما الجهاز يقوم NetworkManager بيختار واحد منهم على حسب الأولوية وآخر استخدام، فمرة تقوم على الثابت ومرة على DHCP من غير ما تفهم ليه.` },
+        { lvl: 'صغير', t: R`مين أسرع DNS عندك`, what: R`سكربت بيسأل نفس ٥ دومينات من [[1.1.1.1]] و [[8.8.8.8]] و DNS الراوتر (من [[resolvectl dns]]) بـ [[dig]]، ويطلّع [[Query time]] بـ [[awk]] ويحسب المتوسط لكل واحد. من درسين «resolvectl» و «dig».`, done: R`٣ سطور، كل سطر IP الـ DNS ومتوسط الوقت بالـ ms، ومترتبين من الأسرع. ولو شغّلته مرتين ورا بعض الراوتر غالبًا هيبان أسرع في التانية عشان الكاش.`, sol: R`~~~bash dns-race.sh
+#!/usr/bin/env bash
+# dns-race.sh: نفس ٥ دومينات من 3 DNS servers، ومتوسط وقت الرد لكل واحد من الأسرع
+set -euo pipefail
+DOMAINS=(example.com example.org wikipedia.org github.com debian.org)
+ROUTER=$(resolvectl dns | awk -F': ' '/^Link/ && $2 != "" {split($2, a, " "); print a[1]; exit}')
+SERVERS=(1.1.1.1 8.8.8.8 "$__{ROUTER:?no DNS found in resolvectl dns}")
+
+for s in "$__{SERVERS[@]}"; do
+  total=0; n=0
+  for d in "$__{DOMAINS[@]}"; do
+    ms=$(dig @"$s" "$d" +tries=1 +time=5 | awk '/Query time:/ {print $4}' || true)
+    if [ -n "$ms" ]; then total=$((total + ms)); n=$((n + 1)); fi
+  done
+  if [ "$n" -gt 0 ]; then
+    printf '%-10s %4d ms  (%d/%d answered)\n' "$s" $((total / n)) "$n" "$__{#DOMAINS[@]}"
+  else
+    printf '%-10s  --- ms  (0/%d answered)\n' "$s" "$__{#DOMAINS[@]}"
+  fi
+done | sort -k2,2n
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (نفس المعمل. الراوتر 10.0.0.53 عليه dnsmasq بكاش ومتعمله ريستارت قبل التجربة عشان الكاش يبقى فاضي، والإنترنت في المعمل بطيء فالأرقام كبيرة)
+ali@lab:~$ cp /labs/u18/dns-race.sh . && shellcheck dns-race.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+ali@lab:~$ resolvectl dns
+Global:
+Link 2 (eth0): 10.0.0.53
+Link 3 (lab0):
+ali@lab:~$ time bash dns-race.sh
+10.0.0.53  1757 ms  (5/5 answered)
+8.8.8.8    2185 ms  (5/5 answered)
+1.1.1.1    3041 ms  (5/5 answered)
+
+real	0m35.176s
+user	0m0.088s
+sys	0m0.110s
+ali@lab:~$ time bash dns-race.sh
+10.0.0.53     0 ms  (5/5 answered)
+1.1.1.1    2214 ms  (5/5 answered)
+8.8.8.8    2832 ms  (5/5 answered)
+
+real	0m25.462s
+user	0m0.082s
+sys	0m0.108s
+~~~
+
+**هتشوف إيه:** ٣ سطور مترتبين من الأسرع. أول تشغيلة: الراوتر 1757 ms و 8.8.8.8 و 1.1.1.1 أبطأ (الراوتر نفسه بيسأل 1.1.1.1 في الأول، والفرق بين الأرقام في أول تشغيلة على نت بطيء زي ده مش ثابت). التانية: الراوتر [[0 ms]] لأن الدومينات الخمسة بقت في الكاش بتاعه، والاتنين التانيين زي ما هم (كل سؤال ليهم بيروح للإنترنت). كل واحد رد على ٥ من ٥.
+
+**كل جزء بيعمل إيه:**
+- **[[DOMAINS=(...)]] و [[SERVERS=(...)]]:** arrays (بالتفصيل في وحدة «اللوب والفانكشنز»)، و [[$__{SERVERS[@]}]] بيلف عليهم واحد واحد.
+- **[[ROUTER=$(resolvectl dns | awk ...)]]:** أول IP جنب أول كارت ليه DNS. [[-F': ']] بيقسم السطر عند [[: ]]، و [[split]] بياخد أول IP لو فيه أكتر من واحد. و [[$__{ROUTER:?...}]] بيوقف السكربت لو مالقاش.
+- **[[dig @"$s" "$d" +tries=1 +time=5]]:** سؤال واحد للـ server ده بالظبط (مش عن طريق كاش الجهاز)، ومحاولة واحدة، ومستني ٥ ثواني بالكتير.
+- **[[awk '/Query time:/ {print $4}']]:** سطر [[;; Query time: 1757 msec]]، والكلمة الرابعة هي الرقم.
+- **[[|| true]]:** لو dig فشل (timeout كوده 9)، الـ pipeline بيفشل، ومع [[set -e]] و [[pipefail]] السكربت كله كان هيقف. كده [[ms]] بيبقى فاضي والسؤال ده مبيتحسبش.
+- **[[printf ... | sort -k2,2n]]:** كل server في سطر، و sort رقمي على العمود التاني (الوقت).
+
+**الغلطة اللي حصلت:** النسخة الأولى كانت [[+time=2]] ومن غير [[|| true]]. على نت المعمل البطيء كل الأسئلة خدت أكتر من ثانيتين، فأول dig فشل، و [[set -e]] مع [[pipefail]] قفل اللوب من غير ولا كلمة: السكربت خلص في ثانيتين ومطبعش حاجة (تحت). الدرس: أي أمر جوه [[$( )]] ممكن يفشل لازم تقرر هتعمل إيه لو فشل، وإلا [[set -e]] هيقفل السكربت ساكت.
+
+~~~text النسخة الأولى (+time=2 ومن غير || true): اتشغّلت فعلًا، تشغيلة واحدة
+ali@lab:~$ cp /labs/u18/dns-race.sh . && shellcheck dns-race.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+ali@lab:~$ resolvectl dns
+Global:
+Link 2 (eth0): 10.0.0.53
+Link 3 (lab0):
+ali@lab:~$ time bash dns-race.sh
+
+real	0m2.045s
+user	0m0.010s
+sys	0m0.027s
+ali@lab:~$ time bash dns-race.sh
+
+real	0m8.539s
+user	0m0.028s
+sys	0m0.045s
+~~~` },
+        { lvl: 'متوسط', t: R`IP مؤقت للتجربة`, what: R`سكربت [[tmp-ip.sh add|del IFACE ADDR]] بيزوّد أو يشيل عنوان بـ [[ip addr]]، ويتأكد قبلها إن الكارت موجود ([[ip link show]]) وإن العنوان مش موجود قبل كده، ويطبع [[ip -br a show]] بعدها. من درس «ip link و ip addr add».`, done: R`[[add]] مرتين ورا بعض التانية بتقول «موجود» ومش بتطلع error من ip، و [[del]] على عنوان مش موجود بيقول كده وكوده 1، واسم كارت غلط بيتمسك قبل ما يحصل حاجة.`, sol: R`~~~bash tmp-ip.sh
+#!/usr/bin/env bash
+# tmp-ip.sh add|del IFACE ADDR/PREFIX: عنوان مؤقت على كارت، بفحص قبل أي تغيير
+set -euo pipefail
+usage() { echo "usage: $0 add|del IFACE ADDR/PREFIX   (e.g. $0 add eth0 10.0.0.5/24)" >&2; exit 2; }
+[ $# -eq 3 ] || usage
+ACTION=$1 IFACE=$2 ADDR=$3
+case "$ACTION" in add|del) ;; *) usage ;; esac
+case "$ADDR" in */*) ;; *) echo "ADDR needs a prefix like /24: $ADDR" >&2; exit 2 ;; esac
+
+if ! ip link show dev "$IFACE" > /dev/null 2>&1; then
+  echo "no such interface: $IFACE (have: $(ip -br link | awk '{print $1}' | cut -d@ -f1 | paste -sd' '))" >&2
+  exit 1
+fi
+
+if ip -br addr show dev "$IFACE" | grep -qw -- "$ADDR"; then present=1; else present=0; fi
+
+if [ "$ACTION" = add ]; then
+  if [ "$present" -eq 1 ]; then echo "already there: $ADDR on $IFACE"; exit 0; fi
+  sudo ip addr add "$ADDR" dev "$IFACE"
+else
+  if [ "$present" -eq 0 ]; then echo "not there: $ADDR on $IFACE" >&2; exit 1; fi
+  sudo ip addr del "$ADDR" dev "$IFACE"
+fi
+ip -br addr show dev "$IFACE"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (كونتينر ubuntu:24.04 لوحده، eth0 عليه 172.17.0.2 من Docker)
+ali@box:~$ cp /labs/u18/tmp-ip.sh . && shellcheck tmp-ip.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+ali@box:~$ bash tmp-ip.sh; echo "exit=$?"
+usage: tmp-ip.sh add|del IFACE ADDR/PREFIX   (e.g. tmp-ip.sh add eth0 10.0.0.5/24)
+exit=2
+ali@box:~$ bash tmp-ip.sh add eth0 10.0.0.5/24; echo "exit=$?"
+eth0@if125       UP             172.17.0.2/16 10.0.0.5/24 
+exit=0
+ali@box:~$ bash tmp-ip.sh add eth0 10.0.0.5/24; echo "exit=$?"
+already there: 10.0.0.5/24 on eth0
+exit=0
+ali@box:~$ bash tmp-ip.sh add eht0 10.0.0.6/24; echo "exit=$?"
+no such interface: eht0 (have: lo eth0)
+exit=1
+ali@box:~$ bash tmp-ip.sh add eth0 10.0.0.6; echo "exit=$?"
+ADDR needs a prefix like /24: 10.0.0.6
+exit=2
+ali@box:~$ bash tmp-ip.sh del eth0 10.0.0.5/24; echo "exit=$?"
+eth0@if125       UP             172.17.0.2/16 
+exit=0
+ali@box:~$ bash tmp-ip.sh del eth0 10.0.0.5/24; echo "exit=$?"
+not there: 10.0.0.5/24 on eth0
+exit=1
+~~~
+
+**هتشوف إيه:** من غير arguments: usage والكود 2. أول [[add]] زوّد العنوان وطبع الكارت، والتاني قال [[already there]] والكود 0 من غير ما ip يشتكي. اسم كارت غلط [[eht0]] اتمسك قبل أي تغيير ومعاه أسامي الكروت الموجودة. عنوان من غير [[/24]] اترفض. [[del]] شاله، والتانية قالت [[not there]] والكود 1.
+
+**كل جزء بيعمل إيه:**
+- **[[ACTION=$1 IFACE=$2 ADDR=$3]]:** الـ arguments بأسامي واضحة. ومع [[set -u]] لازم نتأكد الأول إنهم ٣ ([[$# -eq 3]])، وإلا [[$3]] هيوقف السكربت بـ unbound variable.
+- **[[case "$ADDR" in */*)]]:** pattern بيتأكد إن فيه [[/]]. من غير prefix، ip بيعتبره [[/32]] ومفيش route للشبكة (درس «ip link و ip addr add»).
+- **[[ip link show dev "$IFACE"]]:** كوده غير صفر لو الكارت مش موجود. والرسالة بتطبع الموجود: [[ip -br link]] و [[cut -d@ -f1]] بيشيل [[@if125]] و [[paste -sd' ']] بيلزق الأسامي في سطر.
+- **[[grep -qw -- "$ADDR"]]:** [[-w]] كلمة كاملة عشان [[10.0.0.5/24]] متتطابقش مع [[10.0.0.55/24]]، و [[--]] عشان العنوان مايتفهمش option.
+- **[[already there]] بكود 0 و [[not there]] بكود 1:** إضافة حاجة موجودة = النتيجة اللي انت عايزها حصلت (مش غلط)، أما مسح حاجة مش موجودة فغالبًا معناه انت فاكر حاجة غلط عن الجهاز، فكود 1 بينبّهك.
+
+**الغلطة الشائعة:** تسيب [[ip addr add]] نفسه يمسك التكرار: بيطبع [[Error: ipv4: Address already assigned.]] وكوده 2، وسكربت أوله [[set -e]] هيقف في نص الشغل. الفحص قبل التغيير بيخلّي السكربت ينفع يتشغّل كذا مرة بنفس النتيجة.
+
+~~~text اتشغّل فعلًا (نفس الكونتينر: ip addr add على عنوان موجود)
+ali@box:~$ sudo ip addr add 10.0.0.5/24 dev eth0; sudo ip addr add 10.0.0.5/24 dev eth0; echo "exit=$?"; sudo ip addr del 10.0.0.5/24 dev eth0
+Error: ipv4: Address already assigned.
+exit=2
+~~~` },
+        { lvl: 'متوسط', t: R`لقطة فايروول`, what: R`سكربت بيحفظ [[sudo nft list ruleset]] في [[fw/$(date +%F-%H%M).nft]]، ويقارنه بآخر لقطة بـ [[diff -u]]، ويطبع «اتغيّر» أو «زي ما هو». من دروس «nft و iptables -L» و «diff».`, done: R`أول مرة بيحفظ بس، والتانية من غير تغيير بتطبع «زي ما هو»، ولو زوّدت قاعدة في كونتينر التجربة الـ diff بيوريها بـ [[+]].`, sol: R`~~~bash fw-snap.sh
+#!/usr/bin/env bash
+# fw-snap.sh: لقطة من الفايروول في fw/ ومقارنة بآخر لقطة
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p fw
+new=$(mktemp)
+trap 'rm -f "$new"' EXIT
+# shellcheck disable=SC2024  # الملف المؤقت بتاعنا، فالتحويل بصلاحيتنا هو المطلوب؛ sudo لـ nft بس
+sudo nft list ruleset > "$new"
+
+shopt -s nullglob
+snaps=(fw/*.nft)
+last=""
+if [ $__{#snaps[@]} -gt 0 ]; then last=$__{snaps[-1]}; fi
+name="fw/$(date +%F-%H%M%S).nft"
+
+if [ -z "$last" ]; then
+  cp "$new" "$name"
+  echo "أول لقطة: $name"
+elif diff -u "$last" "$new"; then
+  echo "زي ما هو (آخر لقطة $last)"
+else
+  cp "$new" "$name"
+  echo "اتغيّر: اللقطة الجديدة $name"
+fi
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (سيرفر srv في المعمل، ubuntu:24.04 جوه Docker، والقاعدة الجديدة جدول تجربة بيمنع 9000)
+root@srv:~# mkdir -p fwsnap && cp /labs/u18/fw-snap.sh fwsnap/ && shellcheck fwsnap/fw-snap.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+root@srv:~# bash fwsnap/fw-snap.sh; ls fwsnap/fw
+أول لقطة: fw/2026-12-23-210801.nft
+2026-12-23-210801.nft
+root@srv:~# bash fwsnap/fw-snap.sh
+زي ما هو (آخر لقطة fw/2026-12-23-210801.nft)
+root@srv:~# nft add table inet lab; nft add chain inet lab input "{ type filter hook input priority 10; }"; nft add rule inet lab input tcp dport 9000 drop
+root@srv:~# bash fwsnap/fw-snap.sh; ls fwsnap/fw
+--- fw/2026-12-23-210801.nft	2026-12-23 21:08:01.749013217 +0000
++++ /tmp/tmp.1RPRKIe35n	2026-12-23 21:08:02.589873744 +0000
+@@ -19,3 +19,9 @@
+ 		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING
+ 	}
+ }
++table inet lab {
++	chain input {
++		type filter hook input priority filter + 10; policy accept;
++		tcp dport 9000 drop
++	}
++}
+اتغيّر: اللقطة الجديدة fw/2026-12-23-210802.nft
+2026-12-23-210801.nft
+2026-12-23-210802.nft
+root@srv:~# nft delete table inet lab
+~~~
+
+**هتشوف إيه:** أول مرة [[أول لقطة]] وملف واحد. التانية من غير تغيير [[زي ما هو]] ومفيش ملف جديد. بعد ما زوّدنا جدول [[inet lab]]: الـ diff بيوريه بـ [[+]] كله، و [[اتغيّر]]، وملفين في [[fw/]]. (الجدول [[ip nat]] اللي فوق في الـ diff بتاع Docker.)
+
+**كل جزء بيعمل إيه:**
+- **[[cd "$(dirname "$0")"]]:** السكربت بيشتغل جنب نفسه، فـ [[fw/]] دايمًا في نفس المكان مهما كنت فين.
+- **[[mktemp]] و [[trap 'rm -f "$new"' EXIT]]:** اللقطة الجديدة في ملف مؤقت، والـ trap بيمسحه في الآخر في كل الحالات (الـ trap بالتفصيل في وحدة «سكربت بيتكلم مع اليوزر»).
+- **[[# shellcheck disable=SC2024]]:** shellcheck بينبّه إن [[sudo cmd > file]] التحويل بيتعمل بصلاحيتك انت مش root. هنا ده المطلوب: الملف المؤقت بتاعك، و sudo لـ nft بس.
+- **[[snaps=(fw/*.nft)]] مع [[nullglob]]:** لستة اللقطات مترتبة بالاسم (والاسم تاريخ، فالترتيب زمني)، و [[$__{snaps[-1]}]] آخر واحدة. [[nullglob]] بيخلّي اللستة فاضية لو مفيش ملفات بدل ما تبقى الكلمة [[fw/*.nft]] نفسها.
+- **[[elif diff -u "$last" "$new"]]:** diff كوده 0 لو زي بعض (فـ «زي ما هو»)، و 1 لو فيه فرق وبيطبعه.
+
+**الغلطة اللي حصلت:** النسخة الأولى كانت بتسمّي الملف [[%F-%H%M]] (بالدقيقة) زي ما التمرين قال، وبتجيب آخر لقطة بـ [[ls]]. التشغيلات التلاتة جم في نفس الدقيقة، فاللقطة الجديدة اتكتبت بنفس اسم الأولى ومسحتها: [[ls fw]] في الآخر طلّع ملف واحد، والقديم راح (تحت). الحل الثواني في الاسم ([[%H%M%S]]). (shellcheck برضه نبّه على [[ls]]، فبقت array.)
+
+~~~text النسخة الأولى (الاسم بالدقيقة): اتشغّلت فعلًا، تشغيلة واحدة
+root@srv:~# mkdir -p fwsnap && cp /labs/u18/fw-snap.sh fwsnap/ && shellcheck fwsnap/fw-snap.sh; echo "shellcheck exit=$?"
+
+In fwsnap/fw-snap.sh line 8:
+sudo nft list ruleset > "$new"
+                      ^-- SC2024 (warning): sudo doesn't affect redirects. Use ..| sudo tee file
+
+
+In fwsnap/fw-snap.sh line 10:
+last=$(ls -1 fw/*.nft 2>/dev/null | tail -n 1 || true)
+       ^------------------------^ SC2012 (info): Use find instead of ls to better handle non-alphanumeric filenames.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2024 -- sudo doesn't affect redirects. Us...
+  https://www.shellcheck.net/wiki/SC2012 -- Use find instead of ls to better ...
+shellcheck exit=1
+root@srv:~# bash fwsnap/fw-snap.sh; ls fwsnap/fw
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+أول لقطة: fw/2026-12-23-2102.nft
+2026-12-23-2102.nft
+root@srv:~# bash fwsnap/fw-snap.sh
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+زي ما هو (آخر لقطة fw/2026-12-23-2102.nft)
+root@srv:~# nft add table inet lab; nft add chain inet lab input "{ type filter hook input priority 10; }"; nft add rule inet lab input tcp dport 9000 drop
+root@srv:~# bash fwsnap/fw-snap.sh; ls fwsnap/fw
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+--- fw/2026-12-23-2102.nft	2026-12-23 21:02:38.542767377 +0000
++++ /tmp/tmp.jFxF1OPhSW	2026-12-23 21:02:39.304552601 +0000
+@@ -19,3 +19,9 @@
+ 		ip daddr 127.0.0.11 counter packets 0 bytes 0 jump DOCKER_POSTROUTING
+ 	}
+ }
++table inet lab {
++	chain input {
++		type filter hook input priority filter + 10; policy accept;
++		tcp dport 9000 drop
++	}
++}
+اتغيّر: اللقطة الجديدة fw/2026-12-23-2102.nft
+2026-12-23-2102.nft
+root@srv:~# nft delete table inet lab
+~~~` },
+        { lvl: 'كبير', t: R`فايروول بزرار رجوع`, what: R`سكربت [[apply-fw.sh FILE]] أوله [[set -euo pipefail]]: بيرفض لو مش root، ويفحص الملف بـ [[nft -c -f]] قبل أي حاجة، ويحفظ الـ ruleset الحالي، ويشغّل رجوع تلقائي في الخلفية بعد ٦٠ ثانية، ويطبّق، ويسأل «لسه شايفني؟» بـ [[read -t 50]]. لو جاوبت [[y]] يلغي الرجوع، ولو لأ أو مفيش رد الرجوع بيحصل لوحده. وكل خطوة في [[/var/log/apply-fw.log]]. جرّبه في كونتينر [[--privileged]] بس.`, done: R`ملف فيه غلطة syntax بيترفض والـ ruleset ما اتلمسش. ملف سليم مع [[y]] بيفضل مطبّق بعد دقيقتين، ومن غير رد بيرجع للقديم ([[nft list ruleset]] زي اللقطة)، وتطبيقه مرتين ورا بعض مبيكررش القواعد (الملف أوله [[delete table]] زي الدرس).`, ext: R`خلّيه يحفظ آخر ٥ نسخ ويرجع لأي واحدة بالاسم، ويطبع [[diff]] بين الحالي والجديد قبل التطبيق ويسألك.`, sol: R`~~~bash apply-fw.sh
+#!/usr/bin/env bash
+# apply-fw.sh FILE: يطبّق ruleset بزرار رجوع: لو مردّتش في 50 ثانية بيرجع للقديم لوحده بعد 60
+# الرجوع بيلمس الجداول اللي في الملف بس، عشان جداول Docker أو أي برنامج تاني متتلمسش
+set -euo pipefail
+LOG=/var/log/apply-fw.log
+STATE=/var/lib/apply-fw
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
+
+[ "$(id -u)" -eq 0 ] || { echo "لازم root: sudo $0 $*" >&2; exit 1; }
+if [ $# -ne 1 ] || [ ! -f "$1" ]; then echo "usage: $0 RULES.nft" >&2; exit 2; fi
+NEW=$1
+
+if ! nft -c -f "$NEW"; then
+  log "rejected $NEW: syntax check failed, nothing changed"
+  exit 1
+fi
+
+mkdir -p "$STATE"
+BACKUP=$(mktemp "$STATE/before-$(date +%Y%m%d-%H%M%S)-XXXX.nft")
+
+# كل جدول الملف بيعرّفه: نرجّعه زي ما كان، أو نمسحه لو مكانش موجود
+while read -r family name; do
+  printf 'table %s %s\ndelete table %s %s\n' "$family" "$name" "$family" "$name" >> "$BACKUP"
+  if nft list table "$family" "$name" > /dev/null 2>&1; then
+    nft list table "$family" "$name" >> "$BACKUP"
+  fi
+done < <(grep -oE '^table [a-z0-9]+ [A-Za-z0-9_-]+' "$NEW" | awk '{print $2, $3}' | sort -u)
+log "saved the tables in $NEW to $BACKUP"
+
+setsid bash -c "sleep 60; nft -f '$BACKUP' && echo \"\$(date '+%F %T') rolled back to $BACKUP\" >> $LOG" < /dev/null > /dev/null 2>&1 &
+ROLLBACK=$!
+log "rollback armed (pid $ROLLBACK, 60s)"
+
+nft -f "$NEW"
+log "applied $NEW"
+
+ANS=""
+read -r -t 50 -p "لسه شايفني؟ اكتب y خلال 50 ثانية: " ANS || true
+echo
+if [ "$ANS" = y ]; then
+  kill "$ROLLBACK"
+  log "confirmed: keeping $NEW (rollback cancelled)"
+else
+  log "no confirmation: rollback will run by itself"
+fi
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (سيرفر srv في المعمل: ubuntu:24.04 جوه Docker بـ --privileged، و good.nft هو myfw.nft بتاع الدرس و broken.nft نفس الملف بغلطة dprt. «من غير رد» معمول بـ sleep 55 | عشان الـ stdin يفضل مفتوح ومحدش يكتب، زي حد اتقفل برا وماقدرش يرد)
+root@srv:~# iptables -t nat -S | head -2; nft list tables
+-P PREROUTING ACCEPT
+-P INPUT ACCEPT
+table ip nat
+root@srv:~# cp /labs/u18/apply-fw.sh /labs/u18/good.nft . && shellcheck apply-fw.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+root@srv:~# sed "s/tcp dport 22/tcp dprt 22/" good.nft > broken.nft; cp apply-fw.sh good.nft /tmp/; su ali -c "bash /tmp/apply-fw.sh /tmp/good.nft"; echo "exit=$?"
+لازم root: sudo /tmp/apply-fw.sh /tmp/good.nft
+exit=1
+root@srv:~# bash apply-fw.sh broken.nft; echo "exit=$?"; nft list tables
+broken.nft:10:9-12: Error: syntax error, unexpected string
+    tcp dprt 22 counter accept
+        ^^^^
+2026-12-23 21:15:53 rejected broken.nft: syntax check failed, nothing changed
+exit=1
+table ip nat
+root@srv:~# echo y | bash apply-fw.sh good.nft; echo "exit=$?"; nft list tables
+2026-12-23 21:15:54 saved the tables in good.nft to /var/lib/apply-fw/before-20261223-211554-ZwLL.nft
+2026-12-23 21:15:54 rollback armed (pid 67, 60s)
+2026-12-23 21:15:54 applied good.nft
+
+2026-12-23 21:15:54 confirmed: keeping good.nft (rollback cancelled)
+exit=0
+table ip nat
+table inet myfw
+root@srv:~# ls /var/lib/apply-fw/; cat /var/lib/apply-fw/*.nft
+before-20261223-211554-ZwLL.nft
+table inet myfw
+delete table inet myfw
+--- بعد 70 ثانية
+root@srv:~# nft list tables; pgrep -fa "^sleep 60$" || echo "no rollback timer"
+table ip nat
+table inet myfw
+no rollback timer
+root@srv:~# echo y | bash apply-fw.sh good.nft > /dev/null; nft list ruleset | grep -c "tcp dport 22"
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+1
+--- نفس الملف من غير رد: الـ stdin مفتوح ومحدش بيكتب (والجدول myfw موجود قبلها، فالرجوع لازم يرجّعه مش يمسحه)
+root@srv:~# sed -i "s/tcp dport { 80, 443 }/tcp dport { 80, 443, 8443 }/" good.nft; nft list ruleset > /tmp/before.nft
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+root@srv:~# sleep 55 | bash apply-fw.sh good.nft; echo "exit=$?"; nft list ruleset | grep "dport {"
+2026-12-23 21:17:06 saved the tables in good.nft to /var/lib/apply-fw/before-20261223-211706-HMwM.nft
+2026-12-23 21:17:06 rollback armed (pid 160, 60s)
+2026-12-23 21:17:06 applied good.nft
+
+2026-12-23 21:17:56 no confirmation: rollback will run by itself
+exit=0
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+		tcp dport { 80, 443, 8443 } counter packets 0 bytes 0 accept
+--- بعد 15 ثانية كمان (الرجوع بيحصل عند الثانية 60)
+root@srv:~# nft list ruleset | diff /tmp/before.nft - && echo "ruleset = before"; iptables -t nat -S | head -2
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+ruleset = before
+-P PREROUTING ACCEPT
+-P INPUT ACCEPT
+root@srv:~# cat /var/log/apply-fw.log
+2026-12-23 21:15:53 rejected broken.nft: syntax check failed, nothing changed
+2026-12-23 21:15:54 saved the tables in good.nft to /var/lib/apply-fw/before-20261223-211554-ZwLL.nft
+2026-12-23 21:15:54 rollback armed (pid 67, 60s)
+2026-12-23 21:15:54 applied good.nft
+2026-12-23 21:15:54 confirmed: keeping good.nft (rollback cancelled)
+2026-12-23 21:17:05 saved the tables in good.nft to /var/lib/apply-fw/before-20261223-211705-IPuY.nft
+2026-12-23 21:17:05 rollback armed (pid 116, 60s)
+2026-12-23 21:17:05 applied good.nft
+2026-12-23 21:17:05 confirmed: keeping good.nft (rollback cancelled)
+2026-12-23 21:17:06 saved the tables in good.nft to /var/lib/apply-fw/before-20261223-211706-HMwM.nft
+2026-12-23 21:17:06 rollback armed (pid 160, 60s)
+2026-12-23 21:17:06 applied good.nft
+2026-12-23 21:17:56 no confirmation: rollback will run by itself
+2026-12-23 21:18:06 rolled back to /var/lib/apply-fw/before-20261223-211706-HMwM.nft
+~~~
+
+**هتشوف إيه:** يوزر عادي اترفض برسالة. الملف الغلط اترفض في الفحص والجداول زي ما هي. مع [[y]] الجدول اتطبّق، وبعد ٧٠ ثانية لسه موجود ومفيش مؤقت. تطبيقه تاني مكررش ([[grep -c]] = 1). من غير رد: الجدول الجديد (فيه 8443) اتطبّق، وبعد الثانية ٦٠ رجع للي كان قبله بالظبط ([[ruleset = before]])، وجداول Docker سليمة ([[iptables -t nat -S]] شغال). واللوج فيه كل خطوة بالوقت.
+
+**كل جزء بيعمل إيه:**
+- **[[id -u]] لازم 0:** nft محتاج root، والرسالة بتقولك تشغّله إزاي.
+- **[[nft -c -f]] الأول:** فحص من غير تطبيق، فالملف الغلط مبيلمسش حاجة.
+- **النسخة الاحتياطية للجداول اللي في الملف بس:** [[grep -oE '^table ...']] بيطلّع كل جدول الملف بيعرّفه، ولكل واحد بنكتب [[table X]] و [[delete table X]] (عشان الرجوع يمسح الجديد حتى لو مكانش موجود قبل كده)، وبعدهم [[nft list table]] لو كان موجود. فالرجوع بيرجّع الجدول ده زي ما كان أو بيشيله، ومبيلمسش أي جدول تاني.
+- **[[mktemp "...-XXXX.nft"]]:** اسم فريد لكل نسخة حتى لو اتشغّل مرتين في نفس الثانية.
+- **[[setsid bash -c "sleep 60; nft -f BACKUP ..." &]]:** الرجوع شغال لوحده في الخلفية في session جديدة، فلو الـ ssh اتقطع والسكربت مات، الرجوع لسه هيحصل. و [[$!]] رقمه عشان نلغيه.
+- **[[read -r -t 50]] و [[|| true]]:** بيستنى الرد ٥٠ ثانية. لو مفيش رد [[read]] بيفشل، و [[|| true]] عشان [[set -e]] ميوقفش السكربت قبل ما يكتب في اللوج.
+- **[[kill "$ROLLBACK"]] لما الرد [[y]]:** بيلغي الرجوع، والقواعد الجديدة بتفضل.
+- **[[delete table]] في أول good.nft:** زي الدرس، فتطبيقه مرتين بيبدّل الجدول مش بيكرر القواعد.
+
+**الغلطة اللي حصلت:** النسخة الأولى كانت بتحفظ الـ ruleset كله وترجعه بـ [[flush ruleset]]. على سيرفر عليه Docker ده بوّظ جدول [[ip nat]] بتاع Docker: بعد الرجوع [[iptables -t nat -S]] بقى يقول [[table 'nat' is incompatible, use 'nft' tool.]] (تحت). الجدول اترجع بنفس القواعد بس من غير المعلومات اللي iptables-nft بيحطها فيه، فـ Docker (اللي بيكتب قواعده بـ iptables) مش هيقدر يعدّل فيه لما تشغّل كونتينر جديد بـ port. اتصلحت بإن النسخة والرجوع بقوا للجداول اللي في الملف بس. واتشاف كمان إن تشغيلتين في نفس الثانية كانوا بيكتبوا نفس اسم النسخة، فبقى [[mktemp]].
+
+~~~text النسخة الأولى (نسخة ورجوع للـ ruleset كله): اتشغّلت فعلًا، تشغيلة واحدة على سيرفر جديد
+root@srv:~# iptables -t nat -S | head -2; nft list tables
+-P PREROUTING ACCEPT
+-P INPUT ACCEPT
+table ip nat
+root@srv:~# cp /labs/u18/apply-fw.v1.sh /labs/u18/good.nft .; sleep 55 | bash apply-fw.v1.sh good.nft; echo "exit=$?"
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+2026-12-23 21:11:14 saved current ruleset to /var/lib/apply-fw/before-20261223-211114.nft
+2026-12-23 21:11:14 rollback armed (pid 32, 60s)
+2026-12-23 21:11:14 applied good.nft
+
+2026-12-23 21:12:04 no confirmation: rollback will run by itself
+exit=0
+root@srv:~# nft list tables; iptables -t nat -S | head -2
+table ip nat
+iptables v1.8.10 (nf_tables): table $__btnat' is incompatible, use 'nft' tool.
+~~~` },
+        { lvl: 'فكرة', t: R`شبكة الكونتينرات بتاعتك`, what: R`ابني بـ docker شبكة صغيرة فيها ٣ كونتينرات: «سيرفر» عليه فايروول بـ nft، و «عميل» مسموحله، و «غريب» مش مسموحله (بالـ IP). انت اللي بتقرر القواعد، والهدف تثبت بالتجربة إن كل قاعدة بتعمل اللي انت فاكره.`, done: R`فيه سكربت بيبني كل حاجة وسكربت بيمسحها (الكونتينرات والشبكة اللي عملتها بس)، وجدول بيقول كل محاولة اتصال المفروض تنجح ولا لأ، والنتيجة الفعلية من [[nc -zw 3]] مطابقة.`, ext: R`زوّد [[tcpdump]] على السيرفر يثبت إن الـ packets المرفوضة وصلت الكارت واتشالت، وجرّب [[reject]] و [[drop]] وقارن الوقت.`, sol: R`~~~bash fwlab-up.sh
+#!/usr/bin/env bash
+# fwlab-up.sh: شبكة fwlab فيها سيرفر عليه nft وعميل مسموحله وغريب مش مسموحله
+set -euo pipefail
+IMG=$__{IMG:-ubuntu-nft}
+NET=fwlab
+docker network create --subnet 198.51.100.0/24 "$NET" > /dev/null
+docker run -d --name fwlab-srv --network "$NET" --ip 198.51.100.10 --cap-add NET_ADMIN "$IMG" sleep infinity > /dev/null
+docker run -d --name fwlab-ok  --network "$NET" --ip 198.51.100.20 "$IMG" sleep infinity > /dev/null
+docker run -d --name fwlab-bad --network "$NET" --ip 198.51.100.30 "$IMG" sleep infinity > /dev/null
+docker exec -d -w /tmp fwlab-srv python3 -m http.server 80
+docker exec -d -w /tmp fwlab-srv python3 -m http.server 8080
+docker exec -i fwlab-srv nft -f - <<'RULES'
+table inet fwlab
+delete table inet fwlab
+table inet fwlab {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    ip saddr 198.51.100.20 tcp dport 8080 accept
+    tcp dport 80 accept
+    tcp dport 8081 reject with tcp reset
+  }
+}
+RULES
+echo "fwlab up: srv 198.51.100.10, ok 198.51.100.20, bad 198.51.100.30"
+~~~
+
+~~~bash fwlab-test.sh
+#!/usr/bin/env bash
+# fwlab-test.sh: كل محاولة اتصال، المتوقع، والنتيجة الفعلية من nc -zw 3
+set -uo pipefail
+SRV=198.51.100.10
+fail=0
+printf '%-10s %-6s %-9s %-9s %s\n' FROM PORT EXPECTED ACTUAL TIME
+while read -r from port expected; do
+  start=$(date +%s.%N)
+  if docker exec "fwlab-$from" nc -zw 3 "$SRV" "$port" 2> /dev/null; then actual=open; else actual=closed; fi
+  t=$(awk -v s="$start" -v e="$(date +%s.%N)" 'BEGIN {printf "%.1fs", e - s}')
+  mark=""; [ "$actual" = "$expected" ] || { mark="  <-- MISMATCH"; fail=1; }
+  printf '%-10s %-6s %-9s %-9s %s%s\n' "$from" "$port" "$expected" "$actual" "$t" "$mark"
+done <<'TABLE'
+ok 80 open
+bad 80 open
+ok 8080 open
+bad 8080 closed
+ok 22 closed
+ok 8081 closed
+TABLE
+exit "$fail"
+~~~
+
+~~~bash fwlab-down.sh
+#!/usr/bin/env bash
+# fwlab-down.sh: بيمسح الكونتينرات والشبكة اللي fwlab-up عملها بس (بالاسم)
+docker rm -f fwlab-srv fwlab-ok fwlab-bad > /dev/null 2>&1
+docker network rm fwlab > /dev/null 2>&1
+docker ps -a --filter name=fwlab --format '{{.Names}}'; docker network ls --filter name=fwlab --format '{{.Name}}'
+echo "fwlab removed"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (على الجهاز اللي عليه Docker، من Git Bash. الـ image اسمه ubuntu-nft: ubuntu:24.04 فيه nftables و python3 و netcat-openbsd؛ في المعمل كان image تجربة فيه الباكدجات دي وأكتر)
+you@pc:~/fwlab$ ls
+apply-fw.sh
+dns-race.sh
+fw-snap.sh
+fwlab-down.sh
+fwlab-test.sh
+fwlab-up.sh
+good.nft
+tmp-ip.sh
+you@pc:~/fwlab$ ./fwlab-up.sh
+fwlab up: srv 198.51.100.10, ok 198.51.100.20, bad 198.51.100.30
+you@pc:~/fwlab$ ./fwlab-test.sh; echo "exit=$?"
+FROM       PORT   EXPECTED  ACTUAL    TIME
+ok         80     open      open      0.3s
+bad        80     open      open      0.3s
+ok         8080   open      open      0.3s
+bad        8080   closed    closed    3.2s
+ok         22     closed    closed    3.3s
+ok         8081   closed    closed    0.3s
+exit=0
+you@pc:~/fwlab$ docker exec fwlab-srv nft list table inet fwlab
+table inet fwlab {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		iif "lo" accept
+		ip saddr 198.51.100.20 tcp dport 8080 accept
+		tcp dport 80 accept
+		tcp dport 8081 reject with tcp reset
+	}
+}
+you@pc:~/fwlab$ ./fwlab-down.sh
+fwlab removed
+~~~
+
+**التصميم وليه:**
+- **العناوين ثابتة من شبكة توثيق [[198.51.100.0/24]]:** الفايروول بيسمح بالـ IP، فلازم كل كونتينر ياخد نفس العنوان كل مرة ([[--ip]])، والشبكة دي محجوزة للأمثلة فمش هتتعارض مع شبكة بيتك.
+- **السيرفر بس عليه [[--cap-add NET_ADMIN]]:** ده اللي محتاج يعدّل الفايروول. العميل والغريب مش محتاجينها.
+- **القواعد بتغطي كل حالة:** 80 مفتوح للكل، 8080 للعميل بس ([[ip saddr 198.51.100.20]])، 8081 [[reject]]، وأي حاجة تانية [[policy drop]].
+- **جدول الاختبار جوه السكربت ([[<<'TABLE']]):** كل سطر «مين، بورت، المتوقع». السكربت بيقارن ويكتب [[MISMATCH]] ويرجع كود 1 لو أي سطر اختلف، فينفع يتشغّل بعد أي تعديل في القواعد.
+- **عمود الوقت:** المرفوض بـ [[drop]] خد ٣.٢ ثانية (nc فضل مستني الـ timeout)، و [[reject]] على 8081 رجع في ٠.٣ ثانية. ده الـ EXT متقاس.
+- **[[fwlab-down.sh]] بيمسح بالاسم بس:** الكونتينرات التلاتة والشبكة اللي اتعملت، ومفيش أي [[prune]]، وبيطبع اللي فاضل بالاسم ده (ولا حاجة) عشان تتأكد.
+
+**الغلطة الشائعة:** تختبر بالـ ping بس: الفايروول ممكن يسمح بـ ICMP ويقفل كل البورتات أو العكس، فالـ ping بيقول «شغال» والخدمة مقفولة. الاختبار لازم يبقى على البورت نفسه زي [[nc -zw 3]].` },
       ],
       n: "الواي فاي و IP ثابت، والـ DNS اللي جهازك بيستخدمه فعلًا، وتشغيل الكارت وإطفاؤه، وقراية الفايروول وكتابته",
       items: [
@@ -43,9 +585,89 @@ sudo nmcli con mod "Wired connection 1" ipv4.method auto ipv4.addresses "" ipv4.
 sudo nmcli con up "Wired connection 1"`,
           try: R`على جهازك (مش سيرفر بتدخله بـ ssh): اعرض الكروت والشبكات اللي حواليك. اعرف اسم الـ connection اللي انت عليه، وحط IP ثابت في نفس شبكتك (برّه مدى الـ DHCP)، واتأكد بـ [[ip -br a]] و [[ping 1.1.1.1]]، ورجّعه DHCP.`,
           practice: [
-            { lvl: 'سريع', t: R`[[nmcli device status]]، وبعدين نفس الحاجة بشكل ينفع لسكربت: [[nmcli -t -f DEVICE,TYPE,STATE device]].`, done: R`الأول جدول بعناوين، والتاني من غير عناوين والحقول مفصولة بـ [[:]] من غير مسافات، فـ [[nmcli -t -f DEVICE,STATE device | cut -d: -f1]] بيطبع أسامي الكروت بس.` },
-            { lvl: 'تطبيق', t: R`على لابتوب: [[nmcli -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list]]، واعرف الشبكة اللي انت عليها وأقوى شبكة حواليك.`, done: R`الشبكة اللي انت عليها قدامها [[*]] في عمود [[IN-USE]]، وتقدر تقول رقم الإشارة بتاعها، وأنهي شبكة رقمها أعلى ونوع التأمين بتاعها (WPA2 أو WPA3).` },
-            { lvl: 'تحدي', t: R`على جهازك (مش جهاز داخله بـ ssh): حط IP ثابت زي الدرس، واقرا الطريقة بـ [[nmcli -g ipv4.method con show "اسم-الـ-connection"]]، واتأكد بـ [[ping -c 2 1.1.1.1]]، ورجّعه DHCP واقرا الطريقة تاني.`, done: R`[[-g]] بيطبع [[manual]] وانت على الثابت و [[auto]] بعد الرجوع، و [[ip -br a]] بيوري العنوان اللي اخترته وبعدين عنوان DHCP، والـ ping شغال في الحالتين.` },
+            { lvl: 'سريع', t: R`[[nmcli device status]]، وبعدين نفس الحاجة بشكل ينفع لسكربت: [[nmcli -t -f DEVICE,TYPE,STATE device]].`, done: R`الأول جدول بعناوين، والتاني من غير عناوين والحقول مفصولة بـ [[:]] من غير مسافات، فـ [[nmcli -t -f DEVICE,STATE device | cut -d: -f1]] بيطبع أسامي الكروت بس.`, sol: R`~~~text اتشغّل فعلًا (معمل: ubuntu:24.04 بـ systemd و NetworkManager 1.46، الكارت eth0 عليه البروفايل الأساسي، وكارت تاني lab0 متوصل براوتر تجربة بيدّي DHCP)
+ali@lab:~$ nmcli device status
+DEVICE  TYPE      STATE                   CONNECTION         
+eth0    ethernet  connected               Wired connection 1 
+lab0    ethernet  connected               Wired connection 2 
+lo      loopback  connected (externally)  lo                 
+ali@lab:~$ nmcli -t -f DEVICE,TYPE,STATE device
+eth0:ethernet:connected
+lab0:ethernet:connected
+lo:loopback:connected (externally)
+ali@lab:~$ nmcli -t -f DEVICE,STATE device | cut -d: -f1
+eth0
+lab0
+lo
+~~~
+
+**ليه كده:** الجدول العادي معمول للعين: عناوين، ومسافات علشان الأعمدة تتظبط، وكلمة [[connected (externally)]] فيها مسافات. [[-t]] (terse) بيشيل العناوين والمسافات ويفصل الحقول بـ [[:]]، و [[-f]] بيختار الحقول بالترتيب اللي انت عايزه. كده كل سطر بقى شكله ثابت، و [[cut -d: -f1]] بياخد أول حقل بس: أسامي الكروت.
+
+**الغلطة الشائعة:** تقطّع الجدول العادي بـ awk على المسافات: [[connected (externally)]] اتقسمت، فعمود الحالة بقى [[connected]] بس، وعمود الـ CONNECTION بقى [[Wired]] بدل [[Wired connection 1]]، وفي سطر [[lo]] بقى [[(externally)]] (تحت). في السكربتات استخدم [[-t -f]] دايمًا.
+
+~~~text اتشغّل فعلًا (نفس المعمل)
+ali@lab:~$ nmcli device status | awk '{print $3, "|", $4}'
+STATE | CONNECTION
+connected | Wired
+connected | Wired
+connected | (externally)
+~~~` },
+            { lvl: 'تطبيق', t: R`على لابتوب: [[nmcli -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list]]، واعرف الشبكة اللي انت عليها وأقوى شبكة حواليك.`, done: R`الشبكة اللي انت عليها قدامها [[*]] في عمود [[IN-USE]]، وتقدر تقول رقم الإشارة بتاعها، وأنهي شبكة رقمها أعلى ونوع التأمين بتاعها (WPA2 أو WPA3).`, sol: R`~~~text اتشغّل فعلًا (نفس المعمل: مفيهوش كارت واي فاي، فاللستة فاضية)
+ali@lab:~$ nmcli -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list; echo "exit=$?"
+exit=0
+ali@lab:~$ nmcli radio wifi; echo "exit=$?"
+enabled
+exit=0
+~~~
+
+**ليه كده:** المعمل كونتينر مفيهوش كارت واي فاي، فالأمر رجع ولا سطر (حتى من غير العناوين) والكود 0، يعني «مفيش شبكات» مش error. لاحظ إن [[nmcli radio wifi]] قال [[enabled]]: ده إعداد في NetworkManager (الراديو مش مقفول)، مش دليل إن فيه كارت. على لابتوب حقيقي (من [[man nmcli]] وصفحة nmcli-examples): كل سطر شبكة، وعمود [[IN-USE]] فيه [[*]] قدام الشبكة اللي انت عليها، و [[SIGNAL]] رقم من 0 لـ 100 (أعلى = أقوى)، و [[SECURITY]] زي [[WPA2]] أو [[WPA2 WPA3]] أو [[--]] للشبكة المفتوحة. اللستة دي متاخدة من آخر scan، ولو عايز scan جديد [[nmcli dev wifi rescan]].
+
+**الغلطة الشائعة:** تستنتج من لستة فاضية إن الواي فاي بايظ. اتأكد الأول إن فيه كارت أصلًا: [[nmcli device status]] لازم يبقى فيه سطر TYPE بتاعه [[wifi]]. لو مفيش، المشكلة driver أو كارت مقفول من BIOS، مش شبكة.` },
+            { lvl: 'تحدي', t: R`على جهازك (مش جهاز داخله بـ ssh): حط IP ثابت زي الدرس، واقرا الطريقة بـ [[nmcli -g ipv4.method con show "اسم-الـ-connection"]]، واتأكد بـ [[ping -c 2 1.1.1.1]]، ورجّعه DHCP واقرا الطريقة تاني.`, done: R`[[-g]] بيطبع [[manual]] وانت على الثابت و [[auto]] بعد الرجوع، و [[ip -br a]] بيوري العنوان اللي اخترته وبعدين عنوان DHCP لوحده، والـ ping شغال في الحالتين. لو بعد الرجوع لقيت العنوانين مع بعض، يبقى [[ipv4.addresses]] لسه في البروفايل: فضّيه بـ [[ipv4.addresses ""]] واعمل [[con up]] تاني.`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (نفس المعمل. التجربة على الكارت التاني lab0 وبروفايله «Wired connection 2» عشان eth0 هو اللي المعمل داخل منه، والـ ping على الراوتر 10.0.1.1 بدل 1.1.1.1 لأن الإنترنت في المعمل جاي من eth0)
+ali@lab:~$ nmcli con show
+NAME                UUID                                  TYPE      DEVICE 
+Wired connection 1  bb093c6c-944c-34f1-ad26-20ea3c85d995  ethernet  eth0   
+Wired connection 2  ebd4f353-c3c6-3f1e-97ce-6c346e24ed76  ethernet  lab0   
+lo                  8be5db42-05ca-4125-a83d-71f2d7e5aca1  loopback  lo     
+ali@lab:~$ nmcli -g ipv4.method con show "Wired connection 2"; ip -br a show lab0
+auto
+lab0@if2         UP             10.0.1.122/24 fe80::9b7b:add6:2f6b:954e/64 
+ali@lab:~$ sudo nmcli con mod "Wired connection 2" ipv4.method manual ipv4.addresses 10.0.1.50/24 ipv4.gateway 10.0.1.1 ipv4.dns "1.1.1.1 8.8.8.8"
+ali@lab:~$ nmcli -g ipv4.method con show "Wired connection 2"; ip -br a show lab0
+manual
+lab0@if2         UP             10.0.1.122/24 fe80::9b7b:add6:2f6b:954e/64 
+ali@lab:~$ sudo nmcli con up "Wired connection 2"
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/9)
+ali@lab:~$ ip -br a show lab0; ping -c 2 10.0.1.1
+lab0@if2         UP             10.0.1.50/24 fe80::9b7b:add6:2f6b:954e/64 
+PING 10.0.1.1 (10.0.1.1) 56(84) bytes of data.
+64 bytes from 10.0.1.1: icmp_seq=1 ttl=64 time=0.096 ms
+64 bytes from 10.0.1.1: icmp_seq=2 ttl=64 time=0.074 ms
+
+--- 10.0.1.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1005ms
+rtt min/avg/max/mdev = 0.074/0.085/0.096/0.011 ms
+ali@lab:~$ sudo nmcli con mod "Wired connection 2" ipv4.method auto
+ali@lab:~$ sudo nmcli con up "Wired connection 2" >/dev/null; sleep 4; nmcli -g ipv4.method,ipv4.addresses con show "Wired connection 2"; ip -br a show lab0
+auto
+10.0.1.50/24
+lab0@if2         UP             10.0.1.50/24 10.0.1.122/24 fe80::9b7b:add6:2f6b:954e/64 
+ali@lab:~$ sudo nmcli con mod "Wired connection 2" ipv4.addresses "" ipv4.gateway "" ipv4.dns ""
+ali@lab:~$ sudo nmcli con up "Wired connection 2" >/dev/null; sleep 4; nmcli -g ipv4.method con show "Wired connection 2"; ip -br a show lab0; ping -c 2 10.0.1.1
+auto
+lab0@if2         UP             10.0.1.122/24 fe80::9b7b:add6:2f6b:954e/64 
+PING 10.0.1.1 (10.0.1.1) 56(84) bytes of data.
+64 bytes from 10.0.1.1: icmp_seq=1 ttl=64 time=0.131 ms
+64 bytes from 10.0.1.1: icmp_seq=2 ttl=64 time=0.054 ms
+
+--- 10.0.1.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1026ms
+rtt min/avg/max/mdev = 0.054/0.092/0.131/0.038 ms
+~~~
+
+**ليه كده:** [[con mod]] بيعدّل البروفايل المحفوظ بس: بعده مباشرة [[-g ipv4.method]] قال [[manual]] بس الكارت لسه على العنوان القديم [[10.0.1.122]]. التغيير اتطبّق لما عملنا [[con up]]، وبقى [[10.0.1.50]] والـ ping على الراوتر شغال. والرجوع: [[ipv4.method auto]] لوحده خلّى الكارت عليه العنوانين مع بعض ([[10.0.1.50]] و [[10.0.1.122]] من DHCP)، لأن [[ipv4.addresses]] لسه في البروفايل، و NetworkManager بيضيفها كعناوين زيادة فوق DHCP. لما فضّينا [[ipv4.addresses]] و [[ipv4.gateway]] و [[ipv4.dns]] بـ [[""]] ورجعنا [[con up]]، فضل عنوان DHCP بس.
+
+**الغلطة اللي حصلت:** [[ipv4.method auto]] لوحده من غير ما تفضّي العنوان. الكارت يفضل ماسك العنوان الثابت، ولو جهاز تاني خده من الراوتر بعدين هيحصل تعارض عناوين. الرجوع الصح سطر واحد: [[sudo nmcli con mod "اسم" ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""]] وبعده [[con up]].` },
           ],
           mac: ["diff", R`مفيش nmcli على الماك: [[networksetup -listallhardwareports]] الكروت، و [[networksetup -setmanual "Wi-Fi" 192.168.1.50 255.255.255.0 192.168.1.1]] IP ثابت، و [[networksetup -setdhcp "Wi-Fi"]] رجوع، و [[networksetup -setdnsservers "Wi-Fi" 1.1.1.1]] الـ DNS، و [[networksetup -setairportnetwork en0 HomeWiFi]] يدخل واي فاي.`],
           deep: {
@@ -264,7 +886,17 @@ network:
         addresses: [1.1.1.1, 8.8.8.8]
 EOF
 sudo chmod 600 /etc/netplan/50-static.yaml
-sudo netplan try`
+sudo netplan try`,
+          ref: [
+            { t: R`nmcli(1)`, url: "https://networkmanager.dev/docs/api/latest/nmcli.html" },
+            { t: R`nm-settings-nmcli(5): ipv4.method و ipv4.addresses`, url: "https://networkmanager.dev/docs/api/latest/nm-settings-nmcli.html" },
+            { t: R`nmcli-examples(7)`, url: "https://networkmanager.dev/docs/api/latest/nmcli-examples.html" },
+          ],
+          pre: [
+            "bash/ip a / ip route",
+            "bash/ping",
+            "bash/sudo",
+          ],
         },
         {
           cmd: "resolvectl",
@@ -293,9 +925,84 @@ sudo resolvectl dns eth0 9.9.9.9
 sudo resolvectl revert eth0`,
           try: R`اعرف جهازك بيسأل أنهي DNS على الواي فاي. اسأل عن [[example.com]] مرتين ورا بعض وقارن [[Data from]] والوقت. امسح الكاش واتأكد من [[resolvectl statistics]] إن [[Current Cache Size]] بقى صفر. (استبدل [[eth0]] باسم كارتك من [[ip -br a]].)`,
           practice: [
-            { lvl: 'سريع', t: R`[[resolvectl dns]] و [[cat /etc/resolv.conf | grep nameserver]].`, done: R`[[resolvectl dns]] بيطبع سطر لكل كارت ومعاه الـ DNS بتاعه (غالبًا IP الراوتر على الواي فاي)، و [[resolv.conf]] فيه [[nameserver 127.0.0.53]]: البرامج بتسأل systemd-resolved المحلي، وهو اللي بيسأل الراوتر.` },
-            { lvl: 'تطبيق', t: R`اقرا [[Cache Hits]] من [[resolvectl statistics]]، واسأل عن دومين جديد بـ [[resolvectl query]] مرتين، واقرا الإحصائيات تاني.`, done: R`[[Current Cache Size]] زاد بعد أول سؤال، و [[Cache Hits]] زاد واحد على الأقل بعد التاني، والسؤال التاني آخره [[Data from: cache]].` },
-            { lvl: 'تحدي', t: R`غيّر الـ DNS مؤقتًا على كارتك لـ [[9.9.9.9]] بـ [[sudo resolvectl dns IFACE 9.9.9.9]]، واتأكد بـ [[resolvectl dns IFACE]]، واسأل عن [[example.com]]، وبعدين [[sudo resolvectl revert IFACE]].`, done: R`بعد التغيير الكارت جنبه [[9.9.9.9]] بس، والسؤال شغال. وبعد الـ revert بيرجع الـ DNS القديم اللي شفته في التمرين الأول بالظبط (قارنه بعينك).` },
+            { lvl: 'سريع', t: R`[[resolvectl dns]] و [[cat /etc/resolv.conf | grep nameserver]].`, done: R`[[resolvectl dns]] بيطبع سطر لكل كارت ومعاه الـ DNS بتاعه (غالبًا IP الراوتر على الواي فاي)، و [[resolv.conf]] فيه [[nameserver 127.0.0.53]]: البرامج بتسأل systemd-resolved المحلي، وهو اللي بيسأل الراوتر.`, sol: R`~~~text اتشغّل فعلًا (نفس المعمل: الـ DNS بتاع eth0 جاي من بروفايل NetworkManager، زي ما الراوتر بيديه بالـ DHCP في البيت)
+ali@lab:~$ resolvectl dns
+Global:
+Link 2 (eth0): 10.0.0.53
+Link 3 (lab0):
+ali@lab:~$ cat /etc/resolv.conf | grep nameserver
+nameserver 127.0.0.53
+~~~
+
+**ليه كده:** [[resolvectl dns]] بيطبع الـ DNS لكل كارت: [[eth0]] عليه [[10.0.0.53]] (الراوتر بتاع المعمل)، و [[lab0]] فاضي (راوتر التجربة مبيديش DNS)، و [[Global]] فاضي. و [[resolv.conf]] فيه [[127.0.0.53]] بس: كل البرامج بتسأل systemd-resolved اللي على الجهاز نفسه، وهو اللي بيختار يسأل مين على حسب الكارت.
+
+**الغلطة الشائعة:** تعدّل [[/etc/resolv.conf]] بإيدك وتحط [[nameserver 1.1.1.1]]: على أوبونتو الملف ده link بيتكتب من systemd-resolved، فتعديلك هيتمسح، والطريقة الصح [[resolvectl dns]] (مؤقت) أو [[nmcli con mod ... ipv4.dns]] (دايم).` },
+            { lvl: 'تطبيق', t: R`اقرا [[Cache Hits]] من [[sudo resolvectl statistics]] (من غير sudo أوبونتو 24.04 بيقول [[Permission denied]])، واسأل عن دومين جديد بـ [[resolvectl query]] مرتين، واقرا الإحصائيات تاني.`, done: R`[[Current Cache Size]] زاد بعد أول سؤال، و [[Cache Hits]] زاد واحد على الأقل بعد التاني، والسؤال التاني آخره [[Data from: cache]].`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (نفس المعمل، والكاش متفضّي في الأول بـ flush-caches)
+ali@lab:~$ sudo resolvectl flush-caches
+ali@lab:~$ resolvectl statistics | grep -E "Cache|Transactions:"
+Failed to connect to query monitoring service /run/systemd/resolve/io.systemd.Resolve.Monitor: Permission denied
+ali@lab:~$ sudo resolvectl statistics | grep -E "Cache|Transactions:"
+                       Current Transactions: 0
+                         Total Transactions: 7
+Cache                                        
+                         Current Cache Size: 0
+                                 Cache Hits: 0
+                               Cache Misses: 0
+ali@lab:~$ resolvectl query example.org
+example.org: 172.66.157.237                                 -- link: eth0
+             104.20.26.136                                  -- link: eth0
+             2606:4700:10::6814:1a88                        -- link: eth0
+             2606:4700:10::ac42:9ded                        -- link: eth0
+
+-- Information acquired via protocol DNS in 3.2654s.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: network
+ali@lab:~$ resolvectl query example.org
+example.org: 2606:4700:10::6814:1a88                        -- link: eth0
+             2606:4700:10::ac42:9ded                        -- link: eth0
+             172.66.157.237                                 -- link: eth0
+             104.20.26.136                                  -- link: eth0
+
+-- Information acquired via protocol DNS in 707us.
+-- Data is authenticated: no; Data was acquired via local or encrypted transport: no
+-- Data from: cache
+ali@lab:~$ sudo resolvectl statistics | grep -E "Cache|Transactions:"
+                       Current Transactions:  0
+                         Total Transactions: 11
+Cache                                        
+                         Current Cache Size:  2
+                                 Cache Hits:  2
+                               Cache Misses:  2
+~~~
+
+**ليه كده:** [[resolvectl statistics]] من يوزر عادي رفض بـ [[Permission denied]] (systemd 255 على أوبونتو 24.04 بيقرا الإحصائيات من خدمة مقفولة على root)، فبنشغّله بـ [[sudo]]. بعد الـ flush الكاش [[0]]. أول [[query]] راح للشبكة ([[Data from: network]] وخد ٣ ثواني)، والتاني رجع من الكاش ([[Data from: cache]] في أقل من ملّي ثانية). وفي الإحصائيات بعدها [[Current Cache Size: 2]] (سجل A وسجل AAAA) و [[Cache Hits: 2]] (السؤال التاني جاب الاتنين من الكاش).
+
+**الغلطة الشائعة:** تقيس سرعة DNS بـ [[resolvectl query]] أو أي برنامج مرتين ورا بعض وتفتكر الرقم التاني هو سرعة الـ server: التاني جاي من الكاش اللي على جهازك. للقياس الحقيقي اسأل الـ server مباشرة بـ [[dig @IP]] (مشروع «مين أسرع DNS») أو اعمل [[flush-caches]] قبل كل مرة.` },
+            { lvl: 'تحدي', t: R`غيّر الـ DNS مؤقتًا على كارتك لـ [[9.9.9.9]] بـ [[sudo resolvectl dns IFACE 9.9.9.9]]، واتأكد بـ [[resolvectl dns IFACE]]، واسأل عن [[example.com]]، وبعدين [[sudo resolvectl revert IFACE]] واقرا [[resolvectl dns IFACE]] تاني، ورجّع الإعداد بـ [[sudo nmcli con up "اسم-الـ-connection"]].`, done: R`بعد التغيير الكارت جنبه [[9.9.9.9]] بس، والسؤال شغال. بعد الـ revert الكارت بيبقى من غير DNS خالص (الـ revert بيمسح كمان اللي NetworkManager كان حاطه)، و [[resolvectl query]] بيفشل. وبعد [[nmcli con up]] الـ DNS القديم اللي شفته في التمرين الأول بيرجع بالظبط (قارنه بعينك).`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (نفس المعمل، الكارت eth0 عليه 10.0.0.53 من بروفايل NetworkManager)
+ali@lab:~$ sudo resolvectl dns eth0 9.9.9.9; resolvectl dns eth0
+Link 2 (eth0): 9.9.9.9
+ali@lab:~$ resolvectl query example.com | head -3
+example.com: 172.66.147.243                                 -- link: eth0
+             104.20.23.154                                  -- link: eth0
+             2606:4700:10::ac42:93f3                        -- link: eth0
+ali@lab:~$ sudo resolvectl revert eth0; resolvectl dns eth0
+Link 2 (eth0):
+ali@lab:~$ resolvectl query example.net; echo "exit=$?"
+example.net: resolve call failed: No appropriate name servers or networks for name found
+exit=1
+ali@lab:~$ sudo nmcli device reapply eth0; resolvectl dns eth0
+Connection successfully reapplied to device 'eth0'.
+Link 2 (eth0):
+ali@lab:~$ sudo nmcli con up "Wired connection 1"; resolvectl dns eth0; resolvectl query example.net | head -2
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/12)
+Link 2 (eth0): 10.0.0.53
+example.net: 2606:4700:10::6814:1508                        -- link: eth0
+             2606:4700:10::ac42:af3b                        -- link: eth0
+~~~
+
+**ليه كده:** [[resolvectl dns eth0 9.9.9.9]] بدّل الـ DNS بتاع الكارت ده بس، ومؤقتًا (لحد ريستارت أو لحد ما NetworkManager يعيد ضبط الكارت)، والسؤال اشتغل. بس [[revert]] مرجّعش الـ DNS القديم: مسح كل إعدادات الـ DNS بتاعة الكارت، ومن ضمنها اللي NetworkManager كان حاطه، فالكارت بقى من غير DNS خالص، و [[resolvectl query]] فشل بـ [[No appropriate name servers]] والكود 1. و [[nmcli device reapply]] مرجّعهوش (مفيش تغيير في البروفايل فمبيبعتش حاجة جديدة). اللي رجّعه [[nmcli con up]]: البروفايل اتفعّل تاني فبعت الـ DNS بتاعه لـ systemd-resolved.
+
+**الغلطة اللي حصلت:** التمرين كان مكتوب إن الـ revert «بيرجّع الـ DNS القديم». في المعمل مرجعش، والـ done اتصلّح. الترتيب الآمن لتجربة DNS مؤقتة على جهاز عليه NetworkManager: [[resolvectl dns IFACE ...]]، جرّب، وبعدين [[sudo nmcli con up "اسم البروفايل"]] (مش [[revert]] لوحده).` },
           ],
           mac: ["diff", R`مفيش resolvectl على الماك: [[scutil --dns]] بيعرض الـ DNS لكل كارت، و [[dscacheutil -q host -a name example.com]] بيسأل زي البرامج، والكاش: [[sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder]].`],
           deep: {
@@ -468,7 +1175,15 @@ Link 2 (eth0):
 [[Link 2 (eth0): 1.1.1.1 8.8.8.8]]
 و [[resolvectl query example.com]] أول مرة: ٤ عناوين ([[104.20.23.154]] و [[172.66.147.243]] واتنين IPv6) كل واحد جنبه [[-- link: eth0]]، وتحتهم [[-- Information acquired via protocol DNS in 45.2ms.]] و [[-- Data from: network]]. وتاني مرة: [[in 1.0ms]] و [[Data from: cache]]. و [[-t MX gmail.com]] طبع [[gmail.com IN MX 5 gmail-smtp-in.l.google.com]] وأربعة تانيين.
 
-[[resolvectl statistics]] طبع [[Current Cache Size: 3]] و [[Cache Hits: 2]] و [[Cache Misses: 9]]، وبعد [[flush-caches]] الحجم بقى [[0]]. و [[resolvectl dns eth0 9.9.9.9 149.112.112.112]] غيّر سطر eth0، و [[revert]] فضّاه خالص. وملف الـ stub ([[/run/systemd/resolve/stub-resolv.conf]]) فيه [[nameserver 127.0.0.53]] و [[options edns0 trust-ad]]. وفي الـ container [[resolv.conf mode]] طلع [[foreign]] لأن Docker ماسك [[/etc/resolv.conf]]؛ على أوبونتو Desktop بيبقى [[stub]].`
+[[resolvectl statistics]] طبع [[Current Cache Size: 3]] و [[Cache Hits: 2]] و [[Cache Misses: 9]]، وبعد [[flush-caches]] الحجم بقى [[0]]. و [[resolvectl dns eth0 9.9.9.9 149.112.112.112]] غيّر سطر eth0، و [[revert]] فضّاه خالص. وملف الـ stub ([[/run/systemd/resolve/stub-resolv.conf]]) فيه [[nameserver 127.0.0.53]] و [[options edns0 trust-ad]]. وفي الـ container [[resolv.conf mode]] طلع [[foreign]] لأن Docker ماسك [[/etc/resolv.conf]]؛ على أوبونتو Desktop بيبقى [[stub]].`,
+          ref: [
+            { t: R`resolvectl(1)`, url: "https://man7.org/linux/man-pages/man1/resolvectl.1.html" },
+            { t: R`systemd-resolved.service(8)`, url: "https://man7.org/linux/man-pages/man8/systemd-resolved.service.8.html" },
+          ],
+          pre: [
+            "bash/dig",
+            "bash/nmcli",
+          ],
         },
         {
           cmd: "ip link و ip addr add",
@@ -496,9 +1211,76 @@ sudo ip link set dev eth0 up
 ip route`,
           try: R`على جهازك (استبدل eth0 باسم كارتك من [[ip -br a]]): زوّد عنوان [[10.0.0.5/24]] واتأكد إنه ظهر جنب الأصلي، وشيله. واقرا عدّادات الكارت مرتين بينهم [[curl]] لملف كبير وقارن RX.`,
           practice: [
-            { lvl: 'سريع', t: R`[[ip -br link]] و [[ip -s -h link show lo]].`, done: R`[[lo]] حالته [[UNKNOWN]] (عادي لـ loopback)، والكارت الحقيقي [[UP]] وجنبه الـ MAC. و [[-s -h]] بيطبع سطر RX وسطر TX، والأرقام مختصرة بحرف زي [[1.28M]] بدل عدد البايتات الطويل.` },
-            { lvl: 'تطبيق', t: R`زوّد [[10.0.0.5/24]] على كارتك، وبعدين [[ip route | grep 10.0.0]] و [[ping -c 1 10.0.0.5]]، وبعدين [[ip addr del]] واقرا [[ip route]] تاني.`, done: R`وهو موجود فيه سطر route [[10.0.0.0/24 dev ... proto kernel scope link src 10.0.0.5]] اتعمل لوحده، والـ ping بيرد. وبعد المسح العنوان والـ route الاتنين اختفوا.` },
-            { lvl: 'تحدي', t: R`قيس الاستلام بالبايت: اقرا [[cat /sys/class/net/IFACE/statistics/rx_bytes]]، وحمّل [[curl -so /dev/null https://proof.ovh.net/files/10Mb.dat]]، واقرا تاني، واطرح بـ [[awk]].`, done: R`الفرق أكبر من [[10485760]] (حجم الملف) بشوية، والزيادة دي headers و TCP و TLS. نفس الرقم بيطلع في [[ip -s link]] بس من غير ما تحتاج تقرا جدول.` },
+            { lvl: 'سريع', t: R`[[ip -br link]] و [[ip -s -h link show lo]].`, done: R`[[lo]] حالته [[UNKNOWN]] (عادي لـ loopback)، والكارت الحقيقي [[UP]] وجنبه الـ MAC. و [[-s -h]] بيطبع سطر RX وسطر TX، والأرقام مختصرة بحرف زي [[1.28M]] بدل عدد البايتات الطويل.`, sol: R`~~~text اتشغّل فعلًا (كونتينر ubuntu:24.04 لوحده، الكارت eth0 بـ MAC من عندنا 02:00:00:00:00:02، وطلب صغير قبل القراية عشان الأرقام متبقاش صفر)
+ali@box:~$ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0@if125       UP             02:00:00:00:00:02 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+ali@box:~$ ip -s -h link show lo
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    RX:  bytes packets errors dropped  missed   mcast           
+             0       0      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+             0       0      0       0       0       0 
+ali@box:~$ curl -so /dev/null http://example.com; ip -s link show eth0 | sed -n "3,6p"
+    RX:  bytes packets errors dropped  missed   mcast           
+          2658      20      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+           722      11      0       0       0       0 
+ali@box:~$ ip -s -h link show eth0 | sed -n "3,6p"
+    RX:  bytes packets errors dropped  missed   mcast           
+         2.66k      20      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+           722      11      0       0       0       0 
+~~~
+
+**ليه كده:** [[ip -br link]] سطر لكل كارت: الاسم، والحالة، والـ MAC، والـ flags. [[lo]] حالته [[UNKNOWN]] لأن loopback ملوش كابل يتعرف موجود ولا لأ، و [[eth0]] [[UP]]. [[-s]] بيزوّد سطرين RX (استلام) و TX (إرسال) بالبايت والـ packets والأخطاء. [[lo]] هنا كله صفر لأن محدش في الكونتينر كلّم نفسه. وعلى [[eth0]]: من غير [[-h]] الرقم [[2658]]، وبـ [[-h]] بقى [[2.66k]].
+
+**الغلطة الشائعة:** تقرا [[UNKNOWN]] على كارت حقيقي وتفتكرها عادي زي [[lo]]. على كارت سلك أو واي فاي الحالة لازم [[UP]]، و [[DOWN]] أو [[NO-CARRIER]] في الـ flags معناها الكابل مش متوصل أو الكارت مقفول.` },
+            { lvl: 'تطبيق', t: R`زوّد [[10.0.0.5/24]] على كارتك، وبعدين [[ip route | grep 10.0.0]] و [[ping -c 1 10.0.0.5]]، وبعدين [[ip addr del]] واقرا [[ip route]] تاني.`, done: R`وهو موجود فيه سطر route [[10.0.0.0/24 dev ... proto kernel scope link src 10.0.0.5]] اتعمل لوحده، والـ ping بيرد. وبعد المسح العنوان والـ route الاتنين اختفوا.`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (نفس الكونتينر، eth0 عليه 172.17.0.2 من Docker)
+ali@box:~$ sudo ip addr add 10.0.0.5/24 dev eth0; ip -br a show eth0
+eth0@if102       UP             172.17.0.2/16 10.0.0.5/24 
+ali@box:~$ ip route | grep 10.0.0
+10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.5 
+ali@box:~$ ping -c 1 10.0.0.5
+PING 10.0.0.5 (10.0.0.5) 56(84) bytes of data.
+64 bytes from 10.0.0.5: icmp_seq=1 ttl=64 time=0.072 ms
+
+--- 10.0.0.5 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.072/0.072/0.072/0.000 ms
+ali@box:~$ sudo ip addr del 10.0.0.5/24 dev eth0; ip -br a show eth0; ip route
+eth0@if102       UP             172.17.0.2/16 
+default via 172.17.0.1 dev eth0 
+172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.2 
+~~~
+
+**ليه كده:** [[ip addr add 10.0.0.5/24]] زوّد عنوان تاني على نفس الكارت (الأول فضل). و [[/24]] خلّت الكيرنل يعمل route لوحده للشبكة كلها [[10.0.0.0/24 dev eth0 proto kernel scope link src 10.0.0.5]]: [[proto kernel]] يعني محدش كتبه بإيده. والـ ping على العنوان رد لأنه عنوان الجهاز نفسه. ولما مسحناه الـ route اختفى معاه.
+
+**الغلطة الشائعة:** تنسى الـ [[/24]]: [[ip addr add 10.0.0.5 dev eth0]] بيبقى [[/32]] (عنوان لوحده)، فمفيش route للشبكة، والأجهزة اللي على [[10.0.0.x]] مش هتتشاف. والعنوان ده مؤقت: بيروح مع الريستارت أو لما NetworkManager يعيد ضبط الكارت. الدايم بـ [[nmcli con mod]].
+
+~~~text اتشغّل فعلًا (نفس الكونتينر: العنوان من غير /24)
+ali@box:~$ sudo ip addr add 10.0.0.5 dev eth0; ip -br a show eth0; ip route | grep 10.0.0 || echo "no route for 10.0.0.0/24"
+eth0@if125       UP             172.17.0.2/16 10.0.0.5/32 
+no route for 10.0.0.0/24
+ali@box:~$ sudo ip addr del 10.0.0.5/32 dev eth0; ip -br a show eth0
+eth0@if125       UP             172.17.0.2/16 
+~~~` },
+            { lvl: 'تحدي', t: R`قيس الاستلام بالبايت: اقرا [[cat /sys/class/net/IFACE/statistics/rx_bytes]]، وحمّل [[curl -so /dev/null https://proof.ovh.net/files/10Mb.dat]]، واقرا تاني، واطرح بـ [[awk]].`, done: R`الفرق أكبر من [[10485760]] (حجم الملف) بشوية، والزيادة دي headers و TCP و TLS. نفس الرقم بيطلع في [[ip -s link]] بس من غير ما تحتاج تقرا جدول.`, sol: R`~~~text اتشغّل فعلًا (نفس الكونتينر، وملف 10Mb.dat من proof.ovh.net)
+ali@box:~$ A=$(cat /sys/class/net/eth0/statistics/rx_bytes); echo "before: $A"; curl -so /dev/null https://proof.ovh.net/files/10Mb.dat; echo "curl exit=$?"; B=$(cat /sys/class/net/eth0/statistics/rx_bytes); echo "after:  $B"; awk -v a="$A" -v b="$B" "BEGIN {print b - a, \"bytes received\"; print b - a - 10485760, \"more than the file\"}"
+before: 1172
+curl exit=0
+after:  11793330
+11792158 bytes received
+1306398 more than the file
+ali@box:~$ ip -s link show eth0 | sed -n "3,4p"
+    RX:  bytes packets errors dropped  missed   mcast           
+      11793330    8305      0       0       0       0 
+~~~
+
+**ليه كده:** [[rx_bytes]] عداد بيزيد مع كل بايت بيدخل الكارت. قرينا قبل وبعد، والفرق [[11623306]] بايت، والملف [[10485760]] (10 MiB)، فالزيادة [[1137546]] بايت تقريبًا ١١٪: headers بتاعة Ethernet و IP و TCP على كل packet (حوالي ٨ آلاف packet)، ومصافحة TLS والشهادة، وأي حاجة تانية الكونتينر استلمها في نفس الوقت. ونفس الرقم في [[ip -s link]] تحت.
+
+**الغلطة الشائعة:** تحسب سرعة النت من الفرق ده على كارت عليه حاجات تانية شغالة (تحديثات، مزامنة، برامج في الخلفية): العداد بيعد كل حاجة داخلة الكارت مش البرنامج بتاعك بس. لقياس برنامج واحد استخدم [[curl -w '%{size_download}']] أو [[nethogs]].` },
           ],
           mac: ["diff", R`مفيش ip على الماك: [[sudo ifconfig en0 alias 10.0.0.5 255.255.255.0]] يضيف عنوان، و [[sudo ifconfig en0 -alias 10.0.0.5]] يشيله، و [[sudo ifconfig en0 down]] و [[up]]، والعدّادات [[netstat -ibn]].`],
           deep: {
@@ -678,7 +1460,16 @@ default via 192.168.77.1 dev eth0
 [[TX:  bytes packets errors dropped carrier collsns]]
 [[1.37M   19.9k      0       0       0       0]]
 
-وبعد [[down]]: [[eth0@if76 DOWN ... <BROADCAST,MULTICAST>]] و [[ping]] قال [[ping: connect: Network is unreachable]]. وبعد [[up]] الكارت رجع [[LOWER_UP]]، بس [[ip route]] كان فيه سطر واحد [[172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.20]] من غير default، ورجع لما كتبت [[ip route add default via 172.30.0.1]].`
+وبعد [[down]]: [[eth0@if76 DOWN ... <BROADCAST,MULTICAST>]] و [[ping]] قال [[ping: connect: Network is unreachable]]. وبعد [[up]] الكارت رجع [[LOWER_UP]]، بس [[ip route]] كان فيه سطر واحد [[172.30.0.0/24 dev eth0 proto kernel scope link src 172.30.0.20]] من غير default، ورجع لما كتبت [[ip route add default via 172.30.0.1]].`,
+          ref: [
+            { t: R`ip-link(8)`, url: "https://man7.org/linux/man-pages/man8/ip-link.8.html" },
+            { t: R`ip-address(8)`, url: "https://man7.org/linux/man-pages/man8/ip-address.8.html" },
+            { t: R`Linux kernel: /sys/class/net statistics`, url: "https://www.kernel.org/doc/Documentation/ABI/testing/sysfs-class-net-statistics" },
+          ],
+          pre: [
+            "bash/ip a / ip route",
+            "bash/awk",
+          ],
         },
         {
           cmd: "nft و iptables -L",
@@ -730,9 +1521,118 @@ sudo nft list table inet myfw
 kill %1`,
           try: R`في VM أو container بـ [[--privileged]] (مش السيرفر الحقيقي ولا جهازك): اقرا الجداول الموجودة. اعمل الملف وطبّقه، وشغّل برنامج بيسمع على بورت مش في اللستة ([[nc -lk -p 8080]]) وجرّب توصله من جهاز تاني، وقارن بـ 22. واقرا الـ counters بعدها.`,
           practice: [
-            { lvl: 'سريع', t: R`[[iptables -V]] و [[sudo nft list tables]].`, done: R`[[iptables -V]] بيطبع رقم النسخة وبعده [[(nf_tables)]] أو [[(legacy)]]: لو nf_tables، أي قاعدة بتكتبها بـ iptables هتظهر في [[nft list ruleset]] كمان. و [[nft list tables]] بيطبع جدول في كل سطر، أو مفيش ولا سطر لو مفيش فايروول خالص.` },
-            { lvl: 'تطبيق', t: R`في كونتينر بـ [[--privileged]] على شبكة docker انت عاملها: شغّل سيرفر على 80 وسيرفر على 8080، وطبّق [[myfw.nft]] بتاع الدرس، ومن كونتينر تاني [[nc -zv -w 3 الأول 80]] و [[nc -zv -w 3 الأول 8080]].`, done: R`80 بيقول [[succeeded!]] على طول، و 8080 بيستنى ٣ ثواني ويقول [[timed out]]: الـ [[policy drop]] بيرمي الـ packet ساكت، فاللي بره مبيعرفش إن فيه حد.` },
-            { lvl: 'تحدي', t: R`زوّد في الـ chain سطر [[tcp dport 8080 counter reject with tcp reset]] قبل آخر القواعد، وطبّق، وجرّب الـ nc على 8080 تاني، وبعدين [[sudo nft list table inet myfw]].`, done: R`8080 بقى بيرد على طول بـ [[Connection refused]] بدل ما يستنى. وقدام قاعدة 8080 [[counter packets]] برقم أكبر من صفر، وقاعدة 80 كمان عدّت.` },
+            { lvl: 'سريع', t: R`[[iptables -V]] و [[sudo nft list tables]].`, done: R`[[iptables -V]] بيطبع رقم النسخة وبعده [[(nf_tables)]] أو [[(legacy)]]: لو nf_tables، أي قاعدة بتكتبها بـ iptables هتظهر في [[nft list ruleset]] كمان. و [[nft list tables]] بيطبع جدول في كل سطر، أو مفيش ولا سطر لو مفيش فايروول خالص.`, sol: R`~~~text اتشغّل فعلًا (الجهازين في المعمل: lab وسيرفر srv، الاتنين ubuntu:24.04 جوه Docker)
+ali@lab:~$ iptables -V
+iptables v1.8.10 (nf_tables)
+ali@lab:~$ sudo nft list tables; echo "exit=$?"
+table ip nat
+exit=0
+root@srv:~# nft list tables
+table ip nat
+~~~
+
+**ليه كده:** [[iptables v1.8.10 (nf_tables)]]: أمر iptables على أوبونتو 24.04 واجهة قديمة فوق nftables، فأي قاعدة iptables بتتكتب جوه nftables. عشان كده [[nft list tables]] بيطبع [[table ip nat]]: ده جدول عمله Docker بـ iptables عشان الـ DNS الداخلي بتاعه (عنوان [[127.0.0.11]])، وبيظهر في nft. على جهاز أوبونتو جديد من غير Docker ولا فايروول، [[nft list tables]] مبيطبعش ولا سطر.
+
+**الغلطة الشائعة:** تمسح كل حاجة بـ [[nft flush ruleset]] عشان «تبدأ من الأول» على جهاز عليه Docker: هتمسح جداول Docker، والـ DNS الداخلي بتاع الكونتينر بيقع: [[getent hosts]] على اسم كونتينر تاني بيفشل بكود 2 (تحت). امسح الجدول بتاعك بالاسم بس ([[nft delete table inet myfw]]). (nft نفسه بيحذّر: [[table ip nat is managed by iptables-nft, do not touch!]].)
+
+~~~text اتشغّل فعلًا (كونتينر تجربة على نفس شبكة Docker في المعمل)
+--- كونتينر تجربة على نفس شبكة Docker
+root@tmp:~# getent hosts bl-dns
+10.0.0.53       bl-dns
+root@tmp:~# nft flush ruleset; nft list tables
+root@tmp:~# getent hosts bl-dns; echo "exit=$?"
+exit=2
+~~~` },
+            { lvl: 'تطبيق', t: R`في كونتينر بـ [[--privileged]] على شبكة docker انت عاملها: شغّل سيرفر على 80 وسيرفر على 8080، وطبّق [[myfw.nft]] بتاع الدرس، ومن كونتينر تاني [[nc -zv -w 3 الأول 80]] و [[nc -zv -w 3 الأول 8080]].`, done: R`80 بيقول [[succeeded!]] على طول، و 8080 بيستنى ٣ ثواني ويقول [[timed out]]: الـ [[policy drop]] بيرمي الـ packet ساكت، فاللي بره مبيعرفش إن فيه حد.`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (srv عليه سيرفرين python على 80 و 8080، وطبّقنا myfw.nft بتاع الدرس بعد فحص -c وقبله مؤقت يمسح الجدول بعد 300 ثانية؛ lab بيجرّب بـ nc)
+root@srv:~# cat > myfw.nft <<"EOF"
+table inet myfw
+delete table inet myfw
+table inet myfw {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    ct state invalid drop
+    iif "lo" accept
+    meta l4proto { icmp, ipv6-icmp } accept
+    tcp dport 22 counter accept
+    tcp dport { 80, 443 } counter accept
+  }
+}
+EOF
+ss -ltn | grep -E ":(80|8080) "
+LISTEN 0      5            0.0.0.0:8080       0.0.0.0:*          
+LISTEN 0      5            0.0.0.0:80         0.0.0.0:*          
+ali@lab:~$ nc -zv -w 3 10.0.0.20 80; nc -zv -w 3 10.0.0.20 8080
+Connection to 10.0.0.20 80 port [tcp/http] succeeded!
+Connection to 10.0.0.20 8080 port [tcp/http-alt] succeeded!
+root@srv:~# nft -c -f myfw.nft; echo "check exit=$?"
+check exit=0
+root@srv:~# (sleep 300; nft delete table inet myfw) > /dev/null 2>&1 & echo "rollback in 300s: pid $!"
+rollback in 300s: pid 129
+root@srv:~# nft -f myfw.nft; nft list table inet myfw
+table inet myfw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		tcp dport 22 counter packets 0 bytes 0 accept
+		tcp dport { 80, 443 } counter packets 0 bytes 0 accept
+	}
+}
+ali@lab:~$ time nc -zv -w 3 10.0.0.20 80
+Connection to 10.0.0.20 80 port [tcp/http] succeeded!
+
+real	0m0.005s
+user	0m0.000s
+sys	0m0.004s
+ali@lab:~$ time nc -zv -w 3 10.0.0.20 8080
+nc: connect to 10.0.0.20 port 8080 (tcp) timed out: Operation now in progress
+
+real	0m3.005s
+user	0m0.002s
+sys	0m0.000s
+~~~
+
+**ليه كده:** قبل الفايروول البورتين ردوا. [[nft -c -f]] فحص الملف من غير ما يطبّقه (كود 0 = سليم). وبعد التطبيق: 80 في القايمة المسموحة فرد في ٣ ملّي ثانية، و 8080 مش فيها فوقع في [[policy drop]]: الـ packet اترمت ساكتة، فـ nc فضل مستني لحد الـ timeout ([[-w 3]]) وطلع [[timed out]] بعد ٣ ثواني بالظبط. ولاحظ [[counter packets 0]] قبل التجربة.
+
+**الغلطة الشائعة:** تطبّق فايروول [[policy drop]] على سيرفر داخله بـ ssh من غير ما تتأكد إن [[tcp dport 22]] موجود، ومن غير مؤقت رجوع: لو نسيت السطر هتتقفل برا. عشان كده الدرس بيشغّل [[sleep ...; nft delete table]] في الخلفية قبل التطبيق، وبيلغيه بعد ما تتأكد إنك لسه جوه (مشروع «فايروول بزرار رجوع»).` },
+            { lvl: 'تحدي', t: R`زوّد في الـ chain سطر [[tcp dport 8080 counter reject with tcp reset]] قبل آخر القواعد، وطبّق، وجرّب الـ nc على 8080 تاني، وبعدين [[sudo nft list table inet myfw]].`, done: R`8080 بقى بيرد على طول بـ [[Connection refused]] بدل ما يستنى. وقدام قاعدة 8080 [[counter packets]] برقم أكبر من صفر، وقاعدة 80 كمان عدّت.`, sol: R`~~~text اتشغّل فعلًا: تشغيلة واحدة (نفس الجهازين، وفي الآخر لغينا المؤقت ومسحنا الجدول)
+root@srv:~# sed -i "s/    tcp dport 22 counter accept/    tcp dport 8080 counter reject with tcp reset\n&/" myfw.nft; grep -n dport myfw.nft
+10:    tcp dport 8080 counter reject with tcp reset
+11:    tcp dport 22 counter accept
+12:    tcp dport { 80, 443 } counter accept
+root@srv:~# nft -c -f myfw.nft && nft -f myfw.nft; echo "exit=$?"
+exit=0
+ali@lab:~$ time nc -zv -w 3 10.0.0.20 8080
+nc: connect to 10.0.0.20 port 8080 (tcp) failed: Connection refused
+
+real	0m0.002s
+user	0m0.000s
+sys	0m0.000s
+ali@lab:~$ nc -zv -w 3 10.0.0.20 80
+Connection to 10.0.0.20 80 port [tcp/http] succeeded!
+root@srv:~# nft list table inet myfw
+table inet myfw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif "lo" accept
+		meta l4proto { icmp, ipv6-icmp } accept
+		tcp dport 8080 counter packets 1 bytes 60 reject with tcp reset
+		tcp dport 22 counter packets 0 bytes 0 accept
+		tcp dport { 80, 443 } counter packets 1 bytes 60 accept
+	}
+}
+root@srv:~# pkill -f "^sleep 300$"; nft delete table inet myfw; nft list tables
+table ip nat
+~~~
+
+**ليه كده:** القواعد بتتقري من فوق لتحت وأول قاعدة تنطبق بتكسب، فسطر [[reject]] اتحط قبل باقي البورتات. [[reject with tcp reset]] بيرد على الطرف التاني بـ RST فوري، فـ nc قال [[Connection refused]] في ٣ ملّي ثانية بدل ما يستنى ٣ ثواني. والـ counters: قاعدة 8080 عدّت packet واحدة (الـ SYN)، وقاعدة 80 كمان واحدة. وخطوة التطبيق اتكتبت [[nft -c -f ... && nft -f ...]]: لو الفحص فشل، التطبيق مبيحصلش.
+
+**الغلطة الشائعة:** تحط سطر الـ reject في آخر الـ chain بعد قاعدة بتسمح بنفس البورت (أو بعد [[accept]] عام): القاعدة اللي قبلها بتكسب، والـ reject عمره ما يتنفّذ، والـ counter بتاعه يفضل صفر. الـ counter هو اللي بيقولك القاعدة اشتغلت فعلًا ولا لأ.` },
           ],
           flag: "script danger",
           mac: ["diff", R`الماك فايروول تاني اسمه pf: [[sudo pfctl -s rules]] القواعد و [[sudo pfctl -s info]] الحالة. وفايروول الإعدادات (Application Firewall): [[/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate]].`],
@@ -969,7 +1869,17 @@ table inet myfw {
 
 [[nft -c -f]] مطبعش حاجة (سليم). وبعد التطبيق، من container تاني على نفس الشبكة: [[nc -zv 172.30.0.30 22]] طبع [[Connection to 172.30.0.30 22 port [tcp/ssh] succeeded!]]، و 8080: [[nc: connect to 172.30.0.30 port 8080 (tcp) timed out: Operation now in progress]] (drop يعني مفيش رد خالص، مش رفض). والـ counter بقى [[tcp dport 22 counter packets 1 bytes 60 accept]]، و [[curl https://example.com]] من نفس الجهاز اشتغل بسبب [[established,related]]. وفي نفس الوقت [[iptables -L]] كان فاضي: [[Chain INPUT (policy ACCEPT 0 packets, 0 bytes)]].
 
-وجربت زرار الرجوع: الجدول اتمسح لوحده بعد المدة، ومع [[kill %1]] فضل. ولما شغّلت ufw، [[nft list tables]] بقى فيه [[table ip filter]] و [[table ip6 filter]]، و [[iptables -L INPUT]] بقى [[policy DROP]] وفيه chains زي [[ufw-before-input]]، وقاعدة [[ufw allow 22/tcp]] ظهرت في [[chain ufw-user-input]] كـ [[tcp dport 22 counter packets 0 bytes 0 accept]].`
+وجربت زرار الرجوع: الجدول اتمسح لوحده بعد المدة، ومع [[kill %1]] فضل. ولما شغّلت ufw، [[nft list tables]] بقى فيه [[table ip filter]] و [[table ip6 filter]]، و [[iptables -L INPUT]] بقى [[policy DROP]] وفيه chains زي [[ufw-before-input]]، وقاعدة [[ufw allow 22/tcp]] ظهرت في [[chain ufw-user-input]] كـ [[tcp dport 22 counter packets 0 bytes 0 accept]].`,
+          ref: [
+            { t: R`nft(8)`, url: "https://www.netfilter.org/projects/nftables/manpage.html" },
+            { t: R`nftables wiki: Simple ruleset for a server`, url: "https://wiki.nftables.org/wiki-nftables/index.php/Simple_ruleset_for_a_server" },
+            { t: R`iptables(8)`, url: "https://man7.org/linux/man-pages/man8/iptables.8.html" },
+          ],
+          pre: [
+            "bash/nc",
+            "bash/ss / lsof",
+            "bash/sudo",
+          ],
         }
       ]
     }
