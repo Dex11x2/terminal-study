@@ -4945,6 +4945,708 @@ $all = @(Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object Dis
 - **من الوثائق:** [[EstimatedSize]] قيمة [[DWORD]] بالـ KB، بيكتبها برنامج التسطيب (Windows Installer بيحسبها من الملفات اللي سطّبها) وقت التسطيب أو التحديث. مبتتحدّثش لما البرنامج يكبر بعدها (كاش، داتا، موديلات). فالرقم ده يرتّبلك البرامج تقريبًا، والحجم الحقيقي تقيسه من [[InstallLocation]].` },
           ],
         },
+        {
+          cmd: "cargo clean وقف بـ Access is denied",
+          title: "cargo clean وقف في النص بـ «Access is denied. (os error 5)»: DLL محمّل جوه برنامج تاني (rust-analyzer) وويندوز مبيمسحش ملف محمّل، و«فولدر البناء» طلع فيه شغل حقيقي. تلاقي مين ماسك الـ DLL، وتمسح الفولدرات اللي عليها علامة بناء بس، وتكتب خطة المسح قبل ما تمسح",
+          learn: R`تفرّق بين رسالتين بتبانوا زي بعض: [[Access … is denied]] (exit من ويندوز ٥: الملف DLL أو exe **محمّل** في بروسس) و [[being used by another process]] (٣٢: ملف **مفتوح** من غير مشاركة). تلاقي مين محمّل DLL بـ [[tasklist /m name.dll]] أو [[Get-Process]] و [[.Modules.FileName]]. وتعرف علامات فولدر بناء cargo من جوه ([[CACHEDIR.TAG]] و [[.rustc_info.json]] و [[.fingerprint]] و [[deps]])، وإن [[target]] ممكن يكون فيه شغل حد تاني، وإن المسح النصّي بيشيل العلامة نفسها فلازم تكتب الخطة قبل ما تمسح. وفخ: [[rm]] من Git Bash بيقول [[removed]] على DLL محمّل والبروسس لسه ماسكاه.`,
+          out: R`[[Remove-Item: Access to the path '…macro_lab.dll' is denied.]] و [[del]]: [[Access is denied.]] (و exit [[0]]!). [[tasklist /m macro_lab.dll]] → [[pwsh.exe 10144]]. السكربت: [[renders 20.00 2026-12-23 -- NONE --]] و [[anim-src 15.00 -- NONE --]]، والمسح: [[STILL THERE: debug (0.1 MB left)]] و [[LEFT ALONE (no marker): renders]]. ومن غير خطة: التشغيلة التانية قالت [[LEFT ALONE (no marker): debug]].`,
+          desc: R`المساحة خلصت، وعندك مشروعين Rust. [[cargo clean]] في الأول مسح [[Removed 15403 files, 12.1GiB total]]. التاني وقف:
+~~~text
+error: failed to remove file …\target\debug\build\<crate>\…\out\<crate>.dll
+Caused by:
+  Access is denied. (os error 5)
+~~~
+1. **التضييق:** مفيش [[cargo.exe]] ولا [[rustc.exe]] شغالين (مفيش build)، بس فيه [[rust-analyzer.exe]] (إضافة VS Code). الـ DLL ده proc-macro، و rust-analyzer **محمّله** عشان يفهم الكود. ويندوز مبيمسحش ملف محمّل.
+2. **الحل الأبسط:** اقفل VS Code (أو «rust-analyzer: Stop server») وأعد [[cargo clean]].
+3. **أو من غير ما توقف برنامج مش بتاعك:** امسح فولدرات [[target]] اللي عليها علامة بناء، وسيب الفولدر اللي فيه الملف المقفول (فاضل فيه ١٠ ميجا بس).
+4. **الفخ اللي ظهر:** ٣ فولدرات جوه [[target]] من غير أي علامة بناء، وجواها ملفات شغل ([[.anim]] و [[.fla]] وصور وفولدرات اسمها [[keep]] و [[final]]) متعدّلة النهارده. [[cargo clean]] كان هيمسحهم من غير سؤال.
+5. **النتيجة:** من ٦٠ لـ ١٣٩ جيجا فاضي، ومفيش ملف شغل اتمسح.`,
+          example: R`Get-CimInstance Win32_Process -Filter "Name='cargo.exe' OR Name='rustc.exe' OR Name='rust-analyzer.exe'" | Select-Object ProcessId, Name
+tasklist /m macro_lab.dll
+Get-Content shop-cli\target\CACHEDIR.TAG -TotalCount 2
+pwsh -NoProfile -File target-audit.ps1 shop-cli\target
+pwsh -NoProfile -File target-audit.ps1 shop-cli\target -Delete
+(Get-PSDrive C).Free / 1GB`,
+          lines: [
+            R`فيه build شغال؟ [[cargo.exe]] و [[rustc.exe]] = بيبني دلوقتي (استنى). [[rust-analyzer.exe]] = إضافة المحرر، بتحمّل proc-macros. على جهاز الدرس رجع [[rust-analyzer.exe]] واحد، زي الحالة الأصلية بالظبط.`,
+            R`مين محمّل الـ DLL ده؟ [[/m]] بيدوّر في الـ modules المحمّلة في كل بروسس. رجع [[pwsh.exe 10144 macro_lab.dll]] في المعمل.`,
+            R`أول سطرين من علامة cargo: [[Signature: 8a477f597d28d172789f06886806bc55]] و [[# This file is a cache directory tag created by cargo.]]. ده معيار (Cache Directory Tagging) بتستخدمه أدوات الباك أب كمان عشان تتخطى الفولدر.`,
+            R`تقرير من غير مسح: كل فولدر جوه [[target]] بحجمه وآخر تعديل فيه والعلامة اللي لقاها (أو [[-- NONE --]]).`,
+            R`المسح: بيكتب الخطة الأول في ملف، ويمسح اللي في الخطة بس، ويتأكد بـ [[Test-Path]].`,
+            R`المساحة الفاضية بالجيجا. خدها قبل وبعد عشان تعرف كسبت كام بالرقم.`,
+          ],
+          try: R`ابني المعمل (القسم ١) وشغّل [[hold-dll.ps1]] في الخلفية، وجرّب تمسح الـ DLL بـ [[Remove-Item]] و [[del]] و [[rm]] من Git Bash. مين قال إيه؟ وبعد [[rm]]، [[tasklist /m]] لسه بيلاقيه؟`,
+          pre: ["ps/تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها", "ps/الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)", "cmd/del / rd"],
+          teach: R`## ١. المعمل: [[target]] فيه بناء، وفيه شغل، وفيه DLL محمّل
+
+مفيش Rust في المعمل. بنبني فولدر شبه [[target]] بتاع cargo بالظبط (نفس الأسامي والعلامات)، ونحمّل DLL جوه بروسس تانية زي ما rust-analyzer بيعمل. الـ DLL نسخة من [[version.dll]] بتاع ويندوز باسم تاني (DLL عادي مبيعملش حاجة وهو بيتحمّل).
+
+~~~powershell hold-dll.ps1
+param($Dll, $Log)
+Add-Type -Namespace W -Name K -MemberDefinition '[DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr LoadLibrary(string p);'
+$h = [W.K]::LoadLibrary($Dll)
+"loaded handle=$h err=$([Runtime.InteropServices.Marshal]::GetLastWin32Error())" | Set-Content $Log
+Start-Sleep 900
+~~~
+
+~~~powershell
+function New-Big($p, $mb) { $p = Join-Path $PWD $p; New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [IO.File]::WriteAllBytes($p, [byte[]]::new($mb*1MB)) }
+function New-Txt($p, $t='x') { New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; Set-Content $p $t }
+$t = "shop-cli\target"
+New-Txt "$t\CACHEDIR.TAG" "Signature: 8a477f597d28d172789f06886806bc55$__btn# This file is a cache directory tag created by cargo."
+New-Txt "$t\.rustc_info.json" '{}'
+New-Txt "$t\debug\.fingerprint\shop-cli-11aa\bin-shop-cli";  New-Big "$t\debug\deps\shop_cli-11aa.exe" 40
+New-Txt "$t\release\.fingerprint\shop-cli-22bb\bin-shop-cli"; New-Big "$t\release\deps\shop_cli-22bb.exe" 25
+New-Txt "$t\check-dir\CACHEDIR.TAG" "Signature: 8a477f597d28d172789f06886806bc55"; New-Txt "$t\check-dir\.rustc_info.json" '{}'
+New-Txt "$t\check-dir\x86_64-pc-windows-msvc\debug\.fingerprint\a\b"; New-Big "$t\check-dir\x86_64-pc-windows-msvc\debug\deps\lib.rlib" 30
+New-Big "$t\renders\keep\scene-03.anim" 12; New-Big "$t\renders\final\poster.png" 8; New-Big "$t\anim-src\walk.fla" 15
+$dll = "$PWD\$t\debug\build\macro-lab-1a2b\out\macro_lab.dll"
+New-Item -ItemType Directory -Force (Split-Path $dll) | Out-Null; Copy-Item C:\Windows\System32\version.dll $dll
+$p = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\hold-dll.ps1", $dll, "$PWD\holder.log" -PassThru -WindowStyle Hidden
+$p.Id | Set-Content holder.pid
+~~~
+
+- [[debug]] و [[release]]: بناء عادي، جواهم [[.fingerprint]] و [[deps]].
+- [[check-dir]]: فولدر اتعمل بـ [[cargo build --target-dir target\check-dir]]: علامته فوق ([[CACHEDIR.TAG]]) و [[.fingerprint]] تحت بتلات مستويات.
+- [[renders]] و [[anim-src]]: شغل حد. مفيش أي علامة.
+- [[Join-Path $PWD $p]] في [[New-Big]]: [[[IO.File]::WriteAllBytes]] بيفهم المسار النسبي من فولدر .NET مش من فولدر PowerShell. أول نسخة من المعمل من غيرها وقعت بـ [[Could not find a part of the path 'd:\…\shop-cli\target\debug\deps\shop_cli-11aa.exe']]: كتب في فولدر تاني خالص.
+- (المسارات في النواتج تحت متقصّرة لـ [[<lab>]].)
+
+## ٢. مين بيقول إيه وهو محمّل
+
+~~~text
+PS> Get-Content holder.log
+loaded handle=140722773229568 err=0
+PS> Remove-Item $dll
+Remove-Item: Access to the path '<lab>\shop-cli\target\debug\build\macro-lab-1a2b\out\macro_lab.dll' is denied.
+PS> cmd /c "del shop-cli\target\debug\build\macro-lab-1a2b\out\macro_lab.dll"; "del exit=$LASTEXITCODE"
+<lab>\shop-cli\target\debug\build\macro-lab-1a2b\out\macro_lab.dll
+Access is denied.
+del exit=0
+PS> cmd /c "rmdir /s /q shop-cli\target"
+shop-cli\target\debug\build\MACRO-~1\out\macro_lab.dll - Access is denied.
+~~~
+
+- [[Access is denied]] مع إنك صاحب الملف وعندك كل الصلاحيات. ده كود ويندوز ٥ ([[ERROR_ACCESS_DENIED]])، وهو نفسه [[os error 5]] اللي cargo طبعه: ويندوز بيرفض يمسح ملف **محمّل كصورة برنامج** (exe أو DLL) جوه أي بروسس.
+- [[del]] رجع exit [[0]] مع إنه فشل. متعتمدش على كود الخروج بتاعه.
+- [[rmdir /s /q]] مسح كل اللي يقدر عليه، ووقف عند الملف ده، وطبعه بالاسم القصير ([[MACRO-~1]]).
+
+## ٣. مش زي «being used by another process»
+
+نفس الفولدر، بس ملف عادي **مفتوح** بـ handle من غير مشاركة (زي برنامج فاتح ملف وبيكتب فيه):
+
+~~~text
+PS> $fs = [IO.File]::Open("$PWD\shop-cli\target\debug\incremental\query.bin", 'Open', 'Read', 'None')
+PS> Remove-Item shop-cli\target\debug\incremental\query.bin
+The process cannot access the file '<lab>\shop-cli\target\debug\incremental\query.bin' because it is being used by another process.
+PS> cmd /c "del shop-cli\target\debug\incremental\query.bin"
+The process cannot access the file because it is being used by another process.
+PS> $fs.Close(); Remove-Item shop-cli\target\debug\incremental -Recurse
+~~~
+
+| الرسالة | كود ويندوز | يعني | تدوّر بـ |
+|---|---|---|---|
+| [[Access … is denied]] | ٥ | exe أو DLL محمّل، أو صلاحيات فعلًا، أو read-only | [[tasklist /m]] و [[Get-Process … .Modules]] |
+| [[being used by another process]] | ٣٢ | ملف مفتوح بـ handle مبيشاركش | Resource Monitor ← CPU ← Associated Handles، أو [[handle.exe]] من Sysinternals |
+
+## ٤. مين محمّله؟
+
+~~~text
+PS> Get-CimInstance Win32_Process -Filter "Name='cargo.exe' OR Name='rustc.exe' OR Name='rust-analyzer.exe'" | Select-Object ProcessId, Name
+ProcessId Name
+--------- ----
+    22500 rust-analyzer.exe
+PS> tasklist /m macro_lab.dll
+Image Name                     PID Modules
+========================= ======== ============================================
+pwsh.exe                     10144 macro_lab.dll
+PS> $dll = (Resolve-Path shop-cli\target\debug\build\macro-lab-1a2b\out\macro_lab.dll).Path
+PS> Get-Process | Where-Object { $m = $null; try { $m = $_.Modules.FileName } catch {}; $m -contains $dll } | ForEach-Object { "$($_.Id) $($_.ProcessName)" }
+10144 pwsh
+~~~
+
+- السطر الأول على جهاز الدرس لقى [[rust-analyzer.exe]] حقيقي شغال من VS Code، ومفيش [[cargo]] ولا [[rustc]]. ده بالظبط شكل الحالة الأصلية: مفيش build، بس فيه محرر محمّل proc-macros من [[target]]. (البروسس دي مش بتاعتنا، فمتلمستش.)
+- [[tasklist /m]] بالاسم بس، فلو اسم الـ DLL متكرر في مشاريع كتير هيطلعلك كله.
+- [[Get-Process]] بالمسار الكامل أدق. [[try/catch]] لأن بروسس النظام بترفض تقرا modules بتاعتها.
+- **فخ اتقابل في المعمل:** أول مرة [[$dll]] كان [[$null]] (المسار غلط)، و [[$null -contains $null]] = [[True]] لكل بروسس مقدرش يقرا modules بتاعتها، فطلعت لستة بـ ٢٠٠ بروسس. لو الفلتر رجّع كل حاجة، شك في الفلتر.
+
+## ٥. فخ: [[rm]] من Git Bash «نجح»
+
+~~~text
+$ rm -v shop-cli/target/debug/build/macro-lab-1a2b/out/macro_lab.dll; echo "rm exit=$?"
+removed 'shop-cli/target/debug/build/macro-lab-1a2b/out/macro_lab.dll'
+rm exit=0
+$ ls -la shop-cli/target/debug/build/macro-lab-1a2b/out/
+total 0
+PS> tasklist /m macro_lab.dll
+pwsh.exe                      3560 macro_lab.dll
+~~~
+
+الاسم اختفى من الفولدر، بس البروسس لسه محمّلة الملف. أدوات Git Bash (MSYS2/Cygwin) بتحاول طرق مسح تانية غير [[DeleteFile]] العادي لما الملف مشغول. النتيجة: [[rm]] بيقول [[removed]] والملف لسه مستخدم، فالمساحة بتاعته مش هترجع غير لما البروسس تقفل. متاخدش [[removed]] كإثبات إن المساحة رجعت: قيس بـ [[Get-PSDrive]].
+
+## ٦. علامات فولدر البناء
+
+[[cargo]] بيحط علامات جوه فولدر البناء:
+
+| العلامة | فين | ثقتها |
+|---|---|---|
+| [[CACHEDIR.TAG]] | أول [[target]] (وأي [[--target-dir]]) | عالية: معيار، وأول سطر ثابت |
+| [[.rustc_info.json]] | جنبه | عالية: cargo بيكتبه بنفسه |
+| [[.fingerprint]] و [[deps]] و [[build]] و [[incremental]] | جوه [[debug]] و [[release]] و [[<triple>\debug]] | بتتأكد إن ده بناء، بس ممكن تكون تحت بمستويات |
+
+~~~text
+PS> Get-Content shop-cli\target\CACHEDIR.TAG -TotalCount 2
+Signature: 8a477f597d28d172789f06886806bc55
+# This file is a cache directory tag created by cargo.
+PS> (Get-ChildItem shop-cli\target\check-dir -Recurse -Depth 1 -Force -Filter .fingerprint | Measure-Object).Count
+0
+PS> Get-ChildItem shop-cli\target\check-dir -Recurse -Force -Filter .fingerprint | ForEach-Object FullName
+<lab>\shop-cli\target\check-dir\x86_64-pc-windows-msvc\debug\.fingerprint
+~~~
+
+البحث بعمق محدود فوّت [[check-dir]]: الـ [[.fingerprint]] تحت تلات مستويات لأن الفولدر ده متبني لـ target معيّن. علامة أول الفولدر ([[CACHEDIR.TAG]]) كانت الأوثق، زي الحالة الأصلية.
+
+## ٧. السكربت: تقرير قبل أي مسح
+
+~~~powershell target-audit.ps1
+# target-audit.ps1 TARGET [-Delete]: size, newest file and build markers for every folder inside a cargo target dir
+param([Parameter(Mandatory)][string]$Target, [switch]$Delete)
+$opt = [IO.EnumerationOptions]@{ RecurseSubdirectories = $true; IgnoreInaccessible = $true; AttributesToSkip = 0 }
+function Get-Info($dir) {
+  $files = [IO.DirectoryInfo]::new($dir).EnumerateFiles('*', $opt)
+  $mb = 0; $newest = [datetime]::MinValue
+  foreach ($f in $files) { $mb += $f.Length; if ($f.LastWriteTime -gt $newest) { $newest = $f.LastWriteTime } }
+  [pscustomobject]@{ MB = [math]::Round($mb / 1MB, 1); Newest = $newest }
+}
+function Get-Marker($dir) {
+  foreach ($m in 'CACHEDIR.TAG', '.rustc_info.json', '.fingerprint', 'deps') { if (Test-Path -LiteralPath (Join-Path $dir $m)) { return $m } }
+  return ''
+}
+$top = Get-Marker $Target
+"target itself: marker=" + ($(if ($top) { $top } else { 'NONE (not a cargo dir?)' }))
+$rows = foreach ($d in Get-ChildItem -LiteralPath $Target -Directory -Force) {
+  $i = Get-Info $d.FullName; $m = Get-Marker $d.FullName
+  [pscustomobject]@{ Folder = $d.Name; MB = $i.MB; Newest = $i.Newest.ToString('yyyy-MM-dd HH:mm'); Marker = $(if ($m) { $m } else { '-- NONE --' }) }
+}
+$rows | Sort-Object MB -Descending | Format-Table -AutoSize | Out-String -Width 120
+if ($Delete) {
+  # the plan is written once, BEFORE deleting: a half-deleted folder loses its own markers
+  $plan = Join-Path (Split-Path (Resolve-Path -LiteralPath $Target)) 'target-delete-plan.txt'
+  if (-not (Test-Path -LiteralPath $plan)) { ($rows | Where-Object Marker -ne '-- NONE --').Folder | Set-Content $plan }
+  "plan: $((Get-Content $plan) -join ', ')"
+  foreach ($name in Get-Content $plan) {
+    $p = Join-Path $Target $name
+    if (-not (Test-Path -LiteralPath $p)) { continue }
+    Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+    if (Test-Path -LiteralPath $p) { "STILL THERE: $name ($((Get-Info $p).MB) MB left)" } else { "deleted: $name" }
+  }
+  $rows | Where-Object { $_.Folder -notin (Get-Content $plan) } | ForEach-Object { "LEFT ALONE (no marker): $($_.Folder)" }
+}
+~~~
+
+- [[EnumerationOptions]]: لفة واحدة على كل الملفات، ومبيقفش عند فولدر مقفول ([[IgnoreInaccessible]])، وبيعدّ المخفي ([[AttributesToSkip = 0]]). موجود في pwsh 7 بس؛ powershell 5.1 بيقول [[Unable to find type [IO.EnumerationOptions].]] (هناك: [[Get-ChildItem -Recurse -File -Force | Measure-Object Length -Sum]]، أبطأ).
+- [[Newest]]: آخر تعديل في الفولدر كله. بناء من شهر جنب ملفات متعدّلة النهارده = علامة إن حد شغال هنا.
+- [[Get-Marker]] بيدوّر على أول مستوى بس، والعلامات اللي فوق هي اللي تفرق.
+- [[-LiteralPath]]: الأسامي اللي فيها [[[ ]]] متتفهمش wildcard.
+- **الخطة:** بتتكتب مرة واحدة قبل أول مسح، وأي تشغيلة بعدها بتمشي عليها (القسم ٩ ليه).
+- [[-ErrorAction SilentlyContinue]] ثم [[Test-Path]]: الملف المقفول مش هيوقف السكربت، بس مش هيعدّي من غير ما يتقال.
+
+## ٨. التشغيل
+
+~~~text
+PS> pwsh -NoProfile -File target-audit.ps1 shop-cli\target
+target itself: marker=CACHEDIR.TAG
+
+Folder       MB Newest           Marker
+------       -- ------           ------
+debug     40.10 2026-11-02 21:14 .fingerprint
+check-dir 30.00 2026-11-02 21:14 CACHEDIR.TAG
+release   25.00 2026-11-02 21:14 .fingerprint
+renders   20.00 2026-12-23 04:40 -- NONE --
+anim-src  15.00 2026-12-23 04:40 -- NONE --
+
+PS> pwsh -NoProfile -File target-audit.ps1 shop-cli\target -Delete
+plan: check-dir, debug, release
+deleted: check-dir
+STILL THERE: debug (0.1 MB left)
+deleted: release
+LEFT ALONE (no marker): anim-src
+LEFT ALONE (no marker): renders
+~~~
+
+- [[renders]] و [[anim-src]]: من غير علامة ومتعدّلين النهارده. دول ملفات شغل، و [[cargo clean]] كان هيمسحهم.
+- [[debug]] فضل بـ ٠٫١ ميجا: الفولدر اللي فيه الـ DLL المحمّل. الباقي اتمسح.
+- (التواريخ في المعمل اتظبطت بـ [[LastWriteTime]] عشان تشبه الحالة: البناء من شهر والشغل النهارده.)
+
+## ٩. فخ: المسح النصّي بيشيل العلامة
+
+أول نسخة من السكربت كانت بتقرر من العلامة في كل تشغيلة (من غير خطة). بعد ما قفلنا البروسس اللي ماسكة الـ DLL وشغّلناه تاني:
+
+~~~text
+LEFT ALONE (no marker): anim-src
+LEFT ALONE (no marker): debug
+LEFT ALONE (no marker): renders
+~~~
+
+[[debug]] اتساب! التشغيلة الأولى مسحت [[.fingerprint]] و [[deps]] اللي جواه، فبقى من غير علامة وشكله زي فولدر شغل. القرار لازم يتاخد **مرة واحدة قبل المسح** ويتحفظ. بعد الخطة:
+
+~~~text
+PS> Stop-Process -Id 31216        # our own lab holder, after checking its command line
+PS> pwsh -NoProfile -File target-audit.ps1 shop-cli\target -Delete
+plan: check-dir, debug, release
+deleted: debug
+LEFT ALONE (no marker): anim-src
+LEFT ALONE (no marker): renders
+PS> Remove-Item shop-cli\target-delete-plan.txt
+~~~
+
+## ١٠. الحالة الأصلية بالأرقام
+
+- قبل: [[$before = (Get-PSDrive D).Free]]. مشروع اتمسح كله بـ [[cargo clean]]: [[Removed 15403 files, 12.1GiB total]]. التاني وقف بـ [[os error 5]] و exit [[101]].
+- الفولدرات الكبيرة اللي عليها علامة اتمسحت، والفولدر اللي فيه الـ DLL فضل بـ ١٠ ميجا.
+- ٣ فولدرات من غير علامة (ملفات [[.anim]] و [[.fla]] وصور، وفولدرات [[keep]] و [[final]]، متعدّلة النهارده) اتسابت.
+- النتيجة: من ٦٠ لـ ١٣٩ جيجا فاضي.
+
+| البديل | ليه لأ (أو إمتى) |
+|---|---|
+| [[Stop-Process]] على rust-analyzer | مش بتاعك، والمحرر هيشغّله تاني لوحده. الصح: اقفل VS Code أو «rust-analyzer: Stop server» بإيدك، وبعدين [[cargo clean]] |
+| [[cargo clean]] تاني وتالت | نفس الـ DLL محمّل، هيقف في نفس المكان |
+| [[Remove-Item target -Recurse -Force]] كله | بيمسح ملفات الشغل اللي جوه |
+| [[rm -rf target]] من Git Bash | بيقول نجح والـ DLL لسه محمّل، وبيمسح ملفات الشغل كمان |
+| تشغيل كأدمن | المشكلة مش صلاحيات: ويندوز مبيمسحش ملف محمّل حتى للأدمن |`,
+          deep: {
+            why: R`رسالة [[Access is denied]] بتخلّيك تفكر في الصلاحيات، وتشغّل كأدمن ومتوصلش لحاجة. على ويندوز معناها غالبًا «الملف ده محمّل كبرنامج دلوقتي». ولما تمسح فولدر بأداة بتقرر لوحدها (زي [[cargo clean]])، هي بتفترض إن كل اللي جوه بتاعها، والافتراض ده ممكن يمسح شغل حد.`,
+            how: R`(١) [[Get-CimInstance Win32_Process]] للأدوات اللي ممكن تكون شغالة (build ولا محرر؟). (٢) [[tasklist /m <dll>]] أو [[Get-Process]] بالمسار عشان تعرف مين محمّل. (٣) لو البرنامج بتاعك: اقفله بالراحة وأعد الأمر. لو مش بتاعك: سيبه وامسح الباقي. (٤) قبل أي مسح لفولدر بأداة: تقرير بالحجم وآخر تعديل والعلامة لكل فولدر جواه. (٥) اكتب الخطة، وامسح منها، وتأكد بـ [[Test-Path]]، وقيس بـ [[Get-PSDrive]].`,
+            when: R`[[cargo clean]] أو [[cargo build]] أو [[npm ci]] أو أي مسح فولدر وقف بـ [[Access is denied]] أو [[os error 5]] على exe أو DLL، أو قبل ما تمسح فولدرات بناء كبيرة على جهاز حد تاني بيشتغل عليه.`,
+            mistakes: R`- تشغّل كأدمن على أمل إن [[Access is denied]] تختفي.
+- تقفل برنامج مش بتاعك عشان تكمّل المسح.
+- تفترض إن [[target]] (أو [[build]] أو [[dist]]) = بناء بس.
+- تدوّر على العلامة بعمق محدود وتفوّت [[--target-dir]] معمول بإيد.
+- تقرر من العلامات في كل تشغيلة، فالمسح النصّي يخلّي الفولدر يبان شغل.
+- تصدّق [[del]] exit [[0]]، أو [[rm]] [[removed]].
+- فلتر بيرجّع كل البروسس لأن المسار [[$null]].`,
+          },
+          sol: R`اتجرّب على ويندوز 11 في pwsh 7.7.1 (و powershell 5.1 لرسالة [[EnumerationOptions]])، و [[cmd]]، و Git Bash ([[rm]] من coreutils بتاع Git for Windows). مفيش Rust في المعمل: [[target]] متبني بإيد بنفس الأسامي والعلامات، والـ DLL نسخة من [[version.dll]] محمّلة بـ [[LoadLibrary]] في pwsh تانية بتقلّد rust-analyzer، واتقفلت بالـ PID بتاعها بعد ما اتشيّك سطر الأمر. رسايل cargo ([[failed to remove file]] و [[os error 5]] و [[Removed 15403 files, 12.1GiB total]] و exit 101) والأرقام (١٠ ميجا، ٦٠ → ١٣٩ جيجا) من الحالة الأصلية. [[rust-analyzer.exe]] في القسم ٤ حقيقي على جهاز الدرس ومتلمسش.`,
+          ref: [
+            { t: "cargo clean", url: "https://doc.rust-lang.org/cargo/commands/cargo-clean.html" },
+            { t: "Cargo build cache (target dir layout)", url: "https://doc.rust-lang.org/cargo/reference/build-cache.html" },
+            { t: "Cache Directory Tagging Specification (CACHEDIR.TAG)", url: "https://bford.info/cachedir/" },
+            { t: "System error codes: 5 ERROR_ACCESS_DENIED, 32 ERROR_SHARING_VIOLATION", url: "https://learn.microsoft.com/windows/win32/debug/system-error-codes--0-499-" },
+            { t: "tasklist (/m)", url: "https://learn.microsoft.com/windows-server/administration/windows-commands/tasklist" },
+            { t: "System.IO.EnumerationOptions", url: "https://learn.microsoft.com/dotnet/api/system.io.enumerationoptions" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**فرّق:** رسالتين: (أ) [[Access to the path '…\app.dll' is denied.]] (ب) [[The process cannot access the file '…\cache.bin' because it is being used by another process.]] كل واحدة معناها إيه، وبتدوّر على صاحبها بإيه؟`, done: R`قلت (أ) كود ٥: DLL محمّل (أو صلاحيات) → [[tasklist /m app.dll]]. (ب) كود ٣٢: ملف مفتوح من غير مشاركة → Resource Monitor أو [[handle.exe]].`, sol: R`إجابة نموذجية:
+
+~~~text
+(a) 5  ERROR_ACCESS_DENIED     the dll/exe is loaded in a process (or really no permission / read-only)
+       -> tasklist /m app.dll   or   Get-Process | ? { $_.Modules.FileName -contains $full }
+(b) 32 ERROR_SHARING_VIOLATION a process holds the file open without FILE_SHARE_DELETE
+       -> Resource Monitor > CPU > Associated Handles (search the name), or Sysinternals handle.exe
+~~~
+
+~~~text الاتنين من المعمل
+Remove-Item: Access to the path '<lab>\…\macro_lab.dll' is denied.
+The process cannot access the file '<lab>\…\query.bin' because it is being used by another process.
+~~~
+
+- [[tasklist /m]] بيدوّر في الـ modules المحمّلة بس، فمش هيلاقي اللي فاتح ملف عادي.
+- الغلطة الشائعة: تشغّل كأدمن في (أ). الأدمن مبيقدرش يمسح ملف محمّل برضه.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** السكربت ده بيدوّر مين محمّل DLL. ليه طلّع ٢٠٠ بروسس؟ وصلّحه.
+~~~powershell
+$dll = (Resolve-Path .\target\debug\build\x\out\macro.dll -ErrorAction SilentlyContinue).Path
+Get-Process | Where-Object { $m = $null; try { $m = $_.Modules.FileName } catch {}; $m -contains $dll }
+~~~`, done: R`لقيت إن المسار غلط فـ [[$dll]] = [[$null]]، و [[$null -contains $null]] = [[True]] لكل بروسس مقدرش يقرا modules بتاعتها، وزوّدت شرط يقف لو المسار مش موجود.`, sol: R`~~~text
+PS> $m = $null; $m -contains $null
+True
+~~~
+
+~~~powershell المصلّح
+$dll = (Resolve-Path .\target\debug\build\x\out\macro.dll -ErrorAction Stop).Path
+Get-Process | Where-Object { $m = $null; try { $m = $_.Modules.FileName } catch {}; $m -and ($m -contains $dll) }
+~~~
+
+- [[-ErrorAction Stop]]: لو المسار غلط يقف هنا برسالة [[Cannot find path …]] بدل ما يكمّل بـ [[$null]].
+- [[$m -and]]: بروسس معرفناش نقرا modules بتاعتها متتحسبش «لقيناه».
+- في المعمل أول مرة المسار كان مش موجود (الملف اتمسح بـ [[rm]] من Git Bash)، فرجع كل بروسس النظام. أي فلتر بيرجّع «كل حاجة» شك فيه هو الأول.` },
+            { lvl: 'تطبيق', t: R`**ابني:** من [[target-audit.ps1]] اعمل نسخة powershell 5.1 لـ [[Get-Info]] (من غير [[EnumerationOptions]]) واتأكد إنها بتطلع نفس الحجم لـ [[debug]].`, done: R`نفس [[40.1]] ميجا من الطريقتين.`, sol: R`~~~powershell
+function Get-Info51($dir) {
+  $files = Get-ChildItem -LiteralPath $dir -Recurse -File -Force -ErrorAction SilentlyContinue
+  $sum = ($files | Measure-Object Length -Sum).Sum
+  $newest = ($files | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+  [pscustomobject]@{ MB = [math]::Round($sum / 1MB, 1); Newest = $newest }
+}
+Get-Info51 .\shop-cli\target\debug
+~~~
+
+~~~text الناتج (powershell 5.1، والـ DLL لسه جوه debug)
+  MB Newest
+  -- ------
+40.1 11/2/2026 9:14:00 PM
+~~~
+
+- [[-Force]] عشان [[.fingerprint]] و [[.cargo-lock]] (ممكن يبقوا مخفيين على أنظمة تانية).
+- [[-ErrorAction SilentlyContinue]] بدل [[IgnoreInaccessible]].
+- أبطأ بكتير على آلاف الملفات لأن كل ملف بيبقى object في الـ pipeline؛ [[target]] حقيقي فيه ١٥ ألف ملف.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** السكربت ده بيمسح فولدرات البناء، وبعد ما البرنامج اللي ماسك الـ DLL اتقفل وشغّلته تاني، ساب [[debug]] وقال [[no marker]]. ليه؟ وصلّحه من غير ما تقلّل الأمان.
+~~~powershell
+foreach ($d in Get-ChildItem $Target -Directory) {
+  if (Test-Path "$($d.FullName)\.fingerprint") { Remove-Item $d.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+  else { "no marker: $($d.Name)" }
+}
+~~~`, done: R`شرحت إن التشغيلة الأولى مسحت [[.fingerprint]] جوه [[debug]]، وكتبت الخطة في ملف قبل أول مسح، والتشغيلة التانية مسحت [[debug]].`, sol: R`~~~powershell drill4.ps1
+param($Target)
+$plan = Join-Path (Split-Path (Resolve-Path $Target)) 'target-delete-plan.txt'
+if (-not (Test-Path $plan)) {
+  (Get-ChildItem $Target -Directory | Where-Object { Test-Path "$($_.FullName)\.fingerprint" }).Name | Set-Content $plan
+}
+foreach ($name in Get-Content $plan) {
+  $p = Join-Path $Target $name
+  if (Test-Path $p) { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue }
+  if (Test-Path $p) { "STILL THERE: $name" } else { "deleted: $name" }
+}
+~~~
+
+~~~text الناتج (pwsh -NoProfile -File drill4.ps1 shop-cli\target: أول مرة والـ DLL محمّل، وبعدين بعد ما البروسس اتقفلت)
+STILL THERE: debug
+deleted: release
+--- run 2
+deleted: debug
+deleted: release
+~~~
+
+- [[check-dir]] مدخلش الخطة خالص: الـ [[.fingerprint]] بتاعه تحت بتلات مستويات، والسكربت ده بيدوّر على أول مستوى بس. ده اللي [[target-audit.ps1]] بيحله بـ [[CACHEDIR.TAG]] (القسم ٦).
+- في التشغيلة التانية [[release]] بيتطبع [[deleted]] تاني لأنه مش موجود أصلًا؛ [[target-audit.ps1]] بيتخطاه بـ [[continue]].
+
+- [[Remove-Item -Recurse]] بيمسح كل اللي يقدر عليه قبل ما يقف عند الملف المقفول، ومن ضمنه العلامة نفسها.
+- الخطة = القرار اتاخد وانت شايف الفولدر كامل. التشغيلات اللي بعدها بتنفذ نفس القرار.
+- الأمان زي ما هو: الخطة فيها بس اللي كان عليه علامة في الأول. وامسح ملف الخطة لما تخلص، عشان المرة الجاية تتعمل من جديد.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميل بيقول: «[[rm -rf target]] من Git Bash نجح لما [[cargo clean]] فشل، يبقى أستخدم [[rm]] على طول». اكتب له ٣ سطور.`, done: R`كتبت إن [[rm]] بيشيل الاسم والملف لسه محمّل فالمساحة مترجعش، وإنه بيمسح ملفات الشغل اللي جوه [[target]]، وإن الصح يعرف مين ماسك الملف ويقفله أو يسيبه.`, sol: R`إجابة نموذجية:
+
+~~~text
+1. rm "removed" the dll but tasklist /m still showed it loaded: the name is gone, the process still uses the file,
+   so its space comes back only when that process exits. Measure with (Get-PSDrive C).Free, not with rm's message.
+2. rm -rf target also deletes anything someone keeps inside target (we found .anim/.fla work files there, edited today).
+3. Find who holds it (tasklist /m), close your own program or stop rust-analyzer from the editor, then cargo clean,
+   or delete only the folders that carry a cargo marker.
+~~~
+
+~~~text اللي حصل في المعمل
+removed 'shop-cli/target/debug/build/macro-lab-1a2b/out/macro_lab.dll'
+rm exit=0
+pwsh.exe                      3560 macro_lab.dll      <- tasklist /m right after
+~~~` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$d = Join-Path $PWD 'lab\out'; New-Item -ItemType Directory -Force $d | Out-Null
+$f = Join-Path $d 'query.bin'; Set-Content $f 'x'
+$fs = [IO.File]::Open($f, 'Open', 'Read', 'None')
+try { Remove-Item $f -ErrorAction Stop } catch { if ($_.Exception.Message -match 'being used by another process') { 'sharing violation' } }
+$fs.Close(); Remove-Item $f; "gone=$(-not (Test-Path $f))"
+$m = $null; "nullcontains=$($m -contains $null)"`, expect: [R`sharing violation`, R`gone=True`, R`nullcontains=True`] },
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`pwsh`, run: R`$t = Join-Path $PWD 'target'
+foreach ($p in 'debug/.fingerprint', 'work/keep') { New-Item -ItemType Directory -Force (Join-Path $t $p) | Out-Null }
+Set-Content (Join-Path $t 'CACHEDIR.TAG') 'Signature: 8a477f597d28d172789f06886806bc55'
+foreach ($d in Get-ChildItem $t -Directory) { if (Test-Path (Join-Path $d.FullName '.fingerprint')) { "build: $($d.Name)" } else { "no marker: $($d.Name)" } }
+(Get-Content (Join-Path $t 'CACHEDIR.TAG') -TotalCount 1)`, expect: [R`build: debug`, R`no marker: work`, R`Signature: 8a477f597d28d172789f06886806bc55`] },
+          ],
+        },
+        {
+          cmd: "Gradle daemon disappeared: الرام فاضية والـ commit خلصان",
+          title: "البناء وقع بـ «Gradle build daemon disappeared unexpectedly» والكود سليم: ملف hs_err بيقول «insufficient memory… malloc failed» والرام فيها ١٠ جيجا فاضية. على ويندوز الحد مش الرام، الحد هو الـ commit (رام + pagefile). تقيسه، وتلاقي مين حاجزه، وتقلّل ذاكرة البناء مؤقتًا بنسخة احتياطي، وتقفل الـ daemon اللي فضل بتاعك بس",
+          learn: R`تفهم إن «daemon disappeared» غالبًا معناها إن الـ JVM مات من الذاكرة مش من الكود، فتفتح [[hs_err_pid*.log]] (اللي اللوج بيقول مكانه) وتقرا أول سطوره. وتفرّق على ويندوز بين **الرام الفاضية** ([[FreePhysicalMemory]]) و **الـ commit الفاضي** ([[FreeVirtualMemory]]): أي برنامج بيحجز ذاكرة (heap بتاع JVM مثلًا) بيتخصم من الـ commit حتى لو ملمسهاش، فممكن الرام فاضية والـ commit خلصان. تشوف ده بعينك: بروسس حجزت ٢ جيجا والـ commit نزل ٢ جيجا والرام متحركتش. تلاقي مين حاجز commit بـ [[PagedMemorySize64]]، وتعرف بروسس java بتاعتك من [[CommandLine]]، وتقلّل [[org.gradle.jvmargs]] و [[kotlin.daemon.jvmargs]] في المشروع مؤقتًا بنسخة احتياطي، وتقفل بالـ PID اللي بتاعك بس.`,
+          out: R`[[RAM free 14.4 GB commit free 9.7 GB]] ← بعد حجز ٢ جيجا: [[RAM free 14.4 GB commit free 7.7 GB]] و [[WorkingSet 160 MB PagedMemorySize (commit) 2,129 MB]] ← بعد الإرجاع [[commit free 9.5 GB]]. و [[rust-analyzer 22500 3270 292]] (commit ٣ جيجا ورام ٢٩٢ ميجا). والبروسس الحاجزة: [[2748 4,171 MB commit -File <lab>\commit-hog.ps1 -GB 4]] و [[SUCCESS: The process with PID 2748 has been terminated.]] و [[commit free 6.2 GB]] ← [[10.3 GB]].`,
+          desc: R`بناء تطبيق Android (Gradle) وقع، والخرج الوحيد:
+~~~text
+Gradle build daemon disappeared unexpectedly (it may have been killed or may have crashed)
+JVM crash log found: file:///…/hs_err_pidNNNN.log
+~~~
+1. **أول سطور الـ hs_err هي السبب:** [[There is insufficient memory for the Java Runtime Environment to continue.]] و [[Native memory allocation (malloc) failed]]. يعني مش الكود.
+2. **القياس:** [[Get-CimInstance Win32_OperatingSystem]]: الرام الفاضية ١٠ جيجا، بس الـ commit الفاضي ٣ جيجا بس. الحد كان الـ commit (رام + pagefile)، مش الرام.
+3. **مين حاجزه:** [[Get-Process | Sort-Object PagedMemorySize64 -Descending]]: [[rustc]] و [[rust-analyzer]] من شغل تاني شغال بالتوازي.
+4. **أنهي java بتاعتي:** [[Get-CimInstance Win32_Process -Filter "Name='java.exe'"]] والـ [[CommandLine]]: Kotlin daemon من البناء اللي وقع، وواحد تاني بتاع VS Code.
+5. **الحل:** قلّل الذاكرة في [[android/gradle.properties]] مؤقتًا ([[-Xmx3G]] و [[kotlin.daemon.jvmargs=-Xmx1536m]]) بنسخة احتياطي ترجع بعد البناء، واقفل الـ Kotlin daemon اللي فضل (بتاعك بس) بـ [[taskkill /PID … /F]].`,
+          example: R`Get-CimInstance Win32_OperatingSystem | Select-Object FreePhysicalMemory, FreeVirtualMemory, TotalVirtualMemorySize
+(Get-Counter '\Memory\Committed Bytes','\Memory\Commit Limit').CounterSamples | ForEach-Object { "{0} = {1:N1} GB" -f $_.Path.Split('\')[-1], ($_.CookedValue/1GB) }
+Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 6 ProcessName, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}
+Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Select-Object ProcessId, CommandLine
+Get-Content (Get-ChildItem -Recurse -Filter 'hs_err_pid*.log' | Select-Object -First 1).FullName -TotalCount 40
+taskkill /PID 2748 /F`,
+          lines: [
+            R`التلات أرقام بالكيلوبايت: الرام الفاضية، والـ commit الفاضي، وحد الـ commit (رام + pagefile). اقسم على [[1MB]] تطلع جيجا.`,
+            R`نفس الحكاية من عدّادات الأداء: الـ commit المحجوز دلوقتي والحد. على جهاز الدرس [[29.0 GB]] من [[39.4 GB]].`,
+            R`مين حاجز commit: [[PagedMemorySize64]] = الذاكرة الخاصة اللي البروسس حجزتها (commit)، و [[WorkingSet64]] = اللي في الرام فعلًا. الفرق الكبير بينهم = حجز من غير استخدام.`,
+            R`كل java شغالة وسطر تشغيلها: منه تعرف ده Gradle daemon ولا Kotlin daemon ولا إضافة المحرر.`,
+            R`أول ٤٠ سطر من ملف الـ crash، فيهم السبب ([[insufficient memory]] أو غيره) وإعدادات الـ JVM وقت الوقعة.`,
+            R`اقفل بروسس **بتاعتك** بالـ PID بعد ما اتأكدت من سطر تشغيلها. [[/F]] = غصب. (من Git Bash: [[taskkill //PID 2748 //F]].)`,
+          ],
+          try: R`شغّل [[Get-CimInstance Win32_OperatingSystem]] على جهازك وقارن [[FreePhysicalMemory]] بـ [[FreeVirtualMemory]]. وبعدين افتح Chrome بـ ٢٠ تاب أو شغّل المحرر على مشروع كبير وقيس تاني: أنهي رقم نزل أكتر؟`,
+          pre: ["ps/Get-Counter", "ps/قيس قبل ما تغيّر", "diag/npm run build وقع بـ exit 134: heap out of memory"],
+          teach: R`## ١. الرام والـ commit: رقمين مختلفين
+
+~~~text
+PS> $os = Get-CimInstance Win32_OperatingSystem
+PS> "RAM free {0:N1} GB   commit limit {1:N1} GB   commit free {2:N1} GB" -f ($os.FreePhysicalMemory/1MB), ($os.TotalVirtualMemorySize/1MB), ($os.FreeVirtualMemory/1MB)
+RAM free 14.6 GB   commit limit 39.4 GB   commit free 10.4 GB
+PS> Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage
+Name            AllocatedBaseSize CurrentUsage
+----            ----------------- ------------
+C:\pagefile.sys              8192          671
+~~~
+
+- **الرام** (٣١٫٤ جيجا على جهاز الدرس): الذاكرة الحقيقية.
+- **حد الـ commit** = الرام + الـ pagefile (هنا ٣١٫٤ + ٨ = ٣٩٫٤). ويندوز بيوعد كل بروسس إن أي ذاكرة حجزتها ([[commit]]) هيلاقيلها مكان، في الرام أو في الـ pagefile. مبيوعدش بأكتر من الحد.
+- **الـ commit الفاضي** = الحد ناقص اللي اتوعد بيه. لما يخلص، أي حجز جديد بيفشل، **حتى لو الرام فاضية**، لأن اللي حاجزين مستخدمين الرام لسه ممكن يلمسوا اللي حجزوه.
+- الحد ده ممكن يكبر لوحده لو الـ pagefile مسموح له يكبر:
+
+~~~text
+PS> Get-CimInstance Win32_PageFileSetting | Select-Object Name, InitialSize, MaximumSize
+Name            InitialSize MaximumSize
+----            ----------- -----------
+C:\pagefile.sys        8192       12288
+~~~
+
+  هنا بيبدأ ٨ جيجا ويقدر يوصل ١٢، فالحد ممكن يزيد ٤ جيجا وقت الزنقة (وعشان كده حجز ١١ جيجا في المعمل نجح والفاضي كان ٩٫٧). يعني [[FreeVirtualMemory]] مؤشر مش حد بالثانية؛ لو قريب من الصفر والـ pagefile وصل أقصاه، الحجز التالي هيفشل.
+
+## ٢. شوفها بعينك: حجز من غير استخدام
+
+~~~powershell
+Add-Type -Namespace W -Name Mem -MemberDefinition @'
+[DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+[DllImport("kernel32.dll", SetLastError=true)] public static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+'@
+function Show($label) { $os = Get-CimInstance Win32_OperatingSystem; "{0,-22} RAM free {1,5:N1} GB   commit free {2,5:N1} GB" -f $label, ($os.FreePhysicalMemory/1MB), ($os.FreeVirtualMemory/1MB) }
+Show 'before'
+$p = [W.Mem]::VirtualAlloc([IntPtr]::Zero, [UIntPtr]::new(2GB), 0x3000, 0x04)   # MEM_COMMIT|MEM_RESERVE, PAGE_READWRITE
+Show 'after commit 2 GB'
+$me = Get-Process -Id $PID; "this pwsh: WorkingSet {0:N0} MB   PagedMemorySize (commit) {1:N0} MB" -f ($me.WorkingSet64/1MB), ($me.PagedMemorySize64/1MB)
+[void][W.Mem]::VirtualFree($p, [UIntPtr]::Zero, 0x8000)   # MEM_RELEASE
+Show 'after release'
+~~~
+
+~~~text
+before                 RAM free  14.4 GB   commit free   9.7 GB
+after commit 2 GB      RAM free  14.4 GB   commit free   7.7 GB
+this pwsh: WorkingSet 160 MB   PagedMemorySize (commit) 2,129 MB
+after release          RAM free  14.3 GB   commit free   9.5 GB
+~~~
+
+- [[VirtualAlloc]] بـ [[MEM_COMMIT]]: «احجزلي ٢ جيجا» من غير ما نكتب فيهم ولا بايت.
+- الـ commit الفاضي نزل ٢ جيجا بالظبط. الرام الفاضية متحركتش.
+- البروسس نفسها: [[WorkingSet]] ١٦٠ ميجا (في الرام فعلًا) و [[PagedMemorySize]] ٢١٢٩ ميجا (محجوز).
+### حجز عنوان (reserve) مش زي حجز ذاكرة (commit)
+
+~~~text
+PS> # same Add-Type as above; this time MEM_RESERVE (0x2000) for 8 GB, then MEM_COMMIT (0x1000) for 1 GB inside it
+before                     commit free   7.8 GB   this pwsh commit     78 MB
+after reserve 8 GB         commit free   7.8 GB   this pwsh commit     79 MB
+after commit 1 GB of it    commit free   6.8 GB   this pwsh commit  1,105 MB
+after release              commit free   7.7 GB   this pwsh commit     79 MB
+~~~
+
+- [[MEM_RESERVE]] لـ ٨ جيجا والفاضي ٧٫٨ بس: **نجح**، والـ commit متحركش. ده حجز عناوين بس، مفيش وعد بذاكرة.
+- لما بنعمل [[MEM_COMMIT]] لجيجا جوه المساحة دي، ساعتها الـ commit بينزل.
+- ده اللي الـ JVM بيعمله (من توثيق HotSpot): [[-Xmx8G]] بيعمل **reserve** لـ ٨ جيجا عناوين، و [[-Xms]] بس اللي بيتعمله commit في الأول، والباقي بيتعمله commit وهو بيكبر. عشان كده Gradle بيقوم عادي، وبيقع **في نص البناء** لما الـ heap يكبر ويخبط في الـ commit الفاضي: [[malloc failed]] وسط الشغل، زي الحالة الأصلية.
+- وكل JVM تانية (Kotlin daemon، إضافة المحرر) بتعمل نفس الحكاية. كام JVM بتكبر مع [[rustc]] و [[rust-analyzer]] = الـ commit يخلص والرام لسه فيها ١٠ جيجا.
+
+## ٣. مين حاجز الـ commit؟
+
+~~~text
+PS> Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 6 @{n='Name';e={$_.ProcessName}}, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}
+Name              Id CommitMB RamMB
+----              -- -------- -----
+rust-analyzer  22500     3270   292
+pwsh           26708     3150   152
+vmmemWSL       31764     1907  1201
+Code            3200      862   418
+   (trimmed: other apps removed)
+~~~
+
+- [[rust-analyzer]] (إضافة Rust في VS Code، شغالة فعلًا على جهاز الدرس): ٣٫٢ جيجا commit و ٢٩٢ ميجا رام بس. نفس اللي كان في الحالة الأصلية.
+- [[pwsh 26708]]: المعمل نفسه وهو حاجز ٣ جيجا.
+- [[vmmemWSL]]: الـ VM بتاعة WSL/Docker، حاجزة وبتستخدم.
+- العمود اللي يهمك هنا **CommitMB** مش RamMB. Task Manager بيعرض الرام افتراضيًا؛ عمود «Commit size» لازم تضيفه من Details ← Select columns.
+
+## ٤. أنهي بروسس بتاعتي؟ وقفلها بالـ PID
+
+في الحالة الأصلية كان فيه java اتنين: Kotlin daemon فضل من البناء اللي وقع، وواحد بتاع VS Code. السطر بيفرّق:
+
+~~~text
+PS> Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Select-Object ProcessId, CommandLine
+~~~
+
+في المعمل، بروسس بتحجز ٤ جيجا ([[commit-hog.ps1]]: نفس [[VirtualAlloc]] وبعدين [[Start-Sleep]]) بدل الـ daemon:
+
+~~~text
+before           RAM free  14.5 GB   commit free  10.3 GB
+hog running      RAM free  14.5 GB   commit free   6.2 GB
+PS> Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object CommandLine -match 'commit-hog' | ForEach-Object { "{0} {1:N0} MB commit  {2}" -f $_.ProcessId, ((Get-Process -Id $_.ProcessId).PagedMemorySize64/1MB), $_.CommandLine }
+2748 4,171 MB commit  -File <lab>\commit-hog.ps1 -GB 4
+PS> taskkill /PID 2748 /F
+SUCCESS: The process with PID 2748 has been terminated.
+after taskkill   RAM free  14.6 GB   commit free  10.3 GB
+~~~
+
+- [[Win32_Process]] فيه [[CommandLine]]، و [[Get-Process]] في pwsh 7 كمان ([[.CommandLine]])، بس CIM بيشتغل في 5.1.
+- الفلتر بجزء مميز من سطر التشغيل (هنا اسم السكربت؛ في Gradle: [[KotlinCompileDaemon]] ومسار المشروع)، مش بالاسم بس: [[java.exe]] ممكن يبقى المحرر.
+- بعد القفل الـ commit رجع ٤ جيجا. الرام مكانتش اتحركت أصلًا.
+
+## ٥. الحل: ذاكرة أقل للبناء ده، مؤقتًا
+
+~~~text android/gradle.properties (قبل)
+org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=1G -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.daemon.jvmargs=-Xmx4G
+~~~
+
+~~~text
+PS> Copy-Item android\gradle.properties android\gradle.properties.bak
+PS> (Get-Content android\gradle.properties) -replace '^org\.gradle\.jvmargs=.*', 'org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8' -replace '^kotlin\.daemon\.jvmargs=.*', 'kotlin.daemon.jvmargs=-Xmx1536m' | Set-Content android\gradle.properties
+PS> Compare-Object (Get-Content android\gradle.properties.bak) (Get-Content android\gradle.properties)
+InputObject                                                               SideIndicator
+-----------                                                               -------------
+org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 =>
+kotlin.daemon.jvmargs=-Xmx1536m                                           =>
+org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=1G -Dfile.encoding=UTF-8   <=
+kotlin.daemon.jvmargs=-Xmx4G                                              <=
+   (build here)
+PS> Move-Item -Force android\gradle.properties.bak android\gradle.properties
+~~~
+
+- [[^…=.*]] بيبدّل السطر كله، والسطور التانية زي ما هي.
+- [[Compare-Object]]: اتأكد إن السطرين دول بس اللي اتغيروا.
+- [[Move-Item -Force]] بيرجّع الأصلي ويشيل النسخة في خطوة واحدة.
+- الأرقام دي اشتغلت في الحالة الأصلية (البناء عدّى). البناء أبطأ شوية بذاكرة أقل، بس بيخلص.
+
+| البديل | ليه لأ |
+|---|---|
+| تعدّل [[~/.gradle/gradle.properties]] | بيأثر على **كل** المشاريع، وهتنسى ترجّعه |
+| تكبّر الـ pagefile | محتاج أدمن وريستارت، وده تغيير في الجهاز كله |
+| تقفل [[rust-analyzer]] أو java المحرر | مش بتوعك؛ اقفل الشغل التاني بنفسك لو تقدر، أو استنى |
+| تعيد البناء على أمل | نفس الذاكرة، نفس الوقعة |
+| تدوّر في الكود | [[hs_err]] قال «ذاكرة» من أول سطر |
+
+## ٦. ملف الـ crash
+
+أول سطور الملف في الحالة الأصلية:
+
+~~~text hs_err_pidNNNN.log (أول سطور، من الحالة الأصلية)
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (malloc) failed ...
+~~~
+
+في المعمل عملنا ملف بنفس الشكل ([[android\hs_err_pid4242.log]]) عشان نجرّب أمر القراية:
+
+~~~text
+PS> Get-Content (Get-ChildItem -Recurse -Filter 'hs_err_pid*.log' | Select-Object -First 1).FullName -TotalCount 40
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (malloc) failed to allocate 1048576 bytes. Error detail: AllocateHeap
+PS> Remove-Item android\hs_err_pid4242.log
+PS> Get-Content (Get-ChildItem -Recurse -Filter 'hs_err_pid*.log' | Select-Object -First 1).FullName -TotalCount 40
+Get-Content: Cannot bind argument to parameter 'Path' because it is null.
+~~~
+
+- لو مفيش ملف، [[Get-ChildItem]] بيرجّع ولا حاجة، و [[.FullName]] يبقى [[$null]]، فالغلطة دي معناها «ملقيتش ملف هنا» مش «الأمر بايظ». دوّر في فولدر تاني.
+
+[[Get-Content … -TotalCount 40]] بيكفي: السبب في الأول، وبعده إعدادات الـ JVM ([[-Xmx]]) وحالة الذاكرة. والملف ده مكانه مكتوب في سطر [[JVM crash log found: file:///…]]؛ لو مش ظاهر دوّر عليه بـ [[Get-ChildItem -Recurse -Filter 'hs_err_pid*.log']] في فولدر المشروع و [[%USERPROFILE%\.gradle\daemon]].`,
+          deep: {
+            why: R`رسالة Gradle مبتقولش السبب، و «الرام فاضية» بتبعدك عن السبب الحقيقي. ويندوز بيحسب الوعود (commit) مش الاستخدام، والـ JVM بتطلب وعود كبيرة. لو مفهمتش الفرق هتدوّر في الكود أو تزوّد [[-Xmx]] (وده بيخليها أسوأ).`,
+            how: R`(١) دوّر على [[hs_err_pid*.log]] واقرا أول ٤٠ سطر: لو فيه [[insufficient memory]] يبقى المشكلة ذاكرة مش كود. (٢) قيس [[FreePhysicalMemory]] جنب [[FreeVirtualMemory]]: لو الأول كبير والتاني صغير يبقى الـ commit هو الحد. (٣) [[Get-Process]] مرتب بـ [[PagedMemorySize64]] يوريك مين حاجز، وقارنه بالـ [[WorkingSet64]] عشان تعرف مين حاجز ومش مستخدم. (٤) [[Win32_Process]] و [[CommandLine]] تعرف أنهي بروسس بتاعتك. (٥) قلّل [[-Xmx]] في المشروع بنسخة احتياطي، واقفل الـ daemon بتاعك اللي فضل بالـ PID. (٦) ابني، ورجّع الملف، وقيس تاني عشان تتأكد إن الـ commit رجع.`,
+            when: R`«daemon disappeared» أو «JVM crash» أو [[OutOfMemoryError]] أو [[exit code 137]] أو أي برنامج بيقع وهو بيحجز ذاكرة، خصوصًا وفيه شغل تقيل تاني شغال (build تاني، VM، محرر بإضافات لغات).`,
+            mistakes: R`- تدوّر في الكود قبل [[hs_err]].
+- تبص على الرام بس.
+- تزوّد [[-Xmx]] «عشان الذاكرة».
+- تعدّل إعداد Gradle العام.
+- تقفل كل [[java.exe]] من غير ما تعرف مين بتاع مين.
+- تنسى ترجّع [[gradle.properties]].`,
+          },
+          sol: R`اتجرّب على ويندوز 11 (رام ٣١٫٤ جيجا، pagefile ٨ جيجا) في pwsh 7.7.1، والأرقام من [[Get-CimInstance]] و [[Get-Counter]] و [[Get-Process]] متقاسة فعلًا. البروسس الحاجزة سكربت pwsh بـ [[VirtualAlloc]] بدل JVM، واتقفلت بالـ PID بتاعها. Gradle والـ hs_err ونص الرسايل وأرقام الحالة (١٠ جيجا رام، ٣ commit) والقيم اللي نجحت من الحالة الأصلية. و [[hs_err_pid4242.log]] في المعمل ملف عملناه بنفس شكل الملف الحقيقي عشان نجرّب أمر القراية. وسلوك الـ JVM (reserve لـ [[-Xmx]] و commit وهو بيكبر) من توثيق HotSpot؛ اللي اتقاس هو نفس الفرق بـ [[VirtualAlloc]] ([[MEM_RESERVE]] مقابل [[MEM_COMMIT]]). وحجز ١١ جيجا نجح والفاضي ٩٫٧ لأن الـ pagefile هنا مسموح له يكبر من ٨ لـ ١٢ جيجا.`,
+          ref: [
+            { t: "Pushing the Limits of Windows: Virtual Memory (commit charge and limit)", url: "https://techcommunity.microsoft.com/blog/windowsblog/pushing-the-limits-of-windows-virtual-memory/723747" },
+            { t: "Win32_OperatingSystem (FreePhysicalMemory, FreeVirtualMemory)", url: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-operatingsystem" },
+            { t: "VirtualAlloc (MEM_COMMIT)", url: "https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc" },
+            { t: "Gradle: build environment (org.gradle.jvmargs)", url: "https://docs.gradle.org/current/userguide/build_environment.html" },
+            { t: "Kotlin daemon (kotlin.daemon.jvmargs)", url: "https://kotlinlang.org/docs/gradle-compilation-and-caches.html#the-kotlin-daemon-and-how-to-use-it-with-gradle" },
+            { t: "Java troubleshooting: fatal error log (hs_err_pid)", url: "https://docs.oracle.com/en/java/javase/21/troubleshoot/fatal-error-log.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الأرقام:** [[RAM free 10.1 GB]] و [[commit limit 24.0 GB]] و [[commit free 2.9 GB]]، و Gradle عايز [[-Xmx4G]]. هيقوم؟ هيخلّص؟ وليه؟ وإيه أسرع حاجة تعملها؟`, done: R`قلت: هيقوم (الـ [[-Xmx]] حجز عناوين بس)، وغالبًا هيقع في النص لما الـ heap يكبر فوق الـ ٢٫٩ الفاضيين، والأسرع: قلّل [[-Xmx]] للمشروع ده أو اقفل شغلك التاني اللي حاجز commit.`, sol: R`إجابة نموذجية:
+
+~~~text
+-Xmx4G only reserves 4 GB of addresses at start; the heap is committed as it grows (plus metaspace, threads, code cache).
+it starts fine, then the heap grows past commit free = 2.9 GB  ->  "insufficient memory ... malloc failed" mid-build
+RAM free 10.1 GB does not matter: the limit is the commit (RAM + pagefile), not free RAM.
+fastest: org.gradle.jvmargs=-Xmx2G for this project (backup first), or close your own heavy process
+~~~
+
+- الغلطة الشائعة: تشوف ١٠ جيجا فاضية وتزوّد [[-Xmx]] لـ ٨: كده بتسمح للـ heap يكبر ويطلب commit أكتر.
+- ولو الـ pagefile مسموح له يكبر، الحد ممكن يزيد شوية؛ بس متعتمدش على ده.` },
+            { lvl: 'تطبيق', t: R`**ابني:** سطر واحد بيطبع لكل بروسس من أكبر ٥ حاجزين commit: الاسم، والـ PID، والـ commit، والرام، و **النسبة** (commit ÷ رام). إيه اللي النسبة الكبيرة بتقوله؟`, done: R`جدول فيه [[Ratio]]، ولقيت بروسس بنسبة > ١٠ (حاجزة أكتر بكتير من اللي بتستخدمه).`, sol: R`~~~powershell
+Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 5 ProcessName, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}, @{n='Ratio';e={[math]::Round($_.PagedMemorySize64 / [math]::Max($_.WorkingSet64, 1), 1)}} | Format-Table -AutoSize
+~~~
+
+~~~text الناتج على جهاز الدرس (اتشالت تطبيقات شخصية)
+ProcessName      Id CommitMB RamMB Ratio
+-----------      -- -------- ----- -----
+rust-analyzer 22500     3270   292 11.20
+vmmemWSL      31764     1923  1220  1.60
+Code           3200      862   419  2.10
+~~~
+
+- النسبة الكبيرة = البروسس حاجزة كتير ومش بتلمسه: أول مرشح لو الـ commit خلصان. [[rust-analyzer]] هنا ١١ ضعف.
+- [[[math]::Max($_.WorkingSet64, 1)]]: بروسس نظام بترجع [[0]] فمتقسمش على صفر.
+- (الأرقام بتتغير لحظة بلحظة؛ شغّله وقت المشكلة نفسها.)` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** شغّلت [[commit-hog.ps1 -GB 4]] في الخلفية. إيه اللي هيحصل لـ [[FreePhysicalMemory]] و [[FreeVirtualMemory]]؟ وبعد [[taskkill]]؟ جرّب.`, done: R`الرام متحركتش تقريبًا، والـ commit نزل ٤ جيجا ([[10.3 → 6.2]]) ورجع بعد القفل.`, sol: R`~~~powershell commit-hog.ps1
+# commit-hog.ps1: commits N GB without touching it (like a build daemon that reserved a big heap), then waits
+param([int]$GB = 3)
+Add-Type -Namespace W -Name Hog -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr VirtualAlloc(IntPtr a, UIntPtr s, uint t, uint p);'
+$p = [W.Hog]::VirtualAlloc([IntPtr]::Zero, [UIntPtr]::new([uint64]$GB * 1GB), 0x3000, 0x04)
+Start-Sleep 600
+~~~
+
+~~~text الناتج
+before           RAM free  14.5 GB   commit free  10.3 GB
+hog running      RAM free  14.5 GB   commit free   6.2 GB
+SUCCESS: The process with PID 2748 has been terminated.
+after taskkill   RAM free  14.6 GB   commit free  10.3 GB
+~~~
+
+- [[0x3000]] = [[MEM_COMMIT | MEM_RESERVE]]، و [[0x04]] = قراية وكتابة.
+- [[[uint64]$GB * 1GB]]: من غير [[uint64]] الضرب بيبقى int32 ويطفح فوق ٢ جيجا.
+- متشغّلهوش بأرقام قريبة من الـ commit الفاضي عندك: برامج تانية هتبدأ تفشل.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[with-backup.ps1 FILE { block }]] بياخد نسخة من الملف، ويشغّل الـ block، ويرجّع الملف **حتى لو** الـ block وقع. جرّبه بـ block بيعدّل [[gradle.properties]] وبعدين يعمل [[throw]].`, done: R`بعد الـ [[throw]] الملف رجع زي ما كان ([[Compare-Object]] مطلعش حاجة) والنسخة اتشالت.`, sol: R`~~~powershell with-backup.ps1
+param([Parameter(Mandatory)][string]$File, [Parameter(Mandatory)][scriptblock]$Block)
+$bak = "$File.bak"
+Copy-Item -LiteralPath $File $bak -Force
+try { & $Block }
+finally { Move-Item -Force $bak $File; "restored $File" }
+~~~
+
+~~~text
+PS> $orig = Get-Content android\gradle.properties
+PS> try { .\with-backup.ps1 android\gradle.properties { (Get-Content android\gradle.properties) -replace '-Xmx8G','-Xmx3G' | Set-Content android\gradle.properties; throw 'build failed' } } catch { "caught: $_" }
+restored android\gradle.properties
+caught: build failed
+PS> Compare-Object $orig (Get-Content android\gradle.properties); Test-Path android\gradle.properties.bak
+False
+~~~
+
+- [[finally]] بيشتغل سواء الـ block خلص أو وقع، فمستحيل تنسى ترجّع.
+- [[Compare-Object]] مطلعش ولا سطر = الملف زي الأول.
+- الغلطة الشائعة: الرجوع في آخر السكربت من غير [[finally]]، فأول [[throw]] (أو Ctrl+C) يسيب الملف متعدّل.` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$os = Get-CimInstance Win32_OperatingSystem
+"has-commit=$($os.TotalVirtualMemorySize -ge $os.TotalVisibleMemorySize)"
+Add-Type -Namespace W -Name CiMem -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr VirtualAlloc(IntPtr a, UIntPtr s, uint t, uint p);'
+$before = (Get-Process -Id $PID).PagedMemorySize64
+$p = [W.CiMem]::VirtualAlloc([IntPtr]::Zero, [UIntPtr]::new(256MB), 0x3000, 0x04)
+$after = (Get-Process -Id $PID).PagedMemorySize64
+"commit-grew=$((($after - $before) / 1MB) -ge 250)"`, expect: [R`has-commit=True`, R`commit-grew=True`] },
+          ],
+        },
       ],
     }
 ]);

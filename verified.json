@@ -6334,10 +6334,20 @@
   "date": "2026-12-23",
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, WinForms lab app.ps1, EnumWindows probe"
  },
+ "diag|البرنامج واقف وكارت الشاشة شغال: حلقة إعادة رسم": {
+  "hash": "4bf87558481e",
+  "date": "2026-12-23",
+  "on": "Windows 11 laptop (AMD iGPU + NVIDIA) pwsh 7.7.1 + powershell 5.1: WPF redraw lab, Get-Counter GPU Engine/Adapter Memory, nvidia-smi; original app numbers from case"
+ },
  "diag|البورت مقفول من بره بس": {
   "hash": "976f1bcb9c22",
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container lab + client (ufw, iptables, tcpdump)"
+ },
+ "diag|الدفع مش بيتم: اللوج والداتابيز قبل الكود": {
+  "hash": "8c5633f3395c",
+  "date": "2026-12-23",
+  "on": "Windows 11: mysql:8.0 in Docker, Git Bash grep/awk/sed, Node 24.22 process.loadEnvFile; invented shop data and log"
  },
  "diag|الدومين بيشاور على مين": {
   "hash": "18752a7594da",
@@ -6668,6 +6678,11 @@
   "hash": "e58420c9493f",
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
+ },
+ "docker|docker pause: شغل طويل والجهاز بيسخن": {
+  "hash": "f260e984c36b",
+  "date": "2026-12-23",
+  "on": "Windows 11: Docker Desktop ubuntu:24.04 + Git Bash 5.3, nvidia-smi 621.47, pwsh 7.7.1, powershell 5.1; bash 5.2 in docker ubuntu:24.04"
  },
  "docker|docker pull: TLS handshake timeout": {
   "hash": "64f2fd9619d8",
@@ -9529,6 +9544,11 @@
   "date": "2026-12-20",
   "on": "Windows 11 (Git Bash) + ubuntu:24.04 (sshd, actionlint); docs: GitHub protection, rulesets, CODEOWNERS, Actions events"
  },
+ "git|دمج تصليح ثغرة في فرع ميزة، والاختبار القديم معتمد على الثغرة": {
+  "hash": "b632c8ef1d03",
+  "date": "2026-12-23",
+  "on": "Windows 11 Git Bash git 2.56.1 + Node 24, isolated repo + bare remote; ci in alpine:3.20 + git; jest part from the original case"
+ },
  "git|سكربت Python يعدّل ملف CRLF": {
   "hash": "fec7bedfbb47",
   "date": "2026-12-20",
@@ -9553,6 +9573,11 @@
   "hash": "82d624f7fcf7",
   "date": "2026-12-20",
   "on": "Git Bash على ويندوز + ubuntu:24.04 في Docker"
+ },
+ "git|قارن إجابات النسخة القديمة بالجديدة قبل الـ push": {
+  "hash": "1ac64633eb29",
+  "date": "2026-12-23",
+  "on": "Windows 11 Git Bash git 2.56.1 + Node 24, isolated git config; powershell 5.1 + pwsh 7.7.1 for the redirect trap; ci checks in alpine:3.20 + git"
  },
  "git|قبل الـ push والريبو ليه أكتر من remote": {
   "hash": "65d9a2675e23",
@@ -12709,6 +12734,11 @@
   "date": "2026-11-03",
   "on": "privileged ubuntu:24.04 netns/TUN lab, xray 26.10 image, openssl; Windows read-only (Get-NetRoute, WinRT read); firewall/ICS from docs"
  },
+ "net|سجلات DNS لخدمة إيميل: كل سجل بنوعه ومن سيرفر الدومين نفسه": {
+  "hash": "e52c6f81285c",
+  "date": "2026-12-23",
+  "on": "Windows 11: BIND 9 (alpine:3.20 + bind) in Docker on 127.0.0.1:53, Windows nslookup + Resolve-DnsName, dig in container; public ANY queries to 8.8.8.8/1.1.1.1/Cloudflare NS for example.com"
+ },
  "net|شبكتين وراوتر في النص": {
   "hash": "2dfeee02f813",
   "date": "2026-10-29",
@@ -15059,6 +15089,11 @@
   "date": "2026-10-29",
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
+ "ps|Gradle daemon disappeared: الرام فاضية والـ commit خلصان": {
+  "hash": "6fff00d1a090",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: CIM/Get-Counter/Get-Process measured, VirtualAlloc commit lab, taskkill own PID, gradle.properties backup/restore; Gradle/hs_err text from original case"
+ },
  "ps|Group-Object": {
   "hash": "4fbbc1fdba2f",
   "date": "2026-11-03",
@@ -15383,6 +15418,11 @@
   "hash": "d39a68bfd304",
   "date": "2026-10-29",
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+ },
+ "ps|cargo clean وقف بـ Access is denied": {
+  "hash": "e54ab89aac77",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1 + cmd + Git Bash; DLL lab (version.dll copy loaded with LoadLibrary in a child pwsh), no Rust; cargo messages docs/original case"
  },
  "ps|check-site.ps1": {
   "hash": "1486c031e399",
@@ -21013,6 +21053,11 @@
   "hash": "797f24a3e860",
   "date": "2026-11-03",
   "on": "Docker lab: ubuntu:24.04 servers with Docker 29 on a 203.0.113.0/24 network, mongo:7, postgres:16; pwsh 7.6/5.1; DNS and some flags from docs"
+ },
+ "vps|نشر تعديل بيضيف مكتبة جديدة: الترتيب": {
+  "hash": "02df8dbdc66b",
+  "date": "2026-12-23",
+  "on": "Docker node:22-alpine (Node 22.24.0) + pm2 5.4.3 + ms 2.1.3 on Windows 11; nginx 502/ts-node from the original case"
  },
  "vps|نشر على سيرفر مش git checkout": {
   "hash": "8bdf5687eafb",

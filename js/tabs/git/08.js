@@ -3324,6 +3324,427 @@ git push origin main 2>&1 | grep rejected
 - وده ليه السكربت بيقارن [[rev-parse]] بالتساوي، مش بيدوّر على كلمة [[ahead]] بس: [[behind]] برضه معناه إن السيرفر مش على HEAD بتاعك.` },
           ],
         },
+        {
+          cmd: "قارن إجابات النسخة القديمة بالجديدة قبل الـ push",
+          title: "عدّلت أداة بتجاوب (قاموس، قواعد، تصنيف) والتغطية زي ما هي، بس إجابات كانت صح اتبدلت من غير ما حد ياخد باله: git show HEAD:file يطلّع النسخة القديمة من غير ما يلمس شغلك، وسكربت يشغّل الاتنين على نفس المدخلات ويطبع اللي اتغيّر بس. ومعاها: رقم الملف مكان في لستة مش هوية (--dry-run و --manifest)، و switch -c و cherry-pick -x لكوميت واحد يروح main",
+          learn: R`تطلّع أي نسخة قديمة من ملف لملف جنبه بـ [[git show HEAD:path > old.js]] (أو [[HEAD~1:]] أو [[<hash>:]] أو [[HEAD:./file]] من فولدر فرعي) من غير ما الشغل يتلمس، وتعرف رسايل الغلط بتاعته. تكتب سكربت node بيحمّل النسختين في [[vm]] منفصلين ويشغّلهم على نفس المدخلات ويطبع [[كلمة: قديم -> جديد]] بالعدد. وتفهم ليه رقم التغطية مبيبيّنش ده. وفخ [[>]] في powershell 5.1 اللي بيكتب UTF-16. وتعرف إن [[0003.mp3]] رقم في لستة معيّنة، فأي أداة بتستورد بالأرقام محتاجة [[--dry-run]] يطبع كل ملف رايح فين و [[--manifest]] يقول الأرقام من أنهي لستة. وتنقل كوميت واحد لـ main بـ [[git cherry-pick -x]] وتتأكد بـ [[git cherry -v]].`,
+          out: R`[[compare.js]] على النسخة الجديدة: [[3 Das: articles -> general: sentence start]] و [[2 Der: …]] و [[1 Laden: der Laden (shop) -> laden (to invite)]] و [[1 laden: der Laden (shop) -> laden (to invite)]] و [[7 words changed answer (19 words)]]، والتغطية [[12/19]] في النسختين. بعد التصليح: [[1 laden: …]] بس. والاستيراد: [[0001.mp3 -> audio\a1f3.mp3 "Guten Morgen!" !! OVERWRITES an existing file]] من غير [[--manifest]]. و [[git cherry -v]]: [[- f62ae28 import: …]] و [[+ 4234adb audio: …]].`,
+          desc: R`أداة بتربط كل كلمة بكارت شرح. زوّدت سطور جديدة، والتغطية فضلت ٩٩٪، فقلت «تمام». بس ٢٤٧ «Das» و ١٩٣ «Der» في أول الجملة كانوا بيروحوا لكارت الأدوات (بلينك الدرس) وبقوا بيروحوا لسطر عام، لأن السطر الجديد بالحرف الكبير اتفحص قبل خطوة «صغّر أول حرف».
+1. **الأداة:** [[git show HEAD:js/lookup.js > old.js]]: نسخة آخر commit في ملف جنبك، والشغل زي ما هو.
+2. **المقارنة:** سكربت بيشغّل القديم والجديد على نفس الكلمات ويطبع اللي إجابته اتغيرت بس، بالعدد.
+3. **التصليح:** شيل السطور الجديدة، وخلّي «صغّر الحرف الكبير» آخر محاولة. وأعد المقارنة: يفضل التغيير اللي انت قاصده بس. (والمقارنة كشفت كمان حالة كانت غلط من الأول: [[laden]] في «wir laden … ein» كان بيروح لكارت [[der Laden]] = المحل.)
+4. **وفي نفس الشغل:** أداة بتستورد تسجيلات اسمها [[0001.mp3]]… كانت بتفهم الرقم من القايمة الكاملة، والقايمة الجزئية بتبدأ من ١ تاني، فكانت هتكتب فوق صوت تاني. اتكشف بـ [[--dry-run]] بعد ما خليته يطبع كل ملف رايح على إيه.`,
+          example: R`git show HEAD:js/lookup.js > old.js
+node compare.js old.js js/lookup.js words.txt
+git show HEAD:./lookup.js
+node import.js incoming --dry-run --manifest missing.json
+git switch -c audio-batch-2
+git cherry-pick -x f62ae28
+git cherry -v main audio-batch-2
+# Windows (PowerShell 5.1):
+git show HEAD:js/lookup.js | Set-Content -Encoding UTF8 old.js`,
+          lines: [
+            R`محتوى الملف زي ما كان في آخر commit، رايح لملف جديد. الشغل اللي في [[js/lookup.js]] متلمسش ([[git status]] بيقول [[M js/lookup.js]] زي ما كان، و [[?? old.js]] جديد).`,
+            R`القديم والجديد على نفس الكلمات: يطبع كل تغيير وعدده، والإجمالي.`,
+            R`من جوه فولدر [[js]]: [[./]] يعني «نسبةً للفولدر اللي أنا فيه». من غيرها git بيدوّر من أول الريبو ويقع.`,
+            R`بيطبع كل ملف رايح على أنهي عنصر من غير ما ينسخ، والأرقام بتتحسب من [[missing.json]] مش من القايمة الكاملة.`,
+            R`فرع جديد للشغل اللي مستني حاجة من برّه (تسجيل، موافقة)، عشان main يفضل جاهز.`,
+            R`انسخ كوميت واحد بس لـ main. [[-x]] بيكتب في الرسالة [[(cherry picked from commit …)]].`,
+            R`أنهي كوميتات الفرع وصلت main بالفعل ([[-]]) وأنهي لسه ([[+]])، حتى لو الـ hash اتغيّر بالـ cherry-pick.`,
+            R`في powershell 5.1، [[>]] بيكتب UTF-16 وnode مبيقراهوش. [[Set-Content -Encoding UTF8]] بيكتب UTF-8.`,
+          ],
+          try: R`في ريبو تجربة، غيّر سطر في ملف بيرجّع إجابات، وقبل ما تعمل commit: [[git show HEAD:<file> > old.js]] وقارن القديم بالجديد على ١٠ مدخلات. التغيير اللي ظهر هو اللي كنت قاصده بس؟`,
+          pre: ["git/git cherry-pick -x و -n و A..B", "git/git tag / cherry-pick", "git/git log -S / blame"],
+          teach: R`## ١. المعمل: أداة بتختار كارت لكل كلمة
+
+ريبو فيه [[js/lookup.js]] (سكربت متصفح بيعرّف متغير عام [[LOOKUP]]) و [[words.txt]] (جمل تجربة).
+
+~~~js js/lookup.js (النسخة الأولى، في آخر commit)
+// js/lookup.js: which card explains a word? (browser script: defines a global)
+var LOOKUP = (function () {
+  const cards = { 'der laden': 'der Laden (shop)', 'das': 'articles', 'der': 'articles', 'haus': 'das Haus', 'ist': 'sein (to be)' };
+  function lookup(word) {
+    if (cards[word]) return cards[word];
+    if (cards[word.toLowerCase()]) return cards[word.toLowerCase()];   // "Das" at sentence start -> "das"
+    if (cards['der ' + word.toLowerCase()]) return cards['der ' + word.toLowerCase()];   // guess: a noun
+    return 'none';
+  }
+  return { lookup };
+})();
+~~~
+
+~~~text words.txt
+Das Haus ist hier
+Der Laden ist zu
+Das ist gut
+wir laden euch ein
+Der Mann
+Das Haus
+~~~
+
+التعديل الجديد زوّد كارت للفعل [[laden]] (يعزم)، وسطرين بالحرف الكبير:
+
+~~~js السطور اللي اتضافت
+const cards = { …, 'laden': 'laden (to invite)', …,
+                'Das': 'general: sentence start', 'Der': 'general: sentence start' };   // new lines
+~~~
+
+## ٢. النسخة القديمة من غير ما تلمس شغلك: [[git show REV:path]]
+
+~~~text
+$ git status --short
+ M js/lookup.js
+$ git show HEAD:js/lookup.js > old.js
+$ git status --short
+ M js/lookup.js
+?? old.js
+~~~
+
+- [[HEAD:js/lookup.js]] = «الملف ده زي ما كان في [[HEAD]]». [[REV]] ممكن يكون أي حاجة: [[HEAD~1]]، أو [[main]]، أو hash زي [[b809ad5]].
+- مفيش [[checkout]] ولا [[stash]]: الشغل اللي متعملوش commit زي ما هو.
+- المسار من **أول الريبو**، مش من الفولدر اللي انت فيه:
+
+~~~text
+$ git show HEAD:lookup.js; echo "exit=$?"
+fatal: path 'lookup.js' does not exist in 'HEAD'
+exit=128
+$ cd js && git show HEAD:lookup.js
+fatal: path 'js/lookup.js' exists, but not 'lookup.js'
+hint: Did you mean 'HEAD:js/lookup.js' aka 'HEAD:./lookup.js'?
+$ git show HEAD:./lookup.js | head -2
+// js/lookup.js: which card explains a word? (browser script: defines a global)
+var LOOKUP = (function () {
+~~~
+
+- [[./]] بعد النقطتين = نسبةً للفولدر الحالي.
+- [[git log --oneline -- js/lookup.js]] بيوريك كل commit لمس الملف، فتختار أي واحد تقارن بيه.
+
+## ٣. السكربت: نفس المدخلات للنسختين، واطبع الفرق بس
+
+~~~js compare.js
+// compare.js OLD NEW WORDS: run both versions on the same words, print only the answers that changed
+const fs = require('fs'), vm = require('vm');
+const [oldFile, newFile, wordsFile] = process.argv.slice(2);
+function load(file) { const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file }); return vm.runInContext('LOOKUP', ctx); }
+const A = load(oldFile), B = load(newFile);
+const changes = new Map();
+let total = 0;
+for (const line of fs.readFileSync(wordsFile, 'utf8').split(/\r?\n/).filter(Boolean)) {
+  for (const w of line.split(/\s+/)) {
+    total++;
+    const a = A.lookup(w), b = B.lookup(w);
+    if (a !== b) { const k = $__bt$__{w}: $__{a} -> $__{b}$__bt; changes.set(k, (changes.get(k) || 0) + 1); }
+  }
+}
+for (const [k, n] of [...changes].sort((x, y) => y[1] - x[1])) console.log(String(n).padStart(4), k);
+console.log(changes.size ? $__bt$__{[...changes.values()].reduce((s, n) => s + n, 0)} words changed answer$__bt : 'no answer changed', '(' + total + ' words)');
+~~~
+
+- [[vm.createContext]] لكل نسخة: كل واحدة في عالم لوحدها، فالـ [[var LOOKUP]] بتاع القديم مبيتكتبش فوق الجديد. (الملف سكربت متصفح مش module، فـ [[require]] مش هيرجّع منه حاجة.)
+- [[Map]] بالمفتاح [[كلمة: قديم -> جديد]] والعدد: ٢٤٧ «Das» تبقى سطر واحد مش ٢٤٧.
+- بيطبع **التغييرات بس**: لو مفيش، [[no answer changed]].
+
+~~~text
+$ node compare.js old.js js/lookup.js words.txt
+   3 Das: articles -> general: sentence start
+   2 Der: articles -> general: sentence start
+   1 Laden: der Laden (shop) -> laden (to invite)
+   1 laden: der Laden (shop) -> laden (to invite)
+7 words changed answer (19 words)
+~~~
+
+أربع أنواع تغيير، ٣ منهم غلط:
+- [[Das]] و [[Der]]: السطور الجديدة بالحرف الكبير بقت بتتلقط قبل خطوة «صغّر»، فالأدوات راحت لسطر عام. ده العيب الأصلي.
+- [[Laden]] في «Der Laden» (المحل): بقى بيروح للفعل، لأن خطوة «صغّر» بقت بتلاقي [[laden]] قبل خطوة «اسم».
+- [[laden]] في «wir laden euch ein»: كان بيروح لـ «المحل» **من الأول** (غلط قديم)، ودلوقتي صح. المقارنة كشفت غلط قديم كمان.
+
+## ٤. ليه رقم التغطية مكشفش حاجة
+
+~~~js coverage.js
+// coverage.js FILE WORDS: how many words get any card at all
+const fs = require('fs'), vm = require('vm');
+const [file, wordsFile] = process.argv.slice(2);
+const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
+const L = vm.runInContext('LOOKUP', ctx);
+const ws = fs.readFileSync(wordsFile, 'utf8').split(/\s+/).filter(Boolean);
+const hit = ws.filter(w => L.lookup(w) !== 'none').length;
+console.log(file + ': ' + hit + '/' + ws.length + ' words have a card (' + Math.round(100 * hit / ws.length) + '%)');
+~~~
+
+~~~text
+$ node coverage.js old.js words.txt; node coverage.js js/lookup.js words.txt
+old.js: 12/19 words have a card (63%)
+js/lookup.js: 12/19 words have a card (63%)
+~~~
+
+[[coverage.js]] بيعدّ الكلمات اللي ليها **أي** كارت. نفس العدد بالظبط، و ٧ إجابات اتغيرت. التغطية بتقول «فيه إجابة»، مبتقولش «الإجابة هي هي». في الحالة الأصلية: ٩٩٪ قبل وبعد، و ٤٤٠ كلمة اتبدلت.
+
+## ٥. التصليح، والمقارنة تاني
+
+~~~js js/lookup.js (المصلّحة)
+  const cards = { 'der laden': 'der Laden (shop)', 'laden': 'laden (to invite)', 'das': 'articles', 'der': 'articles', 'haus': 'das Haus', 'ist': 'sein (to be)' };
+  function lookup(word) {
+    if (cards[word]) return cards[word];
+    if (cards['der ' + word.toLowerCase()]) return cards['der ' + word.toLowerCase()];   // guess: a noun
+    if (cards[word.toLowerCase()]) return cards[word.toLowerCase()];   // last try: "Das" at sentence start -> "das"
+    return 'none';
+  }
+~~~
+
+~~~text
+$ node compare.js old.js js/lookup.js words.txt
+   1 laden: der Laden (shop) -> laden (to invite)
+1 words changed answer (19 words)
+$ git add js/lookup.js && git commit -m "lookup: laden is a verb card; capital letter falls back to lowercase last" && rm old.js
+~~~
+
+التغيير الوحيد هو اللي كنت قاصده. ده معيار «خلصت»: المقارنة بتطلّع بالظبط اللي انت ناوي عليه، ولا حاجة زيادة.
+
+وتقدر تقارن بأي نسخة أقدم: [[git show b809ad5:js/lookup.js > v1.js]].
+
+## ٦. فخ ويندوز: [[>]] في powershell 5.1
+
+~~~text powershell 5.1
+PS> git show HEAD:js/lookup.js > old51.js
+PS> node compare.js old51.js js/lookup.js words.txt
+old51.js:1
+��/ /   j s / l o o k u p . j s :   w h i c h   c a r d   e x p l a i n s ...
+SyntaxError: Invalid or unexpected token
+PS> (Get-Content old51.js -Encoding Byte -TotalCount 4) -join " "
+255 254 47 0
+~~~
+
+[[>]] في powershell 5.1 = [[Out-File]] بترميز UTF-16 LE ([[255 254]] في الأول، وبعد كل حرف [[0]]). node قراه UTF-8 فشاف زبالة. في pwsh 7 نفس الأمر بيكتب UTF-8 ([[47 47 32 106]] = [[// j]]) والمقارنة اشتغلت. في 5.1:
+
+~~~text powershell 5.1
+PS> git show HEAD:js/lookup.js | Set-Content -Encoding UTF8 old51b.js
+PS> node compare.js old51b.js js/lookup.js words.txt
+no answer changed (19 words)
+~~~
+
+(و [[git show --output=old.js HEAD:file]] مش حل: [[--output]] للـ diff بس؛ على ملف طبع المحتوى على الشاشة وساب الملف فاضي، فالمقارنة وقعت بـ [[ReferenceError: LOOKUP is not defined]].)
+
+## ٧. نفس الفكرة في الاستيراد: الرقم مكان في لستة مش هوية
+
+القايمة الكاملة [[all.json]] فيها ٥ جمل، ٣ منهم ليهم صوت. [[export --missing]] طلّع لستة بالناقص بس، والمتكلم سجّلهم بأسامي [[0001.mp3]] و [[0002.mp3]]:
+
+~~~text
+0001.mp3 should be: Gruess deine Eltern von mir!
+0002.mp3 should be: Bis morgen.
+~~~
+
+~~~js import.js
+// import.js DIR [--dry-run] [--manifest LIST]: copy NNNN.mp3 from DIR to audio/<id>.mp3
+const fs = require('fs'), path = require('path');
+const args = process.argv.slice(2), dir = args[0], dry = args.includes('--dry-run');
+const mi = args.indexOf('--manifest');
+const list = JSON.parse(fs.readFileSync(mi > -1 ? args[mi + 1] : 'all.json', 'utf8'));   // the numbers count in THIS list
+for (const f of fs.readdirSync(dir).filter(f => /^\d{4}\.mp3$/.test(f)).sort()) {
+  const e = list[parseInt(f, 10) - 1];
+  if (!e) { console.log($__bt$__{f} -> NO ENTRY (list has $__{list.length})$__bt); continue; }
+  const dest = path.join('audio', e.id + '.mp3'), exists = fs.existsSync(dest);
+  console.log($__bt$__{f} -> $__{dest}  "$__{e.text}"$__{exists ? '  !! OVERWRITES an existing file' : ''}$__bt);
+  if (!dry) fs.copyFileSync(path.join(dir, f), dest);
+}
+if (dry) console.log('dry run: nothing copied');
+~~~
+
+~~~text
+$ node import.js incoming --dry-run
+0001.mp3 -> audio\a1f3.mp3  "Guten Morgen!"  !! OVERWRITES an existing file
+0002.mp3 -> audio\b7c2.mp3  "Ich wohne in Kairo."  !! OVERWRITES an existing file
+dry run: nothing copied
+$ node import.js incoming --dry-run --manifest missing.json
+0001.mp3 -> audio\c9d4.mp3  "Gruess deine Eltern von mir!"
+0002.mp3 -> audio\e5f1.mp3  "Bis morgen."
+dry run: nothing copied
+~~~
+
+- من غير [[--manifest]]: «0001» اتفهم من القايمة الكاملة، فالتسجيل كان هيروح على «Guten Morgen!» ويكتب فوق صوت سليم.
+- [[--dry-run]] **بيطبع النص** جنب كل ملف، مش «2 files would be copied». ده اللي كشف الغلط في الحالة الأصلية.
+- [[!! OVERWRITES]]: أي كتابة فوق ملف موجود لازم تتقال بصوت عالي.
+- الأحسن من الأرقام خالص: سمّي الملف باسم العنصر ([[c9d4.mp3]]) أو hash النص، فمفيش لستة تتلخبط.
+
+## ٨. فرع للشغل المستني، وكوميت واحد يروح main
+
+التسجيلات محتاجة مراجعة من المتكلم (ممكن يعيد واحد). بس تصليح [[import.js]] لازم يروح main دلوقتي.
+
+~~~text
+$ git switch -c audio-batch-2
+Switched to a new branch 'audio-batch-2'
+$ git add .gitignore import.js all.json && git commit -qm "import: --dry-run and --manifest (numbers count in the list they came from)"
+$ node import.js incoming --manifest missing.json && git add audio && git commit -qm "audio: batch 2 (waiting for the speaker to re-record c9d4)"
+$ git switch main
+$ git cherry-pick -x f62ae28
+[main 167a65a] import: --dry-run and --manifest (numbers count in the list they came from)
+ 3 files changed, 22 insertions(+)
+$ git log --oneline --graph --all
+* 4234adb audio: batch 2 (waiting for the speaker to re-record c9d4)
+* f62ae28 import: --dry-run and --manifest (numbers count in the list they came from)
+| * 167a65a import: --dry-run and --manifest (numbers count in the list they came from)
+|/
+* dc97b2d lookup: laden is a verb card; capital letter falls back to lowercase last
+$ git log -1 --format=%B
+import: --dry-run and --manifest (numbers count in the list they came from)
+
+(cherry picked from commit f62ae28dd24bad185a9c6994976486346d797568)
+$ git cherry -v main audio-batch-2
+- f62ae28dd24bad185a9c6994976486346d797568 import: --dry-run and --manifest (numbers count in the list they came from)
++ 4234adbef0baf30652e19426f2d2ae3686fa1bf0 audio: batch 2 (waiting for the speaker to re-record c9d4)
+~~~
+
+- [[cherry-pick]] عمل commit **جديد** ([[167a65a]]) بنفس التغيير. الأصلي ([[f62ae28]]) لسه في الفرع.
+- [[-x]]: السطر [[(cherry picked from …)]] بيقول لأي حد بعدين جه منين.
+- [[git branch --contains f62ae28]] هيقول [[audio-batch-2]] بس، لأن main فيه نسخة بـ hash تاني. [[git cherry -v]] بيقارن **التغيير نفسه** (patch-id): [[-]] = موجود في main خلاص، [[+]] = لسه.
+- لما الفرع يتدمج بعدين، git هيعرف إن التغيير ده موجود ومش هيعمل تعارض عليه.
+
+## ٩. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تبص على رقم التغطية | نفس الرقم و ٧ إجابات اتغيرت |
+| تجرّب ٣ كلمات بإيدك | الـ ٤٤٠ اللي اتبدلوا في الحالة الأصلية كانوا في أول الجملة بس، وسهل متجربهاش |
+| [[git stash]] وتشغّل القديم وترجع | بطيء، وسهل تنسى الـ stash، ومش بيدّيك الاتنين جنب بعض |
+| [[git diff]] على الكود | بيقولك السطور اللي اتغيرت، مش الإجابات اللي اتغيرت بسببها |
+| تكمّل الأرقام [[0001]] من آخر رقم في القايمة الكاملة | بيشتغل لحد أول مرة حد يصدّر لستة تانية؛ اسم العنصر في الملف أضمن |`,
+          deep: {
+            why: R`أي أداة بترجع إجابات (قاموس، قواعد تصنيف، regex، أسعار) ممكن تعديل صغير فيها يغيّر إجابات كتير من غير ما يكسر حاجة باينة. الاختبارات بتغطي الحالات اللي افتكرتها، والتغطية بتعدّ «فيه إجابة». الفرق بين النسختين على مدخلات حقيقية هو الوحيد اللي بيقول «إيه اللي اتغيّر فعلًا».`,
+            how: R`(١) [[git show HEAD:path > old.ext]] (في powershell 5.1: [[| Set-Content -Encoding UTF8]]). (٢) سكربت بيحمّل الاتنين منفصلين ويشغّلهم على نفس المدخلات (كل الداتا الحقيقية لو تقدر). (٣) يطبع التغييرات بس مجمّعة بالعدد. (٤) كل سطر: مقصود ولا لأ؟ (٥) صلّح وأعد لحد ما يفضل المقصود بس. (٦) امسح [[old.ext]].`,
+            when: R`قبل أي push لتعديل في قواعد أو قاموس أو ترتيب خطوات، وبعد ترقية مكتبة بتحلل نص أو تواريخ، وقبل ما تستورد ملفات متسمّية بأرقام، أو لما تعديل جاهز لـ main وباقي الفرع لسه مستني.`,
+            mistakes: R`- تحكم من نسبة التغطية.
+- [[git show HEAD:lookup.js]] من غير مسار الفولدر.
+- [[>]] في powershell 5.1 فالملف يبقى UTF-16.
+- تحمّل النسختين في نفس الـ context فواحدة تكتب فوق التانية.
+- تطبع كل الإجابات بدل التغييرات بس، فتضيع في آلاف السطور.
+- [[--dry-run]] بيقول «هينسخ ٢ ملف» من غير ما يقول رايحين فين.
+- رقم ملف من غير ما تقول من أنهي لستة.
+- [[cherry-pick]] من غير [[-x]]، وبعدين [[branch --contains]] يقولك إن main معندوش التغيير.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: Git Bash بـ git 2.56.1 و Node 24، بريبو تجربة معزول ([[HOME]] و [[GIT_CONFIG_GLOBAL]] لفولدر المعمل و [[GIT_CONFIG_NOSYSTEM=1]])، و powershell 5.1 و pwsh 7.7.1 لفخ الترميز. الأرقام ٢٤٧ و ١٩٣ و ٩٩٪ و ٤٤٠ من الحالة الأصلية (قاموس كروت لكورس لغة)؛ المعمل أصغر.`,
+          ref: [
+            { t: "git show (REV:path)", url: "https://git-scm.com/docs/git-show" },
+            { t: "gitrevisions: <rev>:<path> and :./path", url: "https://git-scm.com/docs/gitrevisions" },
+            { t: "git cherry-pick (-x)", url: "https://git-scm.com/docs/git-cherry-pick" },
+            { t: "git cherry", url: "https://git-scm.com/docs/git-cherry" },
+            { t: "Node.js vm.createContext / runInContext", url: "https://nodejs.org/api/vm.html" },
+            { t: "about_Redirection (PowerShell 5.1 encoding)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_redirection?view=powershell-5.1" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**جاوب:** انت في فولدر [[js]] جوه الريبو. اكتب ٣ أوامر: (أ) [[lookup.js]] زي ما كان في آخر commit، (ب) زي ما كان من ٣ commits، (ج) زي ما هو في فرع [[main]] وانت على فرع تاني. وإيه اللي هيحصل لو كتبت [[HEAD:lookup.js]]؟`, done: R`كتبت [[git show HEAD:./lookup.js]] و [[git show HEAD~3:./lookup.js]] و [[git show main:js/lookup.js]]، وعرفت إن [[HEAD:lookup.js]] بيقع بـ [[exists, but not 'lookup.js']] ومعاه hint.`, sol: R`~~~bash
+git show HEAD:./lookup.js
+git show HEAD~3:./lookup.js
+git show main:js/lookup.js
+~~~
+
+~~~text اللي بيحصل من غير ./ (من المعمل)
+fatal: path 'js/lookup.js' exists, but not 'lookup.js'
+hint: Did you mean 'HEAD:js/lookup.js' aka 'HEAD:./lookup.js'?
+~~~
+
+- اللي بعد [[:]] مسار من أول الريبو، إلا لو بدأ بـ [[./]] أو [[../]].
+- [[HEAD~3]] لازم يكون فيه ٣ commits قبل. في المعمل [[HEAD~9]] وقع بـ [[fatal: invalid object name 'HEAD~9'.]]
+- [[main:]] بيقرا من الفرع من غير ما تعمل switch.` },
+            { lvl: 'تطبيق', t: R`**ابني:** في المعمل، غيّر [[lookup.js]] بحيث [[ist]] يرجّع [[sein]] بس (من غير [[(to be)]])، وشغّل [[compare.js]]. إيه اللي هيطلع؟ وبعدين رجّعه.`, done: R`[[3 ist: sein (to be) -> sein]] و [[3 words changed answer (19 words)]]، وبعد الرجوع [[no answer changed]].`, sol: R`~~~bash
+git show HEAD:js/lookup.js > old.js
+sed -i "s/'sein (to be)'/'sein'/" js/lookup.js
+node compare.js old.js js/lookup.js words.txt
+git restore js/lookup.js
+node compare.js old.js js/lookup.js words.txt
+rm old.js
+~~~
+
+~~~text الناتج
+   3 ist: sein (to be) -> sein
+3 words changed answer (19 words)
+no answer changed (19 words)
+~~~
+
+- [[ist]] موجودة في ٣ جمل في [[words.txt]]، فالعدد [[3]].
+- [[git restore]] بيرجّع الملف لنسخة الـ index، و [[old.js]] فاضل زي ما هو للمقارنة.
+- لاحظ إن [[old.js]] مش في [[.gitignore]]: امسحه أو ضيفه عشان ميدخلش commit بالغلط.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[import.js]] من غير [[--manifest]]، والفولدر فيه [[0001.mp3]] و [[0002.mp3]] و [[0007.mp3]]، والقايمة الكاملة ٥ عناصر. إيه اللي هيطبعه [[--dry-run]] للتلاتة؟`, done: R`قلت: الأولين على [[a1f3]] و [[b7c2]] مع [[!! OVERWRITES]]، والتالت [[NO ENTRY (list has 5)]]، وجرّبت.`, sol: R`~~~bash
+echo x > incoming/0007.mp3
+node import.js incoming --dry-run
+~~~
+
+~~~text الناتج (في حالة المعمل بتاعة القسم ٧، قبل الفرع)
+0001.mp3 -> audio\a1f3.mp3  "Guten Morgen!"  !! OVERWRITES an existing file
+0002.mp3 -> audio\b7c2.mp3  "Ich wohne in Kairo."  !! OVERWRITES an existing file
+0007.mp3 -> NO ENTRY (list has 5)
+dry run: nothing copied
+~~~
+
+- [[list[6]]] مش موجود فـ [[e]] = [[undefined]]، والسكربت بيقولها بدل ما يقع أو يتجاهل.
+- على لينكس وماك المسار بيطلع [[audio/a1f3.mp3]] ([[path.join]] بيستخدم فاصل النظام).
+- الغلطة اللي اتصلحت: من غير [[--manifest]] الأرقام بتتحسب من [[all.json]]، والتسجيلات معمولة على [[missing.json]].` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[import.js]] اتعدّل يسمّي بالـ id بدل الرقم: الملفات بقت [[c9d4.mp3]]. اكتب نسخة بتقبل الاتنين: لو الاسم id موجود في [[all.json]] تنسخه على طول، ولو رقم تطلب [[--manifest]] إجباري وتقف من غيره.`, done: R`[[c9d4.mp3 -> audio\c9d4.mp3]] من غير manifest، و [[0001.mp3]] من غير manifest يقف بـ [[numbered files need --manifest]] و exit [[1]].`, sol: R`~~~js import2.js
+// import2.js DIR [--dry-run] [--manifest LIST]: id-named files go straight in; numbered files need a manifest
+const fs = require('fs'), path = require('path');
+const args = process.argv.slice(2), dir = args[0], dry = args.includes('--dry-run');
+const mi = args.indexOf('--manifest');
+const all = JSON.parse(fs.readFileSync('all.json', 'utf8')), ids = new Set(all.map(e => e.id));
+const files = fs.readdirSync(dir).filter(f => f.endsWith('.mp3')).sort();
+if (files.some(f => /^\d{4}\.mp3$/.test(f)) && mi < 0) { console.error('numbered files need --manifest (which list do the numbers count in?)'); process.exit(1); }
+const list = mi > -1 ? JSON.parse(fs.readFileSync(args[mi + 1], 'utf8')) : [];
+for (const f of files) {
+  const base = f.slice(0, -4);
+  const id = ids.has(base) ? base : /^\d{4}$/.test(base) ? (list[parseInt(base, 10) - 1] || {}).id : undefined;
+  if (!id) { console.log(f + ' -> ?? skipped'); continue; }
+  const dest = path.join('audio', id + '.mp3');
+  console.log(f + ' -> ' + dest + (fs.existsSync(dest) ? '  !! OVERWRITES an existing file' : ''));
+  if (!dry) fs.copyFileSync(path.join(dir, f), dest);
+}
+~~~
+
+~~~text الناتج
+$ mkdir by-id && echo x > by-id/c9d4.mp3 && node import2.js by-id --dry-run
+c9d4.mp3 -> audio\c9d4.mp3
+$ node import2.js incoming --dry-run; echo "exit=$?"
+numbered files need --manifest (which list do the numbers count in?)
+exit=1
+$ node import2.js incoming --dry-run --manifest missing.json
+0001.mp3 -> audio\c9d4.mp3
+0002.mp3 -> audio\e5f1.mp3
+~~~
+
+- الاسم بالـ id مبيحتاجش لستة: هو نفسه الهوية.
+- الرقم من غير لستة مرفوض بصوت عالي، بدل ما يتحسب من قايمة افتراضية.
+- (المعمل ده في نسخة جديدة فيها الصوتيات التلاتة القديمة بس، فمفيش [[OVERWRITES]] على [[c9d4]] و [[e5f1]].)` },
+            { lvl: 'تحدي', t: R`**اقرا التاريخ:** بعد الـ cherry-pick، زميل شغّل [[git branch --contains f62ae28]] ولقى [[audio-batch-2]] بس، وقال «التصليح موصلش main». صح ولا غلط؟ وإزاي تثبت؟`, done: R`قلت غلط: main فيه نسخة بـ hash تاني، وأثبتّ بـ [[git cherry -v main audio-batch-2]] ([[-]] قدام التصليح) وبسطر [[cherry picked from]] في [[git log main]].`, sol: R`~~~bash
+git branch --contains f62ae28
+git cherry -v main audio-batch-2
+git log main --grep="cherry picked from commit f62ae28" --oneline
+~~~
+
+~~~text الناتج
+  audio-batch-2
+- f62ae28dd24bad185a9c6994976486346d797568 import: --dry-run and --manifest (numbers count in the list they came from)
++ 4234adbef0baf30652e19426f2d2ae3686fa1bf0 audio: batch 2 (waiting for the speaker to re-record c9d4)
+167a65a import: --dry-run and --manifest (numbers count in the list they came from)
+~~~
+
+- [[--contains]] بيدوّر على **الـ commit نفسه** (نفس الـ hash). الـ cherry-pick عمل commit جديد، فـ main مش «فيه» [[f62ae28]].
+- [[git cherry]] بيقارن **التغيير** (patch-id): [[-]] = نفس التغيير موجود في main.
+- [[--grep]] على سطر [[-x]]: ده ليه بنستخدم [[-x]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export HOME=$PWD GIT_CONFIG_GLOBAL=$PWD/.gc GIT_CONFIG_NOSYSTEM=1
+git config --global user.name lab; git config --global user.email lab@example.test
+git init -q r && cd r && mkdir js && echo 'var V = 1;' > js/a.js && git add . && git commit -qm one
+echo 'var V = 2;' > js/a.js
+git show HEAD:js/a.js > old.js; cat old.js; git status --short | tr '\n' ' '; echo
+git show HEAD:a.js 2>&1 | head -1
+cd js && git show HEAD:./a.js`, expect: [R`var V = 1;`, R` M js/a.js ?? old.js`, R`fatal: path 'a.js' does not exist in 'HEAD'`] },
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export HOME=$PWD GIT_CONFIG_GLOBAL=$PWD/.gc GIT_CONFIG_NOSYSTEM=1
+git config --global user.name lab; git config --global user.email lab@example.test; git config --global init.defaultBranch main
+git init -q r && cd r && echo a > f && git add f && git commit -qm base
+git switch -qc side && echo fix > fix.txt && git add fix.txt && git commit -qm "the fix" && echo wip > wip.txt && git add wip.txt && git commit -qm "waiting work"
+FIX=$(git log --format=%h -1 --grep="the fix")
+git switch -q main && git cherry-pick -x $FIX >/dev/null
+git log -1 --format=%B | grep -c "cherry picked from commit"
+git cherry main side | cut -c1 | tr '\n' ' '`, expect: [R`1`, R`- + `] },
+          ],
+        },
       ]
     }
 ]);

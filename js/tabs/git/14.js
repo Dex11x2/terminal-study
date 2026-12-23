@@ -4038,6 +4038,342 @@ echo mine >> lib/m/m.js; git commit -qam mine; git diff-tree -p lib/main HEAD:li
 echo junk > README; git add README; git read-tree --reset -u HEAD; cat README`, expect: [R`unrelated=128`, R`same-tree`, R`twice=128`, R`1 2 `, R`README lib/m/README lib/m/m.js`, R`app`, R`+mine`] },
           ],
         },
+        {
+          cmd: "دمج تصليح ثغرة في فرع ميزة، والاختبار القديم معتمد على الثغرة",
+          title: "فرع ميزة مترفع، وفرع تاني صلّح ثغرة في نفس الدالة: merge --no-ff --no-commit بدل rebase (من غير force push)، والـ conflict يتحل بالتصليح كله وسطر واحد من الميزة مش «الاتنين»، وبعدين اختبار الميزة يقع لأنه كان مكتوب على السلوك الغلط: صلّح الاختبار مش الكود",
+          learn: R`تختار [[git merge --no-ff --no-commit origin/fix/…]] لما فرعك مترفع (الـ rebase بيعيد كتابة كوميتاتك والـ push بيترفض [[non-fast-forward]] من غير [[--force]]). تقرا conflict فيه منطق أمان وتحله بمنطق مش بالسطور: التصليح كله، وترجّع من الميزة السطر اللي هي محتاجاه بس، في المكان اللي مبيتوصلّوش غير بعد التحقق. وتشغّل الاختبارين على الكود المدموج **قبل** الـ commit، وتعرف إن اختبار بيقع بعد تصليح أمان ممكن يكون هو الغلطان (كان بيستنى إن الدفعة المزوّرة تكمّل)، فتكتبه على السلوك الصح: دفعة موقّعة تظهر في المراجعة، ومزوّرة [[401]] والطلب [[pending]].`,
+          out: R`[[CONFLICT (content): Merge conflict in webhook.js]] و [[UU webhook.js]]، وبعد الحل [[test-fix: ok]] و [[AssertionError … 'pending' !== 'paid']] من [[test-wallet.js]] القديم. بعد ما الاختبار اتكتب صح: [[test-fix: ok]] و [[test-wallet: ok]]، و [[## feat/wallet...origin/feat/wallet [ahead 2]]] والـ push عادي [[b3706e3..6facc33]]. والـ rebase: [[! [rejected] try-rebase -> feat/wallet (non-fast-forward)]].`,
+          desc: R`ريبو [[shop-api]]: فرع [[feat/wallet]] (شحن رصيد، اتراجع في الـ admin) مترفع ومفتوح عليه PR. في نفس الوقت فرع [[fix/webhook-signature]] صلّح ثغرة: الـ webhook بتاع بوابة الدفع كان بيقبل أي توقيع ويكتب تحذير بس. عايز التصليح في فرع الميزة قبل ما تكمّل.
+1. **merge مش rebase:** الفرع مترفع، والـ rebase هيحتاج [[push --force]]. [[git merge --no-ff --no-commit origin/fix/webhook-signature]].
+2. **الـ conflict:** نسخة الميزة فيها [[let signatureVerified = false]] جوه الكود القديم اللي بيعدّي التوقيع الغلط، ونسخة التصليح بترفض بـ [[401]]. الحل: التصليح كله، وسطر واحد من الميزة ([[signatureVerified = true]] بعد التحقق). مش «خد الاتنين».
+3. **قبل الـ commit:** الاختبارين على الكود المدموج. اختبار الميزة وقع: كان مكتوب إن «دفعة مزوّرة تكمّل وتظهر في المراجعة»، يعني كان بيختبر الثغرة.
+4. **الحل:** الاختبار يتكتب على السلوك الصح، والكود يفضل زي ما هو.
+5. **التأكيد:** الاختبارين يعدّوا على نفس الكود المدموج، والـ push من غير force.`,
+          example: R`git merge --no-ff --no-commit origin/fix/webhook-signature
+git status --short
+git diff
+node test-fix.js && node test-wallet.js
+git commit --no-edit
+git status -sb
+git push origin feat/wallet`,
+          lines: [
+            R`ادمج التصليح وقف قبل الـ commit. [[--no-ff]]: كوميت دمج حتى لو كان ينفع fast-forward، فالتاريخ يقول «هنا دخل التصليح». [[--no-commit]]: تراجع وتشغّل الاختبارات قبل ما تقفل.`,
+            R`[[UU]] = conflict في الملف ده، [[A]] = ملف جديد من الفرع التاني دخل لوحده.`,
+            R`أثناء الدمج [[git diff]] بيعرض الـ conflict بعمودين علامات (combined diff): العمود الأول من فرعك، التاني من اللي داخل.`,
+            R`الاختبارين على الكود المدموج. [[&&]]: التاني ميشتغلش لو الأول وقع.`,
+            R`اقفل الدمج برسالته الافتراضية ([[Merge remote-tracking branch …]]).`,
+            R`[[ahead 2]]: فرعك قدام الـ remote بكوميتين (التصليح والدمج)، ومش «diverged»، فالـ push عادي.`,
+            R`push عادي: [[b3706e3..6facc33]]، من غير [[--force]] ومن غير ما حد عنده نسخة من الفرع يتأثر.`,
+          ],
+          try: R`ابني المعمل (القسم ١) وادمج، وحل الـ conflict مرة بـ «خد الاتنين» ومرة بالحل الصح. شغّل [[test-fix.js]] بعد كل مرة: الاتنين بيعدّوا؟ وإيه اللي بيفرق؟`,
+          pre: ["git/git merge --no-commit و -m و --squash", "git/git show :1: و zdiff3 و log --merge", "git/ORIG_HEAD و revert -m"],
+          teach: R`## ١. المعمل
+
+~~~js webhook.js (main: الثغرة)
+// webhook.js: the payment gateway calls this when a payment changes
+const crypto = require('crypto');
+const SECRET = 'lab-secret';
+function sign(body) { return crypto.createHmac('sha256', SECRET).update(body).digest('hex'); }
+function handle(db, body, sig) {
+  const ok = sig === sign(body);
+  if (!ok) console.log('warn: bad signature (accepted for now)');
+  const { orderId, status } = JSON.parse(body);
+  const order = db.orders[orderId];
+  if (!order) return { code: 404 };
+  order.status = status;
+  return { code: 200 };
+}
+module.exports = { handle, sign };
+~~~
+
+- [[fix/webhook-signature]] غيّر سطر واحد: [[if (!ok) return { code: 401, error: 'bad signature' };]]، وضاف [[test-fix.js]] (مزوّر = [[401]] والطلب [[pending]]).
+- [[feat/wallet]] ضاف [[let signatureVerified = false]] و [[else signatureVerified = true]] جنب نفس السطر، و [[db.review.push({ orderId, signatureVerified })]] لكل دفعة [[paid]]، واختبار:
+
+~~~js test-wallet.js (على فرع الميزة)
+// test-wallet.js: every paid top-up shows up in the admin review list
+const assert = require('assert'), { handle, sign } = require('./webhook');
+const db = { orders: { 9: { status: 'pending' } }, review: [] };
+const body = JSON.stringify({ orderId: 9, status: 'paid' });
+// step 1: a completed payment appears in review
+handle(db, body, 'forged');
+assert.strictEqual(db.orders[9].status, 'paid');
+assert.strictEqual(db.review.length, 1);
+assert.strictEqual(db.review[0].signatureVerified, false);
+console.log('test-wallet: ok');
+~~~
+
+بُص على [[handle(db, body, 'forged')]]: الاختبار بيعمل «دفعة مكتملة» بتوقيع مزوّر، ومستني إنها تتقبل. على فرع الميزة عدّى ([[warn: bad signature (accepted for now)]] ثم [[test-wallet: ok]]) لأن الثغرة موجودة.
+
+~~~text
+$ git log --oneline --graph --all
+* b3706e3 feat: wallet top-ups go to admin review
+| * 65bf793 fix: refuse callbacks with a bad signature (401)
+|/
+* fd70af8 webhook: first version
+~~~
+
+## ٢. ليه merge مش rebase هنا
+
+الـ rebase بيعيد كتابة [[b3706e3]] فوق التصليح بـ hash جديد. جرّبناه في فرع تجربة:
+
+~~~text
+$ git switch -c try-rebase b3706e3 && git rebase origin/fix/webhook-signature
+Could not apply b3706e3... # feat: wallet top-ups go to admin review
+   (same conflict, resolved the same way, git rebase --continue)
+$ git log --oneline -3
+a32f96a feat: wallet top-ups go to admin review
+65bf793 fix: refuse callbacks with a bad signature (401)
+fd70af8 webhook: first version
+$ git push origin try-rebase:feat/wallet
+ ! [rejected]        try-rebase -> feat/wallet (non-fast-forward)
+hint: Updates were rejected because a pushed branch tip is behind its remote
+~~~
+
+[[b3706e3]] بقى [[a32f96a]]، والـ remote عنده القديم، فالـ push محتاج [[--force-with-lease]]. ده بيبوّظ أي حد سحب الفرع (زميل، أو review شغال على الـ PR). الـ merge بيزوّد كوميت فوق القديم ومبيغيّرش حاجة اترفعت.
+
+## ٣. الدمج والـ conflict
+
+~~~text
+$ git merge --no-ff --no-commit origin/fix/webhook-signature; echo "exit=$?"
+Auto-merging webhook.js
+CONFLICT (content): Merge conflict in webhook.js
+Automatic merge failed; fix conflicts and then commit the result.
+exit=1
+$ git status --short
+A  test-fix.js
+UU webhook.js
+$ git diff
+@@@ -3,10 -3,8 +3,14 @@@ const crypto = require('crypto')
+  function handle(db, body, sig) {
+ +  let signatureVerified = false;
+    const ok = sig === sign(body);
+++<<<<<<< HEAD
+ +  if (!ok) console.log('warn: bad signature (accepted for now)');
+ +  else signatureVerified = true;
+++=======
++   if (!ok) return { code: 401, error: 'bad signature' };
+++>>>>>>> origin/fix/webhook-signature
+    const { orderId, status } = JSON.parse(body);
+~~~
+
+- [[let signatureVerified = false]] دخل لوحده (بره الـ conflict) لأن التصليح ملمسش السطر ده.
+- جوه الـ conflict: نسختين لنفس القرار: «التوقيع غلط، أعمل إيه؟». الميزة: «اكتب تحذير وكمّل، وعلّم إن مش متأكد». التصليح: «ارفض».
+
+## ٤. الحل بالمنطق، مش بالسطور
+
+اسأل: إيه اللي كل فرع **محتاجه** من الحتة دي؟
+- التصليح محتاج: التوقيع الغلط ميعدّيش. ده كله لازم يفضل.
+- الميزة محتاجة: [[signatureVerified]] تبقى [[true]] لما التوقيع سليم، عشان المراجعة تعرضها.
+
+~~~js webhook.js (بعد الحل)
+function handle(db, body, sig) {
+  let signatureVerified = false;
+  const ok = sig === sign(body);
+  if (!ok) return { code: 401, error: 'bad signature' };
+  signatureVerified = true;   // only reached after a good signature
+  const { orderId, status } = JSON.parse(body);
+  const order = db.orders[orderId];
+  if (!order) return { code: 404 };
+  order.status = status;
+  if (status === 'paid') db.review.push({ orderId, signatureVerified });   // wallet top-ups go to admin review
+  return { code: 200 };
+}
+~~~
+
+| الحل | النتيجة |
+|---|---|
+| «خد الاتنين» (التحذير والـ else والـ return) | بيشتغل، بس فيه سطر بيقول [[accepted for now]] وهو مش بيقبل، و [[else]] ملهاش لازمة. أول واحد يقرا الكود هيتلخبط |
+| [[git checkout --theirs webhook.js]] | الملف كله من التصليح: سطر [[db.review.push]] بتاع الميزة بيروح |
+| [[git checkout --ours webhook.js]] | الثغرة بترجع. أخطر حاجة ممكن تحصل في الدمج ده |
+| التصليح كله + سطر واحد من الميزة | ده |
+
+([[signatureVerified]] بقت دايمًا [[true]] لما توصل للمراجعة. ممكن تتشال بعدين، بس الدمج مش وقت تنضيف: أقل تغيير يخلّي الاتنين صح.)
+
+## ٥. قبل الـ commit: الاختبارين على الكود المدموج
+
+~~~text
+$ grep -c '<<<<<<<\|>>>>>>>' webhook.js
+0
+$ node test-fix.js
+test-fix: ok
+$ node test-wallet.js; echo "exit=$?"
+node:assert:152
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'pending' !== 'paid'
+
+    at Object.<anonymous> (…\shop-api\test-wallet.js:7:8)
+exit=1
+~~~
+
+اختبار الميزة وقع على السطر ٧: [[assert.strictEqual(db.orders[9].status, 'paid')]] بعد [[handle(db, body, 'forged')]]. الاختبار كان مستني إن الدفعة المزوّرة **تكمّل**. ده مش باج في الدمج: الاختبار كان بيختبر الثغرة من غير ما حد ياخد باله، والتصليح كشفه.
+
+أول رد فعل غلط: «أرجّع الكود يقبل عشان الاختبار يعدّي». اسأل: الاختبار ده **المفروض** يقول إيه؟ «كل شحن رصيد اتدفع فعلًا يظهر في المراجعة»، و «المزوّر ميغيّرش حاجة».
+
+~~~js test-wallet.js (مكتوب على السلوك الصح)
+// test-wallet.js: a paid top-up shows up in the admin review list; a forged one changes nothing
+const assert = require('assert'), { handle, sign } = require('./webhook');
+const body = JSON.stringify({ orderId: 9, status: 'paid' });
+// step 1: a real (signed) payment appears in review
+let db = { orders: { 9: { status: 'pending' } }, review: [] };
+assert.strictEqual(handle(db, body, sign(body)).code, 200);
+assert.strictEqual(db.orders[9].status, 'paid');
+assert.deepStrictEqual(db.review, [{ orderId: 9, signatureVerified: true }]);
+// step 2: a forged callback is refused, the order stays pending, nothing reaches review
+db = { orders: { 9: { status: 'pending' } }, review: [] };
+assert.strictEqual(handle(db, body, 'forged').code, 401);
+assert.strictEqual(db.orders[9].status, 'pending');
+assert.strictEqual(db.review.length, 0);
+console.log('test-wallet: ok');
+~~~
+
+- الخطوة ١ بتعمل الدفعة المكتملة **بتوقيع سليم** ([[sign(body)]]). في الحالة الأصلية (داتابيز حقيقية) الخطوة دي عملت الدفعة المكتملة بـ SQL مباشر بدل callback مزوّر.
+- الخطوة ٢ بتختبر التزوير صراحة: [[401]]، والطلب [[pending]]، والمراجعة فاضية.
+- [[db]] جديد لكل خطوة، فالخطوتين مبيأثروش في بعض.
+
+~~~text
+$ node test-fix.js && node test-wallet.js
+test-fix: ok
+test-wallet: ok
+$ git add webhook.js test-wallet.js && git commit --no-edit
+$ git log --oneline --graph --all
+*   6facc33 Merge remote-tracking branch 'origin/fix/webhook-signature' into feat/wallet
+|\
+| * 65bf793 fix: refuse callbacks with a bad signature (401)
+* | b3706e3 feat: wallet top-ups go to admin review
+|/
+* fd70af8 webhook: first version
+$ git status -sb
+## feat/wallet...origin/feat/wallet [ahead 2]
+$ git push origin feat/wallet
+   b3706e3..6facc33  feat/wallet -> feat/wallet
+~~~
+
+وللتأكيد إن الاختبار القديم هو اللي كان غلط مش الدمج: [[git show b3706e3:test-wallet.js > old-test.js && node old-test.js]] (الاختبار زي ما كان على فرع الميزة) على الكود المدموج → نفس الـ [[AssertionError]].
+
+## ٦. حاجتين من الحالة الأصلية
+
+- **اختبار وقع من غير ما يشتغل:** [[jest]] بالتوازي وقّع suite كاملة من غير ما ولا test فيها يتشغّل، ولوحدها (و بـ [[--runInBand]]) عدّت ١٥ من ١٥. السبب ما اتأكدش (غالبًا الذاكرة، Docker كان شغال). القاعدة: [[FAIL]] من غير ولا test اتشغّل تتعاد لوحدها قبل ما تحكم على الكود. (ده متعادش في المعمل.)
+- **الترتيب جوه الدالة:** في الكود الحقيقي، تسجيل الرصيد للمراجعة كان قبل رفض [[404]] و [[409]] عشان الطلبات **الموقّعة** اللي اترفضت توصل للأدمن. القاعدة نفسها: كل سطر من الميزة ليه مكان منطقي بالنسبة للتحقق: قبله ولا بعده.
+- **ملف الوثائق:** شيل السطور اللي بتقول «الثغرة لسه مفتوحة» في نفس الدمج.
+- **الـ push بعد الموافقة:** الدمج اتعمل commit محلي، واترفع بعد ما صاحب المشروع وافق.`,
+          deep: {
+            why: R`دمج تصليح أمان في فرع شغال هو المكان اللي الثغرة بترجع منه من غير ما حد يحس: [[--ours]] في conflict، أو «أرجّع السلوك القديم عشان الاختبار يعدّي». والاختبار اللي اتكتب وقت الثغرة ممكن يكون بيثبّتها.`,
+            how: R`(١) فرعك مترفع؟ merge. محلي بس؟ rebase مقبول. (٢) [[--no-ff --no-commit]]. (٣) لكل conflict: إيه اللي كل فرع محتاجه؟ التصليح كله + أقل حاجة من الميزة. (٤) [[grep]] على العلامات = ٠. (٥) **كل** الاختبارات على الكود المدموج قبل الـ commit. (٦) اختبار وقع: هل كان بيختبر السلوك الغلط؟ لو أيوه صلّح الاختبار. (٧) commit و push عادي.`,
+            when: R`أي تصليح أمان أو باج بيدخل فرع ميزة لسه شغال، خصوصًا لو الاتنين لمسوا نفس الدالة، أو اختبار وقع بعد تصليح وانت متأكد إن التصليح صح.`,
+            mistakes: R`- rebase لفرع مترفع وبعدين [[--force]].
+- «خد الاتنين» في منطق أمان.
+- [[--theirs]] أو [[--ours]] على الملف كله.
+- تعمل commit للدمج قبل ما تشغّل الاختبارات.
+- ترجّع الكود يقبل عشان الاختبار القديم يعدّي.
+- اختبار بيستخدم توقيع مزوّر عشان «يعمل دفعة مكتملة» بسرعة.
+- تحكم على الكود من suite وقعت من غير ما ولا test يشتغل.`,
+          },
+          sol: R`اتجرّب على ويندوز 11 في Git Bash (git 2.56.1، Node 24)، بريبو و remote معمل (bare) معزولين ([[HOME]] و [[GIT_CONFIG_GLOBAL]] و [[GIT_CONFIG_NOSYSTEM=1]]). جزء [[jest]] والـ ١٥/١٥ وترتيب الـ 404/409 من الحالة الأصلية ومتعادوش.`,
+          ref: [
+            { t: "git merge (--no-ff, --no-commit)", url: "https://git-scm.com/docs/git-merge" },
+            { t: "git rebase: recovering from upstream rebase", url: "https://git-scm.com/docs/git-rebase#_recovering_from_upstream_rebase" },
+            { t: "git push --force-with-lease", url: "https://git-scm.com/docs/git-push#Documentation/git-push.txt---force-with-leaseltrefnamegt" },
+            { t: "git checkout --ours / --theirs", url: "https://git-scm.com/docs/git-checkout#Documentation/git-checkout.txt---ours" },
+            { t: "Node.js assert", url: "https://nodejs.org/api/assert.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اختار:** في كل حالة merge ولا rebase؟ (أ) فرعك محلي ومحدش شافه. (ب) فرعك مترفع وعليه PR وزميل عمل review. (ج) فرعك مترفع وانت لوحدك عليه، والريبو بيمنع force push على أي فرع.`, done: R`قلت (أ) أيهم (rebase بيدّي تاريخ خطي)، (ب) merge، (ج) merge لأن الـ push بعد rebase هيترفض [[non-fast-forward]] ومفيش force.`, sol: R`إجابة نموذجية:
+
+~~~text
+(a) local only            -> rebase is fine (nobody has the old commits)
+(b) pushed + PR + review  -> merge (rebase rewrites commits others already have)
+(c) pushed, force blocked -> merge (after a rebase the push is refused)
+~~~
+
+~~~text اللي حصل في المعمل بعد rebase
+ ! [rejected]        try-rebase -> feat/wallet (non-fast-forward)
+~~~
+
+- الـ rebase بيغيّر الـ hash لكل كوميت اتنقل ([[b3706e3]] بقى [[a32f96a]]).
+- الغلطة الشائعة: [[--force]] بدل [[--force-with-lease]]؛ لو لازم، الأخير على الأقل بيرفض لو حد رفع حاجة جديدة.` },
+            { lvl: 'تطبيق', t: R`**صلّح الحل البايظ:** زميل حل الـ conflict كده، والاختبارين عدّوا. إيه المشكلة؟
+~~~js
+  const ok = sig === sign(body);
+  if (!ok) console.log('warn: bad signature (accepted for now)');
+  else signatureVerified = true;
+  if (!ok) return { code: 401, error: 'bad signature' };
+~~~`, done: R`قلت: سلوكيًا بيرفض، بس الرسالة بتكذب ([[accepted for now]] ومفيش قبول)، والـ [[else]] مكرر للمعنى، وأول تعديل جاي ممكن يشيل السطر الغلط. وكتبت الحل بالسطرين.`, sol: R`~~~js الحل
+  const ok = sig === sign(body);
+  if (!ok) return { code: 401, error: 'bad signature' };
+  signatureVerified = true;   // only reached after a good signature
+~~~
+
+~~~text الاتنين على test-fix.js
+test-fix: ok
+~~~
+
+(النسخة البايظة بتطبع [[warn: bad signature (accepted for now)]] قبل [[test-fix: ok]].)
+
+- «خد الاتنين» بيخلّي الكود صح بالصدفة: الـ return جه بعد الـ log.
+- اللوج اللي بيقول «accepted» والطلب اترفض هيضلّل أي حد بيحقق في مشكلة دفع بعدين.
+- الحل الصح سطرين، وكل سطر معناه واضح.` },
+            { lvl: 'تطبيق', t: R`**اكتب اختبار:** زوّد على [[test-wallet.js]] خطوة ٣: callback موقّع لطلب مش موجود ([[orderId: 99]]) يرجّع [[404]] ومحدش يتضاف للمراجعة.`, done: R`[[test-wallet: ok]] بالخطوة الجديدة، ولو شلت [[if (!order) return { code: 404 };]] الخطوة بتقع.`, sol: R`~~~js
+// step 3: a signed callback for an unknown order is 404 and reaches nobody
+db = { orders: {}, review: [] };
+const ghost = JSON.stringify({ orderId: 99, status: 'paid' });
+assert.strictEqual(handle(db, ghost, sign(ghost)).code, 404);
+assert.strictEqual(db.review.length, 0);
+~~~
+
+~~~text
+$ node test-wallet.js
+test-wallet: ok
+$ sed -i "s/  if (!order) return { code: 404 };//" webhook.js && node test-wallet.js 2>&1 | grep -m1 TypeError; git checkout webhook.js
+TypeError: Cannot set properties of undefined (setting 'status')
+~~~
+
+- التوقيع سليم هنا، فالاختبار بيعدّي التحقق ويوصل لفحص الطلب.
+- الاختبار ده بيقفل سؤال الترتيب: لو حد نقل [[db.review.push]] قبل فحص الطلب، الخطوة هتقع.` },
+            { lvl: 'تحدي', t: R`**قيس:** اعمل الدمج بـ [[git checkout --theirs webhook.js]] بدل الحل اليدوي، وشغّل الاختبارين (بالنسخة الجديدة من [[test-wallet.js]]). مين يقع وليه؟ ورجّع.`, done: R`[[test-fix: ok]] و [[test-wallet.js]] وقع على [[deepStrictEqual]] لأن [[db.review]] فاضي (سطر الميزة راح)، ورجّعت بـ [[git merge --abort]] و [[git checkout test-wallet.js]].`, sol: R`~~~bash
+git switch -c try-theirs b3706e3                  # the feature branch before the merge
+git merge --no-ff --no-commit origin/fix/webhook-signature
+git checkout --theirs webhook.js
+cp ../good-test.js test-wallet.js                # the corrected test from section 5
+node test-fix.js; node test-wallet.js
+git merge --abort
+git checkout test-wallet.js                      # merge --abort keeps changes that were not part of the merge
+git switch feat/wallet && git branch -D try-theirs
+~~~
+
+~~~text الناتج
+Updated 1 path from the index
+test-fix: ok
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   {
+-     orderId: 9,
+-     signatureVerified: true
+-   }
+- ]
+~~~
+
+- [[--theirs]] = الملف كله من الفرع اللي داخل. سطر [[db.review.push]] اتعمل في فرع الميزة بس، فراح.
+- اختبار التصليح عدّى، فلو كنت بتشغّل اختبار واحد كنت هتفتكر إن الدمج تمام.
+- [[git merge --abort]] بيرجّع الملفات اللي الدمج لمسها. [[test-wallet.js]] اللي نسخته بإيدك فضل [[M]] بعده، فلازم [[git checkout test-wallet.js]].` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`export HOME=$PWD GIT_CONFIG_GLOBAL=$PWD/.gc GIT_CONFIG_NOSYSTEM=1
+git config --global user.name lab; git config --global user.email lab@example.test; git config --global init.defaultBranch main
+git init -q r && cd r && printf 'a\nif (!ok) warn();\nb\n' > w.js && git add . && git commit -qm base
+git switch -qc fix && printf 'a\nif (!ok) return 401;\nb\n' > w.js && git commit -qam fix
+git switch -q main && git switch -qc feat && printf 'a\nlet v = false;\nif (!ok) warn();\nelse v = true;\nb\n' > w.js && git commit -qam feat
+git merge --no-ff --no-commit fix >/dev/null 2>&1; echo "merge=$?"
+git status --short
+printf 'a\nlet v = false;\nif (!ok) return 401;\nv = true;\nb\n' > w.js && git add w.js && git commit -q --no-edit
+git log --oneline | head -1 | cut -d' ' -f2-
+grep -c 'return 401' w.js`, expect: [R`merge=1`, R`UU w.js`, R`Merge branch 'fix' into feat`, R`1`] },
+          ],
+        },
       ],
     },
 ]);

@@ -3982,6 +3982,324 @@ exit=1
 - **فخ وقعنا فيه:** أول نسخة كانت [[grep -q "only in $live"]]، وفي Git Bash طبعت [[ok to deploy]] والسيرفر فيه [[Eid sale]]! [[mktemp -d]] رجّع [[/tmp/tmp.…]]، بس Git Bash حوّله لـ [[C:/Users/…/Temp/tmp.…]] وهو بيبعته لـ [[node]]، فـ [[node]] طبع المسار بالشكل التاني والـ [[grep]] مالقاش. الحل: ندوّر على أي [[only in]] **مش** [[only in build:]] ([[build]] مسار نسبي، بيتطبع زي ما هو). (اسم اليوزر اتشال من الناتج.)` },
           ],
         },
+        {
+          cmd: "نشر تعديل بيضيف مكتبة جديدة: الترتيب",
+          title: "تعديل فيه ملف جديد بيعمل require لمكتبة مش متسطبة: لو عملت restart قبل التثبيت السيرفر كله بيقع (Cannot find module) مش الميزة بس. الترتيب: نسخة احتياطي ← npm install --dry-run ← التثبيت ← بوابة require ← الكود ← restart ← حلقة until curl بدل sleep ← سطر لوج الميزة. وفخ: اللوج القديم لسه فيه نفس الخطأ",
+          learn: R`تشوف بعينك إن [[pm2 restart]] قبل [[npm install]] بيوقّع **السيرفر كله**: [[Error: Cannot find module 'ms']] و ١٦ إعادة تشغيل و [[errored]] و [[curl]] بـ [[000]]. وتمشي الترتيب الصح: [[node -v]]، ونسخة احتياطي للملفات و [[package.json]] و lock، و [[npm install --dry-run]] (لازم [[add]] بس، مفيش [[remove]] ولا [[change]])، والتثبيت، وبوابة [[node -e "require('ms')" && echo OK]]، وبعدين الكود والـ restart. وتستنى السيرفر بـ [[until curl -sf]] بدل [[sleep]] ثابت، وتتأكد بسطر لوج الميزة. وتعرف إن ملف لوج pm2 مبيتمسحش مع الـ restart، فتعدّ الأخطاء من آخر سطر قيام بس، أو تشغّل [[--time]].`,
+          out: R`الترتيب الغلط: [[shop | errored]] و ↺ [[16]] و [[curl: 000 exit=7]] و [[Error: Cannot find module 'ms']]. الصح: [[add ms 2.1.3]] من الـ dry run، و [[added 1 package, and audited 2 packages in 4s]]، و [[OK: ms loads]]، و [[up after ~1s]] و [[{"ok":true,…,"cacheTtl":600000}]] و [[[cache] loaded ttl=600000ms]]. والقيام البطيء: [[after sleep 3: 000 exit=7]] والحلقة [[up after ~6s more]]. واللوج: [[pm2 logs --err]] فيه [[Cannot find module]]، ومن آخر قيام [[0]].`,
+          desc: R`على سيرفر شغال (Node تحت pm2)، التعديل الجديد فيه ملف [[cache.js]] أول سطر فيه [[require("ms")]]، والمكتبة دي مش متسطبة على السيرفر.
+1. **الخطر:** [[server.js]] بيعمل [[require("./cache")]] أول ما يقوم. لو المكتبة ناقصة، البروسس بتقع قبل ما تفتح البورت، فـ **كل** الموقع بيقع، مش الميزة الجديدة بس.
+2. **الترتيب:** [[node -v]] ← نسخة احتياطي ← [[package.json]] الجديد ← [[npm install --dry-run]] ← [[npm install]] ← [[node -e "require('ms')"]] كبوابة ← الكود ← [[pm2 restart]] ← [[until curl -sf]] ← سطر اللوج بتاع الميزة.
+3. **في الحالة الأصلية:** [[curl]] بعد [[pm2 restart && sleep 25]] رجّع [[502]]: السيرفر بيشتغل بـ ts-node وبيعمل compile وهو بيقوم، و nginx لقى البورت مقفول. الحل حلقة مش رقم أكبر.
+4. **وفخ اللوج:** [[pm2 logs --err]] بعد النشر طلّع نفس الخطأ القديم كتير، لأن الملف مبيتمسحش ومفيش وقت جنب السطر. العدّ من آخر قيام قال [[0]].`,
+          example: R`npm install --dry-run
+npm install
+node -e "require('ms')" && echo "OK: ms loads"
+pm2 restart shop
+t=0; until curl -sf -o /dev/null localhost:3000/price; do sleep 1; t=$((t+1)); [ $t -ge 30 ] && { echo "NOT UP after 30s"; break; }; done; echo "up after ~$__{t}s"
+pm2 logs shop --out --lines 3 --nostream
+N=$(grep -n "\[boot\] warn" $L | tail -1 | cut -d: -f1); tail -n +$N $L | grep -c "Cannot find module"`,
+          lines: [
+            R`بيقولك [[npm install]] هيعمل إيه من غير ما يعمله: [[add ms 2.1.3]]. لو شفت [[remove]] أو [[change]] لمكتبة موجودة، وقف واعرف ليه قبل ما تكمّل. (لاحظ إنه بيطبع [[added 1 package]] في الآخر برضه، ومفيش [[node_modules]] اتعمل.)`,
+            R`التثبيت الحقيقي، والسيرفر القديم لسه شغال وميهموش (مبيقراش [[node_modules]] غير وقت القيام والـ [[require]]).`,
+            R`البوابة: Node يحمّل المكتبة من نفس الفولدر. لو فشلت متكمّلش. [[&&]] = الـ [[echo]] بس لو الـ [[require]] نجح.`,
+            R`دلوقتي بس الـ restart، والكود الجديد اتنسخ قبله مباشرة.`,
+            R`استنى لحد ما السيرفر يرد فعلًا، بحد أقصى ٣٠ ثانية. [[-f]]: [[curl]] يفشل على 4xx/5xx (زي 502 من nginx) مش بس لما مفيش اتصال.`,
+            R`آخر ٣ سطور من لوج الـ stdout: لازم تلاقي [[[cache] loaded …]] (سطر الميزة) و [[[boot] listening]].`,
+            R`عدّ الخطأ من آخر قيام بس: [[N]] = رقم آخر سطر علامة قيام في ملف الأخطاء، و [[tail -n +N]] من عنده للآخر. [[L]] = [[/root/.pm2/logs/shop-error.log]].`,
+          ],
+          try: R`في كونتينر [[node:22-alpine]] فيه pm2، شغّل سيرفر صغير، وبعدين ضيف ملف بيعمل [[require]] لمكتبة مش متسطبة واعمل restart **قبل** التثبيت. [[pm2 ls]] بيقول إيه بعد ٣ ثواني؟ و [[curl]]؟`,
+          pre: ["vps/نشر ملف يدوي بـ md5sum", "vps/تعديل موقع شغّال بأمان", "diag/ts-node تحت pm2 بيقع كل ثانية"],
+          teach: R`## ١. المعمل: سيرفر شغال تحت pm2
+
+~~~bash
+docker run --name deploy-lab -d node:22-alpine sh -c 'npm i -g pm2@5 >/tmp/pm2.log 2>&1; sleep 3600'
+docker exec -it deploy-lab sh        # then, inside: apk add curl
+~~~
+
+~~~js /srv/shop/server.js (النسخة الشغالة)
+// server.js: the running shop API
+const http = require("http");
+console.log("[boot] starting pid " + process.pid);
+http.createServer((req, res) => {
+  res.end(JSON.stringify({ ok: true, path: req.url }) + "\n");
+}).listen(3000, () => console.log("[boot] listening on 3000"));
+~~~
+
+~~~text
+# cd /srv/shop && pm2 start server.js --name shop && curl -s localhost:3000/price
+{"ok":true,"path":"/price"}
+~~~
+
+التعديل الجديد في [[/tmp/release]]: [[cache.js]] جديد، و [[server.js]] بيستخدمه، و [[package.json]] فيه المكتبة:
+
+~~~js /tmp/release/cache.js
+// cache.js: new feature, needs the "ms" package
+const ms = require("ms");
+if (!process.env.CACHE_TTL) console.error("[boot] warn: CACHE_TTL not set, using 10m");
+const TTL = ms(process.env.CACHE_TTL || "10m");
+console.log("[cache] loaded ttl=" + TTL + "ms");
+module.exports = { TTL };
+~~~
+
+~~~js /tmp/release/server.js
+// server.js: the running shop API (v2: prices are cached)
+const http = require("http");
+const { TTL } = require("./cache");
+console.log("[boot] starting pid " + process.pid);
+http.createServer((req, res) => {
+  res.end(JSON.stringify({ ok: true, path: req.url, cacheTtl: TTL }) + "\n");
+}).listen(3000, () => console.log("[boot] listening on 3000"));
+~~~
+
+~~~text /tmp/release/package.json
+{ "name": "shop", "version": "1.1.0", "private": true, "dependencies": { "ms": "^2.1.3" } }
+~~~
+
+## ٢. الترتيب الغلط: انسخ واعمل restart، وثبّت بعدين
+
+~~~text
+# cp /tmp/release/*.js . && pm2 restart shop && sleep 3
+# pm2 ls | grep shop
+| 0 | shop | default | 1.0.0 | fork | 0 | 0 | 16 | errored | 0% | 0b | root | disabled |
+# curl -s -o /dev/null -w "curl: %{http_code} exit=" localhost:3000/price; echo $?
+curl: 000 exit=7
+# grep -m1 "Cannot find module" /root/.pm2/logs/shop-error.log
+Error: Cannot find module 'ms'
+#   ... at Object.<anonymous> (/srv/shop/cache.js:2:12)
+#   code: 'MODULE_NOT_FOUND',
+~~~
+
+- [[16]] في عمود الـ restarts: pm2 حاول يقوّمه ١٦ مرة في ٣ ثواني، وكل مرة وقع في نفس السطر، فوقف وقال [[errored]].
+- [[000]] و exit [[7]]: مفيش حد على البورت. **الموقع كله واقع**، مش «الكاش مش شغال».
+- السطر [[cache.js:2:12]]: الـ [[require("ms")]]. الخطأ بيحصل وقت القيام، قبل ما أي طلب يوصل.
+
+(رجّعنا النسخة القديمة بإيدنا عشان مكانش فيه نسخة احتياطي. ده الدرس الأول.)
+
+## ٣. الترتيب الصح
+
+~~~text
+# node -v
+v22.24.0
+# B=/srv/backup/shop-$(date +%Y%m%d-%H%M%S); mkdir -p $B && cp -a server.js package.json package-lock.json $B/ && ls $B
+package-lock.json
+package.json
+server.js
+# cp /tmp/release/package.json . && npm install --dry-run
+add ms 2.1.3
+added 1 package in 4s
+# npm install
+added 1 package, and audited 2 packages in 4s
+found 0 vulnerabilities
+# node -e "require(\"ms\")" && echo "OK: ms loads"
+OK: ms loads
+# cp /tmp/release/*.js . && pm2 restart shop
+# t=0; until curl -sf -o /dev/null localhost:3000/price; do sleep 1; t=$((t+1)); [ $t -ge 30 ] && { echo "NOT UP after 30s"; break; }; done; echo "up after ~$__{t}s"
+up after ~1s
+# curl -s localhost:3000/price
+{"ok":true,"path":"/price","cacheTtl":600000}
+# pm2 logs shop --out --lines 3 --nostream
+0|shop     | [cache] loaded ttl=600000ms
+0|shop     | [boot] starting pid 499
+0|shop     | [boot] listening on 3000
+~~~
+
+| الخطوة | ليه |
+|---|---|
+| [[node -v]] | نسخة Node على السيرفر ممكن تكون أقدم من جهازك، ومكتبة جديدة ممكن تطلب نسخة أحدث |
+| النسخة الاحتياطي | لو حاجة وقعت، ترجع في ثانية بدل ما تكتب الكود القديم من الذاكرة |
+| [[package.json]] الأول | السيرفر الشغال مبيقراهوش، فنسخه آمن، والتثبيت محتاجه |
+| [[--dry-run]] | بيقولك هيضيف إيه. في الحالة الأصلية طلّع كمان باكدجات optional لويندوز وماك كانت في الـ lock من قبل، دي مش جديدة؛ المهم مفيش [[remove]] ولا [[change]] |
+| [[npm install]] | السيرفر القديم شغال طول التثبيت ومش متأثر |
+| البوابة | لو المكتبة مبتتحملش (نسخة Node، أو مكتبة native محتاجة build) هتعرف **قبل** الـ restart |
+| الكود ثم restart | آخر خطوة، وبعدها مباشرة التأكيد |
+| [[until curl]] | استنى الحقيقة مش رقم |
+| سطر الميزة | [[[cache] loaded]] = الكود الجديد هو اللي شغال فعلًا، مش القديم |
+
+## ٤. [[sleep]] ثابت ولا حلقة؟
+
+نفس السيرفر بس بيقوم في ٨ ثواني (زي ts-node وهو بيعمل compile):
+
+~~~text
+# SLOW_BOOT=8 pm2 restart shop --update-env && sleep 3 && curl -s -o /dev/null -w "after sleep 3: %{http_code} " localhost:3000/price; echo "exit=$?"
+after sleep 3: 000 exit=7
+# t=0; until curl -sf -o /dev/null localhost:3000/price; do sleep 1; t=$((t+1)); [ $t -ge 30 ] && { echo "NOT UP after 30s"; break; }; done; echo "loop: up after ~$__{t}s more"
+loop: up after ~6s more
+~~~
+
+- [[sleep 3]] ثم [[curl]]: [[000]]. لو كان قدامه nginx كان هيقول [[502]] زي الحالة الأصلية، وكنت هتفتكر إن النشر بايظ.
+- الحلقة بتسأل كل ثانية، وبتخلص أول ما يرد، وبتقف بعد ٣٠ ثانية بدل ما تلف للأبد.
+- [[--update-env]]: من غيرها pm2 بيعيد التشغيل بالمتغيرات القديمة.
+- (التأخير ده من سطر [[setTimeout(() => server.listen(…), SLOW_BOOT * 1000)]] اتضاف للمعمل بس.)
+
+ولو التحميل lazy (الميزة بتتحمّل أول ما حد يطلبها)، سطر اللوج بتاعها مش هيظهر غير بعد أول طلب حقيقي، فاعمل الطلب ده بنفسك.
+
+## ٥. فخ اللوج: الخطأ القديم لسه هناك
+
+~~~text
+# pm2 logs shop --err --lines 50 --nostream | grep -c "Cannot find module"
+2
+# grep -c "Cannot find module" /root/.pm2/logs/shop-error.log
+16
+~~~
+
+السيرفر شغال من دقايق، و [[pm2 logs]] لسه بيعرض الخطأ. ملف اللوج بيتزوّد عليه ومبيتمسحش مع الـ restart، ومفيش وقت جنب كل سطر. (والـ [[2]] بدل [[16]] لأن [[--lines 50]] بيعرض آخر ٥٠ سطر بس، وكل خطأ معاه ١٢ سطر stack.)
+
+**الإثبات:** عدّ من آخر قيام بس. [[cache.js]] بيطبع تحذير على stderr مرة مع كل قيام ([[[boot] warn: CACHE_TTL not set]])، فده علامة القيام في ملف الأخطاء نفسه:
+
+~~~text
+# L=/root/.pm2/logs/shop-error.log
+# N=$(grep -n "\[boot\] warn" $L | tail -1 | cut -d: -f1); echo "last start at line $N of $(wc -l < $L)"
+last start at line 273 of 273
+# tail -n +$N $L | grep -c "Cannot find module"
+0
+~~~
+
+- العلامة لازم تكون في **نفس الملف**: pm2 بيكتب stdout في [[shop-out.log]] و stderr في [[shop-error.log]]، فأرقام السطور مبتتقارنش بين الملفين.
+- الطريقة الأحسن من الأول: [[pm2 restart shop --time]] بيحط وقت جنب كل سطر جديد:
+
+~~~text
+# pm2 restart shop --time && tail -1 /root/.pm2/logs/shop-error.log
+2026-12-23T03:24:59: [boot] warn: CACHE_TTL not set, using 10m
+~~~
+
+- أو [[pm2 flush shop]] قبل الـ restart، بس كده بتمسح تاريخ ممكن تحتاجه.
+- وفي الحالة الأصلية: الخطأ القديم كان بيطبعه سطر اتمسح من الكود. [[grep -rn "<نص الخطأ>" src; echo $?]] → [[1]] = النص مبقاش في الكود أصلًا. و«الرسالة اختفت» مش دليل إن المشكلة اتحلت لما الكود اللي بيطبعها هو اللي اتمسح.
+
+## ٦. ارفع اللي اتغيّر بس
+
+لو الفرع ده متفرّع من main، والسيرفر عليه تعديل تاني من فرع ما اتدمجش، رفع الشجرة كلها هيرجّع التعديل التاني. ارفع الملفات المتغيرة بس، وقارن قبل وبعد:
+
+~~~text
+# cmp /tmp/release/cache.js /srv/shop/cache.js; echo "cmp exit=$?"
+/tmp/release/cache.js /srv/shop/cache.js differ: byte 76, line 3
+cmp exit=1
+# md5sum /tmp/release/server.js /srv/shop/server.js
+3a2523edbc1de12192ea1c0d70354ab5  /tmp/release/server.js
+3a2523edbc1de12192ea1c0d70354ab5  /srv/shop/server.js
+~~~
+
+(درس «نشر ملف يدوي بـ md5sum» فيه الطريقة كاملة.)
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[git pull && pm2 restart]] ثم [[npm install]] | ده الترتيب الغلط بالظبط: ١٦ وقعة و [[errored]] |
+| [[npm install]] بعد الـ restart «بسرعة» | الموقع واقع في الثواني دي كلها، وممكن التثبيت ياخد دقايق |
+| [[sleep 25]] | كان قليل في الحالة الأصلية ([[502]])، وهيبقى كتير في الأيام السريعة |
+| [[pm2 flush]] كل مرة | بيحل فخ اللوج بس بيمسح دليل ممكن تحتاجه |
+| [[npm ci]] على السيرفر | بيمسح [[node_modules]] كله ويبنيه من جديد: أنضف، بس أبطأ، ولازم يتعمل قبل الـ restart برضه |`,
+          deep: {
+            why: R`في Node، [[require]] لمكتبة ناقصة بيرمي خطأ وقت تحميل الملف، والملف بيتحمّل وقت القيام. يعني الميزة الصغيرة بتوقّع البروسس كلها، و pm2 بيعيد ويعيد لحد ما يستسلم. الترتيب هو الفرق بين «ميزة جديدة» و «الموقع واقع».`,
+            how: R`(١) [[node -v]]. (٢) نسخة احتياطي للكود و [[package.json]] و lock. (٣) [[package.json]] الجديد، و [[npm install --dry-run]]: إضافات بس. (٤) [[npm install]]. (٥) [[node -e "require('lib')" && echo OK]]. (٦) انسخ الكود اللي اتغير بس. (٧) [[pm2 restart]]. (٨) [[until curl -sf … ; do sleep 1; done]] بحد أقصى. (٩) سطر لوج الميزة، وطلب حقيقي. (١٠) الأخطاء من آخر قيام بس.`,
+            when: R`أي نشر فيه [[package.json]] اتغير (مكتبة جديدة أو نسخة جديدة)، على سيرفر مفيهوش build منفصل (مش Docker image بيتبني قبل)، خصوصًا تحت pm2 أو systemd.`,
+            mistakes: R`- restart قبل التثبيت.
+- مفيش نسخة احتياطي.
+- [[--dry-run]] من غير ما تقرا [[remove]] و [[change]].
+- [[sleep]] ثابت بدل حلقة.
+- [[curl]] من غير [[-f]] فـ [[502]] يعدّي كنجاح.
+- تصدّق [[pm2 logs]] بعد النشر وهو بيعرض أخطاء قديمة.
+- علامة القيام في ملف والخطأ في ملف تاني.
+- ترفع الشجرة كلها وترجّع تعديل حد تاني.`,
+          },
+          sol: R`اتجرّب في [[node:22-alpine]] (Node 22.24.0) و [[pm2@5]] (5.4.3) و [[ms@2.1.3]] من npm، داخل Docker على ويندوز 11. [[502]] من nginx و ts-node و [[sleep 25]] والباكدجات الـ optional لويندوز وماك من الحالة الأصلية.`,
+          ref: [
+            { t: "npm install (--dry-run)", url: "https://docs.npmjs.com/cli/commands/npm-install" },
+            { t: "npm ci", url: "https://docs.npmjs.com/cli/commands/npm-ci" },
+            { t: "PM2: log management (flush, --time)", url: "https://pm2.keymetrics.io/docs/usage/log-management/" },
+            { t: "PM2: restart strategies and --update-env", url: "https://pm2.keymetrics.io/docs/usage/restart-strategies/" },
+            { t: "Node.js modules: require and MODULE_NOT_FOUND", url: "https://nodejs.org/api/modules.html" },
+            { t: "curl --fail", url: "https://everything.curl.dev/usingcurl/returns.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**رتّب:** الخطوات دي متلخبطة: [[pm2 restart]]، [[npm install]]، [[cp code]]، [[node -e "require(...)"]]، [[npm install --dry-run]]، [[backup]]، [[until curl]]، [[node -v]]. رتّبها، وقول ليه البوابة قبل الكود.`, done: R`[[node -v]] ← backup ← [[--dry-run]] ← [[npm install]] ← البوابة ← [[cp]] ← [[restart]] ← [[until curl]]، والبوابة قبل الكود عشان لو المكتبة مبتتحملش متبقاش لسه لمست حاجة شغالة.`, sol: R`~~~text
+1 node -v
+2 backup (code + package.json + lock)
+3 cp package.json; npm install --dry-run   (adds only)
+4 npm install
+5 node -e "require('ms')" && echo OK      (gate)
+6 cp the changed code files
+7 pm2 restart shop
+8 until curl -sf ...; do sleep 1; done    (with a limit)
+~~~
+
+- قبل الخطوة ٦ مفيش أي حاجة اتغيرت في اللي السيرفر بيشغّله: [[package.json]] و [[node_modules]] مش بيتقروا غير وقت القيام.
+- لو البوابة فشلت، ترجع [[package.json]] من النسخة الاحتياطي والسيرفر ملحسّش بحاجة.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** نفذت الترتيب الغلط. إيه اللي هيطلع في [[pm2 ls]] بعد ٣ ثواني؟ ولو استنيت دقيقة؟ وإيه اللي يرجّع الموقع **بأسرع** طريقة لو عندك نسخة احتياطي؟`, done: R`قلت [[errored]] بعدد restarts كبير، وبعد دقيقة نفس الحالة (pm2 استسلم)، والأسرع: رجّع النسخة الاحتياطي و [[pm2 restart]] (أو ثبّت المكتبة وبعدين restart).`, sol: R`~~~text الناتج في المعمل بعد ٣ ثواني
+| 0 | shop | default | 1.0.0 | fork | 0 | 0 | 16 | errored | 0% | 0b | root | disabled |
+~~~
+
+~~~bash الرجوع
+cp -a /srv/backup/shop-*/server.js /srv/shop/ && rm /srv/shop/cache.js && pm2 restart shop
+curl -s localhost:3000/price
+~~~
+
+~~~text
+{"ok":true,"path":"/price"}
+~~~
+
+- [[errored]] = pm2 بطّل يحاول (عدد محاولات سريعة ورا بعض). مش هيصحى لوحده لما تثبّت المكتبة: لازم [[pm2 restart]].
+- الرجوع بالنسخة الاحتياطي ثانية واحدة. التثبيت ممكن ياخد دقايق والموقع واقع.` },
+            { lvl: 'تطبيق', t: R`**ابني:** سكربت [[wait-up.sh URL MAX]] بيستنى السيرفر بحد أقصى ويخرج بـ [[0]] لو قام و [[1]] لو لأ، ويطبع الوقت. جرّبه على سيرفر بطيء ([[SLOW_BOOT=8]]) وعلى بورت مفيش عليه حاجة.`, done: R`[[up after 9s]] و exit [[0]]، و [[NOT UP after 5s]] و exit [[1]].`, sol: R`~~~sh wait-up.sh
+#!/bin/sh
+# wait-up.sh URL MAX: wait until URL answers 2xx/3xx, at most MAX seconds
+url=$__{1:?usage: wait-up.sh URL MAX}; max=$__{2:-30}; t=0
+until curl -sf -o /dev/null --max-time 2 "$url"; do
+  t=$((t+1)); [ "$t" -ge "$max" ] && { echo "NOT UP after $__{max}s: $url"; exit 1; }
+  sleep 1
+done
+echo "up after $__{t}s: $url"
+~~~
+
+~~~text
+# SLOW_BOOT=8 pm2 restart shop --update-env >/dev/null; sh wait-up.sh http://localhost:3000/price 30; echo "exit=$?"
+up after 9s: http://localhost:3000/price
+exit=0
+# sh wait-up.sh http://localhost:3999/ 5; echo "exit=$?"
+NOT UP after 5s: http://localhost:3999/
+exit=1
+~~~
+
+- [[--max-time 2]]: كل محاولة متعلّقش لو السيرفر قبل الاتصال ومردش.
+- [[-f]]: [[502]] من nginx = فشل، يكمّل يستنى.
+- exit code عشان سكربت النشر يقرر: [[sh wait-up.sh … || { echo rollback; … }]].` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** زميل بيعدّ الأخطاء من آخر قيام كده، وطلّع [[15]] والسيرفر شغال تمام من دقايق. ليه؟
+~~~sh
+N=$(grep -n "\[boot\] starting" /root/.pm2/logs/shop-out.log | tail -1 | cut -d: -f1)
+tail -n +$N /root/.pm2/logs/shop-error.log | grep -c "Cannot find module"
+~~~`, done: R`شرحت إن [[N]] رقم سطر في ملف الـ out واتطبّق على ملف الـ error، وصلّحت بعلامة في ملف الأخطاء نفسه أو بـ [[--time]].`, sol: R`- [[[boot] starting]] بيتكتب على stdout ([[console.log]]) فبيروح [[shop-out.log]]. الخطأ على stderr فبيروح [[shop-error.log]]. السطر ٤٠ في ملف مالوش علاقة بالسطر ٤٠ في التاني.
+~~~text في المعمل
+N=18 err-lines=276
+15
+~~~
+
+- [[N=18]] من ملف الـ out (قصير)، فـ [[tail -n +18]] على ملف الأخطاء (٢٧٦ سطر) بدأ من أوله تقريبًا وعدّ أخطاء النشر الغلط القديمة كلها.
+- والعكس: لو ملف الـ out أطول، [[tail]] هيبدأ بعد آخر ملف الأخطاء ويرجّع [[0]] حتى والسيرفر بيقع. الرقم في الحالتين ملوش معنى.
+
+~~~sh المصلّح
+L=/root/.pm2/logs/shop-error.log
+N=$(grep -n "\[boot\] warn" $L | tail -1 | cut -d: -f1)
+tail -n +$__{N:-1} $L | grep -c "Cannot find module"
+~~~
+
+~~~text
+0
+~~~
+
+- العلامة ([[[boot] warn]] على stderr) في نفس ملف الخطأ.
+- [[$__{N:-1}]]: لو مفيش علامة خالص (السيرفر وقع قبل ما يطبعها) ابدأ من أول الملف بدل ما [[tail -n +]] يقع.
+- الأضمن: [[pm2 restart --time]] وتفلتر بالوقت.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`mkdir app && cd app && echo 'require("lib-that-is-missing-xyz"); console.log("never");' > cache.js
+node cache.js 2>&1 | grep -o "Cannot find module 'lib-that-is-missing-xyz'"
+node -e "require('lib-that-is-missing-xyz')" 2>/dev/null && echo "OK" || echo "gate: refused"
+printf 'old error\nCannot find module x\n[boot] warn\nfine\n' > err.log
+N=$(grep -n "\[boot\] warn" err.log | tail -1 | cut -d: -f1); echo "since start: $(tail -n +$N err.log | grep -c 'Cannot find module')"
+echo "whole file: $(grep -c 'Cannot find module' err.log)"`, expect: [R`Cannot find module 'lib-that-is-missing-xyz'`, R`gate: refused`, R`since start: 0`, R`whole file: 1`] },
+          ],
+        },
     ],
   }
 ]);

@@ -2813,6 +2813,402 @@ $ bash show-order.sh 99
 - السكربت ده بيرجع [[0]] حتى مع الغلطة: ضيف [[-v ON_ERROR_STOP=1]] لو هيتنادى من سكربت تاني.` },
           ],
         },
+        {
+          cmd: "docker pause: شغل طويل والجهاز بيسخن",
+          title: "شغل طويل جوه كونتينر (توليد صوت، تحويل فيديو، تدريب) والجهاز بيسخن: docker pause بيجمّده من غير ما يقفله و unpause بيكمّل من نفس النقطة، وسكربت حارس بيقرا الحرارة بـ nvidia-smi ويوقف ويشغّل برقمين مختلفين (hysteresis)",
+          learn: R`تفرّق بين [[docker pause]] (تجميد: البروسس موجودة والذاكرة محجوزة، ومفيش ولا تعليمة بتتنفذ) و [[docker stop]] (قفل: [[SIGTERM]] وبعد ١٠ ثواني [[SIGKILL]]، والشغل اللي في الذاكرة بيضيع). تقرا حالة الكونتينر بـ [[docker inspect -f '{{.State.Running}} {{.State.Paused}}']]، وتطلّع رقم واحد من [[nvidia-smi --query-gpu ... --format=csv,noheader,nounits]] ينفع يتقرا في سكربت، وتكتب حلقة حارس بحدّين (٨٥ يوقف، ٧٢ يكمّل) عشان متفضلش توقف وتشغّل كل دورة. وتعرف فخين حقيقيين: الحرارة بترجع بكسر عشري ([[49.38]]) و [[ [ -ge ] ]] في bash مبيقبلهوش، و [['9' -ge 85]] في PowerShell بيرجع [[True]] لأنها مقارنة نصوص.`,
+          out: R`بعد [[docker pause]]: [[paused running=true paused=true]] واللوج واقف عند [[5]] عشر ثواني، وبعد [[unpause]] كمّل [[6]] [[7]] [[8]]. و [[docker stop]] أخد [[10.4s]] وخرج بـ [[exit=137]]، وبعد [[start]] العد رجع من [[1]]. والحارس: [[88°C >= 85 -> paused]] ثم [[80°C paused=true]] ثم [[70°C <= 72 -> resumed]] ثم [[job-lab finished]]، والشغل خلص كامل ([[step 12]]) في ١٨ ثانية بدل ١٢.`,
+          desc: R`عندك شغل بياخد ساعات جوه كونتينر بيستخدم كارت الشاشة (توليد صوت أو صور، تحويل فيديو، تدريب موديل)، وكارت لابتوب وصل ٨٣ درجة لأن شغلين تقال شغالين مع بعض. عايز تحمي الجهاز **من غير ما تخسر الشغل اللي اتعمل**.
+1. **الأداة:** [[docker pause NAME]] بيجمّد كل البروسس اللي جوه الكونتينر (cgroup freezer): مفيش CPU ولا GPU بيتصرف منها، بس هي لسه موجودة بذاكرتها. [[docker unpause NAME]] بيكمّلها من نفس التعليمة.
+2. **القراية:** [[nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits]] بيطبع رقم بس.
+3. **الحارس:** حلقة كل ٣٠ ثانية: لو الحرارة ≥ ٨٥ والكونتينر شغال → pause. لو ≤ ٧٢ وهو متجمّد → unpause. ولو الكونتينر خلص → الحارس يخلص.
+4. **ليه رقمين:** برقم واحد، الحرارة بتتذبذب حواليه (٨٤، ٨٦، ٨٤...) فالكونتينر يقف ويشتغل كل دورة.
+5. **والأهم من السكربت:** شغل واحد تقيل في المرة.`,
+          example: R`nvidia-smi --query-gpu=temperature.gpu,utilization.gpu,power.draw --format=csv,noheader,nounits
+docker pause job-lab
+docker inspect -f '{{.State.Running}} {{.State.Paused}}' job-lab
+docker unpause job-lab
+FAKE_TEMP_FILE=temp.txt EVERY=2 bash heat-guard.sh job-lab
+# Windows (PowerShell):
+[double](nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | Select-Object -First 1) -ge 85`,
+          lines: [
+            R`تلات أرقام مفصولة بفاصلة: الحرارة، ونسبة استخدام الكارت، والوات. [[noheader]] من غير سطر العناوين، و [[nounits]] من غير [[%]] و [[W]]، فالسطر ينفع يتقسم في سكربت. على الجهاز ده: [[49.34, 0, 12.68]].`,
+            R`جمّد كل اللي جوه الكونتينر. مبيطبعش غير اسمه. البروسس فاضلة والذاكرة (والـ VRAM) محجوزة.`,
+            R`حالتين في سطر: [[true true]] = متجمّد، [[true false]] = شغال، [[false false]] = خلص. لاحظ إن [[Running]] بيفضل [[true]] وهو متجمّد.`,
+            R`كمّل من نفس النقطة. لو مكانش متجمّد: [[is not paused]] و exit [[1]].`,
+            R`الحارس في المعمل: الحرارة من ملف بتغيّره بإيدك بدل الكارت، وكل ٢ ثانية بدل ٣٠.`,
+            R`نفس القراية من PowerShell: [[[double]]] بيحوّل النص لرقم قبل المقارنة. من غيره المقارنة نصوص وبتغلط (القسم ٦).`,
+          ],
+          try: R`شغّل كونتينر بيعدّ كل ثانية، واعمله [[pause]] عشر ثواني، وقارن [[docker logs --tail 2]] قبل وبعد. وبعدين اعمله [[stop]] و [[start]]: العد كمّل ولا رجع من الأول؟`,
+          pre: ["docker/ps / stop / start / rm", "docker/inspect / stats", "bash/while read"],
+          teach: R`## ١. المعمل: كونتينر بيعدّ
+
+~~~bash
+docker run -d --name counter-lab ubuntu:24.04 sh -c 'i=0; while true; do i=$((i+1)); echo "$(date +%T) $i"; sleep 1; done'
+~~~
+
+ده بديل الشغل الطويل: كل ثانية بيطبع رقم أكبر. لو العد كمّل بعد التجميد من نفس الرقم، يبقى الشغل مضاعش.
+
+## ٢. [[pause]] و [[unpause]]
+
+~~~text
+$ docker pause counter-lab
+counter-lab
+$ docker inspect -f '{{.State.Status}} running={{.State.Running}} paused={{.State.Paused}}' counter-lab
+paused running=true paused=true
+$ docker logs --tail 2 counter-lab
+02:29:39 4
+02:29:40 5
+$ sleep 10; docker logs --tail 2 counter-lab        # ten seconds later
+02:29:39 4
+02:29:40 5
+$ docker unpause counter-lab; sleep 3; docker logs --tail 4 counter-lab
+counter-lab
+02:29:51 6
+02:29:52 7
+02:29:53 8
+02:29:54 9
+~~~
+
+- عشر ثواني ومفيش ولا سطر: البروسس مبتاخدش ولا لحظة CPU.
+- بعد [[unpause]] كمّل من [[6]]، مش من [[1]]. حتى الـ [[sleep 1]] اللي كان في نصه اتجمّد وكمّل.
+- [[Status]] = [[paused]] بس [[Running]] = [[true]]: البروسس عايشة.
+
+**من جوه بيحصل إيه:** دوكر بيحط كل بروسس الكونتينر في cgroup، والـ kernel عنده «freezer» للـ cgroup: بيوقف جدولة كل البروسس دي مرة واحدة. مفيش إشارة بتوصلها، فالبرنامج مبيعرفش إنه اتوقف ومش محتاج يكون مكتوب بحيث يكمّل لوحده. التمن: الذاكرة (والـ VRAM بتاعة الكارت) بتفضل محجوزة طول التجميد.
+
+## ٣. الأخطاء الحقيقية وهو متجمّد
+
+~~~text
+$ docker pause counter-lab        # already paused
+Error response from daemon: container 49e2afccd966... is already paused
+$ docker exec counter-lab echo hi
+Error response from daemon: Container counter-lab is paused, unpause the container before exec
+$ docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}}' counter-lab
+counter-lab cpu=0.00% mem=3.133MiB / 15.33GiB
+$ docker unpause counter-lab; docker unpause counter-lab
+counter-lab
+Error response from daemon: Container 49e2afccd966... is not paused
+~~~
+
+- [[pause]] مرتين أو [[unpause]] مرتين = exit [[1]]. عشان كده الحارس بيقرا الحالة الأول.
+- [[exec]] ممنوع: مش هتعرف تدخل تشوف إيه اللي جوه وهو متجمّد.
+- [[stats]]: CPU صفر والذاكرة زي ما هي.
+
+## ٤. وليه مش [[docker stop]]؟
+
+~~~text
+$ time docker stop counter-lab
+counter-lab
+real	0m10.401s
+$ docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}}' counter-lab
+exited exit=137
+$ docker start counter-lab; sleep 2; docker logs --tail 3 counter-lab
+02:30:16 1
+02:30:17 2
+02:30:18 3
+~~~
+
+- [[stop]] بيبعت [[SIGTERM]] ويستنى ١٠ ثواني، وبعدين [[SIGKILL]]. الـ [[sh]] هنا PID 1 ومبيردش على [[SIGTERM]]، فاتقتل بعد ١٠ ثواني: [[137]] = ١٢٨ + ٩ (SIGKILL).
+- بعد [[start]] العد رجع من [[1]]: البرنامج اتشغل من الأول. أي شغل في الذاكرة ضاع.
+- [[stop]] ينفع بس لو البرنامج بيحفظ تقدّمه ويكمّل لوحده (checkpoint، أو ملف «اللي خلص»).
+
+| | [[pause]] | [[stop]] |
+|---|---|---|
+| البروسس | موجودة ومتجمّدة | اتقفلت |
+| الذاكرة و VRAM | محجوزة | اتفضت |
+| الرجوع | [[unpause]] من نفس التعليمة | [[start]] من الأول |
+| البرنامج يحتاج يعمل حاجة؟ | لأ | يحفظ تقدّمه |
+| مناسب لـ | وقفة دقايق (الحرارة تنزل) | وقفة طويلة، أو محتاج الذاكرة |
+
+## ٥. قراية الحرارة: رقم ينفع يتقرا
+
+~~~text
+$ nvidia-smi --query-gpu=temperature.gpu,utilization.gpu,power.draw --format=csv
+temperature.gpu, utilization.gpu [%], power.draw [W]
+49.34, 0 %, 12.68 W
+$ nvidia-smi --query-gpu=temperature.gpu,utilization.gpu,power.draw --format=csv,noheader,nounits
+49.34, 0, 12.68
+~~~
+
+[[nvidia-smi --help-query-gpu]] بيعرض كل الأسماء اللي ينفع تطلبها (زي [[memory.used]] و [[fan.speed]]). ولو عندك أكتر من كارت، كل كارت في سطر، فـ [[head -1]] أو [[-i 0]].
+
+**الفخ:** الحرارة هنا رجعت [[49.34]] بكسر عشري (نسخ قديمة من الدرايفر كانت بترجع رقم صحيح). و bash مبيقارنش كسور:
+
+~~~text
+$ t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1)
+$ [ "$t" -ge 85 ]; echo "exit=$?"
+/usr/bin/bash: line 1: [: 49.38: integer expected
+exit=2
+$ t=$__{t%%.*}; [ "$t" -ge 85 ]; echo "exit=$?"
+exit=1
+~~~
+
+exit [[2]] = «الاختبار نفسه غلط»، مش «لأ». وفي [[if]] ده بيتعامل زي «لأ» فالحارس **عمره ما هيوقف حاجة** وهيطبع غلط كل دورة. ([[integer expected]] من bash 5.3 في Git Bash؛ bash 5.2 على Ubuntu بيقول [[integer expression expected]].) الحل: [[cut -d. -f1]] أو [[$__{t%%.*}]] يشيل الكسر.
+
+## ٦. الحارس
+
+~~~bash heat-guard.sh
+#!/bin/bash
+# heat-guard.sh NAME: pause the container when the GPU is hot, unpause when it cools, exit when it finishes
+name=$__{1:?usage: heat-guard.sh CONTAINER}
+HOT=$__{HOT:-85} COOL=$__{COOL:-72} EVERY=$__{EVERY:-30}
+temp() {   # one number. Real GPU: nvidia-smi; lab: a file you edit by hand
+  if [ -n "$FAKE_TEMP_FILE" ]; then cat "$FAKE_TEMP_FILE"
+  else nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1 | cut -d. -f1; fi
+}
+while true; do
+  state=$(docker inspect -f '{{.State.Running}} {{.State.Paused}}' "$name" 2>/dev/null) || { echo "$(date +%T) $name is gone"; exit 0; }
+  set -- $state
+  [ "$1" = true ] || { echo "$(date +%T) $name finished"; exit 0; }
+  t=$(temp)
+  if [ "$t" -ge "$HOT" ] && [ "$2" = false ]; then
+    docker pause "$name" >/dev/null && echo "$(date +%T) $t°C >= $HOT -> paused"
+  elif [ "$t" -le "$COOL" ] && [ "$2" = true ]; then
+    docker unpause "$name" >/dev/null && echo "$(date +%T) $t°C <= $COOL -> resumed"
+  else
+    echo "$(date +%T) $t°C paused=$2"
+  fi
+  sleep "$EVERY"
+done
+~~~
+
+- [[$__{1:?usage…}]]: من غير اسم كونتينر يقف برسالة بدل ما يلف على لا شيء.
+- [[HOT=$__{HOT:-85}]]: الحدود من متغيرات البيئة، بقيم افتراضية.
+- [[temp()]]: لو [[FAKE_TEMP_FILE]] متظبط يقرا منه (المعمل)، وإلا من الكارت.
+- [[docker inspect … || exit 0]]: لو الكونتينر اتمسح، الحارس يخلص بدل ما يفضل يطبع أخطاء.
+- [[set -- $state]] بيقسّم [[true false]] لـ [[$1]] و [[$2]].
+- الشرطين: [[pause]] بس لو شغال، و [[unpause]] بس لو متجمّد، فمفيش [[already paused]].
+- وبين ٧٢ و ٨٥ مبيعملش حاجة: يفضل على حالته.
+
+## ٧. الحارس شغال: الشغل خلص كامل
+
+~~~bash
+echo 60 > temp.txt
+docker run -d --name job-lab ubuntu:24.04 sh -c 'i=0; while [ $i -lt 12 ]; do i=$((i+1)); echo "step $i"; sleep 1; done'
+(sleep 3; echo 88 > temp.txt; sleep 4; echo 80 > temp.txt; sleep 4; echo 70 > temp.txt) &
+FAKE_TEMP_FILE=temp.txt EVERY=2 bash heat-guard.sh job-lab; echo "guard exit=$?"
+~~~
+
+~~~text
+04:30:33 60°C paused=false
+04:30:35 60°C paused=false
+04:30:38 88°C >= 85 -> paused
+04:30:40 80°C paused=true
+04:30:42 80°C paused=true
+04:30:45 70°C <= 72 -> resumed
+04:30:47 70°C paused=false
+04:30:49 70°C paused=false
+04:30:52 job-lab finished
+guard exit=0
+$ docker logs job-lab | tr '\n' ' '
+step 1 step 2 step 3 step 4 step 5 step 6 step 7 step 8 step 9 step 10 step 11 step 12
+$ docker inspect -f '{{.State.StartedAt}} {{.State.FinishedAt}}' job-lab
+2026-12-23T02:30:33.083939291Z 2026-12-23T02:30:51.278658523Z
+~~~
+
+- عند [[80°C]] فضل متجمّد: لسه فوق ٧٢. ده الـ hysteresis.
+- الـ ١٢ خطوة كلهم اتعملوا، والوقت ١٨ ثانية بدل ١٢: الـ ٦–٧ ثواني بتوع التجميد.
+- لاحظ: الوقت في الحارس [[04:30]] (ساعة الجهاز) وفي [[docker inspect]] [[02:30…Z]] (UTC). نفس اللحظة.
+
+## ٨. ليه حدّين: من غيرهم بيرفرف
+
+نفس الحرارة بتتذبذب [[86]] [[84]] [[86]] [[84]]، مرة بحدّين قريبين (٨٥ و ٨٤) ومرة بالحدّين الصح:
+
+~~~text
+== COOL=84
+04:31:06 86°C >= 85 -> paused
+04:31:09 84°C <= 84 -> resumed
+04:31:11 86°C >= 85 -> paused
+04:31:14 84°C <= 84 -> resumed
+04:31:16 86°C >= 85 -> paused
+== COOL=72
+04:31:18 86°C >= 85 -> paused
+04:31:21 84°C paused=true
+04:31:23 86°C paused=true
+04:31:25 84°C paused=true
+04:31:27 86°C paused=true
+~~~
+
+الأولى: وقف واشتغل كل دورة، فالكارت عمره ما بيبرد بجد، والشغل بيتقطع على الفاضي. التانية: وقف مرة واحدة واستنى لحد ما الحرارة تنزل فعلًا. ده نفس اللي بيعمله ترموستات التكييف.
+
+## ٩. على ويندوز من PowerShell: فخ المقارنة
+
+~~~text pwsh 7.7.1 (و powershell 5.1 نفس النتيجة)
+PS> $t = [double](nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | Select-Object -First 1); "$t -> $($t -ge 85)"
+49.38 -> False
+PS> '9' -ge 85
+True
+PS> '100.5' -ge 85
+False
+PS> [double]'100.5' -ge 85
+True
+~~~
+
+ناتج أي برنامج خارجي في PowerShell **نص**. ولو الشمال نص، [[-ge]] بيقارن نصوص حرف بحرف: [['9']] أكبر من [['85']] لأن ٩ > ٨، و [['100.5']] أصغر لأن ١ < ٨. يعني حارس من غير [[[double]]] كان هيوقف الشغل على ٩ درجات ويسيبه على ١٠٠. الحل: حوّل لرقم قبل أي مقارنة.
+
+## ١٠. الحالة الأصلية
+
+كارت لابتوب وصل ٨٣ درجة وتوليد صوت وتحويل فيديو شغالين مع بعض. اتوقفوا، وبعدها شغل واحد في المرة ومعاه الحارس. السكربت حماية، مش بديل إنك متشغّلش شغلين تقال على كارت واحد.
+
+| البديل | ليه لأ |
+|---|---|
+| [[docker stop]] لما يسخن | الشغل اللي في الذاكرة بيضيع والبرنامج يبدأ من الأول |
+| [[--cpus]] أو حدود موارد | بتحدد CPU مش GPU، والكارت بيسخن برضه |
+| حد واحد (٨٥) | بيرفرف: يوقف ويشتغل كل دورة |
+| تسيب الكارت يحمي نفسه | الكارت بيبطّأ نفسه (thermal throttling) لما يسخن، بس ده على حساب عمره ومروحة شغالة على الآخر ساعات |`,
+          deep: {
+            why: R`الشغل الطويل غالي: ساعات من توليد أو تحويل. لو وقّفته بـ [[stop]] بتخسره، ولو سيبته الجهاز بيسخن. [[pause]] بيدّيك وقفة من غير خسارة، والحارس بيعملها لوحده وانت نايم.`,
+            how: R`(١) شغّل الشغل في كونتينر باسم ([[--name]]). (٢) اقرا الحرارة رقم صحيح ([[nvidia-smi … nounits | head -1 | cut -d. -f1]]). (٣) حلقة: [[docker inspect]] للحالة، و [[pause]] فوق الحد العالي لو شغال، و [[unpause]] تحت الحد الواطي لو متجمّد. (٤) الحارس يخلص لما الكونتينر يخلص. (٥) جرّبه الأول بحرارة وهمية من ملف عشان تشوف كل فرع.`,
+            when: R`أي شغل طويل في كونتينر على جهاز بيسخن (لابتوب، جهاز في أوضة حرّ)، أو لما محتاج الجهاز دقايق لحاجة تانية من غير ما توقف الشغل، أو تجمّد كونتينر بيعمل مشكلة عشان تفحص الحالة من برّه (بس [[exec]] مش هيشتغل وهو متجمّد).`,
+            mistakes: R`- [[stop]] بدل [[pause]] وبعدين تكتشف إن الشغل بدأ من الأول.
+- حد واحد بدل اتنين فالكونتينر بيرفرف.
+- تقارن [[49.38]] بـ [[-ge]] في bash: exit [[2]] والحارس مبيعملش حاجة.
+- في PowerShell تقارن ناتج [[nvidia-smi]] من غير [[[double]]].
+- [[pause]] من غير ما تشيك الحالة: [[already paused]].
+- تنسى إن الذاكرة محجوزة وهو متجمّد، فتشغّل حاجة تانية على الكارت وتلاقيه مليان.
+- حارس بيلف للأبد بعد ما الشغل خلص.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: Docker Desktop بكونتينرات [[ubuntu:24.04]]، والحارس من Git Bash (bash 5.3)، و [[nvidia-smi]] 621.47 على كارت لابتوب حقيقي (الحرارة ٤٩ وقتها، فالـ pause بالحرارة الحقيقية متجرّبش، وكل فروع الحارس اتجرّبت بالملف الوهمي)، و pwsh 7.7.1 و powershell 5.1. رسالة bash 5.2 من [[docker run --rm ubuntu:24.04]]. الـ ٨٣ درجة والشغلين من الحالة الأصلية.`,
+          ref: [
+            { t: "docker container pause", url: "https://docs.docker.com/reference/cli/docker/container/pause/" },
+            { t: "docker container unpause", url: "https://docs.docker.com/reference/cli/docker/container/unpause/" },
+            { t: "docker container stop (SIGTERM then SIGKILL)", url: "https://docs.docker.com/reference/cli/docker/container/stop/" },
+            { t: "Linux kernel: cgroup freezer", url: "https://docs.kernel.org/admin-guide/cgroup-v1/freezer-subsystem.html" },
+            { t: "nvidia-smi documentation (--query-gpu, --format)", url: "https://docs.nvidia.com/deploy/nvidia-smi/index.html" },
+            { t: "about_Comparison_Operators (left operand type decides)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_comparison_operators" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**فرّق:** كونتينر بيعدّ وصل [[5]]. إيه اللي هيطلع في [[docker logs --tail 1]] بعد: (أ) [[pause]] و [[unpause]]، (ب) [[stop]] و [[start]]؟ وإيه exit code الـ [[stop]] لو البرنامج مبيردش على [[SIGTERM]]؟`, done: R`قلت (أ) يكمّل [[6]]، (ب) يبدأ من [[1]]، والـ exit [[137]] بعد ١٠ ثواني، وجرّبتهم.`, sol: R`~~~bash
+docker run -d --name c ubuntu:24.04 sh -c 'i=0; while true; do i=$((i+1)); echo $i; sleep 1; done'
+sleep 5; docker pause c; sleep 5; docker unpause c; sleep 1; docker logs --tail 1 c
+time docker stop c; docker inspect -f 'exit={{.State.ExitCode}}' c
+docker start c >/dev/null; sleep 1; docker logs --tail 1 c
+docker rm -f c
+~~~
+
+~~~text الناتج (من التشغيل في الدرس)
+6                 <- after unpause: continues
+real	0m10.401s
+exit=137
+1                 <- after stop + start: from the beginning
+~~~
+
+- [[pause]] تجميد، فالعد بيكمّل. [[stop]] قفل، و [[start]] بيشغّل الأمر من أوله.
+- [[137]] = ١٢٨ + ٩: اتقتل بـ [[SIGKILL]] بعد مهلة الـ ١٠ ثواني لأن [[sh]] كـ PID 1 مبيردش على [[SIGTERM]].
+- ([[docker logs]] بعد [[start]] بيعرض اللوج القديم والجديد مع بعض، فـ [[--tail 1]] هو اللي بيوريك آخر رقم.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** الحارس ده عمره ما وقف الكونتينر، والكارت وصل ٩٠. ليه؟ شغّل السطرين وصلّحهم.
+~~~bash
+t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1)
+if [ "$t" -ge 85 ]; then docker pause job; fi
+~~~`, done: R`شفت [[integer expected]] (أو [[integer expression expected]]) و exit [[2]]، وصلّحت بـ [[cut -d. -f1]] أو [[$__{t%%.*}]].`, sol: R`~~~text البايظ (حط 90.5 مكان الكارت عشان تجرّب)
+$ t=90.5; if [ "$t" -ge 85 ]; then echo PAUSE; else echo "no pause"; fi
+/usr/bin/bash: line 1: [: 90.5: integer expected
+no pause
+~~~
+
+~~~bash المصلّح
+t=$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | head -1 | cut -d. -f1)
+if [ "$t" -ge 85 ]; then docker pause job; fi
+~~~
+
+~~~text
+$ t=90.5; t=$__{t%%.*}; if [ "$t" -ge 85 ]; then echo PAUSE; else echo "no pause"; fi
+PAUSE
+~~~
+
+- [[nvidia-smi]] الجديد بيرجع الحرارة بكسر ([[49.38]]). [[ [ -ge ] ]] في bash للأعداد الصحيحة بس، فبيرجع [[2]] (غلط في الاختبار)، و [[if]] بيعامله زي «لأ».
+- [[$__{t%%.*}]]: شيل من أول [[.]] للآخر. أو [[cut -d. -f1]] في نفس الـ pipe.
+- لو محتاج الكسر فعلًا: [[awk -v t="$t" 'BEGIN{exit !(t>=85)}']].
+- الغلطة الشائعة: تختبر السكربت بحرارة وهمية رقم صحيح (زي [[88]]) فيعدّي، وعلى الكارت الحقيقي يفشل.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** في PowerShell: [[$t = nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits]] ثم [[if ($t -ge 85) { 'pause' }]]. الحارس هيعمل إيه لو الحرارة [[9]]؟ ولو [[100.5]]؟ وصلّحه.`, done: R`توقّعت إنه يوقف على ٩ ويسيب ١٠٠٫٥، وشفت [['9' -ge 85]] = [[True]]، وصلّحت بـ [[[double]]].`, sol: R`~~~text
+PS> '9' -ge 85
+True
+PS> '100.5' -ge 85
+False
+PS> [double]'100.5' -ge 85
+True
+~~~
+
+~~~powershell المصلّح
+$t = [double](nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | Select-Object -First 1)
+if ($t -ge 85) { docker pause job }
+~~~
+
+- ناتج أي أمر خارجي في PowerShell نص. نوع الطرف **الشمال** هو اللي بيحدد نوع المقارنة، فـ [['9' -ge 85]] بقت مقارنة نصوص: [['9']] و [['85']] حرف بحرف، و ٩ > ٨.
+- [[[double]]] بيحوّل [['49.38']] لرقم. ([[[int]]] كمان بيشتغل بس بيقرّب: [[[int]'84.6']] = [[85]].)
+- [[Select-Object -First 1]]: لو فيه كارتين الناتج مصفوفة نصوص، و [[[double]]] على مصفوفة بيقع بـ [[Cannot convert the "System.Object[]" value of type "System.Object[]" to type "System.Double".]]` },
+            { lvl: 'تحدي', t: R`**ابني وقيس:** شغّل [[heat-guard.sh]] بحرارة وهمية بتتذبذب [[86]] [[84]] كل ٢ ثانية، مرة بـ [[COOL=84]] ومرة بـ [[COOL=72]]. عدّ مرات [[paused]] و [[resumed]] في كل مرة واشرح الفرق.`, done: R`[[COOL=84]]: ٣ pause و ٢ resume في ١١ ثانية. [[COOL=72]]: pause واحد وفضل متجمّد.`, sol: R`~~~bash
+for cool in 84 72; do
+  echo "== COOL=$cool"; echo 86 > temp.txt
+  docker run -d --name job-lab ubuntu:24.04 sleep 11 >/dev/null
+  (for v in 84 86 84 86 84; do sleep 2; echo $v > temp.txt; done) &
+  FAKE_TEMP_FILE=temp.txt EVERY=2 COOL=$cool timeout 11 bash heat-guard.sh job-lab
+  wait; docker rm -f job-lab >/dev/null
+done
+~~~
+
+~~~text الناتج
+== COOL=84
+04:31:06 86°C >= 85 -> paused
+04:31:09 84°C <= 84 -> resumed
+04:31:11 86°C >= 85 -> paused
+04:31:14 84°C <= 84 -> resumed
+04:31:16 86°C >= 85 -> paused
+== COOL=72
+04:31:18 86°C >= 85 -> paused
+04:31:21 84°C paused=true
+04:31:23 86°C paused=true
+04:31:25 84°C paused=true
+04:31:27 86°C paused=true
+~~~
+
+- بحدّين جنب بعض، أي ذبذبة صغيرة بتعدّي الاتنين، فالكونتينر بيقف ويشتغل كل دورة والكارت مبيبردش.
+- بمسافة ١٣ درجة، الذبذبة جوه المسافة ومبتغيّرش حاجة. ده الـ hysteresis.
+- [[timeout 11]]: الحارس كان هيخلص لوحده لما [[sleep 11]] يخلص، بس الكونتينر متجمّد فالـ sleep بتاعه واقف؛ [[timeout]] بيقطع التجربة.
+- [[wait]] يستنى الـ subshell اللي بيغيّر الحرارة قبل اللفة الجاية.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[nvidia-smi --help-query-gpu]] هات اسمين: الذاكرة المستخدمة على الكارت، وسرعة المروحة. وزوّد الحارس يطبع الذاكرة جنب الحرارة. ليه الذاكرة مبتنزلش وهو متجمّد؟`, done: R`لقيت [[memory.used]] و [[fan.speed]]، والحارس بيطبع سطر زي [[04:35:33 46°C 283MiB paused=false]]، وشرحت إن البروسس لسه حاجزة الـ VRAM.`, sol: R`~~~bash
+nvidia-smi --help-query-gpu | grep -E '^"(memory.used|fan.speed)"'
+nvidia-smi --query-gpu=temperature.gpu,memory.used --format=csv,noheader,nounits
+~~~
+
+~~~text الناتج على جهاز الدرس (ومعاهم fan.speed في نفس الطلب)
+"fan.speed"
+"memory.used"
+46.47, 283, [N/A]
+~~~
+
+(على اللابتوب ده المروحة بيتحكم فيها الجهاز مش الكارت، فـ [[fan.speed]] بيرجع [[[N/A]]]. وأي سكربت بيقرا رقم لازم يستحمل [[[N/A]]].)
+
+وفي الحارس:
+
+~~~bash
+read -r t mem <<< "$(nvidia-smi --query-gpu=temperature.gpu,memory.used --format=csv,noheader,nounits | head -1 | tr -d ',')"
+echo "$(date +%T) $__{t%%.*}°C $__{mem}MiB paused=$2"
+~~~
+
+~~~text
+04:35:33 46°C 283MiB paused=false
+~~~
+
+- [[tr -d ',']] يشيل الفاصلة، و [[read -r t mem]] ياخد الرقمين.
+- الذاكرة مبتنزلش وهو متجمّد لأن البروسس لسه عايشة وحاجزاها. لو محتاج الذاكرة لحاجة تانية، [[pause]] مش الحل: لازم البرنامج يقفل ([[stop]]) ويكمّل بعدين من checkpoint.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`t=49.38; [ "$t" -ge 85 ] 2>/dev/null; echo "rc=$?"
+t=$__{t%%.*}; [ "$t" -ge 85 ]; echo "rc=$?"
+t=90.5; t=$__{t%%.*}; [ "$t" -ge 85 ] && echo PAUSE`, expect: [R`rc=2`, R`rc=1`, R`PAUSE`] },
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`pwsh`, run: R`"str9=$('9' -ge 85)"
+"str100=$('100.5' -ge 85)"
+"num100=$([double]'100.5' -ge 85)"`, expect: [R`str9=True`, R`str100=False`, R`num100=True`] },
+            { os: [R`ubuntu`], sh: R`bash`, timeout: 180, run: R`docker run -d --name ci-pause alpine:3.20 sleep 60 >/dev/null
+docker pause ci-pause >/dev/null
+docker inspect -f 'running={{.State.Running}} paused={{.State.Paused}}' ci-pause
+docker exec ci-pause true 2>&1 | grep -o 'is paused, unpause the container before exec'
+docker unpause ci-pause >/dev/null
+docker inspect -f 'paused={{.State.Paused}}' ci-pause
+docker rm -f ci-pause >/dev/null`, expect: [R`running=true paused=true`, R`is paused, unpause the container before exec`, R`paused=false`] },
+          ],
+        },
       ]
     }
 ]);
