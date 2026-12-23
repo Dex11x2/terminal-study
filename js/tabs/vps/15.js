@@ -3341,7 +3341,7 @@ git archive HEAD public server.js | tar x -C /tmp/bundle
 tar czf shop-c293a1c.tgz -C /tmp/bundle . && sha256sum shop-c293a1c.tgz > shop-c293a1c.tgz.sha256
 ssh shop 'cd /srv/incoming && sha256sum -c shop-c293a1c.tgz.sha256'
 ssh shop 'tar czf /srv/backup-before-c293a1c.tgz -C /srv shop && tar xzf /srv/incoming/shop-c293a1c.tgz -C /srv/shop'
-printf '%s\n' "$KEY" | ssh shop 'read -r T; sed -i "s|^SECRET=.*|SECRET=$T|" /srv/shop/.env'`,
+printf '%s\n' "$KEY" | ssh shop 'cd /srv/shop && read -r T && { grep -v "^SECRET=" .env; printf "SECRET=%s\n" "$T"; } > .env.new && chmod 600 .env.new && mv .env.new .env'`,
           lines: [
             R`على السيرفر: [[tar cf -]] = اعمل أرشيف واكتبه على stdout، و [[--exclude]] **قبل** [[.]]. الأرشيف بيعدّي على ssh، وعندك [[tar xf - -C /tmp/live]] بيفكّه في فولدر مؤقت.`,
             R`السكربت: لكل ملف في النسخة الحية، أحدث commit من آخر ١٠ الملف مطابق له (من غير اعتبار لـ CRLF).`,
@@ -3349,7 +3349,7 @@ printf '%s\n' "$KEY" | ssh shop 'read -r T; sed -i "s|^SECRET=.*|SECRET=$T|" /sr
             R`[[tar czf … -C /tmp/bundle .]] = باكدج مضغوط، المسارات فيه بتبدأ من جوه الفولدر. واسمه فيه الـ commit. و [[sha256sum]] بصمته في ملف جنبه.`,
             R`على السيرفر بعد [[scp]]: [[sha256sum -c]] بيحسب البصمة تاني ويقارن. [[OK]] = نفس البايتات اللي عندك.`,
             R`نسخة احتياطية من الفولدر كله الأول، وبعدها [[tar xzf]] فوق الموجود: الملفات اللي في الباكدج بتتكتب، والباقي ([[uploads]] و [[.env]]) مبيتلمسش.`,
-            R`السر على stdin: [[printf]] بيبعته في سطر، و [[read -r T]] على السيرفر بيقراه. مش في سطر أمر حد يشوفه بـ [[ps]].`,
+            R`السر على stdin: [[printf]] بيبعته في سطر، و [[read -r T]] على السيرفر بيقراه. وبيتكتب بـ [[printf]] (أمر جوه الشيل نفسه، مش برنامج ليه سطر أمر) في [[.env.new]] ومعاه باقي السطور، وبعدين [[mv]]. ولا مرة ظهر في سطر أمر حد يشوفه بـ [[ps]].`,
           ],
           try: R`ابني المعمل (القسم ١)، وعدّل سطر في [[public/app.js]] في النسخة الحية، وشغّل [[which-commit.sh]]: بيقول إيه؟ وبعدين حط [[--exclude]] بعد [[.]] وشوف إيه اللي نزل.`,
           pre: [{ to: "vps/نشر ملف يدوي بـ md5sum", why: R`ملف واحد على سيرفر من غير git: بصمة قبل وبعد ورجوع` }, { to: "vps/المصدر الحقيقي على السيرفر", why: R`لما الكود اتعدّل على السيرفر فعلًا: ترجّعه تحت git` }, { to: "vps/موقع ثابت على container nginx: تلات مفاجآت", why: R`الفك فوق فولدر عليه bind mount (الـ inode)` }],
@@ -3500,6 +3500,7 @@ server.js same@c293a1c
 
 - [[&&]]: الفك مبيحصلش لو النسخة الاحتياطية فشلت.
 - [[uploads]] و [[.env]] لسه موجودين: [[tar x]] بيكتب الملفات اللي في الأرشيف بس، مبيمسحش حاجة.
+- بس الملف نفسه بيتعمل **جديد**: GNU tar بيمسح القديم ويكتب واحد جديد (inode جديد). اتقاس بـ hard link ماسك القديم: [[stat -c %i server.js]] قبل [[50254]] وبعد [[50278]]، ومع [[--overwrite]] فضل [[50278]]. لو فيه ملف واحد عليه bind mount لوحده (إعداد nginx مثلًا)، الـ container هيفضل شايف القديم: فك بـ [[tar xzf … --overwrite]] (بيكتب جوه نفس الملف)، أو [[cat new > file]].
 - التأكيد: نفس [[which-commit.sh]]، وكله [[same@c293a1c]].
 - الملفات اللي اتشالت من الريبو هتفضل على السيرفر (tar مبيمسحش). لو ده مهم: [[rsync --delete]] بعد [[--dry-run]] (درس nginx container).
 
@@ -3516,6 +3517,15 @@ server.js same@c293a1c
 printf '%s\n' "$KEY" | ssh shop 'read -r T
   case "$T" in ""|*[!A-Za-z0-9_-]*) echo "refusing: empty or odd characters" >&2; exit 1;; esac
   sed -i "s|^SECRET=.*|SECRET=$T|" /srv/shop/.env'
+~~~
+
+(ده الشكل الشائع، وفيه نقطة لسه: أمر [[sed]] نفسه بياخد السر في سطر الأمر بتاعه للحظة اللي بيشتغل فيها، فبيظهر في [[ps]] لو حد بيبص في اللحظة دي. الأأمن تكتبه بـ [[printf]] اللي جوه الشيل، زي السطر الأخير في المثال:)
+
+~~~text
+$ printf '%s\n' "$KEY" | sh -c 'read -r T; { grep -v "^SECRET=" .env; printf "SECRET=%s\n" "$T"; } > .env.new && chmod 600 .env.new && mv .env.new .env'
+$ ls -l .env | cut -d' ' -f1; cut -d= -f2- .env | tr -d '\n' | wc -c
+-rw-------
+19
 ~~~
 
 ~~~text
@@ -3684,8 +3694,8 @@ exit=1
         {
           cmd: "قارن البناء اللي على السيرفر باللي عندك",
           title: "قبل ما تنشر build جديد لموقع React: تتأكد إن اللي شغّال على السيرفر مبني من نفس الكود اللي في main، عشان لو فيه شغل مش في main البناء الجديد هيمسحه. أسامي الـ chunks مش دليل؛ الدليل النصوص المقروءة جوه الـ JS، وقيم متغيرات البناء بالـ md5 من غير ما تطبعها، و cmp للملفات العادية (والفرق CRLF)، و tar من ويندوز محتاج --no-same-owner",
-          learn: R`تقرا من بره إمتى آخر نشر ([[curl -sI]] و [[Last-Modified]]) وتقارنه بتاريخ آخر commit. تنزّل [[asset-manifest.json]] وكل الـ chunks اللي فيه. تعرف إن [[main.<hash>.js]] بيتغيّر لو نسخة مكتبة أو الجهاز اتغيّر حتى لو الكود هو هو، فالأسامي مش دليل. تقارن **النصوص المقروءة** (string literals) في كل ملفات JS في النسختين بسكربت Node: الفرق لازم يكون تغييرك بس. تتأكد إن متغيرات البناء ([[REACT_APP_API_URL]]) نفس القيمة بمقارنة الـ md5 من غير ما تطبعها. و [[cmp]] للملفات العادية، والفرق CR من checkout على ويندوز. وفي الرفع: tar معمول على ويندوز بيشيل uid غريب وصلاحيات [[777]]، فتفك بـ [[--no-same-owner --no-same-permissions]].`,
-          out: R`[[Last-Modified: Thu, 10 Dec 2026 07:40:00 GMT]] (٤٠ دقيقة بعد آخر commit)، و [[main.d1b59593.js]] على السيرفر مقابل [[main.836dc79b.js]] عندك، والنصوص: [[only in build: "Free shipping over 500"]] بس. والـ md5 للـ API: نفس الرقم في الاتنين. [[robots.txt differ: char 14, line 1]] و [[same after removing CR]]. ولو السيرفر فيه شغل مش في main: [[only in live2: "Eid sale: 20% off"]]. و tar: [[197609 197121]] مقابل [[0 0]] و [[-rwxr-xr-x]].`,
+          learn: R`تقرا من بره إمتى آخر نشر ([[curl -sI]] و [[Last-Modified]]) وتقارنه بتاريخ آخر commit. تنزّل [[asset-manifest.json]] وكل الـ chunks اللي فيه. تعرف إن [[main.<hash>.js]] بيتغيّر لو نسخة مكتبة أو الجهاز اتغيّر حتى لو الكود هو هو، فالأسامي مش دليل. تقارن **النصوص المقروءة** (string literals) في كل ملفات JS في النسختين بسكربت Node: الفرق لازم يكون تغييرك بس. تتأكد إن متغيرات البناء ([[REACT_APP_API_URL]]) نفس القيمة بمقارنة الـ md5 من غير ما تطبعها. و [[cmp]] للملفات العادية، والفرق CR من checkout على ويندوز. وفي الرفع: tar معمول في Git Bash بيشيل uid يوزر ويندوز ([[197609]])، فلو فكّيته بـ [[sudo]] لازم [[--no-same-owner]].`,
+          out: R`[[Last-Modified: Thu, 10 Dec 2026 07:40:00 GMT]] (٤٠ دقيقة بعد آخر commit)، و [[main.d1b59593.js]] على السيرفر مقابل [[main.836dc79b.js]] عندك، والنصوص: [[only in build: "Free shipping over 500"]] بس. والـ md5 للـ API: نفس الرقم في الاتنين. [[robots.txt differ: char 14, line 1]] و [[same after removing CR]]. ولو السيرفر فيه شغل مش في main: [[only in live2: "Eid sale: 20% off"]]. و tar: [[197609 197609]] مقابل [[0 0]] مع [[--no-same-owner]].`,
           desc: R`موقع React متنشر كـ ملفات ثابتة على السيرفر (nginx). عندك تعديل جاهز وعايز تبني وتنشر. السؤال قبلها: **اللي على السيرفر ده مبني من [[main]]؟** لو حد نشر من فرع تاني أو من جهازه بتعديل مش في main، البناء الجديد هيمسح شغله.
 1. **إمتى اتنشر؟** [[curl -sI https://site/]]: [[Server]] و [[Last-Modified]]، وقارنه بـ [[git log -1 --format=%ad main]].
 2. **نزّل البناء الحي:** [[asset-manifest.json]] وكل ملف JS مكتوب فيه.
@@ -3693,14 +3703,14 @@ exit=1
 4. **الدليل:** النصوص اللي في الكود (عناوين، رسايل، مسارات API) من النسختين، وتقارن المجموعتين. الفرق = تغييرك بس؟ يبقى نفس الكود. فيه نص على السيرفر مش عندك؟ وقّف.
 5. **متغيرات البناء:** القيمة اتحطت جوه الـ JS وقت البناء. قارن [[md5sum]] بتاعها في الاتنين من غير ما تطبعها.
 6. **الملفات العادية:** [[cmp]]. الفرق ممكن يكون CR بس (checkout على ويندوز بـ [[core.autocrlf=true]]).
-7. **الرفع:** tar من ويندوز = uid غريب وصلاحيات واسعة: [[--no-same-owner --no-same-permissions]]. والنشر بـ [[cp -r new/. root/]] من غير حذف بيسيب الـ chunks القديمة، وده كويس للي فاتح الصفحة القديمة.`,
+7. **الرفع:** tar من ويندوز = uid غريب: [[sudo tar x … --no-same-owner]]. والنشر بـ [[cp -r new/. root/]] من غير حذف بيسيب الـ chunks القديمة، وده كويس للي فاتح الصفحة القديمة.`,
           example: R`curl -sI https://shop.example/ | grep -iE '^(server|last-modified):'
 git log -1 --format=%ad --date=rfc main
 curl -s https://shop.example/asset-manifest.json -o live/asset-manifest.json
 node strings.js live build
 grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
 cmp live/robots.txt build/robots.txt
-sudo tar xzf build.tgz -C /var/www/shop --no-same-owner --no-same-permissions`,
+sudo tar xzf build.tgz -C /var/www/shop --no-same-owner`,
           lines: [
             R`[[-I]] = HEAD: الهيدرز بس من غير الصفحة. [[Server]] = مين بيقدّم الملفات، و [[Last-Modified]] = آخر مرة الملف ده اتغيّر على السيرفر، يعني تقريبًا آخر نشر.`,
             R`تاريخ آخر commit على [[main]] بنفس شكل الهيدر ([[rfc]]) عشان تقارنهم بالعين. انتبه للمنطقة الزمنية: الهيدر GMT.`,
@@ -3708,7 +3718,7 @@ sudo tar xzf build.tgz -C /var/www/shop --no-same-owner --no-same-permissions`,
             R`السكربت بيطلّع كل النصوص بين [["…"]] و [['…']] من كل ملفات JS في الفولدرين ويطبع اللي في واحد بس.`,
             R`قيمة [[API]] زي ما هي جوه البناء الحي، من غير ما تظهر: [[cut]] بياخد اللي بين علامتين التنصيص، و [[tr -d '\n']] يشيل آخر السطر، و [[md5sum]] بصمتها. قارنها ببصمة القيمة اللي هتبني بيها.`,
             R`[[cmp]] = بايت ببايت. بيقول أول مكان مختلف ([[char 14, line 1]]).`,
-            R`فك الأرشيف كـ root: [[--no-same-owner]] = الملفات ملك اللي بيفك (root) مش الـ uid اللي في الأرشيف، و [[--no-same-permissions]] = الصلاحيات حسب الـ umask مش المكتوبة في الأرشيف.`,
+            R`فك الأرشيف كـ root: [[--no-same-owner]] = الملفات ملك اللي بيفك (root) مش الـ uid اللي في الأرشيف (يوزر ويندوز اللي عمل الأرشيف).`,
           ],
           try: R`ابني المعمل (القسم ١)، وعدّل نص في [[src/app.js]] وابني بـ vendor مختلف: الاسم اتغيّر؟ النصوص قالت إيه؟ وبعدين عدّل نص في البناء الحي بإيدك وشوف [[strings.js]] بيقول إيه.`,
           pre: [{ to: "vps/نشر على سيرفر مش git checkout", why: R`نفس السؤال لملفات مصدر: السيرفر على أنهي commit` }, { to: "files/LF و CRLF", why: R`CRLF و [[core.autocrlf]]` }, { to: "diag/نشرت والقديم لسه شغّال", why: R`بعد النشر: تتأكد إن الجديد هو اللي بيرد` }],
@@ -3859,20 +3869,26 @@ $ od -c live/robots.txt | head -2
 
 ## ٧. الرفع: tar من ويندوز
 
-~~~text tar tvf build.tar   (أرشيف معمول على ويندوز؛ المعمل قلّده بـ --owner=winuser:197609)
-drwxrwxrwx winuser/None      0 2026-12-23 01:57 ./
--rwxrwxrwx winuser/None     66 2026-12-23 01:57 ./asset-manifest.json
-$ tar xf build.tar -C /tmp/a; ls -ln /tmp/a/robots.txt              # as root
--rwxrwxrwx    1 197609   197121          23 Dec 23 01:57 /tmp/a/robots.txt
-$ tar xf build.tar -C /tmp/b --no-same-owner; ls -ln /tmp/b/robots.txt
--rwxrwxrwx    1 0        0               23 Dec 23 01:57 /tmp/b/robots.txt
-$ umask 022; tar xf build.tar -C /tmp/c --no-same-owner --no-same-permissions; ls -ln /tmp/c/robots.txt
--rwxr-xr-x    1 0        0               23 Dec 23 01:57 /tmp/c/robots.txt
+~~~text Git Bash (GNU tar 1.35)
+$ tar czf build.tgz -C build .
+$ tar tvzf build.tgz --numeric-owner | head -3
+drwxr-xr-x 197609/197609     0 2026-12-23 03:57 ./
+-rw-r--r-- 197609/197609    66 2026-12-23 03:57 ./asset-manifest.json
+-rw-r--r-- 197609/197609    86 2026-12-23 03:57 ./index.html
 ~~~
 
-- root بيفك بالـ uid اللي في الأرشيف ([[197609]]): مفيش يوزر بالرقم ده على السيرفر، والملفات بقت ملك «حد مش موجود».
-- [[--no-same-owner]]: ملك root (أو اللي بيفك).
-- الصلاحيات من ويندوز [[777]] (أي حد يكتب). [[--no-same-permissions]] مع [[umask 022]] = [[755]]. (لسه [[x]] على ملفات نصية لأنها جاية [[777]]؛ [[find … -type f -exec chmod 644 {} +]] لو عايز تنضّف.)
+Git Bash بيكتب في الأرشيف رقم يوزر ويندوز بتاعك ([[197609]]) واسمه. على السيرفر:
+
+~~~text كـ root على لينكس
+$ tar xzf build.tgz -C /tmp/a; ls -ln /tmp/a/robots.txt
+-rw-r--r--    1 197609   197609          23 Dec 23 01:57 /tmp/a/robots.txt
+$ tar xzf build.tgz -C /tmp/b --no-same-owner; ls -ln /tmp/b/robots.txt
+-rw-r--r--    1 0        0               23 Dec 23 01:57 /tmp/b/robots.txt
+~~~
+
+- root بيفك بالـ uid اللي في الأرشيف ([[197609]]): مفيش يوزر بالرقم ده على السيرفر، والملفات بقت ملك «حد مش موجود» (ولو اتعمل يوزر بالرقم ده بعدين، هيبقى صاحبها).
+- [[--no-same-owner]]: ملك اللي بيفك (root هنا). ده الافتراضي لما يوزر عادي يفك، فالمشكلة بتظهر مع [[sudo tar]] بس.
+- الصلاحيات في الأرشيف ده [[644]] و [[755]] عادي. (في أول تجربة طلعت [[777]]، وده كان من فولدر ويندوز متوصّل بـ Docker مش من tar نفسه. لو شفت [[777]] في [[tar tvf]]، فك بـ [[--no-same-permissions]] كمان، والصلاحيات تمشي على الـ umask.)
 
 والنشر نفسه: [[cp -r new/. /var/www/shop/]] من غير حذف. [[main.836dc79b.js]] الجديد بيتحط جنب [[main.d1b59593.js]] القديم، فاللي فاتح الصفحة القديمة وبيطلب chunk قديم بيلاقيه (من غير [[ChunkLoadError]]). وتنضّف القديم بعدين.
 
@@ -3887,7 +3903,7 @@ $ umask 022; tar xf build.tar -C /tmp/c --no-same-owner --no-same-permissions; l
 | [[rsync --delete]] للنشر | بيمسح الـ chunks القديمة واللي فاتح الصفحة يقع |`,
           deep: {
             why: R`الموقع الثابت على السيرفر هو ناتج بناء، مش الكود. ولو مفيش pipeline واحد هو اللي بينشر، أي حد بنى ونشر من جهازه ممكن يكون حط حاجة مش في main. البناء الجديد بيستبدل كل حاجة، فالشغل ده بيختفي. والمقارنة الصعبة لأن نفس الكود بيطلع ملفات مختلفة على أجهزة مختلفة؛ الحل تقارن الحاجة اللي بتعدّي البناء من غير ما تتغيّر: النصوص.`,
-            how: R`(١) [[curl -sI]]: [[Last-Modified]] مقابل [[git log -1 main]]. (٢) [[asset-manifest.json]] وكل الملفات اللي فيه. (٣) [[strings.js live build]]: الفرق = تغييرك بس. (٤) متغيرات البناء بالـ md5. (٥) [[cmp]] للملفات العادية، و [[tr -d '\r']] لو الفرق CR. (٦) فك بـ [[--no-same-owner --no-same-permissions]]، وانشر من غير حذف. ولو الخطوة ٣ طلّعت أي نص على السيرفر بس: متنشرش، دوّر على الفرع أو الجهاز اللي اتبنى منه، ودخّل التعديل ده main الأول، وبعدين ابني من main واعمل المقارنة تاني لحد ما الفرق يبقى تغييرك بس.`,
+            how: R`(١) [[curl -sI]]: [[Last-Modified]] مقابل [[git log -1 main]]. (٢) [[asset-manifest.json]] وكل الملفات اللي فيه. (٣) [[strings.js live build]]: الفرق = تغييرك بس. (٤) متغيرات البناء بالـ md5. (٥) [[cmp]] للملفات العادية، و [[tr -d '\r']] لو الفرق CR. (٦) فك بـ [[--no-same-owner]]، وانشر من غير حذف. ولو الخطوة ٣ طلّعت أي نص على السيرفر بس: متنشرش، دوّر على الفرع أو الجهاز اللي اتبنى منه، ودخّل التعديل ده main الأول، وبعدين ابني من main واعمل المقارنة تاني لحد ما الفرق يبقى تغييرك بس.`,
             when: R`قبل أول نشر على سيرفر استلمته، أو بعد فترة النشر فيها كان يدوي من أكتر من جهاز، أو لما حد يقول «أنا عدّلت حاجة صغيرة على السيرفر»، أو قبل ما تحط CI لموقع شغّال.`,
             mistakes: R`- تحكم من أسامي الـ chunks.
 - تنشر من غير ما تقارن، فتمسح شغل حد.
@@ -3896,7 +3912,7 @@ $ umask 022; tar xf build.tar -C /tmp/c --no-same-owner --no-same-permissions; l
 - [[sudo tar x]] لأرشيف من ويندوز من غير [[--no-same-owner]].
 - [[rsync --delete]] أو [[rm -rf]] للقديم في نفس لحظة النشر.`,
           },
-          sol: R`اتجرّب على ويندوز 11: [[build.js]] و [[serve.js]] و [[strings.js]] بـ Node 24، و [[curl]] و [[md5sum]] و [[cmp]] و [[od]] من Git Bash، وفك الأرشيف كـ root في container (Alpine، GNU tar 1.35). البناء مش React حقيقي: سكربت بيقلّد البصمة و [[asset-manifest.json]] وتضمين المتغير؛ تغيّر أسامي chunks الحقيقية مع نسخ المكتبات من الحالة الأصلية. [[Server: nginx]] في المعمل جاي من [[serve.js]]. الأرشيف «من ويندوز» اتقلّد بـ [[--owner]] و [[--group]].`,
+          sol: R`اتجرّب على ويندوز 11: [[build.js]] و [[serve.js]] و [[strings.js]] بـ Node 24، و [[curl]] و [[md5sum]] و [[cmp]] و [[od]] من Git Bash، وفك الأرشيف كـ root في container (Alpine، GNU tar 1.35). البناء مش React حقيقي: سكربت بيقلّد البصمة و [[asset-manifest.json]] وتضمين المتغير؛ تغيّر أسامي chunks الحقيقية مع نسخ المكتبات من الحالة الأصلية. [[Server: nginx]] في المعمل جاي من [[serve.js]]. الأرشيف اتعمل في Git Bash على ويندوز واتفك كـ root في container (اسم اليوزر اتشال من الناتج).`,
           ref: [
             { t: "Create React App: environment variables are embedded at build time", url: "https://create-react-app.dev/docs/adding-custom-environment-variables/" },
             { t: "MDN: Last-Modified", url: "https://developer.mozilla.org/docs/Web/HTTP/Headers/Last-Modified" },

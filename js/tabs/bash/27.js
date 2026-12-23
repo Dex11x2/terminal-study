@@ -1997,7 +1997,7 @@ False False 6
 
 ## ٥. فخ الـ locale في Git Bash
 
-~~~text Git Bash، من غير LANG
+~~~text Git Bash من غير LANG (echo "$LANG" فاضي)
 $ grep -c "تعد.له" lessons/lesson2.md
 0
 $ grep -n $'\u0651' lessons/*.md
@@ -2012,8 +2012,9 @@ $ grep -c "تعد.له" lessons/lesson2.md
 ~~~
 
 - من غير locale UTF-8، [[grep]] بيشوف بايتات: [[.]] = بايت واحد، والشدّة بايتين، فمطابقتش.
-- و [[$'\u0651']] في bash بيتحوّل لحرف بس لو الـ locale UTF-8 **وقت ما bash بدأ**. غير كده بيفضل [[\u0651]] نص، و [[grep]] بيشتكي من الـ [[\]].
-- الحل: [[export LC_ALL=C.UTF-8]] في [[~/.bashrc]]، أو قبل السكربت. وفي [[docker]] (Alpine و Ubuntu) الكلام ده اشتغل من غير إعداد.
+- و [[$'\u0651']] في bash بيتحوّل لحرف بس لو الـ locale UTF-8. غير كده بيفضل [[\u0651]] نص، و [[grep]] بيشتكي من الـ [[\]].
+- **إمتى بيحصل:** شباك Git Bash العادي login shell وبيظبط [[LANG=en_US.UTF-8]]، وفيه الاتنين اشتغلوا ([[1]]). الفخ في shell مش login: [[bash script.sh]] من PowerShell أو من أداة أو CI، وده اللي كان عندنا. اتأكد بـ [[echo "$LANG"]]: لو فاضي، الفخ موجود.
+- الحل: [[export LC_ALL=C.UTF-8]] في أول السكربت (سطر لوحده قبل الـ [[grep]]؛ جربناها واشتغلت). وفي [[docker]] (Alpine و Ubuntu) الكلام ده اشتغل من غير إعداد.
 
 ## ٦. صلّح الملف ده بالنص بتاعه، وكمّل
 

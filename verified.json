@@ -2445,9 +2445,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|pdftotext -layout": {
-  "hash": "51acd824206a",
+  "hash": "f9a6bef02c44",
   "date": "2026-12-23",
-  "on": "Alpine container: poppler-utils 25.12 (pdftotext/pdfinfo), Python 3.14.11, busybox sh/awk; subs.sh and awk also in Git Bash"
+  "on": "re-verified: Git Bash login shell (LANG=en_US.UTF-8) vs empty LANG; export LC_ALL on its own line"
  },
  "bash|ping": {
   "hash": "2551497fe1ea",
@@ -2785,9 +2785,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|سكربت تعديل وقف والنص شكله مطابق": {
-  "hash": "1fd3417cc458",
+  "hash": "5d01ce5c9afd",
   "date": "2026-12-23",
-  "on": "Alpine container: Python 3.14.11, git, busybox grep/od (isolated HOME/GIT_CONFIG_GLOBAL); Git Bash grep with default locale and LC_ALL=C.UTF-8"
+  "on": "re-verified: Git Bash login shell (LANG=en_US.UTF-8) vs empty LANG; export LC_ALL on its own line"
  },
  "bash|طبقات الـ escape: الـ backslash بيتاكل في السكة": {
   "hash": "e87adc2aaa4f",
@@ -6325,9 +6325,9 @@
   "on": "ubuntu container real SMTP/DNS; docs: compose logs"
  },
  "diag|البرنامج معلّق ورا رسالة مخفية": {
-  "hash": "604d617d05e9",
+  "hash": "8b84edd0dad9",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, WinForms lab app.ps1 (5 modes), EnumWindows probe via Add-Type"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, WinForms lab app.ps1, EnumWindows probe"
  },
  "diag|البورت مقفول من بره بس": {
   "hash": "976f1bcb9c22",
@@ -6745,7 +6745,7 @@
   "on": "Docker Desktop 29.6.1 (win11, Git Bash); docs: container prune"
  },
  "docker|psql -x و -f /dev/stdin": {
-  "hash": "c0b53a4207ae",
+  "hash": "39bc3fc46ca5",
   "date": "2026-12-23",
   "on": "Windows 11: postgres:18 in docker compose v5.3.0 from Git Bash, pwsh 7.7.1, powershell 5.1"
  },
@@ -16840,9 +16840,9 @@
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
  "python|مسار ويندوز في string عادي": {
-  "hash": "bc0566a17d2d",
+  "hash": "ef7f73ed5573",
   "date": "2026-12-23",
-  "on": "Python 3.14.11 in Alpine container; cat -A/grep/tr there and in Git Bash (grep 3.12, -U trap); pwsh 7.7.1 byte scan"
+  "on": "re-verified: grep CR in ubuntu:24.04 (GNU) and alpine:3.20 (busybox rejects -U), Git Bash login and non-login"
  },
  "python|مشروع — argparse بعمق": {
   "hash": "db4d7660f7f4",
@@ -20980,9 +20980,9 @@
   "on": "ubuntu-24.04 systemd container (simulated VPS) certbot install, cron, restart; docs: certificate issuance, HTTPS check"
  },
  "vps|قارن البناء اللي على السيرفر باللي عندك": {
-  "hash": "96e52c040b4d",
+  "hash": "e46b70f2895b",
   "date": "2026-12-23",
-  "on": "Windows 11: Node 24 lab build/serve/strings scripts, curl/md5sum/cmp/od in Git Bash; tar extraction as root in Alpine container (GNU tar 1.35)"
+  "on": "re-verified 23 Dec: tar inode via hard link (--overwrite keeps it), builtin printf secret write, Git Bash tar --numeric-owner extracted as root"
  },
  "vps|قبل git reset --hard على السيرفر": {
   "hash": "4eb2d3507f15",
@@ -21010,9 +21010,9 @@
   "on": "Docker lab: ubuntu:24.04 servers with Docker 29 on a 203.0.113.0/24 network, mongo:7, postgres:16; pwsh 7.6/5.1; DNS and some flags from docs"
  },
  "vps|نشر على سيرفر مش git checkout": {
-  "hash": "75ef6b112c06",
+  "hash": "8bdf5687eafb",
   "date": "2026-12-23",
-  "on": "Alpine container: git (isolated config, fixed dates), GNU tar 1.35, GNU diff 3.12, procps ps, Node 22.24 node:sqlite; server = folder, ssh replaced by sh -c"
+  "on": "re-verified 23 Dec: tar inode via hard link (--overwrite keeps it), builtin printf secret write, Git Bash tar --numeric-owner extracted as root"
  },
  "vps|نشر ملف يدوي بـ md5sum": {
   "hash": "94f3858bdae8",

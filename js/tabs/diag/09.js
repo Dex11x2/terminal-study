@@ -2525,7 +2525,7 @@ Add-Type: Cannot add type. The type name 'WinProbe' already exists.
 
 | البديل | ليه لأ |
 |---|---|
-| «[[Start-Process]] بيشغّله مخفي» | [[-WindowStyle Normal]] نفس النتيجة، والنافذة الأساسية [[vis=True]] أصلًا |
+| «[[Start-Process]] بيشغّله مخفي» | النافذة الأساسية [[vis=True]] في المعمل أصلًا، والمخفي الـ dialog بس. (وفي الحالة الأصلية [[-WindowStyle Normal]] اتجرّب ونفس النتيجة.) |
 | تدّي الـ dialog owner | الـ owner موجود في [[shown-busy]] ولسه مخفي |
 | تأجّل السؤال لبعد أول فريم | اشتغل مرة بالصدفة (الواجهة كانت هادية)، ورجع لما الرسم بقى مستمر |
 | [[Stop-Process]] وتفتح تاني | نفس السؤال هيتسأل تاني ويتخبى تاني |`,

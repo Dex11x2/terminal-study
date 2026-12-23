@@ -795,7 +795,7 @@ $ wc -l < README.md
 
 ٥ CR في ٤ سطور: ٤ نهايات سطور + ١ غلط. في ملف ١٠٠٠ سطر مش هتعرف هو فين. اللي محتاجه: CR **مش وراه** LF.
 
-~~~text Ubuntu (docker)
+~~~text Ubuntu 24.04 (docker)
 $ grep -c "$(printf '\r')." README.md
 1
 ~~~
@@ -892,7 +892,7 @@ exit=0
 - [[r"D:\work\"]] (raw بينتهي بـ backslash).
 - تصلّح الملف الناتج وتسيب السكربت.`,
           },
-          sol: R`اتجرّب بـ Python 3.14.11 في container (Alpine)، و [[cat -A]] و [[grep]] و [[tr]] في نفس الـ container وفي Git Bash على ويندوز 11 (grep 3.12)، و PowerShell 7.7.1 للبايتات. نص [[SyntaxWarning]] بيختلف شوية في نسخ أقدم من 3.14 (من الوثائق: 3.12 أول نسخة بقى فيها [[SyntaxWarning]]).`,
+          sol: R`اتجرّب بـ Python 3.14.11 في container (Alpine)، و [[grep]] على CR في [[ubuntu:24.04]] (GNU) و [[alpine:3.20]] (busybox)، و [[cat -A]] و [[grep]] و [[tr]] في نفس الـ container وفي Git Bash على ويندوز 11 (grep 3.12)، و PowerShell 7.7.1 للبايتات. نص [[SyntaxWarning]] بيختلف شوية في نسخ أقدم من 3.14 (من الوثائق: 3.12 أول نسخة بقى فيها [[SyntaxWarning]]).`,
           ref: [
             { t: "Python: string and bytes literals (escape sequences, raw strings)", url: "https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals" },
             { t: "Python 3.12: invalid escapes now SyntaxWarning", url: "https://docs.python.org/3/whatsnew/3.12.html#other-language-changes" },
@@ -937,7 +937,7 @@ grep -n -U $'\r.' README.md | cat -A
 ~~~
 
 - grep المبني لويندوز بيشيل الـ CR قبل المقارنة، فالـ pattern اللي فيه CR مالقاش حاجة. [[-U]] بيقوله يسيب البايتات زي ما هي.
-- على لينكس ([[docker run]] أو WSL) [[-U]] ملوش تأثير، فالأمر بـ [[-U]] بيشتغل في الاتنين: اكتبه كده في أي سكربت.
+- على Ubuntu (GNU grep) [[-U]] ملوش تأثير: [[1]] بيه ومن غيره. بس grep بتاع busybox (Alpine) مبيعرفهوش: [[grep: unrecognized option: U]]. فـ [[-U]] للـ Git Bash، وفي سكربت لازم يشتغل في كل حتة استخدم [[find_cr.py]] أو PowerShell على البايتات.
 - الغلطة الشائعة: [[0]] = «الملف سليم».` },
             { lvl: 'تطبيق', t: R`**ابني:** خطوة CI بتفشل لو أي ملف [[.py]] فيه escape غريب، بأمر واحد على المشروع كله، وجرّبها على [[notes.py]] (تفشل) و [[notes_fixed.py]] (تعدّي).`, done: R`[[notes.py]]: [[SyntaxError: "\w" is an invalid escape sequence]] و [[exit=1]]، و [[notes_fixed.py]]: [[exit=0]].`, sol: R`~~~bash
 python3 -W error -m py_compile notes.py; echo "exit=$?"
