@@ -3001,9 +3001,21 @@ forfiles /p logs /s /m *.log /d -30 /c "cmd /c echo del @path"
 | مفيش ملفات بالاسم | [[ERROR: Files of type "*.bak" not found.]] | 1 |
 | مفيش ملفات بالتاريخ | [[ERROR: No files found with the specified search criteria.]] | 1 |
 | الفولدر مش موجود | [[ERROR: The specified directory does not exist.]] | 1 |
-| أمر داخلي من غير [[cmd /c]] | [[ERROR: The system cannot find the file specified.]] | 1 |
+| أمر داخلي من غير [[cmd /c]] | [[ERROR: The system cannot find the file specified.]] | 1 (إلا لو فيه [[echo.exe]] في الـ PATH، شوف تحت) |
 
-الكود 1 لما مفيش ملفات مش مشكلة في سكربت تنظيف («مفيش حاجة قديمة»)، فمتوقفش السكربت عليه، وخفي الرسالة بـ [[2>nul]] لو عايز.`,
+الكود 1 لما مفيش ملفات مش مشكلة في سكربت تنظيف («مفيش حاجة قديمة»)، فمتوقفش السكربت عليه، وخفي الرسالة بـ [[2>nul]] لو عايز.
+
+## فخ: [[echo.exe]] بتاع Git
+
+فحص الدرس ده وقع على runner ويندوز في GitHub Actions: [[forfiles /p logs /m a.log /c "echo @file"]] مطلّعش الـ ERROR، وطبع سطر فاضي، والكود 0. ونفس الحاجة حصلت على جهازنا لما شغّلنا الـ batch من Git Bash، ومحصلتش لما شغّلناه من PowerShell. الفرق كان الـ PATH:
+
+~~~text الناتج (اتشغّل فعلًا: where echo من cmd اتفتح من Git Bash)
+C:\Program Files\Git\usr\bin\echo.exe
+~~~
+
+Git for Windows بيحط فولدر [[usr\bin]] في الـ PATH، وفيه برنامج اسمه [[echo.exe]]. و [[forfiles]] بيدوّر على أول كلمة في [[/c]] كبرنامج، فلقاه وشغّله بدل ما يفشل. ولما شلنا الفولدر ده من الـ PATH رجع [[ERROR: The system cannot find the file specified.]] والكود 1.
+
+الدرس: [[/c "echo ..."]] من غير [[cmd /c]] نتيجته بتتغير حسب الجهاز (اللي مركب عليه Git أو لأ)، فاكتب [[cmd /c]] دايمًا. ولو سكربت بيتصرف مختلف من terminal للتاني، اعمل [[where <اسم الأمر>]] من نفس الـ terminal وشوف مين اللي بيشتغل فعلًا.`,
           lines: [
             R`بيعرض أسامي ملفات [[.log]] في [[logs]] (من غير الفولدرات اللي تحته)، كل اسم بين تنصيص، وقبلهم سطر فاضي. ده الأمر الافتراضي [[cmd /c echo @file]].`,
             R`[[/s]] بيدخل الفولدرات اللي تحت، و [[/c]] بيشغّل [[echo]] لكل ملف بالمسار من [[logs]] وتاريخ آخر تعديل والحجم بالبايت.`,
@@ -3084,8 +3096,13 @@ mkdir logs\api
 forfiles /p logs /s /m *.log /c "cmd /c echo found @file"
 forfiles /p logs /m *.bak 2>nul
 echo el=%errorlevel%
-forfiles /p logs /m a.log /c "echo @file" 2>nul
-echo nocmd=%errorlevel%`, expect: [R`found "a.log"`, R`found "b.log"`, R`el=1`, R`nocmd=1`] },
+rem Git بيحط usr\bin (وفيه echo.exe) في الـ PATH على الـ runner، و forfiles بيلاقيه. بنشيله عشان نشوف الغلطة الحقيقية
+setlocal
+set "PATH=%SystemRoot%\System32;%SystemRoot%"
+forfiles /p logs /m a.log /c "echo @file" 2>&1
+echo nocmd=%errorlevel%
+endlocal
+where echo 2>nul | findstr /i "git" >nul && echo git-echo-on-path`, expect: [R`found "a.log"`, R`found "b.log"`, R`el=1`, R`cannot find the file specified`, R`nocmd=1`] },
           ],
           sol: R`[[forfiles /p logs /s /m *.log /d -30 /c "cmd /c echo @path @fdate"]] طبع [["C:\lab\logs\old.log" 10/1/2026]] بس (والملفات اللي تحت لو أقدم). الملفات اللي اتعدّلت النهارده مطلعتش لأن [[/d -30]] معناها «من 30 يوم أو أقدم». ولو مفيش ولا ملف قديم بيطبع [[ERROR: No files found with the specified search criteria.]] وكود 1.`
         },
