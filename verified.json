@@ -1920,9 +1920,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|=~ و BASH_REMATCH": {
-  "hash": "b11ebad80bcc",
+  "hash": "6b79a8738de3",
   "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "on": "docs: ref titles only (lab run unchanged, unit 22)"
  },
  "bash|> و >>": {
   "hash": "1afacb9d956c",
@@ -2215,9 +2215,9 @@
   "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|getopts": {
-  "hash": "9d1f71416b44",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "ccf4cce593e5",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|grep": {
   "hash": "491443aa03ab",
@@ -2260,9 +2260,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|if": {
-  "hash": "058b39e63dc7",
+  "hash": "64f05f4dcc9c",
   "date": "2026-12-23",
-  "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
+  "on": "docs: ref titles only (lab run unchanged, unit 22)"
  },
  "bash|inotifywait": {
   "hash": "dc84d51a187a",
@@ -2305,9 +2305,9 @@
   "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
  },
  "bash|log() والألوان": {
-  "hash": "4cb32a95d495",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "805d63814848",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|log-cleanup.sh": {
   "hash": "a40a692562e0",
@@ -2510,9 +2510,9 @@
   "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04; recheck of s/$/\\r/ with od -c"
  },
  "bash|select و confirm": {
-  "hash": "4efbb7c7ec55",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "8c2befb57c6f",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|set -a و .env": {
   "hash": "351ba1617533",
@@ -2550,9 +2550,9 @@
   "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|shift و --help": {
-  "hash": "8d0cbeddb165",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "c5f45a2bc440",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|shopt -s nullglob": {
   "hash": "ff6a9ff26617",
