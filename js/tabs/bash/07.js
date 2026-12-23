@@ -5,12 +5,368 @@ MORE("bash", [
       l: 2,
       n: "إيه اللي شغال، وازاي توقفه",
       projects: [
-        { lvl: 'صغير', t: R`مين بياكل الجهاز؟`, what: R`سكربت [[hogs.sh]] بيطبع ٣ أقسام بعناوين: [[uptime]] (الـ load)، وأكبر ٥ عمليات CPU، وأكبر ٥ رام، بـ [[ps -eo pid,user,%cpu,%mem,cmd --sort=...]]. من درسي «ps» و «top / htop».`, done: R`[[./hogs.sh]] بيطبع ٣ عناوين وتحت كل جدول ٥ سطور مترتبين. ولو شغّلت [[sh -c 'while :; do :; done' &]] قبله، أول سطر في قسم الـ CPU هو [[sh]]. و [[bash -n hogs.sh]] مبيطلّعش أخطاء.` },
-        { lvl: 'صغير', t: R`اقفل بالأدب`, what: R`فانكشن [[softkill NAME]] في [[~/.bashrc]]: تعرض المطابقين بـ [[pgrep -a]]، وتسألك بـ [[read -p]] «أقفلهم؟»، وتبعت TERM، وبعد ٥ ثواني اللي لسه عايش تبعتله KILL. من درس «kill».`, done: R`مع اتنين [[sleep 600 &]] شغالين، [[softkill sleep]] بيعرضهم، ولما توافق [[pgrep sleep]] بيرجع فاضي و [[echo $?]] = 1. ولو رديت بلأ مفيش حاجة بتتقفل. واسم مش موجود بيطبع «مفيش حاجة شغالة بالاسم ده».` },
-        { lvl: 'متوسط', t: R`مدير خدمة بملف PID`, what: R`[[svc.sh start|stop|status|restart]] لأي أمر طويل (مثلًا [[python3 -m http.server 8000]]): [[start]] بـ [[nohup]] ولوج في [[app.log]] ورقم في [[app.pid]]، و [[status]] بـ [[kill -0]]، و [[stop]] بـ TERM وبعدين KILL لو مردّش في ٥ ثواني. من دروس «nohup» و «kill» و «& و jobs و fg».`, done: R`[[status]] بيطبع «شغال» والرقم ويخرج 0، أو «واقف» ويخرج 3 (زي [[systemctl status]]). [[restart]] بيغيّر الرقم اللي في [[app.pid]]. [[start]] مرتين مبيعملش نسختين ([[pgrep -fc http.server]] = 1). و [[app.log]] فيه طلبات [[curl]] اللي عملتها.` },
-        { lvl: 'متوسط', t: R`watchdog بسيط`, what: R`لوب كل ٥ ثواني بيسأل بـ [[kill -0]] على الرقم اللي في [[app.pid]] هل البرنامج عايش، ولو مات يشغّله تاني بـ [[nohup]] ويكتب سطر في [[watchdog.log]] فيه الوقت والرقم الجديد. والـ watchdog نفسه يتشغّل بـ [[nohup]]. من دروس «nohup» و «kill» و «ps».`, done: R`بعد [[kill -9 $(cat app.pid)]]، في خلال ٥ ثواني [[cat app.pid]] فيه رقم جديد و [[curl]] بيرد تاني، و [[tail -1 watchdog.log]] فيه الوقت والرقم. ولو قفلت الترمنال الـ watchdog لسه شغال ([[pgrep -af watchdog]]).` },
-        { lvl: 'كبير', t: R`خدمة systemd حقيقية لتطبيقك`, what: R`[[install-service.sh]] بـ [[set -euo pipefail]]: بيكتب unit file لتطبيق (Node أو [[python3 -m http.server]]) فيه [[User=]] و [[WorkingDirectory=]] و [[Environment=]] و [[Restart=on-failure]] في ملف مؤقت، ويقارنه بالموجود بـ [[cmp -s]]، ومبيعملش [[daemon-reload]] ولا restart إلا لو اتغيّر. بعدين [[enable --now]]، وفحص صحة بـ [[curl]] كذا مرة، وكل خطوة بوقتها في لوج. من دروس «systemctl» و «kill» و «ps» و «nohup».`, done: R`أول تشغيل: [[systemctl is-enabled app]] = enabled، و [[is-active]] = active، و [[curl]] بيرد 200. تاني تشغيل من غير تغيير بيطبع «مفيش تغيير» والـ MainPID ثابت (مفيش restart). [[kill -9]] للـ MainPID والخدمة بترجع لوحدها. ولو كسرت التطبيق (بورت غلط) الـ health check بيفشل، والسكربت بيطبع آخر ٢٠ سطر من [[journalctl]] ويخرج بغير صفر.`, ext: R`زوّد [[uninstall]] بيقفل ويمسح الـ unit ويعمل [[daemon-reload]]، أو حوّله لـ user service في [[~/.config/systemd/user]] من غير sudo، أو خليه يقبل أكتر من تطبيق باسم كل واحد.` },
-        { lvl: 'فكرة', t: R`لوحة عملياتك`, what: R`أداة ترمنال صغيرة للحاجات اللي انت شغّلتها بس: تقرا ملفات PID من [[~/.run]]، وتعرض كل برنامج شغال ولا لأ وبياكل قد إيه CPU ورام، وتقفل أو تعيد تشغيل أي واحد برقمه في اللستة.`, done: R`من شاشة واحدة تعرف كل حاجة شغّلتها في الخلفية وحالتها، وتقفل واحدة من غير ما تدوّر على PID بإيدك.`, ext: R`خليها تقرا [[systemctl --user]] كمان، أو تبعت إشعار لما حاجة تقع، أو تحفظ الاستهلاك كل دقيقة في CSV وتطبع أعلى قيمة في اليوم.` },
+        { lvl: 'صغير', t: R`مين بياكل الجهاز؟`, what: R`سكربت [[hogs.sh]] بيطبع ٣ أقسام بعناوين: [[uptime]] (الـ load)، وأكبر ٥ عمليات CPU، وأكبر ٥ رام، بـ [[ps -eo pid,user,%cpu,%mem,cmd --sort=...]]. من درسي «ps» و «top / htop».`, done: R`[[./hogs.sh]] بيطبع ٣ عناوين وتحت كل جدول ٥ سطور مترتبين. ولو شغّلت [[sh -c 'while :; do :; done' &]] قبله، أول سطر في قسم الـ CPU هو [[sh]]. و [[bash -n hogs.sh]] مبيطلّعش أخطاء.`, sol: R`**هتشوف إيه:** ٣ عناوين، وتحت الـ CPU أول سطر هو اللوب اللي شغّلته.
+
+~~~bash hogs.sh
+#!/usr/bin/env bash
+# hogs.sh: مين بياكل الجهاز
+echo "== الحمل"
+uptime
+echo "== أكبر ٥ CPU"
+ps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu | head -6
+echo "== أكبر ٥ رام"
+ps -eo pid,user,%cpu,%mem,cmd --sort=-%mem | head -6
+~~~
+
+~~~text الناتج (مع sh -c 'while :; do :; done' & شغال قبله)
+$ bash -n hogs.sh; echo $?
+0
+$ ./hogs.sh
+== الحمل
+ 10:31:56 up  1:06,  0 user,  load average: 0.20, 0.12, 0.04
+== أكبر ٥ CPU
+    PID USER     %CPU %MEM CMD
+    553 ali      99.0  0.0 sh -c while :; do :; done
+    541 ali       0.4  0.0 bash -c mkdir -p ~/lab; ...
+      1 root      0.2  0.0 /sbin/init
+    538 ali       0.2  0.1 /usr/bin/python3 -m http.server 8080
+     23 root      0.0  0.0 /usr/lib/systemd/systemd-journald
+== أكبر ٥ رام
+    PID USER     %CPU %MEM CMD
+    538 ali       0.2  0.1 /usr/bin/python3 -m http.server 8080
+     23 root      0.0  0.0 /usr/lib/systemd/systemd-journald
+      1 root      0.2  0.0 /sbin/init
+     76 root      0.0  0.0 /usr/lib/systemd/systemd-logind
+     74 message+  0.0  0.0 @dbus-daemon --system ...
+~~~
+
+**كل حتة:** [[bash -n]] بيقرا السكربت ويتأكد من الصيغة من غير ما يشغّله. [[--sort=-%cpu]] و [[--sort=-%mem]] نفس الأعمدة بترتيبين. و [[head -6]] = سطر العناوين + ٥. (السطر التاني في الـ CPU هو الشيل اللي مشغّل التجربة، اتقصّر هنا.)
+
+**الغلطة الشائعة:** [[%CPU]] في [[ps]] متوسط من ساعة ما العملية بدأت مش اللحظة دي، فبرنامج كان تقيل الصبح ممكن يفضل فوق. لقطة اللحظة من [[top -b -n 1]].` },
+        { lvl: 'صغير', t: R`اقفل بالأدب`, what: R`فانكشن [[softkill NAME]] في [[~/.bashrc]]: تعرض المطابقين بـ [[pgrep -a]]، وتسألك بـ [[read -p]] «أقفلهم؟»، وتبعت TERM، وبعد ٥ ثواني اللي لسه عايش تبعتله KILL. من درس «kill».`, done: R`مع اتنين [[sleep 600 &]] شغالين، [[softkill sleep]] بيعرضهم، ولما توافق [[pgrep sleep]] بيرجع فاضي و [[echo $?]] = 1. ولو رديت بلأ مفيش حاجة بتتقفل. واسم مش موجود بيطبع «مفيش حاجة شغالة بالاسم ده».`, sol: R`**هتشوف إيه:** بيعرض الأرقام ويسأل؛ بلأ مفيش حاجة بتتقفل، وبأيوه بيقفلهم، واسم مش موجود بيقول كده.
+
+~~~bash softkill (في ~/.bashrc)
+# softkill NAME: يعرض، يسأل، TERM، وبعد ٥ ثواني KILL للي لسه عايش
+softkill() {
+  local name="$__{1:?usage: softkill NAME}" ans
+  if ! pgrep -a -x "$name"; then
+    echo "مفيش حاجة شغالة بالاسم ده"
+    return 1
+  fi
+  read -r -p "أقفلهم؟ [y/N] " ans
+  [ "$ans" = "y" ] || { echo "ولا حاجة اتقفلت"; return 0; }
+  pkill -TERM -x "$name"
+  for _ in 1 2 3 4 5; do
+    pgrep -x "$name" > /dev/null || { echo "اتقفلوا بـ TERM"; return 0; }
+    sleep 1
+  done
+  pkill -KILL -x "$name"
+  echo "اللي فضل اتقفل بـ KILL"
+}
+~~~
+
+~~~text الناتج (الرد اتبعت بـ echo عشان التجربة تتكرر)
+$ sleep 600 & sleep 600 &
+$ echo n | softkill sleep
+563 sleep 600
+564 sleep 600
+ولا حاجة اتقفلت
+$ pgrep -c sleep
+2
+$ echo y | softkill sleep
+563 sleep 600
+564 sleep 600
+اتقفلوا بـ TERM
+$ pgrep sleep; echo $?
+1
+$ softkill nosuchprog; echo $?
+مفيش حاجة شغالة بالاسم ده
+1
+$ sh -c 'trap "" TERM; exec sleep 600' &
+$ echo y | softkill sleep
+581 sleep 600
+اللي فضل اتقفل بـ KILL
+~~~
+
+**كل حتة:** [[local]] عشان [[name]] و [[ans]] ميبوّظوش متغيرات الشيل بتاعك. [[pgrep -a -x]] بيعرض وبيرجّع 1 لو مفيش، فالشرط بيقفل بدري. [[read -r -p]] بيسأل في نفس السطر (والـ prompt مبيظهرش لما الـ stdin مش ترمنال، زي التجربة). الافتراضي «لأ»: أي رد غير [[y]] مبيقفلش حاجة. و [[return]] مش [[exit]]: [[exit]] جوه function في [[.bashrc]] بيقفل الترمنال نفسه.
+
+**الغلطة الشائعة:** [[pkill sleep]] من غير [[-x]]: بيقفل [[sleeper]] و [[sleep-daemon]] وأي اسم فيه sleep.` },
+        { lvl: 'متوسط', t: R`مدير خدمة بملف PID`, what: R`[[svc.sh start|stop|status|restart]] لأي أمر طويل (مثلًا [[python3 -m http.server 8000]]): [[start]] بـ [[nohup]] ولوج في [[app.log]] ورقم في [[app.pid]]، و [[status]] بـ [[kill -0]]، و [[stop]] بـ TERM وبعدين KILL لو مردّش في ٥ ثواني. من دروس «nohup» و «kill» و «& و jobs و fg».`, done: R`[[status]] بيطبع «شغال» والرقم ويخرج 0، أو «واقف» ويخرج 3 (زي [[systemctl status]]). [[restart]] بيغيّر الرقم اللي في [[app.pid]]. [[start]] مرتين مبيعملش نسختين ([[pgrep -fc http.server]] = 1). و [[app.log]] فيه طلبات [[curl]] اللي عملتها.`, sol: R`**هتشوف إيه:** [[status]] بيقول واقف بكود 3 أو شغال بكود 0، و [[start]] مرتين مبيعملش نسختين، و [[restart]] بيغيّر الرقم، والطلبات في [[app.log]].
+
+~~~bash svc.sh
+#!/usr/bin/env bash
+# svc.sh start|stop|status|restart: مدير خدمة صغير بملف PID
+cmd=(python3 -m http.server 8000)
+pidfile=app.pid
+log=app.log
+
+running() { [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
+
+start() {
+  if running; then echo "شغال بالفعل: $(cat "$pidfile")"; return 0; fi
+  nohup "$__{cmd[@]}" >> "$log" 2>&1 &
+  echo $! > "$pidfile"
+  echo "اشتغل: $!"
+}
+
+stop() {
+  running || { echo "واقف"; rm -f "$pidfile"; return 0; }
+  local pid; pid=$(cat "$pidfile")
+  kill -TERM "$pid"
+  for _ in 1 2 3 4 5; do
+    kill -0 "$pid" 2>/dev/null || { rm -f "$pidfile"; echo "وقف"; return 0; }
+    sleep 1
+  done
+  kill -KILL "$pid"; rm -f "$pidfile"; echo "وقف بـ KILL"
+}
+
+case "$__{1:-}" in
+  start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  status)
+    if running; then echo "شغال: $(cat "$pidfile")"; exit 0
+    else echo "واقف"; exit 3; fi ;;
+  *) echo "usage: svc.sh start|stop|status|restart" >&2; exit 2 ;;
+esac
+~~~
+
+~~~text الناتج
+$ bash svc.sh status; echo $?
+واقف
+3
+$ bash svc.sh start
+اشتغل: 605
+$ bash svc.sh start
+شغال بالفعل: 605
+$ pgrep -fc "http.server 8000"
+1
+$ bash svc.sh status; echo $?
+شغال: 605
+0
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/
+200
+$ bash svc.sh restart
+وقف
+اشتغل: 628
+$ cat app.pid
+628
+$ curl -s -o /dev/null http://127.0.0.1:8000/index.html; grep -c "GET" app.log
+2
+$ tail -n 2 app.log
+127.0.0.1 - - [23/Dec/2026 10:32:02] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 10:32:03] "GET /index.html HTTP/1.1" 200 -
+$ bash svc.sh stop
+وقف
+$ bash svc.sh status; echo $?
+واقف
+3
+$ bash svc.sh; echo $?
+usage: svc.sh start|stop|status|restart
+2
+~~~
+
+و [[shellcheck svc.sh]] مطلّعش ملاحظات.
+
+**كل حتة بتعمل إيه:**
+- [[cmd=(...)]]: الأمر array، و [["$__{cmd[@]}"]] بيحطه كل كلمة argument لوحدها من غير مشاكل المسافات.
+- [[running()]]: شرط واحد بيتستخدم في كل حتة: الملف موجود والرقم عايش.
+- [[>> "$log"]]: [[>>]] عشان [[restart]] ميمسحش اللوج القديم.
+- [[exit 3]] في status: نفس الكود اللي [[systemctl status]] بيرجّعه لخدمة واقفة، فأي أداة مراقبة متعودة عليه تفهمه.
+
+**اتلقى في التجربة:** [[pgrep -fc http.server]] طلّع 3 مش 1: خدمة [[lab-http]] من درس systemctl وخدمة [[app]] من المشروع الكبير كانوا شغالين بـ [[python3 -m http.server]] على بورتات تانية في نفس الجهاز. عشان كده العدّ بالبورت [[pgrep -fc "http.server 8000"]].
+
+**الغلطة الشائعة:** [[stop]] بيمسح [[app.pid]] قبل ما يتأكد إن العملية ماتت: لو مماتتش، [[start]] هيشغّل نسخة تانية والبورت مشغول.` },
+        { lvl: 'متوسط', t: R`watchdog بسيط`, what: R`لوب كل ٥ ثواني بيسأل بـ [[kill -0]] على الرقم اللي في [[app.pid]] هل البرنامج عايش، ولو مات يشغّله تاني بـ [[nohup]] ويكتب سطر في [[watchdog.log]] فيه الوقت والرقم الجديد. والـ watchdog نفسه يتشغّل بـ [[nohup]]. من دروس «nohup» و «kill» و «ps».`, done: R`بعد [[kill -9 $(cat app.pid)]]، في خلال ٥ ثواني [[cat app.pid]] فيه رقم جديد و [[curl]] بيرد تاني، و [[tail -1 watchdog.log]] فيه الوقت والرقم. ولو قفلت الترمنال الـ watchdog لسه شغال ([[pgrep -af watchdog]]).`, sol: R`**هتشوف إيه:** بعد [[kill -9]] للسيرفر، في خلال ٥ ثواني رقم جديد في [[app.pid]] وسطر في [[watchdog.log]] والسيرفر بيرد.
+
+~~~bash watchdog.sh
+#!/usr/bin/env bash
+# watchdog.sh: كل ٥ ثواني، لو البرنامج اللي رقمه في app.pid مات يشغّله تاني
+cd "$(dirname "$0")" || exit 1
+while :; do
+  if ! kill -0 "$(cat app.pid 2>/dev/null)" 2>/dev/null; then
+    nohup python3 -m http.server 8000 >> app.log 2>&1 &
+    echo $! > app.pid
+    echo "$(date '+%F %T') restarted pid=$!" >> watchdog.log
+  fi
+  sleep 5
+done
+~~~
+
+~~~text الناتج
+$ nohup bash watchdog.sh > /dev/null 2>&1 &
+$ exit
+$ cat app.pid; cat watchdog.log           # من شيل جديد
+657
+2026-12-23 10:32:06 restarted pid=657
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/
+200
+$ kill -9 $(cat app.pid)
+$ sleep 6; cat app.pid
+672
+$ tail -1 watchdog.log
+2026-12-23 10:32:11 restarted pid=672
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/
+200
+$ pgrep -af watchdog
+653 bash watchdog.sh
+~~~
+
+**كل حتة:** [[cd "$(dirname "$0")"]] عشان الملفات تتعمل جنب السكربت مهما كان مكانك، و [[|| exit 1]] لأن [[shellcheck]] نبّه (SC2164) إن [[cd]] لو فشل السكربت هيكمّل في مكان غلط. [[cat app.pid 2>/dev/null]] لأن أول مرة الملف مش موجود. أول لفة شغّلت السيرفر لوحدها (مفيش pid)، وبعد [[kill -9]] اللفة اللي بعدها لقت الرقم ميت.
+
+**الغلطة الشائعة:** لو السيرفر بيقع على طول عند التشغيل (مثلًا البورت مشغول)، الـ watchdog هيعيد تشغيله كل ٥ ثواني للأبد واللوج يتملي. systemd عنده حد للمحاولات ([[StartLimitBurst]]) لنفس السبب.` },
+        { lvl: 'كبير', t: R`خدمة systemd حقيقية لتطبيقك`, what: R`[[install-service.sh]] بـ [[set -euo pipefail]]: بيكتب unit file لتطبيق (Node أو [[python3 -m http.server]]) فيه [[User=]] و [[WorkingDirectory=]] و [[Environment=]] و [[Restart=on-failure]] في ملف مؤقت، ويقارنه بالموجود بـ [[cmp -s]]، ومبيعملش [[daemon-reload]] ولا restart إلا لو اتغيّر. بعدين [[enable --now]]، وفحص صحة بـ [[curl]] كذا مرة، وكل خطوة بوقتها في لوج. من دروس «systemctl» و «kill» و «ps» و «nohup».`, done: R`أول تشغيل: [[systemctl is-enabled app]] = enabled، و [[is-active]] = active، و [[curl]] بيرد 200. تاني تشغيل من غير تغيير بيطبع «مفيش تغيير» والـ MainPID ثابت (مفيش restart). [[kill -9]] للـ MainPID والخدمة بترجع لوحدها. ولو كسرت التطبيق (بورت غلط) الـ health check بيفشل، والسكربت بيطبع آخر ٢٠ سطر من [[journalctl]] ويخرج بغير صفر.`, ext: R`زوّد [[uninstall]] بيقفل ويمسح الـ unit ويعمل [[daemon-reload]]، أو حوّله لـ user service في [[~/.config/systemd/user]] من غير sudo، أو خليه يقبل أكتر من تطبيق باسم كل واحد.`, sol: R`**هتشوف إيه:** أول تشغيل بيكتب الـ unit ويشغّله والـ health بيعدّي. التاني «مفيش تغيير» ونفس الـ MainPID. [[kill -9]] والخدمة بترجع. وبورت غلط: الخدمة «active» بس الـ health بيفشل والسكربت يطبع اللوج ويخرج بـ 1.
+
+~~~bash install-service.sh
+#!/usr/bin/env bash
+# install-service.sh [PORT]: يركّب خدمة app لسيرفر static، ومبيعملش restart إلا لو الـ unit اتغيّر
+set -euo pipefail
+port="$__{1:-8090}"
+name=app
+unit="/etc/systemd/system/$name.service"
+dir=/srv/app
+log=/var/log/install-service.log
+
+say() { echo "$(date '+%F %T') $*" | tee -a "$log"; }
+
+[ "$(id -u)" -eq 0 ] || { echo "شغّله بـ sudo" >&2; exit 1; }
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp" <<EOF
+[Unit]
+Description=Static app on port $port
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=$dir
+Environment=PORT=$port
+ExecStart=/usr/bin/python3 -m http.server \$__{PORT}
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+if [ -f "$unit" ] && cmp -s "$tmp" "$unit"; then
+  say "مفيش تغيير"
+else
+  install -m 644 "$tmp" "$unit"
+  systemctl daemon-reload
+  say "الـ unit اتكتب"
+  if systemctl is-active --quiet "$name"; then
+    systemctl restart "$name"
+    say "restart"
+  fi
+fi
+
+systemctl enable --now "$name" 2>/dev/null
+say "enabled=$(systemctl is-enabled "$name") active=$(systemctl is-active "$name") pid=$(systemctl show -p MainPID --value "$name")"
+
+for i in 1 2 3 4 5; do
+  if curl -fs -o /dev/null "http://127.0.0.1:$port/"; then
+    say "health ok (محاولة $i)"
+    exit 0
+  fi
+  sleep 1
+done
+say "health فشل"
+journalctl -u "$name" -n 20 --no-pager
+exit 1
+~~~
+
+~~~text الناتج (container بـ systemd، و /srv/app فيه index.html)
+$ bash install-service.sh; echo $?
+شغّله بـ sudo
+1
+$ sudo bash install-service.sh; echo $?
+2026-12-23 10:32:49 الـ unit اتكتب
+2026-12-23 10:32:49 enabled=enabled active=active pid=1063
+2026-12-23 10:32:50 health ok (محاولة 2)
+0
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8090/
+200
+$ sudo bash install-service.sh; echo $?
+2026-12-23 10:32:50 مفيش تغيير
+2026-12-23 10:32:50 enabled=enabled active=active pid=1063
+2026-12-23 10:32:50 health ok (محاولة 1)
+0
+$ sudo kill -9 1063; sleep 3
+$ systemctl show -p MainPID --value app; systemctl is-active app
+1133
+active
+$ sudo bash install-service.sh 99999; echo $?
+2026-12-23 10:32:54 الـ unit اتكتب
+2026-12-23 10:32:54 restart
+2026-12-23 10:32:54 enabled=enabled active=active pid=1169
+2026-12-23 10:32:59 health فشل
+...
+Dec 23 10:32:54 lab systemd[1]: Stopped app.service - Static app on port 99999.
+Dec 23 10:32:54 lab systemd[1]: Started app.service - Static app on port 99999.
+1
+$ sudo ss -ltnp | grep python3
+LISTEN 0      5            0.0.0.0:34463      0.0.0.0:*    users:(("python3",pid=1337,fd=3))
+$ sudo bash install-service.sh; echo $?
+2026-12-23 10:32:59 الـ unit اتكتب
+2026-12-23 10:32:59 restart
+2026-12-23 10:32:59 enabled=enabled active=active pid=1244
+2026-12-23 10:32:59 health ok (محاولة 1)
+0
+~~~
+
+و [[shellcheck install-service.sh]] مطلّعش ملاحظات.
+
+**كل حتة بتعمل إيه:**
+- [[mktemp]] + [[trap ... EXIT]]: الملف المؤقت بيتمسح مهما السكربت خرج إزاي.
+- [[\$__{PORT}]] جوه الـ heredoc: الـ [[\]] بتخلي الشيل يسيبها زي ما هي، فـ systemd هو اللي يفكها من [[Environment=PORT=]].
+- [[cmp -s]]: صامت، 0 لو الملفين متطابقين. لو متطابقين مفيش [[daemon-reload]] ولا restart، والـ MainPID فضل 1063.
+- [[install -m 644]]: ينسخ بالصلاحيات في خطوة.
+- [[enable --now]] كل مرة: آمن لو already enabled.
+- الـ health: لحد ٥ محاولات بثانية بينهم، لأن السيرفر بياخد لحظة يفتح البورت (أول تشغيل عدّى في المحاولة التانية).
+
+**فخ اتلقى في التجربة (اتجرّب):** البورت 99999 مش موجود (أكبر بورت 65535)، بس الخدمة طلعت [[active]] ومفيش error في اللوج: python فتح البورت [[34463]] (99999 − 65536) من غير ما يشتكي، زي ما [[ss -ltnp]] بيوري. فـ systemd شايفها شغالة والـ health check على 99999 فشل. «active» مش معناها «شغالة صح»: الـ health check الحقيقي هو اللي كشفها.
+
+**الغلطة الشائعة:** [[systemctl restart]] في كل تشغيل «احتياطي»: كل deploy بيقطع الطلبات اللي شغالة حتى لو مفيش تغيير.` },
+        { lvl: 'فكرة', t: R`لوحة عملياتك`, what: R`أداة ترمنال صغيرة للحاجات اللي انت شغّلتها بس: تقرا ملفات PID من [[~/.run]]، وتعرض كل برنامج شغال ولا لأ وبياكل قد إيه CPU ورام، وتقفل أو تعيد تشغيل أي واحد برقمه في اللستة.`, done: R`من شاشة واحدة تعرف كل حاجة شغّلتها في الخلفية وحالتها، وتقفل واحدة من غير ما تدوّر على PID بإيدك.`, ext: R`خليها تقرا [[systemctl --user]] كمان، أو تبعت إشعار لما حاجة تقع، أو تحفظ الاستهلاك كل دقيقة في CSV وتطبع أعلى قيمة في اليوم.`, sol: R`**نسخة نموذجية:**
+
+~~~bash ps-board.sh
+#!/usr/bin/env bash
+# ps-board.sh [stop N | restart N]: لوحة للحاجات اللي في ~/.run/*.pid
+dir="$HOME/.run"
+mapfile -t files < <(ls "$dir"/*.pid 2>/dev/null)
+i=0
+for f in "$__{files[@]}"; do
+  i=$((i + 1))
+  pid=$(cat "$f"); name=$(basename "$f" .pid)
+  if kill -0 "$pid" 2>/dev/null; then
+    printf '%2d) %-10s شغال  %s\n' "$i" "$name" "$(ps -o pid=,%cpu=,%mem= -p "$pid")"
+  else
+    printf '%2d) %-10s واقف\n' "$i" "$name"
+  fi
+done
+if [ "$__{1:-}" = stop ] && [ -n "$__{2:-}" ]; then
+  f="$__{files[$2-1]}"; kill "$(cat "$f")" && echo "اتقفل: $(basename "$f" .pid)"
+fi
+~~~
+
+~~~text الناتج (اتنين sleep في الخلفية، رقم كل واحد في ~/.run)
+$ bash ps-board.sh
+ 1) api        شغال     1515  0.0  0.0
+ 2) worker     شغال     1516  0.0  0.0
+$ bash ps-board.sh stop 2
+ 1) api        شغال     1515  0.0  0.0
+ 2) worker     شغال     1516  0.0  0.0
+اتقفل: worker
+$ bash ps-board.sh
+ 1) api        شغال     1515  0.0  0.0
+ 2) worker     واقف
+~~~
+
+**ليه كده:** كل برنامج بتشغّله بتحط رقمه في [[~/.run/NAME.pid]] (زي [[svc.sh]])، واللوحة بتلف عليهم: [[kill -0]] للحالة و [[ps -o ...=]] للاستهلاك من غير عناوين، و [[mapfile]] بيحط الملفات في array عشان الرقم في اللستة يشاور على نفس الملف.
+
+**الغلطة الشائعة:** تعتمد على ترتيب [[ls]] بين التشغيلتين وفي النص ملف اتضاف: الرقم 2 ممكن يبقى برنامج تاني. اعرض اللستة الأول دايمًا.` },
       ],
       items: [
         {
@@ -25,11 +381,99 @@ MORE("bash", [
 ps aux | grep node`,
           try: R`شغّل [[node -e "setInterval(()=>{},1000)"]] في ترمنال، ومن ترمنال تاني لاقي الـ PID بتاعه.`,
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** شغّل [[sleep 600 &]] واطبع رقمه بـ [[echo $!]]، وبعدين دوّر عليه مرة بـ [[ps aux | grep sleep]] ومرة بـ [[pgrep -a sleep]].`, done: R`[[ps aux | grep sleep]] بيطلّع سطرين: الـ sleep، وسطر [[grep sleep]] نفسه. و [[pgrep -a sleep]] بيطلّع سطر واحد بس: نفس الرقم اللي طبعه [[echo $!]] وجنبه [[sleep 600]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** السيرفر تقيل وعايز تعرف مين بياكل الرام. اطبع أكبر ٥ عمليات بالأعمدة اللي انت عايزها بس: [[ps -eo pid,user,%mem,rss,cmd --sort=-%mem | head -6]].`, done: R`أول سطر عناوين ([[PID]] و [[USER]] و [[%MEM]] و [[RSS]] و [[CMD]])، وتحته ٥ سطور عمود [[%MEM]] فيهم نازل من الأكبر للأصغر، وتقدر تقول اسم البرنامج اللي في أول سطر.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[man ps]] (قسم STANDARD FORMAT SPECIFIERS) لاقي العمود اللي بيطبع رقم الأب، والعمود اللي بيطبع العملية شغالة بقالها كام ثانية. جرّبهم: [[sleep 600 & ps -o pid,ppid,etimes,stat,cmd -p $!]] و [[echo $$]].`, done: R`[[ppid]] و [[etimes]]. الـ PPID في الناتج هو نفس رقم [[echo $$]] (الشيل بتاعك هو الأب)، و [[ELAPSED]] بيبدأ من 0 ويزيد، و [[STAT]] [[S]] (نايم). في Git Bash [[ps]] نسخة تانية خالص ومفيهاش [[-o]] ولا [[pgrep]].` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت [[is-running.sh NAME]] بيطبع الـ PIDs بتاعة البرنامج ده ويخرج بـ 0 لو شغال و 1 لو لأ. اكتبه الأول بـ [[pgrep -f "$1"]] وجرّبه وفيه [[sleep 600 &]] شغال، وبعدين صلّح المشكلة اللي هتشوفها.`, done: R`النسخة الأولى بتطبع **رقمين**: الـ sleep، و PID السكربت نفسه (لأن سطر أوامره [[bash is-running.sh sleep]] فيه كلمة sleep). النسخة المصلّحة ([[pgrep -x "$1"]] على اسم البرنامج بالظبط) بتطبع رقم واحد و [[echo $?]] بعدها 0، ومن غير sleep شغال مبتطبعش حاجة و [[echo $?]] = 1.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[P=$(bash -c 'sleep 300 > /dev/null 2>&1 & echo $!')]]: الشيل اللي شغّل sleep خلص على طول. توقّع مين أبوه دلوقتي، وبعدين [[ps -o ppid= -p $P]]، و [[kill $P]] في الآخر.`, done: R`في Docker طبع [[1]]: لما الأب بيموت، العملية بتتبنّى. على جهاز فيه systemd ممكن يطلع رقم تاني (عملية [[systemd --user]] اللي بتشتغل subreaper)، فاتأكد بـ [[ps -p الرقم -o cmd]]. وده اللي بيحصل للحاجات اللي بتشغّلها بـ nohup وتقفل الترمنال.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** شغّل [[sleep 600 &]] واطبع رقمه بـ [[echo $!]]، وبعدين دوّر عليه مرة بـ [[ps aux | grep sleep]] ومرة بـ [[pgrep -a sleep]].`, done: R`[[ps aux | grep sleep]] بيطلّع سطرين: الـ sleep، وسطر [[grep sleep]] نفسه. و [[pgrep -a sleep]] بيطلّع سطر واحد بس: نفس الرقم اللي طبعه [[echo $!]] وجنبه [[sleep 600]].`, sol: R`~~~bash
+sleep 600 &
+echo $!
+ps aux | grep sleep
+pgrep -a sleep
+~~~
+
+~~~text الناتج
+114
+ali          114  0.0  0.0   2704  1612 ?        S    10:29   0:00 sleep 600
+ali          118  0.0  0.0   3536  1820 ?        S    10:29   0:00 grep sleep
+pgrep -a sleep
+114 sleep 600
+~~~
+
+**ليه كده:** [[$!]] = رقم آخر حاجة اشتغلت في الخلفية. [[ps aux]] بيطبع كل العمليات، و [[grep sleep]] نفسه عملية شغالة في نفس اللحظة وسطر أوامره فيه كلمة sleep، فبيلاقي نفسه. [[pgrep]] بيدوّر في أسامي العمليات ومبيحسبش نفسه، و [[-a]] بيطبع سطر الأوامر جنب الرقم.
+
+**الغلطة الشائعة:** سكربت بيعمل [[ps aux | grep myapp | wc -l]] عشان يعرف التطبيق شغال: الرقم دايمًا 1 على الأقل (سطر grep)، فبيقول «شغال» والتطبيق واقف. استخدم [[pgrep]].` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** السيرفر تقيل وعايز تعرف مين بياكل الرام. اطبع أكبر ٥ عمليات بالأعمدة اللي انت عايزها بس: [[ps -eo pid,user,%mem,rss,cmd --sort=-%mem | head -6]].`, done: R`أول سطر عناوين ([[PID]] و [[USER]] و [[%MEM]] و [[RSS]] و [[CMD]])، وتحته ٥ سطور عمود [[%MEM]] فيهم نازل من الأكبر للأصغر، وتقدر تقول اسم البرنامج اللي في أول سطر.`, sol: R`~~~bash
+ps -eo pid,user,%mem,rss,cmd --sort=-%mem | head -6
+~~~
+
+~~~text الناتج (container فيه systemd)
+    PID USER     %MEM   RSS CMD
+     23 root      0.0 12300 /usr/lib/systemd/systemd-journald
+      1 root      0.0 12256 /sbin/init
+     76 root      0.0  7892 /usr/lib/systemd/systemd-logind
+     74 message+  0.0  4520 @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+    123 ali       0.0  4168 ps -eo pid,user,%mem,rss,cmd --sort=-%mem
+~~~
+
+**ليه كده:** [[-e]] كل العمليات، و [[-o]] الأعمدة اللي انت عايزها بالترتيب. [[RSS]] الرام المستخدمة فعلًا بالـ KB (journald حوالي 12 ميجا)، و [[%MEM]] نسبتها من الرام كلها (0.0 هنا لأن الجهاز 15 جيجا والعمليات صغيرة). [[--sort=-%mem]] الشرطة = من الأكبر. و [[head -6]] = العناوين + ٥.
+
+**الغلطة الشائعة:** ترتب بـ [[VSZ]] (الذاكرة «المحجوزة»): برامج زي Node و Java بتحجز أرقام ضخمة مش مستخدمة. اللي بيهم هو [[RSS]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[man ps]] (قسم STANDARD FORMAT SPECIFIERS) لاقي العمود اللي بيطبع رقم الأب، والعمود اللي بيطبع العملية شغالة بقالها كام ثانية. جرّبهم: [[sleep 600 & ps -o pid,ppid,etimes,stat,cmd -p $!]] و [[echo $$]].`, done: R`[[ppid]] و [[etimes]]. الـ PPID في الناتج هو نفس رقم [[echo $$]] (الشيل بتاعك هو الأب)، و [[ELAPSED]] بيبدأ من 0 ويزيد، و [[STAT]] [[S]] (نايم). في Git Bash [[ps]] نسخة تانية خالص ومفيهاش [[-o]] ولا [[pgrep]].`, sol: R`~~~bash
+sleep 600 &
+ps -o pid,ppid,etimes,stat,cmd -p $!
+echo $$
+sleep 2
+ps -o pid,ppid,etimes,stat,cmd -p $!
+~~~
+
+~~~text الناتج
+    PID    PPID ELAPSED STAT CMD
+    126     106       0 S    sleep 600
+106
+    PID    PPID ELAPSED STAT CMD
+    126     106       2 S    sleep 600
+~~~
+
+**ليه كده:** [[ppid]] رقم الأب، وهو 106 = [[$$]] (رقم الشيل اللي انت فيه). [[etimes]] ثواني من ساعة ما اشتغلت (زادت لـ 2 بعد [[sleep 2]]). [[S]] = نايم مستني حاجة (هنا الوقت). [[-p]] عملية واحدة برقمها.
+
+**في Git Bash (اتجرّب):** [[ps -o pid]] قال [[ps: unknown option -- o]] (ده [[ps (cygwin) 3.6.12]] مش procps)، و [[pgrep]] مش موجود. على ويندوز استخدم [[tasklist]] أو [[Get-Process]] في PowerShell.
+
+**الغلطة الشائعة:** تخلط [[etime]] (شكل [[MM:SS]]) بـ [[etimes]] (ثواني). في السكربتات [[etimes]] لأنه رقم تقدر تقارنه.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سكربت [[is-running.sh NAME]] بيطبع الـ PIDs بتاعة البرنامج ده ويخرج بـ 0 لو شغال و 1 لو لأ. اكتبه الأول بـ [[pgrep -f "$1"]] وجرّبه وفيه [[sleep 600 &]] شغال، وبعدين صلّح المشكلة اللي هتشوفها.`, done: R`النسخة الأولى بتطبع **رقمين**: الـ sleep، و PID السكربت نفسه (لأن سطر أوامره [[bash is-running.sh sleep]] فيه كلمة sleep). النسخة المصلّحة ([[pgrep -x "$1"]] على اسم البرنامج بالظبط) بتطبع رقم واحد و [[echo $?]] بعدها 0، ومن غير sleep شغال مبتطبعش حاجة و [[echo $?]] = 1.`, sol: R`~~~bash
+printf 'pgrep -f "$1"\n' > is-running.sh
+sleep 600 &
+bash is-running.sh sleep; echo $?
+printf 'pgrep -x "$1"\n' > is-running.sh
+bash is-running.sh sleep; echo $?
+kill %1
+bash is-running.sh sleep; echo $?
+~~~
+
+~~~text الناتج
+134
+136
+0
+134
+0
+1
+~~~
+
+**ليه حصل كده:** [[-f]] بيدوّر في سطر الأوامر **كله**، وسطر أوامر السكربت نفسه [[bash is-running.sh sleep]] فيه كلمة sleep، فطلع رقمه (136) جنب الـ sleep الحقيقي (134). [[-x]] بيطابق **اسم البرنامج** بالظبط ([[sleep]])، واسم السكربت [[bash]]، فبقى رقم واحد. ولما الـ sleep مات، [[pgrep]] ملقاش ورجّع 1.
+
+**الغلطة الشائعة:** [[pgrep -f]] في سكربت مراقبة اسمه فيه اسم البرنامج (زي [[check-nginx.sh nginx]]): دايمًا «شغال» حتى لو nginx واقع.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[P=$(bash -c 'sleep 300 > /dev/null 2>&1 & echo $!')]]: الشيل اللي شغّل sleep خلص على طول. توقّع مين أبوه دلوقتي، وبعدين [[ps -o ppid= -p $P]]، و [[kill $P]] في الآخر.`, done: R`في Docker طبع [[1]]: لما الأب بيموت، العملية بتتبنّى. على جهاز فيه systemd ممكن يطلع رقم تاني (عملية [[systemd --user]] اللي بتشتغل subreaper)، فاتأكد بـ [[ps -p الرقم -o cmd]]. وده اللي بيحصل للحاجات اللي بتشغّلها بـ nohup وتقفل الترمنال.`, sol: R`~~~bash
+P=$(bash -c 'sleep 300 > /dev/null 2>&1 & echo $!')
+ps -o ppid= -p $P
+ps -p $(ps -o ppid= -p $P) -o pid,cmd
+kill $P
+~~~
+
+~~~text الناتج (container فيه systemd)
+      1
+    PID CMD
+      1 /sbin/init
+~~~
+
+**ليه كده:** [[bash -c]] شغّل sleep في الخلفية وطبع رقمه وخرج. العملية مينفعش تفضل من غير أب، فالكرنل بيدّيها لعملية رقم 1 (هنا systemd، اللي بيظهر كـ [[/sbin/init]]). ده اسمه «تبنّي». و [[ppid=]] بالـ [[=]] بيشيل العنوان فبيطلع الرقم لوحده. والتحويل لـ [[/dev/null]] مهم: من غيره [[$( )]] كان هيفضل مستني الـ sleep يقفل الـ stdout.
+
+**الغلطة الشائعة:** تفتكر إن قفل الشيل بيقفل كل اللي شغّله. اللي اتبنّى بيكمّل، وده ممكن يبقى مفيد (nohup) أو مشكلة (عمليات منسية بتاكل الجهاز).` },
           ],
           deep: {
             why: "عشان تعرف إيه اللي شغال على الجهاز: هل تطبيقك شغال؟ فيه كذا نسخة منه شغالة؟ إيه رقمه عشان توقفه؟",
@@ -141,9 +585,63 @@ free -h
 uptime`,
           try: "افتح htop ورتب بالرام، واعرف أكتر عملية بتاكل ميموري.",
           practice: [
-            { lvl: 'سريع', t: R`خد لقطة واحدة من top من غير الشاشة التفاعلية: [[top -b -n 1 | head -12]]. ده اللي بتحطه في سكربت أو بتبعته لحد.`, done: R`أول ٥ سطور فيهم [[load average]] و [[Tasks:]] و [[%Cpu(s):]] و [[MiB Mem]] و [[MiB Swap]]، وبعد سطر فاضي جدول عناوينه بتبدأ بـ [[PID USER PR NI]]، والأمر خلص لوحده من غير ما تدوس q.` },
-            { lvl: 'تطبيق', t: R`اعمل حمل على المعالج بـ [[sh -c 'while :; do :; done' &]]، ولاقيه في htop (رتّب بالـ CPU من F6) أو في top (دوس P). وبعدين اقفله بـ [[kill $!]].`, done: R`[[top -b -n 1 -o %CPU | sed -n 8p]] (أول عملية في الجدول) فيه [[sh]] و %CPU قريب من 100. وبعد [[kill $!]] نفس الأمر مبقاش فيه [[sh]].` },
-            { lvl: 'تحدي', t: R`سجّل ٣ لقطات من top كل ٥ ثواني مترتبة بالرام في ملف: [[top -b -d 5 -n 3 -o %MEM > top.log]]. وبعدين طلّع من الملف سطور الـ load بس، وأول عملية في كل لقطة (السطر اللي بعد عناوين الجدول).`, done: R`[[grep -c '^top -' top.log]] بيطبع 3، و [[grep 'load average' top.log]] بيطلّع ٣ سطور الساعة في أولهم بتزيد ٥ ثواني كل مرة، وعندك ٣ أسماء عمليات (واحد من كل لقطة) طالعين من [[grep -A1 '^ *PID' top.log]].` },
+            { lvl: 'سريع', t: R`خد لقطة واحدة من top من غير الشاشة التفاعلية: [[top -b -n 1 | head -12]]. ده اللي بتحطه في سكربت أو بتبعته لحد.`, done: R`أول ٥ سطور فيهم [[load average]] و [[Tasks:]] و [[%Cpu(s):]] و [[MiB Mem]] و [[MiB Swap]]، وبعد سطر فاضي جدول عناوينه بتبدأ بـ [[PID USER PR NI]]، والأمر خلص لوحده من غير ما تدوس q.`, sol: R`~~~bash
+top -b -n 1 | head -12
+~~~
+
+~~~text الناتج
+top - 10:29:18 up  1:03,  0 user,  load average: 0.23, 0.11, 0.04
+Tasks:   9 total,   1 running,   8 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  0.0 us,  0.5 sy,  0.0 ni, 99.5 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st
+MiB Mem :  15697.6 total,  14404.9 free,   1109.4 used,    392.2 buff/cache
+MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.  14588.2 avail Mem
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0   20848  12256   9600 S   0.0   0.1   0:00.30 systemd
+     23 root      19  -1   33912  12300  11336 S   0.0   0.1   0:00.12 systemd+
+     73 root      20   0    4244   2752   2504 S   0.0   0.0   0:00.01 cron
+     74 message+  20   0    8160   4524   4028 S   0.0   0.0   0:00.01 dbus-da+
+     76 root      20   0   17532   7896   6952 S   0.0   0.0   0:00.04 systemd+
+~~~
+
+**ليه كده:** [[-b]] (batch) من غير شاشة تفاعلية، و [[-n 1]] لقطة واحدة وخلاص. [[load average]] متوسط العمليات المستنية CPU في آخر ١ و ٥ و ١٥ دقيقة. [[id]] في سطر الـ CPU = نسبة الفراغ (99.5% = فاضي). و [[avail Mem]] هو اللي يهمك مش [[free]]، لأن الـ buff/cache بيتساب لو حد احتاجه. الأسامي اللي آخرها [[+]] متقصوصة لأن العمود ضيق.
+
+**الغلطة الشائعة:** تشوف [[free]] صغير فتقول «الرام خلصت». لينكس بيستخدم الفاضي cache، والمهم [[avail Mem]].` },
+            { lvl: 'تطبيق', t: R`اعمل حمل على المعالج بـ [[sh -c 'while :; do :; done' &]]، ولاقيه في htop (رتّب بالـ CPU من F6) أو في top (دوس P). وبعدين اقفله بـ [[kill $!]].`, done: R`[[top -b -n 1 -o %CPU | sed -n 8p]] (أول عملية في الجدول) فيه [[sh]] و %CPU قريب من 100. وبعد [[kill $!]] نفس الأمر مبقاش فيه [[sh]].`, sol: R`~~~bash
+sh -c 'while :; do :; done' &
+top -b -n 1 -o %CPU | sed -n 8p
+kill $!
+top -b -n 1 -o %CPU | sed -n 8p
+~~~
+
+~~~text الناتج
+    162 ali       20   0    2808   1940   1844 R 100.0   0.0   0:02.20 sh
+      1 root      20   0   20848  12256   9600 S   0.0   0.1   0:00.30 systemd
+~~~
+
+**ليه كده:** اللوب الفاضي [[while :; do :; done]] بياكل core كامل (100%). [[-o %CPU]] بيرتب بالـ CPU، والسطر الثامن هو أول عملية في الجدول (٧ سطور قبله: ٥ ملخص وسطر فاضي والعناوين). [[R]] = شغالة دلوقتي. بعد [[kill]] أول واحد بقى systemd بـ 0.0. (في htop التفاعلي F6 ثم PERCENT_CPU، وفي top دوس [[P]]؛ ده بيتعمل بإيد.)
+
+**الغلطة الشائعة:** على جهاز فيه ٤ cores، عملية بـ 100% في top معناها core واحد بس من ٤، مش إن الجهاز كله واقف. والـ load average بيتقارن بعدد الـ cores ([[nproc]]).` },
+            { lvl: 'تحدي', t: R`سجّل ٣ لقطات من top كل ٥ ثواني مترتبة بالرام في ملف: [[top -b -d 5 -n 3 -o %MEM > top.log]]. وبعدين طلّع من الملف سطور الـ load بس، وأول عملية في كل لقطة (السطر اللي بعد عناوين الجدول).`, done: R`[[grep -c '^top -' top.log]] بيطبع 3، و [[grep 'load average' top.log]] بيطلّع ٣ سطور الساعة في أولهم بتزيد ٥ ثواني كل مرة، وعندك ٣ أسماء عمليات (واحد من كل لقطة) طالعين من [[grep -A1 '^ *PID' top.log]].`, sol: R`~~~bash
+top -b -d 5 -n 3 -o %MEM > top.log
+grep -c '^top -' top.log
+grep 'load average' top.log
+grep -A1 '^ *PID' top.log | grep -v -e '^ *PID' -e '^--'
+~~~
+
+~~~text الناتج
+3
+top - 10:29:21 up  1:03,  0 user,  load average: 0.29, 0.13, 0.04
+top - 10:29:26 up  1:03,  0 user,  load average: 0.26, 0.12, 0.04
+top - 10:29:31 up  1:03,  0 user,  load average: 0.24, 0.12, 0.04
+     23 root      19  -1   33912  12300  11336 S   0.0   0.1   0:00.12 systemd+
+     23 root      19  -1   33912  12300  11336 S   0.0   0.1   0:00.12 systemd+
+     23 root      19  -1   33912  12300  11336 S   0.0   0.1   0:00.12 systemd+
+~~~
+
+**ليه كده:** [[-d 5]] كل ٥ ثواني، و [[-n 3]] ٣ مرات، فالأمر خد ١٠ ثواني والساعة زادت ٥ كل مرة. كل لقطة بتبدأ بسطر [[top -]]. و [[grep -A1 '^ *PID']] السطر اللي بعد العناوين = أول عملية (هنا journald في التلاتة لأنه الأكبر رام)، والـ [[grep -v]] بيشيل سطور العناوين و [[--]] اللي grep بيحطه بين المجموعات.
+
+**الغلطة الشائعة:** [[top -n 3 > top.log]] من غير [[-b]]: الملف هيتملي أكواد ألوان وحركة شاشة.` },
           ],
           mac: ["diff", "مفيش [[free]] على الماك، استخدم [[top -o mem]]، و htop بـ [[brew install htop]]."],
           deep: {
@@ -269,11 +767,112 @@ kill -9 1234
 pkill -f "node server.js"`,
           try: "اقتل عملية node اللي شغلتها في تجربة ps بالـ PID بتاعها.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[sleep 600 &]]، وبعدين [[kill $!]]، وبعدين [[wait $!; echo $?]] عشان تعرف العملية ماتت بإيه. وكرر نفس الكلام بـ [[kill -9]].`, done: R`مع [[kill]] العادي [[echo $?]] بيطبع 143، يعني 128 + 15 (رقم إشارة TERM). ومع [[kill -9]] بيطبع 137، يعني 128 + 9 (KILL).` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** برنامج بينضّف قبل ما يقفل: [[bash -c 'trap "echo cleanup; exit 0" TERM; while :; do sleep 1; done' &]]. اقفله بـ [[kill]] العادي، وبعدين شغّله تاني واقفله بـ [[kill -9]]، وقارن.`, done: R`مع [[kill]] بيطبع cleanup في خلال ثانية، و [[wait $!; echo $?]] بيطبع 0. ومع [[kill -9]] مفيش cleanup خالص والكود 137. ده ليه [[-9]] آخر حل مش أول حل: البرنامج مبياخدش فرصة يقفل ملفاته.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[kill -l]] اعرف أرقام HUP و INT و TERM و KILL، وبعدين اسأل [[kill -l 15]] و [[kill -l TERM]].`, done: R`[[kill -l]] طبع جدول أوله [[1) SIGHUP 2) SIGINT ...]] و [[9) SIGKILL]] و [[15) SIGTERM]]. و [[kill -l 15]] طبع [[TERM]] و [[kill -l TERM]] طبع [[15]]: كده تفهم أي [[$?]] فوق 128 (اطرح 128 واسأل [[kill -l]]).` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[stop.sh PID]] بيعمل زي systemd: يبعت TERM، ويستنى لحد ٥ ثواني وهو بيسأل كل ثانية بـ [[kill -0]]، ولو العملية لسه عايشة يبعت KILL ويقول كده.`, done: R`على [[sleep 600 &]] بيقول «وقف بـ TERM» في أقل من ثانيتين. وعلى عملية بتتجاهل TERM ([[sh -c 'trap "" TERM; while :; do sleep 1; done' &]]) بيقول إنه استخدم KILL، و [[time ./stop.sh PID]] بيقول حوالي ٥ ثواني. وبعدها [[kill -0 PID]] بيرد [[No such process]].` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** شغّال [[sleep 600 &]] و [[sleep 6000 &]] وعايز تقفل الأول بس: [[pkill -f "sleep 600"]] وبعدين [[pgrep -a sleep]]. صلّحه.`, done: R`الاتنين اتقفلوا: [[-f]] بيدوّر على النص في أي حتة من سطر الأوامر، و [[sleep 6000]] فيه [[sleep 600]]. بعد [[pkill -fx "sleep 600"]] ([[-x]] السطر كله بالظبط) [[pgrep -a sleep]] لسه فيه [[sleep 6000]].` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[sleep 600 &]]، وبعدين [[kill $!]]، وبعدين [[wait $!; echo $?]] عشان تعرف العملية ماتت بإيه. وكرر نفس الكلام بـ [[kill -9]].`, done: R`مع [[kill]] العادي [[echo $?]] بيطبع 143، يعني 128 + 15 (رقم إشارة TERM). ومع [[kill -9]] بيطبع 137، يعني 128 + 9 (KILL).`, sol: R`~~~bash
+sleep 600 &
+kill $!
+wait $!; echo $?
+sleep 600 &
+kill -9 $!
+wait $!; echo $?
+~~~
+
+~~~text الناتج
+143
+bash: line 1:   185 Killed                  sleep 600
+137
+~~~
+
+**ليه كده:** العملية اللي ماتت بإشارة كودها 128 + رقم الإشارة. [[kill]] من غير رقم = TERM (15) → 143، و [[-9]] = KILL → 137. [[wait]] بيستنى العملية ويرجّع كودها. والشيل طبع [[Killed]] للـ KILL بس، لأن TERM اعتبره «طلب قفل عادي».
+
+**الغلطة الشائعة:** تشوف 137 في لوج Docker أو Kubernetes وتفتكره bug في الكود. ده غالبًا الـ OOM killer أو حد عمل kill -9 (والـ 143 = اتقفل بـ TERM، زي [[docker stop]]).` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** برنامج بينضّف قبل ما يقفل: [[bash -c 'trap "echo cleanup; exit 0" TERM; while :; do sleep 1; done' &]]. اقفله بـ [[kill]] العادي، وبعدين شغّله تاني واقفله بـ [[kill -9]]، وقارن.`, done: R`مع [[kill]] بيطبع cleanup في خلال ثانية، و [[wait $!; echo $?]] بيطبع 0. ومع [[kill -9]] مفيش cleanup خالص والكود 137. ده ليه [[-9]] آخر حل مش أول حل: البرنامج مبياخدش فرصة يقفل ملفاته.`, sol: R`~~~bash
+bash -c 'trap "echo cleanup; exit 0" TERM; while :; do sleep 1; done' &
+kill $!
+wait $!; echo $?
+bash -c 'trap "echo cleanup; exit 0" TERM; while :; do sleep 1; done' &
+kill -9 $!
+wait $!; echo $?
+~~~
+
+~~~text الناتج
+cleanup
+0
+bash: line 1:   194 Killed                  bash -c 'trap "echo cleanup; exit 0" TERM; while :; do sleep 1; done'
+137
+~~~
+
+**ليه كده:** [[trap "..." TERM]] بيخلي البرنامج يشغّل كود لما TERM توصل (هنا يطبع ويخرج بـ 0). KILL مبتوصلش للبرنامج أصلًا: الكرنل بيشيله على طول، فمفيش trap ولا تنضيف.
+
+**الغلطة الشائعة:** [[kill -9]] أول حاجة على قاعدة بيانات أو برنامج بيكتب ملفات: ممكن يسيب ملف lock أو ملف نص مكتوب. TERM الأول، واستنى، وبعدين KILL.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[kill -l]] اعرف أرقام HUP و INT و TERM و KILL، وبعدين اسأل [[kill -l 15]] و [[kill -l TERM]].`, done: R`[[kill -l]] طبع جدول أوله [[1) SIGHUP 2) SIGINT ...]] و [[9) SIGKILL]] و [[15) SIGTERM]]. و [[kill -l 15]] طبع [[TERM]] و [[kill -l TERM]] طبع [[15]]: كده تفهم أي [[$?]] فوق 128 (اطرح 128 واسأل [[kill -l]]).`, sol: R`~~~bash
+kill -l
+kill -l 15
+kill -l TERM
+~~~
+
+~~~text الناتج
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+11) SIGSEGV	12) SIGUSR2	13) SIGPIPE	14) SIGALRM	15) SIGTERM
+...
+TERM
+15
+~~~
+
+**ليه كده:** HUP = 1 (الترمنال اتقفل، وكتير من السيرفرات بتفهمه «اقرا الإعدادات تاني»)، و INT = 2 (Ctrl+C)، و KILL = 9، و TERM = 15. [[kill -l]] بيحوّل في الاتجاهين. فكود 130 = 128 + 2 = حد داس Ctrl+C، و 141 = 128 + 13 = PIPE (اللي شفناه مع [[| head]]).
+
+**الغلطة الشائعة:** تحفظ الأرقام من الإنترنت لسيستم تاني: أرقام زي USR1 بتختلف بين لينكس والماك. الأسماء ([[kill -TERM]]) أضمن.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[stop.sh PID]] بيعمل زي systemd: يبعت TERM، ويستنى لحد ٥ ثواني وهو بيسأل كل ثانية بـ [[kill -0]]، ولو العملية لسه عايشة يبعت KILL ويقول كده.`, done: R`على [[sleep 600 &]] بيقول «وقف بـ TERM» في أقل من ثانيتين. وعلى عملية بتتجاهل TERM ([[sh -c 'trap "" TERM; while :; do sleep 1; done' &]]) بيقول إنه استخدم KILL، و [[time ./stop.sh PID]] بيقول حوالي ٥ ثواني. وبعدها [[kill -0 PID]] بيرد [[No such process]].`, sol: R`~~~bash stop.sh
+#!/usr/bin/env bash
+# stop.sh PID: TERM، وبعد ٥ ثواني KILL لو لسه عايش
+pid="$__{1:?usage: stop.sh PID}"
+kill -TERM "$pid" 2>/dev/null || { echo "مفيش عملية $pid"; exit 1; }
+for _ in 1 2 3 4 5; do
+  sleep 1
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "وقف بـ TERM"
+    exit 0
+  fi
+done
+kill -KILL "$pid"
+echo "متجاوبش مع TERM، اتقفل بـ KILL"
+~~~
+
+~~~text الناتج
+$ sleep 600 &
+$ time ./stop.sh 206
+وقف بـ TERM
+real	0m1.008s
+$ sh -c 'trap "" TERM; while :; do sleep 1; done' &
+$ time ./stop.sh 210
+متجاوبش مع TERM، اتقفل بـ KILL
+real	0m5.047s
+$ kill -0 210
+bash: kill: (210) - No such process
+~~~
+
+**ليه كده:** [[kill -0]] مبيبعتش إشارة، بيسأل بس «العملية دي موجودة وأقدر أبعتلها؟» (0 أيوه، غير كده لأ). اللوب بيسأل كل ثانية لحد ٥، وده بالظبط اللي [[systemctl stop]] بيعمله (بمهلة افتراضية 90 ثانية حسب وثائق systemd، [[TimeoutStopSec]]). و [[trap "" TERM]] = تجاهل TERM، فاحتاجنا KILL.
+
+**الغلطة الشائعة (اتجرّبت):** [[kill -0]] لـ sleep شغال كـ www-data رجّع 1 و [[Operation not permitted]] رغم إنها عايشة، فلو السكربت شغال كيوزر عادي هيفتكرها ماتت. شغّله بنفس اليوزر أو بـ sudo.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** شغّال [[sleep 600 &]] و [[sleep 6000 &]] وعايز تقفل الأول بس: [[pkill -f "sleep 600"]] وبعدين [[pgrep -a sleep]]. صلّحه.`, done: R`الاتنين اتقفلوا: [[-f]] بيدوّر على النص في أي حتة من سطر الأوامر، و [[sleep 6000]] فيه [[sleep 600]]. بعد [[pkill -fx "sleep 600"]] ([[-x]] السطر كله بالظبط) [[pgrep -a sleep]] لسه فيه [[sleep 6000]].`, sol: R`~~~bash
+sleep 600 & sleep 6000 &
+pkill -f "sleep 600"
+pgrep -a sleep; echo $?
+sleep 600 & sleep 6000 &
+pkill -fx "sleep 600"
+pgrep -a sleep
+~~~
+
+~~~text الناتج
+224 sleep 1
+0
+224 sleep 1
+236 sleep 6000
+~~~
+
+**ليه حصل كده:** في الأول [[sleep 6000]] اختفى هو كمان: [[-f]] بيدوّر على النص كجزء من سطر الأوامر، و [[sleep 6000]] فيه [[sleep 600]]. مع [[-x]] لازم السطر **كله** يطابق، فـ [[sleep 6000]] فضل. (سطر [[sleep 1]] ده sleep يتيم من التمرين اللي فات: اللوب اتقتل بـ KILL والـ sleep الابن بتاعه كمّل لحد ما ثانيته خلصت، وده درس لوحده: KILL مبيقتلش الأولاد.)
+
+**الغلطة الشائعة:** [[pkill node]] على سيرفر فيه كذا تطبيق Node: كلهم بيقعوا. استخدم PID من ملف، أو [[pkill -fx]] بالسطر كامل، أو الأحسن systemd.` },
           ],
           flag: "danger",
           deep: {
@@ -423,11 +1022,122 @@ jobs
 fg %1`,
           try: "شغّل [[sleep 300]]، اضغط Ctrl+Z، اكتب [[bg]] ثم [[jobs]] ثم [[fg]] ثم Ctrl+C.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** شغّل [[sleep 600 &]] و [[sleep 601 &]]، واعرضهم بـ [[jobs -l]]، واقفل التاني بـ [[kill %2]]، واكتب [[jobs]] مرتين.`, done: R`[[jobs -l]] بيطلّع سطرين [1] و [2] وجنب كل واحد PID وكلمة Running. بعد [[kill %2]] الـ [2] بيختفي من [[jobs]] ومبيفضلش غير [1] (وفي الترمنال bash بيقولك مرة واحدة إن [2] بقى Terminated).` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** انت جوه [[less /etc/services]] (أو [[nano notes.txt]]) ومحتاج أمر سريع من غير ما تقفل: دوس Ctrl+Z، شغّل [[ls]] و [[jobs]]، وارجع بـ [[fg]].`, done: R`بعد Ctrl+Z [[jobs]] بيطلّع [1]+ وكلمة Stopped واسم البرنامج. [[fg]] بيرجّعك لنفس المكان اللي كنت فيه في الملف، ولما تخرج منه [[jobs]] بيطلع فاضي.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[help disown]] اعرف إزاي تفصل شغلانة عن الشيل عشان قفل الترمنال ميقتلهاش من غير ما تكون شغّلتها بـ nohup. جرّب: [[sleep 600 & disown]] وبعدين [[jobs]] و [[pgrep -a sleep]].`, done: R`[[jobs]] مطبعش حاجة (الشيل نسيها)، و [[pgrep -a sleep]] لسه فيه [[sleep 600]]. و [[disown -h]] بيسيبها في [[jobs]] بس مش بيبعتلها HUP. اقفلها بـ [[pkill -x sleep]] أو [[kill]] برقمها.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** شغّل ٣ شغلانات بالتوازي: [[(sleep 1; exit 3) &]] و [[(sleep 2) &]] و [[(sleep 3; exit 1) &]]. احفظ الـ PID بتاع كل واحدة من [[$!]] في متغير، واستنى كل واحدة بـ [[wait PID]] واطبع كودها، والكلام كله جوه [[time { ...; }]].`, done: R`الأكواد بتطلع 3 وبعدين 0 وبعدين 1، و [[time]] بيقول حوالي ٣ ثواني (قد أطول واحدة) مش ٦ (مجموعهم). ده نفس اللي بتعمله لما تشغّل كذا تست أو تحميل مع بعض وعايز تعرف مين فشل.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[for h in a b c; do (sleep 1; echo "$h done") & done; echo "all done"]]: كنت عايز «all done» تطلع في الآخر. شغّله جوه [[time ( ... )]]، وصلّحه.`, done: R`[[all done]] طلعت الأول وبعدها [[b done]] و [[a done]] و [[c done]] (بترتيب مش ثابت)، و [[time]] قال حوالي 0 لأن السطر مستناش حد. بعد [[wait]] قبل [[echo "all done"]]: التلاتة الأول و [[all done]] في الآخر، والوقت حوالي ثانية واحدة (مش ٣: اشتغلوا مع بعض).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** شغّل [[sleep 600 &]] و [[sleep 601 &]]، واعرضهم بـ [[jobs -l]]، واقفل التاني بـ [[kill %2]]، واكتب [[jobs]] مرتين.`, done: R`[[jobs -l]] بيطلّع سطرين [1] و [2] وجنب كل واحد PID وكلمة Running. بعد [[kill %2]] الـ [2] بيختفي من [[jobs]] ومبيفضلش غير [1] (وفي الترمنال bash بيقولك مرة واحدة إن [2] بقى Terminated).`, sol: R`~~~bash
+sleep 600 &
+sleep 601 &
+jobs -l
+kill %2
+jobs
+jobs
+~~~
+
+~~~text الناتج (shell تفاعلي)
+[1] 266
+[2] 267
+[1]-   266 Running                 sleep 600 &
+[2]+   267 Running                 sleep 601 &
+[1]-  Running                 sleep 600 &
+[2]+  Terminated              sleep 601
+[1]+  Running                 sleep 600 &
+~~~
+
+**ليه كده:** [[%2]] = الشغلانة رقم 2 في الشيل ده (غير الـ PID). [[+]] الحالية (اللي [[fg]] لوحده هيرجّعها) و [[-]] اللي قبلها. أول [[jobs]] بعد الـ kill بيبلّغك مرة واحدة إن [2] بقت Terminated، والتاني مبقاش فيه غير [1] وبقت هي الـ [[+]].
+
+**الغلطة الشائعة:** [[kill %1]] في سكربت: الـ job control مقفول في السكربتات افتراضيًا، فاستخدم [[$!]].` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** انت جوه [[less /etc/services]] (أو [[nano notes.txt]]) ومحتاج أمر سريع من غير ما تقفل: دوس Ctrl+Z، شغّل [[ls]] و [[jobs]]، وارجع بـ [[fg]].`, done: R`بعد Ctrl+Z [[jobs]] بيطلّع [1]+ وكلمة Stopped واسم البرنامج. [[fg]] بيرجّعك لنفس المكان اللي كنت فيه في الملف، ولما تخرج منه [[jobs]] بيطلع فاضي.`, sol: R`~~~bash
+less /etc/services
+# جوه less: /http ثم Ctrl+Z
+ls /
+jobs
+fg
+# جوه less تاني: q
+jobs
+~~~
+
+~~~text الناتج (shell تفاعلي في pseudo-terminal، الضغطات اتبعتت من سكربت)
+[1]+  Stopped                 less /etc/services
+bin   etc   lib  ...
+[1]+  Stopped                 less /etc/services
+less /etc/services
+...
+(نفس الشاشة اللي كنت فيها)
+$ jobs
+$
+~~~
+
+**ليه كده:** Ctrl+Z بيبعت TSTP: البرنامج بيتجمّد في مكانه والشيل بيرجعلك. [[fg]] بيبعتله CONT ويرجّعه قدامك بنفس الحالة (نفس الصفحة في less). ولما خرجت بـ [[q]]، [[jobs]] بقى فاضي.
+
+**الغلطة الشائعة:** تدوس Ctrl+Z وتفتكرها قفلت البرنامج، وتفتح نسخة تانية. البرنامج لسه موجود Stopped، وفي nano هيقولك الملف مفتوح في مكان تاني لما تفتحه. [[jobs]] قبل ما تقفل الترمنال.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[help disown]] اعرف إزاي تفصل شغلانة عن الشيل عشان قفل الترمنال ميقتلهاش من غير ما تكون شغّلتها بـ nohup. جرّب: [[sleep 600 & disown]] وبعدين [[jobs]] و [[pgrep -a sleep]].`, done: R`[[jobs]] مطبعش حاجة (الشيل نسيها)، و [[pgrep -a sleep]] لسه فيه [[sleep 600]]. و [[disown -h]] بيسيبها في [[jobs]] بس مش بيبعتلها HUP. اقفلها بـ [[pkill -x sleep]] أو [[kill]] برقمها.`, sol: R`~~~bash
+help disown | head -12
+sleep 600 & disown
+jobs
+pgrep -a sleep
+sleep 700 &
+disown -h %1
+jobs
+pkill -x sleep
+~~~
+
+~~~text الناتج (shell تفاعلي)
+disown: disown [-h] [-ar] [jobspec ... | pid ...]
+    Remove jobs from current shell.
+...
+      -h	mark each JOBSPEC so that SIGHUP is not sent to the job if the
+    		shell receives a SIGHUP
+...
+[1] 276
+276 sleep 600
+[1] 278
+[1]+  Running                 sleep 700 &
+[1]+  Terminated              sleep 700
+~~~
+
+**ليه كده:** لما الترمنال يتقفل، الشيل بيبعت HUP لكل الشغلانات اللي في الـ table بتاعه. [[disown]] بيشيلها من الـ table خالص ([[jobs]] فاضي، بس [[pgrep]] لسه لاقيها)، و [[disown -h]] بيسيبها في الـ table بس بيعلّمها «متبعتلهاش HUP».
+
+**الغلطة الشائعة:** [[disown]] على برنامج بيكتب على الشاشة: بعد ما الترمنال يتقفل الكتابة بتفشل وممكن البرنامج يقع. حوّل الناتج لملف، أو استخدم [[nohup]] اللي بيعمل ده لوحده.` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** شغّل ٣ شغلانات بالتوازي: [[(sleep 1; exit 3) &]] و [[(sleep 2) &]] و [[(sleep 3; exit 1) &]]. احفظ الـ PID بتاع كل واحدة من [[$!]] في متغير، واستنى كل واحدة بـ [[wait PID]] واطبع كودها، والكلام كله جوه [[time { ...; }]].`, done: R`الأكواد بتطلع 3 وبعدين 0 وبعدين 1، و [[time]] بيقول حوالي ٣ ثواني (قد أطول واحدة) مش ٦ (مجموعهم). ده نفس اللي بتعمله لما تشغّل كذا تست أو تحميل مع بعض وعايز تعرف مين فشل.`, sol: R`~~~bash
+time {
+  (sleep 1; exit 3) & p1=$!
+  (sleep 2) & p2=$!
+  (sleep 3; exit 1) & p3=$!
+  wait $p1; echo "p1=$?"
+  wait $p2; echo "p2=$?"
+  wait $p3; echo "p3=$?"
+}
+~~~
+
+~~~text الناتج
+p1=3
+p2=0
+p3=1
+real	0m3.002s
+~~~
+
+**ليه كده:** التلاتة بدأوا في نفس اللحظة، فالوقت = أطولهم (٣) مش مجموعهم (٦). [[wait PID]] بيستنى واحدة بعينها ويرجّع كودها، وحفظ [[$!]] بعد كل واحدة على طول ضروري لأن [[$!]] بيتغيّر مع كل [[&]].
+
+**الغلطة الشائعة:** [[wait]] من غير أرقام في الآخر: بيستنى الكل بس بيرجّع 0 (حتى لو واحدة فشلت)، فمش هتعرف مين وقع.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[for h in a b c; do (sleep 1; echo "$h done") & done; echo "all done"]]: كنت عايز «all done» تطلع في الآخر. شغّله جوه [[time ( ... )]]، وصلّحه.`, done: R`[[all done]] طلعت الأول وبعدها [[b done]] و [[a done]] و [[c done]] (بترتيب مش ثابت)، و [[time]] قال حوالي 0 لأن السطر مستناش حد. بعد [[wait]] قبل [[echo "all done"]]: التلاتة الأول و [[all done]] في الآخر، والوقت حوالي ثانية واحدة (مش ٣: اشتغلوا مع بعض).`, sol: R`~~~bash
+time ( for h in a b c; do (sleep 1; echo "$h done") & done; echo "all done" )
+time ( for h in a b c; do (sleep 1; echo "$h done") & done; wait; echo "all done" )
+~~~
+
+~~~text الناتج
+all done
+real	0m0.001s
+a done
+b done
+c done
+a done
+b done
+c done
+real	0m1.003s
+all done
+~~~
+
+**ليه حصل كده:** اللوب بيشغّل التلاتة في الخلفية ويكمّل على طول، فـ [[echo "all done"]] اتنفذ في نفس اللحظة و [[time]] قال صفر، والتلاتة خلصوا بعدها. [[wait]] من غير arguments بيستنى كل الأولاد، فبقى الترتيب صح والوقت ثانية واحدة (اشتغلوا مع بعض). ترتيب [[a b c]] نفسه مش مضمون.
+
+**الغلطة الشائعة:** سكربت deploy بيشغّل builds بالتوازي وبعدين ينسخ النتيجة من غير [[wait]]: بينسخ نص ملفات.` },
           ],
           deep: {
             why: "لو شغّلت أمر بياخد وقت، الترمنال بيفضل مشغول لحد ما يخلص. ساعات عايز تشغّل حاجة وتكمّل شغلك في نفس الترمنال.",
@@ -555,11 +1265,130 @@ pm2 start server.js --name api
 pm2 logs api`,
           try: "شغّل حاجة بـ nohup، اقفل الترمنال وافتح واحد جديد، وتأكد إنها لسه شغالة بـ [[ps aux | grep]].",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في ترمنال عادي شغّل [[nohup sleep 600 &]] من غير أي تحويل، واقرا الرسالة اللي طلعت، وبعدين [[ls nohup.out]].`, done: R`بتطلع رسالة آخرها [[appending output to 'nohup.out']] (وفي ترمنال حقيقي قبلها [[ignoring input]])، والملف [[nohup.out]] اتعمل في الفولدر اللي انت فيه. ولو حوّلت الناتج بنفسك ([[> out.log 2>&1]]) الرسالة دي مبتطلعش.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** في فولدر فيه [[index.html]] شغّل سيرفر صغير بـ [[nohup python3 -m http.server 8000 > server.log 2>&1 &]]، واقفل الترمنال خالص، وافتح واحد جديد.`, done: R`[[curl -sI http://127.0.0.1:8000 | head -1]] بيطبع [[HTTP/1.0 200 OK]]، و [[server.log]] فيه سطر [[HEAD / HTTP/1.1]] و 200 من الطلب ده، يعني السيرفر عاش بعد ما الترمنال اتقفل.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** أداتك بتقطع أي أمر بعد وقت معيّن. مثّلها بـ [[timeout 3]]: [[timeout 3 bash -c 'sleep 6; echo Built'; echo $?]]. وبعدين نفس الشغلانة منفصلة: [[( nohup bash -c 'sleep 6; echo Built' > build.log 2>&1 & )]]، واستنى بـ [[until tail -2 build.log | grep -q Built; do sleep 1; done]].`, done: R`الأولى اتقطعت بعد ٣ ثواني و [[$?]] طبع 124 ومفيش [[Built]]. التانية رجعتلك في أقل من ثانية، والحلقة خلصت بعد حوالي ٦ ثواني و [[cat build.log]] فيه [[Built]]: ولا أمر لوحده عدّى الحد. القسم «٤» في الشرح بيعمل نفس الكلام على سيرفر بـ ssh.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربتين: [[start-bg.sh]] بيشغّل السيرفر بـ nohup ويكتب [[$!]] في [[app.pid]]، ولو الملف موجود والرقم اللي فيه لسه عايش ([[kill -0]]) يقول «شغال بالفعل» ومبيشغّلش نسخة تانية. و [[stop-bg.sh]] بيقفله ويمسح الملف.`, done: R`تشغيل [[start-bg.sh]] مرتين ورا بعض: [[cat app.pid]] نفس الرقم و [[pgrep -fc http.server]] بيطبع 1. بعد [[stop-bg.sh]]: [[app.pid]] مش موجود، و [[curl -s http://127.0.0.1:8000; echo $?]] بيطبع 7 (مفيش حد بيسمع على البورت).` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[nohup --help]] اعرف nohup بيعمل إيه في الـ stdin والـ stdout لوحده، وإمتى بيكتب في [[$HOME/nohup.out]] بدل الفولدر الحالي.`, done: R`النص: [[If standard input is a terminal, redirect it from an unreadable file.]] و [[If standard output is a terminal, append output to 'nohup.out' if possible, '$HOME/nohup.out' otherwise.]] يعني لو مش قادر يكتب في الفولدر الحالي بيروح للـ home. ولما الناتج مش ترمنال (حوّلته انت) مبيعملش [[nohup.out]] خالص: [[nohup true; ls nohup.out]] من سكربت بيقول [[No such file or directory]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في ترمنال عادي شغّل [[nohup sleep 600 &]] من غير أي تحويل، واقرا الرسالة اللي طلعت، وبعدين [[ls nohup.out]].`, done: R`بتطلع رسالة آخرها [[appending output to 'nohup.out']] (وفي ترمنال حقيقي قبلها [[ignoring input]])، والملف [[nohup.out]] اتعمل في الفولدر اللي انت فيه. ولو حوّلت الناتج بنفسك ([[> out.log 2>&1]]) الرسالة دي مبتطلعش.`, sol: R`~~~bash
+nohup sleep 600 &
+ls nohup.out
+nohup sleep 1 > out.log 2>&1; ls
+~~~
+
+~~~text الناتج (shell تفاعلي)
+[1] 315
+nohup: ignoring input and appending output to 'nohup.out'
+nohup.out
+nohup.out
+out.log
+~~~
+
+**ليه كده:** nohup لقى الـ stdin ترمنال فقفله ([[ignoring input]])، ولقى الـ stdout ترمنال فحوّله لـ [[nohup.out]] في الفولدر الحالي. في الأمر التاني الناتج متحوّل لملف بإيدك، فمطبعش رسالة ومعملش [[nohup.out]] جديد (اللي ظاهر من الأمر الأول).
+
+**الغلطة الشائعة:** [[nohup.out]] بيكبر من غير حدود على السيرفر لأن محدش واخد باله إنه موجود. حوّل الناتج بنفسك لملف معروف.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** في فولدر فيه [[index.html]] شغّل سيرفر صغير بـ [[nohup python3 -m http.server 8000 > server.log 2>&1 &]]، واقفل الترمنال خالص، وافتح واحد جديد.`, done: R`[[curl -sI http://127.0.0.1:8000 | head -1]] بيطبع [[HTTP/1.0 200 OK]]، و [[server.log]] فيه سطر [[HEAD / HTTP/1.1]] و 200 من الطلب ده، يعني السيرفر عاش بعد ما الترمنال اتقفل.`, sol: R`~~~bash
+echo '<h1>hi</h1>' > index.html
+nohup python3 -m http.server 8000 > server.log 2>&1 &
+exit
+# من ترمنال جديد:
+curl -sI http://127.0.0.1:8000 | head -1
+cat server.log
+pgrep -af http.server
+~~~
+
+~~~text الناتج
+HTTP/1.0 200 OK
+nohup: ignoring input
+127.0.0.1 - - [23/Dec/2026 10:31:00] "HEAD / HTTP/1.1" 200 -
+323 python3 -m http.server 8000
+~~~
+
+**ليه كده:** nohup بيخلي البرنامج يتجاهل HUP اللي بيوصل لما الترمنال يتقفل، فالسيرفر كمّل بعد ما الشيل خرج. [[server.log]] فيه رسالة nohup نفسها (الـ stderr متحوّل) وسطر الطلب. (الشيل الأول كان pseudo-terminal في الـ lab واتقفل بـ [[exit]].)
+
+**الغلطة الشائعة:** تعتمد على nohup لتطبيق production: لو الجهاز عمل reboot أو التطبيق وقع، محدش هيشغّله تاني. ده شغل systemd (آخر درس في الوحدة).` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** أداتك بتقطع أي أمر بعد وقت معيّن. مثّلها بـ [[timeout 3]]: [[timeout 3 bash -c 'sleep 6; echo Built'; echo $?]]. وبعدين نفس الشغلانة منفصلة: [[( nohup bash -c 'sleep 6; echo Built' > build.log 2>&1 & )]]، واستنى بـ [[until tail -2 build.log | grep -q Built; do sleep 1; done]].`, done: R`الأولى اتقطعت بعد ٣ ثواني و [[$?]] طبع 124 ومفيش [[Built]]. التانية رجعتلك في أقل من ثانية، والحلقة خلصت بعد حوالي ٦ ثواني و [[cat build.log]] فيه [[Built]]: ولا أمر لوحده عدّى الحد. القسم «٤» في الشرح بيعمل نفس الكلام على سيرفر بـ ssh.`, sol: R`~~~bash
+timeout 3 bash -c 'sleep 6; echo Built'; echo $?
+time ( nohup bash -c 'sleep 6; echo Built' > build.log 2>&1 & )
+time (until tail -2 build.log | grep -q Built; do sleep 1; done)
+cat build.log
+~~~
+
+~~~text الناتج
+124
+real	0m0.000s
+real	0m6.019s
+Built
+~~~
+
+**ليه كده:** [[timeout 3]] بيقتل الأمر بعد ٣ ثواني، و 124 = كوده لما الوقت خلص. الأقواس حوالين [[nohup ... &]] بتشغّله في subshell بيخرج على طول، فالشغلانة اتبنّت ومش مربوطة بأي أمر بيستنى. واللوب بيسأل كل ثانية لحد ما [[Built]] تظهر: كل أمر لوحده قصير، فمفيش حاجة بتعدّي حد الـ ٣ ثواني.
+
+**الغلطة الشائعة:** [[until grep -q Built build.log]] من غير حد أقصى: لو الـ build وقع، اللوب هيفضل للأبد. زوّد عداد ([[for i in $(seq 60)]]) أو اقرا الـ error كمان.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربتين: [[start-bg.sh]] بيشغّل السيرفر بـ nohup ويكتب [[$!]] في [[app.pid]]، ولو الملف موجود والرقم اللي فيه لسه عايش ([[kill -0]]) يقول «شغال بالفعل» ومبيشغّلش نسخة تانية. و [[stop-bg.sh]] بيقفله ويمسح الملف.`, done: R`تشغيل [[start-bg.sh]] مرتين ورا بعض: [[cat app.pid]] نفس الرقم و [[pgrep -fc http.server]] بيطبع 1. بعد [[stop-bg.sh]]: [[app.pid]] مش موجود، و [[curl -s http://127.0.0.1:8000; echo $?]] بيطبع 7 (مفيش حد بيسمع على البورت).`, sol: R`~~~bash start-bg.sh
+#!/usr/bin/env bash
+# start-bg.sh: يشغّل السيرفر في الخلفية مرة واحدة بس
+pidfile=app.pid
+if [ -f "$pidfile" ] && kill -0 "$(cat "$pidfile")" 2>/dev/null; then
+  echo "شغال بالفعل: $(cat "$pidfile")"
+  exit 0
+fi
+nohup python3 -m http.server 8000 > server.log 2>&1 &
+echo $! > "$pidfile"
+echo "اشتغل: $!"
+~~~
+
+~~~bash stop-bg.sh
+#!/usr/bin/env bash
+# stop-bg.sh: يقفل السيرفر ويمسح ملف الرقم
+pidfile=app.pid
+[ -f "$pidfile" ] || { echo "مش شغال"; exit 0; }
+kill "$(cat "$pidfile")" 2>/dev/null || true
+rm -f "$pidfile"
+echo "اتقفل"
+~~~
+
+~~~text الناتج
+$ bash start-bg.sh
+اشتغل: 372
+$ bash start-bg.sh
+شغال بالفعل: 372
+$ cat app.pid
+372
+$ pgrep -fc http.server
+1
+$ curl -sI http://127.0.0.1:8000 | head -1
+HTTP/1.0 200 OK
+$ bash stop-bg.sh
+اتقفل
+$ ls app.pid
+ls: cannot access 'app.pid': No such file or directory
+$ curl -s http://127.0.0.1:8000; echo $?
+7
+~~~
+
+**ليه كده:** الشرط الأول بيتأكد من حاجتين: الملف موجود **و** الرقم اللي فيه لسه عايش. لو الجهاز عمل reboot الملف ممكن يفضل والرقم بقى لعملية تانية أو مفيش، فـ [[kill -0]] بيكشف ده. و 7 من curl = [[Failed to connect]] (مفيش حد بيسمع). و [[shellcheck]] على الاتنين مطلّعش ملاحظات.
+
+**الغلطة الشائعة:** تكتفي بـ «[ -f app.pid ]»: بعد أي crash الملف بيفضل، والسكربت يقول «شغال» على طول ومبيشغّلش حاجة.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[nohup --help]] اعرف nohup بيعمل إيه في الـ stdin والـ stdout لوحده، وإمتى بيكتب في [[$HOME/nohup.out]] بدل الفولدر الحالي.`, done: R`النص: [[If standard input is a terminal, redirect it from an unreadable file.]] و [[If standard output is a terminal, append output to 'nohup.out' if possible, '$HOME/nohup.out' otherwise.]] يعني لو مش قادر يكتب في الفولدر الحالي بيروح للـ home. ولما الناتج مش ترمنال (حوّلته انت) مبيعملش [[nohup.out]] خالص: [[nohup true; ls nohup.out]] من سكربت بيقول [[No such file or directory]].`, sol: R`~~~bash
+nohup --help | head -12
+bash -c 'nohup true; ls nohup.out; echo $?'
+~~~
+
+~~~text الناتج
+Usage: nohup COMMAND [ARG]...
+  or:  nohup OPTION
+Run COMMAND, ignoring hangup signals.
+
+      --help        display this help and exit
+      --version     output version information and exit
+
+If standard input is a terminal, redirect it from an unreadable file.
+If standard output is a terminal, append output to 'nohup.out' if possible,
+'$HOME/nohup.out' otherwise.
+If standard error is a terminal, redirect it to standard output.
+To save output to FILE, use 'nohup COMMAND > FILE'.
+ls: cannot access 'nohup.out': No such file or directory
+2
+~~~
+
+**ليه كده:** nohup بيلمس الحاجات اللي **ترمنال** بس: الـ stdin بيتقفل، والـ stdout بيروح لـ [[nohup.out]] في الفولدر الحالي، ولو مش قادر يكتب فيه (مثلًا [[/]] كيوزر عادي) بيروح للـ home. في الأمر التاني الـ stdout مش ترمنال (الـ lab بيشغّل الأوامر من غير ترمنال)، فمعملش ملف.
+
+**الغلطة الشائعة:** تدوّر على [[nohup.out]] في الفولدر اللي كنت فيه ومتلاقيهوش، وهو في [[~]] لأن الفولدر مكانش بيتكتب فيه.` },
           ],
           mac: ["both", "pm2 شغال على الاتنين، بس systemd لينكس بس."],
           deep: {
@@ -780,9 +1609,117 @@ sudo systemctl enable docker
 journalctl -u nginx -n 50 -f`,
           try: "على سيرفرك شوف status بتاع nginx و docker، واعرض آخر 20 سطر لوج لكل واحد.",
           practice: [
-            { lvl: 'سريع', t: R`اعرض الخدمات الشغالة بـ [[systemctl list-units --type=service --state=running]]، واسأل عن خدمة واحدة بـ [[systemctl is-active cron]] و [[systemctl is-enabled cron]].`, done: R`كل سؤال بيرد بكلمة واحدة ([[active]] أو [[inactive]]، و [[enabled]] أو [[disabled]])، و [[echo $?]] بعد [[is-active]] بيطبع 0 لو الخدمة شغالة وغير صفر لو لأ، فتقدر تحطه في [[if]] على طول.` },
-            { lvl: 'تطبيق', t: R`اعمل خدمة بتاعتك: [[/etc/systemd/system/lab-http.service]] بتشغّل [[python3 -m http.server 8080]] من فولدر فيه [[index.html]]، وفيها [[Restart=on-failure]] و [[RestartSec=2]]. وبعدين [[sudo systemctl daemon-reload]] و [[sudo systemctl enable --now lab-http]].`, done: R`[[systemctl status lab-http]] فيه [[active (running)]]، و [[curl -sI http://127.0.0.1:8080 | head -1]] بيرد 200. ولو قتلتها بـ [[sudo kill -9 $(systemctl show -p MainPID --value lab-http)]] بترجع لوحدها بعد ثانيتين بـ PID تاني، و [[journalctl -u lab-http -n 5]] فيه سطور الوقوع والرجوع.` },
-            { lvl: 'تحدي', t: R`سكربت [[svc-check.sh]] بياخد أسماء خدمات، ولأي خدمة مش [[active]] بيطبع اسمها وآخر ١٠ سطور من [[journalctl -u NAME -n 10 --no-pager]]، ويخرج بـ 1 في الآخر لو فيه ولو واحدة واقعة.`, done: R`وكل الخدمات شغالة السكربت مبيطبعش حاجة و [[echo $?]] = 0. بعد [[sudo systemctl stop lab-http]] بيطبع [[lab-http]] وتحتها سطور اللوج (آخرها سطر الإيقاف)، و [[echo $?]] = 1. وبعد [[start]] يرجع 0.` },
+            { lvl: 'سريع', t: R`اعرض الخدمات الشغالة بـ [[systemctl list-units --type=service --state=running]]، واسأل عن خدمة واحدة بـ [[systemctl is-active cron]] و [[systemctl is-enabled cron]].`, done: R`كل سؤال بيرد بكلمة واحدة ([[active]] أو [[inactive]]، و [[enabled]] أو [[disabled]])، و [[echo $?]] بعد [[is-active]] بيطبع 0 لو الخدمة شغالة وغير صفر لو لأ، فتقدر تحطه في [[if]] على طول.`, sol: R`~~~bash
+systemctl list-units --type=service --state=running --no-pager
+systemctl is-active cron; echo $?
+systemctl is-enabled cron
+systemctl is-active nosuch; echo $?
+~~~
+
+~~~text الناتج (container أوبونتو 24.04 شغال بـ systemd)
+  UNIT                     LOAD   ACTIVE SUB     DESCRIPTION
+  cron.service             loaded active running Regular background program processing daemon
+  dbus.service             loaded active running D-Bus System Message Bus
+  getty@tty1.service       loaded active running Getty on tty1
+  systemd-journald.service loaded active running Journal Service
+  systemd-logind.service   loaded active running User Login Management
+...
+5 loaded units listed.
+active
+0
+enabled
+inactive
+4
+~~~
+
+**ليه كده:** [[is-active]] شغالة دلوقتي، و [[is-enabled]] هتشتغل مع الـ boot: حاجتين مختلفتين. الكود 0 لو active، وغير كده رقم تاني (4 لخدمة مش موجودة أصلًا)، فـ [[if systemctl is-active --quiet cron; then]] على طول. [[--no-pager]] عشان ميفتحش less في السكربت.
+
+**الغلطة الشائعة:** تعمل [[systemctl start]] وتنسى [[enable]]: الخدمة شغالة لحد أول reboot وبعدها مش هتقوم.` },
+            { lvl: 'تطبيق', t: R`اعمل خدمة بتاعتك: [[/etc/systemd/system/lab-http.service]] بتشغّل [[python3 -m http.server 8080]] من فولدر فيه [[index.html]]، وفيها [[Restart=on-failure]] و [[RestartSec=2]]. وبعدين [[sudo systemctl daemon-reload]] و [[sudo systemctl enable --now lab-http]].`, done: R`[[systemctl status lab-http]] فيه [[active (running)]]، و [[curl -sI http://127.0.0.1:8080 | head -1]] بيرد 200. ولو قتلتها بـ [[sudo kill -9 $(systemctl show -p MainPID --value lab-http)]] بترجع لوحدها بعد ثانيتين بـ PID تاني، و [[journalctl -u lab-http -n 5]] فيه سطور الوقوع والرجوع.`, sol: R`~~~ini /etc/systemd/system/lab-http.service
+[Unit]
+Description=Lab static site
+After=network.target
+
+[Service]
+User=ali
+WorkingDirectory=/home/ali/lab/site
+ExecStart=/usr/bin/python3 -m http.server 8080
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
+~~~
+
+~~~bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now lab-http
+systemctl status lab-http --no-pager | head -12
+curl -sI http://127.0.0.1:8080 | head -1
+P1=$(systemctl show -p MainPID --value lab-http); echo $P1
+sudo kill -9 $P1
+sleep 3
+systemctl show -p MainPID --value lab-http
+sudo journalctl -u lab-http -n 8 --no-pager
+~~~
+
+~~~text الناتج
+Created symlink /etc/systemd/system/multi-user.target.wants/lab-http.service → /etc/systemd/system/lab-http.service.
+● lab-http.service - Lab static site
+     Loaded: loaded (/etc/systemd/system/lab-http.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-23 10:31:22 UTC; 1s ago
+   Main PID: 465 (python3)
+...
+HTTP/1.0 200 OK
+465
+481
+Dec 23 10:31:23 lab systemd[1]: lab-http.service: Main process exited, code=killed, status=9/KILL
+Dec 23 10:31:23 lab systemd[1]: lab-http.service: Failed with result 'signal'.
+Dec 23 10:31:25 lab systemd[1]: lab-http.service: Scheduled restart job, restart counter is at 1.
+Dec 23 10:31:25 lab systemd[1]: Started lab-http.service - Lab static site.
+~~~
+
+**ليه كده:** [[daemon-reload]] بيخلي systemd يقرا الملف الجديد. [[enable --now]] = enable (لينك في [[multi-user.target.wants]] عشان يقوم مع الـ boot) + start. [[Restart=on-failure]] + [[RestartSec=2]]: لما مات بـ KILL (فشل) رجع بعد ثانيتين برقم جديد (465 → 481)، واللوج بيقول القصة كلها.
+
+**فخ اتلقى في التجربة (اتجرّب):** [[journalctl -u lab-http]] كيوزر عادي طلّع سطر واحد بس (سطر البرنامج نفسه) ومعاه [[Hint: You are currently not seeing messages from other users and the system.]]: سطور systemd (الوقوع والرجوع) رسايل سيستم. بـ [[sudo]] (أو لو انت في جروب [[adm]] أو [[systemd-journal]]) ظهرت كلها.
+
+(الـ lab: container أوبونتو 24.04 بـ systemd حقيقي، [[--privileged]] و cgroups.)
+
+**الغلطة الشائعة:** تعدّل الـ unit وتعمل [[restart]] من غير [[daemon-reload]]: systemd بيشغّل النسخة القديمة اللي في الذاكرة، وبيطبع (اتجرّب): [[Warning: The unit file, source configuration file or drop-ins of lab-http.service changed on disk. Run 'systemctl daemon-reload' to reload units.]]` },
+            { lvl: 'تحدي', t: R`سكربت [[svc-check.sh]] بياخد أسماء خدمات، ولأي خدمة مش [[active]] بيطبع اسمها وآخر ١٠ سطور من [[journalctl -u NAME -n 10 --no-pager]]، ويخرج بـ 1 في الآخر لو فيه ولو واحدة واقعة.`, done: R`وكل الخدمات شغالة السكربت مبيطبعش حاجة و [[echo $?]] = 0. بعد [[sudo systemctl stop lab-http]] بيطبع [[lab-http]] وتحتها سطور اللوج (آخرها سطر الإيقاف)، و [[echo $?]] = 1. وبعد [[start]] يرجع 0.`, sol: R`~~~bash svc-check.sh
+#!/usr/bin/env bash
+# svc-check.sh NAME...: أي خدمة مش active يطبع اسمها وآخر ١٠ سطور من اللوج، ويخرج بـ 1
+bad=0
+for s in "$@"; do
+  if ! systemctl is-active --quiet "$s"; then
+    echo "== $s: $(systemctl is-active "$s")"
+    sudo journalctl -u "$s" -n 10 --no-pager
+    bad=1
+  fi
+done
+exit "$bad"
+~~~
+
+~~~text الناتج
+$ bash svc-check.sh cron lab-http; echo $?
+0
+$ sudo systemctl stop lab-http
+$ bash svc-check.sh cron lab-http; echo $?
+== lab-http: inactive
+Dec 23 10:31:23 lab systemd[1]: lab-http.service: Failed with result 'signal'.
+...
+Dec 23 10:31:33 lab systemd[1]: Stopping lab-http.service - Lab static site...
+Dec 23 10:31:33 lab systemd[1]: lab-http.service: Deactivated successfully.
+Dec 23 10:31:33 lab systemd[1]: Stopped lab-http.service - Lab static site.
+1
+$ sudo systemctl start lab-http
+$ bash svc-check.sh cron lab-http; echo $?
+0
+~~~
+
+**ليه كده:** [[--quiet]] بيخلي [[is-active]] يرجّع الكود بس من غير ما يطبع، فالشرط نضيف. [[bad=1]] بدل [[exit 1]] جوه اللوب عشان يكمّل ويطبع **كل** الخدمات الواقعة مش أول واحدة بس. و [[shellcheck]] مطلّعش ملاحظات.
+
+**الغلطة الشائعة (اتجرّبت):** النسخة الأولى كانت [[journalctl]] من غير sudo، وطبعت تحت الخدمة الواقعة سطر [[Hint]] وسطر واحد بتاع البرنامج، من غير سطر الإيقاف اللي هو السبب. سطور systemd محتاجة صلاحية.` },
           ],
           mac: ["linux", "مش موجود على الماك. للحاجات اللي بـ brew استخدم [[brew services]]."],
           deep: {
