@@ -1,32 +1,32 @@
-# منهج PowerShell (ps): 390 من 843 بند متغطي (46٪)
+# منهج PowerShell (ps): 401 من 843 بند متغطي (47٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| cmdlets | 241 | 147 | 60 | 34 | 121 |
-| parameters | 399 | 97 | 65 | 237 | 315 |
-| مواضيع about_* | 112 | 86 | 21 | 5 | 35 |
-| المتغيرات التلقائية والـ preference | 48 | 25 | 9 | 14 | 24 |
-| العوامل (operators) | 43 | 35 | 7 | 1 | 1 |
+| cmdlets | 241 | 147 | 67 | 27 | 121 |
+| parameters | 399 | 97 | 70 | 232 | 315 |
+| مواضيع about_* | 112 | 89 | 19 | 4 | 35 |
+| المتغيرات التلقائية والـ preference | 48 | 25 | 12 | 11 | 24 |
+| العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
 ## cmdlets: ناقص 94
 
-- **الجهاز والوقت** ناقص: `Invoke-CimMethod` `Get-HotFix` `Get-TimeZone` `Get-Culture`. مذكور من غير شرح: `Get-CimClass` (1) `Get-ComputerInfo` (1) `Stop-Computer` (4) `Get-Random` (4) `Get-Uptime` (1) `New-TimeSpan` (2)
-- **الأساسيات والمساعدة** ناقص: `Clear-History` `Get-Host` `New-Alias` `Remove-Alias`. مذكور من غير شرح: `Clear-Host` (2)
-- **الـ remoting (الأساس)** ناقص: `New-PSSession` `Remove-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (2) `Test-WSMan` (1)
-- **ملفات وفولدرات** ناقص: `Clear-Content` `Clear-RecycleBin` `New-TemporaryFile`. مذكور من غير شرح: `Invoke-Item` (5) `Set-Item` (5)
-- **التنقل والـ providers** ناقص: `Convert-Path` `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `New-PSDrive` (2) `Resolve-Path` (4)
+- **الجهاز والوقت** ناقص: `Invoke-CimMethod` `Get-HotFix` `Get-TimeZone` `Get-Culture`. مذكور من غير شرح: `Get-CimClass` (2) `Get-ComputerInfo` (2) `Stop-Computer` (4) `Get-Random` (4) `Get-Uptime` (2) `New-TimeSpan` (2)
+- **الأساسيات والمساعدة** ناقص: `Clear-History` `Get-Host` `New-Alias`. مذكور من غير شرح: `Clear-Host` (2) `Remove-Alias` (1)
+- **الـ remoting (الأساس)** ناقص: `New-PSSession` `Remove-PSSession`. مذكور من غير شرح: `Enable-PSRemoting` (3) `Exit-PSSession` (1) `Get-PSSession` (2) `Test-WSMan` (2)
+- **التنقل والـ providers** ناقص: `Get-PSProvider` `Remove-PSDrive`. مذكور من غير شرح: `Convert-Path` (1) `New-PSDrive` (2) `Resolve-Path` (18)
 - **الـ registry والـ properties** ناقص: `Remove-ItemProperty`. مذكور من غير شرح: `Get-ItemProperty` (7) `Get-ItemPropertyValue` (1) `New-ItemProperty` (1) `Set-ItemProperty` (2)
 - **الأمان** ناقص: `Set-AuthenticodeSignature`. مذكور من غير شرح: `ConvertFrom-SecureString` (1) `ConvertTo-SecureString` (2) `Get-AuthenticodeSignature` (1)
-- **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Import-PowerShellDataFile` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Select-Xml` (1)
-- **الـ pipeline والـ objects** ناقص: `Format-Wide` `Join-String`. مذكور من غير شرح: `Out-Host` (1) `Get-Unique` (1)
-- **السكربتات والدوال والموديولات** ناقص: `Get-PSBreakpoint` `Get-PSCallStack` `Remove-PSBreakpoint` `Set-PSBreakpoint`. مذكور من غير شرح: `New-ModuleManifest` (3) `Register-ArgumentCompleter` (1) `Remove-Module` (2) `Test-ModuleManifest` (1)
-- **الخرج والـ streams** ناقص: `Write-Debug`. مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (15) `Write-Information` (1)
+- **البيانات والملفات المنظّمة** ناقص: `ConvertFrom-StringData` `ConvertTo-Html` `Test-Json`. مذكور من غير شرح: `ConvertFrom-Csv` (3) `ConvertTo-Csv` (2) `Format-Hex` (5) `Import-Clixml` (1) `Import-PowerShellDataFile` (3) `Select-Xml` (1)
+- **الـ pipeline والـ objects** ناقص: `Format-Wide` `Join-String`. مذكور من غير شرح: `Out-Host` (2) `Get-Unique` (1)
+- **السكربتات والدوال والموديولات** ناقص: `Get-PSBreakpoint` `Get-PSCallStack` `Remove-PSBreakpoint`. مذكور من غير شرح: `New-ModuleManifest` (3) `Register-ArgumentCompleter` (2) `Remove-Module` (2) `Test-ModuleManifest` (1) `Set-PSBreakpoint` (1)
+- **ملفات وفولدرات** ناقص: `New-TemporaryFile`. مذكور من غير شرح: `Clear-Content` (2) `Clear-RecycleBin` (1) `Invoke-Item` (5) `Set-Item` (5)
 - **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
 - **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
+- **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (1) `Write-Information` (2)
 - **العمليات والخدمات** مذكور من غير شرح: `Wait-Process` (4)
-- **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (1) `Set-Variable` (1)
+- **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (2) `Set-Variable` (1)
 - **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
 - **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
 - **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)
@@ -36,38 +36,38 @@
 
 ## parameters: ناقص 302
 
-- **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (6)
+- **Get-Help** ناقص: `Get-Help -Detailed` `Get-Help -Path` `Get-Help -ShowWindow`. مذكور من غير شرح: `Get-Help -Name` (1) `Get-Help -Parameter` (7)
 - **Get-Command** ناقص: `Get-Command -ArgumentList` `Get-Command -ExcludeModule` `Get-Command -ListImported` `Get-Command -ParameterType` `Get-Command -UseFuzzyMatching`. مذكور من غير شرح: `Get-Command -Name` (1)
 - **Get-Member** ناقص: `Get-Member -Force` `Get-Member -Name` `Get-Member -View`. مذكور من غير شرح: `Get-Member -InputObject` (1)
 - **Set-Location** ناقص: `Set-Location -LiteralPath` `Set-Location -PassThru` `Set-Location -Path` `Set-Location -StackName`
-- **Get-ChildItem** ناقص: `Get-ChildItem -Attributes` `Get-ChildItem -CodeSigningCert` `Get-ChildItem -LiteralPath`. مذكور من غير شرح: `Get-ChildItem -Depth` (1) `Get-ChildItem -Exclude` (2) `Get-ChildItem -Hidden` (1) `Get-ChildItem -Name` (6) `Get-ChildItem -Path` (4)
+- **Get-ChildItem** ناقص: `Get-ChildItem -Attributes` `Get-ChildItem -CodeSigningCert` `Get-ChildItem -LiteralPath`. مذكور من غير شرح: `Get-ChildItem -Depth` (2) `Get-ChildItem -Exclude` (3) `Get-ChildItem -Hidden` (1) `Get-ChildItem -Name` (7) `Get-ChildItem -Path` (4)
 - **Get-Item** ناقص: `Get-Item -Exclude` `Get-Item -Force` `Get-Item -LiteralPath`. مذكور من غير شرح: `Get-Item -Stream` (1)
 - **New-Item** ناقص: `New-Item -Name`
-- **Copy-Item** ناقص: `Copy-Item -Container` `Copy-Item -Filter` `Copy-Item -FromSession` `Copy-Item -Include` `Copy-Item -LiteralPath` `Copy-Item -PassThru` `Copy-Item -ToSession`. مذكور من غير شرح: `Copy-Item -Destination` (2) `Copy-Item -Exclude` (1) `Copy-Item -Force` (2) `Copy-Item -Path` (3)
+- **Copy-Item** ناقص: `Copy-Item -Container` `Copy-Item -Filter` `Copy-Item -FromSession` `Copy-Item -Include` `Copy-Item -LiteralPath` `Copy-Item -PassThru` `Copy-Item -ToSession`. مذكور من غير شرح: `Copy-Item -Destination` (2) `Copy-Item -Exclude` (1) `Copy-Item -Force` (3) `Copy-Item -Path` (3)
 - **Move-Item** ناقص: `Move-Item -PassThru` `Move-Item -Path`
 - **Rename-Item** ناقص: `Rename-Item -PassThru` `Rename-Item -Path`
-- **Remove-Item** ناقص: `Remove-Item -Exclude` `Remove-Item -Include` `Remove-Item -Path` `Remove-Item -Stream` `Remove-Item -Confirm`. مذكور من غير شرح: `Remove-Item -LiteralPath` (1)
-- **Test-Path** ناقص: `Test-Path -Exclude` `Test-Path -IsValid` `Test-Path -NewerThan` `Test-Path -OlderThan` `Test-Path -Path`. مذكور من غير شرح: `Test-Path -LiteralPath` (2)
+- **Remove-Item** ناقص: `Remove-Item -Exclude` `Remove-Item -Path` `Remove-Item -Stream` `Remove-Item -Confirm`. مذكور من غير شرح: `Remove-Item -Include` (1) `Remove-Item -LiteralPath` (1)
+- **Test-Path** ناقص: `Test-Path -Exclude` `Test-Path -IsValid` `Test-Path -NewerThan` `Test-Path -OlderThan` `Test-Path -Path`. مذكور من غير شرح: `Test-Path -LiteralPath` (3)
 - **Join-Path** ناقص: `Join-Path -AdditionalChildPath` `Join-Path -ChildPath` `Join-Path -Extension` `Join-Path -Path` `Join-Path -Resolve`
 - **Split-Path** ناقص: `Split-Path -Extension` `Split-Path -IsAbsolute` `Split-Path -LeafBase` `Split-Path -Path` `Split-Path -Qualifier` `Split-Path -Resolve`. مذكور من غير شرح: `Split-Path -Parent` (2)
-- **Resolve-Path** ناقص: `Resolve-Path -Force` `Resolve-Path -LiteralPath` `Resolve-Path -Path` `Resolve-Path -Relative` `Resolve-Path -RelativeBasePath`
-- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Encoding` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount` `Get-Content -Stream`. مذكور من غير شرح: `Get-Content -TotalCount` (2)
+- **Resolve-Path** ناقص: `Resolve-Path -Force` `Resolve-Path -LiteralPath` `Resolve-Path -Path` `Resolve-Path -RelativeBasePath`. مذكور من غير شرح: `Resolve-Path -Relative` (2)
+- **Get-Content** ناقص: `Get-Content -AsByteStream` `Get-Content -Delimiter` `Get-Content -Filter` `Get-Content -Path` `Get-Content -ReadCount` `Get-Content -Stream`. مذكور من غير شرح: `Get-Content -Encoding` (1) `Get-Content -TotalCount` (2)
 - **Set-Content** ناقص: `Set-Content -Filter` `Set-Content -Force` `Set-Content -Path`. مذكور من غير شرح: `Set-Content -NoNewline` (1) `Set-Content -Value` (1)
 - **Add-Content** ناقص: `Add-Content -Exclude` `Add-Content -Filter` `Add-Content -Force` `Add-Content -NoNewline` `Add-Content -PassThru` `Add-Content -Path` `Add-Content -Value`
 - **Out-File** ناقص: `Out-File -Append` `Out-File -FilePath` `Out-File -InputObject` `Out-File -NoClobber` `Out-File -Width`
 - **Select-String** ناقص: `Select-String -AllMatches` `Select-String -CaseSensitive` `Select-String -Encoding` `Select-String -Include` `Select-String -InputObject` `Select-String -List` `Select-String -NotMatch` `Select-String -Quiet` `Select-String -Raw`. مذكور من غير شرح: `Select-String -Context` (1)
 - **Where-Object** ناقص: `Where-Object -FilterScript` `Where-Object -Property` `Where-Object -Value`. مذكور من غير شرح: `Where-Object -Not` (1)
 - **Select-Object** ناقص: `Select-Object -CaseInsensitive` `Select-Object -Index` `Select-Object -Property` `Select-Object -Wait`. مذكور من غير شرح: `Select-Object -ExcludeProperty` (1)
-- **Sort-Object** ناقص: `Sort-Object -Bottom` `Sort-Object -CaseSensitive` `Sort-Object -Property` `Sort-Object -Stable`. مذكور من غير شرح: `Sort-Object -Top` (1)
-- **Measure-Object** ناقص: `Measure-Object -AllStats` `Measure-Object -StandardDeviation`. مذكور من غير شرح: `Measure-Object -Average` (4) `Measure-Object -Character` (2) `Measure-Object -Line` (2) `Measure-Object -Maximum` (2) `Measure-Object -Minimum` (1) `Measure-Object -Word` (2)
-- **ForEach-Object** ناقص: `ForEach-Object -End` `ForEach-Object -MemberName` `ForEach-Object -Process`. مذكور من غير شرح: `ForEach-Object -Begin` (1)
-- **Group-Object** ناقص: `Group-Object -Property`. مذكور من غير شرح: `Group-Object -AsHashTable` (2) `Group-Object -AsString` (1) `Group-Object -CaseSensitive` (1)
+- **Sort-Object** ناقص: `Sort-Object -Bottom` `Sort-Object -Property` `Sort-Object -Stable`. مذكور من غير شرح: `Sort-Object -CaseSensitive` (2) `Sort-Object -Top` (1)
+- **Measure-Object** ناقص: `Measure-Object -AllStats` `Measure-Object -StandardDeviation`. مذكور من غير شرح: `Measure-Object -Average` (4) `Measure-Object -Character` (2) `Measure-Object -Line` (2) `Measure-Object -Maximum` (3) `Measure-Object -Minimum` (2) `Measure-Object -Word` (2)
+- **ForEach-Object** ناقص: `ForEach-Object -End` `ForEach-Object -MemberName`. مذكور من غير شرح: `ForEach-Object -Begin` (1) `ForEach-Object -Process` (1)
+- **Group-Object** ناقص: `Group-Object -Property`. مذكور من غير شرح: `Group-Object -AsHashTable` (2) `Group-Object -AsString` (2) `Group-Object -CaseSensitive` (1)
 - **Compare-Object** ناقص: `Compare-Object -ExcludeDifferent` `Compare-Object -IncludeEqual` `Compare-Object -SyncWindow`. مذكور من غير شرح: `Compare-Object -DifferenceObject` (1) `Compare-Object -ReferenceObject` (1)
 - **Format-Table** ناقص: `Format-Table -DisplayError` `Format-Table -GroupBy` `Format-Table -HideTableHeaders` `Format-Table -Property` `Format-Table -ShowError` `Format-Table -View` `Format-Table -Wrap`
 - **Tee-Object** ناقص: `Tee-Object -Append` `Tee-Object -Variable`. مذكور من غير شرح: `Tee-Object -FilePath` (1)
 - **Import-Csv** ناقص: `Import-Csv -Delimiter` `Import-Csv -Encoding` `Import-Csv -Header` `Import-Csv -Path` `Import-Csv -UseCulture`
 - **Export-Csv** ناقص: `Export-Csv -Delimiter` `Export-Csv -Force` `Export-Csv -IncludeTypeInformation` `Export-Csv -QuoteFields` `Export-Csv -UseCulture` `Export-Csv -UseQuotes`. مذكور من غير شرح: `Export-Csv -Append` (2) `Export-Csv -Encoding` (1) `Export-Csv -Path` (1)
-- **ConvertFrom-Json** ناقص: `ConvertFrom-Json -Depth` `ConvertFrom-Json -NoEnumerate`. مذكور من غير شرح: `ConvertFrom-Json -AsHashtable` (2)
+- **ConvertFrom-Json** ناقص: `ConvertFrom-Json -Depth` `ConvertFrom-Json -NoEnumerate`. مذكور من غير شرح: `ConvertFrom-Json -AsHashtable` (3)
 - **Get-Process** ناقص: `Get-Process -FileVersionInfo` `Get-Process -IncludeUserName` `Get-Process -Module`. مذكور من غير شرح: `Get-Process -Name` (1)
 - **Stop-Process** ناقص: `Stop-Process -InputObject` `Stop-Process -PassThru` `Stop-Process -Confirm`
 - **Start-Process** ناقص: `Start-Process -WorkingDirectory`. مذكور من غير شرح: `Start-Process -Environment` (1) `Start-Process -FilePath` (1) `Start-Process -NoNewWindow` (2) `Start-Process -RedirectStandardError` (1) `Start-Process -RedirectStandardOutput` (1)
@@ -91,20 +91,14 @@
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
 
-## مواضيع about_*: ناقص 26
+## مواضيع about_*: ناقص 23
 
-- **about_*** ناقص: `about_Debuggers` `about_Member-Access_Enumeration` `about_PSConsoleHostReadLine` `about_Trap` `about_Update_Notifications`. مذكور من غير شرح: `about_Case-Sensitivity` (9) `about_Classes` (3) `about_Command_Precedence` (1) `about_Comments` (18) `about_Comment_Based_Help` (1) `about_Data_Files` (4) `about_Do` (1) `about_Enum` (10) `about_Functions_Argument_Completion` (1) `about_Language_Keywords` (1) `about_Parameters_Default_Values` (1) `about_Parsing` (3) `about_PSModulePath` (5) `about_Ref` (4) `about_Registry_Provider` (18) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Type_Operators` (3) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (3)
+- **about_*** ناقص: `about_Member-Access_Enumeration` `about_PSConsoleHostReadLine` `about_Trap` `about_Update_Notifications`. مذكور من غير شرح: `about_Classes` (6) `about_Command_Precedence` (3) `about_Comment_Based_Help` (3) `about_Data_Files` (5) `about_Debuggers` (1) `about_Do` (2) `about_Enum` (12) `about_Functions_Argument_Completion` (3) `about_Language_Keywords` (3) `about_Parameters_Default_Values` (1) `about_Parsing` (8) `about_PSModulePath` (9) `about_Ref` (7) `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
 
 ## المتغيرات التلقائية والـ preference: ناقص 23
 
-- **المتغيرات التلقائية** ناقص: `$IsLinux` `$IsMacOS` `$IsWindows` `$PSEdition` `$PSHOME` `$this`. مذكور من غير شرح: `$Event` (1) `$EventArgs` (1) `$input` (3) `$PSItem` (4) `$Sender` (1)
-- **متغيرات الـ preference** ناقص: `$DebugPreference` `$FormatEnumerationLimit` `$InformationPreference` `$MaximumHistoryCount` `$OFS` `$OutputEncoding` `$VerbosePreference` `$WarningPreference`. مذكور من غير شرح: `$ConfirmPreference` (2) `$ProgressPreference` (3) `$PSDefaultParameterValues` (1) `$PSNativeCommandArgumentPassing` (1)
-
-## العوامل (operators): ناقص 8
-
-- **العوامل الخاصة** ناقص: `??= null-coalescing assignment`. مذكور من غير شرح: `& في الآخر (background)` (1) `? : ternary` (3) `?? null-coalescing` (2) `?. و ?[] null-conditional` (1)
-- **المقارنة** مذكور من غير شرح: `-ceq و -ieq (حالة الحروف)` (9)
-- **الأنواع** مذكور من غير شرح: `-is و -isnot` (2) `-as` (1)
+- **المتغيرات التلقائية** ناقص: `$IsLinux` `$IsMacOS` `$IsWindows` `$PSEdition` `$this`. مذكور من غير شرح: `$Event` (2) `$EventArgs` (1) `$input` (3) `$PSHOME` (1) `$PSItem` (4) `$Sender` (1)
+- **متغيرات الـ preference** ناقص: `$FormatEnumerationLimit` `$InformationPreference` `$MaximumHistoryCount` `$OFS` `$OutputEncoding` `$WarningPreference`. مذكور من غير شرح: `$ConfirmPreference` (3) `$DebugPreference` (1) `$ProgressPreference` (3) `$PSDefaultParameterValues` (1) `$PSNativeCommandArgumentPassing` (2) `$VerbosePreference` (1)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 

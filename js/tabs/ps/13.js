@@ -2162,6 +2162,82 @@ True
 - [[-in]] مع لستة الامتدادات: True رغم إن [[.JPG]] كابيتال، لأن [[-in]] مش بيفرّق.
 - الـ regex: [[^\.]] بيبدأ بنقطة، و [[jpe?g]] يعني jpg أو jpeg ([[?]] في regex يعني الحرف اللي قبلي اختياري)، و [[|]] يعني «أو»، و [[$]] آخر النص.
 
+## ٨. عوامل تانية: الكابيتال، والنوع، واختصارات PowerShell 7
+
+~~~powershell
+'ABC' -eq 'abc'; 'ABC' -ceq 'abc'; 'ABC' -ieq 'abc'
+5 -is [int]; '5' -is [int]; '5' -isnot [int]
+'5' -as [int]; ('5' -as [int]).GetType().Name
+$null -eq ('abc' -as [int])
+$name = $null
+$name ?? 'guest'
+$name ??= 'guest'; $name
+$name ??= 'admin'; $name
+$n = 7
+$n % 2 -eq 0 ? 'زوجي' : 'فردي'
+$o = $null
+"null-conditional رجّع: [$($__{o}?.Name)]"
+$list = $null
+"index: [$($__{list}?[0])]"
+$p = [pscustomobject]@{ Name = 'lab' }
+$__{p}?.Name
+$j = Start-Sleep 1 &
+$j.GetType().Name
+$j | Wait-Job | Select-Object -ExpandProperty State
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+True
+False
+True
+True
+False
+True
+5
+Int32
+True
+guest
+guest
+guest
+فردي
+null-conditional رجّع: []
+index: []
+lab
+PSRemotingJob
+Completed
+~~~
+
+| الـ operator | بيعمل إيه | من السطور فوق |
+|---|---|---|
+| [[-ceq]] و [[-ieq]] | [[c]] = فرّق الكابيتال، و [[i]] = متفرّقش (ده الافتراضي، فـ [[-ieq]] هو [[-eq]] بس مكتوب صريح) | [['ABC' -ceq 'abc']] False، و [[-ieq]] True |
+| [[-is]] و [[-isnot]] | القيمة من النوع ده؟ بيشوف النوع الحقيقي، مش «ينفع يتحوّل» | [['5' -is [int]]] False، لأن [['5']] نص |
+| [[-as]] | حوّل للنوع، ولو منفعش رجّع [[$null]] بدل خطأ | [['5' -as [int]]] بقى [[Int32]]، و [['abc' -as [int]]] بقى [[$null]] |
+| [[$a ?? 'x']] | لو الشمال [[$null]] خد اليمين (null-coalescing) | [[$name ?? 'guest']] |
+| [[$a ??= 'x']] | حط القيمة **لو** المتغيّر [[$null]] بس | التاني ([['admin']]) مااتحطّش، لأن [[$name]] بقى فيه قيمة |
+| [[$c ? 'yes' : 'no']] | ternary: شرط، وقيمة لو صح، وقيمة لو غلط، في سطر | [[7]] فردي |
+| [[$__{o}?.Name]] و [[$__{a}?[0]]] | null-conditional: لو الـ object [[$null]] رجّع [[$null]] بدل خطأ | [[$o]] و [[$list]] [[$null]] فرجعوا فاضي |
+| [[Start-Sleep 1 &]] | الـ [[&]] في **آخر** السطر = شغّله في الخلفية كـ job (زي [[Start-Job]]) | رجع [[PSRemotingJob]] وخلص [[Completed]] |
+
+**ليه [[$__{o}]] بالأقواس:** اسم المتغيّر في PowerShell ممكن يكون فيه [[?]]، فـ [[$o?.Name]] بيتقري متغيّر اسمه [[o?]]. مع [[Set-StrictMode -Version Latest]] ده بيبان:
+
+~~~text اتشغّل فعلًا · $o?.Name تحت StrictMode (PowerShell 7.7)
+The variable '$o?' cannot be retrieved because it has not been set.
+~~~
+
+**وفي Windows PowerShell 5.1 الخمسة الأخيرين مش موجودين.** الـ parser نفسه بيرفضهم، فالسكربت كله مبيشتغلش:
+
+~~~text اتشغّل فعلًا · [Parser]::ParseInput في Windows PowerShell 5.1
+$x ?? 1          -> Unexpected token '??' in expression or statement.
+$x ??= 1         -> Unexpected token '??=' in expression or statement.
+$true ? 1 : 2    -> Unexpected token '?' in expression or statement.
+$__{x}?.Name       -> Unexpected token '?.Name' in expression or statement.
+Start-Sleep 1 &  -> The ampersand (&) character is not allowed. The & operator is reserved for future use; wrap an ampersand in double quotation marks ("&") to pass it as part of a string.
+~~~
+
+فلو السكربت لازم يشتغل على 5.1: [[if ($null -eq $a) { 'x' } else { $a }]] بدل [[??]]، و [[if/else]] بدل [[? :]]، و [[Start-Job]] بدل [[&]] في الآخر. ولو 7 بس، حط [[#Requires -Version 7]] في أول السكربت، عشان 5.1 يقول السبب بوضوح بدل [[Unexpected token]].
+
+---
+
 ---
 
 ## الخلاصة
