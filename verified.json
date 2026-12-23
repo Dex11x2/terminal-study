@@ -16824,6 +16824,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
+ "python|مسار ويندوز في string عادي": {
+  "hash": "bc0566a17d2d",
+  "date": "2026-12-23",
+  "on": "Python 3.14.11 in Alpine container; cat -A/grep/tr there and in Git Bash (grep 3.12, -U trap); pwsh 7.7.1 byte scan"
+ },
  "python|مشروع — argparse بعمق": {
   "hash": "db4d7660f7f4",
   "date": "2026-11-03",
