@@ -15355,9 +15355,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|UI Automation": {
-  "hash": "2460ec839841",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "4489e6332151",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + CMD + node argv.js in temp lab; UIA on a lab WinForms window started/stopped by id; schtasks /Create,/Delete and Register-ScheduledTask from docs (read-only queries only)"
  },
  "ps|Update-Help و about_": {
   "hash": "5cb432ca520f",
@@ -15505,9 +15505,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (drills+projects run in lab folders; local test web server on 127.0.0.1; code/Invoke-Item replaced by stand-ins, browser/VS Code opening from docs; scheduled-task registration from docs)"
  },
  "ps|schtasks و المسافات": {
-  "hash": "68d7c353ec09",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "7ee67f8c58d4",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 + CMD + node argv.js in temp lab; UIA on a lab WinForms window started/stopped by id; schtasks /Create,/Delete and Register-ScheduledTask from docs (read-only queries only)"
  },
  "ps|screenshots.ps1": {
   "hash": "d0cd14a1a95a",

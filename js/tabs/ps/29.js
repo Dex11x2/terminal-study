@@ -2373,6 +2373,20 @@ $n = Get-AuthenticodeSignature "$env:windir\System32\notepad.exe"
         },
         {
           cmd: "schtasks و المسافات",
+          pre: ["ps/Register-ScheduledTask", "ps/مسار فيه مسافة", "ps/& (call operator)"],
+          ref: [
+            { t: "Microsoft Learn: about_Parsing", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing" },
+            { t: "Microsoft Learn: about_Preference_Variables", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_preference_variables" },
+            { t: "Microsoft Learn: Get-ScheduledTask", url: "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/get-scheduledtask" },
+            { t: "Microsoft Learn: Get-ScheduledTaskInfo", url: "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/get-scheduledtaskinfo" },
+            { t: "Microsoft Learn: New-ScheduledTaskAction", url: "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskaction" },
+            { t: "Microsoft Learn: New-ScheduledTaskTrigger", url: "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger" },
+            { t: "Microsoft Learn: Register-ScheduledTask", url: "https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/register-scheduledtask" },
+            { t: "Microsoft Learn: schtasks create", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create" },
+            { t: "Microsoft Learn: schtasks query", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-query" },
+            { t: ".NET: ProcessStartInfo.ArgumentList", url: "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo.argumentlist" },
+            { t: "Microsoft Learn: Task Scheduler error and success constants", url: "https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-error-and-success-constants" },
+          ],
           title: "مهمة Task Scheduler مسارها فيه مسافة: التنصيص بيوصل إزاي، وإزاي تتأكد من غير ما تعمل مهمة",
           learn: R`تكتب [[/TR]] بتاع [[schtasks]] لمسار فيه مسافة صح في PowerShell 7 و 5.1 و CMD، وتتأكد من الـ argument اللي وصل فعلًا ببرنامج بيطبع الـ argv، وتقرا مهمة موجودة بـ [[/XML]] و [[Get-ScheduledTaskInfo]]، وتعرف ليه [[New-ScheduledTaskAction]] بيخلّصك من المشكلة.`,
           out: R`البرنامج اللي بيطبع الـ argv بيوري [["\"C:\\Program Files\\Lab\\app.exe\" --autostart"]] كـ argument واحد، ومهمة ويندوز موجودة بتطلع [[Command]] و [[Arguments]] منفصلين.`,
@@ -2424,14 +2438,14 @@ Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
 
 ## ٢. نفس السطر في ٣ shells
 
-~~~text سطر الوثائق (أسلوب CMD) ملزوق في PowerShell 7.6 أو 5.1
+~~~text اتشغّل فعلًا · سطر الوثائق (أسلوب CMD) ملزوق في PowerShell 7.7 أو 5.1
 node argv.js /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" /SC ONLOGON
 ["/Create","/TN","LabTask","/TR","\\","C:\\Program","Files\\Lab\\app.exe\\ --autostart","/SC","ONLOGON"]
 ~~~
 
 اقرا الـ JSON: كل عنصر argument، و [[\"]] = تنصيص حقيقي جوه القيمة، و [[\\]] = backslash واحد. القيمة اللي المفروض توصل: [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]]، يعني [["C:\Program Files\Lab\app.exe" --autostart]] كـ **عنصر واحد**. اللي وصل ٣ عناصر: [[\]] لوحده، و [[C:\Program]]، و [[Files\Lab\app.exe\ --autostart]]. السبب: في PowerShell الـ escape هو الـ backtick مش [[\]]، فـ [["\"]] نص كامل فيه backslash واحد، وبعده [[C:\Program]] كلمة لوحدها.
 
-~~~text PowerShell 7.6 ($PSNativeCommandArgumentPassing = Windows)
+~~~text اتشغّل فعلًا · PowerShell 7.7 ($PSNativeCommandArgumentPassing = Windows)
 node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
 ["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
 
@@ -2441,7 +2455,7 @@ node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'
 
 في 7: القيمة جوه [['...']] زي ما هي = صح. ولو حطيت [[\"]] جوه (زي 5.1) بيوصلوا حرفيًا، والمهمة هتدوّر على برنامج مساره بيبدأ بـ [[\"]].
 
-~~~text Windows PowerShell 5.1
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
 node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
 ["/TR","C:\\Program","Files\\Lab\\app.exe --autostart"]
 
@@ -2451,12 +2465,12 @@ node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'
 
 في 5.1 العكس بالظبط: الشكل اللي اشتغل في 7 **اتقسم** لـ argumentين، والشكل بـ [[\"]] هو الصح. و [[schtasks]] على argument زيادة بيرد كده ([[schtasks]] حقيقي، قراية بس):
 
-~~~text schtasks /Query /TN LabTask Files\Lab\app.exe
+~~~text اتشغّل فعلًا · schtasks /Query /TN LabTask Files\Lab\app.exe
 ERROR: Invalid argument/option - 'Files\Lab\app.exe'.
 Type "SCHTASKS /QUERY /?" for usage.
 ~~~
 
-~~~text CMD
+~~~text اتشغّل فعلًا · CMD
 node argv.js /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" /SC ONLOGON
 ["/Create","/TN","LabTask","/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart","/SC","ONLOGON"]
 ~~~
@@ -2482,7 +2496,7 @@ $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true
 $p = [System.Diagnostics.Process]::Start($psi); $p.StandardOutput.ReadToEnd(); $p.WaitForExit()
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · PowerShell 7.7
 ["/Create","/TN","LabTask","/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart","/SC","ONLOGON"]
 ~~~
 
@@ -2511,7 +2525,7 @@ $x.Task.Actions.Exec | Select-Object Command, Arguments
 $x.Task.Principals.Principal | Select-Object UserId, RunLevel
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · PowerShell 7.7 (قراية بس)
 Command   : %windir%\system32\defrag.exe
 Arguments : -c -h -o -$
 
@@ -2533,9 +2547,9 @@ RunLevel : HighestAvailable
 Get-ScheduledTask -TaskName ScheduledDefrag | Get-ScheduledTaskInfo | Select-Object TaskName, LastRunTime, LastTaskResult, NextRunTime
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · PowerShell 7.7 (قراية بس)
 TaskName       : ScheduledDefrag
-LastRunTime    : 10/31/2026 11:28:30 PM
+LastRunTime    : 12/19/2026 7:06:14 PM
 LastTaskResult : 0
 NextRunTime    :
 ~~~
@@ -2588,18 +2602,263 @@ schtasks /Create /TN LabTask /TR "\"C:\Program Files\Lab\app.exe\" --autostart" 
             when: R`أي installer أو سكربت بيعمل مهمة بمسار في [[Program Files]]، أو بيبعت مسار فيه مسافة لأي برنامج خارجي ([[msiexec]]، و [[robocopy]]، و [[reg]]، و [[sc.exe]]) من PowerShell. ونفس فكرة [[argv.js]] تنفع لأي «البرنامج استلم إيه؟».`,
             mistakes: R`تنسخ سطر CMD من الوثائق وتلزقه في PowerShell 7 كما هو. وتكتب سطر يشتغل في 7 وتشغّله في 5.1 (أو العكس). وتصدّق [[SUCCESS]] من غير ما تقرا [[Exec.Command]]. وتنسى [[Out-String]] قبل [[[xml]]]. وتنسى [[/F]] فالتسطيب التاني يسأل ويعلق. وتعمل مهمة [[/RL HIGHEST]] على جهازك عشان «تجرّب» التنصيص.`
           },
-          sol: R`سطر CMD ملزوق في PowerShell 7.6 و 5.1: القيمة اتقسمت لـ [["\\"]] و [["C:\\Program"]] و [["Files\\Lab\\app.exe\\ --autostart"]]. وفي 7 الشكل بـ [['"..."']] وصّل [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]] (صح)، والشكل بـ [['\"...\"']] وصّل backslashes زيادة. وفي 5.1 العكس: [['"..."']] اتقسم لـ [[C:\\Program]] و [[Files\\Lab\\app.exe --autostart]]، و [['\"...\"']] وصل صح. وفي CMD شكل الوثائق صح. و [[ArgumentList]] صح. و [[schtasks /Query]] بـ argument زيادة: [[ERROR: Invalid argument/option - 'Files\Lab\app.exe'.]]
+          sol: R`سطر CMD ملزوق في PowerShell 7.7 و 5.1: القيمة اتقسمت لـ [["\\"]] و [["C:\\Program"]] و [["Files\\Lab\\app.exe\\ --autostart"]]. وفي 7 الشكل بـ [['"..."']] وصّل [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]] (صح)، والشكل بـ [['\"...\"']] وصّل backslashes زيادة. وفي 5.1 العكس: [['"..."']] اتقسم لـ [[C:\\Program]] و [[Files\\Lab\\app.exe --autostart]]، و [['\"...\"']] وصل صح. وفي CMD شكل الوثائق صح. و [[ArgumentList]] صح. و [[schtasks /Query]] بـ argument زيادة: [[ERROR: Invalid argument/option - 'Files\Lab\app.exe'.]]
 
 ومهمة [[ScheduledDefrag]] (قراية بس): [[Command : %windir%\system32\defrag.exe]] و [[Arguments : -c -h -o -$]] و [[RunLevel : HighestAvailable]] و [[LastTaskResult : 0]].
 
-اتجرّب على ويندوز 11 في PowerShell 7.6 و 5.1 و CMD بـ node. [[schtasks /Create]] و [[Register-ScheduledTask]] و [[/RL]] و [[/DELAY]] وأكواد [[LastTaskResult]] من وثائق Microsoft، ومفيش مهمة اتعملت على الجهاز.`,
+اتجرّب على ويندوز 11 في PowerShell 7.7 و 5.1 و CMD بـ node. [[schtasks /Create]] و [[Register-ScheduledTask]] و [[/RL]] و [[/DELAY]] وأكواد [[LastTaskResult]] من وثائق Microsoft، ومفيش مهمة اتعملت على الجهاز.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: اكتب قيمة [[/TR]] لـ [[C:\Program Files\Lab\app.exe --autostart]] في CMD وفي PowerShell 7 وفي 5.1.`, done: R`كتبت الـ ٣ أشكال اللي في جدول الدرس، وجرّبتهم بـ [[argv.js]] والتلاتة طلّعوا [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]].` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو [[/TR]] وصل [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص)، [[Exec.Command]] و [[Exec.Arguments]] هيبقوا إيه؟ ولو وصل [[\"C:\Program Files\Lab\app.exe\" --autostart]]؟`, done: R`الأولى: [[Command]] = [[C:\Program]] و [[Arguments]] = [[Files\Lab\app.exe --autostart]]. التانية: [[Command]] بيبدأ بـ backslash. وكتبت إن الاتنين المهمة مش هتلاقي البرنامج.` },
-            { lvl: 'تطبيق', t: R`بيانات حقيقية: لف على كل مهام جهازك بـ [[Get-ScheduledTask]] (قراية بس)، واطبع اللي [[Execute]] بتاعها فيه مسافة ومش أوله تنصيص.`, done: R`الأمر بيخلص من غير أدمن، وبيطبع جدول [[TaskPath]] و [[TaskName]] و [[Execute]] (ممكن يطلع فاضي، وده كويس)، وبيتجاهل المهام اللي مالهاش [[Execute]] (actions مش Exec).` },
-            { lvl: 'تطبيق', t: R`ابني [[Show-Argv]]: function بتاخد أي arguments ([[$args]]) وتبعتهم لـ [[argv.js]] وتطبعهم سطر لكل واحد بين [[<>]]. استخدمها تجاوب: [[Show-Argv a "b c" 'd "e"' '']] بيوصل إيه في 7 وفي 5.1؟`, done: R`في 7: [[<a>]] و [[<b c>]] و [[<d "e">]] و [[<>]] (الفاضي بيوصل). وفي 5.1: الفاضي بيختفي والتنصيص الداخلي بيضيع. وكتبت الفرقين.` },
-            { lvl: 'تحدي', t: R`على جهاز تجارب أو VM بس: اعمل [[LabTaskTest]] بـ [[schtasks /Create ... /RL LIMITED]] من PowerShell 7 لـ [[C:\Program Files\Lab\app.exe --autostart]]، واقراها بـ [[/XML]]، وبعدين بـ [[New-ScheduledTaskAction]]، وقارن الـ XML، وامسح الاتنين.`, done: R`الـ XML في الاتنين فيه [[Command]] = [[C:\Program Files\Lab\app.exe]] و [[Arguments]] = [[--autostart]]، و [[schtasks /Query /TN LabTaskTest]] بعد المسح بيقول [[ERROR: The system cannot find the file specified.]]` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help about_Parsing]] (قسم Passing arguments that contain quote characters) ومن [[Get-Help about_Preference_Variables]]، اكتب القيم التلاتة لـ [[$PSNativeCommandArgumentPassing]] والفرق، وجرّب [[Legacy]] على [[argv.js]].`, done: R`كتبت [[Legacy]] و [[Standard]] و [[Windows]]، وإن [[Windows]] الافتراضي على ويندوز، و [[Legacy]] في 7 طلّع نفس نتيجة 5.1 على [[argv.js]].` },
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب قيمة [[/TR]] لـ [[C:\Program Files\Lab\app.exe --autostart]] في CMD وفي PowerShell 7 وفي 5.1.`, done: R`كتبت الـ ٣ أشكال اللي في جدول الدرس، وجرّبتهم بـ [[argv.js]] والتلاتة طلّعوا [[\"C:\\Program Files\\Lab\\app.exe\" --autostart]].`, sol: R`**الأشكال التلاتة:**
+
+| الـ shell | قيمة [[/TR]] |
+|---|---|
+| CMD | [["\"C:\Program Files\Lab\app.exe\" --autostart"]] |
+| PowerShell 7 | [['"C:\Program Files\Lab\app.exe" --autostart']] |
+| PowerShell 5.1 | [['\"C:\Program Files\Lab\app.exe\" --autostart']] |
+
+**التجربة** (نفس السكربت اتشغّل في الاتنين، وسطر CMD اتبعت لـ [[cmd /c]]):
+
+~~~powershell
+Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'
+cmd /c 'node argv.js /TR "\"C:\Program Files\Lab\app.exe\" --autostart"'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+["/TR","\\\"C:\\Program Files\\Lab\\app.exe\\\" --autostart"]
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+["/TR","C:\\Program","Files\\Lab\\app.exe --autostart"]
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+~~~
+
+**القراية:** الصح هو اللي بيطلع عنصرين بالظبط، والتاني [["\"C:\\Program Files\\Lab\\app.exe\" --autostart"]].
+
+- في 7 ده السطر الأول.
+- في 5.1 ده السطر التاني.
+- والتالت (CMD) صح في الاتنين، لأن [[cmd /c '...']] بيبعت السطر لـ CMD زي ما هو، فـ CMD هو اللي بيقسم.
+
+الشكل الغلط في كل نسخة بيبوظ بطريقة مختلفة: 5.1 **قسم** القيمة لعنصرين، و 7 **زوّد** backslashes.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو [[/TR]] وصل [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص)، [[Exec.Command]] و [[Exec.Arguments]] هيبقوا إيه؟ ولو وصل [[\"C:\Program Files\Lab\app.exe\" --autostart]]؟`, done: R`الأولى: [[Command]] = [[C:\Program]] و [[Arguments]] = [[Files\Lab\app.exe --autostart]]. التانية: [[Command]] بيبدأ بـ backslash. وكتبت إن الاتنين المهمة مش هتلاقي البرنامج.`, sol: R`**القاعدة** (من وثائق [[schtasks]]): [[/TR]] بيتقسم كده: لو أوله تنصيص، البرنامج لحد التنصيص اللي بيقفل. وإلا، البرنامج لحد أول مسافة، والباقي arguments.
+
+**الحالة الأولى:** [[C:\Program Files\Lab\app.exe --autostart]] (من غير تنصيص).
+
+- [[Command]] = [[C:\Program]]
+- [[Arguments]] = [[Files\Lab\app.exe --autostart]]
+- المهمة هتدوّر على [[C:\Program]] ومش هتلاقيه.
+
+**الحالة التانية:** [[\"C:\Program Files\Lab\app.exe\" --autostart]] (الـ backslash وصل حرفيًا، زي ما بيحصل لما تكتب شكل 5.1 في 7).
+
+- أول حرف [[\]] مش تنصيص، فالبرنامج لحد أول مسافة.
+- [[Command]] = [[\"C:\Program]]
+- [[Arguments]] = [[Files\Lab\app.exe\" --autostart]]
+- اسم برنامج أوله backslash وتنصيص، فبرضه مش هيتلاقي.
+
+**التأكيد:** إني أعمل مهمة عشان أشوف التقسيم ده تغيير في الجهاز، فالجزء ده من الوثائق ومتجرّبش. اللي اتجرّب (قراية بس) هو إن المهمة بتتخزّن فعلًا خانتين منفصلين، على مهمة ويندوز موجودة وعلى action معمول في الذاكرة من غير تسجيل:
+
+~~~powershell
+$x = [xml](schtasks /Query /TN '\Microsoft\Windows\Defrag\ScheduledDefrag' /XML | Out-String)
+$x.Task.Actions.Exec | Select-Object Command, Arguments | Format-List
+$a = New-ScheduledTaskAction -Execute 'C:\Program Files\Lab\app.exe' -Argument '--autostart'
+$a | Select-Object Execute, Arguments | Format-List
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Command   : %windir%\system32\defrag.exe
+Arguments : -c -h -o -$
+
+Execute   : C:\Program Files\Lab\app.exe
+Arguments : --autostart
+~~~
+
+فاللي بتراجعه بعد أي [[/Create]] هو [[Command]]: لازم يبقى مسار الـ exe كامل، من غير تنصيص ولا backslash في أوله.` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: لف على كل مهام جهازك بـ [[Get-ScheduledTask]] (قراية بس)، واطبع اللي [[Execute]] بتاعها فيه مسافة ومش أوله تنصيص.`, done: R`الأمر بيخلص من غير أدمن، وبيطبع جدول [[TaskPath]] و [[TaskName]] و [[Execute]] (ممكن يطلع فاضي، وده كويس)، وبيتجاهل المهام اللي مالهاش [[Execute]] (actions مش Exec).`, sol: R`~~~powershell
+$all = Get-ScheduledTask
+$exec = foreach ($t in $all) {
+    foreach ($ac in $t.Actions) {
+        if ($ac.CimClass.CimClassName -eq 'MSFT_TaskExecAction' -and $ac.Execute) {
+            [pscustomobject]@{ TaskPath = $t.TaskPath; TaskName = $t.TaskName; Execute = $ac.Execute }
+        }
+    }
+}
+$bad = $exec | Where-Object { $_.Execute -match ' ' -and $_.Execute -notmatch '^"' }
+"كل المهام: $(@($all).Count)   فيها Exec: $(@($exec).Count)   مسار فيه مسافة ومن غير تنصيص: $(@($bad).Count)"
+$bad | Where-Object TaskPath -like '\Microsoft\Windows\*' | Format-Table -AutoSize
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 من غير أدمن (آخر سطر بيعرض مهام ويندوز نفسها بس، للخصوصية)
+كل المهام: 213   فيها Exec: 101   مسار فيه مسافة ومن غير تنصيص: 16
+
+TaskPath                             TaskName                           Execute
+--------                             --------                           -------
+\Microsoft\Windows\Windows Defender\ Windows Defender Cache Maintenance C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.10-0\MpCmdRun.exe
+\Microsoft\Windows\Windows Defender\ Windows Defender Cleanup           C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.10-0\MpCmdRun.exe
+\Microsoft\Windows\Windows Defender\ Windows Defender Scheduled Scan    C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.10-0\MpCmdRun.exe
+\Microsoft\Windows\Windows Defender\ Windows Defender Verification      C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.10-0\MpCmdRun.exe
+~~~
+
+5.1 طلّع نفس الأعداد (213 و 101 و 16).
+
+**سطر سطر:**
+
+- [[$t.Actions]]: المهمة ممكن يبقى ليها أكتر من action، فبنلف عليهم.
+- [[CimClassName -eq 'MSFT_TaskExecAction']]: الـ action اللي بيشغّل برنامج. فيه أنواع تانية (COM handler مثلًا) مالهاش [[Execute]]، فبنتجاهلها.
+- [[-match ' ' -and -notmatch '^"']]: فيه مسافة، ومش أوله تنصيص.
+
+**بس النتيجة دي محتاجة تفكير.** مهام Defender اللي طلعت سليمة وبتشتغل. [[Execute]] (اللي هو [[Command]] في الـ XML) **خانة لوحدها**، فالمسافة جواها مش مشكلة: Task Scheduler مش بيقسمها. المشكلة في الدرس كانت في [[/TR]] **قبل** ما يتخزّن. فالفلتر ده بيلاقي «شكل مريب»، مش مهام بايظة.
+
+**فحص أدق:** هل البرنامج اللي في [[Execute]] موجود فعلًا؟ لو [[/TR]] اتقسم غلط، [[Execute]] هيبقى [[C:\Program]] ومش هيتلاقي.
+
+~~~powershell
+$exec = foreach ($t in Get-ScheduledTask) {
+    foreach ($ac in $t.Actions) {
+        if ($ac.CimClass.CimClassName -eq 'MSFT_TaskExecAction' -and $ac.Execute) {
+            $path = [Environment]::ExpandEnvironmentVariables($ac.Execute.Trim('"'))
+            $found = (Test-Path -LiteralPath $path) -or [bool](Get-Command $path -CommandType Application -ErrorAction SilentlyContinue)
+            [pscustomobject]@{ TaskPath = $t.TaskPath; TaskName = $t.TaskName; Execute = $ac.Execute; Found = $found }
+        }
+    }
+}
+$missing = $exec | Where-Object { -not $_.Found }
+"فيها Exec: $(@($exec).Count)   البرنامج مش موجود: $(@($missing).Count)"
+$missing | Where-Object TaskPath -like '\Microsoft\Windows\*' | Select-Object TaskPath, TaskName, Execute | Format-Table -AutoSize
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (الجدول طلع فاضي: ولا مهمة من مهام ويندوز برنامجها ناقص)
+فيها Exec: 101   البرنامج مش موجود: 3
+~~~
+
+- [[ExpandEnvironmentVariables]]: بيحوّل [[%windir%]] لمساره، زي مهمة الـ defrag.
+- [[Trim('"')]]: بيشيل التنصيص لو موجود.
+- [[Get-Command -CommandType Application]]: عشان [[Execute]] ممكن يبقى اسم برنامج بس من غير مسار ([[cmd]] مثلًا)، ويتلاقي في الـ PATH.
+- التلاتة الناقصين مش تحت [[\Microsoft\Windows\]]، فمش معروضين هنا. على جهازك اعرضهم كلهم: غالبًا برامج اتشالت ومهامها فضلت.` },
+            { lvl: 'تطبيق', t: R`ابني [[Show-Argv]]: function بتاخد أي arguments ([[$args]]) وتبعتهم لـ [[argv.js]] وتطبعهم سطر لكل واحد بين [[<>]]. استخدمها تجاوب: [[Show-Argv a "b c" 'd "e"' '']] بيوصل إيه في 7 وفي 5.1؟`, done: R`في 7: [[<a>]] و [[<b c>]] و [[<d "e">]] و [[<>]] (الفاضي بيوصل). وفي 5.1: الفاضي بيختفي والتنصيص الداخلي بيضيع. وكتبت الفرقين.`, sol: R`~~~powershell Show-Argv.ps1
+function Show-Argv {
+    $json = node "$PWD\argv.js" @args
+    $list = $json | ConvertFrom-Json
+    "عدد: $(@($list).Count)"
+    foreach ($a in $list) { "<$a>" }
+}
+~~~
+
+- [[@args]]: بيبعت كل الـ arguments اللي وصلت للفانكشن زي ما هي (splatting لـ array).
+- [[argv.js]] بيطبع JSON، و [[ConvertFrom-Json]] بيرجّعه list، فنطبع كل عنصر بين [[<>]]. ده بيخلّي المسافات اللي في الأول والآخر، والعنصر الفاضي، باينين.
+
+~~~powershell
+Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+. .\Show-Argv.ps1
+Show-Argv a "b c" 'd "e"' ''
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+عدد: 4
+<a>
+<b c>
+<d "e">
+<>
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+عدد: 3
+<a>
+<b c>
+<d e>
+~~~
+
+**الفرقين:**
+
+1. **العنصر الفاضي [['']]:** 7 بعته كـ argument فاضي ([[<>]])، و 5.1 **شاله** خالص (العدد 3). برنامج مستني argument رابع هيتلخبط.
+2. **التنصيص الداخلي [['d "e"']]:** 7 وصّله زي ما هو ([[<d "e">]])، و 5.1 ضيّعه ([[<d e>]]). وده نفس سبب مشكلة [[/TR]] في الدرس.
+
+[[a]] و [[b c]] وصلوا صح في الاتنين: المسافة لوحدها مش مشكلة، المشكلة في التنصيص الداخلي والفاضي.` },
+            { lvl: 'تحدي', t: R`على جهاز تجارب أو VM بس: اعمل [[LabTaskTest]] بـ [[schtasks /Create ... /RL LIMITED]] من PowerShell 7 لـ [[C:\Program Files\Lab\app.exe --autostart]]، واقراها بـ [[/XML]]، وبعدين بـ [[New-ScheduledTaskAction]]، وقارن الـ XML، وامسح الاتنين.`, done: R`الـ XML في الاتنين فيه [[Command]] = [[C:\Program Files\Lab\app.exe]] و [[Arguments]] = [[--autostart]]، و [[schtasks /Query /TN LabTaskTest]] بعد المسح بيقول [[ERROR: The system cannot find the file specified.]]`, sol: R`**ده تمرين على جهاز تجارب.** عمل مهمة ومسحها تغيير في الجهاز، فاتكتب هنا من وثائق Microsoft ومتشغّلش، ما عدا الحتت اللي قراية بس.
+
+**على جهاز التجارب، من PowerShell 7:**
+
+~~~powershell
+# ١. بـ schtasks (شكل PowerShell 7 لـ /TR)
+schtasks /Create /TN LabTaskTest /TR '"C:\Program Files\Lab\app.exe" --autostart' /SC ONLOGON /RL LIMITED /F
+$x1 = [xml](schtasks /Query /TN LabTaskTest /XML | Out-String)
+$x1.Task.Actions.Exec | Select-Object Command, Arguments
+
+# ٢. بـ New-ScheduledTaskAction
+$action  = New-ScheduledTaskAction -Execute 'C:\Program Files\Lab\app.exe' -Argument '--autostart'
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+Register-ScheduledTask -TaskName LabTaskTest2 -Action $action -Trigger $trigger -RunLevel Limited
+$x2 = [xml](schtasks /Query /TN LabTaskTest2 /XML | Out-String)
+$x2.Task.Actions.Exec | Select-Object Command, Arguments
+
+# ٣. المسح والتأكد
+schtasks /Delete /TN LabTaskTest /F
+Unregister-ScheduledTask -TaskName LabTaskTest2 -Confirm:$false
+schtasks /Query /TN LabTaskTest
+~~~
+
+**المتوقع** (حسب الوثائق والتقسيم اللي في الدرس): الـ XML في الاتنين فيه [[Command]] = [[C:\Program Files\Lab\app.exe]] و [[Arguments]] = [[--autostart]].
+
+**اللي اتجرّب هنا (قراية بس، ومن غير ما حاجة تتسجّل):**
+
+~~~powershell
+$action  = New-ScheduledTaskAction -Execute 'C:\Program Files\Lab\app.exe' -Argument '--autostart'
+$trigger = New-ScheduledTaskTrigger -AtLogOn
+$trigger.Delay = 'PT20S'
+$task = New-ScheduledTask -Action $action -Trigger $trigger
+"Execute=$($task.Actions[0].Execute)  Arguments=$($task.Actions[0].Arguments)  Delay=$($task.Triggers[0].Delay)"
+schtasks /Query /TN LabTaskTest
+"exit=$LASTEXITCODE"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+Execute=C:\Program Files\Lab\app.exe  Arguments=--autostart  Delay=PT20S
+ERROR: The system cannot find the file specified.
+exit=1
+~~~
+
+- [[New-ScheduledTask]] بيبني تعريف المهمة في الذاكرة بس. [[Register-ScheduledTask]] هو اللي بيسجّلها، ومتشغّلش.
+- رسالة [[schtasks /Query]] لمهمة مش موجودة: دي اللي لازم تطلع بعد المسح. وكود الخروج 1، فتقدر تفحصه في سكربت.
+- [[RunLevel Limited]] و [[/RL LIMITED]] في التجربة: من غير صلاحيات أدمن للمهمة، عشان لو حاجة غلطت الضرر أقل.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help about_Parsing]] (قسم Passing arguments that contain quote characters) ومن [[Get-Help about_Preference_Variables]]، اكتب القيم التلاتة لـ [[$PSNativeCommandArgumentPassing]] والفرق، وجرّب [[Legacy]] على [[argv.js]].`, done: R`كتبت [[Legacy]] و [[Standard]] و [[Windows]]، وإن [[Windows]] الافتراضي على ويندوز، و [[Legacy]] في 7 طلّع نفس نتيجة 5.1 على [[argv.js]].`, sol: R`**ملحوظة:** [[Get-Help about_Parsing]] و [[about_Preference_Variables]] مش متسطّبين على الجهاز ده. الكلام هنا من صفحة about_Parsing على learn.microsoft.com، والتجربة اتشغّلت.
+
+**القيم التلاتة:**
+
+- **[[Legacy]]:** الطريقة القديمة، زي 5.1. التنصيص الداخلي بيضيع، والـ arguments الفاضية بتختفي.
+- **[[Standard]]:** التنصيص الداخلي والـ arguments الفاضية بيوصلوا زي ما هم.
+- **[[Windows]]:** زي [[Standard]]، بس مع استثناء: لو البرنامج [[cmd.exe]] أو [[cscript.exe]] أو [[wscript.exe]]، أو ملف [[.bat]] أو [[.cmd]] أو [[.js]] أو [[.vbs]] أو [[.wsf]]، بيستخدم [[Legacy]] معاه. ده الافتراضي على ويندوز. وعلى لينكس وماك الافتراضي [[Standard]].
+
+**التجربة:**
+
+~~~powershell
+Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
+"الافتراضي: $PSNativeCommandArgumentPassing"
+foreach ($m in 'Windows', 'Standard', 'Legacy') {
+    $PSNativeCommandArgumentPassing = $m
+    "--- $m"
+    node argv.js /TR '"C:\Program Files\Lab\app.exe" --autostart'
+    node argv.js a '' 'd "e"'
+}
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+الافتراضي: Windows
+--- Windows
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+["a","","d \"e\""]
+--- Standard
+["/TR","\"C:\\Program Files\\Lab\\app.exe\" --autostart"]
+["a","","d \"e\""]
+--- Legacy
+["/TR","C:\\Program","Files\\Lab\\app.exe --autostart"]
+["a","d e"]
+~~~
+
+[[Legacy]] طلّع نفس نتيجة 5.1 بالظبط: [[/TR]] اتقسم، والفاضي اختفى، والتنصيص الداخلي ضاع. و [[Windows]] و [[Standard]] متطابقين هنا، لأن [[node.exe]] مش من الاستثناءات.
+
+**ليه ده يهمك:** سكربت مكتوب لـ 5.1 بـ [[\"]] جوه القيم هيبوظ في 7. ولو مش قادر تعدّله دلوقتي، [[$PSNativeCommandArgumentPassing = 'Legacy']] في أوله بيرجّع السلوك القديم (والدرس اتجرّب بالطريقة دي: شكل [[\"]] اشتغل في 7 مع [[Legacy]]). بس ده حل مؤقت. الحل الحقيقي [[New-ScheduledTaskAction]] أو [[ArgumentList]].` },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`Set-Content argv.js 'console.log(JSON.stringify(process.argv.slice(2)))'
@@ -2616,6 +2875,15 @@ node argv.js /TR '\"C:\Program Files\Lab\app.exe\" --autostart'`, expect: [R`["/
         },
         {
           cmd: "UI Automation",
+          pre: ["ps/Start-Process", "ps/Get-Process / Stop-Process", "ps/try / catch"],
+          ref: [
+            { t: "Microsoft Learn: Add-Type", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/add-type" },
+            { t: "Microsoft Learn: Start-Process", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process" },
+            { t: "Microsoft Learn: UI Automation overview", url: "https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-overview" },
+            { t: "Microsoft Learn: UI Automation control patterns overview", url: "https://learn.microsoft.com/en-us/dotnet/framework/ui-automation/ui-automation-control-patterns-overview" },
+            { t: "Microsoft Learn: UI Automation (Win32)", url: "https://learn.microsoft.com/en-us/windows/win32/winauto/entry-uiauto-win32" },
+            { t: ".NET: Process.CloseMainWindow", url: "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.closemainwindow" },
+          ],
           title: "دوس على زرار واقرا حالة نافذة من PowerShell (UI Automation)",
           learn: R`تلاقي نافذة برنامج برقم العملية، وتعدّ الكنترولات اللي فيها، وتدوس زرار ([[InvokePattern]]) وتقلب checkbox ([[TogglePattern]]) وتقرا نص ([[ValuePattern]])، وتعرف النافذة minimized ولا لأ، وتقفلها بلطف.`,
           out: R`[[ControlType.Button     Connect]] في القايمة، و [[toggle after: On]]، و [[status: connected]]، و [[state: Minimized]].`,
@@ -2681,7 +2949,7 @@ $win = $A::RootElement.FindFirst('Children', (New-Object System.Windows.Automati
 $win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { '{0,-22} {1}' -f $_.Current.ControlType.ProgrammaticName, $_.Current.Name }
 ~~~
 
-~~~text الناتج (النافذة شغّالة في PowerShell 7.6)
+~~~text اتشغّل فعلًا (النافذة شغّالة في PowerShell 7.7، والسكربت كمان)
 ControlType.Button     Connect
 ControlType.CheckBox   Share on LAN
 ControlType.Edit
@@ -2699,7 +2967,7 @@ ControlType.Edit
 
 لما نفس [[form.ps1]] اتشغّل بـ [[powershell]] (5.1، يعني WinForms على .NET Framework):
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (النافذة شغّالة في Windows PowerShell 5.1)
 ControlType.Pane       Connect
 ControlType.Pane       Share on LAN
 ControlType.Pane       idle
@@ -2722,7 +2990,7 @@ $edit = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.Prop
 "status: $($edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value)"
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (النافذة في 7.7)
 toggle before: Off
 toggle after: On
 status: connected
@@ -2748,12 +3016,14 @@ $wp.SetWindowVisualState([System.Windows.Automation.WindowVisualState]::Minimize
 "state: $($wp.Current.WindowVisualState)  rect: $($win.Current.BoundingRectangle.Width)x$($win.Current.BoundingRectangle.Height)"
 ~~~
 
-~~~text الناتج
-state: Normal  rect: 400x225
-state: Minimized  rect: 249x43
+~~~text اتشغّل فعلًا (النافذة في 7.7)
+state: Normal  rect: 320x180
+state: Minimized  rect: 199x34
 ~~~
 
-نافذة minimized بتفضل موجودة في الشجرة، بس حجمها بيبقى صغير جدًا (هنا 249×43، وفي الحالة الحقيقية 199×34). فلو لقيت نافذة البرنامج بالحجم ده: مش مقفولة ولا واقعة، متصغّرة. ([[400x225]] بدل 320×180 لأن الإحداثيات بالـ pixels الحقيقية والشاشة عليها تكبير ١٢٥٪.)
+نافذة minimized بتفضل موجودة في الشجرة، بس حجمها بيبقى صغير جدًا (هنا 199×34، نفس رقم الحالة الحقيقية بالظبط). فلو لقيت نافذة البرنامج بالحجم ده: مش مقفولة ولا واقعة، متصغّرة.
+
+ولما نفس [[form.ps1]] اشتغل بـ 5.1، نفس الأوامر طلّعت [[state: Normal  rect: 400x225]] وبعد التصغير [[rect: -Infinityx-Infinity]]. الـ ٤٠٠×٢٢٥ = ٣٢٠×١٨٠ × ١.٢٥: الشاشة عليها تكبير ١٢٥٪، و WinForms على .NET Framework مش بيظبط نفسه على التكبير، فويندوز بيمطّه والإحداثيات بتطلع بالـ pixels الحقيقية. و [[-Infinity]] معناه مستطيل فاضي ([[Rect.Empty]]): النافذة متصغّرة ومالهاش مكان على الشاشة. فـ «حجم صغير» مش القاعدة الوحيدة: [[WindowVisualState]] هو اللي بيقول بثقة.
 
 ---
 
@@ -2763,7 +3033,7 @@ state: Minimized  rect: 249x43
 (Get-Process -Id $f.Id).CloseMainWindow()
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا
 True
 ~~~
 
@@ -2788,15 +3058,239 @@ True
             when: R`اختبار برنامج ويندوز انت عامله، وأتمتة برنامج داخلي ملوش API، وتشخيص «النافذة راحت فين» أو «الزرار ده متقفل ليه» ([[IsEnabled]]). ومش لبرامج حد تاني بتتخطّى بيه شروطها.`,
             mistakes: R`تدوّر بالاسم والاسم بيتغيّر مع اللغة (دوّر بـ [[AutomationId]] لو البرنامج بيحدده). وتستخدم [[Descendants]] من [[RootElement]] فيلف على كل النوافذ ويبطّأ جدًا. ومتستناش النافذة تظهر ([[Start-Sleep]] أو لفّة). وتحاول تتحكم في نافذة أدمن من نافذة عادية (UIPI بيمنع). وتقفل بـ [[Stop-Process]] والبرنامج كان محتاج ينضّف.`
           },
-          sol: R`النافذة في [[pwsh]] (.NET الحديث): [[ControlType.Button     Connect]] و [[ControlType.CheckBox   Share on LAN]] و [[ControlType.Edit]]، و [[toggle before: Off]] و [[toggle after: On]] و [[status: connected]] و [[clicks.log]] فيه [[clicked]]، و [[state: Normal  rect: 400x225]] وبعد التصغير [[state: Minimized  rect: 249x43]]، و [[CloseMainWindow()]] رجّع [[True]] والعملية خرجت. ونفس النافذة في 5.1: كل العناصر [[ControlType.Pane]] و [[GetCurrentPattern]] رمى [[Unsupported Pattern.]] (حتى مع [[EnableVisualStyles()]]).
+          sol: R`النافذة في [[pwsh]] (.NET الحديث): [[ControlType.Button     Connect]] و [[ControlType.CheckBox   Share on LAN]] و [[ControlType.Edit]]، و [[toggle before: Off]] و [[toggle after: On]] و [[status: connected]] و [[clicks.log]] فيه [[clicked]]، و [[state: Normal  rect: 320x180]] وبعد التصغير [[state: Minimized  rect: 199x34]] (والنافذة في 5.1: [[400x225]] وبعدها [[-Infinityx-Infinity]])، و [[CloseMainWindow()]] رجّع [[True]] والعملية خرجت. ونفس النافذة في 5.1: كل العناصر [[ControlType.Pane]] و [[GetCurrentPattern]] رمى [[Unsupported Pattern.]] (حتى مع [[EnableVisualStyles()]]).
 
-اتجرّب على ويندوز 11 (تكبير الشاشة ١٢٥٪) والسكربت من 5.1 و 7.6، على نافذة اتعملت للدرس.`,
+اتجرّب على ويندوز 11 (تكبير الشاشة ١٢٥٪) والسكربت من 5.1 و 7.7، على نافذة اتعملت للدرس.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: لكل واحد من دول، أنهي pattern؟ تدوس زرار، تعلّم checkbox، تقرا نص خانة، تعرف النافذة متصغّرة.`, done: R`[[InvokePattern]] و [[TogglePattern]] و [[ValuePattern]] و [[WindowPattern]]، وكتبت الـ method أو الـ property لكل واحد.` },
-            { lvl: 'تطبيق', t: R`زوّد على [[form.ps1]] زرار [[Disconnect]] بيكتب [[idle]]، واكتب سكربت بيدوس Connect ويتأكد إن الحالة [[connected]]، ويدوس Disconnect ويتأكد إنها [[idle]]، ويطبع [[PASS]] أو [[FAIL]].`, done: R`السكربت بيطبع [[PASS]] مرتين، ولو غيّرت النص اللي الزرار بيكتبه بيطبع [[FAIL]] ومعاه القيمة اللي اتقرت فعلًا.` },
-            { lvl: 'تطبيق', t: R`صلّح: السكربت ده بيقع أحيانًا بـ [[You cannot call a method on a null-valued expression]]: [[Start-Process pwsh -ArgumentList '-File','form.ps1'; $win = $A::RootElement.FindFirst('Children', $cond)]]. ليه أحيانًا؟ وصلّحه.`, done: R`السبب إن النافذة لسه مظهرتش وقت [[FindFirst]] فرجّع [[$null]]. الإصلاح لفّة بتحاول كل ٣٠٠ ملي ثانية لحد ٦ ثواني، ورسالة واضحة لو مظهرتش، والسكربت مبقاش بيقع في ١٠ تشغيلات ورا بعض.` },
-            { lvl: 'تطبيق', t: R`قارن: شغّل [[form.ps1]] مرة بـ [[powershell]] ومرة بـ [[pwsh]]، واعمل جدول بـ [[ControlType]] لكل عنصر في الحالتين، و [[ClassName]] كمان ([[$_.Current.ClassName]]).`, done: R`الجدول بيوري [[Pane]] في 5.1 والأنواع الصح في 7، و [[ClassName]] في 5.1 شكله [[WindowsForms10.BUTTON...]]، وكتبت جملة: الفرق من البرنامج مش من السكربت.` },
-            { lvl: 'تحدي', t: R`ابني [[Find-MinimizedWindows]]: بيلف على النوافذ اللي على سطح المكتب ([[Children]] بس) ويطبع اللي حالتها [[Minimized]] برقم العملية واسمها وحجمها.`, done: R`لما تصغّر النافذة التجريبية بتظهر في القايمة بحجم صغير زي [[249x43]]، ولما ترجّعها تختفي منها، والأمر بيخلص في أقل من ثانيتين، ومبيقعش على نافذة مالهاش [[WindowPattern]].` },
+            { lvl: 'سريع', t: R`من غير ما تبص: لكل واحد من دول، أنهي pattern؟ تدوس زرار، تعلّم checkbox، تقرا نص خانة، تعرف النافذة متصغّرة.`, done: R`[[InvokePattern]] و [[TogglePattern]] و [[ValuePattern]] و [[WindowPattern]]، وكتبت الـ method أو الـ property لكل واحد.`, sol: R`| عايز | الـ pattern | الـ method أو الـ property |
+|---|---|---|
+| تدوس زرار | [[InvokePattern]] | [[.Invoke()]] |
+| تعلّم checkbox | [[TogglePattern]] | [[.Toggle()]] و [[.Current.ToggleState]] ([[On]] / [[Off]] / [[Indeterminate]]) |
+| تقرا نص خانة | [[ValuePattern]] | [[.Current.Value]] (وللكتابة [[.SetValue('...')]]) |
+| تعرف النافذة متصغّرة | [[WindowPattern]] | [[.Current.WindowVisualState]] (وللتغيير [[.SetWindowVisualState(...)]]) |
+
+**اتأكد بنفسك:** كل عنصر بيقول هو بيدعم أنهي patterns بـ [[GetSupportedPatterns()]]:
+
+~~~powershell lib/uia.ps1
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$A = [System.Windows.Automation.AutomationElement]
+function Wait-Window([int]$ProcessId, [int]$TimeoutMs = 6000) {
+    $cond = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $ProcessId)
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.ElapsedMilliseconds -lt $TimeoutMs) {
+        $w = $A::RootElement.FindFirst('Children', $cond)
+        if ($w) { return $w }
+        Start-Sleep -Milliseconds 300
+    }
+    throw "النافذة بتاعة العملية $ProcessId مظهرتش في $($TimeoutMs / 1000) ثواني"
+}
+function Find-ByName($win, [string]$Name) {
+    $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, $Name)))
+}
+~~~
+
+~~~powershell
+. .\lib\uia.ps1
+$f = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\form.ps1" -PassThru
+try {
+    $win = Wait-Window $f.Id
+    foreach ($el in @($win) + @($win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition))) {
+        $p = ($el.GetSupportedPatterns() | ForEach-Object { $_.ProgrammaticName -replace 'PatternIdentifiers.Pattern', '' }) -join ', '
+        '{0,-20} {1,-14} {2}' -f $el.Current.ControlType.ProgrammaticName, "'$($el.Current.Name)'", $p
+    }
+} finally { Stop-Process -Id $f.Id -ErrorAction SilentlyContinue }
+~~~
+
+~~~text اتشغّل فعلًا · السكربت في PowerShell 7.7 و 5.1 (نفس الناتج)، والنافذة في 7.7
+ControlType.Window   'VPN Lab'      Window, Transform
+ControlType.Button   'Connect'      Invoke
+ControlType.CheckBox 'Share on LAN' Invoke, Toggle
+ControlType.Edit     ''             Value, Text
+~~~
+
+الـ ٤ اللي في الجدول ظاهرين: [[Invoke]] على الزرار، و [[Toggle]] على الـ checkbox، و [[Value]] على خانة النص، و [[Window]] على النافذة. وكمان [[Transform]] (تحريك وتغيير حجم) و [[Text]] (قراية النص بتفاصيله). والـ checkbox بيدعم [[Invoke]] كمان، لأن الدوسة عليه بتقلبه.
+
+[[Wait-Window]] و [[Find-ByName]] في [[lib/uia.ps1]] هيتستخدموا في باقي التمارين. [[Wait-Window]] متشرحة في التمرين التالت.` },
+            { lvl: 'تطبيق', t: R`زوّد على [[form.ps1]] زرار [[Disconnect]] بيكتب [[idle]]، واكتب سكربت بيدوس Connect ويتأكد إن الحالة [[connected]]، ويدوس Disconnect ويتأكد إنها [[idle]]، ويطبع [[PASS]] أو [[FAIL]].`, done: R`السكربت بيطبع [[PASS]] مرتين، ولو غيّرت النص اللي الزرار بيكتبه بيطبع [[FAIL]] ومعاه القيمة اللي اتقرت فعلًا.`, sol: R`**النافذة بزرار Disconnect.** [[form2.ps1]] = [[form.ps1]] وزيادة الزرار ده قبل [[AddRange]]. النص اللي بيكتبه جاي من متغيّر بيئة، عشان نجرّب الحالة الغلط من غير ما نعدّل الفورم:
+
+~~~powershell form2.ps1 (الزيادة بس)
+$d = New-Object System.Windows.Forms.Button
+$d.Text = 'Disconnect'; $d.Top = 10; $d.Left = 100
+$d.Add_Click({ $s.Text = $env:LAB_IDLE_TEXT })
+$f.Controls.AddRange(@($b, $d, $c, $s))
+~~~
+
+~~~powershell Test-ConnectFlow.ps1
+function Test-ConnectFlow([int]$ProcessId) {
+    $win = Wait-Window $ProcessId
+    $edit = $win.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+    $val = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+    foreach ($step in @(@{ Button = 'Connect'; Expect = 'connected' }, @{ Button = 'Disconnect'; Expect = 'idle' })) {
+        (Find-ByName $win $step.Button).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+        Start-Sleep -Milliseconds 200
+        $got = $val.Current.Value
+        if ($got -eq $step.Expect) { "PASS  $($step.Button) -> '$got'" } else { "FAIL  $($step.Button): متوقع '$($step.Expect)' واتقرا '$got'" }
+    }
+}
+~~~
+
+~~~powershell
+. .\lib\uia.ps1
+. .\Test-ConnectFlow.ps1
+foreach ($idle in 'idle', 'idel') {
+    "--- الزرار بيكتب '$idle'"
+    $env:LAB_IDLE_TEXT = $idle
+    $f = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\form2.ps1" -PassThru
+    try { Test-ConnectFlow $f.Id } finally { Stop-Process -Id $f.Id -ErrorAction SilentlyContinue }
+}
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+--- الزرار بيكتب 'idle'
+PASS  Connect -> 'connected'
+PASS  Disconnect -> 'idle'
+--- الزرار بيكتب 'idel'
+PASS  Connect -> 'connected'
+FAIL  Disconnect: متوقع 'idle' واتقرا 'idel'
+~~~
+
+**ليه بيشتغل:**
+
+- الخطوات جدول ([[Button]] و [[Expect]])، فزيادة خطوة سطر واحد.
+- [[Start-Sleep -Milliseconds 200]] بعد الدوسة: [[Invoke()]] بيبعت الدوسة ويرجع على طول، والبرنامج محتاج لحظة يحدّث الخانة.
+- الـ [[FAIL]] فيه القيمة اللي **اتقرت فعلًا** ([['idel']])، فتعرف الغلطة من غير ما تفتح النافذة.
+- النافذة بتتقفل في [[finally]] حتى لو حاجة وقعت، فمفيش نوافذ بتفضل مفتوحة بعد التست.` },
+            { lvl: 'تطبيق', t: R`صلّح: السكربت ده بيقع أحيانًا بـ [[You cannot call a method on a null-valued expression]]: [[Start-Process pwsh -ArgumentList '-File','form.ps1'; $win = $A::RootElement.FindFirst('Children', $cond)]]. ليه أحيانًا؟ وصلّحه.`, done: R`السبب إن النافذة لسه مظهرتش وقت [[FindFirst]] فرجّع [[$null]]. الإصلاح لفّة بتحاول كل ٣٠٠ ملي ثانية لحد ٦ ثواني، ورسالة واضحة لو مظهرتش، والسكربت مبقاش بيقع في ١٠ تشغيلات ورا بعض.`, sol: R`**ليه «أحيانًا»:** [[Start-Process]] بيرجع أول ما العملية **تبدأ**، مش لما النافذة تظهر. [[pwsh]] محتاج حوالي ثانية يحمّل WinForms ويرسم. فـ [[FindFirst]] على طول بيرجّع [[$null]]، والسطر اللي بعده بيقع. ولما الجهاز يبقى فاضي والسكربت أبطأ شوية، بيعدّي.
+
+**الأصلي في المعمل:**
+
+~~~powershell
+$f = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\form.ps1" -PassThru
+$cond = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $f.Id)
+$win = $A::RootElement.FindFirst('Children', $cond)
+"win is null: $($null -eq $win)"
+try { $win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | Out-Null } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+win is null: True
+You cannot call a method on a null-valued expression.
+~~~
+
+**الإصلاح:** [[Wait-Window]] اللي في [[lib/uia.ps1]] (التمرين الأول):
+
+- [[Stopwatch]] وبيحاول كل ٣٠٠ ملي ثانية لحد [[TimeoutMs]] (٦ ثواني افتراضيًا).
+- أول ما يلاقي النافذة بيرجّعها على طول، مش بيستنى المدة كلها زي [[Start-Sleep 4]].
+- لو مظهرتش بيرمي رسالة فيها رقم العملية والمدة، بدل [[null-valued expression]] اللي ملهاش معنى.
+
+**١٠ تشغيلات ورا بعض، وعملية ملهاش نافذة:**
+
+~~~powershell
+. .\lib\uia.ps1
+$times = foreach ($i in 1..10) {
+    $f = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\form.ps1" -PassThru
+    try {
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $w = Wait-Window $f.Id
+        $sw.ElapsedMilliseconds
+    } finally { Stop-Process -Id $f.Id -ErrorAction SilentlyContinue }
+}
+"نجح: $(@($times).Count) من 10   أسرع: $(($times | Measure-Object -Minimum).Minimum) ms   أبطأ: $(($times | Measure-Object -Maximum).Maximum) ms"
+$n = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', 'Start-Sleep 10' -PassThru -WindowStyle Hidden
+try { Wait-Window $n.Id -TimeoutMs 2000 } catch { $_.Exception.Message } finally { Stop-Process -Id $n.Id -ErrorAction SilentlyContinue }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+نجح: 10 من 10   أسرع: 1072 ms   أبطأ: 1157 ms
+النافذة بتاعة العملية 42204 مظهرتش في 2 ثواني
+~~~
+
+النافذة بتاخد حوالي ثانية تظهر، و [[Wait-Window]] لقاها كل مرة في وقتها. وده أسرع كمان من [[Start-Sleep 4]] بتاع الدرس بـ ٣ ثواني في كل تشغيل.` },
+            { lvl: 'تطبيق', t: R`قارن: شغّل [[form.ps1]] مرة بـ [[powershell]] ومرة بـ [[pwsh]]، واعمل جدول بـ [[ControlType]] لكل عنصر في الحالتين، و [[ClassName]] كمان ([[$_.Current.ClassName]]).`, done: R`الجدول بيوري [[Pane]] في 5.1 والأنواع الصح في 7، و [[ClassName]] في 5.1 شكله [[WindowsForms10.BUTTON...]]، وكتبت جملة: الفرق من البرنامج مش من السكربت.`, sol: R`~~~powershell
+. .\lib\uia.ps1
+foreach ($host_ in 'powershell', 'pwsh') {
+    "--- form.ps1 شغّال بـ $host_"
+    $f = Start-Process $host_ -ArgumentList '-NoProfile', '-File', "$PWD\form.ps1" -PassThru
+    try {
+        $win = Wait-Window $f.Id
+        $win.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object {
+            '{0,-22} {1,-14} {2}' -f $_.Current.ControlType.ProgrammaticName, "'$($_.Current.Name)'", $_.Current.ClassName
+        }
+    } finally { Stop-Process -Id $f.Id -ErrorAction SilentlyContinue }
+}
+~~~
+
+~~~text اتشغّل فعلًا · السكربت في PowerShell 7.7
+--- form.ps1 شغّال بـ powershell
+ControlType.Pane       'Connect'      WindowsForms10.BUTTON.app.0.3c1215d_r13_ad1
+ControlType.Pane       'Share on LAN' WindowsForms10.BUTTON.app.0.3c1215d_r13_ad1
+ControlType.Pane       'idle'         WindowsForms10.EDIT.app.0.3c1215d_r13_ad1
+--- form.ps1 شغّال بـ pwsh
+ControlType.Button     'Connect'      WindowsForms10.Button.app.0.297a0d2_r3_ad1
+ControlType.CheckBox   'Share on LAN' WindowsForms10.Button.app.0.297a0d2_r3_ad1
+ControlType.Edit       ''             WindowsForms10.Edit.app.0.297a0d2_r3_ad1
+~~~
+
+| العنصر | 5.1 (.NET Framework) | 7 (.NET الحديث) |
+|---|---|---|
+| زرار Connect | [[Pane]] | [[Button]] |
+| Share on LAN | [[Pane]] | [[CheckBox]] |
+| خانة الحالة | [[Pane]]، واسمها [['idle']] (النص نفسه) | [[Edit]]، واسمها فاضي |
+| [[ClassName]] | [[WindowsForms10.BUTTON...]] | [[WindowsForms10.Button...]] |
+
+**الجملة:** الفرق من **البرنامج** مش من السكربت. نفس السكربت (7.7) شاف نفس الفورم بشكلين، حسب الشل اللي شغّال الفورم.
+
+- في 5.1، الـ [[ClassName]] لسه بيقول [[BUTTON]] و [[EDIT]]، يعني الكنترول نفسه زرار وخانة نص. بس WinForms القديم مش بيقدّم provider كفاية لـ UI Automation، فبيبان [[Pane]] ومفيش patterns.
+- في 7، WinForms الحديث بيقول النوع الصح وبيدعم [[Invoke]] و [[Toggle]] و [[Value]].
+- وخد بالك إن خانة النص في 5.1 اسمها [['idle']]، يعني الـ [[Name]] بيطلع فيه النص. فلو بتدوّر بالاسم على خانة، النتيجة بتتغيّر حسب محتواها.` },
+            { lvl: 'تحدي', t: R`ابني [[Find-MinimizedWindows]]: بيلف على النوافذ اللي على سطح المكتب ([[Children]] بس) ويطبع اللي حالتها [[Minimized]] برقم العملية واسمها وحجمها.`, done: R`لما تصغّر النافذة التجريبية بتظهر في القايمة بحجم صغير زي [[199x34]]، ولما ترجّعها تختفي منها، والأمر بيخلص في أقل من ثانيتين، ومبيقعش على نافذة مالهاش [[WindowPattern]].`, sol: R`~~~powershell Find-MinimizedWindows.ps1
+function Find-MinimizedWindows {
+    $wpId = [System.Windows.Automation.WindowPattern]::Pattern
+    foreach ($w in $A::RootElement.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)) {
+        $pat = $null
+        if (-not $w.TryGetCurrentPattern($wpId, [ref]$pat)) { continue }
+        if ($pat.Current.WindowVisualState -ne 'Minimized') { continue }
+        $r = $w.Current.BoundingRectangle
+        [pscustomobject]@{ Id = $w.Current.ProcessId; Name = $w.Current.Name; Size = '{0}x{1}' -f $r.Width, $r.Height }
+    }
+}
+~~~
+
+**سطر سطر:**
+
+- [[FindAll('Children', TrueCondition)]] من [[RootElement]]: النوافذ اللي على سطح المكتب بس. مش [[Descendants]]، لأنها هتلف على كل زرار في كل برنامج وتبقى بطيئة جدًا.
+- [[TryGetCurrentPattern($wpId, [ref]$pat)]]: بيرجّع [[False]] لو العنصر مالوش [[WindowPattern]] بدل ما يرمي [[Unsupported Pattern.]]. و [[continue]] يعدّيه. ده اللي بيمنع الوقعة على نوافذ زي شريط المهام.
+- [[BoundingRectangle]] للحجم، و [[ProcessId]] عشان تعرف البرنامج.
+
+**التجربة على النافذة التجريبية.** صغّرتها وبعدين رجّعتها، وفي كل مرة نديت الفانكشن. وللخصوصية، الناتج بيطبع **عدد** النوافذ المتصغّرة على الجهاز كله، والتفاصيل لنافذتنا بس:
+
+~~~powershell
+. .\lib\uia.ps1
+. .\Find-MinimizedWindows.ps1
+$f = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PWD\form.ps1" -PassThru
+try {
+    $win = Wait-Window $f.Id
+    $wp = $win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern)
+    foreach ($state in 'Minimized', 'Normal') {
+        $wp.SetWindowVisualState($state); Start-Sleep -Milliseconds 500
+        $t = Measure-Command { $all = @(Find-MinimizedWindows) }
+        $ours = $all | Where-Object Id -eq $f.Id
+        "--- بعد $state : كل النوافذ المتصغّرة على الجهاز: $($all.Count) (الوقت {0:N2} ث)" -f $t.TotalSeconds
+        if ($ours) { $ours | ForEach-Object { "نافذتنا: Id=<lab>  Name='$($_.Name)'  Size=$($_.Size)" } } else { 'نافذتنا مش في القايمة' }
+    }
+} finally { Stop-Process -Id $f.Id -ErrorAction SilentlyContinue }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+--- بعد Minimized : كل النوافذ المتصغّرة على الجهاز: 3 (الوقت 0.07 ث)
+نافذتنا: Id=<lab>  Name='VPN Lab'  Size=199x34
+--- بعد Normal : كل النوافذ المتصغّرة على الجهاز: 2 (الوقت 0.02 ث)
+نافذتنا مش في القايمة
+~~~
+
+النافذة ظهرت في القايمة بحجم [[199x34]] وهي متصغّرة، واختفت منها لما رجعت. والعدد نزل من 3 لـ 2، يعني الفرق نافذتنا بس. والأمر خلص في أقل من عُشر ثانية، ومفيش نافذة وقّعته.
+
+على جهازك شيل الفلتر واطبع [[Find-MinimizedWindows | Format-Table]] كله. ومن الدرس: نافذة برنامج قديم (زي الفورم وهو شغّال بـ 5.1) ممكن حجمها يطلع [[-Infinityx-Infinity]] وهي متصغّرة. فاعتمد على [[WindowVisualState]] مش على الحجم.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`powershell`, run: R`Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
