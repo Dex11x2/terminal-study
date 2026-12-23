@@ -1,28 +1,28 @@
-# منهج CMD (Command Prompt) (cmd): 446 من 756 بند متغطي (58٪)
+# منهج CMD (Command Prompt) (cmd): 452 من 756 بند متغطي (59٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: Windows commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)، [cmd.exe على ويندوز 11: help و <cmd> /?](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help)، [Using command redirection operators](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)). الكورس فيه 118 درس. الملف ده بيتولّد بـ `node tools/syllabus.js cmd --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| أوامر | 120 | 105 | 10 | 5 | 166 |
-| أوامر فرعية | 60 | 40 | 8 | 12 | 73 |
+| أوامر | 120 | 110 | 5 | 5 | 166 |
+| أوامر فرعية | 60 | 41 | 7 | 12 | 73 |
 | switches | 485 | 227 | 84 | 174 | 409 |
 | صيغ (توجيه ومتغيرات و batch) | 91 | 74 | 14 | 3 | 8 |
 
-## أوامر: ناقص 15
+## أوامر: ناقص 10
 
 - **صيانة الجهاز** ناقص: `cleanmgr` `defrag` `eventcreate` `msiexec` `msinfo32`. مذكور من غير شرح: `format` (3)
-- **التنقل** مذكور من غير شرح: `chdir` (3) `label` (8)
-- **ملفات وفولدرات** مذكور من غير شرح: `erase` (2) `fsutil` (4) `md` (2) `rename` (2) `replace` (1) `rmdir` (4)
+- **ملفات وفولدرات** مذكور من غير شرح: `fsutil` (4) `replace` (1)
 - **اليوزرز والصلاحيات** مذكور من غير شرح: `gpupdate` (1)
+- **التنقل** مذكور من غير شرح: `label` (8)
 
-## أوامر فرعية: ناقص 20
+## أوامر فرعية: ناقص 19
 
 - **netsh** ناقص: `netsh dnsclient` `netsh dump` `netsh http` `netsh trace` `netsh winhttp`
 - **reg** ناقص: `reg copy` `reg restore` `reg save`
 - **route** ناقص: `route change`. مذكور من غير شرح: `route add` (2) `route delete` (1)
 - **winget** ناقص: `winget install` `winget show`. مذكور من غير شرح: `winget search` (1) `winget list` (2) `winget uninstall` (1) `winget export` (1) `winget import` (1)
-- **net** ناقص: `net statistics`. مذكور من غير شرح: `net helpmsg` (14)
+- **net** ناقص: `net statistics`
 
 ## switches: ناقص 258
 
@@ -74,7 +74,7 @@
 - **format** ناقص: `format /q` `format /fs` `format /v`
 - **msinfo32** ناقص: `msinfo32 /nfo` `msinfo32 /showcategories` `msinfo32 /categories`
 - **msiexec** ناقص: `msiexec /i` `msiexec /x` `msiexec /passive` `msiexec /qn` `msiexec /norestart` `msiexec /l*v`
-- **rmdir** مذكور من غير شرح: `rmdir /s` (2) `rmdir /q` (1)
+- **rmdir** مذكور من غير شرح: `rmdir /s` (3) `rmdir /q` (2)
 - **move** مذكور من غير شرح: `move /y` (2)
 - **mklink** مذكور من غير شرح: `mklink /d` (1) `mklink /h` (1)
 - **taskkill** مذكور من غير شرح: `taskkill /fi` (1)

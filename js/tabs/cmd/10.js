@@ -708,6 +708,34 @@ Lockout duration (minutes):                           10
 
 ---
 
+## ترجمة أرقام الأخطاء: [[net helpmsg]]
+
+أوامر [[net]] بتطبع رقم خطأ ويندوز جوه الرسالة (زي [[System error 5 has occurred.]]). [[net helpmsg]] بياخد الرقم ده ويطبع جملته:
+
+~~~cmd
+net helpmsg 2
+net helpmsg 5
+net helpmsg 2221
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+The system cannot find the file specified.
+
+Access is denied.
+
+The user name could not be found.
+~~~
+
+| الرقم | معناه |
+|---|---|
+| [[2]] | الملف مش موجود |
+| [[5]] | مفيش صلاحية (غالبًا محتاج Admin) |
+| [[2221]] | اسم اليوزر مش موجود |
+
+ولو كتبت حاجة مش رقم ([[net helpmsg abc]]) بيطبع شكل الأمر الصح: [[NET HELPMSG message#]].
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب | أدمن؟ |

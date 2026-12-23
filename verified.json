@@ -3500,9 +3500,9 @@
   "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
  },
  "cmd|cd": {
-  "hash": "51dd75dab7d0",
+  "hash": "ae13b1c86c8d",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|certutil -hashfile": {
   "hash": "bfed0637c2a9",
@@ -3560,9 +3560,9 @@
   "on": "Windows 11 cmd.exe (no Admin): unit 18 drills run in a scratch lab, 2026-12-23"
  },
  "cmd|del / rd": {
-  "hash": "60e63522a36e",
+  "hash": "20b011103438",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|dir": {
   "hash": "b7e7bfb3d137",
@@ -3670,9 +3670,9 @@
   "on": "Windows 11 cmd.exe (release/renew itself from docs: it cuts the network)"
  },
  "cmd|mkdir": {
-  "hash": "cb68e6235843",
+  "hash": "9ed4382d0aae",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|mklink": {
   "hash": "af3f226203fe",
@@ -3680,9 +3680,9 @@
   "on": "Windows 11 cmd.exe (non-admin; junction/hardlink, locked-file robocopy test)"
  },
  "cmd|move / ren": {
-  "hash": "52efba713352",
+  "hash": "f49429341a0f",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (no Admin): teach outputs re-run in a lab, 2026-12-23"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|mstsc": {
   "hash": "3742177746ed",
@@ -3705,9 +3705,9 @@
   "on": "Windows 11 cmd.exe (show and /? forms; add/set/reset from docs)"
  },
  "cmd|net user": {
-  "hash": "2e19b5d360a4",
+  "hash": "021714c256ad",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe (read forms; docs: /add /times /active /delete)"
+  "on": "Windows 11 cmd.exe (no Admin), lab folder; alias rows / net helpmsg added this round (rest of lesson ran in earlier rounds)"
  },
  "cmd|netsh": {
   "hash": "1fd320e838d5",
