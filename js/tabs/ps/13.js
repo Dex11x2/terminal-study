@@ -980,6 +980,125 @@ Int32
 
 ---
 
+## ٧. متغيرات PowerShell بيملاها لوحده (automatic variables)
+
+فيه متغيرات انت مبتعملهاش: PowerShell بيحط فيها قيمة لوحده، وانت بتقراها بس.
+
+~~~powershell
+"PSEdition=$PSEdition IsWindows=$IsWindows IsLinux=$IsLinux IsMacOS=$IsMacOS"
+if ($IsWindows -or $PSEdition -eq 'Desktop') { 'ويندوز' } else { 'مش ويندوز' }
+$PSHOME
+1..3 | ForEach-Object { $PSItem * 10 }
+function Get-Sum { $t = 0; foreach ($n in $input) { $t += $n }; $t }
+1..4 | Get-Sum
+$box = [pscustomobject]@{ W = 3; H = 4 }
+$box | Add-Member -MemberType ScriptMethod -Name Area -Value { $this.W * $this.H }
+$box.Area()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+PSEdition=Core IsWindows=True IsLinux=False IsMacOS=False
+ويندوز
+C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe
+10
+20
+30
+10
+12
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1
+PSEdition=Desktop IsWindows= IsLinux= IsMacOS=
+ويندوز
+C:\Windows\System32\WindowsPowerShell\v1.0
+10
+20
+30
+10
+12
+~~~
+
+| المتغير | فيه إيه | اتشاف فوق |
+|---|---|---|
+| [[$PSEdition]] | [[Core]] (PowerShell 6 وما بعده) أو [[Desktop]] (Windows PowerShell 5.1) | السطر الأول |
+| [[$IsWindows]] | [[True]] لو الجهاز ويندوز | في 5.1 **فاضي**: المتغير مش موجود هناك، فـ [[if ($IsWindows)]] لوحدها تقول «مش ويندوز» على ويندوز |
+| [[$IsLinux]] و [[$IsMacOS]] | [[True]] على لينكس أو ماك | عشان كده السطر التاني بيسأل [[$PSEdition -eq 'Desktop']] كمان: 5.1 ويندوز دايمًا |
+| [[$PSHOME]] | الفولدر اللي PowerShell نفسه متسطّب فيه | مختلف بين 7.7 (من الـ Store هنا) و 5.1 |
+| [[$PSItem]] | الـ object اللي في الـ pipeline دلوقتي، وهو هو [[$_]] باسم أطول | [[1..3]] بقوا [[10 20 30]] |
+| [[$input]] | كل اللي داخل الدالة من الـ pipeline، تلفّ عليه بـ [[foreach]] | [[1..4]] جمعهم [[10]] |
+| [[$this]] | جوه method بتاعة object (أو class): الـ object نفسه | [[3 * 4]] = [[12]] |
+
+**الفخ:** متعملش متغير بالأسماء دي ([[$input = ...]] أو [[$this = ...]]). PowerShell بيكتب فوقها، وقيمتك بتضيع من غير خطأ.
+
+---
+
+## ٨. متغيرات بتغيّر سلوك PowerShell (preference variables)
+
+النوع التاني موجود من الأول بقيمة افتراضية، وانت **بتغيّره** عشان PowerShell يتصرّف بشكل تاني. التغيير بيعيش لحد ما تقفل الجلسة (ولو عايزه دايم، حطه في الـ [[$PROFILE]]).
+
+~~~powershell
+$a = 'x', 'y', 'z'
+"$a"
+$OFS = '-'
+"$a"
+Remove-Variable OFS
+$o = [pscustomobject]@{ Name = 'lab'; Items = 1..10 }
+$FormatEnumerationLimit
+$o | Format-List
+$FormatEnumerationLimit = 2
+$o | Format-List
+$MaximumHistoryCount
+$OutputEncoding.WebName
+"[$PSNativeCommandArgumentPassing]"
+New-Item -ItemType Directory lab -Force | Out-Null
+'a' | Set-Content lab\one.txt
+$PSDefaultParameterValues['Get-ChildItem:Name'] = $true
+Get-ChildItem lab
+$PSDefaultParameterValues.Clear()
+(Get-ChildItem lab).GetType().Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (الأسطر الفاضية حوالين Format-List اتشالت)
+x y z
+x-y-z
+4
+Name  : lab
+Items : {1, 2, 3, 4…}
+Name  : lab
+Items : {1, 2…}
+4096
+utf-8
+[Windows]
+one.txt
+FileInfo
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (الأسطر الفاضية اتشالت)
+x y z
+x-y-z
+4
+Name  : lab
+Items : {1, 2, 3, 4...}
+Name  : lab
+Items : {1, 2...}
+4096
+us-ascii
+[]
+one.txt
+FileInfo
+~~~
+
+| المتغير | بيتحكّم في إيه | الافتراضي هنا |
+|---|---|---|
+| [[$OFS]] | الفاصل لما array تتحط جوه نص [["$a"]] | مسافة. خليناه [[-]] فبقى [[x-y-z]]، و [[Remove-Variable]] رجّعه |
+| [[$FormatEnumerationLimit]] | كام عنصر من لستة يتعرض في [[Format-List]] و [[Format-Table]] قبل [[…]] | [[4]]. لو عايز الكل: [[-1]] |
+| [[$MaximumHistoryCount]] | كام أمر [[Get-History]] يفتكره في الجلسة | [[4096]] |
+| [[$OutputEncoding]] | الـ encoding اللي PowerShell بيبعت بيه نص لبرنامج خارجي في الـ pipe | 7.7 [[utf-8]]، و 5.1 [[us-ascii]]: بعتنا [['سلام']] لـ [[node]] يطبع الـ bytes، فوصل في 5.1 [[3f3f3f3f]] يعني [[????]]، وبعد [[$OutputEncoding = [Text.Encoding]::UTF8]] وصل [[d8b3d984d8a7d985]] صح |
+| [[$PSNativeCommandArgumentPassing]] | إزاي الـ arguments تتبعت للبرامج الخارجية | 7.7 [[Windows]]، و 5.1 مش موجود (فاضي) |
+| [[$PSDefaultParameterValues]] | قيمة افتراضية لـ parameter في cmdlet، بالشكل [['Cmdlet:Parameter']] | فاضي. حطينا [[Get-ChildItem:Name]] فرجع اسم بس، وبعد [[Clear()]] رجع [[FileInfo]] |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

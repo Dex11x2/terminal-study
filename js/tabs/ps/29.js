@@ -4538,6 +4538,43 @@ after: auto_backup_2026-01-05_10-00-00, auto_backup_2026-01-06_10-00-00, auto_ba
 
 ---
 
+## ٧. المتغيرات اللي جوه الحدث: [[$Event]] و [[$Sender]] و [[$EventArgs]]
+
+جوه بلوك [[-Action]] PowerShell بيحط تلات متغيرات لوحده. ولو مشيت بحل §٣ (من غير [[-Action]])، نفس المعلومات موجودة على الـ object اللي [[Wait-Event]] بيرجّعه.
+
+~~~powershell
+$t = [System.Timers.Timer]::new(200)
+$t.AutoReset = $false
+$null = Register-ObjectEvent -InputObject $t -EventName Elapsed -SourceIdentifier LabTick -Action {
+  "Action: Sender=$($Sender.GetType().Name) Args=$($EventArgs.GetType().Name) Id=$($Event.SourceIdentifier)"
+}
+$t.Start(); Start-Sleep -Milliseconds 800
+Receive-Job -Name LabTick
+Unregister-Event LabTick
+Register-ObjectEvent -InputObject $t -EventName Elapsed -SourceIdentifier LabTick2
+$t.Start()
+$e = Wait-Event -SourceIdentifier LabTick2 -Timeout 5
+"Loop: Sender=$($e.Sender.GetType().Name) Args=$($e.SourceEventArgs.GetType().Name) Id=$($e.SourceIdentifier)"
+$e | Remove-Event
+Unregister-Event LabTick2
+$t.Dispose()
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطرين)
+Action: Sender=Timer Args=ElapsedEventArgs Id=LabTick
+Loop: Sender=Timer Args=ElapsedEventArgs Id=LabTick2
+~~~
+
+| جوه [[-Action]] | من غير [[-Action]] | فيه إيه |
+|---|---|---|
+| [[$Sender]] | [[$e.Sender]] | الـ object اللي رمى الحدث (الـ Timer هنا، أو الـ FileSystemWatcher في القضية) |
+| [[$EventArgs]] | [[$e.SourceEventArgs]] | تفاصيل الحدث نفسه: في الـ watcher فيها [[FullPath]] و [[ChangeType]] |
+| [[$Event]] | [[$e]] نفسه | الحدث كله: [[SourceIdentifier]] و [[TimeGenerated]] والاتنين اللي فوق |
+
+خرج بلوك [[-Action]] مبيطلعش على الشاشة: بيروح للـ job اللي [[Register-ObjectEvent]] عمله، وعشان كده قريناه بـ [[Receive-Job -Name LabTick]]. وده سبب تاني إن §٣ أسهل في التتبّع.
+
+---
+
 ## الخلاصة
 
 | السؤال | الجواب |

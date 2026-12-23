@@ -1025,6 +1025,62 @@ clear-logs.ps1: A parameter cannot be found that matches parameter name 'Extra'.
 
 ---
 
+## ٧. مين بيقرّر الرسالة تظهر ولا لأ: متغيرات الـ preference
+
+[[Write-Verbose]] و [[Write-Warning]] وأخواتهم مش بيطبعوا دايمًا: كل نوع ليه متغير بيقول يتعمل فيه إيه. [[-Verbose]] و [[-WhatIf]] على الأمر بيغيّروا القرار للأمر ده بس، والمتغير بيغيّره للجلسة كلها.
+
+~~~powershell
+function Test-Streams { [CmdletBinding()] param()
+  Write-Warning 'تحذير'; Write-Information 'معلومة'; Write-Verbose 'تفاصيل'; Write-Debug 'ديباج'; 'الخرج'
+}
+"Warning=$WarningPreference Information=$InformationPreference Verbose=$VerbosePreference Debug=$DebugPreference Progress=$ProgressPreference"
+Test-Streams
+$WarningPreference = 'SilentlyContinue'
+$InformationPreference = 'Continue'
+$VerbosePreference = 'Continue'
+Test-Streams
+$InformationPreference = 'SilentlyContinue'
+Test-Streams 6>&1
+function Remove-Lab { [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')] param()
+  if ($PSCmdlet.ShouldProcess('lab.txt', 'Remove')) { 'اتمسح' } else { 'ممسحش' }
+}
+$ConfirmPreference
+Remove-Lab -WhatIf
+$ConfirmPreference = 'None'
+Remove-Lab
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Warning=Continue Information=SilentlyContinue Verbose=SilentlyContinue Debug=SilentlyContinue Progress=Continue
+WARNING: تحذير
+الخرج
+معلومة
+VERBOSE: تفاصيل
+الخرج
+معلومة
+VERBOSE: تفاصيل
+الخرج
+High
+What if: Performing the operation "Remove" on target "lab.txt".
+ممسحش
+اتمسح
+~~~
+
+| المتغير | الافتراضي | اللي حصل فوق |
+|---|---|---|
+| [[$WarningPreference]] | [[Continue]]: يطبع ويكمّل | أول مرة طبع [[WARNING]]، وبعد [[SilentlyContinue]] اختفى خالص |
+| [[$InformationPreference]] | [[SilentlyContinue]]: ميطبعش | بعد [[Continue]] ظهرت [[معلومة]] |
+| [[$VerbosePreference]] | [[SilentlyContinue]] | بعد [[Continue]] ظهر [[VERBOSE]] من غير [[-Verbose]] على كل أمر |
+| [[$DebugPreference]] | [[SilentlyContinue]] | [[ديباج]] مظهرش ولا مرة لأننا مغيّرناهوش |
+| [[$ProgressPreference]] | [[Continue]]: يرسم شريط التقدّم | خليه [[SilentlyContinue]] في سكربت بيتشغّل لوحده: مفيش حد قاعد يشوف الشريط |
+| [[$ConfirmPreference]] | [[High]]: أي أمر [[ConfirmImpact]] بتاعه [[High]] يسأل قبل ما ينفّذ | [[-WhatIf]] قال اللي هيحصل بس ([[ممسحش]])، و [[None]] خلاه ينفّذ من غير سؤال ([[اتمسح]]) |
+
+**الفرق اللي يلخبط:** آخر تشغيل وجّه stream المعلومات ([[6>&1]]) وهو [[SilentlyContinue]]، فرجعت [[معلومة]] برضه: رسايل [[Write-Information]] بتتسجّل في الـ stream دايمًا والمتغير بيقرّر تتعرض ولا لأ بس. أما [[Write-Warning]] مع [[SilentlyContinue]] فمبيتكتبش خالص، والتوجيه مش هيلاقي حاجة.
+
+**وخلي بالك:** [[$ConfirmPreference = 'None']] بيشيل السؤال عن **كل** حاجة في الجلسة، فرجّعه [[High]] بعد ما تخلص، أو استخدم [[-Confirm:$false]] على الأمر الواحد بدل كده.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |

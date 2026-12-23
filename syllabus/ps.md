@@ -1,4 +1,4 @@
-# منهج PowerShell (ps): 401 من 843 بند متغطي (47٪)
+# منهج PowerShell (ps): 425 من 843 بند متغطي (50٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
@@ -6,8 +6,8 @@
 |---|---|---|---|---|---|
 | cmdlets | 241 | 147 | 67 | 27 | 121 |
 | parameters | 399 | 97 | 70 | 232 | 315 |
-| مواضيع about_* | 112 | 89 | 19 | 4 | 35 |
-| المتغيرات التلقائية والـ preference | 48 | 25 | 12 | 11 | 24 |
+| مواضيع about_* | 112 | 90 | 18 | 4 | 35 |
+| المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
 ## cmdlets: ناقص 94
@@ -24,9 +24,9 @@
 - **ملفات وفولدرات** ناقص: `New-TemporaryFile`. مذكور من غير شرح: `Clear-Content` (2) `Clear-RecycleBin` (1) `Invoke-Item` (5) `Set-Item` (5)
 - **الموديولات من الـ Gallery** ناقص: `Find-Module` `Update-Module` `Get-InstalledModule` `Uninstall-Module` `Find-PSResource`. مذكور من غير شرح: `Install-PSResource` (1)
 - **الـ jobs والأحداث** مذكور من غير شرح: `Stop-Job` (1) `Get-Event` (1) `Get-EventSubscriber` (2) `Register-EngineEvent` (1) `Unregister-Event` (2)
-- **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (1) `Write-Information` (2)
+- **الخرج والـ streams** مذكور من غير شرح: `Stop-Transcript` (2) `Read-Host` (17) `Write-Debug` (2) `Write-Information` (3)
 - **العمليات والخدمات** مذكور من غير شرح: `Wait-Process` (4)
-- **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (2) `Set-Variable` (1)
+- **المتغيرات** مذكور من غير شرح: `Clear-Variable` (1) `Get-Variable` (1) `New-Variable` (2) `Remove-Variable` (3) `Set-Variable` (1)
 - **شكل الترمنال (PSReadLine)** مذكور من غير شرح: `Get-PSReadLineKeyHandler` (2)
 - **الشبكة (موديولات ويندوز)** مذكور من غير شرح: `Get-NetUDPEndpoint` (1) `Get-DnsClientCache` (1)
 - **الجدولة (موديولات ويندوز)** مذكور من غير شرح: `Get-ScheduledTask` (5)
@@ -76,7 +76,7 @@
 - **Invoke-WebRequest** ناقص: `Invoke-WebRequest -Body` `Invoke-WebRequest -ConnectionTimeoutSeconds` `Invoke-WebRequest -Form` `Invoke-WebRequest -Headers` `Invoke-WebRequest -HttpVersion` `Invoke-WebRequest -SkipHeaderValidation` `Invoke-WebRequest -SkipHttpErrorCheck` `Invoke-WebRequest -UnixSocket` `Invoke-WebRequest -Uri` `Invoke-WebRequest -WebSession`. مذكور من غير شرح: `Invoke-WebRequest -Method` (1) `Invoke-WebRequest -UseBasicParsing` (1)
 - **Test-Connection** ناقص: `Test-Connection -BufferSize` `Test-Connection -Delay` `Test-Connection -Detailed` `Test-Connection -IPv4` `Test-Connection -MaxHops` `Test-Connection -TargetName` `Test-Connection -Traceroute`
 - **Start-Job** ناقص: `Start-Job -ArgumentList` `Start-Job -Credential` `Start-Job -FilePath` `Start-Job -InitializationScript` `Start-Job -InputObject` `Start-Job -PSVersion` `Start-Job -WorkingDirectory`. مذكور من غير شرح: `Start-Job -Name` (1)
-- **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (1) `Receive-Job -Wait` (1)
+- **Receive-Job** ناقص: `Receive-Job -Job` `Receive-Job -Keep`. مذكور من غير شرح: `Receive-Job -AutoRemoveJob` (1) `Receive-Job -Name` (2) `Receive-Job -Wait` (1)
 - **Invoke-Command** ناقص: `Invoke-Command -ArgumentList` `Invoke-Command -AsJob` `Invoke-Command -FilePath` `Invoke-Command -HideComputerName` `Invoke-Command -HostName` `Invoke-Command -KeyFilePath` `Invoke-Command -Options` `Invoke-Command -Session` `Invoke-Command -SSHConnection`. مذكور من غير شرح: `Invoke-Command -Credential` (1)
 - **Get-WinEvent** ناقص: `Get-WinEvent -ComputerName` `Get-WinEvent -FilterXml` `Get-WinEvent -FilterXPath` `Get-WinEvent -ListLog` `Get-WinEvent -ListProvider` `Get-WinEvent -Oldest` `Get-WinEvent -Path`. مذكور من غير شرح: `Get-WinEvent -LogName` (4)
 - **Get-CimInstance** ناقص: `Get-CimInstance -CimSession` `Get-CimInstance -ClassName` `Get-CimInstance -ComputerName` `Get-CimInstance -KeyOnly` `Get-CimInstance -Namespace` `Get-CimInstance -Property` `Get-CimInstance -Query`. مذكور من غير شرح: `Get-CimInstance -Filter` (4)
@@ -91,14 +91,9 @@
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
 
-## مواضيع about_*: ناقص 23
+## مواضيع about_*: ناقص 22
 
-- **about_*** ناقص: `about_Member-Access_Enumeration` `about_PSConsoleHostReadLine` `about_Trap` `about_Update_Notifications`. مذكور من غير شرح: `about_Classes` (6) `about_Command_Precedence` (3) `about_Comment_Based_Help` (3) `about_Data_Files` (5) `about_Debuggers` (1) `about_Do` (2) `about_Enum` (12) `about_Functions_Argument_Completion` (3) `about_Language_Keywords` (3) `about_Parameters_Default_Values` (1) `about_Parsing` (8) `about_PSModulePath` (9) `about_Ref` (7) `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
-
-## المتغيرات التلقائية والـ preference: ناقص 23
-
-- **المتغيرات التلقائية** ناقص: `$IsLinux` `$IsMacOS` `$IsWindows` `$PSEdition` `$this`. مذكور من غير شرح: `$Event` (2) `$EventArgs` (1) `$input` (3) `$PSHOME` (1) `$PSItem` (4) `$Sender` (1)
-- **متغيرات الـ preference** ناقص: `$FormatEnumerationLimit` `$InformationPreference` `$MaximumHistoryCount` `$OFS` `$OutputEncoding` `$WarningPreference`. مذكور من غير شرح: `$ConfirmPreference` (3) `$DebugPreference` (1) `$ProgressPreference` (3) `$PSDefaultParameterValues` (1) `$PSNativeCommandArgumentPassing` (2) `$VerbosePreference` (1)
+- **about_*** ناقص: `about_Member-Access_Enumeration` `about_PSConsoleHostReadLine` `about_Trap` `about_Update_Notifications`. مذكور من غير شرح: `about_Classes` (6) `about_Command_Precedence` (3) `about_Comment_Based_Help` (3) `about_Data_Files` (5) `about_Debuggers` (1) `about_Do` (2) `about_Enum` (12) `about_Functions_Argument_Completion` (3) `about_Language_Keywords` (3) `about_Parsing` (8) `about_PSModulePath` (9) `about_Ref` (7) `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
