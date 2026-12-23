@@ -5351,6 +5351,262 @@ foreach ($d in Get-ChildItem $t -Directory) { if (Test-Path (Join-Path $d.FullNa
 (Get-Content (Join-Path $t 'CACHEDIR.TAG') -TotalCount 1)`, expect: [R`build: debug`, R`no marker: work`, R`Signature: 8a477f597d28d172789f06886806bc55`] },
           ],
         },
+        {
+          cmd: "Gradle daemon disappeared: الرام فاضية والـ commit خلصان",
+          title: "البناء وقع بـ «Gradle build daemon disappeared unexpectedly» والكود سليم: ملف hs_err بيقول «insufficient memory… malloc failed» والرام فيها ١٠ جيجا فاضية. على ويندوز الحد مش الرام، الحد هو الـ commit (رام + pagefile). تقيسه، وتلاقي مين حاجزه، وتقلّل ذاكرة البناء مؤقتًا بنسخة احتياطي، وتقفل الـ daemon اللي فضل بتاعك بس",
+          learn: R`تفهم إن «daemon disappeared» غالبًا معناها إن الـ JVM مات من الذاكرة مش من الكود، فتفتح [[hs_err_pid*.log]] (اللي اللوج بيقول مكانه) وتقرا أول سطوره. وتفرّق على ويندوز بين **الرام الفاضية** ([[FreePhysicalMemory]]) و **الـ commit الفاضي** ([[FreeVirtualMemory]]): أي برنامج بيحجز ذاكرة (heap بتاع JVM مثلًا) بيتخصم من الـ commit حتى لو ملمسهاش، فممكن الرام فاضية والـ commit خلصان. تشوف ده بعينك: بروسس حجزت ٢ جيجا والـ commit نزل ٢ جيجا والرام متحركتش. تلاقي مين حاجز commit بـ [[PagedMemorySize64]]، وتعرف بروسس java بتاعتك من [[CommandLine]]، وتقلّل [[org.gradle.jvmargs]] و [[kotlin.daemon.jvmargs]] في المشروع مؤقتًا بنسخة احتياطي، وتقفل بالـ PID اللي بتاعك بس.`,
+          out: R`[[RAM free 14.4 GB commit free 9.7 GB]] ← بعد حجز ٢ جيجا: [[RAM free 14.4 GB commit free 7.7 GB]] و [[WorkingSet 160 MB PagedMemorySize (commit) 2,129 MB]] ← بعد الإرجاع [[commit free 9.5 GB]]. و [[rust-analyzer 22500 3270 292]] (commit ٣ جيجا ورام ٢٩٢ ميجا). والبروسس الحاجزة: [[2748 4,171 MB commit -File <lab>\commit-hog.ps1 -GB 4]] و [[SUCCESS: The process with PID 2748 has been terminated.]] و [[commit free 6.2 GB]] ← [[10.3 GB]].`,
+          desc: R`بناء تطبيق Android (Gradle) وقع، والخرج الوحيد:
+~~~text
+Gradle build daemon disappeared unexpectedly (it may have been killed or may have crashed)
+JVM crash log found: file:///…/hs_err_pidNNNN.log
+~~~
+1. **أول سطور الـ hs_err هي السبب:** [[There is insufficient memory for the Java Runtime Environment to continue.]] و [[Native memory allocation (malloc) failed]]. يعني مش الكود.
+2. **القياس:** [[Get-CimInstance Win32_OperatingSystem]]: الرام الفاضية ١٠ جيجا، بس الـ commit الفاضي ٣ جيجا بس. الحد كان الـ commit (رام + pagefile)، مش الرام.
+3. **مين حاجزه:** [[Get-Process | Sort-Object PagedMemorySize64 -Descending]]: [[rustc]] و [[rust-analyzer]] من شغل تاني شغال بالتوازي.
+4. **أنهي java بتاعتي:** [[Get-CimInstance Win32_Process -Filter "Name='java.exe'"]] والـ [[CommandLine]]: Kotlin daemon من البناء اللي وقع، وواحد تاني بتاع VS Code.
+5. **الحل:** قلّل الذاكرة في [[android/gradle.properties]] مؤقتًا ([[-Xmx3G]] و [[kotlin.daemon.jvmargs=-Xmx1536m]]) بنسخة احتياطي ترجع بعد البناء، واقفل الـ Kotlin daemon اللي فضل (بتاعك بس) بـ [[taskkill /PID … /F]].`,
+          example: R`Get-CimInstance Win32_OperatingSystem | Select-Object FreePhysicalMemory, FreeVirtualMemory, TotalVirtualMemorySize
+(Get-Counter '\Memory\Committed Bytes','\Memory\Commit Limit').CounterSamples | ForEach-Object { "{0} = {1:N1} GB" -f $_.Path.Split('\')[-1], ($_.CookedValue/1GB) }
+Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 6 ProcessName, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}
+Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Select-Object ProcessId, CommandLine
+Get-Content (Get-ChildItem -Recurse -Filter 'hs_err_pid*.log' | Select-Object -First 1).FullName -TotalCount 40
+taskkill /PID 2748 /F`,
+          lines: [
+            R`التلات أرقام بالكيلوبايت: الرام الفاضية، والـ commit الفاضي، وحد الـ commit (رام + pagefile). اقسم على [[1MB]] تطلع جيجا.`,
+            R`نفس الحكاية من عدّادات الأداء: الـ commit المحجوز دلوقتي والحد. على جهاز الدرس [[29.0 GB]] من [[39.4 GB]].`,
+            R`مين حاجز commit: [[PagedMemorySize64]] = الذاكرة الخاصة اللي البروسس حجزتها (commit)، و [[WorkingSet64]] = اللي في الرام فعلًا. الفرق الكبير بينهم = حجز من غير استخدام.`,
+            R`كل java شغالة وسطر تشغيلها: منه تعرف ده Gradle daemon ولا Kotlin daemon ولا إضافة المحرر.`,
+            R`أول ٤٠ سطر من ملف الـ crash، فيهم السبب ([[insufficient memory]] أو غيره) وإعدادات الـ JVM وقت الوقعة.`,
+            R`اقفل بروسس **بتاعتك** بالـ PID بعد ما اتأكدت من سطر تشغيلها. [[/F]] = غصب. (من Git Bash: [[taskkill //PID 2748 //F]].)`,
+          ],
+          try: R`شغّل [[Get-CimInstance Win32_OperatingSystem]] على جهازك وقارن [[FreePhysicalMemory]] بـ [[FreeVirtualMemory]]. وبعدين افتح Chrome بـ ٢٠ تاب أو شغّل المحرر على مشروع كبير وقيس تاني: أنهي رقم نزل أكتر؟`,
+          pre: ["ps/Get-Counter", "ps/قيس قبل ما تغيّر", "diag/npm run build وقع بـ exit 134: heap out of memory"],
+          teach: R`## ١. الرام والـ commit: رقمين مختلفين
+
+~~~text
+PS> $os = Get-CimInstance Win32_OperatingSystem
+PS> "RAM free {0:N1} GB   commit limit {1:N1} GB   commit free {2:N1} GB" -f ($os.FreePhysicalMemory/1MB), ($os.TotalVirtualMemorySize/1MB), ($os.FreeVirtualMemory/1MB)
+RAM free 14.6 GB   commit limit 39.4 GB   commit free 10.4 GB
+PS> Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage
+Name            AllocatedBaseSize CurrentUsage
+----            ----------------- ------------
+C:\pagefile.sys              8192          671
+~~~
+
+- **الرام** (٣١٫٤ جيجا على جهاز الدرس): الذاكرة الحقيقية.
+- **حد الـ commit** = الرام + الـ pagefile (هنا ٣١٫٤ + ٨ = ٣٩٫٤). ويندوز بيوعد كل بروسس إن أي ذاكرة حجزتها ([[commit]]) هيلاقيلها مكان، في الرام أو في الـ pagefile. مبيوعدش بأكتر من الحد.
+- **الـ commit الفاضي** = الحد ناقص اللي اتوعد بيه. لما يخلص، أي حجز جديد بيفشل، **حتى لو الرام فاضية**، لأن اللي حاجزين مستخدمين الرام لسه ممكن يلمسوا اللي حجزوه.
+
+## ٢. شوفها بعينك: حجز من غير استخدام
+
+~~~powershell
+Add-Type -Namespace W -Name Mem -MemberDefinition @'
+[DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr VirtualAlloc(IntPtr addr, UIntPtr size, uint type, uint protect);
+[DllImport("kernel32.dll", SetLastError=true)] public static extern bool VirtualFree(IntPtr addr, UIntPtr size, uint type);
+'@
+function Show($label) { $os = Get-CimInstance Win32_OperatingSystem; "{0,-22} RAM free {1,5:N1} GB   commit free {2,5:N1} GB" -f $label, ($os.FreePhysicalMemory/1MB), ($os.FreeVirtualMemory/1MB) }
+Show 'before'
+$p = [W.Mem]::VirtualAlloc([IntPtr]::Zero, [UIntPtr]::new(2GB), 0x3000, 0x04)   # MEM_COMMIT|MEM_RESERVE, PAGE_READWRITE
+Show 'after commit 2 GB'
+$me = Get-Process -Id $PID; "this pwsh: WorkingSet {0:N0} MB   PagedMemorySize (commit) {1:N0} MB" -f ($me.WorkingSet64/1MB), ($me.PagedMemorySize64/1MB)
+[void][W.Mem]::VirtualFree($p, [UIntPtr]::Zero, 0x8000)   # MEM_RELEASE
+Show 'after release'
+~~~
+
+~~~text
+before                 RAM free  14.4 GB   commit free   9.7 GB
+after commit 2 GB      RAM free  14.4 GB   commit free   7.7 GB
+this pwsh: WorkingSet 160 MB   PagedMemorySize (commit) 2,129 MB
+after release          RAM free  14.3 GB   commit free   9.5 GB
+~~~
+
+- [[VirtualAlloc]] بـ [[MEM_COMMIT]]: «احجزلي ٢ جيجا» من غير ما نكتب فيهم ولا بايت.
+- الـ commit الفاضي نزل ٢ جيجا بالظبط. الرام الفاضية متحركتش.
+- البروسس نفسها: [[WorkingSet]] ١٦٠ ميجا (في الرام فعلًا) و [[PagedMemorySize]] ٢١٢٩ ميجا (محجوز).
+- ده اللي الـ JVM بيعمله: [[-Xmx8G]] و [[-Xms]] بيحجزوا مساحة الـ heap، وأي JVM تانية (Kotlin daemon، إضافة المحرر) بتحجز بتاعتها. كام JVM مع [[rustc]] و [[rust-analyzer]] = الـ commit يخلص والرام لسه فيها ١٠ جيجا.
+
+## ٣. مين حاجز الـ commit؟
+
+~~~text
+PS> Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 6 @{n='Name';e={$_.ProcessName}}, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}
+Name              Id CommitMB RamMB
+----              -- -------- -----
+rust-analyzer  22500     3270   292
+pwsh           26708     3150   152
+vmmemWSL       31764     1907  1201
+Code            3200      862   418
+   (trimmed: other apps removed)
+~~~
+
+- [[rust-analyzer]] (إضافة Rust في VS Code، شغالة فعلًا على جهاز الدرس): ٣٫٢ جيجا commit و ٢٩٢ ميجا رام بس. نفس اللي كان في الحالة الأصلية.
+- [[pwsh 26708]]: المعمل نفسه وهو حاجز ٣ جيجا.
+- [[vmmemWSL]]: الـ VM بتاعة WSL/Docker، حاجزة وبتستخدم.
+- العمود اللي يهمك هنا **CommitMB** مش RamMB. Task Manager بيعرض الرام افتراضيًا؛ عمود «Commit size» لازم تضيفه من Details ← Select columns.
+
+## ٤. أنهي بروسس بتاعتي؟ وقفلها بالـ PID
+
+في الحالة الأصلية كان فيه java اتنين: Kotlin daemon فضل من البناء اللي وقع، وواحد بتاع VS Code. السطر بيفرّق:
+
+~~~text
+PS> Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Select-Object ProcessId, CommandLine
+~~~
+
+في المعمل، بروسس بتحجز ٤ جيجا ([[commit-hog.ps1]]: نفس [[VirtualAlloc]] وبعدين [[Start-Sleep]]) بدل الـ daemon:
+
+~~~text
+before           RAM free  14.5 GB   commit free  10.3 GB
+hog running      RAM free  14.5 GB   commit free   6.2 GB
+PS> Get-CimInstance Win32_Process -Filter "Name='pwsh.exe'" | Where-Object CommandLine -match 'commit-hog' | ForEach-Object { "{0} {1:N0} MB commit  {2}" -f $_.ProcessId, ((Get-Process -Id $_.ProcessId).PagedMemorySize64/1MB), $_.CommandLine }
+2748 4,171 MB commit  -File <lab>\commit-hog.ps1 -GB 4
+PS> taskkill /PID 2748 /F
+SUCCESS: The process with PID 2748 has been terminated.
+after taskkill   RAM free  14.6 GB   commit free  10.3 GB
+~~~
+
+- [[Win32_Process]] فيه [[CommandLine]]، و [[Get-Process]] في pwsh 7 كمان ([[.CommandLine]])، بس CIM بيشتغل في 5.1.
+- الفلتر بجزء مميز من سطر التشغيل (هنا اسم السكربت؛ في Gradle: [[KotlinCompileDaemon]] ومسار المشروع)، مش بالاسم بس: [[java.exe]] ممكن يبقى المحرر.
+- بعد القفل الـ commit رجع ٤ جيجا. الرام مكانتش اتحركت أصلًا.
+
+## ٥. الحل: ذاكرة أقل للبناء ده، مؤقتًا
+
+~~~text android/gradle.properties (قبل)
+org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=1G -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.daemon.jvmargs=-Xmx4G
+~~~
+
+~~~text
+PS> Copy-Item android\gradle.properties android\gradle.properties.bak
+PS> (Get-Content android\gradle.properties) -replace '^org\.gradle\.jvmargs=.*', 'org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8' -replace '^kotlin\.daemon\.jvmargs=.*', 'kotlin.daemon.jvmargs=-Xmx1536m' | Set-Content android\gradle.properties
+PS> Compare-Object (Get-Content android\gradle.properties.bak) (Get-Content android\gradle.properties)
+InputObject                                                               SideIndicator
+-----------                                                               -------------
+org.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8 =>
+kotlin.daemon.jvmargs=-Xmx1536m                                           =>
+org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=1G -Dfile.encoding=UTF-8   <=
+kotlin.daemon.jvmargs=-Xmx4G                                              <=
+   (build here)
+PS> Move-Item -Force android\gradle.properties.bak android\gradle.properties
+~~~
+
+- [[^…=.*]] بيبدّل السطر كله، والسطور التانية زي ما هي.
+- [[Compare-Object]]: اتأكد إن السطرين دول بس اللي اتغيروا.
+- [[Move-Item -Force]] بيرجّع الأصلي ويشيل النسخة في خطوة واحدة.
+- الأرقام دي اشتغلت في الحالة الأصلية (البناء عدّى). البناء أبطأ شوية بذاكرة أقل، بس بيخلص.
+
+| البديل | ليه لأ |
+|---|---|
+| تعدّل [[~/.gradle/gradle.properties]] | بيأثر على **كل** المشاريع، وهتنسى ترجّعه |
+| تكبّر الـ pagefile | محتاج أدمن وريستارت، وده تغيير في الجهاز كله |
+| تقفل [[rust-analyzer]] أو java المحرر | مش بتوعك؛ اقفل الشغل التاني بنفسك لو تقدر، أو استنى |
+| تعيد البناء على أمل | نفس الذاكرة، نفس الوقعة |
+| تدوّر في الكود | [[hs_err]] قال «ذاكرة» من أول سطر |
+
+## ٦. ملف الـ crash (من الحالة الأصلية)
+
+~~~text hs_err_pidNNNN.log (أول سطور)
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (malloc) failed ...
+~~~
+
+[[Get-Content … -TotalCount 40]] بيكفي: السبب في الأول، وبعده إعدادات الـ JVM ([[-Xmx]]) وحالة الذاكرة. والملف ده مكانه مكتوب في سطر [[JVM crash log found: file:///…]]؛ لو مش ظاهر دوّر عليه بـ [[Get-ChildItem -Recurse -Filter 'hs_err_pid*.log']] في فولدر المشروع و [[%USERPROFILE%\.gradle\daemon]].`,
+          deep: {
+            why: R`رسالة Gradle مبتقولش السبب، و «الرام فاضية» بتبعدك عن السبب الحقيقي. ويندوز بيحسب الوعود (commit) مش الاستخدام، والـ JVM بتطلب وعود كبيرة. لو مفهمتش الفرق هتدوّر في الكود أو تزوّد [[-Xmx]] (وده بيخليها أسوأ).`,
+            how: R`(١) دوّر على [[hs_err_pid*.log]] واقرا أول ٤٠ سطر: لو فيه [[insufficient memory]] يبقى المشكلة ذاكرة مش كود. (٢) قيس [[FreePhysicalMemory]] جنب [[FreeVirtualMemory]]: لو الأول كبير والتاني صغير يبقى الـ commit هو الحد. (٣) [[Get-Process]] مرتب بـ [[PagedMemorySize64]] يوريك مين حاجز، وقارنه بالـ [[WorkingSet64]] عشان تعرف مين حاجز ومش مستخدم. (٤) [[Win32_Process]] و [[CommandLine]] تعرف أنهي بروسس بتاعتك. (٥) قلّل [[-Xmx]] في المشروع بنسخة احتياطي، واقفل الـ daemon بتاعك اللي فضل بالـ PID. (٦) ابني، ورجّع الملف، وقيس تاني عشان تتأكد إن الـ commit رجع.`,
+            when: R`«daemon disappeared» أو «JVM crash» أو [[OutOfMemoryError]] أو [[exit code 137]] أو أي برنامج بيقع وهو بيحجز ذاكرة، خصوصًا وفيه شغل تقيل تاني شغال (build تاني، VM، محرر بإضافات لغات).`,
+            mistakes: R`- تدوّر في الكود قبل [[hs_err]].
+- تبص على الرام بس.
+- تزوّد [[-Xmx]] «عشان الذاكرة».
+- تعدّل إعداد Gradle العام.
+- تقفل كل [[java.exe]] من غير ما تعرف مين بتاع مين.
+- تنسى ترجّع [[gradle.properties]].`,
+          },
+          sol: R`اتجرّب على ويندوز 11 (رام ٣١٫٤ جيجا، pagefile ٨ جيجا) في pwsh 7.7.1، والأرقام من [[Get-CimInstance]] و [[Get-Counter]] و [[Get-Process]] متقاسة فعلًا. البروسس الحاجزة سكربت pwsh بـ [[VirtualAlloc]] بدل JVM، واتقفلت بالـ PID بتاعها. Gradle والـ hs_err ونص الرسايل وأرقام الحالة (١٠ جيجا رام، ٣ commit) والقيم اللي نجحت من الحالة الأصلية. (محاولة حجز أكتر من الـ commit الفاضي ظاهريًا نجحت في المعمل، فالرقم ده مش حد صارم بالثانية؛ متعاملش معاه كده.)`,
+          ref: [
+            { t: "Pushing the Limits of Windows: Virtual Memory (commit charge and limit)", url: "https://techcommunity.microsoft.com/blog/windowsblog/pushing-the-limits-of-windows-virtual-memory/723747" },
+            { t: "Win32_OperatingSystem (FreePhysicalMemory, FreeVirtualMemory)", url: "https://learn.microsoft.com/windows/win32/cimwin32prov/win32-operatingsystem" },
+            { t: "VirtualAlloc (MEM_COMMIT)", url: "https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc" },
+            { t: "Gradle: build environment (org.gradle.jvmargs)", url: "https://docs.gradle.org/current/userguide/build_environment.html" },
+            { t: "Kotlin daemon (kotlin.daemon.jvmargs)", url: "https://kotlinlang.org/docs/gradle-compilation-and-caches.html#the-kotlin-daemon-and-how-to-use-it-with-gradle" },
+            { t: "Java troubleshooting: fatal error log (hs_err_pid)", url: "https://docs.oracle.com/en/java/javase/21/troubleshoot/fatal-error-log.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الأرقام:** [[RAM free 10.1 GB]] و [[commit limit 24.0 GB]] و [[commit free 2.9 GB]]، و Gradle عايز [[-Xmx4G]]. هينجح؟ وليه؟ وإيه أسرع حاجة تعملها؟`, done: R`قلت لأ (الـ heap محتاج يتحجز من الـ commit الفاضي ٢٫٩)، والأسرع: قلّل [[-Xmx]] للمشروع ده أو اقفل شغلك التاني اللي حاجز commit.`, sol: R`إجابة نموذجية:
+
+~~~text
+-Xmx4G asks Windows to commit up to 4 GB for the heap (plus metaspace, threads, code cache).
+commit free = 2.9 GB  ->  the JVM can't get it  ->  "insufficient memory ... malloc failed"
+RAM free 10.1 GB does not matter: the limit is the commit (RAM + pagefile), not free RAM.
+fastest: org.gradle.jvmargs=-Xmx2G for this project (backup first), or close your own heavy process
+~~~
+
+- الغلطة الشائعة: تشوف ١٠ جيجا فاضية وتزوّد [[-Xmx]] لـ ٨: كده بتطلب commit أكتر.` },
+            { lvl: 'تطبيق', t: R`**ابني:** سطر واحد بيطبع لكل بروسس من أكبر ٥ حاجزين commit: الاسم، والـ PID، والـ commit، والرام، و **النسبة** (commit ÷ رام). إيه اللي النسبة الكبيرة بتقوله؟`, done: R`جدول فيه [[Ratio]]، ولقيت بروسس بنسبة > ١٠ (حاجزة أكتر بكتير من اللي بتستخدمه).`, sol: R`~~~powershell
+Get-Process | Sort-Object PagedMemorySize64 -Descending | Select-Object -First 5 ProcessName, Id, @{n='CommitMB';e={[int]($_.PagedMemorySize64/1MB)}}, @{n='RamMB';e={[int]($_.WorkingSet64/1MB)}}, @{n='Ratio';e={[math]::Round($_.PagedMemorySize64 / [math]::Max($_.WorkingSet64, 1), 1)}} | Format-Table -AutoSize
+~~~
+
+~~~text الناتج على جهاز الدرس (اتشالت تطبيقات شخصية)
+ProcessName      Id CommitMB RamMB Ratio
+-----------      -- -------- ----- -----
+rust-analyzer 22500     3270   292 11.20
+vmmemWSL      31764     1923  1220  1.60
+Code           3200      862   419  2.10
+~~~
+
+- النسبة الكبيرة = البروسس حاجزة كتير ومش بتلمسه: أول مرشح لو الـ commit خلصان. [[rust-analyzer]] هنا ١١ ضعف.
+- [[[math]::Max($_.WorkingSet64, 1)]]: بروسس نظام بترجع [[0]] فمتقسمش على صفر.
+- (الأرقام بتتغير لحظة بلحظة؛ شغّله وقت المشكلة نفسها.)` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** شغّلت [[commit-hog.ps1 -GB 4]] في الخلفية. إيه اللي هيحصل لـ [[FreePhysicalMemory]] و [[FreeVirtualMemory]]؟ وبعد [[taskkill]]؟ جرّب.`, done: R`الرام متحركتش تقريبًا، والـ commit نزل ٤ جيجا ([[10.3 → 6.2]]) ورجع بعد القفل.`, sol: R`~~~powershell commit-hog.ps1
+# commit-hog.ps1: commits N GB without touching it (like a build daemon that reserved a big heap), then waits
+param([int]$GB = 3)
+Add-Type -Namespace W -Name Hog -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr VirtualAlloc(IntPtr a, UIntPtr s, uint t, uint p);'
+$p = [W.Hog]::VirtualAlloc([IntPtr]::Zero, [UIntPtr]::new([uint64]$GB * 1GB), 0x3000, 0x04)
+Start-Sleep 600
+~~~
+
+~~~text الناتج
+before           RAM free  14.5 GB   commit free  10.3 GB
+hog running      RAM free  14.5 GB   commit free   6.2 GB
+SUCCESS: The process with PID 2748 has been terminated.
+after taskkill   RAM free  14.6 GB   commit free  10.3 GB
+~~~
+
+- [[0x3000]] = [[MEM_COMMIT | MEM_RESERVE]]، و [[0x04]] = قراية وكتابة.
+- [[[uint64]$GB * 1GB]]: من غير [[uint64]] الضرب بيبقى int32 ويطفح فوق ٢ جيجا.
+- متشغّلهوش بأرقام قريبة من الـ commit الفاضي عندك: برامج تانية هتبدأ تفشل.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[with-backup.ps1 FILE { block }]] بياخد نسخة من الملف، ويشغّل الـ block، ويرجّع الملف **حتى لو** الـ block وقع. جرّبه بـ block بيعدّل [[gradle.properties]] وبعدين يعمل [[throw]].`, done: R`بعد الـ [[throw]] الملف رجع زي ما كان ([[Compare-Object]] مطلعش حاجة) والنسخة اتشالت.`, sol: R`~~~powershell with-backup.ps1
+param([Parameter(Mandatory)][string]$File, [Parameter(Mandatory)][scriptblock]$Block)
+$bak = "$File.bak"
+Copy-Item -LiteralPath $File $bak -Force
+try { & $Block }
+finally { Move-Item -Force $bak $File; "restored $File" }
+~~~
+
+~~~text
+PS> $orig = Get-Content android\gradle.properties
+PS> try { .\with-backup.ps1 android\gradle.properties { (Get-Content android\gradle.properties) -replace '-Xmx8G','-Xmx3G' | Set-Content android\gradle.properties; throw 'build failed' } } catch { "caught: $_" }
+restored android\gradle.properties
+caught: build failed
+PS> Compare-Object $orig (Get-Content android\gradle.properties); Test-Path android\gradle.properties.bak
+False
+~~~
+
+- [[finally]] بيشتغل سواء الـ block خلص أو وقع، فمستحيل تنسى ترجّع.
+- [[Compare-Object]] مطلعش ولا سطر = الملف زي الأول.
+- الغلطة الشائعة: الرجوع في آخر السكربت من غير [[finally]]، فأول [[throw]] (أو Ctrl+C) يسيب الملف متعدّل.` },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$os = Get-CimInstance Win32_OperatingSystem
+"has-commit=$($os.TotalVirtualMemorySize -ge $os.TotalVisibleMemorySize)"
+Add-Type -Namespace W -Name CiMem -MemberDefinition '[DllImport("kernel32.dll")] public static extern IntPtr VirtualAlloc(IntPtr a, UIntPtr s, uint t, uint p);'
+$before = (Get-Process -Id $PID).PagedMemorySize64
+$p = [W.CiMem]::VirtualAlloc([IntPtr]::Zero, [UIntPtr]::new(256MB), 0x3000, 0x04)
+$after = (Get-Process -Id $PID).PagedMemorySize64
+"commit-grew=$((($after - $before) / 1MB) -ge 250)"`, expect: [R`has-commit=True`, R`commit-grew=True`] },
+          ],
+        },
       ],
     }
 ]);

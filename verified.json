@@ -15084,6 +15084,11 @@
   "date": "2026-10-29",
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
+ "ps|Gradle daemon disappeared: الرام فاضية والـ commit خلصان": {
+  "hash": "6fff00d1a090",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7.1 + powershell 5.1: CIM/Get-Counter/Get-Process measured, VirtualAlloc commit lab, taskkill own PID, gradle.properties backup/restore; Gradle/hs_err text from original case"
+ },
  "ps|Group-Object": {
   "hash": "4fbbc1fdba2f",
   "date": "2026-11-03",
