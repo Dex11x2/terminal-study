@@ -1510,7 +1510,7 @@ dir
 
 ~~~text الناتج
  Volume in drive C has no label.
- Volume Serial Number is BEFF-044A
+ Volume Serial Number is 1A2B-3C4D
 
  Directory of C:\lab
 
@@ -1783,7 +1783,7 @@ tree
 
 ~~~text الناتج
 Folder PATH listing
-Volume serial number is BEFF-044A
+Volume serial number is 1A2B-3C4D
 C:.
 └───app
     ├───logs
@@ -1809,7 +1809,7 @@ tree /f
 
 ~~~text الناتج
 Folder PATH listing
-Volume serial number is BEFF-044A
+Volume serial number is 1A2B-3C4D
 C:.
 │   .env
 │   index.js
@@ -1837,7 +1837,7 @@ tree /f /a
 
 ~~~text الناتج
 Folder PATH listing
-Volume serial number is BEFF-044A
+Volume serial number is 1A2B-3C4D
 C:.
 |   .env
 |   index.js

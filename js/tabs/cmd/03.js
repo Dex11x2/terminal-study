@@ -1426,7 +1426,7 @@ dir not-here
 
 ~~~text الناتج
  Volume in drive C has no label.
- Volume Serial Number is BEFF-044A
+ Volume Serial Number is 1A2B-3C4D
 
  Directory of C:\lab
 
@@ -1439,7 +1439,7 @@ dir not-here 2>nul
 
 ~~~text الناتج
  Volume in drive C has no label.
- Volume Serial Number is BEFF-044A
+ Volume Serial Number is 1A2B-3C4D
 
  Directory of C:\lab
 ~~~

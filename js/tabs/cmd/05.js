@@ -453,7 +453,7 @@ Wireless LAN adapter Wi-Fi:
 [[/all]] بيضيف لكل كارت سطور كتير. ده الجزء الزيادة في كارت الواي فاي (الـ MAC متخبي جزء منه):
 
 ~~~text الناتج (جزء)
-   Description . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX200 160MHz
+   Description . . . . . . . . . . . : Intel(R) Wi-Fi Adapter
    Physical Address. . . . . . . . . : 84-1B-77-XX-XX-XX
    DHCP Enabled. . . . . . . . . . . : Yes
    Lease Obtained. . . . . . . . . . : Tuesday, October 6, 2026 9:24:09 AM
