@@ -2069,6 +2069,11 @@
   "date": "2026-10-29",
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
+ "bash|curl رجّع 403 للينك سليم": {
+  "hash": "fc4311f59043",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows (curl 8.23.0, file) + pwsh 7.7.1 Invoke-WebRequest, Node lab server on 127.0.0.1"
+ },
  "bash|cut": {
   "hash": "d71b10234cf4",
   "date": "2026-11-03",
