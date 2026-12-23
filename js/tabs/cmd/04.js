@@ -9,12 +9,348 @@ MORE("cmd", [
       use: { prog: R`«Port 3000 is already in use» — [[netstat -ano | findstr :3000]] وبعدين [[taskkill /pid]].`, work: R`برنامج معلّق على سيرفر من غير واجهة.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`مين ماسك البورت؟`, what: R`[[who-port.bat PORT]]: شغّل سيرفر على بورت (مثلًا [[python -m http.server 8000]])، والسكربت يلاقي سطر [[LISTENING]] بتاعه بالظبط ([[findstr /r /c:":%1 .*LISTENING"]]) ويطبع الـ PID واسم البرنامج من [[tasklist /fi "pid eq ..." /fo csv /nh]]. من درسين «netstat -ano» و «tasklist / taskkill».`, done: R`على بورت السيرفر بيطبع سطر زي [[port 8000  pid 8216  python.exe]]، وعلى بورت فاضي [[nobody listens on 4322]] بكود [[1]]، ومن غير بورت [[usage: who-port PORT]] بكود [[2]]. وسيرفر تاني على [[80001]] أو [[18000]] مبيظهرش.` },
-        { lvl: 'صغير', t: R`زرار «افتح شغلي»`, what: R`[[open-work.bat]] بتدوس عليه الصبح: يفتح فولدر المشروع في Explorer بـ [[start "" "%~dp0"]]، وملف [[notes.txt]] بـ [[start "" notepad notes.txt]]، ولينك الـ dashboard في المتصفح، ونافذة CMD عنوانها [[DEV]] في فولدر المشروع بـ [[start "DEV" /d "%~dp0" cmd /k]]. من درس «start».`, done: R`دبل كليك واحد بيفتح الأربع حاجات، ونافذة السكربت نفسها بتقفل لوحدها (لأن [[start]] مبيستناش)، ولو المسار فيه مسافة ([[C:\my projects\shop]]) كله بيفتح برضه.` },
-        { lvl: 'متوسط', t: R`اقفل السيرفر القديم بأمان`, what: R`[[kill-port.bat PORT]]: بيعرض الـ PID واسم البرنامج الأول، ويسألك [[choice /c yn]] قبل ما يقفل، ويقفل بـ [[/T /F]] بس الـ PIDs اللي في سطور [[LISTENING]] (ويتخطى [[0]] و [[4]])، وبعدها يتأكد إن البورت فضي. ومع [[/yes]] من غير سؤال للسكربتات. من دروس «netstat -ano» و «tasklist / taskkill».`, done: R`لو قلت [[n]] مبيقفلش حاجة ويخرج بكود [[1]]. لو [[y]] بيطبع [[SUCCESS: ...]] وبعدها [[port 8000 is free]]. وعلى بورت فاضي بيقول كده ومبيندهش [[taskkill]] خالص، ومستحيل يحاول يقفل PID صفر (جرّبه على عينة [[net.txt]] فيها [[TIME_WAIT 0]]).` },
-        { lvl: 'متوسط', t: R`مين بيفتح الملفات دي؟`, what: R`[[who-opens.bat]] بياخد لستة امتدادات ([[.txt .bat .js .vbs .html .pdf]]) ولكل واحد يطبع [[assoc]] وبعده [[ftype]] للنوع، ويعلّم بـ [[DANGER]] أي نوع أمر الفتح بتاعه [["%1" %*]] أو فيه [[WScript]]، ويطبع [[no association]] للمش مربوط. من درس «assoc / ftype».`, done: R`[[.bat]] و [[.js]] و [[.vbs]] متعلّم عليهم [[DANGER]]، و [[.txt]] بيقول [[txtfilelegacy]] ومعاه ملاحظة إن الـ UserChoice ممكن يكون غيره، وامتداد زي [[.nosuch]] بيطبع [[no association]] من غير ما السكربت يقف.` },
-        { lvl: 'كبير', t: R`مشغّل بيئة التطوير`, what: R`[[dev-up.bat]] و [[dev-down.bat]] لمشروع فيه API وواجهة. [[dev-up]]: يتأكد إن البورتين فاضيين (ولو مشغولين بنفس المشروع يقول «شغال أصلًا» ويخرج بـ [[0]])، ويشغّل كل واحد في نافذة باسمها بـ [[start "API" cmd /k ...]]، ويستنى في loop لحد ما كل بورت يبقى [[LISTENING]] بحد أقصى ٣٠ ثانية، ويحفظ الـ PIDs في [[dev.pids]]، ويكتب كل خطوة بالوقت في [[dev.log]]، وفي الآخر يفتح المتصفح. [[dev-down]]: يقرا [[dev.pids]] ويقفل بـ [[/T /F]] ويمسح الملف. من كل دروس الوحدة.`, done: R`[[dev-up]] مرتين ورا بعض: التانية بتقول «شغال أصلًا» ومش بتفتح نوافذ زيادة. لو الـ API وقع وهو بيقوم، بعد ٣٠ ثانية بيطبع [[API did not start in 30s]] ويخرج بكود غير صفر ومش بيفتح المتصفح. [[dev-down]] بيسيب البورتين فاضيين، وتشغيله مرتين التانية بتقول «مفيش حاجة شغالة». و [[dev.log]] فيه سطر بالوقت لكل خطوة.`, ext: R`زوّد [[dev-status.bat]] بيطبع كل خدمة شغالة ولا لأ والرام بتاعتها من [[tasklist /fi "pid eq ..."]]، وخلّي الخدمات وبورتاتها في ملف [[services.txt]] بدل ما تكون مكتوبة في السكربت.` },
-        { lvl: 'فكرة', t: R`مدير عمليات بالكيبورد`, what: R`قايمة في CMD بـ [[choice]]: ١ اعرض أكبر العمليات في الرام ([[/fi "memusage gt ..."]])، ٢ دوّر باسم، ٣ مين على بورت، ٤ اقفل بـ PID بعد تأكيد، ٥ البرامج المعلّقة ([[/fi "status eq not responding"]]). انت اللي تقرر الشكل والترتيب.`, done: R`كل اختيار بيرجعك للقايمة، وأي إدخال غلط (اسم مش موجود، PID مش رقم) بيطبع رسالة ومبيقفلش السكربت، ومفيش ولا خيار بيقفل حاجة من غير ما يسألك.`, ext: R`زوّد لوج لكل عملية اتقفلت (مين وإمتى)، وخيار «صدّر اللستة CSV» بـ [[/fo csv]]، وبعدين اكتب نفس الأداة في PowerShell وقارن عدد السطور.` },
+        { lvl: 'صغير', t: R`مين ماسك البورت؟`, what: R`[[who-port.bat PORT]]: شغّل سيرفر على بورت (مثلًا [[python -m http.server 8000]])، والسكربت يلاقي سطر [[LISTENING]] بتاعه بالظبط ([[findstr /r /c:":%1 .*LISTENING"]]) ويطبع الـ PID واسم البرنامج من [[tasklist /fi "pid eq ..." /fo csv /nh]]. من درسين «netstat -ano» و «tasklist / taskkill».`, done: R`على بورت السيرفر بيطبع سطر زي [[port 8000  pid 8216  python.exe]]، وعلى بورت فاضي [[nobody listens on 4322]] بكود [[1]]، ومن غير بورت [[usage: who-port PORT]] بكود [[2]]. وسيرفر تاني على [[80001]] أو [[18000]] مبيظهرش.`, sol: R`**هتشوف إيه:** اسم البرنامج اللي ماسك أي بورت في ثانية.
+
+[[python]] على جهاز التجربة هو اختصار الـ Store (مشروع «نسخ متضاربة» في وحدة قراءة وبحث)، فالسيرفر هنا node بنفس الفكرة:
+
+~~~js srv.js
+require('http').createServer((q, r) => r.end('ok')).listen(+process.argv[2] || 8000, () => console.log('listening'));
+~~~
+
+~~~bat who-port.bat
+@echo off
+rem who-port.bat PORT : who is LISTENING on this port (PID + program)
+setlocal
+if "%~1"=="" (echo usage: who-port PORT & exit /b 2)
+set "FOUND="
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":%~1 .*LISTENING"') do (
+  set "FOUND=1"
+  for /f "tokens=1 delims=," %%n in ('tasklist /fi "pid eq %%p" /fo csv /nh') do echo port %~1  pid %%p  %%~n
+)
+if not defined FOUND (echo nobody listens on %~1 & exit /b 1)
+exit /b 0
+~~~
+
+~~~text الناتج: who-port.bat، ثم 4322، ثم 8000 (والسيرفر شغال)
+usage: who-port PORT
+nobody listens on 4322
+port 8000  pid 17648  node.exe
+port 8000  pid 17648  node.exe
+~~~
+
+بأكواد 2 و 1 و 0. والمسافة بعد البورت في [[":%~1 .*LISTENING"]] هي اللي بتمنع [[80001]] و [[18000]]: [[:8000]] جزء من [[:80001]] لكن [[:8000 ]] لأ، و [[18000]] قبلها رقم مش [[:]]. (اتأكدنا من نفس الفكرة على [[net.txt]] في تمرين netstat 1.)` },
+        { lvl: 'صغير', t: R`زرار «افتح شغلي»`, what: R`[[open-work.bat]] بتدوس عليه الصبح: يفتح فولدر المشروع في Explorer بـ [[start "" "%~dp0"]]، وملف [[notes.txt]] بـ [[start "" notepad notes.txt]]، ولينك الـ dashboard في المتصفح، ونافذة CMD عنوانها [[DEV]] في فولدر المشروع بـ [[start "DEV" /d "%~dp0" cmd /k]]. من درس «start».`, done: R`دبل كليك واحد بيفتح الأربع حاجات، ونافذة السكربت نفسها بتقفل لوحدها (لأن [[start]] مبيستناش)، ولو المسار فيه مسافة ([[C:\my projects\shop]]) كله بيفتح برضه.`, sol: R`**هتشوف إيه:** دبل كليك واحد يفتح كل حاجة الشغل محتاجها.
+
+~~~bat open-work.bat
+@echo off
+rem open-work.bat [/dry] : open everything I need in the morning
+rem   /dry prints the start lines instead of running them
+setlocal
+set "RUN=start"
+if /i "%~1"=="/dry" set "RUN=echo start"
+cd /d "%~dp0"
+if not exist notes.txt type nul > notes.txt
+%RUN% "" "%~dp0"
+%RUN% "" notepad "%~dp0notes.txt"
+%RUN% "" "http://localhost:3000/dashboard"
+%RUN% "DEV" /d "%~dp0" cmd /k
+~~~
+
+~~~text الناتج: open-work.bat /dry (من فولدر فيه مسافة)
+start "" "C:\lab\my projects\shop\"
+start "" notepad "C:\lab\my projects\shop\notes.txt"
+start "" "http://localhost:3000/dashboard"
+start "DEV" /d "C:\lab\my projects\shop\" cmd /k
+~~~
+
+ونفس الناتج لما شغّلته من فولدر تاني بالمسار الكامل، لأن [[%~dp0]] = فولدر السكربت مش الفولدر الحالي. **وضع [[/dry]]** بيطبع الأوامر بدل ما يشغّلها، فتراجع المسارات قبل ما يفتح أي حاجة. والتشغيل الحقيقي مجربتوش في الـ lab لأنه بيفتح ٤ نوافذ على الجهاز، وسلوك كل سطر مجرّب في دروس [[start]].
+
+- [[""]] قبل كل حاجة: العنوان (تمرين start 2).
+- كل مسار بين علامات تنصيص عشان [[my projects]].
+- [[cmd /k]] بيسيب النافذة مفتوحة، و [[/c]] كان هيقفلها على طول.
+- نافذة السكربت بتقفل لوحدها لأن [[start]] مبيستناش.` },
+        { lvl: 'متوسط', t: R`اقفل السيرفر القديم بأمان`, what: R`[[kill-port.bat PORT]]: بيعرض الـ PID واسم البرنامج الأول، ويسألك [[choice /c yn]] قبل ما يقفل، ويقفل بـ [[/T /F]] بس الـ PIDs اللي في سطور [[LISTENING]] (ويتخطى [[0]] و [[4]])، وبعدها يتأكد إن البورت فضي. ومع [[/yes]] من غير سؤال للسكربتات. من دروس «netstat -ano» و «tasklist / taskkill».`, done: R`لو قلت [[n]] مبيقفلش حاجة ويخرج بكود [[1]]. لو [[y]] بيطبع [[SUCCESS: ...]] وبعدها [[port 8000 is free]]. وعلى بورت فاضي بيقول كده ومبيندهش [[taskkill]] خالص، ومستحيل يحاول يقفل PID صفر (جرّبه على عينة [[net.txt]] فيها [[TIME_WAIT 0]]).`, sol: R`**هتشوف إيه:** تقفل اللي ماسك البورت من غير ما تقفل حاجة غلط.
+
+~~~bat kill-port.bat
+@echo off
+rem kill-port.bat PORT [/yes] [/dry] : kill whoever LISTENs on PORT, after asking
+rem   /yes = no question (for scripts)   /dry = print what would be killed, kill nothing
+rem   NETSRC=file = read netstat lines from a file (for testing)
+setlocal enabledelayedexpansion
+if "%~1"=="" (echo usage: kill-port PORT [/yes] [/dry] & exit /b 2)
+set "PORT=%~1" & set "YES=" & set "DRY="
+if /i "%~2"=="/yes" set "YES=1"
+if /i "%~2"=="/dry" set "DRY=1"
+if /i "%~3"=="/dry" set "DRY=1"
+set "SRC=netstat -ano"
+if defined NETSRC set "SRC=type "%NETSRC%""
+set "PIDS="
+for /f "tokens=5" %%p in ('%SRC% ^| findstr /r /c:":%PORT% .*LISTENING"') do (
+  if not "%%p"=="0" if not "%%p"=="4" (
+    echo !PIDS! | findstr /c:" %%p " >nul || set "PIDS=!PIDS! %%p "
+  )
+)
+if not defined PIDS (echo nobody listens on %PORT% & exit /b 1)
+for %%p in (%PIDS%) do (
+  for /f "tokens=1 delims=," %%n in ('tasklist /fi "pid eq %%p" /fo csv /nh') do echo port %PORT%  pid %%p  %%~n
+)
+if defined DRY (for %%p in (%PIDS%) do echo would kill %%p) & exit /b 0
+if not defined YES (
+  choice /c yn /m "kill them"
+  if errorlevel 2 (echo nothing killed & exit /b 1)
+)
+for %%p in (%PIDS%) do taskkill /PID %%p /T /F
+ping -n 2 127.0.0.1 >nul
+netstat -ano | findstr /r /c:":%PORT% .*LISTENING" >nul && (echo port %PORT% is still busy & exit /b 3)
+echo port %PORT% is free
+exit /b 0
+~~~
+
+على سيرفر التجربة بتاعي (node على 8000). الإجابة اتبعتت بـ [[echo n|]] و [[echo y|]] عشان أسجّل الناتج، و [[choice]] بيقبل إجابة من pipe:
+
+~~~text الناتج: من غير بورت، 4322، n، الـ dry على العينة، y، وبعدها تاني
+usage: kill-port PORT [/yes] [/dry]
+nobody listens on 4322
+port 8000  pid 17648  node.exe
+kill them [Y,N]?N
+nothing killed
+port 3000  pid 8216  INFO: No tasks are running which match the specified criteria.
+would kill 8216
+port 8000  pid 17648  node.exe
+kill them [Y,N]?Y
+SUCCESS: The process with PID 35244 (child process of PID 17648) has been terminated.
+SUCCESS: The process with PID 17648 (child process of PID 34648) has been terminated.
+port 8000 is free
+nobody listens on 8000
+~~~
+
+بأكواد 2 و 1 و 1 و 0 و 0 و 1.
+
+- **الـ dry على [[net.txt]]** ([[set NETSRC=net.txt& kill-port.bat 3000 /dry]]) هو اختبار الأمان: العينة فيها [[TIME_WAIT 0]] و [[30001]]، والناتج [[would kill 8216]] بس ومرة واحدة. وسطر [[INFO]] لأن PID العينة مش موجود على الجهاز.
+- [[echo !PIDS! | findstr /c:" %%p "]] بيمنع التكرار (IPv4 و IPv6 لنفس العملية).
+- [[if not "%%p"=="0" if not "%%p"=="4"]]: صفر = مفيش صاحب، و 4 = System.
+- [[/T]] قفل العملية واللي هي شغّلتها (هنا الـ conhost بتاعها).
+- آخر فحص بيثبت إن البورت فضي فعلًا، وكود 3 لو لسه مشغول.` },
+        { lvl: 'متوسط', t: R`مين بيفتح الملفات دي؟`, what: R`[[who-opens.bat]] بياخد لستة امتدادات ([[.txt .bat .js .vbs .html .pdf]]) ولكل واحد يطبع [[assoc]] وبعده [[ftype]] للنوع، ويعلّم بـ [[DANGER]] أي نوع أمر الفتح بتاعه [["%1" %*]] أو فيه [[WScript]]، ويطبع [[no association]] للمش مربوط. من درس «assoc / ftype».`, done: R`[[.bat]] و [[.js]] و [[.vbs]] متعلّم عليهم [[DANGER]]، و [[.txt]] بيقول [[txtfilelegacy]] ومعاه ملاحظة إن الـ UserChoice ممكن يكون غيره، وامتداد زي [[.nosuch]] بيطبع [[no association]] من غير ما السكربت يقف.`, sol: R`**هتشوف إيه:** جدول بكل امتداد مهم وبيتفتح بإيه، والخطير متعلّم عليه.
+
+~~~bat who-opens.bat
+@echo off
+rem who-opens.bat [ext ...] : what opens each extension, DANGER for types that run code directly
+setlocal enabledelayedexpansion
+set "EXTS=%*"
+if not defined EXTS set "EXTS=.txt .bat .js .vbs .html .pdf .nosuch"
+for %%e in (%EXTS%) do (
+  set "TYPE="
+  for /f "tokens=2 delims==" %%t in ('assoc %%e 2^>nul') do set "TYPE=%%t"
+  if not defined TYPE (
+    echo %%e  no association
+  ) else (
+    set "OPEN="
+    for /f "tokens=1,* delims==" %%a in ('ftype !TYPE! 2^>nul') do set "OPEN=%%b"
+    set "MARK="
+    if defined OPEN (
+      echo !OPEN! | findstr /i /c:"wscript" >nul && set "MARK=  DANGER: runs code"
+      echo !OPEN! | findstr /b /c:"\"%%1\" %%*" >nul && set "MARK=  DANGER: runs code"
+    ) else (
+      set "OPEN=(no open command - see UserChoice in the registry)"
+    )
+    echo %%e = !TYPE!  ^>  !OPEN!!MARK!
+  )
+)
+~~~
+
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
+.txt = txtfilelegacy  >  (no open command - see UserChoice in the registry)
+.bat = batfile  >  "%1" %*  DANGER: runs code
+.js = JSFile  >  C:\Windows\System32\WScript.exe "%1" %*  DANGER: runs code
+.vbs = VBSFile  >  "%SystemRoot%\System32\WScript.exe" "%1" %*  DANGER: runs code
+.html = htmlfile  >  "C:\Program Files\Internet Explorer\iexplore.exe" %1
+.pdf  no association
+.nosuch  no association
+~~~
+
+**غلطة في أول نسخة:** كان فيه [[findstr]] واحد بالشرطين و [[/b]]، فـ [[.js]] و [[.vbs]] مطلعوش [[DANGER]]. [[/b]] بيتطبق على **كل** الأنماط، فـ [[wscript]] بقت لازم تبقى في أول السطر. الحل: [[findstr]] لكل شرط.
+
+- [[tokens=1,* delims==]]: الجزء الأول الاسم، والنجمة كل الباقي (أمر الفتح فيه [[=]] أحيانًا).
+- [[%%1]] و [[%%*]] جوه الـ bat عشان يتقروا [[%1]] و [[%*]] حرفيًا.
+- لاحظ [[.html]]: ربط النظام القديم لسه Internet Explorer، والمتصفح الحقيقي جاي من UserChoice (تمرين assoc 6).` },
+        { lvl: 'كبير', t: R`مشغّل بيئة التطوير`, what: R`[[dev-up.bat]] و [[dev-down.bat]] لمشروع فيه API وواجهة. [[dev-up]]: يتأكد إن البورتين فاضيين (ولو مشغولين بنفس المشروع يقول «شغال أصلًا» ويخرج بـ [[0]])، ويشغّل كل واحد في نافذة باسمها بـ [[start "API" cmd /k ...]]، ويستنى في loop لحد ما كل بورت يبقى [[LISTENING]] بحد أقصى ٣٠ ثانية، ويحفظ الـ PIDs في [[dev.pids]]، ويكتب كل خطوة بالوقت في [[dev.log]]، وفي الآخر يفتح المتصفح. [[dev-down]]: يقرا [[dev.pids]] ويقفل بـ [[/T /F]] ويمسح الملف. من كل دروس الوحدة.`, done: R`[[dev-up]] مرتين ورا بعض: التانية بتقول «شغال أصلًا» ومش بتفتح نوافذ زيادة. لو الـ API وقع وهو بيقوم، بعد ٣٠ ثانية بيطبع [[API did not start in 30s]] ويخرج بكود غير صفر ومش بيفتح المتصفح. [[dev-down]] بيسيب البورتين فاضيين، وتشغيله مرتين التانية بتقول «مفيش حاجة شغالة». و [[dev.log]] فيه سطر بالوقت لكل خطوة.`, ext: R`زوّد [[dev-status.bat]] بيطبع كل خدمة شغالة ولا لأ والرام بتاعتها من [[tasklist /fi "pid eq ..."]]، وخلّي الخدمات وبورتاتها في ملف [[services.txt]] بدل ما تكون مكتوبة في السكربت.`, sol: R`**هتشوف إيه:** أمرين لتشغيل وقفل المشروع كله، بيستنوا البورتات فعلًا وبيسجّلوا كل خطوة.
+
+مشروع تجربة: [[api.js]] على 8101 و [[web.js]] على 8102 (سيرفر node بسطر). وفي [[api.js]] سطر بيقع لو [[FAILAPI]] موجود، عشان أجرّب حالة الفشل.
+
+~~~bat dev-up.bat
+@echo off
+rem dev-up.bat: start API (8101) and WEB (8102), wait until each LISTENs (max 30s), save PIDs, log every step
+setlocal enabledelayedexpansion
+cd /d "%~dp0"
+set "LOG=%~dp0dev.log"
+call :log dev-up
+if exist dev.pids call :busy 8101 && call :busy 8102 && (call :log already running& echo already running& exit /b 0)
+call :busy 8101 && (echo port 8101 is taken by another program& exit /b 2)
+call :busy 8102 && (echo port 8102 is taken by another program& exit /b 2)
+type nul > dev.pids
+start "API" /b cmd /c "node api.js >>api.out 2>&1"
+call :waitport 8101 API || exit /b 1
+start "WEB" /b cmd /c "node web.js >>web.out 2>&1"
+call :waitport 8102 WEB || exit /b 1
+if defined DEV_NOBROWSER (echo would open http://localhost:8102) else (start "" http://localhost:8102)
+call :log browser opened
+echo dev is up
+exit /b 0
+
+:busy
+netstat -ano | findstr /r /c:":%1 .*LISTENING" >nul
+exit /b
+
+:waitport
+set /a N=0
+:wp
+call :busy %1
+if not errorlevel 1 (
+  for /f "tokens=5" %%i in ('netstat -ano ^| findstr /r /c:":%1 .*LISTENING"') do findstr /x "%%i" dev.pids >nul || >>dev.pids echo %%i
+  call :log %2 is up on %1
+  echo %2 is up on %1
+  exit /b 0
+)
+set /a N+=1
+if !N! geq 30 (call :log %2 did not start in 30s& echo %2 did not start in 30s& exit /b 1)
+ping -n 2 ::1 >nul
+goto wp
+
+:log
+>>"%LOG%" echo %date% %time:~0,8% %*
+exit /b
+~~~
+
+~~~bat dev-down.bat
+@echo off
+rem dev-down.bat: stop what dev-up started (PIDs from dev.pids)
+setlocal
+cd /d "%~dp0"
+if not exist dev.pids (echo nothing is running& exit /b 0)
+for /f %%p in (dev.pids) do taskkill /PID %%p /T /F >nul 2>&1 && echo stopped pid %%p
+del dev.pids
+>>dev.log echo %date% %time:~0,8% dev-down
+exit /b 0
+~~~
+
+~~~text الناتج: dev-up، dev-up، netstat، dev-down، dev-down، netstat (مع DEV_NOBROWSER=1)
+API is up on 8101
+WEB is up on 8102
+would open http://localhost:8102
+dev is up
+already running
+  TCP    0.0.0.0:8101           0.0.0.0:0              LISTENING       34712
+  TCP    0.0.0.0:8102           0.0.0.0:0              LISTENING       22892
+  TCP    [::]:8101              [::]:0                 LISTENING       34712
+  TCP    [::]:8102              [::]:0                 LISTENING       22892
+stopped pid 34712
+stopped pid 22892
+nothing is running
+both ports free
+~~~
+
+~~~text dev.log
+Wed 12/23/2026  4:16:49 dev-up
+Wed 12/23/2026  4:16:50 API is up on 8101
+Wed 12/23/2026  4:16:51 WEB is up on 8102
+Wed 12/23/2026  4:16:51 browser opened
+Wed 12/23/2026  4:16:51 dev-up
+Wed 12/23/2026  4:16:51 already running
+Wed 12/23/2026  4:16:52 dev-down
+~~~
+
+وحالة الفشل ([[set FAILAPI=1]]): بعد ٣٠ ثانية [[API did not start in 30s]] وكود 1، ومفتحش المتصفح ولا شغّل الـ WEB، والسبب مستنيك في [[api.out]]: [[db connection refused]].
+
+**قرارات التصميم:**
+- [[start "API" /b cmd /c "node api.js >>api.out 2>&1"]]: من غير نافذة، وكل خدمة ليها ملف لوج. لو عايز نافذة لكل خدمة شيل [[/b]] واستخدم [[cmd /k]]، بس ساعتها اللوج على الشاشة بس.
+- الـ PID من سطر [[LISTENING]] (عملية node نفسها) مش من [[start]] (مبيدّيش PID). و [[findstr /x]] بيمنع تكراره.
+- «شغال أصلًا» = [[dev.pids]] موجود **و** البورتين مشغولين. بورت مشغول من غير [[dev.pids]] = برنامج تاني، فكود 2 ومبيلمسوش.
+- [[ping -n 2 ::1]] كـ sleep ثانية (شوف فخ [[127.0.0.1]] في تمرين start 5).
+
+**فخ وانا بجرّب:** أول مرة شغّلت [[dev-up]] وناتجه داخل pipe (PowerShell بيلم الناتج)، والأمر مخلصش خالص. العمليات اللي [[start /b]] شغّلها ورثت الـ pipe، والقاري بيستنى لحد ما كل اللي ماسكه يقفل، والسيرفرات مبتقفلش. قفلت السيرفرات بتاعتي بالـ PID، وبعدها شغّلته بـ [[> out.txt]] بدل pipe. من نافذة CMD عادية مفيش المشكلة دي.` },
+        { lvl: 'فكرة', t: R`مدير عمليات بالكيبورد`, what: R`قايمة في CMD بـ [[choice]]: ١ اعرض أكبر العمليات في الرام ([[/fi "memusage gt ..."]])، ٢ دوّر باسم، ٣ مين على بورت، ٤ اقفل بـ PID بعد تأكيد، ٥ البرامج المعلّقة ([[/fi "status eq not responding"]]). انت اللي تقرر الشكل والترتيب.`, done: R`كل اختيار بيرجعك للقايمة، وأي إدخال غلط (اسم مش موجود، PID مش رقم) بيطبع رسالة ومبيقفلش السكربت، ومفيش ولا خيار بيقفل حاجة من غير ما يسألك.`, ext: R`زوّد لوج لكل عملية اتقفلت (مين وإمتى)، وخيار «صدّر اللستة CSV» بـ [[/fo csv]]، وبعدين اكتب نفس الأداة في PowerShell وقارن عدد السطور.`, sol: R`**هتشوف إيه:** Task Manager صغير بالكيبورد، مفيهوش خيار بيقفل حاجة من غير تأكيد.
+
+نسخة نموذجية:
+
+~~~bat procman.bat
+@echo off
+rem procman.bat: a keyboard task manager. Nothing is killed without a yes.
+setlocal enabledelayedexpansion
+:menu
+echo.
+echo 1 big (over 300 MB)   2 find by name   3 who is on a port
+echo 4 kill a PID          5 not responding 6 quit
+choice /c 123456 /n /m "choose: "
+set "C=%errorlevel%"
+rem 255 = choice got no input (end of a file or pipe): quit instead of looping forever
+if %C%==255 (echo no more input& exit /b 1)
+if %C%==6 exit /b 0
+if %C%==1 tasklist /fi "memusage gt 300000" /fo table
+if %C%==2 call :byname
+if %C%==3 call :port
+if %C%==4 call :kill
+if %C%==5 tasklist /fi "status eq not responding"
+goto menu
+
+:byname
+set "N=" & set /p "N=name: "
+if not defined N (echo nothing typed& exit /b)
+tasklist /fi "imagename eq !N!*" | findstr /v /b "INFO:" || echo no process starts with !N!
+exit /b
+
+:port
+set "P=" & set /p "P=port: "
+echo(!P!| findstr /r /x "[0-9][0-9]*" >nul || (echo not a number: !P!& exit /b)
+call "%~dp0who-port.bat" !P!
+exit /b
+
+:kill
+set "K=" & set /p "K=PID: "
+echo(!K!| findstr /r /x "[0-9][0-9]*" >nul || (echo not a number: !K!& exit /b)
+tasklist /fi "pid eq !K!" /nh | findstr /v /b "INFO:" || (echo no process with PID !K!& exit /b)
+choice /c yn /m "kill PID !K!"
+if errorlevel 2 (echo not killed& exit /b)
+taskkill /PID !K! /T /F
+>>"%~dp0procman.log" echo %date% %time:~0,8% killed !K!
+exit /b
+~~~
+
+جرّبته بملف إجابات بـ [[procman.bat < answers.txt]]. [[choice]] بياخد **حرف واحد** و [[set /p]] بياخد باقي السطر، فالملف شكله [[2nosuchapp]] و [[2]] و [[4abc]] و [[499999]] و [[3x1]] و [[34322]] و [[6]]:
+
+~~~text الناتج (مختصر: من غير تكرار القايمة)
+choose: 2
+name: no process starts with nosuchapp
+choose: 2
+name: nothing typed
+choose: 4
+PID: not a number: abc
+choose: 4
+PID: no process with PID 99999
+choose: 3
+port: not a number: x1
+choose: 3
+port: nobody listens on 4322
+choose: 6
+~~~
+
+وخيار القفل على ping أنا اللي مشغّله (الإجابات [[4<pid>]] ثم [[n]]، وبعدين نفس الـ PID ثم [[y]]):
+
+~~~text الناتج
+PING.EXE                     5120 Console                    1      5,548 K
+kill PID 5120 [Y,N]?N
+not killed
+PING.EXE                     5120 Console                    1      5,548 K
+kill PID 5120 [Y,N]?Y
+SUCCESS: The process with PID 5120 (child process of PID ...) has been terminated.
+~~~
+
+و [[procman.log]] فيه [[killed 5120]].
+
+**٣ فخاخ ظهرت وانا بجرّب:**
+1. **loop للأبد:** أول تجربة بـ pipe ([[(echo 2& echo nosuchapp& echo 6)| procman.bat]]) معلّقتش بس، فضلت تطبع القايمة من غير نهاية. [[set /p]] من pipe بيقرا كل اللي في الـ pipe مرة واحدة مش سطر، فـ [[choice]] بعدها لقى الـ input خلص، وطبع [[ERROR: The file is either empty or does not contain the valid choices.]] ورجّع 255. ومفيش [[if]] لـ 255، فرجع للقايمة. الإصلاح سطر [[if %C%==255]]، وقفلت العمليات المعلّقة بالـ PID.
+2. **ملف إجابات سطر لكل إجابة اتلخبط:** [[choice]] أخد الرقم، و [[set /p]] أخد الـ [[\r\n]] اللي بعده كسطر فاضي ([[nothing typed]]). عشان كده الإجابة لازقة في الرقم في الملف.
+3. الأرقام بتتفحص بـ [[findstr /r /x "[0-9][0-9]*"]] قبل ما توصل لـ [[tasklist]] أو [[taskkill]]: [[/x]] = السطر كله لازم يطابق. و [[echo(!K!]] بدل [[echo !K!]] عشان لو فاضي ميطبعش [[ECHO is off.]].` },
       ],
       items: [
         {
@@ -32,12 +368,166 @@ taskkill /PID 1234 /F /T`,
           try: "افتح notepad واقفله بـ taskkill.",
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تشغّل: [[taskkill /PID 99999]] وبعده [[echo %errorlevel%]]، وبعدين [[taskkill /IM nosuchprog.exe /F]] وبعده [[echo %errorlevel%]]. هيطبعوا إيه؟`, done: R`الاتنين طبعوا [[ERROR: The process "99999" not found.]] (والتاني باسم البرنامج) و [[errorlevel]] = [[128]] في الحالتين. يعني «مش موجود» ليه رقم خاص بيه، وسكربتك يقدر يفرّق بينه وبين «اتقفل» ([[0]]).` },
-            { lvl: 'سريع', t: R`**قارن وقيس:** عايز تعرف في سكربت «البرنامج ده شغال؟». قارن [[tasklist /fi "imagename eq nosuchprog.exe"]] بـ [[tasklist | findstr /i nosuchprog]]، وبعد كل واحد [[echo %errorlevel%]]، وبعدين زوّد على الأول [[| find /c /v ""]].`, done: R`الأول طبع [[INFO: No tasks are running which match the specified criteria.]] و [[errorlevel]] [[0]]، والسطر ده على الـ stdout ([[find /c]] عدّه [[1]])، فمينفعش تبني عليه [[if errorlevel]]. التاني مطبعش حاجة و [[errorlevel]] [[1]]: ده اللي تستخدمه في [[&&]] و [[||]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** كام نسخة [[svchost.exe]] شغالة عندك؟ وكام عملية واكلة أكتر من ٤٠٠ ميجا؟ استخدم [[tasklist /fo csv /nh /fi "imagename eq svchost.exe" | find /c /v ""]] و [[/fi "memusage gt 400000"]] (الرقم بالكيلوبايت).`, done: R`طلعلك رقمين (على جهاز التجربة [[106]] نسخة svchost و [[9]] عمليات فوق ٤٠٠ ميجا). وفهمت ليه [[/fo csv /nh]]: كل عملية سطر واحد من غير الهيدر والخط اللي تحته، فالعدّ بيطلع صح من غير ما تطرح حاجة.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** شغّلت [[start "" /b ping -n 30 127.0.0.1 >nul]] وجبت الـ PID بتاعه من [[tasklist]]، و [[taskkill /PID <الرقم>]] رفض. اقرا الرسالة وصلّح.`, done: R`الرسالة [[ERROR: The process with PID 27504 could not be terminated.]] وتحتها [[Reason: This process can only be terminated forcefully (with /F option).]] و [[errorlevel]] [[1]]: برنامج كونسول من غير نافذة مبيستقبلش «اقفل نفسك». [[taskkill /PID <الرقم> /F]] طبع [[SUCCESS: The process with PID ... has been terminated.]] و [[errorlevel]] [[0]].` },
-            { lvl: 'تحدي', t: R`**ابني:** [[kill-ping.bat]]: بيشغّل [[ping -n 30 127.0.0.1]] في الخلفية بـ [[start "" /b]]، ويجيب رقمه بـ [[for /f "tokens=2 delims=," %%p in ('tasklist /fi "imagename eq PING.EXE" /fo csv /nh')]]، ويقفله بـ [[/F]]، ويتأكد إنه اتقفل بـ [[tasklist /fi "pid eq %pid%" /nh]]. ولو لقى أكتر من ping شغال قبل ما يبدأ، يرفض ويخرج بكود [[2]] بدل ما يقفل حاجة مش بتاعته.`, done: R`التشغيل طبع [[found pid=2520]] وبعدها [[SUCCESS: The process with PID 2520 has been terminated.]] وبعدها [[INFO: No tasks are running which match the specified criteria.]]. ولما شغلته تاني طلع PID جديد واشتغل عادي. ولو فيه ping تاني شغال قبله بيطبع رسالة ويخرج بـ [[2]] (اتأكد بـ [[echo %errorlevel%]]).` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[tasklist /?]] و [[taskkill /?]] من غير ما تبص في الدرس: إزاي تعرض الخدمات اللي جوه كل [[svchost]]؟ وإزاي تلاقي البرامج المعلّقة؟ وهل [[taskkill]] بيقبل [[/fi]]؟ وبعدين جرّب [[taskkill /PID 0 /F]] واقرا الرد.`, done: R`[[tasklist /svc]] (بيضيف عمود [[Services]]، و [[tasklist /svc /fi "pid eq 4"]] طبع [[System]] قدامه [[N/A]])، و [[/fi "status eq not responding"]]، وأيوه [[taskkill /f /fi "pid eq 1234"]]. و PID صفر رد [[ERROR: The process with PID 0 could not be terminated.]] و [[Reason: This is critical system process. Taskkill cannot end this process.]]: ويندوز بيحمي العمليات دي حتى من [[/F]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تشغّل: [[taskkill /PID 99999]] وبعده [[echo %errorlevel%]]، وبعدين [[taskkill /IM nosuchprog.exe /F]] وبعده [[echo %errorlevel%]]. هيطبعوا إيه؟`, done: R`الاتنين طبعوا [[ERROR: The process "99999" not found.]] (والتاني باسم البرنامج) و [[errorlevel]] = [[128]] في الحالتين. يعني «مش موجود» ليه رقم خاص بيه، وسكربتك يقدر يفرّق بينه وبين «اتقفل» ([[0]]).`, sol: R`~~~bat t1.bat
+@echo off
+taskkill /PID 99999
+echo rc=%errorlevel%
+taskkill /IM nosuchprog.exe /F
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+ERROR: The process "99999" not found.
+rc=128
+ERROR: The process "nosuchprog.exe" not found.
+rc=128
+~~~
+
+الأكواد في ملف [[.bat]] وكل [[echo]] في سطر لوحده: لو كتبتهم في سطر واحد بـ [[&]] الـ [[%errorlevel%]] بيتقري قبل ما الأمر يشتغل ويطبع رقم قديم. [[taskkill]] عنده ٣ نتايج مختلفة:
+
+| الكود | المعنى |
+|---|---|
+| [[0]] | اتقفل |
+| [[1]] | لقاه ومقدرش يقفله (زي التمرين 4) |
+| [[128]] | مش موجود أصلًا |
+
+يعني سكربت «اقفل لو شغال» يقدر يعتبر 128 نجاح: البرنامج كده كده مش شغال.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** عايز تعرف في سكربت «البرنامج ده شغال؟». قارن [[tasklist /fi "imagename eq nosuchprog.exe"]] بـ [[tasklist | findstr /i nosuchprog]]، وبعد كل واحد [[echo %errorlevel%]]، وبعدين زوّد على الأول [[| find /c /v ""]].`, done: R`الأول طبع [[INFO: No tasks are running which match the specified criteria.]] و [[errorlevel]] [[0]]، والسطر ده على الـ stdout ([[find /c]] عدّه [[1]])، فمينفعش تبني عليه [[if errorlevel]]. التاني مطبعش حاجة و [[errorlevel]] [[1]]: ده اللي تستخدمه في [[&&]] و [[||]].`, sol: R`~~~bat t2.bat
+@echo off
+tasklist /fi "imagename eq nosuchprog.exe"
+echo rc=%errorlevel%
+tasklist | findstr /i nosuchprog
+echo rc=%errorlevel%
+tasklist /fi "imagename eq nosuchprog.exe" | find /c /v ""
+~~~
+
+~~~text الناتج
+INFO: No tasks are running which match the specified criteria.
+rc=0
+rc=1
+1
+~~~
+
+[[tasklist /fi]] بيعتبر «ملقتش» نتيجة عادية: كود 0، والرسالة على الـ stdout (عشان كده [[find /c]] عدّها سطر). فـ [[tasklist /fi ... && echo running]] هيقول running دايمًا. الصح إنك تمرر الناتج لـ [[findstr]] بالاسم:
+
+~~~cmd
+tasklist /fi "imagename eq node.exe" /nh | findstr /i "node.exe" >nul && echo running || echo not running
+tasklist /fi "imagename eq nosuchprog.exe" /nh | findstr /i "nosuchprog.exe" >nul && echo running || echo not running
+~~~
+
+~~~text الناتج (node كان شغال على جهاز التجربة)
+running
+not running
+~~~
+
+[[findstr]] بيرجّع 1 لو ملقاش السطر، وده اللي [[&&]] و [[||]] بيفهموه.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** كام نسخة [[svchost.exe]] شغالة عندك؟ وكام عملية واكلة أكتر من ٤٠٠ ميجا؟ استخدم [[tasklist /fo csv /nh /fi "imagename eq svchost.exe" | find /c /v ""]] و [[/fi "memusage gt 400000"]] (الرقم بالكيلوبايت).`, done: R`طلعلك رقمين (على جهاز التجربة [[106]] نسخة svchost و [[9]] عمليات فوق ٤٠٠ ميجا). وفهمت ليه [[/fo csv /nh]]: كل عملية سطر واحد من غير الهيدر والخط اللي تحته، فالعدّ بيطلع صح من غير ما تطرح حاجة.`, sol: R`~~~cmd
+tasklist /fo csv /nh /fi "imagename eq svchost.exe" | find /c /v ""
+tasklist /fo csv /nh /fi "memusage gt 400000" | find /c /v ""
+tasklist /fo csv /nh /fi "memusage gt 400000"
+~~~
+
+~~~text الناتج (جهاز التجربة، الأرقام عندك غير)
+98
+6
+"Memory Compression","2984","Services","0","2,048,896 K"
+"MsMpEng.exe","3636","Services","0","592,908 K"
+"Code.exe","13560","Console","1","407,780 K"
+"Code.exe","7188","Console","1","429,480 K"
+"Code.exe","29488","Console","1","442,248 K"
+"vmmemWSL","31764","Services","0","1,334,140 K"
+~~~
+
+- [[/fo csv]]: كل عملية سطر واحد، والأعمدة بين علامات تنصيص ومفصولة بفاصلة، فـ [[for /f "tokens=2 delims=,"]] بياخد الـ PID بسهولة.
+- [[/nh]] (no header): مفيش سطر عناوين ولا خط [[=====]] تحته، فالعدّ صح من غير طرح.
+- [[memusage gt 400000]] بالكيلوبايت: 400000 K = حوالي ٣٩٠ ميجا. والفلتر بيقبل [[eq ne gt lt ge le]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** شغّلت [[start "" /b ping -n 30 127.0.0.1 >nul]] وجبت الـ PID بتاعه من [[tasklist]]، و [[taskkill /PID <الرقم>]] رفض. اقرا الرسالة وصلّح.`, done: R`الرسالة [[ERROR: The process with PID 27504 could not be terminated.]] وتحتها [[Reason: This process can only be terminated forcefully (with /F option).]] و [[errorlevel]] [[1]]: برنامج كونسول من غير نافذة مبيستقبلش «اقفل نفسك». [[taskkill /PID <الرقم> /F]] طبع [[SUCCESS: The process with PID ... has been terminated.]] و [[errorlevel]] [[0]].`, sol: R`~~~bat k4.bat
+@echo off
+start "" /b ping -n 30 127.0.0.1 >nul
+ping -n 2 127.0.0.1 >nul
+for /f "tokens=2 delims=," %%p in ('tasklist /fi "imagename eq PING.EXE" /fo csv /nh') do set "PID=%%~p"
+echo pid=%PID%
+taskkill /PID %PID%
+echo rc=%errorlevel%
+taskkill /PID %PID% /F
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+pid=36604
+ERROR: The process with PID 36604 could not be terminated.
+Reason: This process can only be terminated forcefully (with /F option).
+rc=1
+SUCCESS: The process with PID 36604 has been terminated.
+rc=0
+~~~
+
+[[taskkill]] من غير [[/F]] بيبعت للبرنامج «اقفل نفسك» على نافذته، و [[ping]] المشغّل بـ [[start /b]] ملوش نافذة، فمفيش حد يستلم الطلب. [[/F]] بيقفله من برا على طول. ولما شغّلت نفس الـ ping بنافذة مخفية (من PowerShell [[Start-Process -WindowStyle Hidden]]) قفل من غير [[/F]] ([[SUCCESS: Sent termination signal...]]). يعني [[/F]] مش «أقوى» وبس: هو الطريقة الوحيدة مع برامج الخلفية. و [[%%~p]] بيشيل علامات التنصيص اللي حوالين الرقم في الـ CSV.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[kill-ping.bat]]: بيشغّل [[ping -n 30 127.0.0.1]] في الخلفية بـ [[start "" /b]]، ويجيب رقمه بـ [[for /f "tokens=2 delims=," %%p in ('tasklist /fi "imagename eq PING.EXE" /fo csv /nh')]]، ويقفله بـ [[/F]]، ويتأكد إنه اتقفل بـ [[tasklist /fi "pid eq %pid%" /nh]]. ولو لقى أكتر من ping شغال قبل ما يبدأ، يرفض ويخرج بكود [[2]] بدل ما يقفل حاجة مش بتاعته.`, done: R`التشغيل طبع [[found pid=2520]] وبعدها [[SUCCESS: The process with PID 2520 has been terminated.]] وبعدها [[INFO: No tasks are running which match the specified criteria.]]. ولما شغلته تاني طلع PID جديد واشتغل عادي. ولو فيه ping تاني شغال قبله بيطبع رسالة ويخرج بـ [[2]] (اتأكد بـ [[echo %errorlevel%]]).`, sol: R`~~~bat kill-ping.bat
+@echo off
+rem kill-ping.bat: start a background ping, find its PID, kill it, prove it is gone
+setlocal
+rem guard: if a ping is already running it is not ours - refuse
+tasklist /fi "imagename eq PING.EXE" /nh | findstr /i "PING.EXE" >nul && (echo another ping is running - not touching it & exit /b 2)
+start "" /b ping -n 30 127.0.0.1 >nul
+ping -n 2 127.0.0.1 >nul
+set "PID="
+for /f "tokens=2 delims=," %%p in ('tasklist /fi "imagename eq PING.EXE" /fo csv /nh') do set "PID=%%~p"
+if not defined PID (echo ping did not start & exit /b 1)
+echo found pid=%PID%
+taskkill /PID %PID% /F
+tasklist /fi "pid eq %PID%" /nh
+exit /b 0
+~~~
+
+~~~text الناتج (مرتين ورا بعض)
+found pid=24264
+SUCCESS: The process with PID 24264 has been terminated.
+INFO: No tasks are running which match the specified criteria.
+found pid=30112
+SUCCESS: The process with PID 30112 has been terminated.
+INFO: No tasks are running which match the specified criteria.
+~~~
+
+وبعد ما شغّلت ping تاني بنفسي قبله:
+
+~~~text الناتج
+another ping is running - not touching it
+~~~
+
+وكود 2، والـ ping بتاعي فضل شغال لحد ما قفلته أنا.
+
+- **الحارس في الأول** هو أهم سطر: لو فيه ping تاني، [[for /f]] هياخد آخر واحد في اللستة، ومحدش يضمن إنه بتاعك. القاعدة: متقفلش بالاسم ولا بالتخمين حاجة انت مش اللي مشغّلها.
+- [[ping -n 2]] بعد [[start]] فرصة للعملية تظهر في [[tasklist]].
+- آخر سطر هو الإثبات: [[INFO: No tasks...]] للـ PID ده = اتقفل فعلًا.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[tasklist /?]] و [[taskkill /?]] من غير ما تبص في الدرس: إزاي تعرض الخدمات اللي جوه كل [[svchost]]؟ وإزاي تلاقي البرامج المعلّقة؟ وهل [[taskkill]] بيقبل [[/fi]]؟ وبعدين جرّب [[taskkill /PID 0 /F]] واقرا الرد.`, done: R`[[tasklist /svc]] (بيضيف عمود [[Services]]، و [[tasklist /svc /fi "pid eq 4"]] طبع [[System]] قدامه [[N/A]])، و [[/fi "status eq not responding"]]، وأيوه [[taskkill /f /fi "pid eq 1234"]]. و PID صفر رد [[ERROR: The process with PID 0 could not be terminated.]] و [[Reason: This is critical system process. Taskkill cannot end this process.]]: ويندوز بيحمي العمليات دي حتى من [[/F]].`, sol: R`~~~cmd
+tasklist /? | findstr /i "svc status"
+tasklist /svc /fi "pid eq 4"
+taskkill /? | findstr /i /c:"/FI" /c:"/T "
+taskkill /PID 0 /F
+~~~
+
+~~~text الناتج
+         [/M [module] | /SVC | /V] [/FI filter] [/FO format] [/NH]
+   /SVC                    Displays services hosted in each process.
+    STATUS          eq, ne                    RUNNING | SUSPENDED
+    TASKLIST /SVC /FO LIST
+    TASKLIST /APPS /FI "STATUS eq RUNNING"
+
+Image Name                     PID Services
+========================= ======== ============================================
+System                           4 N/A
+         { [/FI filter] [/PID processid | /IM imagename] } [/T] [/F]
+    /FI   filter           Applies a filter to select a set of tasks.
+    /T                     Terminates the specified process and any
+    TASKKILL /F /FI "PID ge 1000" /FI "WINDOWTITLE ne untitle*"
+ERROR: The process with PID 0 could not be terminated.
+Reason: This is critical system process. Taskkill cannot end this process.
+~~~
+
+(قصّرت سطور الـ help للمهم.) السطر اللي بعد [[RUNNING | SUSPENDED]] في الـ help فيه [[NOT RESPONDING | UNKNOWN]]، فالمعلّقة [[tasklist /fi "status eq not responding"]]. و [[taskkill /fi]] موجود، و [[/T]] بيقفل العملية واللي هي شغّلتها. و PID صفر كود 1: ويندوز بيحمي «System Idle Process» حتى من [[/F]].
+
+ملحوظة: [[taskkill /? | findstr /i "/FI"]] من غير [[/c:]] طلّع [[FINDSTR: /F ignored]] و [[Bad command line]]: [[findstr]] فهم [[/FI]] switch. أي نص بيبدأ بـ [[/]] اكتبه [[/c:"/FI"]].` },
           ],
           deep: {
             why: R`برنامج معلّق، أو سيرفر node قديم لسه ماسك البورت، أو عايز تعرف مين بياكل الرام. زي ps و kill في bash.`,
@@ -189,12 +679,117 @@ SUCCESS: The process with PID 41016 (child process of PID 42240) has been termin
 taskkill /PID 1234 /F`,
           try: "شغّل سيرفر على 3000 واقفله بالطريقة دي.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل ملف [[net.txt]] فيه ناتج netstat ده (سطر لكل اتصال): [[0.0.0.0:3000 LISTENING 8216]] و [[0.0.0.0:30001 LISTENING 9120]] و [[127.0.0.1:59370 → 127.0.0.1:3000 TIME_WAIT 0]] و [[[::]:3000 LISTENING 8216]] (بنفس أعمدة netstat). قبل ما تشغّل: [[findstr :3000 net.txt]] هيطبع كام سطر؟ وبعدين [[findstr /r /c:":3000 .*LISTENING" net.txt]]؟`, done: R`الأول طبع ٤ سطور، ومنهم سيرفر تاني خالص على [[30001]] واتصال [[TIME_WAIT]]. التاني طبع سطرين بس، الاتنين [[LISTENING]] ورقمهم [[8216]] (IPv4 و IPv6 لنفس السيرفر). المسافة بعد [[:3000]] في الـ regex هي اللي شالت [[30001]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت «اقفل اللي على 3000»: [[for /f "tokens=5" %%p in ('netstat -ano ^| findstr :3000') do taskkill /PID %%p /F]]. جرّبه على [[net.txt]] بـ [[echo would kill %%p]] بدل [[taskkill]] (و [[findstr :3000 net.txt]] بدل netstat). هيقفل مين؟`, done: R`طبع [[would kill 8216]] و [[would kill 9120]] و [[would kill 0]] و [[would kill 8216]]: كان هيقفل سيرفر تاني بريء على 30001، ويحاول يقفل PID صفر ([[taskkill /PID 0 /F]] بيرد [[ERROR: The process with PID 0 could not be terminated.]]). بعد التصليح بـ [[findstr /r /c:":3000 .*LISTENING"]] طبع [[8216]] بس (مرتين، فمش مشكلة).` },
-            { lvl: 'سريع', t: R`**قارن وقيس:** شغّل [[netstat -an]] مرة و [[netstat -a]] (من غير [[-n]]) مرة، واحسب الوقت (مثلًا [[echo %time%]] قبل وبعد، أو [[Measure-Command]] من PowerShell).`, done: R`على جهاز التجربة [[-an]] خلص في حوالي [[39]] ميلي ثانية و [[-a]] أخد حوالي [[236]] ثانية (قرب ٤ دقايق)، لأنه بيسأل الـ DNS عن اسم كل عنوان. فـ [[-n]] مش رفاهية: من غيرها الأمر بيبان إنه معلّق.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[who-port.bat PORT]]: بيدوّر على سطر [[LISTENING]] للبورت ده بس، ولكل واحد يطبع الـ PID واسم البرنامج من [[tasklist /fi "pid eq ..." /fo csv /nh]]. من غير بورت يطبع طريقة الاستخدام ويخرج بـ [[2]]، ولو محدش ماسكه يقول كده ويخرج بـ [[1]].`, done: R`[[call who-port.bat]] طبع [[usage: who-port PORT]] و [[errorlevel]] [[2]]، و [[call who-port.bat 4322]] (بورت فاضي) طبع [[nobody listens on 4322]] و [[errorlevel]] [[1]]، وعلى سيرفر شغال بيطبع سطر زي [[port 3000  pid 8216  node.exe]] (سطرين لو سامع على IPv4 و IPv6).` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[netstat /?]]: أنهي option بيرتّب العمليات حسب عدد البورتات اللي ماسكاها؟ وأنهي واحد بيطبع اسم البرنامج بدل ما تروح لـ tasklist؟ جرّب التاني من CMD عادي.`, done: R`[[-c]] بيطبع جدول [[Port Consumption]] بأعمدة [[Proto]] و [[PID]] و [[NumberOfPorts]]. و [[-b]] من CMD عادي رد [[The requested operation requires elevation.]] و [[errorlevel]] [[1]]، فاسم البرنامج يا إما من نافذة أدمن يا إما من [[tasklist /fi "pid eq ..."]].` },
-            { lvl: 'تحدي', t: R`**اشرحها:** زميلك شاف [[TCP 127.0.0.1:59370 127.0.0.1:3000 TIME_WAIT 0]] وعايز يقفل PID صفر عشان «ده اللي ماسك البورت». اكتبله ٣ سطور: إيه الاتصال ده، وليه PID صفر، وهو المفروض يعمل إيه.`, done: R`السطور فيها: ده اتصال قديم خلص (البورت [[3000]] في العمود البعيد مش المحلي)، وPID صفر معناه ملوش صاحب والنظام بيستنى شوية قبل ما ينساه، والمطلوب سطر [[LISTENING]] اللي فيه [[:3000]] في العمود الأول بس.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل ملف [[net.txt]] فيه ناتج netstat ده (سطر لكل اتصال): [[0.0.0.0:3000 LISTENING 8216]] و [[0.0.0.0:30001 LISTENING 9120]] و [[127.0.0.1:59370 → 127.0.0.1:3000 TIME_WAIT 0]] و [[[::]:3000 LISTENING 8216]] (بنفس أعمدة netstat). قبل ما تشغّل: [[findstr :3000 net.txt]] هيطبع كام سطر؟ وبعدين [[findstr /r /c:":3000 .*LISTENING" net.txt]]؟`, done: R`الأول طبع ٤ سطور، ومنهم سيرفر تاني خالص على [[30001]] واتصال [[TIME_WAIT]]. التاني طبع سطرين بس، الاتنين [[LISTENING]] ورقمهم [[8216]] (IPv4 و IPv6 لنفس السيرفر). المسافة بعد [[:3000]] في الـ regex هي اللي شالت [[30001]].`, sol: R`~~~text net.txt
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
+  TCP    0.0.0.0:30001          0.0.0.0:0              LISTENING       9120
+  TCP    127.0.0.1:59370        127.0.0.1:3000         TIME_WAIT       0
+  TCP    [::]:3000              [::]:0                 LISTENING       8216
+~~~
+
+~~~cmd
+findstr :3000 net.txt
+findstr /r /c:":3000 .*LISTENING" net.txt
+~~~
+
+~~~text الناتج
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
+  TCP    0.0.0.0:30001          0.0.0.0:0              LISTENING       9120
+  TCP    127.0.0.1:59370        127.0.0.1:3000         TIME_WAIT       0
+  TCP    [::]:3000              [::]:0                 LISTENING       8216
+---
+  TCP    0.0.0.0:3000           0.0.0.0:0              LISTENING       8216
+  TCP    [::]:3000              [::]:0                 LISTENING       8216
+~~~
+
+[[:3000]] لوحدها جزء من [[:30001]]، وموجودة كمان في العمود البعيد بتاع [[TIME_WAIT]]. الـ regex [[":3000 .*LISTENING"]] فيه ٣ شروط: [[:3000]] وبعدها **مسافة** (فالبورت خلص)، وبعدين أي حاجة، وبعدين [[LISTENING]] (سيرفر سامع مش اتصال). والـ [[/c:]] عشان المسافة متقسمش النمط. السطرين الباقيين لنفس السيرفر (IPv4 و IPv6).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** سكربت «اقفل اللي على 3000»: [[for /f "tokens=5" %%p in ('netstat -ano ^| findstr :3000') do taskkill /PID %%p /F]]. جرّبه على [[net.txt]] بـ [[echo would kill %%p]] بدل [[taskkill]] (و [[findstr :3000 net.txt]] بدل netstat). هيقفل مين؟`, done: R`طبع [[would kill 8216]] و [[would kill 9120]] و [[would kill 0]] و [[would kill 8216]]: كان هيقفل سيرفر تاني بريء على 30001، ويحاول يقفل PID صفر ([[taskkill /PID 0 /F]] بيرد [[ERROR: The process with PID 0 could not be terminated.]]). بعد التصليح بـ [[findstr /r /c:":3000 .*LISTENING"]] طبع [[8216]] بس (مرتين، فمش مشكلة).`, sol: R`~~~cmd
+for /f "tokens=5" %p in ('findstr :3000 net.txt') do @echo would kill %p
+for /f "tokens=5" %p in ('findstr /r /c:":3000 .*LISTENING" net.txt') do @echo would kill %p
+~~~
+
+~~~text الناتج
+would kill 8216
+would kill 9120
+would kill 0
+would kill 8216
+---
+would kill 8216
+would kill 8216
+~~~
+
+(في سطر الأوامر [[%p]] بعلامة واحدة، وفي ملف [[.bat]] [[%%p]].) النسخة الأولى كانت هتقفل سيرفر بريء على [[30001]] وتحاول تقفل PID صفر ([[taskkill /PID 0 /F]] بيرد [[ERROR: The process with PID 0 could not be terminated.]]). التجربة بـ [[echo would kill]] على ملف عينة هي الطريقة الآمنة: بتشوف هيقفل مين قبل ما تخلّيه يقفل. ولو عايز من غير تكرار شوف [[kill-port.bat]] في مشاريع الوحدة.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** شغّل [[netstat -an]] مرة و [[netstat -a]] (من غير [[-n]]) مرة، واحسب الوقت (مثلًا [[echo %time%]] قبل وبعد، أو [[Measure-Command]] من PowerShell).`, done: R`على جهاز التجربة [[-an]] خلص في حوالي [[39]] ميلي ثانية و [[-a]] أخد حوالي [[236]] ثانية (قرب ٤ دقايق)، لأنه بيسأل الـ DNS عن اسم كل عنوان. فـ [[-n]] مش رفاهية: من غيرها الأمر بيبان إنه معلّق.`, sol: R`~~~powershell
+(Measure-Command { netstat -an | Out-Null }).TotalMilliseconds
+(Measure-Command { netstat -a | Out-Null }).TotalSeconds
+~~~
+
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
+52.5995
+326.4982421
+~~~
+
+[[-an]] خلص في ٥٢ ميلي ثانية، و [[-a]] أخد ٣٢٦ ثانية (أكتر من ٥ دقايق). الفرق كله إن [[-a]] من غير [[-n]] بيحاول يجيب اسم كل عنوان وبورت من الـ DNS، وكل عنوان ملوش اسم بيستنى timeout. الرقم بيفرق من جهاز لجهاز ومن شبكة لشبكة (مرة قبل كده على نفس الجهاز كانت حوالي ٤ دقايق)، بس دايمًا أبطأ بكتير. القاعدة: [[netstat -ano]] دايمًا.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[who-port.bat PORT]]: بيدوّر على سطر [[LISTENING]] للبورت ده بس، ولكل واحد يطبع الـ PID واسم البرنامج من [[tasklist /fi "pid eq ..." /fo csv /nh]]. من غير بورت يطبع طريقة الاستخدام ويخرج بـ [[2]]، ولو محدش ماسكه يقول كده ويخرج بـ [[1]].`, done: R`[[call who-port.bat]] طبع [[usage: who-port PORT]] و [[errorlevel]] [[2]]، و [[call who-port.bat 4322]] (بورت فاضي) طبع [[nobody listens on 4322]] و [[errorlevel]] [[1]]، وعلى سيرفر شغال بيطبع سطر زي [[port 3000  pid 8216  node.exe]] (سطرين لو سامع على IPv4 و IPv6).`, sol: R`~~~bat who-port.bat
+@echo off
+rem who-port.bat PORT : who is LISTENING on this port (PID + program)
+setlocal
+if "%~1"=="" (echo usage: who-port PORT & exit /b 2)
+set "FOUND="
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":%~1 .*LISTENING"') do (
+  set "FOUND=1"
+  for /f "tokens=1 delims=," %%n in ('tasklist /fi "pid eq %%p" /fo csv /nh') do echo port %~1  pid %%p  %%~n
+)
+if not defined FOUND (echo nobody listens on %~1 & exit /b 1)
+exit /b 0
+~~~
+
+شغّلت سيرفر تجربة بـ node على 8000 ([[node srv.js 8000]]، فيه [[http.createServer]] بسطر):
+
+~~~text الناتج: who-port.bat، ثم 4322، ثم 8000
+usage: who-port PORT
+nobody listens on 4322
+port 8000  pid 17648  node.exe
+port 8000  pid 17648  node.exe
+~~~
+
+بأكواد 2 و 1 و 0. السطرين لنفس العملية لأنها سامعة على IPv4 و IPv6.
+
+- [[^|]] جوه [[for /f]] عشان الـ pipe يتبعت للأمر.
+- [[%~1]] في الـ regex بيحط البورت.
+- [[tokens=1 delims=,]] من الـ CSV بياخد اسم البرنامج، و [[%%~n]] بيشيل التنصيص.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[netstat /?]]: أنهي option بيرتّب العمليات حسب عدد البورتات اللي ماسكاها؟ وأنهي واحد بيطبع اسم البرنامج بدل ما تروح لـ tasklist؟ جرّب التاني من CMD عادي.`, done: R`[[-c]] بيطبع جدول [[Port Consumption]] بأعمدة [[Proto]] و [[PID]] و [[NumberOfPorts]]. و [[-b]] من CMD عادي رد [[The requested operation requires elevation.]] و [[errorlevel]] [[1]]، فاسم البرنامج يا إما من نافذة أدمن يا إما من [[tasklist /fi "pid eq ..."]].`, sol: R`~~~cmd
+netstat /?
+netstat -c
+netstat -b
+echo %errorlevel%
+~~~
+
+~~~text الناتج (مقتطف من /? وأول سطور -c)
+  -b            Displays the executable involved in creating each connection or
+                listening port. ...
+                ... Note that this option
+                can be time-consuming and will fail unless you have sufficient
+                permissions.
+  -c            Displays a list of processes sorted by the number of TCP or UDP
+                ports currently consumed.
+
+Port Consumption
+
+  Proto  PID       NumberOfPorts
+  TCP    17220     70
+  TCP    0         17
+The requested operation requires elevation.
+1
+~~~
+
+[[-c]] بيرتّب العمليات بعدد البورتات (مفيد لو برنامج بيسرّب اتصالات)، و [[-b]] بيحتاج أدمن. ملحوظة: [[netstat /? | findstr ...]] مفلترش حاجة وطبع الـ help كله: الـ help بيطلع على stream الأخطاء ([[netstat /? 2>nul | find /c /v ""]] طبع 0)، فلازم [[netstat /? 2>&1 | findstr ...]].` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك شاف [[TCP 127.0.0.1:59370 127.0.0.1:3000 TIME_WAIT 0]] وعايز يقفل PID صفر عشان «ده اللي ماسك البورت». اكتبله ٣ سطور: إيه الاتصال ده، وليه PID صفر، وهو المفروض يعمل إيه.`, done: R`السطور فيها: ده اتصال قديم خلص (البورت [[3000]] في العمود البعيد مش المحلي)، وPID صفر معناه ملوش صاحب والنظام بيستنى شوية قبل ما ينساه، والمطلوب سطر [[LISTENING]] اللي فيه [[:3000]] في العمود الأول بس.`, sol: R`~~~text الرد
+1) ده مش سيرفر: ده اتصال قديم خلص. البرنامج اللي على 59370 (عندك) كلّم السيرفر على 3000، و 3000 هنا في العمود التالت (البعيد)، مش التاني (المحلي).
+2) TIME_WAIT معناها الاتصال اتقفل والنظام سايبه شوية (دقيقة أو اتنين) عشان أي باكت متأخرة متتلخبطش، و PID صفر لأنه ملوش برنامج صاحب دلوقتي: النظام نفسه ماسكه، وهيختفي لوحده.
+3) اللي ماسك البورت هو سطر LISTENING اللي فيه :3000 في العمود المحلي: netstat -ano | findstr /r /c:":3000 .*LISTENING"، وتقفل الـ PID اللي في آخره (لو صفر أو 4 متقربش).
+~~~
+
+[[taskkill /PID 0 /F]] نفسه بيرد [[ERROR: The process with PID 0 could not be terminated.]] و [[Reason: This is critical system process.]] (جربناه في درس [[tasklist / taskkill]])، فالمحاولة ملهاش أي أثر غير إنها بتضيّع وقته.` },
           ],
           deep: {
             why: R`السيرفر مش راضي يقوم ويقول EADDRINUSE أو port 3000 in use. netstat بيوريك أنهي برنامج (برقمه) ماسك البورت، وبعدها taskkill يقفله. زي [[ss -tlnp]] في لينكس.`,
@@ -330,11 +925,101 @@ start https://github.com
 start "" "C:\Program Files\Git\git-bash.exe"`,
           try: "افتح الفولدر الحالي في Explorer.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في ملف [[.bat]]: [[ver >nul]] (عشان errorlevel يبقى صفر)، وبعدين [[start "" /b cmd /c exit 7]] و [[echo %errorlevel%]]، وبعدين نفس السطر بـ [[/wait]]. الرقمين هيبقوا كام؟`, done: R`من غير [[/wait]] طبع [[0]]: [[start]] نجح إنه **يشغّل**، ومستناش يعرف النتيجة. مع [[/wait]] طبع [[7]]. فلو سكربتك بيقرر على نتيجة أمر، لازم [[/wait]] (أو [[call]] لو ملف batch).` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك كتب في سكربت [[start "C:\my tools\app.exe"]] والبرنامج مبيفتحش، وبتفتح بداله نافذة CMD فاضية. صلّح السطر، واكتب ليه.`, done: R`السطر بقى [[start "" "C:\my tools\app.exe"]]، والسبب مكتوب: أول حاجة بين علامات تنصيص [[start]] بياخدها عنوان النافذة. (السلوك ده من توثيق [[start]] على Microsoft Learn، والدرس مجرّبهوش عشان مبيفتحش نوافذ على الجهاز.)` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[start /?]] لاقي الـ option اللي بيحدد الفولدر اللي البرنامج يشتغل منه، وجرّبه: [[start "" /b /wait /d "%TEMP%" cmd /c cd]]. وبعدين جرّبه بفولدر مش موجود.`, done: R`[[/d]]: طبع مسار الـ TEMP بتاعك (زي [[C:\Users\ali\AppData\Local\Temp]]) مع إن السكربت نفسه في فولدر تاني. والفولدر المش موجود طبع [[The current directory is invalid.]] و [[errorlevel]] مش صفر. ولقيت كمان [[/min]] و [[/max]] و [[/low]] و [[/high]] للأولوية.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** [[dev.bat]] بيشغّل «سيرفر» بياخد ٢ ثانية يقوم: [[start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & echo server ready"]]، والسطر اللي بعده [[echo opening browser]] (مكان [[start http://localhost:3000]]). شغّله واكتب الترتيب.`, done: R`اتطبع [[opening browser]] الأول وبعده بثانيتين [[server ready]]: المتصفح كان هيفتح على سيرفر لسه مقامش (والصفحة تقول refused). فهمت إن [[start]] مبيستناش، والحل إنك تستنى لحد ما السيرفر يرد (loop بـ [[curl.exe -s]] أو [[ping -n 2]] كـ sleep) قبل ما تفتح المتصفح.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[par.bat]] بيشغّل ٣ شغلانات بالتوازي بـ [[start "" /b cmd /c "ping -n 4 127.0.0.1 >nul & echo ok>job%%j.done"]] جوه [[for %%j in (1 2 3)]]، ويستنى في loop لحد ما الـ ٣ ملفات [[job*.done]] يبقوا موجودين، ويطبع وقت البداية والنهاية، ويمسح الملفات في الآخر.`, done: R`طبع [[all 3 jobs done  start=18:47:35.04 end=18:47:38.14]]: حوالي ٣ ثواني، مش ٩ (كل شغلانة ٣ ثواني لوحدها). ولو شغلته مرتين ورا بعض بيشتغل عادي لأنه بيمسح [[job*.done]] في الأول والآخر.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في ملف [[.bat]]: [[ver >nul]] (عشان errorlevel يبقى صفر)، وبعدين [[start "" /b cmd /c exit 7]] و [[echo %errorlevel%]]، وبعدين نفس السطر بـ [[/wait]]. الرقمين هيبقوا كام؟`, done: R`من غير [[/wait]] طبع [[0]]: [[start]] نجح إنه **يشغّل**، ومستناش يعرف النتيجة. مع [[/wait]] طبع [[7]]. فلو سكربتك بيقرر على نتيجة أمر، لازم [[/wait]] (أو [[call]] لو ملف batch).`, sol: R`~~~bat s1.bat
+@echo off
+ver >nul
+start "" /b cmd /c exit 7
+echo rc=%errorlevel%
+ver >nul
+start "" /b /wait cmd /c exit 7
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+rc=0
+rc=7
+~~~
+
+من غير [[/wait]] الكود بتاع [[start]] نفسه: «عرفت أشغّله»، والأمر لسه شغال أو ما بدأش. مع [[/wait]] بيستنى وبيرجّع كود الأمر. و [[ver >nul]] قبل كل واحد بيصفّر [[errorlevel]] عشان الـ 0 تبقى من [[start]] مش من حاجة قبلها.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** زميلك كتب في سكربت [[start "C:\my tools\app.exe"]] والبرنامج مبيفتحش، وبتفتح بداله نافذة CMD فاضية. صلّح السطر، واكتب ليه.`, done: R`السطر بقى [[start "" "C:\my tools\app.exe"]]، والسبب مكتوب: أول حاجة بين علامات تنصيص [[start]] بياخدها عنوان النافذة. (السلوك ده من توثيق [[start]] على Microsoft Learn، والدرس مجرّبهوش عشان مبيفتحش نوافذ على الجهاز.)`, sol: R`~~~cmd
+start "" "C:\my tools\app.exe"
+~~~
+
+أول نص بين علامات تنصيص بعد [[start]] هو **عنوان النافذة**. فالسطر الغلط اتقري «افتح نافذة عنوانها [[C:\my tools\app.exe]]» ومفيش أمر، و [[start]] من غير أمر بيفتح [[cmd]] جديد. الحل [[""]] عنوان فاضي في الأول دايمًا.
+
+السلوك ده موثّق في [[start /?]] وعلى Microsoft Learn. وعشان أشوفه من غير ما أفتح نوافذ، جرّبته بـ [[/b]] (في نفس الكونسول) و [[< nul]] عشان الـ cmd الجديد يخلص لوحده:
+
+~~~cmd
+start "C:\Program Files\Git\cmd\git.exe" /b /wait < nul
+echo ----
+start "" /b /wait "C:\Program Files\Git\cmd\git.exe" --version
+~~~
+
+~~~text الناتج
+Microsoft Windows [Version 10.0.26300.10253]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\lab>----
+git version 2.56.1.windows.2
+~~~
+
+الأولى فتحت cmd جديد (البانر والـ prompt) ومشغّلتش git خالص، والتانية شغّلته.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[start /?]] لاقي الـ option اللي بيحدد الفولدر اللي البرنامج يشتغل منه، وجرّبه: [[start "" /b /wait /d "%TEMP%" cmd /c cd]]. وبعدين جرّبه بفولدر مش موجود.`, done: R`[[/d]]: طبع مسار الـ TEMP بتاعك (زي [[C:\Users\ali\AppData\Local\Temp]]) مع إن السكربت نفسه في فولدر تاني. والفولدر المش موجود طبع [[The current directory is invalid.]] و [[errorlevel]] مش صفر. ولقيت كمان [[/min]] و [[/max]] و [[/low]] و [[/high]] للأولوية.`, sol: R`~~~bat s3.bat
+@echo off
+start "" /b /wait /d "%TEMP%" cmd /c cd
+echo rc=%errorlevel%
+start "" /b /wait /d "C:\nosuchdir" cmd /c cd
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+C:\Users\ali\AppData\Local\Temp
+rc=0
+The current directory is invalid.
+rc=9084
+~~~
+
+[[/d path]] بيحدد الفولدر اللي البرنامج بيبدأ فيه (مهم لبرامج بتدوّر على ملفات جنبها زي [[.env]]). والفولدر المش موجود ملوش رسالة واضحة: [[The current directory is invalid.]] وكود غريب (9084)، فافحص [[if exist "%D%\"]] قبلها. ومن سطر الاستخدام:
+
+~~~text start /?
+START ["title"] [/D path] [/I] [/MIN] [/MAX] [/SEPARATE | /SHARED]
+      [/LOW | /NORMAL | /HIGH | /REALTIME | /ABOVENORMAL | /BELOWNORMAL]
+~~~` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** [[dev.bat]] بيشغّل «سيرفر» بياخد ٢ ثانية يقوم: [[start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & echo server ready"]]، والسطر اللي بعده [[echo opening browser]] (مكان [[start http://localhost:3000]]). شغّله واكتب الترتيب.`, done: R`اتطبع [[opening browser]] الأول وبعده بثانيتين [[server ready]]: المتصفح كان هيفتح على سيرفر لسه مقامش (والصفحة تقول refused). فهمت إن [[start]] مبيستناش، والحل إنك تستنى لحد ما السيرفر يرد (loop بـ [[curl.exe -s]] أو [[ping -n 2]] كـ sleep) قبل ما تفتح المتصفح.`, sol: R`~~~bat dev.bat
+@echo off
+start "" /b cmd /c "ping -n 3 127.0.0.1 >nul & echo server ready"
+echo opening browser
+ping -n 4 127.0.0.1 >nul
+~~~
+
+~~~text الناتج
+opening browser
+server ready
+~~~
+
+[[opening browser]] الأول لأن [[start]] رجع فورًا والسيرفر لسه «بيقوم». لو كان مكانها [[start http://localhost:3000]] كانت الصفحة هتقول «refused». الحل إنك تستنى لحد ما السيرفر يبقى [[LISTENING]] فعلًا (loop على [[netstat -ano | findstr]] أو [[curl.exe -s]]، بحد أقصى)، وده بالظبط اللي [[dev-up.bat]] بيعمله في مشاريع الوحدة. وآخر [[ping -n 4]] في السكربت بس عشان السكربت ميخلصش قبل ما الـ [[server ready]] تتطبع.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[par.bat]] بيشغّل ٣ شغلانات بالتوازي بـ [[start "" /b cmd /c "ping -n 4 127.0.0.1 >nul & echo ok>job%%j.done"]] جوه [[for %%j in (1 2 3)]]، ويستنى في loop لحد ما الـ ٣ ملفات [[job*.done]] يبقوا موجودين، ويطبع وقت البداية والنهاية، ويمسح الملفات في الآخر.`, done: R`طبع [[all 3 jobs done  start=18:47:35.04 end=18:47:38.14]]: حوالي ٣ ثواني، مش ٩ (كل شغلانة ٣ ثواني لوحدها). ولو شغلته مرتين ورا بعض بيشتغل عادي لأنه بيمسح [[job*.done]] في الأول والآخر.`, sol: R`~~~bat par.bat
+@echo off
+rem par.bat: 3 jobs in parallel, wait for all, show start/end time
+setlocal
+del job*.done 2>nul
+set "T0=%time%"
+for %%j in (1 2 3) do start "" /b cmd /c "ping -n 4 127.0.0.1 >nul & echo ok>job%%j.done"
+:wait
+ping -n 2 127.0.0.1 >nul
+for %%j in (1 2 3) do if not exist job%%j.done goto wait
+echo all 3 jobs done  start=%T0% end=%time%
+del job*.done
+~~~
+
+~~~text الناتج (مرتين، بـ ::1 بدل 127.0.0.1)
+all 3 jobs done  start= 4:10:56.51 end= 4:10:59.63
+all 3 jobs done  start= 4:10:59.70 end= 4:11:02.82
+~~~
+
+٣ ثواني للتلاتة، يعني اشتغلوا مع بعض (كل واحدة ٣ ثواني لوحدها، فورا بعض = ٩). و [[del job*.done]] في الأول والآخر بيخلي التشغيلة التانية متلاقيش ملفات قديمة وتفتكر إن الشغل خلص.
+
+**فخ حقيقي ظهر في التجربة:** بـ [[127.0.0.1]] زي ما هو مكتوب، التشغيلة أخدت ٢٧ ثانية. [[ping -n 2 127.0.0.1]] لوحده طبع [[Request timed out.]] مرتين وأخد ٩ ثواني: برنامج VPN على الجهاز كان بيبلع الـ ping لـ IPv4 loopback، و [[ping ::1]] رد عادي. يعني «[[ping]] كـ sleep» بيعتمد على إن الـ ping يرد. ولما يقع في timeout، [[-n N]] بقت N×4 ثواني تقريبًا. فلو الوقت مهم جرّب [[ping -n 2 127.0.0.1]] الأول. (والتوازي ظاهر برضه في الـ ٢٧ ثانية: ورا بعض كانت هتبقى فوق ٥٤.)` },
           ],
           deep: {
             why: R`سكربت عايز يفتح المتصفح على localhost بعد ما السيرفر يقوم، أو يفتح فولدر الناتج في Explorer، أو يشغّل سيرفر في نافذة لوحده ويكمّل. start بيعمل كل ده ومش بيستنى البرنامج يخلص. زي xdg-open في لينكس و open في الماك.`,
@@ -472,12 +1157,100 @@ ftype JSFile
 assoc .nosuch`,
           try: R`اعرف [[.bat]] و [[.cmd]] و [[.js]] و [[.vbs]] مربوطين بإيه، ولكل واحد اعرف أمر الفتح بـ [[ftype]]. أنهي واحد فيهم «خطر» لو حد بعتلك ملف بيه في إيميل؟`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[assoc .bat]] و [[ftype batfile]] و [[assoc .exe]] و [[ftype exefile]]. قبل ما تشغّل: إيه اللي جوه أمر الفتح بتاع ملف [[.exe]]؟`, done: R`[[.bat=batfile]] و [[batfile="%1" %*]] و [[.exe=exefile]] و [[exefile="%1" %*]]: الاتنين «شغّل الملف نفسه وابعتله الـ arguments». مفيش برنامج تاني بيفتحهم، وده الفرق بينهم وبين [[.txt]].` },
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[assoc .nosuch]] و [[ftype nosuchtype]]، وبعد كل واحد [[echo %errorlevel%]]. وبعدين [[assoc txt]] (من غير نقطة).`, done: R`[[File association not found for extension .nosuch]] بكود [[1]]، و [[File type 'nosuchtype' not found or no open command associated with it.]] بكود [[2]]، و [[assoc txt]] قال [[File association not found for extension txt]] بكود [[1]]: النقطة جزء من الاسم. والحروف مش فارقة: [[assoc .TXT]] طبع [[.TXT=txtfilelegacy]].` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** كام امتداد مربوط عندك؟ وكام نوع ليه أمر فتح؟ [[assoc | find /c "="]] و [[ftype | find /c "="]]. وبعدين لاقي كل الأنواع اللي بتفتح بـ notepad: [[ftype | findstr /i notepad]].`, done: R`طلعلك رقمين (على جهاز التجربة [[580]] و [[619]]: الأنواع أكتر من الامتدادات لأن فيه أنواع بتتستخدم من غير امتداد). وسطور notepad زي [[scriptletfile="C:\Windows\System32\NOTEPAD.EXE" "%1"]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تعرف [[.md]] مربوط بإيه: [[assoc | findstr /i /b ".md"]]. طلعلك سطر لامتداد تاني خالص. ليه؟ وصلّح.`, done: R`[[findstr]] من غير [[/c:]] بيدوّر على [[.md]] في **أول** السطر، فطلّع كمان [[.mdp=...]] (أي امتداد بيبدأ بـ md). [[assoc | findstr /i /b /c:".md="]] بيدوّر على الامتداد بالظبط، ولو مش مربوط بيرجّع [[errorlevel]] [[1]] ومبيطبعش حاجة. أو أسهل: [[assoc .md]].` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[echo console.log("hi from node")> hello.js]]، وبعدين [[cscript //nologo hello.js]] (ده نفس Windows Script Host اللي [[JSFile]] مربوط بيه، بس بيطبع في الكونسول بدل نافذة)، وبعدين [[node hello.js]]. وبص على [[echo %PATHEXT%]].`, done: R`[[cscript]] طبع [[hello.js(1, 1) JavaScript runtime error: 'console' is undefined]]، و [[node]] طبع [[hi from node]]. و [[PATHEXT]] فيه [[.JS]]، يعني لو كتبت [[hello]] بس في الفولدر ده (أو دُست دبل كليك) هيشتغل بـ WScript مش node. عشان كده دايمًا اكتب [[node hello.js]] صريحة.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** ليه [[assoc .txt]] بيقول [[txtfilelegacy]] و [[ftype txtfilelegacy]] بيقول مفيش أمر فتح، والملف بيفتح عادي؟ دوّر بـ [[reg query]] (قراية بس): [[reg query HKLM\Software\Classes\.txt /ve]] و [[reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt\UserChoice /v ProgId]].`, done: R`الأول طبع [[(Default)    REG_SZ    txtfilelegacy]] (ده اللي [[assoc]] بيقراه)، والتاني طبع [[ProgId    REG_SZ    AppX...]] (اختيار اليوزر لـ Notepad الجديد). فهمت إن [[assoc]] بيوريك ربط النظام القديم، والـ UserChoice هو اللي بيكسب، وده بيتغيّر من Settings ‹ Default apps مش من CMD.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[assoc .bat]] و [[ftype batfile]] و [[assoc .exe]] و [[ftype exefile]]. قبل ما تشغّل: إيه اللي جوه أمر الفتح بتاع ملف [[.exe]]؟`, done: R`[[.bat=batfile]] و [[batfile="%1" %*]] و [[.exe=exefile]] و [[exefile="%1" %*]]: الاتنين «شغّل الملف نفسه وابعتله الـ arguments». مفيش برنامج تاني بيفتحهم، وده الفرق بينهم وبين [[.txt]].`, sol: R`~~~cmd
+assoc .bat & ftype batfile & assoc .exe & ftype exefile
+~~~
+
+~~~text الناتج
+.bat=batfile
+batfile="%1" %*
+.exe=exefile
+exefile="%1" %*
+~~~
+
+[[assoc]] بيربط الامتداد بـ «نوع»، و [[ftype]] بيقول النوع بيتفتح بإيه. [["%1" %*]] = «شغّل الملف نفسه ([[%1]]) وابعتله الـ arguments ([[%*]])»، يعني دبل كليك على [[.bat]] أو [[.exe]] = تشغيل كود. أما [[.txt]] فبيتفتح ببرنامج تاني (notepad)، والملف نفسه مبيشتغلش.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[assoc .nosuch]] و [[ftype nosuchtype]]، وبعد كل واحد [[echo %errorlevel%]]. وبعدين [[assoc txt]] (من غير نقطة).`, done: R`[[File association not found for extension .nosuch]] بكود [[1]]، و [[File type 'nosuchtype' not found or no open command associated with it.]] بكود [[2]]، و [[assoc txt]] قال [[File association not found for extension txt]] بكود [[1]]: النقطة جزء من الاسم. والحروف مش فارقة: [[assoc .TXT]] طبع [[.TXT=txtfilelegacy]].`, sol: R`~~~bat a2.bat
+@echo off
+assoc .nosuch
+echo rc=%errorlevel%
+ftype nosuchtype
+echo rc=%errorlevel%
+assoc txt
+echo rc=%errorlevel%
+assoc .TXT
+~~~
+
+~~~text الناتج
+File association not found for extension .nosuch
+rc=1
+File type 'nosuchtype' not found or no open command associated with it.
+rc=2
+File association not found for extension txt
+rc=1
+.TXT=txtfilelegacy
+~~~
+
+الكودين مختلفين (1 و 2) فتقدر تفرّق في سكربت. [[assoc txt]] من غير نقطة بيدوّر على امتداد اسمه [[txt]] حرفيًا ومش هيلاقيه. والحروف مش فارقة، بس [[assoc]] بيرجّع الاسم بالشكل اللي انت كتبته ([[.TXT]]).` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** كام امتداد مربوط عندك؟ وكام نوع ليه أمر فتح؟ [[assoc | find /c "="]] و [[ftype | find /c "="]]. وبعدين لاقي كل الأنواع اللي بتفتح بـ notepad: [[ftype | findstr /i notepad]].`, done: R`طلعلك رقمين (على جهاز التجربة [[580]] و [[619]]: الأنواع أكتر من الامتدادات لأن فيه أنواع بتتستخدم من غير امتداد). وسطور notepad زي [[scriptletfile="C:\Windows\System32\NOTEPAD.EXE" "%1"]].`, sol: R`~~~cmd
+assoc | find /c "="
+ftype | find /c "="
+ftype | findstr /i notepad
+~~~
+
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
+579
+625
+scriptletfile="C:\Windows\System32\NOTEPAD.EXE" "%1"
+Windows.CompositeFont="%SystemRoot%\System32\notepad.exe" "%1"
+~~~
+
+الأنواع ([[625]]) أكتر من الامتدادات ([[579]]) لأن فيه أنواع مش مربوطة بامتداد بتستخدمها البرامج من جوه. و [[find /c "="]] بيعدّ السطور اللي فيها [[=]]، وكل سطر في الاتنين شكله [[اسم=قيمة]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز تعرف [[.md]] مربوط بإيه: [[assoc | findstr /i /b ".md"]]. طلعلك سطر لامتداد تاني خالص. ليه؟ وصلّح.`, done: R`[[findstr]] من غير [[/c:]] بيدوّر على [[.md]] في **أول** السطر، فطلّع كمان [[.mdp=...]] (أي امتداد بيبدأ بـ md). [[assoc | findstr /i /b /c:".md="]] بيدوّر على الامتداد بالظبط، ولو مش مربوط بيرجّع [[errorlevel]] [[1]] ومبيطبعش حاجة. أو أسهل: [[assoc .md]].`, sol: R`~~~bat a4.bat
+@echo off
+assoc | findstr /i /b ".md"
+assoc | findstr /i /b /c:".md="
+echo rc=%errorlevel%
+assoc .md
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+.mdp=...
+rc=1
+File association not found for extension .md
+rc=1
+~~~
+
+(خبّيت اسم البرنامج اللي ماسك [[.mdp]] على جهاز التجربة.) [[/b ".md"]] = «السطر بيبدأ بـ [[.md]]»، و [[.mdp]] بيبدأ بيها برضه. [[=]] في آخر النمط بيقفل الامتداد: [[.md=]] بس. وعلى جهاز التجربة [[.md]] مش مربوط خالص، والطريقتين قالوا كده بكود 1. [[assoc .md]] أوضح وأقصر.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[echo console.log("hi from node")> hello.js]]، وبعدين [[cscript //nologo hello.js]] (ده نفس Windows Script Host اللي [[JSFile]] مربوط بيه، بس بيطبع في الكونسول بدل نافذة)، وبعدين [[node hello.js]]. وبص على [[echo %PATHEXT%]].`, done: R`[[cscript]] طبع [[hello.js(1, 1) JavaScript runtime error: 'console' is undefined]]، و [[node]] طبع [[hi from node]]. و [[PATHEXT]] فيه [[.JS]]، يعني لو كتبت [[hello]] بس في الفولدر ده (أو دُست دبل كليك) هيشتغل بـ WScript مش node. عشان كده دايمًا اكتب [[node hello.js]] صريحة.`, sol: R`~~~cmd
+echo console.log("hi from node")> hello.js
+cscript //nologo hello.js
+node hello.js
+echo %PATHEXT%
+~~~
+
+~~~text الناتج
+C:\lab\hello.js(1, 1) JavaScript runtime error: 'console' is undefined
+
+hi from node
+.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL
+~~~
+
+Windows Script Host بيشغّل JScript قديم مفيهوش [[console]]، فنفس الملف اشتغل بـ node وفشل بـ WSH. و [[assoc .js]] = [[JSFile]] و [[ftype JSFile]] = [[C:\Windows\System32\WScript.exe "%1" %*]]، و [[.JS]] في [[PATHEXT]]، فكتابة [[hello]] لوحدها أو دبل كليك بيشغّل WSH مش node. وده كمان سبب إن ملفات [[.js]] في إيميل خطيرة على ويندوز: دبل كليك = تشغيل.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** ليه [[assoc .txt]] بيقول [[txtfilelegacy]] و [[ftype txtfilelegacy]] بيقول مفيش أمر فتح، والملف بيفتح عادي؟ دوّر بـ [[reg query]] (قراية بس): [[reg query HKLM\Software\Classes\.txt /ve]] و [[reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt\UserChoice /v ProgId]].`, done: R`الأول طبع [[(Default)    REG_SZ    txtfilelegacy]] (ده اللي [[assoc]] بيقراه)، والتاني طبع [[ProgId    REG_SZ    AppX...]] (اختيار اليوزر لـ Notepad الجديد). فهمت إن [[assoc]] بيوريك ربط النظام القديم، والـ UserChoice هو اللي بيكسب، وده بيتغيّر من Settings ‹ Default apps مش من CMD.`, sol: R`~~~cmd
+reg query HKLM\Software\Classes\.txt /ve
+reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt\UserChoice /v ProgId
+~~~
+
+~~~text الناتج
+HKEY_LOCAL_MACHINE\Software\Classes\.txt
+    (Default)    REG_SZ    txtfilelegacy
+
+HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.txt\UserChoice
+    ProgId    REG_SZ    AppX4ztfk9wxr86nxmzzq47px0nh0e58b8fw
+~~~
+
+[[assoc]] بيقرا الأول ([[HKLM\Software\Classes]])، و Explorer بيقرا الـ UserChoice الأول لو موجود، وهنا هو Notepad الجديد (تطبيق AppX ليه أمر فتح خاص بيه مش في [[ftype]]). عشان كده الملف بيفتح عادي مع إن [[ftype txtfilelegacy]] بيقول مفيش أمر. والـ UserChoice محمي بـ hash، فبيتغيّر من Settings ‹ Apps ‹ Default apps مش بـ [[assoc]] ولا [[reg add]]. ([[reg query]] قراية بس، ومغيرتش حاجة.)` },
           ],
           deep: {
             why: R`ملف بيتفتح ببرنامج غلط، أو [[start report.pdf]] في سكربت بيفتح حاجة غريبة على جهاز زميلك، أو حد بعتلك [[invoice.js]] وعايز تعرف الدبل كليك عليه هيعمل إيه قبل ما تجرّب. [[assoc]] و [[ftype]] بيردوا في ثانية، ومن غير ما تفتح Settings.`,

@@ -9,12 +9,290 @@ MORE("cmd", [
       use: { prog: R`سكربتات البناء والنشر كلها نسخ ونقل ومسح.`, work: R`نسخ فولدر كبير وقف في النص؟ [[robocopy]] لو اتعاد بينسخ الناقص بس.` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`[[new-project.bat <اسم>]]: هيكل مشروع`, what: R`بيعمل [[<اسم>\src]] و [[public]] و [[logs]] و [[docs]] بـ [[mkdir]]، وملفات [[index.js]] فاضي بـ [[type nul >]] و [[.env]] بسطرين ببلوك أقواس و [[.gitignore]] فيه [[node_modules]] و [[.env]]. من دروس [[mkdir]] و [[type nul / echo >]].`, done: R`[[tree <اسم> /f /a]] بيرسم الهيكل كله، و [[.env]] مفيهوش مسافات في آخر السطور (حجمه = مجموع الحروف + ٢ لكل سطر)، وتشغيله تاني بنفس الاسم بيرفض بكود 1 من غير ما يفضّي أي ملف.` },
-        { lvl: 'صغير', t: R`نضّف بأمان`, what: R`قبل أي [[del]] بنجمة، شغّل نفس الـ pattern بـ [[dir /s /b]] واحفظه في [[to-delete.txt]]، واقراه، وبعدين امسح. وجرّبها على [[*.htm]] في فولدر فيه [[.html]] (درس «del *.htm بيمسح .html كمان»).`, done: R`[[to-delete.txt]] فيه نفس الأسامي اللي [[del /s /q]] طبعها بعد [[Deleted file -]] بالظبط، ولقيت [[page.html]] في اللستة قبل ما يتمسح فغيّرت الـ pattern.` },
-        { lvl: 'متوسط', t: R`نسخة احتياطية بتتحدّث`, what: R`[[robocopy]] من فولدر مشروع لفولدر backup بـ [[/E /XD node_modules .git]]، وشغّله مرتين، وغيّر ملف وشغّله تالت. وبعدين جرّب [[/MIR]] بـ [[/L]] الأول. من درس [[robocopy]] ودرس «robocopy نجح وسكربتك قال فشل».`, done: R`كتبت كود الخروج في كل مرة: 1 ثم 0 ثم 1، و [[/L]] مع [[/MIR]] طبع [[*EXTRA File]] للملفات اللي هتتمسح من غير ما يمسحها، و [[node_modules]] مش في الـ backup ([[dir /s /b backup | findstr node_modules]] فاضي).` },
-        { lvl: 'متوسط', t: R`[[sort-downloads.bat]]: رتّب فولدر`, what: R`بينقل كل نوع لفولدره ([[docs\]] و [[images\]] و [[archives\]] و [[installers\]] لـ [[.exe .msi]])، ويعمل الفولدرات لو مش موجودة، ومبيكتبش فوق ملف موجود بنفس الاسم (يسيبه ويطبع [[skipped: <اسم>]]). من دروس [[move / ren]] و [[mkdir]].`, done: R`كل ملف في فولدره، والملف المكرر فضل مكانه واتطبع اسمه، والتشغيلة التانية مطبعتش ولا error، ومفيش ولا ملف اتحوّل لاسم من غير امتداد (كل هدف بـ [[\]]).` },
-        { lvl: 'كبير', t: R`[[backup.bat]]: باك أب تعتمد عليه`, what: R`[[backup.bat "source" "dest" [dry]]]: بيرفض لو الـ arguments ناقصة أو المصدر مش فولدر (كود 2)، و [[robocopy /MIR /XD node_modules .git /R:1 /W:1 /LOG+:robocopy.log]]، و [[dry]] بيحط [[/L]]، وكود 8 أو أكتر = فشل (كود 1)، وأي حاجة أقل = نجاح (كود 0)، وكل تشغيلة بتكتب سطر في [[backup.log]] فيه التاريخ و OK أو FAIL والكود. بيشتغل مع مسارات فيها مسافات. من دروس [[robocopy]] و [[copy / xcopy]] و [[del / rd]].`, done: R`اتجرّب على مشروع تجربة: من غير arguments كود 2، و [[dry]] سطر [[OK rc=1 /L app -> bk 2]] والهدف متعملش، وبعدها [[rc=1]] ثم [[rc=0]]، وملف زيادة في الهدف [[rc=2]] واتمسح، ومصدر مش موجود [[FAIL source not found: nope]] وكود 2. وتشغيله ١٠ مرات ورا بعض مبيبوّظش حاجة، و [[node_modules]] عمره ما اتنسخ.`, ext: R`زوّد إنه يحتفظ بآخر ٧ نسخ بالتاريخ (فولدر لكل يوم، والأقدم يتمسح بأمان)، ويتجدول بـ [[schtasks]] (درس [[schtasks]])، ويبعت سطر الفشل لملف تاني تشوفه الصبح.` },
-        { lvl: 'فكرة', t: R`أداة تنضيف مشاريعك`, what: R`فكّر في الحاجات اللي بتاكل الديسك في مشاريعك (فولدرات build و dist و logs قديمة و [[.tmp]]) واعمل أداة بتلاقيها كلها، وتعرضها بالحجم، وتمسح بعد تأكيد بس، ومبتلمسش أي حاجة برا فولدر المشاريع. انت اللي بتقرر إيه اللي يتمسح.`, done: R`أول تشغيلة بتعرض لستة وبتسأل، و [[N]] مبيمسحش حاجة، و [[Y]] بيمسح ويطبع المساحة اللي اتوفرت من سطر [[bytes free]] قبل وبعد، وفيه README بيقول بالظبط إيه اللي بيتمسح.`, ext: R`زوّد وضع [[dry]] افتراضي، ولوج بكل اللي اتمسح، وقايمة استثناءات في ملف ([[keep.txt]]) تقراها بـ [[for /f]].` },
+        { lvl: 'صغير', t: R`[[new-project.bat <اسم>]]: هيكل مشروع`, what: R`بيعمل [[<اسم>\src]] و [[public]] و [[logs]] و [[docs]] بـ [[mkdir]]، وملفات [[index.js]] فاضي بـ [[type nul >]] و [[.env]] بسطرين ببلوك أقواس و [[.gitignore]] فيه [[node_modules]] و [[.env]]. من دروس [[mkdir]] و [[type nul / echo >]].`, done: R`[[tree <اسم> /f /a]] بيرسم الهيكل كله، و [[.env]] مفيهوش مسافات في آخر السطور (حجمه = مجموع الحروف + ٢ لكل سطر)، وتشغيله تاني بنفس الاسم بيرفض بكود 1 من غير ما يفضّي أي ملف.`, sol: R`**هتشوف إيه:** فولدر مشروع جاهز بهيكله وملفاته في أمر واحد، ومينفعش يبوّظ مشروع موجود.
+
+~~~bat new-project.bat
+@echo off
+rem new-project.bat <name> : project skeleton, refuses to touch an existing folder
+if "%~1"=="" (echo usage: new-project.bat name & exit /b 2)
+if exist "%~1" (echo already exists: %~1 & exit /b 1)
+mkdir "%~1\src" "%~1\public" "%~1\logs" "%~1\docs" || exit /b 1
+type nul > "%~1\src\index.js"
+(
+  echo PORT=3000
+  echo DEBUG=1
+)> "%~1\.env"
+(
+  echo node_modules/
+  echo .env
+)> "%~1\.gitignore"
+echo created %~1
+~~~
+
+~~~cmd
+new-project.bat shop
+tree shop /f /a
+for %F in (shop\.env shop\.gitignore shop\src\index.js) do @echo %~nxF=%~zF
+new-project.bat shop
+~~~
+
+~~~text الناتج
+created shop
+C:\lab\SHOP
+|   .env
+|   .gitignore
+|
++---docs
++---logs
++---public
+\---src
+        index.js
+
+.env=20
+.gitignore=21
+index.js=0
+already exists: shop
+~~~
+
+التانية خرجت بكود 1 و [[.env]] فضل بالمحتوى اللي كنت غيّرته. الحسبة: [[PORT=3000]] (9) + [[DEBUG=1]] (7) + ٢ لكل سطر = 20، يعني مفيش مسافات زيادة. وكل حتة: الفحص [[if exist]] **قبل** أي كتابة، و [[mkdir]] بأربع مسارات في سطر (بيعمل [[shop]] نفسه في السكة)، و [[type nul >]] لملف فاضي فعلًا، والأقواس للملفات متعددة السطور من غير مسافة قبل [[>]].` },
+        { lvl: 'صغير', t: R`نضّف بأمان`, what: R`قبل أي [[del]] بنجمة، شغّل نفس الـ pattern بـ [[dir /s /b]] واحفظه في [[to-delete.txt]]، واقراه، وبعدين امسح. وجرّبها على [[*.htm]] في فولدر فيه [[.html]] (درس «del *.htm بيمسح .html كمان»).`, done: R`[[to-delete.txt]] فيه نفس الأسامي اللي [[del /s /q]] طبعها بعد [[Deleted file -]] بالظبط، ولقيت [[page.html]] في اللستة قبل ما يتمسح فغيّرت الـ pattern.`, sol: R`**هتشوف إيه:** لستة باللي هيتمسح قبل ما يتمسح، وفيها اكتشاف [[page.html]] قبل الكارثة.
+
+~~~cmd
+cd site
+dir /s /b *.htm > ..\to-delete.txt
+type ..\to-delete.txt
+~~~
+
+~~~text الناتج
+C:\lab\site\index.html
+C:\lab\site\page.htm
+C:\lab\site\page.html
+C:\lab\site\old\a.htm
+~~~
+
+اللستة فيها ملفات [[.html]] (الاسم القصير 8.3 بتاعها بيخلص بـ [[.HTM]])، فـ [[del /s *.htm]] كان هيمسح [[index.html]]. الإصلاح: فلتر اللستة بالامتداد الحقيقي، وامسح من اللستة نفسها:
+
+~~~cmd
+dir /s /b *.htm | findstr /i /e ".htm" > ..\to-delete.txt
+type ..\to-delete.txt
+for /f "delims=" %F in (..\to-delete.txt) do @del /q "%F" && echo Deleted file - %F
+dir /s /b
+~~~
+
+~~~text الناتج
+C:\lab\site\page.htm
+C:\lab\site\old\a.htm
+Deleted file - C:\lab\site\page.htm
+Deleted file - C:\lab\site\old\a.htm
+C:\lab\site\index.html
+C:\lab\site\old
+C:\lab\site\page.html
+~~~
+
+[[findstr /e]] بيطابق آخر السطر بس، و [[for /f "delims="]] بياخد كل سطر كامل حتى لو فيه مسافات، فاللي اتمسح هو اللي قريته في اللستة بالظبط مش pattern تاني.` },
+        { lvl: 'متوسط', t: R`نسخة احتياطية بتتحدّث`, what: R`[[robocopy]] من فولدر مشروع لفولدر backup بـ [[/E /XD node_modules .git]]، وشغّله مرتين، وغيّر ملف وشغّله تالت. وبعدين جرّب [[/MIR]] بـ [[/L]] الأول. من درس [[robocopy]] ودرس «robocopy نجح وسكربتك قال فشل».`, done: R`كتبت كود الخروج في كل مرة: 1 ثم 0 ثم 1، و [[/L]] مع [[/MIR]] طبع [[*EXTRA File]] للملفات اللي هتتمسح من غير ما يمسحها، و [[node_modules]] مش في الـ backup ([[dir /s /b backup | findstr node_modules]] فاضي).`, sol: R`**هتشوف إيه:** باك أب بيتحدّث، بأكواد مفهومة، و [[node_modules]] و [[.git]] برا.
+
+~~~bat p3.bat
+@echo off
+robocopy proj backup /E /XD node_modules .git >nul
+echo run1 rc=%errorlevel%
+robocopy proj backup /E /XD node_modules .git >nul
+echo run2 rc=%errorlevel%
+echo changed>>proj\index.js
+robocopy proj backup /E /XD node_modules .git >nul
+echo run3 rc=%errorlevel%
+del proj\src\a.js
+robocopy proj backup /MIR /XD node_modules .git /L /NJH /NJS /NDL /NP
+echo mir-L rc=%errorlevel%
+if exist backup\src\a.js echo a.js still in backup
+dir /s /b backup | findstr node_modules || echo no node_modules in backup
+~~~
+
+~~~text الناتج
+run1 rc=1
+run2 rc=0
+run3 rc=1
+	  *EXTRA File 		       3	C:\lab\backup\src\a.js
+mir-L rc=2
+a.js still in backup
+no node_modules in backup
+~~~
+
+1 = نسخ، 0 = مفيش جديد، 1 = نسخ الملف اللي اتغيّر بس. وبعد ما مسحت [[a.js]] من المشروع، [[/MIR /L]] قال إنه **هيمسحه** من الباك أب ([[*EXTRA File]]) ومسحهوش. ده السؤال اللي لازم تجاوبه قبل [[/MIR]]: عايز الباك أب يمسح اللي انت مسحته؟ لو لأ خليك على [[/E]].` },
+        { lvl: 'متوسط', t: R`[[sort-downloads.bat]]: رتّب فولدر`, what: R`بينقل كل نوع لفولدره ([[docs\]] و [[images\]] و [[archives\]] و [[installers\]] لـ [[.exe .msi]])، ويعمل الفولدرات لو مش موجودة، ومبيكتبش فوق ملف موجود بنفس الاسم (يسيبه ويطبع [[skipped: <اسم>]]). من دروس [[move / ren]] و [[mkdir]].`, done: R`كل ملف في فولدره، والملف المكرر فضل مكانه واتطبع اسمه، والتشغيلة التانية مطبعتش ولا error، ومفيش ولا ملف اتحوّل لاسم من غير امتداد (كل هدف بـ [[\]]).`, sol: R`**هتشوف إيه:** كل نوع في فولدره، والملف اللي اسمه موجود بيتساب ويتقال.
+
+~~~bat sort-downloads.bat
+@echo off
+rem sort-downloads.bat: every type to its folder, never overwrite (skipped: name)
+setlocal
+cd /d "%~dp0"
+for %%E in (pdf) do call :put "%%E" docs
+for %%E in (jpg png) do call :put "%%E" images
+for %%E in (zip) do call :put "%%E" archives
+for %%E in (exe msi) do call :put "%%E" installers
+exit /b 0
+
+:put
+for %%F in (*.%~1) do (
+  if not exist "%~2\" mkdir "%~2"
+  if exist "%~2\%%~nxF" (
+    echo skipped: %%~nxF
+  ) else (
+    move "%%F" "%~2\" >nul && echo %%~nxF -^> %~2\
+  )
+)
+exit /b 0
+~~~
+
+~~~text الناتج (docs\cv.pdf كان موجود من قبل)
+skipped: cv.pdf
+invoice.pdf -> docs\
+cat.jpg -> images\
+logo.png -> images\
+photos.zip -> archives\
+setup.exe -> installers\
+tool.msi -> installers\
+~~~
+
+والتشغيلة التانية طبعت [[skipped: cv.pdf]] بس. [[dir /s /b /a-d]] بعدها: [[cv.pdf]] الجديد فضل جنب السكربت، والقديم في [[docs]] زي ما هو، وكل الباقي في فولدره.
+
+- [[for %%F in (*.%~1)]] بيلف على الملفات الموجودة بس، فمفيش error لو النوع مش موجود، والفولدر مبيتعملش إلا لو فيه ملف رايحله.
+- [[if exist "%~2\%%~nxF"]] قبل كل [[move]] هو اللي بيمنع الكتابة فوق (جوه سكربت [[move]] بيكتب فوق من غير سؤال).
+- كل هدف بـ [[\]].` },
+        { lvl: 'كبير', t: R`[[backup.bat]]: باك أب تعتمد عليه`, what: R`[[backup.bat "source" "dest" [dry]]]: بيرفض لو الـ arguments ناقصة أو المصدر مش فولدر (كود 2)، و [[robocopy /MIR /XD node_modules .git /R:1 /W:1 /LOG+:robocopy.log]]، و [[dry]] بيحط [[/L]]، وكود 8 أو أكتر = فشل (كود 1)، وأي حاجة أقل = نجاح (كود 0)، وكل تشغيلة بتكتب سطر في [[backup.log]] فيه التاريخ و OK أو FAIL والكود. بيشتغل مع مسارات فيها مسافات. من دروس [[robocopy]] و [[copy / xcopy]] و [[del / rd]].`, done: R`اتجرّب على مشروع تجربة: من غير arguments كود 2، و [[dry]] سطر [[OK rc=1 /L app -> bk 2]] والهدف متعملش، وبعدها [[rc=1]] ثم [[rc=0]]، وملف زيادة في الهدف [[rc=2]] واتمسح، ومصدر مش موجود [[FAIL source not found: nope]] وكود 2. وتشغيله ١٠ مرات ورا بعض مبيبوّظش حاجة، و [[node_modules]] عمره ما اتنسخ.`, ext: R`زوّد إنه يحتفظ بآخر ٧ نسخ بالتاريخ (فولدر لكل يوم، والأقدم يتمسح بأمان)، ويتجدول بـ [[schtasks]] (درس [[schtasks]])، ويبعت سطر الفشل لملف تاني تشوفه الصبح.`, sol: R`**هتشوف إيه:** باك أب بيتشغّل كل يوم من غير ما تبص عليه، ولو فشل يبان في اللوج وفي كود الخروج.
+
+~~~bat backup.bat
+@echo off
+rem backup.bat "source" "dest" [dry]
+rem   exit 0 = ok (robocopy 0-7), 1 = robocopy failed (8+), 2 = bad arguments
+setlocal
+set "LOG=%~dp0backup.log"
+set "RLOG=%~dp0robocopy.log"
+if "%~2"=="" (
+  echo usage: backup.bat "source" "dest" [dry]
+  exit /b 2
+)
+if not exist "%~1\" (
+  >>"%LOG%" echo %date% %time:~0,8% FAIL source not found: %~1
+  echo FAIL source not found: %~1
+  exit /b 2
+)
+set "DRY="
+if /i "%~3"=="dry" set "DRY=/L"
+robocopy "%~1" "%~2" /MIR /XD node_modules .git /R:1 /W:1 /NP /LOG+:"%RLOG%" %DRY% >nul
+set "RC=%errorlevel%"
+if %RC% GEQ 8 (
+  >>"%LOG%" echo %date% %time:~0,8% FAIL rc=%RC% %~1 -^> %~2
+  echo FAIL rc=%RC% - details in %RLOG%
+  exit /b 1
+)
+>>"%LOG%" echo %date% %time:~0,8% OK rc=%RC% %DRY% %~1 -^> %~2
+echo OK rc=%RC% %DRY%
+exit /b 0
+~~~
+
+~~~cmd
+backup.bat
+backup.bat app "bk 2" dry
+backup.bat app "bk 2"
+backup.bat app "bk 2"
+echo x> "bk 2\extra.txt"
+backup.bat app "bk 2"
+backup.bat nope "bk 2"
+for /l %i in (1,1,10) do @call backup.bat app "bk 2" >nul
+dir /s /b "bk 2" | findstr /i node_modules || echo no node_modules
+~~~
+
+~~~text الناتج
+usage: backup.bat "source" "dest" [dry]
+OK rc=1 /L
+OK rc=1
+OK rc=0
+OK rc=2
+FAIL source not found: nope
+no node_modules
+~~~
+
+بأكواد 2، 0 ([[bk 2]] متعملش بعد [[dry]])، 0، 0، 0 ([[extra.txt]] اتمسح)، 2. وأول سطور [[backup.log]]:
+
+~~~text backup.log
+Wed 12/23/2026  3:44:41 OK rc=1 /L app -> bk 2
+Wed 12/23/2026  3:44:41 OK rc=1  app -> bk 2
+Wed 12/23/2026  3:44:41 OK rc=0  app -> bk 2
+Wed 12/23/2026  3:44:41 OK rc=2  app -> bk 2
+Wed 12/23/2026  3:44:41 FAIL source not found: nope
+Wed 12/23/2026  3:44:41 OK rc=0  app -> bk 2
+~~~
+
+والعشر تشغيلات زوّدوا ١٠ سطور [[OK rc=0]] ومحصلش حاجة تانية.
+
+**ترتيب البناء:**
+1. الـ usage وفحص المصدر **قبل** robocopy: مصدر غلط مع [[/MIR]] ممكن يفضّي الهدف لو كان فولدر فاضي بنفس الاسم، فالفحص بيمنع ده.
+2. لوجين: [[robocopy.log]] بكل التفاصيل لما تحقق، و [[backup.log]] سطر حكم واحد لكل تشغيلة تبص عليه الصبح.
+3. ترجمة الكود: 0–7 نجاح (درس «robocopy نجح وسكربتك قال فشل»)، و 8+ = 1، و الـ arguments = 2، فـ Task Scheduler يفهم.
+4. التنصيص حوالين كل [[%~1]] و [[%~2]] عشان [[bk 2]]، و [[^>]] عشان [[->]] تتكتب في اللوج.
+5. الفرق عن تمرين الدرس: هنا مصدر غلط بيتكتب [[FAIL source not found]] بدل كود 16 من robocopy، وفشل robocopy نفسه بيخرج 1.` },
+        { lvl: 'فكرة', t: R`أداة تنضيف مشاريعك`, what: R`فكّر في الحاجات اللي بتاكل الديسك في مشاريعك (فولدرات build و dist و logs قديمة و [[.tmp]]) واعمل أداة بتلاقيها كلها، وتعرضها بالحجم، وتمسح بعد تأكيد بس، ومبتلمسش أي حاجة برا فولدر المشاريع. انت اللي بتقرر إيه اللي يتمسح.`, done: R`أول تشغيلة بتعرض لستة وبتسأل، و [[N]] مبيمسحش حاجة، و [[Y]] بيمسح ويطبع المساحة اللي اتوفرت من سطر [[bytes free]] قبل وبعد، وفيه README بيقول بالظبط إيه اللي بيتمسح.`, ext: R`زوّد وضع [[dry]] افتراضي، ولوج بكل اللي اتمسح، وقايمة استثناءات في ملف ([[keep.txt]]) تقراها بـ [[for /f]].`, sol: R`**هتشوف إيه:** أداة بتعرض اللي بياكل الديسك في مشاريعك بالحجم، ومبتمسحش غير لو كتبت [[go]] ورديت [[Y]].
+
+نسخة نموذجية:
+
+~~~bat clean-projects.bat
+@echo off
+rem clean-projects.bat "projects-root" [go] : lists build/dist folders and *.tmp under the root; deletes only with "go" + Y
+setlocal enabledelayedexpansion
+if "%~1"=="" (echo usage: clean-projects.bat "projects-root" [go] & exit /b 2)
+if not exist "%~1\" (echo not a folder: %~1 & exit /b 1)
+set "ROOT=%~f1"
+set "LIST=%TEMP%\clean-list.txt"
+> "%LIST%" (
+  for /d /r "%ROOT%" %%D in (build dist) do if exist "%%D\" echo %%D
+  for /r "%ROOT%" %%F in (*.tmp) do echo %%F
+)
+set "TOTAL=0"
+for /f "usebackq delims=" %%P in ("%LIST%") do (
+  set "SZ=0"
+  if exist "%%P\" (
+    for /f "tokens=3" %%S in ('dir /s /-c /a-d "%%P" ^| findstr /c:"File(s)"') do set "SZ=%%S"
+  ) else (
+    set "SZ=%%~zP"
+  )
+  echo !SZ! bytes  %%P
+  set /a TOTAL+=!SZ!
+)
+echo total: %TOTAL% bytes
+if /i not "%~2"=="go" (echo dry run: nothing deleted. add "go" to delete. & exit /b 0)
+choice /c YN /m "Delete all of the above"
+if errorlevel 2 (echo nothing deleted & exit /b 0)
+for /f "usebackq delims=" %%P in ("%LIST%") do (
+  if exist "%%P\" (rd /s /q "%%P") else (del /f /q "%%P")
+  >>"%~dp0clean.log" echo %date% deleted %%P
+)
+echo deleted. log: %~dp0clean.log
+exit /b 0
+~~~
+
+~~~text الناتج: clean-projects.bat projects (من غير go)
+80000 bytes  C:\lab\projects\blog\build
+120000 bytes  C:\lab\projects\shop\dist
+3 bytes  C:\lab\projects\blog\cache.tmp
+total: 200003 bytes
+dry run: nothing deleted. add "go" to delete.
+~~~
+
+ومع [[go]]: رد [[N]] طبع [[nothing deleted]]، ورد [[Y]] مسح وكتب اللوج، و [[dir /s /b projects]] بعدها فيه [[src]] وملفاتها بس:
+
+~~~text clean.log
+Wed 12/23/2026 deleted C:\lab\projects\blog\build
+Wed 12/23/2026 deleted C:\lab\projects\shop\dist
+Wed 12/23/2026 deleted C:\lab\projects\blog\cache.tmp
+~~~
+
+**ليه التصميم ده:**
+- **dry افتراضي:** المسح محتاج كلمتين ([[go]] و [[Y]])، فتشغيلة بالغلط مبتعملش حاجة.
+- **لستة واحدة في ملف:** اللي اتعرض هو بالظبط اللي بيتمسح، مش pattern بيتحسب تاني.
+- **[[for /d /r ... in (build dist)]]** بيلف على كل فولدر تحت الجذر ويركّب الاسمين، و [[if exist "%%D\"]] بيسيب الموجود بس.
+- **الحجم من [[dir /s /-c]]** بدل مقارنة [[bytes free]] قبل وبعد: المساحة الفاضية بتتغيّر من برامج تانية شغالة، والمجموع ده دقيق.
+- مبيلمسش حاجة برا الجذر اللي بتديهوله. والـ README بيقول: «بيمسح فولدرات اسمها build أو dist، وملفات .tmp، تحت الفولدر اللي بتكتبه بس».` },
       ],
       items: [
         {
@@ -29,11 +307,104 @@ MORE("cmd", [
 mkdir app\public app\logs`,
           try: "اعمل هيكل app بـ src و public و logs.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir app/src]] ثم [[mkdir My Folder2]] ثم [[dir /b /ad]]. اتعمل كام فولدر وأساميهم إيه؟`, done: R`الأول طلّع [[The syntax of the command is incorrect.]] ومعملش حتى [[app]] (لأن [[/src]] اتفهمت option). والتاني عمل فولدرين: [[My]] و [[Folder2]]. يعني [[\]] في المسار، والتنصيص للاسم اللي فيه مسافة.` },
-            { lvl: 'سريع', t: R`**اشرحها:** التلات رسايل دي من [[mkdir]]: [[A subdirectory or file data already exists.]] و [[The directory name is invalid.]] و [[The system cannot find the drive specified.]]. اكتب الأمر اللي يطلّع كل واحدة.`, done: R`[[mkdir data]] وفيه **ملف** اسمه [[data]] (الرسالة بتقول «subdirectory or file»)، و [[mkdir con]] (اسم محجوز في ويندوز زي [[nul]] و [[prn]] و [[aux]])، و [[mkdir "a:b"]] (النقطتين بتتفهم درايف). والتلاتة [[errorlevel]] = 1.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[setup.bat]] فيه [[mkdir logs && echo ready]]. أول مرة طبع [[ready]] والتانية لأ. صلّحه عشان يطبع [[ready]] كل مرة من غير رسالة error.`, done: R`[[if not exist logs\ mkdir logs]] ثم [[echo ready]]: التشغيلة التانية مبتحاولش أصلًا و [[errorlevel]] = 0. الـ [[\]] في آخر [[logs\]] بتخلي الفحص على فولدر مش ملف بنفس الاسم.` },
-            { lvl: 'تطبيق', t: R`**ابني:** هيكل مشروع في سطر واحد: [[app\src\components]] و [[app\public]] و [[app\logs]] و [[app\docs\api v1]] (فيه مسافة).`, done: R`[[mkdir app\src\components app\public app\logs "app\docs\api v1"]]، و [[tree app /a]] بيرسم ٦ فولدرات تحت [[app]]: [[docs]] وجواه [[api v1]] بالمسافة، و [[logs]] و [[public]] و [[src]] وجواه [[components]] (و [[mkdir]] عمل [[docs]] لوحده في السكة).` },
-            { lvl: 'تطبيق', t: R`**أشكال:** فولدرات الشهور: [[month01]] لحد [[month12]] بصفر في الأول، بـ [[for /l]] (درس for و delayed expansion). الصفر هو المسألة.`, done: R`[[dir /b /ad month*]] بيطبع ١٢ اسم من [[month01]] لـ [[month12]] بالترتيب. الحيلة: [[set /a n=100+%%i]] ثم [[!n:~1!]] (آخر خانتين)، ومن غيرها هتطلع [[month1]] و [[month10]] وترتيبهم يتلخبط.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir app/src]] ثم [[mkdir My Folder2]] ثم [[dir /b /ad]]. اتعمل كام فولدر وأساميهم إيه؟`, done: R`الأول طلّع [[The syntax of the command is incorrect.]] ومعملش حتى [[app]] (لأن [[/src]] اتفهمت option). والتاني عمل فولدرين: [[My]] و [[Folder2]]. يعني [[\]] في المسار، والتنصيص للاسم اللي فيه مسافة.`, sol: R`~~~cmd
+mkdir app/src
+mkdir My Folder2
+dir /b /ad
+~~~
+
+~~~text الناتج
+The syntax of the command is incorrect.
+Folder2
+My
+~~~
+
+- [[mkdir app/src]]: الـ [[/]] في CMD بداية option، فـ [[mkdir]] فهم [[/src]] على إنه switch مش معروف ورفض السطر **كله**، حتى [[app]] متعملش. المسارات في CMD بـ [[\]].
+- [[mkdir My Folder2]]: [[mkdir]] بياخد كذا اسم في نفس السطر، فعمل فولدرين. للاسم اللي فيه مسافة: [[mkdir "My Folder2"]].` },
+            { lvl: 'سريع', t: R`**اشرحها:** التلات رسايل دي من [[mkdir]]: [[A subdirectory or file data already exists.]] و [[The directory name is invalid.]] و [[The system cannot find the drive specified.]]. اكتب الأمر اللي يطلّع كل واحدة.`, done: R`[[mkdir data]] وفيه **ملف** اسمه [[data]] (الرسالة بتقول «subdirectory or file»)، و [[mkdir con]] (اسم محجوز في ويندوز زي [[nul]] و [[prn]] و [[aux]])، و [[mkdir "a:b"]] (النقطتين بتتفهم درايف). والتلاتة [[errorlevel]] = 1.`, sol: R`~~~bat m2.bat
+@echo off
+echo x>data
+mkdir data
+echo errorlevel=%errorlevel%
+mkdir con
+echo errorlevel=%errorlevel%
+mkdir "a:b"
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+A subdirectory or file data already exists.
+errorlevel=1
+The directory name is invalid.
+errorlevel=1
+The system cannot find the drive specified.
+errorlevel=1
+~~~
+
+| الرسالة | السبب |
+|---|---|
+| [[A subdirectory or file data already exists.]] | فيه **ملف** اسمه [[data]] (الرسالة نفسها بتقول «or file»)، وفي ويندوز الملف والفولدر مينفعش ياخدوا نفس الاسم في نفس المكان |
+| [[The directory name is invalid.]] | [[con]] اسم محجوز (زي [[nul]] و [[prn]] و [[aux]] و [[com1]]) من أيام DOS |
+| [[The system cannot find the drive specified.]] | [[:]] في الاسم بتتفهم حرف درايف ([[a:]]) |` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[setup.bat]] فيه [[mkdir logs && echo ready]]. أول مرة طبع [[ready]] والتانية لأ. صلّحه عشان يطبع [[ready]] كل مرة من غير رسالة error.`, done: R`[[if not exist logs\ mkdir logs]] ثم [[echo ready]]: التشغيلة التانية مبتحاولش أصلًا و [[errorlevel]] = 0. الـ [[\]] في آخر [[logs\]] بتخلي الفحص على فولدر مش ملف بنفس الاسم.`, sol: R`~~~bat setup.bat
+@echo off
+if not exist logs\ mkdir logs
+echo ready
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (تشغيلتين ورا بعض)
+ready
+errorlevel=0
+ready
+errorlevel=0
+~~~
+
+النسخة القديمة [[mkdir logs && echo ready]]: التانية [[mkdir]] فشلت ([[A subdirectory or file logs already exists.]] وكود 1) فـ [[&&]] منفذتش [[echo]]. الإصلاح إنك متحاولش أصلًا لو موجود. والـ [[\]] في [[logs\]] مهمة: [[if exist logs]] بترجع «موجود» لو فيه **ملف** اسمه [[logs]]، و [[logs\]] فولدر بس.
+
+ملحوظة: [[echo]] و [[if]] مبيصفّروش [[errorlevel]]. لما جرّبت نفس السطور جوه سكربت كان قبلها [[mkdir]] فاشل، طبع [[errorlevel=1]] مع إن الفولدر موجود. في [[setup.bat]] لوحده 0.` },
+            { lvl: 'تطبيق', t: R`**ابني:** هيكل مشروع في سطر واحد: [[app\src\components]] و [[app\public]] و [[app\logs]] و [[app\docs\api v1]] (فيه مسافة).`, done: R`[[mkdir app\src\components app\public app\logs "app\docs\api v1"]]، و [[tree app /a]] بيرسم ٦ فولدرات تحت [[app]]: [[docs]] وجواه [[api v1]] بالمسافة، و [[logs]] و [[public]] و [[src]] وجواه [[components]] (و [[mkdir]] عمل [[docs]] لوحده في السكة).`, sol: R`~~~cmd
+mkdir app\src\components app\public app\logs "app\docs\api v1"
+tree app /a
+~~~
+
+~~~text الناتج
+C:\lab\APP
++---docs
+|   \---api v1
++---logs
++---public
+\---src
+    \---components
+~~~
+
+سطر واحد عمل ٦ فولدرات: [[mkdir]] (مع Command Extensions، وهي شغالة افتراضيًا) بيعمل الفولدرات الوسطانية لوحده، فـ [[docs]] و [[src]] اتعملوا في السكة. والتنصيص حوالين [[app\docs\api v1]] بس، لأنه الوحيد اللي فيه مسافة.` },
+            { lvl: 'تطبيق', t: R`**أشكال:** فولدرات الشهور: [[month01]] لحد [[month12]] بصفر في الأول، بـ [[for /l]] (درس for و delayed expansion). الصفر هو المسألة.`, done: R`[[dir /b /ad month*]] بيطبع ١٢ اسم من [[month01]] لـ [[month12]] بالترتيب. الحيلة: [[set /a n=100+%%i]] ثم [[!n:~1!]] (آخر خانتين)، ومن غيرها هتطلع [[month1]] و [[month10]] وترتيبهم يتلخبط.`, sol: R`~~~bat months.bat
+@echo off
+setlocal enabledelayedexpansion
+for /l %%i in (1,1,12) do (
+  set /a n=100+%%i
+  mkdir month!n:~1!
+)
+dir /b /ad month*
+~~~
+
+~~~text الناتج
+month01
+month02
+month03
+month04
+month05
+month06
+month07
+month08
+month09
+month10
+month11
+month12
+~~~
+
+الحيلة: [[100+%%i]] بيدي [[101]] لحد [[112]]، و [[!n:~1!]] بياخد من الحرف رقم 1 لآخره، يعني آخر خانتين: [[01]] لحد [[12]]. و [[!n!]] مش [[%n%]] لأننا جوه بلوك [[( )]]. من غير الصفر الترتيب بيبقى [[month1]] و [[month10]] و [[month11]] و [[month12]] و [[month2]]... لأن الترتيب أبجدي مش رقمي.` },
           ],
           deep: {
             why: R`أي مشروع أو سكربت محتاج هيكل فولدرات: src و logs و backups. وفي CMD الأمر بيعمل المسار كله مرة واحدة من غير أي إضافة.`,
@@ -172,11 +543,116 @@ The syntax of the command is incorrect.
 (echo NODE_ENV=development)>> .env`,
           try: "اعمل .env بسطرين واعرضه بـ [[type .env]].",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** اعمل ٣ ملفات «فاضية» بـ [[echo.> e1.txt]] و [[type nul > e2.txt]] و [[copy nul e3.txt]]، واطبع حجم كل واحد بـ [[for %F in (e1.txt e2.txt e3.txt) do @echo %F=%~zF]].`, done: R`[[e1.txt=2]] (سطر فاضي = [[\r\n]]) و [[e2.txt=0]] و [[e3.txt=0]] (و [[copy]] طبع [[1 file(s) copied.]]). يعني [[echo.]] مش ملف فاضي.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo PORT=3000 > a.env]] و [[(echo PORT=3000)> b.env]]. حجم كل ملف كام؟`, done: R`[[a.env=12]] و [[b.env=11]]: الأول فيه مسافة مستخبية بعد [[3000]] (اللي قبل [[>]])، فـ [[PORT]] هتبقى [["3000 "]] في برامج كتير.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[echo DEBUG=1> c.env]] و [[echo n=1>> b.env]] و [[echo 1> a.log]]. اعرض التلات ملفات بـ [[type]]. فين الـ [[1]]؟`, done: R`[[c.env]] فيه [[DEBUG=]] و [[b.env]] فيه [[n=]] و [[a.log]] فيه [[ECHO is off.]]: [[1>]] معناها «وجّه stream رقم 1»، فالرقم اتاكل. الإصلاح [[(echo DEBUG=1)> c.env]] والناتج بقى [[DEBUG=1]].` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[keep.txt]] فيه [[hello]]. شغّلت [[type nul > keep.txt]]. حجمه بقى كام؟ وإزاي «تعمل touch» من غير ما تمسح المحتوى؟`, done: R`بقى [[0]]: [[>]] بتفضّي الملف قبل ما تكتب. لو عايز الملف يتعمل بس لو مش موجود: [[if not exist keep.txt type nul > keep.txt]]. (أما تحديث وقت التعديل من غير ما تلمس المحتوى فده [[copy /b keep.txt +,,]] من وثائق [[copy]].)` },
-            { lvl: 'تحدي', t: R`**ابني:** [[make-env.bat]] بيكتب [[.env]] فيه ٣ سطور ([[PORT=3000]] و [[DEBUG=1]] و [[DB_HOST=localhost]]) ببلوك أقواس واحد، ولو [[.env]] موجود يرفض ويخرج بكود 1 عشان ميمسحش إعدادات حد.`, done: R`أول مرة الملف حجمه ٣٩ byte (كل سطر وآخره [[\r\n]] من غير مسافات) و [[type .env]] بيطبع التلات سطور كاملين و [[DEBUG=1]] بالرقم. والتانية طبعت رسالة وكود 1 والملف زي ما هو.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** اعمل ٣ ملفات «فاضية» بـ [[echo.> e1.txt]] و [[type nul > e2.txt]] و [[copy nul e3.txt]]، واطبع حجم كل واحد بـ [[for %F in (e1.txt e2.txt e3.txt) do @echo %F=%~zF]].`, done: R`[[e1.txt=2]] (سطر فاضي = [[\r\n]]) و [[e2.txt=0]] و [[e3.txt=0]] (و [[copy]] طبع [[1 file(s) copied.]]). يعني [[echo.]] مش ملف فاضي.`, sol: R`~~~bat t1.bat
+@echo off
+echo.> e1.txt
+type nul > e2.txt
+copy nul e3.txt
+for %%F in (e1.txt e2.txt e3.txt) do @echo %%F=%%~zF
+~~~
+
+~~~text الناتج
+        1 file(s) copied.
+e1.txt=2
+e2.txt=0
+e3.txt=0
+~~~
+
+[[echo.]] بيكتب سطر فاضي، والسطر في ويندوز بيخلص بحرفين [[\r\n]]، فالملف ٢ byte مش فاضي. [[type nul]] و [[copy nul]] الاتنين صفر، والفرق إن [[copy]] بيطبع سطر. ده بيفرق مع أدوات بتفحص «الملف فاضي؟» (زي [[if %%~zF==0]]).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[echo PORT=3000 > a.env]] و [[(echo PORT=3000)> b.env]]. حجم كل ملف كام؟`, done: R`[[a.env=12]] و [[b.env=11]]: الأول فيه مسافة مستخبية بعد [[3000]] (اللي قبل [[>]])، فـ [[PORT]] هتبقى [["3000 "]] في برامج كتير.`, sol: R`~~~cmd
+echo PORT=3000 > a.env
+(echo PORT=3000)> b.env
+for %F in (a.env b.env) do @echo %F=%~zF
+~~~
+
+~~~text الناتج
+a.env=12
+b.env=11
+~~~
+
+[[PORT=3000]] تسعة حروف + [[\r\n]] = 11. الأول 12 لأن المسافة اللي قبل [[>]] اتكتبت في الملف: [[echo]] بيطبع كل حاجة لحد علامة التوجيه. برنامج بيقرا [[.env]] ممكن ياخد القيمة [["3000 "]] بمسافة، والبورت ميشتغلش. الأقواس (أو [[>]] لازقة في الكلام) بتمنع ده.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[echo DEBUG=1> c.env]] و [[echo n=1>> b.env]] و [[echo 1> a.log]]. اعرض التلات ملفات بـ [[type]]. فين الـ [[1]]؟`, done: R`[[c.env]] فيه [[DEBUG=]] و [[b.env]] فيه [[n=]] و [[a.log]] فيه [[ECHO is off.]]: [[1>]] معناها «وجّه stream رقم 1»، فالرقم اتاكل. الإصلاح [[(echo DEBUG=1)> c.env]] والناتج بقى [[DEBUG=1]].`, sol: R`~~~cmd
+echo DEBUG=1> c.env
+echo n=1>> d.env
+echo 1> a.log
+type c.env
+type d.env
+type a.log
+~~~
+
+~~~text الناتج
+DEBUG=
+n=
+ECHO is off.
+~~~
+
+[[1>]] و [[2>]] في CMD معناهم «وجّه stream رقم 1 (الخرج) أو 2 (الأخطاء)». فـ [[DEBUG=1>]] اتقرت [[DEBUG=]] + [[1>]]، والرقم اتاكل. وفي [[echo 1> a.log]] مبقاش فيه كلام خالص، فـ [[echo]] طبع حالته. الإصلاح:
+
+~~~cmd
+(echo DEBUG=1)> c.env
+type c.env
+~~~
+
+~~~text الناتج
+DEBUG=1
+~~~
+
+أي سطر بيخلص برقم قبل [[>]] حطه في أقواس، أو حط [[>]] في أول السطر: [[>c.env echo DEBUG=1]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[keep.txt]] فيه [[hello]]. شغّلت [[type nul > keep.txt]]. حجمه بقى كام؟ وإزاي «تعمل touch» من غير ما تمسح المحتوى؟`, done: R`بقى [[0]]: [[>]] بتفضّي الملف قبل ما تكتب. لو عايز الملف يتعمل بس لو مش موجود: [[if not exist keep.txt type nul > keep.txt]]. (أما تحديث وقت التعديل من غير ما تلمس المحتوى فده [[copy /b keep.txt +,,]] من وثائق [[copy]].)`, sol: R`~~~bat t4.bat
+@echo off
+echo hello> keep.txt
+type nul > keep.txt
+for %%F in (keep.txt) do @echo keep.txt=%%~zF
+echo hello> keep2.txt
+if not exist keep2.txt type nul > keep2.txt
+for %%F in (keep2.txt) do @echo keep2.txt=%%~zF
+~~~
+
+~~~text الناتج
+keep.txt=0
+keep2.txt=7
+~~~
+
+[[>]] بتفتح الملف للكتابة من الأول، فبتفضّيه **قبل** ما [[type nul]] يكتب صفر حاجة: المحتوى راح. اللي عايز «اعمل الملف لو مش موجود» يكتب [[if not exist]] قبلها، و [[keep2.txt]] فضل 7 byte ([[hello]] + [[\r\n]]).
+
+وتحديث وقت التعديل من غير ما تلمس المحتوى (زي [[touch]] في لينكس):
+
+~~~cmd
+copy /b keep.txt +,,
+~~~
+
+اتجرّب: الوقت اتغيّر من [[03:39 AM]] لـ [[03:40 AM]] والحجم فضل 7. الـ [[+,,]] معناها «انسخ الملف على نفسه من غير ما تضيف حاجة»، والصيغة من وثائق [[copy]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[make-env.bat]] بيكتب [[.env]] فيه ٣ سطور ([[PORT=3000]] و [[DEBUG=1]] و [[DB_HOST=localhost]]) ببلوك أقواس واحد، ولو [[.env]] موجود يرفض ويخرج بكود 1 عشان ميمسحش إعدادات حد.`, done: R`أول مرة الملف حجمه ٣٩ byte (كل سطر وآخره [[\r\n]] من غير مسافات) و [[type .env]] بيطبع التلات سطور كاملين و [[DEBUG=1]] بالرقم. والتانية طبعت رسالة وكود 1 والملف زي ما هو.`, sol: R`~~~bat make-env.bat
+@echo off
+rem make-env.bat: writes .env once, never overwrites
+cd /d "%~dp0"
+if exist .env (
+  echo .env already exists, not touching it
+  exit /b 1
+)
+(
+  echo PORT=3000
+  echo DEBUG=1
+  echo DB_HOST=localhost
+)> .env
+type .env
+for %%F in (.env) do echo size=%%~zF
+~~~
+
+~~~text الناتج (أول مرة)
+PORT=3000
+DEBUG=1
+DB_HOST=localhost
+size=39
+~~~
+
+~~~text الناتج (تاني مرة، كود 1)
+.env already exists, not touching it
+~~~
+
+- ٣٩ = 9 + 7 + 17 حرف + ٢ لكل سطر: مفيش ولا مسافة زيادة، لأن [[>]] برا البلوك و [[echo]] جوه البلوك مفيش بعدها مسافة.
+- [[DEBUG=1]] ظهر بالرقم، لأن الـ [[1]] مش لازقة في [[>]].
+- الفحص الأول قبل أي كتابة، فالتشغيلة التانية مبتلمسش إعدادات حد غيّرها.` },
           ],
           deep: {
             why: R`مفيش touch ولا محرر نصوص في CMD نفسه، فلو سكربت محتاج يعمل .env أو ملف فاضي أو يكتب سطر إعداد، التوجيه هو الطريقة. وفيه فخين (المسافة والرقم قبل [[>]]) بيبوّظوا القيم من غير ما تاخد بالك.`,
@@ -331,12 +807,135 @@ copy *.txt backup\
 xcopy src src_backup /E /I`,
           try: "انسخ فولدر app لـ app_copy بـ xcopy.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فولدر [[src]] فيه [[a.js]] وفولدر [[lib\b.js]]. [[copy src src2]]. هيتعمل فولدر [[src2]]؟`, done: R`لأ: طبع [[src\a.js]] و [[1 file(s) copied.]] وعمل **ملف** اسمه [[src2]] (حجمه 4 byte) فيه محتوى [[a.js]]. [[copy]] بينسخ ملفات الفولدر بس، ومن غير فولدر هدف موجود بيعمل ملف. للفولدرات [[xcopy /E /I]] أو [[robocopy]].` },
-            { lvl: 'سريع', t: R`**اشرحها:** [[copy one.txt backup\]] طلّعت [[The system cannot find the path specified.]] و [[0 file(s) copied.]]. و [[copy nofile.txt x.txt]] طلّعت رسالة تانية. إيه الفرق؟`, done: R`الأولى: الفولدر [[backup]] مش موجود ([[copy]] مبيعملش فولدرات). التانية: [[The system cannot find the file specified.]] المصدر نفسه مش موجود. والاتنين [[errorlevel]] = 1، فـ [[copy ... || exit /b 1]] بيمسكهم.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[xcopy src dstS /S /I]] و [[xcopy src dstE /E /I]] على [[src]] فيه فولدر فاضي [[empty]]. وبعدين [[dir /b /s /ad dstS dstE]].`, done: R`الاتنين طبعوا [[2 File(s) copied]]، بس [[dstS]] فيه [[lib]] بس و [[dstE]] فيه [[empty]] و [[lib]]: [[/S]] بيسيب الفولدرات الفاضية و [[/E]] بينسخها.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[xcopy /?]] لاقي الـ switch اللي بيطبع اللي هيتنسخ من غير ما ينسخ، وجرّبه على هدف مش موجود.`, done: R`[[/L]]: طبع [[src\a.js]] و [[src\lib\b.js]] و [[2 File(s)]] و [[if exist dstL]] بعدها قالت [[dstL not created]]. ده نفس [[robocopy /L]] و [[del]] بعد [[dir]]: شوف قبل ما تعمل.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** دمج ملفات: [[1.txt]] فيه [[one]] و [[2.txt]] فيه [[two]]. اعمل منهم [[all.log]] بأمر [[copy]] واحد، مرة بـ [[+]] ومرة بنجمة.`, done: R`[[copy 1.txt+2.txt all.log]] و [[copy *.txt all.log]] الاتنين طبعوا الأسامي و [[1 file(s) copied.]] (ملف واحد ناتج)، و [[type all.log]] فيه [[one]] ثم [[two]]. نجمة لهدف **ملف** بتدمج، مش بتنسخ كل واحد لوحده.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[sync.bat]] فيه [[xcopy src dst /E /I]]. اتشغّل مرة كويس، والتانية (من غير حد قدام الشاشة) نسخت صفر ملفات. ليه؟ صلّحه وخليه ينسخ اللي اتغيّر بس.`, done: R`جوه bat، [[xcopy]] (عكس [[copy]]) بيسأل [[Overwrite ...\a.js (Yes/No/All)?]] ومستني حد يرد، ومن غير كيبورد خرج بكود 2. الإصلاح [[xcopy src dst /E /I /D /Y]]: من غير تغيير طبع [[0 File(s) copied]]، وبعد تعديل [[a.js]] طبع [[1 File(s) copied]]، والاتنين كود 0.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فولدر [[src]] فيه [[a.js]] وفولدر [[lib\b.js]]. [[copy src src2]]. هيتعمل فولدر [[src2]]؟`, done: R`لأ: طبع [[src\a.js]] و [[1 file(s) copied.]] وعمل **ملف** اسمه [[src2]] فيه محتوى [[a.js]] (حجمه 5 byte: [[copy]] حط حرف Ctrl+Z في الآخر). [[copy]] بينسخ ملفات الفولدر بس، ومن غير فولدر هدف موجود بيعمل ملف. للفولدرات [[xcopy /E /I]] أو [[robocopy]].`, sol: R`~~~bat c1.bat
+@echo off
+mkdir src\lib
+echo a1>src\a.js
+echo b2>src\lib\b.js
+copy src src2
+for %%F in (src2) do echo src2 size=%%~zF attr=%%~aF
+type src2
+~~~
+
+~~~text الناتج
+src\a.js
+        1 file(s) copied.
+src2 size=5 attr=--a--------
+a1
+~~~
+
+لأ، متعملش فولدر. [[copy]] نسخ **ملفات** [[src]] المباشرة بس (مش [[lib]])، ولأن [[src2]] مش فولدر موجود عمل **ملف** بالاسم ده. الـ attribute [[--a--]] من غير [[d]] بيأكد إنه ملف.
+
+والحجم 5 مش 4: [[certutil -dump src2]] طلّع [[61 31 0d 0a 1a]]. الـ [[1a]] حرف Ctrl+Z اللي [[copy]] بيحطه في آخر الملف لما بيدمج في وضع النص (من أيام DOS). للفولدرات استخدم [[xcopy src src2 /E /I]] أو [[robocopy]].` },
+            { lvl: 'سريع', t: R`**اشرحها:** [[copy one.txt backup\]] طلّعت [[The system cannot find the path specified.]] و [[0 file(s) copied.]]. و [[copy nofile.txt x.txt]] طلّعت رسالة تانية. إيه الفرق؟`, done: R`الأولى: الفولدر [[backup]] مش موجود ([[copy]] مبيعملش فولدرات). التانية: [[The system cannot find the file specified.]] المصدر نفسه مش موجود. والاتنين [[errorlevel]] = 1، فـ [[copy ... || exit /b 1]] بيمسكهم.`, sol: R`~~~bat c2.bat
+@echo off
+echo one>one.txt
+copy one.txt backup\
+echo errorlevel=%errorlevel%
+copy nofile.txt x.txt
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+The system cannot find the path specified.
+        0 file(s) copied.
+errorlevel=1
+The system cannot find the file specified.
+errorlevel=1
+~~~
+
+- **path**: المشكلة في **الهدف**: [[backup\]] مش موجود، و [[copy]] مبيعملش فولدرات. ([[\]] في الآخر حمتك: من غيرها كان هيعمل ملف اسمه [[backup]].)
+- **file**: المشكلة في **المصدر**: [[nofile.txt]] مش موجود.
+
+والاتنين كود 1، فـ [[copy a b || exit /b 1]] بيمسكهم في سكربت.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[xcopy src dstS /S /I]] و [[xcopy src dstE /E /I]] على [[src]] فيه فولدر فاضي [[empty]]. وبعدين [[dir /b /s /ad dstS dstE]].`, done: R`الاتنين طبعوا [[2 File(s) copied]]، بس [[dstS]] فيه [[lib]] بس و [[dstE]] فيه [[empty]] و [[lib]]: [[/S]] بيسيب الفولدرات الفاضية و [[/E]] بينسخها.`, sol: R`~~~bat c3.bat
+@echo off
+mkdir src\empty
+xcopy src dstS /S /I
+xcopy src dstE /E /I
+dir /b /s /ad dstS dstE
+~~~
+
+~~~text الناتج
+src\a.js
+src\lib\b.js
+2 File(s) copied
+src\a.js
+src\lib\b.js
+2 File(s) copied
+C:\lab\dstS\lib
+C:\lab\dstE\empty
+C:\lab\dstE\lib
+~~~
+
+الملفات نفسها في الاتنين، الفرق في الفولدرات: [[/S]] بينسخ الفولدرات اللي فيها ملفات بس، و [[/E]] بينسخ الفاضية كمان. و [[/I]] بتقول لـ [[xcopy]] «الهدف فولدر» من غير ما يسألك [[(F = file, D = directory)?]]. لنسخ مشروع فيه فولدرات فاضية لازم تبقى موجودة ([[logs]] مثلًا) استخدم [[/E]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[xcopy /?]] لاقي الـ switch اللي بيطبع اللي هيتنسخ من غير ما ينسخ، وجرّبه على هدف مش موجود.`, done: R`[[/L]]: طبع [[src\a.js]] و [[src\lib\b.js]] و [[2 File(s)]] و [[if exist dstL]] بعدها قالت [[dstL not created]]. ده نفس [[robocopy /L]] و [[del]] بعد [[dir]]: شوف قبل ما تعمل.`, sol: R`~~~cmd
+xcopy /? | findstr /c:"/L "
+xcopy src dstL /E /I /L
+if exist dstL (echo dstL exists) else (echo dstL not created)
+~~~
+
+~~~text الناتج
+  /L           Displays files that would be copied.
+src\a.js
+src\lib\b.js
+2 File(s)
+dstL not created
+~~~
+
+[[/L]] (list) بيعمل كل خطوات الاختيار ويطبع اللي **كان** هينسخه، ومبيلمسش الديسك: حتى الفولدر متعملش. لاحظ إن السطر الأخير [[2 File(s)]] من غير [[copied]]. استخدمه قبل أي [[xcopy]] بـ [[/D]] أو بنجوم عشان تتأكد إن الاختيار صح.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** دمج ملفات: [[1.txt]] فيه [[one]] و [[2.txt]] فيه [[two]]. اعمل منهم [[all.log]] بأمر [[copy]] واحد، مرة بـ [[+]] ومرة بنجمة.`, done: R`[[copy 1.txt+2.txt all.log]] و [[copy *.txt all.log]] الاتنين طبعوا الأسامي و [[1 file(s) copied.]] (ملف واحد ناتج)، و [[type all.log]] فيه [[one]] ثم [[two]]. نجمة لهدف **ملف** بتدمج، مش بتنسخ كل واحد لوحده.`, sol: R`~~~cmd
+echo one>1.txt
+echo two>2.txt
+copy 1.txt+2.txt all.log
+type all.log
+del all.log
+copy *.txt all.log
+type all.log
+~~~
+
+~~~text الناتج (فولدر فيه 1.txt و 2.txt بس)
+1.txt
+2.txt
+        1 file(s) copied.
+one
+two
+1.txt
+2.txt
+        1 file(s) copied.
+one
+two
+~~~
+
+[[+]] بين ملفين معناها «حطهم ورا بعض في ملف واحد»، والنجمة مع هدف **ملف** (مش فولدر) بتعمل نفس الحاجة بكل الملفات المطابقة بالترتيب. خد بالك: أول مرة جرّبتها في فولدر فيه ملفات [[.txt]] تانية ودخلت كلها في [[all.log]]، فالنجمة خطيرة هنا. وامسح [[all.log]] قبلها لو امتداده من نفس الـ pattern وإلا هيدخل في نفسه.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[sync.bat]] فيه [[xcopy src dst /E /I]]. اتشغّل مرة كويس، والتانية (من غير حد قدام الشاشة) نسخت صفر ملفات. ليه؟ صلّحه وخليه ينسخ اللي اتغيّر بس.`, done: R`جوه bat، [[xcopy]] (عكس [[copy]]) بيسأل [[Overwrite ...\a.js (Yes/No/All)?]] ومستني حد يرد، ومن غير كيبورد خرج بكود 2. الإصلاح [[xcopy src dst /E /I /D /Y]]: من غير تغيير طبع [[0 File(s) copied]]، وبعد تعديل [[a.js]] طبع [[1 File(s) copied]]، والاتنين كود 0.`, sol: R`~~~bat sync.bat (البايظ)
+@echo off
+xcopy src dst /E /I
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (التشغيلة التانية، ومفيش حد يرد)
+Overwrite C:\lab\dst\a.js (Yes/No/All)?
+errorlevel=2
+~~~
+
+[[xcopy]] (عكس [[copy]]) بيسأل قبل ما يكتب فوق ملف حتى جوه سكربت، ولما مفيش كيبورد (Task Scheduler، أو [[< nul]] زي هنا) بيقف بكود 2. الإصلاح:
+
+~~~bat sync.bat
+@echo off
+xcopy src dst /E /I /D /Y
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (من غير تغيير، وبعد تعديل a.js)
+0 File(s) copied
+errorlevel=0
+src\a.js
+1 File(s) copied
+errorlevel=0
+~~~
+
+[[/Y]] بيكتب فوق من غير سؤال، و [[/D]] من غير تاريخ بينسخ بس اللي أحدث من نسخته في الهدف. لنسخ احتياطي حقيقي [[robocopy]] أحسن (الدرس الجاي).` },
           ],
           deep: {
             why: R`نسخ .env.example لـ .env، أو نسخة من فولدر قبل ما تجرّب فيه حاجة. زي cp و cp -r في bash، بس على أمرين.`,
@@ -494,12 +1093,150 @@ robocopy src D:\backup\src /MIR /XD node_modules`,
           try: "اعمل robocopy لـ app لفولدر تاني مع استبعاد node_modules.",
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[robocopy app bk /E /XD node_modules]] مرتين ورا بعض، وبعدين حط ملف زيادة [[bk\old.txt]] وشغّله تالت مرة. اكتب [[errorlevel]] التلاتة.`, done: R`[[1]] (نسخ ملفات) ثم [[0]] (مفيش جديد) ثم [[2]] (لقى ملف زيادة في الهدف ومسحهوش، لأن [[/E]] مش [[/MIR]]). ولا واحد فيهم فشل: الفشل من 8 وطالع.` },
-            { lvl: 'سريع', t: R`**اشرحها:** [[robocopy nofolder bk2 /E]] طلّع كود 16، و [[robocopy app\src\a.js bk4]] طلّع 16 برضه. اقرا السطرين واكتب الغلطة في كل واحد.`, done: R`[[ERROR 2 (0x00000002) Accessing Source Directory ...\nofolder\]] (المصدر مش موجود)، و [[ERROR 267 (0x0000010B) Accessing Source Directory ...\a.js\]] و [[The directory name is invalid.]]: المصدر لازم فولدر. الملف بيتكتب بعد الهدف: [[robocopy app\src bk3 a.js]] نسخه وكود 1.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** قبل [[/MIR]] شغّل نفس الأمر بـ [[/L]]، وبعدين من غيره. اطبع [[if exist bk\old.txt]] بعد كل واحد.`, done: R`[[/L]] طبع [[*EXTRA File ... old.txt]] وكود 2 والملف لسه موجود، ومن غير [[/L]] نفس السطر ونفس الكود بس [[old deleted]]. [[/L]] بيوريك اللي هيتمسح بالظبط من غير ما يلمس حاجة.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[bk\debug.log]] موجود من نسخة قديمة، وشغّلت [[robocopy app bk /MIR /XF *.log]]. [[/MIR]] هيمسحه عشان الـ [[*.log]] مستثناة؟`, done: R`لأ، فضل موجود ([[debug.log kept in bk]]) والكود 1: المستثنى بـ [[/XF]] و [[/XD]] مستثنى من النسخ **ومن المسح** كمان. فلو عايز تنضّف الهدف من اللوجات، امسحها بنفسك.` },
-            { lvl: 'تطبيق', t: R`**refactor:** الناتج الافتراضي لـ robocopy صفحة كاملة. خليه سطر واحد لكل ملف بس، أو ولا سطر خالص، من غير ما تغيّر اللي بيتنسخ.`, done: R`[[/NJH /NJS /NDL /NP]] شالوا الهيدر والملخص وأسامي الفولدرات ونسبة التقدم، و [[/NFL]] كمان شال أسامي الملفات. الكود (1 أو 0) زي ما هو، فاللي بيقرر النجاح هو [[errorlevel]] مش الكلام.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[backup.bat "source" "dest" [dry]]] بـ [[robocopy /MIR /XD node_modules .git /R:1 /W:1]] و [[/LOG+:]]، وكود 8 أو أكتر = فشل، وسطر في [[backup.log]] لكل تشغيلة، و [[dry]] يحط [[/L]].`, done: R`[[backup.bat]] لوحده: usage وكود 2. [[dry]]: [[OK rc=1 /L]] والهدف متعملش. أول تشغيلة [[rc=1]] والتانية [[rc=0]]، وملف زيادة في الهدف [[rc=2]] واتمسح، ومصدر مش موجود [[FAIL]] وكود 2. والسكربت نفسه بيخرج 0 في كل حالات النجاح (مش 1 زي robocopy).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[robocopy app bk /E /XD node_modules]] مرتين ورا بعض، وبعدين حط ملف زيادة [[bk\old.txt]] وشغّله تالت مرة. اكتب [[errorlevel]] التلاتة.`, done: R`[[1]] (نسخ ملفات) ثم [[0]] (مفيش جديد) ثم [[2]] (لقى ملف زيادة في الهدف ومسحهوش، لأن [[/E]] مش [[/MIR]]). ولا واحد فيهم فشل: الفشل من 8 وطالع.`, sol: R`~~~bat r1.bat
+@echo off
+robocopy app bk /E /XD node_modules >nul
+echo rc=%errorlevel%
+robocopy app bk /E /XD node_modules >nul
+echo rc=%errorlevel%
+echo old>bk\old.txt
+robocopy app bk /E /XD node_modules >nul
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+rc=1
+rc=0
+rc=2
+~~~
+
+كود [[robocopy]] **bits** مش «صفر = نجاح»: 1 = نسخ ملفات، 0 = مفيش جديد، 2 = فيه ملفات زيادة في الهدف (Extra) ومحدش مسحها لأن [[/E]] مبيمسحش، و 4 = mismatch، و 8 وطالع = فشل. فالتلاتة نجاح. سكربت بيقول [[if errorlevel 1 echo failed]] بعد robocopy هيقول «فشل» في أول نسخة ناجحة.` },
+            { lvl: 'سريع', t: R`**اشرحها:** [[robocopy nofolder bk2 /E]] طلّع كود 16، و [[robocopy app\src\a.js bk4]] طلّع 16 برضه. اقرا السطرين واكتب الغلطة في كل واحد.`, done: R`[[ERROR 2 (0x00000002) Accessing Source Directory ...\nofolder\]] (المصدر مش موجود)، و [[ERROR 267 (0x0000010B) Accessing Source Directory ...\a.js\]] و [[The directory name is invalid.]]: المصدر لازم فولدر. الملف بيتكتب بعد الهدف: [[robocopy app\src bk3 a.js]] نسخه وكود 1.`, sol: R`~~~bat r2.bat
+@echo off
+robocopy nofolder bk2 /E | findstr /c:"ERROR"
+robocopy nofolder bk2 /E >nul
+echo rc=%errorlevel%
+robocopy app\src\a.js bk4 | findstr /c:"ERROR" /c:"invalid"
+robocopy app\src bk3 a.js >nul
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+2026/12/23 03:41:07 ERROR 2 (0x00000002) Accessing Source Directory C:\lab\nofolder\
+rc=16
+2026/12/23 03:41:07 ERROR 267 (0x0000010B) Accessing Source Directory C:\lab\app\src\a.js\
+The directory name is invalid.
+rc=1
+~~~
+
+- [[ERROR 2]] = الملف/الفولدر مش موجود: المصدر غلط.
+- [[ERROR 267]] = [[The directory name is invalid.]]: robocopy ضاف [[\]] لـ [[a.js]] لأنه **دايمًا** بيعتبر المصدر فولدر.
+- الصح: الفولدر أولًا، والهدف، وبعدين اسم الملف (أو pattern): [[robocopy app\src bk3 a.js]] نسخه بكود 1.
+
+وأرقام [[ERROR n]] هي أكواد ويندوز العامة: [[net helpmsg 267]] بيطبع نفس الجملة.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** قبل [[/MIR]] شغّل نفس الأمر بـ [[/L]]، وبعدين من غيره. اطبع [[if exist bk\old.txt]] بعد كل واحد.`, done: R`[[/L]] طبع [[*EXTRA File ... old.txt]] وكود 2 والملف لسه موجود، ومن غير [[/L]] نفس السطر ونفس الكود بس [[old deleted]]. [[/L]] بيوريك اللي هيتمسح بالظبط من غير ما يلمس حاجة.`, sol: R`~~~bat r3.bat
+@echo off
+robocopy app bk /MIR /XD node_modules /L /NJH /NJS /NDL /NP
+echo rc=%errorlevel%
+if exist bk\old.txt (echo old still there) else (echo old deleted)
+robocopy app bk /MIR /XD node_modules /NJH /NJS /NDL /NP
+echo rc=%errorlevel%
+if exist bk\old.txt (echo old still there) else (echo old deleted)
+~~~
+
+~~~text الناتج
+	  *EXTRA File 		       5	C:\lab\bk\old.txt
+rc=2
+old still there
+	  *EXTRA File 		       5	C:\lab\bk\old.txt
+rc=2
+old deleted
+~~~
+
+نفس السطر ونفس الكود في المرتين، والفرق الوحيد إن [[/L]] مسابش حاجة تتمسح. [[/MIR]] = [[/E]] + [[/PURGE]]: أي حاجة في الهدف مش في المصدر بتتمسح، فلو كتبت المصدر والهدف بالعكس هيمسح شغلك. اقرا سطور [[*EXTRA]] في [[/L]] الأول دايمًا.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[bk\debug.log]] موجود من نسخة قديمة، وشغّلت [[robocopy app bk /MIR /XF *.log]]. [[/MIR]] هيمسحه عشان الـ [[*.log]] مستثناة؟`, done: R`لأ، فضل موجود ([[debug.log kept in bk]]) والكود 3 (1 نسخ ملف جديد + 2 لسه فيه ملف زيادة في الهدف): المستثنى بـ [[/XF]] و [[/XD]] مستثنى من النسخ **ومن المسح** كمان. فلو عايز تنضّف الهدف من اللوجات، امسحها بنفسك.`, sol: R`~~~bat r4.bat
+@echo off
+echo log>bk\debug.log
+echo z>app\new.js
+robocopy app bk /MIR /XD node_modules /XF *.log >nul
+echo rc=%errorlevel%
+if exist bk\debug.log echo debug.log kept in bk
+~~~
+
+~~~text الناتج
+rc=3
+debug.log kept in bk
+~~~
+
+مبيمسحهوش: الملف اللي بتستثنيه بـ [[/XF]] (أو فولدر بـ [[/XD]]) مستثنى من النسخ **ومن المسح** كمان، فـ [[/MIR]] سابه. والكود 3 = 1 (نسخ [[new.js]]) + 2 (لسه فيه ملف زيادة في الهدف). لو عايز الهدف نضيف من اللوجات القديمة امسحها بنفسك، أو شغّل مرة من غير [[/XF]].` },
+            { lvl: 'تطبيق', t: R`**refactor:** الناتج الافتراضي لـ robocopy صفحة كاملة. خليه سطر واحد لكل ملف بس، أو ولا سطر خالص، من غير ما تغيّر اللي بيتنسخ.`, done: R`[[/NJH /NJS /NDL /NP]] شالوا الهيدر والملخص وأسامي الفولدرات ونسبة التقدم، و [[/NFL]] كمان شال أسامي الملفات. الكود (1 أو 0) زي ما هو، فاللي بيقرر النجاح هو [[errorlevel]] مش الكلام.`, sol: R`~~~cmd
+robocopy app bk /MIR /XD node_modules /NJH /NJS /NDL /NP
+echo %errorlevel%
+robocopy app bk /MIR /XD node_modules /NJH /NJS /NDL /NP /NFL
+echo %errorlevel%
+~~~
+
+~~~text الناتج
+	    New File  		       3	C:\lab\app\q.js
+3
+
+1
+~~~
+
+| الـ switch | بيشيل |
+|---|---|
+| [[/NJH]] | هيدر الشغلانة (Started و Source و Options) |
+| [[/NJS]] | جدول الملخص في الآخر |
+| [[/NDL]] | سطور الفولدرات |
+| [[/NP]] | نسبة التقدم [[100%]] اللي بتبوّظ اللوجات |
+| [[/NFL]] | سطور الملفات كمان، فمبيطلعش ولا سطر |
+
+اللي بيتنسخ زي ما هو والكود بيتحسب عادي. ولما محتاج تفاصيل وانت مش باصص: [[/LOG+:file]] بيكتب الكلام في ملف والشاشة فاضية.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[backup.bat "source" "dest" [dry]]] بـ [[robocopy /MIR /XD node_modules .git /R:1 /W:1]] و [[/LOG+:]]، وكود 8 أو أكتر = فشل، وسطر في [[backup.log]] لكل تشغيلة، و [[dry]] يحط [[/L]].`, done: R`[[backup.bat]] لوحده: usage وكود 2. [[dry]]: [[OK rc=1 /L]] والهدف متعملش. أول تشغيلة [[rc=1]] والتانية [[rc=0]]، وملف زيادة في الهدف [[rc=2]] واتمسح، ومصدر مش موجود [[FAIL]] وكود 2. والسكربت نفسه بيخرج 0 في كل حالات النجاح (مش 1 زي robocopy).`, sol: R`~~~bat backup.bat
+@echo off
+rem backup.bat "source" "dest" [dry] : mirror source to dest, log every run
+setlocal
+set "LOG=%~dp0backup.log"
+if "%~2"=="" (
+  echo usage: backup.bat "source" "dest" [dry]
+  exit /b 2
+)
+set "DRY="
+if /i "%~3"=="dry" set "DRY=/L"
+robocopy "%~1" "%~2" /MIR /XD node_modules .git /R:1 /W:1 /NP /LOG+:"%LOG%" %DRY% >nul
+set "RC=%errorlevel%"
+if %RC% GEQ 8 (
+  >>"%LOG%" echo %date% %time:~0,8% FAIL rc=%RC% "%~1"
+  echo FAIL rc=%RC% - see %LOG%
+  exit /b 2
+)
+>>"%LOG%" echo %date% %time:~0,8% OK rc=%RC% %DRY%
+echo OK rc=%RC% %DRY%
+exit /b 0
+~~~
+
+~~~text الناتج: من غير args، dry، مرتين، ملف زيادة، مصدر غلط
+usage: backup.bat "source" "dest" [dry]
+OK rc=1 /L
+OK rc=1
+OK rc=0
+OK rc=2
+FAIL rc=16 - see C:\lab\backup.log
+~~~
+
+والأكواد: 2 ثم 0 (والهدف متعملش بعد [[dry]]) ثم 0 و 0 و 0 (و [[extra.txt]] اتمسح) ثم 2. وفي [[backup.log]] سطور robocopy نفسها وسطر الحكم بتاعنا:
+
+~~~text findstr /c:" OK " /c:" FAIL " backup.log
+Wed 12/23/2026  3:41:25 OK rc=1 /L
+Wed 12/23/2026  3:41:25 OK rc=1
+Wed 12/23/2026  3:41:25 OK rc=0
+Wed 12/23/2026  3:41:25 OK rc=2
+Wed 12/23/2026  3:41:25 FAIL rc=16 "nofolder"
+~~~
+
+- [[set "RC=%errorlevel%"]] على طول بعد robocopy، قبل أي أمر تاني يغيّره.
+- [[GEQ 8]] هو الحد الرسمي للفشل، والسكربت بيترجم: أي نجاح = 0، فاللي بيشغّله (Task Scheduler مثلًا) يفهم.
+- [[/R:1 /W:1]]: الافتراضي مليون محاولة و ٣٠ ثانية بينهم، فملف مقفول كان هيعلّق السكربت أيام.` },
           ],
           deep: {
             why: "أقوى أداة نسخ في ويندوز. بتدعم retry، ومسح المحذوف في الهدف، وresume لو قُطع.",
@@ -660,12 +1397,144 @@ ren old.js new.js
 ren *.txt *.md`,
           try: "اعمل ملفين txt وغيّرهم لـ md بأمر واحد.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** مفيش فولدر اسمه [[logs]]. [[move a.log logs]]. وبعدين [[dir /b]].`, done: R`طبع [[1 file(s) moved.]] بس مفيش فولدر: [[a.log]] اتغيّر اسمه لملف اسمه [[logs]] من غير امتداد. [[move]] لمكان مش موجود = rename. اكتبها [[move a.log logs\]] أو اعمل الفولدر الأول.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[move *.tmp tmpdir]] و [[tmpdir]] مش موجود، وفيه ملفين [[.tmp]].`, done: R`[[Cannot move multiple files to a single file.]] و [[errorlevel]] = 1، والملفين مكانهم. هنا [[move]] اكتشف الغلطة، بس مع ملف واحد مكانش هيكتشفها.` },
-            { lvl: 'تطبيق', t: R`**اشرحها:** التلات أخطاء دي من [[ren]]: [[The syntax of the command is incorrect.]] و [[A duplicate file name exists, or the file cannot be found.]] و [[The system cannot find the file specified.]]. اكتب الأمر اللي يطلّع كل واحد.`, done: R`[[ren old.js src\new.js]] (الاسم الجديد فيه مسار)، و [[ren old.js new.js]] و [[new.js]] موجود، و [[ren nofile.js z.js]]. والتلاتة كود 1.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[one.txt]] و [[two.txt]]: [[ren *.txt *.md]] ثم [[ren *.md *.old.md]]. الأسامي هتبقى إيه؟`, done: R`[[one.md]] و [[two.md]]، وبعدين [[one.old.md]] و [[two.old.md]]: النجمة في الاسم الجديد بتاخد الاسم القديم لحد النقطة. جرّبها على نسخة الأول لأن قواعد النجوم في [[ren]] غريبة مع الأسامي اللي فيها كذا نقطة.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في [[tidy.bat]]: [[move m1.txt m2.txt]] و [[m2.txt]] موجود. اتشغّل من غير سؤال ومحتوى [[m2.txt]] بقى [[A]]. خليه يرفض لو الهدف موجود.`, done: R`جوه bat [[move]] بيكتب فوق من غير سؤال ([[1 file(s) moved.]]). الإصلاح [[if exist m2.txt (echo exists: m2.txt & exit /b 1)]] قبل [[move]] (أو [[move /-Y]] بإيدك). والتشغيلة بعد الإصلاح طبعت الرسالة وكود 1 والملفين زي ما هم.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[sort-downloads.bat]] بينقل [[*.pdf]] لـ [[docs\]] و [[*.jpg *.png]] لـ [[images\]] و [[*.zip]] لـ [[archives\]]، ويعمل الفولدرات لو مش موجودة، ويشتغل تاني من غير أخطاء.`, done: R`كل نوع راح فولدره، والتشغيلة التانية (ومفيش ملفات جديدة) مطبعتش ولا error (كل [[move]] قبله [[if exist *.pdf]])، ومفيش ملف اتحوّل لاسم فولدر بالغلط (كل هدف بـ [[\]] في آخره).` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** مفيش فولدر اسمه [[logs]]. [[move a.log logs]]. وبعدين [[dir /b]].`, done: R`طبع [[1 file(s) moved.]] بس مفيش فولدر: [[a.log]] اتغيّر اسمه لملف اسمه [[logs]] من غير امتداد. [[move]] لمكان مش موجود = rename. اكتبها [[move a.log logs\]] أو اعمل الفولدر الأول.`, sol: R`~~~cmd
+echo log>a.log
+move a.log logs
+dir /b
+~~~
+
+~~~text الناتج
+        1 file(s) moved.
+logs
+~~~
+
+النجاح كداب: مفيش فولدر [[logs]]، فـ [[move]] غيّر اسم [[a.log]] لملف اسمه [[logs]] من غير امتداد. اكتب الهدف بـ [[\]] في الآخر ([[move a.log logs\]]) فيرفض لو الفولدر مش موجود بدل ما يعمل rename في صمت.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[move *.tmp tmpdir]] و [[tmpdir]] مش موجود، وفيه ملفين [[.tmp]].`, done: R`[[Cannot move multiple files to a single file.]] و [[errorlevel]] = 1، والملفين مكانهم. هنا [[move]] اكتشف الغلطة، بس مع ملف واحد مكانش هيكتشفها.`, sol: R`~~~cmd
+echo one>x.tmp
+echo two>y.tmp
+move *.tmp tmpdir
+echo %errorlevel%
+dir /b *.tmp
+~~~
+
+~~~text الناتج
+Cannot move multiple files to a single file.
+1
+x.tmp
+y.tmp
+~~~
+
+مع أكتر من ملف [[move]] عرف إن الهدف لازم يبقى فولدر ورفض بكود 1، والملفين مكانهم. الخطر الحقيقي في التمرين اللي فات: ملف **واحد** مطابق، فبيعمل rename ومحدش بياخد باله. الحل نفسه: [[mkdir tmpdir]] الأول و [[move *.tmp tmpdir\]].` },
+            { lvl: 'تطبيق', t: R`**اشرحها:** التلات أخطاء دي من [[ren]]: [[The syntax of the command is incorrect.]] و [[A duplicate file name exists, or the file cannot be found.]] و [[The system cannot find the file specified.]]. اكتب الأمر اللي يطلّع كل واحد.`, done: R`[[ren old.js src\new.js]] (الاسم الجديد فيه مسار)، و [[ren old.js new.js]] و [[new.js]] موجود، و [[ren nofile.js z.js]]. والتلاتة كود 1.`, sol: R`~~~bat r3.bat
+@echo off
+mkdir src
+echo o>old.js
+ren old.js src\new.js
+echo errorlevel=%errorlevel%
+echo n>new.js
+ren old.js new.js
+echo errorlevel=%errorlevel%
+ren nofile.js z.js
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+The syntax of the command is incorrect.
+errorlevel=1
+A duplicate file name exists, or the file
+cannot be found.
+errorlevel=1
+The system cannot find the file specified.
+errorlevel=1
+~~~
+
+| الرسالة | السبب |
+|---|---|
+| syntax | الاسم الجديد فيه مسار: [[ren]] بيغيّر الاسم في نفس المكان بس، للنقل [[move]] |
+| duplicate | الاسم الجديد موجود ([[ren]] مبيكتبش فوق أبدًا) |
+| cannot find | الاسم القديم مش موجود |` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[one.txt]] و [[two.txt]]: [[ren *.txt *.md]] ثم [[ren *.md *.old.md]]. الأسامي هتبقى إيه؟`, done: R`[[one.md]] و [[two.md]]، وبعدين [[one.old.md]] و [[two.old.md]]: النجمة في الاسم الجديد بتاخد الاسم القديم لحد النقطة. جرّبها على نسخة الأول لأن قواعد النجوم في [[ren]] غريبة مع الأسامي اللي فيها كذا نقطة.`, sol: R`~~~cmd
+echo one>one.txt
+echo two>two.txt
+ren *.txt *.md
+dir /b *.md
+ren *.md *.old.md
+dir /b *.md
+~~~
+
+~~~text الناتج
+one.md
+two.md
+one.old.md
+two.old.md
+~~~
+
+النجمة في الاسم الجديد بتنسخ حروف الاسم القديم لحد ما توصل لحرف ثابت في القالب، فـ [[*.md]] = «الاسم لحد النقطة + [[.md]]»، و [[*.old.md]] = «الاسم + [[.old.md]]». القواعد دي بتطلع نتايج غريبة مع أسامي فيها كذا نقطة، فجرّب على نسخة أو بـ [[for]] اللي بيطبع الأول (درس for على الملفات).` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في [[tidy.bat]]: [[move m1.txt m2.txt]] و [[m2.txt]] موجود. اتشغّل من غير سؤال ومحتوى [[m2.txt]] بقى [[A]]. خليه يرفض لو الهدف موجود.`, done: R`جوه bat [[move]] بيكتب فوق من غير سؤال ([[1 file(s) moved.]]). الإصلاح [[if exist m2.txt (echo exists: m2.txt & exit /b 1)]] قبل [[move]] (أو [[move /-Y]] بإيدك). والتشغيلة بعد الإصلاح طبعت الرسالة وكود 1 والملفين زي ما هم.`, sol: R`~~~bat tidy.bat (البايظ)
+@echo off
+echo A>m1.txt
+echo B>m2.txt
+move m1.txt m2.txt
+type m2.txt
+~~~
+
+~~~text الناتج
+        1 file(s) moved.
+A
+~~~
+
+جوه سكربت [[move]] بيكتب فوق من غير سؤال (في النافذة بيسأل)، فمحتوى [[m2.txt]] القديم ([[B]]) راح. الإصلاح:
+
+~~~bat tidy.bat
+@echo off
+if exist m2.txt (echo exists: m2.txt & exit /b 1)
+move m1.txt m2.txt
+~~~
+
+~~~text الناتج (كود 1)
+exists: m2.txt
+~~~
+
+والملفين لسه فيهم [[A]] و [[B]]. [[move /-Y]] بيرجّع السؤال جوه السكربت، بس سكربت بيتشغّل من غير حد قدامه هيعلق، فالفحص بـ [[if exist]] أوضح.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[sort-downloads.bat]] بينقل [[*.pdf]] لـ [[docs\]] و [[*.jpg *.png]] لـ [[images\]] و [[*.zip]] لـ [[archives\]]، ويعمل الفولدرات لو مش موجودة، ويشتغل تاني من غير أخطاء.`, done: R`كل نوع راح فولدره، والتشغيلة التانية (ومفيش ملفات جديدة) مطبعتش ولا error (كل [[move]] قبله [[if exist *.pdf]])، ومفيش ملف اتحوّل لاسم فولدر بالغلط (كل هدف بـ [[\]] في آخره).`, sol: R`~~~bat sort-downloads.bat
+@echo off
+rem sort-downloads.bat: pdf -> docs\, jpg/png -> images\, zip -> archives\ (safe to run again)
+cd /d "%~dp0"
+call :put "*.pdf" docs
+call :put "*.jpg" images
+call :put "*.png" images
+call :put "*.zip" archives
+exit /b 0
+
+:put
+if not exist %~1 exit /b 0
+if not exist "%~2\" mkdir "%~2"
+move /-y %~1 "%~2\" >nul
+echo %~1 -^> %~2\
+exit /b 0
+~~~
+
+~~~text الناتج (أول مرة)
+*.pdf -> docs\
+*.jpg -> images\
+*.png -> images\
+*.zip -> archives\
+~~~
+
+والتشغيلة التانية مطبعتش ولا سطر ولا error، و [[dir /s /b]]:
+
+~~~text الناتج
+C:\lab\notes.txt
+C:\lab\archives\photos.zip
+C:\lab\docs\cv.pdf
+C:\lab\docs\invoice.pdf
+C:\lab\images\cat.jpg
+C:\lab\images\logo.png
+~~~
+
+- [[if not exist %~1]] (pattern زي [[*.pdf]]) بيخلي الدالة متعملش حاجة لو مفيش ملفات، فمفيش [[The system cannot find the file specified.]].
+- كل هدف بـ [[\]] في الآخر، فمستحيل ملف يتحوّل لاسم فولدر.
+- [[^>]] عشان [[->]] تتطبع ومتتفهمش توجيه.` },
           ],
           deep: {
             why: R`تنظيم الملفات في فولدرات، وتغيير اسم أو امتداد ملف أو ملفات كتير مرة واحدة. زي mv في bash.`,
@@ -804,12 +1673,144 @@ rd /s /q app_copy`,
           try: "امسح app_copy، واعمل [[dir]] قبل وبعد.",
           flag: "danger",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[del nofile.txt]] ثم [[echo %errorlevel%]]، وبعدين [[del nofile.txt && echo AND || echo OR]].`, done: R`[[Could Not Find C:\lab\nofile.txt]] و [[errorlevel]] = **0**، و [[AND]]: [[del]] بيعتبر «مفيش حاجة أمسحها» نجاح. فلو السكربت محتاج يعرف، افحص بـ [[if exist]] قبله أو بعده.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فولدر [[app]] فيه [[x.txt]] وفولدر [[sub\y.tmp]]. [[del /q app]] ثم [[dir /b /s app]].`, done: R`[[x.txt]] اتمسح، و [[sub]] و [[sub\y.tmp]] لسه موجودين: [[del]] على فولدر بيمسح الملفات اللي جواه مباشرة بس، والفولدر نفسه مبيتمسحش. ومن غير [[/q]] كان هيسأل [[Are you sure (Y/N)?]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[rd app]] على فولدر مش فاضي، واطبع [[%errorlevel%]] وبعدين [[rd app && echo AND || echo OR]]. وبعدين [[rd /s /q nofolder]] ثم [[rd /s /q app]] (موجود) واطبع [[%errorlevel%]] بعد كل واحد.`, done: R`[[The directory is not empty.]] و [[%errorlevel%]] فضل 0 بس [[||]] طبع [[OR]]. و [[rd /s /q nofolder]] طلّع [[The system cannot find the file specified.]] وكود 1، و [[rd /s /q app]] الناجح **ساب الـ 1 زي ما هو**. يعني مع [[rd]] اختبر بـ [[||]] أو [[if exist]]، مش بـ [[%errorlevel%]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[clean.bat]] بيعمل [[del ro.txt]] والملف عليه [[R]]. السكربت قال إنه خلص (كود 0) والملف لسه موجود. ليه؟ صلّحه.`, done: R`[[del]] طبع المسار و [[Access is denied.]] وساب [[errorlevel]] = 0. الإصلاح [[del /f ro.txt]] (بيمسح الـ read-only)، وبعده [[if exist ro.txt (echo still there & exit /b 1)]] عشان أي فشل تاني يبان.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** قبل مسح حقيقي: نفس الـ pattern بـ [[dir /s /b *.tmp]] الأول، وبعدين [[del /s /q *.tmp]]. قارن اللستتين.`, done: R`[[dir]] طبع مسارين، و [[del /s /q]] طبع [[Deleted file - C:\lab\z.tmp]] و [[Deleted file - C:\lab\app\sub\y.tmp]]: نفس الملفين بالظبط. لو اللستتين مختلفين يبقى فيه حاجة غلط في الـ pattern (زي فخ [[*.htm]]).` },
-            { lvl: 'تحدي', t: R`**ابني:** [[safe-rd.bat <folder>]] بيمسح فولدر بكل اللي جواه بس بعد ما: يتأكد إن الاسم مش فاضي ومش [[\]] ولا [[C:\]] ولا [[%USERPROFILE%]]، ويطبع عدد الملفات اللي هتتمسح، ويسأل [[Y/N]] بـ [[choice]] (درس set /p و choice)، ويتأكد بعدها إن الفولدر اتمسح ويخرج 1 لو لأ.`, done: R`[[safe-rd.bat]] من غير اسم و [[safe-rd.bat C:\]] رفضوا بكود 2، وفولدر تجربة فيه ٣ ملفات طبع [[3 files]] وسأل، و [[N]] سابه، و [[Y]] مسحه و [[if exist]] أكد. ومع ملف read-only جواه برضه اتمسح ([[rd /s /q]] بيمسحه) أو طبع سبب الفشل.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[del nofile.txt]] ثم [[echo %errorlevel%]]، وبعدين [[del nofile.txt && echo AND || echo OR]].`, done: R`[[Could Not Find C:\lab\nofile.txt]] و [[errorlevel]] = **0**، و [[AND]]: [[del]] بيعتبر «مفيش حاجة أمسحها» نجاح. فلو السكربت محتاج يعرف، افحص بـ [[if exist]] قبله أو بعده.`, sol: R`~~~cmd
+del nofile.txt
+echo %errorlevel%
+del nofile.txt && echo AND || echo OR
+~~~
+
+~~~text الناتج
+Could Not Find C:\lab\nofile.txt
+0
+Could Not Find C:\lab\nofile.txt
+AND
+~~~
+
+[[del]] بيعتبر «ملقتش حاجة أمسحها» نجاح: كود 0 و [[&&]] اشتغلت. فلو سكربتك محتاج يتأكد إن ملف معيّن اتمسح: [[if exist x.txt (echo still there & exit /b 1)]] بعد [[del]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** فولدر [[app]] فيه [[x.txt]] وفولدر [[sub\y.tmp]]. [[del /q app]] ثم [[dir /b /s app]].`, done: R`[[x.txt]] اتمسح، و [[sub]] و [[sub\y.tmp]] لسه موجودين: [[del]] على فولدر بيمسح الملفات اللي جواه مباشرة بس، والفولدر نفسه مبيتمسحش. ومن غير [[/q]] كان هيسأل [[Are you sure (Y/N)?]].`, sol: R`~~~bat d2.bat
+@echo off
+mkdir app\sub
+echo x>app\x.txt
+echo y>app\sub\y.tmp
+del /q app
+dir /b /s app
+~~~
+
+~~~text الناتج
+C:\lab\app\sub
+C:\lab\app\sub\y.tmp
+~~~
+
+[[del]] على اسم فولدر = «امسح الملفات اللي جواه على طول»: [[x.txt]] راح، والفولدر الفرعي وملفاته فضلوا، والفولدر نفسه فضل. [[del]] عمره ما بيمسح فولدرات، لده [[rd]]. ومن غير [[/q]] كان سأل [[C:\lab\app\*, Are you sure (Y/N)?]].` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[rd app]] على فولدر مش فاضي، واطبع [[%errorlevel%]] وبعدين [[rd app && echo AND || echo OR]]. وبعدين [[rd /s /q nofolder]] ثم [[rd /s /q app]] (موجود) واطبع [[%errorlevel%]] بعد كل واحد.`, done: R`[[The directory is not empty.]] و [[%errorlevel%]] فضل 0 بس [[||]] طبع [[OR]]. و [[rd /s /q nofolder]] طلّع [[The system cannot find the file specified.]] و [[%errorlevel%]] برضه متغيّرش، و [[rd /s /q app]] الناجح ساب القيمة القديمة زي ما هي. أما مع [[||]] فـ CMD بيحط رقم خطأ ويندوز الحقيقي (145 للمش فاضي و 2 للمش موجود). يعني مع [[rd]] اختبر بـ [[||]] أو [[if exist]]، مش بـ [[%errorlevel%]].`, sol: R`~~~bat d3.bat
+@echo off
+mkdir app\sub
+cmd /c exit 0
+rd app
+echo A errorlevel=%errorlevel%
+rd app || echo OR
+echo B errorlevel=%errorlevel%
+cmd /c exit 0
+rd /s /q nofolder
+echo C errorlevel=%errorlevel%
+rd /s /q nofolder || echo OR2
+echo D errorlevel=%errorlevel%
+cmd /c exit 1
+rd /s /q app
+echo E errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+The directory is not empty.
+A errorlevel=0
+The directory is not empty.
+OR
+B errorlevel=145
+The system cannot find the file specified.
+C errorlevel=0
+The system cannot find the file specified.
+OR2
+D errorlevel=2
+E errorlevel=1
+~~~
+
+[[rd]] لوحده **مبيلمسش** [[%errorlevel%]]، لا في الفشل (A و C فضلوا 0) ولا في النجاح (E فضل 1 من الأمر اللي قبله). أما لما بعده [[||]]، CMD بيحط فيه رقم خطأ ويندوز الحقيقي: 145 = الفولدر مش فاضي، و 2 = مش موجود ([[net helpmsg 145]] بتطبع الجملة). الخلاصة: مع [[rd]] اختبر بـ [[||]] أو بـ [[if exist]] بعده، مش بـ [[%errorlevel%]] لوحده.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[clean.bat]] بيعمل [[del ro.txt]] والملف عليه [[R]]. السكربت قال إنه خلص (كود 0) والملف لسه موجود. ليه؟ صلّحه.`, done: R`[[del]] طبع المسار و [[Access is denied.]] وساب [[errorlevel]] = 0. الإصلاح [[del /f ro.txt]] (بيمسح الـ read-only)، وبعده [[if exist ro.txt (echo still there & exit /b 1)]] عشان أي فشل تاني يبان.`, sol: R`~~~bat clean.bat (البايظ)
+@echo off
+del ro.txt
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (ro.txt عليه R)
+C:\lab\ro.txt
+Access is denied.
+errorlevel=0
+~~~
+
+الملف read-only، و [[del]] طبع المسار والرفض وخرج بـ 0، فالسكربت «نجح» والملف موجود. الإصلاح:
+
+~~~bat clean.bat
+@echo off
+del /f ro.txt
+if exist ro.txt (echo still there & exit /b 1)
+echo ro.txt deleted
+~~~
+
+~~~text الناتج
+ro.txt deleted
+~~~
+
+[[/f]] (force) بيمسح الـ read-only. والفحص بعده بيمسك أي سبب تاني للفشل (ملف مفتوح في برنامج، أو صلاحيات)، لأن [[del]] مش هيقولك بالكود.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** قبل مسح حقيقي: نفس الـ pattern بـ [[dir /s /b *.tmp]] الأول، وبعدين [[del /s /q *.tmp]]. قارن اللستتين.`, done: R`[[dir]] طبع مسارين، و [[del /s /q]] طبع [[Deleted file - C:\lab\z.tmp]] و [[Deleted file - C:\lab\app\sub\y.tmp]]: نفس الملفين بالظبط. لو اللستتين مختلفين يبقى فيه حاجة غلط في الـ pattern (زي فخ [[*.htm]]).`, sol: R`~~~cmd
+dir /s /b *.tmp
+del /s /q *.tmp
+~~~
+
+~~~text الناتج
+C:\lab\z.tmp
+C:\lab\app\sub\y.tmp
+Deleted file - C:\lab\z.tmp
+Deleted file - C:\lab\app\sub\y.tmp
+~~~
+
+نفس الملفين بالظبط ونفس الترتيب. [[dir /s /b]] بنفس الـ pattern هو «البروفة» الرخيصة: لو طلع فيه ملف مش متوقع (زي [[page.html]] مع [[*.htm]]) غيّر الـ pattern قبل ما [[del]] يشوفه. و [[/s]] في [[del]] هو اللي بيطبع [[Deleted file -]]، فتقدر تحفظ اللستتين وتقارنهم بـ [[fc]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[safe-rd.bat <folder>]] بيمسح فولدر بكل اللي جواه بس بعد ما: يتأكد إن الاسم مش فاضي ومش [[\]] ولا [[C:\]] ولا [[%USERPROFILE%]]، ويطبع عدد الملفات اللي هتتمسح، ويسأل [[Y/N]] بـ [[choice]] (درس set /p و choice)، ويتأكد بعدها إن الفولدر اتمسح ويخرج 1 لو لأ.`, done: R`[[safe-rd.bat]] من غير اسم و [[safe-rd.bat C:\]] رفضوا بكود 2، وفولدر تجربة فيه ٣ ملفات طبع [[3 files]] وسأل، و [[N]] سابه، و [[Y]] مسحه و [[if exist]] أكد. ومع ملف read-only جواه برضه اتمسح ([[rd /s /q]] بيمسحه) أو طبع سبب الفشل.`, sol: R`~~~bat safe-rd.bat
+@echo off
+rem safe-rd.bat <folder> : delete a folder tree, only after checks and a Y/N
+setlocal
+set "T=%~f1"
+if "%~1"=="" (echo usage: safe-rd.bat folder & exit /b 2)
+if /i "%T%"=="%~d1\" (echo refusing to delete a drive root: %T% & exit /b 2)
+if /i "%T%"=="%USERPROFILE%" (echo refusing to delete your profile & exit /b 2)
+if not exist "%T%\" (echo not a folder: %T% & exit /b 1)
+set "N=0"
+for /f %%C in ('dir /s /b /a-d "%T%" 2^>nul ^| find /c /v ""') do set "N=%%C"
+echo %T%: %N% files
+choice /c YN /m "Delete it all"
+if errorlevel 2 (echo kept & exit /b 0)
+rd /s /q "%T%"
+if exist "%T%\" (echo could not delete %T% & exit /b 1)
+echo deleted
+exit /b 0
+~~~
+
+~~~text الناتج: من غير اسم، و nofolder، و trash (رد N ثم Y)
+usage: safe-rd.bat folder
+not a folder: C:\lab\nofolder
+C:\lab\trash: 3 files
+Delete it all [Y,N]?N
+kept
+C:\lab\trash: 3 files
+Delete it all [Y,N]?Y
+deleted
+~~~
+
+بأكواد 2 و 1 و 0 و 0، و [[trash]] كان فيه ملف read-only واتمسح برضه ([[rd /s /q]] بيمسحه).
+
+- [[%~f1]] بيحوّل أي اسم لمسار كامل، فـ [[.]] و [[..\..]] و [[C:]] بيتقارنوا صح مع [[%~d1\]] (جذر الدرايف) و [[%USERPROFILE%]].
+- [[choice /c YN]]: [[if errorlevel 2]] معناها «2 أو أكتر» يعني N، فلازم تتكتب قبل أي فحص لـ Y.
+- الفحص بعد [[rd]] بـ [[if exist]] لأن [[rd]] مش بيقول بالكود (التمرين التالت).
+- حالات [[C:\]] و [[%USERPROFILE%]] اتشرحت من السطور نفسها ومتجرّبتش عن قصد: مفيش داعي تختبر سكربت مسح على جذر الدرايف حتى لو فيه حماية.` },
           ],
           deep: {
             why: R`مسح node_modules وملفات مؤقتة ولوجات قديمة. وده أخطر أمرين في CMD، لأن مفيش سلة محذوفات ومفيش سؤال مع [[/q]].`,
@@ -965,11 +1966,91 @@ Access is denied.
 attrib -h secret.txt`,
           try: "خبّي ملف، اعمل [[dir]] ثم [[dir /a]].",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بعد [[attrib +h secret.txt]]: [[dir /b]] و [[dir /b /a]] و [[attrib secret.txt]]. إيه اللي هيظهر؟`, done: R`[[dir /b]] من غيره، و [[dir /b /a]] معاه، و [[attrib]] طبع [[A   H]] قبل المسار: [[A]] archive و [[H]] hidden.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[attrib +s secret.txt]] على ملف مخفي طلّع رسالة ومحصلش حاجة. وبعدين [[attrib -h]] على ملف عليه [[S]] و [[H]]. اقرا الرسالتين وصلّح الأمرين.`, done: R`الرسالة [[Not resetting hidden file - C:\lab\secret.txt]]: ملف عليه [[H]] مينفعش تغيّر [[S]] لوحدها (والعكس [[Not resetting system file]]). الصح تكتبهم مع بعض: [[attrib +s +h secret.txt]] و [[attrib -s -h secret.txt]]، وبعدها [[attrib]] طبع [[A]] بس.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[attrib +r secret.txt]] ثم [[echo more>> secret.txt]] ثم [[del secret.txt]]. كل واحد هيعمل إيه؟ وإيه الـ [[errorlevel]]؟`, done: R`الإضافة طلّعت [[Access is denied.]] و [[errorlevel]] فضل 0، و [[del]] طبع المسار و [[Access is denied.]] والملف فضل. [[attrib -r]] أو [[del /f]] يحلوها. ده سبب «الملف مش راضي يتمسح» في نص الحالات.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[attrib /?]] اعرف الفرق بين [[/s]] و [[/d]]، وخبّي كل ملفات [[.txt]] في فولدر واللي تحته، وبعدين اظهر كل حاجة (ملفات وفولدرات).`, done: R`[[/S]] يطبّق على الملفات المطابقة في الفولدرات اللي تحت، و [[/D]] يشمل الفولدرات كمان. [[attrib +h /s *.txt]] ثم [[dir /b /s /ah]] طبع الملفات المخفية، و [[attrib -h /s /d *]] ثم [[dir /b /s /ah]] طبع [[File Not Found]].` },
-            { lvl: 'تحدي', t: R`**اشرحها:** زميلك قال «خبّيت [[.env]] بـ [[attrib +h]] فبقى آمن». اكتبله ٣ سطور: ليه مش أمان، وإيه اللي بيحمي فعلًا.`, done: R`[[dir /a]] و Explorer بـ «Hidden items» و [[git add .]] بيشوفوه عادي، و [[attrib]] نفسه مش صلاحيات. اللي بيحمي: [[.gitignore]] عشان ميترفعش، و [[icacls]] للصلاحيات (درس [[icacls]])، والأسرار برا المشروع أصلًا.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بعد [[attrib +h secret.txt]]: [[dir /b]] و [[dir /b /a]] و [[attrib secret.txt]]. إيه اللي هيظهر؟`, done: R`[[dir /b]] من غيره، و [[dir /b /a]] معاه، و [[attrib]] طبع [[A   H]] قبل المسار: [[A]] archive و [[H]] hidden.`, sol: R`~~~cmd
+echo s>secret.txt
+attrib +h secret.txt
+dir /b
+dir /b /a
+attrib secret.txt
+~~~
+
+~~~text الناتج
+(dir /b مطبعش secret.txt)
+secret.txt
+A   H                C:\lab\secret.txt
+~~~
+
+[[dir /b]] العادي بيخبّي hidden و system، و [[/a]] بيلغي الفلتر. و [[attrib]] من غير [[+]] أو [[-]] بيعرض: العمود الأول [[A]] (archive: الملف اتغيّر من آخر باك أب، بيتحط لوحده على أي ملف جديد)، و [[H]] hidden.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[attrib +s secret.txt]] على ملف مخفي طلّع رسالة ومحصلش حاجة. وبعدين [[attrib -h]] على ملف عليه [[S]] و [[H]]. اقرا الرسالتين وصلّح الأمرين.`, done: R`الرسالة [[Not resetting hidden file - C:\lab\secret.txt]]: ملف عليه [[H]] مينفعش تغيّر [[S]] لوحدها (والعكس [[Not resetting system file]]). الصح تكتبهم مع بعض: [[attrib +s +h secret.txt]] و [[attrib -s -h secret.txt]]، وبعدها [[attrib]] طبع [[A]] بس.`, sol: R`~~~bat a2.bat
+@echo off
+attrib +s secret.txt
+attrib secret.txt
+attrib +s +h secret.txt
+attrib secret.txt
+attrib -h secret.txt
+attrib -s -h secret.txt
+attrib secret.txt
+~~~
+
+~~~text الناتج
+Not resetting hidden file - C:\lab\secret.txt
+A   H                C:\lab\secret.txt
+A  SH                C:\lab\secret.txt
+Not resetting system file - C:\lab\secret.txt
+A                    C:\lab\secret.txt
+~~~
+
+ملف عليه [[H]] مينفعش تغيّر [[S]] فيه لوحدها، وملف عليه [[S]] مينفعش تشيل [[H]] لوحدها: [[attrib]] بيرفض ويقولك [[Not resetting ...]]. الحل إنك تكتبهم مع بعض في نفس الأمر: [[+s +h]] أو [[-s -h]]. ده اللي بيحصل لما فلاشة فيها فيروس قديم بيخبّي الفولدرات بـ [[S]] و [[H]]: [[attrib -s -h /s /d E:\*]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[attrib +r secret.txt]] ثم [[echo more>> secret.txt]] ثم [[del secret.txt]]. كل واحد هيعمل إيه؟ وإيه الـ [[errorlevel]]؟`, done: R`الإضافة طلّعت [[Access is denied.]] و [[errorlevel]] فضل 0، و [[del]] طبع المسار و [[Access is denied.]] والملف فضل. [[attrib -r]] أو [[del /f]] يحلوها. ده سبب «الملف مش راضي يتمسح» في نص الحالات.`, sol: R`~~~bat a3.bat
+@echo off
+attrib +r secret.txt
+cmd /c exit 0
+echo more>> secret.txt
+echo errorlevel=%errorlevel%
+del secret.txt
+echo errorlevel=%errorlevel%
+attrib -r secret.txt
+~~~
+
+~~~text الناتج
+Access is denied.
+errorlevel=0
+C:\lab\secret.txt
+Access is denied.
+errorlevel=0
+~~~
+
+[[R]] بيمنع الكتابة والمسح، والاتنين طلّعوا [[Access is denied.]] **وكود 0**، فسكربت مش هياخد باله. [[attrib -r]] بيرجّع الملف عادي، أو [[del /f]] بيمسحه على طول. لما ملف «مش راضي يتمسح» بص على [[attrib]] الأول قبل الصلاحيات.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[attrib /?]] اعرف الفرق بين [[/s]] و [[/d]]، وخبّي كل ملفات [[.txt]] في فولدر واللي تحته، وبعدين اظهر كل حاجة (ملفات وفولدرات).`, done: R`[[/S]] يطبّق على الملفات المطابقة في الفولدرات اللي تحت، و [[/D]] يشمل الفولدرات كمان. [[attrib +h /s *.txt]] ثم [[dir /b /s /ah]] طبع الملفات المخفية، و [[attrib -h /s /d *]] ثم [[dir /b /s /ah]] طبع [[File Not Found]].`, sol: R`~~~cmd
+attrib /? | findstr /c:"/S" /c:"/D"
+mkdir docs\old
+echo first>docs\a.txt
+echo second>docs\old\b.txt
+attrib +h /s *.txt
+dir /b /s /ah
+attrib -h /s /d *
+dir /b /s /ah
+~~~
+
+~~~text الناتج
+       [drive:][path][filename] [/S [/D]] [/L]
+  /S  Processes matching files in the current folder
+  /D  Processes folders as well.
+C:\lab\secret.txt
+C:\lab\docs\a.txt
+C:\lab\docs\old\b.txt
+File Not Found
+~~~
+
+- [[/S]]: الملفات المطابقة هنا وفي كل الفولدرات اللي تحت.
+- [[/D]]: يشمل الفولدرات نفسها (ومينفعش من غير [[/S]]، سطر الاستخدام كاتب [[/D]] جوه الأقواس بتاعة [[/S]]).
+
+[[+h /s *.txt]] خبّى ملفات txt بس، و [[-h /s /d *]] أظهر كل حاجة ملفات وفولدرات، فـ [[dir /ah]] بقى [[File Not Found]].` },
+            { lvl: 'تحدي', t: R`**اشرحها:** زميلك قال «خبّيت [[.env]] بـ [[attrib +h]] فبقى آمن». اكتبله ٣ سطور: ليه مش أمان، وإيه اللي بيحمي فعلًا.`, done: R`[[dir /a]] و Explorer بـ «Hidden items» و [[git add .]] بيشوفوه عادي، و [[attrib]] نفسه مش صلاحيات. اللي بيحمي: [[.gitignore]] عشان ميترفعش، و [[icacls]] للصلاحيات (درس [[icacls]])، والأسرار برا المشروع أصلًا.`, sol: R`إجابة نموذجية:
+
+> [[attrib +h]] بيخبّي الملف من [[dir]] العادي و Explorer الافتراضي بس، مش صلاحيات: [[dir /a]] و «Hidden items» في Explorer و [[git add .]] و [[type .env]] كلهم بيشوفوه ويقروه عادي. اللي بيحمي فعلًا: [[.env]] في [[.gitignore]] عشان ميترفعش، وصلاحيات NTFS بـ [[icacls]] لو الجهاز عليه يوزرز تانيين، والأحسن إن الأسرار متبقاش جوه فولدر المشروع أصلًا (متغيرات بيئة أو secrets manager).
+
+اتجرّب: بعد [[attrib +h .env]]، [[type .env]] طبع المحتوى عادي، و [[dir /b /a]] بيعرضه.` },
           ],
           deep: {
             why: "تغيير خصائص الملفات: مخفي، وread-only، وsystem. أحيانًا محتاجها لما ملف مش بيتمسح.",

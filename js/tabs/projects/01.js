@@ -582,7 +582,7 @@ ipconfig | Select-String IPv4
 ~~~
 
 ~~~text الناتج
-   IPv4 Address. . . . . . . . . . . : 172.29.160.1
+   IPv4 Address. . . . . . . . . . . : 172.24.160.1
    IPv4 Address. . . . . . . . . . . : 192.168.1.2
 ~~~
 

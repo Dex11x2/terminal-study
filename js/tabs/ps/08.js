@@ -101,7 +101,7 @@ InterfaceAlias                     IPAddress
 --------------                     ---------
 Ethernet 2                         169.254.67.179
 Ethernet 2                         10.4.2.1
-vEthernet (WSL (Hyper-V firewall)) 172.29.160.1
+vEthernet (WSL (Hyper-V firewall)) 172.24.160.1
 Local Area Connection* 2           169.254.168.76
 Bluetooth Network Connection       169.254.103.71
 Local Area Connection* 1           169.254.188.78
@@ -678,7 +678,7 @@ LocalAddress LocalPort OwningProcess
 0.0.0.0            135          1864
 ::                 135          1864
 192.168.1.65       139             4
-172.29.160.1       139             4
+172.24.160.1       139             4
 ::                 445             4
 127.0.0.1         1001             4
 127.0.0.1         1042         23080

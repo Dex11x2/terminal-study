@@ -144,6 +144,29 @@ function matcher(it, ELS) {
       const env = /^GIT_|^[a-z]+-[a-z-]+$/.test(n), re = env && new RegExp('(?<![\\w-])' + esc(n) + '(?![\\w-])');
       return { cmd: t => env && re.test(t), named: t => env ? re.test(t) : false, mention: t => env ? re.test(t) : false };
     }
+    // ---- CMD (syllabus/cmd.json). Names are plain words (type, set, start, time…): only as code at the start of a [[span]] or in the lesson's
+    // cmd; %time% is not time, call :label is not label, net start is not start
+    case 'cmd-command': case 'cmd-sub': {
+      const words = n.split(' ').map(esc).join(' +');
+      const re = new RegExp('(?<![\\w%:/\\\\.-])(?<!(?:net|sc|reg|netsh|schtasks|call|goto|mode|route|winget|fsutil|wevtutil|if|for|do|setlocal) )' + words + '(?:\\.exe)?(?![\\w%=-])', 'i');
+      // a lesson name holds the command at its start or after «/ » or «و » (copy / xcopy، sc و net start)، not inside (netsh interface ip set address)
+      const inName = new RegExp('(?:^|/ |و |، )' + re.source, 'i'), shell = /^(diskpart|netsh|nslookup)/;
+      const head = s => re.test(s) && s.trim().search(re) === 0;
+      return { cmd: t => inName.test(t), named: (t, h, l) => !(l && shell.test(l.cmd) && !shell.test(n)) && (spans(t).some(head) || (!/\[\[/.test(t) && head(t))), mention: t => spans(t).some(s => re.test(s)) };
+    }
+    case 'cmd-option': {
+      // the switch next to its command ([[dir /s /b]], [[dir /a-d]], [[dir /s/b]]), or alone ([[/s]]) in a lesson whose name has the command
+      const f = it.flag, body = esc(f.replace(/^[/-]/, '')), cs = /^(nbtstat|tar|curl|arp)$/.test(it.cmd) ? '' : 'i';
+      const sw = new RegExp('(?:^|[\\s"]|(?<=[/-][\\w:+-]*))' + (/^[/-]/.test(f) ? '[/-]' : esc(f[0])) + (/^[/-]/.test(f) ? body : esc(f.slice(1))) + (/^[/-][a-z]$/i.test(f) && /^(dir|attrib)$/.test(it.cmd) ? '(?=[\\s:"/-]|$|[a-z]*(?:\\s|$|/))' : '(?=[\\s:"/=]|$)'), cs);
+      const c = new RegExp('(?<![\\w%:/\\\\.-])' + esc(it.cmd) + '(?:\\.exe)?(?![\\w%-])', 'i');
+      const args = s => s.replace(/"[^"]*"/g, 'Q').split(/\|\|?|&&?|>|\(/).filter(x => c.test(x)).map(x => ' ' + x.slice(x.search(c)).replace(c, ''));
+      const ok = (t, l) => spans(t).concat(/\[\[/.test(t) ? [] : [t]).some(s => c.test(s) ? args(s).some(a => sw.test(a)) : sw.test(' ' + s.trim()) && s.trim().search(/[/+-]/) === 0 && l && c.test(l.cmd));
+      return { cmd: t => args(t).some(a => sw.test(a)), named: (t, h, l) => ok(t, l), mention: t => spans(t).some(s => args(s.replace(/\\"/g, '"')).some(a => sw.test(a))) };
+    }
+    case 'cmd-syntax': {
+      const re = new RegExp(it.re, 'i');
+      return { cmd: t => re.test(t), named: t => spans(t).some(s => re.test(s)) || (!/\[\[/.test(t) && re.test(t)), mention: t => re.test(t) };
+    }
     default: return { cmd: () => false, named: () => false, mention: () => false };
   }
 }
@@ -197,7 +220,7 @@ function summary(tab) {
   return { syl, res, bad, lessons, kinds };
 }
 
-const KIND = { 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
+const KIND = { 'cmd-command': 'أوامر', 'cmd-sub': 'أوامر فرعية', 'cmd-option': 'switches', 'cmd-syntax': 'صيغ (توجيه ومتغيرات و batch)', 'git-command': 'أوامر git', 'git-sub': 'أوامر فرعية', 'git-option': 'flags', 'git-config': 'إعدادات git config', 'git-syntax': 'صيغ و hooks و env', 'git-concept': 'مفاهيم (Pro Git)', gh: 'GitHub CLI', builtin: 'objects جاهزة (built-ins)', member: 'methods و properties', operator: 'operators و expressions', statement: 'statements', syntax: 'syntax (دوال و classes و grammar)', regex: 'regex syntax', concept: 'مفاهيم (MDN Guide)', error: 'رسايل الأخطاء', element: 'عناصر HTML', attribute: 'attributes', 'input-type': 'أنواع input', rel: 'قيم rel', property: 'خصائص CSS', selector: 'selectors', 'at-rule': 'at-rules', function: 'دوال CSS', unit: 'وحدات', type: 'أنواع القيم', outcome: 'مهارات (أهداف رسمية)' };
 
 function report(tab, all) {
   const { syl, res, bad, lessons, kinds } = summary(tab);

@@ -548,7 +548,7 @@ netstat -ano | findstr :5291
 ~~~text الناتج
   ➜  Local:   http://localhost:5291/
   ➜  Network: http://192.168.1.15:5291/  Wi-Fi
-  ➜  Network: http://172.29.160.1:5291/  vEthernet (WSL (Hyp…
+  ➜  Network: http://172.24.160.1:5291/  vEthernet (WSL (Hyp…
 ~~~
 
 ~~~text الناتج: netstat
@@ -572,7 +572,7 @@ netstat -ano | findstr :5291
 Wireless LAN adapter Wi-Fi:
    IPv4 Address. . . . . . . . . . . : 192.168.1.15
 Ethernet adapter vEthernet (WSL (Hyper-V firewall)):
-   IPv4 Address. . . . . . . . . . . : 172.29.160.1
+   IPv4 Address. . . . . . . . . . . : 172.24.160.1
 ~~~
 
 خد [[IPv4 Address]] تحت الكارت اللي انت متوصل بيه (هنا [[Wi-Fi]]). عناوين [[192.168.x.x]] عناوين شبكة البيت، مش ظاهرة على النت.

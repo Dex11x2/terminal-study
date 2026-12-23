@@ -72,7 +72,7 @@ Static export: [[next build]] بيطلّع [[out/]] فيه HTML لكل صفحة�
 
 ▲ Next.js 16.4.0
 - Local:         http://localhost:5836
-- Network:       http://172.29.160.1:5836
+- Network:       http://172.24.160.1:5836
 ✓ Ready in 176ms
 ~~~
 

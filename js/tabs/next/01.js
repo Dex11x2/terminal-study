@@ -191,7 +191,7 @@ Success! Created shop at C:\Users\ali\...\shop
 ~~~text الناتج
 ▲ Next.js 16.4.0 (Turbopack)
 - Local:         http://localhost:5820
-- Network:       http://172.29.160.1:5820
+- Network:       http://172.24.160.1:5820
 ✓ Ready in 3.5s
 ○ Compiling / ...
  GET / 200 in 646ms (next.js: 403ms, application-code: 243ms)

@@ -159,7 +159,7 @@ DemoVPN بيستخدم التفرقة دي حرفيًا: لما تكون متص�
 IPAddress       InterfaceAlias                     PrefixLength
 ---------       --------------                     ------------
 169.254.67.179  Ethernet 2                                   16
-172.29.160.1    vEthernet (WSL (Hyper-V firewall))           20
+172.24.160.1    vEthernet (WSL (Hyper-V firewall))           20
 10.66.0.2      tun0                                    24
 192.168.1.2     Wi-Fi                                        24
 127.0.0.1       Loopback Pseudo-Interface 1                   8

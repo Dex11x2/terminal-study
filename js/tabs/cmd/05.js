@@ -9,12 +9,274 @@ MORE("cmd", [
       use: { net: R`أول تلات أوامر في أي تشخيص شبكة. بس ping مش دليل لوحده (درس «ping نجح ومفيش جهاز»).`, work: R`«النت مش شغال» — [[ipconfig]] و [[nslookup]] بيفرّقوا بين «مفيش شبكة» و«DNS واقع».` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`كارت الجهاز`, what: R`[[machine-card.bat]] بيكتب في [[card.txt]]: اسم الجهاز واليوزر، و [[OS Version]] و [[System Boot Time]] من [[systeminfo /fo list | findstr /b]]، ومستوى النافذة من [[whoami /groups /fo csv /nh]]، والـ IPv4 والـ gateway من [[ipconfig]]. من دروس «systeminfo / whoami» و «ipconfig».`, done: R`[[type card.txt]] فيه سطر لكل معلومة (أول ٥ سطور أخدوا حوالي ٤ ثواني على جهاز التجربة، أغلبهم [[systeminfo]])، وسطر المستوى [[Medium Mandatory Level]] من نافذة عادية، والتشغيل التاني بيكتب الملف من الأول مش بيكرره.` },
-        { lvl: 'صغير', t: R`لينك موقعك للموبايل`, what: R`[[lan-url.bat PORT]] بيطلّع الـ IPv4 بتاع الكارت اللي ليه Default Gateway (مش [[vEthernet]])، ويشيل المسافة، ويطبع [[http://IP:PORT]] وينسخه بـ [[clip]] عشان تبعته لموبايلك. من درس «ipconfig» ودرس «clip».`, done: R`[[lan-url.bat 3000]] طبع سطر واحد زي [[http://192.168.1.65:3000]] من غير مسافة في الأول، ومفيش [[172.x]] بتاع WSL، و Ctrl+V في أي مكان بيلصق نفس اللينك.` },
-        { lvl: 'متوسط', t: R`النت واقع فين؟`, what: R`[[netcheck.bat]] بيفحص بالترتيب ويقف عند أول مستوى يفشل: ١ فيه IPv4 مش [[169.254]]؟ ٢ الـ gateway بيرد ([[findstr TTL=]] مش errorlevel)؟ ٣ IP برا بيرد؟ ٤ الـ DNS بيحل اسم ([[nslookup]] واقرا الناتج، لأن كوده دايمًا [[0]])؟ ويخرج بكود = رقم المستوى اللي فشل. من دروس «ipconfig» و «ping / tracert / nslookup».`, done: R`على نت سليم بيطبع ٤ سطور [[ok]] ويخرج بـ [[0]]. لو فصلت الواي فاي بيقف عند ١ ويخرج بـ [[1]]. ولو غيّرت الدومين لـ [[nosuchhost.invalid]] بيقف عند ٤ (مع إن [[nslookup]] نفسه رجّع [[0]])، والرسالة بتقول «DNS» مش «النت واقع».` },
-        { lvl: 'متوسط', t: R`مراقب الاتصال`, what: R`[[pinglog.bat HOST N]] بيعمل [[ping -n 1]] كل ٥ ثواني N مرة، ويكتب في [[ping-HOST.log]] سطر لكل محاولة فيه الوقت و [[up]] أو [[down]] (بـ [[TTL=]])، وفي الآخر يطبع كام مرة واقع ونسبته. من درس «ping / tracert / nslookup».`, done: R`[[pinglog.bat 127.0.0.1 3]] كتب ٣ سطور [[up]] وطبع [[down 0 of 3]]، و [[pinglog.bat 192.0.2.1 3]] كتب ٣ [[down]] وطبع [[down 3 of 3]]، وتشغيله تاني بيزوّد على اللوج ([[>>]]) مش بيمسحه.` },
-        { lvl: 'كبير', t: R`تقرير الدعم الفني`, what: R`[[support-report.bat]] بيعمل فولدر باسم فيه التاريخ والوقت ([[report-20261103-185512]])، ويشغّل [[systeminfo]] و [[ipconfig /all]] و [[getmac /v /fo csv]] و [[route print]] و [[nslookup]] و [[ping]]، كل واحد في ملف لوحده بـ [[2>&1]]، ويكتب [[ok]] أو [[FAIL]] لكل خطوة في [[report.log]] ويكمّل لو خطوة فشلت، وفي الآخر يضغط الفولدر بـ [[tar -a -cf report.zip]] ويخرج بعدد الخطوات اللي فشلت. من كل دروس الوحدة.`, done: R`التشغيل على جهاز التجربة أخد حوالي ٥ ثواني وعمل فولدر فيه ٨ ملفات (٧ نواتج + اللوج) و zip حوالي ٦ كيلو. خطوة متعمّد إنها غلط ([[nosuchtool_lab]]) اتكتبت [[FAIL]] والباقي كمّل، و [[errorlevel]] طلع [[1]]. والتشغيل التاني عمل فولدر جديد باسم جديد من غير ما يلمس القديم.`, ext: R`زوّد خطوة بتشيل البيانات الحساسة قبل الضغط (الـ MAC وأسماء الواي فاي) بـ [[findstr /v]]، وخيار [[/quick]] من غير [[systeminfo]]، وفي الآخر [[start "" "%out%"]] يفتح الفولدر.` },
-        { lvl: 'فكرة', t: R`لوحة الشبكة`, what: R`شاشة CMD بتتحدّث كل ١٠ ثواني ([[cls]] و loop) فيها: الـ IP، والـ gateway بيرد ولا لأ، ووقت الـ ping لسيرفر بتختاره، والـ DNS شغال، وعدد الاتصالات [[ESTABLISHED]] من [[netstat -an]]. انت اللي تختار إيه يظهر وإزاي يتلوّن ([[color]]).`, done: R`اللوحة بتفضل شغالة ساعة من غير ما تقع، ولما تفصل الواي فاي السطور بتتغيّر لـ [[down]] في أقل من ١٠ ثواني، ولما ترجّعه بترجع [[up]] لوحدها.`, ext: R`خلّيها تكتب كل تغيير (من up لـ down والعكس) في لوج بالوقت، ولما النت يقع أكتر من دقيقة تعمل صوت ([[echo ^G]]) أو تفتح [[msg]] (لو متاح على نسختك).` },
+        { lvl: 'صغير', t: R`كارت الجهاز`, what: R`[[machine-card.bat]] بيكتب في [[card.txt]]: اسم الجهاز واليوزر، و [[OS Version]] و [[System Boot Time]] من [[systeminfo /fo list | findstr /b]]، ومستوى النافذة من [[whoami /groups /fo csv /nh]]، والـ IPv4 والـ gateway من [[ipconfig]]. من دروس «systeminfo / whoami» و «ipconfig».`, done: R`[[type card.txt]] فيه سطر لكل معلومة (أول ٥ سطور أخدوا حوالي ٤ ثواني على جهاز التجربة، أغلبهم [[systeminfo]])، وسطر المستوى [[Medium Mandatory Level]] من نافذة عادية، والتشغيل التاني بيكتب الملف من الأول مش بيكرره.`, sol: R`**هتشوف إيه:** كارت بكل أساسيات الجهاز في ملف، في ٤ ثواني.
+
+~~~bat machine-card.bat
+@echo off
+rem machine-card.bat: one card with the basics of this machine -> card.txt (rewritten every run)
+setlocal
+set "OUT=%~dp0card.txt"
+> "%OUT%" echo Computer: %COMPUTERNAME%
+>>"%OUT%" echo User: %USERDOMAIN%\%USERNAME%
+systeminfo /fo list | findstr /b /c:"OS Version" /c:"System Boot Time" >> "%OUT%"
+for /f "tokens=1 delims=," %%g in ('whoami /groups /fo csv /nh ^| findstr /c:"Mandatory Level"') do >>"%OUT%" echo Level: %%~g
+rem the IPv4 and gateway of the adapter that HAS a gateway (the real connection)
+set "IP=" & set "GW="
+for /f "tokens=1,* delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4" /c:"Default Gateway"') do (
+  echo %%a | findstr /c:"IPv4" >nul && (for /f %%v in ("%%b") do set "LASTIP=%%v")
+  echo %%a | findstr /c:"Gateway" >nul && (for /f %%v in ("%%b") do if not defined GW (set "GW=%%v" & call set "IP=%%LASTIP%%"))
+)
+>>"%OUT%" echo IPv4: %IP%
+>>"%OUT%" echo Gateway: %GW%
+type "%OUT%"
+~~~
+
+~~~text الناتج (أخد 3.7 ثانية)
+Computer: LAB-PC
+User: LAB-PC\ali
+OS Version:                    10.0.26300 N/A Build 26300
+System Boot Time:              12/22/2026, 6:40:41 PM
+Level: Mandatory Label\Medium Mandatory Level
+IPv4: 192.168.1.65
+Gateway: 192.168.1.1
+~~~
+
+وبعد تشغيلة تانية [[find /c /v "" < card.txt]] = [[7]]، يعني اتكتب من الأول.
+
+**إزاي بيلاقي الكارت الصح:** [[ipconfig]] بيطبع لكل كارت سطر IPv4 وتحته سطر Gateway. فالـ loop بيحفظ آخر IPv4 شافه في [[LASTIP]]، ولما يقابل أول Gateway **فيه قيمة** بياخد العنوان المحفوظ. الكروت اللي الـ Gateway بتاعها فاضي بتتخطى لوحدها: [[for /f %%v in ("%%b")]] على نص فاضي مبيلفّش.
+- [[tokens=1,* delims=:]]: النجمة عشان العنوان نفسه لو فيه [[:]] ميتقطعش.
+- [[call set "IP=%%LASTIP%%"]] بيقرا القيمة الجديدة جوه البلوك من غير delayed expansion.
+
+**حدود:** لو الـ gateway IPv6 ([[fe80::1]]) جه في نفس السطر قبل الـ IPv4، القيمة هتبقى غلط. على جهاز التجربة الـ IPv4 جه الأول.` },
+        { lvl: 'صغير', t: R`لينك موقعك للموبايل`, what: R`[[lan-url.bat PORT]] بيطلّع الـ IPv4 بتاع الكارت اللي ليه Default Gateway (مش [[vEthernet]])، ويشيل المسافة، ويطبع [[http://IP:PORT]] وينسخه بـ [[clip]] عشان تبعته لموبايلك. من درس «ipconfig» ودرس «clip».`, done: R`[[lan-url.bat 3000]] طبع سطر واحد زي [[http://192.168.1.65:3000]] من غير مسافة في الأول، ومفيش [[172.x]] بتاع WSL، و Ctrl+V في أي مكان بيلصق نفس اللينك.`, sol: R`**هتشوف إيه:** لينك موقعك على الشبكة جاهز تلزقه في الموبايل.
+
+~~~bat lan-url.bat
+@echo off
+rem lan-url.bat PORT : http://<IPv4 of the adapter with a gateway>:PORT, printed and copied
+setlocal
+if "%~1"=="" (echo usage: lan-url PORT & exit /b 2)
+set "IP=" & set "LASTIP="
+for /f "tokens=1,* delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4" /c:"Default Gateway"') do (
+  echo %%a | findstr /c:"IPv4" >nul && (for /f %%v in ("%%b") do set "LASTIP=%%v")
+  echo %%a | findstr /c:"Gateway" >nul && (for /f %%v in ("%%b") do if not defined IP call set "IP=%%LASTIP%%")
+)
+if not defined IP (echo no connected adapter with a gateway & exit /b 1)
+echo http://%IP%:%~1
+echo|set /p="http://%IP%:%~1"|clip
+~~~
+
+~~~text الناتج: من غير بورت، ثم 3000
+usage: lan-url PORT
+http://192.168.1.65:3000
+~~~
+
+بأكواد 2 و 0. والـ clipboard فيه [[http://192.168.1.65:3000]] بطول 23 حرف بالظبط، يعني من غير مسافة ولا سطر جديد. (حفظت الـ clipboard قبلها ورجّعته بعدها.) ومفيش [[172.29]] بتاع WSL ولا [[10.8]] بتاع الـ VPN ولا [[192.168.137.1]] بتاع الـ hotspot، لأن ولا واحد فيهم ليه Gateway.
+
+- [[echo|set /p=...|clip]] من درس [[clip]]: النص بالظبط من غير [[\r\n]].
+- لو الموبايل مفتحش: السيرفر لازم يسمع على [[0.0.0.0]] مش [[127.0.0.1]]، والـ firewall يسمح بالبورت (درس [[netsh advfirewall firewall]]).` },
+        { lvl: 'متوسط', t: R`النت واقع فين؟`, what: R`[[netcheck.bat]] بيفحص بالترتيب ويقف عند أول مستوى يفشل: ١ فيه IPv4 مش [[169.254]]؟ ٢ الـ gateway بيرد ([[findstr TTL=]] مش errorlevel)؟ ٣ IP برا بيرد؟ ٤ الـ DNS بيحل اسم ([[nslookup]] واقرا الناتج، لأن كوده دايمًا [[0]])؟ ويخرج بكود = رقم المستوى اللي فشل. من دروس «ipconfig» و «ping / tracert / nslookup».`, done: R`على نت سليم بيطبع ٤ سطور [[ok]] ويخرج بـ [[0]]. لو فصلت الواي فاي بيقف عند ١ ويخرج بـ [[1]]. ولو غيّرت الدومين لـ [[nosuchhost.invalid]] بيقف عند ٤ (مع إن [[nslookup]] نفسه رجّع [[0]])، والرسالة بتقول «DNS» مش «النت واقع».`, sol: R`**هتشوف إيه:** إجابة «النت واقع فين؟» في سطر، وكود بالمستوى اللي فشل.
+
+~~~bat netcheck.bat
+@echo off
+rem netcheck.bat [domain] : where is the network broken? exit code = the level that failed (0 = all ok)
+setlocal
+set "DOMAIN=%~1"
+if not defined DOMAIN set "DOMAIN=example.com"
+set "OUTSIDE=1.1.1.1"
+rem 1) an IPv4 on the adapter that has a gateway, and not 169.254.x.x
+set "IP=" & set "GW=" & set "LASTIP="
+for /f "tokens=1,* delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4" /c:"Default Gateway"') do (
+  echo %%a | findstr /c:"IPv4" >nul && (for /f %%v in ("%%b") do set "LASTIP=%%v")
+  echo %%a | findstr /c:"Gateway" >nul && (for /f %%v in ("%%b") do if not defined GW (set "GW=%%v" & call set "IP=%%LASTIP%%"))
+)
+if not defined IP (echo 1 FAIL no adapter with a gateway - check Wi-Fi or cable & exit /b 1)
+echo %IP%| findstr /b "169.254." >nul && (echo 1 FAIL %IP% = no address from the router ^(DHCP^) & exit /b 1)
+echo 1 ok   address %IP%
+rem 2) the gateway answers (a real reply line has time= or time<, not errorlevel)
+ping -n 2 -w 1000 %GW% | findstr /c:"time=" /c:"time<" >nul || (echo 2 FAIL router %GW% does not answer & exit /b 2)
+echo 2 ok   router %GW%
+rem 3) an address outside answers
+ping -n 2 -w 1000 %OUTSIDE% | findstr /c:"time=" /c:"time<" >nul || (echo 3 FAIL no internet past the router & exit /b 3)
+echo 3 ok   internet %OUTSIDE%
+rem 4) DNS: nslookup always exits 0, so read its output for the answer block
+nslookup %DOMAIN% 2>nul | findstr /b /c:"Name:" >nul || (echo 4 FAIL DNS cannot resolve %DOMAIN% - the internet itself works & exit /b 4)
+echo 4 ok   DNS %DOMAIN%
+exit /b 0
+~~~
+
+~~~text الناتج: netcheck.bat، ثم netcheck.bat nosuchhost.invalid
+1 ok   address 192.168.1.65
+2 ok   router 192.168.1.1
+3 ok   internet 1.1.1.1
+4 ok   DNS example.com
+1 ok   address 192.168.1.65
+2 ok   router 192.168.1.1
+3 ok   internet 1.1.1.1
+4 FAIL DNS cannot resolve nosuchhost.invalid - the internet itself works
+~~~
+
+بأكواد 0 و 4، و [[nslookup]] نفسه رجّع 0 في الحالتين. **الترتيب هو الفكرة:** كل مستوى بيفترض اللي قبله شغال، فأول فشل هو مكان المشكلة، والرسالة بتقول تعمل إيه.
+
+**حاجتين لاحظتهم وانا بجرّب على جهاز عليه VPN:**
+- مستوى ٤ مرة نجح ومرات كتير [[nslookup]] طبع [[DNS request timed out.]]. الـ VPN بيقفل الـ DNS المباشر لـ [[8.8.8.8]]، والمتصفح شغال عادي لأنه بيستخدم resolver النظام. لو عايز فحص DNS زي اللي البرامج بتشوفه: [[ping -n 1 %DOMAIN%]] وشوف [[could not find host]].
+- مستوى ٢ و ٣ ممكن يقولوا [[ok]] كدب لو الـ VPN بيرد على أي ping (تمرين ping 2). فلو كل حاجة [[ok]] والنت واقع، جرّب [[curl.exe -sI https://example.com]] كمستوى خامس.
+
+فصل الواي فاي عشان أشوف مستوى ١ مجربتوش (بيقطع نت الجهاز)، والمنطق بتاعه نفس [[findstr /b "169.254."]] على العنوان.` },
+        { lvl: 'متوسط', t: R`مراقب الاتصال`, what: R`[[pinglog.bat HOST N]] بيعمل [[ping -n 1]] كل ٥ ثواني N مرة، ويكتب في [[ping-HOST.log]] سطر لكل محاولة فيه الوقت و [[up]] أو [[down]] (بـ [[TTL=]])، وفي الآخر يطبع كام مرة واقع ونسبته. من درس «ping / tracert / nslookup».`, done: R`[[pinglog.bat 127.0.0.1 3]] كتب ٣ سطور [[up]] وطبع [[down 0 of 3]]، و [[pinglog.bat 192.0.2.1 3]] كتب ٣ [[down]] وطبع [[down 3 of 3]]، وتشغيله تاني بيزوّد على اللوج ([[>>]]) مش بيمسحه.`, sol: R`**هتشوف إيه:** لوج بيقولك النت كان بيقع إمتى وبنسبة قد إيه.
+
+~~~bat pinglog.bat
+@echo off
+rem pinglog.bat HOST N : ping HOST every 5 seconds, N times, log up/down, print how often it was down
+setlocal enabledelayedexpansion
+if "%~2"=="" (echo usage: pinglog HOST N & exit /b 2)
+set "H=%~1" & set /a "N=%~2" & set /a "DOWN=0"
+set "LOG=%~dp0ping-%H::=_%.log"
+for /l %%i in (1,1,%N%) do (
+  ping -n 1 -w 1000 %H% | findstr /c:"time=" /c:"time<" >nul && (set "S=up") || (set "S=down" & set /a DOWN+=1)
+  >>"%LOG%" echo !date! !time:~0,8! %H% !S!
+  if %%i lss %N% ping -n 6 ::1 >nul
+)
+set /a "PCT=DOWN*100/N"
+echo down %DOWN% of %N% (%PCT%%%)
+~~~
+
+~~~text الناتج: من غير args، 127.0.0.1 3، nosuchhost.invalid 3، 127.0.0.1 1
+usage: pinglog HOST N
+down 0 of 3 (0%)
+down 3 of 3 (100%)
+down 0 of 1 (0%)
+~~~
+
+~~~text ping-127.0.0.1.log  و  ping-nosuchhost.invalid.log
+Wed 12/23/2026  4:30:21 127.0.0.1 up
+Wed 12/23/2026  4:30:26 127.0.0.1 up
+Wed 12/23/2026  4:30:31 127.0.0.1 up
+Wed 12/23/2026  4:31:23 127.0.0.1 up
+Wed 12/23/2026  4:30:43 nosuchhost.invalid down
+Wed 12/23/2026  4:31:00 nosuchhost.invalid down
+Wed 12/23/2026  4:31:17 nosuchhost.invalid down
+~~~
+
+- التشغيلة الرابعة زوّدت سطر تحت التلاتة ([[>>]]).
+- الـ up كل ٥ ثواني بالظبط. الـ down كل ١٧ ثانية لأن فشل الاسم نفسه بياخد وقت. يعني «كل ٥ ثواني» معناها ٥ ثواني **بين** المحاولات.
+- **ليه [[nosuchhost.invalid]] مش [[192.0.2.1]]:** على جهاز التجربة الـ VPN بيرد على [[192.0.2.1]]، و [[pinglog.bat 192.0.2.1 2]] قال [[down 0 of 2]]. على شبكة عادية كان هيبقى [[down 2 of 2]].
+- [[!date! !time!]] بعلامة التعجب عشان الوقت يتقري جوه اللفة كل مرة، و [[%%%]] في الآخر بيطبع [[%]].
+- [[%H::=_%]] بيبدّل [[:]] بـ [[_]] في اسم اللوج، عشان عنوان IPv6 زي [[::1]] ميبقاش اسم ملف ممنوع.` },
+        { lvl: 'كبير', t: R`تقرير الدعم الفني`, what: R`[[support-report.bat]] بيعمل فولدر باسم فيه التاريخ والوقت ([[report-20261103-185512]])، ويشغّل [[systeminfo]] و [[ipconfig /all]] و [[getmac /v /fo csv]] و [[route print]] و [[nslookup]] و [[ping]]، كل واحد في ملف لوحده بـ [[2>&1]]، ويكتب [[ok]] أو [[FAIL]] لكل خطوة في [[report.log]] ويكمّل لو خطوة فشلت، وفي الآخر يضغط الفولدر بـ [[tar -a -cf report.zip]] ويخرج بعدد الخطوات اللي فشلت. من كل دروس الوحدة.`, done: R`التشغيل على جهاز التجربة أخد حوالي ٥ ثواني وعمل فولدر فيه ٨ ملفات (٧ نواتج + اللوج) و zip حوالي ٦ كيلو. خطوة متعمّد إنها غلط ([[nosuchtool_lab]]) اتكتبت [[FAIL]] والباقي كمّل، و [[errorlevel]] طلع [[1]]. والتشغيل التاني عمل فولدر جديد باسم جديد من غير ما يلمس القديم.`, ext: R`زوّد خطوة بتشيل البيانات الحساسة قبل الضغط (الـ MAC وأسماء الواي فاي) بـ [[findstr /v]]، وخيار [[/quick]] من غير [[systeminfo]]، وفي الآخر [[start "" "%out%"]] يفتح الفولدر.`, sol: R`**هتشوف إيه:** فولدر وملف zip فيهم كل اللي الدعم الفني بيطلبه، في ١٥ ثانية.
+
+~~~bat support-report.bat
+@echo off
+rem support-report.bat: collect network/system info into a dated folder + zip. exit code = failed steps
+setlocal enabledelayedexpansion
+rem folder name from date+time: report-YYYYMMDD-HHMMSS (wmic is gone, so build it from %date% %time%)
+for /f "tokens=2-4 delims=/ " %%a in ("%date%") do set "D=%%c%%a%%b"
+set "T=%time: =0%"
+set "OUT=%~dp0report-%D%-%T:~0,2%%T:~3,2%%T:~6,2%"
+mkdir "%OUT%" || exit /b 99
+set /a FAIL=0
+call :step systeminfo      systeminfo
+call :step ipconfig-all    ipconfig /all
+call :step getmac          getmac /v /fo csv
+call :step route           route print
+call :step nslookup        nslookup example.com
+call :step ping            ping -n 2 1.1.1.1
+call :step broken          nosuchtool_lab
+tar -a -cf "%OUT%.zip" -C "%OUT%" . && call :log zip ok || call :log zip FAIL
+echo %OUT%
+echo failed steps: %FAIL%
+exit /b %FAIL%
+
+:step
+set "NAME=%~1"
+shift
+set "CMDLINE="
+:collect
+if "%~1"=="" goto run
+set "CMDLINE=!CMDLINE! %1"
+shift
+goto collect
+:run
+%CMDLINE% > "%OUT%\%NAME%.txt" 2>&1
+if errorlevel 1 (set /a FAIL+=1 & call :log %NAME% FAIL) else call :log %NAME% ok
+exit /b
+
+:log
+>>"%OUT%\report.log" echo %time:~0,8% %*
+exit /b
+~~~
+
+~~~text الناتج (أخد 15 ثانية، وكود 1)
+C:\lab\report-20261223-043136
+failed steps: 1
+~~~
+
+~~~text report.log
+ 4:31:40 systeminfo ok
+ 4:31:40 ipconfig-all ok
+ 4:31:40 getmac ok
+ 4:31:41 route ok
+ 4:31:51 nslookup ok
+ 4:31:52 ping ok
+ 4:31:52 broken FAIL
+ 4:31:52 zip ok
+~~~
+
+الفولدر فيه ٨ ملفات (٧ نواتج + [[report.log]])، و [[report-20261223-043136.zip]] = 5882 بايت. و [[broken.txt]] فيه [['nosuchtool_lab' is not recognized...]]. والتشغيلة التانية عملت [[report-20261223-043201]] جنبه من غير ما تلمسه. (مسحت الفولدرات بعد التجربة لأنها فيها بيانات الجهاز الحقيقية.)
+
+- **اسم الفولدر:** [[wmic]] اتشال من ويندوز 11 الجديد، فالتاريخ بيتبني من [[%date%]] ([[Wed 12/23/2026]]: التقسيم على [[/]] والمسافة بيدّي [[12]] و [[23]] و [[2026]]). و [[%time: =0%]] بيبدّل المسافة اللي قبل الساعات الصغيرة بصفر، وإلا الاسم يبقى فيه مسافة. ده معتمد على شكل التاريخ الأمريكي: على جهاز عربي أو أوروبي الترتيب بيتغيّر.
+- **[[:step]]** بياخد اسم الملف وبعده الأمر بأي عدد كلمات، ويجمعهم بـ [[shift]].
+- [[nslookup ok]] وهو طبع timeouts: [[nslookup]] كوده دايمًا 0 (درس ping). فـ «ok» في اللوج معناها «الأمر اشتغل» مش «النتيجة سليمة». وده سبب إن التقرير بيحفظ الناتج نفسه.
+- [[tar -a]] بيختار الضغط من الامتداد ([[.zip]])، و [[-C "%OUT%" .]] بيحط الملفات من غير مسار الفولدر جوه الـ zip.` },
+        { lvl: 'فكرة', t: R`لوحة الشبكة`, what: R`شاشة CMD بتتحدّث كل ١٠ ثواني ([[cls]] و loop) فيها: الـ IP، والـ gateway بيرد ولا لأ، ووقت الـ ping لسيرفر بتختاره، والـ DNS شغال، وعدد الاتصالات [[ESTABLISHED]] من [[netstat -an]]. انت اللي تختار إيه يظهر وإزاي يتلوّن ([[color]]).`, done: R`اللوحة بتفضل شغالة ساعة من غير ما تقع، ولما تفصل الواي فاي السطور بتتغيّر لـ [[down]] في أقل من ١٠ ثواني، ولما ترجّعه بترجع [[up]] لوحدها.`, ext: R`خلّيها تكتب كل تغيير (من up لـ down والعكس) في لوج بالوقت، ولما النت يقع أكتر من دقيقة تعمل صوت ([[echo ^G]]) أو تفتح [[msg]] (لو متاح على نسختك).`, sol: R`**هتشوف إيه:** شاشة شبكة بتتحدّث لوحدها، وبتسجّل لما الراوتر يقع أو يرجع.
+
+نسخة نموذجية:
+
+~~~bat netdash.bat
+@echo off
+rem netdash.bat [/once] : network dashboard, refreshes every 10 seconds (Ctrl+C to stop)
+setlocal enabledelayedexpansion
+set "TARGET=1.1.1.1" & set "DOMAIN=example.com" & set "LAST="
+:loop
+if /i not "%~1"=="/once" cls
+set "IP=" & set "GW=" & set "LASTIP="
+for /f "tokens=1,* delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4" /c:"Default Gateway"') do (
+  echo %%a | findstr /c:"IPv4" >nul && (for /f %%v in ("%%b") do set "LASTIP=%%v")
+  echo %%a | findstr /c:"Gateway" >nul && (for /f %%v in ("%%b") do if not defined GW (set "GW=%%v" & set "IP=!LASTIP!"))
+)
+set "GWS=down" & if defined GW ping -n 1 -w 1000 !GW! | findstr /c:"time=" /c:"time<" >nul && set "GWS=up"
+set "MS=down"
+for /f "tokens=3 delims=<=" %%t in ('ping -n 1 -w 1000 %TARGET% ^| findstr /c:"time=" /c:"time<"') do for /f %%m in ("%%t") do set "MS=%%m"
+set "DNS=down" & nslookup %DOMAIN% 2>nul | findstr /b /c:"Name:" >nul && set "DNS=up"
+for /f %%n in ('netstat -an ^| find /c "ESTABLISHED"') do set "EST=%%n"
+echo  NETWORK  %date% %time:~0,8%
+echo  ip ........ !IP!
+echo  router .... !GW! !GWS!
+echo  %TARGET% ... !MS!
+echo  dns ....... !DNS!
+echo  open conns  !EST!
+set "NOW=!GWS!"
+if defined LAST if not "!LAST!"=="!NOW!" >>"%~dp0netdash.log" echo %date% %time:~0,8% router !LAST! -^> !NOW!
+set "LAST=!NOW!"
+if /i "!GWS!"=="down" (color 4F) else (color 07)
+if /i "%~1"=="/once" exit /b 0
+ping -n 11 ::1 >nul
+goto loop
+~~~
+
+~~~text الناتج: netdash.bat /once
+ NETWORK  Wed 12/23/2026  4:32:55
+ ip ........ 192.168.1.65
+ router .... 192.168.1.1 up
+ 1.1.1.1 ... 1ms
+ dns ....... down
+ open conns  143
+~~~
+
+**باج اتمسك:** أول نسخة كانت بتاخد الوقت بـ [[tokens=5 delims== ]] وطبعت [[1.1.1.1 ... 32]]: الرقم ده [[bytes=32]] مش الوقت. سطر الرد [[Reply from 1.1.1.1: bytes=32 time<1ms TTL=64]]، والوقت بيجي بعد [[<]] أو [[=]] حسب سرعته، فمكانه بيتغيّر. التقسيم على [[<=]] بيخلي الجزء التالت دايمًا [[1ms TTL]] أو [[15ms TTL]]، و [[for /f]] جوه بياخد أول كلمة.
+
+- [[dns ....... down]] حقيقي على جهاز التجربة (الـ VPN، مشروع [[netcheck.bat]]).
+- [[/once]] بيطبع مرة من غير [[cls]] ولا loop، عشان تختبر وتسجّل الناتج.
+- الـ loop نفسه ([[ping -n 11 ::1]] = حوالي ١٠ ثواني) وتسجيل تغيير الراوتر ولون [[color 4F]] (أبيض على أحمر) لما يقع مجربتهمش بفصل النت فعلًا، لأن ده بيقطع نت الجهاز.` },
       ],
       items: [
         {
@@ -30,12 +292,103 @@ ipconfig /all
 ipconfig /flushdns`,
           try: "اعرف الـ IP المحلي بتاعك.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[ipconfig | findstr /c:"IPv4"]] وبعدين نفس الحاجة بـ [[| find /c /v ""]] في الآخر. كام سطر؟ وكل سطر تبع أنهي كارت؟`, done: R`سطر لكل كارت ليه IPv4 (على جهاز التجربة [[2]]: الواي فاي بـ [[192.168.1.65]]، و [[vEthernet (WSL...)]] بـ [[172.29.160.1]])، وعرفت إن اللي ليه [[Default Gateway]] هو اتصالك بالنت.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[ipconfig | findstr IPv4 Address]] بيطلع رسالة غريبة ومفيش IP. اقراها وصلّح.`, done: R`الرسالة [[FINDSTR: Cannot open Address]]: الكلمة التانية بعد المسافة [[findstr]] فهمها اسم ملف يدوّر فيه. [[ipconfig | findstr /c:"IPv4 Address"]] طلّع السطرين، لأن [[/c:]] بتخلي الجملة كلها نص واحد.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[myip.bat]] بيطبع الـ IPv4 لوحده من غير الكلام اللي قبله: [[for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo "%%a"]]. لاحظ علامات التنصيص، وبعدين شيل المسافة بـ [[for]] تانية جوه الأولى.`, done: R`الأولى طبعت [[" 192.168.1.65"]] بمسافة في الأول (اللي بعد النقطتين). بعد [[for /f %%b in ("%%a") do echo "%%b"]] جوه الأولى طبع [["192.168.1.65"]] من غير مسافة، وده اللي ينفع تحطه في لينك زي [[http://%ip%:3000]].` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** من CMD **عادي** (مش أدمن): [[ipconfig /displaydns >nul]] و [[echo %errorlevel%]]، وبعدين [[ipconfig /nosuch]] و [[echo %errorlevel%]].`, done: R`الأول [[errorlevel]] [[1]] (من غير [[>nul]] بيطبع [[The requested operation requires elevation.]] على ويندوز 11 الجديد). والتاني طبع [[Error: unrecognized or incomplete command line.]] وبعدها صفحة [[USAGE]] كاملة و [[errorlevel]] [[1]].` },
-            { lvl: 'تحدي', t: R`**اشرحها:** اكتب لزميل ٣ سطور: لو شاف IPv4 بيبدأ بـ [[169.254]]، أو [[192.168.1.x]] ومعاه Gateway، أو [[172.29.x.x]] من غير Gateway تحت [[vEthernet]]، كل واحد معناه إيه ويعمل إيه.`, done: R`كل سطر فيه مصدر العنوان: [[169.254]] = مخدش من الراوتر (DHCP)، شوف الكابل أو الواي فاي. [[192.168.1.x]] بـ Gateway = اتصالك الحقيقي، وده اللي تفتحه من الموبايل. [[172.29.x.x]] = كارت افتراضي بتاع WSL و Docker، متستخدموش للنت.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[ipconfig /?]] (قراية بس، متشغّلش [[/release]] ولا [[/renew]]): إزاي تجدد كارت واحد بس بدل كلهم؟ وإيه اللي بيحصل لو مكتبتش اسم كارت؟`, done: R`كتبت الشكل من الـ help نفسه: [[ipconfig /renew EL*]] بيجدد أي كارت اسمه بيبدأ بـ EL (الـ [[*]] و [[?]] مسموحين)، والسطر [[if no adapter name is specified, then the IP address leases for all adapters bound to TCP/IP will be released or renewed]]. التجديد نفسه في درس «ipconfig /release /renew».` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[ipconfig | findstr /c:"IPv4"]] وبعدين نفس الحاجة بـ [[| find /c /v ""]] في الآخر. كام سطر؟ وكل سطر تبع أنهي كارت؟`, done: R`سطر لكل كارت ليه IPv4 (على جهاز التجربة [[2]]: الواي فاي بـ [[192.168.1.65]]، و [[vEthernet (WSL...)]] بـ [[172.24.160.1]])، وعرفت إن اللي ليه [[Default Gateway]] هو اتصالك بالنت.`, sol: R`~~~cmd
+ipconfig | findstr /c:"IPv4"
+ipconfig | findstr /c:"IPv4" | find /c /v ""
+ipconfig | findstr /c:"adapter" /c:"IPv4" /c:"Default Gateway"
+~~~
+
+~~~text الناتج (جهاز التجربة، العناوين متغيّرة)
+   IPv4 Address. . . . . . . . . . . : 10.8.0.2
+   IPv4 Address. . . . . . . . . . . : 192.168.137.1
+   IPv4 Address. . . . . . . . . . . : 192.168.1.65
+   IPv4 Address. . . . . . . . . . . : 172.24.160.1
+4
+~~~
+
+٤ سطور. عشان أعرف كل سطر تبع مين، الأمر التالت بيطبع اسم الكارت فوق عنوانه:
+
+| العنوان | الكارت | Default Gateway |
+|---|---|---|
+| [[10.8.0.2]] | كارت VPN افتراضي | فاضي |
+| [[192.168.137.1]] | [[Local Area Connection* 2]] (Mobile hotspot بتاع ويندوز) | فاضي |
+| [[192.168.1.65]] | [[Wi-Fi]] | [[192.168.1.1]] |
+| [[172.24.160.1]] | [[vEthernet (WSL (Hyper-V firewall))]] | فاضي |
+
+اللي ليه Gateway (الـ Wi-Fi هنا) هو اتصالك الحقيقي بالراوتر. عدد السطور بيفرق من جهاز للتاني (على جهاز من غير VPN ولا hotspot كانوا ٢)، عشان كده متاخدش «أول سطر» في سكربت: دوّر على الكارت اللي ليه Gateway (مشروع [[lan-url.bat]]).` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[ipconfig | findstr IPv4 Address]] بيطلع رسالة غريبة ومفيش IP. اقراها وصلّح.`, done: R`الرسالة [[FINDSTR: Cannot open Address]]: الكلمة التانية بعد المسافة [[findstr]] فهمها اسم ملف يدوّر فيه. [[ipconfig | findstr /c:"IPv4 Address"]] طلّع السطرين، لأن [[/c:]] بتخلي الجملة كلها نص واحد.`, sol: R`~~~cmd
+ipconfig | findstr IPv4 Address
+ipconfig | findstr /c:"IPv4 Address"
+~~~
+
+~~~text الناتج
+FINDSTR: Cannot open Address
+   IPv4 Address. . . . . . . . . . . : 10.8.0.2
+   IPv4 Address. . . . . . . . . . . : 192.168.137.1
+   IPv4 Address. . . . . . . . . . . : 192.168.1.65
+   IPv4 Address. . . . . . . . . . . : 172.24.160.1
+~~~
+
+[[findstr IPv4 Address]] = «دوّر على [[IPv4]] في **ملف** اسمه [[Address]]». ولما بيبقى فيه اسم ملف [[findstr]] مبيقراش الـ pipe خالص، فمطلعش ولا IP. والكود 1. [[/c:"IPv4 Address"]] بيخلي الجملة نمط واحد، والـ pipe هو المصدر.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[myip.bat]] بيطبع الـ IPv4 لوحده من غير الكلام اللي قبله: [[for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo "%%a"]]. لاحظ علامات التنصيص، وبعدين شيل المسافة بـ [[for]] تانية جوه الأولى.`, done: R`الأولى طبعت [[" 192.168.1.65"]] بمسافة في الأول (اللي بعد النقطتين). بعد [[for /f %%b in ("%%a") do echo "%%b"]] جوه الأولى طبع [["192.168.1.65"]] من غير مسافة، وده اللي ينفع تحطه في لينك زي [[http://%ip%:3000]].`, sol: R`~~~bat myip.bat
+@echo off
+rem with the space after the colon
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do echo "%%a"
+rem the inner for /f takes the first word = drops the space
+for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /c:"IPv4"') do for /f %%b in ("%%a") do echo "%%b"
+~~~
+
+~~~text الناتج
+" 10.8.0.2"
+" 192.168.137.1"
+" 192.168.1.65"
+" 172.24.160.1"
+"10.8.0.2"
+"192.168.137.1"
+"192.168.1.65"
+"172.24.160.1"
+~~~
+
+[[delims=:]] قسم السطر عند النقطتين، و [[tokens=2]] أخد اللي بعدها، بالمسافة اللي في أولها. علامات التنصيص في [[echo]] هي اللي بتبيّن المسافة. [[for /f %%b in ("%%a")]] بيقسم النص (مش ملف، عشان التنصيص) على المسافات، وأول كلمة = العنوان نضيف. من غيرها [[http://%ip%:3000]] كان هيبقى [[http:// 192.168.1.65:3000]] لينك بايظ.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** من CMD **عادي** (مش أدمن): [[ipconfig /displaydns >nul]] و [[echo %errorlevel%]]، وبعدين [[ipconfig /nosuch]] و [[echo %errorlevel%]].`, done: R`الأول [[errorlevel]] [[1]] (من غير [[>nul]] بيطبع [[The requested operation requires elevation.]] على ويندوز 11 الجديد). والتاني طبع [[Error: unrecognized or incomplete command line.]] وبعدها صفحة [[USAGE]] كاملة و [[errorlevel]] [[1]].`, sol: R`~~~bat ip4.bat
+@echo off
+ipconfig /displaydns >nul
+echo rc=%errorlevel%
+ipconfig /displaydns
+ipconfig /nosuch > o.txt
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج (وأول ٤ سطور من o.txt)
+rc=1
+The requested operation requires elevation.
+rc=1
+
+Error: unrecognized or incomplete command line.
+
+USAGE:
+~~~
+
+على ويندوز 11 الجديد (Build 26300) [[/displaydns]] بقى محتاج أدمن. وأي switch غلط بيطبع الرسالة وصفحة [[USAGE]] كاملة على الـ stdout وكود 1. فلو سكربتك بيكتب ناتج [[ipconfig]] في ملف، اتأكد من الكود: الملف ممكن يبقى صفحة help مش بيانات.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** اكتب لزميل ٣ سطور: لو شاف IPv4 بيبدأ بـ [[169.254]]، أو [[192.168.1.x]] ومعاه Gateway، أو [[172.24.x.x]] من غير Gateway تحت [[vEthernet]]، كل واحد معناه إيه ويعمل إيه.`, done: R`كل سطر فيه مصدر العنوان: [[169.254]] = مخدش من الراوتر (DHCP)، شوف الكابل أو الواي فاي. [[192.168.1.x]] بـ Gateway = اتصالك الحقيقي، وده اللي تفتحه من الموبايل. [[172.24.x.x]] = كارت افتراضي بتاع WSL و Docker، متستخدموش للنت.`, sol: R`~~~text الرد
+- 169.254.x.x: الكارت مخدش عنوان من الراوتر (DHCP)، فويندوز إدّى نفسه عنوان مؤقت ملوش نت. شوف الكابل أو الواي فاي، وبعدين ipconfig /renew.
+- 192.168.1.x ومعاه Default Gateway: ده اتصالك الحقيقي بالراوتر، والعنوان ده اللي تكتبه في الموبايل (http://192.168.1.x:3000) وهو على نفس الواي فاي.
+- 172.24.x.x تحت vEthernet ومن غير Gateway: كارت افتراضي بين ويندوز و WSL أو Docker، شغال جوه الجهاز بس. متديهوش لحد ومتستخدموش للنت.
+~~~
+
+العلامة اللي بتفرّق بينهم: الـ Gateway (موجود ولا لأ) واسم الكارت فوق العنوان (تمرين 1).` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[ipconfig /?]] (قراية بس، متشغّلش [[/release]] ولا [[/renew]]): إزاي تجدد كارت واحد بس بدل كلهم؟ وإيه اللي بيحصل لو مكتبتش اسم كارت؟`, done: R`كتبت الشكل من الـ help نفسه: [[ipconfig /renew EL*]] بيجدد أي كارت اسمه بيبدأ بـ EL (الـ [[*]] و [[?]] مسموحين)، والسطر [[if no adapter name is specified, then the IP address leases for all adapters bound to TCP/IP will be released or renewed]]. التجديد نفسه في درس «ipconfig /release /renew».`, sol: R`~~~cmd
+ipconfig /? | findstr /i /c:"adapter name is specified" /c:"/renew EL" /c:"wildcard" /c:"*Con*"
+~~~
+
+~~~text الناتج
+                       (wildcard characters * and ? allowed, see examples)
+For Release and Renew, if no adapter name is specified, then the IP address
+    > ipconfig /renew EL*            ... renew any connection that has its
+    > ipconfig /release *Con*        ... release all matching connections,
+~~~
+
+اسم الكارت بييجي بعد [[/renew]]، و [[*]] و [[?]] مسموحين: [[ipconfig /renew "Wi-Fi"]] أو [[ipconfig /renew Wi*]]. ومن غير اسم كل الكروت بتتجدد مع بعض، يعني الـ VPN واتصالات WSL كمان بتتأثر. (القراية بس من الـ help، والتجديد نفسه في درس [[ipconfig /release /renew]] لأنه بيقطع النت.)` },
           ],
           deep: {
             why: R`عايز تفتح موقعك من الموبايل على نفس الواي فاي (محتاج IP جهازك)، أو النت فيه مشكلة وعايز تعرف الجهاز واخد IP ولا لأ، أو غيّرت DNS ومحتاج تمسح الكاش. زي [[ip a]] في لينكس.`,
@@ -91,7 +444,7 @@ Wireless LAN adapter Wi-Fi:
 | [[Default Gateway]] | [[192.168.1.1]] | الراوتر: أي حاجة رايحة برا الشبكة (النت) بتعدّي عليه |
 | [[Link-local IPv6 Address]] | [[fe80::...]] | عنوان IPv6 شغّال جوه الشبكة المحلية بس |
 
-وكان فيه كارت تاني متوصل: [[vEthernet (WSL (Hyper-V firewall))]] بـ IPv4 [[172.29.160.1]] ومن غير Gateway. ده كارت افتراضي بتاع WSL و Docker، مش اتصالك بالنت.
+وكان فيه كارت تاني متوصل: [[vEthernet (WSL (Hyper-V firewall))]] بـ IPv4 [[172.24.160.1]] ومن غير Gateway. ده كارت افتراضي بتاع WSL و Docker، مش اتصالك بالنت.
 
 ---
 
@@ -165,12 +518,127 @@ tracert google.com
 nslookup example.com`,
           try: "اعمل nslookup على دومين من دوميناتك واتأكد إنه بيشاور على IP السيرفر.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** جاي من لينكس وكتبت [[ping -c 4 127.0.0.1]]. توقّع الرد، وبعدين شغّله واعرف [[-c]] في ويندوز معناها إيه من [[ping /?]].`, done: R`الرد [[Access denied. Option -c requires administrative privileges.]] و [[errorlevel]] [[1]]: [[-c]] في ويندوز معناها routing compartment (حاجة متقدمة محتاجة أدمن)، والعدد هنا [[-n 4]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل ٤ أوامر وبعد كل واحد [[echo %errorlevel%]]: [[ping -n 2 127.0.0.1]] و [[ping -n 1 nosuchhost.invalid]] و [[ping -n 2 -w 500 192.0.2.1]] و [[nslookup nosuchhost.invalid]].`, done: R`الأكواد [[0]] و [[1]] و [[1]] و [[0]]. التاني قال [[Ping request could not find host nosuchhost.invalid. Please check the name and try again.]]، والتالت [[Request timed out.]] و [[Lost = 2 (100% loss)]]. والرابع قال [[*** UnKnown can't find nosuchhost.invalid: Non-existent domain]] ومع ذلك رجّع [[0]]: [[nslookup]] مينفعش تبني عليه [[if errorlevel]]، اقرا الناتج بـ [[findstr]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[up.bat HOST]] بيطبع [[up]] أو [[down]] ويخرج بـ [[0]] أو [[1]]، بس من غير ما يعتمد على errorlevel بتاع ping: [[ping -n 1 -w 1000 %1 | findstr TTL= >nul && echo up || echo down]].`, done: R`[[up.bat 127.0.0.1]] طبع [[up]] و [[up.bat 192.0.2.1]] طبع [[down]]. وعرفت ليه [[TTL=]]: سطر الرد الحقيقي بس اللي فيه TTL، أما [[Destination host unreachable]] فبيرجّع errorlevel [[0]] من غير ما يكون فيه جهاز (درس «ping نجح ومفيش جهاز»).` },
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[ping -n 1 localhost]] و [[ping -n 1 -4 localhost]]. بص على أول سطر في الاتنين.`, done: R`الأول [[Pinging LAB-PC [::1] with 32 bytes of data:]] (IPv6) والتاني [[Pinging LAB-PC [127.0.0.1] ...]]. يعني [[localhost]] في ويندوز بيروح لـ IPv6 الأول، وده سبب إن سيرفر سامع على [[127.0.0.1]] بس ممكن «ميردش» على [[localhost]] في برامج تانية.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** [[nslookup]] مش بيجيب IP بس. من [[nslookup]] ثم [[help]] (أو الوثائق) لاقي إزاي تسأل عن سيرفرات الإيميل، وجرّبها على [[example.com]].`, done: R`[[nslookup -type=mx example.com]] طبع [[example.com	MX preference = 0, mail exchanger = (root)]]. ده «null MX»: الدومين بيعلن إنه مبيستقبلش إيميل خالص. وجرّبت كمان [[-type=txt]] و [[-type=ns]].` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[tracert -d -h 2 -w 500 127.0.0.1]] هيطبع كام hop؟ و [[ping -n 1 -l 70000 127.0.0.1]] هيعمل إيه؟ اشرح كل option قبل ما تشغّل.`, done: R`tracert طبع hop واحد [[1    <1 ms    <1 ms    <1 ms  127.0.0.1]] وبعده [[Trace complete.]] ([[-d]] من غير أسامي، و [[-h 2]] أقصى عدد hops، و [[-w 500]] استنى نص ثانية). و ping رفض: [[Bad value for option -l, valid range is from 0 to 65500.]] و [[errorlevel]] [[1]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** جاي من لينكس وكتبت [[ping -c 4 127.0.0.1]]. توقّع الرد، وبعدين شغّله واعرف [[-c]] في ويندوز معناها إيه من [[ping /?]].`, done: R`الرد [[Access denied. Option -c requires administrative privileges.]] و [[errorlevel]] [[1]]: [[-c]] في ويندوز معناها routing compartment (حاجة متقدمة محتاجة أدمن)، والعدد هنا [[-n 4]].`, sol: R`~~~bat pg1.bat
+@echo off
+ping -c 4 127.0.0.1
+echo rc=%errorlevel%
+ping /? | findstr /c:" -c " /c:" -n "
+~~~
+
+~~~text الناتج
+Access denied. Option -c requires administrative privileges.
+rc=1
+    -n count       Number of echo requests to send.
+    -c compartment Routing compartment identifier.
+~~~
+
+نفس الحرف ومعنى تاني خالص: في لينكس [[-c]] = عدد، وفي ويندوز [[-c]] = «routing compartment» (فصل شبكات جوه نفس الجهاز، للأدمن). العدد في ويندوز [[-n]]. ونفس المصيدة مع [[-i]] (في ويندوز TTL مش interval) و [[-t]] (في ويندوز ping للأبد).` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** شغّل ٤ أوامر وبعد كل واحد [[echo %errorlevel%]]: [[ping -n 2 127.0.0.1]] و [[ping -n 1 nosuchhost.invalid]] و [[ping -n 2 -w 500 192.0.2.1]] و [[nslookup nosuchhost.invalid]].`, done: R`الأكواد [[0]] و [[1]] و [[1]] و [[0]]. التاني قال [[Ping request could not find host nosuchhost.invalid. Please check the name and try again.]]، والتالت [[Request timed out.]] و [[Lost = 2 (100% loss)]]. والرابع قال [[*** UnKnown can't find nosuchhost.invalid: Non-existent domain]] ومع ذلك رجّع [[0]]: [[nslookup]] مينفعش تبني عليه [[if errorlevel]]، اقرا الناتج بـ [[findstr]].`, sol: R`~~~bat pg2.bat
+@echo off
+ping -n 2 127.0.0.1
+echo rc=%errorlevel%
+ping -n 1 nosuchhost.invalid
+echo rc=%errorlevel%
+ping -n 2 -w 500 192.0.2.1
+echo rc=%errorlevel%
+nslookup nosuchhost.invalid
+echo rc=%errorlevel%
+~~~
+
+من تشغيل الدرس الأول على شبكة عادية: الأكواد [[0]] و [[1]] و [[1]] و [[0]]. التاني [[Ping request could not find host nosuchhost.invalid. Please check the name and try again.]]، والتالت [[Request timed out.]] و [[Lost = 2 (100% loss)]]، والرابع [[*** UnKnown can't find nosuchhost.invalid: Non-existent domain]] ومع ذلك [[0]].
+
+ولما شغّلته دلوقتي على جهاز التجربة (عليه برنامج VPN شغال) طلع حاجة تانية تمامًا:
+
+~~~text الناتج (مع VPN، مختصر)
+Reply from 127.0.0.1: bytes=32 time<1ms TTL=128
+rc=0
+Ping request could not find host nosuchhost.invalid. Please check the name and try again.
+rc=1
+Reply from 192.0.2.1: bytes=32 time<1ms TTL=64
+Reply from 192.0.2.1: bytes=32 time<1ms TTL=64
+rc=0
+DNS request timed out.
+    timeout was 2 seconds.
+Server:  UnKnown
+Address:  8.8.8.8
+...
+rc=0
+~~~
+
+**الدرسين:**
+1. [[192.0.2.1]] عنوان «TEST-NET» محجوز للأمثلة ومفيش جهاز عليه في الدنيا، ومع ذلك «رد» في أقل من ملّي ثانية. الـ VPN بيرد على أي ping نيابة عن أي عنوان. علامته: [[time<1ms]] لعنوان برا البيت، و TTL نفس الرقم لكل العناوين. يعني ping ناجح مش دليل إن الجهاز موجود.
+2. [[nslookup]] رجّع [[0]] في الحالتين: «الدومين مش موجود» و«مفيش DNS أصلًا». الكود عمره ما بيقول حاجة، فاقرا الناتج (مشروع [[netcheck.bat]] بيدوّر على سطر [[Name:]]).` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[up.bat HOST]] بيطبع [[up]] أو [[down]] ويخرج بـ [[0]] أو [[1]]، بس من غير ما يعتمد على errorlevel بتاع ping: [[ping -n 1 -w 1000 %1 | findstr TTL= >nul && echo up || echo down]].`, done: R`[[up.bat 127.0.0.1]] طبع [[up]] و [[up.bat 192.0.2.1]] طبع [[down]]. وعرفت ليه [[TTL=]]: سطر الرد الحقيقي بس اللي فيه TTL، أما [[Destination host unreachable]] فبيرجّع errorlevel [[0]] من غير ما يكون فيه جهاز (درس «ping نجح ومفيش جهاز»). وخد بالك: رد IPv6 مفيهوش [[TTL=]] خالص، فـ [[up.bat ::1]] بيقول [[down]] وهو شغال؛ الأضمن [[findstr /c:"time=" /c:"time<"]].`, sol: R`~~~bat up.bat
+@echo off
+rem up.bat HOST : up/down from the reply line itself, not from ping's errorlevel
+ping -n 1 -w 1000 %1 | findstr TTL= >nul && (echo up& exit /b 0) || (echo down& exit /b 1)
+~~~
+
+~~~text الناتج: 127.0.0.1، ثم 192.0.2.1، ثم ::1
+up
+up
+down
+~~~
+
+- [[127.0.0.1]]: [[up]]، صح.
+- [[192.0.2.1]]: [[up]] على جهاز التجربة بسبب الـ VPN (تمرين 2). على شبكة عادية [[down]] زي ما الدرس بيقول.
+- [[::1]]: **[[down]] وهو شغال!** سطر الرد في IPv6 شكله [[Reply from ::1: time<1ms]] من غير [[TTL=]] خالص.
+
+الإصلاح: دوّر على الوقت بدل الـ TTL، لأنه موجود في رد IPv4 و IPv6، ومش موجود في [[Destination host unreachable]]:
+
+~~~bat up.bat
+@echo off
+ping -n 1 -w 1000 %1 | findstr /c:"time=" /c:"time<" >nul && (echo up& exit /b 0) || (echo down& exit /b 1)
+~~~
+
+النسخة المصلّحة طبعت [[up]] لـ [[::1]] و [[up]] لـ [[127.0.0.1]] و [[down]] لـ [[nosuchhost.invalid]]. ونفس الفكرة استخدمناها في [[netcheck.bat]] و [[pinglog.bat]].` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[ping -n 1 localhost]] و [[ping -n 1 -4 localhost]]. بص على أول سطر في الاتنين.`, done: R`الأول [[Pinging LAB-PC [::1] with 32 bytes of data:]] (IPv6) والتاني [[Pinging LAB-PC [127.0.0.1] ...]]. يعني [[localhost]] في ويندوز بيروح لـ IPv6 الأول، وده سبب إن سيرفر سامع على [[127.0.0.1]] بس ممكن «ميردش» على [[localhost]] في برامج تانية.`, sol: R`~~~cmd
+ping -n 1 localhost | findstr /b "Pinging"
+ping -n 1 -4 localhost | findstr /b "Pinging"
+~~~
+
+~~~text الناتج
+Pinging LAB-PC [::1] with 32 bytes of data:
+Pinging LAB-PC [127.0.0.1] with 32 bytes of data:
+~~~
+
+[[localhost]] اتحوّل لاسم الجهاز وعنوان [[::1]] (IPv6) الأول. [[-4]] بيجبره على IPv4. فلو سيرفر سامع على [[127.0.0.1]] بس، برنامج بيتصل بـ [[localhost]] ممكن يجرّب [[::1]] الأول ويلاقي «refused». الحل إن السيرفر يسمع على الاتنين، أو تكتب [[127.0.0.1]] صريحة في اللينك.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** [[nslookup]] مش بيجيب IP بس. من [[nslookup]] ثم [[help]] (أو الوثائق) لاقي إزاي تسأل عن سيرفرات الإيميل، وجرّبها على [[example.com]].`, done: R`[[nslookup -type=mx example.com]] طبع [[example.com	MX preference = 0, mail exchanger = (root)]]. ده «null MX»: الدومين بيعلن إنه مبيستقبلش إيميل خالص. وجرّبت كمان [[-type=txt]] و [[-type=ns]].`, sol: R`~~~cmd
+nslookup -type=mx example.com
+nslookup -type=txt example.com
+nslookup -type=ns example.com
+~~~
+
+من تشغيل الدرس الأول (شبكة عادية): [[example.com	MX preference = 0, mail exchanger = (root)]].
+
+ده «null MX»: سجل MX واحد بأولوية 0 بيشاور على «ولا حاجة»، يعني الدومين بيعلن إنه مبيستقبلش إيميل، وأي سيرفر بريد يرجّع الرسالة فورًا بدل ما يحاول. [[-type=txt]] بيجيب سجلات زي SPF ([[v=spf1 -all]] = ولا سيرفر مسموحله يبعت باسمه)، و [[-type=ns]] سيرفرات الأسماء المسؤولة عن الدومين. وجوه [[nslookup]] التفاعلي نفس الحاجة بـ [[set type=mx]] وبعدين اسم الدومين.
+
+على جهاز التجربة دلوقتي الـ VPN بيقفل الـ DNS المباشر، فالتلاتة طبعوا [[DNS request timed out.]]. سجلات الـ DNS دي من تشغيل الدرس، والأمر نفسه موثّق على Microsoft Learn ([[nslookup set type]]).` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[tracert -d -h 2 -w 500 127.0.0.1]] هيطبع كام hop؟ و [[ping -n 1 -l 70000 127.0.0.1]] هيعمل إيه؟ اشرح كل option قبل ما تشغّل.`, done: R`tracert طبع hop واحد [[1    <1 ms    <1 ms    <1 ms  127.0.0.1]] وبعده [[Trace complete.]] ([[-d]] من غير أسامي، و [[-h 2]] أقصى عدد hops، و [[-w 500]] استنى نص ثانية). و ping رفض: [[Bad value for option -l, valid range is from 0 to 65500.]] و [[errorlevel]] [[1]].`, sol: R`~~~bat tr.bat
+@echo off
+tracert -d -h 2 -w 500 127.0.0.1
+ping -n 1 -l 70000 127.0.0.1
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+Tracing route to 127.0.0.1 over a maximum of 2 hops
+
+  1    <1 ms    <1 ms    <1 ms  127.0.0.1
+
+Trace complete.
+Bad value for option -l, valid range is from 0 to 65500.
+rc=1
+~~~
+
+| الـ option | معناه |
+|---|---|
+| [[-d]] | من غير أسامي (أسرع بكتير، زي [[-n]] في netstat) |
+| [[-h 2]] | أقصى عدد hops |
+| [[-w 500]] | استنى كل رد نص ثانية بس |
+| [[-l]] في ping | حجم البيانات بالبايت، والحد 65500 |
+
+الوصول لـ [[127.0.0.1]] hop واحد لأنه الجهاز نفسه، فالـ trace خلص قبل الحد. والتلات أعمدة [[<1 ms]] = ٣ محاولات لكل hop.` },
           ],
           deep: {
             why: "تشخيص الشبكة: هل الجهاز بيرد؟ وما الطريق للوصول له؟ والـ DNS شايف إيه؟",
@@ -329,12 +797,96 @@ whoami
 hostname`,
           try: "اعرف نسخة الويندوز والرام من systeminfo.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** على جهاز بيتك (حساب محلي مش شركة) شغّل [[whoami /upn]] و [[echo %errorlevel%]].`, done: R`طبع [[ERROR: Unable to get User Principal Name (UPN) as the current logged-on user]] وتحتها [[is not a domain user.]] و [[errorlevel]] [[1]]. الـ UPN (زي [[ali@company.com]]) موجود بس على أجهزة الدومين، وده اختبار سريع «الجهاز ده جهاز شركة؟».` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** احسب وقت [[systeminfo >nul]] ووقت [[ver]] ووقت [[echo %COMPUTERNAME%]]. لو سكربت بيشتغل كل دقيقة ومحتاج اسم الجهاز ونسخة ويندوز، تستخدم إيه؟`, done: R`[[systeminfo]] أخد حوالي [[3.4]] ثانية على جهاز التجربة، و [[ver]] و [[%COMPUTERNAME%]] لحظيين. فالسكربت المتكرر ياخد [[ver]] و [[%COMPUTERNAME%]]، و [[systeminfo]] مرة واحدة في تقرير.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[systeminfo /fo csv | find /c /v ""]] كام سطر؟ وبعدين هات آخر مرة الجهاز اشتغل بـ [[systeminfo /fo list | findstr /b /c:"System Boot Time"]].`, done: R`الـ CSV سطرين بس (الهيدر وسطر القيم كلها)، وسطر الـ boot زي [[System Boot Time:              11/1/2026, 8:54:30 PM]]. لو عملت Restart وشغّلته تاني، الوقت لازم يتغيّر: كده تتأكد إن الـ restart حصل فعلًا.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز اليوزر بصيغة CSV عشان سكربت: [[whoami /fo csv /nh]]. بيطلع إيه؟ صلّحه.`, done: R`طلع [[ERROR: Invalid syntax.]] و [[Type "WHOAMI /?" for usage.]]: [[/fo]] لازم معاه حاجة يطبعها. [[whoami /user /fo csv /nh]] طبع سطر زي [["lab-pc\ali","S-1-5-21-..."]] (الاسم والـ SID).` },
-            { lvl: 'تحدي', t: R`**ابني:** [[machine-card.bat]] بيكتب في [[card.txt]]: اسم الجهاز، واليوزر، و [[OS Version]]، و [[System Boot Time]]، ومستوى النافذة ([[Medium]] ولا [[High]] من [[whoami /groups /fo csv /nh | findstr /c:"Mandatory Level"]]). وكل تشغيلة تكتب الملف من الأول.`, done: R`[[type card.txt]] فيه ٥ سطور، وسطر المستوى فيه [[Medium Mandatory Level]] من نافذة عادية. ولو شغلته مرتين، الملف لسه ٥ سطور (استخدمت [[>]] في أول سطر و [[>>]] في الباقي).` },
-            { lvl: 'تحدي', t: R`**اشرحها:** [[whoami /priv | findstr /i Shutdown]] طبع [[SeShutdownPrivilege           Shut down the system                 Disabled]]. يعني انت مش من حقك تقفل الجهاز؟ اكتب الإجابة في سطرين.`, done: R`كتبت إن الصلاحية **موجودة** في الـ token (وإلا مكانتش هتظهر خالص)، و [[Disabled]] معناها إنها مش متفعّلة دلوقتي، والبرنامج اللي محتاجها (زي [[shutdown]]) بيفعّلها لنفسه وقت الاستخدام.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** على جهاز بيتك (حساب محلي مش شركة) شغّل [[whoami /upn]] و [[echo %errorlevel%]].`, done: R`طبع [[ERROR: Unable to get User Principal Name (UPN) as the current logged-on user]] وتحتها [[is not a domain user.]] و [[errorlevel]] [[1]]. الـ UPN (زي [[ali@company.com]]) موجود بس على أجهزة الدومين، وده اختبار سريع «الجهاز ده جهاز شركة؟».`, sol: R`~~~bat w1.bat
+@echo off
+whoami /upn
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+ERROR: Unable to get User Principal Name (UPN) as the current logged-on user
+       is not a domain user.
+rc=1
+~~~
+
+الـ UPN شكله [[ali@company.com]] وبيتعمل بس لما الجهاز في دومين شركة (Active Directory). على حساب محلي أو حساب Microsoft في البيت مفيش UPN، والكود 1. يعني [[whoami /upn >nul 2>&1 && echo company machine]] اختبار سريع لسكربت عايز يعرف هو على جهاز شركة ولا لأ.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** احسب وقت [[systeminfo >nul]] ووقت [[ver]] ووقت [[echo %COMPUTERNAME%]]. لو سكربت بيشتغل كل دقيقة ومحتاج اسم الجهاز ونسخة ويندوز، تستخدم إيه؟`, done: R`[[systeminfo]] أخد حوالي [[3.4]] ثانية على جهاز التجربة، و [[ver]] و [[%COMPUTERNAME%]] لحظيين. فالسكربت المتكرر ياخد [[ver]] و [[%COMPUTERNAME%]]، و [[systeminfo]] مرة واحدة في تقرير.`, sol: R`~~~powershell
+(Measure-Command { cmd /c "systeminfo >nul" }).TotalSeconds
+(Measure-Command { cmd /c "ver >nul" }).TotalMilliseconds
+(Measure-Command { cmd /c "echo %COMPUTERNAME% >nul" }).TotalMilliseconds
+~~~
+
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
+3.7174566
+34.9312
+33.1414
+~~~
+
+[[systeminfo]] حوالي ٣.٧ ثانية (بيجمع الـ hotfixes والكروت والذاكرة)، و [[ver]] و [[%COMPUTERNAME%]] حوالي ٣٥ ملّي ثانية، وده تقريبًا وقت فتح [[cmd]] نفسه. سكربت كل دقيقة: [[ver]] و [[%COMPUTERNAME%]]. و [[systeminfo]] مرة في تقرير.
+
+~~~text ver
+Microsoft Windows [Version 10.0.26300.10253]
+~~~` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[systeminfo /fo csv | find /c /v ""]] كام سطر؟ وبعدين هات آخر مرة الجهاز اشتغل بـ [[systeminfo /fo list | findstr /b /c:"System Boot Time"]].`, done: R`الـ CSV سطرين بس (الهيدر وسطر القيم كلها)، وسطر الـ boot زي [[System Boot Time:              11/1/2026, 8:54:30 PM]]. لو عملت Restart وشغّلته تاني، الوقت لازم يتغيّر: كده تتأكد إن الـ restart حصل فعلًا.`, sol: R`~~~cmd
+systeminfo /fo csv | find /c /v ""
+systeminfo /fo list | findstr /b /c:"System Boot Time" /c:"OS Version"
+~~~
+
+~~~text الناتج
+2
+OS Version:                    10.0.26300 N/A Build 26300
+System Boot Time:              12/22/2026, 6:40:41 PM
+~~~
+
+الـ CSV سطرين: سطر أسامي الأعمدة وسطر القيم كلها، فمفيد لو بتجمع أجهزة كتير في ملف Excel واحد (من كل جهاز سطر القيم بس، [[/nh]]). و [[/fo list]] سطر لكل معلومة، فـ [[findstr /b]] بياخد اللي عايزه. لو عملت Restart ووقت الـ boot متغيّرش، يبقى ويندوز عمل «Fast startup» أو الـ restart محصلش.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** عايز اليوزر بصيغة CSV عشان سكربت: [[whoami /fo csv /nh]]. بيطلع إيه؟ صلّحه.`, done: R`طلع [[ERROR: Invalid syntax.]] و [[Type "WHOAMI /?" for usage.]]: [[/fo]] لازم معاه حاجة يطبعها. [[whoami /user /fo csv /nh]] طبع سطر زي [["lab-pc\ali","S-1-5-21-..."]] (الاسم والـ SID).`, sol: R`~~~bat w4.bat
+@echo off
+whoami /fo csv /nh
+echo rc=%errorlevel%
+whoami /user /fo csv /nh
+~~~
+
+~~~text الناتج
+ERROR: Invalid syntax.
+Type "WHOAMI /?" for usage.
+rc=1
+"LAB-PC\ali","S-1-5-21-...-1001"
+~~~
+
+[[/fo]] و [[/nh]] بيشكّلوا ناتج حاجة، ومن غير [[/user]] أو [[/groups]] أو [[/priv]] مفيش حاجة يشكّلوها. الـ SID (خبّيت الجزء الطويل) آخره [[1001]] = أول يوزر اتعمل على الجهاز. و [[500]] بيبقى الـ Administrator المدمج.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[machine-card.bat]] بيكتب في [[card.txt]]: اسم الجهاز، واليوزر، و [[OS Version]]، و [[System Boot Time]]، ومستوى النافذة ([[Medium]] ولا [[High]] من [[whoami /groups /fo csv /nh | findstr /c:"Mandatory Level"]]). وكل تشغيلة تكتب الملف من الأول.`, done: R`[[type card.txt]] فيه ٥ سطور، وسطر المستوى فيه [[Medium Mandatory Level]] من نافذة عادية. ولو شغلته مرتين، الملف لسه ٥ سطور (استخدمت [[>]] في أول سطر و [[>>]] في الباقي).`, sol: R`~~~bat machine-card.bat
+@echo off
+rem machine-card.bat: one card with the basics of this machine -> card.txt (rewritten every run)
+setlocal
+set "OUT=%~dp0card.txt"
+> "%OUT%" echo Computer: %COMPUTERNAME%
+>>"%OUT%" echo User: %USERDOMAIN%\%USERNAME%
+systeminfo /fo list | findstr /b /c:"OS Version" /c:"System Boot Time" >> "%OUT%"
+for /f "tokens=1 delims=," %%g in ('whoami /groups /fo csv /nh ^| findstr /c:"Mandatory Level"') do >>"%OUT%" echo Level: %%~g
+type "%OUT%"
+~~~
+
+~~~text الناتج (مرتين ورا بعض، نفس الناتج)
+Computer: LAB-PC
+User: LAB-PC\ali
+OS Version:                    10.0.26300 N/A Build 26300
+System Boot Time:              12/22/2026, 6:40:41 PM
+Level: Mandatory Label\Medium Mandatory Level
+~~~
+
+٥ سطور، و [[find /c /v "" < card.txt]] بعد التشغيلة التانية لسه [[5]]: أول سطر [[>]] بيبدأ الملف من الأول، والباقي [[>>]]. [[Medium]] = نافذة عادية، ولو فتحتها «Run as administrator» تبقى [[High]]. و [[%%~g]] بيشيل علامات تنصيص الـ CSV. (النسخة الكاملة بالـ IP والـ gateway في مشروع الوحدة.)` },
+            { lvl: 'تحدي', t: R`**اشرحها:** [[whoami /priv | findstr /i Shutdown]] طبع [[SeShutdownPrivilege           Shut down the system                 Disabled]]. يعني انت مش من حقك تقفل الجهاز؟ اكتب الإجابة في سطرين.`, done: R`كتبت إن الصلاحية **موجودة** في الـ token (وإلا مكانتش هتظهر خالص)، و [[Disabled]] معناها إنها مش متفعّلة دلوقتي، والبرنامج اللي محتاجها (زي [[shutdown]]) بيفعّلها لنفسه وقت الاستخدام.`, sol: R`~~~cmd
+whoami /priv | findstr /i Shutdown
+~~~
+
+~~~text الناتج
+SeShutdownPrivilege           Shut down the system                 Disabled
+~~~
+
+~~~text الرد
+لأ، من حقك: لو مكانتش الصلاحية دي ليك مكانتش هتظهر في اللستة خالص. اللستة = الصلاحيات اللي في الـ token بتاعك.
+Disabled معناها «موجودة بس مش متفعّلة دلوقتي». أي برنامج محتاجها (shutdown أو زرار Restart) بيفعّلها لنفسه لحظة ما يستخدمها، وده تصميم مقصود عشان محدش يستخدم صلاحية بالغلط.
+~~~` },
           ],
           deep: {
             why: R`استلمت جهاز جديد أو VM، أو حد طالب منك مواصفات جهازك عشان مشكلة، أو عايز تتأكد انت شغال بأنهي يوزر وبصلاحيات إيه قبل ما تعمل حاجة محتاجة أدمن.`,
@@ -474,12 +1026,103 @@ getmac /v | find /c /i "disconnected"
 getmac /fo list /nh`,
           try: R`اعرف الـ MAC بتاع الكارت اللي انت متوصل بيه دلوقتي بس (مش كل الكروت)، وتأكد إنه نفس [[Physical Address]] اللي تحت نفس الكارت في [[ipconfig /all]].`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[getmac /v | find /c "Disconnected"]] و [[getmac /v | find /c /i "disconnected"]]. هيطلعوا نفس الرقم؟`, done: R`الأول طبع [[0]] والتاني [[4]] على جهاز التجربة: الكلمة مكتوبة [[Media disconnected]] بحرف صغير، و [[find]] من غير [[/i]] بيفرّق. الرقم التاني = عدد الكروت المش متوصلة.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[getmac /fo list /nh]] و [[getmac /fo xml]]. اقرا الرسالتين وصلّح كل واحد.`, done: R`[[ERROR: Invalid syntax. /NH option is allowed only for TABLE and CSV formats.]] و [[ERROR: Invalid syntax. 'xml' value is not allowed for '/fo' option.]]، والاتنين [[errorlevel]] [[1]]. التصليح: [[getmac /fo list]] (من غير [[/nh]])، و [[getmac /fo csv]] بدل xml.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[mymac.bat]] بيطبع الـ MAC بتاع الكارت المتوصل بس، من [[for /f "tokens=1 delims=," %%a in ('getmac /fo csv /nh ^| findstr /v /c:"Media disconnected"') do echo active=%%~a]].`, done: R`طبع سطر واحد زي [[active=00-15-5D-3A-10-01]] (من غير علامات تنصيص بسبب [[%%~a]])، ولما فصلت الواي فاي (لو تقدر) مطبعش حاجة. ولو متوصل بكابل وواي فاي مع بعض هيطبع سطرين، وده صح.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ الكروت بـ ٣ طرق: [[getmac /fo csv /nh | find /c /v ""]] و [[ipconfig /all | find /c "Physical Address"]] و [[getmac /v /nh | find /c /v ""]]. ليه الأرقام مختلفة؟`, done: R`على جهاز التجربة [[5]] و [[8]] و [[6]]. [[ipconfig /all]] بيعدّ كمان كروت Wi-Fi Direct الافتراضية و [[vEthernet]]، و [[getmac /v /nh]] زيادة سطر فاضي في أوله. فلو هتعدّ، استخدم [[/fo csv /nh]].` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** [[getmac /v]] (الجدول) مع [[getmac /v /fo list]]. قارن عمود [[Network Adapter]] في الاتنين.`, done: R`الجدول بيقص الاسم عند ١٥ حرف (زي [[Contoso Wirele]] بدل [[Contoso Wireless AX Adapter]])، و [[/fo list]] بيطبع الاسم كامل. فلو هتبعت الناتج لحد أو تقراه في سكربت، [[list]] أو [[csv]].` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[getmac /?]]: إزاي تجيب الـ MACs بتاعة جهاز تاني على الشبكة؟ جرّب على اسم جهاز مش موجود زي [[nosuchhost-lab]] واقرا الرد.`, done: R`[[getmac /s system]] (ومعاه [[/u]] و [[/p]] ليوزر تاني). على اسم مش موجود رد [[ERROR: The RPC server is unavailable.]] و [[errorlevel]] [[1]]: بيستخدم RPC، فمحتاج الجهاز التاني يسمح بإدارة عن بعد، مش مجرد إنه بيرد على ping.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[getmac /v | find /c "Disconnected"]] و [[getmac /v | find /c /i "disconnected"]]. هيطلعوا نفس الرقم؟`, done: R`الأول طبع [[0]] والتاني [[4]] على جهاز التجربة: الكلمة مكتوبة [[Media disconnected]] بحرف صغير، و [[find]] من غير [[/i]] بيفرّق. الرقم التاني = عدد الكروت المش متوصلة.`, sol: R`~~~cmd
+getmac /v | find /c "Disconnected"
+getmac /v | find /c /i "disconnected"
+~~~
+
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
+0
+3
+~~~
+
+الكلمة في الجدول [[Media disconnected]] بـ d صغيرة، و [[find]] من غير [[/i]] بيفرّق بين الحروف. ٣ كروت مش متوصلة: الكابل وكارتين VPN مقفولين. القاعدة: لما بتعدّ كلمة من ناتج برنامج، [[/i]] دايمًا إلا لو الحروف فارقة فعلًا.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[getmac /fo list /nh]] و [[getmac /fo xml]]. اقرا الرسالتين وصلّح كل واحد.`, done: R`[[ERROR: Invalid syntax. /NH option is allowed only for TABLE and CSV formats.]] و [[ERROR: Invalid syntax. 'xml' value is not allowed for '/fo' option.]]، والاتنين [[errorlevel]] [[1]]. التصليح: [[getmac /fo list]] (من غير [[/nh]])، و [[getmac /fo csv]] بدل xml.`, sol: R`~~~bat g2.bat
+@echo off
+getmac /fo list /nh
+echo rc=%errorlevel%
+getmac /fo xml
+echo rc=%errorlevel%
+~~~
+
+~~~text الناتج
+ERROR: Invalid syntax. /NH option is allowed only for TABLE and CSV formats.
+Type "GETMAC /?" for usage.
+rc=1
+ERROR: Invalid syntax. 'xml' value is not allowed for '/fo' option.
+Type "GETMAC /?" for usage.
+rc=1
+~~~
+
+[[list]] مفيهوش سطر عناوين أصلًا ([[Physical Address:]] جنب كل قيمة)، فـ [[/nh]] ملوش معنى. والأشكال المسموحة [[table]] و [[list]] و [[csv]] بس، زي [[tasklist]] و [[systeminfo]]. التصليح: [[getmac /fo list]] و [[getmac /fo csv]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[mymac.bat]] بيطبع الـ MAC بتاع الكارت المتوصل بس، من [[for /f "tokens=1 delims=," %%a in ('getmac /fo csv /nh ^| findstr /v /c:"Media disconnected"') do echo active=%%~a]].`, done: R`طبع سطر واحد زي [[active=00-15-5D-3A-10-01]] (من غير علامات تنصيص بسبب [[%%~a]])، ولما فصلت الواي فاي (لو تقدر) مطبعش حاجة. ولو متوصل بكابل وواي فاي مع بعض هيطبع سطرين، وده صح. ولو فيه Mobile hotspot أو VPN هتلاقي سطور زيادة (كارت Wi-Fi Direct، و [[N/A]] لكارت tunnel ملوش MAC).`, sol: R`~~~bat mymac.bat
+@echo off
+for /f "tokens=1 delims=," %%a in ('getmac /fo csv /nh ^| findstr /v /c:"Media disconnected"') do echo active=%%~a
+~~~
+
+~~~text الناتج (جهاز التجربة، العناوين متغيّرة)
+active=00-15-5D-3A-10-01
+active=02-15-5D-3A-10-01
+active=N/A
+~~~
+
+٣ سطور مش واحد: الواي فاي، وكارت [[Wi-Fi Direct Virtual Adapter]] (شغال عشان الـ Mobile hotspot)، وكارت VPN من نوع tunnel ملوش MAC أصلًا ([[N/A]]). عشان تاخد الكارت الحقيقي بس، زوّد [[findstr /v "N/A"]]، أو اربطه بالكارت اللي ليه Gateway من [[ipconfig /all]]. وفصل الواي فاي مجربتوش (بيقطع نت الجهاز).` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ الكروت بـ ٣ طرق: [[getmac /fo csv /nh | find /c /v ""]] و [[ipconfig /all | find /c "Physical Address"]] و [[getmac /v /nh | find /c /v ""]]. ليه الأرقام مختلفة؟`, done: R`على جهاز التجربة [[5]] و [[8]] و [[6]]. [[ipconfig /all]] بيعدّ كمان كروت Wi-Fi Direct الافتراضية و [[vEthernet]]، و [[getmac /v /nh]] زيادة سطر فاضي في أوله. فلو هتعدّ، استخدم [[/fo csv /nh]].`, sol: R`~~~cmd
+getmac /fo csv /nh | find /c /v ""
+ipconfig /all | find /c "Physical Address"
+getmac /v /nh | find /c /v ""
+~~~
+
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
+6
+8
+7
+~~~
+
+- [[getmac /fo csv /nh]]: سطر لكل كارت = 6.
+- [[ipconfig /all]]: كروت زيادة مش بتظهر في getmac، زي [[vEthernet (WSL)]] وكارت Wi-Fi Direct تاني = 8.
+- [[getmac /v /nh]]: الجدول من غير عناوين بس لسه في أوله سطر فاضي، فالـ 7 = 6 + 1.
+
+للعدّ في سكربت: [[/fo csv /nh]].` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** [[getmac /v]] (الجدول) مع [[getmac /v /fo list]]. قارن عمود [[Network Adapter]] في الاتنين.`, done: R`الجدول بيقص الاسم عند ١٥ حرف (زي [[Contoso Wirele]] بدل [[Contoso Wireless AX Adapter]])، و [[/fo list]] بيطبع الاسم كامل. فلو هتبعت الناتج لحد أو تقراه في سكربت، [[list]] أو [[csv]].`, sol: R`~~~cmd
+getmac /v
+getmac /v /fo list
+~~~
+
+~~~text الناتج (مختصر، الأسامي والعناوين متغيّرة)
+Connection Name Network Adapter Physical Address    Transport Name
+=============== =============== =================== ===========================
+Wi-Fi           Contoso Wireles 00-15-5D-3A-10-01   \Device\Tcpip_{...}
+Ethernet        Contoso Gigabit 00-15-5D-3A-10-02   Media disconnected
+Local Area Conn Microsoft Wi-Fi 02-15-5D-3A-10-01   \Device\Tcpip_{...}
+
+Connection Name:  Wi-Fi
+Network Adapter:  Contoso Wireless AX Adapter
+Physical Address: 00-15-5D-3A-10-01
+Transport Name:   \Device\Tcpip_{...}
+~~~
+
+الجدول بيقص كل عمود عند ١٥ حرف: [[Local Area Conn]] بدل [[Local Area Connection* 2]]، واسم الكارت متقطّع. [[/fo list]] بيطبع كل حاجة كاملة. لو هتبعت الناتج لحد أو تقراه بسكربت: [[list]] أو [[csv]]. (غيّرت أسماء الكروت والـ MACs الحقيقية بأسماء وهمية.)` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[getmac /?]]: إزاي تجيب الـ MACs بتاعة جهاز تاني على الشبكة؟ جرّب على اسم جهاز مش موجود زي [[nosuchhost-lab]] واقرا الرد.`, done: R`[[getmac /s system]] (ومعاه [[/u]] و [[/p]] ليوزر تاني). على اسم مش موجود رد [[ERROR: The RPC server is unavailable.]] و [[errorlevel]] [[1]]: بيستخدم RPC، فمحتاج الجهاز التاني يسمح بإدارة عن بعد، مش مجرد إنه بيرد على ping.`, sol: R`~~~bat g6.bat
+@echo off
+getmac /s nosuchhost-lab
+echo rc=%errorlevel%
+getmac /? | findstr /c:"/S " /c:"/U " /c:"/P "
+~~~
+
+~~~text الناتج
+ERROR: The RPC server is unavailable.
+
+rc=1
+GETMAC [/S system [/U username [/P [password]]]] [/FO format] [/NH] [/V]
+    /S     system            Specifies the remote system to connect to.
+    /U     [domain\]user     Specifies the user context under
+    /P     [password]        Specifies the password for the given
+    GETMAC /S system /NH /V
+    GETMAC /S system /U user
+~~~
+
+[[/s]] بيكلم الجهاز التاني بـ RPC (نفس طريقة أدوات الإدارة عن بعد)، فالجهاز لازم يكون في نفس الشبكة، والـ firewall بتاعه يسمح بـ «Remote Administration»، ومعاك يوزر أدمن عليه. «RPC server is unavailable» بتطلع لاسم مش موجود، **ولجهاز موجود بيرد على ping بس قافل RPC**. فالرسالة لوحدها متقولكش الجهاز موجود ولا لأ.` },
           ],
           deep: {
             why: R`الـ MAC هو «بطاقة الشخصية» بتاعة الكارت جوه الشبكة المحلية: الراوتر بيحجز IP ثابت بيه، وفلتر الواي فاي بيسمح أو يمنع بيه، و Wake-on-LAN بيصحّي الجهاز بيه، وبرامج ترخيص قديمة بتربط نفسها بيه. وكل ده محتاج الرقم الصح **للكارت الصح**: الواي فاي غير الكابل غير البلوتوث.`,
