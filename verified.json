@@ -2040,9 +2040,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, users ali+sara, openssh 9.6) + Git Bash; docs: coreutils info for link count"
  },
  "bash|cleanup-old.sh": {
-  "hash": "ea653e9f86a8",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "72c9a8495564",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|compgen": {
   "hash": "0e68f8061569",
@@ -2050,9 +2050,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|convert-all.sh": {
-  "hash": "4bfe64ba4e72",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "4d8d3951e7d0",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|cp": {
   "hash": "54bc956e9d10",
@@ -2060,9 +2060,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cron للسكربت": {
-  "hash": "2b67ea6598b8",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "a87fb0c3f382",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|curl": {
   "hash": "3e59213419ed",
@@ -2120,9 +2120,9 @@
   "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
  },
  "bash|disk-alert.sh": {
-  "hash": "99c73fc79b36",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "878822d76690",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|echo": {
   "hash": "2feb6f2b95f3",
@@ -2217,7 +2217,7 @@
  "bash|getopts": {
   "hash": "ccf4cce593e5",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|grep": {
   "hash": "491443aa03ab",
@@ -2307,17 +2307,17 @@
  "bash|log() والألوان": {
   "hash": "805d63814848",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|log-cleanup.sh": {
-  "hash": "a40a692562e0",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "fdd6c8d2f414",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|logrotate": {
-  "hash": "9353ad945c30",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "6cd89ebf67a6",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|ls": {
   "hash": "1cf40b967682",
@@ -2385,9 +2385,9 @@
   "on": "Docker lab bl-a, nethogs in tmux + trace mode, and a SYS_PTRACE container"
  },
  "bash|new-project.sh": {
-  "hash": "0d52ee3e305a",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "22129d8dc1e6",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|nft و iptables -L": {
   "hash": "ca1e22b89727",
@@ -2435,9 +2435,9 @@
   "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
  },
  "bash|organize.sh": {
-  "hash": "1726c57dc3c3",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "f85f4d461069",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|passwd -l و chage": {
   "hash": "8289b690718f",
@@ -2480,9 +2480,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|rename.sh": {
-  "hash": "0d699f83e84b",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "07e86c707ff9",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|resolvectl": {
   "hash": "f537541d3f99",
@@ -2512,7 +2512,7 @@
  "bash|select و confirm": {
   "hash": "8c2befb57c6f",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|set -a و .env": {
   "hash": "351ba1617533",
@@ -2552,7 +2552,7 @@
  "bash|shift و --help": {
   "hash": "c5f45a2bc440",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali; prompts typed on a pty)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
  },
  "bash|shopt -s nullglob": {
   "hash": "ff6a9ff26617",
@@ -2565,9 +2565,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|site-check.sh": {
-  "hash": "eec80faae08c",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "874a17209e88",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab with systemd and cron: each lesson example run as written + all drills/projects (bash-lab-sd3, user ali, sudo; ImageMagick 6; python3 http.server as the test sites; real cron fired the */5 line twice; other cron ticks run as the installed crontab line under cron's environment)"
  },
  "bash|sleep & wait": {
   "hash": "f2f5812dbfa2",
