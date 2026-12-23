@@ -5,12 +5,389 @@ MORE("ps", [
       l: 2,
       n: "",
       projects: [
-        { lvl: 'صغير', t: R`دكتور PATH`, what: R`سكربت [[path-doctor.ps1]] بيطبع: PATH فيه كام فولدر، والمتكرر، والميت (مش موجود على الديسك)، والفاضي (من [[;;]] أو [[;]] في الآخر)، وكل واحد جاي من User ولا Machine. من درس متغيرات البيئة.`, done: R`الأرقام بتطابق اللي بتطلعه بإيدك بأوامر الدرس، ولو زوّدت للجلسة [[$env:PATH += ';C:\nosuch']] وشغّلته تاني بيظهر [[C:\nosuch]] في الميت، وعلى إنه مش من User ولا Machine (من الجلسة).` },
-        { lvl: 'صغير', t: R`أول بروفايل بجد`, what: R`٣ فانكشنز و ٢ aliases بتستخدمهم فعلًا (اختارهم من أكتر الأوامر في ملف التاريخ، تمرين درس History)، وقبل كل اسم [[Get-Command]] تتأكد إنه فاضي. من درسين $PROFILE و History.`, done: R`في نافذة جديدة كل اسم شغال، و [[pwsh -NoProfile]] مفيهوش ولا واحد منهم، ومفيش اسم منهم غطّى على أمر أو alias موجود قبل كده.` },
-        { lvl: 'متوسط', t: R`محمّل ملفات .env`, what: R`فانكشن [[Import-DotEnv]] بتقرا ملف [[.env]] سطر سطر: بتتخطى الفاضي واللي بيبدأ بـ [[#]]، وبتقسم عند أول [[=]] بس ([[-split '=', 2]])، وبتشيل علامات التنصيص من حوالين القيمة، وبتحط كل واحد في [[$env:]] للجلسة بـ [[Set-Item -Path "env:$name" -Value $value]]. وتطبع عدد اللي اتحمّل، ولو [[-Show]] تطبع الأسامي والقيم متخبية ([[***]]). من دروس متغيرات البيئة والمتغيرات.`, done: R`على ملف فيه ٤ متغيرات وتعليق وسطر فاضي وقيمة فيها [[=]] (زي [[DB_URL=postgres://u:p@h/db?x=1]]): بتطبع «4 loaded»، والقيمة اللي فيها [[=]] بتيجي كاملة، و [[pwsh -NoProfile -Command '$env:PORT']] من نفس النافذة بيطبع القيمة. والنافذة الجديدة مفيهاش حاجة منهم.` },
-        { lvl: 'متوسط', t: R`بروفايل للنسختين`, what: R`بروفايل واحد بيتحمّل من 7 و 5.1 (تحدي درس $PROFILE): الحاجات الخاصة بـ 7 جوه [[if]] على [[$PSVersionTable.PSVersion.Major]]، وأي موديول أو برنامج بيتحمّل بس لو [[Get-Command]] لقاه، وأول سطر فيه تعليق بوقت التحميل اللي قسته.`, done: R`[[pwsh]] و [[powershell]] الاتنين بيفتحوا من غير ولا سطر أحمر، والفانكشنز بتاعتك شغالة في الاتنين، وقست الوقت بـ [[Measure-Command]] قبل وبعد وكاتبه في التعليق.` },
-        { lvl: 'كبير', t: R`فاحص بيئة الشغل`, what: R`سكربت [[dev-env-check.ps1]] بيفحص جهازك وبيطبع لكل فحص PASS أو WARN أو FAIL وسبب: git و node و python موجودين ([[Get-Command]] ونسخهم)، و PATH مفيهوش ميت ولا متكرر، والـ ExecutionPolicy الفعّالة بتسمح بسكربتاتك في 7 و 5.1، والبروفايل موجود وبيتحمّل من غير error ([[pwsh -NoProfile -Command ". '$PROFILE'"]] وبعدين [[$LASTEXITCODE]])، وملف التاريخ مفيهوش كلمات زي password. بيكتب لوج بالوقت وتقرير JSON، ويخرج بعدد الـ FAIL. من كل دروس الوحدة ودروس الوحدات اللي فاتت.`, done: R`على جهازك بيطلع تقرير كامل والكود = عدد الـ FAIL. لو زوّدت فولدر ميت لـ PATH الجلسة الفحص بتاعه بيبقى WARN، ولو حطيت غلطة في نسخة من البروفايل وفحصتها بيبقى FAIL ومعاه رسالة الـ error. وهو قراية بس، فتشغّله ١٠ مرات من غير ما يغيّر حاجة، والـ JSON بيتكتب فوق القديم كل مرة واللوج بيزيد.` },
-        { lvl: 'فكرة', t: R`dotfiles بتوعك`, what: R`صمّم انت طريقة تنقل بيها بيئتك لأي جهاز ويندوز جديد في دقايق: البروفايل، والمتغيرات الدايمة اللي محتاجها، والـ aliases، وأي إعداد بتعمله بإيدك كل مرة. حطهم في فولدر واحد (وفي git لو تعرفه) ومعاهم سكربت تسطيب.`, done: R`على حساب يوزر تاني أو جهاز تاني، تشغيلة واحدة لسكربت التسطيب بتخلي النافذة الجديدة زي بتاعتك بالظبط، وتشغيله تاني مبيكرّرش ولا سطر.`, ext: R`زوّد فحص لبرامجك (winget) ويسطّب الناقص، ونسخة لـ bash أو zsh لو بتشتغل على لينكس أو ماك، وخلّي السكربت يعمل باك أب للبروفايل القديم قبل ما يغيّره.` },
+        { lvl: 'صغير', t: R`دكتور PATH`, what: R`سكربت [[path-doctor.ps1]] بيطبع: PATH فيه كام فولدر، والمتكرر، والميت (مش موجود على الديسك)، والفاضي (من [[;;]] أو [[;]] في الآخر)، وكل واحد جاي من User ولا Machine. من درس متغيرات البيئة.`, done: R`الأرقام بتطابق اللي بتطلعه بإيدك بأوامر الدرس، ولو زوّدت للجلسة [[$env:PATH += ';C:\nosuch']] وشغّلته تاني بيظهر [[C:\nosuch]] في الميت، وعلى إنه مش من User ولا Machine (من الجلسة).`, sol: R`**هتشوف إيه:** عدد الفولدرات والأماكن الفاضية، والمتكرر، والميت، وجنب كل واحد جاي منين (User أو Machine أو Session).
+
+~~~powershell path-doctor.ps1
+# path-doctor.ps1: فحص PATH: العدد، والمتكرر، والميت، والفاضي، وكل فولدر جاي منين
+$session = $env:PATH -split ';'
+$user = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ })
+$mach = @([Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';' | Where-Object { $_ })
+function Get-Source($d) {
+    $n = $d.TrimEnd('\')
+    if ($user | Where-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') -eq $n }) { 'User' }
+    elseif ($mach | Where-Object { [Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') -eq $n }) { 'Machine' }
+    else { 'Session' }
+}
+$empty = @($session | Where-Object { -not $_.Trim() }).Count
+$dirs  = @($session | Where-Object { $_.Trim() })
+"PATH: $($dirs.Count) فولدر، و $empty مكان فاضي"
+$dups = @($dirs | Group-Object { $_.TrimEnd('\') } | Where-Object Count -gt 1)
+"متكرر: $($dups.Count)"
+foreach ($g in $dups) { '  {0}x {1} ({2})' -f $g.Count, $g.Name, (Get-Source $g.Name) }
+$dead = @($dirs | Where-Object { -not (Test-Path -LiteralPath $_) })
+"ميت: $($dead.Count)"
+foreach ($d in $dead) { '  {0} ({1})' -f $d, (Get-Source $d) }
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1؛ الأسامي اتغيّرت)
+PATH: 27 فولدر، و 0 مكان فاضي
+متكرر: 1
+  2x C:\Users\student\AppData\Local\Programs\labtool\bin (User)
+ميت: 1
+  C:\Users\student\.dotnet\tools (User)
+~~~
+
+نفس الأرقام اللي طلعت بإيدك في تمارين الدرس (27، وواحد متكرر، وواحد ميت). وبعد [[$env:PATH += ';C:\nosuch;;C:\Windows\']] للجلسة:
+
+~~~text الناتج
+PATH: 29 فولدر، و 1 مكان فاضي
+متكرر: 2
+  2x C:\Users\student\AppData\Local\Programs\labtool\bin (User)
+  2x C:\WINDOWS (Machine)
+ميت: 2
+  C:\Users\student\.dotnet\tools (User)
+  C:\nosuch (Session)
+~~~
+
+**كل حتة مهمة:**
+- **[[TrimEnd('\')]] في التجميع:** [[C:\Windows\]] و [[C:\WINDOWS]] نفس الفولدر، والتجميع لقاهم (التكرار مش حساس للحروف، والشرطة في الآخر اتشالت).
+- **[[ExpandEnvironmentVariables]]:** فولدرات User و Machine متخزّنة ساعات بـ [[%SystemRoot%\system32]]؛ من غير فكّها مكانتش هتطابق [[C:\WINDOWS\system32]] في الجلسة، وكانت هتطلع Session غلط.
+- **[[-LiteralPath]]:** لو فولدر في اسمه [[[ ]]]، [[-Path]] كان هيفهمهم wildcard.
+- **المكان الفاضي:** [[;;]] ملوش ضرر كبير، بس بيقول إن حد عدّل PATH بإيده وغلط، وأحيانًا برامج قديمة بتتلخبط منه.` },
+        { lvl: 'صغير', t: R`أول بروفايل بجد`, what: R`٣ فانكشنز و ٢ aliases بتستخدمهم فعلًا (اختارهم من أكتر الأوامر في ملف التاريخ، تمرين درس History)، وقبل كل اسم [[Get-Command]] تتأكد إنه فاضي. من درسين $PROFILE و History.`, done: R`في نافذة جديدة كل اسم شغال، و [[pwsh -NoProfile]] مفيهوش ولا واحد منهم، ومفيش اسم منهم غطّى على أمر أو alias موجود قبل كده.`, sol: R`**هتشوف إيه:** بروفايل فيه ٣ فانكشنز و ٢ aliases، وكل اسم بيتعمل بس لو فاضي، ولو مش فاضي تحذير واضح بدل ما يغطّي على حاجة.
+
+**إزاي اخترت الأسامي:** من ملف التاريخ (تمرين درس History) أكتر حاجتين كانوا [[git]] و [[npm]]، فـ [[gst]] لـ [[git status]] و [[g]] لـ [[git]]، و [[mkcd]] و [[up]] للتنقل. وجرّبت عمدًا [[gp]] (اسم مشهور) عشان أشوف الحماية شغّالة.
+
+~~~powershell Microsoft.PowerShell_profile.ps1
+# كل اسم بيتعمل بس لو فاضي
+function Test-NameFree([string]$Name) {
+    $c = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($c) { Write-Warning "$Name موجود قبل كده ($($c.CommandType): $($c.Definition)). مش هغطّي عليه."; return $false }
+    $true
+}
+if (Test-NameFree mkcd) { function global:mkcd([string]$Path) { New-Item -ItemType Directory $Path -Force | Out-Null; Set-Location $Path } }
+if (Test-NameFree gst)  { function global:gst { git status --short --branch @args } }
+if (Test-NameFree up)   { function global:up([int]$N = 1) { Set-Location ((@('..') * $N) -join '\') } }
+if (Test-NameFree g)    { Set-Alias -Name g -Value git -Scope Global }
+if (Test-NameFree gp)   { Set-Alias -Name gp -Value Get-Process -Scope Global }
+~~~
+
+~~~text الناتج: . .\lab-profile.ps1 ثم mkcd demo\a; up 2 (7.7 و 5.1)
+WARNING: gp موجود قبل كده (Alias: Get-ItemProperty). مش هغطّي عليه.
+lab
+Get-ItemProperty
+~~~
+
+[[up 2]] رجّع من [[demo\a]] لفولدر التجربة ([[lab]])، و [[(Get-Command gp).Definition]] لسه [[Get-ItemProperty]]: الحماية منعت البروفايل يغطّي على alias مدمج. وفي نافذة [[pwsh -NoProfile]] الأربع أسامي [[mkcd]] و [[gst]] و [[up]] و [[g]] رجّعوا [[False]] من [[Get-Command]].
+
+**كل حتة مهمة:**
+- **[[function global:]] و [[-Scope Global]]:** التعريف جوه [[if]] جوه ملف بيتعمله dot-source. [[global:]] بيضمن إن الاسم يفضل في النافذة حتى لو حد شغّل الملف بطريقة تانية.
+- **[[@args]] في [[gst]]:** أي حاجة بتكتبها بعد [[gst]] بتتبعت لـ git، فـ [[gst -uno]] شغالة.
+- **[[(@('..') * $N) -join '\']]:** لستة فيها [[..]] مكررة N مرة متلزّقة بـ [[\]]، فـ [[up 3]] = [[..\..\..]].
+- **ليه [[gst]] مش [[gs]]:** في بعض الأجهزة [[gs]] اسم برنامج Ghostscript. اختار أسامي مش شائعة، والفحص بيأكد.
+
+**الغلطة الشائعة:** [[Set-Alias g git --version]]: الـ alias اسم بديل لأمر بس، من غير parameters. لو محتاج parameters اعمل function زي [[gst]].` },
+        { lvl: 'متوسط', t: R`محمّل ملفات .env`, what: R`فانكشن [[Import-DotEnv]] بتقرا ملف [[.env]] سطر سطر: بتتخطى الفاضي واللي بيبدأ بـ [[#]]، وبتقسم عند أول [[=]] بس ([[-split '=', 2]])، وبتشيل علامات التنصيص من حوالين القيمة، وبتحط كل واحد في [[$env:]] للجلسة بـ [[Set-Item -Path "env:$name" -Value $value]]. وتطبع عدد اللي اتحمّل، ولو [[-Show]] تطبع الأسامي والقيم متخبية ([[***]]). من دروس متغيرات البيئة والمتغيرات.`, done: R`على ملف فيه ٤ متغيرات وتعليق وسطر فاضي وقيمة فيها [[=]] (زي [[DB_URL=postgres://u:p@h/db?x=1]]): بتطبع «4 loaded»، والقيمة اللي فيها [[=]] بتيجي كاملة، و [[pwsh -NoProfile -Command '$env:PORT']] من نفس النافذة بيطبع القيمة. والنافذة الجديدة مفيهاش حاجة منهم.`, sol: R`**هتشوف إيه:** «4 loaded»، والأسامي بقيم متخبية، وسطر غلط بيطلع تحذير بدل ما يوقف كل حاجة، والقيمة اللي فيها [[=]] كاملة.
+
+~~~powershell dotenv.ps1
+# dotenv.ps1
+function Import-DotEnv {
+    param([string]$Path = '.env', [switch]$Show)
+    if (-not (Test-Path $Path)) { Write-Error "مفيش ملف $Path"; return }
+    $n = 0
+    foreach ($line in Get-Content $Path) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith('#')) { continue }
+        $name, $value = $t -split '=', 2
+        $name = $name.Trim()
+        if ($name -notmatch '^[A-Za-z_][A-Za-z0-9_]*$' -or $null -eq $value) { Write-Warning "سطر مش مفهوم: $t"; continue }
+        $value = $value.Trim()
+        if ($value.Length -ge 2 -and (($value[0] -eq '"' -and $value[-1] -eq '"') -or ($value[0] -eq "'" -and $value[-1] -eq "'"))) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+        Set-Item -Path "env:$name" -Value $value
+        $n++
+        if ($Show) { '  {0} = {1}' -f $name, ('*' * [Math]::Min($value.Length, 3)) }
+    }
+    "$n loaded"
+}
+~~~
+
+~~~text .env
+# إعدادات التطوير
+PORT=5173
+APP_NAME="Lab Shop"
+
+DB_URL=postgres://u:p@h/db?x=1
+ API_KEY = 'abc=def'
+this line is broken
+~~~
+
+~~~text الناتج: . .\dotenv.ps1; Import-DotEnv -Show (7.7 و 5.1)
+  PORT = ***
+  APP_NAME = ***
+  DB_URL = ***
+  API_KEY = ***
+WARNING: سطر مش مفهوم: this line is broken
+4 loaded
+~~~
+
+~~~text الناتج: القيم ونافذة بنت
+> "PORT=$env:PORT | APP_NAME=$env:APP_NAME | DB_URL=$env:DB_URL | API_KEY=$env:API_KEY"
+PORT=5173 | APP_NAME=Lab Shop | DB_URL=postgres://u:p@h/db?x=1 | API_KEY=abc=def
+> pwsh -NoProfile -Command '$env:PORT'
+5173
+> Import-DotEnv -Path nosuch.env
+Import-DotEnv: مفيش ملف nosuch.env
+~~~
+
+**كل حتة مهمة:**
+- **[[-split '=', 2]]:** التقسيم عند أول [[=]] بس، فـ [[DB_URL]] جه بـ [[?x=1]] كامل و [[API_KEY]] جه [[abc=def]]. من غير الـ 2 القيمة كانت هتتقطع.
+- **[[$name, $value = ...]]:** بيوزّع اللستة على متغيرين. لو السطر مفيهوش [[=]] خالص، [[$value]] بيبقى [[$null]]، وده اللي بيمسك [[this line is broken]].
+- **فحص الاسم بـ regex:** اسم متغير بيئة صالح حروف وأرقام و [[_]] ومبيبدأش برقم. ده بيمنع سطر زي [[this line is broken]] يتحوّل لمتغير اسمه غريب.
+- **التنصيص:** بيتشال بس لو من الناحيتين ومن نفس النوع، فـ [["Lab Shop"]] بقت [[Lab Shop]].
+- **[[Set-Item -Path "env:$name"]]:** لأن الاسم جاي من متغير؛ [[$env:$name]] مش صيغة صحيحة.
+- **[[***]] مش القيمة:** عشان تشغّلها قدام حد أو في لوج من غير ما تكشف الباسوردات. وحتى الطول مش ظاهر ([[Min(..., 3)]]).
+
+**الغلطة الشائعة:** تضيف [[.env]] للريبو. أول سطر في أي مشروع: [[.env]] في [[.gitignore]]، و [[.env.example]] بالأسامي من غير القيم.` },
+        { lvl: 'متوسط', t: R`بروفايل للنسختين`, what: R`بروفايل واحد بيتحمّل من 7 و 5.1 (تحدي درس $PROFILE): الحاجات الخاصة بـ 7 جوه [[if]] على [[$PSVersionTable.PSVersion.Major]]، وأي موديول أو برنامج بيتحمّل بس لو [[Get-Command]] لقاه، وأول سطر فيه تعليق بوقت التحميل اللي قسته.`, done: R`[[pwsh]] و [[powershell]] الاتنين بيفتحوا من غير ولا سطر أحمر، والفانكشنز بتاعتك شغالة في الاتنين، وقست الوقت بـ [[Measure-Command]] قبل وبعد وكاتبه في التعليق.`, sol: R`**هتشوف إيه:** نفس الملف بيتحمّل في pwsh و powershell من غير ولا سطر أحمر، والفانكشنز موجودة في الاتنين، ووقت التحميل مكتوب في أول سطر.
+
+~~~powershell Documents\PowerShell\Microsoft.PowerShell_profile.ps1
+# profile.ps1: بروفايل واحد لـ 7 و 5.1 (وقت التحميل: 7.7 ≈ 120 ms زيادة، 5.1 ≈ 25–55 ms، اتقاس بـ Measure-Command)
+function mkcd([string]$Path) { New-Item -ItemType Directory $Path -Force | Out-Null; Set-Location $Path }
+if ($PSVersionTable.PSVersion.Major -ge 7) {
+    $PSStyle.FileInfo.Directory = "$__bte[34;1m"           # الخاص بـ 7
+}
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    function gst { git status --short --branch @args }
+}
+if (Get-Module -ListAvailable posh-git) { Import-Module posh-git }   # بيتحمّل بس لو متسطّب
+~~~
+
+~~~powershell Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+. "$HOME\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
+~~~
+
+~~~text الناتج: كل نسخة بتحمّل الملف وتسأل عن الفانكشنز، وبعدين القياس
+7: mkcd=True gst=True
+pwsh: with 397 ms, without 271 ms
+5: mkcd=True gst=True
+powershell: with 272 ms, without 218 ms
+~~~
+
+وتشغيلة تانية: pwsh [[418]] مقابل [[293]]، و powershell [[301]] مقابل [[278]]. عشان كده التعليق فيه مدى مش رقم واحد.
+
+**كل حتة مهمة:**
+- **سطر واحد في بروفايل 5.1:** الكود في مكان واحد. أي تعديل بتعمله مرة واحدة.
+- **[[if]] على الإصدار:** [[$PSStyle]] و [[$__bte]] مش موجودين في 5.1 (تمرين الدرس وراك الـ error).
+- **[[Get-Command git]] و [[Get-Module -ListAvailable]]:** على جهاز مفيهوش git أو posh-git البروفايل بيعدّي ساكت. posh-git مش متسطّب على جهاز التجربة، فالسطر عدّى من غير error.
+- **القياس:** [[Measure-Command { pwsh -NoProfile -Command ". .\profile.ps1; exit" }]] ناقص نفسه من غير الـ dot-source = وقت البروفايل لوحده. 7 أبطأ هنا لأن [[$PSStyle]] و git بيتحمّلوا. لو الرقم عدّى ثانية، احذف سطر سطر وقيس تاني لحد ما تلاقي التقيل.
+
+**الغلطة الشائعة:** تحط [[Import-Module]] لموديول تقيل في البروفايل وانت بتستخدمه مرة في الأسبوع. PowerShell بيحمّل الموديولات لوحده أول ما تكتب أمر منها (autoloading)، فمحتاجش تحمّله مقدمًا.` },
+        { lvl: 'كبير', t: R`فاحص بيئة الشغل`, what: R`سكربت [[dev-env-check.ps1]] بيفحص جهازك وبيطبع لكل فحص PASS أو WARN أو FAIL وسبب: git و node و python موجودين ([[Get-Command]] ونسخهم)، و PATH مفيهوش ميت ولا متكرر، والـ ExecutionPolicy الفعّالة بتسمح بسكربتاتك في 7 و 5.1، والبروفايل موجود وبيتحمّل من غير error ([[pwsh -NoProfile -Command ". '$PROFILE'"]] وبعدين [[$LASTEXITCODE]])، وملف التاريخ مفيهوش كلمات زي password. بيكتب لوج بالوقت وتقرير JSON، ويخرج بعدد الـ FAIL. من كل دروس الوحدة ودروس الوحدات اللي فاتت.`, done: R`على جهازك بيطلع تقرير كامل والكود = عدد الـ FAIL. لو زوّدت فولدر ميت لـ PATH الجلسة الفحص بتاعه بيبقى WARN، ولو حطيت غلطة في نسخة من البروفايل وفحصتها بيبقى FAIL ومعاه رسالة الـ error. وهو قراية بس، فتشغّله ١٠ مرات من غير ما يغيّر حاجة، والـ JSON بيتكتب فوق القديم كل مرة واللوج بيزيد.`, sol: R`**هتشوف إيه:** جدول فحوصات (PASS أو WARN أو FAIL وسبب)، وسطر ملخّص، وتقرير JSON، ولوج بيزيد، وكود خروج = عدد الـ FAIL. وكله قراية.
+
+**الملفات:**
+
+~~~text
+dev-env-check\
+  dev-env-check.ps1     السكربت
+  dev-env-report.json   بيتكتب فوق القديم كل مرة
+  dev-env-check.log     بيزيد سطر لكل فحص في كل تشغيلة
+~~~
+
+~~~powershell dev-env-check.ps1
+# dev-env-check.ps1: فحص بيئة الشغل (قراية بس). الكود = عدد الـ FAIL
+param(
+    [string]$ProfilePath = $PROFILE,
+    [string]$HistoryPath = $(try { (Get-PSReadLineOption).HistorySavePath } catch { '' }),
+    [string]$Report = 'dev-env-report.json',
+    [string]$Log = 'dev-env-check.log'
+)
+$exe = (Get-Process -Id $PID).Path   # نفس النسخة اللي شغّالة دلوقتي (pwsh أو powershell)
+$results = [System.Collections.Generic.List[object]]::new()
+function Add-Result($Check, $Status, $Detail) {
+    $results.Add([pscustomobject]@{ Check = $Check; Status = $Status; Detail = $Detail })
+    Add-Content $Log "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $Status $Check - $Detail"
+}
+
+# 1) الأدوات
+foreach ($t in @(@{ n = 'git'; a = '--version' }, @{ n = 'node'; a = '--version' }, @{ n = 'python'; a = '--version' })) {
+    $c = Get-Command $t.n -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $c) { Add-Result $t.n 'FAIL' 'مش موجود في PATH'; continue }
+    if ($c.Source -like '*\WindowsApps\*') { Add-Result $t.n 'WARN' "ده اختصار Microsoft Store مش البرنامج نفسه ($($c.Source))"; continue }
+    $v = (& $c.Source $t.a 2>&1 | Select-Object -First 1) -as [string]
+    Add-Result $t.n 'PASS' $v.Trim()
+}
+
+# 2) PATH
+$dirs = @($env:PATH -split ';' | Where-Object { $_.Trim() })
+$dead = @($dirs | Where-Object { -not (Test-Path -LiteralPath $_) })
+$dups = @($dirs | Group-Object { $_.TrimEnd('\') } | Where-Object Count -gt 1)
+if ($dead -or $dups) { Add-Result 'PATH' 'WARN' "ميت: $($dead -join ', ') | متكرر: $(($dups.Name) -join ', ')" }
+else { Add-Result 'PATH' 'PASS' "$($dirs.Count) فولدر" }
+
+# 3) ExecutionPolicy في النسختين (نافذة جديدة لكل واحدة)
+foreach ($sh in 'pwsh', 'powershell') {
+    if (-not (Get-Command $sh -ErrorAction SilentlyContinue)) { Add-Result "policy $sh" 'WARN' 'مش متسطّب'; continue }
+    $p = (& $sh -NoProfile -Command 'Get-ExecutionPolicy') -as [string]
+    $status = if ($p -in 'Restricted', 'AllSigned') { 'FAIL' } else { 'PASS' }
+    Add-Result "policy $sh" $status $p
+}
+
+# 4) البروفايل بيتحمّل من غير error؟
+if (-not (Test-Path $ProfilePath)) { Add-Result 'profile' 'WARN' "مفيش بروفايل في $ProfilePath" }
+else {
+    $errs = @(& $exe -NoProfile -Command ". '$ProfilePath'" 2>&1 | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] })
+    if ($errs) { Add-Result 'profile' 'FAIL' (($errs | Select-Object -First 3 | ForEach-Object { $_.ToString().Trim() }) -join ' | ') }
+    else { Add-Result 'profile' 'PASS' 'اتحمّل من غير error' }
+}
+
+# 5) ملف التاريخ (عدد السطور بس، من غير ما نطبع محتواها)
+if ($HistoryPath -and (Test-Path $HistoryPath)) {
+    $hits = @(Select-String -Path $HistoryPath -Pattern 'password|passwd|token|apikey|api_key|secret' -AllMatches).Count
+    if ($hits) { Add-Result 'history' 'WARN' "$hits سطر فيه كلمة حساسة. راجعهم بإيدك في $HistoryPath" }
+    else { Add-Result 'history' 'PASS' 'مفيش كلمات حساسة' }
+} else { Add-Result 'history' 'PASS' 'مفيش ملف تاريخ' }
+
+$results | Format-Table -AutoSize -Wrap | Out-String -Width 150
+ConvertTo-Json @($results) | Set-Content $Report -Encoding utf8
+$fail = @($results | Where-Object Status -eq 'FAIL').Count
+"FAIL: $fail  WARN: $(@($results | Where-Object Status -eq 'WARN').Count)  (التقرير: $Report)"
+exit $fail
+~~~
+
+~~~text الناتج 1: pwsh -File .\dev-env-check.ps1 -HistoryPath .\fake-history.txt (جهاز التجربة، 7.7)
+Check             Status Detail
+-----             ------ ------
+git               PASS   git version 2.56.1.windows.2
+node              PASS   v24.22.1
+python            WARN   ده اختصار Microsoft Store مش البرنامج نفسه (C:\Users\student\AppData\Local\Microsoft\WindowsApps\python.exe)
+PATH              WARN   ميت: C:\Users\student\.dotnet\tools | متكرر: C:\Users\student\AppData\Local\Programs\labtool\bin
+policy pwsh       PASS   RemoteSigned
+policy powershell PASS   RemoteSigned
+profile           WARN   مفيش بروفايل في C:\Users\student\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1
+history           WARN   1 سطر فيه كلمة حساسة. راجعهم بإيدك في .\fake-history.txt
+
+FAIL: 0  WARN: 4  (التقرير: dev-env-report.json)
+> $LASTEXITCODE
+0
+~~~
+
+([[fake-history.txt]] ملف تجربة فيه سطر [[$env:API_TOKEN = "x"]]، عشان ملف التاريخ الحقيقي مش هيتعرض هنا. على ملفك انت، السكربت بيطبع العدد بس.)
+
+~~~text الناتج 2: بعد $env:PATH += ';C:\nosuch' وبروفايل تجربة سليم
+PATH              WARN   ميت: C:\Users\student\.dotnet\tools, C:\nosuch | متكرر: ...
+profile           PASS   اتحمّل من غير error
+FAIL: 0  WARN: 3
+~~~
+
+~~~text الناتج 3: بروفايل فيه قوس مش مقفول، وبعدين بروفايل فيه أمر غلط (Get-Itemm)
+profile           FAIL   ParserError: C:\Users\student\lab\bad-profile.ps1:1 | Line | | 1 | ...
+FAIL: 1  WARN: 3
+exit 1
+profile           FAIL   Get-Itemm: C:\Users\student\lab\bad2-profile.ps1:1 ...
+exit 1
+~~~
+
+في 5.1 نفس النتايج، والتفصيل بشكل الـ error القديم ([[Get-Itemm : The term 'Get-Itemm' is not recognized...]]). وبعد ٤ تشغيلات: اللوج 32 سطر (8 × 4)، والـ JSON فيه 8 بس (آخر تشغيلة).
+
+**اللي التشغيل علّمه:**
+- **python من الـ Store:** [[Get-Command python]] لقى [[WindowsApps\python.exe]]، وده اختصار بيفتح Microsoft Store لو بايثون مش متسطّب. لو كنا شغّلناه عشان نجيب النسخة كان ممكن يفتح نافذة الـ Store، فالسكربت بيكشفه من المسار وبيقول WARN من غير ما يشغّله.
+- **stderr بتاع البرنامج بيوصل سطر سطر:** أول نسخة كانت بتكتب «6 error» للقوس المش مقفول، والحقيقة إنه error واحد بس الرسالة ٦ سطور، وكل سطر بيوصل [[ErrorRecord]] لوحده. النسخة دي بتلزّق أول ٣ سطور بـ [[|]].
+- **من جوه أداة شغّالة بـ Bypass:** فحص الـ policy كان هيقول [[Bypass]] (التمرين التالت في الدرس). التجربة اتعملت بعد [[Remove-Item env:PSExecutionPolicyPreference]] عشان تبقى زي نافذة عادية.
+
+**كل حتة مهمة:**
+- **[[-CommandType Application]]:** عشان لو عندك function أو alias اسمه [[node]] مثلًا، الفحص يدوّر على البرنامج الحقيقي.
+- **البروفايل في نافذة جديدة:** [[& $exe -NoProfile -Command ". 'path'"]] بيجرّب التحميل في عملية منفصلة، فلو البروفايل فيه [[exit]] أو بيغيّر الفولدر، السكربت نفسه مش بيتأثر.
+- **التاريخ عدد بس:** التقرير ممكن يتبعت لحد أو يتحط في ticket، فمينفعش يبقى فيه السطور الحساسة نفسها.
+- **[[List[object]]] و [[Add()]]:** أسرع ومنظّم أكتر من [[$results += ...]] اللي بيعمل لستة جديدة كل مرة.
+- **[[exit $fail]]:** تقدر تحطه في سكربت تسطيب: [[if ($LASTEXITCODE) { 'صلّح الأول' }]].` },
+        { lvl: 'فكرة', t: R`dotfiles بتوعك`, what: R`صمّم انت طريقة تنقل بيها بيئتك لأي جهاز ويندوز جديد في دقايق: البروفايل، والمتغيرات الدايمة اللي محتاجها، والـ aliases، وأي إعداد بتعمله بإيدك كل مرة. حطهم في فولدر واحد (وفي git لو تعرفه) ومعاهم سكربت تسطيب.`, done: R`على حساب يوزر تاني أو جهاز تاني، تشغيلة واحدة لسكربت التسطيب بتخلي النافذة الجديدة زي بتاعتك بالظبط، وتشغيله تاني مبيكرّرش ولا سطر.`, ext: R`زوّد فحص لبرامجك (winget) ويسطّب الناقص، ونسخة لـ bash أو zsh لو بتشتغل على لينكس أو ماك، وخلّي السكربت يعمل باك أب للبروفايل القديم قبل ما يغيّره.`, sol: R`**هتشوف إيه:** فولدر [[dotfiles]] فيه البروفايل والمتغيرات وسكربت تسطيب. التسطيب بيضيف سطر واحد في البروفايل وبيكتب المتغيرات، والتشغيلة التانية بتقول «موجود قبل كده» لكل حاجة.
+
+**التصميم اللي اخترته وليه:**
+- **البروفايل في الريبو، و [[$PROFILE]] فيه سطر dot-source بس:** مش نسخة من الملف. كده أي تعديل تعمله في الريبو (و [[git pull]] على جهاز تاني) بيوصل لوحده من غير تسطيب تاني.
+- **المتغيرات في [[env.json]]:** مفتاح وقيمة، والتسطيب بيكتب بس اللي قيمته مختلفة.
+- **[[SupportsShouldProcess]]:** [[-WhatIf]] بيوريك هيعمل إيه على جهاز جديد قبل ما يعمل.
+- **كل خطوة بتسأل «موجودة؟» قبل ما تعمل:** ده اللي بيخلي التشغيل التاني ميكرّرش سطر.
+
+~~~text
+dotfiles\
+  profile.ps1    البروفايل الحقيقي
+  env.json       متغيرات اليوزر الدايمة
+  install.ps1    التسطيب
+~~~
+
+~~~powershell profile.ps1
+# profile.ps1 (من dotfiles)
+function mkcd([string]$Path) { New-Item -ItemType Directory $Path -Force | Out-Null; Set-Location $Path }
+Set-Alias -Name g -Value git
+~~~
+
+~~~json env.json
+{ "EDITOR": "code --wait", "DOTNET_CLI_TELEMETRY_OPTOUT": "1" }
+~~~
+
+~~~powershell install.ps1
+# install.ps1: يركّب الـ dotfiles. بيتشغّل كذا مرة من غير ما يكرّر حاجة
+[CmdletBinding(SupportsShouldProcess)]
+param([string]$ProfilePath = $PROFILE, [ValidateSet('User', 'Process')][string]$EnvScope = 'User')
+$src = Join-Path $PSScriptRoot 'profile.ps1'
+$line = ". '$src'   # dotfiles"
+
+# 1) البروفايل: سطر واحد بيعمل dot-source لملف الـ dotfiles (مش نسخة، فأي تعديل في الريبو يوصل لوحده)
+$dir = Split-Path $ProfilePath
+if (-not (Test-Path $dir)) { New-Item -ItemType Directory $dir -Force | Out-Null }
+$cur = if (Test-Path $ProfilePath) { Get-Content $ProfilePath } else { @() }
+if ($cur -contains $line) { "profile: موجود قبل كده ($ProfilePath)" }
+elseif ($PSCmdlet.ShouldProcess($ProfilePath, 'add dot-source line')) { Add-Content $ProfilePath $line -Encoding utf8; "profile: اتضاف السطر ($ProfilePath)" }
+
+# 2) متغيرات اليوزر الدايمة: بتتكتب بس لو قيمتها مختلفة
+$vars = Get-Content (Join-Path $PSScriptRoot 'env.json') -Raw | ConvertFrom-Json
+foreach ($p in $vars.PSObject.Properties) {
+    $now = [Environment]::GetEnvironmentVariable($p.Name, $EnvScope)
+    if ($now -eq $p.Value) { "env: $($p.Name) موجود قبل كده"; continue }
+    if ($PSCmdlet.ShouldProcess("$EnvScope env $($p.Name)", "set to '$($p.Value)'")) {
+        [Environment]::SetEnvironmentVariable($p.Name, $p.Value, $EnvScope)
+        "env: $($p.Name) اتكتب (افتح نافذة جديدة عشان يبان)"
+    }
+}
+~~~
+
+**إزاي اتجرّب من غير ما ألمس جهاز التجربة:** البروفايل اتركّب في مسار تجربة ([[-ProfilePath]] جوه فولدر lab بدل [[$PROFILE]] الحقيقي)، والمتغيرات بـ [[-EnvScope Process]] (للعملية دي بس، مبيتكتبش في الريجستري). الـ scope الحقيقي [[User]] اتجرّب بـ [[-WhatIf]] بس.
+
+~~~text الناتج: .\dotfiles\install.ps1 -ProfilePath $fakeProf -WhatIf (7.7 و 5.1)
+What if: Performing the operation "Create Directory" on target "Destination: C:\Users\student\lab\home\Documents".
+What if: Performing the operation "Create Directory" on target "Destination: C:\Users\student\lab\home\Documents\PowerShell".
+What if: Performing the operation "add dot-source line" on target "C:\Users\student\lab\home\Documents\PowerShell\Microsoft.PowerShell_profile.ps1".
+What if: Performing the operation "set to 'code --wait'" on target "User env EDITOR".
+What if: Performing the operation "set to '1'" on target "User env DOTNET_CLI_TELEMETRY_OPTOUT".
+~~~
+
+~~~text الناتج: نفس الأمر من غير -WhatIf و بـ -EnvScope Process، مرتين ورا بعض
+profile: اتضاف السطر (C:\Users\student\lab\home\Documents\PowerShell\Microsoft.PowerShell_profile.ps1)
+env: EDITOR اتكتب (افتح نافذة جديدة عشان يبان)
+env: DOTNET_CLI_TELEMETRY_OPTOUT اتكتب (افتح نافذة جديدة عشان يبان)
+
+profile: موجود قبل كده (C:\Users\student\lab\home\Documents\PowerShell\Microsoft.PowerShell_profile.ps1)
+env: EDITOR موجود قبل كده
+env: DOTNET_CLI_TELEMETRY_OPTOUT موجود قبل كده
+~~~
+
+~~~text الناتج: الملف اللي اتعمل، ونافذة جديدة بتحمّله
+. 'C:\Users\student\lab\dotfiles\profile.ps1'   # dotfiles
+Function
+git
+~~~
+
+و [[GetEnvironmentVariable('EDITOR', 'User')]] بعد كل ده لسه فاضي: الريجستري متلمسش.
+
+**كل حتة مهمة:**
+- **[[-WhatIf]] غطّى حتى [[New-Item]]:** لأن [[SupportsShouldProcess]] بيخلي [[$WhatIfPreference]] true جوه السكربت، فـ [[New-Item]] اتعمل WhatIf لوحده، و [[ShouldProcess]] بتاعنا اتسأل في السطرين التانيين.
+- **[[$cur -contains $line]]:** بيقارن السطر كله بالظبط، فالتشغيل التاني ميضيفش نسخة تانية. لو حد عدّل السطر بإيده (مسافة زيادة)، هيضيف سطر جديد، ودي حدود الطريقة.
+- **[[SetEnvironmentVariable(..., 'User')]]:** بيكتب في [[HKCU\Environment]] وبيبعت إشعار لويندوز، فالنوافذ اللي **هتتفتح** بعد كده تشوفه (اللي مفتوحة لأ، زي تمرين [[$env:]]). ده من التوثيق؛ في التجربة اتعمل بـ Process عشان ميتكتبش في جهاز التجربة.
+- **[[$PSScriptRoot]]:** مسار فولدر السكربت، فـ [[install.ps1]] بيلاقي [[profile.ps1]] و [[env.json]] أيًا كان انت فين.
+
+**خليه بتاعك:** حط الفولدر في git، وعلى جهاز جديد: [[git clone ... $HOME\dotfiles; & $HOME\dotfiles\install.ps1]]. وزوّد خطوة لـ 5.1 (سطر في بروفايلها بيعمل dot-source لنفس [[profile.ps1]]) وخطوة لإعدادات Windows Terminal.` },
       ],
       items: [
         {
@@ -27,11 +404,119 @@ $env:API_URL = "http://localhost:3000"
 Get-ChildItem env:`,
           try: "اطبع PATH سطر سطر بأول أمر.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** لاقي الفولدرات المتكررة في PATH: [[$env:PATH -split ';' | Group-Object | Where-Object Count -gt 1 | Select-Object Count, Name]]، وبعدين اعرف PATH فيه كام فولدر أصلًا: [[($env:PATH -split ';').Count]].`, done: R`يا مفيش ناتج (PATH نضيف)، يا جدول فيه كل فولدر متكرر وعدد مراته، وعندك رقم بعدد الفولدرات كلها. و [[Group-Object]] مش بيفرّق كابيتال وسمول، فـ [[C:\Tools]] و [[c:\tools]] بيتعدّوا واحد.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعمل [[$env:APP_MODE = 'test']] واتأكد إن البرامج اللي بتشغّلها من النافذة دي بتشوفه: [[pwsh -NoProfile -Command '$env:APP_MODE']] و [[cmd /c echo %APP_MODE%]]. وبعدين افتح نافذة جديدة من الـ Start واسأل تاني.`, done: R`الأمرين جوه نفس النافذة بيطبعوا [[test]] (اتجرّب في 7.6 و 5.1)، والنافذة الجديدة مبتطبعش حاجة، لأن [[$env:]] للجلسة دي واللي بيتولد منها بس.` },
-            { lvl: 'تحدي', t: R`**مسألة:** لاقي الفولدرات الميتة في PATH (مكتوبة بس مش موجودة على الديسك): [[$env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path $_) }]]، ولكل واحد اعرف جاي منين: [[[Environment]::GetEnvironmentVariable('Path', 'User') -split ';']] و [[... 'Machine']].`, done: R`عندك لستة بالفولدرات الميتة (أو مفيش)، وجنب كل واحد User أو Machine: اللي في User تقدر تشيله بنفسك، واللي في Machine محتاج أدمن. وكله قراية من غير ما تغيّر حاجة.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$env:PATH += 'C:\tools']] وبعدين [[($env:PATH -split ';')[-1] ]]. الفولدر الجديد مش بيشتغل؛ ليه؟ وصلّحه (التغيير للنافذة دي بس).`, done: R`آخر عنصر طلع آخر فولدر قديم ولازق فيه [[C:\tools]] من غير فاصل، فالاتنين بقوا مسار واحد غلط. والتصليح [[$env:PATH += ';C:\tools']]، وبعدها آخر عنصر [[C:\tools]] لوحده. وقفل النافذة بيرجّع كل حاجة.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** اطبع [[$HOME]] و [[$env:USERPROFILE]] و [[$env:HOME]]، وقارنهم بـ [[$HOME -eq $env:USERPROFILE]].`, done: R`الأولانيين نفس المسار ([[True]] في 7 و 5.1)، و [[$env:HOME]] غالبًا فاضي على ويندوز (إلا لو أداة زي git عملته). فالسكربت اللي هيتشغّل على ويندوز ولينكس يستخدم [[$HOME]] مش [[$env:HOME]].` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** لاقي الفولدرات المتكررة في PATH: [[$env:PATH -split ';' | Group-Object | Where-Object Count -gt 1 | Select-Object Count, Name]]، وبعدين اعرف PATH فيه كام فولدر أصلًا: [[($env:PATH -split ';').Count]].`, done: R`يا مفيش ناتج (PATH نضيف)، يا جدول فيه كل فولدر متكرر وعدد مراته، وعندك رقم بعدد الفولدرات كلها. و [[Group-Object]] مش بيفرّق كابيتال وسمول، فـ [[C:\Tools]] و [[c:\tools]] بيتعدّوا واحد.`, sol: R`~~~powershell
+$env:PATH -split ';' | Group-Object | Where-Object Count -gt 1 | Select-Object Count, Name
+($env:PATH -split ';').Count
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1؛ الأسامي اتغيّرت)
+Count Name
+----- ----
+    2 C:\Users\student\AppData\Local\Programs\labtool\bin
+
+27
+~~~
+
+**اقرا الناتج:** PATH فيه 27 فولدر، وواحد منهم مكتوب مرتين (برنامج ضاف نفسه في كل مرة اتسطّب). التكرار مش بيبوّظ حاجة، بس بيطوّل PATH وبيبطّأ البحث عن الأوامر شوية، وبيخلي الدنيا ملخبطة لما تيجي تشيل فولدر.
+
+**[[Group-Object]] مش حساس لحالة الحروف (اتجرّب):**
+
+~~~powershell
+@('C:\Tools', 'c:\tools', 'C:\Other') | Group-Object | Select-Object Count, Name
+~~~
+
+~~~text الناتج (7.7؛ 5.1 نفس الأرقام بترتيب مختلف)
+Count Name
+----- ----
+    1 C:\Other
+    2 C:\Tools
+~~~
+
+ده صح على ويندوز لأن [[C:\Tools]] و [[c:\tools]] نفس الفولدر. بس [[C:\Tools]] و [[C:\Tools\]] (بشرطة في الآخر) بيتعدّوا اتنين؛ مشروع «دكتور PATH» بيحلها بـ [[TrimEnd('\')]].
+
+**ليه [[-split ';']]:** PATH نص واحد طويل والفواصل [[;]]، و [[-split]] بيحوّله لستة فولدرات تقدر تعدّها وتجمّعها.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعمل [[$env:APP_MODE = 'test']] واتأكد إن البرامج اللي بتشغّلها من النافذة دي بتشوفه: [[pwsh -NoProfile -Command '$env:APP_MODE']] و [[cmd /c echo %APP_MODE%]]. وبعدين افتح نافذة جديدة من الـ Start واسأل تاني.`, done: R`الأمرين جوه نفس النافذة بيطبعوا [[test]] (اتجرّب في 7.7 و 5.1)، والنافذة الجديدة مبتطبعش حاجة، لأن [[$env:]] للجلسة دي واللي بيتولد منها بس.`, sol: R`~~~powershell
+$env:APP_MODE = 'test'
+pwsh -NoProfile -Command '$env:APP_MODE'
+cmd /c echo %APP_MODE%
+[Environment]::GetEnvironmentVariable('APP_MODE', 'User')
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+test
+test
+
+~~~
+
+**ليه الاتنين شافوه:** أي برنامج بيتولد من النافذة دي (pwsh جديد أو cmd) بياخد نسخة من متغيراتها وقت ما بيتولد. و [[$env:]] بيغيّر متغيرات العملية الحالية بس.
+
+**والنافذة الجديدة من Start مبتشوفوش** لأنها مش بنت النافذة دي: ويندوز بيبنيها من الإعدادات المحفوظة (الريجستري). والسطر الأخير بيأكد إن مفيش حاجة اتكتبت هناك: [[GetEnvironmentVariable(..., 'User')]] رجّع فاضي.
+
+**الغلطة الشائعة:** تعمل [[$env:X = ...]] وتستنى VS Code أو برنامج مفتوح قبلها يشوفه. البرنامج اللي كان شغّال قبل التغيير معاه نسخته القديمة؛ لازم يتقفل ويتفتح من النافذة دي (أو تخلي المتغير دايم بـ [[SetEnvironmentVariable]]).` },
+            { lvl: 'تحدي', t: R`**مسألة:** لاقي الفولدرات الميتة في PATH (مكتوبة بس مش موجودة على الديسك): [[$env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path $_) }]]، ولكل واحد اعرف جاي منين: [[[Environment]::GetEnvironmentVariable('Path', 'User') -split ';']] و [[... 'Machine']].`, done: R`عندك لستة بالفولدرات الميتة (أو مفيش)، وجنب كل واحد User أو Machine: اللي في User تقدر تشيله بنفسك، واللي في Machine محتاج أدمن. وكله قراية من غير ما تغيّر حاجة.`, sol: R`~~~powershell
+$user = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+$mach = [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';'
+$dead = $env:PATH -split ';' | Where-Object { $_ -and -not (Test-Path $_) }
+foreach ($d in $dead) {
+    $src = if ($d -in $user) { 'User' } elseif ($d -in $mach) { 'Machine' } else { 'Session' }
+    '{0,-8} {1}' -f $src, $d
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+User     C:\Users\student\.dotnet\tools
+~~~
+
+وبعد [[$env:PATH += ';C:\nosuch']] للجلسة:
+
+~~~text الناتج
+User     C:\Users\student\.dotnet\tools
+Session  C:\nosuch
+~~~
+
+**اقرا الناتج:** فولدر واحد ميت، وجاي من User: أداة اتسطّبت مرة وضافت فولدرها، والفولدر عمره ما اتعمل (أو اتمسح). ده تقدر تشيله بنفسك من غير أدمن. و [[C:\nosuch]] طلع Session لأنه مش في User ولا Machine: اتضاف للنافذة دي بس.
+
+**كل حتة:**
+- [[$_ -and]]: بيشيل المكان الفاضي (لو PATH فيه [[;;]])، لأن [[Test-Path '']] بيطلع error.
+- [[Machine]] و [[User]]: PATH اللي بتشوفه في النافذة = Machine + User متلزّقين، فبنقرا كل واحد لوحده عشان نعرف المصدر.
+
+**الغلطة الشائعة:** فولدر مكتوب في الريجستري بمتغير زي [[%USERPROFILE%\bin]] بيتقري من [[GetEnvironmentVariable]] زي ما هو (من غير ما يتفك)، فمش هيطابق المسار المفكوك في [[$env:PATH]] وهيطلع Session غلط. المشروع الصغير بيفكّه بـ [[[Environment]::ExpandEnvironmentVariables()]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$env:PATH += 'C:\tools']] وبعدين [[($env:PATH -split ';')[-1] ]]. الفولدر الجديد مش بيشتغل؛ ليه؟ وصلّحه (التغيير للنافذة دي بس).`, done: R`آخر عنصر طلع آخر فولدر قديم ولازق فيه [[C:\tools]] من غير فاصل، فالاتنين بقوا مسار واحد غلط. والتصليح [[$env:PATH += ';C:\tools']]، وبعدها آخر عنصر [[C:\tools]] لوحده. وقفل النافذة بيرجّع كل حاجة.`, sol: R`~~~powershell
+$env:PATH = 'C:\Windows\system32;C:\Windows'   # PATH تجربة قصير عشان الناتج يبان
+$env:PATH += 'C:\tools'
+($env:PATH -split ';')[-1]
+$env:PATH = 'C:\Windows\system32;C:\Windows'
+$env:PATH += ';C:\tools'
+($env:PATH -split ';')[-1]
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+C:\WindowsC:\tools
+C:\tools
+~~~
+
+**الباج:** [[+=]] على نص بيلزّق من غير أي فاصل، فآخر فولدر بقى [[C:\WindowsC:\tools]]: مسار مش موجود، والفولدرين الاتنين اتبوّظوا. التصليح [[;]] في أول النص المضاف.
+
+**عشان تجرّب على PATH بتاعك من غير خوف:** احفظه الأول [[$save = $env:PATH]] وفي الآخر [[$env:PATH = $save]]، أو اقفل النافذة. التغيير ده للجلسة بس ومش بيلمس الإعدادات.
+
+**الغلطة الشائعة التانية:** [[$env:PATH = 'C:\tools']] بـ [[=]] بدل [[+=]]: كده مسحت PATH كله في النافذة دي، وحتى [[notepad]] و [[git]] مش هيلاقيهم.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** اطبع [[$HOME]] و [[$env:USERPROFILE]] و [[$env:HOME]]، وقارنهم بـ [[$HOME -eq $env:USERPROFILE]].`, done: R`الأولانيين نفس المسار ([[True]] في 7 و 5.1)، و [[$env:HOME]] غالبًا فاضي على ويندوز (إلا لو أداة زي git عملته). فالسكربت اللي هيتشغّل على ويندوز ولينكس يستخدم [[$HOME]] مش [[$env:HOME]].`, sol: R`~~~powershell
+"HOME=$HOME"
+"USERPROFILE=$env:USERPROFILE"
+"env:HOME=[$env:HOME]"
+$HOME -eq $env:USERPROFILE
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+HOME=C:\Users\student
+USERPROFILE=C:\Users\student
+env:HOME=[]
+True
+~~~
+
+**الفرق:** [[$HOME]] متغير PowerShell نفسه (من غير [[env:]])، وبيتحط على كل نظام: [[C:\Users\...]] على ويندوز و [[/home/...]] على لينكس. [[$env:USERPROFILE]] متغير ويندوز بس، و [[$env:HOME]] متغير لينكس وماك، وعلى ويندوز فاضي (القوسين [[[]]] اتحطوا عشان تشوف إنه فاضي فعلًا مش مسافة). بعض الأدوات (زي Git Bash) بتعمله لنفسها.
+
+**القاعدة:** سكربت هيشتغل على أكتر من نظام يستخدم [[$HOME]] أو [[Join-Path $HOME 'x']].` },
             { lvl: 'تحدي', t: R`**ابني أداة صغيرة:** دالة [[Invoke-WithEnv]] بتاخد hashtable متغيرات وبلوك كود: تغيّر المتغيرات، وتشغّل البلوك، وترجّع كل متغير لقيمته القديمة **حتى لو البلوك وقع**. والمتغير اللي مكانش موجود أصلًا يتشال بعدها (مش يفضل فاضي). جرّبها بـ [[LAB_MODE]] (مش موجود) و [[TEMP]] (موجود)، ومرة والبلوك بيرمي خطأ.`, done: R`البرنامج اللي جوه البلوك شايف القيم الجديدة، وبعدها [[$env:LAB_MODE]] فاضي و [[TEMP]] رجع زي ما كان، وحتى بعد [[throw]] نفس الكلام، في 7 و 5.1.`, sol: R`~~~powershell withenv.ps1
 function Invoke-WithEnv {
     param([hashtable]$Vars, [scriptblock]$Script)
@@ -288,11 +773,124 @@ $user = @{ name = "Ali"; role = "dev" }
 $user.name`,
           try: "خزّن Get-Process في متغير واعرف عدد العمليات.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[$files = Get-ChildItem $HOME -File]]، واطبع عددهم واسم أكبر واحد: [[($files | Sort-Object Length -Descending)[0].Name]].`, done: R`بيطلع رقم واسم ملف، ولو فتحت فولدر اليوزر في Explorer ورتّبت بالحجم، أكبر ملف هو نفسه.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[$cfg = @{ port = 3000; env = 'dev' }]]، وغيّر البورت لـ 8080، وزوّد مفتاح جديد بـ [[$cfg.debug = $true]]، واطبع [[$cfg.Count]] و [[$cfg.port]] و [[$cfg["env"] ]].`, done: R`[[$cfg.Count]] بيطلع 3، و [[$cfg.port]] بيطلع 8080، والطريقتين (النقطة والأقواس) بيرجّعوا dev لنفس المفتاح.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** اثبت إن المتغير بيشيل لقطة مش أمر: في فولدر تجارب [[$before = Get-ChildItem]]، اعمل ملف جديد، [[$after = Get-ChildItem]]، وقارن العددين. وبعدين [[$p = Get-Process -Id $PID]] واطبع [[$p.WorkingSet64]]، واعمل حاجة تاكل رام ([[$big = 1..300000 | ForEach-Object { "x$_" }]]) واطبعه تاني، وبعدين [[$p.Refresh()]] واطبعه.`, done: R`[[$before.Count]] فضل زي ما هو و [[$after.Count]] زاد واحد. و [[$p.WorkingSet64]] بيطلع نفس الرقم بالظبط بعد الحاجة التقيلة، ومبيتغيرش غير بعد [[$p.Refresh()]] (اتجرّب في 7.6 و 5.1): الـ object اتاخد مرة واحدة ومش بيسأل تاني لوحده.` },
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$my-var = 5]]. اقرا الرسالة، وسمّي المتغير صح.`, done: R`الرسالة فيها [[Unexpected token '-var' in expression or statement.]]: الـ [[-]] بتتقرا علامة طرح. والاسم الصح [[$myVar = 5]] (أو [[$my_var]])، و [[$myVar]] بيطبع [[5]]، في 7 و 5.1.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[Get-Command -Noun Variable]] لاقي الأمر اللي بيمسح متغير، واتأكد إن [[$cfg]] اتمسح فعلًا بـ [[Test-Path variable:cfg]] قبل وبعد.`, done: R`لقيت [[Remove-Variable]] (جنب [[Get-Variable]] و [[New-Variable]] و [[Set-Variable]] و [[Clear-Variable]])، و [[Test-Path variable:cfg]] رجّع [[True]] قبل و [[False]] بعد [[Remove-Variable cfg]] (من غير [[$]]).` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** [[$files = Get-ChildItem $HOME -File]]، واطبع عددهم واسم أكبر واحد: [[($files | Sort-Object Length -Descending)[0].Name]].`, done: R`بيطلع رقم واسم ملف، ولو فتحت فولدر اليوزر في Explorer ورتّبت بالحجم، أكبر ملف هو نفسه.`, sol: R`~~~powershell
+$files = Get-ChildItem $HOME -File
+$files.Count
+($files | Sort-Object Length -Descending)[0].Name
+~~~
+
+~~~text الناتج على فولدر تجربة فيه ٤ ملفات (7.7 و 5.1)
+4
+big.log
+~~~
+
+وعلى فولدر اليوزر في جهاز التجربة: [[69]] ملف (الأسامي مش معروضة هنا لأنها بيانات شخصية).
+
+**كل حتة:**
+- [[-File]]: الملفات بس من غير الفولدرات. من غيره [[Count]] بيعدّ Desktop و Documents كمان.
+- [[$files]] اتاخد مرة واحدة، والسطرين اللي بعده بيشتغلوا عليه من غير ما يقروا الديسك تاني.
+- [[(...)[0]]]: الأقواس بتخلّص الترتيب الأول، و [[[0]]] بياخد أول عنصر (الأكبر).
+
+**الغلطة الشائعة:** لو الفولدر فاضي [[$files]] بيبقى [[$null]] و [[[0]]] بيطلع error [[Cannot index into a null array]]. في سكربت حقيقي: [[if ($files) { ... }]].` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[$cfg = @{ port = 3000; env = 'dev' }]]، وغيّر البورت لـ 8080، وزوّد مفتاح جديد بـ [[$cfg.debug = $true]]، واطبع [[$cfg.Count]] و [[$cfg.port]] و [[$cfg["env"] ]].`, done: R`[[$cfg.Count]] بيطلع 3، و [[$cfg.port]] بيطلع 8080، والطريقتين (النقطة والأقواس) بيرجّعوا dev لنفس المفتاح.`, sol: R`~~~powershell
+$cfg = @{ port = 3000; env = 'dev' }
+$cfg.port = 8080
+$cfg.debug = $true
+$cfg.Count
+$cfg.port
+$cfg["env"]
+$cfg.env
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+3
+8080
+dev
+dev
+~~~
+
+**ليه كده:** الـ hashtable مفاتيح وقيم. [[$cfg.port = 8080]] بيغيّر قيمة مفتاح موجود، و [[$cfg.debug = $true]] بيعمل مفتاح جديد لأنه مكانش موجود، فالعدد بقى 3. والنقطة والأقواس نفس الحاجة، بس الأقواس لازمة لو اسم المفتاح فيه مسافة أو جاي من متغير ([[$cfg[$key] ]]).
+
+**الغلطة الشائعة:** تكتب [[$cfg.Port]] بحرف كبير وتفتكر إنه مفتاح تاني. الـ hashtable في PowerShell مش حساس لحالة الحروف، فهو نفس [[port]].` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** اثبت إن المتغير بيشيل لقطة مش أمر: في فولدر تجارب [[$before = Get-ChildItem]]، اعمل ملف جديد، [[$after = Get-ChildItem]]، وقارن العددين. وبعدين [[$p = Get-Process -Id $PID]] واطبع [[$p.WorkingSet64]]، واعمل حاجة تاكل رام ([[$big = 1..300000 | ForEach-Object { "x$_" }]]) واطبعه تاني، وبعدين [[$p.Refresh()]] واطبعه.`, done: R`[[$before.Count]] فضل زي ما هو و [[$after.Count]] زاد واحد. و [[$p.WorkingSet64]] بيطلع نفس الرقم بالظبط بعد الحاجة التقيلة، ومبيتغيرش غير بعد [[$p.Refresh()]] (اتجرّب في 7.7 و 5.1): الـ object اتاخد مرة واحدة ومش بيسأل تاني لوحده.`, sol: R`~~~powershell
+Set-Content a.txt 1; Set-Content b.txt 2
+$before = Get-ChildItem
+Set-Content c.txt 3
+$after = Get-ChildItem
+"before $($before.Count) after $($after.Count)"
+
+$p = Get-Process -Id $PID
+$w1 = $p.WorkingSet64
+$big = 1..300000 | ForEach-Object { "x$_" }
+$w2 = $p.WorkingSet64
+$p.Refresh()
+$w3 = $p.WorkingSet64
+'{0:N0}' -f $w1; '{0:N0}' -f $w2; '{0:N0}' -f $w3
+~~~
+
+~~~text الناتج (7.7)
+before 2 after 3
+155,914,240
+155,914,240
+185,257,984
+~~~
+
+وفي 5.1: [[144,207,872]] مرتين وبعد [[Refresh()]] [[144,367,616]] (زاد أقل بكتير، بس برضه متغيّرش غير بعد Refresh).
+
+**ليه:** [[$before]] اتملى بالملفات اللي كانت موجودة ساعتها، ومش هيتغيّر لوحده لما ملف يتضاف. نفس الكلام في [[$p]]: الـ object ده صورة من العملية لحظة [[Get-Process]]، فـ [[WorkingSet64]] فضل نفس الرقم بالظبط حتى بعد ما السطر التقيل أكل حوالي ٣٠ ميجا. [[Refresh()]] بيخليه يسأل ويندوز تاني.
+
+**الغلطة الشائعة:** سكربت مراقبة بيعمل [[$p = Get-Process ...]] مرة واحدة برّه الـ loop وبيطبع [[$p.CPU]] كل ثانية، فالرقم ثابت. الحل [[Get-Process]] جوه الـ loop أو [[$p.Refresh()]] كل لفّة.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** [[$my-var = 5]]. اقرا الرسالة، وسمّي المتغير صح.`, done: R`الرسالة فيها [[Unexpected token '-var' in expression or statement.]]: الـ [[-]] بتتقرا علامة طرح. والاسم الصح [[$myVar = 5]] (أو [[$my_var]])، و [[$myVar]] بيطبع [[5]]، في 7 و 5.1.`, sol: R`~~~powershell
+$my-var = 5
+~~~
+
+~~~text الناتج (7.7)
+ParserError:
+Line |
+   1 |  $my-var = 5
+     |     ~~~~
+     | Unexpected token '-var' in expression or statement.
+~~~
+
+5.1 بيطلع نفس الرسالة ومعاها سطر زيادة: [[The assignment expression is not valid. The input to an assignment operator must be an object that is able to accept assignments]].
+
+**التصليح:**
+
+~~~powershell
+$myVar = 5
+$myVar
+~~~
+
+~~~text الناتج
+5
+~~~
+
+**ليه:** اسم المتغير حروف وأرقام و [[_]] بس. أول ما PowerShell يقابل [[-]] بيقف ويفتكر إن [[$my]] متغير و [[-var]] حاجة تانية (طرح أو parameter)، فالسطر ملوش معنى. والـ [[~~~~]] تحت [[-var]] بتشاورلك على المكان بالظبط.
+
+لو مضطر لاسم فيه شرطة (مش محتاج غالبًا): [[$__{my-var} = 5]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[Get-Command -Noun Variable]] لاقي الأمر اللي بيمسح متغير، واتأكد إن [[$cfg]] اتمسح فعلًا بـ [[Test-Path variable:cfg]] قبل وبعد.`, done: R`لقيت [[Remove-Variable]] (جنب [[Get-Variable]] و [[New-Variable]] و [[Set-Variable]] و [[Clear-Variable]])، و [[Test-Path variable:cfg]] رجّع [[True]] قبل و [[False]] بعد [[Remove-Variable cfg]] (من غير [[$]]).`, sol: R`~~~powershell
+Get-Command -Noun Variable | Select-Object CommandType, Name
+$cfg = 1
+Test-Path variable:cfg
+Remove-Variable cfg
+Test-Path variable:cfg
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+CommandType Name
+----------- ----
+     Cmdlet Clear-Variable
+     Cmdlet Get-Variable
+     Cmdlet New-Variable
+     Cmdlet Remove-Variable
+     Cmdlet Set-Variable
+True
+False
+~~~
+
+**ليه [[Remove-Variable cfg]] من غير [[$]]:** الأمر عايز **اسم** المتغير. لو كتبت [[Remove-Variable $cfg]]، PowerShell هيحط القيمة ([[1]]) مكان الاسم ويدوّر على متغير اسمه 1.
+
+**الفرق بين [[Clear-Variable]] و [[Remove-Variable]]:** الأول بيفضّي القيمة والمتغير لسه موجود ([[Test-Path]] بيرجّع True)، والتاني بيشيله خالص. و [[variable:]] drive زي [[C:]] بس فيه المتغيرات، فـ [[Test-Path]] بيشتغل عليه.` },
           ],
           deep: {
             why: "المتغيرات في PowerShell مش زي bash: بيها أنواع، وبتتعامل مع objects مش نص بس.",
@@ -439,11 +1037,145 @@ Set-Alias ll Get-ChildItem
 . $PROFILE`,
           try: "اعمل function اسمها dev بتعمل [[npm run dev]] وحطها في البروفايل. اعرف الأول لو الاسم مستخدم بـ [[Get-Command dev]].",
           practice: [
-            { lvl: 'سريع', t: R`**دوّر بنفسك:** [[$PROFILE | Select-Object *]] في pwsh وفي powershell.`, done: R`كل واحد بيطبع ٤ مسارات (AllUsersAllHosts و AllUsersCurrentHost و CurrentUserAllHosts و CurrentUserCurrentHost) وسطر [[Length]] زيادة لأن [[$PROFILE]] نص. وبتاع 7 في فولدر [[Documents\PowerShell]] وبتاع 5.1 في [[Documents\WindowsPowerShell]] (ممكن جوه OneDrive)، يعني كل نسخة ليها بروفايل منفصل.` },
-            { lvl: 'تطبيق', t: R`**ابني:** اتأكد إن الاسم فاضي بـ [[Get-Command mkcd -ErrorAction SilentlyContinue]]، وبعدين زوّد في البروفايل [[function mkcd { New-Item -ItemType Directory $args[0] -Force | Out-Null; Set-Location $args[0] }]].`, done: R`في نافذة جديدة [[mkcd demo]] بيعمل الفولدر ويدخله، و [[(Get-Command mkcd).CommandType]] بيقول [[Function]]، و [[pwsh -NoProfile -Command 'Get-Command mkcd']] بيطلع error لأن البروفايل متحمّلش هناك.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** خلّي بروفايل واحد يشتغل في النسختين: في بروفايل 5.1 سطر واحد بس بيعمل dot-source لبروفايل 7 ([[. "مسار بروفايل 7"]]، والمسار من [[$PROFILE]] جوه pwsh)، وجوه بروفايل 7 حط أي حاجة خاصة بـ 7 (زي [[$PSStyle]]) جوه [[if ($PSVersionTable.PSVersion.Major -ge 7) { }]].`, done: R`فتح [[powershell]] بيحمّل فانكشنزك من غير ولا سطر أحمر، و [[Get-Command mkcd]] شغال في الاتنين. و [[(Measure-Command { pwsh -c exit }).TotalMilliseconds]] ناقص نفس السطر بـ [[-NoProfile]] بيقولك البروفايل بياخد كام ملي ثانية.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** بروفايل فيه [[Set-Location D:\projects]] والفولدر مش موجود على جهاز تاني. جرّبه من غير ما تلمس بروفايلك: اكتب السطر في [[fake-profile.ps1]] وشغّله بـ [[. .\fake-profile.ps1]]، وصلّحه بحيث ميطلعش أحمر على أي جهاز.`, done: R`النسخة البايظة بتطلع [[Cannot find path 'D:\projects' because it does not exist.]] (ده اللي هيظهر في كل نافذة جديدة). والمتصلّحة [[if (Test-Path D:\projects) { Set-Location D:\projects }]] بتشتغل ساكتة على الجهازين.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تشغّل: [[Test-Path $PROFILE]] هيرجّع إيه عندك؟ و [[Split-Path $PROFILE -Leaf]] هيطبع إيه في 7 وفي 5.1؟`, done: R`[[Test-Path]] بيرجّع [[False]] لو عمرك ما عملت بروفايل (المتغير بيقول المكان بس مش إن الملف موجود)، واسم الملف [[Microsoft.PowerShell_profile.ps1]] في النسختين، والفرق في الفولدر بس.` },
+            { lvl: 'سريع', t: R`**دوّر بنفسك:** [[$PROFILE | Select-Object *]] في pwsh وفي powershell.`, done: R`كل واحد بيطبع ٤ مسارات (AllUsersAllHosts و AllUsersCurrentHost و CurrentUserAllHosts و CurrentUserCurrentHost) وسطر [[Length]] زيادة لأن [[$PROFILE]] نص. وبتاع 7 في فولدر [[Documents\PowerShell]] وبتاع 5.1 في [[Documents\WindowsPowerShell]] (ممكن جوه OneDrive)، يعني كل نسخة ليها بروفايل منفصل.`, sol: R`~~~powershell
+$PROFILE | Select-Object *
+~~~
+
+~~~text الناتج في pwsh 7.7 (مسطّب من Microsoft Store؛ المسار اتغيّر)
+AllUsersAllHosts       : C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe\profile.ps1
+AllUsersCurrentHost    : C:\Program Files\WindowsApps\Microsoft.PowerShell_7.7.1.0_x64__8wekyb3d8bbwe\Microsoft.PowerShell_profile.ps1
+CurrentUserAllHosts    : C:\Users\student\OneDrive\Documents\PowerShell\profile.ps1
+CurrentUserCurrentHost : C:\Users\student\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1
+Length                 : 79
+~~~
+
+~~~text الناتج في powershell 5.1
+AllUsersAllHosts       : C:\Windows\System32\WindowsPowerShell\v1.0\profile.ps1
+AllUsersCurrentHost    : C:\Windows\System32\WindowsPowerShell\v1.0\Microsoft.PowerShell_profile.ps1
+CurrentUserAllHosts    : C:\Users\student\OneDrive\Documents\WindowsPowerShell\profile.ps1
+CurrentUserCurrentHost : C:\Users\student\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+Length                 : 86
+~~~
+
+**اقرا الناتج:**
+- **AllUsers** لكل اليوزرز (محتاج أدمن عشان تكتب فيه)، و **CurrentUser** ليك انت. **AllHosts** بيتحمّل في أي برنامج بيشغّل PowerShell (زي VS Code)، و **CurrentHost** في الكونسول ده بس.
+- [[$PROFILE]] لوحده = CurrentUserCurrentHost، وده اللي هتستخدمه غالبًا.
+- **[[Length]]:** [[$PROFILE]] في الحقيقة نص (المسار)، والتلات خصايص التانية متلزّقة فيه. [[Select-Object *]] بيعرض كل خصايص النص، ومنها طوله.
+- **OneDrive:** فولدر Documents على جهاز التجربة متنقل لـ OneDrive، فالبروفايل بيتزامن بين أجهزتك. ده كويس، بس لو OneDrive وقف، البروفايل ممكن ميبقاش موجود.
+- 7 في [[Documents\PowerShell]] و 5.1 في [[Documents\WindowsPowerShell]]: ملفين منفصلين.` },
+            { lvl: 'تطبيق', t: R`**ابني:** اتأكد إن الاسم فاضي بـ [[Get-Command mkcd -ErrorAction SilentlyContinue]]، وبعدين زوّد في البروفايل [[function mkcd { New-Item -ItemType Directory $args[0] -Force | Out-Null; Set-Location $args[0] }]].`, done: R`في نافذة جديدة [[mkcd demo]] بيعمل الفولدر ويدخله، و [[(Get-Command mkcd).CommandType]] بيقول [[Function]]، و [[pwsh -NoProfile -Command 'Get-Command mkcd']] بيطلع error لأن البروفايل متحمّلش هناك.`, sol: R`~~~powershell
+Get-Command mkcd -ErrorAction SilentlyContinue   # مفيش ناتج = الاسم فاضي
+~~~
+
+السطر اللي بيتضاف للبروفايل ([[notepad $PROFILE]]، وأول مرة اعمل الملف بـ [[New-Item -ItemType File $PROFILE -Force]]):
+
+~~~powershell Microsoft.PowerShell_profile.ps1
+function mkcd { New-Item -ItemType Directory $args[0] -Force | Out-Null; Set-Location $args[0] }
+~~~
+
+**اتجرّب من غير ما ألمس البروفايل الحقيقي:** نفس السطر في [[lab-profile.ps1]]، ونافذة جديدة بتحمّله بـ dot-source (ده بالظبط اللي PowerShell بيعمله مع البروفايل وهو بيفتح):
+
+~~~powershell
+pwsh -NoProfile -Command ". .\lab-profile.ps1; mkcd demo; (Get-Location).Path; (Get-Command mkcd).CommandType"
+pwsh -NoProfile -Command 'Get-Command mkcd'
+~~~
+
+~~~text الناتج (7.7؛ 5.1 نفس الكلام)
+C:\Users\student\lab\demo
+Function
+Get-Command: The term 'mkcd' is not recognized as a name of a cmdlet, function, script file, or executable program.
+~~~
+
+**كل حتة:**
+- [[$args[0]]]: أول كلمة بعد اسم الفانكشن ([[demo]]).
+- [[-Force]]: لو الفولدر موجود مبيطلعش error، فـ [[mkcd]] بتشتغل للفولدر الموجود والجديد.
+- [[| Out-Null]]: [[New-Item]] بيطبع سطر عن الفولدر، ومش محتاجينه.
+- آخر سطر: [[-NoProfile]] = من غير بروفايل، فـ [[mkcd]] مش موجودة. ده بيأكد إنها جاية من البروفايل مش من PowerShell.
+
+**الغلطة الشائعة:** تعدّل البروفايل وتجرّب في نفس النافذة. البروفايل بيتقري مرة واحدة وهي بتفتح؛ افتح نافذة جديدة أو [[. $PROFILE]].` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** خلّي بروفايل واحد يشتغل في النسختين: في بروفايل 5.1 سطر واحد بس بيعمل dot-source لبروفايل 7 ([[. "مسار بروفايل 7"]]، والمسار من [[$PROFILE]] جوه pwsh)، وجوه بروفايل 7 حط أي حاجة خاصة بـ 7 (زي [[$PSStyle]]) جوه [[if ($PSVersionTable.PSVersion.Major -ge 7) { }]].`, done: R`فتح [[powershell]] بيحمّل فانكشنزك من غير ولا سطر أحمر، و [[Get-Command mkcd]] شغال في الاتنين. و [[(Measure-Command { pwsh -c exit }).TotalMilliseconds]] ناقص نفس السطر بـ [[-NoProfile]] بيقولك البروفايل بياخد كام ملي ثانية.`, sol: R`~~~powershell Documents\PowerShell\Microsoft.PowerShell_profile.ps1
+# بروفايل 7: المشترك + الخاص بـ 7 جوه if
+function mkcd { New-Item -ItemType Directory $args[0] -Force | Out-Null; Set-Location $args[0] }
+if ($PSVersionTable.PSVersion.Major -ge 7) {
+    $PSStyle.FileInfo.Directory = "$__bte[34;1m"
+}
+~~~
+
+~~~powershell Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+. "$HOME\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
+~~~
+
+(لو Documents عندك في OneDrive، خد المسار بالظبط من [[$PROFILE]] جوه pwsh.)
+
+**اتجرّب بنسختين lab (profile7.ps1 و profile51.ps1 اللي فيه سطر الـ dot-source بس):**
+
+~~~text الناتج
+> powershell -NoProfile -Command ". .\profile51.ps1; (Get-Command mkcd).CommandType; 'ok 5.1'"
+Function
+ok 5.1
+> pwsh -NoProfile -Command ". .\profile7.ps1; (Get-Command mkcd).CommandType; 'ok 7'"
+Function
+ok 7
+~~~
+
+**ليه الـ [[if]] لازم (اتجرّب من غيرها في 5.1):**
+
+~~~text الناتج
+The property 'Directory' cannot be found on this object. Verify that the property exists and can be set.
++ $PSStyle.FileInfo.Directory = "$__bte[34;1m"
+    + FullyQualifiedErrorId : PropertyNotFound
+~~~
+
+[[$PSStyle]] مش موجود في 5.1، والرسالة دي كانت هتظهر حمرا في كل نافذة 5.1. وكمان [[$__bte]] (رمز ESC) مش مفهوم في 5.1؛ جوه الـ [[if]] السطر عمره ما بيتنفّذ هناك.
+
+**وقت التحميل:**
+
+~~~text الناتج (Measure-Command على pwsh -c بالبروفايل ومن غيره)
+with 364 ms, without 289 ms
+~~~
+
+يعني البروفايل ده بياخد حوالي 75 ملي ثانية. الأرقام بتتغيّر من تشغيلة للتانية، فقيس ٣ مرات. ولما البروفايل يكبر (موديولات زي posh-git أو oh-my-posh) الرقم ده بيطلع لثانية أو أكتر، وساعتها تعرف مين التقيل.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** بروفايل فيه [[Set-Location D:\projects]] والفولدر مش موجود على جهاز تاني. جرّبه من غير ما تلمس بروفايلك: اكتب السطر في [[fake-profile.ps1]] وشغّله بـ [[. .\fake-profile.ps1]]، وصلّحه بحيث ميطلعش أحمر على أي جهاز.`, done: R`النسخة البايظة بتطلع [[Cannot find path 'D:\projects' because it does not exist.]] (ده اللي هيظهر في كل نافذة جديدة). والمتصلّحة [[if (Test-Path D:\projects) { Set-Location D:\projects }]] بتشتغل ساكتة على الجهازين.`, sol: R`~~~powershell
+Set-Content fake-profile.ps1 'Set-Location D:\projects'
+. .\fake-profile.ps1
+~~~
+
+~~~text الناتج (7.7؛ الفولدر مش موجود على جهاز التجربة)
+Set-Location: fake-profile.ps1:1
+Line |
+   1 |  Set-Location D:\projects
+     |  ~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path 'D:\projects' because it does not exist.
+~~~
+
+5.1: [[Set-Location : Cannot find path 'D:\projects' because it does not exist.]] و [[PathNotFound]].
+
+**التصليح:**
+
+~~~powershell fake-profile.ps1
+if (Test-Path D:\projects) { Set-Location D:\projects }
+~~~
+
+~~~text الناتج
+(ولا حاجة: السطر عدّى ساكت، والنافذة فضلت في فولدرها)
+~~~
+
+**ليه ده مهم في البروفايل بالذات:** البروفايل بيتنقل (OneDrive أو dotfiles) لأجهزة تانية مش عليها نفس الفولدرات، وأي سطر أحمر فيه بيظهر في **كل** نافذة جديدة. القاعدة: أي حاجة بتعتمد على الجهاز (فولدر، برنامج، موديول) تتحط ورا [[Test-Path]] أو [[Get-Command]].
+
+**ليه [[. .\fake-profile.ps1]] بالنقطة:** الـ dot-source بيشغّل الملف في نفس الجلسة، زي ما البروفايل الحقيقي بيتحمّل. من غير النقطة [[Set-Location]] كان هيحصل جوه scope السكربت.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** قبل ما تشغّل: [[Test-Path $PROFILE]] هيرجّع إيه عندك؟ و [[Split-Path $PROFILE -Leaf]] هيطبع إيه في 7 وفي 5.1؟`, done: R`[[Test-Path]] بيرجّع [[False]] لو عمرك ما عملت بروفايل (المتغير بيقول المكان بس مش إن الملف موجود)، واسم الملف [[Microsoft.PowerShell_profile.ps1]] في النسختين، والفرق في الفولدر بس.`, sol: R`~~~powershell
+Test-Path $PROFILE
+Split-Path $PROFILE -Leaf
+~~~
+
+~~~text الناتج (جهاز التجربة، 7.7 و 5.1)
+False
+Microsoft.PowerShell_profile.ps1
+~~~
+
+**ليه [[False]]:** [[$PROFILE]] بيقولك **فين** المفروض يبقى البروفايل، مش إنه موجود. على جهاز التجربة محدش عمل بروفايل، فالملف مش موجود. وعشان كده أول مرة: [[New-Item -ItemType File $PROFILE -Force]] (الـ [[-Force]] بيعمل الفولدر كمان لو مش موجود).
+
+**اسم الملف واحد في النسختين،** والفرق في الفولدر بس (PowerShell مقابل WindowsPowerShell)، زي التمرين الأول.` },
           ],
           deep: {
             why: "ملف بيتشغّل أوتوماتيك كل ما تفتح PowerShell. حطّ فيه aliases وفانكشنز وإعدادات.",
@@ -603,9 +1335,80 @@ Get-Command dev`
 Invoke-History 5`,
           try: "اضغط Ctrl+Space بعد [[Get-Child]] وشوف الاختيارات.",
           practice: [
-            { lvl: 'سريع', t: R`[[Get-History | Select-Object -Last 5 Id, CommandLine]]، وبعدين [[r]] ومعاه رقم واحد منهم.`, done: R`بيتعرض آخر ٥ أوامر بأرقامهم، و [[r]] بالرقم بيشغّل نفس الأمر تاني من غير ما تكتبه ولا تدوّر عليه بالأسهم.` },
-            { lvl: 'تطبيق', t: R`دوّر في ملف التاريخ الدايم مش الجلسة بس: [[Select-String -Path (Get-PSReadLineOption).HistorySavePath -Pattern 'git push' | Select-Object -Last 5]].`, done: R`بيطلع أوامر من جلسات قديمة اتقفلت، وجنب كل واحد رقم سطره في الملف، و [[Get-History]] في نفس الوقت مبيعرضهمش لأنه للجلسة دي بس.` },
-            { lvl: 'تحدي', t: R`اعرف أكتر ١٠ أوامر بتكتبها: [[Get-Content (Get-PSReadLineOption).HistorySavePath | ForEach-Object { ($_ -split ' ')[0] } | Group-Object | Sort-Object Count -Descending | Select-Object -First 10 Count, Name]]. وبعدين جرّب [[(Get-PSReadLineOption).AddToHistoryHandler.Invoke('echo token123')]] ونفس الحاجة بـ [['git status']].`, done: R`جدول بـ ١٠ أوامر وعددها (أول مرشحين لـ function في البروفايل). والسطر اللي فيه token بيرجّع [[MemoryOnly]] و git status بيرجّع [[MemoryAndFile]]: PSReadLine افتراضيًا مبيحفظش في الملف أي سطر فيه كلمات زي password و token و apikey و secret و asplaintext، بيفضل في سهم فوق للجلسة دي بس (اتجرّب في 2.4.5 مع 7.6 و 2.0.0 مع 5.1).` },
+            { lvl: 'سريع', t: R`[[Get-History | Select-Object -Last 5 Id, CommandLine]]، وبعدين [[r]] ومعاه رقم واحد منهم.`, done: R`بيتعرض آخر ٥ أوامر بأرقامهم، و [[r]] بالرقم بيشغّل نفس الأمر تاني من غير ما تكتبه ولا تدوّر عليه بالأسهم.`, sol: R`~~~powershell
+Get-History | Select-Object -Last 5 Id, CommandLine
+r 3
+~~~
+
+~~~text الناتج (5 أوامر في التاريخ؛ 7.7 و 5.1)
+Id CommandLine
+-- -----------
+ 1 Get-Date -Format yyyy
+ 2 Get-ChildItem *.ps1 | Measure-Object
+ 3 "hello"
+ 4 Get-Location
+ 5 1 + 1
+
+"hello"
+hello
+~~~
+
+**إزاي اتجرّب:** [[Get-History]] فاضي في سكربت (التاريخ للنافذة التفاعلية بس)، فالأوامر الخمسة اتحطت بـ [[Add-History]]، وبعدها [[r 3]] اشتغل عادي. عندك في نافذة عادية هتلاقي أوامرك انت.
+
+**ليه [[r]] بيطبع السطر الأول:** [[r]] اختصار [[Invoke-History]]، وبيطبع الأمر اللي هيشغّله ([["hello"]]) وبعدين الناتج ([[hello]])، فتعرف إيه اللي اتنفّذ.
+
+**الغلطة الشائعة:** الأرقام دي للنافذة دي بس، وبتبدأ من 1 في كل نافذة جديدة. لأوامر من أيام فاتت دوّر في ملف PSReadLine (التمرين الجاي) أو [[Ctrl+R]].` },
+            { lvl: 'تطبيق', t: R`دوّر في ملف التاريخ الدايم مش الجلسة بس: [[Select-String -Path (Get-PSReadLineOption).HistorySavePath -Pattern 'git push' | Select-Object -Last 5]].`, done: R`بيطلع أوامر من جلسات قديمة اتقفلت، وجنب كل واحد رقم سطره في الملف، و [[Get-History]] في نفس الوقت مبيعرضهمش لأنه للجلسة دي بس.`, sol: R`~~~powershell
+Select-String -Path (Get-PSReadLineOption).HistorySavePath -Pattern 'git push' | Select-Object -Last 5
+~~~
+
+ملف التاريخ الحقيقي فيه أوامرك (ومش هنعرضه هنا)، فالناتج ده من ملف تجربة بنفس الشكل ([[history.txt]]: أمر في كل سطر، ١٣ سطر):
+
+~~~text الناتج: Select-String -Path .\history.txt -Pattern 'git push' (7.7 و 5.1)
+history.txt:4:git push
+history.txt:7:git push origin main
+history.txt:10:git push
+~~~
+
+**اقرا الناتج:** [[اسم الملف:رقم السطر:السطر]]. رقم السطر بيقولك الأمر ده كان إمتى تقريبًا (الأحدث تحت)، و [[-Last 5]] بياخد آخر ٥.
+
+**الفرق عن [[Get-History]]:** الملف بيتكتب من PSReadLine مع كل أمر من كل نافذة، وبيفضل بعد ما تقفل، فيه أوامر من شهور. [[Get-History]] للنافذة دي بس. وعلى جهاز التجربة [[Test-Path (Get-PSReadLineOption).HistorySavePath]] رجّع [[True]] في النسختين.
+
+**خلي بالك:** ملف التاريخ نص عادي، فأي باسورد كتبته كجزء من أمر ممكن يبقى جوّاه. التمرين الجاي بيوريك PSReadLine بيمنع إيه منه.` },
+            { lvl: 'تحدي', t: R`اعرف أكتر ١٠ أوامر بتكتبها: [[Get-Content (Get-PSReadLineOption).HistorySavePath | ForEach-Object { ($_ -split ' ')[0] } | Group-Object | Sort-Object Count -Descending | Select-Object -First 10 Count, Name]]. وبعدين جرّب [[(Get-PSReadLineOption).AddToHistoryHandler.Invoke('echo token123')]] ونفس الحاجة بـ [['git status']].`, done: R`جدول بـ ١٠ أوامر وعددها (أول مرشحين لـ function في البروفايل). والسطر اللي فيه token بيرجّع [[MemoryOnly]] و git status بيرجّع [[MemoryAndFile]]: PSReadLine افتراضيًا مبيحفظش في الملف أي سطر فيه كلمات زي password و token و apikey و secret و asplaintext، بيفضل في سهم فوق للجلسة دي بس (اتجرّب في 2.4.5 مع 7.7 و 2.0.0 مع 5.1).`, sol: R`~~~powershell
+Get-Content (Get-PSReadLineOption).HistorySavePath | ForEach-Object { ($_ -split ' ')[0] } |
+    Group-Object | Sort-Object Count -Descending | Select-Object -First 10 Count, Name
+(Get-PSReadLineOption).AddToHistoryHandler.Invoke('echo token123')
+(Get-PSReadLineOption).AddToHistoryHandler.Invoke('git status')
+~~~
+
+~~~text الناتج على ملف التجربة بتاع التمرين اللي فات (7.7)
+Count Name
+----- ----
+    8 git
+    2 npm
+    1 cd
+    1 dotnet
+    1 ls
+
+MemoryOnly
+MemoryAndFile
+~~~
+
+**أول كلمة بس:** [[($_ -split ' ')[0]]] بياخد اسم الأمر، فـ [[git status]] و [[git push]] الاتنين [[git]]. ولو عايز [[git status]] لوحده: [[($_ -split ' ')[0..1] -join ' ']]. أول اسمين في اللستة مرشحين لاختصار في البروفايل.
+
+**الـ handler:** [[MemoryOnly]] = السطر هيفضل في سهم فوق للنافذة دي بس ومش هيتكتب في الملف، لأن فيه [[token]]. اتجرّب في 2.4.5 (مع 7.7) و 2.0.0 (مع 5.1).
+
+**فرق بين النسختين اتشاف في التجربة:**
+
+~~~text الناتج: (...).AddToHistoryHandler.Invoke('$env:API_KEY = "x"')
+PSReadLine 2.4.5 (7.7): MemoryAndFile
+PSReadLine 2.0.0 (5.1): MemoryOnly
+~~~
+
+يعني نفس السطر اتعامل بطريقتين: 2.4.5 كتبه في الملف و 2.0.0 لأ. قواعد «إيه الحساس» اتغيّرت بين الإصدارات، فمتعتمدش على الـ handler يحميك: الأسرار تتحط بـ [[Read-Host -AsSecureString]] أو من ملف [[.env]]، مش في سطر الأمر.
+
+**ملحوظة:** في سكربت PSReadLine مش متحمّل لوحده، فاتعمل [[Import-Module PSReadLine]] الأول. في النافذة العادية متحمّل.` },
           ],
           deep: {
             why: R`نص وقتك في الترمنال بتكتب أوامر كتبتها قبل كده. البحث في التاريخ والإكمال بالـ Tab بيوفروا كتابة كتير، وبيقللوا الغلط في أسامي الأوامر والـ parameters الطويلة.`,
@@ -722,11 +1525,137 @@ Ctrl+R         دوّر في كل تاريخك (الملف الدايم)
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`,
           try: "اعرف الـ policy الحالية عندك قبل ما تغيّر حاجة.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-ExecutionPolicy -List]] في pwsh وفي powershell.`, done: R`كل واحد بيطبع ٥ scopes بالترتيب ده: MachinePolicy و UserPolicy و Process و CurrentUser و LocalMachine. والقيم ممكن تختلف بين النسختين لأن كل نسخة ليها إعدادها، و [[Get-ExecutionPolicy]] لوحده بيرجّع أول قيمة من فوق مش [[Undefined]].` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** اعمل ملف «نازل من النت» بإيدك في فولدر تجارب: [[Set-Content .\dl.ps1 '"ran ok"']]، وبعدين [[Set-Content .\dl.ps1 -Stream Zone.Identifier -Value '[ZoneTransfer]', 'ZoneId=3']]. شغّله بـ [[.\dl.ps1]] تحت RemoteSigned، وبعدين [[Unblock-File .\dl.ps1]] وشغّله تاني.`, done: R`أول مرة بيطلع [[is not digitally signed]] و [[FullyQualifiedErrorId]] بتاعه [[UnauthorizedAccess]]، و [[(Get-Item .\dl.ps1 -Stream *).Stream]] بيبين [[Zone.Identifier]]. وبعد [[Unblock-File]] الـ stream ده بيختفي والسكربت بيطبع [[ran ok]]. اتجرّب في 7.6 و 5.1.` },
-            { lvl: 'تحدي', t: R`**ابني:** سكربت [[find-blocked.ps1]] بيدوّر في فولدر (زي Downloads) على كل [[.ps1]] و [[.psm1]] عليهم [[Zone.Identifier]] ([[Get-Item $f -Stream Zone.Identifier -ErrorAction SilentlyContinue]])، ويطبع الاسم والـ ZoneId من غير ما يفك أي حاجة.`, done: R`[[dl.ps1]] بتاع التمرين اللي فات (قبل ما تفكه) بيطلع ومعاه [[ZoneId=3]] (يعني من النت)، والملفات اللي انت كاتبها بنفسك مبتطلعش، وبعد [[Unblock-File]] على ملف بيختفي من الناتج.` },
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في نافذة عادية [[Get-ExecutionPolicy -Scope Process]]، وبعدين [[pwsh -NoProfile -ExecutionPolicy Bypass -Command 'Get-ExecutionPolicy -Scope Process']]، وبعدين الأمر الأول تاني. توقّع التلات قيم.`, done: R`[[Undefined]] وبعدين [[Bypass]] وبعدين [[Undefined]] تاني: [[-ExecutionPolicy]] بيغيّر الـ Process scope للعملية الجديدة بس، ومبيكتبش أي إعداد على الجهاز.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** على [[dl.ps1]] المقفول من تمرين المحاكاة (تحت RemoteSigned): [[.\dl.ps1]] بيترفض، بس جرّب [[Get-Content .\dl.ps1 -Raw | Invoke-Expression]]. اكتب لزميل ٣ سطور: ExecutionPolicy حماية من إيه بالظبط ومش حماية من إيه.`, done: R`التشغيل المباشر طلع [[UnauthorizedAccess]] والطريقة التانية طبعت [[ran ok]] (في 7 و 5.1). والشرح فيه إنها حزام أمان ضد إنك تشغّل سكربت نازل بالغلط بدبل كليك أو مسار، مش حماية من حد قاصد يشغّل كود، وإن الحماية الحقيقية إنك تقرا السكربت قبل ما تفكه.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[Get-ExecutionPolicy -List]] في pwsh وفي powershell.`, done: R`كل واحد بيطبع ٥ scopes بالترتيب ده: MachinePolicy و UserPolicy و Process و CurrentUser و LocalMachine. والقيم ممكن تختلف بين النسختين لأن كل نسخة ليها إعدادها، و [[Get-ExecutionPolicy]] لوحده بيرجّع أول قيمة من فوق مش [[Undefined]].`, sol: R`~~~powershell
+Get-ExecutionPolicy -List
+Get-ExecutionPolicy
+~~~
+
+~~~text الناتج في pwsh 7.7 (نافذة عادية على جهاز التجربة)
+        Scope ExecutionPolicy
+        ----- ---------------
+MachinePolicy       Undefined
+   UserPolicy       Undefined
+      Process       Undefined
+  CurrentUser       Undefined
+ LocalMachine    RemoteSigned
+
+RemoteSigned
+~~~
+
+~~~text الناتج في powershell 5.1 (نفس الجهاز)
+        Scope ExecutionPolicy
+        ----- ---------------
+MachinePolicy       Undefined
+   UserPolicy       Undefined
+      Process       Undefined
+  CurrentUser    RemoteSigned
+ LocalMachine       Undefined
+~~~
+
+**اقرا من فوق لتحت:** أول scope قيمته مش [[Undefined]] هو اللي بيكسب. في 7.7 ده [[LocalMachine]] (الافتراضي بتاع 7 على ويندوز هو RemoteSigned)، وفي 5.1 [[CurrentUser]] (حد عمل [[Set-ExecutionPolicy RemoteSigned -Scope CurrentUser]] قبل كده، لأن افتراضي 5.1 على ويندوز العادي [[Restricted]]). يعني النسختين ليهم إعدادات منفصلة، والنتيجة النهائية هنا واحدة بالصدفة.
+
+**MachinePolicy و UserPolicy:** دول من Group Policy (أجهزة الشركات)، ولو فيهم قيمة بيكسبوا على أي حاجة تحتهم ومتقدرش تغيّرها.
+
+**فخ اتشاف في التجربة:** من جوه أداة بتشغّل PowerShell بـ [[-ExecutionPolicy Bypass]] (زي بعض الـ IDEs ووكلاء الأتمتة)، الـ [[Process]] طلع [[Bypass]] مش [[Undefined]]، لأن [[-ExecutionPolicy]] بيتحط في متغير بيئة اسمه [[PSExecutionPolicyPreference]] وكل نافذة بتتولد منها بتورثه. فلو الأرقام عندك مختلفة عن نافذة Start، بص على [[$env:PSExecutionPolicyPreference]].` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** اعمل ملف «نازل من النت» بإيدك في فولدر تجارب: [[Set-Content .\dl.ps1 '"ran ok"']]، وبعدين [[Set-Content .\dl.ps1 -Stream Zone.Identifier -Value '[ZoneTransfer]', 'ZoneId=3']]. شغّله بـ [[.\dl.ps1]] تحت RemoteSigned، وبعدين [[Unblock-File .\dl.ps1]] وشغّله تاني.`, done: R`أول مرة بيطلع [[is not digitally signed]] و [[FullyQualifiedErrorId]] بتاعه [[UnauthorizedAccess]]، و [[(Get-Item .\dl.ps1 -Stream *).Stream]] بيبين [[Zone.Identifier]]. وبعد [[Unblock-File]] الـ stream ده بيختفي والسكربت بيطبع [[ran ok]]. اتجرّب في 7.7 و 5.1.`, sol: R`~~~powershell
+Set-Content .\dl.ps1 '"ran ok"'
+Set-Content .\dl.ps1 -Stream Zone.Identifier -Value '[ZoneTransfer]', 'ZoneId=3'
+(Get-Item .\dl.ps1 -Stream *).Stream
+try { .\dl.ps1 } catch { "ERR: " + $_.Exception.Message; "FQID: " + $_.FullyQualifiedErrorId }
+Unblock-File .\dl.ps1
+(Get-Item .\dl.ps1 -Stream *).Stream
+.\dl.ps1
+~~~
+
+~~~text الناتج (نافذة عادية تحت RemoteSigned، 7.7)
+:$DATA
+Zone.Identifier
+ERR: File C:\Users\student\lab\dl.ps1 cannot be loaded. The file C:\Users\student\lab\dl.ps1 is not digitally signed. You cannot run this script on the current system. For more information about running scripts and setting execution policy, see about_Execution_Policies at https://go.microsoft.com/fwlink/?LinkID=135170.
+FQID: UnauthorizedAccess
+:$DATA
+ran ok
+~~~
+
+5.1 نفس الرسالة بالظبط (حتى اللينك فيه [[https:/go.microsoft.com]] بشرطة واحدة، ده في نص الرسالة نفسها).
+
+**اللي حصل:**
+- كل ملف على NTFS ليه stream أساسي اسمه [[:$DATA]] (المحتوى)، وممكن يبقى ليه streams مستخبية. المتصفح لما بينزّل ملف بيحط stream اسمه [[Zone.Identifier]] فيه [[ZoneId=3]] = «جه من النت». إحنا عملناه بإيدنا عشان نقلّد التحميل.
+- RemoteSigned معناها: سكربتاتك المحلية تشتغل، واللي جه من النت لازم يبقى عليه توقيع. الملف عليه علامة النت ومش موقّع، فاترفض بـ [[UnauthorizedAccess]].
+- [[Unblock-File]] بيمسح الـ stream ده بس (المحتوى زي ما هو)، فالملف بقى «محلي» واشتغل.
+
+**الغلطة الشائعة:** تعمل [[Set-ExecutionPolicy Unrestricted]] عشان سكربت واحد نازل يشتغل. الأصح تقرا السكربت وبعدين [[Unblock-File]] عليه هو بس.` },
+            { lvl: 'تحدي', t: R`**ابني:** سكربت [[find-blocked.ps1]] بيدوّر في فولدر (زي Downloads) على كل [[.ps1]] و [[.psm1]] عليهم [[Zone.Identifier]] ([[Get-Item $f -Stream Zone.Identifier -ErrorAction SilentlyContinue]])، ويطبع الاسم والـ ZoneId من غير ما يفك أي حاجة.`, done: R`[[dl.ps1]] بتاع التمرين اللي فات (قبل ما تفكه) بيطلع ومعاه [[ZoneId=3]] (يعني من النت)، والملفات اللي انت كاتبها بنفسك مبتطلعش، وبعد [[Unblock-File]] على ملف بيختفي من الناتج.`, sol: R`~~~powershell find-blocked.ps1
+# find-blocked.ps1: السكربتات اللي ويندوز معلّمها «من النت» (من غير ما نفك حاجة)
+param([string]$Path = "$HOME\Downloads")
+Get-ChildItem $Path -Recurse -File -Include *.ps1, *.psm1 -ErrorAction SilentlyContinue | ForEach-Object {
+    $z = Get-Item $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue
+    if ($z) {
+        $txt = Get-Content $_.FullName -Stream Zone.Identifier
+        [pscustomobject]@{
+            Name   = $_.Name
+            ZoneId = ($txt | Where-Object { $_ -like 'ZoneId=*' }) -replace 'ZoneId='
+            From   = ($txt | Where-Object { $_ -like 'HostUrl=*' }) -replace 'HostUrl='
+        }
+    }
+}
+~~~
+
+فولدر التجربة [[dls]] فيه: [[a.ps1]] (معلّم ومعاه [[HostUrl]] زي ما المتصفح بيعمل)، و [[tool.psm1]] (معلّم)، و [[mine.ps1]] (كاتبه بنفسي)، و [[notes.txt]] (معلّم بس مش سكربت).
+
+~~~text الناتج: .\find-blocked.ps1 -Path .\dls (7.7 و 5.1)
+Name      ZoneId From
+----      ------ ----
+a.ps1     3      https://example.com/a.ps1
+tool.psm1 3      {}
+~~~
+
+وبعد [[Unblock-File .\dls\a.ps1]]:
+
+~~~text الناتج
+Name      ZoneId From
+----      ------ ----
+tool.psm1 3      {}
+~~~
+
+**كل حتة:**
+- [[-Include *.ps1, *.psm1]]: [[-Include]] بيشتغل صح مع [[-Recurse]] (من غيره محتاج [[\*]] في آخر المسار). و [[notes.txt]] مطلعش لأنه مش سكربت.
+- [[-Stream Zone.Identifier]] مع [[SilentlyContinue]]: الملف اللي ملوش الـ stream بيرمي error، فبنسكّته ونعدّي.
+- [[HostUrl]]: المتصفحات الجديدة بتكتب منين الملف نزل، وده بيساعدك تقرر تثق فيه ولا لأ.
+- **[[{}]] في From:** لما مفيش سطر HostUrl، [[-replace]] على لستة فاضية بيرجّع لستة فاضية، و [[Format-Table]] بيعرضها [[{}]]. لو عايزها فاضية خالص: [[-join '']] في الآخر.
+
+**ليه من غير فك:** الأداة دي للمراجعة. تشوف اللستة، تفتح كل سكربت وتقراه، وبعدين تقرر.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في نافذة عادية [[Get-ExecutionPolicy -Scope Process]]، وبعدين [[pwsh -NoProfile -ExecutionPolicy Bypass -Command 'Get-ExecutionPolicy -Scope Process']]، وبعدين الأمر الأول تاني. توقّع التلات قيم.`, done: R`[[Undefined]] وبعدين [[Bypass]] وبعدين [[Undefined]] تاني: [[-ExecutionPolicy]] بيغيّر الـ Process scope للعملية الجديدة بس، ومبيكتبش أي إعداد على الجهاز.`, sol: R`~~~powershell
+Get-ExecutionPolicy -Scope Process
+pwsh -NoProfile -ExecutionPolicy Bypass -Command 'Get-ExecutionPolicy -Scope Process'
+Get-ExecutionPolicy -Scope Process
+~~~
+
+~~~text الناتج (نافذة عادية، 7.7 و 5.1)
+Undefined
+Bypass
+Undefined
+~~~
+
+**ليه:** [[-ExecutionPolicy Bypass]] بيتحط للعملية الجديدة بس (الـ Process scope بتاعها)، ولما تخلص بيختفي معاها. نافذتك نفسها متغيّرتش، ومفيش حاجة اتكتبت في الإعدادات. وده الأسلوب الصح لما تشغّل سكربت واحد محتاج Bypass: [[pwsh -ExecutionPolicy Bypass -File .\x.ps1]] بدل ما تغيّر سياسة الجهاز.
+
+**بس فيه حاجة اتشافت في التجربة:** العملية اللي اتشغّلت بـ [[Bypass]] بتحطه في متغير بيئة ([[PSExecutionPolicyPreference]])، فأي نافذة **هي** تولّدها بتورث [[Bypass]] برضه. أول تشغيلة للتجربة دي كانت من جوه أداة شغّالة بـ Bypass، والتلات سطور طلعوا [[Bypass]]؛ بعد [[Remove-Item env:PSExecutionPolicyPreference]] طلعوا زي اللي فوق.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** على [[dl.ps1]] المقفول من تمرين المحاكاة (تحت RemoteSigned): [[.\dl.ps1]] بيترفض، بس جرّب [[Get-Content .\dl.ps1 -Raw | Invoke-Expression]]. اكتب لزميل ٣ سطور: ExecutionPolicy حماية من إيه بالظبط ومش حماية من إيه.`, done: R`التشغيل المباشر طلع [[UnauthorizedAccess]] والطريقة التانية طبعت [[ran ok]] (في 7 و 5.1). والشرح فيه إنها حزام أمان ضد إنك تشغّل سكربت نازل بالغلط بدبل كليك أو مسار، مش حماية من حد قاصد يشغّل كود، وإن الحماية الحقيقية إنك تقرا السكربت قبل ما تفكه.`, sol: R`~~~powershell
+.\dl.ps1                                     # الملف لسه عليه Zone.Identifier
+Get-Content .\dl.ps1 -Raw | Invoke-Expression
+~~~
+
+~~~text الناتج (نافذة عادية تحت RemoteSigned، 7.7 و 5.1)
+.\dl.ps1: File C:\Users\student\lab\dl.ps1 cannot be loaded. The file C:\Users\student\lab\dl.ps1 is not digitally signed. ...
+ran ok
+~~~
+
+**الشرح لزميل (٣ سطور):**
+
+> الـ ExecutionPolicy حزام أمان مش قفل: بيمنعك تشغّل بالغلط سكربت نازل من النت بدبل كليك أو بكتابة اسمه.
+> مش بيمنع حد قاصد يشغّل كود: [[Invoke-Expression]] أو [[-ExecutionPolicy Bypass]] أو نسخ المحتوى في النافذة، وكلها من غير أدمن، والسطر التاني فوق اشتغل عادي.
+> الحماية الحقيقية إنك تقرا السكربت قبل ما تفكه ([[Unblock-File]])، وإنك متشغّلش [[irm ... | iex]] من موقع مش واثق فيه.
+
+**ليه [[Invoke-Expression]] عدّى:** الـ policy بتتفحص لما PowerShell **يفتح ملف سكربت** عشان يشغّله. هنا [[Get-Content]] قرا الملف كنص عادي، و [[Invoke-Expression]] شغّل نص، فمفيش «ملف سكربت» اتفحص. التوثيق بيقول كده صراحة: «The execution policy isn't a security system that restricts user actions».` },
           ],
           deep: {
             why: "ويندوز بيمنع تشغيل سكربتات PowerShell افتراضيًا. دي الخطوة اللي بتشغّلها مرة واحدة.",
