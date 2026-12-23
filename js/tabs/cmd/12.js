@@ -1888,6 +1888,33 @@ Size:  bytes  Modified:
 
 [[f]] و [[d]] و [[p]] و [[n]] و [[x]] مجرد حساب على النص، فبيشتغلوا حتى لو الملف مش موجود (المسار اتحسب من الفولدر الحالي). أما [[z]] و [[t]] محتاجين يقروا الملف، فطلعوا فاضيين.
 
+### اتنين كمان: الـ attributes والدوَران في PATH
+
+اتجربوا في ملف [[mod.bat]] فيه subroutines بتاخد الاسم كـ [[%1]]، على ملف [[ro.txt]] معمول [[attrib +r]]:
+
+~~~bat mod.bat (الأجزاء المهمة)
+echo %~1 attrs=[%~a1] time=[%~t1] size=[%~z1]
+set "A=%~a1"
+if "%A:~1,1%"=="r" echo   %~1 is read-only
+echo %~1 -^> [%~$PATH:1]
+echo %~1 folder -^> [%~dp$PATH:1]
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+ro.txt attrs=[-ra--------] time=[12/23/2026 12:56 PM] size=[3]
+  ro.txt is read-only
+mod.bat attrs=[--a--------] time=[12/23/2026 12:56 PM] size=[391]
+where.exe -> [C:\Windows\System32\where.exe]
+nothere.exe -> []
+git.exe folder -> [C:\Program Files\Git\cmd\]
+~~~
+
+| الكتابة | بيرجّع إيه | ملاحظة |
+|---|---|---|
+| [[%~a1]] | الـ attributes كـ 11 خانة: [[d]] فولدر، [[r]] read-only، [[a]] archive، [[h]] مخفي، [[s]] system... و [[-]] للخانة الفاضية | الخانة التانية هي [[r]]، فـ [[%A:~1,1%]] (حرف واحد من مكان 1) بيقولك الملف read-only ولا لأ. وأول خانة [[d]] = فولدر: أسهل طريقة تفرّق ملف من فولدر |
+| [[%~$PATH:1]] | المسار الكامل لأول ملف بالاسم ده في فولدرات [[PATH]] | زي [[where]] بس جوه متغير، ولو مش موجود بيرجّع **فاضي** من غير خطأ: [[if "%~$PATH:1"=="" echo not installed]]. لازم الاسم بالامتداد ([[where.exe]] مش [[where]]) |
+| [[%~dp$PATH:1]] | الفولدر بس | الحروف بتتجمع مع [[$PATH:]] زي أي modifier |
+
 ---
 
 ## ٤. [[shift]]
@@ -1909,6 +1936,23 @@ After shift, arg1 is: second
 all=[a b c] one=[a]
 all=[a b c] one=[b]
 ~~~
+
+### [[shift /n]]: ابدأ الزحلقة من argument معيّن
+
+[[shift /2]] بيسيب [[%1]] زي ما هو ويزحلق من [[%2]] وطالع. جربته في subroutine اتنادت بـ [[call :sh one two three four]]:
+
+~~~bat
+:sh
+shift /2
+echo 1=%1 2=%2 3=%3
+exit /b
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+1=one 2=three 3=four
+~~~
+
+[[two]] اختفت و [[one]] فضلت مكانها. ده مفيد لما أول argument «أمر» ([[deploy]] أو [[build]]) والباقي لستة ملفات بتلف عليها بـ [[shift]]. الرقم من 0 لـ 8، وبيشتغل بس لو امتدادات CMD شغالة (الافتراضي؛ شوف [[cmd /e]] في درس «رموز CMD»).
 
 ---
 

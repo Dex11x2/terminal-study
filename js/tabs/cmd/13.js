@@ -2392,6 +2392,21 @@ Press any key to continue . . .
 
 ---
 
+## ٦. switches تشغيل PowerShell من CMD
+
+اتجربت من CMD على ويندوز 11، و pwsh 7.7 من الـ Store ([[where pwsh]] لقاه في [[WindowsApps]]):
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[pwsh -noprofile]] | متحمّلش ملف [[$PROFILE]] بتاع اليوزر | في سكربت لازم: البروفايل ممكن يغيّر الفولدر أو يطبع كلام أو يبطّأ التشغيل، وعلى جهاز تاني مش هيبقى زي جهازك. نفس الكلام لـ [[powershell -NoProfile]] |
+| [[pwsh -command]] | نفّذ الكلام اللي بعده كأمر PowerShell | [[pwsh -NoProfile -Command "$PSVersionTable.PSVersion.ToString()"]] طبع [[7.7.1]]، و [[pwsh -NoProfile -Command exit 7]] رجّع errorlevel 7 لـ CMD. خد بالك من التنصيص: CMD بيفك [[%VAR%]] قبل ما PowerShell يشوف الأمر |
+| [[pwsh -file]] | شغّل ملف [[.ps1]]، واللي بعده arguments ليه | [[pwsh -NoProfile -File hi.ps1 Mona]] طبع [[hello Mona from 7]]. ملف مش موجود: [[The argument 'nothere.ps1' is not recognized as the name of a script file.]] وكود 64 (الجدول اللي فوق). |
+| [[powershell -encodedcommand]] | الأمر مكتوب Base64 (من نص UTF-16) بدل نص عادي | [[powershell -NoProfile -EncodedCommand IgBzAHUAbQA9ACIAIAArACAAKAAyACsAMwApAA==]] طبع [[sum=5]] (ده [["sum=" + (2+3)]] متشفّر). بيحل مشكلة التنصيص والرموز ([[&]] و [[|]] و [["]]) لما أمر طويل بيعدّي من CMD. وبرامج خبيثة بتستخدمه عشان تخبّي أوامرها، فلو لقيت [[-enc]] في مهمة مجدولة مش بتاعتك فكّه واقراه قبل أي حاجة |
+
+إزاي تعمل الـ Base64 بنفسك (في PowerShell): [[[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('"sum=" + (2+3)'))]] طلّع نفس النص اللي فوق. ولازم [[Unicode]] (UTF-16) مش UTF8، وإلا PowerShell يقرا كلام غريب.
+
+---
+
 ## الخلاصة
 
 | السطر | ليه |

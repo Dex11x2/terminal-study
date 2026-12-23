@@ -920,6 +920,24 @@ Network Destination        Netmask          Gateway       Interface  Metric
 
 ---
 
+## ٣. switches وأوامر التعديل
+
+العرض اتجرّب؛ التعديل كله محتاج أدمن وبيغيّر جدول الشبكة الحقيقي (وممكن يقطع النت أو الـ VPN)، فمن [[arp /?]] و [[route /?]] وصفحات Microsoft Learn، بعناوين وهمية من [[192.0.2.0/24]] (عناوين محجوزة للأمثلة):
+
+| الأمر | بيعمل إيه | مثال / اللي حصل |
+|---|---|---|
+| [[arp -N]] | اعرض جدول ARP لكارت واحد بس (بعنوانه)، مع [[-a]] | (اتشغّل فعلًا) [[arp -a -N 127.0.0.1]] طبع [[No ARP Entries Found.]] وكود 0: الكارت الوهمي بتاع الجهاز نفسه مفيهوش جيران. على كارت الواي فاي بتكتب عنوانه بدل [[127.0.0.1]] |
+| [[arp -s]] | ضيف سطر ثابت (static): العنوان ده = الـ MAC ده | [[arp -s 192.0.2.10 00-11-22-33-44-55]]، أدمن. بيتستخدم لجهاز مبيردش على ARP، أو ضد ARP spoofing على شبكة صغيرة. بيتمسح مع restart |
+| [[arp -d]] | امسح سطر (أو [[arp -d *]] الكل) | لما جهاز اتغيّر كارته والجدول لسه فاكر الـ MAC القديم فالاتصال بيفشل: [[arp -d 192.0.2.10]] والجدول يتعلّم من جديد |
+| [[route add]] | ضيف طريق: الشبكة دي روحلها من الـ gateway ده | [[route add 192.0.2.0 mask 255.255.255.0 192.0.2.1 metric 5]]. أشهر استخدام: شبكة الشغل تمشي من الـ VPN والباقي من النت العادي |
+| [[route /p]] | مع [[add]]: خلّي الطريق **دايم** (بيعيش بعد restart) | [[route -p add 192.0.2.0 mask 255.255.255.0 192.0.2.1]]، وبيظهر تحت [[Persistent Routes:]] في [[route print]]. من غير [[-p]] بيروح مع أول restart، وده أأمن وانت بتجرّب |
+| [[route change]] | عدّل طريق موجود (الـ gateway أو الـ metric) | [[route change 192.0.2.0 mask 255.255.255.0 192.0.2.254]] |
+| [[route delete]] | امسح طريق | [[route delete 192.0.2.0]]. وخطر: [[route delete 0.0.0.0]] بيمسح الطريق الافتراضي والنت كله يقف لحد restart أو [[ipconfig /renew]] |
+
+وأي واحد فيهم من نافذة عادية بيرفض ([[The requested operation requires elevation.]] حسب الوثائق)، فمش هيبوّظ حاجة بالغلط.
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب | بص على |
@@ -1082,6 +1100,33 @@ hops [[3]] و [[4]] و [[5]] عليهم **100%**، وده يخض. بس بص عل
 | خسارة عند hop [[1]] نفسه | المشكلة عندك: الواي فاي أو الكابل أو الراوتر |
 
 في التجربة دي: hop 1 و 2 و 6 و 7 بـ [[0%]]، يعني الاتصال سليم.
+
+### [[pathping -p]] وصحابه: خلّيه أسرع
+
+pathping بيبعت 100 ping لكل hop ويستنى ربع ثانية بينهم، فبياخد دقايق. على الجهاز نفسه (اتشغّل فعلًا):
+
+~~~text pathping -n -h 1 -q 2 -p 100 127.0.0.1
+Tracing route to 127.0.0.1 over a maximum of 1 hops
+
+  0  127.0.0.1
+  1  127.0.0.1
+
+Computing statistics for 0 seconds...
+            Source to Here   This Node/Link
+Hop  RTT    Lost/Sent = Pct  Lost/Sent = Pct  Address
+  0                                           127.0.0.1
+                                0/   2 =  0%   |
+  1    0ms     0/   2 =  0%     0/   2 =  0%  127.0.0.1
+
+Trace complete.
+~~~
+
+| الـ switch | معناه |
+|---|---|
+| [[pathping -p]] | كام millisecond بين كل ping والتاني (الافتراضي 250). [[-p 100]] أسرع، بس راوترات بتحدّ عدد الردود فممكن تبان «خسارة» مش حقيقية |
+| [[pathping -q]] | كام ping لكل hop (الافتراضي 100). [[-q 2]] للتجربة بس، لأن 2 مش كفاية تحسب نسبة خسارة |
+| [[pathping -h]] | أقصى عدد hops |
+| [[pathping -n]] | من غير أسامي، زي [[tracert -d]] |
 
 ---
 
@@ -1286,6 +1331,20 @@ Profile "NoSuchNet123" is not found on the system.
 ~~~
 
 يعني لازم الاسم يطابق بالظبط، حتى الحروف الكابيتال والمسافات. ولو سطر [[Key Content]] مظهرش، افتح CMD كأدمن.
+
+---
+
+## ٤. أجزاء netsh تانية: اقرا بس
+
+netsh فيه أجزاء ([[contexts]]) كتير غير [[interface]] و [[wlan]]. دول اتجرّبوا من نافذة عادية بأوامر [[show]] بس (مبيغيّروش حاجة)، والباقي من الوثائق:
+
+| الأمر | بيعمل إيه | جربته |
+|---|---|---|
+| [[netsh dnsclient show state]] | إعدادات عميل الـ DNS المتقدمة (DNSSEC و DirectAccess) | (اتشغّل فعلًا) [[Name Resolution Policy Table Options]] وتحته [[Direct Access Settings                : Not Configured]] و [[DNSSEC Settings                       : Not Configured]]: جهاز بيتي عادي. و [[netsh dnsclient]] بيقدر كمان يظبط DNS لكارت ([[set dnsservers]])، وده من الوثائق وأدمن (درس netsh interface ip set address) |
+| [[netsh winhttp show proxy]] | الـ proxy اللي خدمات ويندوز بتستخدمه (Windows Update و BITS)، وده **غير** proxy المتصفح | (اتشغّل فعلًا) [[Current WinHTTP proxy settings:]] و [[Direct access (no proxy server).]]. لو Windows Update مش بينزّل في شركة فيها proxy، ده أول حاجة تتشاف. التظبيط [[netsh winhttp set proxy proxy.lab:3128]] و [[reset proxy]] أدمن (من الوثائق) |
+| [[netsh http show urlacl]] | الـ URLs اللي محجوزة لبرامج تسمع عليها من غير أدمن (HTTP.sys) | (اتشغّل فعلًا) [[URL Reservations:]] وتحته 13 سطر [[Reserved URL            : http://*:5357/]] وغيره. لو برنامج .NET بيقول [[Access is denied]] وهو بيفتح بورت، الحل [[netsh http add urlacl]] (أدمن، من الوثائق) |
+| [[netsh trace show scenarios]] | تسجيل باكتات الشبكة ولوجاتها من غير Wireshark: لستة السيناريوهات الجاهزة | (اتشغّل فعلًا) [[Available scenarios (18):]] منها [[AddressAcquisition       : Troubleshoot address acquisition related issues]]. التسجيل نفسه [[netsh trace start capture=yes tracefile=C:\lab\net.etl]] ثم [[netsh trace stop]] محتاج أدمن (من الوثائق)، والملف بيتفتح في أدوات تحليل |
+| [[netsh dump]] | اطبع إعدادات netsh كلها كسكربت تقدر ترجّعه بـ [[netsh -f]] | (اتشغّل فعلًا) [[netsh dump > dump.txt]] طلّع 300 سطر: لكل جزء [[pushd interface ipv4]] وتحته الأوامر وبعدين [[popd]]. فيه إعدادات الجهاز (عناوين وأسامي كروت)، فمتنشرهوش؛ هنا اتكتب شكله بس |
 
 ---
 

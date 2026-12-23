@@ -2027,6 +2027,33 @@ net share Docs /delete
 
 ---
 
+## [[net statistics]]: الشبكة اشتغلت قد إيه
+
+اتجرّب من نافذة عادية (اسم الجهاز متخبّي، اتشغّل فعلًا):
+
+~~~text net statistics
+Statistics are available for the following running services:
+
+   Workstation
+
+The command completed successfully.
+~~~
+
+~~~text net statistics workstation (سطور منه)
+Statistics since 12/23/2026 11:03:05 AM
+  Bytes received                               1822
+  Server Message Blocks (SMBs) received        10
+  Connections made                             0
+~~~
+
+| الشكل | بيعمل إيه |
+|---|---|
+| [[net statistics]] | الخدمات اللي ليها إحصائيات دلوقتي. هنا [[Workstation]] بس (الجزء اللي بيوصلك بشيرات غيرك) |
+| [[net statistics workstation]] | من إمتى الجهاز شغال ([[Statistics since]]: أسهل طريقة تعرف آخر restart)، وكام بايت و SMB اتبعتوا واستقبلوا، وكام اتصال بشيرات اتعمل وفشل |
+| [[net statistics server]] | نفس الكلام لجهازك كسيرفر شير. هنا طبع [[The syntax of this command is:]] وكود 1، لأن خدمة Server مش من ضمن اللي في اللستة فوق |
+
+---
+
 ## الخلاصة
 
 | على أنهي جهاز | عايز | الأمر |
@@ -2303,6 +2330,22 @@ The list of servers for this workgroup is not currently available
 
 ---
 
+## ٧. باقي switches nbtstat
+
+اتجربت من نافذة عادية. الناتج بيتكرر لكل كارت شبكة على الجهاز (الحقيقي، والوهمي بتاع WSL و VPN)، فهنا اسم كارت واحد وعنوانه وهمي:
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[nbtstat -a]] | جدول الأسامي بتاع جهاز تاني **باسمه** (بـ [[-A]] الكابيتال بعنوانه، اللي فوق) | [[nbtstat -a office-pc]]: نفس جدول [[-A]]. الحرف الصغير والكبير بيفرقوا في nbtstat بالذات |
+| [[nbtstat -c]] | الأسامي اللي الجهاز فاكرها (الكاش) وعناوينها | (اتشغّل فعلًا) لكل كارت [[Wi-Fi:]] وتحته [[Node IpAddress: [192.168.1.20] ]] (وبعده [[Scope Id]] فاضي) و [[No names in cache]]. بيتملي بعد [[nbtstat -a]] أو [[net view \\جهاز]] لجهاز بيرد على NetBIOS |
+| [[nbtstat -r]] | إحصائيات: كام اسم اتحل بالـ broadcast وكام من سيرفر WINS | (اتشغّل فعلًا) [[NetBIOS Names Resolution and Registration Statistics]] و [[Resolved By Broadcast     = 0]] و [[Resolved By Name Server   = 0]] |
+| [[nbtstat -s]] | الجلسات المفتوحة مع أجهزة تانية، بأساميهم | (اتشغّل فعلًا) [[No Connections]] تحت كل كارت. لو فاتح شير على جهاز تاني بالـ NetBIOS بيظهر هنا |
+| [[nbtstat -S]] | نفس [[-s]] بس بالعناوين بدل الأسامي | أسرع لأنه مبيدوّرش على أسامي |
+| [[nbtstat -R]] | امسح الكاش واقرا ملف [[lmhosts]] من جديد | من الوثائق، أدمن: بعد ما تعدّل [[lmhosts]] أو جهاز غيّر عنوانه |
+| [[nbtstat -RR]] | ابعت «أنا سايب الاسم» وسجّل الاسم من جديد عند سيرفر WINS | من الوثائق، أدمن، لشبكات فيها WINS (شركات قديمة) |
+
+---
+
 ## الخلاصة
 
 | الأمر | بيسأل مين | بينجح إمتى |
@@ -2451,6 +2494,17 @@ desktopwidth:i:1600
 ## ٤. [[mstsc /v:192.168.1.50 /multimon]]
 
 [[/multimon]] (multiple monitors) لو عندك أكتر من شاشة، الجلسة تستخدمهم كلهم بنفس ترتيبهم عندك. والمختلف عنه [[/span]]: بيعمل من الشاشات صورة واحدة عريضة (لازم يكونوا جنب بعض وبنفس الدقة).
+
+---
+
+### [[mstsc /span]] و [[mstsc /admin]] (من الوثائق)
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[mstsc /span]] | الشاشات كلها صورة واحدة عريضة، وده بيشتغل بس لو الشاشات جنب بعض وبنفس الدقة. لو مختلفين استخدم [[/multimon]] |
+| [[mstsc /admin]] | جلسة إدارة على Windows Server: بتدخل حتى لو كل رخص Remote Desktop مستخدمة، ومن غير ما الجلسة تتحسب. على جهاز ويندوز 10/11 عادي ملهوش فرق تقريبًا |
+
+مشغّلتش mstsc في المعمل عشان بيفتح نافذة، والـ [[.rdp]] اتجرّب في الخطوة اللي بعد كده.
 
 ---
 

@@ -486,6 +486,14 @@ Wireless LAN adapter Wi-Fi:
 Successfully flushed the DNS Resolver Cache.
 ~~~
 
+### switches تانية
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[ipconfig /registerdns]] | سجّل اسم الجهاز وعنوانه عند سيرفر الـ DNS تاني، وجدّد الـ DHCP | من الوثائق، أدمن. بيفرق في شبكة شركة لما زمايلك مش لاقيين جهازك بالاسم بعد ما الـ IP اتغيّر. في البيت مالوش لازمة |
+| [[ipconfig /showclassid]] | اعرض الـ DHCP class IDs اللي كارت معيّن مسموحله بيها | (اتشغّل فعلًا) [[ipconfig /showclassid nosuchadapter]] طبع [[The operation failed as no adapter is in the state permissible for this operation.]] و errorlevel **0** رغم الفشل. الصح [[ipconfig /showclassid "Wi-Fi"]] بالاسم اللي ظاهر في [[ipconfig]] |
+| [[ipconfig /setclassid]] | حط الكارت في class معيّن، فسيرفر الـ DHCP يدّيله إعدادات مختلفة (DNS أو gateway) | من الوثائق، أدمن وبيغيّر الكارت: [[ipconfig /setclassid "Wi-Fi" LabClass]]، و [[ipconfig /setclassid "Wi-Fi"]] من غير اسم بيشيله. محتاج سيرفر DHCP متظبط على الـ class ده، فده شغل شبكات شركات |
+
 ---
 
 ## الخلاصة
@@ -769,6 +777,35 @@ Addresses:  2606:4700:10::ac42:93f3
 
 ---
 
+## ٤. switches ping و tracert، اتجرّبت على الجهاز نفسه
+
+اتجربوا على [[127.0.0.1]] و [[localhost]] و [[::1]] (الجهاز بيكلّم نفسه)، عشان الناتج يبقى ثابت ومن غير VPN الجهاز ولا عناوين حقيقية. اسم الجهاز في الناتج اتكتب [[lab-pc]]. على جهاز تاني أو موقع، نفس الـ switches بالظبط بس الأرقام هتختلف.
+
+### ping
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[ping -t]] | فضل ابعت لحد ما توقفه بـ [[Ctrl+C]] (والـ [[Ctrl+Break]] يطبع الإحصائيات ويكمّل) | [[ping -t 127.0.0.1]] فضل يطبع [[Reply from 127.0.0.1: bytes=32 time<1ms TTL=128]] كل ثانية لحد ما اتقفل بعد ٤ ثواني (٤ ردود). مفيد وانت بتشيل وتركّب كابل أو بتعيد تشغيل راوتر: تشوف إمتى الرد رجع |
+| [[ping -l]] | حجم البيانات في كل باكت بالبايت (الافتراضي 32، والحد 65500) | [[ping -n 1 -l 1500 127.0.0.1]] طبع [[Pinging 127.0.0.1 with 1500 bytes of data:]] و [[bytes=1500]] |
+| [[ping -f]] | ممنوع الباكت يتقسم في الطريق (Don't Fragment) | مع [[-l]] بيكشف أكبر باكت الطريق بيستحمله (MTU): [[ping -n 1 -f -l 1472 127.0.0.1]] رد عادي. على طريق حقيقي MTU بتاعه 1500، [[-l 1473]] بيطلّع [[Packet needs to be fragmented but DF set.]] (من الوثائق: الجهاز نفسه مفيهوش حد 1500). و [[-f]] لـ IPv4 بس: [[ping -n 1 -f ::1]] طلّع [[Ping request could not find host ::1.]] |
+| [[ping -i]] | الـ TTL: أقصى عدد راوترات يعدّي عليها قبل ما يترمي | [[ping -n 1 -i 1 127.0.0.1]] رد عادي لأن مفيش راوتر في النص. على عنوان بعيد، [[-i 1]] بيرجّع [[TTL expired in transit]] من أول راوتر، وده بالظبط اللي tracert بيعمله وهو بيزوّد الرقم واحد واحد |
+| [[ping -w]] | استنى كل رد كام **millisecond** (الافتراضي 4000) | [[ping -n 1 -w 500 127.0.0.1]] رد عادي. على جهاز مش بيرد بيخلي كل محاولة نص ثانية بدل ٤ ثواني، فالسكربت اللي بيفحص 20 جهاز يخلص أسرع |
+| [[ping -4]] | استخدم IPv4 بس | [[ping -n 1 -4 localhost]] طبع [[Pinging lab-pc [127.0.0.1] with 32 bytes of data:]] |
+| [[ping -6]] | استخدم IPv6 بس | [[ping -n 1 -6 localhost]] طبع [[Pinging lab-pc [::1] with 32 bytes of data:]] و [[Reply from ::1: time<1ms]] (من غير [[TTL=]]: رد IPv6 شكله كده، فسكربت بيدوّر على [[TTL=]] هيفتكره فشل) |
+
+### tracert
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[tracert -d]] | متدوّرش على أسامي الراوترات، اكتب أرقام | [[tracert -d -h 3 -w 500 127.0.0.1]] طبع [[1    <1 ms    <1 ms    <1 ms  127.0.0.1]]. من غير [[-d]] نفس السطر طلع باسم من ملف [[hosts]]، وعلى طريق حقيقي البحث عن الأسامي بياخد ثواني لكل hop |
+| [[tracert -h]] | أقصى عدد hops (الافتراضي 30) | [[Tracing route to 127.0.0.1 over a maximum of 3 hops]] |
+| [[tracert -w]] | استنى كل رد كام ms | مع [[-w 500]] الـ hop اللي مبيردش ([[*]]) بياخد نص ثانية بدل ٤ |
+| [[tracert -4]] | IPv4 بس | [[tracert -4 -h 2 localhost]] طبع [[Tracing route to lab-pc [127.0.0.1]]] |
+| [[tracert -6]] | IPv6 بس | [[tracert -6 -h 2 localhost]] طبع [[Tracing route to lab-pc [::1]]] و [[1    <1 ms    <1 ms    <1 ms  lab-pc [::1]]] |
+| [[tracert -j]] | loose source route: عدّي على الراوترات دي في الطريق | [[tracert -j 127.0.0.1 -h 2 127.0.0.1]] طلّع [[1  General failure.]]، و [[tracert -6 -j 127.0.0.1 ::1]] طلّع [[The option -j is only supported for IPv4.]]. أغلب الراوترات بترفض source routing لأسباب أمان، فعمليًا مش هتستخدمه |
+
+---
+
 ## الخلاصة
 
 | عايز تعرف | اكتب | بص على |
@@ -982,6 +1019,48 @@ LAB-PC
 ~~~
 
 اسم الجهاز بس، بالحروف زي ما اتكتب. ([[systeminfo]] كتبه [[LAB-PC]] كابيتال، و [[whoami]] كتبه سمول، والتلاتة نفس الاسم.) و [[hostname]] نفس الأمر في لينكس والماك.
+
+---
+
+## ٤. switches الشكل والتفاصيل
+
+اتجربت في CMD على ويندوز 11 بيوزر محلي (مش في domain) من نافذة عادية. اسم الجهاز واليوزر اتكتبوا [[lab-pc\ali]]، وأرقام الـ SID اتبدّلت بأرقام وهمية بنفس الشكل.
+
+### systeminfo
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[systeminfo /fo]] | شكل الناتج: [[table]] أو [[list]] (الافتراضي) أو [[csv]] | [[systeminfo /fo csv]] طلّع سطرين بس: سطر عناوين [["Host Name","OS Name","OS Version","OS Manufacturer",...]] وسطر القيم. و [[/fo table]] طلّع 4 سطور (عناوين وخط وقيم عريضة جدًا). [[csv]] هو اللي يتفتح في Excel أو يتقرا في سكربت |
+| [[systeminfo /nh]] | من غير سطر العناوين، مع [[table]] أو [[csv]] بس | [[systeminfo /fo csv /nh]] طلّع سطر واحد: القيم بس. مفيد لما بتجمّع أجهزة كتير في ملف واحد بـ [[>>]]: العناوين مرة واحدة في الأول وبعدين كل جهاز سطر |
+
+### whoami
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[whoami /user]] | اسمك ومعاه الـ SID: الرقم اللي ويندوز بيعرفك بيه فعلًا | طبع [[USER INFORMATION]] وجدول فيه [[lab-pc\ali]] و [[S-1-5-21-1111111111-2222222222-3333333333-1001]]. آخر رقم (الـ RID) [[1001]] لأول يوزر اتعمل على الجهاز، و [[500]] للأدمن الأصلي. الصلاحيات في [[icacls]] بتتربط بالرقم ده، فلو مسحت اليوزر وعملته تاني بنفس الاسم مش هياخد صلاحياته القديمة |
+| [[whoami /fo]] | شكل الناتج: [[table]] و [[list]] و [[csv]] | [[whoami /user /fo csv]] طبع [["User Name","SID"]] وتحته [["lab-pc\ali","S-1-5-21-...-1001"]]، و [[/fo list]] طبع [[User Name: lab-pc\ali]] و [[SID:       S-1-5-21-...]] كل واحد في سطر |
+| [[whoami /nh]] | من غير سطر العناوين ([[table]] و [[csv]] بس) | [[whoami /user /fo csv /nh]] طبع سطر القيم بس، فـ [[for /f "tokens=2 delims=," %s in ('whoami /user /fo csv /nh') do @echo %~s]] بيطلّع الـ SID لوحده |
+| [[whoami /logonid]] | رقم الجلسة (logon session) اللي انت فيها دلوقتي | طبع [[S-1-5-5-0-123456]]. بيتغير كل مرة تعمل تسجيل دخول، فمفيد في اللوجات تفرّق بيه جلستين لنفس اليوزر |
+| [[whoami /upn]] | اسمك بشكل [[user@company.com]]: حسابات الدومين بس | [[ERROR: Unable to get User Principal Name (UPN) as the current logged-on user is not a domain user.]] |
+| [[whoami /fqdn]] | اسمك الكامل في Active Directory ([[CN=ali,OU=...,DC=company,DC=com]]): الدومين بس | [[ERROR: Unable to get Fully Qualified Distinguished Name (FQDN) as the current logged-on user is not a domain user.]] وكود 1. سكربت يعرف بيه هو على جهاز شركة ولا لأ |
+| [[whoami /claims]] | الـ claims (خصائص زي القسم والبلد) اللي سيرفر الدومين بيحطها في التوكن | طبع ولا حاجة وكود 0 على جهاز مش في دومين. بيفرق بس في شركات مفعّلة Dynamic Access Control (من الوثائق) |
+
+و [[whoami /groups]] و [[whoami /priv]] ليهم درس لوحدهم في وحدة اليوزرز والصلاحيات.
+
+---
+
+## ٥. [[msinfo32]]: نفس المعلومات بشباك وتقرير (من الوثائق)
+
+[[msinfo32]] هو شباك System Information: كل اللي في [[systeminfo]] وأكتر بكتير (الدرايفرات والأجهزة والـ IRQs والبرامج اللي بتشتغل مع الويندوز). بيفتح شباك، فالـ switches من صفحة Microsoft Learn ومتشغّلتش في المعمل (والتقرير بيبقى فيه بيانات الجهاز كلها، فمتبعتهوش لحد غير الـ IT اللي محتاجه):
+
+| الـ switch | بيعمل إيه |
+|---|---|
+| [[msinfo32 /nfo]] | احفظ كل حاجة في ملف [[.nfo]] بيتفتح في نفس الشباك على أي جهاز: [[msinfo32 /nfo C:\lab\pc.nfo]]. ده اللي بيطلبه منك الدعم الفني |
+| [[msinfo32 /categories]] | اختار أقسام بعينها بدل الكل (أسرع بكتير)، بـ [[+]] و [[-]]: [[msinfo32 /nfo C:\lab\sum.nfo /categories +SystemSummary]] |
+| [[msinfo32 /showcategories]] | اعرض أسامي الأقسام اللي ينفع تكتبها في [[/categories]] |
+| [[msinfo32 /report]] | نفس الفكرة بس ملف نص عادي: [[msinfo32 /report C:\lab\pc.txt]] |
+
+ولو عايز نص في الكونسول على طول: [[systeminfo]] (فوق)، أو [[driverquery]] للدرايفرات (درس pnputil و driverquery).
 
 ---
 
@@ -1432,8 +1511,11 @@ tzutil /l | find /c "("
 146
 ~~~
 
-- [[tzutil /g]] (get): الـ ID بتاع المنطقة. مفيش سطر جديد في آخره، فاللي بعده بيلزق فيه لو مكتبتش [[echo.]].
-- [[tzutil /l]] (list): كل المناطق، كل واحدة سطرين: الاسم اللي بيظهر وتحته الـ ID:
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[tzutil /g]] | get: الـ ID بتاع المنطقة الحالية | (اتشغّل فعلًا) طبع [[Egypt Standard Time]]، ومفيش سطر جديد في آخره، فاللي بعده بيلزق فيه لو مكتبتش [[echo.]] |
+| [[tzutil /l]] | list: كل المناطق، كل واحدة سطرين (الاسم اللي بيظهر وتحته الـ ID) | (اتشغّل فعلًا) [[tzutil /l \| find /c "("]] عدّ 146 منطقة، وجزء من الناتج تحت الجدول |
+| [[tzutil /s]] | set: غيّر منطقة الجهاز | من الوثائق: [[tzutil /s "Egypt Standard Time"]]، ومعاه [[_dstoff]] في آخر الـ ID بيقفل التوقيت الصيفي. بيغيّر الجهاز كله فمتجرّبش هنا |
 
 ~~~text الناتج (اتشغّل فعلًا: tzutil /l، جزء)
 (UTC+02:00) Cairo
@@ -1442,7 +1524,7 @@ Egypt Standard Time
 (UTC+02:00) Chisinau
 ~~~
 
-- [[tzutil /s "Egypt Standard Time"]] (set) بيغيّر منطقة الجهاز كله: محتاج Admin، ومن الوثائق بس هنا. و [[_dstoff]] في آخر الـ ID بيقفل التوقيت الصيفي.
+- [[tzutil /s]] محتاج Admin.
 - switch غلط: [[TZUTIL: Invalid command line parameter /x.]] وكود 87.
 
 ---

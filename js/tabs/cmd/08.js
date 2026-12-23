@@ -559,6 +559,38 @@ The operation completed successfully.
 
 ---
 
+## ٦. setx بيقرا القيمة من ملف أو من الريجستري
+
+setx مش بس [[الاسم القيمة]]: يقدر يطلّع القيمة من ملف نصي (سطر كذا، كلمة كذا) أو من قيمة في الريجستري. اتجرّب على متغيرات معمل اسمها كلها بيبدأ بـ [[LAB_COURSE_]] ومفتاح [[HKCU\Software\LabCourse]]، واتمسحوا كلهم في الآخر بـ [[reg delete]]، وعلى ملف [[app.cfg]] ده:
+
+~~~text app.cfg
+name shop-api
+version 2.4.1
+port 3000
+db host=127.0.0.1,user=lab
+~~~
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[setx /f]] | الملف اللي هتقرا منه، ومعاه لازم [[/a]] أو [[/r]] أو [[/x]] | [[setx /f app.cfg]] لوحده مش كفاية: لازم تقوله أنهي حتة |
+| [[setx /x]] | اعرض الملف بإحداثيات كل كلمة، من غير ما تحفظ حاجة | [[setx /f app.cfg /x]] طبع [[(0,0 name)(0,1 shop-api)]] و [[(1,0 version)(1,1 2.4.1)]] و [[(2,0 port)(2,1 3000)]]: السطر الأول رقمه **0** مش 1، والكلمة الأولى 0. شغّله الأول دايمًا عشان تعرف الأرقام |
+| [[setx /a]] | خد الكلمة اللي في السطر [[x]] والمكان [[y]] بالظبط | [[setx LAB_COURSE_VER /f app.cfg /a 1,1]] طبع [[Extracted value: 2.4.1.]] و [[SUCCESS: Specified value was saved.]]، و [[reg query HKCU\Environment /v LAB_COURSE_VER]] لقاه [[2.4.1]] |
+| [[setx /r]] | زي [[/a]] بس الإحداثيات من مكان كلمة بتدوّر عليها | [[setx LAB_COURSE_PORT /f app.cfg /r 0,1 port]]: لقى [[port]]، ونفس السطر (0) والكلمة اللي بعدها (1)، فحفظ [[3000]]. أحسن من [[/a]] لو ترتيب السطور بيتغير. ولو الكلمة مش موجودة: [[ERROR: Coordinates (0,1) do not exist or specified text not found.]] وكود 1 |
+| [[setx /d]] | فواصل زيادة غير المسافة والـ tab | من غيره [[host=127.0.0.1,user=lab]] كلمة واحدة [[(3,1 ...)]]. بـ [[/x /d "=,"]] اتقسمت [[(3,1 host)(3,2 127.0.0.1)(3,3 user)(3,4 lab)]]، و [[setx LAB_COURSE_DBUSER /f app.cfg /a 3,4 /d "=,"]] حفظ [[lab]] |
+| [[setx /k]] | خد القيمة من الريجستري: المسار كامل وآخره اسم القيمة | بعد [[reg add HKCU\Software\LabCourse /v Channel /d stable /f]]، [[setx LAB_COURSE_CH /k HKEY_CURRENT_USER\Software\LabCourse\Channel]] طبع [[Extracted value: "stable".]] واتحفظ [[stable]]. المسار لازم مكتوب [[HKEY_CURRENT_USER]] بالاسم الطويل |
+| [[setx /m]] | احفظ للجهاز كله ([[HKLM]]) مش لليوزر بس | من نافذة عادية [[setx LAB_COURSE_M test /m]] طلّع [[ERROR: Access to the registry path is denied.]] وكود 1، ومتحفظش حاجة. محتاج نافذة أدمن |
+
+ليه ده مفيد؟ سكربت تسطيب ممكن يقرا رقم النسخة من ملف الإعدادات ويحفظه متغير من غير ما تكتب [[for /f]]. بس افتكر إن setx بيكتب للنوافذ **الجديدة** بس، فالسكربت نفسه مش هيشوف المتغير؛ وجوه السكربت [[for /f]] و [[set]] أنسب.
+
+والمسح بعد التجربة (متغيرات اليوزر في [[HKCU\Environment]]):
+
+~~~cmd
+for %v in (LAB_COURSE_VER LAB_COURSE_PORT LAB_COURSE_DBUSER LAB_COURSE_CH) do reg delete HKCU\Environment /v %v /f
+reg delete HKCU\Software\LabCourse /f
+~~~
+
+---
+
 ## الخلاصة
 
 | عايز | الأمر | بيعيش قد إيه |
