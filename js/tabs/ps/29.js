@@ -396,7 +396,371 @@ Why       : البرنامج مش موجود: المهمة هتفشل (مسار 
 - [[truncated.xml]] هو شكل [[/TR]] اللي اتقسم غلط: [[WARN]].
 - [[spec.xml]] كمان [[WARN]]، بس لسبب تاني: [[C:\Program Files\Lab\app.exe]] مش موجود على الجهاز ده. على جهاز البرنامج متسطّب عليه هيطلع [[INFO]].
 - [[exists.xml]] برنامج موجود ومساره فيه مسافة: [[INFO]] مش [[WARN]].` },
-        { lvl: 'كبير', t: R`موديول [[SafeChange]]: أي تغيير بيرجع لوحده`, what: R`موديول فيه [[Invoke-SafeChange -Steps $steps -For 150]]: كل خطوة ليها [[do]] و [[undo]]، والخطوات بتتنفّذ بالترتيب وأول ما خطوة تفشل يرجّع اللي اتعمل بالعكس، وبعد المدة يرجّع الكل. فيه mutex بيمنع تشغيلين، ولوج UTF-8 فيه رقم العملية في كل سطر، وملف حالة بأوامر الرجوع بيتكتب قبل أي تغيير، و [[Invoke-SafeChange -Cleanup]] بيقرا الملف ده ويرجّع لو النافذة اتقفلت في النص، و [[-WhatIf]] بيطبع الخطة بس. من درس «تجربة أدمن بتغيّر الشبكة».`, done: R`في وضع المعمل (خطوات بتعمل وتمسح ملفات): التشغيل السليم بيرجّع كل حاجة، وفشل الخطوة ٢ بيرجّع الخطوة ١ بس وكود الخروج 1، وتشغيل تاني والأول شغّال بيرفض بكود 3، وقفل النافذة بـ [[Stop-Process]] على الأول وبعده [[-Cleanup]] بيرجّع كله، و [[Invoke-Pester]] على الموديول بيعدّي.`, ext: R`زوّد إنه يكتب الخطة ونتيجتها JSON عشان أداة تانية تقراها، وخطوات جاهزة للـ routes والـ DNS (بـ [[store=active]] دايمًا) مكتوبة من الوثائق وتتجرّب على جهاز تجارب أو VM بس.` },
+        { lvl: 'كبير', t: R`موديول [[SafeChange]]: أي تغيير بيرجع لوحده`, what: R`موديول فيه [[Invoke-SafeChange -Steps $steps -For 150]]: كل خطوة ليها [[do]] و [[undo]]، والخطوات بتتنفّذ بالترتيب وأول ما خطوة تفشل يرجّع اللي اتعمل بالعكس، وبعد المدة يرجّع الكل. فيه mutex بيمنع تشغيلين، ولوج UTF-8 فيه رقم العملية في كل سطر، وملف حالة بأوامر الرجوع بيتكتب قبل أي تغيير، و [[Invoke-SafeChange -Cleanup]] بيقرا الملف ده ويرجّع لو النافذة اتقفلت في النص، و [[-WhatIf]] بيطبع الخطة بس. من درس «تجربة أدمن بتغيّر الشبكة».`, done: R`في وضع المعمل (خطوات بتعمل وتمسح ملفات): التشغيل السليم بيرجّع كل حاجة، وفشل الخطوة ٢ بيرجّع الخطوة ١ بس وكود الخروج 1، وتشغيل تاني والأول شغّال بيرفض بكود 3، وقفل النافذة بـ [[Stop-Process]] على الأول وبعده [[-Cleanup]] بيرجّع كله، و [[Invoke-Pester]] على الموديول بيعدّي.`, ext: R`زوّد إنه يكتب الخطة ونتيجتها JSON عشان أداة تانية تقراها، وخطوات جاهزة للـ routes والـ DNS (بـ [[store=active]] دايمًا) مكتوبة من الوثائق وتتجرّب على جهاز تجارب أو VM بس.`, sol: R`**التصميم في سطور:**
+
+- كل خطوة hashtable فيها [[name]] و [[do]] و [[undo]].
+- الخطوات بتتنفّذ بالترتيب. أول ما واحدة تفشل، أو المدة تخلص، أو حد يدوس Ctrl+C، الـ [[finally]] بيرجّع اللي اتعمل بالعكس.
+- **ملف الحالة** بيتكتب **قبل** كل [[do]]، وفيه أوامر الرجوع كنص. لو العملية اتقتلت ([[finally]] مش بيشتغل)، [[-Cleanup]] بيقراه ويرجّع.
+- **mutex** بيمنع تشغيلين مع بعض.
+- **لوج** UTF-8، ورقم العملية في كل سطر.
+- الموديول بيرجّع object ([[Status]] و [[Applied]])، وسكربت صغير بيحوّله لكود خروج. الموديول نفسه ميقدرش يعمل [[exit]]، لأن ده بيقفل الشل اللي استورده.
+
+~~~powershell SafeChange/SafeChange.psm1
+# SafeChange: نفّذ خطوات ليها do و undo، ورجّعهم لوحدك بعد مدة أو لو حاجة فشلت
+Set-StrictMode -Version Latest
+
+function Write-SafeLog {
+    param([string]$Path, [string]$Message)
+    $line = '{0:HH:mm:ss} [{1}] {2}' -f (Get-Date), $PID, $Message
+    # Write-Verbose مش output: لو طلع في الـ pipeline كان هيتلزق في نتيجة Invoke-SafeChange
+    Write-Verbose $line
+    Add-Content -LiteralPath $Path -Value $line -Encoding UTF8
+}
+
+function Save-SafeState {
+    param([string]$Path, [object[]]$Steps)
+    # أوامر الرجوع كنص: الـ scriptblock مبيتحفظش في JSON، النص بيتحفظ
+    $data = @($Steps | ForEach-Object { [pscustomobject]@{ name = $_.name; undo = $_.undo.ToString() } })
+    ConvertTo-Json -InputObject $data -Depth 3 | Set-Content -LiteralPath $Path -Encoding UTF8
+}
+
+function Undo-SafeSteps {
+    param([object[]]$Steps, [string]$LogPath)
+    for ($i = $Steps.Count - 1; $i -ge 0; $i--) {
+        $s = $Steps[$i]
+        Write-SafeLog $LogPath "undo: $($s.name)"
+        try {
+            $sb = if ($s.undo -is [scriptblock]) { $s.undo } else { [scriptblock]::Create($s.undo) }
+            & $sb
+        } catch { Write-SafeLog $LogPath "undo failed: $($_.Exception.Message)" }
+    }
+}
+
+function Invoke-SafeChange {
+    [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Run')]
+    param(
+        [Parameter(ParameterSetName = 'Run', Mandatory)][hashtable[]]$Steps,
+        [Parameter(ParameterSetName = 'Run')][int]$For = 150,
+        [Parameter(ParameterSetName = 'Cleanup', Mandatory)][switch]$Cleanup,
+        [string]$StateFile = (Join-Path $PWD 'safechange.state.json'),
+        [string]$LogPath = (Join-Path $PWD 'safechange.log'),
+        [string]$MutexName = 'Local\safechange-lab'
+    )
+    # المسارات كاملة من الأول: لو حد عمل cd جوه خطوة، الملفات متتوهش
+    $StateFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($StateFile)
+    $LogPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LogPath)
+
+    if ($Cleanup) {
+        if (-not (Test-Path -LiteralPath $StateFile)) {
+            Write-SafeLog $LogPath 'cleanup: no state file, nothing to revert'
+            return [pscustomobject]@{ Status = 'Clean'; Reverted = 0 }
+        }
+        # 5.1: ConvertFrom-Json بيطلّع الـ array كـ object واحد، و ForEach-Object بيفكّه عناصر في النسختين
+        $saved = @(Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ })
+        Write-SafeLog $LogPath "cleanup: state file has $($saved.Count) step(s) from a run that did not finish"
+        Undo-SafeSteps -Steps $saved -LogPath $LogPath
+        Remove-Item -LiteralPath $StateFile
+        Write-SafeLog $LogPath 'cleanup: done'
+        return [pscustomobject]@{ Status = 'CleanedUp'; Reverted = $saved.Count }
+    }
+
+    if ($WhatIfPreference) {
+        foreach ($s in $Steps) { $null = $PSCmdlet.ShouldProcess($s.name, 'do') }
+        $null = $PSCmdlet.ShouldProcess("$($Steps.Count) step(s)", "revert after $For s")
+        return [pscustomobject]@{ Status = 'WhatIf'; Applied = 0 }
+    }
+
+    $mutex = New-Object System.Threading.Mutex($false, $MutexName)
+    $got = $false
+    try { $got = $mutex.WaitOne(0) }
+    catch [System.Threading.AbandonedMutexException] {
+        # اللي كان ماسكه مات من غير ما يسيبه: إحنا بقينا الماسكين
+        $got = $true
+        Write-SafeLog $LogPath 'previous run died while holding the mutex: run -Cleanup if it left changes'
+    }
+    if (-not $got) {
+        Write-SafeLog $LogPath 'another run is active: refusing to start a second one'
+        $mutex.Dispose()
+        return [pscustomobject]@{ Status = 'Busy'; Applied = 0 }
+    }
+
+    # ::new() مش New-Object: @($x) على List معمولة بـ New-Object بيرمي "Argument types do not match"
+    $done = [System.Collections.Generic.List[object]]::new()
+    $status = 'Reverted'
+    try {
+        Write-SafeLog $LogPath "start: $($Steps.Count) step(s), revert after $For s"
+        foreach ($s in $Steps) {
+            # ملف الحالة قبل التغيير: لو العملية اتقتلت جوه do، الـ undo بتاعها محفوظ
+            Save-SafeState -Path $StateFile -Steps (@($done) + $s)
+            Write-SafeLog $LogPath "do: $($s.name)"
+            & $s.do
+            $done.Add($s)
+        }
+        Write-SafeLog $LogPath "applied $($done.Count) step(s); reverting in $For s (Ctrl+C reverts now)"
+        Start-Sleep -Seconds $For
+    } catch {
+        $status = 'Failed'
+        Write-SafeLog $LogPath "FAILED: $($_.Exception.Message)"
+    } finally {
+        Undo-SafeSteps -Steps @($done) -LogPath $LogPath
+        Remove-Item -LiteralPath $StateFile -ErrorAction SilentlyContinue
+        Write-SafeLog $LogPath 'reverted'
+        $mutex.ReleaseMutex(); $mutex.Dispose()
+    }
+    [pscustomobject]@{ Status = $status; Applied = $done.Count }
+}
+
+Export-ModuleMember -Function Invoke-SafeChange
+~~~
+
+~~~powershell SafeChange/SafeChange.psd1
+@{
+    RootModule        = 'SafeChange.psm1'
+    ModuleVersion     = '0.1.0'
+    GUID              = '5d2f6c1e-8a4b-4f0e-9c3a-1b7e2d4a6f10'
+    Author            = 'student'
+    Description       = 'Run steps with do/undo and revert them automatically.'
+    PowerShellVersion = '5.1'
+    FunctionsToExport = @('Invoke-SafeChange')
+}
+~~~
+
+~~~powershell run-safe.ps1
+# غلاف بيحوّل نتيجة Invoke-SafeChange لكود خروج: 0 تمام، 1 خطوة فشلت، 3 فيه تشغيل تاني
+param([int]$For = 5, [int]$FailStep = 0, [switch]$Cleanup)
+Import-Module (Join-Path $PSScriptRoot 'SafeChange') -Force
+$labDir = (Get-Location).Path
+if ($Cleanup) { $r = Invoke-SafeChange -Cleanup -Verbose; "result: $($r.Status), reverted $($r.Reverted)"; exit 0 }
+# خطوات المعمل: كل خطوة بتعمل ملف علامة وبتمسحه. المسار جوه نص الـ undo عشان يتحفظ في ملف الحالة
+$steps = foreach ($n in 1..3) {
+    $mark = Join-Path $labDir "step$n.on"
+    $fail = ($n -eq $FailStep)
+    @{
+        name = "step $n"
+        do   = [scriptblock]::Create("if ($__bt$$fail) { throw 'step $n failed on purpose' }; New-Item -ItemType File -Path '$mark' -Force | Out-Null")
+        undo = [scriptblock]::Create("Remove-Item -LiteralPath '$mark' -ErrorAction SilentlyContinue")
+    }
+}
+$r = Invoke-SafeChange -Steps $steps -For $For
+"result: $($r.Status), applied $($r.Applied)"
+switch ($r.Status) { 'Busy' { exit 3 } 'Failed' { exit 1 } default { exit 0 } }
+~~~
+
+**قرارات في الكود:**
+
+- **[[undo]] بيتحفظ كنص** ([[$_.undo.ToString()]])، لأن الـ scriptblock مبيتحفظش في JSON. عشان كده في [[run-safe.ps1]] الخطوات معمولة بـ [[[scriptblock]::Create("...'$mark'...")]]: المسار بيتكتب **جوه** النص. لو كتبت [[{ Remove-Item $mark }]]، النص المحفوظ هيبقى [[$mark]]، ومحدش هيعرف قيمته وقت [[-Cleanup]].
+- **ملف الحالة فيه الخطوة اللي لسه هتتعمل** ([[@($done) + $s]]). لو العملية اتقتلت **جوه** [[do]]، الـ undo بتاعها محفوظ. عشان كده الـ undo لازم يستحمل إن الحاجة متعملتش أصلًا ([[-ErrorAction SilentlyContinue]]).
+- **[[GetUnresolvedProviderPathFromPSPath]]:** المسارات بتتحسب مرة واحدة في الأول، فلو خطوة عملت [[cd]]، الملفات متتوهش.
+- **[[AbandonedMutexException]]:** بيحصل لو اللي ماسك الـ mutex مات وفيه عملية تانية لسه فاتحاه. ساعتها إحنا بقينا الماسكين، بس اللي مات ممكن يكون ساب تغييرات، فاللوج بيقول [[-Cleanup]].
+- **[[$WhatIfPreference]] و [[ShouldProcess]]:** [[SupportsShouldProcess]] بيدّي [[-WhatIf]] ببلاش، و [[ShouldProcess]] بيطبع [[What if: ...]] لكل خطوة من غير ما ينفّذ.
+- **[[Write-Verbose]] للوج مش output:** أول نسخة كانت بتطلّع السطر عادي، فكان بيتلزق في نتيجة الفانكشن ([[$r]] بقى array من سطور ومعاهم الـ object).
+
+**فخين اتكشفوا وأنا بجرّب:**
+
+1. **[[@($x)]] على List معمولة بـ [[New-Object]]:**
+
+~~~powershell
+$a = New-Object System.Collections.Generic.List[object]
+try { @($a).Count } catch { "New-Object: $($_.Exception.Message)" }
+$b = [System.Collections.Generic.List[object]]::new()
+try { @($b).Count } catch { "::new(): $($_.Exception.Message)" }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+New-Object: Argument types do not match
+0
+~~~
+
+   أول تشغيل للموديول وقع في كل مرة بـ [[FAILED: Argument types do not match]] قبل أول خطوة. الحل [[::new()]].
+
+2. **[[ConvertFrom-Json]] في 5.1 بيطلّع الـ array كـ object واحد.** [[@(... | ConvertFrom-Json)]] بقى array فيه عنصر واحد (الـ array كله)، و [[-Cleanup]] قال [[state file has 1 step(s)]] وحاول يرجّع [[step 1 step 2 step 3]] كخطوة واحدة. التست الخامس مسكها في 5.1 ([[Expected 2, but got 1.]]). الحل [[| ForEach-Object { $_ }]] قبل الـ [[@()]]: بيفكّ الـ array لعناصر في النسختين.
+
+**التجربة:**
+
+~~~powershell demo-safe.ps1
+$sh = if ($PSVersionTable.PSVersion.Major -ge 7) { 'pwsh' } else { 'powershell' }
+'===== ١. تشغيل سليم (-For 2)'
+& $sh -NoProfile -File .\run-safe.ps1 -For 2; "exit=$LASTEXITCODE  علامات فاضلة: $(@(Get-ChildItem *.on).Count)"
+'===== ٢. الخطوة ٢ بتفشل'
+& $sh -NoProfile -File .\run-safe.ps1 -For 2 -FailStep 2; "exit=$LASTEXITCODE  علامات فاضلة: $(@(Get-ChildItem *.on).Count)"
+'===== ٣. -WhatIf'
+Import-Module .\SafeChange -Force
+$steps = @(@{ name = 'step 1'; do = { 'x' }; undo = { 'y' } }, @{ name = 'step 2'; do = { 'x' }; undo = { 'y' } })
+Invoke-SafeChange -Steps $steps -For 150 -WhatIf | Format-List | Out-String
+Remove-Module SafeChange
+'===== ٤. تشغيل تاني والأول شغّال، وبعدين الأول اتقتل'
+Remove-Item safechange.log -ErrorAction SilentlyContinue
+$first = Start-Process $sh -ArgumentList '-NoProfile', '-File', "$PWD\run-safe.ps1", '-For', '60' -PassThru -WindowStyle Hidden
+$deadline = (Get-Date).AddSeconds(20)
+while ((Get-Date) -lt $deadline -and -not ((Test-Path safechange.log) -and (Select-String -Path safechange.log -Pattern 'applied' -Quiet))) { Start-Sleep -Milliseconds 300 }
+& $sh -NoProfile -File .\run-safe.ps1 -For 1; "التاني: exit=$LASTEXITCODE"
+Stop-Process -Id $first.Id; $first.WaitForExit()
+"الأول اتقتل. علامات فاضلة: $(@(Get-ChildItem *.on).Count)  ملف الحالة موجود: $(Test-Path safechange.state.json)"
+& $sh -NoProfile -File .\run-safe.ps1 -Cleanup
+"بعد -Cleanup: علامات فاضلة: $(@(Get-ChildItem *.on).Count)  ملف الحالة موجود: $(Test-Path safechange.state.json)"
+& $sh -NoProfile -File .\run-safe.ps1 -For 1 | Select-Object -Last 1; "تشغيل جديد بعد كده: exit=$LASTEXITCODE"
+'===== اللوج (آخر ١٢ سطر، رقم العملية في كل سطر)'
+Get-Content safechange.log -Encoding UTF8 | Select-Object -Last 12
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+===== ١. تشغيل سليم (-For 2)
+result: Reverted, applied 3
+exit=0  علامات فاضلة: 0
+===== ٢. الخطوة ٢ بتفشل
+result: Failed, applied 1
+exit=1  علامات فاضلة: 0
+===== ٣. -WhatIf
+What if: Performing the operation "do" on target "step 1".
+What if: Performing the operation "do" on target "step 2".
+What if: Performing the operation "revert after 150 s" on target "2 step(s)".
+
+Status  : WhatIf
+Applied : 0
+
+===== ٤. تشغيل تاني والأول شغّال، وبعدين الأول اتقتل
+result: Busy, applied 0
+التاني: exit=3
+الأول اتقتل. علامات فاضلة: 3  ملف الحالة موجود: True
+VERBOSE: 01:13:23 [40024] cleanup: state file has 3 step(s) from a run that did not finish
+VERBOSE: 01:13:23 [40024] undo: step 3
+VERBOSE: 01:13:23 [40024] undo: step 2
+VERBOSE: 01:13:23 [40024] undo: step 1
+VERBOSE: 01:13:23 [40024] cleanup: done
+result: CleanedUp, reverted 3
+بعد -Cleanup: علامات فاضلة: 0  ملف الحالة موجود: False
+result: Reverted, applied 3
+تشغيل جديد بعد كده: exit=0
+===== اللوج (آخر ١٢ سطر، رقم العملية في كل سطر)
+01:13:23 [40024] undo: step 2
+01:13:23 [40024] undo: step 1
+01:13:23 [40024] cleanup: done
+01:13:23 [42596] start: 3 step(s), revert after 1 s
+01:13:23 [42596] do: step 1
+01:13:23 [42596] do: step 2
+01:13:23 [42596] do: step 3
+01:13:23 [42596] applied 3 step(s); reverting in 1 s (Ctrl+C reverts now)
+01:13:24 [42596] undo: step 3
+01:13:24 [42596] undo: step 2
+01:13:24 [42596] undo: step 1
+01:13:24 [42596] reverted
+~~~
+
+في 5.1 كل الأجزاء طلعت نفس النتيجة ونفس أكواد الخروج.
+
+**قراية الجزء ٤:**
+
+- **التشغيل التاني** رفض بكود 3، والأول لسه شغّال وماسك الـ mutex.
+- **[[Stop-Process]] على الأول:** الـ [[finally]] مااشتغلش، فالعلامات التلاتة فضلت، وملف الحالة فضل. وده نفس اللي بيحصل لو النافذة اتقفلت بالـ X في النص.
+- **[[-Cleanup]]** قرا ملف الحالة، ورجّع التلاتة بالعكس، ومسح الملف.
+- **التشغيل الجديد** مسك الـ mutex عادي (كود 0). لما العملية ماتت، ويندوز قفل الـ handle بتاعها، ومكانش فيه حد تاني فاتح الـ mutex، فاختفى. فالـ mutex بيحمي من تشغيلين **مع بعض** بس. اللي بيحمي من اللي اتساب ورا هو ملف الحالة.
+
+**الاختبارات** (Pester 6.3.0، الصيغة نفسها بتاعة Pester 5 اللي في الكورس: [[Should -Be]]). ويندوز جاي معاه Pester 3.4.0 بس، فـ Pester الجديد اتنزّل في فولدر جنب المشروع، من غير [[Install-Module]] ومن غير ما يتسطّب على الجهاز:
+
+~~~powershell
+Save-Module Pester -Path .\modules -Repository PSGallery
+Import-Module .\modules\Pester -Force
+Invoke-Pester -Path .\SafeChange.Tests.ps1 -Output Detailed
+~~~
+
+~~~powershell SafeChange.Tests.ps1
+BeforeAll {
+    Import-Module (Join-Path $PSScriptRoot 'SafeChange') -Force
+    function New-LabSteps([string]$Dir, [int]$FailStep = 0) {
+        foreach ($n in 1..3) {
+            $mark = Join-Path $Dir "step$n.on"
+            $fail = ($n -eq $FailStep)
+            @{
+                name = "step $n"
+                do   = [scriptblock]::Create("if ($__bt$$fail) { throw 'boom' }; New-Item -ItemType File -Path '$mark' -Force | Out-Null")
+                undo = [scriptblock]::Create("Remove-Item -LiteralPath '$mark' -ErrorAction SilentlyContinue")
+            }
+        }
+    }
+}
+
+Describe 'Invoke-SafeChange' {
+    BeforeEach {
+        $dir = Join-Path $TestDrive ([guid]::NewGuid())
+        New-Item -ItemType Directory $dir | Out-Null
+        $common = @{ StateFile = "$dir\state.json"; LogPath = "$dir\log.txt"; MutexName = "Local\sc-test-$([guid]::NewGuid())" }
+    }
+
+    It 'applies every step, then reverts every step' {
+        $r = Invoke-SafeChange -Steps (New-LabSteps $dir) -For 0 @common
+        $r.Status | Should -Be 'Reverted'
+        $r.Applied | Should -Be 3
+        Get-ChildItem $dir -Filter *.on | Should -BeNullOrEmpty
+        Test-Path "$dir\state.json" | Should -BeFalse
+    }
+
+    It 'when step 2 fails, reverts step 1 only' {
+        $r = Invoke-SafeChange -Steps (New-LabSteps $dir -FailStep 2) -For 0 @common
+        $r.Status | Should -Be 'Failed'
+        $r.Applied | Should -Be 1
+        $log = Get-Content "$dir\log.txt"
+        $log -match 'undo: step 1' | Should -Not -BeNullOrEmpty
+        $log -match 'undo: step 2' | Should -BeNullOrEmpty
+    }
+
+    It '-WhatIf changes nothing' {
+        $r = Invoke-SafeChange -Steps (New-LabSteps $dir) -For 0 -WhatIf @common
+        $r.Status | Should -Be 'WhatIf'
+        Get-ChildItem $dir -Filter *.on | Should -BeNullOrEmpty
+    }
+
+    It 'refuses a second run while the mutex is held' {
+        $m = New-Object System.Threading.Mutex($true, $common.MutexName)
+        try {
+            # الـ mutex بيتمسك تاني عادي من نفس الـ thread، فالمحاولة التانية من عملية تانية (Start-Job)
+            $job = Start-Job -ScriptBlock {
+                param($mod, $steps, $common)
+                Import-Module $mod -Force
+                (Invoke-SafeChange -Steps $steps -For 0 @common).Status
+            } -ArgumentList (Join-Path $PSScriptRoot 'SafeChange'), (New-LabSteps $dir), $common
+            Receive-Job $job -Wait -AutoRemoveJob | Should -Be 'Busy'
+        } finally { $m.ReleaseMutex(); $m.Dispose() }
+    }
+
+    It '-Cleanup reverts what a killed run left behind' {
+        New-Item -ItemType File "$dir\step1.on", "$dir\step2.on" | Out-Null
+        $left = @(
+            [pscustomobject]@{ name = 'step 1'; undo = "Remove-Item -LiteralPath '$dir\step1.on'" }
+            [pscustomobject]@{ name = 'step 2'; undo = "Remove-Item -LiteralPath '$dir\step2.on'" }
+        )
+        ConvertTo-Json -InputObject $left | Set-Content "$dir\state.json"
+        $r = Invoke-SafeChange -Cleanup @common
+        $r.Status | Should -Be 'CleanedUp'
+        $r.Reverted | Should -Be 2
+        Get-ChildItem $dir -Filter *.on | Should -BeNullOrEmpty
+        Test-Path "$dir\state.json" | Should -BeFalse
+    }
+}
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (و 5.1: 5 من 5 بعد إصلاح ConvertFrom-Json)
+Pester v6.3.0
+
+Running tests from 1 files.
+
+Running tests from 'C:\Users\student\lab\SafeChange.Tests.ps1'
+Describing Invoke-SafeChange
+  [+] applies every step, then reverts every step 372ms
+  [+] when step 2 fails, reverts step 1 only 104ms
+What if: Performing the operation "do" on target "step 1".
+What if: Performing the operation "do" on target "step 2".
+What if: Performing the operation "do" on target "step 3".
+What if: Performing the operation "revert after 0 s" on target "3 step(s)".
+  [+] -WhatIf changes nothing 14ms
+  [+] refuses a second run while the mutex is held 463ms
+  [+] -Cleanup reverts what a killed run left behind 112ms
+Tests completed in 1.81s
+Tests Passed: 5, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
+~~~
+
+- كل تست بفولدر جديد تحت [[$TestDrive]] (Pester بيمسحه بعدها)، و mutex باسم جديد، فالتستات متأثرش في بعض.
+- تست الـ mutex بيمسكه في التست نفسه، ويجرّب من **عملية تانية** ([[Start-Job]]). الـ mutex بيتمسك تاني عادي من نفس الـ thread، فلو جرّبت من نفس العملية كان هيعدّي غلط.
+- تست [[-Cleanup]] بيبني ملف الحالة بإيده، زي اللي بتسيبه عملية اتقتلت.` },
         { lvl: 'كبير', t: R`[[win-doctor.ps1]]: تقرير تشخيص لجهاز ويندوز`, what: R`سكربت قراية بس بيطلّع تقرير HTML و JSON: النسخ (PowerShell و Git Bash و node)، وأدمن ولا لأ، وحالة Smart App Control من الـ registry، ومسارات سطح المكتب والمستندات الحقيقية، وأكتر ٥ عمليات فاتحة UDP sockets، ومهام Task Scheduler اللي مسارها فيه مسافة ومش متنصّص، وآخر ٥ أحداث Code Integrity برقمها. وكل قسم بيقول [[OK]] أو [[WARN]] وجملة «تعمل إيه». من كل دروس الوحدة.`, done: R`بيشتغل في أقل من ٢٠ ثانية من غير أدمن، ومبيغيّرش حاجة (تتأكد بإن [[Get-ChildItem -Recurse]] على فولدر المشروع بس فيه ملفات جديدة)، والـ HTML بيفتح في المتصفح، و JSON بيتقري بـ [[ConvertFrom-Json]]، ولو قسم فشل (مثلًا مفيش صلاحية لـ log) بيكتب السبب ويكمّل.`, ext: R`خليه يقارن تقريرين (النهارده وامبارح) ويطبع اللي اتغيّر بس، وابعته لزميل يشغّله على جهازه ويرجّعلك الـ JSON بدل ما تسأله ٢٠ سؤال.` },
         { lvl: 'فكرة', t: R`اختبار واجهة لبرنامجك انت`, what: R`لو عندك برنامج ويندوز (WinForms أو WPF أو أي حاجة): اكتب اختبار بـ UI Automation بيفتحه، ويدوس على الزراير المهمة، ويقرا النص اللي ظهر، ويقفله بـ [[CloseMainWindow()]]، ويكتب النتيجة. انت اللي بتختار السيناريوهات.`, done: R`عندك ٣ سيناريوهات على الأقل بتتشغّل بأمر واحد، وكل واحد بيطبع [[PASS]] أو [[FAIL]] مع السبب، والبرنامج بيتقفل في الآخر حتى لو سيناريو فشل (try و finally).`, ext: R`شغّله في GitHub Actions على [[windows-latest]] بعد كل build، وصوّر الشاشة لما سيناريو يفشل وارفعها كـ artifact.` },
       ],
