@@ -6669,6 +6669,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash) + pwsh 7"
  },
+ "docker|docker pause: شغل طويل والجهاز بيسخن": {
+  "hash": "f260e984c36b",
+  "date": "2026-12-23",
+  "on": "Windows 11: Docker Desktop ubuntu:24.04 + Git Bash 5.3, nvidia-smi 621.47, pwsh 7.7.1, powershell 5.1; bash 5.2 in docker ubuntu:24.04"
+ },
  "docker|docker pull: TLS handshake timeout": {
   "hash": "64f2fd9619d8",
   "date": "2026-12-22",
