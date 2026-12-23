@@ -15040,9 +15040,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Get-NetAdapter": {
-  "hash": "3e9eb62dd0cc",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "2a1a23e81f2d",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|Get-NetIPAddress": {
   "hash": "9f9e17b7dba1",
@@ -15160,14 +15160,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|New-NetFirewallRule": {
-  "hash": "1db4d6a69504",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "04ae84ec2fcd",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|New-NetIPAddress (static IP)": {
-  "hash": "b9e67649e374",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "4d800a431299",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|New-SmbShare": {
   "hash": "5a9a2f1ddd0b",
@@ -15260,9 +15260,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Set-DnsClientServerAddress": {
-  "hash": "c73ad85c0a41",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "647a71933790",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|Set-LocalUser / Remove-LocalUser": {
   "hash": "bf2726315ca5",
@@ -15275,9 +15275,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Set-NetConnectionProfile": {
-  "hash": "7bbb7339627a",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "a0be6924be21",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|Set-PSReadLineOption -Colors": {
   "hash": "8747e601ef8f",
