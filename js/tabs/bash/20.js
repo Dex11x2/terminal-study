@@ -4,12 +4,472 @@ MORE("bash", [
       t: "المتغيرات والمدخلات",
       l: 3,
       projects: [
-        { lvl: 'صغير', t: R`بطاقة الجهاز بـ printf`, what: R`سكربت بيطبع جدول بعمودين متظبطين بـ [[printf '%-15s %s\n']]: اسم الجهاز واليوزر والـ IP والمساحة الفاضية والرام، وكل قيمة جاية من [[$( )]] في متغير. من دروس «VAR=value» و «printf».`, done: R`العمود التاني كله بادئ من نفس الخانة مهما طول الاسم، ومفيش قيمة فاضية، و [[shellcheck]] مبيشتكيش من تنصيص.` },
-        { lvl: 'صغير', t: R`اعمل فولدر بسؤال`, what: R`سكربت بيسأل اسم الفولدر بـ [[read -r -p]]، ولو الإجابة فاضية ياخد [[$__{NAME:-new-folder}]]، ويعمله بـ [[mkdir -p "$NAME"]]. من دروس «read» و «$__{VAR:-default}».`, done: R`اسم فيه مسافة زي [[my notes]] بيعمل فولدر واحد بالمسافة ([[ls -d "my notes"]] بيلاقيه)، و Enter فاضي بيعمل [[new-folder]]، و [[echo name | bash mk.sh]] شغال من غير ما تكتب.` },
-        { lvl: 'متوسط', t: R`mkproj.sh بالـ arguments`, what: R`[[mkproj.sh NAME [TYPE] ]] بيعمل مشروع: [[$1]] الاسم (لو مش موجود usage على stderr وكود 2)، و [[$__{2:-node}]] النوع، وبيكتب README بـ [[printf]] فيه الاسم والنوع والتاريخ. من دروس «$1 و $# و $@» و «printf» و «$__{VAR:-default}».`, done: R`[[bash mkproj.sh; echo $?]] بيطبع usage و 2، و [[bash mkproj.sh "my app"]] بيعمل فولدر واحد اسمه [[my app]] والنوع [[node]]، و [[bash mkproj.sh api python]] النوع [[python]].` },
-        { lvl: 'متوسط', t: R`render-config.sh`, what: R`سكربت بيحمّل [[.env]] بـ [[set -a]]، ويتأكد إن المتغيرات المطلوبة موجودة بـ [[: "$__{VAR:?}"]]، ويملى template بـ [[envsubst]] بقايمة صريحة، ويفحص الناتج بـ [[grep]] إن مفيش [[$__{]] فاضل. من آخر ٣ دروس.`, done: R`لو [[.env]] ناقصه متغير مطلوب بيقف برسالة فيها اسمه وكود 1 قبل ما يكتب ملف، و [[$host]] بتاع Nginx بيفضل زي ما هو، ولو فيه متغير في الـ template مش في القايمة بيطبع اسمه ويخرج بكود غير صفر.` },
-        { lvl: 'كبير', t: R`deploy-config.sh: إعداد بيتحدث بأمان`, what: R`سكربت أوله [[set -euo pipefail]] بياخد اسم البيئة [[$1]] ([[dev]] أو [[prod]]، وغير كده usage وكود 2)، ويحمّل [[.env.$1]] بـ [[set -a]]، ويتأكد من المتغيرات بـ [[:?]]، ويملى كل ملف في [[templates/]] بـ [[envsubst]] لملف مؤقت، ويقارنه بالموجود بـ [[diff -u]] (درس «diff»). لو مفيش فرق يطبع «مفيش تغيير» ومايلمسش حاجة، ولو فيه فرق ياخد نسخة [[.bak]] بالتاريخ ويبدّل، ويكتب كل ده في [[deploy-config.log]] بالوقت بـ [[printf]].`, done: R`التشغيل التاني ورا الأول بيطبع «مفيش تغيير» ومفيش [[.bak]] جديدة. غيّر قيمة في الـ .env وشغّله: الـ diff بيظهر والنسخة القديمة في [[.bak]]. متغير ناقص بيقف قبل ما أي ملف يتغير، و [[shellcheck]] نضيف.`, ext: R`زوّد خيار [[--check]] يطبع الـ diff بس من غير ما يبدّل، وأمر رجوع لآخر [[.bak]]، وتشغيل [[nginx -t]] على الناتج قبل ما يعتمده.` },
-        { lvl: 'فكرة', t: R`أداة بتسأل وتفتكر`, what: R`اعمل أداة لحاجة بتتكرر عندك وليها مدخلات: تجهيز فولدر لعميل، أو إعداد مشروع، أو ملف إعدادات لسيرفر. بتاخد الـ arguments لو موجودة، وتسأل بـ [[read]] عن الناقص، وتحفظ الإجابات في ملف [[.env]] عشان المرة الجاية متسألش تاني. انت اللي بتقرر الأسئلة.`, done: R`أول مرة بتسأل وتحفظ، والتانية بتشتغل من غير ولا سؤال، و [[--]] أو arguments بتغلب على المحفوظ، وأي سر (باسورد) بيتسأل بـ [[read -s]] ومبيظهرش على الشاشة.`, ext: R`زوّد [[--help]] و [[getopts]] لما توصل لوحدة «سكربت بيتكلم مع اليوزر»، وخلّي الملف المحفوظ صلاحياته 600 بـ [[chmod]].` },
+        { lvl: 'صغير', t: R`بطاقة الجهاز بـ printf`, what: R`سكربت بيطبع جدول بعمودين متظبطين بـ [[printf '%-15s %s\n']]: اسم الجهاز واليوزر والـ IP والمساحة الفاضية والرام، وكل قيمة جاية من [[$( )]] في متغير. من دروس «VAR=value» و «printf».`, done: R`العمود التاني كله بادئ من نفس الخانة مهما طول الاسم، ومفيش قيمة فاضية، و [[shellcheck]] مبيشتكيش من تنصيص.`, sol: R`~~~bash card.sh
+#!/usr/bin/env bash
+# card.sh: بطاقة الجهاز في عمودين
+HOST=$(hostname)
+ME=$(whoami)
+IP=$(hostname -I | awk '{print $1}')
+DISK_FREE=$(df -h / | awk 'NR==2 {print $4}')
+RAM=$(free -h | awk '/^Mem:/ {print $7 " free of " $2}')
+LABEL_W=15
+
+printf "%-$__{LABEL_W}s %s\n" "Host" "$HOST"
+printf "%-$__{LABEL_W}s %s\n" "User" "$ME"
+printf "%-$__{LABEL_W}s %s\n" "IP" "$__{IP:-no network}"
+printf "%-$__{LABEL_W}s %s\n" "Disk free (/)" "$DISK_FREE"
+printf "%-$__{LABEL_W}s %s\n" "RAM" "$RAM"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04 على شبكة lab بـ IP من عندنا 10.0.0.31، والسطر الأخير نفس السكربت والـ IP متشال عشان نجرّب «من غير شبكة»)
+$ bash card.sh
+Host            lab
+User            ali
+IP              10.0.0.31
+Disk free (/)   946G
+RAM             14Gi free of 15Gi
+$ shellcheck card.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+--- نفس السكربت على جهاز من غير شبكة (IP فاضي)
+$ sed 's/hostname -I/true/' card.sh | bash | grep IP
+IP              no network
+~~~
+
+**هتشوف إيه:** ٥ سطور، والعمود التاني كله بادئ من الخانة ١٧ مهما كان طول العنوان ([[Host]] أو [[Disk free (/)]])، و shellcheck نضيف (الكود 0)، ولما الـ IP فاضي بيكتب [[no network]] بدل سطر ناقص.
+
+**كل جزء بيعمل إيه:**
+- **كل قيمة في متغير من [[$( )]]:** الأوامر بتتجمّع فوق والطباعة تحت، فلو أمر طلع غلط بتشوفه في مكانه، ولو عايز تضيف سطر بتضيف متغير وسطر [[printf]].
+- **[[hostname -I | awk '{print $1}']]:** [[hostname -I]] بيطبع كل الـ IPs (ممكن يبقوا أكتر من واحد مع Docker أو VPN)، و awk بياخد الأول.
+- **[[df -h / | awk 'NR==2 {print $4}']]:** السطر التاني من [[df]] والعمود الرابع (Avail).
+- **[[free -h]] العمود السابع ([[available]]):** ده الرام اللي البرامج تقدر تاخده فعلًا، مش [[free]] (العمود الرابع) اللي بيبان صغير لأن لينكس بيستخدم الفاضي cache.
+- **[[LABEL_W=15]] و [[%-$__{LABEL_W}s]]:** العرض في متغير واحد. القالب بين double quotes عشان المتغير يتفك جوه، و [[$__{}]] لازمة عشان [[s]] اللي بعده مش جزء من الاسم.
+- **[[$__{IP:-no network}]]:** لو المتغير فاضي ياخد الكلام ده (درس «$__{VAR:-default}»).
+
+**الغلطة الشائعة:** تحط العناوين بالعربي ([[الجهاز]] و [[المساحة]]): [[printf]] بيعد bytes مش حروف، والحرف العربي ٢ bytes في UTF-8، فالعمود التاني بيبقى معووج. خلّي العناوين اللي محتاجة محاذاة English.
+
+~~~text اتشغّل فعلًا (من نفس التشغيلة، نفس الـ container: عنوان English وعنوان عربي بنفس القالب)
+$ printf '%-15s %s\n' 'Host' lab 'الجهاز' lab
+Host            lab
+الجهاز    lab
+~~~` },
+        { lvl: 'صغير', t: R`اعمل فولدر بسؤال`, what: R`سكربت بيسأل اسم الفولدر بـ [[read -r -p]]، ولو الإجابة فاضية ياخد [[$__{NAME:-new-folder}]]، ويعمله بـ [[mkdir -p "$NAME"]]. من دروس «read» و «$__{VAR:-default}».`, done: R`اسم فيه مسافة زي [[my notes]] بيعمل فولدر واحد بالمسافة ([[ls -d "my notes"]] بيلاقيه)، و Enter فاضي بيعمل [[new-folder]]، و [[echo name | bash mk.sh]] شغال من غير ما تكتب.`, sol: R`~~~bash mk.sh
+#!/usr/bin/env bash
+# mk.sh: بيسأل عن اسم الفولدر ويعمله
+read -r -p "Folder name [new-folder]: " NAME
+NAME="$__{NAME:-new-folder}"
+mkdir -p -- "$NAME"
+echo "created: $NAME"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04: أول جزء ترمنال bash واليوزر كتب «my notes» ومرة داس Enter بس، وبعده الفحص والتشغيل من pipe)
+--- في ترمنال: مرة باسم فيه مسافة، ومرة Enter فاضي
+$ cd /tmp/mkt
+$ bash ~/lab/mk.sh
+Folder name [new-folder]: my notes
+created: my notes
+$ bash ~/lab/mk.sh
+Folder name [new-folder]: 
+created: new-folder
+$ ls -d "my notes" new-folder
+my notes
+new-folder
+$ echo name | bash ~/lab/mk.sh; ls
+created: name
+my notes
+name
+new-folder
+$ shellcheck ~/lab/mk.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+~~~
+
+**هتشوف إيه:** فولدر واحد اسمه [[my notes]] بالمسافة، وفولدر [[new-folder]] من الإجابة الفاضية، و [[echo name |]] عمل [[name]] من غير ما يظهر سؤال، و shellcheck نضيف.
+
+**كل جزء بيعمل إيه:**
+- **[[read -r -p "Folder name [new-folder]: "]]:** السؤال فيه القيمة الافتراضية بين [[[ ]]] عشان اليوزر يعرف Enter هتعمل إيه. و [[-r]] عشان [[\]] متتاكلش.
+- **[[NAME="$__{NAME:-new-folder}"]]:** لو الإجابة فاضية ياخد الافتراضي.
+- **[[mkdir -p -- "$NAME"]]:** التنصيص بيخلّي [[my notes]] اسم واحد، و [[--]] عشان اسم بيبدأ بـ [[-]] ميبقاش option، و [[-p]] عشان مايشتكيش لو موجود.
+- **التشغيل من pipe:** [[read]] بيقرا من stdin أيًا كان مصدره، فالسكربت ينفع يتجرّب ويتشغّل من سكربت تاني. والسؤال مظهرش لأن [[-p]] بيطبع بس لو الإدخال من ترمنال.
+
+**الغلطة الشائعة:** [[mkdir $NAME]] من غير تنصيص: [[my notes]] بتعمل فولدرين [[my]] و [[notes]]، ولو اليوزر كتب [[*]] الشيل يفكها لأسامي الملفات اللي في الفولدر.
+
+~~~text اتشغّل فعلًا (من نفس التشغيلة، فولدر فيه a.txt و b.txt)
+$ NAME="my notes"; mkdir $NAME; NAME="*"; mkdir $NAME; ls
+mkdir: cannot create directory ‘a.txt’: File exists
+mkdir: cannot create directory ‘b.txt’: File exists
+mkdir: cannot create directory ‘my’: File exists
+mkdir: cannot create directory ‘notes’: File exists
+a.txt
+b.txt
+my
+notes
+~~~` },
+        { lvl: 'متوسط', t: R`mkproj.sh بالـ arguments`, what: R`[[mkproj.sh NAME [TYPE] ]] بيعمل مشروع: [[$1]] الاسم (لو مش موجود usage على stderr وكود 2)، و [[$__{2:-node}]] النوع، وبيكتب README بـ [[printf]] فيه الاسم والنوع والتاريخ. من دروس «$1 و $# و $@» و «printf» و «$__{VAR:-default}».`, done: R`[[bash mkproj.sh; echo $?]] بيطبع usage و 2، و [[bash mkproj.sh "my app"]] بيعمل فولدر واحد اسمه [[my app]] والنوع [[node]]، و [[bash mkproj.sh api python]] النوع [[python]].`, sol: R`~~~bash mkproj.sh
+#!/usr/bin/env bash
+# mkproj.sh NAME [TYPE]: بيعمل فولدر مشروع فيه README
+if [ $# -lt 1 ]; then
+  echo "usage: $0 NAME [TYPE]   (TYPE: node, python, ... default node)" >&2
+  exit 2
+fi
+NAME="$1"
+TYPE="$__{2:-node}"
+TODAY=$(date +%F)
+
+mkdir -p -- "$NAME"
+printf '# %s\n\nType: %s\nCreated: %s\n' "$NAME" "$TYPE" "$TODAY" > "$NAME/README.md"
+echo "created $NAME ($TYPE)"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali)
+$ bash mkproj.sh; echo "exit=$?"
+usage: mkproj.sh NAME [TYPE]   (TYPE: node, python, ... default node)
+exit=2
+$ bash mkproj.sh 2>/dev/null; echo "exit=$?"
+exit=2
+$ bash mkproj.sh "my app"; echo "exit=$?"
+created my app (node)
+exit=0
+$ cat "my app/README.md"
+# my app
+
+Type: node
+Created: 2026-12-23
+$ bash mkproj.sh api python; cat api/README.md
+created api (python)
+# api
+
+Type: python
+Created: 2026-12-23
+$ ls -d */
+api/
+my app/
+$ shellcheck mkproj.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+~~~
+
+**هتشوف إيه:** من غير arguments الـ usage والكود 2، وبـ [[2>/dev/null]] الرسالة اختفت والكود لسه 2 (يعني هي على stderr)، و [[my app]] فولدر واحد نوعه [[node]]، و [[api]] نوعه [[python]]، و README فيه الاسم والنوع والتاريخ.
+
+**كل جزء بيعمل إيه:**
+- **[[if [ $# -lt 1 ] ]]:** أقل من argument واحد = استخدام غلط. الرسالة بتقول الشكل الصح والأنواع، و [[>&2]] عشان متختلطش بالناتج، و [[exit 2]].
+- **[[NAME="$1"]] و [[TYPE="$__{2:-node}"]]:** أسامي واضحة بدل [[$1]] و [[$2]] في باقي السكربت، والنوع ليه افتراضي.
+- **[[printf '# %s\n\nType: %s\n...' ...]]:** كل [[%s]] بتاخد argument بالترتيب، و [[\n\n]] سطر فاضي بعد العنوان (شكل Markdown). [[printf]] أأمن من [[echo]] هنا لأن الاسم لو فيه [[\]] أو بيبدأ بـ [[-]] مش هيتفهم غلط.
+- **[["$NAME/README.md"]]:** التنصيص حوالين المسار كله عشان [[my app/README.md]] تفضل مسار واحد.
+
+**الغلطة الشائعة:** تكتب الـ usage بـ [[echo]] من غير [[>&2]] وتخرج بـ [[exit 1]]: السكربت اللي بينادي عليه وبيحفظ ناتجه في ملف هيلاقي الـ usage جوه الملف كأنه ناتج سليم.
+
+~~~text اتشغّل فعلًا (من نفس التشغيلة، سكربت الـ usage فيه من غير >&2)
+$ bash bad-usage.sh > list.txt; echo "exit=$?"; cat list.txt
+exit=1
+usage: bad-usage.sh NAME
+~~~` },
+        { lvl: 'متوسط', t: R`render-config.sh`, what: R`سكربت بيحمّل [[.env]] بـ [[set -a]]، ويتأكد إن المتغيرات المطلوبة موجودة بـ [[: "$__{VAR:?}"]]، ويملى template بـ [[envsubst]] بقايمة صريحة، ويفحص الناتج بـ [[grep]] إن مفيش [[$__{]] فاضل. من آخر ٣ دروس.`, done: R`لو [[.env]] ناقصه متغير مطلوب بيقف برسالة فيها اسمه وكود 1 قبل ما يكتب ملف، و [[$host]] بتاع Nginx بيفضل زي ما هو، ولو فيه متغير في الـ template مش في القايمة بيطبع اسمه ويخرج بكود غير صفر.`, sol: R`~~~bash render-config.sh
+#!/usr/bin/env bash
+# render-config.sh: يملى site.conf.tpl من .env ويرفض لو حاجة ناقصة
+set -euo pipefail
+
+command -v envsubst > /dev/null || { echo "envsubst missing: sudo apt install gettext-base" >&2; exit 1; }
+
+set -a
+# shellcheck source=/dev/null
+. ./.env
+set +a
+
+: "$__{DOMAIN:?DOMAIN missing in .env}"
+: "$__{APP_PORT:?APP_PORT missing in .env}"
+
+# shellcheck disable=SC2016  # القايمة لازم توصل لـ envsubst زي ما هي
+envsubst '$__{DOMAIN} $__{APP_PORT}' < site.conf.tpl > site.conf.new
+
+LEFT=$(grep -oE '\$\{[A-Za-z_]+\}' site.conf.new | sort -u || true)
+if [ -n "$LEFT" ]; then
+  echo "not in the list: $LEFT" >&2
+  rm -f site.conf.new
+  exit 3
+fi
+mv site.conf.new site.conf
+echo "site.conf ready"
+~~~
+
+~~~text site.conf.tpl
+server {
+    listen 80;
+    server_name $__{DOMAIN};
+    location / {
+        proxy_pass http://127.0.0.1:$__{APP_PORT};
+        proxy_set_header Host $host;
+    }
+}
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04 + gettext-base. الأول نسخة أولى من غير set -e والنهائية على جهاز مفيهوش envsubst (PATH فيه ٥ أوامر بس)، وبعدين النهائية على جهاز فيه envsubst: .env ناقص، كامل، متغير مش في القايمة، shellcheck)
+--- النسخة الأولى (من غير set -e) على جهاز مفيهوش envsubst
+$ PATH=~/nogt /usr/bin/bash render-config.v1.sh; echo "exit=$?"; cat site.conf | wc -c
+render-config.v1.sh: line 7: envsubst: command not found
+site.conf ready
+exit=0
+0
+$ PATH=~/nogt /usr/bin/bash render-config.sh; echo "exit=$?"
+envsubst missing: sudo apt install gettext-base
+exit=1
+--- النسخة النهائية على جهاز فيه envsubst
+$ cat .env
+DOMAIN=shop.example.com
+$ bash render-config.sh; echo "exit=$?"; ls
+render-config.sh: line 13: APP_PORT: APP_PORT missing in .env
+exit=1
+render-config.sh
+render-config.v1.sh
+site.conf.tpl
+$ cat .env
+DOMAIN=shop.example.com
+APP_PORT=3000
+$ bash render-config.sh; echo "exit=$?"
+site.conf ready
+exit=0
+$ cat site.conf
+server {
+    listen 80;
+    server_name shop.example.com;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+    }
+}
+$ sed -i 's/listen 80;/listen $__{LISTEN_PORT};/' site.conf.tpl; bash render-config.sh; echo "exit=$?"; ls
+not in the list: $__{LISTEN_PORT}
+exit=3
+render-config.sh
+render-config.v1.sh
+site.conf
+site.conf.tpl
+$ shellcheck render-config.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+~~~
+
+**هتشوف إيه:** النسخة الأولى قالت [[site.conf ready]] والكود 0 والملف فاضي (0 bytes)، والنهائية وقفت برسالة [[envsubst missing]]. وعلى الجهاز السليم: [[.env]] ناقصه [[APP_PORT]] فوقف بالاسم والكود 1 ومفيش [[site.conf]] اتعمل، ولما اكتمل اتعمل والـ [[$host]] فضل زي ما هو، ولما زودنا [[$__{LISTEN_PORT}]] في الـ template طبع اسمه وخرج بـ 3 ومكتبش حاجة.
+
+**كل جزء بيعمل إيه:**
+- **[[set -euo pipefail]]:** أي أمر يفشل يوقف السكربت. ده اللي كان ناقص في النسخة الأولى (تحت).
+- **[[command -v envsubst]]:** بيتأكد إن الأداة موجودة قبل أي حاجة، ورسالته بتقول تتسطب إزاي (الأداة جاية من باكدج [[gettext-base]] على أوبونتو).
+- **[[set -a]] و [[. ./.env]] و [[set +a]]:** كل اللي في الملف بيتعمله export عشان envsubst (برنامج تاني) يشوفه. وسطر [[# shellcheck source=/dev/null]] بيقول لـ shellcheck «متحاولش تقرا الملف ده»، لأنه مش جزء من الكود.
+- **[[: "$__{VAR:?...}"]]:** فحص لكل متغير مطلوب قبل ما نكتب أي ملف.
+- **[[envsubst '$__{DOMAIN} $__{APP_PORT}']]:** القايمة صريحة بـ single quotes، فـ [[$host]] متلمسش. و [[# shellcheck disable=SC2016]] لأن shellcheck بينبّه على [[$__{}]] جوه single quotes (بيفتكرها غلطة)، وهنا هي مقصودة.
+- **[[grep -oE ... | sort -u || true]]:** بيطلّع أي [[$__{...}]] فاضل. [[|| true]] لازمة: لما مفيش ولا واحد (الحالة السليمة) grep بيخرج بـ 1، ومع [[pipefail]] و [[set -e]] السكربت كان هيقف في صمت.
+- **الكتابة في [[site.conf.new]] وبعدين [[mv]]:** الملف الحقيقي مبيتلمسش غير لما الناتج يعدّي الفحص. ولو فشل بنمسح المؤقت.
+
+**الغلطة اللي حصلت:** النسخة الأولى من غير [[set -e]]: على جهاز مفيهوش envsubst، الأمر فشل بـ [[command not found]]، بس [[> site.conf.new]] كان عمل الملف فاضي قبلها، والفحص مالقاش [[$__{]] في ملف فاضي، فـ [[mv]] حط ملف فاضي مكان الإعداد و [[site.conf ready]] والكود 0. نفس الحاجة كانت هتحصل لسيرفر حقيقي: إعداد Nginx فاضي وكل حاجة شكلها نجحت. اتصلحت بـ [[set -euo pipefail]] وفحص [[command -v]] في الأول، والتشغيل التاني في نفس الـ transcript بيثبت.
+
+~~~text اللي shellcheck بيقوله من غير السطرين بتوع # shellcheck (من نفس التشغيلة)
+$ grep -v '^# shellcheck' render-config.sh | shellcheck - | grep -E '^ *\^'
+  ^----^ SC1091 (info): Not following: ./.env was not specified as input (see shellcheck -x).
+         ^---------------------^ SC2016 (info): Expressions don't expand in single quotes, use double quotes for that.
+~~~` },
+        { lvl: 'كبير', t: R`deploy-config.sh: إعداد بيتحدث بأمان`, what: R`سكربت أوله [[set -euo pipefail]] بياخد اسم البيئة [[$1]] ([[dev]] أو [[prod]]، وغير كده usage وكود 2)، ويحمّل [[.env.$1]] بـ [[set -a]]، ويتأكد من المتغيرات بـ [[:?]]، ويملى كل ملف في [[templates/]] بـ [[envsubst]] لملف مؤقت، ويقارنه بالموجود بـ [[diff -u]] (درس «diff»). لو مفيش فرق يطبع «مفيش تغيير» ومايلمسش حاجة، ولو فيه فرق ياخد نسخة [[.bak]] بالتاريخ ويبدّل، ويكتب كل ده في [[deploy-config.log]] بالوقت بـ [[printf]].`, done: R`التشغيل التاني ورا الأول بيطبع «مفيش تغيير» ومفيش [[.bak]] جديدة. غيّر قيمة في الـ .env وشغّله: الـ diff بيظهر والنسخة القديمة في [[.bak]]. متغير ناقص بيقف قبل ما أي ملف يتغير، و [[shellcheck]] نضيف.`, ext: R`زوّد خيار [[--check]] يطبع الـ diff بس من غير ما يبدّل، وأمر رجوع لآخر [[.bak]]، وتشغيل [[nginx -t]] على الناتج قبل ما يعتمده.`, sol: R`~~~bash deploy-config.sh
+#!/usr/bin/env bash
+# deploy-config.sh dev|prod: يملى templates/*.tpl ويبدّل الملفات اللي اتغيرت بس
+set -euo pipefail
+
+LOG=deploy-config.log
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
+
+ENV_NAME="$__{1:-}"
+case "$ENV_NAME" in
+  dev|prod) ;;
+  *) echo "usage: $0 dev|prod" >&2; exit 2 ;;
+esac
+
+set -a
+# shellcheck source=/dev/null
+. "./.env.$ENV_NAME"
+set +a
+: "$__{DOMAIN:?DOMAIN missing in .env.$ENV_NAME}"
+: "$__{APP_PORT:?APP_PORT missing in .env.$ENV_NAME}"
+
+mkdir -p out
+changed=0
+for tpl in templates/*.tpl; do
+  name=$(basename "$tpl" .tpl)
+  tmp=$(mktemp)
+  # shellcheck disable=SC2016  # القايمة لازم توصل لـ envsubst زي ما هي
+  envsubst '$__{DOMAIN} $__{APP_PORT}' < "$tpl" > "$tmp"
+  if [ -f "out/$name" ] && diff -u "out/$name" "$tmp" > /dev/null; then
+    rm -f "$tmp"
+    continue
+  fi
+  if [ -f "out/$name" ]; then
+    diff -u "out/$name" "$tmp" || true
+    cp "out/$name" "out/$name.$(date +%Y%m%d-%H%M%S).bak"
+  fi
+  mv "$tmp" "out/$name"
+  log "$ENV_NAME: updated out/$name"
+  changed=1
+done
+
+if [ "$changed" -eq 0 ]; then
+  log "$ENV_NAME: مفيش تغيير"
+fi
+~~~
+
+~~~text templates/site.conf.tpl و templates/app.env.tpl و .env.dev و .env.prod
+server_name $__{DOMAIN};
+proxy_pass http://127.0.0.1:$__{APP_PORT};
+proxy_set_header Host $host;
+---
+APP_URL=https://$__{DOMAIN}
+PORT=$__{APP_PORT}
+---
+DOMAIN=dev.example.com
+APP_PORT=3000
+---
+DOMAIN=shop.example.com
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04 + gettext-base، يوزر ali، ثانية بين التشغيلات عشان أسامي الـ .bak تختلف)
+$ bash deploy-config.sh; echo "exit=$?"
+usage: deploy-config.sh dev|prod
+exit=2
+$ bash deploy-config.sh staging; echo "exit=$?"
+usage: deploy-config.sh dev|prod
+exit=2
+$ bash deploy-config.sh dev; echo "exit=$?"
+2026-12-23 20:51:04 dev: updated out/app.env
+2026-12-23 20:51:04 dev: updated out/site.conf
+exit=0
+$ cat out/site.conf
+server_name dev.example.com;
+proxy_pass http://127.0.0.1:3000;
+proxy_set_header Host $host;
+$ bash deploy-config.sh dev; echo "exit=$?"; ls out
+2026-12-23 20:51:05 dev: مفيش تغيير
+exit=0
+app.env
+site.conf
+$ sed -i 's/APP_PORT=3000/APP_PORT=3001/' .env.dev; bash deploy-config.sh dev; echo "exit=$?"
+--- out/app.env	2026-12-23 20:51:04.929674237 +0000
++++ /tmp/tmp.exFtjTy7Wd	2026-12-23 20:51:06.978418467 +0000
+@@ -1,2 +1,2 @@
+ APP_URL=https://dev.example.com
+-PORT=3000
++PORT=3001
+2026-12-23 20:51:06 dev: updated out/app.env
+--- out/site.conf	2026-12-23 20:51:04.936863845 +0000
++++ /tmp/tmp.xmqhEMcMRQ	2026-12-23 20:51:06.990178167 +0000
+@@ -1,3 +1,3 @@
+ server_name dev.example.com;
+-proxy_pass http://127.0.0.1:3000;
++proxy_pass http://127.0.0.1:3001;
+ proxy_set_header Host $host;
+2026-12-23 20:51:06 dev: updated out/site.conf
+exit=0
+$ ls out
+app.env
+app.env.20261223-205106.bak
+site.conf
+site.conf.20261223-205106.bak
+$ bash deploy-config.sh prod; echo "exit=$?"; ls out
+deploy-config.sh: line 19: APP_PORT: APP_PORT missing in .env.prod
+exit=1
+app.env
+app.env.20261223-205106.bak
+site.conf
+site.conf.20261223-205106.bak
+$ cat deploy-config.log
+2026-12-23 20:51:04 dev: updated out/app.env
+2026-12-23 20:51:04 dev: updated out/site.conf
+2026-12-23 20:51:05 dev: مفيش تغيير
+2026-12-23 20:51:06 dev: updated out/app.env
+2026-12-23 20:51:06 dev: updated out/site.conf
+$ shellcheck deploy-config.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+~~~
+
+**هتشوف إيه:** من غير بيئة أو بـ [[staging]]: usage والكود 2. أول [[dev]]: الملفين اتعملوا. التاني: [[مفيش تغيير]] ومفيش [[.bak]]. بعد ما غيّرنا البورت لـ 3001: الـ diff بالسطر القديم [[-]] والجديد [[+]] لكل ملف اتغير، ونسخة [[.bak]] بالتاريخ للقديم. و [[prod]] ناقصه [[APP_PORT]] فوقف قبل ما يلمس أي ملف (نفس ملفات [[out]]). والـ log فيه كل تغيير بالوقت.
+
+**كل جزء بيعمل إيه:**
+- **[[set -euo pipefail]]:** يقف عند أول فشل، ويعتبر أي متغير مش متعرّف error.
+- **[[log()]]:** فانكشن صغيرة بتكتب السطر بالتاريخ والوقت على الشاشة وفي [[deploy-config.log]] في نفس الوقت ([[tee -a]] بيزود في آخر الملف). الفانكشنز بالتفصيل في وحدة «اللوب والفانكشنز».
+- **[[ENV_NAME="$__{1:-}"]]:** مع [[set -u]]، [[$1]] لو مش موجود يبقى error، فـ [[:-]] بقيمة فاضية بتخلّيه فاضي عادي والـ [[case]] يمسكه.
+- **[[case "$ENV_NAME" in dev|prod) ;; *) ...]]:** قايمة البيئات المسموحة صريحة. أي حاجة تانية usage و 2 (الـ case بالتفصيل في وحدة «الشروط»).
+- **[[. "./.env.$ENV_NAME"]] بعد الفحص:** مبنحمّلش ملف اسمه جاي من اليوزر غير بعد ما نتأكد إنه dev أو prod.
+- **[[mktemp]] لكل template:** الناتج بيتكتب في ملف مؤقت الأول، و [[diff -u]] بيقارنه بالموجود. لو زي بعض نمسح المؤقت ونكمّل.
+- **لو فيه فرق:** نطبع الـ diff ([[|| true]] لأن diff بيخرج بـ 1 لما فيه فرق، و [[set -e]] كان هيوقف)، وناخد [[.bak]] باسم فيه التاريخ والوقت، وبعدين [[mv]] المؤقت مكانه.
+- **[[changed]]:** علامة بتقول هل حاجة اتغيرت، عشان نطبع [[مفيش تغيير]] مرة واحدة في الآخر.
+
+**الغلطة الشائعة:** تكتب الناتج على الملف الحقيقي على طول ([[envsubst ... > out/site.conf]]) وبعدين تفحص: لو متغير ناقص أو الأمر فشل، الملف القديم اتمسح خلاص ومفيش حاجة ترجع لها. الملف المؤقت والـ [[.bak]] هما اللي بيخلّوا التحديث آمن.` },
+        { lvl: 'فكرة', t: R`أداة بتسأل وتفتكر`, what: R`اعمل أداة لحاجة بتتكرر عندك وليها مدخلات: تجهيز فولدر لعميل، أو إعداد مشروع، أو ملف إعدادات لسيرفر. بتاخد الـ arguments لو موجودة، وتسأل بـ [[read]] عن الناقص، وتحفظ الإجابات في ملف [[.env]] عشان المرة الجاية متسألش تاني. انت اللي بتقرر الأسئلة.`, done: R`أول مرة بتسأل وتحفظ، والتانية بتشتغل من غير ولا سؤال، و [[--]] أو arguments بتغلب على المحفوظ، وأي سر (باسورد) بيتسأل بـ [[read -s]] ومبيظهرش على الشاشة.`, ext: R`زوّد [[--help]] و [[getopts]] لما توصل لوحدة «سكربت بيتكلم مع اليوزر»، وخلّي الملف المحفوظ صلاحياته 600 بـ [[chmod]].`, sol: R`~~~bash client-setup.sh
+#!/usr/bin/env bash
+# client-setup.sh [CLIENT] [EMAIL]: بيجهّز فولدر لعميل، بيسأل عن الناقص ويفتكر الإجابات
+set -euo pipefail
+SAVE=.client-setup.env
+
+if [ -f "$SAVE" ]; then
+  # shellcheck source=/dev/null
+  . "./$SAVE"
+fi
+
+CLIENT="$__{1:-$__{CLIENT:-}}"
+EMAIL="$__{2:-$__{EMAIL:-}}"
+
+if [ -z "$CLIENT" ]; then read -r -p "Client name: " CLIENT; fi
+if [ -z "$EMAIL" ]; then read -r -p "Client email: " EMAIL; fi
+if [ -z "$__{FTP_PASS:-}" ]; then
+  read -r -s -p "FTP password: " FTP_PASS
+  echo
+fi
+: "$__{CLIENT:?client name is required}"
+
+{
+  printf 'CLIENT=%q\n' "$CLIENT"
+  printf 'EMAIL=%q\n' "$EMAIL"
+  printf 'FTP_PASS=%q\n' "$FTP_PASS"
+} > "$SAVE"
+chmod 600 "$SAVE"
+
+mkdir -p -- "clients/$CLIENT"/{design,invoices,files}
+echo "ready: clients/$CLIENT (email: $EMAIL, password: $__{#FTP_PASS} chars)"
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04: أول مرة ترمنال bash واليوزر كتب الاسم والإيميل والباسورد، وبعدها من غير إدخال خالص)
+--- أول مرة في ترمنال: بيسأل عن التلاتة، والباسورد مبيظهرش
+$ cd ~/lab/ask
+$ bash client-setup.sh
+Client name: Nour Bakery
+Client email: nour@example.com
+FTP password: 
+ready: clients/Nour Bakery (email: nour@example.com, password: 11 chars)
+$ ls -l .client-setup.env | cut -d" " -f1; cat .client-setup.env
+-rw-------
+CLIENT=Nour\ Bakery
+EMAIL=nour@example.com
+FTP_PASS=S3cret\ pass
+--- تاني مرة: ولا سؤال
+$ bash client-setup.sh < /dev/null
+ready: clients/Nour Bakery (email: nour@example.com, password: 11 chars)
+--- arguments بتغلب على المحفوظ
+$ bash client-setup.sh "Cafe 9" < /dev/null; ls clients
+ready: clients/Cafe 9 (email: nour@example.com, password: 11 chars)
+Cafe 9
+Nour Bakery
+$ shellcheck client-setup.sh; echo "shellcheck exit=$?"
+shellcheck exit=0
+~~~
+
+**التصميم وليه:** الأداة دي بتجهّز فولدر لعميل جديد (تصميم وفواتير وملفات)، واللي بيتسأل: الاسم والإيميل وباسورد الـ FTP بتاعه.
+- **الترتيب: argument، بعدين المحفوظ، بعدين السؤال:** [[CLIENT="$__{1:-$__{CLIENT:-}}"]] معناها «خد [[$1]]، ولو فاضي خد [[CLIENT]] اللي جه من الملف المحفوظ، ولو فاضي سيبه فاضي». وبعدها [[if [ -z "$CLIENT" ] ]] بيسأل بس لو لسه فاضي. فأول مرة سأل التلاتة، والمرة التانية مسألش ولا سؤال (حتى والإدخال [[/dev/null]])، و [["Cafe 9"]] كـ argument غلب على المحفوظ.
+- **[[read -r -s -p]] للباسورد:** [[-s]] بيمنع إن اللي بيتكتب يظهر، فالسطر في الترمنال [[FTP password: ]] فاضي، و [[echo]] بعده عشان [[-s]] بياكل الـ Enter كمان والسطر اللي بعده كان هيلزق. والناتج بيطبع عدد الحروف بس [[$__{#FTP_PASS}]] مش الباسورد.
+- **الحفظ بـ [[printf '%q']]:** [[%q]] بيكتب القيمة بشكل الشيل يقدر يقراه تاني صح، فـ [[Nour Bakery]] اتكتبت [[Nour\ Bakery]]. من غيرها [[. ./.client-setup.env]] كان هيقرا [[CLIENT=Nour]] وبعدين يحاول يشغّل أمر اسمه [[Bakery]].
+- **[[chmod 600]]:** الملف فيه باسورد، فالقراية والكتابة لصاحبه بس ([[-rw-------]]).
+- **[[mkdir -p -- "clients/$CLIENT"/{design,invoices,files}]]:** الـ brace expansion بيعمل التلات فولدرات، والتنصيص حوالين الجزء اللي فيه المتغير بس عشان الأقواس تفضل شغالة.
+
+**الغلطة الشائعة:** تحفظ بـ [[echo "CLIENT=$CLIENT" > file]]: أول اسم فيه مسافة أو [[$]] أو علامة تنصيص هيبوظ الملف، والمرة الجاية السكربت يقع وهو بيقراه أو يشغّل كلام من جوه الباسورد كأوامر. [[%q]] بيحل ده. وبرده الملف المحفوظ متحطوش في git: زوّده في [[.gitignore]].
+
+~~~text اتشغّل فعلًا (من نفس التشغيلة، الحفظ بـ echo)
+$ CLIENT="Nour Bakery"; echo "CLIENT=$CLIENT" > saved.env; cat saved.env
+CLIENT=Nour Bakery
+--- المرة الجاية: سكربت جديد بيقرا الملف
+$ bash -c '. ./saved.env; echo "[$CLIENT]"'
+./saved.env: line 1: Bakery: command not found
+[]
+~~~` },
       ],
       n: "",
       items: [
@@ -26,11 +486,135 @@ echo "Today is $TODAY"
 unset NAME`,
           try: "اكتب [[NAME = Ali]] بمسافات وشوف الـ error، وبعدين صححها.",
           practice: [
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** اكتب [[NAME = Ali]] وبعدها [[echo $?]]، وبعدين [[NAME=Ali]] و [[echo "Hi $NAME"]].`, done: R`الأولى بتطبع [[NAME: command not found]] والكود [[127]] (bash افتكر [[NAME]] أمر و [[=]] و [[Ali]] arguments ليه). والتانية بتطبع [[Hi Ali]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[F="my file.txt"; touch "$F"]]، وبعدين [[ls $F]] من غير علامات تنصيص و [[ls "$F"]] بيها.`, done: R`من غير تنصيص بيطلع سطرين error: [[cannot access 'my']] و [[cannot access 'file.txt']] والكود 2، لأن المسافة قسمت الاسم لاتنين. وبالتنصيص بيطبع [[my file.txt]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** أول السكربت: [[APP=shop]] و [[ENV=dev]] و [[LOG_DIR="/tmp/$APP-$ENV/logs"]] و [[mkdir -p "$LOG_DIR"]] و [[echo "logs -> $LOG_DIR"]]. شغّله، وبعدين غيّر [[ENV]] بس لـ [[prod]] وشغّله تاني.`, done: R`الأولى طبعت [[logs -> /tmp/shop-dev/logs]] والتانية [[logs -> /tmp/shop-prod/logs]]، والفولدرين موجودين. غيّرت حرف واحد فوق والمسار اتغيّر في كل مكان بيستخدمه: ده سبب إن الإعدادات بتتحط في متغيرات أول السكربت.` },
-            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[NAME=Ali; echo "[$NAME_backup] [$__{NAME}_backup]"]]. وبعدين اعمل سكربت أوله [[set -u]] وفيه [[echo "$NAME_backup"]] وبعده [[echo after]].`, done: R`الأولى بتطبع قوسين فاضيين وبعدهم [[Ali_backup]] بين قوسين: bash دوّر على متغير اسمه [[NAME_backup]] ملوش وجود، والأقواس [[{}]] هي اللي بتقول الاسم خلص فين. والسكربت بيقف بـ [[NAME_backup: unbound variable]] والكود 1، و [[after]] مبتتطبعش.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[help readonly]] اعرف إزاي تعمل متغير ميتغيّرش، وجرّب سكربت من ٣ سطور: [[readonly X=1]] وبعده [[X=2; echo same-line]] وبعده [[echo next $X]].`, done: R`طبع [[ro.sh: line 2: X: readonly variable]] وبعده [[next 1]]: القيمة فضلت 1، والسطر اللي فيه الغلطة اتلغى كله ([[same-line]] مطلعتش)، بس السكربت كمّل للسطر اللي بعده والكود في الآخر 0. فـ [[readonly]] بيحمي القيمة بس مش بيوقف السكربت، و [[declare -p X]] بيطبع [[declare -r X="1"]].` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** اكتب [[NAME = Ali]] وبعدها [[echo $?]]، وبعدين [[NAME=Ali]] و [[echo "Hi $NAME"]].`, done: R`الأولى بتطبع [[NAME: command not found]] والكود [[127]] (bash افتكر [[NAME]] أمر و [[=]] و [[Ali]] arguments ليه). والتانية بتطبع [[Hi Ali]].`, sol: R`~~~bash
+NAME = Ali; echo $?
+NAME=Ali; echo "Hi $NAME"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash، يوزر ali)
+$ NAME = Ali; echo $?
+bash: NAME: command not found
+127
+$ NAME=Ali; echo "Hi $NAME"
+Hi Ali
+~~~
+
+**ليه كده:** bash بيقسم السطر على المسافات الأول. [[NAME = Ali]] بقت ٣ كلمات: أول كلمة [[NAME]] اتعاملت كاسم أمر، و [[=]] و [[Ali]] arguments ليه. مفيش أمر بالاسم ده، فالرسالة [[command not found]] والكود [[127]] (الكود المحجوز لـ «الأمر مش موجود»). من غير مسافات [[NAME=Ali]] كلمة واحدة فيها [[=]]، وده الشكل الوحيد اللي bash بيفهمه إسناد قيمة.
+
+**الغلطة الشائعة:** تحط مسافة بعد [[=]] بس: [[NAME= Ali]]. دي مش error واضحة: bash بيفهمها «شغّل الأمر [[Ali]] والمتغير [[NAME]] فاضي ليه هو بس»، فتطلع [[Ali: command not found]] وتدوّر في المكان الغلط.
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ NAME= Ali; echo $?
+bash: Ali: command not found
+127
+~~~` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** [[F="my file.txt"; touch "$F"]]، وبعدين [[ls $F]] من غير علامات تنصيص و [[ls "$F"]] بيها.`, done: R`من غير تنصيص بيطلع سطرين error: [[cannot access 'my']] و [[cannot access 'file.txt']] والكود 2، لأن المسافة قسمت الاسم لاتنين. وبالتنصيص بيطبع [[my file.txt]].`, sol: R`~~~bash
+F="my file.txt"; touch "$F"
+ls $F; echo $?
+ls "$F"; echo $?
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ F="my file.txt"; touch "$F"
+$ ls $F; echo $?
+ls: cannot access 'my': No such file or directory
+ls: cannot access 'file.txt': No such file or directory
+2
+$ ls "$F"; echo $?
+my file.txt
+0
+~~~
+
+**ليه كده:** المتغير فيه الاسم كامل بالمسافة، بس [[$F]] من غير تنصيص بيعدّي على word splitting: bash بيفك القيمة ويقسمها على المسافات، فـ [[ls]] استلم argumentين [[my]] و [[file.txt]] ودوّر على الاتنين ومالقاش ولا واحد (الكود 2 = مشكلة في الـ arguments عند ls). [["$F"]] بيوصل argument واحد زي ما هو.
+
+**الغلطة الشائعة:** تفتكر إن التنصيص لازم وقت ما تعمل المتغير بس ([[F="my file.txt"]]). لأ: اللي بيحمي هو التنصيص وقت ما تستخدمه. القاعدة: كل [[$VAR]] جوه [["..."]] إلا لو عايز التقسيم قصدًا.` },
+            { lvl: 'تطبيق', t: R`**ابني:** أول السكربت: [[APP=shop]] و [[ENV=dev]] و [[LOG_DIR="/tmp/$APP-$ENV/logs"]] و [[mkdir -p "$LOG_DIR"]] و [[echo "logs -> $LOG_DIR"]]. شغّله، وبعدين غيّر [[ENV]] بس لـ [[prod]] وشغّله تاني.`, done: R`الأولى طبعت [[logs -> /tmp/shop-dev/logs]] والتانية [[logs -> /tmp/shop-prod/logs]]، والفولدرين موجودين. غيّرت حرف واحد فوق والمسار اتغيّر في كل مكان بيستخدمه: ده سبب إن الإعدادات بتتحط في متغيرات أول السكربت.`, sol: R`~~~bash logs.sh
+#!/usr/bin/env bash
+APP=shop
+ENV=dev
+LOG_DIR="/tmp/$APP-$ENV/logs"
+mkdir -p "$LOG_DIR"
+echo "logs -> $LOG_DIR"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، والتعديل بـ sed بدل المحرر)
+$ cat logs.sh
+#!/usr/bin/env bash
+APP=shop
+ENV=dev
+LOG_DIR="/tmp/$APP-$ENV/logs"
+mkdir -p "$LOG_DIR"
+echo "logs -> $LOG_DIR"
+$ bash logs.sh
+logs -> /tmp/shop-dev/logs
+$ sed -i 's/^ENV=dev/ENV=prod/' logs.sh
+$ bash logs.sh
+logs -> /tmp/shop-prod/logs
+$ ls -d /tmp/shop-*/logs
+/tmp/shop-dev/logs
+/tmp/shop-prod/logs
+~~~
+
+**ليه كده:** [[LOG_DIR]] اتبنى من [[APP]] و [[ENV]]، و [[mkdir -p]] و [[echo]] بيستخدموا [[LOG_DIR]] مش المسار مكتوب بإيدك. فلما غيّرنا سطر [[ENV]] بس، المسار اتغيّر في كل حتة بعده. لاحظ إن [[-]] بعد [[$APP]] مش جزء من اسم المتغير (الشرطة مينفعش تبقى في اسم متغير)، فـ bash عرف إن الاسم خلص.
+
+**الغلطة الشائعة:** تكتب المسار [[/tmp/shop-dev/logs]] صريح في ٣ أماكن في السكربت، وتغيّر واحد بس لما تنقل لـ prod: نص السكربت يكتب في dev ونصه في prod.` },
+            { lvl: 'تحدي', t: R`**اقرا وتوقّع:** [[NAME=Ali; echo "[$NAME_backup] [$__{NAME}_backup]"]]. وبعدين اعمل سكربت أوله [[set -u]] وفيه [[echo "$NAME_backup"]] وبعده [[echo after]].`, done: R`الأولى بتطبع قوسين فاضيين وبعدهم [[Ali_backup]] بين قوسين: bash دوّر على متغير اسمه [[NAME_backup]] ملوش وجود، والأقواس [[{}]] هي اللي بتقول الاسم خلص فين. والسكربت بيقف بـ [[NAME_backup: unbound variable]] والكود 1، و [[after]] مبتتطبعش.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash، وبعده السكربت)
+$ NAME=Ali; echo "[$NAME_backup] [$__{NAME}_backup]"
+[] [Ali_backup]
+$ cat u.sh
+#!/usr/bin/env bash
+set -u
+NAME=Ali
+echo "$NAME_backup"
+echo after
+$ bash u.sh; echo "exit=$?"
+u.sh: line 4: NAME_backup: unbound variable
+exit=1
+~~~
+
+**ليه كده:** اسم المتغير بيكمّل طول ما الحروف حروف أو أرقام أو [[_]]. فـ [[$NAME_backup]] معناها متغير اسمه [[NAME_backup]]، وده مش موجود، فـ bash حط مكانه ولا حاجة من غير ما يشتكي. [[$__{NAME}]] بتقفل الاسم عند [[}]]، فالباقي [[_backup]] كلام عادي. و [[set -u]] بتخلّي أي متغير مش موجود error بيوقف السكربت (الكود 1)، فـ [[after]] متطبعتش. ده اللي بيمسك غلطة كتابة اسم بدل ما تعدّي فاضية.
+
+**الغلطة الشائعة:** [[cp "$FILE" "$FILE_old"]] عشان تاخد نسخة: من غير أقواس الاسم التاني [[FILE_old]] فاضي، فـ cp بيحاول يعمل ملف اسمه فاضي ويفشل بـ [[cannot create regular file '']]. الصح [[cp "$FILE" "$__{FILE}_old"]].
+
+~~~text اتشغّل فعلًا (ترمنال bash)
+$ FILE=notes.txt; echo hi > "$FILE"
+$ cp "$FILE" "$FILE_old"; echo $?
+cp: cannot create regular file '': No such file or directory
+1
+$ cp "$FILE" "$__{FILE}_old"; ls notes*
+notes.txt  notes.txt_old
+~~~` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[help readonly]] اعرف إزاي تعمل متغير ميتغيّرش، وجرّب سكربت من ٣ سطور: [[readonly X=1]] وبعده [[X=2; echo same-line]] وبعده [[echo next $X]].`, done: R`طبع [[ro.sh: line 2: X: readonly variable]] وبعده [[next 1]]: القيمة فضلت 1، والسطر اللي فيه الغلطة اتلغى كله ([[same-line]] مطلعتش)، بس السكربت كمّل للسطر اللي بعده والكود في الآخر 0. فـ [[readonly]] بيحمي القيمة بس مش بيوقف السكربت، و [[declare -p X]] بيطبع [[declare -r X="1"]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali: الـ help، وبعده ro.sh، وبعده ترمنال bash جديد)
+$ help readonly | head -4
+readonly: readonly [-aAf] [name[=value] ...] or readonly -p
+    Mark shell variables as unchangeable.
+    
+    Mark each NAME as read-only; the values of these NAMEs may not be
+$ cat ro.sh
+readonly X=1
+X=2; echo same-line
+echo next $X
+$ bash ro.sh; echo "exit=$?"
+ro.sh: line 2: X: readonly variable
+next 1
+exit=0
+$ readonly X=1; declare -p X
+declare -r X="1"
+$ X=5; echo "X=$X"
+bash: X: readonly variable
+~~~
+
+**ليه كده:** [[readonly]] بتعلّم المتغير إنه ثابت. أي محاولة تغيّره بتطلع error، وbash بيلغي الأمر كله اللي في السطر ده ([[X=2; echo same-line]] اتلغت، حتى الـ [[echo]] اللي بعد [[;]])، بس السكربت مش بيقف: بيكمّل بالسطر اللي بعده، والكود في الآخر كود آخر أمر ([[echo next]] نجح، فـ 0). و [[declare -p]] بيوريك المتغير بخصايصه: [[-r]] يعني readonly. وفي الترمنال [[X=5]] اترفضت والقيمة فضلت 1.
+
+**الغلطة الشائعة:** تعتمد على [[readonly]] إنه يوقف السكربت لو حد غيّر الإعداد. هو بيحمي القيمة بس. لو عايز السكربت يقف عند أي غلطة زي دي محتاج [[set -e]] (وحدة «سكربت بيتكلم مع اليوزر»)، ومتنساش إن [[readonly]] في ترمنال مفتوح مينفعش يتلغي ([[unset]] بيرفض) غير لما تقفل الترمنال.
+
+~~~text اتشغّل فعلًا (ترمنال bash جديد)
+$ readonly X=1
+$ unset X
+bash: unset: X: cannot unset: readonly variable
+$ echo $X
+1
+~~~` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** السطر ده بيبعت الباسورد [[Lab$ecret1]] لسكربت الدخول، والدخول بيفشل كل مرة: [[APASS="Lab$ecret1" node login.mjs]]. اعرف وصل إيه للسكربت من غير ما تطبع الباسورد الحقيقي، وصلّحه بطريقتين، وبعدين خلّي الغلطة دي تطلع خطأ بدل ما تعدّي في صمت.`, done: R`عرفت إن اللي وصل ٣ حروف بس، والطريقتين بيطبعوا [[login ok]]، و [[bash -uc]] على السطر الغلط بيقف بـ [[unbound variable]].`, sol: R`~~~bash
 # ١) اعرف وصل إيه: طول القيمة بس
 APASS="Lab$ecret1" node -e 'console.log(process.env.APASS.length)'
@@ -243,7 +827,16 @@ printf '[%s]\n' "$X"    →   [my notes.txt]
           ],
           sol: R`[[NAME = Ali]] بيطلّع [[NAME: command not found]] (والـ exit code 127)، لأن الشيل شاف [[NAME]] كأنها اسم برنامج، و [[=]] و [[Ali]] arguments ليه. الصح [[NAME=Ali]] لازقين من غير ولا مسافة، وبعدها [[echo "Hello $NAME"]] بيطبع [[Hello Ali]].
 
-ولو كتبت [[NAME= Ali]] (مسافة بعد = بس)، الشيل هيفهمها «شغّل أمر اسمه Ali والمتغير NAME فاضي»، فيقولك [[Ali: command not found]]. ولو القيمة فيها مسافة لازم علامات تنصيص: [[NAME="Ali Hassan"]].`
+ولو كتبت [[NAME= Ali]] (مسافة بعد = بس)، الشيل هيفهمها «شغّل أمر اسمه Ali والمتغير NAME فاضي»، فيقولك [[Ali: command not found]]. ولو القيمة فيها مسافة لازم علامات تنصيص: [[NAME="Ali Hassan"]].`,
+          ref: [
+            { t: R`bash(1): PARAMETERS و Shell Variables و readonly و set -u`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: Shell Command Language (Parameters and Variables، Field Splitting)`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/echo",
+            "bash/أول سكربت",
+            "bash/$( )",
+          ],
         },
         {
           cmd: "printf",
@@ -262,9 +855,71 @@ printf -v NUM '%03d' 7
 echo "img-$NUM.jpg"`,
           try: R`اطبع جدول من عمودين لـ ٣ ملفات وأحجامها بـ printf. وبعدين جرّب [[MSG="Disk 85% full"]] واطبعها مرة بـ [[printf "$MSG\n"]] ومرة بـ [[printf '%s\n' "$MSG"]].`,
           practice: [
-            { lvl: 'سريع', t: R`[[printf '%-10s|%5s|\n' ab 12]]`, done: R`بيطبع [[ab]] وبعدها ٨ مسافات و [[|]]، وبعدين ٣ مسافات و [[12|]]: [[%-10s]] عشر خانات والكلام على الشمال، و [[%5s]] خمس خانات والكلام على اليمين.` },
-            { lvl: 'تطبيق', t: R`اطبع جدول أسامي وأحجام في أمر واحد من غير لوب: [[printf '%-12s %6s\n' $(stat -c '%n %s' *.log)]] (درسين «file / stat» و «$( )»).`, done: R`كل ملف في سطر، الأسامي على الشمال والأحجام على اليمين في عمود واحد. [[printf]] بيعيد القالب لوحده لحد ما الـ arguments تخلص، فاتنين لكل سطر.` },
-            { lvl: 'تحدي', t: R`اعمل أسامي صور بأرقام بأصفار: [[printf 'img-%03d.jpg\n' 1 2 10 | xargs touch]] وبعدين [[ls]]. وجرّب [[printf '%d\n' abc; echo $?]].`, done: R`[[ls]] بيطبع [[img-001.jpg img-002.jpg img-010.jpg]] بالترتيب الصح (من غير الأصفار كانت [[img-10]] هتيجي قبل [[img-2]]). والتانية بتطبع [[printf: abc: invalid number]] و [[0]] والكود 1.` },
+            { lvl: 'سريع', t: R`[[printf '%-10s|%5s|\n' ab 12]]`, done: R`بيطبع [[ab]] وبعدها ٨ مسافات و [[|]]، وبعدين ٣ مسافات و [[12|]]: [[%-10s]] عشر خانات والكلام على الشمال، و [[%5s]] خمس خانات والكلام على اليمين.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، والسطر التاني نفس الناتج والمسافات بقت نقط عشان تتعد)
+$ printf '%-10s|%5s|\n' ab 12
+ab        |   12|
+$ printf '%-10s|%5s|\n' ab 12 | tr ' ' '.'
+ab........|...12|
+~~~
+
+**ليه كده:** الرقم بعد [[%]] عرض الخانة. [[%-10s]]: عشر خانات، و [[-]] معناها «الكلام على الشمال وكمّل بمسافات»، فـ [[ab]] + ٨ نقط. [[%5s]] من غير [[-]]: الكلام على اليمين، فـ ٣ نقط وبعدين [[12]]. الـ [[|]] جزء من القالب بيتطبع زي ما هو.
+
+**الغلطة الشائعة:** تنسى [[\n]] في آخر القالب: [[printf]] مش زي [[echo]]، مبيزودش سطر جديد لوحده، فالـ prompt بتاعك يلزق في آخر الناتج، والأمر اللي بعده يتكتب جنبه.
+
+~~~text اتشغّل فعلًا (ترمنال bash: السطر اللي بعده اتكتب جنب hi)
+$ printf '%s' hi
+hi$ echo next
+next
+~~~` },
+            { lvl: 'تطبيق', t: R`اطبع جدول أسامي وأحجام في أمر واحد من غير لوب: [[printf '%-12s %6s\n' $(stat -c '%n %s' *.log)]] (درسين «file / stat» و «$( )»).`, done: R`كل ملف في سطر، الأسامي على الشمال والأحجام على اليمين في عمود واحد. [[printf]] بيعيد القالب لوحده لحد ما الـ arguments تخلص، فاتنين لكل سطر.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، فولدر فيه ٣ ملفات log بأحجام مختلفة)
+$ printf '%-12s %6s\n' $(stat -c '%n %s' *.log)
+access.log    73000
+app.log         120
+error.log      4096
+$ stat -c '%n %s' *.log
+access.log 73000
+app.log 120
+error.log 4096
+~~~
+
+**ليه كده:** [[stat -c '%n %s']] بيطبع الاسم والحجم لكل ملف (تحت). [[$(...)]] من غير تنصيص بيتقسم كلمات، فـ [[printf]] استلم ٦ arguments. القالب فيه خانتين، فـ [[printf]] بياخد اتنين اتنين ويعيد القالب لحد ما تخلص، فطلع ٣ سطور. [[%6s]] بيخلّي الأرقام على اليمين، فالآحاد تحت الآحاد.
+
+**الغلطة الشائعة:** ملف اسمه فيه مسافة ([[my app.log]]) بيبوظ الجدول كله: التقسيم على المسافات بيخلّي [[my]] اسم و [[app.log]] حجم والباقي يتزحلق. هنا جايز لأن الأسامي من غير مسافات، وللأسامي العامة استخدم لوب [[while read]] (وحدة «اللوب والفانكشنز»).
+
+~~~text اتشغّل فعلًا (نفس الفولدر وزودنا ملف اسمه my app.log)
+$ printf '%-12s %6s\n' $(stat -c '%n %s' *.log)
+access.log    73000
+app.log         120
+error.log      4096
+my           app.log
+50                 
+~~~` },
+            { lvl: 'تحدي', t: R`اعمل أسامي صور بأرقام بأصفار: [[printf 'img-%03d.jpg\n' 1 2 10 | xargs touch]] وبعدين [[ls]]. وجرّب [[printf '%d\n' abc; echo $?]].`, done: R`[[ls]] بيطبع [[img-001.jpg img-002.jpg img-010.jpg]] بالترتيب الصح (من غير الأصفار كانت [[img-10]] هتيجي قبل [[img-2]]). والتانية بتطبع [[printf: abc: invalid number]] و [[0]] والكود 1.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04: فولدر فاضي، والسطر الأخير في ترمنال bash)
+$ printf 'img-%03d.jpg\n' 1 2 10 | xargs touch
+$ ls
+img-001.jpg
+img-002.jpg
+img-010.jpg
+$ touch img-1.jpg img-2.jpg img-10.jpg; ls img-?.jpg img-??.jpg | sort
+img-1.jpg
+img-10.jpg
+img-2.jpg
+$ printf '%d\n' abc; echo $?
+bash: printf: abc: invalid number
+0
+1
+~~~
+
+**ليه كده:** [[%03d]] رقم صحيح في ٣ خانات والفاضي أصفار، فـ 1 بقت [[001]]. و [[xargs touch]] أخد الأسامي التلاتة وعمل الملفات. [[ls]] بيرتّب حرف حرف، فـ [[img-001]] و [[img-002]] و [[img-010]] مترتّبين صح. من غير أصفار [[img-10]] جت قبل [[img-2]] لأن [[1]] أصغر من [[2]] في الخانة اللي بتفرق. و [[printf '%d' abc]] طبع [[0]] مكان الرقم ورسالة [[invalid number]]، والكود 1: يعني الغلطة بتتطبع بس الناتج مش بيقف، فلازم تبص على الكود.
+
+**الغلطة الشائعة:** تستخدم [[ls -v]] أو [[sort -V]] كحل دايم للترتيب: بيرتّبهم صح عندك، بس [[ls]] العادي ومعاه برامج تانية كتير بيرتّبوا حرف حرف ويرجّعوا [[img-10]] قبل [[img-2]]. الأصفار بتحل المشكلة في كل مكان.
+
+~~~text اتشغّل فعلًا (نفس الفولدر)
+$ ls -v img-?.jpg img-??.jpg
+img-1.jpg
+img-2.jpg
+img-10.jpg
+~~~` },
           ],
           flag: "script",
           mac: ["both", "[[printf]] بيطلع نفس الناتج على الماك ولينكس، وده بالظبط سبب استخدامه في السكربتات."],
@@ -420,7 +1075,17 @@ sh -c 'echo -e "a\nb"'     →   -e a
           ],
           sol: R`مثال للجدول: [[printf '%-12s %6s\n' "File" "Size" "app.log" "120K" "db.sql" "4.2M" "notes.txt" "3K"]] بيطبع ٤ سطور، والأحجام محاذية يمين في عمود واحد، لأن القالب اتكرر لكل اتنين قيم.
 
-و [[printf "$MSG\n"]] مع [[Disk 85% full]] بيطبع حاجة زي [[Disk 85 0.000000ull]]: printf قرا [[% f]] (من [[% full]]) كمكان لرقم بكسر، فحط صفر وأكل حرف f. أما [[printf '%s\n' "$MSG"]] بيطبع الرسالة زي ما هي، لأنها بقت قيمة مش جزء من القالب. القاعدة: القالب ثابت بين single quotes، وأي كلام متغير يبقى قيمة.`
+و [[printf "$MSG\n"]] مع [[Disk 85% full]] بيطبع حاجة زي [[Disk 85 0.000000ull]]: printf قرا [[% f]] (من [[% full]]) كمكان لرقم بكسر، فحط صفر وأكل حرف f. أما [[printf '%s\n' "$MSG"]] بيطبع الرسالة زي ما هي، لأنها بقت قيمة مش جزء من القالب. القاعدة: القالب ثابت بين single quotes، وأي كلام متغير يبقى قيمة.`,
+          ref: [
+            { t: R`printf(1) (GNU coreutils، نفس فكرة الـ builtin)`, url: "https://man7.org/linux/man-pages/man1/printf.1.html" },
+            { t: R`POSIX: printf`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/printf.html" },
+            { t: R`bash(1): printf builtin و -v`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+          ],
+          pre: [
+            "bash/VAR=value",
+            "bash/file / stat",
+            "bash/xargs",
+          ],
         },
         {
           cmd: "read",
@@ -437,9 +1102,83 @@ echo
 echo "Creating $NAME (password length: $__{#PASS})"`,
           try: "اعمل سكربت بيسأل عن اسم فولدر ويعمله.",
           practice: [
-            { lvl: 'سريع', t: R`[[read -r -p "Name: " N; echo "Hi $N"]]، واكتب اسمك.`, done: R`السؤال بيظهر على نفس السطر، وبعد Enter بيطبع [[Hi]] واسمك.` },
-            { lvl: 'تطبيق', t: R`[[read -r A B <<< "ali 30 cairo"; echo "A=$A B=$B"]]. وبعدين [[echo hi | read V; echo "[$V]"]].`, done: R`الأولى بتطبع [[A=ali B=30 cairo]]: آخر متغير بياخد الباقي كله. والتانية بتطبع قوسين فاضيين، لأن [[read]] اللي بعد [[|]] اشتغل في subshell والمتغير مات معاه.` },
-            { lvl: 'تحدي', t: R`سكربت [[confirm.sh]] بيسأل [[Delete? [y/N] ]] بـ [[read -r -p]]، ويطبع [[yes]] لو الإجابة [[y]] بس وإلا [[cancelled]] (بـ [[ [ "$ANS" = y ] && ... || ...]] من درس «&& و || و ;»). جرّبه من غير ما تكتب بإيدك: [[echo y | bash confirm.sh]] و [[echo n | bash confirm.sh]] و [[bash confirm.sh < /dev/null]].`, done: R`التلاتة بالترتيب: [[yes]] و [[cancelled]] و [[cancelled]]. يعني أي حاجة غير [[y]] صريحة، حتى مفيش إدخال خالص، بتلغي، وده الصح لأي سؤال قبل حاجة خطيرة.` },
+            { lvl: 'سريع', t: R`[[read -r -p "Name: " N; echo "Hi $N"]]، واكتب اسمك.`, done: R`السؤال بيظهر على نفس السطر، وبعد Enter بيطبع [[Hi]] واسمك.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04: ترمنال bash واليوزر كتب Ali وداس Enter، وبعده نفس السطر والإدخال من pipe)
+--- في ترمنال (اليوزر كتب Ali وداس Enter)
+$ read -r -p "Name: " N; echo "Hi $N"
+Name: Ali
+Hi Ali
+--- نفس السطر والإدخال جاي من pipe مش من ترمنال
+$ echo Ali | bash -c 'read -r -p "Name: " N; echo "Hi $N"'
+Hi Ali
+~~~
+
+**ليه كده:** [[-p]] بيطبع السؤال من غير سطر جديد، فالإجابة بتتكتب جنبه. [[-r]] بيخلّي [[\]] حرف عادي لو اليوزر كتبه. وبعد Enter السطر بيتحط في [[N]]. لاحظ الجزء التاني: لما الإدخال جاي من pipe مش من ترمنال، [[read -p]] مبيطبعش السؤال خالص (من [[help read]]: السؤال بيظهر «لو الإدخال جاي من ترمنال» بس). عشان كده السكربتات اللي بتجربها بـ [[echo x |]] بتطلع من غير الأسئلة.
+
+**الغلطة الشائعة:** [[read N]] من غير [[-r]]: لو حد كتب مسار ويندوز [[C:\new]]، الـ [[\n]] هتتاكل وتبقى [[C:new]]. حط [[-r]] دايمًا.
+
+~~~text اتشغّل فعلًا (الـ help، وبعده ترمنال bash: اليوزر كتب C:\new مرتين)
+$ help read | grep -A1 -- '-p prompt'
+read: read [-ers] [-a array] [-d delim] [-i text] [-n nchars] [-N nchars] [-p prompt] [-t timeout] [-u fd] [name ...]
+    Read a line from the standard input and split it into fields.
+--
+      -p prompt	output the string PROMPT without a trailing newline before
+    		attempting to read
+$ read N
+C:\new
+$ echo "$N"
+C:new
+$ read -r N
+C:\new
+$ echo "$N"
+C:\new
+~~~` },
+            { lvl: 'تطبيق', t: R`[[read -r A B <<< "ali 30 cairo"; echo "A=$A B=$B"]]. وبعدين [[echo hi | read V; echo "[$V]"]].`, done: R`الأولى بتطبع [[A=ali B=30 cairo]]: آخر متغير بياخد الباقي كله. والتانية بتطبع قوسين فاضيين، لأن [[read]] اللي بعد [[|]] اشتغل في subshell والمتغير مات معاه.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ read -r A B <<< "ali 30 cairo"; echo "A=$A B=$B"
+A=ali B=30 cairo
+$ echo hi | read V; echo "[$V]"
+[]
+~~~
+
+**ليه كده:** [[read]] بيقسم السطر على المسافات ويوزّع الكلمات على المتغيرات بالترتيب، والمتغير الأخير بياخد كل اللي فاضل ([[30 cairo]]). وفي التاني كل جزء من pipe بيشتغل في subshell (نسخة من الشيل)، فـ [[read]] حط [[hi]] في [[V]] بتاع النسخة دي، والنسخة ماتت أول ما الـ pipe خلص. الشيل الأصلي عمره ما شاف [[V]].
+
+**الغلطة الشائعة:** [[cat file | while read line; do COUNT=$((COUNT+1)); done; echo $COUNT]] بيطبع 0 للسبب نفسه. الحل [[while read ...; done < file]] (التحويل بدل الـ pipe) أو [[read V <<< "$(cmd)"]].
+
+~~~text اتشغّل فعلًا (ملف فيه ٣ سطور)
+$ COUNT=0; cat three.txt | while read -r line; do COUNT=$((COUNT+1)); done; echo "pipe: $COUNT"
+pipe: 0
+$ COUNT=0; while read -r line; do COUNT=$((COUNT+1)); done < three.txt; echo "redirect: $COUNT"
+redirect: 3
+~~~` },
+            { lvl: 'تحدي', t: R`سكربت [[confirm.sh]] بيسأل [[Delete? [y/N] ]] بـ [[read -r -p]]، ويطبع [[yes]] لو الإجابة [[y]] بس وإلا [[cancelled]] (بـ [[ [ "$ANS" = y ] && ... || ...]] من درس «&& و || و ;»). جرّبه من غير ما تكتب بإيدك: [[echo y | bash confirm.sh]] و [[echo n | bash confirm.sh]] و [[bash confirm.sh < /dev/null]].`, done: R`التلاتة بالترتيب: [[yes]] و [[cancelled]] و [[cancelled]]. يعني أي حاجة غير [[y]] صريحة، حتى مفيش إدخال خالص، بتلغي، وده الصح لأي سؤال قبل حاجة خطيرة.`, sol: R`~~~bash confirm.sh
+#!/usr/bin/env bash
+read -r -p "Delete? [y/N] " ANS
+[ "$ANS" = y ] && echo yes || echo cancelled
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، وزوّدت تجربة بـ Y كبيرة)
+$ cat confirm.sh
+#!/usr/bin/env bash
+read -r -p "Delete? [y/N] " ANS
+[ "$ANS" = y ] && echo yes || echo cancelled
+$ echo y | bash confirm.sh
+yes
+$ echo n | bash confirm.sh
+cancelled
+$ bash confirm.sh < /dev/null
+cancelled
+$ echo Y | bash confirm.sh
+cancelled
+~~~
+
+**ليه كده:** [[ [ "$ANS" = y ] ]] بينجح لما الإجابة [[y]] بالظبط بس، فـ [[&&]] يطبع [[yes]]. أي حاجة تانية الاختبار بيفشل و [[||]] يطبع [[cancelled]]. ومع [[/dev/null]] مفيش إدخال: [[read]] بيفشل و [[ANS]] بيفضل فاضي، فـ cancelled. وده معنى [[ [y/N] ]]: الحرف الكبير هو اللي بيحصل لو مكتبتش حاجة. لاحظ إن [[Y]] الكبيرة اترفضت كمان: لو عايز تقبلها استخدم [[case $ANS in y|Y) ...]] (وحدة «الشروط»).
+
+**الغلطة الشائعة:** [[ [ $ANS = y ] ]] من غير تنصيص: لو الإجابة فاضية يبقى [[ [ = y ] ]] و [[ [ ]] يشتكي [[unary operator expected]]. و [[a && b || c]] مش if/else حقيقي: لو [[b]] نفسها فشلت [[c]] هتشتغل كمان، وده مقبول هنا لأن [[echo]] مبيفشلش.
+
+~~~text اتشغّل فعلًا (نفس السكربت من غير تنصيص)
+$ echo "" | bash confirm2.sh
+confirm2.sh: line 3: [: =: unary operator expected
+cancelled
+~~~` },
           ],
           flag: "script",
           deep: {
@@ -551,7 +1290,15 @@ if [[ -z "$DIR" ]]; then
   echo "No name given" >&2
   exit 1
 fi
-mkdir -p -- "$DIR" && echo "Created $DIR"`
+mkdir -p -- "$DIR" && echo "Created $DIR"`,
+          ref: [
+            { t: R`bash(1): read builtin (-r و -p و -s)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: read`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/read.html" },
+          ],
+          pre: [
+            "bash/VAR=value",
+            "bash/&& و || و ;",
+          ],
         },
         {
           cmd: "$1 و $# و $@",
@@ -574,11 +1321,125 @@ BRANCH="$__{1:-main}"
 echo "Branch: $BRANCH"`,
           try: R`شغّله بـ [[./args.sh dev "my app" 3]] ولاحظ إن "my app" اتحسبت واحدة.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** شغّل [[args.sh]] بتاع الدرس بـ [[bash args.sh a "b c"]].`, done: R`[[Count: 2]]، والـ [[for]] بيطبع سطرين: [[- a]] و [[- b c]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** في نفس السكربت زوّد لوبين: واحد على [[$@]] من غير تنصيص وواحد على [["$*"]]، وشغّله بـ [[bash args.sh dev "my app" 3]].`, done: R`[["$@"]] بيطبع ٣ سطور ([[my app]] واحدة)، و [[$@]] من غير تنصيص بيطبع ٤ ([[my]] و [[app]] لوحدهم)، و [["$*"]] بيطبع سطر واحد فيه [[dev my app 3]].` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[cpy.sh]] فيه [[cp $1 $2]]. شغّله بـ [[bash cpy.sh "my file.txt" new.txt]] والملف موجود. صلّحه.`, done: R`طلع [[cp: target 'new.txt': No such file or directory]] والكود 1 (على أوبونتو 24.04): [[$1]] من غير تنصيص بقى كلمتين، فـ cp شاف ٣ arguments وافتكر [[new.txt]] فولدر. بعد [[cp -- "$1" "$2"]] الكود 0 و [[new.txt]] اتعمل.` },
-            { lvl: 'تحدي', t: R`**ابني:** أول سطر بعد الـ shebang: [[ [ $# -ge 1 ] || { echo "usage: $0 name" >&2; exit 2; }]]. شغّله من غير arguments، ومرة بـ [[2>/dev/null]]، ومرة بـ [[x]].`, done: R`من غير arguments بيطبع [[usage: ...]] والكود 2، وبـ [[2>/dev/null]] الرسالة بتختفي والكود لسه 2 (يعني الرسالة على stderr صح)، وبـ [[x]] بيكمّل عادي والكود 0.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** في [[man bash]] (قسم Special Parameters) اقرا الفرق بين [[$*]] و [[$@]] لما يبقوا بين تنصيص وفيه [[IFS]]، وجرّب: [[bash -c 'IFS=,; echo "$*"; echo "$@"' x a b c]].`, done: R`الأول طبع [[a,b,c]]: [["$*"]] بيلزق الـ arguments بأول حرف في [[IFS]]. والتاني طبع [[a b c]] (كل واحد argument لوحده و [[echo]] بيحط مسافة). و [[x]] مظهرش لأنه بقى [[$0]] في [[bash -c]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** شغّل [[args.sh]] بتاع الدرس بـ [[bash args.sh a "b c"]].`, done: R`[[Count: 2]]، والـ [[for]] بيطبع سطرين: [[- a]] و [[- b c]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، args.sh بتاع الدرس)
+$ bash args.sh a "b c"
+Script: args.sh
+First: a
+Count: 2
+- a
+- b c
+Branch: a
+~~~
+
+**ليه كده:** الـ shell قسم السطر لـ ٣ كلمات: [[args.sh]] و [[a]] و [[b c]] (التنصيص خلّى المسافة جوه الكلمة). [[$0]] اسم السكربت زي ما كتبته، و [[$1]] أول argument، و [[$#]] عددهم (٢، مش بيعد [[$0]]). و [["$@"]] في الـ [[for]] بيدّي كل argument زي ما وصل، فـ [[b c]] سطر واحد. و [[Branch: a]] لأن [[$__{1:-main}]] بياخد [[main]] بس لو [[$1]] فاضي.
+
+**الغلطة الشائعة:** تتوقع [[Count: 3]] لأنك شايف ٣ حروف. العدد عدد الـ arguments بعد ما الشيل يقسم ويشيل التنصيص، مش عدد الكلمات اللي شايفها.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** في نفس السكربت زوّد لوبين: واحد على [[$@]] من غير تنصيص وواحد على [["$*"]]، وشغّله بـ [[bash args.sh dev "my app" 3]].`, done: R`[["$@"]] بيطبع ٣ سطور ([[my app]] واحدة)، و [[$@]] من غير تنصيص بيطبع ٤ ([[my]] و [[app]] لوحدهم)، و [["$*"]] بيطبع سطر واحد فيه [[dev my app 3]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04: اللوبين الجداد في آخر args.sh، وبعدين التشغيل)
+$ tail -9 args.sh
+
+echo '--- $@ بدون تنصيص'
+for arg in $@; do
+  echo "- $arg"
+done
+echo '--- "$*"'
+for arg in "$*"; do
+  echo "- $arg"
+done
+$ bash args.sh dev "my app" 3
+Script: args.sh
+First: dev
+Count: 3
+- dev
+- my app
+- 3
+Branch: dev
+--- $@ بدون تنصيص
+- dev
+- my
+- app
+- 3
+--- "$*"
+- dev my app 3
+~~~
+
+**ليه كده:** [["$@"]] = كل argument كلمة لوحده زي ما وصل (٣). [[$@]] من غير تنصيص = الـ arguments بتتقسم تاني على المسافات، فـ [[my app]] بقت كلمتين (٤). [["$*"]] = كل الـ arguments ملزوقين في نص واحد بمسافة بينهم (١). في ٩٩٪ من السكربتات عايز [["$@"]].
+
+**الغلطة الشائعة:** تمرر الـ arguments لبرنامج تاني بـ [[node app.js $@]]: أي اسم فيه مسافة بيوصل مقسوم. الصح [[node app.js "$@"]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[cpy.sh]] فيه [[cp $1 $2]]. شغّله بـ [[bash cpy.sh "my file.txt" new.txt]] والملف موجود. صلّحه.`, done: R`طلع [[cp: target 'new.txt': No such file or directory]] والكود 1 (على أوبونتو 24.04): [[$1]] من غير تنصيص بقى كلمتين، فـ cp شاف ٣ arguments وافتكر [[new.txt]] فولدر. بعد [[cp -- "$1" "$2"]] الكود 0 و [[new.txt]] اتعمل.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali: قبل وبعد التصليح)
+$ cat cpy.sh; ls
+#!/usr/bin/env bash
+cp $1 $2
+access.log
+app.log
+args.sh
+confirm.sh
+cpy.sh
+error.log
+logs.sh
+my file.txt
+p2
+ro.sh
+u.sh
+$ bash cpy.sh "my file.txt" new.txt; echo "exit=$?"
+cp: target 'new.txt': No such file or directory
+exit=1
+$ cat cpy.sh
+#!/usr/bin/env bash
+cp -- "$1" "$2"
+$ bash cpy.sh "my file.txt" new.txt; echo "exit=$?"; cat new.txt
+exit=0
+data
+~~~
+
+**ليه كده:** [[cp $1 $2]] بعد التقسيم بقت [[cp my file.txt new.txt]]: ٣ arguments. لما cp بياخد أكتر من اتنين، آخر واحد لازم يبقى فولدر ينسخ فيه، و [[new.txt]] مش فولدر، فالرسالة [[target 'new.txt': No such file or directory]]. بالتنصيص بقوا اتنين بالظبط. و [[--]] بتقول لـ cp «اللي بعدي أسامي مش options»، عشان لو ملف اسمه بيبدأ بـ [[-]] زي [[-r.txt]] (تحت: من غيرها cp افتكره option).
+
+**الغلطة الشائعة:** تصلّح بإنك تعمل rename للملف وتشيل المسافة. السكربت لازم يشتغل مع أي اسم، والأسامي اللي فيها مسافات هتيجي (ملفات ويندوز والموبايل كلها كده).
+
+~~~text اتشغّل فعلًا (ملف اسمه -r.txt)
+$ cp -r.txt copy.txt; echo "exit=$?"
+cp: invalid option -- '.'
+Try 'cp --help' for more information.
+exit=1
+$ cp -- -r.txt copy.txt; echo "exit=$?"; cat copy.txt
+exit=0
+x
+~~~` },
+            { lvl: 'تحدي', t: R`**ابني:** أول سطر بعد الـ shebang: [[ [ $# -ge 1 ] || { echo "usage: $0 name" >&2; exit 2; }]]. شغّله من غير arguments، ومرة بـ [[2>/dev/null]]، ومرة بـ [[x]].`, done: R`من غير arguments بيطبع [[usage: ...]] والكود 2، وبـ [[2>/dev/null]] الرسالة بتختفي والكود لسه 2 (يعني الرسالة على stderr صح)، وبـ [[x]] بيكمّل عادي والكود 0.`, sol: R`~~~bash need.sh
+#!/usr/bin/env bash
+[ $# -ge 1 ] || { echo "usage: $0 name" >&2; exit 2; }
+echo "hello $1"
+~~~
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ bash need.sh; echo "exit=$?"
+usage: need.sh name
+exit=2
+$ bash need.sh 2>/dev/null; echo "exit=$?"
+exit=2
+$ bash need.sh x; echo "exit=$?"
+hello x
+exit=0
+~~~
+
+**ليه كده:** [[ [ $# -ge 1 ] ]] بيسأل «عدد الـ arguments أكبر من أو يساوي 1؟». لو لأ، اللي بعد [[||]] بيشتغل: الرسالة على stderr ([[>&2]]) و [[exit 2]] (الكود المتعارف عليه لـ «استخدمت الأمر غلط»). الأقواس [[{ ...; }]] بتخلّي الأمرين يشتغلوا مع بعض بعد [[||]]. ولما حوّلنا stderr لـ [[/dev/null]] الرسالة اختفت والكود فضل 2، وده دليل إن الرسالة راحت stderr مش stdout، فلو حد عمل [[need.sh > out.txt]] الرسالة هتظهر له بدل ما تستخبى في الملف.
+
+**الغلطة الشائعة:** [[( echo usage; exit 2 )]] بأقواس عادية بدل [[{ }]]: الأقواس العادية subshell، فـ [[exit]] بيخرج من الـ subshell بس والسكربت يكمّل بـ [[$1]] فاضي والكود 0 كأن مفيش مشكلة.
+
+~~~text اتشغّل فعلًا (نفس السكربت بأقواس عادية)
+$ bash need2.sh; echo "exit=$?"
+usage: need2.sh name
+hello []
+exit=0
+~~~` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** في [[man bash]] (قسم Special Parameters) اقرا الفرق بين [[$*]] و [[$@]] لما يبقوا بين تنصيص وفيه [[IFS]]، وجرّب: [[bash -c 'IFS=,; echo "$*"; echo "$@"' x a b c]].`, done: R`الأول طبع [[a,b,c]]: [["$*"]] بيلزق الـ arguments بأول حرف في [[IFS]]. والتاني طبع [[a b c]] (كل واحد argument لوحده و [[echo]] بيحط مسافة). و [[x]] مظهرش لأنه بقى [[$0]] في [[bash -c]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04)
+$ bash -c 'IFS=,; echo "$*"; echo "$@"' x a b c
+a,b,c
+a b c
+~~~
+
+**ليه كده:** من [[man bash]] (Special Parameters): [["$*"]] بيلزق كل الـ arguments في كلمة واحدة، والفاصل أول حرف في [[IFS]]، وهنا [[IFS=,]] فبقت [[a,b,c]]. أما [["$@"]] فكل واحد كلمة لوحده، و [[echo]] بيحط بينهم مسافة. و [[bash -c '...' x a b c]]: أول argument بعد الكود بيبقى [[$0]] (اسم البرنامج)، فالـ arguments الحقيقية [[a b c]].
+
+**الغلطة الشائعة:** تكتب [[bash -c '...' a b c]] وتستغرب إن [[a]] مختفية: هي راحت [[$0]]. عشان كده بنحط كلمة زيادة (أي حاجة، [[x]] أو [[_]]) قبل الـ arguments.` },
           ],
           flag: "script",
           deep: {
@@ -688,7 +1549,16 @@ done
           ],
           sol: R`[[./args.sh dev "my app" 3]] بيطبع: [[Script: ./args.sh]] و [[First: dev]] و [[Count: 3]]، وبعدين [[- dev]] و [[- my app]] و [[- 3]]، وفي الآخر [[Branch: dev]]. العدد 3 مش 4، لأن علامات التنصيص خلت الشيل يبعت [[my app]] كـ argument واحد، و [["$@"]] حافظ عليه واحد جوه اللوب.
 
-جرّب من غير التنصيص [[./args.sh dev my app 3]] هيقول [[Count: 4]]. ومن غير أي arguments: [[First:]] فاضي و [[Count: 0]] و [[Branch: main]] من القيمة الافتراضية. ولو لقيت [[my]] و [[app]] منفصلين رغم التنصيص، يبقى كتبت [[$@]] من غير علامات تنصيص في اللوب.`
+جرّب من غير التنصيص [[./args.sh dev my app 3]] هيقول [[Count: 4]]. ومن غير أي arguments: [[First:]] فاضي و [[Count: 0]] و [[Branch: main]] من القيمة الافتراضية. ولو لقيت [[my]] و [[app]] منفصلين رغم التنصيص، يبقى كتبت [[$@]] من غير علامات تنصيص في اللوب.`,
+          ref: [
+            { t: R`bash(1): Positional Parameters و Special Parameters`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: Special Parameters`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/VAR=value",
+            "bash/&& و || و ;",
+            "bash/أول سكربت",
+          ],
         },
         {
           cmd: "$(( ))",
@@ -706,9 +1576,43 @@ echo $((A % B))
 echo "scale=2; 10/3" | bc`,
           try: "احسب عدد الملفات في فولدر مضروب في 2.",
           practice: [
-            { lvl: 'سريع', t: R`[[echo $((7 / 2)) $((7 % 2))]]`, done: R`بيطبع [[3 1]]: القسمة في bash أرقام صحيحة بس، والكسر بيتشال مش بيتقرّب. لو محتاج [[3.50]] استخدم [[bc]] زي الدرس.` },
-            { lvl: 'تطبيق', t: R`حوّل ثواني لساعات ودقايق وثواني: [[S=3725; printf '%02d:%02d:%02d\n' $((S/3600)) $((S%3600/60)) $((S%60))]] (درس «printf»).`, done: R`بيطبع [[01:02:05]]. جرّب [[S=59]] وتطلع [[00:00:59]]، و [[S=86399]] وتطلع [[23:59:59]].` },
-            { lvl: 'تحدي', t: R`الشهر من [[date +%m]] بيرجع بصفر قدامه: جرّب [[M=08; echo $((M + 1))]]، وبعدين صلّحه بـ [[echo $((10#$M + 1))]].`, done: R`الأولى بتطبع [[value too great for base (error token is "08")]]، لأن أي رقم بيبدأ بـ 0 bash بيقراه octal ومفيش 8 في octal. والتانية بتطبع [[9]]: [[10#]] بتقول «اقراه decimal».` },
+            { lvl: 'سريع', t: R`[[echo $((7 / 2)) $((7 % 2))]]`, done: R`بيطبع [[3 1]]: القسمة في bash أرقام صحيحة بس، والكسر بيتشال مش بيتقرّب. لو محتاج [[3.50]] استخدم [[bc]] زي الدرس.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04)
+$ echo $((7 / 2)) $((7 % 2))
+3 1
+$ echo "scale=2; 7/2" | bc
+3.50
+~~~
+
+**ليه كده:** [[$(( ))]] في bash أرقام صحيحة بس. [[7 / 2]] = 3 (الكسر بيتشال، حتى لو 3.9 كانت هتبقى 3)، و [[%]] الباقي = 1. و [[bc]] بـ [[scale=2]] بيحسب برقمين بعد العلامة.
+
+**الغلطة الشائعة:** تحسب نسبة مئوية [[$((used / total * 100))]]: القسمة الأول بتدّي 0 لأي رقم أصغر من total، فالنتيجة 0. اضرب الأول: [[$((used * 100 / total))]].
+
+~~~text اتشغّل فعلًا (37 من 50)
+$ used=37; total=50; echo "$((used / total * 100))% vs $((used * 100 / total))%"
+0% vs 74%
+~~~` },
+            { lvl: 'تطبيق', t: R`حوّل ثواني لساعات ودقايق وثواني: [[S=3725; printf '%02d:%02d:%02d\n' $((S/3600)) $((S%3600/60)) $((S%60))]] (درس «printf»).`, done: R`بيطبع [[01:02:05]]. جرّب [[S=59]] وتطلع [[00:00:59]]، و [[S=86399]] وتطلع [[23:59:59]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04)
+$ S=3725; printf '%02d:%02d:%02d\n' $((S/3600)) $((S%3600/60)) $((S%60))
+01:02:05
+$ S=59; printf '%02d:%02d:%02d\n' $((S/3600)) $((S%3600/60)) $((S%60))
+00:00:59
+$ S=86399; printf '%02d:%02d:%02d\n' $((S/3600)) $((S%3600/60)) $((S%60))
+23:59:59
+~~~
+
+**ليه كده:** [[S/3600]] عدد الساعات الكاملة (القسمة الصحيحة بتشيل الباقي). [[S%3600]] الثواني اللي فاضلة بعد الساعات، وقسمتها على 60 = الدقايق. و [[S%60]] الثواني. و [[%02d]] بيحط صفر قدام الرقم لو خانة واحدة، فـ [[01:02:05]] بدل [[1:2:5]].
+
+**الغلطة الشائعة:** [[$((S/60%60))]] و [[$((S%3600/60))]] الاتنين صح، بس [[$((S%60/60))]] دايمًا 0. ترتيب العمليات من الشمال لليمين للضرب والقسمة والباقي، فجرّب على 3 أرقام معروفة زي هنا قبل ما تعتمد.` },
+            { lvl: 'تحدي', t: R`الشهر من [[date +%m]] بيرجع بصفر قدامه: جرّب [[M=08; echo $((M + 1))]]، وبعدين صلّحه بـ [[echo $((10#$M + 1))]].`, done: R`الأولى بتطبع [[value too great for base (error token is "08")]]، لأن أي رقم بيبدأ بـ 0 bash بيقراه octal ومفيش 8 في octal. والتانية بتطبع [[9]]: [[10#]] بتقول «اقراه decimal».`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، ترمنال bash)
+$ M=08; echo $((M + 1)); echo "exit=$?"
+bash: 08: value too great for base (error token is "08")
+$ echo $((10#$M + 1))
+9
+~~~
+
+**ليه كده:** جوه [[$(( ))]] أي رقم بيبدأ بـ [[0]] بيتقري octal (أساس 8، أرقامه من 0 لـ 7)، فـ [[08]] مش رقم أصلًا والحساب كله بيفشل (الـ [[echo]] اللي في نفس السطر اتلغى، فمفيش [[exit=]]). [[10#]] قبل المتغير بتقول «اقراه بأساس 10»، فـ [[08]] بقت 8 والنتيجة 9.
+
+**الغلطة الشائعة:** السكربت بيشتغل كويس من يناير لـ يوليو ([[01]] لحد [[07]] أرقام octal صالحة وقيمتها نفس الـ decimal) ويقع فجأة في أغسطس وسبتمبر، وتاني يوم 08 و 09 من كل شهر. أي رقم جاي من [[date]] حطه في [[10#]].` },
           ],
           deep: {
             why: "السكربت محتاج يعد: عدد المحاولات، وحجم، ونسبة. وbash بيعتبر كل حاجة نصوص، فمحتاج طريقة تقوله «احسب».",
@@ -829,7 +1733,15 @@ echo "$COUNT"
           ],
           sol: R`[[echo $(( $(ls | wc -l) * 2 ))]] بيطبع ضعف عدد الحاجات في الفولدر؛ لو فيه 5 يطبع [[10]]. الـ [[$( )]] اللي جوه بتتنفّذ الأول وترجّع الرقم، و [[$(( ))]] بتحسب.
 
-الغلطة الشائعة [[echo $(ls | wc -l) * 2]] من غير الأقواس المزدوجة، وده بيطبع الرقم وبعده أسامي كل الملفات وبعدها 2، لأن [[*]] بقت wildcard. وخلي بالك إن bash بيحسب أعداد صحيحة بس: [[$((5 / 2))]] = 2؛ للكسور استخدم [[bc]] أو [[awk]].`
+الغلطة الشائعة [[echo $(ls | wc -l) * 2]] من غير الأقواس المزدوجة، وده بيطبع الرقم وبعده أسامي كل الملفات وبعدها 2، لأن [[*]] بقت wildcard. وخلي بالك إن bash بيحسب أعداد صحيحة بس: [[$((5 / 2))]] = 2؛ للكسور استخدم [[bc]] أو [[awk]].`,
+          ref: [
+            { t: R`bash(1): ARITHMETIC EVALUATION (والأرقام اللي بتبدأ بـ 0 و base#)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`bc(1)`, url: "https://man7.org/linux/man-pages/man1/bc.1p.html" },
+          ],
+          pre: [
+            "bash/VAR=value",
+            "bash/printf",
+          ],
         },
         {
           cmd: "set -a و .env",
@@ -844,9 +1756,52 @@ DB_USER="$(grep -E '^POSTGRES_USER=' .env | cut -d= -f2-)"
 echo "$DB_USER"`,
           try: R`اعمل .env فيه [[APP_NAME="My Shop"]]، وجرّب [[export $(cat .env | xargs)]] واطبع [[$APP_NAME]]، وبعدين افتح ترمنال جديد وجرّب [[set -a; . ./.env; set +a]] وقارن.`,
           practice: [
-            { lvl: 'سريع', t: R`[[.env]] فيه [[APP_NAME="My Shop"]] و [[PORT=3000]]. حمّله بـ [[set -a; . ./.env; set +a]]، واسأل برنامج تاني عنه: [[bash -c 'echo "[$APP_NAME]"']].`, done: R`بيطبع [[My Shop]] كاملة بالمسافة بين القوسين، لأن المتغير اتعمله export والبرنامج التاني ورثه.` },
-            { lvl: 'تطبيق', t: R`في ترمنال جديد حمّل نفس الملف من غير [[set -a]]: [[. ./.env]]، واطبع [[echo "[$APP_NAME]"]] وبعدين [[bash -c 'echo "[$APP_NAME]"']].`, done: R`الأول بيطبع [[My Shop]] (الشيل بتاعك شايفه)، والتاني بيطبع قوسين فاضيين: المتغير مش متعمله export، فأي برنامج بتشغّله (node أو python) مش هيشوفه.` },
-            { lvl: 'تحدي', t: R`[[.env]] جاي من ويندوز: [[printf 'PORT=3000\r\n' > w.env]]. حمّله واطبع [[echo "$PORT" | cat -A]]، وصلّحه بـ [[tr -d '\r']] (درس «tr») وحمّله تاني.`, done: R`قبل: [[3000^M$]]، يعني القيمة فيها [[\r]] مستخبية وأي برنامج هيفشل يفهم البورت. بعد: [[3000$]].` },
+            { lvl: 'سريع', t: R`[[.env]] فيه [[APP_NAME="My Shop"]] و [[PORT=3000]]. حمّله بـ [[set -a; . ./.env; set +a]]، واسأل برنامج تاني عنه: [[bash -c 'echo "[$APP_NAME]"']].`, done: R`بيطبع [[My Shop]] كاملة بالمسافة بين القوسين، لأن المتغير اتعمله export والبرنامج التاني ورثه.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ cat .env
+APP_NAME="My Shop"
+PORT=3000
+$ set -a; . ./.env; set +a; bash -c 'echo "[$APP_NAME] [$PORT]"'
+[My Shop] [3000]
+~~~
+
+**ليه كده:** [[set -a]] بيقول للشيل «أي متغير يتعمله قيمة من دلوقتي اعمله export». [[.]] قرا الملف كأنه أوامر، فـ [[APP_NAME]] و [[PORT]] اتعملهم قيمة واتعملهم export، و [[set +a]] قفل الوضع ده. [[bash -c]] برنامج تاني خالص، ووارث الـ environment، فشايف القيمتين. والتنصيص اللي في الملف ([["My Shop"]]) هو اللي خلّى المسافة جزء من القيمة.
+
+**الغلطة الشائعة:** [[.env]] فيه [[APP_NAME=My Shop]] من غير تنصيص (Docker Compose بيقبلها كده). الشيل هيقرا [[APP_NAME=My]] كمتغير لأمر اسمه [[Shop]]، فتطلع [[Shop: command not found]].
+
+~~~text اتشغّل فعلًا (ملف فيه APP_NAME=My Shop من غير تنصيص)
+$ set -a; . ./bad.env; set +a
+./bad.env: line 1: Shop: command not found
+~~~` },
+            { lvl: 'تطبيق', t: R`في ترمنال جديد حمّل نفس الملف من غير [[set -a]]: [[. ./.env]]، واطبع [[echo "[$APP_NAME]"]] وبعدين [[bash -c 'echo "[$APP_NAME]"']].`, done: R`الأول بيطبع [[My Shop]] (الشيل بتاعك شايفه)، والتاني بيطبع قوسين فاضيين: المتغير مش متعمله export، فأي برنامج بتشغّله (node أو python) مش هيشوفه.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04: ترمنال bash جديد مفيهوش أي متغير قديم)
+--- ترمنال جديد (bash جديد بـ environment نضيف)
+$ cd ~/lab
+$ . ./.env
+$ echo "[$APP_NAME]"
+[My Shop]
+$ bash -c 'echo "[$APP_NAME]"'
+[]
+~~~
+
+**ليه كده:** [[. ./.env]] من غير [[set -a]] بيعمل متغيرات shell عادية: الشيل اللي انت فيه شايفها، بس مبتتعملهاش export، فأي برنامج بيتشغّل منه (هنا [[bash -c]]، وفي الحقيقة node أو python أو docker) بيتولد من غيرها.
+
+**الغلطة الشائعة:** تجرّب بـ [[echo $APP_NAME]] وتلاقيه شغال وتفتكر إن البرنامج هيشوفه. الاختبار الصح إنك تسأل برنامج تاني ([[bash -c]] أو [[printenv APP_NAME]]).` },
+            { lvl: 'تحدي', t: R`[[.env]] جاي من ويندوز: [[printf 'PORT=3000\r\n' > w.env]]. حمّله واطبع [[echo "$PORT" | cat -A]]، وصلّحه بـ [[tr -d '\r']] (درس «tr») وحمّله تاني.`, done: R`قبل: [[3000^M$]]، يعني القيمة فيها [[\r]] مستخبية وأي برنامج هيفشل يفهم البورت. بعد: [[3000$]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ printf 'PORT=3000\r\n' > w.env
+$ set -a; . ./w.env; set +a; echo "$PORT" | cat -A
+3000^M$
+$ tr -d '\r' < w.env > w2.env; set -a; . ./w2.env; set +a; echo "$PORT" | cat -A
+3000$
+~~~
+
+**ليه كده:** ملفات ويندوز آخر كل سطر فيها [[\r\n]]. bash بيشيل [[\n]] بس، فـ [[\r]] بقت جزء من القيمة: [[3000\r]]. [[cat -A]] بيوري الحروف المستخبية: [[^M]] هي [[\r]] و [[$]] آخر السطر. [[tr -d '\r']] شال كل [[\r]] من الملف، فالقيمة بقت [[3000]] بس.
+
+**الغلطة الشائعة:** تطبع [[echo "$PORT"]] وتلاقيها [[3000]] شكلها سليم: [[\r]] مبتبانش على الشاشة. لما برنامج يقول «port 3000 invalid» وهي شكلها صح، اطبعها بـ [[cat -A]] أو شوف الملف بـ [[file w.env]] (بيقول [[with CRLF line terminators]]).
+
+~~~text اتشغّل فعلًا (نفس الملفين)
+$ file w.env w2.env
+w.env:  ASCII text, with CRLF line terminators
+w2.env: ASCII text
+~~~` },
           ],
           mac: ["both", "نفس الكلام في zsh على الماك: [[set -a]] و [[.]] شغالين زي bash."],
           deep: {
@@ -966,7 +1921,16 @@ APP_NAME=[My]
           ],
           sol: R`[[export $(cat .env | xargs)]] وبعدين [[echo "$APP_NAME"]] بيطبع [[My]] بس. xargs شال علامات التنصيص، والشيل قسم الناتج على المسافة، فبقى الأمر [[export APP_NAME=My Shop]]: المتغير اتعمل بأول كلمة، و [[Shop]] بقت اسم متغير تاني فاضي. ولو في .env تعليق زي [[# comment]] هيطلعلك كمان [[export: $__bt#': not a valid identifier]].
 
-في الترمنال الجديد [[set -a; . ./.env; set +a]] وبعدين [[echo "$APP_NAME"]] بيطبع [[My Shop]] كاملة، لأن الشيل نفسه قرا الملف كسكربت وفهم علامات التنصيص، و [[set -a]] خلّى كل متغير يتعمل له export فالبرامج اللي هتشغّلها بعد كده تشوفه. وخلي بالك إن ده بيشغّل الملف فعلًا: سطر زي [[NAME=My Shop]] من غير تنصيص هيطلّع [[Shop: command not found]].`
+في الترمنال الجديد [[set -a; . ./.env; set +a]] وبعدين [[echo "$APP_NAME"]] بيطبع [[My Shop]] كاملة، لأن الشيل نفسه قرا الملف كسكربت وفهم علامات التنصيص، و [[set -a]] خلّى كل متغير يتعمل له export فالبرامج اللي هتشغّلها بعد كده تشوفه. وخلي بالك إن ده بيشغّل الملف فعلًا: سطر زي [[NAME=My Shop]] من غير تنصيص هيطلّع [[Shop: command not found]].`,
+          ref: [
+            { t: R`bash(1): set -a (allexport) و . (source)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: set`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/export و env",
+            "bash/tr",
+            "bash/VAR=value",
+          ],
         },
         {
           cmd: R`$__{VAR:-default}`,
@@ -981,9 +1945,53 @@ SSH_PORT="$__{SSH_PORT:-22}"
 echo "Starting on port $PORT"`,
           try: R`في سكربت فيه [[set -u]] اكتب [[echo "$MISSING"]] وشوف إنه وقف، وبعدين غيّرها لـ [[echo "$__{MISSING:-none}"]]، وبعدين لـ [[: "$__{MISSING:?حط MISSING}"]] وشوف الرسالة.`,
           practice: [
-            { lvl: 'سريع', t: R`[[unset PORT; echo "$__{PORT:-3000}"; PORT=8080; echo "$__{PORT:-3000}"]]`, done: R`الأول [[3000]] والتاني [[8080]]: القيمة الافتراضية بتتاخد لما المتغير مش موجود بس.` },
-            { lvl: 'تطبيق', t: R`الفرق بين [[:-]] و [[-]]: [[X=""; echo "[$__{X-def}] [$__{X:-def}]"]]، وبعدين [[unset X]] ونفس السطر.`, done: R`لما [[X]] فاضي: الأول قوسين فاضيين والتاني [[def]] (النقطتين معناها «فاضي كمان يعتبر ناقص»). وبعد [[unset]] الاتنين [[def]].` },
-            { lvl: 'تحدي', t: R`سكربت [[d.sh]] أوله [[: "$__{DB_URL:?DB_URL missing}"]] وتحته [[echo never]]. شغّله بـ [[bash d.sh; echo $?]]، وبعدين [[DB_URL=x bash d.sh]].`, done: R`الأولى بتطبع [[d.sh: line 1: DB_URL: DB_URL missing]] والكود 1، و [[never]] مبتظهرش. والتانية بتطبع [[never]] والكود 0.` },
+            { lvl: 'سريع', t: R`[[unset PORT; echo "$__{PORT:-3000}"; PORT=8080; echo "$__{PORT:-3000}"]]`, done: R`الأول [[3000]] والتاني [[8080]]: القيمة الافتراضية بتتاخد لما المتغير مش موجود بس.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04)
+$ unset PORT; echo "$__{PORT:-3000}"; PORT=8080; echo "$__{PORT:-3000}"
+3000
+8080
+~~~
+
+**ليه كده:** [[$__{PORT:-3000}]] معناها «قيمة PORT، ولو مش موجود أو فاضي خد 3000». أول مرة اتعمله [[unset]] فطلع [[3000]]، وبعد [[PORT=8080]] طلع [[8080]]. والمتغير نفسه مبيتغيرش: [[:-]] بترجّع قيمة بس (لو عايز تحطها فيه استخدم [[:=]]).
+
+**الغلطة الشائعة:** [[PORT=$__{PORT:-3000}]] جوه سكربت وتفتكر إن [[PORT=8080]] في الترمنال هتوصل له. متغير الترمنال لازم يتعمله export ([[export PORT=8080]] أو [[PORT=8080 bash run.sh]])، وإلا السكربت هيشتغل على 3000.
+
+~~~text اتشغّل فعلًا (نفس الشيل)
+$ unset PORT; PORT=8080; bash -c 'echo "$__{PORT:-3000}"'; export PORT; bash -c 'echo "$__{PORT:-3000}"'
+3000
+8080
+~~~` },
+            { lvl: 'تطبيق', t: R`الفرق بين [[:-]] و [[-]]: [[X=""; echo "[$__{X-def}] [$__{X:-def}]"]]، وبعدين [[unset X]] ونفس السطر.`, done: R`لما [[X]] فاضي: الأول قوسين فاضيين والتاني [[def]] (النقطتين معناها «فاضي كمان يعتبر ناقص»). وبعد [[unset]] الاتنين [[def]].`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04)
+$ X=""; echo "[$__{X-def}] [$__{X:-def}]"
+[] [def]
+$ unset X; echo "[$__{X-def}] [$__{X:-def}]"
+[def] [def]
+~~~
+
+**ليه كده:** [[-]] لوحدها بتسأل «المتغير موجود؟»، و [[X=""]] موجود (قيمته فاضية)، فـ [[$__{X-def}]] رجّع الفاضي. [[:-]] بتسأل «موجود ومش فاضي؟»، فرجّعت [[def]]. وبعد [[unset]] المتغير مش موجود خالص، فالاتنين [[def]].
+
+**الغلطة الشائعة:** تستخدم [[-]] لقيمة جاية من [[.env]]: سطر [[PORT=]] (فاضي) بيخلّيه موجود، فالـ default مبيشتغلش والبرنامج ياخد بورت فاضي. في الإعدادات استخدم [[:-]] دايمًا.` },
+            { lvl: 'تحدي', t: R`سكربت [[d.sh]] أوله [[: "$__{DB_URL:?DB_URL missing}"]] وتحته [[echo never]]. شغّله بـ [[bash d.sh; echo $?]]، وبعدين [[DB_URL=x bash d.sh]].`, done: R`الأولى بتطبع [[d.sh: line 1: DB_URL: DB_URL missing]] والكود 1، و [[never]] مبتظهرش. والتانية بتطبع [[never]] والكود 0.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
+$ cat d.sh
+: "$__{DB_URL:?DB_URL missing}"
+echo never
+$ bash d.sh; echo "exit=$?"
+d.sh: line 1: DB_URL: DB_URL missing
+exit=1
+$ DB_URL=x bash d.sh; echo "exit=$?"
+never
+exit=0
+~~~
+
+**ليه كده:** [[:]] أمر مبيعملش حاجة، بس الشيل بيفك الـ arguments بتوعه الأول. [[$__{DB_URL:?msg}]] لو المتغير ناقص بتطبع الرسالة على stderr ومعاها اسم المتغير، وتوقف السكربت بالكود 1 (السكربت مش تفاعلي، فبيخرج). فـ [[never]] مطلعتش. لما اتبعت [[DB_URL=x]] الفحص عدّى.
+
+**الغلطة الشائعة:** [[echo "$__{DB_URL:?missing}"]] جوه ترمنال تفاعلي: الرسالة بتطلع بس الترمنال مبيتقفلش (الشيل التفاعلي بيلغي الأمر بس). الفحص ده بيوقف التنفيذ في السكربتات، فحطه في أول السكربت قبل أي أمر بيغيّر حاجة.
+
+~~~text اتشغّل فعلًا (ترمنال bash تفاعلي)
+$ echo "$__{DB_URL:?missing}"
+bash: DB_URL: missing
+$ echo "still here: $?"
+still here: 1
+~~~` },
           ],
           mac: ["both", "نفس الكلام في zsh."],
           deep: {
@@ -1120,7 +2128,15 @@ $__{V:?msg}   إعداد إجباري: لو ناقص وقّف واطبع msg
 set -u
 echo "$__{MISSING:-none}"
 : "$__{MISSING:?حط MISSING}"
-echo "after"`
+echo "after"`,
+          ref: [
+            { t: R`bash(1): Parameter Expansion (:- و - و :? و :=)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`POSIX: Parameter Expansion`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html" },
+          ],
+          pre: [
+            "bash/VAR=value",
+            "bash/set -a و .env",
+          ],
         },
         {
           cmd: "envsubst",
@@ -1132,9 +2148,101 @@ grep -oE '\$\{[A-Z_]+\}' out/flow.json | sort -u
 DOMAIN=example.com envsubst '$__{DOMAIN}' < nginx/site.conf.tpl > nginx/site.conf`,
           try: R`اعمل ملف فيه سطر [[Hello $__{NAME}]] وسطر [[const x = $__{y}]]، وجرّب [[NAME=Ali envsubst < f]] من غير قايمة، وبعدين [[NAME=Ali envsubst '$__{NAME}' < f]]، وقارن السطر التاني.`,
           practice: [
-            { lvl: 'سريع', t: R`[[echo 'Hi $__{NAME}' | NAME=Ali envsubst]]`, done: R`بيطبع [[Hi Ali]]. لاحظ الـ single quotes: هي اللي منعت الشيل يفك [[$__{NAME}]] قبل ما envsubst يشوفه.` },
-            { lvl: 'تطبيق', t: R`template لـ Nginx: سطر [[server_name $__{DOMAIN};]] وسطر [[proxy_set_header Host $host;]]. شغّل [[DOMAIN=example.com envsubst < site.tpl]] مرة من غير قايمة، ومرة بـ [['$__{DOMAIN}']].`, done: R`من غير قايمة [[$host]] بيختفي والسطر يبقى [[proxy_set_header Host ;]] (إعداد بايظ). وبالقايمة [[$host]] بيفضل زي ما هو، و [[grep -c '\$host' site.conf]] بيطبع 1.` },
-            { lvl: 'تحدي', t: R`املى template من [[.env]]: [[set -a; . ./.env; set +a]] (الدرس اللي فات)، وبعدين [[envsubst '$__{APP_URL} $__{PORT}' < app.tpl > app.conf]]، واتأكد مفيش متغير اتنسى: [[grep -c '\$\{' app.conf]].`, done: R`لو كل المتغيرات اللي في الـ template موجودة في القايمة والـ .env، [[grep -c]] بيطبع [[0]] والكود 1 (مفيش تطابق). ولو فيه متغير مش في القايمة بيفضل زي ما هو والعدد بيبقى أكبر من 0، فتعرف إنك نسيته.` },
+            { lvl: 'سريع', t: R`[[echo 'Hi $__{NAME}' | NAME=Ali envsubst]]`, done: R`بيطبع [[Hi Ali]]. لاحظ الـ single quotes: هي اللي منعت الشيل يفك [[$__{NAME}]] قبل ما envsubst يشوفه.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04 + gettext-base، والسطر التاني بـ double quotes للمقارنة)
+$ echo 'Hi $__{NAME}' | NAME=Ali envsubst
+Hi Ali
+$ echo "Hi $__{NAME}" | NAME=Ali envsubst
+Hi 
+~~~
+
+**ليه كده:** في السطر الأول الـ single quotes خلّت [[$__{NAME}]] يوصل لـ [[envsubst]] زي ما هو، و [[NAME=Ali]] قبل [[envsubst]] حطت المتغير في environment بتاعه هو، فبدّله. في التاني الـ double quotes خلّت الشيل نفسه يفك [[$__{NAME}]] قبل ما يبدأ أي حاجة، و [[NAME]] مش موجود في الشيل، فوصل [[Hi ]] بس، و envsubst مالقاش حاجة يبدّلها.
+
+**الغلطة الشائعة:** تكتب الـ template بـ [[cat <<EOF]] (من غير تنصيص الـ EOF): الشيل بيفك كل [[$]] وقت الكتابة، فالملف بيتكتب فاضي من المتغيرات. للـ templates استخدم [[<<'EOF']].
+
+~~~text اتشغّل فعلًا (نفس الشيل)
+$ cat > t1.tpl <<EOF
+Hi $__{NAME}
+EOF
+cat t1.tpl | cat -A
+Hi $
+~~~` },
+            { lvl: 'تطبيق', t: R`template لـ Nginx: سطر [[server_name $__{DOMAIN};]] وسطر [[proxy_set_header Host $host;]]. شغّل [[DOMAIN=example.com envsubst < site.tpl]] مرة من غير قايمة، ومرة بـ [['$__{DOMAIN}']].`, done: R`من غير قايمة [[$host]] بيختفي والسطر يبقى [[proxy_set_header Host ;]] (إعداد بايظ). وبالقايمة [[$host]] بيفضل زي ما هو، و [[grep -c '\$host' site.conf]] بيطبع 1.`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04 + gettext-base)
+$ cat site.tpl
+server {
+    server_name $__{DOMAIN};
+    location / {
+        proxy_set_header Host $host;
+    }
+}
+$ DOMAIN=example.com envsubst < site.tpl
+server {
+    server_name example.com;
+    location / {
+        proxy_set_header Host ;
+    }
+}
+$ DOMAIN=example.com envsubst '$__{DOMAIN}' < site.tpl > site.conf; cat site.conf
+server {
+    server_name example.com;
+    location / {
+        proxy_set_header Host $host;
+    }
+}
+$ grep -c '\$host' site.conf
+1
+~~~
+
+**ليه كده:** [[envsubst]] من غير قايمة بيبدّل أي [[$كلمة]] في الملف، و [[$host]] بتاع Nginx (متغير بيحطه Nginx وقت كل request) مش موجود في الـ environment، فبقى فاضي: [[proxy_set_header Host ;]]، إعداد بايظ. القايمة [['$__{DOMAIN}']] بتقول «بدّل ده بس»، فـ [[$host]] فضل، و [[grep -c]] لقاه في سطر واحد.
+
+**الغلطة الشائعة:** تكتب القايمة بـ double quotes [["$__{DOMAIN}"]]: الشيل هيفكها لـ [[example.com]] قبل ما envsubst يشوفها، فالقايمة مبقتش فيها اسم متغير، و envsubst مش هيبدّل حاجة.
+
+~~~text اتشغّل فعلًا (نفس الملف)
+$ DOMAIN=example.com; DOMAIN=example.com envsubst "$__{DOMAIN}" < site.tpl | grep server_name
+    server_name $__{DOMAIN};
+~~~` },
+            { lvl: 'تحدي', t: R`املى template من [[.env]]: [[set -a; . ./.env; set +a]] (الدرس اللي فات)، وبعدين [[envsubst '$__{APP_URL} $__{PORT}' < app.tpl > app.conf]]، واتأكد مفيش متغير اتنسى: [[grep -cF '$__{' app.conf]] ([[-F]] = النص زي ما هو مش regex).`, done: R`لو فيه متغير في الـ template مش في القايمة بيفضل زي ما هو، و [[grep -cF]] بيطبع عدد السطور اللي فيها [[$__{]] (أكبر من 0) فتعرف إنك نسيته. ولما القايمة تبقى كاملة بيطبع [[0]] والكود 1 (مفيش تطابق).`, sol: R`~~~text اتشغّل فعلًا (ubuntu:24.04 + gettext-base: القايمة ناقصة TOKEN، وبعدين كاملة)
+$ cat app.env app.tpl
+APP_URL=http://app:8080
+PORT=3000
+TOKEN=abc
+url = $__{APP_URL}
+port = $__{PORT}
+token = $__{TOKEN}
+$ set -a; . ./app.env; set +a; envsubst '$__{APP_URL} $__{PORT}' < app.tpl > app.conf; cat app.conf
+url = http://app:8080
+port = 3000
+token = $__{TOKEN}
+$ grep -c '\$\{' app.conf; echo "exit=$?"
+grep: Unmatched \{
+exit=2
+$ grep -cF '$__{' app.conf; echo "exit=$?"
+1
+exit=0
+$ envsubst '$__{APP_URL} $__{PORT} $__{TOKEN}' < app.tpl > app.conf; cat app.conf; grep -cF '$__{' app.conf; echo "exit=$?"
+url = http://app:8080
+port = 3000
+token = abc
+0
+exit=1
+~~~
+
+**ليه كده:** [[set -a]] عمل export لكل اللي في [[app.env]]، و envsubst بدّل اللي في القايمة بس. [[TOKEN]] مش في القايمة ففضل [[$__{TOKEN}]] زي ما هو. و [[grep -cF '$__{']] عدّه: سطر واحد والكود 0 (لقى). لما زودناه في القايمة طبع 0 والكود 1: مفيش ولا [[$__{]] فاضل. السطر ده هو الفحص اللي يتحط في آخر أي سكربت بيملى template.
+
+**الغلطة اللي حصلت:** الفحص كان مكتوب في التمرين الأول [[grep -c '\$\{' app.conf]]، وطلع [[grep: Unmatched \{]] والكود 2 في الحالتين، يعني الفحص عمره ما كان هيقول حاجة. السبب إن [[grep]] من غير [[-E]] بيستخدم basic regex، وفيه [[\{]] معناها «بداية عدد تكرار» زي [[a\{3\}]]، مش القوس نفسه. الحل [[-F]]: النص يتدوّر عليه زي ما هو من غير أي regex، فـ [[$__{]] حرفين عاديين. (في درس الـ envsubst [[grep -oE '\$\{[A-Z_]+\}']] سليم، لأن في الـ extended regex [[\{]] معناها القوس نفسه.)
+
+**الغلطة الشائعة:** تعتمد على [[grep -c]] من غير ما تفهم الكود: 0 تطابق = كود 1. لو السكربت فيه [[set -e]] والعدد في متغير، السطر ده لوحده هيوقف السكربت في الحالة السليمة من غير أي رسالة (تحت: [[left:]] و [[done]] متطبعوش والكود 1). اكتبه [[if grep -qF '$__{' app.conf; then ... fi]] أو زوّد [[|| true]].
+
+~~~text اتشغّل فعلًا (سكربت فيه set -e والقايمة كاملة)
+$ cat chk.sh
+#!/usr/bin/env bash
+set -e
+envsubst '$__{APP_URL} $__{PORT} $__{TOKEN}' < app.tpl > app.conf
+N=$(grep -cF '$__{' app.conf)
+echo "left: $N"
+echo done
+$ bash chk.sh; echo "exit=$?"
+exit=1
+~~~` },
           ],
           mac: ["diff", "مش موجود افتراضيًا: [[brew install gettext]]. وعلى أوبونتو لو ناقص: [[sudo apt install gettext-base]]."],
           deep: {
@@ -1258,7 +2366,16 @@ proxy_set_header Host ;
           ],
           sol: R`من غير قايمة: [[Hello Ali]] و [[const x = ]]، يعني envsubst بدّل [[$__{y}]] بقيمة فاضية لأن y مش متعرّف، وبوّظ السطر التاني. مع القايمة [[envsubst '$__{NAME}']]: [[Hello Ali]] و [[const x = $__{y}]] زي ما هي، لأنه بقى بيبدّل NAME بس.
 
-وده بالظبط سبب القايمة مع ملفات زي nginx.conf (فيها [[$host]] و [[$remote_addr]]) أو كود JS فيه template literals. ولاحظ إن القايمة بين علامات تنصيص مفردة، عشان الشيل نفسه ميبدّلش [[$__{NAME}]] قبل ما envsubst يشوفها. ولو [[envsubst: command not found]]: [[sudo apt install gettext-base]]، أو [[brew install gettext]] على الماك.`
+وده بالظبط سبب القايمة مع ملفات زي nginx.conf (فيها [[$host]] و [[$remote_addr]]) أو كود JS فيه template literals. ولاحظ إن القايمة بين علامات تنصيص مفردة، عشان الشيل نفسه ميبدّلش [[$__{NAME}]] قبل ما envsubst يشوفها. ولو [[envsubst: command not found]]: [[sudo apt install gettext-base]]، أو [[brew install gettext]] على الماك.`,
+          ref: [
+            { t: R`envsubst(1)`, url: "https://man7.org/linux/man-pages/man1/envsubst.1.html" },
+            { t: R`Ubuntu: باكدج gettext-base (فيه envsubst)`, url: "https://packages.ubuntu.com/noble/gettext-base" },
+          ],
+          pre: [
+            "bash/set -a و .env",
+            "bash/${VAR:-default}",
+            "bash/grep",
+          ],
         }
       ]
     }
