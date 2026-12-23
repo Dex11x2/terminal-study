@@ -1895,9 +1895,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|* و ? و [ ]": {
-  "hash": "ceaee4bdf1f7",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "2dabe4999613",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
   "hash": "0fec333dc224",
@@ -2055,9 +2055,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|cp": {
-  "hash": "3930d6369ceb",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "54bc956e9d10",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cron للسكربت": {
   "hash": "2b67ea6598b8",
@@ -2295,9 +2295,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|ln -s": {
-  "hash": "a2a1727f2b35",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "94f8e1a69cac",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|ln -s في Git Bash عمل نسخة مش link": {
   "hash": "83e54406a26a",
@@ -2355,9 +2355,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|mkdir": {
-  "hash": "4286d43e645c",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "2fd7b0957695",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|mktemp": {
   "hash": "8eb2bb94f36a",
@@ -2365,9 +2365,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|mv": {
-  "hash": "865d15f66713",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "1cc2f3218f95",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|nano": {
   "hash": "c73d6cbe326d",
@@ -2490,9 +2490,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|rm": {
-  "hash": "fe2bf45f6ec5",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "cbb35ad0a94b",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|scp / rsync": {
   "hash": "b53954a9673b",
@@ -2650,9 +2650,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|touch": {
-  "hash": "86c592d211ae",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "b7bc948fae90",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|tr": {
   "hash": "f0db7695ec05",

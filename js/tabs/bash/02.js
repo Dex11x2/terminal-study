@@ -5,12 +5,255 @@ MORE("bash", [
       l: 1,
       n: "إنشاء ونسخ ونقل ومسح",
       projects: [
-        { lvl: 'صغير', t: R`هيكل مشروع في أمر واحد`, what: R`أمر [[mkdir -p]] واحد بالأقواس يعمل [[shop/src/routes]] و [[shop/src/models]] و [[shop/public/css]] و [[shop/public/js]] و [[shop/tests]]، وبعده [[touch]] واحد يعمل [[shop/src/server.js]] و [[shop/.env.example]] و [[shop/README.md]]. من دروس mkdir و touch.`, done: R`[[tree -a shop]] بيوريك الهيكل كامل وآخر سطر [[8 directories, 3 files]]، وتشغيل نفس الأمرين تاني مبيطلّعش ولا error ومبيغيّرش حاجة.` },
-        { lvl: 'صغير', t: R`رتّب فولدر التحميلات (على نسخة)`, what: R`اعمل فولدر تجربة فيه ملفات وهمية بـ [[touch]] ([[a.pdf b.pdf c.jpg d.png e.zip]])، وبالـ wildcards و [[mv]] انقل كل نوع لفولدره: [[docs]] و [[images]] و [[archives]]. وقبل كل [[mv]] شوف هيلمس إيه بـ [[echo mv *.pdf docs/]]. من دروس mv و الـ wildcards.`, done: R`[[ls]] في الفولدر الرئيسي مبقاش فيه غير التلات فولدرات، و [[ls images]] فيه [[c.jpg]] و [[d.png]] بس، وعدد الملفات قبل وبعد واحد (مفيش ملف ضاع).` },
-        { lvl: 'متوسط', t: R`نظام إصدارات زي السيرفرات`, what: R`[[releases/v1]] و [[releases/v2]] و [[releases/v3]] كل واحد فيه [[version.txt]]، و [[current]] لينك على الإصدار الشغال. حوّل بـ [[ln -sfn]]، وارجع لإصدار قديم (rollback) بنفس الأمر، وامسح أقدم إصدار بـ [[rm -r]] بشرط ميكونش هو اللي [[current]] بيشاور عليه. بيجمع دروس ln -s و mkdir و touch و rm.`, done: R`[[readlink current]] بيطبع الإصدار اللي اخترته، و [[ls current/]] بيوريك ملفاته، والرجوع لإصدار قديم أمر واحد. ومفيش لينك اتعمل جوه فولدر إصدار بالغلط ([[ls releases/v1]] فيه [[version.txt]] بس).` },
-        { lvl: 'متوسط', t: R`نسخة احتياطي قبل أي تعديل كبير`, what: R`قبل ما تعدّل مشروع: [[cp -r project project.bak]]، وبعدين امسح ملف وغيّر اسم ملف في الأصل، ورجّعهم من النسخة بـ [[cp]]. وفي الآخر امسح النسخة بـ [[rm -ri]] عشان تشوف بتمسح إيه. بيجمع cp و mv و rm.`, done: R`الملفين رجعوا مكانهم بنفس الأسامي، و [[ls -la project]] شبه [[ls -la project.bak]] بالظبط قبل المسح، وبعد [[rm -ri]] [[ls]] مبقاش فيه [[project.bak]]، ومفيش [[project.bak/project]] اتعمل بالغلط من [[cp -r]] مرتين.` },
-        { lvl: 'كبير', t: R`سكربت تجهيز مشروع جديد`, what: R`[[new-project.sh]] بتشغّله بـ [[bash new-project.sh shop]]. أوله [[set -euo pipefail]]، ولو مفيش اسم ([[$1]] فاضي) بيطبع طريقة الاستخدام ويخرج بـ 1. بيعمل الهيكل بـ [[mkdir -p]] والملفات الفاضية بـ [[touch]]، وبيعمل [[.env]] من [[.env.example]] بـ [[cp -n]] عشان لو موجود ميتكتبش فوقه، و [[current]] لينك على الفولدر بـ [[ln -sfn]]. وكل خطوة بتكتب سطر في [[setup.log]] بـ [[>>]] (هتفهمه بالتفصيل في وحدة Pipes). بيجمع الوحدة دي مع «التنقل».`, done: R`[[bash new-project.sh]] من غير اسم بيطبع الاستخدام و [[echo $?]] بـ 1. تشغيله مرتين بنفس الاسم: التانية مفيهاش ولا error، والسطر اللي كتبته في [[.env]] بعد الأولى لسه موجود، و [[readlink current]] بيشاور على المشروع، و [[setup.log]] فيه سطور التشغيلتين.`, ext: R`زوّد خيار لنوع المشروع (node أو python) يغيّر الهيكل، ولما توصل لـ [[$( )]] حط التاريخ في اللوج، ولما توصل لـ [[chmod]] خلّيه executable وحطه في [[~/bin]].` },
-        { lvl: 'فكرة', t: R`نظام الترتيب بتاعك`, what: R`صمّم قواعد ترتيب لملفاتك انت (مشاريع، وكورسات، وفواتير، وصور): كل نوع يروح فين واسمه شكله إيه. وبعدين طبّقها على نسخة من فولدر حقيقي بـ [[mkdir -p]] و [[mv]] والـ wildcards، وكل [[mv]] تشوفه الأول بـ [[echo]]. انت اللي بتقرر القواعد.`, done: R`عندك ملف فيه القواعد، وكل أمر اتجرّب بـ [[echo]] قبل ما يتنفّذ، وعدد الملفات قبل وبعد واحد.`, ext: R`لما توصل لـ [[find]] خلّي القواعد تشتغل على الفولدرات الفرعية كمان، ولما توصل لـ cron خلّيها تشتغل لوحدها كل أسبوع.` },
+        { lvl: 'صغير', t: R`هيكل مشروع في أمر واحد`, what: R`أمر [[mkdir -p]] واحد بالأقواس يعمل [[shop/src/routes]] و [[shop/src/models]] و [[shop/public/css]] و [[shop/public/js]] و [[shop/tests]]، وبعده [[touch]] واحد يعمل [[shop/src/server.js]] و [[shop/.env.example]] و [[shop/README.md]]. من دروس mkdir و touch.`, done: R`[[tree -a shop]] بيوريك الهيكل كامل وآخر سطر [[8 directories, 3 files]]، وتشغيل نفس الأمرين تاني مبيطلّعش ولا error ومبيغيّرش حاجة.`, sol: R`**هتشوف إيه:** هيكل المشروع كامل بأمرين، وتشغيلهم تاني مبيغيّرش حاجة.
+
+~~~bash
+mkdir -p shop/{src/{routes,models},public/{css,js},tests}
+touch shop/src/server.js shop/.env.example shop/README.md
+tree -a shop
+~~~
+
+~~~text الناتج
+shop
+|-- .env.example
+|-- README.md
+|-- public
+|   |-- css
+|   $__bt-- js
+|-- src
+|   |-- models
+|   |-- routes
+|   $__bt-- server.js
+$__bt-- tests
+
+8 directories, 3 files
+~~~
+
+~~~text التشغيل التاني
+$ mkdir -p shop/{src/{routes,models},public/{css,js},tests} && touch shop/src/server.js shop/.env.example shop/README.md; echo $?
+0
+$ tree -a shop | tail -1
+8 directories, 3 files
+~~~
+
+**كل حتة:** الأقواس المتداخلة بتطلع ٥ مسارات، و [[-p]] بيعمل الآباء ومبيشتكيش في التشغيل التاني، و [[touch]] على ملف موجود بيحدّث الوقت بس فمفيش حاجة بتتمسح. و [[-a]] مع [[tree]] عشان [[.env.example]] يبان.
+
+**الغلطة الشائعة:** تنسى [[-a]] فتعدّ ٢ ملفات بدل ٣ وتفتكر [[.env.example]] متعملش.` },
+        { lvl: 'صغير', t: R`رتّب فولدر التحميلات (على نسخة)`, what: R`اعمل فولدر تجربة فيه ملفات وهمية بـ [[touch]] ([[a.pdf b.pdf c.jpg d.png e.zip]])، وبالـ wildcards و [[mv]] انقل كل نوع لفولدره: [[docs]] و [[images]] و [[archives]]. وقبل كل [[mv]] شوف هيلمس إيه بـ [[echo mv *.pdf docs/]]. من دروس mv و الـ wildcards.`, done: R`[[ls]] في الفولدر الرئيسي مبقاش فيه غير التلات فولدرات، و [[ls images]] فيه [[c.jpg]] و [[d.png]] بس، وعدد الملفات قبل وبعد واحد (مفيش ملف ضاع).`, sol: R`**هتشوف إيه:** ٥ ملفات وهمية اتقسموا على ٣ فولدرات، والعدد قبل وبعد ٥.
+
+~~~bash
+mkdir -p dl && cd dl && touch a.pdf b.pdf c.jpg d.png e.zip
+ls | wc -l
+mkdir -p docs images archives
+echo mv *.pdf docs/
+mv *.pdf docs/
+echo mv *.jpg *.png images/
+mv *.jpg *.png images/
+echo mv *.zip archives/
+mv *.zip archives/
+ls
+ls images
+ls docs images archives | grep -vc -e : -e '^$'
+~~~
+
+~~~text الناتج
+5
+mv a.pdf b.pdf docs/
+mv c.jpg d.png images/
+mv e.zip archives/
+archives
+docs
+images
+c.jpg
+d.png
+5
+~~~
+
+**كل حتة:**
+- [[echo mv ...]] قبل كل [[mv]]: بيوريك الأمر بعد فك النجمة، فتتأكد إنه مش هيلمس حاجة غلط.
+- [[*.jpg *.png]] في أمر واحد: نجمتين بيتفكوا ورا بعض.
+- العدّ في الآخر: [[ls docs images archives]] بيطبع عناوين [[docs:]] وسطور فاضية، فـ [[grep -vc -e : -e '^$']] بيعدّ السطور اللي مش عناوين ولا فاضية = ٥.
+
+**الغلطة الشائعة:** تعمل [[mv *.pdf docs]] قبل [[mkdir docs]]: مع ملفين هيطلع خطأ، بس مع ملف PDF واحد هيغيّر اسمه لـ [[docs]] (تمرين الـ wildcards #4).` },
+        { lvl: 'متوسط', t: R`نظام إصدارات زي السيرفرات`, what: R`[[releases/v1]] و [[releases/v2]] و [[releases/v3]] كل واحد فيه [[version.txt]]، و [[current]] لينك على الإصدار الشغال. حوّل بـ [[ln -sfn]]، وارجع لإصدار قديم (rollback) بنفس الأمر، وامسح أقدم إصدار بـ [[rm -r]] بشرط ميكونش هو اللي [[current]] بيشاور عليه. بيجمع دروس ln -s و mkdir و touch و rm.`, done: R`[[readlink current]] بيطبع الإصدار اللي اخترته، و [[ls current/]] بيوريك ملفاته، والرجوع لإصدار قديم أمر واحد. ومفيش لينك اتعمل جوه فولدر إصدار بالغلط ([[ls releases/v1]] فيه [[version.txt]] بس).`, sol: R`**هتشوف إيه:** ٣ إصدارات و [[current]] بيتنقل بينهم بأمر واحد، ومسح القديم محمي.
+
+~~~bash
+mkdir -p releases/v{1,2,3}
+for v in 1 2 3; do echo "v$v" > releases/v$v/version.txt; done
+ln -sfn releases/v3 current
+readlink current; cat current/version.txt
+ln -sfn releases/v2 current            # rollback
+readlink current; cat current/version.txt
+old=releases/v1; [ "$(readlink current)" != "$old" ] && rm -r "$old"; ls releases
+old=releases/v2; [ "$(readlink current)" != "$old" ] && rm -r "$old" || echo "v2 شغال دلوقتي، مش هيتمسح"
+ls releases/v2 releases/v3
+~~~
+
+~~~text الناتج
+releases/v3
+v3
+releases/v2
+v2
+v2
+v3
+v2 شغال دلوقتي، مش هيتمسح
+releases/v2:
+version.txt
+
+releases/v3:
+version.txt
+~~~
+
+**كل حتة:**
+- [[ln -sfn]]: [[-n]] هي اللي بتمنع اللينك الجديد يتعمل جوه فولدر الإصدار (فخ [[ln -s]] #3)، و [[ls releases/v2]] فيه [[version.txt]] بس يثبت ده.
+- [[$(readlink current)]]: الإصدار الشغال كنص، فنقارنه بالقديم قبل [[rm -r]].
+- [[&& ... ||]]: لو المقارنة فشلت (هو الشغال) يطبع الرسالة بدل المسح.
+
+**الغلطة الشائعة:** [[rm -r releases/*]] «عشان أنضّف» بيمسح الإصدار الشغال والموقع يقع. أو [[ln -sf]] من غير [[-n]] فـ [[current]] ميتحرّكش وانت فاكر إنك عملت rollback.` },
+        { lvl: 'متوسط', t: R`نسخة احتياطي قبل أي تعديل كبير`, what: R`قبل ما تعدّل مشروع: [[cp -r project project.bak]]، وبعدين امسح ملف وغيّر اسم ملف في الأصل، ورجّعهم من النسخة بـ [[cp]]. وفي الآخر امسح النسخة بـ [[rm -ri]] عشان تشوف بتمسح إيه. بيجمع cp و mv و rm.`, done: R`الملفين رجعوا مكانهم بنفس الأسامي، و [[ls -la project]] شبه [[ls -la project.bak]] بالظبط قبل المسح، وبعد [[rm -ri]] [[ls]] مبقاش فيه [[project.bak]]، ومفيش [[project.bak/project]] اتعمل بالغلط من [[cp -r]] مرتين.`, sol: R`**هتشوف إيه:** نسخة احتياطي، ورجّعنا منها ملف ممسوح واسم متغيّر، والنسختين متطابقين، وبعدين مسح بسؤال لكل ملف.
+
+~~~bash
+mkdir -p project/src && echo 'PORT=3000' > project/.env && echo 'console.log(1)' > project/src/app.js && echo '# Shop' > project/README.md
+cp -r project project.bak
+rm project/README.md
+mv project/src/app.js project/src/main.js
+cp project.bak/README.md project/
+mv project/src/main.js project/src/app.js
+diff -r project project.bak && echo identical
+rm -ri project.bak
+ls
+~~~
+
+~~~text الناتج
+identical
+rm: descend into directory 'project.bak'? y
+rm: remove regular file 'project.bak/.env'? y
+rm: descend into directory 'project.bak/src'? y
+rm: remove regular file 'project.bak/src/app.js'? y
+rm: remove directory 'project.bak/src'? y
+rm: remove regular file 'project.bak/README.md'? y
+rm: remove directory 'project.bak'? y
+project
+~~~
+
+**كل حتة:** [[cp -r]] نسخة كاملة بالمخفي ([[.env]]) لأنه بينسخ الفولدر نفسه مش نجمة. والرجوع [[cp]] للممسوح و [[mv]] للاسم. و [[diff -r]] (درس [[diff]]) مطبعش ولا فرق فاتطبع [[identical]]، وده أدق من مقارنة [[ls -la]] بعينك. و [[rm -ri]] سأل ٧ أسئلة: كل ملف وكل فولدر.
+
+**غلطة اتجرّبت:** [[cp -r project project.bak]] مرتين ورا بعض عمل [[project.bak/project]] (التانية دخلت جوه الأولى). لو عايز تحدّث النسخة: [[rm -rf project.bak && cp -r project project.bak]].` },
+        { lvl: 'كبير', t: R`سكربت تجهيز مشروع جديد`, what: R`[[new-project.sh]] بتشغّله بـ [[bash new-project.sh shop]]. أوله [[set -euo pipefail]]، ولو مفيش اسم ([[$1]] فاضي) بيطبع طريقة الاستخدام ويخرج بـ 1. بيعمل الهيكل بـ [[mkdir -p]] والملفات الفاضية بـ [[touch]]، وبيعمل [[.env]] من [[.env.example]] بـ [[cp -n]] عشان لو موجود ميتكتبش فوقه، و [[current]] لينك على الفولدر بـ [[ln -sfn]]. وكل خطوة بتكتب سطر في [[setup.log]] بـ [[>>]] (هتفهمه بالتفصيل في وحدة Pipes). بيجمع الوحدة دي مع «التنقل».`, done: R`[[bash new-project.sh]] من غير اسم بيطبع الاستخدام و [[echo $?]] بـ 1. تشغيله مرتين بنفس الاسم: التانية مفيهاش ولا error، والسطر اللي كتبته في [[.env]] بعد الأولى لسه موجود، و [[readlink current]] بيشاور على المشروع، و [[setup.log]] فيه سطور التشغيلتين.`, ext: R`زوّد خيار لنوع المشروع (node أو python) يغيّر الهيكل، ولما توصل لـ [[$( )]] حط التاريخ في اللوج، ولما توصل لـ [[chmod]] خلّيه executable وحطه في [[~/bin]].`, sol: R`**هتشوف إيه:** سكربت بيعمل مشروع جديد، ومن غير اسم بيطلّع الاستخدام بكود 1، والتشغيل التاني مبيلمسش [[.env]].
+
+~~~bash new-project.sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -z "$__{1:-}" ]; then
+  echo "الاستخدام: bash new-project.sh <اسم-المشروع>" >&2
+  exit 1
+fi
+name="$1"
+log="setup.log"
+
+mkdir -p "$name"/{src/routes,public/css,tests}
+echo "mkdir $name" >> "$log"
+
+touch "$name"/src/server.js "$name"/README.md "$name"/.env.example
+echo "touch files" >> "$log"
+
+cp -n "$name/.env.example" "$name/.env" 2>/dev/null || true
+echo "cp -n .env" >> "$log"
+
+ln -sfn "$name" current
+echo "current -> $name" >> "$log"
+
+echo "تم: $name"
+~~~
+
+~~~text الناتج
+$ bash new-project.sh; echo "exit=$?"
+الاستخدام: bash new-project.sh <اسم-المشروع>
+exit=1
+$ bash new-project.sh shop
+تم: shop
+$ echo 'DB_PASS=secret' >> shop/.env
+$ bash new-project.sh shop; echo "exit=$?"
+تم: shop
+exit=0
+$ cat shop/.env
+DB_PASS=secret
+$ readlink current
+shop
+$ cat setup.log
+mkdir shop
+touch files
+cp -n .env
+current -> shop
+mkdir shop
+touch files
+cp -n .env
+current -> shop
+~~~
+
+**كل حتة بتعمل إيه:**
+- [[$__{1:-}]]: مع [[set -u]]، [[$1]] لوحده من غير arguments كان هيقع بـ «unbound variable» قبل ما يطبع الاستخدام. [[:-]] بيدي قيمة فاضية بدل الوقوع.
+- [[>&2]]: رسالة الاستخدام على الـ stderr، والكود 1 بيقول للي شغّله إنه فشل.
+- [[mkdir -p]] و [[touch]]: آمنين في التشغيل التاني.
+- [[cp -n ... 2>/dev/null || true]]: [[-n]] مبيكتبش فوق [[.env]] الموجود (عشان كده [[DB_PASS]] فضل). و [[2>/dev/null]] بيخفي تحذير coreutils 9.4، و [[|| true]] لأن نسخ 9.2/9.3 كانت بترجّع 1 لما تتخطّى ملف و [[set -e]] كان هيوقّف السكربت.
+- [[ln -sfn]]: [[current]] بيتحدّث من غير ما يدخل جوه الفولدر.
+- [[>>]]: بيضيف للّوج من غير ما يمسح القديم، فالتشغيلتين موجودين.
+
+**الغلطة الشائعة:** [[cp .env.example .env]] من غير [[-n]]: التشغيل التاني يمسح أسرارك. ده بالظبط اللي الـ done بيختبره.` },
+        { lvl: 'فكرة', t: R`نظام الترتيب بتاعك`, what: R`صمّم قواعد ترتيب لملفاتك انت (مشاريع، وكورسات، وفواتير، وصور): كل نوع يروح فين واسمه شكله إيه. وبعدين طبّقها على نسخة من فولدر حقيقي بـ [[mkdir -p]] و [[mv]] والـ wildcards، وكل [[mv]] تشوفه الأول بـ [[echo]]. انت اللي بتقرر القواعد.`, done: R`عندك ملف فيه القواعد، وكل أمر اتجرّب بـ [[echo]] قبل ما يتنفّذ، وعدد الملفات قبل وبعد واحد.`, ext: R`لما توصل لـ [[find]] خلّي القواعد تشتغل على الفولدرات الفرعية كمان، ولما توصل لـ cron خلّيها تشتغل لوحدها كل أسبوع.`, sol: R`**نسخة نموذجية:** قواعدي (في ملف [[RULES.md]]):
+
+~~~text RULES.md
+invoice-*.pdf     → money/invoices/
+course-*.mp4      → learning/courses/
+IMG_*.jpg         → photos/
+*-project.zip     → projects/
+أي حاجة تانية     → misc/
+الأسامي: حروف صغيرة وشرطة، والتاريخ YYYY-MM عشان يترتب صح
+~~~
+
+~~~bash
+cd mess
+ls | wc -l
+mkdir -p money/invoices learning/courses photos projects misc
+echo mv invoice-*.pdf money/invoices/
+mv invoice-*.pdf money/invoices/
+echo mv course-*.mp4 learning/courses/
+mv course-*.mp4 learning/courses/
+mv IMG_*.jpg photos/
+mv *-project.zip projects/
+mv *.txt misc/
+tree
+find . -type f | wc -l
+~~~
+
+~~~text الناتج
+8
+mv invoice-2026-03.pdf invoice-2026-04.pdf money/invoices/
+mv course-docker.mp4 course-git.mp4 learning/courses/
+.
+|-- learning
+|   $__bt-- courses
+|       |-- course-docker.mp4
+|       $__bt-- course-git.mp4
+|-- misc
+|   $__bt-- notes.txt
+|-- money
+|   $__bt-- invoices
+|       |-- invoice-2026-03.pdf
+|       $__bt-- invoice-2026-04.pdf
+|-- photos
+|   |-- IMG_0001.jpg
+|   $__bt-- IMG_0002.jpg
+$__bt-- projects
+    $__bt-- shop-project.zip
+
+8 directories, 8 files
+~~~
+
+**ليه اخترت كده:** القاعدة بتتكتب بنفس شكل الـ wildcard اللي هتنفذها، فالملف نفسه هو «السكربت». والتاريخ بصيغة [[2026-03]] بيترتب صح أبجديًا. و [[find . -type f | wc -l]] بيعدّ الملفات في الفولدرات الفرعية (٨ = نفس العدد قبل): مفيش ملف ضاع. (اتجرّب على ٨ ملفات وهمية بـ [[touch]]، مش فولدر حقيقي.)
+
+**الغلطة الشائعة:** قاعدة واسعة زي [[*.pdf]] قبل [[invoice-*.pdf]] بتاكل الفواتير وتحطها في مكان غلط. رتّب القواعد من الأضيق للأوسع، والـ [[misc]] في الآخر.` },
       ],
       items: [
         {
@@ -26,11 +269,116 @@ mkdir -p app/src/components
 mkdir -p app/{public,logs,tests}`,
           try: "جوه lab اعمل [[mkdir -p app/{src,public,logs}]] وبعدين [[ls app]].",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir -p app/{src,public,logs}]]، وبعدين [[mkdir app]] و [[echo $?]]، وبعدين [[mkdir -p app]] و [[echo $?]].`, done: R`[[mkdir app]] طلّع [[cannot create directory 'app': File exists]] و [[$?]] طبع 1، و [[mkdir -p app]] سكت و [[$?]] طبع 0. عشان كده [[-p]] هو اللي بيتكتب في السكربتات.` },
-            { lvl: 'تطبيق', t: R`**ابني:** اعمل هيكل API كامل في أمر واحد: [[mkdir -p shop/{src/{routes,models},public/{css,js},tests}]].`, done: R`[[tree shop]] بيوريك الفولدرات متداخلة صح، وآخر سطر [[8 directories, 0 files]] (tree بيعدّ [[shop]] نفسه).` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[mkdir --help]] لاقي الفلاج اللي بيطبع كل فولدر اتعمل، واللي بيحدد الصلاحيات. شغّل [[mkdir -pv -m 700 secret/keys]] وبعدين [[stat -c '%a %n' secret secret/keys]].`, done: R`[[-v]] و [[-m]]. طبع [[mkdir: created directory 'secret']] و [[mkdir: created directory 'secret/keys']]، و [[stat]] طبع [[755 secret]] و [[700 secret/keys]]: [[-m]] بيتطبّق على آخر فولدر بس، واللي في النص بياخد الافتراضي ([[umask]] 0022). في Git Bash نفس الرسالتين وبعدهم [[cannot change permissions of 'secret/keys': Permission denied]] والاتنين 755، لأن صلاحيات لينكس مش بتتحفظ على NTFS.` },
-            { lvl: 'تحدي', t: R`**مسألة:** اعمل فولدر لكل شهر في السنة بأمر واحد: [[mkdir -p backups/2026-{01..12}]]. وبعدين جرّب [[mkdir my project]] من غير تنصيص.`, done: R`[[ls backups]] فيه ١٢ فولدر من [[2026-01]] لـ [[2026-12]] والصفر اللي على الشمال موجود. و [[mkdir my project]] عمل فولدرين اسمهم [[my]] و [[project]]، والصح كان [[mkdir "my project"]].` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سطر في سكربت: [[mkdir -p "$BASE/logs"]]، و [[BASE]] طلع فاضي. شغّله كيوزر عادي ([[BASE=""; mkdir -p "$BASE/logs"]])، وبعدين احميه بسطر قبله.`, done: R`طلّع [[mkdir: cannot create directory '/logs': Permission denied]]: المسار بقى [[/logs]] في الـ root (ولو كنت root كان اتعمل فعلًا). بعد [[: "$__{BASE:?BASE فاضي}"]] قبله، السكربت وقف برسالة فيها [[BASE: BASE فاضي]] ومعملش حاجة. ده [[$__{VAR:?}]] اللي هتشوفه في درس [[$__{VAR:-default}]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[mkdir -p app/{src,public,logs}]]، وبعدين [[mkdir app]] و [[echo $?]]، وبعدين [[mkdir -p app]] و [[echo $?]].`, done: R`[[mkdir app]] طلّع [[cannot create directory 'app': File exists]] و [[$?]] طبع 1، و [[mkdir -p app]] سكت و [[$?]] طبع 0. عشان كده [[-p]] هو اللي بيتكتب في السكربتات.`, sol: R`~~~bash
+mkdir -p app/{src,public,logs}
+mkdir app
+echo $?
+mkdir -p app
+echo $?
+~~~
+
+~~~text الناتج
+mkdir: cannot create directory 'app': File exists
+1
+0
+~~~
+
+**ليه كده:** [[mkdir]] العادي بيعتبر «الفولدر موجود» فشل ويرجّع 1. [[-p]] (parents) معناه «اعمل الناقص بس، واللي موجود سيبه»، فبيسكت ويرجّع 0.
+
+**الغلطة الشائعة:** تكتب [[mkdir logs]] في سكربت بيتشغّل كل يوم: أول يوم ينجح، وتاني يوم يفشل، ولو فيه [[set -e]] السكربت كله يقف. في السكربتات [[mkdir -p]] دايمًا.` },
+            { lvl: 'تطبيق', t: R`**ابني:** اعمل هيكل API كامل في أمر واحد: [[mkdir -p shop/{src/{routes,models},public/{css,js},tests}]].`, done: R`[[tree shop]] بيوريك الفولدرات متداخلة صح، وآخر سطر [[8 directories, 0 files]] (tree بيعدّ [[shop]] نفسه).`, sol: R`~~~bash
+mkdir -p shop/{src/{routes,models},public/{css,js},tests}
+tree shop
+~~~
+
+~~~text الناتج
+shop
+|-- public
+|   |-- css
+|   $__bt-- js
+|-- src
+|   |-- models
+|   $__bt-- routes
+$__bt-- tests
+
+8 directories, 0 files
+~~~
+
+**ليه كده:** الشيل بيفك الأقواس من جوه لبرّه قبل [[mkdir]]: [[src/{routes,models}]] بقت [[src/routes src/models]]، فـ [[mkdir]] استلم ٥ مسارات، و [[-p]] عمل الآباء ([[shop]] و [[src]] و [[public]]). العدد ٨ = ٧ فولدرات + [[shop]] نفسه.
+
+**الغلطة الشائعة:** مسافة بعد الفاصلة جوه الأقواس بتبوّظ الفك كله. ولو عايز تشوف الفك قبل ما ينفذ: [[echo shop/{src/{routes,models},tests}]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[mkdir --help]] لاقي الفلاج اللي بيطبع كل فولدر اتعمل، واللي بيحدد الصلاحيات. شغّل [[mkdir -pv -m 700 secret/keys]] وبعدين [[stat -c '%a %n' secret secret/keys]].`, done: R`[[-v]] و [[-m]]. طبع [[mkdir: created directory 'secret']] و [[mkdir: created directory 'secret/keys']]، و [[stat]] طبع [[755 secret]] و [[700 secret/keys]]: [[-m]] بيتطبّق على آخر فولدر بس، واللي في النص بياخد الافتراضي ([[umask]] 0022). في Git Bash نفس الرسالتين وبعدهم [[cannot change permissions of 'secret/keys': Permission denied]] والاتنين 755، لأن صلاحيات لينكس مش بتتحفظ على NTFS.`, sol: R`~~~bash
+mkdir --help | grep -E '^  -(v|m|p),'
+mkdir -pv -m 700 secret/keys
+stat -c '%a %n' secret secret/keys
+umask
+~~~
+
+~~~text الناتج
+  -m, --mode=MODE   set file mode (as in chmod), not a=rwx - umask
+  -p, --parents     no error if existing, make parent directories as needed,
+  -v, --verbose     print a message for each created directory
+mkdir: created directory 'secret'
+mkdir: created directory 'secret/keys'
+755 secret
+700 secret/keys
+0022
+~~~
+
+**الإجابة:** [[-v]] بيطبع كل فولدر اتعمل، و [[-m]] بيحدد الصلاحيات. والمهم: [[-m 700]] اتطبّق على [[keys]] بس (آخر واحد)، و [[secret]] اللي اتعمل في السكة خد الافتراضي: 777 ناقص الـ [[umask]] 022 = 755.
+
+**Git Bash (اتجرّب):** نفس سطرين [[created directory]] وبعدهم [[mkdir: cannot change permissions of 'secret/keys': Permission denied]]، و [[stat]] طبع 755 للاتنين: NTFS مبيحفظش صلاحيات لينكس.
+
+**الغلطة الشائعة:** تفتكر [[mkdir -p -m 700 a/b/c]] قفل الطريق كله. لو عايز الكل 700: [[mkdir -p a/b/c && chmod -R 700 a]]، أو [[umask 077]] قبلها.` },
+            { lvl: 'تحدي', t: R`**مسألة:** اعمل فولدر لكل شهر في السنة بأمر واحد: [[mkdir -p backups/2026-{01..12}]]. وبعدين جرّب [[mkdir my project]] من غير تنصيص.`, done: R`[[ls backups]] فيه ١٢ فولدر من [[2026-01]] لـ [[2026-12]] والصفر اللي على الشمال موجود. و [[mkdir my project]] عمل فولدرين اسمهم [[my]] و [[project]]، والصح كان [[mkdir "my project"]].`, sol: R`~~~bash
+mkdir -p backups/2026-{01..12}
+ls backups | wc -l
+ls backups | head -3
+mkdir my project
+ls
+mkdir "my project"
+ls -d my*
+~~~
+
+~~~text الناتج
+12
+2026-01
+2026-02
+2026-03
+backups
+my
+project
+my
+my project
+~~~
+
+**ليه كده:** [[{01..12}]] sequence expression: لما أول رقم مكتوب بصفر على الشمال، bash بيحافظ على نفس العرض لكل الأرقام، فطلع [[2026-01]] مش [[2026-1]] (وده اللي بيخلّي الترتيب الأبجدي صح). و [[mkdir my project]] الشيل قطّعها كلمتين فعمل فولدرين. التنصيص بيخلّيها كلمة واحدة.
+
+**الغلطة الشائعة:** تمسح [[my]] و [[project]] بـ [[rm -r my project]] وانت قصدك الفولدر اللي اسمه فيه مسافة: هيمسح التانيين. التنصيص في المسح أهم من الإنشاء.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** سطر في سكربت: [[mkdir -p "$BASE/logs"]]، و [[BASE]] طلع فاضي. شغّله كيوزر عادي ([[BASE=""; mkdir -p "$BASE/logs"]])، وبعدين احميه بسطر قبله.`, done: R`طلّع [[mkdir: cannot create directory '/logs': Permission denied]]: المسار بقى [[/logs]] في الـ root (ولو كنت root كان اتعمل فعلًا). بعد [[: "$__{BASE:?BASE فاضي}"]] قبله، السكربت وقف برسالة فيها [[BASE: BASE فاضي]] ومعملش حاجة. ده [[$__{VAR:?}]] اللي هتشوفه في درس [[$__{VAR:-default}]].`, sol: R`~~~bash
+BASE=""; mkdir -p "$BASE/logs"
+echo $?
+~~~
+
+~~~text الناتج
+mkdir: cannot create directory '/logs': Permission denied
+1
+~~~
+
+~~~bash fix.sh
+: "$__{BASE:?BASE فاضي}"
+mkdir -p "$BASE/logs"
+~~~
+
+~~~text الناتج
+$ BASE="" bash fix.sh; echo "exit=$?"
+fix.sh: line 1: BASE: BASE فاضي
+exit=1
+~~~
+
+**ليه كده:** [["$BASE/logs"]] مع متغير فاضي بقت [[/logs]] في جذر الجهاز. كيوزر عادي فشلت بـ Permission denied، لكن كـ root كانت هتنجح وتعمل فولدر في [[/]] ومحدش ياخد باله. ونفس الفخ مع [[rm -rf "$DIR/"]] بيبقى كارثة.
+
+**إزاي الحماية شغالة:** [[$__{BASE:?رسالة}]] لو [[BASE]] فاضي أو مش موجود بيطبع الرسالة ويوقّف السكربت بكود 1. و [[:]] أمر «مبيعملش حاجة»، موجود بس عشان الشيل يفك المتغير ويعمل الفحص.` },
           ],
           deep: {
             why: "بتعمل فولدر جديد، زي كليك يمين ثم New Folder. بس في الترمنال تقدر تعمل هيكل كامل من فولدرات جوه فولدرات في سطر واحد.",
@@ -150,11 +498,99 @@ echo {a, b}
 touch app/src/{server,routes}.js`,
           try: "اعمل [[app/src/server.js]] و [[.env]] وتأكد إن [[.env]] مش باين غير بـ [[ls -a]].",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[touch app/src/server.js .env]] وقارن [[ls]] و [[ls -a]] جوه نفس الفولدر.`, done: R`[[.env]] ظاهر في [[ls -a]] بس، و [[ls app/src]] فيه [[server.js]]، و [[ls -l]] بيقول إن حجمهم 0.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعمل [[touch notes.txt]] واقرا الوقت بـ [[ls -l notes.txt]]، واستنى دقيقة، واعمل [[touch notes.txt]] تاني.`, done: R`الوقت في [[ls -l]] اتغيّر للدقيقة الحالية، والملف فضل موجود بنفس الحجم: [[touch]] على ملف موجود بيحدّث الوقت بس ومبيفضّيهوش.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[touch --help]] لاقي الفلاج اللي مبيعملش الملف لو مش موجود، واللي بياخد الوقت من ملف تاني. جرّب [[touch -c ghost.txt; ls ghost.txt]]، وبعدين [[touch -d "2020-01-01" old.log; touch -r old.log copy.log; stat -c '%y %n' old.log copy.log]].`, done: R`[[-c]] و [[-r]]. [[ls ghost.txt]] قال [[No such file or directory]] (يعني [[-c]] معملش حاجة)، والسطرين في [[stat]] بيبدأوا بنفس الوقت [[2020-01-01 00:00:00]]. ده اللي بتستخدمه لما تنسخ ملف وعايز تاريخه يفضل زي الأصل.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[touch nodir/x]] والفولدر مش موجود، وصلّحها. وبعدين اعمل ملف بتاريخ قديم: [[touch -d "10 days ago" old.log]].`, done: R`الأول طلّع [[cannot touch 'nodir/x': No such file or directory]] (touch مبيعملش فولدرات)، وبعد [[mkdir -p nodir]] نجح. و [[ls -l old.log]] تاريخه من ١٠ أيام: دي الطريقة اللي هتجرّب بيها [[find -mtime]] بعدين من غير ما تستنى.` },
-            { lvl: 'تحدي', t: R`**ابني:** اعمل ١٢ ملف تقارير للشهور بأمر واحد: [[touch report-{01..12}.md]]. وبعدين عدّهم، وعدّ اللي من يناير لسبتمبر بس بنجمة.`, done: R`[[ls report-* | wc -l]] طبع 12، و [[ls report-0* | wc -l]] طبع 9، والأسامي فيها الصفر اللي على الشمال ([[report-01.md]]) فبتترتب صح مع [[report-10.md]].` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[touch app/src/server.js .env]] وقارن [[ls]] و [[ls -a]] جوه نفس الفولدر.`, done: R`[[.env]] ظاهر في [[ls -a]] بس، و [[ls app/src]] فيه [[server.js]]، و [[ls -l]] بيقول إن حجمهم 0.`, sol: R`~~~bash
+mkdir -p app/src
+touch app/src/server.js .env
+ls
+ls -a
+ls -l app/src/server.js .env
+~~~
+
+~~~text الناتج
+app
+.
+..
+.env
+app
+-rw-r--r-- 1 ali ali 0 Dec 23 09:48 .env
+-rw-r--r-- 1 ali ali 0 Dec 23 09:48 app/src/server.js
+~~~
+
+**ليه كده:** [[touch]] عمل الملفين فاضيين (الحجم 0 في العمود الخامس). [[.env]] بيبدأ بنقطة فمستخبي من [[ls]] العادي.
+
+**الغلطة الشائعة:** تعمل [[touch app/src/server.js]] قبل ما [[app/src]] يبقى موجود: [[touch]] مبيعملش فولدرات (تمرين #3).` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** اعمل [[touch notes.txt]] واقرا الوقت بـ [[ls -l notes.txt]]، واستنى دقيقة، واعمل [[touch notes.txt]] تاني.`, done: R`الوقت في [[ls -l]] اتغيّر للدقيقة الحالية، والملف فضل موجود بنفس الحجم: [[touch]] على ملف موجود بيحدّث الوقت بس ومبيفضّيهوش.`, sol: R`~~~bash
+echo hi > notes.txt
+ls -l notes.txt
+# بعد دقيقة
+touch notes.txt
+ls -l notes.txt
+cat notes.txt
+~~~
+
+~~~text الناتج
+-rw-r--r-- 1 ali ali 3 Dec 23 09:48 notes.txt
+-rw-r--r-- 1 ali ali 3 Dec 23 09:49 notes.txt
+hi
+~~~
+
+**ليه كده:** على ملف موجود [[touch]] بيحدّث وقت آخر تعديل (mtime) بس: الحجم لسه 3 والمحتوى لسه [[hi]]. (عشان متستناش، الدقيقة اتعملت بـ [[touch -d '1 minute ago' notes.txt]] قبل الـ [[touch]].)
+
+**ليه ده مفيد:** [[make]] و [[find -newer]] بيقرروا حاجات حسب الوقت ده، فـ [[touch]] بيقولهم «الملف ده اتغيّر» من غير ما تفتحه.
+
+**الغلطة الشائعة:** تفتكر [[touch]] بيفضّي الملف. اللي بيفضّي [[> notes.txt]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[touch --help]] لاقي الفلاج اللي مبيعملش الملف لو مش موجود، واللي بياخد الوقت من ملف تاني. جرّب [[touch -c ghost.txt; ls ghost.txt]]، وبعدين [[touch -d "2020-01-01" old.log; touch -r old.log copy.log; stat -c '%y %n' old.log copy.log]].`, done: R`[[-c]] و [[-r]]. [[ls ghost.txt]] قال [[No such file or directory]] (يعني [[-c]] معملش حاجة)، والسطرين في [[stat]] بيبدأوا بنفس الوقت [[2020-01-01 00:00:00]]. ده اللي بتستخدمه لما تنسخ ملف وعايز تاريخه يفضل زي الأصل.`, sol: R`~~~bash
+touch --help | grep -E '^  -(c|r|d),'
+touch -c ghost.txt; ls ghost.txt
+touch -d "2020-01-01" old.log; touch -r old.log copy.log; stat -c '%y %n' old.log copy.log
+~~~
+
+~~~text الناتج
+  -c, --no-create        do not create any files
+  -d, --date=STRING      parse STRING and use it instead of current time
+  -r, --reference=FILE   use this file's times instead of current time
+ls: cannot access 'ghost.txt': No such file or directory
+2020-01-01 00:00:00.000000000 +0000 old.log
+2020-01-01 00:00:00.000000000 +0000 copy.log
+~~~
+
+**الإجابة:** [[-c]] (no-create): حدّث الوقت لو الملف موجود، ومتعملهوش لو مش موجود. [[-r]] (reference): خد الوقت من ملف تاني. [[-d]] بياخد تاريخ مكتوب بالكلام.
+
+**الغلطة الشائعة:** [[+0000]] في الآخر = UTC (الـ container). على جهازك هتشوف المنطقة الزمنية بتاعتك، و [[touch -d "2020-01-01"]] معناها منتصف الليل بتوقيتك انت.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[touch nodir/x]] والفولدر مش موجود، وصلّحها. وبعدين اعمل ملف بتاريخ قديم: [[touch -d "10 days ago" old.log]].`, done: R`الأول طلّع [[cannot touch 'nodir/x': No such file or directory]] (touch مبيعملش فولدرات)، وبعد [[mkdir -p nodir]] نجح. و [[ls -l old.log]] تاريخه من ١٠ أيام: دي الطريقة اللي هتجرّب بيها [[find -mtime]] بعدين من غير ما تستنى.`, sol: R`~~~bash
+touch nodir/x
+mkdir -p nodir && touch nodir/x && ls nodir
+touch -d "10 days ago" old.log
+ls -l --time-style=+%F old.log
+date +%F
+~~~
+
+~~~text الناتج
+touch: cannot touch 'nodir/x': No such file or directory
+x
+-rw-r--r-- 1 ali ali 0 2026-12-13 old.log
+2026-12-23
+~~~
+
+**ليه كده:** [[touch]] بيعمل ملفات بس، فلما الفولدر مش موجود الرسالة «No such file or directory» بتتكلم عن [[nodir]] مش [[x]]. و [[-d "10 days ago"]] بيفهم كلام زي ده، والتاريخ طلع قبل النهارده بعشر أيام بالظبط.
+
+**الاستخدام:** لما تكتب سكربت بيمسح اللوجات الأقدم من أسبوع ([[find -mtime +7]]) تجرّبه على ملفات زي دي بدل ما تستنى أسبوع.` },
+            { lvl: 'تحدي', t: R`**ابني:** اعمل ١٢ ملف تقارير للشهور بأمر واحد: [[touch report-{01..12}.md]]. وبعدين عدّهم، وعدّ اللي من يناير لسبتمبر بس بنجمة.`, done: R`[[ls report-* | wc -l]] طبع 12، و [[ls report-0* | wc -l]] طبع 9، والأسامي فيها الصفر اللي على الشمال ([[report-01.md]]) فبتترتب صح مع [[report-10.md]].`, sol: R`~~~bash
+touch report-{01..12}.md
+ls report-* | wc -l
+ls report-0* | wc -l
+ls report-1*
+~~~
+
+~~~text الناتج
+12
+9
+report-10.md
+report-11.md
+report-12.md
+~~~
+
+**ليه كده:** [[{01..12}]] عمل ١٢ اسم بنفس العرض. [[report-0*]] بيطابق [[01]] لـ [[09]] = ٩، و [[report-1*]] الباقي. ولو كتبت [[{1..12}]] كان [[report-10.md]] هيترتب قبل [[report-2.md]] أبجديًا.` },
           ],
           deep: {
             why: "الاسم غريب، بس هو أسرع طريقة تعمل ملف فاضي. ومفيد لما تحتاج ملف يكون موجود وبعدين تكتب فيه، زي [[.env]] أو ملف كود جديد.",
@@ -235,11 +671,106 @@ cp -r src src_backup
 cp -i *.js backup/`,
           try: "انسخ فولدر app كله لـ [[app_copy]]، واتأكد إن الملفات اتنسخت جواه.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch .env.example]] وبعدين [[cp .env.example .env]].`, done: R`[[ls -a]] فيه الملفين، والأصل لسه موجود: [[cp]] مبيحرّكش الأصل زي [[mv]].` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** قبل ما تعدّل فولدر، خد نسخة: [[cp -r src src_backup]]. وبعدين امسح ملف من [[src]] ورجّعه من النسخة.`, done: R`[[ls src_backup]] فيه نفس ملفات [[src]]، والملف اللي مسحته رجع بـ [[cp src_backup/اسمه src/]] و [[ls src]] بقى زي الأول.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[cp --help]] لاقي الفلاج اللي بيحافظ على تاريخ الملف. جرّب: [[touch -d "2020-01-01 10:00" o.txt; cp o.txt a.txt; cp -p o.txt b.txt; stat -c '%y %n' a.txt b.txt]]. وبعدين جرّب [[cp -n]] على ملف موجود.`, done: R`[[-p]] (أو [[-a]] اللي بيحافظ على كل حاجة). [[a.txt]] تاريخه دلوقتي، و [[b.txt]] تاريخه [[2020-01-01 10:00:00]] زي الأصل. و [[cp -n]] على أوبونتو 24.04 (coreutils 9.4) مكتبش فوق الملف بس طبّع تحذير [[behavior of -n is non-portable and may change in future; use --update=none instead]]، وفي Git Bash (coreutils 8.32) سكت.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** اعمل [[cp -r src backup]] مرتين ورا بعض واكتب [[ls backup]]. وبعدين في فولدر فيه [[.env]] وفولدر جواه، اعمل [[cp * dest/]].`, done: R`بعد المرة التانية [[ls backup]] فيه فولدر اسمه [[src]] جواه: النسخة التانية دخلت جوه الأولى بدل ما تكتب فوقها. و [[cp *]] طلّع [[-r not specified; omitting directory]] و [[$?]] بـ 1، و [[.env]] متنسخش أصلًا لأن [[*]] مبيطابقش الملفات اللي بتبدأ بنقطة.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** فولدر [[src]] فيه [[x]] و [[.env]]. انسخ محتواه لفولدرين بطريقتين: [[cp -r src/. d1/]] و [[cp -r src/* d2/]]، وعدّ بـ [[ls -A d1 | wc -l]] و [[ls -A d2 | wc -l]].`, done: R`[[d1]] فيه 2 و [[d2]] فيه 1: النجمة مبتطابقش [[.env]]، و [[src/.]] بينسخ كل اللي جوه الفولدر بما فيه المخفي. ده الفرق اللي بيخلّي نشر يطلع من غير ملف إعدادات.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch .env.example]] وبعدين [[cp .env.example .env]].`, done: R`[[ls -a]] فيه الملفين، والأصل لسه موجود: [[cp]] مبيحرّكش الأصل زي [[mv]].`, sol: R`~~~bash
+touch .env.example
+cp .env.example .env
+ls -a
+~~~
+
+~~~text الناتج
+.
+..
+.env
+.env.example
+~~~
+
+**ليه كده:** [[cp]] بيعمل ملف جديد بنفس المحتوى والأصل بيفضل مكانه. ده بالظبط اللي بتعمله في أي مشروع بعد [[git clone]]: نسخة من [[.env.example]] تحط فيها أسرارك.
+
+**الغلطة الشائعة:** تعمل [[mv .env.example .env]] بدل [[cp]]، فالمثال يختفي من الريبو وزمايلك ميلاقوهوش.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** قبل ما تعدّل فولدر، خد نسخة: [[cp -r src src_backup]]. وبعدين امسح ملف من [[src]] ورجّعه من النسخة.`, done: R`[[ls src_backup]] فيه نفس ملفات [[src]]، والملف اللي مسحته رجع بـ [[cp src_backup/اسمه src/]] و [[ls src]] بقى زي الأول.`, sol: R`~~~bash
+cp -r src src_backup
+rm src/util.js
+ls src
+cp src_backup/util.js src/
+ls src src_backup
+~~~
+
+~~~text الناتج
+app.js
+src:
+app.js
+util.js
+
+src_backup:
+app.js
+util.js
+~~~
+
+**ليه كده:** [[-r]] (recursive) لازم مع الفولدرات: بينسخ الفولدر وكل اللي جواه. والرجوع [[cp]] عادي للملف الواحد، و [[/]] في آخر [[src/]] بتأكد إنه فولدر.
+
+**الغلطة الشائعة:** النسخة في نفس الفولدر بتتنسخ مع المشروع وتتعمل commit. خليها برّه ([[cp -r src ../src_backup]]) أو زوّدها في [[.gitignore]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[cp --help]] لاقي الفلاج اللي بيحافظ على تاريخ الملف. جرّب: [[touch -d "2020-01-01 10:00" o.txt; cp o.txt a.txt; cp -p o.txt b.txt; stat -c '%y %n' a.txt b.txt]]. وبعدين جرّب [[cp -n]] على ملف موجود.`, done: R`[[-p]] (أو [[-a]] اللي بيحافظ على كل حاجة). [[a.txt]] تاريخه دلوقتي، و [[b.txt]] تاريخه [[2020-01-01 10:00:00]] زي الأصل. و [[cp -n]] على أوبونتو 24.04 (coreutils 9.4) مكتبش فوق الملف بس طبّع تحذير [[behavior of -n is non-portable and may change in future; use --update=none instead]]، وفي Git Bash (coreutils 9.0) سكت.`, sol: R`~~~bash
+cp --help | grep -E '^  -(p|a|n)'
+touch -d "2020-01-01 10:00" o.txt; cp o.txt a.txt; cp -p o.txt b.txt; stat -c '%y %n' a.txt b.txt
+echo new > n.txt; echo old > m.txt
+cp -n n.txt m.txt; echo $?; cat m.txt
+cp --update=none n.txt m.txt; echo $?; cat m.txt
+~~~
+
+~~~text الناتج
+  -a, --archive                same as -dR --preserve=all
+  -n, --no-clobber             do not overwrite an existing file and do not fail
+  -p                           same as --preserve=mode,ownership,timestamps
+2026-12-23 09:48:45.390576359 +0000 a.txt
+2020-01-01 10:00:00.000000000 +0000 b.txt
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+0
+old
+0
+old
+~~~
+
+**الإجابة:** [[-p]] بيحافظ على الوقت والصلاحيات والمالك، و [[-a]] بيحافظ على كل حاجة ومعاه [[-r]] (للباك أب). [[cp -n]] مكتبش فوق [[m.txt]] (لسه [[old]])، بس coreutils 9.4 على أوبونتو طبّع التحذير، والبديل الجديد [[--update=none]] بيعمل نفس الحاجة من غير تحذير.
+
+**Git Bash (اتجرّب، coreutils 9.0):** [[cp -n]] سكت خالص ورجّع 0. يعني نفس الأمر بيطلّع رسالة على جهاز ومبيطلّعش على جهاز تاني، وفي coreutils 9.2 و 9.3 كمان كان بيرجّع 1 لما يتخطّى ملف، فسكربت فيه [[set -e]] كان بيقف. في السكربتات اكتب [[--update=none]] أو [[cp -n ... || true]].` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** اعمل [[cp -r src backup]] مرتين ورا بعض واكتب [[ls backup]]. وبعدين في فولدر فيه [[.env]] وفولدر جواه، اعمل [[cp * dest/]].`, done: R`بعد المرة التانية [[ls backup]] فيه فولدر اسمه [[src]] جواه: النسخة التانية دخلت جوه الأولى بدل ما تكتب فوقها. و [[cp *]] طلّع [[-r not specified; omitting directory]] و [[$?]] بـ 1، و [[.env]] متنسخش أصلًا لأن [[*]] مبيطابقش الملفات اللي بتبدأ بنقطة.`, sol: R`~~~bash
+mkdir -p src && touch src/a.js
+cp -r src backup
+cp -r src backup
+ls backup
+mkdir w && cd w && touch .env f.txt && mkdir sub dest
+cp * dest/; echo $?
+ls -A dest
+~~~
+
+~~~text الناتج
+a.js
+src
+cp: -r not specified; omitting directory 'dest'
+cp: -r not specified; omitting directory 'sub'
+1
+f.txt
+~~~
+
+**ليه كده:** أول مرة [[backup]] مكانش موجود فـ [[cp]] عمله نسخة من [[src]]. تاني مرة [[backup]] موجود، فـ [[cp]] فهم «انسخ [[src]] جواه» فبقى [[backup/src]]. وفي التاني: [[*]] اتفكت لـ [[dest f.txt sub]] (من غير [[.env]] لأنها بتبدأ بنقطة)، و [[cp]] من غير [[-r]] رفض الفولدرين وكمّل بالملف ورجّع 1.
+
+**الحل:** نسخة تتكتب فوق القديمة: [[cp -rT src backup]] (T = الهدف هو الفولدر نفسه) أو [[rm -rf backup && cp -r src backup]]، وللمحتوى كله مع المخفي [[cp -r src/. dest/]] (التمرين الجاي).` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** فولدر [[src]] فيه [[x]] و [[.env]]. انسخ محتواه لفولدرين بطريقتين: [[cp -r src/. d1/]] و [[cp -r src/* d2/]]، وعدّ بـ [[ls -A d1 | wc -l]] و [[ls -A d2 | wc -l]].`, done: R`[[d1]] فيه 2 و [[d2]] فيه 1: النجمة مبتطابقش [[.env]]، و [[src/.]] بينسخ كل اللي جوه الفولدر بما فيه المخفي. ده الفرق اللي بيخلّي نشر يطلع من غير ملف إعدادات.`, sol: R`~~~bash
+mkdir -p src d1 d2 && touch src/x src/.env
+cp -r src/. d1/
+cp -r src/* d2/
+ls -A d1 | wc -l
+ls -A d2 | wc -l
+~~~
+
+~~~text الناتج
+2
+1
+~~~
+
+**ليه كده:** [[src/*]] الشيل بيفكها قبل [[cp]]، والنجمة مبتطابقش الأسامي اللي بتبدأ بنقطة، فـ [[.env]] اتساب. [[src/.]] اسم الفولدر نفسه، و [[cp -r]] بينسخ كل اللي جواه من غير ما الشيل يفك حاجة، فالمخفي اتنسخ.
+
+**الغلطة الشائعة:** سكربت نشر فيه [[cp -r build/* /var/www/]] والموقع يطلع من غير [[.htaccess]]. استخدم [[build/.]] أو [[rsync -a build/ dest/]].` },
           ],
           deep: {
             why: "بتعمل نسخة من ملف أو فولدر، زي Copy ثم Paste. أشهر استخدام عند المطورين: [[cp .env.example .env]]، لما تنزّل مشروع وتعمل ملف الإعدادات بتاعك من النموذج.",
@@ -337,11 +868,94 @@ mv *.log logs/
 mv app_copy app_v2`,
           try: "غيّر اسم [[app_copy]] لـ [[app_v2]]، وبعدين انقل أي ملف جواه لـ lab.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch old.js]] وبعدين غيّر اسمه بـ [[mv old.js new.js]].`, done: R`[[ls]] فيه [[new.js]] بس ومفيش [[old.js]].` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** نضّف فولدر فيه لوجات: [[touch a.log b.log c.log]] و [[mkdir -p logs]] و [[mv *.log logs/]].`, done: R`[[ls *.log]] في الفولدر الأصلي بيقول [[No such file or directory]]، و [[ls logs]] فيه التلات لوجات.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[mv --help]] لاقي الفلاج اللي بيعمل نسخة احتياطي من الملف اللي هيتكتب فوقه. جرّب: [[echo A > a.txt; echo B > b.txt; mv -b a.txt b.txt; ls b.txt*]].`, done: R`[[-b]]. [[ls]] طبع [[b.txt]] و [[b.txt~]]: [[cat b.txt]] فيه [[A]] و [[cat 'b.txt~']] فيه [[B]] القديم. على أوبونتو وGit Bash نفس الناتج، وعلى الماك [[mv]] بتاع BSD مفيهوش [[-b]] (من [[man mv]] هناك)، فاستخدم [[-i]] أو [[-n]].` },
-            { lvl: 'تحدي', t: R`**اشرحها:** [[cp /etc/hostname a.txt]] و [[cp /etc/os-release b.txt]]، وبعدين [[mv a.txt b.txt]] و [[cat b.txt]]. وبعدين [[touch f1]] و [[mv f1 nofolder]] و [[nofolder]] مش موجود.`, done: R`[[cat b.txt]] بقى فيه سطر الـ hostname بس، ومحتوى [[os-release]] راح من غير ولا سؤال ([[mv -i]] كانت هتسألك). و [[ls -l nofolder]] بيوريك ملف عادي (أول حرف [[-]]): [[mv]] غيّر الاسم بدل ما ينقل لأن الفولدر مش موجود.` },
-            { lvl: 'تحدي', t: R`**مسألة:** فولدر فيه [[a.jpeg]] و [[b.jpeg]] و [[my pic.jpeg]]. غيّر امتداد الكل لـ [[.jpg]] بلوب [[for]] و [[mv]]، والاسم اللي فيه مسافة لازم يعدّي.`, done: R`[[for f in *.jpeg; do mv -- "$f" "$__{f%.jpeg}.jpg"; done]]، وبعدها [[ls *.jpeg]] بيقول [[No such file or directory]] و [[ls *.jpg | wc -l]] بيطبع 3. ([[$__{f%.jpeg}]] بيشيل الامتداد من الآخر، وتفاصيله في درس [[$__{VAR%.*}]].)` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch old.js]] وبعدين غيّر اسمه بـ [[mv old.js new.js]].`, done: R`[[ls]] فيه [[new.js]] بس ومفيش [[old.js]].`, sol: R`~~~bash
+touch old.js
+mv old.js new.js
+ls
+~~~
+
+~~~text الناتج
+new.js
+~~~
+
+**ليه كده:** [[mv]] في نفس الفولدر = تغيير اسم: البيانات مبتتحركش، الاسم بس اللي بيتغيّر (عشان كده سريع حتى لو الملف جيجا).
+
+**الغلطة الشائعة:** لو [[new.js]] كان موجود، [[mv]] هيكتب فوقه من غير ما يسأل. [[mv -i]] بيسأل.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** نضّف فولدر فيه لوجات: [[touch a.log b.log c.log]] و [[mkdir -p logs]] و [[mv *.log logs/]].`, done: R`[[ls *.log]] في الفولدر الأصلي بيقول [[No such file or directory]]، و [[ls logs]] فيه التلات لوجات.`, sol: R`~~~bash
+touch a.log b.log c.log
+mkdir -p logs
+mv *.log logs/
+ls *.log
+ls logs
+~~~
+
+~~~text الناتج
+ls: cannot access '*.log': No such file or directory
+a.log
+b.log
+c.log
+~~~
+
+**ليه كده:** [[*.log]] اتفكت لتلات أسامي، و [[mv]] لما آخر argument فولدر بينقل كل اللي قبله جواه. وبعدها مفيش [[.log]] في المكان، فالنجمة فضلت زي ما هي و [[ls]] اشتكى.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[mv --help]] لاقي الفلاج اللي بيعمل نسخة احتياطي من الملف اللي هيتكتب فوقه. جرّب: [[echo A > a.txt; echo B > b.txt; mv -b a.txt b.txt; ls b.txt*]].`, done: R`[[-b]]. [[ls]] طبع [[b.txt]] و [[b.txt~]]: [[cat b.txt]] فيه [[A]] و [[cat 'b.txt~']] فيه [[B]] القديم. على أوبونتو وGit Bash نفس الناتج، وعلى الماك [[mv]] بتاع BSD مفيهوش [[-b]] (من [[man mv]] هناك)، فاستخدم [[-i]] أو [[-n]].`, sol: R`~~~bash
+mv --help | grep -E '^  -b|backup\['
+echo A > a.txt; echo B > b.txt; mv -b a.txt b.txt; ls b.txt*
+cat b.txt; cat 'b.txt~'
+~~~
+
+~~~text الناتج
+      --backup[=CONTROL]       make a backup of each existing destination file
+  -b                           like --backup but does not accept an argument
+b.txt
+b.txt~
+A
+B
+~~~
+
+**الإجابة:** [[-b]]: قبل ما يكتب فوق [[b.txt]] بيغيّر اسمه لـ [[b.txt~]]. فـ [[b.txt]] الجديد فيه [[A]] والقديم محفوظ. ونفس الناتج في Git Bash (اتجرّب). وعلى الماك (من التوثيق) [[mv]] بتاع BSD مفيهوش [[-b]].
+
+**الغلطة الشائعة:** تنسى إن [[~]] في آخر الاسم بيخلّي الشيل يفكه لو جه أول كلمة، فاكتبه بين تنصيص: [[cat 'b.txt~']].` },
+            { lvl: 'تحدي', t: R`**اشرحها:** [[cp /etc/hostname a.txt]] و [[cp /etc/os-release b.txt]]، وبعدين [[mv a.txt b.txt]] و [[cat b.txt]]. وبعدين [[touch f1]] و [[mv f1 nofolder]] و [[nofolder]] مش موجود.`, done: R`[[cat b.txt]] بقى فيه سطر الـ hostname بس، ومحتوى [[os-release]] راح من غير ولا سؤال ([[mv -i]] كانت هتسألك). و [[ls -l nofolder]] بيوريك ملف عادي (أول حرف [[-]]): [[mv]] غيّر الاسم بدل ما ينقل لأن الفولدر مش موجود.`, sol: R`~~~bash
+cp /etc/hostname a.txt
+cp /etc/os-release b.txt
+mv a.txt b.txt
+cat b.txt
+touch f1
+mv f1 nofolder
+ls -l nofolder
+~~~
+
+~~~text الناتج
+lab
+-rw-r--r-- 1 ali ali 0 Dec 23 09:48 nofolder
+~~~
+
+**الشرح:** [[mv a.txt b.txt]] كتب فوق [[b.txt]] من غير سؤال، فمحتوى [[os-release]] اتمسح ومفضلش غير سطر الـ hostname ([[lab]] في الـ container). وفي التاني [[nofolder]] مش موجود، فـ [[mv]] مقدرش يعرف إنك قصدك فولدر، فغيّر اسم [[f1]] لـ [[nofolder]]: [[ls -l]] أول حرف [[-]] يعني ملف.
+
+**الدرس:** [[mv -i]] أو [[mv -n]] لما تخاف تكتب فوق حاجة، و [[/]] في آخر اسم الفولدر ([[mv f1 nofolder/]]) بتخلّي الغلطة تطلع رسالة بدل ما تحصل في صمت.` },
+            { lvl: 'تحدي', t: R`**مسألة:** فولدر فيه [[a.jpeg]] و [[b.jpeg]] و [[my pic.jpeg]]. غيّر امتداد الكل لـ [[.jpg]] بلوب [[for]] و [[mv]]، والاسم اللي فيه مسافة لازم يعدّي.`, done: R`[[for f in *.jpeg; do mv -- "$f" "$__{f%.jpeg}.jpg"; done]]، وبعدها [[ls *.jpeg]] بيقول [[No such file or directory]] و [[ls *.jpg | wc -l]] بيطبع 3. ([[$__{f%.jpeg}]] بيشيل الامتداد من الآخر، وتفاصيله في درس [[$__{VAR%.*}]].)`, sol: R`~~~bash
+touch a.jpeg b.jpeg "my pic.jpeg"
+for f in *.jpeg; do mv -- "$f" "$__{f%.jpeg}.jpg"; done
+ls *.jpeg
+ls *.jpg | wc -l
+ls
+~~~
+
+~~~text الناتج
+ls: cannot access '*.jpeg': No such file or directory
+3
+a.jpg
+b.jpg
+my pic.jpg
+~~~
+
+**كل حتة:**
+- [[for f in *.jpeg]]: النجمة بتدي كل اسم كامل حتى لو فيه مسافة.
+- [["$f"]] بين تنصيص: [[my pic.jpeg]] يوصل كلمة واحدة.
+- [[$__{f%.jpeg}]]: بيشيل [[.jpeg]] من آخر الاسم، وبنلزق [[.jpg]].
+- [[--]]: نهاية الخيارات، فلو فيه ملف اسمه [[-x.jpeg]] ميتفهمش خيار.
+
+**الغلطة الشائعة:** [[mv $f ...]] من غير تنصيص: [[my pic.jpeg]] بقت كلمتين و [[mv]] اشتكى.` },
           ],
           deep: {
             why: "بيعمل حاجتين بأمر واحد: ينقل ملف لمكان تاني، أو يغيّر اسمه. وده منطقي لو فكرت فيها: تغيير الاسم هو «نقل للمكان نفسه باسم جديد».",
@@ -427,11 +1041,94 @@ rm -r old_folder
 rm -rf node_modules`,
           try: "امسح [[app_v2]] بـ [[rm -ri]] ورد بـ y على كل سؤال عشان تحس هو بيمسح إيه بالظبط.",
           practice: [
-            { lvl: 'سريع', t: R`**محاكاة:** [[touch a.log b.log]] وبعدين [[rm -i *.log]]، ورد بـ [[y]] على الأول و [[n]] على التاني.`, done: R`[[ls]] فيه [[b.log]] بس: اللي رديت عليه بـ [[n]] فضل.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[mkdir old]] وبعدين [[rm old]]، وبعدين امسحه بالطريقة الصح.`, done: R`[[rm old]] قال [[cannot remove 'old': Is a directory]]، و [[rm -r old]] مسحه و [[ls]] مبقاش فيه [[old]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[rm --help]] لاقي الفلاج اللي بيسأل مرة واحدة بس لو هتمسح أكتر من ٣ ملفات. جرّبه على [[touch f1 f2 f3 f4 f5]] ورد بـ [[n]].`, done: R`[[-I]] (i كابيتال). سأل سؤال واحد [[rm: remove 5 arguments?]] بدل خمس أسئلة، وبعد [[n]] [[ls | wc -l]] لسه 5. ده الوسط بين [[-i]] اللي بيزهّق و [[-f]] اللي مبيسألش خالص.` },
-            { lvl: 'تحدي', t: R`**مسألة:** ملف اسمه بيبدأ بشرطة: [[touch ./-x.txt]]، وحاول تمسحه بـ [[rm -x.txt]]. وقبل ما تمسح حاجة بنجمة، شوفها الأول بـ [[echo rm *.log]].`, done: R`[[rm -x.txt]] قال [[invalid option -- 'x']] و [[$?]] بـ 1 (فاكره خيار)، و [[rm -- -x.txt]] أو [[rm ./-x.txt]] مسحه. و [[echo rm *.log]] طبع الأمر بالأسامي الحقيقية من غير ما يمسح ولا ملف.` },
-            { lvl: 'تحدي', t: R`**ابني:** اعمل «سلة مهملات» بدل المسح النهائي: [[del() { mkdir -p ~/.trash && mv -- "$@" ~/.trash/; }]]. امسح بيها ملف، وبعدين رجّعه.`, done: R`[[del a.txt]] والملف اختفى من مكانه، و [[ls ~/.trash]] فيه [[a.txt]]، و [[mv ~/.trash/a.txt .]] رجّعه. ولو مسحت ملفين بنفس الاسم التاني هيكتب فوق الأول، فزوّد [[--backup=numbered]] لـ [[mv]] لو عايز تحفظ الاتنين.` },
+            { lvl: 'سريع', t: R`**محاكاة:** [[touch a.log b.log]] وبعدين [[rm -i *.log]]، ورد بـ [[y]] على الأول و [[n]] على التاني.`, done: R`[[ls]] فيه [[b.log]] بس: اللي رديت عليه بـ [[n]] فضل.`, sol: R`~~~bash
+touch a.log b.log
+rm -i *.log
+# رد y على الأول و n على التاني
+ls
+~~~
+
+~~~text الناتج
+rm: remove regular empty file 'a.log'? y
+rm: remove regular empty file 'b.log'? n
+b.log
+~~~
+
+**ليه كده:** [[-i]] بيسأل قبل كل ملف، و [[y]] بس معناها امسح؛ أي حاجة تانية (أو Enter) معناها سيبه. (الردود اتبعتت بـ [[printf 'y\nn\n' |]] في التجربة.)
+
+**الغلطة الشائعة:** تعتمد على [[alias rm='rm -i']] على جهازك، وتروح سيرفر مفيهوش الـ alias فـ [[rm *]] يمسح من غير سؤال.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[mkdir old]] وبعدين [[rm old]]، وبعدين امسحه بالطريقة الصح.`, done: R`[[rm old]] قال [[cannot remove 'old': Is a directory]]، و [[rm -r old]] مسحه و [[ls]] مبقاش فيه [[old]].`, sol: R`~~~bash
+mkdir old
+rm old
+rm -r old
+ls
+~~~
+
+~~~text الناتج
+rm: cannot remove 'old': Is a directory
+~~~
+
+**ليه كده:** [[rm]] من غير [[-r]] بيرفض الفولدرات عشان يحميك. [[-r]] بيمسح الفولدر بكل اللي جواه، و [[ls]] بعدها فاضي. ولفولدر فاضي بس فيه [[rmdir old]] أو [[rm -d old]] اللي بيرفضوا لو فيه حاجة.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[rm --help]] لاقي الفلاج اللي بيسأل مرة واحدة بس لو هتمسح أكتر من ٣ ملفات. جرّبه على [[touch f1 f2 f3 f4 f5]] ورد بـ [[n]].`, done: R`[[-I]] (i كابيتال). سأل سؤال واحد [[rm: remove 5 arguments?]] بدل خمس أسئلة، وبعد [[n]] [[ls | wc -l]] لسه 5. ده الوسط بين [[-i]] اللي بيزهّق و [[-f]] اللي مبيسألش خالص.`, sol: R`~~~bash
+rm --help | grep -E '^  -I'
+touch f1 f2 f3 f4 f5
+rm -I f*
+# رد n
+ls | wc -l
+~~~
+
+~~~text الناتج
+  -I                    prompt once before removing more than three files, or
+rm: remove 5 arguments? n
+5
+~~~
+
+**الإجابة:** [[-I]] (i كابيتال): سؤال واحد لو أكتر من ٣ ملفات أو لو فيه [[-r]]. أنسب من [[-i]] للمسح الكبير: بتاخد بالك من الرقم (٥ ولا ٥٠٠؟) من غير ما تجاوب ٥٠٠ مرة.` },
+            { lvl: 'تحدي', t: R`**مسألة:** ملف اسمه بيبدأ بشرطة: [[touch ./-x.txt]]، وحاول تمسحه بـ [[rm -x.txt]]. وقبل ما تمسح حاجة بنجمة، شوفها الأول بـ [[echo rm *.log]].`, done: R`[[rm -x.txt]] قال [[invalid option -- 'x']] و [[$?]] بـ 1 (فاكره خيار)، و [[rm -- -x.txt]] أو [[rm ./-x.txt]] مسحه. و [[echo rm *.log]] طبع الأمر بالأسامي الحقيقية من غير ما يمسح ولا ملف.`, sol: R`~~~bash
+touch ./-x.txt a.log b.log
+rm -x.txt
+echo $?
+echo rm *.log
+rm -- -x.txt
+ls
+~~~
+
+~~~text الناتج
+rm: invalid option -- 'x'
+Try 'rm ./-x.txt' to remove the file '-x.txt'.
+Try 'rm --help' for more information.
+1
+rm a.log b.log
+a.log
+b.log
+~~~
+
+**ليه كده:** أي argument بيبدأ بـ [[-]] الأمر بيفهمه خيارات، فـ [[-x.txt]] اتقرت [[-x]] و [[-.]]... [[rm]] نفسه بيقترح الحل: [[./-x.txt]] (مسار مبيبدأش بشرطة)، أو [[--]] (اللي بعدها أسامي مش خيارات). و [[echo rm *.log]] وراك الأمر بعد فك النجمة من غير ما ينفذ.
+
+**الخطر الحقيقي:** ملف اسمه [[-rf]] في فولدر، و [[rm *]]: النجمة بتفكه أول واحد فيبقى [[rm -rf ...]]. عشان كده [[rm -- *]] أو [[rm ./*]] في السكربتات.` },
+            { lvl: 'تحدي', t: R`**ابني:** اعمل «سلة مهملات» بدل المسح النهائي: [[del() { mkdir -p ~/.trash && mv -- "$@" ~/.trash/; }]]. امسح بيها ملف، وبعدين رجّعه.`, done: R`[[del a.txt]] والملف اختفى من مكانه، و [[ls ~/.trash]] فيه [[a.txt]]، و [[mv ~/.trash/a.txt .]] رجّعه. ولو مسحت ملفين بنفس الاسم التاني هيكتب فوق الأول، فزوّد [[--backup=numbered]] لـ [[mv]] لو عايز تحفظ الاتنين.`, sol: R`~~~bash
+del() { mkdir -p ~/.trash && mv -- "$@" ~/.trash/; }
+echo one > a.txt
+del a.txt
+ls
+ls ~/.trash
+mv ~/.trash/a.txt .
+cat a.txt
+echo two > a.txt; del a.txt
+echo three > a.txt; mv --backup=numbered -- a.txt ~/.trash/
+ls ~/.trash
+~~~
+
+~~~text الناتج
+a.txt
+one
+a.txt
+a.txt.~1~
+~~~
+
+**ليه كده:** [[del]] function بتعمل [[~/.trash]] لو مش موجود وتنقل له الملفات بدل ما تمسحها، و [["$@"]] = كل الأسامي اللي اديتها كل واحد لوحده. والرجوع [[mv]] عادي. و [[--backup=numbered]] لما الاسم اتكرر حفظ القديم باسم [[a.txt.~1~]] بدل ما يكتب فوقه.
+
+**الغلطة الشائعة:** تحط [[del]] في سكربت وتشغّله بـ [[bash]] وتستغرب إنها مش موجودة في الترمنال: الـ functions مكانها [[~/.bashrc]]. وفاكر إن السلة بتتملي: فضّيها كل فترة بـ [[find ~/.trash -mtime +30 -delete]] (درس [[find]]).` },
           ],
           flag: "danger",
           deep: {
@@ -542,11 +1239,92 @@ ls -l current
 sudo ln -s /etc/nginx/sites-available/myapp /etc/nginx/sites-enabled/`,
           try: "اعمل لينك اسمه current بيشاور على app، وادخله بـ [[cd current]] ولاحظ [[ls -l]] بيوريك السهم.",
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** [[ln -s app current]] و [[ls -l current]]، وبعدين [[cd current]] و [[pwd]] و [[pwd -P]].`, done: R`سطر [[ls -l]] بيبدأ بـ [[l]] وآخره [[current -> app]]، و [[pwd]] بيطبع مسار فيه [[current]] و [[pwd -P]] بيطبع المسار الحقيقي اللي فيه [[app]].` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** زي السيرفرات: [[mkdir -p releases/v1 releases/v2]] و [[ln -s releases/v1 current]]، وحوّل للإصدار الجديد بـ [[ln -sfn releases/v2 current]].`, done: R`[[readlink current]] بيطبع [[releases/v2]]، والتحويل حصل بأمر واحد من غير ما تمسح اللينك الأول.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** قبل ما تشغّل، توقّع كل [[cat]] هيطبع إيه: [[echo v1 > a; ln a hard; ln -s a soft; rm a; cat hard; cat soft]].`, done: R`[[cat hard]] طبع [[v1]] و [[cat soft]] طبع [[cat: soft: No such file or directory]]: الـ hard link اسم تاني لنفس البيانات فعاش، والـ symlink بيشاور على اسم اتمسح. وقبل [[rm]] [[stat -c %h a]] كان بيطبع 2 (اسمين لنفس الملف). وفي Git Bash [[cat soft]] طبع [[v1]] لأن [[ln -s]] هناك بيعمل نسخة إلا لو فعّلت symlinks في ويندوز.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** فخّين: (١) [[mkdir sub]] و [[ln -s app sub/link]] و [[ls sub/link/]]. (٢) [[ln -s releases/v1 cur2]] وبعدين [[ln -sf releases/v2 cur2]] من غير [[-n]].`, done: R`(١) [[ls -l sub/link]] بيقول [[sub/link -> app]] بس [[ls sub/link/]] بيقول [[No such file or directory]]: المسار النسبي بيتحسب من مكان اللينك ([[sub/app]])، والحل [[ln -s ../app sub/link]]. (٢) [[readlink cur2]] لسه [[releases/v1]]، و [[ls releases/v1]] فيه لينك جديد اسمه [[v2]]: من غير [[-n]] الأمر دخل جوه الفولدر اللي اللينك بيشاور عليه.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** عندك فولدر فيه لينكات كتير وبعضها بايظ. لاقي من [[man find]] الشرط اللي بيطلّع اللينكات اللي بتشاور على حاجة مش موجودة، وجرّبه على [[soft]] بتاع التمرين اللي فات.`, done: R`[[find . -xtype l]] طبع [[./soft]] بس. ([[-type l]] كان هيطلّع كل اللينكات حتى السليمة.) وبعدها تقدر تمسحهم بـ [[find . -xtype l -delete]].` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** [[ln -s app current]] و [[ls -l current]]، وبعدين [[cd current]] و [[pwd]] و [[pwd -P]].`, done: R`سطر [[ls -l]] بيبدأ بـ [[l]] وآخره [[current -> app]]، و [[pwd]] بيطبع مسار فيه [[current]] و [[pwd -P]] بيطبع المسار الحقيقي اللي فيه [[app]].`, sol: R`~~~bash
+mkdir -p app
+ln -s app current
+ls -l current
+cd current
+pwd
+pwd -P
+~~~
+
+~~~text الناتج
+lrwxrwxrwx 1 ali ali 3 Dec 23 09:48 current -> app
+/home/ali/lab/ln0/current
+/home/ali/lab/ln0/app
+~~~
+
+**ليه كده:** الـ symlink ملف صغير فيه مسار بس (الحجم 3 = طول كلمة [[app]])، وأول حرف [[l]]. [[cd current]] بيدخلك [[app]] فعليًا، بس [[pwd]] بيفتكر الطريق اللي جيت منه و [[pwd -P]] بيطبع الحقيقي.
+
+**الغلطة الشائعة:** ترتيب الـ arguments: الهدف الأول وبعدين اسم اللينك، زي [[cp]] (من فين ← لفين). [[ln -s current app]] بيعمل حاجة تانية خالص.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** زي السيرفرات: [[mkdir -p releases/v1 releases/v2]] و [[ln -s releases/v1 current]]، وحوّل للإصدار الجديد بـ [[ln -sfn releases/v2 current]].`, done: R`[[readlink current]] بيطبع [[releases/v2]]، والتحويل حصل بأمر واحد من غير ما تمسح اللينك الأول.`, sol: R`~~~bash
+mkdir -p releases/v1 releases/v2
+ln -s releases/v1 current
+ln -sfn releases/v2 current
+readlink current
+~~~
+
+~~~text الناتج
+releases/v2
+~~~
+
+**ليه كده:** [[-f]] امسح اللينك القديم لو موجود، و [[-n]] اعتبر [[current]] اسم اللينك نفسه حتى لو بيشاور على فولدر (من غيرها هتقع في فخ #3). التحويل أمر واحد، والرجوع لـ v1 نفس الأمر برقم تاني.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** قبل ما تشغّل، توقّع كل [[cat]] هيطبع إيه: [[echo v1 > a; ln a hard; ln -s a soft; rm a; cat hard; cat soft]].`, done: R`[[cat hard]] طبع [[v1]] و [[cat soft]] طبع [[cat: soft: No such file or directory]]: الـ hard link اسم تاني لنفس البيانات فعاش، والـ symlink بيشاور على اسم اتمسح. وقبل [[rm]] [[stat -c %h a]] كان بيطبع 2 (اسمين لنفس الملف). وفي Git Bash [[cat soft]] طبع [[v1]] لأن [[ln -s]] هناك بيعمل نسخة إلا لو فعّلت symlinks في ويندوز.`, sol: R`~~~bash
+echo v1 > a; ln a hard; ln -s a soft
+stat -c '%h %n' a
+rm a
+cat hard
+cat soft
+~~~
+
+~~~text الناتج
+2 a
+v1
+cat: soft: No such file or directory
+~~~
+
+**ليه كده:** [[ln]] من غير [[-s]] بيعمل اسم تاني لنفس البيانات على الديسك ([[%h]] = عدد الأسامي = 2). [[rm a]] بيشيل اسم واحد، والبيانات فضلت لأن [[hard]] لسه بيشاور عليها. أما [[soft]] فبيشاور على الاسم [[a]] اللي مبقاش موجود، فبقى لينك بايظ.
+
+**Git Bash (اتجرّب):** [[cat soft]] طبع [[v1]] لأن [[ln -s]] هناك عمل نسخة عادية (إلا لو فعّلت symlinks في ويندوز بـ [[MSYS=winsymlinks:nativestrict]] و Developer Mode).` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** فخّين: (١) [[mkdir sub]] و [[ln -s app sub/link]] و [[ls sub/link/]]. (٢) [[ln -s releases/v1 cur2]] وبعدين [[ln -sf releases/v2 cur2]] من غير [[-n]].`, done: R`(١) [[ls -l sub/link]] بيقول [[sub/link -> app]] بس [[ls sub/link/]] بيقول [[No such file or directory]]: المسار النسبي بيتحسب من مكان اللينك ([[sub/app]])، والحل [[ln -s ../app sub/link]]. (٢) [[readlink cur2]] لسه [[releases/v1]]، و [[ls releases/v1]] فيه لينك جديد اسمه [[v2]]: من غير [[-n]] الأمر دخل جوه الفولدر اللي اللينك بيشاور عليه.`, sol: R`~~~bash
+mkdir -p app sub && touch app/main.js
+ln -s app sub/link
+ls -l sub/link
+ls sub/link/
+rm sub/link; ln -s ../app sub/link; ls sub/link/
+mkdir -p releases/v1 releases/v2
+ln -s releases/v1 cur2
+ln -sf releases/v2 cur2
+readlink cur2
+ls -l releases/v1
+~~~
+
+~~~text الناتج
+lrwxrwxrwx 1 ali ali 3 Dec 23 09:48 sub/link -> app
+ls: cannot access 'sub/link/': No such file or directory
+main.js
+releases/v1
+total 0
+lrwxrwxrwx 1 ali ali 11 Dec 23 09:48 v2 -> releases/v2
+~~~
+
+**الفخ (١):** المسار جوه اللينك بيتحسب من مكان اللينك نفسه مش من المكان اللي انت فيه، فـ [[sub/link -> app]] معناها [[sub/app]] اللي مش موجود. [[../app]] صح. (أو مسار كامل: [[ln -s "$PWD/app" sub/link]].)
+
+**الفخ (٢):** [[cur2]] بيشاور على فولدر، فـ [[ln -sf ... cur2]] من غير [[-n]] دخل جواه وعمل لينك اسمه [[v2]] جوه [[releases/v1]] (وبمسار بايظ كمان)، و [[cur2]] نفسه متغيّرش. [[-n]] بيمنع الدخول ده.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** عندك فولدر فيه لينكات كتير وبعضها بايظ. لاقي من [[man find]] الشرط اللي بيطلّع اللينكات اللي بتشاور على حاجة مش موجودة، وجرّبه على [[soft]] بتاع التمرين اللي فات.`, done: R`[[find . -xtype l]] طبع [[./soft]] بس. ([[-type l]] كان هيطلّع كل اللينكات حتى السليمة.) وبعدها تقدر تمسحهم بـ [[find . -xtype l -delete]].`, sol: R`~~~bash
+echo v1 > a; ln -s a soft; rm a
+echo x > b; ln -s b ok
+find . -xtype l
+find . -type l
+~~~
+
+~~~text الناتج
+./soft
+./soft
+./ok
+~~~
+
+**الإجابة:** [[-xtype l]]: [[find]] بيبص على الهدف، ولو الهدف نفسه لسه «لينك» (يعني مش لاقي حاجة وراه) يبقى اللينك بايظ. [[-type l]] بيطلّع كل اللينكات السليمة والبايظة. والمسح: [[find . -xtype l -delete]] (جرّبها من غير [[-delete]] الأول).` },
           ],
           mac: ["both", "المثال بتاع Nginx للسيرفر بس، لكن الأمر نفسه زي ما هو."],
           deep: {
@@ -642,11 +1420,101 @@ echo rm *.log
 ls "*.js"`,
           try: R`في lab اعمل [[touch a1.log a2.log b10.log]]، وجرّب [[ls a?.log]] و [[ls *.log]] و [[ls "*.log"]] ولاحظ الفرق.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch a1.log a2.log b10.log]]، وبعدين [[ls a?.log]] و [[ls ?10.log]].`, done: R`الأول طلّع [[a1.log a2.log]] بس، والتاني طلّع [[b10.log]] بس: [[?]] حرف واحد بالظبط.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[touch img1.png img2.png img10.png]] وطلّع الصور اللي رقمها رقم واحد بس: [[ls img[0-9].png]].`, done: R`طلّع [[img1.png img2.png]] من غير [[img10.png]]، لأن الأقواس المربعة بتطابق حرف واحد من اللي جواها.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[man bash]] (دوّر بـ [[/Pattern Matching]]) لاقي إزاي تقول «أي حرف ما عدا الأرقام» جوه الأقواس، وإزاي تخلّي [[**]] تنزل في كل الفولدرات. جرّب على [[img1.png imgA.png img22.png]] وفولدر [[s/t/x.js]].`, done: R`[[ls img[!0-9]*]] طبع [[imgA.png]] بس ([[[^0-9]]] نفس الحكاية في bash). و [[shopt -s globstar; echo **/*.js]] طبع [[s/t/x.js]] وأي [[.js]] في الفولدر الحالي، ومن غير [[globstar]] نفس الأمر طبع [[**/*.js]] زي ما هي لأن مفيش تطابق.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** في فولدر فاضي اكتب [[ls *.log]] و [[echo $?]]، وبعدين [[echo *.log]]، وبعدين [[rm *.log]]. وفكّر: ليه كل واحد قال اللي قاله؟`, done: R`[[ls]] قال [[cannot access '*.log': No such file or directory]] و [[$?]] بـ 2، و [[echo]] طبع [[*.log]] زي ما هي، و [[rm]] اشتكى إنه مش لاقي ملف اسمه [[*.log]]: لما مفيش تطابق، bash بيبعت النجمة نفسها للأمر كاسم ملف.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[mv *.txt backup]] و [[backup]] مش موجود. جرّبه مرة وفي الفولدر ملفين [[.txt]]، ومرة وفيه ملف واحد بس. وبعدين اكتبه بشكل مبيغلطش.`, done: R`مع ملفين: [[mv: target 'backup': No such file or directory]] والكود 1 (في Git Bash: [[target 'backup' is not a directory]]). ومع ملف واحد: مفيش أي رسالة و [[ls -l backup]] بيبدأ بـ [[-]]: الملف اتغيّر اسمه لـ [[backup]]! الصح [[mkdir -p backup && mv *.txt backup/]]، والـ [[/]] في الآخر لوحدها بتخلي الغلطة تطلع [[Not a directory]] بدل ما تغيّر الاسم في صمت.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[touch a1.log a2.log b10.log]]، وبعدين [[ls a?.log]] و [[ls ?10.log]].`, done: R`الأول طلّع [[a1.log a2.log]] بس، والتاني طلّع [[b10.log]] بس: [[?]] حرف واحد بالظبط.`, sol: R`~~~bash
+touch a1.log a2.log b10.log
+ls a?.log
+ls ?10.log
+~~~
+
+~~~text الناتج
+a1.log
+a2.log
+b10.log
+~~~
+
+**ليه كده:** [[?]] حرف واحد بالظبط: [[a?.log]] يطابق [[a1.log]] و [[a2.log]] (حرف واحد بعد [[a]])، و [[?10.log]] حرف واحد قبل [[10]] فـ [[b10.log]] بس.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[touch img1.png img2.png img10.png]] وطلّع الصور اللي رقمها رقم واحد بس: [[ls img[0-9].png]].`, done: R`طلّع [[img1.png img2.png]] من غير [[img10.png]]، لأن الأقواس المربعة بتطابق حرف واحد من اللي جواها.`, sol: R`~~~bash
+touch img1.png img2.png img10.png
+ls img[0-9].png
+~~~
+
+~~~text الناتج
+img1.png
+img2.png
+~~~
+
+**ليه كده:** [[[0-9]]] حرف واحد من 0 لـ 9، و [[img10.png]] فيه حرفين بين [[img]] و [[.png]] فمطابقش. لو عايز الكل: [[img*.png]]، أو رقمين بالظبط: [[img[0-9][0-9].png]].` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[man bash]] (دوّر بـ [[/Pattern Matching]]) لاقي إزاي تقول «أي حرف ما عدا الأرقام» جوه الأقواس، وإزاي تخلّي [[**]] تنزل في كل الفولدرات. جرّب على [[img1.png imgA.png img22.png]] وفولدر [[s/t/x.js]].`, done: R`[[ls img[!0-9]*]] طبع [[imgA.png]] بس ([[[^0-9]]] نفس الحكاية في bash). و [[shopt -s globstar; echo **/*.js]] طبع [[s/t/x.js]] وأي [[.js]] في الفولدر الحالي، ومن غير [[globstar]] نفس الأمر طبع [[**/*.js]] زي ما هي لأن مفيش تطابق.`, sol: R`~~~bash
+touch img1.png imgA.png img22.png
+mkdir -p s/t && touch s/t/x.js top.js
+ls img[!0-9]*
+ls img[^0-9]*
+echo **/*.js
+shopt -s globstar; echo **/*.js
+~~~
+
+~~~text الناتج
+imgA.png
+imgA.png
+**/*.js
+s/t/x.js top.js
+~~~
+
+**الإجابة (من Pattern Matching في man bash):** [[!]] أو [[^]] أول حرف جوه الأقواس = «أي حرف ما عدا اللي جوه»، فـ [[img[!0-9]*]] طابق [[imgA.png]] بس. و [[**]] مع [[shopt -s globstar]] بتطابق أي عدد من الفولدرات (حتى صفر، عشان كده [[top.js]] ظهر). من غير [[globstar]] [[**]] زي [[*]] فبقت [[*/*.js]] ومطابقتش حاجة فطبعت نفسها.
+
+**الغلطة الشائعة:** [[!]] في الترمنال التفاعلي ممكن يتفك كـ history ([[!0]]) لو مش جوه أقواس مربعة. جوه [[[!...]]] آمن.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** في فولدر فاضي اكتب [[ls *.log]] و [[echo $?]]، وبعدين [[echo *.log]]، وبعدين [[rm *.log]]. وفكّر: ليه كل واحد قال اللي قاله؟`, done: R`[[ls]] قال [[cannot access '*.log': No such file or directory]] و [[$?]] بـ 2، و [[echo]] طبع [[*.log]] زي ما هي، و [[rm]] اشتكى إنه مش لاقي ملف اسمه [[*.log]]: لما مفيش تطابق، bash بيبعت النجمة نفسها للأمر كاسم ملف.`, sol: R`~~~bash
+# في فولدر فاضي
+ls *.log
+echo $?
+echo *.log
+rm *.log
+echo $?
+~~~
+
+~~~text الناتج
+ls: cannot access '*.log': No such file or directory
+2
+*.log
+rm: cannot remove '*.log': No such file or directory
+1
+~~~
+
+**الشرح:** النجمة مفيش ملف يطابقها، فـ bash (افتراضيًا) بيبعتها زي ما هي كاسم ملف حرفي. [[ls]] دوّر على ملف اسمه [[*.log]] ومالقاش (كود 2 = مشكلة خطيرة عند [[ls]])، و [[echo]] طبعها زي ما استلمها، و [[rm]] برضه دوّر على اسم حرفي.
+
+**الخطر:** في سكربت [[for f in *.log]] على فولدر فاضي هيلف مرة بـ [[f='*.log']]. الحل [[shopt -s nullglob]] (درس [[shopt -s nullglob]]).` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** [[mv *.txt backup]] و [[backup]] مش موجود. جرّبه مرة وفي الفولدر ملفين [[.txt]]، ومرة وفيه ملف واحد بس. وبعدين اكتبه بشكل مبيغلطش.`, done: R`مع ملفين: [[mv: target 'backup': No such file or directory]] والكود 1 (في Git Bash: [[target 'backup' is not a directory]]). ومع ملف واحد: مفيش أي رسالة و [[ls -l backup]] بيبدأ بـ [[-]]: الملف اتغيّر اسمه لـ [[backup]]! الصح [[mkdir -p backup && mv *.txt backup/]]، والـ [[/]] في الآخر لوحدها بتخلي الغلطة تطلع [[Not a directory]] بدل ما تغيّر الاسم في صمت.`, sol: R`~~~bash
+touch a.txt b.txt
+mv *.txt backup; echo $?
+~~~
+
+~~~text الناتج (ملفين)
+mv: target 'backup': No such file or directory
+1
+~~~
+
+~~~bash
+touch only.txt
+mv *.txt backup; echo $?
+ls -l backup
+~~~
+
+~~~text الناتج (ملف واحد)
+0
+-rw-r--r-- 1 ali ali 0 Dec 23 09:48 backup
+~~~
+
+~~~bash
+mkdir -p backup && mv *.txt backup/ && ls backup
+~~~
+
+~~~text الناتج
+only.txt
+~~~
+
+**ليه كده:** مع ملفين [[mv]] استلم ٣ أسامي، فلازم الأخير يبقى فولدر وهو مش موجود فرفض. مع ملف واحد استلم اسمين بس، فده «تغيير اسم» عادي: [[only.txt]] بقى ملف اسمه [[backup]] من غير ولا كلمة وبكود 0. ونفس الأمر بيتصرف مختلف حسب عدد الملفات اللي النجمة لقتها!
+
+**الحماية:** [[mkdir -p]] قبلها، و [[backup/]] بالـ [[/]] في الآخر: اتجرّبت لوحدها ومن غير الفولدر طلّعت [[mv: cannot move 'only.txt' to 'backup/': Not a directory]] بدل التغيير الصامت. و Git Bash (اتجرّب) بيقول للحالة الأولى [[mv: target 'backup' is not a directory]].` },
           ],
           deep: {
             why: "عايز تشتغل على مجموعة ملفات مرة واحدة من غير ما تكتب أساميهم: كل ملفات js، أو كل اللوجات.",
