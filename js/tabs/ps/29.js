@@ -4556,6 +4556,395 @@ $lock.Close()
 "video kept: $(Test-Path "$d\video-notes\build\final-cut.mp4")"`, expect: [R`safe to delete: 4 folders, 67 MB`, R`deleted: 3  failed: 1`, R`video kept: True`], timeout: 60 },
           ],
         },
+        {
+          cmd: "قبل ما تمسح أو تنقل: المكرر بالـ hash، والنقل الآمن بين درايفين، وحجم البرامج من الريجستري",
+          title: "الجولة التالتة على الهارد المليان: الملفات المكررة (نفس الحجم = مرشّح بس، والتأكيد بـ Get-FileHash)، ونقل ملف لدرايف تاني بـ hash ← copy ← hash ← remove، وحجم كل برنامج متسطب من مفاتيح Uninstall في الريجستري (قراية بس). واللي محتاج Admin: DISM والـ pagefile وعنوان «Select» في الشباك",
+          learn: R`تلاقي الملفات المكررة بسرعة (تجمّع بالحجم الأول، وتحسب [[Get-FileHash]] للمرشّحين بس)، وتعرف إن نفس الحجم مش دليل. وتنقل ملف مهم لدرايف تاني بخطوات بتثبت إن النسخة سليمة قبل ما تمسح الأصل. وتقرا حجم كل برنامج متسطب من [[HKLM:\...\Uninstall]] و [[HKCU:\...\Uninstall]] من غير أي أداة. وتعرف الخطوات اللي محتاجة Admin (DISM للـ WinSxS، والـ pagefile) إزاي تتجهّز في سكربت عليه [[#Requires -RunAsAdministrator]] وتتفحص قبل ما تتسلّم، وإن «Select» في عنوان الشباك معناه إن البرنامج واقف مستنيك.`,
+          out: R`[[4 files >= 5 MB, 2 same-size groups]]، وبعد الـ hash: [[DUPLICATE 12 MB backup\lesson-01 (copy).mp4 = courses\lesson-01.mp4]] و [[unique 9 MB]] للملفين اللي ليهم نفس الحجم ومختلفين. النقل: [[moved lesson-01.mp4 12 MB sha256 877772FF3AE1...]] والأصل [[False]]، والمرة التانية [[already exists: LabD:\lesson-01.mp4]]. الريجستري: [[230 programs with a size]].`,
+          desc: R`الدرسين اللي فاتوا عرّفوك مين واخد المساحة، ومسحوا الكاشات والفولدرات اللي بتتبني تاني. فاضل نوع تالت: **ملفاتك أنت**. دي متتمسحش بالجملة، بس فيها تلات أسئلة ليها إجابة بالأرقام:
+1. **فيه نسخ مكررة؟** اجمع بالحجم بالبايت (سريع جدًا)، وبعدين [[Get-FileHash]] للملفات اللي ليها نفس الحجم بس. نفس الحجم لوحده **مرشّح** مش دليل: ملفين فيديو مختلفين ممكن يطلعوا نفس الحجم بالصدفة.
+2. **عايز تنقل حاجة لدرايف تاني؟** متعملش [[Move-Item]] على ملف مالوش نسخة تانية. hash للأصل ← نسخ ← hash للنسخة ← امسح الأصل بس لو الاتنين زي بعض.
+3. **البرامج المتسطبة واخدة كام؟** مفاتيح [[Uninstall]] في الريجستري فيها [[EstimatedSize]] لكل برنامج، ومعاه [[UninstallString]] (برنامج الإزالة بتاعه).
+4. **اللي محتاج Admin** (تنضيف WinSxS بـ DISM، وتصغير الـ pagefile): متشغّلوش من شباك عادي. اكتبه في سكربت عليه [[#Requires -RunAsAdministrator]]، وافحصه إنه بيتقري من غير أخطاء، وسلّمه لصاحب الجهاز.`,
+          example: R`$files | Group-Object Length | Where-Object Count -gt 1
+$g.Group | Get-FileHash -Algorithm SHA256 | Group-Object Hash
+$before = (Get-FileHash -LiteralPath $src.FullName).Hash; Copy-Item -LiteralPath $src.FullName -Destination $dest
+if ((Get-FileHash -LiteralPath $dest).Hash -eq $before) { Remove-Item -LiteralPath $src.FullName }
+Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Select-Object DisplayName, @{n='SizeGB';e={[math]::Round($_.EstimatedSize/1MB,2)}}
+[System.Management.Automation.Language.Parser]::ParseFile($path, [ref]$null, [ref]$errors)`,
+          lines: [
+            R`جمّع الملفات الكبيرة بالحجم بالبايت، وسيب المجموعات اللي فيها ملف واحد: ملف حجمه مالوش شبيه مستحيل يكون مكرر. ده بيقرا معلومات الفولدر بس، من غير ما يفتح أي ملف.`,
+            R`للمرشّحين بس: احسب SHA256 لكل ملف (بيقرا الملف كله)، وجمّع بالـ hash. مجموعة فيها أكتر من ملف = نسخ متطابقة فعلًا.`,
+            R`النقل الآمن، الخطوة الأولى والتانية: hash للأصل، وبعدين [[Copy-Item]] (مش [[Move-Item]]). [[-LiteralPath]] عشان الأسامي اللي فيها [[[ ]]] أو مسافات تتقري زي ما هي.`,
+            R`hash للنسخة. لو زي الأصل بالظبط، امسح الأصل. لو لأ، الأصل لسه موجود ومحصلش أي خسارة.`,
+            R`كل برنامج متسطب ليه مفتاح هنا. [[EstimatedSize]] بالـ KB، فالقسمة على [[1MB]] (= ١٠٢٤×١٠٢٤) بتدّي GB. ده قراية بس، مبيغيّرش حاجة.`,
+            R`بيقرا سكربت PowerShell ويرجّع أخطاء الكتابة (قوس ناقص مثلًا) من غير ما يشغّله. صفر أخطاء قبل ما تسلّم سكربت Admin.`,
+          ],
+          try: R`ابني الفولدر المعمل اللي في الشرح ([[mk.ps1]])، وشغّل [[dups.ps1]] عليه، وقول ليه الملفين اللي اسمهم [[ep-07.mkv]] مش مكررين رغم إن ليهم نفس الحجم. وبعدين انقل النسخة الأصلية لدرايف تاني (أو فولدر على نفس الدرايف لو معندكش غيره) بـ [[safe-move.ps1]].`,
+          pre: [{ to: "ps/الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)", why: R`نفس [[EnumerationOptions]] والفولدر المعمل` }, { to: "ps/تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها", why: R`الجولة اللي قبل دي: الكاشات والفولدرات اللي بتتبني تاني` }, "ps/Start-Process -Verb RunAs"],
+          teach: R`## ١. المعمل: ملفات كبيرة، ونسختين، وملفين بنفس الحجم ومختلفين
+
+~~~powershell mk.ps1
+# lab: big files, two real copies, and two DIFFERENT files that happen to have the same size
+$root = Join-Path $PWD 'labD'; Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+$null = New-Item -ItemType Directory "$root\courses", "$root\series", "$root\backup", "$root\cartoon"
+function New-RandomFile($path, [int]$mb, [int]$seed) {
+  $rng = [Random]::new($seed); $buf = [byte[]]::new($mb * 1MB); $rng.NextBytes($buf)
+  [IO.File]::WriteAllBytes($path, $buf)
+}
+New-RandomFile "$root\courses\lesson-01.mp4" 12 1
+Copy-Item "$root\courses\lesson-01.mp4" "$root\backup\lesson-01 (copy).mp4"
+New-RandomFile "$root\series\ep-07.mkv" 9 2
+New-RandomFile "$root\cartoon\ep-07.mkv" 9 3          # same size, different content
+New-RandomFile "$root\courses\intro.mp4" 3 4
+New-RandomFile "$root\series\notes.bin" 1 5
+Get-ChildItem $root -Recurse -File | Measure-Object Length -Sum | ForEach-Object { "{0} files, {1} MB" -f $_.Count, ($_.Sum / 1MB) }
+~~~
+
+~~~text
+6 files, 46 MB
+~~~
+
+- [[[Random]::new($seed)]]: مولّد أرقام عشوائية ببذرة ثابتة. نفس البذرة = نفس البايتات في كل مرة، فالمعمل بيطلع نفس النتايج عندك.
+- [[ep-07.mkv]] اتنين، كل واحد ٩ ميجا بالظبط، ببذرتين مختلفتين: نفس الحجم ومحتوى مختلف. ده اللي حصل في الحقيقة (حلقتين من مسلسلين مختلفين بنفس الحجم بالبايت).
+- [[lesson-01 (copy).mp4]]: نسخة حقيقية بـ [[Copy-Item]]. والقوسين في الاسم هيوضّحوا ليه [[-LiteralPath]] مهم.
+
+## ٢. المكرر: الحجم الأول، والـ hash للمرشّحين بس
+
+~~~powershell dups.ps1
+param([string]$Path, [long]$MinBytes = 5MB)
+$opt = [System.IO.EnumerationOptions]::new()
+$opt.RecurseSubdirectories = $true; $opt.IgnoreInaccessible = $true
+$opt.AttributesToSkip = [System.IO.FileAttributes]::ReparsePoint
+$files = @([System.IO.Directory]::EnumerateFiles($Path, '*', $opt) |
+  ForEach-Object { [System.IO.FileInfo]::new($_) } | Where-Object Length -ge $MinBytes)
+$sameSize = @($files | Group-Object Length | Where-Object Count -gt 1)
+"{0} files >= {1} MB, {2} same-size groups" -f $files.Count, ($MinBytes / 1MB), $sameSize.Count
+foreach ($g in $sameSize) {
+  foreach ($h in ($g.Group | Get-FileHash -Algorithm SHA256 | Group-Object Hash)) {
+    $names = $h.Group.Path | ForEach-Object { $_.Substring($Path.Length).TrimStart('\') }
+    $tag = if ($h.Count -gt 1) { 'DUPLICATE' } else { 'unique   ' }
+    "{0} {1,5} MB  {2}" -f $tag, ([int64]$g.Name / 1MB), ($names -join '  =  ')
+  }
+}
+~~~
+
+~~~text pwsh -NoProfile -File dups.ps1 -Path "$PWD\labD"   (pwsh 7.7)
+4 files >= 5 MB, 2 same-size groups
+unique        9 MB  series\ep-07.mkv
+unique        9 MB  cartoon\ep-07.mkv
+DUPLICATE    12 MB  backup\lesson-01 (copy).mp4  =  courses\lesson-01.mp4
+~~~
+
+اقرا السكربت بالترتيب:
+
+- [[EnumerationOptions]]: نفس إعدادات درس «مين واخد المساحة»: ادخل كل الفولدرات، وسيب المقفول، ومتدخلش الـ junctions (عشان نفس الملف ميتعدّش مرتين ويطلع «مكرر» وهو ملف واحد).
+- [[Where-Object Length -ge $MinBytes]]: الملفات الصغيرة مش هتفرق في المساحة، وهي اللي بتبقى بالآلاف. في الحالة الحقيقية الحد كان 100MB، و ٥٤٤٩ ملف اتجمعوا في دقايق.
+- [[Group-Object Length]] ثم [[Count -gt 1]]: مجموعتين بس فيهم أكتر من ملف: الـ ١٢ ميجا والـ ٩ ميجا. الـ ٤ ملفات دول بس اللي هيتقروا.
+- [[Get-FileHash -Algorithm SHA256]]: بيقرا الملف كله ويطلّع بصمة. ملفين ليهم نفس البصمة = نفس البايتات (احتمال إن ملفين مختلفين يطلعوا نفس SHA256 مش عملي).
+- [[Group-Object Hash]] جوه كل مجموعة حجم: مجموعة الـ ٩ ميجا اتقسمت لاتنين (كل ملف لوحده = [[unique]])، والـ ١٢ ميجا فضلت مجموعة واحدة = [[DUPLICATE]].
+- [[Substring($Path.Length)]]: يشيل أول المسار عشان الناتج يبقى قصير ومقروء.
+
+**ليه مش [[Get-FileHash]] على كل حاجة من الأول؟** لأنه بيقرا كل بايت. على درايف فيه ٢ تيرا فيديو، ده ساعات. التجميع بالحجم بيقرا معلومات الفولدر بس، وبيسيب للـ hash عدد صغير جدًا.
+
+**في Windows PowerShell 5.1** [[EnumerationOptions]] مش موجود (ده من .NET الجديد):
+
+~~~text powershell -NoProfile -File dups.ps1 -Path ...
+Unable to find type [System.IO.EnumerationOptions].
+...
+0 files >= 5 MB, 0 same-size groups
+~~~
+
+لاحظ إن السكربت كمّل وطلّع «0» من غير ما يقع: ده أخطر من الوقوع، لأنك ممكن تصدّق إن مفيش مكرر. بديل 5.1 (أبطأ، وبيشتغل في الاتنين):
+
+~~~powershell
+$files = @(Get-ChildItem -LiteralPath $Path -Recurse -File -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
+  Where-Object Length -ge $MinBytes)
+~~~
+
+~~~text Windows PowerShell 5.1 و pwsh 7.7
+4 files >= 5 MB, 2 same-size groups
+DUPLICATE    12 MB  backup\lesson-01 (copy).mp4  =  courses\lesson-01.mp4
+unique        9 MB  cartoon\ep-07.mkv
+unique        9 MB  series\ep-07.mkv
+~~~
+
+(الترتيب جوه المجموعة ممكن يختلف بين النسختين، والنتيجة واحدة.)
+
+## ٣. قبل ما تمسح نسخة: قارنها بالأصل بالبصمة
+
+~~~powershell
+Get-FileHash -LiteralPath 'courses\lesson-01.mp4', 'backup\lesson-01 (copy).mp4' |
+  ForEach-Object { '{0}  {1}' -f $_.Hash.Substring(0,16), (Split-Path $_.Path -Leaf) }
+Remove-Item -LiteralPath 'backup\lesson-01 (copy).mp4'
+~~~
+
+~~~text
+877772FF3AE1DAB8  lesson-01.mp4
+877772FF3AE1DAB8  lesson-01 (copy).mp4
+~~~
+
+نفس البصمة، فمسح النسخة مش هيضيّع حاجة. وده الدرس الأهم من الحالة الحقيقية: ملف اسمه «copy» في فولدر مؤقت كان **هو** الشغل الوحيد، لأن الأصل اتغيّر بعدها وبقى أصغر بكتير. الاسم (copy، old، temp) مش دليل على إن فيه أصل. **البصمة** هي الدليل: لو الـ hash مختلف، دي مش نسخة، دول ملفين.
+
+## ٤. النقل الآمن لدرايف تاني
+
+~~~powershell safe-move.ps1
+param([Parameter(Mandatory)][string]$Source, [Parameter(Mandatory)][string]$DestDir)
+$src = Get-Item -LiteralPath $Source -ErrorAction Stop
+$dest = Join-Path $DestDir $src.Name
+if (Test-Path -LiteralPath $dest) { throw "already exists: $dest (compare it, don't overwrite)" }
+$before = (Get-FileHash -LiteralPath $src.FullName -Algorithm SHA256).Hash
+Copy-Item -LiteralPath $src.FullName -Destination $dest -ErrorAction Stop
+$after = (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash
+if ($after -ne $before) {
+  Remove-Item -LiteralPath $dest
+  throw "hash differs after copy: source kept, bad copy removed"
+}
+Remove-Item -LiteralPath $src.FullName
+if (Test-Path -LiteralPath $src.FullName) { throw "copied OK but source is still there (locked?)" }
+"moved {0}  {1} MB  sha256 {2}..." -f $src.Name, [math]::Round($src.Length / 1MB, 1), $before.Substring(0, 12)
+~~~
+
+في المعمل، [[LabC:]] و [[LabD:]] اتنين PSDrive (اختصار لفولدر، بيعيش في الجلسة دي بس، مبيغيّرش حاجة في الجهاز) على فولدر في C وفولدر في D:
+
+~~~powershell
+$null = New-PSDrive -Name LabC -PSProvider FileSystem -Root "$PWD\labD"
+$null = New-PSDrive -Name LabD -PSProvider FileSystem -Root 'D:\lab-move'
+Set-Location LabC:\
+./safe-move.ps1 -Source 'courses\lesson-01.mp4' -DestDir 'LabD:\'
+Test-Path 'courses\lesson-01.mp4'
+~~~
+
+~~~text
+moved lesson-01.mp4  12 MB  sha256 877772FF3AE1...
+False
+~~~
+
+وتشغيله تاني بملف بنفس الاسم:
+
+~~~text
+ERROR: already exists: LabD:\lesson-01.mp4 (compare it, don't overwrite)
+~~~
+
+كل سطر بيقفل طريقة خسارة:
+
+| السطر | بيمنع إيه |
+|---|---|
+| [[Get-Item … -ErrorAction Stop]] | مسار غلط يكمّل بـ [[$null]] وينسخ ولا حاجة |
+| [[Test-Path $dest]] | تكتب فوق ملف تاني بنفس الاسم (يمكن نسخة أقدم أو أحدث) |
+| [[Copy-Item]] مش [[Move-Item]] | الأصل يفضل لحد ما تثبت إن النسخة سليمة |
+| مقارنة الـ hash | نسخة ناقصة (الدرايف اتملا، الكابل فصل، هارد خارجي فيه قطاعات بايظة) تتحسب نقل |
+| [[Test-Path]] بعد [[Remove-Item]] | ملف مقفول (برنامج فاتحه) فضل، فتفتكر إنك وفّرت المساحة وانت موفّرتش |
+
+**ليه مش [[Move-Item]] على طول بين درايفين؟** على **نفس** الدرايف، [[Move-Item]] = تغيير اسم في جدول الملفات (البيانات مبتتحركش). بين درايفين = نسخ كامل ثم مسح، بس من غير ما يثبتلك إن النسخة سليمة. قيست ملف ٤٠٠ ميجا:
+
+~~~text Measure-Command { Move-Item … }
+same drive : 18 ms
+other drive: 169 ms
+~~~
+
+١٨ مللي ثانية لـ ٤٠٠ ميجا = مفيش بيانات اتنقلت. ١٦٩ = اتنسخت. يعني «نقل» بين درايفين هو نسخ ومسح، فاعمله بنفسك ومعاه التأكيد. (على هارد خارجي أو شبكة الفرق بيبقى دقايق.)
+
+## ٥. البرامج المتسطبة: حجمها من الريجستري
+
+ويندوز بيحتفظ لكل برنامج متسطب بمفتاح في واحد من تلات أماكن (ده نفس اللي «Installed apps» في الإعدادات بيقراه):
+
+~~~powershell apps.ps1
+$keys = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+$apps = @(Get-ItemProperty $keys -ErrorAction SilentlyContinue |
+  Where-Object { $_.DisplayName -and $_.EstimatedSize } |
+  Select-Object DisplayName, DisplayVersion,
+    @{ n = 'SizeGB'; e = { [math]::Round($_.EstimatedSize / 1MB, 2) } },
+    InstallLocation, UninstallString)
+~~~
+
+- المفتاح الأول: برامج 64-bit لكل المستخدمين. التاني ([[WOW6432Node]]): برامج 32-bit على ويندوز 64. التالت ([[HKCU]]): برامج متسطبة للمستخدم ده بس (كتير من أدوات المطورين بتتسطب كده من غير Admin).
+- [[Where-Object { $_.DisplayName -and $_.EstimatedSize }]]: مفاتيح كتير مالهاش اسم (تحديثات، أجزاء داخلية). وفيه برامج مبتكتبش حجمها.
+- [[EstimatedSize]] بالـ **KB** (اللي البرنامج قاله عن نفسه وقت التسطيب، مش مقاس دلوقتي).
+
+~~~text pwsh و Windows PowerShell 5.1 (نفس العدد)
+. ./apps.ps1; "{0} programs with a size" -f $apps.Count
+230 programs with a size
+
+$apps | Where-Object DisplayName -eq 'Git' | Select-Object DisplayName, DisplayVersion, SizeGB
+DisplayName DisplayVersion SizeGB
+----------- -------------- ------
+Git         2.56.1.2         0.37
+~~~
+
+والأكبر: [[$apps | Sort-Object SizeGB -Descending | Select-Object -First 10 DisplayName, SizeGB]].
+
+- **الحجم ده تقدير.** برنامج بيحمّل بيانات بعد التسطيب (ألعاب، موديلات AI، كاش متصفح) حجمه الحقيقي أكبر بكتير. لو [[InstallLocation]] موجود، قيس الفولدر نفسه بسكربت درس «مين واخد المساحة».
+- **آخر مرة اتستخدم؟** مفيش حقل لده. أقرب حاجة: أحدث [[LastWriteTime]] جوه فولدره (اللوج والإعدادات بتتكتب لما البرنامج يشتغل): [[Get-ChildItem $app.InstallLocation -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1]].
+- **الإزالة:** [[UninstallString]] هو أمر برنامج الإزالة بتاع البرنامج نفسه. [[Start-Process]] عليه بيفتح نافذة الإزالة، والمستخدم يكمّل بنفسه. ده أحسن من مسح الفولدر، لأن برنامج الإزالة بيشيل الخدمات ومفاتيح الريجستري معاه.
+
+**كل ده قراية بس.** [[Get-ItemProperty]] مبيغيّرش حاجة. متكتبش ولا تمسح في مفاتيح [[Uninstall]] بإيدك.
+
+## ٦. اللي محتاج Admin: جهّزه في سكربت، ومتشغّلوش من هنا
+
+اتنين من أكبر الحاجات على C مبيتلمسوش من غير Admin:
+
+| الحاجة | الأمر (من وثائق Microsoft) | ملاحظة |
+|---|---|---|
+| WinSxS (نسخ قديمة من مكونات ويندوز بعد التحديثات) | [[Dism.exe /Online /Cleanup-Image /StartComponentCleanup]] | متمسحش فولدر [[WinSxS]] بإيدك أبدًا. ممكن ياخد وقت طويل ويقف على نسبة. |
+| الـ pagefile ([[C:\pagefile.sys]]) | [[Set-CimInstance]] على [[Win32_ComputerSystem]] بـ [[AutomaticManagedPagefile = $false]]، وعلى [[Win32_PageFileSetting]] بـ [[InitialSize]] و [[MaximumSize]] (بالـ MB، [[uint32]]) | بيصغر بعد restart بس. ومع RAM كبيرة، «System managed» ممكن يعمله عشرات الجيجات. |
+
+القراية من غير Admin مسموحة، فابدأ بيها:
+
+~~~text Get-CimInstance Win32_ComputerSystem | Select AutomaticManagedPagefile; Get-CimInstance Win32_PageFileUsage | Select Name, AllocatedBaseSize
+AutomaticManagedPagefile : False
+Name              : C:\pagefile.sys
+AllocatedBaseSize : 12072
+~~~
+
+([[AllocatedBaseSize]] بالـ MB. الأرقام هنا من الجهاز اللي اتجرّب عليه.)
+
+السكربت اللي هيتسلّم أول سطر فيه:
+
+~~~powershell admin-clean.ps1
+#Requires -RunAsAdministrator
+Dism.exe /Online /Cleanup-Image /StartComponentCleanup
+~~~
+
+لو اتشغّل من شباك عادي، PowerShell بيرفضه **قبل** ما ينفّذ أي سطر:
+
+~~~text pwsh 7.7 (شباك عادي)
+./admin-clean.ps1: The script 'admin-clean.ps1' cannot be run because it contains a "#requires" statement for running as Administrator. The current PowerShell session is not running as Administrator. Start PowerShell by using the Run as Administrator option, and then try running the script again.
+~~~
+
+وقبل ما تسلّمه، افحص إنه مكتوب صح من غير ما تشغّله:
+
+~~~powershell
+$errors = $null
+$null = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f).Path, [ref]$null, [ref]$errors)
+"{0}: {1} parse errors" -f $f, $errors.Count
+foreach ($e in $errors) { "  line {0}: {1}" -f $e.Extent.StartLineNumber, $e.Message }
+~~~
+
+~~~text
+admin-clean.ps1: 0 parse errors
+broken.ps1: 2 parse errors
+  line 1: Unexpected token '{' in expression or statement.
+  line 1: Missing closing ')' after expression in 'if' statement.
+~~~
+
+([[broken.ps1]] فيه [[if ($x -eq 1 {]] من غير قوس مقفول.) وصاحب الجهاز يشغّله بـ [[Start-Process pwsh -Verb RunAs -ArgumentList '-NoExit','-File',$path]] (درس [[Start-Process -Verb RunAs]])، فتطلعله رسالة UAC ويوافق بنفسه.
+
+## ٧. فخ: «Select» في عنوان الشباك
+
+DISM واقف على ١٠٠٪ بقاله كتير، وعنوان الشباك بقى بيبدأ بـ **Select** (زي [[Select Administrator: Windows PowerShell]]). ده مش تعليق: لما تدوس بالماوس جوه شباك console فيه **QuickEdit Mode**، الشباك بيدخل وضع التحديد، وأي برنامج بيكتب على الشاشة **بيقف** لحد ما تخرج من الوضع ده بـ [[Esc]] أو كليك يمين. (السلوك ده موصوف في وثائق Windows Console، ومش متجرّب في المعمل لأنه محتاج تدوس بإيدك في الشباك.)
+
+القاعدة: لو برنامج طويل في console بقى واقف فجأة، بص على العنوان قبل ما تقفله.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| «نفس الاسم ونفس الحجم = مكرر، امسح» | الملفين [[ep-07.mkv]] نفس الحجم ومختلفين. والاسم ملوش دعوة بالمحتوى |
+| [[Get-FileHash]] على كل ملف | ساعات على درايف كبير، وأغلب الملفات حجمها مالوش شبيه أصلًا |
+| [[Move-Item]] بين درايفين على حاجة مالهاش نسخة | مفيش تأكيد إن النسخة كاملة قبل ما الأصل يتمسح |
+| مسح فولدر برنامج من [[Program Files]] | خدماته ومفاتيحه بتفضل، ومش هيظهر في قايمة الإزالة صح. استخدم [[UninstallString]] |
+| تشغيل DISM أو تغيير الـ pagefile من غير ما تسأل | دي إعدادات نظام، صاحب الجهاز هو اللي يوافق (UAC) |`,
+          deep: {
+            why: R`الملفات الشخصية مالهاش «أمر أداة» يعرف إيه المهم، فالقرار بتاعك، والأرقام هي اللي بتخليه قرار صح: البصمة بتثبت إن ملفين واحد، والحجم بيوفّر الوقت لأنه بيستبعد اللي مستحيل يكون مكرر. والنقل بين درايفين = نسخ + مسح، فلو المسح حصل قبل ما تتأكد من النسخ، الخسارة نهائية.`,
+            how: R`(١) [[Group-Object Length]] على الملفات الكبيرة. (٢) [[Get-FileHash]] للمجموعات اللي فيها أكتر من ملف بس، و [[Group-Object Hash]]. (٣) قبل ما تمسح «نسخة»: نفس الـ hash مع الأصل. (٤) النقل: [[Test-Path]] للهدف ← hash ← [[Copy-Item]] ← hash ← [[Remove-Item]] ← [[Test-Path]]. (٥) البرامج: تلات مفاتيح [[Uninstall]]، و [[EstimatedSize / 1MB]]. (٦) Admin: سكربت فيه [[#Requires -RunAsAdministrator]] و [[ParseFile]] = ٠ أخطاء.`,
+            when: R`الدرايف لسه مليان بعد تنضيف الكاشات، أو قبل ما تنقل مكتبة فيديوهات أو صور لهارد خارجي، أو قبل ما تمسح فولدر «backup» أو «copy» قديم، أو لما تعوز تعرف أنهي برنامج واخد مساحة ومبتستخدموش.`,
+            mistakes: R`- تمسح بالاسم ([[(copy)]]، [[-old]]) من غير ما تقارن البصمة.
+- تعتبر نفس الحجم دليل.
+- سكربت 5.1 بيطلّع «0» بعد خطأ [[Unable to find type]] وتصدّقه.
+- [[Move-Item]] لهارد خارجي على شغل مالوش نسخة.
+- [[-Path]] بدل [[-LiteralPath]] مع أسامي فيها [[[ ]]].
+- [[EstimatedSize]] تفتكره بالبايت أو الميجا (هو KB).
+- تشغّل أوامر Admin من شباك مرفوع من غير ما صاحب الجهاز يعرف.`,
+          },
+          sol: R`اتجرّب في pwsh 7.7.1 و Windows PowerShell 5.1 على ويندوز 11، بفولدر معمل ملفاته عشوائية ببذور ثابتة، والنقل من فولدر على C لفولدر مؤقت على D (اتمسح بعدها) من خلال PSDrive. الريجستري قراية بس، والناتج المعروض عدد البرامج وسطر واحد عام. أوامر DISM و [[Set-CimInstance]] للـ pagefile من وثائق Microsoft ومتشغّلتش (محتاجة Admin). رسالة [[#Requires]] وفحص [[ParseFile]] متجرّبين فعلًا. وسلوك QuickEdit من وثائق Windows Console.`,
+          ref: [
+            { t: "Get-FileHash", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash" },
+            { t: "Group-Object", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/group-object" },
+            { t: "about_Requires (-RunAsAdministrator)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_requires" },
+            { t: "Parser.ParseFile", url: "https://learn.microsoft.com/dotnet/api/system.management.automation.language.parser.parsefile" },
+            { t: "Clean up the WinSxS folder (DISM /StartComponentCleanup)", url: "https://learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder" },
+            { t: "Uninstall registry key (EstimatedSize, UninstallString)", url: "https://learn.microsoft.com/windows/win32/msi/uninstall-registry-key" },
+            { t: "Win32_PageFileSetting", url: "https://learn.microsoft.com/previous-versions/windows/desktop/legacy/aa394245(v=vs.85)" },
+          ],
+          ci: [
+            { os: [R`windows`], sh: R`pwsh`, run: R`$root = Join-Path $PWD 'labD'
+$null = New-Item -ItemType Directory "$root\courses", "$root\series", "$root\backup", "$root\cartoon"
+function New-RandomFile($path, [int]$mb, [int]$seed) { $rng = [Random]::new($seed); $buf = [byte[]]::new($mb * 1MB); $rng.NextBytes($buf); [IO.File]::WriteAllBytes($path, $buf) }
+New-RandomFile "$root\courses\lesson-01.mp4" 12 1
+Copy-Item "$root\courses\lesson-01.mp4" "$root\backup\lesson-01 (copy).mp4"
+New-RandomFile "$root\series\ep-07.mkv" 9 2
+New-RandomFile "$root\cartoon\ep-07.mkv" 9 3
+$files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force -Attributes !ReparsePoint | Where-Object Length -ge 5MB)
+foreach ($g in @($files | Group-Object Length | Where-Object Count -gt 1)) {
+  foreach ($h in ($g.Group | Get-FileHash -Algorithm SHA256 | Group-Object Hash)) { "{0} {1}" -f $h.Count, ([int64]$g.Name / 1MB) }
+}
+$src = Get-Item -LiteralPath "$root\courses\lesson-01.mp4"; $null = New-Item -ItemType Directory "$PWD\dest"
+$before = (Get-FileHash -LiteralPath $src.FullName).Hash
+Copy-Item -LiteralPath $src.FullName -Destination "$PWD\dest"
+if ((Get-FileHash -LiteralPath "$PWD\dest\lesson-01.mp4").Hash -eq $before) { Remove-Item -LiteralPath $src.FullName }
+"source left: $(Test-Path -LiteralPath $src.FullName)"`, expect: [R`2 12`, R`1 9`, R`source left: False`], timeout: 60 },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اشرحها:** زميلك شغّل سكربت بيجمّع بالحجم بس، وطلعله [[series\ep-07.mkv]] و [[cartoon\ep-07.mkv]] «مكررين» (نفس الاسم، ونفس الحجم بالبايت)، وعايز يمسح واحد. قوله في ٣ سطور ليه لأ، وإيه الأمر اللي يحسم.`, done: R`الشرح فيه: الحجم مرشّح مش دليل، والاسم ملوش دعوة، و [[Get-FileHash]] على الاتنين بيحسم.`, sol: R`**الإجابة النموذجية:**
+
+> نفس الحجم بالبايت معناه «ممكن يكونوا نفس الملف»، مش «هما نفس الملف»: فيديوهات كتير بتطلع بأحجام متقاربة، والتطابق بالصدفة بيحصل. والاسم مكتوب بإيد حد، ملوش علاقة بالمحتوى. اللي بيحسم هو البصمة:
+
+~~~powershell
+Get-FileHash -LiteralPath 'series\ep-07.mkv', 'cartoon\ep-07.mkv' | Select-Object Hash, Path
+~~~
+
+في المعمل البصمتين مختلفتين، و [[dups.ps1]] طلّعهم:
+
+~~~text
+unique        9 MB  series\ep-07.mkv
+unique        9 MB  cartoon\ep-07.mkv
+~~~
+
+يعني دول ملفين مختلفين، ومسح أي واحد فيهم خسارة.` },
+            { lvl: 'تطبيق', t: R`**ابني:** غيّر [[dups.ps1]] (نسخة 5.1 اللي بتشتغل في الاتنين) بحيث يطبع سطر واحد: كام ملف اتحسبله hash من إجمالي الملفات، وكام ميجا ممكن توفّرها لو سبت نسخة واحدة من كل مجموعة متطابقة. جرّبه بـ [[-MinBytes 1MB]] على المعمل، وبعدين ضيف نسخة تالتة من [[lesson-01.mp4]] وشغّله تاني.`, done: R`الأول: [[hashed 4 of 6 files; extra copies take 12.0 MB]]. بعد النسخة التالتة: [[hashed 5 of 7 files; extra copies take 24.0 MB]].`, sol: R`~~~powershell dups2.ps1
+param([string]$Path, [long]$MinBytes = 5MB)
+$files = @(Get-ChildItem -LiteralPath $Path -Recurse -File -Force -Attributes !ReparsePoint -ErrorAction SilentlyContinue |
+  Where-Object Length -ge $MinBytes)
+$hashed = 0; $extra = 0L
+foreach ($g in @($files | Group-Object Length | Where-Object Count -gt 1)) {
+  $hashed += $g.Count
+  foreach ($h in @($g.Group | Get-FileHash -Algorithm SHA256 | Group-Object Hash | Where-Object Count -gt 1)) {
+    $extra += ($h.Count - 1) * [int64]$g.Name
+  }
+}
+"hashed {0} of {1} files; extra copies take {2:N1} MB" -f $hashed, $files.Count, ($extra / 1MB)
+~~~
+
+~~~text pwsh -NoProfile -File dups2.ps1 -Path "$PWD\labD" -MinBytes 1MB
+hashed 4 of 6 files; extra copies take 12.0 MB
+~~~
+
+~~~text بعد Copy-Item labD\courses\lesson-01.mp4 'labD\series\lesson-01 again.mp4'
+hashed 5 of 7 files; extra copies take 24.0 MB
+~~~
+
+- [[$hashed]]: بيوضّح قد إيه التجميع بالحجم وفّر: ملفين من الستة ([[intro.mp4]] و [[notes.bin]]) متقروش خالص لأن حجمهم مالوش شبيه.
+- [[($h.Count - 1) * [int64]$g.Name]]: لو فيه ٣ نسخ، بتسيب واحدة وتوفّر اتنين. [[$g.Name]] هو الحجم كنص (اسم المجموعة)، فـ [[[int64]]] بيحوّله رقم.
+- [[0L]]: رقم 64-bit من الأول، عشان مجموع أحجام فيديوهات بالجيجات ميعدّيش حد الـ [[int]].
+- نفس الناتج في Windows PowerShell 5.1.` },
+            { lvl: 'تحدي', t: R`**بيانات + دوّر بنفسك:** من مفاتيح [[Uninstall]] التلاتة، اطبع في سطر واحد: كام مفتاح ليه اسم، وكام منهم ليه [[EstimatedSize]]، وكام لأ، ومجموع الأحجام المعروفة بالـ GB. وبعدين دوّر في وثائق Microsoft عن [[EstimatedSize]]: مين بيكتب الرقم ده، وبيتحدّث إمتى؟`, done: R`السطر طلع بأرقام جهازك، وعرفت إن الرقم بيكتبه برنامج التسطيب ومش مقاس.`, sol: R`~~~powershell
+. ./apps.ps1
+$all = @(Get-ItemProperty $keys -ErrorAction SilentlyContinue | Where-Object DisplayName)
+"{0} entries with a name, {1} with EstimatedSize, {2} without; sized total {3:N1} GB" -f $all.Count, $apps.Count, ($all.Count - $apps.Count), (($apps | Measure-Object SizeGB -Sum).Sum)
+~~~
+
+~~~text على الجهاز اللي اتجرّب عليه (أرقامك هتختلف)
+281 entries with a name, 230 with EstimatedSize, 51 without; sized total 47.9 GB
+~~~
+
+- [[$all]]: كل المفاتيح اللي ليها [[DisplayName]] (اللي بتظهر في قايمة البرامج).
+- ٥١ برنامج مقالوش حجمهم: مجموع الـ ٤٧.٩ GB **أقل** من الحقيقة.
+- **من الوثائق:** [[EstimatedSize]] قيمة [[DWORD]] بالـ KB، بيكتبها برنامج التسطيب (Windows Installer بيحسبها من الملفات اللي سطّبها) وقت التسطيب أو التحديث. مبتتحدّثش لما البرنامج يكبر بعدها (كاش، داتا، موديلات). فالرقم ده يرتّبلك البرامج تقريبًا، والحجم الحقيقي تقيسه من [[InstallLocation]].` },
+          ],
+        },
       ],
     }
 ]);

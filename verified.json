@@ -15514,6 +15514,11 @@
   "date": "2026-11-03",
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
+ "ps|قبل ما تمسح أو تنقل: المكرر بالـ hash، والنقل الآمن بين درايفين، وحجم البرامج من الريجستري": {
+  "hash": "a29243d4588b",
+  "date": "2026-12-23",
+  "on": "pwsh 7.7.1 + Windows PowerShell 5.1 on Windows 11 (lab folder C->D via PSDrive, registry read-only); docs: DISM, pagefile Set-CimInstance, QuickEdit"
+ },
  "ps|قيس قبل ما تغيّر": {
   "hash": "b19a7a59e1bd",
   "date": "2026-11-03",
