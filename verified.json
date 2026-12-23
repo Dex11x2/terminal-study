@@ -3430,7 +3430,7 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|&& و || و &": {
-  "hash": "47730b869647",
+  "hash": "6f8d902dfc72",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
@@ -3450,12 +3450,12 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|arp / route": {
-  "hash": "5a573a29e40f",
+  "hash": "7ffe6af1075e",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
  "cmd|assoc / ftype": {
-  "hash": "604ca7ab0d19",
+  "hash": "3e174408b9ba",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
@@ -3560,7 +3560,7 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|findstr": {
-  "hash": "7518578dafb8",
+  "hash": "7c285e05df3c",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
@@ -3590,7 +3590,7 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|getmac": {
-  "hash": "d4804280967d",
+  "hash": "39880d22dcc0",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
@@ -3675,7 +3675,7 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|netsh": {
-  "hash": "c3197be04fd3",
+  "hash": "1fd320e838d5",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
@@ -3705,12 +3705,12 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|netstat -ano": {
-  "hash": "a9e1bf976d81",
+  "hash": "237757a9df02",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },
  "cmd|nslookup": {
-  "hash": "c5836213be55",
+  "hash": "94d0b9a89df9",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe (release/renew and real hosts edits from docs; nslookup partly from the first run - lab VPN blocks direct DNS)"
  },
@@ -3727,7 +3727,7 @@
  "cmd|ping / tracert / nslookup": {
   "hash": "2744d48e2ab6",
   "date": "2026-12-23",
-  "on": "Windows 11 cmd.exe"
+  "on": "Windows 11 cmd.exe (lab VPN answers any IPv4 ping and blocks direct DNS; nslookup results partly from the first run)"
  },
  "cmd|ping نجح ومفيش جهاز": {
   "hash": "2f25e17bd1a8",
@@ -3840,7 +3840,7 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|systeminfo / whoami": {
-  "hash": "15ec4ae5286a",
+  "hash": "5300576d9f4f",
   "date": "2026-12-23",
   "on": "Windows 11 cmd.exe"
  },

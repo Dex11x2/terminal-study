@@ -816,7 +816,7 @@ rc=1
 (Measure-Command { cmd /c "echo %COMPUTERNAME% >nul" }).TotalMilliseconds
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 3.7174566
 34.9312
 33.1414
@@ -1031,7 +1031,7 @@ getmac /v | find /c "Disconnected"
 getmac /v | find /c /i "disconnected"
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 0
 3
 ~~~
@@ -1073,7 +1073,7 @@ ipconfig /all | find /c "Physical Address"
 getmac /v /nh | find /c /v ""
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 6
 8
 7

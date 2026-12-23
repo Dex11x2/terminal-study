@@ -159,7 +159,7 @@ for %%e in (%EXTS%) do (
 )
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 .txt = txtfilelegacy  >  (no open command - see UserChoice in the registry)
 .bat = batfile  >  "%1" %*  DANGER: runs code
 .js = JSFile  >  C:\Windows\System32\WScript.exe "%1" %*  DANGER: runs code
@@ -723,7 +723,7 @@ would kill 8216
 (Measure-Command { netstat -a | Out-Null }).TotalSeconds
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 52.5995
 326.4982421
 ~~~
@@ -1197,7 +1197,7 @@ ftype | find /c "="
 ftype | findstr /i notepad
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 579
 625
 scriptletfile="C:\Windows\System32\NOTEPAD.EXE" "%1"

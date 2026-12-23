@@ -564,7 +564,7 @@ WARN slow
 ERROR disk full
 ~~~
 
-الغلطة الأولى: المسافة قبل آخر التنصيص قسمت النمط لاتنين، والتاني كان [[""]] فاضي فطابق كل حاجة. [[/c:]] حلها. الغلطة التانية: [[[A-Z]]] في [[findstr]] مش ASCII: الترتيب بتاعه فيه الصغير جنب الكبير ([[aAbB...]]) فـ [[version]] عدّت. كتابة الحروف صريحة هي الحل الوحيد جوه [[findstr]]، أو PowerShell [[Select-String -CaseSensitive]].` },
+الغلطة الأولى: من غير [[/c:]] المسافة بتفصل الأنماط، فالمسافة اللي في آخر النمط اتشالت وفضل [[^[A-Z][A-Z]*]] بس، يعني «أي سطر بيبدأ بحرف» من غير شرط المسافة. جرّبت [[findstr /r "^[A-Z][A-Z]*" app.log]] لوحده وطلّع نفس الـ ٧ سطور. [[/c:]] رجّع المسافة جزء من النمط. الغلطة التانية: [[[A-Z]]] في [[findstr]] مش ASCII: الترتيب بتاعه فيه الصغير جنب الكبير ([[aAbB...]]) فـ [[version]] عدّت. كتابة الحروف صريحة هي الحل الوحيد جوه [[findstr]]، أو PowerShell [[Select-String -CaseSensitive]].` },
             { lvl: 'تطبيق', t: R`**قارن وقيس:** عدّ سطور الأخطاء بـ [[find /c "ERROR" app.log]] وبـ [[findstr /i "error" app.log | find /c /v ""]]. ليه الرقمين مختلفين؟`, done: R`[[find]] قال 2 و [[findstr /i]] قال 3: [[find]] من غير [[/i]] بيفرق بين الحروف فمحسبش [[error: retry]]. والاتنين بيعدّوا **سطور**، فسطر فيه الكلمة مرتين بيتحسب مرة.`, sol: R`~~~cmd
 find /c "ERROR" app.log
 findstr /i "error" app.log | find /c /v ""
@@ -1528,9 +1528,9 @@ cmd /c exit 0 && cmd /c exit 1 || echo C-ran
 C-ran
 ~~~
 
-$__bt$__bt$__bt
+~~~text
 exit 0  --نجح-->  && exit 1  --فشل-->  || echo C-ran
-$__bt$__bt$__bt
+~~~
 
 مفيش أولوية بين [[&&]] و [[||]]: بيتقروا بالترتيب، وكل واحد بيبص على نتيجة اللي قبله على طول. فـ [[a && b || c]] = c بتشتغل لو a فشل **أو** b فشل. لو عايز «لو a يبقى b وإلا c» بالظبط، اكتبها [[if]]/[[else]] أو اقفل b بحاجة مبتفشلش.` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[robocopy src dst && echo robo-ok || echo robo-FAILED]] طبع [[robo-FAILED]] والنسخ نجح. صلّحه.`, done: R`robocopy بيرجّع 1 لما ينسخ (نجاح)، فـ [[&&]] شافته فشل. الصح [[robocopy src dst]] وبعده [[if errorlevel 8 (echo robo-FAILED) else (echo robo-ok)]]، وطبع [[robo-ok]]. (درس «robocopy نجح وسكربتك قال فشل».)`, sol: R`~~~cmd

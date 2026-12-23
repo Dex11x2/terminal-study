@@ -368,7 +368,7 @@ ipconfig /displaydns`,
 ipconfig /all | findstr /c:"Lease Obtained" /c:"Lease Expires"
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
    Lease Obtained. . . . . . . . . . : Tuesday, December 22, 2026 7:16:36 PM
    Lease Expires . . . . . . . . . . : Saturday, May 9, 2054 7:18:50 PM
 ~~~
@@ -524,7 +524,7 @@ Addresses:  2606:4700:10::ac42:93f3
 - [[Server:  UnKnown]] حتى مع [[1.1.1.1]]: [[nslookup]] بيحاول يجيب اسم السيرفر بـ reverse lookup الأول، والطلب ده هو اللي عمل timeout. فـ [[UnKnown]] مش معناها إن السيرفر مش شغال.
 - العناوين هنا غير اللي في تشغيل نوفمبر لأن الدومين نفسه غيّر مكان استضافته. الأسماء بتتغيّر، وده سبب تاني تسأل وقت ما تحتاج.
 - عنوان IPv6 فيه [[:]] كتير. أي سكربت بيقسم الناتج على [[:]] هيقطّعه، وده اللي حصل في [[netdiag.bat]] في مشاريع الوحدة.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[nslookup example.com 1.1.1.1 2>nul]]. أنهي سطر هيختفي؟ وليه ده يفرق لما تحفظ الناتج في ملف بـ [[> dns.txt]]؟`, done: R`اختفى [[Non-authoritative answer:]] بس: nslookup بيكتبه على الـ stderr. فـ [[> dns.txt]] لوحده مش هيحطه في الملف، و [[> dns.txt 2>&1]] بيحطه بس ممكن في مكان غير اللي على الشاشة (على جهاز التجربة طلع **قبل** سطر [[Server:]]).`, sol: R`من تشغيل الدرس الأول: مع [[2>nul]] اختفى سطر [[Non-authoritative answer:]] بس، لأن [[nslookup]] بيكتبه على الـ stderr. ولما شغّلت [[> dns.txt 2>&1]] السطر ده جه قبل [[Server:]] في الملف. ده اتأكّد كمان من الـ test double اللي عملته لـ [[nslookup]] في مشروع [[netdiag.bat]]، وفيه [[echo Non-authoritative answer: 1>&2]].
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[nslookup example.com 1.1.1.1 2>nul]]. أنهي سطر هيختفي؟ وليه ده يفرق لما تحفظ الناتج في ملف بـ [[> dns.txt]]؟`, done: R`اختفى [[Non-authoritative answer:]] بس: nslookup بيكتبه على الـ stderr. فـ [[> dns.txt]] لوحده مش هيحطه في الملف، و [[> dns.txt 2>&1]] بيحطه بس ممكن في مكان غير اللي على الشاشة (على جهاز التجربة طلع **قبل** سطر [[Server:]]).`, sol: R`من تشغيل الدرس الأول: مع [[2>nul]] اختفى سطر [[Non-authoritative answer:]] بس، لأن [[nslookup]] بيكتبه على الـ stderr. ولما شغّلت [[> dns.txt 2>&1]] السطر ده جه قبل [[Server:]] في الملف. والنهارده على جهاز التجربة، تشغيلة [[nslookup -timeout=2 -retry=1 example.com 1.1.1.1 2>nul]] اللي نجحت (درس nslookup تمرين 1) طلّعت الإجابة كلها ومفيهاش [[Non-authoritative answer:]]: السطر راح مع الـ stderr.
 
 الدرس: السطر ده بيقول «الإجابة جاية من cache سيرفر مش من صاحب الدومين». لو سكربت بيقرا الملف ويعدّ السطور، [[2>&1]] بيغيّر العدد والترتيب. فلو هتحفظ الناتج للقراية بس خليه [[> dns.txt]]، ولو عايز تسجّل كل حاجة استخدم [[2>&1]] وفلتر بـ [[findstr]].` },
             { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[dnscheck.bat]] فيه [[nslookup %1 >nul 2>&1 && echo ok || echo dns broken]]. جرّبه على [[nosuchhost.invalid]]. ليه بيقول [[ok]]؟ صلّحه.`, done: R`قال [[ok]] لأن [[nslookup]] رجّع [[0]] حتى مع [[*** UnKnown can't find nosuchhost.invalid: Non-existent domain]]. التصليح بيقرا الناتج: [[nslookup %1 2>&1 | findstr /c:"Non-existent domain" >nul && echo dns broken || echo ok]]، وبقى [[dns broken]] على الدومين الغلط و [[ok]] على [[example.com]].`, sol: R`~~~bat dnscheck.bat
@@ -743,7 +743,7 @@ arp -a | find /c "dynamic"
 arp -a | find /c "static"
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 3
 22
 ~~~
@@ -815,8 +815,8 @@ route print 127*
 ~~~
 
 ~~~text الناتج (route print 127*: جزء IPv4)
-Pattern match is only allowed in PRINT command.
   -p           When used with the ADD command, makes a route persistent across
+Pattern match is only allowed in PRINT command.
 Network Destination        Netmask          Gateway       Interface  Metric
         127.0.0.0        255.0.0.0         On-link         127.0.0.1    331
         127.0.0.1  255.255.255.255         On-link         127.0.0.1    331
@@ -1131,7 +1131,7 @@ netsh interface ipv4 show interfaces | find /c "disconnected"
 netsh interface ipv4 show interfaces | find /c " connected"
 ~~~
 
-~~~text الناتج (جهاز التجربة)
+~~~text الناتج (جهاز التجربة، والأرقام بتفرق من جهاز لجهاز ومن وقت للتاني)
 9
 4
 5
