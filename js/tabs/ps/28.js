@@ -193,14 +193,21 @@ exit 0
 **اتجرّب على فولدر [[proj]] (٤ ملفات في فولدرات فرعية) ونسخته [[proj-backup]]:**
 
 ~~~powershell
+$v = '.\verify-backup.ps1'
 Copy-Item .\proj .\proj-backup -Recurse
-pwsh -NoProfile -File .\verify-backup.ps1 -Source .\proj -Backup .\proj-backup; "exit=$LASTEXITCODE"
+'--- (١) نسخة سليمة'
+pwsh -NoProfile -File $v -Source .\proj -Backup .\proj-backup; "exit=$LASTEXITCODE"
+'--- (٢) مسحت ملف من النسخة'
 Remove-Item .\proj-backup\src\util.js
-pwsh -NoProfile -File .\verify-backup.ps1 -Source .\proj -Backup .\proj-backup; "exit=$LASTEXITCODE"
+pwsh -NoProfile -File $v -Source .\proj -Backup .\proj-backup; "exit=$LASTEXITCODE"
+'--- (٣) رجّعته، وغيّرت حرف واحد في ملف تاني (نفس الحجم)'
 Copy-Item .\proj\src\util.js .\proj-backup\src\util.js
 Set-Content .\proj-backup\docs\notes.txt 'nutes'
-pwsh -NoProfile -File .\verify-backup.ps1 -Source .\proj -Backup .\proj-backup; "exit=$LASTEXITCODE"
+"الحجم: الأصل $((Get-Item .\proj\docs\notes.txt).Length) والنسخة $((Get-Item .\proj-backup\docs\notes.txt).Length)"
+pwsh -NoProfile -File $v -Source .\proj -Backup .\proj-backup; "exit=$LASTEXITCODE"
 ~~~
+
+(في 5.1 نفس السطور بـ [[powershell]] بدل [[pwsh]].)
 
 ~~~text الناتج (7.7 و 5.1)
 --- (١) نسخة سليمة
@@ -364,8 +371,8 @@ try {
 - الرفع والرفض اتجرّبوا بـ [[Start-Process]] متغطّي بدالة (مرة بتطبع، ومرة بترمي نفس exception الرفض).
 
 ~~~powershell
-pwsh -NoProfile -File .\tool\fix-net.ps1 -DryRun; "exit=$LASTEXITCODE"
-pwsh -NoProfile -File .\tool\fix-net.ps1 -DryRun; "exit=$LASTEXITCODE"
+pwsh -NoProfile -File .\tool\fix-net.ps1 -DryRun | Out-Null; "exit=$LASTEXITCODE"
+pwsh -NoProfile -File .\tool\fix-net.ps1 -DryRun | Out-Null; "exit=$LASTEXITCODE"
 Get-Content .\tool\fix-net.log
 ~~~
 
@@ -382,11 +389,25 @@ YYYY-MM-DD HH:MM:SS DRY  netstat -abno → netstat.txt
 YYYY-MM-DD HH:MM:SS done
 ~~~
 
+~~~powershell
+function Start-Process { param($FilePath, $Verb, $ArgumentList, $ErrorAction) "  → Start-Process -Verb $Verb -ArgumentList $ArgumentList" }
+& .\tool\fix-net.ps1; "exit=$LASTEXITCODE"
+~~~
+
 ~~~text الناتج · من نافذة عادية ووافقت (7.7)
 2026-12-23 23:50:04 start (DryRun=False, admin=False)
   → Start-Process -Verb RunAs -ArgumentList -NoProfile -NoExit -File "C:\Users\student\lab\power\tool\fix-net.ps1" -LogFile "C:\Users\student\lab\power\tool\fix-net.log"
 2026-12-23 23:50:04 اتفتحت نسخة أدمن، والنسخة دي هتقفل
 exit=0
+~~~
+
+~~~powershell
+function Start-Process { param($FilePath, $Verb, $ArgumentList, $ErrorAction)
+    $w = [ComponentModel.Win32Exception]::new(1223)
+    throw [InvalidOperationException]::new("This command cannot be run due to the error: $($w.Message)", $w)
+}
+& .\tool\fix-net.ps1 3>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.WarningRecord]) { "WARNING: $_" } else { $_ } }; "exit=$LASTEXITCODE"
+Remove-Item Function:\Start-Process
 ~~~
 
 ~~~text الناتج · من نافذة عادية ورفضت UAC (7.7)
@@ -406,7 +427,29 @@ exit=2
 
 **غلطة لقيتها وانا بجرّب:** كان الـ default مكتوب [[[string]$LogFile = (Join-Path $PSScriptRoot 'fix-net.log')]]. في 5.1 مع [[-File]] وقع بـ [[Cannot bind argument to parameter 'Path' because it is an empty string.]]. جرّبت سكربت من سطرين: [[$PSScriptRoot]] جوه [[param()]] بيبقى فاضي في 5.1 **لما السكربت فيه [[[CmdletBinding()]]] ويتشغّل بـ [[-File]]** (بـ [[&]] أو من غير [[CmdletBinding]] بيشتغل، وفي 7 بيشتغل في الحالات كلها). الحل: الـ default فاضي، والحساب بعد [[param()]] زي ما في الكود.
 
-**في نافذة الأدمن (من الـ docs):** السطرين [[RUN]] و [[OK]] لكل خطوة بيتكتبوا، و [[ipconfig /flushdns]] بيطبع [[Successfully flushed the DNS Resolver Cache.]]، و [[netstat.txt]] بيبقى فيه اسم البرنامج تحت كل اتصال.` },
+**مسار التنفيذ نفسه (RUN و OK و FAIL) اتجرّب على نسخة تجربة:** بوابة الأدمن بترجّع [[True]]، والخطوتين بدالهم [[cmd /c exit 0]] و [[cmd /c exit 3]]، من غير ما يتغيّر أي سطر تاني:
+
+~~~powershell
+$src = Get-Content .\tool\fix-net.ps1 -Raw
+$ok = $src.Replace('function Test-Admin {', "function Test-Admin { return $__bt$true$__btr$__btn").
+    Replace("Invoke-Step 'ipconfig /flushdns' { ipconfig /flushdns | Out-Null }", "Invoke-Step 'step-ok (cmd /c exit 0)' { cmd /c exit 0 }").
+    Replace("Invoke-Step 'netstat -abno → netstat.txt' { netstat -abno | Set-Content (Join-Path $__bt$PSScriptRoot 'netstat.txt') }", "Invoke-Step 'step-fail (cmd /c exit 3)' { cmd /c exit 3 }")
+Set-Content .\tool\fix-net-test.ps1 $ok -Encoding utf8
+pwsh -NoProfile -File .\tool\fix-net-test.ps1; "exit=$LASTEXITCODE"
+~~~
+
+~~~text الناتج (7.7 و 5.1 · الوقت اتشال)
+YYYY-MM-DD HH:MM:SS start (DryRun=False, admin=True)
+YYYY-MM-DD HH:MM:SS RUN  step-ok (cmd /c exit 0)
+YYYY-MM-DD HH:MM:SS OK   step-ok (cmd /c exit 0)
+YYYY-MM-DD HH:MM:SS RUN  step-fail (cmd /c exit 3)
+YYYY-MM-DD HH:MM:SS FAIL step-fail (cmd /c exit 3) خرج بكود 3
+exit=1
+~~~
+
+[[Invoke-Step]] شاف [[$LASTEXITCODE]] = [[3]] ورمى، والـ [[catch]] كتب [[FAIL]] وخرج بـ [[1]]، والخطوة اللي بعدها (لو كانت موجودة) مااتنفّذتش.
+
+**اللي من الـ docs بس:** ناتج الأوامر الحقيقية في نافذة الأدمن: [[ipconfig /flushdns]] بيطبع [[Successfully flushed the DNS Resolver Cache.]]، و [[netstat.txt]] بيبقى فيه اسم البرنامج تحت كل اتصال.` },
         { lvl: 'فكرة', t: R`عدّة جهازك انت`, what: R`اختار ٣ حاجات بتعملها بإيدك كل أسبوع على جهازك (تنضيف، باك أب، فحص شبكة، تحديث برامج...) وحوّلهم لموديول واحد فيه أمر لكل حاجة، بيرفع نفسه أدمن لو محتاج، وبياخد أي سر من برا الكود، وبيشتغل بالتوازي لما ينفع، و strict mode شغال. انت اللي بتقرر الأوامر.`, done: R`الموديول بيتحمّل بـ [[Import-Module]]، وكل أمر خطير فيه [[-WhatIf]]، وفيه README بيشرح كل أمر بمثال حقيقي.`, ext: R`زوّد [[Get-Help]] لكل دالة، واعمله مهمة مجدولة، وخلّيه يبعتلك تقرير. وبعد كده انشره على PowerShell Gallery لو حابب.`, sol: R`ده مثال لعدّة بـ ٣ أوامر، عشان تشوف الهيكل. أوامرك انت هتبقى غير دي.
 
 ~~~powershell MyKit\MyKit.psm1
@@ -470,35 +513,53 @@ Export-ModuleMember -Function Test-KitAdmin, Clear-KitTemp, Get-KitToken, Test-K
 
 **اتجرّب:**
 
+الـ lab: فولدر [[junk]] فيه ملفين تاريخهم من ٣٠ يوم وملف جديد، وبورت [[8090]] فاتحه بـ [[TcpListener]].
+
 ~~~powershell
 Import-Module .\MyKit\MyKit.psd1 -Force
 (Get-Command -Module MyKit).Name -join ', '
+'--- Test-KitAdmin'
 Test-KitAdmin
-Clear-KitTemp -Path .\junk -WhatIf
-Get-KitToken -CredFile .\none.xml
-$env:KIT_TOKEN = 'kit-demo-123'; (Get-KitToken).Length
-Test-KitPort -Port 8090, 47011, 47012, 47013
+'--- Clear-KitTemp -WhatIf'
+Clear-KitTemp -Path .\junk -WhatIf | Format-List | Out-String | ForEach-Object Trim
+"لسه موجودين: $((Get-ChildItem .\junk).Count)"
+'--- Get-KitToken'
+try { Get-KitToken -CredFile .\none.xml } catch { $_.Exception.Message }
+$env:KIT_TOKEN = 'kit-demo-123'
+"طول التوكن: $((Get-KitToken).Length)"
+Remove-Item Env:KIT_TOKEN
+'--- Test-KitPort'
+$l = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 8090); $l.Start()
+$t = Measure-Command { $r = Test-KitPort -Port 8090, 47011, 47012, 47013 }
+$r | Format-Table -AutoSize | Out-String | ForEach-Object Trim
+'الوقت: {0:N1}s' -f $t.TotalSeconds
+$l.Stop()
 ~~~
 
-~~~text الناتج (PowerShell 7.7 · [[8090]] فتحته بـ TcpListener قبلها)
+~~~text الناتج (PowerShell 7.7)
 Clear-KitTemp, Get-KitToken, Test-KitAdmin, Test-KitPort
+--- Test-KitAdmin
 False
+--- Clear-KitTemp -WhatIf
 What if: Performing the operation "Remove old temp file" on target "C:\Users\student\lab\power\junk\old1.tmp".
 What if: Performing the operation "Remove old temp file" on target "C:\Users\student\lab\power\junk\old2.tmp".
-
 Found : 2
 Path  : .\junk
-
+لسه موجودين: 3
+--- Get-KitToken
 مفيش KIT_TOKEN في البيئة ولا ملف .\none.xml
-12
-
+طول التوكن: 12
+--- Test-KitPort
 Port  Open
-----  ----
-8090  True
+ ----  ----
+ 8090  True
 47011 False
 47012 False
 47013 False
+الوقت: 1.1s
 ~~~
+
+(المسافة قبل [[----]] و [[8090]] من [[Trim()]]: شال المسافات من أول النص كله بس، فأول سطر بس اتأثر.)
 
 الفحص أخد [[1.1]] ثانية في 7.7 (بالتوازي) و [[3.1]] في 5.1 (ورا بعض: ٣ بورتات مقفولة × ثانية). وكل الباقي نفس الناتج في الاتنين، والملفات التلاتة لسه موجودة بعد [[-WhatIf]].
 
@@ -595,8 +656,12 @@ elseif ($down.Count) { 'مفيش توكن إشعار: اطبع بس' }
 
 ~~~powershell
 [pscredential]::new('notify', (ConvertTo-SecureString 'ntf-LAB-TOKEN-55' -AsPlainText -Force)) | Export-Clixml .\outside\notify.xml
-Measure-Command { .\checker\check-hosts.ps1 -CredFile .\outside\notify.xml | Out-Host }
+$t = Measure-Command { $out = & .\checker\check-hosts.ps1 -CredFile .\outside\notify.xml 3>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.WarningRecord]) { "WARNING: $_" } else { $_ } } }
+$out
+'الوقت الكلي: {0:N1}s (لو ورا بعض كان هيبقى حوالي {1}s)' -f $t.TotalSeconds, (17 * 1.5)
 ~~~
+
+([[3>&1]] بيحوّل التحذيرات للناتج العادي عشان تتلم في [[$out]] جوه [[Measure-Command]]، و [[17 * 1.5]] = ١٧ هدف مقفول × الـ timeout.)
 
 ~~~text الناتج (PowerShell 7.7)
 WARNING: سطر مش مفهوم واتساب: '127.0.0.1-no-port'
@@ -845,13 +910,30 @@ Start-Process pwsh -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command', "ne
 Get-Content .\netstat.txt -TotalCount 5
 ~~~
 
-(السطر ده من الـ docs لأنه بيطلب UAC: [[-Wait]] بيستنى النافذة الأدمن تخلص قبل ما تقرا الملف.)` },
+- [[-Wait]] بيستنى النافذة الأدمن تخلص قبل ما تقرا الملف.
+- [[$__bt"]] جوه [["..."]] علامة تنصيص حرفية، عشان المسار يوصل كامل حتى لو فيه مسافة.
+
+**اتجرّب نفس السطر من غير [[-Verb RunAs]]** (و [[-WindowStyle Hidden]] بدلها عشان النافذة متظهرش):
+
+~~~powershell
+Start-Process pwsh -Wait -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "netstat -abno > $__bt"$PWD\netstat.txt$__bt""
+Get-Content .\netstat.txt -TotalCount 5
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+The requested operation requires elevation.
+~~~
+
+الملف اتعمل والرسالة اتكتبت جواه، يعني التوصيل بالملف شغال، والناقص الأدمن بس. مع [[-Verb RunAs]] والموافقة على UAC، [[netstat.txt]] بيبقى فيه الجدول وتحت كل اتصال اسم البرنامج (من الـ docs).` },
             { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[RunAs]] مش كلمة سحرية في PowerShell، دي verb من ويندوز. اعرف الـ verbs المتاحة لبرنامج بـ [[(New-Object System.Diagnostics.ProcessStartInfo 'notepad.exe').Verbs]].`, done: R`اللستة [[open]] و [[runas]] و [[runasuser]] في 7 و 5.1، وفهمت إن [[-Verb]] بياخد واحدة منهم، ولو جرّبت نفس السطر على ملف [[.txt]] هتلاقي لستة تانية خالص حسب البرنامج المربوط بالامتداد (عندنا [[printto]] بس) ومفيهاش [[runas]].`, sol: R`~~~powershell
+'--- notepad.exe'
 (New-Object System.Diagnostics.ProcessStartInfo 'notepad.exe').Verbs
+'--- ملف .txt'
 Set-Content .\note.txt 'hi'
 (New-Object System.Diagnostics.ProcessStartInfo (Resolve-Path .\note.txt).Path).Verbs
+'--- ملف .ps1'
 Set-Content .\x.ps1 '1'
-(New-Object System.Diagnostics.ProcessStartInfo (Resolve-Path .\x.ps1).Path).Verbs
+(New-Object System.Diagnostics.ProcessStartInfo (Resolve-Path .\x.ps1).Path).Verbs -join ', '
 ~~~
 
 ~~~text الناتج (7.7 و 5.1 نفس اللستة)
@@ -1241,10 +1323,12 @@ $ci  = [pscredential]::new('deploy-bot', $sec)`,
             { lvl: 'سريع', t: R`احفظ credential تجريبي بـ [[Export-Clixml]] وافتح الملف بـ [[Get-Content]].`, done: R`الباسورد مش مكتوب في الملف (مكانه سطر hex طويل)، و [[(Import-Clixml f.xml).GetNetworkCredential().Password]] بيرجّع الباسورد الأصلي.`, sol: R`~~~powershell
 $sec = ConvertTo-SecureString 'Demo-Pass-7' -AsPlainText -Force
 [pscredential]::new('nour', $sec) | Export-Clixml .\f.xml
-Get-Content .\f.xml | Select-String 'UserName|Password'
-Select-String -Path .\f.xml -Pattern 'Demo-Pass-7' -SimpleMatch
+Get-Content .\f.xml | Select-String 'UserName|Password' | ForEach-Object { $_.Line.Trim() -replace '(>[0-9a-f]{40})[0-9a-f]+', '$1…' }
+"الباسورد مكتوب في الملف؟ $([bool](Select-String -Path .\f.xml -Pattern 'Demo-Pass-7' -SimpleMatch))"
 (Import-Clixml .\f.xml).GetNetworkCredential().Password
 ~~~
+
+(الـ [[-replace]] في السطر التالت بيقص الـ hex بعد ٤٠ حرف عشان يتقري بس.)
 
 ~~~text الناتج (7.7 و 5.1 · الـ hex اتقص)
 <S N="UserName">nour</S>
@@ -2444,7 +2528,7 @@ C:\tools\demo =>
 
 ### فخ: لقطة CSV ولقطة live
 
-جرّبت أحفظ البرامج المتسطّبة في CSV وأقارنها بنفس القايمة live **من غير ما أسطّب حاجة**، وطلع ٦ فروق! السبب: برامج مالهاش [[DisplayVersion]]، والـ live بيرجّع [[$null]] والـ CSV بيرجّع نص فاضي [['']]. وده نفسه:
+جرّبت أحفظ البرامج المتسطّبة في CSV وأقارنها بنفس القايمة live **من غير ما أسطّب حاجة**، وطلع فروق! (في آخر تشغيل في 7.7: برنامج واحد بس، وطلع فرقين: [[<=]] و [[=>]]، والعدد عندك حسب برامجك.) السبب: برامج مالهاش [[DisplayVersion]]، والـ live بيرجّع [[$null]] والـ CSV بيرجّع نص فاضي [['']]. وده نفسه:
 
 ~~~powershell
 Compare-Object @([pscustomobject]@{ v = '' }) @([pscustomobject]@{ v = $null }) -Property v
@@ -2583,10 +2667,12 @@ The property 'Nmae' cannot be found on this object. Verify that the property exi
 
 ~~~powershell
 Set-StrictMode -Version Latest
+'--- قبل التصليح'
 foreach ($d in 'c0', 'c1', 'c3') {
     $logs = Get-ChildItem ".\$d" -Filter *.log
     try { "$__{d}: $($logs.Count) ملف" } catch { "$__{d}: ERR $($_.Exception.Message)" }
 }
+'--- بعد التصليح بـ @( )'
 foreach ($d in 'c0', 'c1', 'c3') {
     $logs = @(Get-ChildItem ".\$d" -Filter *.log)
     "$__{d}: $($logs.Count) ملف"
