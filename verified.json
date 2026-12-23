@@ -6719,6 +6719,11 @@
   "date": "2026-10-06",
   "on": "Docker Desktop 29.6.1 (win11, Git Bash); docs: container prune"
  },
+ "docker|psql -x و -f /dev/stdin": {
+  "hash": "c0b53a4207ae",
+  "date": "2026-12-23",
+  "on": "Windows 11: postgres:18 in docker compose v5.3.0 from Git Bash, pwsh 7.7.1, powershell 5.1"
+ },
  "docker|restart policies": {
   "hash": "78337838eb5d",
   "date": "2026-10-06",

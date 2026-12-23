@@ -2473,6 +2473,346 @@ ls: /h: No such file or directory
 - [[--entrypoint sh]]: بدل [[jq]] عشان نفحص من جوه.` },
           ],
         },
+        {
+          cmd: "psql -x و -f /dev/stdin",
+          title: "تشغّل SQL من جهازك على Postgres جوه container: ملف بيدخل من stdin وغلطته بتقول رقم سطرها، وصف عريض بيتقري عمود تحت عمود، ومن غير ما الملف يتنسخ جوه",
+          learn: R`تبعت ملف SQL من جهازك لـ [[psql]] اللي جوه الـ container من غير [[docker cp]]: [[docker compose exec -T db psql -f /dev/stdin < file.sql]]، وتعرف ليه [[-f /dev/stdin]] أحسن من [[<]] لوحده (رقم السطر في الغلطة)، وإزاي [[-v ON_ERROR_STOP=1]] و [[-1]] بيخلّوا الملف كله يتطبق أو ولا حاجة. وتعرض صف فيه ١٠ أعمدة بـ [[psql -x]] (أو [[\gx]] لاستعلام واحد) بدل جدول مكسّر، وتعرف فخ PowerShell مع [[<]]، وفخ [[docker exec -it]] مع ملف داخل، وفخ Git Bash مع [[-f /tmp/…]].`,
+          out: R`[[psql:/proc/self/fd/0:2: ERROR:  column "nosuchcol" does not exist]] (السطر ٢) بدل غلطة من غير رقم، و [[exit=3]] مع [[ON_ERROR_STOP]]، و [[-[ RECORD 1 ]---]] وتحته [[address    | 12 Nile St, Floor 3, Flat 7]]. و PowerShell: [[The '<' operator is reserved for future use.]]، و [[docker exec -it]]: [[cannot attach stdin to a TTY-enabled container because stdin is not a terminal]].`,
+          desc: R`الداتابيز شغالة في [[docker compose]] على جهازك أو على السيرفر، وعندك ملف [[fix.sql]] عايز تشغّله، أو عايز تبص على طلب واحد فيه أعمدة كتير. الطريقة: [[psql]] اللي **جوه** الـ container، والملف بيدخله من الـ stdin بتاعك.
+1. **الملف:** [[docker compose exec -T db psql -U app -d shop -f /dev/stdin < fix.sql]]. [[-T]] = من غير terminal، عشان الـ stdin ملف مش كيبورد. و [[-f /dev/stdin]] بدل [[<]] لوحده عشان لو فيه غلطة، [[psql]] يقولك في أنهي سطر.
+2. **الأمان:** [[-v ON_ERROR_STOP=1]] يقف عند أول غلطة ويخرج بـ [[3]] (من غيرها بيكمّل وبيخرج بـ [[0]])، و [[-1]] يخلّي الملف كله transaction واحدة: يا كله يا ولا حاجة.
+3. **صف عريض:** [[psql -x]] (expanded display) بيعرض كل عمود في سطر: الاسم وجنبه القيمة. ولاستعلام واحد بس: اختمه بـ [[\gx]] بدل [[;]].
+4. **الفخاخ:** PowerShell مفيهوش [[<]] (استعمل [[Get-Content -Raw file | …]])، و [[docker exec -it]] بيرفض ملف داخل، و Git Bash بيحوّل [[-f /tmp/x.sql]] لمسار ويندوز.`,
+          example: R`docker compose exec -T db psql -U app -d shop -f /dev/stdin < seed.sql
+docker compose exec -T db psql -U app -d shop -v ON_ERROR_STOP=1 -f /dev/stdin < bad.sql; echo "exit=$?"
+docker compose exec -T db psql -U app -d shop -1 -v ON_ERROR_STOP=1 -f /dev/stdin < fix.sql
+docker compose exec -T db psql -U app -d shop -x -c "select * from orders where id=1"
+echo 'select id, customer, notes from orders where id=1 \gx' | docker compose exec -T db psql -U app -d shop
+# Windows (PowerShell):
+Get-Content -Raw bad.sql | docker compose exec -T db psql -U app -d shop -v ON_ERROR_STOP=1 -f /dev/stdin`,
+          lines: [
+            R`[[exec -T db]] = شغّل جوه خدمة [[db]] من غير terminal. [[psql -U app -d shop]] = اليوزر والداتابيز. [[-f /dev/stdin]] = اقرا الأوامر من «ملف» هو الـ stdin، و [[< seed.sql]] الشيل بتاعك بيفتح الملف ويوصّله. الملف ما اتنسخش جوه الـ container خالص.`,
+            R`[[-v ON_ERROR_STOP=1]] متغير لـ [[psql]]: أول غلطة يقف ويخرج بـ [[3]]. [[echo "exit=$?"]] يطبع كود الخروج عشان تشوفه بعينك.`,
+            R`[[-1]] (أو [[--single-transaction]]) = [[BEGIN]] قبل الملف و [[COMMIT]] بعده. مع [[ON_ERROR_STOP]]: غلطة في السطر الأخير بترجّع اللي قبلها كمان.`,
+            R`[[-x]] = expanded display: كل صف بيبقى بلوك [[-[ RECORD 1 ]---]] وكل عمود في سطر. [[-c]] = استعلام واحد من سطر الأمر.`,
+            R`[[\gx]] في آخر الاستعلام بدل [[;]] = نفّذه واعرضه expanded **للاستعلام ده بس**. الـ single quotes حوالين الـ [[echo]] عشان الشيل ميلمسش [[\gx]].`,
+            R`PowerShell: نفس الأمر بس الملف بيدخل بـ pipe. [[-Raw]] = الملف كنص واحد مش سطر سطر.`,
+          ],
+          try: R`شغّل المعمل (القسم ١)، واعمل [[bad.sql]] فيه ٣ سطور: التاني فيه عمود مش موجود. شغّله مرة بـ [[<]] لوحده، ومرة بـ [[-f /dev/stdin]]، ومرة مع [[-v ON_ERROR_STOP=1]]، وقارن الرسالة و [[exit]] في التلاتة.`,
+          pre: [{ to: "pg/\\x و \\timing", why: R`[[\x]] و [[\x auto]] جوه [[psql]] التفاعلي` }, { to: "docker/داتابيز اختبار تترمي", why: R`داتابيز معمل في container بتترمي` }, "docker/لما الكونتينر يقع"],
+          teach: R`## ١. المعمل: Postgres في compose وجدول عريض
+
+~~~yaml compose.yaml
+name: shoplab
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: lab-only-pass
+      POSTGRES_DB: shop
+~~~
+
+~~~sql seed.sql
+create table orders (id int primary key, customer text, email text, address text, status text, total numeric(10,2), notes text, created_at timestamptz default '2026-12-01 10:00+00');
+insert into orders values (1, 'Mona Lab', 'mona@shop.test', '12 Nile St, Floor 3, Flat 7', 'paid', 1250.50, 'leave at the door, call before', default),
+                          (2, 'Omar Lab', 'omar@shop.test', '4 Tahrir Sq', 'pending', 80, null, default);
+select count(*) as orders from orders;
+~~~
+
+~~~text Git Bash
+$ docker compose up -d
+$ docker compose exec -T db pg_isready -U app
+/var/run/postgresql:5432 - accepting connections
+$ docker compose exec -T db psql -U app -d shop -f /dev/stdin < seed.sql
+CREATE TABLE
+INSERT 0 2
+ orders
+--------
+      2
+(1 row)
+~~~
+
+- [[seed.sql]] على جهازك، و [[psql]] جوه الـ container. الشيل فتح الملف ووصّله على الـ stdin، و [[docker compose exec -T]] عدّى الـ stdin جوه. مفيش [[docker cp]] ولا ملف اتساب جوه.
+- [[pg_isready]] الأول: لو الـ container لسه قايم، [[psql]] هيقول إنه مش قادر يتصل.
+
+## ٢. [[<]] لوحده و [[-f /dev/stdin]]: الفرق في رقم السطر
+
+~~~sql bad.sql
+select 1 as ok;
+select nosuchcol from orders;
+select 2 as after_error;
+~~~
+
+~~~text psql < bad.sql   (من غير -f)
+ ok
+----
+  1
+(1 row)
+
+ERROR:  column "nosuchcol" does not exist
+LINE 1: select nosuchcol from orders;
+               ^
+ after_error
+-------------
+           2
+(1 row)
+
+exit=0
+~~~
+
+~~~text psql -f /dev/stdin < bad.sql
+psql:/proc/self/fd/0:2: ERROR:  column "nosuchcol" does not exist
+LINE 1: select nosuchcol from orders;
+               ^
+ ...
+exit=0
+~~~
+
+- [[LINE 1]] في الاتنين معناها السطر الأول **من الاستعلام**، مش من الملف. في ملف فيه ٣٠٠ سطر مش هتعرف هو فين.
+- مع [[-f]]: [[psql:/proc/self/fd/0:2:]] = اسم «الملف» ([[/dev/stdin]] على لينكس رابط لـ [[/proc/self/fd/0]]) و **رقم السطر ٢** في الملف. ولو الملف داخل بـ pipe (زي PowerShell تحت) هتشوف [[psql:/dev/stdin:2:]].
+- وفي الاتنين: [[after_error]] اتنفّذ، و [[exit=0]]. سكربت بيعتمد على كود الخروج هيقول «تمام».
+
+## ٣. يقف عند أول غلطة، ويا كله يا ولا حاجة
+
+~~~text -v ON_ERROR_STOP=1 -f /dev/stdin < bad.sql
+ ok
+----
+  1
+(1 row)
+
+psql:/proc/self/fd/0:2: ERROR:  column "nosuchcol" does not exist
+LINE 1: select nosuchcol from orders;
+               ^
+exit=3
+~~~
+
+[[after_error]] ما اتنفّذش، والكود [[3]] (ده كود [[psql]] لـ «غلطة في سكربت مع [[ON_ERROR_STOP]]»).
+
+بس السطر الأول **اتنفّذ**. لو كان [[insert]] كان فضل. عشان كده [[-1]]:
+
+~~~text psql -1 -v ON_ERROR_STOP=1 -f /dev/stdin   (السطر التاني id مكرر)
+INSERT 0 1
+psql:/proc/self/fd/0:2: ERROR:  duplicate key value violates unique constraint "orders_pkey"
+DETAIL:  Key (id)=(1) already exists.
+exit=3
+$ docker compose exec -T db psql -U app -d shop -tA -c "select count(*) from orders"
+2
+~~~
+
+[[INSERT 0 1]] اتطبع، بس العدد لسه [[2]]: الـ transaction اترجعت كلها. ([[-tA]] = الناتج من غير عناوين ولا حدود، رقم بس، ينفع يتقري في سكربت.)
+
+## ٤. صف عريض: [[-x]] و [[\gx]]
+
+~~~text psql -c "select * from orders where id=1"
+ id | customer |     email      |           address           | status |  total  |             notes              |       created_at
+----+----------+----------------+-----------------------------+--------+---------+--------------------------------+------------------------
+  1 | Mona Lab | mona@shop.test | 12 Nile St, Floor 3, Flat 7 | paid   | 1250.50 | leave at the door, call before | 2026-12-01 10:00:00+00
+~~~
+
+ده ١٦٠ حرف عرض. في ترمنال ضيق أو على السيرفر بيتكسر على كذا سطر ومبقاش مقروء.
+
+~~~text psql -x -c "select * from orders where id=1"
+-[ RECORD 1 ]------------------------------
+id         | 1
+customer   | Mona Lab
+email      | mona@shop.test
+address    | 12 Nile St, Floor 3, Flat 7
+status     | paid
+total      | 1250.50
+notes      | leave at the door, call before
+created_at | 2026-12-01 10:00:00+00
+~~~
+
+- [[-x]] على سطر الأمر = [[\x]] جوه [[psql]] التفاعلي، للجلسة كلها.
+- [[\gx]] بدل [[;]] = expanded لاستعلام واحد بس:
+
+~~~text echo 'select id, customer, notes from orders where id=1 \gx' | psql
+-[ RECORD 1 ]----------------------------
+id       | 1
+customer | Mona Lab
+notes    | leave at the door, call before
+~~~
+
+- [[\x auto]] في أول الملف = [[psql]] يختار: الجدول الضيق عادي، والعريض expanded. بيطبع [[Expanded display is used automatically.]] الأول.
+
+## ٥. نفس الشغل من PowerShell
+
+~~~text pwsh 7.7 و powershell 5.1
+PS> docker compose exec -T db psql -U app -d shop -f /dev/stdin < bad.sql
+ParserError:
+Line |
+   1 |  docker compose exec -T db psql -U app -d shop -f /dev/stdin < bad.sql
+     |                                                              ~
+     | The '<' operator is reserved for future use.
+~~~
+
+PowerShell مفيهوش تحويل input بـ [[<]]. الملف بيدخل بـ pipe:
+
+~~~text
+PS> Get-Content -Raw bad.sql | docker compose exec -T db psql -U app -d shop -v ON_ERROR_STOP=1 -f /dev/stdin; "exit=$LASTEXITCODE"
+ ok
+----
+  1
+(1 row)
+
+psql:/dev/stdin:2: ERROR:  column "nosuchcol" does not exist
+LINE 1: select nosuchcol from orders;
+               ^
+exit=3
+~~~
+
+نفس النتيجة في 7.7 و 5.1. [[$LASTEXITCODE]] = كود خروج آخر برنامج خارجي (زي [[$?]] في bash). وخلّي ملفات الـ SQL بالإنجليزي أو UTF-8 من غير BOM: 5.1 بيبعت النص للبرامج الخارجية بترميز الكونسول القديم.
+
+## ٦. فخين في الطريق
+
+**[[docker exec -it]] مع ملف داخل:**
+
+~~~text
+$ docker exec -it shoplab-db-1 psql -U app -d shop -f /dev/stdin < bad.sql
+cannot attach stdin to a TTY-enabled container because stdin is not a terminal
+exit=1
+~~~
+
+[[-t]] طلب terminal، والـ stdin ملف. مع ملف داخل استعمل [[-i]] بس ([[docker exec -i]])، أو [[docker compose exec -T]]. (الـ compose v5 عندنا بيكتشف ده لوحده لو نسيت [[-T]]، بس [[-T]] صريح وبيشتغل في cron و CI من غير ما تعتمد على النسخة.)
+
+**[[-f /tmp/…]] من Git Bash:**
+
+~~~text
+$ docker compose exec -T db psql -U app -d shop -f /tmp/seed.sql
+psql: error: C:/Users/<you>/AppData/Local/Temp/seed.sql: No such file or directory
+~~~
+
+(اسم اليوزر اتشال من الرسالة.) Git Bash شاف argument بيبدأ بـ [[/tmp]] وحوّله لمسار ويندوز قبل ما يبعته لـ [[docker]]، و [[psql]] جوه لينكس مالقاش المسار ده. [[/dev/stdin]] عدّى سليم عندنا، بس أي مسار تاني جوه الـ container من Git Bash اكتبه [[//tmp/seed.sql]] أو قبله [[MSYS_NO_PATHCONV=1]] (نفس فخ [[taskkill //PID]]).
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[docker cp fix.sql db:/tmp/]] وبعدين [[psql -f /tmp/fix.sql]] | خطوتين، والملف بيفضل جوه الـ container، ومن Git Bash المسار بيتحوّل |
+| تفتح [[psql]] تفاعلي وتلزق الملف | مفيش كود خروج، والغلطة ممكن تعدّي وسط ناتج طويل |
+| [[<]] من غير [[-f]] | الغلطة من غير رقم سطر في الملف |
+| من غير [[ON_ERROR_STOP]] | [[exit=0]] حتى لو نص الملف فشل |
+| تسطّب [[psql]] على جهازك وتتصل بالبورت | محتاج البورت مفتوح على جهازك (أو على السيرفر للدنيا)، ونسخة [[psql]] ممكن تختلف عن السيرفر |`,
+          deep: {
+            why: R`[[psql]] بيعامل الـ stdin زي ملف لما تقوله [[-f /dev/stdin]]، فبيعدّ السطور ويقولك الغلطة في أنهي سطر. ومن غير [[-f]] بيقراه كأنه حد بيكتب، فمفيش «ملف» ولا «سطر». ومن غير [[ON_ERROR_STOP]] الافتراضي إنه يكمّل، عشان الجلسة التفاعلية متقفلش في وشك عند أول غلطة إملائية، وده غلط في سكربت.`,
+            how: R`الشيل بيفتح [[fix.sql]] ويوصّله على fd 0 لبرنامج [[docker]]، و [[docker compose exec -T]] بيعدّي الـ stream ده جوه الـ container لـ fd 0 بتاع [[psql]]، و [[/dev/stdin]] جوه لينكس = [[/proc/self/fd/0]]. [[-1]] بيلف الملف كله في [[BEGIN]]/[[COMMIT]]، ومع [[ON_ERROR_STOP]] أول غلطة بتعمل [[ROLLBACK]] وكود [[3]]. [[-x]] بيقلب العرض بس، الاستعلام نفسه زي ما هو.`,
+            when: R`تطبيق migration أو تصليح بيانات يدوي على داتابيز في Docker (محلي أو على السيرفر)، أو تبص على صف واحد فيه أعمدة كتير (طلب، يوزر، إعدادات)، أو سكربت نشر بيشغّل SQL ولازم يعرف إن كان نجح.`,
+            mistakes: R`- [[psql < file.sql]] من غير [[ON_ERROR_STOP]] وتصدّق [[exit=0]].
+- تدوّر على [[LINE 1]] في الملف وهي سطر جوه الاستعلام.
+- [[docker exec -it]] مع ملف داخل.
+- [[<]] في PowerShell.
+- [[-f /tmp/x.sql]] من Git Bash.
+- [[\x]] في سكربت ومتنساش إنه للجلسة كلها، فكل اللي بعده بيطلع expanded.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: [[postgres:18]] في [[docker compose]] (Compose v5.3.0)، من Git Bash و pwsh 7.7.1 و powershell 5.1. كل الناتج اللي فوق من التشغيل ده، والجدول والأسامي مخترعين. اسم اليوزر بس اتشال من رسالة [[/tmp]].`,
+          ref: [
+            { t: "psql (options, ON_ERROR_STOP, \\x, \\gx, exit status)", url: "https://www.postgresql.org/docs/current/app-psql.html" },
+            { t: "docker compose exec", url: "https://docs.docker.com/reference/cli/docker/compose/exec/" },
+            { t: "about_Redirection (PowerShell)", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_redirection" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[bad.sql]] (٣ سطور، التاني غلط). اكتب قبل ما تشغّل: [[psql < bad.sql]] هيطبع [[after_error]]؟ وكود الخروج كام؟ ونفس السؤالين مع [[-v ON_ERROR_STOP=1 -f /dev/stdin]]. وبعدين شغّل.`, done: R`توقعت صح: الأولى [[after_error]] موجود و [[exit=0]]، والتانية مفيش [[after_error]] و [[exit=3]] والرسالة فيها [[:2:]].`, sol: R`~~~bash
+docker compose exec -T db psql -U app -d shop < bad.sql; echo "exit=$?"
+docker compose exec -T db psql -U app -d shop -v ON_ERROR_STOP=1 -f /dev/stdin < bad.sql; echo "exit=$?"
+~~~
+
+~~~text الناتج (آخر سطور كل واحد)
+ERROR:  column "nosuchcol" does not exist
+ after_error
+-------------
+           2
+exit=0
+psql:/proc/self/fd/0:2: ERROR:  column "nosuchcol" does not exist
+exit=3
+~~~
+
+- الأولى: [[psql]] كمّل بعد الغلطة، والكود [[0]] لأن آخر حاجة نجحت.
+- التانية: وقف عند السطر ٢، والرسالة بتقول **رقم السطر في الملف**، والكود [[3]].
+- الغلطة الشائعة: تفتكر إن أي [[ERROR]] بتخلّي الكود غير صفر.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[sql.sh FILE]] يطبّق ملف SQL على خدمة [[db]] كله أو ولا حاجة، ويطبع [[applied: FILE]] أو [[rolled back: FILE (psql exit N)]] على stderr ويخرج بـ [[1]]، وملف مش موجود = [[2]]. جرّبه بملف فيه [[insert]] صح وبعده [[insert]] بـ id مكرر، واتأكد إن الأول ما فضلش.`, done: R`[[rolled back: two.sql (psql exit 3)]] و [[exit=1]]، والـ id الجديد مش في الجدول، و [[applied: ok.sql]] و [[no such file: nope.sql]] بـ [[2]].`, sol: R`~~~bash sql.sh
+#!/usr/bin/env bash
+# sql.sh FILE: apply a SQL file to the compose db, all or nothing
+set -u
+f=$__{1:?usage: sql.sh FILE.sql}
+[ -f "$f" ] || { echo "no such file: $f" >&2; exit 2; }
+if docker compose exec -T db psql -U app -d shop -X -q -1 -v ON_ERROR_STOP=1 -f /dev/stdin < "$f"; then
+  echo "applied: $f"
+else
+  code=$?; echo "rolled back: $f (psql exit $code)" >&2; exit 1
+fi
+~~~
+
+~~~text الناتج
+$ bash sql.sh two.sql; echo "exit=$?"
+psql:/proc/self/fd/0:2: ERROR:  duplicate key value violates unique constraint "orders_pkey"
+DETAIL:  Key (id)=(2) already exists.
+rolled back: two.sql (psql exit 3)
+exit=1
+$ bash sql.sh ok.sql; echo "exit=$?"
+applied: ok.sql
+exit=0
+$ bash sql.sh nope.sql; echo "exit=$?"
+no such file: nope.sql
+exit=2
+$ docker compose exec -T db psql -U app -d shop -tA -c "select id, status from orders order by id"
+1|paid
+2|shipped
+~~~
+
+- [[-1]] + [[ON_ERROR_STOP]]: الـ [[insert]] بتاع id 5 اترجع، والجدول فيه 1 و 2 بس.
+- [[-X]] = متقراش [[~/.psqlrc]]: لو حد حاطط فيه [[\x]] أو إعداد تاني، السكربت يفضل زي ما هو.
+- [[-q]] = من غير [[INSERT 0 1]] و [[BEGIN]]، الغلطات بس.
+- [[code=$?]] أول سطر في [[else]]: أي أمر قبله هيغيّر [[$?]].` },
+            { lvl: 'تطبيق', t: R`**صلّح:** زميلك على PowerShell كتب [[docker compose exec -T db psql -U app -d shop -f /dev/stdin < fix.sql]] وطلع [[The '<' operator is reserved for future use.]]. اكتبله الأمر الصح اللي يطبع كمان كود الخروج، وقوله ليه.`, done: R`الأمر بـ [[Get-Content -Raw … |]] طبع [[psql:/dev/stdin:2:]] و [[exit=3]] في pwsh و powershell 5.1.`, sol: R`~~~powershell
+Get-Content -Raw fix.sql | docker compose exec -T db psql -U app -d shop -v ON_ERROR_STOP=1 -f /dev/stdin; "exit=$LASTEXITCODE"
+~~~
+
+~~~text الناتج (بـ bad.sql)
+psql:/dev/stdin:2: ERROR:  column "nosuchcol" does not exist
+LINE 1: select nosuchcol from orders;
+               ^
+exit=3
+~~~
+
+- PowerShell بيحجز [[<]] ومفيهوش تحويل input من ملف، فالملف بيدخل بـ pipe.
+- [[-Raw]]: الملف نص واحد، من غيرها PowerShell بيبعته سطر سطر وبيضيف نهاية سطر بتاعته.
+- [[$LASTEXITCODE]] مش [[$?]]: [[$?]] في PowerShell صح/غلط، والكود الرقمي في [[$LASTEXITCODE]].
+- لاحظ الاسم [[/dev/stdin]] هنا و [[/proc/self/fd/0]] مع [[<]] في bash: الاتنين نفس الحاجة.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[show-order.sh ID]] يعرض طلب واحد عمود تحت عمود. الـ ID بيدخل كمتغير لـ [[psql]] مش بلزق نص في الاستعلام، فـ [[show-order.sh "1 or 1=1"]] ميرجّعش كل الطلبات. وطلب مش موجود يطبع [[(0 rows)]].`, done: R`[[show-order.sh 2]] = بلوك [[RECORD 1]] فيه [[status     | shipped]]، و [[1 or 1=1]] = [[invalid input syntax for type integer]]، و [[99]] = [[(0 rows)]].`, sol: R`~~~bash show-order.sh
+#!/usr/bin/env bash
+# show-order.sh ID: one order, column under column
+id=$__{1:?usage: show-order.sh ID}
+echo "select * from orders where id = :'id';" |
+  docker compose exec -T db psql -U app -d shop -X -x -v id="$id" -f /dev/stdin
+~~~
+
+~~~text الناتج
+$ bash show-order.sh 2
+-[ RECORD 1 ]----------------------
+id         | 2
+customer   | Omar Lab
+email      | omar@shop.test
+address    | 4 Tahrir Sq
+status     | shipped
+total      | 80.00
+notes      |
+created_at | 2026-12-01 10:00:00+00
+
+$ bash show-order.sh "1 or 1=1"
+psql:/proc/self/fd/0:1: ERROR:  invalid input syntax for type integer: "1 or 1=1"
+LINE 1: select * from orders where id = '1 or 1=1';
+                                        ^
+$ bash show-order.sh 99
+(0 rows)
+~~~
+
+- [[-v id=…]] بيعمل متغير جوه [[psql]]، و [[:'id']] بيحطه كـ string literal بين quotes ومتأمّن (أي [[']] جواه بيتضاعف). فالنص كله بقى قيمة واحدة مش SQL.
+- المتغيرات دي بتشتغل في الملف/الـ stdin بس، مش في [[-c]]: عشان كده الاستعلام داخل بـ [[echo |]].
+- [[-x]] مع صفر صفوف = [[(0 rows)]].
+- السكربت ده بيرجع [[0]] حتى مع الغلطة: ضيف [[-v ON_ERROR_STOP=1]] لو هيتنادى من سكربت تاني.` },
+          ],
+        },
       ]
     }
 ]);
