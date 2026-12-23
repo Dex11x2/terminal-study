@@ -326,7 +326,15 @@ function langFence(kind, lines, head){
     const items = lines.filter(l => l.trim()).map(l => {
       const [en, ar = ''] = l.split(' || '), parts = en.trim().split(/\[([^\]]+)\]/), k = 'fill:'+L.ns+deHash(en.trim());
       const ok = typeof store !== 'undefined' && store.get(k) === '1';
-      const s = parts.map((p, i) => i % 2 ? '<input type="text" class="fl-g" dir="ltr" lang="'+code+'" data-ans="'+esc(p)+'" size="'+Math.max(4, Math.max(...p.split('/').map(x => x.length)) + 1)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="الفراغ"'+(ok ? ' value="'+esc(p.split('/')[0])+'"' : '')+'>' : esc(p)).join('');
+      // a gap stays on one line with what touches it («you [are]?», «ni[gh]t»), so a «?» or half a word never drops to a line of its own
+      const gap = p => '<input type="text" class="fl-g" dir="ltr" lang="'+code+'" data-ans="'+esc(p)+'" size="'+Math.max(4, Math.max(...p.split('/').map(x => x.length)) + 1)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="الفراغ"'+(ok ? ' value="'+esc(p.split('/')[0])+'"' : '')+'>';
+      const s = parts.map((p, i) => i % 2 ? '' : esc(p)).map((t, i, a) => {
+        if (i % 2) return '';
+        const g = i + 1 < parts.length ? gap(parts[i + 1]) : '', nx = a[i + 2] || '', glue = (nx.match(/^[^\s]*/) || [''])[0];
+        const tail = g ? (t.match(/[^\s]*$/) || [''])[0] : '';
+        if (g && (glue || tail)){ a[i + 2] = nx.slice(glue.length); return t.slice(0, t.length - tail.length)+'<span class="fl-w">'+tail+g+glue+'</span>'; }
+        return t+g;
+      }).join('');
       return '<li class="fl'+(ok ? ' ok' : '')+'" data-k="'+esc(k)+'"><p class="fl-s" dir="ltr" lang="'+code+'">'+s+'</p>'+(ar ? '<p class="ord-q">'+fmt(ar.trim())+'</p>' : '')+
         '<button type="button" class="fl-go">تحقّق</button>'+deKeys()+'<span class="hq-r" role="status">'+(ok ? '✓ حللتها من قبل' : '')+'</span><button type="button" class="ord-show fl-show" hidden>أظهر الحل</button></li>';
     });

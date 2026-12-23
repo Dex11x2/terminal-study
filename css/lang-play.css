@@ -60,3 +60,4 @@
 /* a quiz question: the English sentence on its own line, left to right, and the Arabic under it */
 .qz .hq-q > span[dir="ltr"]{display:block;text-align:left;font-family:var(--de);font-size:18px}
 .qz .hq-q > .de-ar{display:block;margin-top:2px}
+.fl-w{white-space:nowrap}
