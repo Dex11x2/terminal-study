@@ -5,12 +5,368 @@ MORE("ps", [
       l: 3,
       n: R`صحة الهارد، وفرمتة فلاشة، والتشفير، و Defender، ونقطة استرجاع قبل أي تغيير، والبرامج اللي بتقوم مع ويندوز، والأجهزة اللي فيها مشكلة، واستهلاك المعالج، وسجل الأحداث، وباسورد قوي: صيانة الجهاز من الترمنال. العرض غالبًا من غير أدمن، وأي تغيير محتاج Terminal أدمن`,
       projects: [
-        { lvl: 'صغير', t: R`مولّد باسوردات`, what: R`[[pw.ps1 -Length 20 -NoSymbols -Count 3]] بيولّد بـ [[RandomNumberGenerator]]، والأول بيروح الحافظة على طول من غير ما يتطبع، والباقيين بيتطبعوا بس لو طلبت [[-Show]]. من درس RandomNumberGenerator.`, done: R`[[-Length 5]] بيترفض (ValidateRange من 12 مثلًا)، و [[-NoSymbols]] مفيهوش ولا رمز ([[-match '[^A-Za-z0-9]']] بيرجّع False)، ومن غير [[-Show]] مفيش باسورد على الشاشة ولا في الـ history.` },
-        { lvl: 'صغير', t: R`ليه الجهاز قفل؟`, what: R`[[why-off.ps1]] بيطبع آخر ١٠ مرات قفل أو restart بنوعهم (مطلوب أو فجأة) وأول سطر من الرسالة، وبيقولك آخر مرة الجهاز قام إمتى. من درس Get-WinEvent.`, done: R`الجدول مترتب الأحدث فوق، والقفل العادي من Start بيطلع «مطلوب» ومعاه اسم البرنامج اللي طلبه، ومفيش ولا سطر أحمر حتى لو مفيش أحداث 41 خالص.` },
-        { lvl: 'متوسط', t: R`تقرير صحة الجهاز`, what: R`[[health.ps1]] بيجمع: صحة الديسكات والمساحة، وحالة Defender وعمر التعريفات، والأجهزة اللي فيها Error، وعدد البرامج اللي بتقوم مع ويندوز، وأكتر ٥ مصادر errors من امبارح. ويكتب [[health.json]] بالتاريخ، ويطبع ملخص سطر لكل بند بـ OK أو WARN. من دروس الوحدة.`, done: R`على جهاز سليم كل البنود OK والكود ٠، وأي بند WARN بيخلي الكود ١، والبنود اللي محتاجة أدمن بتتكتب «skipped: needs admin» من غير ما توقّف الباقي، و [[health.json]] بيتقري بـ [[ConvertFrom-Json]].` },
-        { lvl: 'متوسط', t: R`مسجّل الأداء`, what: R`سكربت بيسجّل المعالج والرام والديسك بـ [[Get-Counter]] كل ٥ ثواني لمدة بتحددها في CSV، ولما المعالج يعدّي حد يزوّد في ملف تاني أكبر ٥ برامج ساعتها. من درس Get-Counter ودرس Measure-Command.`, done: R`عدد الصفوف بيساوي المدة على ٥، وملف البرامج فيه صفوف بس في الأوقات اللي الحد اتعدّى فيها (شغّل build أو فيديو تقيل تجرّب)، وتقدر تفتح الـ CSV في Excel وترسمه.` },
-        { lvl: 'كبير', t: R`فحص الأمان الأسبوعي`, what: R`[[weekly-check.ps1]]: بيرفع نفسه أدمن لو محتاج، ويحدّث تعريفات Defender ويشيك حالته، ويشيك BitLocker، ويقارن البرامج اللي بتقوم مع ويندوز بلقطة الأسبوع اللي فات، ويلخّص errors الأسبوع من Event Log، ويشيك صحة الديسكات والحرارة. وقبل أي خطوة بتغيّر حاجة بيعمل نقطة استرجاع بـ [[New-SafePoint]]. كله جوه [[Start-Transcript]] و [[try / catch]] لكل بند، ويكتب تقرير JSON بالتاريخ، ومتسجّل مهمة أسبوعية. من الوحدة دي و «سكربتات زي المحترفين» و «ملفات البيانات والجدولة».`, done: R`بند بيفشل (مثلًا BitLocker مش متاح على الجهاز) بيتكتب في التقرير والباقي بيكمّل، والتقرير بيقول إيه اتغيّر عن الأسبوع اللي فات (برنامج startup جديد مثلًا)، و [[-WhatIf]] مبيعملش نقطة ولا بيحدّث حاجة، والتشغيل مرتين في نفس اليوم مبيبوّظش اللقطة، والكود ٠ لو كله سليم و ١ لو فيه تحذير.`, ext: R`زوّد مقارنة تقارير JSON بتاعة آخر ٤ أسابيع في جدول واحد، وإشعار بأهم تحذير بس، وخلّي الحدود (عمر التعريفات، الحرارة، المساحة) تيجي من config.json.` },
-        { lvl: 'فكرة', t: R`عدّة الصيانة بتاعتك`, what: R`اختار المشاكل اللي بتحصلك انت فعلًا (الجهاز تقيل، الديسك بيتملي، الواي فاي بيفصل، الجهاز بيعمل restart لوحده) وابني لكل واحدة أمر تشخيص بيقولك السبب المحتمل من الأرقام والأحداث، مش بس بيطبع جداول. انت اللي بتقرر الأوامر والحدود.`, done: R`كل أمر بيطبع جملة واحدة بالنتيجة (زي «الرام الفاضية أقل من 10٪ وأكبر برنامج chrome»)، وبعدها التفاصيل، ومفيش أمر بيغيّر حاجة في الجهاز من غير [[-Confirm]] أو [[-WhatIf]].`, ext: R`اجمعهم في موديول بـ [[Get-Help]] لكل أمر، وزوّد أمر «fix» لكل مشكلة بيعمل نقطة استرجاع الأول، وخلّي واحد صاحبك يجرّبه على جهازه ويقولك إيه اللي مفهمهوش.` },
+        { lvl: 'صغير', t: R`مولّد باسوردات`, what: R`[[pw.ps1 -Length 20 -NoSymbols -Count 3]] بيولّد بـ [[RandomNumberGenerator]]، والأول بيروح الحافظة على طول من غير ما يتطبع، والباقيين بيتطبعوا بس لو طلبت [[-Show]]. من درس RandomNumberGenerator.`, done: R`[[-Length 5]] بيترفض (ValidateRange من 12 مثلًا)، و [[-NoSymbols]] مفيهوش ولا رمز ([[-match '[^A-Za-z0-9]']] بيرجّع False)، ومن غير [[-Show]] مفيش باسورد على الشاشة ولا في الـ history.`, sol: R`**هتشوف إيه:** سطر «الأول في الحافظة» من غير ما الباسورد نفسه يظهر، والباقيين بيتطبعوا بس لو طلبت [[-Show]].
+
+~~~powershell
+# pw.ps1
+param(
+    [ValidateRange(12, 128)][int]$Length = 20,
+    [ValidateRange(1, 50)][int]$Count = 1,
+    [switch]$NoSymbols, [switch]$Show,
+    [switch]$NoClipboard   # للتجربة: من غير ما نلمس الحافظة
+)
+$set = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
+if (-not $NoSymbols) { $set += '!@#$%^&*-_=+?' }
+$chars = [char[]]$set
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$buf = New-Object byte[] 4
+function New-One {
+    do {
+        $pw = -join (1..$Length | ForEach-Object { $rng.GetBytes($buf); $chars[[BitConverter]::ToUInt32($buf, 0) % $chars.Length] })
+        $ok = $pw -cmatch '[A-Z]' -and $pw -cmatch '[a-z]' -and $pw -match '\d' -and ($NoSymbols -or $pw -match '[^A-Za-z0-9]')
+    } until ($ok)
+    $pw
+}
+$list = 1..$Count | ForEach-Object { New-One }
+if ($NoClipboard) { 'الأول اتولّد (الحافظة متخطّية في التجربة)' } else { $list[0] | Set-Clipboard; 'الأول في الحافظة' }
+if ($Show -and $Count -gt 1) { $list | Select-Object -Skip 1 }
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\pw.ps1 -Count 3 -NoClipboard
+$o = @(pwsh -NoProfile -File .\pw.ps1 -Count 3 -Show -NoSymbols -NoClipboard)
+'shown: ' + ($o.Count - 1) + '; lengths: ' + (($o | Select-Object -Skip 1 | ForEach-Object Length) -join ',') + '; any symbol: ' + [bool]($o | Select-Object -Skip 1 | Where-Object { $_ -match '[^A-Za-z0-9]' })
+pwsh -NoProfile -File .\pw.ps1 -Length 5 -NoClipboard
+~~~
+
+~~~text الناتج (7.7؛ 5.1 نفس الكلام بس رسالة الرفض بتبدأ بمسار الملف كامل وبعده « : »)
+الأول اتولّد (الحافظة متخطّية في التجربة)
+shown: 2; lengths: 20,20; any symbol: False
+pw.ps1: Cannot validate argument on parameter 'Length'. The 5 argument is less than the minimum allowed range of 12. Supply an argument that is greater than or equal to 12 and then try the command again.
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[ValidateRange(12, 128)]]: PowerShell نفسه بيرفض [[-Length 5]] قبل ما أي سطر من السكربت يشتغل، والرسالة واضحة.
+- [[$set]]: الحروف من غير اللي بيتلخبط ([[0 O l 1 I]])، والرموز بتتزوّد بس لو مفيش [[-NoSymbols]].
+- [[New-One]]: نفس [[New-Password]] من الدرس، والشرط بتاع الرمز بيتلغي مع [[-NoSymbols]] ([[$NoSymbols -or ...]]) وإلا الـ loop كان هيلف للأبد.
+- [[Set-Clipboard]]: الأول بيروح الحافظة من غير ما يتطبع، فمش هيبقى على الشاشة ولا في ملف transcript ولا في history (الـ history بيحفظ الأوامر اللي كتبتها مش الناتج).
+- [[-Show]]: الباقيين بس، والأول مش بيتطبع أبدًا حتى مع [[-Show]].
+
+**الجزء اللي من التوثيق:** [[Set-Clipboard]] نفسه ماتشغّلش (عشان الحافظة بتاعة الجهاز)، فالتجربة كانت بـ [[-NoClipboard]]. شغّله انت من غير الـ switch والصق في Notepad: هتلاقي ٢٠ حرف.
+
+**الغلطة الشائعة:** تطبع الباسورد وبعدين تعمل [[Clear-Host]] «عشان يختفي»: لو فيه transcript شغال أو الترمنال بيحفظ الـ scrollback هيفضل موجود.` },
+        { lvl: 'صغير', t: R`ليه الجهاز قفل؟`, what: R`[[why-off.ps1]] بيطبع آخر ١٠ مرات قفل أو restart بنوعهم (مطلوب أو فجأة) وأول سطر من الرسالة، وبيقولك آخر مرة الجهاز قام إمتى. من درس Get-WinEvent.`, done: R`الجدول مترتب الأحدث فوق، والقفل العادي من Start بيطلع «مطلوب» ومعاه اسم البرنامج اللي طلبه، ومفيش ولا سطر أحمر حتى لو مفيش أحداث 41 خالص.`, sol: R`**هتشوف إيه:** جدول آخر ١٠ مرات قفل، الأحدث فوق، وكل قفل مطلوب جنبه البرنامج اللي طلبه ونوع القفل والسبب، والقفل الفجائي بنوعه، وفي الآخر آخر مرة الجهاز قام.
+
+~~~powershell
+# why-off.ps1
+param([int]$Last = 10)
+$types = @{ 1074 = 'مطلوب'; 41 = 'فجأة'; 6008 = 'فجأة' }
+$events = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 1074, 41, 6008 } -MaxEvents $Last -ErrorAction SilentlyContinue)
+$rows = foreach ($e in $events) {
+    $who = ''
+    if ($e.Id -eq 1074) { $who = (Split-Path -Leaf ($e.Properties[0].Value -split ' \(')[0]) + ' / ' + $e.Properties[4].Value + ' / ' + $e.Properties[2].Value }
+    [pscustomobject]@{ Time = $e.TimeCreated.ToString('yyyy-MM-dd HH:mm'); Type = $types[$e.Id]; Id = $e.Id; Detail = $who }
+}
+if ($rows) { $rows | Format-Table -AutoSize | Out-String -Width 160 } else { 'مفيش أحداث قفل' }
+$boot = Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 6005 } -MaxEvents 1 -ErrorAction SilentlyContinue
+if ($boot) { 'آخر مرة الجهاز قام: ' + $boot.TimeCreated.ToString('yyyy-MM-dd HH:mm') }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ التواريخ متغيّرة، والسطور متشابهة فمختصرة)
+Time             Type  Id   Detail
+----             ----  --   ------
+2026-12-22 23:41 مطلوب 1074 StartMenuExperienceHost.exe / power off / Other (Unplanned)
+2026-12-21 23:58 مطلوب 1074 StartMenuExperienceHost.exe / power off / Other (Unplanned)
+...
+2026-12-14 02:10 فجأة  41
+
+آخر مرة الجهاز قام: 2026-12-23 09:12
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[-MaxEvents $Last]]: [[Get-WinEvent]] بيقرا من الأحدث، فأول ١٠ هما آخر ١٠.
+- [[$e.Properties]]: رسالة الحدث 1074 طويلة ومترجمة حسب لغة الويندوز، لكن [[Properties]] قيم ثابتة الترتيب: [[[0]]] مسار البرنامج ومعاه اسم الجهاز بين قوسين، و [[[2]]] السبب، و [[[4]]] نوع القفل ([[power off]] أو [[restart]]). [[-split ' \(']] بيقطع عند القوس، و [[Split-Path -Leaf]] بياخد اسم الملف بس. القفل من زرار Start بيطلع [[StartMenuExperienceHost.exe]]، والـ Windows Update بيطلع [[TrustedInstaller.exe]] أو [[MoUsoCoreWorker.exe]].
+- الحدث 41 مالوش برنامج (الجهاز قفل من غير ما حد يطلب)، فالعمود فاضي.
+- [[-ErrorAction SilentlyContinue]] على الاتنين: جهاز جديد مفيهوش 41 خالص مش هيطلّع أحمر.
+
+**المشكلة اللي ظهرت في أول تشغيل:** السطر كان [[$who = Split-Path -Leaf (...) + ' / ' + ...]] من غير قوس حوالين [[Split-Path]]، فطلع ١٠ مرات [[A positional parameter cannot be found that accepts argument '+'.]] في 7.7. السبب إن الأمر في وضع الأوامر بياخد كل اللي بعده arguments، فـ [[+]] بقى argument لـ [[Split-Path]]. الحل: [[(Split-Path -Leaf ...)]] بين قوسين قبل [[+]].
+
+**الغلطة الشائعة:** تقطع [[$e.Message]] بـ regex إنجليزي: على ويندوز عربي أو ألماني الرسالة مترجمة والـ regex مش هيلاقي حاجة، و [[Properties]] شغالة على أي لغة.` },
+        { lvl: 'متوسط', t: R`تقرير صحة الجهاز`, what: R`[[health.ps1]] بيجمع: صحة الديسكات والمساحة، وحالة Defender وعمر التعريفات، والأجهزة اللي فيها Error، وعدد البرامج اللي بتقوم مع ويندوز، وأكتر ٥ مصادر errors من امبارح. ويكتب [[health.json]] بالتاريخ، ويطبع ملخص سطر لكل بند بـ OK أو WARN. من دروس الوحدة.`, done: R`على جهاز سليم كل البنود OK والكود ٠، وأي بند WARN بيخلي الكود ١، والبنود اللي محتاجة أدمن بتتكتب «skipped: needs admin» من غير ما توقّف الباقي، و [[health.json]] بيتقري بـ [[ConvertFrom-Json]].`, sol: R`**هتشوف إيه:** سطر لكل بند بـ OK أو WARN أو SKIP، وملف [[health_2026-12-23.json]] جنب السكربت، والكود ١ لو فيه أي WARN.
+
+~~~powershell
+# health.ps1
+param([string]$Out = (Join-Path $PSScriptRoot ('health_{0:yyyy-MM-dd}.json' -f (Get-Date))), [int]$MinFreePct = 10)
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$report = [ordered]@{ Date = (Get-Date).ToString('s'); Items = [ordered]@{} }
+function Add-Item([string]$Name, [string]$Status, $Detail) {
+    $report.Items[$Name] = [ordered]@{ Status = $Status; Detail = $Detail }
+    '{0,-5} {1}: {2}' -f $Status, $Name, ($Detail -join '; ')
+}
+try {
+    $bad = @(Get-PhysicalDisk | Where-Object HealthStatus -ne 'Healthy' | ForEach-Object { "disk $($_.DeviceId) $($_.HealthStatus)" })
+    $low = @(Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Fixed' -and $_.Size -gt 0 -and ($_.SizeRemaining / $_.Size * 100) -lt $MinFreePct } |
+        ForEach-Object { '{0}: {1:N0}% free' -f $_.DriveLetter, ($_.SizeRemaining / $_.Size * 100) })
+    if ($bad -or $low) { Add-Item 'disks' 'WARN' ($bad + $low) } else { Add-Item 'disks' 'OK' 'all healthy, enough space' }
+} catch { Add-Item 'disks' 'WARN' "check failed: $($_.Exception.Message)" }
+try {
+    $mp = Get-MpComputerStatus -ErrorAction Stop
+    if ($mp.RealTimeProtectionEnabled -and $mp.AntivirusSignatureAge -le 3) { Add-Item 'defender' 'OK' "signatures $($mp.AntivirusSignatureAge) days old" }
+    else { Add-Item 'defender' 'WARN' "realtime=$($mp.RealTimeProtectionEnabled) signatures=$($mp.AntivirusSignatureAge)d" }
+} catch { Add-Item 'defender' 'SKIP' "skipped: $($_.Exception.Message)" }
+if ($isAdmin) {
+    $bl = @(Get-BitLockerVolume -MountPoint C:)
+    if ($bl[0].ProtectionStatus -eq 'On') { Add-Item 'bitlocker' 'OK' 'C: protected' } else { Add-Item 'bitlocker' 'WARN' "C: $($bl[0].ProtectionStatus)" }
+} else { Add-Item 'bitlocker' 'SKIP' 'skipped: needs admin' }
+$errDev = @(Get-PnpDevice -PresentOnly -Status ERROR -ErrorAction SilentlyContinue)
+if ($errDev) { Add-Item 'devices' 'WARN' ($errDev | ForEach-Object { "$($_.Class): $($_.FriendlyName)" }) } else { Add-Item 'devices' 'OK' 'no device in error' }
+Add-Item 'startup' 'OK' "$(@(Get-CimInstance Win32_StartupCommand).Count) startup entries"
+$ev = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2; StartTime = (Get-Date).Date.AddDays(-1) } -ErrorAction SilentlyContinue)
+$top = $ev | Group-Object ProviderName | Sort-Object Count -Descending | Select-Object -First 5 | ForEach-Object { "$($_.Name) x$($_.Count)" }
+Add-Item 'errors' $(if ($ev.Count -gt 50) { 'WARN' } else { 'OK' }) $(if ($top) { $top } else { 'no errors since yesterday' })
+$report | ConvertTo-Json -Depth 4 | Set-Content $Out -Encoding utf8
+if ($report.Items.Values.Status -contains 'WARN') { exit 1 } else { exit 0 }
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\health.ps1; "exit $LASTEXITCODE"
+$j = Get-Content (Get-ChildItem .\health_*.json)[0].FullName -Raw | ConvertFrom-Json
+$j.Items.PSObject.Properties.Name -join ','
+$j.Items.disks.Status
+~~~
+
+~~~text الناتج (7.7 و 5.1، من نافذة عادية؛ اسم الكاميرا ومصادر الـ errors متغيّرة)
+WARN  disks: E: 1% free
+OK    defender: signatures 0 days old
+SKIP  bitlocker: skipped: needs admin
+WARN  devices: Camera: Lab Virtual Cam
+OK    startup: 13 startup entries
+OK    errors: Service Control Manager x5; Microsoft-Windows-DistributedCOM x3
+exit 1
+disks,defender,bitlocker,devices,startup,errors
+WARN
+~~~
+
+**قراءة الناتج:** جهاز التجربة مش «سليم» فالـ done بتاع «كله OK والكود ٠» ماتحققش، وده صح: E: فاضل فيه ١٪ فعلًا، وفيه كاميرا افتراضية (برنامج كاميرا اتشال وساب الـ driver بتاعه) حالتها Error. بـ [[-MinFreePct 0]] بند الديسكات بقى [[OK    disks: all healthy, enough space]]، والكود فضل ١ بسبب الكاميرا بس. يعني كل بند بيأثر على الكود لوحده.
+
+**كل جزء بيعمل إيه:**
+- [[Add-Item]]: بيكتب البند في الـ hashtable وبيطبع سطره في نفس الوقت، فالشاشة والـ JSON عمرهم ما يختلفوا.
+- [[[ordered]]]: البنود تفضل بنفس ترتيبها في الـ JSON.
+- كل بند جوه [[try]] لوحده: لو Defender مش موجود (antivirus تاني متسطّب) بيبقى SKIP والباقي يكمّل.
+- BitLocker بيتفحص بـ [[$isAdmin]] قبل الأمر، فمفيش أحمر: [[skipped: needs admin]].
+- [[Get-PnpDevice -Status ERROR]]: الأجهزة اللي عليها علامة صفرا في Device Manager.
+- [[$report.Items.Values.Status -contains 'WARN']]: member enumeration بيجيب Status من كل البنود في لستة.
+
+**الغلطة الشائعة:** تفحص الكود بـ [[| Select-Object -First 1]] على ناتج [[powershell -File]]: في 5.1 ده بيقفل البرنامج قبل ما يخلص، و [[$LASTEXITCODE]] بيطلع [[-1]] بدل الكود الحقيقي (اتشاف في التجربة). خزّن الناتج كله في متغير الأول.` },
+        { lvl: 'متوسط', t: R`مسجّل الأداء`, what: R`سكربت بيسجّل المعالج والرام والديسك بـ [[Get-Counter]] كل ٥ ثواني لمدة بتحددها في CSV، ولما المعالج يعدّي حد يزوّد في ملف تاني أكبر ٥ برامج ساعتها. من درس Get-Counter ودرس Measure-Command.`, done: R`عدد الصفوف بيساوي المدة على ٥، وملف البرامج فيه صفوف بس في الأوقات اللي الحد اتعدّى فيها (شغّل build أو فيديو تقيل تجرّب)، وتقدر تفتح الـ CSV في Excel وترسمه.`, sol: R`**هتشوف إيه:** سطر لكل قراية على الشاشة، و [[perf.csv]] فيه صف لكل قراية، و [[perf-top.csv]] بيتعمل بس لما المعالج يعدّي الحد.
+
+~~~powershell
+# perf-log.ps1
+param([int]$Seconds = 60, [int]$Every = 5, [double]$CpuLimit = 80,
+      [string]$Csv = (Join-Path $PSScriptRoot 'perf.csv'), [string]$TopCsv = (Join-Path $PSScriptRoot 'perf-top.csv'))
+$counters = '\Processor(_Total)\% Processor Time', '\Memory\Available MBytes', '\PhysicalDisk(_Total)\% Disk Time'
+$n = [math]::Max(1, [int]($Seconds / $Every))
+$csvArgs = @{ Encoding = 'utf8'; Append = $true }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+Get-Counter $counters -SampleInterval $Every -MaxSamples $n | ForEach-Object {
+    $v = $_.CounterSamples
+    $row = [pscustomobject]@{ Time = $_.Timestamp.ToString('HH:mm:ss'); CPU = [math]::Round($v[0].CookedValue, 1); FreeMB = [math]::Round($v[1].CookedValue); DiskPct = [math]::Round($v[2].CookedValue, 1) }
+    $row | Export-Csv -Path $Csv @csvArgs
+    if ($row.CPU -gt $CpuLimit) {
+        Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 |
+            ForEach-Object { [pscustomobject]@{ Time = $row.Time; CPU = $row.CPU; Process = $_.ProcessName; CpuSeconds = [math]::Round($_.CPU) } } |
+            Export-Csv -Path $TopCsv @csvArgs
+    }
+    "$($row.Time) cpu=$($row.CPU) free=$($row.FreeMB)MB disk=$($row.DiskPct)%"
+}
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\perf-log.ps1 -Seconds 6 -Every 2 -CpuLimit 1000
+'perf rows: ' + @(Import-Csv .\perf.csv).Count + '; top file exists: ' + (Test-Path .\perf-top.csv)
+Remove-Item .\perf.csv
+pwsh -NoProfile -File .\perf-log.ps1 -Seconds 4 -Every 2 -CpuLimit -1 | Out-Null
+'perf rows: ' + @(Import-Csv .\perf.csv).Count + '; top rows: ' + @(Import-Csv .\perf-top.csv).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الأرقام متغيّرة)
+14:02:11 cpu=12.4 free=11204MB disk=3.1%
+14:02:13 cpu=9.8 free=11198MB disk=0.6%
+14:02:15 cpu=15.2 free=11190MB disk=1.4%
+perf rows: 3; top file exists: False
+perf rows: 2; top rows: 10
+~~~
+
+**قراءة الناتج:** ٦ ثواني على ٢ = ٣ صفوف، وبحد ١٠٠٠٪ (مستحيل) ملف البرامج ماتعملش خالص. وبحد [[-1]] (أي قراية بتعدّيه) القرايتين عدّوا، فالملف فيه ٢ × ٥ = ١٠ صفوف، أعمدتهم [[Time,CPU,Process,CpuSeconds]]. كده اتجرب الشرط في الاتجاهين من غير ما نشغّل حاجة تقيلة. على جهازك: شغّله بالقيم الافتراضية (دقيقة كل ٥ ثواني = ١٢ صف) وانت بتعمل build أو بتشغّل فيديو.
+
+**كل جزء بيعمل إيه:**
+- [[$n = [math]::Max(1, ...)]]: عدد القرايات = المدة على الفترة، ومش أقل من واحدة.
+- [[-Append]]: كل قراية بتتكتب أول ما تيجي، فلو قفلت السكربت في النص الملف فيه اللي اتقرا لحد دلوقتي. ودي ميزة [[ForEach-Object]] بعد [[Get-Counter]]: القرايات بتعدّي واحدة واحدة مش بعد ما الدقيقة تخلص.
+- [[Sort-Object CPU]]: [[CPU]] في [[Get-Process]] = ثواني معالج من ساعة ما البرنامج قام (مش النسبة دلوقتي)، فده «أكتر برامج استهلكت»، تقريب كويس ومن غير أدمن.
+- الـ splat بيحط [[-NoTypeInformation]] في 5.1 بس.
+
+**الغلطة الشائعة:** تقرا [[\PhysicalDisk(_Total)\% Disk Time]] كنسبة من ١٠٠: ممكن تعدّي ١٠٠ على الديسكات السريعة لأنها بتحسب الطلبات اللي شغالة مع بعض. استخدمها للمقارنة بين الأوقات مش كرقم مطلق.` },
+        { lvl: 'كبير', t: R`فحص الأمان الأسبوعي`, what: R`[[weekly-check.ps1]]: بيرفع نفسه أدمن لو محتاج، ويحدّث تعريفات Defender ويشيك حالته، ويشيك BitLocker، ويقارن البرامج اللي بتقوم مع ويندوز بلقطة الأسبوع اللي فات، ويلخّص errors الأسبوع من Event Log، ويشيك صحة الديسكات والحرارة. وقبل أي خطوة بتغيّر حاجة بيعمل نقطة استرجاع بـ [[New-SafePoint]]. كله جوه [[Start-Transcript]] و [[try / catch]] لكل بند، ويكتب تقرير JSON بالتاريخ، ومتسجّل مهمة أسبوعية. من الوحدة دي و «سكربتات زي المحترفين» و «ملفات البيانات والجدولة».`, done: R`بند بيفشل (مثلًا BitLocker مش متاح على الجهاز) بيتكتب في التقرير والباقي بيكمّل، والتقرير بيقول إيه اتغيّر عن الأسبوع اللي فات (برنامج startup جديد مثلًا)، و [[-WhatIf]] مبيعملش نقطة ولا بيحدّث حاجة، والتشغيل مرتين في نفس اليوم مبيبوّظش اللقطة، والكود ٠ لو كله سليم و ١ لو فيه تحذير.`, ext: R`زوّد مقارنة تقارير JSON بتاعة آخر ٤ أسابيع في جدول واحد، وإشعار بأهم تحذير بس، وخلّي الحدود (عمر التعريفات، الحرارة، المساحة) تيجي من config.json.`, sol: R`**هتشوف إيه:** ٥ سطور (defender و bitlocker و startup و errors و disks) بحالة كل بند، وملف JSON بتاريخ النهارده، وملف transcript، والكود ٠ لو كله سليم و ١ لو فيه WARN أو FAIL. ومع [[-WhatIf]] نفس الفحص بس من غير نقطة استرجاع ولا تحديث ولا تغيير في اللقطة.
+
+~~~powershell
+# weekly-check.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param([string]$StateDir, [switch]$NoElevate)
+$dry = [bool]$WhatIfPreference   # -WhatIf بتاع السكربت، نمسكه مرة واحدة
+$WhatIfPreference = $false       # ونقفله عشان ميتسرّبش لكل أمر جوه
+if (-not $StateDir) { $StateDir = Join-Path $PSScriptRoot 'weekly' }
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin -and -not $NoElevate -and -not $dry) {
+    Start-Process (Get-Process -Id $PID).Path -Verb RunAs -ArgumentList '-NoProfile', '-File', ('"{0}"' -f $PSCommandPath), '-StateDir', ('"{0}"' -f $StateDir)
+    exit
+}
+New-Item -ItemType Directory $StateDir -Force | Out-Null
+$stamp = Get-Date -Format 'yyyy-MM-dd'
+Start-Transcript -Path (Join-Path $StateDir ("weekly_{0:yyyyMMdd-HHmmss-fff}.log" -f (Get-Date))) | Out-Null
+$report = [ordered]@{ Date = (Get-Date).ToString('s'); Admin = $isAdmin; DryRun = $dry; Items = [ordered]@{} }
+function Set-Item2([string]$n, [string]$s, $d) { $report.Items[$n] = [ordered]@{ Status = $s; Detail = $d }; Write-Host ('{0,-5} {1}: {2}' -f $s, $n, ($d -join '; ')) }
+function New-SafePoint {
+    [CmdletBinding(SupportsShouldProcess)] param([string]$Description)
+    if ($PSCmdlet.ShouldProcess($Description, 'Create system restore point')) { Checkpoint-Computer -Description $Description -RestorePointType MODIFY_SETTINGS -ErrorAction Stop }
+}
+try {
+    # 1) Defender: التحديث تغيير، فقبله نقطة استرجاع
+    try {
+        if ($isAdmin) {
+            New-SafePoint "weekly-check $stamp" -WhatIf:$dry
+            if ($dry) { Write-Host 'What if: Update-MpSignature' } else { Update-MpSignature -ErrorAction Stop }
+        }
+        $mp = Get-MpComputerStatus -ErrorAction Stop
+        $st = if ($mp.RealTimeProtectionEnabled -and $mp.AntivirusSignatureAge -le 3) { 'OK' } else { 'WARN' }
+        Set-Item2 'defender' $st "realtime=$($mp.RealTimeProtectionEnabled), signatures $($mp.AntivirusSignatureAge)d$(if (-not $isAdmin) { ' (update skipped: needs admin)' })"
+    } catch { Set-Item2 'defender' 'FAIL' $_.Exception.Message }
+    # 2) BitLocker
+    try {
+        if (-not $isAdmin) { Set-Item2 'bitlocker' 'SKIP' 'needs admin' }
+        else { $b = Get-BitLockerVolume -MountPoint C: -ErrorAction Stop; Set-Item2 'bitlocker' $(if ($b.ProtectionStatus -eq 'On') { 'OK' } else { 'WARN' }) "C: $($b.ProtectionStatus)" }
+    } catch { Set-Item2 'bitlocker' 'FAIL' $_.Exception.Message }
+    # 3) البرامج اللي بتقوم مع ويندوز مقارنة باللقطة اللي فاتت
+    try {
+        $snapFile = Join-Path $StateDir 'startup-last.json'
+        $now = @((Get-CimInstance Win32_StartupCommand).Name | Sort-Object -Unique)
+        if (Test-Path $snapFile) {
+            $old = @(Get-Content $snapFile -Raw | ConvertFrom-Json | ForEach-Object { $_ })
+            $added = @($now | Where-Object { $_ -notin $old }); $removed = @($old | Where-Object { $_ -notin $now })
+            $d = @(); if ($added) { $d += "new: $($added -join ', ')" }; if ($removed) { $d += "removed: $($removed -join ', ')" }
+            if ($d) { Set-Item2 'startup' 'WARN' $d } else { Set-Item2 'startup' 'OK' "no change ($($now.Count) entries)" }
+        } else { Set-Item2 'startup' 'OK' "first snapshot ($($now.Count) entries)" }
+        if ($dry) { Write-Host "What if: save startup snapshot to $snapFile" } else { ConvertTo-Json -InputObject $now | Set-Content $snapFile }
+    } catch { Set-Item2 'startup' 'FAIL' $_.Exception.Message }
+    # 4) errors الأسبوع
+    try {
+        $ev = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Level = 2; StartTime = (Get-Date).AddDays(-7) } -ErrorAction SilentlyContinue)
+        Set-Item2 'errors' $(if ($ev.Count -gt 300) { 'WARN' } else { 'OK' }) "$($ev.Count) errors in 7 days"
+    } catch { Set-Item2 'errors' 'FAIL' $_.Exception.Message }
+    # 5) الديسكات
+    try {
+        $bad = @(Get-PhysicalDisk | Where-Object HealthStatus -ne 'Healthy')
+        $temp = if ($isAdmin) { (Get-PhysicalDisk | Get-StorageReliabilityCounter | ForEach-Object { "$($_.Temperature)C" }) -join ',' } else { 'temperature needs admin' }
+        Set-Item2 'disks' $(if ($bad) { 'WARN' } else { 'OK' }) "$(@(Get-PhysicalDisk).Count) disks healthy=$(-not $bad), $temp"
+    } catch { Set-Item2 'disks' 'FAIL' $_.Exception.Message }
+} finally {
+    $out = Join-Path $StateDir "weekly_$stamp.json"
+    $report | ConvertTo-Json -Depth 4 | Set-Content $out
+    Stop-Transcript | Out-Null
+}
+if ($report.Items.Values.Status -match 'WARN|FAIL') { exit 1 } else { exit 0 }
+~~~
+
+~~~text الناتج (7.7 و 5.1، من نافذة عادية بـ -NoElevate)
+تشغيل 1:
+OK    defender: realtime=True, signatures 0d (update skipped: needs admin)
+SKIP  bitlocker: needs admin
+OK    startup: first snapshot (13 entries)
+OK    errors: 146 errors in 7 days
+OK    disks: 2 disks healthy=True, temperature needs admin
+exit 0
+
+تشغيل 2 (نفس اليوم):
+OK    startup: no change (13 entries)
+exit 0
+
+تشغيل 3 (بعد ما غيّرنا اللقطة بإيدنا: شلنا اسم وزوّدنا LabOldApp):
+WARN  startup: new: LabChat; removed: LabOldApp
+exit 1
+
+-WhatIf:
+OK    startup: no change (13 entries)
+What if: save startup snapshot to C:\Users\student\scripts\weekly\startup-last.json
+exit 0
+(اللقطة بعدها لسه فيها 13 اسم)
+
+الملفات: startup-last.json, weekly_2026-12-23.json, weekly_20261223-140512-381.log
+~~~
+
+**كل جزء بيعمل إيه:**
+- **[[$dry]] وقفل [[$WhatIfPreference]]:** ده أهم سطرين، وجم من مشاكل ظهرت فعلًا في التجربة. أول نسخة سابت [[-WhatIf]] شغال جوه السكربت، وده عمل ٣ حاجات: (١) [[ForEach-Object Name]] نفسه بيحترم [[-WhatIf]]، فطبع What if لكل برنامج ([[Retrieve the value for property 'Name']]) ورجّع **صفر** أسامي، فالتقرير قال إن الـ ١٣ برنامج «اتشالوا». (٢) تحميل موديول Storage طبع سطور [[New Alias]] و [[Remove CimSession]]. (٣) في 7.7 [[Get-MpComputerStatus]] بيتحمّل عن طريق جلسة Windows PowerShell مخفية، ومع [[-WhatIf]] الموديول ماتحمّلش ورجّع null. الحل: نمسك [[-WhatIf]] في [[$dry]] ونقفله، ونبعته صراحة بس للحاجات اللي بتغيّر ([[New-SafePoint -WhatIf:$dry]] والتحديث وحفظ اللقطة).
+- **[[(Get-CimInstance ...).Name]] بدل [[ForEach-Object Name]]:** member enumeration مبيسألش [[ShouldProcess]]. في التجربة تحت [[-WhatIf]]: [[ForEach-Object Name]] رجّع ٠، و [[.Name]] رجّع ١٣.
+- **[[ConvertFrom-Json | ForEach-Object { $_ }]]:** في 5.1 [[ConvertFrom-Json]] بيرجّع الـ array ككائن واحد، فـ [[@(...)]] كان بيبقى عنصر واحد جواه array، والتقرير طبع [[removed: System.Object[]]] (اتشاف في 5.1). [[ForEach-Object { $_ }]] بيفرد الـ array.
+- **الرفع لأدمن:** [[Start-Process -Verb RunAs]] بنفس الـ exe اللي شغال ([[(Get-Process -Id $PID).Path]]) والمسارات بين علامات تنصيص عشان المسافات، وبعدها [[exit]]. في التجربة [[Start-Process]] كان function مزيّفة بتطبع الأمر بس، وطبعت [[-Verb RunAs -ArgumentList -NoProfile -File "C:\...\weekly-check.ps1" -StateDir "C:\...\weekly"]]. نافذة UAC الحقيقية من التوثيق.
+- **[[try]] لكل بند + [[finally]]:** بند بيفشل بيتكتب FAIL والباقي يكمّل، والتقرير والـ transcript بيتقفلوا حتى لو حصل error برّه البنود.
+- **[[-fff]] في اسم الـ transcript:** تشغيلتين في نفس الثانية مايكتبوش على نفس الملف.
+
+**من التوثيق (ماتشغّلش):** الجزء الأدمن كله (نقطة الاسترجاع، [[Update-MpSignature]]، BitLocker، الحرارة). والتسجيل كمهمة أسبوعية (من Terminal أدمن):
+
+~~~powershell
+$a = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -File "C:\Users\student\scripts\weekly-check.ps1"'
+$t = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Friday -At 8pm
+$p = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -RunLevel Highest
+Register-ScheduledTask -TaskName 'LabWeeklyCheck' -Action $a -Trigger $t -Principal $p
+~~~
+
+المهمة بتشتغل كـ SYSTEM فمش محتاجة الرفع (السكربت بيلاقي [[$isAdmin]] بـ [[True]]).
+
+**الغلطة الشائعة:** تثق إن [[-WhatIf]] على سكربت «آمن» يعني «بيقرا عادي ومبيكتبش»: هو بيتسرّب لأوامر القراية كمان وبيغيّر نتايجها، فالتقرير اللي طالع من [[-WhatIf]] ممكن يبقى غلط.` },
+        { lvl: 'فكرة', t: R`عدّة الصيانة بتاعتك`, what: R`اختار المشاكل اللي بتحصلك انت فعلًا (الجهاز تقيل، الديسك بيتملي، الواي فاي بيفصل، الجهاز بيعمل restart لوحده) وابني لكل واحدة أمر تشخيص بيقولك السبب المحتمل من الأرقام والأحداث، مش بس بيطبع جداول. انت اللي بتقرر الأوامر والحدود.`, done: R`كل أمر بيطبع جملة واحدة بالنتيجة (زي «الرام الفاضية أقل من 10٪ وأكبر برنامج chrome»)، وبعدها التفاصيل، ومفيش أمر بيغيّر حاجة في الجهاز من غير [[-Confirm]] أو [[-WhatIf]].`, ext: R`اجمعهم في موديول بـ [[Get-Help]] لكل أمر، وزوّد أمر «fix» لكل مشكلة بيعمل نقطة استرجاع الأول، وخلّي واحد صاحبك يجرّبه على جهازه ويقولك إيه اللي مفهمهوش.`, sol: R`**هتشوف إيه:** ٣ أوامر تشخيص، كل واحد بيطبع جملة واحدة بالنتيجة وبعدها التفاصيل، ومفيش ولا أمر فيهم بيغيّر حاجة.
+
+~~~powershell
+# diag.ps1  (حمّله بـ . .\diag.ps1)
+function Get-SlowReason {
+    $os = Get-CimInstance Win32_OperatingSystem
+    $freePct = [math]::Round($os.FreePhysicalMemory / $os.TotalVisibleMemorySize * 100)
+    $samples = (Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 3).CounterSamples.CookedValue
+    $cpu = [math]::Round(($samples | Measure-Object -Average).Average)
+    $topMem = Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 1
+    $line = if ($freePct -lt 10) { "الرام الفاضية $freePct% بس، وأكبر برنامج $($topMem.ProcessName)" }
+            elseif ($cpu -gt 80) { "المعالج مشغول $cpu% في المتوسط" }
+            else { "الرام ($freePct% فاضي) والمعالج ($cpu%) مش السبب دلوقتي" }
+    $line
+    [pscustomobject]@{ FreeRamPct = $freePct; CpuAvg = $cpu; TopMemProcess = $topMem.ProcessName; TopMemMB = [math]::Round($topMem.WorkingSet64 / 1MB) }
+}
+function Get-DiskReason([int]$MinFreePct = 10) {
+    $vols = Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Fixed' -and $_.Size -gt 0 } |
+        Select-Object DriveLetter, @{ n = 'FreePct'; e = { [math]::Round($_.SizeRemaining / $_.Size * 100, 1) } }, @{ n = 'FreeGB'; e = { [math]::Round($_.SizeRemaining / 1GB, 1) } }
+    $worst = $vols | Sort-Object FreePct | Select-Object -First 1
+    if ($worst.FreePct -lt $MinFreePct) { "الدرايف $($worst.DriveLetter): فاضل فيه $($worst.FreePct)% ($($worst.FreeGB) GB)" } else { "كل الدرايفات فيها أكتر من $MinFreePct% فاضي" }
+    $vols
+}
+function Get-RestartReason([int]$Days = 30) {
+    $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 1074, 41, 6008; StartTime = (Get-Date).AddDays(-$Days) } -ErrorAction SilentlyContinue)
+    $unexpected = @($e | Where-Object Id -in 41, 6008)
+    if ($unexpected) { "الجهاز قفل فجأة $($unexpected.Count) مرة في آخر $Days يوم، آخرها $($unexpected[0].TimeCreated.ToString('yyyy-MM-dd'))" }
+    elseif ($e) { "كل مرات القفل في آخر $Days يوم ($($e.Count)) كانت مطلوبة" } else { "مفيش قفل في آخر $Days يوم" }
+    $e | Group-Object Id | Select-Object Count, Name
+}
+~~~
+
+~~~text أول سطر من كل أمر (7.7 و 5.1؛ الأرقام متغيّرة)
+الرام (38% فاضي) والمعالج (12%) مش السبب دلوقتي
+الدرايف E: فاضل فيه 1% (9.9 GB)
+الجهاز قفل فجأة 6 مرة في آخر 30 يوم، آخرها 2026-12-14
+~~~
+
+**ده مثال لحل واحد، والفكرة إنك تختار مشاكلك انت.** كل function بتطلّع الجملة الأول، وبعدها كائن أو جدول بالتفاصيل، فتقدر تكتب [[(Get-DiskReason)[0]]] للجملة بس، أو [[Get-DiskReason | Select-Object -Skip 1]] للتفاصيل. والحدود ([[10]] و [[80]]) انت اللي بتحددها حسب جهازك.
+
+**المشكلة اللي ظهرت في أول تشغيل:** [[[math]::Round((Get-Counter ...).CounterSamples.CookedValue | Measure-Object -Average | ...)]] طلّع [[Missing ')' in method call.]] في الاتنين، لأن الـ pipe ممنوع جوه arguments بتاعة method من غير قوس. الحل: الـ pipeline في سطر لوحده في متغير ([[$samples]])، أو قوس حوالين الـ pipeline كلها.
+
+**التأكد إن مفيش حاجة بتتغيّر:** [[Select-String -Path .\diag.ps1 -Pattern 'Remove-|Set-|Stop-|Restart-Computer|Clear-']] رجّع ولا سطر. لو زوّدت أمر بيصلّح (زي تنضيف TEMP)، اعمله function منفصلة بـ [[SupportsShouldProcess]] واطلب [[-Confirm]].
+
+**الغلطة الشائعة:** أوامر تشخيص بتطبع جداول بس: انت هتفضل تقرا أرقام وتفكر كل مرة. الجملة الأولى هي اللي بتحوّل الأرقام لقرار.` },
       ],
       items: [
         {
@@ -30,9 +386,93 @@ Get-Partition | Select-Object DiskNumber, PartitionNumber, DriveLetter, Type, @{
 Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter, FileSystem, HealthStatus, @{ n = "FreeGB"; e = { [int]($_.SizeRemaining / 1GB) } }, @{ n = "GB"; e = { [int]($_.Size / 1GB) } }`,
           try: R`اعرف الهارد اللي عندك SSD ولا HDD وصحته، وأنهي ديسك عليه C:، ولو تقدر تفتح Terminal أدمن شوف الحرارة والـ Wear.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-Partition -DriveLetter C | Get-Disk | Select-Object Number, FriendlyName, BusType, IsBoot]]`, done: R`سطر واحد بالديسك اللي عليه C: ونوع توصيله ([[NVMe]] أو [[SATA]])، و [[IsBoot]] بـ [[True]]، ونفس الاسم موجود في [[Get-PhysicalDisk]]. شغال من غير أدمن.` },
-            { lvl: 'تطبيق', t: R`[[disk-health.ps1]]: لكل ديسك HealthStatus، ولكل volume ليه حرف نسبة الفاضي، ويطبع تحذير لو ديسك مش [[Healthy]] أو volume أقل من ١٠٪، ويخرج بـ [[exit 1]] لو فيه أي تحذير.`, done: R`على جهاز سليم [[$LASTEXITCODE]] = ٠ ومفيش تحذير. ولو غيّرت الحد مؤقتًا لـ ٩٩٪ بيطبع تحذير لكل درايف والكود ١، فتعرف إن الشرط شغال قبل ما تحتاجه بجد.` },
-            { lvl: 'تحدي', t: R`زوّد على نفس السكربت [[Get-StorageReliabilityCounter]] (الحرارة والـ Wear)، ومن نافذة عادية امسك الرفض واطبع «temperature needs admin» بدل الأحمر، وكمّل باقي الفحص.`, done: R`من نافذة عادية بتطلع رسالتك بس، والـ error اللي مسكته رسالته [[Access to a CIM resource was not available to the client.]] ونوعه [[CimException]] (اتجرب على 7.6 و 5.1)، والكود مبيتغيّرش بسببه. ومن Terminal أدمن بيطلع رقم الحرارة.` },
+            { lvl: 'سريع', t: R`[[Get-Partition -DriveLetter C | Get-Disk | Select-Object Number, FriendlyName, BusType, IsBoot]]`, done: R`سطر واحد بالديسك اللي عليه C: ونوع توصيله ([[NVMe]] أو [[SATA]])، و [[IsBoot]] بـ [[True]]، ونفس الاسم موجود في [[Get-PhysicalDisk]]. شغال من غير أدمن.`, sol: R`~~~powershell
+Get-Partition -DriveLetter C | Get-Disk | Select-Object Number, FriendlyName, BusType, IsBoot
+Get-PhysicalDisk | Select-Object DeviceId, FriendlyName, BusType, MediaType, HealthStatus
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الشكل؛ اسم الديسك متغيّر)
+Number FriendlyName BusType IsBoot
+------ ------------ ------- ------
+     0 LAB NVMe 1TB NVMe      True
+
+DeviceId FriendlyName  BusType MediaType HealthStatus
+-------- ------------  ------- --------- ------------
+1        LAB NVMe 512G NVMe    SSD       Healthy
+0        LAB NVMe 1TB  NVMe    SSD       Healthy
+~~~
+
+**ليه بيشتغل:** [[Get-Partition -DriveLetter C]] بيجيب التقسيمة اللي عليها C:، والـ pipe لـ [[Get-Disk]] بيطلع الديسك اللي التقسيمة دي جواه (الـ cmdlet بياخد التقسيمة كـ input ويعرف رقم الديسك منها). [[IsBoot]] بـ [[True]] معناه إن ده الديسك اللي الويندوز بيقوم منه. و [[Get-PhysicalDisk]] بيوصف نفس الديسكات من ناحية الهاردوير (نوعه SSD ولا HDD وصحته)، والاسم واحد في الاتنين. على جهاز التجربة كان فيه ديسكين NVMe والاتنين [[Healthy]]، واتأكدنا إن الاسم بتاع ديسك C: موجود في [[Get-PhysicalDisk]] بـ [[Where-Object FriendlyName -eq]] ورجّع [[True]].
+
+**الغلطة الشائعة:** تفتكر رقم [[Number]] في [[Get-Disk]] هو نفسه ترتيب السطور في [[Get-PhysicalDisk]]: الترتيب في الناتج مش مضمون (هنا ديسك 1 طلع الأول). اربط بالرقم ([[DeviceId]] = [[Number]]) أو بالاسم، مش بمكان السطر.` },
+            { lvl: 'تطبيق', t: R`[[disk-health.ps1]]: لكل ديسك HealthStatus، ولكل volume ليه حرف نسبة الفاضي، ويطبع تحذير لو ديسك مش [[Healthy]] أو volume أقل من ١٠٪، ويخرج بـ [[exit 1]] لو فيه أي تحذير.`, done: R`على جهاز سليم [[$LASTEXITCODE]] = ٠ ومفيش تحذير. ولو غيّرت الحد مؤقتًا لـ ٩٩٪ بيطبع تحذير لكل درايف والكود ١، فتعرف إن الشرط شغال قبل ما تحتاجه بجد.`, sol: R`~~~powershell
+# disk-health.ps1
+param([int]$MinFreePct = 10)
+$warn = 0
+foreach ($pd in Get-PhysicalDisk) {
+    if ($pd.HealthStatus -ne 'Healthy') { Write-Warning "disk $($pd.DeviceId) is $($pd.HealthStatus)"; $warn++ }
+}
+foreach ($v in Get-Volume | Where-Object { $_.DriveLetter -and $_.DriveType -eq 'Fixed' -and $_.Size -gt 0 }) {
+    $pct = [math]::Round($v.SizeRemaining / $v.Size * 100, 1)
+    if ($pct -lt $MinFreePct) { Write-Warning "$($v.DriveLetter): only $pct% free"; $warn++ }
+    else { "$($v.DriveLetter): $pct% free" }
+}
+if ($warn) { exit 1 } else { exit 0 }
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\disk-health.ps1; "exit $LASTEXITCODE"
+pwsh -NoProfile -File .\disk-health.ps1 -MinFreePct 99; "exit $LASTEXITCODE"
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الأرقام)
+D: 21.1% free
+WARNING: E: only 1% free
+C: 17.8% free
+exit 1
+WARNING: D: only 21.1% free
+WARNING: E: only 1% free
+WARNING: C: only 17.8% free
+exit 1
+~~~
+
+**قراءة الناتج:** على جهاز التجربة الـ done بتاع «جهاز سليم = ٠» ماتحققش، والسبب حقيقي مش غلطة في السكربت: درايف E: كان فاضل فيه ١٪ بس فعلًا، فالسكربت قال كده وخرج بـ ١. ده بالظبط اللي السكربت معمول عشانه. على جهاز كل درايفاته فوق ١٠٪ هيطبع سطور «free» بس والكود ٠. وتشغيلة [[-MinFreePct 99]] حوّلت كل الدرايفات لتحذيرات، فاتأكدنا إن الشرط بيشتغل.
+
+**ليه كده:** [[DriveLetter]] بيستبعد التقسيمات المخفية (Recovery و EFI) اللي ملهاش حرف، و [[DriveType -eq 'Fixed']] بيستبعد الفلاشات والـ DVD، و [[Size -gt 0]] بيحمي من القسمة على صفر. [[Write-Warning]] بيروح stream التحذيرات (رقم 3) مش الناتج، فلو حد عمل [[| Out-File]] للناتج مش هيلاقي التحذيرات فيه، ولو عايزهم معاه استخدم [[3>&1]].
+
+**الغلطة الشائعة:** تكتب [[return 1]] بدل [[exit 1]]: [[return]] في سكربت بيرجّع رقم 1 كناتج بس، و [[$LASTEXITCODE]] بيفضل ٠، فـ Task Scheduler أو أي سكربت تاني مش هيعرف إن فيه مشكلة.` },
+            { lvl: 'تحدي', t: R`زوّد على نفس السكربت [[Get-StorageReliabilityCounter]] (الحرارة والـ Wear)، ومن نافذة عادية امسك الرفض واطبع «temperature needs admin» بدل الأحمر، وكمّل باقي الفحص.`, done: R`من نافذة عادية بتطلع رسالتك بس، والـ error اللي مسكته رسالته [[Access to a CIM resource was not available to the client.]] ونوعه [[CimException]] (اتجرب على 7.7 و 5.1)، والكود مبيتغيّرش بسببه. ومن Terminal أدمن بيطلع رقم الحرارة.`, sol: R`~~~powershell
+# الجزء اللي اتزوّد جوه loop الديسكات في disk-health.ps1
+    try {
+        $rc = $pd | Get-StorageReliabilityCounter -ErrorAction Stop
+        "disk $($pd.DeviceId): temperature $($rc.Temperature) C, wear $($rc.Wear)%"
+    } catch [Microsoft.Management.Infrastructure.CimException] {
+        "disk $($pd.DeviceId): temperature needs admin"
+    }
+~~~
+
+~~~powershell
+# عشان تعرف نوع الـ error ورسالته قبل ما تكتب catch:
+try { Get-PhysicalDisk | Select-Object -First 1 | Get-StorageReliabilityCounter -ErrorAction Stop } catch { $_.Exception.Message; $_.Exception.GetType().Name }
+~~~
+
+~~~text الناتج من نافذة عادية (7.7 و 5.1)
+Access to a CIM resource was not available to the client.
+CimException
+
+disk 1: temperature needs admin
+disk 0: temperature needs admin
+D: 21.1% free
+WARNING: E: only 1% free
+C: 17.8% free
+exit 1
+~~~
+
+**ليه بيشتغل:** من غير [[-ErrorAction Stop]] الرفض بيبقى non-terminating، يطبع أحمر ومايدخلش الـ catch. و [[catch [Microsoft.Management.Infrastructure.CimException]]] بيمسك نوع الرفض ده بس، فلو حصل error تاني مختلف هيظهر وانت هتعرف. الكود فضل ١ بسبب E: (زي التمرين اللي فات) مش بسبب الحرارة: الـ catch مبيزوّدش [[$warn]].
+
+**من نافذة أدمن (من التوثيق، ماتشغّلش هنا لأن التجربة من غير أدمن):** نفس السكربت بيطبع سطر زي [[disk 0: temperature 38 C, wear 2%]] لكل ديسك. بعض الديسكات (خصوصًا USB أو كروت RAID) بترجّع [[Temperature]] صفر أو فاضي، وده معناه إن الديسك مبيبلّغش، مش إنه ساقع.
+
+**الغلطة الشائعة:** [[catch { }]] فاضي من غير نوع: هيبلع أي مشكلة تانية (زي ديسك اتشال وانت بتقرا) وانت مش هتعرف.` },
           ],
           deep: {
             why: R`الجهاز بقى بطيء جدًا أو بيهنّج، أو لابتوب مستعمل عايز تعرف حالة الهارد فيه، أو قبل ما تشتري SSD تعرف الجهاز فيه NVMe ولا SATA، أو بتقرر تحط الـ backup فين. الأرقام دي بتقولك الديسك نفسه شايف إيه قبل ما يقع.`,
@@ -221,9 +661,82 @@ Initialize-Disk -Number $n -PartitionStyle MBR
 New-Partition -DiskNumber $n -UseMaximumSize -AssignDriveLetter | Format-Volume -FileSystem exFAT -NewFileSystemLabel "USB"`,
           try: R`من غير فلاشة متوصلة، شغّل أول 3 سطور بس وشوف رسالة الـ throw. وبعدين وصّل فلاشة مفيهاش حاجة مهمة، وشغّل أول سطرين واتأكد إن الاسم والحجم بتوعها هي، قبل ما تفكر تكمّل.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-Disk | Where-Object BusType -eq USB | Get-Partition]] من غير فلاشة متوصلة، وبعدين بفلاشة.`, done: R`من غير فلاشة مفيش ناتج خالص، وبالفلاشة بيطلع تقسيماتها هي بس (حرفها وحجمها)، ومفيش ولا تقسيمة من ديسك الويندوز.` },
-            { lvl: 'تطبيق', t: R`function [[Select-UsbDisk]]: بترجع الديسك لو فيه USB واحد بس، و [[throw]] لو صفر أو أكتر من واحد، وكمان بترفض أي ديسك [[IsBoot]] أو [[IsSystem]] بتاعه [[True]] حتى لو BusType بتاعه USB.`, done: R`من غير فلاشة بتطلع رسالتك ([[found 0]])، ومع فلاشة واحدة بترجع رقمها واسمها، ولو جرّبت الشرط على ديسك C: (اللي [[IsBoot]] بتاعه [[True]]) بترفضه. كل ده قراية بس.` },
-            { lvl: 'تحدي', t: R`[[Clear-Disk]] و [[Format-Volume]] الاتنين فيهم [[-WhatIf]] (اتأكد بـ [[(Get-Command Format-Volume).Parameters.ContainsKey('WhatIf')]]). كمّل سكربت الدرس بحيث يتشغّل كله الأول بـ [[-WhatIf]] على الفلاشة، ومايمسحش بجد غير لو كتبت اسم الفلاشة بالظبط.`, done: R`[[ContainsKey]] بيرجّع [[True]] للاتنين، وتشغيلة [[-WhatIf]] من Terminal أدمن بتطبع سطور What if ومفيش ولا خطوة اتنفذت، والملفات اللي على الفلاشة لسه موجودة، واسم غلط بيوقّف قبل أي حاجة.` },
+            { lvl: 'سريع', t: R`[[Get-Disk | Where-Object BusType -eq USB | Get-Partition]] من غير فلاشة متوصلة، وبعدين بفلاشة.`, done: R`من غير فلاشة مفيش ناتج خالص، وبالفلاشة بيطلع تقسيماتها هي بس (حرفها وحجمها)، ومفيش ولا تقسيمة من ديسك الويندوز.`, sol: R`~~~powershell
+Get-Disk | Where-Object BusType -eq USB | Get-Partition
+@(Get-Disk | Where-Object BusType -eq USB | Get-Partition).Count
+~~~
+
+~~~text الناتج من غير فلاشة (7.7 و 5.1)
+0
+~~~
+
+**قراءة الناتج:** السطر الأول ماطبعش أي حاجة، والعدد ٠: مفيش ديسك [[BusType]] بتاعه USB، فـ [[Get-Partition]] ماستلمش حاجة. وبفلاشة متوصلة هيطلع جدول فيه [[DiskNumber]] بتاعها (رقم غير صفر غالبًا)، و [[DriveLetter]] بتاعها و [[Size]]، والتقسيمات دي بس. (التجربة بالفلاشة من التوثيق: مفيش فلاشة على جهاز التجربة.)
+
+**ليه الفلتر قبل [[Get-Partition]] مش بعده:** لو كتبت [[Get-Partition]] لوحده هتلاقي تقسيمات ديسك الويندوز كلها (EFI و Recovery و C:). الفلتر على مستوى الديسك هو اللي بيضمن إنك عمرك ما تشوف تقسيمة من ديسك الويندوز في اللستة دي.
+
+**الغلطة الشائعة:** تعتمد على حرف الدرايف ([[E:]] مثلًا) عشان تعرف الفلاشة: الحرف بيتغيّر كل مرة توصّل فيها حاجة جديدة، وممكن يبقى حرف ديسك داخلي تاني (زي E: على جهاز التجربة اللي هو ديسك NVMe داخلي).` },
+            { lvl: 'تطبيق', t: R`function [[Select-UsbDisk]]: بترجع الديسك لو فيه USB واحد بس، و [[throw]] لو صفر أو أكتر من واحد، وكمان بترفض أي ديسك [[IsBoot]] أو [[IsSystem]] بتاعه [[True]] حتى لو BusType بتاعه USB.`, done: R`من غير فلاشة بتطلع رسالتك ([[found 0]])، ومع فلاشة واحدة بترجع رقمها واسمها، ولو جرّبت الشرط على ديسك C: (اللي [[IsBoot]] بتاعه [[True]]) بترفضه. كل ده قراية بس.`, sol: R`~~~powershell
+function Select-UsbDisk([object[]]$Disks = @(Get-Disk)) {
+    $usb = @($Disks | Where-Object { $_.BusType -eq 'USB' -and -not $_.IsBoot -and -not $_.IsSystem })
+    if ($usb.Count -ne 1) { throw "expected exactly one USB disk, found $($usb.Count)" }
+    $usb[0]
+}
+
+try { Select-UsbDisk } catch { 'ERR: ' + $_.Exception.Message }
+
+# نجرّب الشرط على ديسك C: كأنه USB (كائن مزيّف فيه نفس IsBoot و IsSystem بتوعه)
+$c = Get-Partition -DriveLetter C | Get-Disk
+$fake = [pscustomobject]@{ Number = $c.Number; FriendlyName = 'pretend USB'; BusType = 'USB'; IsBoot = $c.IsBoot; IsSystem = $c.IsSystem }
+try { Select-UsbDisk -Disks $fake } catch { 'C: as USB -> ERR: ' + $_.Exception.Message }
+
+# فلاشة واحدة (مزيّفة برضه) جنب ديسك C:
+$stick = [pscustomobject]@{ Number = 3; FriendlyName = 'Lab USB Stick'; BusType = 'USB'; IsBoot = $false; IsSystem = $false }
+$r = Select-UsbDisk -Disks @($c, $stick); 'one stick -> ' + $r.Number + ' ' + $r.FriendlyName
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+ERR: expected exactly one USB disk, found 0
+C: as USB -> ERR: expected exactly one USB disk, found 0
+one stick -> 3 Lab USB Stick
+~~~
+
+**ليه بيشتغل:** الـ function بتاخد [[$Disks]] كـ parameter وقيمته الافتراضية [[Get-Disk]]، فبتشتغل على الجهاز الحقيقي لو ماديتهاش حاجة، وتقدر تختبرها بكائنات مزيّفة من غير ما تحتاج فلاشة ولا تقرّب من ديسك حقيقي. [[@(...)]] حوالين الفلتر بيخلي [[.Count]] صح حتى لو النتيجة عنصر واحد أو مفيش. ديسك C: اللي اتعمل كأنه USB اترفض لأن [[IsBoot]] بتاعه [[True]]، فالعدد طلع ٠. والفلاشة رجعت لوحدها حتى وديسك C: جنبها في اللستة.
+
+**الغلطة الشائعة:** ترجّع أول USB لو لقيت أكتر من واحد ([[Select-Object -First 1]]): لو فيه هارد خارجي متوصل كمان، ممكن يطلع هو الأول وتمسحه. الـ [[throw]] لما العدد مش ١ هو الأمان.` },
+            { lvl: 'تحدي', t: R`[[Clear-Disk]] و [[Format-Volume]] الاتنين فيهم [[-WhatIf]] (اتأكد بـ [[(Get-Command Format-Volume).Parameters.ContainsKey('WhatIf')]]). كمّل سكربت الدرس بحيث يتشغّل كله الأول بـ [[-WhatIf]] على الفلاشة، ومايمسحش بجد غير لو كتبت اسم الفلاشة بالظبط.`, done: R`[[ContainsKey]] بيرجّع [[True]] للاتنين، وتشغيلة [[-WhatIf]] من Terminal أدمن بتطبع سطور What if ومفيش ولا خطوة اتنفذت، والملفات اللي على الفلاشة لسه موجودة، واسم غلط بيوقّف قبل أي حاجة.`, sol: R`~~~powershell
+(Get-Command Format-Volume).Parameters.ContainsKey('WhatIf')
+(Get-Command Clear-Disk).Parameters.ContainsKey('WhatIf')
+(Get-Command Initialize-Disk).Parameters.ContainsKey('WhatIf')
+(Get-Command New-Partition).Parameters.ContainsKey('WhatIf')
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+True
+True
+True
+False
+~~~
+
+~~~powershell
+# wipe-usb.ps1 (التشغيل الحقيقي من التوثيق: محتاج Terminal أدمن وفلاشة)
+param([switch]$Really)
+$disk = Select-UsbDisk                       # من التمرين اللي فات
+$typed = Read-Host "Type the exact name to wipe [$($disk.FriendlyName)]"
+if ($typed -cne $disk.FriendlyName) { throw 'name does not match, nothing was changed' }
+$dry = -not $Really
+Clear-Disk -Number $disk.Number -RemoveData -Confirm:$false -WhatIf:$dry
+if ($dry) { "What if: New-Partition on disk $($disk.Number), then Format-Volume FAT32" }
+else {
+    Initialize-Disk -Number $disk.Number -PartitionStyle MBR
+    New-Partition -DiskNumber $disk.Number -UseMaximumSize -AssignDriveLetter | Format-Volume -FileSystem FAT32 -NewFileSystemLabel LABUSB -Confirm:$false
+}
+~~~
+
+**ليه بيشتغل:** [[Clear-Disk]] و [[Format-Volume]] و [[Initialize-Disk]] فيهم [[-WhatIf]]، لكن [[New-Partition]] لأ، والفحص اللي فوق اتشغّل فعلًا وأثبت كده. عشان كده السكربت بيطبع سطر What if بنفسه للخطوات اللي ملهاش [[-WhatIf]] بدل ما يناديها. والوضع الافتراضي هو التجربة: لازم تكتب [[-Really]] صراحة عشان المسح يحصل. و [[-cne]] (case-sensitive) بيرفض حتى لو كتبت الاسم بحروف صغيرة، وأي اسم غلط بيوقف قبل أي أمر.
+
+**من التوثيق (ماتشغّلش):** التشغيلة نفسها على فلاشة حقيقية من Terminal أدمن. بـ [[-WhatIf]] المتوقع سطر زي [[What if: Performing the operation "Clear-Disk" on target "LAB USB Stick"]] وسطر السكربت، والملفات على الفلاشة سليمة.
+
+**الغلطة الشائعة:** تفتكر إن [[-WhatIf]] على السكربت كله بيحمي كل الأوامر جواه: [[New-Partition]] ملوش [[-WhatIf]] أصلًا فهيتنفذ بجد. اعرف كل أمر بـ [[ContainsKey('WhatIf')]] قبل ما تثق فيه.` },
           ],
           flag: "script danger",
           deep: {
@@ -396,9 +909,67 @@ manage-bde -status C:
 manage-bde -protectors -get C:`,
           try: R`افتح Settings ← Privacy & security ← Device encryption واعرف التشفير شغال ولا لأ. ولو شغال، افتح [[https://aka.ms/myrecoverykey]] من موبايلك واتأكد إن المفتاح موجود، وقارن الـ Key ID بالناتج من Terminal أدمن.`,
           practice: [
-            { lvl: 'سريع', t: R`من نافذة عادية [[manage-bde -status C:]] وبعده [[$LASTEXITCODE]]، وبعدين نفس الأمر من Terminal أدمن.`, done: R`العادية بتطبع [[ERROR: An attempt to access a required resource was denied.]] وكود مش صفر، والأدمن بيطبع [[Conversion Status]] و [[Protection Status]] للديسك.` },
-            { lvl: 'تطبيق', t: R`[[bitlocker-check.ps1]]: لو مش أدمن يطبع «needs admin» ويخرج بـ [[2]]، ولو أدمن يخرج بـ [[0]] لو كل الديسكات الثابتة [[ProtectionStatus]] بتاعها [[On]] وفيها protector نوعه [[RecoveryPassword]]، و [[1]] لو لأ.`, done: R`من نافذة عادية الكود ٢ من غير أي سطر أحمر، ومن Terminal أدمن الكود بيطابق اللي مكتوب في Settings ← Privacy & security ← Device encryption.` },
-            { lvl: 'تحدي', t: R`من Terminal أدمن اطبع [[KeyProtectorId]] بتاع الـ RecoveryPassword بس (من غير المفتاح نفسه)، وقارنه بـ Key ID في [[https://aka.ms/myrecoverykey]].`, done: R`أول ٨ حروف من الـ ID في الترمنال هي نفس الـ Key ID في الصفحة، والمفتاح نفسه (٤٨ رقم) ماتطبعش ولا اتكتب في أي ملف أو transcript (دوّر عليه بـ [[Select-String]] في اللوجات بتاعتك).` },
+            { lvl: 'سريع', t: R`من نافذة عادية [[manage-bde -status C:]] وبعده [[$LASTEXITCODE]]، وبعدين نفس الأمر من Terminal أدمن.`, done: R`العادية بتطبع [[ERROR: An attempt to access a required resource was denied.]] وكود مش صفر، والأدمن بيطبع [[Conversion Status]] و [[Protection Status]] للديسك.`, sol: R`~~~powershell
+manage-bde -status C:
+"exit $LASTEXITCODE"
+~~~
+
+~~~text الناتج من نافذة عادية (7.7 و 5.1؛ أول سطرين اللي فيهم اسم الأداة محذوفين)
+ERROR: An attempt to access a required resource was denied.
+Check that you have administrative rights on the computer.
+exit -2147217405
+~~~
+
+**قراءة الناتج:** [[manage-bde]] برنامج خارجي، فالرفض بييجي نص عادي مش error أحمر بتاع PowerShell، والدليل الوحيد عليه في السكربت هو [[$LASTEXITCODE]] اللي طلع رقم سالب كبير (ده كود ويندوز معناه «مرفوض»). [[Get-BitLockerVolume]] من نفس النافذة طلع [[Access denied]] برضه.
+
+**من Terminal أدمن (من التوثيق):** الناتج بيبقى جدول للدرايف فيه سطور زي [[Conversion Status:    Fully Encrypted]] و [[Protection Status:    Protection On]] و [[Key Protectors:]] بأنواعها، والكود ٠.
+
+**الغلطة الشائعة:** تفحص النص بـ [[-match 'Protection On']] من غير ما تبص على [[$LASTEXITCODE]] الأول: من نافذة عادية النص مفيهوش الكلمة، فالسكربت هيقول «مش مشفّر» وهو في الحقيقة ماعرفش يقرا.` },
+            { lvl: 'تطبيق', t: R`[[bitlocker-check.ps1]]: لو مش أدمن يطبع «needs admin» ويخرج بـ [[2]]، ولو أدمن يخرج بـ [[0]] لو كل الديسكات الثابتة [[ProtectionStatus]] بتاعها [[On]] وفيها protector نوعه [[RecoveryPassword]]، و [[1]] لو لأ.`, done: R`من نافذة عادية الكود ٢ من غير أي سطر أحمر، ومن Terminal أدمن الكود بيطابق اللي مكتوب في Settings ← Privacy & security ← Device encryption.`, sol: R`~~~powershell
+# bitlocker-check.ps1
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) { 'needs admin'; exit 2 }
+$bad = foreach ($v in Get-BitLockerVolume | Where-Object VolumeType -ne 'Removable') {   # OperatingSystem و FixedData
+    $hasRecovery = @($v.KeyProtector | Where-Object KeyProtectorType -eq 'RecoveryPassword').Count -gt 0
+    if ($v.ProtectionStatus -ne 'On' -or -not $hasRecovery) { "$($v.MountPoint): protection $($v.ProtectionStatus), recovery key: $hasRecovery" }
+}
+if ($bad) { $bad; exit 1 }
+'all fixed volumes protected with a recovery key'
+exit 0
+~~~
+
+~~~text الناتج من نافذة عادية (7.7 و 5.1)
+needs admin
+exit 2
+~~~
+
+**ليه ٣ أكواد مش اتنين:** ٠ = كله محمي، ١ = فيه درايف مش محمي، ٢ = ماعرفتش أقرا. لو خلّيت «مش أدمن» يرجّع ١، اللي بيقرا الكود (Task Scheduler أو سكربت تاني) هيفتكر إن الجهاز مش مشفّر، وهو في الحقيقة السكربت ماقدرش يشوف. الفحص بيحصل قبل [[Get-BitLockerVolume]] فمفيش ولا سطر أحمر.
+
+**ليه [[VolumeType -ne 'Removable']]:** الفلاشات غالبًا مش مشفّرة ومش مطلوب تبقى، فلو دخلت في الفحص هتطلع ١ على طول كل ما توصّل فلاشة.
+
+**من التوثيق (الجزء الأدمن):** من Terminal أدمن على جهاز عليه Device encryption شغال الناتج [[all fixed volumes protected with a recovery key]] والكود ٠، وعلى جهاز التشفير فيه مقفول سطر زي [[C:: protection Off, recovery key: False]] والكود ١، وده نفس اللي Settings ← Privacy & security ← Device encryption بتقوله.
+
+**الغلطة الشائعة:** تكتفي بـ [[ProtectionStatus -eq 'On']]: ممكن يبقى التشفير شغال بـ TPM بس من غير recovery key محفوظ، ولو المذربورد اتغيّرت مش هتعرف تفتح الديسك.` },
+            { lvl: 'تحدي', t: R`من Terminal أدمن اطبع [[KeyProtectorId]] بتاع الـ RecoveryPassword بس (من غير المفتاح نفسه)، وقارنه بـ Key ID في [[https://aka.ms/myrecoverykey]].`, done: R`أول ٨ حروف من الـ ID في الترمنال هي نفس الـ Key ID في الصفحة، والمفتاح نفسه (٤٨ رقم) ماتطبعش ولا اتكتب في أي ملف أو transcript (دوّر عليه بـ [[Select-String]] في اللوجات بتاعتك).`, sol: R`~~~powershell
+# من Terminal أدمن (من التوثيق، ماتشغّلش هنا)
+$rp = (Get-BitLockerVolume -MountPoint C:).KeyProtector | Where-Object KeyProtectorType -eq 'RecoveryPassword'
+$rp.KeyProtectorId                       # الـ ID بس، من غير $rp.RecoveryPassword
+($rp.KeyProtectorId -replace '[{}]', '').Substring(0, 8)
+
+# بعدها: اتأكد إن المفتاح نفسه مش في أي لوج
+Get-ChildItem $HOME\Documents\logs -Recurse -File | Select-String -Pattern '\d{6}(-\d{6}){7}'
+~~~
+
+~~~text الشكل المتوقع (من التوثيق؛ الـ ID مخترع)
+{1A2B3C4D-0000-4E5F-8A9B-112233445566}
+1A2B3C4D
+~~~
+
+**ليه كده:** [[KeyProtectorId]] مجرد اسم للمفتاح، تقدر تعرضه وتقارنه براحتك. صفحة [[https://aka.ms/myrecoverykey]] بتعرض «Key ID» بأول ٨ حروف، فلو طابقوا يبقى المفتاح المحفوظ في حسابك هو نفسه اللي على الجهاز. المفتاح نفسه في [[RecoveryPassword]]: ٨ مجموعات كل واحدة ٦ أرقام، وده اللي الـ regex [[\d{6}(-\d{6}){7}]] بيدوّر عليه، فلو [[Select-String]] مارجّعش ولا سطر يبقى المفتاح ماتسرّبش في اللوجات.
+
+**الجزء اللي اتشغّل فعلًا:** [[Select-String]] بنفس الـ regex اتجرب على فولدر لوجات فيه ملفين: [[a.log]] فيه سطر بمفتاح مخترع بالشكل ده، و [[b.log]] فيه الـ ID بس. الناتج كان [[a.log:2]] بس، يعني المفتاح اتمسك والـ ID مااتمسكش (وده المطلوب، الـ ID مش سر). قراية الـ protector نفسها محتاجة أدمن، فهي من التوثيق.
+
+**الغلطة الشائعة:** تكتب [[$rp | Format-List *]] عشان «تشوف كل حاجة» وانت شغال جوه [[Start-Transcript]]: كده المفتاح كله اتكتب في ملف الـ transcript.` },
           ],
           deep: {
             why: R`ناس كتير بتكتشف إن الديسك متشفّر يوم ما شاشة BitLocker recovery تظهر بعد تحديث، ومعندهمش المفتاح. خمس دقايق تتأكد فيها إن المفتاح محفوظ في حسابك أو مطبوع بتوفّر عليك ضياع كل الملفات. وكمان لو هتبيع جهاز أو تبعته صيانة، تعرف الديسك متشفّر ولا لأ.`,
@@ -539,9 +1110,76 @@ Add-MpPreference -ExclusionPath "D:\projects"
 (Get-MpPreference).ExclusionPath`,
           try: R`اعرف حالة Defender عندك، وآخر تحديث للتعريفات، وهل Tamper Protection شغال. ولو مقفول، شغّله من Windows Security ← Virus & threat protection ← Manage settings.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-MpComputerStatus | Select-Object AntivirusSignatureAge, QuickScanAge, FullScanAge]]`, done: R`أرقام بالأيام. التعريفات غالبًا [[0]] أو [[1]] لو الجهاز بيتحدّث عادي، ولو أكبر من كده اعمل [[Update-MpSignature]] من Terminal أدمن واتأكد إنها رجعت [[0]].` },
-            { lvl: 'تطبيق', t: R`[[defender-check.ps1]]: تحذير لو [[RealTimeProtectionEnabled]] مش [[True]]، أو [[AntivirusSignatureAge]] أكبر من ٣، أو [[QuickScanAge]] أكبر من ٧، و [[exit 1]] لو فيه أي تحذير.`, done: R`على جهاز سليم الكود ٠. ولو غيّرت شرط التعريفات مؤقتًا لـ [[-ge 0]] بيطبع التحذير والكود ١، من غير ما تقفل أي حاجة في Defender.` },
-            { lvl: 'تحدي', t: R`من Terminal أدمن: فولدر تجربة في TEMP فيه ملفات نصية، و [[Start-MpScan -ScanType CustomScan -ScanPath]] عليه جوه [[Measure-Command]]، وبعدين [[Get-MpThreatDetection]].`, done: R`الفحص بيخلص في ثواني من غير ناتج، و [[Get-MpThreatDetection]] مفيهوش حاجة جديدة بتاريخ النهارده، والوقت اللي اتقاس يديك فكرة لو هتفحص فولدر Downloads كله.` },
+            { lvl: 'سريع', t: R`[[Get-MpComputerStatus | Select-Object AntivirusSignatureAge, QuickScanAge, FullScanAge]]`, done: R`أرقام بالأيام. التعريفات غالبًا [[0]] أو [[1]] لو الجهاز بيتحدّث عادي، ولو أكبر من كده اعمل [[Update-MpSignature]] من Terminal أدمن واتأكد إنها رجعت [[0]].`, sol: R`~~~powershell
+Get-MpComputerStatus | Select-Object AntivirusSignatureAge, QuickScanAge, FullScanAge, RealTimeProtectionEnabled | Format-List
+~~~
+
+~~~text الناتج (7.7 و 5.1، من نافذة عادية)
+AntivirusSignatureAge     : 0
+QuickScanAge              : 0
+FullScanAge               : 4294967295
+RealTimeProtectionEnabled : True
+~~~
+
+**قراءة الناتج:** التعريفات [[0]] يوم (اتحدّثت النهارده)، وآخر فحص سريع النهارده. [[FullScanAge]] رقمه غريب: [[4294967295]] هو أكبر رقم في ٣٢ bit ([[[uint32]::MaxValue]])، ومعناه «عمره ما اتعمل»، مش إن الفحص من ١١ مليون سنة. أي سكربت بيقارن [[FullScanAge -gt 30]] لازم يعامل الرقم ده على إنه «أبدًا».
+
+**القراية شغالة من غير أدمن.** [[Update-MpSignature]] (لو الرقم كان كبير) محتاج Terminal أدمن، فده من التوثيق: بعده [[AntivirusSignatureAge]] بيرجع [[0]].
+
+**ملاحظة 7:** في pwsh 7 موديول Defender ([[ConfigDefender]]) بيتحمّل عن طريق جلسة Windows PowerShell مخفية (اسمها [[WinPSCompatSession]])، فالناتج بييجي «متسلسل» (deserialized). القراية زي ما هي، بس لو احتجت تنادي method على الكائن مش هتلاقيها.
+
+**الغلطة الشائعة:** تقرا [[FullScanAge]] كرقم أيام عادي وتطبع «آخر فحص كامل من 4294967295 يوم».` },
+            { lvl: 'تطبيق', t: R`[[defender-check.ps1]]: تحذير لو [[RealTimeProtectionEnabled]] مش [[True]]، أو [[AntivirusSignatureAge]] أكبر من ٣، أو [[QuickScanAge]] أكبر من ٧، و [[exit 1]] لو فيه أي تحذير.`, done: R`على جهاز سليم الكود ٠. ولو غيّرت شرط التعريفات مؤقتًا لـ [[-ge 0]] بيطبع التحذير والكود ١، من غير ما تقفل أي حاجة في Defender.`, sol: R`~~~powershell
+# defender-check.ps1
+param([int]$MaxSigAge = 3, [int]$MaxQuickScanAge = 7)
+$s = Get-MpComputerStatus
+$warn = @()
+if (-not $s.RealTimeProtectionEnabled) { $warn += 'real-time protection is off' }
+if ($s.AntivirusSignatureAge -gt $MaxSigAge) { $warn += "signatures are $($s.AntivirusSignatureAge) days old" }
+if ($s.QuickScanAge -gt $MaxQuickScanAge) { $warn += "last quick scan $($s.QuickScanAge) days ago" }
+foreach ($w in $warn) { Write-Warning $w }
+if ($warn) { exit 1 }
+'Defender OK'
+exit 0
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\defender-check.ps1; "exit $LASTEXITCODE"
+pwsh -NoProfile -File .\defender-check.ps1 -MaxSigAge -1; "exit $LASTEXITCODE"
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Defender OK
+exit 0
+WARNING: signatures are 0 days old
+exit 1
+~~~
+
+**ليه بيشتغل:** الحدود parameters مش أرقام مكتوبة جوه الشرط، فبدل ما تعدّل السكربت عشان تجرّب الشرط ([[-ge 0]] زي ما التمرين قال)، بتديله [[-MaxSigAge -1]]: صفر أكبر من سالب واحد، فالتحذير طلع والكود ١. ده نفس أثر تعديل الشرط بالظبط، من غير ما تلمس الملف أو تقفل أي حماية. [[$warn]] لستة، فالسكربت بيطبع كل التحذيرات مرة واحدة مش أول واحد بس.
+
+**الغلطة الشائعة:** تجرّب الشرط بإنك تقفل Real-time protection من Windows Security «عشان تشوف التحذير»: كده الجهاز اتفتح فعلًا، وممكن تنسى ترجّعه.` },
+            { lvl: 'تحدي', t: R`من Terminal أدمن: فولدر تجربة في TEMP فيه ملفات نصية، و [[Start-MpScan -ScanType CustomScan -ScanPath]] عليه جوه [[Measure-Command]]، وبعدين [[Get-MpThreatDetection]].`, done: R`الفحص بيخلص في ثواني من غير ناتج، و [[Get-MpThreatDetection]] مفيهوش حاجة جديدة بتاريخ النهارده، والوقت اللي اتقاس يديك فكرة لو هتفحص فولدر Downloads كله.`, sol: R`~~~powershell
+# من Terminal أدمن (من التوثيق: Start-MpScan محتاج أدمن ومالوش -WhatIf)
+$dir = Join-Path $env:TEMP 'lab-scan'
+New-Item -ItemType Directory $dir -Force | Out-Null
+1..20 | ForEach-Object { Set-Content (Join-Path $dir "note$_.txt") "lab note $_" }
+$t = Measure-Command { Start-MpScan -ScanType CustomScan -ScanPath $dir }
+'scan took {0:N1}s' -f $t.TotalSeconds
+Get-MpThreatDetection | Where-Object InitialDetectionTime -ge (Get-Date).Date
+Remove-Item $dir -Recurse
+~~~
+
+~~~powershell
+# الجزء اللي اتشغّل فعلًا (من غير أدمن)
+(Get-Command Start-MpScan).Parameters.ContainsKey('WhatIf')
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+False
+~~~
+
+**ليه كده:** [[Start-MpScan]] ملوش [[-WhatIf]]، فمفيش «تجربة جافة» ليه، وعشان كده الفولدر بتاع التجربة فيه ملفات نصية عادية بس: أسوأ حاجة ممكن تحصل إن الفحص ياخد ثواني. [[Measure-Command]] بيرجّع [[TimeSpan]] ومبيطبعش ناتج الأمر اللي جواه، فالفحص ساكت والوقت بس اللي بيظهر. و [[Get-MpThreatDetection]] متفلتر بتاريخ النهارده ([[(Get-Date).Date]] = النهارده الساعة ١٢ بالليل)، فالمتوقع ميطلعش ولا سطر.
+
+**الغلطة الشائعة:** تحط ملف اختبار EICAR في الفولدر «عشان تشوف detection»: Defender هيمسكه ويعمل quarantine وتنبيه على الجهاز كله. الهدف هنا إنك تقيس الوقت، مش تختبر الكشف.` },
           ],
           flag: "danger",
           deep: {
@@ -702,9 +1340,61 @@ rstrui
 Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore" -Name SystemRestorePointCreationFrequency -ErrorAction SilentlyContinue`,
           try: R`من Terminal أدمن: اعرض النقط الموجودة، ولو مفيش، شغّل System Protection واعمل نقطة باسم واضح قبل ما تسطّب الدرايفر أو البرنامج الجاي.`,
           practice: [
-            { lvl: 'سريع', t: R`من Terminal أدمن في Windows PowerShell 5.1: [[Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime]].`, done: R`لستة النقط بأوصافها (أو ولا حاجة لو System Protection مقفول)، ومن نافذة عادية [[Access denied]] زي ما الدرس قال.` },
-            { lvl: 'تطبيق', t: R`[[Checkpoint-Computer]] ملوش [[-WhatIf]] (اتأكد بـ [[(Get-Command Checkpoint-Computer).Parameters.ContainsKey('WhatIf')]])، فاعمل function [[New-SafePoint -Description]] بـ [[SupportsShouldProcess]] بتسأل [[$PSCmdlet.ShouldProcess]] قبل ما تنادي Checkpoint-Computer.`, done: R`[[ContainsKey]] بيرجّع [[False]] في 7.6 و 5.1، و [[New-SafePoint "test" -WhatIf]] بيطبع سطر What if بتاعك من نافذة عادية ومن غير ما أي نقطة تتعمل.` },
-            { lvl: 'تحدي', t: R`سكربت قبل أي تغيير خطير: يعدّ النقط، ويعمل نقطة، ويعدّ تاني، ولو العدد مزادش يقف ويقولك إن ويندوز رفض (الحد الافتراضي نقطة كل ٢٤ ساعة) بدل ما يكمّل وانت فاكر إن عندك نقطة.`, done: R`أول مرة العدد بيزيد ١ والسكربت بيكمّل، وتاني مرة في نفس اليوم بيطلع تحذير من ويندوز والعدد زي ما هو والسكربت بيقف بكود مش صفر.` },
+            { lvl: 'سريع', t: R`من Terminal أدمن في Windows PowerShell 5.1: [[Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime]].`, done: R`لستة النقط بأوصافها (أو ولا حاجة لو System Protection مقفول)، ومن نافذة عادية [[Access denied]] زي ما الدرس قال.`, sol: R`~~~powershell
+# Windows PowerShell 5.1 (Get-ComputerRestorePoint مش موجود في 7)
+Get-ComputerRestorePoint | Select-Object SequenceNumber, Description, CreationTime
+~~~
+
+~~~text الناتج من نافذة عادية (5.1)
+Get-ComputerRestorePoint : Access denied
+    + FullyQualifiedErrorId : GetWMIManagementException,Microsoft.PowerShell.Commands.GetComputerRestorePointCommand
+~~~
+
+**قراءة الناتج:** من نافذة عادية الرفض [[Access denied]] زي ما الدرس قال، والـ ID بيقول إنه جاي من WMI (النقط متخزنة في WMI مش في ملفات تقدر تقراها).
+
+**من Terminal أدمن (من التوثيق):** جدول فيه [[SequenceNumber]] (رقم بيزيد مع كل نقطة) و [[Description]] (زي «Windows Update» أو «Installed ...») و [[CreationTime]]. ولو System Protection مقفول على C: مش هيطلع ولا سطر ولا error، فده معناه «مفيش نقط» مش «فشل».
+
+**الغلطة الشائعة:** تشغّل الأمر في pwsh 7 وتستنتج إنه «مش موجود على الجهاز»: الأمر ده موجود في Windows PowerShell 5.1 بس، و [[Checkpoint-Computer]] بس هو اللي رجع في 7.` },
+            { lvl: 'تطبيق', t: R`[[Checkpoint-Computer]] ملوش [[-WhatIf]] (اتأكد بـ [[(Get-Command Checkpoint-Computer).Parameters.ContainsKey('WhatIf')]])، فاعمل function [[New-SafePoint -Description]] بـ [[SupportsShouldProcess]] بتسأل [[$PSCmdlet.ShouldProcess]] قبل ما تنادي Checkpoint-Computer.`, done: R`[[ContainsKey]] بيرجّع [[False]] في 7.7 و 5.1، و [[New-SafePoint "test" -WhatIf]] بيطبع سطر What if بتاعك من نافذة عادية ومن غير ما أي نقطة تتعمل.`, sol: R`~~~powershell
+(Get-Command Checkpoint-Computer).Parameters.ContainsKey('WhatIf')
+
+function New-SafePoint {
+    [CmdletBinding(SupportsShouldProcess)]
+    param([Parameter(Mandatory)][string]$Description)
+    if ($PSCmdlet.ShouldProcess($Description, 'Create system restore point')) {
+        Checkpoint-Computer -Description $Description -RestorePointType MODIFY_SETTINGS
+    }
+}
+New-SafePoint "test" -WhatIf
+~~~
+
+~~~text الناتج (7.7 و 5.1، من نافذة عادية)
+False
+What if: Performing the operation "Create system restore point" on target "test".
+~~~
+
+**ليه بيشتغل:** [[SupportsShouldProcess]] بيدّي الـ function بتاعتك [[-WhatIf]] و [[-Confirm]] ببلاش. ولما تبعت [[-WhatIf]]، [[$PSCmdlet.ShouldProcess]] بيطبع السطر ويرجّع [[False]]، فـ [[Checkpoint-Computer]] مبيتناداش خالص. النص اللي في السطر هو اللي انت كتبته: الأول ([[$Description]]) هو الـ target، والتاني هو اسم العملية. و [[Checkpoint-Computer]] موجود في 7.7 و 5.1 الاتنين، ومن غير [[-WhatIf]] في الاتنين.
+
+**الغلطة الشائعة:** تكتب [[Checkpoint-Computer ... -WhatIf:$WhatIfPreference]] جوه الـ function: الأمر مافيهوش parameter بالاسم ده، فهيطلع error إن الـ parameter مش موجود، حتى في التشغيل العادي.` },
+            { lvl: 'تحدي', t: R`سكربت قبل أي تغيير خطير: يعدّ النقط، ويعمل نقطة، ويعدّ تاني، ولو العدد مزادش يقف ويقولك إن ويندوز رفض (الحد الافتراضي نقطة كل ٢٤ ساعة) بدل ما يكمّل وانت فاكر إن عندك نقطة.`, done: R`أول مرة العدد بيزيد ١ والسكربت بيكمّل، وتاني مرة في نفس اليوم بيطلع تحذير من ويندوز والعدد زي ما هو والسكربت بيقف بكود مش صفر.`, sol: R`~~~powershell
+# safe-change.ps1 (من التوثيق: محتاج Terminal أدمن في 5.1 عشان Get-ComputerRestorePoint)
+$before = @(Get-ComputerRestorePoint).Count
+Checkpoint-Computer -Description "before change $(Get-Date -Format 'yyyy-MM-dd HH:mm')" -RestorePointType MODIFY_SETTINGS -WarningVariable w
+$after = @(Get-ComputerRestorePoint).Count
+if ($after -le $before) {
+    Write-Warning "Windows did not create a restore point ($($w -join ' ')). Stopping."
+    exit 1
+}
+"restore point created ($before -> $after), continuing"
+~~~
+
+**ليه بيشتغل:** ويندوز بيرفض نقطة جديدة لو فيه نقطة اتعملت في آخر ٢٤ ساعة (القيمة في الريجستري [[SystemRestorePointCreationFrequency]] بالدقايق، والافتراضي ١٤٤٠)، والرفض ده بييجي **تحذير** مش error، فالسكربت كان هيكمّل لو ماعدّش. [[-WarningVariable w]] بيمسك نص التحذير عشان تطبعه، والمقارنة [[$after -le $before]] هي الدليل الحقيقي.
+
+**من التوثيق (ماتشغّلش):** أول مرة في اليوم: [[restore point created (4 -> 5), continuing]] والكود ٠. تاني مرة: تحذير ويندوز بإن النقطة ماتعملتش لأن فيه واحدة في آخر ١٤٤٠ دقيقة، وبعده تحذيرك والكود ١. ماتشغّلش هنا لأن عمل نقطة استرجاع تغيير على الجهاز ومحتاج أدمن.
+
+**الجزء اللي اتشغّل فعلًا:** [[New-SafePoint "test" -WhatIf]] من التمرين اللي فات، و [[Get-ComputerRestorePoint]] من نافذة عادية في 5.1 رجّع [[Access denied]]، فالسكربت ده من نافذة عادية هيقع في أول سطر.
+
+**الغلطة الشائعة:** تعتمد على [[$?]] أو try/catch عشان تعرف إن النقطة اتعملت: التحذير مش error، فالاتنين هيقولوا «تمام».` },
           ],
           flag: "danger",
           deep: {
@@ -864,9 +1554,78 @@ Get-ChildItem ([Environment]::GetFolderPath("Startup"))
 Get-ScheduledTask | Where-Object { $_.State -ne "Disabled" -and $_.TaskPath -notlike "\Microsoft\*" -and $_.Triggers.CimClass.CimClassName -contains "MSFT_TaskLogonTrigger" } | Select-Object TaskName, TaskPath, State`,
           try: R`اعرف كام برنامج بيقوم مع ويندوز عندك، وأنهي واحد منهم انت مش محتاجه، واقفله من Task Manager ← Startup apps. وبعدين شغّل الـ solCode وشوف علامة Disabled.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-CimInstance Win32_StartupCommand | Group-Object Location | Select-Object Count, Name]]`, done: R`كام برنامج من مفتاح Run بتاع اليوزر (بيبدأ بـ [[HKU\]])، وكام من [[HKLM]]، وكام من فولدر Startup، ومجموعهم بيساوي [[@(Get-CimInstance Win32_StartupCommand).Count]].` },
-            { lvl: 'تطبيق', t: R`استخدم الـ solCode بتاع الدرس ([[StartupApproved\Run]]) وطلّع البرامج اللي «شغالة فعلًا» بس، وقارن العدد بـ Task Manager ← Startup apps (اللي Status بتاعها Enabled).`, done: R`العدد بتاعك قريب من عدد Enabled في Task Manager، وأي برنامج قفلته من هناك مش في لستك، حتى لو [[Win32_StartupCommand]] لسه بيعرضه.` },
-            { lvl: 'تحدي', t: R`لقطة قبل وبعد: احفظ الأسامي في [[startup-before.csv]]، وبعدين سطّب برنامج أو فعّل واحد من Task Manager، وسكربت بيطبع الجديد بس (الاسم اللي مش في الملف القديم) بـ [[-notin]].`, done: R`من غير أي تغيير السكربت مبيطبعش حاجة، وبعد التغيير بيطبع اسم البرنامج الجديد بس، ولو شلت برنامج بيقولك «اتشال» برضه.` },
+            { lvl: 'سريع', t: R`[[Get-CimInstance Win32_StartupCommand | Group-Object Location | Select-Object Count, Name]]`, done: R`كام برنامج من مفتاح Run بتاع اليوزر (بيبدأ بـ [[HKU\]])، وكام من [[HKLM]]، وكام من فولدر Startup، ومجموعهم بيساوي [[@(Get-CimInstance Win32_StartupCommand).Count]].`, sol: R`~~~powershell
+$all = @(Get-CimInstance Win32_StartupCommand)
+$all | Group-Object Location | Select-Object Count, Name
+'total: ' + $all.Count
+~~~
+
+~~~text الناتج (7.7؛ الـ SID متغيّر)
+Count Name
+----- ----
+    3 HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    9 HKU\S-1-5-21-...\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
+    1 Startup
+total: 13
+~~~
+
+**قراءة الناتج:** ٩ من مفتاح Run بتاع اليوزر (بيبدأ بـ [[HKU\]] ومعاه الـ SID بتاعك، وده نفس [[HKCU]] بس من ناحية WMI)، و ٣ من [[HKLM]] (لكل اليوزرز)، وواحد من فولدر Startup. المجموع ٣ + ٩ + ١ = ١٣ = [[$all.Count]]. في 5.1 نفس الأرقام بس ترتيب المجموعات مختلف (Startup طلعت الأول)، لأن [[Group-Object]] مبيرتبش إلا لو قلتله.
+
+**ليه [[@(...)]]:** لو على جهاز تاني فيه برنامج واحد بس، [[.Count]] من غير [[@()]] كان ممكن يرجع حاجة غلط في 5.1.
+
+**الغلطة الشائعة:** تفتكر إن دي «كل» حاجة بتقوم مع ويندوز: المهام المجدولة والخدمات مش هنا خالص.` },
+            { lvl: 'تطبيق', t: R`استخدم الـ solCode بتاع الدرس ([[StartupApproved\Run]]) وطلّع البرامج اللي «شغالة فعلًا» بس، وقارن العدد بـ Task Manager ← Startup apps (اللي Status بتاعها Enabled).`, done: R`العدد بتاعك قريب من عدد Enabled في Task Manager، وأي برنامج قفلته من هناك مش في لستك، حتى لو [[Win32_StartupCommand]] لسه بيعرضه.`, sol: R`~~~powershell
+$all = @(Get-CimInstance Win32_StartupCommand)
+$approved = @{}
+foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run',
+               'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run',
+               'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder') {
+    $p = Get-ItemProperty $k -ErrorAction SilentlyContinue
+    if ($p) { foreach ($prop in $p.PSObject.Properties | Where-Object Name -notlike 'PS*') { $approved[$prop.Name] = ($prop.Value[0] % 2 -eq 0) } }
+}
+$enabled = @($all | Where-Object { -not ($approved.ContainsKey($_.Name) -and -not $approved[$_.Name]) })
+'Win32_StartupCommand: ' + $all.Count + '; really enabled: ' + $enabled.Count
+$enabled.Name
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ أسامي البرامج متغيّرة)
+Win32_StartupCommand: 13; really enabled: 8
+LabChat
+LabCloudSync
+LabTabletDriver
+SecurityHealth
+...
+~~~
+
+**ليه بيشتغل:** لما تقفل برنامج من Task Manager ← Startup apps، ويندوز مبيمسحش السطر من مفتاح Run، بيكتب قيمة binary بنفس الاسم في [[StartupApproved]]، وأول بايت فيها رقم زوجي (2 أو 6) = شغال، وفردي (3 أو 7) = مقفول. [[Win32_StartupCommand]] مبيقراش المفتاح ده خالص، فبيعرض الـ ١٣ كلهم. بعد الفلتر فضل ٨، يعني ٥ مقفولين. قارن الرقم ده بعدد Enabled في Task Manager ← Startup apps على جهازك (المقارنة بالشاشة نفسها ماتعملتش هنا عشان التجربة من غير واجهة). البرنامج اللي مالوش قيمة في [[StartupApproved]] خالص بيتحسب شغال، لأن ده معناه إنه عمره ما اتقفل.
+
+**الغلطة الشائعة:** تعدّ القيم المقفولة في [[StartupApproved]] نفسها (كانت ٨ على جهاز التجربة) وتطرحها من ١٣: المفتاح ده فيه بقايا برامج اتشالت من زمان، فالعدد مش هيطابق.` },
+            { lvl: 'تحدي', t: R`لقطة قبل وبعد: احفظ الأسامي في [[startup-before.csv]]، وبعدين سطّب برنامج أو فعّل واحد من Task Manager، وسكربت بيطبع الجديد بس (الاسم اللي مش في الملف القديم) بـ [[-notin]].`, done: R`من غير أي تغيير السكربت مبيطبعش حاجة، وبعد التغيير بيطبع اسم البرنامج الجديد بس، ولو شلت برنامج بيقولك «اتشال» برضه.`, sol: R`~~~powershell
+# مرة: خد اللقطة
+$csvArgs = @{ Encoding = 'utf8' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+Get-CimInstance Win32_StartupCommand | Select-Object Name, Location | Export-Csv .\startup-before.csv @csvArgs
+
+# بعدين (بعد ما تسطّب أو تفعّل حاجة): قارن
+$before = Import-Csv .\startup-before.csv
+$now = @(Get-CimInstance Win32_StartupCommand | Select-Object Name, Location)
+$now    | Where-Object { $_.Name -notin $before.Name } | ForEach-Object { "new:     $($_.Name)" }
+$before | Where-Object { $_.Name -notin $now.Name }    | ForEach-Object { "removed: $($_.Name)" }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+(من غير تغيير: ولا سطر)
+
+(بعد تغيير متمثّل في التجربة: شلنا أول اسم وزوّدنا LabNewApp)
+new:     LabNewApp
+removed: LabChat
+~~~
+
+**ليه بيشتغل:** [[$before.Name]] بيطلع لستة الأسامي كلها من الـ CSV (member enumeration)، و [[-notin]] بيسأل «الاسم ده مش في اللستة دي؟». المقارنة في الاتجاهين: الجديد = في دلوقتي ومش في القديم، واللي اتشال = في القديم ومش في دلوقتي. في التجربة ماسطّبناش حاجة بجد: عملنا نسخة من اللستة الحالية من غيرأول اسم وزوّدنا [[LabNewApp]]، والسكربت طلّع الاتنين بالظبط.
+
+**ليه الـ splat:** في 7 [[-NoTypeInformation]] اتلغى وبيطبع تحذير [[Parameter 'NoTypeInformation' is obsolete]] (اتشاف فعلًا في 7.7)، وفي 5.1 من غيره أول سطر في الملف بيبقى [[#TYPE ...]]. الـ splat بيحطّه في 5.1 بس.
+
+**الغلطة الشائعة:** تقارن في اتجاه واحد بس (الجديد): برنامج اتشال أو اتقفل مش هيظهر خالص، وانت محتاج تعرف الاتنين. ([[Compare-Object $before $now -Property Name]] بيعمل الاتجاهين مع بعض برضه، وعلامة [[=>]] أو [[<=]] بتقولك الاسم موجود في أنهي ناحية.)` },
           ],
           deep: {
             why: R`الجهاز بياخد دقايق بعد الدخول لحد ما يبقى سريع، أو الرام مليانة من غير ما تفتح حاجة، أو أيقونات كتير جنب الساعة. أغلب البرامج بتحط نفسها في الـ startup وقت التسطيب من غير ما تسأل. والأوامر دي بتوريك القايمة كاملة، بما فيها المهام المجدولة اللي Task Manager مش بيعرضها في Startup apps.`,
@@ -1062,9 +1821,58 @@ Disable-PnpDevice -InstanceId "USB\VID_046D&PID_0825\12345678" -Confirm:$false
 Enable-PnpDevice -InstanceId "USB\VID_046D&PID_0825\12345678" -Confirm:$false`,
           try: R`اعرف عندك كام جهاز فيه مشكلة وإيه سببها، ونسخة درايفر كارت الواي فاي وتاريخها.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-PnpDevice -PresentOnly | Group-Object Class | Sort-Object Count -Descending | Select-Object -First 5 Count, Name]]`, done: R`أكبر ٥ أنواع أجهزة ويندوز شايفها عندك، وتقدر تقول كل نوع منهم إيه (Net كروت شبكة، و USB، و System حاجات المذربورد...).` },
-            { lvl: 'تطبيق', t: R`[[Get-NetAdapter | Select-Object Name, InterfaceDescription, DriverVersion, DriverProvider, DriverDate]]، وقارن الواي فاي بالطريقة اللي في الدرس ([[Get-PnpDeviceProperty]]).`, done: R`نفس النسخة ونفس الشركة ونفس التاريخ بالطريقتين، بس [[Get-NetAdapter]] أقصر لكروت الشبكة، و [[Get-PnpDeviceProperty]] شغال لأي جهاز.` },
-            { lvl: 'تحدي', t: R`«إيه اللي اتوصل؟»: احفظ [[InstanceId]] بتاع كل الأجهزة الموجودة، ووصّل فلاشة أو ماوس، وخد تاني، واطبع الجديد بـ [[FriendlyName]] و [[Class]].`, done: R`من غير توصيل مفيش جديد، وبعد التوصيل بيطلع جهاز أو أكتر (الفلاشة ساعات بتطلع كذا سطر: الـ USB نفسه والـ disk والـ volume)، وبعد ما تشيلها وتشغّل بـ [[-PresentOnly]] بتختفي.` },
+            { lvl: 'سريع', t: R`[[Get-PnpDevice -PresentOnly | Group-Object Class | Sort-Object Count -Descending | Select-Object -First 5 Count, Name]]`, done: R`أكبر ٥ أنواع أجهزة ويندوز شايفها عندك، وتقدر تقول كل نوع منهم إيه (Net كروت شبكة، و USB، و System حاجات المذربورد...).`, sol: R`~~~powershell
+Get-PnpDevice -PresentOnly | Group-Object Class | Sort-Object Count -Descending | Select-Object -First 5 Count, Name
+~~~
+
+~~~text الناتج (7.7 و 5.1 نفس الأرقام)
+Count Name
+----- ----
+   73 System
+   22 HIDClass
+   16 Processor
+   16 Net
+   11 SoftwareDevice
+~~~
+
+**قراءة الناتج:** [[System]] = حاجات المذربورد (ساعة النظام، PCI، الـ timers، الـ ACPI)، و [[HIDClass]] = الكيبورد والماوس والتاتش باد وأزرار اللابتوب، و [[Processor]] = نواة المعالج (١٦ سطر = ١٦ thread)، و [[Net]] = كروت الشبكة الحقيقية والافتراضية (Wi-Fi و Bluetooth و VPN و Hyper-V)، و [[SoftwareDevice]] = أجهزة ويندوز بيعملها بالبرامج (زي الصوت عبر Bluetooth).
+
+**ليه [[-PresentOnly]]:** من غيره بيطلع كمان كل جهاز اتوصل قبل كده واتشال (على جهاز التجربة ٢٩٩ بدل ٢١٤).
+
+**الغلطة الشائعة:** تفتكر إن ١٦ في [[Net]] يعني ١٦ كارت شبكة حقيقي: أغلبهم افتراضيين (WAN Miniport وكروت الـ VPN و Hyper-V).` },
+            { lvl: 'تطبيق', t: R`[[Get-NetAdapter | Select-Object Name, InterfaceDescription, DriverVersion, DriverProvider, DriverDate]]، وقارن الواي فاي بالطريقة اللي في الدرس ([[Get-PnpDeviceProperty]]).`, done: R`نفس النسخة ونفس الشركة ونفس التاريخ بالطريقتين، بس [[Get-NetAdapter]] أقصر لكروت الشبكة، و [[Get-PnpDeviceProperty]] شغال لأي جهاز.`, sol: R`~~~powershell
+Get-NetAdapter | Select-Object Name, InterfaceDescription, DriverVersion, DriverProvider, DriverDate
+
+$wifi = Get-NetAdapter -Name Wi-Fi
+$p = Get-PnpDeviceProperty -InstanceId $wifi.PnPDeviceID -KeyName DEVPKEY_Device_DriverVersion, DEVPKEY_Device_DriverProvider, DEVPKEY_Device_DriverDate
+'NetAdapter: ' + $wifi.DriverVersion + ' | ' + $wifi.DriverProvider + ' | ' + $wifi.DriverDate
+'PnpProp:    ' + $p[0].Data + ' | ' + $p[1].Data + ' | ' + $p[2].Data.ToString('yyyy-MM-dd')
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الأرقام متغيّرة)
+NetAdapter: 23.40.0.4 | Intel | 2025-02-10
+PnpProp:    23.40.0.4 | Intel | 2025-02-10
+~~~
+
+**ليه بيشتغل:** [[Get-NetAdapter]] عنده خصائص الـ driver جاهزة بأسامي واضحة، بس لكروت الشبكة بس. [[Get-PnpDeviceProperty]] بيقرا نفس المعلومة من مكانها الأصلي بـ [[DEVPKEY_...]] لأي جهاز (كارت شاشة، صوت، USB). الربط بينهم [[PnPDeviceID]] من [[Get-NetAdapter]] = [[InstanceId]] في الـ PnP. الـ [[DriverDate]] في [[Get-NetAdapter]] نص جاهز، وفي الـ PnP [[DateTime]] فلازم [[.ToString('yyyy-MM-dd')]] عشان يتقارنوا. المقارنة بـ [[-eq]] على النسخة والشركة رجّعت [[True]] للاتنين.
+
+**الغلطة الشائعة:** تكتب [[-Name Wi-Fi]] على جهاز اسم الكارت فيه مختلف (زي [[WLAN]] أو [[Wi-Fi 2]]): شوف الأسامي الأول من السطر الأول.` },
+            { lvl: 'تحدي', t: R`«إيه اللي اتوصل؟»: احفظ [[InstanceId]] بتاع كل الأجهزة الموجودة، ووصّل فلاشة أو ماوس، وخد تاني، واطبع الجديد بـ [[FriendlyName]] و [[Class]].`, done: R`من غير توصيل مفيش جديد، وبعد التوصيل بيطلع جهاز أو أكتر (الفلاشة ساعات بتطلع كذا سطر: الـ USB نفسه والـ disk والـ volume)، وبعد ما تشيلها وتشغّل بـ [[-PresentOnly]] بتختفي.`, sol: R`~~~powershell
+$before = (Get-PnpDevice -PresentOnly).InstanceId
+Read-Host 'Plug the device in, wait 5 seconds, then press Enter'
+$after = Get-PnpDevice -PresentOnly
+$after | Where-Object InstanceId -notin $before | Select-Object FriendlyName, Class
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+(من غير توصيل: ولا سطر؛ في التجربة @(...).Count طلع 0)
+~~~
+
+**ليه بيشتغل:** [[InstanceId]] فريد لكل جهاز (فيه رقم الـ vendor والموديل والسيريال أو مكان التوصيل)، فهو اللي بنقارن بيه مش الاسم: فلاشتين من نفس النوع ليهم نفس الاسم وقيم مختلفة هنا. [[Read-Host]] بيستنّى لحد ما توصّل.
+
+**من التوثيق (التوصيل نفسه):** فلاشة بتطلع عادةً أكتر من سطر: [[USB Mass Storage Device]] في [[USB]]، والديسك نفسه في [[DiskDrive]]، والـ volume في [[Volume]]، وساعات [[WPD]]. ولما تشيلها وتشغّل [[Get-PnpDevice -PresentOnly]] تاني بتختفي، لكن [[Get-PnpDevice]] من غير الـ switch هيفضل يعرضها بـ [[Status]] = [[Unknown]].
+
+**الغلطة الشائعة:** تاخد اللقطة التانية على طول بعد التوصيل: ويندوز بيحتاج ثانية أو اتنين يسطّب الـ driver، فهتلاقي سطر واحد بدل تلاتة.` },
           ],
           flag: "danger",
           deep: {
@@ -1178,7 +1986,7 @@ PCI\VEN_8086&DEV_2723&SUBSYS_00848086&REV_1A\4&120d21cb&0&0012
 ~~~text الناتج
 KeyName                       Data
 -------                       ----
-DEVPKEY_Device_DriverVersion  23.130.1.1
+DEVPKEY_Device_DriverVersion  23.40.0.4
 DEVPKEY_Device_DriverProvider Intel
 DEVPKEY_Device_DriverDate     4/7/2025 2:00:00 AM
 ~~~
@@ -1251,7 +2059,7 @@ Enable-PnpDevice -InstanceId "USB\VID_046D&PID_0825\12345678" -Confirm:$false
           ],
           sol: R`جربت العرض على لابتوبي من غير أدمن. العد طلع [[OK 246]] و [[Error 1]] و [[Degraded 1]]. الـ Error كان [[Camera  Iriun Webcam]] (برنامج بيخلي الموبايل webcam)، و [[Win32_PnPEntity]] قال السبب [[CM_PROB_DISABLED]]، يعني أنا قافله، مش بايظ. والـ Degraded كان [[AMDRyzenMaster Device]].
 
-وكروت الشبكة طلعت 17 كلهم [[OK]]: الحقيقيين ([[Intel(R) Wi-Fi 6 AX200 160MHz]] و [[Realtek PCIe GbE Family Controller]]) ومعاهم كروت افتراضية كتير ([[WAN Miniport]] و TAP بتوع VPN و [[Microsoft Wi-Fi Direct Virtual Adapter]]). ودرايفر الواي فاي طلع [[DriverVersion 23.130.1.1]] و [[DriverProvider Intel]] و [[DriverDate 4/7/2025]]. (مقفلتش أي جهاز وأنا بكتب الدرس.)`,
+وكروت الشبكة طلعت 17 كلهم [[OK]]: الحقيقيين ([[Intel(R) Wi-Fi 6 AX200 160MHz]] و [[Realtek PCIe GbE Family Controller]]) ومعاهم كروت افتراضية كتير ([[WAN Miniport]] و TAP بتوع VPN و [[Microsoft Wi-Fi Direct Virtual Adapter]]). ودرايفر الواي فاي طلع [[DriverVersion 23.40.0.4]] و [[DriverProvider Intel]] و [[DriverDate 4/7/2025]]. (مقفلتش أي جهاز وأنا بكتب الدرس.)`,
           solCode: R`Get-PnpDevice -Status ERROR | Select-Object Class, FriendlyName
 Get-CimInstance Win32_PnPEntity -Filter "ConfigManagerErrorCode <> 0" | Select-Object Name, ConfigManagerErrorCode
 Get-PnpDeviceProperty -InstanceId (Get-NetAdapter -Name "Wi-Fi").PnPDeviceID -KeyName DEVPKEY_Device_DriverVersion, DEVPKEY_Device_DriverDate | Select-Object KeyName, Data`
@@ -1276,9 +2084,90 @@ Get-Counter "\Memory\Available MBytes" -Continuous
 Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" | Select-Object PercentProcessorTime`,
           try: R`افتح حاجة تقيلة (build أو فيديو في المتصفح)، وشغّل السطر التالت، وقارن الأسامي بالسطر الرابع.`,
           practice: [
-            { lvl: 'سريع', t: R`[[(Get-Counter -ListSet Memory).Counter]] ودوّر على Available MBytes.`, done: R`اللستة فيها [[\Memory\Available MBytes]] اللي في المثال. (لو ويندوز بلغة تانية غير الإنجليزي، أسامي الـ counters ممكن تبقى مترجمة، فده أول مكان تدوّر فيه لو المثال طلّع error.)` },
-            { lvl: 'تطبيق', t: R`سجّل المعالج والرام كل ثانيتين لمدة دقيقة: [[Get-Counter "\Processor(_Total)\% Processor Time", "\Memory\Available MBytes" -SampleInterval 2 -MaxSamples 30]]، ولكل sample صف فيه [[Timestamp]] والقيمتين، و [[Export-Csv]].`, done: R`الملف فيه 30 صف بالظبط، والفرق بين كل [[Timestamp]] واللي بعده حوالي ثانيتين، والأرقام مقرّبة مش 15 رقم بعد العلامة.` },
-            { lvl: 'تحدي', t: R`«إنذار رام»: كل ٥ ثواني اقرا Available MBytes، ولو أقل من حد بتحدده اطبع أكبر ٣ برامج بـ [[WorkingSet64]] واعمل [[[console]::Beep(800, 300)]]، ويقف لوحده بعد عدد قرايات.`, done: R`لو الحد أعلى من الرام الفاضية عندك بيطبع الإنذار من أول قراية، ولو أقل مبيطبعش حاجة، والسكربت بيخلص بعد العدد اللي حددته من غير Ctrl+C.` },
+            { lvl: 'سريع', t: R`[[(Get-Counter -ListSet Memory).Counter]] ودوّر على Available MBytes.`, done: R`اللستة فيها [[\Memory\Available MBytes]] اللي في المثال. (لو ويندوز بلغة تانية غير الإنجليزي، أسامي الـ counters ممكن تبقى مترجمة، فده أول مكان تدوّر فيه لو المثال طلّع error.)`, sol: R`~~~powershell
+(Get-Counter -ListSet Memory).Counter | Select-String 'Available'
+(Get-Counter -ListSet Memory).Counter -contains '\Memory\Available MBytes'
+~~~
+
+~~~text الناتج (7.7 و 5.1، ويندوز إنجليزي)
+\Memory\Available Bytes
+\Memory\Available KBytes
+\Memory\Available MBytes
+True
+~~~
+
+**ليه بيشتغل:** [[-ListSet Memory]] بيرجّع وصف المجموعة، و [[.Counter]] فيها مسارات كل الـ counters اللي تقدر تبعتها لـ [[Get-Counter]] بالظبط زي ما هي. [[-contains]] على اللستة كلها رجّع [[True]]، يعني المسار اللي في المثال موجود بالحرف.
+
+**الغلطة الشائعة:** تنسخ مثال من النت فيه [[\Memory\Available MB]] أو [[Available Mbytes]] بحرف مختلف وتفتكر الأمر بايظ: المسار لازم يطابق اللستة. وعلى ويندوز بلغة تانية الأسامي بتبقى مترجمة، فده أول مكان تدوّر فيه.` },
+            { lvl: 'تطبيق', t: R`سجّل المعالج والرام كل ثانيتين لمدة دقيقة: [[Get-Counter "\Processor(_Total)\% Processor Time", "\Memory\Available MBytes" -SampleInterval 2 -MaxSamples 30]]، ولكل sample صف فيه [[Timestamp]] والقيمتين، و [[Export-Csv]].`, done: R`الملف فيه 30 صف بالظبط، والفرق بين كل [[Timestamp]] واللي بعده حوالي ثانيتين، والأرقام مقرّبة مش 15 رقم بعد العلامة.`, sol: R`~~~powershell
+$csvArgs = @{ Path = '.\perf.csv'; Encoding = 'utf8' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+Get-Counter '\Processor(_Total)\% Processor Time', '\Memory\Available MBytes' -SampleInterval 2 -MaxSamples 30 |
+    ForEach-Object {
+        [pscustomobject]@{
+            Time   = $_.Timestamp.ToString('HH:mm:ss')
+            CPU    = [math]::Round($_.CounterSamples[0].CookedValue, 1)
+            FreeMB = [math]::Round($_.CounterSamples[1].CookedValue)
+        }
+    } | Export-Csv @csvArgs
+
+$r = Import-Csv .\perf.csv
+'rows: ' + $r.Count
+Get-Content .\perf.csv -TotalCount 3
+~~~
+
+~~~text الناتج (7.7، دقيقة كاملة؛ الأوقات والأرقام متغيّرة)
+rows: 30
+"Time","CPU","FreeMB"
+"13:40:20","14.6","11232"
+"13:40:22","13","11204"
+~~~
+
+**ليه بيشتغل:** [[-SampleInterval 2 -MaxSamples 30]] = ٣٠ قراية بينهم ثانيتين، يعني دقيقة. كل قراية فيها [[CounterSamples]] بنفس ترتيب الـ counters اللي بعتّها، فـ [[[0]]] المعالج و [[[1]]] الرام. اتقاس الفرق بين كل [[Time]] واللي بعده: ٢ ثانية في الـ ٢٩ فرق كلهم.
+
+**ليه [[[math]::Round]]:** [[CookedValue]] للمعالج بيطلع حاجة زي [[14.6364017108626]] (اتشافت فعلًا)، والـ CSV كان هيتملي أرقام طويلة.
+
+**الغلطة الشائعة:** تعمل [[Export-Csv]] على ناتج [[Get-Counter]] على طول من غير [[pscustomobject]]: الملف بيطلع بأعمدة [[Readings]] و [[Timestamp]] و [[CounterSamples]]، والقيمة في [[Readings]] نص طويل على كذا سطر فيه اسم الجهاز ومسار الـ counter والرقم مع بعض (اتجرب في الاتنين)، فـ Excel مش هيعرف يرسمه.` },
+            { lvl: 'تحدي', t: R`«إنذار رام»: كل ٥ ثواني اقرا Available MBytes، ولو أقل من حد بتحدده اطبع أكبر ٣ برامج بـ [[WorkingSet64]] واعمل [[[console]::Beep(800, 300)]]، ويقف لوحده بعد عدد قرايات.`, done: R`لو الحد أعلى من الرام الفاضية عندك بيطبع الإنذار من أول قراية، ولو أقل مبيطبعش حاجة، والسكربت بيخلص بعد العدد اللي حددته من غير Ctrl+C.`, sol: R`~~~powershell
+# ram-alarm.ps1
+param([int]$MinFreeMB = 2000, [int]$Every = 5, [int]$Times = 3, [switch]$Silent)
+for ($i = 1; $i -le $Times; $i++) {
+    $free = [math]::Round((Get-Counter '\Memory\Available MBytes').CounterSamples[0].CookedValue)
+    if ($free -lt $MinFreeMB) {
+        "[$i] RAM ALARM: $free MB free (limit $MinFreeMB)"
+        Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 3 |
+            ForEach-Object { '    {0,-20} {1,6:N0} MB' -f $_.ProcessName, ($_.WorkingSet64 / 1MB) }
+        if (-not $Silent) { [console]::Beep(800, 300) }
+    } else { "[$i] ok: $free MB free" }
+    if ($i -lt $Times) { Start-Sleep -Seconds $Every }
+}
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\ram-alarm.ps1 -MinFreeMB 999999 -Every 1 -Times 2 -Silent
+pwsh -NoProfile -File .\ram-alarm.ps1 -MinFreeMB 1 -Every 1 -Times 2 -Silent
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الأرقام وأسامي البرامج متغيّرة)
+[1] RAM ALARM: 11204 MB free (limit 999999)
+    Memory Compression    3,021 MB
+    labbrowser            1,229 MB
+    labeditor               864 MB
+[2] RAM ALARM: 11180 MB free (limit 999999)
+    Memory Compression    3,074 MB
+    labbrowser            1,229 MB
+    labeditor               865 MB
+[1] ok: 11236 MB free
+[2] ok: 11198 MB free
+~~~
+
+**ليه بيشتغل:** الحد العالي (٩٩٩٩٩٩) أكبر من أي رام فاضية، فالإنذار طلع من أول قراية، والحد ١ ماطلّعش حاجة. [[for]] بعدد محدد بيخلي السكربت يخلص لوحده من غير Ctrl+C، و [[if ($i -lt $Times)]] بيمنع آخر انتظار مالوش لازمة. [[{0,-20}]] بيحجز ٢٠ حرف للاسم ناحية الشمال، و [[{1,6:N0}]] ٦ خانات للرقم بفاصلة الآلاف.
+
+**[[-Silent]]:** التجربة اتعملت بيه عشان [[Beep]] بيطلع صوت من السماعات. الصوت نفسه من التوثيق: [[[console]::Beep(800, 300)]] = ٨٠٠ هرتز لمدة ٣٠٠ ملي ثانية.
+
+**[[Memory Compression]]:** ده process حقيقي بتاع ويندوز بيشيل صفحات الرام المضغوطة، فطبيعي يطلع الأول. الرام اللي فيه لسه رام مستخدمة.
+
+**الغلطة الشائعة:** [[while ($true)]] من غير عدد: السكربت عمره ما هيخلص لو اشتغل من Task Scheduler، وهيفضل شغال لحد ما حد يقتله.` },
           ],
           deep: {
             why: R`المروحة شغالة على الآخر والجهاز بطيء، وعايز تعرف مين السبب من غير ما تفتح Task Manager، أو عايز تسجّل الاستهلاك وقت build أو test عشان تقارن قبل وبعد تعديل، أو سكربت يحذّرك لو الرام قربت تخلص.`,
@@ -1483,9 +2372,81 @@ Get-WinEvent -FilterHashtable @{ LogName = "System"; Level = 1, 2; StartTime = (
 Get-WinEvent -LogName Security -MaxEvents 5`,
           try: R`اعرف آخر مرة جهازك اتقفل وليه (1074)، وآخر مرة قفل فجأة (41)، وإيه أكتر حاجة بتطلّع أخطاء من امبارح.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 6005 } -MaxEvents 5 | Select-Object TimeCreated]] (6005 معناه «خدمة Event Log بدأت»، يعني الويندوز قام).`, done: R`آخر ٥ مرات الجهاز قام، الأحدث فوق، من غير أدمن. وتقدر تقول منها الجهاز بيتعمله restart كل قد إيه.` },
-            { lvl: 'تطبيق', t: R`ملخص أخطاء آخر ٧ أيام: [[Level = 2]] و [[StartTime = (Get-Date).AddDays(-7)]] في الـ FilterHashtable، و [[Group-Object ProviderName, Id]]، وأكتر ١٠ في [[errors.csv]].`, done: R`CSV فيه Count و Name، وأول صف أكتر واحد بيطلّع errors، ومجموع Count كله بيساوي عدد الأحداث من نفس الفلتر من غير Group.` },
-            { lvl: 'تحدي', t: R`function [[Get-ShutdownHistory]]: بترجع القفل آخر ٣٠ يوم (1074 = مطلوب، و 41 و 6008 = فجأة) مترتب، وفيه عمود Type، ومن غير ولا سطر أحمر لما مفيش أحداث.`, done: R`فلتر بـ Id مش موجود (زي [[99999]]) لوحده بيطلّع [[No events were found that match the specified selection criteria.]] و الـ ID بتاعه أوله [[NoMatchingEventsFound]]، و function بتاعتك في الحالة دي بترجع فاضي من غير error. و [[-LogName Security]] من نافذة عادية بيطلع [[Attempted to perform an unauthorized operation.]]، فمتدورش هناك من غير أدمن.` },
+            { lvl: 'سريع', t: R`[[Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 6005 } -MaxEvents 5 | Select-Object TimeCreated]] (6005 معناه «خدمة Event Log بدأت»، يعني الويندوز قام).`, done: R`آخر ٥ مرات الجهاز قام، الأحدث فوق، من غير أدمن. وتقدر تقول منها الجهاز بيتعمله restart كل قد إيه.`, sol: R`~~~powershell
+Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 6005 } -MaxEvents 5 | Select-Object TimeCreated
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ التواريخ متغيّرة)
+TimeCreated
+-----------
+12/22/2026 9:14:03 AM
+12/21/2026 8:52:41 AM
+12/20/2026 10:03:17 AM
+12/19/2026 9:30:55 AM
+12/18/2026 8:47:12 AM
+~~~
+
+**ليه بيشتغل:** [[FilterHashtable]] بيخلّي ويندوز نفسه يفلتر جوه اللوج ويرجّع الأحداث اللي رقمها 6005 بس، فالأمر سريع حتى لو اللوج فيه عشرات الآلاف. [[-MaxEvents 5]] بياخد أول ٥، و [[Get-WinEvent]] بيقرا من الأحدث للأقدم افتراضيًا، فالأحدث فوق (اتأكدنا: أول سطر تاريخه أكبر من آخر سطر). من الناتج ده الجهاز بيقوم مرة كل يوم الصبح، يعني بيتقفل بالليل.
+
+**الغلطة الشائعة:** [[Get-WinEvent -LogName System | Where-Object Id -eq 6005]]: بيقرا اللوج كله لـ PowerShell ويفلتر بعدين. في التجربة اتقاس بـ [[Measure-Command]]: الـ FilterHashtable خد ٠.٠٩ ثانية، و [[Where-Object]] خد ٠.٩ في 7.7 و ١.٥ في 5.1، والفرق بيكبر كل ما اللوج يكبر.` },
+            { lvl: 'تطبيق', t: R`ملخص أخطاء آخر ٧ أيام: [[Level = 2]] و [[StartTime = (Get-Date).AddDays(-7)]] في الـ FilterHashtable، و [[Group-Object ProviderName, Id]]، وأكتر ١٠ في [[errors.csv]].`, done: R`CSV فيه Count و Name، وأول صف أكتر واحد بيطلّع errors، ومجموع Count كله بيساوي عدد الأحداث من نفس الفلتر من غير Group.`, sol: R`~~~powershell
+$f = @{ LogName = 'System'; Level = 2; StartTime = (Get-Date).AddDays(-7) }
+$ev = @(Get-WinEvent -FilterHashtable $f -ErrorAction SilentlyContinue)
+$csvArgs = @{ Path = '.\errors.csv'; Encoding = 'utf8' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+$ev | Group-Object ProviderName, Id | Sort-Object Count -Descending | Select-Object -First 10 Count, Name | Export-Csv @csvArgs
+
+'errors 7d: ' + $ev.Count
+'sum of groups: ' + ($ev | Group-Object ProviderName, Id | Measure-Object Count -Sum).Sum
+Import-Csv .\errors.csv | Select-Object -First 5
+~~~
+
+~~~text الناتج (7.7)
+errors 7d: 146
+sum of groups: 146
+
+Count Name
+----- ----
+60    Microsoft-Windows-DistributedCOM, 10010
+24    Microsoft-Windows-Windows Firewall With Advanced Security, 2042
+24    Service Control Manager, 7000
+15    Service Control Manager, 7023
+4     Service Control Manager, 7009
+~~~
+
+**قراءة الناتج:** [[Level = 2]] = Error (1 = Critical، 3 = Warning). أكتر حاجة DCOM 10010 (برنامج ماسجّلش نفسه في الوقت، شائع جدًا وغالبًا مش مشكلة)، و Service Control Manager 7000 و 7023 (خدمة فشلت تقوم أو وقفت بـ error). مجموع كل المجموعات ١٤٦ = عدد الأحداث، يعني مفيش حدث ضاع في التجميع. الملف فيه عمودين [[Count]] و [[Name]] و ١٠ صفوف. في 5.1 نفس الأرقام بس المجموعات اللي عددها متساوي (٢٤ و ٢٤) ممكن تطلع بترتيب مختلف.
+
+**ليه [[-ErrorAction SilentlyContinue]]:** لو مفيش ولا error في الأسبوع، [[Get-WinEvent]] بيطلع error «No events were found» بدل ما يرجّع فاضي.
+
+**الغلطة الشائعة:** تعمل [[Group-Object Id]] بس: رقم 7000 مثلًا ممكن ييجي من كذا provider بمعاني مختلفة، فالاسم والرقم مع بعض هما اللي بيعرّفوا الحدث.` },
+            { lvl: 'تحدي', t: R`function [[Get-ShutdownHistory]]: بترجع القفل آخر ٣٠ يوم (1074 = مطلوب، و 41 و 6008 = فجأة) مترتب، وفيه عمود Type، ومن غير ولا سطر أحمر لما مفيش أحداث.`, done: R`فلتر بـ Id مش موجود (زي [[99999]]) لوحده بيطلّع [[No events were found that match the specified selection criteria.]] و الـ ID بتاعه أوله [[NoMatchingEventsFound]]، و function بتاعتك في الحالة دي بترجع فاضي من غير error. و [[-LogName Security]] من نافذة عادية بيطلع [[Attempted to perform an unauthorized operation.]]، فمتدورش هناك من غير أدمن.`, sol: R`~~~powershell
+function Get-ShutdownHistory([int]$Days = 30) {
+    $types = @{ 1074 = 'requested'; 41 = 'unexpected'; 6008 = 'unexpected' }
+    Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 1074, 41, 6008; StartTime = (Get-Date).AddDays(-$Days) } -ErrorAction SilentlyContinue |
+        Sort-Object TimeCreated -Descending |
+        Select-Object TimeCreated, Id, @{ n = 'Type'; e = { $types[$_.Id] } }
+}
+
+$h = @(Get-ShutdownHistory)
+'rows: ' + $h.Count + '; ' + (($h | Group-Object Type | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ' ')
+try { Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 99999 } -ErrorAction Stop } catch { $_.Exception.Message; $_.FullyQualifiedErrorId }
+'no events -> rows: ' + @(Get-ShutdownHistory -Days 0).Count
+try { Get-WinEvent -LogName Security -MaxEvents 1 -ErrorAction Stop } catch { $_.Exception.Message }
+~~~
+
+~~~text الناتج (7.7 و 5.1، من نافذة عادية)
+rows: 61; requested=55 unexpected=6
+No events were found that match the specified selection criteria.
+NoMatchingEventsFound,Microsoft.PowerShell.Commands.GetWinEventCommand
+no events -> rows: 0
+Attempted to perform an unauthorized operation.
+~~~
+
+**ليه بيشتغل:** [[Id = 1074, 41, 6008]] في الـ FilterHashtable بيقبل لستة، فالـ ٣ أنواع بييجوا في طلب واحد. الـ hashtable [[$types]] بيحوّل الرقم لنوع، والعمود المحسوب [[@{ n = 'Type'; e = {...} }]] بيضيفه لكل سطر. و [[-ErrorAction SilentlyContinue]] جوه الـ function هو اللي بيخلي «مفيش أحداث» ترجع فاضي (٠ صف) بدل الأحمر اللي طلع من الأمر لوحده بـ Id 99999.
+
+**قراءة الناتج:** ٥٥ قفل مطلوب و ٦ قفل فجأة في ٣٠ يوم: الـ ٦ دول يستاهلوا تبص عليهم (فصل كهربا؟ تهنيج؟). ولوج Security مقفول على غير الأدمن، فأي حاجة عن تسجيل الدخول محتاجة Terminal أدمن.
+
+**الغلطة الشائعة:** تحط [[-ErrorAction SilentlyContinue]] على ناداية الـ function بدل جواها: كده كل اللي بيستخدمها لازم يفتكر يحطه.` },
           ],
           deep: {
             why: R`صحيت لقيت الجهاز عامل restart والشغل اللي كان مفتوح راح، أو الجهاز بيقفل فجأة كل كام يوم، أو برنامج بيقع ومش عارف ليه. Event Log فيه الإجابة غالبًا، بس Event Viewer تقيل وصعب تدوّر فيه، والفلتر بالأرقام بيوصلك في ثانية.`,
@@ -1677,9 +2638,84 @@ $password | Set-Clipboard
 [math]::Round($length * [math]::Log($chars.Length, 2), 1)`,
           try: R`اعمل باسورد 24 حرف وحطه في الحافظة، والصقه في Notepad واتأكد من طوله. وجرب [[Get-Random -Maximum 100 -SetSeed 23]] تلات مرات.`,
           practice: [
-            { lvl: 'سريع', t: R`توكن hex عشوائي في 7: [[[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(16))]]، وشغّل نفس السطر في 5.1.`, done: R`في 7 بيطلع ٣٢ حرف من [[0-9]] و [[A-F]] ومختلف كل مرة. وفي 5.1 بيطلع [[does not contain a method named 'GetBytes']]، والبديل اللي شغال في الاتنين: [[$b = New-Object byte[] 16]] وبعدين [[[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)]]، والبايتات بتتملي جوه [[$b]].` },
-            { lvl: 'تطبيق', t: R`function [[New-Password -Length 16]] بتضمن حرف كابيتال وحرف سمول ورقم ورمز على الأقل (بتعيد التوليد لحد ما الأربعة يتحققوا)، واختبرها ١٠٠ مرة.`, done: R`[[1..100 | ForEach-Object { New-Password }]] كلهم طولهم 16، وكلهم بيعدّوا [[-cmatch '[A-Z]']] و [[-cmatch '[a-z]']] و [[-match '\d']] و [[-match '[^A-Za-z0-9]']]، ومفيش اتنين زي بعض.` },
-            { lvl: 'تحدي', t: R`passphrase: اعمل لستة ٢٠٠ كلمة إنجليزي في ملف، واختار ٥ كلمات عشوائية بينهم شرطة، واحسب القوة [[[math]::Log(200, 2) * 5]]، وخلّي السكربت يشتغل في 5.1 و 7 (من غير [[GetInt32]] اللي مش موجود في 5.1).`, done: R`الناتج ٥ كلمات بينهم [[-]]، والقوة حوالي [[38.2]] bit (أقل من باسورد 20 حرف بتاع الدرس بكتير، فزوّد كلمات لو هتستخدمها لحاجة مهمة)، ونفس الملف بيشتغل في [[powershell]] و [[pwsh]] من غير error.` },
+            { lvl: 'سريع', t: R`توكن hex عشوائي في 7: [[[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(16))]]، وشغّل نفس السطر في 5.1.`, done: R`في 7 بيطلع ٣٢ حرف من [[0-9]] و [[A-F]] ومختلف كل مرة. وفي 5.1 بيطلع [[does not contain a method named 'GetBytes']]، والبديل اللي شغال في الاتنين: [[$b = New-Object byte[] 16]] وبعدين [[[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)]]، والبايتات بتتملي جوه [[$b]].`, sol: R`~~~powershell
+# pwsh 7
+[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(16))
+
+# الطريقة اللي شغالة في الاتنين
+$b = New-Object byte[] 16
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+($b | ForEach-Object { '{0:X2}' -f $_ }) -join ''
+~~~
+
+~~~text الناتج (7.7؛ القيم عشوائية)
+9F04C2E17A3B55D08E6A1C4F2B7D9031
+5C1E8A02F7D4B6930A1E2C3D4F5A6B7C
+~~~
+
+~~~text الناتج (5.1)
+Method invocation failed because [System.Security.Cryptography.RandomNumberGenerator] does not contain a method named 'GetBytes'.
+3A7F0E92C1D54B6802E9A1F3C7B5D480
+~~~
+
+**ليه بيشتغل:** في .NET الجديد (اللي تحت pwsh 7) فيه method static اسمها [[GetBytes(16)]] بترجّع ١٦ بايت جاهزين، و [[[Convert]::ToHexString]] بيحوّلهم لـ ٣٢ حرف hex. في 5.1 (.NET Framework) الاتنين مش موجودين. البديل: تعمل array فاضي بنفسك ([[New-Object byte[] 16]])، و [[Create()]] بيدّيك مولّد، و [[.GetBytes($b)]] بيملا الـ array اللي اديته (مبيرجّعش حاجة)، و [[{0:X2}]] بيكتب كل بايت حرفين hex كابيتال. اتأكدنا إن الناتج ٣٢ حرف ومطابق [[^[0-9A-F]{32}$]] في الاتنين.
+
+**الغلطة الشائعة:** [[Get-Random]] للتوكنات: مش مولّد آمن للتشفير (ممكن يتخمّن لو حد عرف الـ seed)، والـ RNG ده معمول للحاجات دي بالظبط.` },
+            { lvl: 'تطبيق', t: R`function [[New-Password -Length 16]] بتضمن حرف كابيتال وحرف سمول ورقم ورمز على الأقل (بتعيد التوليد لحد ما الأربعة يتحققوا)، واختبرها ١٠٠ مرة.`, done: R`[[1..100 | ForEach-Object { New-Password }]] كلهم طولهم 16، وكلهم بيعدّوا [[-cmatch '[A-Z]']] و [[-cmatch '[a-z]']] و [[-match '\d']] و [[-match '[^A-Za-z0-9]']]، ومفيش اتنين زي بعض.`, sol: R`~~~powershell
+function New-Password([ValidateRange(8, 128)][int]$Length = 16) {
+    $chars = [char[]]'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+?'
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    $buf = New-Object byte[] 4
+    do {
+        $pw = -join (1..$Length | ForEach-Object { $rng.GetBytes($buf); $chars[[BitConverter]::ToUInt32($buf, 0) % $chars.Length] })
+    } until ($pw -cmatch '[A-Z]' -and $pw -cmatch '[a-z]' -and $pw -match '\d' -and $pw -match '[^A-Za-z0-9]')
+    $pw
+}
+
+$all = 1..100 | ForEach-Object { New-Password }
+'len16=' + @($all | Where-Object Length -eq 16).Count +
+' upper=' + @($all | Where-Object { $_ -cmatch '[A-Z]' }).Count +
+' lower=' + @($all | Where-Object { $_ -cmatch '[a-z]' }).Count +
+' digit=' + @($all | Where-Object { $_ -match '\d' }).Count +
+' symbol=' + @($all | Where-Object { $_ -match '[^A-Za-z0-9]' }).Count +
+' unique=' + @($all | Sort-Object -Unique -CaseSensitive).Count
+New-Password -Length 5
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+len16=100 upper=100 lower=100 digit=100 symbol=100 unique=100
+Cannot validate argument on parameter 'Length'. The 5 argument is less than the minimum allowed range of 8. Supply an argument that is greater than or equal to 8 and then try the command again.
+~~~
+
+**ليه بيشتغل:** كل حرف = ٤ بايت عشوائيين يتحولوا لرقم ([[ToUInt32]]) وناخد باقي القسمة على عدد الحروف. [[do { } until (...)]] بيولّد باسورد كامل ويعيد لو ناقصه نوع، فالـ ١٠٠ كلهم فيهم الأربع أنواع. [[-cmatch]] (case-sensitive) ضروري للكابيتال والسمول، لأن [[-match]] لوحده مبيفرقش فـ [[[A-Z]]] هيطابق أي حرف. الحروف اللي بتتلخبط ([[0]] و [[O]] و [[l]] و [[1]] و [[I]]) متشالة من اللستة. و [[Sort-Object -Unique -CaseSensitive]] عشان [[aB]] و [[Ab]] يتحسبوا اتنين.
+
+**الغلطة الشائعة:** تختار نوع من كل حاجة في أول ٤ أماكن وتكمّل عشوائي: كده الباسورد دايمًا بيبدأ بنفس الترتيب، وده بيسهّل التخمين.` },
+            { lvl: 'تحدي', t: R`passphrase: اعمل لستة ٢٠٠ كلمة إنجليزي في ملف، واختار ٥ كلمات عشوائية بينهم شرطة، واحسب القوة [[[math]::Log(200, 2) * 5]]، وخلّي السكربت يشتغل في 5.1 و 7 (من غير [[GetInt32]] اللي مش موجود في 5.1).`, done: R`الناتج ٥ كلمات بينهم [[-]]، والقوة حوالي [[38.2]] bit (أقل من باسورد 20 حرف بتاع الدرس بكتير، فزوّد كلمات لو هتستخدمها لحاجة مهمة)، ونفس الملف بيشتغل في [[powershell]] و [[pwsh]] من غير error.`, sol: R`~~~powershell
+# passphrase.ps1
+param([string]$WordFile = (Join-Path $PWD 'words.txt'), [int]$Count = 5)
+$words = @(Get-Content $WordFile | Where-Object { $_.Trim() })
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$buf = New-Object byte[] 4
+$pick = foreach ($i in 1..$Count) { $rng.GetBytes($buf); $words[[BitConverter]::ToUInt32($buf, 0) % $words.Count] }
+$pick -join '-'
+'strength: {0:N1} bits' -f ([math]::Log($words.Count, 2) * $Count)
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\passphrase.ps1 -WordFile .\words.txt
+powershell -NoProfile -File .\passphrase.ps1 -WordFile .\words.txt
+~~~
+
+~~~text الناتج (7.7 ثم 5.1؛ التجربة كانت بملف فيه ٢٠٠ كلمة، والكلمات هنا أمثلة)
+orange-river-pocket-window-silver
+strength: 38.2 bits
+garden-lemon-ticket-cloud-marble
+strength: 38.2 bits
+~~~
+
+**ليه بيشتغل:** [[GetInt32]] مش موجود في 5.1، فبنستخدم نفس طريقة التمرين اللي فات: ٤ بايت → [[ToUInt32]] → باقي القسمة على عدد الكلمات. [[Where-Object { $_.Trim() }]] بيشيل السطور الفاضية من الملف عشان متطلعش «كلمة فاضية». القوة: كل كلمة من ٢٠٠ = [[log2(200)]] ≈ ٧.٦٤ bit، و ٥ كلمات ≈ ٣٨.٢. باسورد ٢٠ حرف من ٧٠ رمز ≈ ١٢٢ bit، يعني أقوى بكتير؛ عشان كده الـ passphrase محتاجة لستة كلمات أكبر (٧٧٧٦ كلمة = ١٢.٩ bit للكلمة) أو كلمات أكتر.
+
+**الغلطة الشائعة:** تختار الكلمات بنفسك «عشوائي» من دماغك: الناس بتختار كلمات متوقعة، والحساب بتاع الـ bits بيبقى كدب.` },
           ],
           deep: {
             why: R`باسورد لحساب أدمن local (درس Get-LocalUser / New-LocalUser)، أو لقاعدة بيانات أو API key في ملف .env، أو لواي فاي الضيوف. الباسوردات اللي البني آدم بيختارها بتتخمّن، والمولّدات العادية ممكن تتوقع. ده بيدّيك باسورد عشوائي بجد من غير ما تفتح موقع.`,

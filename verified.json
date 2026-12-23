@@ -14880,9 +14880,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1 (read-only + -WhatIf from a non-admin window; docs: real create/disable/remove/add)"
  },
  "ps|Checkpoint-Computer": {
-  "hash": "f7ed647ae0b1",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "42cf341e0d05",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin)"
  },
  "ps|Compare-Object": {
   "hash": "9241c2326d25",
@@ -14945,9 +14945,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Format-Volume / Clear-Disk": {
-  "hash": "0068d9b3b024",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "93c8b1c742e3",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin)"
  },
  "ps|Get-Acl / Set-Acl": {
   "hash": "fb9ada09cb17",
@@ -14960,9 +14960,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: alias-before-function section + Test-FunctionName drill: pwsh-7.7 + powershell-5.1 (rest as before)"
  },
  "ps|Get-BitLockerVolume": {
-  "hash": "628557bfc2b5",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "648c80eefb04",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin)"
  },
  "ps|Get-ChildItem": {
   "hash": "e5cc822fe1d5",
@@ -15000,9 +15000,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-Counter": {
-  "hash": "7472a6e3a274",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "08f4e9881fff",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Get-Credential و الأسرار": {
   "hash": "c2252b584779",
@@ -15035,9 +15035,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-MpComputerStatus": {
-  "hash": "af3ecf1e74ae",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "1ed71707cd6f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin read/refusal parts and -WhatIf/ContainsKey checks run; docs: Format-Volume/Clear-Disk real wipe, BitLocker admin view, Update-MpSignature/Start-MpScan, Checkpoint-Computer real run, Get-ComputerRestorePoint as admin)"
  },
  "ps|Get-NetAdapter": {
   "hash": "2a1a23e81f2d",
@@ -15065,14 +15065,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-PhysicalDisk": {
-  "hash": "46bbe364b044",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "2417bb4d9442",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Get-PnpDevice": {
-  "hash": "05b1180040b6",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "6f30e9583d92",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Get-Process / Stop-Process": {
   "hash": "caff6e8544c3",
@@ -15085,9 +15085,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-WinEvent": {
-  "hash": "777ecf539764",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "472b81e23609",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Gradle daemon disappeared: الرام فاضية والـ commit خلصان": {
   "hash": "6fff00d1a090",
@@ -15205,9 +15205,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|RandomNumberGenerator (password)": {
-  "hash": "2485d5fd81e6",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "3360298cd488",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Register-ObjectEvent -Action": {
   "hash": "d2cfca36aa19",
@@ -15380,9 +15380,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Win32_StartupCommand": {
-  "hash": "8f15c86426cf",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "1e6eea6316fd",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (non-admin; drills+projects run; reliability-counter temperature as admin from docs; plugging a device from docs; Beep run with -Silent)"
  },
  "ps|Write-Host والـ output": {
   "hash": "0d2f23a5ed1c",
