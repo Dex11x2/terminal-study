@@ -9169,6 +9169,11 @@
   "date": "2026-12-20",
   "on": "windows git-bash 2.56, ubuntu-24.04 git 2.43, docs: GitHub refs/pull push, GitLab -o"
  },
+ "git|git push | tail -1 قال Everything up-to-date والـ push فشل": {
+  "hash": "dc2ac27cf601",
+  "date": "2026-12-22",
+  "on": "Git Bash on Windows (git 2.56.1, Node 24 lab server returning 408/cut); pwsh 7.7.1 and PowerShell 5.1 for LASTEXITCODE; dash/busybox pipefail in docker ubuntu:24.04 and alpine:3.20"
+ },
  "git|git range-diff": {
   "hash": "8a123885800f",
   "date": "2026-12-20",
@@ -9468,6 +9473,11 @@
   "hash": "fec7bedfbb47",
   "date": "2026-12-20",
   "on": "Windows 11 (Git Bash, pwsh 7, PowerShell 5.1) + ubuntu:24.04; fetch-release on a local stand-in for gh; filter-repo path of fix-author: docs"
+ },
+ "git|سكربت انتظار الـ CI قال «عدّى» وهو ماشافش حاجة": {
+  "hash": "17b48aad233a",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, real gh 2.103.2 against a fake GitHub API (GH_HOST=github.localhost); section 4 (runner not acquired) docs + one real GitHub run"
  },
  "git|شغل في المشروع الغلط": {
   "hash": "ac609130c62d",
