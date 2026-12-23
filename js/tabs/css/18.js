@@ -3563,7 +3563,7 @@ grid-template-columns: 250.656px 250.672px 250.672px   (784 − 16 padding − 1
   .sub { border: 0; background: #b45309; color: white; }
 </style>
 <div class="bar"><span>محليات</span><span>رياضة</span><button class="sub">اشترك</button></div>`, checks: [
-              { say: R`الزرار [[align-self: flex-end]] (أو [[end]])`, q: ".sub", style: ["align-self", "flex-end"] },
+              { say: R`الزرار [[align-self: flex-end]] (أو [[end]])`, q: ".sub", style: ["align-self", "flex-end", "flow-end", "end"] },
               { say: R`الباقي لسه [[auto]] (يعني فوق مع الأب)`, q: ".bar span", style: ["align-self", "auto"] }
             ] }, sol: R`~~~live 110 الحل
 <style>
@@ -3576,7 +3576,7 @@ grid-template-columns: 250.656px 250.672px 250.672px   (784 − 16 padding − 1
 
 **هتشوف إيه:** «محليات» و «رياضة» فوق على اليمين، وجنبهم زرار «اشترك» البني نازل في آخر الصف تحت.
 
-**ليه كده:** [[align-self]] على ابن واحد بيغلب [[align-items]] بتاع الأب. [[end]] بتدي نفس النتيجة هنا، بس الشرط مكتوب بـ [[flex-end]] لأننا في flex. **الغلطة الشائعة:** [[justify-self: end]]: ملوش أثر في flex.
+**ليه كده:** [[align-self]] على ابن واحد بيغلب [[align-items]] بتاع الأب. [[end]] بتدي نفس النتيجة هنا، والشرط بيقبل الاتنين. **الغلطة الشائعة:** [[justify-self: end]]: ملوش أثر في flex.
 
 ~~~text القياس من Chrome
 .sub   align-self: flex-end      span   align-self: auto

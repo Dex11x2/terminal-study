@@ -497,7 +497,8 @@ const DRILL_LV = {'سريع': 1, 'تطبيق': 2, 'تحدي': 3};
    has = the match's text holds this; attr = the match has this attribute (and value); src / nosrc = the typed code holds / doesn't hold this text. */
 const workNorm = s => String(s).replace(/\s+/g, ' ').trim();
 /* a CSS condition: style: [property, computed value] (and optional pseudo: "::before") is read with getComputedStyle from `live`,
-   the same code rendered in a hidden frame that runs no scripts; every element q matches has to have that value */
+   the same code rendered in a hidden frame that runs no scripts; every element q matches has to have that value. More values after
+   the first are accepted too: browsers do not all write the same computed value (Chrome 159 says flow-end for flex-end) */
 function workEval(code, checks, live){
   const doc = new DOMParser().parseFromString(liveDoc(code), 'text/html');
   return checks.map(c => {
@@ -509,7 +510,7 @@ function workEval(code, checks, live){
       let le;
       try { le = [...live.querySelectorAll(c.q)]; } catch (e) { return false; }
       if (c.has !== undefined) le = le.filter(e => workNorm(e.textContent).includes(workNorm(c.has)));
-      return le.length > 0 && le.every(e => workNorm(live.defaultView.getComputedStyle(e, c.pseudo || null).getPropertyValue(c.style[0])) === workNorm(c.style[1]));
+      return le.length > 0 && le.every(e => c.style.slice(1).map(workNorm).includes(workNorm(live.defaultView.getComputedStyle(e, c.pseudo || null).getPropertyValue(c.style[0]))));
     }
     let els;
     try { els = [...doc.querySelectorAll(c.q)]; } catch (e) { return false; }

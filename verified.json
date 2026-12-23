@@ -4395,9 +4395,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ صفحة تجربة اتضافت تحت حل تمرين CSS ٢٠ نوفمبر من غير تغيير في الحل"
  },
  "css|CSS variables": {
-  "hash": "58ee013826d3",
-  "date": "2026-11-04",
-  "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ حلول تمارين اتضاف لها عرض حي (view من ملفات الحل أو live للحتة) ٢٠ نوفمبر من غير تغيير في الكود"
+  "hash": "25fce49b1f5c",
+  "date": "2026-12-23",
+  "on": "Chrome 159"
  },
  "css|Constraint Validation API": {
   "hash": "ffa01d455ab1",
@@ -4835,9 +4835,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|linear-gradient و radial-gradient": {
-  "hash": "6f65a9fcb2c2",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values and screenshots); docs: Safari/Firefox, wide-gamut rendering, Forced Colors, EXIF orientation"
+  "hash": "37a252cb1e9f",
+  "date": "2026-12-23",
+  "on": "Chrome 159"
  },
  "css|link rel: icon و manifest و canonical": {
   "hash": "b9e7f7baeaa6",
@@ -4965,9 +4965,9 @@
   "on": "drill solutions run in headless Chrome 156 (playwright-core, CDP, axe 4.14) + Node 24, Tailwind 4.3.4, Vite 8, Lighthouse 13.6 Node API; DevTools UI steps, Google services, GitHub Pages and real screen readers from docs؛ ref اتضاف ٢٠ نوفمبر من غير تغيير في باقي الدرس؛ حلول التمارين بقت ~~~live (عرض حي) ٢٠ نوفمبر من غير تغيير في الكود؛ حلول تمارين اتضاف لها عرض حي (view من ملفات الحل أو live للحتة) ٢٠ نوفمبر من غير تغيير في الكود"
  },
  "css|place-items و align-self": {
-  "hash": "5ba58c5d0b16",
-  "date": "2026-11-19",
-  "on": "Chrome 157 headless on Windows 11 (computed values, rects, screenshots), W3C CSS validator; docs: DevTools UI steps, touch behaviour, other browsers"
+  "hash": "fb14ce2bc273",
+  "date": "2026-12-23",
+  "on": "Chrome 159"
  },
  "css|popover و popovertarget": {
   "hash": "2fee972c889d",
@@ -11145,9 +11145,9 @@
   "on": "Chrome 158 via Playwright on local node:http servers (geolocation/permission overrides), Node 24.22"
  },
  "js|addEventListener": {
-  "hash": "f36f8823c174",
-  "date": "2026-11-21",
-  "on": "Windows, Node 24.22 (sols re-run), Chrome 157 via Playwright on a local node:http server for the DOM pages"
+  "hash": "bddec6b48da7",
+  "date": "2026-12-23",
+  "on": "Chrome 159"
  },
  "js|arguments object": {
   "hash": "d524f0802d6b",

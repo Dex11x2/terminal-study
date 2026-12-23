@@ -2473,6 +2473,7 @@ render();
           ref: [
             { t: "MDN: EventTarget.addEventListener()", url: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener" },
             { t: "MDN: EventTarget.removeEventListener()", url: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/removeEventListener" },
+            { t: "MDN: Event.isTrusted", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/isTrusted" },
             { t: "MDN: Element input event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/input_event" },
             { t: "MDN: Event.stopPropagation()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/stopPropagation" },
             { t: "MDN: Event.preventDefault()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Event/preventDefault" },
@@ -2596,6 +2597,35 @@ ab string
 ~~~
 
 [[e.target]] هو الـ input، و [[.value]] اللي مكتوب فيه، ونوعها دايمًا string حتى لو كتبت أرقام. أما [[change]] فبتشتغل مرة لما تخرج من الـ input بعد ما غيّرته.
+
+---
+
+## ٧. [[isTrusted]]: مين اللي داس، المستخدم ولا الكود؟
+
+الكود يقدر يدوس على زرار بـ [[el.click()]]. وكل حدث معاه [[e.isTrusted]]: بـ [[true]] لو المتصفح هو اللي عمله، و [[false]] لو سكريبت الصفحة هو اللي عمله.
+
+~~~js تجربة
+btn.addEventListener("click", (e) => console.log("click", e.isTrusted));
+box.addEventListener("change", (e) => console.log("change", e.isTrusted));
+
+btn.click();                             // من الكود
+box.click();                             // checkbox من الكود
+box.dispatchEvent(new Event("change"));  // حدث معمول بالإيد
+~~~
+
+~~~text الناتج
+click false
+change true
+change false
+~~~
+
+وبعدها دوسنا على الزرار بالماوس، فطلع [[click true]].
+
+السطر التاني هو المفاجأة: [[box.click()]] من الكود، بس المتصفح نفسه هو اللي غيّر العلامة وبعت [[change]]، فطلعت [[true]]. يعني [[isTrusted]] مش دليل أكيد إن فيه إنسان داس.
+
+**حالة:** زرار في لعبة بيدّي 10 نقط، وجواه [[if (!e.isTrusted) return]]. الاختبار بيدوس بـ [[btn.click()]] والنقط فاضلة صفر، فشكله إن الزرار بايظ. اللي عمل الاختبار بص على الـ handler قبل ما يغيّر فيه، ولقى الشرط. الزرار سليم والاختبار هو اللي غلط. الحل: الاختبار يدوس ضغطة حقيقية، زي [[page.click("#btn")]] في Playwright، وطلعت [[true]]. والحل اللي اترفض: نشيل الشرط من الكود عشان الاختبار ينجح.
+
+**مش حماية:** اللي معاه الصفحة يقدر يغيّر كودها. أي نقط أو فلوس ليها قيمة تتحسب على السيرفر.
 
 ---
 
