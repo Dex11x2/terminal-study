@@ -59,7 +59,7 @@ Usage: hello [-v] [-h]
 $ shellcheck ~/bin/hello && echo "shellcheck: clean"
 shellcheck: clean
 $ mkdir -p ~/lab/tmpcheck; TMPDIR=~/lab/tmpcheck hello -v; ls -A ~/lab/tmpcheck | wc -l
-work dir: /home/ali/lab/tmpcheck/tmp.gW2FInDMQA
+work dir: /home/ali/lab/tmpcheck/tmp.FlpBFMcde2
 hello ran
 0
 $ sed -i 's/^echo "hello ran/cp \/nosuch "$WORK"\n&/' ~/bin/hello; grep -n nosuch ~/bin/hello
@@ -85,7 +85,21 @@ exit=2
 - **[[-v]] حقيقية:** من غيرها كل فروع الـ case كانت بتعمل exit، و shellcheck قال إن [[shift]] مش بيتوصله (SC2317). كده القالب فيه مثال option بتكمّل اللوب.
 - **فحص الاسم بـ [[=~]]، و [[-e $DEST]] قبل الكتابة:** عمره ما بيكتب فوق سكربت موجود.
 
-**الغلطة اللي حصلت (في تشغيلة قبل التصليح):** أول نسخة من القالب كان فيها [[-h]] بس، و shellcheck طلّع [[SC2317 (info): Command appears to be unreachable]] على shift، فالشرط «مبيطلّعش تحذيرات» مكانش متحقق. الحل كان option حقيقية بتعدّي على shift.` },
+**الغلطة اللي حصلت:** أول نسخة من القالب كان فيها [[-h]] بس، و shellcheck طلّع info على shift والكود 1، فالشرط «مبيطلّعش تحذيرات» مكانش متحقق:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر، new-script.v1 = القالب القديم من غير -v)
+$ HOME=~/oldbin bash new-script.v1 hello > /dev/null; shellcheck ~/oldbin/bin/hello; echo "exit=$?"
+
+In /home/ali/oldbin/bin/hello line 20:
+  shift
+  ^---^ SC2317 (info): Command appears to be unreachable. Check usage (or ignore if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2317 -- Command appears to be unreachable...
+exit=1
+~~~
+
+الحل كان option حقيقية بتعدّي على shift.` },
         { lvl: 'صغير', t: R`حط القيمة دي في الـ config`, what: R`[[set-key.sh FILE KEY VALUE]]: لو KEY موجود يبدّل قيمته، ولو لأ يزوّده (درس ٥)، والكتابة في ملف [[mktemp]] جنب الأصلي و [[chmod --reference]] و [[mv]] (درس ٣)، فالملف عمره ما يبقى نص مكتوب.`, done: R`٣ تشغيلات بنفس القيمة: [[grep -c '^KEY=' FILE]] بيطبع 1 و [[md5sum]] بعد التانية والتالتة زي ما هو. و [[stat -c %a FILE]] قبل وبعد نفس الرقم. ومفيش ملفات [[FILE.*]] فاضلة حتى لو قفلته بـ Ctrl+C في النص.`, sol: R`~~~bash set-key.sh
 #!/usr/bin/env bash
 # set-key.sh FILE KEY VALUE: KEY=VALUE in FILE (replace the line if KEY is there, else add it). Never leaves FILE half-written.
@@ -289,24 +303,24 @@ echo "verified $OUT"
 ~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ site فيه index.html و img/logo.png بـ 20 كيلو عشوائي و "my notes.txt"؛ BREAK=1 بيقص الأرشيف قبل الفحص)
 $ ls /tmp | wc -l; for i in 1 2 3; do bash backup-verify.sh ~/lab/site; sleep 1; done
 0
-verified /home/ali/backups/site-2026-12-23_22-53-55.tar.gz
-verified /home/ali/backups/site-2026-12-23_22-53-56.tar.gz
-verified /home/ali/backups/site-2026-12-23_22-53-57.tar.gz
+verified /home/ali/backups/site-2026-12-23_23-10-47.tar.gz
+verified /home/ali/backups/site-2026-12-23_23-10-48.tar.gz
+verified /home/ali/backups/site-2026-12-23_23-10-49.tar.gz
 $ cat ~/backups/backup.log; ls ~/backups
-2026-12-23 22:53:55 site-2026-12-23_22-53-55.tar.gz verified (20K), kept 1
-2026-12-23 22:53:56 site-2026-12-23_22-53-56.tar.gz verified (20K), kept 2
-2026-12-23 22:53:57 site-2026-12-23_22-53-57.tar.gz verified (20K), kept 3
+2026-12-23 23:10:47 site-2026-12-23_23-10-47.tar.gz verified (20K), kept 1
+2026-12-23 23:10:48 site-2026-12-23_23-10-48.tar.gz verified (20K), kept 2
+2026-12-23 23:10:49 site-2026-12-23_23-10-49.tar.gz verified (20K), kept 3
 backup.log
-site-2026-12-23_22-53-55.tar.gz
-site-2026-12-23_22-53-56.tar.gz
-site-2026-12-23_22-53-57.tar.gz
+site-2026-12-23_23-10-47.tar.gz
+site-2026-12-23_23-10-48.tar.gz
+site-2026-12-23_23-10-49.tar.gz
 $ ls ~/backups/*.tar.gz > before.txt; BREAK=1 bash backup-verify.sh ~/lab/site; echo "exit=$?"
 
-gzip: /home/ali/backups/site-2026-12-23_22-53-58.tar.gz: unexpected end of file
+gzip: /home/ali/backups/site-2026-12-23_23-10-50.tar.gz: unexpected end of file
 exit=1
 $ ls ~/backups/*.tar.gz | diff before.txt - && echo "old backups all there"; tail -n 1 ~/backups/backup.log; ls /tmp | wc -l
 old backups all there
-2026-12-23 22:53:58 site-2026-12-23_22-53-58.tar.gz FAILED at line 20
+2026-12-23 23:10:50 site-2026-12-23_23-10-50.tar.gz FAILED at line 20
 0
 $ for i in 1 2 3; do bash backup-verify.sh ~/lab/site > /dev/null; sleep 1; done; ls ~/backups/*.tar.gz | wc -l
 5
@@ -373,43 +387,43 @@ exit $fail
 
 ~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04 في container مش على جهازك، يوزر ali ليه sudo من غير باسورد؛ EXTRA_PKGS=nosuch-pkg عشان خطوة بايظة)
 $ bash provision.sh; echo "exit=$?"
-2026-12-23 22:54:01 ok      package curl
-2026-12-23 22:54:01 changed user myapp
-2026-12-23 22:54:02 changed dir /opt/myapp
-2026-12-23 22:54:02 changed dir /var/log/myapp
-2026-12-23 22:54:02 changed /opt/myapp/app.conf
-2026-12-23 22:54:02 changed /etc/hosts line
-2026-12-23 22:54:02 check ok   user myapp exists
-2026-12-23 22:54:02 check ok   /var/log/myapp is myapp 750
-2026-12-23 22:54:02 check ok   app.conf readable by myapp
-2026-12-23 22:54:02 check ok   db.internal resolves
+2026-12-23 23:10:53 ok      package curl
+2026-12-23 23:10:53 changed user myapp
+2026-12-23 23:10:53 changed dir /opt/myapp
+2026-12-23 23:10:53 changed dir /var/log/myapp
+2026-12-23 23:10:53 changed /opt/myapp/app.conf
+2026-12-23 23:10:53 changed /etc/hosts line
+2026-12-23 23:10:53 check ok   user myapp exists
+2026-12-23 23:10:53 check ok   /var/log/myapp is myapp 750
+2026-12-23 23:10:53 check ok   app.conf readable by myapp
+2026-12-23 23:10:53 check ok   db.internal resolves
 exit=0
 $ bash provision.sh; echo "exit=$?"
-2026-12-23 22:54:02 ok      package curl
-2026-12-23 22:54:02 ok      user myapp
-2026-12-23 22:54:02 ok      dir /opt/myapp
-2026-12-23 22:54:02 ok      dir /var/log/myapp
-2026-12-23 22:54:02 ok      /opt/myapp/app.conf
-2026-12-23 22:54:02 ok      /etc/hosts line
-2026-12-23 22:54:02 check ok   user myapp exists
-2026-12-23 22:54:02 check ok   /var/log/myapp is myapp 750
-2026-12-23 22:54:02 check ok   app.conf readable by myapp
-2026-12-23 22:54:02 check ok   db.internal resolves
+2026-12-23 23:10:53 ok      package curl
+2026-12-23 23:10:53 ok      user myapp
+2026-12-23 23:10:53 ok      dir /opt/myapp
+2026-12-23 23:10:53 ok      dir /var/log/myapp
+2026-12-23 23:10:53 ok      /opt/myapp/app.conf
+2026-12-23 23:10:53 ok      /etc/hosts line
+2026-12-23 23:10:53 check ok   user myapp exists
+2026-12-23 23:10:53 check ok   /var/log/myapp is myapp 750
+2026-12-23 23:10:53 check ok   app.conf readable by myapp
+2026-12-23 23:10:53 check ok   db.internal resolves
 exit=0
 $ grep -c 'db.internal' /etc/hosts; stat -c '%U %a' /var/log/myapp /opt/myapp; sudo ls -l /opt/myapp
 1
 myapp 750
 myapp 750
 total 4
--rw-r----- 1 root myapp 53 Dec 23 22:54 app.conf
+-rw-r----- 1 root myapp 53 Dec 23 23:10 app.conf
 $ EXTRA_PKGS=nosuch-pkg bash provision.sh; echo "exit=$?"
-2026-12-23 22:54:02 ok      package curl
+2026-12-23 23:10:53 ok      package curl
 E: Unable to locate package nosuch-pkg
-2026-12-23 22:54:02 FAILED at line 13: sudo apt-get install -y -q "$pkg" > /dev/null
+2026-12-23 23:10:53 FAILED at line 13: sudo apt-get install -y -q "$pkg" > /dev/null
 exit=100
 $ sudo tail -n 2 /var/log/provision.log
-2026-12-23 22:54:02 ok      package curl
-2026-12-23 22:54:02 FAILED at line 13: sudo apt-get install -y -q "$pkg" > /dev/null
+2026-12-23 23:10:53 ok      package curl
+2026-12-23 23:10:53 FAILED at line 13: sudo apt-get install -y -q "$pkg" > /dev/null
 $ bash provision.sh > /dev/null; echo "exit=$?"; sudo tail -n 10 /var/log/provision.log | grep -c changed; grep -c db.internal /etc/hosts
 exit=0
 0
@@ -486,50 +500,51 @@ exit 1
 ~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ ريبو bare محلي كـ origin، و /var/www/myapp نسخة منه؛ docker هنا سكربت بديل بيشغّل python http.server على 3000، و /health ملف في الريبو؛ v3 بيمسحه فبيبوّظ الـ health)
 $ cd ~/work/myapp && echo "<h1>shop v2</h1>" > index.html && git commit -qam "v2" && git push -q origin main; cd ~/lab/p5
 $ bash deploy-safe.sh main; echo "exit=$?"; curl -s 127.0.0.1:3000/
-[2026-12-23 22:54:02] Deploying main (now at c7d8cb2)
+[2026-12-23 23:10:54] Deploying main (now at 91f9b27)
 app restarted (lab stand-in)
-[2026-12-23 22:54:05] health ok (try 2)
-[2026-12-23 22:54:05] Deploy OK (72faff1)
+[2026-12-23 23:10:56] health ok (try 2)
+[2026-12-23 23:10:56] Deploy OK (bdc4d3e)
 exit=0
 <h1>shop v2</h1>
 $ cd ~/work/myapp && git rm -q health && echo "<h1>shop v3</h1>" > index.html && git commit -qam "v3 (breaks /health)" && git push -q origin main; git log --oneline | head -3; cd ~/lab/p5
-f3e01a2 v3 (breaks /health)
-72faff1 v2
-c7d8cb2 v1
+5972b01 v3 (breaks /health)
+bdc4d3e v2
+91f9b27 v1
 $ bash deploy-safe.sh main; echo "exit=$?"
-[2026-12-23 22:54:05] Deploying main (now at 72faff1)
+[2026-12-23 23:10:56] Deploying main (now at bdc4d3e)
 app restarted (lab stand-in)
-[2026-12-23 22:54:25] health failed after 10 tries
-[2026-12-23 22:54:25] rolling back to 72faff1
+[2026-12-23 23:11:17] health failed after 10 tries
+[2026-12-23 23:11:17] rolling back to bdc4d3e
 app restarted (lab stand-in)
-[2026-12-23 22:54:28] health ok (try 2)
-[2026-12-23 22:54:28] ROLLED BACK to 72faff1, site is up
+[2026-12-23 23:11:19] health ok (try 2)
+[2026-12-23 23:11:19] ROLLED BACK to bdc4d3e, site is up
 exit=1
 $ git -C /var/www/myapp log --oneline -1; curl -s 127.0.0.1:3000/; grep -c "ROLLED BACK" ~/deploy.log
-72faff1 v2
+bdc4d3e v2
 <h1>shop v2</h1>
 1
-$ APP_DELAY=3 bash deploy-safe.sh main > /dev/null & sleep 0.5; bash deploy-safe.sh main; echo "exit=$?"; wait
-[2026-12-23 22:54:28] another deploy is already running
+$ APP_DELAY=3 bash deploy-safe.sh main > /dev/null & sleep 0.5; bash deploy-safe.sh main; echo "exit=$?"; wait; grep -c "ROLLED BACK" ~/deploy.log
+[2026-12-23 23:11:20] another deploy is already running
 exit=1
+2
 $ bash deploy-safe.sh nosuch; echo "exit=$?"; git -C /var/www/myapp log --oneline -1
-[2026-12-23 22:54:53] no branch 'nosuch' on origin, nothing touched
+[2026-12-23 23:11:44] no branch 'nosuch' on origin, nothing touched
 exit=2
-72faff1 v2
+bdc4d3e v2
 $ DRY=1 bash deploy-safe.sh main; echo "exit=$?"
-[2026-12-23 22:54:53] Deploying main (now at 72faff1) (dry run)
-[2026-12-23 22:54:53] would run: git fetch -q origin
-[2026-12-23 22:54:53] would run: git checkout -q main
-[2026-12-23 22:54:53] would run: git pull -q --ff-only origin main
-[2026-12-23 22:54:53] would run: docker compose up -d --build
-[2026-12-23 22:54:53] dry run, nothing changed
+[2026-12-23 23:11:44] Deploying main (now at bdc4d3e) (dry run)
+[2026-12-23 23:11:44] would run: git fetch -q origin
+[2026-12-23 23:11:44] would run: git checkout -q main
+[2026-12-23 23:11:44] would run: git pull -q --ff-only origin main
+[2026-12-23 23:11:44] would run: docker compose up -d --build
+[2026-12-23 23:11:44] dry run, nothing changed
 exit=0
 ~~~
 
 **هتشوف إيه:**
 - v2 سليم: [[Deploy OK]] والكود 0 والموقع بيرد v2.
 - v3 بيكسر [[/health]]: ١٠ محاولات فشلت (٢٠ ثانية)، وبعدين رجع لـ v2 بنفسه، والـ health نجح، واللوج فيه [[ROLLED BACK]] والكود 1. و [[git log -1]] على v2، والموقع بيرد v2.
-- تشغيلتين مع بعض: التانية قالت [[another deploy is already running]] وخرجت 1. (الأولى اللي في الخلفية حاولت v3 تاني ورجعت تاني، عشان كده [[wait]] خد ٢٥ ثانية.)
+- تشغيلتين مع بعض: التانية قالت [[another deploy is already running]] وخرجت 1. (الأولى اللي في الخلفية نشرت v3 تاني وفشلت ورجعت، عشان كده [[wait]] خد حوالي ٢٥ ثانية، و ROLLED BACK بقت في اللوج مرتين.)
 - branch مش موجود: الكود 2 والـ commit زي ما هو. و [[DRY=1]] طبع الأوامر بس.
 
 **التصميم وليه:**
@@ -707,7 +722,12 @@ grep: /etc/nosuch: No such file or directory
 exit=0
 ~~~
 
-**ليه كده:** الـ exit code بتاع أي pipe هو بتاع آخر أمر فيه. [[wc -l]] نجح وطبع 0، فالـ pipe كله 0 حتى لو grep ملقاش حاجة (كود 1). مع [[pipefail]] الكود بقى أول كود مش صفر من أي أمر في الـ pipe = 1 بتاع grep.
+**ليه كده:** الـ exit code بتاع أي pipe هو بتاع آخر أمر فيه. [[wc -l]] نجح وطبع 0، فالـ pipe كله 0 حتى لو grep ملقاش حاجة (كود 1). مع [[pipefail]] الكود بقى كود آخر أمر فشل في الـ pipe (الأيمن فيهم)، وهنا مفيش غير grep فطلع 1. ولو فيه أكتر من أمر فاشل، الأيمن هو اللي بيكسب:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ set -o pipefail; (exit 3) | (exit 5) | true; echo "exit=$?"; set +o pipefail
+exit=5
+~~~
 
 **الغلطة اللي بتحصل:** التالتة أخطر: الملف مش موجود أصلًا، و grep طبع الغلط وخرج 2، والـ pipe برضه 0. سكربت من غير pipefail هيكمّل على أساس إن «العدد صفر» وهو مقراش حاجة.` },
             { lvl: 'تطبيق', t: R`**دوّر بنفسك:** [[help set]] فيه سطر واحد بس عن [[-e]]، فاقرا الباقي في man bash (عند [[set -e]]، أو صفحة bash(1) على man7.org) واعرف الأوامر اللي [[set -e]] مبيقفش عندها. وجرّب: [[bash -c 'set -e; false || true; echo still']] و [[bash -c 'set -e; f() { false; echo inside; }; if f; then echo ok; fi']].`, done: R`الأولى طبعت [[still]]: أي أمر في [[||]] أو [[&&]] (ما عدا الأخير) أو في شرط [[if]] مش بيوقف. والتانية طبعت [[inside]] و [[ok]]: الدالة اتنادت جوه [[if]] فـ [[-e]] اتقفل جواها كلها. ونفس الدالة لوحدها ([[f; echo after]]) وقفت والكود 1.`, sol: R`~~~bash
@@ -764,9 +784,20 @@ total 3
 exit=0
 ~~~
 
-**ليه كده:** [[(( ))]] بيرجّع 1 لما قيمة الحسبة صفر. [[n++]] بيرجّع القيمة **قبل** الزيادة، وأول مرة كانت 0، فالأمر «فشل» و set -e قفل السكربت قبل أول echo، ومن غير أي رسالة. [[n=$((n + 1))]] أمر تعيين، والتعيين بيرجّع 0 دايمًا، فاللوب كمّل.
+**ليه كده:** [[(( ))]] بيرجّع 1 لما قيمة الحسبة صفر. [[n++]] بيرجّع القيمة **قبل** الزيادة، وأول مرة كانت 0، فالأمر «فشل» و set -e قفل السكربت قبل أول echo، ومن غير أي رسالة. [[n=$((n + 1))]] أمر تعيين مفيهوش [[$( )]]، وده بيرجّع 0 مهما كانت القيمة، فاللوب كمّل. (التعيين اللي فيه [[$( )]] بيرجّع كود الأمر اللي جواه، زي [[x=$(grep -c ...)]] في وحدة المتغيرات.)
 
-**الغلطة الشائعة:** تصلّحها بـ [[((++n))]]. ده بيعدّي هنا لأن القيمة بعد الزيادة 1، بس نفس الفخ بيرجع لو بدأت من -1 أو لو عملت [[((n--))]] لحد صفر. التعيين بـ [[$(( ))]] مفيهوش الفخ ده خالص.` },
+**الغلطة الشائعة:** تصلّحها بـ [[((++n))]]. ده بيعدّي هنا لأن القيمة بعد الزيادة 1، بس نفس الفخ بيرجع لو بدأت من -1، أو لو عملت [[((n--))]] لحد صفر:
+
+~~~text اتشغّل فعلًا (نفس الكونتينر)
+$ bash -c 'set -e; n=-1; ((++n)); echo "after ++n: n=$n"'; echo "exit=$?"
+exit=1
+$ bash -c 'set -e; n=2; while true; do ((n--)); echo "n=$n"; done'; echo "exit=$?"
+n=1
+n=0
+exit=1
+~~~
+
+في التانية [[n--]] رجّع 2 وبعدين 1 (نجاح)، والمرة التالتة رجّع 0 فالسكربت وقف. التعيين بـ [[$(( ))]] مفيهوش الفخ ده خالص.` },
             { lvl: 'تحدي', t: R`**refactor:** سكربت قديم فيه بعد كل أمر سطرين [[if [ $? -ne 0 ]; then exit 1; fi]] (٤ أوامر يعني ٨ سطور فحص). اكتبه بـ [[set -euo pipefail]] في أوله، وسيب رسالة بس للأمر اللي محتاج شرح: [[cp a b || { echo "copy failed" >&2; exit 1; }]].`, done: R`النسخة الجديدة أقصر بحوالي ٨ سطور ([[wc -l]] على الاتنين)، ولما [[a]] مش موجود الاتنين بيقفوا عند نفس الأمر بكود 1، والجديدة بتطبع [[copy failed]]. ولو نسيت فحص في القديم كان هيكمّل، في الجديد مستحيل تنسى.`, sol: R`~~~bash old-copy.sh
 #!/usr/bin/env bash
 mkdir -p out
@@ -1120,8 +1151,8 @@ sleep 30
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، bash تفاعلي على pty؛ الأول في الخلفية بـ &، والتاني في نفس الترمنال، وبعدين fg و Ctrl+C اتبعتت كـ byte 3)
 $ bash lock.sh &
-[1] 91
-$ working (pid 91)
+[1] 99
+$ working (pid 99)
 bash lock.sh; echo "exit=$?"
 already running
 exit=1
@@ -1401,8 +1432,8 @@ f=$(mktemp); d=$(mktemp -d); ls -ld "$f" "$d"; rm -r "$f" "$d"
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali)
 $ f=$(mktemp); d=$(mktemp -d); ls -ld "$f" "$d"; rm -r "$f" "$d"
--rw------- 1 ali ali    0 Dec 23 22:48 /tmp/tmp.GiASA7GhNj
-drwx------ 2 ali ali 4096 Dec 23 22:48 /tmp/tmp.Gysk7pvjkD
+drwx------ 2 ali ali 4096 Dec 23 23:10 /tmp/tmp.5Svst59Z5t
+-rw------- 1 ali ali    0 Dec 23 23:10 /tmp/tmp.P2O16SjoMa
 ~~~
 
 **ليه كده:** mktemp بيعمل الملف بصلاحيات 600 والفولدر 700، باسم عشوائي ([[tmp.XXXXXXXXXX]]) مستحيل حد يخمّنه قبلك. الاسم العشوائي والصلاحيات مع بعض بيمنعوا يوزر تاني إنه يقرا ملفاتك المؤقتة أو يحط لينك مكانها في [[/tmp]].
@@ -1728,7 +1759,7 @@ $ sudo tee /etc/myapp.conf > /dev/null <<EOF
 > EOF
 $ echo "exit=$?"; ls -l /etc/myapp.conf
 exit=0
--rw-r--r-- 1 root root 8 Dec 23 22:48 /etc/myapp.conf
+-rw-r--r-- 1 root root 8 Dec 23 23:10 /etc/myapp.conf
 $ sudo rm /etc/myapp.conf
 ~~~
 
@@ -2005,7 +2036,7 @@ it's a note, and $HOME stays as text
           desc: R`سكربت التجهيز لازم يبقى idempotent: تشغّله مرة أو عشرة والنتيجة واحدة. [[grep -qxF 'السطر' file || echo ...]] بيضيف السطر لو مش موجود بس، و [[mkdir -p]] و [[test -f .env || cp ...]] نفس الفكرة. و [[2>/dev/null || true]] لأمر عادي إنه يفشل (زي مسح container مش موجود) عشان [[set -e]] ميوقفش السكربت.`,
           example: R`LINE='/swapfile none swap sw 0 0'
 grep -qxF "$LINE" /etc/fstab || echo "$LINE" | sudo tee -a /etc/fstab
-mkdir -p ~/backups /opt/myapp/logs
+mkdir -p ~/backups ~/myapp/logs
 test -f .env || cp .env.example .env
 docker stop myapp 2>/dev/null || true
 docker rm myapp 2>/dev/null || true
@@ -2046,7 +2077,7 @@ PORT=8080
 
 ~~~text اتشغّل فعلًا (نفس الكونتينر، ro فولدر صلاحياته 555 فيه c.env بـ PORT=3000)
 $ grep -q '^PORT=' ro/c.env && sed -i 's/^PORT=.*/PORT=8080/' ro/c.env || echo 'PORT=8080' >> ro/c.env; cat ro/c.env
-sed: couldn't open temporary file ro/sediQ83Zm: Permission denied
+sed: couldn't open temporary file ro/sedg6mWKi: Permission denied
 PORT=3000
 PORT=8080
 ~~~
@@ -2171,7 +2202,7 @@ run 2 exit=0
 
 ---
 
-## ٣. [[mkdir -p ~/backups /opt/myapp/logs]]
+## ٣. [[mkdir -p ~/backups ~/myapp/logs]]
 
 [[-p]] (parents) بيعمل الفولدرات اللي في النص كمان، ومبيشتكيش لو موجود:
 
@@ -2256,7 +2287,7 @@ three
           lines: [
             "السطر اللي عايزه يتضاف في [[/etc/fstab]]، في متغير عشان نستخدم نفس النص بالظبط في الفحص وفي الإضافة. لو كتبته مرتين وغيّرت حرف في واحدة، الفحص مش هيلاقيه وهيضيفه تاني.",
             "[[grep -q]] بيدوّر من غير ما يطبع ويرجّع نجاح أو فشل بس، و [[-x]] لازم السطر كله يطابق، و [[-F]] النص حرفي مش regex. لو السطر مش موجود، [[||]] تنفذ اللي بعدها: [[echo]] بيبعت السطر لـ [[sudo tee -a]] اللي بيضيفه في آخر الملف كـ root. ولو موجود محصلش حاجة، فتشغيل السكربت عشر مرات بيسيب سطر واحد بس.",
-            "[[-p]] بيعمل الفولدرات وأي فولدر أب ناقص (زي [[/opt/myapp]])، ومبيشتكيش لو موجودة فعلًا. من غيرها التشغيل التاني كان هيفشل بـ [[File exists]].",
+            "[[-p]] بيعمل الفولدرات وأي فولدر أب ناقص (زي [[~/myapp]])، ومبيشتكيش لو موجودة فعلًا. من غيرها التشغيل التاني كان هيفشل بـ [[File exists]].",
             "[[test -f]] بيسأل «.env موجود كملف؟». لو لأ اعمله من [[.env.example]]، ولو موجود متلمسوش، عشان القيم اللي انت عدّلتها فيه متتمسحش.",
             "وقّف الـ container القديم. لو مش موجود، [[2>/dev/null]] بيخفي رسالة [[No such container]]، و [[|| true]] بيخلي السطر ينجح فـ [[set -e]] ميوقفش السكربت.",
             "امسح الـ container بعد ما وقف، عشان تقدر تعمل واحد جديد بنفس الاسم. ونفس الحماية: الرسالة تتخفي و [[|| true]] يخلي السطر ينجح لو مفيش container أصلًا.",
@@ -2316,7 +2347,7 @@ printf 'example.com\nkey123\n' | bash setup-env.sh
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، setup-env.sh = سكربت الدرس لوحده في فولدر فاضي؛ الباسورد اتخبى في العرض والطول بس اللي ظاهر)
 $ printf 'example.com\nkey123\n' | bash setup-env.sh
 
--rw------- 1 ali ali 78 Dec 23 22:48 .env
+-rw------- 1 ali ali 78 Dec 23 23:10 .env
 $ sed "s/^DB_PASSWORD=.*/DB_PASSWORD=<hidden: $(grep -c . <(grep DB_PASSWORD .env | cut -d= -f2 | fold -w1)) chars>/" .env
 DOMAIN=example.com
 API_KEY=key123
@@ -2325,7 +2356,7 @@ $ printf 'example.com\nkey123\n' | bash setup-env.sh
 .env already exists, not touching it
 ~~~
 
-**ليه كده:** read بيقرا سطر لكل سؤال من الـ pipe: الدومين وبعده الـ key. الأسئلة نفسها مظهرتش لأن [[read -p]] مبيطبعش السؤال لما الإدخال مش ترمنال، والسطر الفاضي ده [[echo]] اللي بعد [[read -s]]. [[umask 077]] جوه [[( )]] خلّى الملف يتعمل [[-rw-------]]، وجوه الأقواس عشان الـ umask ميأثرش على باقي السكربت. والباسورد من [[openssl rand -base64 24]] بعد ما [[tr -d '/+=']] شال الحروف دي (32 حرف). والتشغيلة التانية مبتلمسش الملف.
+**ليه كده:** read بيقرا سطر لكل سؤال من الـ pipe: الدومين وبعده الـ key. الأسئلة نفسها مظهرتش لأن [[read -p]] مبيطبعش السؤال لما الإدخال مش ترمنال، والسطر الفاضي ده [[echo]] اللي بعد [[read -s]]. [[umask 077]] جوه [[( )]] خلّى الملف يتعمل [[-rw-------]]، وجوه الأقواس عشان الـ umask ميأثرش على باقي السكربت. والباسورد من [[openssl rand -base64 24]] (32 حرف) بعد ما [[tr -d '/+=']] شال الحروف دي، فطوله بيختلف من مرة للتانية (31 في التشغيلة دي). والتشغيلة التانية مبتلمسش الملف.
 
 **الغلطة الشائعة:** تعمل الملف الأول وبعدين [[chmod 600]]. بين السطرين الملف بيبقى 644 فيه الباسورد، وأي يوزر على الجهاز يقدر يقراه في اللحظة دي. umask قبل الكتابة بيقفل الثغرة دي (حسب man bash umask، متجرّبش هنا).` },
             { lvl: 'تطبيق', t: R`ضيف [[--force]]: لو .env موجود خد منه نسخة [[.env.bak-$(date +%F_%H-%M)]] بـ cp واعمل واحد جديد.`, done: R`بعد [[--force]] فيه ملف [[.env.bak-...]] بالقيم القديمة، والاتنين [[-rw-------]] (cp بياخد صلاحيات الملف الأصلي). ومن غير --force لسه بيقول already exists.`, sol: R`~~~bash setup-env.sh (الجزء اللي اتغير)
@@ -2348,14 +2379,14 @@ $ printf 'old.example.com\nk1\n' | bash setup-env-force.sh > /dev/null; printf '
 .env already exists, not touching it (use --force to replace it)
 exit=0
 $ printf 'x\ny\n' | bash setup-env-force.sh --force
-old .env saved as .env.bak-2026-12-23_22-48
+old .env saved as .env.bak-2026-12-23_23-10
 
--rw------- 1 ali ali 63 Dec 23 22:48 .env
+-rw------- 1 ali ali 63 Dec 23 23:10 .env
 $ ls -l .env*; grep DOMAIN .env .env.bak-*
--rw------- 1 ali ali 63 Dec 23 22:48 .env
--rw------- 1 ali ali 77 Dec 23 22:48 .env.bak-2026-12-23_22-48
+-rw------- 1 ali ali 63 Dec 23 23:10 .env
+-rw------- 1 ali ali 77 Dec 23 23:10 .env.bak-2026-12-23_23-10
 .env:DOMAIN=x
-.env.bak-2026-12-23_22-48:DOMAIN=old.example.com
+.env.bak-2026-12-23_23-10:DOMAIN=old.example.com
 ~~~
 
 **ليه كده:** من غير [[--force]] لسه بيرفض. معاه بياخد نسخة بالتاريخ والوقت الأول، وبعدين بيعمل الجديد. النسخة [[-rw-------]] لأن cp بيعمل الملف الجديد بصلاحيات الأصلي (600) بعد الـ umask. و [[grep DOMAIN]] بيبين إن القديم فيه old.example.com والجديد فيه x.
@@ -2415,7 +2446,7 @@ ls: cannot access '.env': No such file or directory
 $ printf 'not a domain\nexample.com\nkey123\n' | bash setup-env-ask.sh; echo "exit=$?"
   not valid (1/3)
 
--rw------- 1 ali ali 78 Dec 23 22:48 .env
+-rw------- 1 ali ali 75 Dec 23 23:10 .env
 exit=0
 $ git check-ignore .env; cat .gitignore
 .env
@@ -2423,7 +2454,7 @@ $ git check-ignore .env; cat .gitignore
 $ bash setup-env-ask.sh
 Domain: shop.example.com
 API key: 
--rw------- 1 ali ali 88 Dec 23 22:48 .env
+-rw------- 1 ali ali 91 Dec 23 23:10 .env
 $ grep -c secret-key-42 .env
 1
 ~~~
@@ -2973,7 +3004,7 @@ tar -tzf ~/backups/app-*.tar.gz | head
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، backup.sh سكربت الدرس، app فيه src/index.js و README.md)
 $ bash backup.sh ~/lab/app
-Saved /home/ali/backups/app-2026-12-23_22-48.tar.gz
+Saved /home/ali/backups/app-2026-12-23_23-10.tar.gz
 $ tar -tzf ~/backups/app-*.tar.gz | head
 app/
 app/src/
@@ -2990,14 +3021,14 @@ tar -czf "$DEST/$NAME" --exclude=node_modules --exclude=.git -C "$(dirname "$SRC
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ app فيه node_modules بـ 3 ميجا و .git بنص ميجا بيانات عشوائية؛ before.tgz = نفس الباك أب من غير exclude)
 $ bash backup.sh ~/lab/app > /dev/null; mv ~/backups/app-*.tar.gz ~/backups/before.tgz; bash backup-ex.sh ~/lab/app
-Saved /home/ali/backups/app-2026-12-23_22-48.tar.gz
+Saved /home/ali/backups/app-2026-12-23_23-10.tar.gz
 $ ls -lh ~/backups | tail -n +2; tar -tzf ~/backups/app-*.tar.gz | grep -c node_modules
--rw-r--r-- 1 ali ali  220 Dec 23 22:48 app-2026-12-23_22-48.tar.gz
--rw-r--r-- 1 ali ali 3.4M Dec 23 22:48 before.tgz
+-rw-r--r-- 1 ali ali  220 Dec 23 23:10 app-2026-12-23_23-10.tar.gz
+-rw-r--r-- 1 ali ali 3.4M Dec 23 23:10 before.tgz
 0
 ~~~
 
-**ليه كده:** [[--exclude=PATTERN]] بيشيل أي ملف أو فولدر اسمه بيطابق، في أي عمق. الأرشيف نزل من 3.4M لـ 221 بايت، و [[grep -c node_modules]] صفر. والحاجتين دول بيترجعوا: node_modules بـ [[npm install]] و .git من الريبو.
+**ليه كده:** [[--exclude=PATTERN]] بيشيل أي ملف أو فولدر اسمه بيطابق، في أي عمق. الأرشيف نزل من 3.4M لـ 220 بايت، و [[grep -c node_modules]] صفر. والحاجتين دول بيترجعوا: node_modules بـ [[npm install]] و .git من الريبو.
 
 **الغلطة الشائعة:** تحط [[--exclude]] بعد اسم الفولدر في آخر الأمر. GNU tar بيطبّق الـ exclude على الأسامي اللي بعده بس، فاللي قبله ممكن يدخل كامل (حسب دوكيومنتيشن GNU tar، متجرّبش هنا). خلّيها قبل [[-C]] زي هنا.` },
             { lvl: 'تحدي', t: R`اتأكد إن الباك أب سليم قبل ما تمسح القديم: بعد tar شغّل [[gzip -t]] على الأرشيف، ولو فشل امسحه واخرج 1. وبدل [[-mtime]] سيب آخر ٥ نسخ بالعدد ([[ls -1t ... | tail -n +6]]).`, done: R`أرشيف بوّظته بـ [[truncate -s 100]] بيخلّي [[gzip -t]] يقول [[unexpected end of file]] و exit 1، والسكربت مبيمسحش القديم. وبعد ١٠ باك أبات [[ls ~/backups | wc -l]] بيطبع [[5]] والأحدث هم اللي فاضلين.`, sol: R`~~~bash backup.sh
@@ -3025,14 +3056,14 @@ echo "Saved $DEST/$NAME"
 ~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ BREAK=1 بيبوّظ الأرشيف بـ truncate عشان التجربة)
 $ for i in $(seq 10); do bash backup2.sh ~/lab/app > /dev/null; sleep 1; done; ls ~/backups | wc -l; ls ~/backups
 5
-app-2026-12-23_22-48-38.tar.gz
-app-2026-12-23_22-48-39.tar.gz
-app-2026-12-23_22-48-40.tar.gz
-app-2026-12-23_22-48-41.tar.gz
-app-2026-12-23_22-48-42.tar.gz
+app-2026-12-23_23-10-17.tar.gz
+app-2026-12-23_23-10-18.tar.gz
+app-2026-12-23_23-10-19.tar.gz
+app-2026-12-23_23-10-20.tar.gz
+app-2026-12-23_23-10-21.tar.gz
 $ ls ~/backups > before.txt; BREAK=1 bash backup2.sh ~/lab/app; echo "exit=$?"; ls ~/backups | diff before.txt - && echo "old backups untouched"
 
-gzip: /home/ali/backups/app-2026-12-23_22-48-43.tar.gz: unexpected end of file
+gzip: /home/ali/backups/app-2026-12-23_23-10-23.tar.gz: unexpected end of file
 archive is broken, deleted it, old backups untouched
 exit=1
 old backups untouched
@@ -3243,15 +3274,15 @@ if [ -n "$__{DRY:-}" ]; then log "dry run, nothing changed"; exit 0; fi
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali؛ /var/www/myapp نسخة git من ريبو bare محلي)
 $ git -C /var/www/myapp log -1 --format=%h; DRY=1 bash deploy-dry.sh; git -C /var/www/myapp log -1 --format=%h
-3572756
-[2026-12-23 22:48:44] Deploying main (dry run)
-[2026-12-23 22:48:44] would run: git fetch origin
-[2026-12-23 22:48:44] would run: git checkout main
-[2026-12-23 22:48:44] would run: git pull --ff-only origin main
-[2026-12-23 22:48:44] would run: docker compose up -d --build
-[2026-12-23 22:48:44] would run: docker image prune -f
-[2026-12-23 22:48:44] dry run, nothing changed
-3572756
+6c1b9b3
+[2026-12-23 23:10:31] Deploying main (dry run)
+[2026-12-23 23:10:31] would run: git fetch origin
+[2026-12-23 23:10:31] would run: git checkout main
+[2026-12-23 23:10:31] would run: git pull --ff-only origin main
+[2026-12-23 23:10:31] would run: docker compose up -d --build
+[2026-12-23 23:10:31] would run: docker image prune -f
+[2026-12-23 23:10:31] dry run, nothing changed
+6c1b9b3
 ~~~
 
 **ليه كده:** [[run]] بتاخد الأمر كـ arguments. في DRY بتطبعه بـ [[$*]]، ومن غيره بتنفّذه بـ [[$@]] (كل argument زي ما هو). و [[git log -1]] نفس الـ commit قبل وبعد. وزوّدنا خروج قبل الـ health check، لأن مفيش حاجة اتنشرت عشان تتفحص.
@@ -3264,13 +3295,13 @@ tail -n 2 ~/deploy.log
 
 ~~~text اتشغّل فعلًا (ubuntu:24.04، يوزر ali، deploy.sh سكربت الدرس، deploy.log فاضي في الأول)
 $ bash deploy.sh nosuch; echo "exit=$?"
-[2026-12-23 22:48:44] Deploying nosuch
+[2026-12-23 23:10:31] Deploying nosuch
 error: pathspec 'nosuch' did not match any file(s) known to git
-[2026-12-23 22:48:44] Deploy FAILED at line 14
+[2026-12-23 23:10:31] Deploy FAILED at line 14
 exit=1
 $ tail -n 2 ~/deploy.log; ls /tmp/app.pid 2>&1
-[2026-12-23 22:48:44] Deploying nosuch
-[2026-12-23 22:48:44] Deploy FAILED at line 14
+[2026-12-23 23:10:31] Deploying nosuch
+[2026-12-23 23:10:31] Deploy FAILED at line 14
 ls: cannot access '/tmp/app.pid': No such file or directory
 $ grep -n "git checkout" deploy.sh
 14:git checkout "$BRANCH"
@@ -3316,23 +3347,23 @@ exit 1
 
 ~~~text اتشغّل فعلًا: تشغيلة واحدة (ubuntu:24.04، يوزر ali؛ docker هنا سكربت بديل بيشغّل python http.server على 3000 بعد APP_DELAY ثانية، و /health ملف في الريبو)
 $ bash deploy2.sh nosuch; echo "exit=$?"; git -C /var/www/myapp log -1 --format=%h
-[2026-12-23 22:48:44] Deploying nosuch
-[2026-12-23 22:48:44] no branch 'nosuch' on origin, nothing touched
+[2026-12-23 23:10:36] Deploying nosuch
+[2026-12-23 23:10:36] no branch 'nosuch' on origin, nothing touched
 exit=2
-3572756
+6c1b9b3
 $ APP_DELAY=6 bash deploy2.sh main; echo "exit=$?"
-[2026-12-23 22:48:44] Deploying main
+[2026-12-23 23:10:36] Deploying main
 Already on 'main'
 Your branch is up to date with 'origin/main'.
 From /home/ali/remote/myapp
  * branch            main       -> FETCH_HEAD
 Already up to date.
 app restarted (lab stand-in)
-[2026-12-23 22:48:44] health try 1/10 failed, waiting 2s
-[2026-12-23 22:48:46] health try 2/10 failed, waiting 2s
-[2026-12-23 22:48:48] health try 3/10 failed, waiting 2s
-[2026-12-23 22:48:50] health try 4/10 failed, waiting 2s
-[2026-12-23 22:48:52] Deploy OK (health passed on try 5)
+[2026-12-23 23:10:36] health try 1/10 failed, waiting 2s
+[2026-12-23 23:10:38] health try 2/10 failed, waiting 2s
+[2026-12-23 23:10:40] health try 3/10 failed, waiting 2s
+[2026-12-23 23:10:42] health try 4/10 failed, waiting 2s
+[2026-12-23 23:10:44] Deploy OK (health passed on try 5)
 exit=0
 $ curl -s 127.0.0.1:3000/
 <h1>shop v1</h1>

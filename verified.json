@@ -1985,9 +1985,9 @@
   "on": "Git Bash + node:22-alpine with bash (Linux fs, 644 and +x); pwsh 7.7.1"
  },
  "bash|backup.sh": {
-  "hash": "386e90baf83c",
+  "hash": "e5c3470c0a4c",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|bat و eza": {
   "hash": "31ffb3b70caf",
@@ -2095,9 +2095,9 @@
   "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
  },
  "bash|deploy.sh": {
-  "hash": "bae5a2a5ff1b",
+  "hash": "334a2f9603b3",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|df / du": {
   "hash": "92e54b818fda",
@@ -2225,9 +2225,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|grep -q || echo >>": {
-  "hash": "799309f6ab9a",
+  "hash": "9480c8379d3a",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|groupadd و gpasswd": {
   "hash": "0a164f27a582",
@@ -2245,9 +2245,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|heredoc و tee": {
-  "hash": "6e161a63bd5e",
+  "hash": "c76a1cf5ee0c",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|history": {
   "hash": "89d77b4c3de6",
@@ -2360,9 +2360,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|mktemp": {
-  "hash": "d9e7f744e244",
+  "hash": "7219aef78c42",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|mv": {
   "hash": "1cc2f3218f95",
@@ -2457,7 +2457,7 @@
  "bash|preflight.sh": {
   "hash": "3fedeffeb56e",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|printf": {
   "hash": "2ee701c7d2a8",
@@ -2520,9 +2520,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|set -euo pipefail": {
-  "hash": "5a774a28c6fd",
+  "hash": "c0d20b04436c",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|set -x و PS4": {
   "hash": "fb82b1a0a711",
@@ -2540,9 +2540,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|setup-env.sh": {
-  "hash": "6bc9f0740d54",
+  "hash": "7e6ebaeebfc8",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|shellcheck": {
   "hash": "60b8e569ff34",
@@ -2665,9 +2665,9 @@
   "on": "docs: ref URL fixed (checked with curl)"
  },
  "bash|trap": {
-  "hash": "02e3b30d00a5",
+  "hash": "089b6d4fd354",
   "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
+  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|tree": {
   "hash": "1b454f0d1948",
