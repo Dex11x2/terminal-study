@@ -1899,6 +1899,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|--help لأداة مبتعرفهاش ممكن يشغّلها": {
+  "hash": "0fec333dc224",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows, Node 24 (util.parseArgs), bash 5; invented tools"
+ },
  "bash|/etc/hosts": {
   "hash": "821f337bb4e1",
   "date": "2026-10-29",

@@ -1785,7 +1785,242 @@ bash: complete: git: no completion specification
             R`كلمة بعد [[-c]] بتفلتر على الأوامر اللي بتبدأ بيها، وده بالظبط اللي Tab بيعمله لما تكتب [[ch]] وتضغطه. [[sort -u]] بيرتّب ويشيل التكرار، و [[head -8]] أول ٨ بس. مفيد لما تفتكر أول حروف أمر ومش فاكر الباقي.`,
             R`[[-v]] بيطبع أسامي كل المتغيرات المعرّفة في الجلسة دي، العادية ومتغيرات البيئة، مترتبة أبجديًا. و [[head -5]] أول خمسة بس، وغالبًا هتلاقيهم متغيرات bash نفسه زي [[BASH]] و [[BASHOPTS]] لأن الحروف الكبيرة بتيجي الأول.`
           ]
-        }
+        },
+        {
+          cmd: "--help لأداة مبتعرفهاش ممكن يشغّلها",
+          title: "جرّبت node check-all.js --help عشان تعرف الأداة بتعمل إيه، فشغّلت كل الفحوص وكتبت ملفات: الأداة بتعتبر أول argument اسم ومبتعرفش --help. تقرا أولها قبل ما تشغّلها، وتجرّبها في فولدر فاضي، ولما تكتب أداة: --help يطبع الاستخدام ويخرج 0، وأي argument مجهول يخرج 2",
+          learn: R`تعرف إن [[--help]] اتفاق بين الأدوات الكبيرة ([[git]] و [[curl]] و [[ls]])، مش قانون، فسكربت داخلي ممكن يعامله كاسم ويشتغل. قبل ما تشغّل أداة مبتعرفهاش: تقرا أولها ([[head]] و [[grep -n process.argv]] أو [[$1]])، أو تشغّلها في فولدر فاضي وتشوف كتبت إيه ([[find . -newer .start]]). ولما تكتب أداة: [[--help]] و [[-h]] يطبعوا الاستخدام ويخرجوا بـ 0، وأي argument مجهول يطبع الاستخدام على stderr ويخرج بـ 2، من غير ما يعمل أي حاجة.`,
+          out: R`[[node check-all.js --help]] طبع [[checking bash... done]] لحد [[ps]] وكتب ٤ ملفات [[report-*.txt]]. الأداة المصلّحة: [[--help]] ← الاستخدام و [[exit=0]]، و [[--verbose]] و [[gti]] ← [[unknown argument]] و [[exit=2]] ومن غير ملفات.`,
+          desc: R`في المشروع أداة داخلية اسمها [[check-all.js]]. عايز تعرف بتعمل إيه، فكتبت [[node check-all.js --help]] زي ما بتعمل مع أي أمر. بدل ما تطبع طريقة الاستخدام، شغّلت كل الفحوص وكتبت تقارير.
+1. **العَرَض:** [[--help]] شغّل الأداة كلها.
+2. **السبب:** الأداة بتاخد [[process.argv[2]]] كاسم تاب من غير ما تبص عليه. [[--help]] مطابقش أي تاب، والكود بيرجع لـ «كله» لما مفيش تطابق.
+3. **قبل ما تشغّل أداة مش بتاعتك:** [[head -20 tool.js]] و [[grep -n "process.argv" tool.js]] (أو [[$1]] و [[getopts]] في bash، أو [[sys.argv]] و [[argparse]] في Python). أداة فيها [[argparse]] أو [[commander]] أو [[getopts]] غالبًا بتفهم [[--help]]. أداة بتقرا [[argv[2]]] على طول، لأ.
+4. **أو جرّبها في فولدر فاضي:** انسخها هناك، وبعد التشغيل [[find . -newer .start]] بيقولك كتبت إيه.
+5. **لما تكتب أداة:** [[--help]] و [[-h]] = الاستخدام و exit 0. argument مجهول = الاستخدام على stderr و exit 2، وقبل أي شغل.`,
+          example: R`head -5 check-all.js; grep -n "process.argv" check-all.js
+mkdir probe && cp check-all.js probe/ && cd probe && touch .start
+node check-all.js --help > /dev/null; find . -newer .start -type f
+node check-tab.js --help; echo "exit=$?"
+node check-tab.js --verbose; echo "exit=$?"
+case "$__{1:-}" in -h|--help) usage; exit 0 ;; -*) usage >&2; exit 2 ;; esac`,
+          lines: [
+            R`أول سطور الملف (فيها غالبًا تعليق الاستخدام)، وأماكن قراية الـ arguments. هنا: [[const only = process.argv[2];]]: أول argument بيتاخد كما هو، من غير أي فحص لـ [[--help]].`,
+            R`فولدر فاضي، ونسخة من الأداة، وملف [[.start]] كعلامة وقت. أي ملف أحدث منه = الأداة هي اللي كتبته.`,
+            R`[[find . -newer .start -type f]]: الملفات اللي اتعدلت بعد العلامة. هنا ٤ تقارير: الأداة اشتغلت فعلًا.`,
+            R`الأداة المصلّحة: بتطبع الاستخدام وتخرج بـ 0.`,
+            R`argument مجهول: الاستخدام على stderr، و exit 2، ومفيش أي ملف اتكتب.`,
+            R`نفس الفكرة في bash: [[case]] على أول argument قبل أي شغل. [[$__{1:-}]] = فاضي لو مفيش argument (عشان [[set -u]] ميزعقش).`,
+          ],
+          try: R`انسخ [[check-all.js]] لفولدر فاضي وشغّله بـ [[--help]]، و [[find . -newer .start]] بعدها. وبعدين اقرا السطر اللي فيه [[process.argv]] وقول ليه [[--help]] بقى «كل التابات».`,
+          pre: [{ to: "bash/الطريقة: من مهمة لأمر", why: R`[[--help]] و [[man]] للأدوات اللي بتحترم الاتفاق` }, { to: "bash/SYNOPSIS: اقرا سطر الاستخدام", why: R`شكل سطر الاستخدام اللي أداتك هتطبعه` }],
+          mac: ["both", "نفس الكلام. و [[find -newer]] موجود في find بتاع الماك."],
+          teach: R`## ١. الأداة اللي عملت كده
+
+~~~js check-all.js
+// internal tool: node check-all.js [tab]   (runs the checks for one tab, or for all tabs)
+const fs = require('fs');
+const tabs = ['bash', 'git', 'docker', 'ps'];
+const only = process.argv[2];                       // whatever the first argument is
+const list = only ? tabs.filter(t => t.includes(only) || only.includes(t)) : tabs;
+for (const t of (list.length ? list : tabs)) {
+  fs.writeFileSync($__btreport-$__{t}.txt$__bt, $__btchecked $__{t}\n$__bt);
+  console.log($__btchecking $__{t}... done (wrote report-$__{t}.txt)$__bt);
+}
+~~~
+
+~~~text node check-all.js --help; ls report-*
+checking bash... done (wrote report-bash.txt)
+checking git... done (wrote report-git.txt)
+checking docker... done (wrote report-docker.txt)
+checking ps... done (wrote report-ps.txt)
+report-bash.txt
+report-docker.txt
+report-git.txt
+report-ps.txt
+~~~
+
+- [[process.argv[2]]] = أول حاجة بعد اسم الملف، أيًا كانت. [[--help]] بقى «اسم تاب».
+- الفلتر مطابقش حاجة، و [[list.length ? list : tabs]] رجّع **كل** التابات. يعني أي كلمة غلط (حتى [[gti]] بدل [[git]]) بتشغّل كله.
+- هنا الأداة بتكتب تقارير بس. أداة تانية بنفس الشكل ممكن تنشر، أو تمسح، أو تبعت إيميلات.
+
+**الاتفاق مش قانون:** [[git --help]] و [[curl --help]] بيطبعوا مساعدة لأن اللي كتبهم عمل كده. السكربتات الصغيرة الداخلية كتير منها مبيعملش.
+
+## ٢. قبل ما تشغّل: اقرا، أو جرّب في فولدر فاضي
+
+~~~text head -5 check-all.js; grep -n "process.argv" check-all.js
+// internal tool: node check-all.js [tab]   (runs the checks for one tab, or for all tabs)
+const fs = require('fs');
+const tabs = ['bash', 'git', 'docker', 'ps'];
+const only = process.argv[2];                       // whatever the first argument is
+const list = only ? tabs.filter(t => t.includes(only) || only.includes(t)) : tabs;
+4:const only = process.argv[2];                       // whatever the first argument is
+~~~
+
+علامات إن الأداة **مش** هتفهم [[--help]]: قراية [[argv[2]]] أو [[$1]] أو [[sys.argv[1]]] مباشرة، ومفيش كلمة [[help]] ولا [[usage]] في الملف ([[grep -c -i "help\|usage" tool.js]]). وعلامات إنها هتفهم: [[argparse]] (Python)، [[commander]] أو [[yargs]] أو [[parseArgs]] (Node)، [[getopts]] (bash).
+
+ولو الملف كبير ومش فاهمه، شغّله في مكان مايضرّش:
+
+~~~bash
+mkdir probe && cp check-all.js probe/ && cd probe && touch .start
+node check-all.js --help > /dev/null
+find . -newer .start -type f | sort
+~~~
+
+~~~text
+./report-bash.txt
+./report-docker.txt
+./report-git.txt
+./report-ps.txt
+~~~
+
+- [[touch .start]]: ملف وقته «دلوقتي». [[-newer .start]] = أي ملف اتعدل بعده.
+- الطريقة دي بتكشف الملفات اللي جوه الفولدر بس. أداة بتكتب في مسار ثابت ([[~/.config]]، داتابيز، API) مش هتبان هنا: لده الكونتينر ([[docker run --rm]]) هو الفولدر الفاضي الحقيقي.
+- و [[npx some-tool --help]] بينزّل الحزمة **ويشغّل كودها** حتى لو بس عايز المساعدة. اقرا صفحتها الأول.
+
+## ٣. لما تكتب الأداة: --help وأي حاجة مجهولة
+
+~~~js check-tab.js
+// node check-tab.js [tab]   runs the checks for one tab (or all with no argument)
+const fs = require('fs');
+const tabs = ['bash', 'git', 'docker', 'ps'];
+const usage = $__btusage: node check-tab.js [tab]\n  tabs: $__{tabs.join(', ')}\n  no tab = all tabs$__bt;
+const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+const bad = args.filter(a => a.startsWith('-') || !tabs.includes(a));
+if (bad.length || args.length > 1) { console.error($__btunknown argument: $__{bad[0] || args[1]}\n$__{usage}$__bt); process.exit(2); }
+for (const t of args.length ? args : tabs) {
+  fs.writeFileSync($__btreport-$__{t}.txt$__bt, $__btchecked $__{t}\n$__bt);
+  console.log($__btchecking $__{t}... done$__bt);
+}
+~~~
+
+~~~text
+$ node check-tab.js --help; echo "exit=$?"
+usage: node check-tab.js [tab]
+  tabs: bash, git, docker, ps
+  no tab = all tabs
+exit=0
+$ node check-tab.js --verbose; echo "exit=$?"
+unknown argument: --verbose
+usage: node check-tab.js [tab]
+  tabs: bash, git, docker, ps
+  no tab = all tabs
+exit=2
+$ node check-tab.js gti; echo "exit=$?"
+unknown argument: gti
+...
+exit=2
+$ node check-tab.js git; echo "exit=$?"
+checking git... done
+exit=0
+~~~
+
+| الحالة | الصح | ليه |
+|---|---|---|
+| [[--help]] أو [[-h]] | الاستخدام على **stdout**، و exit **0** | المستخدم طلبه، فده نجاح، ويقدر يعمله [[| less]] |
+| argument مجهول أو كتير | الاستخدام على **stderr**، و exit **2** | 2 هو الرقم المتعارف عليه لـ «استخدام غلط» (زي [[grep]] و [[ls]] و [[bash]] نفسه) |
+| الفحص ده | **قبل** أي شغل | أداة تقع في النص بعد ما كتبت نص الملفات أوحش من أداة متشتغلش خالص |
+| مطابقة جزئية ([[includes]]) | لأ: المساواة بس | [[gti]] متشغّلش حاجة. الكلمة الغلط تبقى خطأ مش «كله» |
+
+**وعندنا في المشروع:** [[tools/ci-run.js]] بيقرا أول argument كاسم تاب، فـ [[node tools/ci-run.js --help]] بيشغّل كل الفحوص. محتاج نفس الإصلاح ده (لسه متعملش).
+
+## ٤. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| «هجرّب [[--help]] وأشوف» على أداة مش بتاعتك | ده بالظبط اللي شغّل كل حاجة |
+| «اللي مش تاب معروف = كله» | أي غلطة إملائية بتبقى أكبر تشغيل ممكن |
+| مساعدة بـ exit 1 | السكربتات بتفتكر [[--help]] فشل |`,
+          deep: {
+            why: R`[[--help]] مش حاجة بيفهمها نظام التشغيل، ده نص عادي بيوصل للبرنامج زي أي argument. البرنامج اللي مبيدوّرش عليه بيتعامل معاه كقيمة. والأدوات الصغيرة بتتكتب بسرعة للحالة السعيدة، فأول argument بيتاخد كما هو، والقيمة اللي مش متوقعة بتروح للـ default، والـ default غالبًا «اعمل كله».`,
+            how: R`(١) أداة مش بتاعتك: [[head]] و [[grep -n "argv\|\$1\|getopts\|argparse"]] قبل التشغيل. (٢) مش واضحة: فولدر فاضي و [[touch .start]] و [[find . -newer .start]]، أو [[docker run --rm]] لو ممكن تلمس حاجات بره الفولدر. (٣) أداتك: فحص الـ arguments كلها الأول: [[--help]] ← stdout و 0، مجهول ← stderr و 2، ومساواة مش مطابقة جزئية. (٤) جرّب [[--help]] و [[--bogus]] وكلمة غلط قبل ما تسلّمها.`,
+            when: R`سكربت في [[tools/]] أو [[scripts/]] في مشروع استلمته، أو أداة زميل، أو سكربت نزّلته من issue، أو أي أداة بتكتب أو بتنشر أو بتمسح. وكل مرة تكتب أداة حد تاني هيستخدمها.`,
+            mistakes: R`- [[--help]] على أداة داخلية من غير ما تقرا أولها.
+- [[npx tool --help]] من غير ما تعرف الحزمة.
+- أداة بتعتبر القيمة المجهولة «كله».
+- [[includes]] أو مطابقة جزئية لأسامي.
+- المساعدة على stderr أو بـ exit 1.
+- فحص الـ arguments بعد ما الشغل بدأ.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز بـ Node 24 و bash 5، والأدوات والتابات مخترعة. جملة [[tools/ci-run.js]] من قراية كوده (السطر اللي بيقرا [[process.argv[2]]])، ومتشغّلش بـ [[--help]] عشان ميشغّلش كل الفحوص.`,
+          ref: [
+            { t: "GNU Coding Standards: --help", url: "https://www.gnu.org/prep/standards/html_node/_002d_002dhelp.html" },
+            { t: "Node.js util.parseArgs", url: "https://nodejs.org/api/util.html#utilparseargsconfig" },
+            { t: "Bash manual: getopts", url: "https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html" },
+            { t: "find(1): -newer", url: "https://man7.org/linux/man-pages/man1/find.1.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** في [[check-all.js]]، إيه اللي هيحصل مع [[node check-all.js gi]]؟ ومع [[node check-all.js gti]]؟ ومع [[node check-all.js ""]]؟`, done: R`[[gi]] = git بس، [[gti]] = كله، و [[""]] = كله.`, sol: R`**الإجابة:**
+
+- [[gi]]: [['git'.includes('gi')]] صح، فـ [[git]] بس.
+- [[gti]]: مفيش تاب فيه [[gti]] ولا [[gti]] فيه اسم تاب، فالفلتر فاضي، و [[list.length ? list : tabs]] = **كله**.
+- [[""]]: النص الفاضي falsy، فـ [[only ? … : tabs]] = كله.
+
+يعني غلطة حرف واحد بتشغّل أكبر حاجة. و [[--help]] نفس حالة [[gti]] (اتجرّب في الشرح: ٤ تقارير).` },
+            { lvl: 'تطبيق', t: R`**ابني:** سكربت bash [[backup.sh [-n] DIR]] بينسخ الفولدر لـ [[DIR.bak-YYYYMMDD]]، و [[-n]] dry run. [[-h]]/[[--help]] = الاستخدام و 0، وأي option تاني أو من غير فولدر = الاستخدام على stderr و 2. جرّب الأربع حالات.`, done: R`[[--help]] ← 0، و [[-x]] ← [[unknown option: -x]] و 2، ومن غير arguments ← 2، و [[-n notes]] ← [[would copy notes -> notes.bak-…]] و 0.`, sol: R`~~~bash backup.sh
+#!/usr/bin/env bash
+usage() { echo "usage: backup.sh [-n] DIR   (-n = dry run: print, copy nothing)"; }
+dry=0
+case "$__{1:-}" in
+  -h|--help) usage; exit 0 ;;
+  -n) dry=1; shift ;;
+  -*) echo "unknown option: $1" >&2; usage >&2; exit 2 ;;
+esac
+[ $# -eq 1 ] && [ -d "$1" ] || { usage >&2; exit 2; }
+dest="$1.bak-$(date +%Y%m%d)"
+if [ $dry = 1 ]; then echo "would copy $1 -> $dest"; else cp -r "$1" "$dest" && echo "copied $1 -> $dest"; fi
+~~~
+
+~~~text
+$ bash backup.sh --help
+usage: backup.sh [-n] DIR   (-n = dry run: print, copy nothing)
+exit=0
+$ bash backup.sh -x
+unknown option: -x
+usage: backup.sh [-n] DIR   (-n = dry run: print, copy nothing)
+exit=2
+$ bash backup.sh
+usage: backup.sh [-n] DIR   (-n = dry run: print, copy nothing)
+exit=2
+$ bash backup.sh -n notes
+would copy notes -> notes.bak-20261223
+exit=0
+~~~
+
+- [[case]] قبل أي شغل: الكلمة الغريبة بتوقف السكربت قبل ما ينسخ حاجة.
+- [[-*)]] بعد [[-h]] و [[-n]]: أي option تاني مجهول.
+- [[[ -d "$1" ]]]: الفولدر لازم يكون موجود، وإلا 2.
+- (لأكتر من option استخدم [[getopts]]، وده موجود في درس bash عن المدخلات.)` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من وثائق Node، اكتب [[check-tab.js]] تاني بـ [[util.parseArgs]] بدل الفحص اليدوي، بحيث [[--help]] شغال، و [[--verbose]] مجهول يطلع خطأ. إيه الخطأ اللي [[parseArgs]] بيرميه لوحده مع option مجهول؟`, done: R`[[--help]] بيطبع الاستخدام، و [[--verbose]] بيطلع [[ERR_PARSE_ARGS_UNKNOWN_OPTION]] وانت مسكته وطلعت بـ 2.`, sol: R`~~~js check-tab2.js
+const { parseArgs } = require('util');
+const tabs = ['bash', 'git', 'docker', 'ps'];
+const usage = 'usage: node check-tab2.js [--help] [tab]';
+let a;
+try { a = parseArgs({ options: { help: { type: 'boolean', short: 'h' } }, allowPositionals: true }); }
+catch (e) { console.error(e.code + ': ' + e.message.split('\n')[0] + '\n' + usage); process.exit(2); }
+if (a.values.help) { console.log(usage); process.exit(0); }
+const bad = a.positionals.filter(p => !tabs.includes(p));
+if (bad.length) { console.error('unknown tab: ' + bad[0] + '\n' + usage); process.exit(2); }
+console.log('checking ' + (a.positionals[0] || tabs.join(', ')));
+~~~
+
+~~~text
+$ node check-tab2.js --help; echo "exit=$?"
+usage: node check-tab2.js [--help] [tab]
+exit=0
+$ node check-tab2.js --verbose; echo "exit=$?"
+ERR_PARSE_ARGS_UNKNOWN_OPTION: Unknown option '--verbose'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--verbose"
+usage: node check-tab2.js [--help] [tab]
+exit=2
+$ node check-tab2.js git
+checking git
+~~~
+
+- [[parseArgs]] بيرمي [[ERR_PARSE_ARGS_UNKNOWN_OPTION]] لوحده لأي option مش متعرّف ([[strict: true]] افتراضي)، فمحتاج [[try/catch]] عشان تطلع بـ 2 ورسالة مفهومة بدل stack trace.
+- [[allowPositionals: true]]: من غيرها اسم التاب نفسه هيبقى خطأ.
+- الأسامي اللي مش options (التابات) لسه محتاجة فحصك انت.` },
+          ],
+        },
       ]
     }
 ]);
