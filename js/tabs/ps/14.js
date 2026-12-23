@@ -2163,6 +2163,48 @@ PowerShell بيحفظ الرقم ده في [[$LASTEXITCODE]] بعد كل برن�
 
 ---
 
+## ٤. [[trap]]: الطريقة القديمة لمسك الأخطاء
+
+هتقابل [[trap]] في سكربتات قديمة. هو بلوك بيمسك أي خطأ يقف السكربت في الـ scope اللي هو فيه، من غير ما تحوّط سطر معيّن.
+
+~~~powershell
+function Test-Trap {
+  trap { "trap مسك: $($_.Exception.Message)"; continue }
+  'قبل'
+  1 / $null
+  'بعد (continue كمّل من السطر اللي بعده)'
+}
+Test-Trap
+function Test-TrapBreak {
+  trap { "trap مسك: $($_.Exception.Message)"; break }
+  'قبل'
+  [int]'abc'
+  'بعد'
+}
+try { Test-TrapBreak } catch { "وصل لبرّه: $($_.Exception.GetType().Name)" }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+قبل
+trap مسك: Attempted to divide by zero.
+بعد (continue كمّل من السطر اللي بعده)
+قبل
+trap مسك: Cannot convert value "abc" to type "System.Int32". Error: "The input string 'abc' was not in a correct format."
+وصل لبرّه: RuntimeException
+~~~
+
+في Windows PowerShell 5.1 نفس السطور، والفرق الوحيد في رسالة .NET: [[Error: "Input string was not in a correct format."]].
+
+| آخر كلمة في الـ [[trap]] | اللي بيحصل |
+|---|---|
+| [[continue]] | الخطأ اتبلع، والسكربت كمّل من السطر اللي بعد الغلط ([[بعد]] اتطبع) |
+| [[break]] | الخطأ اترمى تاني لبرّه الـ scope، فالـ [[catch]] اللي برّه مسكه، و [[بعد]] مااتطبعش |
+| ولا حاجة | بيطبع الخطأ ويكمّل، زي [[continue]] بس الخطأ بيظهر |
+
+**في الكود الجديد استخدم [[try / catch]]:** بيبيّن بالظبط أنهي سطور محمية، و [[trap]] بيمسك من أي مكان في الـ scope حتى لو مكتوب في الآخر.
+
+---
+
 ## الخلاصة
 
 | نوع الأمر | بيفشل إزاي | تمسكه بـ |

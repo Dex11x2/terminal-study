@@ -1938,6 +1938,102 @@ Get-Content services.csv
 
 ---
 
+## ٧. [[enum]] و [[class]]: أنواع بتعملها بنفسك
+
+الـ [[PSCustomObject]] بيقبل أي قيمة في أي خاصية. لو عايز PowerShell **يرفض** القيمة الغلط بنفسه، اعمل نوع: [[enum]] لقايمة كلمات ثابتة، و [[class]] لشكل object بخصايص ليها أنواع و methods.
+
+~~~powershell
+enum Level { Low = 1; Medium = 2; High = 3 }
+[Level]::High
+[int][Level]::High
+[Level]'Medium'
+[Level]2
+[enum]::GetNames([Level]) -join ', '
+try { [Level]'Huge' } catch { $_.Exception.Message }
+class Task {
+  [string]$Name
+  [Level]$Level = 'Low'
+  Task([string]$name) { $this.Name = $name }
+  [string] Show() { return "$($this.Name) [$($this.Level)]" }
+}
+$t = [Task]::new('backup')
+$t.Show()
+$t.Level = 'High'
+$t.Show()
+try { $t.Level = 'Huge' } catch { $_.Exception.Message }
+$t | Get-Member -MemberType Property | Select-Object -ExpandProperty Name
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+High
+3
+Medium
+Medium
+Low, Medium, High
+Cannot convert value "Huge" to type "Level". Error: "Unable to match the identifier name Huge to a valid enumerator name. Specify one of the following enumerator names and try again:
+Low, Medium, High"
+backup [Low]
+backup [High]
+Exception setting "Level": "Cannot convert value "Huge" to type "Level". Error: "Unable to match the identifier name Huge to a valid enumerator name. Specify one of the following enumerator names and try again:
+Low, Medium, High""
+Level
+Name
+~~~
+
+| الجزء | بيعمل إيه |
+|---|---|
+| [[enum Level { Low = 1; ... }]] | نوع قيمه كلمات ثابتة، وكل كلمة ليها رقم. [[[Level]'Medium']] و [[[Level]2]] الاتنين بقوا [[Medium]] |
+| [[[enum]::GetNames([Level])]] | يطلّع الكلمات المسموحة، مفيد في رسالة خطأ أو [[ValidateSet]] |
+| [[class Task { }]] | شكل object: كل خاصية بنوعها ([[[string]$Name]]) وقيمة افتراضية لو عايز ([[= 'Low']]) |
+| [[Task([string]$name) { }]] | الـ constructor: بيتنفّذ مع [[[Task]::new('backup')]] |
+| [[[string] Show() { return ... }]] | method: لازم تكتب نوع اللي بترجّعه و [[return]]، وجوهها [[$this]] هو الـ object |
+| [[$t.Level = 'Huge']] | اترفضت بخطأ، لأن الخاصية نوعها [[Level]]. مع PSCustomObject كانت هتتقبل في صمت |
+
+---
+
+## ٨. خاصية على لستة كاملة: member-access enumeration
+
+لو كتبت خاصية على **array**، PowerShell بيجيبها من كل عنصر ويرجّع لستة، من غير ما تكتب لوب.
+
+~~~powershell
+New-Item -ItemType Directory lab -Force | Out-Null
+'a' | Set-Content lab\one.txt; 'bb' | Set-Content lab\two.txt
+$files = Get-ChildItem lab
+$files.GetType().Name
+$files.Name
+$files | ForEach-Object Name
+$files.Length
+$files.Count
+(Get-Item lab\one.txt).Name.Count
+@('a','bb').Length
+@('a','bb').ForEach('Length')
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+Object[]
+one.txt
+two.txt
+one.txt
+two.txt
+2
+2
+1
+2
+1
+2
+~~~
+
+| السطر | طلع | ليه |
+|---|---|---|
+| [[$files.Name]] | الاسمين | [[$files]] نوعه [[Object[]]] ومفيهوش [[Name]]، فـ PowerShell جابها من كل ملف. هي هي [[ForEach-Object Name]] |
+| [[$files.Length]] | [[2]] مش حجم الملفات! | الـ array **نفسها** ليها خاصية [[Length]] (عدد العناصر)، وخاصية اللستة بتكسب. عايز الأحجام: [[$files \| ForEach-Object Length]] |
+| [[(Get-Item ...).Name.Count]] | [[1]] | object واحد مش لستة، و PowerShell بيدّي أي قيمة [[Count]] = [[1]] عشان كودك يشتغل في الحالتين |
+| [[@('a','bb').ForEach('Length')]] | [[1]] و [[2]] | [[.ForEach('اسم')]] بيجيبها من كل عنصر حتى لو الـ array عندها خاصية بنفس الاسم |
+
+القاعدة: member-access enumeration مريحة للقراية السريعة، بس لو اسم الخاصية ممكن يبقى موجود على الـ array نفسها ([[Length]] و [[Count]] و [[Rank]])، استخدم [[ForEach-Object]] أو [[.ForEach()]].
+
+---
+
 ## الخلاصة
 
 | عايز | استخدم |
@@ -3127,6 +3223,35 @@ $r = foreach ($n in 1..5) { $n * 10 }; $r | Select-Object -Last 2
 
 ---
 
+## ٨. [[do { } while]] و [[do { } until]]: اللوب اللي بيلف مرة على الأقل
+
+[[while]] بيسأل الأول، فلو الشرط غلط من البداية مبيلفّش خالص. [[do]] بيلف الأول وبعدين يسأل، فبيتنفّذ مرة على الأقل.
+
+~~~powershell
+$n = 10
+while ($n -lt 3) { "while: $n"; $n++ }
+do { "do-while: $n"; $n++ } while ($n -lt 3)
+$try = 0
+do { $try++; "محاولة $try" } until ($try -ge 3)
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+do-while: 10
+محاولة 1
+محاولة 2
+محاولة 3
+~~~
+
+| اللوب | بيلف طول ما | لو الشرط غلط من الأول |
+|---|---|---|
+| [[while (شرط) { }]] | الشرط صح | مبيلفّش ولا مرة (سطر [[while]] مطبعش حاجة) |
+| [[do { } while (شرط)]] | الشرط صح | بيلف مرة ([[do-while: 10]]) وبعدين يقف |
+| [[do { } until (شرط)]] | الشرط **غلط**، ويقف أول ما يبقى صح | بيلف مرة برضه |
+
+[[until]] مريحة لـ «حاول لحد ما تنجح»: [[do { ... } until ($ok -or $try -ge 3)]]. وخلي بالك إن [[until]] عكس [[while]]: نفس الشرط بيعمل عكس الحاجة.
+
+---
+
 ## الخلاصة
 
 | اللوب | امتى |
@@ -3495,6 +3620,42 @@ $x.Count
 ~~~
 
 [[$x]] فيه حاجتين: الفولدر اللي New-Item رجّعه، و [["done"]]. الحل: [[New-Item ... | Out-Null]] عشان ترمي ناتجه.
+
+---
+
+## ٨. [[[ref]]]: دالة تغيّر متغير بتاع اللي ناداها
+
+الـ parameter العادي بياخد **نسخة** من القيمة. لو عايز الدالة تغيّر المتغير نفسه، ابعته [[[ref]]].
+
+~~~powershell
+function Add-One($x) { $x++ }
+function Add-OneRef([ref]$x) { $x.Value++ }
+$count = 5
+Add-One $count; $count
+Add-OneRef ([ref]$count); $count
+$num = 0
+[int]::TryParse('42', [ref]$num)
+$num
+[int]::TryParse('abc', [ref]$num)
+$num
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و Windows PowerShell 5.1 (نفس السطور)
+5
+6
+True
+42
+False
+0
+~~~
+
+| السطر | ليه |
+|---|---|
+| [[Add-One $count]] | [[$x]] نسخة، فـ [[$count]] فضل [[5]] |
+| [[Add-OneRef ([ref]$count)]] | [[$x]] بقى «عنوان» [[$count]]، وتقرا وتكتب جواه بـ [[.Value]]، فبقى [[6]] |
+| [[[int]::TryParse('42', [ref]$num)]] | methods كتير في .NET بترجّع النتيجة في متغير [[[ref]]]: الـ [[True]] معناه نجح، والرقم في [[$num]] |
+
+الأقواس في [[([ref]$count)]] لازمة: من غيرها PowerShell بيقرا [[[ref]$count]] نص. وفي سكربتاتك، الأوضح إن الدالة **ترجّع** القيمة الجديدة ([[$count = Add-One $count]])، و [[[ref]]] سيبه لـ methods .NET اللي محتاجاه.
 
 ---
 

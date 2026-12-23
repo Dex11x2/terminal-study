@@ -1,4 +1,4 @@
-# منهج PowerShell (ps): 425 من 843 بند متغطي (50٪)
+# منهج PowerShell (ps): 431 من 843 بند متغطي (51٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: PowerShell 7.7 module reference](https://learn.microsoft.com/en-us/powershell/module/)، [Microsoft Learn: about_* (Microsoft.PowerShell.Core/About)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about)، [PowerShell 101](https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction)، [Get-Command على ويندوز 11 (PowerShell 7.7 و 5.1)](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command). الكورس فيه 191 درس. الملف ده بيتولّد بـ `node tools/syllabus.js ps --write`، متعدّلوش بإيدك.
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | cmdlets | 241 | 147 | 67 | 27 | 121 |
 | parameters | 399 | 97 | 70 | 232 | 315 |
-| مواضيع about_* | 112 | 90 | 18 | 4 | 35 |
+| مواضيع about_* | 112 | 96 | 14 | 2 | 35 |
 | المتغيرات التلقائية والـ preference | 48 | 48 | 0 | 0 | 24 |
 | العوامل (operators) | 43 | 43 | 0 | 0 | 1 |
 
@@ -91,9 +91,9 @@
 - **Get-Credential** ناقص: `Get-Credential -Credential`
 - **ConvertTo-Json** مذكور من غير شرح: `ConvertTo-Json -AsArray` (2) `ConvertTo-Json -Compress` (4)
 
-## مواضيع about_*: ناقص 22
+## مواضيع about_*: ناقص 16
 
-- **about_*** ناقص: `about_Member-Access_Enumeration` `about_PSConsoleHostReadLine` `about_Trap` `about_Update_Notifications`. مذكور من غير شرح: `about_Classes` (6) `about_Command_Precedence` (3) `about_Comment_Based_Help` (3) `about_Data_Files` (5) `about_Debuggers` (1) `about_Do` (2) `about_Enum` (12) `about_Functions_Argument_Completion` (3) `about_Language_Keywords` (3) `about_Parsing` (8) `about_PSModulePath` (9) `about_Ref` (7) `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
+- **about_*** ناقص: `about_PSConsoleHostReadLine` `about_Update_Notifications`. مذكور من غير شرح: `about_Command_Precedence` (3) `about_Comment_Based_Help` (3) `about_Data_Files` (5) `about_Debuggers` (1) `about_Functions_Argument_Completion` (3) `about_Language_Keywords` (3) `about_Parsing` (8) `about_PSModulePath` (9) `about_Registry_Provider` (20) `about_Remote_Requirements` (3) `about_Run_With_PowerShell` (2) `about_Signing` (6) `about_Windows_PowerShell_Compatibility` (4) `about_WQL` (5)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
