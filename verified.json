@@ -2100,9 +2100,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|df / du": {
-  "hash": "4cff99ee439e",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "92e54b818fda",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|diff": {
   "hash": "e9cc0fd9babf",
@@ -2630,9 +2630,9 @@
   "on": "ubuntu 24.04 bash 5.2 in docker with real systemd (privileged lab), job control via a pty driver; docs: TimeoutStopSec default, htop keys"
  },
  "bash|tar": {
-  "hash": "8d3c4f94a600",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "966fe99bf83d",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|tcpdump": {
   "hash": "4f95af65afe7",
@@ -2745,9 +2745,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|zip / unzip": {
-  "hash": "54b89249fa42",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "ae4290588ecb",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 container (bash 5.2, coreutils 9.4, tar 1.35, zip 3.0/unzip 6.0, xz); du -d on raw ubuntu:24.04; macOS du/sort from docs"
  },
  "bash|zoxide": {
   "hash": "b8f4aa3bde02",
