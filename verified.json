@@ -2784,6 +2784,11 @@
   "date": "2026-11-03",
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
+ "bash|تحديث ملف بيانات: نزّل وتحقق وبدّل": {
+  "hash": "2c9e2104e426",
+  "date": "2026-12-23",
+  "on": "Git Bash on Windows 11 (curl, md5sum, Node 24 source server on 3412, fake curl in PATH); CRLF script in docker ubuntu:24.04"
+ },
  "bash|سكربت تعديل وقف والنص شكله مطابق": {
   "hash": "5d01ce5c9afd",
   "date": "2026-12-23",

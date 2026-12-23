@@ -2191,6 +2191,227 @@ $ git diff --stat | tail -1
 - الغلطة الشائعة: تحط الـ [[skip]] بعد [[count]]، فالملف اللي اتعدّل يتحسب مشكلة ([[0 times]]) والتشغيل التاني يفشل.` },
           ],
         },
+        {
+          cmd: "تحديث ملف بيانات: نزّل وتحقق وبدّل",
+          title: "سكربت بيحدّث ملف بيانات من مصدر بره (قاعدة دول، أسعار، قايمة): ينزّل لملف مؤقت، ويتأكد إن الجديد سليم قبل ما يلمس القديم، ويبدّل بـ mv في الآخر. وتختبر فشله من غير ما تبوّظ النت: curl مزيّف في PATH بيكتب صفحة HTML مكان البيانات",
+          learn: R`تكتب سكربت «تحقق ثم بدّل»: [[set -euo pipefail]]، و [[curl -fsSL --retry 3 -o "$DEST.download"]] (و [[-f]] يخلّي 404 فشل)، و [[trap 'rm -f "$TMP"' EXIT]]، وبرنامج يفتح الملف الجديد ويسأله سؤال إجابته معروفة، و [[mv -f]] في الآخر بس (تبديل ذري على نفس الـ filesystem). وتختبر طريق الفشل بـ [[curl]] مزيّف في فولدر قبل [[PATH]]، وتثبت بـ [[md5sum]] قبل وبعد إن القديم متلمسش. وتعرف إن سكربت CRLF بيقع على لينكس بـ [[set: pipefail^M: invalid option name]] و [[bash -n]] مبيمسكوش، والحل [[*.sh text eol=lf]] في [[.gitattributes]].`,
+          out: R`بالـ curl المزيّف: [[SyntaxError: Unexpected token '<', "<html><bod"... is not valid JSON]] و [[exit=1]] و [[md5sum]] قبل وبعد [[e6be777d…]] هو هو، ومفيش [[geo.json.download]] فاضل. 404: [[curl: (22) The requested URL returned error: 404]]. النجاح: [[valid: 2026-12 2 ranges]] و [[updated data/geo.json]]. و CRLF على Ubuntu: [[set: pipefail^M: invalid option name]] و [[bash -n exit=0]].`,
+          desc: R`عندك ملف بيانات بيتحدّث من مصدر بره كل أسبوع (قاعدة IP → دولة، جدول أسعار، قايمة). السكربت الساذج: [[curl -o data/geo.json URL]]. لو المصدر رجّع صفحة غلط (502، صفحة login، نص فاضي)، الملف الشغّال اتكتب فوقه بزبالة، والتطبيق وقع.
+1. **نزّل لملف مؤقت جنبه:** [[curl -fsSL --retry 3 -o "$DEST.download"]]. [[-f]] = أي HTTP error يبقى فشل (من غيرها صفحة الـ 404 بتتحفظ عادي).
+2. **اتحقق:** برنامج يفتح الملف الجديد ويسأله سؤال إجابته معروفة (رينج معروف = دولة معروفة). لو فشل، السكربت يخرج والقديم زي ما هو.
+3. **بدّل في الآخر:** [[mv -f "$TMP" "$DEST"]]. على نفس الـ filesystem ده rename واحد: اللي بيقرا الملف بيشوف القديم كله أو الجديد كله، مش نصّه.
+4. **نضّف:** [[trap 'rm -f "$TMP"' EXIT]] يمسح المؤقت في أي حالة.
+5. **اختبر الفشل:** [[curl]] مزيّف في [[fakebin/]] بيكتب HTML مكان [[-o]]، و [[PATH="$PWD/fakebin:$PATH" bash update.sh]]. و [[md5sum]] قبل وبعد.
+6. **على السيرفر:** السكربت لازم LF ([[.gitattributes]])، و cron الـ PATH بتاعه فقير.`,
+          example: R`md5sum data/geo.json
+PATH="$PWD/fakebin:$PATH" bash update.sh; echo "exit=$?"
+md5sum data/geo.json
+GEO_URL=http://127.0.0.1:3412/nope.json bash update.sh; echo "exit=$?"
+bash update.sh
+printf '*.sh text eol=lf\n' >> .gitattributes`,
+          lines: [
+            R`بصمة الملف الشغّال قبل أي حاجة، عشان تقارن بعدين.`,
+            R`[[PATH="$PWD/fakebin:$PATH"]] للأمر ده بس: الشيل بيدوّر على [[curl]] في [[fakebin]] الأول، فبيلاقي المزيّف. السكربت نفسه متغيّرش.`,
+            R`نفس البصمة = الملف القديم متلمسش رغم الفشل.`,
+            R`[[GEO_URL]] متغير بيغيّر المصدر لرابط مش موجود: [[curl -f]] بيفشل بـ 22.`,
+            R`التشغيل العادي على المصدر الحقيقي (في المعمل: سيرفر Node صغير على 3412).`,
+            R`[[.gitattributes]]: أي [[.sh]] يتعمله checkout بـ LF حتى على ويندوز بـ [[core.autocrlf=true]].`,
+          ],
+          try: R`غيّر الـ curl المزيّف بحيث يكتب JSON سليم بس **ناقص** الرينج المعروف، وشوف إن التحقق مسكه. وبعدين شيل [[-f]] من [[curl]] وجرّب الرابط الغلط: إيه اللي اتحفظ؟`,
+          pre: [{ to: "bash/curl -w '%{http_code}'", why: R`أكواد الرد وخيارات [[curl]]` }, { to: "bash/sed -i في Git Bash وملفات CRLF", why: R`CRLF في السكربتات على ويندوز` }, { to: "diag/cron مشتغلش", why: R`PATH بتاع cron واللوج` }],
+          teach: R`## ١. المعمل
+
+~~~text data/geo.json   (الشغّال: نسخة نوفمبر)
+{"version":"2026-11","ranges":[{"from":"10.0.0.0","to":"10.255.255.255","country":"ZZ"}]}
+~~~
+
+والمصدر سيرفر Node صغير على [[3412]] بيقدّم نسخة ديسمبر (رينجين). الأسامي والرينجات مخترعة.
+
+~~~bash update.sh
+#!/usr/bin/env bash
+# update.sh: refresh data/geo.json from the source, but only if the new file is valid
+set -euo pipefail
+URL=$__{GEO_URL:-http://127.0.0.1:3412/geo.json}
+DEST=data/geo.json
+TMP="$DEST.download"
+trap 'rm -f "$TMP"' EXIT
+curl -fsSL --retry 3 -o "$TMP" "$URL"
+node -e '
+  const db = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const hit = db.ranges.find(r => r.from === "10.0.0.0");
+  if (!hit || hit.country !== "ZZ") throw new Error("known range missing");
+  console.log("valid:", db.version, db.ranges.length, "ranges");
+' "$TMP"
+mv -f "$TMP" "$DEST"
+echo "updated $DEST"
+~~~
+
+- [[set -euo pipefail]]: أي أمر يفشل يوقف السكربت ([[-e]])، ومتغير مش متعرّف غلطة ([[-u]])، وفشل أي جزء في pipe يبقى فشل ([[pipefail]]).
+- [[$__{GEO_URL:-…}]]: لو [[GEO_URL]] متعرّف خده، وإلا الافتراضي. ده اللي بيخلّينا نختبر بمصدر تاني من غير ما نعدّل السكربت.
+- [[TMP="$DEST.download"]] في **نفس الفولدر**: عشان [[mv]] يبقى rename على نفس الـ filesystem (ذري). لو المؤقت في [[/tmp]] على partition تانية، [[mv]] بيبقى نسخ ومسح، وفيه لحظة الملف فيها نص مكتوب.
+- [[curl -f]] فشل على HTTP errors، [[-s]] ساكت، [[-S]] بس يطبع الغلط، [[-L]] يتبع redirect، [[--retry 3]] يعيد ٣ مرات على الأعطال المؤقتة.
+- التحقق: مش «الملف مش فاضي» بس. بيفتحه بنفس الطريقة اللي التطبيق هيفتحه بيها (هنا JSON) ويسأل عن رينج معروف إجابته [[ZZ]]. ملف بايظ أو ناقص يفشل هنا.
+- [[mv -f]] آخر سطر: مبيحصلش غير لو كل اللي قبله نجح.
+
+## ٢. اختبر الفشل من غير ما تبوّظ حاجة
+
+~~~bash fakebin/curl
+#!/usr/bin/env bash
+# fake curl: the server answered with an HTML error page, written where -o points
+while [ $# -gt 0 ]; do case $1 in -o) out=$2; shift;; esac; shift; done
+printf '<html><body>502 Bad Gateway</body></html>\n' > "$out"
+~~~
+
+~~~text Git Bash
+$ md5sum data/geo.json
+e6be777d8da8f51894b63a93edbab7dc *data/geo.json
+$ PATH="$PWD/fakebin:$PATH" bash update.sh; echo "exit=$?"
+<anonymous_script>:1
+<html><body>502 Bad Gateway</body></html>
+^
+
+SyntaxError: Unexpected token '<', "<html><bod"... is not valid JSON
+    at JSON.parse (<anonymous>)
+exit=1
+$ md5sum data/geo.json
+e6be777d8da8f51894b63a93edbab7dc *data/geo.json
+$ ls data
+geo.json
+~~~
+
+- الـ curl المزيّف «نجح» (exit 0) وكتب HTML، بالظبط زي سيرفر بيرجّع صفحة غلط بكود 200. التحقق هو اللي مسكه.
+- البصمة هي هي: [[mv]] متنفذش، والقديم شغّال.
+- [[geo.json.download]] مش موجود: الـ [[trap]] مسحه.
+- المزيّف بيلف على الـ arguments ويلاقي اللي بعد [[-o]]، فبيكتب في المكان اللي السكربت مستنيه.
+
+ورابط مش موجود (curl الحقيقي):
+
+~~~text
+$ GEO_URL=http://127.0.0.1:3412/nope.json bash update.sh; echo "exit=$?"
+curl: (22) The requested URL returned error: 404
+exit=22
+~~~
+
+[[-f]] خلّى الـ 404 فشل، و [[set -e]] وقّف السكربت بكود [[curl]] نفسه.
+
+## ٣. النجاح
+
+~~~text
+$ bash update.sh; echo "exit=$?"
+valid: 2026-12 2 ranges
+updated data/geo.json
+exit=0
+$ md5sum data/geo.json
+a4276e40b8cbe5dfd4399d2acf5f900b *data/geo.json
+~~~
+
+## ٤. على السيرفر: LF، و cron
+
+السكربت ده لو اتعمله commit من ويندوز بـ [[core.autocrlf=true]] ممكن يوصل السيرفر CRLF. في Git Bash اشتغل عادي (bash بتاع ويندوز بيتجاهل الـ CR)، وعلى Ubuntu:
+
+~~~text docker run --rm ubuntu:24.04
+$ bash update-crlf.sh 2>&1 | head -1 | cat -A
+update-crlf.sh: line 3: set: pipefail^M: invalid option name$
+$ bash -n update-crlf.sh; echo "bash -n exit=$?"
+bash -n exit=0
+$ grep -c $'\r$' update-crlf.sh update.sh
+update-crlf.sh:16
+update.sh:0
+~~~
+
+- [[pipefail^M]]: الـ CR بقى جزء من الكلمة. ومن غير [[cat -A]] الرسالة بتبان [[set: pipefail: invalid option name]] وتحيّر.
+- [[bash -n]] (فحص الصياغة من غير تشغيل) قال [[0]]: الصياغة سليمة، المشكلة في القيم. فمتعتمدش عليه هنا؛ [[grep -c $'\r$']] هو اللي بيكشف.
+- الحل الدايم في الريبو: [[*.sh text eol=lf]] في [[.gitattributes]] (درس CRLF).
+
+و cron: الـ [[PATH]] بتاعه قصير ([[/usr/bin:/bin]])، فـ [[node]] المتسطّب بـ nvm مش هيتلاقي: [[node: command not found]]. حط الـ PATH في سطر الـ crontab، واللوج في فولدر موجود (درس «cron مشتغلش»):
+
+~~~text crontab -e
+PATH=/home/app/.nvm/versions/node/v22.11.0/bin:/usr/bin:/bin
+15 4 * * 1 cd /srv/shop && bash update.sh >> /srv/shop/logs/geo-update.log 2>&1
+~~~
+
+(سطر الـ crontab ده من الوثائق ومن الدرس اللي فوق، متجرّبش في المعمل ده.)
+
+## ٥. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[curl -o data/geo.json URL]] على طول | أي رد غلط بيكتب فوق الملف الشغّال |
+| [[curl]] من غير [[-f]] | صفحة الـ 404 بتتحفظ كأنها بيانات، و exit 0 |
+| تتأكد إن الملف «مش فاضي» بس | صفحة HTML مش فاضية |
+| المؤقت في [[/tmp]] | لو partition تانية، [[mv]] مش ذري |
+| تختبر الفشل بإنك تقفل النت أو تبوّظ المصدر | الـ curl المزيّف أسرع ومبيأثرش على حد |`,
+          deep: {
+            why: R`أي ملف التطبيق بيقراه وهو شغّال لازم يتبدّل مرة واحدة، من سليم لسليم. المصادر الخارجية بترجع حاجات غريبة (صفحة صيانة بكود 200، ملف نصه، JSON بشكل جديد)، والسكربت اللي بيكتب على طول بيحوّل عطل عندهم لعطل عندك. «نزّل، تحقق، بدّل» بيخلّي أسوأ حالة: الملف القديم يفضل.`,
+            how: R`(١) [[set -euo pipefail]] و [[trap 'rm -f "$TMP"' EXIT]]. (٢) [[curl -fsSL --retry 3 -o "$TMP"]] و [[$TMP]] في نفس فولدر الهدف. (٣) افتح [[$TMP]] بنفس طريقة التطبيق واسأل سؤال إجابته معروفة. (٤) [[mv -f "$TMP" "$DEST"]]. (٥) اختبار: curl مزيّف في [[PATH]] + [[md5sum]] قبل وبعد، ورابط غلط، والطريق السليم، والاختبار نفسه يتجرّب على نسخة من غير تحقق عشان تعرف إنه بيمسك. (٦) LF في [[.gitattributes]] و [[grep -c $'\r$']] قبل الرفع، و PATH في سطر الـ crontab، واللوج في فولدر موجود. ولو التحقق فشل في cron، الملف القديم شغّال والسطر في اللوج هو اللي هيقولك.`,
+            when: R`قواعد GeoIP، وأسعار العملات، وقوايم حظر، وملفات ترجمة من خدمة، وأي ملف cron بيحدّثه والتطبيق بيقراه.`,
+            mistakes: R`- تكتب على الملف الشغّال مباشرة.
+- [[curl]] من غير [[-f]].
+- تحقق ضعيف («الحجم أكبر من صفر»).
+- المؤقت على filesystem تاني.
+- متختبرش طريق الفشل أبدًا.
+- تثق في [[bash -n]] على سكربت CRLF.
+- تنسى PATH في cron.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز 11 (curl و md5sum و Node 24، والمصدر سيرفر Node على 3412)، والسكربت CRLF في [[docker run --rm ubuntu:24.04]]. سطر الـ crontab من الوثائق. الأسامي مخترعة؛ الحالة الأصلية كانت ملف [[.mmdb]] واتبدّل هنا بـ JSON عشان يتفتح من غير مكتبات.`,
+          ref: [
+            { t: "curl man page (-f, -S, -L, --retry)", url: "https://curl.se/docs/manpage.html" },
+            { t: "bash: set -e, -u, -o pipefail", url: "https://www.gnu.org/software/bash/manual/bash.html#The-Set-Builtin" },
+            { t: "rename(2): atomic replace on the same filesystem", url: "https://man7.org/linux/man-pages/man2/rename.2.html" },
+            { t: "gitattributes: eol", url: "https://git-scm.com/docs/gitattributes#_eol" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** لو شلت [[-f]] من [[curl]] وشغّلت بـ [[GEO_URL]] لرابط مش موجود: [[curl]] هيخرج بكام؟ والسكربت هيقف فين؟ والملف الشغّال؟`, done: R`قلت: [[curl]] بـ 0 ويكتب [[nf]] (صفحة الـ 404)، والتحقق يقع بـ [[SyntaxError]]، والملف الشغّال سليم.`, sol: R`~~~bash
+sed 's/curl -fsSL/curl -sSL/' update.sh > update-nof.sh
+GEO_URL=http://127.0.0.1:3412/nope.json bash update-nof.sh; echo "exit=$?"
+~~~
+
+~~~text الناتج
+SyntaxError: Unexpected token 'f', "nf" is not valid JSON
+exit=1
+~~~
+
+- من غير [[-f]]، [[curl]] شايف إنه نجح: السيرفر رد (بـ 404) وهو حفظ الرد. سيرفر المعمل بيرد [[nf]] (والـ parser قال [['f']] مش [['n']] لأن [[n]] ممكن تكون أول [[null]]، فوقع عند الحرف التاني).
+- التحقق هو خط الدفاع التاني ومسكها. بس الرسالة بقت عن JSON مش عن 404، فالتشخيص أصعب. [[-f]] بيخلّي الغلطة في مكانها الصح.` },
+            { lvl: 'تطبيق', t: R`**اكتب اختبار:** [[test-update.sh]] بيشغّل [[update.sh]] بالـ curl المزيّف ويفشل (exit 1) لو: السكربت خرج بـ 0، أو بصمة الملف اتغيّرت، أو فضل [[geo.json.download]]. ولو كله تمام يطبع [[PASS: failed safely]].`, done: R`[[PASS: failed safely]] و [[exit=0]]، وعلى نسخة من غير التحقق الاختبار يقول [[FAIL: … exited 0 on a bad download]].`, sol: R`~~~bash test-update.sh
+#!/usr/bin/env bash
+before=$(md5sum < data/geo.json)
+PATH="$PWD/fakebin:$PATH" bash update.sh >/dev/null 2>&1; code=$?
+after=$(md5sum < data/geo.json)
+[ "$code" -ne 0 ] || { echo "FAIL: update.sh exited 0 on a bad download"; exit 1; }
+[ "$before" = "$after" ] || { echo "FAIL: data/geo.json changed"; exit 1; }
+[ ! -e data/geo.json.download ] || { echo "FAIL: temp file left behind"; exit 1; }
+echo "PASS: failed safely"
+~~~
+
+~~~text الناتج
+$ bash test-update.sh; echo "exit=$?"
+PASS: failed safely
+exit=0
+$ sed '/node -e/,/"\$TMP"$/d' update.sh > update-nocheck.sh   # the same script without the check
+$ cp test-update.sh t2.sh; sed -i 's/update.sh/update-nocheck.sh/' t2.sh; bash t2.sh; echo "exit=$?"
+FAIL: update-nocheck.sh exited 0 on a bad download
+exit=1
+~~~
+
+- [[md5sum < file]] من stdin: الناتج من غير اسم الملف، فالمقارنة نص بنص.
+- التلات شروط هما وعد السكربت: يفشل، والقديم يفضل، ومفيش بواقي.
+- الاختبار التاني بيثبت إن الاختبار نفسه بيمسك الغلط (لو مكانش بيفشل على نسخة من غير تحقق، يبقى مبيختبرش حاجة).` },
+            { lvl: 'تحدي', t: R`**صلّح:** زميلك حط [[TMP=$(mktemp)]] بدل [[$DEST.download]]. السكربت شغّال. قوله في سطرين إيه اللي ممكن يبوظ على سيرفر حقيقي، وصلّحه بحيث المؤقت يفضل باسم عشوائي بس في نفس الفولدر.`, done: R`قلت إن [[/tmp]] ممكن يكون filesystem تاني فـ [[mv]] يبقى نسخ مش rename، وكتبت [[mktemp "$DEST.XXXXXX"]]، والسكربت لسه بيطبع [[updated data/geo.json]].`, sol: R`~~~bash
+TMP=$(mktemp "$DEST.XXXXXX")
+~~~
+
+~~~text الناتج (بعد التعديل)
+$ bash update.sh
+valid: 2026-12 2 ranges
+updated data/geo.json
+~~~
+
+- [[mktemp]] من غير مسار بيعمل الملف في [[/tmp]]. على سيرفرات كتير [[/tmp]] على [[tmpfs]] أو partition تانية، و [[mv]] بين filesystems = نسخ ثم مسح: فيه لحظة [[geo.json]] فيها نص مكتوب، والتطبيق ممكن يقراه.
+- [[mktemp "$DEST.XXXXXX"]]: اسم عشوائي ([[geo.json.a8Kq2Z]]) **في نفس الفولدر**، فتشغيلتين مع بعض مبيكتبوش في نفس المؤقت، و [[mv]] يفضل rename ذري.
+- الـ [[trap]] زي ما هو بيمسحه.` },
+          ],
+        },
       ]
     }
 ]);
