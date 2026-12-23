@@ -1378,16 +1378,21 @@ which -a: /usr/bin/ls /bin/ls
 **الغلطة الشائعة:** تشغّل السكربت بـ [[bash table.sh]] العادي فـ [[ls]] يطلع ملف بس من غير alias، وتفتكر الجدول غلط.` },
         { lvl: 'متوسط', t: R`مين واكل المساحة؟`, what: R`في الـ home بتاعك: كل الملفات اللي أكبر من 100M بـ [[find ~ -type f -size +100M]]، وكل فولدرات [[node_modules]] بـ [[find ~ -type d -name node_modules -prune]]، والملفات اللي متلمستش من سنة بـ [[-mtime +365]]. وكل نتيجة تشوف حجمها بـ [[ls -lh]] أو [[du -sh]]. بيجمع find و wc.`, done: R`عندك ٣ لستات (كبيرة، و node_modules، وقديمة) بالأحجام، وعدد كل لستة بـ [[| wc -l]]، ومفيش ولا ملف اتمسح لسه: القرار بعد ما تشوف.`, sol: R`**هتشوف إيه:** ٣ لستات بالأحجام والعدد، ومفيش ولا ملف اتمسح.
 
+في فولدر تجربة الأول (على جهازك بدّل [[.]] بـ [[~]] في الأوامر):
+
 ~~~bash
-find ~ -type f -size +100M -exec ls -lh {} +
-find ~ -type d -name node_modules -prune -exec du -sh {} +
-find ~ -type f -mtime +365
-find ~ -type f -size +100M | wc -l
-find ~ -type d -name node_modules -prune | wc -l
-find ~ -type f -mtime +365 | wc -l
+mkdir -p proj/node_modules/x/node_modules web/node_modules old
+truncate -s 150M video.mp4; truncate -s 120M proj/dump.sql
+touch -d '400 days ago' old/notes.txt old/photo.jpg
+find . -type f -size +100M -exec ls -lh {} +
+find . -type d -name node_modules -prune -exec du -sh {} +
+find . -type f -mtime +365
+find . -type f -size +100M | wc -l
+find . -type d -name node_modules -prune | wc -l
+find . -type f -mtime +365 | wc -l
 ~~~
 
-~~~text الناتج (في فولدر تجربة بدل ~: فيديو 150M، و dump 120M، و node_modules جوه node_modules، وملفين عمرهم 400 يوم)
+~~~text الناتج
 -rw-r--r-- 1 ali ali 120M Dec 23 09:59 ./proj/dump.sql
 -rw-r--r-- 1 ali ali 150M Dec 23 09:59 ./video.mp4
 12K	./proj/node_modules
@@ -1411,7 +1416,14 @@ find ~ -type f -mtime +365 | wc -l
 ~~~bash
 printf '%s\n' '10.0.0.1 - - [20/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 512' \
   '10.0.0.2 - - [20/Dec/2026:10:00:01 +0000] "POST /api/pay HTTP/1.1" 500 87' > access.log
-# access.log.1 فيه 2 × 500، و access.log.2 فيه 3 × 500، و access.log.3 فيه 200 بس
+printf '%s\n' '10.0.0.3 - - [19/Dec/2026:09:00:00 +0000] "GET /a HTTP/1.1" 200 1' \
+  '10.0.0.4 - - [19/Dec/2026:09:00:01 +0000] "GET /b HTTP/1.1" 500 1' \
+  '10.0.0.5 - - [19/Dec/2026:09:00:02 +0000] "GET /c HTTP/1.1" 500 1' > access.log.1
+printf '%s\n' '10.0.0.6 - - [18/Dec/2026:08:00:00 +0000] "GET /d HTTP/1.1" 500 1' \
+  '10.0.0.7 - - [18/Dec/2026:08:00:01 +0000] "GET /e HTTP/1.1" 500 1' \
+  '10.0.0.8 - - [18/Dec/2026:08:00:02 +0000] "GET /f HTTP/1.1" 500 1' \
+  '10.0.0.9 - - [18/Dec/2026:08:00:03 +0000] "GET /g HTTP/1.1" 200 1' > access.log.2
+printf '%s\n' '10.0.0.10 - - [17/Dec/2026:07:00:00 +0000] "GET /h HTTP/1.1" 200 1' > access.log.3
 gzip access.log.2 access.log.3
 ls
 zgrep -c " 500 " access.log*
@@ -1440,36 +1452,43 @@ access.log.3.gz:0
 **كل حتة:** [[printf '%s\n']] بيكتب كل argument في سطر (أسهل من [[echo]] مع علامات التنصيص اللي جوه السطر). [[gzip]] على الملفين القديمين زي ما logrotate بيعمل. المجموع بإيدك 1+2+3+0 = 6 = ناتج [[wc -l]]. و [[access.log.3.gz:0]] ظهر لأن [[-c]] بيطبع الصفر كمان.
 
 **الغلطة الشائعة:** تدوّر على [[500]] من غير مسافات: هيطابق حجم رد زي [[1500]] أو مسار فيه 500، والعدد يبقى أكبر من الحقيقة.` },
-        { lvl: 'كبير', t: R`فحص المشروع قبل الـ push`, what: R`[[precheck.sh]] بياخد فولدر مشروع. أوله [[set -euo pipefail]]. بيدوّر بـ [[grep -rnE]] (من غير [[node_modules]] و [[.git]]) على أسرار متسابة ([[API_KEY=]] أو [[password=]] أو [[BEGIN RSA PRIVATE KEY]])، وعلى [[console.log]]، وبـ [[find]] على ملفات أكبر من 5M وملفات [[*.tmp]] و [[*.bak]]. خلي بالك: [[grep]] بيخرج بـ 1 لما ميلاقيش حاجة، فمع [[set -e]] السكربت هيموت في المشروع النضيف؛ حطه جوه [[if grep -q ...; then]]. بيكتب التقرير في [[precheck.log]] وبيخرج بـ 1 لو لقى سر، و 0 لو مفيش. بيجمع البحث مع «قراءة الملفات».`, done: R`على مشروع نضيف: التقرير بيقول «مفيش أسرار» و [[echo $?]] بـ 0. بعد ما تضيف ملف فيه [[API_KEY=abc123]]: الملف ورقم السطر ظاهرين في التقرير و [[$?]] بـ 1، وملف جوه [[node_modules]] فيه نفس السطر متجاهَل. وتشغيله مرتين ورا بعض بيدي نفس النتيجة.`, ext: R`لما توصل لـ Git hooks حطه في [[pre-commit]] عشان يوقف الـ commit لوحده، وزوّد ملف [[.precheckignore]] بأسامي ملفات تتجاهل.`, sol: R`**هتشوف إيه:** على المشروع النضيف «مفيش أسرار» وكود 0. بعد ما تضيف سر و [[console.log]] وملف كبير و [[.tmp]]: كلهم في التقرير بالملف ورقم السطر وكود 1، والسر اللي جوه [[node_modules]] متجاهَل.
+        { lvl: 'كبير', t: R`فحص المشروع قبل الـ push`, what: R`[[precheck.sh]] بياخد فولدر مشروع. أوله [[set -euo pipefail]]. بيدوّر بـ [[grep -rnE]] (من غير [[node_modules]] و [[.git]]) على أسرار متسابة ([[API_KEY=]] أو [[password=]] أو [[BEGIN RSA PRIVATE KEY]])، وعلى [[console.log]]، وبـ [[find]] على ملفات أكبر من 5M وملفات [[*.tmp]] و [[*.bak]]. خلي بالك: [[grep]] بيخرج بـ 1 لما ميلاقيش حاجة، فمع [[set -e]] السكربت هيموت في المشروع النضيف؛ حطه جوه [[if grep -q ...; then]]. بيكتب التقرير في [[precheck.log]] وبيخرج بـ 1 لو لقى سر، و 0 لو مفيش. بيجمع البحث مع «قراءة الملفات».`, done: R`على مشروع نضيف: التقرير بيقول «مفيش أسرار» و [[echo $?]] بـ 0. بعد ما تضيف ملف فيه [[API_KEY=abc123]]: الملف ورقم السطر ظاهرين في التقرير و [[$?]] بـ 1، وملف جوه [[node_modules]] فيه نفس السطر متجاهَل. وتشغيله مرتين ورا بعض بيدي نفس النتيجة.`, ext: R`لما توصل لـ Git hooks حطه في [[pre-commit]] عشان يوقف الـ commit لوحده، وزوّد ملف [[.precheckignore]] بأسامي ملفات تتجاهل.`, sol: R`**هتشوف إيه:** على المشروع النضيف «مفيش أسرار» وكود 0. بعد ما تضيف سر و [[console.log]] وملف كبير و [[.tmp]]: كلهم في التقرير بالملف ورقم السطر وكود 1، والسر اللي جوه [[node_modules]] متجاهَل. ولو الفحص نفسه متمش (فولدر مقفول) كود 2 بدل ما يقول «نضيف» بالغلط.
 
 ~~~bash precheck.sh
 #!/usr/bin/env bash
 # precheck.sh <project-dir>: يفحص المشروع قبل الـ push
+# كود الخروج: 0 نضيف، 1 لقى سر، 2 الفحص نفسه متمش (مثلًا فولدر مقفول)
 set -euo pipefail
 dir="$__{1:?usage: precheck.sh <project-dir>}"
 log="precheck.log"
-found=0
+skip=(--exclude-dir=node_modules --exclude-dir=.git
+      --exclude=precheck.log --exclude=precheck.sh)
+status=0
 : > "$log"   # نبدأ التقرير فاضي كل مرة
 
 echo "== أسرار" >> "$log"
-if grep -rnE 'API_KEY=|password=|BEGIN RSA PRIVATE KEY' "$dir" \
-     --exclude-dir=node_modules --exclude-dir=.git >> "$log"; then
-  found=1
-else
-  echo "مفيش أسرار" >> "$log"
-fi
+rc=0
+grep -rnE 'API_KEY=|password=|BEGIN RSA PRIVATE KEY' "$dir" "$__{skip[@]}" >> "$log" 2>&1 || rc=$?
+case "$rc" in
+  0) status=1 ;;
+  1) echo "مفيش أسرار" >> "$log" ;;
+  *) echo "تحذير: grep خرج بـ $rc، الفحص مش كامل" >> "$log"; status=2 ;;
+esac
 
 echo "== console.log" >> "$log"
-if ! grep -rn 'console.log' "$dir" --exclude-dir=node_modules --exclude-dir=.git >> "$log"; then
-  echo "مفيش" >> "$log"
-fi
+rc=0
+grep -rn 'console.log' "$dir" "$__{skip[@]}" >> "$log" 2>&1 || rc=$?
+if [ "$rc" -eq 1 ]; then echo "مفيش" >> "$log"; fi
 
 echo "== ملفات أكبر من 5M و *.tmp و *.bak" >> "$log"
-find "$dir" \( -name node_modules -o -name .git \) -prune -o \
-     -type f \( -size +5M -o -name '*.tmp' -o -name '*.bak' \) -print >> "$log"
+if ! find "$dir" \( -name node_modules -o -name .git \) -prune -o \
+       -type f \( -size +5M -o -name '*.tmp' -o -name '*.bak' \) -print >> "$log" 2>&1; then
+  echo "تحذير: find مقدرش يدخل كل الفولدرات" >> "$log"
+  [ "$status" -eq 0 ] && status=2
+fi
 
 cat "$log"
-exit "$found"
+exit "$status"
 ~~~
 
 ~~~text الناتج
@@ -1496,7 +1515,7 @@ $ bash precheck.sh app | md5sum; bash precheck.sh app | md5sum
 d9d3a81197c366413f3db7aca7f3ca5f  -
 d9d3a81197c366413f3db7aca7f3ca5f  -
 $ bash precheck.sh; echo "rc=$?"
-precheck.sh: line 4: 1: usage: precheck.sh <project-dir>
+precheck.sh: line 5: 1: usage: precheck.sh <project-dir>
 rc=1
 ~~~
 
@@ -1504,13 +1523,45 @@ rc=1
 
 **كل حتة بتعمل إيه:**
 - [[$__{1:?usage...}]]: لو مفيش argument السكربت يقف برسالة واضحة بدل ما [[set -u]] يقول [[unbound variable]].
-- [[: > "$log"]]: يفضّي التقرير في أول كل تشغيلة، فالتشغيل مرتين بيدي نفس الناتج (الـ [[md5sum]] متطابق). لو استخدمت [[>>]] بس كان التقرير بيكبر كل مرة.
-- [[if grep ...; then]]: ده أهم سطر. [[grep]] بيرجّع 1 لما ميلاقيش، ومع [[set -e]] السكربت كان هيموت. الأوامر اللي جوه شرط [[if]] مستثناة من [[set -e]].
-- [[-E]] مع [[|]]: أي واحد من الأسرار التلاتة.
+- [[skip=(...)]]: array فيها كل الاستثناءات، وبتتحط في الأمرين بـ [["$__{skip[@]}"]] (كل عنصر argument لوحده). [[--exclude=precheck.log]] و [[--exclude=precheck.sh]] عشان التقرير والسكربت نفسه (اللي فيه كلمة [[API_KEY=]] في سطر الـ pattern) ميتفحصوش.
+- [[: > "$log"]]: يفضّي التقرير في أول كل تشغيلة، فالتشغيل مرتين بيدي نفس الناتج (الـ [[md5sum]] متطابق).
+- [[rc=0; grep ... || rc=$?]]: ده أهم سطر. [[grep]] بيرجّع 1 لما ميلاقيش، ومع [[set -e]] السكربت كان هيموت. الأمر اللي على شمال [[||]] مستثنى من [[set -e]]، و [[rc=$?]] بيحفظ الكود الحقيقي.
+- [[case "$rc"]]: 0 لقى، 1 ملقاش، وأي حاجة تانية (2) يعني grep **وقع في مشكلة**، فمنقدرش نقول «نضيف».
+- [[2>&1]] على grep و find: رسايل [[Permission denied]] بتدخل التقرير بدل ما تضيع على الشاشة.
 - [[find ... -prune -o ... -print]]: الجزء الأول بيقطع node_modules و .git، و [[-o]] = «وإلا»، والشروط بين [[\(]] و [[\)]] = أكبر من 5M **أو** tmp **أو** bak. و [[-print]] في الآخر ضروري: من غيره [[find]] هيطبع الفولدرات المقطوعة كمان.
-- [[exit "$found"]]: 1 لو لقى سر، 0 لو لأ، فينفع في [[pre-commit]] بعدين.
+- [[exit "$status"]]: 0 أو 1 أو 2، فينفع في [[pre-commit]] بعدين.
 
-**ليه التقرير برا المشروع:** جرّبت أكتب التقرير جوه [[$dir]]: [[grep -r]] قرا التقرير نفسه وقال [[grep: app/precheck.log: input file is also the output]]. لو كان grep أقدم أو التقرير في فولدر تاني جوه المشروع كان هيلاقي السر جوه التقرير ويكرره كل مرة.
+**٣ حالات حافة اتجرّبت (ونسخة أولى من السكربت وقعت فيهم):**
+
+~~~text الناتج
+$ cd app && bash ../precheck.sh .; echo "rc=$?"
+== أسرار
+./src/config.env:1:API_KEY=abc123
+...
+rc=1
+$ cp precheck.sh app/ && bash precheck.sh app > /dev/null; echo "rc=$?"; grep -c "precheck.sh" precheck.log
+rc=1
+0
+$ mkdir app/locked; chmod 000 app/locked   # بعد ما شلنا config.env
+$ bash precheck.sh app; echo "rc=$?"
+== أسرار
+grep: app/locked: Permission denied
+تحذير: grep خرج بـ 2، الفحص مش كامل
+== console.log
+grep: app/locked: Permission denied
+app/src/index.js:2:console.log("debug")
+== ملفات أكبر من 5M و *.tmp و *.bak
+find: 'app/locked': Permission denied
+app/src/a.tmp
+app/src/big.bin
+تحذير: find مقدرش يدخل كل الفولدرات
+rc=2
+~~~
+
+النسخة الأولى كانت [[if grep ...; then found=1; else echo "مفيش أسرار"; fi]]، ودي بتعامل أي كود غير 0 كأنه «ملقاش»:
+- **التقرير جوه الفولدر اللي بيتفحص** ([[cd app && bash ../precheck.sh .]]): grep قال [[input file is also the output]] على التقرير، فرجّع 2 **رغم إنه لقى السر**، والتقرير طبع السر وتحته «مفيش أسرار» وكود 0.
+- **السكربت جوه المشروع:** لقى نفسه في سطر الـ pattern ([[app/precheck.sh:10:if grep -rnE 'API_KEY=|...]]) وقال فيه سر على مشروع نضيف.
+- **فولدر مقفول:** [[find]] فشل، و [[set -e]] قفل السكربت **قبل** ما يطبع التقرير، فخرج بـ 1 ساكت.
 
 **الغلطة الشائعة (اتجرّبت):** سكربت فيه [[set -euo pipefail]] وبعده [[grep -rn "API_KEY=" "$1"]] لوحده وبعده [[echo "مفيش أسرار"]]. على فولدر نضيف طبع **ولا حاجة** وخرج بـ 1: [[grep]] ملقاش فـ [[set -e]] قفل السكربت قبل الرسالة، والمشروع النضيف اتعامل كأنه فيه مشكلة.` },
         { lvl: 'فكرة', t: R`محرك بحث لملاحظاتك`, what: R`لو عندك ملاحظات كتير ([[.md]] أو [[.txt]] في فولدر)، صمّم طريقتك تدوّر فيها: بالكلمة ([[grep -rni]])، وبالاسم ([[find -iname]])، وبالتاريخ ([[find -mtime -7]] لملاحظات الأسبوع ده). انت اللي بتقرر الأوامر والشكل.`, done: R`تقدر تلاقي أي ملاحظة كتبتها الشهر ده بكلمة واحدة فيها في أقل من ١٠ ثواني، ومكتوب عندك الأوامر التلاتة اللي بتستخدمها.`, ext: R`لما توصل لـ functions في bash حوّلهم لأمر [[notes]] واحد بياخد كلمة، ولما توصل لـ [[fzf]] خليه تفاعلي.`, sol: R`**نسخة نموذجية (الأوامر التلاتة):**
