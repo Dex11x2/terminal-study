@@ -1865,19 +1865,19 @@
   "on": "docker ubuntu:24.04 lab image (bash 5.2, git 2.43) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|$__{#VAR} و $__{VAR:0:3}": {
-  "hash": "7df48cd4dede",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "1f125c0d2404",
+  "date": "2026-12-23",
+  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|$__{VAR%.*} و $__{VAR##*.}": {
-  "hash": "7e8644c959f7",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "cc694950623e",
+  "date": "2026-12-23",
+  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|$__{VAR/old/new} و $__{VAR,,}": {
-  "hash": "a29a287492de",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "03fc15753d24",
+  "date": "2026-12-23",
+  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|$__{VAR:-default}": {
   "hash": "72e76549fbd9",
@@ -2085,9 +2085,9 @@
   "on": "ubuntu:24.04 (bash 5.2.21, mawk, jq 1.7, GNU sed 4.9) + Git Bash for sort -h and sed delimiter"
  },
  "bash|date +%F": {
-  "hash": "45fcd1e743de",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "2b2cbd37e7cd",
+  "date": "2026-12-23",
+  "on": "docker ubuntu:24.04 lab image (bash 5.2, GNU coreutils 9.4, tzdata) as user ali, pty terminal for typed commands; bash:3.2 image for the Mac-bash claims"
  },
  "bash|declare -A": {
   "hash": "fd4feb03bcff",
