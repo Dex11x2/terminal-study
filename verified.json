@@ -1845,9 +1845,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|$( )": {
-  "hash": "5270a42b8c54",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "f4db12b5bfa4",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|$(( ))": {
   "hash": "490dd928c305",
@@ -1890,9 +1890,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|&& و || و ;": {
-  "hash": "4f1ce3f9af1e",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "9b1563732ce6",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|* و ? و [ ]": {
   "hash": "2dabe4999613",
@@ -1915,9 +1915,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|2>&1": {
-  "hash": "178e7412bf8c",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "355a88508bff",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|=~ و BASH_REMATCH": {
   "hash": "666a0beed575",
@@ -1925,9 +1925,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|> و >>": {
-  "hash": "f58a6b57a4be",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "1afacb9d956c",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|Git Bash و سويتشات ويندوز": {
   "hash": "85a5bc244706",
@@ -2730,9 +2730,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|xargs": {
-  "hash": "351cb8846c7b",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "1ddc8130acc5",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|xargs -P و wait -n": {
   "hash": "a4db1e16dc69",
@@ -2755,9 +2755,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash||": {
-  "hash": "41ffab9fd8d1",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "07d887f71191",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|أقسام man": {
   "hash": "d25815ce481e",
