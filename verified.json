@@ -14980,9 +14980,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Get-Command (which)": {
-  "hash": "ee1123a54196",
+  "hash": "493bb8c02d01",
   "date": "2026-12-23",
-  "on": "Windows 11 pwsh 7.7 + 5.1"
+  "on": "Windows 11 pwsh 7.7 + 5.1 (new drill: WindowsApps execution alias, PATH changed in the session only)"
  },
  "ps|Get-Command -Syntax": {
   "hash": "18de7b91cacb",
