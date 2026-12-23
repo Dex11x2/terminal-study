@@ -2103,7 +2103,7 @@ LASTEXITCODE: 1
 
 في 5.1 ([[powershell -NoProfile -NonInteractive -File]]) نفس الأكواد بالظبط (٠ و ٠ و ١ و ١)، والرسالة بتقول [[Windows PowerShell is in NonInteractive mode]] وبالشكل القديم بتاع الأخطاء ([[+ CategoryInfo ...]]).
 
-**ده أخطر فخ في الجدولة**: من غير [[Stop]] الـ error أحمر بس **non-terminating**، فالسكربت كمّل ([[بعد Read-Host: []]] بقيمة فاضية، و [[بعد الدالة]] اتطبعت)، وخرج بـ ٠. يعني [[LastTaskResult]] هيبقى ٠ والمهمة «نجحت»، وانت ممكن تكون كتبت لوج فاضي أو مسحت حاجة بناءً على [[$n]] الفاضي.
+**ده أخطر فخ في الجدولة**: من غير [[Stop]] الـ error أحمر بس بيوقّف **السطر بتاعه بس** (نوعه statement-terminating: [[try/catch]] بيمسكه، لكن من غير [[try]] السكربت بيكمّل من السطر اللي بعده)، فالسكربت كمّل ([[بعد Read-Host: []]] بقيمة فاضية، و [[بعد الدالة]] اتطبعت)، وخرج بـ ٠. يعني [[LastTaskResult]] هيبقى ٠ والمهمة «نجحت»، وانت ممكن تكون كتبت لوج فاضي أو مسحت حاجة بناءً على [[$n]] الفاضي.
 
 **مع [[$ErrorActionPreference = 'Stop']]** أي error بقى terminating: السكربت وقف عند السطر الغلط، والسطر اللي بعده مطبعش، والكود بقى ١. والـ ١ ده هيبان في [[LastTaskResult]]، وده اللي انت عايزه.
 
@@ -2282,7 +2282,7 @@ PSScriptRoot = C:\Users\student\lab\watch
 
 ([[ask.ps1]] هنا فيه [[try/catch]] حوالين [[Read-Host]] عشان نطبع الرسالة. و 5.1 بيقول [[Windows PowerShell is in NonInteractive mode]].)
 
-أي [[Read-Host]] أو [[Get-Credential]] أو [[ShouldContinue]] في مسار نادر بيرمي هناك. والأخطر إن الـ error ده **non-terminating**: من غير [[try]] ومن غير [[$ErrorActionPreference = 'Stop']]، السكربت بيطبع error أحمر **ويكمّل** بقيمة فاضية، ويخرج بـ [[0]]. يعني [[LastTaskResult]] بيقول «نجحت» وهي فشلت. جرّبناه في تمرين الدرس بـ [[pwsh -NoProfile -NonInteractive -File]]: من غير [[Stop]] الكود ٠ في 7.7 و 5.1، ومع [[Stop]] الكود ١. عشان كده [[$ErrorActionPreference = 'Stop']] في أول أي سكربت هيتجدول، و [[-Force]] إجبارية في أي أداة بتسأل (مشروع ١).
+أي [[Read-Host]] أو [[Get-Credential]] أو [[ShouldContinue]] في مسار نادر بيرمي هناك. والأخطر إن الـ error ده بيوقّف السطر بتاعه بس (statement-terminating): من غير [[try]] ومن غير [[$ErrorActionPreference = 'Stop']]، السكربت بيطبع error أحمر **ويكمّل** من السطر اللي بعده بقيمة فاضية، ويخرج بـ [[0]]. يعني [[LastTaskResult]] بيقول «نجحت» وهي فشلت. جرّبناه في تمرين الدرس بـ [[pwsh -NoProfile -NonInteractive -File]]: من غير [[Stop]] الكود ٠ في 7.7 و 5.1، ومع [[Stop]] الكود ١. عشان كده [[$ErrorActionPreference = 'Stop']] في أول أي سكربت هيتجدول، و [[-Force]] إجبارية في أي أداة بتسأل (مشروع ١).
 
 والـ profile: [[-NoProfile]] معناها إن أي دالة أو alias حطيتها في [[$PROFILE]] **مش موجودة**، ونداها بيدّي نفس النوع من الـ error اللي بيكمّل بعده. السكربت لازم يبقى مكتفي بنفسه.
 

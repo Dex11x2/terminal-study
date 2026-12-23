@@ -15732,12 +15732,12 @@
  "ps|مشروع ٤ — خليه يشتغل لوحده": {
   "hash": "270c17d090f5",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, Read-Host -NonInteractive statement-terminating recheck"
  },
  "ps|مشروع ٤ — لما يفشل وانت مش موجود": {
-  "hash": "509442dc8337",
+  "hash": "d39b5505eef6",
   "date": "2026-12-23",
-  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1, Read-Host -NonInteractive statement-terminating recheck"
  },
  "ps|مشروع ٤ — لوج بيتقلّم لوحده": {
   "hash": "14da3959727f",
@@ -15745,29 +15745,29 @@
   "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 (lab folders; task objects built in memory, Register-ScheduledTask/Start-Service from docs; service stubbed)"
  },
  "ps|مشروع ٥ — الإعدادات بـ git config": {
-  "hash": "54ce5f1f3f60",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "b8ee32193fbc",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile, lab folder, GIT_CONFIG_GLOBAL lab file, winget list real (v1.30.320) + install stubbed; docs: winget install upgrade behavior, return codes, Register-ScheduledTask, Install-PSResource"
  },
  "ps|مشروع ٥ — البرامج بـ winget": {
-  "hash": "aad63a56e15c",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "26c37420c0ae",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile, lab folder, GIT_CONFIG_GLOBAL lab file, winget list real (v1.30.320) + install stubbed; docs: winget install upgrade behavior, return codes, Register-ScheduledTask, Install-PSResource"
  },
  "ps|مشروع ٥ — الخطة قبل التنفيذ": {
-  "hash": "89dcc0f1319f",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "5ec0db5f660f",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile, lab folder, GIT_CONFIG_GLOBAL lab file, winget list real (v1.30.320) + install stubbed; docs: winget install upgrade behavior, return codes, Register-ScheduledTask, Install-PSResource"
  },
  "ps|مشروع ٥ — شغّله تاني": {
-  "hash": "73d361237dc8",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "2c85cc40e974",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile, lab folder, GIT_CONFIG_GLOBAL lab file, winget list real (v1.30.320) + install stubbed; docs: winget install upgrade behavior, return codes, Register-ScheduledTask, Install-PSResource"
  },
  "ps|مشروع ٥ — يعني إيه idempotent": {
-  "hash": "76bc76d366e7",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "7726e3578d5b",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 -NoProfile, lab folder, GIT_CONFIG_GLOBAL lab file, winget list real (v1.30.320) + install stubbed; docs: winget install upgrade behavior, return codes, Register-ScheduledTask, Install-PSResource"
  },
  "pyapi|*args و **kwargs": {
   "hash": "d864d90235ca",
