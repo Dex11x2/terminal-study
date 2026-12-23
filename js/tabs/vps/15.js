@@ -3681,6 +3681,291 @@ exit=1
 - [[on_server]] دالة واحدة: على سيرفر حقيقي تبدّل [[sh -c]] بـ [[ssh shop]] في مكان واحد.` },
           ],
         },
+        {
+          cmd: "قارن البناء اللي على السيرفر باللي عندك",
+          title: "قبل ما تنشر build جديد لموقع React: تتأكد إن اللي شغّال على السيرفر مبني من نفس الكود اللي في main، عشان لو فيه شغل مش في main البناء الجديد هيمسحه. أسامي الـ chunks مش دليل؛ الدليل النصوص المقروءة جوه الـ JS، وقيم متغيرات البناء بالـ md5 من غير ما تطبعها، و cmp للملفات العادية (والفرق CRLF)، و tar من ويندوز محتاج --no-same-owner",
+          learn: R`تقرا من بره إمتى آخر نشر ([[curl -sI]] و [[Last-Modified]]) وتقارنه بتاريخ آخر commit. تنزّل [[asset-manifest.json]] وكل الـ chunks اللي فيه. تعرف إن [[main.<hash>.js]] بيتغيّر لو نسخة مكتبة أو الجهاز اتغيّر حتى لو الكود هو هو، فالأسامي مش دليل. تقارن **النصوص المقروءة** (string literals) في كل ملفات JS في النسختين بسكربت Node: الفرق لازم يكون تغييرك بس. تتأكد إن متغيرات البناء ([[REACT_APP_API_URL]]) نفس القيمة بمقارنة الـ md5 من غير ما تطبعها. و [[cmp]] للملفات العادية، والفرق CR من checkout على ويندوز. وفي الرفع: tar معمول على ويندوز بيشيل uid غريب وصلاحيات [[777]]، فتفك بـ [[--no-same-owner --no-same-permissions]].`,
+          out: R`[[Last-Modified: Thu, 10 Dec 2026 07:40:00 GMT]] (٤٠ دقيقة بعد آخر commit)، و [[main.d1b59593.js]] على السيرفر مقابل [[main.836dc79b.js]] عندك، والنصوص: [[only in build: "Free shipping over 500"]] بس. والـ md5 للـ API: نفس الرقم في الاتنين. [[robots.txt differ: char 14, line 1]] و [[same after removing CR]]. ولو السيرفر فيه شغل مش في main: [[only in live2: "Eid sale: 20% off"]]. و tar: [[197609 197121]] مقابل [[0 0]] و [[-rwxr-xr-x]].`,
+          desc: R`موقع React متنشر كـ ملفات ثابتة على السيرفر (nginx). عندك تعديل جاهز وعايز تبني وتنشر. السؤال قبلها: **اللي على السيرفر ده مبني من [[main]]؟** لو حد نشر من فرع تاني أو من جهازه بتعديل مش في main، البناء الجديد هيمسح شغله.
+1. **إمتى اتنشر؟** [[curl -sI https://site/]]: [[Server]] و [[Last-Modified]]، وقارنه بـ [[git log -1 --format=%ad main]].
+2. **نزّل البناء الحي:** [[asset-manifest.json]] وكل ملف JS مكتوب فيه.
+3. **الأسامي مش دليل:** [[main.<hash>.js]] = بصمة المحتوى كله، ومنه كود المكتبات. نسخة patch مختلفة لمكتبة = اسم مختلف والكود بتاعك هو هو.
+4. **الدليل:** النصوص اللي في الكود (عناوين، رسايل، مسارات API) من النسختين، وتقارن المجموعتين. الفرق = تغييرك بس؟ يبقى نفس الكود. فيه نص على السيرفر مش عندك؟ وقّف.
+5. **متغيرات البناء:** القيمة اتحطت جوه الـ JS وقت البناء. قارن [[md5sum]] بتاعها في الاتنين من غير ما تطبعها.
+6. **الملفات العادية:** [[cmp]]. الفرق ممكن يكون CR بس (checkout على ويندوز بـ [[core.autocrlf=true]]).
+7. **الرفع:** tar من ويندوز = uid غريب وصلاحيات واسعة: [[--no-same-owner --no-same-permissions]]. والنشر بـ [[cp -r new/. root/]] من غير حذف بيسيب الـ chunks القديمة، وده كويس للي فاتح الصفحة القديمة.`,
+          example: R`curl -sI https://shop.example/ | grep -iE '^(server|last-modified):'
+git log -1 --format=%ad --date=rfc main
+curl -s https://shop.example/asset-manifest.json -o live/asset-manifest.json
+node strings.js live build
+grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
+cmp live/robots.txt build/robots.txt
+sudo tar xzf build.tgz -C /var/www/shop --no-same-owner --no-same-permissions`,
+          lines: [
+            R`[[-I]] = HEAD: الهيدرز بس من غير الصفحة. [[Server]] = مين بيقدّم الملفات، و [[Last-Modified]] = آخر مرة الملف ده اتغيّر على السيرفر، يعني تقريبًا آخر نشر.`,
+            R`تاريخ آخر commit على [[main]] بنفس شكل الهيدر ([[rfc]]) عشان تقارنهم بالعين. انتبه للمنطقة الزمنية: الهيدر GMT.`,
+            R`[[asset-manifest.json]] (Create React App بيعمله) فيه أسامي كل الملفات اللي البناء طلّعها. منه بتعرف تنزّل إيه.`,
+            R`السكربت بيطلّع كل النصوص بين [["…"]] و [['…']] من كل ملفات JS في الفولدرين ويطبع اللي في واحد بس.`,
+            R`قيمة [[API]] زي ما هي جوه البناء الحي، من غير ما تظهر: [[cut]] بياخد اللي بين علامتين التنصيص، و [[tr -d '\n']] يشيل آخر السطر، و [[md5sum]] بصمتها. قارنها ببصمة القيمة اللي هتبني بيها.`,
+            R`[[cmp]] = بايت ببايت. بيقول أول مكان مختلف ([[char 14, line 1]]).`,
+            R`فك الأرشيف كـ root: [[--no-same-owner]] = الملفات ملك اللي بيفك (root) مش الـ uid اللي في الأرشيف، و [[--no-same-permissions]] = الصلاحيات حسب الـ umask مش المكتوبة في الأرشيف.`,
+          ],
+          try: R`ابني المعمل (القسم ١)، وعدّل نص في [[src/app.js]] وابني بـ vendor مختلف: الاسم اتغيّر؟ النصوص قالت إيه؟ وبعدين عدّل نص في البناء الحي بإيدك وشوف [[strings.js]] بيقول إيه.`,
+          pre: [{ to: "vps/نشر على سيرفر مش git checkout", why: R`نفس السؤال لملفات مصدر: السيرفر على أنهي commit` }, { to: "files/LF و CRLF", why: R`CRLF و [[core.autocrlf]]` }, { to: "diag/نشرت والقديم لسه شغّال", why: R`بعد النشر: تتأكد إن الجديد هو اللي بيرد` }],
+          teach: R`## ١. المعمل: build صغير بيشبه React
+
+مش محتاجين React ولا [[npm install]] عشان نفهم الفكرة. [[build.js]] بيعمل اللي البناء الحقيقي بيعمله في الحتة اللي تهمنا: ملف JS واحد اسمه فيه بصمة المحتوى، وقيمة [[REACT_APP_API_URL]] بتتحط جواه، و [[asset-manifest.json]]:
+
+~~~js build.js
+// build.js OUTDIR [VENDOR]: a tiny React-like build: one bundle named by a content hash + asset-manifest.json
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const [out, vendor = '18.3.1'] = process.argv.slice(2);
+const api = process.env.REACT_APP_API_URL || '';
+const src = fs.readdirSync('src').sort().map(f => fs.readFileSync(path.join('src', f), 'utf8')).join('\n');
+const code = $__bt/*! vendor $__{vendor} */\nvar API=$__{JSON.stringify(api)};\n$__bt + src.replace(/^\s*\/\/.*$/mg, '').replace(/\n+/g, '\n');
+const hash = crypto.createHash('sha256').update(code).digest('hex').slice(0, 8);
+fs.mkdirSync(path.join(out, 'static/js'), { recursive: true });
+fs.writeFileSync(path.join(out, $__btstatic/js/main.$__{hash}.js$__bt), code);
+fs.writeFileSync(path.join(out, 'asset-manifest.json'), JSON.stringify({ files: { 'main.js': $__bt/static/js/main.$__{hash}.js$__bt } }, null, 2) + '\n');
+fs.copyFileSync('public/robots.txt', path.join(out, 'robots.txt'));
+fs.writeFileSync(path.join(out, 'index.html'), $__bt<!doctype html><title>Shop</title><script src="/static/js/main.$__{hash}.js"></script>\n$__bt);
+console.log('built', $__btmain.$__{hash}.js$__bt);
+~~~
+
+~~~js src/app.js
+// the shop front page
+function render() {
+  document.title = "Lab Shop";
+  show("Welcome to Lab Shop");
+  show("Your cart is empty");
+  fetch(API + "/products").then(r => r.json()).then(list => list.forEach(p => show(p.name)));
+}
+~~~
+
+- [[vendor]] = نسخة المكتبة اللي اتبنى بيها (في الحقيقة كود React نفسه جوه الـ bundle). بتدخل في البصمة.
+- البناء الحي اتعمل على جهاز تاني بـ [[18.3.0]] من [[main]]، وفي checkout على ويندوز ([[robots.txt]] بقى CRLF). وعندك: [[main]] + سطر جديد ([[Free shipping over 500]])، و [[18.3.1]].
+- السيرفر في المعمل [[serve.js]] (Node) بيقدّم الملفات وبيبعت [[Server: nginx]] و [[Last-Modified]] من تاريخ الملف، زي nginx.
+
+~~~text
+$ git log -1 --format='%h %ad'
+3af447a Thu Dec 10 09:00:00 2026 +0200
+$ REACT_APP_API_URL=https://api.shop-lab.test node build.js ../srv 18.3.0     # the live build
+built main.d1b59593.js
+$ # ... my change in src/app.js ...
+$ REACT_APP_API_URL=https://api.shop-lab.test node build.js ../build 18.3.1  # mine
+built main.836dc79b.js
+~~~
+
+## ٢. إمتى اتنشر؟
+
+~~~text curl -sI http://127.0.0.1:3311/
+HTTP/1.1 200 OK
+Server: nginx
+Last-Modified: Thu, 10 Dec 2026 07:40:00 GMT
+Content-Length: 86
+...
+$ git log -1 --format=%ad --date=rfc main
+Thu, 10 Dec 2026 09:00:00 +0200
+~~~
+
+[[07:40 GMT]] = [[09:40]] بتوقيت [[+0200]]: النشر حصل ٤٠ دقيقة بعد آخر commit على main. علامة كويسة، بس مش دليل: حد ممكن يكون بنى من فرعه في نفس اليوم.
+
+## ٣. نزّل البناء الحي
+
+~~~text
+$ curl -s http://127.0.0.1:3311/asset-manifest.json -o live/asset-manifest.json; cat live/asset-manifest.json
+{
+  "files": {
+    "main.js": "/static/js/main.d1b59593.js"
+  }
+}
+$ for p in $(node -e 'const m=require("./live/asset-manifest.json"); console.log(Object.values(m.files).join("\n"))'); do mkdir -p "live$(dirname "$p")"; curl -s "http://127.0.0.1:3311$p" -o "live$p"; done
+$ find live -type f | sort; ls build/static/js
+live/asset-manifest.json
+live/static/js/main.d1b59593.js
+main.836dc79b.js
+~~~
+
+[[d1b59593]] مقابل [[836dc79b]]: مختلفين. بس ده متوقع: الـ vendor مختلف وفيه سطر زيادة. **الاسم مش هيقولك الكود بتاعك نفسه اتغيّر ولا لأ.** (في CRA الحقيقي فيه ملفات كتير في [[files]]، والـ loop بينزّلهم كلهم.)
+
+## ٤. الدليل: النصوص المقروءة
+
+~~~js strings.js
+// strings.js DIR_A DIR_B: compare the readable strings in all .js files of two builds
+const fs = require('fs'), path = require('path');
+function strings(dir) {
+  const set = new Set();
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) return walk(p);
+    if (!p.endsWith('.js')) return;
+    for (const m of fs.readFileSync(p, 'utf8').matchAll(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g)) set.add(m[0]);
+  });
+  walk(dir);
+  return set;
+}
+const [a, b] = process.argv.slice(2).map(strings);
+const onlyA = [...a].filter(s => !b.has(s)), onlyB = [...b].filter(s => !a.has(s));
+console.log($__btstrings: $__{a.size} vs $__{b.size}$__bt);
+onlyA.forEach(s => console.log('  only in', process.argv[2] + ':', s));
+onlyB.forEach(s => console.log('  only in', process.argv[3] + ':', s));
+if (!onlyA.length && !onlyB.length) console.log('  same strings');
+~~~
+
+~~~text node strings.js live build
+strings: 5 vs 6
+  only in build: "Free shipping over 500"
+~~~
+
+- النصوص (عناوين الصفحات، رسايل المستخدم، مسارات الـ API) بتعدّي من البناء زي ما هي، حتى بعد الـ minify. أسامي المتغيرات بتتغيّر، النصوص لا.
+- الفرق نص واحد وهو بتاعك. يعني البناء الحي = main. آمن تنشر.
+- [[Set]] = مجموعة من غير تكرار، فالترتيب ومكان الملف ميفرقوش.
+
+ولو السيرفر فيه شغل مش في main:
+
+~~~text node strings.js live2 build
+strings: 6 vs 6
+  only in live2: "Eid sale: 20% off"
+  only in build: "Free shipping over 500"
+~~~
+
+[[Eid sale: 20% off]] على السيرفر ومش في أي حتة عندك: حد نشر حاجة مش في main. وقّف، ودوّر على الفرع ده قبل ما تمسحه.
+
+## ٥. متغيرات البناء من غير ما تطبعها
+
+~~~text
+$ grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+$ printf '%s' "https://api.shop-lab.test" | md5sum
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+~~~
+
+نفس البصمة = نفس القيمة. الرابط هنا مش سر، بس نفس الطريقة لأي قيمة متحطة في البناء ومش عايزها تظهر في الشات أو اللوج. (في Git Bash [[md5sum]] بيكتب [[*-]]، وعلى لينكس [[ -]]: نفس المعنى، «من stdin».) و [[printf '%s']] مش [[echo]]: [[echo]] بيزوّد [[\n]] والبصمة تتغيّر.
+
+## ٦. الملفات العادية: [[cmp]]
+
+~~~text
+$ cmp live/robots.txt build/robots.txt; echo "cmp exit=$?"
+live/robots.txt build/robots.txt differ: char 14, line 1
+cmp exit=1
+$ cmp <(tr -d '\r' < live/robots.txt) build/robots.txt && echo "same after removing CR"
+same after removing CR
+$ od -c live/robots.txt | head -2
+0000000   U   s   e   r   -   a   g   e   n   t   :       *  \r  \n   A
+0000020   l   l   o   w   :       /  \r  \n
+~~~
+
+الحرف ١٤ هو [[\r]]: البناء الحي اتعمل من checkout على ويندوز ([[core.autocrlf=true]] بيحوّل LF لـ CRLF وقت الـ checkout). المحتوى نفسه واحد. ولو هترفع من ويندوز: شيل الـ [[\r]] من الملفات النصية قبل الرفع، أو [[git config core.autocrlf input]] في الريبو ده.
+
+## ٧. الرفع: tar من ويندوز
+
+~~~text tar tvf build.tar   (أرشيف معمول على ويندوز؛ المعمل قلّده بـ --owner=winuser:197609)
+drwxrwxrwx winuser/None      0 2026-12-23 01:57 ./
+-rwxrwxrwx winuser/None     66 2026-12-23 01:57 ./asset-manifest.json
+$ tar xf build.tar -C /tmp/a; ls -ln /tmp/a/robots.txt              # as root
+-rwxrwxrwx    1 197609   197121          23 Dec 23 01:57 /tmp/a/robots.txt
+$ tar xf build.tar -C /tmp/b --no-same-owner; ls -ln /tmp/b/robots.txt
+-rwxrwxrwx    1 0        0               23 Dec 23 01:57 /tmp/b/robots.txt
+$ umask 022; tar xf build.tar -C /tmp/c --no-same-owner --no-same-permissions; ls -ln /tmp/c/robots.txt
+-rwxr-xr-x    1 0        0               23 Dec 23 01:57 /tmp/c/robots.txt
+~~~
+
+- root بيفك بالـ uid اللي في الأرشيف ([[197609]]): مفيش يوزر بالرقم ده على السيرفر، والملفات بقت ملك «حد مش موجود».
+- [[--no-same-owner]]: ملك root (أو اللي بيفك).
+- الصلاحيات من ويندوز [[777]] (أي حد يكتب). [[--no-same-permissions]] مع [[umask 022]] = [[755]]. (لسه [[x]] على ملفات نصية لأنها جاية [[777]]؛ [[find … -type f -exec chmod 644 {} +]] لو عايز تنضّف.)
+
+والنشر نفسه: [[cp -r new/. /var/www/shop/]] من غير حذف. [[main.836dc79b.js]] الجديد بيتحط جنب [[main.d1b59593.js]] القديم، فاللي فاتح الصفحة القديمة وبيطلب chunk قديم بيلاقيه (من غير [[ChunkLoadError]]). وتنضّف القديم بعدين.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تقارن أسامي الـ chunks | بتتغيّر مع نسخة أي مكتبة أو الجهاز، حتى والكود هو هو |
+| تقارن الملفات بايت ببايت | نفس المشكلة: أي اختلاف في الأدوات بيغيّر كل بايت |
+| [[Last-Modified]] بس | بيقول إمتى، مش من أنهي كود |
+| تطبع قيمة المتغير عشان تقارن | بتظهر في الشات واللوج. البصمة كفاية |
+| [[rsync --delete]] للنشر | بيمسح الـ chunks القديمة واللي فاتح الصفحة يقع |`,
+          deep: {
+            why: R`الموقع الثابت على السيرفر هو ناتج بناء، مش الكود. ولو مفيش pipeline واحد هو اللي بينشر، أي حد بنى ونشر من جهازه ممكن يكون حط حاجة مش في main. البناء الجديد بيستبدل كل حاجة، فالشغل ده بيختفي. والمقارنة الصعبة لأن نفس الكود بيطلع ملفات مختلفة على أجهزة مختلفة؛ الحل تقارن الحاجة اللي بتعدّي البناء من غير ما تتغيّر: النصوص.`,
+            how: R`(١) [[curl -sI]]: [[Last-Modified]] مقابل [[git log -1 main]]. (٢) [[asset-manifest.json]] وكل الملفات اللي فيه. (٣) [[strings.js live build]]: الفرق = تغييرك بس. (٤) متغيرات البناء بالـ md5. (٥) [[cmp]] للملفات العادية، و [[tr -d '\r']] لو الفرق CR. (٦) فك بـ [[--no-same-owner --no-same-permissions]]، وانشر من غير حذف. ولو الخطوة ٣ طلّعت أي نص على السيرفر بس: متنشرش، دوّر على الفرع أو الجهاز اللي اتبنى منه، ودخّل التعديل ده main الأول، وبعدين ابني من main واعمل المقارنة تاني لحد ما الفرق يبقى تغييرك بس.`,
+            when: R`قبل أول نشر على سيرفر استلمته، أو بعد فترة النشر فيها كان يدوي من أكتر من جهاز، أو لما حد يقول «أنا عدّلت حاجة صغيرة على السيرفر»، أو قبل ما تحط CI لموقع شغّال.`,
+            mistakes: R`- تحكم من أسامي الـ chunks.
+- تنشر من غير ما تقارن، فتمسح شغل حد.
+- تطبع قيم متغيرات البناء.
+- [[echo]] بدل [[printf '%s']] قبل [[md5sum]].
+- [[sudo tar x]] لأرشيف من ويندوز من غير [[--no-same-owner]].
+- [[rsync --delete]] أو [[rm -rf]] للقديم في نفس لحظة النشر.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: [[build.js]] و [[serve.js]] و [[strings.js]] بـ Node 24، و [[curl]] و [[md5sum]] و [[cmp]] و [[od]] من Git Bash، وفك الأرشيف كـ root في container (Alpine، GNU tar 1.35). البناء مش React حقيقي: سكربت بيقلّد البصمة و [[asset-manifest.json]] وتضمين المتغير؛ تغيّر أسامي chunks الحقيقية مع نسخ المكتبات من الحالة الأصلية. [[Server: nginx]] في المعمل جاي من [[serve.js]]. الأرشيف «من ويندوز» اتقلّد بـ [[--owner]] و [[--group]].`,
+          ref: [
+            { t: "Create React App: environment variables are embedded at build time", url: "https://create-react-app.dev/docs/adding-custom-environment-variables/" },
+            { t: "MDN: Last-Modified", url: "https://developer.mozilla.org/docs/Web/HTTP/Headers/Last-Modified" },
+            { t: "GNU tar: --no-same-owner, --no-same-permissions", url: "https://www.gnu.org/software/tar/manual/html_node/Attributes.html" },
+            { t: "git config core.autocrlf", url: "https://git-scm.com/docs/git-config#Documentation/git-config.txt-coreautocrlf" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الناتج:** [[main.d1b59593.js]] على السيرفر و [[main.836dc79b.js]] عندك، و [[strings.js]] قال [[only in build: "Free shipping over 500"]] بس. ينفع تنشر؟ وليه الأسامي مختلفة؟`, done: R`قلت: ينفع، لأن الفرق الوحيد في النصوص هو تغييرك، والأسامي مختلفة لأن البصمة على المحتوى كله ومنه نسخة المكتبة.`, sol: R`إجابة نموذجية:
+
+~~~text
+- ينفع: النصوص في البناء الحي كلها موجودة عندي، والزيادة عندي هي تعديلي بس.
+- الأسامي مختلفة لأن main.<hash>.js = بصمة كل محتوى الملف: كودي + كود المكتبات.
+  البناء الحي اتعمل بـ vendor 18.3.0 وأنا بـ 18.3.1، وكمان فيه سطر زيادة عندي.
+~~~
+
+- لو كان فيه [[only in live: …]] كان لازم توقف.
+- الغلطة الشائعة: تشوف الأسامي مختلفة فتقول «السيرفر مبني من كود تاني»، أو العكس: تشوف الأسامي زي بعض فتطمّن من غير ما تشوف إن الـ vendor والكود ممكن يتغيّروا مع بعض.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** زميلك كتب [[echo "https://api.shop-lab.test" | md5sum]] وقارنه ببصمة القيمة من البناء الحي وطلعوا مختلفين. ليه؟ واكتب الأمرين الصح.`, done: R`قلت إن [[echo]] زوّد [[\n]]، وبـ [[printf '%s']] و [[tr -d '\n']] طلع [[ff46a2cea7e075fc9bbc70b4688adf3e]] في الاتنين.`, sol: R`~~~bash
+echo "https://api.shop-lab.test" | md5sum
+printf '%s' "https://api.shop-lab.test" | md5sum
+grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
+~~~
+
+~~~text الناتج
+02c75ef6f501a8a038ee9e223b838e5a *-
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+~~~
+
+- [[echo]] بيضيف سطر جديد في الآخر، فالبايتات اللي اتعملها بصمة مختلفة بحرف.
+- [[cut -d'"' -f2]] بيطلّع اللي بعد أول [["]]، و [[tr -d '\n']] بيشيل آخر سطر الـ [[grep]].
+- الغلطة الشائعة: «القيم مختلفة» وتعيد البناء بقيمة تانية، والقيمة كانت صح.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[predeploy-check.sh URL BUILD_DIR]] بينزّل [[asset-manifest.json]] وكل الملفات اللي فيه لفولدر مؤقت، ويشغّل [[strings.js]]، ويقف بكود [[1]] لو فيه أي سطر [[only in <live>]] (شغل على السيرفر مش عندك)، ويطبع [[ok to deploy]] غير كده. جرّبه على المعمل.`, done: R`على السيرفر السليم: [[only in build: "Free shipping over 500"]] و [[ok to deploy]] و [[exit=0]]. ولو البناء الحي فيه نص زيادة: [[STOP: the live site has strings that are not in your build]] و [[exit=1]].`, sol: R`~~~sh predeploy-check.sh
+#!/bin/sh
+# predeploy-check.sh URL BUILD_DIR: stop if the live build has strings your build doesn't
+set -eu
+url=$__{1:?usage: predeploy-check.sh URL BUILD_DIR}; build=$__{2:?usage}
+live=$(mktemp -d); trap 'rm -rf "$live"' EXIT
+curl -sf "$url/asset-manifest.json" -o "$live/asset-manifest.json"
+for p in $(node -e 'const m=require(process.argv[1]); console.log(Object.values(m.files).join("\n"))' "$live/asset-manifest.json"); do
+  mkdir -p "$live$(dirname "$p")"; curl -sf "$url$p" -o "$live$p"
+done
+report=$(node strings.js "$live" "$build")
+echo "$report"
+if echo "$report" | grep -v "only in $build:" | grep -q "only in "; then echo "STOP: the live site has strings that are not in your build" >&2; exit 1; fi
+echo "ok to deploy"
+~~~
+
+~~~text الناتج
+$ sh predeploy-check.sh http://127.0.0.1:3311 build; echo "exit=$?"
+strings: 5 vs 6
+  only in build: "Free shipping over 500"
+ok to deploy
+exit=0
+$ # (the live bundle edited by hand: Eid sale line added)
+$ sh predeploy-check.sh http://127.0.0.1:3311 build; echo "exit=$?"
+strings: 6 vs 6
+  only in C:/Users/<you>/AppData/Local/Temp/tmp.kqpxFNzIVK: "Eid sale: 20% off"
+  only in build: "Free shipping over 500"
+STOP: the live site has strings that are not in your build
+exit=1
+~~~
+
+- [[curl -sf]]: [[-f]] = لو السيرفر رجّع 404 اعتبره فشل، فـ [[set -e]] يوقف بدل ما يقارن صفحة «not found».
+- [[require(process.argv[1])]]: المسار داخل كـ argument، مش متلزق في الكود.
+- [[trap … EXIT]] بيمسح الفولدر المؤقت.
+- **فخ وقعنا فيه:** أول نسخة كانت [[grep -q "only in $live"]]، وفي Git Bash طبعت [[ok to deploy]] والسيرفر فيه [[Eid sale]]! [[mktemp -d]] رجّع [[/tmp/tmp.…]]، بس Git Bash حوّله لـ [[C:/Users/…/Temp/tmp.…]] وهو بيبعته لـ [[node]]، فـ [[node]] طبع المسار بالشكل التاني والـ [[grep]] مالقاش. الحل: ندوّر على أي [[only in]] **مش** [[only in build:]] ([[build]] مسار نسبي، بيتطبع زي ما هو). (اسم اليوزر اتشال من الناتج.)` },
+          ],
+        },
     ],
   }
 ]);

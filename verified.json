@@ -20979,6 +20979,11 @@
   "date": "2026-10-06",
   "on": "ubuntu-24.04 systemd container (simulated VPS) certbot install, cron, restart; docs: certificate issuance, HTTPS check"
  },
+ "vps|قارن البناء اللي على السيرفر باللي عندك": {
+  "hash": "96e52c040b4d",
+  "date": "2026-12-23",
+  "on": "Windows 11: Node 24 lab build/serve/strings scripts, curl/md5sum/cmp/od in Git Bash; tar extraction as root in Alpine container (GNU tar 1.35)"
+ },
  "vps|قبل git reset --hard على السيرفر": {
   "hash": "4eb2d3507f15",
   "date": "2026-12-22",
