@@ -5,12 +5,433 @@ MORE("ps", [
       l: 3,
       n: R`تعرف مين متوصل على شبكة بيتك، وتصحّي جهاز مقفول، وتشارك فولدر، وتشغّل أوامر على جهاز تاني أو تدخله بـ SSH أو تعمله restart. كله على شبكتك انت أو بإذن صاحبها، وأغلبه محتاج أدمن على الجهازين`,
       projects: [
-        { lvl: 'صغير', t: R`جرد شبكة البيت`, what: R`سكربت بيعمل sweep ويجيب الـ MAC والاسم لكل جهاز ويحفظهم في [[devices.csv]] بالتاريخ، وبيطبع جدول مترتب بالـ IP (بـ [[[version]]] زي المثال). من درس Get-NetNeighbor + ping sweep.`, done: R`الجدول مترتب صح ([[192.168.1.2]] قبل [[192.168.1.10]])، والملف بيتفتح في Excel، وكل جهاز تعرفه في البيت ليه سطر.` },
-        { lvl: 'صغير', t: R`wake.ps1 بالاسم`, what: R`[[devices.json]] فيه اسم وMAC لكل جهاز ([[{ "office": "00-11-22-33-44-55" }]] مثلًا)، و [[.\wake.ps1 office]] بيبعت الـ packet للـ MAC بتاعه. من درس Wake-on-LAN.`, done: R`اسم موجود بيطبع [[102]]، واسم مش موجود بيطبع الأسامي المتاحة ويخرج بـ ١، و MAC مكتوب غلط في الملف بيترفض بالـ ValidatePattern قبل الإرسال.` },
-        { lvl: 'متوسط', t: R`لوحة الشبكة`, what: R`sweep + MAC + اسم، ولكل جهاز رد: فحص سريع للبورتات [[22]] و [[445]] و [[3389]] و [[5985]] بـ [[Test-NetConnection -Port]] (أو [[TcpClient]] بـ timeout قصير)، والنتيجة جدول وملف CSV. من دروس الوحدة كلها.`, done: R`الجدول فيه عمود لكل بورت بـ True أو False، وجهازك بيطلع 445 مفتوح لو مشارك حاجة، والفحص كله بيخلص في أقل من دقيقة لشبكة بيت عادية، وجهاز بيقفل في النص مبيوقّفش السكربت.` },
-        { lvl: 'متوسط', t: R`صحة أجهزة البيت عن بعد`, what: R`[[Invoke-Command]] على لستة أجهزة بيجيب من كل واحد: الـ uptime، والمساحة الفاضية على C:، ونسخة الويندوز، ويحطهم في CSV بـ [[PSComputerName]]، والأجهزة اللي ماردّتش في قسم لوحده من [[-ErrorVariable]]. من درس Enter-PSSession / Invoke-Command.`, done: R`صف لكل جهاز رد، وكل جهاز ماردّش مكتوب اسمه وسبب الفشل، والسكربت بيخلص حتى لو كل الأجهزة مقفولة، والكود ١ لو فيه جهاز واحد على الأقل ماردّش.` },
-        { lvl: 'كبير', t: R`صحّي، افحص، واعمل restart`, what: R`[[lab.ps1]] بيقرا الأجهزة من JSON (اسم و IP و MAC)، ويصحّي المقفول بـ Wake-on-LAN ويستنى لحد ما يرد على ping (بحد أقصى)، ويجيب حالته بـ [[Invoke-Command]]، ويعمل restart بس للي uptime بتاعه أكتر من ٧ أيام، ومعاه [[-WhatIf]] للـ restart. وكل جهاز جوه [[try / catch]] لوحده، وكله في [[Start-Transcript]]، وجدول في الآخر. من الوحدة دي و «سكربتات زي المحترفين».`, done: R`جهاز مقفول ومش بيصحى بيتكتب «didn't wake in 120s» والباقي بيكمّل، و [[-WhatIf]] بيطبع مين كان هيتعمله restart من غير ما حد يتعمله، والتشغيل التاني على طول مبيعملش restart لنفس الجهاز (uptime بقى صغير)، واللوج فيه سطر لكل جهاز، والكود ١ لو أي جهاز فشل.`, ext: R`زوّد تحديث البرامج بـ winget على كل جهاز قبل الـ restart، وابعت ملخص إشعار على جهازك، وسجّله مهمة أسبوعية بالليل.` },
-        { lvl: 'فكرة', t: R`حارس شبكة البيت`, what: R`أداة بتعرف إمتى جهاز جديد دخل شبكتك، أو جهاز مهم (الطابعة، الـ NAS، الكاميرا) وقع، أو بورت اتفتح على جهاز مكانش مفتوح. انت اللي بتقرر تراقب إيه وكل قد إيه وتنبّه إزاي.`, done: R`جهاز جديد بيطلّع تنبيه مرة واحدة بس مش كل دقيقة، وجهاز مهم بتقفله بيطلع تنبيه في خلال الوقت اللي حددته، وكل التنبيهات في لوج بالوقت.`, ext: R`خلّيه يشتغل كمهمة كل ١٠ دقايق، وزوّد صفحة HTML بسيطة بتتولّد بآخر حالة، واسمح لأسامي الأجهزة المعروفة تتكتب في JSON بدل الـ MAC.` },
+        { lvl: 'صغير', t: R`جرد شبكة البيت`, what: R`سكربت بيعمل sweep ويجيب الـ MAC والاسم لكل جهاز ويحفظهم في [[devices.csv]] بالتاريخ، وبيطبع جدول مترتب بالـ IP (بـ [[[version]]] زي المثال). من درس Get-NetNeighbor + ping sweep.`, done: R`الجدول مترتب صح ([[192.168.1.2]] قبل [[192.168.1.10]])، والملف بيتفتح في Excel، وكل جهاز تعرفه في البيت ليه سطر.`, sol: R`**هتشوف إيه:** جدول بكل جهاز رد على ping: عنوانه والـ MAC والاسم (لو الراوتر بيعرفه)، مترتب بالعنوان كأرقام، وملف [[devices.csv]] بنفس الجدول. محتاج PowerShell 7 ([[ForEach-Object -Parallel]]).
+
+~~~powershell inventory.ps1
+param([string]$Csv = (Join-Path $PSScriptRoot 'devices.csv'))
+$myIp = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+$prefix = $myIp -replace '\.\d+$', ''
+$alive = 1..254 | ForEach-Object -Parallel { $ip = "$using:prefix.$_"; if (Test-Connection $ip -Count 1 -TimeoutSeconds 1 -Quiet) { $ip } } -ThrottleLimit 64
+$macs = @{}
+Get-NetNeighbor -AddressFamily IPv4 | Where-Object { $_.LinkLayerAddress -and $_.LinkLayerAddress -ne '00-00-00-00-00-00' } | ForEach-Object { $macs[$_.IPAddress] = $_.LinkLayerAddress }
+$date = Get-Date -Format 'yyyy-MM-dd HH:mm'
+$rows = foreach ($ip in $alive) {
+    $name = try { [System.Net.Dns]::GetHostEntry($ip).HostName } catch { '' }
+    if ($name -eq $ip) { $name = '' }
+    $mac = if ($ip -eq $myIp) { '(this PC)' } else { $macs[$ip] }
+    [pscustomobject]@{ IP = $ip; MAC = $mac; Name = $name; Seen = $date }
+}
+$rows = $rows | Sort-Object { [version]$_.IP }
+$rows | Export-Csv $Csv -Encoding utf8
+$rows | Format-Table -AutoSize
+"$(@($rows).Count) devices -> $Csv"
+~~~
+
+~~~text الناتج (7.7؛ العناوين والـ MACs متغيّرين، والتاريخ وقت التشغيل)
+IP            MAC               Name   Seen
+--            ---               ----   ----
+192.168.1.1   00-15-5D-AA-BB-01        2026-12-23 13:27
+192.168.1.11  00-15-5D-AA-BB-02        2026-12-23 13:27
+192.168.1.12  00-15-5D-AA-BB-03        2026-12-23 13:27
+192.168.1.15  00-15-5D-AA-BB-04        2026-12-23 13:27
+192.168.1.17  00-15-5D-AA-BB-05        2026-12-23 13:27
+192.168.1.18  00-15-5D-AA-BB-06        2026-12-23 13:27
+192.168.1.19  00-15-5D-AA-BB-07        2026-12-23 13:27
+192.168.1.24  00-15-5D-AA-BB-08        2026-12-23 13:27
+192.168.1.65  (this PC)         LAB-PC 2026-12-23 13:27
+192.168.1.70  00-15-5D-AA-BB-09        2026-12-23 13:27
+192.168.1.75  00-15-5D-AA-BB-0A        2026-12-23 13:27
+192.168.1.84  00-15-5D-AA-BB-0B        2026-12-23 13:27
+192.168.1.88  00-15-5D-AA-BB-0C        2026-12-23 13:27
+192.168.1.94  00-15-5D-AA-BB-0D        2026-12-23 13:27
+192.168.1.99  00-15-5D-AA-BB-0E        2026-12-23 13:27
+192.168.1.110 00-15-5D-AA-BB-0F        2026-12-23 13:27
+
+16 devices -> C:\Users\student\lab\devices.csv
+~~~
+
+(العناوين اتغيّرت لأرقام تانية بنفس الترتيب، وجهازي بقى [[.65]].)
+
+**كل جزء بيعمل إيه:**
+- [[$prefix]]: عنواني من غير آخر رقم ([[192.168.1]])، و [[1..254]] كل العناوين الممكنة في الشبكة (لو الـ mask [[/24]]، وده الأشهر في البيوت).
+- [[-Parallel]] بـ 64 مع بعض، و [[-TimeoutSeconds 1]]: الـ sweep كله في حوالي ٥ ثواني.
+- [[$macs]] من [[Get-NetNeighbor]] بعد الـ sweep: الـ ping نفسه هو اللي ملأ جدول الجيران (ويندوز لازم يعرف الـ MAC قبل ما يبعت).
+- [[GetHostEntry]] بيدوّر على الاسم، و [[if ($name -eq $ip)]] بيفضّي الخانة لو رجع العنوان نفسه. على شبكة التجربة الراوتر مبيسجّلش أسامي، فجهازي بس اللي طلع اسمه.
+- [[Sort-Object { [version]$_.IP }]] الترتيب الصح.
+
+**ليه [[[version]]]:** الترتيب كنص بيقارن حرف حرف. ده اللي طلع لما جربت الاتنين على نفس التلات عناوين (7.7 و 5.1):
+
+~~~text الناتج
+192.168.1.10 192.168.1.100 192.168.1.2
+192.168.1.2 192.168.1.10 192.168.1.100
+~~~
+
+الأول كنص ([[1]] قبل [[2]] فـ [[.10]] و [[.100]] قبل [[.2]])، والتاني بـ [[[version]]] اللي بيقرا كل جزء كرقم.
+
+**[[Export-Csv]] من غير [[-NoTypeInformation]]:** السكربت ده 7 بس، و 7 مبيكتبش سطر [[#TYPE]] أصلًا.
+
+**الغلطة الشائعة:** تعتبر الجدول ده «كل أجهزة البيت»: جهاز نايم أو فايروول بيقفل ping مش هيظهر. في تجارب الـ drill، sweep ورا التاني طلّع ٤ أو ٥ أجهزة مختلفة. شغّله مرتين، وقارن بقايمة الأجهزة في صفحة الراوتر.` },
+        { lvl: 'صغير', t: R`wake.ps1 بالاسم`, what: R`[[devices.json]] فيه اسم وMAC لكل جهاز ([[{ "office": "00-11-22-33-44-55" }]] مثلًا)، و [[.\wake.ps1 office]] بيبعت الـ packet للـ MAC بتاعه. من درس Wake-on-LAN.`, done: R`اسم موجود بيطبع [[102]]، واسم مش موجود بيطبع الأسامي المتاحة ويخرج بـ ١، و MAC مكتوب غلط في الملف بيترفض بالـ ValidatePattern قبل الإرسال.`, sol: R`**هتشوف إيه:** [[102]] لاسم موجود، ولستة الأسامي والكود 1 لاسم مش موجود، ورسالة والكود 2 لـ MAC مكتوب غلط.
+
+~~~json devices.json
+{ "office": "00-11-22-33-44-55", "nas": "00:11:22:33:44:66", "broken": "00-11-22-33" }
+~~~
+
+~~~powershell wake.ps1
+param([Parameter(Mandatory)][string]$Name, [string]$Target = '255.255.255.255', [int]$Port = 9)
+function Send-WakeOnLan {
+    param([Parameter(Mandatory)][ValidatePattern('^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$')][string]$Mac, [string]$Target, [int]$Port)
+    $bytes = $Mac -split '[-:]' | ForEach-Object { [Convert]::ToByte($_, 16) }
+    $packet = [byte[]](@(0xFF) * 6 + $bytes * 16)
+    $udp = [System.Net.Sockets.UdpClient]::new()
+    try { $udp.EnableBroadcast = $true; $udp.Send($packet, $packet.Length, [System.Net.IPEndPoint]::new([System.Net.IPAddress]::Parse($Target), $Port)) }
+    finally { $udp.Close() }
+}
+$devices = Get-Content (Join-Path $PSScriptRoot 'devices.json') -Raw | ConvertFrom-Json
+$entry = $devices.PSObject.Properties[$Name]
+if (-not $entry) { Write-Host "مفيش جهاز اسمه '$Name'. المتاح: $($devices.PSObject.Properties.Name -join ', ')"; exit 1 }
+try { Send-WakeOnLan -Mac $entry.Value -Target $Target -Port $Port }
+catch { Write-Host "الـ MAC بتاع $Name في الملف غلط: $($entry.Value)"; exit 2 }
+~~~
+
+**التجربة:** [[-Target 127.0.0.1 -Port 40011]] ومعاه [[UdpClient]] بيسمع على نفس البورت يتأكد اللي وصل، عشان مفيش packet يتبعت للشبكة.
+
+~~~text الناتج (7.7 و 5.1)
+> .\wake.ps1 office -Target 127.0.0.1 -Port 40011; $LASTEXITCODE
+102
+0
+(اللي بيسمع استقبل 102 بايت، والـ MAC جواه 00-11-22-33-44-55)
+> .\wake.ps1 nas -Target 127.0.0.1 -Port 40011
+102
+(الـ MAC جواه 00-11-22-33-44-66: المكتوب بـ : اتقرا صح)
+> .\wake.ps1 tv; $LASTEXITCODE
+مفيش جهاز اسمه 'tv'. المتاح: office, nas, broken
+1
+> .\wake.ps1 broken; $LASTEXITCODE
+الـ MAC بتاع broken في الملف غلط: 00-11-22-33
+2
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[$devices.PSObject.Properties[$Name] ]]: الـ JSON بيتقرا كـ pscustomobject، وده بيجيب الخاصية بالاسم أو [[$null]] لو مش موجودة. [[.Value]] هو الـ MAC.
+- [[$devices.PSObject.Properties.Name]] أسامي كل الأجهزة للرسالة.
+- الـ [[ValidatePattern]] على [[$Mac]] بيرفض [[00-11-22-33]] قبل ما أي حاجة تتبعت، والـ [[try/catch]] حوالين النداء بيحوّل الأحمر الطويل لرسالة واضحة والكود 2.
+- أكواد خروج مختلفة (1 اسم غلط، 2 ملف غلط) عشان سكربت تاني يعرف إيه اللي حصل.
+
+**الاستخدام الحقيقي:** من غير [[-Target]]، بيبعت broadcast لـ [[255.255.255.255]] بورت 9، وده اللي بيصحّي الجهاز لو الـ Wake-on-LAN مفعّل في BIOS وفي الكارت (من التوثيق؛ مفيش جهاز يتصحّى في التجربة).
+
+**الغلطة الشائعة:** [[$devices.$Name]] بدل [[PSObject.Properties]]: شغال، بس اسم زي [[count]] أو [[length]] ممكن يرجّع حاجة مش من الملف، واسم مش موجود بيرجّع [[$null]] من غير ما تقدر تفرّق بين «مش موجود» و «موجود وفاضي».` },
+        { lvl: 'متوسط', t: R`لوحة الشبكة`, what: R`sweep + MAC + اسم، ولكل جهاز رد: فحص سريع للبورتات [[22]] و [[445]] و [[3389]] و [[5985]] بـ [[Test-NetConnection -Port]] (أو [[TcpClient]] بـ timeout قصير)، والنتيجة جدول وملف CSV. من دروس الوحدة كلها.`, done: R`الجدول فيه عمود لكل بورت بـ True أو False، وجهازك بيطلع 445 مفتوح لو مشارك حاجة، والفحص كله بيخلص في أقل من دقيقة لشبكة بيت عادية، وجهاز بيقفل في النص مبيوقّفش السكربت.`, sol: R`**هتشوف إيه:** جدول فيه عمود لكل بورت بـ True أو False، وملف [[board.csv]]. 7 بس (الـ sweep بـ [[-Parallel]]).
+
+~~~powershell net-board.ps1
+param([int[]]$Ports = @(22, 445, 3389, 5985), [int]$TimeoutMs = 300, [string]$Csv = (Join-Path $PSScriptRoot 'board.csv'), [string[]]$Hosts)
+function Test-Port([string]$ip, [int]$port, [int]$ms) {
+    $c = [System.Net.Sockets.TcpClient]::new()
+    try { $c.ConnectAsync($ip, $port).Wait($ms) -and $c.Connected } catch { $false } finally { $c.Dispose() }
+}
+if (-not $Hosts) {
+    $myIp = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress
+    $prefix = $myIp -replace '\.\d+$', ''
+    $Hosts = 1..254 | ForEach-Object -Parallel { $ip = "$using:prefix.$_"; if (Test-Connection $ip -Count 1 -TimeoutSeconds 1 -Quiet) { $ip } } -ThrottleLimit 64
+}
+$macs = @{}; Get-NetNeighbor -AddressFamily IPv4 | ForEach-Object { $macs[$_.IPAddress] = $_.LinkLayerAddress }
+$rows = foreach ($ip in $Hosts | Sort-Object { [version]$_ }) {
+    $row = [ordered]@{ IP = $ip; MAC = $macs[$ip] }
+    foreach ($p in $Ports) { $row["p$p"] = Test-Port $ip $p $TimeoutMs }
+    [pscustomobject]$row
+}
+$rows | Export-Csv $Csv -Encoding utf8
+$rows | Format-Table -AutoSize
+~~~
+
+~~~text الناتج (7.7؛ الشبكة كلها، والعناوين والـ MACs متغيّرين)
+IP            MAC                 p22  p445 p3389 p5985
+--            ---                 ---  ---- ----- -----
+192.168.1.1   00-15-5D-AA-BB-01 False False False False
+192.168.1.11  00-15-5D-AA-BB-02 False False False False
+...
+192.168.1.65                    False  True False False
+192.168.1.84  00-15-5D-AA-BB-0B False  True False False
+...
+192.168.1.110 00-15-5D-AA-BB-0F False False False False
+> (Measure-Command { .\net-board.ps1 }).TotalSeconds
+28.4
+~~~
+
+(١٦ جهاز؛ كل الصفوف اللي مش مكتوبة False في الأربع بورتات.)
+
+**قراءة الناتج:** جهازي ([[.65]]) فاتح 445 (ويندوز بيفتحه للشيرات المخفية حتى لو مشاركتش حاجة)، وجهاز تاني ([[.84]]) فاتح 445 برضه: غالبًا جهاز ويندوز تاني أو NAS. ومفيش حد فاتح SSH أو Remote Desktop أو WinRM. الفحص كله ٢٨ ثانية: ٥ للـ sweep، والباقي ١٦ جهاز × ٤ بورتات × لحد 300 مللي.
+
+**اختبار إن الفحص بيفرّق فعلًا:** [[TcpListener]] على [[127.0.0.1]] بورت 45985 وبورت تاني مفيش عليه حد:
+
+~~~text الناتج
+> .\net-board.ps1 -Hosts 127.0.0.1 -Ports 45985, 45986
+IP        MAC p45985 p45986
+--        --- ------ ------
+127.0.0.1       True  False
+> .\net-board.ps1 -Hosts 192.0.2.10 -Ports 22, 445      (عنوان للتوثيق مفيش جهاز عليه)
+IP         MAC   p22  p445
+--         ---   ---  ----
+192.0.2.10     False False
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[Test-Port]] بـ [[TcpClient.ConnectAsync(...).Wait($ms)]]: بيستنى 300 مللي بس. [[Test-NetConnection 192.0.2.10 -Port 22]] على عنوان مفيش عليه جهاز خد 37.8 ثانية لحد ما رجّع False (بيعمل ping الأول وبعدين بيحاول TCP ويستنى). ١٦ جهاز × ٤ بورتات بالطريقة دي ممكن توصل لنص ساعة لو أجهزة كتير مش بترد.
+- [[-and $c.Connected]]: [[Wait]] ممكن يرجّع [[True]] لأن المحاولة خلصت بفشل سريع (البورت رفض)، فلازم نتأكد إنه اتوصل فعلًا.
+- [[try ... catch { $false }]]: جهاز بيقفل في النص بيطلّع exception، وده بيتحوّل False ومبيوقّفش السكربت.
+- [[finally { $c.Dispose() }]] بيقفل كل اتصال، وإلا الـ sockets بتتراكم.
+- [[[ordered]@{}]] و [[$row["p$p"]]]: عمود لكل بورت باسمه، بأي عدد بورتات.
+
+**فخ ظهر في التجربة:** أول مرة شغّلت الاختبار المحلي بـ [[pwsh -File .\net-board.ps1 -Hosts 127.0.0.1 -Ports 45985, 45986]]، والجدول طلع فيه عمود [[p45985]] بس. مع [[-File]] الـ array مش بيتفهم: [[45985,]] راحت لـ [[-Ports]]، و [[45986]] راحت للـ parameter اللي بعده بالترتيب ([[-TimeoutMs]])! نفس فخ المنيو في وحدة التحكم في الجهاز. الحل [[-Command "& '.\net-board.ps1' -Ports 45985, 45986"]] أو تشغّله من جوه PowerShell.
+
+**الغلطة الشائعة:** تفحص شبكة مش بتاعتك (شغل، كافيه): ده ممكن يتفهم كهجوم. السكربت ده لشبكة بيتك بس.` },
+        { lvl: 'متوسط', t: R`صحة أجهزة البيت عن بعد`, what: R`[[Invoke-Command]] على لستة أجهزة بيجيب من كل واحد: الـ uptime، والمساحة الفاضية على C:، ونسخة الويندوز، ويحطهم في CSV بـ [[PSComputerName]]، والأجهزة اللي ماردّتش في قسم لوحده من [[-ErrorVariable]]. من درس Enter-PSSession / Invoke-Command.`, done: R`صف لكل جهاز رد، وكل جهاز ماردّش مكتوب اسمه وسبب الفشل، والسكربت بيخلص حتى لو كل الأجهزة مقفولة، والكود ١ لو فيه جهاز واحد على الأقل ماردّش.`, sol: R`**هتشوف إيه:** قسم «ردّوا» فيه جدول، وقسم «ماردّوش» فيه اسم كل جهاز والسبب، والكود 1 لو فيه ولو جهاز واحد ماردّش.
+
+~~~powershell health.ps1
+param([string[]]$ComputerName = @('NOPE-PC', 'LAB-PC2'), [string]$Csv = (Join-Path $PSScriptRoot 'health.csv'), [switch]$LocalDemo)
+$probe = {
+    $os = Get-CimInstance Win32_OperatingSystem
+    $c = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+    [pscustomobject]@{
+        UptimeDays = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalDays, 1)
+        FreeGB_C   = [math]::Round($c.FreeSpace / 1GB, 1)
+        Windows    = "$($os.Caption) $($os.Version)"
+    }
+}
+$failed = @()
+if ($LocalDemo) { $ok = Invoke-Command -ScriptBlock $probe | Select-Object @{ n = 'PSComputerName'; e = { $env:COMPUTERNAME } }, * }
+else { $ok = Invoke-Command -ComputerName $ComputerName -ScriptBlock $probe -ErrorAction SilentlyContinue -ErrorVariable failed }
+$rows = @($ok | Select-Object PSComputerName, UptimeDays, FreeGB_C, Windows)
+$csvArgs = @{ Path = $Csv; Encoding = 'utf8' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+$rows | Export-Csv @csvArgs
+'--- ردّوا'
+if ($rows) { $rows | Format-Table -AutoSize | Out-String -Width 160 } else { '(ولا جهاز)' }
+'--- ماردّوش'
+if ($failed) { foreach ($e in $failed) { '{0,-10} {1}' -f $e.TargetObject, ($e.FullyQualifiedErrorId -split ',')[0] } } else { '(ولا جهاز)' }
+if ($failed) { exit 1 } else { exit 0 }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ جهاز التجربة من غير remoting)
+> .\health.ps1 -ComputerName NOPE-PC, LAB-PC2; $LASTEXITCODE
+--- ردّوا
+(ولا جهاز)
+--- ماردّوش
+NOPE-PC    ServerNotTrusted
+LAB-PC2    ServerNotTrusted
+1
+> .\health.ps1 -LocalDemo; $LASTEXITCODE
+--- ردّوا
+
+PSComputerName UptimeDays FreeGB_C Windows
+-------------- ---------- -------- -------
+LAB-PC               0.10    57.60 Microsoft Windows 11 Home Single Language 10.0.26300
+
+--- ماردّوش
+(ولا جهاز)
+0
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[$probe]] الـ scriptblock اللي بيتبعت لكل جهاز. بيرجّع object واحد، و [[Invoke-Command]] بيزوّد عليه [[PSComputerName]] لوحده.
+- [[-ErrorAction SilentlyContinue -ErrorVariable failed]]: الأجهزة اللي فشلت بتتجمع في [[$failed]]، والباقيين بيكمّلوا. وكل الأجهزة بتتسأل بالتوازي.
+- [[-LocalDemo]]: نفس [[$probe]] بيشتغل محلي من غير WinRM (زي drill [[Invoke-Command]] من غير [[-ComputerName]])، ونزوّد [[PSComputerName]] بإيدنا. ده بيخليك تشوف شكل التقرير وتختبر الـ probe قبل ما يكون عندك أجهزة remoting شغال عليها.
+- [[@($ok | Select-Object ...)]] بيخلي [[$rows]] لستة حتى لو جهاز واحد، و [[if ($rows)]] بيطبع «ولا جهاز» لو فاضية.
+- [[exit 1]] لو [[$failed]] فيها حاجة، فالمهمة المجدولة أو الـ CI يعرف.
+
+**مع أجهزة remoting شغال عليها (من التوثيق):** صف لكل جهاز رد، و [[PSComputerName]] اسمه، و [[health.csv]] فيه نفس الصفوف. جهاز التجربة WinRM عنده واقفة وتشغيلها محتاج أدمن.
+
+**الغلطة الشائعة:** [[foreach ($pc in $list) { Invoke-Command -ComputerName $pc ... }]]: جهاز ورا جهاز، وكل جهاز مقفول بياخد timeout. [[Invoke-Command -ComputerName $list]] بيبعت للكل مرة واحدة.` },
+        { lvl: 'كبير', t: R`صحّي، افحص، واعمل restart`, what: R`[[lab.ps1]] بيقرا الأجهزة من JSON (اسم و IP و MAC)، ويصحّي المقفول بـ Wake-on-LAN ويستنى لحد ما يرد على ping (بحد أقصى)، ويجيب حالته بـ [[Invoke-Command]]، ويعمل restart بس للي uptime بتاعه أكتر من ٧ أيام، ومعاه [[-WhatIf]] للـ restart. وكل جهاز جوه [[try / catch]] لوحده، وكله في [[Start-Transcript]]، وجدول في الآخر. من الوحدة دي و «سكربتات زي المحترفين».`, done: R`جهاز مقفول ومش بيصحى بيتكتب «didn't wake in 120s» والباقي بيكمّل، و [[-WhatIf]] بيطبع مين كان هيتعمله restart من غير ما حد يتعمله، والتشغيل التاني على طول مبيعملش restart لنفس الجهاز (uptime بقى صغير)، واللوج فيه سطر لكل جهاز، والكود ١ لو أي جهاز فشل.`, ext: R`زوّد تحديث البرامج بـ winget على كل جهاز قبل الـ restart، وابعت ملخص إشعار على جهازك، وسجّله مهمة أسبوعية بالليل.`, sol: R`**هتشوف إيه:** سطر لكل جهاز بالنتيجة، وجدول في الآخر، وملف transcript في [[logs]]، والكود 1 لو أي جهاز فشل.
+
+~~~json lab-devices.json
+[
+  { "Name": "this-pc", "Local": true },
+  { "Name": "sleeper", "IP": "192.0.2.10", "Mac": "00-11-22-33-44-55" },
+  { "Name": "remote1", "IP": "127.0.0.1" }
+]
+~~~
+
+(للتجربة: [[this-pc]] الجهاز اللي شغّال عليه، و [[sleeper]] عنوان للتوثيق مفيش جهاز عليه فعمره ما هيصحى، و [[remote1]] بيرد على ping بس من غير WinRM.)
+
+~~~powershell lab.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param([string]$Config, [int]$WakeTimeout = 120, [int]$MaxUptimeDays = 7, [string]$WakeTarget = '255.255.255.255', [int]$WakePort = 9)
+if (-not $Config) { $Config = Join-Path $PSScriptRoot 'lab-devices.json' }
+$logDir = Join-Path $PSScriptRoot 'logs'
+New-Item -ItemType Directory $logDir -Force -WhatIf:$false | Out-Null
+Start-Transcript -Path (Join-Path $logDir ('lab_{0:yyyyMMdd-HHmmss-fff}.log' -f (Get-Date))) -WhatIf:$false | Out-Null
+& { $WhatIfPreference = $false; Import-Module CimCmdlets }
+function Send-Wake([string]$Mac) {
+    $bytes = $Mac -split '[-:]' | ForEach-Object { [Convert]::ToByte($_, 16) }
+    $packet = [byte[]](@(0xFF) * 6 + $bytes * 16)
+    $udp = [System.Net.Sockets.UdpClient]::new()
+    try { $udp.EnableBroadcast = $true; [void]$udp.Send($packet, $packet.Length, [System.Net.IPEndPoint]::new([System.Net.IPAddress]::Parse($WakeTarget), $WakePort)) } finally { $udp.Close() }
+}
+$probe = { [math]::Round(((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalDays, 2) }
+$devices = Get-Content $Config -Raw | ConvertFrom-Json   # في متغير الأول: 5.1 بيطلّع المصفوفة كقطعة واحدة في الـ pipeline
+$results = foreach ($d in $devices) {
+    $r = [ordered]@{ Name = $d.Name; Status = ''; UptimeDays = $null; Action = '' }
+    try {
+        if (-not $d.Local) {
+            if (-not (Test-Connection $d.IP -Count 1 -Quiet)) {
+                if (-not $d.Mac) { throw "offline and no MAC to wake it" }
+                Write-Host "$($d.Name): waking $($d.Mac)"
+                Send-Wake $d.Mac
+                $deadline = (Get-Date).AddSeconds($WakeTimeout)
+                while (-not (Test-Connection $d.IP -Count 1 -Quiet)) {
+                    if ((Get-Date) -gt $deadline) { throw "didn't wake in $__{WakeTimeout}s" }
+                    Start-Sleep -Seconds 1
+                }
+            }
+            $r.UptimeDays = Invoke-Command -ComputerName $d.IP -ScriptBlock $probe -ErrorAction Stop
+        } else { $r.UptimeDays = & $probe }
+        if ($r.UptimeDays -gt $MaxUptimeDays) {
+            $target = if ($d.Local) { 'localhost' } else { $d.IP }
+            if ($PSCmdlet.ShouldProcess($d.Name, "Restart (uptime $($r.UptimeDays) days)")) { Restart-Computer -ComputerName $target -Force; $r.Action = 'restarted' }
+            else { $r.Action = 'would restart' }
+        } else { $r.Action = 'ok, no restart' }
+        $r.Status = 'OK'
+    } catch { $r.Status = 'FAILED'; $r.Action = $_.Exception.Message }
+    Write-Host ("{0}: {1} {2}" -f $r.Name, $r.Status, $r.Action)
+    [pscustomobject]$r
+}
+$results | Format-Table -AutoSize | Out-String -Width 160 | Write-Host
+$WhatIfPreference = $false
+Stop-Transcript | Out-Null
+if ($results.Status -contains 'FAILED') { exit 1 } else { exit 0 }
+~~~
+
+**التجربة:** [[-WakeTimeout 3]] بدل ١٢٠، والـ packet رايح لـ [[127.0.0.1]] بورت 40012 بدل الشبكة. ولتجربة فرع الـ restart: [[-MaxUptimeDays 0]] (أي جهاز يعدّي)، مرة بـ [[-WhatIf]]، ومرة من غيره في جلسة فيها function اسمها [[Restart-Computer]] بتطبع بس (واتأكدت قبلها إن [[Get-Command]] شايفها Function).
+
+~~~text الناتج 1: عادي (7.7؛ رسالة WinRM مختصرة)
+this-pc: OK ok, no restart
+sleeper: waking 00-11-22-33-44-55
+sleeper: FAILED didn't wake in 3s
+remote1: FAILED Connecting to remote server 127.0.0.1 failed with the following error message : The client cannot connect to the destination specified in the request. ...
+
+Name    Status UptimeDays Action
+----    ------ ---------- ------
+this-pc OK           0.10 ok, no restart
+sleeper FAILED            didn't wake in 3s
+remote1 FAILED            Connecting to remote server 127.0.0.1 failed with the following error message : The client cannot connect to the destination specifie…
+> $LASTEXITCODE
+1
+~~~
+
+~~~text الناتج 2: -MaxUptimeDays 0 -WhatIf
+What if: Performing the operation "Restart (uptime 0.1 days)" on target "this-pc".
+this-pc: OK would restart
+...
+~~~
+
+~~~text الناتج 3: -MaxUptimeDays 0 من غير -WhatIf (Restart-Computer البديل)
+FAKE Restart-Computer localhost
+this-pc: OK restarted
+...
+~~~
+
+و [[logs]] فيه ٣ ملفات (واحد لكل تشغيل)، وكل ملف فيه سطر لكل جهاز. في 5.1 نفس النتايج بعد إصلاح الفخ اللي تحت.
+
+**قراءة الناتج:** الجهاز اللي مصحيش اتكتب «didn't wake in 3s» والباقي كمّل، والجهاز من غير WinRM اتكتب بسبب الفشل، والجهاز السليم uptime بتاعه 0.1 يوم فمفيش restart. و [[-WhatIf]] قال مين كان هيتعمله restart. والتشغيل التاني على طول هيلاقي uptime صغير فمش هيعمل restart تاني (المنطق نفسه في الناتج 1).
+
+**كل جزء بيعمل إيه:**
+- [[try/catch]] جوه اللفة: كل جهاز لوحده، و [[throw]] برسالة واضحة («didn't wake in ...») بيروح للـ catch بتاع الجهاز ده بس.
+- التصحية: لو مش بيرد، packet وبعدين لوب كل ثانية لحد [[$deadline]]. و [[$__{WakeTimeout}s]] بالأقواس لأن [[$WakeTimeouts]] كان هيبقى اسم متغير تاني.
+- [[$probe]] بيرجّع الـ uptime بالأيام. محلي [[& $probe]]، وعن بعد [[Invoke-Command -ErrorAction Stop]] عشان الفشل يروح للـ catch.
+- [[ShouldProcess]] قبل [[Restart-Computer]] بالظبط، فـ [[-WhatIf]] بيطبع ومبيعملش.
+- [[New-Item -WhatIf:$false]] و [[Start-Transcript -WhatIf:$false]] و [[$WhatIfPreference = $false; Stop-Transcript]]: اللوج بيتكتب حتى في [[-WhatIf]] (نفس فخاخ مشروع nightly).
+- [[if (-not $Config)]] في الجسم: [[$PSScriptRoot]] فاضي في [[param()]] في 5.1 لسكربت advanced.
+
+**فخ 5.1 اللي ظهر في التجربة:** أول نسخة كان فيها [[foreach ($d in Get-Content $Config -Raw | ConvertFrom-Json)]]. في 5.1 [[ConvertFrom-Json]] بيطلّع المصفوفة كلها كقطعة واحدة في الـ pipeline، فاللفة لفّت مرة واحدة و [[$d.Name]] كان التلات أسامي مع بعض:
+
+~~~text الناتج (5.1، النسخة الغلط)
+System.Object[]: OK ok, no restart
+
+Name                        Status UptimeDays Action
+----                        ------ ---------- ------
+{this-pc, sleeper, remote1} OK            0.1 ok, no restart
+~~~
+
+والكود 0 كأن كله تمام! الحل: [[$devices = ... | ConvertFrom-Json]] في متغير الأول، وبعدين [[foreach ($d in $devices)]].
+
+**الجزء اللي من التوثيق:** restart حقيقي لجهاز، وتصحية جهاز حقيقي بالـ Wake-on-LAN، و [[Invoke-Command]] ناجح لجهاز تاني. ولتشغيله كمهمة مجدولة شوف وحدة ملفات البيانات والجدولة.
+
+**الغلطة الشائعة:** [[Restart-Computer]] من غير [[-Force]] في سكربت بالليل: لو حد ساب جهازه logged in وفيه ملف مش متحفظ، الـ restart بيترفض، ولو [[-Force]] الملف بيضيع. اعمل ده في معاد محدش شغال فيه، وابعت تنبيه قبلها.` },
+        { lvl: 'فكرة', t: R`حارس شبكة البيت`, what: R`أداة بتعرف إمتى جهاز جديد دخل شبكتك، أو جهاز مهم (الطابعة، الـ NAS، الكاميرا) وقع، أو بورت اتفتح على جهاز مكانش مفتوح. انت اللي بتقرر تراقب إيه وكل قد إيه وتنبّه إزاي.`, done: R`جهاز جديد بيطلّع تنبيه مرة واحدة بس مش كل دقيقة، وجهاز مهم بتقفله بيطلع تنبيه في خلال الوقت اللي حددته، وكل التنبيهات في لوج بالوقت.`, ext: R`خلّيه يشتغل كمهمة كل ١٠ دقايق، وزوّد صفحة HTML بسيطة بتتولّد بآخر حالة، واسمح لأسامي الأجهزة المعروفة تتكتب في JSON بدل الـ MAC.`, sol: R`**هتشوف إيه:** تنبيه أصفر لجهاز جديد مرة واحدة بس، وتنبيه لجهاز مهم وقع ولما يرجع، ولوج فيه كل تنبيه بالوقت. ده حل واحد ممكن؛ انت اللي بتقرر تراقب إيه وكل قد إيه.
+
+~~~powershell guard.ps1
+param(
+    [string]$StateFile = (Join-Path $PSScriptRoot 'guard-state.json'),
+    [string]$Log = (Join-Path $PSScriptRoot 'guard.log'),
+    [string[]]$Important = @(),
+    [string]$DevicesFile    # للتجربة: لستة "IP MAC" بدل الـ sweep
+)
+function Write-Alert([string]$text) { $line = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $text; Add-Content $Log $line; Write-Host "ALERT: $text" -ForegroundColor Yellow }
+if ($DevicesFile) { $now = @{}; foreach ($l in Get-Content $DevicesFile) { $ip, $mac = $l -split ' '; $now[$mac] = $ip } }
+else {
+    $prefix = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress -replace '\.\d+$', ''
+    $alive = 1..254 | ForEach-Object -Parallel { $ip = "$using:prefix.$_"; if (Test-Connection $ip -Count 1 -TimeoutSeconds 1 -Quiet) { $ip } } -ThrottleLimit 64
+    $now = @{}; foreach ($n in Get-NetNeighbor -AddressFamily IPv4 | Where-Object { $_.IPAddress -in $alive -and $_.LinkLayerAddress }) { $now[$n.LinkLayerAddress] = $n.IPAddress }
+}
+$state = @{ Known = @(); Down = @() }
+if (Test-Path $StateFile) { $s = Get-Content $StateFile -Raw | ConvertFrom-Json; $state.Known = @($s.Known); $state.Down = @($s.Down) }
+$first = -not (Test-Path $StateFile)
+foreach ($mac in $now.Keys) {
+    if ($mac -notin $state.Known) { if (-not $first) { Write-Alert "NEW device $mac at $($now[$mac])" }; $state.Known += $mac }
+}
+foreach ($mac in $Important) {
+    $up = $now.ContainsKey($mac)
+    if (-not $up -and $mac -notin $state.Down) { Write-Alert "DOWN important device $mac"; $state.Down += $mac }
+    elseif ($up -and $mac -in $state.Down) { Write-Alert "BACK important device $mac"; $state.Down = @($state.Down | Where-Object { $_ -ne $mac }) }
+}
+$state | ConvertTo-Json | Set-Content $StateFile
+"known: $($state.Known.Count), down: $($state.Down.Count)"
+~~~
+
+**التجربة:** [[-DevicesFile]] بيدّي السكربت لستة أجهزة «IP MAC» بدل الـ sweep، عشان أقدر أعمل جهاز جديد أو أقفل جهاز مهم من غير ما ألمس الشبكة. والجهاز المهم MAC بتاعه [[AA-00-00-00-00-20]] (الطابعة مثلًا).
+
+~~~text d1.txt / d2.txt / d3.txt
+d1: 192.168.1.1 AA-00-00-00-00-01 و 192.168.1.20 AA-00-00-00-00-20
+d2: زي d1 + 192.168.1.77 AA-00-00-00-00-77
+d3: الطابعة (.20) مش موجودة
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+--- d1 (first run = baseline)
+known: 2, down: 0
+--- d2 (new device)
+ALERT: NEW device AA-00-00-00-00-77 at 192.168.1.77
+known: 3, down: 0
+--- d2 (same again)
+known: 3, down: 0
+--- d3 (printer .20 off)
+ALERT: DOWN important device AA-00-00-00-00-20
+known: 3, down: 1
+--- d3 (still off)
+known: 3, down: 1
+--- d2 (printer back)
+ALERT: BACK important device AA-00-00-00-00-20
+known: 3, down: 0
+> Get-Content guard.log      (التاريخ والوقت في أول كل سطر اتبدّلوا بـ TIME)
+TIME NEW device AA-00-00-00-00-77 at 192.168.1.77
+TIME DOWN important device AA-00-00-00-00-20
+TIME BACK important device AA-00-00-00-00-20
+~~~
+
+**قراءة الناتج:** أول تشغيل بيسجّل اللي موجود من غير تنبيهات (baseline). الجهاز الجديد نبّه مرة، والتشغيل اللي بعده ساكت. الطابعة لما وقعت نبّهت مرة، وفضلت ساكتة وهي واقعة، ونبّهت لما رجعت. والتلات تنبيهات في اللوج.
+
+**كل جزء بيعمل إيه:**
+- [[guard-state.json]] بيفتكر بين التشغيلات: [[Known]] الـ MACs اللي اتشافت، و [[Down]] الأجهزة المهمة اللي اتنبّه عليها إنها وقعت. ده اللي بيمنع التنبيه يتكرر كل مرة.
+- [[$first]]: لو الملف مش موجود، كل الأجهزة بتتسجل من غير تنبيه.
+- [[Write-Alert]] بيكتب في اللوج بالوقت ويطبع بالأصفر. التنبيه بالشاشة أو MessageBox أو toast تزوّده هنا (زي [[Send-Done]] في وحدة التحكم في الجهاز).
+- من غير [[-DevicesFile]]، الـ sweep الحقيقي بـ [[-Parallel]] (7 بس) و [[Get-NetNeighbor]].
+
+**كل قد إيه:** سجّله كمهمة مجدولة كل ٥ دقايق مثلًا (وحدة الجدولة)، فالتنبيه بييجي في خلال ٥ دقايق من وقوع الجهاز. التسجيل من التوثيق.
+
+**مراقبة البورتات (فكرة تزوّدها):** [[Known]] تبقى hashtable للـ MAC ← لستة البورتات المفتوحة من [[Test-Port]] بتاع لوحة الشبكة، وأي بورت جديد = تنبيه.
+
+**الغلطة الشائعة:** تنبيه كل تشغيلة طول ما الجهاز واقع: بعد ساعة هتتجاهل كل التنبيهات. الحالة اللي بتتحفظ هي اللي بتخلي كل تغيير ينبّه مرة.` },
       ],
       items: [
         {
@@ -34,9 +455,105 @@ Get-NetNeighbor -AddressFamily IPv4 -State Reachable, Stale, Delay, Probe | Wher
 foreach ($ip in $alive) { $name = try { [System.Net.Dns]::GetHostEntry($ip).HostName } catch { "?" }; "{0,-15} {1}" -f $ip, $name }`,
           try: R`شغّل المثال على شبكة بيتك، وطابق كل عنوان على جهاز تعرفه (موبايلك، التليفزيون، الطابعة). في جهاز مش عارفه؟ قارن الـ MAC بقايمة الأجهزة في صفحة الراوتر.`,
           practice: [
-            { lvl: 'سريع', t: R`هات عنوان الراوتر: [[(Get-NetIPConfiguration | Where-Object IPv4DefaultGateway).IPv4DefaultGateway.NextHop]]، ودوّر عليه في [[Get-NetNeighbor -AddressFamily IPv4]].`, done: R`عنوان الراوتر (غالبًا آخره [[.1]]) ظاهر في الجدول ومعاه MAC وحالة زي [[Reachable]] أو [[Stale]]، وده نفس الـ MAC اللي مكتوب على ضهر الراوتر أو في صفحته.` },
-            { lvl: 'تطبيق', t: R`قيس الـ sweep بتاع المثال بـ [[Measure-Command]] مرة بـ [[-ThrottleLimit 16]] ومرة بـ [[-ThrottleLimit 64]].`, done: R`الـ 64 أسرع بشكل واضح، ونفس العناوين بتطلع في المرتين. ولو جهاز ظهر في مرة بس، غالبًا نايم أو بيرد ببطء، فده سبب إنك متعتمدش على sweep واحد.` },
-            { lvl: 'تحدي', t: R`[[devices.csv]]: كل تشغيلة بتحفظ IP و MAC والاسم وأول مرة الجهاز اتشاف، والأجهزة اللي الـ MAC بتاعها مش في الملف تتطبع بالأصفر [[NEW]] وتتضاف.`, done: R`تشغيلتين ورا بعض من غير تغيير مبيطلّعوش NEW، ولو فتحت واي فاي موبايل كان مقفول بيطلع NEW، والملف مفيهوش صفين لنفس الـ MAC. (موبايلات كتير بتستخدم MAC عشوائي لكل شبكة، فممكن يطلع NEW مرة لما تغيّر الإعداد ده.)` },
+            { lvl: 'سريع', t: R`هات عنوان الراوتر: [[(Get-NetIPConfiguration | Where-Object IPv4DefaultGateway).IPv4DefaultGateway.NextHop]]، ودوّر عليه في [[Get-NetNeighbor -AddressFamily IPv4]].`, done: R`عنوان الراوتر (غالبًا آخره [[.1]]) ظاهر في الجدول ومعاه MAC وحالة زي [[Reachable]] أو [[Stale]]، وده نفس الـ MAC اللي مكتوب على ضهر الراوتر أو في صفحته.`, sol: R`~~~powershell
+$gw = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway).IPv4DefaultGateway.NextHop
+$gw
+Get-NetNeighbor -AddressFamily IPv4 | Where-Object IPAddress -eq $gw | Select-Object IPAddress, LinkLayerAddress, State
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ العنوان والـ MAC متغيّرين)
+192.168.1.1
+
+IPAddress   LinkLayerAddress  State
+---------   ----------------  -----
+192.168.1.1 00-15-5D-AA-BB-01 Reachable
+~~~
+
+**قراءة الناتج:** الراوتر آخره [[.1]] (الأشهر في شبكات البيت)، و [[LinkLayerAddress]] هو الـ MAC بتاعه، و [[Reachable]] يعني الجهاز اتكلم معاه من ثواني. [[Stale]] كان هيعني «اتكلمنا من شوية، ممكن يكون اتغيّر». قارن الـ MAC باللي على ستيكر الراوتر أو صفحة الإعدادات (غالبًا هيكون قريب منه أو نفسه، لأن الراوتر ساعات له MAC مختلف للـ LAN والـ WAN).
+
+**ليه [[Where-Object IPv4DefaultGateway]]:** الجهاز عنده كروت كتير (Wi-Fi و Ethernet وكروت افتراضية)، واللي عليه gateway هو اللي متوصل بالنت. [[.NextHop]] = عنوان الـ gateway.
+
+**الغلطة الشائعة:** تدوّر في [[Get-NetNeighbor]] من غير [[-AddressFamily IPv4]]: هتلاقي مئات السطور IPv6 وعناوين multicast زي [[224.0.0.22]] و [[ff02::1]].` },
+            { lvl: 'تطبيق', t: R`قيس الـ sweep بتاع المثال بـ [[Measure-Command]] مرة بـ [[-ThrottleLimit 16]] ومرة بـ [[-ThrottleLimit 64]].`, done: R`الـ 64 أسرع بشكل واضح (على جهاز التجربة حوالي ٤.٥ ثانية قدام ١٦)، ومعظم العناوين بتطلع في المرتين. ولو جهاز ظهر في مرة بس، غالبًا نايم أو بيرد ببطء، فده سبب إنك متعتمدش على sweep واحد.`, sol: R`~~~powershell
+$prefix = (Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | Select-Object -First 1).IPv4Address.IPAddress -replace '\.\d+$', ''
+$sweep = { param($t) 1..254 | ForEach-Object -Parallel { $ip = "$using:prefix.$_"; if (Test-Connection $ip -Count 1 -TimeoutSeconds 1 -Quiet) { $ip } } -ThrottleLimit $t }
+$t16 = Measure-Command { $r16 = & $sweep 16 }
+$t64 = Measure-Command { $r64 = & $sweep 64 }
+'throttle 16: {0:N1}s found {1}' -f $t16.TotalSeconds, @($r16).Count
+'throttle 64: {0:N1}s found {1}' -f $t64.TotalSeconds, @($r64).Count
+Compare-Object @($r16) @($r64) | ForEach-Object InputObject
+~~~
+
+~~~text الناتج (7.7؛ مرتين على نفس الشبكة، العناوين متغيّرة)
+تشغيل 1:
+throttle 16: 16.2s found 11
+throttle 64: 4.5s found 16
+only in one run: 192.168.1.13 192.168.1.70 192.168.1.75 192.168.1.84 192.168.1.88
+
+تشغيل 2:
+throttle 16: 15.7s found 14
+throttle 64: 4.5s found 18
+only in one run: 192.168.1.19 192.168.1.24 192.168.1.84 192.168.1.110
+~~~
+
+**قراءة الأرقام:** الـ 64 أسرع حوالي ٣.٥ مرة. الحساب: كل عنوان مش موجود بياخد ثانية (الـ timeout)، و 254 ÷ 16 ≈ 16 دفعة × ثانية = 16 ثانية، و 254 ÷ 64 ≈ 4 دفعات = 4 ثواني. يعني الوقت كله تقريبًا استنى للعناوين الفاضية.
+
+**ليه العناوين اختلفت:** في المرتين، أجهزة ظهرت في sweep واحد بس (٤ أو ٥ أجهزة). موبايلات وأجهزة بتنام بترد على ping متأخر، أو أول ping بيصحّيها والتاني بيلاقيها. ده سبب إنك متعتمدش على sweep واحد: اعمل اتنين، أو ادمجهم مع [[Get-NetNeighbor]].
+
+**ليه [[$using:prefix]]:** كل لفة في [[-Parallel]] بتشتغل في runspace لوحدها ومبتشوفش متغيرات السكربت. [[$using:]] بينسخ القيمة جوه.
+
+**5.1:** [[ForEach-Object -Parallel]] موجود في 7 بس. في 5.1 الطريقة [[Start-Job]] أو [[System.Net.NetworkInformation.Ping]] مع [[SendPingAsync]] (من التوثيق؛ الـ sweep ده اتجرّب على 7.7 بس).
+
+**الغلطة الشائعة:** [[-ThrottleLimit 254]] عشان «أسرع»: كل runspace بياخد ذاكرة ووقت إنشاء، والراوتر ممكن يتعامل مع رشّة ping كبيرة كهجوم. 64 كفاية لشبكة بيت.` },
+            { lvl: 'تحدي', t: R`[[devices.csv]]: كل تشغيلة بتحفظ IP و MAC والاسم وأول مرة الجهاز اتشاف، والأجهزة اللي الـ MAC بتاعها مش في الملف تتطبع بالأصفر [[NEW]] وتتضاف.`, done: R`تشغيلتين ورا بعض من غير تغيير مبيطلّعوش NEW، ولو فتحت واي فاي موبايل كان مقفول بيطلع NEW، والملف مفيهوش صفين لنفس الـ MAC. (موبايلات كتير بتستخدم MAC عشوائي لكل شبكة، فممكن يطلع NEW مرة لما تغيّر الإعداد ده.)`, sol: R`~~~powershell
+$csv = "$HOME\devices.csv"
+function Update-Devices([string[]]$Ips) {
+    $known = @{}
+    if (Test-Path $csv) { foreach ($row in Import-Csv $csv) { $known[$row.MAC] = $row } }
+    $neighbors = @{}
+    foreach ($n in Get-NetNeighbor -AddressFamily IPv4) {
+        if ($n.LinkLayerAddress -and $n.LinkLayerAddress -ne '00-00-00-00-00-00') { $neighbors[$n.IPAddress] = $n.LinkLayerAddress }
+    }
+    foreach ($ip in $Ips) {
+        $mac = $neighbors[$ip]
+        if (-not $mac) { continue }   # جهازي أنا (مش في جدول الجيران) أو لسه مترّدش
+        if (-not $known.ContainsKey($mac)) {
+            $name = try { [System.Net.Dns]::GetHostEntry($ip).HostName } catch { '?' }
+            $known[$mac] = [pscustomobject]@{ IP = $ip; MAC = $mac; Name = $name; FirstSeen = (Get-Date -Format 'yyyy-MM-dd HH:mm') }
+            Write-Host "NEW $ip $mac $name" -ForegroundColor Yellow
+        }
+    }
+    $csvArgs = @{ Path = $csv; Encoding = 'utf8' }
+    if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+    $known.Values | Sort-Object { [version]$_.IP } | Export-Csv @csvArgs
+}
+Update-Devices $alive    # $alive من الـ sweep بتاع الـ drill اللي فاتت
+Update-Devices $alive
+~~~
+
+~~~text الناتج (7.7؛ العناوين والـ MACs متغيّرين، وأول ٣ سطور بس من ١٧)
+NEW 192.168.1.1 00-15-5D-AA-BB-01 192.168.1.1
+NEW 192.168.1.11 00-15-5D-AA-BB-02 192.168.1.11
+NEW 192.168.1.12 00-15-5D-AA-BB-03 192.168.1.12
+...
+(التشغيلة التانية: ولا سطر)
+> 'rows: ' + @(Import-Csv $csv).Count + ' distinct MACs: ' + @(Import-Csv $csv | Select-Object -ExpandProperty MAC -Unique).Count
+rows: 17 distinct MACs: 17
+~~~
+
+**قراءة الناتج:** أول تشغيلة كل الأجهزة جديدة (الملف لسه مش موجود)، والتانية ولا جهاز. وعدد الصفوف = عدد الـ MACs المختلفة، يعني مفيش MAC اتكرر.
+
+**كل جزء بيعمل إيه:**
+- [[$known]] hashtable مفتاحه الـ MAC: الـ IP ممكن يتغيّر كل ما الراوتر يوزّع عناوين (DHCP)، الـ MAC ثابت (غالبًا).
+- جهازك نفسه مش في [[Get-NetNeighbor]] (الجهاز مش جار نفسه)، فـ [[continue]] بيعدّيه.
+- [[GetHostEntry]] بيدوّر على اسم الجهاز. على شبكة التجربة رجّع العنوان نفسه لكل الأجهزة تقريبًا (الراوتر مش بيسجّل أسامي)، فالعمود ده ساعات بيبقى IP مش اسم.
+- [[[version]$_.IP]] ترتيب العناوين كأرقام ([[192.168.1.2]] قبل [[192.168.1.10]]).
+
+**جزء من التوثيق:** فتح واي فاي موبايل كان مقفول عشان يطلع NEW ماعملتوش. المنطق نفسه (MAC مش في الملف ← NEW) اتجرّب في أول تشغيلة.
+
+**فخ ظهر في التجربة:** أول مرة كتبت [[-NoTypeInformation]] على طول، و 7.7 طبع مع كل تشغيلة [[WARNING: Parameter 'NoTypeInformation' is obsolete.]]. الـ splat بيحطه في 5.1 بس.
+
+**الغلطة الشائعة:** تخزّن بالـ IP: الموبايل اللي أخد عنوان جديد بكرة هيطلع NEW كل يوم، وجهاز جديد أخد عنوان قديم مش هيطلع خالص.` },
           ],
           deep: {
             why: R`عايز تعرف IP الطابعة أو الـ Raspberry Pi أو التليفزيون عشان توصل له، أو شاكك إن حد غريب على الواي فاي، أو بتتأكد إن جهاز اتوصل بالشبكة بعد ما شغّلته. ومن غير ما تسطّب برامج مسح شبكات.`,
@@ -312,9 +829,98 @@ $udp.Close()
 Get-NetAdapterAdvancedProperty -Name "Ethernet" | Where-Object DisplayName -like "*Wake*" | Select-Object DisplayName, DisplayValue`,
           try: R`على الجهاز اللي عايز تصحّيه: هات الـ MAC بتاع كارت الـ Ethernet واتأكد من إعدادات Wake. اقفله (Sleep الأول)، وابعتله الـ packet من جهاز تاني على نفس الشبكة. ولو لسه مش جاهز، جرّب الكود بـ MAC وهمي وشوف إنه بيبعت 102 بايت.`,
           practice: [
-            { lvl: 'سريع', t: R`هات الـ MAC بتاع كارتك ([[Get-NetAdapter | Select-Object Name, MacAddress]])، وابني الـ packet بيه زي المثال، واطبع [[$packet.Count]] وأول ٧ قيم بـ [[$packet | Select-Object -First 7]].`, done: R`[[102]]، وأول ٦ قيم [[255]] (ده [[0xFF]] بالعشري)، والسابعة أول بايت في الـ MAC بتاعك.` },
-            { lvl: 'تطبيق', t: R`function [[Send-WakeOnLan -Mac]]، والـ parameter عليه [[ValidatePattern('^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$')]]، وبترجّع عدد البايتات اللي اتبعتت.`, done: R`[[00-11-22-33-44-55]] و [[00:11:22:33:44:55]] الاتنين بيرجّعوا [[102]]، و [[00-11-22]] بيترفض برسالة أولها [[Cannot validate argument on parameter 'Mac']] قبل ما أي packet يتبعت.` },
-            { lvl: 'تحدي', t: R`اتأكد إن الـ packet صح من غير جهاز تاني: [[UdpClient]] بيسمع على [[127.0.0.1]] بورت [[40009]]، وابعتله الـ packet على نفس العنوان والبورت، واقرا اللي وصل بـ [[.Receive([ref]$ep)]].`, done: R`وصل [[102]] بايت، والبايتات من رقم 6 لـ 11 لما تكتبها hex بـ [[-join '-']] بتطلع نفس الـ MAC اللي بعته ([[00-11-22-33-44-55]] في التجربة). اتجرب على 7.6 و 5.1، ومن غير ما الفايروول يسأل لأن الاستماع على 127.0.0.1 بس.` },
+            { lvl: 'سريع', t: R`هات الـ MAC بتاع كارتك ([[Get-NetAdapter | Select-Object Name, MacAddress]])، وابني الـ packet بيه زي المثال، واطبع [[$packet.Count]] وأول ٧ قيم بـ [[$packet | Select-Object -First 7]].`, done: R`[[102]]، وأول ٦ قيم [[255]] (ده [[0xFF]] بالعشري)، والسابعة أول بايت في الـ MAC بتاعك.`, sol: R`~~~powershell
+Get-NetAdapter | Select-Object Name, MacAddress
+$mac = (Get-NetAdapter -Name Wi-Fi).MacAddress
+$macBytes = $mac -split '[-:]' | ForEach-Object { [Convert]::ToByte($_, 16) }
+$packet = @(0xFF) * 6 + $macBytes * 16
+$packet.Count
+$packet | Select-Object -First 7
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ السابعة رقم متغيّر حسب الـ MAC)
+102
+255
+255
+255
+255
+255
+255
+0
+~~~
+
+(الرقم السابع على جهاز التجربة كان أول بايت في الـ MAC بالعشري، والتجربة اتأكدت: [[$packet[6] -eq [Convert]::ToByte($mac.Substring(0, 2), 16)]] = [[True]]. هنا مكتوب 0 لأن الـ MAC المتغيّر أوله [[00]].)
+
+**ليه 102:** ٦ بايتات [[FF]] في الأول، وبعدها الـ MAC (٦ بايتات) متكرر ١٦ مرة = ٩٦. ٦ + ٩٦ = ١٠٢. ده شكل الـ magic packet اللي كارت الشبكة بيدوّر عليه وهو نايم.
+
+**[[@(0xFF) * 6]]:** ضرب array في رقم بيكرّرها. [[0xFF]] = 255. و [[$macBytes * 16]] نفس الفكرة.
+
+**[[[Convert]::ToByte($_, 16)]]:** بيحوّل نص hex زي [[A4]] لرقم (164). الـ 16 هو الأساس.
+
+**الغلطة الشائعة:** [[$mac -split '-']] بس: لو الـ MAC مكتوب بـ [[:]] (زي اللي في Linux أو صفحات الراوترات) هيبقى قطعة واحدة و [[ToByte]] هيرمي error. [[[-:]]] بتقبل الاتنين.` },
+            { lvl: 'تطبيق', t: R`function [[Send-WakeOnLan -Mac]]، والـ parameter عليه [[ValidatePattern('^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$')]]، وبترجّع عدد البايتات اللي اتبعتت.`, done: R`[[00-11-22-33-44-55]] و [[00:11:22:33:44:55]] الاتنين بيرجّعوا [[102]]، و [[00-11-22]] بيترفض برسالة أولها [[Cannot validate argument on parameter 'Mac']] قبل ما أي packet يتبعت.`, sol: R`~~~powershell
+function Send-WakeOnLan {
+    param(
+        [Parameter(Mandatory)][ValidatePattern('^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$')][string]$Mac,
+        [string]$Target = '255.255.255.255', [int]$Port = 9
+    )
+    $bytes = $Mac -split '[-:]' | ForEach-Object { [Convert]::ToByte($_, 16) }
+    $packet = [byte[]](@(0xFF) * 6 + $bytes * 16)
+    $udp = [System.Net.Sockets.UdpClient]::new()
+    try {
+        $udp.EnableBroadcast = $true
+        $udp.Send($packet, $packet.Length, [System.Net.IPEndPoint]::new([System.Net.IPAddress]::Parse($Target), $Port))
+    } finally { $udp.Close() }
+}
+Send-WakeOnLan -Mac 00-11-22-33-44-55 -Target 127.0.0.1 -Port 40010
+Send-WakeOnLan -Mac 00:11:22:33:44:55 -Target 127.0.0.1 -Port 40010
+Send-WakeOnLan -Mac 00-11-22
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+102
+102
+Send-WakeOnLan: Cannot validate argument on parameter 'Mac'. The argument "00-11-22" does not match the "^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$" pattern. Supply an argument that matches "^([0-9A-Fa-f]{2}[-:]){5}[0-9A-Fa-f]{2}$" and try the command again.
+~~~
+
+**ليه 127.0.0.1 في التجربة:** الافتراضي broadcast ([[255.255.255.255]]) بيروح لكل أجهزة الشبكة. للتجربة بعته لجهازي على بورت مفيش حد بيسمع عليه، فمفيش أي جهاز على الشبكة استقبل حاجة. الـ 102 هو اللي [[Send]] رجّعه: عدد البايتات اللي اتبعتت فعلًا.
+
+**الـ regex:** [[^...$]] = النص كله لازم يطابق. [[[0-9A-Fa-f]{2}]] = خانتين hex. [[[-:]]] = شرطة أو نقطتين. [[(...){5}]] = خمس مرات «خانتين وفاصل»، وبعدها خانتين أخيرين. فـ [[00-11-22]] بيترفض قبل ما ولا سطر من جسم الـ function يشتغل.
+
+**[[[byte[] ]]]:** [[Send]] محتاج [[byte[] ]] بالظبط. الـ array العادي فيه [[Int32]]، و PowerShell بيحوّل لوحده غالبًا، بس التحويل الصريح بيمنع المفاجآت. و [[finally]] بيقفل الـ socket حتى لو [[Send]] فشل.
+
+**الغلطة الشائعة:** تنسى [[EnableBroadcast]]: الإرسال لـ [[255.255.255.255]] بيرمي error «An attempt was made to access a socket in a way forbidden by its access permissions» (من التوثيق؛ مجربتش broadcast على شبكة التجربة).` },
+            { lvl: 'تحدي', t: R`اتأكد إن الـ packet صح من غير جهاز تاني: [[UdpClient]] بيسمع على [[127.0.0.1]] بورت [[40009]]، وابعتله الـ packet على نفس العنوان والبورت، واقرا اللي وصل بـ [[.Receive([ref]$ep)]].`, done: R`وصل [[102]] بايت، والبايتات من رقم 6 لـ 11 لما تكتبها hex بـ [[-join '-']] بتطلع نفس الـ MAC اللي بعته ([[00-11-22-33-44-55]] في التجربة). اتجرب على 7.7 و 5.1، ومن غير ما الفايروول يسأل لأن الاستماع على 127.0.0.1 بس.`, sol: R`~~~powershell
+$ep = [System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback, 40009)
+$listener = [System.Net.Sockets.UdpClient]::new($ep)
+$listener.Client.ReceiveTimeout = 3000
+try {
+    Send-WakeOnLan -Mac 00-11-22-33-44-55 -Target 127.0.0.1 -Port 40009 | Out-Null
+    $from = [System.Net.IPEndPoint]::new([System.Net.IPAddress]::Any, 0)
+    $got = $listener.Receive([ref]$from)
+    'received: ' + $got.Length + ' from ' + $from.Address
+    'bytes 6..11: ' + (($got[6..11] | ForEach-Object { '{0:X2}' -f $_ }) -join '-')
+    'first 6 all FF: ' + (@($got[0..5] | Where-Object { $_ -eq 255 }).Count -eq 6)
+} finally { $listener.Close() }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+received: 102 from 127.0.0.1
+bytes 6..11: 00-11-22-33-44-55
+first 6 all FF: True
+~~~
+
+والتجربة اتأكدت كمان إن النسخ الـ ١٦ كلها نفس الـ MAC.
+
+**كل سطر بيعمل إيه:**
+- [[UdpClient]] بـ endpoint على [[127.0.0.1]] بيسمع على البورت ده من جهازك بس. مفيش حد على الشبكة يقدر يكلّمه، وعشان كده الفايروول ماسألش.
+- [[ReceiveTimeout = 3000]]: لو مفيش حاجة وصلت في ٣ ثواني [[Receive]] بيرمي error بدل ما يستنى للأبد.
+- [[Receive([ref]$from)]]: بيرجّع البايتات، وبيكتب في [[$from]] مين اللي بعت. [[[ref]]] لأن الـ method بتغيّر المتغير نفسه.
+- [[$got[6..11]]] أول نسخة من الـ MAC، و [[{0:X2}]] بيكتب كل بايت hex بخانتين.
+
+**ليه الاختبار ده مهم:** قبل ما تقعد تقلّب في إعدادات BIOS والكارت عشان الجهاز مش بيصحى، اتأكد إن الـ packet نفسه صح. لو هنا صح، المشكلة في الجهاز اللي بيصحى مش في السكربت.
+
+**الغلطة الشائعة:** تسمع على [[0.0.0.0]] ([[IPAddress]]::Any): الفايروول هيطلّع نافذة يسأل، وأي جهاز على الشبكة يقدر يبعتلك. للاختبار المحلي [[Loopback]] بس.` },
           ],
           deep: {
             why: R`جهاز مكتب أو سيرفر في البيت عايز توصله بـ SSH أو مشاركة ملفات، بس مش عايزه شغال 24 ساعة. أو جهاز في أوضة تانية. بالـ WoL تسيبه مقفول، وتصحّيه لما تحتاجه من لابتوبك أو من سكربت.`,
@@ -517,9 +1123,80 @@ New-PSDrive -Name S -PSProvider FileSystem -Root \\PC\Shared -Persist -Credentia
 Remove-SmbShare -Name "Shared" -Force`,
           try: R`اعرض الشيرات اللي على جهازك دلوقتي (حتى لو عمرك ما شاركت حاجة)، واعرف قواعد File and Printer Sharing في الفايروول شغالة ولا لأ.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Get-SmbShare]] من نافذة عادية.`, done: R`الشيرات المخفية [[ADMIN$]] و [[C$]] و [[IPC$]] (وأي درايف تاني بـ [[$]] بعده)، وأي فولدر انت شاركته قبل كده. الـ [[$]] في آخر الاسم معناها مخفية من Network في Explorer.` },
-            { lvl: 'تطبيق', t: R`اعمل فولدر [[share-lab]] في TEMP، وجرّب [[New-SmbShare -Name Lab -Path $env:TEMP\share-lab -ReadAccess Everyone -WhatIf]] من نافذة عادية، وبعدين من Terminal أدمن.`, done: R`من النافذة العادية بيطلع [[Access is denied.]] حتى مع [[-WhatIf]] (الأمر بيكلّم خدمة SMB الأول قبل ما يقرر، اتجرب على 7.6 و 5.1)، ومن الأدمن بيطبع سطر What if، و [[Get-SmbShare -Name Lab]] بعدها بيطلع error إنه مش لاقيه.` },
-            { lvl: 'تحدي', t: R`(محتاج جهازين) شارك فولدر تجربة للقراية بس، ومن الجهاز التاني [[Test-NetConnection PC -Port 445]]، وبعدين [[New-PSDrive -Name S -PSProvider FileSystem -Root \\PC\Lab]]، وجرّب تقرا ملف وتكتب ملف. وفي الآخر [[Remove-SmbShare -Name Lab -Force]].`, done: R`[[TcpTestSucceeded : True]]، والقراية شغالة، والكتابة بتطلع access denied لأن الشير قراية بس، وبعد [[Remove-SmbShare]] الأمر [[Get-SmbShare]] رجع زي ما كان أول مرة.` },
+            { lvl: 'سريع', t: R`[[Get-SmbShare]] من نافذة عادية.`, done: R`الشيرات المخفية [[ADMIN$]] و [[C$]] و [[IPC$]] (وأي درايف تاني بـ [[$]] بعده)، وأي فولدر انت شاركته قبل كده. الـ [[$]] في آخر الاسم معناها مخفية من Network في Explorer.`, sol: R`~~~powershell
+Get-SmbShare
+~~~
+
+~~~text الناتج (7.7 و 5.1، نافذة عادية)
+Name   ScopeName Path       Description
+----   --------- ----       -----------
+ADMIN$ *         C:\WINDOWS Remote Admin
+C$     *         C:\        Default share
+D$     *         D:\        Default share
+E$     *         E:\        Default share
+IPC$   *                    Remote IPC
+~~~
+
+(التجربة طلّعت Name و Path و Description بس بـ [[Select-Object]]؛ [[ScopeName]] مكتوب هنا من الشكل الافتراضي.)
+
+**قراءة الناتج:** كله شيرات مخفية بـ [[$]]: [[ADMIN$]] لفولدر ويندوز، و [[C$]] و [[D$]] و [[E$]] لكل درايف، و [[IPC$]] للتواصل بين البرامج (ملوش مسار). مفيش أي فولدر أنا شاركته. الشيرات دي ويندوز بيعملها لوحده للأدمنز من أجهزة تانية.
+
+**ليه شغال من غير أدمن:** القراية مسموحة. الإنشاء والمسح لأ (الـ drill الجاية).
+
+**الغلطة الشائعة:** تفتكر إن [[C$]] معناه إن الدرايف متشارك لأي حد. محدش يدخله غير بحساب أدمن على جهازك، ولو حسابك Microsoft بدون باسورد محلي غالبًا مش هيعرف يدخل من الشبكة أصلًا.` },
+            { lvl: 'تطبيق', t: R`اعمل فولدر [[share-lab]] في TEMP، وجرّب [[New-SmbShare -Name Lab -Path $env:TEMP\share-lab -ReadAccess Everyone -WhatIf]] من نافذة عادية، وبعدين من Terminal أدمن.`, done: R`من النافذة العادية بيطلع [[Access is denied.]] حتى مع [[-WhatIf]] (الأمر بيكلّم خدمة SMB الأول قبل ما يقرر، اتجرب على 7.7 و 5.1)، ومن الأدمن بيطبع سطر What if، و [[Get-SmbShare -Name Lab]] بعدها بيطلع error إنه مش لاقيه.`, sol: R`~~~powershell
+New-Item -ItemType Directory "$env:TEMP\share-lab" -Force | Out-Null
+New-SmbShare -Name Lab -Path $env:TEMP\share-lab -ReadAccess Everyone -WhatIf
+Get-SmbShare -Name Lab
+~~~
+
+~~~text الناتج (7.7 و 5.1، نافذة عادية)
+New-SmbShare: Access is denied.
+Get-SmbShare: No MSFT_SMBShare objects found with property 'Name' equal to 'Lab'.  Verify the value of the property and retry.
+~~~
+
+(الـ [[FullyQualifiedErrorId]] للأول كان [[Windows System Error 5,New-SmbShare]]: الـ 5 هو كود ويندوز لـ Access denied.)
+
+**ليه Access denied مع [[-WhatIf]]:** [[New-SmbShare]] cmdlet بيكلّم خدمة SMB (عن طريق CIM) عشان يتأكد من الحاجات قبل ما يقرر، والخدمة بترفض أي طلب إنشاء من نافذة مش أدمن. فـ [[-WhatIf]] مش ضمان إن الأمر هيعدّي لحد سطر What if.
+
+**جانب الأدمن من التوثيق:** من Terminal أدمن بيطبع [[What if: ...]] ومبيعملش شير، و [[Get-SmbShare -Name Lab]] بعدها نفس الـ error بتاع «No MSFT_SMBShare objects found». الكورس مبيشغّلش كأدمن.
+
+**الغلطة الشائعة:** [[-FullAccess Everyone]] «عشان يشتغل وخلاص»: أي حد على نفس الواي فاي (حتى ضيف) يقدر يمسح ملفاتك. [[-ReadAccess]] لحساب معيّن.` },
+            { lvl: 'تحدي', t: R`(محتاج جهازين) شارك فولدر تجربة للقراية بس، ومن الجهاز التاني [[Test-NetConnection PC -Port 445]]، وبعدين [[New-PSDrive -Name S -PSProvider FileSystem -Root \\PC\Lab]]، وجرّب تقرا ملف وتكتب ملف. وفي الآخر [[Remove-SmbShare -Name Lab -Force]].`, done: R`[[TcpTestSucceeded : True]]، والقراية شغالة، والكتابة بتطلع access denied لأن الشير قراية بس، وبعد [[Remove-SmbShare]] الأمر [[Get-SmbShare]] رجع زي ما كان أول مرة.`, sol: R`**ده كله من التوثيق:** محتاج جهازين وشير حقيقي، والكورس مبيعملش شيرات على جهاز التجربة. الخطوات والناتج المتوقع:
+
+~~~powershell
+# على الجهاز اللي فيه الفولدر (Terminal أدمن):
+New-Item -ItemType Directory C:\LabShare -Force | Out-Null
+Set-Content C:\LabShare\read-me.txt 'hello from the share'
+New-SmbShare -Name Lab -Path C:\LabShare -ReadAccess "$env:COMPUTERNAME\student"
+
+# من الجهاز التاني:
+Test-NetConnection PC -Port 445
+New-PSDrive -Name S -PSProvider FileSystem -Root \\PC\Lab
+Get-Content S:\read-me.txt
+Set-Content S:\new.txt 'try to write'
+Remove-PSDrive S
+
+# على الجهاز الأول في الآخر:
+Remove-SmbShare -Name Lab -Force
+Get-SmbShare
+~~~
+
+~~~text الناتج المتوقع
+TcpTestSucceeded : True
+hello from the share
+Set-Content: Access to the path '\\PC\Lab\new.txt' is denied.
+~~~
+
+و [[Get-SmbShare]] في الآخر بيرجع زي drill [[Get-SmbShare]] الأولى بالظبط (الشيرات بـ [[$]] بس).
+
+**اللي اتجرّب فعلًا:** [[Test-NetConnection]] على بورت 445 لجهازي ([[127.0.0.1]]) اتجرّب في مشروع «لوحة الشبكة»، وجهازي طلع 445 مفتوح (Windows بيفتحه للشيرات المخفية).
+
+**ليه الكتابة اترفضت:** فيه طبقتين صلاحيات: صلاحيات الشير ([[-ReadAccess]] هنا)، وصلاحيات NTFS على الفولدر. الأقل فيهم هو اللي بيكسب. الشير قراية بس، فالكتابة مرفوضة حتى لو NTFS بيسمح.
+
+**[[New-PSDrive]] مقابل [[net use]]:** [[New-PSDrive]] من غير [[-Persist]] بيعمل درايف جوه جلسة PowerShell دي بس (Explorer مش هيشوفه). مع [[-Persist]] بيبقى درايف عادي زي [[net use]].
+
+**الغلطة الشائعة:** تنسى [[Remove-SmbShare]] بعد التجربة: الشير بيفضل شغال بعد الـ restart.` },
           ],
           flag: "danger",
           deep: {
@@ -704,9 +1381,67 @@ Invoke-Command -ComputerName 192.168.1.20, 192.168.1.21 -Credential $cred -Scrip
 Enter-PSSession -HostName 192.168.1.20 -UserName admin`,
           try: R`على جهازك من غير ما تغيّر حاجة: اعرف خدمة WinRM شغالة ولا لأ ([[Get-Service WinRM]])، وقواعد WINRM في الفايروول ([[Get-NetFirewallRule -Name "WINRM*"]])، وجرب [[Invoke-Command -ComputerName localhost -ScriptBlock { hostname }]] وشوف الـ error.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Test-WSMan localhost]] على جهازك.`, done: R`لو WinRM مش شغالة (الافتراضي على ويندوز 10 و 11) بيطلع error فيه [[The client cannot connect to the destination specified in the request]]، ولو شغالة بيطلع جدول فيه [[ProductVersion]].` },
-            { lvl: 'تطبيق', t: R`[[Invoke-Command -ScriptBlock { param($n) "hi $n from $env:COMPUTERNAME" } -ArgumentList Sara]] من غير [[-ComputerName]].`, done: R`بيطبع [[hi Sara from]] واسم جهازك، من غير WinRM خالص (من غير -ComputerName بيشتغل محلي). ونفس الـ scriptblock ده بالظبط هو اللي بيتبعت لجهاز تاني لما تزوّد [[-ComputerName]]، و [[$env:COMPUTERNAME]] ساعتها هيطلع اسم الجهاز التاني.` },
-            { lvl: 'تحدي', t: R`[[Invoke-Command -ComputerName NOPE-PC -ScriptBlock { hostname } -ErrorAction SilentlyContinue -ErrorVariable failed]]، واطبع [[$failed.Count]] و [[$failed[0].TargetObject]] و [[$failed[0].FullyQualifiedErrorId]]. وبعدين اكتب منها تقرير «مين ماردّش» لو بعت لأكتر من اسم.`, done: R`[[1]] و [[NOPE-PC]]، والـ ID على جهاز مش في domain طلع [[ServerNotTrusted,PSSessionStateBroken]]: الاسم مش في TrustedHosts فالأمر رفض قبل ما يدوّر عليه أصلًا (اتجرب على 7.6 و 5.1). ولما تبعت لكذا اسم، اللي نجحوا ناتجهم فيه [[PSComputerName]] والفاشلين في [[$failed]] من غير ما حد يوقّف التاني.` },
+            { lvl: 'سريع', t: R`[[Test-WSMan localhost]] على جهازك.`, done: R`لو WinRM مش شغالة (الافتراضي على ويندوز 10 و 11) بيطلع error فيه [[The client cannot connect to the destination specified in the request]]، ولو شغالة بيطلع جدول فيه [[ProductVersion]].`, sol: R`~~~powershell
+Test-WSMan localhost
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ خدمة WinRM واقفة، وده الافتراضي)
+Test-WSMan: <f:WSManFault xmlns:f="http://schemas.microsoft.com/wbem/wsman/1/wsmanfault" Code="2150858770" Machine="LAB-PC"><f:Message>The client cannot connect to the destination specified in the request. Verify that the service on the destination is running and is accepting requests. Consult the logs and documentation for the WS-Management service running on the destination, most commonly IIS or WinRM. If the destination is the WinRM service, run the following command on the destination to analyze and configure the WinRM service: "winrm quickconfig". </f:Message></f:WSManFault>
+~~~
+
+**قراءة الناتج:** الرسالة جاية كـ XML من WS-Management، والمهم فيها الجملة الأولى: محدش بيسمع على بورت WinRM. [[(Get-Service WinRM).Status]] على جهاز التجربة [[Stopped]]: ويندوز 10 و 11 بيجوا بـ remoting مقفول.
+
+**لو شغالة (من التوثيق):** بيطلع جدول فيه [[wsmid]] و [[ProtocolVersion]] و [[ProductVendor]] و [[ProductVersion]] زي [[OS: 0.0.0 SP: 0.0 Stack: 3.0]].
+
+**تشغيلها:** [[Enable-PSRemoting]] من Terminal أدمن: بيشغّل الخدمة ويخليها تبدأ مع الجهاز ويفتح الفايروول. ده تغيير على الجهاز فمتعملش هنا.
+
+**الغلطة الشائعة:** [[Enable-PSRemoting -SkipNetworkProfileCheck]] على شبكة Public (كافيه، مطار) عشان يعدّي الـ error: بيفتح WinRM للشبكة دي كمان.` },
+            { lvl: 'تطبيق', t: R`[[Invoke-Command -ScriptBlock { param($n) "hi $n from $env:COMPUTERNAME" } -ArgumentList Sara]] من غير [[-ComputerName]].`, done: R`بيطبع [[hi Sara from]] واسم جهازك، من غير WinRM خالص (من غير -ComputerName بيشتغل محلي). ونفس الـ scriptblock ده بالظبط هو اللي بيتبعت لجهاز تاني لما تزوّد [[-ComputerName]]، و [[$env:COMPUTERNAME]] ساعتها هيطلع اسم الجهاز التاني.`, sol: R`~~~powershell
+Invoke-Command -ScriptBlock { param($n) "hi $n from $env:COMPUTERNAME" } -ArgumentList Sara
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+hi Sara from LAB-PC
+~~~
+
+**ليه شغال والـ WinRM واقفة:** من غير [[-ComputerName]] أو [[-Session]]، [[Invoke-Command]] بيشغّل الـ scriptblock في نفس الجلسة، زي [[& { }]]. مفيش شبكة ولا WinRM خالص.
+
+**[[-ArgumentList]] و [[param($n)]]:** القيم بتتحط في الـ params بالترتيب. ده نفس اللي بيحصل لما الـ scriptblock يتبعت لجهاز تاني: متغيرات جهازك مش هتكون هناك، فلازم تبعتها كـ arguments أو بـ [[$using:]].
+
+**مع [[-ComputerName]] (من التوثيق):** نفس السطر بيطبع اسم الجهاز التاني، لأن [[$env:COMPUTERNAME]] بيتحسب هناك. وكل ناتج راجع بيبقى عليه [[PSComputerName]].
+
+**الغلطة الشائعة:** تكتب [["hi $name"]] جوه الـ scriptblock وتفتكر إن [[$name]] اللي عندك هيوصل. محلي هيشتغل (نفس الجلسة)، وعن بعد هيطلع فاضي. عوّد نفسك على [[-ArgumentList]] أو [[$using:name]] من الأول.` },
+            { lvl: 'تحدي', t: R`[[Invoke-Command -ComputerName NOPE-PC -ScriptBlock { hostname } -ErrorAction SilentlyContinue -ErrorVariable failed]]، واطبع [[$failed.Count]] و [[$failed[0].TargetObject]] و [[$failed[0].FullyQualifiedErrorId]]. وبعدين اكتب منها تقرير «مين ماردّش» لو بعت لأكتر من اسم.`, done: R`[[1]] و [[NOPE-PC]]، والـ ID على جهاز مش في domain طلع [[ServerNotTrusted,PSSessionStateBroken]]: الاسم مش في TrustedHosts فالأمر رفض قبل ما يدوّر عليه أصلًا (اتجرب على 7.7 و 5.1). ولما تبعت لكذا اسم، اللي نجحوا ناتجهم فيه [[PSComputerName]] والفاشلين في [[$failed]] من غير ما حد يوقّف التاني.`, sol: R`~~~powershell
+Invoke-Command -ComputerName NOPE-PC -ScriptBlock { hostname } -ErrorAction SilentlyContinue -ErrorVariable failed
+$failed.Count
+$failed[0].TargetObject
+$failed[0].FullyQualifiedErrorId
+
+$names = 'NOPE-PC', 'LAB-PC2', 'ALSO-NOPE'
+$res = Invoke-Command -ComputerName $names -ScriptBlock { hostname } -ErrorAction SilentlyContinue -ErrorVariable failed2
+'ok: ' + @($res).Count
+foreach ($e in $failed2) { '{0,-10} {1}' -f $e.TargetObject, ($e.FullyQualifiedErrorId -split ',')[0] }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+1
+NOPE-PC
+ServerNotTrusted,PSSessionStateBroken
+ok: 0
+NOPE-PC    ServerNotTrusted
+LAB-PC2    ServerNotTrusted
+ALSO-NOPE  ServerNotTrusted
+~~~
+
+**قراءة الناتج:** الفشل جه في أقل من ثانية (0.1 في 7.7): [[ServerNotTrusted]] يعني الجهاز مش في domain، والاسم مش في [[TrustedHosts]]، فالـ client رفض يبعت بيانات دخول لجهاز ميعرفوش، قبل ما يدوّر على الاسم أصلًا. عشان كده حتى الاسم المش موجود طلّع نفس الـ ID.
+
+**[[-ErrorVariable failed]] من غير [[$]]:** بتكتب اسم المتغير بس. ([[-ErrorVariable $failed]] بـ [[$]] مبيجمعش حاجة، شفناها في وحدة سكربتات زي المحترفين.) و [[-ErrorAction SilentlyContinue]] بيخبّي الأحمر، والأخطاء بتتجمع في المتغير.
+
+**[[TargetObject]]:** اسم الجهاز اللي فشل، وده اللي بيعمل التقرير. و [[-split ',']] بياخد أول جزء من الـ ID عشان السطر يبقى قصير.
+
+**مع أجهزة شغالة (من التوثيق):** الناتج الناجح كل سطر عليه [[PSComputerName]]، والفاشلين في [[$failed2]]، و [[Invoke-Command]] بيبعت للكل بالتوازي (32 جهاز مرة واحدة افتراضيًا، [[-ThrottleLimit]]).
+
+**الغلطة الشائعة:** تحط [[TrustedHosts]] = [[*]] عشان الـ error يختفي: كده جهازك هيبعت بيانات دخولك لأي جهاز بيدّعي إنه اللي انت عايزه. حط أسامي أجهزتك بالظبط (من Terminal أدمن: [[Set-Item WSMan:\localhost\Client\TrustedHosts -Value 'PC1,PC2']]، من التوثيق).` },
           ],
           flag: "danger",
           deep: {
@@ -893,9 +1628,78 @@ Add-Content C:\ProgramData\ssh\administrators_authorized_keys "ssh-ed25519 AAAA.
 icacls.exe C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "*S-1-5-32-544:F" /grant "SYSTEM:F"`,
           try: R`من غير أدمن: اعرف OpenSSH Server متسطب عندك ولا لأ ([[Get-Service sshd]]، وشوف فيه [[sshd.exe]] في [[C:\Windows\System32\OpenSSH]] ولا لأ). ولو قررت تسطّبه: من Terminal أدمن، وبعدها ادخل على جهازك من الموبايل أو لابتوب تاني بـ ssh.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير أدمن: [[Get-Service sshd -ErrorAction SilentlyContinue]] و [[Test-Path C:\Windows\System32\OpenSSH\sshd.exe]].`, done: R`لو مش متسطب: الأول مبيطبعش حاجة والتاني [[False]]. ولو متسطب: سطر فيه Status و [[True]].` },
-            { lvl: 'تطبيق', t: R`(بعد ما تسطّبه من Terminal أدمن) [[Test-NetConnection localhost -Port 22]]، وبعدين [[ssh $env:USERNAME@localhost hostname]].`, done: R`[[TcpTestSucceeded : True]]، و ssh بيسألك عن الـ fingerprint أول مرة وبعدين الباسورد، ويطبع اسم جهازك ويقفل. (لو حسابك Microsoft account واليوزر مرفوض، جرّب الاسم اللي بيطلع في [[whoami]] بعد الـ [[\]] بدل الإيميل.)` },
-            { lvl: 'تحدي', t: R`الدخول بالمفتاح بس: حط مفتاحك العام في الملف الصح (للأدمن [[administrators_authorized_keys]] بالصلاحيات اللي في المثال)، وبعدين [[PasswordAuthentication no]] في [[C:\ProgramData\ssh\sshd_config]] و [[Restart-Service sshd]].`, done: R`[[ssh -o PreferredAuthentications=password user@pc]] بيطلع [[Permission denied]]، و ssh العادي بالمفتاح بيدخل من غير ما يسأل باسورد. (من توثيق OpenSSH لويندوز؛ اتأكد إن المفتاح شغال قبل ما تقفل الباسورد عشان متقفلش نفسك برا.)` },
+            { lvl: 'سريع', t: R`من غير أدمن: [[Get-Service sshd -ErrorAction SilentlyContinue]] و [[Test-Path C:\Windows\System32\OpenSSH\sshd.exe]].`, done: R`لو مش متسطب: الأول مبيطبعش حاجة والتاني [[False]]. ولو متسطب: سطر فيه Status و [[True]].`, sol: R`~~~powershell
+Get-Service sshd -ErrorAction SilentlyContinue
+Test-Path C:\Windows\System32\OpenSSH\sshd.exe
+Test-Path C:\Windows\System32\OpenSSH\ssh.exe
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+False
+True
+~~~
+
+**قراءة الناتج:** السطر الأول مطبعش حاجة (مفيش خدمة sshd)، و [[sshd.exe]] مش موجود: السيرفر مش متسطّب. لكن [[ssh.exe]] (الـ client) موجود، لأنه بييجي مع ويندوز 10 و 11 افتراضيًا. يعني الجهاز ده يقدر يدخل على سيرفرات، بس محدش يقدر يدخل عليه.
+
+**ليه [[-ErrorAction SilentlyContinue]]:** من غيره [[Get-Service sshd]] بيطلّع «Cannot find any service with service name 'sshd'» بالأحمر. هنا مش عايزين error، عايزين «مفيش».
+
+**لو متسطّب (من التوثيق):** [[Status Name DisplayName]] سطر فيه [[Running sshd OpenSSH SSH Server]] (أو Stopped)، والتاني [[True]]. التسطيب: [[Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0]] من Terminal أدمن، وده تغيير على الجهاز فمتعملش هنا.
+
+**الغلطة الشائعة:** تدوّر على [[ssh.exe]] بس وتفتكر إن السيرفر موجود. الـ client والسيرفر حاجتين منفصلين.` },
+            { lvl: 'تطبيق', t: R`(بعد ما تسطّبه من Terminal أدمن) [[Test-NetConnection localhost -Port 22]]، وبعدين [[ssh $env:USERNAME@localhost hostname]].`, done: R`[[TcpTestSucceeded : True]]، و ssh بيسألك عن الـ fingerprint أول مرة وبعدين الباسورد، ويطبع اسم جهازك ويقفل. (لو حسابك Microsoft account واليوزر مرفوض، جرّب الاسم اللي بيطلع في [[whoami]] بعد الـ [[\]] بدل الإيميل.)`, sol: R`**ده من التوثيق:** محتاج OpenSSH Server متسطّب، وده تسطيب كأدمن مش بيتعمل على جهاز التجربة.
+
+~~~powershell
+Test-NetConnection localhost -Port 22
+ssh student@localhost hostname
+~~~
+
+~~~text الناتج المتوقع (أول مرة)
+ComputerName     : localhost
+RemoteAddress    : ::1
+RemotePort       : 22
+TcpTestSucceeded : True
+
+The authenticity of host 'localhost (::1)' can't be established.
+ED25519 key fingerprint is SHA256:...
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+student@localhost's password:
+LAB-PC
+~~~
+
+**اللي اتجرّب فعلًا:** على جهاز التجربة من غير السيرفر، [[Test-NetConnection]] لبورت مقفول على [[127.0.0.1]] بيرجّع False (اتجرّب في مشروع «لوحة الشبكة» على بورت مفيش حد بيسمع عليه).
+
+**أول مرة:** ssh بيسألك تثق في «بصمة» السيرفر، وبيحفظها في [[~\.ssh\known_hosts]]. المرات الجاية مبيسألش، إلا لو البصمة اتغيّرت (ودي علامة خطر أو إن السيرفر اتسطب من جديد).
+
+**الاسم:** لو حسابك Microsoft account، اليوزر في ssh هو اسم الحساب المحلي (اللي بعد [[\]] في [[whoami]])، مش الإيميل. والباسورد هو باسورد حساب Microsoft مش الـ PIN.
+
+**الغلطة الشائعة:** الـ PIN. ويندوز Hello PIN مش بيشتغل مع ssh.` },
+            { lvl: 'تحدي', t: R`الدخول بالمفتاح بس: حط مفتاحك العام في الملف الصح (للأدمن [[administrators_authorized_keys]] بالصلاحيات اللي في المثال)، وبعدين [[PasswordAuthentication no]] في [[C:\ProgramData\ssh\sshd_config]] و [[Restart-Service sshd]].`, done: R`[[ssh -o PreferredAuthentications=password user@pc]] بيطلع [[Permission denied]]، و ssh العادي بالمفتاح بيدخل من غير ما يسأل باسورد. (من توثيق OpenSSH لويندوز؛ اتأكد إن المفتاح شغال قبل ما تقفل الباسورد عشان متقفلش نفسك برا.)`, sol: R`**ده من التوثيق (OpenSSH لويندوز):** بيغيّر إعدادات سيرفر محتاج أدمن، فمتعملش على جهاز التجربة.
+
+~~~powershell
+# Terminal أدمن، والحساب عضو في Administrators:
+$pub = Get-Content $HOME\.ssh\id_ed25519.pub
+Add-Content C:\ProgramData\ssh\administrators_authorized_keys $pub
+icacls.exe C:\ProgramData\ssh\administrators_authorized_keys /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"
+# جرّب المفتاح الأول من نافذة تانية: ssh student@localhost hostname   (لازم يدخل من غير باسورد)
+(Get-Content C:\ProgramData\ssh\sshd_config) -replace '^#?PasswordAuthentication .*', 'PasswordAuthentication no' |
+    Set-Content C:\ProgramData\ssh\sshd_config
+Restart-Service sshd
+ssh -o PreferredAuthentications=password student@localhost
+~~~
+
+~~~text الناتج المتوقع للسطر الأخير
+student@localhost: Permission denied (publickey,keyboard-interactive).
+~~~
+
+**كل خطوة بتعمل إيه:**
+- الأدمنز بيتقروا من [[administrators_authorized_keys]] في [[ProgramData]] مش من [[~\.ssh\authorized_keys]]. ده أكتر حاجة بتلخبط الناس على ويندوز.
+- [[icacls /inheritance:r]] بيشيل الوراثة، والـ grants بيخلّوا Administrators و SYSTEM بس. لو حد تاني يقدر يكتب في الملف، sshd بيتجاهله ومبيقبلش المفتاح.
+- [[-replace '^#?PasswordAuthentication .*']] بيغيّر السطر حتى لو كان كومنت ([[#]]).
+- [[-o PreferredAuthentications=password]] بيجبر ssh يجرّب الباسورد بس، فلو اترفض يبقى الباسورد اتقفل فعلًا.
+
+**اللي اتجرّب فعلًا من الفكرة دي:** فحص صلاحيات فولدر ssh بالـ SIDs اتعمل في مشروع «حارس فولدر .ssh» في وحدة اليوزرز والصلاحيات، و [[icacls]] و [[Set-Acl]] على فولدرات تجربة في نفس الوحدة.
+
+**الغلطة الشائعة:** تقفل الباسورد قبل ما تتأكد إن المفتاح بيدخل: لو الجهاز ده بعيد عنك، قفلت نفسك برا.` },
           ],
           flag: "danger",
           deep: {
@@ -1110,9 +1914,76 @@ Stop-Computer -ComputerName 192.168.1.20, 192.168.1.21 -Credential $cred -Force
 Invoke-Command -ComputerName 192.168.1.20 -Credential $cred -ScriptBlock { shutdown /r /t 300 /c "Restart in 5 minutes, save your work" }`,
           try: R`من غير ما تقفل أي حاجة: جرّب [[Stop-Computer -ComputerName PC-OFFICE -WhatIf]] و [[Restart-Computer -ComputerName PC-OFFICE -WhatIf]] بجهاز مش موجود، وقارن الاتنين.`,
           practice: [
-            { lvl: 'سريع', t: R`[[Restart-Computer -ComputerName localhost -WhatIf]]، وبعدين [[Restart-Computer -ComputerName PC-OFFICE -WhatIf]] بجهاز مش موجود.`, done: R`الأول بيطبع سطر أوله [[What if:]] ومفيش حاجة حصلت، والتاني بيطلع error فيه [[cannot be resolved]] زي ما الدرس قال، يعني [[-WhatIf]] مش بيعدّي اسم غلط.` },
-            { lvl: 'تطبيق', t: R`[[restart-lab.ps1]] بيقرا أسامي من [[computers.txt]]، ولكل اسم [[Test-Connection $name -Count 1 -Quiet]] الأول: اللي مش بيرد يطبع «offline, skipped»، واللي بيرد [[Restart-Computer -ComputerName $name -WhatIf]].`, done: R`اسم مش موجود في الملف بيطبع skipped ومبيوقّفش الباقي، و [[-WhatIf]] بيطبع سطر لكل جهاز رد بس، ومفيش جهاز اتعمله restart.` },
-            { lvl: 'تحدي', t: R`(محتاج جهاز تاني بـ remoting شغال) خد [[LastBootUpTime]] بـ [[Invoke-Command]]، وبعدين [[Restart-Computer -Wait -For PowerShell -Timeout 300]]، وبعدين خده تاني.`, done: R`الوقت التاني أحدث من الأول، والسكربت ماكملش غير لما الجهاز رجع يرد على PowerShell، ولو الجهاز ماردّش في 300 ثانية بيطلع error بدل ما يستنى على طول.` },
+            { lvl: 'سريع', t: R`[[Restart-Computer -ComputerName localhost -WhatIf]]، وبعدين [[Restart-Computer -ComputerName PC-OFFICE -WhatIf]] بجهاز مش موجود.`, done: R`الأول بيطبع سطر أوله [[What if:]] ومفيش حاجة حصلت، والتاني بيطلع error فيه [[cannot be resolved]] زي ما الدرس قال، يعني [[-WhatIf]] مش بيعدّي اسم غلط.`, sol: R`~~~powershell
+Restart-Computer -ComputerName PC-OFFICE -WhatIf
+~~~
+
+~~~text الناتج
+7.7: Restart-Computer: Computer name PC-OFFICE cannot be resolved with the exception: One or more errors occurred. (No such host is known.).
+5.1: Restart-Computer : Computer name PC-OFFICE cannot be resolved with the exception: One or more errors occurred..
+~~~
+
+**قراءة الناتج:** [[-WhatIf]] ماعدّاش الاسم الغلط: [[Restart-Computer]] بيحاول يوصل للاسم الأول، وبعدين يسأل [[ShouldProcess]]. في 5.1 الرسالة من غير السبب الداخلي «No such host is known».
+
+**[[localhost]] من التوثيق:** [[Restart-Computer -ComputerName localhost -WhatIf]] بيطبع سطر What if واحد ومبيعملش حاجة. ماشغّلتوش: الكورس مبيشغّلش أوامر قفل أو restart لجهاز التجربة حتى بـ [[-WhatIf]]، والمرة دي فيه بديل أأمن بيعمل نفس الاختبار (الـ drill الجاية).
+
+**الغلطة الشائعة:** تعتمد على [[-WhatIf]] كاختبار كامل للسكربت: هو بيوقف الفعل بس، مش بيتأكد إن كل حاجة قبله هتنجح. اسم غلط ممكن يعدّي في سطر ويقع في سطر تاني.` },
+            { lvl: 'تطبيق', t: R`[[restart-lab.ps1]] بيقرا أسامي من [[computers.txt]]، ولكل اسم [[Test-Connection $name -Count 1 -Quiet]] الأول: اللي مش بيرد يطبع «offline, skipped»، واللي بيرد [[Restart-Computer -ComputerName $name -WhatIf]].`, done: R`اسم مش موجود في الملف بيطبع skipped ومبيوقّفش الباقي، و [[-WhatIf]] بيطبع سطر لكل جهاز رد بس، ومفيش جهاز اتعمله restart.`, sol: R`~~~powershell restart-lab.ps1
+param([string]$List = (Join-Path $PWD 'computers.txt'))
+foreach ($name in Get-Content $List | Where-Object { $_.Trim() }) {
+    if (-not (Test-Connection $name -Count 1 -Quiet)) { "{0}: offline, skipped" -f $name; continue }
+    Restart-Computer -ComputerName $name -WhatIf
+}
+~~~
+
+~~~text computers.txt
+localhost
+PC-OFFICE
+127.0.0.1
+~~~
+
+**إزاي اتجرّب من غير restart حقيقي:** شغّلته في جلسة فيها function اسمها [[Restart-Computer]] بتطبع بس (الـ function بتسبق الـ cmdlet في ترتيب البحث)، واتأكدت قبلها إن [[(Get-Command Restart-Computer).CommandType]] = [[Function]]:
+
+~~~text الناتج (7.7 و 5.1)
+FAKE: What if: Restart-Computer on localhost WhatIf=True
+PC-OFFICE: offline, skipped
+FAKE: What if: Restart-Computer on 127.0.0.1 WhatIf=True
+~~~
+
+**قراءة الناتج:** الجهازين اللي ردّوا على ping وصلوا لـ [[Restart-Computer]] ومعاهم [[-WhatIf]] (الـ [[WhatIf=True]] بيأكد إنه اتبعت)، و [[PC-OFFICE]] اتعدّى من غير ما يوقّف اللي بعده. مع الـ cmdlet الحقيقي كل واحد من الاتنين كان هيطبع سطر What if.
+
+**ليه [[Test-Connection -Quiet]] الأول:** بيرجّع [[True]] أو [[False]] بس، وأسرع من إنك تستنى [[Restart-Computer]] يفشل بعد timeout طويل. وبيخلّي التقرير واضح: «offline» مش error أحمر.
+
+**ليه [[Where-Object { $_.Trim() }]]:** السطور الفاضية (زي آخر سطر في الملف) بتتشال، وإلا [[Test-Connection '']] هيرمي error.
+
+**الغلطة الشائعة:** ping مقفول في فايروول الجهاز التاني (الافتراضي في ويندوز على شبكة Public): الجهاز شغال بس هيطلع offline. لو ده عندك، اختبر بورت WinRM بـ [[Test-NetConnection -Port 5985]] بدل ping.` },
+            { lvl: 'تحدي', t: R`(محتاج جهاز تاني بـ remoting شغال) خد [[LastBootUpTime]] بـ [[Invoke-Command]]، وبعدين [[Restart-Computer -Wait -For PowerShell -Timeout 300]]، وبعدين خده تاني.`, done: R`الوقت التاني أحدث من الأول، والسكربت ماكملش غير لما الجهاز رجع يرد على PowerShell، ولو الجهاز ماردّش في 300 ثانية بيطلع error بدل ما يستنى على طول.`, sol: R`**ده من التوثيق:** محتاج جهاز تاني والـ remoting شغال عليه، وجهاز التجربة WinRM عنده واقفة (شوف [[Test-WSMan]]).
+
+~~~powershell
+$pc = 'PC-OFFICE'
+$before = Invoke-Command -ComputerName $pc -ScriptBlock { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime }
+Restart-Computer -ComputerName $pc -Wait -For PowerShell -Timeout 300 -Delay 5 -Force
+$after = Invoke-Command -ComputerName $pc -ScriptBlock { (Get-CimInstance Win32_OperatingSystem).LastBootUpTime }
+"before: $before"
+"after:  $after"
+$after -gt $before
+~~~
+
+~~~text الناتج المتوقع
+before: 12/20/2026 08:14:02
+after:  12/23/2026 13:40:51
+True
+~~~
+
+**كل parameter بيعمل إيه:**
+- [[-Wait]] بيخلي السكربت يستنى الجهاز يرجع بدل ما يكمّل على طول.
+- [[-For PowerShell]] = مش كفاية يرد على ping، لازم PowerShell remoting يشتغل عليه (الخطوة اللي بعدها محتاجاه).
+- [[-Timeout 300]]: لو مارجعش في ٥ دقايق، error بدل استنى للأبد. و [[-Delay 5]] كل قد إيه يسأل.
+- [[-Force]] بيقفل الجهاز حتى لو فيه حد logged in.
+
+**ليه [[$after -gt $before]]:** دليل إن الـ restart حصل فعلًا، مش إن الأمر رجع من غير ما يعمل حاجة.
+
+**الغلطة الشائعة:** [[Restart-Computer -ComputerName localhost -Wait]] على جهازك نفسه: الـ cmdlet بيرفض ([[-Wait]] مش مسموح مع الجهاز المحلي، من التوثيق)، لأن السكربت هيتقفل مع الجهاز.` },
           ],
           flag: "danger",
           deep: {
