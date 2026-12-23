@@ -3440,9 +3440,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|%~dp0 و %~nx1": {
-  "hash": "359f26e0c436",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "096cef15dade",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|&& و || و &": {
   "hash": "6f8d902dfc72",
@@ -3495,9 +3495,9 @@
   "on": "Windows 11 cmd.exe (all drills run from cmd; keyboard input fed from files; double-click not run)"
  },
  "cmd|call :label": {
-  "hash": "4ce7c0c83fed",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "ab1f40ff4662",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|cd": {
   "hash": "a612de4e841e",
@@ -3505,9 +3505,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|chcp 65001": {
-  "hash": "e82295e292f1",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "5e1237379069",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|chkdsk": {
   "hash": "5cd5929a383d",
@@ -3585,9 +3585,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|for /f": {
-  "hash": "80461074541b",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "76cc4474db53",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|for /f بياكل سطور": {
   "hash": "643f20e75e4c",
@@ -3595,14 +3595,14 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|for على الملفات": {
-  "hash": "b2de98de104d",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "cc0ae7b4b46d",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|for و delayed expansion": {
-  "hash": "0226fcf29169",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "9d25bcf57780",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|getmac": {
   "hash": "39880d22dcc0",
@@ -3870,9 +3870,9 @@
   "on": "Windows 11 cmd.exe"
  },
  "cmd|timeout و ping": {
-  "hash": "dc0c30325b86",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "a0c1b193e94b",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe, no admin (all drills and projects run; drag-and-drop simulated with the same arguments from CMD; a fresh Start-menu window not opened)"
  },
  "cmd|title و mode con": {
   "hash": "0d4e98565fc6",

@@ -9,12 +9,405 @@ MORE("cmd", [
       use: { prog: R`أغلب السكربتات الحقيقية لوب على ملفات.`, work: R`سكربت بيتداس عليه من سطح المكتب لازم يعرف هو فين ([[%~dp0]]).` },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`معالج ملفات`, what: R`سكربت بيلف على كل [[.txt]] في فولدر بـ [[for]]، ويطبع اسم كل ملف وعدد سطوره بـ [[find /c /v "" < "%%f"]] جوه [[for /f]]. وعدّ السطور كلها حتى الفاضية (درس «for /f بياكل سطور»).`, done: R`ملف فيه [[one]] وسطرين فاضيين و [[three]] و [[four]] جنبه [[5]] مش [[3]]، وملف اسمه فيه مسافة جه في سطر واحد.` },
-        { lvl: 'صغير', t: R`مولّد أشكال`, what: R`[[shapes.bat tri|pyr|box N]] بيرسم مثلث أو هرم أو مربع فاضي بـ [[for /l]] وبناء النص بـ delayed expansion (درس for و delayed expansion)، ويرفض الشكل الغلط أو الرقم المش رقم أو الأكبر من 30.`, done: R`[[shapes.bat pyr 5]] آخر سطر فيه ٩ نجوم، و [[shapes.bat box 5]] طلّع [[#####]] و ٣ [[#   #]] و [[#####]]، و [[shapes.bat star 5]] و [[shapes.bat tri abc]] طبعوا usage بكود [[2]].` },
-        { lvl: 'متوسط', t: R`فاحص ملف .env`, what: R`[[envcheck.bat]] بيحمّل [[.env]] بـ [[for /f "usebackq eol=# tokens=1,* delims=="]] (درس for /f)، وعنده لستة مفاتيح لازمة ([[PORT DB_URL API_KEY]])، وبيطبع الناقص منها بـ [[if not defined]]، ويخرج بـ 1 لو فيه ناقص. ومبيطبعش قيمة أي مفتاح فيه [[KEY]] أو [[SECRET]].`, done: R`على ملف فيه [[PORT]] و [[API_KEY]] بس طبع [[missing: DB_URL]] بكود 1، وبعد ما زوّدته طبع [[ok: 3 keys]] بكود 0، و [[API_KEY]] اتطبع [[****]].` },
-        { lvl: 'متوسط', t: R`تقرير مبيعات من CSV`, what: R`[[report.bat sales.csv]] بيجمع القيمة لكل منطقة بمتغيرات اسمها من البيانات: [[set /a "sum_%%a+=%%b*%%c"]]، وبعدين يلف عليها بـ [[for /f ... in ('set sum_')]] ويكتب التقرير في [[report.txt]] ويطبعه.`, done: R`على الـ ٣ صفوف بتوع درس for /f طلع [[sum_north: 135]] و [[sum_south: 80]]، والملف اتعمل، ولو ملف الـ CSV مش موجود بيطبع رسالة ويخرج بـ 1 من غير ما يعمل تقرير فاضي.` },
-        { lvl: 'كبير', t: R`مرتّب الفولدرات`, what: R`[[organize.bat FOLDER [--dry-run]]] بينقل كل ملف لفولدر باسم امتداده ([[pdf]] و [[jpg]] و [[noext]] للي من غير امتداد). اللستة بتتاخد مرة واحدة بـ [[for /f ... in ('dir /b /a-d')]] (فخ الـ rename في درس for على الملفات)، وكل ملف بيتعالج في [[call :one "%%f"]] عشان الأسامي اللي فيها [[!]] أو مسافات، و [[%~x1]] و [[%~dp1]] للمسارات، و [[--dry-run]] بيطبع من غير ما يحرّك، وكل تشغيلة سطر في [[organize.log]]، والفولدر المش موجود كود 2، وأي نقل فاشل بيتعدّ وبيخلي الكود 1.`, done: R`على ٥ ملفات منهم [[report 2026.pdf]] و [[photo!.jpg]] و [[README]]: الـ dry-run طبع ٥ سطور [[would move]] ومحرّكش حاجة، والتشغيل الحقيقي [[moved=5 failed=0]]، والتالت [[moved=0 failed=0]] (بيتشغّل تاني من غير ضرر)، و [[organize.bat nope]] طبع [[not a folder: nope]] بكود 2، واللوج فيه ٣ سطور.`, ext: R`زوّد ملف قواعد ([[jpg png=images]] و [[pdf docx=docs]]) يتقرا بـ [[for /f]]، و [[--undo]] يرجّع آخر تشغيلة من سطور اللوج، وتعامل مع ملف بنفس الاسم موجود في المكان الجديد.` },
-        { lvl: 'فكرة', t: R`مكتبة دوال batch`, what: R`اجمع الدوال اللي بتكررها ([[:strlen]] و [[:max]] و [[:assert_eq]] وأي حاجة تانية بتحتاجها: trim، تاريخ بشكل ثابت، قراية إعداد) في ملف [[lib.bat]] بينادي الدالة اللي اسمها في أول argument ([[call lib.bat :strlen "text" L]])، وكل دالة ليها اختبار. انت اللي بتختار الدوال.`, done: R`[[test-lib.bat]] بيطبع [[PASS]] لكل دالة وبيخرج بـ 0، ولو بوّظت دالة بيطبع [[FAIL]] بالقيمة اللي رجعت والمتوقعة.`, ext: R`اعمله README بأمثلة، واستخدمه في مشروع «مشغّل مهام» (درس مشروع: ملف بيتداس عليه ويشتغل من أي مكان).` },
+        { lvl: 'صغير', t: R`معالج ملفات`, what: R`سكربت بيلف على كل [[.txt]] في فولدر بـ [[for]]، ويطبع اسم كل ملف وعدد سطوره بـ [[find /c /v "" < "%%f"]] جوه [[for /f]]. وعدّ السطور كلها حتى الفاضية (درس «for /f بياكل سطور»).`, done: R`ملف فيه [[one]] وسطرين فاضيين و [[three]] و [[four]] جنبه [[5]] مش [[3]]، وملف اسمه فيه مسافة جه في سطر واحد.`, sol: R`**الفكرة:** لكل ملف [[.txt]]، [[find /c /v ""]] بيعدّ السطور كلها (حتى الفاضية)، و [[for /f]] بياخد الرقم في متغير.
+
+~~~batch linecount.bat
+@echo off
+setlocal
+cd /d "%~1" 2>nul || (echo not a folder: %~1& exit /b 2)
+set files=0
+for %%f in (*.txt) do (
+  for /f %%n in ('find /c /v "" ^< "%%f"') do echo %%f: %%n lines
+  set /a files+=1
+)
+call echo files: %%files%%
+~~~
+
+~~~text data\lines.txt
+one
+
+
+three
+four
+~~~
+
+~~~text الناتج (data فيه empty.txt فاضي، و lines.txt، و my notes.txt فيه سطرين)
+> linecount.bat data
+empty.txt: 0 lines
+lines.txt: 5 lines
+my notes.txt: 2 lines
+files: 3
+> linecount.bat nope
+not a folder: nope            (exit 2)
+~~~
+
+- **[[cd /d "%~1" 2>nul || (...)]]:** يدخل الفولدر، ولو مش موجود يطبع رسالته هو (مش رسالة ويندوز) ويخرج بـ 2. [[setlocal]] بيرجّع الفولدر الأصلي لما السكربت يخلص.
+- **[[find /c /v "" ^< "%%f"]]:** الملف داخل كـ input ([[<]]) مش كاسم. لو كتبت [[find /c /v "" "%%f"]] كان هيطبع [[---------- LINES.TXT: 5]] وكنت هتحتاج تقطّعها. و [[^<]] عشان الـ [[<]] توصل للأمر جوه [[for /f]].
+- **ليه 5 مش 3:** [[find /v ""]] = «كل سطر مش فيه النص الفاضي»، وكل سطر بيطابق، حتى الفاضي. لو عدّيت بـ [[for /f]] نفسه كان هيطلع 3 (فخ درس for /f).
+- **[["%%f"]]:** [[my notes.txt]] جه في سطر واحد.
+- **[[call echo files: %%files%%]]:** [[files]] اتغيّر جوه البلوك. الـ [[call]] بيقرا السطر مرة تانية فبيشوف القيمة الجديدة (بديل لـ delayed expansion في سطر واحد).` },
+        { lvl: 'صغير', t: R`مولّد أشكال`, what: R`[[shapes.bat tri|pyr|box N]] بيرسم مثلث أو هرم أو مربع فاضي بـ [[for /l]] وبناء النص بـ delayed expansion (درس for و delayed expansion)، ويرفض الشكل الغلط أو الرقم المش رقم أو الأكبر من 30.`, done: R`[[shapes.bat pyr 5]] آخر سطر فيه ٩ نجوم، و [[shapes.bat box 5]] طلّع [[#####]] و ٣ [[#   #]] و [[#####]]، و [[shapes.bat star 5]] و [[shapes.bat tri abc]] طبعوا usage بكود [[2]].`, sol: R`**الفكرة:** نفس الـ ٣ أشكال من درس for و delayed expansion، كل واحد label، وقبلهم فحص للمدخلات.
+
+~~~batch shapes.bat
+@echo off
+setlocal enabledelayedexpansion
+set "KIND=%~1" & set "N=%~2"
+if not defined N goto usage
+for /f "delims=0123456789" %%x in ("%N%") do goto usage
+if %N% lss 1 goto usage
+if %N% gtr 30 goto usage
+if /i "%KIND%"=="tri" goto tri
+if /i "%KIND%"=="pyr" goto pyr
+if /i "%KIND%"=="box" goto box
+:usage
+echo usage: shapes tri^|pyr^|box N   (N = 1..30) 1>&2
+exit /b 2
+:tri
+set "row="
+for /l %%i in (1,1,%N%) do (set "row=!row!*" & echo !row!)
+exit /b 0
+:pyr
+for /l %%i in (1,1,%N%) do (
+  set "row="
+  set /a sp=N-%%i, st=2*%%i-1
+  for /l %%s in (1,1,!sp!) do set "row=!row! "
+  for /l %%t in (1,1,!st!) do set "row=!row!*"
+  echo(!row!
+)
+exit /b 0
+:box
+for /l %%r in (1,1,%N%) do (
+  set "row="
+  for /l %%c in (1,1,%N%) do (
+    set "ch= "
+    if %%r==1 set "ch=#"
+    if %%r==%N% set "ch=#"
+    if %%c==1 set "ch=#"
+    if %%c==%N% set "ch=#"
+    set "row=!row!!ch!"
+  )
+  echo(!row!
+)
+exit /b 0
+~~~
+
+~~~text الناتج
+> shapes.bat pyr 5
+    *
+   ***
+  *****
+ *******
+*********
+> shapes.bat box 5
+#####
+#   #
+#   #
+#   #
+#####
+> shapes.bat TRI 3
+*
+**
+***
+> shapes.bat star 5
+usage: shapes tri|pyr|box N   (N = 1..30)      (exit 2)
+> shapes.bat tri abc
+usage: shapes tri|pyr|box N   (N = 1..30)      (exit 2)
+> shapes.bat tri 31
+usage: shapes tri|pyr|box N   (N = 1..30)      (exit 2)
+> shapes.bat
+usage: shapes tri|pyr|box N   (N = 1..30)      (exit 2)
+~~~
+
+- **فحص إنه رقم:** [[for /f "delims=0123456789" %%x in ("%N%") do goto usage]]. الأرقام هي الفواصل، فلو [[N]] كله أرقام مفيش ولا token واللوب مبتلفش. أي حرف تاني بيعمل token فبيروح [[usage]]. ([[abc]] اترفض.)
+- **[[lss 1]] و [[gtr 30]]:** بعد ما اتأكدنا إنه رقم، المقارنة دي مقارنة أرقام مش نصوص.
+- **[[if /i "%KIND%"=="tri"]]:** [[/i]] عشان [[TRI]] اتقبل. لو ولا واحد طابق، السكربت بيكمّل لتحت ويقع في [[:usage]] (اللي مكتوبة بعدهم على طول) بقصد.
+- **[[usage]] على stderr ([[1>&2]]) وكود 2:** نفس عُرف الأدوات: 2 = استخدام غلط.
+- **[[exit /b 0]] في آخر كل شكل:** من غيرها [[:tri]] كانت هتكمّل في [[:pyr]] (درس call :label).` },
+        { lvl: 'متوسط', t: R`فاحص ملف .env`, what: R`[[envcheck.bat]] بيحمّل [[.env]] بـ [[for /f "usebackq eol=# tokens=1,* delims=="]] (درس for /f)، وعنده لستة مفاتيح لازمة ([[PORT DB_URL API_KEY]])، وبيطبع الناقص منها بـ [[if not defined]]، ويخرج بـ 1 لو فيه ناقص. ومبيطبعش قيمة أي مفتاح فيه [[KEY]] أو [[SECRET]].`, done: R`على ملف فيه [[PORT]] و [[API_KEY]] بس طبع [[missing: DB_URL]] بكود 1، وبعد ما زوّدته طبع [[ok: 3 keys]] بكود 0، و [[API_KEY]] اتطبع [[****]].`, sol: R`**الفكرة:** كل سطر في [[.env]] يتحمّل متغير بادئة [[ENV_]] (عشان ميخبطش في متغيرات ويندوز زي [[PATH]])، وبعدين لستة المفاتيح اللازمة تتفحص.
+
+~~~batch envcheck.bat
+@echo off
+setlocal enabledelayedexpansion
+set "FILE=%~1"
+if not defined FILE set "FILE=.env"
+if not exist "%FILE%" (echo no %FILE% here& exit /b 2)
+for /f "usebackq eol=# tokens=1,* delims==" %%k in ("%FILE%") do set "ENV_%%k=%%l"
+set "missing=0" & set "have=0"
+for %%k in (PORT DB_URL API_KEY) do (
+  if not defined ENV_%%k (
+    echo missing: %%k
+    set /a missing+=1
+  ) else (
+    set /a have+=1
+    set "show=!ENV_%%k!"
+    echo %%k| findstr /i "KEY SECRET PASS TOKEN" >nul && set "show=****"
+    echo   %%k=!show!
+  )
+)
+if !missing! gtr 0 exit /b 1
+echo ok: !have! keys
+exit /b 0
+~~~
+
+~~~text env1\.env
+# app
+PORT=3000
+API_KEY=abc123xyz
+~~~
+
+~~~text env2\.env
+# app
+PORT=3000
+DB_URL=postgres://localhost:5432/shop
+API_KEY=abc123xyz
+~~~
+
+~~~text الناتج
+> cd env1 & ..\envcheck.bat
+  PORT=3000
+missing: DB_URL
+  API_KEY=****                 (exit 1)
+> cd env2 & ..\envcheck.bat
+  PORT=3000
+  DB_URL=postgres://localhost:5432/shop
+  API_KEY=****
+ok: 3 keys                     (exit 0)
+> envcheck.bat                 (في فولدر مفيهوش .env)
+no .env here                   (exit 2)
+~~~
+
+- **التحميل:** نفس سطر درس for /f: [[usebackq]] للاسم بين تنصيص، و [[eol=#]] للتعليق، و [[tokens=1,*]] عشان القيمة اللي فيها [[=]] أو [[:]] زي [[postgres://...]] تيجي كاملة.
+- **[[if not defined ENV_%%k]]:** [[%%k]] بيتبدّل الأول فبقت [[if not defined ENV_DB_URL]].
+- **[[set "show=!ENV_%%k!"]]:** اسم المتغير نفسه مبني من [[%%k]]، و [[!...!]] بتقرا قيمته وقت اللفة.
+- **إخفاء الأسرار:** [[echo %%k| findstr /i "KEY SECRET PASS TOKEN" >nul && set "show=****"]]. المسافات في نمط [[findstr]] معناها «أي كلمة من دول»، فـ [[API_KEY]] اتطبع نجوم. ومفيش مسافة قبل [[|]] عشان متدخلش في النص.
+
+**فخ ظهر في التجربة:** أول نسخة كان فيها [[set missing=0 & set have=0]]. على [[env2]] (كل المفاتيح موجودة) طبع الـ ٣ سطور، بس **مطبعش** [[ok: 3 keys]] وخرج بـ 1 كأن فيه ناقص:
+
+~~~text الناتج (النسخة البايظة)
+> cd env2 & ..\envcheck.bat
+  PORT=3000
+  DB_URL=postgres://localhost:5432/shop
+  API_KEY=****                 (exit 1)
+~~~
+
+- [[set missing=0 &]] خزّن [[0 ]]: كل اللي قبل [[&]] بيدخل في القيمة، ومنه المسافة.
+- [[if !missing! gtr 0]] بقت مقارنة بين [[0 ]] و [[0]]. [[0 ]] مش رقم (فيه مسافة)، فـ [[if]] قارن **نصوص** حرف حرف، و [[0 ]] أطول فطلع «أكبر» من [[0]]، فـ [[exit /b 1]].
+- على [[env1]] مكانش باين: [[set /a missing+=1]] بتقرا [[0 ]] كرقم وتكتب [[1]] نضيف، فالمقارنة بقت صح بالصدفة.
+- **التصليح:** [[set "missing=0" & set "have=0"]]: التنصيص بيقفل القيمة عند [[0]] بالظبط. القاعدة: [[set]] قبل [[&]] دايمًا بالتنصيص.` },
+        { lvl: 'متوسط', t: R`تقرير مبيعات من CSV`, what: R`[[report.bat sales.csv]] بيجمع القيمة لكل منطقة بمتغيرات اسمها من البيانات: [[set /a "sum_%%a+=%%b*%%c"]]، وبعدين يلف عليها بـ [[for /f ... in ('set sum_')]] ويكتب التقرير في [[report.txt]] ويطبعه.`, done: R`على الـ ٣ صفوف بتوع درس for /f طلع [[sum_north: 135]] و [[sum_south: 80]]، والملف اتعمل، ولو ملف الـ CSV مش موجود بيطبع رسالة ويخرج بـ 1 من غير ما يعمل تقرير فاضي.`, sol: R`**الفكرة:** المتغير اسمه جاي من البيانات: كل منطقة جديدة بتعمل متغير [[sum_<المنطقة>]] لوحدها، و [[set sum_]] بيطبعهم كلهم.
+
+~~~batch report.bat
+@echo off
+setlocal
+if "%~1"=="" (echo usage: report FILE.csv& exit /b 2)
+if not exist "%~1" (echo no such file: %~1& exit /b 1)
+for /f "tokens=1 delims==" %%v in ('set sum_ 2^>nul') do set "%%v="
+for /f "usebackq skip=1 tokens=1,3,4 delims=," %%a in ("%~1") do set /a "sum_%%a+=%%b*%%c"
+> report.txt echo sales by region from %~nx1
+for /f "tokens=1,2 delims==" %%k in ('set sum_') do >> report.txt echo %%k: %%l
+type report.txt
+~~~
+
+~~~text sales.csv
+region,item,qty,price
+north,pen,3,5
+south,book,2,40
+north,bag,1,120
+~~~
+
+~~~text الناتج
+> report.bat sales.csv
+sales by region from sales.csv
+sum_north: 135
+sum_south: 80
+> report.bat sales.csv          (تاني مرة)
+sales by region from sales.csv
+sum_north: 135
+sum_south: 80
+> report.bat nope.csv
+no such file: nope.csv         (exit 1)
+~~~
+
+- **[[tokens=1,3,4]]:** المنطقة والكمية والسعر بس (الصنف مش محتاجينه)، فبقوا [[%%a]] و [[%%b]] و [[%%c]] بالترتيب.
+- **[[set /a "sum_%%a+=%%b*%%c"]]:** أول صف بيعمل [[sum_north=15]]، والتالت بيزوّد 120، فبقى 135. التنصيص عشان أي حرف غريب في الحساب.
+- **[[for /f "tokens=1 delims==" %%v in ('set sum_ 2^>nul') do set "%%v="]]:** قبل الجمع، امسح أي [[sum_]] موجود من قبل في النافذة. من غيره، لو حد عرّف [[sum_north]] قبل كده، التقرير كان هيبدأ من قيمته. ده سبب إن المرة التانية طلعت نفس الأرقام. و [[2^>nul]] عشان أول مرة مفيش متغيرات و [[set]] بيطبع [[Environment variable sum_ not defined]].
+- **[[> report.txt echo ...]] ثم [[>> report.txt]]:** أول سطر بيمسح الملف ويكتب العنوان، والباقي بيضيف.
+- **الملف المش موجود:** رسالة وكود 1 **قبل** ما [[report.txt]] يتلمس، فمفيش تقرير فاضي.` },
+        { lvl: 'كبير', t: R`مرتّب الفولدرات`, what: R`[[organize.bat FOLDER [--dry-run]]] بينقل كل ملف لفولدر باسم امتداده ([[pdf]] و [[jpg]] و [[noext]] للي من غير امتداد). اللستة بتتاخد مرة واحدة بـ [[for /f ... in ('dir /b /a-d')]] (فخ الـ rename في درس for على الملفات)، وكل ملف بيتعالج في [[call :one "%%f"]] عشان الأسامي اللي فيها [[!]] أو مسافات، و [[%~x1]] و [[%~dp1]] للمسارات، و [[--dry-run]] بيطبع من غير ما يحرّك، وكل تشغيلة سطر في [[organize.log]]، والفولدر المش موجود كود 2، وأي نقل فاشل بيتعدّ وبيخلي الكود 1.`, done: R`على ٥ ملفات منهم [[report 2026.pdf]] و [[photo!.jpg]] و [[README]]: الـ dry-run طبع ٥ سطور [[would move]] ومحرّكش حاجة، والتشغيل الحقيقي [[moved=5 failed=0]]، والتالت [[moved=0 failed=0]] (بيتشغّل تاني من غير ضرر)، و [[organize.bat nope]] طبع [[not a folder: nope]] بكود 2، واللوج فيه ٣ سطور.`, ext: R`زوّد ملف قواعد ([[jpg png=images]] و [[pdf docx=docs]]) يتقرا بـ [[for /f]]، و [[--undo]] يرجّع آخر تشغيلة من سطور اللوج، وتعامل مع ملف بنفس الاسم موجود في المكان الجديد.`, sol: R`**الفكرة:** اللستة تتاخد مرة واحدة ([[for /f]] و [[dir /b]])، وكل ملف يروح لدالة [[:one]] والـ delayed expansion مقفول، عشان الأسامي اللي فيها [[!]] أو مسافات توصل سليمة.
+
+~~~batch organize.bat
+@echo off
+setlocal disabledelayedexpansion
+rem organize.bat FOLDER [--dry-run]   moves each file into a folder named after its extension
+if "%~1"=="" (echo usage: organize FOLDER [--dry-run]& exit /b 2)
+if not exist "%~1\" (echo not a folder: %~1& exit /b 2)
+set "DIR=%~f1"
+set "DRY="
+if /i "%~2"=="--dry-run" set "DRY=1"
+set moved=0
+set failed=0
+for /f "delims=" %%f in ('dir /b /a-d "%DIR%" 2^>nul') do call :one "%DIR%\%%f"
+if defined DRY (set "MODE=dry-run") else (set "MODE=real")
+>>"%~dp0organize.log" echo %date% %time:~0,8% %MODE% "%DIR%" moved=%moved% failed=%failed%
+echo moved=%moved% failed=%failed%
+if %failed% gtr 0 exit /b 1
+exit /b 0
+
+:one
+set "EXT=%~x1"
+if defined EXT (set "EXT=%EXT:~1%") else (set "EXT=noext")
+if defined DRY (echo would move "%~nx1" to %EXT%\& exit /b 0)
+if not exist "%~dp1%EXT%\" mkdir "%~dp1%EXT%"
+move "%~1" "%~dp1%EXT%\" >nul 2>&1 && (set /a moved+=1) || (echo failed: %~nx1& set /a failed+=1)
+exit /b 0
+~~~
+
+~~~text الناتج (inbox فيه notes.txt و photo!.jpg و README و report 2026.pdf و song.mp3)
+> organize.bat nope
+not a folder: nope                    (exit 2)
+> organize.bat inbox --dry-run
+would move "notes.txt" to txt\
+would move "photo!.jpg" to jpg\
+would move "README" to noext\
+would move "report 2026.pdf" to pdf\
+would move "song.mp3" to mp3\
+moved=0 failed=0
+> dir /b inbox
+notes.txt
+photo!.jpg
+README
+report 2026.pdf
+song.mp3
+> organize.bat inbox
+moved=5 failed=0
+> dir /b /s inbox
+C:\scratch\u14p\inbox\jpg
+C:\scratch\u14p\inbox\mp3
+C:\scratch\u14p\inbox\noext
+C:\scratch\u14p\inbox\pdf
+C:\scratch\u14p\inbox\txt
+C:\scratch\u14p\inbox\jpg\photo!.jpg
+C:\scratch\u14p\inbox\mp3\song.mp3
+C:\scratch\u14p\inbox\noext\README
+C:\scratch\u14p\inbox\pdf\report 2026.pdf
+C:\scratch\u14p\inbox\txt\notes.txt
+> organize.bat inbox
+moved=0 failed=0
+> type organize.log
+Wed 12/23/2026  7:09:55 dry-run "C:\scratch\u14p\inbox" moved=0 failed=0
+Wed 12/23/2026  7:09:55 real "C:\scratch\u14p\inbox" moved=5 failed=0
+Wed 12/23/2026  7:09:55 real "C:\scratch\u14p\inbox" moved=0 failed=0
+~~~
+
+**النقل الفاشل:** فولدر [[inbox2]] فيه [[a.txt]] و [[b.pdf]]، و [[b.pdf]] مفتوح ومقفول على أي حد تاني (من PowerShell فتحته بـ [[IO.File]] ومن غير مشاركة، طول التشغيل):
+
+~~~text الناتج
+> organize.bat inbox2
+failed: b.pdf
+moved=1 failed=1                      (exit 1)
+~~~
+
+- **[[if not exist "%~1\"]]:** الـ [[\]] في الآخر بتخلي الفحص «فولدر» مش «أي حاجة بالاسم ده»: ملف اسمه [[nope]] مش هيعدّي.
+- **[[set "DIR=%~f1"]]:** المسار الكامل، عشان السكربت يشتغل صح لو اتنادى من أي فولدر، وعشان اللوج يبقى واضح.
+- **[[for /f "delims=" ... in ('dir /b /a-d "%DIR%" 2^>nul')]]:** [[/a-d]] الملفات بس (الفولدرات اللي اتعملت مش هتتنقل جوه نفسها)، و [["delims="]] عشان [[report 2026.pdf]] ميتقطعش، واللستة متصوّرة قبل أول نقل (فخ الـ rename).
+- **[[call :one "%DIR%\%%f"]] و [[setlocal disabledelayedexpansion]]:** [[photo!.jpg]] وصل كامل واتنقل (درس for و delayed expansion).
+- **جوه [[:one]]:** [[%~x1]] = [[.pdf]]، و [[%EXT:~1%]] شالت النقطة، والملف من غير امتداد راح [[noext]]. [[%~dp1]] = فولدر الملف نفسه.
+- **[[move ... >nul 2>&1 && (set /a moved+=1) || (...)]]:** نجح = عدّاد، فشل = رسالة باسم الملف وعدّاد الفشل. وفي الآخر [[if %failed% gtr 0 exit /b 1]].
+- **التشغيل التالت [[moved=0]]:** الملفات بقت جوه فولدرات، و [[/a-d]] مبيشوفش غير الملفات اللي في الفولدر نفسه، فالسكربت آمن يتشغّل كذا مرة.
+- **[[>>"%~dp0organize.log"]]:** اللوج جنب السكربت مش في الفولدر اللي بيترتّب (كان هيتنقل لـ [[log\]] في التشغيلة اللي بعدها).
+
+**فخ ظهر في التجربة:** أول نسخة كان فيها [['dir /b /a-d "%DIR%"']] من غير [[2^>nul]]، والتشغيل التالت (الفولدر مفيهوش ملفات) طبع [[File Not Found]] قبل [[moved=0]]. [[dir]] بيطبع الرسالة دي على stderr لما مفيش ولا ملف، و [[for /f]] بيمسك stdout بس، فالرسالة عدّت للشاشة. [[2^>nul]] جوه الأقواس خفاها.
+
+**ملاحظة على اللوج:** [[%time:~0,8%]] قبل الساعة ١٠ بيطلع [[ 7:09:55]] بمسافة في الأول (ساعة برقم واحد). لو هتفرز اللوج بالوقت، صلّحها بـ [[set "T=%time: =0%"]].` },
+        { lvl: 'فكرة', t: R`مكتبة دوال batch`, what: R`اجمع الدوال اللي بتكررها ([[:strlen]] و [[:max]] و [[:assert_eq]] وأي حاجة تانية بتحتاجها: trim، تاريخ بشكل ثابت، قراية إعداد) في ملف [[lib.bat]] بينادي الدالة اللي اسمها في أول argument ([[call lib.bat :strlen "text" L]])، وكل دالة ليها اختبار. انت اللي بتختار الدوال.`, done: R`[[test-lib.bat]] بيطبع [[PASS]] لكل دالة وبيخرج بـ 0، ولو بوّظت دالة بيطبع [[FAIL]] بالقيمة اللي رجعت والمتوقعة.`, ext: R`اعمله README بأمثلة، واستخدمه في مشروع «مشغّل مهام» (درس مشروع: ملف بيتداس عليه ويشتغل من أي مكان).`, sol: R`**الفكرة:** [[lib.bat]] أول سطر فيه [[call %*]]: كل الـ arguments زي ما هي، وأولهم اسم الـ label. فـ [[call lib.bat :strlen "hello world" R]] بقت جوه الملف [[call :strlen "hello world" R]].
+
+~~~batch lib.bat
+@echo off
+rem lib.bat :function args...    e.g. call lib.bat :strlen "text" L
+call %*
+exit /b
+
+:strlen
+setlocal enabledelayedexpansion
+set "s=%~1"
+set n=0
+:strlen_loop
+if defined s (set "s=!s:~1!" & set /a n+=1 & goto strlen_loop)
+endlocal & set "%2=%n%"
+exit /b 0
+
+:max
+if %1 gtr %2 (set "%3=%1") else (set "%3=%2")
+exit /b 0
+
+:trim
+setlocal enabledelayedexpansion
+set "s=%~1"
+:trim_left
+if "!s:~0,1!"==" " (set "s=!s:~1!" & goto trim_left)
+:trim_right
+if "!s:~-1!"==" " (set "s=!s:~0,-1!" & goto trim_right)
+endlocal & set "%2=%s%"
+exit /b 0
+
+:today
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd"') do set "%1=%%d"
+exit /b 0
+~~~
+
+~~~batch test-lib.bat
+@echo off
+setlocal
+set fails=0
+call lib.bat :strlen "hello world" R
+call :eq "%R%" "11" strlen
+call lib.bat :strlen "" R
+call :eq "%R%" "0" strlen-empty
+call lib.bat :max 7 42 R
+call :eq "%R%" "42" max
+call lib.bat :max 9 -3 R
+call :eq "%R%" "9" max-negative
+call lib.bat :trim "   padded text  " R
+call :eq "%R%" "padded text" trim
+call lib.bat :today R
+echo %R%| findstr /r /x "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]" >nul && (echo PASS today) || (echo FAIL today: got [%R%]& set /a fails+=1)
+echo fails=%fails%
+exit /b %fails%
+:eq
+if "%~1"=="%~2" (echo PASS %3) else (echo FAIL %3: got [%~1] want [%~2]& set /a fails+=1)
+exit /b 0
+~~~
+
+~~~text الناتج
+> test-lib.bat
+PASS strlen
+PASS strlen-empty
+PASS max
+PASS max-negative
+PASS trim
+PASS today
+fails=0                         (exit 0)
+~~~
+
+**بوّظ دالة عشان تتأكد إن الاختبار بيمسك:** غيّرت في [[:strlen]] [[set /a n+=1]] لـ [[set /a n+=2]]:
+
+~~~text الناتج
+> test-lib.bat
+FAIL strlen: got [22] want [11]
+PASS strlen-empty
+PASS max
+PASS max-negative
+PASS trim
+PASS today
+fails=1                         (exit 1)
+~~~
+
+- **[[exit /b]] بعد [[call %*]]:** من غيرها، بعد ما الدالة ترجع، الملف كان هيكمّل يقرا من [[:strlen]] لتحت.
+- **الدوال بترجّع في متغير اسمه انت بتديه ([[R]]):** و [[endlocal & set "%2=%n%"]] بيعدّي القيمة من [[setlocal]] الدالة للي نادى.
+- **[[:trim]]:** بتشيل مسافة من الأول طول ما أول حرف مسافة، ومن الآخر طول ما آخر حرف مسافة.
+- **[[:today]]:** [[%date%]] شكله بيتغيّر حسب إعدادات المنطقة (هنا [[Wed 12/23/2026]])، فالدالة بتسأل PowerShell عن [[yyyy-MM-dd]] ثابت. الاختبار مبيقارنش بتاريخ معيّن (بيتغيّر كل يوم)، بيتأكد من **الشكل** بـ [[findstr /r /x]].
+- **[[strlen-empty]] عدّى مع الدالة البايظة:** النص الفاضي مبيدخلش اللوب أصلًا. عشان كده كل دالة محتاجة أكتر من حالة.
+- **الإضافات (README، استخدامه في مشروع مشغّل المهام):** مش متعمولة هنا، دي اختيارك.` },
       ],
       items: [
         {
@@ -36,12 +429,169 @@ echo Total: !COUNT!
 endlocal`,
           try: "غيّر [[!COUNT!]] جوه اللوب لـ [[%COUNT%]] وشوف الفرق.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[set x=0]] وبعده [[for /l %%i in (1,1,3) do (set /a x+=1 & echo percent: %x%)]]، وبعدين نفس السطر بعد [[setlocal enabledelayedexpansion]] بـ [[!x!]]. اكتب الـ ٦ سطور قبل ما تشغّل.`, done: R`الأول [[percent: 0]] ٣ مرات، والتاني [[bang: 1]] و [[bang: 2]] و [[bang: 3]]. السطر اللي بين القوسين بيتقرا مرة واحدة قبل اللوب، فـ [[%x%]] بقت 0 قبل ما يبدأ.` },
-            { lvl: 'تطبيق', t: R`**أشكال:** [[tri.bat 5]] بيرسم مثلث نجوم قائم: كل لفة بتزوّد نجمة على [[s]] بـ [[set "s=!s!*"]] وتطبعه.`, done: R`٥ سطور: [[*]] و [[**]] و [[***]] و [[****]] و [[*****]]، ولو بعتّ [[8]] بيطلع ٨.` },
-            { lvl: 'تطبيق', t: R`**أشكال:** هرم في النص: في كل سطر [[i]]، [[N-i]] مسافة و [[2*i-1]] نجمة، بلوبين [[for /l]] جوه اللوب الكبيرة، واطبع بـ [[echo(!row!]] عشان المسافات اللي في الأول متضيعش.`, done: R`[[tri.bat 5]] طلّع ٥ سطور آخرهم ٩ نجوم وأولهم ٤ مسافات ونجمة، والهرم متوسّط.` },
-            { lvl: 'تحدي', t: R`**أشكال:** مربع فاضي من جوه [[N×N]]: [[#]] على الإطار ومسافة جوه، بلوبين متداخلين و ٤ [[if]] (أول صف، آخر صف، أول عمود، آخر عمود).`, done: R`بـ 5 طلع [[#####]] وتحته ٣ سطور [[#   #]] وفي الآخر [[#####]].` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** في فولدر فيه ملف اسمه [[hello!.txt]]: [[for %%f in (h*.txt) do echo %%f]] بعد [[setlocal enabledelayedexpansion]]، ونفس السطر من غيره. وجرّب كمان [[echo go!]] و [[echo go^^!]].`, done: R`مع delayed expansion طبع [[hello.txt]] (العلامة اختفت، وأي [[del "%%f"]] كان هيقول الملف مش موجود)، ومن غيره [[hello!.txt]]. و [[echo go!]] طبع [[go]] و [[go^^!]] طبع [[go!]]. التصليح: شغّل delayed expansion بس جوه الحتة اللي محتاجاه، أو مرّر [[%%f]] لـ [[call :sub]].` },
-            { lvl: 'تحدي', t: R`**محاكاة:** عدّ تنازلي بـ [[for /l %%i in (5,-1,1)]] بيطبع الأرقام على سطر واحد بـ [[<nul set /p "=%%i "]]، وبعدها [[go]]. وزوّد مجموع 1 لـ 100 بـ [[set /a sum+=%%i]].`, done: R`[[5 4 3 2 1 go]] على سطر واحد، و [[sum=5050]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[set x=0]] وبعده [[for /l %%i in (1,1,3) do (set /a x+=1 & echo percent: %x%)]]، وبعدين نفس السطر بعد [[setlocal enabledelayedexpansion]] بـ [[!x!]]. اكتب الـ ٦ سطور قبل ما تشغّل.`, done: R`الأول [[percent: 0]] ٣ مرات، والتاني [[bang: 1]] و [[bang: 2]] و [[bang: 3]]. السطر اللي بين القوسين بيتقرا مرة واحدة قبل اللوب، فـ [[%x%]] بقت 0 قبل ما يبدأ.`, sol: R`~~~batch d1.bat
+@echo off
+set x=0
+for /l %%i in (1,1,3) do (set /a x+=1 & echo percent: %x%)
+setlocal enabledelayedexpansion
+set x=0
+for /l %%i in (1,1,3) do (set /a x+=1 & echo bang: !x!)
+~~~
+
+~~~text الناتج
+percent: 0
+percent: 0
+percent: 0
+bang: 1
+bang: 2
+bang: 3
+~~~
+
+- السطر كله (من [[for]] لآخر القوس) بيتقري **مرة واحدة** قبل ما اللوب تبدأ، و [[%x%]] اتبدّلت بـ 0 ساعتها. فالتلات لفات طبعت 0، مع إن [[x]] نفسه وصل 3.
+- [[!x!]] بعد [[setlocal enabledelayedexpansion]] بيتقري وقت تنفيذ كل لفة، فطلع 1 و 2 و 3.
+- و [[set /a x+=1]] نفسها شغالة في الحالتين: هي بتقرا [[x]] بالاسم من غير [[%]]، فمبتتأثرش.` },
+            { lvl: 'تطبيق', t: R`**أشكال:** [[tri.bat 5]] بيرسم مثلث نجوم قائم: كل لفة بتزوّد نجمة على [[s]] بـ [[set "s=!s!*"]] وتطبعه.`, done: R`٥ سطور: [[*]] و [[**]] و [[***]] و [[****]] و [[*****]]، ولو بعتّ [[8]] بيطلع ٨.`, sol: R`~~~batch tri.bat
+@echo off
+setlocal enabledelayedexpansion
+set "s="
+for /l %%i in (1,1,%~1) do (
+  set "s=!s!*"
+  echo !s!
+)
+~~~
+
+~~~text الناتج
+> tri.bat 5
+*
+**
+***
+****
+*****
+> tri.bat 8
+(٨ سطور، آخرهم ********)
+~~~
+
+- [[set "s=!s!*"]]: كل لفة بتاخد [[s]] الحالي وتزوّد نجمة. لازم [[!s!]]: [[%s%]] كان هيبقى فاضي في كل لفة.
+- [[set "s="]] قبل اللوب: يبدأ فاضي حتى لو فيه [[s]] من قبل.
+- [[%~1]] في حدود [[for /l]]: عدد السطور من الـ argument.` },
+            { lvl: 'تطبيق', t: R`**أشكال:** هرم في النص: في كل سطر [[i]]، [[N-i]] مسافة و [[2*i-1]] نجمة، بلوبين [[for /l]] جوه اللوب الكبيرة، واطبع بـ [[echo(!row!]] عشان المسافات اللي في الأول متضيعش.`, done: R`[[pyr.bat 5]] طلّع ٥ سطور آخرهم ٩ نجوم وأولهم ٤ مسافات ونجمة، والهرم متوسّط.`, sol: R`~~~batch pyr.bat
+@echo off
+setlocal enabledelayedexpansion
+set /a N=%~1
+for /l %%i in (1,1,%N%) do (
+  set "row="
+  set /a sp=N-%%i, st=2*%%i-1
+  for /l %%s in (1,1,!sp!) do set "row=!row! "
+  for /l %%t in (1,1,!st!) do set "row=!row!*"
+  echo(!row!
+)
+~~~
+
+~~~text الناتج: pyr.bat 5
+    *
+   ***
+  *****
+ *******
+*********
+~~~
+
+- السطر [[i]]: [[N-i]] مسافة ثم [[2*i-1]] نجمة. أول سطر ٤ مسافات ونجمة، والأخير ٠ مسافات و ٩ نجوم.
+- [[set /a sp=N-%%i, st=2*%%i-1]] جوه البلوك، والقيم بتتقري بـ [[!sp!]] و [[!st!]] في حدود اللوبين الصغيرين.
+- **[[echo(!row!]]:** لو [[row]] بيبدأ بمسافات، [[echo !row!]] كان هيطبعها عادي هنا، بس لو [[row]] فاضي كان هيطبع [[ECHO is off.]]. و [[echo(]] بيحل الاتنين (درس أول ملف .bat).` },
+            { lvl: 'تحدي', t: R`**أشكال:** مربع فاضي من جوه [[N×N]]: [[#]] على الإطار ومسافة جوه، بلوبين متداخلين و ٤ [[if]] (أول صف، آخر صف، أول عمود، آخر عمود).`, done: R`بـ 5 طلع [[#####]] وتحته ٣ سطور [[#   #]] وفي الآخر [[#####]].`, sol: R`~~~batch box.bat
+@echo off
+setlocal enabledelayedexpansion
+set /a N=%~1
+for /l %%r in (1,1,%N%) do (
+  set "row="
+  for /l %%c in (1,1,%N%) do (
+    set "ch= "
+    if %%r==1 set "ch=#"
+    if %%r==%N% set "ch=#"
+    if %%c==1 set "ch=#"
+    if %%c==%N% set "ch=#"
+    set "row=!row!!ch!"
+  )
+  echo(!row!
+)
+~~~
+
+~~~text الناتج: box.bat 5
+#####
+#   #
+#   #
+#   #
+#####
+~~~
+
+- لوب الصفوف [[%%r]] وجواها لوب الأعمدة [[%%c]]، والخانة مسافة إلا لو على الإطار.
+- الـ ٤ [[if]] منفصلين: أي واحد صح بيحط [[#]]. ده «أو» من غير [[or]] (CMD معندوش).
+- [[%N%]] في المقارنة شغالة لأن [[N]] اتحدد قبل اللوب ومش بيتغيّر جواها.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** في فولدر فيه ملف اسمه [[hello!.txt]]: [[for %%f in (h*.txt) do echo %%f]] بعد [[setlocal enabledelayedexpansion]]، ونفس السطر من غيره. وجرّب كمان [[echo go!]] و [[echo go^^!]].`, done: R`مع delayed expansion طبع [[hello.txt]] (العلامة اختفت، وأي [[del "%%f"]] كان هيقول الملف مش موجود)، ومن غيره [[hello!.txt]]. و [[echo go!]] طبع [[go]] و [[go^^!]] طبع [[go!]]. التصليح: شغّل delayed expansion بس جوه الحتة اللي محتاجاه، أو مرّر [[%%f]] لـ [[call :sub]].`, sol: R`~~~batch d5a.bat
+@echo off
+setlocal enabledelayedexpansion
+for %%f in (h*.txt) do echo %%f
+echo go!
+echo go^^!
+~~~
+
+~~~batch d5b.bat
+@echo off
+for %%f in (h*.txt) do echo %%f
+~~~
+
+~~~text الناتج (الفولدر فيه hello!.txt)
+> d5a.bat
+hello.txt
+go
+go!
+> d5b.bat
+hello!.txt
+~~~
+
+- مع delayed expansion، الـ [[!]] في اسم الملف اتفهمت بداية متغير، ومفيش قفلة، فاختفت. [[del "%%f"]] كان هيدوّر على [[hello.txt]] ويقول مش موجود.
+- [[echo go!]] نفس الشيء، و [[go^^!]] طبعت [[go!]]: أول [[^]] بيتشال في القراية الأولى، والتاني بيحمي الـ [[!]] من delayed expansion.
+
+**التصليح:** خلي delayed expansion **مقفول** في الجزء اللي بيلمس أسامي ملفات، ومرّر الاسم لدالة:
+
+~~~batch d5c.bat
+@echo off
+for %%f in (h*.txt) do call :one "%%f"
+exit /b
+:one
+set "name=%~1"
+setlocal enabledelayedexpansion
+echo via call: !name!
+endlocal
+exit /b
+~~~
+
+~~~text الناتج
+via call: hello!.txt
+~~~
+
+- اللوب نفسها شغالة والـ delayed expansion مقفول، فـ [[%%f]] و [[%~1]] وصلوا سليمين.
+- [[set "name=%~1"]] **قبل** [[setlocal enabledelayedexpansion]]: الاسم اتحفظ والعلامة لسه فيه.
+- بعدها [[!name!]] طبع [[hello!.txt]] صح: القيمة اللي بتطلع من [[!name!]] مبتتقريش تاني، فالـ [[!]] اللي جواها مبتتشالش.
+- **ليه [[call]] لوحدها مش كفاية:** لو الـ delayed expansion مفتوح فوق اللوب، السطر [[call :one "%%f"]] نفسه بيتقري بعد ما [[%%f]] تتبدّل، فالعلامة بتضيع **قبل** ما توصل للدالة. لازم يبقى مقفول في الحتة اللي بتلمس الأسامي.` },
+            { lvl: 'تحدي', t: R`**محاكاة:** عدّ تنازلي بـ [[for /l %%i in (5,-1,1)]] بيطبع الأرقام على سطر واحد بـ [[<nul set /p "=%%i "]]، وبعدها [[go]]. وزوّد مجموع 1 لـ 100 بـ [[set /a sum+=%%i]].`, done: R`[[5 4 3 2 1 go]] على سطر واحد، و [[sum=5050]].`, sol: R`~~~batch count.bat
+@echo off
+setlocal enabledelayedexpansion
+for /l %%i in (5,-1,1) do <nul set /p "=%%i "
+echo go
+set sum=0
+for /l %%i in (1,1,100) do set /a sum+=%%i
+echo sum=!sum!
+~~~
+
+~~~text الناتج
+5 4 3 2 1 go
+sum=5050
+~~~
+
+- [[for /l %%i in (5,-1,1)]]: من 5، بخطوة -1، لحد 1.
+- [[<nul set /p "=%%i "]]: يطبع الرقم ومسافة من غير سطر جديد (درس set /p و choice).
+- [[set /a sum+=%%i]] على سطر لوحده بعد [[do]] من غير أقواس: [[%%i]] بيتبدّل كل لفة عادي (متغيرات [[for]] مش محتاجة delayed expansion)، و [[!sum!]] بعد اللوب. 1+2+...+100 = 5050.` },
           ],
           flag: "script",
           deep: {
@@ -168,11 +718,115 @@ for /l %%i in (1,1,3) do mkdir day%%i
 for %%x in (dev staging prod) do echo deploying to %%x`,
           try: R`في فولدر تجربة، اكتب في CMD مباشرة [[for %f in (*.txt) do @echo %f]]، وبعدين نفس السطر جوه ملف bat من غير ما تغيّره، وشوف الـ error، وصلّحه.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[for %%f in (*.none) do echo never]] في فولدر مفيهوش ولا ملف بالامتداد ده، وبعده [[echo %errorlevel%]]. فيه error؟`, done: R`مطبعش ولا سطر ولا رسالة، و [[%errorlevel%]] فضل [[0]]. يعني لو عايز تعرف إن مفيش ملفات لازم تعدّ بنفسك ([[set /a n+=1]] جوه اللوب) وتفحص بعدها.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في فولدر فيه [[a.txt]] و [[b.txt]] و [[c.txt]]: [[for %%f in (*.txt) do ren "%%f" "x_%%f"]]. توقّع الأسامي بعدها، وبعدين شغّل [[dir /b *.txt]].`, done: R`طلع [[x_b.txt]] و [[x_c.txt]] و [[x_x_a.txt]]: [[a.txt]] اتغيّر اسمه مرتين لأن [[for]] بيقرا الفولدر وهو بيتغيّر، والاسم الجديد ظهر قدامه. مع [[for /f "delims=" %%f in ('dir /b x_*.txt')]] (لستة متصوّرة مرة واحدة) كل ملف اتغيّر مرة بس: [[y_x_b.txt]] و [[y_x_c.txt]] و [[y_x_x_a.txt]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[sizes.bat]] بيلف على [[*.log]] ويطبع اسم كل ملف من غير امتداد وحجمه بـ [[%%~nf]] و [[%%~zf]]، ويجمع الأحجام بـ [[set /a total+=%%~zf]] ويطبع [[total=]] في الآخر.`, done: R`عملت ٣ ملفات بـ [[echo]] وكل سطر فيه الاسم والحجم الصح (نفس اللي [[dir]] بيقوله)، والـ total = مجموعهم.` },
-            { lvl: 'تحدي', t: R`**بيانات حقيقية:** على فولدر مشروع عندك عدّ ملفات [[.js]] في كل الفولدرات اللي تحته بـ [[for /r]]، ومن غير [[node_modules]]: جوه اللوب [[echo %%f | find /i "\node_modules\" >nul || set /a n+=1]].`, done: R`الرقم طلع نفس [[dir /s /b *.js | find /v /i "\node_modules\" | find /c /v ""]]، وفهمت إن [[for /r]] بيدخل كل فولدر حتى اللي مش عايزه، والفلترة شغلتك.` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[for /d]] بيلف على الفولدرات. اكتب سكربت بيطبع كل فولدر جوه الفولدر الحالي وجنبه عدد الملفات اللي جواه مباشرة ([[dir /b /a-d "%%d" 2>nul | find /c /v ""]] جوه [[for /f]]).`, done: R`كل فولدر في سطر وجنبه رقم، والفولدر الفاضي جنبه [[0]] مش سطر فاضي.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[for %%f in (*.none) do echo never]] في فولدر مفيهوش ولا ملف بالامتداد ده، وبعده [[echo %errorlevel%]]. فيه error؟`, done: R`مطبعش ولا سطر ولا رسالة، و [[%errorlevel%]] فضل [[0]]. يعني لو عايز تعرف إن مفيش ملفات لازم تعدّ بنفسك ([[set /a n+=1]] جوه اللوب) وتفحص بعدها.`, sol: R`~~~batch none.bat
+@echo off
+for %%f in (*.none) do echo never
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+errorlevel=0
+~~~
+
+ولا سطر ولا رسالة، والكود 0. [[for]] مش شايف «مفيش ملفات» كخطأ. لو السكربت لازم يعرف:
+
+~~~batch
+set n=0
+for %%f in (*.none) do set /a n+=1
+if %n%==0 (echo no .none files& exit /b 1)
+~~~
+
+(عكس [[dir *.none]] اللي بيطبع [[File Not Found]] ويرجّع 1.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في فولدر فيه [[a.txt]] و [[b.txt]] و [[c.txt]]: [[for %%f in (*.txt) do ren "%%f" "x_%%f"]]. توقّع الأسامي بعدها، وبعدين شغّل [[dir /b *.txt]].`, done: R`طلع [[x_b.txt]] و [[x_c.txt]] و [[x_x_a.txt]]: [[a.txt]] اتغيّر اسمه مرتين لأن [[for]] بيقرا الفولدر وهو بيتغيّر، والاسم الجديد ظهر قدامه. مع [[for /f "delims=" %%f in ('dir /b x_*.txt')]] (لستة متصوّرة مرة واحدة) كل ملف اتغيّر مرة بس: [[y_x_b.txt]] و [[y_x_c.txt]] و [[y_x_x_a.txt]].`, sol: R`~~~batch r1.bat
+@echo off
+for %%f in (*.txt) do ren "%%f" "x_%%f"
+dir /b *.txt
+~~~
+
+~~~text الناتج (الفولدر فيه a.txt و b.txt و c.txt)
+x_b.txt
+x_c.txt
+x_x_a.txt
+~~~
+
+- [[a.txt]] اتغيّر مرتين: [[for]] بيقرا الفولدر **وهو بيلف**، و [[x_a.txt]] الجديد ظهر قدامه في الترتيب فاتعالج تاني.
+- النتيجة بتختلف حسب ترتيب الأسامي، وده أخطر من غلطة ثابتة.
+
+~~~batch r2.bat
+@echo off
+for /f "delims=" %%f in ('dir /b x_*.txt') do ren "%%f" "y_%%f"
+dir /b *.txt
+~~~
+
+~~~text الناتج
+y_x_b.txt
+y_x_c.txt
+y_x_x_a.txt
+~~~
+
+[[for /f ... in ('dir /b x_*.txt')]]: [[dir]] بيخلص ويطلّع اللستة كاملة **قبل** أول ren، فكل ملف اتغيّر مرة واحدة بالظبط. القاعدة: أي لوب بتغيّر أسامي أو تنقل ملفات في نفس الفولدر، خد اللستة الأول بـ [[for /f]] و [[dir /b]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[sizes.bat]] بيلف على [[*.log]] ويطبع اسم كل ملف من غير امتداد وحجمه بـ [[%%~nf]] و [[%%~zf]]، ويجمع الأحجام بـ [[set /a total+=%%~zf]] ويطبع [[total=]] في الآخر.`, done: R`عملت ٣ ملفات بـ [[echo]] وكل سطر فيه الاسم والحجم الصح (نفس اللي [[dir]] بيقوله)، والـ total = مجموعهم.`, sol: R`~~~batch sizes.bat
+@echo off
+setlocal
+set total=0
+for %%f in (*.log) do (
+  echo %%~nf %%~zf
+  set /a total+=%%~zf
+)
+call echo total=%%total%%
+~~~
+
+~~~text الناتج (٣ ملفات اتعملت بـ echo)
+a 6
+b 19
+c 23
+total=48
+> dir *.log | findstr /c:".log" /c:"File(s)"
+12/23/2026  07:02 AM                 6 a.log
+12/23/2026  07:02 AM                19 b.log
+12/23/2026  07:02 AM                23 c.log
+               3 File(s)             48 bytes
+~~~
+
+- [[%%~nf]] = الاسم من غير امتداد، و [[%%~zf]] = الحجم بالبايت. نفس أرقام [[dir]].
+- [[a.log]] فيه [[one]] = ٣ حروف + مسافة (قبل [[>]]) + سطر جديد (٢ بايت) = ٦.
+- [[set /a total+=%%~zf]] جوه البلوك شغالة (بتقرا [[total]] بالاسم)، و [[call echo total=%%total%%]] بعدها: الـ [[call]] بيعمل قراية تانية للسطر. هنا [[echo total=%total%]] على سطر لوحده كان هيشتغل برضه.
+- **حدود:** [[set /a]] أرقامه لحد ٢ مليار تقريبًا (32-bit). ملفات أكبر من 2 GB هتفيض.` },
+            { lvl: 'تحدي', t: R`**بيانات حقيقية:** على فولدر مشروع عندك عدّ ملفات [[.js]] في كل الفولدرات اللي تحته بـ [[for /r]]، ومن غير [[node_modules]]: جوه اللوب [[echo %%f | find /i "\node_modules\" >nul || set /a n+=1]].`, done: R`الرقم طلع نفس [[dir /s /b *.js | find /v /i "\node_modules\" | find /c /v ""]]، وفهمت إن [[for /r]] بيدخل كل فولدر حتى اللي مش عايزه، والفلترة شغلتك.`, sol: R`~~~batch count-js.bat
+@echo off
+setlocal
+set n=0
+for /r %%f in (*.js) do (
+  echo %%f | find /i "\node_modules\" >nul || set /a n+=1
+)
+echo js files: %n%
+~~~
+
+~~~text الناتج (مشروع تجربة: ٤ ملفات js في src و test، و ٣ جوه node_modules)
+js files: 4
+> dir /s /b *.js | find /v /i "\node_modules\" | find /c /v ""
+4
+~~~
+
+- [[for /r]] بيدخل **كل** الفولدرات تحت، ومنها [[node_modules]]. الفلترة شغلتك.
+- [[echo %%f | find /i "\node_modules\" >nul || set /a n+=1]]: لو [[find]] ملقاش [[\node_modules\]] في المسار، اتعدّ.
+- الـ backslash من الناحيتين: عشان فولدر اسمه [[my_node_modules_notes]] ميتشالش بالغلط.
+- **حدود:** في مشروع حقيقي فيه آلاف الملفات في [[node_modules]]، [[for /r]] هيلف عليهم كلهم (بطيء)، والسطر التاني بـ [[dir /s /b]] أسرع بكتير لأنه أمر واحد.` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[for /d]] بيلف على الفولدرات. اكتب سكربت بيطبع كل فولدر جوه الفولدر الحالي وجنبه عدد الملفات اللي جواه مباشرة ([[dir /b /a-d "%%d" 2>nul | find /c /v ""]] جوه [[for /f]]).`, done: R`كل فولدر في سطر وجنبه رقم، والفولدر الفاضي جنبه [[0]] مش سطر فاضي.`, sol: R`~~~batch perdir.bat
+@echo off
+for /d %%d in (*) do for /f %%n in ('dir /b /a-d "%%d" 2^>nul ^| find /c /v ""') do echo %%d: %%n
+~~~
+
+~~~text الناتج (docs فيه ملفين، و my pics فيه ملف، و empty فاضي)
+docs: 2
+empty: 0
+my pics: 1
+~~~
+
+- [[for /d %%d in (*)]]: الفولدرات بس.
+- [[dir /b /a-d "%%d" 2^>nul ^| find /c /v ""]] جوه [[for /f]]: الـ [[^]] قبل [[>]] و [[|]] عشان يتبعتوا للأمر جوه مش للـ [[for]].
+- **الفولدر الفاضي [[0]] مش سطر فاضي:** [[find /c]] بيطبع رقم دايمًا، حتى لو مفيش input. و [[2^>nul]] بيخفي [[File Not Found]] اللي [[dir]] بيطبعها على فولدر فاضي.
+- [["%%d"]] بالتنصيص عشان [[my pics]].` },
           ],
           flag: "script",
           deep: {
@@ -358,12 +1012,177 @@ for /f "delims=" %%b in ('git branch --show-current 2^>nul') do set BRANCH=%%b
 echo branch: %BRANCH%`,
           try: R`اعمل servers.txt فيه web01 وسطر فاضي و ;old-server و api01، و users.csv فيه هيدر Name,Email,Age وصفين، وشغّل المثال في فولدر git. وبعدين شيل [[delims=]] من السطر الأول وحط سطر فيه مسافة زي [[db 01]].`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[for /f "tokens=2 delims=," %%t in ("a,,b,c") do echo [%%t]]]. الـ token التاني فاضي ولا [[b]]؟`, done: R`طبع [[[b]]]: الفواصل اللي ورا بعض بتتحسب فاصل واحد، فمفيش خانة فاضية. ده بيبوّظ CSV فيه خانات فاضية، وساعتها محتاج أداة تانية (PowerShell [[Import-Csv]]).` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[sales.csv]] فيه هيدر [[region,item,qty,price]] و ٣ صفوف ([[north,pen,3,5]] و [[south,book,2,40]] و [[north,bag,1,120]]). اطبع لكل صف المنطقة والصنف وقيمته (الكمية × السعر)، والإجمالي.`, done: R`[[skip=1 tokens=1-4 delims=,]] و [[set /a line=%%c*%%d, total+=%%c*%%d]] طبعوا [[north pen 15]] و [[south book 80]] و [[north bag 120]] و [[total=215]].` },
-            { lvl: 'تطبيق', t: R`**ابني:** loader لملف [[.env]]: سطر تعليق بـ [[#]]، وسطر فاضي، و [[PORT=3000]]، و [[API_URL=http://localhost:3000/a=b]] (فيها [[=]] جوه القيمة). كل سطر يبقى متغير.`, done: R`[[for /f "usebackq eol=# tokens=1,* delims==" %%k in (".env") do set "%%k=%%l"]] طبع بعده [[PORT=3000 API_URL=http://localhost:3000/a=b]]: [[tokens=1,*]] خلّت كل اللي بعد أول [[=]] قيمة واحدة، و [[eol=#]] شالت التعليق.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[for /f "delims=" %%L in (my list.txt) do echo [%%L]]]. شغّله واقرا الرسالة، وصلّحه.`, done: R`طلع [[The system cannot find the file my.]] لأن المسافة قطعت الاسم. [[for /f "usebackq delims=" %%L in ("my list.txt")]] قرا الملف، ومن غير [[usebackq]] الاسم بين علامات تنصيص كان هيتقري كنص مش ملف.` },
-            { lvl: 'تحدي', t: R`**قارن وقيس:** ملف فيه [[one]] وسطرين فاضيين و [[three]] و [[four]]. عدّ سطوره بـ [[for /f]] و [[set /a n+=1]]، وبـ [[find /c /v "" < file]]، واطبعه بأرقام السطور بـ [[findstr /n "^"]] جوه [[for /f "tokens=1,* delims=:"]].`, done: R`[[for /f]] عدّ [[3]] و [[find]] عدّ [[5]]، و [[findstr /n]] طلّع [[1:[one]]] و [[2:[]]] و [[3:[]]] و [[4:[three]]] و [[5:[four]]]: [[for /f]] بيرمي السطور الفاضية، والرقم اللي قدام السطر بيخليها تفضل (درس «for /f بياكل سطور»).` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** عايز عدد الملفات في متغير: [[for /f %%i in ('dir /b /a-d | find /c /v ""') do set FILES=%%i]]. شغّله، وبعدين صلّحه.`, done: R`من غير escape طلع [[| was unexpected at this time.]]. بـ [[^|]] جوه الأقواس ([['dir /b /a-d ^| find /c /v ""']]) اشتغل و [[echo %FILES%]] طبع نفس رقم [[dir /a-d]].` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[for /f "tokens=2 delims=," %%t in ("a,,b,c") do echo [%%t]]]. الـ token التاني فاضي ولا [[b]]؟`, done: R`طبع [[[b]]]: الفواصل اللي ورا بعض بتتحسب فاصل واحد، فمفيش خانة فاضية. ده بيبوّظ CSV فيه خانات فاضية، وساعتها محتاج أداة تانية (PowerShell [[Import-Csv]]).`, sol: R`~~~batch f1.bat
+@echo off
+for /f "tokens=2 delims=," %%t in ("a,,b,c") do echo [%%t]
+~~~
+
+~~~text الناتج
+[b]
+~~~
+
+[[delims=,]] بيعتبر أي عدد فواصل ورا بعض فاصل **واحد**. فـ [[a,,b,c]] بقت [[a]] و [[b]] و [[c]]، والتاني [[b]]. في CSV فيه خانة فاضية، كل الأعمدة اللي بعدها هتتزحزح وانت مش واخد بالك. البديل:
+
+~~~text data.csv
+name,qty,price
+a,,5
+b,2,7
+~~~
+
+~~~cmd
+powershell -NoProfile -Command "Import-Csv data.csv | ForEach-Object { \"[$($_.qty)] [$($_.price)]\" }"
+~~~
+
+~~~text الناتج
+[] [5]
+[2] [7]
+~~~
+
+[[Import-Csv]] بيعرف الخانة الفاضية، فـ [[qty]] في أول صف فاضية و [[price]] فضل 5 في مكانه.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[sales.csv]] فيه هيدر [[region,item,qty,price]] و ٣ صفوف ([[north,pen,3,5]] و [[south,book,2,40]] و [[north,bag,1,120]]). اطبع لكل صف المنطقة والصنف وقيمته (الكمية × السعر)، والإجمالي.`, done: R`[[skip=1 tokens=1-4 delims=,]] و [[set /a line=%%c*%%d, total+=%%c*%%d]] طبعوا [[north pen 15]] و [[south book 80]] و [[north bag 120]] و [[total=215]].`, sol: R`~~~text sales.csv
+region,item,qty,price
+north,pen,3,5
+south,book,2,40
+north,bag,1,120
+~~~
+
+~~~batch sales.bat
+@echo off
+setlocal enabledelayedexpansion
+set total=0
+for /f "skip=1 tokens=1-4 delims=," %%a in (sales.csv) do (
+  set /a line=%%c*%%d, total+=%%c*%%d
+  echo %%a %%b !line!
+)
+echo total=!total!
+~~~
+
+~~~text الناتج
+north pen 15
+south book 80
+north bag 120
+total=215
+~~~
+
+- [[skip=1]]: سطر العناوين.
+- [[tokens=1-4]]: أربع خانات في [[%%a]] [[%%b]] [[%%c]] [[%%d]] (الحروف بتتحجز ورا بعض من الحرف اللي كتبته).
+- [[set /a line=%%c*%%d, total+=%%c*%%d]]: حسابين في سطر، و [[!line!]] في الطباعة لأنه جوه بلوك.
+- 15 + 80 + 120 = 215.` },
+            { lvl: 'تطبيق', t: R`**ابني:** loader لملف [[.env]]: سطر تعليق بـ [[#]]، وسطر فاضي، و [[PORT=3000]]، و [[API_URL=http://localhost:3000/a=b]] (فيها [[=]] جوه القيمة). كل سطر يبقى متغير.`, done: R`[[for /f "usebackq eol=# tokens=1,* delims==" %%k in (".env") do set "%%k=%%l"]] طبع بعده [[PORT=3000 API_URL=http://localhost:3000/a=b]]: [[tokens=1,*]] خلّت كل اللي بعد أول [[=]] قيمة واحدة، و [[eol=#]] شالت التعليق.`, sol: R`~~~text .env
+# settings
+
+PORT=3000
+API_URL=http://localhost:3000/a=b
+~~~
+
+~~~batch env.bat
+@echo off
+setlocal
+for /f "usebackq eol=# tokens=1,* delims==" %%k in (".env") do set "%%k=%%l"
+echo PORT=%PORT% API_URL=%API_URL%
+~~~
+
+~~~text الناتج
+PORT=3000 API_URL=http://localhost:3000/a=b
+~~~
+
+- **[[usebackq]] و [[".env"]]:** اسم الملف بين تنصيص (عشان يقبل مسافات)، و [[usebackq]] بيقول إن التنصيص ده ملف مش نص.
+- **[[eol=#]]:** السطر اللي بيبدأ بـ [[#]] بيتشال. والسطر الفاضي [[for /f]] بيرميه لوحده.
+- **[[delims==]]:** الفاصل علامة [[=]] (الأولى بعد [[delims]] جزء من الصيغة، التانية هي الفاصل).
+- **[[tokens=1,*]]:** [[%%k]] = قبل أول [[=]]، و [[%%l]] = **كل** اللي بعدها بما فيه أي [[=]] تانية. من غير [[*]]، الـ URL كان هيتقطع عند [[a]].
+- [[set "%%k=%%l"]] بالتنصيص: عشان أي مسافة في آخر السطر متدخلش في القيمة.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** [[for /f "delims=" %%L in (my list.txt) do echo [%%L]]]. شغّله واقرا الرسالة، وصلّحه.`, done: R`طلع [[The system cannot find the file my.]] لأن المسافة قطعت الاسم. [[for /f "usebackq delims=" %%L in ("my list.txt")]] قرا الملف، ومن غير [[usebackq]] الاسم بين علامات تنصيص كان هيتقري كنص مش ملف.`, sol: R`~~~batch f4a.bat
+@echo off
+for /f "delims=" %%L in (my list.txt) do echo [%%L]
+~~~
+
+~~~text الناتج
+The system cannot find the file my.
+(exit 2)
+~~~
+
+المسافة قسمت [[my list.txt]] لملفين: [[my]] و [[list.txt]]، والأول مش موجود.
+
+~~~batch f4c.bat
+@echo off
+for /f "delims=" %%L in ("my list.txt") do echo [%%L]
+~~~
+
+~~~text الناتج
+[my list.txt]
+~~~
+
+بالتنصيص من غير [[usebackq]]: [[for /f]] اعتبره **نص** وطبعه هو نفسه.
+
+~~~batch f4b.bat
+@echo off
+for /f "usebackq delims=" %%L in ("my list.txt") do echo [%%L]
+~~~
+
+~~~text الناتج
+[first]
+[second]
+~~~
+
+[[usebackq]] بيغيّر المعنى: [["..."]] = ملف، و [['...']] = أمر، و [[$__bt...$__bt]] (backtick) = أمر. فاسم ملف فيه مسافة محتاج الاتنين: تنصيص و [[usebackq]].` },
+            { lvl: 'تحدي', t: R`**قارن وقيس:** ملف فيه [[one]] وسطرين فاضيين و [[three]] و [[four]]. عدّ سطوره بـ [[for /f]] و [[set /a n+=1]]، وبـ [[find /c /v "" < file]]، واطبعه بأرقام السطور بـ [[findstr /n "^"]] جوه [[for /f "tokens=1,* delims=:"]].`, done: R`[[for /f]] عدّ [[3]] و [[find]] عدّ [[5]]، و [[findstr /n]] طلّع [[1:[one]]] و [[2:[]]] و [[3:[]]] و [[4:[three]]] و [[5:[four]]]: [[for /f]] بيرمي السطور الفاضية، والرقم اللي قدام السطر بيخليها تفضل (درس «for /f بياكل سطور»).`, sol: R`~~~text lines.txt
+one
+
+
+three
+four
+~~~
+
+~~~batch f5.bat
+@echo off
+set n=0
+for /f "usebackq delims=" %%L in ("lines.txt") do set /a n+=1
+echo for /f: %n%
+find /c /v "" < lines.txt
+for /f "tokens=1,* delims=:" %%a in ('findstr /n "^" lines.txt') do echo %%a:[%%b]
+~~~
+
+~~~text الناتج
+for /f: 3
+5
+1:[one]
+2:[]
+3:[]
+4:[three]
+5:[four]
+~~~
+
+- [[for /f]] رمى السطرين الفاضيين: ٣.
+- [[find /c /v ""]] عدّ كل السطور: ٥.
+- [[findstr /n "^"]]: [[^]] = بداية أي سطر، فكل سطر بيطابق، و [[/n]] بيحط رقمه قدامه. السطر الفاضي بقى [[2:]] (مش فاضي)، فـ [[for /f]] مرماهوش، و [[tokens=1,* delims=:]] فصلت الرقم عن النص.
+
+**فخ ظهر في التجربة:** أول نسخة كان فيها [[findstr /n "^^"]] (افتكرت إن [[^]] محتاجة escape)، واللوب مطبعتش ولا سطر من غير أي رسالة. جوه التنصيص الـ [[^]] مش escape، فـ [[findstr]] استلم [[^^]] ودوّر على حرف [[^]] في أول السطر. [["^"]] واحدة هي الصح.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** عايز عدد الملفات في متغير: [[for /f %%i in ('dir /b /a-d | find /c /v ""') do set FILES=%%i]]. شغّله، وبعدين صلّحه.`, done: R`من غير escape طلع [[| was unexpected at this time.]]. بـ [[^|]] جوه الأقواس ([['dir /b /a-d ^| find /c /v ""']]) اشتغل و [[echo %FILES%]] طبع نفس رقم [[dir /a-d]].`, sol: R`~~~batch f6a.bat
+@echo off
+for /f %%i in ('dir /b /a-d | find /c /v ""') do set FILES=%%i
+echo FILES=%FILES%
+~~~
+
+~~~text الناتج
+| was unexpected at this time.
+(exit 255)
+~~~
+
+الـ [[|]] اتفهمت pipe للـ [[for]] نفسه، قبل ما توصل للأمر اللي جوه الأقواس.
+
+~~~batch f6b.bat
+@echo off
+for /f %%i in ('dir /b /a-d ^| find /c /v ""') do set FILES=%%i
+echo FILES=%FILES%
+~~~
+
+~~~text الناتج
+FILES=31
+> dir /a-d | findstr /c:"File(s)"
+              31 File(s)          3,645 bytes
+~~~
+
+[[^|]]: الـ [[^]] بيحمي الـ [[|]] في القراية الأولى، و [[for /f]] بيشغّل [[dir /b /a-d | find /c /v ""]] كامل. نفس الكلام لـ [[^>]] و [[^&]] جوه الأقواس.` },
           ],
           flag: "script",
           deep: {
@@ -577,11 +1396,135 @@ exit /b 0
 if exist "%~1" (exit /b 0) else (exit /b 1)`,
           try: R`احفظه sub.bat وشغّله في فولدر من غير package.json ومرة في فولدر فيه. وبعدين امسح [[exit /b 0]] اللي في السطر السابع وشغّل تاني.`,
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ملف فيه [[call :hi]] و [[echo main done]] وبعدهم على طول [[:hi]] و [[echo hello from :hi]] و [[exit /b]]. كام مرة [[hello]] هتتطبع؟`, done: R`مرتين: [[hello from :hi]] ثم [[main done]] ثم [[hello from :hi]] تاني، لأن الـ label مجرد علامة والملف بيكمّل يقرا لتحت. [[exit /b]] قبل أول label بيحل المشكلة.` },
-            { lvl: 'تطبيق', t: R`**ابني:** [[:max]] بتاخد رقمين واسم متغير ترجّع فيه الأكبر: [[call :max 7 42 M]]، وجواها [[if %1 gtr %2 (set "%3=%1") else (set "%3=%2")]].`, done: R`[[echo max=%M%]] طبع [[max=42]]، و [[call :max 9 -3 M]] طبع [[9]]. الدالة مبتعرفش اسم المتغير، انت اللي بتديهولها.` },
-            { lvl: 'تطبيق', t: R`**مسألة:** [[:strlen]] بتحسب طول نص: بتشيل أول حرف بـ [[!s:~1!]] وتعدّ لحد ما [[s]] تبقى فاضية ([[if defined s]])، وترجّع العدد بـ [[endlocal & set "%2=%n%"]].`, done: R`[[call :strlen "hello world" L]] طبع [[len=11]] (المسافة بتتعد)، والنص الفاضي [[len=0]].` },
-            { lvl: 'تحدي', t: R`**مسألة:** [[:fact]] بتنادي نفسها (recursion): لو [[%1 leq 1]] ترجّع 1، وإلا تنادي [[:fact]] على [[%1-1]] وتضرب. احسب 10! و 12! و 13!.`, done: R`[[10! = 3628800]] و [[12! = 479001600]] صح، بس [[13! = 1932053504]] غلط (الصح 6227020800): [[set /a]] أرقامه 32-bit، فـ 13! فاض ولفّ من غير أي error.` },
-            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[:assert_eq got want name]] بتطبع [[PASS name]] أو [[FAIL name: got [..] want [..]]] وبتزوّد [[fails]]، والسكربت يخرج بـ [[exit /b %fails%]]. اختبر بيها [[:max]] و [[:fact 13]] مقابل 6227020800.`, done: R`طلع [[PASS max]] و [[FAIL 13 factorial: got [1932053504] want [6227020800]]] و [[fails=1]] والكود 1: الاختبار مسك الـ overflow اللي محدش كان هيلاحظه.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** ملف فيه [[call :hi]] و [[echo main done]] وبعدهم على طول [[:hi]] و [[echo hello from :hi]] و [[exit /b]]. كام مرة [[hello]] هتتطبع؟`, done: R`مرتين: [[hello from :hi]] ثم [[main done]] ثم [[hello from :hi]] تاني، لأن الـ label مجرد علامة والملف بيكمّل يقرا لتحت. [[exit /b]] قبل أول label بيحل المشكلة.`, sol: R`~~~batch c1.bat
+@echo off
+call :hi
+echo main done
+:hi
+echo hello from :hi
+exit /b
+~~~
+
+~~~text الناتج
+hello from :hi
+main done
+hello from :hi
+~~~
+
+- [[call :hi]] نفّذ الـ label ورجع بـ [[exit /b]]، فاتطبع [[main done]].
+- بعدها الملف **كمّل لتحت**: الـ label مجرد علامة، مش حدود دالة. فدخل [[:hi]] تاني.
+- **التصليح:** [[exit /b]] بعد [[echo main done]]، قبل أول label. كل سكربت فيه دوال: الجزء الرئيسي، ثم [[exit /b]]، ثم الدوال.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[:max]] بتاخد رقمين واسم متغير ترجّع فيه الأكبر: [[call :max 7 42 M]]، وجواها [[if %1 gtr %2 (set "%3=%1") else (set "%3=%2")]].`, done: R`[[echo max=%M%]] طبع [[max=42]]، و [[call :max 9 -3 M]] طبع [[9]]. الدالة مبتعرفش اسم المتغير، انت اللي بتديهولها.`, sol: R`~~~batch c2.bat
+@echo off
+call :max 7 42 M
+echo max=%M%
+call :max 9 -3 M
+echo max=%M%
+exit /b
+:max
+if %1 gtr %2 (set "%3=%1") else (set "%3=%2")
+exit /b
+~~~
+
+~~~text الناتج
+max=42
+max=9
+~~~
+
+- [[set "%3=%1"]]: [[%3]] = [[M]]، فالسطر بقى [[set "M=42"]]. الدالة بتكتب في المتغير اللي انت سمّيته.
+- مفيش [[setlocal]] في الدالة دي، فالمتغير بيعدّي على طول. لو حطيت [[setlocal]] لازم [[endlocal & set]] (درس setlocal / endlocal).
+- [[if %1 gtr %2]] مقارنة أرقام، و [[-3]] اتقرت سالب صح.` },
+            { lvl: 'تطبيق', t: R`**مسألة:** [[:strlen]] بتحسب طول نص: بتشيل أول حرف بـ [[!s:~1!]] وتعدّ لحد ما [[s]] تبقى فاضية ([[if defined s]])، وترجّع العدد بـ [[endlocal & set "%2=%n%"]].`, done: R`[[call :strlen "hello world" L]] طبع [[len=11]] (المسافة بتتعد)، والنص الفاضي [[len=0]].`, sol: R`~~~batch c3.bat
+@echo off
+call :strlen "hello world" L
+echo len=%L%
+call :strlen "" L
+echo len=%L%
+exit /b
+:strlen
+setlocal enabledelayedexpansion
+set "s=%~1"
+set n=0
+:strlen_loop
+if defined s (set "s=!s:~1!" & set /a n+=1 & goto strlen_loop)
+endlocal & set "%2=%n%"
+exit /b
+~~~
+
+~~~text الناتج
+len=11
+len=0
+~~~
+
+- [[set "s=!s:~1!"]]: شيل أول حرف. [[if defined s]]: لسه فيه حروف؟ عدّ ولف.
+- المسافة حرف زي أي حرف، فـ [[hello world]] = 11.
+- النص الفاضي: [[s]] مش defined من الأول، فـ [[n]] فضل 0.
+- **[[endlocal & set "%2=%n%"]]:** [[%n%]] اتفك قبل [[endlocal]] (نفس فكرة درس setlocal)، فالقيمة عدّت للي نادى.
+- **حدود:** حرف حرف بطيء على نص طويل (ألف حرف = ألف لفة بـ [[goto]]). لنصوص كبيرة فيه طرق بتقسّم على ٢ كل مرة.` },
+            { lvl: 'تحدي', t: R`**مسألة:** [[:fact]] بتنادي نفسها (recursion): لو [[%1 leq 1]] ترجّع 1، وإلا تنادي [[:fact]] على [[%1-1]] وتضرب. احسب 10! و 12! و 13!.`, done: R`[[10! = 3628800]] و [[12! = 479001600]] صح، بس [[13! = 1932053504]] غلط (الصح 6227020800): [[set /a]] أرقامه 32-bit، فـ 13! فاض ولفّ من غير أي error.`, sol: R`~~~batch c4.bat
+@echo off
+for %%n in (10 12 13) do call :fact %%n R & call echo %%n! = %%R%%
+exit /b
+:fact
+setlocal
+if %1 leq 1 (endlocal & set "%2=1" & exit /b)
+set /a m=%1-1
+call :fact %m% sub
+set /a r=%1*sub
+endlocal & set "%2=%r%"
+exit /b
+~~~
+
+~~~text الناتج
+10! = 3628800
+12! = 479001600
+13! = 1932053504
+~~~
+
+- [[:fact]] بتنادي نفسها على [[%1-1]] لحد 1، وكل مستوى ليه [[setlocal]] خاص (المتغيرات [[m]] و [[r]] مبتتلخبطش بين المستويات).
+- 10! و 12! صح.
+- **13! غلط:** الصح 6,227,020,800، وده أكبر من أقصى رقم في [[set /a]] (2,147,483,647 = ٢ أُس ٣١ ناقص ١). الرقم «لفّ» من غير ولا رسالة خطأ. 6227020800 − 2×4294967296 = 1932053504، وده اللي طلع بالظبط.
+- الحد اللي ظهر هنا الـ overflow، قبل ما العمق (١٣ نداء) يبقى مشكلة.` },
+            { lvl: 'تحدي', t: R`**اكتب اختبار:** [[:assert_eq got want name]] بتطبع [[PASS name]] أو [[FAIL name: got [..] want [..]]] وبتزوّد [[fails]]، والسكربت يخرج بـ [[exit /b %fails%]]. اختبر بيها [[:max]] و [[:fact 13]] مقابل 6227020800.`, done: R`طلع [[PASS max]] و [[FAIL 13 factorial: got [1932053504] want [6227020800]]] و [[fails=1]] والكود 1: الاختبار مسك الـ overflow اللي محدش كان هيلاحظه.`, sol: R`~~~batch c5.bat
+@echo off
+setlocal
+set fails=0
+call :max 7 42 M
+call :assert_eq "%M%" "42" max
+call :fact 13 F
+call :assert_eq "%F%" "6227020800" "13 factorial"
+echo fails=%fails%
+exit /b %fails%
+
+:assert_eq
+if "%~1"=="%~2" (echo PASS %~3) else (echo FAIL %~3: got [%~1] want [%~2]& set /a fails+=1)
+exit /b 0
+
+:max
+if %1 gtr %2 (set "%3=%1") else (set "%3=%2")
+exit /b
+
+:fact
+setlocal
+if %1 leq 1 (endlocal & set "%2=1" & exit /b)
+set /a m=%1-1
+call :fact %m% sub
+set /a r=%1*sub
+endlocal & set "%2=%r%"
+exit /b
+~~~
+
+~~~text الناتج
+PASS max
+FAIL 13 factorial: got [1932053504] want [6227020800]
+fails=1
+(exit 1)
+~~~
+
+- [[:assert_eq]] بتقارن نصوص ([[==]])، فمش بتتأثر بحدود [[set /a]]. المتوقع مكتوب كنص.
+- [[set /a fails+=1]] من غير [[setlocal]] جوه الدالة، فالعدّاد بيعدّي.
+- [[exit /b %fails%]]: الكود = عدد الفشل، فـ CI يعرف.
+- الاختبار مسك الـ overflow اللي مكانش هيبان أبدًا لو بصّيت على الرقم بس (شكله رقم عادي).` },
           ],
           flag: "script",
           deep: {
@@ -753,11 +1696,102 @@ shift
 echo After shift, arg1 is: %1`,
           try: R`احفظه info.bat وشغّله بـ [[info.bat "C:\My Files\report.pdf" second]] (حط مسار ملف موجود عندك). وبعدين اسحب أي ملف من Explorer وارميه على info.bat (ضيف [[pause]] في الآخر الأول).`,
           practice: [
-            { lvl: 'سريع', t: R`**قارن وقيس:** سكربت في [[C:\Users\ali\scripts dir]] بيطبع [[%~dp0]] و [[%cd%]]، وشغّله من فولدر تاني اسمه [[work]] بالمسار الكامل.`, done: R`[[dp0=[C:\Users\ali\scripts dir\]]] (فولدر السكربت وفي آخره [[\]]) و [[cd=[C:\Users\ali\work]]] (المكان اللي انت فيه). أي ملف جنب السكربت توصله بـ [[%~dp0]] مش بالاسم لوحده.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[mods.bat archive.tar.gz]] بيطبع [[%~n1]] و [[%~x1]] و [[%~nx1]]. الامتداد هيبقى [[.tar.gz]]؟`, done: R`[[n1=[archive.tar]]] و [[x1=[.gz]]] و [[nx1=[archive.tar.gz]]]: [[%~x]] بياخد بعد آخر نقطة بس.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** نفس السكربت (في فولدر فيه مسافة) فيه [[copy %~dp0config.txt .]]. شغّله واقرا الرسالة، وصلّحه.`, done: R`طلع [[The system cannot find the file specified.]] و errorlevel [[1]]: المسار اتقطع عند المسافة. [[copy "%~dp0config.txt" .]] طبع [[1 file(s) copied.]] بـ errorlevel [[0]].` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[for /?]] (جزء الـ modifiers) لاقي الـ modifier اللي بيدوّر على اسم برنامج في [[PATH]] ويرجّع مساره الكامل، وجرّبه على [[where.exe]].`, done: R`[[%~$PATH:1]]، و [[mods.bat x where.exe]] مع [[echo [%~$PATH:2]]] طبع [[[C:\Windows\System32\where.exe]]]. ولو البرنامج مش موجود بيرجّع فاضي، فتقدر تكتب [[if "%~$PATH:1"=="" echo not installed]].` },
-            { lvl: 'تحدي', t: R`**ابني:** [[dropinfo.bat]] لـ drag and drop: بيلف على كل الملفات اللي اترمت عليه بـ [[shift]] و [[goto]]، ويطبع لكل واحد [[%~nx1]] و [[%~z1]] بايت، وفي الآخر [[pause]].`, done: R`رميت ٣ ملفات من Explorer مرة واحدة، والنافذة طبعت ٣ سطور فيها الاسم والحجم ووقفت على [[pause]]. وملف اسمه فيه مسافة جه كامل في سطر واحد.` },
+            { lvl: 'سريع', t: R`**قارن وقيس:** سكربت في [[C:\Users\ali\scripts dir]] بيطبع [[%~dp0]] و [[%cd%]]، وشغّله من فولدر تاني اسمه [[work]] بالمسار الكامل.`, done: R`[[dp0=[C:\Users\ali\scripts dir\]]] (فولدر السكربت وفي آخره [[\]]) و [[cd=[C:\Users\ali\work]]] (المكان اللي انت فيه). أي ملف جنب السكربت توصله بـ [[%~dp0]] مش بالاسم لوحده.`, sol: R`~~~batch scripts dir\where.bat
+@echo off
+echo dp0=[%~dp0]
+echo cd=[%cd%]
+~~~
+
+~~~text الناتج (التشغيل من فولدر work بالمسار الكامل للسكربت)
+dp0=[C:\scratch\u14\scripts dir\]
+cd=[C:\scratch\u14\work]
+~~~
+
+- [[%~dp0]] = درايف ([[d]]) وفولدر ([[p]]) الـ argument رقم صفر، اللي هو السكربت نفسه. وفي آخره [[\]] دايمًا، فتكتب [["%~dp0config.txt"]] من غير [[\]] زيادة.
+- [[%cd%]] = الفولدر اللي النافذة فيه دلوقتي.
+- الاتنين بيتساووا بس لو شغّلت السكربت من فولدره.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[mods.bat archive.tar.gz]] بيطبع [[%~n1]] و [[%~x1]] و [[%~nx1]]. الامتداد هيبقى [[.tar.gz]]؟`, done: R`[[n1=[archive.tar]]] و [[x1=[.gz]]] و [[nx1=[archive.tar.gz]]]: [[%~x]] بياخد بعد آخر نقطة بس.`, sol: R`~~~batch mods.bat
+@echo off
+echo n1=[%~n1] x1=[%~x1] nx1=[%~nx1]
+echo path2=[%~$PATH:2]
+~~~
+
+~~~text الناتج: mods.bat archive.tar.gz where.exe
+n1=[archive.tar] x1=[.gz] nx1=[archive.tar.gz]
+path2=[C:\Windows\System32\where.exe]
+~~~
+
+[[%~x1]] = من **آخر** نقطة: [[.gz]]. و [[%~n1]] = كل اللي قبلها: [[archive.tar]]. لو سكربتك بيفرز حسب الامتداد، [[backup.tar.gz]] هيتحط مع [[.gz]] مش [[.tar.gz]].` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** نفس السكربت (في فولدر فيه مسافة) فيه [[copy %~dp0config.txt .]]. شغّله واقرا الرسالة، وصلّحه.`, done: R`طلع [[The system cannot find the file specified.]] و errorlevel [[1]]: المسار اتقطع عند المسافة. [[copy "%~dp0config.txt" .]] طبع [[1 file(s) copied.]] بـ errorlevel [[0]].`, sol: R`~~~batch scripts dir\cfgcopy.bat
+@echo off
+copy %~dp0config.txt .
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج (من فولدر work)
+The system cannot find the file specified.
+errorlevel=1
+~~~
+
+[[%~dp0config.txt]] بقى [[C:\...\scripts dir\config.txt]] من غير تنصيص، و [[copy]] شافه اتنين: [[C:\...\scripts]] و [[dir\config.txt]].
+
+~~~batch scripts dir\cfgcopy2.bat
+@echo off
+copy "%~dp0config.txt" .
+echo errorlevel=%errorlevel%
+~~~
+
+~~~text الناتج
+        1 file(s) copied.
+errorlevel=0
+~~~
+
+القاعدة: [[%~dp0]] دايمًا جوه تنصيص مع اسم الملف: [["%~dp0config.txt"]]. انت مش عارف اليوزر هيحط السكربت فين (Desktop في حساب اسمه فيه مسافة، أو [[Program Files]]).` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[for /?]] (جزء الـ modifiers) لاقي الـ modifier اللي بيدوّر على اسم برنامج في [[PATH]] ويرجّع مساره الكامل، وجرّبه على [[where.exe]].`, done: R`[[%~$PATH:1]]، و [[mods.bat x where.exe]] مع [[echo [%~$PATH:2]]] طبع [[[C:\Windows\System32\where.exe]]]. ولو البرنامج مش موجود بيرجّع فاضي، فتقدر تكتب [[if "%~$PATH:1"=="" echo not installed]].`, sol: R`من [[for /?]]:
+
+~~~text
+    %~$PATH:I   - searches the directories listed in the PATH
+                   environment variable and expands %I to the
+                   fully qualified name of the first one found.
+                   If the environment variable name is not
+                   defined or the file is not found by the
+                   search, then this modifier expands to the
+                   empty string
+~~~
+
+~~~text الناتج: mods.bat archive.tar.gz where.exe  ثم  mods.bat x nosuchtool.exe
+path2=[C:\Windows\System32\where.exe]
+path2=[]
+~~~
+
+- [[%~$PATH:2]] بيدوّر على الـ argument التاني في فولدرات الـ PATH بالترتيب، ويرجّع أول مسار كامل.
+- مش موجود = فاضي، فـ [[if "%~$PATH:1"=="" (echo git not installed& exit /b 1)]] أول سطر في سكربت محتاج أداة.
+- **لازم الاسم بالامتداد:** [[mods.bat x where]] (من غير [[.exe]]) طبع [[path2=[] ]] (فاضي)، مع إن [[where.exe]] موجود. المعدّل ده بيدوّر على الاسم زي ما هو، ومبيجرّبش الامتدادات اللي في [[PATHEXT]] زي ما [[where]] بيعمل. لو مش متأكد من الامتداد، استخدم [[where git >nul 2>&1 || echo not installed]].` },
+            { lvl: 'تحدي', t: R`**ابني:** [[dropinfo.bat]] لـ drag and drop: بيلف على كل الملفات اللي اترمت عليه بـ [[shift]] و [[goto]]، ويطبع لكل واحد [[%~nx1]] و [[%~z1]] بايت، وفي الآخر [[pause]].`, done: R`رميت ٣ ملفات من Explorer مرة واحدة، والنافذة طبعت ٣ سطور فيها الاسم والحجم ووقفت على [[pause]]. وملف اسمه فيه مسافة جه كامل في سطر واحد.`, sol: R`~~~batch dropinfo.bat
+@echo off
+:next
+if "%~1"=="" goto end
+echo %~nx1  %~z1 bytes
+shift
+goto next
+:end
+pause
+~~~
+
+~~~text الناتج (نفس الأسامي اللي Explorer بيبعتها لما ترمي ملفات على السكربت)
+> dropinfo.bat afile.txt "my file.txt" sales.csv < nul
+afile.txt  3 bytes
+my file.txt  5 bytes
+sales.csv  70 bytes
+Press any key to continue . . .
+~~~
+
+- لما ترمي ملفات على [[.bat]] في Explorer، ويندوز بيشغّله وكل ملف argument بمساره الكامل، واللي فيه مسافة بين تنصيص. ده نفس اللي اتجرّب هنا من سطر الأوامر.
+- [[%~nx1]] = الاسم والامتداد من غير الفولدر، و [[%~z1]] = الحجم.
+- [[shift]] و [[goto next]] لحد ما [[%~1]] يفضى، فبيشتغل مع أي عدد ملفات.
+- [[pause]] عشان نافذة الـ drag and drop بتتقفل أول ما يخلص.
+
+(الرمي الفعلي من Explorer متجرّبش. اتجرّب بنفس الـ arguments من CMD.)` },
           ],
           flag: "script",
           deep: {
@@ -932,10 +1966,62 @@ echo Server is up after %TRIES% tries
 start http://localhost:3000`,
           try: R`حطه في مشروع فيه [[npm run dev]] على 3000 وشغّله. وبعدين غيّر البورت في سطر curl لبورت مفيش عليه حاجة، وشوف بيستسلم بعد قد إيه.`,
           practice: [
-            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** سكربت فيه [[timeout /t 2 /nobreak]] اشتغل كويس بدبل كليك، بس لما اتشغّل من أداة توجّه الـ input (pipeline أو [[< nul]]) طلع error. جرّب [[timeout /t 2 /nobreak < nul]].`, done: R`طبع [[ERROR: Input redirection is not supported, exiting the process immediately.]] و errorlevel [[1]] ومستناش. [[ping -n 3 127.0.0.1 >nul]] بيستنى في الحالتين، عشان كده هو اللي بيتحط في السكربتات اللي بتشتغل من غير يوزر.` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** قيس [[ping -n 3 127.0.0.1 >nul]] و [[ping -n 6 127.0.0.1 >nul]] (من PowerShell بـ [[Measure-Command]] أو بـ [[%time%]] قبل وبعد). [[-n 3]] = ٣ ثواني؟`, done: R`عندي [[2.06]] ثانية و [[5.09]] ثانية: [[-n N]] بيستنى حوالي [[N-1]] ثانية، لأن أول رد بيرجع على طول وبعدين ثانية بين كل محاولة والتانية.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** عدّ تنازلي [[3... 2... 1... go]] على سطر واحد: [[for /l %%i in (3,-1,1)]] و [[<nul set /p "=%%i... "]] و [[ping -n 2]] بين كل رقم.`, done: R`الأرقام ظهرت واحد ورا التاني بفرق ثانية تقريبًا وفي الآخر [[go]] على نفس السطر.` },
-            { lvl: 'تحدي', t: R`**ابني:** [[waitfile.bat]] بيستنى ملف [[ready.flag]] يظهر: كل ثانية يفحص بـ [[if exist]]، وبعد ٤ محاولات يستسلم بكود 1. جرّبه والملف مش موجود، وبعدين وهو موجود.`, done: R`من غير الملف طبع [[gave up after 4 tries]] بكود 1 بعد حوالي ٣ ثواني، ومع الملف [[ready after 1 tries]] بكود 0 على طول.` },
+            { lvl: 'سريع', t: R`**صلّح الكود البايظ:** سكربت فيه [[timeout /t 2 /nobreak]] اشتغل كويس بدبل كليك، بس لما اتشغّل من أداة توجّه الـ input (pipeline أو [[< nul]]) طلع error. جرّب [[timeout /t 2 /nobreak < nul]].`, done: R`طبع [[ERROR: Input redirection is not supported, exiting the process immediately.]] و errorlevel [[1]] ومستناش. [[ping -n 3 127.0.0.1 >nul]] بيستنى في الحالتين، عشان كده هو اللي بيتحط في السكربتات اللي بتشتغل من غير يوزر.`, sol: R`~~~cmd
+timeout /t 2 /nobreak < nul
+~~~
+
+~~~text الناتج
+ERROR: Input redirection is not supported, exiting the process immediately.
+(exit 1)
+~~~
+
+- [[timeout]] بيقرا الكيبورد مباشرة (عشان «اضغط أي زرار») ومبيقبلش input متوجّه، فبيخرج على طول بكود 1 من غير ما يستنى. ده هيحصل في أي أداة بتشغّل السكربت والـ input جاي من pipe أو ملف مش من كيبورد.
+- [[ping -n 3 127.0.0.1 >nul]]: بيستنى في كل الحالات لأنه مبيقراش الكيبورد خالص. ده سبب إن السكربتات اللي بتشتغل لوحدها بتستخدمه.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** قيس [[ping -n 3 127.0.0.1 >nul]] و [[ping -n 6 127.0.0.1 >nul]] (من PowerShell بـ [[Measure-Command]] أو بـ [[%time%]] قبل وبعد). [[-n 3]] = ٣ ثواني؟`, done: R`عندي [[2.08]] ثانية و [[5.09]] ثانية: [[-n N]] بيستنى حوالي [[N-1]] ثانية، لأن أول رد بيرجع على طول وبعدين ثانية بين كل محاولة والتانية.`, sol: R`~~~text الناتج (اتقاس من PowerShell بـ Stopwatch حوالين كل أمر)
+ping -n 3: 2.08 s
+ping -n 6: 5.09 s
+~~~
+
+[[-n N]] = N محاولة، والرد الأول بيرجع على طول (127.0.0.1 هو جهازك)، وبعدين ثانية بين كل محاولة والتانية. فـ N محاولة = N−1 ثانية تقريبًا. عايز تستنى 5 ثواني؟ [[ping -n 6]].` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** عدّ تنازلي [[3... 2... 1... go]] على سطر واحد: [[for /l %%i in (3,-1,1)]] و [[<nul set /p "=%%i... "]] و [[ping -n 2]] بين كل رقم.`, done: R`الأرقام ظهرت واحد ورا التاني بفرق ثانية تقريبًا وفي الآخر [[go]] على نفس السطر.`, sol: R`~~~batch cd3.bat
+@echo off
+for /l %%i in (3,-1,1) do (
+  <nul set /p "=%%i... "
+  ping -n 2 127.0.0.1 >nul
+)
+echo go
+~~~
+
+~~~text الناتج (اتقاس: 3.14 ثانية للسكربت كله)
+3... 2... 1... go
+~~~
+
+- [[<nul set /p "=%%i... "]] بيطبع الرقم من غير سطر جديد.
+- [[ping -n 2]] = ثانية واحدة بين كل رقم والتاني.
+- الوقت الكلي ٣ ثواني ومعاهم وقت تشغيل CMD نفسه.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[waitfile.bat]] بيستنى ملف [[ready.flag]] يظهر: كل ثانية يفحص بـ [[if exist]]، وبعد ٤ محاولات يستسلم بكود 1. جرّبه والملف مش موجود، وبعدين وهو موجود.`, done: R`من غير الملف طبع [[gave up after 4 tries]] بكود 1 بعد حوالي ٣ ثواني، ومع الملف [[ready after 1 tries]] بكود 0 على طول.`, sol: R`~~~batch waitfile.bat
+@echo off
+setlocal
+set tries=0
+:check
+set /a tries+=1
+if exist ready.flag (echo ready after %tries% tries& exit /b 0)
+if %tries% geq 4 (echo gave up after %tries% tries& exit /b 1)
+ping -n 2 127.0.0.1 >nul
+goto check
+~~~
+
+~~~text الناتج
+> waitfile.bat
+gave up after 4 tries        (exit 1، بعد 3.15 ثانية)
+> echo.> ready.flag
+> waitfile.bat
+ready after 1 tries          (exit 0، بعد 0.04 ثانية)
+~~~
+
+- الفحص **قبل** الانتظار: لو الملف موجود من الأول، بيخرج على طول من غير ما يستنى ثانية.
+- ٤ محاولات = ٣ انتظارات بين بعض = حوالي ٣ ثواني.
+- الكود 0 أو 1، فسكربت تاني يقدر يكتب [[call waitfile.bat || exit /b 1]].` },
           ],
           flag: "script",
           deep: {
@@ -1110,10 +2196,91 @@ echo جاري رفع النسخة الاحتياطية...
 echo تم.`,
           try: "اعمل test.bat فيه echo بالعربي من غير سطر chcp وشغّله، وبعدين ضيف السطر وشغّله تاني. وبعدها احفظه «UTF-8 with BOM» من VS Code وشوف أول سطر بيحصله إيه.",
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** اكتب [[chcp]] لوحدها في نافذة CMD جديدة، وبعدين [[mode con | findstr /c:"Code page"]].`, done: R`الاتنين طبعوا نفس الرقم ([[Active code page: ...]] و [[Code page: ...]]). ٤٣٧ إنجليزي قديم، و ٧٢٠ عربي DOS، و ١٢٥٢ ويندوز غربي، و ٦٥٠٠١ هو UTF-8.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[cp.bat]] فيه [[chcp 437 >nul]] بس. من نافذة على 65001 شغّله وبعده [[chcp]]. النافذة رجعت 65001؟`, done: R`لأ: [[Active code page: 437]]. [[chcp]] بيغيّر النافذة نفسها مش السكربت، و [[setlocal]] مش بيرجّعه.` },
-            { lvl: 'تطبيق', t: R`**ابني:** سكربت بيحفظ الـ code page القديمة ويرجّعها في الآخر: [[for /f "tokens=2 delims=:" %%c in ('chcp') do set /a OLD=%%c]] وبعدين [[chcp 65001 >nul]] وشغلك و [[chcp %OLD% >nul]].`, done: R`من نافذة على 850 السكربت طبع جواه [[Active code page: 65001]] وفي الآخر [[restored to 850]]، و [[chcp]] بعده طبع [[Active code page: 850]]. و [[set /a]] شالت المسافة اللي قبل الرقم.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** نفس [[@echo off]] و [[echo hi from bom]] محفوظين «UTF-8 with BOM». شغّله بعد [[chcp 65001]] وبعد [[chcp 437]] وبعد [[chcp 720]].`, done: R`في 65001 و 437 اشتغل عادي وطبع [[hi from bom]]، وفي 720 أول سطر طلع [[is not recognized as an internal or external command]] (الـ BOM لزق في [[@echo]])، والأوامر بقت بتتطبع لأن [[@echo off]] متنفذش. التصليح: احفظ «UTF-8» من غير BOM، ومتعتمدش إن جهاز اليوزر على نفس الـ code page.` },
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** اكتب [[chcp]] لوحدها في نافذة CMD جديدة، وبعدين [[mode con | findstr /c:"Code page"]].`, done: R`الاتنين طبعوا نفس الرقم ([[Active code page: ...]] و [[Code page: ...]]). ٤٣٧ إنجليزي قديم، و ٧٢٠ عربي DOS، و ١٢٥٢ ويندوز غربي، و ٦٥٠٠١ هو UTF-8.`, sol: R`~~~cmd
+chcp
+mode con | findstr /c:"Code page"
+~~~
+
+~~~text الناتج (على جهاز التجربة)
+Active code page: 65001
+    Code page:      65001
+~~~
+
+- الاتنين بيقروا نفس الإعداد. هنا 65001 = UTF-8.
+- النافذة هنا اتفتحت من جوه أداة (PowerShell 7) فورثت 65001. نافذة CMD جديدة من قايمة Start بتبدأ بالـ code page الافتراضية للغة النظام (437 في إعداد إنجليزي أمريكي، 720 في إعدادات عربي)، إلا لو متفعّل «Beta: Use Unicode UTF-8 for worldwide language support» في Region settings. (الجزء ده من docs؛ نافذة Start جديدة متجرّبتش هنا.)` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** [[cp.bat]] فيه [[chcp 437 >nul]] بس. من نافذة على 65001 شغّله وبعده [[chcp]]. النافذة رجعت 65001؟`, done: R`لأ: [[Active code page: 437]]. [[chcp]] بيغيّر النافذة نفسها مش السكربت، و [[setlocal]] مش بيرجّعه.`, sol: R`~~~batch cp.bat
+@chcp 437 >nul
+~~~
+
+~~~text الناتج
+> chcp 65001 >nul & cp.bat & chcp
+Active code page: 437
+~~~
+
+[[chcp]] بيغيّر **النافذة** (الكونسول)، مش متغير في السكربت. فالتغيير فضل بعد ما السكربت خلص، و [[setlocal]] مكانش هيرجّعه (setlocal بيحفظ المتغيرات والفولدر بس).` },
+            { lvl: 'تطبيق', t: R`**ابني:** سكربت بيحفظ الـ code page القديمة ويرجّعها في الآخر: [[for /f "tokens=2 delims=:" %%c in ('chcp') do set /a OLD=%%c]] وبعدين [[chcp 65001 >nul]] وشغلك و [[chcp %OLD% >nul]].`, done: R`من نافذة على 850 السكربت طبع جواه [[Active code page: 65001]] وفي الآخر [[restored to 850]]، و [[chcp]] بعده طبع [[Active code page: 850]]. و [[set /a]] شالت المسافة اللي قبل الرقم.`, sol: R`~~~batch cpkeep.bat
+@echo off
+for /f "tokens=2 delims=:" %%c in ('chcp') do set /a OLD=%%c
+chcp 65001
+echo working...
+chcp %OLD% >nul
+echo restored to %OLD%
+~~~
+
+~~~text الناتج
+> chcp 850 >nul & cpkeep.bat & chcp
+Active code page: 65001
+working...
+restored to 850
+Active code page: 850
+~~~
+
+- [[for /f "tokens=2 delims=:" %%c in ('chcp')]]: السطر [[Active code page: 850]] بعد [[:]] = [[ 850]] بمسافة في الأول.
+- [[set /a OLD=%%c]]: [[set /a]] بيتجاهل المسافة ويحوّلها رقم. [[set OLD=%%c]] كان هيحفظ المسافة، و [[chcp %OLD%]] هتشتغل برضه، بس [[set /a]] أنضف.
+- في الآخر [[chcp %OLD% >nul]] رجّع النافذة زي ما كانت.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** نفس [[@echo off]] و [[echo hi from bom]] محفوظين «UTF-8 with BOM». شغّله بـ [[cmd /c bom.bat]] (نافذة جديدة زي الدبل كليك) بعد [[chcp 65001]] وبعد [[chcp 437]] وبعد [[chcp 720]]. وبعدين جرّب [[bom.bat]] لوحده من غير [[cmd /c]].`, done: R`بـ [[cmd /c]]: في 437 و 720 أول سطر طلع [[is not recognized as an internal or external command]] (الـ BOM لزق في [[@echo]]) والأوامر بقت بتتطبع لأن [[@echo off]] متنفذش، وفي 65001 اشتغل وطبع [[hi from bom]]. ومن غير [[cmd /c]] النتيجة بتمشي على الـ code page اللي النافذة اتفتحت بيها، مش اللي غيّرتها بعدين. التصليح: احفظ «UTF-8» من غير BOM، ومتعتمدش إن جهاز اليوزر على نفس الـ code page.`, sol: R`~~~text bom.bat (اتحفظ بـ BOM: البايتات EF BB BF في أول الملف)
+@echo off
+echo hi from bom
+~~~
+
+~~~text الناتج: كل مرة بـ cmd /c (نافذة CMD جديدة، زي الدبل كليك)
+> chcp 437 >nul & cmd /d /c bom.bat
+
+C:\scratch\u14>@echo off
+'@echo' is not recognized as an internal or external command,
+operable program or batch file.
+
+C:\scratch\u14>echo hi from bom
+hi from bom
+
+> chcp 720 >nul & cmd /d /c bom.bat
+(نفس ناتج 437: سطر @echo بايظ والأوامر بتتطبع)
+
+> chcp 65001 >nul & cmd /d /c bom.bat
+hi from bom
+~~~
+
+- **في 437 و 720:** الـ ٣ بايتات اتقروا حروف لازقة في [[@echo]] (في الرسالة باينين كحرف مخفي قبل [[@]])، فالأمر بقى اسمه حاجة مش موجودة. ولما [[@echo off]] متنفذش، كل أمر بعده بيتطبع قبل ما يشتغل.
+- **في 65001:** CMD فهم الـ BOM كعلامة UTF-8 وعدّاه، فاشتغل.
+
+**فخ ظهر في التجربة:** أول مرة جرّبت من غير [[cmd /c]]: [[chcp 65001 >nul & bom.bat]] في نفس النافذة، وطلع **العكس** (65001 بايظ و 437 سليم). اللي بيفرق هو الـ code page اللي كانت ساعة ما [[cmd.exe]] **اتفتح**، مش اللي غيّرتها جواه بعدين:
+
+~~~text الناتج (نفس النافذة، من غير cmd /c)
+النافذة اتفتحت على 65001:
+> chcp 437 >nul & bom.bat
+hi from bom
+
+النافذة اتفتحت على 437:
+> chcp 65001 >nul & bom.bat
+C:\scratch\u14>@echo off
+'@echo' is not recognized as an internal or external command,
+...
+~~~
+
+يعني [[chcp 65001]] جوه السكربت أو قبله في نفس النافذة **مش بيصلّح** الـ BOM. ونفس الملف ممكن يشتغل عندك ويبوظ عند يوزر نافذته بتفتح على 437 أو 720.
+
+- **التصليح الوحيد المضمون:** احفظ ملفات [[.bat]] «UTF-8» من **غير** BOM (في VS Code: الشريط تحت، «UTF-8 with BOM» ← Save with Encoding ← UTF-8)، أو ANSI لو مفيش حروف غير إنجليزي.
+- أول سطر في الملف [[@echo off]] لوحده، والحروف العربي (لو لازم) بعد [[chcp 65001 >nul]].` },
           ],
           flag: "script",
           deep: {
