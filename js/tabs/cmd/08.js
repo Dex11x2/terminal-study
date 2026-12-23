@@ -455,7 +455,7 @@ set
 
 بيطبع كل المتغيرات بالشكل [[اسم=قيمة]]، مترتبين أبجديًا، وهما كتير. سطرين منهم:
 
-~~~text الناتج (جزء)
+~~~text الناتج (جزء، اتشغّل فعلًا)
 ALLUSERSPROFILE=C:\ProgramData
 APPDATA=C:\Users\ali\AppData\Roaming
 ...
@@ -463,7 +463,7 @@ APPDATA=C:\Users\ali\AppData\Roaming
 
 ولو كتبت بعده بداية اسم بيطبع اللي بيبدأوا بيها بس. [[set USER]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 USERDOMAIN=MYPC
 USERDOMAIN_ROAMINGPROFILE=MYPC
 USERNAME=ali
@@ -486,7 +486,7 @@ USERPROFILE=C:\Users\ali
 
 في CMD المسافة جزء من الاسم والقيمة. جرّبت [[set PORT = 3000]] وبعدها [[set PORT]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PORT = 3000
 ~~~
 
@@ -498,17 +498,17 @@ PORT = 3000
 
 [[%PORT%]]: الاسم بين علامتين [[%]] معناه «حط القيمة هنا». CMD بيبدّل [[%PORT%]] بـ [[3000]] **قبل** ما ينفّذ السطر، فـ [[echo]] بيشوف [[echo 3000]]:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 3000
 ~~~
 
 ولو المتغير مش موجود (افتح نافذة جديدة وجرّب)، CMD بيسيب الكلام زي ما هو:
 
-~~~text الناتج في نافذة جديدة
+~~~text الناتج في نافذة جديدة (اتشغّل فعلًا)
 %PORT%
 ~~~
 
-> «قبل ما ينفّذ السطر» دي مهمة: جرّبت [[set PORT=3000& echo %PORT%]] **في سطر واحد** وطبع [[%PORT%]]، لأن CMD بدّل [[%PORT%]] في السطر كله قبل ما [[set]] يشتغل. لما تكتبهم في سطرين بيشتغل عادي. وده بالظبط موضوع درس «%errorlevel% و !errorlevel!».
+> «قبل ما ينفّذ السطر» دي مهمة: جرّبت [[set PORT=3000& echo %PORT%]] **في سطر واحد** وطبع [[%PORT%]]، لأن CMD بدّل [[%PORT%]] في السطر كله قبل ما [[set]] يشتغل. لما تكتبهم في سطرين بيشتغل عادي. وجوه ملف [[.bat]] نفس السطر طبع [[ECHO is off.]]: المتغير اللي مش موجود جوه ملف بيبقى فاضي مش الاسم زي ما هو، فبقى [[echo]] لوحده. وده بالظبط موضوع درس «%errorlevel% و !errorlevel!».
 
 ---
 
@@ -516,8 +516,8 @@ PORT = 3000
 
 [[PATH]] أهم متغير: لستة فولدرات مفصولة بـ [[;]]، ولما تكتب اسم برنامج ([[git]] مثلًا)، CMD بيدوّر عليه فيهم بالترتيب (درس where). الناتج سطر واحد طويل جدًا، أوله هنا:
 
-~~~text الناتج (أول ٦٠ حرف)
-C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.6.0_x6
+~~~text الناتج (أول ٦٠ حرف، اتشغّل فعلًا)
+C:\Users\ali\AppData\Local\Microsoft\WindowsApps\Microsoft
 ~~~
 
 (طلّعت أول ٦٠ حرف بـ [[%PATH:~0,60%]]: [[:~0,60]] بعد الاسم معناها «من الحرف رقم 0، خد 60 حرف».)
@@ -531,7 +531,29 @@ C:\Program Files\WindowsApps\Microsoft.PowerShell_7.6.6.0_x6
 - [[API_URL]] الاسم، **من غير [[=]]**: في setx الاسم والقيمة مفصولين بمسافة.
 - [[" "]] حوالين القيمة عشان فيها رموز زي [[:]] و [[/]]، وأي قيمة فيها مسافة لازم كده.
 
-حسب توثيق setx بيطبع [[SUCCESS: Specified value was saved.]]. بس النافذة اللي انت فيها **مش بتتغيّر**: [[echo %API_URL%]] فيها هيطبع [[%API_URL%]]. النوافذ اللي هتفتحها بعد كده بس هي اللي هتلاقيه، لأن كل نافذة بتاخد نسختها من المتغيرات وهي بتفتح. ومشغّلتهوش هنا لأنه بيغيّر إعدادات اليوزر بشكل دايم.
+جربته على متغير تجربة اسمه [[LAB_COURSE_URL]] ومسحته بعدها:
+
+~~~cmd
+setx LAB_COURSE_URL "http://localhost:3000"
+echo here=%LAB_COURSE_URL%
+reg query HKCU\Environment /v LAB_COURSE_URL
+reg delete HKCU\Environment /v LAB_COURSE_URL /f
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+
+SUCCESS: Specified value was saved.
+here=
+
+HKEY_CURRENT_USER\Environment
+    LAB_COURSE_URL    REG_SZ    http://localhost:3000
+
+The operation completed successfully.
+~~~
+
+- النافذة اللي انت فيها **مش بتتغيّر**: [[here=]] فاضي (جوه ملف .bat؛ في النافذة مباشرة [[echo %LAB_COURSE_URL%]] بيطبع الاسم زي ما هو). النوافذ اللي هتفتحها بعد كده من Start أو Explorer بس هي اللي هتلاقيه، لأن كل نافذة بتاخد نسختها من المتغيرات وهي بتفتح.
+- اتكتب في [[HKCU\Environment]]: ده مكان متغيرات اليوزر الدايمة، و [[reg query]] بيأكده.
+- [[reg delete ... /f]] بيشيله تاني. (setx مالوش أمر مسح؛ [[setx NAME ""]] بيسيبه موجود بقيمة فاضية.)
 
 و [[setx ... /m]] (machine) لكل اليوزرز، ومحتاج أدمن.
 
@@ -719,7 +741,7 @@ ll src /s    ←  dir /a src /s
 
 [[/macros]] اعرض الاختصارات اللي عملتها. جرّبته بعد السطرين:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 ll=dir /a $*
 gs=git status
 ~~~
@@ -730,12 +752,29 @@ gs=git status
 
 الاختصار بيتبدّل بس لما **انت** تكتبه بالكيبورد في نافذة CMD، لأن doskey قاعد على الكيبورد مش جوه CMD. جرّبت أبعت نفس الأوامر لـ CMD من غير كيبورد (بـ pipe من برنامج تاني): [[doskey /macros]] عرضهم، بس [[ll]] طلّع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 'll' is not recognized as an internal or external command,
 operable program or batch file.
 ~~~
 
 ونفس السبب بيخلّيه مش شغال جوه ملفات bat ولا في PowerShell. والاختصارات بتروح لما تقفل النافذة. عشان تفضل: حطهم في ملف نص (كل سطر [[gs=git status]]) وحمّلهم بـ [[doskey /macrofile=macros.txt]]، أو في ملف بيشتغل مع كل نافذة (درس title و mode con).
+
+---
+
+## باقي الـ switches
+
+جربتهم في نافذة كونسول حقيقية (doskey مبيشتغلش من غير كونسول)، والناتج في ملف:
+
+| الـ switch | بيعمل إيه | اللي طلع عندي |
+|---|---|---|
+| [[doskey /macros]] | يعرض اختصارات cmd.exe | [[ll=dir /a ]] و [[gs=git status]] |
+| [[doskey /exename]] | الاختصار لبرنامج تاني غير cmd.exe | [[doskey /exename=powershell.exe gs=git status -sb]] وبعدها [[/macros:all]] طبع قسم cmd.exe بالاتنين وقسم powershell.exe بـ [[gs=git status -sb]] |
+| [[doskey /macrofile]] | يحمّل اختصارات من ملف (سطر لكل [[name=command]]) | [[/macrofile=macros.txt]] حمّل [[gs]] و [[ll]] |
+| [[doskey /history]] | الأوامر اللي كتبتها بإيدك في النافذة دي | جوه ملف bat طلع فاضي: بيسجّل الكتابة بالإيد بس |
+| [[doskey /listsize]] | عدد الأوامر اللي التاريخ بيحفظها | [[/listsize=5]] مطبعش حاجة وكود 0 |
+| [[doskey /reinstall]] | يركّب doskey من جديد (الوثائق بتقول بيمسح التاريخ) | الاختصارات فضلت زي ما هي بعده على ويندوز 11 |
+
+وتعريف غلط زي [[doskey /x]] طبع [[Invalid macro definition.]] بس الكود فضل 0، فمتعتمدش على errorlevel مع doskey.
 
 ---
 
@@ -1268,7 +1307,7 @@ Windows Terminal: [[color]] شغال فيه، بس فيه نسخ كان فيها
 
 [[/?]] مع أي أمر في CMD معناها «اعرض المساعدة». ودي اللي اتطبعت هنا:
 
-~~~text الناتج (جزء)
+~~~text الناتج (جزء، اتشغّل فعلًا)
 Color attributes are specified by TWO hex digits -- the first
 corresponds to the background; the second the foreground.  Each digit
 can be any of the following values:
@@ -1308,7 +1347,7 @@ can be any of the following values:
 
 الرقمين زي بعض يعني الكلام هيبقى بنفس لون الخلفية ومش هيتقري. فـ [[color]] بيرفض ومش بيغيّر حاجة، والمساعدة نفسها بتقول كده:
 
-~~~text من color /?
+~~~text من color /? (اتشغّل فعلًا)
 The COLOR command sets ERRORLEVEL to 1 if an attempt is made to execute
 the COLOR command with a foreground and background color that are the
 same.
@@ -1316,7 +1355,7 @@ same.
 
 [[errorlevel]] متغير CMD بيحط فيه كل أمر «خلصت إزاي»: [[0]] تمام، وأي رقم تاني مشكلة (درس if و errorlevel). و [[echo %errorlevel%]] بيطبعه، فهنا بيطبع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 1
 ~~~
 
@@ -1498,9 +1537,9 @@ Environment variable PROMPT not defined
 | [[$P]] | الدرايف والمسار (Path) |
 | [[$G]] | علامة [[>]] (Greater than) |
 
-~~~text الناتج: الـ prompt قبل وبعد cd ..
-[10:26:23.93] C:\Windows>
-[10:26:23.93] C:\>
+~~~text الناتج: الـ prompt قبل وبعد cd .. (اتشغّل فعلًا)
+[12:14:46.19] C:\Windows>
+[12:14:46.19] C:\>
 ~~~
 
 الوقت ساعات:دقايق:ثواني وبعد النقطة أجزاء من مية من الثانية، وده وقت **طباعة الـ prompt**، مش وقت تنفيذ الأمر اللي بعده. وبعد [[cd ..]] المسار اتحدّث لوحده لـ [[C:\]].
@@ -1509,7 +1548,7 @@ Environment variable PROMPT not defined
 
 لأن [[>]] في CMD معناها «ابعت الناتج لملف» (درس | > >> 2>&1). لو كتبت [[prompt C:>]] هيفهمها توجيه. فعشان كده كل رمز ليه معنى في CMD ليه كود. جرّبتهم كلهم مرة واحدة: [[prompt $N$Q$B$A$C$F$L$$$G]] طبع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C=|&()<$>
 ~~~
 
@@ -1528,7 +1567,7 @@ C=|&()<$>
 
 [[$_]] سطر جديد. فالمسار في سطر، و [[> ]] في السطر اللي تحته، وانت بتكتب بعدها:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 C:\
 >
 ~~~
@@ -1550,7 +1589,7 @@ C:\
 
 عشان أتأكد إن [[$E]] بيطبع حرف حقيقي، بصيت على البايتات اللي CMD طبعها:
 
-~~~text البايتات بالـ hex
+~~~text البايتات بالـ hex (اتشغّل فعلًا)
 1B 5B 33 32 6D 43 3A 5C ...      ESC [ 3 2 m C : \ ...
 ~~~
 
@@ -1582,13 +1621,13 @@ prompt $E[1;36m%USERNAME%$E[0m@%COMPUTERNAME% $E[33m$P$E[0m$_$$$S
 
 بترجّع الافتراضي [[$P$G]]. ليه؟ لأن [[prompt]] بيحط النص في متغير بيئة اسمه [[PROMPT]]، و [[prompt]] لوحدها بتمسحه. جرّبت [[set PROMPT]] بعد ما عملت prompt:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 PROMPT=$N$Q$B$A$C$F$L$$$G
 ~~~
 
 وبعد [[prompt]] لوحدها:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Environment variable PROMPT not defined
 ~~~
 
@@ -1756,7 +1795,7 @@ Windows Terminal بيرسم النافذة بنفسه والـ shell اللي ج
 mode con
 ~~~
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Status for device CON:
 ----------------------
     Lines:          9001
@@ -1785,7 +1824,14 @@ Status for device CON:
 
 في نافذة CMD القديمة (conhost) ده بيغيّر النافذة **والـ buffer** مع بعض: بعد [[cols=100 lines=30]]، [[mode con]] بقى بيقول [[Lines: 30]] و [[Columns: 100]] (التجربة في الحل). يعني الـ 9001 سطر بقوا 30، والـ scroll لفوق راح.
 
-وفي كونسول مش بيقدر يتغيّر حجمه، الأمر بيرفض. جرّبته هنا في كونسول مستخبي من غير نافذة حقيقية وطلع:
+جربته تاني في كونسول conhost مستخبي ([[Start-Process -WindowStyle Hidden]]) والناتج في ملف:
+
+~~~text الناتج (اتشغّل فعلًا: mode con: cols=100 lines=30 ثم mode con | findstr Lines Columns)
+    Lines:          30
+    Columns:        100
+~~~
+
+وفي كونسول مش بيقدر يتغيّر حجمه، الأمر بيرفض. في تشغيل أقدم للدرس في كونسول من غير نافذة طلع:
 
 ~~~text الناتج
 The screen cannot be set to the number of lines and columns specified.
@@ -1811,10 +1857,10 @@ The screen cannot be set to the number of lines and columns specified.
 
 جرّبته، وطبع:
 
-~~~text الناتج
+~~~text الناتج (اتشغّل فعلًا)
 Welcome ali
 
-C:\Windows>
+C:\lab>
 ~~~
 
 وبعدها CMD الجديد مستني أوامرك. [[exit]] بيقفله ويرجّعك للي قبله.
