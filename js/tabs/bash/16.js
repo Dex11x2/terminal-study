@@ -1424,9 +1424,120 @@ tcpdump موجود، بس مفيش [[-i any]]: استخدم اسم الكارت 
 sudo nethogs`,
           try: "شغّله وانت بتعمل [[docker compose pull]].",
           practice: [
-            { lvl: 'سريع', t: R`افتح [[sudo nethogs]] في ترمنال، وفي التاني [[wget -O /dev/null https://proof.ovh.net/files/100Mb.dat]].`, done: R`[[wget]] بيطلع أول سطر في عمود RECEIVED بأكبر رقم، وبعد ما التحميل يخلص بيختفي أو ينزل لصفر. [[q]] بيقفل nethogs.` },
-            { lvl: 'تطبيق', t: R`شغّله بشكل ينفع لسكربت: [[sudo nethogs -t -c 5]] (trace mode، ٥ مرات وبيقف).`, done: R`بيطبع كذا مرة كلمة [[Refreshing:]] وتحتها سطر لكل برنامج: المسار، وبعده المبعوت والمستلم مفصولين بـ tab، وبعد ٥ مرات بيقف لوحده من غير ما تدوس حاجة.` },
-            { lvl: 'تحدي', t: R`سجّل ٢٠ قراية في ملف وانت بتحمّل حاجة: [[sudo nethogs -t -c 20 > hogs.txt]]، وطلّع البرنامج اللي استلم أكتر في قراية واحدة: [[grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1]].`, done: R`سطر واحد فيه اسم البرنامج (غالبًا [[wget]] أو [[curl]]) وأكبر رقم استلام، وهو نفس الرقم اللي شفته فوق في الشاشة التفاعلية تقريبًا. [[-t$'\t']] عشان الحقول مفصولة بـ tab، والاسم نفسه ممكن يبقى فيه مسافة.` },
+            { lvl: 'سريع', t: R`افتح [[sudo nethogs]] في ترمنال، وفي التاني [[wget -O /dev/null https://proof.ovh.net/files/100Mb.dat]].`, done: R`[[wget]] بيطلع أول سطر في عمود RECEIVED بأكبر رقم، و [[q]] بيقفل nethogs. (جوه container ممكن تلاقي الاتصال نفسه زي [[10.0.0.10:40418-...:443]] و PID [[?]] بدل [[wget]]: Docker بيشيل صلاحية SYS_PTRACE فـ nethogs مبيعرفش صاحب الاتصال. وبعد ما التحميل وقف السطر ممكن يفضل ثواني بآخر رقم.)`, sol: R`~~~bash
+# ترمنال ١:
+sudo nethogs
+# ترمنال ٢:
+wget -O /dev/null https://proof.ovh.net/files/100Mb.dat
+~~~
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة في container على شبكة المعمل (10.0.0.10)، و nethogs شغال جوه tmux عشان نصوّر الشاشة بـ capture-pane؛ النت في المعمل بطيء (~١٠٠ KB/s)
+$ tmux capture-pane -p -t hogs
+NetHogs version 0.8.7-2build2
+
+    PID USER     PROGRAM                                        DEV         SENT      RECEIVED
+      ? root     10.0.0.10:40418-141.95.207.211:443                         3.042      88.444 KB/sec
+      ? root     unknown TCP                                                0.000       0.000 KB/sec
+
+  TOTAL                                                                     3.042      88.444 KB/sec
+
+--- wget وقف
+$ tmux capture-pane -p -t hogs
+NetHogs version 0.8.7-2build2
+
+    PID USER     PROGRAM                                        DEV         SENT      RECEIVED
+      ? root     10.0.0.10:40418-141.95.207.211:443                         3.762     103.941 KB/sec
+      ? root     unknown TCP                                                0.000       0.000 KB/sec
+
+  TOTAL                                                                     3.762     103.941 KB/sec
+
+$ tmux has-session -t hogs 2>/dev/null && echo "لسه شغال" || echo "nethogs قفل بـ q"
+nethogs قفل بـ q
+~~~
+
+**ليه كده:** nethogs بيقيس الشبكة **لكل برنامج** مش لكل كارت: بيقرا الـ packets ويربط كل اتصال بالبرنامج اللي فاتحه، وبيعرض SENT و RECEIVED بالـ KB/s، والأكتر فوق. هنا عمود PROGRAM طلع فيه الاتصال نفسه ([[10.0.0.10:40418-141.95.207.211:443]]: من عندنا لسيرفر التحميل على 443) والـ PID [[?]]، بدل [[/usr/bin/wget]]. السبب إن nethogs بيعرف صاحب الاتصال من [[/proc/PID/fd]]، وجوه Docker حتى root مش بيقدر يقرا الـ fd بتاعة يوزر تاني لأن Docker بيشيل صلاحية [[CAP_SYS_PTRACE]]:
+
+~~~text اتشغّل فعلًا (نفس الـ container: sleep شغال بيوزر ali، و ls بـ sudo)
+$ sudo ls -l /proc/2116/fd | head -3
+ls: cannot read symbolic link '/proc/2116/fd/0': Permission denied
+ls: cannot read symbolic link '/proc/2116/fd/1': Permission denied
+ls: cannot read symbolic link '/proc/2116/fd/2': Permission denied
+total 0
+lr-x------ 1 ali ali 64 Dec 23 20:29 0
+~~~
+
+ومع [[--cap-add SYS_PTRACE]] نفس التجربة طلّعت اسم البرنامج:
+
+~~~text اتشغّل فعلًا (container تاني على نفس الشبكة بـ --cap-add SYS_PTRACE)
+$ sudo nethogs -t -c 3 | grep -v "^$"
+Adding local address: 10.0.0.2
+Ethernet link detected
+Refreshing:
+unknown TCP/0/0	0	0
+Refreshing:
+wget/7/1001	0.119727	0.0273438
+unknown TCP/0/0	0	0
+Refreshing:
+wget/7/1001	0.119727	0.0273438
+unknown TCP/0/0	0	0
+~~~
+
+على جهازك العادي (مش container) هتشوف اسم البرنامج على طول. وبعد ما وقّفنا wget السطر **فضل** بآخر رقم بعد ٤ ثواني (nethogs بيسيب الاتصال لحد ما يتأكد إنه خلص)، و [[q]] قفل البرنامج.
+
+**الغلطة الشائعة:** تشغّل nethogs من غير [[sudo]]: محتاج يقرا الـ packets، فمن غير root بيقع. وجوه container بتلاقي [[?]] وتفتكر إن البرنامج مش شغال؛ ده من صلاحيات Docker مش من nethogs.` },
+            { lvl: 'تطبيق', t: R`شغّله بشكل ينفع لسكربت: [[sudo nethogs -t -c 5]] (trace mode، ٥ مرات وبيقف).`, done: R`بيطبع كذا مرة كلمة [[Refreshing:]] وتحتها سطر لكل برنامج: الاسم و [[/PID/UID]]، وبعده المبعوت والمستلم مفصولين بـ tab، وبعد ٥ مرات بيقف لوحده من غير ما تدوس حاجة.`, sol: R`~~~bash
+sudo nethogs -t -c 5
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container الأولاني، و wget شغال في الخلفية)
+$ time sudo nethogs -t -c 5
+Adding local address: 10.0.0.10
+Ethernet link detected
+
+Refreshing:
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:48464-141.95.207.211:443/0/0	0.0128906	1.67734
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:48464-141.95.207.211:443/0/0	0.785156	33.7047
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:48464-141.95.207.211:443/0/0	1.275	46.1539
+unknown TCP/0/0	0	0
+
+Refreshing:
+10.0.0.10:48464-141.95.207.211:443/0/0	2.24766	70.0828
+unknown TCP/0/0	0	0
+
+real	0m3.159s
+user	0m0.000s
+sys	0m0.031s
+~~~
+
+**ليه كده:** [[-t]] (trace) بيطبع نص عادي بدل الشاشة، فينفع تحوّله لملف أو [[grep]]. كل مرة سطر [[Refreshing:]] وتحته سطر لكل اتصال أو برنامج: الاسم وبعده [[/PID/UID]]، وبعدين المبعوت والمستلم بالـ KB/s مفصولين بـ tab. [[-c 5]] خمس مرات وبيقف لوحده (خد ٣ ثواني هنا). أول تحديث فاضي لأن لسه مفيش قياس. والاسم هنا اتصال مش [[wget]] لنفس سبب التمرين اللي فات (container من غير SYS_PTRACE)؛ على جهاز عادي بيبقى زي [[wget/7/1001]].
+
+**الغلطة الشائعة:** تستخدم الشاشة التفاعلية في سكربت أو cron: مفيش ترمنال، والناتج escape codes. في السكربتات [[-t -c]] دايمًا.` },
+            { lvl: 'تحدي', t: R`سجّل ٢٠ قراية في ملف وانت بتحمّل حاجة: [[sudo nethogs -t -c 20 > hogs.txt]]، وطلّع البرنامج اللي استلم أكتر في قراية واحدة: [[grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1]].`, done: R`سطر واحد فيه أعلى رقم استلام في قراية واحدة، واسم البرنامج (غالبًا [[wget]] أو [[curl]]، أو الاتصال نفسه جوه container). [[-t$'\t']] عشان الحقول مفصولة بـ tab، والاسم نفسه ممكن يبقى فيه مسافة زي [[unknown TCP]].`, sol: R`~~~bash
+sudo nethogs -t -c 20 > hogs.txt
+grep -c Refreshing hogs.txt
+grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1
+~~~
+
+~~~text اتشغّل فعلًا (نفس الـ container و wget لسه بيحمّل)
+$ sudo nethogs -t -c 20 > hogs.txt
+$ grep -c Refreshing hogs.txt
+20
+$ grep -v Refreshing hogs.txt | sort -t$'\t' -k3 -rn | head -1
+10.0.0.10:48464-141.95.207.211:443/0/0	5.14102	148.221
+~~~
+
+**ليه كده:** ٢٠ مرة [[Refreshing]] = ٢٠ قراية. [[grep -v Refreshing]] بيشيل العناوين ويسيب سطور البرامج، و [[sort -t$'\t' -k3 -rn]] بيرتّب بالعمود التالت (المستلم) كرقم من الأكبر، فأول سطر هو أعلى استلام في قراية واحدة: ١٤٨ KB/s. [[$'\t']] هو الـ tab نفسه (من غير [[$'...']] كان [[sort]] هياخد [[\t]] كحرفين). والفاصل tab مش مسافة عشان الاسم نفسه ممكن يبقى فيه مسافات زي [[unknown TCP]].
+
+**الغلطة الشائعة:** [[sort -k3 -rn]] من غير [[-t$'\t']]: الفاصل يبقى المسافات، و [[unknown TCP]] كلمتين، فالعمود التالت بيتلخبط بين السطور والترتيب يطلع غلط.` },
           ],
           mac: ["linux", "مش موجود على الماك. Activity Monitor فيه تاب Network بيعمل نفس الحاجة."],
           deep: {

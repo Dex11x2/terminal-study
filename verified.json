@@ -2380,9 +2380,9 @@
   "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|nethogs": {
-  "hash": "ce96b60c7df8",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "08c61448a3b3",
+  "date": "2026-12-23",
+  "on": "Docker lab bl-a, nethogs in tmux + trace mode, and a SYS_PTRACE container"
  },
  "bash|new-project.sh": {
   "hash": "0d52ee3e305a",
