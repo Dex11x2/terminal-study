@@ -15595,9 +15595,9 @@
   "on": "Windows pwsh 7.7 + powershell 5.1 (scratchpad lab labC)"
  },
  "ps|تجربة أدمن بتغيّر الشبكة": {
-  "hash": "144b0ca4ea1c",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "4d2e12034278",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab folders (netsh/route via stub, docs: real route changes, Task Manager reading)"
  },
  "ps|تنضيف الهارد بأمان: كل كاش بأمر أداته، والفولدرات اللي بتتبني تاني بعلامة جنبها": {
   "hash": "9f1c8f7618ec",
@@ -15620,9 +15620,9 @@
   "on": "pwsh 7.7.1 + Windows PowerShell 5.1 on Windows 11 (lab folder C->D via PSDrive, registry read-only); docs: DISM, pagefile Set-CimInstance, QuickEdit"
  },
  "ps|قيس قبل ما تغيّر": {
-  "hash": "b19a7a59e1bd",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "95cbfcdfb124",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab folders (netsh/route via stub, docs: real route changes, Task Manager reading)"
  },
  "ps|لوج UTF-16": {
   "hash": "4c94daeadbfe",
@@ -15630,9 +15630,9 @@
   "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
  },
  "ps|مسار فيه مسافة": {
-  "hash": "370df2b798ee",
-  "date": "2026-11-03",
-  "on": "pwsh 7.6 + powershell 5.1, read-only on Windows; state-changing commands from Microsoft docs"
+  "hash": "b8a2bedd38d8",
+  "date": "2026-12-23",
+  "on": "Windows 11: pwsh 7.7.1 + powershell 5.1 in temp lab folders (netsh/route via stub, docs: real route changes, Task Manager reading)"
  },
  "ps|مشروع ١ — cancel و status": {
   "hash": "4361f9faa2b2",

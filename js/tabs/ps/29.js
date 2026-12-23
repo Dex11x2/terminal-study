@@ -31,6 +31,16 @@ Set-Location "$HOME\lab\wincase"`,
       items: [
         {
           cmd: "تجربة أدمن بتغيّر الشبكة",
+          pre: ["ps/IsInRole (Admin check)", "ps/Start-Process -Verb RunAs", "ps/try / catch"],
+          ref: [
+            { t: "Microsoft Learn: about_Try_Catch_Finally", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_try_catch_finally" },
+            { t: "Microsoft Learn: Add-Content", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/add-content" },
+            { t: "Microsoft Learn: Start-Process", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process" },
+            { t: "Microsoft Learn: netsh", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh" },
+            { t: "Microsoft Learn: route", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/route_ws2008" },
+            { t: ".NET: WindowsPrincipal.IsInRole", url: "https://learn.microsoft.com/en-us/dotnet/api/system.security.principal.windowsprincipal.isinrole" },
+            { t: ".NET: Mutex", url: "https://learn.microsoft.com/en-us/dotnet/api/system.threading.mutex" },
+          ],
           title: "تجربة محتاجة أدمن وبتغيّر الـ routes: سكربت بيرجع لوحده، ولوج، ومرة واحدة بس",
           learn: R`تعرف النافذة أدمن ولا لأ بأمرين، وتكتب [[run.ps1]] بيعمل التغيير خطوة خطوة ويسجّل كل حاجة ويرجّع لوحده بعد مدة أو عند أول فشل، وترفض تشغيله مرتين، وتجرّبه كله من غير أدمن قبل المرة الحقيقية.`,
           out: R`[[run.log]] فيه [[applied]] وبعده [[undo]] لكل خطوة بالعكس وآخره [[reverted]]، وتشغيل تاني في نفس الوقت بيطبع [[refusing to start a second one]].`,
@@ -75,7 +85,7 @@ net session >$null 2>&1 && 'ADMIN' || 'not admin'
 whoami /groups | Select-String 'Mandatory Label'
 ~~~
 
-~~~text الناتج (نافذة عادية، PowerShell 7.6)
+~~~text اتشغّل فعلًا · نافذة عادية · PowerShell 7.7
 not admin
 False
 Mandatory Label\Medium Mandatory Level                        Label            S-1-16-8192
@@ -200,7 +210,7 @@ exit=1
 exit=3
 ~~~
 
-واتجرّب كمان في [[pwsh -File]] بنفس الناتج. وأول ٣ bytes في [[run.log]] طلعوا [[EF BB BF]]: UTF-8 (بـ BOM، لأن [[-Encoding UTF8]] في 5.1 كده).
+واتجرّب كمان في [[pwsh -File]] بنفس الناتج. وأول ٣ bytes في [[run.log]] طلعوا [[EF BB BF]] في 5.1: UTF-8 بـ BOM، لأن [[-Encoding UTF8]] في 5.1 كده. وفي 7.7 طلعوا [[30 30 3A]] (يعني [[00:]]، أول حروف الوقت): UTF-8 من غير BOM.
 
 ---
 
@@ -275,12 +285,260 @@ tasklist | findstr /i "vpnlab"
 
 اتجرّب في Windows PowerShell 5.1 و PowerShell 7.6 على ويندوز 11 من غير أدمن. خطوة [[netsh interface ipv4 add route ... store=active]] الحقيقية من وثائق Microsoft ومتشغّلتش على الجهاز.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: اكتب طريقتين تعرف بيهم النافذة أدمن ولا لأ، واحدة بتطبع نص وواحدة بترجّع [[True]]/[[False]]. وشغّلهم في نافذة عادية ونافذة أدمن.`, done: R`كتبت [[net session >$null 2>&1 && 'ADMIN' || 'not admin']] و [[IsInRole('Administrators')]]، والنتيجة اتعكست بين النافذتين، وكتبت سطر [[Mandatory Label]] من الاتنين ([[Medium]] و [[High]]).` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو شلت [[$ErrorActionPreference = 'Stop']] من [[run.ps1]] وخليت الخطوة التانية [[Remove-Item C:\lab\nothing-here]] (ملف مش موجود)، اللوج هيقول إيه؟ اكتب توقعك، وبعدين جرّب بـ [[-Lab]].`, done: R`توقعت إن [[Remove-Item]] هيطبع خطأ أحمر بس السكربت يكمّل ويكتب [[applied 2 step(s)]] كأنها نجحت، وده اللي حصل. ورجّعت السطر وشفت إنها بقت [[FAILED]] واترجعت الأولى.` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت ده: [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1; Start-Sleep 150; netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]]. لاقي ٤ مشاكل على الأقل واكتب النسخة الآمنة (من غير ما تشغّل [[netsh]]).`, done: R`لقيت: مفيش [[store=active]] (الـ route دائم)، ومفيش فحص [[$LASTEXITCODE]]، ومفيش [[try/finally]] فـ Ctrl+C بيسيب الـ route، ومفيش لوج ولا mutex. والنسخة بتاعتك فيها الخمسة.` },
-            { lvl: 'تطبيق', t: R`زوّد على [[run.ps1]] خطوة تالتة في وضع [[-Lab]] بتكتب ملف [[dns.on]] وترجّعه، وخلّي [[FAIL_STEP=3]] يفشّلها. شغّل بـ [[FAIL_STEP]] بـ ١ و ٢ و ٣.`, done: R`مع ٣: اترجعت الخطوتين ١ و ٢ بالترتيب ده (٢ قبل ١). ومع ٢: اترجعت ١ بس. ومع ١ (لو خليتها تفشل): مفيش ولا [[undo]] وآخر سطر [[reverted]] وكود 1 في الكل.` },
-            { lvl: 'تحدي', t: R`قيس: افتح نافذتين، وشغّل [[run.ps1 -Lab -For 20]] في الأولى، وفي التانية لفّة بتحاول كل ثانية لحد ما تنجح: [[do { powershell -NoProfile -ExecutionPolicy Bypass -File C:\lab\run.ps1 -Lab -For 1 | Out-Null } until ($LASTEXITCODE -ne 3)]]. التانية اشتغلت بعد كام ثانية؟ وبعدين اقفل النافذة الأولى بالـ X في النص، وشوف اللوج.`, done: R`التانية فضلت ترجع 3 لحد ما الأولى خلصت (حوالي ٢٠ ثانية) وبعدين نجحت. ولما قفلت الأولى بالـ X: لقيت إن [[reverted]] مش مضمون يظهر وملف [[route-0.0.0.0_1.on]] ممكن يفضل، وكتبت جملة: ليه محتاج ملف حالة و [[-Cleanup]].` },
-            { lvl: 'تحدي', t: R`اشرحها: اكتب لزميل في ٥ سطور ليه «اتشغّل مرتين» خطر في تجربة شبكة، وإزاي الـ mutex بيمنعها، وإيه اللي بيحصل للـ mutex لو العملية ماتت.`, done: R`الشرح فيه: النسختين بيكتبوا ويمسحوا نفس الـ routes فواحدة تمسح شغل التانية، و [[WaitOne(0)]] بيرفض التانية فورًا، وويندوز بيفك الـ mutex لما العملية تموت (و .NET بيقول [[AbandonedMutexException]] للي بعدها).` },
+            { lvl: 'سريع', t: R`من غير ما تبص: اكتب طريقتين تعرف بيهم النافذة أدمن ولا لأ، واحدة بتطبع نص وواحدة بترجّع [[True]]/[[False]]. وشغّلهم في نافذة عادية ونافذة أدمن.`, done: R`كتبت [[net session >$null 2>&1 && 'ADMIN' || 'not admin']] و [[IsInRole('Administrators')]]، والنتيجة اتعكست بين النافذتين، وكتبت سطر [[Mandatory Label]] من الاتنين ([[Medium]] و [[High]]).`, sol: R`**الطريقتين:**
+
+~~~powershell
+net session >$null 2>&1 && 'ADMIN' || 'not admin'
+([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators')
+whoami /groups | Select-String 'Mandatory Label'
+~~~
+
+~~~text الناتج (نافذة عادية · PowerShell 7.7)
+not admin
+False
+Mandatory Label\Medium Mandatory Level    Label    S-1-16-8192
+~~~
+
+- **[[net session]]** بيطبع نص: الأمر ده للأدمن بس، فمن نافذة عادية بيفشل. شغّلته لوحده عشان تشوف ليه:
+
+~~~text net session 2>&1 (نافذة عادية · 7.7 و 5.1)
+System error 5 has occurred.
+Access is denied.
+exit=2
+~~~
+
+  [[>$null 2>&1]] بيخفي الكلام ده، و [[&&]] بيشغّل اللي بعده لو الكود [[0]]، و [[||]] لو مش [[0]]. الكود هنا [[2]]، فطلع [[not admin]].
+- **[[IsInRole('Administrators')]]** بيرجّع [[True]]/[[False]] على طول، فيتحط في [[if]] من غير ما تدوّر في نص.
+
+**في 5.1:** [[&&]] و [[||]] مش موجودين (جُم في PowerShell 7). نفس الفكرة كده، واتشغّلت فعلًا في الاتنين:
+
+~~~powershell
+net session >$null 2>&1; if ($LASTEXITCODE -eq 0) { 'ADMIN' } else { 'not admin' }
+~~~
+
+**في نافذة أدمن (من الـ docs، لأن UAC مينفعش يتجرّب هنا):** [[ADMIN]] و [[True]] و [[Mandatory Label\High Mandatory Level ... S-1-16-12288]]. السبب: النافذة الأدمن ليها token كامل، والعادية Medium حتى لو حسابك أدمن.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: لو شلت [[$ErrorActionPreference = 'Stop']] من [[run.ps1]] وخليت الخطوة التانية [[Remove-Item C:\lab\nothing-here]] (ملف مش موجود)، اللوج هيقول إيه؟ اكتب توقعك، وبعدين جرّب بـ [[-Lab]].`, done: R`توقعت إن [[Remove-Item]] هيطبع خطأ أحمر بس السكربت يكمّل ويكتب [[applied 2 step(s)]] كأنها نجحت، وده اللي حصل. ورجّعت السطر وشفت إنها بقت [[FAILED]] واترجعت الأولى.`, sol: R`**التوقع:** [[Remove-Item]] لملف مش موجود error من النوع اللي «بيكمّل» (non-terminating). من غير [[Stop]] هيطبع أحمر، والسكربت يسجّل الخطوة كأنها نجحت ويكمّل.
+
+غيّرت الخطوة التانية في نسخة من [[run.ps1]] لـ:
+
+~~~powershell
+@{ name = 'remove old file';     do = { Remove-Item (Join-Path $PSScriptRoot 'nothing-here') }; undo = { } }
+~~~
+
+(في المعمل الملف جنب السكربت بدل [[C:\lab\nothing-here]].)
+
+~~~text الناتج (١) من غير $ErrorActionPreference = 'Stop' · 7.7
+HH:MM:SS [PID] start: for=1 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] do: remove old file
+Remove-Item: C:\Users\student\lab\run-noeap.ps1:15
+Line |
+  15 |  …      do = { Remove-Item (Join-Path $PSScriptRoot 'nothing-here') }; u …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot find path
+     | 'C:\Users\student\lab\nothing-here' because it
+     | does not exist.
+
+HH:MM:SS [PID] applied 2 step(s); auto-revert in 1 s (Ctrl+C reverts now)
+HH:MM:SS [PID] undo: remove old file
+HH:MM:SS [PID] undo: add route 0.0.0.0/1
+HH:MM:SS [PID] reverted, network is back to how it was
+exit=0
+~~~
+
+~~~text الناتج (٢) بعد ما رجّعت السطر · 7.7
+HH:MM:SS [PID] start: for=1 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] do: remove old file
+HH:MM:SS [PID] FAILED: Cannot find path 'C:\Users\student\lab\nothing-here' because it does not exist.
+HH:MM:SS [PID] undo: add route 0.0.0.0/1
+HH:MM:SS [PID] reverted, network is back to how it was
+exit=1
+~~~
+
+(الوقت ورقم العملية اتبدّلوا بـ [[HH:MM:SS [PID]]]. في 5.1 نفس السطور، والـ error الأحمر بالشكل القديم.)
+
+**الفرق في جملة:** من غير [[Stop]] اللوج كذب: [[applied 2 step(s)]] وكود [[0]]، والخطوة «اتسجّلت» في [[$done]] فالرجوع عمل لها [[undo]] كمان. ومع [[Stop]] الخطأ بقى استثناء راح للـ [[catch]]: [[FAILED]]، والرجوع لف على الخطوة الأولى بس، والكود [[1]].` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده: [[netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1; Start-Sleep 150; netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1]]. لاقي ٤ مشاكل على الأقل واكتب النسخة الآمنة (من غير ما تشغّل [[netsh]]).`, done: R`لقيت: مفيش [[store=active]] (الـ route دائم)، ومفيش فحص [[$LASTEXITCODE]]، ومفيش [[try/finally]] فـ Ctrl+C بيسيب الـ route، ومفيش لوج ولا mutex. والنسخة بتاعتك فيها الخمسة.`, sol: R`**المشاكل في السطر الأصلي:**
+
+1. **مفيش [[store=active]]:** [[netsh ... add route]] من غيرها بيعمل route **دائم** بيفضل بعد الـ restart.
+2. **مفيش فحص [[$LASTEXITCODE]]:** لو الإضافة فشلت ([[The object already exists.]])، السكربت هيستنى ١٥٠ ثانية على الفاضي وبعدين يمسح route مش بتاعه.
+3. **مفيش [[try/finally]]:** Ctrl+C أثناء [[Start-Sleep]] بيوقّف السكربت، وسطر المسح مبيتنفّذش، والـ route يفضل.
+4. **مفيش لوج:** لو النت وقف، مش هتعرف السكربت وصل لفين.
+5. **مفيش mutex:** تشغيلين ورا بعض هيضيفوا ويمسحوا نفس الـ route فوق بعض.
+
+**النسخة الآمنة:**
+
+~~~powershell safe-route.ps1
+param([int]$For = 150)
+$ErrorActionPreference = 'Stop'
+$log = Join-Path $PSScriptRoot 'safe-route.log'
+function Log($m) { $line = '{0:HH:mm:ss} [{1}] {2}' -f (Get-Date), $PID, $m; $line; Add-Content -Path $log -Value $line -Encoding UTF8 }
+
+$mutex = New-Object System.Threading.Mutex($false, 'Local\vpnlab-route')
+if (-not $mutex.WaitOne(0)) { Log 'another run is active'; exit 3 }
+$added = $false
+try {
+    Log 'add route 0.0.0.0/1 (store=active)'
+    netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
+    if ($LASTEXITCODE) { throw "netsh add exit $LASTEXITCODE" }
+    $added = $true
+    Log "added; auto-revert in $For s (Ctrl+C reverts now)"
+    Start-Sleep -Seconds $For
+} catch {
+    Log "FAILED: $($_.Exception.Message)"
+} finally {
+    if ($added) {
+        Log 'delete route 0.0.0.0/1'
+        netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
+        if ($LASTEXITCODE) { Log "netsh delete exit $($LASTEXITCODE): check with route print" }
+    }
+    Log 'done'
+    $mutex.ReleaseMutex(); $mutex.Dispose()
+}
+~~~
+
+- **[[$added]]** بيتحط [[$true]] بعد ما الإضافة تنجح بس، فالـ [[finally]] مبيمسحش route ماضافهوش.
+- **[[$($LASTEXITCODE):]]** جوه النص لازم بـ [[$( )]]: كتبتها الأول [["... $LASTEXITCODE: check"]] والسكربت مااشتغلش خالص: [[Variable reference is not valid. ':' was not followed by a valid variable name character.]] (في 7.7 و 5.1)، لأن [[$x:]] بيتقري زي [[$env:]].
+
+**اتجرّب إزاي من غير ما ألمس الشبكة:** [[netsh]] الحقيقي مااتشغّلش. عملت دالة اسمها [[netsh]] (الدالة بتغطّي على البرنامج اللي بنفس الاسم) بتطبع السطر وبترجّع كود من [[$env:NETSH_EXIT]]:
+
+~~~powershell
+function netsh { "  netsh $($args -join ' ')"; $global:LASTEXITCODE = if ($args -contains 'add') { [int]$env:NETSH_EXIT } else { 0 } }
+$env:NETSH_EXIT = '0'; & .\safe-route.ps1 -For 1
+$env:NETSH_EXIT = '1'; & .\safe-route.ps1 -For 1
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+--- (١) netsh نجح
+HH:MM:SS [PID] add route 0.0.0.0/1 (store=active)
+  netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
+HH:MM:SS [PID] added; auto-revert in 1 s (Ctrl+C reverts now)
+HH:MM:SS [PID] delete route 0.0.0.0/1
+  netsh interface ipv4 delete route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
+HH:MM:SS [PID] done
+--- (٢) netsh رجّع 1 (زي The object already exists)
+HH:MM:SS [PID] add route 0.0.0.0/1 (store=active)
+  netsh interface ipv4 add route prefix=0.0.0.0/1 interface=vpnlab0 nexthop=10.66.0.1 store=active
+HH:MM:SS [PID] FAILED: netsh add exit 1
+HH:MM:SS [PID] done
+~~~
+
+في (٢) مفيش [[delete]] خالص: الإضافة فشلت فـ [[$added]] فضل [[$false]]. وإن [[netsh]] الحقيقي بيرجّع كود غير صفر لما الـ route موجود: من الـ docs وتاب CMD.` },
+            { lvl: 'تطبيق', t: R`زوّد على [[run.ps1]] خطوة تالتة في وضع [[-Lab]] بتكتب ملف [[dns.on]] وترجّعه، وخلّي [[FAIL_STEP=3]] يفشّلها. شغّل بـ [[FAIL_STEP]] بـ ١ و ٢ و ٣.`, done: R`مع ٣: اترجعت الخطوتين ١ و ٢ بالترتيب ده (٢ قبل ١). ومع ٢: اترجعت ١ بس. ومع ١ (لو خليتها تفشل): مفيش ولا [[undo]] وآخر سطر [[reverted]] وكود 1 في الكل.`, sol: R`الخطوة الجديدة، وخليت الخطوة الأولى كمان تفشل بـ [[FAIL_STEP=1]]:
+
+~~~powershell
+@{ name = 'add route 0.0.0.0/1'; do = { if ($env:FAIL_STEP -eq '1') { throw 'The object already exists.' }; New-Item $mark -ItemType File | Out-Null }; undo = { Remove-Item $mark } }
+@{ name = 'set metric 1';        do = { if ($env:FAIL_STEP -eq '2') { throw 'The object already exists.' } }; undo = { } }
+@{ name = 'set dns';             do = { if ($env:FAIL_STEP -eq '3') { throw 'DNS server not reachable.' }; New-Item (Join-Path $PSScriptRoot 'dns.on') -ItemType File | Out-Null }; undo = { Remove-Item (Join-Path $PSScriptRoot 'dns.on') } }
+~~~
+
+~~~powershell
+foreach ($n in '3', '2', '1') {
+    "--- FAIL_STEP=$n"
+    $env:FAIL_STEP = $n
+    pwsh -NoProfile -ExecutionPolicy Bypass -File .\run3.ps1 -Lab -For 1
+    "exit=$LASTEXITCODE  باقي: $((Get-ChildItem . -Filter *.on).Name -join ', ')"
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+--- FAIL_STEP=3
+HH:MM:SS [PID] start: for=1 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] do: set metric 1
+HH:MM:SS [PID] do: set dns
+HH:MM:SS [PID] FAILED: DNS server not reachable.
+HH:MM:SS [PID] undo: set metric 1
+HH:MM:SS [PID] undo: add route 0.0.0.0/1
+HH:MM:SS [PID] reverted, network is back to how it was
+exit=1  باقي:
+--- FAIL_STEP=2
+HH:MM:SS [PID] start: for=1 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] do: set metric 1
+HH:MM:SS [PID] FAILED: The object already exists.
+HH:MM:SS [PID] undo: add route 0.0.0.0/1
+HH:MM:SS [PID] reverted, network is back to how it was
+exit=1  باقي:
+--- FAIL_STEP=1
+HH:MM:SS [PID] start: for=1 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] FAILED: The object already exists.
+HH:MM:SS [PID] reverted, network is back to how it was
+exit=1  باقي:
+~~~
+
+ومن غير [[FAIL_STEP]]: التلات خطوات اتعملت، و [[applied 3 step(s)]]، والرجوع بالعكس [[set dns]] ثم [[set metric 1]] ثم [[add route]]، وكود [[0]].
+
+**ليه الترتيب كده:** الرجوع بيلف على [[$done]] من الآخر للأول، و [[$done]] فيه اللي **نجح** بس. فمع ٣: اتعمل ١ و ٢ فرجعوا ٢ ثم ١. ومع ١: ولا خطوة نجحت فمفيش [[undo]]. و [[باقي:]] فاضي في الكل: ولا ملف [[.on]] فضل.` },
+            { lvl: 'تحدي', t: R`قيس: افتح نافذتين، وشغّل [[run.ps1 -Lab -For 20]] في الأولى، وفي التانية لفّة بتحاول كل ثانية لحد ما تنجح: [[do { powershell -NoProfile -ExecutionPolicy Bypass -File C:\lab\run.ps1 -Lab -For 1 | Out-Null } until ($LASTEXITCODE -ne 3)]]. التانية اشتغلت بعد كام ثانية؟ وبعدين اقفل النافذة الأولى بالـ X في النص، وشوف اللوج.`, done: R`التانية فضلت ترجع 3 لحد ما الأولى خلصت (حوالي ٢٠ ثانية) وبعدين نجحت. ولما قفلت الأولى بالـ X: لقيت إن [[reverted]] مش مضمون يظهر وملف [[route-0.0.0.0_1.on]] ممكن يفضل، وكتبت جملة: ليه محتاج ملف حالة و [[-Cleanup]].`, sol: R`اتعمل بسكربت بدل نافذتين: الأولى في الخلفية بـ [[Start-Process -PassThru]] (عشان أعرف رقمها وأقفلها هي بس)، والتانية بتحاول كل ثانية. وخليت المدة ٨ ثواني بدل ٢٠ عشان التجربة تخلص أسرع:
+
+~~~powershell
+$first = Start-Process pwsh -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$__bt"$PWD\run.ps1$__bt"", '-Lab', '-For', '8' -WindowStyle Hidden -PassThru
+Start-Sleep -Milliseconds 1500
+$sw = [Diagnostics.Stopwatch]::StartNew(); $tries = 0
+do { $tries++; pwsh -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Lab -For 1 | Out-Null; $code = $LASTEXITCODE; if ($code -eq 3) { Start-Sleep 1 } } until ($code -ne 3)
+'التانية نجحت بعد {0:N0} ثانية و {1} محاولة، كودها {2}' -f $sw.Elapsed.TotalSeconds, $tries, $code
+~~~
+
+~~~text الناتج
+التانية نجحت بعد 9 ثانية و 6 محاولة، كودها 0     (7.7)
+التانية نجحت بعد 8 ثانية و 5 محاولة، كودها 0     (5.1)
+~~~
+
+التانية فضلت ترجع [[3]] لحد ما الأولى خلصت وفكّت الـ mutex. (٩ ثواني = باقي الـ ٨ ثواني + تشغيل التانية نفسها.)
+
+**قفل الأولى في النص:** بدل الـ X قفلتها بـ [[Stop-Process -Force]] بعد ثانيتين (ده أقوى من الـ X: مبيدّيش فرصة لأي كود يتنفّذ):
+
+~~~text اللوج بعد ما اتقفلت (7.7 و 5.1)
+HH:MM:SS [PID] start: for=30 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] do: set metric 1
+HH:MM:SS [PID] applied 2 step(s); auto-revert in 30 s (Ctrl+C reverts now)
+route-0.0.0.0_1.on لسه موجود؟ True
+~~~
+
+مفيش [[undo]] ولا [[reverted]]: الـ [[finally]] مااتنفّذش، والـ «route» فضل. والمفاجأة في التشغيل اللي بعدها:
+
+~~~text أول تشغيل بعدها (وكل تشغيل بعده)
+HH:MM:SS [PID] start: for=1 lab=True admin=False
+HH:MM:SS [PID] do: add route 0.0.0.0/1
+HH:MM:SS [PID] FAILED: The file 'C:\Users\student\lab\route-0.0.0.0_1.on' already exists.
+HH:MM:SS [PID] reverted, network is back to how it was
+exit=1
+~~~
+
+الحاجة اللي فضلت بقت بتوقّع كل تشغيل جاي، زي [[The object already exists.]] بتاع [[netsh]] لما route قديم يفضل.
+
+**ليه محتاج ملف حالة و [[-Cleanup]]:** [[finally]] بيغطي الخطأ و Ctrl+C، بس مش موت العملية (Stop-Process، أو قفل النافذة، أو انقطاع الكهربا). فالسكربت لازم يكتب أوامر الرجوع في ملف **قبل** ما يغيّر، و [[-Cleanup]] يقرا الملف ويرجّع اللي فيه، والتشغيل العادي يرفض يبدأ لو الملف موجود. وإن الـ X بيدّي PowerShell ثواني قليلة يقفل فيها: من الـ docs، ومش مضمون إن [[finally]] يلحق.` },
+            { lvl: 'تحدي', t: R`اشرحها: اكتب لزميل في ٥ سطور ليه «اتشغّل مرتين» خطر في تجربة شبكة، وإزاي الـ mutex بيمنعها، وإيه اللي بيحصل للـ mutex لو العملية ماتت.`, done: R`الشرح فيه: النسختين بيكتبوا ويمسحوا نفس الـ routes فواحدة تمسح شغل التانية، و [[WaitOne(0)]] بيرفض التانية فورًا، وويندوز بيفك الـ mutex لما العملية تموت (و .NET بيقول [[AbandonedMutexException]] للي بعدها).`, sol: R`**الشرح لزميل (٥ سطور):**
+
+1. التجربة بتضيف routes وبتمسحها في الآخر. لو اتشغّلت مرتين، التانية بتضيف نفس الـ routes (فتفشل بـ [[The object already exists.]]) أو تمسح routes الأولى لسه محتاجاها.
+2. أول ما الأولى تخلص بتمسح، والتانية لسه فاكرة إنها شغّالة: النت يقع في نص تجربة التانية ومحدش عارف ليه.
+3. الـ mutex قفل باسم ([[Local\vpnlab-experiment]]) على مستوى ويندوز. [[WaitOne(0)]] معناها «خده لو فاضي، ومتستناش»، فالتانية بتاخد [[False]] وتخرج بـ [[exit 3]] من غير ما تلمس حاجة.
+4. لو العملية اللي ماسكاه ماتت، ويندوز بيفكّه لوحده، فمفيش قفل بيفضل للأبد.
+5. ولو فيه عملية تانية كانت فاتحة نفس الاسم ومستنية، أول [[WaitOne]] عندها بيرمي [[AbandonedMutexException]]: «اللي كان ماسك القفل مات من غير ما يسيبه»، يعني الحالة ممكن تكون نص ونص.
+
+**النقطتين ٤ و ٥ اتجرّبوا:** عملية بتمسك [[Local\vpnlab-demo]] وتنام، واحنا فاتحين نفس الاسم، وبعدين [[Stop-Process]] للعملية:
+
+~~~powershell
+$a = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', '$m = New-Object System.Threading.Mutex($false, ''Local\vpnlab-demo''); $null = $m.WaitOne(0); Start-Sleep 30' -WindowStyle Hidden -PassThru
+Start-Sleep 2
+$m = New-Object System.Threading.Mutex($false, 'Local\vpnlab-demo')
+"WaitOne(0) وهي شغالة: $($m.WaitOne(0))"
+Stop-Process -Id $a.Id -Force; $a.WaitForExit()
+try { "WaitOne(0) بعد ما ماتت: $($m.WaitOne(0))" } catch { "بعد ما ماتت: $($_.Exception.InnerException.GetType().FullName): $($_.Exception.InnerException.Message)" }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+WaitOne(0) وهي شغالة: False
+بعد ما ماتت: System.Threading.AbandonedMutexException: The wait completed due to an abandoned mutex.
+~~~
+
+ونفس التجربة من غير ما حد تاني فاتح الاسم: بعد موت العملية [[WaitOne(0)]] رجّع [[True]] عادي، لأن الـ mutex نفسه اختفى مع آخر handle. عشان كده في [[run.ps1]] (اللي بيفتح الاسم وهو بيبدأ بس) مشفناش الاستثناء في تمرين «قيس» اللي فات. والـ exception بيتلف: [[$_.Exception]] هو [[MethodInvocationException]] بتاع PowerShell، والحقيقي في [[.InnerException]].
+
+**الحماية:** في سكربت بيستنى الـ mutex (مش [[WaitOne(0)]])، امسك [[AbandonedMutexException]] واعتبر إن فيه حالة لازم تتنضّف ([[-Cleanup]]) قبل ما تكمّل. الـ mutex اتاخد فعلًا، فمتنساش [[ReleaseMutex()]] في الآخر.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`$d = Join-Path $PWD 'lab'; New-Item -ItemType Directory $d -Force | Out-Null
@@ -311,6 +569,16 @@ $j = Start-Process powershell -ArgumentList '-NoProfile','-ExecutionPolicy','Byp
         },
         {
           cmd: "قيس قبل ما تغيّر",
+          pre: ["ps/Get-Process / Stop-Process", "ps/Get-NetAdapter", "ps/Get-Counter"],
+          ref: [
+            { t: "Microsoft Learn: Get-Process", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-process" },
+            { t: "Microsoft Learn: Get-NetRoute", url: "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netroute" },
+            { t: "Microsoft Learn: Get-CimInstance", url: "https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance" },
+            { t: "Microsoft Learn: Get-Counter", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter" },
+            { t: "Microsoft Learn: Get-NetAdapterStatistics", url: "https://learn.microsoft.com/en-us/powershell/module/netadapter/get-netadapterstatistics" },
+            { t: "Microsoft Learn: Get-NetUDPEndpoint", url: "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netudpendpoint" },
+            { t: ".NET: Process.Refresh", url: "https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.refresh" },
+          ],
           title: "قيس المشكلة بالأرقام من PowerShell: حزم في الثانية، و CPU%، و sockets لكل عملية، وأمر التشغيل",
           learn: R`تطلّع ٤ أرقام قبل ما تلمس أي إعداد: معدّل الحزم من عدّادات الكارت، و CPU% من فرق وقت المعالج، وعدد الـ sockets لكل عملية، وسطر التشغيل الكامل وأبو العملية، وتعرضهم بـ [[{0:N0}]].`,
           out: R`سطر زي [[out 657 pkt/s  in 1,174 pkt/s]] و [[cpu 101%  ram 123 MB]] وجدول أوله العملية اللي فاتحة [[300]] socket.`,
@@ -396,7 +664,7 @@ cpu 101%  ram 123 MB
 | حسابنا | 101% | من 100% لكل core، زي [[top]] في لينكس |
 | Task Manager | حوالي ٦٪ على جهاز ١٦ core | بيقسم على عدد الـ cores ([[[Environment]::ProcessorCount]] = 16 هنا) |
 
-عشان تقارن بـ Task Manager: اقسم على [[[Environment]::ProcessorCount]]. والـ [[Refresh()]] مهم: الـ object اللي رجع من [[Get-Process]] صورة وقت ما اتعمل، ومن غيرها الفرق صفر.
+عشان تقارن بـ Task Manager: اقسم على [[[Environment]::ProcessorCount]]. و [[Refresh()]] قبل القراية التانية: الـ object اللي رجع من [[Get-Process]] شايل صورة لأغلب الخصايص (زي [[WorkingSet64]]) من وقت ما اتعمل. [[TotalProcessorTime]] نفسه بيتقري من ويندوز كل مرة (اتجرّب في 7.7 و 5.1: طلع [[101%]] من غير [[Refresh()]])، بس الرام في 5.1 مااتغيّرتش غيرها. فاعملها دايمًا عشان كل الأرقام تبقى من نفس اللحظة.
 
 ---
 
@@ -499,18 +767,230 @@ CommandLine     : "C:\Users\you\AppData\Local\Microsoft\WindowsApps\Microsoft.Po
             why: R`من غير رقم، كل تعديل بيبان إنه «شغال شوية». ٣ تعديلات في الحالة الحقيقية اتعملت على الإحساس. رقم واحد (١٢٠ ألف حزمة خارجة مقابل واحدة راجعة) غيّر السؤال من «النت بطيء ليه؟» لـ «مين بيبعت الحزم دي؟»، وده اللي وصّل للسبب.`,
             how: R`عدّادات الكارت جاية من الـ driver عن طريق NDIS، ومش بتتصفّر غير لما الكارت يتعمل من جديد (فكارت نفق بيتعمل مع كل اتصال بيبدأ من صفر). و [[TotalProcessorTime]] = [[UserProcessorTime]] + [[PrivilegedProcessorTime]] (وقت الكود بتاع البرنامج + وقت الكيرنل نيابة عنه)، فعملية بتعمل syscalls كتير (زي إرسال حزم) بيبان عندها privileged عالي. و [[Get-NetUDPEndpoint]] و [[Get-NetTCPConnection]] بيقروا من نفس الجدول اللي [[netstat -ano]] بيقرا منه، بس بيرجّعوا objects تتجمّع وتترتّب.`,
             when: R`قبل أي تعديل على مشكلة أداء أو شبكة، وبعده على طول. وفي سكربت مراقبة: كل دقيقة صورة، وتنبيه لو الحزم/ثانية أو الـ sockets عدّت حد. وفي تقرير تبعته لحد بيساعدك: الأرقام دي بدل «بطيء».`,
-            mistakes: R`تنسى [[Refresh()]] فالـ CPU يطلع صفر. وتقارن رقمك برقم Task Manager من غير ما تقسم على الـ cores. وتقيس ثانية واحدة فالرقم يتأثر بلحظة. وتقيس كارت غلط (Wi-Fi بدل كارت النفق). وتجمّع [[Get-NetUDPEndpoint]] من غير [[Group-Object]] فتشوف آلاف السطور. وتعمل [[Get-Process -Id $_.Name]] على عملية قفلت في النص فيطلع خطأ (حط [[-ErrorAction SilentlyContinue]]).`
+            mistakes: R`تنسى [[Refresh()]] فالرام تفضل قيمتها القديمة (الـ CPU بيتقري live، بس متعتمدش على ده). وتقارن رقمك برقم Task Manager من غير ما تقسم على الـ cores. وتقيس ثانية واحدة فالرقم يتأثر بلحظة. وتقيس كارت غلط (Wi-Fi بدل كارت النفق). وتجمّع [[Get-NetUDPEndpoint]] من غير [[Group-Object]] فتشوف آلاف السطور. وتعمل [[Get-Process -Id $_.Name]] على عملية قفلت في النص فيطلع خطأ (حط [[-ErrorAction SilentlyContinue]]).`
           },
           sol: R`مع عملية التجربة شغّالة: [[cpu 101%  ram 123 MB]]، والجدول أوله [[300]] للـ PID بتاعها و [[pwsh]]، و [[ParentProcessId]] = [[$PID]] بتاع النافذة اللي شغّلتها منها، و [[CommandLine]] فيه [[while($true)]]. وبعد [[Stop-Process]]: العملية اختفت من الجدول، وعدد الـ UDP sockets على الجهاز رجع حوالي 51. وعلى Wi-Fi فاضي: [[out 21 pkt/s  in 51 pkt/s  in 24.0 KB/s]]، ومع تحميل: [[out 657 pkt/s  in 1,174 pkt/s  in 1,564.8 KB/s]].
 
 اتجرّب على ويندوز 11 (١٦ core) في PowerShell 7.6 من غير أدمن. أرقام الحالة الحقيقية (١٢٠ ألف حزمة، و ١٥ ألف socket، و 1,252%) من الحالة الأصلية على كارت النفق.`,
           practice: [
-            { lvl: 'سريع', t: R`من غير ما تبص: إزاي تحسب CPU% لعملية من PowerShell؟ اكتب الخطوات والسبب إن [[Refresh()]] لازمة.`, done: R`كتبت: [[TotalProcessorTime.TotalSeconds]] مرتين بينهم ثواني، و [[Refresh()]] قبل التانية لأن الـ object صورة متخزّنة، والفرق ÷ الثواني × 100، والنتيجة على core واحد (اقسم على [[ProcessorCount]] للي زي Task Manager).` },
-            { lvl: 'تطبيق', t: R`قارن وقيس: شغّل عملية [[pwsh]] بتلف في [[while($true)]] وقيسها بطريقتنا، وافتح Task Manager على نفس العملية. اكتب الرقمين وعدد الـ cores، واشرح الفرق بمعادلة.`, done: R`رقمنا قريب من 100%، و Task Manager قريب من [[100 ÷ عدد الـ cores]] (مثلًا ٦٪ على ١٦)، والمعادلة اللي كتبتها بتطلع رقم Task Manager من رقمنا.` },
-            { lvl: 'تطبيق', t: R`ابني [[Measure-Adapter]]: function بتاخد [[-Name]] و [[-Seconds]] وترجّع object (مش نص) فيه [[OutPps]] و [[InPps]] و [[InKBps]] و [[McastOutPps]]. وشغّلها على الكارت بتاعك وانت فاتح فيديو ومن غيره.`, done: R`[[Measure-Adapter -Name Wi-Fi -Seconds 3 | Format-Table]] بيطلع ٤ أعمدة، و [[InKBps]] بيكبر بوضوح مع الفيديو، والـ function بترفض اسم كارت مش موجود برسالة واضحة.` },
-            { lvl: 'تطبيق', t: R`بيانات حقيقية: احفظ [[Get-NetUDPEndpoint | Select-Object LocalAddress, LocalPort, OwningProcess | Export-Csv udp.csv]]، وبعدين من الملف بس (من غير ما تسأل الجهاز تاني) طلّع أكتر ٣ عمليات واسم كل واحدة.`, done: R`[[Import-Csv udp.csv | Group-Object OwningProcess]] بيطلع نفس الترتيب اللي طلع من الجهاز مباشرة، والأسماء من [[Get-Process -Id]] (والعمليات اللي قفلت بتظهر من غير اسم من غير ما يقع السكربت).` },
-            { lvl: 'تحدي', t: R`اكتب [[snapshot.ps1 -Process <name> -Adapter <name> -Seconds 5]] بيطبع سطر واحد: الوقت، و pkt/s داخل وخارج، و CPU%، و MB، وعدد UDP و TCP للعملية. شغّله مرتين: والعملية بتلف وفاتحة ٣٠٠ socket، وبعد ما توقفها اللفة بس.`, done: R`السطرين تحت بعض بأعمدة ثابتة ([[{0,8:N0}]])، والأول فيه CPU قريب من 100 و UDP = 300، والتاني CPU قريب من 0 و UDP لسه 300 (لأنك وقفت اللفة بس)، وده بيوريك إن الرقمين مستقلين.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-NetAdapterStatistics | Get-Member]] و [[Get-Help Get-NetAdapterStatistics -Full]]، لاقي عدّاد بيقول إن الكارت بيرمي حزم، واكتب إمتى الرقم ده هيكبر.`, done: R`لقيت [[ReceivedDiscardedPackets]] و [[OutboundDiscardedPackets]] (وكمان [[ReceivedPacketErrors]] لو موجود في نسختك)، وقستهم على كارتك في ١٠ ثواني (غالبًا صفر)، وكتبت إنهم بيكبروا مع زحمة أو driver فيه مشكلة أو MTU غلط.` },
+            { lvl: 'سريع', t: R`من غير ما تبص: إزاي تحسب CPU% لعملية من PowerShell؟ اكتب الخطوات، وجرّب إمتى [[Refresh()]] بتفرق.`, done: R`كتبت: [[TotalProcessorTime.TotalSeconds]] مرتين بينهم ثواني، و [[Refresh()]] قبل التانية (الرام متخزّنة في الـ object، والـ CPU طلع بيتقري live)، والفرق ÷ الثواني × 100، والنتيجة على core واحد (اقسم على [[ProcessorCount]] للي زي Task Manager).`, sol: R`**الخطوات:**
+
+1. خد [[TotalProcessorTime.TotalSeconds]] للعملية (الثواني اللي قعدتها على المعالج من ساعة ما بدأت، كل الـ cores مجمّعة).
+2. استنى عدد ثواني معروف ([[Start-Sleep 3]]).
+3. خده تاني، والفرق ÷ الثواني × 100 = CPU% على core واحد (زي [[top]]).
+4. اقسم على [[[Environment]::ProcessorCount]] عشان يطلع زي Task Manager.
+
+**وإمتى [[Refresh()]] بتفرق؟** جرّبتها بدل ما أصدّق الكلام: عملية بتلف وبتحجز رام، وقست CPU والرام من نفس الـ object مرة من غير [[Refresh()]] ومرة بعدها:
+
+~~~powershell
+$busy = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', '$x=0; $l=[Collections.Generic.List[byte[]]]::new(); while($true){$x++; if ($l.Count -lt 200) { $l.Add([byte[]]::new(1MB)) } }' -PassThru -WindowStyle Hidden
+Start-Sleep 2
+$p = Get-Process -Id $busy.Id
+$c = $p.TotalProcessorTime.TotalSeconds; $w = $p.WorkingSet64
+Start-Sleep 3
+"Get-Process من غير Refresh: cpu {0:N0}%  ram اتغيّرت؟ {1}" -f ((($p.TotalProcessorTime.TotalSeconds - $c) / 3) * 100), ($p.WorkingSet64 -ne $w)
+$p.Refresh()
+"بعد Refresh:               cpu {0:N0}%  ram اتغيّرت؟ {1}" -f ((($p.TotalProcessorTime.TotalSeconds - $c) / 3) * 100), ($p.WorkingSet64 -ne $w)
+Stop-Process -Id $busy.Id
+~~~
+
+~~~text الناتج
+PowerShell 7.7:
+Get-Process من غير Refresh: cpu 101%  ram اتغيّرت؟ False
+بعد Refresh:               cpu 102%  ram اتغيّرت؟ False
+Windows PowerShell 5.1:
+Get-Process من غير Refresh: cpu 101%  ram اتغيّرت؟ False
+بعد Refresh:               cpu 101%  ram اتغيّرت؟ True
+~~~
+
+**النتيجة:** [[TotalProcessorTime]] بيتقري من ويندوز **كل مرة** تطلبه، فالـ CPU طلع صح من غير [[Refresh()]]. أما [[WorkingSet64]] (والرام والخصايص التانية) فمحفوظة في الـ object من وقت ما اتعمل: في 5.1 مااتغيّرتش غير بعد [[Refresh()]]. (في 7.7 العملية كانت خلّصت حجز الرام قبل أول قراية، فمفيش فرق يبان.) فاعمل [[Refresh()]] دايمًا قبل القراية التانية: ببلاش، وبيضمن إن كل الأرقام من نفس اللحظة.` },
+            { lvl: 'تطبيق', t: R`قارن وقيس: شغّل عملية [[pwsh]] بتلف في [[while($true)]] وقيسها بطريقتنا، وافتح Task Manager على نفس العملية. اكتب الرقمين وعدد الـ cores، واشرح الفرق بمعادلة.`, done: R`رقمنا قريب من 100%، و Task Manager قريب من [[100 ÷ عدد الـ cores]] (مثلًا ٦٪ على ١٦)، والمعادلة اللي كتبتها بتطلع رقم Task Manager من رقمنا.`, sol: R`~~~powershell
+$busy = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', '$x=0; while($true){$x++}' -PassThru -WindowStyle Hidden
+Start-Sleep 2
+$c = $busy.TotalProcessorTime.TotalSeconds; Start-Sleep 5; $busy.Refresh()
+$ours = (($busy.TotalProcessorTime.TotalSeconds - $c) / 5) * 100
+$cores = [Environment]::ProcessorCount
+"حسابنا: {0:N0}%   الـ cores: {1}   زي Task Manager: {2:N1}%" -f $ours, $cores, ($ours / $cores)
+Stop-Process -Id $busy.Id
+~~~
+
+~~~text الناتج (PowerShell 7.7 · جهاز ١٦ core)
+حسابنا: 100%   الـ cores: 16   زي Task Manager: 6.2%
+~~~
+
+**المعادلة:** رقم Task Manager = رقمنا ÷ عدد الـ cores = 100 ÷ 16 ≈ 6٪.
+
+**ليه الفرق:** لفة [[while($true)]] بتشغّل thread واحد، والـ thread بيقعد على core واحد طول الوقت. حسابنا بيقيس «كام core كامل العملية بتاكل» (١٠٠٪ = core واحد، و ٤٠٠٪ = ٤)، زي [[top]] في لينكس. و Task Manager بيقيس «كام في المية من الجهاز كله»، فبيقسم على الـ ١٦.
+
+**ليه ده مهم:** ٦٪ في Task Manager شكلها «عادي»، بس معناها إن العملية واكلة core كامل ومش بتسيبه. رقم Task Manager مقارنة بالجهاز، ورقمنا مقارنة بالعملية نفسها.
+
+(Task Manager نفسه مااتقريش هنا لأنه واجهة؛ الرقم اللي في العمود التالت محسوب بالمعادلة.)` },
+            { lvl: 'تطبيق', t: R`ابني [[Measure-Adapter]]: function بتاخد [[-Name]] و [[-Seconds]] وترجّع object (مش نص) فيه [[OutPps]] و [[InPps]] و [[InKBps]] و [[McastOutPps]]. وشغّلها على الكارت بتاعك وانت فاتح فيديو ومن غيره.`, done: R`[[Measure-Adapter -Name Wi-Fi -Seconds 3 | Format-Table]] بيطلع ٤ أعمدة، و [[InKBps]] بيكبر بوضوح مع الفيديو، والـ function بترفض اسم كارت مش موجود برسالة واضحة.`, sol: R`~~~powershell Measure-Adapter.ps1
+function Measure-Adapter {
+    param([Parameter(Mandatory)][string]$Name, [ValidateRange(1, 3600)][int]$Seconds = 3)
+    $a = Get-NetAdapterStatistics -Name $Name -ErrorAction SilentlyContinue
+    if (-not $a) {
+        $have = (Get-NetAdapter | Where-Object Status -eq 'Up').Name -join ', '
+        throw "مفيش كارت اسمه '$Name'. الكروت الشغالة: $have"
+    }
+    Start-Sleep -Seconds $Seconds
+    $b = Get-NetAdapterStatistics -Name $Name
+    [pscustomobject]@{
+        Name        = $Name
+        OutPps      = [int][math]::Round([double]($b.SentUnicastPackets - $a.SentUnicastPackets) / $Seconds)
+        InPps       = [int][math]::Round([double]($b.ReceivedUnicastPackets - $a.ReceivedUnicastPackets) / $Seconds)
+        InKBps      = [math]::Round([double]($b.ReceivedBytes - $a.ReceivedBytes) / $Seconds / 1KB, 1)
+        McastOutPps = [math]::Round([double]($b.SentMulticastPackets - $a.SentMulticastPackets) / $Seconds, 1)
+    }
+}
+~~~
+
+~~~powershell
+. .\Measure-Adapter.ps1
+$nic = (Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object RouteMetric | Select-Object -First 1).InterfaceAlias
+Measure-Adapter -Name $nic -Seconds 3 | Format-Table
+$dl = Start-Process curl.exe -ArgumentList '-s', '-o', "$env:TEMP\dl.bin", 'https://speed.cloudflare.com/__down?bytes=100000000' -WindowStyle Hidden -PassThru
+Start-Sleep 2
+Measure-Adapter -Name $nic -Seconds 3 | Format-Table
+Stop-Process -Id $dl.Id -ErrorAction SilentlyContinue
+try { Measure-Adapter -Name 'NoSuchNic' } catch { $_.Exception.Message }
+(Measure-Adapter -Name $nic -Seconds 1).GetType().Name
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+Name  OutPps InPps InKBps McastOutPps
+----  ------ ----- ------ -----------
+Wi-Fi     24    27   5.10        0.00
+
+Name  OutPps InPps InKBps McastOutPps
+----  ------ ----- ------ -----------
+Wi-Fi     26    31  10.00        0.00
+
+مفيش كارت اسمه 'NoSuchNic'. الكروت الشغالة: ...
+PSCustomObject
+~~~
+
+(قصّيت أسامي الكروت الشغالة بعد [[:]] لأنها أسامي جهازي. في 5.1 نفس الأعمدة، والأرقام [[4.7]] ثم [[9.5]] KB/s.)
+
+**اقرا الناتج بأمانة:** التنزيل في تجربتي كان بطيء، فـ [[InKBps]] زاد من حوالي ٥ لـ ١٠ بس. مع فيديو شغّال هتلاقيه مئات. المهم إن الرقم اتحرك مع الترافيك، وإن الـ function بترجّع **object** ([[PSCustomObject]])، فتقدر تعمل [[Sort-Object InKBps]] أو [[Export-Csv]] على الناتج.
+
+**ليه مكتوبة كده:**
+
+- **[[Get-NetRoute -DestinationPrefix 0.0.0.0/0]]** بيجيب الكارت اللي عليه الـ default route (اللي النت بيعدّي منه). أول مرة اخترت «أول كارت Up» وطلع كارت وهمي كل أرقامه صفر.
+- **[[-ErrorAction SilentlyContinue]] وبعدين [[if (-not $a)]]** بدل الـ error الأحمر بتاع ويندوز: رسالة بتقول الأسامي الصح.
+- **[[[double]]]** قبل القسمة، لأن العدّادات [[UInt64]].
+- **[[ValidateRange(1, 3600)]]** بيمنع [[-Seconds 0]] (قسمة على صفر).` },
+            { lvl: 'تطبيق', t: R`بيانات حقيقية: احفظ [[Get-NetUDPEndpoint | Select-Object LocalAddress, LocalPort, OwningProcess | Export-Csv udp.csv]]، وبعدين من الملف بس (من غير ما تسأل الجهاز تاني) طلّع أكتر ٣ عمليات واسم كل واحدة.`, done: R`[[Import-Csv udp.csv | Group-Object OwningProcess]] بيطلع نفس الترتيب اللي طلع من الجهاز مباشرة، والأسماء من [[Get-Process -Id]] (والعمليات اللي قفلت بتظهر من غير اسم من غير ما يقع السكربت).`, sol: R`عشان الجدول يبقى فيه حاجة معروفة، شغّلت عملية تجربة فاتحة ٣٠٠ UDP socket قبل الحفظ:
+
+~~~powershell
+$busy = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', '$l=1..300|%{[Net.Sockets.UdpClient]::new(0)}; Start-Sleep 120' -PassThru -WindowStyle Hidden
+Start-Sleep 4
+Get-NetUDPEndpoint | Select-Object LocalAddress, LocalPort, OwningProcess | Export-Csv .\udp.csv -Encoding utf8
+$direct   = Get-NetUDPEndpoint | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 3
+$fromFile = Import-Csv .\udp.csv | Group-Object OwningProcess | Sort-Object Count -Descending | Select-Object -First 3
+"نفس أول ٣ PIDs؟ $(($direct.Name -join ',') -eq ($fromFile.Name -join ','))"
+$fromFile | Select-Object Count, Name, @{ n = 'Process'; e = { (Get-Process -Id $_.Name -ErrorAction SilentlyContinue).ProcessName } }
+~~~
+
+~~~text الناتج (7.7 و 5.1 · الـ PIDs وأسامي العمليات التانية اتخبّت)
+نفس أول ٣ PIDs؟ True
+Count PID     Process
+----- ---     -------
+  300 التجربة pwsh ← عملية التجربة
+   24 xxxx    (عملية تانية على الجهاز)
+   13 xxxx    (عملية تانية على الجهاز)
+~~~
+
+وبعد ما قفلت عملية التجربة، نفس السطر من الملف:
+
+~~~text الناتج
+Count=300  Process=[]  (فاضي من غير ما يقع)
+~~~
+
+**ليه بيشتغل:**
+
+- **[[Export-Csv]]** بيحفظ الصورة دي، و [[Import-Csv]] بيرجّعها objects كل خصايصها نصوص. [[Group-Object OwningProcess]] بيجمّع على النص عادي، فالترتيب طلع زي الجهاز بالظبط.
+- **[[Get-Process -Id ... -ErrorAction SilentlyContinue]]:** العملية اللي قفلت بعد الحفظ بترجّع [[$null]]، فالعمود بيطلع فاضي بدل ما السكربت يقع بـ [[Cannot find a process with the process identifier]].
+- **ليه تحفظ أصلًا:** المشكلة (١٥ ألف socket مثلًا) ممكن تختفي أول ما تعمل restart للبرنامج. الملف بيخليك تحلّل بعدين، أو تبعته لحد.` },
+            { lvl: 'تحدي', t: R`اكتب [[snapshot.ps1 -Process <name> -Adapter <name> -Seconds 5]] بيطبع سطر واحد: الوقت، و pkt/s داخل وخارج، و CPU%، و MB، وعدد UDP و TCP للعملية. شغّله مرتين: والعملية بتلف وفاتحة ٣٠٠ socket، وبعد ما توقفها اللفة بس.`, done: R`السطرين تحت بعض بأعمدة ثابتة ([[{0,8:N0}]])، والأول فيه CPU قريب من 100 و UDP = 300، والتاني CPU قريب من 0 و UDP لسه 300 (لأنك وقفت اللفة بس)، وده بيوريك إن الرقمين مستقلين.`, sol: R`~~~powershell snapshot.ps1
+param([string]$Process, [int]$Id, [Parameter(Mandatory)][string]$Adapter, [int]$Seconds = 5)
+# الاسم مش فريد (ممكن يبقى فيه ١٠ pwsh)، فـ -Id بيحدد عملية واحدة بالظبط
+$p = if ($Id) { Get-Process -Id $Id -ErrorAction Stop } else { Get-Process -Name $Process -ErrorAction Stop | Sort-Object CPU -Descending | Select-Object -First 1 }
+$a = Get-NetAdapterStatistics -Name $Adapter -ErrorAction Stop
+$c = $p.TotalProcessorTime.TotalSeconds
+Start-Sleep -Seconds $Seconds
+$p.Refresh(); $b = Get-NetAdapterStatistics -Name $Adapter
+$udp = @(Get-NetUDPEndpoint -OwningProcess $p.Id -ErrorAction SilentlyContinue).Count
+$tcp = @(Get-NetTCPConnection -OwningProcess $p.Id -ErrorAction SilentlyContinue).Count
+'{0:HH:mm:ss} {1,8:N0} {2,8:N0} {3,6:N0}% {4,7:N0} {5,6:N0} {6,6:N0}' -f (Get-Date),
+    (($b.ReceivedUnicastPackets - $a.ReceivedUnicastPackets) / $Seconds),
+    (($b.SentUnicastPackets - $a.SentUnicastPackets) / $Seconds),
+    ((($p.TotalProcessorTime.TotalSeconds - $c) / $Seconds) * 100),
+    ($p.WorkingSet64 / 1MB), $udp, $tcp
+~~~
+
+العملية بتلف لحد ما ملف [[stop.flag]] يظهر، وبعدها بتنام وهي لسه فاتحة الـ ٣٠٠ socket:
+
+~~~powershell
+$flag = Join-Path $PWD 'stop.flag'
+$cmd = '$l=1..300|%{[Net.Sockets.UdpClient]::new(0)}; $x=0; while(-not (Test-Path ''' + $flag + ''')){$x++}; Start-Sleep 120'
+$busy = Start-Process pwsh -ArgumentList '-NoProfile', '-Command', $cmd -PassThru -WindowStyle Hidden
+Start-Sleep 3
+$nic = (Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object RouteMetric | Select-Object -First 1).InterfaceAlias
+'    time   in/s    out/s    CPU      MB    UDP    TCP'
+.\snapshot.ps1 -Id $busy.Id -Adapter $nic -Seconds 5
+New-Item $flag -ItemType File | Out-Null
+Start-Sleep 1
+.\snapshot.ps1 -Id $busy.Id -Adapter $nic -Seconds 5
+Stop-Process -Id $busy.Id
+~~~
+
+~~~text الناتج (PowerShell 7.7)
+    time   in/s    out/s    CPU      MB    UDP    TCP
+00:16:15      492      202    133%     126    300      0
+00:16:23      258      128      0%     131    300      0
+~~~
+
+**اللي الأرقام بتقوله:** الـ CPU نزل من [[133%]] لـ [[0%]] والـ UDP فضل [[300]]: وقّفنا اللفة بس، والـ sockets لسه مفتوحة. يعني الرقمين مستقلين، ولو صلّحت واحد متفترضش إن التاني اتصلّح. (الـ [[133%]] فوق ١٠٠ لأن الـ 5 ثواني فيها كمان شغل بدء التشغيل وفتح الـ sockets.)
+
+**تفاصيل:**
+
+- **[[{1,8:N0}]]** = عرض ٨ خانات من اليمين وفاصلة آلاف، فالسطرين بييجوا تحت بعض والعناوين فوقهم.
+- **[[-Id]]:** أول مرة كتبت [[-Process pwsh]] بس، والسكربت اختار pwsh تانية (كان فيه ٦ شغالين، وأكبر CPU متراكم مش عملية التجربة)، والسطر طلع [[0%]] و [[0]] UDP. اسم العملية مش فريد، و [[-Id]] هو اللي بيحدد واحدة بالظبط.
+- **[[@(...).Count]]** للـ UDP والـ TCP عشان صفر نتايج = [[0]] مش error.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-NetAdapterStatistics | Get-Member]] و [[Get-Help Get-NetAdapterStatistics -Full]]، لاقي عدّاد بيقول إن الكارت بيرمي حزم، واكتب إمتى الرقم ده هيكبر.`, done: R`لقيت [[ReceivedDiscardedPackets]] و [[OutboundDiscardedPackets]] (وكمان [[ReceivedPacketErrors]] لو موجود في نسختك)، وقستهم على كارتك في ١٠ ثواني (غالبًا صفر)، وكتبت إنهم بيكبروا مع زحمة أو driver فيه مشكلة أو MTU غلط.`, sol: R`~~~powershell
+$nic = (Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Sort-Object RouteMetric | Select-Object -First 1).InterfaceAlias
+(Get-NetAdapterStatistics -Name $nic | Get-Member -MemberType Property | Where-Object Name -match 'Discard|Error').Name
+'--- ١٠ ثواني'
+$a = Get-NetAdapterStatistics -Name $nic; Start-Sleep 10; $b = Get-NetAdapterStatistics -Name $nic
+foreach ($k in 'ReceivedDiscardedPackets', 'OutboundDiscardedPackets', 'ReceivedPacketErrors', 'OutboundPacketErrors') {
+    if ($a.PSObject.Properties[$k]) { '{0,-26} {1}' -f $k, ($b.$k - $a.$k) }
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+OutboundDiscardedPackets
+OutboundPacketErrors
+ReceivedDiscardedPackets
+ReceivedPacketErrors
+--- ١٠ ثواني
+ReceivedDiscardedPackets   0
+OutboundDiscardedPackets   0
+ReceivedPacketErrors       0
+OutboundPacketErrors       0
+~~~
+
+**العدّادات:**
+
+| العدّاد | بيعد إيه |
+|---|---|
+| [[ReceivedDiscardedPackets]] | حزم وصلت للكارت واترمت قبل ما توصل لويندوز |
+| [[OutboundDiscardedPackets]] | حزم كانت خارجة واترمت |
+| [[ReceivedPacketErrors]] و [[OutboundPacketErrors]] | حزم فيها خطأ (checksum أو شكل غلط) |
+
+**إمتى بتكبر:** زحمة أكتر من اللي الكارت أو الـ driver يلحقه (الـ buffer اتملا)، أو driver فيه مشكلة، أو MTU غلط على كارت نفق فالحزم الكبيرة بتترمي، أو إشارة Wi-Fi ضعيفة (errors). صفر في ١٠ ثواني طبيعي.
+
+**[[PSObject.Properties[$k]]]** بيسأل «الخاصية موجودة؟» قبل ما يقراها، عشان لو نسخة ويندوز تانية مفيهاش عدّاد منهم السكربت ميقعش. ([[Get-Help -Full]] على الجهاز ده مالقاش فيه كلمة Discard: الـ help مش متسطّب محليًا، و [[Get-Member]] هو اللي جاب الأسامي من الـ object نفسه.)` },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`$busy = Start-Process pwsh -ArgumentList '-NoProfile','-Command','$l=1..300|%{[Net.Sockets.UdpClient]::new(0)}; $x=0; while($true){$x++}' -PassThru -WindowStyle Hidden
@@ -529,6 +1009,18 @@ Stop-Process -Id $busy.Id
         },
         {
           cmd: "مسار فيه مسافة",
+          pre: ["ps/& (call operator)", "ps/Start-Process", "ps/$LASTEXITCODE"],
+          ref: [
+            { t: "Microsoft Learn: about_Parsing", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_parsing" },
+            { t: "Microsoft Learn: about_Operators", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_operators" },
+            { t: "Microsoft Learn: Start-Process", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process" },
+            { t: "Microsoft Learn: about_Automatic_Variables", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables" },
+            { t: "Microsoft Learn: Set-Content", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/set-content" },
+            { t: "Microsoft Learn: Format-Hex", url: "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/format-hex" },
+            { t: "Inno Setup: Setup Command-Line Parameters", url: "https://jrsoftware.org/ishelp/index.php?topic=setupcmdline" },
+            { t: "Inno Setup: Setup Exit Codes", url: "https://jrsoftware.org/ishelp/index.php?topic=setupexitcodes" },
+            { t: "Inno Setup: Unicode Inno Setup", url: "https://jrsoftware.org/ishelp/index.php?topic=unicode" },
+          ],
           title: "The term 'D:\\programming' is not recognized: مسار فيه مسافة اتفهم أمر",
           learn: R`تعرف من رسالة الخطأ إن PowerShell قطع المسار عند أول مسافة، وتشغّل أي برنامج مساره فيه مسافة بـ [[&]] والتنصيص، وتاخد كود الخروج بتاعه، وتسطّب installer بتاع Inno Setup من غير ولا نافذة.`,
           out: R`[[& '.\programming projects\app\setup.cmd' /VERYSILENT]] بيطبع [[setup ran with: /VERYSILENT]]، و [[$LASTEXITCODE]] بيقول نجح ولا لأ.`,
@@ -583,12 +1075,12 @@ Set-Content 'programming projects\app\fail.cmd' '@echo failing & exit /b 3'
 
 ## ١. نفس الخطأ في النسختين
 
-~~~text .\programming projects\app\setup.cmd /VERYSILENT (PowerShell 7.6)
+~~~text .\programming projects\app\setup.cmd /VERYSILENT (اتشغّل فعلًا · PowerShell 7.7)
 .\programming: The term '.\programming' is not recognized as a name of a cmdlet, function, script file, or executable program.
 Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
 ~~~
 
-~~~text نفس السطر في Windows PowerShell 5.1
+~~~text اتشغّل فعلًا · نفس السطر في Windows PowerShell 5.1
 .\programming : The term '.\programming' is not recognized as the name of a cmdlet, function, script file, or operable
 program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
 At line:1 char:1
@@ -618,7 +1110,7 @@ operable program or batch file.
 
 ## ٢. «طب أحطه بين تنصيص»
 
-~~~text '.\programming projects\app\setup.cmd' /VERYSILENT (PowerShell 7.6)
+~~~text '.\programming projects\app\setup.cmd' /VERYSILENT (اتشغّل فعلًا · PowerShell 7.7)
 ParserError:
 Line |
    1 |  '.\programming projects\app\setup.cmd' /VERYSILENT
@@ -636,7 +1128,7 @@ PowerShell عنده وضعين لقراية السطر: **وضع الأوامر*
 & '.\programming projects\app\setup.cmd' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ~~~
 
-~~~text الناتج (7.6 و 5.1)
+~~~text اتشغّل فعلًا · 7.7 و 5.1
 setup ran with: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 ~~~
 
@@ -649,7 +1141,7 @@ $exe = Join-Path $PWD 'programming projects\app\setup.cmd'
 & $exe /a /b
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · 7.7 و 5.1
 setup ran with: /a /b
 ~~~
 
@@ -662,7 +1154,7 @@ setup ran with: /a /b
 $p = Start-Process -FilePath '.\programming projects\app\fail.cmd' -ArgumentList '/VERYSILENT' -Wait -PassThru -NoNewWindow; $p.ExitCode
 ~~~
 
-~~~text الناتج
+~~~text اتشغّل فعلًا · PowerShell 7.7
 failing
 exit=3
 failing
@@ -705,7 +1197,7 @@ Set-Content setup.iss '[Setup]', 'AppName=أداة المعمل' -Encoding utf8B
 Format-Hex setup.iss | Select-Object -First 1
 ~~~
 
-~~~text الناتج (PowerShell 7.6، أول سطر من كل Format-Hex)
+~~~text اتشغّل فعلًا (PowerShell 7.7، أول سطر من كل Format-Hex)
 0000000000000000 5B 53 65 74 75 70 5D 0D 0A 41 70 70 4E 61 6D 65 [Setup]��AppName
 0000000000000000 EF BB BF 5B 53 65 74 75 70 5D 0D 0A 41 70 70 4E ï»¿[Setup]��AppN
 ~~~
@@ -749,18 +1241,285 @@ Format-Hex setup.iss | Select-Object -First 1
             when: R`كل ما تشغّل برنامج من سكربت: installers، وأدوات في [[Program Files]]، وبرامج في فولدر مشروع اسمه فيه مسافة. وكل ما تشوف [[is not recognized]] والاسم في الرسالة أقصر من اللي كتبته.`,
             mistakes: R`تحط المسار بين تنصيص من غير [[&]] فيتطبع كنص أو يطلع [[ParserError]]. وتستخدم [[&]] مع المسار والـ arguments كلهم في نص واحد ([[& "setup.exe /VERYSILENT"]]) فيدوّر على ملف اسمه كده. وتشغّل installer GUI بـ [[&]] وتفتكر إنه خلص. وتنسى [[/SUPPRESSMSGBOXES]] فالتسطيب يعلق على سؤال مش ظاهر. وتحفظ [[.iss]] بالعربي من غير BOM.`
           },
-          sol: R`في PowerShell 7.6: [[.\programming: The term '.\programming' is not recognized as a name of a cmdlet, function, script file, or executable program.]] وفي 5.1: [[.\programming : The term '.\programming' is not recognized as the name of a cmdlet, function, script file, or operable program.]] مع [[CommandNotFoundException]]. والتنصيص من غير [[&]] في 7: [[You must provide a value expression following the '/' operator.]] وفي CMD من غير تنصيص: [['programming' is not recognized as an internal or external command,]].
+          sol: R`في PowerShell 7.7: [[.\programming: The term '.\programming' is not recognized as a name of a cmdlet, function, script file, or executable program.]] وفي 5.1: [[.\programming : The term '.\programming' is not recognized as the name of a cmdlet, function, script file, or operable program.]] مع [[CommandNotFoundException]]. والتنصيص من غير [[&]] في 7: [[You must provide a value expression following the '/' operator.]] وفي CMD من غير تنصيص: [['programming' is not recognized as an internal or external command,]].
 
 [[& '...\setup.cmd' /VERYSILENT /SUPPRESSMSGBOXES /NORESTART]] طبع [[setup ran with: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART]] في النسختين، و [[fail.cmd]] رجّع [[exit=3]] بـ [[&]] وبـ [[Start-Process]]. و [[Format-Hex]] على [[setup.iss]]: من غير BOM أوله [[5B 53]]، وبـ [[utf8BOM]] أوله [[EF BB BF]].
 
-اتجرّب في فولدر معمل تحت [[%TEMP%]] على ويندوز 11 (PowerShell 7.6 و 5.1). switches بتاعة Inno Setup و [[winget install --id JRSoftware.InnoSetup -e]] وقاعدة الـ BOM من وثائق Inno Setup، ومفيش installer اتسطّب.`,
+اتجرّب في فولدر معمل تحت [[%TEMP%]] على ويندوز 11 (PowerShell 7.7 و 5.1). switches بتاعة Inno Setup و [[winget install --id JRSoftware.InnoSetup -e]] وقاعدة الـ BOM من وثائق Inno Setup، ومفيش installer اتسطّب.`,
           practice: [
-            { lvl: 'سريع', t: R`اقرا الرسالة دي وقول المسار الأصلي كان بيبدأ بإيه، والكلمة اللي بعد المسافة: [[The term 'C:\Users\Mona\My' is not recognized as the name of a cmdlet]].`, done: R`المسار كان بيبدأ بـ [[C:\Users\Mona\My]] وبعده مسافة (غالبًا [[My Tools]] أو [[My Documents]])، وكتبت الأمر الصح بـ [[&]] والتنصيص.` },
-            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه ناتج كل سطر؟ (أ) [['.\programming projects\app\setup.cmd']] لوحده، (ب) [[& '.\programming projects\app\setup.cmd /x']]، (ج) [[& '.\programming projects\app\setup.cmd' '/x y']]. وبعدين شغّلهم.`, done: R`(أ) بيطبع المسار كنص ومبيشغّلش حاجة، (ب) خطأ لأن [[&]] بيدوّر على ملف اسمه كله بالـ [[/x]]، (ج) بيطبع [[setup ran with: "/x y"]] لأن الـ argument فيه مسافة فاتبعت بتنصيص. والتلاتة طابقوا توقعك أو كتبت ليه لأ.` },
-            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيسطّب أداة: [[$setup = "C:\Users\Public\lab tools\setup.exe"; $setup /VERYSILENT; if ($?) { "installed" }]]. فيه ٣ مشاكل.`, done: R`لقيت: [[$setup /VERYSILENT]] قسمة مش تشغيل (محتاج [[&]] أو [[Start-Process]])، والـ installer GUI فلازم [[-Wait]]، و [[$?]] مش كفاية: الصح [[ExitCode]] يساوي 0. والنسخة الجديدة بتطبع [[installed]] بس لما الكود 0.` },
-            { lvl: 'تطبيق', t: R`ابني [[Install-Quiet]]: function بتاخد [[-Path]] (فيه مسافة عادي) و [[-Log]]، وبتشغّل installer Inno بالـ ٤ switches و [[/LOG]]، وترجّع [[ExitCode]]، وترمي خطأ واضح لو الملف مش موجود. جرّبها على [[setup.cmd]] و [[fail.cmd]] بتوع المعمل.`, done: R`على [[setup.cmd]] رجّعت 0 والـ arguments اللي اتطبعت فيها [[/LOG=]] بالمسار كامل، وعلى [[fail.cmd]] رجّعت 3، وعلى مسار غلط طلع خطأ فيه المسار نفسه قبل ما يشغّل حاجة.` },
-            { lvl: 'تحدي', t: R`قارن: اعمل [[a.iss]] بالعربي بـ [[-Encoding utf8]] و [[b.iss]] بـ [[utf8BOM]]، واقراهم في Windows PowerShell 5.1 بـ [[Get-Content]] من غير [[-Encoding]]. إيه اللي اتقري في كل واحد؟ وده بيقول إيه عن برامج ويندوز القديمة (زي compiler بتاع Inno)؟`, done: R`5.1 قرا [[b.iss]] صح، وقرا [[a.iss]] حروف غريبة (زي [[Ø£Ø¯Ø§Ø©]]) لأنه من غير BOM بيفترض ترميز ANSI، وكتبت إن البرامج القديمة على ويندوز بتعتمد على الـ BOM عشان تعرف إنه UTF-8.` },
-            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help about_Operators]] (قسم Call operator) و [[Get-Help about_Parsing]]، اكتب جملتين: إمتى PowerShell بيدخل argument mode وإمتى expression mode، ومثال لكل واحد من المعمل.`, done: R`كتبت إن السطر اللي أوله اسم أمر أو [[&]] أو [[.]] بيبقى argument mode، واللي أوله رقم أو نص بين تنصيص أو [[$]] بيبقى expression mode، ومثالين من المعمل بنتيجتهم.` },
+            { lvl: 'سريع', t: R`اقرا الرسالة دي وقول المسار الأصلي كان بيبدأ بإيه، والكلمة اللي بعد المسافة: [[The term 'C:\Users\Mona\My' is not recognized as the name of a cmdlet]].`, done: R`المسار كان بيبدأ بـ [[C:\Users\Mona\My]] وبعده مسافة (غالبًا [[My Tools]] أو [[My Documents]])، وكتبت الأمر الصح بـ [[&]] والتنصيص.`, sol: R`**القراية:** الاسم اللي بين التنصيص في الرسالة هو اللي PowerShell دوّر عليه كأمر: [[C:\Users\Mona\My]]. ده **أقصر** من أي مسار حقيقي، فمعناه إن السطر اتقطع عند أول مسافة. يعني المسار الأصلي بيبدأ بـ [[C:\Users\Mona\My]]، وبعدها مسافة، وبعدها كلمة زي [[Tools]] أو [[Documents]].
+
+**جرّبتها في المعمل** بفولدر اسمه [[My Tools]] وجواه سكربت صغير. السطر الغلط اتشغّل جوه [[Invoke-Expression]] عشان الخطأ يتمسك ويتطبع:
+
+~~~powershell
+New-Item -ItemType Directory 'My Tools' -Force | Out-Null
+Set-Content 'My Tools\hello.ps1' "'hello from My Tools'"
+$p = Join-Path $PWD 'My Tools\hello.ps1'
+'--- من غير تنصيص'
+try { Invoke-Expression $p } catch { $_.Exception.Message }
+'--- بـ & والتنصيص'
+& $p
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+--- من غير تنصيص
+The term 'C:\Users\student\lab\My' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- بـ & والتنصيص
+hello from My Tools
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (أول سطر بس اللي اختلف)
+The term 'C:\Users\student\lab\My' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+~~~
+
+نفس شكل رسالة التمرين بالظبط: [[...\My]] وبس. والأمر الصح لمسار Mona:
+
+~~~powershell
+& 'C:\Users\Mona\My Tools\hello.ps1'
+~~~
+
+**ليه بيشتغل:** التنصيص بيخلي المسار كله قيمة واحدة، و [[&]] بيقول «شغّل القيمة دي كأمر». ولو المسار في متغيّر ([[$p]]) يبقى [[& $p]] من غير تنصيص زيادة، لأن المتغيّر قيمة واحدة أصلًا.` },
+            { lvl: 'تطبيق', t: R`اقرا وتوقّع: إيه ناتج كل سطر؟ (أ) [['.\programming projects\app\setup.cmd']] لوحده، (ب) [[& '.\programming projects\app\setup.cmd /x']]، (ج) [[& '.\programming projects\app\setup.cmd' '/x y']]. وبعدين شغّلهم.`, done: R`(أ) بيطبع المسار كنص ومبيشغّلش حاجة، (ب) خطأ لأن [[&]] بيدوّر على ملف اسمه كله بالـ [[/x]]، (ج) بيطبع [[setup ran with: "/x y"]] لأن الـ argument فيه مسافة فاتبعت بتنصيص. والتلاتة طابقوا توقعك أو كتبت ليه لأ.`, sol: R`**التوقع قبل التشغيل:**
+
+- (أ) السطر بيبدأ بنص بين تنصيص، فده expression mode: النص بيتطبع زي ما هو، ومفيش حاجة بتشتغل.
+- (ب) [[&]] بياخد النص **كله** كاسم أمر، بالـ [[ /x]] اللي جواه. ومفيش ملف اسمه كده، فخطأ [[is not recognized]].
+- (ج) المسار لوحده بين تنصيص، والـ argument لوحده بين تنصيص. الـ argument فيه مسافة، فـ PowerShell هيبعته للبرنامج جوه [["..."]] عشان يوصل كلمة واحدة.
+
+~~~powershell
+'--- (أ)'
+'.\programming projects\app\setup.cmd'
+'--- (ب)'
+try { & '.\programming projects\app\setup.cmd /x' } catch { $_.Exception.Message }
+'--- (ج)'
+& '.\programming projects\app\setup.cmd' '/x y'
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+--- (أ)
+.\programming projects\app\setup.cmd
+--- (ب)
+The term '.\programming projects\app\setup.cmd /x' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+--- (ج)
+setup ran with: "/x y"
+~~~
+
+في 5.1 نفس الناتج، والفرق الوحيد صياغة (ب): [[as the name of a cmdlet, function, script file, or operable program.]]
+
+**اللي تاخده:**
+
+- (أ) هي أخطر واحدة: مفيش خطأ خالص، والسكربت يكمل وانت فاكر إن البرنامج اشتغل.
+- في (ب) شوف الاسم في الرسالة: فيه [[ /x]] في آخره. يعني [[&]] اعتبر السطر كله اسم ملف. الـ arguments لازم تبقى **بره** النص.
+- في (ج) التنصيص المزدوج حول [["/x y"]] حطّه PowerShell نفسه وهو بيبني سطر الأوامر للبرنامج. ده الصح: من غيره البرنامج كان هيستلم argumentين [[/x]] و [[y]].` },
+            { lvl: 'تطبيق', t: R`صلّح السكربت ده اللي بيسطّب أداة: [[$setup = "C:\Users\Public\lab tools\setup.exe"; $setup /VERYSILENT; if ($?) { "installed" }]]. فيه ٣ مشاكل.`, done: R`لقيت: [[$setup /VERYSILENT]] قسمة مش تشغيل (محتاج [[&]] أو [[Start-Process]])، والـ installer GUI فلازم [[-Wait]]، و [[$?]] مش كفاية: الصح [[ExitCode]] يساوي 0. والنسخة الجديدة بتطبع [[installed]] بس لما الكود 0.`, sol: R`**المشاكل التلاتة:**
+
+1. [[$setup /VERYSILENT]]: السطر بيبدأ بمتغيّر، فده expression mode، و [[/]] قسمة. ودي مش مشكلة وقت التشغيل: PowerShell بيرفض الملف **كله** قبل ما يشغّل أي سطر ([[ParserError]]).
+2. الـ installer GUI، فحتى لو اتشغّل بـ [[&]]، PowerShell مش هيستناه، والسكربت هيكمل والتسطيب لسه شغّال.
+3. [[$?]] بيقول «نجح ولا لأ» بس، مش الكود. Inno Setup بيرجع أكواد مختلفة لأسباب مختلفة (الوثائق: 0 نجح، 2 أو 5 المستخدم لغى، 3 أو 4 خطأ، 8 محتاج restart)، وانت محتاج تعرف أنهي واحد. وكمان [[Start-Process]] من غير [[-Wait]] بيخلّي [[$?]] [[True]] أول ما البرنامج **يبدأ**.
+
+**جرّبت السطر الأصلي** في ملف لوحده (لأنه بيوقّف الملف كله)، و [[setup.cmd]] مكان [[setup.exe]]:
+
+~~~powershell
+Set-Content .\orig.ps1 '$setup = Join-Path $PWD "lab tools\setup.cmd"; $setup /VERYSILENT; if ($?) { "installed" }' -Encoding utf8
+pwsh -NoProfile -File .\orig.ps1
+"exit=$LASTEXITCODE"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7
+ParserError: C:\Users\student\lab\orig.ps1:1
+Line |
+   1 |  $setup = Join-Path $PWD "lab tools\setup.cmd"; $setup /VERYSILENT; if …
+     |                                                         ~
+     | You must provide a value expression following the '/' operator.
+
+exit=1
+~~~
+
+~~~text اتشغّل فعلًا · Windows PowerShell 5.1 (powershell -NoProfile -File .\orig.ps1)
+At C:\Users\student\lab\orig.ps1:1 char:56
++ $setup = Join-Path $PWD "lab tools\setup.cmd"; $setup /VERYSILENT; if ...
++                                                        ~
+You must provide a value expression following the '/' operator.
+At C:\Users\student\lab\orig.ps1:1 char:56
++ ... up = Join-Path $PWD "lab tools\setup.cmd"; $setup /VERYSILENT; if ($? ...
++                                                        ~~~~~~~~~~
+Unexpected token 'VERYSILENT' in expression or statement.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : ExpectedValueExpression
+ 
+exit=1
+~~~
+
+ولا كلمة [[installed]] ولا تشغيل: السطر الأول نفسه ([[$setup = ...]]) مااتنفذش.
+
+**وبالنسبة لـ [[$?]]،** قسته على [[fail.cmd]] (بيخرج بـ 3):
+
+~~~powershell
+$setup = Join-Path $PWD 'lab tools\fail.cmd'
+& $setup /VERYSILENT; "بعد & : $__bt$?=$?  LASTEXITCODE=$LASTEXITCODE"
+Start-Process -FilePath $setup -ArgumentList '/VERYSILENT' -NoNewWindow; "بعد Start-Process من غير -Wait: $__bt$?=$?"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+failing 
+بعد & : $?=False  LASTEXITCODE=3
+بعد Start-Process من غير -Wait: $?=True
+failing
+~~~
+
+[[$?]] بعد [[&]] قال [[False]] صح، بس من غير الرقم. وبعد [[Start-Process]] قال [[True]] والبرنامج لسه بيفشل بعده (السطر [[failing]] الأخير طلع **بعد** الرسالة).
+
+**النسخة المصلّحة** (اتجرّبت على [[setup.cmd]] اللي بيخرج بـ 0 و [[fail.cmd]] اللي بيخرج بـ 3):
+
+~~~powershell
+foreach ($f in 'setup.cmd', 'fail.cmd') {
+    $setup = Join-Path $PWD "lab tools\$f"
+    $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT' -Wait -PassThru -NoNewWindow
+    if ($p.ExitCode -eq 0) { 'installed' } else { "فشل: كود $($p.ExitCode)" }
+}
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+setup ran with: /VERYSILENT
+installed
+failing 
+فشل: كود 3
+~~~
+
+في السكربت الحقيقي غيّر [[$setup]] لـ [[C:\Users\Public\lab tools\setup.exe]] وشيل [[-NoNewWindow]] (الـ installer GUI أصلًا). [[-FilePath]] منفصل عن [[-ArgumentList]] فالمسافة مش مشكلة، و [[-Wait]] بيستنى، و [[-PassThru]] بيرجّع الـ object اللي فيه [[ExitCode]].` },
+            { lvl: 'تطبيق', t: R`ابني [[Install-Quiet]]: function بتاخد [[-Path]] (فيه مسافة عادي) و [[-Log]]، وبتشغّل installer Inno بالـ ٤ switches و [[/LOG]]، وترجّع [[ExitCode]]، وترمي خطأ واضح لو الملف مش موجود. جرّبها على [[setup.cmd]] و [[fail.cmd]] بتوع المعمل.`, done: R`على [[setup.cmd]] رجّعت 0 والـ arguments اللي اتطبعت فيها [[/LOG=]] بالمسار كامل، وعلى [[fail.cmd]] رجّعت 3، وعلى مسار غلط طلع خطأ فيه المسار نفسه قبل ما يشغّل حاجة.`, sol: R`~~~powershell Install-Quiet.ps1
+function Install-Quiet {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$Log
+    )
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "الـ installer مش موجود: '$Path'"
+    }
+    $full = (Resolve-Path -LiteralPath $Path).Path
+    # مش [IO.Path]::GetFullPath: ده بيحسب من فولدر البروسيس، مش من $PWD بتاع PowerShell
+    $logFull = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Log)
+    $argLine = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=$__bt"$logFull$__bt""
+    $p = Start-Process -FilePath $full -ArgumentList $argLine -Wait -PassThru -NoNewWindow
+    $p.ExitCode
+}
+~~~
+
+**سطر سطر:**
+
+- [[Test-Path -LiteralPath $Path -PathType Leaf]]: يتأكد إن الملف موجود وإنه ملف مش فولدر، **قبل** ما يشغّل حاجة. و [[-LiteralPath]] عشان لو في الاسم [[[ ]]] ميتفهمش wildcard.
+- [[throw "... '$Path'"]]: الرسالة فيها المسار نفسه بين تنصيص، فتشوف على طول لو فيه غلطة إملائية أو مسافة زيادة.
+- [[Resolve-Path]]: يحوّل [[.\programming projects\...]] لمسار كامل، عشان [[Start-Process]] ميعتمدش على الفولدر الحالي.
+- [[$Log]] مش لازم يكون موجود (الـ installer هو اللي هيعمله)، فـ [[Resolve-Path]] هيفشل عليه. عشان كده [[GetUnresolvedProviderPathFromPSPath]]: بيكمّل المسار من [[$PWD]] بتاع PowerShell من غير ما يشترط إن الملف موجود.
+- [[/LOG=$__bt"$logFull$__bt"]]: المسار بين تنصيص مزدوج جوه سطر الـ arguments، لأن [[my logs]] فيه مسافة. والـ backtick قبل [["]] بيحطه جوه النص.
+- [[-Wait -PassThru]] ثم [[$p.ExitCode]]: يستنى ويرجّع الكود.
+
+**فخ وقعت فيه وأنا بجرّب:** أول نسخة كانت [[[IO.Path]::GetFullPath($Log)]]. ودي .NET، بتكمّل المسار من الفولدر الحالي **للبروسيس**، مش من [[$PWD]] بتاع PowerShell (الاتنين بيختلفوا لما تعمل [[cd]] جوه PowerShell). فاللوج كان رايح لفولدر تاني خالص غير المعمل. القاعدة: أي مسار نسبي هتديه لـ .NET أو لبرنامج خارجي، كمّله الأول بأمر PowerShell.
+
+**الاستخدام في المعمل:**
+
+~~~powershell
+. .\Install-Quiet.ps1
+'--- setup.cmd'
+$code = Install-Quiet -Path '.\programming projects\app\setup.cmd' -Log '.\my logs\setup.log'
+"رجّعت: $code"
+'--- fail.cmd'
+$code = Install-Quiet -Path '.\programming projects\app\fail.cmd' -Log '.\my logs\fail.log'
+"رجّعت: $code"
+'--- مسار غلط'
+try { Install-Quiet -Path '.\programming projects\app\setupp.cmd' -Log '.\my logs\x.log' } catch { $_.Exception.Message }
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+--- setup.cmd
+setup ran with: /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG="C:\Users\student\lab\my logs\setup.log"
+رجّعت: 0
+--- fail.cmd
+failing 
+رجّعت: 3
+--- مسار غلط
+الـ installer مش موجود: '.\programming projects\app\setupp.cmd'
+~~~
+
+[[setup.cmd]] بيطبع الـ arguments اللي وصلته، فتشوف إن [[/LOG=]] وصل بالمسار كامل وبين تنصيص. و [[/SP-]] (من وثائق Inno Setup) بيلغي سؤال «This will install... Do you wish to continue?» اللي بيظهر قبل التسطيب. ده كله اتجرّب على [[.cmd]] بيقلّد الـ installer؛ مفيش installer Inno حقيقي اتسطّب.` },
+            { lvl: 'تحدي', t: R`قارن: اعمل [[a.iss]] بالعربي بـ [[-Encoding utf8]] و [[b.iss]] بـ [[utf8BOM]]، واقراهم في Windows PowerShell 5.1 بـ [[Get-Content]] من غير [[-Encoding]]. إيه اللي اتقري في كل واحد؟ وده بيقول إيه عن برامج ويندوز القديمة (زي compiler بتاع Inno)؟`, done: R`5.1 قرا [[b.iss]] صح، وقرا [[a.iss]] حروف غريبة (زي [[Ø£Ø¯Ø§Ø©]]) لأنه من غير BOM بيفترض ترميز ANSI، وكتبت إن البرامج القديمة على ويندوز بتعتمد على الـ BOM عشان تعرف إنه UTF-8.`, sol: R`~~~powershell
+Set-Content .\a.iss '[Setup]', 'AppName=أداة المعمل' -Encoding utf8
+Set-Content .\b.iss '[Setup]', 'AppName=أداة المعمل' -Encoding utf8BOM
+'--- أول bytes'
+foreach ($f in 'a.iss', 'b.iss') { '{0}: {1}' -f $f, (([IO.File]::ReadAllBytes("$PWD\$f")[0..3] | ForEach-Object { $_.ToString('X2') }) -join ' ') }
+'--- 5.1 بيقرا من غير -Encoding'
+powershell -NoProfile -Command "[Console]::OutputEncoding = [Text.Encoding]::UTF8; 'a.iss: ' + (Get-Content .\a.iss)[1]; 'b.iss: ' + (Get-Content .\b.iss)[1]"
+'--- نفس bytes الـ a.iss لو اتقرت بـ ANSI بتاع جهاز إنجليزي (1252) أو عربي (1256)'
+$bytes = [IO.File]::ReadAllBytes("$PWD\a.iss")
+'1252: ' + ([Text.Encoding]::GetEncoding(1252).GetString($bytes) -split "$__btr?$__btn")[1]
+'1256: ' + ([Text.Encoding]::GetEncoding(1256).GetString($bytes) -split "$__btr?$__btn")[1]
+"الـ ANSI code page بتاع الجهاز ده: $(powershell -NoProfile -Command '[Text.Encoding]::Default.CodePage')"
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 (والقراية التانية من جوه 5.1)
+--- أول bytes
+a.iss: 5B 53 65 74
+b.iss: EF BB BF 5B
+--- 5.1 بيقرا من غير -Encoding
+a.iss: AppName=أداة المعمل
+b.iss: AppName=أداة المعمل
+--- نفس bytes الـ a.iss لو اتقرت بـ ANSI بتاع جهاز إنجليزي (1252) أو عربي (1256)
+1252: AppName=Ø£Ø¯Ø§Ø© Ø§Ù„Ù…Ø¹Ù…Ù„
+1256: AppName=ط£ط¯ط§ط© ط§ظ„ظ…ط¹ظ…ظ„
+الـ ANSI code page بتاع الجهاز ده: 65001
+~~~
+
+**المفاجأة:** 5.1 قرا الاتنين صح على الجهاز ده. والسبب في آخر سطر: الـ ANSI code page بتاعه 65001، يعني UTF-8. ده بيحصل لما تكون علامة «Beta: Use Unicode UTF-8 for worldwide language support» متعلّمة في إعدادات اللغة. وده **مش** الوضع العادي.
+
+**على جهاز عادي** الـ ANSI code page بيبقى 1252 (ويندوز إنجليزي) أو 1256 (ويندوز عربي). 5.1 والبرامج القديمة، لما بتلاقي ملف من غير BOM، بتقراه بالـ code page ده. السطرين [[1252]] و [[1256]] فوق هما نفس bytes الملف [[a.iss]] مقرية بالطريقة دي:
+
+- [[Ø£Ø¯Ø§Ø©]] على جهاز إنجليزي.
+- [[ط£ط¯ط§ط©]] على جهاز عربي (حروف عربي، بس غلط).
+
+أما [[b.iss]] فأوله [[EF BB BF]]، فأي برنامج بيشوفها بيعرف إنه UTF-8 وبيقراه صح على أي جهاز.
+
+**اللي ده بيقوله عن البرامج القديمة:** البرنامج اللي بيقرا ملف من غير BOM بيخمّن الترميز من إعدادات الجهاز، فنفس الملف يطلع صح عندك وغلط عند غيرك. عشان كده وثائق Inno Setup بتطلب UTF-8 **مع BOM** لملفات [[.iss]] اللي فيها غير إنجليزي: الـ BOM بيشيل التخمين. ومتحكمش إن ملفك سليم من تجربة على جهازك لوحده.` },
+            { lvl: 'تحدي', t: R`دوّر بنفسك: من [[Get-Help about_Operators]] (قسم Call operator) و [[Get-Help about_Parsing]]، اكتب جملتين: إمتى PowerShell بيدخل argument mode وإمتى expression mode، ومثال لكل واحد من المعمل.`, done: R`كتبت إن السطر اللي أوله اسم أمر أو [[&]] أو [[.]] بيبقى argument mode، واللي أوله رقم أو نص بين تنصيص أو [[$]] بيبقى expression mode، ومثالين من المعمل بنتيجتهم.`, sol: R`**ملحوظة:** [[Get-Help about_Parsing]] و [[Get-Help about_Operators]] رجّعوا [[Get-Help could not find about_Parsing in a help file in this session.]] في النسختين، لأن الـ help مش متسطّب على الجهاز. [[Update-Help]] كان هيسطّبه، بس ده بيغيّر في الجهاز، فاتقرت الصفحتين نفسهم على learn.microsoft.com ([[Get-Help about_Parsing -Online]] بيفتحهم).
+
+**الجملتين (من about_Parsing):**
+
+1. PowerShell بيحاول يقرا السطر كـ **expression** الأول. لو أول حاجة نص بين تنصيص، أو رقم، أو متغيّر ([[$]])، أو operator، يفضل في expression mode: النص قيمة، و [[+]] و [[/]] و [[*]] حساب.
+2. لو أول حاجة اسم أمر (cmdlet أو function أو برنامج)، أو [[&]] أو [[.]] قبل القيمة، يدخل **argument mode**: كل كلمة مفصولة بمسافة argument، والكلام من غير تنصيص بيتعامل كنص.
+
+**المثالين من المعمل** (اتشغّلوا في 7.7 و 5.1 وطلعوا نفس الناتج):
+
+~~~powershell
+'--- expression mode (أول حاجة رقم أو نص أو $)'
+2 + 2
+'.\programming projects\app\setup.cmd'
+$x = 5; $x * 2
+'--- argument mode (أول حاجة اسم أمر أو & أو .)'
+Write-Output 2 + 2
+& '.\programming projects\app\setup.cmd' 2 + 2
+Write-Output $x * 2
+~~~
+
+~~~text اتشغّل فعلًا · PowerShell 7.7 و 5.1 (نفس الناتج)
+--- expression mode (أول حاجة رقم أو نص أو $)
+4
+.\programming projects\app\setup.cmd
+10
+--- argument mode (أول حاجة اسم أمر أو & أو .)
+2
++
+2
+setup ran with: 2 + 2
+5
+*
+2
+~~~
+
+- [[2 + 2]] لوحده حساب = 4. و [[Write-Output 2 + 2]] تلات arguments: [[2]] و [[+]] و [[2]].
+- النص بين تنصيص لوحده بيتطبع. وبـ [[&]] قدامه بيتشغّل، والـ [[2 + 2]] بعده وصلت للبرنامج نص.
+- [[$x]] جوه argument mode بيتحسب (5)، بس [[*]] بعده مبقاش ضرب.
+
+ده بالظبط اللي حصل في الدرس: [['...setup.cmd' /VERYSILENT]] بدأ بنص، فدخل expression mode، و [[/]] بقت قسمة. و [[&]] رجّع السطر لـ argument mode.` },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`New-Item -ItemType Directory 'programming projects\app' -Force | Out-Null
