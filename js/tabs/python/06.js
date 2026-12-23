@@ -685,7 +685,318 @@ services:
       - "127.0.0.1:5678:5678"
     volumes:
       - ./:/app`
-        }
+        },
+        {
+          cmd: "مسار ويندوز في string عادي",
+          title: "مسار ويندوز جوه string عادي في Python: \\r و \\n و \\t بيبقوا حروف تحكم من غير أي error، والملف اللي اتكتب فيه «recovery» بقى «ecovery» على سطرين. الدليل الوحيد SyntaxWarning بيظهر مرة واحدة، وتلاقي الـ CR الوحيد في ملف CRLF",
+          learn: R`تعرف إن [["D:\work\sketchapp\recovery\new_notes.txt"]] في Python بيبقى فيه [[\r]] (carriage return) و [[\n]] (سطر جديد) بجد، من غير error، وإن التحذير الوحيد ([[SyntaxWarning: "\w" is an invalid escape sequence]]) جاي من حرف **تاني** وبيظهر مرة واحدة بس (بعدها الـ [[.pyc]] بيتحفظ). تلاقي الضرر في الملف بـ [[cat -A]]، وتعرف ليه [[tr -cd '\r' | wc -c]] مبينفعش في ملف CRLF، وتدوّر على CR **مش وراه** LF (بـ [[grep -U]] في Git Bash، وبايثون على البايتات، و PowerShell). والحل: [[r"…"]] أو [[/]] أو [[pathlib]]، و [[-W error]] في الـ CI.`,
+          out: R`[['D:\\work\\sketchapp\recovery\new_notes.txt' 38]] بدل ٤٠ حرف، و [[cat -A]]: [[Backups go to D:\work\sketchapp^Mecovery^M$]] وبعده [[ew_notes.txt^M$]]. [[tr]] بيعدّ [[5]] لملف فيه [[4]] سطور، و [[grep -c $'\r.']] في Git Bash = [[0]] ومع [[-U]] = [[1]]. و [[python3 -W error -m py_compile notes.py]] = [[exit=1]].`,
+          desc: R`سكربت Python فيه مسار ويندوز مكتوب عادي: [[backup = "D:\work\sketchapp\recovery\new_notes.txt"]]، وبيكتبه في README. السكربت اشتغل، ومفيش error، وبعدين لقيت في الـ README على GitHub [[sketchappecovery]]، وكلمة اتقسمت على سطرين.
+1. **العَرَض:** نص في الملف ناقص حروف ومكسور على سطرين، والسكربت مطلعش أي error.
+2. **التضييق:** [[cat -A README.md]] بيبيّن الحروف المخفية: [[^M]] في نص السطر (CR) مكان الـ [[r]]. و [[repr(backup)]] في Python بيبيّن [[\r]] و [[\n]] جوه الـ string، وطوله ٣٨ مش ٤٠.
+3. **السبب:** في string عادي، [[\r]] و [[\n]] و [[\t]] escapes صح، فبايثون بيحوّلهم لحروف تحكم **من غير ما يقول**. التحذير الوحيد كان عن [[\w]] (escape مش معروف، فبيتساب زي ما هو)، وظهر مرة واحدة.
+4. **الحل:** [[r"D:\work\…"]] (raw string)، أو [["D:/work/…"]] (ويندوز فاهم [[/]])، أو [[pathlib]]. ولو بتعدّل بايتات: [[rb"…"]].
+5. **التأكيد:** [[repr()]] فيه [[\\]] بس، وأداة الـ CR الوحيد بتطلّع لستة فاضية، و [[python3 -W error -m py_compile]] بيعدّي.`,
+          example: R`python3 notes.py
+cat -A README.md
+tr -cd '\r' < README.md | wc -c
+grep -n -U $'\r.' README.md
+python3 find_cr.py README.md
+python3 -W error -m py_compile notes.py`,
+          lines: [
+            R`السكربت اللي فيه المسار الغلط: بيطبع [[repr]] والطول، وبيكتب الـ README بنهايات سطور ويندوز (CRLF).`,
+            R`[[cat -A]] بيبيّن كل حرف مخفي: [[^M]] = CR (byte 13)، و [[$]] = آخر السطر (LF). [[^M$]] في آخر كل سطر = CRLF طبيعي. [[^M]] **في النص** = المشكلة.`,
+            R`الطريقة الغلط للعدّ: [[tr -cd '\r']] بيشيل كل حاجة غير CR، و [[wc -c]] بيعدّهم. في ملف CRLF كل سطر فيه CR، فالرقم = عدد السطور + اللي زيادة. مش هتفرّق.`,
+            R`CR وراه أي حرف (مش آخر السطر): [[$'\r.']] = CR وبعده حرف. [[-n]] رقم السطر. [[-U]] ضروري في Git Bash: من غيره grep بتاع ويندوز بيشيل الـ CR قبل ما يدوّر، فبيرجع ولا حاجة.`,
+            R`نفس الفكرة بـ Python على البايتات: [[rb"\r(?!\n)"]] = CR مش وراه LF، ويطبع الملف والسطر والبايت وحواليه.`,
+            R`[[-W error]] بيحوّل أي warning لـ error. [[-m py_compile]] بيعمل compile للملف من غير ما يشغّله، فالـ [[SyntaxWarning]] بقى [[SyntaxError]] وكود خروج [[1]]. ده اللي يتحط في الـ CI.`,
+          ],
+          try: R`اكتب [[print(repr("D:\data\temp"))]] و [[print(len("D:\data\temp"))]]، وتوقّع قبل ما تشغّل. وبعدين اعمل [[settings.py]] فيه مسار زي ده واعمله import مرتين ورا بعض: التحذير ظهر كام مرة؟`,
+          pre: [{ to: "python/python3 - <<'PY'", why: R`أول مرة شفنا [[\U]] و [[\t]] في مسار (التمرين الأخير هناك)` }, { to: "python/breakpoint()", why: R`[[repr()]] وانت بتفحص قيمة` }, { to: "files/LF و CRLF", why: R`[[^M]] و CRLF وإزاي تشوفهم` }],
+          teach: R`## ١. المعمل: سكربت بيكتب مسار في README
+
+~~~python notes.py
+backup = "D:\work\sketchapp\recovery\new_notes.txt"
+print(repr(backup), len(backup))
+with open("README.md", "w", newline="\r\n") as f:
+    f.write("# Sketch App\n")
+    f.write(f"Backups go to {backup}\n")
+    f.write("Run it from the project folder.\n")
+~~~
+
+(الملف بيتكتب CRLF بـ [[newline="\r\n"]]، زي ملف اتعمل أو اتعمله checkout على ويندوز.)
+
+~~~text python3 notes.py   (Python 3.14)
+/w/notes.py:1: SyntaxWarning: "\w" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\w"? A raw string is also an option.
+  backup = "D:\work\sketchapp\recovery\new_notes.txt"
+'D:\\work\\sketchapp\recovery\new_notes.txt' 38
+~~~
+
+اقرا الـ [[repr]] حرف حرف:
+
+| المكتوب | اللي بايثون عمله | ليه |
+|---|---|---|
+| [[\w]] و [[\s]] | [[\\w]] و [[\\s]]: backslash وحرف | مش escape معروف، فبيتساب زي ما هو، **و [[\w]] بس طلّع تحذير** (أول واحد في السطر) |
+| [[\r]] | حرف CR واحد (byte 13) | escape معروف: carriage return |
+| [[\n]] | حرف LF واحد (byte 10) | escape معروف: سطر جديد |
+
+٤٠ حرف بقوا ٣٨: [[\r]] و [[\n]] كل واحد بقى حرف واحد. ومفيش ولا كلمة عن [[\r]] و [[\n]]: التحذير كان عن [[\w]]، ولو المسار كان [["D:\recovery\new"]] من غير أي حرف تاني، **مكانش فيه تحذير خالص**.
+
+والمسار ده لو بدأ بـ [[C:\Users]] كان هيقع على طول، لأن [[\U]] escape لحرف Unicode وبعده لازم ٨ أرقام hex:
+
+~~~text python3 users.py   (p = "C:\Users\dev\sketchapp")
+  File "/w/users.py", line 1
+    p = "C:\Users\dev\sketchapp"
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: (unicode error) 'unicodeescape' codec can't decode bytes in position 2-3: truncated \UXXXXXXXX escape
+~~~
+
+ده الحظ الحلو: بيقع. الحظ الوحش هو [[\r]] و [[\n]] و [[\t]] و [[\b]] و [[\f]] و [[\a]] و [[\v]] و [[\0]]: بيعدّوا ساكتين.
+
+## ٢. التحذير بيظهر مرة واحدة بس
+
+~~~python settings.py
+BACKUP = "D:\work\sketchapp\recovery"
+~~~
+
+~~~text
+$ python3 -c "import settings; print(repr(settings.BACKUP))"     # run 1
+/w/settings.py:1: SyntaxWarning: "\w" is an invalid escape sequence. ...
+'D:\\work\\sketchapp\recovery'
+$ python3 -c "import settings; print(repr(settings.BACKUP))"     # run 2
+'D:\\work\\sketchapp\recovery'
+$ ls __pycache__
+settings.cpython-314.pyc
+~~~
+
+التحذير بيطلع وقت الـ compile. أول import بيحفظ الناتج في [[__pycache__/*.pyc]]، والمرات الجاية بايثون بيقرا الـ [[.pyc]] ومبيعملش compile، فالتحذير مبيظهرش تاني. لو فاتك أول مرة (وسط ناتج كتير، أو في CI)، خلاص.
+
+## ٣. الضرر في الملف: [[cat -A]]
+
+~~~text cat -A README.md
+# Sketch App^M$
+Backups go to D:\work\sketchapp^Mecovery^M$
+ew_notes.txt^M$
+Run it from the project folder.^M$
+~~~
+
+- [[^M$]] آخر كل سطر = CRLF، طبيعي.
+- [[sketchapp^Mecovery]]: الـ [[\r]] بقى CR **في نص السطر**. المحررات والمتصفح بيرجعوا لأول السطر عنده أو بيخفوه، فبتشوف [[sketchappecovery]].
+- [[ew_notes.txt]] في سطر لوحده: الـ [[\n]] بقى سطر جديد بجد (والكتابة بـ [[newline="\r\n"]] خلّته CRLF كمان).
+
+## ٤. تلاقي CR الوحيد في ملف كله CR
+
+~~~text
+$ tr -cd '\r' < README.md | wc -c
+5
+$ wc -l < README.md
+4
+~~~
+
+٥ CR في ٤ سطور: ٤ نهايات سطور + ١ غلط. في ملف ١٠٠٠ سطر مش هتعرف هو فين. اللي محتاجه: CR **مش وراه** LF.
+
+~~~text Ubuntu 24.04 (docker)
+$ grep -c "$(printf '\r')." README.md
+1
+~~~
+
+~~~text Git Bash على ويندوز
+$ grep -c $'\r.' README.md
+0
+$ grep -c -U $'\r.' README.md
+1
+$ grep -n -U $'\r.' README.md | cat -A
+2:Backups go to D:\work\sketchapp^Mecovery^M$
+~~~
+
+**فخ:** grep في Git Bash بيتعامل مع الـ CR بطريقة ويندوز (بيشيلها قبل ما يقارن)، فبيقول [[0]] وانت فاكر الملف سليم. [[-U]] ([[--binary]]، و [[grep --help]] بيقول «do not strip CR characters») بيخليه يشوف البايتات زي ما هي.
+
+وبايثون على البايتات، نفس النتيجة على أي نظام:
+
+~~~python find_cr.py
+import re, sys
+for name in sys.argv[1:]:
+    data = open(name, "rb").read()
+    for m in re.finditer(rb"\r(?!\n)", data):
+        line = data.count(b"\n", 0, m.start()) + 1
+        print(f"{name}:{line}: lone CR at byte {m.start()}: {data[max(0, m.start()-12):m.start()+12]!r}")
+~~~
+
+~~~text python3 find_cr.py README.md CLEAN.md
+README.md:2: lone CR at byte 45: b'rk\\sketchapp\recovery\r\new'
+~~~
+
+- [[open(name, "rb")]]: بايتات، فمفيش أي تحويل لنهايات السطور.
+- [[rb"\r(?!\n)"]]: الـ pattern نفسه [[rb]] (raw bytes): الـ [[\r]] هنا بيوصل لـ [[re]] كـ backslash و r، و [[re]] هو اللي بيفهمه CR. و [[(?!\n)]] = «مش وراه LF».
+- [[CLEAN.md]] (CRLF سليم) مطلعش منه حاجة.
+
+ومن PowerShell من غير Python:
+
+~~~text pwsh
+PS> $b = [IO.File]::ReadAllBytes("README.md"); for ($i = 0; $i -lt $b.Length; $i++) { if ($b[$i] -eq 13 -and ($i + 1 -ge $b.Length -or $b[$i + 1] -ne 10)) { "lone CR at byte $i" } }
+lone CR at byte 45
+~~~
+
+## ٥. الحل
+
+~~~python notes_fixed.py
+from pathlib import PureWindowsPath
+a = r"D:\work\sketchapp\recovery\new_notes.txt"
+b = "D:/work/sketchapp/recovery/new_notes.txt"
+c = PureWindowsPath("D:/", "work", "sketchapp", "recovery", "new_notes.txt")
+print(repr(a), len(a)); print(repr(b)); print(c)
+~~~
+
+~~~text python3 notes_fixed.py
+'D:\\work\\sketchapp\\recovery\\new_notes.txt' 40
+'D:/work/sketchapp/recovery/new_notes.txt'
+D:\work\sketchapp\recovery\new_notes.txt
+~~~
+
+- [[r"…"]]: كل [[\]] بيفضل [[\]]. ٤٠ حرف. (raw string مينفعش يخلص بـ [[\]] واحد: [[r"D:\work\"]] غلطة.)
+- [[/]]: ويندوز و Python على ويندوز فاهمين [[/]] في المسارات. أبسط حل.
+- [[PureWindowsPath]] (أو [[Path]] على ويندوز): بتبني المسار من أجزاء ومحدش بيكتب [[\]] أصلًا. و [[Pure]] عشان نجرّبها على لينكس.
+- ولو بتدوّر وتبدّل جوه بايتات ملف: [[rb"…"]]، نفس الفخ بالظبط في [[b"…"]].
+
+## ٦. المنع: التحذير يبقى error
+
+~~~text
+$ python3 -W error -m py_compile notes.py; echo "exit=$?"
+  File "notes.py", line 1
+    backup = "D:\work\sketchapp\recovery\new_notes.txt"
+                ^^
+SyntaxError: "\w" is an invalid escape sequence. Did you mean "\\w"? A raw string is also an option.
+exit=1
+$ python3 -W error -m py_compile notes_fixed.py; echo "exit=$?"
+exit=0
+~~~
+
+خطوة في الـ CI بتعمل ده على كل ملفات المشروع بتمسك أي escape غريب. بس متمسكش [[\r]] و [[\n]] لوحدهم (مش غلط في نظر بايثون)، عشان كده أداة صغيرة بتدوّر على مسار ويندوز في string مش raw (التمرين الرابع).
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[\\]] في كل حتة ([["D:\\work\\…"]]) | بيشتغل، بس أي [[\]] واحد هتنساه يرجّع نفس المشكلة. [[r""]] أو [[/]] أأمن |
+| تعدّ الـ CR بـ [[tr -cd]] و [[wc -c]] | في ملف CRLF الرقم مالوش معنى |
+| [[grep $'\r']] في Git Bash من غير [[-U]] | بيقول [[0]] والملف بايظ |
+| تصلّح الـ README بالإيد | الحروف ([[r]] و [[n]]) ضاعت. صلّح السكربت وشغّله تاني |`,
+          deep: {
+            why: R`الـ string العادي في Python بيترجم escapes: backslash وبعده حرف معروف بيبقى حرف واحد تاني. ومسارات ويندوز مليانة backslash، وأسامي فولدرات كتير بتبدأ بـ [[r]] و [[n]] و [[t]] و [[b]] و [[f]] (recovery و new و temp و backup و files). اللي مش معروف ([[\w]] و [[\d]]) بقى بيطلّع [[SyntaxWarning]] من 3.12 (قبلها [[DeprecationWarning]] مخفي)، واللي معروف مبيطلّعش حاجة لأنه مش غلط في نظر اللغة.`,
+            how: R`(١) [[repr()]] للقيمة: لو شفت [[\r]] أو [[\n]] أو [[\t]] من غير [[\\]] قبلها، دي حروف تحكم. (٢) [[len()]]: أقل من المتوقع. (٣) في الملف: [[cat -A]]، و CR مش وراه LF بـ [[grep -U $'\r.']] أو [[rb"\r(?!\n)"]]. (٤) صلّح الـ string ([[r""]] أو [[/]] أو [[pathlib]]) وشغّل السكربت تاني عشان يكتب الملف صح. (٥) [[-W error]] في الـ CI.`,
+            when: R`أي مسار ويندوز مكتوب في كود Python (إعدادات، سكربت نسخ احتياطي، أداة بتكتب README أو log)، أو regex فيه [[\d]] و [[\w]] في string عادي، أو ملف نصه فيه كلمة ناقصة أول حرف أو مقسومة على سطرين.`,
+            mistakes: R`- «مفيش error» = صح.
+- تدوّر على التحذير تاني بعد أول تشغيل (مش هيظهر، الـ [[.pyc]] اتحفظ).
+- تعدّ الـ CR في ملف CRLF.
+- [[grep]] في Git Bash من غير [[-U]] على CR.
+- [[r"D:\work\"]] (raw بينتهي بـ backslash).
+- تصلّح الملف الناتج وتسيب السكربت.`,
+          },
+          sol: R`اتجرّب بـ Python 3.14.11 في container (Alpine)، و [[grep]] على CR في [[ubuntu:24.04]] (GNU) و [[alpine:3.20]] (busybox)، و [[cat -A]] و [[grep]] و [[tr]] في نفس الـ container وفي Git Bash على ويندوز 11 (grep 3.12)، و PowerShell 7.7.1 للبايتات. نص [[SyntaxWarning]] بيختلف شوية في نسخ أقدم من 3.14 (من الوثائق: 3.12 أول نسخة بقى فيها [[SyntaxWarning]]).`,
+          ref: [
+            { t: "Python: string and bytes literals (escape sequences, raw strings)", url: "https://docs.python.org/3/reference/lexical_analysis.html#string-and-bytes-literals" },
+            { t: "Python 3.12: invalid escapes now SyntaxWarning", url: "https://docs.python.org/3/whatsnew/3.12.html#other-language-changes" },
+            { t: "pathlib: PureWindowsPath", url: "https://docs.python.org/3/library/pathlib.html#pathlib.PureWindowsPath" },
+            { t: "Python -W option", url: "https://docs.python.org/3/using/cmdline.html#cmdoption-W" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[a = "D:\work\new"]] و [[b = "D:\data\temp"]]. اكتب قبل ما تشغّل: [[repr]] كل واحد وطوله، وكام تحذير هيطلع وعن أنهي حرف.`, done: R`توقعت [['D:\\work\new' 10]] و [['D:\\data\temp' 11]] وتحذيرين: [[\w]] و [[\d]].`, sol: R`~~~python guess.py
+a = "D:\work\new"
+b = "D:\data\temp"
+print(repr(a), len(a))
+print(repr(b), len(b))
+~~~
+
+~~~text الناتج
+/w/guess.py:1: SyntaxWarning: "\w" is an invalid escape sequence. ...
+  a = "D:\work\new"
+/w/guess.py:2: SyntaxWarning: "\d" is an invalid escape sequence. ...
+  b = "D:\data\temp"
+'D:\\work\new' 10
+'D:\\data\temp' 11
+~~~
+
+- [[\w]] و [[\d]] مش escapes، فبيفضلوا backslash وحرف (و [[repr]] بيكتب الـ backslash [[\\]]) وبيطلّعوا تحذير.
+- [[\n]] و [[\t]] escapes صح: حرف واحد لكل واحد، **ومن غير تحذير**. [["D:\work\new"]] ١١ حرف مكتوبين بقوا ١٠.
+- الغلطة الشائعة: تفتكر التحذير عن المشكلة. هو عن حرف تاني، والمشكلة ساكتة.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** على Git Bash، [[grep -c $'\r.' README.md]] قال [[0]] والملف فيه CR في نص سطر. لاقي من [[grep --help]] الخيار اللي يحل ده، وجرّبه، وقول ليه بيحصل.`, done: R`لقيت [[-U, --binary]]، و [[grep -c -U $'\r.' README.md]] بقى [[1]].`, sol: R`~~~bash
+grep --help | grep -i -- "-U"
+grep -c $'\r.' README.md
+grep -c -U $'\r.' README.md
+grep -n -U $'\r.' README.md | cat -A
+~~~
+
+~~~text الناتج (Git Bash، grep 3.12)
+0
+1
+2:Backups go to D:\work\sketchapp^Mecovery^M$
+~~~
+
+~~~text grep --help | grep -i -- "-U"
+  -U, --binary              do not strip CR characters at EOL (MSDOS/Windows)
+~~~
+
+- grep المبني لويندوز بيشيل الـ CR قبل المقارنة، فالـ pattern اللي فيه CR مالقاش حاجة. [[-U]] بيقوله يسيب البايتات زي ما هي.
+- على Ubuntu (GNU grep) [[-U]] ملوش تأثير: [[1]] بيه ومن غيره. بس grep بتاع busybox (Alpine) مبيعرفهوش: [[grep: unrecognized option: U]]. فـ [[-U]] للـ Git Bash، وفي سكربت لازم يشتغل في كل حتة استخدم [[find_cr.py]] أو PowerShell على البايتات.
+- الغلطة الشائعة: [[0]] = «الملف سليم».` },
+            { lvl: 'تطبيق', t: R`**ابني:** خطوة CI بتفشل لو أي ملف [[.py]] فيه escape غريب، بأمر واحد على المشروع كله، وجرّبها على [[notes.py]] (تفشل) و [[notes_fixed.py]] (تعدّي).`, done: R`[[notes.py]]: [[SyntaxError: "\w" is an invalid escape sequence]] و [[exit=1]]، و [[notes_fixed.py]]: [[exit=0]].`, sol: R`~~~bash
+python3 -W error -m py_compile notes.py; echo "exit=$?"
+python3 -W error -m py_compile notes_fixed.py; echo "exit=$?"
+# for the whole project:
+python3 -W error -m compileall -q -f .
+~~~
+
+~~~text الناتج
+  File "notes.py", line 1
+    backup = "D:\work\sketchapp\recovery\new_notes.txt"
+                ^^
+SyntaxError: "\w" is an invalid escape sequence. Did you mean "\\w"? A raw string is also an option.
+exit=1
+exit=0
+~~~
+
+- [[-W error]]: أي warning بيبقى exception، فالتحذير اللي كان بيعدّي بقى بيوقف.
+- [[py_compile]] بيعمل compile بس، مبيشغّلش السكربت، فآمن في الـ CI.
+- [[compileall -f]]: كل الملفات، و [[-f]] بيعيد الـ compile حتى لو فيه [[.pyc]] (وإلا التحذير مش هيظهر، زي القسم ٢).
+- حدود الطريقة: [["D:\recovery\new"]] لوحده مفيهوش escape غريب، فمش هيتمسك. التمرين الجاي بيقفل الفتحة دي.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[winpaths.py FILE…]] بتقرا الكود بـ [[tokenize]] (مش regex على النص كله)، وتطلّع كل string **مش raw** فيه شكل مسار ويندوز ([[X:\]]) وفيه escape حقيقي ([[\r]] و [[\n]] و [[\t]]…)، بالملف والسطر، وتخرج بـ [[1]] لو لقت.`, done: R`على [[notes.py]] و [[guess.py]] بتطلّع ٣ سطور و [[exit=1]]، وعلى [[notes_fixed.py]] مفيش حاجة و [[exit=0]].`, sol: R`~~~python winpaths.py
+"""winpaths.py FILE...: flag Windows paths in normal (non-raw) strings that contain real escapes."""
+import io, re, sys, tokenize
+ESC = re.compile(r"\\[abfnrtv0-7xNuU]")   # escapes Python turns into something else
+DRIVE = re.compile(r"[A-Za-z]:\\")
+bad = 0
+for name in sys.argv[1:]:
+    with open(name, "rb") as f:
+        for tok in tokenize.tokenize(f.readline):
+            if tok.type != tokenize.STRING:
+                continue
+            prefix = re.match(r"[A-Za-z]*", tok.string).group().lower()
+            if "r" in prefix:
+                continue
+            if DRIVE.search(tok.string) and ESC.search(tok.string):
+                bad += 1
+                print(f"{name}:{tok.start[0]}: {tok.string}  <- use r\"...\" or /")
+sys.exit(1 if bad else 0)
+~~~
+
+~~~text الناتج
+$ python3 winpaths.py notes.py guess.py notes_fixed.py find_cr.py; echo "exit=$?"
+notes.py:1: "D:\work\sketchapp\recovery\new_notes.txt"  <- use r"..." or /
+guess.py:1: "D:\work\new"  <- use r"..." or /
+guess.py:2: "D:\data\temp"  <- use r"..." or /
+exit=1
+$ python3 winpaths.py notes_fixed.py; echo "exit=$?"
+exit=0
+~~~
+
+- [[tokenize]] بيدّيك كل string في الكود **زي ما هو مكتوب** (بالـ backslash)، فبتشوف [[\r]] كحرفين قبل ما بايثون يحوّلها. regex على الملف كله كان هيمسك تعليقات ونصوص مش strings.
+- البادئة ([[r]] و [[b]] و [[rb]] و [[f]]): لو فيها [[r]] نتخطاه، الـ raw آمن.
+- [[ESC]] الحروف اللي بايثون بيحوّلها فعلًا. [[\w]] مش منهم (ده شغل [[-W error]]).
+- [[find_cr.py]] مطلعش: [[rb"\r(?!\n)"]] raw.
+- [[tokenize]] مبيعملش compile للملفات اللي بيفحصها، فمفيش [[SyntaxWarning]] بيطلع منها وسط الناتج.
+- حدّ معروف: f-strings في 3.12+ بتتقسّم لـ tokens تانية ([[FSTRING_START]])، فمش بتتفحص هنا. وسّعها لو مشروعك بيكتب مسارات في f-strings.` },
+          ],
+        },
       ]
     }
 ]);

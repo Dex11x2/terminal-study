@@ -1863,6 +1863,555 @@ bash -c 'T=; : "$__{T:?empty}"; echo after' 2>&1; echo "exit=$?"
 bash -c 'T=$(mktemp -d)'; bash -c 'echo "now: [$T]"'`, expect: [R`after`, R`exit=0`, R`exit=9`, R`T: empty`, R`exit=127`, R`now: []`] },
           ],
         },
+        {
+          cmd: "سكربت تعديل وقف والنص شكله مطابق",
+          title: "سكربت تعديل جماعي وقف في النص بـ AssertionError على فقرة عربي «منسوخة بالظبط»: ملف اتكتب وملف لأ، والفرق شدّة واحدة (U+0651) العين مبتشوفهاش. تكمّل من غير ما تبوّظ اللي اتكتب، وتكشف الحرف المخفي، وتكتب السكربت يا كله يا ولا حاجة",
+          learn: R`لما سكربت تعديل يقع في النص: تعرف من الـ traceback أنهي ملف، ومن [[git status]] و [[grep -c]] إن اللي قبله **اتكتب** فعلًا (السكربت مش ذري)، فمتشغّلوش تاني على عماه. تدوّر بكلمة قصيرة بدل الفقرة، وتطلّع السطر الحقيقي بـ [[grep -n]] و [[sed -n 'Np']]، وتكشف الحرف المخفي بـ [[od -An -tx1]] أو [[unicodedata.name]]: شدّة (U+0651) حرف مستقل، والـ normalization ([[NFC]]) مبيشيلهاش. وتعرف فخ الـ locale في Git Bash ([[.]] بيطابق byte، و [[$'\u0651']] مبيتحوّلش). والسكربت الجديد: يقرا ويتحقق من كل الملفات الأول، ويكتب بعدها، ويتخطى اللي اتعدّل.`,
+          out: R`[[edited lessons/lesson1.md]] وبعده [[AssertionError: ('lessons/lesson2.md', 0)]]، و [[git status]]: [[ M lessons/lesson1.md]]. والكلمة: [[تعدله 5]] حروف و [[تعدّله 6]] وفيها [[U+0651 ARABIC SHADDA]]، و [[NFC]]: [[False]]. والسكربت الجديد: [[nothing written:]] و [[found OLD 0 times (want 1)]] من غير ما يلمس حاجة، وبعد التصليح [[edited]] ×٣ ثم [[skip … (already edited)]] ×٣.`,
+          desc: R`سكربت Python بيبدّل جملة في كل دروس فولدر. اشتغل على أول ملف، ووقع على التاني بـ [[AssertionError ... 0]]، مع إن الجملة في التاني «هي هي» بالعين.
+1. **العَرَض:** [[edited lessons/lesson1.md]] وبعده [[AssertionError: ('lessons/lesson2.md', 0)]]: الجملة متلقتش ولا مرة.
+2. **التضييق:** (أ) [[git status]]: [[lesson1.md]] **اتعدّل**، يعني السكربت مش ذري، ولو شغّلته تاني هيقع عند [[lesson1]] نفسه. (ب) دوّر بكلمتين بس ([[grep -n "افتح الملف"]]) بدل الجملة كلها، فتلاقي السطر. (ج) [[sed -n '6p']] يطلّع النص الحقيقي، وحرف حرف ([[od]] أو [[unicodedata]]) يبان الفرق: **شدّة** في [[تعدّله]].
+3. **السبب:** الشدّة حرف Unicode مستقل (U+0651)، مش شكل للحرف. الجملة في السكربت من غيرها والملف بيها، فالـ bytes مختلفة. والعين وأغلب الخطوط بيخلّوها صغيرة جدًا، والـ normalization مبيشيلهاش.
+4. **الحل:** عدّل الملف ده بالنص المقروء **منه** (مش المكتوب من الذاكرة)، وكمّل.
+5. **المنع:** السكربت يقرا ويتحقق من كل الملفات الأول ([[count == 1]] لكل ملف)، ولو أي ملف فشل ميكتبش ولا ملف، وكل ملف اتعدّل قبل كده يتخطاه.`,
+          example: R`python3 edit.py
+git status --short
+grep -c "تعدله افتح" lessons/*.md
+grep -n "افتح الملف" lessons/lesson2.md
+sed -n '6p' lessons/lesson2.md
+grep -o "تعد.له" lessons/lesson2.md | od -An -tx1
+python3 reveal.py "تعدله" "$(grep -o 'تعد[^ ]*له' lessons/lesson2.md)"
+python3 edit2.py`,
+          lines: [
+            R`السكربت القديم: بيلف على الملفات، ولكل ملف يتأكد ويكتب على طول. وقع على التاني.`,
+            R`[[--short]]: سطر لكل ملف. [[ M]] = متتبّع واتعدّل. ده اللي بيقولك إن الوقوع جه **بعد** ما ملفات اتكتبت.`,
+            R`[[grep -c]] على كل ملف: كام سطر فيه الجملة القديمة. [[lesson1]] [[0]] (اتعدّل خلاص)، و [[lesson2]] [[0]] (مكانتش فيه أصلًا بالشكل ده)، و [[lesson3]] [[1]] (لسه).`,
+            R`كلمتين بس من آخر الجملة، اللي أقل احتمال يكون فيهم فرق. [[-n]] رقم السطر.`,
+            R`[[sed -n '6p']] = اطبع السطر ٦ بس. ده النص زي ما هو في الملف، مش زي ما انت فاكره.`,
+            R`[[grep -o "تعد.له"]] = الكلمة لوحدها (والـ [[.]] أي حرف واحد في النص)، و [[od -An -tx1]] بايتاتها بالـ hex من غير عناوين. كل حرف عربي = بايتين، و [[d9 91]] هو الشدّة.`,
+            R`[[reveal.py]] بيطبع لكل كلمة طولها وكل حرف برقمه واسمه الرسمي في Unicode. [[$(grep -o …)]] بيجيب الكلمة من الملف نفسه، مش منك.`,
+            R`السكربت الجديد: يتحقق من الكل الأول، وميكتبش ولا ملف لو فيه مشكلة.`,
+          ],
+          try: R`اعمل الـ ٣ ملفات وشغّل [[edit.py]]، وبعد ما يقع جرّب تشغّله تاني من غير ما تعمل حاجة: هيقع فين المرة دي؟ وبعدين [[git checkout -- lessons]] وجرّب [[edit2.py]].`,
+          pre: [{ to: "python/مسار ويندوز في string عادي", why: R`نفس الفكرة: حرف مخفي في نص «شكله صح»، و [[repr()]]` }, { to: "files/LF و CRLF", why: R`الحروف اللي مبتتشافش في الملفات` }, "bash/sed"],
+          teach: R`## ١. المعمل: ٣ دروس وسكربت تعديل
+
+~~~text lessons/
+lesson1.md   ... لو عايز تعدله افتح الملف في المحرر.
+lesson2.md   ... لو عايز تعدّله افتح الملف في المحرر.     (السطر ٦)
+lesson3.md   ... لو عايز تعدله افتح الملف في المحرر.
+~~~
+
+~~~python edit.py
+import pathlib
+OLD = "لو عايز تعدله افتح الملف في المحرر."
+NEW = "لو عايز تعدّل الملف، افتحه في المحرر واحفظ."
+for p in sorted(pathlib.Path("lessons").glob("*.md")):
+    t = p.read_text(encoding="utf-8")
+    assert OLD in t, (str(p), t.count(OLD))
+    p.write_text(t.replace(OLD, NEW), encoding="utf-8")
+    print("edited", p)
+~~~
+
+الفولدر تحت git ومتعمله commit. شغّل:
+
+~~~text python3 edit.py
+edited lessons/lesson1.md
+Traceback (most recent call last):
+  File "/w/edit.py", line 6, in <module>
+    assert OLD in t, (str(p), t.count(OLD))
+           ^^^^^^^^
+AssertionError: ('lessons/lesson2.md', 0)
+~~~
+
+## ٢. قبل أي حاجة: إيه اللي اتكتب؟
+
+~~~text
+$ git status --short
+ M lessons/lesson1.md
+$ grep -c "تعدله افتح" lessons/*.md
+lessons/lesson1.md:0
+lessons/lesson2.md:0
+lessons/lesson3.md:1
+~~~
+
+- [[lesson1]] **اتكتب**. السكربت بيكتب كل ملف أول ما يخلّصه، فالوقوع في التاني سايب الأول متعدّل والتالت لا.
+- لو شغّلت [[edit.py]] تاني زي ما هو: هيقع على [[lesson1]] (الجملة القديمة مبقتش فيه). ولو «صلّحت» الـ assert وشلته: هيعدّي [[lesson2]] من غير تعديل ومحدش هيعرف.
+- [[git]] هنا هو اللي بيخليك تشوف ده في ثانية، وترجع لو احتجت ([[git checkout -- lessons]]). شغّل أي تعديل جماعي على ملفات متعملها commit.
+
+## ٣. دوّر بكلمة قصيرة، واقرا النص الحقيقي
+
+~~~text
+$ grep -n "افتح الملف" lessons/lesson2.md
+6:لو عايز تعدّله افتح الملف في المحرر.
+$ sed -n '6p' lessons/lesson2.md
+لو عايز تعدّله افتح الملف في المحرر.
+~~~
+
+الجملة الكاملة متلقتش، وكلمتين منها لقيوا السطر. يبقى الفرق في حتة تانية من الجملة. قارن حرف حرف:
+
+~~~python reveal.py
+import sys, unicodedata
+for word in sys.argv[1:]:
+    print(word, len(word))
+    for c in word:
+        print(f"  U+{ord(c):04X} {unicodedata.name(c)}")
+~~~
+
+~~~text python3 reveal.py "تعدله" "$(grep -o 'تعد[^ ]*له' lessons/lesson2.md)"
+تعدله 5
+  U+062A ARABIC LETTER TEH
+  U+0639 ARABIC LETTER AIN
+  U+062F ARABIC LETTER DAL
+  U+0644 ARABIC LETTER LAM
+  U+0647 ARABIC LETTER HEH
+تعدّله 6
+  U+062A ARABIC LETTER TEH
+  U+0639 ARABIC LETTER AIN
+  U+062F ARABIC LETTER DAL
+  U+0651 ARABIC SHADDA
+  U+0644 ARABIC LETTER LAM
+  U+0647 ARABIC LETTER HEH
+~~~
+
+- [[U+0651 ARABIC SHADDA]]: حرف كامل لوحده بين الدال واللام. الكلمة ٦ حروف مش ٥.
+- [[grep -o 'تعد[^ ]*له']]: الكلمة زي ما هي في الملف، أي حاجة بين [[تعد]] و [[له]] من غير مسافة. كده مش انت اللي بتكتبها.
+
+ومن غير Python:
+
+~~~text
+$ grep -o "تعد.له" lessons/lesson2.md | od -An -tx1
+ d8 aa d8 b9 d8 af d9 91 d9 84 d9 87 0a
+~~~
+
+كل حرف عربي في UTF-8 = بايتين: [[d8 aa]] ت، [[d8 b9]] ع، [[d8 af]] د، **[[d9 91]] الشدّة**، [[d9 84]] ل، [[d9 87]] ه، و [[0a]] آخر السطر.
+
+## ٤. الـ normalization مش هيحلها
+
+~~~text
+$ python3 -c 'import unicodedata as u; a="تعدله"; b="تعدّله"; print(u.normalize("NFC", b) == a, u.normalize("NFKC", b) == a, len(u.normalize("NFD", b)))'
+False False 6
+~~~
+
+[[NFC]] و [[NFKC]] بيوحّدوا **طرق كتابة نفس الحرف** (زي [[é]] حرف واحد أو [[e]] + علامة). الشدّة مش طريقة كتابة للام، دي حرف زيادة بمعنى، فبتفضل. لو عايز تقارن من غير تشكيل خالص لازم تشيله بإيدك (التمرين التالت)، وده قرار: [[تعدّله]] و [[تعدله]] كلمة واحدة في العامية، بس في نص تاني الشدّة بتفرق المعنى.
+
+## ٥. فخ الـ locale في Git Bash
+
+~~~text Git Bash من غير LANG (echo "$LANG" فاضي)
+$ grep -c "تعد.له" lessons/lesson2.md
+0
+$ grep -n $'\u0651' lessons/*.md
+grep: warning: stray \ before u
+~~~
+
+~~~text LC_ALL=C.UTF-8 bash
+$ grep -n $'\u0651' lessons/*.md
+lessons/lesson2.md:6:لو عايز تعدّله افتح الملف في المحرر.
+$ grep -c "تعد.له" lessons/lesson2.md
+1
+~~~
+
+- من غير locale UTF-8، [[grep]] بيشوف بايتات: [[.]] = بايت واحد، والشدّة بايتين، فمطابقتش.
+- و [[$'\u0651']] في bash بيتحوّل لحرف بس لو الـ locale UTF-8. غير كده بيفضل [[\u0651]] نص، و [[grep]] بيشتكي من الـ [[\]].
+- **إمتى بيحصل:** شباك Git Bash العادي login shell وبيظبط [[LANG=en_US.UTF-8]]، وفيه الاتنين اشتغلوا ([[1]]). الفخ في shell مش login: [[bash script.sh]] من PowerShell أو من أداة أو CI، وده اللي كان عندنا. اتأكد بـ [[echo "$LANG"]]: لو فاضي، الفخ موجود.
+- الحل: [[export LC_ALL=C.UTF-8]] في أول السكربت (سطر لوحده قبل الـ [[grep]]؛ جربناها واشتغلت). وفي [[docker]] (Alpine و Ubuntu) الكلام ده اشتغل من غير إعداد.
+
+## ٦. صلّح الملف ده بالنص بتاعه، وكمّل
+
+~~~python
+import pathlib
+p = pathlib.Path("lessons/lesson2.md"); t = p.read_text(encoding="utf-8")
+old2 = "لو عايز تعدّله افتح الملف في المحرر."
+assert t.count(old2) == 1
+p.write_text(t.replace(old2, "لو عايز تعدله افتح الملف في المحرر."), encoding="utf-8")
+~~~
+
+[[old2]] منسوخ من ناتج [[sed -n '6p']]، مش متكتب من الذاكرة. (هنا وحّدنا الجملة مع الباقي، فالسكربت الكبير يمشي عليها. أو تحط الشكلين في السكربت.)
+
+## ٧. السكربت يا كله يا ولا حاجة
+
+~~~python edit2.py
+"""edit2.py: replace OLD with NEW in every lesson, all files or none."""
+import pathlib, sys
+OLD = "لو عايز تعدله افتح الملف في المحرر."
+NEW = "لو عايز تعدّل الملف، افتحه في المحرر واحفظ."
+plan, problems = [], []
+for p in sorted(pathlib.Path("lessons").glob("*.md")):
+    t = p.read_text(encoding="utf-8")
+    if NEW in t and OLD not in t:
+        print(f"skip {p} (already edited)")
+        continue
+    n = t.count(OLD)
+    if n != 1:
+        problems.append(f"{p}: found OLD {n} times (want 1)")
+        continue
+    plan.append((p, t.replace(OLD, NEW)))
+if problems:
+    print("nothing written:", *problems, sep="\n  ", file=sys.stderr)
+    sys.exit(1)
+for p, new_text in plan:
+    p.write_text(new_text, encoding="utf-8")
+    print("edited", p)
+~~~
+
+~~~text
+$ git checkout -q -- lessons; python3 edit2.py; echo "exit=$?"; git status --short
+nothing written:
+  lessons/lesson2.md: found OLD 0 times (want 1)
+exit=1
+                                   (git status: فاضي، ولا ملف اتلمس)
+$ # ... after fixing lesson2 (section 6):
+$ python3 edit2.py; echo "exit=$?"
+edited lessons/lesson1.md
+edited lessons/lesson2.md
+edited lessons/lesson3.md
+exit=0
+$ python3 edit2.py; echo "exit=$?"
+skip lessons/lesson1.md (already edited)
+skip lessons/lesson2.md (already edited)
+skip lessons/lesson3.md (already edited)
+exit=0
+~~~
+
+- مرحلتين: الأولى بتقرا وتتحقق وتجهّز النص الجديد في الذاكرة ([[plan]])، والتانية بتكتب. أي مشكلة في الأولى = ولا ملف اتكتب.
+- [[n != 1]] مش [[OLD not in t]]: لو الجملة موجودة مرتين، يمكن واحدة منهم مش المقصودة. السكربت يقف بدل ما يبدّل الاتنين.
+- كل المشاكل مع بعض في رسالة واحدة، مش أول واحدة بس.
+- [[skip … (already edited)]]: تشغيله تاني آمن.
+- لسه فيه لحظة صغيرة في المرحلة التانية (الكهربا قطعت بين ملفين). لملفات مهمة: اكتب كل ملف في ملف مؤقت جنبه وبعدين [[os.replace]]، و git بيرجّعك في الحالتين.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تشيل الـ [[assert]] | [[lesson2]] هيعدّي من غير تعديل، ومحدش هيعرف |
+| تشغّل [[edit.py]] تاني | هيقع على [[lesson1]] اللي اتعدّل |
+| [[unicodedata.normalize]] على الاتنين | الشدّة مبتتشالش بالـ normalization |
+| تنسخ الجملة من السكربت للملف بعينك | نفس الغلطة اللي عملت المشكلة: العين مبتشوفش الشدّة |`,
+          deep: {
+            why: R`في Unicode، التشكيل العربي (الشدّة والفتحة وغيرهم) حروف مستقلة بتتكتب بعد الحرف، وبتترسم فوقه أو تحته. فـ [[تعدّله]] و [[تعدله]] نصّين مختلفين بايت ببايت، وأي مقارنة ([[in]]، [[replace]]، [[grep]]) بتشوفهم مختلفين. والعين مبتلاحظش لأن الخط بيرسمها صغيرة، وناس كتير بتكتبها وناس لأ. والسكربت اللي بيكتب أول بأول بيسيبك في حالة نص ونص لما يقع.`,
+            how: R`(١) الـ traceback: أنهي ملف. (٢) [[git status]] و [[grep -c]]: إيه اللي اتكتب قبله. متشغّلش تاني. (٣) دوّر بجزء صغير، و [[sed -n 'Np']] للنص الحقيقي. (٤) قارن حرف حرف: [[od -An -tx1]] أو [[unicodedata.name]] أو [[repr()]]. (٥) عدّل الملف ده بنصه هو. (٦) السكربت يتحقق من الكل قبل ما يكتب، و [[count == 1]]، ويتخطى اللي اتعدّل.`,
+            when: R`أي تعديل جماعي على نصوص عربي (دروس، ترجمات، ملفات إعدادات فيها عربي)، أو [[grep]] و [[sed]] على كلمة عربي «موجودة» ومش لاقيها، أو بيانات من مصدرين واحد بتشكيل وواحد من غير.`,
+            mistakes: R`- تشغّل السكربت تاني بعد ما يقع.
+- تشيل الـ assert عشان «يعدّي».
+- تكتب النص اللي بتدوّر عليه من الذاكرة بدل ما تنسخه من الملف.
+- تدوّر بالجملة كلها بدل جزء صغير.
+- تفتكر الـ normalization بيشيل التشكيل.
+- [[grep]] على عربي في Git Bash من غير locale UTF-8.`,
+          },
+          sol: R`اتجرّب في container (Alpine، Python 3.14.11، git، grep و od بتوع busybox) بمعمل git بـ [[HOME]] و [[GIT_CONFIG_GLOBAL]] مؤقتين، و [[grep]] و [[od]] كمان في Git Bash على ويندوز 11 بالـ locale الافتراضي ومع [[LC_ALL=C.UTF-8]]. الملفات والجمل مخترعة.`,
+          ref: [
+            { t: "Unicode: Arabic block (U+0651 ARABIC SHADDA)", url: "https://www.unicode.org/charts/PDF/U0600.pdf" },
+            { t: "Python unicodedata (name, normalize)", url: "https://docs.python.org/3/library/unicodedata.html" },
+            { t: "Unicode Normalization Forms (UAX #15)", url: "https://unicode.org/reports/tr15/" },
+            { t: "GNU grep: environment variables (LC_ALL)", url: "https://www.gnu.org/software/grep/manual/grep.html#Environment-Variables" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** بعد ما [[edit.py]] وقع على [[lesson2]]، شغّلته تاني زي ما هو. هيطبع إيه؟ ولو شلت الـ [[assert]] وشغّلته؟`, done: R`قلت: التانية هتقع على [[lesson1]] بـ [[0]]، والتالتة هتطبع [[edited]] للتلاتة و [[lesson2]] متعدّلش.`, sol: R`~~~text الناتج (تشغيل تاني من غير ما تعمل حاجة)
+Traceback (most recent call last):
+  File "/w/edit.py", line 6, in <module>
+    assert OLD in t, (str(p), t.count(OLD))
+           ^^^^^^^^
+AssertionError: ('lessons/lesson1.md', 0)
+~~~
+
+- [[lesson1]] اتعدّل في التشغيل الأول، فالجملة القديمة مبقتش فيه، والسكربت وقع عليه المرة دي، قبل ما يوصل لـ [[lesson2]] أصلًا.
+- ومن غير الـ assert: [[replace]] على نص مفيهوش الجملة مبيعملش حاجة ومبيشتكيش، فالسكربت هيطبع [[edited]] للتلاتة، و [[lesson2]] زي ما هو. أسوأ من الوقوع: كذب.
+- الدرس: السكربت اللي بيكتب أول بأول لازم يعرف يتعامل مع «اتعدّل قبل كده» (زي [[skip]] في [[edit2.py]]).` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من غير Python: اطلع الكلمة اللي فيها الفرق من [[lesson2.md]] وبايتاتها بالـ hex، وقول أنهي بايتين هما الحرف الزيادة.`, done: R`[[grep -o "تعد.له" lessons/lesson2.md | od -An -tx1]] طلّع [[d8 aa d8 b9 d8 af d9 91 d9 84 d9 87 0a]]، و [[d9 91]] = الشدّة.`, sol: R`~~~bash
+grep -o "تعد.له" lessons/lesson2.md | od -An -tx1
+printf 'تعدله\n' | od -An -tx1
+~~~
+
+~~~text الناتج
+ d8 aa d8 b9 d8 af d9 91 d9 84 d9 87 0a
+ d8 aa d8 b9 d8 af d9 84 d9 87 0a
+~~~
+
+- التاني (من غير شدّة) أقصر بـ ٢ بايت، والفرق [[d9 91]] بين الدال ([[d8 af]]) واللام ([[d9 84]]). ده U+0651 في UTF-8.
+- [[-An]] = من غير عمود العناوين، و [[-tx1]] = كل بايت لوحده بالـ hex.
+- في Git Bash: لازم [[LC_ALL=C.UTF-8]]، وإلا [[.]] بيطابق بايت واحد و [[grep -o]] مبيلاقيش الكلمة.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[same_but_marks.py A B]] بيقول لو نصّين مختلفين **بس في التشكيل** (الشدّة والفتحة والضمة والكسرة والسكون والتنوين، U+064B..U+0652)، ويطبع كل علامة زيادة بمكانها واسمها.`, done: R`[[same_but_marks.py "تعدله" "تعدّله"]] بيطبع [[only diacritics differ]] و [[B[3] U+0651 ARABIC SHADDA]]، و [[تعدله]] مع [[تعدلها]] بيطبع [[different text]].`, sol: R`~~~python same_but_marks.py
+import sys, unicodedata
+MARKS = {chr(c) for c in range(0x064B, 0x0653)}
+a, b = sys.argv[1], sys.argv[2]
+strip = lambda s: "".join(c for c in s if c not in MARKS)
+if a == b:
+    print("identical")
+elif strip(a) == strip(b):
+    print("only diacritics differ")
+    for name, s in (("A", a), ("B", b)):
+        for i, c in enumerate(s):
+            if c in MARKS:
+                print(f"  {name}[{i}] U+{ord(c):04X} {unicodedata.name(c)}")
+else:
+    print("different text")
+~~~
+
+~~~text الناتج
+$ python3 same_but_marks.py "تعدله" "تعدّله"
+only diacritics differ
+  B[3] U+0651 ARABIC SHADDA
+$ python3 same_but_marks.py "تعدله" "تعدلها"
+different text
+$ python3 same_but_marks.py "كتب" "كَتَبَ"
+only diacritics differ
+  B[1] U+064E ARABIC FATHA
+  B[3] U+064E ARABIC FATHA
+  B[5] U+064E ARABIC FATHA
+~~~
+
+- [[range(0x064B, 0x0653)]]: من فتحتين (U+064B) لحد السكون (U+0652). الـ range في Python مبيشملش الآخر، عشان كده [[0x0653]].
+- [[strip]] بتشيل العلامات بس، والحروف تفضل.
+- ده أداة **تشخيص**: بتقولك الفرق فين. متستخدمهاش عشان «تتجاهل» التشكيل في التعديل نفسه من غير ما تقرر.` },
+            { lvl: 'تحدي', t: R`**refactor:** [[edit.py]] حوّله لـ [[edit2.py]]: يتحقق من كل الملفات الأول ([[count == 1]] بالظبط)، ولو أي ملف فشل ميكتبش ولا ملف ويطبع كل المشاكل مع بعض ويخرج بـ [[1]]، والملف اللي فيه الجملة الجديدة بس يتخطاه. أثبت بـ [[git status]] إن الفشل مالمسش حاجة، وشغّله مرتين بعد التصليح.`, done: R`الفشل: [[nothing written:]] و [[found OLD 0 times (want 1)]] و [[exit=1]] و [[git status]] فاضي. بعد التصليح: [[edited]] ×٣ وبعدين [[skip]] ×٣ و [[git diff --stat]]: [[3 files changed, 3 insertions(+), 3 deletions(-)]].`, sol: R`الكود هو [[edit2.py]] في القسم ٧ من الشرح.
+
+~~~text الناتج
+$ git checkout -q -- lessons; python3 edit2.py; echo "exit=$?"; git status --short
+nothing written:
+  lessons/lesson2.md: found OLD 0 times (want 1)
+exit=1
+$ # fix lesson2 from its own text (section 6), then:
+$ python3 edit2.py; echo "exit=$?"
+edited lessons/lesson1.md
+edited lessons/lesson2.md
+edited lessons/lesson3.md
+exit=0
+$ python3 edit2.py; echo "exit=$?"
+skip lessons/lesson1.md (already edited)
+skip lessons/lesson2.md (already edited)
+skip lessons/lesson3.md (already edited)
+exit=0
+$ git diff --stat | tail -1
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+~~~
+
+- [[git status --short]] بعد الفشل طلع فاضي: ده الإثبات إن مفيش ملف اتلمس.
+- [[plan]] فيه النص الجديد لكل ملف جاهز في الذاكرة، فالمرحلة التانية مفيهاش أي قرار، كتابة بس.
+- [[print(..., sep="\n  ")]] بيطبع كل مشكلة في سطر.
+- الغلطة الشائعة: تحط الـ [[skip]] بعد [[count]]، فالملف اللي اتعدّل يتحسب مشكلة ([[0 times]]) والتشغيل التاني يفشل.` },
+          ],
+        },
+        {
+          cmd: "تحديث ملف بيانات: نزّل وتحقق وبدّل",
+          title: "سكربت بيحدّث ملف بيانات من مصدر بره (قاعدة دول، أسعار، قايمة): ينزّل لملف مؤقت، ويتأكد إن الجديد سليم قبل ما يلمس القديم، ويبدّل بـ mv في الآخر. وتختبر فشله من غير ما تبوّظ النت: curl مزيّف في PATH بيكتب صفحة HTML مكان البيانات",
+          learn: R`تكتب سكربت «تحقق ثم بدّل»: [[set -euo pipefail]]، و [[curl -fsSL --retry 3 -o "$DEST.download"]] (و [[-f]] يخلّي 404 فشل)، و [[trap 'rm -f "$TMP"' EXIT]]، وبرنامج يفتح الملف الجديد ويسأله سؤال إجابته معروفة، و [[mv -f]] في الآخر بس (تبديل ذري على نفس الـ filesystem). وتختبر طريق الفشل بـ [[curl]] مزيّف في فولدر قبل [[PATH]]، وتثبت بـ [[md5sum]] قبل وبعد إن القديم متلمسش. وتعرف إن سكربت CRLF بيقع على لينكس بـ [[set: pipefail^M: invalid option name]] و [[bash -n]] مبيمسكوش، والحل [[*.sh text eol=lf]] في [[.gitattributes]].`,
+          out: R`بالـ curl المزيّف: [[SyntaxError: Unexpected token '<', "<html><bod"... is not valid JSON]] و [[exit=1]] و [[md5sum]] قبل وبعد [[e6be777d…]] هو هو، ومفيش [[geo.json.download]] فاضل. 404: [[curl: (22) The requested URL returned error: 404]]. النجاح: [[valid: 2026-12 2 ranges]] و [[updated data/geo.json]]. و CRLF على Ubuntu: [[set: pipefail^M: invalid option name]] و [[bash -n exit=0]].`,
+          desc: R`عندك ملف بيانات بيتحدّث من مصدر بره كل أسبوع (قاعدة IP → دولة، جدول أسعار، قايمة). السكربت الساذج: [[curl -o data/geo.json URL]]. لو المصدر رجّع صفحة غلط (502، صفحة login، نص فاضي)، الملف الشغّال اتكتب فوقه بزبالة، والتطبيق وقع.
+1. **نزّل لملف مؤقت جنبه:** [[curl -fsSL --retry 3 -o "$DEST.download"]]. [[-f]] = أي HTTP error يبقى فشل (من غيرها صفحة الـ 404 بتتحفظ عادي).
+2. **اتحقق:** برنامج يفتح الملف الجديد ويسأله سؤال إجابته معروفة (رينج معروف = دولة معروفة). لو فشل، السكربت يخرج والقديم زي ما هو.
+3. **بدّل في الآخر:** [[mv -f "$TMP" "$DEST"]]. على نفس الـ filesystem ده rename واحد: اللي بيقرا الملف بيشوف القديم كله أو الجديد كله، مش نصّه.
+4. **نضّف:** [[trap 'rm -f "$TMP"' EXIT]] يمسح المؤقت في أي حالة.
+5. **اختبر الفشل:** [[curl]] مزيّف في [[fakebin/]] بيكتب HTML مكان [[-o]]، و [[PATH="$PWD/fakebin:$PATH" bash update.sh]]. و [[md5sum]] قبل وبعد.
+6. **على السيرفر:** السكربت لازم LF ([[.gitattributes]])، و cron الـ PATH بتاعه فقير.`,
+          example: R`md5sum data/geo.json
+PATH="$PWD/fakebin:$PATH" bash update.sh; echo "exit=$?"
+md5sum data/geo.json
+GEO_URL=http://127.0.0.1:3412/nope.json bash update.sh; echo "exit=$?"
+bash update.sh
+printf '*.sh text eol=lf\n' >> .gitattributes`,
+          lines: [
+            R`بصمة الملف الشغّال قبل أي حاجة، عشان تقارن بعدين.`,
+            R`[[PATH="$PWD/fakebin:$PATH"]] للأمر ده بس: الشيل بيدوّر على [[curl]] في [[fakebin]] الأول، فبيلاقي المزيّف. السكربت نفسه متغيّرش.`,
+            R`نفس البصمة = الملف القديم متلمسش رغم الفشل.`,
+            R`[[GEO_URL]] متغير بيغيّر المصدر لرابط مش موجود: [[curl -f]] بيفشل بـ 22.`,
+            R`التشغيل العادي على المصدر الحقيقي (في المعمل: سيرفر Node صغير على 3412).`,
+            R`[[.gitattributes]]: أي [[.sh]] يتعمله checkout بـ LF حتى على ويندوز بـ [[core.autocrlf=true]].`,
+          ],
+          try: R`غيّر الـ curl المزيّف بحيث يكتب JSON سليم بس **ناقص** الرينج المعروف، وشوف إن التحقق مسكه. وبعدين شيل [[-f]] من [[curl]] وجرّب الرابط الغلط: إيه اللي اتحفظ؟`,
+          pre: [{ to: "bash/curl -w '%{http_code}'", why: R`أكواد الرد وخيارات [[curl]]` }, { to: "bash/sed -i في Git Bash وملفات CRLF", why: R`CRLF في السكربتات على ويندوز` }, { to: "diag/cron مشتغلش", why: R`PATH بتاع cron واللوج` }],
+          teach: R`## ١. المعمل
+
+~~~text data/geo.json   (الشغّال: نسخة نوفمبر)
+{"version":"2026-11","ranges":[{"from":"10.0.0.0","to":"10.255.255.255","country":"ZZ"}]}
+~~~
+
+والمصدر سيرفر Node صغير على [[3412]] بيقدّم نسخة ديسمبر (رينجين). الأسامي والرينجات مخترعة.
+
+~~~bash update.sh
+#!/usr/bin/env bash
+# update.sh: refresh data/geo.json from the source, but only if the new file is valid
+set -euo pipefail
+URL=$__{GEO_URL:-http://127.0.0.1:3412/geo.json}
+DEST=data/geo.json
+TMP="$DEST.download"
+trap 'rm -f "$TMP"' EXIT
+curl -fsSL --retry 3 -o "$TMP" "$URL"
+node -e '
+  const db = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const hit = db.ranges.find(r => r.from === "10.0.0.0");
+  if (!hit || hit.country !== "ZZ") throw new Error("known range missing");
+  console.log("valid:", db.version, db.ranges.length, "ranges");
+' "$TMP"
+mv -f "$TMP" "$DEST"
+echo "updated $DEST"
+~~~
+
+- [[set -euo pipefail]]: أي أمر يفشل يوقف السكربت ([[-e]])، ومتغير مش متعرّف غلطة ([[-u]])، وفشل أي جزء في pipe يبقى فشل ([[pipefail]]).
+- [[$__{GEO_URL:-…}]]: لو [[GEO_URL]] متعرّف خده، وإلا الافتراضي. ده اللي بيخلّينا نختبر بمصدر تاني من غير ما نعدّل السكربت.
+- [[TMP="$DEST.download"]] في **نفس الفولدر**: عشان [[mv]] يبقى rename على نفس الـ filesystem (ذري). لو المؤقت في [[/tmp]] على partition تانية، [[mv]] بيبقى نسخ ومسح، وفيه لحظة الملف فيها نص مكتوب.
+- [[curl -f]] فشل على HTTP errors، [[-s]] ساكت، [[-S]] بس يطبع الغلط، [[-L]] يتبع redirect، [[--retry 3]] يعيد ٣ مرات على الأعطال المؤقتة.
+- التحقق: مش «الملف مش فاضي» بس. بيفتحه بنفس الطريقة اللي التطبيق هيفتحه بيها (هنا JSON) ويسأل عن رينج معروف إجابته [[ZZ]]. ملف بايظ أو ناقص يفشل هنا.
+- [[mv -f]] آخر سطر: مبيحصلش غير لو كل اللي قبله نجح.
+
+## ٢. اختبر الفشل من غير ما تبوّظ حاجة
+
+~~~bash fakebin/curl
+#!/usr/bin/env bash
+# fake curl: the server answered with an HTML error page, written where -o points
+while [ $# -gt 0 ]; do case $1 in -o) out=$2; shift;; esac; shift; done
+printf '<html><body>502 Bad Gateway</body></html>\n' > "$out"
+~~~
+
+~~~text Git Bash
+$ md5sum data/geo.json
+e6be777d8da8f51894b63a93edbab7dc *data/geo.json
+$ PATH="$PWD/fakebin:$PATH" bash update.sh; echo "exit=$?"
+<anonymous_script>:1
+<html><body>502 Bad Gateway</body></html>
+^
+
+SyntaxError: Unexpected token '<', "<html><bod"... is not valid JSON
+    at JSON.parse (<anonymous>)
+exit=1
+$ md5sum data/geo.json
+e6be777d8da8f51894b63a93edbab7dc *data/geo.json
+$ ls data
+geo.json
+~~~
+
+- الـ curl المزيّف «نجح» (exit 0) وكتب HTML، بالظبط زي سيرفر بيرجّع صفحة غلط بكود 200. التحقق هو اللي مسكه.
+- البصمة هي هي: [[mv]] متنفذش، والقديم شغّال.
+- [[geo.json.download]] مش موجود: الـ [[trap]] مسحه.
+- المزيّف بيلف على الـ arguments ويلاقي اللي بعد [[-o]]، فبيكتب في المكان اللي السكربت مستنيه.
+
+ورابط مش موجود (curl الحقيقي):
+
+~~~text
+$ GEO_URL=http://127.0.0.1:3412/nope.json bash update.sh; echo "exit=$?"
+curl: (22) The requested URL returned error: 404
+exit=22
+~~~
+
+[[-f]] خلّى الـ 404 فشل، و [[set -e]] وقّف السكربت بكود [[curl]] نفسه.
+
+## ٣. النجاح
+
+~~~text
+$ bash update.sh; echo "exit=$?"
+valid: 2026-12 2 ranges
+updated data/geo.json
+exit=0
+$ md5sum data/geo.json
+a4276e40b8cbe5dfd4399d2acf5f900b *data/geo.json
+~~~
+
+## ٤. على السيرفر: LF، و cron
+
+السكربت ده لو اتعمله commit من ويندوز بـ [[core.autocrlf=true]] ممكن يوصل السيرفر CRLF. في Git Bash اشتغل عادي (bash بتاع ويندوز بيتجاهل الـ CR)، وعلى Ubuntu:
+
+~~~text docker run --rm ubuntu:24.04
+$ bash update-crlf.sh 2>&1 | head -1 | cat -A
+update-crlf.sh: line 3: set: pipefail^M: invalid option name$
+$ bash -n update-crlf.sh; echo "bash -n exit=$?"
+bash -n exit=0
+$ grep -c $'\r$' update-crlf.sh update.sh
+update-crlf.sh:16
+update.sh:0
+~~~
+
+- [[pipefail^M]]: الـ CR بقى جزء من الكلمة. ومن غير [[cat -A]] الرسالة بتبان [[set: pipefail: invalid option name]] وتحيّر.
+- [[bash -n]] (فحص الصياغة من غير تشغيل) قال [[0]]: الصياغة سليمة، المشكلة في القيم. فمتعتمدش عليه هنا؛ [[grep -c $'\r$']] هو اللي بيكشف.
+- الحل الدايم في الريبو: [[*.sh text eol=lf]] في [[.gitattributes]] (درس CRLF).
+
+و cron: الـ [[PATH]] بتاعه قصير ([[/usr/bin:/bin]])، فـ [[node]] المتسطّب بـ nvm مش هيتلاقي: [[node: command not found]]. حط الـ PATH في سطر الـ crontab، واللوج في فولدر موجود (درس «cron مشتغلش»):
+
+~~~text crontab -e
+PATH=/home/app/.nvm/versions/node/v22.11.0/bin:/usr/bin:/bin
+15 4 * * 1 cd /srv/shop && bash update.sh >> /srv/shop/logs/geo-update.log 2>&1
+~~~
+
+(سطر الـ crontab ده من الوثائق ومن الدرس اللي فوق، متجرّبش في المعمل ده.)
+
+## ٥. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[curl -o data/geo.json URL]] على طول | أي رد غلط بيكتب فوق الملف الشغّال |
+| [[curl]] من غير [[-f]] | صفحة الـ 404 بتتحفظ كأنها بيانات، و exit 0 |
+| تتأكد إن الملف «مش فاضي» بس | صفحة HTML مش فاضية |
+| المؤقت في [[/tmp]] | لو partition تانية، [[mv]] مش ذري |
+| تختبر الفشل بإنك تقفل النت أو تبوّظ المصدر | الـ curl المزيّف أسرع ومبيأثرش على حد |`,
+          deep: {
+            why: R`أي ملف التطبيق بيقراه وهو شغّال لازم يتبدّل مرة واحدة، من سليم لسليم. المصادر الخارجية بترجع حاجات غريبة (صفحة صيانة بكود 200، ملف نصه، JSON بشكل جديد)، والسكربت اللي بيكتب على طول بيحوّل عطل عندهم لعطل عندك. «نزّل، تحقق، بدّل» بيخلّي أسوأ حالة: الملف القديم يفضل.`,
+            how: R`(١) [[set -euo pipefail]] و [[trap 'rm -f "$TMP"' EXIT]]. (٢) [[curl -fsSL --retry 3 -o "$TMP"]] و [[$TMP]] في نفس فولدر الهدف. (٣) افتح [[$TMP]] بنفس طريقة التطبيق واسأل سؤال إجابته معروفة. (٤) [[mv -f "$TMP" "$DEST"]]. (٥) اختبار: curl مزيّف في [[PATH]] + [[md5sum]] قبل وبعد، ورابط غلط، والطريق السليم، والاختبار نفسه يتجرّب على نسخة من غير تحقق عشان تعرف إنه بيمسك. (٦) LF في [[.gitattributes]] و [[grep -c $'\r$']] قبل الرفع، و PATH في سطر الـ crontab، واللوج في فولدر موجود. ولو التحقق فشل في cron، الملف القديم شغّال والسطر في اللوج هو اللي هيقولك.`,
+            when: R`قواعد GeoIP، وأسعار العملات، وقوايم حظر، وملفات ترجمة من خدمة، وأي ملف cron بيحدّثه والتطبيق بيقراه.`,
+            mistakes: R`- تكتب على الملف الشغّال مباشرة.
+- [[curl]] من غير [[-f]].
+- تحقق ضعيف («الحجم أكبر من صفر»).
+- المؤقت على filesystem تاني.
+- متختبرش طريق الفشل أبدًا.
+- تثق في [[bash -n]] على سكربت CRLF.
+- تنسى PATH في cron.`,
+          },
+          sol: R`اتجرّب في Git Bash على ويندوز 11 (curl و md5sum و Node 24، والمصدر سيرفر Node على 3412)، والسكربت CRLF في [[docker run --rm ubuntu:24.04]]. سطر الـ crontab من الوثائق. الأسامي مخترعة؛ الحالة الأصلية كانت ملف [[.mmdb]] واتبدّل هنا بـ JSON عشان يتفتح من غير مكتبات.`,
+          ref: [
+            { t: "curl man page (-f, -S, -L, --retry)", url: "https://curl.se/docs/manpage.html" },
+            { t: "bash: set -e, -u, -o pipefail", url: "https://www.gnu.org/software/bash/manual/bash.html#The-Set-Builtin" },
+            { t: "rename(2): atomic replace on the same filesystem", url: "https://man7.org/linux/man-pages/man2/rename.2.html" },
+            { t: "gitattributes: eol", url: "https://git-scm.com/docs/gitattributes#_eol" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** لو شلت [[-f]] من [[curl]] وشغّلت بـ [[GEO_URL]] لرابط مش موجود: [[curl]] هيخرج بكام؟ والسكربت هيقف فين؟ والملف الشغّال؟`, done: R`قلت: [[curl]] بـ 0 ويكتب [[nf]] (صفحة الـ 404)، والتحقق يقع بـ [[SyntaxError]]، والملف الشغّال سليم.`, sol: R`~~~bash
+sed 's/curl -fsSL/curl -sSL/' update.sh > update-nof.sh
+GEO_URL=http://127.0.0.1:3412/nope.json bash update-nof.sh; echo "exit=$?"
+~~~
+
+~~~text الناتج
+SyntaxError: Unexpected token 'f', "nf" is not valid JSON
+exit=1
+~~~
+
+- من غير [[-f]]، [[curl]] شايف إنه نجح: السيرفر رد (بـ 404) وهو حفظ الرد. سيرفر المعمل بيرد [[nf]] (والـ parser قال [['f']] مش [['n']] لأن [[n]] ممكن تكون أول [[null]]، فوقع عند الحرف التاني).
+- التحقق هو خط الدفاع التاني ومسكها. بس الرسالة بقت عن JSON مش عن 404، فالتشخيص أصعب. [[-f]] بيخلّي الغلطة في مكانها الصح.` },
+            { lvl: 'تطبيق', t: R`**اكتب اختبار:** [[test-update.sh]] بيشغّل [[update.sh]] بالـ curl المزيّف ويفشل (exit 1) لو: السكربت خرج بـ 0، أو بصمة الملف اتغيّرت، أو فضل [[geo.json.download]]. ولو كله تمام يطبع [[PASS: failed safely]].`, done: R`[[PASS: failed safely]] و [[exit=0]]، وعلى نسخة من غير التحقق الاختبار يقول [[FAIL: … exited 0 on a bad download]].`, sol: R`~~~bash test-update.sh
+#!/usr/bin/env bash
+before=$(md5sum < data/geo.json)
+PATH="$PWD/fakebin:$PATH" bash update.sh >/dev/null 2>&1; code=$?
+after=$(md5sum < data/geo.json)
+[ "$code" -ne 0 ] || { echo "FAIL: update.sh exited 0 on a bad download"; exit 1; }
+[ "$before" = "$after" ] || { echo "FAIL: data/geo.json changed"; exit 1; }
+[ ! -e data/geo.json.download ] || { echo "FAIL: temp file left behind"; exit 1; }
+echo "PASS: failed safely"
+~~~
+
+~~~text الناتج
+$ bash test-update.sh; echo "exit=$?"
+PASS: failed safely
+exit=0
+$ sed '/node -e/,/"\$TMP"$/d' update.sh > update-nocheck.sh   # the same script without the check
+$ cp test-update.sh t2.sh; sed -i 's/update.sh/update-nocheck.sh/' t2.sh; bash t2.sh; echo "exit=$?"
+FAIL: update-nocheck.sh exited 0 on a bad download
+exit=1
+~~~
+
+- [[md5sum < file]] من stdin: الناتج من غير اسم الملف، فالمقارنة نص بنص.
+- التلات شروط هما وعد السكربت: يفشل، والقديم يفضل، ومفيش بواقي.
+- الاختبار التاني بيثبت إن الاختبار نفسه بيمسك الغلط (لو مكانش بيفشل على نسخة من غير تحقق، يبقى مبيختبرش حاجة).` },
+            { lvl: 'تحدي', t: R`**صلّح:** زميلك حط [[TMP=$(mktemp)]] بدل [[$DEST.download]]. السكربت شغّال. قوله في سطرين إيه اللي ممكن يبوظ على سيرفر حقيقي، وصلّحه بحيث المؤقت يفضل باسم عشوائي بس في نفس الفولدر.`, done: R`قلت إن [[/tmp]] ممكن يكون filesystem تاني فـ [[mv]] يبقى نسخ مش rename، وكتبت [[mktemp "$DEST.XXXXXX"]]، والسكربت لسه بيطبع [[updated data/geo.json]].`, sol: R`~~~bash
+TMP=$(mktemp "$DEST.XXXXXX")
+~~~
+
+~~~text الناتج (بعد التعديل)
+$ bash update.sh
+valid: 2026-12 2 ranges
+updated data/geo.json
+~~~
+
+- [[mktemp]] من غير مسار بيعمل الملف في [[/tmp]]. على سيرفرات كتير [[/tmp]] على [[tmpfs]] أو partition تانية، و [[mv]] بين filesystems = نسخ ثم مسح: فيه لحظة [[geo.json]] فيها نص مكتوب، والتطبيق ممكن يقراه.
+- [[mktemp "$DEST.XXXXXX"]]: اسم عشوائي ([[geo.json.a8Kq2Z]]) **في نفس الفولدر**، فتشغيلتين مع بعض مبيكتبوش في نفس المؤقت، و [[mv]] يفضل rename ذري.
+- الـ [[trap]] زي ما هو بيمسحه.` },
+          ],
+        },
       ]
     }
 ]);

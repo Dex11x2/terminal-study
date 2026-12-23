@@ -2288,6 +2288,570 @@ exit=1
 - لوج السيرفر الجديد بيقول ليه مقامش: [[EADDRINUSE]].` },
           ],
         },
+        {
+          cmd: "البرنامج معلّق ورا رسالة مخفية",
+          title: "البرنامج فتح وواقف ومفيش أي رسالة على الشاشة: Responding بيقول True، والسبب سؤال (MessageBox) مستخبي لأن الواجهة بترسم نفسها من غير ما تقف. تلاقي كل نوافذ البروسس بما فيها المخفية، وتقرا السؤال، وتعرف ليه مبيظهرش",
+          learn: R`تفرّق بين برنامج **واقف** ([[Responding = False]]) وبرنامج **مستني** حاجة ([[True]] والنافذة [[en=False]]). تعمل لستة بكل نوافذ البروسس بما فيها المخفية من PowerShell ([[EnumWindows]] و [[IsWindowVisible]] و [[IsWindowEnabled]] و [[GW_OWNER]] بـ [[Add-Type]])، وتعرف إن [[#32770]] هو class أي dialog في ويندوز، وتقرا نص السؤال من النوافذ اللي جواه. وتفهم السبب: ويندوز بيظهّر الـ dialog لما طابور رسايل البرنامج يفضى، وواجهة بتطلب رسم جديد في كل فريم عمرها ما بتفضى. والحل: السؤال جوه الواجهة نفسها.`,
+          out: R`[[responding: True]] و [[class=#32770 'Sketch Lab' vis=False en=True … [Button:&Yes | Button:&No | Static:Recover unsaved work?]] والنافذة الأساسية [[vis=True en=False]]، و [[CloseMainWindow: False]]، و [[cpu seconds in 2s: 1.27]]. ومن غير الرسم المستمر: [[vis=True]] و [[0.00]]، والسؤال جوه الواجهة: مفيش [[#32770]] و [[HasExited after 2s: True]].`,
+          desc: R`برنامج ديسكتوب (بتاعك أو بتختبره) فتح، والنافذة باينة بس ناقصة ومش بتستجيب للضغط، ومفيش أي رسالة على أي شاشة. في الحالة الأصلية كان برنامج رسم، ووقت الفتح بيسأل «ترجّع الشغل اللي متحفظش؟».
+1. **العَرَض:** النافذة باينة ومش بتقبل ضغط، ومفيش رسالة.
+2. **التضييق:** [[(Get-Process -Id N).Responding]] = [[True]]: البرنامج بيلف رسايله، مش واقف. [[CloseMainWindow()]] = [[False]] والبرنامج مقفلش: النافذة الأساسية disabled، وده شكل modal. لستة كل نوافذ البروسس **بما فيها المخفية**: [[class=#32770 … vis=False]] وجواها [[Recover unsaved work?]].
+3. **السبب:** الـ MessageBox بيتعمل مخفي، وويندوز بيظهّره أول ما طابور الرسايل يفضى. الواجهة بتطلب رسم جديد من جوه الرسم نفسه، فدايمًا فيه [[WM_PAINT]] مستني، والطابور عمره ما بيفضى، والسؤال مستخبي للأبد والبرنامج مستنيه.
+4. **الحل:** السؤال يبقى جوه الواجهة (panel أو modal بتاع مكتبة الواجهة) مش MessageBox، أو وقّف الرسم المستمر وانت بتسأل.
+5. **التأكيد:** نفس الـ probe: مفيش [[#32770]] مخفي، و [[CloseMainWindow]] بيقفل البرنامج.`,
+          example: R`# Windows (PowerShell):
+$p = Start-Process pwsh -ArgumentList '-NoProfile', '-File', '.\app.ps1', '-Mode', 'shown-busy' -PassThru
+(Get-Process -Id $p.Id).Responding
+$p.CloseMainWindow()
+Add-Type -TypeDefinition (Get-Content -Raw .\win32probe.cs)
+[WinProbe]::List($p.Id)
+$c1 = (Get-Process -Id $p.Id).CPU; Start-Sleep 2; (Get-Process -Id $p.Id).CPU - $c1
+Stop-Process -Id $p.Id`,
+          lines: [
+            R`شغّل البرنامج التجريبي في بروسس لوحده، و [[-PassThru]] يرجّع object البروسس عشان نعرف الـ [[Id]]. ([[-Mode shown-busy]] = بيسأل بعد ما النافذة تظهر، والواجهة بترسم من غير توقف.)`,
+            R`[[Responding]]: ويندوز بيبعت رسالة للنافذة الأساسية ويشوف ردت ولا لأ. [[True]] = البرنامج بيلف رسايله (ممكن جوه loop بتاع dialog)، [[False]] = واقف فعلًا (حسبة تقيلة أو deadlock).`,
+            R`[[CloseMainWindow()]] = زي ما تدوس X. لو رجّع [[False]] أو البرنامج مقفلش، النافذة الأساسية مش بتقبل أوامر: غالبًا فيه modal مفتوح.`,
+            R`[[Add-Type]] بيعمل compile لكود C# فيه دوال من [[user32.dll]]، والنوع [[WinProbe]] بيفضل موجود في الجلسة دي بس.`,
+            R`[[[WinProbe]::List($p.Id)]] = كل النوافذ اللي ليها عنوان وتبع البروسس ده: الـ class والعنوان و [[vis]] (باينة) و [[en]] (بتقبل input) والـ owner، ونص الأزرار والرسالة لو هي dialog.`,
+            R`[[CPU]] = ثواني المعالج اللي البروسس استهلكها لحد دلوقتي. الفرق في ثانيتين: [[1.27]] يعني بيرسم من غير توقف وهو «مستني»، و [[0.00]] يعني هادي.`,
+            R`اقفله بالـ PID بعد ما تخلّص (البرنامج التجريبي مفيهوش شغل يتحفظ).`,
+          ],
+          try: R`شغّل [[app.ps1]] بالأربع modes ([[load]] و [[shown]] و [[shown-busy]] و [[in-ui]]) وفي كل مرة [[probe.ps1]]. في أنهي واحدة السؤال اتخبى؟ وفي أنهي واحدة مفيش [[#32770]] خالص؟`,
+          pre: [{ to: "ps/PostMessage و PrintWindow", why: R`[[Add-Type]] لدوال [[user32]]، وصورة نافذة، و [[SetProcessDPIAware]] لصورة الشاشة كاملة` }, { to: "ps/UI Automation", why: R`تقرا وتدوس على عناصر نافذة من سكربت` }, "ps/Get-Process / Stop-Process"],
+          teach: R`## ١. المعمل: برنامج رسم صغير بيسأل وقت الفتح
+
+~~~powershell app.ps1
+# app.ps1: a tiny WinForms "sketch" app that asks a question at startup
+param([ValidateSet('load','shown','shown-busy','busy-paused','in-ui')][string]$Mode = 'load')
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$form = New-Object System.Windows.Forms.Form
+$form.Text = 'Sketch Lab'
+$form.Size = New-Object System.Drawing.Size(420, 260)
+$script:frames = 0
+$ask = { [void][System.Windows.Forms.MessageBox]::Show('Recover unsaved work?', 'Sketch Lab', 'YesNo') }
+$form.Add_Paint({
+  param($s, $e)
+  $script:frames++
+  $e.Graphics.DrawString("frame $script:frames", $form.Font, [System.Drawing.Brushes]::Black, 10, 10)
+  if ($Mode -in 'shown-busy','in-ui' -or ($Mode -eq 'busy-paused' -and -not $script:asking)) { $form.Invalidate() }   # ask for the next frame right away, like a UI that repaints every frame
+})
+if ($Mode -eq 'load') { $form.Add_Load($ask) }
+elseif ($Mode -eq 'busy-paused') {
+  $form.Add_Shown({ $form.BeginInvoke([Action]{ $script:asking = $true; & $ask; $script:asking = $false; $form.Invalidate() }) | Out-Null })
+}
+elseif ($Mode -eq 'in-ui') {
+  # the question lives inside the window: no native dialog, the app keeps drawing
+  $panel = New-Object System.Windows.Forms.Panel -Property @{ Dock = 'Bottom'; Height = 60; BackColor = 'LightYellow' }
+  $label = New-Object System.Windows.Forms.Label -Property @{ Text = 'Recover unsaved work?'; AutoSize = $true; Left = 10; Top = 20 }
+  $yes = New-Object System.Windows.Forms.Button -Property @{ Text = 'Yes'; Left = 220; Top = 15 }
+  $no = New-Object System.Windows.Forms.Button -Property @{ Text = 'No'; Left = 310; Top = 15 }
+  $yes.Add_Click({ $panel.Visible = $false }); $no.Add_Click({ $panel.Visible = $false })
+  $panel.Controls.AddRange(@($label, $yes, $no)); $form.Controls.Add($panel)
+}
+else { $form.Add_Shown({ $form.BeginInvoke([Action]{ & $ask }) | Out-Null }) }
+[System.Windows.Forms.Application]::Run($form)
+~~~
+
+- [[Add_Paint]]: كل مرة النافذة بترسم، بنكتب رقم الفريم. و [[$form.Invalidate()]] **جوه** الرسم = «ارسمني تاني على طول». ده بالظبط اللي بتعمله واجهات بترسم كل فريم (ألعاب، برامج رسم، مكتبات immediate-mode زي egui لما بتطلب repaint دايمًا).
+- [[load]]: السؤال قبل ما النافذة تظهر. [[shown]]: بعد ما تظهر، من غير رسم مستمر. [[shown-busy]]: بعد ما تظهر، والرسم مستمر (الحالة الأصلية). [[busy-paused]] و [[in-ui]]: الحلّين.
+- [[BeginInvoke]] في [[Shown]]: السؤال بيتعمل بعد ما الحدث يخلص، والنافذة باينة.
+
+## ٢. أداة الفحص: كل نوافذ البروسس، المخفية كمان
+
+~~~csharp win32probe.cs
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public static class WinProbe {
+  delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc cb, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, EnumProc cb, IntPtr l);
+  public static string Texts(IntPtr parent) {
+    var parts = new System.Collections.Generic.List<string>();
+    EnumChildWindows(parent, (h, l) => {
+      var c = new StringBuilder(64); GetClassName(h, c, 64);
+      var t = new StringBuilder(512); GetWindowText(h, t, 512);
+      if (t.Length > 0) parts.Add(c + ":" + t);
+      return true;
+    }, IntPtr.Zero);
+    return string.Join(" | ", parts);
+  }
+  public static string[] List(uint want) {
+    var rows = new System.Collections.Generic.List<string>();
+    EnumWindows((h, l) => {
+      uint pid; GetWindowThreadProcessId(h, out pid);
+      if (pid != want) return true;
+      var c = new StringBuilder(256); GetClassName(h, c, 256);
+      var t = new StringBuilder(256); GetWindowText(h, t, 256);
+      if (t.Length == 0 || c.ToString() == "IME" || c.ToString() == "MSCTFIME UI" || c.ToString().StartsWith("GDI+")) return true;   // skip helper windows
+      IntPtr owner = GetWindow(h, 4);                      // GW_OWNER
+      rows.Add(string.Format("0x{0:X} class={1} '{2}' vis={3} en={4} owner=0x{5:X}",
+        h.ToInt64(), c, t, IsWindowVisible(h), IsWindowEnabled(h), owner.ToInt64())
+        + (c.ToString() == "#32770" ? "  [" + Texts(h) + "]" : ""));
+      return true;
+    }, IntPtr.Zero);
+    return rows.ToArray();
+  }
+}
+~~~
+
+~~~powershell probe.ps1
+# probe.ps1 -Id PID: is it alive, and what windows does it own (hidden ones too)?
+param([Parameter(Mandatory)][int]$Id)
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32probe.cs")
+$p = Get-Process -Id $Id
+"responding: $($p.Responding)  main window: '$($p.MainWindowTitle)'"
+[WinProbe]::List($Id)
+~~~
+
+- [[EnumWindows]] بيلف على **كل** النوافذ الرئيسية في الجلسة، الباينة والمخفية. [[GetWindowThreadProcessId]] بيقول كل نافذة تبع أنهي بروسس، فبناخد بتاعة البروسس ده بس.
+- [[GetClassName]]: نوع النافذة. [[#32770]] = class الـ dialog في ويندوز (أي MessageBox أو «Save As» أو «Are you sure?»).
+- [[IsWindowVisible]] و [[IsWindowEnabled]]: باينة؟ بتقبل كيبورد وماوس؟ نافذة عليها modal بتبقى [[en=False]].
+- [[GetWindow(h, 4)]]: [[4]] = [[GW_OWNER]]، النافذة اللي الـ dialog تبعها.
+- [[EnumChildWindows]] على الـ dialog: الأزرار والنص اللي جواه، فتعرف السؤال من غير ما تشوفه.
+- بنشيل نوافذ مساعدة بتعملها ويندوز و .NET لكل بروسس ([[IME]] وغيرها) عشان اللستة تبقى مقروءة.
+
+## ٣. شغّل الحالات وقارن
+
+~~~powershell run.ps1
+param([string]$Mode = 'load', [string]$Exe = 'pwsh')
+$p = Start-Process $Exe -ArgumentList '-NoProfile', '-File', "$PSScriptRoot\app.ps1", '-Mode', $Mode -PassThru
+Start-Sleep 4
+"mode=$Mode ($Exe)"
+& "$PSScriptRoot\probe.ps1" -Id $p.Id
+"CloseMainWindow: $($p.CloseMainWindow())"; Start-Sleep 2; $p.Refresh()
+"HasExited after 2s: $($p.HasExited)"
+if (-not $p.HasExited) { Stop-Process -Id $p.Id }
+~~~
+
+بيشغّل البرنامج، ويستنى ٤ ثواني، ويفحص، ويجرّب يقفله بلطف، ولو مقفلش يقفله بالـ PID.
+
+~~~text pwsh -NoProfile -File run.ps1 -Mode load
+responding: True  main window: 'Sketch Lab'
+0x8600BE class=#32770 'Sketch Lab' vis=True en=True owner=0x0
+0x660A1C class=WindowsForms10.Window.8.app.0.3fcdd41_r3_ad1 'Sketch Lab' vis=False en=True owner=0x0
+~~~
+
+السؤال **باين** (النافذة نفسها لسه متعملهاش show). يعني «السؤال قبل ما النافذة تظهر» مش هو السبب لوحده.
+
+~~~text -Mode shown
+0x508C2 class=#32770 'Sketch Lab' vis=True en=True owner=0x10409E8
+0x10409E8 class=WindowsForms10.Window.8.app.0.3fcdd41_r3_ad1 'Sketch Lab' vis=True en=False owner=0x0
+~~~
+
+باين برضه. والنافذة الأساسية [[en=False]]: ده شكل الـ modal الطبيعي.
+
+~~~text -Mode shown-busy   (الحالة الأصلية)
+responding: True  main window: 'Sketch Lab'
+0x7E089C class=#32770 'Sketch Lab' vis=False en=True owner=0x8C0272  [Button:&Yes | Button:&No | Static:Recover unsaved work?]
+0x8C0272 class=WindowsForms10.Window.8.app.0.1090351_r3_ad1 'Sketch Lab' vis=True en=False owner=0x0
+CloseMainWindow: False
+HasExited after 2s: False
+~~~
+
+- الـ dialog موجود، و **[[vis=False]]**، وجواه السؤال.
+- النافذة الأساسية [[en=False]]: مش هتقبل ضغط لحد ما حد يجاوب سؤال مش باين.
+- [[owner]] مظبوط (الـ dialog تبع النافذة الأساسية)، ومع ذلك مخفي. يعني «ادّيله owner» مش الحل.
+- [[Responding: True]]: لو كنت وقفت عند [[Responding]] كنت هتقول «البرنامج شغال».
+- نفس النتيجة في powershell 5.1.
+
+## ٤. ليه مخفي؟ اقيس
+
+~~~powershell rescue.ps1
+param([string]$Mode = 'shown-busy')
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32probe.cs")
+Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int cmd);'
+$p = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PSScriptRoot\app.ps1", '-Mode', $Mode -PassThru
+Start-Sleep 4
+$c1 = (Get-Process -Id $p.Id).CPU; Start-Sleep 2; $c2 = (Get-Process -Id $p.Id).CPU
+"mode=$Mode  cpu seconds in 2s: {0:N2}" -f ($c2 - $c1)
+$row = [WinProbe]::List($p.Id) | Where-Object { $_ -match 'class=#32770' -and $_ -match 'vis=False' }
+if ($row) {
+  $h = [IntPtr][Convert]::ToInt64(($row -split ' ')[0].Substring(2), 16)
+  "hidden dialog: $row"
+  "ShowWindow: $([W.U]::ShowWindow($h, 5))"     # 5 = SW_SHOW
+  Start-Sleep 1
+  [WinProbe]::List($p.Id) | Where-Object { $_ -match 'class=#32770' }
+}
+Stop-Process -Id $p.Id
+~~~
+
+~~~text rescue.ps1 (الفرق في CPU في ثانيتين، وبعدين ShowWindow)
+mode=shown-busy  cpu seconds in 2s: 1.27
+hidden dialog: 0x13B0F12 class=#32770 'Sketch Lab' vis=False ...
+ShowWindow: False
+0x13B0F12 class=#32770 'Sketch Lab' vis=True en=True ...  [Button:&Yes | Button:&No | Static:Recover unsaved work?]
+mode=busy-paused  cpu seconds in 2s: 0.00
+~~~
+
+- البرنامج «المستني» بياكل ثانية وربع معالج كل ثانيتين: بيرسم فريمات محدش شايفها.
+- MessageBox بيتعمل **مخفي**، وويندوز بيظهّره أول ما طابور رسايل البرنامج يفضى (أول لحظة idle). [[Invalidate()]] جوه الرسم بيحط [[WM_PAINT]] جديد كل مرة، فالطابور عمره ما بيفضى، واللحظة دي مبتجيش.
+- [[ShowWindow(h, 5)]] ([[SW_SHOW]]) من بره ظهّره ([[vis=True]]). بيرجّع [[False]] = «كانت مخفية قبل كده». ده إنقاذ وقت التشخيص، مش حل.
+- [[busy-paused]]: الرسم بيقف وانت بتسأل، والـ CPU [[0.00]]، والسؤال باين.
+
+## ٥. الحل: السؤال جوه الواجهة
+
+~~~text -Mode in-ui
+responding: True  main window: 'Sketch Lab'
+0xB08EA class=WindowsForms10.Window.8.app.0.1090351_r3_ad1 'Sketch Lab' vis=True en=True owner=0x0
+CloseMainWindow: True
+HasExited after 2s: True
+~~~
+
+مفيش [[#32770]] خالص، والنافذة [[en=True]]، والرسم شغال، و [[CloseMainWindow]] قفلها. في الحالة الأصلية الحل النهائي كان modal بتاع مكتبة الواجهة نفسها (مش MessageBox): السؤال جزء من الفريم، فمفيش حاجة تستنى الطابور يفضى. والمرة الأولى «اتحلّت» بتأجيل السؤال لبعد أول فريم، ورجعت لما الواجهة بقت بترسم على طول: علامة إن التأجيل كان صدفة مش حل.
+
+## ٦. فخاخ في الطريق
+
+~~~text
+PS> [WinProbe]::List(1)      # pwsh جديد
+InvalidOperation: Unable to find type [WinProbe].
+PS> Add-Type -TypeDefinition "public static class WinProbe { public static int V = 1; }"
+PS> Add-Type -TypeDefinition "public static class WinProbe { public static int V = 2; }"
+Add-Type: Cannot add type. The type name 'WinProbe' already exists.
+~~~
+
+- النوع اللي [[Add-Type]] عمله عايش في الجلسة اللي عملته بس. كل [[pwsh -c "…"]] جديد مبيشوفهوش. احفظ الكود في [[.ps1]] و [[.cs]] وشغّلهم مع بعض.
+- ونفس الجلسة مبتقبلش نفس الاسم مرتين: لو عدّلت الـ C#، افتح جلسة جديدة (أو غيّر الاسم).
+- صورة الشاشة عشان تتأكد بعينك: لو فيه شاشتين أو scaling 125٪، [[Screen.PrimaryScreen]] لوحده بيدّي صورة ناقصة؛ الطريقة في درس «PostMessage و PrintWindow» ([[SetProcessDPIAware]] قبل ما تحمّل WinForms).
+- **من الحالة الأصلية، مش من المعمل:** [[SendKeys]] و [[BM_CLICK]] بـ [[SendMessage]] ما وصلوش للـ dialog، لأن البرنامج كان شغّال بصلاحيات أعلى من السكربت (UIPI: ويندوز بيمنع بروسس أقل يبعت رسايل لبروسس أعلى). ده محتاج تشغيل كأدمن فمتجرّبش هنا؛ اربطه بدرس [[Start-Process -Verb RunAs]].
+
+## ٧. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| «[[Start-Process]] بيشغّله مخفي» | النافذة الأساسية [[vis=True]] في المعمل أصلًا، والمخفي الـ dialog بس. (وفي الحالة الأصلية [[-WindowStyle Normal]] اتجرّب ونفس النتيجة.) |
+| تدّي الـ dialog owner | الـ owner موجود في [[shown-busy]] ولسه مخفي |
+| تأجّل السؤال لبعد أول فريم | اشتغل مرة بالصدفة (الواجهة كانت هادية)، ورجع لما الرسم بقى مستمر |
+| [[Stop-Process]] وتفتح تاني | نفس السؤال هيتسأل تاني ويتخبى تاني |`,
+          deep: {
+            why: R`الـ dialog في ويندوز بيتعمل مخفي عشان يتجهّز (أزراره ومكانه) من غير ما يرمش، وبيتعرض لما الـ loop بتاعه يلاقي الطابور فاضي لأول مرة. [[WM_PAINT]] رسالة «واطية الأولوية» بتتولد طول ما فيه جزء من النافذة محتاج رسم، فلو كل رسم بيطلب رسم جديد، الطابور دايمًا فيه حاجة. والبرنامج مش «واقف» بالمعنى اللي [[Responding]] بيقيسه: بيرد على الرسايل، بس جوه loop بتاع dialog محدش شايفه.`,
+            how: R`(١) [[Responding]]: [[False]] = واقف (روح لـ dump أو profiler)، [[True]] = كمّل. (٢) [[CloseMainWindow()]]: لو مقفلش، فيه modal. (٣) [[EnumWindows]] لكل نوافذ البروسس: دوّر على [[#32770]] و [[vis=False]] والنافذة الأساسية [[en=False]]، واقرا نص الأزرار والرسالة بـ [[EnumChildWindows]]. (٤) CPU في ثانيتين: لو عالي وهو «مستني»، فيه رسم مستمر. (٥) الحل في الكود: السؤال جوه الواجهة، أو وقّف الرسم المستمر طول ما الـ dialog مفتوح. (٦) التأكيد بنفس الـ probe.`,
+            when: R`برنامج ديسكتوب فتح وواقف من غير رسالة، أو اختبار واجهة آلي معلّق، أو برنامج بيتشغّل من سكربت ومبيخلصش، أو بعد ما ضفت واجهة بترسم كل فريم (لعبة، canvas، egui أو imgui) لبرنامج كان بيستخدم MessageBox.`,
+            mistakes: R`- تصدّق [[Responding: True]] = البرنامج تمام.
+- تدوّر بعينك على رسالة مخفية مبتتشافش.
+- [[Stop-Process]] وتعيد من غير ما تعرف السؤال كان إيه (ممكن يكون «ترجّع الشغل؟» وتخسره).
+- تعتبر التأجيل اللي اشتغل مرة حل.
+- [[Add-Type]] في [[pwsh -c]] وبعدين تستخدم النوع في أمر تاني.
+- MessageBox من جوه برنامج بيرسم كل فريم.`,
+          },
+          sol: R`اتجرّب على ويندوز 11 في pwsh 7.7.1 و powershell 5.1، والبرنامج [[app.ps1]] (WinForms) مخترع. كل الناتج اللي فوق من التشغيل ده (الـ handles بتتغيّر كل مرة). UIPI ([[SendKeys]] من بروسس أقل) والـ egui من الحالة الأصلية ومتعادوش في المعمل. وطريقة صورة الشاشة كاملة في ps/29.`,
+          ref: [
+            { t: "EnumWindows", url: "https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-enumwindows" },
+            { t: "Dialog Boxes: modal dialog box (shown when the queue is empty)", url: "https://learn.microsoft.com/windows/win32/dlgbox/about-dialog-boxes" },
+            { t: "WM_PAINT", url: "https://learn.microsoft.com/windows/win32/gdi/wm-paint" },
+            { t: "Process.Responding", url: "https://learn.microsoft.com/dotnet/api/system.diagnostics.process.responding" },
+            { t: "Add-Type", url: "https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/add-type" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الناتج:** [[probe.ps1]] طلّع [[responding: True]]، وسطر [[class=#32770 … vis=False en=True]]، والنافذة الأساسية [[vis=True en=False]]. اكتب في ٣ سطور: البرنامج واقف؟ مستني إيه؟ وليه مش بيقبل ضغط؟`, done: R`قلت: مش واقف (بيرد على الرسايل)، مستني إجابة dialog مخفي، والنافذة الأساسية disabled عشان الـ dialog modal.`, sol: R`إجابة نموذجية:
+
+~~~text
+1) مش واقف: Responding = True يعني البرنامج بيلف رسايله.
+2) مستني إجابة dialog (#32770) موجود بس مخفي (vis=False)، والسؤال نصه جواه.
+3) النافذة الأساسية en=False: أي modal بيعطّل صاحبه لحد ما يتقفل، فالضغط مش بيوصل.
+~~~
+
+- [[#32770]] = class الـ dialog، فده سؤال أو رسالة، مش نافذة عادية.
+- الغلطة الشائعة: تقول «البرنامج hang» وتروح لـ debugger، والبرنامج في الحقيقة شغال ومستني حد يدوس [[Yes]].` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[Find-HiddenDialog -Id N]]: بترجّع object لكل dialog مخفي في البروسس فيه [[Handle]] و [[Text]] (نص السؤال والأزرار)، وبتطبع [[no hidden dialog]] لو مفيش. جرّبها على [[shown-busy]] وعلى [[in-ui]].`, done: R`على [[shown-busy]]: [[Handle]] و [[Text = Button:&Yes | Button:&No | Static:Recover unsaved work?]]. على [[in-ui]]: [[no hidden dialog]].`, sol: R`~~~powershell find-hidden.ps1
+param([Parameter(Mandatory)][int]$Id)
+Add-Type -TypeDefinition (Get-Content -Raw "$PSScriptRoot\win32probe.cs")
+$rows = [WinProbe]::List($Id) | Where-Object { $_ -match 'class=#32770' -and $_ -match 'vis=False' }
+if (-not $rows) { 'no hidden dialog'; return }
+foreach ($r in $rows) {
+  [pscustomobject]@{
+    Handle = ($r -split ' ')[0]
+    Text   = if ($r -match '\[(.*)\]$') { $Matches[1] } else { '' }
+  }
+}
+~~~
+
+~~~text الناتج
+PS> .\find-hidden.ps1 -Id 36036      # shown-busy
+Handle   Text
+------   ----
+0x6D0A14 Button:&Yes | Button:&No | Static:Recover unsaved work?
+PS> .\find-hidden.ps1 -Id 35496      # in-ui
+no hidden dialog
+~~~
+
+- بنعيد استخدام [[WinProbe.List]] ونفلتر النص: [[class=#32770]] و [[vis=False]] مع بعض.
+- [[\[(.*)\]$]]: آخر جزء بين القوسين المربعين في السطر هو نصوص الـ dialog.
+- [[return]] بعد [[no hidden dialog]] عشان السكربت ميكمّلش.
+- الغلطة الشائعة: تفلتر على [[vis=False]] بس، فتطلعلك نوافذ مساعدة مخفية طبيعي (لو شلت فلتر [[IME]] من الـ C#).` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** قيس CPU البروسس في ثانيتين في [[shown-busy]] و [[busy-paused]] و [[in-ui]]، واكتب جدول، وفسّر ليه [[in-ui]] برضه عالي ومع ذلك مفيش مشكلة.`, done: R`جدول بـ ٣ أرقام: [[shown-busy]] حوالي ثانية، و [[busy-paused]] [[0.00]]، و [[in-ui]] عالي، والتفسير إن [[in-ui]] مفيهوش dialog مستني الطابور يفضى.`, sol: R`~~~powershell cpu.ps1
+foreach ($m in 'shown-busy', 'busy-paused', 'in-ui') {
+  $p = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$PSScriptRoot\app.ps1", '-Mode', $m -PassThru
+  Start-Sleep 4
+  $c1 = (Get-Process -Id $p.Id).CPU; Start-Sleep 2; $c2 = (Get-Process -Id $p.Id).CPU
+  '{0,-12} {1:N2}' -f $m, ($c2 - $c1)
+  Stop-Process -Id $p.Id
+}
+~~~
+
+~~~text الناتج
+shown-busy   1.09
+busy-paused  0.00
+in-ui        1.25
+~~~
+
+- [[shown-busy]] و [[in-ui]] الاتنين بيرسموا كل فريم، فالمعالج شغال في الاتنين. الفرق إن [[in-ui]] مفيهوش MessageBox مستني لحظة idle، فالسؤال باين جوه الفريم.
+- [[busy-paused]]: الرسم واقف طول ما السؤال مفتوح، فالطابور فضي والـ dialog ظهر.
+- الدرس الجانبي: واجهة بترسم من غير ما حاجة تتغيّر بتاكل معالج وبطارية؛ في برنامج حقيقي اطلب رسم لما حاجة تتغيّر بس.
+- (الأرقام بتختلف حسب الجهاز ومن تشغيلة لتشغيلة: أول مرة [[shown-busy]] كانت [[1.27]]. المهم الفرق بين صفر وغير صفر.)` },
+            { lvl: 'تحدي', t: R`**صلّح:** [[app.ps1]] في [[shown-busy]]. عدّله بحيث السؤال وقت الفتح يظهر دايمًا من غير ما تشيل الرسم المستمر من باقي البرنامج، وأثبت بالـ probe ([[vis=True]] أو مفيش [[#32770]]) وبـ [[CloseMainWindow]] بعد ما تجاوب.`, done: R`الـ probe مبيطلّعش [[#32770]] مخفي، وبعد الإجابة [[CloseMainWindow: True]] و [[HasExited after 2s: True]].`, sol: R`فيه حلّين في [[app.ps1]] نفسه:
+
+~~~powershell
+# (1) pause the continuous repaint while the native dialog is open  (mode busy-paused)
+$form.Add_Shown({ $form.BeginInvoke([Action]{ $script:asking = $true; & $ask; $script:asking = $false; $form.Invalidate() }) | Out-Null })
+# and in Paint: if (-not $script:asking) { $form.Invalidate() }
+
+# (2) better: no native dialog at all, the question is a panel inside the window  (mode in-ui)
+~~~
+
+~~~text الناتج
+mode=busy-paused (pwsh)
+0x610A14 class=#32770 'Sketch Lab' vis=True en=True owner=0xE0726  [Button:&Yes | Button:&No | Static:Recover unsaved work?]
+mode=in-ui (pwsh)
+0xB08EA class=WindowsForms10.Window.8.app.0.1090351_r3_ad1 'Sketch Lab' vis=True en=True owner=0x0
+CloseMainWindow: True
+HasExited after 2s: True
+~~~
+
+- (١) بيصلّح العَرَض بس: أي MessageBox تاني في أي حتة في البرنامج هيقع في نفس الفخ لو حد نسي يوقف الرسم.
+- (٢) هو الحل اللي اتاخد في الحالة الأصلية: السؤال جزء من الواجهة، والبرنامج مبيقفش، و [[CloseMainWindow]] بيوصل.
+- [[busy-paused]] لسه [[CloseMainWindow: False]] طول ما السؤال مفتوح: ده طبيعي لأي modal باين، الفرق إن اليوزر شايفه.` },
+          ],
+        },
+        {
+          cmd: "المتصفح الآلي معلّق مش الموقع واقع",
+          title: "سكربت الأتمتة بيقول Timeout على كل صفحة بعد أمر اتوقف في النص: قبل ما تقول «الموقع واقع» اسأل السيرفر بأداة تانية مالهاش علاقة بالعميل (curl -w)، ولو رد في ثانية يبقى العيب في العميل: افتحه من جديد",
+          learn: R`تفرّق بين «السيرفر مبيردش» و «العميل بتاعي مش قادر يبعت». تسأل السيرفر بأداة مستقلة مبتشاركش العميل في أي حاجة ([[curl -s -o /dev/null -w "%{http_code} %{time_total}s"]] أو [[Invoke-WebRequest]])، وتقرا الرقمين. وتشوف في معمل عميل عنده اتصال واحد، وخطوة اتقطعت سابت stream مفتوح ماسكه، فكل طلب بعده بيستنى في الطابور لحد الـ timeout، وعميل جديد بيفتح نفس الصفحة في ملّي ثانية. وتعرف ليه timeout الـ socket مبيشتغلش على طلب لسه مستني socket.`,
+          out: R`[[1) 200 in 10ms]]، وبعد الخطوة اللي اتقطعت [[2) goto /: Timeout 3000ms exceeded]]، وفي نفس الوقت [[curl while the robot waits: 200 0.001283s]]، وعميل جديد [[3) 200 in 2ms]]. و [[probe.sh]]: [[server OK: 200 in 0.008245s -> the problem is in the client]]، ولما السيرفر يقف: [[curl exit 7 (no answer)]].`,
+          desc: R`سكربت أتمتة (Playwright أو Puppeteer أو أي «متصفح آلي») بيفتح صفحات الموقع ويختبرها. أمر اتوقف في النص (Ctrl+C، أو خطوة علّقت)، ومن ساعتها كل [[page.goto]] بيقع: [[Timeout 60000ms exceeded]]، حتى مع [[waitUntil: 'domcontentloaded']]. أول فكرة: «الموقع وقع».
+1. **العَرَض:** كل فتح صفحة من السكربت بيقع بـ timeout.
+2. **التضييق:** اسأل السيرفر **بأداة تانية**: [[curl -s -o /dev/null -w "%{http_code} %{time_total}s" URL]] → [[200]] في ثانية. السيرفر سليم.
+3. **السبب:** العيب في العميل: المتصفح الآلي فضل في حالة بايظة من الأمر اللي اتقطع (اتصالات مفتوحة، صفحة معلّقة، profile مقفول). في المعمل: عميل عنده اتصال واحد، والخطوة اللي اتقطعت سابت stream مفتوح ماسكه، فأي طلب جديد بيستنى في الطابور.
+4. **الحل:** اقفل المتصفح الآلي وافتح واحد جديد. في الحالة الأصلية الصفحة فتحت في ٠٫٩ ثانية.
+5. **التأكيد:** نفس الصفحة من العميل الجديد بترجع، و [[curl]] لسه سريع.`,
+          example: R`curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" http://127.0.0.1:3207/
+curl -s -o /dev/null -w "%{http_code} connect=%{time_connect}s first-byte=%{time_starttransfer}s total=%{time_total}s\n" http://127.0.0.1:3207/
+node robot.js
+sh probe.sh http://127.0.0.1:3207/
+# Windows (PowerShell):
+(Invoke-WebRequest http://127.0.0.1:3207/ -TimeoutSec 5).StatusCode`,
+          lines: [
+            R`[[-s]] من غير progress، [[-o /dev/null]] ارمي الصفحة نفسها، [[-w]] اطبع بس اللي يهمني: [[%{http_code}]] كود الرد و [[%{time_total}]] الوقت كله بالثواني.`,
+            R`نفس السؤال مفصّل: [[time_connect]] لحد ما الاتصال اتفتح، و [[time_starttransfer]] لحد أول بايت من الرد (ده وقت السيرفر وهو بيفكر). لو الاتصال بطيء يبقى شبكة، ولو أول بايت بطيء يبقى التطبيق.`,
+            R`العميل التجريبي: صفحة، وبعدين خطوة «اتقطعت» وسابت stream مفتوح، وبعدين صفحة تانية، وبعدين عميل جديد.`,
+            R`سكربت بيسأل السيرفر ويقول العيب فين: السيرفر، ولا التطبيق، ولا العميل.`,
+            R`من PowerShell: [[Invoke-WebRequest]] أداة مستقلة برضه. [[-TimeoutSec 5]] عشان متستناش للأبد. [[.StatusCode]] = [[200]].`,
+          ],
+          try: R`شغّل [[server.js]]، وبعدين [[robot.js]]، وفي ترمنال تاني وانت مستني [[2)]] اعمل [[curl -w]]. وبعدين اقفل [[server.js]] وشغّل [[probe.sh]]: إيه اللي اتغيّر في الرسالة وكود الخروج؟`,
+          pre: [{ to: "diag/السيرفر ولا جهازي؟", why: R`نفس السؤال على مستوى الشبكة: العيب عندي ولا عنده` }, { to: "diag/Chrome headless و --user-data-dir نسبي", why: R`مشاكل المتصفح الآلي والـ profile` }, "bash/curl -w '%{http_code}'"],
+          teach: R`## ١. المعمل: موقع سليم، وعميل عنده اتصال واحد
+
+~~~js server.js
+// server.js: a lab site. "/" answers fast, "/live" is a stream that never ends (like a live-updates page)
+const http = require('http');
+http.createServer((req, res) => {
+  if (req.url === '/live') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    const t = setInterval(() => res.write('data: tick\n\n'), 1000);
+    req.on('close', () => clearInterval(t));
+    return;
+  }
+  if (req.url !== '/') { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('not found\n'); }
+  res.writeHead(200, { 'Content-Type': 'text/html' });
+  res.end('<h1>shop lab</h1>\n');
+}).listen(3207, () => console.log('lab site on 3207, pid', process.pid));
+~~~
+
+~~~js robot.js
+// robot.js: an automation client with ONE connection, like a browser profile that is still busy
+const http = require('http');
+const agent = new http.Agent({ keepAlive: true, maxSockets: 1 });
+function goto(path, ms, a = agent) {
+  const t0 = Date.now();
+  return new Promise((resolve, reject) => {
+    const req = http.get({ host: '127.0.0.1', port: 3207, path, agent: a }, res => {
+      res.resume(); res.on('end', () => { clearTimeout(timer); resolve($__bt$__{res.statusCode} in $__{Date.now() - t0}ms$__bt); });
+    });
+    const timer = setTimeout(() => { req.destroy(); reject(new Error($__btgoto $__{path}: Timeout $__{ms}ms exceeded$__bt)); }, ms);
+  });
+}
+(async () => {
+  console.log('1)', await goto('/', 5000));
+  http.get({ host: '127.0.0.1', port: 3207, path: '/live', agent }, res => res.resume()); // the interrupted step: a stream left open
+  try { console.log('2)', await goto('/', 3000)); } catch (e) { console.log('2)', e.message); }
+  const fresh = new http.Agent({ keepAlive: true, maxSockets: 1 });              // a fresh browser
+  console.log('3)', await goto('/', 5000, fresh));
+  process.exit(0);
+})();
+~~~
+
+- [[maxSockets: 1]]: العميل بيفتح اتصال واحد بس، وأي طلب تاني بيستنى لحد ما يفضى. المتصفحات الحقيقية عندها حد للاتصالات لكل موقع، وأدوات الأتمتة عندها حالة (صفحات مفتوحة، طلبات معلّقة) بتفضل بعد ما أمر يتقطع.
+- [[/live]] بيبعت كل ثانية ومبيخلصش، زي صفحة تحديثات لايف. الخطوة ٢ فتحته ومستنتش، فالاتصال الوحيد بقى مشغول للأبد.
+- [[fresh]] = عميل جديد، زي ما تقفل المتصفح الآلي وتفتح واحد.
+
+## ٢. العَرَض، والسؤال المستقل في نفس اللحظة
+
+~~~text node robot.js   (وفي ترمنال تاني curl أثناء ما هو مستني)
+1) 200 in 10ms
+curl while the robot waits: 200 0.001283s
+2) goto /: Timeout 3000ms exceeded
+3) 200 in 2ms
+~~~
+
+- [[2)]]: نفس الصفحة اللي فتحت في 10ms، دلوقتي timeout.
+- [[curl]] في **نفس اللحظة**: [[200]] في ملّي ثانية ونص. السيرفر بيرد عادي.
+- [[3)]]: عميل جديد، نفس الصفحة، 2ms.
+
+السيرفر كان سليم طول الوقت. لو كنت صدّقت الـ timeout، كنت هتعمل restart للسيرفر (ومش هيفرق، لأن العميل لسه بايظ) أو تدوّر في لوجات الموقع على حاجة مش موجودة.
+
+**[[curl]] مستقل بجد:** بروسس تاني، واتصال جديد، ومفيش cookies ولا cache ولا profile مشترك مع العميل. ده اللي بيخلّي إجابته شهادة عن السيرفر لوحده.
+
+## ٣. اقرا أرقام [[curl -w]]
+
+~~~text
+$ curl -s -o /dev/null -w "%{http_code} connect=%{time_connect}s first-byte=%{time_starttransfer}s total=%{time_total}s\n" http://127.0.0.1:3207/
+200 connect=0.000683s first-byte=0.001283s total=0.001326s
+~~~
+
+| الرقم | معناه | لو كبير |
+|---|---|---|
+| [[time_connect]] | لحد ما الاتصال اتفتح | شبكة، أو firewall، أو السيرفر مش بيقبل اتصالات |
+| [[time_starttransfer]] | لحد أول بايت من الرد | التطبيق بطيء (قاعدة بيانات، حسبة) |
+| [[time_total]] | لحد آخر بايت | الصفحة كبيرة أو الشبكة بطيئة |
+| [[http_code]] [[000]] | مفيش رد خالص | السيرفر واقف أو مش واصل |
+
+## ٤. فخ في الكود: timeout مبيشتغلش
+
+أول نسخة من [[robot.js]] كانت بـ [[req.setTimeout(ms, …)]]، والخطوة ٢ **علّقت للأبد** من غير ما تقول timeout. [[req.setTimeout]] بيتحسب على الـ socket، والطلب ده لسه مستني socket في الطابور، فالعدّاد مبدأش أصلًا. الحل اللي فوق: [[setTimeout]] عادي على العملية كلها بيعمل [[req.destroy()]]. (وده نفس اللي أدوات الأتمتة بتعمله: [[page.goto]] ليه timeout على العملية كلها.)
+
+## ٥. سكربت بيقول العيب فين
+
+~~~sh probe.sh
+#!/bin/sh
+# probe.sh URL: ask the server directly, with a tool that shares nothing with the stuck client
+url=$__{1:?usage: probe.sh URL}
+out=$(curl -s -o /dev/null --max-time 10 -w "%{http_code} %{time_total}" "$url"); code=$?
+set -- $out
+if [ "$code" -ne 0 ]; then echo "SERVER? curl exit $code (no answer) -> look at the server"; exit 1; fi
+case $1 in
+  2*|3*) echo "server OK: $1 in $__{2}s -> the problem is in the client (restart the browser/profile)";;
+  *)     echo "server answers but with $1 in $__{2}s -> look at the app"; exit 2;;
+esac
+~~~
+
+~~~text
+$ sh probe.sh http://127.0.0.1:3207/; echo "exit=$?"
+server OK: 200 in 0.008245s -> the problem is in the client (restart the browser/profile)
+exit=0
+$ sh probe.sh http://127.0.0.1:3207/missing-page; echo "exit=$?"
+server answers but with 404 in 0.002332s -> look at the app
+exit=2
+$ taskkill //PID 26124 //F        # stop the lab server
+$ sh probe.sh http://127.0.0.1:3207/; echo "exit=$?"
+SERVER? curl exit 7 (no answer) -> look at the server
+exit=1
+~~~
+
+- [[--max-time 10]]: الـ probe نفسه مبيعلّقش.
+- [[code=$?]] كود [[curl]] نفسه: [[0]] = جاله رد (أي رد)، [[7]] = مقدرش يتصل، [[28]] = timeout.
+- [[set -- $out]] بيقسّم [["200 0.008"]] لـ [[$1]] و [[$2]].
+- تلات إجابات بتلات أكواد خروج، فينفع يتحط في سكربت قبل ما يعيد تشغيل أي حاجة.
+
+ومن PowerShell:
+
+~~~text pwsh
+PS> $r = Invoke-WebRequest http://127.0.0.1:3207/ -TimeoutSec 5; "$($r.StatusCode) $($r.Content.Trim())"
+200 <h1>shop lab</h1>
+~~~
+
+(لو السيرفر مبعتش [[Content-Type]] نصي، [[Content]] بيرجع بايتات و [[.Trim()]] بيقع بـ [[Method invocation failed because [System.Byte] does not contain a method named 'Trim'.]]. ده حصل في أول نسخة من المعمل قبل ما نضيف [[text/html]].)
+
+## ٦. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| restart للسيرفر | السيرفر سليم، والعميل لسه بايظ، فالـ timeout هيفضل |
+| تزوّد الـ timeout لـ ١٢٠ ثانية | الطلب مستني اتصال مش هيفضى، فهيستنى أطول ويقع برضه |
+| [[waitUntil: 'domcontentloaded']] بدل [[load]] | جربناها في الحالة الأصلية: نفس الـ timeout، لأن الطلب مبيوصلش للسيرفر أصلًا |
+| تسأل السيرفر من نفس العميل | العميل هو المشكوك فيه، ومش هيشهد على نفسه |`,
+          deep: {
+            why: R`أي عَرَض شايفه من خلال أداة هو عَرَض للأداة **و** للسيرفر مع بعض. الـ timeout معناه «العميل مستلمش رد في الوقت ده»، ومبيقولش السبب في أنهي ناحية. الأداة المستقلة بتشيل نص المعادلة: لو هي جالها رد، العيب في النص التاني.`,
+            how: R`(١) [[curl -s -o /dev/null -w "%{http_code} %{time_total}s"]] على نفس الرابط. (٢) [[200]] سريع = السيرفر تمام، العيب في العميل: اقفله وافتح واحد جديد (أو profile جديد). (٣) [[4xx]] أو [[5xx]] = السيرفر بيرد بغلط: لوجات التطبيق. (٤) مفيش رد ([[000]]، exit [[7]] أو [[28]]) = السيرفر أو الشبكة. (٥) بعد الحل: نفس الصفحة من العميل، و [[curl]] تاني.`,
+            when: R`سكربت أتمتة أو اختبار E2E بقى يقع بـ timeout فجأة، خصوصًا بعد أمر اتقطع أو خطوة علّقت، أو تطبيق (موبايل، ديسكتوب) بيقول «مفيش اتصال» والموقع فاتح عندك، أو أي مرة هتقول فيها «الموقع واقع».`,
+            mistakes: R`- تحكم إن السيرفر واقع من رسالة العميل.
+- تعيد تشغيل السيرفر قبل ما تسأله.
+- تزوّد الـ timeout.
+- تختبر السيرفر من نفس العميل البايظ.
+- [[req.setTimeout]] وتفتكره timeout على الطلب كله.
+- [[curl]] من غير [[--max-time]] في سكربت.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: Node 24 للسيرفر والعميل، و [[curl]] من Git Bash، و pwsh 7.7.1. العميل التجريبي ([[robot.js]]) بيقلّد العَرَض باتصال واحد مشغول، مش متصفح حقيقي. رسالة [[Timeout 60000ms exceeded]] و [[waitUntil]] والـ ٠٫٩ ثانية من الحالة الأصلية (Playwright)، ومتعادتش هنا.`,
+          ref: [
+            { t: "curl --write-out variables", url: "https://everything.curl.dev/usingcurl/verbose/writeout.html" },
+            { t: "curl exit codes", url: "https://everything.curl.dev/cmdline/exitcode.html" },
+            { t: "Node.js http.Agent (maxSockets, keepAlive)", url: "https://nodejs.org/api/http.html#class-httpagent" },
+            { t: "Playwright page.goto (timeout, waitUntil)", url: "https://playwright.dev/docs/api/class-page#page-goto" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الناتج:** [[curl -w]] طلّع [[200 connect=0.000683s first-byte=0.001283s total=0.001326s]] والسكربت الآلي بيقول timeout. العيب فين؟ ولو كان [[000]] و exit [[7]]؟ ولو [[first-byte=8.9s]]؟`, done: R`قلت: الأولى العميل، والتانية السيرفر واقف أو مش واصل، والتالتة التطبيق بطيء (السيرفر بيقبل الاتصال بس بيتأخر في الرد).`, sol: R`إجابة نموذجية:
+
+~~~text
+200 بسرعة         -> السيرفر تمام. العيب في العميل (افتحه من جديد).
+000 و exit 7       -> مفيش حد بيسمع على البورت: السيرفر واقف، أو العنوان/البورت غلط.
+first-byte 8.9s   -> الاتصال اتفتح بسرعة، بس التطبيق اتأخر في أول بايت: قاعدة بيانات أو حسبة.
+~~~
+
+~~~text الناتج الحقيقي لما السيرفر واقف
+$ curl -sS -o /dev/null http://127.0.0.1:3207/; echo "curl exit=$?"
+curl: (7) Failed to connect to 127.0.0.1:3207 after 0 ms: Could not connect to server
+curl exit=7
+~~~
+
+- [[-sS]]: ساكت بس بيطبع الغلط لو فيه.
+- الغلطة الشائعة: تشوف [[time_total]] بس. الرقمين اللي قبله بيقولوا الوقت راح فين.` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** في [[robot.js]] استبدل الـ [[setTimeout]] بـ [[req.setTimeout(ms, …)]] وشغّله. الخطوة ٢ هتعمل إيه؟ وليه؟ وصلّحه.`, done: R`شفت إن الخطوة ٢ علّقت من غير ما تطبع timeout (وقفتها بـ [[taskkill //PID … //F]])، وشرحت إن [[req.setTimeout]] مستني socket، ورجّعت الـ [[setTimeout]] العادي فطبع [[Timeout 3000ms exceeded]].`, sol: R`~~~js النسخة البايظة (جوه goto)
+const req = http.get({ host: '127.0.0.1', port: 3207, path, agent: a }, res => {
+  res.resume(); res.on('end', () => resolve($__bt$__{res.statusCode} in $__{Date.now() - t0}ms$__bt));
+});
+req.setTimeout(ms, () => { req.destroy(); reject(new Error($__btgoto $__{path}: Timeout $__{ms}ms exceeded$__bt)); });
+~~~
+
+~~~text الناتج
+1) 200 in 14ms
+   (... nothing more, the robot hangs; stopped it by PID after checking its command line)
+SUCCESS: The process with PID 24632 has been terminated.
+~~~
+
+- [[req.setTimeout]] = «لو الـ socket سكت المدة دي». الطلب في الطابور ملوش socket لسه، فالعدّاد عمره ما بدأ، والطلب بيستنى للأبد.
+- [[setTimeout]] عادي بيتحسب من لحظة ما طلبت، مهما كان الطلب فين. وفي الرد الناجح [[clearTimeout(timer)]] عشان ميقعش بعدين.
+- والدرس الأكبر: عميل «معلّق من غير أي رسالة» ممكن يكون طلب مستني في طابور جوه العميل نفسه.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[probe.sh URL]] (القسم ٥): تلات إجابات بتلات أكواد خروج: [[0]] السيرفر تمام والعيب في العميل، [[2]] السيرفر بيرد بغلط، [[1]] مفيش رد. وبـ [[--max-time]] عشان ميعلّقش هو كمان. جرّبه على [[/]] و [[/missing-page]] وبعد ما تقفل السيرفر.`, done: R`[[server OK: 200 …]] و [[exit=0]]، [[server answers but with 404 …]] و [[exit=2]]، [[SERVER? curl exit 7 (no answer)]] و [[exit=1]].`, sol: R`الكود في القسم ٥ من الشرح، والناتج:
+
+~~~text
+server OK: 200 in 0.008245s -> the problem is in the client (restart the browser/profile)
+exit=0
+server answers but with 404 in 0.002332s -> look at the app
+exit=2
+SERVER? curl exit 7 (no answer) -> look at the server
+exit=1
+~~~
+
+- [[curl]] بيخرج بـ [[0]] حتى مع [[404]] (جاله رد). الفرق بين «رد بغلط» و «مفيش رد» بيجي من [[http_code]] مش من كود [[curl]]. (لو عايز [[curl]] نفسه يفشل على 4xx/5xx: [[--fail]]، بس ساعتها تخسر التفرقة.)
+- [[case $1 in 2*|3*)]]: [[2xx]] و [[3xx]] (redirect) يعتبروا رد سليم.
+- استخدمه قبل أي restart: [[sh probe.sh URL || echo "don't restart the browser, look at the server"]].` },
+          ],
+        },
       ],
     }
 ]);

@@ -3322,7 +3322,666 @@ after=$(stat -c %i f)
 [ "$before" != "$after" ] && echo "sed -i new inode"
 cat f`, expect: [R`cat keeps inode`, R`sed -i new inode`, R`c`] },
           ],
-        }
+        },
+        {
+          cmd: "نشر على سيرفر مش git checkout",
+          title: "تنشر نسخة جديدة على سيرفر الملفات فيه اتنسخت بالإيد (مفيش .git): تعرف السيرفر على أنهي commit بمقارنة كل ملف بآخر ١٠ commits، وتعمل الباكدج من الـ commit مش من الفولدر، وتتأكد بالـ sha256 إنه وصل سليم، والسر يعدّي على stdin مش في سطر الأمر، وفخ SQLite WAL وفخ ترتيب --exclude في tar",
+          learn: R`تعرف السيرفر شغّال بأنهي نسخة من غير git عليه: تنزّل الملفات بـ [[tar]] على ssh (و [[--exclude]] **قبل** الفولدر، وإلا GNU tar بيتجاهله ويقول ليه)، وتقارن كل ملف بنسخته في آخر N commits ([[git show <sha>:<path> | diff -q --strip-trailing-cr -]]) فيطلع [[same@<sha>]] أو «متعدّل على السيرفر». تعمل الباكدج بـ [[git archive HEAD]] فالملفات اللي مش متعملها commit متدخلش، وتتأكد منها بـ [[sha256sum -c]] على السيرفر، وتاخد نسخة احتياطية، وتفك فوق الموجود من غير ما تلمس [[uploads]] و [[.env]]. والسر: [[printf '%s\n' "$KEY" | ssh host 'read -r T; …']] عشان ميظهرش في [[ps]]، وتتأكد منه بطوله بس. وتعرف إن [[grep]] على [[data.db]] ممكن يقول [[0]] والبيانات في [[data.db-wal]].`,
+          out: R`[[tar: The following options were used after non-option arguments.]] و [[--exclude ‘uploads’ has no effect]]، والصح: ٣ ملفات بس. [[public/index.html same@f1fea8d]] (السيرفر على v2)، وبعد تعديل يدوي: [[public/app.js NOT IN THE LAST 10 COMMITS (edited on the server?)]]. [[shop-c293a1c.tgz: OK]] ولما بايت اتغيّر [[FAILED]]. [[ps]]: [[sh -c sleep 2; true set-key sk_lab_9f8e7d6c5b4a]] مقابل [[sh -c read -r T; sleep 2; true]]. WAL: [[data.db 0 | data.db-wal 1]].`,
+          desc: R`سيرفر قديم: الموقع اترفع عليه بنسخ ملفات (scp أو لوحة تحكم)، ومفيش [[.git]] هناك. عندك في الريبو نسخة جديدة. الخوف: حد عدّل على السيرفر مباشرة، والنسخة الجديدة هتمسح شغله.
+1. **السيرفر على أنهي commit؟** نزّل نسخة من ملفاته (من غير [[uploads]] و [[.env]])، وقارن كل ملف بنسخته في آخر ١٠ commits. لو كل ملف [[same@…]]، يبقى محدش عدّل والاستبدال آمن. ولو ملف «مش في آخر ١٠»: وقّف وشوفه.
+2. **الباكدج من الـ commit:** [[git archive HEAD public server.js]] مش [[tar]] للفولدر: الملفات اللي عندك ومش متعملها commit (مسودات، [[.env]] بتاعك) متطلعش. وبعدين [[tar czf]] و [[sha256sum]].
+3. **الرفع والتأكد:** [[scp]] للباكدج وملف الـ hash، وعلى السيرفر [[sha256sum -c]] لازم يقول [[OK]].
+4. **نسخة احتياطية، وبعدين فك فوق الموجود:** الملفات اللي في الباكدج بتتبدّل، و [[uploads]] و [[.env]] بيفضلوا.
+5. **السر:** يتعمل على السيرفر، أو يعدّي من جهازك على **stdin**، ومتطبعهوش: طوله بس.
+6. **فخاخ:** [[--exclude]] بعد الفولدر، و [[grep]] على SQLite وهو WAL، و [[rm -rf "$S/srv"]] لو [[$S]] فاضي.`,
+          example: R`ssh shop 'cd /srv/shop && tar cf - --exclude=./uploads --exclude=./.env .' | tar xf - -C /tmp/live
+sh which-commit.sh /tmp/live
+git archive HEAD public server.js | tar x -C /tmp/bundle
+tar czf shop-c293a1c.tgz -C /tmp/bundle . && sha256sum shop-c293a1c.tgz > shop-c293a1c.tgz.sha256
+ssh shop 'cd /srv/incoming && sha256sum -c shop-c293a1c.tgz.sha256'
+ssh shop 'tar czf /srv/backup-before-c293a1c.tgz -C /srv shop && tar xzf /srv/incoming/shop-c293a1c.tgz -C /srv/shop'
+printf '%s\n' "$KEY" | ssh shop 'cd /srv/shop && read -r T && { grep -v "^SECRET=" .env; printf "SECRET=%s\n" "$T"; } > .env.new && chmod 600 .env.new && mv .env.new .env'`,
+          lines: [
+            R`على السيرفر: [[tar cf -]] = اعمل أرشيف واكتبه على stdout، و [[--exclude]] **قبل** [[.]]. الأرشيف بيعدّي على ssh، وعندك [[tar xf - -C /tmp/live]] بيفكّه في فولدر مؤقت.`,
+            R`السكربت: لكل ملف في النسخة الحية، أحدث commit من آخر ١٠ الملف مطابق له (من غير اعتبار لـ CRLF).`,
+            R`[[git archive HEAD <paths>]] = الملفات دي زي ما هي في الـ commit، مش زي ما هي على ديسكك. بيطلع tar، وبنفكّه في [[/tmp/bundle]].`,
+            R`[[tar czf … -C /tmp/bundle .]] = باكدج مضغوط، المسارات فيه بتبدأ من جوه الفولدر. واسمه فيه الـ commit. و [[sha256sum]] بصمته في ملف جنبه.`,
+            R`على السيرفر بعد [[scp]]: [[sha256sum -c]] بيحسب البصمة تاني ويقارن. [[OK]] = نفس البايتات اللي عندك.`,
+            R`نسخة احتياطية من الفولدر كله الأول، وبعدها [[tar xzf]] فوق الموجود: الملفات اللي في الباكدج بتتكتب، والباقي ([[uploads]] و [[.env]]) مبيتلمسش.`,
+            R`السر على stdin: [[printf]] بيبعته في سطر، و [[read -r T]] على السيرفر بيقراه. وبيتكتب بـ [[printf]] (أمر جوه الشيل نفسه، مش برنامج ليه سطر أمر) في [[.env.new]] ومعاه باقي السطور، وبعدين [[mv]]. ولا مرة ظهر في سطر أمر حد يشوفه بـ [[ps]].`,
+          ],
+          try: R`ابني المعمل (القسم ١)، وعدّل سطر في [[public/app.js]] في النسخة الحية، وشغّل [[which-commit.sh]]: بيقول إيه؟ وبعدين حط [[--exclude]] بعد [[.]] وشوف إيه اللي نزل.`,
+          pre: [{ to: "vps/نشر ملف يدوي بـ md5sum", why: R`ملف واحد على سيرفر من غير git: بصمة قبل وبعد ورجوع` }, { to: "vps/المصدر الحقيقي على السيرفر", why: R`لما الكود اتعدّل على السيرفر فعلًا: ترجّعه تحت git` }, { to: "vps/موقع ثابت على container nginx: تلات مفاجآت", why: R`الفك فوق فولدر عليه bind mount (الـ inode)` }],
+          teach: R`## ١. المعمل: ريبو بـ ٣ commits، وسيرفر متنشر بالإيد من التاني
+
+~~~sh setup.sh
+# setup.sh: a local repo with 3 commits, and a "server" folder deployed by hand from commit 2
+set -eu
+export HOME=/tmp/h GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/tmp/h/.gitconfig GIT_AUTHOR_DATE=2026-12-01T10:00:00Z GIT_COMMITTER_DATE=2026-12-01T10:00:00Z; mkdir -p "$HOME"
+git config --global user.name lab; git config --global user.email lab@lab.test; git config --global init.defaultBranch main; git config --global advice.detachedHead false
+rm -rf /work/shop /srv/shop; mkdir -p /work/shop /srv && cd /work/shop && git init -q
+mkdir public
+echo '<h1>shop v1</h1>' > public/index.html; echo 'console.log("app v1")' > public/app.js; echo 'const v = 1' > server.js
+git add -A; git commit -qm "v1"
+echo 'console.log("app v2")' > public/app.js; git commit -qam "v2: new app.js"
+git archive HEAD | tar x -C /srv && mkdir -p /srv/shop && mv /srv/public /srv/server.js /srv/shop/
+for f in public/index.html public/app.js server.js; do sed -i 's/$/\r/' "/srv/shop/$f"; done   # copied from a Windows checkout
+mkdir /srv/shop/uploads; echo img > /srv/shop/uploads/logo.png; printf 'SECRET=old-lab-value\n' > /srv/shop/.env
+echo '<h1>shop v3</h1>' > public/index.html; echo 'const v = 3' > server.js; git commit -qam "v3: new page and server"
+git log --oneline
+~~~
+
+~~~text
+c293a1c v3: new page and server
+f1fea8d v2: new app.js
+ac74dc0 v1
+~~~
+
+- [[HOME]] و [[GIT_CONFIG_GLOBAL]] مؤقتين عشان المعمل ميلمسش إعدادات git بتاعتك، والتواريخ ثابتة فالـ hashes بتطلع هي هي كل مرة.
+- [[/srv/shop]] = «السيرفر»: نسخة v2 اتنسخت من جهاز ويندوز (CRLF)، وفيها [[uploads]] و [[.env]] مش في git.
+- المعمل كله في container واحد، و «السيرفر» فولدر فيه. على سيرفر حقيقي نفس الأوامر بعد [[ssh shop '…']].
+
+## ٢. نزّل نسخة من السيرفر، و [[--exclude]] في مكانه
+
+~~~text tar cf - . --exclude=uploads --exclude=.env     (الترتيب الغلط)
+tar: The following options were used after non-option arguments.  These options are positional and affect only arguments that follow them.  Please, rearrange them properly.
+tar: --exclude ‘uploads’ has no effect
+tar: --exclude ‘.env’ has no effect
+tar: Exiting with failure status due to previous errors
+./
+./.env
+./public/
+./public/app.js
+./public/index.html
+./server.js
+./uploads/
+./uploads/logo.png
+~~~
+
+GNU tar 1.35 بيقرا [[--exclude]] بالترتيب: بيأثر على اللي **بعده** بس. بعد [[.]] مفيش حاجة، فاتجاهل، و [[.env]] (السر) نزل على جهازك و [[uploads]] (ممكن تكون جيجات) نزلت كمان. على الأقل قال وخرج بغلط. (و busybox tar وإصدارات أقدم ممكن متقولش.)
+
+~~~text tar cf - --exclude=./uploads --exclude=./.env .
+/tmp/live/public/app.js
+/tmp/live/public/index.html
+/tmp/live/server.js
+~~~
+
+## ٣. السيرفر على أنهي commit؟
+
+~~~sh which-commit.sh
+#!/bin/sh
+# which-commit.sh LIVE_DIR [N]: for each file of the live copy, the newest of the last N commits it matches
+live=$__{1:?usage: which-commit.sh LIVE_DIR [N]}; n=$__{2:-10}
+cd "$live" && find . -type f | sed 's|^\./||' | sort | while IFS= read -r f; do
+  hit=""
+  for c in $(git -C "$OLDPWD" rev-list --max-count="$n" HEAD); do
+    if git -C "$OLDPWD" show "$c:$f" 2>/dev/null | diff -q --strip-trailing-cr - "$f" >/dev/null; then
+      hit="same@$(git -C "$OLDPWD" rev-parse --short "$c")"; break
+    fi
+  done
+  echo "$f $__{hit:-NOT IN THE LAST $n COMMITS (edited on the server?)}"
+done
+~~~
+
+~~~text sh which-commit.sh /tmp/live    (من فولدر الريبو)
+public/app.js same@c293a1c
+public/index.html same@f1fea8d
+server.js same@f1fea8d
+~~~
+
+- [[git rev-list --max-count=10 HEAD]]: آخر ١٠ commits من الأحدث. لكل واحد [[git show <sha>:<path>]] = الملف زي ما كان في الـ commit ده، و [[diff -q … -]] بيقارنه بالنسخة الحية ([[-]] = اقرا من stdin).
+- [[--strip-trailing-cr]]: النسخة الحية CRLF (اتنسخت من ويندوز). من غيره **كل** ملف هيطلع مختلف:
+
+~~~text
+$ git show HEAD~1:server.js | diff -q - /tmp/live/server.js
+Files - and /tmp/live/server.js differ
+~~~
+
+- اقرا الناتج: [[same@]] = أحدث commit الملف مطابق له. [[app.js]] متغيّرش في v3، فمطابق لـ v3 و v2 الاتنين وبيطلع الأحدث. [[index.html]] و [[server.js]] اتغيّروا في v3، ومطابقين لـ v2. **أقدم [[same@]] في اللستة = النسخة اللي على السيرفر: v2.** وكل ملف ليه [[same@]]، فمحدش عدّل: الاستبدال آمن.
+
+ولو حد عدّل على السيرفر:
+
+~~~text
+$ echo '// hotfix on the server' >> /tmp/live/public/app.js
+$ sh which-commit.sh /tmp/live
+public/app.js NOT IN THE LAST 10 COMMITS (edited on the server?)
+public/index.html same@f1fea8d
+server.js same@f1fea8d
+$ git show HEAD~1:public/app.js | diff --strip-trailing-cr - /tmp/live/public/app.js
+1a2
+> // hotfix on the server
+~~~
+
+وقّف هنا: التعديل ده لازم يدخل الريبو الأول (درس «المصدر الحقيقي على السيرفر»)، وإلا النشر هيمسحه.
+
+## ٤. الباكدج من الـ commit، والبصمة
+
+~~~text
+$ echo 'draft, not committed' > public/notes.txt
+$ git archive HEAD public server.js | tar x -C /tmp/bundle; find /tmp/bundle -type f | sort
+/tmp/bundle/public/app.js
+/tmp/bundle/public/index.html
+/tmp/bundle/server.js
+$ tar czf /tmp/shop-c293a1c.tgz -C /tmp/bundle .
+$ sha256sum shop-c293a1c.tgz > shop-c293a1c.tgz.sha256; cat shop-c293a1c.tgz.sha256
+605149ede59d5e6e6d10c308593d6c6c4e89a24aa907110ee3481309cc10f9d3  shop-c293a1c.tgz
+~~~
+
+[[notes.txt]] على ديسكك ومش في الباكدج: [[git archive]] بياخد من الـ commit. [[tar czf public]] كان هياخده، وأي [[.env]] أو ملف تجربة عندك.
+
+~~~text على السيرفر بعد scp
+$ sha256sum -c shop-c293a1c.tgz.sha256
+shop-c293a1c.tgz: OK
+$ # one byte changed on the way:
+$ sha256sum -c shop-c293a1c.tgz.sha256; echo "exit=$?"
+sha256sum: WARNING: 1 of 1 computed checksums did NOT match
+shop-c293a1c.tgz: FAILED
+exit=1
+~~~
+
+## ٥. نسخة احتياطية، وفك فوق الموجود
+
+~~~text
+$ tar czf /srv/backup-before-c293a1c.tgz -C /srv shop && tar tzf /srv/backup-before-c293a1c.tgz | wc -l
+8
+$ tar xzf /srv/incoming/shop-c293a1c.tgz -C /srv/shop
+$ find /srv/shop -type f | sort
+/srv/shop/.env
+/srv/shop/public/app.js
+/srv/shop/public/index.html
+/srv/shop/server.js
+/srv/shop/uploads/logo.png
+$ sh which-commit.sh /tmp/live     (after downloading again)
+public/app.js same@c293a1c
+public/index.html same@c293a1c
+server.js same@c293a1c
+~~~
+
+- [[&&]]: الفك مبيحصلش لو النسخة الاحتياطية فشلت.
+- [[uploads]] و [[.env]] لسه موجودين: [[tar x]] بيكتب الملفات اللي في الأرشيف بس، مبيمسحش حاجة.
+- بس الملف نفسه بيتعمل **جديد**: GNU tar بيمسح القديم ويكتب واحد جديد (inode جديد). اتقاس بـ hard link ماسك القديم: [[stat -c %i server.js]] قبل [[50254]] وبعد [[50278]]، ومع [[--overwrite]] فضل [[50278]]. لو فيه ملف واحد عليه bind mount لوحده (إعداد nginx مثلًا)، الـ container هيفضل شايف القديم: فك بـ [[tar xzf … --overwrite]] (بيكتب جوه نفس الملف)، أو [[cat new > file]].
+- التأكيد: نفس [[which-commit.sh]]، وكله [[same@c293a1c]].
+- الملفات اللي اتشالت من الريبو هتفضل على السيرفر (tar مبيمسحش). لو ده مهم: [[rsync --delete]] بعد [[--dry-run]] (درس nginx container).
+
+## ٦. السر: على stdin، ومتطبعهوش
+
+~~~text ps على السيرفر وأمر شغّال
+     37 sh -c sleep 2; true set-key sk_lab_9f8e7d6c5b4a        # secret as an argument
+     43 sh -c read -r T; sleep 2; true                         # secret on stdin
+~~~
+
+أي حاجة في سطر الأمر بتظهر لأي يوزر على السيرفر بـ [[ps]] (وفي [[/proc/<pid>/cmdline]]) طول ما الأمر شغّال، وممكن تتسجّل في history أو لوجات. الـ stdin مبيظهرش.
+
+~~~sh
+printf '%s\n' "$KEY" | ssh shop 'read -r T
+  case "$T" in ""|*[!A-Za-z0-9_-]*) echo "refusing: empty or odd characters" >&2; exit 1;; esac
+  sed -i "s|^SECRET=.*|SECRET=$T|" /srv/shop/.env'
+~~~
+
+(ده الشكل الشائع، وفيه نقطة لسه: أمر [[sed]] نفسه بياخد السر في سطر الأمر بتاعه للحظة اللي بيشتغل فيها، فبيظهر في [[ps]] لو حد بيبص في اللحظة دي. الأأمن تكتبه بـ [[printf]] اللي جوه الشيل، زي السطر الأخير في المثال:)
+
+~~~text
+$ printf '%s\n' "$KEY" | sh -c 'read -r T; { grep -v "^SECRET=" .env; printf "SECRET=%s\n" "$T"; } > .env.new && chmod 600 .env.new && mv .env.new .env'
+$ ls -l .env | cut -d' ' -f1; cut -d= -f2- .env | tr -d '\n' | wc -c
+-rw-------
+19
+~~~
+
+~~~text
+exit=0
+$ cut -d= -f2- /srv/shop/.env | tr -d '\n' | wc -c
+19
+$ printf '%s\n' 'bad|value' | sh -c 'read -r T; case "$T" in ""|*[!A-Za-z0-9_-]*) echo "refusing: empty or odd characters" >&2; exit 1;; esac'
+refusing: empty or odd characters
+exit=1
+~~~
+
+- [[case … *[!A-Za-z0-9_-]*]]: أي حرف غير دول (زي [[|]] اللي هو فاصل الـ [[sed]]) يرفض بدل ما يكسر الأمر أو يكتب حاجة غلط.
+- التأكد بالطول بس ([[19]] = طول المفتاح)، مش [[cat .env]].
+- [[$KEY]] على جهازك: اقراه بـ [[read -rs KEY]] (من غير ما يظهر وانت بتكتب) مش في سطر الأمر.
+
+والسر اللي ملوش لازمة يعدّي عليك، يتعمل على السيرفر:
+
+~~~text
+$ (umask 077; printf "SESSION_KEY=%s\n" "$(head -c 36 /dev/urandom | base64 | tr -d '\n')" > /srv/shop/.env.new)
+$ ls -l /srv/shop/.env.new | cut -d' ' -f1
+-rw-------
+$ cut -d= -f2- /srv/shop/.env.new | tr -d '\n' | wc -c
+48
+~~~
+
+[[umask 077]] جوه [[( )]] = الملف بيتعمل [[-rw-------]] من أول لحظة، ومبيأثرش على باقي الجلسة. (لاحظ إن [[.env]] القديم [[-rw-r--r--]]: أي يوزر على السيرفر يقراه. [[chmod 600]].)
+
+## ٧. فخ SQLite WAL
+
+بعد migration، عايز تتأكد إنها اتسجلت: [[grep -a -c <name> data.db]]:
+
+~~~js wal.js
+// wal.js: the app keeps the db open (WAL mode) while we grep the files
+const { DatabaseSync } = require('node:sqlite');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const count = f => { try { return execFileSync('grep', ['-a', '-c', '2026_12_add_orders_index', f]).toString().trim(); } catch { return '0'; } };
+const db = new DatabaseSync('/srv/shop/data.db');
+db.exec("pragma journal_mode=wal; create table migrations (name text); pragma wal_checkpoint(truncate);");
+db.prepare('insert into migrations values (?)').run('2026_12_add_orders_index');
+console.log('while the app is running: data.db', count('/srv/shop/data.db'), '| data.db-wal', count('/srv/shop/data.db-wal'));
+console.log('sqlite itself says:', db.prepare("select count(*) as n from migrations where name like '2026_12%'").get().n);
+db.close();
+console.log('after the app closed:    data.db', count('/srv/shop/data.db'), '| wal file still there:', fs.existsSync('/srv/shop/data.db-wal'));
+~~~
+
+~~~text node --no-warnings wal.js   (Node 22، node:sqlite)
+while the app is running: data.db 0 | data.db-wal 1
+sqlite itself says: 1
+after the app closed:    data.db 1 | wal file still there: false
+~~~
+
+في وضع WAL الكتابة الجديدة بتروح لـ [[data.db-wal]] الأول، وبتتنقل لـ [[data.db]] بعدين (checkpoint، أو لما آخر اتصال يتقفل). [[grep]] على [[data.db]] بس قال [[0]] والـ migration موجودة. اسأل SQLite نفسه (استعلام)، أو افحص الملفين. ونفس الفخ في النسخة الاحتياطية: [[cp data.db]] لوحده وهو WAL ممكن يفوّت آخر كتابات؛ استخدم أداة النسخ بتاعة SQLite ([[.backup]]) أو اقفل التطبيق.
+
+## ٨. سطر الحذف
+
+~~~text
+$ S=""; rm -rf "$__{S:?}/srv"
+sh: line 0: S: parameter not set or null
+exit=2
+~~~
+
+[[$__{S:?}]] = لو [[S]] فاضي أو مش متعرّف، وقّف قبل ما الأمر يتنفذ. من غيرها [[rm -rf "$S/srv"]] = [[rm -rf /srv]].
+
+## ٩. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| [[git init]] على السيرفر والنشر بـ [[git pull]] | الصح على المدى الطويل (درس «المصدر الحقيقي»)، بس النهارده محتاج تعرف الأول إن محدش عدّل |
+| [[scp -r public/]] من جهازك | بياخد الملفات اللي مش متعملها commit، ومن غير بصمة |
+| تقارن بـ [[HEAD]] بس | ملف مطابق لـ v2 هيطلع «مختلف»، ومش هتعرف السيرفر على أنهي نسخة |
+| [[diff]] من غير [[--strip-trailing-cr]] | كل ملف منسوخ من ويندوز هيطلع مختلف |
+| السر في سطر أمر [[ssh shop "sed … $KEY …"]] | بيظهر في [[ps]] على السيرفر |`,
+          deep: {
+            why: R`سيرفر من غير git مالوش ذاكرة: مفيش [[git status]] يقولك حد عدّل، ولا [[git log]] يقولك هو على أنهي نسخة. فبتبني الذاكرة دي بنفسك: الريبو عندك فيه كل النسخ، والمقارنة بتلاقي النسخة. والباقي (الباكدج من الـ commit، والبصمة، والنسخة الاحتياطية، والسر على stdin) كلها طرق تخلّي الخطوة اليدوية بنفس أمان الأداة.`,
+            how: R`(١) [[tar cf - --exclude=… .]] على ssh لفولدر مؤقت. (٢) [[which-commit.sh]]: كل ملف [[same@]]؟ أقدمهم = النسخة الحالية. أي «NOT IN» = وقّف. (٣) [[git archive HEAD <paths>]] و [[tar czf]] و [[sha256sum]]. (٤) [[scp]] و [[sha256sum -c]]. (٥) نسخة احتياطية [[&&]] فك فوق الموجود. (٦) [[which-commit.sh]] تاني = كله [[same@HEAD]]. (٧) الأسرار: على السيرفر أو stdin، والتأكد بالطول. (٨) SQLite: اسأل بالاستعلام.`,
+            when: R`سيرفرات قديمة أو استضافة مشتركة اتنشر عليها بالإيد، أو سيرفر عميل استلمته من غير توثيق، أو قبل أول مرة تحط فيها git أو CI على سيرفر شغّال.`,
+            mistakes: R`- [[--exclude]] بعد الفولدر.
+- تقارن بـ [[HEAD]] بس، أو من غير [[--strip-trailing-cr]].
+- باكدج من الفولدر مش من الـ commit.
+- ترفع من غير ما تتأكد بالبصمة.
+- السر في سطر الأمر، أو تطبعه عشان «تتأكد».
+- [[grep]] على [[data.db]] لوحده.
+- [[rm -rf "$S/…"]] من غير [[:?]].`,
+          },
+          sol: R`اتجرّب في container واحد (Alpine: git، GNU tar 1.35، GNU diffutils 3.12، procps-ng، Node 22.24 بـ [[node:sqlite]])، و «السيرفر» فولدر فيه، و [[ssh shop '…']] اتبدّل بـ [[sh -c '…']] بنفس الأوامر. [[scp]] متجرّبش هنا (نسخ عادي). git بإعدادات مؤقتة. كل الأسامي والمفاتيح مخترعة.`,
+          ref: [
+            { t: "GNU tar: position-sensitive options (--exclude)", url: "https://www.gnu.org/software/tar/manual/html_node/Position_002dSensitive-Options.html" },
+            { t: "git archive", url: "https://git-scm.com/docs/git-archive" },
+            { t: "sha256sum (coreutils)", url: "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html" },
+            { t: "SQLite Write-Ahead Logging", url: "https://www.sqlite.org/wal.html" },
+            { t: "bash: ${parameter:?word}", url: "https://www.gnu.org/software/bash/manual/bash.html#Shell-Parameter-Expansion" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الناتج:** [[which-commit.sh]] طلّع [[app.js same@c293a1c]] و [[index.html same@f1fea8d]] و [[server.js same@f1fea8d]]. السيرفر على أنهي commit؟ وليه [[app.js]] بيقول commit تاني؟ وينفع تنشر؟`, done: R`قلت: على [[f1fea8d]] (v2)، و [[app.js]] متغيّرش في v3 فمطابق للاتنين والسكربت بيطلّع الأحدث، وينفع تنشر لأن مفيش ملف «NOT IN».`, sol: R`إجابة نموذجية:
+
+~~~text
+- السيرفر على f1fea8d (v2): أقدم same@ في اللستة.
+- app.js same@c293a1c: الملف ده متغيّرش من v2 لـ v3، فنسخته في الاتنين واحدة،
+  والسكربت بيمشي من الأحدث وبيقف عند أول تطابق.
+- ينفع: كل ملف ليه same@، يعني مفيش تعديل يدوي هيضيع.
+~~~
+
+~~~text git log --oneline -- public/app.js   (تتأكد)
+f1fea8d v2: new app.js
+ac74dc0 v1
+~~~
+
+- [[git log -- <path>]] = الـ commits اللي غيّرت الملف ده بس. [[app.js]] آخر تغيير ليه v2.
+- الغلطة الشائعة: تاخد أول سطر وتقول «السيرفر على v3».` },
+            { lvl: 'تطبيق', t: R`**صلّح:** زميلك نزّل نسخة من السيرفر بـ [[tar cf - . --exclude=uploads --exclude=.env]] وفي الناتج [[.env]]. إيه اللي حصل، وإيه الأمر الصح، وإزاي تتأكد قبل ما تفك إن الأرشيف مفيهوش [[.env]]؟`, done: R`كتبت الأمر بـ [[--exclude]] قبل [[.]]، و [[tar tf -]] طلّع ٣ ملفات من غير [[.env]] ولا [[uploads]].`, sol: R`~~~bash
+ssh shop 'cd /srv/shop && tar cf - --exclude=./uploads --exclude=./.env .' | tar tf - | sort
+~~~
+
+~~~text الناتج (المعمل)
+./
+./public/
+./public/app.js
+./public/index.html
+./server.js
+~~~
+
+- GNU tar بيقول بالظبط: [[The following options were used after non-option arguments. These options are positional and affect only arguments that follow them.]] و [[--exclude ‘.env’ has no effect]]. [[--exclude]] بيتطبق على الأسامي اللي بعده.
+- [[tar tf -]] = اعرض محتوى الأرشيف من غير ما تفكّه: تتأكد قبل ما أي سر يتكتب على ديسكك.
+- [[./uploads]] بالـ [[./]]: الأسامي في الأرشيف بتبدأ بـ [[./]] لأننا أرشفنا [[.]]. و [[--exclude=uploads]] من غير [[./]] بيشيل **أي** فولدر اسمه [[uploads]] في أي مكان: جرّبناها وفولدر [[public/uploads/keep.txt]] اختفى من الأرشيف هو كمان. [[./uploads]] بيشيل اللي في الأول بس.
+- و [[.env]] اللي نزل: امسحه من الفولدر المؤقت، واعتبره اتسرّب لو الفولدر ده بيتنسخ لحتة تانية.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[deploy-nogit.sh]] بيعمل الخطوات ٢–٥ بأمر واحد ويقف عند أول مشكلة: لو أي ملف «NOT IN THE LAST 10 COMMITS» ميكملش، والباكدج من [[HEAD]] باسم فيه الـ commit، و [[sha256sum -c]] على السيرفر، ونسخة احتياطية قبل الفك، وفي الآخر [[which-commit.sh]] لازم يطلّع [[same@HEAD]] لكل ملف.`, done: R`على السيرفر السليم: [[deployed c293a1c]] وكل ملف [[same@c293a1c]]. وبعد تعديل يدوي على السيرفر: [[stop: public/app.js NOT IN …]] و [[exit=1]] ومفيش باكدج اتفك.`, sol: R`~~~sh deploy-nogit.sh
+#!/bin/sh
+# deploy-nogit.sh: deploy HEAD to /srv/shop on a server without git (lab: "ssh shop" = sh -c)
+set -eu
+on_server() { sh -c "$1"; }            # real server: ssh shop "$1"
+v=$(git rev-parse --short HEAD); live=$(mktemp -d); bundle=$(mktemp -d)
+trap 'rm -rf "$live" "$bundle"' EXIT
+on_server 'cd /srv/shop && tar cf - --exclude=./uploads --exclude=./.env .' | tar xf - -C "$live"
+bad=$(sh which-commit.sh "$live" | grep "NOT IN" || true)
+[ -z "$bad" ] || { echo "stop: $bad" >&2; exit 1; }
+git archive HEAD public server.js | tar x -C "$bundle"
+tar czf "/tmp/shop-$v.tgz" -C "$bundle" . && (cd /tmp && sha256sum "shop-$v.tgz" > "shop-$v.tgz.sha256")
+mkdir -p /srv/incoming && cp "/tmp/shop-$v.tgz" "/tmp/shop-$v.tgz.sha256" /srv/incoming/   # real: scp
+on_server "cd /srv/incoming && sha256sum -c shop-$v.tgz.sha256 >/dev/null"
+on_server "tar czf /srv/backup-before-$v.tgz -C /srv shop && tar xzf /srv/incoming/shop-$v.tgz -C /srv/shop"
+rm -rf "$live"; mkdir "$live"
+on_server 'cd /srv/shop && tar cf - --exclude=./uploads --exclude=./.env .' | tar xf - -C "$live"
+if sh which-commit.sh "$live" | grep -v "same@$v"; then echo "not all files are at $v" >&2; exit 1; fi
+echo "deployed $v"
+~~~
+
+~~~text الناتج
+$ sh deploy-nogit.sh; echo "exit=$?"
+deployed c293a1c
+exit=0
+$ # (fresh lab, then a hand edit on the server:)
+$ echo '// hotfix' >> /srv/shop/public/app.js
+$ sh deploy-nogit.sh; echo "exit=$?"
+stop: public/app.js NOT IN THE LAST 10 COMMITS (edited on the server?)
+exit=1
+~~~
+
+- [[set -eu]]: أي أمر يفشل (ومنهم [[sha256sum -c]]) يوقف السكربت قبل الفك.
+- [[grep "NOT IN" || true]]: [[grep]] بيرجع [[1]] لما ملقاش، ومع [[set -e]] كان هيوقف السكربت السليم.
+- [[trap … EXIT]]: الفولدرات المؤقتة بتتمسح سواء نجح أو وقف.
+- التأكيد في الآخر بـ [[grep -v "same@$v"]]: لو فيه أي سطر مش [[same@HEAD]] بيتطبع ويقف.
+- [[on_server]] دالة واحدة: على سيرفر حقيقي تبدّل [[sh -c]] بـ [[ssh shop]] في مكان واحد.` },
+          ],
+        },
+        {
+          cmd: "قارن البناء اللي على السيرفر باللي عندك",
+          title: "قبل ما تنشر build جديد لموقع React: تتأكد إن اللي شغّال على السيرفر مبني من نفس الكود اللي في main، عشان لو فيه شغل مش في main البناء الجديد هيمسحه. أسامي الـ chunks مش دليل؛ الدليل النصوص المقروءة جوه الـ JS، وقيم متغيرات البناء بالـ md5 من غير ما تطبعها، و cmp للملفات العادية (والفرق CRLF)، و tar من ويندوز محتاج --no-same-owner",
+          learn: R`تقرا من بره إمتى آخر نشر ([[curl -sI]] و [[Last-Modified]]) وتقارنه بتاريخ آخر commit. تنزّل [[asset-manifest.json]] وكل الـ chunks اللي فيه. تعرف إن [[main.<hash>.js]] بيتغيّر لو نسخة مكتبة أو الجهاز اتغيّر حتى لو الكود هو هو، فالأسامي مش دليل. تقارن **النصوص المقروءة** (string literals) في كل ملفات JS في النسختين بسكربت Node: الفرق لازم يكون تغييرك بس. تتأكد إن متغيرات البناء ([[REACT_APP_API_URL]]) نفس القيمة بمقارنة الـ md5 من غير ما تطبعها. و [[cmp]] للملفات العادية، والفرق CR من checkout على ويندوز. وفي الرفع: tar معمول في Git Bash بيشيل uid يوزر ويندوز ([[197609]])، فلو فكّيته بـ [[sudo]] لازم [[--no-same-owner]].`,
+          out: R`[[Last-Modified: Thu, 10 Dec 2026 07:40:00 GMT]] (٤٠ دقيقة بعد آخر commit)، و [[main.d1b59593.js]] على السيرفر مقابل [[main.836dc79b.js]] عندك، والنصوص: [[only in build: "Free shipping over 500"]] بس. والـ md5 للـ API: نفس الرقم في الاتنين. [[robots.txt differ: char 14, line 1]] و [[same after removing CR]]. ولو السيرفر فيه شغل مش في main: [[only in live2: "Eid sale: 20% off"]]. و tar: [[197609 197609]] مقابل [[0 0]] مع [[--no-same-owner]].`,
+          desc: R`موقع React متنشر كـ ملفات ثابتة على السيرفر (nginx). عندك تعديل جاهز وعايز تبني وتنشر. السؤال قبلها: **اللي على السيرفر ده مبني من [[main]]؟** لو حد نشر من فرع تاني أو من جهازه بتعديل مش في main، البناء الجديد هيمسح شغله.
+1. **إمتى اتنشر؟** [[curl -sI https://site/]]: [[Server]] و [[Last-Modified]]، وقارنه بـ [[git log -1 --format=%ad main]].
+2. **نزّل البناء الحي:** [[asset-manifest.json]] وكل ملف JS مكتوب فيه.
+3. **الأسامي مش دليل:** [[main.<hash>.js]] = بصمة المحتوى كله، ومنه كود المكتبات. نسخة patch مختلفة لمكتبة = اسم مختلف والكود بتاعك هو هو.
+4. **الدليل:** النصوص اللي في الكود (عناوين، رسايل، مسارات API) من النسختين، وتقارن المجموعتين. الفرق = تغييرك بس؟ يبقى نفس الكود. فيه نص على السيرفر مش عندك؟ وقّف.
+5. **متغيرات البناء:** القيمة اتحطت جوه الـ JS وقت البناء. قارن [[md5sum]] بتاعها في الاتنين من غير ما تطبعها.
+6. **الملفات العادية:** [[cmp]]. الفرق ممكن يكون CR بس (checkout على ويندوز بـ [[core.autocrlf=true]]).
+7. **الرفع:** tar من ويندوز = uid غريب: [[sudo tar x … --no-same-owner]]. والنشر بـ [[cp -r new/. root/]] من غير حذف بيسيب الـ chunks القديمة، وده كويس للي فاتح الصفحة القديمة.`,
+          example: R`curl -sI https://shop.example/ | grep -iE '^(server|last-modified):'
+git log -1 --format=%ad --date=rfc main
+curl -s https://shop.example/asset-manifest.json -o live/asset-manifest.json
+node strings.js live build
+grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
+cmp live/robots.txt build/robots.txt
+sudo tar xzf build.tgz -C /var/www/shop --no-same-owner`,
+          lines: [
+            R`[[-I]] = HEAD: الهيدرز بس من غير الصفحة. [[Server]] = مين بيقدّم الملفات، و [[Last-Modified]] = آخر مرة الملف ده اتغيّر على السيرفر، يعني تقريبًا آخر نشر.`,
+            R`تاريخ آخر commit على [[main]] بنفس شكل الهيدر ([[rfc]]) عشان تقارنهم بالعين. انتبه للمنطقة الزمنية: الهيدر GMT.`,
+            R`[[asset-manifest.json]] (Create React App بيعمله) فيه أسامي كل الملفات اللي البناء طلّعها. منه بتعرف تنزّل إيه.`,
+            R`السكربت بيطلّع كل النصوص بين [["…"]] و [['…']] من كل ملفات JS في الفولدرين ويطبع اللي في واحد بس.`,
+            R`قيمة [[API]] زي ما هي جوه البناء الحي، من غير ما تظهر: [[cut]] بياخد اللي بين علامتين التنصيص، و [[tr -d '\n']] يشيل آخر السطر، و [[md5sum]] بصمتها. قارنها ببصمة القيمة اللي هتبني بيها.`,
+            R`[[cmp]] = بايت ببايت. بيقول أول مكان مختلف ([[char 14, line 1]]).`,
+            R`فك الأرشيف كـ root: [[--no-same-owner]] = الملفات ملك اللي بيفك (root) مش الـ uid اللي في الأرشيف (يوزر ويندوز اللي عمل الأرشيف).`,
+          ],
+          try: R`ابني المعمل (القسم ١)، وعدّل نص في [[src/app.js]] وابني بـ vendor مختلف: الاسم اتغيّر؟ النصوص قالت إيه؟ وبعدين عدّل نص في البناء الحي بإيدك وشوف [[strings.js]] بيقول إيه.`,
+          pre: [{ to: "vps/نشر على سيرفر مش git checkout", why: R`نفس السؤال لملفات مصدر: السيرفر على أنهي commit` }, { to: "files/LF و CRLF", why: R`CRLF و [[core.autocrlf]]` }, { to: "diag/نشرت والقديم لسه شغّال", why: R`بعد النشر: تتأكد إن الجديد هو اللي بيرد` }],
+          teach: R`## ١. المعمل: build صغير بيشبه React
+
+مش محتاجين React ولا [[npm install]] عشان نفهم الفكرة. [[build.js]] بيعمل اللي البناء الحقيقي بيعمله في الحتة اللي تهمنا: ملف JS واحد اسمه فيه بصمة المحتوى، وقيمة [[REACT_APP_API_URL]] بتتحط جواه، و [[asset-manifest.json]]:
+
+~~~js build.js
+// build.js OUTDIR [VENDOR]: a tiny React-like build: one bundle named by a content hash + asset-manifest.json
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const [out, vendor = '18.3.1'] = process.argv.slice(2);
+const api = process.env.REACT_APP_API_URL || '';
+const src = fs.readdirSync('src').sort().map(f => fs.readFileSync(path.join('src', f), 'utf8')).join('\n');
+const code = $__bt/*! vendor $__{vendor} */\nvar API=$__{JSON.stringify(api)};\n$__bt + src.replace(/^\s*\/\/.*$/mg, '').replace(/\n+/g, '\n');
+const hash = crypto.createHash('sha256').update(code).digest('hex').slice(0, 8);
+fs.mkdirSync(path.join(out, 'static/js'), { recursive: true });
+fs.writeFileSync(path.join(out, $__btstatic/js/main.$__{hash}.js$__bt), code);
+fs.writeFileSync(path.join(out, 'asset-manifest.json'), JSON.stringify({ files: { 'main.js': $__bt/static/js/main.$__{hash}.js$__bt } }, null, 2) + '\n');
+fs.copyFileSync('public/robots.txt', path.join(out, 'robots.txt'));
+fs.writeFileSync(path.join(out, 'index.html'), $__bt<!doctype html><title>Shop</title><script src="/static/js/main.$__{hash}.js"></script>\n$__bt);
+console.log('built', $__btmain.$__{hash}.js$__bt);
+~~~
+
+~~~js src/app.js
+// the shop front page
+function render() {
+  document.title = "Lab Shop";
+  show("Welcome to Lab Shop");
+  show("Your cart is empty");
+  fetch(API + "/products").then(r => r.json()).then(list => list.forEach(p => show(p.name)));
+}
+~~~
+
+- [[vendor]] = نسخة المكتبة اللي اتبنى بيها (في الحقيقة كود React نفسه جوه الـ bundle). بتدخل في البصمة.
+- البناء الحي اتعمل على جهاز تاني بـ [[18.3.0]] من [[main]]، وفي checkout على ويندوز ([[robots.txt]] بقى CRLF). وعندك: [[main]] + سطر جديد ([[Free shipping over 500]])، و [[18.3.1]].
+- السيرفر في المعمل [[serve.js]] (Node) بيقدّم الملفات وبيبعت [[Server: nginx]] و [[Last-Modified]] من تاريخ الملف، زي nginx.
+
+~~~text
+$ git log -1 --format='%h %ad'
+3af447a Thu Dec 10 09:00:00 2026 +0200
+$ REACT_APP_API_URL=https://api.shop-lab.test node build.js ../srv 18.3.0     # the live build
+built main.d1b59593.js
+$ # ... my change in src/app.js ...
+$ REACT_APP_API_URL=https://api.shop-lab.test node build.js ../build 18.3.1  # mine
+built main.836dc79b.js
+~~~
+
+## ٢. إمتى اتنشر؟
+
+~~~text curl -sI http://127.0.0.1:3311/
+HTTP/1.1 200 OK
+Server: nginx
+Last-Modified: Thu, 10 Dec 2026 07:40:00 GMT
+Content-Length: 86
+...
+$ git log -1 --format=%ad --date=rfc main
+Thu, 10 Dec 2026 09:00:00 +0200
+~~~
+
+[[07:40 GMT]] = [[09:40]] بتوقيت [[+0200]]: النشر حصل ٤٠ دقيقة بعد آخر commit على main. علامة كويسة، بس مش دليل: حد ممكن يكون بنى من فرعه في نفس اليوم.
+
+## ٣. نزّل البناء الحي
+
+~~~text
+$ curl -s http://127.0.0.1:3311/asset-manifest.json -o live/asset-manifest.json; cat live/asset-manifest.json
+{
+  "files": {
+    "main.js": "/static/js/main.d1b59593.js"
+  }
+}
+$ for p in $(node -e 'const m=require("./live/asset-manifest.json"); console.log(Object.values(m.files).join("\n"))'); do mkdir -p "live$(dirname "$p")"; curl -s "http://127.0.0.1:3311$p" -o "live$p"; done
+$ find live -type f | sort; ls build/static/js
+live/asset-manifest.json
+live/static/js/main.d1b59593.js
+main.836dc79b.js
+~~~
+
+[[d1b59593]] مقابل [[836dc79b]]: مختلفين. بس ده متوقع: الـ vendor مختلف وفيه سطر زيادة. **الاسم مش هيقولك الكود بتاعك نفسه اتغيّر ولا لأ.** (في CRA الحقيقي فيه ملفات كتير في [[files]]، والـ loop بينزّلهم كلهم.)
+
+## ٤. الدليل: النصوص المقروءة
+
+~~~js strings.js
+// strings.js DIR_A DIR_B: compare the readable strings in all .js files of two builds
+const fs = require('fs'), path = require('path');
+function strings(dir) {
+  const set = new Set();
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).forEach(e => {
+    const p = path.join(d, e.name);
+    if (e.isDirectory()) return walk(p);
+    if (!p.endsWith('.js')) return;
+    for (const m of fs.readFileSync(p, 'utf8').matchAll(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g)) set.add(m[0]);
+  });
+  walk(dir);
+  return set;
+}
+const [a, b] = process.argv.slice(2).map(strings);
+const onlyA = [...a].filter(s => !b.has(s)), onlyB = [...b].filter(s => !a.has(s));
+console.log($__btstrings: $__{a.size} vs $__{b.size}$__bt);
+onlyA.forEach(s => console.log('  only in', process.argv[2] + ':', s));
+onlyB.forEach(s => console.log('  only in', process.argv[3] + ':', s));
+if (!onlyA.length && !onlyB.length) console.log('  same strings');
+~~~
+
+~~~text node strings.js live build
+strings: 5 vs 6
+  only in build: "Free shipping over 500"
+~~~
+
+- النصوص (عناوين الصفحات، رسايل المستخدم، مسارات الـ API) بتعدّي من البناء زي ما هي، حتى بعد الـ minify. أسامي المتغيرات بتتغيّر، النصوص لا.
+- الفرق نص واحد وهو بتاعك. يعني البناء الحي = main. آمن تنشر.
+- [[Set]] = مجموعة من غير تكرار، فالترتيب ومكان الملف ميفرقوش.
+
+ولو السيرفر فيه شغل مش في main:
+
+~~~text node strings.js live2 build
+strings: 6 vs 6
+  only in live2: "Eid sale: 20% off"
+  only in build: "Free shipping over 500"
+~~~
+
+[[Eid sale: 20% off]] على السيرفر ومش في أي حتة عندك: حد نشر حاجة مش في main. وقّف، ودوّر على الفرع ده قبل ما تمسحه.
+
+## ٥. متغيرات البناء من غير ما تطبعها
+
+~~~text
+$ grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+$ printf '%s' "https://api.shop-lab.test" | md5sum
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+~~~
+
+نفس البصمة = نفس القيمة. الرابط هنا مش سر، بس نفس الطريقة لأي قيمة متحطة في البناء ومش عايزها تظهر في الشات أو اللوج. (في Git Bash [[md5sum]] بيكتب [[*-]]، وعلى لينكس [[ -]]: نفس المعنى، «من stdin».) و [[printf '%s']] مش [[echo]]: [[echo]] بيزوّد [[\n]] والبصمة تتغيّر.
+
+## ٦. الملفات العادية: [[cmp]]
+
+~~~text
+$ cmp live/robots.txt build/robots.txt; echo "cmp exit=$?"
+live/robots.txt build/robots.txt differ: char 14, line 1
+cmp exit=1
+$ cmp <(tr -d '\r' < live/robots.txt) build/robots.txt && echo "same after removing CR"
+same after removing CR
+$ od -c live/robots.txt | head -2
+0000000   U   s   e   r   -   a   g   e   n   t   :       *  \r  \n   A
+0000020   l   l   o   w   :       /  \r  \n
+~~~
+
+الحرف ١٤ هو [[\r]]: البناء الحي اتعمل من checkout على ويندوز ([[core.autocrlf=true]] بيحوّل LF لـ CRLF وقت الـ checkout). المحتوى نفسه واحد. ولو هترفع من ويندوز: شيل الـ [[\r]] من الملفات النصية قبل الرفع، أو [[git config core.autocrlf input]] في الريبو ده.
+
+## ٧. الرفع: tar من ويندوز
+
+~~~text Git Bash (GNU tar 1.35)
+$ tar czf build.tgz -C build .
+$ tar tvzf build.tgz --numeric-owner | head -3
+drwxr-xr-x 197609/197609     0 2026-12-23 03:57 ./
+-rw-r--r-- 197609/197609    66 2026-12-23 03:57 ./asset-manifest.json
+-rw-r--r-- 197609/197609    86 2026-12-23 03:57 ./index.html
+~~~
+
+Git Bash بيكتب في الأرشيف رقم يوزر ويندوز بتاعك ([[197609]]) واسمه. على السيرفر:
+
+~~~text كـ root على لينكس
+$ tar xzf build.tgz -C /tmp/a; ls -ln /tmp/a/robots.txt
+-rw-r--r--    1 197609   197609          23 Dec 23 01:57 /tmp/a/robots.txt
+$ tar xzf build.tgz -C /tmp/b --no-same-owner; ls -ln /tmp/b/robots.txt
+-rw-r--r--    1 0        0               23 Dec 23 01:57 /tmp/b/robots.txt
+~~~
+
+- root بيفك بالـ uid اللي في الأرشيف ([[197609]]): مفيش يوزر بالرقم ده على السيرفر، والملفات بقت ملك «حد مش موجود» (ولو اتعمل يوزر بالرقم ده بعدين، هيبقى صاحبها).
+- [[--no-same-owner]]: ملك اللي بيفك (root هنا). ده الافتراضي لما يوزر عادي يفك، فالمشكلة بتظهر مع [[sudo tar]] بس.
+- الصلاحيات في الأرشيف ده [[644]] و [[755]] عادي. (في أول تجربة طلعت [[777]]، وده كان من فولدر ويندوز متوصّل بـ Docker مش من tar نفسه. لو شفت [[777]] في [[tar tvf]]، فك بـ [[--no-same-permissions]] كمان، والصلاحيات تمشي على الـ umask.)
+
+والنشر نفسه: [[cp -r new/. /var/www/shop/]] من غير حذف. [[main.836dc79b.js]] الجديد بيتحط جنب [[main.d1b59593.js]] القديم، فاللي فاتح الصفحة القديمة وبيطلب chunk قديم بيلاقيه (من غير [[ChunkLoadError]]). وتنضّف القديم بعدين.
+
+## ٨. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| تقارن أسامي الـ chunks | بتتغيّر مع نسخة أي مكتبة أو الجهاز، حتى والكود هو هو |
+| تقارن الملفات بايت ببايت | نفس المشكلة: أي اختلاف في الأدوات بيغيّر كل بايت |
+| [[Last-Modified]] بس | بيقول إمتى، مش من أنهي كود |
+| تطبع قيمة المتغير عشان تقارن | بتظهر في الشات واللوج. البصمة كفاية |
+| [[rsync --delete]] للنشر | بيمسح الـ chunks القديمة واللي فاتح الصفحة يقع |`,
+          deep: {
+            why: R`الموقع الثابت على السيرفر هو ناتج بناء، مش الكود. ولو مفيش pipeline واحد هو اللي بينشر، أي حد بنى ونشر من جهازه ممكن يكون حط حاجة مش في main. البناء الجديد بيستبدل كل حاجة، فالشغل ده بيختفي. والمقارنة الصعبة لأن نفس الكود بيطلع ملفات مختلفة على أجهزة مختلفة؛ الحل تقارن الحاجة اللي بتعدّي البناء من غير ما تتغيّر: النصوص.`,
+            how: R`(١) [[curl -sI]]: [[Last-Modified]] مقابل [[git log -1 main]]. (٢) [[asset-manifest.json]] وكل الملفات اللي فيه. (٣) [[strings.js live build]]: الفرق = تغييرك بس. (٤) متغيرات البناء بالـ md5. (٥) [[cmp]] للملفات العادية، و [[tr -d '\r']] لو الفرق CR. (٦) فك بـ [[--no-same-owner]]، وانشر من غير حذف. ولو الخطوة ٣ طلّعت أي نص على السيرفر بس: متنشرش، دوّر على الفرع أو الجهاز اللي اتبنى منه، ودخّل التعديل ده main الأول، وبعدين ابني من main واعمل المقارنة تاني لحد ما الفرق يبقى تغييرك بس.`,
+            when: R`قبل أول نشر على سيرفر استلمته، أو بعد فترة النشر فيها كان يدوي من أكتر من جهاز، أو لما حد يقول «أنا عدّلت حاجة صغيرة على السيرفر»، أو قبل ما تحط CI لموقع شغّال.`,
+            mistakes: R`- تحكم من أسامي الـ chunks.
+- تنشر من غير ما تقارن، فتمسح شغل حد.
+- تطبع قيم متغيرات البناء.
+- [[echo]] بدل [[printf '%s']] قبل [[md5sum]].
+- [[sudo tar x]] لأرشيف من ويندوز من غير [[--no-same-owner]].
+- [[rsync --delete]] أو [[rm -rf]] للقديم في نفس لحظة النشر.`,
+          },
+          sol: R`اتجرّب على ويندوز 11: [[build.js]] و [[serve.js]] و [[strings.js]] بـ Node 24، و [[curl]] و [[md5sum]] و [[cmp]] و [[od]] من Git Bash، وفك الأرشيف كـ root في container (Alpine، GNU tar 1.35). البناء مش React حقيقي: سكربت بيقلّد البصمة و [[asset-manifest.json]] وتضمين المتغير؛ تغيّر أسامي chunks الحقيقية مع نسخ المكتبات من الحالة الأصلية. [[Server: nginx]] في المعمل جاي من [[serve.js]]. الأرشيف اتعمل في Git Bash على ويندوز واتفك كـ root في container (اسم اليوزر اتشال من الناتج).`,
+          ref: [
+            { t: "Create React App: environment variables are embedded at build time", url: "https://create-react-app.dev/docs/adding-custom-environment-variables/" },
+            { t: "MDN: Last-Modified", url: "https://developer.mozilla.org/docs/Web/HTTP/Headers/Last-Modified" },
+            { t: "GNU tar: --no-same-owner, --no-same-permissions", url: "https://www.gnu.org/software/tar/manual/html_node/Attributes.html" },
+            { t: "git config core.autocrlf", url: "https://git-scm.com/docs/git-config#Documentation/git-config.txt-coreautocrlf" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الناتج:** [[main.d1b59593.js]] على السيرفر و [[main.836dc79b.js]] عندك، و [[strings.js]] قال [[only in build: "Free shipping over 500"]] بس. ينفع تنشر؟ وليه الأسامي مختلفة؟`, done: R`قلت: ينفع، لأن الفرق الوحيد في النصوص هو تغييرك، والأسامي مختلفة لأن البصمة على المحتوى كله ومنه نسخة المكتبة.`, sol: R`إجابة نموذجية:
+
+~~~text
+- ينفع: النصوص في البناء الحي كلها موجودة عندي، والزيادة عندي هي تعديلي بس.
+- الأسامي مختلفة لأن main.<hash>.js = بصمة كل محتوى الملف: كودي + كود المكتبات.
+  البناء الحي اتعمل بـ vendor 18.3.0 وأنا بـ 18.3.1، وكمان فيه سطر زيادة عندي.
+~~~
+
+- لو كان فيه [[only in live: …]] كان لازم توقف.
+- الغلطة الشائعة: تشوف الأسامي مختلفة فتقول «السيرفر مبني من كود تاني»، أو العكس: تشوف الأسامي زي بعض فتطمّن من غير ما تشوف إن الـ vendor والكود ممكن يتغيّروا مع بعض.` },
+            { lvl: 'تطبيق', t: R`**صلّح:** زميلك كتب [[echo "https://api.shop-lab.test" | md5sum]] وقارنه ببصمة القيمة من البناء الحي وطلعوا مختلفين. ليه؟ واكتب الأمرين الصح.`, done: R`قلت إن [[echo]] زوّد [[\n]]، وبـ [[printf '%s']] و [[tr -d '\n']] طلع [[ff46a2cea7e075fc9bbc70b4688adf3e]] في الاتنين.`, sol: R`~~~bash
+echo "https://api.shop-lab.test" | md5sum
+printf '%s' "https://api.shop-lab.test" | md5sum
+grep -o 'var API="[^"]*"' live/static/js/*.js | cut -d'"' -f2 | tr -d '\n' | md5sum
+~~~
+
+~~~text الناتج
+02c75ef6f501a8a038ee9e223b838e5a *-
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+ff46a2cea7e075fc9bbc70b4688adf3e *-
+~~~
+
+- [[echo]] بيضيف سطر جديد في الآخر، فالبايتات اللي اتعملها بصمة مختلفة بحرف.
+- [[cut -d'"' -f2]] بيطلّع اللي بعد أول [["]]، و [[tr -d '\n']] بيشيل آخر سطر الـ [[grep]].
+- الغلطة الشائعة: «القيم مختلفة» وتعيد البناء بقيمة تانية، والقيمة كانت صح.` },
+            { lvl: 'تحدي', t: R`**ابني:** [[predeploy-check.sh URL BUILD_DIR]] بينزّل [[asset-manifest.json]] وكل الملفات اللي فيه لفولدر مؤقت، ويشغّل [[strings.js]]، ويقف بكود [[1]] لو فيه أي سطر [[only in <live>]] (شغل على السيرفر مش عندك)، ويطبع [[ok to deploy]] غير كده. جرّبه على المعمل.`, done: R`على السيرفر السليم: [[only in build: "Free shipping over 500"]] و [[ok to deploy]] و [[exit=0]]. ولو البناء الحي فيه نص زيادة: [[STOP: the live site has strings that are not in your build]] و [[exit=1]].`, sol: R`~~~sh predeploy-check.sh
+#!/bin/sh
+# predeploy-check.sh URL BUILD_DIR: stop if the live build has strings your build doesn't
+set -eu
+url=$__{1:?usage: predeploy-check.sh URL BUILD_DIR}; build=$__{2:?usage}
+live=$(mktemp -d); trap 'rm -rf "$live"' EXIT
+curl -sf "$url/asset-manifest.json" -o "$live/asset-manifest.json"
+for p in $(node -e 'const m=require(process.argv[1]); console.log(Object.values(m.files).join("\n"))' "$live/asset-manifest.json"); do
+  mkdir -p "$live$(dirname "$p")"; curl -sf "$url$p" -o "$live$p"
+done
+report=$(node strings.js "$live" "$build")
+echo "$report"
+if echo "$report" | grep -v "only in $build:" | grep -q "only in "; then echo "STOP: the live site has strings that are not in your build" >&2; exit 1; fi
+echo "ok to deploy"
+~~~
+
+~~~text الناتج
+$ sh predeploy-check.sh http://127.0.0.1:3311 build; echo "exit=$?"
+strings: 5 vs 6
+  only in build: "Free shipping over 500"
+ok to deploy
+exit=0
+$ # (the live bundle edited by hand: Eid sale line added)
+$ sh predeploy-check.sh http://127.0.0.1:3311 build; echo "exit=$?"
+strings: 6 vs 6
+  only in C:/Users/<you>/AppData/Local/Temp/tmp.kqpxFNzIVK: "Eid sale: 20% off"
+  only in build: "Free shipping over 500"
+STOP: the live site has strings that are not in your build
+exit=1
+~~~
+
+- [[curl -sf]]: [[-f]] = لو السيرفر رجّع 404 اعتبره فشل، فـ [[set -e]] يوقف بدل ما يقارن صفحة «not found».
+- [[require(process.argv[1])]]: المسار داخل كـ argument، مش متلزق في الكود.
+- [[trap … EXIT]] بيمسح الفولدر المؤقت.
+- **فخ وقعنا فيه:** أول نسخة كانت [[grep -q "only in $live"]]، وفي Git Bash طبعت [[ok to deploy]] والسيرفر فيه [[Eid sale]]! [[mktemp -d]] رجّع [[/tmp/tmp.…]]، بس Git Bash حوّله لـ [[C:/Users/…/Temp/tmp.…]] وهو بيبعته لـ [[node]]، فـ [[node]] طبع المسار بالشكل التاني والـ [[grep]] مالقاش. الحل: ندوّر على أي [[only in]] **مش** [[only in build:]] ([[build]] مسار نسبي، بيتطبع زي ما هو). (اسم اليوزر اتشال من الناتج.)` },
+          ],
+        },
     ],
   }
 ]);

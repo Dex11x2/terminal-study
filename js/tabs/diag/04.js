@@ -1026,7 +1026,334 @@ killed: -1
           sol: R`الأرقام اللي طلعت: JSON غلط = 1، سكربت من غير صلاحية تنفيذ = 126، أمر غلط = 127، SEGV = 139، Node بـ [[-m 64m]] = 137 و [[OOMKilled=true]]. و [[docker stop]]: من غير handler أخد ١٠.٤ ثانية و 137 (و [[OOMKilled=false]])، مع [[--init]] نص ثانية و 143، ومع handler بيعمل [[process.exit(0)]] نص ثانية و 0.
 
 الفرق بين الـ 137 بتاع OOM والـ 137 بتاع stop هو [[OOMKilled]] بس، فاقراه دايمًا.`
-        }
+        },
+        {
+          cmd: "exit 0 والـ stdout مش هو النتيجة",
+          title: "برنامجك بيقرا نتيجة برنامج تاني من الـ stdout، ووقع: مرة سطر من مكتبة اتطبع قبل الـ JSON بعد ٢٥ دقيقة شغل، ومرة الأداة خرجت بـ 0 وطبعت ولا بايت. تفصل القنوات وتقيس كل واحدة، والنتيجة المهمة تروح ملف بيتكتب أول بأول",
+          learn: R`تقرا رسالة [[JSON.parse]] كدليل: أول حرف فيها هو أول حرف في الـ stdout. تفصل الـ stdout عن الـ stderr وتقيس كل واحدة بالبايت مع كود الخروج ([[> out 2> err; echo "exit $? …"]]) قبل ما تحكم. تعرف إن [[exit 0]] مش معناه إن النتيجة وصلت، وإن أداة ممكن تطبع للترمنال بس ([[-t 1]]). والإصلاح: النتايج في ملف (أو [[-o file]]) سطر لكل عنصر أول ما يخلص، فالوقوع بيضيّع عنصر مش الكل، والتشغيل التاني يكمّل من مكانه.`,
+          out: R`[[SyntaxError: Unexpected token 'l', "loaded mod"... is not valid JSON]]، وبعدين [[exit 0 stdout 0 bytes stderr 0 bytes]] و [[SyntaxError: Unexpected end of JSON input]]، والإصلاح: [[exit 1: 1 of 3 saved]] وبعدين [[skip a.wav (already done)]] و [[exit 0: 2 of 2 saved]].`,
+          desc: R`برنامج Node بيشغّل برنامج تاني (سكربت Python، أو أداة صوت، أو CLI) ويقرا اللي طبعه على الـ stdout كـ JSON. الطريقة دي بتشتغل لحد ما حاجة تانية تكتب في نفس القناة، أو الأداة متكتبش فيها خالص.
+1. **العَرَض الأول:** بعد ٢٥ دقيقة شغل: [[SyntaxError: Unexpected token 'l', "loaded mod"... is not valid JSON]]، والملفات كلها اتعملت بس النتيجة ضاعت.
+2. **التضييق:** الحرف اللي في الرسالة هو أول حرف في الـ stdout، يعني فيه سطر اتطبع قبل الـ JSON. سكربتنا بيطبع التقدّم على stderr، فاللي طبع على stdout حاجة تانية: مكتبة اتعملها import.
+3. **العَرَض التاني:** أداة التوثيق بتاعها بيقول «بتطبع JSON على stdout»، والقراية بتقول [[Unexpected end of JSON input]]. فصل القنوات: [[exit 0 stdout 0 bytes stderr 0 bytes]]: نجحت ومطبعتش حاجة. بالـ [[-o file]] كتبت 52 بايت. الأداة بتطبع للترمنال بس.
+4. **الإصلاح:** النتايج المهمة متعدّيش على الـ stdout: الابن يكتبها في ملف سطر سطر ([[jsonl]]) أول ما كل عنصر يخلص، والأب يقرا الملف. والأداة: [[-o]] لملف مؤقت.
+5. **التأكيد:** وقوع في النص بيسيب اللي خلص محفوظ، والتشغيل التاني بيكمّل من مكانه.`,
+          example: R`python3 worker.py a.wav 2>/dev/null | head -c 60
+./wavstat in.wav > out.txt 2> err.txt; echo "exit $? stdout $(wc -c < out.txt) stderr $(wc -c < err.txt)"
+./wavstat -o out.json in.wav; echo "exit $? file $(wc -c < out.json)"
+node parent2.js a.wav bad.wav ccc.wav
+node parent2.js a.wav ccc.wav`,
+          lines: [
+            R`شوف الـ stdout لوحده: [[2>/dev/null]] يرمي الـ stderr، و [[head -c 60]] أول ٦٠ بايت بس. لو أول حاجة مش [[[]] أو [[{]]، الـ JSON مش هيتقري.`,
+            R`شغّل الأداة لوحدها، وكل قناة في ملف: [[>]] الـ stdout و [[2>]] الـ stderr. [[$?]] كود الخروج (لازم يتقري **أول** حاجة بعد الأمر)، و [[wc -c <]] عدد البايتات من غير اسم الملف.`,
+            R`الطريق التاني اللي الأداة عندها: تكتب في ملف بـ [[-o]]. لو الملف فيه بايتات والـ stdout كان فاضي، يبقى الأداة مش بتكتب على stdout لما مايبقاش terminal.`,
+            R`الأب الجديد: الابن بيكتب [[results.jsonl]] سطر لكل ملف، و [[bad.wav]] بيوقّعه في النص، والأب بيعدّ اللي اتحفظ.`,
+            R`تاني تشغيلة: الابن بيقرا الملف ويتخطى اللي خلص.`,
+          ],
+          try: R`اعمل [[heavylib.py]] بيطبع سطر وقت الـ import، وشوف [[JSON.parse]] بيقول إيه. وبعدين انقل الـ [[print]] بتاع المكتبة لـ stderr، وشوف إن الأب اشتغل، وفكّر: لو المكتبة مش بتاعتك؟`,
+          pre: [{ to: "diag/exit code", why: R`كود الخروج بيقولك إيه وإيه اللي مبيقولوش` }, "bash/2>&1", { to: "node/execFile و spawn", why: R`[[execFileSync]] و [[spawnSync]] و [[stdio]]` }],
+          teach: R`## ١. المعمل: ابن بيطبع JSON، ومكتبة بتتكلم
+
+~~~python heavylib.py
+# an invented library: prints a line to stdout when imported (many real ones do)
+print("loaded model tiny-v2 (12 MB)")
+def score(name):
+    return len(name) % 7
+~~~
+
+~~~python worker.py
+import json, sys
+import heavylib
+out = []
+for name in sys.argv[1:]:
+    print(f"working on {name}", file=sys.stderr)   # progress -> stderr
+    out.append({"file": name, "score": heavylib.score(name)})
+json.dump(out, sys.stdout)                        # results -> stdout, all at the end
+~~~
+
+~~~js parent.js
+const { execFileSync } = require('child_process');
+const raw = execFileSync('python3', ['worker.py', 'a.wav', 'bb.wav', 'ccc.wav']);
+const res = JSON.parse(raw);
+console.log('got', res.length, 'results');
+~~~
+
+سكربتنا عامل الصح: التقدّم على [[sys.stderr]]، والنتيجة بس على stdout. والأب بياخد الـ stdout ويعمله [[JSON.parse]].
+
+~~~text node parent.js
+working on a.wav
+working on bb.wav
+working on ccc.wav
+<anonymous_script>:1
+loaded model tiny-v2 (12 MB)
+^
+
+SyntaxError: Unexpected token 'l', "loaded mod"... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at Object.<anonymous> (/w/parent.js:3:18)
+exit=1
+~~~
+
+## ٢. اقرا الرسالة كدليل
+
+- [[working on …]] ظهرت عادي: [[execFileSync]] بيسيب الـ stderr بتاع الابن يطلع على الترمنال، وبياخد الـ stdout بس.
+- [[Unexpected token 'l']] و [[loaded mod]]: دي **أول حروف في الـ stdout**. [[JSON.parse]] كان مستني [[[]].
+- يبقى فيه حد كتب على stdout قبل [[json.dump]]. سكربتنا مبيكتبش غير الـ JSON، فالكاتب حاجة اتعملها import.
+
+نتأكد من غير ما نخمّن:
+
+~~~text python3 worker.py a.wav 2>/dev/null | head -c 60
+loaded model tiny-v2 (12 MB)
+[{"file": "a.wav", "score": 5}]
+~~~
+
+الـ stdout فيه حاجتين: سطر المكتبة، وبعده الـ JSON. والأسوأ في الحالة الحقيقية: [[json.dump]] كان في **الآخر**، فالوقوع جه بعد ٢٥ دقيقة، وكل النتايج كانت في الذاكرة وضاعت.
+
+## ٣. العَرَض التاني: نجحت وطبعت ولا حاجة
+
+أداة مخترعة [[wavstat]]، التوثيق بتاعها بيقول: «بتطبع JSON على stdout».
+
+~~~js read-tool.js
+const { execFileSync } = require('child_process');
+const raw = execFileSync('./wavstat', ['in.wav']);
+console.log('bytes:', raw.length);
+console.log(JSON.parse(raw));
+~~~
+
+~~~text node read-tool.js
+bytes: 0
+<anonymous_script>:1
+
+
+SyntaxError: Unexpected end of JSON input
+~~~
+
+[[execFileSync]] مرماش error، يعني الأداة خرجت بـ 0. شغّلها لوحدها وافصل القنوات:
+
+~~~text
+$ ./wavstat in.wav > out.txt 2> err.txt; echo "exit $? stdout $(wc -c < out.txt) stderr $(wc -c < err.txt)"
+exit 0 stdout 0 stderr 0
+$ ./wavstat -o out.json in.wav; echo "exit $? file $(wc -c < out.json)"
+exit 0 file 52
+$ docker run --rm -t … ./wavstat in.wav        # stdout = terminal
+{"file":"in.wav","peaks":[0.42,0.91],"seconds":3.5}
+~~~
+
+الأداة بتطبع **لما الـ stdout يكون terminal بس** (في الكود: [[[ -t 1 ] && json …]])، وبتكتب في ملف بـ [[-o]]. أدوات حقيقية كتير بتغيّر سلوكها لما الـ stdout يتحوّل (ألوان، progress bar، وأحيانًا الناتج نفسه)، والتوثيق ممكن يكون أقدم من النسخة اللي عندك.
+
+**[[exit 0]] معناه «الأداة مشافتش مشكلة»، مش «النتيجة وصلتك».** قيس حجم اللي وصلك.
+
+## ٤. الإصلاح: النتايج في ملف، سطر لكل عنصر
+
+~~~python worker2.py
+import json, sys
+import heavylib
+done = set()
+try:
+    with open("results.jsonl") as f:
+        done = {json.loads(l)["file"] for l in f if l.strip()}
+except FileNotFoundError:
+    pass
+with open("results.jsonl", "a") as f:
+    for name in sys.argv[1:]:
+        if name in done:
+            print(f"skip {name} (already done)", file=sys.stderr); continue
+        if name == "bad.wav":
+            raise SystemExit(f"cannot read {name}")
+        f.write(json.dumps({"file": name, "score": heavylib.score(name)}) + "\n")
+        f.flush()
+        print(f"done {name}", file=sys.stderr)
+~~~
+
+~~~js parent2.js
+const { spawnSync } = require('child_process');
+const fs = require('fs');
+const files = process.argv.slice(2);
+const r = spawnSync('python3', ['worker2.py', ...files], { stdio: ['ignore', 'ignore', 'inherit'] });
+const lines = fs.existsSync('results.jsonl') ? fs.readFileSync('results.jsonl', 'utf8').split('\n').filter(Boolean) : [];
+const res = lines.map(l => JSON.parse(l));
+console.log($__btexit $__{r.status}: $__{res.length} of $__{files.length} saved$__bt);
+if (r.status !== 0) process.exitCode = 1;
+~~~
+
+~~~text
+$ node parent2.js a.wav bad.wav ccc.wav
+done a.wav
+cannot read bad.wav
+exit 1: 1 of 3 saved
+$ cat results.jsonl
+{"file": "a.wav", "score": 5}
+$ node parent2.js a.wav ccc.wav
+skip a.wav (already done)
+done ccc.wav
+exit 0: 2 of 2 saved
+~~~
+
+- [[jsonl]] = JSON سطر لكل عنصر. كل سطر لوحده بيتقري، فلو البرنامج وقع وسط سطر بيضيع سطر واحد بس.
+- [[f.flush()]] بعد كل سطر: من غيرها السطور ممكن تفضل في buffer جوه بايثون وتضيع مع الوقوع.
+- [[stdio]] = [['ignore', 'ignore', 'inherit']] (stdin و stdout و stderr بالترتيب): الأب مبقاش مهتم بالـ stdout خالص، فسطر المكتبة مبقاش بيضر. الـ stderr بيطلع للترمنال.
+- [[raise SystemExit("…")]] بيطبع الرسالة على stderr ويخرج بـ 1، والأب بيقول كام اتحفظ بدل ما يقع.
+- التشغيل التاني بيقرا الملف ويتخطى اللي خلص. في الحالة الحقيقية ده اللي خلّى التشغيل الطويل يكمّل من مكانه بدل ما يبدأ من الأول.
+
+وللأداة: [[-o]] لملف في فولدر مؤقت، ونقراه ونمسحه، ونرفض الملف الفاضي (التمرين الرابع).
+
+## ٥. اللي اترفض
+
+| البديل | ليه لأ |
+|---|---|
+| «خد آخر سطر من الـ stdout» | أي [[print]] تاني في الآخر (warning، رسالة مكتبة) يكسره تاني |
+| [[contextlib.redirect_stdout]] حوالين الـ import | بيمسك اللي بيتكتب من بايثون بس. مكتبة بتكتب من C (موديلات، أدوات صوت) بتكتب على fd 1 مباشرة ومبيمسكهاش |
+| تمسح السطر اللي بيبدأ بـ [[loaded]] | بيصلّح المكتبة دي النهارده بس |
+| تصدّق [[exit 0]] | ده اللي خلّى [[Unexpected end of JSON input]] يبان كأنه باج في الـ parser |
+
+## ٦. الاختبار لازم يشغّل الأداة الحقيقية
+
+لو الاختبار كان بيزوّر رد [[wavstat]] بنص JSON ثابت، كان هيخضر، والبرنامج يقع عند أول يوزر. اختبار بيشغّل الأداة نفسه، ويتخطّى بسبب واضح لو مش موجودة:
+
+~~~js wavstat.test.js
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const { execFileSync } = require('child_process');
+const TOOL = process.env.WAVSTAT || './wavstat';
+const hasTool = fs.existsSync(TOOL);
+test('real wavstat returns peaks for a file', { skip: !hasTool && $__bt$__{TOOL} not installed$__bt }, () => {
+  const out = '/tmp/t-out.json';
+  execFileSync(TOOL, ['-o', out, 'in.wav']);
+  const r = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.ok(Array.isArray(r.peaks) && r.peaks.length > 0);
+});
+~~~
+
+~~~text
+$ node --test wavstat.test.js
+ok 1 - real wavstat returns peaks for a file
+# pass 1
+$ WAVSTAT=/usr/bin/nope node --test wavstat.test.js
+ok 1 - real wavstat returns peaks for a file # SKIP /usr/bin/nope not installed
+# skipped 1
+~~~`,
+          deep: {
+            why: R`الـ stdout قناة واحدة، وأي كود جوه البروسس يقدر يكتب فيها: كودك، والمكتبات، والمكتبات بتاعة المكتبات، و warnings اللغة. فهي قناة بيانات آمنة بس لو انت متحكم في **كل** اللي بيكتب فيها. وكود الخروج بيقول البرنامج شاف نفسه نجح ولا لأ، مش إنه كتب اللي انت مستنيه في المكان اللي انت مستنيه.`,
+            how: R`(١) اقرا أول حروف الـ stdout من رسالة الخطأ. (٢) شغّل الابن لوحده: [[cmd > out 2> err; echo "exit $? stdout $(wc -c < out) stderr $(wc -c < err)"]]. (٣) لو فيه سطر زيادة: مين كاتبه (سكربتك ولا import). لو صفر بايت مع [[exit 0]]: جرّب [[-o]] أو [[--output]] أو [[--json]]، أو شغّلها في terminal حقيقي وقارن. (٤) الإصلاح: الابن بيكتب ملف [[jsonl]] أول بأول، والأب يقرا الملف ويعدّ. (٥) الاختبار يشغّل الأداة الحقيقية.`,
+            when: R`أي برنامج بيقرا ناتج برنامج تاني: Node بيشغّل Python، أو سكربت بيقرا [[--json]] من CLI، أو pipeline في CI. وخصوصًا الشغل الطويل: كل ما الشغل أطول، كل ما ضياع النتيجة في الآخر أغلى.`,
+            mistakes: R`- النتيجة كلها بتتكتب مرة واحدة في الآخر.
+- اللوج والتقدّم على stdout جنب البيانات.
+- [[exit 0]] = تمام، من غير ما تقيس حجم الناتج.
+- تصدّق التوثيق من غير ما تجرّب النسخة اللي عندك.
+- تقرا [[$?]] بعد [[echo]] تاني فتاخد كود الـ [[echo]].
+- تختبر بـ mock للأداة بس.`,
+          },
+          sol: R`اتجرّب في [[node:22-alpine]] (Node 22.24) ومعاه Python 3.14.11 من [[apk]]، والأداة [[wavstat]] سكربت sh مخترع بيقلّد السلوك. كل الناتج من التشغيل ده. حالة «المكتبة بتكتب من C ومبيمسكهاش [[redirect_stdout]]» من الحالة الأصلية، مش من المعمل.`,
+          ref: [
+            { t: "Node.js child_process (execFileSync, spawnSync, stdio)", url: "https://nodejs.org/api/child_process.html" },
+            { t: "Python sys.stdout / sys.stderr", url: "https://docs.python.org/3/library/sys.html#sys.stdout" },
+            { t: "contextlib.redirect_stdout (limits)", url: "https://docs.python.org/3/library/contextlib.html#contextlib.redirect_stdout" },
+            { t: "JSON Lines", url: "https://jsonlines.org/" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا الدليل:** الرسالة [[SyntaxError: Unexpected token 'l', "loaded mod"... is not valid JSON]]. من غير ما تفتح الكود: إيه أول حاجة في الـ stdout؟ واكتب أمر واحد يثبت كلامك.`, done: R`قلت إن أول حروف الـ stdout [[loaded mod]]، وأمرك طلّع [[loaded model tiny-v2 (12 MB)]] قبل الـ JSON.`, sol: R`[[JSON.parse]] بيقول أول حرف مش متوقّع ([['l']]) وأول ١٠ حروف من النص ([["loaded mod"...]]). يعني الـ stdout بيبدأ بـ [[loaded mod…]] مش [[[]].
+
+~~~bash
+python3 worker.py a.wav 2>/dev/null | head -c 60
+~~~
+
+~~~text الناتج
+loaded model tiny-v2 (12 MB)
+[{"file": "a.wav", "score": 5}]
+~~~
+
+- [[2>/dev/null]] عشان سطور التقدّم (stderr) متلخبطش الصورة: اللي باقي هو اللي الأب بيشوفه بالظبط.
+- الغلطة الشائعة: تدوّر على الباج في الـ JSON نفسه (فاصلة ناقصة) والـ JSON سليم، المشكلة في اللي قبله.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[chan.sh CMD ARGS…]] بيشغّل أي أمر مرة واحدة، وكل قناة في ملف، ويطبع سطر واحد: [[exit N stdout X bytes stderr Y bytes]]، وأول ٣ سطور من الـ stderr لو فيه، و [[WARNING: success but stdout is empty]] لو الكود 0 والـ stdout فاضي، ويخرج بنفس كود الأمر.`, done: R`على [[wavstat in.wav]]: [[exit 0 stdout 0 bytes stderr 0 bytes]] والتحذير، وعلى [[ls nofile]]: [[exit 1 … stderr 38 bytes]] والرسالة، وعلى [[echo hi]]: [[stdout 3 bytes]] من غير تحذير.`, sol: R`~~~sh chan.sh
+#!/bin/sh
+# chan.sh CMD [ARGS...]: run once, keep each channel in its own file, report sizes
+"$@" > chan.out 2> chan.err
+code=$?
+echo "exit $code stdout $(wc -c < chan.out | tr -d ' ') bytes stderr $(wc -c < chan.err | tr -d ' ') bytes"
+[ -s chan.err ] && { echo "--- stderr:"; head -3 chan.err; }
+[ "$code" -eq 0 ] && [ ! -s chan.out ] && echo "WARNING: success but stdout is empty"
+exit $code
+~~~
+
+~~~text الناتج
+$ ./chan.sh ./wavstat in.wav; echo "code=$?"
+exit 0 stdout 0 bytes stderr 0 bytes
+WARNING: success but stdout is empty
+code=0
+$ ./chan.sh ls nofile; echo "code=$?"
+exit 1 stdout 0 bytes stderr 38 bytes
+--- stderr:
+ls: nofile: No such file or directory
+code=1
+$ ./chan.sh echo hi; echo "code=$?"
+exit 0 stdout 3 bytes stderr 0 bytes
+code=0
+~~~
+
+- [[code=$?]] على طول بعد الأمر: أي سطر بينهم بيغيّر [[$?]].
+- [[tr -d ' ']]: [[wc -c]] على ماك بيحط مسافات قبل الرقم.
+- [[-s]] = الملف موجود ومش فاضي.
+- [[exit $code]]: السكربت بيرجّع كود الأمر الأصلي، فينفع يتحط في سكربت تاني.
+- [[hi]] = ٣ بايت: حرفين و [[\n]].` },
+            { lvl: 'تطبيق', t: R`**صلّح:** حوّل [[worker.py]] بحيث النتايج تتكتب في [[results.jsonl]] سطر لكل ملف أول ما يخلص، والتشغيل التاني يتخطى اللي خلص، والأب يقرا الملف ويطبع [[exit N: X of Y saved]]. جرّبه بملف [[bad.wav]] بيوقّع البرنامج في النص.`, done: R`[[exit 1: 1 of 3 saved]] والملف فيه سطر [[a.wav]]، وبعدين [[skip a.wav (already done)]] و [[exit 0: 2 of 2 saved]].`, sol: R`الكود هو [[worker2.py]] و [[parent2.js]] في القسم ٤ من الشرح.
+
+~~~text الناتج
+$ node parent2.js a.wav bad.wav ccc.wav
+done a.wav
+cannot read bad.wav
+exit 1: 1 of 3 saved
+$ cat results.jsonl
+{"file": "a.wav", "score": 5}
+$ node parent2.js a.wav ccc.wav
+skip a.wav (already done)
+done ccc.wav
+exit 0: 2 of 2 saved
+$ cat results.jsonl
+{"file": "a.wav", "score": 5}
+{"file": "ccc.wav", "score": 0}
+~~~
+
+- الملف بيتفتح بـ [[a]] (append) مش [[w]]: [[w]] كانت هتمسح اللي خلص في التشغيل اللي فات.
+- [[f.flush()]]: من غيرها السطر ممكن يكون لسه في الذاكرة لما البرنامج يقع.
+- الأب مبقاش بيقرا الـ stdout ([[stdout]] = [['ignore']])، فسطر [[loaded model]] مبقاش فارق.
+- الغلطة الشائعة: [[json.dump(list)]] في الآخر «بس في ملف»: نفس المشكلة، الوقوع بيضيّع الكل.` },
+            { lvl: 'تحدي', t: R`**ابني:** دالة Node [[wavstat(input)]] بتشغّل الأداة بـ [[-o]] لملف في فولدر مؤقت جديد، وتقراه وترجّع الـ object، وترمي error واضح لو الملف فاضي، وتمسح الفولدر المؤقت حتى لو حصل error. واكتب اختبار [[node:test]] بيشغّل الأداة الحقيقية ويتخطى بسبب لو مش موجودة.`, done: R`الدالة بتطبع [[{ file: 'in.wav', peaks: [ 0.42, 0.91 ], seconds: 3.5 }]]، والاختبار [[# pass 1]]، ومع [[WAVSTAT=/usr/bin/nope]] بيطبع [[# SKIP /usr/bin/nope not installed]].`, sol: R`~~~js read-tool2.js
+const { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path');
+function wavstat(input) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wavstat-'));
+  const out = path.join(dir, 'out.json');
+  try {
+    execFileSync('./wavstat', ['-o', out, input], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const text = fs.readFileSync(out, 'utf8');
+    if (!text.trim()) throw new Error($__btwavstat wrote an empty file for $__{input}$__bt);
+    return JSON.parse(text);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+console.log(wavstat('in.wav'));
+~~~
+
+~~~text الناتج
+$ node read-tool2.js
+{ file: 'in.wav', peaks: [ 0.42, 0.91 ], seconds: 3.5 }
+$ node --test wavstat.test.js
+ok 1 - real wavstat returns peaks for a file
+# pass 1
+$ WAVSTAT=/usr/bin/nope node --test wavstat.test.js
+ok 1 - real wavstat returns peaks for a file # SKIP /usr/bin/nope not installed
+~~~
+
+(الاختبار نفسه في القسم ٦ من الشرح.)
+
+- [[mkdtempSync]] = فولدر جديد باسم عشوائي، فتشغيلتين في نفس الوقت مبيكتبوش في نفس الملف.
+- [[finally]] بيمسح الفولدر سواء الدالة رجعت أو رمت.
+- [['pipe']] للـ stderr في [[stdio]]: لو الأداة فشلت، [[execFileSync]] بيرمي error فيه الـ stderr بتاعها.
+- [[skip]] بسبب مكتوب أحسن من اختبار بيقع بـ [[ENOENT]] على جهاز مفيهوش الأداة، وأحسن بكتير من mock بيخضر دايمًا.` },
+          ],
+        },
       ]
     }
 ]);
