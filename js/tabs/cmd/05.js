@@ -486,6 +486,14 @@ Wireless LAN adapter Wi-Fi:
 Successfully flushed the DNS Resolver Cache.
 ~~~
 
+### switches تانية
+
+| الـ switch | بيعمل إيه | جربته |
+|---|---|---|
+| [[ipconfig /registerdns]] | سجّل اسم الجهاز وعنوانه عند سيرفر الـ DNS تاني، وجدّد الـ DHCP | من الوثائق، أدمن. بيفرق في شبكة شركة لما زمايلك مش لاقيين جهازك بالاسم بعد ما الـ IP اتغيّر. في البيت مالوش لازمة |
+| [[ipconfig /showclassid]] | اعرض الـ DHCP class IDs اللي كارت معيّن مسموحله بيها | (اتشغّل فعلًا) [[ipconfig /showclassid nosuchadapter]] طبع [[The operation failed as no adapter is in the state permissible for this operation.]] و errorlevel **0** رغم الفشل. الصح [[ipconfig /showclassid "Wi-Fi"]] بالاسم اللي ظاهر في [[ipconfig]] |
+| [[ipconfig /setclassid]] | حط الكارت في class معيّن، فسيرفر الـ DHCP يدّيله إعدادات مختلفة (DNS أو gateway) | من الوثائق، أدمن وبيغيّر الكارت: [[ipconfig /setclassid "Wi-Fi" LabClass]]، و [[ipconfig /setclassid "Wi-Fi"]] من غير اسم بيشيله. محتاج سيرفر DHCP متظبط على الـ class ده، فده شغل شبكات شركات |
+
 ---
 
 ## الخلاصة
