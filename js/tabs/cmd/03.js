@@ -472,6 +472,19 @@ line 5
 
 ---
 
+### switches [[more]]
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[more +n]] | ابدأ من بعد أول n سطر | [[more +2 fruits.txt]] طبع [[Apple pie]] و [[cherry]] بس |
+| [[more /s]] | السطور الفاضية ورا بعض تبقى سطر واحد | gaps.txt فيه 3 سطور فاضية بين one و two، و /s خلّاهم سطر واحد |
+| [[more /t]] | التاب يتعرض لحد أقرب مضاعف للرقم | بـ [[/t8]] (الافتراضي) سطر [[1]] و [[ali]] بينهم 7 مسافات، وبـ [[/t2]] مسافة واحدة |
+| [[more /e]] | يشغّل الإضافات (التحكم وانت بتقلّب الصفحات) | من الوثائق: بيبان في نافذة حقيقية بس |
+| [[more /c]] | امسح الشاشة قبل كل صفحة | من الوثائق: بيبان في نافذة حقيقية بس |
+| [[more /p]] | افهم حرف form feed (صفحة جديدة) | من الوثائق |
+
+---
+
 ## الخلاصة
 
 | عايز | اكتب |
@@ -747,6 +760,22 @@ say hello world
 | [[findstr "NOPE" app.log]] | مفيش ولا حرف، و [[errorlevel]] بقى 1 |
 
 يعني لو مفيش نتيجة، findstr مش بيقولك «مالقيتش»، بيسكت بس.
+
+---
+
+### switches تانية
+
+اتجربت على fruits.txt (apple و banana و Apple pie و cherry) و bin.dat (فيه [[hi]] وبعده بايتات 00 و 01):
+
+| الـ switch | بيعمل إيه | جربته (اتشغّل فعلًا) |
+|---|---|---|
+| [[findstr /o]] | اطبع مكان السطر بالبايت قبله | [[findstr /o "an" fruits.txt]] طلع [[7:banana]]: apple وسطرها الجديد 7 بايت |
+| [[findstr /p]] | فوّت الملفات اللي فيها حروف مش مطبوعة | من غيره طلع [[bin.dat:1:hi]]، ومعاه ولا سطر و errorlevel 1 |
+| [[findstr /b]] | الكلام في أول السطر | [[findstr /b "app" fruits.txt]] طلع [[apple]] بس، لأن Apple pie حرفها الأول كبير |
+| [[findstr /e]] | الكلام في آخر السطر | [[findstr /e /i "pie" fruits.txt]] طلع [[Apple pie]] |
+| [[findstr /l]] | النص حرفي مش regex | [[findstr "apple pie"]] من غير /c بيدوّر على apple **أو** pie (طلع سطرين)، و [[findstr /l /c:"apple pie" /i]] طلع [[Apple pie]] بس |
+| [[findstr /f]] | خد أسامي الملفات من ملف | list.txt فيه fruits.txt و tabs.txt، و [[findstr /f:list.txt /m "a"]] طبع الاتنين |
+| [[find /n]] | رقم السطر بين قوسين مربعين قبله | [[find /n "an" fruits.txt]] طبع [[---------- FRUITS.TXT]] وتحته banana والرقم 2 قبلها |
 
 ---
 

@@ -1,4 +1,4 @@
-# منهج CMD (Command Prompt) (cmd): 452 من 756 بند متغطي (59٪)
+# منهج CMD (Command Prompt) (cmd): 482 من 756 بند متغطي (63٪)
 
 اتبنى 2026-12-23 من: [Microsoft Learn: Windows commands](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)، [cmd.exe على ويندوز 11: help و <cmd> /?](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/help)، [Using command redirection operators](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)). الكورس فيه 118 درس. الملف ده بيتولّد بـ `node tools/syllabus.js cmd --write`، متعدّلوش بإيدك.
 
@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|
 | أوامر | 120 | 110 | 5 | 5 | 166 |
 | أوامر فرعية | 60 | 41 | 7 | 12 | 73 |
-| switches | 485 | 227 | 84 | 174 | 409 |
+| switches | 485 | 257 | 77 | 151 | 409 |
 | صيغ (توجيه ومتغيرات و batch) | 91 | 74 | 14 | 3 | 8 |
 
 ## أوامر: ناقص 10
@@ -24,19 +24,12 @@
 - **winget** ناقص: `winget install` `winget show`. مذكور من غير شرح: `winget search` (1) `winget list` (2) `winget uninstall` (1) `winget export` (1) `winget import` (1)
 - **net** ناقص: `net statistics`
 
-## switches: ناقص 258
+## switches: ناقص 228
 
-- **dir** ناقص: `dir /p` `dir /t` `dir /r`. مذكور من غير شرح: `dir /q` (1) `dir /w` (2) `dir /x` (1)
 - **copy** ناقص: `copy /v` `copy /z` `copy /a`. مذكور من غير شرح: `copy /b` (1)
-- **xcopy** ناقص: `xcopy /p` `xcopy /c` `xcopy /q` `xcopy /l` `xcopy /u` `xcopy /k` `xcopy /h` `xcopy /exclude`
 - **robocopy** ناقص: `robocopy /s` `robocopy /z` `robocopy /b` `robocopy /zb` `robocopy /copy` `robocopy /dcopy` `robocopy /purge` `robocopy /mov` `robocopy /a+` `robocopy /a-` `robocopy /mt` `robocopy /iorate` `robocopy /xc` `robocopy /xn` `robocopy /xo` `robocopy /maxage` `robocopy /minage` `robocopy /xj` `robocopy /fft` `robocopy /np` `robocopy /eta` `robocopy /log` `robocopy /log+` `robocopy /tee`. مذكور من غير شرح: `robocopy /move` (1) `robocopy /nfl` (1) `robocopy /ndl` (1)
-- **del** ناقص: `del /a`
 - **erase** ناقص: `erase /a`
-- **attrib** ناقص: `attrib +a` `attrib -a`. مذكور من غير شرح: `attrib /s` (1) `attrib /d` (1) `attrib +r` (1) `attrib -r` (1) `attrib +s` (1)
 - **replace** ناقص: `replace /a` `replace /p` `replace /s` `replace /u`
-- **more** ناقص: `more /c` `more /p` `more /s` `more /t` `more /e` `more +n`
-- **find** ناقص: `find /n`
-- **findstr** ناقص: `findstr /o` `findstr /p`. مذكور من غير شرح: `findstr /b` (6) `findstr /e` (2) `findstr /l` (3) `findstr /f` (2)
 - **where** ناقص: `where /f`. مذكور من غير شرح: `where /r` (2) `where /t` (1)
 - **tasklist** ناقص: `tasklist /m`. مذكور من غير شرح: `tasklist /v` (1) `tasklist /fo` (3) `tasklist /nh` (3) `tasklist /svc` (1)
 - **start** ناقص: `start /affinity` `start /max` `start /high` `start /low`. مذكور من غير شرح: `start /d` (1) `start /b` (2) `start /min` (1)
@@ -76,6 +69,7 @@
 - **msiexec** ناقص: `msiexec /i` `msiexec /x` `msiexec /passive` `msiexec /qn` `msiexec /norestart` `msiexec /l*v`
 - **rmdir** مذكور من غير شرح: `rmdir /s` (3) `rmdir /q` (2)
 - **move** مذكور من غير شرح: `move /y` (2)
+- **attrib** مذكور من غير شرح: `attrib /s` (1) `attrib /d` (1) `attrib +r` (1) `attrib -r` (1) `attrib +s` (1)
 - **mklink** مذكور من غير شرح: `mklink /d` (1) `mklink /h` (1)
 - **taskkill** مذكور من غير شرح: `taskkill /fi` (1)
 - **schtasks** مذكور من غير شرح: `schtasks /f` (2)
