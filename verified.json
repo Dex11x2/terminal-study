@@ -3535,9 +3535,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|color": {
-  "hash": "684aafd14e6c",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "7a54b3d0931a",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|copy / xcopy": {
   "hash": "ffb8af82dff6",
@@ -3570,9 +3570,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|doskey": {
-  "hash": "2b253b9608cd",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "4ecfc071fb46",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (define/list/delete/macrofile; docs: typed expansion)"
  },
  "cmd|findstr": {
   "hash": "7c285e05df3c",
@@ -3760,9 +3760,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|prompt": {
-  "hash": "cf4305ffca3b",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "c40410bc8e7b",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|pushd / popd": {
   "hash": "a99ad57dab3d",
@@ -3805,9 +3805,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|set / setx": {
-  "hash": "5684b0b517fe",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "23aa861dae7f",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|set /a": {
   "hash": "a0b0921d2945",
@@ -3875,9 +3875,9 @@
   "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
  },
  "cmd|title و mode con": {
-  "hash": "4d200bd19f10",
-  "date": "2026-11-03",
-  "on": "drills/ladders/new lessons: run in cmd /c on Windows 11; state-changing commands from Microsoft docs"
+  "hash": "0d4e98565fc6",
+  "date": "2026-12-23",
+  "on": "Windows 11 cmd.exe (console window for color/mode; docs: setx write)"
  },
  "cmd|tree": {
   "hash": "5658111b7f37",
