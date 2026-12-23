@@ -18,12 +18,688 @@ MORE("cmd", [
       },
       lab: R`mkdir %TEMP%\cmdlab & cd /d %TEMP%\cmdlab`,
       projects: [
-        { lvl: 'صغير', t: R`راجع سكربتاتك`, what: R`افتح أي [[.bat]] عندك (أو من مشروع قديم) ودوّر على: [[if %VAR%==]] من غير علامات تنصيص، و [[%time%]] أو [[%date%]] في اسم ملف، و [[if errorlevel 1]] أو [[||]] بعد [[robocopy]]، و [[del *.xxx]] بامتداد ٣ حروف، و [[set /a]] على قيمة جاية من تاريخ. كل واحدة فيهم درس هنا. استخدم [[findstr /n]] عشان تطلّع رقم السطر.`, done: R`ملف ملاحظات فيه كل مطب لقيته برقم سطره واسم الدرس، وكل واحد اتصلّح واتجرّب بالحالة اللي كانت بتوقعه (قيمة فاضية، الساعة ٩، الشهر ٠٨، ملف زيادة في الهدف).` },
-        { lvl: 'صغير', t: R`ملف التاريخ الثابت`, what: R`[[stamp.bat]] صغير بيتنادى بـ [[call stamp.bat]] من أي سكربت ويحط في [[STAMP]] تاريخ ووقت بشكل [[yyyyMMdd-HHmmss]] من [[Get-Date -Format]]، وبيتأكد من الشكل بـ [[findstr /r /x]] قبل ما يرجع، ولو PowerShell مش موجود بيخرج بـ [[1]] برسالة. من درس «%time% فيه مسافة».`, done: R`سكربت فيه [[call stamp.bat]] وفي السطر اللي بعده [[echo %STAMP%]] طبع حاجة زي [[20261103-183513]] وكود [[0]] (على سطر واحد [[%STAMP%]] بيتفك قبل الـ call، فاكتب [[call echo %^STAMP%]])، و [[if defined S]] بعدها قال إن المتغير المؤقت مااتسابش وراه (بفضل [[endlocal & set "STAMP=%S%"]] في سطر واحد).` },
-        { lvl: 'متوسط', t: R`سكربت backup ما بيقعش`, what: R`[[robocopy]] لفولدر، باسم فيه التاريخ والوقت بشكل ثابت (stamp.bat)، وكود خروج صح ([[geq 8]] بس فشل)، ولوج بيتحفظ بـ [[>> log 2>&1]] بالترتيب الصح، و [[/L]] كـ dry-run. استخدم دروس ٣ و ٥ و ٧.`, done: R`اتشغّل الصبح وبالليل ونفس شكل الاسم، والتشغيلة التانية من غير تغيير كودها [[0]] والسكربت قال «مفيش جديد» مش «فشل»، ومصدر مش موجود طلّع [[16]] واتسجّل في اللوج مع رسالة robocopy نفسها.` },
-        { lvl: 'متوسط', t: R`فحص شبكة بتلات مستويات`, what: R`[[check.bat host port url]]: ping (بـ [[TTL=]] مش بالكود)، و TCP بـ [[Test-NetConnection]]، و HTTP بـ [[curl.exe -w "%{http_code}"]] وكود curl نفسه ([[28]] timeout و [[7]] refused)، وكل مستوى بيقول بيثبت إيه. من درس ٩.`, done: R`[[example.com 443]] على شبكة عادية المفروض يطلّع HTTP [[200]] وكود [[0]] (على جهاز التجربة ورا الـ VPN طلّع TCP [[True]] و HTTP [[000]] بكود curl [[28]] وكود [[1]]، والسكربت قال إن محدش رد في الوقت)، و [[192.0.2.1 47123]] طلّع HTTP [[000]] وكود [[1]] (والـ ping و TCP قالوا «موجود» على جهاز التجربة بسبب الـ VPN، والمستوى التالت هو اللي كشفه)، وبورت محلي مقفول طلّع كود curl [[7]] والسكربت قال «الجهاز موجود والخدمة واقفة».` },
-        { lvl: 'كبير', t: R`linter للـ batch`, what: R`[[lint.bat file.bat]] بيدوّر بـ [[findstr /n]] على مطبات الوحدة: [[if %X%==]] من غير تنصيص، و [[if errorlevel 0]]، و [[robocopy ... ||]]، و [[%time%]] أو [[%date%]] في سطر فيه [[>]] أو [[mkdir]]، و [[set /a]] على [[%date%]] أو [[%time%]]، و [[del *.xxx]]، و [[for /f]] من غير [[delims=]]. بيطبع رقم السطر واسم القاعدة واسم الدرس، ويخرج بـ [[1]] لو لقى حاجة و [[2]] لو الملف مش موجود، ومعاه فولدر [[fixtures]] فيه ملف «بايظ» وملف «سليم» و [[test-lint.bat]] بيطبع PASS أو FAIL.`, done: R`على ملف تجربة فيه ٤ مطبات طلّع [[4 issue(s)]] بأرقام السطور الصح ([[2:if %env%==prod echo prod]] مثلًا) وكود [[1]]، وعلى سكربت سليم [[0 issue(s)]] وكود [[0]]. وخلي بالك من فخ اتمسك وانا ببنيه: [[findstr /c:"%%time%%"]] جوه [[for /f ('...')]] بيتفك تاني في الـ cmd الجديد ويدوّر على الوقت الحالي، والحل [[/c:"%%time"]] من غير الـ [[%]] التانية.`, ext: R`زوّد [[/fix]] بيقترح السطر المصلَّح، وتشغيل على فولدر كامل بـ [[for /r]]، وخلّيه يشتغل في pre-commit hook على كل [[.bat]] متغيّر.` },
-        { lvl: 'فكرة', t: R`كتالوج مطباتك انت`, what: R`كل مرة سكربت يقع منك بسبب حاجة غريبة: اعمل منها «درس» صغير زي اللي هنا: الأمر، والناتج الحقيقي بالنص، والسبب، والإصلاح، وسطر ci بيثبت الإصلاح. انت اللي بتجمعهم من شغلك.`, done: R`٥ مطبات على الأقل، كل واحد فيه سكربت بيعيد المشكلة وسكربت بيثبت الإصلاح بـ PASS، ومحطوطين في ريبو بيتشغّل فيه الاختبار بأمر واحد.`, ext: R`زوّد كل مطب كقاعدة في [[lint.bat]]، أو ابعته كـ PR لتاب CMD في الموقع ده.` },
+        { lvl: 'صغير', t: R`راجع سكربتاتك`, what: R`افتح أي [[.bat]] عندك (أو من مشروع قديم) ودوّر على: [[if %VAR%==]] من غير علامات تنصيص، و [[%time%]] أو [[%date%]] في اسم ملف، و [[if errorlevel 1]] أو [[||]] بعد [[robocopy]]، و [[del *.xxx]] بامتداد ٣ حروف، و [[set /a]] على قيمة جاية من تاريخ. كل واحدة فيهم درس هنا. استخدم [[findstr /n]] عشان تطلّع رقم السطر.`, done: R`ملف ملاحظات فيه كل مطب لقيته برقم سطره واسم الدرس، وكل واحد اتصلّح واتجرّب بالحالة اللي كانت بتوقعه (قيمة فاضية، الساعة ٩، الشهر ٠٨، ملف زيادة في الهدف).`, sol: R`**السكربت القديم اللي هنراجعه** (باك أب صغير). [[T]] و [[MONTH]] بيتاخدوا من [[%time%]] و [[%date%]]، إلا لو اتحطوا من بره. ده بيخليني أجرّب «الساعة ٩» و «شهر ٨» من غير ما أستنى:
+
+~~~batch old.bat
+@echo off
+setlocal
+if not defined T set "T=%time%"
+if not defined MONTH set "MONTH=%date:~4,2%"
+if %1==prod echo target: prod
+set /a NEXT=%MONTH%+1
+set "DEST=bk-%T:~0,2%"
+robocopy src "%DEST%" /E >nul || (echo FAILED& exit /b 1)
+del /q "%DEST%\*.log"
+echo ok next-month=%NEXT% dest=[%DEST%]
+~~~
+
+**الخطوة ١: دوّر بـ [[findstr /n]].** ملف بيدوّر على شكل كل مطب ويطبع رقم السطر:
+
+~~~batch find-traps.bat
+@echo off
+findstr /n /r /i /c:"if  *%%[0-9a-z]*==" /c:"set  */a.*%%[a-z]*%%" /c:"robocopy.*||" /c:"del .*\*\.[a-z][a-z][a-z]\>" /c:"%%[a-z]*:~0,2%%" %1
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+> find-traps.bat old.bat
+5:if %1==prod echo target: prod
+6:set /a NEXT=%MONTH%+1
+7:set "DEST=bk-%T:~0,2%"
+8:robocopy src "%DEST%" /E >nul || (echo FAILED& exit /b 1)
+9:del /q "%DEST%\*.log"
+~~~
+
+- [[%%]] جوه الـ [[.bat]] = [[%]] واحدة توصل لـ findstr. على سطر الأوامر كانت هتتفك.
+- [[ *]] بعد مسافة = «مسافة أو أكتر» (findstr معندوش [[+]]).
+- [[\>]] = آخر كلمة، فـ [[*.log]] بتتطابق و [[*.logx]] لأ.
+
+**الخطوة ٢: ملف الملاحظات** (كل سطر لقيته واسم الدرس):
+
+~~~text notes.txt
+old.bat
+5  if %1==prod            -> "المتغير الفاضي وقّف السكربت": من غير argument السكربت بيقع
+6  set /a %MONTH%+1       -> "08 و 09 مش أرقام": في أغسطس وسبتمبر Invalid number
+7  %T:~0,2% في اسم فولدر  -> "%time% فيه مسافة": قبل الساعة 10 الاسم "bk- 9"
+8  robocopy ... ||        -> "robocopy نجح وسكربتك قال فشل": كود 2 أو 3 = FAILED
+9  del /q *.log           -> "del *.htm بيمسح .html كمان": بيمسح app.logx
+~~~
+
+**الخطوة ٣: النسخة المصلَّحة:**
+
+~~~batch fixed.bat
+@echo off
+setlocal
+if not defined T set "T=%time%"
+if not defined MONTH set "MONTH=%date:~4,2%"
+if "%~1"=="prod" echo target: prod
+set /a NEXT=1%MONTH%-100+1
+set "HH=%T:~0,2%"
+set "DEST=bk-%HH: =0%"
+robocopy src "%DEST%" /E >nul
+if errorlevel 8 (echo FAILED& exit /b 1)
+for %%F in ("%DEST%\*.log") do if /i "%%~xF"==".log" del "%%F"
+echo ok next-month=%NEXT% dest=[%DEST%]
+~~~
+
+**الخطوة ٤: جرّب الحالات اللي كانت بتوقّعه.** كل تشغيلة في [[cmd /c]] لوحدها، علشان لو السكربت وقع ميوقّفش الاختبار:
+
+~~~batch cases.bat
+@echo off
+rem run the same 4 cases on old.bat and fixed.bat, each in its own cmd so a crash does not stop the rest
+for %%s in (old fixed) do (
+    echo ===== %%s.bat
+    if exist bk-* for /d %%d in (bk-*) do rd /s /q "%%d"
+    echo --- case 1: no argument
+    cmd /c "set "T=10:15:00.00"& set "MONTH=11"& %%s.bat"
+    echo --- case 2: 9 in the morning, month 08, extra file in the target
+    mkdir "bk- 9" 2>nul & mkdir "bk-09" 2>nul
+    echo extra> "bk- 9\extra.txt"
+    echo extra> "bk-09\extra.txt"
+    cmd /c "set "T= 9:05:00.00"& set "MONTH=08"& %%s.bat prod"
+    echo exit=!errorlevel!
+    echo --- what is in each target folder
+    for /d %%d in (bk-*) do (echo [%%d]& dir /b "%%d")
+)
+~~~
+
+~~~text الناتج (اتشغّل فعلًا: cmd /v:on /c cases.bat)
+===== old.bat
+--- case 1: no argument
+echo was unexpected at this time.
+--- case 2: 9 in the morning, month 08, extra file in the target
+target: prod
+Invalid number.  Numeric constants are either decimal (17),
+hexadecimal (0x11), or octal (021).
+FAILED
+exit=1
+--- what is in each target folder
+[bk- 9]
+app.log
+app.logx
+data.txt
+extra.txt
+[bk-09]
+extra.txt
+===== fixed.bat
+--- case 1: no argument
+ok next-month=12 dest=[bk-10]
+--- case 2: 9 in the morning, month 08, extra file in the target
+target: prod
+ok next-month=9 dest=[bk-09]
+exit=0
+--- what is in each target folder
+[bk- 9]
+extra.txt
+[bk-09]
+app.logx
+data.txt
+extra.txt
+[bk-10]
+app.logx
+data.txt
+~~~
+
+**القديم وقع في الأربعة:**
+- من غير argument: السطر بقى [[if ==prod]] فطلع [[echo was unexpected at this time.]] ووقف.
+- [[08]] طلّع [[Invalid number]]، و [[NEXT]] فضل فاضي.
+- الباك أب راح لفولدر اسمه [[bk- 9]] بمسافة.
+- [[robocopy]] نسخ صح (كود ٣: اتنسخ + فيه ملف زيادة)، والسكربت قال [[FAILED]] وخرج قبل التنضيف، فـ [[app.log]] فضل في الباك أب.
+
+**والمصلَّح عدّى الأربعة:** [[bk-09]] فيه [[app.logx]] (اتساب) ومفيهوش [[app.log]] (اتمسح)، و [[next-month=9]]، والكود [[0]].
+
+**ونفس الفحص على المصلَّح:**
+
+~~~text الناتج
+> find-traps.bat fixed.bat
+6:set /a NEXT=1%MONTH%-100+1
+7:set "HH=%T:~0,2%"
+~~~
+
+لسه بيطلّع سطرين، بس هما الشكل الآمن ([[1%MONTH%-100]] وبعدها تبديل المسافة في [[HH]]). يعني [[findstr]] بيشاور على السطور اللي **تستاهل تتقري**، والقرار بعد القراية. ولو عايز أداة بتحكم لوحدها، ده المشروع الكبير ([[lint.bat]]).` },
+        { lvl: 'صغير', t: R`ملف التاريخ الثابت`, what: R`[[stamp.bat]] صغير بيتنادى بـ [[call stamp.bat]] من أي سكربت ويحط في [[STAMP]] تاريخ ووقت بشكل [[yyyyMMdd-HHmmss]] من [[Get-Date -Format]]، وبيتأكد من الشكل بـ [[findstr /r /x]] قبل ما يرجع، ولو PowerShell مش موجود بيخرج بـ [[1]] برسالة. من درس «%time% فيه مسافة».`, done: R`سكربت فيه [[call stamp.bat]] وفي السطر اللي بعده [[echo %STAMP%]] طبع حاجة زي [[20261103-183513]] وكود [[0]] (على سطر واحد [[%STAMP%]] بيتفك قبل الـ call، فاكتب [[call echo %^STAMP%]])، و [[if defined S]] بعدها قال إن المتغير المؤقت مااتسابش وراه (بفضل [[endlocal & set "STAMP=%S%"]] في سطر واحد).`, sol: R`~~~batch stamp.bat
+@echo off
+rem call stamp.bat   ->  STAMP=yyyyMMdd-HHmmss   (exit 1 if PowerShell is missing or the shape is wrong)
+setlocal
+set "S="
+for /f "delims=" %%s in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss" 2^>nul') do set "S=%%s"
+if not defined S (echo stamp.bat: could not run PowerShell 1>&2& endlocal & exit /b 1)
+echo %S%| findstr /r /x "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]" >nul || (echo stamp.bat: unexpected stamp [%S%] 1>&2& endlocal & exit /b 1)
+endlocal & set "STAMP=%S%"
+exit /b 0
+~~~
+
+~~~batch use-stamp.bat
+@echo off
+call "%~dp0stamp.bat"
+echo STAMP=%STAMP% exit=%errorlevel%
+if defined S (echo S leaked) else (echo S not left behind)
+~~~
+
+~~~batch no-ps.bat (من غير PowerShell: PATH فاضي)
+@echo off
+set "PATH=C:\nothing-here"
+call "%~dp0stamp.bat"
+echo exit=%errorlevel% STAMP=[%STAMP%]
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+> use-stamp.bat
+STAMP=20261223-083255 exit=0
+S not left behind
+> no-ps.bat
+stamp.bat: could not run PowerShell
+exit=1 STAMP=[]
+~~~
+
+- [[Get-Date -Format yyyyMMdd-HHmmss]] بيطلّع خانتين للساعة دايمًا ([[HH]] = ٠٠ لـ ٢٣)، فمفيش مسافة ولا [[:]] ولا [[/]]، ومش فارق إعدادات المنطقة.
+- [[findstr /r /x]] بيتأكد إن الشكل ٨ أرقام وشرطة و ٦ أرقام بالظبط قبل ما يرجع. لو حاجة غريبة رجعت (رسالة خطأ مثلًا)، السكربت بيخرج بـ [[1]] بدل ما يحطها في اسم ملف.
+- [[endlocal & set "STAMP=%S%"]] على **سطر واحد**: cmd بيفك [[%S%]] وقت قراية السطر (قبل [[endlocal]])، وبعدين [[endlocal]] بيمسح [[S]] و [[set]] بيعمل [[STAMP]] بره الـ setlocal. فاللي بينادي بياخد [[STAMP]] بس.
+- الرسايل على stderr ([[1>&2]])، فلو حد عمل [[for /f]] على ناتج السكربت مش هتختلط بالقيمة.
+
+**فخ على سطر واحد:**
+
+~~~text الناتج
+> call stamp.bat & echo one-line: [%STAMP%] & call echo with call: [%^STAMP%]
+one-line: [%STAMP%]
+with call: [20261223-083256]
+~~~
+
+السطر كله اتفك قبل ما [[stamp.bat]] يشتغل، و [[STAMP]] وقتها مكانش موجود فاتطبع زي ما هو. [[call echo %^STAMP%]] بيأجّل الفك لحد ما [[call]] تشتغل. جوه سكربت على سطرين مفيش المشكلة دي.
+
+**ليلًا وصبحًا:** مقدرتش أغيّر ساعة الجهاز، فجرّبت الشكل على وقتين ثابتين:
+
+~~~text الناتج
+> powershell -NoProfile -Command "(Get-Date '2026-12-23 09:05:07').ToString('yyyyMMdd-HHmmss'); (Get-Date '2026-12-23 21:05:07').ToString('yyyyMMdd-HHmmss')"
+20261223-090507
+20261223-210507
+~~~
+
+نفس الطول ونفس الشكل.` },
+        { lvl: 'متوسط', t: R`سكربت backup ما بيقعش`, what: R`[[robocopy]] لفولدر، باسم فيه التاريخ والوقت بشكل ثابت (stamp.bat)، وكود خروج صح ([[geq 8]] بس فشل)، ولوج بيتحفظ بـ [[>> log 2>&1]] بالترتيب الصح، و [[/L]] كـ dry-run. استخدم دروس ٣ و ٥ و ٧.`, done: R`اتشغّل الصبح وبالليل ونفس شكل الاسم، والتشغيلة التانية من غير تغيير كودها [[0]] والسكربت قال «مفيش جديد» مش «فشل»، ومصدر مش موجود طلّع [[16]] واتسجّل في اللوج مع رسالة robocopy نفسها.`, sol: R`~~~batch backup.bat
+@echo off
+setlocal
+rem backup.bat SRC DST [/L]    exit: 0 ok or nothing new, robocopy code (8+) on failure, 2 usage
+if "%~2"=="" (echo usage: backup.bat SRC DST [/L]& exit /b 2)
+set "HERE=%~dp0"
+call "%HERE%stamp.bat" || exit /b 1
+if not exist "%HERE%logs" mkdir "%HERE%logs"
+set "LOG=%HERE%logs\backup-%STAMP%.log"
+set "DRY="
+if /i "%~3"=="/L" set "DRY=/L"
+>> "%LOG%" echo ===== %STAMP% "%~1" -^> "%~2" %DRY%
+robocopy "%~1" "%~2" /E /R:1 /W:1 /NP %DRY% >> "%LOG%" 2>&1
+set RC=%errorlevel%
+>> "%LOG%" echo robocopy exit %RC%
+if %RC% geq 8 (echo backup FAILED, robocopy code %RC%, see logs\backup-%STAMP%.log& exit /b %RC%)
+if %RC%==0 (echo nothing new) else if defined DRY (echo dry run: would copy, code %RC%) else (echo copied, code %RC%)
+exit /b 0
+~~~
+
+(و [[stamp.bat]] من المشروع اللي فات جنبه.)
+
+~~~text الناتج (اتشغّل فعلًا)
+> backup.bat work bk /L & echo exit=%errorlevel% & if exist bk (echo bk exists) else (echo bk not created)
+dry run: would copy, code 1
+exit=0
+bk not created
+> backup.bat work bk & echo exit=%errorlevel%
+copied, code 1
+exit=0
+> backup.bat work bk & echo exit=%errorlevel%
+nothing new
+exit=0
+> backup.bat nosuch bk & echo exit=%errorlevel%
+backup FAILED, robocopy code 16, see logs\backup-20261223-083300.log
+exit=16
+> dir /b logs
+backup-20261223-083257.log
+backup-20261223-083259.log
+backup-20261223-083300.log
+~~~
+
+واللوج بتاع التشغيلة الفاشلة:
+
+~~~text logs\backup-20261223-083300.log
+===== 20261223-083300 "nosuch" -> "bk"
+
+-------------------------------------------------------------------------------
+   ROBOCOPY     ::     Robust File Copy for Windows
+-------------------------------------------------------------------------------
+
+  Started : Wednesday, December 23, 2026 8:33:00 AM
+   Source : C:\scratch\u18p\p3\nosuch\
+     Dest : C:\scratch\u18p\p3\bk\
+
+    Files : *.*
+
+  Options : *.* /S /E /DCOPY:DA /COPY:DAT /NP /R:1 /W:1
+
+------------------------------------------------------------------------------
+
+2026/12/23 08:33:00 ERROR 2 (0x00000002) Accessing Source Directory C:\scratch\u18p\p3\nosuch\
+The system cannot find the file specified.
+
+robocopy exit 16
+~~~
+
+**ليه كل حتة:**
+- **الكود:** [[if %RC% geq 8]] بس هو الفشل. التشغيلة التانية رجّعت [[0]] والسكربت قال [[nothing new]]، والأولى [[1]] وقال [[copied]]، والاتنين خرجوا [[0]].
+- **اللوج:** [[>> "%LOG%" 2>&1]] بالترتيب ده، فرسالة robocopy نفسها ([[ERROR 2 ... Accessing Source Directory]]) دخلت الملف. لو الترتيب كان مقلوب كانت هتطلع على الشاشة وتضيع.
+- **[[/R:1 /W:1]]:** robocopy افتراضيًا بيعيد المحاولة مليون مرة ويستنى ٣٠ ثانية بين كل مرة. من غيرهم ملف مقفول ممكن يعلّق الباك أب للأبد.
+- **[[/NP]]** بيشيل نسب التقدّم اللي كانت هتملأ اللوج.
+- **[[/L]]** = تجربة: نفس الكود ([[1]] = «هيتنسخ») و [[bk]] متعملش.
+- **اسم اللوج** من [[stamp.bat]]، فشكله ثابت الصبح وبالليل (اتجرّب في المشروع اللي فات).` },
+        { lvl: 'متوسط', t: R`فحص شبكة بتلات مستويات`, what: R`[[check.bat host port url]]: ping (بـ [[TTL=]] مش بالكود)، و TCP بـ [[Test-NetConnection]]، و HTTP بـ [[curl.exe -w "%{http_code}"]] وكود curl نفسه ([[28]] timeout و [[7]] refused)، وكل مستوى بيقول بيثبت إيه. من درس ٩.`, done: R`[[example.com 443]] على شبكة عادية المفروض يطلّع HTTP [[200]] وكود [[0]] (على جهاز التجربة ورا الـ VPN طلّع TCP [[True]] و HTTP [[000]] بكود curl [[28]] وكود [[1]]، والسكربت قال إن محدش رد في الوقت)، و [[192.0.2.1 47123]] طلّع HTTP [[000]] وكود [[1]] (والـ ping و TCP قالوا «موجود» على جهاز التجربة بسبب الـ VPN، والمستوى التالت هو اللي كشفه)، وبورت محلي مقفول طلّع كود curl [[7]] والسكربت قال «الجهاز موجود والخدمة واقفة».`, sol: R`~~~batch check.bat
+@echo off
+setlocal
+rem check.bat host port url    exit 0 = the service answered with 2xx/3xx
+if "%~3"=="" (echo usage: check.bat host port url& exit /b 2)
+set "H=%~1"
+set "P=%~2"
+set "URL=%~3"
+
+ping -n 1 -w 1000 %H% | find "TTL=" >nul
+if errorlevel 1 (echo ping : no reply      ^(ICMP blocked, or nothing there^)) else (echo ping : reply         ^(something answers ICMP: not proof of a service^))
+
+set "TCP="
+for /f %%t in ('powershell -NoProfile -Command "(Test-NetConnection %H% -Port %P% -WarningAction SilentlyContinue).TcpTestSucceeded"') do set "TCP=%%t"
+echo tcp  : %TCP%          ^(did something accept a TCP connection on %P%^)
+
+curl.exe -s -m 8 -o NUL -w "%%{http_code}" "%URL%" > "%TEMP%\check-code.txt"
+set CURLRC=%errorlevel%
+set /p HTTP=<"%TEMP%\check-code.txt"
+del "%TEMP%\check-code.txt"
+echo http : %HTTP%           ^(curl exit %CURLRC%^)
+
+if "%HTTP:~0,1%"=="2" (echo result: the service answers& exit /b 0)
+if "%HTTP:~0,1%"=="3" (echo result: the service answers ^(redirect^)& exit /b 0)
+set "WHY=no usable HTTP answer (curl exit %CURLRC%)"
+if "%CURLRC%"=="7"  set "WHY=the host is there and refused the port: the service is stopped"
+if "%CURLRC%"=="28" set "WHY=nothing answered in time: network, firewall or wrong address"
+if "%CURLRC%"=="6"  set "WHY=the name does not resolve"
+if "%CURLRC%"=="52" set "WHY=something accepted the connection and closed it with no answer: not your service"
+if "%HTTP:~0,1%"=="4" set "WHY=the service answers with an error %HTTP%"
+if "%HTTP:~0,1%"=="5" set "WHY=the service answers with an error %HTTP%"
+echo result: %WHY%
+exit /b 1
+~~~
+
+~~~text الناتج (اتشغّل فعلًا، على جهاز التجربة ورا الـ VPN)
+> check.bat example.com 443 https://example.com/ & echo exit=%errorlevel%
+ping : reply         (something answers ICMP: not proof of a service)
+tcp  : True          (did something accept a TCP connection on 443)
+http : 000           (curl exit 28)
+result: nothing answered in time: network, firewall or wrong address
+exit=1
+> check.bat 192.0.2.1 47123 http://192.0.2.1/ & echo exit=%errorlevel%
+ping : reply         (something answers ICMP: not proof of a service)
+tcp  : True          (did something accept a TCP connection on 47123)
+http : 000           (curl exit 52)
+result: something accepted the connection and closed it with no answer: not your service
+exit=1
+> check.bat 127.0.0.1 47123 http://127.0.0.1:47123/ & echo exit=%errorlevel%
+ping : no reply      (ICMP blocked, or nothing there)
+tcp  : False          (did something accept a TCP connection on 47123)
+http : 000           (curl exit 7)
+result: the host is there and refused the port: the service is stopped
+exit=1
+> check.bat & echo exit=%errorlevel%
+usage: check.bat host port url
+exit=2
+~~~
+
+**المستويات التلاتة وكل واحد بيثبت إيه:**
+- **ping** بـ [[find "TTL="]]: «فيه حاجة بترد على ICMP». على الجهاز ده كدب مع [[192.0.2.1]] (عنوان أمثلة مالوش وجود)، لأن الـ VPN بيرد على أي ping.
+- **TCP** بـ [[Test-NetConnection]]: «فيه حاجة قبلت اتصال على البورت». كدب برضه مع [[192.0.2.1]]، ونفس السبب.
+- **HTTP** بـ [[curl.exe]]: «الخدمة نفسها ردّت». ده بس اللي القرار بيتاخد منه، فالكدب في الأولين مأثرش على النتيجة.
+
+**البورت المحلي المقفول** هو الحالة اللي الـ VPN ملوش دعوة بيها: TCP [[False]] و curl [[7]] (refused)، والسكربت قال إن الخدمة واقفة.
+
+**[[example.com]]:** على شبكة عادية المفروض HTTP [[200]] وكود [[0]]. هنا الـ VPN قبل TCP ومعدّاش الطلب، فـ curl خلص بعد ٨ ثواني بـ [[28]]. ودي نفسها حالة حقيقية: «البورت مفتوح» من غير خدمة بترد.
+
+**تفاصيل في الكود:**
+- كود curl مش بيوصل من جوه [[for /f]]، فالناتج بيتكتب في ملف مؤقت، و [[set CURLRC=%errorlevel%]] بعد curl على طول، وبعدين [[set /p HTTP=<file]].
+- [[%%{http_code}]] بـ [[%%]] جوه الـ [[.bat]].
+- [[WHY]] ليه قيمة افتراضية قبل الحالات المعروفة. أول نسخة مكانش فيها [[52]]، فطبعت [[http : 000]] وخرجت من غير سبب.
+- و [[127.0.0.1]] نفسه: الـ ping رد مرة ومردش مرة على نفس الجهاز في نفس الساعة (درس «ping نجح ومفيش جهاز»)، فمحدش ياخد المستوى الأول كدليل.` },
+        { lvl: 'كبير', t: R`linter للـ batch`, what: R`[[lint.bat file.bat]] بيدوّر بـ [[findstr /n]] على مطبات الوحدة: [[if %X%==]] من غير تنصيص، و [[if errorlevel 0]]، و [[robocopy ... ||]]، و [[%time%]] أو [[%date%]] في سطر فيه [[>]] أو [[mkdir]]، و [[set /a]] على [[%date%]] أو [[%time%]]، و [[del *.xxx]]، و [[for /f]] من غير [[delims=]]. بيطبع رقم السطر واسم القاعدة واسم الدرس، ويخرج بـ [[1]] لو لقى حاجة و [[2]] لو الملف مش موجود، ومعاه فولدر [[fixtures]] فيه ملف «بايظ» وملف «سليم» و [[test-lint.bat]] بيطبع PASS أو FAIL.`, done: R`على ملف تجربة فيه ٤ مطبات طلّع [[4 issue(s)]] بأرقام السطور الصح ([[2:if %env%==prod echo prod]] مثلًا) وكود [[1]]، وعلى سكربت سليم [[0 issue(s)]] وكود [[0]]. وخلي بالك من فخ اتمسك وانا ببنيه: [[findstr /c:"%%time%%"]] جوه [[for /f ('...')]] بيتفك تاني في الـ cmd الجديد ويدوّر على الوقت الحالي، والحل [[/c:"%%time"]] من غير الـ [[%]] التانية.`, ext: R`زوّد [[/fix]] بيقترح السطر المصلَّح، وتشغيل على فولدر كامل بـ [[for /r]]، وخلّيه يشتغل في pre-commit hook على كل [[.bat]] متغيّر.`, sol: R`**التصميم:**
+- كل قاعدة = ملف [[rules\NAME.txt]] فيه أشكال findstr (سطر لكل شكل)، و [[rules\index.txt]] بيقول اسم الدرس.
+- الأشكال بتتقري بـ [[findstr /g:file]]، فالـ [[%]] اللي فيها مبتعديش على cmd خالص. ده بيحل أكبر مشكلة في الأداة دي (تحت).
+
+~~~batch lint.bat
+@echo off
+setlocal
+rem lint.bat file.bat     exit: 0 clean, 1 issues found, 2 usage or missing file
+if "%~1"=="" (echo usage: lint.bat file.bat& exit /b 2)
+if not exist "%~1" (echo no such file: %~1& exit /b 2)
+set "F=%~f1"
+set "R=%~dp0rules"
+set n=0
+rem every rules\NAME.txt holds findstr patterns (one per line); rules\index.txt says which lesson
+for /f "usebackq tokens=1,* delims=|" %%a in ("%R%\index.txt") do call :rule "%%a" "%%b"
+rem for /f without delims= : two stages, because findstr has no "and not"
+for /f "delims=" %%L in ('findstr /n /r /i /c:"for  */f" "%F%" ^| findstr /v /i /c:"delims="') do (
+    echo %%L   [for-f-no-delims] lesson: for /f eats lines
+    set /a n+=1
+)
+echo %n% issue(s)
+if %n% gtr 0 exit /b 1
+exit /b 0
+
+:rule
+for /f "delims=" %%L in ('findstr /n /r /i /g:"%R%\%~1.txt" "%F%"') do (
+    echo %%L   [%~1] lesson: %~2
+    set /a n+=1
+)
+exit /b 0
+~~~
+
+~~~text rules\index.txt
+if-unquoted|an empty variable stopped the script
+errorlevel-0|errorlevel, unit 17
+robocopy-or|robocopy succeeded and your script said failed
+stamp-in-name|time has a space and date has a slash
+set-a-date|08 and 09 are not numbers
+del-ext3|del *.htm deletes .html too
+~~~
+
+~~~text rules\if-unquoted.txt
+if  *%[^ ]*%==
+if  *not  *%[^ ]*%==
+~~~
+
+~~~text rules\stamp-in-name.txt
+> *"*[^ ]*%time
+> *"*[^ ]*%date
+mkdir.*%time
+mkdir.*%date
+~~~
+
+~~~text باقي القواعد (كل سطر ملف لوحده)
+errorlevel-0.txt   if  *errorlevel  *0\>
+robocopy-or.txt    robocopy.*||
+del-ext3.txt       del .*\*\.[a-z0-9][a-z0-9][a-z0-9]\>
+set-a-date.txt     set  */a.*%date   و   set  */a.*%time
+~~~
+
+**الـ fixtures:**
+
+~~~batch fixtures\bad.bat (٤ مطبات)
+@echo off
+if %env%==prod echo prod
+robocopy src dst /E || echo FAILED
+echo x > "log-%time%.txt"
+del /q *.htm
+~~~
+
+~~~batch fixtures\good.bat (نفس الشغل بالشكل السليم)
+@echo off
+if "%env%"=="prod" echo prod
+robocopy src dst /E
+if errorlevel 8 echo FAILED
+call stamp.bat
+echo x > "log-%STAMP%.txt"
+echo started at %time% >> run.log
+for %%F in (*.htm) do if /i "%%~xF"==".htm" del "%%F"
+for /f "usebackq delims=" %%L in ("list.txt") do echo %%L
+~~~
+
+~~~batch fixtures\more.bat (الأربع قواعد التانيين)
+@echo off
+if errorlevel 0 echo always
+set /a m=%date:~4,2%+1
+mkdir "backup-%date%"
+for /f %%L in (list.txt) do echo %%L
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+> lint.bat fixtures\bad.bat & echo exit=%errorlevel%
+2:if %env%==prod echo prod   [if-unquoted] lesson: an empty variable stopped the script
+3:robocopy src dst /E || echo FAILED   [robocopy-or] lesson: robocopy succeeded and your script said failed
+4:echo x > "log-%time%.txt"   [stamp-in-name] lesson: time has a space and date has a slash
+5:del /q *.htm   [del-ext3] lesson: del *.htm deletes .html too
+4 issue(s)
+exit=1
+> lint.bat fixtures\good.bat & echo exit=%errorlevel%
+0 issue(s)
+exit=0
+> lint.bat fixtures\more.bat & echo exit=%errorlevel%
+2:if errorlevel 0 echo always   [errorlevel-0] lesson: errorlevel, unit 17
+4:mkdir "backup-%date%"   [stamp-in-name] lesson: time has a space and date has a slash
+3:set /a m=%date:~4,2%+1   [set-a-date] lesson: 08 and 09 are not numbers
+5:for /f %%L in (list.txt) do echo %%L   [for-f-no-delims] lesson: for /f eats lines
+4 issue(s)
+exit=1
+> lint.bat nope.bat & echo exit=%errorlevel%
+no such file: nope.bat
+exit=2
+~~~
+
+- [[good.bat]] فيه [[echo started at %time% >> run.log]] ومطلعش: [[%time%]] في **محتوى** السطر مش في **اسم** الملف. أول شكل في [[stamp-in-name.txt]] بيدوّر على [[%time]] لازقة في اسم بعد [[>]]، من غير مسافة بينهم.
+- [[for /f "usebackq delims="]] في good.bat عدّى المرحلة التانية ([[findstr /v "delims="]]).
+- السطور مترتبة حسب القاعدة مش رقم السطر (٤ قبل ٣ في more.bat)، لأن كل قاعدة بتلف على الملف لوحدها.
+
+~~~batch test-lint.bat
+@echo off
+setlocal
+set fails=0
+call :expect fixtures\bad.bat 1 "4 issue"
+call :expect fixtures\good.bat 0 "0 issue"
+call :expect fixtures\more.bat 1 "4 issue"
+call :expect nope.bat 2 "no such file"
+call "%~dp0lint.bat" fixtures\bad.bat | find "2:if %%env%%==prod echo prod" >nul && (echo PASS line number of the if) || (echo FAIL line number of the if& set /a fails+=1)
+echo fails=%fails%
+exit /b %fails%
+
+:expect
+call "%~dp0lint.bat" %1 > "%TEMP%\lint-out.txt"
+set rc=%errorlevel%
+find %3 "%TEMP%\lint-out.txt" >nul
+if errorlevel 1 (echo FAIL %1: output has no %~3& set /a fails+=1& exit /b 0)
+if not "%rc%"=="%~2" (echo FAIL %1: exit %rc%, want %~2& set /a fails+=1& exit /b 0)
+echo PASS %1 exit %rc%, %~3
+exit /b 0
+~~~
+
+~~~text الناتج (اتشغّل فعلًا)
+PASS fixtures\bad.bat exit 1, 4 issue
+PASS fixtures\good.bat exit 0, 0 issue
+PASS fixtures\more.bat exit 1, 4 issue
+PASS nope.bat exit 2, no such file
+PASS line number of the if
+fails=0
+~~~
+
+**٣ فخاخ وقعت فيها وأنا ببنيه:**
+
+1. **[[%]] بتتفك تاني جوه [[for /f ('...')]]:** الأمر اللي بين [['...']] بيتشغّل في cmd جديد، والـ cmd ده بيفك [[%time%]] كمتغير:
+
+~~~batch trap.bat
+@echo off
+echo --- findstr /c:"%%time%%" inside for /f
+for /f "delims=" %%L in ('findstr /n /c:"%%time%%" fixtures\bad.bat') do echo %%L
+echo --- findstr /c:"%%time" inside for /f
+for /f "delims=" %%L in ('findstr /n /c:"%%time" fixtures\bad.bat') do echo %%L
+~~~
+
+~~~text الناتج
+--- findstr /c:"%time%" inside for /f
+--- findstr /c:"%time" inside for /f
+4:echo x > "log-%time%.txt"
+~~~
+
+   الأولى دوّرت على الوقت الحالي ومالقتش حاجة. التانية من غير [[%]] الأخيرة، فمفيش متغير يتفك. والأحسن من الاتنين: الأشكال في ملف و [[/g:]]، زي ما الأداة عاملة.
+
+2. **[[call]] بتفك [[%]] تاني في الـ arguments:** أول نسخة من [[index.txt]] كان فيها اسم الدرس [[%time% has a space and %date% has /]]، و [[call :rule "%%a" "%%b"]] فكّتهم:
+
+~~~text الناتج (النسخة الأولانية)
+4:echo x > "log-%time%.txt"   [stamp-in-name] lesson:  8:36:24.48 has a space and Wed 12/23/2026 has /
+~~~
+
+3. **[[)]] في اسم الدرس قفلت البلوك:** الاسم كان [[errorlevel (unit 17)]]. [[%~2]] بيتفك وقت قراية البلوك، فالـ [[)]] قفلت [[do (]] بدري، و [[set /a n+=1]] بقى أمر **بره** اللوب بيتنفذ مرة مع كل قاعدة، حتى لو ملقتش حاجة:
+
+~~~text الناتج (النسخة الأولانية)
+> lint.bat fixtures\bad.bat
+... (٤ سطور)
+5 issue(s)
+> lint.bat fixtures\good.bat
+1 issue(s)
+~~~
+
+   الاختبار هو اللي مسكها ([[FAIL fixtures\good.bat]]). شلت [[%]] والأقواس من أسامي الدروس.
+
+**الشكل النهائي:** فولدر فيه [[lint.bat]] و [[rules]] و [[fixtures]] و [[test-lint.bat]]. قاعدة جديدة = ملف [[.txt]] وسطر في [[index.txt]] وسطر في fixture، من غير ما تلمس الكود.` },
+        { lvl: 'فكرة', t: R`كتالوج مطباتك انت`, what: R`كل مرة سكربت يقع منك بسبب حاجة غريبة: اعمل منها «درس» صغير زي اللي هنا: الأمر، والناتج الحقيقي بالنص، والسبب، والإصلاح، وسطر ci بيثبت الإصلاح. انت اللي بتجمعهم من شغلك.`, done: R`٥ مطبات على الأقل، كل واحد فيه سكربت بيعيد المشكلة وسكربت بيثبت الإصلاح بـ PASS، ومحطوطين في ريبو بيتشغّل فيه الاختبار بأمر واحد.`, ext: R`زوّد كل مطب كقاعدة في [[lint.bat]]، أو ابعته كـ PR لتاب CMD في الموقع ده.`, sol: R`**الشكل:** فولدر لكل مطب، وجواه [[repro.bat]] (بيعيد المشكلة وبيخرج [[1]] لو لسه بتحصل) و [[fix.bat]] (بيخرج [[0]] لو الإصلاح شغّال). و [[run-all.bat]] بيشغّل الكل بأمر واحد. الخمس مطبات دول وقعت فيهم فعلًا وأنا بكتب حلول الوحدتين دول:
+
+~~~batch run-all.bat
+@echo off
+setlocal
+rem every folder = one trap: repro.bat must still show it (exit 1), fix.bat must hold (exit 0)
+set fails=0
+for /d %%d in ("%~dp0*") do call :one "%%d"
+echo fails=%fails%
+exit /b %fails%
+
+:one
+cmd /c ""%~1\repro.bat"" >nul
+set R=%errorlevel%
+cmd /c ""%~1\fix.bat"" >nul
+set F=%errorlevel%
+if "%R%%F%"=="10" (echo PASS %~n1) else (echo FAIL %~n1: repro exit %R%, fix exit %F%& set /a fails+=1)
+exit /b 0
+~~~
+
+**١. echo-2-redirect**: [[echo 2> answer.txt]] بيسيب الملف فاضي.
+
+~~~batch echo-2-redirect\repro.bat
+@echo off
+cd /d "%~dp0"
+echo 2> answer.txt
+for %%f in (answer.txt) do if %%~zf==0 (echo bug: answer.txt is empty& exit /b 1)
+exit /b 0
+~~~
+
+~~~batch echo-2-redirect\fix.bat
+@echo off
+cd /d "%~dp0"
+(echo 2)> answer.txt
+set /p A=<answer.txt
+if "%A%"=="2" exit /b 0
+exit /b 1
+~~~
+
+**٢. paren-in-message**: [[)]] في رسالة جوه [[if (...)]] بتقفل البلوك.
+
+~~~batch paren-in-message\repro.bat
+@echo off
+cmd /c "if 1==1 (echo done (ok))" >nul 2>&1
+if errorlevel 1 (echo bug: the ^) in the message closed the block& exit /b 1)
+exit /b 0
+~~~
+
+~~~batch paren-in-message\fix.bat
+@echo off
+cmd /c "if 1==1 (echo done ^(ok^))" | find "done (ok)" >nul
+~~~
+
+**٣. append-no-newline**: [[>>]] لملف آخره من غير سطر جديد بيلزق السطرين.
+
+~~~batch append-no-newline\repro.bat
+@echo off
+cd /d "%~dp0"
+<nul set /p "=ver|cmd /c ver" > steps.txt
+>> steps.txt echo hello^|echo hello
+for /f %%n in ('find /c /v "" ^< steps.txt') do if %%n==1 (echo bug: the two lines were glued into one& exit /b 1)
+exit /b 0
+~~~
+
+~~~batch append-no-newline\fix.bat
+@echo off
+cd /d "%~dp0"
+<nul set /p "=ver|cmd /c ver" > steps.txt
+rem add a newline first if the last byte is not one
+powershell -NoProfile -Command "$b = [IO.File]::ReadAllBytes('steps.txt'); if ($b.Length -and $b[-1] -ne 10) { [IO.File]::AppendAllText('steps.txt', [Environment]::NewLine) }"
+>> steps.txt echo hello^|echo hello
+for /f %%n in ('find /c /v "" ^< steps.txt') do if %%n==2 exit /b 0
+exit /b 1
+~~~
+
+**٤. percent-in-for-f**: [[%%time%%]] جوه [[for /f ('...')]] بتتفك تاني.
+
+~~~batch percent-in-for-f\repro.bat
+@echo off
+cd /d "%~dp0"
+> sample.bat echo echo x ^> "log-%%time%%.txt"
+set found=0
+for /f %%L in ('findstr /c:"%%time%%" sample.bat') do set found=1
+if %found%==0 (echo bug: findstr /c:"%%time%%" inside for /f found nothing& exit /b 1)
+exit /b 0
+~~~
+
+~~~batch percent-in-for-f\fix.bat
+@echo off
+cd /d "%~dp0"
+> sample.bat echo echo x ^> "log-%%time%%.txt"
+set found=0
+for /f %%L in ('findstr /c:"%%time" sample.bat') do set found=1
+if %found%==1 exit /b 0
+exit /b 1
+~~~
+
+**٥. dp0-after-cd**: [[%~dp0]] بعد [[cd]] في سكربت اتنادى بمسار نسبي متنصّص.
+
+~~~batch dp0-after-cd\run dir\s.bat
+@echo off
+cd /d "%~dp0"
+echo %~dp0
+~~~
+
+~~~batch dp0-after-cd\run dir\s-fixed.bat
+@echo off
+set "HERE=%~dp0"
+cd /d "%HERE%"
+echo %HERE%
+~~~
+
+~~~batch dp0-after-cd\repro.bat
+@echo off
+cd /d "%~dp0"
+for /f "delims=" %%p in ('call "run dir\s.bat"') do echo %%p| find "run dir\run dir" >nul && (echo bug: the script folder after cd became %%p& exit /b 1)
+exit /b 0
+~~~
+
+~~~batch dp0-after-cd\fix.bat
+@echo off
+cd /d "%~dp0"
+for /f "delims=" %%p in ('call "run dir\s-fixed.bat"') do echo %%p| find "run dir\run dir" >nul && exit /b 1
+exit /b 0
+~~~
+
+~~~text الناتج (اتشغّل فعلًا): رسايل الـ repro، وبعدين الاختبار كله
+> for /d %d in (*) do @cmd /c ""%~fd\repro.bat""
+bug: the two lines were glued into one
+bug: the script folder after cd became C:\scratch\u18p\p6\dp0-after-cd\run dir\run dir\
+ECHO is off.
+bug: answer.txt is empty
+bug: the ) in the message closed the block
+bug: findstr /c:"%time%" inside for /f found nothing
+> run-all.bat & echo exit=%errorlevel%
+PASS append-no-newline
+PASS dp0-after-cd
+PASS echo-2-redirect
+PASS paren-in-message
+PASS percent-in-for-f
+fails=0
+exit=0
+~~~
+
+**ليه الشكل ده:**
+- **الـ repro لازم يفضل «فاشل»:** لو في يوم [[repro.bat]] بقى يخرج [[0]]، يبقى ويندوز غيّر السلوك (أو الـ repro نفسه بقى غلط)، و [[run-all.bat]] هيقول FAIL. فالكتالوج بيفضل صادق.
+- **[[cmd /c ""...""]]:** كل سكربت في cmd لوحده، فـ [[cd]] جوه واحد مبيأثرش على اللي بعده، والـ syntax error بيقفل الـ cmd بتاعه بس. أول تجربة بـ [[call]] من غير [[cmd /c]]: أول [[repro.bat]] عمل [[cd]]، والأربعة اللي بعده طلّعوا [[The system cannot find the path specified.]].
+- **[[ECHO is off.]]** في الناتج هي المطب ١ نفسه وهو بيحصل: الرسالة على الشاشة والملف فاضي.
+- **[[<nul set /p "=..."]]** بيكتب نص من غير سطر جديد، وده اللي بيعمل الملف الناقص في المطب ٣. والإصلاح بيبص على آخر بايت قبل ما يزوّد.
+
+**الشكل النهائي:** ريبو فيه ٥ فولدرات و [[run-all.bat]]، وأي مطب جديد بيقع منك = فولدر جديد بنفس الشكل. ولما تزوّده كقاعدة في [[lint.bat]]، الـ repro بيبقى الـ fixture بتاعها.` },
       ],
       n: R`كل مطب هنا اتشغّل على ويندوز 11 (cmd.exe)، والناتج منسوخ من التشغيل — بما فيه الأخطاء. وفي آخر درس، جهاز التجربة نفسه كدب على ping، وده بقى جزء من الدرس`,
       items: [
