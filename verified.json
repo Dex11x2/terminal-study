@@ -14820,29 +14820,29 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|$LASTEXITCODE": {
-  "hash": "1e9c41096b6b",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "8b0a8eb1188e",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|$PROFILE": {
-  "hash": "81ad6de04297",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "e4d8200e9c76",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|$PSScriptRoot": {
-  "hash": "114ab0ee266c",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "3581e0bbd269",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|$PSStyle": {
-  "hash": "f71a0833076d",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "d9556b6bc0d1",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|$env:": {
-  "hash": "08d8cae6ae22",
-  "date": "2026-12-22",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: env-leak case + Invoke-WithEnv drill: pwsh-7.7 + powershell-5.1 + Git Bash (rest as before)"
+  "hash": "6c4ff9405aac",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|& (call operator)": {
   "hash": "f7fbf7f05557",
@@ -14855,9 +14855,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|-ErrorAction و $Error": {
-  "hash": "b4125f76b4e3",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "0b7eee37a272",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|-WhatIf و -Confirm": {
   "hash": "6856d43ae06e",
@@ -14890,9 +14890,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Compress-Archive": {
-  "hash": "b876bdd5846c",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "9c62debf4a71",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (Archive 1.2.7 / 1.0.1.0), tar from Windows 11"
  },
  "ps|Controlled Folder Access": {
   "hash": "f77d3ed8846d",
@@ -14920,9 +14920,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|ExecutionPolicy": {
-  "hash": "9160107d107d",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "73a4da31bb65",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|Export-Csv / ConvertTo-Json": {
   "hash": "34c8d96ae43b",
@@ -15010,9 +15010,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي ; 2026-12-22: $-in-password section + drill: pwsh-7.7 + powershell-5.1, node (rest as before)"
  },
  "ps|Get-FileHash": {
-  "hash": "9c0104791fb1",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "1ea553a9096b",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (Archive 1.2.7 / 1.0.1.0), tar from Windows 11"
  },
  "ps|Get-Help": {
   "hash": "3bf0337637cb",
@@ -15040,9 +15040,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Get-NetAdapter": {
-  "hash": "3e9eb62dd0cc",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "2a1a23e81f2d",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|Get-NetIPAddress": {
   "hash": "9f9e17b7dba1",
@@ -15100,9 +15100,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|History والاختصارات": {
-  "hash": "54909de60cd1",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "95ccd05cfce6",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|Import-Csv": {
   "hash": "79a261cec3b0",
@@ -15110,9 +15110,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|Import-Module و dot-sourcing": {
-  "hash": "2dcc715e6e38",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "aab576f9bf40",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|Invoke-RestMethod": {
   "hash": "b18ab80eb90a",
@@ -15160,14 +15160,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|New-NetFirewallRule": {
-  "hash": "1db4d6a69504",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "04ae84ec2fcd",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|New-NetIPAddress (static IP)": {
-  "hash": "b9e67649e374",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "4d800a431299",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|New-SmbShare": {
   "hash": "5a9a2f1ddd0b",
@@ -15185,9 +15185,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|PSScriptAnalyzer": {
-  "hash": "a0087ca94da5",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "f31191326d72",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|PostMessage و PrintWindow": {
   "hash": "9f32f7f16493",
@@ -15195,9 +15195,9 @@
   "on": "Windows 11: pwsh-7.7, powershell-5.1; ubuntu:24.04 docker (Linux part of اقفل مصدر البيانات); docs: SendInput/SetForegroundWindow not executed, Stop-Process -Name not run"
  },
  "ps|PredictionViewStyle": {
-  "hash": "98a83160c35e",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "708a8ede9b3d",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|Push-Location": {
   "hash": "265c9ecea29a",
@@ -15260,9 +15260,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Set-DnsClientServerAddress": {
-  "hash": "c73ad85c0a41",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "647a71933790",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|Set-LocalUser / Remove-LocalUser": {
   "hash": "bf2726315ca5",
@@ -15275,14 +15275,14 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|Set-NetConnectionProfile": {
-  "hash": "7bbb7339627a",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "a0be6924be21",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; docs: real IP/DNS/profile/firewall changes need admin (WhatIf only)"
  },
  "ps|Set-PSReadLineOption -Colors": {
-  "hash": "8747e601ef8f",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "e14a55226403",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|Set-StrictMode": {
   "hash": "53e22d995fd1",
@@ -15320,9 +15320,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|Start-Transcript": {
-  "hash": "04afc8a7625c",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "3ab9d3108d1d",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|Tab و Ctrl+Space": {
   "hash": "99e1375bc9ce",
@@ -15330,9 +15330,9 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|Terminal-Icons": {
-  "hash": "4e27d1f3a54e",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "6a19c2aac92b",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|Test summary not detected": {
   "hash": "a331bd23ee58",
@@ -15385,9 +15385,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|Write-Host والـ output": {
-  "hash": "4db9ace67704",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "0d2f23a5ed1c",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|Write-Progress": {
   "hash": "91e20840aa6c",
@@ -15395,9 +15395,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|[CmdletBinding()]": {
-  "hash": "5927f3f6da85",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "17476c0bc119",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|[regex]::Replace و MatchEvaluator": {
   "hash": "789ea387c22e",
@@ -15410,9 +15410,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|array و hashtable": {
-  "hash": "ebc92e93b383",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "5a23b73a8cb9",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|backup.ps1": {
   "hash": "d39a68bfd304",
@@ -15435,9 +15435,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|cmd /c ... > log 2>&1": {
-  "hash": "1c7b82731a2b",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "39fa14ea8150",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|disk-report.ps1": {
   "hash": "c8f4dd7e8929",
@@ -15445,19 +15445,19 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|foreach / for / while": {
-  "hash": "4f59647af1f4",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "fc17fa488ca5",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|function": {
-  "hash": "89ebf67c13a8",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "cb0531848b21",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|function prompt": {
-  "hash": "cd2633cb9baa",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "f843d31b4930",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|hosts": {
   "hash": "bfbe2e2bec46",
@@ -15465,9 +15465,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|if / switch": {
-  "hash": "1dcc64b4ed0b",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "4dd2c548e54f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|new-project.ps1": {
   "hash": "b0f64257c0e2",
@@ -15475,9 +15475,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|oh-my-posh": {
-  "hash": "3313eb71b285",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "4da8e7e7aa64",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; Terminal-Icons/oh-my-posh from scratch downloads (not installed); profiles on lab copies"
  },
  "ps|organize-downloads.ps1": {
   "hash": "cd083ec98751",
@@ -15485,14 +15485,14 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|param()": {
-  "hash": "3074edc069b4",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "c010230e51a7",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|pipeline function": {
-  "hash": "422176b93268",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "57798a266a1d",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|pwsh": {
   "hash": "841cff6df005",
@@ -15520,9 +15520,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|splatting": {
-  "hash": "7d8c4814fd7c",
-  "date": "2026-10-29",
-  "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
+  "hash": "fbc059c45b52",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|ssh -L": {
   "hash": "0d528f893fd2",
@@ -15535,9 +15535,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|try / catch": {
-  "hash": "be1453f1497b",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "8671b792b932",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (PSScriptAnalyzer 1.25.0 saved to a scratch folder)"
  },
  "ps|verify-stack.ps1": {
   "hash": "85be464e3c58",
@@ -15555,9 +15555,9 @@
   "on": "practice (٣ تمارين لكل درس) و projects (سلّمة لكل وحدة) اتضافوا؛ أي ناتج أو فرق بين النسختين مكتوب في done اتجرّب على pwsh-7.6 و powershell-5.1 من غير أدمن في فولدر مؤقت. docs: التمارين اللي محتاجة أدمن أو SSH server أو موديولات مش متسطّبة (PSScriptAnalyzer و oh-my-posh) أو GUI، والـ done بتاعها من غير ناتج حرفي"
  },
  "ps|أول سكربت .ps1": {
-  "hash": "b2c517bb1a4c",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "575be8f5e6d6",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|اقرا رسالة الخطأ": {
   "hash": "dacffbe5bfa9",
@@ -15575,19 +15575,19 @@
   "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
  },
  "ps|المتغيرات": {
-  "hash": "142595eb71d9",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "32871ba23167",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1; profiles/history/dotfiles tested on lab copies; User-scope env vars WhatIf only"
  },
  "ps|المتغيرات والأنواع": {
-  "hash": "d15b0ba87f12",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "94217ed27107",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|النصوص (strings)": {
-  "hash": "08eab7081d6c",
-  "date": "2026-12-22",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1 ; 2026-12-22: \"$f:\" section + drill: pwsh-7.7 + powershell-5.1 (rest as before)"
+  "hash": "8962cf874bb6",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|الهارد اتملا: مين واخد المساحة؟ (حجم كل فولدر بسرعة)": {
   "hash": "7a5ce6142e23",
@@ -15610,9 +15610,9 @@
   "on": "Windows 11 pwsh 7.7 + 5.1"
  },
  "ps|عوامل المقارنة": {
-  "hash": "a9d53ec0ee88",
-  "date": "2026-11-03",
-  "on": "drills only: done outputs run in pwsh 7.6 + powershell 5.1"
+  "hash": "482562063b6f",
+  "date": "2026-12-23",
+  "on": "Windows 11 pwsh 7.7 + 5.1 (and cmd.exe for exit codes)"
  },
  "ps|قبل ما تمسح أو تنقل: المكرر بالـ hash، والنقل الآمن بين درايفين، وحجم البرامج من الريجستري": {
   "hash": "a29243d4588b",
