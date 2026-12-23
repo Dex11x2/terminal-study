@@ -1338,7 +1338,7 @@ $ eza --tree --level=2 --git-ignore
 
 **ليه كده:** [[--tree]] بيرسم الفولدرات جوه بعض، و [[--level=2]] بيقف عند مستويين (من غيره كان هيدخل جوه [[express/lib]] وكل حاجة). [[--git-ignore]] بيقرا [[.gitignore]] ويخبّي أي حاجة متجاهلة، فبيفضل اللي git بيتابعه بس، وده شكل المشروع الحقيقي.
 
-**الغلطة الشائعة:** تجرّب [[--git-ignore]] في فولدر مش git repo (من غير [[git init]]): eza مش هيقرا [[.gitignore]] و [[node_modules]] هيفضل ظاهر.` },
+**الغلطة الشائعة:** (من الدوكيومنتيشن) تجرّب [[--git-ignore]] في فولدر مش git repo (من غير [[git init]]): eza مش هيقرا [[.gitignore]] و [[node_modules]] هيفضل ظاهر.` },
             { lvl: 'تحدي', t: R`اختصارات بتشتغل حتى على جهاز مفيهوش الأدوات دي: في [[~/.bashrc]] [[if command -v eza >/dev/null; then alias ll='eza -la --git'; else alias ll='ls -lah'; fi]]، ونفس الفكرة لـ [[bat]] (اسمه [[batcat]] على أوبونتو).`, done: R`[[bash -n ~/.bashrc]] ساكت. على جهازك [[type ll]] بيقول eza. وفي container جديد مفيهوش eza ولا bat ([[docker run --rm -it ubuntu:24.04]] وانسخ الـ .bashrc) الترمنال بيفتح من غير ولا رسالة غلط، و [[type ll]] بيقول [[ls -lah]].` },
           ],
           mac: ["both", R`[[brew install bat eza]]، والأمر هناك اسمه [[bat]] على طول من غير [[batcat]].`],

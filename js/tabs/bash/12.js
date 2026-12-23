@@ -330,7 +330,7 @@ mkcd is a function
 10000
 set completion-ignore-case on
 $ echo 'if then' >> ~/dotfiles/bashrc.local
-$ rm ~/.bash_aliases; cp /labs/bash_aliases ~/.bash_aliases   # نسخة عادية من ملف الوحدة: نرجّعه ملف عادي ونشوف هيتلمس ولا لأ
+(هنا شيلنا الـ link ورجّعنا ~/.bash_aliases ملف عادي، نسخة من ملف المشروع الأول، عشان نشوف هيتلمس ولا لأ)
 $ ~/dotfiles/install.sh; echo "exit=$?"; test -L ~/.bash_aliases || echo "~/.bash_aliases لسه ملف عادي"
 /home/ali/dotfiles/bashrc.local: line 7: syntax error near unexpected token $__btthen'
 /home/ali/dotfiles/bashrc.local: line 7: $__btif then'
@@ -1217,7 +1217,7 @@ $ MANPAGER=cat man 5 crontab | grep -m1 -A6 "field.*allowed values"
 
 **ليه كده:** [[man -k]] (هو نفسه [[apropos]]) بيدوّر في **أسماء وأوصاف** كل الصفحات مش في محتواها، فبتلاقي [[fdisk]] وانت مش عارف اسمه. الرقم بين القوسين هو الـ section: 1 أوامر عادية، 5 أشكال ملفات، 8 أوامر إدارة النظام. [[whatis]] بيوريك إن [[crontab]] له صفحتين، و [[man crontab]] من غير رقم بيفتح أول واحدة (الأمر)، و [[man 5 crontab]] بيفتح شكل الملف بجدول الخمس خانات. و [[MANPAGER=cat]] بيطبع الصفحة بدل ما يفتحها في [[less]]، فتقدر تعدّيها على grep.
 
-**الغلطة الشائعة:** [[man -k]] يطبع [[nothing appropriate]] على سيرفر جديد: قاعدة البيانات بتاعته لسه متعملتش، و [[sudo mandb]] بيعملها. وفي صور Docker الصغيرة الصفحات نفسها متشالة، والحل هناك [[unminimize]] أو [[--help]].` },
+**الغلطة الشائعة:** (من الدوكيومنتيشن، لأن احنا عملنا [[mandb]] قبل أول تجربة) [[man -k]] يطبع [[nothing appropriate]] على سيرفر جديد: قاعدة البيانات بتاعته لسه متعملتش، و [[sudo mandb]] بيعملها. وفي صور Docker الصغيرة الصفحات نفسها متشالة، والحل هناك [[unminimize]] أو [[--help]].` },
             { lvl: 'تحدي', t: R`الأوامر اللي جوه bash نفسه: [[type -a echo]] و [[type cd]]، وبعدين [[help cd]] بدل [[man cd]]، ولاقي فيه الفرق بين [[-P]] و [[-L]].`, done: R`[[type -a echo]] بيطبع [[echo is a shell builtin]] وبعدها مسار أو اتنين زي [[/usr/bin/echo]]، يعني فيه نسختين والـ builtin هو اللي بيشتغل. [[type cd]] بيقول builtin بس (مفيش برنامج اسمه cd)، و [[help cd]] بيشرح [[-L]] (يمشي ورا الـ symlinks) و [[-P]] (المسار الحقيقي).`, sol: R`~~~bash
 type -a echo
 type cd; type -a cd
@@ -1729,7 +1729,20 @@ INFO: No tasks are running which match the specified criteria.
 
 ولاحظ إن السكربت الأصلي طبع [[exit=0]] مع إن ولا حاجة اشتغلت: الـ if فشل في الشرط فمدخلش، والـ [[$?]] بعد [[fi]] بيبقى 0. علشان كده الغلط ده مبيبانش غير لما تبص إن ping لسه شغال.
 
-**الغلطة الشائعة:** تستخدم [[kill $pid]] وخلاص: ساعات بيشتغل مع برامج Git Bash، لكن مع برامج ويندوز native زي ping مش دايمًا بيقفلها، و [[taskkill]] بالـ WINPID هو المضمون.` },
+**الغلطة الشائعة:** تفتكر إن [[kill]] بتاع Git Bash بيوصل لأي برنامج. لو انت اللي شغّلت ping من نفس Git Bash، [[kill $!]] قفله فعلًا في تجربتنا ([[wait]] رجّع 143). لكن ping اتشغّل من PowerShell (رقمه في ويندوز 33924) ملوش رقم عند bash أصلًا:
+
+~~~text
+$ kill 33924; echo "kill exit=$?"
+bash: kill: (33924) - No such process
+kill exit=1
+$ /usr/bin/kill -f 33924; echo "kill -f exit=$?"
+kill: 33924: No such process
+kill -f exit=0
+$ tasklist //FI "PID eq 33924" //NH
+PING.EXE                     33924 Console                    1      5,552 K
+~~~
+
+[[kill -f]] كمان قال No such process **ورجع 0** والبرنامج لسه شغال. أي برنامج مش من الشل ده، [[taskkill //PID]] بالرقم بتاع ويندوز هو اللي بيقفله.` },
             { lvl: 'تطبيق', t: R`ابني function [[winkill]] في [[.bashrc]] بتاخد اسم برنامج ([[winkill PING.EXE]])، وتقفل كل نسخه بـ [[taskkill //IM ... //F]]، وتستنى لحد ١٠ ثواني إنها تختفي، وترجع 0 لو اختفت و 1 لو لأ.`, done: R`مع ٣ [[ping]] شغّالين في الخلفية: [[winkill PING.EXE]] بيقفلهم ويرجع 0 في أقل من ثانيتين، ومن غير ولا [[ping]] بيرجع 0 برسالة إنه مش شغّال، والـ function مش بتعمل [[export MSYS_NO_PATHCONV]].`, sol: R`~~~bash ~/.bashrc
 # winkill IMAGE: يقفل كل نسخ برنامج ويندوز ويستنى لحد ١٠ ثواني إنها تختفي
 winkill() {
@@ -1772,7 +1785,7 @@ bash: declare: MSYS_NO_PATHCONV: not found
 - كل السويتشات مكتوبة [[//]] جوه الـ function نفسها، فمش محتاجين [[MSYS_NO_PATHCONV]] خالص، والسطر الأخير بيثبت إنه مش متعرّف في الشل.
 
 **الغلطة الشائعة:** ترجع 1 لما البرنامج مش شغال: سكربت بيعمل [[winkill app.exe && start]] هيقف من غير سبب. «مش شغّال» هي النتيجة اللي انت عايزها أصلًا.` },
-            { lvl: 'تحدي', t: R`قارن وقيس: اعمل جدول بـ ٨ أوامر ويندوز فيها سويتشات ([[ipconfig /all]]، و [[netstat -ano]]، و [[findstr /i]]، و [[robocopy /L]]، و [[schtasks /Query]]، و [[sc query]]، و [[where /?]]، و [[cmd /c]])، وجرّب كل واحد في Git Bash من غير تعديل. أنهي اتبوّظ وأنهي لأ؟ ليه [[netstat -ano]] مثلًا سليم؟`, done: R`الجدول ٨ سطور بالنتيجة الحقيقية، واللي بيستخدم [[-]] (زي [[netstat -ano]]) سليم لأن التحويل للـ [[/]] بس، واللي اتبوّظ اتصلّح بـ [[//]] واتجرّب تاني.`, sol: R`~~~text الناتج (كل أمر اتجرّب في Git Bash من غير تعديل، وبعدين بـ //؛ مكتوب أول سطر من الناتج بس)
+            { lvl: 'تحدي', t: R`قارن وقيس: اعمل جدول بـ ٨ أوامر ويندوز فيها سويتشات ([[ipconfig /all]]، و [[netstat -ano]]، و [[findstr /i]]، و [[robocopy /L]]، و [[schtasks /Query]]، و [[sc query]]، و [[where /?]]، و [[cmd /c]])، وجرّب كل واحد في Git Bash من غير تعديل. أنهي اتبوّظ وأنهي لأ؟ ليه [[netstat -ano]] مثلًا سليم؟`, done: R`الجدول ٨ سطور بالنتيجة الحقيقية، واللي بيستخدم [[-]] (زي [[netstat -ano]]) سليم لأن التحويل للـ [[/]] بس، واللي اتبوّظ اتصلّح بـ [[//]] واتجرّب تاني.`, sol: R`~~~text الناتج (كل أمر اتجرّب في Git Bash من غير تعديل، وبعدين بـ //؛ مكتوب سطر واحد مهم من الناتج)
 ipconfig /all                  exit=1   Error: unrecognized or incomplete command line.
 ipconfig //all                 exit=0   Windows IP Configuration
 netstat -ano                   exit=0   Active Connections
