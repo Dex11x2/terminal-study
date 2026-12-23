@@ -1985,9 +1985,9 @@
   "on": "Git Bash + node:22-alpine with bash (Linux fs, 644 and +x); pwsh 7.7.1"
  },
  "bash|backup.sh": {
-  "hash": "fd8e3d105bd2",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "386e90baf83c",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|bat و eza": {
   "hash": "31ffb3b70caf",
@@ -2095,9 +2095,9 @@
   "on": "docker ubuntu:24.04 lab image (bash 5.2) as user ali, pty terminal for typed commands; isolated docker network for the TCP checks; bash:3.2 image for the Mac-bash claims"
  },
  "bash|deploy.sh": {
-  "hash": "cad39969a9c0",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "bae5a2a5ff1b",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|df / du": {
   "hash": "92e54b818fda",
@@ -2225,9 +2225,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|grep -q || echo >>": {
-  "hash": "c079b7e5f18b",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "799309f6ab9a",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|groupadd و gpasswd": {
   "hash": "0a164f27a582",
@@ -2245,9 +2245,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|heredoc و tee": {
-  "hash": "b99e8d0ef28a",
-  "date": "2026-12-22",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية ; 2026-12-22: heredoc inside bash -c section + drill: Git Bash (rest as before)"
+  "hash": "6e161a63bd5e",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|history": {
   "hash": "89d77b4c3de6",
@@ -2360,9 +2360,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|mktemp": {
-  "hash": "8eb2bb94f36a",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "d9e7f744e244",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|mv": {
   "hash": "1cc2f3218f95",
@@ -2455,9 +2455,9 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|preflight.sh": {
-  "hash": "bb39a2405069",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "3fedeffeb56e",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|printf": {
   "hash": "2ee701c7d2a8",
@@ -2520,9 +2520,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2 + gettext-base + shellcheck)"
  },
  "bash|set -euo pipefail": {
-  "hash": "ac4a572524d2",
-  "date": "2026-12-22",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man ; 2026-12-22: upload guard section (4 MODE runs, md5sum backslash) + drill: Git Bash (rest as before)"
+  "hash": "5a774a28c6fd",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|set -x و PS4": {
   "hash": "fb82b1a0a711",
@@ -2540,9 +2540,9 @@
   "on": "ubuntu 24.04 bash 5.2 (docker, test users, CAP_LINUX_IMMUTABLE for chattr, systemctl stub for sudoers rule); docs: sudoers includedir naming, coreutils setgid-on-dirs"
  },
  "bash|setup-env.sh": {
-  "hash": "47bee9c5f785",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "6bc9f0740d54",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|shellcheck": {
   "hash": "60b8e569ff34",
@@ -2665,9 +2665,9 @@
   "on": "docs: ref URL fixed (checked with curl)"
  },
  "bash|trap": {
-  "hash": "0bf29851effc",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "02e3b30d00a5",
+  "date": "2026-12-23",
+  "on": "ubuntu:24.04 lab (bash-lab-net, user ali, sudo; pty for prompts and Ctrl+C; local bare git remote; docker replaced by a python stand-in; --tmpfs 64k disk)"
  },
  "bash|tree": {
   "hash": "1b454f0d1948",
