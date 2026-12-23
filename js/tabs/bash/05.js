@@ -5,12 +5,264 @@ MORE("bash", [
       l: 2,
       n: "أكتر حاجة بتعمل مشاكل على السيرفر",
       projects: [
-        { lvl: 'صغير', t: R`اقفل أسرارك`, what: R`لاقي كل ملفات [[.env]] في مشاريعك بـ [[find ~ -name ".env" -not -path "*/node_modules/*"]]، واقرا صلاحياتها بـ [[ls -l]]، وخلّيها [[600]] بـ [[chmod]]. ومفاتيح ssh في [[~/.ssh]]: الخاص [[600]] والفولدر [[700]]. من دروس ls -l و chmod.`, done: R`[[stat -c '%a %n']] على كل [[.env]] بيطبع [[600]]، و [[find ~ -name ".env" -perm /077]] مبيطلّعش ولا ملف، و [[ls -ld ~/.ssh]] بيبدأ بـ [[drwx------]].` },
-        { lvl: 'صغير', t: R`أوامرك الخاصة في ~/bin`, what: R`اعمل [[~/bin/hello]] فيه سطرين ([[#!/usr/bin/env bash]] و [[echo "hello $USER"]])، واعمله [[chmod +x]]، وزوّد [[export PATH="$HOME/bin:$PATH"]] في آخر [[~/.bashrc]]. من دروس chmod و > و >>.`, done: R`في ترمنال جديد، [[hello]] من أي فولدر بيطبع اسمك، و [[type hello]] بيقول مساره في [[~/bin]]، و [[ls -l ~/bin/hello]] فيه [[x]] لصاحبه.` },
-        { lvl: 'متوسط', t: R`فولدر موقع جاهز على السيرفر`, what: R`على جهاز تجربة: [[/var/www/site]] فيه [[index.html]] و [[css/style.css]] و [[.env]]. المالك [[www-data:www-data]] بـ [[chown -R]]، والفولدرات [[755]] والملفات [[644]] بأمر واحد [[chmod -R u=rwX,go=rX]]، و [[.env]] بعدها [[640]]. بيجمع chown و chmod و sudo.`, done: R`[[ls -la /var/www/site]] كله [[www-data www-data]]، و [[find /var/www/site -type f ! -perm 644]] مبيطلّعش غير [[.env]]، و [[find /var/www/site -type d ! -perm 755]] مبيطلّعش حاجة، و [[cat /var/www/site/.env]] كيوزرك العادي بيقول [[Permission denied]].` },
-        { lvl: 'متوسط', t: R`ملف إعدادات في /etc بالطريقة الصح`, what: R`اعمل [[/etc/myapp/app.conf]] من غير editor: [[sudo mkdir -p /etc/myapp]] و [[printf 'PORT=3000\n' | sudo tee /etc/myapp/app.conf]]، وزوّد سطر بـ [[sudo tee -a]]، واتأكد إن مالكه [[root:root]] وصلاحياته [[644]]. وجرّب الطريقة الغلط [[sudo echo x > /etc/myapp/app.conf]] الأول. من دروس sudo و > و |.`, done: R`الطريقة الغلط طلّعت [[Permission denied]] والملف متغيّرش، و [[cat /etc/myapp/app.conf]] فيه السطرين، و [[stat -c '%a %U:%G']] بيطبع [[644 root:root]]، و [[echo y >> /etc/myapp/app.conf]] من غير sudo اترفض.` },
-        { lvl: 'كبير', t: R`سكربت إصلاح صلاحيات المواقع`, what: R`[[fix-perms.sh DIR]]: أوله [[set -euo pipefail]]. لو مش root ([[test "$(id -u)" -ne 0]]) بيطبع «شغّله بـ sudo» على stderr ويخرج بـ 1، ولو [[DIR]] مش فولدر يخرج بـ 1. بيعد الملفات الغلط الأول بـ [[find ! -perm]]، وبعدين: المالك [[www-data]]، والفولدرات [[755]]، والملفات [[644]]، و [[.env]] و [[*.key]] [[600]]. بيكتب في [[fix-perms.log]] سطر فيه الوقت والفولدر وعدد اللي اتصلّح. ولو اتشغّل بـ [[--check]] تاني argument، بيطبع الغلط بس ومبيغيّرش حاجة، ويخرج بـ 1 لو لقى غلط. بيجمع الوحدة دي مع «البحث» و «Pipes».`, done: R`كيوزر عادي بيخرج بـ 1 والرسالة. بعد ما تخرّب صلاحيات ٣ ملفات بـ [[chmod 777]]، [[--check]] بيطلّعهم ويخرج بـ 1، والتشغيل العادي بيصلّحهم واللوج بيقول 3، وتشغيله تاني بيقول 0 ومبيغيّرش حاجة، و [[--check]] بعدها بيخرج بـ 0.`, ext: R`لما توصل لـ [[setfacl]] زوّد صلاحية لجروب المطوّرين من غير ما تكسر صلاحيات [[www-data]]، ولما توصل لـ cron خلّي [[--check]] يشتغل كل ساعة ويكتب في اللوج لو حاجة اتغيّرت.` },
-        { lvl: 'فكرة', t: R`سياسة صلاحيات لمشروعك`, what: R`اكتب «مين يقدر يعمل إيه» لمشروع حقيقي: الكود، والـ uploads، واللوجات، والأسرار، والسكربتات. لكل نوع: المالك، والجروب، والرقم، وليه. وبعدين طبّقها على نسخة. انت اللي بتقرر القواعد.`, done: R`عندك جدول فيه كل نوع ورقمه وسبب الرقم، والنسخة متطبّق عليها الجدول واتأكدت منه بـ [[stat]] أو [[find -perm]]، ومفيش ملف عليه [[777]].`, ext: R`لما توصل لوحدة اليوزرز والجروبات، اعمل يوزر للتطبيق وجروب للفريق وخلّي السياسة تستخدمهم، ولما توصل لـ [[umask]] خلّي الملفات الجديدة تتعمل صح من الأول.` },
+        { lvl: 'صغير', t: R`اقفل أسرارك`, what: R`لاقي كل ملفات [[.env]] في مشاريعك بـ [[find ~ -name ".env" -not -path "*/node_modules/*"]]، واقرا صلاحياتها بـ [[ls -l]]، وخلّيها [[600]] بـ [[chmod]]. ومفاتيح ssh في [[~/.ssh]]: الخاص [[600]] والفولدر [[700]]. من دروس ls -l و chmod.`, done: R`[[stat -c '%a %n']] على كل [[.env]] بيطبع [[600]]، و [[find ~ -name ".env" -perm /077]] مبيطلّعش ولا ملف، و [[ls -ld ~/.ssh]] بيبدأ بـ [[drwx------]].`, sol: R`**هتشوف إيه:** كل [[.env]] برا [[node_modules]] بقى 600، ومفيش ولا واحد مفتوح للجروب أو الباقي، و [[~/.ssh]] بقى 700.
+
+~~~bash
+find ~ -name ".env" -not -path "*/node_modules/*" -exec ls -l {} +
+find ~ -name ".env" -not -path "*/node_modules/*" -perm /077
+find ~ -name ".env" -not -path "*/node_modules/*" -exec chmod 600 {} +
+chmod 700 ~/.ssh; chmod 600 ~/.ssh/id_ed25519; chmod 644 ~/.ssh/id_ed25519.pub
+find ~ -name '.env' -not -path '*/node_modules/*' -exec stat -c '%a %n' {} +
+find ~ -name ".env" -not -path "*/node_modules/*" -perm /077 | wc -l
+ls -ld ~/.ssh; ls -l ~/.ssh
+~~~
+
+~~~text الناتج (home تجريبي فيه مشروعين، واحد 644 وواحد 664، و .ssh كان 755)
+-rw-r--r-- 1 ali ali 4 Dec 23 10:17 /home/ali/lab/p0/projA/.env
+-rw-rw-r-- 1 ali ali 4 Dec 23 10:17 /home/ali/lab/p0/projB/.env
+/home/ali/lab/p0/projA/.env
+/home/ali/lab/p0/projB/.env
+600 /home/ali/lab/p0/projA/.env
+600 /home/ali/lab/p0/projB/.env
+0
+drwx------ 2 ali ali 4096 Dec 23 10:17 /home/ali/.ssh
+total 0
+-rw------- 1 ali ali 0 Dec 23 10:17 id_ed25519
+-rw-r--r-- 1 ali ali 0 Dec 23 10:17 id_ed25519.pub
+~~~
+
+**كل حتة:**
+- [[-perm /077]]: «أي بت» من صلاحيات الجروب أو الباقي موجودة (الـ [[/]] = أي واحدة). الملفين طلعوا قبل الإصلاح وصفر بعده.
+- [[-exec chmod 600 {} +]]: الإصلاح على اللي اتلقى بس.
+- المفتاح العام [[.pub]] عادي يبقى 644: هو اللي بتحطه على السيرفرات.
+
+**الغلطة الشائعة:** [[-perm 077]] من غير [[/]]: معناها «الصلاحيات بالظبط 077» فمش هيطلع ولا ملف وتفتكر كله سليم.` },
+        { lvl: 'صغير', t: R`أوامرك الخاصة في ~/bin`, what: R`اعمل [[~/bin/hello]] فيه سطرين ([[#!/usr/bin/env bash]] و [[echo "hello $USER"]])، واعمله [[chmod +x]]، وزوّد [[export PATH="$HOME/bin:$PATH"]] في آخر [[~/.bashrc]]. من دروس chmod و > و >>.`, done: R`في ترمنال جديد، [[hello]] من أي فولدر بيطبع اسمك، و [[type hello]] بيقول مساره في [[~/bin]]، و [[ls -l ~/bin/hello]] فيه [[x]] لصاحبه.`, sol: R`**هتشوف إيه:** [[hello]] بيشتغل من أي فولدر في شيل جديد، و [[type]] بيقول مكانه.
+
+~~~bash
+mkdir -p ~/bin
+printf '#!/usr/bin/env bash\necho "hello $USER"\n' > ~/bin/hello
+chmod +x ~/bin/hello
+hello; echo $?                 # في الشيل الحالي، قبل تعديل PATH
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.bashrc
+tail -n 1 ~/.bashrc
+# ترمنال جديد:
+cd /tmp
+hello
+type hello
+ls -l ~/bin/hello
+~~~
+
+~~~text الناتج
+bash: hello: command not found
+127
+export PATH="$HOME/bin:$PATH"
+hello ali
+hello is hashed (/home/ali/bin/hello)
+-rwxr-xr-x 1 ali ali 39 Dec 23 10:17 /home/ali/bin/hello
+~~~
+
+**كل حتة:**
+- [[#!/usr/bin/env bash]]: لما تكتب [[hello]] لوحده، الكرنل بيقرا السطر ده عشان يعرف يشغّله بإيه.
+- [[chmod +x]]: من غيرها، حتى لو في الـ PATH، هيقول [[Permission denied]].
+- [[>>]] مش [[>]]: [[>]] كان هيمسح [[.bashrc]] كله.
+- السطر في [[.bashrc]] بيتقري في كل شيل تفاعلي جديد، عشان كده الشيل القديم قال 127. ([[source ~/.bashrc]] بيطبّقه في الحالي.)
+- [[hashed]]: bash حفظ مكان الأمر بعد أول مرة عشان ميدوّرش تاني.
+
+**حاجة اتلقت في التجربة:** [[~/.profile]] على أوبونتو فيه من الأول [[if [ -d "$HOME/bin" ] ; then PATH="$HOME/bin:$PATH"]]، فبعد logout و login هيشتغل حتى من غير السطر اللي ضفته. السطر في [[.bashrc]] بيخليه يشتغل في أي ترمنال جديد على طول.
+
+**الغلطة الشائعة:** [[export PATH="$HOME/bin"]] من غير [[:$PATH]]: الـ PATH كله اتمسح و [[ls]] نفسه يبقى [[command not found]].` },
+        { lvl: 'متوسط', t: R`فولدر موقع جاهز على السيرفر`, what: R`على جهاز تجربة: [[/var/www/site]] فيه [[index.html]] و [[css/style.css]] و [[.env]]. المالك [[www-data:www-data]] بـ [[chown -R]]، والفولدرات [[755]] والملفات [[644]] بأمر واحد [[chmod -R u=rwX,go=rX]]، و [[.env]] بعدها [[640]]. بيجمع chown و chmod و sudo.`, done: R`[[ls -la /var/www/site]] كله [[www-data www-data]]، و [[find /var/www/site -type f ! -perm 644]] مبيطلّعش غير [[.env]]، و [[find /var/www/site -type d ! -perm 755]] مبيطلّعش حاجة، و [[cat /var/www/site/.env]] كيوزرك العادي بيقول [[Permission denied]].`, sol: R`**هتشوف إيه:** كله ملك [[www-data]]، والفولدرات 755، والملفات 644 ما عدا [[.env]] 640، ويوزرك العادي مش قادر يقرا [[.env]].
+
+~~~bash
+sudo mkdir -p /var/www/site/css
+echo '<h1>site</h1>' | sudo tee /var/www/site/index.html > /dev/null
+echo 'body{}' | sudo tee /var/www/site/css/style.css > /dev/null
+echo 'DB_PASS=x' | sudo tee /var/www/site/.env > /dev/null
+sudo chown -R www-data:www-data /var/www/site
+sudo chmod -R u=rwX,go=rX /var/www/site
+sudo chmod 640 /var/www/site/.env
+ls -la /var/www/site
+find /var/www/site -type f ! -perm 644
+find /var/www/site -type d ! -perm 755
+cat /var/www/site/.env
+~~~
+
+~~~text الناتج (css كان 700 و index.html كان 666 قبل الإصلاح)
+total 20
+drwxr-xr-x 3 www-data www-data 4096 Dec 23 10:17 .
+drwxr-xr-x 3 root     root     4096 Dec 23 10:17 ..
+-rw-r----- 1 www-data www-data   10 Dec 23 10:17 .env
+drwxr-xr-x 2 www-data www-data 4096 Dec 23 10:17 css
+-rw-r--r-- 1 www-data www-data   14 Dec 23 10:17 index.html
+/var/www/site/.env
+cat: /var/www/site/.env: Permission denied
+~~~
+
+**كل حتة:**
+- [[u=rwX,go=rX]]: المالك يقرا ويكتب، والكل يقرا، و [[X]] = x للفولدرات بس. أمر واحد بدل اتنين [[find -type d/f]].
+- [[.env]] بعدها 640: www-data (المالك) يقرا، والجروب يقرا، والباقي (يوزرك) ولا حاجة.
+- [[! -perm 644]] بيطلّع اللي مش 644 بالظبط: [[.env]] بس، والفولدرات كلها 755.
+
+**الغلطة الشائعة:** الترتيب: لو عملت [[chmod 640 .env]] الأول وبعدين [[chmod -R u=rwX,go=rX]]، الـ [[-R]] هيرجّع [[.env]] لـ 644.` },
+        { lvl: 'متوسط', t: R`ملف إعدادات في /etc بالطريقة الصح`, what: R`اعمل [[/etc/myapp/app.conf]] من غير editor: [[sudo mkdir -p /etc/myapp]] و [[printf 'PORT=3000\n' | sudo tee /etc/myapp/app.conf]]، وزوّد سطر بـ [[sudo tee -a]]، واتأكد إن مالكه [[root:root]] وصلاحياته [[644]]. وجرّب الطريقة الغلط [[sudo echo x > /etc/myapp/app.conf]] الأول. من دروس sudo و > و |.`, done: R`الطريقة الغلط طلّعت [[Permission denied]] والملف متغيّرش، و [[cat /etc/myapp/app.conf]] فيه السطرين، و [[stat -c '%a %U:%G']] بيطبع [[644 root:root]]، و [[echo y >> /etc/myapp/app.conf]] من غير sudo اترفض.`, sol: R`**هتشوف إيه:** الطريقة الغلط اترفضت ومعملتش الملف، والصح عمل ملف root بسطرين، والكتابة من غير sudo مرفوضة.
+
+~~~bash
+sudo mkdir -p /etc/myapp
+sudo echo x > /etc/myapp/app.conf; echo $?
+ls /etc/myapp
+printf 'PORT=3000\n' | sudo tee /etc/myapp/app.conf
+echo 'HOST=127.0.0.1' | sudo tee -a /etc/myapp/app.conf > /dev/null
+cat /etc/myapp/app.conf
+stat -c '%a %U:%G' /etc/myapp/app.conf
+echo y >> /etc/myapp/app.conf; echo $?
+~~~
+
+~~~text الناتج
+bash: /etc/myapp/app.conf: Permission denied
+1
+PORT=3000
+PORT=3000
+HOST=127.0.0.1
+644 root:root
+bash: /etc/myapp/app.conf: Permission denied
+1
+~~~
+
+**كل حتة:** [[ls /etc/myapp]] مطبعش حاجة: الطريقة الغلط معملتش الملف خالص (الشيل فشل يفتحه). [[tee]] أول مرة بيعمل الملف، و [[tee -a]] بيضيف، و [[> /dev/null]] بيخفي النسخة اللي [[tee]] بيطبعها. الملف طلع 644 root:root لوحده لأن [[tee]] شغال كـ root والـ umask 022.
+
+**الغلطة الشائعة:** [[sudo nano /etc/myapp/app.conf]] في سكربت: محدش هيكتب جوه nano. [[tee]] هو اللي بيتعمل في السكربتات.` },
+        { lvl: 'كبير', t: R`سكربت إصلاح صلاحيات المواقع`, what: R`[[fix-perms.sh DIR]]: أوله [[set -euo pipefail]]. لو مش root ([[test "$(id -u)" -ne 0]]) بيطبع «شغّله بـ sudo» على stderr ويخرج بـ 1، ولو [[DIR]] مش فولدر يخرج بـ 1. بيعد الملفات الغلط الأول بـ [[find ! -perm]]، وبعدين: المالك [[www-data]]، والفولدرات [[755]]، والملفات [[644]]، و [[.env]] و [[*.key]] [[600]]. بيكتب في [[fix-perms.log]] سطر فيه الوقت والفولدر وعدد اللي اتصلّح. ولو اتشغّل بـ [[--check]] تاني argument، بيطبع الغلط بس ومبيغيّرش حاجة، ويخرج بـ 1 لو لقى غلط. بيجمع الوحدة دي مع «البحث» و «Pipes».`, done: R`كيوزر عادي بيخرج بـ 1 والرسالة. بعد ما تخرّب صلاحيات ٣ ملفات بـ [[chmod 777]]، [[--check]] بيطلّعهم ويخرج بـ 1، والتشغيل العادي بيصلّحهم واللوج بيقول 3، وتشغيله تاني بيقول 0 ومبيغيّرش حاجة، و [[--check]] بعدها بيخرج بـ 0.`, ext: R`لما توصل لـ [[setfacl]] زوّد صلاحية لجروب المطوّرين من غير ما تكسر صلاحيات [[www-data]]، ولما توصل لـ cron خلّي [[--check]] يشتغل كل ساعة ويكتب في اللوج لو حاجة اتغيّرت.`, sol: R`**هتشوف إيه:** كيوزر عادي رسالة وكود 1. بعد ما تبوّظ ٣ حاجات: [[--check]] يطلّعهم ويخرج بـ 1، والإصلاح يقول 3، والتشغيل التاني يقول 0، و [[--check]] بعدها 0.
+
+~~~bash fix-perms.sh
+#!/usr/bin/env bash
+# fix-perms.sh DIR [--check]: صلاحيات موقع: مالك www-data، فولدرات 755، ملفات 644، أسرار 600
+set -euo pipefail
+dir="$__{1:?usage: fix-perms.sh DIR [--check]}"
+mode="$__{2:-fix}"
+log="fix-perms.log"
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "fix-perms: شغّله بـ sudo" >&2
+  exit 1
+fi
+if [ ! -d "$dir" ]; then
+  echo "fix-perms: '$dir' مش فولدر" >&2
+  exit 1
+fi
+
+# كل حاجة غلط: سطر لكل مسار (ممكن المسار يتكرر لو غلط في حاجتين)
+wrong() {
+  find "$dir" ! -user www-data -print
+  find "$dir" -type d ! -perm 755 -print
+  find "$dir" -type f ! \( -name '.env' -o -name '*.key' \) ! -perm 644 -print
+  find "$dir" -type f \( -name '.env' -o -name '*.key' \) ! -perm 600 -print
+}
+
+bad=$(wrong | sort -u)
+count=$(printf '%s' "$bad" | grep -c . || true)
+
+if [ "$mode" = "--check" ]; then
+  [ "$count" -eq 0 ] && { echo "كله سليم"; exit 0; }
+  echo "$bad"
+  exit 1
+fi
+
+chown -R www-data:www-data "$dir"
+find "$dir" -type d -exec chmod 755 {} +
+find "$dir" -type f ! \( -name '.env' -o -name '*.key' \) -exec chmod 644 {} +
+find "$dir" -type f \( -name '.env' -o -name '*.key' \) -exec chmod 600 {} +
+
+echo "$(date '+%F %T') $dir fixed=$count" >> "$log"
+echo "اتصلّح: $count"
+~~~
+
+~~~text الناتج (موقع تجربة /var/www/shop فيه html و css و .env و certs/site.key)
+$ bash fix-perms.sh /var/www/shop; echo $?
+fix-perms: شغّله بـ sudo
+1
+$ sudo bash fix-perms.sh /var/www/shop --check; echo $?
+كله سليم
+0
+$ sudo chmod 777 /var/www/shop/index.html /var/www/shop/.env /var/www/shop/css
+$ sudo bash fix-perms.sh /var/www/shop --check; echo $?
+/var/www/shop/.env
+/var/www/shop/css
+/var/www/shop/index.html
+1
+$ sudo bash fix-perms.sh /var/www/shop; echo $?
+اتصلّح: 3
+0
+$ sudo bash fix-perms.sh /var/www/shop; echo $?
+اتصلّح: 0
+0
+$ cat fix-perms.log
+2026-12-23 10:17:23 /var/www/shop fixed=3
+2026-12-23 10:17:23 /var/www/shop fixed=0
+$ sudo bash fix-perms.sh /var/www/shop --check; echo $?
+كله سليم
+0
+$ sudo find /var/www/shop -printf '%m %u %p\n' | sort -k3
+755 www-data /var/www/shop
+600 www-data /var/www/shop/.env
+644 www-data /var/www/shop/about.html
+755 www-data /var/www/shop/certs
+600 www-data /var/www/shop/certs/site.key
+755 www-data /var/www/shop/css
+644 www-data /var/www/shop/css/s.css
+644 www-data /var/www/shop/index.html
+$ sudo bash fix-perms.sh /nope; echo $?
+fix-perms: '/nope' مش فولدر
+1
+~~~
+
+و [[shellcheck fix-perms.sh]] مطلّعش ولا ملاحظة.
+
+**كل حتة بتعمل إيه:**
+- [[id -u]] = 0 لـ root بس، فأي حد تاني بيخرج قبل ما يلمس حاجة.
+- [[wrong()]]: أربع [[find]] كل واحد بيدوّر على نوع غلط، و [[sort -u]] بيشيل التكرار (ملف ممكن يبقى مالكه غلط وصلاحياته غلط، يتعد مرة).
+- [[grep -c .]]: يعد السطور اللي مش فاضية. و [[|| true]] لأن [[grep -c]] بيرجّع 1 لما العدد صفر، و [[set -e]] كان هيوقف السكربت.
+- [[--check]]: بيطبع ويخرج قبل أي تغيير، فتقدر تشغّله من cron بأمان.
+- الإصلاح: الملفات العادية 644 **ما عدا** الأسرار، وبعدين الأسرار 600. لو عملت 644 للكل الأول، [[.env]] كانت هتبقى مقروءة للكل لحظة بين الأمرين.
+- اللوج سطر لكل تشغيل فيه الوقت والفولدر والعدد.
+
+**الغلطة الشائعة:** [[fix-perms.log]] بيتكتب في الفولدر اللي انت فيه، وكـ root، فبيبقى ملك root جوه فولدرك. في سكربت حقيقي حط اللوج في مسار ثابت زي [[/var/log/fix-perms.log]].` },
+        { lvl: 'فكرة', t: R`سياسة صلاحيات لمشروعك`, what: R`اكتب «مين يقدر يعمل إيه» لمشروع حقيقي: الكود، والـ uploads، واللوجات، والأسرار، والسكربتات. لكل نوع: المالك، والجروب، والرقم، وليه. وبعدين طبّقها على نسخة. انت اللي بتقرر القواعد.`, done: R`عندك جدول فيه كل نوع ورقمه وسبب الرقم، والنسخة متطبّق عليها الجدول واتأكدت منه بـ [[stat]] أو [[find -perm]]، ومفيش ملف عليه [[777]].`, ext: R`لما توصل لوحدة اليوزرز والجروبات، اعمل يوزر للتطبيق وجروب للفريق وخلّي السياسة تستخدمهم، ولما توصل لـ [[umask]] خلّي الملفات الجديدة تتعمل صح من الأول.`, sol: R`**نسخة نموذجية (الجدول):**
+
+| النوع | المالك:الجروب | الرقم | ليه |
+|---|---|---|---|
+| الكود ([[src]]) | deploy:www-data | فولدرات 755، ملفات 644 | السيرفر يقرا بس، محدش يعدّل غير اللي بيعمل deploy |
+| [[uploads]] و [[logs]] | www-data:www-data | فولدرات 770، ملفات 660 | التطبيق لازم يكتب، والباقي ميشوفش ملفات اليوزرز |
+| [[.env]] | deploy:www-data | 600 (أو 640 لو التطبيق بيقراه بالجروب) | فيه الباسوردات |
+| [[scripts/deploy.sh]] | deploy:deploy | 750 | يتشغّل، ومش لأي حد |
+
+~~~bash
+mkdir -p app/{src,uploads,logs,scripts}
+touch app/src/a.js app/uploads/u.png app/logs/app.log app/.env app/scripts/deploy.sh
+chmod -R u=rwX,go=rX app
+chmod 770 app/uploads app/logs; chmod 660 app/uploads/u.png app/logs/app.log
+chmod 600 app/.env; chmod 750 app/scripts/deploy.sh
+find app -printf '%m %p\n' | sort -k2
+find app -perm -002 | wc -l
+~~~
+
+~~~text الناتج
+755 app
+600 app/.env
+770 app/logs
+660 app/logs/app.log
+755 app/scripts
+750 app/scripts/deploy.sh
+755 app/src
+644 app/src/a.js
+770 app/uploads
+660 app/uploads/u.png
+0
+~~~
+
+**ليه كده:** [[find -perm -002]] = أي حاجة «الباقي» يقدر يكتب فيها (بما فيها 777): صفر. (الملاك في الجدول محتاجين يوزرز حقيقية، وده في وحدة اليوزرز؛ هنا الأرقام بس.)
+
+**الغلطة الشائعة:** [[chmod -R 777 uploads]] عشان «التطبيق مش قادر يرفع»: الحل إن المالك أو الجروب يبقى يوزر التطبيق، مش إن الكل يكتب.` },
       ],
       items: [
         {
@@ -26,11 +278,85 @@ whoami
 id`,
           try: "اعمل [[ls -l]] على ملف واحسب الرقم بتاعه، مثلًا [[rw-r--r--]] يبقى 644.",
           practice: [
-            { lvl: 'سريع', t: R`**مسألة:** [[ls -l /etc/passwd]]، واحسب رقم الصلاحيات بإيدك، وبعدين اتأكد بـ [[stat -c %a /etc/passwd]].`, done: R`[[rw-r--r--]] = 6 و 4 و 4، و [[stat]] طبع [[644]] نفس حسابك.` },
-            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[ls -l /etc/shadow]] وبعدين، كيوزر عادي، [[cat /etc/shadow; echo $?]].`, done: R`السطر [[-rw-r----- 1 root shadow]] يعني [[640]]: root يكتب، وجروب [[shadow]] يقرا، والباقي ولا حاجة. و [[cat]] طلّع [[Permission denied]] و [[$?]] بـ 1.` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** سطر [[-rwxr-x--- 1 deploy www 512 ... run.sh]]. قبل ما تجرّب: يوزر في جروب [[www]] يقدر يشغّله؟ يعدّله؟ ويوزر تالت يقراه؟ وبعدين اعمل ملف بـ [[chmod 750]] واتأكد بـ [[stat -c '%a %A']].`, done: R`الجروب [[r-x]]: يقرا ويشغّل بس مش يعدّل، والباقي [[---]]: ولا حاجة. و [[stat]] طبع [[750 -rwxr-x---]] نفس السطر بالظبط.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** [[ls -ld /tmp ~ /root]] واحسب الأرقام التلاتة، وفسّر ليه كل واحد كده.`, done: R`[[/tmp]] [[drwxrwxrwt]] = 1777 (كله يكتب، والـ [[t]] بتمنع حد يمسح ملف غيره)، و [[/root]] [[drwx------]] = 700. والـ home بتاعك على أوبونتو 24.04 بيطلع [[drwxr-x---]] = 750 لليوزرز اللي اتعملوا بـ [[useradd -m]]: اليوزرز التانيين ميقدروش يدخلوا.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** الرقم اللي بعد الصلاحيات في [[ls -l]] معناه إيه؟ لاقيه في وثائق GNU coreutils، قسم «What information is listed» ([[info ls]] لو [[info]] متسطّب، أو نفس الصفحة أونلاين؛ [[man ls]] مبيشرحهوش)، وبعدين اتأكد: [[mkdir dd; ls -ld dd]]، وبعدين [[mkdir dd/sub]] و [[ls -ld dd]] تاني.`, done: R`ده عدد الـ hard links. الفولدر الجديد بيبدأ بـ 2 (اسمه، و [[.]] جواه)، وبعد [[dd/sub]] بقى 3 (زوّد [[..]] بتاع [[sub]]). وملف عليه [[ln ff ff2]] بيطبع 2. في Git Bash الفولدر بيطبع 1 في الحالتين لأن NTFS مش بيحسبها كده.` },
+            { lvl: 'سريع', t: R`**مسألة:** [[ls -l /etc/passwd]]، واحسب رقم الصلاحيات بإيدك، وبعدين اتأكد بـ [[stat -c %a /etc/passwd]].`, done: R`[[rw-r--r--]] = 6 و 4 و 4، و [[stat]] طبع [[644]] نفس حسابك.`, sol: R`~~~bash
+ls -l /etc/passwd
+stat -c %a /etc/passwd
+~~~
+
+~~~text الناتج
+-rw-r--r-- 1 root root 962 Dec 23 10:15 /etc/passwd
+644
+~~~
+
+**الحساب:** أول حرف [[-]] = ملف عادي، والتسعة اللي بعده تلات مجموعات: [[rw-]] للمالك و [[r--]] للجروب و [[r--]] للباقي. كل مجموعة r=4 و w=2 و x=1: [[rw-]] = 4+2 = 6، و [[r--]] = 4. يعني 644، و [[stat -c %a]] طبع نفس الرقم.
+
+**ليه كده:** أي يوزر محتاج يقرا [[/etc/passwd]] (برامج كتير بتحوّل رقم اليوزر لاسمه منه)، بس root بس اللي يعدّل. الباسوردات نفسها مش فيه.
+
+**الغلطة الشائعة:** تحسب أول حرف ضمن الصلاحيات. ده **نوع** الملف ([[d]] فولدر، [[l]] لينك)، والصلاحيات بعده.` },
+            { lvl: 'تطبيق', t: R`**بيانات حقيقية:** [[ls -l /etc/shadow]] وبعدين، كيوزر عادي، [[cat /etc/shadow; echo $?]].`, done: R`السطر [[-rw-r----- 1 root shadow]] يعني [[640]]: root يكتب، وجروب [[shadow]] يقرا، والباقي ولا حاجة. و [[cat]] طلّع [[Permission denied]] و [[$?]] بـ 1.`, sol: R`~~~bash
+ls -l /etc/shadow
+cat /etc/shadow; echo $?
+~~~
+
+~~~text الناتج (يوزر عادي)
+-rw-r----- 1 root shadow 553 Dec 23 10:15 /etc/shadow
+cat: /etc/shadow: Permission denied
+1
+~~~
+
+**ليه كده:** [[rw-]] [[r--]] [[---]] = 640. المالك root، والجروب [[shadow]] (برامج زي اللي بتتأكد من الباسورد بتبقى فيه) يقرا، وأي حد تاني ولا حاجة. هنا الباسوردات المتشفرة، فلو أي يوزر يقدر يقراه كان يقدر يجرّب يكسرها على جهازه.
+
+**الغلطة الشائعة:** تعمل [[sudo chmod 644 /etc/shadow]] عشان «برنامج مش قادر يقرا». الصح تضيف اليوزر بتاع البرنامج لجروب [[shadow]] لو محتاج فعلًا.` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** سطر [[-rwxr-x--- 1 deploy www 512 ... run.sh]]. قبل ما تجرّب: يوزر في جروب [[www]] يقدر يشغّله؟ يعدّله؟ ويوزر تالت يقراه؟ وبعدين اعمل ملف بـ [[chmod 750]] واتأكد بـ [[stat -c '%a %A']].`, done: R`الجروب [[r-x]]: يقرا ويشغّل بس مش يعدّل، والباقي [[---]]: ولا حاجة. و [[stat]] طبع [[750 -rwxr-x---]] نفس السطر بالظبط.`, sol: R`~~~bash
+touch run.sh
+chmod 750 run.sh
+stat -c '%a %A' run.sh
+~~~
+
+~~~text الناتج
+750 -rwxr-x---
+~~~
+
+**الإجابة:** في [[-rwxr-x--- 1 deploy www]]: يوزر في جروب [[www]] بياخد التلاتة اللي في النص [[r-x]]: **يقرا ويشغّل، ومش يعدّل**. ويوزر تالت بياخد [[---]]: ولا حتى يقرا. و [[stat]] طلّع نفس الشكل للرقم 750: 7 = rwx، 5 = r-x، 0 = ---.
+
+**الغلطة الشائعة:** تفتكر إن اللي في الجروب بياخد صلاحيات الجروب **زيادة** على صلاحيات الباقي. لينكس بيختار مجموعة واحدة بس: لو انت المالك، صلاحيات المالك وبس؛ لو في الجروب، صلاحيات الجروب وبس.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** [[ls -ld /tmp ~ /root]] واحسب الأرقام التلاتة، وفسّر ليه كل واحد كده.`, done: R`[[/tmp]] [[drwxrwxrwt]] = 1777 (كله يكتب، والـ [[t]] بتمنع حد يمسح ملف غيره)، و [[/root]] [[drwx------]] = 700. والـ home بتاعك على أوبونتو 24.04 بيطلع [[drwxr-x---]] = 750 لليوزرز اللي اتعملوا بـ [[useradd -m]]: اليوزرز التانيين ميقدروش يدخلوا.`, sol: R`~~~bash
+ls -ld /tmp ~ /root
+stat -c "%a %n" /tmp ~ /root
+~~~
+
+~~~text الناتج (أوبونتو 24.04، اليوزر ali معمول بـ useradd -m)
+drwxr-x--- 1 ali  ali  4096 Dec 23 09:43 /home/ali
+drwx------ 2 root root 4096 Dec 14 17:04 /root
+drwxrwxrwt 2 root root 4096 Dec 14 17:04 /tmp
+1777 /tmp
+750 /home/ali
+700 /root
+~~~
+
+**التفسير:**
+- [[/tmp]] = 1777: كل الناس rwx عشان أي برنامج يعمل ملفات مؤقتة، و [[t]] في الآخر (sticky bit، الـ 1 اللي في الأول) بتخلي محدش يمسح أو يغيّر اسم ملف مش بتاعه حتى لو الفولدر مفتوح للكتابة.
+- [[/root]] = 700: الـ home بتاع root، محدش غيره يدخل.
+- [[~]] = 750: انت كل حاجة، وجروبك (اللي فيه انت بس عادة) يدخل ويقرا، والباقي ممنوع. يوزر تاني اتعمل بنفس الطريقة ([[/home/sara]]) طلع [[drwxr-x---]] برضه.
+
+**الغلطة الشائعة:** تفتكر إن الـ home على أوبونتو 755 زي النسخ القديمة. من 21.04 بقى 750، فلو موقع بيقرا من [[/home/ali/site]] هيقول [[Permission denied]] لـ [[www-data]].` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** الرقم اللي بعد الصلاحيات في [[ls -l]] معناه إيه؟ لاقيه في وثائق GNU coreutils، قسم «What information is listed» ([[info ls]] لو [[info]] متسطّب، أو نفس الصفحة أونلاين؛ [[man ls]] مبيشرحهوش)، وبعدين اتأكد: [[mkdir dd; ls -ld dd]]، وبعدين [[mkdir dd/sub]] و [[ls -ld dd]] تاني.`, done: R`ده عدد الـ hard links. الفولدر الجديد بيبدأ بـ 2 (اسمه، و [[.]] جواه)، وبعد [[dd/sub]] بقى 3 (زوّد [[..]] بتاع [[sub]]). وملف عليه [[ln ff ff2]] بيطبع 2. في Git Bash الفولدر بيطبع 1 في الحالتين لأن NTFS مش بيحسبها كده.`, sol: R`~~~bash
+mkdir dd; ls -ld dd
+mkdir dd/sub; ls -ld dd
+touch ff; ln ff ff2; ls -l ff
+~~~
+
+~~~text الناتج
+drwxr-xr-x 2 ali ali 4096 Dec 23 10:15 dd
+drwxr-xr-x 3 ali ali 4096 Dec 23 10:15 dd
+-rw-r--r-- 2 ali ali 0 Dec 23 10:15 ff
+~~~
+
+**الإجابة:** الرقم ده عدد الـ hard links: كام اسم بيشاور على نفس الملف على الديسك. وثائق GNU coreutils («What information is listed»، من [[info ls]] في الـ container) بتقول إن العمود ده «number of hard links». الفولدر الجديد 2: اسمه في الفولدر اللي فوقه، و [[.]] جواه. ولما عملت [[sub]] زاد 1 لأن [[sub/..]] بيشاور عليه. والملف بعد [[ln]] بقى له اسمين.
+
+**في Git Bash (اتجرّب):** [[ls -ld dd]] طبع 1 قبل وبعد [[sub]]: NTFS مبيعدّش الفولدرات بالطريقة دي.
+
+**الغلطة الشائعة:** تفتكره عدد الملفات اللي جوه الفولدر. هو عدد الفولدرات الفرعية + 2 تقريبًا، والملفات العادية مبتأثرش.` },
           ],
           deep: {
             why: "نص مشاكل السيرفر أول مرة بتبقى «Permission denied». عشان تحلها لازم تعرف تقرا مين صاحب الملف، ومين مسموحله يعمل إيه، وانت مين.",
@@ -161,12 +487,124 @@ chmod 600 ~/.ssh/id_ed25519
 chmod -R u=rwX,go=rX public/`,
           try: "اعمل سكربت فيه [[echo hi]]، جرب [[./script.sh]] (هيرفض)، اعمله [[chmod +x]] وجرب تاني.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[s.sh]] فيه [[echo hi]]، وجرّب [[./s.sh; echo $?]]، وبعدين [[chmod +x s.sh]] و [[./s.sh]].`, done: R`الأولى طلّعت [[Permission denied]] و [[$?]] بـ 126، وبعد [[chmod +x]] طبع [[hi]] و [[ls -l s.sh]] بقى فيه [[x]].` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** [[chmod 600 .env]] و [[stat -c '%a %A' .env]]، وبعدين حاول تقراه من يوزر تاني على نفس الجهاز.`, done: R`[[stat]] طبع [[600 -rw-------]]، واليوزر التاني خد [[Permission denied]] من [[cat]].` },
-            { lvl: 'تطبيق', t: R`**قارن وقيس:** ملفين صلاحياتهم 755. على الأول [[chmod g+w]] وعلى التاني [[chmod 664]]، وقارن بـ [[stat -c '%a %n']].`, done: R`الأول بقى [[775]] (زوّد w للجروب بس وساب الباقي)، والتاني [[664]] (الـ x اتشالت من الكل لأن الرقم بيكتب كل الصلاحيات من الأول). فالحروف لما تعدّل حاجة واحدة، والأرقام لما تحدد الشكل كله. (في Git Bash الاتنين [[644]]: NTFS مبيحفظش صلاحيات لينكس.)` },
-            { lvl: 'تحدي', t: R`**مسألة:** كيوزر عادي (مش root، لأن root بيعدّي الصلاحيات): فولدر [[d]] فيه ملف [[a]]. [[chmod 644 d]]، وجرّب [[ls d]] و [[cd d]] و [[cat d/a]]. ورجّعه بـ [[chmod 755 d]]. وبعدين على فولدر فيه ملفات وفولدرات: [[chmod -R u=rwX,go=rX]].`, done: R`[[ls d]] طبع اسم [[a]] (الـ [[r]] بتقرا الأسامي)، بس [[cd d]] و [[cat d/a]] الاتنين [[Permission denied]]: الـ [[x]] على الفولدر هي اللي بتدخّلك. وبعد [[-R u=rwX,go=rX]] [[stat]] بيقول [[755]] على الفولدرات و [[644]] على الملفات: [[X]] الكبيرة بتحط x للفولدرات بس.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[chmod --help]] لاقي الفلاج اللي بيطبع بس الملفات اللي صلاحياتها اتغيّرت فعلًا. جرّب على ملفين واحد 600 وواحد 644: [[chmod -c 644 c1 c2]].`, done: R`[[-c]] طبع سطر واحد بس: [[mode of 'c1' changed from 0600 (rw-------) to 0644 (rw-r--r--)]]، و [[c2]] مطبعش له حاجة لأنه كان 644 أصلًا. ده اللي تحطه في سكربت إصلاح عشان اللوج يقول عمل إيه بالظبط.` },
-            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** مفتاح ssh للتجربة: [[ssh-keygen -q -t ed25519 -N '' -f k]]، وبعدين [[chmod 644 k]] و [[ssh-keygen -y -f k]]. اقرا الرسالة وصلّحها.`, done: R`طلّع [[WARNING: UNPROTECTED PRIVATE KEY FILE!]] و [[Permissions 0644 for 'k' are too open.]] وفي الآخر [[Load key "k": bad permissions]] والكود 255. بعد [[chmod 600 k]] نفس الأمر طبع المفتاح العام سطر واحد بيبدأ بـ [[ssh-ed25519]]. ssh بيرفض أي مفتاح سرّي غيرك يقدر يقراه.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** اعمل [[s.sh]] فيه [[echo hi]]، وجرّب [[./s.sh; echo $?]]، وبعدين [[chmod +x s.sh]] و [[./s.sh]].`, done: R`الأولى طلّعت [[Permission denied]] و [[$?]] بـ 126، وبعد [[chmod +x]] طبع [[hi]] و [[ls -l s.sh]] بقى فيه [[x]].`, sol: R`~~~bash
+echo 'echo hi' > s.sh
+./s.sh; echo $?
+chmod +x s.sh
+./s.sh
+ls -l s.sh
+~~~
+
+~~~text الناتج
+bash: ./s.sh: Permission denied
+126
+hi
+-rwxr-xr-x 1 ali ali 8 Dec 23 10:15 s.sh
+~~~
+
+**ليه كده:** عشان تشغّل ملف بـ [[./]] لازم يكون عليه [[x]]. 126 = «لقيت الأمر بس مقدرتش أشغّله» (غير 127 = «مش لاقيه»). [[+x]] من غير حرف قبلها بتضيف x للكل (معدّلة بالـ umask)، فبقى [[rwxr-xr-x]].
+
+**في Git Bash (اتجرّب):** [[./s.sh]] اشتغل من غير [[chmod +x]] وطبع [[hi]] بكود 0: ويندوز مفيهوش x، و Git Bash بيعتبر أي ملف يبدأ بـ [[#!]] أو امتداده [[.sh]] قابل للتشغيل. فسكربت شغال عندك ممكن يقول [[Permission denied]] على السيرفر.
+
+**الغلطة الشائعة:** [[bash s.sh]] بيشتغل من غير x أصلًا (bash بيقرا الملف كنص)، فتفتكر الملف سليم وتنسى الـ x لحد ما cron أو systemd يحاول يشغّله بـ [[./]].` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** [[chmod 600 .env]] و [[stat -c '%a %A' .env]]، وبعدين حاول تقراه من يوزر تاني على نفس الجهاز.`, done: R`[[stat]] طبع [[600 -rw-------]]، واليوزر التاني خد [[Permission denied]] من [[cat]].`, sol: R`~~~bash
+echo 'SECRET=1' > .env
+chmod 600 .env
+stat -c '%a %A' .env
+sudo -u sara cat /home/ali/lab/c1/.env; echo $?
+~~~
+
+~~~text الناتج
+600 -rw-------
+cat: /home/ali/lab/c1/.env: Permission denied
+1
+~~~
+
+**ليه كده:** 600 = المالك rw والباقي ولا حاجة. اليوزر التاني ([[sara]]، اتعمل بـ [[useradd -m]] في الـ container) خد [[Permission denied]] من الملف نفسه. (في التجربة فتحت الفولدرات اللي فوقه 755 مؤقتًا عشان أتأكد إن الملف هو اللي بيمنع، مش الـ home.)
+
+**الغلطة الشائعة:** تتطمن إن «الملف 600» وتنسى إن root بيقرا أي حاجة. 600 بتحمي من اليوزرز التانيين، مش من حد معاه sudo.` },
+            { lvl: 'تطبيق', t: R`**قارن وقيس:** ملفين صلاحياتهم 755. على الأول [[chmod g+w]] وعلى التاني [[chmod 664]]، وقارن بـ [[stat -c '%a %n']].`, done: R`الأول بقى [[775]] (زوّد w للجروب بس وساب الباقي)، والتاني [[664]] (الـ x اتشالت من الكل لأن الرقم بيكتب كل الصلاحيات من الأول). فالحروف لما تعدّل حاجة واحدة، والأرقام لما تحدد الشكل كله. (في Git Bash الاتنين [[644]]: NTFS مبيحفظش صلاحيات لينكس.)`, sol: R`~~~bash
+touch a b; chmod 755 a b
+chmod g+w a
+chmod 664 b
+stat -c '%a %n' a b
+~~~
+
+~~~text الناتج
+775 a
+664 b
+~~~
+
+**ليه كده:** [[g+w]] بتلمس بت واحدة: w للجروب، والباقي زي ما هو (755 بقت 775). الرقم [[664]] بيكتب الصلاحيات كلها من الأول، فالـ x اللي كانت موجودة اتشالت من التلاتة.
+
+**في Git Bash (اتجرّب):** الاتنين طلعوا [[644]].
+
+**الغلطة الشائعة:** [[chmod 644 deploy.sh]] على سكربت عشان «تشيل الكتابة من الجروب»: الـ x راحت والسكربت بطّل يشتغل. لما تعدّل حاجة واحدة، الحروف.` },
+            { lvl: 'تحدي', t: R`**مسألة:** كيوزر عادي (مش root، لأن root بيعدّي الصلاحيات): فولدر [[d]] فيه ملف [[a]]. [[chmod 644 d]]، وجرّب [[ls d]] و [[cd d]] و [[cat d/a]]. ورجّعه بـ [[chmod 755 d]]. وبعدين على فولدر فيه ملفات وفولدرات: [[chmod -R u=rwX,go=rX]].`, done: R`[[ls d]] طبع اسم [[a]] (الـ [[r]] بتقرا الأسامي)، بس [[cd d]] و [[cat d/a]] الاتنين [[Permission denied]]: الـ [[x]] على الفولدر هي اللي بتدخّلك. وبعد [[-R u=rwX,go=rX]] [[stat]] بيقول [[755]] على الفولدرات و [[644]] على الملفات: [[X]] الكبيرة بتحط x للفولدرات بس.`, sol: R`~~~bash
+mkdir d; touch d/a
+chmod 644 d
+ls d
+cd d; echo $?
+cat d/a; echo $?
+chmod 755 d
+chmod -R u=rwX,go=rX site
+find site -printf '%m %y %p\n'
+~~~
+
+~~~text الناتج (يوزر عادي؛ site كان كله 700 و 600)
+a
+bash: cd: d: Permission denied
+1
+cat: d/a: Permission denied
+1
+755 d site
+755 d site/css
+644 f site/css/s.css
+644 f site/index.html
+~~~
+
+**ليه كده:** على الفولدر: [[r]] = تقرا **لستة الأسامي**، و [[x]] = تدخل وتوصل لأي حاجة جواه بالاسم. فمن غير x، [[ls]] قدر يجيب الاسم بس [[cd]] و [[cat d/a]] اترفضوا. و [[X]] الكبيرة = x للفولدرات (وللملفات اللي عليها x أصلًا)، فبأمر واحد بقت الفولدرات 755 والملفات 644. و [[%y]] في [[-printf]] بيطبع النوع ([[d]] أو [[f]]).
+
+**الغلطة الشائعة:** [[chmod -R 644 site]]: الفولدرات هتفقد x ومحدش هيقدر يدخلها، والموقع كله يقع. و [[chmod -R 755]] العكس: كل الملفات بقت قابلة للتشغيل.` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** من [[chmod --help]] لاقي الفلاج اللي بيطبع بس الملفات اللي صلاحياتها اتغيّرت فعلًا. جرّب على ملفين واحد 600 وواحد 644: [[chmod -c 644 c1 c2]].`, done: R`[[-c]] طبع سطر واحد بس: [[mode of 'c1' changed from 0600 (rw-------) to 0644 (rw-r--r--)]]، و [[c2]] مطبعش له حاجة لأنه كان 644 أصلًا. ده اللي تحطه في سكربت إصلاح عشان اللوج يقول عمل إيه بالظبط.`, sol: R`~~~bash
+chmod --help | grep -E '^  -c'
+touch c1 c2; chmod 600 c1; chmod 644 c2
+chmod -c 644 c1 c2
+~~~
+
+~~~text الناتج
+  -c, --changes          like verbose but report only when a change is made
+mode of 'c1' changed from 0600 (rw-------) to 0644 (rw-r--r--)
+~~~
+
+**ليه كده:** [[-c]] بيطبع سطر للملف اللي صلاحياته اتغيّرت فعلًا، و [[c2]] كان 644 أصلًا فمطبعش له حاجة. ([[-v]] بيطبع للكل حتى اللي متغيرش: [[mode of 'c2' retained as 0644]].)
+
+**الغلطة الشائعة:** [[chmod -R -v]] في سكربت إصلاح على آلاف الملفات: اللوج يتملي بسطور «retained» وتضيع فيها اللي اتغيّر فعلًا.` },
+            { lvl: 'تحدي', t: R`**صلّح الكود البايظ:** مفتاح ssh للتجربة: [[ssh-keygen -q -t ed25519 -N '' -f k]]، وبعدين [[chmod 644 k]] و [[ssh-keygen -y -f k]]. اقرا الرسالة وصلّحها.`, done: R`طلّع [[WARNING: UNPROTECTED PRIVATE KEY FILE!]] و [[Permissions 0644 for 'k' are too open.]] وفي الآخر [[Load key "k": bad permissions]] والكود 255. بعد [[chmod 600 k]] نفس الأمر طبع المفتاح العام سطر واحد بيبدأ بـ [[ssh-ed25519]]. ssh بيرفض أي مفتاح سرّي غيرك يقدر يقراه.`, sol: R`~~~bash
+ssh-keygen -q -t ed25519 -N '' -f k
+chmod 644 k
+ssh-keygen -y -f k; echo $?
+chmod 600 k
+ssh-keygen -y -f k | cut -c1-30
+~~~
+
+~~~text الناتج (OpenSSH 9.6p1 على أوبونتو 24.04)
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0644 for 'k' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.
+Load key "k": bad permissions
+255
+ssh-ed25519 AAAAC3NzaC1lZDI1NT
+~~~
+
+**ليه كده:** [[-N '']] باسورد فاضي (للتجربة بس)، و [[-f k]] اسم الملف. ssh بيرفض يستخدم مفتاح خاص الجروب أو الباقي يقدروا يقروه، لأن أي حد قراه يقدر يدخل بيه سيرفراتك. بعد 600 [[-y]] طبع المفتاح العام (قصّيناه بـ [[cut]] هنا).
+
+**في Git Bash (اتجرّب):** [[chmod 600 k]] متغيرتش وفضلت [[644]]: على ويندوز الحماية بتبقى بصلاحيات NTFS (ACL) مش بالأرقام، و OpenSSH بتاع ويندوز بيكشفها بطريقته.
+
+**الغلطة الشائعة:** تعمل [[chmod 600]] على المفتاح وتسيب [[~/.ssh]] نفسه 777: ssh بيشتكي من الفولدر كمان. الفولدر 700.` },
           ],
           deep: {
             why: "عشان تغيّر مين يقدر يقرا أو يكتب أو يشغّل ملف. أشهر استخدامين: سكربت مش راضي يشتغل، ومفتاح SSH السيرفر رافض يستخدمه.",
@@ -316,11 +754,97 @@ drwxr-xr-x css
 sudo chown $USER:$USER file.txt`,
           try: "على سيرفرك اعمل [[ls -l /var/www]] واعرف مين مالك كل موقع.",
           practice: [
-            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[sudo touch rootfile]] و [[ls -l rootfile]]، وبعدين [[sudo chown $USER:$USER rootfile]] و [[ls -l rootfile]] تاني.`, done: R`الأول [[root root]]، والتاني اسمك واسم جروبك: دلوقتي تقدر تعدّله من غير sudo.` },
-            { lvl: 'تطبيق', t: R`**محاكاة:** على جهاز تجربة: [[sudo mkdir -p /var/www/myapp]] و [[sudo chown -R www-data:www-data /var/www/myapp]] و [[ls -ld /var/www/myapp]] و [[id www-data]].`, done: R`[[ls -ld]] بيقول [[www-data www-data]]، و [[id www-data]] بيقول [[uid=33(www-data)]] على أوبونتو: ده اليوزر اللي Nginx و PHP بيشتغلوا بيه.` },
-            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[chown --help]] لاقي الفلاج اللي بيغيّر مالك اللينك نفسه مش الملف اللي بيشاور عليه. جرّب كـ root: [[touch f; ln -s f lnk; chown -h nobody lnk; ls -l f lnk]].`, done: R`[[-h]]. [[lnk]] مالكه [[nobody]] و [[f]] لسه مالكه [[root]]. ومن غير [[-h]] كان المالك هيتغيّر للملف الأصلي، وده فخ لما تعمل [[chown -R]] على فولدر فيه لينكات لبره.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** كيوزر عادي: [[touch f]]، وجرّب [[chown root f; echo $?]]، وبعدين [[chgrp root f; echo $?]]، وبعدين [[chgrp]] لجروب انت فيه (من [[id -nG]]).`, done: R`[[chown root]] و [[chgrp root]] الاتنين [[Operation not permitted]] و [[$?]] بـ 1: مينفعش تدّي ملفك لحد تاني. بس [[chgrp]] لجروب انت عضو فيه نجح و [[ls -l f]] بيوريه.` },
-            { lvl: 'تحدي', t: R`**مسألة:** فولدر تطبيق [[/srv/shop]] (اعمله كتجربة) فيه ملفات بعضها ملك [[root]] وبعضها ملك [[www-data]]. اطبع اللي مش ملك [[www-data]] بس، وصلّحهم هم بس، واتأكد إن مفيش حاجة فاضلة.`, done: R`[[find /srv/shop ! -user www-data]] طبع الملفات اللي ملك root (والفولدر نفسه لو هو كمان root)، وبعد [[find /srv/shop ! -user www-data -exec chown www-data:www-data {} +]] نفس الـ [[find]] الأول مطبعش حاجة. ده أسرع من [[chown -R]] على فولدر فيه آلاف الملفات السليمة.` },
+            { lvl: 'سريع', t: R`**اقرا وتوقّع:** [[sudo touch rootfile]] و [[ls -l rootfile]]، وبعدين [[sudo chown $USER:$USER rootfile]] و [[ls -l rootfile]] تاني.`, done: R`الأول [[root root]]، والتاني اسمك واسم جروبك: دلوقتي تقدر تعدّله من غير sudo.`, sol: R`~~~bash
+sudo touch rootfile
+ls -l rootfile
+sudo chown $USER:$USER rootfile
+ls -l rootfile
+~~~
+
+~~~text الناتج
+-rw-r--r-- 1 root root 0 Dec 23 10:15 rootfile
+-rw-r--r-- 1 ali ali 0 Dec 23 10:15 rootfile
+~~~
+
+**ليه كده:** أي حاجة بتتعمل بـ [[sudo]] بتبقى ملك root. [[chown user:group]] بيغيّر الاتنين مع بعض، و [[$USER]] اتفك لاسمك قبل ما sudo يشتغل. (في الـ lab [[USER]] متحدد صريح؛ في [[docker run]] من غير login بيبقى فاضي.)
+
+**الغلطة الشائعة:** تعمل [[sudo nano ~/project/file]] أو [[sudo npm install]] جوه مشروعك، وبعدها تلاقي ملفات ملك root مش قادر تعدّلها. الحل [[sudo chown -R $USER:$USER ~/project]]، والأحسن متستخدمش sudo جوه home أصلًا.` },
+            { lvl: 'تطبيق', t: R`**محاكاة:** على جهاز تجربة: [[sudo mkdir -p /var/www/myapp]] و [[sudo chown -R www-data:www-data /var/www/myapp]] و [[ls -ld /var/www/myapp]] و [[id www-data]].`, done: R`[[ls -ld]] بيقول [[www-data www-data]]، و [[id www-data]] بيقول [[uid=33(www-data)]] على أوبونتو: ده اليوزر اللي Nginx و PHP بيشتغلوا بيه.`, sol: R`~~~bash
+sudo mkdir -p /var/www/myapp
+sudo chown -R www-data:www-data /var/www/myapp
+ls -ld /var/www/myapp
+id www-data
+~~~
+
+~~~text الناتج
+drwxr-xr-x 2 www-data www-data 4096 Dec 23 10:15 /var/www/myapp
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+~~~
+
+**ليه كده:** [[-R]] بيغيّر الفولدر وكل اللي جواه. [[www-data]] يوزر نظام موجود في أوبونتو من الأول (رقمه 33)، ومخصص للسيرفرات: Nginx و PHP-FPM بيشتغلوا بيه، فلازم يقدر يقرا ملفات الموقع.
+
+**الغلطة الشائعة:** تخلي ملفات الكود كلها ملك [[www-data]] وقابلة للكتابة. لو حد لقى ثغرة في التطبيق، يقدر يعدّل الكود نفسه. الأحسن: الكود ملكك و [[www-data]] يقرا بس، والكتابة في فولدر الـ uploads بس.` },
+            { lvl: 'تطبيق', t: R`**دوّر بنفسك:** من [[chown --help]] لاقي الفلاج اللي بيغيّر مالك اللينك نفسه مش الملف اللي بيشاور عليه. جرّب كـ root: [[touch f; ln -s f lnk; chown -h nobody lnk; ls -l f lnk]].`, done: R`[[-h]]. [[lnk]] مالكه [[nobody]] و [[f]] لسه مالكه [[root]]. ومن غير [[-h]] كان المالك هيتغيّر للملف الأصلي، وده فخ لما تعمل [[chown -R]] على فولدر فيه لينكات لبره.`, sol: R`~~~bash
+chown --help | grep -E '^  -h'
+sudo bash -c 'mkdir -p /srv/t && cd /srv/t && touch f && ln -s f lnk && chown -h nobody lnk && ls -l f lnk'
+sudo bash -c 'cd /srv/t && chown nobody lnk && ls -l f lnk'
+~~~
+
+~~~text الناتج
+  -h, --no-dereference   affect symbolic links instead of any referenced file
+-rw-r--r-- 1 root   root 0 Dec 23 10:15 f
+lrwxrwxrwx 1 nobody root 1 Dec 23 10:15 lnk -> f
+-rw-r--r-- 1 nobody root 0 Dec 23 10:15 f
+lrwxrwxrwx 1 nobody root 1 Dec 23 10:15 lnk -> f
+~~~
+
+**ليه كده:** [[-h]] غيّر مالك اللينك نفسه و [[f]] فضل root. ومن غير [[-h]]، [[chown]] «مشي ورا» اللينك وغيّر مالك [[f]] الأصلي.
+
+**حاجة اتلقت في التجربة:** نفس الأمر من غير [[-h]] جوه [[/tmp]] طلّع [[chown: cannot dereference 'lnk': Permission denied]] حتى لـ root: الكرنل فيه [[fs.protected_symlinks = 1]] بيمنع المشي ورا لينك ملك حد تاني جوه فولدر sticky زي [[/tmp]]. عشان كده التجربة الأساسية في [[/srv/t]].
+
+**الغلطة الشائعة (اتجرّبت):** فولدر موقع جواه لينك لملف برا. [[chown -R nobody site]] لوحده (الافتراضي [[-P]]) ساب الملف اللي برا root، بس [[chown -R -L nobody site]] مشي ورا اللينك وغيّر مالك الملف اللي برا الموقع.` },
+            { lvl: 'تحدي', t: R`**اشرحها:** كيوزر عادي: [[touch f]]، وجرّب [[chown root f; echo $?]]، وبعدين [[chgrp root f; echo $?]]، وبعدين [[chgrp]] لجروب انت فيه (من [[id -nG]]).`, done: R`[[chown root]] و [[chgrp root]] الاتنين [[Operation not permitted]] و [[$?]] بـ 1: مينفعش تدّي ملفك لحد تاني. بس [[chgrp]] لجروب انت عضو فيه نجح و [[ls -l f]] بيوريه.`, sol: R`~~~bash
+touch f
+chown root f; echo $?
+chgrp root f; echo $?
+sudo groupadd devs; sudo usermod -aG devs ali   # تجهيز جروب في الـ container
+id -nG          # في شيل جديد بعد الإضافة
+chgrp devs f; echo $?
+ls -l f
+~~~
+
+~~~text الناتج
+chown: changing ownership of 'f': Operation not permitted
+1
+chgrp: changing group of 'f': Operation not permitted
+1
+ali devs
+0
+-rw-r--r-- 1 ali devs 0 Dec 23 10:15 f
+~~~
+
+**ليه كده:** اليوزر العادي ميقدرش يدّي ملف ليوزر تاني (وإلا كان يقدر يرمي ملفات على حساب غيره أو يتهرّب من الـ quota)، ولا يحطه في جروب هو مش فيه. بس يقدر يغيّر الجروب لأي جروب هو عضو فيه.
+
+**الغلطة الشائعة (اتجرّبت):** بعد [[usermod -aG]] الشيل اللي مفتوح لسه شايف الجروبات القديمة: [[id -nG]] فيه طبع [[ali]] بس و [[chgrp devs]] اترفض. لازم تعمل logout و login (أو تفتح شيل جديد للوجين) عشان الجروب الجديد يبان.` },
+            { lvl: 'تحدي', t: R`**مسألة:** فولدر تطبيق [[/srv/shop]] (اعمله كتجربة) فيه ملفات بعضها ملك [[root]] وبعضها ملك [[www-data]]. اطبع اللي مش ملك [[www-data]] بس، وصلّحهم هم بس، واتأكد إن مفيش حاجة فاضلة.`, done: R`[[find /srv/shop ! -user www-data]] طبع الملفات اللي ملك root (والفولدر نفسه لو هو كمان root)، وبعد [[find /srv/shop ! -user www-data -exec chown www-data:www-data {} +]] نفس الـ [[find]] الأول مطبعش حاجة. ده أسرع من [[chown -R]] على فولدر فيه آلاف الملفات السليمة.`, sol: R`~~~bash
+sudo mkdir -p /srv/shop/public
+sudo touch /srv/shop/app.js /srv/shop/public/i.html /srv/shop/public/logo.png
+sudo chown www-data:www-data /srv/shop/public/i.html /srv/shop/app.js
+find /srv/shop ! -user www-data
+sudo find /srv/shop ! -user www-data -exec chown www-data:www-data {} +
+find /srv/shop ! -user www-data | wc -l
+~~~
+
+~~~text الناتج
+/srv/shop
+/srv/shop/public
+/srv/shop/public/logo.png
+0
+~~~
+
+**ليه كده:** [[! -user www-data]] = اللي مالكه **مش** www-data، فطلع الفولدرين (اتعملوا بـ sudo فهم root) والصورة. و [[-exec ... {} +]] بيغيّر دول بس في أمر [[chown]] واحد. نفس الـ [[find]] بعدها طلّع صفر.
+
+**الغلطة الشائعة:** [[sudo find ... -exec chown www-data {} +]] من غير [[:www-data]]: المالك اتغيّر والجروب فضل [[root]]، والصلاحيات اللي معتمدة على الجروب هتبوظ.` },
           ],
           mac: ["both", "اليوزر [[www-data]] موجود على سيرفرات لينكس بس."],
           deep: {
@@ -439,11 +963,109 @@ sudo systemctl restart nginx
 sudo !!`,
           try: "اكتب [[apt update]] من غير sudo، هيرفض، وبعدين [[sudo !!]].",
           practice: [
-            { lvl: 'سريع', t: R`**محاكاة:** كيوزر عادي: [[apt update]]، وبعدين [[sudo !!]].`, done: R`الأول طلّع [[Could not open lock file /var/lib/apt/lists/lock]] و [[Permission denied]]، و [[sudo !!]] كتب [[sudo apt update]] لوحده واشتغل بعد الباسورد.` },
-            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اكتب في ملف ملك root: جرّب [[sudo echo hi > /etc/myapp.conf]] الأول، وبعدين [[echo hi | sudo tee /etc/myapp.conf]]. وفي الآخر [[sudo rm /etc/myapp.conf]].`, done: R`الأولى طلّعت [[Permission denied]] (الـ [[>]] بيعمله الشيل بتاعك انت مش sudo)، والتانية طبعت [[hi]] و [[cat /etc/myapp.conf]] فيه [[hi]] و [[ls -l]] بيقول [[root root]].` },
-            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** توقّع الأول: [[sudo echo $HOME]] و [[sudo sh -c 'echo $HOME']] هيطبعوا إيه؟ وبعدين جرّب.`, done: R`الأول طبع الـ home بتاعك انت (زي [[/home/ali]]): الشيل بتاعك فك [[$HOME]] قبل ما sudo يشتغل. والتاني طبع [[/root]]: الـ single quotes خلّت الفك يحصل جوه شيل root. نفس السبب اللي بيخلّي [[sudo echo hi > /etc/x]] يفشل.` },
-            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعرف sudo مسموحلك بإيه: [[sudo -l]]. وبعدين اكتب سطرين في ملف root بطريقتين: [[printf 'a\nb\n' | sudo tee -a /etc/myapp.conf]] و [[sudo sh -c 'echo c >> /etc/myapp.conf']].`, done: R`لو انت في جروب [[sudo]] على أوبونتو، [[sudo -l]] فيه [[(ALL : ALL) ALL]]. و آخر ٣ سطور في [[cat /etc/myapp.conf]] هم [[a]] و [[b]] و [[c]] بالترتيب، و [[-a]] و [[>>]] ضافوا من غير ما يمسحوا. امسحه في الآخر.` },
-            { lvl: 'تحدي', t: R`**اشرحها:** [[sudo cd /root]]: إيه اللي بيطلع وليه؟ اكتب الشرح في سطرين، والبديل الصح لو عايز تشوف اللي جوه [[/root]].`, done: R`طلع [[sudo: cd: command not found]] وتحته (في sudo 1.9.15 على أوبونتو 24.04) [[sudo: "cd" is a shell built-in command, it cannot be run directly.]] والكود 1: [[cd]] جزء من الشيل نفسه (builtin) مش برنامج في [[/usr/bin]]، و sudo بيشغّل برامج بس، وحتى لو اشتغل كان هيغيّر فولدر شيل هيموت على طول. البديل [[sudo ls /root]]، أو [[sudo -i]] تفتح شيل root كامل.` },
+            { lvl: 'سريع', t: R`**محاكاة:** كيوزر عادي: [[apt update]]، وبعدين [[sudo !!]].`, done: R`الأول طلّع [[Could not open lock file /var/lib/apt/lists/lock]] و [[Permission denied]]، و [[sudo !!]] كتب [[sudo apt update]] لوحده واشتغل بعد الباسورد.`, sol: R`~~~bash
+apt update; echo $?
+sudo !!
+~~~
+
+~~~text الناتج (يوزر عادي في الـ container)
+WARNING: apt does not have a stable CLI interface. Use with caution in scripts.
+
+Reading package lists...
+E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)
+E: Unable to lock directory /var/lib/apt/lists/
+100
+sudo apt update
+...
+Fetched 35.0 MB in 40s (873 kB/s)
+Reading package lists...
+Building dependency tree...
+Reading state information...
+4 packages can be upgraded. Run 'apt list --upgradable' to see them.
+~~~
+
+**ليه كده:** [[apt update]] بيكتب في [[/var/lib/apt/lists]] اللي ملك root، فاترفض بكود 100 (كود apt للخطأ). [[!!]] = آخر أمر في الـ history، فـ bash فكّه لـ [[sudo apt update]] وطبعه قبل ما يشغّله، وده اشتغل.
+
+**الغلطة الشائعة:** [[sudo !!]] جوه سكربت: الـ history expansion شغال في الشيل التفاعلي بس. وخد بالك إنه بيعيد آخر أمر **أيًا كان**، فبص على السطر اللي اتطبع قبل ما تكمّل.
+
+(في الـ image الفاضي، أول مرة الرسالة كانت [[List directory /var/lib/apt/lists/partial is missing]] لأن الـ image متشال منه الفولدر ده؛ على أوبونتو عادي هتشوف رسالة الـ lock اللي فوق.)` },
+            { lvl: 'تطبيق', t: R`**صلّح الكود البايظ:** اكتب في ملف ملك root: جرّب [[sudo echo hi > /etc/myapp.conf]] الأول، وبعدين [[echo hi | sudo tee /etc/myapp.conf]]. وفي الآخر [[sudo rm /etc/myapp.conf]].`, done: R`الأولى طلّعت [[Permission denied]] (الـ [[>]] بيعمله الشيل بتاعك انت مش sudo)، والتانية طبعت [[hi]] و [[cat /etc/myapp.conf]] فيه [[hi]] و [[ls -l]] بيقول [[root root]].`, sol: R`~~~bash
+sudo echo hi > /etc/myapp.conf; echo $?
+echo hi | sudo tee /etc/myapp.conf
+cat /etc/myapp.conf; ls -l /etc/myapp.conf
+sudo rm /etc/myapp.conf
+~~~
+
+~~~text الناتج
+bash: /etc/myapp.conf: Permission denied
+1
+hi
+hi
+-rw-r--r-- 1 root root 3 Dec 23 10:15 /etc/myapp.conf
+~~~
+
+**ليه حصل كده:** [[>]] بيعمله **الشيل بتاعك** (كيوزر عادي) قبل ما يشغّل [[sudo]] أصلًا، فالفتح للكتابة اترفض و [[echo]] متنفذش خالص. في الصح [[tee]] هو اللي بيفتح الملف، و [[tee]] شغال بـ sudo، وبيطبع اللي كتبه على الشاشة كمان (عشان كده [[hi]] ظهرت).
+
+**الغلطة الشائعة:** [[echo hi | sudo tee /etc/x]] وانت قصدك تضيف: [[tee]] من غير [[-a]] بيمسح الملف. لو مش عايز الناتج على الشاشة: [[| sudo tee -a /etc/x > /dev/null]].` },
+            { lvl: 'تطبيق', t: R`**اقرا وتوقّع:** توقّع الأول: [[sudo echo $HOME]] و [[sudo sh -c 'echo $HOME']] هيطبعوا إيه؟ وبعدين جرّب.`, done: R`الأول طبع الـ home بتاعك انت (زي [[/home/ali]]): الشيل بتاعك فك [[$HOME]] قبل ما sudo يشتغل. والتاني طبع [[/root]]: الـ single quotes خلّت الفك يحصل جوه شيل root. نفس السبب اللي بيخلّي [[sudo echo hi > /etc/x]] يفشل.`, sol: R`~~~bash
+sudo echo $HOME
+sudo sh -c 'echo $HOME'
+~~~
+
+~~~text الناتج
+/home/ali
+/root
+~~~
+
+**ليه كده:** في الأول الشيل بتاعك فك [[$HOME]] لـ [[/home/ali]] **قبل** ما يشغّل sudo، فـ sudo استلم [[echo /home/ali]] جاهزة. في التاني الـ single quotes منعت الفك، فـ [[sh]] اللي شغال كـ root هو اللي فك [[$HOME]] وكان [[/root]].
+
+**الغلطة الشائعة:** [[sudo sh -c "echo $HOME"]] بـ double quotes: الشيل بتاعك هيفكها قبل sudo برضه ويطبع [[/home/ali]].` },
+            { lvl: 'تحدي', t: R`**دوّر بنفسك:** اعرف sudo مسموحلك بإيه: [[sudo -l]]. وبعدين اكتب سطرين في ملف root بطريقتين: [[printf 'a\nb\n' | sudo tee -a /etc/myapp.conf]] و [[sudo sh -c 'echo c >> /etc/myapp.conf']].`, done: R`لو انت في جروب [[sudo]] على أوبونتو، [[sudo -l]] فيه [[(ALL : ALL) ALL]]. و آخر ٣ سطور في [[cat /etc/myapp.conf]] هم [[a]] و [[b]] و [[c]] بالترتيب، و [[-a]] و [[>>]] ضافوا من غير ما يمسحوا. امسحه في الآخر.`, sol: R`~~~bash
+sudo -l
+echo x | sudo tee /etc/myapp.conf > /dev/null
+printf 'a\nb\n' | sudo tee -a /etc/myapp.conf
+sudo sh -c 'echo c >> /etc/myapp.conf'
+tail -n 3 /etc/myapp.conf
+sudo rm /etc/myapp.conf
+~~~
+
+~~~text الناتج
+Matching Defaults entries for ali on lab:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User ali may run the following commands on lab:
+    (ALL) NOPASSWD: ALL
+a
+b
+a
+b
+c
+~~~
+
+**ليه كده:** [[sudo -l]] بيقرا قواعد [[/etc/sudoers]] اللي بتنطبق عليك. في الـ lab اليوزر متضاف بقاعدة [[(ALL) NOPASSWD: ALL]] (كل حاجة ومن غير باسورد)؛ على أوبونتو عادي لو انت في جروب [[sudo]] هتشوف [[(ALL : ALL) ALL]] (بباسورد). و [[secure_path]] هو الـ PATH اللي sudo بيستخدمه بدل بتاعك. الطريقتين ضافوا تحت من غير ما يمسحوا.
+
+**الغلطة الشائعة:** تعدّل [[/etc/sudoers]] بـ [[nano]] مباشرة وتغلط في سطر: sudo كله يبطّل يشتغل. دايمًا [[sudo visudo]] (بيتأكد من الصيغة قبل ما يحفظ).` },
+            { lvl: 'تحدي', t: R`**اشرحها:** [[sudo cd /root]]: إيه اللي بيطلع وليه؟ اكتب الشرح في سطرين، والبديل الصح لو عايز تشوف اللي جوه [[/root]].`, done: R`طلع [[sudo: cd: command not found]] وتحته (في sudo 1.9.15 على أوبونتو 24.04) [[sudo: "cd" is a shell built-in command, it cannot be run directly.]] والكود 1: [[cd]] جزء من الشيل نفسه (builtin) مش برنامج في [[/usr/bin]]، و sudo بيشغّل برامج بس، وحتى لو اشتغل كان هيغيّر فولدر شيل هيموت على طول. البديل [[sudo ls /root]]، أو [[sudo -i]] تفتح شيل root كامل.`, sol: R`~~~bash
+sudo cd /root; echo $?
+sudo ls -la /root
+~~~
+
+~~~text الناتج (sudo 1.9.15p5)
+sudo: cd: command not found
+sudo: "cd" is a shell built-in command, it cannot be run directly.
+sudo: the -s option may be used to run a privileged shell.
+sudo: the -D option may be used to run a command in a specific directory.
+1
+total 16
+drwx------ 2 root root 4096 Dec 14 17:04 .
+drwxr-xr-x 1 root root 4096 Dec 23 10:15 ..
+-rw-r--r-- 1 root root 3106 Apr 22  2024 .bashrc
+-rw-r--r-- 1 root root  161 Apr 22  2024 .profile
+~~~
+
+**الشرح في سطرين:** [[cd]] builtin جوه الشيل مش برنامج في [[/usr/bin]]، و sudo بيشغّل برامج بس فملقاهوش. وحتى لو اشتغل، كان هيغيّر فولدر process هيموت على طول، والشيل بتاعك يفضل مكانه. البديل: [[sudo ls -la /root]] لأمر واحد، أو [[sudo -i]] (أو [[sudo -s]] زي ما الرسالة بتقول) لشيل root كامل.
+
+**الغلطة الشائعة:** [[sudo -i]] وتنسى إنك root وتكمّل شغلك العادي جواه. اخرج بـ [[exit]] أول ما تخلص.` },
           ],
           mac: ["both", "[[apt]] لأوبونتو بس، على الماك [[brew]] ومن غير sudo."],
           deep: {
