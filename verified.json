@@ -2010,9 +2010,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|cd": {
-  "hash": "6dfb8eae6a4e",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "e3114ddd5f5f",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
   "hash": "f2bda0d866f9",
@@ -2125,9 +2125,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|echo": {
-  "hash": "da3e31888dd5",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "2feb6f2b95f3",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|envsubst": {
   "hash": "336cd8e409cb",
@@ -2320,9 +2320,9 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|ls": {
-  "hash": "b730d0010081",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "1cf40b967682",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|ls -l": {
   "hash": "7c72546a7a12",
@@ -2470,9 +2470,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|pwd": {
-  "hash": "00966474644d",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "56418983cd2f",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|read": {
   "hash": "323653d3a6cd",
@@ -2670,9 +2670,9 @@
   "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
  },
  "bash|tree": {
-  "hash": "d728321d6db2",
-  "date": "2026-11-03",
-  "on": "drills + nohup ssh-timeout section: run in ubuntu:24.04 (two-container ssh lab) + Git Bash; BSD from man"
+  "hash": "1b454f0d1948",
+  "date": "2026-12-23",
+  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
  },
  "bash|umask": {
   "hash": "94ac0333b6e4",
