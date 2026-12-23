@@ -1193,7 +1193,7 @@ else
   echo "node_modules already there"
 fi`,
           ref: [
-            { t: R`bash(1): Compound Commands (if و [[ ]] و (( ))) و CONDITIONAL EXPRESSIONS`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`Compound Commands (if، والاختبار بالأقواس المزدوجة)`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
             { t: R`POSIX: test ([ ])`, url: "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/test.html" },
             { t: R`find(1): -size و التقريب لفوق`, url: "https://man7.org/linux/man-pages/man1/find.1.html" },
           ],
@@ -1464,7 +1464,7 @@ BASH_REMATCH   [0] المطابقة كلها، [1] و [2] ... الأقواس
 
 ولما تحط الـ regex بين علامات تنصيص، حتى [[v2.14.3]] بيطلع [[not a version]]: bash بقى بيدوّر على النص الحرفي «^v([0-9]+)...» جوه النسخة، ومش لاقيه. ولو عايز النوعين (v وبدونها)، خلي الـ v اختيارية: [[^v?([0-9]+)]].`,
           ref: [
-            { t: R`bash(1): [[ ]] و =~ و BASH_REMATCH`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+            { t: R`bash(1): الاختبار بـ =~ و BASH_REMATCH`, url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
             { t: R`regex(7): الـ Extended Regular Expressions اللي =~ بيستخدمها`, url: "https://man7.org/linux/man-pages/man7/regex.7.html" },
             { t: R`Semantic Versioning 2.0.0`, url: "https://semver.org/" },
           ],
