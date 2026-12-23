@@ -4,13 +4,531 @@ MORE("ps", [
       t: "سكربتات أتمتة جاهزة",
       l: 3,
       projects: [
-        { lvl: 'صغير', t: R`باك أب لفولدر شغلك بيسيب آخر ٧ بس`, what: R`خد [[backup.ps1]] وخليه ياخد فولدر شغلك الحقيقي، ويحط الثواني في الاسم، ويسيب آخر ٧ zip بس، ويطبع حجم الـ zip بالميجا. من درس backup.ps1.`, done: R`٩ تشغيلات ورا بعض بيسيبوا ٧ zip بالظبط (الأحدث)، وكل zip بيتفتح وفيه ملفاتك، والسطر الأخضر فيه الحجم.` },
-        { lvl: 'صغير', t: R`تقرير ديسك تفتحه في المتصفح`, what: R`حوّل ناتج [[disk-report.ps1]] لصفحة [[disk.html]] بـ [[ConvertTo-Html]]، والدرايف اللي تحت النسبة يتلوّن أحمر (بدّل [[<tr>]] بتاعه بـ [[Replace]] على النص). من درس disk-report.ps1.`, done: R`[[Invoke-Item disk.html]] بيفتح صفحة فيها صف لكل درايف، ومع [[-WarnPercent 100]] كل الصفوف حمرا، ومع [[-WarnPercent 0]] مفيش ولا صف أحمر.` },
-        { lvl: 'متوسط', t: R`تنظيف يوم الجمعة`, what: R`سكربت واحد بيشغّل [[disk-report.ps1]]، وبعده [[clean-old-files.ps1]] على فولدرات اللوجات والـ temp بتاعتك، و [[zip-folders.ps1]] على فولدر المشاريع القديمة، وبعدين [[disk-report.ps1]] تاني ويطبع المساحة اللي اتوفرت. وبيمرّر [[-WhatIf]] لكل خطوة بتمسح. من دروس clean-old-files و zip-folders و disk-report.`, done: R`التشغيلة بـ [[-WhatIf]] مبتغيّرش أي ملف (عدّ الملفات قبل وبعد). والتشغيلة الحقيقية بتطبع رقم الجيجات اللي اتوفرت، وقريب من الفرق بين [[FreeGB]] في التقريرين.` },
-        { lvl: 'متوسط', t: R`ألبوم من فوضى التنزيلات`, what: R`[[organize-downloads.ps1]] بينقل الصور لـ [[Images]]، وبعدها [[rename-photos.ps1]] بيسمّيهم بالشهر بتاعهم ([[2026-10_001.jpg]]): اجمعهم بـ [[Group-Object]] على [[LastWriteTime.ToString('yyyy-MM')]] وسمّي كل مجموعة لوحدها. من دروس organize-downloads و rename-photos.`, done: R`فولدر تجربة فيه صور من ٣ شهور بيطلع فيه [[Images]] وكل صورة اسمها بيبدأ بشهرها والترقيم بيبدأ من ١ في كل شهر، ومفيش صورتين بنفس الاسم، وتشغيله مرة تانية مبيغيّرش ولا اسم.` },
-        { lvl: 'كبير', t: R`صيانة ليلية متينة`, what: R`سكربت [[nightly.ps1]] بيشغّل [[backup.ps1]] و [[clean-old-files.ps1]] و [[disk-report.ps1]] و [[check-site.ps1]] ورا بعض. كل خطوة جوه [[try]]/[[catch]] لوحدها (خطوة وقعت متوقفش الباقي)، وكل حاجة في لوج بالوقت، وفي الآخر ملخص بحالة كل خطوة. وبيمرّر [[-WhatIf]] للخطوات اللي بتمسح، ويخرج بـ ١ لو أي خطوة فشلت. بيجمع الوحدة دي كلها مع [[try / catch]] و [[Start-Transcript]] و [[$LASTEXITCODE]] من وحدة «سكربتات زي المحترفين».`, done: R`تشغيلة بـ [[-WhatIf]] مبتمسحش ولا ملف واللوج بيقول كده. لو خليت خطوة تقع عن قصد (مسار باك أب مش موجود) الباقي بيكمّل، والملخص فيه [[FAIL]] للخطوة دي بس، و [[$LASTEXITCODE]] بـ ١. وتشغيله مرتين ورا بعض مبيطلّعش أخطاء جديدة.`, ext: R`خلّي الفولدرات والمواقع في ملف [[nightly.json]] بدل الكود، واعمله مهمة مجدولة بـ [[Register-ScheduledTask]] بالليل، وخلي الملخص يتبعتلك إشعار أو ملف على سطح المكتب لو فيه FAIL بس.` },
-        { lvl: 'كبير', t: R`مولّد مشاريع للفريق`, what: R`طوّر [[new-project.ps1]]: أنواع أكتر ([[node]] و [[static]] و [[api]])، كل نوع ملفاته في فولدر template جنب السكربت بدل ما تكون مكتوبة في الكود، والاسم بيتفحص بـ pattern حساس للحروف، ولو أي خطوة وقعت الفولدر النص بيتمسح، و [[-WhatIf]] بيوريك كل الملفات اللي هتتعمل. ومعاه [[test.ps1]] بيعمل مشروع من كل نوع في فولدر مؤقت ويعدّ ملفاته. من درس new-project.ps1 ودروس [[param()]] و [[SupportsShouldProcess]].`, done: R`[[test.ps1]] بيعدّي على الأنواع التلاتة ويطبع عدد الملفات المتوقع لكل واحد ويخرج بـ ٠. الاسم [[My Shop]] و [[MyShop]] بيترفضوا. فشل في النص مبيسيبش فولدر وراه. و [[-WhatIf]] مبيعملش ولا ملف.`, ext: R`خلي الـ templates تيجي من repo على GitHub بـ [[git clone --depth 1]]، وزوّد أسئلة تفاعلية لو مبعتش [[-Type]]، وشغّل [[verify-stack.ps1]] في الآخر لو النوع فيه [[docker-compose.yml]].` },
-        { lvl: 'فكرة', t: R`سكربت لروتينك انت`, what: R`اختار حاجة بتعملها بإيدك كل أسبوع على جهازك (تنقل سكرينشوتات، تفضّي فولدر، تضغط شغل وتبعته، تنضّف سطح المكتب...) واكتبلها سكربت بنفس شكل سكربتات الوحدة دي: [[param()]] بقيم افتراضية معقولة، و [[-WhatIf]] لأي حاجة بتمسح أو بتنقل، ورسالة واضحة في الآخر بعدد اللي اتعمل. انت اللي بتختار المهمة والتفاصيل.`, done: R`السكربت اتجرّب على فولدر تجربة بـ [[-WhatIf]] الأول وبعدين من غيرها، وتشغيله مرة تانية مبيكررش ولا بيكتب فوق حاجة، وفي أوله تعليق بيقول بيعمل إيه ومثال تشغيل.`, ext: R`زوّد لوج ومهمة مجدولة، وحوّله لأمر في [[$PROFILE]]، ولو اتنين صحابك بيعملوا نفس الحاجة خلي الإعدادات في ملف عشان كل واحد يظبطها من غير ما يلمس الكود.` },
+        { lvl: 'صغير', t: R`باك أب لفولدر شغلك بيسيب آخر ٧ بس`, what: R`خد [[backup.ps1]] وخليه ياخد فولدر شغلك الحقيقي، ويحط الثواني في الاسم، ويسيب آخر ٧ zip بس، ويطبع حجم الـ zip بالميجا. من درس backup.ps1.`, done: R`٩ تشغيلات ورا بعض بيسيبوا ٧ zip بالظبط (الأحدث)، وكل zip بيتفتح وفيه ملفاتك، والسطر الأخضر فيه الحجم.`, sol: R`**هتشوف إيه:** كل تشغيلة سطر أخضر [[Saved ...backup_2026-12-23_14-40-05.zip (0.4 MB)]]، وفولدر الباك أب عمره ما يعدّي ٧ zips.
+
+~~~powershell
+# backup.ps1
+param(
+    [string]$Source = ".\src",
+    [string]$Dest = ".\backups",
+    [int]$Keep = 7
+)
+$ErrorActionPreference = "Stop"
+if (-not (Test-Path -LiteralPath $Source)) { throw "Source not found: $Source" }
+if (-not (Test-Path $Dest)) { New-Item -ItemType Directory -Path $Dest | Out-Null }
+$stamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+$zip = Join-Path $Dest "backup_$stamp.zip"
+Compress-Archive -Path "$Source\*" -DestinationPath $zip
+$mb = [math]::Round((Get-Item $zip).Length / 1MB, 2)
+Write-Host "Saved $zip ($mb MB)" -ForegroundColor Green
+Get-ChildItem $Dest -Filter "backup_*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -Skip $Keep | Remove-Item
+~~~
+
+~~~powershell
+# ٩ تشغيلات ورا بعض (بينهم ثانية عشان الاسم فيه الثواني)
+1..9 | ForEach-Object { pwsh -NoProfile -File .\backup.ps1 -Source .\work -Dest .\bk -Keep 7; Start-Sleep -Milliseconds 1050 }
+(Get-ChildItem .\bk\*.zip).Count
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+foreach ($z in Get-ChildItem .\bk\*.zip) { $a = [System.IO.Compression.ZipFile]::OpenRead($z.FullName); @($a.Entries | Where-Object Name).Count; $a.Dispose() }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ فولدر التجربة فيه ملفين صغيرين فالحجم 0)
+Saved .\bk\backup_2026-12-23_14-40-01.zip (0 MB)
+...   (٩ سطور)
+Saved .\bk\backup_2026-12-23_14-40-10.zip (0 MB)
+7
+2
+2
+2
+2
+2
+2
+2
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[Test-Path -LiteralPath $Source]] في الأول: لو المسار غلط، رسالة واضحة [[Source not found]] بدل error غريب من [[Compress-Archive]] (المشروع الكبير بيعتمد على الرسالة دي).
+- الثواني في [[$stamp]]: تشغيلتين في نفس الدقيقة مايتصادموش (تمرين backup.ps1#0).
+- [[Sort-Object LastWriteTime -Descending | Select-Object -Skip $Keep | Remove-Item]]: بيسيب أحدث ٧ (تمرين backup.ps1#1).
+- [[(Get-Item $zip).Length / 1MB]] مقرّب لرقمين: الحجم بالميجا. الـ ٠ هنا لأن ملفات التجربة كام بايت؛ على فولدر شغلك الحقيقي هتشوف رقم.
+- كل zip من الـ ٧ اتفتح بـ [[OpenRead]] ولقينا جواه الملفين (التقرير والملف اللي في الفولدر الفرعي).
+
+**على فولدر شغلك:** [[.\backup.ps1 -Source "$HOME\Documents\work" -Dest "D:\backups\work"]]. حط الـ Dest على ديسك تاني لو عندك: باك أب على نفس الديسك مبيحميش من عطل الديسك.
+
+**الغلطة الشائعة:** تحط [[-Dest]] جوه [[-Source]]: كل باك أب هيضغط الباك أبات اللي قبله جواه، والحجم بيتضاعف كل مرة.` },
+        { lvl: 'صغير', t: R`تقرير ديسك تفتحه في المتصفح`, what: R`حوّل ناتج [[disk-report.ps1]] لصفحة [[disk.html]] بـ [[ConvertTo-Html]]، والدرايف اللي تحت النسبة يتلوّن أحمر (بدّل [[<tr>]] بتاعه بـ [[Replace]] على النص). من درس disk-report.ps1.`, done: R`[[Invoke-Item disk.html]] بيفتح صفحة فيها صف لكل درايف، ومع [[-WarnPercent 100]] كل الصفوف حمرا، ومع [[-WarnPercent 0]] مفيش ولا صف أحمر.`, sol: R`**هتشوف إيه:** ملف [[disk.html]] فيه عنوان باسم الجهاز والتاريخ وجدول، والدرايف اللي تحت النسبة صفه بخلفية حمرا.
+
+~~~powershell
+# disk-html.ps1
+param([int]$WarnPercent = 15, [string]$Out = (Join-Path $PSScriptRoot 'disk.html'))
+$rows = Get-PSDrive -PSProvider FileSystem |
+    Where-Object { $_.Name -ne "Temp" -and ($_.Used + $_.Free) -gt 0 } |
+    ForEach-Object {
+        $total = $_.Used + $_.Free
+        [PSCustomObject]@{ Drive = $_.Name; TotalGB = [math]::Round($total / 1GB, 1); FreeGB = [math]::Round($_.Free / 1GB, 1); FreePct = [math]::Round($_.Free / $total * 100, 1) }
+    }
+$css = '<style>body{font-family:sans-serif} table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:4px 10px} tr.low{background:#ffd6d6;color:#900}</style>'
+$html = $rows | ConvertTo-Html -Title 'Disk report' -Head $css -PreContent "<h1>Disks on $env:COMPUTERNAME</h1><p>$(Get-Date -Format 'yyyy-MM-dd HH:mm')</p>" | Out-String
+foreach ($r in $rows | Where-Object FreePct -lt $WarnPercent) {
+    $html = $html.Replace("<tr><td>$($r.Drive)</td>", "<tr class=$__bt"low$__bt"><td>$($r.Drive)</td>")
+}
+Set-Content $Out $html -Encoding utf8
+"$(@($rows).Count) drives, $(@($rows | Where-Object FreePct -lt $WarnPercent).Count) low -> $Out"
+~~~
+
+~~~powershell
+foreach ($w in 15, 100, 0) {
+    pwsh -NoProfile -File .\disk-html.ps1 -WarnPercent $w
+    $h = Get-Content .\disk.html -Raw
+    "  rows: " + ([regex]::Matches($h, '<tr( class="low")?><td>')).Count + ', red rows: ' + ([regex]::Matches($h, '<tr class="low">')).Count
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+3 drives, 1 low -> C:\Users\student\scripts\disk.html
+  rows: 3, red rows: 1
+3 drives, 3 low -> C:\Users\student\scripts\disk.html
+  rows: 3, red rows: 3
+3 drives, 0 low -> C:\Users\student\scripts\disk.html
+  rows: 3, red rows: 0
+~~~
+
+~~~view 170 disk.html بـ -WarnPercent 15
+<style>body{font-family:sans-serif} table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:4px 10px} tr.low{background:#ffd6d6;color:#900}</style>
+<h1>Disks on LAB-PC</h1><p>2026-12-23 14:45</p>
+<table>
+<tr><th>Drive</th><th>TotalGB</th><th>FreeGB</th><th>FreePct</th></tr>
+<tr><td>C</td><td>301.2</td><td>54.8</td><td>18.2</td></tr>
+<tr><td>D</td><td>629.2</td><td>132.4</td><td>21</td></tr>
+<tr class="low"><td>E</td><td>953.6</td><td>9.9</td><td>1</td></tr>
+</table>
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[ConvertTo-Html -Head $css -PreContent ...]]: بيعمل صفحة كاملة؛ [[-Head]] بيتحط جوه [[<head>]] (الـ CSS)، و [[-PreContent]] قبل الجدول. الناتج array سطور، فـ [[Out-String]] بيلمّه نص واحد عشان [[.Replace]] يشتغل عليه.
+- كل صف بيبدأ بـ [[<tr><td>]] واسم الدرايف، فـ [[.Replace("<tr><td>E</td>", "<tr class=\"low\"><td>E</td>")]] بيلوّن الصف ده بس. [[.Replace]] (مش [[-replace]]) بيدوّر على النص حرفيًا من غير regex.
+- العدّ بالـ regex أثبت: كل الصفوف ٣، والحمرا ١ و ٣ و ٠ حسب النسبة.
+
+**الجزء اللي من التوثيق:** [[Invoke-Item .\disk.html]] بيفتح الصفحة في المتصفح الافتراضي. ماتشغّلش في التجربة عشان ميفتحش نافذة؛ الشكل اللي فوق هو نفس الـ HTML.
+
+**الغلطة الشائعة:** [[Set-Content $Out $html]] في 5.1 من غير [[-Encoding utf8]]: الملف بيتكتب ANSI، وأي حرف عربي في العنوان بيطلع علامات استفهام في المتصفح.` },
+        { lvl: 'متوسط', t: R`تنظيف يوم الجمعة`, what: R`سكربت واحد بيشغّل [[disk-report.ps1]]، وبعده [[clean-old-files.ps1]] على فولدرات اللوجات والـ temp بتاعتك، و [[zip-folders.ps1]] على فولدر المشاريع القديمة، وبعدين [[disk-report.ps1]] تاني ويطبع المساحة اللي اتوفرت. وبيمرّر [[-WhatIf]] لكل خطوة بتمسح. من دروس clean-old-files و zip-folders و disk-report.`, done: R`التشغيلة بـ [[-WhatIf]] مبتغيّرش أي ملف (عدّ الملفات قبل وبعد). والتشغيلة الحقيقية بتطبع رقم الجيجات اللي اتوفرت، وقريب من الفرق بين [[FreeGB]] في التقريرين.`, sol: R`**هتشوف إيه:** جدول المساحة قبل، وبعدين سطور التنظيف والضغط، وفي الآخر سطر لكل درايف بعدد الميجات اللي اتوفرت.
+
+~~~powershell
+# friday.ps1  (جنبه فولدر tools فيه السكربتات من تمارين الوحدة)
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string[]]$LogDirs = @("$env:TEMP\lab-logs"),
+    [string]$OldProjects = (Join-Path $HOME 'old-projects'),
+    [string]$ZipDest = (Join-Path $HOME 'zips'),
+    [int]$Days = 14
+)
+$dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
+$tools = Join-Path $PSScriptRoot 'tools'
+$ErrorActionPreference = 'Stop'
+$before = & "$tools\disk-report.ps1" -PassThru -NoCsv 3>$null
+Write-Host "== before"; $before | Select-Object Drive, FreeGB, FreePct | Format-Table -AutoSize | Out-String | Write-Host
+foreach ($d in $LogDirs) {
+    if (Test-Path $d) { & "$tools\clean-old-files.ps1" -Path $d -Days $Days -Filter * -WhatIf:$dry }
+    else { Write-Host "skip $d (not found)" }
+}
+if (Test-Path $OldProjects) { & "$tools\zip-folders.ps1" -Source $OldProjects -Dest $ZipDest -OlderThanDays 30 -RemoveSource -WhatIf:$dry }
+$after = & "$tools\disk-report.ps1" -PassThru -NoCsv 3>$null
+Write-Host "== after"
+foreach ($a in $after) {
+    $b = $before | Where-Object Drive -eq $a.Drive
+    $freed = ($a.FreeBytes - $b.FreeBytes) / 1MB
+    Write-Host ('{0}: {1:N1} MB freed (FreeGB {2} -> {3})' -f $a.Drive, $freed, $b.FreeGB, $a.FreeGB)
+}
+if ($dry) { Write-Host 'WhatIf: nothing was deleted or zipped' }
+~~~
+
+~~~powershell
+# التعديل في tools\disk-report.ps1 (من الدرس): -PassThru يرجّع الكائنات، و -NoCsv ميكتبش ملف
+param([int]$WarnPercent = 15, [string]$CsvPath = (Join-Path $PSScriptRoot "disk-report.csv"), [switch]$PassThru, [switch]$NoCsv)
+$report = Get-PSDrive -PSProvider FileSystem |
+    Where-Object { $_.Name -ne "Temp" -and ($_.Used + $_.Free) -gt 0 } |
+    ForEach-Object {
+        $total = $_.Used + $_.Free
+        [PSCustomObject]@{ Drive = $_.Name; TotalGB = [math]::Round($total / 1GB, 1); FreeGB = [math]::Round($_.Free / 1GB, 1); FreePct = [math]::Round($_.Free / $total * 100, 1); FreeBytes = $_.Free }
+    } | Sort-Object FreePct
+$csvArgs = @{ Path = $CsvPath; Encoding = 'utf8' }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+if (-not $NoCsv) { $report | Select-Object Drive, TotalGB, FreeGB, FreePct | Export-Csv @csvArgs }
+foreach ($d in $report | Where-Object FreePct -lt $WarnPercent) { Write-Warning "Drive $($d.Drive) has only $($d.FreePct)% free" }
+if ($PassThru) { $report } else { $report | Select-Object Drive, TotalGB, FreeGB, FreePct | Format-Table -AutoSize | Out-String }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ logs فيه ٤ ملفات ٥ ميجا عمرهم ٢٠ يوم، و old-projects فيه site-2024 عمره ٦٠ يوم و fresh النهارده)
+بـ -WhatIf:
+4 files older than 14 days (20 MB) in C:\Users\student\lab\logs
+What if: Performing the operation "Delete" on target "C:\Users\student\lab\logs\app1.log".
+... (٤ سطور)
+SKIP  fresh (newest file is 0 days old)
+What if: Performing the operation "Zip to C:\Users\student\lab\zips\site-2024_2026-12-23.zip and remove the folder" on target "C:\Users\student\lab\old-projects\site-2024".
+WhatIf: nothing was deleted or zipped
+عدد الملفات قبل وبعد: 23 / 23
+
+من غير -WhatIf:
+4 files older than 14 days (20 MB) in C:\Users\student\lab\logs
+SKIP  fresh (newest file is 0 days old)
+OK    site-2024 (1 files)
+== after
+E: 0.0 MB freed (FreeGB 9.9 -> 9.9)
+C: 20.0 MB freed (FreeGB 54.8 -> 54.8)
+D: 0.0 MB freed (FreeGB 132.5 -> 132.5)
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[$dry]] وقفل [[$WhatIfPreference]]: نفس النمط بتاع «فحص الأمان الأسبوعي»: [[-WhatIf]] بيتبعت صريح بـ [[-WhatIf:$dry]] للخطوات اللي بتمسح بس.
+- الفرق بالبايت ([[FreeBytes]]) مش بـ [[FreeGB]]: الـ ٢٠ ميجا اللي اتمسحوا ماغيّروش [[FreeGB]] المقرّب لرقم عشري واحد (54.8 قبل وبعد)، لكن الفرق بالبايت طلع 20.0 ميجا بالظبط. الضغط مأثرش لأن الـ zip (٥ ميجا عشوائي مبيتضغطش) اتعمل والفولدر (٥ ميجا) اتمسح.
+- **مشكلة ظهرت في أول تشغيل:** عدد الملفات بعد [[-WhatIf]] كان ٢٤ بدل ٢٣، لأن [[disk-report.ps1]] بيكتب CSV كل مرة (مش خطوة مسح فمالهاش WhatIf). الحل [[-NoCsv]] لما بنحتاج الأرقام بس.
+
+**الغلطة الشائعة:** ترقام «اتوفر» من الفرق بين تقريرين بـ [[FreeGB]]: أي برنامج تاني بيكتب على الديسك في نفس الوقت بيغيّر الرقم، والتقريب بيخبّي أي حاجة أقل من ١٠٠ ميجا. احسب من البايت، وقارن برقم السكربت نفسه ([[20 MB]] في سطر clean).` },
+        { lvl: 'متوسط', t: R`ألبوم من فوضى التنزيلات`, what: R`[[organize-downloads.ps1]] بينقل الصور لـ [[Images]]، وبعدها [[rename-photos.ps1]] بيسمّيهم بالشهر بتاعهم ([[2026-10_001.jpg]]): اجمعهم بـ [[Group-Object]] على [[LastWriteTime.ToString('yyyy-MM')]] وسمّي كل مجموعة لوحدها. من دروس organize-downloads و rename-photos.`, done: R`فولدر تجربة فيه صور من ٣ شهور بيطلع فيه [[Images]] وكل صورة اسمها بيبدأ بشهرها والترقيم بيبدأ من ١ في كل شهر، ومفيش صورتين بنفس الاسم، وتشغيله مرة تانية مبيغيّرش ولا اسم.`, sol: R`**هتشوف إيه:** فولدر [[Images]] فيه كل الصور بأسامي [[2026-08_001.jpg]]، والترقيم بيبدأ من ١ في كل شهر، والملفات اللي مش صور فاضلة مكانها.
+
+~~~powershell
+# album.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param([Parameter(Mandatory)][string]$Path)
+$dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
+$img = Join-Path $Path 'Images'
+$exts = '.jpg', '.jpeg', '.png'
+# 1) الصور من التنزيلات لـ Images (نفس فكرة organize-downloads)
+foreach ($f in Get-ChildItem $Path -File | Where-Object Extension -in $exts) {
+    if (-not (Test-Path $img) -and -not $dry) { New-Item -ItemType Directory $img | Out-Null }
+    $dest = Join-Path $img $f.Name; $n = 1
+    while (Test-Path -LiteralPath $dest) { $dest = Join-Path $img ("{0} ({1}){2}" -f $f.BaseName, $n, $f.Extension); $n++ }
+    Move-Item -LiteralPath $f.FullName -Destination $dest -WhatIf:$dry
+}
+if (-not (Test-Path $img)) { return }
+# 2) كل شهر لوحده: مؤقت الأول وبعدين الاسم النهائي (عشان مفيش تصادم)
+$groups = Get-ChildItem $img -File | Where-Object Extension -in $exts | Group-Object { $_.LastWriteTime.ToString('yyyy-MM') }
+$renamed = 0
+foreach ($g in $groups) {
+    $sorted = @($g.Group | Sort-Object LastWriteTime, Name)
+    $final = @(for ($i = 0; $i -lt $sorted.Count; $i++) { '{0}_{1:D3}{2}' -f $g.Name, ($i + 1), $sorted[$i].Extension.ToLower() })
+    $changed = @(for ($i = 0; $i -lt $sorted.Count; $i++) { if ($sorted[$i].Name -cne $final[$i]) { $i } })
+    if ($changed.Count -eq 0) { continue }   # مش (-not $changed): @(0) بيتحسب false
+    if ($dry) { foreach ($i in $changed) { Write-Host "What if: $($sorted[$i].Name) -> $($final[$i])" }; continue }
+    $tmp = @(foreach ($i in 0..($sorted.Count - 1)) { $t = '~tmp_' + [guid]::NewGuid().ToString('N') + $sorted[$i].Extension; Rename-Item -LiteralPath $sorted[$i].FullName -NewName $t; Join-Path $img $t })
+    for ($i = 0; $i -lt $tmp.Count; $i++) { Rename-Item -LiteralPath $tmp[$i] -NewName $final[$i] }
+    $renamed += $changed.Count
+}
+Write-Host "Renamed $renamed files in $(@($groups).Count) months"
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ dl فيه ٥ صور من ٣ شهور و report.pdf)
+بـ -WhatIf: ٥ سطور Move File ومفيش حاجة اتغيّرت
+
+من غير -WhatIf:
+Renamed 5 files in 3 months
+2026-08_001.jpg (2026-08-03), 2026-08_002.jpg (2026-08-20), 2026-09_001.png (2026-09-02), 2026-10_001.jpg (2026-10-01), 2026-10_002.jpg (2026-10-11)
+فاضل جنب Images: report.pdf
+
+تشغيلة تانية:
+Renamed 0 files in 3 months
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[Group-Object { $_.LastWriteTime.ToString('yyyy-MM') }]]: كل شهر مجموعة، و [[$g.Name]] هو الشهر نفسه، فبيبقى أول الاسم.
+- [[Sort-Object LastWriteTime, Name]]: جوه الشهر بالتاريخ، ولو صورتين بنفس الثانية بالاسم، فالترتيب ثابت كل مرة.
+- [[$changed]]: لو كل الأسامي صح أصلًا، المجموعة بتتعدّى من غير ما يلمسها، فالتشغيلة التانية [[Renamed 0]].
+- الاسم المؤقت ([[~tmp_]] + GUID) وبعدين النهائي: نفس حل تمرين rename-photos.ps1#2.
+
+**مشكلتين ظهروا في التشغيل (فخاخ مهمة):**
+- الشرط كان [[if (-not $changed) { continue }]]. شهر سبتمبر فيه صورة واحدة ورقمها في اللستة [[0]]، و [[@(0)]] بيتحسب false (لستة فيها عنصر واحد بتتحسب زي العنصر نفسه)، فـ [[shot.png]] مااتسمّتش. اتأكدنا: [[-not @(0)]] = True و [[@(0).Count]] = 1. الحل: [[$changed.Count -eq 0]].
+- بعد التصليح، [[$tmp = foreach (...) { ... }]] لما الشهر فيه صورة واحدة رجّع **نص** مش لستة، فـ [[$tmp[0]]] بقى أول حرف ([[C]]) والخطأ كان [[Cannot rename because item at 'C' does not exist.]] وفضل ملف [[~tmp_...png]]. الحل: [[@(foreach ...)]] و [[@(for ...)]] عشان يفضلوا لستة حتى بعنصر واحد.
+
+**الغلطة الشائعة:** تسمّي بتاريخ [[CreationTime]]: النسخ من الموبايل أو التنزيل بيغيّره لتاريخ النهارده، و [[LastWriteTime]] غالبًا بيفضل تاريخ الصورة. (الأدق تاريخ التصوير من EXIF، وده محتاج قراية خصائص الصورة.)` },
+        { lvl: 'كبير', t: R`صيانة ليلية متينة`, what: R`سكربت [[nightly.ps1]] بيشغّل [[backup.ps1]] و [[clean-old-files.ps1]] و [[disk-report.ps1]] و [[check-site.ps1]] ورا بعض. كل خطوة جوه [[try]]/[[catch]] لوحدها (خطوة وقعت متوقفش الباقي)، وكل حاجة في لوج بالوقت، وفي الآخر ملخص بحالة كل خطوة. وبيمرّر [[-WhatIf]] للخطوات اللي بتمسح، ويخرج بـ ١ لو أي خطوة فشلت. بيجمع الوحدة دي كلها مع [[try / catch]] و [[Start-Transcript]] و [[$LASTEXITCODE]] من وحدة «سكربتات زي المحترفين».`, done: R`تشغيلة بـ [[-WhatIf]] مبتمسحش ولا ملف واللوج بيقول كده. لو خليت خطوة تقع عن قصد (مسار باك أب مش موجود) الباقي بيكمّل، والملخص فيه [[FAIL]] للخطوة دي بس، و [[$LASTEXITCODE]] بـ ١. وتشغيله مرتين ورا بعض مبيطلّعش أخطاء جديدة.`, ext: R`خلّي الفولدرات والمواقع في ملف [[nightly.json]] بدل الكود، واعمله مهمة مجدولة بـ [[Register-ScheduledTask]] بالليل، وخلي الملخص يتبعتلك إشعار أو ملف على سطح المكتب لو فيه FAIL بس.`, sol: R`**هتشوف إيه:** سطر لكل خطوة بالوقت وهي بتبدأ، وفي الآخر ملخص بـ OK أو FAIL لكل خطوة، وملف transcript لكل تشغيلة في [[nightly-logs]]، والكود ١ لو أي خطوة وقعت.
+
+~~~powershell
+# nightly.ps1  (جنبه فولدر tools: backup.ps1 و clean-old-files.ps1 و disk-report.ps1 و check-site.ps1 من مشاريع وتمارين الوحدة)
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string]$Work = (Join-Path $HOME 'work'),
+    [string]$BackupDest = (Join-Path $HOME 'backups'),
+    [string]$LogDir = "$env:TEMP\lab-logs",
+    [string[]]$Ports = @('localhost:3000'),
+    [string]$LogRoot
+)
+if (-not $LogRoot) { $LogRoot = Join-Path $PSScriptRoot 'nightly-logs' }   # مش في param(): في 5.1 $PSScriptRoot فاضي هناك
+$dry = [bool]$WhatIfPreference; $WhatIfPreference = $false
+$tools = Join-Path $PSScriptRoot 'tools'
+New-Item -ItemType Directory $LogRoot -Force | Out-Null
+$log = Join-Path $LogRoot ("nightly_{0:yyyy-MM-dd_HH-mm-ss-fff}.log" -f (Get-Date))
+Start-Transcript -Path $log | Out-Null
+$summary = [ordered]@{}
+function Invoke-Step([string]$Name, [scriptblock]$Body) {
+    Write-Host "[$(Get-Date -Format 'HH:mm:ss')] >> $Name"
+    $global:LASTEXITCODE = 0
+    try {
+        & $Body
+        if ($LASTEXITCODE) { throw "exit code $LASTEXITCODE" }
+        $summary[$Name] = 'OK'
+    } catch {
+        $summary[$Name] = "FAIL: $($_.Exception.Message)"
+        Write-Host "[$(Get-Date -Format 'HH:mm:ss')] !! $Name failed: $($_.Exception.Message)" -ForegroundColor Red
+    }
+}
+try {
+    if ($dry) { Write-Host 'WhatIf run: steps that delete only report what they would do' }
+    Invoke-Step 'backup' { if ($dry) { Write-Host "What if: backup $Work -> $BackupDest" } else { & "$tools\backup.ps1" -Source $Work -Dest $BackupDest -Keep 7 } }
+    Invoke-Step 'clean'  { & "$tools\clean-old-files.ps1" -Path $LogDir -Days 14 -Filter * -WhatIf:$dry }
+    Invoke-Step 'disk'   { & "$tools\disk-report.ps1" -CsvPath (Join-Path $LogRoot 'disk-report.csv') 3>&1 | Write-Host }
+    Invoke-Step 'sites'  { & "$tools\check-site.ps1" -Ports $Ports }
+} finally {
+    Write-Host '== summary'
+    foreach ($k in $summary.Keys) { Write-Host ('{0,-7} {1}' -f $k, $summary[$k]) }
+    Stop-Transcript | Out-Null
+}
+if ($summary.Values -match '^FAIL') { exit 1 } else { exit 0 }
+~~~
+
+~~~powershell
+# check-site.ps1 المختصر اللي في tools (بورتات بـ TcpClient)
+param($Urls = @(), $Ports = @(), [int]$TimeoutSec = 5)
+$down = 0
+foreach ($url in $Urls) {
+    try { $res = Invoke-WebRequest $url -TimeoutSec $TimeoutSec -UseBasicParsing; "UP    {0}  {1}" -f $res.StatusCode, $url }
+    catch { $down++; Write-Host ("DOWN  {0}  {1}" -f $_.Exception.Response.StatusCode.value__, $url) -ForegroundColor Red }
+}
+foreach ($target in $Ports) {
+    $h, $p = $target -split ':'
+    $c = [System.Net.Sockets.TcpClient]::new()
+    try { $ok = $c.ConnectAsync($h, [int]$p).Wait($TimeoutSec * 1000) -and $c.Connected } catch { $ok = $false } finally { $c.Dispose() }
+    if ($ok) { "UP    port $target" } else { $down++; Write-Host "DOWN  port $target" -ForegroundColor Red }
+}
+if ($down -gt 0) { exit 1 }
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ الأوقات متغيّرة، وجدول الديسك محذوف)
+بـ -WhatIf:
+WhatIf run: steps that delete only report what they would do
+[14:52:01] >> backup
+What if: backup C:\Users\student\work -> C:\Users\student\backups
+[14:52:01] >> clean
+3 files older than 14 days (0 MB) in C:\Users\student\lab\logs
+What if: Performing the operation "Delete" on target "C:\Users\student\lab\logs\old1.log".
+... (٣ سطور)
+[14:52:02] >> disk
+[14:52:02] >> sites
+UP    port 127.0.0.1:43002
+== summary
+backup  OK
+clean   OK
+disk    OK
+sites   OK
+exit 0   (الـ ٣ لوجات لسه موجودة، وفولدر الباك أب ماتعملش)
+
+مسار باك أب غلط:
+[14:52:05] >> backup
+[14:52:05] !! backup failed: Source not found: C:\Users\student\no-such-folder
+[14:52:05] >> clean
+3 files older than 14 days (0 MB) in C:\Users\student\lab\logs
+[14:52:05] >> disk
+[14:52:06] >> sites
+UP    port 127.0.0.1:43002
+== summary
+backup  FAIL: Source not found: C:\Users\student\no-such-folder
+clean   OK
+disk    OK
+sites   OK
+exit 1
+
+تشغيلتين عاديتين ورا بعض: الملخص كله OK والكود 0 في الاتنين، و nightly-logs فيه 4 transcripts.
+~~~
+
+**كل جزء بيعمل إيه:**
+- [[Invoke-Step]]: بياخد اسم و scriptblock، ويشغّله جوه [[try]] لوحده، فخطوة واقعة بتتسجّل في [[$summary]] والباقي بيكمّل. [[$global:LASTEXITCODE = 0]] قبل كل خطوة وفحصه بعدها بيمسك السكربتات اللي بتخرج بـ [[exit 1]] من غير error (زي check-site).
+- [[$dry]]: الباك أب مالوش [[-WhatIf]] فبيطبع سطر بدل ما يتنادي، والتنضيف بياخد [[-WhatIf:$dry]]، والديسك والمواقع قراية بس فبيشتغلوا عادي.
+- [[Start-Transcript]] جوه [[try]] و [[Stop-Transcript]] في [[finally]]: الملخص بيتكتب في اللوج حتى لو حصل حاجة برّه الخطوات (اتأكدنا: [[== summary]] موجود في الـ transcript). والاسم فيه ملّي ثانية عشان التشغيلتين ورا بعض مايكتبوش على نفس الملف.
+- [[$summary.Values -match '^FAIL']]: [[-match]] على لستة بيرجّع العناصر اللي بتطابق، ولو فيه حاجة يبقى true.
+- تشغيلة تانية ورا بعض مطلّعتش أخطاء جديدة: الباك أب اسمه بالثواني، والتنضيف مالقاش حاجة يمسحها.
+
+**مشكلة ظهرت في أول تشغيل (5.1):** [[[string]$LogRoot = (Join-Path $PSScriptRoot 'nightly-logs')]] في [[param()]] وقّع السكربت كله في 5.1 بـ [[Cannot bind argument to parameter 'Path' because it is an empty string.]] لأن [[$PSScriptRoot]] فاضي في [[param()]] لما السكربت advanced ويتشغّل بـ [[-File]]. اتنقلت القيمة الافتراضية لجسم السكربت.
+
+**التسجيل كمهمة كل ليلة (من التوثيق):** [[New-ScheduledTaskTrigger -Daily -At 2am]] مع [[New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -File "C:\Users\student\scripts\nightly.ps1"']] و [[Register-ScheduledTask -TaskName 'LabNightly']]. بعدها [[(Get-ScheduledTaskInfo LabNightly).LastTaskResult]] = كود الخروج (٠ أو ١).
+
+**الغلطة الشائعة:** [[try]] واحد حوالين الخطوات كلها: أول خطوة تقع بتوقف الباقي، والتنضيف والفحص مش هيشتغلوا الليلة دي.` },
+        { lvl: 'كبير', t: R`مولّد مشاريع للفريق`, what: R`طوّر [[new-project.ps1]]: أنواع أكتر ([[node]] و [[static]] و [[api]])، كل نوع ملفاته في فولدر template جنب السكربت بدل ما تكون مكتوبة في الكود، والاسم بيتفحص بـ pattern حساس للحروف، ولو أي خطوة وقعت الفولدر النص بيتمسح، و [[-WhatIf]] بيوريك كل الملفات اللي هتتعمل. ومعاه [[test.ps1]] بيعمل مشروع من كل نوع في فولدر مؤقت ويعدّ ملفاته. من درس new-project.ps1 ودروس [[param()]] و [[SupportsShouldProcess]].`, done: R`[[test.ps1]] بيعدّي على الأنواع التلاتة ويطبع عدد الملفات المتوقع لكل واحد ويخرج بـ ٠. الاسم [[My Shop]] و [[MyShop]] بيترفضوا. فشل في النص مبيسيبش فولدر وراه. و [[-WhatIf]] مبيعملش ولا ملف.`, ext: R`خلي الـ templates تيجي من repo على GitHub بـ [[git clone --depth 1]]، وزوّد أسئلة تفاعلية لو مبعتش [[-Type]]، وشغّل [[verify-stack.ps1]] في الآخر لو النوع فيه [[docker-compose.yml]].`, sol: R`**هتشوف إيه:** [[test.ps1]] بيطبع PASS لكل نوع ولكل اسم غلط والكود ٠، و [[-WhatIf]] بيطبع لستة الملفات اللي هتتعمل من غير ما يعمل فولدر.
+
+~~~text شكل الفولدر
+gen\
+  new-project.ps1
+  test.ps1
+  templates\
+    _common\  .gitignore  .editorconfig  README.md
+    node\     package.json  src\index.js
+    static\   index.html  css\style.css
+    api\      package.json  src\server.js  .env.example
+~~~
+
+~~~text templates\node\package.json (مثال: {{name}} بيتبدل باسم المشروع)
+{
+  "name": "{{name}}",
+  "version": "0.1.0",
+  "scripts": { "start": "node src/index.js" }
+}
+~~~
+
+~~~powershell
+# gen\new-project.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [Parameter(Mandatory)]
+    [ValidatePattern('(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')]
+    [string]$Name,
+    [ValidateSet('node', 'static', 'api')]
+    [string]$Type = 'node',
+    [string]$Root = (Join-Path $HOME 'projects'),
+    [switch]$NoGit
+)
+$ErrorActionPreference = 'Stop'
+$templates = Join-Path $PSScriptRoot 'templates'
+$dir = Join-Path $Root $Name
+if (Test-Path $dir) { throw "Folder already exists: $dir" }
+$sources = foreach ($t in '_common', $Type) {
+    $base = (Resolve-Path (Join-Path $templates $t)).Path
+    Get-ChildItem $base -Recurse -File -Force | ForEach-Object { [pscustomobject]@{ From = $_.FullName; Rel = $_.FullName.Substring($base.Length + 1) } }
+}
+if (-not $PSCmdlet.ShouldProcess($dir, "Create $Type project ($(@($sources).Count) files)")) {
+    $sources | ForEach-Object { Write-Host "  would create $($_.Rel)" }
+    return
+}
+try {
+    foreach ($s in $sources) {
+        $to = Join-Path $dir $s.Rel
+        New-Item -ItemType Directory (Split-Path $to) -Force | Out-Null
+        $text = (Get-Content -LiteralPath $s.From -Raw).Replace('{{name}}', $Name)
+        [IO.File]::WriteAllText($to, $text, [Text.UTF8Encoding]::new($false))
+    }
+    if (-not $NoGit) {
+        git -C $dir init -q
+        git -C $dir add -A
+        git -C $dir commit -q -m "chore: initial $Type project"
+        if ($LASTEXITCODE -ne 0) { throw "git commit failed (is user.name/user.email set?)" }
+    }
+} catch {
+    if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+    throw "Setup failed, removed $dir. Reason: $($_.Exception.Message)"
+}
+Write-Host "Created $dir ($(@($sources).Count) files)" -ForegroundColor Green
+~~~
+
+~~~powershell
+# gen\test.ps1
+$ErrorActionPreference = 'Stop'
+$gen = Join-Path $PSScriptRoot 'new-project.ps1'
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('gen-test-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$fail = 0
+try {
+    foreach ($type in 'node', 'static', 'api') {
+        $expected = @(Get-ChildItem (Join-Path $PSScriptRoot "templates\_common"), (Join-Path $PSScriptRoot "templates\$type") -Recurse -File -Force).Count
+        & $gen -Name "t-$type" -Type $type -Root $tmp -NoGit 6>$null
+        $got = @(Get-ChildItem (Join-Path $tmp "t-$type") -Recurse -File -Force).Count
+        $leftover = @(Select-String -Path (Join-Path $tmp "t-$type\*") -Pattern '{{name}}' -SimpleMatch -ErrorAction SilentlyContinue).Count
+        $ok = $got -eq $expected -and $leftover -eq 0
+        if (-not $ok) { $fail++ }
+        '{0,-6} expected {1} files, got {2}, placeholders left {3}  {4}' -f $type, $expected, $got, $leftover, $(if ($ok) { 'PASS' } else { 'FAIL' })
+    }
+    foreach ($bad in 'My Shop', 'MyShop', '-shop', 'shop-') {
+        try { & $gen -Name $bad -Root $tmp -NoGit 6>$null; $fail++; "name '$bad' accepted  FAIL" } catch { "name '$bad' rejected  PASS" }
+    }
+} finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+if ($fail) { exit 1 } else { exit 0 }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+node   expected 5 files, got 5, placeholders left 0  PASS
+static expected 5 files, got 5, placeholders left 0  PASS
+api    expected 6 files, got 6, placeholders left 0  PASS
+name 'My Shop' rejected  PASS
+name 'MyShop' rejected  PASS
+name '-shop' rejected  PASS
+name 'shop-' rejected  PASS
+exit 0
+
+.\new-project.ps1 -Name shop -Type static -Root .\gp -WhatIf
+What if: Performing the operation "Create static project (5 files)" on target "C:\Users\student\gen\gp\shop".
+  would create .editorconfig
+  would create .gitignore
+  would create README.md
+  would create index.html
+  would create css\style.css
+(gp مااتعملش)
+
+.\new-project.ps1 -Name shop -Type api -Root .\gp
+Created C:\Users\student\gen\gp\shop (6 files)
+git log: 1c2d3e4 chore: initial api project، و name في package.json = shop
+
+git مش في PATH:
+Setup failed, removed C:\Users\student\gen\gp\shop2. Reason: The term 'git' is not recognized as a name of a cmdlet, function, script file, or executable program.
+shop2 فاضل: False
+~~~
+
+**كل جزء بيعمل إيه:**
+- القوالب ملفات عادية جنب السكربت: تضيف نوع جديد بفولدر جديد في [[templates]] وسطر في [[ValidateSet]]، من غير ما تلمس الكود.
+- [[(?-i)^[a-z0-9]+(-[a-z0-9]+)*$]]: حروف صغيرة وأرقام، وشرطات بس **بين** الكلام، فـ [[-shop]] و [[shop-]] اترفضوا كمان، والكابيتال اترفض بسبب [[(?-i)]].
+- [[Get-ChildItem -Force]]: من غيره [[.gitignore]] و [[.editorconfig]] ممكن يتعدّوا لو عليهم خاصية Hidden.
+- [[.Replace('{{name}}', $Name)]] على كل ملف، و [[[Text.UTF8Encoding]::new($false)]] بيكتب UTF-8 من غير BOM (npm بيقرا [[package.json]] بـ BOM عادي، بس أدوات تانية لأ).
+- [[ShouldProcess]] بيسأل مرة واحدة على المشروع كله، ولو رجّع false (WhatIf) بيطبع لستة الملفات ويرجع.
+- الـ [[catch]] بيمسح الفولدر لو اتعمل ويرمي error جديد فيه السبب.
+- [[test.ps1]] بيحسب العدد المتوقع من القوالب نفسها (مش رقم مكتوب بإيدك)، فلو زوّدت ملف في قالب الاختبار بيفضل صح. وبيدوّر على [[{{name}}]] فاضل في أي ملف. والفولدر المؤقت بيتمسح في [[finally]].
+
+**الغلطة الشائعة:** تكتب العدد المتوقع في الاختبار رقم ثابت ([[5]]): أول ما تزوّد ملف في قالب، الاختبار يقع وهو مفيش مشكلة، فتبطّل تثق فيه.` },
+        { lvl: 'فكرة', t: R`سكربت لروتينك انت`, what: R`اختار حاجة بتعملها بإيدك كل أسبوع على جهازك (تنقل سكرينشوتات، تفضّي فولدر، تضغط شغل وتبعته، تنضّف سطح المكتب...) واكتبلها سكربت بنفس شكل سكربتات الوحدة دي: [[param()]] بقيم افتراضية معقولة، و [[-WhatIf]] لأي حاجة بتمسح أو بتنقل، ورسالة واضحة في الآخر بعدد اللي اتعمل. انت اللي بتختار المهمة والتفاصيل.`, done: R`السكربت اتجرّب على فولدر تجربة بـ [[-WhatIf]] الأول وبعدين من غيرها، وتشغيله مرة تانية مبيكررش ولا بيكتب فوق حاجة، وفي أوله تعليق بيقول بيعمل إيه ومثال تشغيل.`, ext: R`زوّد لوج ومهمة مجدولة، وحوّله لأمر في [[$PROFILE]]، ولو اتنين صحابك بيعملوا نفس الحاجة خلي الإعدادات في ملف عشان كل واحد يظبطها من غير ما يلمس الكود.`, sol: R`**هتشوف إيه:** ده مثال لحل واحد: سكربت بيأرشف السكرينشوتات القديمة في فولدرات بالشهر. الفكرة إنك تختار روتينك انت.
+
+~~~powershell
+# archive-shots.ps1
+<#
+  archive-shots.ps1: ينقل السكرينشوتات الأقدم من -Days لفولدر Archive\yyyy-MM جوه نفس المكان.
+  مثال: .\archive-shots.ps1 -Path "$HOME\Pictures\Screenshots" -Days 7 -WhatIf
+#>
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [string]$Path = (Join-Path $HOME 'Pictures\Screenshots'),
+    [int]$Days = 7,
+    [string[]]$Extensions = @('.png', '.jpg')
+)
+$cutoff = (Get-Date).AddDays(-$Days)
+$moved = 0; $skipped = 0
+foreach ($f in Get-ChildItem $Path -File | Where-Object { $_.Extension -in $Extensions -and $_.LastWriteTime -lt $cutoff }) {
+    $destDir = Join-Path $Path ("Archive\{0:yyyy-MM}" -f $f.LastWriteTime)
+    $dest = Join-Path $destDir $f.Name
+    if (Test-Path -LiteralPath $dest) { Write-Warning "exists, skipped: $dest"; $skipped++; continue }
+    if ($PSCmdlet.ShouldProcess($f.Name, "Move to $destDir")) {
+        New-Item -ItemType Directory $destDir -Force | Out-Null
+        Move-Item -LiteralPath $f.FullName -Destination $dest
+        $moved++
+    }
+}
+Write-Host "$moved moved, $skipped skipped$(if ($WhatIfPreference) { ' (WhatIf)' })"
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ ٥ سكرينشوتات أعمارها 40 و 35 و 12 و 2 و 0 يوم)
+بـ -WhatIf:
+What if: Performing the operation "Move to C:\Users\student\lab\shots\Archive\2026-11" on target "Screenshot 0.png".
+What if: Performing the operation "Move to C:\Users\student\lab\shots\Archive\2026-11" on target "Screenshot 1.png".
+What if: Performing the operation "Move to C:\Users\student\lab\shots\Archive\2026-12" on target "Screenshot 2.png".
+0 moved, 0 skipped (WhatIf)
+
+أول تشغيلة:  3 moved, 0 skipped
+تاني تشغيلة: 0 moved, 0 skipped
+الشكل: Screenshot 3.png, Screenshot 4.png, Archive\2026-11\Screenshot 0.png, Archive\2026-11\Screenshot 1.png, Archive\2026-12\Screenshot 2.png
+~~~
+
+**ليه ده بيعدّي الشروط:**
+- تعليق في الأول بيقول بيعمل إيه ومثال تشغيل (بيظهر كمان في [[Get-Help .\archive-shots.ps1]]).
+- [[param()]] بقيم معقولة: الفولدر الافتراضي بتاع ويندوز للسكرينشوتات، و ٧ أيام.
+- [[SupportsShouldProcess]] للنقل، والـ [[New-Item]] جوه نفس الـ [[if]] فمع [[-WhatIf]] مفيش فولدر بيتعمل.
+- تشغيله تاني مبيكررش: اللي اتنقل خلاص مش في الفولدر الأساسي، ولو فيه ملف بنفس الاسم في الأرشيف بيحذّر ويعدّي بدل ما يكتب فوقه.
+- رسالة في الآخر بعدد اللي اتعمل.
+
+**أفكار تانية بنفس الشكل:** تفضية [[Downloads]] من الـ installers الأقدم من شهر، أو ضغط فولدر شغل الأسبوع وتسميته بالتاريخ، أو نقل ملفات سطح المكتب لفولدر [[Desktop-old\yyyy-MM-dd]].
+
+**الغلطة الشائعة:** تكتب السكربت وتشغّله على الفولدر الحقيقي على طول: جرّب على نسخة أو فولدر تجربة بـ [[-WhatIf]] الأول، زي التجربة فوق.` },
       ],
       n: R`سكربتات كاملة متجربة لمهام حقيقية. احفظ أي واحد في ملف وعدّل الـ parameters، واللي بيمسح أو بينقل منهم بيدعم -WhatIf فجرّب بيه الأول`,
       items: [
@@ -40,9 +558,113 @@ Compress-Archive -Path "$Source\*" -DestinationPath $zip
 Write-Host "Saved $zip" -ForegroundColor Green`,
           try: R`احفظه وشغّله على فولدر lab\app، وبعدين ضيف سطر يمسح الباك أب الأقدم من 7 أيام.`,
           practice: [
-            { lvl: 'سريع', t: R`شغّل [[.\backup.ps1 -Source .\app -Dest .\bk]] مرتين ورا بعض في نفس الدقيقة.`, done: R`أول مرة بتطبع [[Saved ...zip]]، والتانية بتقف بـ error فيه [[already exists]] لأن الاسم فيه الدقيقة بس، و [[(Get-ChildItem .\bk\*.zip).Count]] لسه بيطبع ١. ولو زوّدت الثواني للاسم ([[HH-mm-ss]]) التشغيلتين بيعدّوا.` },
-            { lvl: 'تطبيق', t: R`ضيف parameter [[-Keep]] (افتراضي ٥) بيسيب آخر ٥ باك أبات بس: رتّب الـ zips بـ [[Sort-Object LastWriteTime -Descending]] وامسح اللي بعد [[Select-Object -Skip $Keep]]. جرّبه على فولدر فيه ٨ zip عملتهم بإيدك بتواريخ قديمة.`, done: R`بعد التشغيل [[(Get-ChildItem .\bk\*.zip).Count]] بيطبع ٥ بالظبط، واللي اتمسحوا هما الأقدم (بص على [[LastWriteTime]] بتاع الباقيين)، وتشغيله تاني مبيمسحش غير الزيادة الجديدة.` },
-            { lvl: 'تحدي', t: R`بعد الضغط اتأكد إن الـ zip سليم: افتحه بـ [[[System.IO.Compression.ZipFile]::OpenRead()]] (في 5.1 محتاج [[Add-Type -AssemblyName System.IO.Compression.FileSystem]] الأول)، وقارن عدد الملفات جواه بـ [[(Get-ChildItem $Source -Recurse -File).Count]]، ولو مختلفين اخرج بـ [[exit 1]]. ومتنساش [[.Dispose()]] عشان الملف ميفضلش مقفول.`, done: R`على فولدر فيه فولدرات فرعية العددين زي بعض و [[$LASTEXITCODE]] بـ ٠ (الفولدر الفاضي مبيتحسبش في الاتنين). ولو زوّدت ١ على عدد المصدر عن قصد بيخرج بـ ١ والرسالة فيها العددين. وهتلاحظ إن أسامي الـ entries في 5.1 فاصلها [[\]] وفي 7 [[/]].` },
+            { lvl: 'سريع', t: R`شغّل [[.\backup.ps1 -Source .\app -Dest .\bk]] مرتين ورا بعض في نفس الدقيقة.`, done: R`أول مرة بتطبع [[Saved ...zip]]، والتانية بتقف بـ error فيه [[already exists]] لأن الاسم فيه الدقيقة بس، و [[(Get-ChildItem .\bk\*.zip).Count]] لسه بيطبع ١. ولو زوّدت الثواني للاسم ([[HH-mm-ss]]) التشغيلتين بيعدّوا.`, sol: R`~~~powershell
+.\backup.ps1 -Source .\app -Dest .\bk
+.\backup.ps1 -Source .\app -Dest .\bk
+"exit $LASTEXITCODE"
+(Get-ChildItem .\bk\*.zip).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ التاريخ متغيّر)
+Saved .\bk\backup_2026-12-23_14-05.zip
+The archive file C:\Users\student\lab\bk\backup_2026-12-23_14-05.zip already exists. Use the -Update parameter to update the existing archive file or use the -Force parameter to overwrite the existing archive file.
+exit 1
+1
+~~~
+
+**ليه وقف:** الاسم معمول من [[yyyy-MM-dd_HH-mm]]، فتشغيلتين في نفس الدقيقة ليهم نفس الاسم بالظبط. [[Compress-Archive]] من غير [[-Force]] أو [[-Update]] بيرفض يكتب فوق ملف موجود، و [[$ErrorActionPreference = "Stop"]] في أول السكربت بيحوّل الرفض ده لوقفة كاملة، فالسكربت ماطبعش [[Saved]] تاني وخرج بكود ١ (اتقاس من [[pwsh -File]]). الملف الأول سليم، فلسه zip واحد.
+
+**بعد التعديل:** [[Get-Date -Format "yyyy-MM-dd_HH-mm-ss"]] في السطر بتاع [[$stamp]]: التشغيلتين بينهم ثانية عدّوا الاتنين، و [[(Get-ChildItem .\bk2\*.zip).Count]] طلع ٢ (اتجرب فعلًا).
+
+**الغلطة الشائعة:** تحل المشكلة بـ [[-Force]]: كده التشغيلة التانية بتكتب فوق باك أب الدقيقة دي من غير ما تقولك، وانت فاكر إن عندك نسختين.` },
+            { lvl: 'تطبيق', t: R`ضيف parameter [[-Keep]] (افتراضي ٥) بيسيب آخر ٥ باك أبات بس: رتّب الـ zips بـ [[Sort-Object LastWriteTime -Descending]] وامسح اللي بعد [[Select-Object -Skip $Keep]]. جرّبه على فولدر فيه ٨ zip عملتهم بإيدك بتواريخ قديمة.`, done: R`بعد التشغيل [[(Get-ChildItem .\bk\*.zip).Count]] بيطبع ٥ بالظبط، واللي اتمسحوا هما الأقدم (بص على [[LastWriteTime]] بتاع الباقيين)، وتشغيله تاني مبيمسحش غير الزيادة الجديدة.`, sol: R`~~~powershell
+# backup.ps1 بعد الإضافة
+param(
+    [string]$Source = ".\src",
+    [string]$Dest = ".\backups",
+    [int]$Keep = 5
+)
+$ErrorActionPreference = "Stop"
+if (-not (Test-Path $Dest)) { New-Item -ItemType Directory -Path $Dest | Out-Null }
+$stamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
+$zip = Join-Path $Dest "backup_$stamp.zip"
+Compress-Archive -Path "$Source\*" -DestinationPath $zip
+Write-Host "Saved $zip" -ForegroundColor Green
+Get-ChildItem $Dest -Filter "backup_*.zip" |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -Skip $Keep |
+    Remove-Item -Verbose
+~~~
+
+~~~powershell
+# ٨ zips قديمة بإيدك، كل واحد أقدم من اللي قبله بيوم
+1..8 | ForEach-Object {
+    $z = "bk\backup_old$_.zip"
+    Compress-Archive -Path app\* -DestinationPath $z
+    (Get-Item $z).LastWriteTime = (Get-Date).AddDays(-10 - $_)
+}
+.\backup.ps1 -Source .\app -Dest .\bk
+(Get-ChildItem .\bk\*.zip).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Saved .\bk\backup_2026-12-23_14-06-12.zip
+VERBOSE: Performing the operation "Remove File" on target "C:\Users\student\lab\bk\backup_old5.zip".
+VERBOSE: Performing the operation "Remove File" on target "C:\Users\student\lab\bk\backup_old6.zip".
+VERBOSE: Performing the operation "Remove File" on target "C:\Users\student\lab\bk\backup_old7.zip".
+VERBOSE: Performing the operation "Remove File" on target "C:\Users\student\lab\bk\backup_old8.zip".
+5
+~~~
+
+**ليه بيشتغل:** كان فيه ٨ والجديد بقى ٩. [[Sort-Object LastWriteTime -Descending]] بيحط الأحدث فوق، و [[Select-Object -Skip 5]] بيعدّي أول ٥ (الجديد و old1 لـ old4) ويسيب الباقي يروح لـ [[Remove-Item]]، فاتمسح old5 لـ old8 (أقدم ٤). الباقيين كانوا: الجديد (٠ يوم)، و old1 لـ old4 (١١ لـ ١٤ يوم). وتشغيلة تانية مسحت [[backup_old4.zip]] بس، والعدد فضل ٥.
+
+**ليه بـ [[LastWriteTime]] مش بالاسم:** الـ zips اللي عملتها بإيدك أساميها [[backup_old1]] مش تاريخ، والترتيب بالاسم كان هيبقى غلط. التاريخ بتاع الملف بيشتغل لأي اسم.
+
+**الغلطة الشائعة:** [[Select-Object -First $Keep]] بدل [[-Skip]]: كده بتمسح الأحدث وتسيب القديم.` },
+            { lvl: 'تحدي', t: R`بعد الضغط اتأكد إن الـ zip سليم: افتحه بـ [[[System.IO.Compression.ZipFile]::OpenRead()]] (في 5.1 محتاج [[Add-Type -AssemblyName System.IO.Compression.FileSystem]] الأول)، وقارن عدد الملفات جواه بـ [[(Get-ChildItem $Source -Recurse -File).Count]]، ولو مختلفين اخرج بـ [[exit 1]]. ومتنساش [[.Dispose()]] عشان الملف ميفضلش مقفول.`, done: R`على فولدر فيه فولدرات فرعية العددين زي بعض و [[$LASTEXITCODE]] بـ ٠ (الفولدر الفاضي مبيتحسبش في الاتنين). ولو زوّدت ١ على عدد المصدر عن قصد بيخرج بـ ١ والرسالة فيها العددين. وهتلاحظ إن أسامي الـ entries في 5.1 فاصلها [[\]] وفي 7 [[/]].`, sol: R`~~~powershell
+# verify-zip.ps1 (نفس الكود يتحط في آخر backup.ps1 بعد Compress-Archive)
+param([string]$Source, [string]$Zip, [int]$Extra = 0)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $Zip).Path)
+try {
+    $files = @($archive.Entries | Where-Object { $_.Name -ne '' })
+    $names = $files | ForEach-Object FullName
+} finally { $archive.Dispose() }
+$expected = @(Get-ChildItem $Source -Recurse -File).Count + $Extra
+"entries: $($names -join ', ')"
+if ($files.Count -ne $expected) { Write-Host "zip has $($files.Count) files, source has $expected" -ForegroundColor Red; exit 1 }
+"OK: $($files.Count) files"
+~~~
+
+~~~powershell
+# app فيه a.txt و sub\b.txt و sub\deep\c.txt وفولدر فاضي emptydir
+Compress-Archive -Path app\* -DestinationPath app.zip
+pwsh -NoProfile -File .\verify-zip.ps1 -Source .\app -Zip .\app.zip; "exit $LASTEXITCODE"
+pwsh -NoProfile -File .\verify-zip.ps1 -Source .\app -Zip .\app.zip -Extra 1; "exit $LASTEXITCODE"
+~~~
+
+~~~text الناتج (7.7)
+entries: sub/b.txt, sub/deep/c.txt, a.txt
+OK: 3 files
+exit 0
+entries: sub/b.txt, sub/deep/c.txt, a.txt
+zip has 3 files, source has 4
+exit 1
+~~~
+
+~~~text الناتج (5.1)
+entries: sub\b.txt, sub\deep\c.txt, a.txt
+OK: 3 files
+exit 0
+~~~
+
+**ليه بيشتغل:** [[OpenRead]] بيفتح الـ zip قراية بس من غير ما يفكّه، و [[Entries]] فيها كل حاجة جواه. الفولدرات بتتخزن كـ entries اسمها فاضي (المسار بيخلص بـ [[/]])، فـ [[Where-Object { $_.Name -ne '' }]] بيسيب الملفات بس. والفولدر الفاضي [[emptydir]] مااتحسبش لا في الـ zip ولا في [[Get-ChildItem -File]]، فالعددين ٣. [[-Extra 1]] زوّد واحد على المصدر عن قصد، فالسكربت قال الرقمين وخرج بـ ١. وفي 5.1 الفاصل في الأسامي [[\]] (Archive القديم) وفي 7.7 [[/]].
+
+**ليه [[try]]/[[finally]] حوالين القراية:** [[Dispose()]] لازم يحصل حتى لو حصل error في النص، وإلا الملف بيفضل مقفول ومش هتقدر تمسحه ولا تكتب فوقه. بعد السكربت [[Remove-Item .\app.zip]] اشتغل عادي.
+
+**ليه [[(Resolve-Path $Zip).Path]]:** دوال .NET زي [[OpenRead]] مبتعرفش الفولدر اللي انت واقف فيه في PowerShell، فالمسار النسبي [[.\app.zip]] كان ممكن يتدوّر عليه في مكان تاني (شوف تمرين zip-folders.ps1#2).
+
+**الغلطة الشائعة:** تقارن بـ [[$archive.Entries.Count]] كله: الفولدرات هتتحسب جوه الـ zip ومش هتتحسب في المصدر، فالعددين عمرهم ما هيطابقوا على أي مشروع فيه فولدرات.` },
           ],
           flag: "script",
           deep: {
@@ -318,9 +940,109 @@ docker compose ps
 Write-Host "Ready: http://localhost:8000" -ForegroundColor Green`,
           try: "حطه جنب docker-compose.yml في مشروع عندك، وشغّله مرة و Docker Desktop مقفول ومرة وهو شغال.",
           practice: [
-            { lvl: 'سريع', t: R`شغّل [[docker info > $null; $LASTEXITCODE]] مرة و Docker Desktop مقفول، ومرة وهو شغال.`, done: R`وهو مقفول بيطبع error ورقم غير الصفر، ووهو شغال بيطبع ٠ بس. والرقم ده بالظبط هو اللي أول [[throw]] في السكربت بيبني عليه.` },
-            { lvl: 'تطبيق', t: R`حوّل البورتات لـ parameter [[-Ports]]، وخلي البورت المشغول يوقف السكربت بـ [[throw]] إلا لو بعت [[-Force]]. اشغل بورت بنفسك من نافذة تانية: [[$l = [System.Net.Sockets.TcpListener]::new([ipaddress]::Loopback, 3000); $l.Start()]].`, done: R`والبورت مشغول السكربت بيقف برسالة فيها [[3000]] قبل ما يشغّل [[docker compose]]، ومع [[-Force]] بيكمّل بتحذير بس. وبعد [[$l.Stop()]] بيعدّي من غير ولا تحذير.` },
-            { lvl: 'تحدي', t: R`سجّل كل تشغيلة في [[stack.log]]: الوقت، ونجحت ولا لأ، وعدد الثواني اللي [[docker compose up --wait]] خدها ([[Measure-Command]] أو [[Stopwatch]]). اللوج لازم يتكتب حتى لو السكربت وقع، فحطه في [[finally]].`, done: R`بعد تشغيلة ناجحة وتشغيلة و Docker مقفول، [[Get-Content stack.log]] فيه سطرين: [[OK]] جنبه عدد ثواني، و [[FAIL]] جنبه رسالة الخطأ. والتشغيلة الفاشلة لسه بتخرج بكود غير صفر.` },
+            { lvl: 'سريع', t: R`شغّل [[docker info > $null; $LASTEXITCODE]] مرة و Docker Desktop مقفول، ومرة وهو شغال.`, done: R`وهو مقفول بيطبع error ورقم غير الصفر، ووهو شغال بيطبع ٠ بس. والرقم ده بالظبط هو اللي أول [[throw]] في السكربت بيبني عليه.`, sol: R`~~~powershell
+docker info > $null
+$LASTEXITCODE
+~~~
+
+~~~text الناتج و Docker Desktop مقفول (7.7 و 5.1)
+ERROR: request returned 500 Internal Server Error for API route and version http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.55/info, check if the server supports the requested API version
+1
+~~~
+
+**قراءة الناتج:** [[> $null]] بيرمي الناتج العادي بس (stdout)، والـ error بييجي على stderr فبيظهر. الرسالة على جهاز التجربة كانت «500» من الـ pipe بتاع Docker Desktop مش «connection refused»، لأن البرنامج كان نصه شغال (الخدمة موجودة والـ engine مش جاهز). الشكل بيختلف حسب حالة Docker Desktop، بس الكود في الحالتين مش صفر، وده اللي السكربت بيعتمد عليه مش النص.
+
+**وهو شغال (من التوثيق: مافتحناش Docker Desktop عشان ميفتحش نافذة):** مفيش أي سطر، و [[$LASTEXITCODE]] بـ [[0]].
+
+**ليه السكربت بيبص على الكود مش على الـ error:** [[docker]] برنامج خارجي، و [[$ErrorActionPreference = "Stop"]] مبيأثرش على البرامج الخارجية (في 7.4+ فيه [[$PSNativeCommandUseErrorActionPreference]] بس مش شغال افتراضيًا)، فالسكربت كان هيكمّل لو ماعملش [[if ($LASTEXITCODE -ne 0) { throw ... }]].
+
+**الغلطة الشائعة:** تفحص النص بدل الكود (مثلًا [[-match 'connection refused']]): الرسالة بتتغيّر حسب حالة Docker Desktop ونسخته (على جهاز التجربة كانت 500 من الـ pipe)، فالشرط هيفوّت حالات. [[$LASTEXITCODE]] هو الثابت.` },
+            { lvl: 'تطبيق', t: R`حوّل البورتات لـ parameter [[-Ports]]، وخلي البورت المشغول يوقف السكربت بـ [[throw]] إلا لو بعت [[-Force]]. اشغل بورت بنفسك من نافذة تانية: [[$l = [System.Net.Sockets.TcpListener]::new([ipaddress]::Loopback, 3000); $l.Start()]].`, done: R`والبورت مشغول السكربت بيقف برسالة فيها [[3000]] قبل ما يشغّل [[docker compose]]، ومع [[-Force]] بيكمّل بتحذير بس. وبعد [[$l.Stop()]] بيعدّي من غير ولا تحذير.`, sol: R`~~~powershell
+# verify-stack.ps1 (الجزء الجديد)
+param([int[]]$Ports = @(3000, 8000, 5432), [switch]$Force)
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+docker info > $null 2>&1
+if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running" }
+foreach ($port in $Ports) {
+    if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+        if ($Force) { Write-Warning "Port $port is already in use (continuing because of -Force)" }
+        else { throw "Port $port is already in use (use -Force to continue anyway)" }
+    }
+}
+docker compose up -d --build --wait --wait-timeout 120
+# ... باقي السكربت زي الدرس
+~~~
+
+~~~powershell
+$l = [System.Net.Sockets.TcpListener]::new([ipaddress]::Loopback, 3000); $l.Start()
+.\verify-stack.ps1 -Ports 3000
+.\verify-stack.ps1 -Ports 3000 -Force
+$l.Stop()
+.\verify-stack.ps1 -Ports 3000
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ docker كان function بديلة بترجّع 0 عشان ميقومش stack حقيقي)
+Exception: Port 3000 is already in use (use -Force to continue anyway)
+WARNING: Port 3000 is already in use (continuing because of -Force)
+[+] Running 3/3 (fake)
+Ready: http://localhost:8000
+[+] Running 3/3 (fake)
+Ready: http://localhost:8000
+~~~
+
+**ليه بيشتغل:** [[$Ports]] نوعه لستة أرقام، فبيقبل رقم واحد أو كذا رقم بفاصلة ([[-Ports 3000, 8000]]). [[TcpListener]] على [[Loopback]] (127.0.0.1) بيخلي البورت 3000 «Listen» من غير ما يفتحه للشبكة، و [[Get-NetTCPConnection -State Listen]] شافه، فالسكربت وقف بـ [[throw]] قبل ما يوصل لـ [[docker compose]]. مع [[-Force]] نفس الحالة بقت [[Write-Warning]] بس والسكربت كمّل. وبعد [[$l.Stop()]] البورت فضي فعدّى من غير تحذير.
+
+**البديل بتاع docker:** في التجربة [[docker]] كان function في نفس الجلسة (الـ function بتغلب البرنامج اللي بنفس الاسم، واتأكدنا بـ [[(Get-Command docker).CommandType]] = [[Function]])، بتضبط [[$global:LASTEXITCODE = 0]] وتطبع سطر. كده اتجرب منطق البورتات من غير ما يقوم stack حقيقي. [[docker compose up]] نفسه من التوثيق.
+
+**الغلطة الشائعة:** تفحص البورت بعد [[docker compose up]]: ساعتها البورت هيبقى مشغول بالـ stack بتاعك انت، والسكربت هيقول «مشغول» على طول.` },
+            { lvl: 'تحدي', t: R`سجّل كل تشغيلة في [[stack.log]]: الوقت، ونجحت ولا لأ، وعدد الثواني اللي [[docker compose up --wait]] خدها ([[Measure-Command]] أو [[Stopwatch]]). اللوج لازم يتكتب حتى لو السكربت وقع، فحطه في [[finally]].`, done: R`بعد تشغيلة ناجحة وتشغيلة و Docker مقفول، [[Get-Content stack.log]] فيه سطرين: [[OK]] جنبه عدد ثواني، و [[FAIL]] جنبه رسالة الخطأ. والتشغيلة الفاشلة لسه بتخرج بكود غير صفر.`, sol: R`~~~powershell
+param([int[]]$Ports = @(3000, 8000, 5432), [switch]$Force, [string]$Log = (Join-Path $PSScriptRoot 'stack.log'))
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+$result = 'FAIL'; $detail = ''
+$sw = [System.Diagnostics.Stopwatch]::new()
+try {
+    docker info > $null 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running" }
+    foreach ($port in $Ports) {
+        if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+            if ($Force) { Write-Warning "Port $port is already in use (continuing because of -Force)" }
+            else { throw "Port $port is already in use (use -Force to continue anyway)" }
+        }
+    }
+    $sw.Start()
+    docker compose up -d --build --wait --wait-timeout 120
+    $sw.Stop()
+    if ($LASTEXITCODE -ne 0) { throw "Stack did not become healthy" }
+    $result = 'OK'; $detail = '{0:N1}s' -f $sw.Elapsed.TotalSeconds
+    Write-Host "Ready: http://localhost:8000" -ForegroundColor Green
+} catch {
+    $detail = $_.Exception.Message
+    throw
+} finally {
+    '{0:yyyy-MM-dd HH:mm:ss}  {1,-4}  {2}' -f (Get-Date), $result, $detail | Add-Content $Log
+}
+~~~
+
+~~~text stack.log بعد ٤ تشغيلات (7.7 و 5.1؛ docker بديل: «شغال» بياخد 1.5 ثانية، و«مقفول» بيرجّع 1)
+2026-12-23 14:10:02  FAIL  Port 3000 is already in use (use -Force to continue anyway)
+2026-12-23 14:10:04  OK    1.5s
+2026-12-23 14:10:05  OK    1.5s
+2026-12-23 14:10:06  FAIL  Docker Desktop is not running
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\verify-stack.ps1 -Ports 3000; "exit $LASTEXITCODE"   # docker الحقيقي، مقفول
+~~~
+
+~~~text الناتج
+exit 1
+~~~
+
+**ليه بيشتغل:** [[finally]] بيتنفذ في كل الحالات: نجاح، أو [[throw]] من فحص docker، أو من البورت. [[$result]] بيبدأ [[FAIL]] ومبيتغيّرش لـ [[OK]] غير في آخر سطر في الـ [[try]]، فأي وقفة قبله بتتسجّل فشل. الـ [[catch]] بيحفظ الرسالة في [[$detail]] وبعدين [[throw]] من غير حاجة بيرمي نفس الـ error تاني، فالسكربت لسه بيقع وكوده ١ (اتقاس من عملية منفصلة بـ docker الحقيقي المقفول). [[Stopwatch]] بيقيس [[docker compose up]] بس، مش فحص البورتات.
+
+**الغلطة الشائعة:** تكتب اللوج جوه الـ [[catch]] بس: التشغيلة الناجحة مش هتتسجّل. أو تنسى [[throw]] في الـ catch: السكربت هيخرج بـ ٠ وهو فاشل.` },
           ],
           flag: "script",
           deep: {
@@ -573,9 +1295,93 @@ foreach ($p in $photos) {
 Write-Host "Renamed $($photos.Count) files"`,
           try: R`اعمل فولدر فيه ٣ صور (أو ملفات فاضية بامتداد .jpg و .JPG و .png) وملف txt، وشغّله بـ [[-WhatIf]] وبعدين من غيرها. وبعدين شغّله تاني بـ [[-Prefix beach]].`,
           practice: [
-            { lvl: 'سريع', t: R`شغّله بـ [[-WhatIf]] على فولدر فيه ٣ صور وملف [[notes.txt]].`, done: R`بيطلع ٣ سطور [[What if: Performing the operation "Rename File"]] بالظبط (الـ txt مش منهم)، و [[Get-ChildItem -Name]] بعدها بيطبع نفس الأسامي القديمة.` },
-            { lvl: 'تطبيق', t: R`ضيف parameter [[-Start]] (افتراضي ١) عشان تكمّل ترقيم ألبوم قديم وقف عند ٤٠.`, done: R`[[-Start 41]] على ٣ صور بيسمّيهم [[trip_041]] و [[trip_042]] و [[trip_043]] بترتيب التاريخ، ومن غير [[-Start]] الترقيم بيبدأ من [[001]] زي الأول.` },
-            { lvl: 'تحدي', t: R`شغّله على فولدر اتسمّى قبل كده، وضيف صورة جديدة تاريخها أقدم من الكل. السكربت هيحاول يسمّيها [[trip_001]] والاسم ده موجود. صلّحه: سمّي الكل أسامي مؤقتة الأول (مثلًا [[~tmp_001]]) وبعدين الأسامي النهائية.`, done: R`قبل التصليح بيطلع [[Cannot create a file when that file already exists]]. بعده نفس الفولدر بيتسمّى من غير ولا error، والصورة الجديدة بقت [[trip_001]] والباقي اتزحزحوا رقم، وعدد الملفات زي ما هو، ومفيش ملف اسمه بيبدأ بـ [[~tmp]] فاضل.` },
+            { lvl: 'سريع', t: R`شغّله بـ [[-WhatIf]] على فولدر فيه ٣ صور وملف [[notes.txt]].`, done: R`بيطلع ٣ سطور [[What if: Performing the operation "Rename File"]] بالظبط (الـ txt مش منهم)، و [[Get-ChildItem -Name]] بعدها بيطبع نفس الأسامي القديمة.`, sol: R`~~~powershell
+# الفولدر: IMG_2201.jpg و IMG_2190.JPG و shot.png و notes.txt
+.\rename-photos.ps1 -WhatIf
+Get-ChildItem -Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+What if: Performing the operation "Rename File" on target "Item: C:\Users\student\photos\IMG_2201.jpg Destination: C:\Users\student\photos\trip_001.jpg".
+What if: Performing the operation "Rename File" on target "Item: C:\Users\student\photos\IMG_2190.JPG Destination: C:\Users\student\photos\trip_002.jpg".
+What if: Performing the operation "Rename File" on target "Item: C:\Users\student\photos\shot.png Destination: C:\Users\student\photos\trip_003.png".
+Renamed 3 files
+IMG_2190.JPG
+IMG_2201.jpg
+notes.txt
+shot.png
+~~~
+
+**ليه بيشتغل:** [[[CmdletBinding(SupportsShouldProcess)]]] في أول السكربت بيدّيه [[-WhatIf]]، ولما تبعته كل [[Rename-Item]] جواه بيورث الـ WhatIf وبيطبع سطر بدل ما يسمّي. [[Where-Object Extension -in ".jpg", ".jpeg", ".png"]] ساب [[notes.txt]] برّه، و [[-in]] مبيفرقش بين الحروف فـ [[.JPG]] اتحسب. لاحظ إن [[IMG_2201]] بقى [[trip_001]] مع إن رقمه أكبر: الترتيب بـ [[LastWriteTime]] (تاريخ الصورة) مش بالاسم. و [[.ToLower()]] على الامتداد خلّى [[.JPG]] يبقى [[.jpg]].
+
+**الغلطة الشائعة:** تصدّق سطر [[Renamed 3 files]] في الآخر: هو بيطبع العدد اللي «كان هيتسمّى»، لأن [[Write-Host]] مالوش دعوة بالـ WhatIf. الأسامي بعدها زي ما هي.` },
+            { lvl: 'تطبيق', t: R`ضيف parameter [[-Start]] (افتراضي ١) عشان تكمّل ترقيم ألبوم قديم وقف عند ٤٠.`, done: R`[[-Start 41]] على ٣ صور بيسمّيهم [[trip_041]] و [[trip_042]] و [[trip_043]] بترتيب التاريخ، ومن غير [[-Start]] الترقيم بيبدأ من [[001]] زي الأول.`, sol: R`~~~powershell
+# السطور اللي اتغيّرت في rename-photos.ps1
+param(
+    [string]$Path = ".",
+    [string]$Prefix = "trip",
+    [int]$Start = 1
+)
+# ...
+$i = $Start
+~~~
+
+~~~powershell
+.\rename-photos.ps1 -Start 41
+Get-ChildItem -File | Where-Object Extension -ne '.ps1' | Sort-Object LastWriteTime | ForEach-Object Name
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Renamed 3 files
+trip_041.jpg
+trip_042.jpg
+trip_043.png
+notes.txt
+~~~
+
+**ليه بيشتغل:** العدّاد [[$i]] كان بيبدأ من ١ ثابت، ودلوقتي بيبدأ من [[$Start]] اللي قيمته الافتراضية ١، فمن غير [[-Start]] السلوك زي الأول بالظبط (اتجرب على فولدر تاني وطلع [[trip_001.jpg, trip_002.jpg]]). [[{1:D3}]] بيكتب الرقم ٣ خانات بأصفار على الشمال، فـ ٤١ بقى [[041]]. و [[notes.txt]] في الآخر لأنه أحدث ملف ومش صورة، فاتساب زي ما هو.
+
+**الغلطة الشائعة:** تحط [[$Start]] من غير نوع [[[int]]]: من [[pwsh -File]] القيمة بتوصل نص [["41"]]، و [[$i++]] على نص بيطلع [[The '++' operator works only on numbers. The operand is a 'System.String'.]]، ولو عدّى [[{1:D3}]] على نص مبيعملش أصفار ([["41"]] بيفضل [[41]] مش [[041]]). الاتنين اتجربوا في 7.7 و 5.1.` },
+            { lvl: 'تحدي', t: R`شغّله على فولدر اتسمّى قبل كده، وضيف صورة جديدة تاريخها أقدم من الكل. السكربت هيحاول يسمّيها [[trip_001]] والاسم ده موجود. صلّحه: سمّي الكل أسامي مؤقتة الأول (مثلًا [[~tmp_001]]) وبعدين الأسامي النهائية.`, done: R`قبل التصليح بيطلع [[Cannot create a file when that file already exists]]. بعده نفس الفولدر بيتسمّى من غير ولا error، والصورة الجديدة بقت [[trip_001]] والباقي اتزحزحوا رقم، وعدد الملفات زي ما هو، ومفيش ملف اسمه بيبدأ بـ [[~tmp]] فاضل.`, sol: R`~~~powershell
+# rename-photos.ps1 بعد التصليح
+[CmdletBinding(SupportsShouldProcess)]
+param([string]$Path = ".", [string]$Prefix = "trip", [int]$Start = 1)
+$photos = @(Get-ChildItem $Path -File | Where-Object Extension -in ".jpg", ".jpeg", ".png" | Sort-Object LastWriteTime)
+# 1) كله لاسم مؤقت عمره ما يتصادم مع الأسامي النهائية
+$temp = foreach ($p in $photos) {
+    $t = Join-Path $p.DirectoryName ("~tmp_{0}{1}" -f [guid]::NewGuid().ToString('N'), $p.Extension.ToLower())
+    if ($PSCmdlet.ShouldProcess($p.Name, 'Rename (temp)')) { Rename-Item -LiteralPath $p.FullName -NewName (Split-Path $t -Leaf) }
+    $t
+}
+if ($WhatIfPreference) { Write-Host "Would rename $($photos.Count) files"; return }
+# 2) من المؤقت للنهائي بنفس الترتيب
+$i = $Start
+foreach ($t in $temp) {
+    $newName = "{0}_{1:D3}{2}" -f $Prefix, $i, [IO.Path]::GetExtension($t)
+    Rename-Item -LiteralPath $t -NewName $newName
+    $i++
+}
+Write-Host "Renamed $($photos.Count) files"
+~~~
+
+~~~text قبل التصليح (الفولدر فيه trip_001 لـ trip_003 وصورة جديدة new.jpg أقدم منهم)
+Cannot create a file when that file already exists.
+Cannot create a file when that file already exists.
+الأسامي بعدها: new.jpg, trip_001.jpg, trip_002.jpg, trip_003.jpg
+~~~
+
+~~~text بعد التصليح (7.7 و 5.1)
+Renamed 4 files
+الأسامي بالترتيب: trip_001.jpg, trip_002.jpg, trip_003.jpg, trip_004.jpg
+أقدم صورة (new.jpg) بقت trip_001: True
+ملفات ~tmp فاضلة: 0، وعدد الملفات: 4
+~~~
+
+**ليه كان بيقع:** السكربت القديم بيسمّي واحد واحد بالترتيب: [[new.jpg]] عايز يبقى [[trip_001]] والاسم ده لسه بتاع صورة تانية، فـ [[Rename-Item]] رفض. وبعدها [[trip_001]] عايز يبقى [[trip_002]] وده كمان موجود. أول وتاني رفض طلعوا، والتالت ([[trip_002]] → [[trip_003]]) كمان كان هيتصادم بس الرسالة اتكررت. النتيجة: نص الفولدر اتسمّى ونصه لأ.
+
+**ليه التصليح بيشتغل:** الخطوة الأولى بتشيل كل الأسامي النهائية من الطريق ([[~tmp_]] ومعاه GUID، فمستحيل يتصادم مع حاجة)، والتانية بتدّي الأسامي النهائية لفولدر مفيهوش ولا [[trip_]]. اللستة [[$temp]] محفوظة بنفس ترتيب التاريخ، فالترقيم صح. ومع [[-WhatIf]] السكربت بيقف بعد الخطوة الأولى لأن الملفات المؤقتة مش موجودة أصلًا.
+
+**الغلطة الشائعة:** تحل التصادم بإنك تتخطى الاسم الموجود ([[if (Test-Path) { continue }]]): كده الصورة الجديدة مش هتتسمّى خالص، والترقيم مش هيبقى بترتيب التاريخ.` },
           ],
           flag: "script",
           deep: {
@@ -826,9 +1632,117 @@ foreach ($file in Get-ChildItem $Path -File) {
 }`,
           try: R`اعمل فولدر تجربة فيه a.pdf و b.PNG و c.zip و d.exe و e.xyz و g.jpg، وجواه فولدر Images فيه g.jpg تاني. شغّله بـ [[-Path]] الفولدر ده و [[-WhatIf]]، وبعدين من غيرها، واعرض النتيجة بـ [[Get-ChildItem -Recurse -Name]].`,
           practice: [
-            { lvl: 'سريع', t: R`شغّله بـ [[-Path]] فولدر تجربة فيه ٥ ملفات بامتدادات مختلفة و [[-WhatIf]].`, done: R`عدد سطور [[Move File]] بيساوي ٥ بالظبط، وفيه سطر [[Create Directory]] لكل فولدر مش موجود، و [[Get-ChildItem -Recurse -Name]] بعدها زي ما كان.` },
-            { lvl: 'تطبيق', t: R`زوّد مجموعة [[Code]] فيها [[.ps1]] و [[.js]] و [[.py]] بسطر واحد في الـ hashtable، وجرّبه على ملف اسمه [[Script.PS1]] بحروف كبيرة.`, done: R`[[Script.PS1]] بيروح فولدر [[Code]] مش [[Other]]، لأن [[-in]] مبيفرّقش بين الحروف الكبيرة والصغيرة، ومن غير ما تلمس ولا سطر تاني في السكربت.` },
-            { lvl: 'تحدي', t: R`خلي السكربت يكتب كل نقلة في [[moves.csv]] (من فين، ولفين، والوقت) بـ [[Export-Csv -Append]]، واكتب [[undo.ps1]] بيقرا الـ CSV بالعكس ويرجّع كل ملف مكانه.`, done: R`خد [[Get-ChildItem -Recurse -File -Name]] قبل التنظيم وبعد الـ undo: [[Compare-Object]] بين اللقطتين مبيطبعش حاجة. والملف اللي اتسمّى [[g (1).jpg]] رجع باسمه الأصلي.` },
+            { lvl: 'سريع', t: R`شغّله بـ [[-Path]] فولدر تجربة فيه ٥ ملفات بامتدادات مختلفة و [[-WhatIf]].`, done: R`عدد سطور [[Move File]] بيساوي ٥ بالظبط، وفيه سطر [[Create Directory]] لكل فولدر مش موجود، و [[Get-ChildItem -Recurse -Name]] بعدها زي ما كان.`, sol: R`~~~powershell
+# dl فيه a.jpg و b.pdf و c.zip و d.exe و e.xyz
+$before = (Get-ChildItem .\dl -Recurse -Name) -join ','
+$o = pwsh -NoProfile -File .\organize-downloads.ps1 -Path .\dl -WhatIf
+@($o | Where-Object { $_ -like '*"Move File"*' }).Count
+@($o | Where-Object { $_ -like '*"Create Directory"*' }).Count
+$before -eq ((Get-ChildItem .\dl -Recurse -Name) -join ',')
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+5
+5
+True
+~~~
+
+~~~text أول سطرين من الـ WhatIf
+What if: Performing the operation "Create Directory" on target "Destination: C:\Users\student\lab\dl\Images".
+What if: Performing the operation "Move File" on target "Item: C:\Users\student\lab\dl\a.jpg Destination: C:\Users\student\lab\dl\Images\a.jpg".
+~~~
+
+**قراءة الناتج:** ٥ ملفات = ٥ نقلات، وكل ملف من نوع مختلف (Images و Documents و Archives و Installers و Other)، فـ ٥ فولدرات مش موجودين = ٥ سطور Create Directory. واللقطة قبل وبعد زي بعض.
+
+**حاجة اتشافت في التجربة:** لما زوّدنا صورة تانية ([[z.jpg]])، سطر [[Create Directory ... Images]] طلع **مرتين**. السبب: مع [[-WhatIf]] الفولدر مااتعملش بجد، فـ [[Test-Path]] قبل الملف التاني لسه بيقول «مش موجود». يعني عدد سطور Create Directory في الـ WhatIf = عدد الملفات اللي فولدرها مش موجود، مش عدد الفولدرات.
+
+**ليه عدّينا من عملية تانية:** سطور What if بتتكتب على الشاشة مباشرة، ومش بتتمسك بـ [[6>&1]] ولا بـ [[$o = ...]] جوه نفس الجلسة (جربناها وطلع العدد ٠). من [[pwsh -File]] كل الناتج بيرجع نص عادي.
+
+**الغلطة الشائعة:** تجرّب على [[Downloads]] الحقيقي من غير [[-Path]]: القيمة الافتراضية [[$HOME\Downloads]]، وأول تشغيلة من غير [[-WhatIf]] هتنقل كل حاجة.` },
+            { lvl: 'تطبيق', t: R`زوّد مجموعة [[Code]] فيها [[.ps1]] و [[.js]] و [[.py]] بسطر واحد في الـ hashtable، وجرّبه على ملف اسمه [[Script.PS1]] بحروف كبيرة.`, done: R`[[Script.PS1]] بيروح فولدر [[Code]] مش [[Other]]، لأن [[-in]] مبيفرّقش بين الحروف الكبيرة والصغيرة، ومن غير ما تلمس ولا سطر تاني في السكربت.`, sol: R`~~~powershell
+$groups = @{
+    Images     = ".jpg", ".jpeg", ".png", ".gif", ".webp"
+    Documents  = ".pdf", ".docx", ".xlsx", ".pptx", ".txt"
+    Archives   = ".zip", ".rar", ".7z"
+    Installers = ".exe", ".msi"
+    Code       = ".ps1", ".js", ".py"
+}
+~~~
+
+~~~powershell
+# dl فيه Script.PS1 و tool.js
+.\organize-downloads.ps1 -Path .\dl
+Get-ChildItem .\dl -Recurse -File | ForEach-Object { $_.Directory.Name + '\' + $_.Name }
+'.PS1' -in '.ps1'
+'.PS1' -cin '.ps1'
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Code\Script.PS1
+Code\tool.js
+True
+False
+~~~
+
+**ليه بيشتغل:** السكربت بيلف على [[$groups.Keys]] ويشوف [[$file.Extension -in $groups[$name]]]، فأي مجموعة جديدة في الـ hashtable بتشتغل لوحدها من غير ما تلمس الـ loop. [[.PS1]] راح [[Code]] لأن [[-in]] (زي كل عوامل المقارنة في PowerShell) مبيفرقش بين الكابيتال والسمول، و [[-cin]] هو اللي بيفرق (رجّع [[False]]).
+
+**الغلطة الشائعة:** امتداد في مجموعتين (مثلًا [[.txt]] في Documents و Code): الـ hashtable ملهاش ترتيب ثابت، فالملف ممكن يروح ده مرة وده مرة. كل امتداد في مجموعة واحدة بس.` },
+            { lvl: 'تحدي', t: R`خلي السكربت يكتب كل نقلة في [[moves.csv]] (من فين، ولفين، والوقت) بـ [[Export-Csv -Append]]، واكتب [[undo.ps1]] بيقرا الـ CSV بالعكس ويرجّع كل ملف مكانه.`, done: R`خد [[Get-ChildItem -Recurse -File -Name]] قبل التنظيم وبعد الـ undo: [[Compare-Object]] بين اللقطتين مبيطبعش حاجة. والملف اللي اتسمّى [[g (1).jpg]] رجع باسمه الأصلي.`, sol: R`~~~powershell
+# organize-downloads.ps1: parameter جديد وسطرين بعد Move-Item
+param([string]$Path = (Join-Path $HOME "Downloads"), [string]$MovesCsv)
+$csvArgs = @{ Encoding = 'utf8'; Append = $true }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+# ... جوه الـ foreach بعد Move-Item:
+    if ($MovesCsv -and -not $WhatIfPreference) {
+        [pscustomobject]@{ From = $file.FullName; To = $dest; Time = (Get-Date).ToString('s') } | Export-Csv -Path $MovesCsv @csvArgs
+    }
+~~~
+
+~~~powershell
+# undo.ps1
+[CmdletBinding(SupportsShouldProcess)]
+param([string]$MovesCsv = '.\moves.csv')
+$moves = @(Import-Csv $MovesCsv)
+[array]::Reverse($moves)
+foreach ($m in $moves) {
+    if (-not (Test-Path -LiteralPath $m.To)) { Write-Warning "missing: $($m.To)"; continue }
+    if (Test-Path -LiteralPath $m.From) { Write-Warning "already exists, skipped: $($m.From)"; continue }
+    Move-Item -LiteralPath $m.To -Destination $m.From
+}
+# الفولدرات اللي فضيت
+$moves | ForEach-Object { Split-Path $_.To } | Sort-Object -Unique |
+    Where-Object { (Test-Path $_) -and -not (Get-ChildItem $_ -Force | Select-Object -First 1) } |
+    Remove-Item
+Remove-Item $MovesCsv
+~~~
+
+~~~powershell
+# dl فيه Images\g.jpg (قديم) وجنبه a.jpg و g.jpg و notes.txt و setup.exe و data.xyz
+$snap1 = Get-ChildItem .\dl -Recurse -File -Name
+.\organize-downloads.ps1 -Path .\dl -MovesCsv .\moves.csv
+Get-ChildItem .\dl -Recurse -File -Name
+.\undo.ps1
+$snap2 = Get-ChildItem .\dl -Recurse -File -Name
+Compare-Object $snap1 $snap2
+Get-Content .\dl\g.jpg; Get-Content .\dl\Images\g.jpg
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Documents\notes.txt
+Images\a.jpg
+Images\g (1).jpg
+Images\g.jpg
+Installers\setup.exe
+Other\data.xyz
+content of g.jpg
+old
+~~~
+
+**ليه بيشتغل:** كل نقلة بتتسجّل بالمكانين، والـ undo بيقرا الـ CSV **بالعكس** ([[[array]::Reverse]]): لو ملف اتنقل مرتين (أو اسمه اتغيّر لـ [[g (1).jpg]] عشان فيه واحد بنفس الاسم)، آخر حاجة اتعملت هي أول حاجة تترجع. [[Compare-Object]] بين اللقطتين ماطبعش ولا سطر، و [[g (1).jpg]] رجع [[g.jpg]] جنب [[Images]] بمحتواه، و [[Images\g.jpg]] القديم لسه مكانه بمحتواه [[old]]. والفولدرات اللي فضيت (Documents و Installers و Other) اتمسحت، و [[Images]] فضل لأن فيه الملف القديم.
+
+**ليه الشرطين في الـ undo:** لو الملف اتمسح أو اتنقل بإيدك بعد التنظيم، أو فيه ملف جديد بنفس الاسم القديم، الـ undo بيحذّر ويعدّي بدل ما يكتب فوق حاجة.
+
+**الغلطة الشائعة:** تكتب الـ CSV حتى في [[-WhatIf]]: الـ undo بعدها هيحاول يرجّع ملفات عمرها ما اتنقلت، ويطبع [[missing]] لكل واحد.` },
           ],
           flag: "script",
           deep: {
@@ -1086,9 +2000,98 @@ Write-Host "$($old.Count) files older than $Days days ($mb MB)"
 $old | Remove-Item -Verbose`,
           try: R`اعمل فولدر فيه [[new.log]] و [[old1.log]] و [[sub\old2.log]] و [[keep.txt]]، وخلّي تاريخ old1 و old2 و keep.txt قديم بـ [[(Get-Item old1.log).LastWriteTime = (Get-Date).AddDays(-20)]]. شغّله بـ [[-WhatIf]]، وبعدين من غيرها، وبعدين تاني.`,
           practice: [
-            { lvl: 'سريع', t: R`على نفس فولدر التجربة بتاع الدرس (ملفات عمرها ٢٠ يوم)، شغّله بـ [[-Days 30 -WhatIf]].`, done: R`بيطبع [[0 files older than 30 days (0 MB)]] ومفيش ولا سطر [[What if]]، وبـ [[-Days 14]] بيرجع يلاقي الملفين.` },
-            { lvl: 'تطبيق', t: R`بعد المسح، امسح الفولدرات الفرعية اللي فضيت (زي [[sub]] بعد ما [[old2.log]] يتمسح)، من غير ما تمسح الفولدر الأساسي حتى لو فضي.`, done: R`بعد التشغيل الحقيقي [[Test-Path .\sub]] بيطبع False والفولدر الأساسي لسه موجود، ومع [[-WhatIf]] مفيش ولا ملف ولا فولدر اتمسح.` },
-            { lvl: 'تحدي', t: R`شبكة أمان: لو عدد الملفات اللي هتتمسح أكبر من [[-MaxCount]] (افتراضي ١٠٠) السكربت يقف برسالة إلا لو بعت [[-Force]]، وكل ملف اتمسح يتكتب في [[clean.log]] بالمسار والحجم والتاريخ.`, done: R`على فولدر فيه ٥ ملفات قديمة و [[-MaxCount 3]] بيقف والخمسة لسه موجودين و [[$LASTEXITCODE]] بـ ١. ومع [[-Force]] بيمسحهم و [[(Get-Content clean.log).Count]] بيطبع ٥.` },
+            { lvl: 'سريع', t: R`على نفس فولدر التجربة بتاع الدرس (ملفات عمرها ٢٠ يوم)، شغّله بـ [[-Days 30 -WhatIf]].`, done: R`بيطبع [[0 files older than 30 days (0 MB)]] ومفيش ولا سطر [[What if]]، وبـ [[-Days 14]] بيرجع يلاقي الملفين.`, sol: R`~~~powershell
+.\clean-old-files.ps1 -Path . -Days 30 -WhatIf
+.\clean-old-files.ps1 -Path . -Days 14 -WhatIf
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+0 files older than 30 days (0 MB)
+2 files older than 14 days (0 MB)
+What if: Performing the operation "Remove File" on target "C:\Users\student\cleanup-test\old1.log".
+What if: Performing the operation "Remove File" on target "C:\Users\student\cleanup-test\sub\old2.log".
+~~~
+
+**ليه بيشتغل:** الملفات عمرها ٢٠ يوم، و [[(Get-Date).AddDays(-30)]] تاريخ أقدم منها، فمفيش ملف [[LastWriteTime]] بتاعه أقل منه. [[$old]] بقى فاضي ([[$null]])، و [[$null.Count]] = ٠، و [[Measure-Object]] على ولا حاجة رجّع Sum فاضي فالـ MB ٠، و [[Remove-Item]] ماستلمش حاجة فمفيش ولا سطر What if. بـ [[-Days 14]] الملفين [[*.log]] اللي عمرهم ٢٠ يوم ظهروا، و [[keep.txt]] (نفس العمر) مظهرش لأن [[-Filter "*.log"]].
+
+**الغلطة الشائعة:** تفتكر إن [[0 MB]] يعني مفيش ملفات: ملفات صغيرة جدًا (بايتات) بتتقرّب لـ ٠.٠٠ MB برضه. العدد هو اللي بيقولك.` },
+            { lvl: 'تطبيق', t: R`بعد المسح، امسح الفولدرات الفرعية اللي فضيت (زي [[sub]] بعد ما [[old2.log]] يتمسح)، من غير ما تمسح الفولدر الأساسي حتى لو فضي.`, done: R`بعد التشغيل الحقيقي [[Test-Path .\sub]] بيطبع False والفولدر الأساسي لسه موجود، ومع [[-WhatIf]] مفيش ولا ملف ولا فولدر اتمسح.`, sol: R`~~~powershell
+# الجزء اللي اتزوّد في آخر clean-old-files.ps1 (بعد مسح الملفات)
+$root = (Resolve-Path $Path).Path
+Get-ChildItem $root -Directory -Recurse |
+    Sort-Object { $_.FullName.Length } -Descending |
+    Where-Object { -not (Get-ChildItem $_.FullName -Force | Select-Object -First 1) } |
+    ForEach-Object { if ($PSCmdlet.ShouldProcess($_.FullName, 'Remove empty folder')) { Remove-Item -LiteralPath $_.FullName } }
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+بـ -WhatIf:
+2 files older than 14 days (0 MB)
+What if: Performing the operation "Delete" on target "C:\Users\student\cleanup-test\old1.log".
+What if: Performing the operation "Delete" on target "C:\Users\student\cleanup-test\sub\old2.log".
+الملفات بعدها: 4، و sub موجود: True
+
+من غير -WhatIf:
+2 files older than 14 days (0 MB)
+sub موجود: False، والفولدر الأساسي موجود: True، والباقي: keep.txt, new.log
+~~~
+
+**ليه بيشتغل:** [[Get-ChildItem $root -Directory -Recurse]] بيجيب الفولدرات **جوه** الأساسي بس، فالأساسي نفسه عمره ما يدخل اللستة حتى لو فضي. الترتيب بطول المسار من الأطول للأقصر بيمسح الأعمق الأول: لو فيه [[a\b]] الاتنين فاضيين بعد المسح، [[b]] يتمسح الأول فـ [[a]] يبقى فاضي فعلًا لما ييجي دوره. [[-Force]] في الفحص بيشوف الملفات المخفية، فالفولدر اللي فيه ملف مخفي بس مبيتمسحش. ومع [[-WhatIf]]: [[sub]] لسه فيه [[old2.log]] (المسح نفسه WhatIf)، فمش فاضي ومش بيظهر حتى.
+
+**الغلطة الشائعة:** [[Remove-Item $_.FullName -Recurse]] على الفولدرات اللي «شكلها فاضية»: لو فيها فولدر فاضي جواه ملف مخفي، [[-Recurse]] هيمسحه.` },
+            { lvl: 'تحدي', t: R`شبكة أمان: لو عدد الملفات اللي هتتمسح أكبر من [[-MaxCount]] (افتراضي ١٠٠) السكربت يقف برسالة إلا لو بعت [[-Force]]، وكل ملف اتمسح يتكتب في [[clean.log]] بالمسار والحجم والتاريخ.`, done: R`على فولدر فيه ٥ ملفات قديمة و [[-MaxCount 3]] بيقف والخمسة لسه موجودين و [[$LASTEXITCODE]] بـ ١. ومع [[-Force]] بيمسحهم و [[(Get-Content clean.log).Count]] بيطبع ٥.`, sol: R`~~~powershell
+# clean-old-files.ps1 بالحد والـ log
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [Parameter(Mandatory)][string]$Path,
+    [int]$Days = 14,
+    [string]$Filter = "*.log",
+    [int]$MaxCount = 100,
+    [switch]$Force,
+    [string]$Log
+)
+if (-not $Log) { $Log = Join-Path $PSScriptRoot 'clean.log' }   # مش في param(): في 5.1 $PSScriptRoot فاضي هناك
+$root = (Resolve-Path $Path).Path
+$cutoff = (Get-Date).AddDays(-$Days)
+$old = @(Get-ChildItem $root -Filter $Filter -File -Recurse | Where-Object LastWriteTime -lt $cutoff)
+$mb = [math]::Round(($old | Measure-Object Length -Sum).Sum / 1MB, 2)
+Write-Host "$($old.Count) files older than $Days days ($mb MB)"
+if ($old.Count -gt $MaxCount -and -not $Force) {
+    Write-Host "Refusing: $($old.Count) files is more than -MaxCount $MaxCount. Check the path or add -Force." -ForegroundColor Red
+    exit 1
+}
+foreach ($f in $old) {
+    if ($PSCmdlet.ShouldProcess($f.FullName, 'Delete')) {
+        Remove-Item -LiteralPath $f.FullName
+        ("{0}$__btt{1}$__btt{2:yyyy-MM-dd}" -f $f.FullName, $f.Length, $f.LastWriteTime) | Add-Content $Log
+    }
+}
+~~~
+
+~~~powershell
+pwsh -NoProfile -File .\clean-old-files.ps1 -Path .\t -MaxCount 3; "exit $LASTEXITCODE"
+(Get-ChildItem .\t -File).Count
+pwsh -NoProfile -File .\clean-old-files.ps1 -Path .\t -MaxCount 3 -Force; "exit $LASTEXITCODE"
+(Get-Content .\clean.log).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+5 files older than 14 days (0 MB)
+Refusing: 5 files is more than -MaxCount 3. Check the path or add -Force.
+exit 1
+5
+5 files older than 14 days (0 MB)
+exit 0
+5
+~~~
+
+**ليه بيشتغل:** الفحص بيحصل بعد ما العدد يتحسب وقبل أي مسح، فالرفض مبيسيبش فولدر نص ممسوح. [[exit 1]] بيدّي كود يقدر Task Scheduler أو سكربت تاني يشوفه. و [[@(...)]] حوالين [[$old]] بيخلي [[.Count]] صح حتى لو ملف واحد. وكل سطر في الـ log بيتكتب **بعد** ما المسح ينجح، فاللي في الـ log اتمسح فعلًا. شكل السطر: [[C:\Users\student\lab\t\old1.log]] وبعده tab والحجم ([[3]] بايت) وبعده tab والتاريخ.
+
+**مشكلتين ظهروا في أول تشغيل:**
+- السطر كان [[[string]$Log = (Join-Path $PSScriptRoot 'clean.log')]] جوه [[param()]]. في 5.1 مع [[-File]] والسكربت advanced ([[CmdletBinding]])، [[$PSScriptRoot]] فاضي جوه [[param()]]، فطلع [[Cannot bind argument to parameter 'Path' because it is an empty string.]] والكود ١ حتى مع [[-Force]]. في 7.7 كان شغال. الحل اللي فوق: القيمة الافتراضية جوه جسم السكربت.
+- الـ format كان بين علامات تنصيص مفردة [[']]، فـ [[$__btt]] اتكتب حرفيًا في الملف بدل tab. الـ backtick بيشتغل جوه [["]] بس.
+
+**الغلطة الشائعة:** [[-MaxCount]] كبير قوي «عشان ميزعجش»: الهدف إنه يمسك غلطة زي [[-Path C:\]] أو [[-Filter *]] بدل [[*.log]]، فخليه قريب من العدد الطبيعي عندك.` },
           ],
           flag: "script",
           deep: {
@@ -1337,9 +2340,119 @@ foreach ($d in $report | Where-Object FreePct -lt $WarnPercent) {
 }`,
           try: R`شغّله بـ [[-WarnPercent 50]] عشان تشوف التحذير، وافتح disk-report.csv. وبعدين زوّد عمود UsedGB.`,
           practice: [
-            { lvl: 'سريع', t: R`شغّله بـ [[-WarnPercent 100]].`, done: R`فيه سطر [[WARNING]] لكل درايف في الجدول (أي درايف مش فاضي ١٠٠٪)، وعددهم بيساوي عدد صفوف [[disk-report.csv]] من غير سطر العناوين.` },
-            { lvl: 'تطبيق', t: R`ضيف عمود [[UsedGB]]، ورتّب الجدول والـ CSV بـ [[FreePct]] من الأقل للأكتر.`, done: R`الـ CSV فيه ٥ أعمدة، وأول صف هو الدرايف الأقل مساحة فاضية، و [[TotalGB]] بيساوي [[UsedGB + FreeGB]] بفرق تقريب ٠.١ بالكتير.` },
-            { lvl: 'تحدي', t: R`خلي التقرير تاريخ: ضيف عمود [[Date]] واكتب بـ [[Export-Csv -Append]] بدل ما تكتب فوق الملف، وقبل الكتابة اقرا آخر تشغيلة واطبع لكل درايف الفرق في [[FreeGB]].`, done: R`بعد تشغيلتين الـ CSV فيه سطر عناوين واحد بس وصفوف بعدد الدرايفات مرتين، والتشغيلة التانية بتطبع سطر فرق لكل درايف (حتى لو ٠)، وأول تشغيلة خالص بتقول إن مفيش تاريخ تقارن بيه بدل ما تقع.` },
+            { lvl: 'سريع', t: R`شغّله بـ [[-WarnPercent 100]].`, done: R`فيه سطر [[WARNING]] لكل درايف في الجدول (أي درايف مش فاضي ١٠٠٪)، وعددهم بيساوي عدد صفوف [[disk-report.csv]] من غير سطر العناوين. (في 7.7 هتلاقي تحذير زيادة عن [[-NoTypeInformation]] مالوش دعوة بالدرايفات، والحل بيشرحه.)`, sol: R`~~~powershell
+pwsh -NoProfile -File .\disk-report.ps1 -WarnPercent 100
+@(Import-Csv .\disk-report.csv).Count
+~~~
+
+~~~text الناتج (5.1؛ الأرقام متغيّرة)
+Drive TotalGB FreeGB FreePct
+----- ------- ------ -------
+C       301.2   54.8    18.2
+D       629.2  132.4      21
+E       953.6    9.9       1
+WARNING: Drive C has only 18.2% free
+WARNING: Drive D has only 21% free
+WARNING: Drive E has only 1% free
+3
+~~~
+
+~~~text الناتج (7.7)
+Drive TotalGB FreeGB FreePct
+----- ------- ------ -------
+C      301.20  54.80   18.20
+D      629.20 132.40   21.00
+E      953.60   9.90    1.00
+WARNING: Parameter 'NoTypeInformation' is obsolete. This parameter is obsolete and has no effect. The default behavior is to not include type information. Use -IncludeTypeInformation to include type information.
+WARNING: Drive C has only 18.2% free
+WARNING: Drive D has only 21% free
+WARNING: Drive E has only 1% free
+3
+~~~
+
+**قراءة الناتج:** في 5.1 ٣ تحذيرات = ٣ صفوف في الـ CSV. في 7.7 فيه تحذير رابع مالوش دعوة بالدرايفات: [[-NoTypeInformation]] اتلغى في 7 وبقى بيطبع تحذير، فالعدد بقى ٤ قدام ٣. لو عايز السكربت نضيف في الاتنين، بدّل سطر الـ Export بـ splat:
+
+~~~powershell
+$csvArgs = @{ Path = $CsvPath }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+$report | Export-Csv @csvArgs
+~~~
+
+**ليه كل الدرايفات طلعت:** [[-WarnPercent 100]] معناه «حذّر لو الفاضي أقل من ١٠٠٪»، وأي درايف عليه ملفات أقل من ١٠٠٪. و [[Temp]] (درايف PowerShell 7 بيشاور على فولدر TEMP) مستبعد بـ [[$_.Name -ne "Temp"]]، فـ 7 و 5.1 طلّعوا نفس الـ ٣ درايفات. و 7.7 بيعرض الأرقام العشرية في الجدول بخانتين ([[18.20]]) لكن الـ CSV فيه [[18.2]] زي 5.1.
+
+**الغلطة الشائعة:** تعدّ سطور [[WARNING]] عشان تعرف كام درايف فيه مشكلة: أي تحذير تاني (زي obsolete هنا) هيتحسب. اعتمد على البيانات ([[$report | Where-Object FreePct -lt ...]]) مش على الشاشة.` },
+            { lvl: 'تطبيق', t: R`ضيف عمود [[UsedGB]]، ورتّب الجدول والـ CSV بـ [[FreePct]] من الأقل للأكتر.`, done: R`الـ CSV فيه ٥ أعمدة، وأول صف هو الدرايف الأقل مساحة فاضية، و [[TotalGB]] بيساوي [[UsedGB + FreeGB]] بفرق تقريب ٠.١ بالكتير.`, sol: R`~~~powershell
+$report = Get-PSDrive -PSProvider FileSystem |
+    Where-Object { $_.Name -ne "Temp" -and ($_.Used + $_.Free) -gt 0 } |
+    ForEach-Object {
+        $total = $_.Used + $_.Free
+        [PSCustomObject]@{
+            Drive   = $_.Name
+            TotalGB = [math]::Round($total / 1GB, 1)
+            UsedGB  = [math]::Round($_.Used / 1GB, 1)
+            FreeGB  = [math]::Round($_.Free / 1GB, 1)
+            FreePct = [math]::Round($_.Free / $total * 100, 1)
+        }
+    } | Sort-Object FreePct
+~~~
+
+~~~text الـ CSV (5.1؛ الأرقام متغيّرة)
+"Drive","TotalGB","UsedGB","FreeGB","FreePct"
+"E","953.6","943.7","9.9","1"
+"C","301.2","246.4","54.8","18.2"
+"D","629.2","496.8","132.4","21"
+~~~
+
+**ليه بيشتغل:** [[Sort-Object FreePct]] بعد الـ [[ForEach-Object]] بيرتب الكائنات الجاهزة من الأقل للأكتر، فـ E (١٪) أول صف، والجدول والـ CSV الاتنين جايين من نفس [[$report]] فبنفس الترتيب. اتحسب [[TotalGB - UsedGB - FreeGB]] لكل صف: الفرق كان بين [[-0.1]] و [[0.0]]، وده من التقريب لرقم عشري واحد في كل عمود لوحده (في 7.7 C طلع 246.5 مستخدم والفرق -0.1).
+
+**الغلطة الشائعة:** تحسب [[UsedGB]] من [[TotalGB - FreeGB]] بعد التقريب: الخطأ بيتجمّع. احسب كل عمود من البايتات الأصلية زي فوق.` },
+            { lvl: 'تحدي', t: R`خلي التقرير تاريخ: ضيف عمود [[Date]] واكتب بـ [[Export-Csv -Append]] بدل ما تكتب فوق الملف، وقبل الكتابة اقرا آخر تشغيلة واطبع لكل درايف الفرق في [[FreeGB]].`, done: R`بعد تشغيلتين الـ CSV فيه سطر عناوين واحد بس وصفوف بعدد الدرايفات مرتين، والتشغيلة التانية بتطبع سطر فرق لكل درايف (حتى لو ٠)، وأول تشغيلة خالص بتقول إن مفيش تاريخ تقارن بيه بدل ما تقع.`, sol: R`~~~powershell
+# disk-report.ps1 بالتاريخ
+param([int]$WarnPercent = 15, [string]$CsvPath = (Join-Path $PSScriptRoot "disk-history.csv"))
+$now = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+$report = Get-PSDrive -PSProvider FileSystem |
+    Where-Object { $_.Name -ne "Temp" -and ($_.Used + $_.Free) -gt 0 } |
+    ForEach-Object {
+        $total = $_.Used + $_.Free
+        [PSCustomObject]@{
+            Date = $now; Drive = $_.Name
+            TotalGB = [math]::Round($total / 1GB, 1); UsedGB = [math]::Round($_.Used / 1GB, 1)
+            FreeGB = [math]::Round($_.Free / 1GB, 1); FreePct = [math]::Round($_.Free / $total * 100, 1)
+        }
+    } | Sort-Object FreePct
+# آخر تشغيلة قبل ما نكتب الجديدة
+$prev = @()
+if (Test-Path $CsvPath) {
+    $hist = @(Import-Csv $CsvPath)
+    $lastDate = ($hist | Select-Object -Last 1).Date
+    $prev = @($hist | Where-Object Date -eq $lastDate)
+}
+$report | Format-Table -AutoSize
+if (-not $prev) { "No history yet in $(Split-Path $CsvPath -Leaf), nothing to compare." }
+foreach ($d in $report) {
+    $p = $prev | Where-Object Drive -eq $d.Drive
+    if ($p) { '{0}: {1:+0.0;-0.0;0.0} GB free since {2}' -f $d.Drive, ($d.FreeGB - [double]$p.FreeGB), $p.Date }
+}
+$csvArgs = @{ Path = $CsvPath; Encoding = 'utf8'; Append = $true }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+$report | Export-Csv @csvArgs
+~~~
+
+~~~text تشغيلتين ورا بعض (7.7 و 5.1؛ الجدول محذوف والأوقات متغيّرة)
+No history yet in disk-history.csv, nothing to compare.
+
+E: 0.0 GB free since 2026-12-23 14:20:31
+C: 0.0 GB free since 2026-12-23 14:20:31
+D: 0.0 GB free since 2026-12-23 14:20:31
+
+سطور العناوين: 1، صفوف البيانات: 6
+~~~
+
+**ليه بيشتغل:** [[-Append]] بيكتب سطر العناوين أول مرة بس (لما الملف مش موجود)، وبعدها صفوف بس، فبعد تشغيلتين: عنوان واحد و ٣ × ٢ = ٦ صفوف. القراية بتحصل **قبل** الكتابة، و [[Select-Object -Last 1]] بيجيب تاريخ آخر تشغيلة، وكل الصفوف اللي بنفس التاريخ هي التشغيلة دي. [[Import-Csv]] بيرجّع كل حاجة نص، فـ [[[double]$p.FreeGB]] قبل الطرح. وأول تشغيلة [[$prev]] فاضي فبيطبع الجملة بدل ما يقع. الفرق كان ٠.٠ لأن الملف اللي اتعمل بين التشغيلتين (١ ميجا) أصغر من التقريب لـ ٠.١ جيجا.
+
+**[[{1:+0.0;-0.0;0.0}]]:** format بـ ٣ أجزاء: للموجب (بعلامة +)، وللسالب، وللصفر.
+
+**الغلطة الشائعة:** تكتب الجديد الأول وبعدين تقرا «آخر تشغيلة»: هتقارن التشغيلة بنفسها، والفرق دايمًا صفر.` },
           ],
           flag: "script",
           deep: {
@@ -1576,9 +2689,103 @@ foreach ($target in $Ports) {
 if ($down -gt 0) { exit 1 }`,
           try: R`شغّل سيرفر محلي ([[npx http-server -p 3000]] أو [[python -m http.server 3000]])، وشغّل السكربت بـ [[-Urls http://localhost:3000/, http://localhost:3000/missing -Ports localhost:3000, localhost:9]]، واطبع [[$LASTEXITCODE]].`,
           practice: [
-            { lvl: 'سريع', t: R`شغّله على بورت مفيش حد بيسمع عليه: [[.\check-site.ps1 -Urls @() -Ports localhost:9]] وبعدها [[$LASTEXITCODE]].`, done: R`بيطبع [[DOWN  port localhost:9]] بالأحمر، و [[$LASTEXITCODE]] بيطبع ١.` },
-            { lvl: 'تطبيق', t: R`اقرا الأهداف من ملف [[targets.txt]] بدل الـ parameters: سطر لكل لينك أو [[host:port]]، وتجاهل السطور الفاضية واللي بتبدأ بـ [[#]].`, done: R`ملف فيه ٣ أهداف وسطر فاضي وسطر تعليق بيطبع ٣ سطور UP أو DOWN بالظبط، والملف لو مش موجود السكربت بيقول اسمه في رسالة واضحة.` },
-            { lvl: 'تحدي', t: R`إعادة محاولة: الهدف ميتحسبش DOWN غير لو فشل ٣ مرات ورا بعض بينهم ثانيتين، وكل محاولة تتسجل في [[checks.csv]] بالوقت والهدف والكود والمللي ثانية.`, done: R`لينك واقع بيعمل ٣ صفوف في [[checks.csv]] والسكربت بيخرج بـ ١، ولينك شغال بيعدّي من أول محاولة بصف واحد. والسكربت كله لسه بيرجّع ٠ لما كله شغال.` },
+            { lvl: 'سريع', t: R`شغّله على بورت مفيش حد بيسمع عليه: [[.\check-site.ps1 -Urls @() -Ports localhost:9]] وبعدها [[$LASTEXITCODE]].`, done: R`بيطبع [[DOWN  port localhost:9]] بالأحمر، و [[$LASTEXITCODE]] بيطبع ١.`, sol: R`~~~powershell
+.\check-site.ps1 -Urls @() -Ports localhost:9
+$LASTEXITCODE
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ السطر الأول بالأحمر)
+DOWN  port localhost:9
+1
+~~~
+
+**ليه بيشتغل:** [[-Urls @()]] لستة فاضية فالـ loop بتاع اللينكات مبيلفش خالص. البورت ٩ مفيش حد بيسمع عليه، فـ [[Test-NetConnection -InformationLevel Quiet]] رجّع [[False]] و [[$down]] بقى ١، والسكربت خرج بـ [[exit 1]]. و [[exit]] في سكربت متنادي بـ [[.\]] بيخرج من السكربت بس ويحط الكود في [[$LASTEXITCODE]]، مش بيقفل الترمنال. الفحص خد حوالي ٤ ثواني: ويندوز بيعيد محاولة الاتصال بالبورت المقفول لحد ثانيتين تقريبًا لكل عنوان قبل ما يستسلم.
+
+**الغلطة الشائعة:** تكتب [[-Urls ""]] بدل [[@()]]: نص فاضي = عنصر واحد، و [[Invoke-WebRequest ""]] هيطلع error ويتحسب DOWN.` },
+            { lvl: 'تطبيق', t: R`اقرا الأهداف من ملف [[targets.txt]] بدل الـ parameters: سطر لكل لينك أو [[host:port]]، وتجاهل السطور الفاضية واللي بتبدأ بـ [[#]].`, done: R`ملف فيه ٣ أهداف وسطر فاضي وسطر تعليق بيطبع ٣ سطور UP أو DOWN بالظبط، والملف لو مش موجود السكربت بيقول اسمه في رسالة واضحة.`, sol: R`~~~powershell
+# check-site.ps1 بملف أهداف
+param([string]$TargetsFile = (Join-Path $PSScriptRoot 'targets.txt'), [int]$TimeoutSec = 5)
+if (-not (Test-Path -LiteralPath $TargetsFile)) { Write-Host "Targets file not found: $TargetsFile" -ForegroundColor Red; exit 2 }
+$targets = Get-Content $TargetsFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') }
+$down = 0
+foreach ($t in $targets) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    if ($t -match '^https?://') {
+        try { $r = Invoke-WebRequest $t -TimeoutSec $TimeoutSec -UseBasicParsing; $code = [int]$r.StatusCode; $ok = $true }
+        catch { $code = $_.Exception.Response.StatusCode.value__; $ok = $false }
+    } else {
+        $h, $p = $t -split ':'
+        $c = [System.Net.Sockets.TcpClient]::new()
+        try { $ok = $c.ConnectAsync($h, [int]$p).Wait($TimeoutSec * 1000) -and $c.Connected } catch { $ok = $false } finally { $c.Dispose() }
+        $code = if ($ok) { 'open' } else { 'closed' }
+    }
+    if ($ok) { 'UP    {0}  {1}  {2} ms' -f $code, $t, $sw.ElapsedMilliseconds }
+    else { $down++; Write-Host ('DOWN  {0}  {1}' -f $code, $t) -ForegroundColor Red }
+}
+if ($down) { exit 1 } else { exit 0 }
+~~~
+
+~~~text targets.txt
+# lab targets
+http://127.0.0.1:43001/
+
+127.0.0.1:43001
+localhost:9
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ 43001 سيرفر تجربة على 127.0.0.1، والمللي متغيّرة)
+UP    200  http://127.0.0.1:43001/  41 ms
+UP    open  127.0.0.1:43001  2 ms
+DOWN  closed  localhost:9
+exit 1
+
+بملف مش موجود:
+Targets file not found: .\nope.txt
+exit 2
+~~~
+
+**ليه بيشتغل:** [[$_.Trim()]] الأول عشان سطر فيه مسافات بس يبقى فاضي، وبعدين [[Where-Object { $_ -and ... }]] بيشيل الفاضي (النص الفاضي = false) واللي بيبدأ بـ [[#]]. الملف كان فيه ٥ سطور وطلع ٣ نتايج بالظبط. الفرق بين لينك وبورت بـ [[-match '^https?://']]. وللبورت [[TcpClient.ConnectAsync(...).Wait(ms)]] بيحط حد أقصى للانتظار. البورت المقفول مبيرجعش على طول برضه: اتقاس [[127.0.0.1:9]] = ٢ ثانية، و [[localhost:9]] = ٤ ثواني في 7.7 (جرّب [[::1]] و [[127.0.0.1]] الاتنين) و ٢ في 5.1، لأن ويندوز بيعيد المحاولة على البورت المقفول. لو عندك أهداف كتير، اكتب [[127.0.0.1]] بدل [[localhost]]. الكود ٢ للملف المش موجود مختلف عن ١ (فيه هدف واقع)، فاللي بيشغّل السكربت يعرف الفرق.
+
+**الغلطة الشائعة:** [[Get-Content targets.txt | Where-Object { $_ -notlike '#*' }]] من غير [[Trim()]]: سطر تعليق قبله مسافة ([[  # old]]) هيتحسب هدف.` },
+            { lvl: 'تحدي', t: R`إعادة محاولة: الهدف ميتحسبش DOWN غير لو فشل ٣ مرات ورا بعض بينهم ثانيتين، وكل محاولة تتسجل في [[checks.csv]] بالوقت والهدف والكود والمللي ثانية.`, done: R`لينك واقع بيعمل ٣ صفوف في [[checks.csv]] والسكربت بيخرج بـ ١، ولينك شغال بيعدّي من أول محاولة بصف واحد. والسكربت كله لسه بيرجّع ٠ لما كله شغال.`, sol: R`~~~powershell
+# الإضافة على check-site.ps1 بتاع التمرين اللي فات
+param([string]$TargetsFile = (Join-Path $PSScriptRoot 'targets.txt'), [int]$TimeoutSec = 5, [int]$Tries = 3, [int]$WaitSec = 2, [string]$CsvLog = (Join-Path $PSScriptRoot 'checks.csv'))
+$csvArgs = @{ Encoding = 'utf8'; Append = $true }
+if ($PSVersionTable.PSEdition -eq 'Desktop') { $csvArgs.NoTypeInformation = $true }
+function Test-Once([string]$t) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    # ... نفس فحص اللينك أو البورت من التمرين اللي فات، بيحط $code و $ok
+    [pscustomobject]@{ Time = (Get-Date).ToString('HH:mm:ss.fff'); Target = $t; Code = $code; Ms = $sw.ElapsedMilliseconds; Ok = $ok }
+}
+foreach ($t in $targets) {
+    for ($i = 1; $i -le $Tries; $i++) {
+        $r = Test-Once $t
+        $r | Select-Object Time, Target, Code, Ms | Export-Csv -Path $CsvLog @csvArgs
+        if ($r.Ok) { break }
+        if ($i -lt $Tries) { Start-Sleep -Seconds $WaitSec }
+    }
+    if ($r.Ok) { 'UP    {0}  {1}  {2} ms' -f $r.Code, $t, $r.Ms }
+    else { $down++; Write-Host ('DOWN  {0}  {1}  (after {2} tries)' -f $r.Code, $t, $Tries) -ForegroundColor Red }
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ /broken في سيرفر التجربة بيرجّع 500)
+DOWN  500  http://127.0.0.1:43001/broken  (after 3 tries)
+exit 1      (خد 4.2 ثانية: 3 محاولات وبينهم ثانيتين مرتين)
+
+checks.csv:
+14:31:02.118  http://127.0.0.1:43001/broken  500
+14:31:04.140  http://127.0.0.1:43001/broken  500
+14:31:06.157  http://127.0.0.1:43001/broken  500
+
+لينك شغال:
+UP    200  http://127.0.0.1:43001/  12 ms
+exit 0      (صف واحد في checks.csv)
+~~~
+
+**ليه بيشتغل:** الـ [[for]] بيحاول لحد [[$Tries]] مرة، و [[break]] أول ما ينجح، فاللينك الشغال صف واحد. الانتظار [[if ($i -lt $Tries)]] بيحصل بين المحاولات بس مش بعد الأخيرة، فـ ٣ محاولات = انتظارين = حوالي ٤ ثواني (اتقاس ٤.٢). كل محاولة بتتكتب في الـ CSV **قبل** القرار، فحتى المحاولات الفاشلة اللي بعدها نجاح بتبان (مفيدة تعرف لو الموقع «بيرعش»). و [[Select-Object]] قبل [[Export-Csv]] بيشيل عمود [[Ok]] الداخلي من الملف.
+
+**الغلطة الشائعة:** تحسب الهدف DOWN لو **أي** محاولة فشلت: ده عكس الهدف من إعادة المحاولة، وهيبعتلك إنذار على كل تقطيعة ثانية في الواي فاي.` },
           ],
           flag: "script",
           deep: {
@@ -1856,9 +3063,103 @@ foreach ($dir in Get-ChildItem $Source -Directory) {
 }`,
           try: R`اعمل فولدر projects فيه shop و blog (فيهم ملفات) و empty (فاضي)، وشغّله بـ [[-Source .\projects -Dest .\out]]، وافتح واحد من الـ zips واتأكد إن الملفات على طول جواه.`,
           practice: [
-            { lvl: 'سريع', t: R`شغّله على فولدر فيه ٣ مشاريع ومنهم واحد فاضي.`, done: R`بيطبع سطرين [[OK]] وسطر [[SKIP ... (empty)]] بالأصفر، و [[(Get-ChildItem .\out\*.zip).Count]] بيطبع ٢.` },
-            { lvl: 'تطبيق', t: R`ضيف [[-OlderThanDays]]: اضغط بس المشاريع النايمة، اللي أحدث ملف فيها ([[Sort-Object LastWriteTime]] على ملفاتها) أقدم من عدد الأيام ده.`, done: R`فولدر خليت تواريخ ملفاته من ٤٠ يوم بـ [[LastWriteTime]] بيتضغط بـ [[-OlderThanDays 30]]، والفولدر اللي فيه ملف اتعدّل النهارده بيطبع [[SKIP]] ومعاه السبب.` },
-            { lvl: 'تحدي', t: R`ضيف [[-RemoveSource]] و [[SupportsShouldProcess]]: بعد ضغط كل فولدر افتح الـ zip وقارن عدد الملفات جواه بعدد ملفات الفولدر، وامسح الفولدر بس لو العددين زي بعض.`, done: R`مع [[-WhatIf]] مفيش فولدر اتمسح ولا zip اتعمل. ومن غيرها الفولدرات اللي اتضغطت صح بس هي اللي اتمسحت، وكل zip فيه نفس عدد ملفات فولدره، والفولدر الفاضي لسه موجود.` },
+            { lvl: 'سريع', t: R`شغّله على فولدر فيه ٣ مشاريع ومنهم واحد فاضي.`, done: R`بيطبع سطرين [[OK]] وسطر [[SKIP ... (empty)]] بالأصفر، و [[(Get-ChildItem .\out\*.zip).Count]] بيطبع ٢.`, sol: R`~~~powershell
+# projects فيه shop (ملفين) و blog (ملف) و empty (فاضي)
+.\zip-folders.ps1 -Source .\projects -Dest .\out
+(Get-ChildItem .\out\*.zip).Count
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ سطر SKIP بالأصفر)
+OK    blog -> .\out\blog_2026-12-23.zip (0.1 KB)
+SKIP  empty (empty)
+OK    shop -> .\out\shop_2026-12-23.zip (0.2 KB)
+2
+~~~
+
+**ليه بيشتغل:** [[Get-ChildItem $dir.FullName -Recurse -File | Select-Object -First 1]] بيدوّر على أول ملف بس ويقف (مش بيعدّ كل الملفات)، ولو مالقاش حاجة يبقى الفولدر فاضي (حتى لو جواه فولدرات فاضية). [[continue]] بيعدّي للفولدر اللي بعده. [[-Dest .\out]] مهم: الافتراضي [[$HOME\zips]] في فولدر اليوزر.
+
+**الغلطة الشائعة:** تسيب [[Compress-Archive]] يتعامل مع الفولدر الفاضي: بيطلع error إن المسار مفيهوش ملفات، و [[$ErrorActionPreference = "Stop"]] هيوقف السكربت كله عند أول فولدر فاضي بدل ما يكمّل الباقي.` },
+            { lvl: 'تطبيق', t: R`ضيف [[-OlderThanDays]]: اضغط بس المشاريع النايمة، اللي أحدث ملف فيها ([[Sort-Object LastWriteTime]] على ملفاتها) أقدم من عدد الأيام ده.`, done: R`فولدر خليت تواريخ ملفاته من ٤٠ يوم بـ [[LastWriteTime]] بيتضغط بـ [[-OlderThanDays 30]]، والفولدر اللي فيه ملف اتعدّل النهارده بيطبع [[SKIP]] ومعاه السبب.`, sol: R`~~~powershell
+# الإضافة في zip-folders.ps1
+param([Parameter(Mandatory)][string]$Source, [string]$Dest = (Join-Path $HOME "zips"), [int]$OlderThanDays = 0)
+# ... جوه الـ foreach بعد فحص الفاضي:
+    $files = @(Get-ChildItem $dir.FullName -Recurse -File)
+    $newest = $files | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    $age = [int]((Get-Date) - $newest.LastWriteTime).TotalDays
+    if ($OlderThanDays -and $age -lt $OlderThanDays) {
+        Write-Host "SKIP  $($dir.Name) (newest file $($newest.Name) is $age days old)" -ForegroundColor Yellow
+        continue
+    }
+~~~
+
+~~~powershell
+Get-ChildItem .\projects\shop -Recurse -File | ForEach-Object { $_.LastWriteTime = (Get-Date).AddDays(-40) }
+.\zip-folders.ps1 -Source .\projects -Dest .\out2 -OlderThanDays 30
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+SKIP  blog (newest file index.html is 0 days old)
+SKIP  empty (empty)
+OK    shop (2 files, newest 40 days old)
+~~~
+
+**ليه بيشتغل:** المشروع «نايم» لو **أحدث** ملف فيه قديم، فبنرتّب الملفات من الأحدث وناخد الأول. [[(Get-Date) - $newest.LastWriteTime]] بيدّي [[TimeSpan]]، و [[.TotalDays]] عدد الأيام بكسور فبنقرّبه بـ [[[int]]]. [[shop]] كل ملفاته اتعملها ٤٠ يوم بـ [[LastWriteTime]] فاتضغط، و [[blog]] فيه ملف النهارده فاتعدّى ومعاه اسم الملف السبب. و [[if ($OlderThanDays -and ...)]]: لو مبعتّش الـ parameter (٠) الشرط مش بيشتغل والسكربت بيضغط كله زي الأول.
+
+**الغلطة الشائعة:** تبص على [[LastWriteTime]] بتاع الفولدر نفسه: ده بيتغيّر بس لما ملف يتضاف أو يتمسح جواه مباشرة، مش لما تعدّل ملف جوه فولدر فرعي.` },
+            { lvl: 'تحدي', t: R`ضيف [[-RemoveSource]] و [[SupportsShouldProcess]]: بعد ضغط كل فولدر افتح الـ zip وقارن عدد الملفات جواه بعدد ملفات الفولدر، وامسح الفولدر بس لو العددين زي بعض.`, done: R`مع [[-WhatIf]] مفيش فولدر اتمسح ولا zip اتعمل. ومن غيرها الفولدرات اللي اتضغطت صح بس هي اللي اتمسحت، وكل zip فيه نفس عدد ملفات فولدره، والفولدر الفاضي لسه موجود.`, sol: R`~~~powershell
+# zip-folders.ps1 كامل بالمسح الآمن
+[CmdletBinding(SupportsShouldProcess)]
+param(
+    [Parameter(Mandatory)][string]$Source,
+    [string]$Dest = (Join-Path $HOME "zips"),
+    [int]$OlderThanDays = 0,
+    [switch]$RemoveSource
+)
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (-not $WhatIfPreference) { New-Item -ItemType Directory $Dest -Force | Out-Null }
+$destFull = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Dest)   # مسار كامل: .NET مبيعرفش $PWD
+$stamp = Get-Date -Format "yyyy-MM-dd"
+foreach ($dir in Get-ChildItem $Source -Directory) {
+    $files = @(Get-ChildItem $dir.FullName -Recurse -File)
+    if (-not $files) { Write-Host "SKIP  $($dir.Name) (empty)" -ForegroundColor Yellow; continue }
+    $newest = $files | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    $age = [int]((Get-Date) - $newest.LastWriteTime).TotalDays
+    if ($OlderThanDays -and $age -lt $OlderThanDays) { Write-Host "SKIP  $($dir.Name) (newest file $($newest.Name) is $age days old)" -ForegroundColor Yellow; continue }
+    $zip = Join-Path $destFull "$($dir.Name)_$stamp.zip"
+    if (-not $PSCmdlet.ShouldProcess($dir.FullName, "Zip to $zip$(if ($RemoveSource) { ' and remove the folder' })")) { continue }
+    Compress-Archive -Path (Join-Path $dir.FullName "*") -DestinationPath $zip -Force
+    $a = [System.IO.Compression.ZipFile]::OpenRead($zip)
+    try { $inZip = @($a.Entries | Where-Object { $_.Name -ne '' }).Count } finally { $a.Dispose() }
+    Write-Host "OK    $($dir.Name) ($inZip files, newest $age days old)"
+    if ($RemoveSource) {
+        if ($inZip -eq $files.Count) { Remove-Item -LiteralPath $dir.FullName -Recurse; Write-Host "      removed $($dir.Name)" }
+        else { Write-Warning "$($dir.Name): zip has $inZip files, folder has $($files.Count); folder kept" }
+    }
+}
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+بـ -WhatIf:
+What if: Performing the operation "Zip to C:\Users\student\lab\out3\blog_2026-12-23.zip and remove the folder" on target "C:\Users\student\lab\projects\blog".
+SKIP  empty (empty)
+What if: Performing the operation "Zip to C:\Users\student\lab\out3\shop_2026-12-23.zip and remove the folder" on target "C:\Users\student\lab\projects\shop".
+out3 موجود: False، والفولدرات: blog,empty,shop
+
+من غير -WhatIf:
+OK    blog (1 files, newest 0 days old)
+      removed blog
+SKIP  empty (empty)
+OK    shop (2 files, newest 40 days old)
+      removed shop
+الفولدرات الباقية: empty، والـ zips: blog_2026-12-23.zip,shop_2026-12-23.zip
+~~~
+
+**ليه بيشتغل:** سؤال واحد [[$PSCmdlet.ShouldProcess]] قبل الضغط والمسح الاتنين، فمع [[-WhatIf]] بيطبع سطر لكل فولدر و [[continue]] من غير ما يضغط ولا يمسح. حتى [[New-Item]] بتاع فولدر الـ zips اتعدّى بـ [[if (-not $WhatIfPreference)]]، فـ [[out3]] ماتعملش. المسح بيحصل بس لو عدد الملفات جوه الـ zip = عدد ملفات الفولدر، ولو مختلف تحذير والفولدر بيفضل. والفولدر الفاضي اتعدّى قبل أي حاجة، فلسه موجود.
+
+**المشكلة اللي ظهرت في أول تشغيل:** من غير [[$destFull]]، [[OpenRead]] طلّع [[Could not find a part of the path 'C:\Users\student\scripts\out3\blog_2026-12-23.zip']]: الـ zip اتعمل في [[.\out3]] جوه الفولدر اللي انت واقف فيه، لكن [[OpenRead]] دوّر عليه في فولدر تاني. السبب إن دوال .NET بتحسب المسار النسبي من [[[Environment]::CurrentDirectory]] (الفولدر اللي pwsh اتفتح فيه)، مش من [[$PWD]] بتاع PowerShell، و [[cd]] بيغيّر التاني بس (اتأكدنا: [[$PWD]] = فولدر التجربة و [[[Environment]::CurrentDirectory]] لأ). [[GetUnresolvedProviderPathFromPSPath]] بيحوّل [[.\out3]] لمسار كامل من غير ما يشترط إنه موجود (عكس [[Resolve-Path]]).
+
+**الغلطة الشائعة:** تمسح الفولدر لمجرد إن [[Compress-Archive]] ماطلّعش error: ملف مفتوح في برنامج تاني ساعات بيتعدّى بتحذير بس، والـ zip بيطلع ناقص.` },
           ],
           flag: "script",
           deep: {
@@ -2100,9 +3401,114 @@ Write-Host "Created $dir" -ForegroundColor Green
 if (Get-Command code -ErrorAction SilentlyContinue) { code . }`,
           try: R`شغّله بـ [[-Name my-shop -Root .]] في فولدر تجربة، وبعدين بـ [[-Name "My Shop"]]، وبعدين بنفس الاسم تاني، وبعدين [[-Name site -Type static]]. وبعدين زوّد ملف .editorconfig.`,
           practice: [
-            { lvl: 'سريع', t: R`جرّب [[-Name "My Shop"]] وبعدين [[-Name MyShop]].`, done: R`الأولى بترفض برسالة فيها [[does not match the "^[a-z0-9-]+$" pattern]]. والتانية بتعدّي، لأن [[ValidatePattern]] مبيفرّقش بين الحروف الكبيرة والصغيرة. وبعد ما تكتب [[(?-i)]] في أول الـ pattern، [[MyShop]] بيترفض هو كمان.` },
-            { lvl: 'تطبيق', t: R`ضيف switch اسمه [[-NoGit]] بيعدّي خطوات git، وخلي السكربت يكتب ملف [[.editorconfig]] مع الملفات التانية.`, done: R`مع [[-NoGit]] [[Test-Path .git]] جوه المشروع بيطبع False والسكربت لسه بيطبع [[Created]]. ومن غيرها [[git log --oneline]] فيه commit واحد، و [[git ls-files]] فيه [[.editorconfig]].` },
-            { lvl: 'تحدي', t: R`لو أي خطوة وقعت بعد ما الفولدر اتعمل، السكربت يمسح الفولدر اللي اتعمل نصه ([[try]]/[[catch]] و [[Remove-Item -Recurse]]) عشان تقدر تعيد التشغيل. جرّبه بإنك تشيل فولدر git من [[$env:PATH]] في الجلسة دي بس.`, done: R`التشغيلة اللي git فيها مش موجود بتطبع الخطأ، و [[Test-Path]] على فولدر المشروع بيطبع False. وفي نافذة جديدة (PATH رجع) نفس الأمر بالظبط بيشتغل ومبيقولش [[Folder already exists]].` },
+            { lvl: 'سريع', t: R`جرّب [[-Name "My Shop"]] وبعدين [[-Name MyShop]].`, done: R`الأولى بترفض برسالة فيها [[does not match the "^[a-z0-9-]+$" pattern]]. والتانية بتعدّي، لأن [[ValidatePattern]] مبيفرّقش بين الحروف الكبيرة والصغيرة. وبعد ما تكتب [[(?-i)]] في أول الـ pattern، [[MyShop]] بيترفض هو كمان.`, sol: R`~~~powershell
+.\new-project.ps1 -Name "My Shop" -Root .\p
+.\new-project.ps1 -Name MyShop -Root .\p -Type static -NoGit
+~~~
+
+~~~text الناتج (7.7 و 5.1؛ code كان function بديلة بتطبع بس)
+Cannot validate argument on parameter 'Name'. The argument "My Shop" does not match the "^[a-z0-9-]+$" pattern. Supply an argument that matches "^[a-z0-9-]+$" and try the command again.
+Created .\p\MyShop
+FAKE code .\p\MyShop
+~~~
+
+~~~powershell
+# بعد ما الـ pattern بقى '(?-i)^[a-z0-9-]+$'
+.\new-project.ps1 -Name MyShop2 -Root .\p
+~~~
+
+~~~text الناتج
+Cannot validate argument on parameter 'Name'. The argument "MyShop2" does not match the "(?-i)^[a-z0-9-]+$" pattern. Supply an argument that matches "(?-i)^[a-z0-9-]+$" and try the command again.
+~~~
+
+**ليه كده:** [[ValidatePattern]] بيستخدم regex مش حساس للحروف افتراضيًا (زي [[-match]])، فـ [[[a-z]]] بيقبل [[M]] و [[S]]. المسافة في [[My Shop]] مش في [[[a-z0-9-]]] خالص، فاترفضت في الحالتين. [[(?-i)]] في أول الـ pattern بيقفل «تجاهل الحروف» للـ regex ده، فالكابيتال بقى مرفوض. الرفض بيحصل قبل أي سطر في السكربت، فمفيش فولدر اتعمل.
+
+**ليه [[code]] كان بديل:** آخر سطر في السكربت بيفتح VS Code على المشروع. في التجربة [[code]] كان function في نفس الجلسة بتطبع سطر بس ([[(Get-Command code).CommandType]] = [[Function]])، عشان ميفتحش نافذة.
+
+**الغلطة الشائعة:** اسم مشروع بحروف كابيتال: npm بيرفض أسامي packages فيها كابيتال، و Linux بيفرق بين [[MyShop]] و [[myshop]] في المسارات، فالمشروع هيتكسر لما يتنقل.` },
+            { lvl: 'تطبيق', t: R`ضيف switch اسمه [[-NoGit]] بيعدّي خطوات git، وخلي السكربت يكتب ملف [[.editorconfig]] مع الملفات التانية.`, done: R`مع [[-NoGit]] [[Test-Path .git]] جوه المشروع بيطبع False والسكربت لسه بيطبع [[Created]]. ومن غيرها [[git log --oneline]] فيه commit واحد، و [[git ls-files]] فيه [[.editorconfig]].`, sol: R`~~~powershell
+# الإضافات في new-project.ps1
+param(
+    # ... نفس الـ parameters
+    [switch]$NoGit
+)
+# ... بعد .env.example:
+Set-Content .editorconfig "root = true$__btn$__btn[*]$__btnindent_style = space$__btnindent_size = 2$__btnend_of_line = lf$__btninsert_final_newline = true" -Encoding utf8
+# ...
+if (-not $NoGit) {
+    git init -q
+    git add -A
+    git commit -q -m "chore: initial project structure"
+    if ($LASTEXITCODE -ne 0) { throw "git commit failed (is user.name/user.email set?)" }
+}
+~~~
+
+~~~powershell
+.\new-project.ps1 -Name shop-a -Root .\p -NoGit
+Test-Path .\p\shop-a\.git
+.\new-project.ps1 -Name shop-b -Root .\p
+git -C .\p\shop-b log --oneline
+git -C .\p\shop-b ls-files
+~~~
+
+~~~text الناتج (7.7 و 5.1)
+Created .\p\shop-a
+False
+warning: in the working copy of '.editorconfig', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+Created .\p\shop-b
+3f9c2a1 chore: initial project structure
+.editorconfig
+.env.example
+.gitignore
+README.md
+package.json
+src/index.js
+~~~
+
+**ليه بيشتغل:** [[[switch]$NoGit]] قيمته [[$false]] لو مااتبعتش، فالخطوات بتاعة git بتشتغل زي الأول، ومع [[-NoGit]] الـ [[if]] كله بيتعدّى. [[git -C <folder>]] بيشغّل git كأنك واقف في الفولدر ده من غير [[cd]].
+
+**التحذيرات:** [[$__btn]] في PowerShell = LF بس، و git على ويندوز بإعداد [[core.autocrlf=true]] بيقولك إنه هيحوّلها CRLF. مش error، والـ commit اتعمل. لو عايز LF دايمًا في المشروع، ضيف [[.gitattributes]] فيه [[* text=auto eol=lf]].
+
+**الغلطة الشائعة:** [[-NoGit:$false]] تفتكره زي [[-NoGit]]: الشكل ده بيبعت القيمة [[$false]] صراحة، فـ git هيشتغل.` },
+            { lvl: 'تحدي', t: R`لو أي خطوة وقعت بعد ما الفولدر اتعمل، السكربت يمسح الفولدر اللي اتعمل نصه ([[try]]/[[catch]] و [[Remove-Item -Recurse]]) عشان تقدر تعيد التشغيل. جرّبه بإنك تشيل فولدر git من [[$env:PATH]] في الجلسة دي بس.`, done: R`التشغيلة اللي git فيها مش موجود بتطبع الخطأ، و [[Test-Path]] على فولدر المشروع بيطبع False. وفي نافذة جديدة (PATH رجع) نفس الأمر بالظبط بيشتغل ومبيقولش [[Folder already exists]].`, sol: R`~~~powershell
+# الجزء المحمي في new-project.ps1
+New-Item -ItemType Directory (Join-Path $dir "src") -Force | Out-Null
+try {
+    Push-Location $dir
+    # ... كل خطوات الملفات و npm و git زي ما هي
+} catch {
+    Pop-Location
+    Remove-Item -LiteralPath $dir -Recurse -Force
+    throw "Setup failed, removed $dir. Reason: $($_.Exception.Message)"
+}
+Pop-Location
+Write-Host "Created $dir" -ForegroundColor Green
+~~~
+
+~~~powershell
+$env:PATH = ($env:PATH -split ';' | Where-Object { -not (Test-Path (Join-Path $_ 'git.exe')) }) -join ';'
+.\new-project.ps1 -Name shop-c -Root .\p
+Test-Path .\p\shop-c
+# نافذة جديدة (أو رجّع PATH):
+.\new-project.ps1 -Name shop-c -Root .\p
+~~~
+
+~~~text الناتج (7.7)
+Setup failed, removed .\p\shop-c. Reason: The term 'git' is not recognized as a name of a cmdlet, function, script file, or executable program.
+Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+False
+Created .\p\shop-c
+~~~
+
+**ليه بيشتغل:** [[$ErrorActionPreference = "Stop"]] بيخلي «git مش موجود» error بيوقف، فبيروح للـ [[catch]] بعد ما الملفات و [[npm init]] اتعملوا. الـ catch بيرجع برّه الفولدر الأول ([[Pop-Location]]: ويندوز مبيسمحش تمسح فولدر انت واقف جواه)، ويمسحه كله، ويرمي error جديد فيه السبب الأصلي. بعدها [[Test-Path]] = [[False]]، فلما PATH رجع نفس الأمر اشتغل من غير [[Folder already exists]]. في 5.1 نفس الشيء والرسالة [[is not recognized as the name of a cmdlet, function, script file, or operable program.]]
+
+**ليه [[Push-Location]] بدل [[Set-Location]]:** السكربت الأصلي كان بيعمل [[Set-Location $dir]] ويسيبك جوه المشروع، فلو اتنادى بـ [[.\]] الترمنال بتاعك بيفضل واقف جوه. [[Push]]/[[Pop]] بيرجّعك مكانك في الحالتين.
+
+**تغيير PATH:** في الجلسة دي بس (متغير [[$env:]])، وبيرجع لوحده في أي نافذة جديدة.
+
+**الغلطة الشائعة:** [[Remove-Item $dir -Recurse]] من غير [[-LiteralPath]]: لو اسم المشروع فيه [[[]]] (ممنوع هنا بالـ pattern، بس في سكربت تاني ممكن)، هيتفهم wildcard وممكن يمسح فولدر تاني.` },
           ],
           flag: "script",
           deep: {
