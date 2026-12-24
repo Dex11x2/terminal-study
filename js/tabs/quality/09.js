@@ -807,6 +807,279 @@ for (const [name, f] of [["old", old], ["new", now]])
 const sorted = (a, b) => [...a].sort().join() === [...b].sort().join();
 console.log("order", sorted([2, 1, 0], [0, 1, 2]), [2, 1, 0].join() === [0, 1, 2].join());`, expect: [R`old ["","s","statu"] true`, R`new [] true`, R`order true false`] },
           ],
+        },
+        {
+          cmd: "الصورة بايظة والصفحة سليمة",
+          title: R`السكرين شوت الأوتوماتيك طالع مقصوص: قيس قبل ما تلمس الـ CSS`,
+          pre: ["quality/الضغطة راحت لعنصر تاني", { to: "css/iframe sandbox و allow", why: R`[[sandbox]] بيمنع إيه، وليه مش هنشيله عشان صورة` }],
+          learn: R`تعرف برقمين الصورة المقصوصة سببها الصفحة ولا المتصفح الأوتوماتيك، في حالتين مشهورتين: iframe على شاشة مكبّرة، وصورة موبايل من سطر الأوامر.`,
+          out: R`صفحة سليمة، وصورتين غلط ليها: واحدة الكلام مختفي منها، وواحدة مقصوصة من اليمين. وبعدها نفس الصفحة متصوّرة صح، من غير ولا تعديل في الـ CSS.`,
+          desc: R`سكربت بيصوّر الصفحات كل ليلة. طلّع صورة فيها كارت الفاتورة فاضي، وصورة تانية المفروض عرض موبايل 400 والكلام فيها مقصوص. أول رد فعل: نزوّد [[padding]] ونظبط العرض لحد ما الصورة تتعدل.
+
+كان هيبوّظ الصفحة عند الناس، لأن الصفحة عندهم سليمة. الغلط في **الظروف اللي الأداة رسمت فيها الصفحة**: عرض تاني غير اللي انت طالبه. وده بيتعرف برقم واحد: [[innerWidth]] من جوه الصفحة.`,
+          example: R`SCALE=1.25 node shot.mjs
+SCALE=1 node shot.mjs
+chrome --headless=new --window-size=400,600 --dump-dom "file:///C:/lab/card.html"
+chrome --headless=new --window-size=600,300 --screenshot=C:/lab/wrapped.png "file:///C:/lab/narrow.html"`,
+          try: R`في أي سكربت تصوير عندك، اطبع [[innerWidth]] من جوه الصفحة قبل الصورة. هو نفس الرقم اللي انت طالبه؟ ولو فيه iframe، اطبعه من جواه كمان.`,
+          deep: {
+            why: R`الصورة شكلها دليل قاطع، فمحدش بيشك فيها. وبتعدّل في CSS سليم عشان ترضي الأداة، والناس هي اللي بتدفع.`,
+            how: R`الصفحة بتترسم على **عرض**، والصورة بتتاخد بـ **مقاس**. المفروض يبقوا زي بعض، وفيه حالتين بيفترقوا:
+
+- **iframe معزول:** [[sandbox]] من غير [[allow-same-origin]] بيخلّي Chrome يشغّل الـ iframe في process لوحده. الأداة بتقلّد شاشة تكبيرها ١، والتقليد بيوصل للصفحة، والـ process التاني بيفضل حاسب بتكبير الجهاز.
+- **شباك ضيق:** Chrome مبيصغّرش الشباك عن حوالي 500. فلما تطلب 400، الصفحة بتترسم على 504 والصورة بتتقص على 400.`,
+            when: R`أي مرة الصورة الأوتوماتيك غير اللي في متصفحك. وقبل ما تعتمد على صور كمرجع مقارنة ([[toHaveScreenshot]]).`,
+            mistakes: R`تعدّل الـ CSS عشان الصورة. تصدّق مقاس ملف الصورة: 400 بكسل عرض مش معناها إن الصفحة اترسمت على 400. تشيل [[sandbox]] من الـ iframe عشان الصورة تظبط، وده كان بيحميك. وتقيس من برّه الـ iframe بس: المكان والمقاس من برّه سليمين.`
+          },
+          teach: R`## المعمل
+
+~~~html card.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<style>
+  body { margin: 0; font: 20px system-ui; background: #f1f5f9; }
+  h1 { margin: 0; padding: 16px; font-size: 20px; color: #fff; background: #0f766e; }
+  p { margin: 0; padding: 16px; }
+</style>
+</head>
+<body>
+<h1>فاتورة رقم 41</h1>
+<p>عرض الصفحة: <b></b></p>
+<script>
+const show = () => { document.querySelector("b").textContent = innerWidth + "px"; };
+addEventListener("resize", show);
+show();
+</script>
+</body>
+</html>
+~~~
+
+~~~html page.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><style>
+  body { margin: 0; padding: 20px; background: #fff; }
+  iframe { display: block; width: 1240px; height: 260px; border: 0; }
+</style></head>
+<body><iframe id="f" sandbox="allow-scripts" src="card.html"></iframe></body>
+</html>
+~~~
+
+الكارت بيكتب عرضه بنفسه، فالصورة هتقولنا الرقم.
+
+~~~js shot.mjs
+import { chromium } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+
+const args = process.env.SCALE ? [$__bt--force-device-scale-factor=$__{process.env.SCALE}$__bt] : [];
+const browser = await chromium.launch({ channel: "chrome", args });
+const page = await browser.newPage({ viewport: { width: 1280, height: 320 } });
+await page.goto(pathToFileURL("page.html").href);
+
+const box = await page.locator("iframe").evaluate((el) => el.getBoundingClientRect().toJSON());
+const inside = await page.frames()[1].evaluate(() => innerWidth);
+console.log("iframe on the page:", box.width, "from x =", box.x);
+console.log("width inside it:   ", inside);
+console.log("ratio:             ", inside / box.width);
+
+await page.screenshot({ path: $__btshot-$__{process.env.SCALE ?? "auto"}.png$__bt });
+await browser.close();
+~~~
+
+[[--force-device-scale-factor=1.25]] بيقول للمتصفح «الشاشة دي مكبّرة 125%»، زي إعداد Display scale في ويندوز. كده نعمل الحالة على أي جهاز.
+
+---
+
+## الحالة ١: الكارت فاضي
+
+الصورة على 1.25: الشريط الأخضر موجود، والكلام كله مختفي. وعلى 1 كله ظاهر.
+
+الترتيب ده بيضيّق من برّه لجوه:
+
+**١. مكان الـ iframe نفسه سليم؟** آه: عرضه 1240 وبيبدأ من 20. يبقى CSS الصفحة برّه الموضوع.
+
+**٢. واللي جواه شايف عرض كام؟**
+
+~~~text SCALE=1.25 node shot.mjs
+iframe on the page: 1240 from x = 20
+width inside it:    1550
+ratio:              1.25
+~~~
+
+اللي جوه اترسم على 1550 في مكان عرضه 1240. الصفحة عربي، فالكلام بيبدأ من اليمين، يعني من عند بكسل 1550، **برّه** الجزء الباين. صفحة إنجليزي كانت هتبان سليمة تقريبًا، فالغلطة بتستخبى.
+
+**٣. النسبة رقم معروف؟** 1550 ÷ 1240 = **1.25** بالظبط. ده رقم تكبير الشاشة، مش غلطة CSS. غلطات الـ CSS مبتطلعش نسب نضيفة كده.
+
+**٤. أكّد من غير الأداة:** نفس التكبير، بـ Chrome نفسه من غير Playwright:
+
+~~~bash
+chrome --headless=new --force-device-scale-factor=1.25 --window-size=1280,320 \
+  --screenshot=C:/lab/real.png "file:///C:/lab/page.html"
+~~~
+
+الصورة طلعت سليمة، والكارت كاتب [[1240px]]. يبقى اليوزر اللي شاشته 125% مش عنده مشكلة، والعيب في التقليد.
+
+جرّبنا نغيّر حاجة واحدة كل مرة، والنتيجة:
+
+| الـ iframe | تكبير المتصفح | تكبير الصفحة المقلّدة | العرض جواه |
+|---|---|---|---|
+| [[sandbox="allow-scripts"]] | 1.25 | 1 | **1550** |
+| نفسه + [[allow-same-origin]] | 1.25 | 1 | 1240 |
+| من غير [[sandbox]] | 1.25 | 1 | 1240 |
+| [[sandbox="allow-scripts"]] | 1.25 | 1.25 | 1240 |
+| [[sandbox="allow-scripts"]] | 1 | 1 | 1240 |
+
+يعني محتاج الاتنين مع بعض: iframe معزول، وتكبيرين مختلفين.
+
+### التصليح
+
+خلّي الرقمين زي بعض، وثبّتهم بإيدك بدل ما الجهاز يقرر:
+
+~~~js
+const browser = await chromium.launch({ channel: "chrome", args: ["--force-device-scale-factor=1"] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 320 }, deviceScaleFactor: 1 });
+~~~
+
+**اللي اترفض:** تعديل الـ CSS (هيبوّظ الصفحة عند الناس). و [[allow-same-origin]] «عشان الصورة»: مع [[allow-scripts]] الاتنين سوا على صفحة من نفس الموقع، اللي جوه يقدر يوصل لصفحتك ويشيل الـ [[sandbox]] نفسه.
+
+---
+
+## الحالة ٢: موبايل مقصوص
+
+~~~bash
+chrome --headless=new --window-size=400,300 --screenshot=C:/lab/narrow.png "file:///C:/lab/card.html"
+~~~
+
+الصورة طلعت 400 بكسل فعلًا، ومقصوصة من اليمين. والكارت كاتب جواها: **504px**. القياس على كذا عرض، بـ [[--dump-dom]] (بيطبع الصفحة بعد ما الـ JavaScript يشتغل):
+
+~~~text ويندوز، Chrome 159
+--window-size=400   عرض الصفحة: 504px
+--window-size=480   عرض الصفحة: 504px
+--window-size=520   عرض الصفحة: 504px
+--window-size=600   عرض الصفحة: 582px
+--window-size=1280  عرض الصفحة: 1262px
+~~~
+
+حاجتين هنا: فيه حد أدنى حوالي 500 (بيتغيّر شوية بين الأجهزة)، و [[--window-size]] مقاس **الشباك** مش الصفحة، فحتى 1280 مطلعتش 1280.
+
+### التصليح: iframe بيعمل العرض
+
+~~~html narrow.html
+<!doctype html>
+<meta charset="utf-8">
+<style>body { margin: 0; } iframe { display: block; width: 400px; height: 300px; border: 0; }</style>
+<iframe src="card.html"></iframe>
+~~~
+
+~~~bash
+chrome --headless=new --window-size=600,300 --screenshot=C:/lab/wrapped.png "file:///C:/lab/narrow.html"
+~~~
+
+الشباك واسع، والصفحة جوه iframe عرضه 400، فالـ layout والـ media queries شغالين على 400 حقيقي. والكارت كاتب [[400px]].
+
+ولو عندك Playwright أصلًا، مش محتاج اللفة دي: [[newPage({ viewport: { width: 400, height: 300 } })]] طلّعت [[400px]] على طول، لأنه بيقلّد مقاس الصفحة مش الشباك. وكذلك وضع الأجهزة في DevTools.
+
+---
+
+## القاعدة
+
+| السؤال | الأمر | لو الإجابة غلط |
+|---|---|---|
+| الصفحة اترسمت على العرض اللي طلبته؟ | [[innerWidth]] من جوه | الأداة |
+| والـ iframe؟ | [[innerWidth]] من **جواه** قصاد عرضه من برّه | الأداة، وبص على النسبة |
+| متصفح حقيقي بنفس العرض بيعمل كده؟ | شوفها بإيدك | آه = الصفحة. لأ = الأداة |
+
+التالت هو الحكم. لو العيب موجود في متصفح حقيقي بنفس العرض، ساعتها بس افتح الـ CSS.`,
+          lines: [
+            R`المتصفح تكبيره 125% والصفحة مقلّدة على 1: الحالة البايظة. النسبة هتطلع 1.25.`,
+            R`الاتنين 1: النسبة 1 والصورة سليمة، من غير أي تعديل في الصفحة.`,
+            R`[[--dump-dom]] بيطبع الـ HTML بعد التشغيل، فتقرا العرض الحقيقي اللي الصفحة كتبته: 504 مش 400.`,
+            R`الحل من غير Playwright: شباك 600 وجواه iframe عرضه 400.`,
+          ],
+          sol: R`[[chrome]] هنا اسم مختصر. على ويندوز المسار الكامل [["/c/Program Files/Google/Chrome/Application/chrome.exe"]] في Git Bash، وزوّد [[--user-data-dir]] على فولدر مؤقت عشان ميدخلش في Chrome المفتوح عندك. ومسار الصورة لازم يبقى كامل.
+
+اتشغّل على Chrome 159 headless و Playwright 1.66.1 على ويندوز. على جهازنا (125%) الـ headless بدأ من تكبير 1 لوحده من غير العلم، فلو سكربتك سليم على جهاز وبايظ على جهاز، دوّر على الفرق ده الأول.`,
+          practice: [
+            { lvl: 'سريع', t: R`**احسبها قبل ما تشغّل:** iframe معزول عرضه 1240. هيشوف كام جواه لو تكبير المتصفح 1.5 والصفحة المقلّدة 1؟ ولو المتصفح 1 والصفحة [[deviceScaleFactor: 1.25]]؟ ولو 1.5 و 1.25؟`, done: R`تلات أرقام، والقاعدة في سطر.`, sol: R`~~~text الناتج من التشغيل
+1.5  و 1      1860
+1    و 1.25    992
+1.5  و 1.25   1488
+~~~
+
+القاعدة: العرض جواه = 1240 × (تكبير المتصفح ÷ تكبير الصفحة المقلّدة).
+
+التانية أهمهم: طلع **أصغر** من مكانه (992)، فالكارت بيترسم كأنه على شاشة أضيق، وممكن يقلب على شكل التابلت من غير ما حد يفهم ليه. وبتحصل لما تطلب صور «Retina» بـ [[deviceScaleFactor: 2]] والمتصفح لسه على 1.` },
+            { lvl: 'تطبيق', t: R`**حارس قبل الصورة:** دالة [[checkFrames(page)]] تلف على كل الـ iframes، وترمي error لو العرض من جوه غير العرض من برّه، والرسالة تقول النسبة. جرّبها على تكبير 1.25 و 1.`, done: R`وقفت على 1.25 برسالة فيها [[x1.25]]، وعدّت على 1.`, sol: R`~~~js guard.mjs
+import { chromium } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+
+// throws when a frame was laid out at another width than its box on the page
+export async function checkFrames(page) {
+  for (const frame of page.frames().slice(1)) {
+    const el = await frame.frameElement();
+    const box = await el.evaluate((e) => e.clientWidth);
+    const inside = await frame.evaluate(() => innerWidth);
+    if (Math.abs(inside - box) > 1) throw new Error($__bt$__{frame.url().split("/").pop()}: box $__{box}px, inside $__{inside}px (x$__{(inside / box).toFixed(2)}): the picture is wrong, not the page$__bt);
+  }
+}
+
+for (const scale of [1.25, 1]) {
+  const browser = await chromium.launch({ channel: "chrome", args: [$__bt--force-device-scale-factor=$__{scale}$__bt] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 320 } });
+  await page.goto(pathToFileURL("page.html").href);
+  try { await checkFrames(page); console.log(scale, "ok"); }
+  catch (e) { console.log(scale, e.message); }
+  await browser.close();
+}
+~~~
+
+~~~text node guard.mjs
+1.25 card.html: box 1240px, inside 1550px (x1.25): the picture is wrong, not the page
+1 ok
+~~~
+
+- [[page.frames()]] أولها الصفحة نفسها، فبنبدأ من بعدها. و [[frameElement()]] بيرجّع عنصر الـ [[<iframe>]] من برّه.
+- [[clientWidth]] من غير الإطار، عشان [[border]] الـ iframe ميعملش إنذار كداب. والسماحية بكسل عشان التقريب.
+- نادي عليها قبل كل [[screenshot]]: سكربت بيقف أحسن من مية صورة غلط محدش راجعها.` },
+            { lvl: 'تحدي', t: R`**من غير مكتبات:** سكربت Node ياخد مسار Chrome، وملف، وكام عرض ([[320 400 768]])، ويطلّع صورة لكل عرض بـ layout حقيقي. استخدم حيلة الـ iframe، وفولدر profile مؤقت يتمسح في الآخر.`, done: R`٣ صور، وفي كل واحدة الكارت كاتب نفس الرقم اللي في اسمها.`, sol: R`~~~js widths.mjs
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const [, , chrome, file, ...widths] = process.argv;
+const profile = fs.mkdtempSync(path.resolve("profile-"));
+for (const w of widths.map(Number)) {
+  const wrapper = path.resolve($__btwrap-$__{w}.html$__bt);
+  fs.writeFileSync(wrapper, $__bt<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{display:block;border:0}</style><iframe src="$__{path.basename(file)}" style="width:$__{w}px;height:600px"></iframe>$__bt);
+  const run = (...extra) => execFileSync(chrome, ["--headless=new", $__bt--user-data-dir=$__{profile}$__bt, $__bt--window-size=$__{w + 200},600$__bt, ...extra, pathToFileURL(wrapper).href], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  run($__bt--screenshot=$__{path.resolve($__bt$__{w}.png$__bt)}$__bt);
+  console.log(w, "->", $__bt$__{w}.png$__bt);
+  fs.unlinkSync(wrapper);
+}
+fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+~~~
+
+~~~text الناتج
+320 -> 320.png
+400 -> 400.png
+768 -> 768.png
+~~~
+
+فتحنا [[320.png]]: الكارت كاتب [[320px]]، والكلام كامل. وعلى يمينه مساحة بيضا، لأن الشباك أعرض من الـ iframe بـ 200.
+
+- [[execFileSync]] بياخد الأمر والـ arguments منفصلين، فمسار فيه مسافات ([[Program Files]]) مبيتكسرش.
+- صفحة الغلاف بتتكتب **جنب** الملف وانت واقف في فولدره، عشان [[src]] يوصله.
+- [[maxRetries]]: على ويندوز Chrome بيقفل ملفاته بعد لحظة، فالمسح من أول مرة ممكن يقع.` },
+          ],
+          ref: [
+            { t: "MDN: iframe sandbox", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox" },
+            { t: "Playwright: Emulation", url: "https://playwright.dev/docs/emulation" },
+            { t: "Chrome Headless mode", url: "https://developer.chrome.com/docs/chromium/headless" },
+          ],
         }
       ]
     },

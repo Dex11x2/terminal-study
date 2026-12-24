@@ -17179,6 +17179,11 @@
   "date": "2026-10-06",
   "on": "win11 Git Bash, vitest 5.0.3"
  },
+ "quality|الصورة بايظة والصفحة سليمة": {
+  "hash": "62c61a7372e0",
+  "date": "2026-12-24",
+  "on": "Chrome 159 headless + Playwright 1.66.1 على ويندوز"
+ },
  "quality|الضغطة راحت لعنصر تاني": {
   "hash": "b7e94f51277e",
   "date": "2026-12-24",
