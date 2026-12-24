@@ -38,3 +38,16 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
           DEPLOY_KEY=~/.ssh/deploy bash tools/deploy.sh site
+      # uploaded is not the same as served: ask the site itself, as a visitor would
+      - name: The site serves this version
+        env: { HAS: "${{ secrets.DEPLOY_HOST }}" }
+        run: |
+          if [ -z "$HAS" ]; then exit 0; fi
+          want=$(grep -m1 -o 'terminal-v[0-9]*' sw.js)
+          for i in $(seq 1 10); do
+            got=$(curl -s -m 20 "https://courses.learnup.cloud/sw.js?check=$GITHUB_RUN_ID-$i" | grep -m1 -o 'terminal-v[0-9]*' || true)
+            echo "try $i: want $want, the site says ${got:-nothing}"
+            [ "$got" = "$want" ] && exit 0
+            sleep 10
+          done
+          exit 1
