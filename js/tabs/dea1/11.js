@@ -3,8 +3,8 @@ MORE("dea1", [
       t: "كيف تتعلّم الألمانية (Deutsch lernen)",
       l: 2,
       pre: ["dea1/Wie sagt man das auf Deutsch?", "dea1/Hallo! Guten Tag!"],
-      n: R`هذه الوحدة عن **كيف** تتعلّم، لا عن **ماذا** تتعلّم فقط. هنا تعرض على زميل أن تتخاطبا بـ [[du]] وتردّ حين يعرضه عليك أحد، وتصحّح اسمك عند الموظف، وتقول هل هذا الأمر عادي في بلدك أم لا، وتوافق على حل أو ترفضه بأدب. وفي الدورة تطلب من أحد أن يصحّح لك، وتسأل عن كتب وتمارين إضافية، وتفهم شرح المعلّم وإعلانات الدورة والامتحان، وتسأل عن الأوراق بلغتك. ثم طرق تذاكر بها وحدك: قاموسك الشخصي، وبطاقات العبارات، والنقل باليد، والمدقق الإملائي، ورسم القاعدة واكتشافها بنفسك، وجمل الحفظ، والتوقّع قبل الاستماع، والتمسّك بالكلمات التي تعرفها، والفهم من شكل النص. وتنتهي الوحدة بتدريب Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 في موضوع الدورة والتعلّم.`,
-      goal: [R`تعرض التخاطب بـ [[du]] ([[Wollen wir uns duzen?]]) وتردّ على العرض، وتطلب من الموظف أن يناديك باسمك الصحيح ([[Mein Nachname ist …]])`, R`تقول هل هذا الأمر عادي في بلدك أم لا ([[Das ist in meinem Land nicht normal.]])، وتقترح حلًا وتوافق أو ترفض مع ذكر السبب`, R`تطلب التصحيح ومواد إضافية في الدورة، وتفهم شرح المعلّم البسيط وإعلانات الدورة والامتحان`, R`تسأل عن الأوراق بلغة أخرى، وتقول إن شخصًا سيترجم لك ([[Meine Tochter übersetzt für mich.]])`, R`تنقل إلى شخص آخر معنى لافتة أو موعد أو سعر بالعربية أو الألمانية (Mediation)، وتساعد صديقك، وتهدّئ موقفًا صعبًا`, R`تذاكر وحدك بـ ٩ طرق: قاموس شخصي، وبطاقات عبارات، ونقل باليد، ومدقق إملائي، ورسم القاعدة، واكتشافها، وجمل حفظ، وحركة، وتمارين لزملائك`, R`تفهم أكثر حين تستمع وتقرأ: تتوقّع، وتتمسّك بالجزر، وتأخذ الفكرة العامة من فيديو، وتستخدم شكل النص وكلمات الربط`, R`تحل Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 في موضوع الدورة`],
+      n: R`هذه الوحدة عن **كيف** تتعلّم، لا عن **ماذا** تتعلّم فقط. هنا تعرض على زميل أن تتخاطبا بـ [[du]] وتردّ حين يعرضه عليك أحد، وتصحّح اسمك عند الموظف، وتقول هل هذا الأمر عادي في بلدك أم لا، وتوافق على حل أو ترفضه بأدب. وفي الدورة تطلب من أحد أن يصحّح لك، وتسأل عن كتب وتمارين إضافية، وتفهم شرح المعلّم وإعلانات الدورة والامتحان، وتسأل عن الأوراق بلغتك. ثم طرق تتعلّم بها وحدك: قاموسك الشخصي، وبطاقات العبارات، والنقل باليد، والمدقق الإملائي، ورسم القاعدة واكتشافها بنفسك، وجمل الحفظ، والتوقّع قبل الاستماع، والتمسّك بالكلمات التي تعرفها، والفهم من شكل النص. وتنتهي الوحدة بتدريب Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 في موضوع الدورة والتعلّم.`,
+      goal: [R`تعرض التخاطب بـ [[du]] ([[Wollen wir uns duzen?]]) وتردّ على العرض، وتطلب من الموظف أن يناديك باسمك الصحيح ([[Mein Nachname ist …]])`, R`تقول هل هذا الأمر عادي في بلدك أم لا ([[Das ist in meinem Land nicht normal.]])، وتقترح حلًا وتوافق أو ترفض مع ذكر السبب`, R`تطلب التصحيح ومواد إضافية في الدورة، وتفهم شرح المعلّم البسيط وإعلانات الدورة والامتحان`, R`تسأل عن الأوراق بلغة أخرى، وتقول إن شخصًا سيترجم لك ([[Meine Tochter übersetzt für mich.]])`, R`تنقل إلى شخص آخر معنى لافتة أو موعد أو سعر بالعربية أو الألمانية (Mediation)، وتساعد صديقك، وتهدّئ موقفًا صعبًا`, R`تتعلّم وحدك بـ ٩ طرق: قاموس شخصي، وبطاقات عبارات، ونقل باليد، ومدقق إملائي، ورسم القاعدة، واكتشافها، وجمل حفظ، وحركة، وتمارين لزملائك`, R`تفهم أكثر حين تستمع وتقرأ: تتوقّع، وتتمسّك بالجزر، وتأخذ الفكرة العامة من فيديو، وتستخدم شكل النص وكلمات الربط`, R`تحل Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 في موضوع الدورة`],
       time: "نحو ٨ ساعات",
       projects: [
         { lvl: 'صغير', t: R`قاموسك الشخصي`, what: R`اختر ٣ نصوص قرأتها في هذه الدورة (مثلًا المنتدى في درس الهوايات، والإعلانات في درس التلفاز، وإعلانات الدورة في هذه الوحدة). استخرج من كل نص ٥ كلمات **تحتاج إليها في حياتك**، واكتبها في جدول: الكلمة، والأداة والجمع، وجملة من النص، والمعنى. وبعد يومين غطِّ عمود المعنى وانظر كم كلمة تتذكّر.`,
@@ -13,11 +13,11 @@ MORE("dea1", [
 
 | الكلمة | الأداة والجمع | الجملة من النص | المعنى |
 |---|---|---|---|
-| [[Unterricht]] | [[der]]، لا جمع له | [[Am Montag fällt der Unterricht aus.]] | الحصة، الدراسة |
-| [[ausfallen]] | فعل منفصل | [[Am Montag fällt der Unterricht aus.]] | يُلغى |
-| [[Raum]] | [[der]]، [[die Räume]] | [[Ab Dienstag ist der Kurs in Raum 204.]] | الغرفة، القاعة |
+| [[Unterricht]] | [[der]]، لا جمع له | [[Am Montag, 9. März, fällt der Unterricht aus.]] | الحصة، الدراسة |
+| [[ausfallen]] | فعل منفصل | [[Am Montag, 9. März, fällt der Unterricht aus.]] | يُلغى |
+| [[Raum]] | [[der]]، [[die Räume]] | [[Ab Dienstag ist der Kurs in Raum 204, nicht in Raum 112.]] | الغرفة، القاعة |
 | [[Anmeldung]] | [[die]]، [[die Anmeldungen]] | [[Anmeldung bis 10. April im Sekretariat.]] | التسجيل |
-| [[Ergebnis]] | [[das]]، [[die Ergebnisse]] | [[Die Ergebnisse bekommen Sie per Post.]] | النتيجة |
+| [[Ergebnis]] | [[das]]، [[die Ergebnisse]] | [[Die Ergebnisse bekommen Sie nach circa sechs Wochen per Post.]] | النتيجة |
 
 **لماذا هكذا:** الجملة من النص أهم عمود: هي التي تذكّرك كيف قيلت الكلمة وأين. والأداة والجمع مع الاسم من المرة الأولى، حتى لا تتعلّم الاسم دونهما فتضطر إلى العودة إليه. والفعل المنفصل تكتبه هكذا لتتذكّر أن [[aus]] يذهب إلى الآخر. و ٥ كلمات فقط من كل نص، لأن ما تختاره بنفسك وتحتاج إليه يُحفظ، و ٣٠ كلمة دفعة واحدة تُنسى. والمراجعة بعد يومين: إذا تذكّرت ١٢ من ١٥ أو أكثر، فالطريقة تنجح معك.` },
         { lvl: 'صغير', t: R`١٠ بطاقات عبارات`, what: R`اصنع ١٠ بطاقات (ورقية أو في أيّ تطبيق بطاقات): على الوجه موقف بالعربية، وعلى الظهر الجملة الألمانية كاملة. اجعل فيها ٣ من الدورة، و ٣ من العمل أو الدوائر الحكومية، و ٢ من الطبيب، و ٢ من الجيران. وتدرّب عليها ٥ أيام: كل يوم تقلب البطاقات وتقول الجملة بصوت عالٍ قبل أن ترى الظهر.`,
@@ -40,7 +40,7 @@ MORE("dea1", [
 صحيح:    5  6  8  9  10
 ~~~
 
-**لماذا هكذا:** البطاقة جملة كاملة لا كلمة، لأنك ستحتاج في الموقف إلى الجملة كلها، والقواعد تأتي معها دون تفكير ([[Können Sie mich …]] الفعل أولًا في السؤال، و [[an]] في آخر [[annehmen]]). والوجه بالعربية **موقف** لا ترجمة، لتتدرّب على ما يحدث فعلًا: أنت تعرف ما تريد، وتحتاج إلى الجملة. وتطبيقات البطاقات تعيد عليك البطاقات التي تخطئ فيها أكثر، وهذا ما تفعله بيدك حين تضع البطاقة الصعبة في الأول. والأرقام ترتفع بالتدريج، وهذا طبيعي.` },
+**لماذا هكذا:** البطاقة جملة كاملة لا كلمة، لأنك ستحتاج في الموقف إلى الجملة كلها، والقواعد تأتي معها دون تفكير ([[Können Sie mich …]] الفعل أولًا في السؤال، و [[korrigieren]] و [[annehmen]] في آخر الجملة). والوجه بالعربية **موقف** لا ترجمة، لتتدرّب على ما يحدث فعلًا: أنت تعرف ما تريد، وتحتاج إلى الجملة. وتطبيقات البطاقات تعيد عليك البطاقات التي تخطئ فيها أكثر، وهذا ما تفعله بيدك حين تضع البطاقة الصعبة في الأول. والأرقام ترتفع بالتدريج، وهذا طبيعي.` },
         { lvl: 'متوسط', t: R`خطة استماع: ١٠ دقائق في اليوم`, what: R`ضع لنفسك خطة استماع لأسبوع: كل يوم ١٠ دقائق على تمرين استماع من هذه الدورة (قسم «استمع» أو «إملاء»). وفي كل يوم طبّق المراحل الأربع التي في درس [[Ich verstehe das Wichtigste]]: (١) التوقّع، (٢) الاستماع دون نص، (٣) الاستماع مع الأسئلة، (٤) القراءة مع الاستماع والترديد وراء الصوت. واكتب كل يوم في الجدول: التمرين، والكلمات التي توقّعتها، وكم سؤالًا فهمت من المرة الأولى.`,
           done: R`٧ أيام في جدول، وفي كل يوم التمرين والتوقّع (٣ كلمات على الأقل) ونتيجة الأسئلة من المرة الأولى، وفي النهاية جملتان: ما الذي تحسّن، وما الذي ما زال صعبًا`,
           sol: R`~~~text Mein Hörplan
@@ -51,7 +51,7 @@ Tag  Übung                              Erwartet                    Richtig bei
 4    Internet: Hören                    Klicken, Seite, Nummer      2 von 3
 5    Prüfung Freizeit: Hören Teil 2     Uhr, Euro, Minuten          3 von 4
 6    Kurs: Hören (Lehrerin)             Verb, Position, Seite       3 von 3
-7    Kurs: Prüfung Hören Teil 1         Raum, Termin, Montag        3 von 4
+7    Kurs: Prüfung Hören Teil 1         Raum, Termin, Montag        2 von 3
 ~~~
 
 ~~~de
@@ -87,19 +87,19 @@ Wann           rufst                 du mich                an?
 **ورقة الحل:**
 
 ~~~de
-Ich stehe jeden Tag um sechs Uhr auf. || الجزء الصغير في الآخر.
-Der Film fängt um acht Uhr an. || الفعل ثانيًا، و a تصبح ä مع er/sie/es.
-Wir kaufen am Samstag ein. || الجزء الصغير في الآخر.
-Rufst du mich heute Abend an? || في السؤال الفعل أولًا، و an في الآخر.
-Der Zug kommt um zehn Uhr an. || الجزء الصغير في الآخر.
-Ich lade meine Freunde zum Essen ein. || einladen مع ich تصبح lade.
+Ich stehe jeden Tag um sechs Uhr auf. || أستيقظ كل يوم في الساعة السادسة. (الجزء الصغير في الآخر)
+Der Film fängt um acht Uhr an. || يبدأ الفيلم في الساعة الثامنة. (الفعل ثانيًا، و a تصبح ä مع er/sie/es)
+Wir kaufen am Samstag ein. || نتسوّق يوم السبت. (الجزء الصغير في الآخر)
+Rufst du mich heute Abend an? || هل ستتصل بي هذا المساء؟ (في السؤال الفعل أولًا، و an في الآخر)
+Der Zug kommt um zehn Uhr an. || يصل القطار في الساعة العاشرة. (الجزء الصغير في الآخر)
+Ich lade meine Freunde zum Essen ein. || أدعو أصدقائي إلى الطعام. (einladen: مع ich تكون lade في الخانة ٢، و ein في الآخر)
 ~~~
 
-**لماذا هكذا:** الرسم بالخانات يُظهر القاعدة كلها في نظرة واحدة: الفعل دائمًا في الخانة ٢، والجزء الصغير في الخانة الأخيرة، وما بينهما قد يطول. والتمرين ينوّع نوع الفراغ (مرة الجزء الصغير، ومرة الفعل نفسه) ليفكّر زميلك في الاثنين. وفي كل جملة الفعل بين قوسين، فالتمرين واضح دون شرح. وورقة الحل فيها السبب، لأنك حين تصحّح له يجب أن تقول **لماذا**، وهذا ما يثبّت القاعدة عندك أنت أيضًا.` },
-        { lvl: 'كبير', t: R`يوم في الدورة من أوله إلى آخره`, what: R`اكتب وسجّل مشهدًا طويلًا (٢٥ إلى ٣٠ سطرًا) ليوم في دورة الألمانية، فيه كل ما في الوحدة: تقرأ إعلانًا على الحائط (الحصة أُلغيت أو القاعة تغيّرت)، وتسمع شرح المعلّمة وتطلب مثالًا آخر، وتطلب منها أن تصحّح لك، وتسأل عن تمارين إضافية، ويعرض عليك زميلك التخاطب بـ [[du]]، ولديكما مشكلة (كلاكما يريد الموعد نفسه للامتحان الشفوي) فتجدان حلًا.`,
-          done: R`مشهد من ٢٥ سطرًا على الأقل، فيه إعلان بتاريخ وغرفة، وطلب مثال آخر، وطلب تصحيح، وسؤال عن مواد، وعرض [[du]] والرد عليه، واقتراح حل رُفض بسبب وحل آخر قُبل، ومسجّل بصوتك`,
+**لماذا هكذا:** الرسم بالخانات يُظهر القاعدة كلها في نظرة واحدة: الفعل في الخانة ٢ (وفي سؤال نعم أو لا في الخانة ١)، والجزء الصغير في الخانة الأخيرة، وما بينهما قد يطول. والتمرين ينوّع نوع الفراغ (مرة الجزء الصغير، ومرة الفعل نفسه) ليفكّر زميلك في الاثنين. وفي كل جملة الفعل بين قوسين، فالتمرين واضح دون شرح. وورقة الحل فيها السبب، لأنك حين تصحّح له يجب أن تقول **لماذا**، وهذا ما يثبّت القاعدة عندك أنت أيضًا.` },
+        { lvl: 'كبير', t: R`يوم في الدورة من أوله إلى آخره`, what: R`اكتب وسجّل مشهدًا طويلًا (٢٠ إلى ٢٥ سطرًا) ليوم في دورة الألمانية، فيه كل ما في الوحدة: تقرأ إعلانًا على الحائط (الحصة أُلغيت أو القاعة تغيّرت)، وتسمع شرح المعلّمة وتطلب مثالًا آخر، وتطلب منها أن تصحّح لك، وتسأل عن تمارين إضافية، ويعرض عليك زميلك التخاطب بـ [[du]]، ولديكما مشكلة (كلاكما يريد الموعد نفسه للامتحان الشفوي) فتجدان حلًا.`,
+          done: R`مشهد من ٢٠ سطرًا على الأقل، فيه إعلان بتاريخ وغرفة، وطلب مثال آخر، وطلب تصحيح، وسؤال عن مواد، وعرض [[du]] والرد عليه، واقتراح حل رُفض بسبب وحل آخر قُبل، ومسجّل بصوتك`,
           sol: R`~~~text Aushang
-Kurs A1.2: Heute ist der Unterricht in Raum 305, nicht in Raum 112.
+Kurs A1.2: Heute, 9. März, ist der Unterricht in Raum 305, nicht in Raum 112.
 ~~~
 
 ~~~de Omar=m Lehrerin=f Jonas=m
@@ -127,31 +127,31 @@ Jonas: Gut, ich sage es der Lehrerin. || جيد، سأخبر المعلّمة.
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** يسير المشهد بترتيب اليوم الحقيقي: الإعلان أولًا (رقم الغرفة)، ثم الشرح، وطلب مثال آخر بأدب بـ [[Entschuldigung]]، وتجرّب جملتك وتسأل [[Ist das richtig so?]]. وطلب التصحيح يكون بـ [[Sie]] للمعلّمة. وعرض [[du]] جاء من الزميل بعد مدة ([[schon zwei Monate]] لا من اليوم الأول)، والرد فيه الاسم الأول. وحُلّت المشكلة بالطريقة التي في الدرس: اقتراح، ثم رفض **بسبب** ([[Am Montag arbeite ich bis elf Uhr]])، ثم اقتراح آخر، ثم قبول بـ [[So machen wir das]]. و [[Du, …]] في أول الجملة = «اسمع».` },
+**لماذا هكذا:** يسير المشهد بترتيب اليوم الحقيقي: الإعلان أولًا (التاريخ ورقم الغرفة)، ثم الشرح، وطلب مثال آخر بأدب بـ [[Entschuldigung]]، وتجرّب جملتك وتسأل [[Ist das richtig so?]]. وطلب التصحيح يكون بـ [[Sie]] للمعلّمة. وعرض [[du]] جاء من الزميل بعد مدة ([[schon zwei Monate]] لا من اليوم الأول)، والرد فيه الاسم الأول. وحُلّت المشكلة بالطريقة التي في الدرس: اقتراح، ثم رفض **بسبب** ([[Am Montag arbeite ich bis elf Uhr]])، ثم اقتراح آخر، ثم قبول بـ [[So machen wir das]]. و [[Du, …]] في أول الجملة = «اسمع».` },
         { lvl: 'فكرة', t: R`جمل الحفظ (Merkverse) الخاصة بك`, what: R`اختر ٣ قواعد تخطئ فيها (مثلًا: حروف الجر مع Akkusativ، أو الفعل في الخانة الثانية، أو [[ich möchte]] والفعل في الآخر). اصنع لكل قاعدة جملة حفظ قصيرة فيها إيقاع أو قافية، وقلها بصوت عالٍ ١٠ مرات، وسجّلها. وبعد أسبوع اكتب جملة صحيحة لكل قاعدة دون أن تنظر.`,
           done: R`٣ جمل حفظ لـ ٣ قواعد مختلفة، في كل منها القاعدة صحيحة، ومسجّلة، وبعد أسبوع ٣ جمل أمثلة صحيحة`,
           sol: R`~~~de
-Durch, für, gegen, ohne, um: Akkusativ, das ist nicht dumm. || جملة حفظ لحروف الجر التي يأتي بعدها Akkusativ.
-Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || جملة حفظ لحروف الجر التي يأتي بعدها Dativ.
-Das Verb, das Verb, auf Platz Nummer zwei! || جملة حفظ لمكان الفعل.
+Durch, für, gegen, ohne, um: Akkusativ, das ist nicht dumm. || durch و für و gegen و ohne و um: بعدها Akkusativ، وهذا ليس كلامًا غبيًّا.
+Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || aus و bei و mit و nach و seit و von و zu: بعدها Dativ دائمًا، وأنت تعرف هذا!
+Das Verb, das Verb, auf Platz Nummer zwei! || الفعل، الفعل، في المكان رقم ٢!
 ~~~
 
 **وبعد أسبوع:**
 
 ~~~de
-Das Geschenk ist für meinen Bruder. || für + Akkusativ: meinen.
-Ich fahre mit dem Bus zur Arbeit. || mit + Dativ: dem، و zu + der = zur.
-Am Abend lerne ich Deutsch. || الفعل في الخانة ٢ بعد Am Abend.
+Das Geschenk ist für meinen Bruder. || الهدية لأخي. (für + Akkusativ: meinen)
+Ich fahre mit dem Bus zur Arbeit. || أذهب إلى العمل بالحافلة. (mit + Dativ: dem، و zu + der = zur)
+Am Abend lerne ich Deutsch. || في المساء أتعلّم الألمانية. (الفعل في الخانة ٢ بعد Am Abend)
 ~~~
 
 هذا نموذج للإجابة.
 
 **لماذا هكذا:** لا يلزم أن تكون جملة الحفظ مشهورة، المهم أن **فيها القاعدة كاملة** ولها إيقاع يسهل قوله: القافية ([[um]]/[[dumm]]، [[zu]]/[[du]]) تجعل الأذن تكمّلها وحدها. وستجد في الفصول نسخًا أخرى للقوائم نفسها، وكلها تنفع. وجمل الأمثلة بعد أسبوع هي الاختبار الحقيقي: جملة الحفظ تذكّرك بالقاعدة، وجملة المثال تثبت أنك تستخدمها.` },
-        { lvl: 'متوسط', t: R`الوسيط: ملصق وموقف في العيادة`, what: R`نفّذ مهمتي Mediation حقيقيتين: (١) اختر ملصقًا أو إعلان فعالية ألمانيًا (من الدورة أو من الإنترنت) واكتب ملاحظة قصيرة بالعربية لصديقك فيها ٥ معلومات (ماذا، وأين، ومتى، وبكم، وكيف التسجيل). (٢) اكتب حوارًا قصيرًا (٨ أسطر) تكون فيه وسيطًا لصديقك الذي لا يتكلّم الألمانية عند طبيب الأسنان: تقول اسمه وشكواه ومواعيده، وتهدّئ التوتر حين يحدث ارتباك.`,
-          done: R`ملاحظة عربية فيها ٥ معلومات صحيحة من الملصق، وحوار من ٨ أسطر فيه بيانات صديقك وطلب مساعدة في الصياغة وجملة تهدّئ الموقف`,
+        { lvl: 'متوسط', t: R`الوسيط: ملصق وموقف في العيادة`, what: R`نفّذ مهمتي Mediation حقيقيتين: (١) اختر ملصقًا أو إعلان فعالية ألمانيًا (من الدورة أو من الإنترنت) واكتب ملاحظة قصيرة بالعربية لصديقك فيها ٥ معلومات (ماذا، وأين، ومتى، وبكم، وكيف التسجيل). (٢) اكتب حوارًا قصيرًا (٨ أسطر) تكون فيه وسيطًا لصديقك الذي لا يتكلّم الألمانية عند طبيب الأسنان: تقول اسمه وشكواه ومنذ متى، وتسأله حين تحتاج إلى شيء منه، وتهدّئه بجملة بسيطة.`,
+          done: R`ملاحظة عربية فيها ٥ معلومات صحيحة من الملصق، وحوار من ٨ أسطر فيه بيانات صديقك وشكواه، وسؤال أو طلب منك إليه، وجملة تهدّئه`,
           sol: R`**(١) ملاحظة الملصق (مثال من إعلان في محطة أو نادٍ):**
 
-> **يوم الجيران في الحديقة:** السبت ١٧ مايو من الساعة ٢ ظهرًا إلى ٦ مساءً في حديقة المدينة (المدخل من الشارع الرئيسي). الدخول مجاني، وكل شخص يُحضر معه شيئًا يشربه. وإذا أمطرت، فاللقاء في قاعة المدرسة.
+> **يوم الجيران في الحديقة:** السبت ١٧ مايو من الساعة ٢ ظهرًا إلى ٦ مساءً في حديقة المدينة (المدخل من الشارع الرئيسي). الدخول مجاني ودون تسجيل، وكل شخص يُحضر معه شيئًا يشربه. وإذا أمطرت، فاللقاء في قاعة المدرسة.
 
 **(٢) حوار العيادة:**
 
@@ -168,7 +168,7 @@ Karim: Alles gut, Rami! Wir warten nur zehn Minuten. || كل شيء على ما 
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** في الـ Mediation لا تترجم كل كلمة في الملصق: تأخذ المهم (ماذا، وأين، ومتى، وبكم، والبديل إذا أمطرت). وفي الحوار تنقل بيانات صديقك ([[Mein Freund heißt …]]، [[Er hat …]])، وإذا توقّفت فلا عيب أن تطلب البطاقة أو تتأكّد معه أمام الموظفة، وتطمئنه بجملة قصيرة بالعربية.` },
+**لماذا هكذا:** في الـ Mediation لا تترجم كل كلمة في الملصق: تأخذ المهم (ماذا، وأين، ومتى، وبكم، وهل يلزم التسجيل، والبديل إذا أمطرت). وفي الحوار تنقل بيانات صديقك ([[Mein Freund heißt …]]، [[Er hat …]])، وإذا توقّفت فلا عيب أن تطلب البطاقة أو تتأكّد معه أمام الموظفة. وما تقوله لرامي نفسه (طلب البطاقة، و [[Alles gut, Rami!]]) تقوله في الحقيقة بالعربية لأنه لا يفهم الألمانية، وكُتب هنا بالألمانية لتتدرّب عليه.` },
       ],
       items: [
         {
@@ -208,7 +208,7 @@ Thomas: Klar! Was ist los? || طبعًا! ما الأمر؟
 - du
 - Sie *
 > مكان رسمي ← [[Sie]].
-? Ihr Kollege möchte das Du. Wer bietet das Du meistens an? || مَن يعرض التخاطب بـ du عادةً؟
+? Ihr Kollege möchte das Du. Wer bietet das Du meistens an? || زميلك يريد التخاطب بـ du. مَن الذي يعرض ذلك عادةً؟
 - der Ältere oder der Chef *
 - der Jüngere oder der neue Kollege
 > الأكبر سنًّا أو الأعلى منصبًا يعرض.
@@ -252,7 +252,7 @@ Fatma: Guten Tag. Entschuldigung, Fatma ist mein Vorname. Mein Nachname ist Ali.
 Herr_Braun: Oh, Entschuldigung! Frau Ali, was kann ich für Sie tun? || أوه، عفوًا! سيدة علي، كيف أستطيع أن أساعدك (رسمي)؟
 ~~~
 
-| تريد | تقول |
+| الموقف | تقول |
 |---|---|
 | قيل اسمك الأول بدل اسم العائلة | [[Fatma ist mein Vorname. Mein Nachname ist Ali.]] |
 | شخص يخاطبك بـ [[du]] في مكان رسمي | [[Bitte sagen Sie Sie zu mir.]] |
@@ -489,7 +489,7 @@ Omar: Super, so machen wir das. Und Entschuldigung noch einmal! || رائع، س
 **قيّم نفسك:** هل فيه اعتذار واقتراح ورفض بسبب واقتراح آخر وموافقة؟ هل استخدمت [[Sie]] مع الجار؟` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: D 1.4 (Anredeformen klären)، A 2.1، C 2.4", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: D 1.4 (Anredeformen klären) (ص ٥٥)، و A 2.1 (ص ٣١)، و C 2.4 (ص ٥٠)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: duzen", url: "https://www.dwds.de/wb/duzen" },
             { t: "DWDS: siezen", url: "https://www.dwds.de/wb/siezen" },
             { t: "DWDS: einverstanden", url: "https://www.dwds.de/wb/einverstanden" },
@@ -557,7 +557,7 @@ Omar: Vielen Dank! || شكرًا جزيلًا!
 [[das Sprachcafé]] = مكان (غالبًا في المكتبة أو مركز الحي) يأتي إليه الناس ليتحدثوا الألمانية مع متطوّعين، وغالبًا مجانًا.
 
 ~~~fill Ergänzen Sie. (أكمل)
-Haben Sie einen [Tipp] für mich? Ich möchte mehr lernen. || هل لديك نصيحة لي؟ أريد أن أتعلّم أكثر.
+Haben Sie einen [Tipp/Rat] für mich? Ich möchte mehr lernen. || هل لديك نصيحة لي؟ أريد أن أتعلّم أكثر.
 Gibt es hier ein [Sprachcafé]? Ich möchte mit Leuten sprechen. || هل يوجد هنا مقهى لغات؟ أريد أن أتحدث مع الناس.
 ~~~
 
@@ -609,6 +609,8 @@ f: Für morgen machen Sie bitte die Übung fünf auf Seite zweiundvierzig. Schre
 > [[zum Beispiel]] = مثلًا.
 ~~~
 
+قالت المعلّمة: الفعل **دائمًا** في الموضع الثاني، وهي تقصد الجملة العادية والسؤال بكلمة W. أما في سؤال نعم أو لا ([[Kommst du heute?]]) وفي الأمر ([[Passen Sie auf!]]) فيأتي الفعل أولًا.
+
 ## إعلانات الدورة والامتحان
 
 ستجد على حائط المدرسة أو في البريد الإلكتروني إعلانات قصيرة. (Rahmencurriculum 11.1.1: يفهم إعلانات الدورة وأوراقها والامتحانات.) ابحث عن: **التاريخ، والساعة، والغرفة، و «حتى متى»، وماذا تُحضر معك**.
@@ -625,7 +627,7 @@ Die Ergebnisse bekommen Sie nach circa sechs Wochen per Post. || ستصلك ال
 ? Ab Dienstag ist der Kurs in Raum 112. || ابتداءً من الثلاثاء الدورة في الغرفة ١١٢.
 - Richtig
 - Falsch *
-? Man muss sich bis 15. Mai anmelden. || يجب التسجيل حتى ١٥ مايو.
+? Man muss sich bis 15. Mai anmelden. || يجب التسجيل في موعد أقصاه ١٥ مايو.
 - Richtig
 - Falsch *
 ? Zur Prüfung braucht man den Ausweis. || في الامتحان تحتاج إلى بطاقة الهوية.
@@ -677,8 +679,8 @@ Fatma: Danke, aber meine Tochter spricht sehr gut Deutsch. || شكرًا، لك�
 [[der Dolmetscher]] / [[die Dolmetscherin]] = المترجم الذي يترجم **الكلام**. وعند الطبيب أو في المحكمة الأفضل مترجم لا طفل: هناك كلام لا يناسب أن يترجمه الأطفال.
 
 ~~~fill Ergänzen Sie. (أكمل)
-Gibt es den Vertrag auch [auf] Englisch? || هل العقد موجود بالإنجليزية أيضًا؟
-Mein Sohn [übersetzt] beim Arzt für mich. || ابني يترجم لي عند الطبيب.
+Gibt es den Vertrag auch [auf/in] Englisch? || هل العقد موجود بالإنجليزية أيضًا؟
+Mein Mann [übersetzt] im Amt für mich. || زوجي يترجم لي في الدائرة الحكومية.
 ~~~
 
 ## الكلمات
@@ -734,7 +736,7 @@ f: Der Kurs ist in Raum 204.
 - [[Können Sie mich bitte korrigieren mich?]]: [[mich]] مرة واحدة بعد [[Sie]].
 - أن تقرأ أول تاريخ في الإعلان فقط: فيه غالبًا تاريخان (الامتحان وآخر موعد للتسجيل).
 - أن تفهم [[Der Unterricht fällt aus]] على أنها «الحصة سقطت»: [[ausfallen]] = تُلغى.
-- [[Arabisch]] دون [[auf]]: اللغة بعد [[auf]] ← [[auf Englisch]].`
+- [[Gibt es das auch Arabisch?]]: اللغة هنا بعد [[auf]] ← [[auf Arabisch]].`
           },
           try: R`في الحصة القادمة (أو مع أيّ شخص يتكلّم الألمانية) قل جملة واحدة واسأل [[Ist das richtig so?]]، وإذا صُحّحت فقل الجملة الصحيحة مرة أخرى. ثم اسأل عن شيء إضافي تتمرّن به.`,
           practice: [
@@ -771,14 +773,14 @@ Hast du Zeit?
               sol: R`~~~de
 Ah, danke! Also: Ich bin gegangen.
 Danke! Also: Ich wohne seit zwei Jahren in Berlin.
-Ah, stimmt! Das Auto.
+Danke, stimmt! Also: das Auto.
 ~~~
 
 **لماذا:** أن تقول الجملة الصحيحة كاملة يثبّتها: الأذن تسمعها من فمك. و [[gehen]] في Perfekt مع [[sein]] لأن فيه حركة. و [[seit]] + Dativ جمع = [[Jahren]] بـ [[-n]]. و [[Also: …]] = أي: … و [[Stimmt!]] = هذا صحيح.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie einen Dialog.** (اكتب حوارًا) اكتب حوارًا (٦ أسطر) في مكتب مدرسة ابنك: الموظفة تعطيك رسالة، وأنت تسأل هل هي موجودة بالإنجليزية، وهي تقول لا، وأنت تقول إن جارك سيترجمها، وتسأل هل يوجد مترجم في اجتماع أولياء الأمور.`,
               done: R`٦ أسطر بـ [[Sie]]، فيها [[auf Englisch]]، و [[übersetzt für mich]]، وسؤال عن [[Dolmetscher]]، وتحية وشكر`,
               sol: R`~~~de Sekretärin=f Omar=m
-Sekretärin: Hier ist ein Brief für die Eltern. || تفضّل، هذه رسالة لأولياء الأمور.
+Sekretärin: Guten Tag! Hier ist ein Brief für die Eltern. || طاب يومك! تفضّل، هذه رسالة لأولياء الأمور.
 Omar: Danke. Gibt es den Brief auch auf Englisch? || شكرًا. هل هذه الرسالة موجودة بالإنجليزية؟
 Sekretärin: Nein, leider nicht. || لا، للأسف.
 Omar: Kein Problem. Mein Nachbar übersetzt für mich. || لا مشكلة. جاري سيترجمها لي.
@@ -793,7 +795,7 @@ Sekretärin: Ja, für Arabisch und Türkisch. || نعم، للعربية وال�
 **قيّم نفسك:** هل سألت عن [[auf Englisch]]؟ هل قلت مَن سيترجم؟ هل سألت عن [[Dolmetscher]]؟` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: E 1.1 (Nachfragen)، 11.1 (Unterricht)، A 4.2 (um Unterstützung bitten)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: E 1.1 (Nachfragen) (ص ٦٢)، و 11.1 (Unterricht) (ص ١٤٨)، و A 4.2 (um Unterstützung bitten) (ص ٣٥)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "BAMF: Deutsch-Test für Zuwanderer (DTZ)", url: "https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Integrationskurse/Abschlusspruefung/abschlusspruefung-node.html" },
             { t: "DWDS: korrigieren", url: "https://www.dwds.de/wb/korrigieren" },
             { t: "DWDS: ausfallen", url: "https://www.dwds.de/wb/ausfallen" },
@@ -802,7 +804,7 @@ Sekretärin: Ja, für Arabisch und Türkisch. || نعم، للعربية وال�
         },
         {
           cmd: "So lerne ich Wörter und Grammatik",
-          title: "تذاكر وحدك: قاموسك الشخصي، وبطاقات العبارات، والنقل باليد، والمدقق، ورسم القاعدة واكتشافها، وجمل الحفظ، والحركة، وتمارين لزملائك",
+          title: "تتعلّم وحدك: قاموسك الشخصي، وبطاقات العبارات، والنقل باليد، والمدقق، ورسم القاعدة واكتشافها، وجمل الحفظ، والحركة، وتمارين لزملائك",
           pre: ["dea1/Wie sagt man das auf Deutsch?", "dea1/Ich stehe um sieben Uhr auf"],
           desc: R`[[Ich schreibe neue Wörter in mein Wörterbuch.]] و [[Ich lerne mit Karten.]] و [[Das Verb steht auf Position zwei.]]
 
@@ -956,8 +958,8 @@ Am Sonntag [schläfst] du sehr lange. || يوم الأحد تنام طويلًا
 (E 2.7: يستخدم جمل حفظ للقواعد.) القائمة الصعبة تُحفظ أسهل حين يكون لها إيقاع وقافية:
 
 ~~~de
-Durch, für, gegen, ohne, um: Akkusativ, das ist nicht dumm. || حروف الجر durch و für و gegen و ohne و um: بعدها Akkusativ.
-Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || حروف الجر aus و bei و mit و nach و seit و von و zu: بعدها Dativ دائمًا.
+Durch, für, gegen, ohne, um: Akkusativ, das ist nicht dumm. || حروف الجر durch و für و gegen و ohne و um: بعدها Akkusativ، وهذا ليس كلامًا غبيًّا.
+Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || حروف الجر aus و bei و mit و nach و seit و von و zu: بعدها Dativ دائمًا، وأنت تعرف هذا!
 Das Verb, das Verb, auf Platz Nummer zwei! || الفعل، الفعل، في الخانة رقم ٢!
 ~~~
 
@@ -967,7 +969,7 @@ Das Verb, das Verb, auf Platz Nummer zwei! || الفعل، الفعل، في ا�
 
 (E 2.7: يستخدم الحركة واللمس لتثبت القاعدة.)
 
-- **في الفصل:** كل شخص يمسك بطاقة عليها كلمة. تقفون في صف لتكوّنوا جملة. ومَن يمسك الفعل يقف في المكان الثاني. وإذا أصبحت الجملة سؤالًا، يجري الفعل إلى الأول.
+- **في الفصل:** كل شخص يمسك بطاقة عليها كلمة. تقفون في صف لتكوّنوا جملة. ومَن يمسك الفعل يقف في المكان الثاني. وإذا أصبحت الجملة سؤالًا بنعم أو لا، يجري الفعل إلى الأول.
 - **وحدك:** اكتب كلمات الجملة على قصاصات صغيرة، ورتّبها على الطاولة، وغيّر الكلمة الأولى وانظر أين يجب أن يبقى الفعل.
 - **بيديك:** يدك اليسرى = الفعل، ويدك اليمنى = الجزء الصغير ([[an]]، [[auf]]، [[ein]]). وحين تقول [[Ich rufe dich morgen an]]، افتح يديك على اتساعهما: هذا هو «القوس».
 - **حروف المكان:** قلم وكوب: [[auf dem Tisch]]، [[unter dem Tisch]]، [[in der Tasse]]. حرّك القلم وقل الجملة.
@@ -992,7 +994,7 @@ Das Verb, das Verb, auf Platz Nummer zwei! || الفعل، الفعل، في ا�
 ٣. اكتب الحل في ورقة منفصلة، ومعه السبب.
 ٤. تبادل مع زميلك، وصحّح له وقل له **لماذا**.
 
-~~~text Übung: mit, bei, zu + Dativ
+~~~text Übung: mit, bei, zu, aus + Dativ
 1. Ich fahre mit ___ Bus. (der)
 2. Er wohnt bei ___ Eltern. (seine)
 3. Wir gehen zu ___ Ärztin. (die)
@@ -1006,7 +1008,7 @@ Das Verb, das Verb, auf Platz Nummer zwei! || الفعل، الفعل، في ا�
 
 ~~~words طرق التعلّم
 das Wörterbuch, die Wörterbücher | القاموس | Ich schreibe das Wort in mein Wörterbuch. | أكتب الكلمة في قاموسي.
-die Karte, die Karten | البطاقة | Ich lerne mit Karten. | أذاكر بالبطاقات.
+die Karte, die Karten | البطاقة | Ich lerne mit Karten. | أتعلّم بالبطاقات.
 abschreiben | ينسخ (من نص) | Schreiben Sie den Text ab. | انسخ النص.
 vergleichen | يقارن | Vergleichen Sie die Sätze. | قارن الجمل.
 markieren | يضع علامة على | Markieren Sie die Verben. | ضع علامة على الأفعال.
@@ -1028,7 +1030,7 @@ In jedem Satz ist eine [Lücke]. || في كل جملة فراغ واحد.
 
 ~~~words من جمل الدرس
 das Original | الأصل | Vergleichen Sie mit dem Original. | قارن بالأصل.
-die Heizung | التدفئة (المدفأة في البيت) | Die Heizung ist kaputt. | التدفئة معطّلة.
+die Heizung | التدفئة (نظام تدفئة البيت) | Die Heizung ist kaputt. | التدفئة معطّلة.
 dumm | غبي | m: Das war eine dumme Idee. | كانت هذه فكرة غبية.
 die Tabelle | الجدول | Schreiben Sie die Verben in eine Tabelle. | اكتبوا الأفعال في جدول.
 auswendig | عن ظهر قلب (حفظًا حرفيًا) | Ich lerne den Satz auswendig. | أحفظ الجملة عن ظهر قلب.
@@ -1038,10 +1040,10 @@ auswendig | عن ظهر قلب (حفظًا حرفيًا) | Ich lerne den Satz au
 
 ~~~speak
 Ich schreibe neue Wörter in mein Wörterbuch. || أكتب الكلمات الجديدة في قاموسي.
-Ich lerne jeden Tag mit Karten. || أذاكر بالبطاقات كل يوم.
+Ich lerne jeden Tag mit Karten. || أتعلّم بالبطاقات كل يوم.
 Das Verb steht auf Position zwei. || يكون الفعل في الخانة الثانية.
-Durch, für, gegen, ohne, um: Akkusativ, das ist nicht dumm. || جملة الحفظ الخاصة بـ Akkusativ.
-Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || جملة الحفظ الخاصة بـ Dativ.
+Durch, für, gegen, ohne, um: Akkusativ, das ist nicht dumm. || durch و für و gegen و ohne و um: بعدها Akkusativ، وهذا ليس كلامًا غبيًّا.
+Aus, bei, mit, nach, seit, von, zu: immer Dativ, das weißt du! || aus و bei و mit و nach و seit و von و zu: بعدها Dativ دائمًا، وأنت تعرف هذا!
 ~~~
 
 ## استمع: ماذا تطلب المعلّمة
@@ -1105,7 +1107,7 @@ Mein Bruder wohnt in München. Er arbeitet bei einer Firma und fährt jeden Tag 
 **الأخطاء:** (١) [[bruder]] ← [[Bruder]]: اسم، بحرف كبير. (٢) [[Munchen]] ← [[München]]: حرف ü. (٣) [[firma]] ← [[Firma]]: اسم، بحرف كبير. (٤) [[fehrt]] ← [[fährt]]: حرف ä مع [[er]].
 
 **لماذا:** هذه أشهر ٣ أنواع أخطاء في النقل: الحرف الكبير، والنقاط على الحروف، والفعل مع [[er]]. وإذا وجدت النوع نفسه يتكرّر عندك، فعليه تركّز.` },
-            { lvl: 'تطبيق', t: R`**Nehmen Sie den Vorschlag?** (هل تأخذ الاقتراح؟) وضع المدقق علامة على هذه الجمل، والاقتراح الأول بين القوسين. قل هل تأخذ الاقتراح أم لا، وما الصحيح: (١) «Ich lerne Deutch.» (Deutsch) (٢) «Wir wonen in Köln.» (Wonnen) (٣) «Ich trinke ein Kaffee.» (لم يضع المدقق علامة)`,
+            { lvl: 'تطبيق', t: R`**Nehmen Sie den Vorschlag?** (هل تأخذ الاقتراح؟) وضع المدقق علامة على الجملتين ١ و ٢، والاقتراح الأول بين القوسين. قل هل تأخذ الاقتراح أم لا، وما الصحيح: (١) «Ich lerne Deutch.» (Deutsch) (٢) «Wir wonen in Köln.» (Wonnen) (٣) «Ich trinke ein Kaffee.» (لم يضع المدقق علامة)`,
               done: R`الثلاث صحيحة، ومعها سبب أخذ الاقتراح أو تركه`,
               sol: R`~~~de
 Ich lerne Deutsch.
@@ -1136,19 +1138,19 @@ Ich trinke einen Kaffee.
 **الحل:**
 
 ~~~de
-Ich möchte einen Kaffee trinken. || möchte في الخانة ٢.
-Möchtest du am Samstag ins Kino gehen? || سؤال: الفعل في الأول، و du بـ -st.
-Er möchte Arzt werden. || الفعل الثاني في الآخر، بصيغة المصدر.
-Wir möchten Deutsch lernen. || wir: möchten، والمصدر في الآخر.
-Sie möchte heute nicht arbeiten. || nicht قبل المصدر.
+Ich möchte einen Kaffee trinken. || أريد أن أشرب قهوة. (möchte في الخانة ٢)
+Möchtest du am Samstag ins Kino gehen? || هل تريد أن تذهب إلى السينما يوم السبت؟ (سؤال: möchtest في الأول، و gehen في الآخر)
+Er möchte Arzt werden. || يريد أن يصبح طبيبًا. (الفعل الثاني في الآخر، بصيغة المصدر)
+Wir möchten Deutsch lernen. || نريد أن نتعلّم الألمانية. (مع wir يكون möchten، والمصدر في الآخر)
+Sie möchte heute nicht arbeiten. || لا تريد أن تعمل اليوم. (nicht قبل المصدر)
 ~~~
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** يغيّر التمرين مكان الفراغ: مرة [[möchte]] نفسها (١ و ٢)، ومرة الفعل الذي في الآخر (٣ و ٤ و ٥)، ليقيس الجزأين. وبعد كل فراغ الفعل بين قوسين إذا احتاج إليه، ليعرف زميلك المطلوب دون شرح.` },
+**لماذا هكذا:** يغيّر التمرين مكان الفراغ: مرة [[möchte]] نفسها (١ و ٢)، ومرة الفعل الذي في الآخر (٣ و ٤ و ٥)، ليقيس الجزأين. وعنوان التمرين يقول إن الفعل [[möchte]]، وحين يكون الفراغ للفعل الثاني تكتبه بين قوسين، ليعرف زميلك المطلوب دون شرح.` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: E 2 (Sprachenlernen: Wortschatz، Sprechen، Schreiben، Grammatik)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: E 2 (Lernen lernen: Wortschatz ص ٦٤، و Sprechen ص ٦٨، و Schreiben ص ٦٩، و Grammatik ص ٧٠)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "LanguageTool (المدقق الذي جرّبنا عليه الجمل، مفتوح المصدر)", url: "https://github.com/languagetool-org/languagetool" },
             { t: "DWDS: abschreiben", url: "https://www.dwds.de/wb/abschreiben" },
             { t: "DWDS: auswendig", url: "https://www.dwds.de/wb/auswendig" },
@@ -1247,7 +1249,7 @@ f: Hallo, hier ist das Hotel Europa. Ihr Zimmer ist ab vierzehn Uhr fertig. Ein 
 
 ~~~read Was für ein Text ist das?
 Liebe Sara, vielen Dank für deine Einladung! Ich komme gern. Bis Samstag, Nina || عزيزتي سارة، شكرًا على دعوتك! سآتي بكل سرور. إلى اللقاء يوم السبت، نينا
-Fahrrad zu verkaufen, drei Jahre alt, 80 Euro. Tel. 0123 456789 || دراجة للبيع، عمرها ٣ سنوات، ٨٠ يورو. هاتف ...
+Fahrrad zu verkaufen, drei Jahre alt, 80 Euro. Tel. 0123 456789 || دراجة للبيع، عمرها ٣ سنوات، ٨٠ يورو. ومعها رقم الهاتف.
 Achtung! Am Freitag ist die Bibliothek geschlossen. || تنبيه! المكتبة مغلقة يوم الجمعة.
 ? Der erste Text ist … || النص الأول …
 - eine Anzeige || إعلان
@@ -1299,7 +1301,7 @@ Das macht sie sehr gern. || هي تحب فعل ذلك كثيرًا.
 | مكان | [[dort]]، [[da]] | مكان قبلها |
 | وقت | [[dann]]، [[danach]] | ما حدث قبلها |
 | جملة كاملة | [[das]] | الجملة التي قبلها |
-| عكس | [[aber]] | تقلب ما قبلها |
+| تعارض | [[aber]] | تأتي بعدها فكرة تخالف ما قبلها |
 
 إذا اختلط عليك نص، فابحث عن هذه الكلمات وارجع إلى ما قبلها.
 
@@ -1348,13 +1350,13 @@ Ich sehe Filme mit deutschen Untertiteln. || أشاهد أفلامًا بترج�
 ## استمع: توقّع أولًا
 
 ~~~hear
-f: Praxis Dr. Weber, guten Tag. Sie haben morgen um neun Uhr einen Termin. Leider ist der Doktor morgen nicht da. Können Sie am Donnerstag um elf kommen? || عيادة الدكتور فيبر، طاب يومك. لديك موعد غدًا في الساعة التاسعة. للأسف لن يكون الطبيب موجودًا غدًا. هل يمكنك أن تأتي يوم الخميس في الساعة الحادية عشرة؟
+f: Praxis Dr. Weber, guten Tag. Sie haben morgen um neun Uhr einen Termin. Leider ist der Doktor morgen nicht da. Können Sie am Donnerstag um elf kommen? || عيادة الدكتور ڤيبر، طاب يومك. لديك موعد غدًا في الساعة التاسعة. للأسف لن يكون الطبيب موجودًا غدًا. هل يمكنك أن تأتي يوم الخميس في الساعة الحادية عشرة؟
 ? Wann ist der neue Termin? || متى الموعد الجديد؟
 - morgen um neun || غدًا في الساعة التاسعة
 - Donnerstag um elf * || الخميس في الساعة الحادية عشرة
 - Donnerstag um neun || الخميس في الساعة التاسعة
 
-m: Liebe Kunden, heute im Angebot: ein Kilo Tomaten für nur ein Euro neunundneunzig. Das Angebot gilt bis achtzehn Uhr. || عملاءنا الأعزاء، عرض اليوم: كيلو الطماطم بـ ١٫٩٩ يورو فقط. العرض ساري حتى الساعة السادسة مساءً.
+m: Liebe Kunden, heute im Angebot: ein Kilo Tomaten für nur ein Euro neunundneunzig. Das Angebot gilt bis achtzehn Uhr. || عملاءنا الأعزاء، عرض اليوم: كيلو الطماطم بـ ١٫٩٩ يورو فقط. العرض سارٍ حتى الساعة السادسة مساءً.
 ? Was kostet ein Kilo Tomaten? || بكم كيلو الطماطم؟
 - ein Euro neunundneunzig * || ١٫٩٩ يورو
 - neunzehn Euro || تسعة عشر يورو
@@ -1420,7 +1422,7 @@ f: Dort arbeitet sie in einem Krankenhaus.
 **لماذا هكذا:** المرحلة ٤ هي التي تُريك **لماذا** أخطأت: هنا كانت [[nicht]] هي التي تقلب المعنى. وهذه النتيجة تخبرك أن تركّز على النفي في الاستماع القادم. وستكون نتيجتك مختلفة، المهم أن تكتبها.` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: E 2.2 (Hörkompetenz)، E 2.3 (Hör-Seh-Kompetenz)، E 2.4 (Lesekompetenz)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: E 2.2 (Hörkompetenz) (ص ٦٥)، و E 2.3 (Hör-Seh-Kompetenz) (ص ٦٦)، و E 2.4 (Lesekompetenz) (ص ٦٧)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "CEFR Companion Volume: Identifying cues and inferring (A1)", url: "https://rm.coe.int/16809ea0d4" },
             { t: "DWDS: Aushang", url: "https://www.dwds.de/wb/Aushang" },
             { t: "Easy German: Walk Through Our Neighborhood in Slow German", url: "https://www.youtube.com/watch?v=qSGUD9WYRwE" },
@@ -1490,7 +1492,7 @@ Musik, Essen und Spiele für Kinder. Eintritt frei! || موسيقى وطعام �
 حين تسمع رسالة بطيئة أو إعلانًا متكرّرًا فيه أسماء ومواعيد وأسعار، خذ المعلومة الأساسية **واكتبها** لصديقك في ملاحظة أو قلها له بالعربية. (CEFR A1: ينقل مواعيد وأماكن بسيطة قيلت، ويكتب أسماء وأرقامًا وأسعارًا ومعلومات سمعها إذا كان الكلام بطيئًا ومتكرّرًا.)
 
 ~~~hear اسمع واكتب لصديقك
-f: Guten Tag, hier ist die Praxis Dr. Weber. Ihr Termin ist am Donnerstag, den vierzehnten Mai, um zehn Uhr dreißig. Bitte bringen Sie Ihre Karte und fünfzehn Euro mit. Ich wiederhole: Donnerstag, vierzehnter Mai, zehn Uhr dreißig, fünfzehn Euro. || طاب يومك، معك عيادة الدكتور فيبر. موعدك يوم الخميس ١٤ مايو، في الساعة العاشرة والنصف. أحضر معك من فضلك البطاقة و١٥ يورو. أكرّر: الخميس، ١٤ مايو، العاشرة والنصف، ١٥ يورو.
+f: Guten Tag, hier ist die Praxis Dr. Weber. Ihr Termin ist am Donnerstag, den vierzehnten Mai, um zehn Uhr dreißig. Bitte bringen Sie Ihre Karte und fünfzehn Euro mit. Ich wiederhole: Donnerstag, vierzehnter Mai, zehn Uhr dreißig, fünfzehn Euro. || طاب يومك، معك عيادة الدكتور ڤيبر. موعدك يوم الخميس ١٤ مايو، في الساعة العاشرة والنصف. أحضر معك من فضلك البطاقة و١٥ يورو. أكرّر: الخميس، ١٤ مايو، العاشرة والنصف، ١٥ يورو.
 ? Wann ist der Termin? || متى الموعد؟
 - am Dienstag um 10.30 Uhr || يوم الثلاثاء في الساعة ١٠:٣٠
 - am Donnerstag, 14. Mai, um 10.30 Uhr * || يوم الخميس ١٤ مايو في الساعة ١٠:٣٠
@@ -1509,9 +1511,9 @@ Tag: Donnerstag, 14.05., 10:30 Uhr
 Mitbringen: Karte + 15 €
 ~~~
 
-## ٣. تنقل بالقاموس، وتنقل نصًا مطبوعًا بيدك نقلًا صحيحًا
+## ٣. تترجم بالقاموس، وتنقل نصًا مطبوعًا بيدك نقلًا صحيحًا
 
-- **بالقاموس (على الهاتف أو الورق):** تستطيع أن تقرأ جملة بسيطة في موضوع يومي وتكتب معناها بلغة أخرى، لكن ابحث عن **الفعل والاسم الأساسي** لا عن كل حرف جر. مثلًا: [[Bitte schicken Sie uns das Formular bis Freitag.]] = «أرسل إلينا الاستمارة من فضلك حتى يوم الجمعة». (CEFR A1: ينقل إلى لغة أخرى بالقاموس معنى جمل بسيطة في مواضيع يومية.)
+- **بالقاموس (على الهاتف أو الورق):** تستطيع أن تقرأ جملة بسيطة في موضوع يومي وتكتب معناها بلغة أخرى، لكن ابحث عن **الفعل والاسم الأساسي** لا عن كل حرف جر. مثلًا: [[Bitte schicken Sie uns das Formular bis Freitag.]] = «أرسل إلينا الاستمارة من فضلك في موعد أقصاه يوم الجمعة». (CEFR A1: ينقل إلى لغة أخرى بالقاموس معنى جمل بسيطة في مواضيع يومية.)
 - **تنقل نصًا مطبوعًا بيدك نقلًا صحيحًا:** حين تنقل اسم شارع أو رقم هاتف أو كلمة ألمانية من ورقة إلى استمارة أو إلى الهاتف، ركّز على ٤ أشياء: **الحرف الكبير** في أول الاسم، و **[[ß]]** (مثل [[Straße]]، ولا تكتبه «B»)، والنقطتين على **[[ä / ö / ü]]** (مثل [[Köln]]، [[Bäcker]]، [[Müller]])، و**رقم البيت بعد اسم الشارع** ([[Lindenweg 5]]). (CEFR A1: ينقل بيده كلمات ونصوصًا قصيرة مطبوعة.)
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
@@ -1568,7 +1570,7 @@ Lena: Ja, danke. Heute hatte ich viel Arbeit, aber kein Problem! || نعم، ش�
 - Alles gut? Wir finden eine Lösung. *
 - Das ist interessant!
 > تهدئة الجو ← [[Alles gut?]] و [[Wir finden eine Lösung]].
-? Ihre Kollegin erzählt eine neue Idee. Was zeigt Interesse? || زميلتك تحكي فكرة جديدة. أيّ جملة تُظهر الاهتمام؟
+? Ihre Kollegin erzählt von einer neuen Idee. Was zeigt Interesse? || زميلتك تحكي فكرة جديدة. أيّ جملة تُظهر الاهتمام؟
 - Wirklich? Das ist interessant! *
 - Kein Problem.
 > [[Wirklich?]] و [[interessant]] = اهتمام.
@@ -1654,11 +1656,11 @@ f: Wir finden zusammen eine Lösung.
 ٢. **المعنى بالعربية:** املأ الاستمارة من فضلك ووقّع في الأسفل.
 
 **لماذا:** [[ausfüllen]] = يملأ (الجزء [[aus]] جاء في الآخر)، و [[unterschreiben]] = يوقّع، و [[unten]] = في الأسفل. وفي النقل باليد قد يضيّع خطأ حرف واحد في اسم الشارع أو الشخص الرسالة.` },
-            { lvl: 'تطبيق', t: R`**Helfen Sie Ihrem Freund beim Arzt.** (كن وسيطًا لصديقك) أنت مع صديقك Sami (يشكو من أذنه ولم ينم جيدًا منذ أمس) عند الطبيب. اكتب ٥ جمل بالألمانية تنقل بها بياناته وشكواه، وإذا توقّفت فاسأل صديقك.`,
-              done: R`٥ جمل بالألمانية فيها الاسم، وأنه لا يفهم الألمانية، والألم، والمدة ([[seit gestern]])، وجملة تسأل فيها صديقك`,
+            { lvl: 'تطبيق', t: R`**Helfen Sie Ihrem Freund beim Arzt.** (كن وسيطًا لصديقك) أنت مع صديقك Sami (يشكو من أذنه منذ أمس ولم ينم جيدًا) عند الطبيب. اكتب ٥ جمل على الأقل بالألمانية تنقل بها بياناته وشكواه، وإذا توقّفت فاسأل صديقك.`,
+              done: R`٥ جمل على الأقل بالألمانية فيها الاسم، وأنه لا يفهم الألمانية، والألم، والمدة ([[seit gestern]])، وجملة تسأل فيها صديقك`,
               sol: R`~~~de
 Guten Tag! Das ist mein Freund Sami. Er versteht leider kein Deutsch.
-Er hat starke Ohrenschmerzen, und er hat seit gestern schlecht geschlafen.
+Er hat seit gestern starke Ohrenschmerzen, und er hat schlecht geschlafen.
 Moment, ich frage ihn kurz nach seinem Geburtsdatum …
 Sami, wann bist du geboren?
 Er ist am zehnten Mai neunzehnhundertneunzig geboren.
@@ -1678,11 +1680,11 @@ Alles gut? Ich verstehe Sie. Moment, wir finden zusammen eine Lösung.
 ~~~
 
 **لماذا:** الأولى ترحيب بين ثقافتين وسؤال يفتح الحديث. والثانية كلمات اهتمام (مع ابتسامة وهزّ الرأس). والثالثة تهدئة وتأكيد أنك تفهم وأن هناك حلًا.` },
-            { lvl: 'تحدي', t: R`**Hören Sie, notieren Sie und helfen Sie sich.** (استمع ودوّن وتصرّف) (١) اقرأ هذه الرسالة البطيئة واكتب لصديقك ملاحظة بالعربية أو الإنجليزية فيها الأسماء والأرقام والأسعار: «Hallo, hier ist Busreisen Nord. Die Fahrt nach Bremen am Samstag kostet achtzehn Euro. Abfahrt um neun Uhr am Bahnhof, Gleis vier. Ich wiederhole: Samstag, neun Uhr, achtzehn Euro.» (٢) تخيّل أنك نسيت كلمتي «تذكرة» و«مفقود» وأنت في المطار: كيف تتصرّف مع موظف متعاون بكلمات من لغات أخرى وإشارات؟`,
+            { lvl: 'تحدي', t: R`**Hören Sie, notieren Sie und helfen Sie sich.** (استمع ودوّن وتصرّف) (١) اقرأ هذه الرسالة البطيئة واكتب لصديقك ملاحظة بالعربية أو الإنجليزية فيها الأسماء والأرقام والأسعار: «Hallo, hier ist Reisebüro Nord. Die Fahrt mit dem Zug nach Bremen am Samstag kostet achtzehn Euro. Abfahrt um neun Uhr am Bahnhof, Gleis vier. Ich wiederhole: Samstag, neun Uhr, achtzehn Euro.» (٢) تخيّل أنك نسيت كلمتي «تذكرة» و«مفقود» وأنت في المطار: كيف تتصرّف مع موظف متعاون بكلمات من لغات أخرى وإشارات؟`,
               done: R`ملاحظة فيها اسم الشركة والمكان واليوم والساعة والرصيف والسعر، وجملة بعدة لغات + إشارة توصل المعنى`,
               sol: R`**(١) الملاحظة لصديقك:**
-- الشركة: Busreisen Nord
-- الرحلة: إلى مدينة بريمن (Bremen)، يوم السبت في الساعة ٩ صباحًا
+- الشركة: Reisebüro Nord
+- الرحلة: بالقطار إلى مدينة بريمن (Bremen)، يوم السبت في الساعة ٩ صباحًا
 - المكان: المحطة، الرصيف ٤ (Gleis 4)
 - السعر: ١٨ يورو
 
@@ -1698,7 +1700,7 @@ Sorry, Entschuldigung! Passport? Ticket? Problem! Hilfe, bitte! || آسف، عف
           ],
           ref: [
             { t: "CEFR Companion Volume (2020): Mediation (Overall، Relaying specific information، Processing text، Translating، Pluricultural space، Intermediary، Delicate situations) و Plurilingual repertoire (A1)", url: "https://rm.coe.int/16809ea0d4" },
-            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (Verständnissicherung)، C (Konfliktbewältigung)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: A 4.2 (Nachfragen, um Unterstützung bitten) (ص ٣٥)، و C 2 (Umgang mit Konflikten) (ص ٤٩–٥٠)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
             { t: "DWDS: übersetzen", url: "https://www.dwds.de/wb/%C3%BCbersetzen" },
             { t: "DWDS: Situation", url: "https://www.dwds.de/wb/Situation" },
           ],
@@ -1719,7 +1721,7 @@ Sprechzeiten: Montag bis Donnerstag 9–13 Uhr. Freitag geschlossen. || ساعا
 - Richtig
 - Falsch *
 Am Schwarzen Brett || على لوحة الإعلانات
-Lerntreff: Jeden Mittwoch 16–18 Uhr in der Bibliothek. Lernen Sie zusammen Deutsch! Kostenlos. || لقاء مذاكرة: كل أربعاء من ٤ إلى ٦ في المكتبة. تعلّموا الألمانية معًا! مجانًا.
+Lerntreff: Jeden Mittwoch 16–18 Uhr in der Bibliothek. Lernen Sie zusammen Deutsch! Kostenlos. || لقاء للدراسة معًا: كل أربعاء من ٤ إلى ٦ في المكتبة. تعلّموا الألمانية معًا! مجانًا.
 ? Der Lerntreff kostet nichts. || هذا اللقاء مجاني.
 - Richtig *
 - Falsch
@@ -1739,7 +1741,7 @@ Prüfung! Bitte nicht stören. Handys bitte ausmachen. || امتحان! من ف�
 
 ## Hören Teil 1: حوارات في الدورة
 
-في الامتحان ٦ حوارات، كل حوار **مرتين**، و ٣ اختيارات. الاختيارات الثلاثة تُقال غالبًا، وواحد فقط هو الإجابة: استمع إلى التصحيح ([[nein]]، [[nicht]]، [[doch]]).
+في الامتحان ٦ حوارات، كل حوار **مرتين**، و ٣ اختيارات. تسمع في الحوار غالبًا أكثر من اختيار، وواحد فقط هو الإجابة: استمع إلى التصحيح ([[nein]]، [[nicht]]، [[doch]]).
 
 ~~~hear Frau=f Mann=m Hören Teil 1
 Mann: Entschuldigung, ist der Kurs heute in Raum zehn? || الرجل: عفوًا، هل الدورة اليوم في الغرفة عشرة؟
@@ -1792,7 +1794,7 @@ Zahlung:              ( ) Überweisung  ( ) bar          (5)
 - 07.09.1988 *
 - 09.07.1988
 > الشكل الألماني: يوم.شهر.سنة.
-? «Sie bezahlt mit Überweisung.» Was kreuzen Sie an? || أيّ خانة تختار؟
+? «Sie bezahlt per Überweisung.» Was kreuzen Sie an? || أيّ خانة تختار؟
 - bar
 - Überweisung *
 > [[Überweisung]] = تحويل بنكي.
@@ -1801,12 +1803,12 @@ Zahlung:              ( ) Überweisung  ( ) bar          (5)
 ## Sprechen Teil 2: موضوع «Deutsch lernen»
 
 ~~~de
-Hast du ein Wörterbuch? Ja, ich habe eine App auf dem Handy. || بطاقة Wörterbuch
-Machst du immer die Hausaufgaben? Ja, jeden Abend. || بطاقة Hausaufgaben
-Wann ist deine Prüfung? Im Mai. || بطاقة Prüfung
-Wie heißt deine Lehrerin? Sie heißt Frau Krüger. || بطاقة Lehrer
-Machst du viele Fehler? Ja, aber das ist normal. || بطاقة Fehler
-Wie lange lernst du schon Deutsch? Seit sechs Monaten. || بطاقة Kurs
+Hast du ein Wörterbuch? Ja, ich habe eine App auf dem Handy. || هل لديك قاموس؟ نعم، لديّ تطبيق على الهاتف. (بطاقة Wörterbuch)
+Machst du immer die Hausaufgaben? Ja, jeden Abend. || هل تكتب الواجب دائمًا؟ نعم، كل مساء. (بطاقة Hausaufgaben)
+Wann ist deine Prüfung? Im Mai. || متى امتحانك؟ في مايو. (بطاقة Prüfung)
+Wie heißt deine Lehrerin? Sie heißt Frau Krüger. || ما اسم معلّمتك؟ اسمها السيدة كروغر. (بطاقة Lehrer)
+Machst du viele Fehler? Ja, aber das ist normal. || هل تخطئ كثيرًا؟ نعم، لكن هذا عادي. (بطاقة Fehler)
+Wie lange lernst du schon Deutsch? Seit sechs Monaten. || منذ متى تتعلّم الألمانية؟ منذ ٦ أشهر. (بطاقة Kurs)
 ~~~
 
 [[Wie lange … schon?]] = منذ متى؟ والإجابة بـ [[seit]] + Dativ ([[seit sechs Monaten]]).
@@ -1821,12 +1823,12 @@ Ich wohne schon seit drei [Monaten] in Leipzig. (Monat) || أسكن في لاي�
 ~~~words الامتحان والدورة
 die Sprechzeit, die Sprechzeiten | ساعات الاستقبال (مواعيد المكتب) | Die Sprechzeiten sind von neun bis eins. | ساعات الاستقبال من التاسعة حتى الواحدة.
 das Schwarze Brett | لوحة الإعلانات | Der Aushang hängt am Schwarzen Brett. | الإعلان معلّق على لوحة الإعلانات.
-kostenlos | مجّاني | Der Lerntreff ist kostenlos. | لقاء المذاكرة مجّاني.
+kostenlos | مجّاني | Der Lerntreff ist kostenlos. | لقاء الدراسة مجّاني.
 stören | يُزعج | Bitte nicht stören! | ممنوع الإزعاج! (لافتة على الباب)
-die Lehrerin, die Lehrerinnen | المعلّمة، المدرّسة | Unsere Lehrerin heißt Frau Krüger. | اسم معلّمتنا السيدة كروجر.
+die Lehrerin, die Lehrerinnen | المعلّمة، المدرّسة | Unsere Lehrerin heißt Frau Krüger. | اسم معلّمتنا السيدة كروغر.
 die Hausaufgabe, die Hausaufgaben | الواجب المنزلي | Ich mache die Hausaufgaben am Abend. | أُنجز الواجب في المساء.
 bar | نقدًا | Ich bezahle bar. | سأدفع نقدًا.
-der Vormittag, die Vormittage | الفترة قبل الظهر | Ich lerne am Vormittag. | أذاكر قبل الظهر.
+der Vormittag, die Vormittage | الفترة قبل الظهر | Ich lerne am Vormittag. | أدرس قبل الظهر.
 das Schild, die Schilder | اللافتة | Lesen Sie das Schild an der Tür. | اقرأ اللافتة التي على الباب.
 die Aussage, die Aussagen | العبارة (التي تحكم عليها بالصواب أو الخطأ) | Ist die Aussage richtig oder falsch? | هل هذه العبارة صحيحة أم خاطئة؟
 das Thema, die Themen | الموضوع | Das Thema ist Deutsch lernen. | الموضوع: تعلّم اللغة الألمانية.
@@ -1839,7 +1841,7 @@ sich vorstellen | يعرّف بنفسه | Bitte stellen Sie sich vor. | من ف�
 هذه الكلمات جاءت في جمل الدرس ولم تكن لها بطاقة. اضغط ▶ لتسمع الكلمة، و 🐢 لتسمعها أبطأ.
 
 ~~~words من جمل الدرس
-der Lerntreff | لقاء للمذاكرة الجماعية | Der Lerntreff ist kostenlos. | لقاء المذاكرة مجّاني.
+der Lerntreff | لقاء للدراسة الجماعية | Der Lerntreff ist kostenlos. | لقاء الدراسة مجّاني.
 ~~~
 
 ## تكلّم بصوتك
@@ -1848,7 +1850,7 @@ der Lerntreff | لقاء للمذاكرة الجماعية | Der Lerntreff ist k
 Wie lange lernst du schon Deutsch? || منذ متى تتعلّم الألمانية؟
 Seit sechs Monaten. || منذ ٦ أشهر.
 Machst du viele Fehler? Ja, aber das ist normal. || هل تخطئ كثيرًا؟ نعم، لكن هذا عادي.
-Ich kann nur am Vormittag lernen. || لا أستطيع أن أذاكر إلا قبل الظهر.
+Ich kann nur am Vormittag lernen. || لا أستطيع أن أدرس إلا قبل الظهر.
 ~~~
 
 ## إملاء
@@ -1860,8 +1862,8 @@ Ich bezahle bar.
 f: Wann ist die Prüfung?
 ~~~`,
           deep: {
-            why: R`Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 تأتي في كل امتحان Goethe A1، ومدرسة اللغات والدورة من المواقف التي تأتي فيها، وكذلك في Deutsch-Test für Zuwanderer الذي في آخر دورة الاندماج. والإعلانات على الحائط والاستمارات هي نفسها التي ستقابلها في حياتك.`,
-            how: R`Lesen Teil 3: الكلمة التي تصنع الفرق ([[nur]]، [[nicht]]، [[ab]]، [[bis]]، يوم، ساعة). Hören Teil 1: الاختيارات الثلاثة تُقال، فاستمع إلى التصحيح. Schreiben Teil 1: المعلومة فقط في كل خانة، بالشكل الألماني للتاريخ والعنوان. Sprechen Teil 2: سؤال عن الكلمة والموضوع، والإجابة جملة قصيرة.`,
+            why: R`Lesen Teil 3 و Hören Teil 1 و Schreiben Teil 1 و Sprechen Teil 2 تأتي في كل امتحان Goethe A1، وتعلّم اللغات في قائمة مواضيع هذا الامتحان ([[Sprachen lernen]]، ص ٧٦ من الوثيقة الرسمية). والإعلانات على الحائط والاستمارات هي نفسها التي ستقابلها في حياتك.`,
+            how: R`Lesen Teil 3: الكلمة التي تصنع الفرق ([[nur]]، [[nicht]]، [[ab]]، [[bis]]، يوم، ساعة). Hören Teil 1: تسمع غالبًا أكثر من اختيار، فاستمع إلى التصحيح. Schreiben Teil 1: المعلومة فقط في كل خانة، بالشكل الألماني للتاريخ والعنوان. Sprechen Teil 2: سؤال عن الكلمة والموضوع، والإجابة جملة قصيرة.`,
             when: R`في الامتحان، وحين تقرأ لوحة الإعلانات في المدرسة، أو تسجّل في دورة، أو تسأل زميلك عن الدورة.`,
             mistakes: R`- أن تكتب جملة كاملة في الاستمارة: المعلومة فقط ([[Vormittag]]).
 - أن تكتب التاريخ والشهر قبل اليوم: ← [[03.04.1995]].
@@ -1871,12 +1873,12 @@ f: Wann ist die Prüfung?
           },
           try: R`حُلّ الأجزاء الأربعة بالوقت: Lesen Teil 3 (٥ دقائق)، و Hören Teil 1 مرتين، والاستمارة (٥ دقائق)، و ٤ بطاقات Sprechen بصوت عالٍ. ثم قارن أسئلتك بالأمثلة التي في الدرس.`,
           practice: [
-            { lvl: 'سريع', t: R`**Richtig oder falsch?** (صحيح أم خطأ؟) (١) «Bibliothek: Montag–Freitag 10–18 Uhr» ← Am Samstag ist die Bibliothek offen. (٢) «Kursgebühr: 120 Euro, Bücher inklusive» ← Die Bücher kosten extra. (٣) «Anmeldung nur online» ← Man kann sich im Büro anmelden.`,
+            { lvl: 'سريع', t: R`**Richtig oder falsch?** (صحيح أم خطأ؟) (١) «Bibliothek: Montag–Freitag 10–18 Uhr»، والجملة: Am Samstag ist die Bibliothek offen. (٢) «Kursgebühr: 120 Euro, Bücher inklusive»، والجملة: Die Bücher kosten extra. (٣) «Anmeldung nur online»، والجملة: Man kann sich im Büro anmelden.`,
               done: R`الثلاث صحيحة ومعها الكلمة التي تثبت الإجابة`,
               sol: R`**الإجابات:** (١) **Falsch**: [[Montag–Freitag]]، والسبت ليس في القائمة. (٢) **Falsch**: [[Bücher inklusive]] = الكتب داخلة في السعر. (٣) **Falsch**: [[nur online]] = عبر الإنترنت فقط.
 
 **لماذا:** في كل إعلان كلمة واحدة تحسم الإجابة: الأيام، و [[inklusive]]، و [[nur]]. و [[die Kursgebühr]] = رسوم الدورة.` },
-            { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة) صديقك Karim Nasser يريد أن يسجّل في دورة. اقرأ واملأ ٥ خانات (Geburtsdatum، Telefon، Sprachen، Kurszeit، Zahlung): «Karim ist am 12. November 1990 geboren. Seine Handynummer ist 0151 2345678. Er spricht Arabisch und Englisch. Er möchte am Abend lernen. Er bezahlt mit Überweisung.»`,
+            { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة) صديقك Karim Nasser يريد أن يسجّل في دورة. اقرأ واملأ ٥ خانات (Geburtsdatum، Telefon، Sprachen، Kurszeit، Zahlung): «Karim ist am 12. November 1990 geboren. Seine Handynummer ist 0151 2345678. Er spricht Arabisch und Englisch. Er möchte am Abend lernen. Er bezahlt per Überweisung.»`,
               done: R`الخانات الخمس صحيحة، والتاريخ بالشكل الألماني، ومعلومة فقط في كل خانة`,
               sol: R`~~~text Anmeldung
 Geburtsdatum:  12.11.1990
@@ -1887,23 +1889,23 @@ Zahlung:       Überweisung
 ~~~
 
 **لماذا:** [[12. November]] ← [[12.11.]] (نوفمبر هو الشهر ١١). والهاتف كما هو. واللغات بفاصلة وبحرف كبير. و [[Abend]] وحدها دون [[am]] ودون جملة. وهذا الرقم متخيَّل.` },
-            { lvl: 'تطبيق', t: R`**Hören Teil 1: Lesen Sie und kreuzen Sie an.** (اقرأ الحوار واختر) «A: Ist der Lerntreff am Dienstag? B: Nein, am Dienstag ist der Kurs. Der Lerntreff ist am Donnerstag. Am Freitag ist frei.» ← Wann ist der Lerntreff? (a) Dienstag (b) Donnerstag (c) Freitag`,
+            { lvl: 'تطبيق', t: R`**Hören Teil 1: Lesen Sie und kreuzen Sie an.** (اقرأ الحوار واختر) «A: Ist der Lerntreff am Dienstag? B: Nein, am Dienstag ist der Kurs. Der Lerntreff ist am Donnerstag. Am Freitag ist frei.» السؤال: Wann ist der Lerntreff? (a) Dienstag (b) Donnerstag (c) Freitag`,
               done: R`الإجابة صحيحة ومعها سبب خطأ الاختيارين الآخرين`,
               sol: R`**الإجابة: (b) Donnerstag.**
 
-**لماذا:** قيلت الأيام الثلاثة. [[Dienstag]] قيل أولًا، لكن مع [[Nein]]: هو يوم الدورة لا اللقاء. و [[Freitag]] = عطلة. وهذا بالضبط شكل Hören Teil 1: الاختيارات الثلاثة في الحوار، وواحد فقط يجيب عن السؤال.` },
+**لماذا:** قيلت الأيام الثلاثة. [[Dienstag]] قيل أولًا، لكن مع [[Nein]]: هو يوم الدورة لا اللقاء. و [[Freitag]] = عطلة. وهذا يحدث كثيرًا في Hören Teil 1: تسمع في الحوار أكثر من اختيار، وواحد فقط يجيب عن السؤال.` },
             { lvl: 'تطبيق', t: R`**Sprechen Teil 2: Fragen Sie und antworten Sie.** (اسأل وأجب) اكتب سؤالًا وإجابة لكل بطاقة (الموضوع «Deutsch lernen»): (١) App (٢) Buch (٣) lesen (٤) Wochenende`,
               done: R`٤ أسئلة صحيحة عن الموضوع والكلمة، و ٤ إجابات قصيرة مناسبة`,
               sol: R`~~~de
-Lernst du mit einer App? Ja, jeden Tag zehn Minuten. || بطاقة App
-Welches Buch hast du im Kurs? Das Buch heißt „Start“. || بطاقة Buch
-Liest du deutsche Texte? Ja, manchmal kurze Nachrichten. || بطاقة lesen
-Lernst du auch am Wochenende? Nein, am Wochenende mache ich Pause. || بطاقة Wochenende
+Lernst du mit einer App? Ja, jeden Tag zehn Minuten. || هل تتعلّم بتطبيق؟ نعم، عشر دقائق كل يوم. (بطاقة App)
+Welches Buch hast du im Kurs? Das Buch heißt „Start“. || أيّ كتاب لديك في الدورة؟ اسم الكتاب «Start». (بطاقة Buch)
+Liest du deutsche Texte? Ja, manchmal kurze Nachrichten. || هل تقرأ نصوصًا ألمانية؟ نعم، أحيانًا أخبارًا قصيرة. (بطاقة lesen)
+Lernst du auch am Wochenende? Nein, am Wochenende mache ich Pause. || هل تتعلّم في عطلة نهاية الأسبوع أيضًا؟ لا، في عطلة نهاية الأسبوع آخذ استراحة. (بطاقة Wochenende)
 ~~~
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** كل سؤال فيه كلمة البطاقة **ومرتبط بالتعلّم**. و [[Welches Buch]] = أيّ كتاب ([[das Buch]] ← [[welches]]). و [[liest]] من [[lesen]] (e ← ie مع [[du]]). و [[Pause machen]] = يأخذ استراحة. واسم الكتاب متخيَّل.
+**لماذا هكذا:** كل سؤال فيه كلمة البطاقة **ومرتبط بالتعلّم**. و [[Welches Buch]] = أيّ كتاب ([[das Buch]] ← [[welches]]). و [[liest]] من [[lesen]] (تصبح e مع [[du]] حرفي ie). و [[Pause machen]] = يأخذ استراحة. واسم الكتاب متخيَّل.
 
 **قيّم نفسك:** هل في كل سؤال كلمة البطاقة؟ هل الأسئلة عن التعلّم؟ هل الإجابات جمل قصيرة صحيحة؟` },
             { lvl: 'تحدي', t: R`**Schreiben Sie eine E-Mail.** (اكتب رسالة بريد إلكتروني) اكتب رسالة (نحو ٣٠ كلمة) للأستاذة Krüger: لن تحضر حصة يوم الخميس (لماذا؟)، وتريد أن تعرف الواجب، وتريد تمارين إضافية للامتحان.`,
@@ -1924,9 +1926,9 @@ Omar Hassan
 **قيّم نفسك:** هل فيها النقاط الثلاث؟ هل ذكرت السبب بـ [[denn]]؟ هل جاء الفعل بعد [[am Donnerstag]] مباشرة؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Lesen Teil 3، Hören Teil 1، Schreiben Teil 1، Sprechen Teil 2 (الوصف والمعايير)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Lesen Teil 3 (ص ٣٣)، و Hören Teil 1 (ص ٢٨)، و Schreiben Teil 1 (ص ٣٨)، و Sprechen Teil 2 (ص ٥١)، و Themen (Sprachen lernen) (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (الشكل الحقيقي للأجزاء)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: 11.1 (Unterricht: sich informieren)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: 11.1 (Unterricht: sich informieren) (ص ١٤٨)", url: "https://www.goethe.de/resources/files/pdf209/rahmencurriculum-integrationskurs_20171.pdf" },
           ],
         },
       ],
