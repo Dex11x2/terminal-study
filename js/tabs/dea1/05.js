@@ -12,11 +12,11 @@ MORE("dea1", [
           sol: R`**نموذج للإجابة:**
 
 ~~~text Grundriss
-+-----------+----------+---------+
-| Wohnzimmer| Küche    | Balkon  |
-+-----------+----+-----+---------+
-| Schlafzimmer   | Bad | Flur    |
-+----------------+-----+---------+
++----------------+-----------+------------+
+| das Wohnzimmer | die Küche | der Balkon |
++----------------+--+--------+------------+
+| das Schlafzimmer  | das Bad | der Flur  |
++-------------------+---------+-----------+
 ~~~
 
 ~~~de
@@ -46,15 +46,15 @@ Das Bild hängt an der Wand. || الصورة معلّقة على الجدار. (
 Meine Tasche liegt unter dem Tisch. || حقيبتي تحت الطاولة.
 ~~~
 
-**لماذا هكذا:** [[die Wand]] و [[die Ecke]] مؤنثان ← [[an der Wand]]، [[in der Ecke]]. و [[der Tisch]] و [[das Bett]] ← [[auf dem]]. و [[am Fenster]] = [[an dem Fenster]]، و [[im Schrank]] = [[in dem Schrank]]. و [[steht]] للأشياء القائمة (سرير، خزانة، طاولة)، و [[liegt]] للممدّدة (هاتف، كتاب، مفتاح)، و [[hängt]] للمعلّقة (صورة). و [[das Fenster]] و [[die Wand]] و [[die Tasche]] ليست في قائمة A1، لكنك ستحتاج إليها.
+**لماذا هكذا:** [[die Wand]] و [[die Ecke]] مؤنثان ← [[an der Wand]]، [[in der Ecke]]. و [[der Tisch]] و [[das Bett]] ← [[auf dem]]. و [[am Fenster]] = [[an dem Fenster]]، و [[im Schrank]] = [[in dem Schrank]]. و [[steht]] للأشياء القائمة (سرير، خزانة، طاولة)، و [[liegt]] للممدّدة (هاتف، كتاب، مفتاح)، و [[hängt]] للمعلّقة (صورة). و [[das Fenster]] و [[die Wand]] ليستا في قائمة A1، لكنك ستحتاج إليهما.
 
 **قيّم نفسك:** هل كتبت ٨ جمل؟ هل استخدمت [[dem]] مع المذكر والمحايد و [[der]] مع المؤنث؟ هل اخترت [[steht]] أو [[liegt]] أو [[hängt]] حسب وضع الشيء؟` },
-        { lvl: 'متوسط', t: R`اتصل بشأن شقة`, what: R`اختر هذا الإعلان واكتب مكالمة هاتفية (من ١٠ إلى ١٢ سطرًا) مع صاحب الشقة: تسأل هل ما زالت متاحة؟ وهل الإيجار شامل التكاليف الإضافية أم لا؟ وهل فيها شرفة؟ ومتى يمكنك أن تراها؟ وسجّل الدورين بصوتك. الإعلان: [[2-Zi.-Whg., 55 m², 2. OG, Blk., KM 620 €, NK 150 €, Kaution 3 KM, ab 1.3. frei]].`,
+        { lvl: 'متوسط', t: R`اتصل بشأن شقة`, what: R`اختر هذا الإعلان واكتب مكالمة هاتفية (من ١٠ إلى ١٢ سطرًا) مع صاحب الشقة: تسأل هل ما زالت متاحة؟ وكم التكاليف الإضافية؟ وهل فيها شرفة؟ ومتى يمكنك أن تراها؟ وسجّل الدورين بصوتك. الإعلان: [[2-Zi.-Whg., 55 m², 2. OG, Blk., KM 620 €, NK 150 €, Kaution 3 KM, ab 1.3. frei]].`,
           done: R`في المكالمة تحية وتعريف بالاسم، و [[Ist die Wohnung noch frei?]]، وسؤال عن [[Nebenkosten]]، وسؤالان بـ [[können]] (الفعل في المكان الثاني والمصدر في الآخر)، وموعد معاينة بيوم وساعة`,
           sol: R`**نموذج للإجابة:**
 
 ~~~de Vermieter=m Sara=f
-Vermieter: Wagner, guten Tag! || فاغنر، طاب يومك!
+Vermieter: Wagner, guten Tag! || ڤاغنر، طاب يومك!
 Sara: Guten Tag, hier ist Sara Ali. Ich rufe wegen der Wohnung an. Ist sie noch frei? || طاب يومك، معك سارة علي. أتصل بشأن الشقة. هل ما زالت متاحة؟
 Vermieter: Ja, sie ist noch frei. || نعم، ما زالت متاحة.
 Sara: Wie hoch sind die Nebenkosten? || كم التكاليف الإضافية؟
@@ -314,7 +314,7 @@ Bis zum Bahnhof sind es zwei Kilometer. || المسافة إلى المحطة ك
 | 90 cm | [[neunzig Zentimeter]] | |
 | 2 km | [[zwei Kilometer]] | |
 
-- تقول الألمانية المقاس **قبل** الصفة: [[vier Meter lang]] (طوله ٤ أمتار)، [[drei Meter breit]] (عرضه)، [[zwei Meter hoch]] (ارتفاعه).
+- تقول الألمانية المقاس **قبل** الصفة: [[vier Meter lang]] (طوله ٤ أمتار)، [[drei Meter breit]] (عرضه)، [[zwei Meter hoch]] (ارتفاعه). والمقاس هنا في حالة Akkusativ، فنقول لمتر واحد [[einen Meter breit]].
 - [[Meter]] و [[Kilometer]] و [[Zentimeter]] لا تُجمع بعد العدد: [[zwei Meter]] لا «zwei Meters».
 - وفي إعلان الشقة سترى [[70 m²]] أو [[70 qm]]، وكلاهما = [[Quadratmeter]].
 
@@ -329,10 +329,10 @@ Bis zum Bahnhof sind es zwei Kilometer. || المسافة إلى المحطة ك
 ~~~words المقاسات
 der Meter, die Meter | المتر | m: Das Zimmer ist vier Meter lang. | الغرفة طولها ٤ أمتار.
 der Zentimeter, die Zentimeter | السنتيمتر | Das Bett ist neunzig Zentimeter breit. | عرض السرير ٩٠ سنتيمترًا.
-der Kilometer, die Kilometer | الكيلومتر | m: Der Bahnhof ist zwei Kilometer weit. | المحطة على بُعد ٢ كيلومتر.
-der Quadratmeter, die Quadratmeter | المتر المربع | Die Wohnung hat siebzig Quadratmeter. | مساحة الشقة ٧٠ مترًا. (حرفيًا: الشقة لديها ٧٠ مترًا مربعًا)
-lang | طويل، بطول | m: Der Tisch ist zwei Meter lang. | طول الطاولة ٢ متر.
-breit | عريض، بعرض | Das Fenster ist ein Meter breit. | عرض النافذة متر واحد.
+der Kilometer, die Kilometer | الكيلومتر | m: Der Bahnhof ist zwei Kilometer weit. | المحطة على بُعد كيلومترين.
+der Quadratmeter, die Quadratmeter | المتر المربع | Die Wohnung hat siebzig Quadratmeter. | مساحة الشقة ٧٠ مترًا مربعًا. (حرفيًا: الشقة لديها ٧٠ مترًا مربعًا)
+lang | طويل، بطول | m: Der Tisch ist zwei Meter lang. | طول الطاولة متران.
+breit | عريض، بعرض | Das Fenster ist ein Meter breit. | عرض النافذة متر واحد. (والأصح: einen Meter breit، لأن المقاس قبل الصفة في حالة Akkusativ)
 ~~~
 
 ## الكلمات: البيت والغرف
@@ -496,8 +496,8 @@ Meine Wohnung ist günstig, aber sie ist zu laut. || شقتي سعرها منا�
 **قيّم نفسك:** هل كتبت ٦ جمل؟ هل استخدمت [[aber]] مرتين والفعل بعدها في المكان الثاني؟ هل فيها جملة بـ [[zu]] + صفة؟ هل الصفات بعد [[ist]] دون نهايات؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortliste، Wohnen (ص ٧٦) و Wortbildung (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Wohnen (ص ١٥٥–١٥٨)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortliste، Wohnen (ص ٧٦) و Wortbildung (ص ١٠٥)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Wohnen (ص ١٥٤–١٥٧)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Wohnung", url: "https://www.dwds.de/wb/Wohnung" },
             { t: "DWDS: Zimmer", url: "https://www.dwds.de/wb/Zimmer" },
             { t: "DWDS: günstig", url: "https://www.dwds.de/wb/g%C3%BCnstig" },
@@ -606,7 +606,7 @@ Der Tisch steht am Fenster. || الطاولة بجانب النافذة.
 - liegt *
 - hängt
 > الهاتف ممدّد على الأريكة: [[liegt]].
-? Die Lampe ___ über dem Bett. || المصباح معلّق فوق السرير.
+? Die Lampe ___ über dem Bett. || المصباح ___ فوق السرير.
 - hängt *
 - liegt
 - steht
@@ -624,7 +624,7 @@ Wo ist das Buch? Es liegt im Regal. || أين الكتاب؟ إنه على ال�
 يتبع الضمير أداة الشيء، لا معناه: [[der Schlüssel]] ← [[er]]، و [[die Lampe]] ← [[sie]]، و [[das Buch]] ← [[es]]. وهذه هي قاعدة الوحدة السابقة نفسها.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Wo ist die Tasche? – ___ liegt unter dem Tisch. || أين الحقيبة؟ – إنها تحت الطاولة.
+? Wo ist die Tasche? – ___ liegt unter dem Tisch. || أين الحقيبة؟ – ___ تحت الطاولة.
 - Er
 - Sie *
 - Es
@@ -698,7 +698,7 @@ unter | تحت (شيء) | Die Tasche liegt unter dem Tisch. | الحقيبة ت�
 
 ## كلمات إضافية: يعمل أم مطفأ؟ مفتوح أم مغلق؟
 
-أربع عبارات قصيرة في البيت: [[an sein]] = يعمل (النور، التلفاز)، و [[aus sein]] = مطفأ، و [[auf sein]] = مفتوح (الباب، النافذة)، و [[zu sein]] = مغلق. وهذه عبارات من الكلام اليومي تسمعها كل يوم؛ وفي الكتابة الرسمية يكتبون [[offen]] و [[geschlossen]]: [[Die Apotheke ist geöffnet]]. والفعل [[sein]] يتصرّف كالعادة: [[Das Licht ist an]].
+أربع عبارات قصيرة في البيت: [[an sein]] = يعمل (النور، التلفاز)، و [[aus sein]] = مطفأ، و [[auf sein]] = مفتوح (الباب، النافذة)، و [[zu sein]] = مغلق. وهذه عبارات من الكلام اليومي تسمعها كل يوم؛ وعلى اللافتات وفي الكتابة الرسمية يكتبون [[geöffnet]] و [[geschlossen]]: [[Die Apotheke ist geöffnet]]. والفعل [[sein]] يتصرّف كالعادة: [[Das Licht ist an]].
 
 ~~~words يعمل أم مطفأ؟
 das Licht | النور، الضوء | Mach bitte das Licht an. | أشعل النور من فضلك.
@@ -797,7 +797,7 @@ f: Die Milch ist im Kühlschrank.
 - [[Das Handy steht auf dem Tisch]]: الهاتف ممدّد ← [[liegt]].
 - [[in den Zimmer]]: الجمع في Dativ ← [[in den Zimmern]].`
           },
-          try: R`تجوّل في شقتك وقل بصوت عالٍ أين ١٠ أشياء بـ [[steht]] و [[liegt]] و [[hängt]]. ثم اطلب من شخص أن يخبّئ شيئًا، واسأله [[Ist sie auf dem …? In der …?]] حتى تجده.`,
+          try: R`تجوّل في شقتك وقل بصوت عالٍ أين ١٠ أشياء بـ [[steht]] و [[liegt]] و [[hängt]]. ثم اطلب من شخص أن يخبّئ شيئًا، واسأله [[Ist es auf dem …? In der …?]] حتى تجده.`,
           practice: [
             { lvl: 'سريع', t: R`**Ergänzen Sie: dem, der oder den.** (أكمل) (١) auf ___ Tisch (٢) in ___ Küche (٣) an ___ Wand (٤) auf ___ Bett (٥) in ___ Zimmern (٦) unter ___ Sofa`,
               done: R`الستة صحيحة، و [[der]] مع المؤنث فقط، و [[den]] + [[-n]] مع الجمع`,
@@ -834,7 +834,7 @@ Die Flasche steht im Kühlschrank.
 Die Bilder hängen an der Wand.
 ~~~
 
-**لماذا:** الكتاب والسجادة ممدّدان ← [[liegt]]. الخزانة والزجاجة قائمتان ← [[steht]]. المصباح والصور معلّقة ← [[hängt]]/[[hängen]]. و [[über dem Tisch]] = فوق الطاولة دون أن يلمسها.` },
+**لماذا:** الكتاب والسجادة ممدّدان ← [[liegt]]. الخزانة والزجاجة قائمتان ← [[steht]]. المصباح والصور معلّقة ← [[hängt]]/[[hängen]]. وإن كانت الزجاجة موضوعة على جنبها، فـ [[liegt]] صحيحة أيضًا. و [[über dem Tisch]] = فوق الطاولة دون أن يلمسها.` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie.** (صحّح واشرح) (١) [[Das Handy steht auf der Tisch.]] (٢) [[Die Milch ist in die Kühlschrank.]] (٣) [[Das Bild hängt auf der Wand.]] (٤) [[Die Schuhe sind unter dem Betten.]] (٥) [[Wo ist die Lampe? Er steht im Ecke.]]`,
               done: R`الخمسة صحيحة، وكل الأخطاء في كل جملة مصحّحة`,
               sol: R`~~~de
@@ -848,7 +848,7 @@ Wo ist die Lampe? Sie steht in der Ecke.
 **لماذا:** (١) خطآن: الهاتف ممدّد ([[liegt]])، و [[der Tisch]] مذكر ([[dem]]). (٢) «أين» لا «إلى أين» ← Dativ: [[im]]. (٣) الجدار جانب ← [[an]]. (٤) سرير واحد ← [[dem Bett]]، وإن كان جمعًا فـ [[den Betten]]. (٥) خطآن: [[die Lampe]] ← [[sie]]، و [[die Ecke]] مؤنث ← [[in der Ecke]].` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Präposition lokal (an، auf، in + Dativ، و unter + Dativ) (ص ١٠٠)، و Einrichtung/Möbel (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Präposition lokal (an، auf، in + Dativ، و unter + Dativ) (ص ١٠٤)، و Einrichtung/Möbel (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatz (Sprechen Aufgabe 2: وصف صورة)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
             { t: "DWDS: liegen", url: "https://www.dwds.de/wb/liegen" },
             { t: "DWDS: stehen", url: "https://www.dwds.de/wb/stehen" },
@@ -875,7 +875,7 @@ Frei ab 1. März. Tel. 0176 1234567
 ~~~
 
 ~~~de Vermieter=m Sara=f
-Vermieter: Wagner, guten Tag! || فاغنر، طاب يومك!
+Vermieter: Wagner, guten Tag! || ڤاغنر، طاب يومك!
 Sara: Guten Tag! Mein Name ist Sara Ali. Ist die Wohnung noch frei? || طاب يومك! اسمي سارة علي. هل ما زالت الشقة متاحة؟
 Vermieter: Ja, ab März. || نعم، ابتداءً من مارس.
 Sara: Wie hoch ist die Miete mit Nebenkosten? || كم الإيجار مع التكاليف الإضافية؟
@@ -897,7 +897,7 @@ Vermieter: Ja, am Freitag um fünf. Bis dann! || نعم، الجمعة في ال
 ~~~fill Ergänzen Sie: können. (صرّف الفعل وأكمل)
 Ich [kann] heute leider nicht kommen. (ich) || لا أستطيع أن آتي اليوم للأسف.
 [Könnt] ihr am Sonntag kommen? (ihr) || هل تستطيعون أن تأتوا يوم الأحد؟
-Meine Schwester [kann] sehr gut kochen. (sie) || أختي تجيد الطبخ جدًا.
+Meine Schwester [kann] sehr gut kochen. (sie) || أختي تستطيع أن تطبخ جيدًا جدًا.
 ~~~
 
 ## الجملة بفعلين: الإطار (Satzklammer)
@@ -979,8 +979,8 @@ Können Sie das bitte wiederholen? || هل يمكنك أن تعيد هذا من 
 ~~~words الإيجار
 die Miete, die Mieten | الإيجار | Die Miete ist hoch. | الإيجار مرتفع.
 mieten | يستأجر | Wir möchten eine Wohnung mieten. | نريد أن نستأجر شقة.
-vermieten | يُؤجِّر لشخص | Herr Wagner vermietet eine Wohnung. | السيد ڤاجنر يُؤجِّر شقة.
-der Vermieter, die Vermieter | صاحب الشقة، المُؤجِّر | Der Vermieter heißt Wagner. | اسم صاحب الشقة ڤاجنر.
+vermieten | يُؤجِّر لشخص | Herr Wagner vermietet eine Wohnung. | السيد ڤاغنر يُؤجِّر شقة.
+der Vermieter, die Vermieter | صاحب الشقة، المُؤجِّر | Der Vermieter heißt Wagner. | اسم صاحب الشقة ڤاغنر.
 die Anzeige, die Anzeigen | الإعلان | Ich lese die Anzeigen. | أقرأ الإعلانات.
 frei | شاغر، فارغ | Ist die Wohnung noch frei? | هل ما زالت الشقة شاغرة؟
 sofort | فورًا، حالًا | Die Wohnung ist ab sofort frei. | الشقة شاغرة ابتداءً من الآن.
@@ -993,7 +993,7 @@ der Strom | الكهرباء | Der Strom ist nicht in der Miete. | الكهرب�
 هذه الكلمات وردت في جمل الدرس ولم تكن لها بطاقة. اضغط ▶ لتسمع الكلمة، و 🐢 لتسمعها أبطأ.
 
 ~~~words من جمل الدرس
-die Nebenkosten | تكاليف السكن الإضافية فوق الإيجار (الماء والكهرباء والتدفئة) | Wie hoch sind die Nebenkosten? | كم تبلغ التكاليف الإضافية؟
+die Nebenkosten | تكاليف السكن الإضافية فوق الإيجار (الماء والتدفئة والقمامة) | Wie hoch sind die Nebenkosten? | كم تبلغ التكاليف الإضافية؟
 die Kaution | التأمين (مبلغ تدفعه لصاحب الشقة ويُرَدّ إليك) | m: Wie hoch ist die Kaution? | كم يبلغ التأمين؟
 ~~~
 
@@ -1082,7 +1082,7 @@ Heute kann ich nicht arbeiten.
 ~~~
 
 **لماذا:** دائمًا [[können]] في المكان الثاني والمصدر في الآخر. وفي (٤) عندما بدأت بـ [[Heute]]، انتقل الفاعل [[ich]] إلى ما بعد [[kann]]، و [[nicht]] قبل المصدر. وفي (٣) سؤال نعم/لا ← [[Kannst]] أولًا.` },
-            { lvl: 'تطبيق', t: R`**Lesen Sie die Anzeige und antworten Sie.** (اقرأ الإعلان وأجب بجمل ألمانية) [[1-Zi.-Whg., 32 m², EG, KM 410 €, NK 90 €, Kaution 820 €, frei ab sofort]]. (١) كم غرفة؟ (٢) في أي طابق؟ (٣) كم الإيجار مع التكاليف؟ (٤) التأمين كم شهرًا؟ (٥) متى تكون متاحة؟`,
+            { lvl: 'تطبيق', t: R`**Lesen Sie die Anzeige und antworten Sie.** (اقرأ الإعلان وأجب بجمل ألمانية) [[1-Zi.-Whg., 32 m², EG, KM 410 €, NK 90 €, Kaution 820 €, frei ab sofort]]. (١) كم غرفة؟ (٢) في أي طابق؟ (٣) كم الإيجار مع التكاليف؟ (٤) التأمين يساوي إيجار كم شهرًا؟ (٥) متى تكون متاحة؟`,
               done: R`الخمسة صحيحة، والحساب ٥٠٠ والتأمين شهران`,
               sol: R`~~~de
 Die Wohnung hat ein Zimmer.
@@ -1113,9 +1113,9 @@ Paul: Danke! Bis morgen! || شكرًا! إلى اللقاء غدًا!
 **قيّم نفسك:** هل اعتذرت بـ [[Ich kann leider nicht]]؟ هل اقترحت موعدًا بـ [[Geht es auch …?]]؟ هل طلبت الإعادة بـ [[Können Sie das bitte wiederholen?]]؟ هل المصدر في آخر كل جملة فيها [[können]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Modalverben (können) و Satzklammer (ص ١٠٠)، و Miete/Mietverhältnis (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Modalverben (können) (ص ١٠٢) و Satzklammer (ص ١٠٥)، و Miete/Mietverhältnis (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatz (Lesen Aufgabe 2: إعلان شقة بأسئلة Ja/Nein)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Wohnen، Wohnungssuche (ص ١٥٥)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Wohnen، Wohnungssuche (ص ١٥٤)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: können", url: "https://www.dwds.de/wb/k%C3%B6nnen" },
             { t: "DWDS: Miete", url: "https://www.dwds.de/wb/Miete" },
           ],
@@ -1162,7 +1162,7 @@ Kann ich Ihnen helfen? || هل يمكنني أن أساعدك؟ (رسمي)
 Ich danke Ihnen. || أشكرك. (رسمي)
 ~~~
 
-- في A1 يكفي أن تحفظ [[mir]] و [[dir]] و [[Ihnen]]، وهذا ما يطلبه Goethe ([[es geht mir gut]] من أول الدورة كانت Dativ أيضًا!).
+- في A1 يكفي أن تحفظ [[mir]] و [[dir]] و [[euch]] و [[Ihnen]]، وهذا ما يطلبه Goethe ([[es geht mir gut]] من أول الدورة كانت Dativ أيضًا!).
 - **مقارنة بالعربية:** «يساعد**ني**» في العربية مفعول به عادي، لذلك يقول المتعلم العربي [[Kannst du mich helfen?]]. أما في الألمانية فـ [[helfen]] يأخذ Dativ، فنقول [[mir]].
 - [[Das gehört mir]] = هذا لي. و [[Das Essen schmeckt mir]] = يعجبني طعم الطعام. وهي حالة Dativ نفسها.
 
@@ -1202,7 +1202,7 @@ Kannst du [mir] bitte helfen? Meine Tasche ist so schwer. || هل يمكنك أ�
 
 ~~~fill Ergänzen Sie: um, ein oder aus. (أكمل)
 Unsere Nachbarn ziehen [aus]. Die Wohnung ist bald frei. || جيراننا يتركون الشقة. ستكون الشقة متاحة قريبًا.
-Meine neue Wohnung ist fertig. Morgen ziehe ich [ein]. || شقتي الجديدة جاهزة. غدًا أنتقل إليها.
+Meine neue Wohnung ist fertig. Morgen ziehe ich [ein]. || شقتي الجديدة جاهزة. غدًا أدخلها لأسكن فيها.
 Wir ziehen von Köln nach Berlin [um]. || ننتقل من كولونيا إلى برلين.
 ~~~
 
@@ -1234,7 +1234,7 @@ Jonas Becker || يوناس بيكر
 
 ~~~words الجيران والانتقال
 der Nachbar, die Nachbarn | الجار | Mein Nachbar ist sehr nett. | جاري لطيف جدًا.
-die Nachbarin, die Nachbarinnen | الجارة | Die Nachbarin heißt Frau Lang. | اسم الجارة السيدة لانج.
+die Nachbarin, die Nachbarinnen | الجارة | Die Nachbarin heißt Frau Lang. | اسم الجارة السيدة لانغ.
 helfen | يساعد (+ Dativ) | Kannst du mir helfen? | هل يمكنك أن تساعدني؟
 danken | يشكر (+ Dativ) | Ich danke Ihnen. | أشكرك. (رسمي)
 umziehen | ينتقل (من مسكن إلى آخر) | Wir ziehen im Mai um. | سننتقل في مايو.
@@ -1312,7 +1312,7 @@ Ich danke Ihnen sehr.
 f: Wir ziehen im Mai um.
 ~~~`,
           deep: {
-            why: R`في منهج دورات الاندماج أهداف بالاسم: أن يعرّف بنفسه لجيرانه، وأن يطلب منهم المساعدة، وأن يفهم ورقة جار على لوحة العمارة. وقد وضع Goethe حالة Dativ بعد [[helfen]] و [[danken]] (mir، dir، Ihnen) في قائمة القواعد. وطلب المساعدة بـ [[Können Sie …?]] هو بالضبط Sprechen Teil 3.`,
+            why: R`في منهج دورات الاندماج أهداف بالاسم: أن يعرّف بنفسه لجيرانه، وأن يطلب منهم المساعدة، وأن يفهم ورقة جار على لوحة العمارة. وقد وضع Goethe حالة Dativ بعد [[helfen]] و [[danken]] (mir، dir، euch، Ihnen) في قائمة القواعد. وطلب المساعدة بـ [[Können Sie …?]] هو بالضبط Sprechen Teil 3.`,
             how: R`الطلب: [[Können Sie mir bitte …?]] / [[Kannst du mir bitte …?]]. و [[helfen]] و [[danken]] + [[mir]]/[[dir]]/[[Ihnen]]. والانتقال: [[umziehen]] و [[einziehen]] و [[ausziehen]]، وكلها تنفصل.`,
             when: R`[[Ich bin Ihr neuer Nachbar]] أول ما تقابل أحدًا في العمارة. [[Kann ich Ihnen helfen?]] عندما ترى شخصًا يحمل شيئًا ثقيلًا. [[Ich danke Ihnen]] أكثر رسمية قليلًا من [[Danke]]، و [[Danke dir!]] مع صديق.`,
             mistakes: R`- [[Kannst du mich helfen?]]: [[helfen]] + Dativ ← [[mir]].
@@ -1340,13 +1340,13 @@ Das Essen schmeckt mir.
               done: R`٤ طلبات، [[Sie]] مع الجيران وصاحب الشقة و [[du]] مع الصديق، و [[bitte]]، والمصدر في الآخر`,
               sol: R`~~~de
 Können Sie bitte mein Paket annehmen?
-Kannst du mir am Samstag helfen?
+Kannst du mir bitte am Samstag helfen?
 Können Sie mir bitte den Schlüssel geben?
 Können Sie bitte die Tür schließen?
 ~~~
 
 **لماذا:** [[annehmen]] و [[schließen]] و [[geben]] و [[helfen]] كلها مصادر في الآخر. و [[mir]] مع [[helfen]] (Dativ)، ومع [[geben]] أيضًا ([[mir den Schlüssel geben]]: أعطني المفتاح؛ [[mir]] في Dativ للشخص، و [[den Schlüssel]] في Akkusativ للشيء).` },
-            { lvl: 'تطبيق', t: R`**Ergänzen Sie: um, ein oder aus.** (أكمل الفعل المنفصل) (١) Die Familie Becker ___ im Juni ___. (تترك الشقة) (٢) Ich ___ morgen in meine neue Wohnung ___. (تسكن) (٣) Wir ___ nach Berlin ___. (تنتقلون) (٤) Wann ___ du ___? (تنتقل)`,
+            { lvl: 'تطبيق', t: R`**Ergänzen Sie: um, ein oder aus.** (أكمل الفعل المنفصل) (١) Die Familie Becker ___ im Juni ___. (تترك الشقة) (٢) Ich ___ morgen in meine neue Wohnung ___. (أدخلها لأسكن فيها) (٣) Wir ___ nach Berlin ___. (ننتقل من مدينة إلى مدينة) (٤) Wann ___ du ___? (تنتقل من سكن إلى سكن)`,
               done: R`الأربعة صحيحة والفعل منفصل`,
               sol: R`~~~de
 Die Familie Becker zieht im Juni aus.
@@ -1355,9 +1355,9 @@ Wir ziehen nach Berlin um.
 Wann ziehst du um?
 ~~~
 
-**لماذا:** يتصرّف [[ziehen]] في المكان الثاني والجزء ([[aus]]، [[ein]]، [[um]]) في الآخر. و [[in meine neue Wohnung]] في Akkusativ لأنها «إلى أين» (حركة)، لا «أين»: وهذا هو الفرق الذي ستتعلمه لاحقًا بين [[in die]] و [[in der]].` },
+**لماذا:** يتصرّف [[ziehen]] في المكان الثاني والجزء ([[aus]]، [[ein]]، [[um]]) في الآخر. و [[in meine neue Wohnung]] في Akkusativ لأنها «إلى أين» (حركة)، لا «أين»: وهذا هو الفرق الذي ستتعلمه في الدرس القادم بين [[in die]] و [[in der]].` },
             { lvl: 'تحدي', t: R`**Antworten Sie.** (اكتب ردًّا) على لوحة العمارة: [[Liebe Nachbarn, am Samstag feiern wir den Geburtstag von unserem Sohn. Es ist vielleicht bis 22 Uhr laut. Das tut uns leid! Familie Özdemir, 3. Stock]]. اكتب ردًّا قصيرًا (٣ إلى ٤ جمل) تهنّئ فيه، وتقول إنه لا مشكلة، وتعرض المساعدة.`,
-              done: R`تحية للعائلة، وتهنئة لابنهم ([[Alles Gute für …]])، و [[Kein Problem]]، وعرض مساعدة بـ [[Kann ich … helfen?]] مع Dativ صحيح`,
+              done: R`تحية للعائلة، وتهنئة لابنهم ([[Alles Gute für …]])، و [[Kein Problem]]، وعرض مساعدة بـ [[Ich kann Ihnen … helfen]] أو [[Kann ich Ihnen helfen?]] (Dativ)`,
               sol: R`~~~de
 Liebe Familie Özdemir,
 alles Gute für Ihren Sohn! Kein Problem.
@@ -1372,8 +1372,8 @@ Viele Grüße, Karim Hassan, 2. Stock
 **قيّم نفسك:** هل بدأت بـ [[Liebe Familie …]]؟ هل هنّأت الابن؟ هل كتبت [[Kein Problem]]؟ هل عرضت المساعدة بـ [[Ihnen]] بعد [[helfen]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Personalpronomen im Dativ (helfen، danken: mir، dir، Ihnen) و Modalverben (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Wohnen، الجيران (12.4، ص ١٥٨)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Personalpronomen im Dativ (helfen، danken: mir، dir، euch، Ihnen) (ص ١٠٣) و Modalverben (ص ١٠٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Wohnen، الجيران (12.4، ص ١٥٧)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: helfen", url: "https://www.dwds.de/wb/helfen" },
             { t: "DWDS: umziehen", url: "https://www.dwds.de/wb/umziehen" },
             { t: "DWDS: Nachbar", url: "https://www.dwds.de/wb/Nachbar" },
@@ -1401,7 +1401,7 @@ Yusuf: Fertig! Das Sofa steht an der Wand, und das Bild hängt über dem Sofa. |
 Sara: Super, danke! || ممتاز، شكرًا!
 ~~~
 
-انظر إلى آخر سطرين: [[an die Wand]] وهو **يضع** الأريكة، و [[an der Wand]] عندما تكون الأريكة **قائمة** في مكانها. الجدار نفسه، وأداتان مختلفتان.
+قارن السطر الثاني بالسطر قبل الأخير: [[an die Wand]] والأريكة **توضع** في مكانها، و [[an der Wand]] والأريكة **قائمة** في مكانها. الجدار نفسه، وأداتان مختلفتان.
 
 ## أين أم إلى أين؟ (Wo? أم Wohin?)
 
@@ -1410,7 +1410,7 @@ Sara: Super, danke! || ممتاز، شكرًا!
 | [[Wo?]] | أين؟ (الشيء ثابت) | **Dativ** | [[Das Sofa steht an der Wand.]] |
 | [[Wohin?]] | إلى أين؟ (يتحرك) | **Akkusativ** | [[Ich stelle das Sofa an die Wand.]] |
 
-السر: اسأل نفسك **«هل يتحرك الشيء من مكان إلى مكان؟»**. إن كان الجواب نعم ← Akkusativ. وإن كان ثابتًا في مكانه ← Dativ. وهذا ما تعلمته في المواصلات: [[Wo bist du? Im Kino]] و [[Wohin gehst du? Ins Kino]]. وهذا الدرس يطبّقه على الأثاث والأشياء.
+السر: اسأل نفسك **«هل يتحرك الشيء من مكان إلى مكان؟»**. إن كان الجواب نعم ← Akkusativ. وإن كان ثابتًا في مكانه ← Dativ. والحركة **داخل** المكان نفسه ليست انتقالًا إليه، فهي Dativ: [[Die Kinder spielen im Garten]] (Wo?). وهذا الدرس يطبّق القاعدة على الأثاث والأشياء، وستراها مع الذهاب إلى الأماكن في وحدة المواصلات: [[Wo bist du? Im Kino]] و [[Wohin gehst du? Ins Kino]].
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Ich lege die Zeitung ___ Tisch. || أضع الجريدة على الطاولة.
@@ -1643,7 +1643,7 @@ Die Katze schläft unter dem Sofa.
 ~~~
 
 **لماذا:** في ١ و ٣ و ٥ الفعل «تضع» ([[stellen]]، [[legen]]، [[hängen]])، أي حركة ← Akkusativ: [[den Tisch]]، [[das Bett]] (المحايد لا يتغيّر). وفي ٢ و ٤ و ٦ الشيء ثابت ← Dativ: [[dem Tisch]]، [[dem Bett]]، [[dem Sofa]]. و [[an dem]] تصير في الكلام [[am]]: [[Der Stuhl steht am Tisch]]. وفي (٦) ليس في [[schlafen]] حركة، فتكون Dativ.` },
-            { lvl: 'سريع', t: R`**Ergänzen Sie: stellen oder stehen? legen oder liegen?** (اختر الفعل وصرّفه) (١) Ich ___ die Tasse auf den Tisch. (٢) Der Teppich ___ vor dem Sofa. (٣) Wohin ___ du den Laptop? (ممدّدًا) (٤) Die Flaschen ___ im Kühlschrank. (٥) Wir ___ das Bild an die Wand.`,
+            { lvl: 'سريع', t: R`**Ergänzen Sie: stellen, stehen, legen, liegen oder hängen.** (اختر الفعل وصرّفه) (١) Ich ___ die Tasse auf den Tisch. (٢) Der Teppich ___ vor dem Sofa. (٣) Wohin ___ du den Laptop? (تضعه ممدّدًا) (٤) Die Flaschen ___ im Kühlschrank. (قائمة) (٥) Wir ___ das Bild an die Wand.`,
               done: R`الخمسة صحيحة، وكل فعل مصرّف مع فاعله`,
               sol: R`~~~de
 Ich stelle die Tasse auf den Tisch.
@@ -1697,12 +1697,12 @@ Viele Grüße || مع التحيات
 Lea || ليا
 ~~~
 
-**لماذا:** المفتاح والطعام والإبريق **موجودة** ← [[liegt]]/[[steht]] + Dativ ([[unter der Matte]]، [[im Schrank]]، [[auf dem Balkon]]). والجرائد والقمامة **ستوضع** ← [[leg]]/[[stell]] (أمر لـ [[du]]، من وحدة العمل) + Akkusativ ([[auf den Tisch]]، [[vor das Haus]]). و [[die Matte]] = ممسحة الأرجل، و [[die Gießkanne]] = إبريق السقي، و [[der Müll]] = القمامة.
+**لماذا:** المفتاح والطعام والإبريق **موجودة** ← [[liegt]]/[[steht]] + Dativ ([[unter der Matte]]، [[im Schrank]]، [[auf dem Balkon]]). والجرائد والقمامة **ستوضع** ← [[leg]]/[[stell]] (أمر لـ [[du]]، وستتعلمه في وحدة العمل) + Akkusativ ([[auf den Tisch]]، [[vor das Haus]]). و [[die Matte]] = ممسحة الأرجل، و [[die Gießkanne]] = إبريق السقي، و [[der Müll]] = القمامة.
 
 **قيّم نفسك:** هل فيها ٣ جمل عن «أين» بـ Dativ؟ هل فيها جملتان عن «إلى أين» بـ Akkusativ؟ هل اخترت [[stehen]]/[[liegen]] حسب شكل الشيء؟ هل بدأت بتحية وختمت؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortliste، Präpositionen an/in + Dativ/Akkusativ (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortliste، Präpositionen an/in + Dativ/Akkusativ (ص ١٠٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: stellen", url: "https://www.dwds.de/wb/stellen" },
             { t: "DWDS: legen", url: "https://www.dwds.de/wb/legen" },
             { t: "DWDS: hängen", url: "https://www.dwds.de/wb/h%C3%A4ngen" },
@@ -1822,7 +1822,7 @@ Kinder dürfen im Hof spielen. || يُسمح للأطفال باللعب في ا
 | [[Kein Zutritt]] | ممنوع الدخول | [[Hier darf man nicht hineingehen.]] |
 | [[geöffnet]] / [[geschlossen]] | مفتوح / مغلق | [[Die Tür ist offen / zu.]] |
 
-وهذه بالضبط مهارة Lesen Teil 3: تقرأ لافتة قصيرة وتقرر هل جملة عنها صحيحة أم خاطئة، والجملة مكتوبة دائمًا بـ [[man]] و [[müssen]] و [[dürfen]] و [[können]].
+وهذه بالضبط مهارة Lesen Teil 3: تقرأ لافتة قصيرة وتقرر هل جملة عنها صحيحة أم خاطئة، وكثيرًا ما تكون الجملة بـ [[man]] أو [[können]] أو [[müssen]] أو [[dürfen]].
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Schild: „Kein Zutritt“. Was bedeutet das? || لافتة: «Kein Zutritt». ماذا تعني؟
@@ -1874,7 +1874,7 @@ trennen | يفصل، يفرز | m: Man muss den Müll trennen. | يجب فرز �
 parken | يركن السيارة، يُوقِفها | m: Hier darf man nicht parken. | ممنوع ركن السيارات هنا.
 ~~~
 
-[[Alles in Ordnung?]] = هل كل شيء على ما يرام؟ وهذا أشهر استعمال لكلمة [[Ordnung]]. و [[Bitte seien Sie leise!]] = اهدأ من فضلك (أمر مهذب، والأمر سيأتي في وحدة الصحة).
+[[Alles in Ordnung?]] = هل كل شيء على ما يرام؟ وهذا أشهر استعمال لكلمة [[Ordnung]]. و [[Bitte seien Sie leise!]] = اهدأ من فضلك (أمر مهذب، والأمر سيأتي في وحدة العمل).
 
 ## تكلّم بصوتك
 
@@ -1925,7 +1925,7 @@ f: Du musst nicht kommen.
 - **بعد المشاهدة:** اكتب ٣ جمل: شيئًا واجبًا، وشيئًا غير لازم ([[muss nicht]])، وشيئًا ممنوعًا في عمارتك ([[darf nicht]]).
 ~~~`,
           deep: {
-            why: R`نظام العمارة واللافتات أهداف بالاسم في منهج دورات الاندماج (يفهم Hausordnung والتحذيرات). و Goethe Lesen Teil 3 كله لافتات، والجمل التي عليها مكتوبة بـ [[müssen]] و [[dürfen]] و [[können]]. و ÖSD Lesen يسأل «Darf man …? Muss man …?». وفي الحياة: مخالفة Ruhezeit أو فرز القمامة أكثر سبب للمشكلات مع الجيران.`,
+            why: R`نظام العمارة واللافتات أهداف بالاسم في منهج دورات الاندماج (يفهم Hausordnung والتحذيرات). و Goethe Lesen Teil 3 كله لافتات، وكثير من الجمل التي عليها بـ [[können]] و [[müssen]] و [[dürfen]]. و ÖSD Lesen يسأل «Darf man …? Muss man …?». وفي الحياة: مخالفة Ruhezeit أو فرز القمامة أكثر سبب للمشكلات مع الجيران.`,
             how: R`[[müssen]] (يجب) و [[dürfen]] (يُسمح) يتصرّفان في المكان الثاني، والمصدر في الآخر. الممنوع: [[nicht dürfen]] أو [[verboten]]. وغير اللازم: [[nicht müssen]]. و [[man]] للقواعد العامة، والفعل معها مثل [[er]].`,
             when: R`[[Darf ich …?]] عندما تستأذن. [[Muss ich …?]] عندما تسأل هل الشيء إلزامي. [[Man darf nicht …]] عندما تشرح قاعدة. و [[Sie müssen nicht …]] عندما تطمئن شخصًا أن شيئًا ليس مطلوبًا منه.`,
             mistakes: R`- [[Man muss nicht rauchen]] وأنت تقصد «ممنوع»: ← [[Man darf nicht rauchen]].
@@ -1969,7 +1969,7 @@ Liebe Hausbewohner, der Aufzug ist bis Freitag kaputt. Bitte benutzen Sie die Tr
 - Richtig
 - Falsch *
 An der Haustür || على باب العمارة
-Paketannahme: Familie Weber, Erdgeschoss links || استلام الطرود: عائلة فيبر، الطابق الأرضي على اليسار
+Paketannahme: Familie Weber, Erdgeschoss links || استلام الطرود: عائلة ڤيبر، الطابق الأرضي على اليسار
 ? Man kann Pakete im Erdgeschoss abholen. || يمكن استلام الطرود في الطابق الأرضي.
 - Richtig *
 - Falsch
@@ -2008,8 +2008,8 @@ Man muss nicht jeden Tag die Küche putzen, aber am Sonntag schon.
 **لماذا:** في العمارات الألمانية ينتظر منك الجيران أن تعرف ٣ أشياء: دورك في تنظيف الدرج، ومكان الدراجات، ويوم القمامة. ونقلها في ٣ نقاط واضحة يغني عن ترجمة الورقة كلمة كلمة.` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Modalverben (müssen، dürfen) و Indefinitpronomen man (ص ١٠٠)، و Lesen Teil 3 (ص ٣٢)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Wohnen، الـ Hausordnung واليافطات (12.3.2، ص ١٥٧)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Modalverben (müssen، dürfen) (ص ١٠٢) و Indefinitpronomen man (ص ١٠٣)، و Lesen Teil 3 (ص ٣٣)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Wohnen، الـ Hausordnung واليافطات (12.3.2، ص ١٥٦)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: dürfen", url: "https://www.dwds.de/wb/d%C3%BCrfen" },
             { t: "DWDS: müssen", url: "https://www.dwds.de/wb/m%C3%BCssen" },
             { t: "DWDS: Hausordnung", url: "https://www.dwds.de/wb/Hausordnung" },
@@ -2082,7 +2082,7 @@ b: Auto-Vermietung Berlin — Kleine Autos ab 29 € pro Tag. Nur mit Führersch
 
 ~~~read Lesen Teil 3
 An der Tür einer Arztpraxis || على باب عيادة طبيب
-Sprechzeiten: Mo, Di, Do 8–12 Uhr und 15–18 Uhr. Mittwoch und Freitag nur vormittags. || مواعيد الاستقبال: الاثنين والثلاثاء والخميس من ٨ إلى ١٢ و من ٣ إلى ٦. الأربعاء والجمعة صباحًا فقط.
+Sprechzeiten: Mo, Di, Do 8–12 Uhr und 15–18 Uhr. Mittwoch und Freitag nur vormittags. || مواعيد الاستقبال: الاثنين والثلاثاء والخميس من ٨ إلى ١٢ ومن ٣ إلى ٦. الأربعاء والجمعة صباحًا فقط.
 ? Am Freitagnachmittag kann man zum Arzt gehen. || يمكن الذهاب إلى الطبيب يوم الجمعة بعد الظهر.
 - Richtig
 - Falsch *
@@ -2114,7 +2114,7 @@ Der Deutschkurs A1 ist heute nicht in Raum 3, sondern in Raum 5. || دورة ا�
 
 - **ÖSD Lesen Aufgabe 1:** ٥ مواقف و ٦ إعلانات (واحد زائد): تربط كل موقف بإعلان. بطريقة Teil 2 نفسها.
 - **ÖSD Lesen Aufgabe 2:** نصوص قصيرة (مثل إعلان شقة)، وعلى كل واحد سؤالان [[Ja]] أم [[Nein]]، والأسئلة غالبًا [[Kann man …?]] و [[Darf man …?]] و [[Muss man …?]].
-- **telc Lesen Teil C:** إعلانات صحف تبحث فيها عن معلومة محددة.
+- **telc Lesen Teil C:** ٣ مواقف، ولكل موقف موقعان على الإنترنت (a أم b)، مثل Teil 2 في Goethe.
 
 ## كلمات إضافية: من جمل الدرس
 
@@ -2203,12 +2203,12 @@ b: Wohnung in Bonn — 3 Zimmer, Küche, Garten, 870 € warm. Hunde und Katzen 
 - b *
 ~~~
 
-**الإجابة:** [[b]]. الإعلانان عن ٣ غرف في بون والسعر متقارب، والفرق الوحيد أن [[a]] مكتوب فيه [[Haustiere nicht erlaubt]] (ممنوع الحيوانات). وهذه طريقة Goethe بالضبط: الإعلان الخاطئ ليس بعيدًا عن الموقف، بل قريب جدًا، ومعه تفصيل واحد يستبعده. ولو جعلت الإعلان الخاطئ بعيدًا تمامًا (سيارات مثلًا)، لصار السؤال سهلًا أكثر من اللازم.
+**الإجابة:** [[b]]. الإعلانان عن ٣ غرف في بون والسعر متقارب، والفرق الذي يحسم الإجابة أن [[a]] مكتوب فيه [[Haustiere nicht erlaubt]] (ممنوع الحيوانات). وهذه طريقة Goethe بالضبط: الإعلان الخاطئ ليس بعيدًا عن الموقف، بل قريب جدًا، ومعه تفصيل واحد يستبعده. ولو جعلت الإعلان الخاطئ بعيدًا تمامًا (سيارات مثلًا)، لصار السؤال سهلًا أكثر من اللازم.
 
 **قيّم نفسك:** هل الإعلانان في الموضوع نفسه؟ هل يفشل الخاطئ في تفصيل واحد فقط؟ هل كتبت السبب؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Lesen Teil 2 و Teil 3 (ص ٣٢–٣٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Lesen Teil 2 و Teil 3 (ص ٣٣)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "ÖSD Zertifikat A1: Modellsatz (Lesen Aufgabe 1 و 2)", url: "https://www.osd.at/wp-content/uploads/2024/09/ZA1-Modellsatzbroschure_WEB.pdf" },
             { t: "telc Deutsch A1 für Zuwanderer: Übungstest (Lesen Teil C)", url: "https://shop.telc.net/media/catalog/product/file//2/0/20201225_5069-b00-010104_web.pdf" },
