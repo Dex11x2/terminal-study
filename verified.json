@@ -2825,29 +2825,29 @@
   "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
  },
  "bash|مشروع — find بشروط الصلاحيات": {
-  "hash": "df26c6d3ab0e",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "9faccf618806",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — set -euo pipefail": {
-  "hash": "e07d5b55ea36",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "56746057237d",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — التقرير والإصلاح": {
-  "hash": "bfb8b3a22268",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5ec6d019f75a",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — الواجهة و --help": {
-  "hash": "12bbe10a72bc",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "7caf1c270e92",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|مشروع — حلّل الـ arguments بإيدك": {
-  "hash": "3cc87f8c7793",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "faa3e3663375",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 docker (bash 5.2.21, git 2.43.0, as a normal user and as root): examples, all drills and projects run; perm-audit in a fresh ubuntu:24.04 as root"
  },
  "bash|نزّل مقطع وحلّله من الترمنال: yt-dlp في فولدر لوحده و ffprobe و tile": {
   "hash": "7ae768220169",
