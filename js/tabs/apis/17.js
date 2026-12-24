@@ -188,14 +188,17 @@ HTTP 200 application/json
 ~~~js client.js
 class DeliveryError extends Error {
   constructor(kind, { status, detail }) {
-    super($__bt$__{kind} (HTTP $__{status}): $__{detail}$__bt);
+    super($__bt$__{kind} ($__{status ? $__btHTTP $__{status}$__bt : "no answer"}): $__{detail}$__bt);
     this.kind = kind;
   }
 }
 
 async function getShipment(base, key, id) {
-  const res = await fetch($__bt$__{base}/v1/$__{id}$__bt, { headers: { authorization: $__btBearer $__{key}$__bt }, signal: AbortSignal.timeout(5000) });
-  const text = await res.text();
+  let res, text;
+  try {
+    res = await fetch($__bt$__{base}/v1/$__{id}$__bt, { headers: { authorization: $__btBearer $__{key}$__bt }, signal: AbortSignal.timeout(5000) });
+    text = await res.text();
+  } catch (e) { throw new DeliveryError("try_later", { detail: e.cause?.code ?? e.name }); }
   let body = null;
   try { body = JSON.parse(text); } catch { /* an HTML page from a proxy: the text itself goes into the error */ }
 
@@ -216,6 +219,7 @@ module.exports = { getShipment, DeliveryError };
 3. الحالات اللي نعرفها بيبقى ليها أسامي **من عندنا** ([[auth_failed]] و [[not_found]] و [[try_later]]). باقي المشروع بيتعامل مع الأسامي دي، وميعرفش شكل ردود الشركة. لو غيّرنا الشركة، الملف ده بس اللي بيتغيّر.
 4. آخر سطر [[unexpected]] ومعاه الـ status وأول النص. الحالة الجديدة هتقول عن نفسها في اللوج.
 5. [[AbortSignal.timeout(5000)]] عشان منستناش للأبد.
+6. الـ [[try]] اللي حوالين [[fetch]]: لو مفيش رد أصلًا، [[fetch]] نفسها بترمي، ومفيش status نقراه. ده كمان [[try_later]]، والسبب في [[e.cause.code]] أو اسم الـ error.
 
 ~~~text client.js على الحقيقي
 $ node try.js ./client.js ./provider.js
@@ -224,6 +228,31 @@ wrong key             ERROR auth_failed (HTTP 401): API key not recognised
 missing               ERROR not_found (HTTP 200): not_found
 their server is down  ERROR try_later (HTTP 502): <html><h1>502 Bad Gateway</h1></html>
 ~~~
+
+وفاضل حالتين مش في [[try.js]]، لأن السيرفر فيهم **مبيردّش**: مفيش حد على البورت، أو حد بيقبل الاتصال ويسكت.
+
+~~~js silent.js
+const net = require("node:net");
+const { getShipment } = require(process.argv[2]);
+const say = (name, base) => getShipment(base, "lab-key", "shipments/1").then(JSON.stringify, (e) => $__btERROR $__{e.message}$__bt).then((s) => console.log(name.padEnd(21), s));
+
+const server = net.createServer(() => {}).listen(0, async () => {
+  await say("nobody is listening", "http://127.0.0.1:59999");
+  await say("silent for 5 seconds", $__bthttp://127.0.0.1:$__{server.address().port}$__bt);
+  process.exit(0);
+});
+~~~
+
+~~~text الناتج
+$ timeout 12 node silent.js ./client-old.js; echo "exit $?"
+nobody is listening   ERROR fetch failed
+exit 124
+$ node silent.js ./client.js
+nobody is listening   ERROR try_later (no answer): ECONNREFUSED
+silent for 5 seconds  ERROR try_later (no answer): TimeoutError
+~~~
+
+القديم قال [[fetch failed]] من غير سبب، ومع السيرفر الساكت فضل مستني لحد ما [[timeout]] قفله ([[exit 124]]).
 
 ---
 
@@ -267,6 +296,7 @@ module.exports = http.createServer((req, res) => {
 
 - بنسجّل **هل المفتاح سليم** ([[goodKey]]) ومبنسجّلش المفتاح نفسه، لأن الملف ده هيترفع على git. ولو الردود فيها بيانات ناس، بدّلها قبل ما تحفظ.
 - طلب متسجّلش ← الوهمي بيرد 500 وبيقول ليه. مش بيرد بنجاح من دماغه زي الأولاني.
+- صفحة الـ [[502]] مش هتعرف تستفزها بنفسك. أول مرة تحصل بجد، خد الرد من اللوج وزوّده في [[recorded.json]] بإيدك.
 
 ~~~text العميل القديم على الوهمي الجديد
 $ node try.js ./client-old.js ./mock-recorded.js
@@ -337,7 +367,7 @@ function applyOld(shipment, event) {
 function apply(shipment, event) {
   if (shipment.seen.has(event.id)) return "ignored: seen before";
   shipment.seen.add(event.id);
-  if (!(event.status in RANK)) return $__btignored: unknown status "$__{event.status}"$__bt;
+  if (!Object.hasOwn(RANK, event.status)) return $__btignored: unknown status "$__{event.status}"$__bt;
   const sameTimeButEarlier = event.at === shipment.at && RANK[event.status] < RANK[shipment.status];
   if (event.at < shipment.at || sameTimeButEarlier) return $__btignored: older than what we have ($__{shipment.status})$__bt;
   if (FINAL.has(shipment.status)) return $__btignored: already $__{shipment.status}$__bt;
@@ -382,7 +412,7 @@ new
 
 النسخة القديمة خلّت العميل يشوف [[customs_hold]] على شحنة في إيده.
 
-- **الوقت من جوه الحدث** ([[at]]) مش وقت ما وصلنا. وقت الوصول هو بالظبط الحاجة اللي مش موثوق فيها.
+- **الوقت من جوه الحدث** ([[at]]) مش وقت ما وصلنا. وقت الوصول هو بالظبط الحاجة اللي مش موثوق فيها. والمقارنة [[<]] بين نصين شغّالة لأن كل الأوقات بنفس الشكل وكلها UTC (آخرها [[Z]]). لو خدمتك بتبعت [[+02:00]] مرة و [[Z]] مرة، حوّل بـ [[Date.parse]] الأول.
 - [[RANK]] ترتيب الحالات، وبنرجعله بس لو حدثين ليهم **نفس الوقت** بالظبط: ساعتها الحالة الأبعد هي اللي تكسب.
 - [[seen]] بيرمي المكرر. في الحقيقة ده عمود [[event_id]] عليه [[UNIQUE]] في القاعدة.
 - حالة مش معروفة: مبتتطبقش، ومبتوقّعش السيرفر، وبترجّع سبب نكتبه في اللوج.

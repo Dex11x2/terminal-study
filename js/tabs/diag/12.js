@@ -27,7 +27,7 @@ node new/currency.js`,
 
 والـ fallback نفسه مش غلط. الغلط إنه **ساكت**. القاعدة: القيمة البديلة مسموحة لو (١) متنفعش تتفهم إنها حقيقية، و (٢) حد هيعرف إنها اشتغلت.`,
             when: R`fallback بيرجّع «أول عملة» أو صورة افتراضية: مقبول، ومعاه سطر لوج. fallback بيرجّع أرقام مبيعات، أو أسامي، أو صلاحيات: ممنوع.`,
-            mistakes: R`[["trend: +28.4%"]] مكتوبة في الكود «لحد ما نربطها». لوج بيقول [[error: 403]] من غير نص الرد، والنص فيه السبب بالحرف. سطر error لكل طلب: ١٠ آلاف سطر زي بعض محدش بيقراهم. زرار بيقول «اتقبل» من غير ما يبص كام صف اتغيّر. وتصلّح الاستعلام وتسيب الـ [[FALLBACK]] مكانه للمرة الجاية.`
+            mistakes: R`[["trend: +17.5%"]] مكتوبة في الكود «لحد ما نربطها». لوج بيقول [[error: 403]] من غير نص الرد، والنص فيه السبب بالحرف. سطر error لكل طلب: ١٠ آلاف سطر زي بعض محدش بيقراهم. زرار بيقول «اتقبل» من غير ما يبص كام صف اتغيّر. وتصلّح الاستعلام وتسيب الـ [[FALLBACK]] مكانه للمرة الجاية.`
           },
           teach: R`## الحالة الأولى: لوحة الطلبات
 
@@ -49,7 +49,7 @@ const query = (db, sql) => { try { return { data: db.prepare(sql).all(), error: 
 
 // a geo service whose account was suspended
 const geo = () => new Promise((ok) => {
-  const s = http.createServer((req, res) => { res.writeHead(403, { "content-type": "application/json" }); res.end('{"error":"email_verification_required"}'); });
+  const s = http.createServer((req, res) => { res.writeHead(403, { "content-type": "application/json" }); res.end('{"error":"account_not_verified"}'); });
   s.listen(0, "127.0.0.1", () => ok({ url: $__bthttp://127.0.0.1:$__{s.address().port}$__bt, close: () => { s.close(); s.closeAllConnections(); } }));
 });
 module.exports = { openDb, query, geo };
@@ -59,7 +59,7 @@ module.exports = { openDb, query, geo };
 const { openDb, query } = require("../lab.js");
 
 const FALLBACK = [{ id: 1042, customer: "Mona Demo", total: 1250 }];
-const stats = { trend: "+28.4%" };
+const stats = { trend: "+17.5%" };
 
 function orders(db) {
   const { data, error } = query(db, "SELECT id, customer, total FROM orders");
@@ -74,15 +74,15 @@ for (const r of rows) console.log($__bt  #$__{r.id} $__{r.customer} $__{r.total}
 
 ~~~text الناتج
 $ node old/dashboard.js
-Orders: 3   sales trend +28.4%
+Orders: 3   sales trend +17.5%
   #1 Sara 300
   #2 Karim 120
   #3 Nour 90
 $ BROKEN=1 node old/dashboard.js
-Orders: 1   sales trend +28.4%
+Orders: 1   sales trend +17.5%
   #1042 Mona Demo 1250
 $ EMPTY=1 node old/dashboard.js
-Orders: 1   sales trend +28.4%
+Orders: 1   sales trend +17.5%
   #1042 Mona Demo 1250
 ~~~
 
@@ -95,11 +95,11 @@ Orders: 1   sales trend +28.4%
 
 ~~~text grep -rnE "FALLBACK|Demo|example\.com|[+-][0-9.]+%" old
 old/dashboard.js:3:const FALLBACK = [{ id: 1042, customer: "Mona Demo", total: 1250 }];
-old/dashboard.js:4:const stats = { trend: "+28.4%" };
+old/dashboard.js:4:const stats = { trend: "+17.5%" };
 old/dashboard.js:8:  if (error || data.length === 0) return FALLBACK;
 ~~~
 
-سطرين كشفوا الاتنين: الطلب، و [[+28.4%]] اللي كان واقف على الرقم ده من يوم ما الموقع اتعمل. [[-E]] بتفهم [[|]] كـ «أو»، و [[[+-][0-9.]+%]] = علامة وبعدها رقم وبعده ٪.
+سطرين كشفوا الاتنين: الطلب، و [[+17.5%]] اللي كان واقف على الرقم ده من يوم ما الموقع اتعمل. [[-E]] بتفهم [[|]] كـ «أو»، و [[[+-][0-9.]+%]] = علامة وبعدها رقم وبعده ٪.
 
 3. **السبب الأصلي:** لسه محتاجين نعرف الاستعلام وقع ليه، والكود رمى الـ [[error]]. وده أول حاجة التصليح بيرجّعها.
 
@@ -177,11 +177,11 @@ Geo API error: 403
 اللي كان لازم يتعمل من الأول إننا نشوف **نص** الرد:
 
 ~~~text curl -s -w "\nHTTP %{http_code}\n" "<url>/198.51.100.7"
-{"error":"email_verification_required"}
+{"error":"account_not_verified"}
 HTTP 403
 ~~~
 
-السبب مكتوب: الحساب محتاج تأكيد إيميل. مفيش سطر كود محتاج يتغيّر.
+السبب مكتوب: الحساب عندهم محتاج تأكيد. مفيش سطر كود محتاج يتغيّر.
 
 ### fallback بيزعق
 
@@ -224,11 +224,11 @@ async function countryOf(url, ip) {
 ~~~
 
 ~~~text node new/currency.js
-geo started failing: HTTP 403 {"error":"email_verification_required"}
+geo started failing: HTTP 403 {"error":"account_not_verified"}
 192.0.2.10 -> EGP (guessed)
 198.51.100.7 -> EGP (guessed)
 203.0.113.5 -> EGP (guessed)
-/health: {"status":"degraded","geo":{"ok":0,"failed":3,"last":"HTTP 403 {\"error\":\"email_verification_required\"}"}}
+/health: {"status":"degraded","geo":{"ok":0,"failed":3,"last":"HTTP 403 {\"error\":\"account_not_verified\"}"}}
 ~~~
 
 - القيمة البديلة لسه موجودة: الموقع ميقعش عشان خدمة عملة. بس بقت [[(guessed)]]، فالصفحة تقدر تعرض زرار «غيّر العملة».
@@ -240,7 +240,7 @@ geo started failing: HTTP 403 {"error":"email_verification_required"}
 
 | | خدمة خارجية | قاعدة عناوين على السيرفر |
 |---|---|---|
-| الشغل دلوقتي | تأكيد إيميل | ملف وتحديث شهري ومكتبة |
+| الشغل دلوقتي | تأكيد الحساب | ملف وتحديث شهري ومكتبة |
 | ممكن تقف فجأة؟ | آه، زي ما حصل | لأ، بس بتقدم لو التحديث وقف |
 | عناوين الزوار | بتروح لطرف تالت | بتفضل عندك |
 | الدقة | قيسها | قيسها (التمرين التالت) |
@@ -363,15 +363,16 @@ console.log(0 || 5, 0 ?? 5, null ?? "no rating");`, expect: [R`broken | old: Dem
         },
         {
           cmd: "الحماية علّقت للأبد",
-          title: R`«لو أكتر من ٤٠ اختفوا متقفلش حد»: شرط أمان وقّف الشغل ٦ أسابيع`,
+          title: R`«لو أكتر من ٣٠ اختفوا متقفلش حد»: شرط أمان وقّف الشغل ٦ أسابيع`,
           pre: [{ to: "diag/fallback ساكت بيخبّي العطل", why: R`عطل من غير error. هنا اللوج بيقول الحقيقة ومحدش قراها` }, { to: "data/UPDATE", why: R`التصليح كله في SQL` }],
           learn: R`تكتشف حماية اتقفلت على نفسها، وتعرف ليه شرط على رقم **متراكم** ممكن ميفكّش أبدًا، وتبدّله بختم وقت ومهلة، وتشخّص قاعدة شغّالة من غير ما تكتب فيها حرف.`,
           out: R`محاكاة ٥ تشغيلات على Postgres: القديمة قفلت **صفر** وسابت ٤٨ عضو نشط بالغلط، والجديدة قفلت الـ ٤٨ ومقفلتش حد يوم ما القايمة رجعت فاضية.`,
           desc: R`نادي عنده سكربت جرد أسبوعي: أي عضو مبقاش في قايمة المشتركين يتقفل حسابه. عضو كلّمهم متضايق: «اشتراكي خلص من شهر ونص ولسه بتبعتولي رسايل». دوّرنا: لسه [[active]].
 
-الجرد شغّال كل أسبوع، ومبيقعش، ومفيش ولا error في اللوج. والسبب سطر أمان حد حطّه بنية ممتازة: «لو أكتر من ٤٠ اختفوا مرة واحدة، يبقى القايمة بايظة، متقفلش حد».`,
+الجرد شغّال كل أسبوع، ومبيقعش، ومفيش ولا error في اللوج. والسبب سطر أمان حد حطّه بنية ممتازة: «لو أكتر من ٣٠ اختفوا مرة واحدة، يبقى القايمة بايظة، متقفلش حد».`,
           example: R`SELECT status, count(*) FROM members GROUP BY status;
 SELECT count(*) FROM members WHERE status = 'active' AND id NOT IN (SELECT id FROM seen);
+UPDATE members SET missing_since = NULL WHERE missing_since IS NOT NULL AND id IN (SELECT id FROM seen);
 UPDATE members SET missing_since = now()
 WHERE status = 'active' AND missing_since IS NULL AND id NOT IN (SELECT id FROM seen);
 UPDATE members SET status = 'closed'
@@ -392,13 +393,13 @@ WHERE status = 'active' AND missing_since <= now() - interval '3 hours';`,
 **٢. الجرد بيشتغل؟ وبيقع؟**
 
 ~~~text inventory.log
-[2026-11-02 09:00] inventory: 68 closed, 0 postponed
+[2026-11-02 09:00] inventory: 74 closed, 0 postponed
 [2026-11-09 09:00] inventory: 0 closed, 45 postponed
-[2026-11-16 09:00] inventory: 0 closed, 52 postponed
-[2026-11-23 09:00] inventory: 0 closed, 61 postponed
-[2026-11-30 09:00] inventory: 0 closed, 88 postponed
-[2026-12-07 09:00] inventory: 0 closed, 121 postponed
-[2026-12-14 09:00] inventory: 0 closed, 159 postponed
+[2026-11-16 09:00] inventory: 0 closed, 51 postponed
+[2026-11-23 09:00] inventory: 0 closed, 63 postponed
+[2026-11-30 09:00] inventory: 0 closed, 90 postponed
+[2026-12-07 09:00] inventory: 0 closed, 118 postponed
+[2026-12-14 09:00] inventory: 0 closed, 143 postponed
 ~~~
 
 ~~~bash log.sh
@@ -411,30 +412,32 @@ tail -1 inventory.log
 ~~~text bash log.sh
 0
 7
-[2026-11-02 09:00] inventory: 68 closed, 0 postponed
-[2026-12-14 09:00] inventory: 0 closed, 159 postponed
+[2026-11-02 09:00] inventory: 74 closed, 0 postponed
+[2026-12-14 09:00] inventory: 0 closed, 143 postponed
 ~~~
 
 - صفر أخطاء، و ٧ تشغيلات. لو وقفنا هنا كنا هنقول «الجرد سليم».
 - [[grep -v " 0 closed"]] = هات السطور اللي **مفيهاش** الجملة دي. يعني: امتى آخر مرة قفل حد بجد؟ مرة واحدة، من ٦ أسابيع. وده اليوم اللي بعده اتضاف شرط الأمان.
-- و [[postponed]] من ٤٥ لـ ١٥٩، وعمره ما نزل. رقم بيزيد بس = حاجة بتتراكم ومحدش بيفضّيها.
+- و [[postponed]] من ٤٥ لـ ١٤٣، وعمره ما نزل. رقم بيزيد بس = حاجة بتتراكم ومحدش بيفضّيها.
 
 **٣. الكود:**
 
 ~~~sql old.sql
--- close every active member that is not in the list, but never more than 40 at once
+-- close every active member that is not in the list, but never more than 30 at once
 WITH gone AS (
   SELECT id FROM members WHERE status = 'active' AND id NOT IN (SELECT id FROM seen)
 ), closed AS (
   UPDATE members SET status = 'closed'
-  WHERE id IN (SELECT id FROM gone) AND (SELECT count(*) FROM gone) <= 40
+  WHERE id IN (SELECT id FROM gone) AND (SELECT count(*) FROM gone) <= 30
   RETURNING id
 )
 SELECT (SELECT count(*) FROM closed) AS closed,
        (SELECT count(*) FROM gone) - (SELECT count(*) FROM closed) AS postponed;
 ~~~
 
-[[gone]] كل نشط مش في القايمة. و [[closed]] بتقفلهم **لو** عددهم ٤٠ أو أقل. [[WITH]] بتسمّي نتيجة وتستخدمها تحت، و [[RETURNING]] بيرجّع الصفوف اللي اتغيّرت عشان نعدّها.
+[[gone]] كل نشط مش في القايمة. و [[closed]] بتقفلهم **لو** عددهم ٣٠ أو أقل. [[WITH]] بتسمّي نتيجة وتستخدمها تحت، و [[RETURNING]] بيرجّع الصفوف اللي اتغيّرت عشان نعدّها.
+
+([[NOT IN]] هنا آمنة لأن [[seen.id]] مفتاح أساسي، ومستحيل يبقى فيه [[NULL]]. لو العمود بتاعك ممكن يبقى فيه [[NULL]] واحد بس، [[NOT IN]] بترجّع **صفر صفوف** من غير أي خطأ، والجرد هيقف بنفس الهدوء ده. ساعتها اكتب [[NOT EXISTS (SELECT 1 FROM seen s WHERE s.id = members.id)]].)
 
 ---
 
@@ -450,6 +453,7 @@ docker exec -w /lab lab-pg bash weeks.sh old.sql
 (استنى كام ثانية بعد أول سطر لحد ما القاعدة تقوم. ومن Git Bash على ويندوز حط [[MSYS_NO_PATHCONV=1]] قدام الأوامر اللي فيها [[/lab]].)
 
 ~~~sql setup.sql
+SET client_min_messages = warning;
 DROP TABLE IF EXISTS members, seen;
 CREATE TABLE members (id int PRIMARY KEY, status text NOT NULL DEFAULT 'active', missing_since timestamptz);
 CREATE TABLE seen (id int PRIMARY KEY);
@@ -555,6 +559,7 @@ active now: 252 (252 people are really here)
           lines: [
             R`الأعداد بس، من غير أي بيانات شخصية.`,
             R`كام نشط والمفروض ميبقاش نشط؟ لو الرقم ده بيكبر كل أسبوع، فيه قفل واقف.`,
+            R`اللي رجع يظهر، ختمه بيتمسح. لازم تبقى **قبل** القفل، وإلا هتقفل حد غاب ساعة ورجع.`,
             R`الختم: أول مرة نلاحظ إنه اختفى.`,
             R`[[missing_since IS NULL]] مهمة: من غيرها كل تشغيلة هتجدّد الختم، والمهلة عمرها ما هتخلص.`,
             R`القفل نفسه…`,
@@ -564,23 +569,29 @@ active now: 252 (252 people are really here)
 
 اتشغّل على Postgres 18 في Docker.`,
           practice: [
-            { lvl: 'سريع', t: R`**بيانات حقيقية:** من [[inventory.log]] اللي فوق، اكتب أمر واحد بيرجّع exit 1 لو آخر ٣ تشغيلات كلهم [[0 closed]] وعدد الـ [[postponed]] في الأخيرة مش صفر. ده التنبيه اللي كان هيوفّر ٦ أسابيع.`, done: R`على اللوج ده بيقول [[stuck]] ويخرج بـ 1، ولو زوّدت سطر فيه [[159 closed, 0 postponed]] بيخرج بـ 0.`, sol: R`~~~bash stuck.sh
+            { lvl: 'سريع', t: R`**بيانات حقيقية:** من [[inventory.log]] اللي فوق، اكتب أمر واحد بيرجّع exit 1 لو آخر ٣ تشغيلات كلهم [[0 closed]] وعدد الـ [[postponed]] في الأخيرة مش صفر. ده التنبيه اللي كان هيوفّر ٦ أسابيع.`, done: R`على اللوج ده بيقول [[stuck]] ويخرج بـ 1، ولو زوّدت سطر فيه [[143 closed, 0 postponed]] بيخرج بـ 0.`, sol: R`~~~bash stuck.sh
 awk '{ zero = ($4 == 0) ? zero + 1 : 0; waiting = $6 }
-     END { if (zero >= 3 && waiting > 0) { print "stuck: " zero " runs closed nobody, " waiting " waiting"; exit 1 } print "ok" }' "$1"
+     END { if (NR == 0) { print "the log is empty"; exit 2 }
+           if (zero >= 3 && waiting > 0) { print "stuck: " zero " runs closed nobody, " waiting " waiting"; exit 1 } print "ok" }' "$1"
 echo "exit $?"
 ~~~
 
 ~~~text الناتج
-stuck: 6 runs closed nobody, 159 waiting
+stuck: 6 runs closed nobody, 143 waiting
 exit 1
---- + 159 closed, 0 postponed
+--- + 143 closed, 0 postponed
 ok
 exit 0
+--- لوج فاضي
+the log is empty
+exit 2
 ~~~
 
 [[awk]] بتقسم السطر على المسافات: [[$4]] عدد المقفولين و [[$6]] المتأجّلين. [[zero]] بتعدّ كام سطر صفر ورا بعض، وأي قفل حقيقي بيصفّرها.
 
-الشرطين مع بعض: صفر مقفولين لوحده ممكن يكون أسبوع هادي. صفر مقفولين **وناس مستنية** ٣ مرات ورا بعض ملوش تفسير غير إن فيه حاجة قافلة.` },
+الشرطين مع بعض: صفر مقفولين لوحده ممكن يكون أسبوع هادي. صفر مقفولين **وناس مستنية** ٣ مرات ورا بعض ملوش تفسير غير إن فيه حاجة قافلة.
+
+و [[NR]] عدد السطور اللي [[awk]] قراها. لو صفر، الجرد نفسه مبيشتغلش أو المسار غلط، فالتنبيه لازم يقول كده بدل ما يقول [[ok]] على لوج مقراهوش (درس «0 نتيجة مش دليل» في تاب quality).` },
             { lvl: 'تطبيق', t: R`**شخّص من غير ما تلمس:** اكتب [[diagnose.sql]] يتشغّل على القاعدة الحقيقية بأمان: يتأكد إن الجرد مش شغّال دلوقتي (نفس الـ advisory lock رقم 4711)، ويقفل الكتابة على نفسه، ويطبع أعداد بس. واثبت إنه مش هيعرف يكتب.`, done: R`آخر سطر محاولة [[UPDATE]] مقصودة، و Postgres رفضها.`, sol: R`~~~sql diagnose.sql
 SELECT pg_try_advisory_lock(4711) AS free \gset
 \if :free
@@ -611,7 +622,7 @@ SET
 psql:diagnose.sql:11: ERROR:  cannot execute UPDATE in a read-only transaction
 ~~~
 
-- [[pg_try_advisory_lock]] قفل بالاتفاق: رقم الجرد بياخده وهو شغّال. [[try]] = متستناش، قول آه أو لأ. ولازم الجرد نفسه ياخد **نفس الرقم**، وإلا القفل ده مبيحميش حاجة.
+- [[pg_try_advisory_lock]] قفل بالاتفاق: رقم الجرد بياخده وهو شغّال. [[try]] = متستناش، قول آه أو لأ. ولازم الجرد نفسه ياخد **نفس الرقم**، وإلا القفل ده مبيحميش حاجة. والقفل بيفضل معاك لحد ما الجلسة تقفل، يعني لو سيبت [[psql]] مفتوح الجرد مش هيعرف يبدأ: شخّص واقفل.
 - [[\gset]] بتحط النتيجة في متغيّر، و [[\if]] بتختار بيها. دي أوامر [[psql]] مش SQL.
 - [[default_transaction_read_only]] بتخلّي أي كتابة بعدها تترفض، حتى لو لصقت سطر غلط من مكان تاني. (حماية من نفسك، مش حماية أمنية: أي حد يقدر يرجّعها. للأمان الحقيقي يوزر صلاحياته قراية بس.)
 
@@ -677,7 +688,7 @@ active: 0
           ci: [
             { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`const weeks = [255, 252, 252, 0, 252];   // how many people the list shows each run
 const run = (step) => { const m = Array.from({ length: 300 }, () => ({ active: true, since: null })); weeks.forEach((n, w) => step(m, (i) => i >= 300 - n, w * 10)); return m.filter((x) => x.active).length; };
-const old = (m, here) => { const gone = m.filter((x, i) => x.active && !here(i)); if (gone.length <= 40) gone.forEach((x) => { x.active = false; }); };
+const old = (m, here) => { const gone = m.filter((x, i) => x.active && !here(i)); if (gone.length <= 30) gone.forEach((x) => { x.active = false; }); };
 const now = (m, here, t) => m.forEach((x, i) => { if (here(i)) x.since = null; else if (x.since === null) x.since = t; else if (x.active && t - x.since >= 3) x.active = false; });
 console.log("old leaves active:", run(old), "| new leaves active:", run(now), "| really here: 252");`, expect: [R`old leaves active: 300 | new leaves active: 252`] },
           ],
