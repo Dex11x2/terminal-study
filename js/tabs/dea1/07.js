@@ -73,11 +73,14 @@ Omar: Ja, mache ich. Bis später! || نعم، سأفعل. إلى اللقاء ل
           done: R`٣ أدوية، ولكل واحد عدد مرات و [[vor]]/[[nach]] أو وقت و [[für]] + مدة، و ٣ جمل بالأمر لـ [[du]]`,
           sol: R`~~~text Einnahme
 Tabletten:  3 x täglich 1 Tablette, nach dem Essen, für 7 Tage
-            أقراص: قرص ٣ مرات يوميًا بعد الأكل، لمدة ٧ أيام
+  أقراص: قرص ٣ مرات يوميًا بعد الأكل،
+  لمدة ٧ أيام
 Tropfen:    2 x täglich 10 Tropfen, vor dem Frühstück und vor dem Schlafen, für 10 Tage
-            قطرات: ١٠ قطرات مرتين يوميًا، قبل الفطور وقبل النوم، لمدة ١٠ أيام
+  قطرات: ١٠ قطرات مرتين يوميًا،
+  قبل الفطور وقبل النوم، لمدة ١٠ أيام
 Salbe:      morgens und abends auf den Rücken, für 5 Tage
-            مرهم: على الظهر صباحًا ومساءً، لمدة ٥ أيام
+  مرهم: على الظهر صباحًا ومساءً،
+  لمدة ٥ أيام
 ~~~
 
 ~~~de
@@ -644,12 +647,18 @@ Nein, man braucht einen Termin. || (٣) لا، يحتاج المرء إلى مو
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة من الكلام) [[Hallo, ich heiße Nora Fawzi und bin am 2. Mai 1990 geboren. Meine Krankenkasse ist die TK. Ich habe eine Allergie gegen Penicillin. Ich nehme keine Medikamente. Seit drei Tagen habe ich Ohrenschmerzen.]]`,
               done: R`الخانات الست صحيحة (الاسم، والتاريخ بالشكل الألماني، والتأمين، والحساسية، والأدوية، والشكوى)`,
               sol: R`~~~text Patientenbogen
-Name, Vorname:   Fawzi, Nora                   اسم العائلة، الاسم الأول: فوزي، نورا
-Geburtsdatum:    02.05.1990                    تاريخ الميلاد: ٢ مايو ١٩٩٠
-Krankenkasse:    TK                            شركة التأمين الصحي: TK
-Allergien:       Penicillin                    الحساسية: بنسلين
-Medikamente:     keine                         الأدوية: لا يوجد
-Beschwerden:     Ohrenschmerzen seit 3 Tagen   الشكوى: ألم في الأذن منذ ٣ أيام
+Name, Vorname:   Fawzi, Nora
+  اسم العائلة، الاسم الأول: فوزي، نورا
+Geburtsdatum:    02.05.1990
+  تاريخ الميلاد: ٢ مايو ١٩٩٠
+Krankenkasse:    TK
+  شركة التأمين الصحي: TK
+Allergien:       Penicillin
+  الحساسية: بنسلين
+Medikamente:     keine
+  الأدوية: لا يوجد
+Beschwerden:     Ohrenschmerzen seit 3 Tagen
+  الشكوى: ألم في الأذن منذ ٣ أيام
 ~~~
 
 **لماذا:** في الاستمارات يأتي اسم العائلة أولًا ثم فاصلة. والتاريخ [[02.05.1990]] (يوم.شهر.سنة). و [[eine Allergie gegen …]] = حساسية من … . وهذه طريقة Schreiben Teil 1 نفسها: تنقل من الكلام إلى خانات دون جمل.` },
