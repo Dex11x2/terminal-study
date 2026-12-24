@@ -5774,6 +5774,11 @@
   "date": "2026-11-05",
   "on": "PocketBase 0.40.4 in Docker (alpine:3.20) on Windows host, Node 24, SDK 0.26.2; realtime SDK subscribe: docs"
  },
+ "data|دفتر الأرصدة (ledger)": {
+  "hash": "f67ad8e135cb",
+  "date": "2026-12-24",
+  "on": "mysql:8.0.46 + node:24-alpine + mysql2 3.27"
+ },
  "data|دوال التاريخ": {
   "hash": "e31d5bd75d38",
   "date": "2026-10-07",
