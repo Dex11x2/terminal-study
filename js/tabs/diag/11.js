@@ -1074,18 +1074,19 @@ for (const id of [3, 4]) {
 ولو الداتا في Postgres: نفس الفخ في [[WITH RECURSIVE]]، والحل هناك [[CYCLE id SET is_cycle USING path]].` },
             { lvl: 'تحدي', t: R`**مين ماسك العملية؟** اكتب [[who.js]] بيقوم سيرفر، و [[setInterval]]، و [[setTimeout]] لبكرة. اقفلهم واحد واحد، واطبع [[getActiveResourcesInfo()]] بعد كل قفلة. وفي الآخر العملية لازم تخرج لوحدها من غير [[process.exit]]. وجرّب [[unref]] على واحد فيهم: بيختفي من القايمة؟`, done: R`القايمة فضيت خطوة خطوة، والأمر خرج بـ 0 لوحده.`, sol: R`~~~js who.js
 const http = require("node:http");
+const { setImmediate: nextRound } = require("node:timers/promises");
 const show = (what) => console.log(what.padEnd(16), process.getActiveResourcesInfo().filter((r) => !/TTY|Pipe|File/.test(r)));
 
-const server = http.createServer().listen(0, () => {
+const server = http.createServer().listen(0, async () => {
   const often = setInterval(() => {}, 60_000);
   const tomorrow = setTimeout(() => {}, 86_400_000);
   show("all open");
-  server.close(() => setImmediate(() => {
-    show("server closed");
-    clearInterval(often); show("interval cleared");
-    tomorrow.unref(); show("timeout unref");
-  }));
+  server.close();
   show("close() called");
+  await nextRound(); await nextRound();
+  show("two rounds later");
+  clearInterval(often); show("interval cleared");
+  tomorrow.unref(); show("timeout unref");
 });
 process.on("exit", (code) => console.log("left by itself, exit", code));
 ~~~
@@ -1093,13 +1094,13 @@ process.on("exit", (code) => console.log("left by itself, exit", code));
 ~~~text node who.js
 all open         [ 'TCPServerWrap', 'Timeout', 'Timeout' ]
 close() called   [ 'TCPServerWrap', 'Timeout', 'Timeout' ]
-server closed    [ 'TCPServerWrap', 'Timeout', 'Timeout' ]
-interval cleared [ 'TCPServerWrap', 'Timeout' ]
-timeout unref    [ 'TCPServerWrap' ]
+two rounds later [ 'Timeout', 'Timeout' ]
+interval cleared [ 'Timeout' ]
+timeout unref    []
 left by itself, exit 0
 ~~~
 
-[[close() called]] لسه فيها السيرفر: [[server.close()]] طلب، والقفل بيتم بعده بشوية. عشان كده بنكمّل جوه الـ callback بتاعها، ومعاها [[setImmediate]] (لفّة واحدة كمان) عشان الـ handle يختفي من القايمة.
+[[close() called]] لسه فيها السيرفر: [[server.close()]] طلب، والقفل بيتم في لفّة تانية من الـ event loop. [[nextRound()]] بتستنى لفّة، وبعد اتنين اختفى من القايمة.
 
 القايمة أنواع مش أسامي: [[Timeout]] ممكن يكون أي مؤقّت في المشروع أو في مكتبة. فبتستخدمها عشان تعرف **نوع** اللي تدوّر عليه، وبعدها [[grep -rn "setInterval" src]].
 
