@@ -2215,9 +2215,9 @@
   "on": "ubuntu:24.04 Docker lab (bash-lab / bash-lab-net), one-pass reruns of mistake claims"
  },
  "bash|getopts": {
-  "hash": "ccf4cce593e5",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "7b8fb6344fc0",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|grep": {
   "hash": "491443aa03ab",
@@ -2305,9 +2305,9 @@
   "on": "Git Bash MSYS 3.6 (no Developer Mode) + pwsh 7.7 + ubuntu:24.04 docker"
  },
  "bash|log() والألوان": {
-  "hash": "805d63814848",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "d0daae9798bf",
+  "date": "2026-12-24",
+  "on": "fresh ubuntu:24.04 container (bash 5.2.21, root, script -qec)"
  },
  "bash|log-cleanup.sh": {
   "hash": "14e364f0e4ac",
@@ -2510,9 +2510,9 @@
   "on": "Git Bash (GNU sed 4.10) + ubuntu:24.04; recheck of s/$/\\r/ with od -c"
  },
  "bash|select و confirm": {
-  "hash": "8c2befb57c6f",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "ab3e743c6521",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|set -a و .env": {
   "hash": "351ba1617533",
@@ -2550,9 +2550,9 @@
   "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|shift و --help": {
-  "hash": "c5f45a2bc440",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 lab: each lesson example run as written + all drills/projects (bash-lab-net, user ali; prompts typed on a pty)"
+  "hash": "53feb0901c34",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|shopt -s nullglob": {
   "hash": "ff6a9ff26617",

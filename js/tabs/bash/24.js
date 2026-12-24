@@ -871,7 +871,8 @@ NAME="world"
 
 حطينا [[echo]] جوه اللوب وشغّلناه بـ [[-v -n Ali a.txt "my file.txt"]]:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ dbg.sh = اللوب بالقالب ":vn:h" وجواه echo بس)
+$ bash dbg.sh -v -n Ali a.txt "my file.txt"
 opt=[v] OPTARG=[] OPTIND=2
 opt=[n] OPTARG=[Ali] OPTIND=4
 after loop: OPTIND=4  $1=[-v]
@@ -902,19 +903,25 @@ esac
 
 بسبب النقطتين في أول القالب، getopts في الغلط بيحط حاجة خاصة في [[opt]]:
 
-~~~text الناتج: مع -x -n
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ dbg.sh بـ -x -n)
+$ bash dbg.sh -x -n
 opt=[?] OPTARG=[x] OPTIND=2
 opt=[:] OPTARG=[n] OPTIND=3
+after loop: OPTIND=3  $1=[-x]
 ~~~
 
 - حرف مش معروف: [[opt]] = [[?]] و [[OPTARG]] = الحرف. ده بيقع في [[*)]].
 - option ناقصها قيمة: [[opt]] = [[:]] و [[OPTARG]] = الحرف.
 
-ومن غير النقطتين في الأول، getopts بيطبع رسالته هو و [[OPTARG]] بيبقى فاضي:
+ومن غير النقطتين في الأول، getopts بيطبع رسالته هو، و [[opt]] بيبقى [[?]] في الحالتين و [[OPTARG]] فاضي:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ noc.sh = نفس لوب dbg.sh بالقالب "vn:h")
+$ bash noc.sh -x -n
 noc.sh: illegal option -- x
+opt=[?] OPTARG=[] OPTIND=2
 noc.sh: option requires an argument -- n
+opt=[?] OPTARG=[] OPTIND=3
+after loop: OPTIND=3  $1=[-x]
 ~~~
 
 ### [[>&2]] و [[exit 2]]
@@ -927,7 +934,8 @@ noc.sh: option requires an argument -- n
 
 [[shift N]] بيشيل أول N arguments ويزحزح الباقي. و [[OPTIND]] = 4، فـ [[4 - 1]] = 3: [[-v]] و [[-n]] و [[Ali]].
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ shift.sh = نفس اللوب وبعده shift و echo)
+$ bash shift.sh -v -n Ali a.txt "my file.txt"
 after shift: $#=2  $@=[a.txt my file.txt]
 ~~~
 
@@ -965,6 +973,46 @@ for f in "$@"; do echo "file: $f"; done
 - [[a.txt -v]]: وقف عند [[a.txt]]، فـ [[-v]] بقت ملف.
 - [[--name]]: getopts مبيعرفش الأسامي الطويلة (الدرس الجاي).
 - [[--]]: «خلصت الـ options»، فـ [[-weird.txt]] اتعامل كاسم ملف.
+
+التشغيلات دي كلها من تشغيلة واحدة:
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ opts.sh عليه chmod +x)
+$ ./opts.sh -v -n Ali a.txt "my file.txt"; echo "exit=$?"
+verbose=1 name=Ali
+file: a.txt
+file: my file.txt
+exit=0
+$ ./opts.sh -vn Sara x; echo "exit=$?"
+verbose=1 name=Sara
+file: x
+exit=0
+$ ./opts.sh -n; echo "exit=$?"
+-n needs a value
+exit=2
+$ ./opts.sh -x a; echo "exit=$?"
+Unknown option: -x
+Usage: ./opts.sh [-v] [-n NAME] FILE...
+exit=2
+$ ./opts.sh -h; echo "exit=$?"
+Usage: ./opts.sh [-v] [-n NAME] FILE...
+exit=0
+$ ./opts.sh; echo "exit=$?"
+Usage: ./opts.sh [-v] [-n NAME] FILE...
+exit=2
+$ ./opts.sh a.txt -v; echo "exit=$?"
+verbose=0 name=world
+file: a.txt
+file: -v
+exit=0
+$ ./opts.sh --name x; echo "exit=$?"
+Unknown option: --
+Usage: ./opts.sh [-v] [-n NAME] FILE...
+exit=2
+$ ./opts.sh -v -- -weird.txt; echo "exit=$?"
+verbose=1 name=world
+file: -weird.txt
+exit=0
+~~~
 
 ---
 
@@ -1175,12 +1223,9 @@ source=logs keep=7 dry_run=0
 
 ## ١. [[shift]] لوحده
 
-~~~bash
-set -- --dry-run -k 3 logs/
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ set -- --dry-run -k 3 logs/
 echo "start: \$#=$# [$*]"; shift; echo "shift: \$#=$# [$*]"; shift 2; echo "shift 2: \$#=$# [$*]"
-~~~
-
-~~~text الناتج
 start: $#=4 [--dry-run -k 3 logs/]
 shift: $#=3 [-k 3 logs/]
 shift 2: $#=1 [logs/]
@@ -1238,11 +1283,8 @@ done
 
 [[--keep=*]] نمط: [[--keep=]] وبعدها أي حاجة. و [[$__{1#*=}]] بيشيل من أول [[$1]] أقصر حتة بتخلص بـ [[=]]:
 
-~~~bash
-x="--keep=14"; echo "$__{x#*=}"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob)
+$ x="--keep=14"; echo "$__{x#*=}"
 14
 ~~~
 
@@ -1290,13 +1332,43 @@ echo "source=$SOURCE keep=$KEEP dry_run=$DRY_RUN"
 | [[./clean.sh -- -odd]] | [[source=-odd keep=7 dry_run=0]] | 0 |
 | [[./clean.sh logs extra]] | [[source=logs keep=7 dry_run=0]] | 0 |
 
-و [[--help]] طبع:
+والتشغيلات نفسها من تشغيلة واحدة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ clean.sh عليه chmod +x)
+$ ./clean.sh --dry-run -k 3 logs/; echo "exit=$?"
+source=logs/ keep=3 dry_run=1
+exit=0
+$ ./clean.sh --keep=14 logs; echo "exit=$?"
+source=logs keep=14 dry_run=0
+exit=0
+$ ./clean.sh --help; echo "exit=$?"
 Usage: clean.sh [options] SOURCE
   -n, --dry-run      show what would happen, change nothing
   -k, --keep DAYS    keep the last DAYS days (default 7)
   -h, --help         show this help
+exit=0
+$ ./clean.sh -k; echo "exit=$?"
+./clean.sh: line 16: 2: --keep needs a number
+exit=1
+$ ./clean.sh --wat x; echo "exit=$?"
+Unknown option: --wat
+Usage: clean.sh [options] SOURCE
+  -n, --dry-run      show what would happen, change nothing
+  -k, --keep DAYS    keep the last DAYS days (default 7)
+  -h, --help         show this help
+exit=2
+$ ./clean.sh; echo "exit=$?"
+Usage: clean.sh [options] SOURCE
+  -n, --dry-run      show what would happen, change nothing
+  -k, --keep DAYS    keep the last DAYS days (default 7)
+  -h, --help         show this help
+exit=2
+$ ./clean.sh -- -odd; echo "exit=$?"
+source=-odd keep=7 dry_run=0
+exit=0
+$ ./clean.sh logs extra; echo "exit=$?"
+source=logs keep=7 dry_run=0
+exit=0
 ~~~
 
 [[-k]] لوحدها خرجت بـ 1 مش 2، لأن [[:?]] هي اللي قفلت السكربت مش [[exit 2]] بتاعتنا، ورسالتها فيها رقم السطر واسم المتغير ([[2]]). و [[extra]] اتجاهل لأن السكربت بيستخدم [[$1]] بس.
@@ -1578,7 +1650,8 @@ confirm() {
 
 جربنا كذا إجابة:
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ confirm-test.sh = نفس الفانكشن، وكل إجابة متبعتة لها بـ printf في pipe)
+$ bash confirm-test.sh
 [y] -> 0
 [Y] -> 0
 [yes] -> 0
@@ -1634,7 +1707,8 @@ done
 
 ### المرة الأولى: yes، وبعدين 9، وبعدين 2
 
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ script -qec مع tr -d '\r'، والإدخال متبعت سطر سطر)
+$ { sleep 0.5; printf 'yes\n'; sleep 0.5; printf '9\n'; sleep 0.5; printf '2\n'; sleep 1; } | script -qec 'bash menu.sh; echo "exit=$?"' /dev/null | tr -d '\r'
 Delete old logs? [y/N] yes
 Deleting...
 1) dev
@@ -1645,42 +1719,61 @@ Pick an environment: 9
 Invalid choice: 9
 Pick an environment: 2
 Deploying to staging
+exit=0
 ~~~
 
 و exit 0. ٩ مش في القايمة فاتطبع اللي اتكتب وسأل تاني، و ٢ هي [[staging]] فـ [[break]].
 
 ### المرة التانية: Enter، وبعدين 4
 
-~~~text الناتج
-Delete old logs? [y/N]
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ script -qec مع tr -d '\r'، والإدخال متبعت سطر سطر)
+$ { sleep 0.5; printf '\n'; sleep 0.5; printf '4\n'; sleep 1; } | script -qec 'bash menu.sh; echo "exit=$?"' /dev/null | tr -d '\r'
+Delete old logs? [y/N] 
 Cancelled
-...
+1) dev
+2) staging
+3) prod
+4) quit
 Pick an environment: 4
+exit=0
 ~~~
 
 Enter فاضي = لأ. و ٤ = [[quit]] فـ [[exit 0]].
 
 ### Ctrl+D في القايمة
 
-بعد [[YES]] ضغطنا Ctrl+D (نهاية الإدخال): select خلص من غير اختيار، والسكربت كمّل بعده، و exit code بتاعه كان 1.
+بعد [[YES]] بعتنا Ctrl+D (الحرف [[\004]]، نهاية الإدخال):
 
-### من pipe
-
-~~~bash
-printf 'yes\n2\n' | bash menu.sh
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ script -qec مع tr -d '\r')
+$ { sleep 0.5; printf 'YES\n'; sleep 0.5; printf '\004'; sleep 1; } | script -qec 'bash menu.sh; echo "exit=$?"' /dev/null | tr -d '\r'
+Delete old logs? [y/N] YES
 Deleting...
-Deploying to staging
 1) dev
 2) staging
 3) prod
 4) quit
-Pick an environment:
+Pick an environment: 
+exit=1
 ~~~
 
-السؤال [[Delete old logs?]] مظهرش خالص: [[read -p]] مش بيطبع الـ prompt لما الـ stdin مش ترمنال. والقايمة نفسها اتطبعت لأن select بيكتبها على stderr دايمًا (ظهرت تحت هنا بس لأن docker بينقل stdout و stderr كل واحد لوحده فالترتيب اتلخبط). والسكربت يقدر يعرف هو في pipe ولا لأ بـ [[-t 0]] جوه الشرط: في الـ container من غير ترمنال رجع لأ.
+select خلص من غير اختيار ونزل سطر، ومفيش حاجة بعده في السكربت، فالسكربت خلص بالـ exit code بتاع select: 1.
+
+### من pipe
+
+~~~text اتشغّل فعلًا (ubuntu:24.04، bash 5.2.21، يوزر bob؛ من غير script، والسطر التاني تجربة -t 0)
+$ printf 'yes\n2\n' | bash menu.sh; echo "exit=$?"
+Deleting...
+1) dev
+2) staging
+3) prod
+4) quit
+Pick an environment: Deploying to staging
+exit=0
+$ echo | { [ -t 0 ] && echo 'stdin is a terminal' || echo 'stdin is not a terminal'; }
+stdin is not a terminal
+~~~
+
+السؤال [[Delete old logs?]] مظهرش خالص: [[read -p]] مش بيطبع الـ prompt لما الـ stdin مش ترمنال. والقايمة و [[PS3]] اتطبعوا لأن select بيكتبهم على stderr دايمًا. و [[Deploying to staging]] لزقت في سطر [[PS3]]: الـ prompt مفيهوش newline، والـ 2 اللي اتقرت مبتتعرضش لأن مفيش ترمنال بيعرض اللي بيتكتب. والسكربت يقدر يعرف هو في pipe ولا لأ بـ [[-t 0]] جوه الشرط، وفي السطر التاني رجع لأ.
 
 ---
 
@@ -1905,7 +1998,7 @@ exit=2
           },
           teach: R`## الفكرة
 
-السكربت بيعرّف ٣ فانكشنز للرسايل: [[info]] أخضر، و [[warn]] أصفر، و [[die]] أحمر وبتقفل السكربت. والألوان بتتفعل بس لو الرسايل رايحة لترمنال. اتجرب في container أوبونتو 24.04 (bash 5.2) كيوزر عادي، والترمنال اتعمل بـ [[script]]، والأكواد اتعرضت بـ [[cat -v]] عشان تبان كرموز.
+السكربت بيعرّف ٣ فانكشنز للرسايل: [[info]] أخضر، و [[warn]] أصفر، و [[die]] أحمر وبتقفل السكربت. والألوان بتتفعل بس لو الرسايل رايحة لترمنال. اتجرب في container أوبونتو 24.04 جديد (bash 5.2) كـ root عشان نقدر نعمل [[/var/www]]، والترمنال اتعمل بـ [[script]]، والأكواد اتعرضت بـ [[cat -v]] عشان تبان كرموز.
 
 ---
 
@@ -1924,12 +2017,10 @@ exit=2
 
 الكتابة دي بتخلي bash يحوّل [[\e]] لحرف Escape الحقيقي (رقمه 27، أو 033 بالـ octal):
 
-~~~bash
-printf '%s' $'\e[31m' | od -c
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ printf '%s' $'\e[31m' | od -c
 0000000 033   [   3   1   m
+0000005
 ~~~
 
 خمس بايتات: Escape و [[[31m]]. و [[cat -v]] بيعرض Escape على شكل [[^[]].
@@ -1976,11 +2067,8 @@ info() { printf '%s[INFO]%s %s\n' "$GREEN" "$RESET" "$*" >&2; }
 
 الرسالة فيها [[%]]. جربنا نحطها كقالب:
 
-~~~bash
-msg="Disk is 85% full"; printf "$msg\n"; printf '%s\n' "$msg"
-~~~
-
-~~~text الناتج
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ msg="Disk is 85% full"; printf "$msg\n"; printf '%s\n' "$msg"
 Disk is 85 0.000000ull
 Disk is 85% full
 ~~~
@@ -2002,17 +2090,27 @@ info "Found /var/www"
 
 ### في ترمنال، وأوبونتو مفيهوش [[/var/www]]
 
-~~~text الناتج (cat -v)
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ script -qec عامل ترمنال، و tr -d '\r' و cat -v عشان الأكواد تبان)
+$ ls -d /var/www; script -qec 'bash colors.sh; echo "exit=$?"' /dev/null < /dev/null | tr -d '\r' | cat -v
+ls: cannot access '/var/www': No such file or directory
 ^[[32m[INFO]^[[0m Starting backup
 ^[[33m[WARN]^[[0m Disk is 85% full
 ^[[31m[ERROR]^[[0m /var/www not found
+exit=1
+$ mkdir /var/www; script -qec 'bash colors.sh; echo "exit=$?"' /dev/null < /dev/null | tr -d '\r' | cat -v
+^[[32m[INFO]^[[0m Starting backup
+^[[33m[WARN]^[[0m Disk is 85% full
+^[[32m[INFO]^[[0m Found /var/www
+exit=0
 ~~~
 
-و exit 1، والسطر الأخير متنفذش. في الترمنال الحقيقي الأكواد مش بتبان، بتبان ألوان. وبعد ما عملنا [[/var/www]] جوه الـ container، السطر التالت بقى [[INFO]] أخضر [[Found /var/www]] و exit 0.
+أول مرة exit 1 والسطر الأخير متنفذش. وبعد [[mkdir /var/www]] السطر التالت بقى [[INFO]] أخضر [[Found /var/www]] و exit 0. في الترمنال الحقيقي الأكواد مش بتبان، بتبان ألوان.
 
 ### لملف: [[bash colors.sh 2> out.txt]]
 
-~~~text الناتج: cat -v out.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ بعد mkdir /var/www)
+$ bash colors.sh 2> out.txt; echo "exit=$?"; cat -v out.txt
+exit=0
 [INFO] Starting backup
 [WARN] Disk is 85% full
 [INFO] Found /var/www
@@ -2020,17 +2118,33 @@ info "Found /var/www"
 
 stderr بقى ملف مش ترمنال، فـ [[-t 2]] رجع لأ والمتغيرات فضلت فاضية: سطور نضيفة. ولما شلنا [[-t 2]] من الشرط وعملنا نفس الحكاية، الملف اتملى أكواد:
 
-~~~text الناتج: cat -v out2.txt
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ colors-always.sh = نفس السكربت من غير -t 2)
+$ grep -n "if \[\[" colors-always.sh; bash colors-always.sh 2> out2.txt; cat -v out2.txt
+3:if [[ -z "$__{NO_COLOR:-}" ]]; then
 ^[[32m[INFO]^[[0m Starting backup
+^[[33m[WARN]^[[0m Disk is 85% full
+^[[32m[INFO]^[[0m Found /var/www
 ~~~
 
 ### [[NO_COLOR=1 bash colors.sh]]
 
 في ترمنال: نفس الرسايل من غير أي أكواد. [[NO_COLOR=1]] قبل الأمر بيحط المتغير للأمر ده بس.
 
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root؛ script -qec عامل ترمنال)
+$ script -qec 'NO_COLOR=1 bash colors.sh' /dev/null < /dev/null | tr -d '\r' | cat -v
+[INFO] Starting backup
+[WARN] Disk is 85% full
+[INFO] Found /var/www
+~~~
+
 ### stdout فاضي
 
 [[bash colors.sh 2>/dev/null]] مطبعش حاجة: كل الرسايل على stderr، فلو السكربت ليه ناتج حقيقي على stdout مش هيتلخبط بيها.
+
+~~~text اتشغّل فعلًا (ubuntu:24.04 جديد، bash 5.2.21، root)
+$ bash colors.sh 2>/dev/null; echo "exit=$?"
+exit=0
+~~~
 
 ---
 
