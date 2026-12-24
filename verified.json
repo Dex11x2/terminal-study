@@ -17074,6 +17074,11 @@
   "date": "2026-11-03",
   "on": "drills/ladders/new lessons: Python 3.14.3 Windows + python:3.12-slim, pinned packages; Telegram real side from Bot API docs"
  },
+ "python|الكلمات الجديدة في نص: مرشحين مش إجابة": {
+  "hash": "3e60d33c18e6",
+  "date": "2026-12-24",
+  "on": "spaCy 3.8.21 with en_core_web_sm 3.8.0 in python:3.12-slim (Docker on Windows, Git Bash and pwsh); ci script run in the same image"
+ },
  "python|مسار ويندوز في string عادي": {
   "hash": "ef7f73ed5573",
   "date": "2026-12-23",
