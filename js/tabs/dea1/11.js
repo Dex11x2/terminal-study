@@ -45,21 +45,29 @@ MORE("dea1", [
           done: R`٧ أيام في جدول، وفي كل يوم التمرين والتوقّع (٣ كلمات على الأقل) ونتيجة الأسئلة من المرة الأولى، وفي النهاية جملتان: ما الذي تحسّن، وما الذي ما زال صعبًا`,
           sol: R`~~~text Mein Hörplan
 Tag  Übung                              Erwartet                    Richtig beim 1. Hören
-            اليوم | التمرين | ما توقّعته | الصحيح من الاستماع الأول
+  اليوم | التمرين
+  ما توقّعته | الصحيح من الاستماع الأول
 1    Freizeit: Hören (Gitarre, Sport)   Hobby, Sport, Wochenende    2 von 3
-            ١ | وقت الفراغ: استماع (جيتار، رياضة) | هواية، رياضة، عطلة نهاية الأسبوع | ٢ من ٣
+  ١ | وقت الفراغ: استماع (جيتار، رياضة)
+  هواية، رياضة، عطلة نهاية الأسبوع | ٢ من ٣
 2    Haustier: Hören                    Hund, Katze, füttern        2 von 3
-            ٢ | الحيوان الأليف: استماع | كلب، قطة، يُطعم | ٢ من ٣
+  ٢ | الحيوان الأليف: استماع
+  كلب، قطة، يُطعم | ٢ من ٣
 3    Fernsehen: Hören                   Film, Uhr, Nachrichten      1 von 3
-            ٣ | التلفاز: استماع | فيلم، ساعة، أخبار | ١ من ٣
+  ٣ | التلفاز: استماع
+  فيلم، ساعة، أخبار | ١ من ٣
 4    Internet: Hören                    Klicken, Seite, Nummer      2 von 3
-            ٤ | الإنترنت: استماع | ينقر، صفحة، رقم | ٢ من ٣
+  ٤ | الإنترنت: استماع
+  ينقر، صفحة، رقم | ٢ من ٣
 5    Prüfung Freizeit: Hören Teil 2     Uhr, Euro, Minuten          3 von 4
-            ٥ | امتحان وقت الفراغ: الجزء الثاني من الاستماع | ساعة، يورو، دقائق | ٣ من ٤
+  ٥ | امتحان وقت الفراغ: استماع، الجزء ٢
+  ساعة، يورو، دقائق | ٣ من ٤
 6    Kurs: Hören (Lehrerin)             Verb, Position, Seite       3 von 3
-            ٦ | الدورة: استماع (المعلّمة) | فعل، خانة، صفحة | ٣ من ٣
+  ٦ | الدورة: استماع (المعلّمة)
+  فعل، خانة، صفحة | ٣ من ٣
 7    Kurs: Prüfung Hören Teil 1         Raum, Termin, Montag        2 von 3
-            ٧ | الدورة: امتحان، الجزء الأول من الاستماع | غرفة، موعد، الاثنين | ٢ من ٣
+  ٧ | الدورة: امتحان، استماع، الجزء ١
+  غرفة، موعد، الاثنين | ٢ من ٣
 ~~~
 
 ~~~de
@@ -108,7 +116,8 @@ Ich lade meine Freunde zum Essen ein. || أدعو أصدقائي إلى الطع
           done: R`مشهد من ٢٠ سطرًا على الأقل، فيه إعلان بتاريخ وغرفة، وطلب مثال آخر، وطلب تصحيح، وسؤال عن مواد، وعرض [[du]] والرد عليه، واقتراح حل رُفض بسبب وحل آخر قُبل، ومسجّل بصوتك`,
           sol: R`~~~text Aushang
 Kurs A1.2: Heute, 9. März, ist der Unterricht in Raum 305, nicht in Raum 112.
-            الدورة A1.2: اليوم ٩ مارس، الحصة في الغرفة ٣٠٥، لا في الغرفة ١١٢.
+  الدورة A1.2: اليوم ٩ مارس،
+  الحصة في الغرفة ٣٠٥، لا في الغرفة ١١٢.
 ~~~
 
 ~~~de Omar=m Lehrerin=f Jonas=m
@@ -1138,15 +1147,15 @@ Ich trinke einen Kaffee. || (٣) أشرب قهوة.
               done: R`٥ جمل بفراغ، وحل صحيح لكل منها، وسبب قصير`,
               sol: R`~~~text Übung: möchte + Infinitiv
 1. Ich ___ einen Kaffee trinken.
-            أريد أن أشرب قهوة.
+  أريد أن أشرب قهوة.
 2. ___ du am Samstag ins Kino gehen?
-            هل تريد أن تذهب إلى السينما يوم السبت؟
+  هل تريد أن تذهب إلى السينما يوم السبت؟
 3. Er möchte Arzt ___. (werden)
-            يريد أن يصبح طبيبًا.
+  يريد أن يصبح طبيبًا.
 4. Wir möchten Deutsch ___. (lernen)
-            نريد أن نتعلّم الألمانية.
+  نريد أن نتعلّم الألمانية.
 5. Sie möchte heute nicht ___. (arbeiten)
-            لا تريد أن تعمل اليوم.
+  لا تريد أن تعمل اليوم.
 ~~~
 
 **الحل:**
@@ -1895,11 +1904,16 @@ f: Wann ist die Prüfung?
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة) صديقك Karim Nasser يريد أن يسجّل في دورة. اقرأ واملأ ٥ خانات (Geburtsdatum، Telefon، Sprachen، Kurszeit، Zahlung): «Karim ist am 12. November 1990 geboren. Seine Handynummer ist 0151 2345678. Er spricht Arabisch und Englisch. Er möchte am Abend lernen. Er bezahlt per Überweisung.»`,
               done: R`الخانات الخمس صحيحة، والتاريخ بالشكل الألماني، ومعلومة فقط في كل خانة`,
               sol: R`~~~text Anmeldung
-Geburtsdatum:  12.11.1990           تاريخ الميلاد: ١٢ نوفمبر ١٩٩٠
-Telefon:       0151 2345678         الهاتف
-Sprachen:      Arabisch, Englisch   اللغات: العربية، الإنجليزية
-Kurszeit:      Abend                وقت الدورة: المساء
-Zahlung:       Überweisung          الدفع: تحويل بنكي
+Geburtsdatum:  12.11.1990
+  تاريخ الميلاد: ١٢ نوفمبر ١٩٩٠
+Telefon:       0151 2345678
+  الهاتف
+Sprachen:      Arabisch, Englisch
+  اللغات: العربية، الإنجليزية
+Kurszeit:      Abend
+  وقت الدورة: المساء
+Zahlung:       Überweisung
+  الدفع: تحويل بنكي
 ~~~
 
 **لماذا:** [[12. November]] ← [[12.11.]] (نوفمبر هو الشهر ١١). والهاتف كما هو. واللغات بفاصلة وبحرف كبير. و [[Abend]] وحدها دون [[am]] ودون جملة. وهذا الرقم متخيَّل.` },
