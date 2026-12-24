@@ -1128,7 +1128,7 @@ deleted all:  { users: 1, orders: 1, audit: 1 } same as before
           ref: [
             { t: "MDN: Window.localStorage", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" },
             { t: "MDN: script element (classic, defer, module)", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script" },
-            { t: "GNU coreutils: sha1sum invocation", url: "https://www.gnu.org/software/coreutils/manual/html_node/sha1sum-invocation.html" },
+            { t: "sha1sum(1)", url: "https://man7.org/linux/man-pages/man1/sha1sum.1.html" },
             { t: "Playwright: page.addInitScript", url: "https://playwright.dev/docs/api/class-page" },
           ],
           ci: [

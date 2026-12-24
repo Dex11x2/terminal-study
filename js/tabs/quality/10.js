@@ -371,7 +371,7 @@ folder 7: unknown list "archived" (1)
           ref: [
             { t: "Node.js: Test runner, skipping tests", url: "https://nodejs.org/api/test.html" },
             { t: "Node.js: util.parseArgs()", url: "https://nodejs.org/api/util.html" },
-            { t: "GNU grep: Exit Status", url: "https://www.gnu.org/software/grep/manual/grep.html" },
+            { t: "grep(1): EXIT STATUS", url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
             { t: "GitHub Docs: Default environment variables", url: "https://docs.github.com/en/actions/reference/workflows-and-actions/variables" },
           ],
           ci: [

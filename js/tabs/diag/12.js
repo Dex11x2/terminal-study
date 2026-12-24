@@ -350,7 +350,7 @@ together: 89.1% agree on 100000 addresses
             { t: "MDN: Nullish coalescing operator (??)", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing" },
             { t: "Node.js: node:sqlite", url: "https://nodejs.org/api/sqlite.html" },
             { t: "MDN: Response.ok", url: "https://developer.mozilla.org/en-US/docs/Web/API/Response/ok" },
-            { t: "GNU grep: extended regular expressions", url: "https://www.gnu.org/software/grep/manual/grep.html" },
+            { t: "grep(1)", url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
           ],
           ci: [
             { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`const FALLBACK = [{ customer: "Demo" }];

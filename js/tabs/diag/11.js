@@ -1108,7 +1108,7 @@ left by itself, exit 0
           ],
           ref: [
             { t: "Node.js: process.getActiveResourcesInfo()", url: "https://nodejs.org/api/process.html" },
-            { t: "GNU coreutils: timeout", url: "https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html" },
+            { t: "timeout(1)", url: "https://man7.org/linux/man-pages/man1/timeout.1.html" },
             { t: "MDN: AbortSignal.timeout()", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static" },
             { t: "PostgreSQL: WITH queries, cycle detection", url: "https://www.postgresql.org/docs/current/queries-with.html" },
           ],
