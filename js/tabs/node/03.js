@@ -645,7 +645,7 @@ NetworkCategory
           cmd: "تعديل مئات السطور بسكربت: list ثم apply",
           title: "تعدّل ملف كبير بسكربت من غير ما سطر يروح مكان سطر",
           pre: ["js/regex: classes و quantifiers", "git/git diff"],
-          learn: ["تقسم التعديل الجماعي لخطوتين: لستة تتراجع، وتنفيذ بيرفض أي حاجة مش متوقعة", "تكشف عدّاد غلط من رقم أكبر من المتوقع", "تثبت إن الـ diff فيه اللي قصدته بس", "تعرف مين اتأثر بالتعديل من الكود اللي بيقرا نفس الملف", "تثبت إن الفحص الجديد بيقع قبل ما تعتمد عليه"],
+          learn: "تقسم التعديل الجماعي لخطوتين: لستة تتراجع، وتنفيذ بيرفض أي حاجة مش متوقعة، وتكشف عدّاد غلط من رقم أكبر من المتوقع، وتثبت إن الـ diff فيه اللي قصدته بس، وتعرف مين اتأثر بالتعديل من الكود اللي بيقرا نفس الملف، وتثبت إن الفحص الجديد بيقع قبل ما تعتمد عليه.",
           out: "ملف اتعدّل كله، ومعاه ٣ أدلة: الـ diff نضيف، واللي بيقرا الملف متغيرش، والفحص بيمسك الناقص.",
           desc: R`عندك ملف جمل، وكل جملة ناقصها ترجمة. بالإيد هتنسى، وبـ find and replace هتكسر. السكربت أحسن، بس سكربت غلط بيبوّظ ٣٠٠ سطر في ثانية.
 
@@ -677,7 +677,7 @@ node check.mjs book.js`,
 
 ## ١. المعمل
 
-فولدر فاضي فيه ملف اسمه [[book.js]]: دليل جمل لفندق. جملة واحدة مترجمة، والباقي لأ. الجمل اللي جوه صندوق [[~~~say]] بس هي اللي محتاجة ترجمة:
+فولدر فاضي فيه ملف اسمه [[book.js]]: دليل جمل لفندق. جملة واحدة مترجمة، والباقي لأ. الجمل اللي جوه صندوق [[:::say]] بس هي اللي محتاجة ترجمة:
 
 ~~~json package.json
 { "name": "phrasebook", "private": true, "type": "module" }
@@ -685,28 +685,28 @@ node check.mjs book.js`,
 
 ~~~js book.js
 export const desk = String.raw$__bt# At the desk
-~~~say
+:::say
 I have a booking for two nights.
 Which floor is my room on?
 Here is your key. || اتفضل المفتاح.
-~~~
+:::
 Learn the first three by heart.
-~~~note
+:::note
 The desk is open all night.
-~~~$__bt;
+:::$__bt;
 
 export const breakfast = String.raw$__bt# Breakfast
-~~~say
+:::say
 When does breakfast start?
 Can I have tea with milk?
 No sugar, please.
-~~~
-~~~note
+:::
+:::note
 Tea is free. Coffee is not.
-~~~
-~~~say
+:::
+:::say
 Could we sit by the window?
-~~~$__bt;
+:::$__bt;
 
 export const pages = [desk, breakfast];
 console.assert(pages.length === 2, "two pages");
@@ -739,9 +739,9 @@ const lines = text.split(eol);
 const missing = new Map();                             // line number -> text
 let kind = "";                                         // the box we are inside, "" when outside
 lines.forEach((line, i) => {
-  const open = line.match(/^~~~([a-z]+)$/);
+  const open = line.match(/^:::([a-z]+)$/);
   if (open) kind = open[1];
-  else if (/^~~~$/.test(line)) kind = "";
+  else if (/^:::$/.test(line)) kind = "";
   else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
 });
 
@@ -774,19 +774,19 @@ node tr.mjs list book.js todo.json
 
 ~~~text
 22 "Could we sit by the window?"
-23 "~~~$__bt;"
+23 ":::$__bt;"
 24 ""
 25 "export const pages = [desk, breakfast];"
 26 "console.assert(pages.length === 2, \"two pages\");"
 27 ""
 ~~~
 
-السكربت فضل فاكر نفسه جوه الصندوق لحد آخر الملف. السبب: آخر صندوق بيقفل بـ [[~~~$__bt;]]، و [[/^~~~$/]] بتقبل السطر اللي فيه [[~~~]] **لوحدها** بس.
+السكربت فضل فاكر نفسه جوه الصندوق لحد آخر الملف. السبب: آخر صندوق بيقفل بـ [[:::$__bt;]]، و [[/^:::$/]] بتقبل السطر اللي فيه [[:::]] **لوحدها** بس.
 
-الحل يوصف القفلة صح: [[~~~]] مش بعدها اسم صندوق.
+الحل يوصف القفلة صح: [[:::]] مش بعدها اسم صندوق.
 
 ~~~js tr.mjs
-  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (/^:::(?![a-z])/.test(line)) kind = "";
 ~~~
 
 [[(?![a-z])]] معناها «واللي بعدها مش حرف». دلوقتي [[6 lines need a translation]].
@@ -838,9 +838,9 @@ const lines = text.split(eol);
 const missing = new Map();                             // line number -> text
 let kind = "";                                         // the box we are inside, "" when outside
 lines.forEach((line, i) => {
-  const open = line.match(/^~~~([a-z]+)$/);
+  const open = line.match(/^:::([a-z]+)$/);
   if (open) kind = open[1];
-  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (/^:::(?![a-z])/.test(line)) kind = "";
   else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
 });
 
@@ -861,14 +861,25 @@ if (mode === "list") {
 }
 ~~~
 
-نفس الموقف بعد التعديل:
+رجّع الملف بـ [[git checkout book.js]]، وزوّد جملة زميلك تاني في نفس المكان. نفس الموقف بالنسخة دي:
 
 ~~~text
 refused 15: expected "Can I have tea with milk?", found "Is toast included?"
 refused 16: expected "No sugar, please.", found "Can I have tea with milk?"
 ~~~
 
-ورفض **كله**، حتى الأسطر السليمة. مفيش نص تعديل. ارجع اعمل [[list]] جديدة في ملف باسم تاني، وانقل ترجماتك.
+ورفض **كله**، حتى الأسطر السليمة. مفيش نص تعديل. في شغلك الحقيقي: اعمل [[list]] جديدة في ملف باسم تاني، وانقل ترجماتك.
+
+في المعمل، شيل جملة زميلك ودخّل الخمسة:
+
+~~~bash
+git checkout book.js
+node tr.mjs apply book.js todo.json
+~~~
+
+~~~text
+added 5, left 1
+~~~
 
 وفيه سطر تاني بيحميك في ويندوز: [[eol]]. بعد [[git checkout]] الملف ممكن يرجع سطوره بـ [[\r\n]]، والسكربت بيكتشف ده ويحافظ عليه.
 
@@ -916,12 +927,21 @@ import { pathToFileURL } from "node:url";
 
 const { pages } = await import(pathToFileURL(resolve(process.argv[2])));
 for (const page of pages)
-  for (const box of page.matchAll(/^~~~say\n([\s\S]*?)^~~~/gm))
+  for (const box of page.matchAll(/^:::say\n([\s\S]*?)^:::/gm))
     for (const line of box[1].trim().split("\n")) {
       const words = line.split(" ");
       if (words.length >= 4 && words.length <= 8) console.log(words.join(" "));
     }
 ~~~
+
+قبل ما تقيس، دخّل الجملة السادسة (سطر ٢٢) كدفعة تانية: اعمل اللستة الجديدة، واملا [[ar]] في [[todo2.json]]، ونفّذ:
+
+~~~bash
+node tr.mjs list book.js todo2.json
+node tr.mjs apply book.js todo2.json
+~~~
+
+أول أمر بيقول [[1 lines need a translation]]، والتاني بعد ما تملاها [[added 1, left 0]].
 
 محدش لمس اللعبة. فمحدش هيفكّر فيها. السكربت ده بيشغّلها على النسخة اللي في آخر commit وعلى اللي على الجهاز:
 
@@ -969,13 +989,13 @@ node compare.mjs game.mjs book.js
 ## ٦. الفحص اللي بيفضل، وإثبات إنه بيقع
 
 ~~~js check.mjs
-// node check.mjs <book.js>    every line in a ~~~say box has a translation
+// node check.mjs <book.js>    every line in a :::say box has a translation
 import fs from "node:fs";
 let kind = "", seen = 0, bad = 0;
 fs.readFileSync(process.argv[2], "utf8").split(/\r?\n/).forEach((line, i) => {
-  const open = line.match(/^~~~([a-z]+)$/);
+  const open = line.match(/^:::([a-z]+)$/);
   if (open) kind = open[1];
-  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (/^:::(?![a-z])/.test(line)) kind = "";
   else if (kind === "say") {
     seen++;
     if (!/ \|\| \S/.test(line)) { bad++; console.log($__bt$__{process.argv[2]}:$__{i + 1}: no translation: $__{line}$__bt); }
@@ -1021,7 +1041,7 @@ book.js:16: no translation: No sugar, please.
             when: "ترجمة، أو تغيير اسم حقل في مئات الملفات، أو إضافة attribute لكل صورة، أو نقل صيغة بيانات. ولو التعديل «نفس الكلمة بنفس الكلمة» وبس، [[git grep -l]] مع [[sed]] أسرع.",
             mistakes: R`تصدّق رقم من غير ما تطبع عيّنة. وتعتمد على رقم السطر لوحده والملف بيتعدّل من حد تاني. وتعمل commit للسكربت والتعديل مع حاجة تانية، فمتعرفش تراجع. وتنادي [[list]] تاني قبل [[apply]]: هتكتب فوق [[todo.json]] وتضيّع اللي مليته. وتكتب فحص وعمرك ما شفته أحمر.`
           },
-          sol: R`لأن [[/^~~~$/]] مشافتش قفلة آخر صندوق ([[~~~$__bt;]])، فالسكربت فضل في وضع [[say]] لحد آخر الملف. فخد القفلة نفسها، والسطور الفاضية، والكود اللي بعدها.
+          sol: R`لأن [[/^:::$/]] مشافتش قفلة آخر صندوق ([[:::$__bt;]])، فالسكربت فضل في وضع [[say]] لحد آخر الملف. فخد القفلة نفسها، والسطور الفاضية، والكود اللي بعدها.
 
 العلامة كانت الرقم: ٦ جمل بالعين، و ١١ في النتيجة.`,
           ref: [
@@ -1044,9 +1064,9 @@ const lines = text.split(eol);
 const missing = new Map();                             // line number -> text
 let kind = "";                                         // the box we are inside, "" when outside
 lines.forEach((line, i) => {
-  const open = line.match(/^~~~([a-z]+)$/);
+  const open = line.match(/^:::([a-z]+)$/);
   if (open) kind = open[1];
-  else if (/^~~~(?![a-z])/.test(line)) kind = "";
+  else if (/^:::(?![a-z])/.test(line)) kind = "";
   else if (kind === "say" && !line.includes(" || ")) missing.set(i + 1, line);
 });
 
@@ -1066,10 +1086,10 @@ if (mode === "list") {
   console.log($__btadded $__{edits.length}, left $__{missing.size - edits.length}$__bt);
 }
 JS
-printf '# Desk\n~~~say\nOne.\nTwo.\n~~~$__bt;\nconst x = 1;\n' > book.js
+printf '# Desk\n:::say\nOne.\nTwo.\n:::$__bt;\nconst x = 1;\n' > book.js
 node tr.mjs list book.js todo.json
 node -e 'const fs=require("fs");const t=JSON.parse(fs.readFileSync("todo.json"));t.forEach((e)=>e.ar="x "+e.line);fs.writeFileSync("todo.json",JSON.stringify(t))'
-printf '# Desk\n~~~say\nNew.\nOne.\nTwo.\n~~~$__bt;\nconst x = 1;\n' > book.js
+printf '# Desk\n:::say\nNew.\nOne.\nTwo.\n:::$__bt;\nconst x = 1;\n' > book.js
 node tr.mjs apply book.js todo.json || echo refused`, expect: ["2 lines need a translation", 'refused 3: expected "One.", found "New."', "refused"] }
           ],
           practice: [
@@ -1092,7 +1112,7 @@ node tr.mjs apply book.js todo.json || echo refused`, expect: ["2 lines need a t
 
 **جملتين نفس النص: مش مشكلة.** لو سطر ٣ و ٤ نفس الجملة والملف اتزحزح سطر، ترجمة ٣ ممكن تقع على ٤. النص واحد، فالترجمة واحدة. دي مشكلة بس لو نفس الجملة ليها معنيين في مكانين.
 
-**سطور [[\r\n]]: سليمة، وعشان سطر [[eol]].** على ويندوز [[git checkout]] ممكن يرجّع الملف بـ [[\r\n]]. السكربت اشتغل على ٦ سطور، وفضل في الملف [[\r]] على كل سطر من الـ ٢٦. ولو كان بيقسم على [[\n]] بس: [[0 lines need a translation]]. الـ [[\r]] بتفضل في آخر السطر، فـ [[/^~~~([a-z]+)$/]] مبتطابقش. صفر من غير error، وده أخطر من ١١.` },
+**سطور [[\r\n]]: سليمة، وعشان سطر [[eol]].** على ويندوز [[git checkout]] ممكن يرجّع الملف بـ [[\r\n]]. السكربت اشتغل على ٦ سطور، وفضل في الملف [[\r]] على كل سطر من الـ ٢٦. ولو كان بيقسم على [[\n]] بس: [[0 lines need a translation]]. الـ [[\r]] بتفضل في آخر السطر، فـ [[/^:::([a-z]+)$/]] مبتطابقش. صفر من غير error، وده أخطر من ١١.` },
             { lvl: 'تطبيق', t: R`**حوّل [[compare.mjs]]:** زوّد اختيار يقارن بـ commit معيّن مش [[HEAD]]، زي [[node compare.mjs game.mjs book.js HEAD~1]]. ومن غيره يفضل [[HEAD]].`, done: "بيقارن بأي commit، والاستخدام القديم شغال.", sol: R`سطرين اتغيّروا:
 
 ~~~js compare.mjs
@@ -1138,7 +1158,7 @@ function check(text) {
   const r = spawnSync(process.execPath, ["check.mjs", file], { encoding: "utf8" });
   return { code: r.status, out: r.stdout };
 }
-const box = (...lines) => ["# Desk", "~~~say", ...lines, "~~~"].join("\n");
+const box = (...lines) => ["# Desk", ":::say", ...lines, ":::"].join("\n");
 
 test("a full book passes", () => {
   assert.equal(check(box("Good morning. || صباح الخير.")).code, 0);
@@ -1149,7 +1169,7 @@ test("a missing translation fails and names the line", () => {
   assert.match(r.out, /:4: no translation: Good night\./);
 });
 test("a book with no say box fails", () => {
-  assert.equal(check("# Desk\n~~~note\nHello\n~~~").code, 1);
+  assert.equal(check("# Desk\n:::note\nHello\n:::").code, 1);
 });
 ~~~
 

@@ -6705,7 +6705,7 @@ axe صفر
           cmd: "مكتوب ومش بيتطبّق: اقرا out.css",
           title: "حالتين في Tailwind v4: hidden مش بيخفي، ومتغيّر من @theme مش موجود",
           pre: ["css/Tailwind v4", "css/@theme", { to: "css/cascade", why: "الطبقات بتتحسب قبل الـ specificity" }],
-          learn: ["تعرف في دقيقة: الـ CSS ناقص من الملف، ولا موجود وخسران", "تطلع كل قاعدة بتلمس العنصر ومعاها طبقتها بدالة صغيرة في الـ Console", "تصلّح كلاس مكتوب برا الطبقات", "تخلّي متغيّر يفضل في الناتج لما اسمه بيتبني في الكود"],
+          learn: "تعرف في دقيقة: الـ CSS ناقص من الملف، ولا موجود وخسران، وتطلع كل قاعدة بتلمس العنصر ومعاها طبقتها بدالة صغيرة في الـ Console، وتصلّح كلاس مكتوب برا الطبقات، وتخلّي متغيّر يفضل في الناتج لما اسمه بيتبني في الكود.",
           out: "صفحة الزرار فيها بيختفي على الموبايل، والعنوان مقاسه 48px، وطريقة تشخيص بنفس الترتيب كل مرة.",
           desc: R`كتبت CSS سليم، والصفحة مش شايفاه. قبل ما تمسح الكاش أو تعيد السيرفر، اسأل سؤال واحد: **القاعدة موجودة في الملف اللي المتصفح نزّله؟**
 
@@ -6865,14 +6865,17 @@ Tailwind v4 بيطلّع من [[@theme]] المتغيّرات **المستخدم
 ~~~js who.js
 function who(el, prop) {
   const found = [];
-  const walk = (rules, layer) => {
+  const walk = (rules, layer, parent) => {
     for (const r of rules) {
       if (r instanceof CSSImportRule) continue;
       if (r instanceof CSSMediaRule && !matchMedia(r.conditionText).matches) continue;
+      if (r instanceof CSSSupportsRule && !CSS.supports(r.conditionText)) continue;
       const here = r instanceof CSSLayerBlockRule ? [layer, r.name].filter(Boolean).join(".") : layer;
-      if (r instanceof CSSStyleRule && el.matches(r.selectorText) && r.style.getPropertyValue(prop))
-        found.push({ layer: here || "(no layer)", selector: r.selectorText, value: r.style.getPropertyValue(prop) });
-      if (r.cssRules) walk(r.cssRules, here);
+      // CSSNestedDeclarations: the lines inside a @media that is written inside .btn { }
+      const selector = r instanceof CSSStyleRule ? r.selectorText : r instanceof CSSNestedDeclarations ? parent : "";
+      const value = selector && el.matches(selector) && r.style.getPropertyValue(prop);
+      if (value) found.push({ layer: here || "(no layer)", selector, value: value + (r.style.getPropertyPriority(prop) && " !important") });
+      if (r.cssRules) walk(r.cssRules, here, selector || parent);
     }
   };
   for (const sheet of document.styleSheets) walk(sheet.cssRules, "");
@@ -6887,6 +6890,8 @@ function who(el, prop) {
 - [[walk]] بتمشي على القواعد. وبتدخل جوه [[@layer]] و [[@media]]، لأن القواعد متداخلة.
 - [[matchMedia]] بتستبعد القواعد بتاعة عرض تاني غير شاشتك.
 - [[el.matches]] بتسأل: الـ selector ده بيمسك العنصر؟
+- [[CSSNestedDeclarations]]: السطور اللي جوه [[@media]] مكتوبة **جوه** [[.btn { }]]. ملهاش selector خاص بيها، فبناخد بتاع الأب.
+- الجدول بيجمع القواعد بترتيب الملف، ومبيقولش مين كسب. ده شغل الطبقات اللي تحت.
 
 على عرض 390:
 
