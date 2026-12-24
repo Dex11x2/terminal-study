@@ -12834,6 +12834,11 @@
   "date": "2026-10-07",
   "on": "Windows 11, Next.js 16.4.0 next start + curl (forged/expired/alg-none tokens)"
  },
+ "next|Import traces في next build": {
+  "hash": "9c0993006a25",
+  "date": "2026-12-24",
+  "on": "Next 16.5.3 + React 19.3 + TypeScript 7.1 على ويندوز"
+ },
  "next|JSON-LD": {
   "hash": "bb641b87cc2b",
   "date": "2026-10-07",
