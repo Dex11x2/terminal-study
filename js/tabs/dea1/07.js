@@ -73,8 +73,11 @@ Omar: Ja, mache ich. Bis später! || نعم، سأفعل. إلى اللقاء ل
           done: R`٣ أدوية، ولكل واحد عدد مرات و [[vor]]/[[nach]] أو وقت و [[für]] + مدة، و ٣ جمل بالأمر لـ [[du]]`,
           sol: R`~~~text Einnahme
 Tabletten:  3 x täglich 1 Tablette, nach dem Essen, für 7 Tage
+            أقراص: قرص ٣ مرات يوميًا بعد الأكل، لمدة ٧ أيام
 Tropfen:    2 x täglich 10 Tropfen, vor dem Frühstück und vor dem Schlafen, für 10 Tage
+            قطرات: ١٠ قطرات مرتين يوميًا، قبل الفطور وقبل النوم، لمدة ١٠ أيام
 Salbe:      morgens und abends auf den Rücken, für 5 Tage
+            مرهم: على الظهر صباحًا ومساءً، لمدة ٥ أيام
 ~~~
 
 ~~~de
@@ -349,46 +352,46 @@ f: Gute Besserung!
             { lvl: 'سريع', t: R`**Schreiben Sie Artikel und Plural.** (اكتب الأداة والجمع) (١) Kopf (٢) Hand (٣) Auge (٤) Fuß (٥) Bein (٦) Zahn (٧) Ohr (٨) Bauch`,
               done: R`الثمانية صحيحة بالأداة والجمع`,
               sol: R`~~~de
-der Kopf, die Köpfe
-die Hand, die Hände
-das Auge, die Augen
-der Fuß, die Füße
-das Bein, die Beine
-der Zahn, die Zähne
-das Ohr, die Ohren
-der Bauch, die Bäuche
+der Kopf, die Köpfe || (١) الرأس، الرؤوس
+die Hand, die Hände || (٢) اليد، الأيدي
+das Auge, die Augen || (٣) العين، العيون
+der Fuß, die Füße || (٤) القدم، الأقدام
+das Bein, die Beine || (٥) الساق، السيقان
+der Zahn, die Zähne || (٦) السن، الأسنان
+das Ohr, die Ohren || (٧) الأذن، الآذان
+der Bauch, die Bäuche || (٨) البطن، البطون
 ~~~
 
 **لماذا:** أغلب أجزاء الجسم المذكرة جمعها ¨ + [[-e]] ([[Köpfe]]، [[Füße]]، [[Zähne]]، [[Bäuche]]). و [[die Hand]] ← [[Hände]]. والمحايد [[Auge]] و [[Ohr]] ← [[-n]]/[[-en]]، و [[Bein]] ← [[-e]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: tut oder tun.** (أكمل) (١) Mein Rücken ___ weh. (٢) Meine Augen ___ weh. (٣) ___ dir der Kopf weh? (٤) Die Zähne ___ mir weh. (٥) Wo ___ es weh?`,
               done: R`الخمس صحيحة، و [[tun]] مع الجمع فقط`,
               sol: R`~~~de
-Mein Rücken tut weh.
-Meine Augen tun weh.
-Tut dir der Kopf weh?
-Die Zähne tun mir weh.
-Wo tut es weh?
+Mein Rücken tut weh. || (١) ظهري يؤلمني.
+Meine Augen tun weh. || (٢) عيناي تؤلمانني.
+Tut dir der Kopf weh? || (٣) هل يؤلمك رأسك؟
+Die Zähne tun mir weh. || (٤) أسناني تؤلمني.
+Wo tut es weh? || (٥) أين يؤلمك؟
 ~~~
 
 **لماذا:** الفعل يتبع **ما يؤلم**، لا أنت: [[der Rücken]] و [[der Kopf]] و [[es]] مفرد ← [[tut]]، و [[die Augen]] و [[die Zähne]] جمع ← [[tun]]. و [[weh]] دائمًا في الآخر.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie auf Deutsch.** (قل ما عندك) حوّل هذا الكلام إلى جمل: (١) رأسي يؤلمني بشدة. (٢) عندي سعال منذ أمس. (٣) أنا متعب. (٤) حلقي يؤلمني وليست عندي حمّى. (٥) أختي مريضة.`,
               done: R`الخمس صحيحة، و [[haben]] مع الأعراض و [[sein]] مع الحالة`,
               sol: R`~~~de
-Ich habe starke Kopfschmerzen.
-Ich habe seit gestern Husten.
-Ich bin müde.
-Mein Hals tut weh, aber ich habe kein Fieber.
-Meine Schwester ist krank.
+Ich habe starke Kopfschmerzen. || (١) رأسي يؤلمني بشدة. (حرفيًا: عندي صداع شديد)
+Ich habe seit gestern Husten. || (٢) عندي سعال منذ أمس.
+Ich bin müde. || (٣) أنا متعب.
+Mein Hals tut weh, aber ich habe kein Fieber. || (٤) حلقي يؤلمني، لكن ليست عندي حمّى.
+Meine Schwester ist krank. || (٥) أختي مريضة.
 ~~~
 
 **لماذا:** [[starke Kopfschmerzen]] = صداع شديد (صفة قبل الاسم، احفظها كما هي)، و [[Mein Kopf tut sehr weh]] صحيحة أيضًا. و [[seit gestern]] = منذ أمس، وهذا موضوع الدرس الثالث. و [[kein Fieber]] = لا حمّى (نفي اسم بلا أداة). و [[krank]] و [[müde]] حالة ← [[sein]].` },
             { lvl: 'تحدي', t: R`**Antworten Sie Ihrem Freund.** (رسالة إلى صديقك) أرسل إليك صديقك [[Hey, kommst du heute zum Fußball?]]. أجبه في ٤ جمل: أنك لن تستطيع، ولماذا (ماذا عندك وما الذي يؤلمك)، وماذا تنوي أن تفعل. ثم اكتب رده عليك (جملتان).`,
               done: R`في ردك [[leider]] وعرَضان على الأقل و [[tut weh]]، وفي رده [[Gute Besserung]]`,
               sol: R`~~~de
-Hey, leider kann ich heute nicht kommen.
-Mir geht es nicht gut. Ich habe Fieber und mein Kopf tut weh.
-Ich bleibe heute im Bett.
-Vielleicht nächste Woche!
+Hey, leider kann ich heute nicht kommen. || أهلًا، للأسف لا أستطيع أن آتي اليوم.
+Mir geht es nicht gut. Ich habe Fieber und mein Kopf tut weh. || لست بخير. عندي حمّى ورأسي يؤلمني.
+Ich bleibe heute im Bett. || سأبقى اليوم في السرير.
+Vielleicht nächste Woche! || ربما الأسبوع القادم!
 ~~~
 
 ~~~de
@@ -632,21 +635,21 @@ Bringen Sie bitte Ihre Versichertenkarte mit. || أحضر بطاقة التأم�
             { lvl: 'تطبيق', t: R`**Lesen Sie das Schild und antworten Sie.** (اقرأ اللافتة وأجب) في لافتة الدرس (Praxis Dr. Klein): (١) Kann man am Mittwoch um sechzehn Uhr kommen? (٢) Ist die Praxis am Donnerstagnachmittag offen? (٣) Kann man ohne Termin kommen?`,
               done: R`الثلاث صحيحة بجمل كاملة`,
               sol: R`~~~de
-Nein, am Mittwoch ist die Praxis nur von acht bis zwölf Uhr offen.
-Ja, am Donnerstag ist sie von fünfzehn bis achtzehn Uhr offen.
-Nein, man braucht einen Termin.
+Nein, am Mittwoch ist die Praxis nur von acht bis zwölf Uhr offen. || (١) لا، يوم الأربعاء العيادة مفتوحة من الثامنة إلى الثانية عشرة ظهرًا فقط.
+Ja, am Donnerstag ist sie von fünfzehn bis achtzehn Uhr offen. || (٢) نعم، يوم الخميس هي مفتوحة من الثالثة إلى السادسة مساءً.
+Nein, man braucht einen Termin. || (٣) لا، يحتاج المرء إلى موعد.
 ~~~
 
 **لماذا:** (١) الأربعاء صباحًا فقط. (٢) الخميس فيه من ١٥ إلى ١٨. (٣) [[Termine nach Vereinbarung]] = بموعد. وفي الواقع إن كان الأمر مستعجلًا يستقبلونك، لكن اللافتة نفسها تقول بموعد.` },
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة من الكلام) [[Hallo, ich heiße Nora Fawzi und bin am 2. Mai 1990 geboren. Meine Krankenkasse ist die TK. Ich habe eine Allergie gegen Penicillin. Ich nehme keine Medikamente. Seit drei Tagen habe ich Ohrenschmerzen.]]`,
               done: R`الخانات الست صحيحة (الاسم، والتاريخ بالشكل الألماني، والتأمين، والحساسية، والأدوية، والشكوى)`,
               sol: R`~~~text Patientenbogen
-Name, Vorname:   Fawzi, Nora
-Geburtsdatum:    02.05.1990
-Krankenkasse:    TK
-Allergien:       Penicillin
-Medikamente:     keine
-Beschwerden:     Ohrenschmerzen seit 3 Tagen
+Name, Vorname:   Fawzi, Nora                   اسم العائلة، الاسم الأول: فوزي، نورا
+Geburtsdatum:    02.05.1990                    تاريخ الميلاد: ٢ مايو ١٩٩٠
+Krankenkasse:    TK                            شركة التأمين الصحي: TK
+Allergien:       Penicillin                    الحساسية: بنسلين
+Medikamente:     keine                         الأدوية: لا يوجد
+Beschwerden:     Ohrenschmerzen seit 3 Tagen   الشكوى: ألم في الأذن منذ ٣ أيام
 ~~~
 
 **لماذا:** في الاستمارات يأتي اسم العائلة أولًا ثم فاصلة. والتاريخ [[02.05.1990]] (يوم.شهر.سنة). و [[eine Allergie gegen …]] = حساسية من … . وهذه طريقة Schreiben Teil 1 نفسها: تنقل من الكلام إلى خانات دون جمل.` },
@@ -883,43 +886,43 @@ f: Machen Sie bitte den Mund auf.
             { lvl: 'سريع', t: R`**Ergänzen Sie: seit + Dativ.** (أكمل) (١) seit ___ Tag (واحد) (٢) seit zwei ___ (Tag) (٣) seit ___ Woche (واحدة) (٤) seit drei ___ (Monat) (٥) seit ___ Jahr (واحد)`,
               done: R`الخمس صحيحة، و [[-en]]/[[-n]] في الجمع`,
               sol: R`~~~de
-seit einem Tag
-seit zwei Tagen
-seit einer Woche
-seit drei Monaten
-seit einem Jahr
+seit einem Tag || (١) منذ يوم
+seit zwei Tagen || (٢) منذ يومين
+seit einer Woche || (٣) منذ أسبوع
+seit drei Monaten || (٤) منذ ثلاثة أشهر
+seit einem Jahr || (٥) منذ سنة
 ~~~
 
 **لماذا:** بعد [[seit]] يأتي Dativ: المذكر والمحايد ← [[einem]] ([[der Tag]]، [[der Monat]]، [[das Jahr]])، والمؤنث ← [[einer]] ([[die Woche]]). والجمع في Dativ يأخذ [[-n]]: [[Tagen]]، [[Monaten]]، [[Jahren]].` },
             { lvl: 'تطبيق', t: R`**Was sagt der Arzt? Schreiben Sie mit soll.** (ماذا قال الطبيب؟) حوّل كلام الطبيب إلى جمل بـ [[soll]] عن نفسك: (١) „Trinken Sie viel Wasser!" (٢) „Bleiben Sie drei Tage zu Hause!" (٣) „Machen Sie eine Woche keinen Sport!" (٤) „Kommen Sie am Montag wieder!"`,
               done: R`٤ جمل بـ [[Ich soll …]] والمصدر في الآخر، و [[wiederkommen]] كلمة واحدة`,
               sol: R`~~~de
-Ich soll viel Wasser trinken.
-Ich soll drei Tage zu Hause bleiben.
-Ich soll eine Woche keinen Sport machen.
-Ich soll am Montag wiederkommen.
+Ich soll viel Wasser trinken. || (١) ينبغي أن أشرب ماءً كثيرًا.
+Ich soll drei Tage zu Hause bleiben. || (٢) ينبغي أن أبقى في البيت ٣ أيام.
+Ich soll eine Woche keinen Sport machen. || (٣) ينبغي ألا أمارس الرياضة لمدة أسبوع.
+Ich soll am Montag wiederkommen. || (٤) ينبغي أن أعود يوم الاثنين.
 ~~~
 
 **لماذا:** الأمر لـ [[Sie]] (من الطبيب) يصبح [[Ich soll …]] حين تنقله. والفعل المنفصل ([[Kommen Sie … wieder]]) يعود كلمة واحدة في الآخر مع [[soll]]: [[wiederkommen]].` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الخطأ) (١) [[Ich hatte seit zwei Tagen Kopfschmerzen.]] (والألم ما زال موجودًا) (٢) [[Ich wohne seit drei Jahre hier.]] (٣) [[Er sollt viel schlafen.]] (٤) [[Seit wann du hast das?]] (٥) [[Sie sollen nehmen die Tabletten.]]`,
               done: R`الخمس صحيحة وتعرف السبب`,
               sol: R`~~~de
-Ich habe seit zwei Tagen Kopfschmerzen.
-Ich wohne seit drei Jahren hier.
-Er soll viel schlafen.
-Seit wann hast du das?
-Sie sollen die Tabletten nehmen.
+Ich habe seit zwei Tagen Kopfschmerzen. || (١) عندي صداع منذ يومين. (ما زال مستمرًا)
+Ich wohne seit drei Jahren hier. || (٢) أسكن هنا منذ ثلاث سنوات.
+Er soll viel schlafen. || (٣) ينبغي أن ينام كثيرًا.
+Seit wann hast du das? || (٤) منذ متى عندك هذا؟
+Sie sollen die Tabletten nehmen. || (٥) ينبغي أن تتناول الأقراص.
 ~~~
 
 **لماذا:** (١) الأمر ما زال موجودًا ← مضارع. (٢) Dativ جمع ← [[Jahren]]. (٣) [[er soll]] بلا [[-t]]. (٤) بعد [[Seit wann]] يأتي الفعل مباشرة. (٥) المصدر في الآخر.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie Ihrem Freund.** (احكِ لصديقك) عدت من الطبيب. اكتب ٥ جمل لصديقك في رسالة: أين كنت اليوم، وماذا عندك، ومنذ متى، وماذا قال الطبيب (بـ [[soll]] مرتين)، ومتى ستعود إلى العمل.`,
               done: R`٥ جمل فيها [[seit]] + Dativ و [[soll]] مرتين وشيء واحد على الأقل بالماضي ([[war]] أو Perfekt)`,
               sol: R`~~~de
-Ich war heute beim Arzt.
-Ich habe seit Montag eine Grippe.
-Ich soll eine Woche zu Hause bleiben.
-Ich soll auch viel schlafen und Tee trinken.
-Am nächsten Montag gehe ich wieder zur Arbeit.
+Ich war heute beim Arzt. || كنت اليوم عند الطبيب.
+Ich habe seit Montag eine Grippe. || عندي إنفلونزا منذ يوم الاثنين.
+Ich soll eine Woche zu Hause bleiben. || ينبغي أن أبقى في البيت أسبوعًا.
+Ich soll auch viel schlafen und Tee trinken. || وينبغي أيضًا أن أنام كثيرًا وأشرب الشاي.
+Am nächsten Montag gehe ich wieder zur Arbeit. || يوم الاثنين القادم سأعود إلى العمل.
 ~~~
 
 هذا نموذج للإجابة.
@@ -1166,32 +1169,32 @@ f: Haben Sie etwas gegen Husten?
             { lvl: 'سريع', t: R`**Ergänzen Sie: nach/vor + Dativ.** (أكمل) (١) nach ___ Essen (٢) vor ___ Arbeit (٣) nach ___ Kurs (٤) vor ___ Frühstück (٥) nach ___ Schule`,
               done: R`الخمس صحيحة، و [[dem]] للمذكر والمحايد و [[der]] للمؤنث`,
               sol: R`~~~de
-nach dem Essen
-vor der Arbeit
-nach dem Kurs
-vor dem Frühstück
-nach der Schule
+nach dem Essen || (١) بعد الأكل
+vor der Arbeit || (٢) قبل العمل
+nach dem Kurs || (٣) بعد الدورة
+vor dem Frühstück || (٤) قبل الفطور
+nach der Schule || (٥) بعد المدرسة
 ~~~
 
 **لماذا:** Dativ: [[das Essen]] و [[der Kurs]] و [[das Frühstück]] ← [[dem]]، و [[die Arbeit]] و [[die Schule]] ← [[der]].` },
             { lvl: 'تطبيق', t: R`**Lesen Sie die Packung und sagen Sie es.** (اقرأ العلبة وقل) (١) [[1 x täglich morgens]] (٢) [[3 x täglich nach dem Essen]] (٣) [[2 x täglich 15 Tropfen, für 10 Tage]] (٤) [[abends vor dem Schlafen]]`,
               done: R`الجمل الأربع كاملة بـ [[Nehmen Sie …]]`,
               sol: R`~~~de
-Nehmen Sie die Tablette einmal täglich, morgens.
-Nehmen Sie die Tabletten dreimal täglich nach dem Essen.
-Nehmen Sie zweimal täglich fünfzehn Tropfen, für zehn Tage.
-Nehmen Sie das Medikament abends vor dem Schlafen.
+Nehmen Sie die Tablette einmal täglich, morgens. || (١) تناول القرص مرة واحدة يوميًا، في الصباح.
+Nehmen Sie die Tabletten dreimal täglich nach dem Essen. || (٢) تناول الأقراص ثلاث مرات يوميًا بعد الأكل.
+Nehmen Sie zweimal täglich fünfzehn Tropfen, für zehn Tage. || (٣) تناول خمس عشرة قطرة مرتين يوميًا، لمدة عشرة أيام.
+Nehmen Sie das Medikament abends vor dem Schlafen. || (٤) تناول الدواء مساءً قبل النوم.
 ~~~
 
 **لماذا:** [[1 x]] تُقرأ [[einmal]]، و [[3 x]] ← [[dreimal]]. والأمر لـ [[Sie]] لأنك تقول تعليمات كما يقولها الصيدلي. وللجملة أكثر من شكل صحيح: [[Nehmen Sie morgens eine Tablette]] صحيحة أيضًا.` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: seit, für oder vor.** (أكمل) (١) Ich bin ___ zwei Tagen krank. (ما زال) (٢) Nehmen Sie das ___ eine Woche. (٣) Ich war ___ einem Monat beim Arzt. (حدث وانتهى) (٤) Trinken Sie den Tee ___ dem Schlafen. (٥) Er wohnt ___ fünf Jahren in Wien.`,
               done: R`الخمس صحيحة في المعنى وفي Dativ/Akkusativ`,
               sol: R`~~~de
-Ich bin seit zwei Tagen krank.
-Nehmen Sie das für eine Woche.
-Ich war vor einem Monat beim Arzt.
-Trinken Sie den Tee vor dem Schlafen.
-Er wohnt seit fünf Jahren in Wien.
+Ich bin seit zwei Tagen krank. || (١) أنا مريض منذ يومين. (ما زال مستمرًا)
+Nehmen Sie das für eine Woche. || (٢) تناول هذا لمدة أسبوع.
+Ich war vor einem Monat beim Arzt. || (٣) كنت عند الطبيب قبل شهر.
+Trinken Sie den Tee vor dem Schlafen. || (٤) اشرب الشاي قبل النوم.
+Er wohnt seit fünf Jahren in Wien. || (٥) يسكن في ڤيينا منذ خمس سنوات.
 ~~~
 
 **لماذا:** ما زال مستمرًا ← [[seit]] + Dativ. مدة إلى الأمام ← [[für]] + Akkusativ. حدث وانتهى ← [[vor]] + Dativ ومعه ماضٍ ([[war]]). وقبل شيء ← [[vor]] + Dativ.` },
@@ -1486,11 +1489,11 @@ f: Ruf einen Krankenwagen!
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: besser, besten, mehr oder lieber.** (أكمل) (١) Heute geht es mir ___ als gestern. (٢) Du sollst ___ Wasser trinken. (كمية أكثر) (٣) Ich trinke ___ Tee als Kaffee. (تفضّل الشاي) (٤) Was ist ___ für den Rücken: schwimmen oder joggen? (٥) Am ___ isst du viel Gemüse.`,
               done: R`الخمس صحيحة`,
               sol: R`~~~de
-Heute geht es mir besser als gestern.
-Du sollst mehr Wasser trinken.
-Ich trinke lieber Tee als Kaffee.
-Was ist besser für den Rücken: schwimmen oder joggen?
-Am besten isst du viel Gemüse.
+Heute geht es mir besser als gestern. || (١) أنا اليوم أفضل حالًا من أمس.
+Du sollst mehr Wasser trinken. || (٢) ينبغي أن تشرب ماءً أكثر.
+Ich trinke lieber Tee als Kaffee. || (٣) أفضّل الشاي على القهوة.
+Was ist besser für den Rücken: schwimmen oder joggen? || (٤) ما الأفضل للظهر: السباحة أم الجري؟
+Am besten isst du viel Gemüse. || (٥) الأفضل أن تأكل خضروات كثيرة.
 ~~~
 
 **لماذا:** [[besser]] من [[gut]] (جيد). [[mehr]] من [[viel]] (كمية). [[lieber]] من [[gern]] (أحب). و [[als]] = من (في المقارنة): [[besser als gestern]] = أفضل من أمس. و [[Am besten]] في البداية والفعل بعدها مباشرة.` },
@@ -1510,11 +1513,11 @@ Mein Name ist Karim Hassan. || اسمي كريم حسن.
             { lvl: 'تحدي', t: R`**Geben Sie Ihrem Freund Tipps.** (نصيحة لصديق) يقول لك صديقك [[Ich bin immer müde und mein Rücken tut oft weh.]]. اكتب ٥ نصائح بـ [[Am besten …]] و [[mehr]]/[[weniger]] والأمر لـ [[du]]، منها واحدة بـ [[nie]] أو [[immer]].`,
               done: R`٥ نصائح، فيها [[Am besten]] والفعل بعدها مباشرة، و [[mehr]] أو [[weniger]]، وأمر لـ [[du]]، وكلمة تكرار`,
               sol: R`~~~de
-Am besten gehst du früher ins Bett.
-Trink mehr Wasser und weniger Kaffee.
-Mach jeden Tag zehn Minuten Sport.
-Sitz nie den ganzen Tag am Computer.
-Und geh zum Arzt, wenn es nicht besser wird!
+Am besten gehst du früher ins Bett. || الأفضل أن تذهب إلى النوم أبكر.
+Trink mehr Wasser und weniger Kaffee. || اشرب ماءً أكثر وقهوة أقل.
+Mach jeden Tag zehn Minuten Sport. || مارس الرياضة عشر دقائق كل يوم.
+Sitz nie den ganzen Tag am Computer. || لا تجلس أبدًا أمام الحاسوب طوال اليوم.
+Und geh zum Arzt, wenn es nicht besser wird! || واذهب إلى الطبيب إن لم تتحسن!
 ~~~
 
 هذا نموذج للإجابة.
