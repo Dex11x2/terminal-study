@@ -331,28 +331,28 @@ Der Film dauert zwei Stunden.
             { lvl: 'سريع', t: R`**Sagen Sie die Uhrzeit.** (قل الساعة بالشكل العادي) ٧:٠٥ و ٩:١٥ و ١١:٣٠ و ٣:٤٥ و ٦:٥٠ و ١٢:٣٠`,
               done: R`الأوقات الستة صحيحة، و ١١:٣٠ و ١٢:٣٠ بـ [[halb zwölf]] و [[halb eins]]`,
               sol: R`~~~de
-fünf nach sieben, Viertel nach neun, halb zwölf
-Viertel vor vier, zehn vor sieben, halb eins
+fünf nach sieben, Viertel nach neun, halb zwölf || ٧:٠٥، ٩:١٥، ١١:٣٠
+Viertel vor vier, zehn vor sieben, halb eins || ٣:٤٥، ٦:٥٠، ١٢:٣٠
 ~~~
 
 **لماذا:** [[halb]] دائمًا مع الساعة التالية: ١١:٣٠ ← [[halb zwölf]]، و ١٢:٣٠ ← [[halb eins]] (لا [[halb dreizehn]]: الشكل العادي من ١ إلى ١٢). و ٣:٤٥ «الرابعة إلا ربعًا» = [[Viertel vor vier]] كما في العربية تمامًا. **الخطأ الشائع:** [[halb elf]] لـ ١١:٣٠.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie die Uhrzeit offiziell.** (حوّل من العادي إلى الرسمي، وهذه الأوقات بعد الظهر) [[halb vier]]، [[Viertel nach fünf]]، [[zehn vor acht]]، [[fünf nach halb sieben]]`,
               done: R`الأوقات الأربعة بالشكل الرسمي بين ١٣ و ٢٣`,
               sol: R`~~~de
-fünfzehn Uhr dreißig
-siebzehn Uhr fünfzehn
-neunzehn Uhr fünfzig
-achtzehn Uhr fünfunddreißig
+fünfzehn Uhr dreißig || ١٥:٣٠ (halb vier بعد الظهر)
+siebzehn Uhr fünfzehn || ١٧:١٥ (Viertel nach fünf بعد الظهر)
+neunzehn Uhr fünfzig || ١٩:٥٠ (zehn vor acht مساءً)
+achtzehn Uhr fünfunddreißig || ١٨:٣٥ (fünf nach halb sieben مساءً)
 ~~~
 
 **لماذا:** [[halb vier]] بعد الظهر = ٣:٣٠ = ١٥:٣٠. و [[zehn vor acht]] = ٧:٥٠ = ١٩:٥٠ (لا ٢٠ وشيء). و [[fünf nach halb sieben]] = ٦:٣٥ = ١٨:٣٥. الشكل الرسمي يبدأ دائمًا من الساعة الماضية، فلا يوجد فيه «نصف التالية».` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) قال شخص [[halb sieben]] وهو يقصد ٧:٣٠. (٢) [[Es ist acht Uhr halb.]] (٣) [[Der Kurs dauert drei Uhr.]] (٤) [[Wie viel Uhr ist?]]`,
               done: R`الجمل الأربع صحيحة وتعرف السبب`,
               sol: R`~~~de
-Es ist halb acht.
-Es ist halb neun.
-Der Kurs dauert drei Stunden.
-Wie viel Uhr ist es?
+Es ist halb acht. || (١) الساعة السابعة والنصف. (حرفيًا: نصف الثامنة)
+Es ist halb neun. || (٢) الساعة الثامنة والنصف. (حرفيًا: نصف التاسعة)
+Der Kurs dauert drei Stunden. || (٣) مدة الدورة ثلاث ساعات.
+Wie viel Uhr ist es? || (٤) كم الساعة؟
 ~~~
 
 **لماذا:** (١) ٧:٣٠ = [[halb acht]]. (٢) «الثامنة والنصف» = [[halb neun]] (أو [[acht Uhr dreißig]]). (٣) المدة بـ [[Stunden]]. (٤) لا بد من الفاعل [[es]].` },
@@ -611,8 +611,8 @@ f: Der Kurs ist von neun bis zwölf.
             { lvl: 'سريع', t: R`**Ergänzen Sie: am, um oder in.** (أكمل بـ am أو um أو in) (١) ___ Freitag (٢) ___ halb acht (٣) ___ Abend (٤) ___ der Nacht (٥) ___ Wochenende (٦) ___ zwölf Uhr`,
               done: R`الستة صحيحة دون أن تنظر إلى الشرح`,
               sol: R`~~~de
-am Freitag, um halb acht, am Abend
-in der Nacht, am Wochenende, um zwölf Uhr
+am Freitag, um halb acht, am Abend || يوم الجمعة، في السابعة والنصف، في المساء
+in der Nacht, am Wochenende, um zwölf Uhr || في الليل، في عطلة نهاية الأسبوع، في الساعة الثانية عشرة
 ~~~
 
 **لماذا:** اليوم ووقت اليوم وعطلة نهاية الأسبوع ← [[am]]. والساعة ← [[um]]. والليل ← [[in der Nacht]] (الاستثناء الوحيد هنا). **الخطأ الشائع:** [[am Nacht]].` },
@@ -638,11 +638,11 @@ Fr        8:00–12:00
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) [[Ich arbeite um Montag.]] (٢) [[Am morgen trinke ich Kaffee.]] (بمعنى الصباح) (٣) [[Am Abend ich sehe fern.]] (٤) [[Der Kurs ist von neun Uhr zu zwölf Uhr.]] (٥) [[Ich habe am heute keine Zeit.]]`,
               done: R`الجمل الخمس صحيحة`,
               sol: R`~~~de
-Ich arbeite am Montag.
-Am Morgen trinke ich Kaffee.
-Am Abend sehe ich fern.
-Der Kurs ist von neun bis zwölf Uhr.
-Ich habe heute keine Zeit.
+Ich arbeite am Montag. || (١) أعمل يوم الاثنين.
+Am Morgen trinke ich Kaffee. || (٢) في الصباح أشرب القهوة.
+Am Abend sehe ich fern. || (٣) في المساء أشاهد التلفاز.
+Der Kurs ist von neun bis zwölf Uhr. || (٤) الدورة من التاسعة إلى الثانية عشرة.
+Ich habe heute keine Zeit. || (٥) ليس لديّ وقت اليوم.
 ~~~
 
 **لماذا:** (١) اليوم مع [[am]]. (٢) [[Morgen]] بمعنى الصباح اسم، فيُكتب بحرف كبير. (٣) الفعل ثانيًا. (٤) «من … إلى» = [[von … bis]]. (٥) [[heute]] بلا [[am]]. و [[sehe … fern]] من [[fernsehen]] (فعل منفصل، في الدرس القادم).` },
@@ -899,39 +899,39 @@ f: Am siebten Juli.
             { lvl: 'سريع', t: R`**Schreiben Sie die Ordnungszahlen.** (اكتب الأعداد الترتيبية بشكل [[der …te]]) ١ و ٣ و ٧ و ٨ و ١٢ و ٢٠ و ٢١`,
               done: R`السبعة صحيحة، والأعداد الشاذة الثلاثة في مكانها`,
               sol: R`~~~de
-der erste, der dritte, der siebte, der achte
-der zwölfte, der zwanzigste, der einundzwanzigste
+der erste, der dritte, der siebte, der achte || الأول، الثالث، السابع، الثامن
+der zwölfte, der zwanzigste, der einundzwanzigste || الثاني عشر، العشرون، الحادي والعشرون
 ~~~
 
 **لماذا:** [[erste]] و [[dritte]] و [[siebte]] شاذة. ومن ٢٠ فصاعدًا [[ste]]: [[zwanzigste]] و [[einundzwanzigste]]. **الخطأ الشائع:** [[der achtte]] بحرفي t.` },
             { lvl: 'تطبيق', t: R`**Antworten Sie mit einem Satz.** (أجب بجملة كاملة) (١) [[Wann hast du Geburtstag?]] (قل ٢٥ أبريل) (٢) [[Welches Datum ist heute?]] (قل ١ يناير) (٣) [[Wann hast du Urlaub?]] (قل أغسطس) (٤) [[Wann ist es kalt?]] (قل الشتاء)`,
               done: R`الأربعة بالكلمة الصحيحة ([[am]]/[[der]]/[[im]]) والنهاية الصحيحة`,
               sol: R`~~~de
-Ich habe am fünfundzwanzigsten April Geburtstag.
-Heute ist der erste Januar.
-Im August habe ich Urlaub.
-Im Winter ist es kalt.
+Ich habe am fünfundzwanzigsten April Geburtstag. || (١) عيد ميلادي في الخامس والعشرين من أبريل.
+Heute ist der erste Januar. || (٢) اليوم هو الأول من يناير.
+Im August habe ich Urlaub. || (٣) في أغسطس لديّ إجازة.
+Im Winter ist es kalt. || (٤) في الشتاء يكون الجو باردًا.
 ~~~
 
 **لماذا:** اليوم المعيّن [[am …ten]]، والتاريخ بعد [[ist]] [[der …te]]، والشهر والفصل [[im]].` },
             { lvl: 'تطبيق', t: R`**Lesen Sie die Jahre.** (اقرأ السنوات) ١٩٨٥ و ٢٠٠٣ و ٢٠١٩ و ٢٠٢٦`,
               done: R`الأربعة صحيحة، والأولى بـ [[neunzehnhundert]]`,
               sol: R`~~~de
-neunzehnhundertfünfundachtzig
-zweitausenddrei
-zweitausendneunzehn
-zweitausendsechsundzwanzig
+neunzehnhundertfünfundachtzig || ١٩٨٥
+zweitausenddrei || ٢٠٠٣
+zweitausendneunzehn || ٢٠١٩
+zweitausendsechsundzwanzig || ٢٠٢٦
 ~~~
 
 **لماذا:** قبل ٢٠٠٠ بالمئات ([[neunzehnhundert]] + الباقي)، ومن ٢٠٠٠ [[zweitausend]] + الباقي، وكلها كلمة واحدة. **الخطأ الشائع:** [[tausendneunhundertfünfundachtzig]] لـ ١٩٨٥.` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie.** (في كل جملة خطأ واحد: صحّحه) (١) [[Ich habe Geburtstag im 5. Juni.]] (٢) [[Am Dezember ist Weihnachten.]] (٣) [[Ich bin in 2001 geboren.]] (٤) [[Heute ist der dreite März.]] (٥) [[Ab März für zwei Wochen habe ich Urlaub.]]`,
               done: R`صحّحت الأخطاء الخمسة، وتعرف السبب في كل جملة`,
               sol: R`~~~de
-Ich habe am fünften Juni Geburtstag.
-Im Dezember ist Weihnachten.
-Ich bin 2001 geboren.
-Heute ist der dritte März.
-Ab März habe ich für zwei Wochen Urlaub.
+Ich habe am fünften Juni Geburtstag. || (١) عيد ميلادي في الخامس من يونيو.
+Im Dezember ist Weihnachten. || (٢) عيد الميلاد المجيد في ديسمبر.
+Ich bin 2001 geboren. || (٣) وُلدت سنة ٢٠٠١.
+Heute ist der dritte März. || (٤) اليوم هو الثالث من مارس.
+Ab März habe ich für zwei Wochen Urlaub. || (٥) ابتداءً من مارس لديّ إجازة لمدة أسبوعين.
 ~~~
 
 **لماذا:** (١) اليوم المعيّن [[am fünften]]. (٢) الشهر مع [[im]]. (٣) السنة بلا [[in]]. (٤) [[dritte]]. (٥) المعنى صحيح، لكن قبل الفعل عنصران ([[Ab März]] و [[für zwei Wochen]])، والفعل يأتي بعد عنصر واحد فقط: [[Ab März habe ich für zwei Wochen Urlaub]]. و [[Weihnachten]] = عيد الميلاد المجيد (كلمة إضافية).` },
@@ -1149,31 +1149,31 @@ f: Kommst du mit?
             { lvl: 'سريع', t: R`**Bilden Sie Sätze.** (كوّن جملًا، وافصل الفعل) (١) [[ich / aufstehen / um sechs]] (٢) [[der Film / anfangen / um acht]] (٣) [[wir / einkaufen / am Samstag]] (٤) [[du / mitkommen]] (سؤال) (٥) [[er / fernsehen / am Abend]]`,
               done: R`الجمل الخمس صحيحة، والبادئة في آخر كل جملة، وفي (٢) [[fängt]]`,
               sol: R`~~~de
-Ich stehe um sechs auf.
-Der Film fängt um acht an.
-Wir kaufen am Samstag ein.
-Kommst du mit?
-Er sieht am Abend fern.
+Ich stehe um sechs auf. || (١) أستيقظ في السادسة.
+Der Film fängt um acht an. || (٢) يبدأ الفيلم في الثامنة.
+Wir kaufen am Samstag ein. || (٣) نتسوّق يوم السبت.
+Kommst du mit? || (٤) هل ستأتي معنا؟
+Er sieht am Abend fern. || (٥) هو يشاهد التلفاز في المساء.
 ~~~
 
 **لماذا:** في (٢) يتغيّر حرف [[anfangen]] مع [[er]] ([[fängt]]). وفي (٥) كذلك [[fernsehen]]: [[sehen]] ← [[sieht]] مع [[er]].` },
             { lvl: 'تطبيق', t: R`**Beginnen Sie mit der Zeit.** (أعد كتابة الجمل وابدأ بالوقت) (١) [[Ich stehe um sieben auf.]] (٢) [[Der Kurs fängt um neun an.]] (٣) [[Ich rufe am Abend meine Mutter an.]]`,
               done: R`الجمل الثلاث تبدأ بالوقت، والفعل ثانيًا، والفاعل بعده، والبادئة في الآخر`,
               sol: R`~~~de
-Um sieben stehe ich auf.
-Um neun fängt der Kurs an.
-Am Abend rufe ich meine Mutter an.
+Um sieben stehe ich auf. || (١) في السابعة أستيقظ.
+Um neun fängt der Kurs an. || (٢) في التاسعة تبدأ الدورة.
+Am Abend rufe ich meine Mutter an. || (٣) في المساء أتصل بأمي.
 ~~~
 
 **لماذا:** أخذ الوقت المكان الأول، فانتقل الفاعل إلى ما بعد الفعل، وبقيت البادئة في آخر الجملة.` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) [[Ich aufstehe um sechs.]] (٢) [[Der Kurs fangt um acht an.]] (٣) [[Ich stehe auf um sieben.]] (٤) [[Er schlaft lange.]] (٥) [[Ich früh stücke um sieben.]]`,
               done: R`الجمل الخمس صحيحة، وتعرف أن (٥) فعل غير منفصل`,
               sol: R`~~~de
-Ich stehe um sechs auf.
-Der Kurs fängt um acht an.
-Ich stehe um sieben auf.
-Er schläft lange.
-Ich frühstücke um sieben.
+Ich stehe um sechs auf. || (١) أستيقظ في السادسة.
+Der Kurs fängt um acht an. || (٢) تبدأ الدورة في الثامنة.
+Ich stehe um sieben auf. || (٣) أستيقظ في السابعة.
+Er schläft lange. || (٤) هو ينام طويلًا.
+Ich frühstücke um sieben. || (٥) أتناول الفطور في السابعة.
 ~~~
 
 **لماذا:** (١) و (٣) البادئة في آخر الجملة. (٢) و (٤) [[a]] ← [[ä]] مع [[er]]. (٥) [[frühstücken]] كلمة واحدة لا تنفصل.` },
@@ -1433,20 +1433,20 @@ f: Ich brauche einen Termin.
             { lvl: 'سريع', t: R`**Ergänzen Sie: haben.** (أكمل بشكل haben الصحيح) (١) [[Ich ___ heute Zeit.]] (٢) [[___ du am Montag Zeit?]] (٣) [[Sie ___ einen Termin.]] (هي) (٤) [[Wir ___ am Freitag Deutschkurs.]] (٥) [[___ ihr Hunger?]] (٦) [[___ Sie einen Termin frei?]] (صيغة الاحترام)`,
               done: R`الستة صحيحة، و (٢) و (٣) بالشكلين الشاذين`,
               sol: R`~~~de
-Ich habe heute Zeit.
-Hast du am Montag Zeit?
-Sie hat einen Termin.
-Wir haben am Freitag Deutschkurs.
-Habt ihr Hunger?
-Haben Sie einen Termin frei?
+Ich habe heute Zeit. || (١) لديّ وقت اليوم.
+Hast du am Montag Zeit? || (٢) هل لديك وقت يوم الاثنين؟
+Sie hat einen Termin. || (٣) هي لديها موعد.
+Wir haben am Freitag Deutschkurs. || (٤) لدينا دورة اللغة الألمانية يوم الجمعة.
+Habt ihr Hunger? || (٥) هل أنتم جائعون؟ (حرفيًا: هل لديكم جوع؟)
+Haben Sie einen Termin frei? || (٦) هل لديك موعد فارغ؟ (رسمي)
 ~~~
 
 **لماذا:** [[du hast]] و [[sie hat]] دون [[b]]. و [[ihr habt]] منتظم ([[-t]]). و [[Sie]] (صيغة الاحترام) [[haben]]. و [[Hunger]] (الجوع) من الكلمات التي تأتي مع [[haben]]: [[Hunger haben]]، [[Zeit haben]]، [[Fieber haben]].` },
             { lvl: 'تطبيق', t: R`**Antworten Sie.** (أجب: اقبل الدعوة الأولى، واعتذر عن الثانية مع سبب واقتراح) (١) [[Hast du heute Abend Zeit? Gehen wir essen?]] (٢) [[Kommst du am Sonntag mit? Wir grillen im Park.]]`,
               done: R`في القبول سؤال عن الساعة أو المكان، وفي الاعتذار [[leider]] وسبب ويوم آخر`,
               sol: R`~~~de
-Ja, gern! Um wie viel Uhr?
-Am Sonntag geht es leider nicht. Ich arbeite. Und am Samstag?
+Ja, gern! Um wie viel Uhr? || (١) نعم، بكل سرور! في أي ساعة؟
+Am Sonntag geht es leider nicht. Ich arbeite. Und am Samstag? || (٢) للأسف لا يناسبني يوم الأحد. سأعمل. وماذا عن يوم السبت؟
 ~~~
 
 هذا نموذج للإجابة، وجوابك قد يختلف. **لماذا:** القبول المعتاد يُكمَل بسؤال عملي (الساعة، المكان). والاعتذار المهذّب فيه الأجزاء الثلاثة: [[leider]]، والسبب، واقتراح. و [[grillen]] (يشوي) في قائمة A1.
@@ -1455,21 +1455,21 @@ Am Sonntag geht es leider nicht. Ich arbeite. Und am Samstag?
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: war oder hatte?** (أكمل بـ war أو hatte) (١) [[Gestern ___ ich krank.]] (٢) [[Ich ___ Fieber.]] (٣) [[Am Montag ___ der Kurs um neun.]] (٤) [[Er ___ keine Zeit.]] (٥) [[Wo ___ du gestern?]]`,
               done: R`الأربعة الأولى صحيحة، وتعرف أن (٥) تحتاج إلى شكل [[du]] (ليس في الجدول)`,
               sol: R`~~~de
-Gestern war ich krank.
-Ich hatte Fieber.
-Am Montag war der Kurs um neun.
-Er hatte keine Zeit.
-Wo warst du gestern?
+Gestern war ich krank. || (١) أمس كنت مريضًا.
+Ich hatte Fieber. || (٢) كانت لديّ حمّى.
+Am Montag war der Kurs um neun. || (٣) يوم الاثنين كانت الدورة في التاسعة.
+Er hatte keine Zeit. || (٤) لم يكن لديه وقت.
+Wo warst du gestern? || (٥) أين كنت أمس؟
 ~~~
 
 **لماذا:** [[war]] من [[sein]] (كان، كنتُ)، و [[hatte]] من [[haben]] (كان لديه). و [[warst]] مع [[du]]: يطلب Goethe A1 [[ich]] و [[er/sie/es]] فقط، لكنك ستسمع [[du warst]] كثيرًا، فاعرفها.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie: Sie sagen einen Termin ab.** (تعتذر عن موعد بالهاتف) اكتب ما ستقوله للعيادة: لن تستطيع الحضور في موعدك غدًا في الساعة ٩ (بسبب العمل)، وتريد موعدًا يوم الجمعة. (من ٤ إلى ٥ جمل.)`,
               done: R`فيه تحية، واسمك، والموعد القديم، والسبب، وطلب موعد جديد، وكله بصيغة [[Sie]]`,
               sol: R`~~~de
-Guten Tag, mein Name ist Hassan.
-Ich habe morgen um neun Uhr einen Termin.
-Leider kann ich nicht kommen. Ich muss arbeiten.
-Haben Sie am Freitag einen Termin frei?
+Guten Tag, mein Name ist Hassan. || طاب يومك، اسمي حسن.
+Ich habe morgen um neun Uhr einen Termin. || لديّ موعد غدًا في الساعة التاسعة.
+Leider kann ich nicht kommen. Ich muss arbeiten. || للأسف لا أستطيع الحضور. يجب أن أعمل.
+Haben Sie am Freitag einen Termin frei? || هل لديكم موعد فارغ يوم الجمعة؟
 ~~~
 
 هذا نموذج للإجابة. **لماذا:** التحية والاسم أولًا (فالطرف الآخر في الهاتف لا يراك). ثم الموعد القديم ليجدوه، ثم الاعتذار والسبب، ثم الطلب. وخذ [[Ich muss arbeiten]] عبارة جاهزة ([[müssen]] لاحقًا)، ويمكنك أن تقول بدلًا منها [[Ich arbeite]].
@@ -1620,19 +1620,19 @@ Ahmed
             { lvl: 'سريع', t: R`**Schreiben Sie Anrede und Gruß.** (اكتب التحية والختام المناسبين) لرسالة: (١) إلى معلّمتك Frau Weber (٢) إلى صديقك Tom (٣) إلى مكتب لا تعرف اسم أحد فيه`,
               done: R`الثلاثة مختلفة ومناسبة`,
               sol: R`~~~de
-Liebe Frau Weber, … Viele Grüße
-Lieber Tom, … Liebe Grüße
-Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen
+Liebe Frau Weber, … Viele Grüße || (١) عزيزتي السيدة ڤيبر، … مع أطيب التحيات
+Lieber Tom, … Liebe Grüße || (٢) عزيزي توم، … مع أطيب التحيات (لصديق أو قريب)
+Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen || (٣) السادة المحترمون، … مع خالص التحية (رسمي)
 ~~~
 
 **لماذا:** [[Liebe]] للمرأة و [[Lieber]] للرجل. والصيغة الرسمية جدًا لمكتب دون اسم: [[Sehr geehrte Damen und Herren]] و [[Mit freundlichen Grüßen]]. وبعد التحية فاصلة، والسطر التالي يبدأ بحرف صغير ([[leider …]]).` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie eine Einladung.** (اكتب رسالة دعوة، نحو ٣٠ كلمة) إلى صديقتك Nina: (١) عيد ميلادك يوم السبت، (٢) في أي ساعة الحفلة وأين، (٣) اسألها: هل ستأتي؟`,
               done: R`النقاط الثلاث، و [[Liebe Nina]] و [[Liebe Grüße]]، ونحو ٣٠ كلمة`,
               sol: R`~~~de
-Liebe Nina,
-am Samstag habe ich Geburtstag. Die Party ist um acht Uhr bei mir. Kommst du? Bitte antworte bis Donnerstag.
-Liebe Grüße
-Karim
+Liebe Nina, || عزيزتي نينا،
+am Samstag habe ich Geburtstag. Die Party ist um acht Uhr bei mir. Kommst du? Bitte antworte bis Donnerstag. || يوم السبت عيد ميلادي. الحفلة في الساعة الثامنة عندي. هل ستأتين؟ أجيبي من فضلك في موعد أقصاه يوم الخميس.
+Liebe Grüße || مع أطيب التحيات
+Karim || كريم
 ~~~
 
 هذا نموذج للإجابة. **لماذا:** لكل نقطة جملة، وجملة إضافية قصيرة ([[Bitte antworte bis Donnerstag]]: أجيبي من فضلك في موعد أقصاه يوم الخميس) تجعل الرسالة طبيعية. و [[bei mir]] = عندي (عبارة جاهزة).

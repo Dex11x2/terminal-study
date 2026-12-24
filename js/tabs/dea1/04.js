@@ -386,34 +386,34 @@ f: Meine Schwester heißt Hana.
             { lvl: 'سريع', t: R`**Ergänzen Sie: mein oder meine.** (أكمل) (١) ___ Bruder (٢) ___ Schwester (٣) ___ Kind (٤) ___ Eltern (٥) ___ Opa (٦) ___ Tochter (٧) ___ Baby`,
               done: R`السبعة صحيحة، وتعرف أداة كل كلمة`,
               sol: R`~~~de
-mein Bruder
-meine Schwester
-mein Kind
-meine Eltern
-mein Opa
-meine Tochter
-mein Baby
+mein Bruder || (١) أخي
+meine Schwester || (٢) أختي
+mein Kind || (٣) طفلي
+meine Eltern || (٤) والداي
+mein Opa || (٥) جدّي
+meine Tochter || (٦) ابنتي
+mein Baby || (٧) طفلي الرضيع
 ~~~
 
 **لماذا:** [[der Bruder]] و [[der Opa]] مذكران، و [[das Kind]] و [[das Baby]] محايدان: [[mein]]. و [[die Schwester]] و [[die Tochter]] مؤنثتان، و [[die Eltern]] جمع: [[meine]].` },
             { lvl: 'تطبيق', t: R`**Fragen Sie nach dem Foto.** (اسأل عن الصورة) يريك صديقك صورة. اسأله ٤ أسئلة بـ [[dein]] أو [[deine]] عن: أبيه، وأخته، وأطفاله، وجدّه. وأجب عن كل سؤال بـ [[Ja]] أو [[Nein]] وجملة كاملة.`,
               done: R`٤ أسئلة يبدأ فيها الفعل ([[Ist das …?]] أو [[Sind das …?]])، والنهايات صحيحة، و ٤ أجوبة كاملة`,
               sol: R`~~~de
-Ist das dein Vater? Ja, das ist mein Vater.
-Ist das deine Schwester? Nein, das ist meine Frau.
-Sind das deine Kinder? Ja, das sind meine Kinder.
-Ist das dein Opa? Ja, das ist mein Opa.
+Ist das dein Vater? Ja, das ist mein Vater. || هل هذا أبوك؟ نعم، هذا أبي.
+Ist das deine Schwester? Nein, das ist meine Frau. || هل هذه أختك؟ لا، هذه زوجتي.
+Sind das deine Kinder? Ja, das sind meine Kinder. || هل هؤلاء أطفالك؟ نعم، هؤلاء أطفالي.
+Ist das dein Opa? Ja, das ist mein Opa. || هل هذا جدّك؟ نعم، هذا جدّي.
 ~~~
 
 **لماذا:** السؤال دون أداة استفهام يبدأ بالفعل ([[Ist das …?]]). و [[Sind das …?]] مع [[Kinder]] (جمع). وفي الجواب تصبح [[dein]] هي [[mein]] بالنهاية نفسها: [[deine Schwester]] ← [[meine Frau]].` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) [[Das ist meine Bruder.]] (٢) [[Das ist meine Eltern.]] (٣) [[Ist das dein Tochter?]] (٤) [[Was ist das? Das ist mein Opa.]] (٥) [[Mein Großmutter ist achtzig.]]`,
               done: R`الخمسة صحيحة وتعرف السبب`,
               sol: R`~~~de
-Das ist mein Bruder.
-Das sind meine Eltern.
-Ist das deine Tochter?
-Wer ist das? Das ist mein Opa.
-Meine Großmutter ist achtzig.
+Das ist mein Bruder. || (١) هذا أخي.
+Das sind meine Eltern. || (٢) هذان والداي.
+Ist das deine Tochter? || (٣) هل هذه ابنتك؟
+Wer ist das? Das ist mein Opa. || (٤) مَن هذا؟ هذا جدّي.
+Meine Großmutter ist achtzig. || (٥) جدّتي عمرها ثمانون سنة.
 ~~~
 
 **لماذا:** (١) [[der Bruder]] مذكر. (٢) جمع: [[sind]] و [[meine]]. (٣) [[die Tochter]] مؤنث. (٤) الشخص بـ [[Wer]]. (٥) [[die Großmutter]] مؤنث.` },
@@ -685,26 +685,26 @@ f: Meine Tochter ist sieben Jahre alt.
             { lvl: 'سريع', t: R`**Schreiben Sie den Plural.** (اكتب الجمع) (١) der Bruder (٢) die Schwester (٣) das Kind (٤) der Sohn (٥) die Tochter (٦) das Baby (٧) der Mann (٨) die Oma`,
               done: R`الثمانية صحيحة مع علامة ¨ حيث تلزم، وكلها بـ [[die]]`,
               sol: R`~~~de
-die Brüder
-die Schwestern
-die Kinder
-die Söhne
-die Töchter
-die Babys
-die Männer
-die Omas
+die Brüder || (١) الإخوة (المفرد: أخ)
+die Schwestern || (٢) الأخوات (المفرد: أخت)
+die Kinder || (٣) الأطفال (المفرد: طفل)
+die Söhne || (٤) الأبناء (المفرد: ابن)
+die Töchter || (٥) البنات (المفرد: ابنة)
+die Babys || (٦) الأطفال الرضّع (المفرد: رضيع)
+die Männer || (٧) الرجال (المفرد: رجل)
+die Omas || (٨) الجدّات (المفرد: جدّة)
 ~~~
 
 **لماذا:** [[Brüder]] و [[Töchter]] بعلامة ¨ دون نهاية. و [[Schwestern]] بـ [[-n]] (مؤنث). و [[Kinder]] و [[Männer]] بـ [[-er]] (والثانية مع ¨). و [[Söhne]] بـ ¨ و [[-e]]. و [[Babys]] و [[Omas]] بـ [[-s]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: einen, eine, ein oder keine.** (أكمل) (١) Ich habe ___ Schwester. (٢) Er hat ___ Sohn. (٣) Wir haben ___ Baby. (٤) Sie hat ___ Geschwister (لا يوجد). (٥) Hast du ___ Bruder? (٦) Ich habe ___ Kinder (لا يوجد).`,
               done: R`الستة صحيحة، و [[einen]] مع المذكر فقط`,
               sol: R`~~~de
-Ich habe eine Schwester.
-Er hat einen Sohn.
-Wir haben ein Baby.
-Sie hat keine Geschwister.
-Hast du einen Bruder?
-Ich habe keine Kinder.
+Ich habe eine Schwester. || (١) لديّ أخت.
+Er hat einen Sohn. || (٢) لديه ابن.
+Wir haben ein Baby. || (٣) لدينا طفل رضيع.
+Sie hat keine Geschwister. || (٤) ليس لديها إخوة.
+Hast du einen Bruder? || (٥) هل لديك أخ؟
+Ich habe keine Kinder. || (٦) ليس لديّ أطفال.
 ~~~
 
 **لماذا:** بعد [[haben]] يكون المفعول به في Akkusativ، والمذكر وحده يصبح [[einen]] ([[Sohn]]، [[Bruder]]). والجمع يُنفى بـ [[keine]].` },
@@ -985,45 +985,45 @@ Das ist Peters Vater.
             { lvl: 'سريع', t: R`**Ergänzen Sie: sein oder ihr.** (أكمل بالشكل الصحيح) (١) Das ist Omar. ___ Mutter heißt Salma. (٢) Das ist Lea. ___ Vater ist Arzt. (٣) Das ist das Baby. ___ Name ist Mia. (٤) Das sind Paul und Eva. ___ Kinder sind klein. (٥) Das ist Nora. ___ Brüder wohnen in Kairo.`,
               done: R`الخمسة صحيحة بالكلمة والنهاية`,
               sol: R`~~~de
-Das ist Omar. Seine Mutter heißt Salma.
-Das ist Lea. Ihr Vater ist Arzt.
-Das ist das Baby. Sein Name ist Mia.
-Das sind Paul und Eva. Ihre Kinder sind klein.
-Das ist Nora. Ihre Brüder wohnen in Kairo.
+Das ist Omar. Seine Mutter heißt Salma. || (١) هذا عمر. اسم أمه سلمى.
+Das ist Lea. Ihr Vater ist Arzt. || (٢) هذه ليا. أبوها طبيب.
+Das ist das Baby. Sein Name ist Mia. || (٣) هذه هي الطفلة الرضيعة. اسمها ميا. (sein لأن das Baby محايد)
+Das sind Paul und Eva. Ihre Kinder sind klein. || (٤) هذان بول وإيڤا. أطفالهما صغار.
+Das ist Nora. Ihre Brüder wohnen in Kairo. || (٥) هذه نورا. إخوتها يسكنون في القاهرة.
 ~~~
 
 **لماذا:** (١) عمر رجل ← [[sein]]، والأم مؤنث ← [[-e]]. (٢) ليا امرأة ← [[ihr]]، والأب مذكر ← دون نهاية. (٣) [[das Baby]] محايد ← [[sein]]، و [[der Name]] مذكر. (٤) هم ← [[ihr]]، والأطفال جمع ← [[-e]]. (٥) نورا امرأة ← [[ihr]]، و [[Brüder]] جمع ← [[-e]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie im Akkusativ.** (أكمل بالأداة في حالة المفعول به) (١) Ich besuche ___ (mein) Opa. (٢) Kennst du ___ (sein) Schwester? (٣) Wir lieben ___ (unser) Sohn. (٤) Sie besucht ___ (ihr) Eltern. (٥) Sucht ihr ___ (euer) Hund? ([[der Hund]] = الكلب)`,
               done: R`الخمسة صحيحة، و [[-en]] مع المذكر فقط، و [[euren]] دون [[e]] زائدة`,
               sol: R`~~~de
-Ich besuche meinen Opa.
-Kennst du seine Schwester?
-Wir lieben unseren Sohn.
-Sie besucht ihre Eltern.
-Sucht ihr euren Hund?
+Ich besuche meinen Opa. || (١) أزور جدّي.
+Kennst du seine Schwester? || (٢) هل تعرف أخته؟
+Wir lieben unseren Sohn. || (٣) نحن نحب ابننا.
+Sie besucht ihre Eltern. || (٤) هي تزور والديها.
+Sucht ihr euren Hund? || (٥) هل تبحثون عن كلبكم؟
 ~~~
 
 **لماذا:** بعد [[besuchen]] و [[kennen]] و [[lieben]] و [[suchen]] يكون الشيء مفعولًا به. المذكر ([[Opa]]، [[Sohn]]، [[Hund]]) ← [[-en]]. والمؤنث ([[Schwester]]) والجمع ([[Eltern]]) ← [[-e]] كما هما. و [[euer]] + [[-en]] ← [[euren]].` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie über Lisas Familie.** (اكتب عن عائلة ليزا) هذه معلومات عن Lisa. اكتبها في ٥ أسطر (من ٥ إلى ٧ جمل) بـ [[ihr]]/[[ihre]] أو [[Lisas]]: الأب Peter (٦٠، معلّم)، والأم Anna (٥٨)، والأخ Tom (٣٠، متزوج)، وزوجة Tom اسمها Sara، وتزور Lisa أخاها كل سبت.`,
               done: R`٥ جمل، فيها [[ihre Mutter]] و [[ihr Bruder]]، وجملة بـ [[seine Frau]] (زوجة Tom)، وجملة مفعول به [[ihren Bruder]]`,
               sol: R`~~~de
-Lisas Vater heißt Peter. Er ist sechzig und Lehrer.
-Ihre Mutter heißt Anna. Sie ist achtundfünfzig.
-Ihr Bruder Tom ist dreißig und verheiratet.
-Seine Frau heißt Sara.
-Lisa besucht ihren Bruder jeden Samstag.
+Lisas Vater heißt Peter. Er ist sechzig und Lehrer. || اسم والد ليزا بيتر. عمره ٦٠ سنة، وهو معلّم.
+Ihre Mutter heißt Anna. Sie ist achtundfünfzig. || اسم أمها آنا. عمرها ٥٨ سنة.
+Ihr Bruder Tom ist dreißig und verheiratet. || أخوها توم عمره ٣٠ سنة، وهو متزوج.
+Seine Frau heißt Sara. || اسم زوجته سارة.
+Lisa besucht ihren Bruder jeden Samstag. || تزور ليزا أخاها كل يوم سبت.
 ~~~
 
 **لماذا:** كل ما يخص Lisa ← [[ihr]]. لكن [[Seine Frau]] لأن الزوجة **زوجة Tom** (رجل)، وهذا هو الفخ الذي صُنع التمرين من أجله. و [[ihren Bruder]] مذكر مفعول به بعد [[besucht]]. و [[jeden Samstag]] = كل سبت (Akkusativ أيضًا، خذها كما هي).` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie und erklären Sie.** (صحّح الخطأ واشرح) (١) [[Das ist Karim. Ihre Frau ist Ärztin.]] (٢) [[Ich besuche mein Bruder.]] (٣) [[Kennst du Anna's Mann?]] (٤) [[Mona und Ali, ist das euer Schwester?]] (٥) [[Frau Weber, ist das deine Tochter?]] (٦) [[Das ist Mona und ihr Kinder.]]`,
               done: R`الستة صحيحة، ولكل منها سبب في جملة`,
               sol: R`~~~de
-Das ist Karim. Seine Frau ist Ärztin.
-Ich besuche meinen Bruder.
-Kennst du Annas Mann?
-Mona und Ali, ist das eure Schwester?
-Frau Weber, ist das Ihre Tochter?
-Das sind Mona und ihre Kinder.
+Das ist Karim. Seine Frau ist Ärztin. || (١) هذا كريم. زوجته طبيبة.
+Ich besuche meinen Bruder. || (٢) أزور أخي.
+Kennst du Annas Mann? || (٣) هل تعرف زوج آنا؟
+Mona und Ali, ist das eure Schwester? || (٤) يا منى ويا علي، هل هذه أختكما؟
+Frau Weber, ist das Ihre Tochter? || (٥) سيدة ڤيبر، هل هذه ابنتكِ؟ (رسمي)
+Das sind Mona und ihre Kinder. || (٦) هذه منى وأطفالها.
 ~~~
 
 **لماذا:** (١) كريم رجل ← [[seine]]. (٢) مذكر مفعول به ← [[meinen]]. (٣) [[Annas]] دون فاصلة علوية. (٤) [[Schwester]] مؤنث ← [[-e]]، ويسقط حرف [[e]] من وسط [[euer]]: [[eure]]. (٥) مع [[Frau Weber]] تقول [[Sie]] ← [[Ihre]] بحرف كبير. (٦) [[Kinder]] جمع ← [[ihre]]، ومنى وأولادها أكثر من واحد ← [[Das sind]].` },
@@ -1286,35 +1286,35 @@ f: Die Leute sind nett.
             { lvl: 'سريع', t: R`**Ergänzen Sie: groß, klein, lang oder kurz.** (أكمل) (١) Mein Vater ist ___ (طويل). (٢) Ihre Haare sind ___ (طويل). (٣) Das Baby ist noch ___ (صغير). (٤) Seine Haare sind ___ (قصير). (٥) Meine Schwester ist ___ (قصيرة).`,
               done: R`الخمسة صحيحة، و [[groß]]/[[klein]] للأشخاص و [[lang]]/[[kurz]] للشعر`,
               sol: R`~~~de
-Mein Vater ist groß.
-Ihre Haare sind lang.
-Das Baby ist noch klein.
-Seine Haare sind kurz.
-Meine Schwester ist klein.
+Mein Vater ist groß. || (١) أبي طويل.
+Ihre Haare sind lang. || (٢) شعرها طويل.
+Das Baby ist noch klein. || (٣) ما زال الطفل الرضيع صغيرًا.
+Seine Haare sind kurz. || (٤) شعره قصير.
+Meine Schwester ist klein. || (٥) أختي قصيرة.
 ~~~
 
 **لماذا:** الشخص [[groß]] أو [[klein]]، والشعر [[lang]] أو [[kurz]]. وفي العربية نقول «طويل» و «قصير» للاثنين، لذلك هذا فخ في الترجمة.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie.** (اكتب ٤ جمل عن كل شخص من هذه البيانات) (١) Tom: طويل، شعره قصير بنّي، عيناه زرقاوان، مرح. (٢) Oma Hilde: قصيرة، شعرها أبيض، هادئة وحنون.`,
               done: R`٨ جمل، والشعر والعينان بالجمع، والصفات دون نهايات، و [[seine]] مع Tom و [[ihre]] مع Hilde`,
               sol: R`~~~de
-Tom ist groß.
-Seine Haare sind kurz und braun.
-Seine Augen sind blau.
-Er ist sehr lustig.
-Oma Hilde ist klein.
-Ihre Haare sind weiß.
-Sie ist ruhig.
-Sie ist sehr lieb.
+Tom ist groß. || (١) توم طويل.
+Seine Haare sind kurz und braun. || شعره قصير وبنّي.
+Seine Augen sind blau. || عيناه زرقاوان.
+Er ist sehr lustig. || هو مرح جدًا.
+Oma Hilde ist klein. || (٢) الجدة هيلده قصيرة.
+Ihre Haare sind weiß. || شعرها أبيض.
+Sie ist ruhig. || هي هادئة.
+Sie ist sehr lieb. || هي حنون جدًا.
 ~~~
 
 **لماذا:** [[Haare]] و [[Augen]] جمع، فتأتي [[seine]]/[[ihre]] بالـ [[-e]] والفعل [[sind]]. والصفات بعد [[sind]] و [[ist]] دون نهايات. و [[lieb]] للأشخاص = حنون، طيّب.` },
             { lvl: 'تطبيق', t: R`**Schreiben Sie: Freund oder Freundin?** (اكتب الجملة الصحيحة لكل شخص) أنت تعرّف هؤلاء على عائلتك: (١) Jan، صديقك من العمل. (٢) Sara، خطيبتك أو حبيبتك. (٣) Tim و Max، أصدقاؤك من الدورة. (٤) Eva، صديقتك (والكاتبة هنا فتاة).`,
               done: R`٤ جمل، و [[ein Freund von mir]] للصديق، و [[meine Freundin]] للحبيبة، و [[meine Freunde]] للجمع`,
               sol: R`~~~de
-Das ist Jan, ein Kollege und ein Freund von mir.
-Das ist Sara, meine Freundin.
-Das sind Tim und Max, meine Freunde aus dem Kurs.
-Das ist Eva, eine Freundin von mir.
+Das ist Jan, ein Kollege und ein Freund von mir. || (١) هذا يان، زميلي وصديق لي.
+Das ist Sara, meine Freundin. || (٢) هذه سارة، حبيبتي.
+Das sind Tim und Max, meine Freunde aus dem Kurs. || (٣) هذان تيم وماكس، صديقاي من الدورة.
+f: Das ist Eva, eine Freundin von mir. || (٤) هذه إيڤا، صديقة لي.
 ~~~
 
 **لماذا:** في (١) و (٤) توضّح [[ein]]/[[eine]] + [[von mir]] أنها صداقة. وفي (٢) [[meine Freundin]] على لسان رجل = حبيبتي. وفي (٣) الجمع [[meine Freunde]] لا لبس فيه. وفي (٤) حتى بين الفتيات قد تُفهم [[meine Freundin]] صديقتي المقرّبة أو حبيبتي، لذلك [[eine Freundin von mir]] أوضح.` },
@@ -1629,29 +1629,29 @@ f: Wir feiern am Samstag.
             { lvl: 'سريع', t: R`**Was sagen Sie?** (ماذا تقول؟) (١) عيد ميلاد صديقك اليوم. (٢) أختك ستدخل امتحانًا غدًا. (٣) زميلك مسافر في إجازة. (٤) قال لك شخص [[Schönes Wochenende!]]. (٥) صديقتك تزوجت.`,
               done: R`الخمسة صحيحة، ولا [[gleichfalls]] إلا في (٤)`,
               sol: R`~~~de
-Herzlichen Glückwunsch zum Geburtstag!
-Viel Glück!
-Gute Reise!
-Danke, gleichfalls!
-Herzlichen Glückwunsch zur Hochzeit!
+Herzlichen Glückwunsch zum Geburtstag! || (١) كل عام وأنت بخير! (تهنئة بعيد الميلاد)
+Viel Glück! || (٢) بالتوفيق!
+Gute Reise! || (٣) رحلة سعيدة!
+Danke, gleichfalls! || (٤) شكرًا، ولك مثل ذلك!
+Herzlichen Glückwunsch zur Hochzeit! || (٥) ألف مبروك على الزفاف!
 ~~~
 
 **لماذا:** لكل مناسبة جملتها. و [[gleichfalls]] فقط عندما تصلح الأمنية أن تعود إلى صاحبها (نهاية الأسبوع لكلينا). و [[zur Hochzeit]] لأن [[die Hochzeit]] مؤنث.` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: einladen.** (صرّف الفعل وأكمل) (١) Ich ___ dich zum Essen ___. (٢) ___ du mich zu deiner Party ___? (٣) Mona ___ ihre Kollegen ___. (٤) Wir ___ euch am Freitag ___.`,
               done: R`الأربعة صحيحة، و [[ein]] في آخر الجملة، و [[lädst]] و [[lädt]] بـ ä`,
               sol: R`~~~de
-Ich lade dich zum Essen ein.
-Lädst du mich zu deiner Party ein?
-Mona lädt ihre Kollegen ein.
-Wir laden euch am Freitag ein.
+Ich lade dich zum Essen ein. || (١) أدعوك إلى الطعام.
+Lädst du mich zu deiner Party ein? || (٢) هل ستدعوني إلى حفلتك؟
+Mona lädt ihre Kollegen ein. || (٣) تدعو منى زملاءها.
+Wir laden euch am Freitag ein. || (٤) ندعوكم يوم الجمعة.
 ~~~
 
 **لماذا:** [[einladen]] ينفصل مثل [[aufstehen]]: الجزء [[lad-]] في المكان الثاني (أو الأول في السؤال) و [[ein]] في الآخر. وتصير الـ a حرف ä مع [[du]] و [[er/sie]] فقط، كما يصير [[essen]] إلى [[du isst]].` },
             { lvl: 'تطبيق', t: R`**Antworten Sie.** (اكتب ردّين) رسالة Jonas: [[Hallo! Am Sonntag um drei Uhr feiern wir den Geburtstag von meiner Tochter. Kommst du? Viele Grüße, Jonas]]. اكتب ردّين (٣ إلى ٤ جمل لكل ردّ): ردًّا تقبل فيه وتذكر ما ستحضره، وردًّا تعتذر فيه وتهنّئ.`,
               done: R`في الردّين تحية في البداية والنهاية، و [[Danke für die Einladung]]، وفي القبول [[mitbringen]]، وفي الاعتذار [[leider]] وتهنئة للبنت`,
               sol: R`~~~de
-Lieber Jonas, vielen Dank für die Einladung! Ich komme gern. Ich bringe ein Geschenk für deine Tochter mit. Viele Grüße, Nora
-Lieber Jonas, danke für die Einladung! Leider habe ich am Sonntag keine Zeit. Meine Eltern besuchen mich. Alles Gute für deine Tochter! Viele Grüße, Nora
+f: Lieber Jonas, vielen Dank für die Einladung! Ich komme gern. Ich bringe ein Geschenk für deine Tochter mit. Viele Grüße, Nora || (القبول) عزيزي يوناس، شكرًا جزيلًا على الدعوة! سآتي بكل سرور. سأحضر معي هدية لابنتك. مع أطيب التحيات، نورا
+f: Lieber Jonas, danke für die Einladung! Leider habe ich am Sonntag keine Zeit. Meine Eltern besuchen mich. Alles Gute für deine Tochter! Viele Grüße, Nora || (الاعتذار) عزيزي يوناس، شكرًا على الدعوة! للأسف ليس لديّ وقت يوم الأحد. سيزورني والداي. أتمنى لابنتك كل خير! مع أطيب التحيات، نورا
 ~~~
 
 هذا نموذج للإجابة.
@@ -1680,10 +1680,10 @@ Euer Karim || صديقكما كريم
             { lvl: 'تحدي', t: R`**Halten Sie eine kurze Rede.** (ألقِ كلمة قصيرة) اجتمع أصدقاؤك في عيد ميلاد أخيك (اسمه Yassin، عمره ٢٥ سنة، وصل حديثًا من القاهرة). اكتب كلمة قصيرة مُعدّة مسبقًا (٤ جمل): ترحّب بالضيوف، وتقدّم لهم أخاك، وتختم بنخب أو أمنية.`,
               done: R`٤ جمل مُعدّة وصحيحة، فيها ترحيب وتقديم بالاسم والبلد، وخاتمة بنخب أو أمنية`,
               sol: R`~~~de
-Liebe Freunde, schön, dass ihr alle da seid!
-Das ist mein Bruder Yassin. Er ist fünfundzwanzig und kommt frisch aus Kairo.
-Wir wünschen dir alles Gute zum Geburtstag, Yassin!
-Auf Yassin! Zum Wohl!
+Liebe Freunde, schön, dass ihr alle da seid! || أصدقائي الأعزاء، جميل أنكم جميعًا هنا!
+Das ist mein Bruder Yassin. Er ist fünfundzwanzig und kommt frisch aus Kairo. || هذا أخي ياسين. عمره ٢٥ سنة، وقد وصل حديثًا من القاهرة.
+Wir wünschen dir alles Gute zum Geburtstag, Yassin! || نتمنى لك كل خير في عيد ميلادك يا ياسين!
+Auf Yassin! Zum Wohl! || في صحة ياسين! في صحتكم!
 ~~~
 
 هذا نموذج للإجابة.
@@ -2095,23 +2095,23 @@ f: Hoffentlich kommst du.
             { lvl: 'سريع', t: R`**Ergänzen Sie: gefällt oder gefallen.** (أكمل بالفعل والضمير) (١) Die Jacke ___ ___ (لي). (٢) ___ ___ die Schuhe? (لك) (٣) ___ ___ das Restaurant? (لك، رسمي، سؤال) (٤) Die Bilder ___ ___ nicht. (له) (٥) Berlin ___ ___ gut. (لنا)`,
               done: R`الخمسة صحيحة: [[gefällt]] مع الشيء الواحد و [[gefallen]] مع الجمع، والشخص [[mir]]/[[dir]]/[[Ihnen]]/[[ihm]]/[[uns]]`,
               sol: R`~~~de
-Die Jacke gefällt mir.
-Gefallen dir die Schuhe?
-Gefällt Ihnen das Restaurant?
-Die Bilder gefallen ihm nicht.
-Berlin gefällt uns gut.
+Die Jacke gefällt mir. || (١) تعجبني السترة.
+Gefallen dir die Schuhe? || (٢) هل يعجبك الحذاء؟ (die Schuhe جمع: فردتا الحذاء)
+Gefällt Ihnen das Restaurant? || (٣) هل يعجبك المطعم؟ (رسمي)
+Die Bilder gefallen ihm nicht. || (٤) لا تعجبه الصور.
+Berlin gefällt uns gut. || (٥) تعجبنا برلين كثيرًا.
 ~~~
 
 **لماذا:** يتصرّف الفعل مع الشيء الذي يُعجب: [[die Jacke]] و [[das Restaurant]] و [[Berlin]] مفرد ← [[gefällt]]، و [[die Schuhe]] و [[die Bilder]] جمع ← [[gefallen]]. والشخص الذي يعجبه الشيء في حالة Dativ: [[mir]] و [[dir]] و [[Ihnen]] و [[ihm]] و [[uns]]. وفي السؤال يكون الفعل أول كلمة. **الخطأ الشائع:** [[Gefällt dir die Schuhe?]]: الحذاء هنا جمع.` },
             { lvl: 'تطبيق', t: R`**Was sagen Sie?** (ماذا تقول؟) ردّ بجملة ألمانية على كل موقف: (١) قال لك صديقك إنه لن يستطيع المجيء إلى حفلتك. (٢) زميلتك تلبس فستانًا جديدًا جميلًا. (٣) غدًا عندك امتحان وأنت قلق. (٤) يسألك صديقك: «هل تأتي إلى مباراة كرة قدم؟» وكرة القدم لا تهمك. (٥) قال لك صديقك «غدًا عطلة!» ولم تكن تعرف. (٦) طلب منك صديقك أن تأتي مبكرًا، وستأتي بالتأكيد.`,
               done: R`٦ ردود، كل واحد بالشعور الصحيح: [[Schade!]]، ومجاملة بـ [[steht dir gut]]، و [[Ich habe Angst]] أو [[Hoffentlich]]، و [[Fußball interessiert mich nicht]]، و [[Wirklich?]]، و [[bestimmt]] أو [[Versprochen!]]`,
               sol: R`~~~de
-Oh, schade!
-Das Kleid steht dir gut!
-Morgen habe ich einen Test. Hoffentlich ist er leicht!
-Danke, aber Fußball interessiert mich nicht.
-Wirklich? Toll!
-Ich komme bestimmt früh. Versprochen!
+Oh, schade! || (١) أوه، يا للخسارة!
+Das Kleid steht dir gut! || (٢) الفستان يليق بكِ!
+Morgen habe ich einen Test. Hoffentlich ist er leicht! || (٣) غدًا لديّ امتحان. أرجو أن يكون سهلًا!
+Danke, aber Fußball interessiert mich nicht. || (٤) شكرًا، لكن كرة القدم لا تهمني.
+Wirklich? Toll! || (٥) حقًا؟ رائع!
+Ich komme bestimmt früh. Versprochen! || (٦) سآتي مبكرًا بالتأكيد. أعدك!
 ~~~
 
 **لماذا:** (١) خبر غير سار ← [[Schade!]]. (٢) المجاملة على الملابس بـ [[stehen]] + Dativ. (٣) القلق بـ [[Ich habe Angst]]، والتمني بـ [[Hoffentlich]] والفعل بعدها مباشرة ([[ist]]). (٤) [[Danke, aber …]] ألطف من «لا»، و [[interessiert mich]] بـ [[mich]]. (٥) مفاجأة سارة ← [[Wirklich? Toll!]]. (٦) [[bestimmt]] داخل الجملة و [[Versprochen!]] وحدها.` },
@@ -2131,13 +2131,13 @@ Der Kurs gefällt mir sehr. Die Lehrerin ist nett und erklärt gut. || تعجب�
 **قيّم نفسك:** هل كتبت ٤ جمل؟ هل استخدمت [[den]] بعد [[finden]] مع المذكر؟ هل لكل جملة سبب؟ هل الفعل في المكان الثاني بعد [[denn]]؟` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie.** (صحّح الأخطاء) في كل جملة خطأ واحد. اكتبها صحيحة واذكر ما كان الخطأ: (١) Ich gefalle das Buch. (٢) Die Blumen gefällt mir. (٣) Musik interessiert mir. (٤) Hoffentlich du hast Zeit. (٥) Ich finde der Kurs gut. (٦) A: Die Jacke steht dir gut! B: Nein, sie ist nicht schön.`,
               done: R`الجمل الست صحيحة، ومع كل واحدة جملة بالعربية تذكر السبب`,
-              sol: R`~~~de
-Das Buch gefällt mir.
-Die Blumen gefallen mir.
-Musik interessiert mich.
-Hoffentlich hast du Zeit.
-Ich finde den Kurs gut.
-B: Danke, das ist nett!
+              sol: R`~~~de B=f
+Das Buch gefällt mir. || (١) يعجبني الكتاب.
+Die Blumen gefallen mir. || (٢) تعجبني الأزهار.
+Musik interessiert mich. || (٣) الموسيقى تهمني.
+Hoffentlich hast du Zeit. || (٤) أرجو أن يكون لديك وقت.
+Ich finde den Kurs gut. || (٥) أرى أن الدورة جيدة.
+B: Danke, das ist nett! || (٦) ب: شكرًا، هذا لطف منك!
 ~~~
 
 **لماذا:** (١) الكتاب هو الذي يُعجب، فهو الفاعل وأنت [[mir]]. (٢) [[die Blumen]] جمع ← [[gefallen]]. (٣) بعد [[interessieren]] يأتي [[mich]] لا [[mir]] (عكس [[gefallen]]). (٤) بعد [[Hoffentlich]] يأتي الفعل مباشرة. (٥) بعد [[finden]] يصير المذكر [[den]]. (٦) ليس خطأً لغويًا بل خطأ في العادة: الرد على المجاملة [[Danke]]، والإنكار سيبدو كأنك لا توافق.` },
@@ -2482,48 +2482,48 @@ f: Übrigens, hast du Zeit?
             { lvl: 'سريع', t: R`**Antworten Sie: Ja, Nein oder Doch?** (أجب بـ «نعم» أو «لا» كما هو مكتوب) (١) Kommst du morgen? (نعم) (٢) Kommst du morgen nicht? (نعم) (٣) Hast du kein Auto? (لا، ليس لديّ) (٤) Sprichst du Deutsch? (نعم، قليلًا) (٥) Du sprichst kein Deutsch, oder? (نعم، أتكلم!) (٦) Ist das nicht dein Handy? (نعم، هو لي)`,
               done: R`الست صحيحة، و [[Doch]] في (٢) و (٥) و (٦) فقط`,
               sol: R`~~~de
-Ja, ich komme.
-Doch, ich komme!
-Nein, ich habe kein Auto.
-Ja, ein bisschen.
-Doch, ich spreche Deutsch!
-Doch, das ist mein Handy.
+Ja, ich komme. || (١) نعم، سآتي.
+Doch, ich komme! || (٢) بلى، سآتي! (Doch: «بلى»، ردًّا على سؤال منفي)
+Nein, ich habe kein Auto. || (٣) لا، ليس لديّ سيارة.
+Ja, ein bisschen. || (٤) نعم، قليلًا.
+Doch, ich spreche Deutsch! || (٥) بلى، أتكلم الألمانية!
+Doch, das ist mein Handy. || (٦) بلى، هذا هاتفي.
 ~~~
 
 **لماذا:** في (٢) و (٥) و (٦) نفي ([[nicht]] أو [[kein]])، فتكون «نعم» = [[Doch]]. وفي (٣) نفي لكن الإجابة «لا» ← [[Nein]] كالعادة. و (١) و (٤) دون نفي ← [[Ja]]. **الخطأ الشائع:** أن تقول [[Ja]] في (٢)، فلن يعرف السامع الألماني هل ستأتي أم لا.` },
             { lvl: 'سريع', t: R`**Ergänzen Sie: wissen.** (أكمل بالشكل الصحيح) (١) Ich ___ es nicht. (٢) ___ du, wo der Bahnhof ist? (٣) Mona ___ das. (٤) Wir ___ es auch nicht. (٥) ___ ihr, wann der Kurs beginnt? (٦) Und Sie? ___ Sie es?`,
               done: R`الست صحيحة، و [[weiß]] دون t مع [[ich]] و [[Mona]]`,
               sol: R`~~~de
-Ich weiß es nicht.
-Weißt du, wo der Bahnhof ist?
-Mona weiß das.
-Wir wissen es auch nicht.
-Wisst ihr, wann der Kurs beginnt?
-Und Sie? Wissen Sie es?
+Ich weiß es nicht. || (١) لا أعرف.
+Weißt du, wo der Bahnhof ist? || (٢) هل تعرف أين محطة القطار؟
+Mona weiß das. || (٣) منى تعرف ذلك.
+Wir wissen es auch nicht. || (٤) نحن أيضًا لا نعرف.
+Wisst ihr, wann der Kurs beginnt? || (٥) هل تعرفون متى تبدأ الدورة؟
+Und Sie? Wissen Sie es? || (٦) وأنت؟ هل تعرف؟ (رسمي)
 ~~~
 
 **لماذا:** [[wissen]] شاذ: المفرد بـ ei ([[weiß]] و [[weißt]])، والجمع بـ i ([[wissen]] و [[wisst]]). و [[ich weiß]] و [[er/sie weiß]] بالشكل نفسه دون نهاية، مثل [[ich möchte]] و [[er möchte]]. وفي (٢) و (٥) يأتي الفعل في الآخر بعد [[wo]] و [[wann]]: [[wo der Bahnhof ist]]، [[wann der Kurs beginnt]].` },
             { lvl: 'تطبيق', t: R`**Korrigieren Sie höflich.** (صحّح بأدب) صديقك يقول أشياء خاطئة. صحّحه بـ [[Nein, das stimmt nicht]] أو [[nicht …, sondern …]]: (١) «الدورة في الساعة ٩» (هي في ١٠). (٢) «ليا من فرنسا» (هي من النمسا). (٣) «ثمن السترة ٥٠ يورو» (ثمنها ٣٠). (٤) «غدًا الأربعاء» (غدًا الخميس). ثم يقول صديقك رأيًا: «الفيلم ممل». اعترض على الرأي بطريقة مناسبة.`,
               done: R`٤ تصحيحات لمعلومات، في كل واحد المعلومة الصحيحة، والرأي بـ [[Ich sehe das anders]] أو [[Ich finde das nicht]] لا [[Das ist falsch]]`,
               sol: R`~~~de
-Nein, das stimmt nicht. Der Kurs ist um zehn.
-Lea kommt nicht aus Frankreich, sondern aus Österreich.
-Die Jacke kostet nicht fünfzig, sondern dreißig Euro.
-Nein, morgen ist nicht Mittwoch, sondern Donnerstag.
-Ich sehe das anders. Ich finde den Film interessant.
+Nein, das stimmt nicht. Der Kurs ist um zehn. || (١) لا، هذا غير صحيح. الدورة في الساعة العاشرة.
+Lea kommt nicht aus Frankreich, sondern aus Österreich. || (٢) ليا ليست من فرنسا، بل من النمسا.
+Die Jacke kostet nicht fünfzig, sondern dreißig Euro. || (٣) سعر السترة ليس ٥٠، بل ٣٠ يورو.
+Nein, morgen ist nicht Mittwoch, sondern Donnerstag. || (٤) لا، غدًا ليس الأربعاء، بل الخميس.
+Ich sehe das anders. Ich finde den Film interessant. || (الرأي) أرى الأمر بشكل مختلف. أجد الفيلم مشوّقًا.
 ~~~
 
 **لماذا:** في المعلومات (ساعة، بلد، سعر، يوم) يوجد صحيح وخطأ، فـ [[Das stimmt nicht]] و [[nicht …, sondern …]] مناسبتان. أما الرأي فليس فيه صحيح وخطأ، فتقول إنك ترى الأمر بشكل مختلف ([[Ich sehe das anders]]) وتذكر رأيك. و [[den Film]] لأن المذكر بعد [[finden]] ← [[den]].` },
             { lvl: 'تطبيق', t: R`**Ordnen Sie den Dialog.** (رتّب الحوار) هذه الجمل غير مرتبة. رتّبها في حوار هاتفي بين الطبيبة ونادية، ولكل منهما جملة بعد الأخرى. تبدأ الطبيبة: [[Frau Kamal, es gibt eine Änderung.]] (es gibt eine Änderung = هناك تغيير). والباقي: (أ) Ach so, am Mittwoch. Um wie viel Uhr? (ب) Habe ich das richtig verstanden? Mittwoch um zehn? (ج) Ihr Termin ist nicht am Dienstag, sondern am Mittwoch. (د) Genau. Bis Mittwoch! (هـ) Um zehn Uhr. (و) Mhm, ja?`,
               done: R`الترتيب منطقي: الخبر، ثم الاستماع، ثم التصحيح، ثم السؤال، ثم الساعة، ثم التأكد، ثم الختام`,
               sol: R`~~~de Ärztin=f Nadia=f
-Ärztin: Frau Kamal, es gibt eine Änderung.
-Nadia: Mhm, ja?
-Ärztin: Ihr Termin ist nicht am Dienstag, sondern am Mittwoch.
-Nadia: Ach so, am Mittwoch. Um wie viel Uhr?
-Ärztin: Um zehn Uhr.
-Nadia: Habe ich das richtig verstanden? Mittwoch um zehn?
-Ärztin: Genau. Bis Mittwoch!
+Ärztin: Frau Kamal, es gibt eine Änderung. || سيدة كمال، هناك تغيير.
+Nadia: Mhm, ja? || (و) نعم؟ (Mhm, ja?: «أكملي، أنا أسمعك»)
+Ärztin: Ihr Termin ist nicht am Dienstag, sondern am Mittwoch. || (ج) موعدكِ ليس يوم الثلاثاء، بل يوم الأربعاء.
+Nadia: Ach so, am Mittwoch. Um wie viel Uhr? || (أ) الآن فهمت، يوم الأربعاء. في أي ساعة؟
+Ärztin: Um zehn Uhr. || (هـ) في الساعة العاشرة.
+Nadia: Habe ich das richtig verstanden? Mittwoch um zehn? || (ب) هل فهمت صحيحًا؟ الأربعاء في العاشرة؟
+Ärztin: Genau. Bis Mittwoch! || (د) بالضبط. إلى اللقاء يوم الأربعاء!
 ~~~
 
 **الترتيب:** (و) ← (ج) ← (أ) ← (هـ) ← (ب) ← (د). والسطر الأول أخذته من السؤال، ثم تتكلم كل منهما مرة. و [[Mhm, ja?]] = أكملي، أنا أسمعك. و [[Ach so]] بعد التصحيح = الآن فهمت. و [[Habe ich das richtig verstanden?]] قبل الختام لتتأكد نادية. و [[Genau]] من الطبيبة = نعم، صحيح.` },
