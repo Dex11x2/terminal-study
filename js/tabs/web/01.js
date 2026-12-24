@@ -234,6 +234,77 @@ document.title
 document.title في التاب     Cart (3)
 curl | grep -o              <title>Shop
 ~~~` },
+            { lvl: 'تحدي', t: R`**صفحة توثيق بترجّع «Loading…» بس:** عايز تاخد نص صفحة API بـ [[curl]] عشان تبعته لحد أو تقارنه، والرد كله [[<main id="app">Loading…</main>]]. هات النص بطريقتين: من غير متصفح، وبمتصفح. جرّب على السيرفر ده.
+
+~~~js server.mjs
+import http from "node:http";
+
+const PAGE = $__bt<!DOCTYPE html>
+<meta charset="utf-8"><title>Docs</title>
+<nav>API · Guides</nav>
+<main id="app">Loading…</main>
+<script>
+  fetch("/content.json").then((r) => r.json()).then((c) => {
+    app.innerHTML = "<article><h1>" + c.title + "</h1><p>" + c.text + "</p></article>";
+    document.body.insertAdjacentHTML("beforeend", "<article><h2>روابط تانية</h2></article>");
+  });
+$__lt/script>$__bt;
+
+http.createServer((req, res) => {
+  if (req.url === "/content.json") {
+    setTimeout(() => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ title: "retry()", text: "بتعيد الطلب ٣ مرات، والافتراضي ثانية بين كل مرة." }));
+    }, 800);
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(PAGE);
+}).listen(8140, "127.0.0.1", () => console.log("http://127.0.0.1:8140"));
+~~~`, done: R`النص الحقيقي طلع بالطريقتين، وعارف ليه [["article"]] لوحدها وقعت.`, sol: R`**الأول دوّر على الطلب نفسه.** DevTools › Network › Fetch/XHR، وافتح الصفحة: فيه طلب لـ [[/content.json]]. خده بـ [[curl]] على طول:
+
+~~~text curl -s http://127.0.0.1:8140/content.json
+{"title":"retry()","text":"بتعيد الطلب ٣ مرات، والافتراضي ثانية بين كل مرة."}
+~~~
+
+أسرع وأثبت من أي متصفح. ولو المحتوى متجمّع من كذا طلب أو جوه bundle، افتحها بمتصفح أوتوماتيك:
+
+~~~js read.mjs
+import { chromium } from "@playwright/test";
+
+const [url, selector] = process.argv.slice(2);
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage();
+await page.goto(url);
+console.log("على طول:", await page.locator("main").innerText());
+try {
+  const box = page.locator(selector);
+  await box.waitFor({ timeout: 5000 });
+  console.log(await box.innerText());
+} catch (e) {
+  console.log(e.message.split("\n").slice(0, 3).join("\n"));
+  process.exitCode = 1;
+}
+await browser.close();
+~~~
+
+~~~text
+node read.mjs http://127.0.0.1:8140/ article
+على طول: Loading…
+locator.waitFor: Error: strict mode violation: locator('article') resolved to 2 elements:
+    1) <article>…</article> aka getByText('retry()بتعيد الطلب ٣ مرات، والافتراضي ثانية بين كل مرة')
+    2) <article>…</article> aka getByRole('article').filter({ hasText: 'روابط تانية' })
+
+node read.mjs http://127.0.0.1:8140/ "main article"
+على طول: Loading…
+retry()
+
+بتعيد الطلب ٣ مرات، والافتراضي ثانية بين كل مرة.
+~~~
+
+- **«على طول» لسه Loading:** المتصفح لوحده مش كفاية. [[goto]] بيرجع لما الصفحة تتحمّل، والمحتوى بييجي بعدها بـ 800 مللي. استنى **الحاجة اللي عايزها** ([[waitFor]])، مش مدة ثابتة.
+- **strict mode:** Playwright بيرفض يختار بمزاجه لما فيه عنصرين. الرسالة بتعرضهم الاتنين، فضيّق الـ selector ([["main article"]]). [[.first()]] هتسكّته، وممكن تقرا الغلط من غير ما تعرف.
+
+الغلطة: تاخد رد [[curl]] وتكمّل من غير ما تبص عليه. الـ status كان 200 والحجم معقول، والمحتوى كلمة واحدة.` },
           ],
         },
         {

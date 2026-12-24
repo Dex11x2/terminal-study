@@ -2045,6 +2045,257 @@ snapshot: Heap.20261029.235508.20492.0.001.heapsnapshot
           sol: R`صفحة سليمة: في الـ Comparison الـ [[# Delta]] حوالي صفر، أو بيزيد مرة وبعدين يثبت. صفحة فيها leak: رقم بيزيد بنفس النسبة مع كل مرة (فتحت 10 مرات فزاد 10 أو مضاعفاتها)، زي [[HTMLDivElement]] أو [[Detached HTMLDivElement]] أو closures بتاعة listeners.
 
 لو كتبت «Detached» في خانة الفلتر ولقيت عناصر، دي عناصر اتشالت من الصفحة بس لسه فيه حاجة ماسكاها: listener على window مش اتشال، أو متغير أو Map شايلها، أو setInterval لسه شغال. افتح العنصر وبص في «Retainers» تحت، هتلاقي السلسلة لحد اللي ماسكه. وقبل الـ snapshot التاني دوس زرار الزبالة (Collect garbage) عشان متتلخبطش بحاجات لسه متمسحتش.`
+        },
+        {
+          cmd: "احسب قبل ما تكبّر الداتا",
+          title: R`شغالة على ألف وتقع على أربعين ألف: احسب حجم الجدول قبل ما تشغّل`,
+          pre: ["js/memory leaks", "diag/الرام خلصت"],
+          learn: R`تقرا الكود وتعرف الرام والوقت هيبقوا كام على الداتا الحقيقية، وتقسّم المشكلة بدل ما تشتري رام.`,
+          out: R`٤٠ ألف كلمة: قبل التقسيم [[exit 137]]، وبعده نص ثانية و ١٥١ ميجا.`,
+          desc: R`كتبت أداة بتقارن نسختين من فصل في كتاب وتعدّ الكلمات اللي متغيّرتش. ألف كلمة: ١٣ مللي ثانية. ممتازة. تشغّلها على الكتاب كله، ٤٠ ألف كلمة، فالبرنامج يموت من غير ولا كلمة: لا error ولا سطر.
+
+الداتا زادت ٤٠ مرة، بس الشغل زاد ١٦٠٠ مرة. الأداة بتبني جدول: كل كلمة هنا قدام كل كلمة هناك.`,
+          example: R`const n = 40_000, m = 40_000;
+const cells = (n + 1) * (m + 1);
+const bytes = cells * 4;
+console.log((bytes / 1e9).toFixed(1) + " GB");`,
+          try: R`في مشروعك دوّر على لفة جوه لفة، أو [[new Array(n * m)]]، أو [[filter]] جواها [[includes]] على قايمة كبيرة. اضرب الطولين الحقيقيين في بعض، واكتب الرقم.`,
+          flag: "script",
+          deep: {
+            why: R`تجربة صغيرة بتثبت إن الناتج صح، ومبتقولش حاجة عن الحجم. والوقعة هنا من غير رسالة: النظام هو اللي بيقتل البرنامج، فمفيش stack trace تقراه.`,
+            how: R`جدول [[n × m]] شكله **تربيعي**: الداتا ×١٠ يعني خانات ×١٠٠. و [[Uint32Array]] الخانة فيه ٤ بايت. فالرام معروفة بالظبط من سطر واحد في الكود، قبل ما تشغّل أي حاجة. والوقت زيّها: كل خانة عملية حساب، فعدد الخانات هو عدد العمليات اللي المعالج هيعملها.`,
+            when: R`قبل أول تشغيل على الداتا الكاملة، وقبل ما تحط أداة في الـ CI، ولما برنامج يموت من غير رسالة.`,
+            mistakes: R`تزوّد [[--max-old-space-size]]: الجدول هنا مش في الـ heap بتاع V8 أصلًا، والوقت لسه تربيعي. تجرّب على ٢ × وتقول «ماشية». تقسّم في أي مكان وخلاص. وتقيس الوقت بس وتنسى الرام.`
+          },
+          teach: R`## الأداة
+
+~~~js align.mjs
+// بيقارن كلمات نسختين، ويرجّع عدد الكلمات المشتركة بنفس الترتيب
+export function common(a, b) {
+  const W = b.length + 1;
+  const table = new Uint32Array((a.length + 1) * W);
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      table[i * W + j] = a[i - 1] === b[j - 1]
+        ? table[(i - 1) * W + j - 1] + 1
+        : Math.max(table[(i - 1) * W + j], table[i * W + j - 1]);
+    }
+  }
+  return table[a.length * W + b.length];
+}
+~~~
+
+~~~js book.mjs (كتاب المعمل)
+// كتاب معمل: نفس الرقم بيطلّع نفس الكلام كل مرة
+const WORDS = "باب بحر ليل نور طريق بيت كتاب شباك مطر قلم سوق قطر جسر ورق صوت ملح".split(" ");
+
+export function chapter(n, words) {
+  let x = n * 7919 + 1;
+  const next = () => (x = (x * 48271) % 2147483647);
+  const first = Array.from({ length: words }, () => WORDS[next() % WORDS.length]);
+  const second = first.map((w) => (next() % 50 === 0 ? "كلمة" : w));
+  return { first, second };
+}
+
+export const book = (chapters, words) => Array.from({ length: chapters }, (_, i) => chapter(i + 1, words));
+~~~
+
+~~~js whole.mjs
+import { common } from "./align.mjs";
+import { book } from "./book.mjs";
+
+const [chapters, words] = process.argv.slice(2).map(Number);
+const all = book(chapters, words);
+const a = all.flatMap((c) => c.first);
+const b = all.flatMap((c) => c.second);
+const start = performance.now();
+const same = common(a, b);
+const ms = Math.round(performance.now() - start);
+const mb = Math.round(process.resourceUsage().maxRSS / 1024);
+console.log($__bt$__{a.length} كلمة: $__{same} زي ما هي، $__{ms} مللي ثانية، $__{mb} ميجا$__bt);
+~~~
+
+الجدول ده طريقة معروفة (LCS): كل خانة بتقول «أطول كلام مشترك لحد هنا»، وبتتحسب من اللي فوقها واللي جنبها. و [[Uint32Array]] هو array كل خانة فيه رقم بـ ٤ بايت بالظبط (تفاصيله في الوحدة الجاية).
+
+---
+
+## الأعراض
+
+الجهاز هنا كونتينر ليه ١ جيجا رام:
+
+~~~text
+node whole.mjs 1 1000     1000 كلمة: 977 زي ما هي، 13 مللي ثانية، 61 ميجا
+node whole.mjs 1 2000     2000 كلمة: 1947 زي ما هي، 27 مللي ثانية، 73 ميجا
+node whole.mjs 1 4000     4000 كلمة: 3939 زي ما هي، 86 مللي ثانية، 119 ميجا
+node whole.mjs 1 8000     8000 كلمة: 7828 زي ما هي، 366 مللي ثانية، 302 ميجا
+node whole.mjs 20 2000    exit 137
+~~~
+
+---
+
+## التضييق
+
+**١. اقرا الأرقام كنسبة، مش كأرقام.** من ٤٠٠٠ لـ ٨٠٠٠ الداتا ×٢، والوقت ×٤. ده توقيع التربيعي. لو كانت ×٢ كنا بخير.
+
+**٢. الموتة من غير رسالة.** 137 يعني 128 + 9: حد بعت له SIGKILL. وفي كونتينر ليه حد رام، المشتبه الأول هو الرام.
+
+**٣. دوّر على السطر اللي بيحجز.** سطر واحد: [[new Uint32Array((a.length + 1) * W)]]. احسبه:
+
+~~~js guess.mjs
+const [n, m = n] = process.argv.slice(2).map(Number);
+const cells = (n + 1) * (m + 1);
+const gb = (cells * 4) / 1e9;
+console.log($__bt$__{n} × $__{m} = $__{Math.round(cells / 1e6)} مليون خانة = $__{gb.toFixed(2)} جيجا$__bt);
+~~~
+
+~~~text
+1000 × 1000 = 1 مليون خانة = 0.00 جيجا
+8000 × 8000 = 64 مليون خانة = 0.26 جيجا
+40000 × 40000 = 1600 مليون خانة = 6.40 جيجا
+~~~
+
+٦.٤ جيجا في كونتينر ١ جيجا. الإجابة ظهرت من غير ما نشغّل حاجة، وكان ممكن نعرفها من أول يوم.
+
+**السبب:** جدول بحجم **الكتاب × الكتاب**، مع إن كلمة في الفصل الأول مستحيل تكون مكانها الفصل العشرين.
+
+---
+
+## الحل: المعلومة اللي عندك بتقسّم الشغل
+
+إحنا عارفين إن الفصل رقم ٥ هنا هو الفصل رقم ٥ هناك. فبدل جدول واحد ٤٠٠٠٠ × ٤٠٠٠٠، عشرين جدول ٢٠٠٠ × ٢٠٠٠:
+
+~~~js parts.mjs
+import { common } from "./align.mjs";
+import { book } from "./book.mjs";
+
+const [chapters, words] = process.argv.slice(2).map(Number);
+const start = performance.now();
+let total = 0, same = 0;
+for (const { first, second } of book(chapters, words)) {
+  same += common(first, second);
+  total += first.length;
+}
+const ms = Math.round(performance.now() - start);
+const mb = Math.round(process.resourceUsage().maxRSS / 1024);
+console.log($__bt$__{total} كلمة: $__{same} زي ما هي، $__{ms} مللي ثانية، $__{mb} ميجا$__bt);
+~~~
+
+~~~text
+node parts.mjs 20 2000    40000 كلمة: 39180 زي ما هي، 470 مللي ثانية، 151 ميجا
+~~~
+
+الخانات من ١٦٠٠ مليون لـ ٨٠ مليون، ومش كلهم في الرام مع بعض.
+
+**التأكيد إن الناتج متغيّرش:** على حجم الاتنين بيستحملوه (٤ فصول) الطريقتين قالوا نفس الرقم: **7836**. السرعة من غير المقارنة دي مش دليل.
+
+> التقسيم صح بس لو الحدود **حقيقية**. لو قطعت كل ٢٠٠٠ كلمة بالعافية، وفي النسخة التانية سطر زيادة في الأول، كل القطع بعده هتبقى مزحزحة.
+
+**اللي اترفض:**
+
+- **رام أكتر:** ٨ جيجا تعدّي الكتاب ده، والكتاب الضعف محتاج ٢٦. والوقت بيزيد بنفس الشكل.
+- **[[Array]] بدل [[Uint32Array]]:** نفس عدد الخانات، والخانة أكبر.
+
+**المنع:** الأداة تحسب لنفسها وترفض بكلمة مفهومة. ده التمرين التاني.`,
+          lines: [
+            R`طول القايمتين الحقيقي، مش بتاع التجربة.`,
+            R`خانات الجدول: كل عنصر هنا قدام كل عنصر هناك.`,
+            R`[[Uint32Array]] بياخد ٤ بايت للخانة.`,
+            R`~6.4 جيجا: القرار اتاخد قبل ما نشغّل.`,
+          ],
+          sol: R`مثال مشهور في كود الويب: [[orders.filter((o) => ids.includes(o.id))]]. [[includes]] بتلف من الأول كل مرة، فألف طلب × ألف id = مليون مقارنة. [[new Set(ids)]] و [[has]] بيخلّوها ألف.
+
+كل الأرقام من [[node:24-alpine]] بـ [[--memory 1g --memory-swap 1g]]. الوقت عندك هيختلف، والنسبة لأ.`,
+          practice: [
+            { lvl: 'سريع', t: R`**من غير ما تشغّل المقارنة:** الكتاب بقى ١٠٠ فصل × ٢٠٠٠ كلمة. احسب الرام للطريقتين بـ [[guess.mjs]]. أنهي تقدر تشغّلها على جهازك؟`, done: R`رقمين، وبعدهم تشغيل [[parts.mjs 100 2000]] بيأكّد التاني.`, sol: R`~~~text
+node guess.mjs 200000     200000 × 200000 = 40000 مليون خانة = 160.00 جيجا
+node guess.mjs 2000       2000 × 2000 = 4 مليون خانة = 0.02 جيجا
+node parts.mjs 100 2000   200000 كلمة: 195975 زي ما هي، 2063 مللي ثانية، 156 ميجا
+~~~
+
+الجدول الكبير ١٦٠ جيجا. والمقسّم ١٦ ميجا في المرة، وبيترمي ويتعمل غيره.
+
+الداتا زادت ٥ مرات (من ٢٠ فصل لـ ١٠٠)، ووقت المقسّم زاد حوالي ٤ ونص. بقى **خطي**: ده معنى إن الشكل اتغيّر، مش إنه اتسرّع شوية.` },
+            { lvl: 'تطبيق', t: R`**أداة بترفض بأدب:** اعمل [[safeCommon]]: لو الخانات أكتر من ٢٠٠ مليون ترمي error فيه الطولين، والرام المطلوبة، واقتراح. واختبارين: فصل بيعدّي، وكتاب كامل بيترفض في ساعته.`, done: R`الاختبارين خضر، والكتاب الكامل اترفض من غير ما ياخد رام.`, sol: R`~~~js guard.mjs
+import { common } from "./align.mjs";
+
+const MAX_CELLS = 200_000_000; // حوالي 0.8 جيجا
+
+export function safeCommon(a, b) {
+  const cells = (a.length + 1) * (b.length + 1);
+  if (cells > MAX_CELLS) {
+    const gb = ((cells * 4) / 1e9).toFixed(1);
+    throw new RangeError($__bt$__{a.length} × $__{b.length} محتاجة $__{gb} جيجا. قسّم الداتا (فصل فصل مثلًا) وناديني لكل جزء.$__bt);
+  }
+  return common(a, b);
+}
+~~~
+
+~~~js guard.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { safeCommon } from "./guard.mjs";
+import { chapter } from "./book.mjs";
+
+test("فصل عادي بيعدّي", () => {
+  const { first, second } = chapter(1, 1000);
+  assert.equal(safeCommon(first, second), 977);
+});
+
+test("كتاب كامل بيترفض في ساعتها، ومعاه السبب", () => {
+  const big = new Array(40_000).fill("ملح");
+  assert.throws(() => safeCommon(big, big), /محتاجة 6\.4 جيجا/);
+});
+~~~
+
+~~~text node --test guard.test.mjs
+ok 1 - فصل عادي بيعدّي
+ok 2 - كتاب كامل بيترفض في ساعتها، ومعاه السبب
+~~~
+
+الفحص **قبل** [[new Uint32Array]]، وإلا مالوش لازمة. ومن غيره نفس الغلطة بتوصل لليوزر على شكل برنامج اختفى. الرسالة فيها اللي يعمله بعد كده، مش «input too large» وخلاص.` },
+            { lvl: 'تحدي', t: R`**مفيش فصول تقسّم عليها.** إحنا عايزين **العدد** بس، وكل صف بيتحسب من الصف اللي فوقه بس. اكتبها بصفّين بدل الجدول. الرام بقت كام؟ والوقت؟`, done: R`٤٠ ألف كلمة في كونتينر ١ جيجا، ونفس الرقم 39180.`, sol: R`~~~js rows.mjs
+import { book } from "./book.mjs";
+
+export function commonRows(a, b) {
+  let above = new Uint32Array(b.length + 1);
+  let row = new Uint32Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = a[i - 1] === b[j - 1] ? above[j - 1] + 1 : Math.max(above[j], row[j - 1]);
+    }
+    [above, row] = [row, above];
+  }
+  return above[b.length];
+}
+
+const [chapters, words] = process.argv.slice(2).map(Number);
+const all = book(chapters, words);
+const start = performance.now();
+const same = commonRows(all.flatMap((c) => c.first), all.flatMap((c) => c.second));
+const ms = Math.round(performance.now() - start);
+const mb = Math.round(process.resourceUsage().maxRSS / 1024);
+console.log($__bt$__{chapters * words} كلمة: $__{same} زي ما هي، $__{ms} مللي ثانية، $__{mb} ميجا$__bt);
+~~~
+
+~~~text
+node rows.mjs 4 2000     8000 كلمة: 7836 زي ما هي، 184 مللي ثانية، 60 ميجا
+node rows.mjs 20 2000    40000 كلمة: 39180 زي ما هي، 3883 مللي ثانية، 63 ميجا
+~~~
+
+- الرام بقت خطية: صفّين طول كل واحد [[m + 1]].
+- **الوقت لسه تربيعي:** ١٦٠٠ مليون خانة لازم تتحسب. ٥ أضعاف الداتا خدت ٢١ ضعف الوقت. فالحل ده بيأجّل المشكلة، والتقسيم بيشيلها.
+- **اللي خسرته:** العدد بس. عايز **أنهي** كلمات اتغيّرت؟ محتاج الجدول عشان ترجع فيه، أو خوارزمية زي اللي في [[git diff]].
+
+السطر اللي بعد اللفّة الجوّانية بيبدّل الصفّين، من غير ما يحجز واحد جديد كل مرة.` },
+          ],
+          ref: [
+            { t: "MDN: Uint32Array", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Uint32Array" },
+            { t: "Docker: Resource constraints (memory)", url: "https://docs.docker.com/engine/containers/resource_constraints/" },
+            { t: "Node.js: process.resourceUsage()", url: "https://nodejs.org/api/process.html#processresourceusage" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "const n = 40000;\nconst cells = (n + 1) * (n + 1);\nconsole.log((cells * 4 / 1e9).toFixed(1));", expect: ["6.4"] },
+          ],
         }
       ]
     }

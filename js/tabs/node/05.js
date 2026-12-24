@@ -3071,6 +3071,279 @@ try { await pipeline(createReadStream("nope.log"), createGzip(), createWriteStre
           ],
         },
         {
+          cmd: "ملف gz كبير سطر سطر",
+          title: R`ملف 14 ميجا جواه 700: اقراه مضغوط، سطر سطر، ومن غير ما تاخد القيمة الغلط`,
+          pre: ["node/streams و pipeline", "files/.jsonl"],
+          learn: R`تدوّر في ملف JSONL مضغوط أكبر من الذاكرة من غير ما تفكّه على الهارد، وتمسك الملف الناقص، وتعرف إمتى التسريع مالوش لازمة.`,
+          out: R`نص مليون سطر في حوالي 5 ثواني و 94 ميجا رام، بدل 2307.`,
+          desc: R`مورّد بعتلك قايمة منتجاته: [[feed.jsonl.gz]]، 14 ميجا. كل سطر منتج. عايز سعر تلات منتجات بس.
+
+لو فكّيته هياخد 700 ميجا على الهارد. ولو قريته كله في الذاكرة هياخد 2.3 جيجا، ومع ملف أكبر شوية Node بيرفض خالص. وفيه فخ تالت أهدى: هتلاقي المنتج، وبسعر منتج تاني.`,
+          example: R`import fs from "node:fs";
+import { createInterface } from "node:readline";
+import { createGunzip } from "node:zlib";
+const input = fs.createReadStream("feed.jsonl.gz").pipe(createGunzip());
+let count = 0;
+for await (const line of createInterface({ input, crlfDelay: Infinity })) count++;
+console.log(count);`,
+          try: R`قبل ما تفتح أي [[.gz]]: [[gzip -l file.gz]] يقولك حجمه بعد الفك، و [[zcat file.gz | head -1]] يوريك أول سطر. (لو الملف أكبر من 4 جيجا بعد الفك، الرقم في نسخ gzip القديمة بيطلع غلط.)`,
+          flag: "script",
+          deep: {
+            why: R`ملفات البيانات الكبيرة بتتوزّع مضغوطة، والنص بيتضغط 10 لـ 50 مرة. فحجم الملف اللي نزّلته مبيقولش حاجة عن اللي هيحصل للذاكرة.`,
+            how: R`[[createReadStream]] بيقرا حتة، و [[createGunzip]] بيفكّها، و [[readline]] بيقصّها سطور. الحتة بتترمي قبل ما اللي بعدها تيجي، فالذاكرة ثابتة مهما كبر الملف.
+
+و JSONL معمولة للحكاية دي: كل سطر JSON كامل لوحده. ملف JSON واحد كبير (array) مينفعش معاه كده من غير مكتبة.`,
+            when: R`تصدير داتابيز، لوج قديم متقلّم، قواميس وقوايم مورّدين، أي [[.jsonl.gz]] أو [[.csv.gz]] أو [[.log.gz]].`,
+            mistakes: R`[[gunzipSync]] على ملف متعرفش حجمه. regex بياخد أول [[name]] في السطر. تنسى إن [[.pipe]] مبيوصّلش الأخطاء. وتكتب فلتر «للسرعة» من غير ما تقيس.`
+          },
+          teach: R`## الملف
+
+~~~js make.mjs (بيعمل ملف زي بتاع المورّد)
+import fs from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+
+const count = Number(process.argv[2] ?? 500_000);
+const KINDS = ["دفتر", "قلم", "شنطة", "مسطرة", "مقلمة"];
+const name = (i) => $__bt$__{KINDS[i % 5]} $__{i}$__bt;
+
+function* lines() {
+  for (let i = 0; i < count; i++) {
+    const near = [1, 2, 3].map((d) => ({ id: (i + d) % count, name: name((i + d) % count) }));
+    const item = { id: i, near, name: name(i), price: 500 + ((i * 37) % 9000), stock: (i * 7) % 40, about: "وصف طويل للمنتج. ".repeat(40) };
+    yield JSON.stringify(item) + "\n";
+  }
+}
+await pipeline(Readable.from(lines()), createGzip({ level: 6 }), fs.createWriteStream("feed.jsonl.gz"));
+~~~
+
+~~~text أول سطر
+{"id":0,"near":[{"id":1,"name":"قلم 1"},{"id":2,"name":"شنطة 2"},{"id":3,"name":"مسطرة 3"}],"name":"دفتر 0","price":500,…}
+~~~
+
+~~~text gzip -l feed.jsonl.gz
+         compressed        uncompressed  ratio uncompressed_name
+           14098705           699758336  98.0% feed.jsonl
+~~~
+
+---
+
+## الطريقة اللي بتقع
+
+~~~js whole.mjs
+import fs from "node:fs";
+import { gunzipSync } from "node:zlib";
+
+const text = gunzipSync(fs.readFileSync("feed.jsonl.gz")).toString("utf8");
+console.log(text.split("\n").length);
+console.log(Math.round(process.resourceUsage().maxRSS / 1024), "ميجا");
+~~~
+
+على 500 ألف سطر بتشتغل، وبتاخد **2307 ميجا**. على 750 ألف (الملف المضغوط 21 ميجا بس):
+
+~~~text
+Error: Cannot create a string longer than 0x1fffffe8 characters
+  code: 'ERR_STRING_TOO_LONG'
+~~~
+
+الـ string في Node ليه حد: حوالي 536 مليون حرف. رام أكتر مش هتحلها.
+
+---
+
+## سطر سطر
+
+~~~js lines.mjs
+import fs from "node:fs";
+import { createInterface } from "node:readline";
+import { pipeline } from "node:stream";
+import { createGunzip } from "node:zlib";
+
+export function lines(file) {
+  const input = pipeline(fs.createReadStream(file), createGunzip(), () => {});
+  return createInterface({ input, crlfDelay: Infinity });
+}
+~~~
+
+ليه [[pipeline]] مش [[.pipe]] زي المثال اللي فوق؟ [[.pipe]] بتوصّل البيانات بس. لو الملف مش موجود، الـ error بيطلع من [[createReadStream]]، ومحدش سامعه، فالبرنامج بيقع حتى لو حاطط [[try]]. [[pipeline]] بتوصّل الأخطاء كمان. (التمرين التاني.)
+
+---
+
+## الفخ: لقيت المنتج، بسعر غيره
+
+عايزين تلات منتجات من نص مليون. الفكرة: [[JSON.parse]] لكل سطر خسارة، ناخد الاسم بـ regex الأول ونعمل parse للمطلوب بس.
+
+~~~js find.mjs
+import { lines } from "./lines.mjs";
+
+const wanted = new Set(["دفتر 77000", "قلم 123456", "مقلمة 499999"]);
+const mode = process.argv[2];
+const start = performance.now();
+let parsed = 0, read = 0;
+const found = [];
+
+for await (const line of lines("feed.jsonl.gz")) {
+  read++;
+  if (mode === "first") {
+    const name = line.match(/"name":"([^"]*)"/)?.[1]; // أول name في السطر
+    if (!wanted.has(name)) continue;
+  } else if (mode === "last") {
+    const name = line.match(/\],"name":"([^"]*)","price"/)?.[1]; // name بتاع المنتج نفسه
+    if (!wanted.has(name)) continue;
+  } else if (mode === "count") continue; // قراية وفك ضغط بس
+  const item = JSON.parse(line);
+  parsed++;
+  if (mode !== "all" || wanted.has(item.name)) found.push(item);
+}
+
+const s = ((performance.now() - start) / 1000).toFixed(1);
+const mb = Math.round(process.resourceUsage().maxRSS / 1024);
+console.log($__bt$__{mode}: قرا $__{read}، عمل parse لـ $__{parsed}، $__{s} ثانية، $__{mb} ميجا$__bt);
+for (const f of found) console.log("  ", f.id, f.name, f.price);
+~~~
+
+~~~text
+node find.mjs all
+all: قرا 500000، عمل parse لـ 500000، 4.8 ثانية، 93 ميجا
+   77000 دفتر 77000 5500
+   123456 قلم 123456 5372
+   499999 مقلمة 499999 5463
+
+node find.mjs first
+first: قرا 500000، عمل parse لـ 3، 5.4 ثانية، 94 ميجا
+   76999 مقلمة 76999 5463
+   123455 دفتر 123455 5335
+   499998 مسطرة 499998 5426
+~~~
+
+[[first]] رجّع تلات نتايج، من غير error، وكلهم **غلط**. أول [["name"]] في السطر مش اسم المنتج: ده اسم أول منتج في [[near]] (المنتجات القريبة). فلقى «دفتر 77000» جوه سطر المنتج اللي قبله.
+
+العدد كان مظبوط (3 من 3)، وده اللي بيخلّيها تعدّي. اللي بيمسكها: اطبع الاسم اللي **رجع** وقارنه باللي طلبته.
+
+[[last]] بيثبّت المكان: [[],"name":"…","price"]] يعني الاسم اللي بعد القايمة وقبل السعر. بيرجّع الصح.
+
+---
+
+## طب الفلتر وفّر إيه؟
+
+~~~text تلات مرات لكل واحد، على نفس الجهاز
+count (فك وقراية بس، ولا parse)    5.2   5.7   6.4 ثانية
+all   (parse لكل سطر)              4.6   4.8   5.2
+last  (parse لـ 3 بس)              5.3   5.3   12.0
+~~~
+
+(الـ 12 دي الجهاز كان مشغول فيها بحاجة تانية. عشان كده بنقيس كذا مرة، وبنقارن **أقل** رقم في كل صف.)
+
+**ولا حاجة.** الوقت كله في فك الضغط وتقطيع السطور، و [[JSON.parse]] مش باين جنبهم. يعني كتبنا regex حسّاس لترتيب المفاتيح، واتحمّلنا خطر النتيجة الغلط، ومكسبناش ثانية.
+
+**فاستخدم [[all]].** الفلتر يستاهل لو السطر نفسه كبير جدًا، أو الـ parse بيطلّع آلاف الـ objects في السطر. قيس الأول بـ [[count]]: ده أحسن رقم ممكن توصله. لو [[all]] قريب منه، مفيش حاجة تتسرّع.`,
+          lines: [
+            R`قراية الملف حتة حتة.`,
+            R`بيقطّع أي stream لسطور، حتى لو السطر مقسوم بين حتتين.`,
+            R`بيفك gzip وهو ماشي.`,
+            R`الملف المضغوط داخل، والنص المفكوك طالع. مفيش ملف مؤقت على الهارد.`,
+            R`عدّاد.`,
+            R`لفّة على السطور واحد واحد. [[crlfDelay]] عشان سطور ويندوز ([[\r\n]]) تتحسب سطر واحد.`,
+            R`عدد السطور في الآخر.`,
+          ],
+          sol: R`[[zcat]] و [[head]] مع بعض مش بيفكّوا الملف كله: [[head]] بيقفل بعد أول سطر، و [[zcat]] بيقف.
+
+الأرقام من [[node:24-alpine]]، والوقت بيتغيّر من تشغيلة لتشغيلة وهتلاقيه مختلف عندك. قارن الأنماط ببعض على نفس الجهاز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**تستاهل؟** زميلك عنده نفس الأداة على ملف تاني وقاس: [[count]] خد 6 ثواني، و [[all]] خد 41، و [[last]] خد 7. نصيحتك ليه زي نصيحة الدرس؟ والملف ده شكله إيه غالبًا؟`, done: R`قرار بالأرقام، وتخمين لشكل السطر.`, sol: R`لأ، هنا العكس. الـ parse بياخد 35 ثانية من 41، والفلتر بيشيلهم تقريبًا كلهم. يستاهل.
+
+الشكل المتوقع: سطور فيها objects كتير متداخلة (قاموس فيه كل تصريفات الكلمة مثلًا)، مش نص طويل. النص الطويل [[JSON.parse]] بيعدّيه بسرعة؛ الـ objects الكتير هي اللي بتكلّف.
+
+والشرط زي ما هو: الـ regex يثبّت المكان، وتقارن الاسم بعد الـ parse. سطر واحد: [[if (item.name !== name) throw …]]. (أرقام التمرين افتراضية، مش من المعمل.)` },
+            { lvl: 'تطبيق', t: R`**تلات ملفات بايظة:** ملف مقطوع من النص، وملف مش موجود، وملف اسمه [[.gz]] وهو نص عادي. الأداة تقول لكل واحد: وقفت بعد كام سطر، وإيه الكود. جرّبها مرة بـ [[lines.mjs]]، ومرة بنسخة فيها [[.pipe]].`, done: R`بـ [[pipeline]] التلاتة اتقالوا بهدوء، وبـ [[.pipe]] واحد فيهم وقّع البرنامج رغم الـ [[try]].`, sol: R`~~~bash
+head -c 5000000 feed.jsonl.gz > cut.jsonl.gz
+echo '{"id":1}' > plain.jsonl.gz
+~~~
+
+~~~js cut.mjs
+const { lines } = await import(process.argv[2]);
+
+let read = 0;
+try {
+  for await (const line of lines(process.argv[3])) read++;
+  console.log($__btخلص: $__{read} سطر$__bt);
+} catch (e) {
+  console.log($__btالملف ناقص بعد $__{read} سطر: $__{e.code}$__bt);
+  process.exitCode = 1;
+}
+~~~
+
+~~~text
+node cut.mjs ./lines.mjs cut.jsonl.gz      الملف ناقص بعد 177505 سطر: Z_BUF_ERROR
+node cut.mjs ./lines.mjs missing.gz        الملف ناقص بعد 0 سطر: ENOENT
+node cut.mjs ./lines.mjs plain.jsonl.gz    الملف ناقص بعد 0 سطر: Z_DATA_ERROR
+~~~
+
+بـ [[fs.createReadStream(file).pipe(createGunzip())]] الأول والتالت نفس الناتج، والتاني:
+
+~~~text
+      throw er; // Unhandled 'error' event
+Error: ENOENT: no such file or directory, open 'missing.gz'
+~~~
+
+والملف المقطوع هو الأخطر: **177505 سطر سليم وصلوا قبل الـ error**. لو بتكتب في داتابيز وانت ماشي، نص الشغل اتسجّل. اكتب في مكان مؤقت، وبدّله في الآخر لو الملف خلص سليم.` },
+            { lvl: 'تحدي', t: R`**قراية وكتابة مع بعض:** طلّع ملف [[empty.jsonl.gz]] فيه المنتجات اللي خلصت ([[stock]] بصفر) بالاسم والسعر بس، وفي نفس المرور اطبع لكل نوع: كام منتج وكام خلصان. من غير array فيها كل المنتجات.`, done: R`ملف جديد عدده 12500 سطر، والرام تحت 200 ميجا.`, sol: R`~~~js empty.mjs
+import fs from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { createGzip } from "node:zlib";
+import { lines } from "./lines.mjs";
+
+const groups = {};
+
+async function* outOfStock() {
+  for await (const line of lines("feed.jsonl.gz")) {
+    const { id, name, price, stock } = JSON.parse(line);
+    const kind = name.split(" ")[0];
+    const g = (groups[kind] ??= { count: 0, empty: 0 });
+    g.count++;
+    if (stock > 0) continue;
+    g.empty++;
+    yield JSON.stringify({ id, name, price }) + "\n";
+  }
+}
+
+await pipeline(Readable.from(outOfStock()), createGzip(), fs.createWriteStream("empty.jsonl.gz"));
+console.table(groups);
+console.log(Math.round(process.resourceUsage().maxRSS / 1024), "ميجا");
+~~~
+
+~~~text
+┌─────────┬────────┬───────┐
+│ (index) │ count  │ empty │
+├─────────┼────────┼───────┤
+│ دفتر    │ 100000 │ 12500 │
+│ قلم     │ 100000 │ 0     │
+│ شنطة    │ 100000 │ 0     │
+│ مسطرة   │ 100000 │ 0     │
+│ مقلمة   │ 100000 │ 0     │
+└─────────┴────────┴───────┘
+92 ميجا
+~~~
+
+~~~text zcat empty.jsonl.gz | wc -l
+12500
+~~~
+
+- **generator بيطلّع السطر المطلوب بـ [[yield]]:** [[pipeline]] بتسحب منه على قد ما الهارد بيقدر يكتب. لو الكتابة أبطأ، القراية بتستنى، فالذاكرة متتمليش.
+- **الملخّص في نفس اللفّة:** مرور واحد على 700 ميجا بدل اتنين.
+- **التأكيد من بره:** [[zcat | wc -l]] عدّ الملف الناتج، ونفس الرقم في الجدول. (كل الخلصان دفاتر، صدفة من طريقة عمل الملف.)` },
+          ],
+          ref: [
+            { t: "Node.js: zlib", url: "https://nodejs.org/api/zlib.html" },
+            { t: "Node.js: stream.pipeline()", url: "https://nodejs.org/api/stream.html#streampipelinesource-transforms-destination-callback" },
+            { t: "Node.js: readline, read a file line by line", url: "https://nodejs.org/api/readline.html#example-read-file-stream-line-by-line" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "import { gzipSync, createGunzip } from 'node:zlib';\nimport { Readable } from 'node:stream';\nimport { createInterface } from 'node:readline';\nconst text = '{\"near\":[{\"name\":\"b\"}],\"name\":\"a\",\"price\":5}\\n'.repeat(3);\nlet n = 0, first = '';\nfor await (const line of createInterface({ input: Readable.from([gzipSync(text)]).pipe(createGunzip()) })) { n++; first = line.match(/\"name\":\"([^\"]*)\"/)[1]; }\nconsole.log(n, first, JSON.parse(text.split('\\n')[0]).name);", expect: ["3 b a"] },
+          ],
+        },
+        {
           cmd: "event loop",
           title: "مين بيتنفّذ الأول، وليه سطر واحد تقيل بيوقّف السيرفر كله",
           desc: R`Node بيشغّل الـ JavaScript بتاعك على **thread واحد**. الـ event loop هو اللف اللي بيعمله Node: يخلّص الكود اللي شغال دلوقتي للآخر، وبعدين يشوف مين جاهز (timer وقته جه، أو ملف خلص يتقري، أو request وصل) وينادي الـ callback بتاعه، وهكذا لحد ما مفيش حاجة فاضلة فيخرج.
@@ -3780,6 +4053,239 @@ for (const [path, init] of [["/health"], ["/notes", { method: "POST", body: '{"t
 }
 console.log("codes", codes.join(" "));
 server.close();`, expect: [R`codes 200 201 400 422 405 404`] },
+          ],
+        },
+        {
+          cmd: "403 لكل ملف على ويندوز",
+          title: R`سيرفر ملفات بيرجّع 403 لكل حاجة: مقارنة المسارات كنص`,
+          pre: ["node/node:http سيرفر من غير مكتبة", "node/path و import.meta.dirname"],
+          learn: R`تكتب فحص «الملف ده جوه الفولدر؟» يشتغل على ويندوز و Linux، وميسيبش فولدر جنبه مكشوف.`,
+          out: R`خمس أشكال لنفس المسار، ونفس الإجابات على النظامين.`,
+          desc: R`سيرفر ملفات صغير شغال عند زميلك على Linux. شغّلته على ويندوز: **كل** طلب بيرجّع 403، حتى الصفحة الرئيسية. الملفات موجودة، ومفيش مشكلة صلاحيات.
+
+السطر اللي بيرفض هو سطر الأمان نفسه. ولما تبص عليه كويس، هتلاقيه غلطان في الاتجاهين: بيرفض السليم، وبيقبل حاجة مكانش ينفع يقبلها.`,
+          example: R`import path from "node:path";
+const root = "C:/work/site";
+const file = path.join(root, "index.html");
+console.log(file, file.startsWith(root));`,
+          try: R`دوّر في مشروعك على [[startsWith(]] جنب كلمة path أو root أو dir: [[grep -rn "startsWith(" src]]. كل واحد فيهم جرّب عليه [["./public"]] وفولدر جنبه اسمه بيبدأ بنفس الحروف.`,
+          flag: "script",
+          deep: {
+            why: R`فحص أمان بيقع بـ «ارفض كله» بيتشال. حد مستعجل بيمسح السطر عشان الموقع يشتغل، والفولدر كله بقى مفتوح بـ [[..]]. فالفحص لازم يكون صح، مش بس صارم.`,
+            how: R`نفس الفولدر بيتكتب بكذا شكل: [[public]] و [[./public]] و [[C:/site/public]] و [[C:\site\public]]. و [[path.join]] بينضّف: بيشيل [[./]]، وعلى ويندوز بيقلب كل [[/]] لـ [[\]]. فبتقارن نص اتنضّف بنص لسه خام.
+
+و [[startsWith]] بتشوف حروف، مش فولدرات: [[public-old]] بيبدأ بـ [[public]]، فبالنسبة لها هو «جواه»، مع إنه فولدر تاني جنبه.`,
+            when: R`أي كود بياخد اسم ملف من بره ويفتحه: سيرفر ملفات، تنزيل مرفقات، فك ضغط، أداة بتاخد مسار من سطر الأوامر.`,
+            mistakes: R`تقلب [[/]] لـ [[\]] بإيدك وتنسى Linux. تنضّف ناحية واحدة. تمسح الفحص. تختبر بـ [[/../secret]] من المتصفح وتطمّن، والمتصفح نفسه هو اللي شالها قبل ما تطلع.`
+          },
+          teach: R`## المعمل
+
+~~~text الفولدر
+public/index.html       <h1>مشتل الريحان</h1>
+public/style.css
+public-old/notes.txt    فولدر قديم جنبه، مش للنشر
+secret.txt
+~~~
+
+~~~js serve.js
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+
+const root = process.argv[2];
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css" };
+
+export function find(root, url) {
+  const name = decodeURIComponent(url.split("?")[0]);
+  const file = path.join(root, name === "/" ? "index.html" : name);
+  if (!file.startsWith(root)) return { status: 403 };
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return { status: 404 };
+  return { status: 200, file };
+}
+
+if (root) {
+  http.createServer((req, res) => {
+    const { status, file } = find(root, req.url);
+    if (status !== 200) return res.writeHead(status).end(String(status));
+    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    fs.createReadStream(file).pipe(res);
+  }).listen(8155, "127.0.0.1", () => console.log("http://127.0.0.1:8155"));
+}
+~~~
+
+~~~bash
+node serve.js ./public
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8155/     # 403
+~~~
+
+---
+
+## التضييق
+
+**١. 403 مين اللي قايلها؟** سيرفر الملفات ده مفيهوش صلاحيات ولا مستخدمين. في الكود كله مكان واحد بيرجّع 403. يعني القرار عندنا، مش عند ويندوز.
+
+**٢. اطبع الطرفين اللي بيتقارنوا:**
+
+~~~text windows
+C:\work\site\index.html false
+~~~
+
+~~~text linux، نفس السكربت
+C:/work/site/index.html true
+~~~
+
+[[root]] فيه [[/]]، و [[path.join]] رجّع [[\]]. نفس المكان، وحروف مختلفة.
+
+**٣. هي مشكلة ويندوز بس؟** جرّبنا الدالة بكل شكل ممكن تكتب بيه الفولدر، على النظامين. العمود الأخير ملف في [[public-old]]، ولازم يترفض:
+
+| الفولدر مكتوب | الصفحة الرئيسية | [[/..%2fpublic-old%2fnotes.txt]] |
+|---|---|---|
+| [[public]] | 200 | **200** |
+| [[./public]] | **403** على النظامين | 403 |
+| كامل بـ [[/]] على ويندوز | **403** | 403 |
+| كامل بـ [[\]] على ويندوز | 200 | **200** |
+| كامل على Linux | 200 | **200** |
+
+مفيش ولا صف سليم. المشكلة ظهرت على ويندوز، بس [[./public]] بيقع على Linux برضه. والأخطر: **كل مرة الموقع اشتغل، الفولدر اللي جنبه كان مكشوف**.
+
+**السبب:** سؤال عن مكان («جوه؟») اتجاوب بمقارنة حروف.
+
+---
+
+## الحل: اسأل [[path]] مش النص
+
+~~~js serve-fixed.js (الدالة بس)
+export function find(root, url) {
+  const name = decodeURIComponent(url.split("?")[0]);
+  const base = path.resolve(root);
+  const file = path.join(base, name === "/" ? "index.html" : name);
+  const inside = path.relative(base, file);
+  if (inside.startsWith("..") || path.isAbsolute(inside)) return { status: 403 };
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return { status: 404 };
+  return { status: 200, file };
+}
+~~~
+
+- **[[path.resolve(root)]]** بيحوّل أي شكل لمسار كامل نضيف بشكل النظام. من هنا الطرفين بنفس اللغة.
+- **[[path.relative(base, file)]]** بيجاوب: «إزاي أوصل من الفولدر للملف؟». لو لازم أطلع لفوق الأول، الإجابة بتبدأ بـ [[..]]. و [[public-old]] من [[public]] هي [[../public-old]]، فاتقفلت.
+- **[[isAbsolute]]** لويندوز: مفيش طريق نسبي من [[C:]] لـ [[D:]]، فبيرجّع المسار كامل.
+
+**اللي اترفض:**
+
+- [[root.replaceAll("/", "\\")]]: بتصلّح ويندوز، وتسيب [[./public]] و [[public-old]].
+- [[file.startsWith(base + path.sep)]] بعد [[resolve]]: سليمة، وهتشوفها كتير. [[relative]] بتقول المعنى أوضح.
+- مسح الفحص: [[..%2f]] بيعدّي من [[decodeURIComponent]] وبيطلع بره.
+
+**التأكيد:** اختبار فيه كل أشكال الفولدر، بيشتغل على النظامين. ده التمرين التاني.`,
+          lines: [
+            R`مكتبة المسارات اللي جوه Node. بتشتغل بقواعد النظام اللي هي عليه.`,
+            R`فولدر مكتوب بـ [[/]]، زي ما ناس كتير بتكتبه على ويندوز، وده مسموح.`,
+            R`[[join]] بيلزق وينضّف: على ويندوز الناتج كله [[\]].`,
+            R`على ويندوز [[false]] مع إن الملف جوه الفولدر فعلًا.`,
+          ],
+          sol: R`لو لقيت واحد، أسرع تصليح إنك تعمل [[path.resolve]] للطرفين، وتقارن بـ [[path.relative]].
+
+ولو بتستخدم مكتبة جاهزة (Express أو sirv) الفحص ده جواها. الدرس لما تكتبه بإيدك. اتجرّب على Node 24 على ويندوز وفي [[node:24-alpine]].`,
+          practice: [
+            { lvl: 'سريع', t: R`**شوف النظامين من جهاز واحد:** [[path.win32]] و [[path.posix]] موجودين في أي Node. توقّع السطرين قبل ما تشغّل:
+
+~~~js join.mjs
+import path from "node:path";
+
+for (const [name, p] of [["windows", path.win32], ["linux", path.posix]]) {
+  console.log(name, p.join("C:/work/site", "index.html"), p.join("./public", "a.css"), p.relative("/srv/site", "/srv/site-old/x"));
+}
+~~~`, done: R`توقعت [[public\a.css]] من غير [[./]]، وعرفت العمود التالت ليه بيبدأ بـ نقطتين.`, sol: R`~~~text على أي نظام
+windows C:\work\site\index.html public\a.css ..\site-old\x
+linux C:/work/site/index.html public/a.css ../site-old/x
+~~~
+
+- [[./]] اختفت في الاتنين. عشان كده [["./public"]] بتقع على Linux كمان.
+- [[site-old]] مش جوه [[site]]، و [[relative]] عارفة ده مع إن الحروف بتبدأ زي بعض.
+- [[path.win32]] بتخلّيك تختبر سلوك ويندوز في CI شغال على Linux.` },
+            { lvl: 'تطبيق', t: R`**اختبار بكل الأشكال:** خمس طرق لكتابة نفس الفولدر، وخمس عناوين لكل واحد: صفحتين موجودين، وواحد مش موجود، ومحاولتين يطلعوا بره. شغّله على القديم والجديد.`, done: R`القديم بيعدّي في شكل واحد من خمسة، والجديد في الخمسة، على ويندوز و Linux.`, sol: R`~~~js find.test.js
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+
+const { find } = await import(process.env.IMPL ?? "./serve.js");
+const full = path.resolve("public");
+
+// نفس الفولدر مكتوب بأشكال، والمطلوب من كل عنوان
+const ROOTS = { "نسبي": "public", "نسبي بـ ./": "./public", "كامل": full, "كامل بـ /": full.replaceAll("\\", "/"), "بـ / في الآخر": full + path.sep };
+const URLS = { "/": 200, "/style.css?v=2": 200, "/no.html": 404, "/..%2fsecret.txt": 403, "/..%2fpublic-old%2fnotes.txt": 403 };
+
+for (const [shape, root] of Object.entries(ROOTS)) {
+  test(shape, () => {
+    const got = Object.fromEntries(Object.keys(URLS).map((u) => [u, find(root, u).status]));
+    assert.deepEqual(got, URLS);
+  });
+}
+~~~
+
+~~~text node --test find.test.js      (نفس الناتج على النظامين)
+not ok 1 - نسبي
+not ok 2 - نسبي بـ ./
+not ok 3 - كامل
+not ok 4 - كامل بـ /
+ok 5 - بـ / في الآخر
+~~~
+
+~~~text IMPL=./serve-fixed.js node --test find.test.js
+ok 1 - نسبي
+ok 2 - نسبي بـ ./
+ok 3 - كامل
+ok 4 - كامل بـ /
+ok 5 - بـ / في الآخر
+~~~
+
+الوحيد اللي عدّى في القديم هو اللي آخره [[/]]: الشرطة دي بالصدفة قفلت [[public-old]].
+
+[[%2f]] مهمة: لو كتبت [[/../secret.txt]] في المتصفح أو في [[curl]] العادي، هما اللي بينضّفوها قبل ما يبعتوا، والاختبار يعدّي من غير ما يختبر حاجة. (في curl فيه [[--path-as-is]].)` },
+            { lvl: 'تحدي', t: R`**لينك جوه الفولدر:** حد عمل جوه [[public]] لينك اسمه [[docs]] بيشاور على فولدر خاص بره. الدالة الجديدة هتقول إيه؟ اثبتها، واقفلها.`, done: R`[[find]] رجّعت 200 لملف بره الفولدر، والنسخة الجديدة 403.`, sol: R`~~~js link.mjs
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { find } from "./serve-fixed.js";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "links-"));
+fs.mkdirSync(path.join(dir, "public"));
+fs.mkdirSync(path.join(dir, "private"));
+fs.writeFileSync(path.join(dir, "public", "index.html"), "ok");
+fs.writeFileSync(path.join(dir, "private", "salaries.csv"), "lab");
+// junction: لينك لفولدر، بيشتغل على ويندوز من غير صلاحية أدمن
+fs.symlinkSync(path.join(dir, "private"), path.join(dir, "public", "docs"), "junction");
+
+export function findReal(root, url) {
+  const found = find(root, url);
+  if (found.status !== 200) return found;
+  const inside = path.relative(fs.realpathSync(root), fs.realpathSync(found.file));
+  return inside.startsWith("..") || path.isAbsolute(inside) ? { status: 403 } : found;
+}
+
+const root = path.join(dir, "public");
+for (const url of ["/", "/docs/salaries.csv"]) {
+  console.log(url, "find:", find(root, url).status, " findReal:", findReal(root, url).status);
+}
+fs.rmSync(dir, { recursive: true });
+~~~
+
+~~~text على النظامين
+/ find: 200  findReal: 200
+/docs/salaries.csv find: 200  findReal: 403
+~~~
+
+[[relative]] بتحسب على الأسامي: [[public/docs/salaries.csv]] اسمه جوه الفولدر. و [[realpathSync]] بتمشي ورا اللينكات وترجّع المكان الحقيقي.
+
+**تعملها دايمًا؟** لو الفولدر فيه ملفات من ناس تانية (رفع، أو فك ضغط)، آه. لو ملفاتك انت وفيه لينكات انت عاملها بقصد، ممكن تكسرها، فقرّر. والفحص بيحصل قبل الفتح بلحظة، فلو حد يقدر يغيّر الفولدر في نفس الوقت، محتاج عزل أقوى من سطر كود.` },
+          ],
+          ref: [
+            { t: "Node.js: path.relative()", url: "https://nodejs.org/api/path.html#pathrelativefrom-to" },
+            { t: "Node.js: path.resolve()", url: "https://nodejs.org/api/path.html#pathresolvepaths" },
+            { t: "OWASP: Path Traversal", url: "https://owasp.org/www-community/attacks/Path_Traversal" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "import path from 'node:path';\nconsole.log(path.win32.join('C:/work/site', 'index.html').startsWith('C:/work/site'));\nconsole.log(path.posix.join('./public', 'a.css').startsWith('./public'));\nconsole.log(path.posix.relative('/srv/site', '/srv/site-old/x'));", expect: ["false\nfalse\n../site-old/x"] },
           ],
         },
         {

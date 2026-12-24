@@ -688,7 +688,132 @@ photo.jpg:                  PHP script, ASCII text, with no line terminators
 [[photo.jpg:       PHP script, ASCII text, with no line terminators]]
 وفي مدير الملفات (وفي [[ls]] في ترمنالات كتير) الاسم التاني بيظهر [[invoiceexe.pdf]].
 
-وفي Python: [[repr]] للاسم بيطبع [['invoice\u202efdp.exe']] فالحرف بيبان.`
+وفي Python: [[repr]] للاسم بيطبع [['invoice\u202efdp.exe']] فالحرف بيبان.`,
+          practice: [
+            { lvl: 'سريع', t: R`**ملفات عميل وصلت:** العميل بعت 6 صور من لينك مشارك. اعمل الملفات بالسكربت ده وشغّل [[file inbox/*]]. أنهي تكمّل بيها، وأنهي تطلبها تاني، وتقول له إيه بالظبط؟
+
+~~~js make.mjs
+// ملفات معمل شبه اللي بتيجي من عميل
+import fs from "node:fs";
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7), Buffer.from([0xff, 0xd9])]);
+fs.mkdirSync("inbox", { recursive: true });
+fs.writeFileSync("inbox/logo.png", png);
+fs.writeFileSync("inbox/logo (1).png", png);
+fs.writeFileSync("inbox/team.jpg", jpg);
+fs.writeFileSync("inbox/cover.png", jpg);
+fs.writeFileSync("inbox/gym.png", "<!DOCTYPE html><html><title>Sign in</title><p>You need access</p></html>");
+fs.writeFileSync("inbox/story.jpg", "");
+~~~`, done: R`ملفين مش صور خالص، وواحد امتداده غلط، وعرفت السبب المحتمل لصفحة الـ HTML.`, sol: R`~~~text file inbox/*
+inbox/cover.png:    JPEG image data
+inbox/gym.png:      HTML document, ASCII text, with no line terminators
+inbox/logo (1).png: PNG image data, 1 x 1, 8-bit/color RGBA, non-interlaced
+inbox/logo.png:     PNG image data, 1 x 1, 8-bit/color RGBA, non-interlaced
+inbox/story.jpg:    empty
+inbox/team.jpg:     JPEG image data
+~~~
+
+- **[[gym.png]] صفحة HTML:** اللينك مقفول أو الملف كبير، فالموقع رجّع صفحة «سجّل دخول» واتحفظت باسم الصورة. اطلب من العميل يفتح المشاركة لأي حد معاه اللينك.
+- **[[story.jpg]] فاضي:** النسخ أو الرفع اتقطع. اطلبه تاني.
+- **[[cover.png]] حقيقته JPEG:** المتصفح هيعرضه عادي. غيّر الامتداد بس. ومتستناش منه خلفية شفافة: JPEG مبيعرفش الشفافية.
+
+الغلطة: تكتشف ده بعد ما الصفحة تخلص. دقيقة [[file]] أول ما الملفات توصل بتوفّر يوم رايح جاي.` },
+            { lvl: 'تطبيق', t: R`**استلام أوتوماتيك:** اكتب [[intake.mjs]] ياخد فولدر، ويقول لكل ملف: النوع الحقيقي من أول bytes، ولو الامتداد مش راكب، ولو نسخة مكررة من ملف تاني. ويخرج بـ 1 لو فيه حاجة محتاجة رد.`, done: R`نفس نتايج التمرين اللي فات، ومعاهم المكرر، من غير أي مكتبة.`, sol: R`~~~js intake.mjs
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+
+const dir = process.argv[2];
+const EXT = { png: ["png"], jpeg: ["jpg", "jpeg"], webp: ["webp"], pdf: ["pdf"], mp4: ["mp4", "mov"] };
+
+function realType(b) {
+  if (b.length === 0) return "فاضي";
+  if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpeg";
+  if (b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "webp";
+  if (b.toString("latin1", 0, 5) === "%PDF-") return "pdf";
+  if (b.toString("latin1", 4, 8) === "ftyp") return "mp4";
+  if (/^\s*<(!doctype html|html)/i.test(b.toString("latin1", 0, 200))) return "صفحة HTML";
+  return "مش معروف";
+}
+
+const seen = new Map();
+let bad = 0;
+for (const name of fs.readdirSync(dir).sort()) {
+  const bytes = fs.readFileSync(path.join(dir, name));
+  const type = realType(bytes);
+  const ext = path.extname(name).slice(1).toLowerCase();
+  const hash = crypto.createHash("sha256").update(bytes).digest("hex");
+  const notes = [];
+  if (!EXT[type]) notes.push($__btمش صورة: $__{type}$__bt);
+  else if (!EXT[type].includes(ext)) notes.push($__btالامتداد $__{ext} والحقيقي $__{type}$__bt);
+  if (seen.has(hash)) notes.push($__btنسخة من $__{seen.get(hash)}$__bt);
+  else seen.set(hash, name);
+  if (notes.length) bad++;
+  console.log($__bt$__{notes.length ? "✗" : "✓"} $__{name}  $__{bytes.length}B  $__{notes.join("، ")}$__bt.trimEnd());
+}
+console.log($__bt$__{bad} محتاجين رد من العميل$__bt);
+process.exitCode = bad ? 1 : 0;
+~~~
+
+~~~text node intake.mjs inbox
+✗ cover.png  206B  الامتداد png والحقيقي jpeg
+✗ gym.png  72B  مش صورة: صفحة HTML
+✓ logo (1).png  70B
+✗ logo.png  70B  نسخة من logo (1).png
+✗ story.jpg  0B  مش صورة: فاضي
+✗ team.jpg  206B  نسخة من cover.png
+5 محتاجين رد من العميل
+~~~
+
+- [[RIFF]] لوحدها مش كفاية لـ webp: ملفات wav بتبدأ بيها برضه، فلازم [[WEBP]] عند الـ byte رقم 8.
+- mp4 مبيبدأش بعلامته: أول 4 bytes طول، وبعدهم [[ftyp]].
+- المكرر بالـ hash مش بالاسم: [[team.jpg]] و [[cover.png]] نفس الصورة باسمين.
+
+**حدوده:** ده بيقرا العلامة بس. صورة أولها سليم ونصها مقطوع هتعدّي؛ افتحها بمكتبة صور زي sharp لو هتقبل رفع من ناس غريبة.` },
+            { lvl: 'تحدي', t: R`**قبل النشر:** صور ناس على موقع تجاري محتاجة إذن، ولو فيهم قُصّر محتاجة موافقة مكتوبة من ولي الأمر. اعمل [[assets.json]] تسجّل فيه كل صورة جت منين وفيها ناس ولا لأ والموافقة، وسكربت يرفض أي صورة في الصفحة ناقصة.`, done: R`السكربت مسك صورة من غير مصدر، وصورة قُصّر من غير موافقة.`, sol: R`~~~html page.html
+<h1>نادي الحركة</h1>
+<img src="inbox/logo.png" alt="نادي الحركة">
+<img src="inbox/team.jpg" alt="فريق السباحة">
+<img src="inbox/coach.jpg" alt="الكابتن">
+~~~
+
+~~~json assets.json
+{
+  "logo.png": { "from": "العميل، إيميل ٣ ديسمبر", "people": "لأ" },
+  "team.jpg": { "from": "العميل، إيميل ٣ ديسمبر", "people": "قُصّر", "consent": "" }
+}
+~~~
+
+~~~js publish-check.mjs
+import fs from "node:fs";
+import path from "node:path";
+
+const html = fs.readFileSync(process.argv[2], "utf8");
+const assets = JSON.parse(fs.readFileSync("assets.json", "utf8"));
+
+const problems = [];
+for (const [, src] of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
+  const name = path.basename(src);
+  const a = assets[name];
+  if (!a) problems.push($__bt$__{name}: مش مسجّلة، جاية منين؟$__bt);
+  else if (a.people !== "لأ" && !a.consent) {
+    problems.push($__bt$__{name}: فيها ناس ($__{a.people}) ومفيش موافقة مكتوبة$__bt);
+  }
+}
+console.log(problems.join("\n") || "كل الصور ليها مصدر وموافقة");
+process.exitCode = problems.length ? 1 : 0;
+~~~
+
+~~~text node publish-check.mjs page.html
+team.jpg: فيها ناس (قُصّر) ومفيش موافقة مكتوبة
+coach.jpg: مش مسجّلة، جاية منين؟
+~~~
+
+الكود سهل. القيمة في إن السؤال بقى بيتسأل قبل النشر، مش بعد شكوى. وبص بعينك على حاجات السكربت مش هيشوفها: لوجو براند تاني في الخلفية، اسم على كارنيه، لوحة عربية. وصورة متعدّلة أو متولّدة متتكتبش «نتيجة حقيقية».
+
+ده تنظيم شغل، مش استشارة قانونية: القوانين بتفرق من بلد لبلد، فلو الموقع كبير اسأل حد مختص.` },
+          ]
         }
       ]
     }

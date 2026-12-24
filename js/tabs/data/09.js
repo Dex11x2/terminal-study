@@ -1570,6 +1570,380 @@ INSERT INTO products (sku, name, price, stock) VALUES ('TS-BLK-M', 'T-shirt blac
 ON CONFLICT (sku) DO UPDATE SET price = LEAST(products.price, EXCLUDED.price), stock = products.stock + EXCLUDED.stock;
 SELECT sku, price, stock FROM products;`
           }
+        },
+        {
+          cmd: "دفتر الأرصدة (ledger)",
+          title: R`رصيد ناس هتتحوّلهم فلوس: دفتر حركات، مش عمود [[balance]]`,
+          pre: ["data/SELECT FOR UPDATE", "data/ON CONFLICT", "data/denormalization"],
+          learn: R`تبني جدول حركات تقدر تطلّع منه رصيد أي حد في أي وقت، وتشرح كل جنيه جه منين، وتثبت إن الإشعار المكرر والتحويل المكرر مبيغيّروش حاجة.`,
+          out: R`نفس الإشعار ٨ مرات في نفس اللحظة: صف واحد. وأربع تحويلات مع بعض: تحويل واحد بـ 90.00.`,
+          desc: R`سوق أونلاين بيبيع شغل حرفيات. كل بيعة ليها عمولة، والباقي بيتحوّل لصاحبة الشغل آخر الأسبوع. أول فكرة: عمود [[balance]] يزيد مع كل بيعة وينقص مع كل تحويل.
+
+بعد شهر هدى تقول: «رصيدي ناقص 270 جنيه». تفتح الجدول تلاقي رقم واحد: 1830. جه منين؟ مفيش طريقة تعرف. والأسوأ: مفيش طريقة تعرف هي عندها حق ولا لأ.`,
+          example: R`SELECT COALESCE(SUM(net_minor), 0) AS balance_minor
+FROM entries
+WHERE seller_id = 1;`,
+          try: R`خد أي رقم فلوس محفوظ في مشروعك واسأل: لو حد قال إنه غلط، تعرف تعيد حسابه من صفوف تانية؟ لو لأ، ده أول مكان محتاج دفتر.`,
+          flag: "script",
+          deep: {
+            why: R`الرصيد **نتيجة**، مش معلومة. لما تخزّن النتيجة وترمي اللي جابها، أول غلطة بتفضل للأبد ومحدش يقدر يثبتها. والفلوس لناس تانية، فلازم تعرف ترد بالأرقام.`,
+            how: R`كل حركة صف بيتضاف ومبيتعدّلش: بيعة بالموجب، واسترجاع بالسالب، وتحويل بالسالب. الرصيد هو المجموع.
+
+والتكرار بيتقفل في الداتابيز نفسها: كل حركة ليها اسم فريد زي [[sale:502]]، وعليه [[UNIQUE]]. لو نفس الحركة وصلت تاني، الداتابيز هي اللي بترفض، حتى لو الطلبين في نفس اللحظة.`,
+            when: R`أي رصيد لحد: أرباح بيّاعين، محفظة، نقط ولاء، مخزون. لو الرقم «بيزيد وينقص» وحد هيسأل عنه، محتاج دفتر.`,
+            mistakes: R`[[FLOAT]] للفلوس. تعدّل صف قديم عشان «تصلّحه». تحسب العمولة وقت العرض من النسبة الحالية. تعتبر [[NULL]] صفر. وتشيك «موجود قبل كده؟» في الكود وتسيب الجدول من غير [[UNIQUE]].`
+          },
+          teach: R`## الجدول
+
+~~~sql schema.sql
+CREATE TABLE sellers (
+  id INT PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  rate_pct INT NOT NULL
+);
+
+CREATE TABLE entries (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  seller_id INT NOT NULL,
+  kind ENUM('sale', 'refund', 'payout') NOT NULL,
+  gross_minor INT NULL,
+  rate_pct INT NULL,
+  net_minor INT NULL,
+  dedupe_key VARCHAR(80) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (seller_id) REFERENCES sellers (id),
+  INDEX (seller_id)
+);
+
+INSERT INTO sellers VALUES (1, 'هدى', 10), (2, 'سلمى', 10);
+~~~
+
+كل عمود هنا بيقفل غلطة:
+
+- **[[_minor]] يعني قروش، و [[INT]].** 199.99 بتتخزّن 19999. مفيش كسور يعني مفيش تقريب بيتجمّع.
+- **[[rate_pct]] على الحركة نفسها،** مش بس عند البيّاعة. العمولة هتتغيّر، والبيعة القديمة لازم تفضل بنسبتها.
+- **[[net_minor]] ممكن يبقى [[NULL]]:** طلب مخصوص اتسجّل ولسه محدش سعّره. ده غير صفر. صفر يعني «مالهاش حاجة».
+- **[[dedupe_key]] عليه [[UNIQUE]]:** الاسم الفريد للحركة.
+
+---
+
+## الكود
+
+~~~js ledger.js
+import mysql from "mysql2/promise";
+
+export const db = mysql.createPool({ uri: process.env.DATABASE_URL, connectionLimit: 10, multipleStatements: true });
+
+const isDuplicate = (e) => e.code === "ER_DUP_ENTRY"; // رقمها 1062
+
+async function add(row) {
+  try {
+    await db.query("INSERT INTO entries SET ?", row);
+    return "اتسجّل";
+  } catch (e) {
+    if (isDuplicate(e)) return "متسجّل قبل كده";
+    throw e;
+  }
+}
+
+export async function sale({ sellerId, orderId, gross }) {
+  const [[seller]] = await db.query("SELECT rate_pct FROM sellers WHERE id = ?", [sellerId]);
+  const fee = gross === null ? null : Math.round((gross * seller.rate_pct) / 100);
+  return add({
+    seller_id: sellerId, kind: "sale", gross_minor: gross, rate_pct: seller.rate_pct,
+    net_minor: gross === null ? null : gross - fee, dedupe_key: $__btsale:$__{orderId}$__bt,
+  });
+}
+
+export async function refund(orderId) {
+  const [[old]] = await db.query("SELECT * FROM entries WHERE dedupe_key = ?", [$__btsale:$__{orderId}$__bt]);
+  return add({
+    seller_id: old.seller_id, kind: "refund", gross_minor: -old.gross_minor, rate_pct: old.rate_pct,
+    net_minor: -old.net_minor, dedupe_key: $__btrefund:$__{orderId}$__bt,
+  });
+}
+
+export async function balance(sellerId, conn = db) {
+  const [[row]] = await conn.query(
+    "SELECT COALESCE(SUM(net_minor), 0) AS minor, SUM(net_minor IS NULL) AS unpriced FROM entries WHERE seller_id = ?",
+    [sellerId]);
+  return { minor: Number(row.minor), unpriced: Number(row.unpriced ?? 0) };
+}
+
+export async function payout(sellerId, runId) {
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+    await conn.query("SELECT id FROM sellers WHERE id = ? FOR UPDATE", [sellerId]);
+    const { minor } = await balance(sellerId, conn);
+    if (minor > 0) {
+      await conn.query("INSERT INTO entries SET ?", {
+        seller_id: sellerId, kind: "payout", net_minor: -minor, dedupe_key: $__btpayout:$__{sellerId}:$__{runId}$__bt,
+      });
+    }
+    await conn.commit();
+    return minor > 0 ? minor : 0;
+  } catch (e) {
+    await conn.rollback();
+    throw e;
+  } finally {
+    conn.release();
+  }
+}
+~~~
+
+**التسجيل:** بيحاول يضيف وبس، ومبيسألش «موجود؟» الأول. بين السؤال والإضافة طلب تاني ممكن يدخل. الـ [[UNIQUE]] بيرفض التاني بـ [[ER_DUP_ENTRY]] (رقم 1062)، والكود بيعتبرها «متسجّل قبل كده» مش عطل. أي error تاني بيكمّل طريقه.
+
+**الاسترجاع:** صف جديد بالسالب، بنفس نسبة البيعة القديمة. البيعة نفسها مبتتلمسش: هي حصلت فعلًا.
+
+**التحويل:** أربع خطوات بالترتيب ده: افتح transaction، **اقفل صف البيّاعة**، اجمع، سجّل. القفل ملوش علاقة ببيانات الصف. هو باب: واحد بس يعدّي في المرة.
+
+---
+
+## التجربة
+
+~~~js story.js
+import fs from "node:fs";
+import { db, sale, refund, balance, payout } from "./ledger.js";
+
+await db.query("DROP TABLE IF EXISTS entries, sellers");
+await db.query(fs.readFileSync("schema.sql", "utf8"));
+const egp = (minor) => (minor / 100).toFixed(2);
+const show = async (label) => {
+  const b = await balance(1);
+  console.log($__bt$__{label}: $__{egp(b.minor)} جنيه$__{b.unpriced ? $__bt، و $__{b.unpriced} لسه من غير سعر$__bt : ""}$__bt);
+};
+
+await sale({ sellerId: 1, orderId: 501, gross: 19999 });
+await show("بيعة بـ 199.99");
+
+const same = await Promise.all(Array.from({ length: 8 }, () => sale({ sellerId: 1, orderId: 502, gross: 10000 })));
+console.log("نفس الإشعار ٨ مرات:", same.filter((r) => r === "اتسجّل").length, "اتسجّل");
+await show("بعد الـ ٨");
+
+await db.query("UPDATE sellers SET rate_pct = 25 WHERE id = 1");
+await show("بعد ما العمولة بقت 25%");
+
+await refund(501);
+await show("استرجاع 501");
+
+await sale({ sellerId: 1, orderId: 503, gross: null });
+await show("طلب مخصوص لسه بيتسعّر");
+
+const runs = await Promise.all([1, 2, 3, 4].map((n) => payout(1, $__btrun-$__{n}$__bt)));
+console.log("٤ تحويلات مع بعض:", runs.map(egp).join(" | "));
+await show("الرصيد");
+
+const [rows] = await db.query("SELECT id, kind, gross_minor, rate_pct, net_minor, dedupe_key FROM entries");
+console.table(rows);
+await db.end();
+~~~
+
+~~~bash
+docker network create market-net
+docker run -d --rm --name market-db --network market-net \
+  -e MYSQL_ROOT_PASSWORD=lab-only -e MYSQL_DATABASE=market mysql:8.0
+npm install mysql2
+docker run --rm --network market-net -v "$PWD:/w" -w /w \
+  -e DATABASE_URL=mysql://root:lab-only@market-db:3306/market node:24-alpine node story.js
+~~~
+
+(استنى الداتابيز شوية قبل السطر الأخير. وفي PowerShell اكتب كل أمر في سطر واحد من غير [[\]]. وفي الآخر: [[docker stop market-db]] وبعدها [[docker network rm market-net]].)
+
+~~~text
+بيعة بـ 199.99: 179.99 جنيه
+نفس الإشعار ٨ مرات: 1 اتسجّل
+بعد الـ ٨: 269.99 جنيه
+بعد ما العمولة بقت 25%: 269.99 جنيه
+استرجاع 501: 90.00 جنيه
+طلب مخصوص لسه بيتسعّر: 90.00 جنيه، و 1 لسه من غير سعر
+٤ تحويلات مع بعض: 90.00 | 0.00 | 0.00 | 0.00
+الرصيد: 0.00 جنيه، و 1 لسه من غير سعر
+┌─────────┬────┬──────────┬─────────────┬──────────┬───────────┬──────────────────┐
+│ (index) │ id │ kind     │ gross_minor │ rate_pct │ net_minor │ dedupe_key       │
+├─────────┼────┼──────────┼─────────────┼──────────┼───────────┼──────────────────┤
+│ 0       │ 1  │ 'sale'   │ 19999       │ 10       │ 17999     │ 'sale:501'       │
+│ 1       │ 2  │ 'sale'   │ 10000       │ 10       │ 9000      │ 'sale:502'       │
+│ 2       │ 10 │ 'refund' │ -19999      │ 10       │ -17999    │ 'refund:501'     │
+│ 3       │ 11 │ 'sale'   │ null        │ 25       │ null      │ 'sale:503'       │
+│ 4       │ 12 │ 'payout' │ null        │ null     │ -9000     │ 'payout:1:run-1' │
+└─────────┴────┴──────────┴─────────────┴──────────┴───────────┴──────────────────┘
+~~~
+
+اقراها سطر سطر:
+
+1. 199.99 ناقص 10٪ = 179.99. العمولة 1999.9 قرش اتقرّبت لـ 2000 **مرة واحدة**، وقت التسجيل.
+2. تمن طلبات في نفس اللحظة، وصف واحد.
+3. العمولة بقت 25٪، والرصيد متهزّش.
+4. الاسترجاع شال 179.99 بالظبط، مش 149.99.
+5. الطلب اللي من غير سعر مبيدخلش في المجموع، بس **بيتقال** إنه موجود.
+6. أربع تحويلات، والفلوس اتحوّلت مرة.
+
+و [[id]] نط من 2 لـ 10: السبع محاولات المرفوضة كل واحدة حرقت رقم. عادي. متستخدمش الـ [[id]] كرقم فاتورة متسلسل.
+
+---
+
+## اللي اترفض: عمود [[balance]]
+
+~~~js column.js
+import { db } from "./ledger.js";
+
+await db.query("DROP TABLE IF EXISTS wallets");
+await db.query("CREATE TABLE wallets (seller_id INT PRIMARY KEY, balance_minor INT NOT NULL)");
+await db.query("INSERT INTO wallets VALUES (1, 0)");
+
+async function saleArrived(net) {
+  const [[w]] = await db.query("SELECT balance_minor FROM wallets WHERE seller_id = 1");
+  await db.query("UPDATE wallets SET balance_minor = ? WHERE seller_id = 1", [w.balance_minor + net]);
+}
+
+// ٥ بيعات مختلفة، كل واحدة 90 جنيه، وصلوا مع بعض
+await Promise.all([1, 2, 3, 4, 5].map(() => saleArrived(9000)));
+const [[a]] = await db.query("SELECT balance_minor FROM wallets");
+console.log("المفروض 450.00، والعمود فيه", (a.balance_minor / 100).toFixed(2));
+
+// ونفس الإشعار اتبعت مرتين، ورا بعض
+await db.query("UPDATE wallets SET balance_minor = 0");
+await saleArrived(9000);
+await saleArrived(9000);
+const [[b]] = await db.query("SELECT balance_minor FROM wallets");
+console.log("المفروض 90.00، والعمود فيه", (b.balance_minor / 100).toFixed(2));
+await db.end();
+~~~
+
+~~~text
+المفروض 450.00، والعمود فيه 180.00
+المفروض 90.00، والعمود فيه 180.00
+~~~
+
+مرة ناقص ومرة زيادة. (الرقم الأول بيتغيّر من جهاز لجهاز حسب مين سبق مين.) درس «atomic UPDATE» بيحل الأولى، ومبيحلش التانية: الزيادة المكررة زيادة سليمة في نظر الداتابيز.
+
+**لو القراية بقت بطيئة** مع ملايين الصفوف: خزّن الرصيد كنسخة بتتحسب من الدفتر، في نفس الـ transaction، ومعاها مراجعة دورية. الدفتر يفضل هو الأصل. (درس «denormalization».)
+
+**في PostgreSQL** نفس التصميم. التكرار بـ [[ON CONFLICT (dedupe_key) DO NOTHING]]، أو error رقمه [[23505]].`,
+          lines: [
+            R`اجمع صافي كل الحركات. [[COALESCE]] عشان بيّاعة جديدة من غير حركات ترجّع 0 مش [[NULL]].`,
+            R`من الدفتر، مش من عمود رصيد عند البيّاعة.`,
+            R`بيّاعة واحدة. الـ [[INDEX]] على [[seller_id]] بيخلّيها سريعة.`,
+          ],
+          sol: R`لو قدرت تعيد الحساب، قارن الرقمين دلوقتي. الفرق بين المخزّن والمحسوب أول مرة بيبقى مفاجأة.
+
+كل النواتج من [[mysql:8.0]] (8.0.46) و mysql2 3.27 على Node 24.`,
+          practice: [
+            { lvl: 'سريع', t: R`**ليه مش [[FLOAT]]؟** ٣ مبالغ: 199.99 و 35.10 و 0.05. خزّنهم مرة [[FLOAT]] ومرة قروش [[INT]]، واجمع. وبعدها دوّر على صف سعره [[= 35.10]].`, done: R`مجموعين مختلفين، والبحث في [[FLOAT]] مرجّعش الصف.`, sol: R`~~~sql float.sql
+CREATE TEMPORARY TABLE f (price FLOAT, minor INT);
+INSERT INTO f VALUES (199.99, 19999), (35.10, 3510), (0.05, 5);
+SELECT SUM(price) AS as_float, SUM(minor) / 100 AS as_minor FROM f;
+SELECT COUNT(*) AS found FROM f WHERE price = 35.10;
+~~~
+
+~~~text
++--------------------+----------+
+| as_float           | as_minor |
++--------------------+----------+
+| 235.14000396803021 | 235.1400 |
++--------------------+----------+
++-------+
+| found |
++-------+
+|     0 |
++-------+
+~~~
+
+المجموع قريب، وده اللي بيخدع. والبحث هو اللي بيفضح: 35.10 اتخزّنت أقرب كسر ثنائي، والمقارنة فشلت. [[DECIMAL(10,2)]] سليم برضه في الداتابيز، بس لما يوصل JavaScript بيبقى نص، وأول [[+]] هيلزقه.` },
+            { lvl: 'تطبيق', t: R`**الطلب المخصوص:** اكتب [[price(orderId, gross)]] تسعّر الطلب اللي [[NULL]] **مرة واحدة بس**. وبعدها جرّب [[refund]] بتاع الدرس على طلب لسه متسعّرش، وشوف سجّل إيه، واكتب نسخة آمنة.`, done: R`التسعير التاني اترفض، واسترجاع طلب من غير سعر مسجّلش حاجة، والرصيد في الآخر صفر.`, sol: R`~~~js price.js
+import fs from "node:fs";
+import { db, sale, balance } from "./ledger.js";
+
+export async function price(orderId, gross) {
+  const [done] = await db.query(
+    $__btUPDATE entries SET gross_minor = ?, net_minor = ? - ROUND(? * rate_pct / 100)
+     WHERE dedupe_key = ? AND gross_minor IS NULL$__bt,
+    [gross, gross, gross, $__btsale:$__{orderId}$__bt]);
+  return done.affectedRows === 1 ? "اتسعّر" : "متسعّر قبل كده أو مش موجود";
+}
+
+export async function refundSafe(orderId) {
+  const [done] = await db.query(
+    $__btINSERT IGNORE INTO entries (seller_id, kind, gross_minor, rate_pct, net_minor, dedupe_key)
+     SELECT seller_id, 'refund', -gross_minor, rate_pct, -net_minor, ?
+     FROM entries WHERE dedupe_key = ? AND net_minor IS NOT NULL$__bt,
+    [$__btrefund:$__{orderId}$__bt, $__btsale:$__{orderId}$__bt]);
+  return done.affectedRows === 1 ? "اترجّع" : "مفيش حاجة تترجّع";
+}
+
+await db.query("DROP TABLE IF EXISTS entries, sellers");
+await db.query(fs.readFileSync("schema.sql", "utf8"));
+await sale({ sellerId: 1, orderId: 503, gross: null });
+console.log("استرجاع قبل السعر:", await refundSafe(503));
+console.log("أول تسعير:", await price(503, 45050));
+console.log("تاني تسعير:", await price(503, 99900));
+console.log("الرصيد:", (await balance(1)).minor / 100);
+console.log("استرجاع:", await refundSafe(503));
+console.log("استرجاع تاني:", await refundSafe(503));
+console.log("الرصيد:", (await balance(1)).minor / 100);
+await db.end();
+~~~
+
+~~~text
+استرجاع قبل السعر: مفيش حاجة تترجّع
+أول تسعير: اتسعّر
+تاني تسعير: متسعّر قبل كده أو مش موجود
+الرصيد: 405.45
+استرجاع: اترجّع
+استرجاع تاني: مفيش حاجة تترجّع
+الرصيد: 0
+~~~
+
+**الخرم في [[refund]] بتاع الدرس:** في JavaScript [[-null]] بتساوي صفر. فاسترجاع طلب من غير سعر بيسجّل صف بـ **0** ومفتاحه [[refund:503]]. وبعدها حد يسعّر الطلب بـ 450.50، فالبيّاعة يبقى ليها 405.45 عن طلب اترجّع، والاسترجاع الصح بيترد عليه «متسجّل قبل كده». جرّبناها وده اللي حصل.
+
+[[AND gross_minor IS NULL]] جوه الـ [[UPDATE]] هو القفل: التسعير انتقال من «مش معروف» لـ «معروف»، مرة واحدة. ده التعديل الوحيد المسموح في الدفتر، لأنه مبيمسحش معلومة.` },
+            { lvl: 'تحدي', t: R`**سطرين اتبدّلوا:** زميلك شايف إن القفل بياخد وقت، فقرا الرصيد الأول، وبعدها قفل. اكتب نسخته، وشغّل أربع تحويلات مع بعض، وقارن. ليه [[UNIQUE]] ممسكهاش؟`, done: R`الرصيد عنده بقى بالسالب، وعندك صفر.`, sol: R`~~~js late-lock.js
+import fs from "node:fs";
+import { db, sale, balance, payout } from "./ledger.js";
+
+async function payoutLateLock(sellerId, runId) {
+  const conn = await db.getConnection();
+  await conn.beginTransaction();
+  const { minor } = await balance(sellerId, conn); // القراية قبل القفل
+  await conn.query("SELECT id FROM sellers WHERE id = ? FOR UPDATE", [sellerId]);
+  if (minor > 0) {
+    await conn.query("INSERT INTO entries SET ?", {
+      seller_id: sellerId, kind: "payout", net_minor: -minor, dedupe_key: $__btpayout:$__{sellerId}:$__{runId}$__bt,
+    });
+  }
+  await conn.commit();
+  conn.release();
+  return minor;
+}
+
+for (const [name, pay] of [["القفل بعد القراية", payoutLateLock], ["القفل الأول", payout]]) {
+  await db.query("DROP TABLE IF EXISTS entries, sellers");
+  await db.query(fs.readFileSync("schema.sql", "utf8"));
+  await sale({ sellerId: 1, orderId: 502, gross: 10000 });
+  await Promise.all([1, 2, 3, 4].map((n) => pay(1, $__btrun-$__{n}$__bt)));
+  const [[{ n }]] = await db.query("SELECT COUNT(*) AS n FROM entries WHERE kind = 'payout'");
+  console.log($__bt$__{name}: $__{n} تحويلات، والرصيد $__{((await balance(1)).minor / 100).toFixed(2)}$__bt);
+}
+await db.end();
+~~~
+
+~~~text
+القفل بعد القراية: 4 تحويلات، والرصيد -270.00
+القفل الأول: 1 تحويلات، والرصيد 0.00
+~~~
+
+الأربعة قروا 90.00 **قبل** ما حد يقفل. القفل بعد كده وقّفهم في طابور، بس كل واحد دخل ومعاه الرقم القديم في جيبه. القفل بيحمي القراية اللي **بعده** بس.
+
+و [[UNIQUE]] ممسكهاش لأن كل تشغيلة ليها اسم: [[payout:1:run-1]] و [[run-2]]. لو المفتاح كان بتاع **الأسبوع** ([[payout:1:2026-W52]])، كان هيرفض التلاتة الباقيين حتى مع الغلطة دي. اعمل الاتنين: الأول بيمنع، والتاني بيمسك لو حد غيّر الأول.
+
+**في الحقيقة** بعد تسجيل الصف لسه فيه خطوة: تكلّم البنك. سجّل التحويل كـ «مستني»، وابعت للبنك ومعاه نفس المفتاح، وبعدها أكّده. لو كلّمت البنك جوه الـ transaction والشبكة وقعت، مش هتعرف الفلوس راحت ولا لأ.` },
+          ],
+          ref: [
+            { t: "MySQL 8.0: Locking Reads (FOR UPDATE)", url: "https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html" },
+            { t: "MySQL 8.0: Problems with Floating-Point Values", url: "https://dev.mysql.com/doc/refman/8.0/en/problems-with-float.html" },
+            { t: "MySQL: Error 1062 ER_DUP_ENTRY", url: "https://dev.mysql.com/doc/mysql-errors/8.0/en/server-error-reference.html" },
+          ],
         }
       ]
     }

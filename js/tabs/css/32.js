@@ -4760,7 +4760,7 @@ http.createServer((req, res) => {
   p = "/" + p.slice(base.length);
   if (p.endsWith("/")) p += "index.html";
   const file = path.join(root, p);
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     console.log("404", req.url);
     res.writeHead(404, { "content-type": "text/plain" }); return res.end("not found");
   }
@@ -4775,7 +4775,7 @@ http.createServer((req, res) => {
 - [[process.argv[2]]] أول كلمة بعد اسم الملف (البورت)، و [[process.argv[3]]] التانية (المسار الأساسي). [[process.env.SLOW_IMG]] متغير بيئة: [[SLOW_IMG=1500 node tools/serve.mjs 5174]] في bash، و [[$env:SLOW_IMG=1500; node tools/serve.mjs 5174]] في PowerShell.
 - [[new URL(req.url, "http://x")]] بيفك الرابط عشان ناخد [[pathname]] من غير [[?query]]، و [[decodeURIComponent]] بيرجّع أي حروف مشفّرة.
 - الـ API: لو الطلب [[POST]] على [[api/signup]] بنجمع الـ body حتة حتة ([[data]]) ونفكه بـ [[URLSearchParams]] (نفس شكل الفورم). الإيميل اللي بيبدأ بـ [[taken@]] بيرجع 409 عشان نجرّب حالة «الإيميل عليه حساب». واللوج مفيهوش الباسورد أبدًا.
-- [[!file.startsWith(root)]] بيمنع حد يطلب [[/../../]] ويقرا ملفات بره الفولدر.
+- [[!file.startsWith(root + path.sep)]] بيمنع حد يطلب [[/../../]] ويقرا ملفات بره الفولدر. و [[path.sep]] عشان فولدر جنبه اسمه بيبدأ بنفس الحروف ([[landing-old]] جنب [[landing]]) ميعدّيش.
 - [[cache-control: no-cache]] عشان كل تعديل يبان من غير ما تمسح الكاش.
 - [[setTimeout(send, slowImg)]] بيأخّر الصور بس، فالـ HTML والـ CSS بيوصلوا عادي والصورة متأخرة: ده بالظبط الموقف اللي الـ layout shift بيبان فيه.
 

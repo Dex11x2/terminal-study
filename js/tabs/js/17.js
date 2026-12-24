@@ -2886,6 +2886,592 @@ process.on("uncaughtException", (err, origin) => { record(origin, err); process.
 // المتصفح: نفس الفكرة
 // window.addEventListener("error", (e) => send({ type: "error", message: e.message, stack: e.error?.stack }));
 // window.addEventListener("unhandledrejection", (e) => send({ type: "rejection", message: String(e.reason?.message ?? e.reason) }));`
+        },
+        {
+          cmd: "vm.Script على الصفحات المتصدّرة",
+          title: R`كل زراير الصفحة ميتة والشكل سليم: غلطة syntax واحدة وقفت السكربت كله`,
+          pre: ["js/try و catch و finally", { to: "node/node مباشرة", why: R`بيفحص ملف [[.js]] من غير ما يشغّله. هنا الكود جوه HTML` }],
+          learn: R`تعرف ليه زرار سليم بيموت بسبب سطر بعيد عنه، وتفحص كل [[<script>]] في مية صفحة في ثانية من غير متصفح، وتمنع الصفحة المكسورة إنها تتكتب أصلًا.`,
+          out: R`[[3 pages, 2 broken scripts]] ومعاهم اسم الصفحة ورقم السطر، وبعد التصليح [[0 broken scripts]]. والتصدير الجديد بيرفض يكتب أي حاجة لو صفحة واحدة مكسورة.`,
+          desc: R`موقع صغير صفحاته بتطلع من سكربت تصدير. حد كلّمنا: «زرار إلغاء مبيعملش حاجة». فتحنا الصفحة: الشكل تمام، والزرار مكانه. وكود الإلغاء سطر واحد مفيهوش غلطة.
+
+السبب في سطر تاني خالص، تحته بكام سطر. المتصفح بيقرا السكربت **كله** الأول، ولو فيه غلطة syntax في أي مكان بيرمي السكربت كله، ومفيش ولا سطر بيشتغل. والـ HTML والـ CSS مالهمش دعوة، فالشكل بيفضل سليم.`,
+          example: R`import fs from "node:fs";
+import vm from "node:vm";
+const html = fs.readFileSync(process.argv[2], "utf8");
+for (const [, code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  try { new vm.Script(code); console.log("ok"); }
+  catch (e) { console.log(e.name + ": " + e.message); }
+}`,
+          try: R`احفظ المثال [[one.mjs]] وشغّله على أي صفحة HTML عندك فيها [[<script>]]: [[node one.mjs index.html]]. وبعدين امسح قوس من السكربت وشغّله تاني.`,
+          flag: "script",
+          deep: {
+            why: R`الغلطة دي مبتبانش من بصّة على الصفحة، ومبتقعش في الـ build لو مفيش bundler. والبلاغ بييجي عن زرار سليم، فبتدوّر في المكان الغلط.`,
+            how: R`JavaScript بتعدّي على مرحلتين: **parse** (تقرا الكود كله وتفهم شكله) وبعدها **run**. غلطة الـ syntax بتقع في الأولى، قبل ما أي سطر يشتغل، فـ [[try/catch]] جوه نفس السكربت مش هيمسكها.
+
+كل [[<script>]] لوحده: لو واحد وقع، اللي بعده بيشتغل عادي. فممكن نص الصفحة يبقى حي ونصها ميت.
+
+[[new vm.Script(code)]] بيعمل المرحلة الأولى بس: بيقرا الكود ومبيشغّلوش. عشان كده آمن على كود فيه [[document]] و [[window]] اللي مش موجودين في Node.`,
+            when: R`أي HTML بيطلع من سكربت: قوالب، أو تصدير، أو إيميلات، أو ملف واحد فيه كل حاجة. وبعد أي استبدال جماعي في ملفات فيها كود.`,
+            mistakes: R`تدوّر في كود الزرار اللي البلاغ عليه. تفتكر إن الغلطة بتوقف سطرها بس. تصلّح الصفحة اللي اشتكوا منها وتسيب أخواتها. تصلّح الناتج وتسيب سكربت التصدير يكسره تاني. وتفتكر إن [[vm.Script]] عدّى يبقى الصفحة شغالة: ده بيفحص الكتابة، مش المعنى.`
+          },
+          teach: R`## الموقع
+
+المصدر ملفات نص، وفيها [[~bt~]] مكان علامة الـ backtick (المكان اللي بنخزّن فيه مبيقبلهاش):
+
+~~~html src/booking.txt
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>حجز ميعاد</title></head>
+<body>
+<h1>احجز ميعاد</h1>
+<button id="book">احجز</button>
+<button id="cancel">إلغاء</button>
+<p role="status" id="out">مفيش حجز</p>
+<script>
+const out = document.querySelector("#out");
+document.querySelector("#cancel").onclick = () => { out.textContent = "اتلغى"; };
+document.querySelector("#book").onclick = () => {
+  const day = "الأحد";
+  out.textContent = ~bt~اتحجز يوم $__{day}~bt~;
+};
+</script>
+</body>
+</html>
+~~~
+
+~~~html src/prices.txt
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>الأسعار</title></head>
+<body>
+<h1>الأسعار</h1>
+<p id="out"></p>
+<script>
+const price = 120;
+document.querySelector("#out").append(~bt~$__{price} جنيه~bt~);
+</script>
+<script type="module">
+const { total } = await Promise.resolve({ total: 3 });
+document.querySelector("#out").append(" · " + total + " خدمات");
+</script>
+<script type="application/json" id="data">{ "currency": "EGP" }</script>
+</body>
+</html>
+~~~
+
+~~~js export.mjs (القديم)
+import fs from "node:fs";
+fs.mkdirSync("site", { recursive: true });
+for (const f of fs.readdirSync("src")) {
+  const page = fs.readFileSync($__btsrc/$__{f}$__bt, "utf8");
+  fs.writeFileSync($__btsite/$__{f.replace(".txt", ".html")}$__bt, page);     // ~bt~ is never turned back
+}
+console.log("exported", fs.readdirSync("site").length, "pages");
+~~~
+
+(وصفحة تالتة [[about.txt]] فيها سكربت سليم.)
+
+---
+
+## التضييق
+
+**١. الـ Console قبل الكود.** افتح DevTools واعمل reload. أول رسالة حمرا في التحميل هي الموضوع:
+
+~~~text الـ Console
+booking.html   SyntaxError: Unexpected token '~'
+prices.html    SyntaxError: missing ) after argument list
+~~~
+
+الاتنين **نفس السبب** برسالتين مختلفتين: الرسالة بتتوقف على مكان العلامة. فمتدوّرش على نص الرسالة، دوّر على نوعها: [[SyntaxError]] وقت التحميل = السكربت ده كله ماشتغلش.
+
+**٢. اتأكد إن السكربت كله واقف:** زرار «إلغاء» كوده قبل الغلطة، ومع كده ميت. لو كانت غلطة وقت التشغيل، كل اللي قبلها كان هيشتغل.
+
+**٣. كام صفحة كمان؟** البلاغ عن صفحة واحدة، والتصدير بيعدّي على الكل. مش هتفتحهم واحدة واحدة:
+
+~~~js check-scripts.mjs
+// compile every classic inline <script> without running it
+import fs from "node:fs";
+import vm from "node:vm";
+
+const TAG = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+export function badScripts(html, name) {
+  const bad = [];
+  for (const m of html.matchAll(TAG)) {
+    const type = m[1].match(/\btype\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? "";
+    if (/\bsrc\s*=/i.test(m[1]) || !["", "text/javascript"].includes(type)) continue;
+    const lineOffset = html.slice(0, m.index + m[0].indexOf(">") + 1).split("\n").length - 1;
+    try { new vm.Script(m[2], { filename: name, lineOffset }); }
+    catch (e) { bad.push($__bt$__{e.stack.split("\n")[0]} $__{e.name}: $__{e.message}$__bt); }
+  }
+  return bad;
+}
+
+if (process.argv[1]?.endsWith("check-scripts.mjs")) {
+  const dir = process.argv[2] ?? "site";
+  const files = fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith(".html"));
+  if (!files.length) { console.log($__btno .html files in $__{dir}$__bt); process.exit(2); }
+  const bad = files.flatMap((f) => badScripts(fs.readFileSync($__bt$__{dir}/$__{f}$__bt, "utf8"), f));
+  for (const b of bad) console.log(b);
+  console.log($__bt$__{files.length} pages, $__{bad.length} broken scripts$__bt);
+  process.exitCode = bad.length ? 1 : 0;
+}
+~~~
+
+~~~text node check-scripts.mjs
+booking.html:14 SyntaxError: Unexpected token '~'
+prices.html:9 SyntaxError: missing ) after argument list
+3 pages, 2 broken scripts
+~~~
+
+- [[lineOffset]] = كام سطر HTML قبل السكربت. من غيره الأرقام بتتحسب من أول السكربت، وتفتح السطر الغلط. وأول سطر في [[e.stack]] فيه الملف والسطر.
+- [[type="application/json"]] مش كود، و [[src=]] مفيهوش كود جواه. الاتنين بنعدّيهم.
+
+### فخ: [[type="module"]] مش عيب
+
+لو دخّلت سكربت [[module]] على [[vm.Script]] هيقولك:
+
+~~~text الناتج
+await is only valid in async functions and the top level bodies of modules
+Cannot use import statement outside a module
+Unexpected token 'export'
+~~~
+
+الكود سليم، و [[vm.Script]] بيقراه كسكربت قديم. عشان كده الفحص بيسيبهم، والتمرين التاني بيفحصهم صح.
+
+---
+
+## السبب والتصليح
+
+التصدير بينسخ [[~bt~]] زي ما هي. مرتين تصليح:
+
+**اللي اتنشر فعلًا** (بنسخة قبل أي تعديل):
+
+~~~js repair.mjs
+import fs from "node:fs";
+fs.cpSync("site", "site.bak", { recursive: true });            // a copy first
+for (const f of fs.readdirSync("site")) {
+  const page = fs.readFileSync($__btsite/$__{f}$__bt, "utf8");
+  const parts = page.split("~bt~");
+  if (parts.length === 1) continue;
+  fs.writeFileSync($__btsite/$__{f}$__bt, parts.join("$__bt"));
+  console.log(f, parts.length - 1, "replaced");
+}
+~~~
+
+~~~text الناتج
+booking.html 2 replaced
+prices.html 2 replaced
+~~~
+
+الأرقام **زوجية**، وده منطقي: كل نص له علامة فتح وعلامة قفل. رقم فردي كان معناه إن فيه حاجة تانية.
+
+**والمصدر، عشان ميرجعش:** التصدير نفسه يفحص **قبل** ما يكتب:
+
+~~~js export.mjs
+import fs from "node:fs";
+import { badScripts } from "./check-scripts.mjs";
+
+const pages = fs.readdirSync("src").map((f) => [f.replace(".txt", ".html"), fs.readFileSync($__btsrc/$__{f}$__bt, "utf8").replaceAll("~bt~", () => "$__bt")]);
+const bad = pages.flatMap(([name, html]) => badScripts(html, name));
+const left = pages.filter(([, html]) => html.includes("~bt~")).map(([name]) => $__bt$__{name}: ~bt~ is still there$__bt);
+if (bad.length + left.length) {
+  console.error([...bad, ...left].join("\n") + "\nnothing was written");
+  process.exit(1);
+}
+fs.mkdirSync("site", { recursive: true });
+for (const [name, html] of pages) fs.writeFileSync($__btsite/$__{name}$__bt, html);
+console.log("exported", pages.length, "pages");
+~~~
+
+~~~text بعد ما كسرنا about.txt بالقصد
+about.html:8 SyntaxError: Unexpected token '.'
+nothing was written
+exit 1
+~~~
+
+[[nothing was written]] مقصودة: يا الموقع كله يتجدد، يا النسخة القديمة الشغالة تفضل مكانها.
+
+**اللي اترفض:** تصليح [[booking.html]] بإيدك (التانية هتفضل مكسورة، والتصدير الجاي هيرجّعها). و [[window.onerror]] في الصفحة: بيبلّغك بعد ما اليوزر يقع فيها.
+
+## اتأكد
+
+افتح الصفحة ودوس «إلغاء»: كتبت «اتلغى»، ومفيش أحمر في الـ Console. الفحص بيقول إن الكود بيتقري، والضغطة بتقول إنه بيشتغل. محتاج الاتنين.`,
+          lines: [
+            R`[[fs]] عشان نقرا ملف الصفحة من على الديسك كنص عادي، من غير متصفح.`,
+            R`[[node:vm]] جزء من Node: بيقرا كود JavaScript وبيشغّله في مكان معزول. هنا هنقرا بس.`,
+            R`الصفحة من سطر الأوامر: [[node one.mjs index.html]].`,
+            R`كل [[<script>]] في الصفحة، واللي بين القوسين في الـ regex هو الكود اللي جواه. [[?]] عشان يقف عند أول [[</script>]].`,
+            R`بيقرا الكود من غير ما يشغّله. لو كتابته سليمة، بيعدّي.`,
+            R`غلطة syntax بترمي error عادي هنا، لأن الكود المكسور بقى نص جوه سكربت تاني سليم.`,
+            R`قفلة اللفّة.`,
+          ],
+          sol: R`لما تمسح القوس، الرسالة ممكن تشاور على سطر بعد مكان القوس الناقص: الـ parser بيكمّل لحد ما يلاقي حاجة مستحيلة. فابدأ من السطر اللي بتقوله وارجع لفوق.
+
+اتشغّل على Node 24.22 و Chrome 159 على ويندوز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**غريبة:** السكربت ده مفيهوش غلطة، ومع كده الصفحة بتقول [[SyntaxError: Invalid or unexpected token]] وجزء من الكود ظاهر ككلام. ليه؟ صلّحها.
+
+~~~html end.html
+<!doctype html>
+<meta charset="utf-8">
+<p id="out">لسه</p>
+<script>
+const tag = "<script>alert(1)</script>";
+document.querySelector("#out").textContent = "وصلت";
+</script>
+~~~`, done: R`الصفحة كتبت «وصلت»، والفحص قال [[0 broken scripts]].`, sol: R`~~~js
+const tag = "<script>alert(1)<\/script>";
+~~~
+
+~~~text node check-scripts.mjs
+قبل:  end.html:5 SyntaxError: Invalid or unexpected token
+بعد:  1 pages, 0 broken scripts
+~~~
+
+قارئ الـ HTML مبيفهمش JavaScript. بيدوّر على أول [[</script>]] وبيقفل عندها، حتى لو جوه نص بين علامات تنصيص. فالسكربت اتقطع عند [["<script>alert(1)]]، والباقي بقى كلام في الصفحة.
+
+[[<\/script>]] جوه نص JavaScript هي نفس الحروف بالظبط ([[\/]] = [[/]])، بس قارئ الـ HTML مبيشوفهاش قفلة. وده بيحصل كتير لما تحط بيانات JSON جوه الصفحة.` },
+            { lvl: 'تطبيق', t: R`**افحص الـ modules كمان:** اكتب [[badModules(html, name)]] لسكربتات [[type="module"]]. متكتبش ملفات مؤقتة: [[node --check --input-type=module -]] بيقرا الكود من الـ stdin. جرّبها على [[prices.html]] سليمة، وعليها بقوس ناقص.`, done: R`السليمة رجّعت [[[]]] مع إن فيها top-level [[await]]، والمكسورة رجّعت رسالة.`, sol: R`~~~js modules.mjs
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+
+export function badModules(html, name) {
+  const bad = [];
+  for (const [, code] of html.matchAll(/<script\b[^>]*\btype\s*=\s*["']?module["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    const r = spawnSync(process.execPath, ["--check", "--input-type=module", "-"], { input: code, encoding: "utf8" });
+    if (r.status !== 0) bad.push($__bt$__{name}: $__{r.stderr.match(/^\w*Error: .*$/m)?.[0]}$__bt);
+  }
+  return bad;
+}
+
+const good = fs.readFileSync("site/prices.html", "utf8");
+console.log("good:  ", badModules(good, "prices.html"));
+console.log("broken:", badModules(good.replace("total: 3 }", "total: 3"), "prices.html"));
+~~~
+
+~~~text node modules.mjs
+good:   []
+broken: [ "prices.html: SyntaxError: Unexpected token ')'" ]
+~~~
+
+- [[-]] معناها «الكود جاي من الـ stdin»، و [[--input-type=module]] بيقول إنه module، لأن مفيش امتداد ملف يبيّن.
+- [[--check]] بيقرا ومبيشغّلش، فمش هيحاول يجيب أي [[import]].
+- أبطأ من [[vm.Script]] (بيشغّل Node لكل سكربت)، فخليه للـ modules بس.` },
+            { lvl: 'تحدي', t: R`**حدود الفحص:** (أ) افحص الكود اللي جوه الـ attributes زي [[onclick="save('it's done')"]]، من غير متصفح. (ب) هات مثال لصفحة الفحص بيقول عليها تمام وهي زراريرها ميتة، وقول إيه الفحص التاني اللي بيمسكها.`, done: R`(أ) مسكت المكسور من ٣. (ب) صفحة بتعدّي وفي الـ Console بتاعها [[TypeError]].`, sol: R`**(أ)** الكود جوه [[onclick]] هو جسم دالة، فلفّه في دالة قبل ما تقراه (وإلا [[return]] لوحدها هتبان غلطة):
+
+~~~js handlers.mjs
+import vm from "node:vm";
+
+const page = $__bt<button onclick="save('draft')">حفظ</button>
+<button onclick="save('it's done')">تم</button>
+<a href="#" onclick="return confirm('متأكد؟')">مسح</a>$__bt;
+
+for (const [, name, code] of page.matchAll(/\s(on\w+)="([^"]*)"/g)) {
+  try { new vm.Script($__bt(function (event) {$__{code}\n})$__bt); console.log("ok    ", name, code); }
+  catch (e) { console.log("BROKEN", name, code, "->", e.message); }
+}
+~~~
+
+~~~text node handlers.mjs
+ok     onclick save('draft')
+BROKEN onclick save('it's done') -> missing ) after argument list
+ok     onclick return confirm('متأكد؟')
+~~~
+
+الغلطة هنا في الزرار ده لوحده: كل attribute بيتقري لوحده، والباقي شغال.
+
+**(ب)**
+
+~~~html quiet.html
+<!doctype html>
+<meta charset="utf-8">
+<button>إلغاء</button><p role="status">مفيش حجز</p>
+<script>
+document.querySelector("#cancel").onclick = () => {};
+</script>
+~~~
+
+~~~text الاتنين
+node check-scripts.mjs     1 pages, 0 broken scripts
+الـ Console                TypeError: Cannot set properties of null (setting 'onclick')
+~~~
+
+الكتابة سليمة، والـ [[id]] ناقص من الزرار. دي غلطة وقت تشغيل، ومحتاجة متصفح: Playwright وفيه [[page.on("pageerror", …)]] على كل صفحة. الفحصين بيكمّلوا بعض: الأول بيعدّي على ألف صفحة في ثانية وفي أي CI، والتاني أبطأ وبيشوف أكتر.` },
+          ],
+          ref: [
+            { t: "Node.js: vm.Script", url: "https://nodejs.org/api/vm.html#class-vmscript" },
+            { t: "Node.js: node --check و --input-type", url: "https://nodejs.org/api/cli.html" },
+            { t: "MDN: SyntaxError missing ) after argument list", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Missing_parenthesis_after_argument_list" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`], sh: R`node`, run: R`import vm from "node:vm";
+const t = (n, c) => { try { new vm.Script(c); console.log(n, "ok"); } catch (e) { console.log(n, e.message); } };
+t("good", "document.title = 'x'");
+t("call", "a(~bt~$__{x}~bt~);");
+t("module", "await 1;");`, expect: [R`good ok`, R`call missing ) after argument list`, R`module await is only valid`] },
+          ],
+        },
+        {
+          cmd: "أداة بتقول «مفيش ناقص»",
+          title: R`الأداة قالت «مفيش ناقص» وهي مشافتش نص الداتا`,
+          pre: ["js/vm.Script على الصفحات المتصدّرة"],
+          learn: R`تعرف إن «صفر مشاكل» ممكن تعني «صفر حاجة اتفحصت»، وتخلّي أي أداة فحص تقول شافت كام وتقع لو العدد مش راكب.`,
+          out: R`قبل: «كل الصور موجودة»، وبعد: «شافت 6 صورة، ناقص 2».`,
+          desc: R`موقع وصفات، وكل وصفة ليها صورة. عندك سكربت في الـ CI بيتأكد إن كل صورة مكتوبة موجودة في الفولدر. بقاله شهور أخضر. وبالصدفة حد فتح «سلطة زبادي» ولقى مكان الصورة فاضي.
+
+شغّلت الفحص: «كل الصور موجودة». هو مكدبش، هو مشافش السلطة أصلًا.`,
+          example: R`grep -oh "photo:" recipes/*.js | wc -l
+node photos.mjs`,
+          try: R`خد أي فحص أخضر عندك، وخرّب حاجة بإيدك بشكل المفروض يمسكه. لسه أخضر؟ وبعدها خرّبها **بشكل كتابة تاني**.`,
+          deep: {
+            why: R`فحص مبيشوفش أسوأ من مفيش فحص: من غيره كنت هتبص بنفسك. و «مفيش ناقص» و «مدوّرتش» بيطلّعوا نفس السطر ونفس [[exit 0]].`,
+            how: R`الأداة بتلم الأسماء بـ regex، والـ regex بيوصف **شكل الكتابة** يوم ما اتكتب. أول ما حد يكتب نفس الداتا في سطر واحد، تختفي من غير error.
+
+والحل مش regex أذكى. الحل رقم تاني من **طريق مستقل**: لو الطريقين اختلفوا، واحد فيهم غلطان، ومينفعش تكمّل.`,
+            when: R`أي فحص بيلم حاجات وبعدها يحكم عليها: ترجمات ناقصة، لينكات، أيقونات، متغيرات بيئة. وأي مرة ناتجك «صفر».`,
+            mistakes: R`تصلّح الـ regex للحالة اللي ظهرت وتمشي. تعدّ بنفس الـ regex مرتين وتقول «راكبين». تطبع «تمام» من غير عدد. وتسكّت القديم بـ [[|| true]]، فيسكت الجديد معاه.`
+          },
+          teach: R`## المشروع
+
+~~~js recipes/soups.js
+export default [
+  {
+    name: "شوربة عدس",
+    minutes: 35,
+    photo: "lentil.jpg",
+  },
+  {
+    name: "شوربة طماطم",
+    minutes: 25,
+    photo: "tomato.jpg",
+  },
+];
+~~~
+
+~~~js recipes/salads.js
+export default [
+  { name: "سلطة بلدي", minutes: 10, photo: "baladi.jpg" },
+  { name: "سلطة زبادي", minutes: 5, photo: "yogurt.jpg" },
+];
+~~~
+
+~~~js recipes/sweets.js
+const rice = { name: "رز بلبن", minutes: 40, photo: "rice.jpg" };
+
+export default [
+  rice,
+  {
+    name: "بسبوسة",
+    minutes: 50,
+    photo: "basbousa.jpg",
+  },
+];
+~~~
+
+و [[images/]] فيه ٤ صور: [[lentil]] و [[tomato]] و [[baladi]] و [[basbousa]]. يعني فيه صورتين ناقصين بجد. والأداة:
+
+~~~js photos.mjs
+import fs from "node:fs";
+
+const wanted = [];
+for (const file of fs.readdirSync("recipes")) {
+  const text = fs.readFileSync($__btrecipes/$__{file}$__bt, "utf8");
+  for (const m of text.matchAll(/^\s*photo: "([^"]+)"/gm)) wanted.push(m[1]);
+}
+const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
+console.log(missing.length ? $__btناقص: $__{missing.join(", ")}$__bt : "كل الصور موجودة");
+process.exitCode = missing.length ? 1 : 0;
+~~~
+
+~~~text node photos.mjs
+كل الصور موجودة
+~~~
+
+---
+
+## التضييق
+
+**١. متقراش الأداة الأول. عدّ من طريق تاني.** لو بدأت بالكود هتقتنع بيه، لأنه مكتوب كويس.
+
+~~~bash
+grep -oh "photo:" recipes/*.js | wc -l     # 6
+grep -cE '^\s*photo:' recipes/*.js         # نفس شكل اللي الأداة بتدوّر عليه
+~~~
+
+~~~text
+6
+recipes/salads.js:0
+recipes/soups.js:2
+recipes/sweets.js:1
+~~~
+
+ستة في الملفات، والأداة شايفة تلاتة. و [[salads.js]] بصفر: ملف كامل مش موجود بالنسبة لها.
+
+**٢. دلوقتي اقرا الـ regex:** [[^\s*photo:]]. [[^]] مع [[m]] معناها **أول السطر**. وفي السلطات [[photo:]] في نص السطر.
+
+**السبب:** الـ regex مش غلط في اللي بيقوله. هو بيفترض إن كل الناس هتكتب زي [[soups.js]]، ومفيش حاجة بتتأكد من الافتراض ده.
+
+---
+
+## الحل: اقرا الداتا، وعدّها من طريق تاني
+
+~~~js photos-fixed.mjs
+import fs from "node:fs";
+
+const WAITING = 2; // دين قديم: الرقم ده بينزل بس
+
+const wanted = [];
+let mentions = 0;
+for (const file of fs.readdirSync("recipes")) {
+  const { default: recipes } = await import($__bt./recipes/$__{file}$__bt);
+  for (const r of recipes) wanted.push(r.photo);
+  mentions += fs.readFileSync($__btrecipes/$__{file}$__bt, "utf8").split("photo:").length - 1;
+}
+
+if (wanted.length !== mentions) {
+  console.log($__btالأداة شافت $__{wanted.length} صورة، والملفات فيها $__{mentions}. متصدّقش النتيجة.$__bt);
+  process.exit(2);
+}
+
+const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
+console.log($__btشافت $__{wanted.length} صورة، ناقص $__{missing.length} (المسموح $__{WAITING}): $__{missing.join(", ")}$__bt);
+if (missing.length > WAITING) process.exitCode = 1;
+if (missing.length < WAITING) console.log($__btانزل بـ WAITING لـ $__{missing.length}$__bt);
+~~~
+
+~~~text node photos-fixed.mjs
+شافت 6 صورة، ناقص 2 (المسموح 2): yogurt.jpg, rice.jpg
+~~~
+
+- **[[import]] بدل regex:** الملفات دي JavaScript، فخلّي JavaScript تقراها. سطر واحد، سطرين، متغير: كله بيوصل نفس الـ object.
+- **[[mentions]] من نص الملف:** طريق غبي ومختلف. قيمته إنه مبيغلطش بنفس الطريقة.
+- **exit 2 غير exit 1:** ١ يعني «لقيت ناقص»، و ٢ يعني «معرفتش أفحص».
+- **[[WAITING]]:** اكتشفنا صورتين قدام ومش هنصوّرهم النهارده. بدل ما نقفل الفحص، بنسجّل الدين كرقم بينزل بس. أي صورة ناقصة جديدة بتوقّعه.
+
+**اللي اترفض:** نشيل [[^]] من الـ regex. هيمسك السلطات، وهيقع على أول واحد يكتب [[photo: 'x.jpg']] أو يبعت القيمة في متغير. جرّبناه في التمرين التاني.
+
+**التأكيد:** امسح صورة موجودة وشغّل: لازم يقع. فحص عمره ما وقع قدامك، انت متعرفش إذا كان شغال.`,
+          lines: [
+            R`عدّ كلمة [[photo:]] في كل الملفات، مهما كان مكانها في السطر. [[-o]] بيطلّع كل مرة في سطر، و [[-h]] من غير اسم الملف.`,
+            R`شغّل الأداة، وقارن: هي شافت كام؟ لو مبتقولش، دي أول حاجة تصلّحها.`,
+          ],
+          sol: R`لو الفحص فضل أخضر بعد ما خرّبت، انت لقيت الحالة دي عندك. لو وقع، جرّب نفس التخريب بشكل كتابة تاني: سطر واحد، أو [[']] بدل ["]، أو قيمة جاية من متغير.
+
+اتجرّب على Node 24 على ويندوز، و [[grep]] من Git Bash.`,
+          practice: [
+            { lvl: 'سريع', t: R`**العدّاد نفسه بيغلط.** زميلك عدّ بـ [[grep -c "photo:"]] في الملف ده وطلعله رقم، وانت بـ [[grep -o … | wc -l]] وطلعلك رقم تاني. مين صح؟
+
+~~~js one.js
+export default [{ photo: "a.jpg" }, { photo: "b.jpg" }];
+~~~`, done: R`رقمين مختلفين، وعارف كل واحد بيعدّ إيه.`, sol: R`~~~text
+grep -c "photo:" one.js              1
+grep -o "photo:" one.js | wc -l      2
+~~~
+
+[[-c]] بيعدّ **السطور** اللي فيها الكلمة، و [[-o]] بيطلّع كل مرة لوحدها. الملف سطر واحد فيه صورتين.
+
+نفس الفخ بتاع الأداة: الاتنين بيفترضوا إن السطر = حاجة واحدة. قبل ما تقارن رقمين، اتأكد إنهم بيعدّوا نفس الحاجة.` },
+            { lvl: 'تطبيق', t: R`**اختبر الأداة نفسها:** اختبار بيكتب نفس الوصفة، بصورة مش موجودة، بأربع أشكال كتابة، ويشغّل الأداة على كل شكل في فولدر مؤقت. لازم الأداة تقول اسم الصورة، أو تقول «متصدّقش». شغّله على القديمة والجديدة.`, done: R`القديمة عدّت في شكل واحد من أربعة، والجديدة في الأربعة.`, sol: R`~~~js shapes.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+// نفس الوصفة، بصورة مش موجودة، مكتوبة بأربع أشكال
+const SHAPES = {
+  "سطر لكل خاصية": 'export default [\n  {\n    name: "x",\n    photo: "gone.jpg",\n  },\n];\n',
+  "كله في سطر": 'export default [{ name: "x", photo: "gone.jpg" }];\n',
+  "single quotes": "export default [\n  {\n    photo: 'gone.jpg',\n  },\n];\n",
+  "من متغير": 'const photo = "gone.jpg";\nexport default [{ name: "x", photo }];\n',
+};
+const tool = path.resolve(process.env.TOOL ?? "photos.mjs");
+
+for (const [shape, source] of Object.entries(SHAPES)) {
+  test(shape, () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "shapes-"));
+    fs.mkdirSync(path.join(dir, "recipes"));
+    fs.writeFileSync(path.join(dir, "package.json"), '{ "type": "module" }');
+    fs.writeFileSync(path.join(dir, "recipes", "one.js"), source);
+    fs.copyFileSync(tool, path.join(dir, "tool.mjs"));
+    let out = "";
+    try {
+      out = execFileSync("node", ["tool.mjs"], { cwd: dir, encoding: "utf8", stdio: "pipe" });
+    } catch (e) {
+      out = e.stdout;
+    }
+    fs.rmSync(dir, { recursive: true });
+    assert.match(out, /gone\.jpg|متصدّقش/);
+  });
+}
+~~~
+
+~~~text
+node --test shapes.test.mjs
+ok 1 - سطر لكل خاصية
+not ok 2 - كله في سطر
+not ok 3 - single quotes
+not ok 4 - من متغير
+
+TOOL=photos-fixed.mjs node --test shapes.test.mjs
+ok 1 - سطر لكل خاصية
+ok 2 - كله في سطر
+ok 3 - single quotes
+ok 4 - من متغير
+~~~
+
+الشكل الرابع ([[{ name: "x", photo }]]) مثير: [[import]] شاف صورة، وعدّاد النص مشافش [[photo:]] ولا مرة. العددين اختلفوا، فالأداة قالت «متصدّقش النتيجة» وخرجت بـ 2. إنذار زيادة، بس بصوت عالي، وده الاتجاه الصح للغلط.
+
+في PowerShell: [[$env:TOOL = "photos-fixed.mjs"; node --test shapes.test.mjs]].` },
+            { lvl: 'تحدي', t: R`**الرقم المسموح فيه خرم:** حد صوّر الزبادي وفي نفس اليوم مسح صورة الطماطم بالغلط. [[WAITING = 2]] هتقول إيه؟ جرّبها، واعمل نسخة بتمسك الحالة دي.`, done: R`النسخة القديمة خضرا، والجديدة قالت اسم الصورة الجديدة الناقصة واللي اتحلّت.`, sol: R`الرقم بيقارن عدد بعدد: واحدة اتحلّت وواحدة اتكسرت، والمجموع ٢. سجّل **الأسامي** مش العدد:
+
+~~~json waiting.json
+["yogurt.jpg", "rice.jpg"]
+~~~
+
+~~~js names.mjs
+import fs from "node:fs";
+
+const waiting = JSON.parse(fs.readFileSync("waiting.json", "utf8"));
+
+const wanted = [];
+for (const file of fs.readdirSync("recipes")) {
+  const { default: recipes } = await import($__bt./recipes/$__{file}$__bt);
+  wanted.push(...recipes.map((r) => r.photo));
+}
+const missing = wanted.filter((p) => !fs.existsSync($__btimages/$__{p}$__bt));
+
+const fresh = missing.filter((p) => !waiting.includes(p));
+const done = waiting.filter((p) => !missing.includes(p));
+if (fresh.length) console.log($__btناقص جديد: $__{fresh.join(", ")}$__bt);
+if (done.length) console.log($__btاتحلّ، شيله من waiting.json: $__{done.join(", ")}$__bt);
+if (!fresh.length && !done.length) console.log($__btمفيش جديد، ومستني $__{waiting.length}$__bt);
+process.exitCode = fresh.length || done.length ? 1 : 0;
+~~~
+
+~~~text بعد ما اتبدّلوا
+node photos-fixed.mjs
+شافت 6 صورة، ناقص 2 (المسموح 2): tomato.jpg, rice.jpg      (exit 0)
+
+node names.mjs
+ناقص جديد: tomato.jpg
+اتحلّ، شيله من waiting.json: yogurt.jpg                     (exit 1)
+~~~
+
+ووقوعه على «اتحلّ» مقصود: القايمة لازم تفضل صادقة. لو سيبت [[yogurt.jpg]] فيها، ولو اتمسحت بعد شهر، محدش هيعرف.
+
+**امتى الرقم يكفي؟** لما الدين كبير (٩٠٠ حاجة) والقايمة هتبقى ضوضا في كل commit. بس اعرف إن فيه الخرم ده. وفي النسخة الحقيقية سيب معاه فحص العددين اللي في [[photos-fixed.mjs]]؛ هنا اتشال عشان الفرق يبان.` },
+          ],
+          ref: [
+            { t: "MDN: Input boundary assertion ^ and the m flag", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Input_boundary_assertion" },
+            { t: "MDN: import()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import" },
+            { t: "man7: grep(1)", url: "https://man7.org/linux/man-pages/man1/grep.1.html" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: "const text = 'export default [\\n  { name: \"a\", photo: \"a.jpg\" },\\n  { name: \"b\", photo: \"b.jpg\" },\\n];';\nconst seen = [...text.matchAll(/^\\s*photo: \"([^\"]+)\"/gm)].length;\nconst real = text.split('photo:').length - 1;\nconsole.log(seen, real);", expect: ["0 2"] },
+          ],
         }
       ]
     }

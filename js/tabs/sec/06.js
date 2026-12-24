@@ -5,6 +5,832 @@ MORE("sec", [
       l: 3,
       n: "خمس حالات من شغل حقيقي، متعادة في متجر ومنصة معمل: الكود فيه فحص توقيع، وفحص توكن، وسياسات صلاحيات، ومع كده الباب مفتوح ومفيش ولا error",
       goal: [R`تعرف تسأل عن أي حماية سؤالين: «لو الفحص نفسه مقدرش يشتغل، بيرفض ولا بيعدّي؟» و «إيه الاختبار اللي هيقع لو شلت الفحص ده؟». وتكتب الاختبار ده.`],
+      projects: [
+        { lvl: 'صغير', t: R`حارس بداية السيرفر [[boot-check.mjs]]`, what: R`ملف بيقرا إعدادات السيرفر من الـ environment، ولو فيه اسم بيئة مش معروف، أو سر ناقص أو قصير أو لسه placeholder، أو مفتاح «للتطوير بس» متساب مفتوح، يرفض التشغيل ويقول كل المشاكل مرة واحدة. من درس «إشعار دفع مزوّر بيعدّي» و «التحقق رجّع valid من غير سر».`, done: R`خمس تشغيلات: السليم بيرجع 0، والأربعة التانيين بيرجعوا 1 والرسالة فيها اسم المتغير، ومفيش أي قيمة سر في الناتج.`, sol: R`## شكله
+
+~~~text bash demo.sh
+== good
+settings ok, starting
+exit 0
+== a typo
+REFUSED APP_ENV="prodution" is not one of development, staging, production
+exit 1
+== empty secret
+REFUSED PAY_SECRET is missing
+exit 1
+== skip left on
+REFUSED PAY_SKIP_SIGNATURE is for development only
+exit 1
+== short, spaced
+REFUSED PAY_SECRET has a space or a new line around it
+REFUSED JWT_SECRET is 5 characters, needs 32
+exit 1
+~~~
+
+## الكود
+
+~~~js boot-check.mjs
+// boot-check: read the settings a server needs, or refuse to start
+const RULES = {
+  APP_ENV: { oneOf: ["development", "staging", "production"] },
+  PAY_SECRET: { min: 16 },
+  JWT_SECRET: { min: 32 },
+};
+const PLACEHOLDERS = /^(change-?me|secret|test|password|x+|todo)$/i;
+const DEV_ONLY = ["PAY_SKIP_SIGNATURE", "AUTH_FAKE_USER"];
+
+export function check(env) {
+  const errors = [];
+  for (const [name, rule] of Object.entries(RULES)) {
+    const value = env[name] ?? "";
+    if (!value) errors.push($__bt$__{name} is missing$__bt);
+    else if (value !== value.trim()) errors.push($__bt$__{name} has a space or a new line around it$__bt);
+    else if (rule.oneOf && !rule.oneOf.includes(value)) errors.push($__bt$__{name}="$__{value}" is not one of $__{rule.oneOf.join(", ")}$__bt);
+    else if (rule.min && PLACEHOLDERS.test(value)) errors.push($__bt$__{name} is still a placeholder$__bt);
+    else if (rule.min && value.length < rule.min) errors.push($__bt$__{name} is $__{value.length} characters, needs $__{rule.min}$__bt);
+  }
+  for (const name of DEV_ONLY) if (env[name] && env.APP_ENV !== "development") errors.push($__bt$__{name} is for development only$__bt);
+  return errors;
+}
+
+if (process.argv[1]?.endsWith("boot-check.mjs")) {
+  const errors = check(process.env);
+  for (const e of errors) console.error("REFUSED", e);
+  if (!errors.length) console.log("settings ok, starting");
+  process.exitCode = errors.length ? 1 : 0;
+}
+~~~
+
+~~~bash demo.sh
+P=lab-pay-secret-0001
+J=lab-jwt-secret-lab-jwt-secret-0001
+show() { echo "== $1"; shift; env "$@" node boot-check.mjs 2>&1; echo "exit $?"; }
+show "good"            APP_ENV=production PAY_SECRET=$P JWT_SECRET=$J
+show "a typo"          APP_ENV=prodution PAY_SECRET=$P JWT_SECRET=$J
+show "empty secret"    APP_ENV=production PAY_SECRET= JWT_SECRET=$J
+show "skip left on"    APP_ENV=production PAY_SECRET=$P JWT_SECRET=$J PAY_SKIP_SIGNATURE=1
+show "short, spaced"   APP_ENV=staging PAY_SECRET=" $P" JWT_SECRET=short
+~~~
+
+## الشرح
+
+- **قايمة أسماء مسموحة، مش مقارنة باسم واحد.** [[if (env === "production")]] بتعتبر أي غلطة إملا «مش production» وتخفّف الحماية. هنا الاسم الغريب بيوقف السيرفر.
+- **[[env[name] ?? ""]] وبعدها [[!value]]** بيمسكوا المتغير الناقص والمتغير الفاضي مع بعض. الفاضي أخطر: Compose بيبعته كده لو نسيت تعرّفه.
+- **المسافات بتترفض مش بتتشال.** لو عملت [[trim()]] في سكوت، السيرفر التاني اللي معندوش [[trim()]] هيوقّع بسر مختلف، وهتدوّر يوم.
+- **طول السر، من غير ما تطبعه.** الرسالة بتقول عدد الحروف بس. أي سر في اللوج بقى سر معروف.
+- بيجمع كل الأخطاء في array بدل ما يقف عند أول واحد، عشان متصلحش واحد وتعمل deploy وتلاقي التاني.
+
+**الشغل الحقيقي:** في السيرفر بتعمل [[import { check }]] وتناديها أول سطر، قبل ما تفتح بورت. والشرط الأخير في الملف بيخلّيه يشتغل كأمر لوحده في الـ deploy: [[node boot-check.mjs && ./deploy.sh]].
+
+**الغلطة الشائعة:** تحط قيمة افتراضية للسر ([[env.PAY_SECRET || "dev"]]). كده السيرفر عمره ما هيرفض، وهيشتغل في الحقيقي بسر الكل عارفه.` },
+        { lvl: 'صغير', t: R`[[denies()]]: الحارس بيقول لأ لما ميعرفش؟`, what: R`دالة واحدة تدّيها أي فحص ([[canX]] أو [[isValid]]) وكام حالة «مقدرش يتأكد فيها» (بيانات ناقصة، خدمة واقعة، رد غريب)، وترجّع الحالات اللي عدّت. جرّبها على ٣ حراس فيهم باجات، وعلى نسخهم المتصلّحة.`, done: R`النسخ القديمة التلاتة وقعت وكل حالة عدّت مكتوبة باسمها، والجديدة عدّت، واختبار الحالة السليمة أخضر.`, sol: R`## شكله
+
+~~~text node --test
+✔ coupon
+✔ notBanned
+✔ the good case still passes
+✔ underLimit
+✖ couponOld
+✖ notBannedOld
+✖ underLimitOld
+~~~
+
+~~~text واللي عدّى من النسخ القديمة
+'no list -> undefined',
+'list is a string -> true',
+'no code -> true'
+'unknown user -> true',
+'no user -> true'
+'service is down -> true',
+'answer without the field -> true'
+~~~
+
+## الكود
+
+~~~js denies.mjs
+// denies: a guard must answer "no" (false, or an error) to everything it could not check
+export async function denies(guard, cases) {
+  const passed = [];
+  for (const [name, args] of Object.entries(cases)) {
+    let answer;
+    try { answer = await guard(...args); } catch { continue; }
+    if (answer !== false && answer !== null) passed.push($__bt$__{name} -> $__{JSON.stringify(answer)}$__bt);
+  }
+  return passed;
+}
+~~~
+
+~~~js guards.mjs
+const limits = new Map([["sara", 3]]);
+
+export const couponOld = (code, list) => !list?.includes(code) ? undefined : true;
+export const coupon = (code, list) => Array.isArray(list) && typeof code === "string" && list.includes(code);
+
+export function underLimitOld(user) {
+  return !(limits.get(user) >= 3);        // unknown user: undefined >= 3 is false, so "yes"
+}
+export function underLimit(user) {
+  const used = limits.get(user);
+  if (used === undefined) throw new Error($__btno counter for $__{user}$__bt);
+  return used < 3;
+}
+
+export async function notBannedOld(user, ask) {
+  try { return !(await ask(user)).banned; } catch { return true; }   // the service is down: "yes"
+}
+export async function notBanned(user, ask) {
+  return (await ask(user)).banned === false;
+}
+~~~
+
+~~~js denies.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { denies } from "./denies.mjs";
+import * as g from "./guards.mjs";
+
+const down = async () => { throw new Error("connect ECONNREFUSED"); };
+const oddly = async () => ({});
+const CASES = {
+  coupon: { "no list": ["SAVE10", undefined], "list is a string": ["SAVE", "SAVE10"], "no code": [undefined, [undefined]] },
+  underLimit: { "over the limit": ["sara"], "unknown user": ["omar"], "no user": [undefined] },
+  notBanned: { "service is down": ["omar", down], "answer without the field": ["omar", oddly] },
+};
+
+for (const [name, cases] of Object.entries(CASES)) for (const version of ["Old", ""]) {
+  test(name + version, async () => assert.deepEqual(await denies(g[name + version], cases), []));
+}
+
+test("the good case still passes", async () => {
+  assert.equal(g.coupon("SAVE10", ["SAVE10"]), true);
+  assert.equal(await g.notBanned("omar", async () => ({ banned: false })), true);
+});
+~~~
+
+## الشرح
+
+القاعدة اللي [[denies]] بتطبّقها: الرفض هو [[false]] أو [[null]] صريحة، أو error. أي حاجة تانية تعتبر «عدّى»، حتى [[undefined]]: اللي بينده ممكن يكتب [[if (result === false)]] ويعدّيها.
+
+الباجات التلاتة:
+- **[[couponOld]]:** لو القايمة وصلت **نص** بدل array، [["SAVE10".includes("SAVE")]] بترجّع [[true]]، فنص الكوبون بقى كوبون. التصليح [[Array.isArray]].
+- **[[underLimitOld]]:** يوزر مالوش عدّاد: [[undefined >= 3]] بتطلع [[false]]، و [[!false]] = مسموح. النفي قدام مقارنة بيانات ناقصة بيقلبها لـ «آه». الجديدة بترمي error، لأن «مفيش عدّاد» عطل مش إجابة.
+- **[[notBannedOld]]:** [[catch { return true }]] معناها إن أي حد يوقّع خدمة الحظر يعدّي كل المحظورين. الجديدة بتسيب الـ error يطلع. وكمان بتطلب [[banned === false]] صريحة، فرد ناقص مش بيتحسب «مش محظور».
+
+**قرار مش تقني:** ساعات الصح إنك تعدّي لما الخدمة تقع (موقع أخبار مش هيقفل عشان عدّاد الإعلانات واقع). المهم يبقى قرار مكتوب، مش نتيجة [[catch]] محدش خد باله منها.` },
+        { lvl: 'متوسط', t: R`جدول الصلاحيات: مين يشوف ويعدّل كام صف`, what: R`سكربت بيجرّب كل دور (ومعاهم زائر، وحساب جديد من غير دور) على كل فعل، ويعدّ كام صف مسموح، ويقارنه بجدول متفق عليه مكتوب بالإيد. وبعدها اكسر القواعد بطريقتين وشوف الجدول بيشاور على إيه. من درس «اختبرت الصلاحيات بحساب أدمن».`, done: R`على القواعد السليمة [[all as agreed]] و exit 0، ومع كل كسر الخانة الغلط مكتوب جنبها الرقم المتفق عليه و exit 1.`, sol: R`## شكله
+
+~~~text bash demo.sh
+             read        edit        delete
+visitor      0           0           0
+new account  0           0           0
+member       2           0           0
+editor       4           1           0
+admin        4           4           4
+all as agreed
+exit 0
+== a member gets edit: "all" by mistake
+             read        edit        delete
+visitor      0           0           0
+new account  0           0           0
+member       2           4 (want 0)  0
+editor       4           1           0
+admin        4           4           4
+1 wrong
+exit 1
+== the last line says yes
+             read        edit        delete
+visitor      0           0           0
+new account  4 (want 0)  4 (want 0)  4 (want 0)
+member       2           4 (want 0)  4 (want 0)
+editor       4           1           4 (want 0)
+admin        4           4           4
+6 wrong
+exit 1
+~~~
+
+## الكود
+
+~~~js can.mjs
+// who can do what in the workshop system. "own" = only rows they created
+const RULES = {
+  admin: { read: "all", edit: "all", delete: "all" },
+  editor: { read: "all", edit: "own" },
+  member: { read: "own" },
+};
+
+export function can(user, action, row) {
+  if (!user) return false;
+  const scope = RULES[user.role]?.[action];
+  if (scope === "all") return true;
+  if (scope === "own") return row.ownerId === user.id;
+  return false;
+}
+~~~
+
+~~~js matrix.mjs
+import { can } from "./can.mjs";
+
+const PEOPLE = {
+  visitor: null,
+  "new account": { id: 9 },                    // no role yet
+  member: { id: 1, role: "member" },
+  editor: { id: 2, role: "editor" },
+  admin: { id: 3, role: "admin" },
+};
+const ROWS = [{ id: 10, ownerId: 1 }, { id: 11, ownerId: 1 }, { id: 12, ownerId: 2 }, { id: 13, ownerId: 3 }];
+
+// how many of the 4 rows each one may touch. Written by hand from the agreed rules, never copied from the output
+const EXPECTED = {
+  visitor: { read: 0, edit: 0, delete: 0 },
+  "new account": { read: 0, edit: 0, delete: 0 },
+  member: { read: 2, edit: 0, delete: 0 },
+  editor: { read: 4, edit: 1, delete: 0 },
+  admin: { read: 4, edit: 4, delete: 4 },
+};
+
+let wrong = 0;
+console.log("".padEnd(13) + ["read", "edit", "delete"].map((a) => a.padEnd(12)).join(""));
+for (const [name, user] of Object.entries(PEOPLE)) {
+  const cells = Object.entries(EXPECTED[name]).map(([action, want]) => {
+    const got = ROWS.filter((row) => can(user, action, row)).length;
+    if (got === want) return String(got).padEnd(12);
+    wrong += 1;
+    return $__bt$__{got} (want $__{want})$__bt.padEnd(12);
+  });
+  console.log(name.padEnd(13) + cells.join("").trimEnd());
+}
+console.log(wrong ? $__bt$__{wrong} wrong$__bt : "all as agreed");
+process.exitCode = wrong ? 1 : 0;
+~~~
+
+~~~bash demo.sh
+node matrix.mjs; echo "exit $?"
+echo "== a member gets edit: \"all\" by mistake"
+cp can.mjs good.txt
+sed -i 's/member: { read: "own" }/member: { read: "own", edit: "all" }/' can.mjs
+node matrix.mjs; echo "exit $?"
+echo "== the last line says yes"
+cp good.txt can.mjs
+sed -i '$!b' can.mjs; sed -i 's/^  return false;$/  return true;/' can.mjs
+node matrix.mjs; echo "exit $?"
+cp good.txt can.mjs; rm good.txt
+~~~
+
+## الشرح
+
+- **صف الأدمن أخضر في الكسرين الاتنين.** لو كنت بتجرّب بحسابك (أدمن)، مكنتش هتشوف حاجة. عشان كده الجدول بيبدأ من الأضعف: زائر، وحساب لسه من غير دور.
+- **بنعدّ الصفوف، مش «ينفع ولا لأ».** [[own]] و [[all]] الاتنين بيردّوا «آه» على صفّك انت. الفرق بيبان لما يبقى فيه صفوف ناس تانية: عضو بيقرا 2 من 4.
+- **[[EXPECTED]] مكتوب بالإيد من الاتفاق.** لو نسخته من ناتج الكود، هتثبّت الباج كأنه القاعدة. لما قاعدة تتغيّر بقصد، بتغيّر الرقم هنا، والـ diff بيبيّن للمراجع إن صلاحية اتوسّعت.
+- **آخر سطر في [[can]] لازم [[return false]].** الكسر التاني قلبه، فالحساب من غير دور بقى أدمن. أي دور أو فعل محدش كتبله قاعدة بيوصل للسطر ده.
+- [[RULES[user.role]?.[action]]]: دور مش معروف بيطلّع [[undefined]]، ومبيرميش error ولا بيعدّي.
+
+**في مشروعك:** بدل [[can()]] نده الـ API الحقيقي بتوكن كل دور، وعدّ الصفوف اللي رجعت. الجدول نفسه مش هيتغيّر.` },
+        { lvl: 'متوسط', t: R`صياد الحراس: أنهي سطر حماية مالوش اختبار؟`, what: R`علّم كل سطر حماية بـ [[// guard]]، والأداة تشيلهم واحد واحد، وتشغّل الاختبارات بعد كل واحد. لو الاختبارات عدّت من غير السطر، يبقى محدش هيلاحظ لو اتشال. والملف يرجع زي ما كان في كل الحالات.`, done: R`على كود فيه ٥ حراس، لقت واحد من غير اختبار، وبعد ما كتبت الاختبار الناقص قالت [[all 5 guards are tested]].`, sol: R`## شكله
+
+~~~text node guard-hunt.mjs refund.mjs
+ok      refund.mjs:2 if (!user) return { status: 401 };
+ok      refund.mjs:3 if (user.role !== "support" && user.id !== order.userId) return { status: 403 };
+ok      refund.mjs:4 if (order.status !== "paid") return { status: 409 };
+NO TEST refund.mjs:5 if (!Number.isInteger(amount) || amount <= 0) return { status: 422 };
+ok      refund.mjs:6 if (amount > order.total - order.refunded) return { status: 422 };
+1 of 5 guards can be deleted and nobody notices
+exit 1
+~~~
+
+بعد ما زوّدنا اختبار «المبلغ السالب»:
+
+~~~text node guard-hunt.mjs refund.mjs
+ok      refund.mjs:2 if (!user) return { status: 401 };
+ok      refund.mjs:3 if (user.role !== "support" && user.id !== order.userId) return { status: 403 };
+ok      refund.mjs:4 if (order.status !== "paid") return { status: 409 };
+ok      refund.mjs:5 if (!Number.isInteger(amount) || amount <= 0) return { status: 422 };
+ok      refund.mjs:6 if (amount > order.total - order.refunded) return { status: 422 };
+all 5 guards are tested
+exit 0
+~~~
+
+## الكود
+
+~~~js refund.mjs
+export function refund(user, order, amount) {
+  if (!user) return { status: 401 }; // guard
+  if (user.role !== "support" && user.id !== order.userId) return { status: 403 }; // guard
+  if (order.status !== "paid") return { status: 409 }; // guard
+  if (!Number.isInteger(amount) || amount <= 0) return { status: 422 }; // guard
+  if (amount > order.total - order.refunded) return { status: 422 }; // guard
+  order.refunded += amount;
+  return { status: 200, refunded: order.refunded };
+}
+~~~
+
+~~~js refund.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { refund } from "./refund.mjs";
+
+const sara = { id: 1, role: "customer" };
+const order = (extra) => ({ userId: 1, status: "paid", total: 100, refunded: 0, ...extra });
+
+test("the owner gets a refund", () => assert.deepEqual(refund(sara, order(), 40), { status: 200, refunded: 40 }));
+test("a visitor is refused", () => assert.equal(refund(null, order(), 40).status, 401));
+test("another customer is refused", () => assert.equal(refund({ id: 2, role: "customer" }, order(), 40).status, 403));
+test("an unpaid order is refused", () => assert.equal(refund(sara, order({ status: "pending" }), 40).status, 409));
+test("more than the total is refused", () => assert.equal(refund(sara, order(), 101).status, 422));
+~~~
+
+~~~js guard-hunt.mjs
+// guard-hunt: remove one line marked "// guard" at a time; some test must fail
+import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+
+const file = process.argv[2];
+if (!file) { console.error("usage: node guard-hunt.mjs <file>"); process.exit(2); }
+const good = fs.readFileSync(file, "utf8");
+const lines = good.split("\n");
+const testsPass = () => spawnSync(process.execPath, ["--test"], { encoding: "utf8" }).status === 0;
+
+if (!testsPass()) { console.error("the tests fail before any change, fix them first"); process.exit(2); }
+const guards = lines.flatMap((l, i) => (l.trimEnd().endsWith("// guard") ? [i] : []));
+if (!guards.length) { console.error($__btno "// guard" lines in $__{file}$__bt); process.exit(2); }
+
+const naked = [];
+try {
+  for (const i of guards) {
+    fs.writeFileSync(file, lines.filter((_, n) => n !== i).join("\n"));
+    const missed = testsPass();
+    if (missed) naked.push(i + 1);
+    console.log(missed ? "NO TEST" : "ok     ", $__bt$__{file}:$__{i + 1}$__bt, lines[i].trim().replace(" // guard", ""));
+  }
+} finally {
+  fs.writeFileSync(file, good);
+}
+console.log(naked.length ? $__bt$__{naked.length} of $__{guards.length} guards can be deleted and nobody notices$__bt : $__btall $__{guards.length} guards are tested$__bt);
+process.exitCode = naked.length ? 1 : 0;
+~~~
+
+والاختبار الناقص:
+
+~~~js سطر في refund.test.mjs
+test("a negative amount is refused", () => assert.equal(refund(sara, order(), -40).status, 422));
+~~~
+
+## الشرح
+
+الحارس اللي وقع هو أغلاهم: من غير [[amount <= 0]]، استرجاع بـ [[-40]] بيعدّي من شرط «أكتر من الباقي»، و [[refunded]] **بيقل**، فاللي بعده يقدر يسترجع أكتر من تمن الأوردر.
+
+- **بيشغّل الاختبارات مرة قبل أي تغيير.** لو هي واقعة من الأول، كل سطر هيبان «متغطّي» وهو مش صح.
+- **[[process.execPath]]** نفس نسخة Node اللي بتشغّل السكربت، بدل ما تعتمد على [[PATH]].
+- **[[finally]]** بيرجّع الملف حتى لو حصل error. بس مش هتلحق لو قفلت الترمنال في النص، فشغّله والملف معمول له commit.
+- **لو مفيش ولا [[// guard]] بيرجع 2** مش 0: «ملقتش حاجة أفحصها» مش نجاح.
+
+**حدوده:** بيثبت إن فيه اختبار بيلاحظ السطر كله، مش كل شرط جواه. سطر فيه [[||]] ممكن نصّه مالوش اختبار. جرّب تقسّمه لسطرين، كل واحد بـ [[// guard]].` },
+        { lvl: 'كبير', t: R`متجر بدفع ميتزوّرش، ومعاه بوابة معمل`, what: R`سيرفر متجر كامل (طلب، ودفع، وإشعار موقّع، وصفحة رجوع) وقدامه شركة دفع مزيفة بتبعت إشعارات حقيقية. كل اللي في الوحدة متطبّق: السعر من عندنا، والتوقيع بوقت، والدفعة مربوطة بالطلب، والتكرار مش بيضر، والإشعار الضايع بيتلقي، والسيرفر بيرفض يبدأ ناقص. من غير أي مكتبة برّه Node.`, done: R`٨ اختبارات خضرا على سيرفرين شغالين فعلًا، ولو شلت أي سطر من الأربعة (التوقيع، والعمر، والمبلغ، والتكرار) اختبار واحد على الأقل بيقع باسم المشكلة.`, ext: R`زوّد استرجاع فلوس (الفلوس بترجع مرة واحدة حتى لو الإشعار اتكرر)، وصفحة فيها الطلبات اللي بقالها أكتر من ساعة [[pending]]. وبدّل [[node:sqlite]] بـ Postgres من غير ما تلمس [[notices.mjs]] غير في سطور الـ SQL.`, sol: R`## شكله
+
+~~~text node --test
+✔ paying completes the order
+✔ the return page shows the status and never changes it
+✔ a forged, unsigned or old notice is refused because of its signature
+✔ a real notice for the pen cannot complete the camera
+✔ the same notice twice is answered twice and counted once
+✔ a lost notice is found by reconcile, and only for paid orders
+✔ the buyer cannot choose the price, and bad input is a 4xx
+✔ the shop refuses to start on a wrong name or an empty secret
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+~~~
+
+~~~text cat tree.txt
+paylab/
+├── gateway.mjs          شركة دفع مزيفة للمعمل
+├── src/
+│   ├── config.mjs       الإعدادات، أو رفض التشغيل
+│   ├── db.mjs           الجداول
+│   ├── notices.mjs      التوقيع والربط: قلب المشروع
+│   ├── server.mjs       المسارات و reconcile
+│   └── main.mjs         التشغيل الحقيقي
+└── test/shop.test.mjs   ٨ اختبارات على متجر وبوابة حقيقيين
+~~~
+
+## الكود، بترتيب البناء
+
+**١. الإعدادات:** أول حاجة بتتنفّذ، ولو ناقصة مفيش سيرفر.
+
+~~~js config.mjs
+const ENVS = ["development", "staging", "production"];
+
+export function loadConfig(env) {
+  if (!ENVS.includes(env.APP_ENV)) throw new Error($__btAPP_ENV="$__{env.APP_ENV}" is not one of $__{ENVS.join(", ")}, refusing to start$__bt);
+  if (!env.PAY_SECRET || env.PAY_SECRET.length < 16) throw new Error("PAY_SECRET must be set (16+ characters), refusing to start");
+  if (!env.PAY_URL) throw new Error("PAY_URL is missing, refusing to start");
+  return { secret: env.PAY_SECRET, payUrl: env.PAY_URL, dbFile: env.DB_FILE ?? "shop.db" };
+}
+~~~
+
+**٢. الجداول.** [[pay_id unique]] و [[event_id primary key]] حراس في الداتابيز نفسها، تحت الكود.
+
+~~~js db.mjs
+import { DatabaseSync } from "node:sqlite";
+
+export function openDb(file) {
+  const db = new DatabaseSync(file);
+  db.exec($__bt
+    create table if not exists orders (
+      id integer primary key,
+      item text not null,
+      price integer not null,
+      pay_id text unique,
+      status text not null default 'pending' check (status in ('pending', 'completed', 'failed'))
+    );
+    create table if not exists notices (
+      event_id text primary key,
+      pay_id text not null,
+      result text not null
+    );
+  $__bt);
+  return db;
+}
+~~~
+
+**٣. الإشعارات.** مكان **واحد** بيكتب [[completed]]: الدالة [[settle]].
+
+~~~js notices.mjs
+import crypto from "node:crypto";
+
+const MAX_AGE = 300;   // seconds
+export const sign = (raw, time, secret) => crypto.createHmac("sha256", secret).update($__bt$__{time}.$__{raw}$__bt).digest("hex");
+
+function signatureOk(raw, headers, secret, now) {
+  const time = headers["x-pay-time"], given = headers["x-pay-signature"];
+  if (!/^\d+$/.test(time ?? "") || !/^[0-9a-f]{64}$/.test(given ?? "")) return false;
+  if (Math.abs(now - Number(time)) > MAX_AGE) return false;
+  return crypto.timingSafeEqual(Buffer.from(sign(raw, time, secret)), Buffer.from(given));
+}
+
+// the only place in the shop that completes an order
+export function settle(db, { payId, amount, status }) {
+  const order = db.prepare("select * from orders where pay_id = ?").get(payId);
+  if (!order) return { status: 404, result: "unknown payment" };
+  if (order.status === "completed") return { status: 200, result: "already completed" };
+  if (status !== "paid") return { status: 200, result: $__btignored: $__{status}$__bt };
+  if (amount !== order.price) return { status: 409, result: $__btamount $__{amount}, expected $__{order.price}$__bt };
+  db.prepare("update orders set status = 'completed' where id = ?").run(order.id);
+  return { status: 200, result: "completed" };
+}
+
+export function handleNotice(db, raw, headers, secret, now = Math.floor(Date.now() / 1000)) {
+  if (!signatureOk(raw, headers, secret, now)) return { status: 401, result: "bad signature" };
+  const notice = JSON.parse(raw);
+  const seen = db.prepare("select result from notices where event_id = ?").get(notice.eventId);
+  if (seen) return { status: 200, result: $__btrepeat: $__{seen.result}$__bt };
+  const out = settle(db, notice);
+  if (out.status === 200) db.prepare("insert into notices values (?, ?, ?)").run(notice.eventId, notice.payId, out.result);
+  return out;
+}
+~~~
+
+**٤. السيرفر.**
+
+~~~js server.mjs
+import http from "node:http";
+import { handleNotice, settle } from "./notices.mjs";
+
+const PRICES = { pen: 50, camera: 4000 };
+
+export function makeServer({ config, db, log = console.log }) {
+  const ask = async (path, body) => {
+    const res = await fetch(config.payUrl + path, body && { method: "POST", body: JSON.stringify(body) });
+    if (!res.ok) throw new Error($__btgateway $__{res.status}$__bt);
+    return res.json();
+  };
+
+  const routes = {
+    async "POST /orders"({ body }) {
+      const price = Object.hasOwn(PRICES, body.item) && PRICES[body.item];   // the price is ours, never the buyer's
+      if (!price) return { status: 422, body: { error: "Unknown item" } };
+      const { payId } = await ask("/payments", { amount: price });
+      const { lastInsertRowid: id } = db.prepare("insert into orders (item, price, pay_id) values (?, ?, ?)").run(body.item, price, payId);
+      return { status: 201, body: { id: Number(id), price, payId } };
+    },
+    async "GET /orders/:id"({ id }) {
+      const order = db.prepare("select id, item, price, status from orders where id = ?").get(id);
+      return order ? { status: 200, body: order } : { status: 404, body: { error: "Unknown order" } };
+    },
+    async "GET /pay/return/:id"({ id }) {   // the buyer lands here: show the status, never change it
+      return routes["GET /orders/:id"]({ id });
+    },
+    async "POST /webhooks/pay"({ raw, headers }) {
+      const out = handleNotice(db, raw, headers, config.secret);
+      log($__bt[pay] $__{out.status} $__{out.result}$__bt);
+      return { status: out.status, body: { result: out.result } };
+    },
+  };
+
+  const server = http.createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const path = new URL(req.url, "http://shop.test").pathname;
+    const [, base, id] = path.match(/^(.*?)(?:\/(\d+))?$/);
+    const route = routes[$__bt$__{req.method} $__{base}$__{id ? "/:id" : ""}$__bt];
+    let out = { status: 404, body: { error: "Not found" } };
+    try {
+      if (route) out = await route({ raw, id, headers: req.headers, get body() { return JSON.parse(raw); } });
+    } catch (err) {
+      log($__bt[error] $__{req.method} $__{path}: $__{err.message}$__bt);
+      out = err instanceof SyntaxError ? { status: 400, body: { error: "Bad JSON" } } : { status: 502, body: { error: "Try again" } };
+    }
+    res.writeHead(out.status, { "content-type": "application/json" }).end(JSON.stringify(out.body));
+  });
+
+  // a notice can get lost: ask the gateway about every order that is still pending
+  async function reconcile() {
+    let fixed = 0;
+    for (const { pay_id } of db.prepare("select pay_id from orders where status = 'pending'").all()) {
+      const out = settle(db, await ask($__bt/payments/$__{pay_id}$__bt));
+      if (out.result === "completed") fixed += 1;
+    }
+    log($__bt[reconcile] $__{fixed} completed$__bt);
+    return fixed;
+  }
+  return { server, reconcile };
+}
+~~~
+
+~~~js main.mjs
+import { loadConfig } from "./config.mjs";
+import { openDb } from "./db.mjs";
+import { makeServer } from "./server.mjs";
+
+const config = loadConfig(process.env);
+const { server, reconcile } = makeServer({ config, db: openDb(config.dbFile) });
+server.listen(3000, () => console.log("shop on 3000"));
+setInterval(() => reconcile().catch((e) => console.log($__bt[reconcile] $__{e.message}$__bt)), 60_000);
+~~~
+
+**٥. البوابة المزيفة.** بتوقّع زي شركة حقيقية، وبتحتفظ باللي بعتته في [[state.sent]] عشان نعيد إرساله في الاختبار.
+
+~~~js gateway.mjs
+// a fake payment company for the lab: it creates payments, takes the "card", and sends signed notices
+import http from "node:http";
+import crypto from "node:crypto";
+import { sign } from "./src/notices.mjs";
+
+export function makeGateway({ secret, notifyUrl }) {
+  const payments = new Map();
+  const state = { sendNotices: true, sent: [] };
+  const notify = async (payment) => {
+    const raw = JSON.stringify({ eventId: crypto.randomUUID(), ...payment });
+    const time = String(Math.floor(Date.now() / 1000));
+    const headers = { "content-type": "application/json", "x-pay-time": time, "x-pay-signature": sign(raw, time, secret) };
+    state.sent.push({ raw, headers });
+    if (state.sendNotices) await fetch(notifyUrl(), { method: "POST", headers, body: raw });
+  };
+  const server = http.createServer(async (req, res) => {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const reply = (status, body) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
+    const [, , payId, action] = req.url.split("/");
+    if (req.method === "POST" && !payId) {
+      const payment = { payId: $__btP-$__{900 + payments.size + 1}$__bt, amount: JSON.parse(raw).amount, status: "new" };
+      payments.set(payment.payId, payment);
+      return reply(201, payment);
+    }
+    const payment = payments.get(payId);
+    if (!payment) return reply(404, {});
+    if (action === "pay") { payment.status = "paid"; await notify(payment); }
+    reply(200, payment);
+  });
+  return { server, state };
+}
+~~~
+
+**٦. الاختبارات.**
+
+~~~js shop.test.mjs
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { loadConfig } from "../src/config.mjs";
+import { openDb } from "../src/db.mjs";
+import { makeServer } from "../src/server.mjs";
+import { sign } from "../src/notices.mjs";
+import { makeGateway } from "../gateway.mjs";
+
+const SECRET = "lab-pay-secret-0001";
+const listen = (server) => new Promise((ok) => server.listen(0, "127.0.0.1", () => ok($__bthttp://127.0.0.1:$__{server.address().port}$__bt)));
+let shopUrl, payUrl, gateway, shop;
+
+before(async () => {
+  gateway = makeGateway({ secret: SECRET, notifyUrl: () => $__bt$__{shopUrl}/webhooks/pay$__bt });
+  payUrl = await listen(gateway.server);
+  const config = loadConfig({ APP_ENV: "staging", PAY_SECRET: SECRET, PAY_URL: payUrl });
+  shop = makeServer({ config, db: openDb(":memory:"), log() {} });
+  shopUrl = await listen(shop.server);
+});
+after(() => { shop.server.close(); gateway.server.close(); });
+
+const post = async (url, body, headers = {}) => {
+  const res = await fetch(url, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
+  return { status: res.status, ...(await res.json()) };
+};
+const order = (item) => post($__bt$__{shopUrl}/orders$__bt, { item });
+const status = async (id) => (await (await fetch($__bt$__{shopUrl}/orders/$__{id}$__bt)).json()).status;
+const pay = (payId) => post($__bt$__{payUrl}/payments/$__{payId}/pay$__bt, {});
+const signed = (notice, secret = SECRET, time = Math.floor(Date.now() / 1000)) => {
+  const raw = JSON.stringify(notice);
+  return [raw, { "x-pay-time": String(time), "x-pay-signature": sign(raw, String(time), secret) }];
+};
+
+test("paying completes the order", async () => {
+  const { id, payId } = await order("pen");
+  await pay(payId);
+  assert.equal(await status(id), "completed");
+});
+
+test("the return page shows the status and never changes it", async () => {
+  const { id } = await order("camera");
+  await fetch($__bt$__{shopUrl}/pay/return/$__{id}?success=true&status=paid$__bt);
+  assert.equal(await status(id), "pending");
+});
+
+test("a forged, unsigned or old notice is refused because of its signature", async () => {
+  const { id, payId } = await order("camera");
+  const notice = { eventId: "e1", payId, amount: 4000, status: "paid" };
+  const old = Math.floor(Date.now() / 1000) - 3600;
+  for (const [raw, headers] of [signed(notice, "another-secret-000"), [JSON.stringify(notice), {}], signed(notice, SECRET, old)]) {
+    assert.deepEqual(await post($__bt$__{shopUrl}/webhooks/pay$__bt, raw, headers), { status: 401, result: "bad signature" });
+  }
+  assert.equal(await status(id), "pending");
+});
+
+test("a real notice for the pen cannot complete the camera", async () => {
+  const pen = await order("pen"), camera = await order("camera");
+  await pay(pen.payId);
+  const { raw, headers } = gateway.state.sent.at(-1);
+  const moved = raw.replace(pen.payId, camera.payId);
+  assert.equal((await post($__bt$__{shopUrl}/webhooks/pay$__bt, moved, headers)).status, 401);
+  const [cheap, h] = signed({ eventId: "e2", payId: camera.payId, amount: 50, status: "paid" });
+  assert.deepEqual(await post($__bt$__{shopUrl}/webhooks/pay$__bt, cheap, h), { status: 409, result: "amount 50, expected 4000" });
+  assert.equal(await status(camera.id), "pending");
+});
+
+test("the same notice twice is answered twice and counted once", async () => {
+  const { payId } = await order("pen");
+  await pay(payId);
+  const { raw, headers } = gateway.state.sent.at(-1);
+  assert.deepEqual(await post($__bt$__{shopUrl}/webhooks/pay$__bt, raw, headers), { status: 200, result: "repeat: completed" });
+});
+
+test("a lost notice is found by reconcile, and only for paid orders", async () => {
+  gateway.state.sendNotices = false;
+  const paid = await order("pen"), unpaid = await order("camera");
+  await pay(paid.payId);
+  assert.equal(await status(paid.id), "pending");
+  assert.equal(await shop.reconcile(), 1);
+  assert.equal(await status(paid.id), "completed");
+  assert.equal(await status(unpaid.id), "pending");
+  gateway.state.sendNotices = true;
+});
+
+test("the buyer cannot choose the price, and bad input is a 4xx", async () => {
+  assert.equal((await post($__bt$__{shopUrl}/orders$__bt, { item: "camera", price: 1 })).price, 4000);
+  assert.equal((await order("constructor")).status, 422);
+  assert.equal((await post($__bt$__{shopUrl}/orders$__bt, "not json")).status, 400);
+});
+
+test("the shop refuses to start on a wrong name or an empty secret", () => {
+  const good = { APP_ENV: "production", PAY_SECRET: SECRET, PAY_URL: payUrl };
+  assert.throws(() => loadConfig({ ...good, APP_ENV: "prodution" }), /refusing to start/);
+  assert.throws(() => loadConfig({ ...good, PAY_SECRET: "" }), /refusing to start/);
+  assert.ok(loadConfig(good));
+});
+~~~
+
+## الشرح
+
+**التوقيع على النص الخام ومعاه الوقت:** [[sign(raw, time)]]. على النص الخام لأن أي [[JSON.parse]] وإعادة كتابة ممكن تغيّر ترتيب أو مسافات. والوقت جوه التوقيع، فإشعار اتسجّل من ساعة مبينفعش يتبعت النهارده: تغيير الوقت بيكسر التوقيع.
+
+**الطلب بيتجاب بـ [[pay_id]] بتاعنا،** اللي حفظناه وقت إنشاء الدفعة، مش بأي رقم طلب جاي في الإشعار. فدفعة القلم مستحيل توصل لطلب الكاميرا.
+
+**المبلغ بيتقارن بسعرنا،** حتى والتوقيع سليم: دفعة 50 لطلب 4000 بترد 409 والطلب يفضل زي ما هو.
+
+**التكرار:** الشركات بتعيد الإرسال لو ردّك اتأخر. جدول [[notices]] بيرد بنفس النتيجة من غير ما ينفّذ تاني. والتخزين بعد [[settle]] وللردود 200 بس، فإشعار وقع في النص بيتعاد عادي.
+
+**[[reconcile]]:** الإشعار ممكن يضيع (السيرفر كان بيعمل restart). كل دقيقة بنسأل البوابة عن اللي لسه [[pending]]، وبنعدّي من **نفس** [[settle]] بنفس الفحوصات.
+
+**[[Object.hasOwn(PRICES, item)]]:** من غيرها [[PRICES["constructor"]]] بترجّع دالة مش [[undefined]]، والطلب كان هيعدّي بسعر غريب.
+
+## اتأكد إن كل حارس متغطّي
+
+شلنا كل واحد لوحده وشغّلنا الاختبارات:
+
+| اللي اتشال | اللي وقع |
+|---|---|
+| فحص عمر الإشعار | «a forged, unsigned or old notice…» |
+| مقارنة المبلغ | «a real notice for the pen cannot complete the camera» |
+| فحص التوقيع | الاتنين اللي فوق |
+| سطر [[seen]] | «the same notice twice…» |
+
+**ملحوظة على البوابة المزيفة:** هي بتستخدم [[sign]] بتاعتنا، فلو فهمنا قاعدة الشركة غلط الاختبارات هتعدّي. مع شركة حقيقية زوّد اختبار بإشعار متسجّل من بيئة التجربة بتاعتها (درس «401 للسبب الغلط»).
+
+**تشغّله:** محتاج Node 24 (الـ [[node:sqlite]] جواه). [[node --test]] من فولدر المشروع.` },
+        { lvl: 'فكرة', t: R`حارس ليلي على الدوال المفتوحة للزوار`, what: R`كل ليلة، قارن الدوال الـ [[SECURITY DEFINER]] اللي [[anon]] و [[authenticated]] يقدروا ينادوها فعلًا في الداتابيز، بقايمة متفق عليها في الريبو وجنب كل دالة سببها. أي دالة جديدة مش في القايمة توقّع الأمر. من درس «SECURITY DEFINER و anon».`, done: R`دالة مفتوحة بالغلط بتطلع بالاسم والدور و exit 1، ولو السكربت بيبص على داتابيز غلط بيقول كده ومبيقولش «تمام».`, ext: R`شغّله في GitHub Actions على schedule وخليه يفتح issue. وزوّد نفس الفكرة للجداول اللي [[relrowsecurity = false]].`, sol: R`## شكله
+
+معمل فيه ٤ دوال، واحدة منهم اتسابت مفتوحة، وبعدها قفلناها، وبعدها مسحنا دالة قديمة، وفي الآخر شاورنا على داتابيز فاضية:
+
+~~~text sh audit.sh "docker exec -i pg-lab psql -U postgres"
+OPEN and not in allowed.txt:
+anon all_orders()
+authenticated all_orders()
+exit 1
+
+3 callable functions, all agreed
+exit 0
+
+not there any more, clean allowed.txt:
+authenticated close_order(integer)
+2 callable functions, all agreed
+exit 0
+
+0 functions found: wrong database or wrong role names?
+exit 2
+~~~
+
+## الكود
+
+المعمل (على postgres:18 في كونتينر، والدورين معمولين بإيدنا زي اللي في Supabase):
+
+~~~sql lab.sql
+create role anon nologin;
+create role authenticated nologin;
+create table orders (id int primary key, owner text, total int);
+insert into orders values (1, 'sara', 120), (2, 'omar', 900);
+
+create function public_stats() returns bigint language sql security definer set search_path = '' as
+  $$ select count(*) from public.orders $$;
+create function all_orders() returns setof orders language sql security definer as
+  $$ select * from orders $$;
+create function close_order(p int) returns void language sql security definer set search_path = '' as
+  $$ delete from public.orders where id = p $$;
+create function my_helper() returns int language sql as $$ select 1 $$;
+revoke execute on function close_order(int) from public;
+grant execute on function close_order(int) to authenticated;
+~~~
+
+~~~sql audit.sql
+-- every SECURITY DEFINER function in public that a role without login rights can call
+select format('%s %s', r.rolname, p.oid::regprocedure) as line
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+cross join (values ('anon'), ('authenticated')) r (rolname)
+where n.nspname = 'public'
+  and p.prosecdef
+  and has_function_privilege(r.rolname, p.oid, 'execute')
+order by 1;
+~~~
+
+~~~text allowed.txt
+# role  function        why
+anon public_stats()     # the number on the home page
+authenticated public_stats()   # same page, signed in
+authenticated close_order(integer)   # the "delete my order" button
+~~~
+
+~~~bash audit.sh
+#!/bin/sh
+# audit.sh "<psql command>": compare callable SECURITY DEFINER functions with allowed.txt
+set -eu
+psql_cmd=$__{1:?usage: sh audit.sh "<psql command>"}
+found=$(mktemp); allowed=$(mktemp); trap 'rm -f "$found" "$allowed"' EXIT
+$psql_cmd -v ON_ERROR_STOP=1 -At < audit.sql | tr -d '\r' | LC_ALL=C sort > "$found"
+[ -s "$found" ] || { echo "0 functions found: wrong database or wrong role names?"; exit 2; }
+sed 's/#.*//; s/[[:space:]]*$//; /^$/d' allowed.txt | LC_ALL=C sort > "$allowed"
+new=$(LC_ALL=C comm -23 "$found" "$allowed"); gone=$(LC_ALL=C comm -13 "$found" "$allowed")
+[ -z "$gone" ] || printf 'not there any more, clean allowed.txt:\n%s\n' "$gone"
+if [ -n "$new" ]; then printf 'OPEN and not in allowed.txt:\n%s\n' "$new"; exit 1; fi
+echo "$(wc -l < "$found" | tr -d ' ') callable functions, all agreed"
+~~~
+
+~~~bash التشغيل
+docker run -d --rm --name pg-lab -e POSTGRES_PASSWORD=lab postgres:18
+until docker exec pg-lab pg_isready -q -h 127.0.0.1; do sleep 1; done
+docker exec -i pg-lab psql -U postgres -q < lab.sql
+sh audit.sh "docker exec -i pg-lab psql -U postgres"
+docker exec pg-lab psql -U postgres -c "revoke execute on function all_orders() from public;"
+sh audit.sh "docker exec -i pg-lab psql -U postgres"
+docker stop pg-lab
+~~~
+
+## الشرح، وليه التصميم ده
+
+- **بنسأل الداتابيز الحقيقية مش ملفات الـ migrations.** [[has_function_privilege]] بترد بالصلاحية **الفعلية** بعد كل [[grant]] و [[revoke]]، وفيها [[public]] اللي بتيجي لوحدها مع أي دالة جديدة. ده بالظبط اللي بيتنسي.
+- **قايمة مسموح مش قايمة ممنوع.** الدالة الجديدة حالتها الافتراضية «اسأل عنها». والسبب المكتوب جنبها بيخلّي اللي يراجع بعد سنة يعرف يشيلها.
+- **[[my_helper()]] مظهرتش:** مش SECURITY DEFINER، فبتشتغل بصلاحية اللي ناداها، وسياسات الصفوف شغالة عليها.
+- **صفر دوال = exit 2.** غلطة في اسم الداتابيز كانت هتطلّع «كله تمام» كل ليلة. الأداة اللي ملقتش حاجة تفحصها لازم تشتكي.
+- **[[oid::regprocedure]]** بيكتب الدالة بأنواع الـ arguments، لأن [[f(int)]] و [[f(text)]] دالتين بصلاحيتين.
+- [[comm -23]] = اللي في الأول بس، و [[-13]] = اللي في التاني بس. ولازم الاتنين مترتبين بنفس الطريقة، عشان كده [[LC_ALL=C]] في الناحيتين.
+
+**اخترت سكربت shell مش أداة كبيرة** عشان يشتغل على أي [[psql]]: كونتينر، أو سيرفر، أو Supabase بـ connection string، بتغيير argument واحد.` },
+      ],
       items: [
         {
           cmd: "إشعار دفع مزوّر بيعدّي",
