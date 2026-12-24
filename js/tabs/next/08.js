@@ -949,6 +949,34 @@ if (res.ok) router.refresh();`,
           },
           teach: R`## المعمل
 
+الداتابيز هنا ملف [[db.json]] في فولدر المشروع، عشان متحتاجش تسطّب حاجة:
+
+~~~json db.json
+{"page":"https://social.test/old-page","ticket":"confirmed"}
+~~~
+
+~~~ts lib/db.ts
+import { readFile, writeFile } from "node:fs/promises";
+
+const FILE = "db.json";
+export async function read() {
+  return JSON.parse(await readFile(FILE, "utf8"));
+}
+export async function save(change: object) {
+  await writeFile(FILE, JSON.stringify({ ...(await read()), ...change }));
+}
+~~~
+
+~~~ts app/api/settings/route.ts
+import { save } from "@/lib/db";
+
+export async function PUT(req: Request) {
+  const { page } = await req.json();
+  await save({ page });
+  return Response.json({ ok: true });
+}
+~~~
+
 الفوتر في layout، وبيقرا اللينك مع كل طلب:
 
 ~~~tsx app/(site)/layout.tsx
@@ -1076,6 +1104,25 @@ export function SettingsForm() {
 ## الفخ اللي بعده: refresh مش فوري
 
 صفحة «تذكرتي» فيها زرار إلغاء، واستعلامها بياخد ٤ ثواني:
+
+~~~tsx app/(site)/tickets/page.tsx
+import { read } from "@/lib/db";
+import { CancelButton } from "./cancel-button";
+
+export default async function Tickets() {
+  await new Promise((r) => setTimeout(r, 4000)); // استعلام بطيء
+  const { ticket } = await read();
+  return (
+    <main>
+      <h1>تذكرتي</h1>
+      <p id="status">{ticket === "canceled" ? "ملغية" : "مؤكدة"}</p>
+      <CancelButton status={ticket} />
+    </main>
+  );
+}
+~~~
+
+و [[/api/cancel]] زي [[/api/settings]] بالظبط، بس [[POST]] وبيحفظ [[{ ticket: "canceled" }]]. والزرار:
 
 ~~~tsx cancel-button.tsx
 "use client";
