@@ -1832,7 +1832,7 @@ Karim: Ja, dreimal! Können Sie mir bitte helfen? || نعم، ثلاث مرات!
 Berger: Ja, gern. Sagen Sie mir bitte: Was steht auf der Karte? || نعم، بكل سرور. قل لي من فضلك: ماذا كُتب على البطاقة؟
 Karim: Moment … Da steht mein Name, und da steht … „Stadtbibliothek Bonn“. Oh nein! || لحظة … مكتوب اسمي، ومكتوب … «مكتبة مدينة بون». يا إلهي!
 Berger: Herr Hassan, mit dieser Karte bekommen Sie Bücher, aber kein Geld! || يا سيد حسن، بهذه البطاقة تحصل على كتب، لا على نقود!
-Karim: Das ist mir sehr peinlich! Die zwei Karten sind beide blau. || هذا محرج جدًا لي! البطاقتان كلتاهما زرقاوان.
+Karim: Das ist mir sehr peinlich! Beide Karten sind blau. || هذا محرج جدًا لي! كلتا البطاقتين زرقاء.
 ~~~
 
 ~~~quiz Haben Sie das verstanden? (هل فهمت المشكلة؟)
