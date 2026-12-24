@@ -334,12 +334,12 @@ f: Ist das weit?
             { lvl: 'سريع', t: R`**Ergänzen Sie: zum oder zur.** (أكمل) (١) ___ Bahnhof (٢) ___ Post (٣) ___ Kino (٤) ___ Haltestelle (٥) ___ Park (٦) ___ Apotheke`,
               done: R`الست صحيحة`,
               sol: R`~~~de
-zum Bahnhof
-zur Post
-zum Kino
-zur Haltestelle
-zum Park
-zur Apotheke
+zum Bahnhof || (١) إلى محطة القطار
+zur Post || (٢) إلى مكتب البريد
+zum Kino || (٣) إلى السينما
+zur Haltestelle || (٤) إلى محطة الحافلات
+zum Park || (٥) إلى الحديقة العامة
+zur Apotheke || (٦) إلى الصيدلية
 ~~~
 
 **لماذا:** [[zum]] = [[zu dem]] للمذكر ([[der Bahnhof]]، [[der Park]]) والمحايد ([[das Kino]]). [[zur]] = [[zu der]] للمؤنث ([[die Post]]، [[die Haltestelle]]، [[die Apotheke]]).` },
@@ -356,22 +356,22 @@ zur Apotheke
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الخطأ) (١) [[Wie komme ich zu der Post?]] (صحيحة لكنها ثقيلة، اجعلها طبيعية) (٢) [[Wie komme ich zum Haltestelle?]] (٣) [[Gehen Sie gerade und dann links.]] (٤) [[Die Bank ist an die Ecke.]] (٥) [[Ist das weit weg zu Fuß?]] (صحيحة، قلها أقصر)`,
               done: R`الخمس صحيحة وطبيعية`,
               sol: R`~~~de
-Wie komme ich zur Post?
-Wie komme ich zur Haltestelle?
-Gehen Sie geradeaus und dann links.
-Die Bank ist an der Ecke.
-Ist das weit?
+Wie komme ich zur Post? || (١) كيف أصل إلى مكتب البريد؟
+Wie komme ich zur Haltestelle? || (٢) كيف أصل إلى محطة الحافلات؟
+Gehen Sie geradeaus und dann links. || (٣) امشِ إلى الأمام ثم إلى اليسار.
+Die Bank ist an der Ecke. || (٤) البنك عند الزاوية.
+Ist das weit? || (٥) هل هذا بعيد؟
 ~~~
 
 **لماذا:** (١) [[zu der]] تُقال [[zur]] دائمًا تقريبًا. (٢) [[die Haltestelle]] ← [[zur]]. (٣) [[geradeaus]]. (٤) مكان ← Dativ: [[an der Ecke]]. (٥) [[Ist das weit?]] تكفي في الشارع.` },
             { lvl: 'تحدي', t: R`**Beschreiben Sie den Weg.** (أنت من يصف) سألك سائح [[Entschuldigung, wo ist hier der Park?]]. الطريق: إلى الأمام حتى الساحة، ثم يمينًا، ثم الشارع الأول يسارًا، والحديقة على اليسار بجانب المدرسة، وهي على بعد ٨ دقائق مشيًا. اكتب ردك (٥ جمل) بالأمر لـ [[Sie]].`,
               done: R`٥ جمل، والأمر صحيح، و [[bis zum Platz]]، والعدد الترتيبي، و [[neben der Schule]]، والمسافة`,
               sol: R`~~~de
-Gehen Sie geradeaus bis zum Platz.
-Dann gehen Sie nach rechts.
-Nehmen Sie die erste Straße links.
-Der Park ist auf der linken Seite, neben der Schule.
-Das sind ungefähr acht Minuten zu Fuß.
+Gehen Sie geradeaus bis zum Platz. || امشِ إلى الأمام حتى الساحة.
+Dann gehen Sie nach rechts. || ثم اتجه إلى اليمين.
+Nehmen Sie die erste Straße links. || خذ الشارع الأول إلى اليسار.
+Der Park ist auf der linken Seite, neben der Schule. || الحديقة على الجهة اليسرى، بجانب المدرسة.
+Das sind ungefähr acht Minuten zu Fuß. || المسافة نحو ثماني دقائق مشيًا.
 ~~~
 
 **لماذا هكذا:** [[bis zum Platz]] لأن [[der Platz]] مذكر. و [[neben der Schule]] مكان ← Dativ. و [[ungefähr]] = تقريبًا. وإن لم تكن تعرف الطريق: [[Tut mir leid, ich bin nicht von hier.]] (آسف، لست من هنا)، وهي جملة ستسمعها كثيرًا أيضًا.` },
@@ -604,44 +604,44 @@ f: Ich fahre mit der U-Bahn.
             { lvl: 'سريع', t: R`**Ergänzen Sie: mit dem oder mit der.** (أكمل) (١) ___ Zug (٢) ___ Straßenbahn (٣) ___ Taxi (٤) ___ U-Bahn (٥) ___ Flugzeug (٦) ___ S-Bahn`,
               done: R`الست صحيحة`,
               sol: R`~~~de
-mit dem Zug
-mit der Straßenbahn
-mit dem Taxi
-mit der U-Bahn
-mit dem Flugzeug
-mit der S-Bahn
+mit dem Zug || (١) بالقطار
+mit der Straßenbahn || (٢) بالترام
+mit dem Taxi || (٣) بسيارة الأجرة
+mit der U-Bahn || (٤) بالمترو
+mit dem Flugzeug || (٥) بالطائرة
+mit der S-Bahn || (٦) بقطار المدينة
 ~~~
 
 **لماذا:** [[mit]] + Dativ. المذكر ([[der Zug]]) والمحايد ([[das Taxi]]، [[das Flugzeug]]) ← [[dem]]. المؤنث ([[die Straßenbahn]]، [[die U-Bahn]]، [[die S-Bahn]]) ← [[der]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: gehen, fahren oder fliegen.** (أكمل) (١) Ich ___ jeden Tag zu Fuß zum Kurs. (٢) Er ___ mit dem Auto nach Hamburg. (٣) Wir ___ im August nach Ägypten. (بالطائرة) (٤) ___ du mit dem Fahrrad zur Arbeit? (٥) Sie ___ heute mit dem Taxi. (هي)`,
               done: R`الخمس صحيحة، و [[fährt]]/[[fährst]] مع ¨`,
               sol: R`~~~de
-Ich gehe jeden Tag zu Fuß zum Kurs.
-Er fährt mit dem Auto nach Hamburg.
-Wir fliegen im August nach Ägypten.
-Fährst du mit dem Fahrrad zur Arbeit?
-Sie fährt heute mit dem Taxi.
+Ich gehe jeden Tag zu Fuß zum Kurs. || (١) أذهب إلى الدورة كل يوم مشيًا.
+Er fährt mit dem Auto nach Hamburg. || (٢) يسافر إلى هامبورغ بالسيارة.
+Wir fliegen im August nach Ägypten. || (٣) سنسافر إلى مصر بالطائرة في أغسطس.
+Fährst du mit dem Fahrrad zur Arbeit? || (٤) هل تذهب إلى العمل بالدراجة؟
+Sie fährt heute mit dem Taxi. || (٥) هي تذهب اليوم بسيارة الأجرة.
 ~~~
 
 **لماذا:** [[zu Fuß]] ← [[gehen]]. السيارة والدراجة وسيارة الأجرة ← [[fahren]] ([[er fährt]]، [[du fährst]]). وبالطائرة ← [[fliegen]]. ولو كانت [[Sie]] في (٥) بمعنى «هم» أو للمخاطب الرسمي لكانت [[Sie fahren]].` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: dauern oder brauchen.** (أكمل) (١) Wie lange ___ die Fahrt? (٢) Ich ___ eine halbe Stunde zur Arbeit. (٣) Der Flug ___ vier Stunden. (٤) Wie lange ___ du zum Bahnhof?`,
               done: R`الأربع صحيحة`,
               sol: R`~~~de
-Wie lange dauert die Fahrt?
-Ich brauche eine halbe Stunde zur Arbeit.
-Der Flug dauert vier Stunden.
-Wie lange brauchst du zum Bahnhof?
+Wie lange dauert die Fahrt? || (١) كم تستغرق الرحلة؟
+Ich brauche eine halbe Stunde zur Arbeit. || (٢) أحتاج إلى نصف ساعة لأصل إلى العمل.
+Der Flug dauert vier Stunden. || (٣) تستغرق رحلة الطيران أربع ساعات.
+Wie lange brauchst du zum Bahnhof? || (٤) كم تحتاج من الوقت لتصل إلى محطة القطار؟
 ~~~
 
 **لماذا:** [[dauern]] للشيء نفسه (الرحلة، الطيران). و [[brauchen]] للشخص (أنا أحتاج، أنت تحتاج). والمعنى قريب، لكن الفاعل مختلف.` },
             { lvl: 'تحدي', t: R`**Vergleichen Sie.** (قارن بين طريقتين) اكتب ٥ جمل تقارن فيها بين طريقتين تصل بهما إلى العمل أو الدورة: المدة، والسعر، والراحة، وأيهما تختار ولماذا.`,
               done: R`٥ جمل فيها [[mit]] + Dativ صحيحة مرتين، و [[dauert]] أو [[brauche]]، و [[besser]] أو [[lieber]]، وجملة بـ [[aber]]`,
               sol: R`~~~de
-Mit dem Bus brauche ich dreißig Minuten.
-Mit dem Fahrrad dauert es nur zwanzig Minuten.
-Der Bus kostet drei Euro, das Fahrrad nichts.
-Aber im Winter ist es kalt und es regnet oft.
-Im Sommer fahre ich lieber mit dem Fahrrad, im Winter mit dem Bus.
+Mit dem Bus brauche ich dreißig Minuten. || بالحافلة أحتاج إلى ثلاثين دقيقة.
+Mit dem Fahrrad dauert es nur zwanzig Minuten. || بالدراجة يستغرق الطريق عشرين دقيقة فقط.
+Der Bus kostet drei Euro, das Fahrrad nichts. || الحافلة بثلاثة يوروهات، والدراجة لا تكلّف شيئًا.
+Aber im Winter ist es kalt und es regnet oft. || لكن الجو في الشتاء بارد وتمطر كثيرًا.
+Im Sommer fahre ich lieber mit dem Fahrrad, im Winter mit dem Bus. || في الصيف أفضّل أن أذهب بالدراجة، وفي الشتاء بالحافلة.
 ~~~
 
 هذا نموذج للإجابة.
@@ -885,30 +885,30 @@ f: Ist hier noch frei?
             { lvl: 'سريع', t: R`**Lesen Sie die Tafel und antworten Sie.** (اقرأ اللوحة وأجب) في لوحة الدرس (Abfahrt Köln Hbf): (١) Wann fährt der Zug nach Koblenz? (٢) Hat der ICE nach Berlin Verspätung? (٣) Was ist mit der S-Bahn zum Flughafen?`,
               done: R`الإجابات الثلاث صحيحة بجمل كاملة`,
               sol: R`~~~de
-Der Zug nach Koblenz fährt um zehn Uhr fünf.
-Ja, der ICE hat zehn Minuten Verspätung.
-Die S-Bahn zum Flughafen fällt aus.
+Der Zug nach Koblenz fährt um zehn Uhr fünf. || (١) يغادر القطار المتجه إلى كوبلنز في العاشرة وخمس دقائق.
+Ja, der ICE hat zehn Minuten Verspätung. || (٢) نعم، قطار الـ ICE متأخر عشر دقائق.
+Die S-Bahn zum Flughafen fällt aus. || (٣) قطار الـ S-Bahn المتجه إلى المطار ملغى.
 ~~~
 
 **لماذا:** (١) [[10:05 RE 5 Koblenz]]. (٢) [[+10 Min.]] = متأخر ١٠ دقائق. (٣) [[fällt aus]] = لن يغادر. و [[zum Flughafen]]: [[zu dem]] لأن [[der Flughafen]] مذكر.` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie.** (أكمل بالفعل المنفصل) (١) Der Zug ___ um acht Uhr ___. (abfahren) (٢) Wir ___ um zehn Uhr in Bonn ___. (ankommen) (٣) ___ ich in Köln ___? (umsteigen) (٤) Ich ___ an der nächsten Haltestelle ___. (aussteigen)`,
               done: R`الأربع صحيحة، والجزء المنفصل في آخر الجملة`,
               sol: R`~~~de
-Der Zug fährt um acht Uhr ab.
-Wir kommen um zehn Uhr in Bonn an.
-Steige ich in Köln um?
-Ich steige an der nächsten Haltestelle aus.
+Der Zug fährt um acht Uhr ab. || (١) يغادر القطار في الساعة الثامنة.
+Wir kommen um zehn Uhr in Bonn an. || (٢) نصل إلى بون في الساعة العاشرة.
+Steige ich in Köln um? || (٣) هل أغيّر القطار في كولونيا؟
+Ich steige an der nächsten Haltestelle aus. || (٤) أنزل في المحطة القادمة.
 ~~~
 
 **لماذا:** الفعل في المكان الثاني (أو الأول في السؤال)، والجزء ([[ab]]، [[an]]، [[um]]، [[aus]]) في آخر الجملة. وفي الكلام اليومي [[Muss ich in Köln umsteigen?]] أكثر طبيعية من (٣).` },
             { lvl: 'تطبيق', t: R`**Fragen Sie am Schalter.** (اكتب السؤال في الشبّاك) اكتب سؤالًا لكل معلومة: (١) متى القطار التالي إلى ميونخ؟ (٢) كم سعر التذكرة؟ (٣) من أي رصيف؟ (٤) متى أصل؟ (٥) هل يجب أن أغيّر القطار؟`,
               done: R`الأسئلة الخمسة صحيحة، والفعل في مكانه`,
               sol: R`~~~de
-Wann fährt der nächste Zug nach München?
-Was kostet die Fahrkarte?
-Von welchem Gleis fährt der Zug?
-Wann komme ich in München an?
-Muss ich umsteigen?
+Wann fährt der nächste Zug nach München? || (١) متى يغادر القطار التالي إلى ميونخ؟
+Was kostet die Fahrkarte? || (٢) كم سعر التذكرة؟
+Von welchem Gleis fährt der Zug? || (٣) من أي رصيف يغادر القطار؟
+Wann komme ich in München an? || (٤) متى أصل إلى ميونخ؟
+Muss ich umsteigen? || (٥) هل يجب أن أغيّر القطار؟
 ~~~
 
 **لماذا:** [[nach München]] للمدينة. و [[Von welchem Gleis]]: [[welch-]] تأخذ نهاية مثل [[dem]] بعد [[von]]. و [[Wann komme ich … an?]] الفعل منفصل. و [[Muss ich umsteigen?]] مع [[müssen]] يكون الفعل كلمة واحدة في الآخر.` },
@@ -1185,47 +1185,47 @@ f: Wir fahren nach Berlin.
             { lvl: 'سريع', t: R`**Ergänzen Sie: im oder ins? in der oder in die?** (أكمل) (١) Ich gehe ___ Kino. (٢) Ich bin ___ Kino. (٣) Wir fahren ___ Stadt. (٤) Sie wohnt ___ Stadt. (٥) Die Kinder spielen ___ Park. (٦) Wir gehen ___ Park. (in den / im)`,
               done: R`الست صحيحة حسب السؤال (أين أم إلى أين)`,
               sol: R`~~~de
-Ich gehe ins Kino.
-Ich bin im Kino.
-Wir fahren in die Stadt.
-Sie wohnt in der Stadt.
-Die Kinder spielen im Park.
-Wir gehen in den Park.
+Ich gehe ins Kino. || (١) أذهب إلى السينما.
+Ich bin im Kino. || (٢) أنا في السينما.
+Wir fahren in die Stadt. || (٣) نذهب إلى وسط المدينة.
+Sie wohnt in der Stadt. || (٤) هي تسكن في المدينة.
+Die Kinder spielen im Park. || (٥) يلعب الأطفال في الحديقة.
+Wir gehen in den Park. || (٦) نذهب إلى الحديقة.
 ~~~
 
 **لماذا:** [[gehen]] و [[fahren]] حركة ← Akkusativ ([[ins]]، [[in die]]، [[in den]]). و [[sein]] و [[wohnen]] و [[spielen]] بلا حركة نحو مكان ← Dativ ([[im]]، [[in der]]).` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: nach, zu oder in?** (أكمل) (١) Ich fliege ___ Kairo. (٢) Ich gehe ___ meiner Oma. (٣) Wir fahren ___ die Schweiz. (٤) Er geht ___ Arzt. (٥) Sie fährt ___ Italien. (٦) Ich gehe jetzt ___ Hause.`,
               done: R`الست صحيحة، و [[zu]] + Dativ مع الأداة`,
               sol: R`~~~de
-Ich fliege nach Kairo.
-Ich gehe zu meiner Oma.
-Wir fahren in die Schweiz.
-Er geht zum Arzt.
-Sie fährt nach Italien.
-Ich gehe jetzt nach Hause.
+Ich fliege nach Kairo. || (١) سأسافر إلى القاهرة بالطائرة.
+Ich gehe zu meiner Oma. || (٢) أذهب إلى جدتي.
+Wir fahren in die Schweiz. || (٣) نسافر إلى سويسرا.
+Er geht zum Arzt. || (٤) يذهب إلى الطبيب.
+Sie fährt nach Italien. || (٥) هي تسافر إلى إيطاليا.
+Ich gehe jetzt nach Hause. || (٦) أعود إلى البيت الآن.
 ~~~
 
 **لماذا:** المدينة والبلد بلا أداة ← [[nach]]. الشخص ← [[zu]] + Dativ ([[zu meiner Oma]]). البلد الذي له أداة ← [[in die]]. مكان مثل الطبيب ← [[zum]]. و [[nach Hause]] ثابتة.` },
             { lvl: 'تطبيق', t: R`**Antworten Sie.** (أجب بالحرف والحالة الصحيحين) (١) Wo arbeitest du? (مكتب) (٢) Wohin gehst du? (السوبرماركت، إلى الداخل) (٣) Woher kommst du? (من العمل) (٤) Wo ist dein Bruder? (في البيت) (٥) Wohin fahrt ihr im Sommer? (البحر)`,
               done: R`الخمس صحيحة بالحرف والحالة`,
               sol: R`~~~de
-Ich arbeite in einem Büro.
-Ich gehe in den Supermarkt.
-Ich komme von der Arbeit.
-Er ist zu Hause.
-Wir fahren ans Meer.
+Ich arbeite in einem Büro. || (١) أعمل في مكتب.
+Ich gehe in den Supermarkt. || (٢) أذهب إلى السوبرماركت.
+Ich komme von der Arbeit. || (٣) أنا قادم من العمل.
+Er ist zu Hause. || (٤) هو في البيت.
+Wir fahren ans Meer. || (٥) نسافر إلى البحر.
 ~~~
 
 **لماذا:** [[Wo]] ← Dativ ([[in einem Büro]]، و [[im Büro]] صحيحة أيضًا). [[Wohin]] ← Akkusativ ([[in den Supermarkt]]، [[ans Meer]] = [[an das]]). [[Woher]] ← [[von]] + Dativ ([[von der Arbeit]]). و [[zu Hause]] = في البيت، لأن السؤال هنا «أين» ([[Wo]])؛ ولو كان «إلى أين» لكانت [[nach Hause]].` },
             { lvl: 'تحدي', t: R`**Korrigieren Sie.** (صحّح الخطأ واشرح السبب) (١) [[Am Wochenende fahre ich zu Hamburg.]] (٢) [[Ich bin müde, ich gehe zu Hause.]] (٣) [[Meine Kinder sind in die Schule.]] (٤) [[Wir fliegen nach die USA.]] (٥) [[Er kommt von der Türkei.]] (٦) [[Gehst du heute Abend im Restaurant?]]`,
               done: R`الست صحيحة، ولكل واحدة سبب`,
               sol: R`~~~de
-Am Wochenende fahre ich nach Hamburg.
-Ich bin müde, ich gehe nach Hause.
-Meine Kinder sind in der Schule.
-Wir fliegen in die USA.
-Er kommt aus der Türkei.
-Gehst du heute Abend ins Restaurant?
+Am Wochenende fahre ich nach Hamburg. || (١) سأسافر إلى هامبورغ في عطلة نهاية الأسبوع.
+Ich bin müde, ich gehe nach Hause. || (٢) أنا متعب، سأذهب إلى البيت.
+Meine Kinder sind in der Schule. || (٣) أطفالي في المدرسة.
+Wir fliegen in die USA. || (٤) سنسافر إلى أمريكا بالطائرة.
+Er kommt aus der Türkei. || (٥) هو من تركيا.
+Gehst du heute Abend ins Restaurant? || (٦) هل ستذهب إلى المطعم هذا المساء؟
 ~~~
 
 **لماذا:** (١) مدينة ← [[nach]]. (٢) إلى أين ← [[nach Hause]]. (٣) [[sind]] مكان ← Dativ. (٤) [[die USA]] لها أداة (جمع) ← [[in die]]. (٥) بلد ← [[aus]]. (٦) [[gehen]] حركة ← [[ins]].` },
@@ -1532,44 +1532,44 @@ f: Ich brauche ein Doppelzimmer.
             { lvl: 'سريع', t: R`**Wie ist das Wetter? Schreiben Sie.** (اكتب الطقس) (١) ☀️ ٣٠ درجة (٢) 🌧️ ١٢ درجة (٣) ❄️ ٣ درجات تحت الصفر (٤) 💨 ريح شديدة (٥) ☁️ غائم`,
               done: R`الجمل الخمس صحيحة مع [[es]]`,
               sol: R`~~~de
-Die Sonne scheint, und es sind dreißig Grad.
-Es regnet, und es sind zwölf Grad.
-Es schneit. Es ist minus drei Grad.
-Es ist sehr windig.
-Es ist bewölkt.
+Die Sonne scheint, und es sind dreißig Grad. || (١) الشمس مشرقة، والحرارة ٣٠ درجة.
+Es regnet, und es sind zwölf Grad. || (٢) إنها تمطر، والحرارة ١٢ درجة.
+Es schneit. Es ist minus drei Grad. || (٣) إنها تُثلج. الحرارة ٣ درجات تحت الصفر.
+Es ist sehr windig. || (٤) الريح شديدة جدًا.
+Es ist bewölkt. || (٥) الجو غائم.
 ~~~
 
 **لماذا:** الطقس غالبًا مع [[es]]. و [[Es sind … Grad]] مع الدرجات (وستسمع أيضًا [[Es ist … Grad]])، و [[minus drei Grad]] لما تحت الصفر. وفي [[Die Sonne scheint]] الفاعل هو الشمس نفسها.` },
             { lvl: 'تطبيق', t: R`**Reservieren Sie ein Zimmer.** (احجز غرفة) اكتب ٥ جمل أو أسئلة للفندق: غرفة لشخصين، من ٣ إلى ٦ يونيو، مع الإفطار، والسعر، وموعد الإفطار.`,
               done: R`٥ جمل، فيها [[vom dritten bis zum sechsten Juni]] و [[pro Nacht]] و [[mit Frühstück]]`,
               sol: R`~~~de
-Haben Sie ein Doppelzimmer frei?
-Vom dritten bis zum sechsten Juni, bitte.
-Mit Frühstück, bitte.
-Was kostet das Zimmer pro Nacht?
-Wann gibt es Frühstück?
+Haben Sie ein Doppelzimmer frei? || هل لديكم غرفة شاغرة لشخصين؟
+Vom dritten bis zum sechsten Juni, bitte. || من الثالث إلى السادس من يونيو من فضلك.
+Mit Frühstück, bitte. || مع الإفطار من فضلك.
+Was kostet das Zimmer pro Nacht? || كم سعر الغرفة في الليلة؟
+Wann gibt es Frühstück? || متى الإفطار؟
 ~~~
 
 **لماذا:** [[vom dritten bis zum sechsten Juni]]: العدد الترتيبي بعد [[vom]]/[[zum]] يأخذ [[-en]] (Dativ). ومن ٣ إلى ٦ = ٣ ليالٍ ([[drei Nächte]]). و [[Wann gibt es Frühstück?]] = متى الإفطار؟` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: Mir ist oder Es ist?** (أكمل) (١) ___ kalt. Mach bitte das Fenster zu! (أنا) (٢) Heute ___ sehr heiß. (الجو) (٣) ___ warm, ich trinke Wasser. (أنا) (٤) Im Winter ___ oft minus zehn Grad. (الجو)`,
               done: R`الأربع صحيحة`,
               sol: R`~~~de
-Mir ist kalt. Mach bitte das Fenster zu!
-Heute ist es sehr heiß.
-Mir ist warm, ich trinke Wasser.
-Im Winter ist es oft minus zehn Grad.
+Mir ist kalt. Mach bitte das Fenster zu! || (١) أشعر بالبرد. أغلق النافذة من فضلك!
+Heute ist es sehr heiß. || (٢) الجو اليوم حار جدًا.
+Mir ist warm, ich trinke Wasser. || (٣) أشعر بالحر، سأشرب ماءً.
+Im Winter ist es oft minus zehn Grad. || (٤) في الشتاء كثيرًا ما تكون الحرارة ١٠ درجات تحت الصفر.
 ~~~
 
 **لماذا:** إحساسك أنت ← [[Mir ist …]] (Dativ). والجو ← [[Es ist …]]. وحين تبدأ الجملة بـ [[Heute]] أو [[Im Winter]] يأتي [[ist]] في المكان الثاني و [[es]] بعده.` },
             { lvl: 'تحدي', t: R`**Schreiben Sie über Ihren Urlaub.** (اكتب عن إجازتك الماضية) اكتب ٦ جمل عن آخر إجازة: أين كنت، وكيف ذهبت، وأين أقمت، وكيف كان الطقس، وماذا فعلت (Perfekt مرتين)، وهل أعجبتك.`,
               done: R`٦ جمل فيها [[war]] للمكان والطقس، و Perfekt مرتين (واحدة على الأقل مع [[sein]])، و [[mit]] + Dativ`,
               sol: R`~~~de
-Im August war ich in Hurghada.
-Ich bin mit dem Bus von Kairo gefahren.
-Ich habe in einem Hotel direkt am Meer gewohnt.
-Das Wetter war sehr heiß, über fünfunddreißig Grad.
-Ich bin jeden Tag geschwommen und habe viel Fisch gegessen.
-Der Urlaub war super, aber zu kurz!
+Im August war ich in Hurghada. || في أغسطس كنت في الغردقة.
+Ich bin mit dem Bus von Kairo gefahren. || سافرت من القاهرة بالحافلة.
+Ich habe in einem Hotel direkt am Meer gewohnt. || أقمت في فندق على البحر مباشرة.
+Das Wetter war sehr heiß, über fünfunddreißig Grad. || كان الطقس حارًّا جدًا، أكثر من ٣٥ درجة.
+Ich bin jeden Tag geschwommen und habe viel Fisch gegessen. || سبحت كل يوم وأكلت سمكًا كثيرًا.
+Der Urlaub war super, aber zu kurz! || كانت الإجازة رائعة، لكنها أقصر من اللازم!
 ~~~
 
 هذا نموذج للإجابة.
@@ -1840,25 +1840,25 @@ f: Ich trinke am liebsten Tee.
             { lvl: 'سريع', t: R`**Ergänzen Sie die Tabelle.** (اكتب «أكثر» و«الأكثر») (١) klein (٢) alt (٣) groß (٤) gut (٥) viel (٦) kalt (٧) teuer (٨) gern`,
               done: R`الثمانية صحيحة، مع النقطتين في alt و groß و kalt، والشاذة gut و viel و gern، و teurer بلا e`,
               sol: R`~~~text
-klein   kleiner   am kleinsten
-alt     älter     am ältesten
-groß    größer    am größten
-gut     besser    am besten
-viel    mehr      am meisten
-kalt    kälter    am kältesten
-teuer   teurer    am teuersten
-gern    lieber    am liebsten
+klein   kleiner   am kleinsten   (١) صغير
+alt     älter     am ältesten    (٢) قديم، كبير في السن
+groß    größer    am größten     (٣) كبير
+gut     besser    am besten      (٤) جيد
+viel    mehr      am meisten     (٥) كثير
+kalt    kälter    am kältesten   (٦) بارد
+teuer   teurer    am teuersten   (٧) غالٍ
+gern    lieber    am liebsten    (٨) بكل سرور (يحبّ)
 ~~~
 
 **لماذا:** [[klein]] عادية. [[alt]] و [[groß]] و [[kalt]] قصيرة وفيها a/o ← النقطتان. و [[ältesten]] و [[kältesten]] بـ [[-esten]] لأنهما تنتهيان بـ t. و [[größten]] تنتهي بـ ß ولا تحتاج e زائدة (هذا أشهر استثناء). و [[gut]] و [[viel]] و [[gern]] شاذة. و [[teuer]] تسقط منها e: [[teurer]] لا «teuerer».` },
             { lvl: 'سريع', t: R`**Ergänzen Sie: als oder wie?** (أكمل) (١) Kairo ist größer ___ Alexandria. (٢) Mein Handy ist so alt ___ dein Handy. (٣) Ich bin nicht so groß ___ mein Vater. (٤) Tee trinke ich lieber ___ Kaffee. (٥) Heute ist es wärmer ___ gestern.`,
               done: R`الخمس صحيحة: als بعد -er (١، ٤، ٥) و wie بعد so (٢، ٣)`,
               sol: R`~~~de
-Kairo ist größer als Alexandria.
-Mein Handy ist so alt wie dein Handy.
-Ich bin nicht so groß wie mein Vater.
-Tee trinke ich lieber als Kaffee.
-Heute ist es wärmer als gestern.
+Kairo ist größer als Alexandria. || (١) القاهرة أكبر من الإسكندرية.
+Mein Handy ist so alt wie dein Handy. || (٢) هاتفي قديم مثل هاتفك.
+Ich bin nicht so groß wie mein Vater. || (٣) لست طويلًا مثل أبي.
+Tee trinke ich lieber als Kaffee. || (٤) أفضّل الشاي على القهوة.
+Heute ist es wärmer als gestern. || (٥) الجو اليوم أدفأ من أمس.
 ~~~
 
 **لماذا:** القاعدة الوحيدة: إذا وُجدت [[-er]] (أو [[lieber]]) ← [[als]]. وإذا وُجدت [[so]] ← [[wie]]. وفي (٤) [[lieber]] هي درجة «أكثر» من [[gern]]، فتأتي معها [[als]] أيضًا.` },
@@ -1880,12 +1880,12 @@ Der Zug ist billiger als das Auto. || القطار أرخص من السيارة.
             { lvl: 'تطبيق', t: R`**Korrigieren Sie.** (صحّح الأخطاء) (١) Mein Bruder ist mehr alt als ich. (٢) Der Bus ist billiger wie der Zug. (٣) Berlin ist am größte. (٤) Ich bin so groß als du. (٥) Das Essen hier ist guter als zu Hause. (٦) Sie ist jünger als mich.`,
               done: R`صُحّحت الست، ومع كل واحدة سبب بالعربية`,
               sol: R`~~~de
-Mein Bruder ist älter als ich.
-Der Bus ist billiger als der Zug.
-Berlin ist am größten.
-Ich bin so groß wie du.
-Das Essen hier ist besser als zu Hause.
-Sie ist jünger als ich.
+Mein Bruder ist älter als ich. || (١) أخي أكبر مني سنًّا.
+Der Bus ist billiger als der Zug. || (٢) الحافلة أرخص من القطار.
+Berlin ist am größten. || (٣) برلين هي الأكبر.
+Ich bin so groß wie du. || (٤) أنا طويل مثلك.
+Das Essen hier ist besser als zu Hause. || (٥) الأكل هنا أفضل من الأكل في البيت.
+Sie ist jünger als ich. || (٦) هي أصغر مني سنًّا.
 ~~~
 
 **لماذا:** (١) لا [[mehr]] قبل الصفة، و [[alt]] ← [[älter]]. (٢) بعد [[-er]] ← [[als]]. (٣) [[am]] + [[-sten]]: [[am größten]]. (٤) بعد [[so]] ← [[wie]]. (٥) [[gut]] شاذة ← [[besser]]. (٦) بعد [[als]] يبقى الضمير فاعلًا ← [[ich]].` },
@@ -2062,11 +2062,11 @@ m: Wegen eines Unfalls fährt die Straßenbahn Linie drei heute nicht. Bitte neh
             { lvl: 'تطبيق', t: R`**Füllen Sie das Formular aus.** (املأ الاستمارة) [[Karim Hassan, 28 Jahre, möchte eine Monatskarte für den Bus kaufen. Er wohnt in der Lindenstraße 7 in 50667 Köln. Die Karte soll ab dem 1. März gelten. Er ist Student. Seine E-Mail ist k.hassan@example.com.]] املأ: (١) Adresse (٢) Gültig ab (٣) Ermäßigung (تخفيض): ☐ Student ☐ Rentner ☐ keine (٤) E-Mail (٥) Alter`,
               done: R`الخانات الخمس صحيحة، والمعلومة وحدها بلا جمل`,
               sol: R`~~~text Monatskarte · Antrag
-Adresse:      Lindenstraße 7, 50667 Köln
-Gültig ab:    01.03.
-Ermäßigung:   ☒ Student
-E-Mail:       k.hassan@example.com
-Alter:        28
+Adresse:      Lindenstraße 7, 50667 Köln   العنوان
+Gültig ab:    01.03.                       صالحة ابتداءً من ١ مارس
+Ermäßigung:   ☒ Student                    تخفيض: طالب جامعي
+E-Mail:       k.hassan@example.com         البريد الإلكتروني
+Alter:        28                           العمر
 ~~~
 
 **لماذا:** [[gültig ab]] = صالحة ابتداءً من. و [[Ermäßigung]] = تخفيض، وللطالب تخفيض. والعنوان في ألمانيا: الشارع ورقم البيت، ثم الرمز البريدي والمدينة. أما [[eine Monatskarte für den Bus]] فهي موضوع الاستمارة نفسه، وليست لها خانة.` },
