@@ -704,6 +704,131 @@ curl -X POST http://localhost:3000/api/users -H "Content-Type: application/json"
 
 > على الماك curl موجود بنفس الـ flags (من الـ man page). وعلى ويندوز 11 فيه [[C:\WINDOWS\system32\curl.exe]]، بس في Windows PowerShell 5.1 كلمة [[curl]] لوحدها alias لـ [[Invoke-WebRequest]] (جربناها: [[(Get-Alias curl).Definition]] طلّع [[Invoke-WebRequest]])، فاكتب [[curl.exe]]. في PowerShell 7 الـ alias ده مش موجود.
 
+## flags تانية
+
+السيرفر هنا برنامج python صغير على نفس الـ container (اسمه [[api.lab]]) بيرد بالطلب اللي وصله: الـ method والمسار والـ headers المهمة والـ body، فتشوف كل flag غيّر إيه في الطلب. وعلى بورت 8443 نفس السيرفر بـ HTTPS بشهادة self-signed:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، curl 8.5.0، كيوزر ali)
+ali@lab:~/x$ curl -s http://api.lab/hello
+GET /hello
+Host: api.lab
+Accept: */*
+ali@lab:~/x$ curl -v http://api.lab/hello 2>&1 | grep -E "^[*<>] (Connected|GET|Host|HTTP|Content-Length)"
+* Connected to api.lab (127.0.0.1) port 80
+> GET /hello HTTP/1.1
+> Host: api.lab
+< HTTP/1.1 200 OK
+< Content-Length: 37
+ali@lab:~/x$ curl -s -G -d q=bash -d page=2 http://api.lab/search
+GET /search?q=bash&page=2
+Host: api.lab
+Accept: */*
+ali@lab:~/x$ curl -s -G --data-urlencode "q=cats & dogs" http://api.lab/search
+GET /search?q=cats+%26+dogs
+Host: api.lab
+Accept: */*
+ali@lab:~/x$ curl -s -d "note=a+b&c" http://api.lab/save; curl -s --data-urlencode "note=a+b&c" http://api.lab/save
+POST /save
+Host: api.lab
+Content-Type: application/x-www-form-urlencoded
+Accept: */*
+body: note=a+b&c
+POST /save
+Host: api.lab
+Content-Type: application/x-www-form-urlencoded
+Accept: */*
+body: note=a%2Bb%26c
+ali@lab:~/x$ curl -s --json "{\"name\":\"ali\"}" http://api.lab/users
+POST /users
+Host: api.lab
+Content-Type: application/json
+Accept: application/json
+body: {"name":"ali"}
+ali@lab:~/x$ echo "id,name" > users.csv; curl -s -F "file=@users.csv" -F "kind=import" http://api.lab/upload | tr -d "\r" | grep -v "^Host\|^Accept"
+POST /upload
+Content-Type: multipart/form-data; boundary=------------------------au4yii2S4SXWIDRBrVYNSp
+body: --------------------------au4yii2S4SXWIDRBrVYNSp
+Content-Disposition: form-data; name="file"; filename="users.csv"
+Content-Type: application/octet-stream
+
+id,name
+
+--------------------------au4yii2S4SXWIDRBrVYNSp
+Content-Disposition: form-data; name="kind"
+
+import
+--------------------------...
+ali@lab:~/x$ curl -s -c jar.txt http://api.lab/login > /dev/null; grep session jar.txt | cut -f6,7
+session	abc123
+ali@lab:~/x$ curl -s -b jar.txt http://api.lab/profile
+GET /profile
+Host: api.lab
+Cookie: session=abc123
+Accept: */*
+ali@lab:~/x$ curl -s -b "theme=dark" http://api.lab/profile | grep Cookie
+Cookie: theme=dark
+ali@lab:~/x$ curl -s -e "https://shop.lab/cart" http://api.lab/checkout | grep Referer
+Referer: https://shop.lab/cart
+ali@lab:~/x$ curl -s http://api.lab/gz/page | head -3; curl -s -H "Accept-Encoding: gzip" http://api.lab/gz/page | head -c 20 | od -c | head -1
+GET /gz/page
+Host: api.lab
+Accept: */*
+0000000 037 213  \b  \0 374 351   ,   k 002 377   s   w  \r   Q 320   O
+ali@lab:~/x$ curl -s --compressed http://api.lab/gz/page | head -3
+GET /gz/page
+Host: api.lab
+Accept: */*
+ali@lab:~/x$ curl -s https://api.lab:8443/secure; echo "exit=$?"
+exit=60
+ali@lab:~/x$ curl -sS https://api.lab:8443/secure 2>&1 | head -1
+curl: (60) SSL certificate problem: self-signed certificate
+ali@lab:~/x$ curl -s -k https://api.lab:8443/secure
+GET /secure
+Host: api.lab:8443
+Accept: */*
+ali@lab:~/x$ curl -s -x http://api.lab:80 http://inside.invalid/page
+GET http://inside.invalid/page
+Host: inside.invalid
+Accept: */*
+ali@lab:~/x$ time curl -s http://api.lab/slow1 http://api.lab/slow2 | grep GET
+GET /slow1
+GET /slow2
+
+real	0m2.113s
+user	0m0.013s
+sys	0m0.055s
+ali@lab:~/x$ time curl -s -Z --parallel-immediate http://api.lab/slow1 http://api.lab/slow2 | grep GET
+GET /slow1
+GET /slow2
+
+real	0m1.016s
+user	0m0.004s
+sys	0m0.014s
+ali@lab:~/x$ time curl -sS --connect-timeout 2 http://192.0.2.1/; echo "exit=$?"
+curl: (28) Failed to connect to 192.0.2.1 port 80 after 2002 ms: Timeout was reached
+
+real	0m2.014s
+user	0m0.003s
+sys	0m0.011s
+exit=28
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[curl -v]] | verbose: يطبع الاتصال ([[*]])، والطلب اللي راح ([[>]])، والرد ([[<]]) على الـ stderr. أول حاجة تعملها لما طلب مش شغال |
+| [[curl -G -d q=bash -d page=2]] | [[-d]] لوحده بيعمل POST؛ [[-G]] يحوّله GET ويحط البيانات في الرابط ([[?q=bash&page=2]]) |
+| [[curl --data-urlencode "q=cats & dogs"]] | يعمل encode للقيمة: المسافة [[+]] و [[&]] بقت [[%26]]. مع [[-d]] العادي [[a+b&c]] راحت زي ما هي فالسيرفر هيفهم [[+]] مسافة و [[&c]] حقل تاني |
+| [[curl --json '{"name":"ali"}']] | POST بـ JSON في سطر: بيحط [[Content-Type: application/json]] و [[Accept: application/json]] لوحده (curl 7.82+) |
+| [[curl -F "file=@users.csv" -F "kind=import"]] | form زي فورم رفع ملف في المتصفح ([[multipart/form-data]]): الـ [[@]] = ارفع محتوى الملف، والحقل التاني نص عادي |
+| [[curl -c jar.txt]] | cookie jar: يحفظ الكوكيز اللي السيرفر بعتها ([[Set-Cookie]]) في ملف |
+| [[curl -b jar.txt]] | يبعت الكوكيز من الملف، فالسيرفر شايفك «عامل login». و [[-b "theme=dark"]] يبعت كوكي تكتبها بإيدك |
+| [[curl -e "https://shop.lab/cart"]] | referer: يقول للسيرفر «جاي من الصفحة دي». سيرفرات بترفض طلبات من غيره (أو بترجع 403) |
+| [[curl --compressed]] | يطلب الرد مضغوط ويفكه لوحده. لو طلبت gzip بـ [[-H]] بس هتاخد bytes مضغوطة ([[037 213]] = بداية أي ملف gzip) |
+| [[curl -k]] | insecure: يكمّل مع شهادة HTTPS مش موثوقة. من غيره exit 60 و [[self-signed certificate]]. للتجربة على سيرفرك بس، **مش** حل لمشكلة شهادة في production |
+| [[curl -x http://api.lab:80]] | proxy: الطلب يروح للبروكسي، والبروكسي هو اللي يوصّل. السيرفر استلم الرابط كامل ([[GET http://inside.invalid/page]]) وده شكل الطلب لما بيعدي على proxy |
+| [[curl -Z --parallel-immediate]] | يجيب الروابط مع بعض: طلبين كل واحد ثانية خلصوا في 1.0 ثانية بدل 2.0. [[--parallel-immediate]] يفتح الاتصالات فورًا بدل ما يستنى يشوف هل ينفع يستخدم اتصال واحد |
+| [[curl --connect-timeout 2]] | أقصى وقت لفتح الاتصال بس. [[192.0.2.1]] مبيردش فوقف بعد 2002ms و exit 28. من غيره ممكن يستنى دقيقتين في سكربت |
+
 ## الخلاصة
 
 [[curl URL]] = GET. [[-I]] تشوف الـ status والتحويل، و [[-L]] تمشي وراه، و [[-X]] و [[-H]] و [[-d]] تبني الطلب، و [[-o]] تحفظ.`,
@@ -1438,6 +1563,92 @@ port 22
 |---|---|
 | الماك | نفس الأوامر والملفات بالظبط (OpenSSH جاي معاه، من الـ docs) |
 | ويندوز 10 و 11 | [[ssh]] و [[ssh-keygen]] موجودين في PowerShell، والملفات في [[C:\Users\اسمك\.ssh]]. بس مفيش [[ssh-copy-id]]: انسخ محتوى [[.pub]] لآخر [[authorized_keys]] على السيرفر بإيدك |
+
+## flags تانية
+
+المعمل 3 containers: [[client]] (إنت)، و [[jump]] عليه sshd وشايف الشبكتين، و [[target]] عليه sshd وسيرفر ويب داخلي ومش باين غير من [[jump]]. المفتاح [[~/.ssh/lab_key]] متسجل على الاتنين:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (3 containers أوبونتو 24.04، OpenSSH 9.6، كيوزر ali على client)
+ali@client:~$ ssh -o StrictHostKeyChecking=accept-new jump hostname; echo "exit=$?"
+Warning: Permanently added 'jump' (ED25519) to the list of known hosts.
+Permission denied, please try again.
+Permission denied, please try again.
+ali@jump: Permission denied (publickey,password).
+exit=255
+ali@client:~$ ssh -i ~/.ssh/lab_key jump hostname
+jump
+ali@client:~$ ssh -o UserKnownHostsFile=/tmp/kh2 -o StrictHostKeyChecking=accept-new -i ~/.ssh/lab_key jump hostname
+Warning: Permanently added 'jump' (ED25519) to the list of known hosts.
+jump
+ali@client:~$ rm -f /tmp/kh2; ssh -q -o UserKnownHostsFile=/tmp/kh2 -o StrictHostKeyChecking=accept-new -i ~/.ssh/lab_key jump hostname
+jump
+ali@client:~$ ssh -i ~/.ssh/lab_key -l ali jump whoami
+ali
+ali@client:~$ printf "Host j\n  HostName jump\n  User ali\n  IdentityFile ~/.ssh/lab_key\n" > lab_config; ssh -F lab_config j hostname
+jump
+ali@client:~$ ssh -v -F lab_config j true 2>&1 | grep -E "Reading configuration|Offering public key|Authenticated to"
+debug1: Reading configuration data lab_config
+debug1: Offering public key: /home/ali/.ssh/lab_key ED25519 SHA256:9TgsvtlBeI7rbyKBXlnxS5T8303y/NPiRy8mpCXUjjI explicit
+Authenticated to jump ([10.20.1.20]:22) using "publickey".
+ali@client:~$ time ssh -o ConnectTimeout=2 -i ~/.ssh/lab_key 10.20.2.30 hostname; echo "exit=$?"
+ssh: connect to host 10.20.2.30 port 22: Connection timed out
+
+real	0m2.008s
+user	0m0.000s
+sys	0m0.005s
+exit=255
+ali@client:~$ cp lab_config ~/.ssh/config; ssh -J j -o StrictHostKeyChecking=accept-new -i ~/.ssh/lab_key target hostname
+Warning: Permanently added 'target' (ED25519) to the list of known hosts.
+target
+ali@client:~$ ssh j tty; ssh -t j tty; ssh -tt j tty
+not a tty
+Pseudo-terminal will not be allocated because stdin is not a terminal.
+not a tty
+/dev/pts/0
+Connection to jump closed.
+ali@client:~$ ssh -T j "echo no tty: \$(tty)"
+no tty: not a tty
+ali@client:~$ ssh -v -C j true 2>&1 | grep -i "compression"
+debug1: kex: server->client cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: zlib@openssh.com
+debug1: kex: client->server cipher: chacha20-poly1305@openssh.com MAC: <implicit> compression: zlib@openssh.com
+debug1: Enabling compression.
+ali@client:~$ ssh -f -N -D 1080 j; sleep 0.5; curl -s --max-time 3 http://target/; echo "direct: exit=$?"; curl -s --socks5-hostname localhost:1080 http://target/
+direct: exit=28
+internal page on target
+ali@client:~$ ssh -f -N -R 9000:localhost:8000 j; sleep 0.5; ssh j "curl -s localhost:9000"
+page served on client:8000
+ali@client:~$ ssh j "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new target hostname"; echo "exit=$?"
+Warning: Permanently added 'target' (ED25519) to the list of known hosts.
+ali@target: Permission denied (publickey,password).
+exit=255
+ali@client:~$ eval "$(ssh-agent -s)" > /dev/null; ssh-add -q ~/.ssh/lab_key; ssh -A j "ssh-add -l | cut -d\" \" -f3; ssh -o StrictHostKeyChecking=accept-new target hostname"
+ali@client
+target
+ali@client:~$ ssh j "ssh-add -l"; echo "exit=$?"
+Could not open a connection to your authentication agent.
+exit=2
+ali@client:~$ ssh -X j "echo DISPLAY=\$DISPLAY"
+DISPLAY=
+ali@client:~$ pkill -u ali -f "ssh -f -N"; ssh-agent -k > /dev/null
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[ssh -o StrictHostKeyChecking=accept-new]] | [[-o]] أي إعداد من [[ssh_config]] في سطر الأمر. ده بالذات يقبل مفتاح السيرفر أول مرة من غير سؤال (ويرفض لو اتغير بعد كده). من غير [[-i]] ssh جرّب مفاتيحه الافتراضية بس وبعدين باسورد، فـ [[Permission denied]] و exit 255 |
+| [[ssh -i ~/.ssh/lab_key]] | identity: استخدم المفتاح ده. لازم لما المفتاح مش باسم افتراضي ([[id_ed25519]]) |
+| [[ssh -q]] | quiet: يسكّت التحذيرات زي [[Permanently added]]: نفس الأمر من غير [[-q]] طبعها، وبـ [[-q]] لأ. مفيد في السكربتات |
+| [[ssh -l ali jump]] | login name: زي [[ali@jump]] |
+| [[ssh -F lab_config j]] | ملف إعدادات تاني بدل [[~/.ssh/config]]: [[j]] اسم مختصر فيه السيرفر واليوزر والمفتاح |
+| [[ssh -v]] | debug: بيقرا أنهي config، وبيجرب أنهي مفتاح، ودخل بإيه. أول حاجة لما الدخول يفشل. [[-vvv]] أكتر |
+| [[ssh -o ConnectTimeout=2]] | أقصى وقت للاتصال: [[target]] مش واصل من client مباشرة فوقف بعد ثانيتين بدل دقيقتين |
+| [[ssh -J j target]] | jump: ادخل [[target]] **من خلال** [[j]] في أمر واحد. الاتصال مشفّر لحد target، والمفتاح بيفضل على جهازك |
+| [[ssh -t]] و [[ssh -tt]] | يطلب terminal على السيرفر (محتاجه لبرامج تفاعلية زي [[top]] و [[sudo]] اللي بيسأل باسورد). من غير terminal [[tty]] قال [[not a tty]]؛ [[-t]] رفض لأن الـ stdin هنا مش terminal، و [[-tt]] أجبره ([[/dev/pts/0]]) |
+| [[ssh -T]] | العكس: من غير terminal أبدًا. للأوامر في السكربتات ولـ [[git]] على ssh |
+| [[ssh -C]] | compression: يضغط البيانات ([[zlib@openssh.com]] و [[Enabling compression]]). مفيد على نت بطيء ونصوص كتير، ومالوش لازمة على شبكة سريعة |
+| [[ssh -f -N -D 1080 j]] | SOCKS proxy على جهازك: أي برنامج يبعت من خلاله بيطلع من [[j]]. [[curl]] مباشر لـ [[target]] فشل (exit 28: الاسم مش معروف عند client أصلًا)، ومن خلال البروكسي جاب الصفحة الداخلية. [[--socks5-hostname]] = الاسم يتحل عند [[j]]. و [[-f]] خلفية، و [[-N]] من غير أوامر |
+| [[ssh -f -N -R 9000:localhost:8000 j]] | remote forward، عكس [[-L]]: بورت 9000 **على السيرفر** يوصل لبورت 8000 **على جهازك**. [[curl localhost:9000]] على jump جاب صفحة client. تعرض شغلك المحلي لسيرفر |
+| [[ssh -A j]] | agent forwarding: السيرفر يستخدم مفاتيحك اللي في [[ssh-agent]] عندك من غير ما المفتاح يتنسخ له. من jump لوحده target رفض ([[Permission denied]])، وبـ [[-A]] دخل. من غيره [[ssh-add -l]] على jump: [[Could not open a connection]]. استخدمه مع سيرفرات تثق فيها بس: root عليها يقدر يستخدم الـ agent بتاعك وإنت متصل |
+| [[ssh -X j]] | يشغّل برامج بشاشة (X11) على السيرفر وتظهر عندك. هنا [[DISPLAY]] فاضي لأن client نفسه مفيهوش شاشة؛ على desktop عليه X بيبقى زي [[localhost:10.0]] (من الدليل) |
 
 ## الخلاصة
 

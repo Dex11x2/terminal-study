@@ -2065,9 +2065,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|curl": {
-  "hash": "3e59213419ed",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "6150f3b978c7",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g9 curl lab (local echo server, self-signed TLS)"
  },
  "bash|curl -w '%{http_code}'": {
   "hash": "5ab80f315757",
@@ -2600,9 +2600,9 @@
   "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
  },
  "bash|ssh": {
-  "hash": "b749fe3b3c0b",
-  "date": "2026-12-23",
-  "on": "ubuntu:24.04 systemd container: sshd + 2nd user deploy as lab-web, rsync 3.2.8, lsof, curl to example.com; Windows ping from docs"
+  "hash": "ddf44a02a3f6",
+  "date": "2026-12-24",
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g9 curl lab (local echo server, self-signed TLS) + 3-container ssh lab (client/jump/target)"
  },
  "bash|ssh -L": {
   "hash": "35af90b9e550",
