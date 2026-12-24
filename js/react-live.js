@@ -46,7 +46,8 @@ function rxFrame(msg){
     ':where(label){display:inline-block;margin-block-end:6px}:where(code,pre){font-family:Consolas,Menlo,monospace;direction:ltr;unicode-bidi:isolate}'+
     ':where(th,td){border:1px solid #dce2ec;padding:6px 10px;text-align:start}:where(table){border-collapse:collapse}'+
     ':where(:focus-visible){outline:3px solid #1450c8;outline-offset:2px}';
-  document.head.append(base);
+  // a project's box draws what the reader's own Vite project will: an empty index.css, and nothing that isn't in the solution
+  if (!msg.bare) document.head.append(base);
   const wait = document.getElementById('rx-wait');
   if (wait) wait.remove();
   if (msg.note){ document.body.append(make('p', 'margin:0;color:#4f5b6e', msg.note)); send({ready: 1, h: size()}); return; }
@@ -460,7 +461,7 @@ async function rxPayload(o, extra){
 }
 // a whole page that needs nobody to feed it (the project's final look in its own tab)
 async function rxDoc(o){
-  const m = await rxPayload(o, {id: 1, focus: true});
+  const m = await rxPayload(o, {id: 1, focus: true, bare: true});
   return RX_STUB.replace(/<script>[\s\S]*<\/script>/, () => '<script>'+rxBoot()+'\nrxFrame('+JSON.stringify(m).replace(/</g, '\\u003c')+')<\/script>');
 }
 let rxN = 0;
@@ -468,7 +469,7 @@ const rxOf = f => { if (f.rxCfg) return f.rxCfg; const wk = f.closest('.work'), 
 async function rxSend(f){
   const id = f.rxId = ++rxN, box = f.closest('.live'), o = rxOf(f), checks = f.classList.contains('rx-probe') ? o.checks : null;
   clearTimeout(f.rxTm);
-  const m = await rxPayload(o, {id, checks, focus: !!f.rxFocus, say: f.rxSay, ls: checks ? null : f.rxLs});
+  const m = await rxPayload(o, {id, checks, bare: !!f.closest('.projbox'), focus: !!f.rxFocus, say: f.rxSay, ls: checks ? null : f.rxLs});
   if (f.rxId !== id || !f.isConnected || !f.contentWindow) return;
   f.rxMay = f.rxFocus ? Date.now() + 1500 : 0; f.rxFocus = false; f.rxSay = '';
   if (checks && m.note) return rxChecked(f, checks.map(() => false), checks.map(() => m.note));
@@ -605,21 +606,35 @@ function reactWork(w, key){
     '<p class="work-res" role="status">بيفحص…</p>'+
     '<button type="button" class="work-reset" data-wreset="1">ابدأ التمرين من الأول</button></div>';
 }
-/* «ابدأ إزاي» for a React project (field dir): the same six steps as projStartHTML, on a Vite project. The files come from the solution: the titles of
-   its fences (src/Card.jsx, Card.jsx) and the «//// Card.jsx» lines; App.jsx and main.jsx are already in the template */
+/* «ابدأ إزاي» for a React project (field dir): a new Vite project, or the one an earlier project left (cont), taken to the point where the solution's files
+   give the same page as the preview. The files come from the solution: the titles of its fences (src/Card.jsx, public/logo.svg) and the «//// Card.jsx» lines,
+   which are inside src. What the template already has is changed, not made */
 function reactStart(p){
-  const sol = String(p.sol || ''), d = p.dir;
-  const all = [...new Set([...sol.matchAll(/^~~~\w+[ \d]*?(?:(?:strict|crash) )*([\w.-]+(?:\/[\w.-]+)*\.(?:[jt]sx?|css))[ \t]*$/gm)].map(m => m[1]).concat(rxFileNames(sol)).map(f => f.replace(/^src\//, '')))];
-  const ts = all.some(f => /\.tsx?$/.test(f)), files = all.filter(f => !/^(App\.([jt]sx|css)|main\.[jt]sx|index\.css|vite\.config\.[jt]s)$/.test(f)), subs = [...new Set(files.filter(f => f.includes('/')).map(f => 'src/'+f.slice(0, f.lastIndexOf('/'))))], app = ts ? 'App.tsx' : 'App.jsx';
-  const src = files.map(f => 'src/'+f), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
-  const make = (mk, touch) => (subs.length ? mk+'\n' : '')+(src.length ? touch+'\n' : '');
-  return '<details class="psol pstart"><summary>ابدأ إزاي: مشروع Vite، و VS Code، والمتصفح (٦ خطوات)</summary><div class="psol-b">'+mdHTML(
-    (p.cont ? '**١. ادخل فولدر المشروع اللي عملته قبل كده.** المشروع ده بيكمّل عليه:\n\n~~~powershell\ncd '+d+'\n~~~\n\n'
-      : '**١. اعمل مشروع React جديد.** محتاج Node.js متسطّب ([[node -v]] يطبع رقم). افتح الترمنال في المكان اللي بتحط فيه شغلك، واكتب (الأوامر دي واحدة في PowerShell و bash):\n\n~~~powershell\nnpm create vite@latest '+d+' -- --template '+(ts ? 'react-ts' : 'react')+'\ncd '+d+'\nnpm install\n~~~\n\n[[npm create vite]] بينسخ قالب المشروع، و [[npm install]] بينزّل React والأدوات. لو سألك يسطّب ويشغّل دلوقتي اختار No وكمّل بالأوامر.\n\n')+
-    (libs.length ? 'والمشروع ده بيستخدم باكدج زيادة:\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~\n\n' : '')+
-    '**٢. افتح الفولدر في VS Code.** وانت لسه جوه الفولدر:\n\n~~~powershell\ncode .\n~~~\n\n'+
-    '**٣. اعمل الملفات.** [[src/'+app+']] موجود من القالب: امسح اللي جواه واكتب بتاعك.'+(src.length ? ' وباقي ملفات المشروع اعملها من الترمنال:\n\n~~~powershell\n'+make('mkdir '+subs.join(', '), 'ni '+src.join(', '))+'~~~\n\n~~~bash\n'+make('mkdir -p '+subs.join(' '), 'touch '+src.join(' '))+'~~~' : '')+'\n\n'+
-    '**٤. شغّله وشوفه في Chrome.** من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal):\n\n~~~powershell\nnpm run dev\n~~~\n\nافتح الرابط اللي بيطبعه (غالبًا [[http://localhost:5173]]). السيرفر بيفضل شغال لحد ما تدوس [[Ctrl+C]]، وكل ما تحفظ ملف الصفحة بتتحدّث لوحدها من غير Refresh.\n\n'+
-    '**٥. افحصه زي المحترف.** في Chrome دوس [[F12]]: تاب Console بيوريك تحذيرات React (زي الـ key الناقص) والأخطاء برقم السطر، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل. قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.\n\n'+
-    '**٦. قارن بالحل.** بعد ما تخلّص نسختك، افتح زرار الحل تحت المشروع: هتلاقي الكود كامل والنتيجة شغالة، وزرار «عدّل وجرّب» بيخليك تغيّر في الحل وتشوف الفرق.')+'</div></details>';
+  const sol = String(p.sol || ''), d = p.dir, files = new Map();
+  const put = (f, box, code) => files.set(/^(src|public|server|\.github)\//.test(f) || /^(index\.html|package\.json|tsconfig[\w.]*\.json|[\w.-]+\.config\.\w+)$/.test(f) && (!box || f === 'index.html') ? f : 'src/'+f, code);
+  for (const m of sol.matchAll(/^~~~(?!react)\w+[ \d]*?(\.?[\w-][\w.-]*(?:\/[\w.-]+)*\.(?:[jt]sx?|css|html|svg|json|ya?ml))[ \t]*\n([\s\S]*?)^~~~[ \t]*$/gm)) put(m[1], false, m[2]);
+  for (const m of sol.matchAll(RX_FENCE)) if (m[1] === 'react') rxSplit(m[3], rxTitle(m[2]).file).forEach(f => put(f.name, true, f.code));
+  const all = [...files.keys()], ts = all.some(f => /^src\/.*\.tsx?$/.test(f)), x = ts ? 'tsx' : 'jsx', app = 'src/App.'+x, main = 'src/main.'+x, list = l => l.map(f => '[['+f+']]').join(' و ');
+  const has = new RegExp('^(src/(App\\.[jt]sx|App\\.css|main\\.[jt]sx|index\\.css)|index\\.html|package\\.json|tsconfig[\\w.]*\\.json|(vite|eslint)\\.config\\.\\w+|public/favicon\\.svg)$');
+  const make = all.filter(f => !has.test(f)), subs = [...new Set(make.filter(f => f.includes('/')).map(f => f.slice(0, f.lastIndexOf('/'))))].filter(f => f !== 'src' && f !== 'public');
+  // main as the template has it only draws App; one that imports something else is written by the reader, and with no App in it App isn't used at all
+  const mc = files.get(main) || '', ownMain = [...mc.matchAll(/(?:from|import)\s+['"]([^'"]+)['"]/g)].some(m => !/^(react|react-dom\/client|\.\/index\.css|\.\/App(\.\w+)?)$/.test(m[1])), noApp = mc && !/['"]\.\/App(\.\w+)?['"]/.test(mc);
+  const change = all.filter(f => /^(index\.html|package\.json|tsconfig|vite|eslint|public\/favicon)/.test(f)), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
+  const step = ['١', '٢', '٣', '٤', '٥', '٦', '٧'], out = [], add = (t, b) => out.push('**'+step[out.length]+'. '+t+'** '+b);
+  const lib = libs.length ? '\n\nوالمشروع ده بيستخدم '+(libs.length > 1 ? 'باكدجين زيادة' : 'باكدج زيادة')+':\n\n~~~powershell\nnpm install '+libs.join(' ')+'\n~~~' : '';
+  if (p.cont) add('ادخل فولدر المشروع اللي عملته قبل كده.', 'المشروع ده بيكمّل على نفس الفولدر، فمتعملش مشروع جديد. افتح الترمنال في المكان اللي فيه فولدر [['+d+']] واكتب:\n\n~~~powershell\ncd '+d+'\nls\n~~~\n\n[[ls]] بيوريك ملفاتك من المرة اللي فاتت، ولازم تلاقي بينهم [[package.json]].'+lib);
+  else add('اعمل مشروع React جديد.', 'محتاج Node.js متسطّب ([[node -v]] يطبع رقم). افتح الترمنال في المكان اللي بتحط فيه شغلك (مش جوه مشروع تاني)، واكتب، والأوامر دي واحدة في PowerShell و bash:\n\n~~~powershell\nnpm create vite@latest '+d+' -- --template react'+(ts ? '-ts' : '')+' --eslint --no-interactive\ncd '+d+'\nnpm install\n~~~\n\n[[npm create vite]] بينسخ قالب المشروع في فولدر جديد، و [[cd]] بيدخّلك جواه (وكل الأوامر الجاية من هناك)، و [[npm install]] بينزّل React والأدوات. لو npm سألك أول مرة [[Ok to proceed?]] اكتب [[y]]. و [[--no-interactive]] معناها «اعمله من غير أسئلة». لو شغّلته من غيرها وسألك: اختار ESLint، و No لـ Vite DevTools، و No لـ «سطّب وشغّل دلوقتي».\n\n> طبع [[Operation cancelled]]؟ يبقى فيه فولدر اسمه [['+d+']] وجواه ملفات، والأمر ملمسهاش. لو ده مشروعك من قبل كده ادخله بـ [[cd '+d+']]، أو اكتب اسم تاني.'+lib);
+  add('افتح الفولدر في VS Code.', 'وانت جوه فولدر [['+d+']] (اسمه ظاهر في آخر سطر الترمنال):\n\n~~~powershell\ncode .\n~~~');
+  if (!p.cont) add('نضّف القالب.', 'القالب جاي بصفحة ترحيب ليها ألوان واتجاه بتوعها، وهيلخبطوا شكل صفحتك. من VS Code:\n\n'+
+    (files.has('index.html') ? '- [[index.html]]: المشروع ده ليه صفحة بتاعته. امسح اللي في الملف واكتبها، وتبدأ بـ [[<html lang="ar" dir="rtl">]].' : '- [[index.html]]: خلّي السطر التاني [[<html lang="ar" dir="rtl">]]، واكتب اسم المشروع بين [[<title>]] و [[</title>]].')+'\n'+
+    (noApp ? '- [[src/index.css]]: امسح كل اللي جواه.\n- [['+app+']] و [[src/App.css]]: امسح الملفين، البداية هنا [['+main+']].'
+      : '- [[src/index.css]] و [[src/App.css]]: امسح كل اللي جواهم، وسيب الملفين نفسهم ([['+main+']] بيستورد [[index.css]]).\n- [['+app+']]: امسح كل اللي جواه، ده اللي هتكتب فيه.'));
+  add('اكتب الملفات.', (make.length ? (make.length > 1 ? 'اعمل الملفات الناقصة' : 'اعمل الملف الناقص')+' من الترمنال، وانت في فولدر [['+d+']] نفسه مش جوه [[src]]:\n\n~~~powershell\n'+(subs.length ? 'mkdir '+subs.join(', ')+'\n' : '')+'ni '+make.join(', ')+'\n~~~\n\n~~~bash\n'+(subs.length ? 'mkdir -p '+subs.join(' ')+'\n' : '')+'touch '+make.join(' ')+'\n~~~\n\n'+
+    (p.cont ? 'اللي موجود عندك من قبل بيفضل زي ما هو: [[ni]] و [[mkdir]] بيقولوا بالأحمر [[already exists]] ويكمّلوا الباقي.\n\n' : '') : '')+
+    (noApp ? 'ابدأ بـ [['+main+']]: امسح اللي فيه واكتب بتاعك.' : 'ابدأ بـ [['+app+']]'+(p.cont ? '، وغيّر فيه وفي باقي ملفاتك اللي المطلوب بيقوله.' : ownMain ? '، وبعده [['+main+']]: المشروع ده بيغيّره.' : '، و [['+main+']] سيبه زي ما هو: هو اللي بيرسم App.'))+
+    (change.filter(f => p.cont || f !== 'index.html').length ? ' وهتغيّر كمان '+list(change.filter(f => p.cont || f !== 'index.html'))+'.' : ''));
+  add('شغّله وشوفه في Chrome.', 'من الترمنال اللي جوه VS Code (من القايمة Terminal اختار New Terminal، وبيفتح في فولدر المشروع لوحده):\n\n~~~powershell\nnpm run dev\n~~~\n\nافتح الرابط اللي بيطبعه بالظبط (غالبًا [[http://localhost:5173/]]). السيرفر بيفضل شغال لحد ما تدوس [[Ctrl+C]]، وكل ما تحفظ ملف الصفحة بتتحدّث لوحدها من غير Refresh.');
+  add('افحصه زي المحترف.', 'في Chrome دوس [[F12]]: تاب Console بيوريك تحذيرات React (زي الـ key الناقص) والأخطاء برقم السطر، و [[Ctrl+Shift+M]] بيوريك الصفحة على عرض موبايل. وفي ترمنال تاني [[npm run lint]] بيفحص قواعد React في كودك. قارن اللي شايفه ببند «تعرف إنك خلصت» اللي تحت.');
+  add('قارن بالحل.', 'بعد ما تخلّص نسختك، افتح زرار الحل تحت المشروع: هتلاقي الكود كامل والنتيجة شغالة، وزرار «عدّل وجرّب» بيخليك تغيّر في الحل وتشوف الفرق.');
+  return '<details class="psol pstart"><summary>ابدأ إزاي: مشروع Vite، و VS Code، والمتصفح ('+step[out.length - 1]+' خطوات)</summary><div class="psol-b">'+mdHTML(out.join('\n\n'))+'</div></details>';
 }
