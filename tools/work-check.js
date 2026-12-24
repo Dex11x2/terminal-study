@@ -3,6 +3,7 @@
 //   - الحل لازم يعدّي كل الشروط. الحل = work.sol لو مكتوب، وإلا الـ fence رقم work.solAt (الافتراضي 0) من نوع live أو html أو view في sol التمرين
 // تمارين React (work.react) بتتفحص بنفس محرك الصفحة (js/react-live.js)، والحل = work.sol أو أول ~~~react (أو رقم solAt) في sol
 //   node tools/work-check.js <tab> --run    كمان بيشغّل كل صندوق ~~~react في التاب (دروس وحلول ومشاريع) ويقول أنهي واحد وقع، وطبع إيه في الـ console
+//                                           والصندوق اللي مكتوب عليه crash (~~~react 170 crash) الغلطة فيه هي الدرس: لازم يقع
 //   node tools/work-check.js <tab>          (Chrome من CHROME أو من مكانه المعتاد؛ لو مش موجود بيقول ويخرج 0)
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const L = require('./lib.js');
@@ -88,7 +89,7 @@ function checkReact() {
       const end = r => { clearTimeout(tm); removeEventListener('message', hear); f.remove(); done(r); };
       const tm = setTimeout(() => end({ hang: true, ok: [], why: [], log }), 60000);
       // a box is watched for a second after its first picture: enough for its effects and first timers
-      const hear = e => { if (e.source !== f.contentWindow || e.data.rx === 'hi') return; if (e.data.log) log.push(...e.data.log.map(l => (l.k === 'log' ? '' : l.k + ': ') + l.t)); if (e.data.bad) f.rxBad = true; if (c.box && e.data.ready) setTimeout(() => end({ bad: !!f.rxBad, log }), 1000); };
+      const hear = e => { if (e.source !== f.contentWindow || e.data.rx === 'hi') return; if (e.data.log) log.push(...e.data.log.map(l => (l.k === 'log' ? '' : l.k + ': ') + l.t)); if (e.data.bad) f.rxBad = true; if (c.box && e.data.ready) setTimeout(() => end({ bad: !!f.rxBad, want: o.crash, log }), 1000); };
       addEventListener('message', hear);
       f.rxDone = r => end(r);
       f.srcdoc = RX_STUB; wrap.append(f);
@@ -119,7 +120,7 @@ function checkReact() {
   function report(res) {
     res.forEach((r, i) => {
       const c = reacts[i];
-      if (c.box) return console.log((r.bad || r.hang ? '  ✗ وقع: ' : '  ✓ ') + c.where + r.log.slice(0, 12).concat(r.log.length > 12 ? ['… (' + r.log.length + ' سطر)'] : []).map(l => '\n      ' + l.split('\n').join('\n      ')).join(''));
+      if (c.box) return console.log((r.hang ? '  ✗ مخلصش في دقيقة: ' : r.bad === r.want ? (r.want ? '  ✓ وقع زي المطلوب: ' : '  ✓ ') : r.want ? '  ✗ مكتوب عليه crash وموقعش: ' : '  ✗ وقع: ') + c.where + r.log.slice(0, 12).concat(r.log.length > 12 ? ['… (' + r.log.length + ' سطر)'] : []).map(l => '\n      ' + l.split('\n').join('\n      ')).join(''));
       if (r.hang) return bad.push(`${c.where}: ${c.start ? 'كود البداية' : 'الحل'} مخلصش في دقيقة`);
       if (c.start) { if (r.ok.every(Boolean)) bad.push(`${c.where}: كود البداية معدّي كل الشروط، فالتمرين محلول من قبل ما يبدأ`); }
       else r.ok.forEach((ok, j) => { if (!ok) bad.push(`${c.where}: الحل واقع في الشرط «${c.o.checks[j].say}»${r.why[j] ? ' (' + r.why[j].split('\n')[0] + ')' : ''}`); });

@@ -3,11 +3,12 @@
    the parent sends it the vendor text (vendor/react, fetched once, so the service worker makes it work offline), the frame's own runtime (rxFrame below,
    sent as source) and the code. A new run is always a new document: timers, listeners and state of the old one die with it. */
 
-/* ---------- the fence: heights, strict, title, files ---------- */
-// "~~~react 320 400 strict title": both heights and strict are optional; without a height the frame fits what the component draws
+/* ---------- the fence: heights, strict, crash, title, files ---------- */
+// "~~~react 320 400 strict crash title": all of them are optional; without a height the frame fits what the component draws.
+// crash: the red box is the lesson. It changes nothing on the page; tools/work-check.js --run then wants the box to crash, and any other box not to
 function rxTitle(t){
-  const m = String(t || '').trim().match(/^(?:(\d{2,4})(?:[ \t]+(\d{2,4}))?(?=\s|$))?\s*(?:(strict)(?=\s|$))?\s*(.*)$/), file = m[4].match(/(?:^|\s)([\w./-]+\.[jt]sx?)$/);
-  return {h: m[1] ? +m[1] : 160, hm: +(m[2] || m[1] || 160), auto: !m[1], strict: !!m[3], name: m[4], file: file ? file[1] : 'App.jsx'};
+  const m = String(t || '').trim().match(/^(?:(\d{2,4})(?:[ \t]+(\d{2,4}))?(?=\s|$))?\s*((?:(?:strict|crash)(?:\s+|$))*)(.*)$/), file = m[4].match(/(?:^|\s)([\w./-]+\.[jt]sx?)$/);
+  return {h: m[1] ? +m[1] : 160, hm: +(m[2] || m[1] || 160), auto: !m[1], strict: /strict/.test(m[3]), crash: /crash/.test(m[3]), name: m[4], file: file ? file[1] : 'App.jsx'};
 }
 // a line «//// Card.jsx» starts a file; what comes before the first one is the entry (App.jsx, or the file the title ends with)
 function rxSplit(code, first){
@@ -600,7 +601,7 @@ function reactWork(w, key){
    its fences (src/Card.jsx, Card.jsx) and the «//// Card.jsx» lines; App.jsx and main.jsx are already in the template */
 function reactStart(p){
   const sol = String(p.sol || ''), d = p.dir;
-  const all = [...new Set([...sol.matchAll(/^~~~\w+[ \d]*?(?:strict )?([\w.-]+(?:\/[\w.-]+)*\.(?:[jt]sx?|css))[ \t]*$/gm)].map(m => m[1]).concat(rxFileNames(sol)).map(f => f.replace(/^src\//, '')))];
+  const all = [...new Set([...sol.matchAll(/^~~~\w+[ \d]*?(?:(?:strict|crash) )*([\w.-]+(?:\/[\w.-]+)*\.(?:[jt]sx?|css))[ \t]*$/gm)].map(m => m[1]).concat(rxFileNames(sol)).map(f => f.replace(/^src\//, '')))];
   const ts = all.some(f => /\.tsx?$/.test(f)), files = all.filter(f => !/^(App\.([jt]sx|css)|main\.[jt]sx|index\.css|vite\.config\.[jt]s)$/.test(f)), subs = [...new Set(files.filter(f => f.includes('/')).map(f => 'src/'+f.slice(0, f.lastIndexOf('/'))))], app = ts ? 'App.tsx' : 'App.jsx';
   const src = files.map(f => 'src/'+f), libs = ['react-router', '@tanstack/react-query'].filter(l => sol.includes("'"+l+"'") || sol.includes('"'+l+'"'));
   const make = (mk, touch) => (subs.length ? mk+'\n' : '')+(src.length ? touch+'\n' : '');

@@ -59,7 +59,7 @@ const hashComment = (tab, ex, flag) => {
   const l = ex.split('\n').find(l => /^\s*#\s/.test(l));
   return l ? l.trim() : null;
 };
-// ~~~react / ~~~reactview: [height] [phone height] [strict] [title]. A box left open swallows the rest of the lesson, and a word nobody knows
+// ~~~react / ~~~reactview: [height] [phone height] [strict] [crash] [title]. A box left open swallows the rest of the lesson, and a word nobody knows
 // («Strict», «dark») would quietly become the title
 const fences = (where, s) => {
   if (typeof s !== 'string' || !s.includes('~~~react')) return;
@@ -70,10 +70,10 @@ const fences = (where, s) => {
     if (!m || !m[1]) continue;
     open = l;
     if (!/^react/.test(m[1])) continue;
-    const t = m[2].trim().replace(/^(\d+)([ \t]+\d+)?(?=\s|$)/, h => { if (h.trim().split(/\s+/).some(n => n < 60 || n > 900)) err(where, `ارتفاع غريب في «${l}»: بالبيكسل، من 60 لـ 900`); return ''; }).trim(), rest = t.replace(/^strict(?=\s|$)/, '').trim();
+    const t = m[2].trim().replace(/^(\d+)([ \t]+\d+)?(?=\s|$)/, h => { if (h.trim().split(/\s+/).some(n => n < 60 || n > 900)) err(where, `ارتفاع غريب في «${l}»: بالبيكسل، من 60 لـ 900`); return ''; }).trim(), rest = t.replace(/^((strict|crash)(\s+|$))+/, '');
     if (!['react', 'reactview'].includes(m[1])) err(where, `صندوق مش معروف: «${l}». المتاح ~~~react و ~~~reactview`);
-    else if (/(^|\s)strict$/i.test(rest)) err(where, `«${l}»: strict بتيجي قبل العنوان، وبحروف صغيرة`);
-    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^(strict|strct|stric|srict|stirct|strickt|strictmode)(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
+    else if (/(^|\s)(strict|crash)$/i.test(rest)) err(where, `«${l}»: strict و crash بييجوا قبل العنوان، وبحروف صغيرة`);
+    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^(strict|strct|stric|srict|stirct|strickt|strictmode|crash|crashes|crashed|crach|crsh)(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، crash (الصندوق ده بيقع بقصد)، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
   }
   if (open) err(where, `صندوق «${open}» مش مقفول بـ ~~~`);
 };
