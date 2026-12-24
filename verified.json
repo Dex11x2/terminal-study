@@ -1970,9 +1970,9 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|avahi-browse و .local": {
-  "hash": "7227260b3fad",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "137fb221e03e",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|awk": {
   "hash": "d29d0d6d0975",
@@ -2405,9 +2405,9 @@
   "on": "Docker lab bl-a: bl-cli 10.0.0.10 (ali) + bl-srv 10.0.0.20 (sshd, deploy), ubuntu:24.04, one pass"
  },
  "bash|nmap -sn و arp-scan": {
-  "hash": "fbf9f186c032",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "d82dd68cb181",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|nmcli": {
   "hash": "cf3427a67127",
@@ -2575,9 +2575,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|smbclient و mount -t cifs": {
-  "hash": "6b7435341745",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "37e945773dd8",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|sort بيرتّب غير على جهاز تاني: LC_ALL=C": {
   "hash": "1705622aeb4a",
@@ -2695,9 +2695,9 @@
   "on": "ubuntu:24.04 systemd container (procps 4, util-linux, parted, fdisk on image files); ffmpeg 9.0.2 in Git Bash; lspci/lsusb output and real USB/device refusal from docs"
  },
  "bash|wakeonlan و ethtool": {
-  "hash": "b34155a28f5d",
-  "date": "2026-12-23",
-  "on": "docker lab bl-home 192.168.1.0/24 (bridge without an address): ubuntu:24.04 + systemd + avahi 0.8 + samba 4.19 + cifs mount; ethtool WOL only from docs (veth)"
+  "hash": "1784342653b7",
+  "date": "2026-12-24",
+  "on": "Docker home-LAN lab 192.168.1.0/24 (ubuntu:24.04 containers: laptop, nas+samba, printer+avahi, desk)"
  },
  "bash|watch": {
   "hash": "e443499ca8c1",
