@@ -738,6 +738,120 @@ new shell sees: [http://localhost:3000]
 | PowerShell | [[$env:USERPROFILE]] | [[$env:X = "1"]] |
 | CMD | [[echo %USERPROFILE%]] | [[set X=1]] |
 
+## [[printenv]]
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي (container أوبونتو 24.04، bash 5.2.21، كيوزر ali على جهاز اسمه lab)
+ali@lab:~/x$ printenv HOME USER
+/home/ali
+ali
+ali@lab:~/x$ city=cairo; printenv city; echo "exit=$?"; export city; printenv city
+exit=1
+cairo
+ali@lab:~/x$ printenv | wc -l; set | wc -l
+12
+48
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[printenv HOME USER]] | يطبع قيمة متغيرات البيئة بالاسم (من غير [[$]]). من غير أسامي = كلهم زي [[env]] |
+| [[printenv city]] | [[city]] لسه مش [[export]] فـ printenv مش شايفه (exit 1)، وبعد [[export]] ظهر. ده أسرع اختبار «البرامج اللي هشغّلها هتشوف المتغير ده؟» |
+| [[printenv \| wc -l]] و [[set \| wc -l]] | البيئة 12 سطر بس، و [[set]] 48 لأنه بيطبع كمان متغيرات الشيل اللي مش exported والفانكشنز |
+
+## متغيرات جاهزة في bash
+
+bash بيملا المتغيرات دي لوحده. اعرفها عشان ماتعملش متغير بنفس الاسم وعشان توفّر عليك أوامر:
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo "$BASH_VERSION"; echo "$__{BASH_VERSINFO[0]}.$__{BASH_VERSINFO[1]}"
+5.2.21(1)-release
+5.2
+ali@lab:~/x$ echo "$HOSTNAME $OSTYPE $UID"; echo "$__{GROUPS[@]}"; id -G
+lab linux-gnu 1001
+1001
+1001
+ali@lab:~/x$ echo "$$ $BASHPID $PPID"; ( echo "$$ $BASHPID $BASH_SUBSHELL" )
+13 13 12
+13 30 1
+ali@lab:~/x$ echo "$SHLVL"; bash -c "echo \$SHLVL"
+1
+2
+ali@lab:~/x$ echo "$RANDOM $RANDOM"; echo "$SRANDOM"
+24849 26141
+3736184404
+ali@lab:~/x$ SECONDS=0; sleep 1; echo "$SECONDS"
+1
+ali@lab:~/x$ echo "$EPOCHSECONDS"; echo "$EPOCHREALTIME"
+1798103708
+1798103708.384623
+ali@lab:~/x$ echo "$__{TMPDIR:-/tmp}"; TMPDIR=$HOME/x mktemp
+/tmp
+/home/ali/x/tmp.BsXcVJVVVk
+ali@lab:~/x$ echo "$-"; bash -i -c "echo \$-" 2>/dev/null
+hB
+hiBHc
+ali@lab:~/x$ ls /etc/hostname > /dev/null; echo "$_"
+/etc/hostname
+ali@lab:~/x$ echo "$__{COLUMNS:-not set}"; bash -i -c "shopt checkwinsize" 2>/dev/null
+not set
+checkwinsize   	on
+ali@lab:~/x$ read <<< "hello"; echo "$REPLY"
+hello
+ali@lab:~/x$ printf "a\nb\nc\n" > l.txt; mapfile < l.txt; echo "[$__{MAPFILE[1]}]"; mapfile -t < l.txt; echo "[$__{MAPFILE[1]}] $__{#MAPFILE[@]}"
+[b
+]
+[b] 3
+ali@lab:~/x$ set -- -n 5; getopts n: opt; echo "$opt $OPTARG"
+n 5
+ali@lab:~/x$ TIMEFORMAT="took %R s"; time sleep 0.2
+took 0.202 s
+ali@lab:~/x$ TMOUT=1; read n < <(sleep 3); echo "exit=$?"; unset TMOUT
+exit=142
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[BASH_VERSION]] و [[BASH_VERSINFO]] | نسخة bash كنص، وكـ array أرقام ([[$__{BASH_VERSINFO[0]}]] = 5) عشان تقارن: [[(( BASH_VERSINFO[0] >= 4 ))]] قبل ما تستخدم حاجة جديدة |
+| [[HOSTNAME]] و [[OSTYPE]] و [[UID]] | اسم الجهاز، ونوع النظام ([[linux-gnu]]، وفي Git Bash على ويندوز [[cygwin]] أو [[msys]] حسب النسخة (Git Bash 5.3 اللي جربنا عليه طلّع [[cygwin]])، وماك بيبدأ بـ [[darwin]])، ورقم اليوزر (0 = root) من غير ما تشغّل [[hostname]] أو [[id -u]] |
+| [[GROUPS]] | array بأرقام الجروبات (زي [[id -G]]) |
+| [[BASHPID]] | رقم البروسيس الحالي فعلًا. [[$$]] فضل 13 جوه الـ subshell، بس [[BASHPID]] بقى 30 |
+| [[BASH_SUBSHELL]] | إنت جوه كام subshell: 0 برا، 1 جوه [[( )]] |
+| [[PPID]] | رقم البروسيس الأب (اللي شغّل الشيل) |
+| [[SHLVL]] | كام bash جوه بعض: 1، وفي [[bash -c]] بقى 2. لو عالي بشكل غريب يبقى إنت فاتح شيل جوه شيل ومش واخد بالك |
+| [[RANDOM]] و [[SRANDOM]] | رقم عشوائي: [[RANDOM]] من 0 لـ 32767 (مش للأمان)، و [[SRANDOM]] (bash 5.1+) رقم 32-bit من مصدر عشوائي حقيقي |
+| [[SECONDS]] | ثواني من ساعة ما الشيل بدأ، أو من آخر مرة اديتها قيمة: [[SECONDS=0]] في أول السكربت و [[echo $SECONDS]] في الآخر = مدة التشغيل |
+| [[EPOCHSECONDS]] و [[EPOCHREALTIME]] | الوقت كـ epoch، والتاني بالمايكروثانية، من غير ما تشغّل [[date +%s]] كل مرة |
+| [[TMPDIR]] | الفولدر المؤقت. مش متعرّف افتراضيًا (فـ [[/tmp]])، بس [[mktemp]] وبرامج كتير بتحترمه: الملف اتعمل في [[~/x]] |
+| [[$-]] | الـ options الشغالة كحروف: في السكربت [[hB]]، والتفاعلي فيه [[i]] (interactive) و [[H]] (history expansion). [[[[ $- == *i* ]]]] = «أنا في شيل تفاعلي؟» جوه [[.bashrc]] |
+| [[$_]] | آخر argument في الأمر اللي فات: [[mkdir -p new/dir && cd "$_"]] |
+| [[COLUMNS]] | عرض الترمنال. مش متعرّف في سكربت، وبيتملا في الشيل التفاعلي لأن [[checkwinsize]] شغال هناك |
+| [[REPLY]] | [[read]] من غير اسم متغير بيحط السطر فيه |
+| [[MAPFILE]] | [[mapfile]] من غير اسم بيحط السطور فيه. من غير [[-t]] كل عنصر آخره [[\n]] (القوس اتقفل في السطر اللي بعده)، فاستخدم [[mapfile -t]] دايمًا |
+| [[OPTARG]] | قيمة الـ option الحالي في [[getopts]]: [[-n 5]] → [[$opt]] = [[n]] و [[$OPTARG]] = 5 |
+| [[TIMEFORMAT]] | شكل ناتج [[time]]: [[%R]] الوقت الفعلي. ينفع تطلّعه في لوج بسطر واحد |
+| [[TMOUT]] | مهلة: [[read]] من غير [[-t]] بيستناها وبعدها يفشل (exit 142 = أكبر من 128 = timeout). وفي الشيل التفاعلي بيقفل الترمنال لو سايبه فاضي المدة دي (بيتحط على سيرفرات للأمان) |
+
+## متغيرات للـ debugging
+
+~~~text اتشغّل فعلًا (نفس تشغيلة جداول الوحدة)
+ali@lab:~/x$ echo "echo loaded from BASH_ENV" > ~/env.sh; BASH_ENV=~/env.sh bash -c "echo script runs"
+loaded from BASH_ENV
+script runs
+ali@lab:~/x$ exec 5> trace.log; BASH_XTRACEFD=5; set -x; echo visible; set +x; cat trace.log
+visible
+++ echo visible
+++ set +x
+ali@lab:~/x$ printf "f() { echo \"called from line \$__{BASH_LINENO[0]}\"; }\necho start\nf\n" > s.sh; bash s.sh
+start
+called from line 3
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[BASH_ENV]] | ملف bash بيقراه قبل أي سكربت **غير تفاعلي**. ساعات بيتحط فيه إعدادات للـ cron. ولو سكربت بيتصرف غريب على جهاز معيّن، بص هل [[BASH_ENV]] متعرّف |
+| [[BASH_XTRACEFD]] | رقم fd يروح عليه ناتج [[set -x]] بدل الـ stderr: الشاشة فضل عليها [[visible]] بس والـ trace راح [[trace.log]]. عدد الـ [[+]] = عمق التنفيذ (هنا 2 لأن الأمر اتشغّل جوه function) |
+| [[BASH_LINENO]] | array: [[$__{BASH_LINENO[0]}]] = رقم السطر اللي نادى الفانكشن الحالية. مفيد في فانكشن [[die]] تقول الخطأ حصل فين |
+
 ## الخلاصة
 
 [[export NAME=value]] من غير مسافات، والبرامج اللي بتشغّلها بعدها بتشوفه. [[env]] يعرض الكل. والترمنال يتقفل، المتغير يروح.`,
@@ -984,6 +1098,33 @@ ali@lab:~/proj$ grep -n "alias ll" ~/.bashrc
 | zsh (الماك) | نفس الشكل | [[~/.zshrc]] (من الـ docs) |
 | PowerShell | [[Set-Alias]] لأمر واحد من غير flags، أو [[function ll { ls -Force }]] | الملف اللي في [[$PROFILE]] |
 
+## [[unalias]] و [[hash]] و [[complete]]
+
+[[a.in]] بيتبعت لـ [[bash -i]] لأن الـ aliases مش شغالة في السكربتات. أول سطرين تحذير عادي لأن الشيل مش على ترمنال حقيقي:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ bash -i < a.in 2>&1 | grep -v "^ali@lab"
+bash: cannot set terminal process group (13): Inappropriate ioctl for device
+bash: no job control in this shell
+ll is aliased to $__btls -l'
+bash: type: ll: not found
+removed 'l.txt'
+hash: hash table empty
+hits	command
+   2	/usr/bin/cat
+complete -W 'start stop status' svc
+start
+status
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[unalias ll]] | يمسح alias في الشيل ده ([[type ll]] بعدها: [[not found]]). [[unalias -a]] يمسحهم كلهم |
+| [[\rm -v l.txt]] | الـ [[\]] قبل الاسم = تجاهل الـ alias مرة واحدة: [[rm]] متعرّف [[rm -i]] بس اتمسح من غير ما يسأل |
+| [[hash]] | bash بيفتكر مكان كل أمر دوّر عليه في [[PATH]] وكام مرة استخدمه ([[hits]]). [[hash -r]] يفضّي الذاكرة دي: محتاجها لما تنقل برنامج لمكان تاني وbash لسه بيدوّر في القديم ([[No such file or directory]] لبرنامج موجود) |
+| [[complete -W "start stop status" svc]] | لما تكتب [[svc ]] وتدوس Tab يكمّل من الكلمات دي. [[complete -p svc]] يوريك الإكمال المتسجل |
+| [[compgen -W "..." -- sta]] | نفس منطق الإكمال من غير Tab: اختبره في سكربت. [[sta]] طلّع [[start]] و [[status]] |
+
 ## الخلاصة
 
 [[alias اسم='أمر']]، و [[>>]] للـ [[.bashrc]]، و [[source]] عشان يشتغل دلوقتي. و [[type اسم]] يقولك هو alias ولا أمر حقيقي.`,
@@ -1223,6 +1364,59 @@ exit
 | Ctrl+L | امسح الشاشة |
 
 > zsh على الماك: [[!!]] و [[!42]] و Ctrl+R نفس الكلام، بس [[history]] لوحده بيعرض آخر 16 بس و [[history 1]] الكل (من الـ docs). وفي PowerShell: [[Get-History]] أو [[h]]، و [[r 42]] بينفّذ رقم 42، و Ctrl+R شغال.
+
+## [[HISTCONTROL]] و [[HISTIGNORE]] و [[HISTTIMEFORMAT]]
+
+[[h.in]] فيه أوامر بتتبعت لـ [[bash -i]] (شيل تفاعلي فيه history):
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة (container أوبونتو 24.04، bash 5.2.21، كيوزر ali)
+ali@lab:~/x$ cat h.in
+HISTFILE=~/x/h.hist; HISTCONTROL=ignoreboth; HISTIGNORE="ls*:pwd"; HISTTIMEFORMAT="%H:%M  "
+echo one
+ echo secret
+echo one
+ls -la
+pwd
+echo two
+^two^three
+history
+ali@lab:~/x$ bash -i < h.in 2>/dev/null
+one
+secret
+one
+total 24
+drwxrwxr-x 2 ali ali 4096 Dec 24 09:15 .
+drwxr-x--- 1 ali ali 4096 Dec 24 09:15 ..
+-rw-rw-r-- 1 ali ali  162 Dec 24 09:15 h.in
+-rw-rw-r-- 1 ali ali    6 Dec 24 09:15 l.txt
+-rw-rw-r-- 1 ali ali   64 Dec 24 09:15 s.sh
+-rw------- 1 ali ali    0 Dec 24 09:15 tmp.BsXcVJVVVk
+-rw-rw-r-- 1 ali ali   26 Dec 24 09:15 trace.log
+/home/ali/x
+two
+three
+    1  09:15  HISTFILE=~/x/h.hist; HISTCONTROL=ignoreboth; HISTIGNORE="ls*:pwd"; HISTTIMEFORMAT="%H:%M  "
+    2  09:15  echo one
+    3  09:15  echo two
+    4  09:15  echo three
+    5  09:15  history
+ali@lab:~/x$ bash -c "set -o | grep -E \"histexpand|vi \""; bash -i -c "set -o | grep histexpand" 2>/dev/null
+histexpand     	off
+vi             	off
+histexpand     	on
+ali@lab:~/x$ bash -i -c "set +H; echo \"hi!\"" 2>/dev/null
+hi!
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[HISTCONTROL=ignoreboth]] | [[ignorespace]] (الأمر اللي قبله مسافة مايتسجلش: [[ echo secret]] مش في الـ history) + [[ignoredups]] (التكرار ورا بعضه: [[echo one]] التانية مااتسجلتش). حط مسافة قبل أي أمر فيه باسورد |
+| [[HISTIGNORE="ls*:pwd"]] | patterns مفصولة بـ [[:]] ماتتسجلش: [[ls -la]] و [[pwd]] اختفوا |
+| [[HISTTIMEFORMAT="%H:%M  "]] | [[history]] يطبع وقت كل أمر (صيغة [[date]]). مفيد لما تحاول تفتكر عملت إيه على السيرفر إمتى |
+| [[^two^three]] | history expansion: كرر آخر أمر وبدّل [[two]] بـ [[three]]. الأمر اللي اتنفذ فعلًا ([[echo three]]) هو اللي اتسجل |
+| [[set -o histexpand]] (أو [[set -H]]) | تشغيل الـ [[!]] و [[^]]. مقفول في السكربتات وشغال في التفاعلي |
+| [[set +H]] | قفّله: [[echo "hi!"]] اشتغل عادي. من غيره [[!]] جوه double quotes ممكن يتفسر كـ history |
+| [[set -o vi]] | تعديل سطر الأوامر بمفاتيح vi بدل emacs (من الدليل: محتاج ترمنال حقيقي تجربه فيه). [[set -o emacs]] يرجّع الافتراضي |
 
 ## الخلاصة
 

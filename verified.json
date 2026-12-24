@@ -1955,9 +1955,9 @@
   "on": "ubuntu:24.04 container (bash 5.2.21, bob)"
  },
  "bash|alias و .bashrc": {
-  "hash": "cb39142903a0",
+  "hash": "0af70ad08083",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker, real interactive bash under script (user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|arrays": {
   "hash": "c00e3cd926e3",
@@ -2150,9 +2150,9 @@
   "on": "fresh ubuntu:24.04 container (bash 5.2.21, user ali)"
  },
  "bash|export و env": {
-  "hash": "891fd6a4f53c",
+  "hash": "ea6fe4c31526",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker, real interactive bash under script (user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|fastfetch": {
   "hash": "119022c86552",
@@ -2250,9 +2250,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, users ali/bob, sudo, Docker inside): teach fences re-run"
  },
  "bash|history": {
-  "hash": "b164ec4de3d2",
+  "hash": "a8a0a60a4fb1",
   "date": "2026-12-24",
-  "on": "ubuntu:24.04 in Docker, real interactive bash under script (user ali)"
+  "on": "docker ubuntu:24.04 (bash-lab-tar): g12 lab; OSTYPE also in Git Bash 5.3"
  },
  "bash|id و groups و getent": {
   "hash": "4820f1f578ac",

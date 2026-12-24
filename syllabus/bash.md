@@ -1,27 +1,25 @@
-# منهج bash والترمنال (bash): 620 من 758 بند متغطي (81٪)
+# منهج bash والترمنال (bash): 658 من 758 بند متغطي (86٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| builtins | 49 | 42 | 7 | 0 | 12 |
-| برامج | 160 | 156 | 3 | 1 | 42 |
+| builtins | 49 | 45 | 4 | 0 | 12 |
+| برامج | 160 | 157 | 2 | 1 | 42 |
 | flags | 314 | 287 | 2 | 25 | 693 |
-| متغيرات الشيل | 60 | 28 | 17 | 15 | 63 |
-| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 107 | 41 | 27 | 89 |
+| متغيرات الشيل | 60 | 58 | 2 | 0 | 63 |
+| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 111 | 41 | 23 | 89 |
 
-## builtins: ناقص 7
+## builtins: ناقص 4
 
-- **الـ history والإكمال** مذكور من غير شرح: `complete` (3)
-- **تشغيل الأوامر** مذكور من غير شرح: `eval` (7) `hash` (1)
+- **تشغيل الأوامر** مذكور من غير شرح: `eval` (7)
 - **الشروط واللوب** مذكور من غير شرح: `false` (24) `true` (30)
-- **المتغيرات والبيئة** مذكور من غير شرح: `readonly` (3) `unalias` (1)
+- **المتغيرات والبيئة** مذكور من غير شرح: `readonly` (3)
 
-## برامج: ناقص 4
+## برامج: ناقص 3
 
 - **البحث** ناقص: `locate`
 - **الصلاحيات واليوزرز** مذكور من غير شرح: `who` (1)
-- **العمليات والخدمات** مذكور من غير شرح: `printenv` (2)
 - **الجهاز والمساحة** مذكور من غير شرح: `uname` (2)
 
 ## flags: ناقص 27
@@ -29,31 +27,26 @@
 - **curl** ناقص: `curl --compressed` `curl --connect-timeout` `curl -b --cookie` `curl -c --cookie-jar` `curl --data-urlencode` `curl -F --form` `curl -G --get` `curl -k --insecure` `curl --json` `curl -Z --parallel` `curl -x --proxy` `curl -e --referer` `curl -v --verbose`
 - **ssh** ناقص: `ssh -A` `ssh -C` `ssh -D` `ssh -F` `ssh -i` `ssh -J` `ssh -l` `ssh -q` `ssh -R` `ssh -T` `ssh -t` `ssh -X`. مذكور من غير شرح: `ssh -o` (2) `ssh -v` (2)
 
-## متغيرات الشيل: ناقص 32
+## متغيرات الشيل: ناقص 2
 
-- **المتغيرات الخاصة (Special Parameters)** ناقص: `$-`. مذكور من غير شرح: `$_` (3)
-- **السكربت والـ debugging** ناقص: `BASH_ENV` `BASH_LINENO` `BASH_SUBSHELL` `BASH_VERSINFO` `BASH_VERSION`. مذكور من غير شرح: `BASH_XTRACEFD` (1)
-- **متغيرات الشيل** ناقص: `BASHPID` `COLUMNS` `GROUPS` `HOSTNAME` `MAPFILE` `OSTYPE` `SRANDOM` `TMOUT`. مذكور من غير شرح: `EPOCHREALTIME` (1) `EPOCHSECONDS` (1) `OPTARG` (6) `PPID` (3) `RANDOM` (1) `REPLY` (1) `SECONDS` (6) `SHLVL` (1) `TIMEFORMAT` (2) `TMPDIR` (3) `UID` (14)
-- **الـ history** ناقص: `HISTIGNORE`. مذكور من غير شرح: `HISTCONTROL` (2) `HISTTIMEFORMAT` (1)
 - **اللغة والـ locale** مذكور من غير شرح: `LC_COLLATE` (1)
 - **الـ prompt** مذكور من غير شرح: `PROMPT_DIRTRIM` (1)
 
-## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 68
+## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 64
 
 - **التوسيعات (Shell Expansions)** ناقص: `quote removal (ترتيب التوسيعات)`. مذكور من غير شرح: `extglob: ?() *() +() @() !()` (2) `** (globstar)` (2)
 - **التوجيه (Redirections)** ناقص: `/dev/tcp/host/port`
 - **الحساب (Shell Arithmetic)** ناقص: `cond ? a : b و += جوه (( ))`
 - **parameter expansion** ناقص: `${!prefix*}` `${parameter,pattern}`. مذكور من غير شرح: `${parameter:+word}` (2) `${parameter^pattern}` (1) `${parameter^^pattern}` (1)
-- **الشروط: test و [ ] و [[ ]]** ناقص: `-w file` `-O file` `file1 -ef file2` `file1 -ot file2` `arg1 -le arg2`. مذكور من غير شرح: `-h file` (1) `-p file` (3) `-r file` (3) `-t fd` (6) `-x file` (1) `-L file` (3) `-S file` (1) `file1 -nt file2` (1) `-z string` (11) `string1 == string2` (24) `string1 != string2` (4) `string1 < string2` (1) `string1 > string2` (1) `arg1 -ne arg2` (6) `arg1 -lt arg2` (1) `arg1 -gt arg2` (7) `arg1 -ge arg2` (8)
-- **set (إعدادات الشيل)** ناقص: `set -m` `set -n` `set -o histexpand` `set -o monitor` `set -o noexec` `set -o posix` `set -o verbose` `set -o vi` `set -v` `set -H`. مذكور من غير شرح: `set -f` (1) `set -o errtrace` (2) `set -o noglob` (1) `set -E` (1)
-- **shopt** ناقص: `shopt autocd` `shopt cdspell` `shopt checkwinsize` `shopt cmdhist` `shopt extglob` `shopt failglob` `shopt inherit_errexit`. مذكور من غير شرح: `shopt dotglob` (1) `shopt expand_aliases` (1) `shopt globstar` (2) `shopt histappend` (1) `shopt lastpipe` (1) `shopt nocasematch` (1)
-- **الأوامر (Shell Commands)** مذكور من غير شرح: `time (قياس وقت أمر)` (30)
+- **الشروط: test و [ ] و [[ ]]** ناقص: `-w file` `-O file` `file1 -ef file2` `file1 -ot file2` `arg1 -le arg2`. مذكور من غير شرح: `-h file` (1) `-p file` (3) `-r file` (3) `-t fd` (6) `-x file` (1) `-L file` (3) `-S file` (1) `file1 -nt file2` (1) `-z string` (11) `string1 == string2` (25) `string1 != string2` (4) `string1 < string2` (1) `string1 > string2` (1) `arg1 -ne arg2` (6) `arg1 -lt arg2` (1) `arg1 -gt arg2` (7) `arg1 -ge arg2` (8)
+- **set (إعدادات الشيل)** ناقص: `set -m` `set -n` `set -o monitor` `set -o noexec` `set -o posix` `set -o verbose` `set -v`. مذكور من غير شرح: `set -f` (1) `set -o errtrace` (2) `set -o noglob` (1) `set -E` (1)
+- **shopt** ناقص: `shopt autocd` `shopt cdspell` `shopt cmdhist` `shopt extglob` `shopt failglob` `shopt inherit_errexit`. مذكور من غير شرح: `shopt checkwinsize` (1) `shopt dotglob` (1) `shopt expand_aliases` (1) `shopt globstar` (2) `shopt histappend` (1) `shopt lastpipe` (1) `shopt nocasematch` (1)
+- **الأوامر (Shell Commands)** مذكور من غير شرح: `time (قياس وقت أمر)` (31)
 - **اللوب (Looping Constructs)** مذكور من غير شرح: `until` (13) `for (( ; ; )) (عدّاد بطريقة C)` (6)
 - **الشروط (Conditional Constructs)** مذكور من غير شرح: `case: ;& و ;;& (الكمّل للي بعده)` (4) `[[ ]] (الشرط بتاع bash)` (194)
 - **تشغيل الأوامر** مذكور من غير شرح: `الإشارات: SIGINT و SIGTERM و SIGHUP و SIGKILL` (9)
 - **ملفات البداية (Startup Files)** مذكور من غير شرح: `login shell: ~/.bash_profile و ~/.profile` (6)
 - **الـ prompt** مذكور من غير شرح: `ألوان الـ prompt: \[ \] و \e[..m` (1)
-- **الـ history expansion** مذكور من غير شرح: `^old^new` (1)
 
 ## مستبعد أوتوماتيك (من حالة المرجع)
 
@@ -146,7 +139,7 @@
 - **للأنظمة اللي بتقفل اليوزر في شيل محدود: نادر.** (1): `الـ restricted shell (rbash)`
 - **لتشغيل سكربتات قديمة بسلوك نسخة قديمة: نادر.** (1): `compatibility mode (BASH_COMPAT)`
 - **إعداد readline: تخصيص مش أساسي.** (1): `~/.inputrc`
-- **لمستخدمي vim بس.** (1): `set -o vi (وضع vi)`
+- **لمستخدمي vim بس.** (1): `set -o vi (وضع vi)`✓
 - **نادر: !$ و Alt+. بيغطّوا الفكرة.** (1): `word designators: !:1 و !* و !^`
 - **نادر: parameter expansion بيعمل نفس الحاجة في السكربت.** (1): `modifiers: :h و :t و :r و :p`
 - **زي ${!prefix*}.** (1): `${!prefix@}`
