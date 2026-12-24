@@ -13940,9 +13940,9 @@
   "on": "node:24-alpine, node-24 on windows"
  },
  "node|هات القايمة من مصدرها مش من دماغك": {
-  "hash": "8878bd9f03ac",
+  "hash": "a3b8fb70b0b1",
   "date": "2026-12-24",
-  "on": "Windows 11, Node 24.22.1, curl in Git Bash; live BCD 8.1.14, MDN index.json, GitHub trees API; GitHub rate limit from docs | section.mjs and the # anchors run live too"
+  "on": "Windows 11, Node 24.22.1, curl in Git Bash; live BCD 8.1.14, MDN index.json, GitHub trees API; GitHub rate limit from docs | section.mjs and the # anchors run live too | curl.exe -sfL (ok and 404) also in pwsh 7 and Windows PowerShell 5.1; all printed outputs re-run and compared"
  },
  "os|%localappdata%": {
   "hash": "4bdefc3b131d",

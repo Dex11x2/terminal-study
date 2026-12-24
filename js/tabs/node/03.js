@@ -1773,7 +1773,7 @@ Object.prototype.isPrototypeOf
 - [[-f]]: ‏404 يبقى فشل، مش ملف.
 - الاتنين مع بعض، وإلا هتكتشف بعدين إن [[JSON.parse]] واقع على كلمة [[Not found]].
 
-في PowerShell اكتب [[curl.exe]] مش [[curl]].
+على ويندوز اكتب [[curl.exe]]: في Windows PowerShell 5.1 كلمة [[curl]] لوحدها alias لـ [[Invoke-WebRequest]]، أمر تاني خالص. في PowerShell 7 الاتنين نفس البرنامج.
 
 ---
 
