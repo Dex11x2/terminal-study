@@ -59,9 +59,27 @@ const hashComment = (tab, ex, flag) => {
   const l = ex.split('\n').find(l => /^\s*#\s/.test(l));
   return l ? l.trim() : null;
 };
+// ~~~react / ~~~reactview: [height] [phone height] [strict] [title]. A box left open swallows the rest of the lesson, and a word nobody knows
+// («Strict», «dark») would quietly become the title
+const fences = (where, s) => {
+  if (typeof s !== 'string' || !s.includes('~~~react')) return;
+  let open = '', files = [];
+  for (const l of s.split('\n')) {
+    if (open) { if (/^~~~\s*$/.test(l)) open = ''; else if (/^\/\/\/\//.test(l) && !/^\/\/\/\/[ \t]+[\w./-]+\.([jt]sx?|css)[ \t]*$/.test(l)) err(where, `سطر الملف «${l}» مش مفهوم: اكتبه //// Card.jsx (الامتدادات: jsx tsx js ts css)`); continue; }
+    const m = l.match(/^~~~(\w*)[ \t]*(.*)$/);
+    if (!m || !m[1]) continue;
+    open = l;
+    if (!/^react/.test(m[1])) continue;
+    const t = m[2].trim().replace(/^(\d+)([ \t]+\d+)?(?=\s|$)/, h => { if (h.trim().split(/\s+/).some(n => n < 60 || n > 900)) err(where, `ارتفاع غريب في «${l}»: بالبيكسل، من 60 لـ 900`); return ''; }).trim(), rest = t.replace(/^strict(?=\s|$)/, '').trim();
+    if (!['react', 'reactview'].includes(m[1])) err(where, `صندوق مش معروف: «${l}». المتاح ~~~react و ~~~reactview`);
+    else if (/(^|\s)strict$/i.test(rest)) err(where, `«${l}»: strict بتيجي قبل العنوان، وبحروف صغيرة`);
+    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^s(?!tart)[a-z]{1,5}t(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
+  }
+  if (open) err(where, `صندوق «${open}» مش مقفول بـ ~~~`);
+};
 // code inside ~~~ fences is shown as is (مش بيتفسر)، فالعد بيتم على الكلام اللي حواليه بس
 // a ~~~ box ends at the first line that is only ~~~, so a file that has its own ~~~name boxes is shown cut into pieces
-const nested = (where, s) => { let open = false; for (const l of typeof s === 'string' ? s.split('\n') : []) { if (!open) open = l.startsWith('~~~'); else if (/^~~~\s*$/.test(l)) open = false; else if (/^~~~\w/.test(l)) return err(where, `صندوق ~~~ جوه صندوق («${l}»): الكود هيتقطع على الصفحة. استخدم علامة تانية زي :::`); } };
+const nested = (where, s) => { fences(where, s); let open = false; for (const l of typeof s === 'string' ? s.split('\n') : []) { if (!open) open = l.startsWith('~~~'); else if (/^~~~\s*$/.test(l)) open = false; else if (/^~~~\w/.test(l)) return err(where, `صندوق ~~~ جوه صندوق («${l}»): الكود هيتقطع على الصفحة. استخدم علامة تانية زي :::`); } };
 const noFence = s => typeof s === 'string' ? s.replace(/^~~~[^\n]*\n[\s\S]*?^~~~\s*$/gm, '') : s;
 const brackets = (where, s, shown = true) => {
   if (typeof s !== 'string') return;
@@ -103,7 +121,7 @@ for (const tab in DATA) {
       if (p.dir !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.dir)) err(`${tab} › ${cat.t} › ${p.t}`, 'dir لازم يبقى حروف إنجليزي صغيرة وأرقام وشرطة بس (my-page)');
       if (p.lvl && !['صغير', 'متوسط', 'كبير', 'فكرة'].includes(p.lvl)) err(`${tab} › ${cat.t} › ${p.t}`, 'lvl لازم يبقى صغير أو متوسط أو كبير أو فكرة');
       ['t', 'what', 'done', 'ext'].forEach(k => brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (${k})`, p[k]));
-      if (p.sol !== undefined) brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (sol)`, noFence(p.sol));
+      if (p.sol !== undefined) { brackets(`${tab} › ${cat.t} › مشروع «${p.t}» (sol)`, noFence(p.sol)); fences(`${tab} › ${cat.t} › مشروع «${p.t}»`, p.sol); }
     });
     cat.items.forEach(it => {
       const ci = CI[`${tab}|${it[0]}`];
@@ -129,6 +147,15 @@ for (const tab in DATA) {
         if (p.work !== undefined) {
           const ww = `${tab} › ${it[0]} › تمرين ${i + 1} (work)`;
           if (!p.work || !Array.isArray(p.work.checks) || !p.work.checks.length) err(ww, 'work محتاج checks فيها شرط واحد على الأقل');
+          else if (p.work.react) {
+            // a React drill: every condition is code that runs in the frame (js/react-live.js), and there is a solution to prove it with
+            p.work.checks.forEach(c => {
+              if (!c.say) err(ww, 'شرط من غير say'); else brackets(ww, c.say);
+              if (typeof c.run !== 'string' || !/\breturn\b/.test(c.run)) return err(ww, 'شرط React محتاج run فيه return: «' + c.say + '»');
+              try { new (async () => {}).constructor(c.run); } catch (e) { err(ww, 'run فيه غلطة كتابة («' + c.say + '»): ' + e.message); }
+            });
+            if (p.work.sol === undefined && !/^~~~react/m.test(p.sol || '')) err(ww, 'تمرين React من غير حل يتفحص: صندوق ~~~react في sol، أو work.sol');
+          }
           else p.work.checks.forEach(c => { if (!c.say) err(ww, 'شرط من غير say'); else brackets(ww, c.say); if (c.q === undefined && c.src === undefined && c.nosrc === undefined) err(ww, 'شرط من غير q ولا src ولا nosrc: «' + c.say + '»'); });
           if (p.work.start !== undefined && typeof p.work.start !== 'string') err(ww, 'start لازم يبقى نص');
         }
@@ -141,6 +168,7 @@ for (const tab in DATA) {
       // learn and out go through fmt(), which needs a string: an array there breaks the whole unit page
       const card = CARD[tab + '|' + cmd] || {};
       ['learn', 'out'].forEach(k => { if (card[k] !== undefined && typeof card[k] !== 'string') err(w, k + ' لازم يبقى نص مش array (صفحة الوحدة كلها بتقع)'); });
+      [desc, ...Object.values(DEEP[tab + '|' + cmd] || {})].forEach(s => fences(w, s));
       [TEACH[tab + '|' + cmd], (SOL[tab + '|' + cmd] || {}).text, ...(PRACTICE[tab + '|' + cmd] || []).flatMap(p => [p.t, p.sol])].forEach(s => nested(w, s));
       if (seen.has(cmd)) err(w, 'الاسم ده متكرر في نفس التاب (التقدم هيتلخبط)');
       checkPre(w, PRE[tab + '|' + cmd]);
