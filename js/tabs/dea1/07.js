@@ -52,7 +52,7 @@ Beschwerden:          Kopfschmerzen, Fieber seit 2 Tagen
         { lvl: 'متوسط', t: R`مكالمة مع عيادة`, what: R`اكتب مكالمة (١٠ أسطر) مع ممرضة الاستقبال في عيادة: أنت مريض منذ يومين، وتريد موعدًا اليوم. تقول لك إنه لا يوجد موعد اليوم وتقترح الغد، فتقول إن الأمر مستعجل، فتطلب منك أن تأتي وتنتظر. وسجّل الدورين.`,
           done: R`في المكالمة اسمك، والشكوى بـ [[seit]]، و [[Ich brauche einen Termin]]، واقتراح ورد، وكلمة [[dringend]] أو [[sehr schlimm]]، والممرضة تقول ماذا تُحضر معك`,
           sol: R`~~~de Praxis=f Omar=m
-Praxis: Praxis Doktor Weber, guten Morgen! || عيادة الدكتور فيبر، صباح الخير!
+Praxis: Praxis Doktor Weber, guten Morgen! || عيادة الدكتور ڤيبر، صباح الخير!
 Omar: Guten Morgen, mein Name ist Omar Said. Ich brauche bitte einen Termin. || صباح الخير، اسمي عمر سعيد. أحتاج إلى موعد من فضلك.
 Praxis: Was haben Sie denn? || ممّ تشكو؟
 Omar: Ich habe seit zwei Tagen hohes Fieber und Halsschmerzen. || عندي حمّى شديدة وألم في الحلق منذ يومين.
@@ -73,8 +73,8 @@ Omar: Ja, mache ich. Bis später! || نعم، سأفعل. إلى اللقاء!
           done: R`٣ أدوية، ولكل واحد عدد مرات و [[vor]]/[[nach]] أو وقت و [[für]] + مدة، و ٣ جمل بالأمر لـ [[du]]`,
           sol: R`~~~text Einnahme
 Tabletten:  3 x täglich 1 Tablette, nach dem Essen, für 7 Tage
-Tropfen:    2 x täglich 10 Tropfen, vor dem Frühstück und vor dem Schlafen
-Salbe:      morgens und abends auf den Rücken
+Tropfen:    2 x täglich 10 Tropfen, vor dem Frühstück und vor dem Schlafen, für 10 Tage
+Salbe:      morgens und abends auf den Rücken, für 5 Tage
 ~~~
 
 ~~~de
@@ -89,19 +89,21 @@ Mach morgens und abends die Salbe auf den Rücken. || ضع المرهم على �
         { lvl: 'كبير', t: R`امتحان Sprechen Teil 3 في موضوع الصحة`, what: R`اصنع ٨ بطاقات صور لأشياء في العيادة والصيدلية (دواء، كوب ماء، استمارة، قلم، بطاقة التأمين، كرسي، مناديل، ميزان حرارة)، واقلبها. لكل بطاقة: اطلب الشيء بطريقة مختلفة، ورد على الطلب. وسجّل وصحّح بالمعايير.`,
           done: R`٨ طلبات، كلها طلبات لا أسئلة عن معلومة، و ٤ صيغ مختلفة على الأقل (الشيء + [[bitte]]، [[Geben Sie mir …]]، [[Können Sie …?]]، [[Ich hätte gern …]])، و ٨ ردود`,
           sol: R`~~~de
-Die Tabletten, bitte! Ja, hier, bitte. || بطاقة دواء
-Kann ich bitte ein Glas Wasser haben? Natürlich. || بطاقة ماء
-Geben Sie mir bitte das Formular. Bitte schön. || بطاقة استمارة
-Haben Sie einen Kuli für mich? Ja, hier. || بطاقة قلم
-Hier ist meine Versichertenkarte. Danke schön. || بطاقة التأمين
-Kann ich mich bitte setzen? Ja, natürlich. || بطاقة كرسي
-Ein Taschentuch, bitte! Gern. || بطاقة مناديل
-Ich hätte gern ein Fieberthermometer. Gern, das kostet acht Euro. || بطاقة ميزان حرارة
+Die Tabletten, bitte! Ja, hier, bitte. || الأقراص من فضلك! نعم، تفضّل. (بطاقة دواء)
+Kann ich bitte ein Glas Wasser haben? Natürlich. || هل يمكنني الحصول على كوب ماء من فضلك؟ بالطبع. (بطاقة ماء)
+Geben Sie mir bitte das Formular. Bitte schön. || أعطني الاستمارة من فضلك. تفضّل. (بطاقة استمارة)
+Haben Sie einen Kuli für mich? Ja, hier. || هل لديك قلم لي؟ نعم، تفضّل. (بطاقة قلم)
+Können Sie mir bitte meine Versichertenkarte geben? Ja, gern. || هل يمكنك أن تعطيني بطاقة التأمين من فضلك؟ نعم، بكل سرور. (بطاقة التأمين)
+Kann ich mich bitte setzen? Ja, natürlich. || هل يمكنني أن أجلس من فضلك؟ نعم، بالطبع. (بطاقة كرسي)
+Ein Taschentuch, bitte! Gern. || منديل من فضلك! بكل سرور. (بطاقة مناديل)
+Ich hätte gern ein Fieberthermometer. Gern, das kostet acht Euro. || أريد ميزان حرارة من فضلك. بكل سرور، ثمنه ٨ يورو. (بطاقة ميزان حرارة)
 ~~~
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** [[Haben Sie einen Kuli für mich?]] شكلها سؤال لكن معناها «أعطني قلمًا»، ومع [[für mich]] صارت طلبًا واضحًا. و [[Hier ist meine Versichertenkarte]] ليست طلبًا، بل أنت **تعطي** شيئًا، والممتحن يقبلها ردًا على الصورة لكن الأفضل أن تطلب: [[Brauchen Sie meine Versichertenkarte?]]. و [[Kann ich mich bitte setzen?]] = هل يمكنني أن أجلس؟ ([[sich setzen]] من مستوى A2، احفظها كما هي).` },
+**لماذا هكذا:** [[Haben Sie einen Kuli für mich?]] شكلها سؤال لكن معناها «أعطني قلمًا»، ومع [[für mich]] صارت طلبًا واضحًا. و [[Hier ist meine Versichertenkarte]] ليست طلبًا، بل أنت **تعطي** شيئًا، ولهذا نطلبها هنا: [[Können Sie mir bitte meine Versichertenkarte geben?]]. و [[Kann ich mich bitte setzen?]] = هل يمكنني أن أجلس؟ ([[sich setzen]] من مستوى A2، احفظها كما هي).
+
+**قيّم نفسك:** لكل طلب مفهوم نقطتان ولكل رد نقطة. هل كل جملة طلب لا سؤال عن معلومة؟ هل استخدمت ٤ صيغ مختلفة؟ هل رددت على كل طلب؟` },
         { lvl: 'فكرة', t: R`تعرّف على نظام الأطباء في ألمانيا`, what: R`ابحث (بالعربية أو الإنجليزية أو الألمانية) واكتب صفحة صغيرة لنفسك تجيب فيها: ما معنى [[Hausarzt]]؟ ومتى تذهب إلى [[Facharzt]]؟ ولماذا [[Notaufnahme]] في المستشفى؟ وما أرقام الطوارئ؟ وماذا يفعل [[116 117]]؟ وأين تجد صيدلية مفتوحة ليلًا ([[Notdienst]])؟`,
           done: R`إجابة عن الأسئلة الستة، وكل كلمة ألمانية مع معناها، ورقما الطوارئ صحيحان`,
           sol: R`**الإجابات (من مصادر رسمية، تأكد منها وأنت تبحث):**
@@ -267,7 +269,7 @@ sehen | يرى | Ich sehe ohne Brille nicht gut. | لا أرى جيدًا من �
 ~~~
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Gestern war ich krank, aber heute geht es mir schon ___. || أمس كنت مريضًا، لكني اليوم أفضل.
+? Gestern war ich krank, aber heute geht es mir schon ___. || أمس كنت مريضًا، لكن حالي اليوم صار ___.
 - schlecht
 - besser *
 - müde
@@ -332,7 +334,7 @@ f: Gute Besserung!
 - **بعد المشاهدة:** اختر ٣ كلمات منها وقل بها جملًا عن نفسك اليوم.
 ~~~`,
           deep: {
-            why: R`منهج الاندماج يطلب بالاسم أن تقول بماذا تشعر وأين يؤلمك وتسمّي أجزاء الجسم للطبيب. والصحة موضوع ثابت في الامتحانات (Sprechen Teil 2 و 3، ورسائل العيادة في Hören Teil 3). وفي الحياة: حين تمرض، لن يكون لديك وقت للبحث في القاموس.`,
+            why: R`منهج الاندماج يطلب بالاسم أن تقول بماذا تشعر وأين يؤلمك وتسمّي أجزاء الجسم للطبيب. وتقابل هذا في الامتحان أيضًا: رسائل عيادات الأطباء مذكورة بالاسم في وصف Hören Teil 3. وفي الحياة: حين تمرض، لن يكون لديك وقت للبحث في القاموس.`,
             how: R`[[Wie geht es dir/Ihnen?]] ← [[Mir geht es …]] (Dativ). الألم: [[Mein … tut weh]] (مفرد) أو [[Meine … tun weh]] (جمع)، أو [[Der … tut mir weh]]. والأعراض: [[Ich habe Fieber/Husten/…schmerzen]]، والحالة: [[Ich bin krank/müde/erkältet]].`,
             when: R`[[Wie geht es dir?]] لأي شخص تعرفه. [[Wo tut es weh?]] ستسمعها من الطبيب. [[Gute Besserung!]] لأي مريض، في الكلام أو في رسالة. و [[Du siehst müde aus]] حين يبدو شخص متعبًا.`,
             mistakes: R`- [[Ich geht es gut]]: ← [[Mir geht es gut]].
@@ -379,7 +381,7 @@ Mein Hals tut weh, aber ich habe kein Fieber.
 Meine Schwester ist krank.
 ~~~
 
-**لماذا:** [[starke Kopfschmerzen]] = صداع شديد (صفة قبل الاسم، احفظها كما هي). و [[seit gestern]] = منذ أمس، وهذا موضوع الدرس الثالث. و [[kein Fieber]] = لا حمّى (نفي اسم بلا أداة). و [[krank]] و [[müde]] حالة ← [[sein]].` },
+**لماذا:** [[starke Kopfschmerzen]] = صداع شديد (صفة قبل الاسم، احفظها كما هي)، و [[Mein Kopf tut sehr weh]] صحيحة أيضًا. و [[seit gestern]] = منذ أمس، وهذا موضوع الدرس الثالث. و [[kein Fieber]] = لا حمّى (نفي اسم بلا أداة). و [[krank]] و [[müde]] حالة ← [[sein]].` },
             { lvl: 'تحدي', t: R`**Antworten Sie Ihrem Freund.** (رسالة إلى صديقك) أرسل إليك صديقك [[Hey, kommst du heute zum Fußball?]]. أجبه في ٤ جمل: أنك لن تستطيع، ولماذا (ماذا عندك وما الذي يؤلمك)، وماذا تنوي أن تفعل. ثم اكتب رده عليك (جملتان).`,
               done: R`في ردك [[leider]] وعرَضان على الأقل و [[tut weh]]، وفي رده [[Gute Besserung]]`,
               sol: R`~~~de
@@ -399,8 +401,8 @@ Trink viel Tee und schlaf gut! || اشرب شايًا كثيرًا ونم جيد
 هذا نموذج للإجابة. **قيّم نفسك:** هل في ردك [[leider]] وعرَضان و [[tut weh]]؟ هل في رد صديقك [[Gute Besserung]]؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Wortliste، الجسم والصحة (ص ٧٦)، و Personalpronomen im Dativ (es geht mir) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Gesundheit (8.2.2 و 8.3.1، ص ١٣٢–١٣٣)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Wortliste، منها Bauch و Fieber و Kopf و weh tun (ص ٨٣ و ٨٦ و ٩٠ و ٩٧)، و Personalpronomen im Dativ (es geht mir) (ص ١٠٣)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Gesundheit (8.2.2 و 8.3.1، ص ١٣١ و ١٣٢)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: wehtun", url: "https://www.dwds.de/wb/wehtun" },
             { t: "DWDS: Schmerz", url: "https://www.dwds.de/wb/Schmerz" },
             { t: "DWDS: Besserung", url: "https://www.dwds.de/wb/Besserung" },
@@ -438,7 +440,7 @@ Mona: Gut, das mache ich. Vielen Dank! || حسنًا، سأفعل. شكرًا ج
 | [[Ich kann leider nicht kommen. Ich muss den Termin absagen.]] | [[Kein Problem. Danke für den Anruf.]] |
 
 - [[der Termin]] = الموعد، و [[einen Termin machen]] = يحجز موعدًا، و [[den Termin absagen]] = يُلغي الموعد ([[absagen]] ينفصل).
-- في ألمانيا إن لم تكن ستذهب إلى موعد، **فيجب أن تلغيه** قبله. وعيادات كثيرة تحاسبك على الموعد الذي لم تحضره.
+- في ألمانيا إن لم تكن ستذهب إلى موعد، **فيجب أن تلغيه** قبله. وبعض العيادات تحاسبك على الموعد الذي لم تحضره.
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Sie können morgen nicht zum Arzt gehen. Sie sagen: … || لا تستطيع أن تذهب إلى الطبيب غدًا. تقول: …
@@ -582,7 +584,7 @@ f: Hallo, hier ist Lea Schmidt. Ich kann morgen leider nicht kommen. Ich muss me
 ? Was möchte Lea? || ماذا تريد ليا؟
 - einen Termin machen || أن تحجز موعدًا
 - den Termin absagen * || أن تُلغي الموعد
-- später kommen || أن تأتي متأخرة
+- später kommen || أن تأتي في وقت لاحق
 ~~~
 
 ## إملاء
@@ -614,7 +616,7 @@ f: Bitte füllen Sie das Formular aus.
           },
           try: R`اتصل (بصوتك) بعيادة متخيَّلة: اسمك، وممّ تشكو ومنذ متى، ومتى تريد الموعد، وماذا ستُحضر معك. ثم املأ استمارة الدرس ببياناتك.`,
           practice: [
-            { lvl: 'سريع', t: R`**Ordnen Sie das Telefongespräch.** (رتّب المكالمة) (أ) Bringen Sie bitte Ihre Versichertenkarte mit. (ب) Ich brauche bitte einen Termin. (ج) Praxis Doktor Klein, guten Tag! (د) Geht es am Montag um neun? (هـ) Ja, das passt. Danke!`,
+            { lvl: 'سريع', t: R`**Ordnen Sie das Telefongespräch.** (رتّب المكالمة، وآخر جملة فيها من العيادة) (أ) Bringen Sie bitte Ihre Versichertenkarte mit. (ب) Ich brauche bitte einen Termin. (ج) Praxis Doktor Klein, guten Tag! (د) Geht es am Montag um neun? (هـ) Ja, das passt. Danke!`,
               done: R`الترتيب صحيح`,
               sol: R`**الترتيب:** ج، ب، د، هـ، أ.
 
@@ -648,14 +650,14 @@ Beschwerden:     Ohrenschmerzen seit 3 Tagen
 ~~~
 
 **لماذا:** في الاستمارات يأتي اسم العائلة أولًا ثم فاصلة. والتاريخ [[02.05.1990]] (يوم.شهر.سنة). و [[eine Allergie gegen …]] = حساسية من … . وهذه طريقة Schreiben Teil 1 نفسها: تنقل من الكلام إلى خانات دون جمل.` },
-            { lvl: 'تحدي', t: R`**Sprechen Sie auf den Anrufbeantworter.** (إلغاء وموعد جديد) اكتب رسالة صوتية (٥ جمل) للمجيب الآلي في العيادة: من أنت، ومتى موعدك، ولماذا لن تستطيع الحضور، ومتى تريد موعدًا آخر، ورقمك.`,
-              done: R`٥ جمل فيها [[absagen]] في مكانه الصحيح، وسبب، واقتراح موعد بـ [[Geht es …?]] أو [[Ich möchte …]]، ورقم هاتف`,
+            { lvl: 'تحدي', t: R`**Sprechen Sie auf den Anrufbeantworter.** (إلغاء وموعد جديد) اكتب رسالة صوتية (٥ أو ٦ جمل) للمجيب الآلي في العيادة: من أنت، ومتى موعدك، ولماذا لن تستطيع الحضور، ومتى تريد موعدًا آخر، ورقمك.`,
+              done: R`٥ جمل على الأقل فيها [[absagen]] في مكانه الصحيح، وسبب، واقتراح موعد بـ [[Geht es …?]] أو [[Ich möchte …]]، ورقم هاتف`,
               sol: R`~~~de Karim=m
 Karim: Guten Tag, hier ist Karim Hassan. || طاب يومك، معك كريم حسن.
 Karim: Ich habe morgen um neun Uhr einen Termin bei Doktor Klein. || لدي موعد غدًا في التاسعة عند الدكتور كلاين.
 Karim: Leider muss ich den Termin absagen. Ich muss arbeiten. || للأسف يجب أن أُلغي الموعد. لدي عمل.
 Karim: Geht es vielleicht am Freitag am Nachmittag? || هل يمكن ربما يوم الجمعة بعد الظهر؟
-Karim: Meine Nummer ist null eins sieben sechs, eins zwei drei vier fünf sechs sieben. Danke! || رقمي ... شكرًا!
+Karim: Meine Nummer ist null eins sieben sechs, eins zwei drei vier fünf sechs sieben. Danke! || رقمي صفر واحد سبعة ستة، واحد اثنان ثلاثة أربعة خمسة ستة سبعة. شكرًا!
 ~~~
 
 هذا نموذج للإجابة.
@@ -665,8 +667,8 @@ Karim: Meine Nummer ist null eins sieben sechs, eins zwei drei vier fünf sechs 
 **قيّم نفسك:** هل ذكرت موعدك وسبب الإلغاء؟ هل جاء [[absagen]] في آخر الجملة؟ هل اقترحت موعدًا جديدًا وذكرت رقمك؟` },
           ],
           ref: [
-            { t: "Rahmencurriculum für Integrationskurse: Gesundheit (8.1.1 و 8.2.2 و 8.2.5، ص ١٣١–١٣٣)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
-            { t: "Goethe-Zertifikat A1: Hören Teil 3 و Lesen Teil 3 و Schreiben Teil 1 (ص ٢٧ و ٣٢ و ٣٧)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Gesundheit (8.1.1 و 8.2.2 و 8.2.5، ص ١٣٠ و ١٣١ و ١٣٢)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Hören Teil 3 و Lesen Teil 3 و Schreiben Teil 1 (ص ٢٨ و ٣٣ و ٣٨)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "DWDS: Termin", url: "https://www.dwds.de/wb/Termin" },
             { t: "DWDS: absagen", url: "https://www.dwds.de/wb/absagen" },
             { t: "DWDS: Praxis", url: "https://www.dwds.de/wb/Praxis" },
@@ -732,7 +734,7 @@ Seit einer Woche tut mein Rücken weh. || ظهري يؤلمني منذ أسبو�
 ~~~
 
 - بعد [[seit]] يأتي Dativ: [[der Monat]] ← [[seit einem Monat]]، [[die Woche]] ← [[seit einer Woche]]، والجمع ← [[seit zwei Jahren]]، [[seit drei Tagen]] (مع [[-n]]).
-- **فخ لمن يعرف الإنجليزية:** في الإنجليزية «I have had …» (ماضٍ). أما في الألمانية **فالمضارع**: [[Ich habe seit drei Tagen Fieber]] لا «Ich hatte…»، لأن الأمر ما زال موجودًا.
+- **فخ لمن يعرف الإنجليزية:** في الإنجليزية «I have had …» (صيغة غير المضارع). أما في الألمانية **فالمضارع**: [[Ich habe seit drei Tagen Fieber]] لا «Ich hatte…»، لأن الأمر ما زال موجودًا.
 - [[Seit wann …?]] = منذ متى؟
 
 ~~~fill Ergänzen Sie. (أكمل)
@@ -754,7 +756,7 @@ Bitte warten Sie draußen. || انتظر في الخارج من فضلك.
 هذا هو الأمر لـ [[Sie]] الذي تعلمته في وحدة العمل: الفعل أولًا ثم [[Sie]]، والجزء المنفصل ([[auf]]، [[ein]]، [[hin]]) في الآخر. و [[sich hinlegen]] (يستلقي) فيه [[sich]] من مستوى A2، فاحفظه كما هو.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
-Machen / Sie / bitte / die Augen / zu. || أغمض عينيك من فضلك. (ابدأ بـ Machen)
+Machen / Sie / bitte / die Augen / zu. || أغمض عينيك من فضلك. (ابدأ بـ Machen Sie bitte)
 ~~~
 
 ## sollen: ينبغي
@@ -780,7 +782,7 @@ Soll ich morgen wiederkommen? || هل أعود غدًا؟
 والإطار نفسه: [[soll]] في المكان الثاني والمصدر في الآخر. و [[ich soll]] و [[er soll]] بلا [[-t]].
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Der Arzt sagt: „Bleiben Sie im Bett!“ Sie erzählen: Ich ___ im Bett bleiben. || يقول الطبيب: «ابقَ في السرير!» تحكي: ينبغي أن أبقى في السرير.
+? Der Arzt sagt: „Bleiben Sie im Bett!“ Sie erzählen: Ich ___ im Bett bleiben. || يقول الطبيب: «ابقَ في السرير!» تحكي: ___ أن أبقى في السرير.
 - soll *
 - sollt
 - will
@@ -794,7 +796,7 @@ Soll ich morgen wiederkommen? || هل أعود غدًا؟
 
 ## krankschreiben: الإجازة المرضية
 
-[[Ich schreibe Sie krank.]] = سأكتب لك إجازة مرضية. يعطيك الطبيب ورقة ([[die Krankmeldung]]) وأنت ترسلها إلى العمل. وهي التي تحدثنا عنها في وحدة العمل: إن مرضت ٣ أيام أو أكثر، تطلبها أغلب جهات العمل.
+[[Ich schreibe Sie krank.]] = سأكتب لك إجازة مرضية. يعطيك الطبيب ورقة ([[die Krankmeldung]]) وأنت ترسلها إلى العمل. وهي التي تحدثنا عنها في وحدة العمل: تحتاج إليها إن استمر المرض أكثر من ثلاثة أيام، وقد يطلبها صاحب العمل قبل ذلك.
 
 ## الكلمات
 
@@ -866,7 +868,7 @@ Sie sollen viel trinken.
 f: Machen Sie bitte den Mund auf.
 ~~~`,
           deep: {
-            why: R`فهم كلام الطبيب وتعليماته هدف مذكور بالاسم في منهج الاندماج. و [[sollen]] في قائمة أفعال A1 المساعدة، ويستعمله Goethe كثيرًا في جمل القراءة والاستماع ([[Was soll Lea machen?]]). و [[seit]] من أكثر حروف الوقت في الكلام اليومي («منذ متى؟»).`,
+            why: R`فهم كلام الطبيب وتعليماته هدف مذكور بالاسم في منهج الاندماج. و [[sollen]] في قائمة أفعال A1 المساعدة، ومثاله هناك [[Was soll ich machen?]]، وقد تراه في نص التعليمات نفسها ([[Sie sollen …]]). و [[seit]] من أكثر حروف الوقت في الكلام اليومي («منذ متى؟»).`,
             how: R`[[seit]] + Dativ + **مضارع** لشيء ما زال مستمرًا. الأمر لـ [[Sie]] في تعليمات الفحص. و [[sollen]] يُصرَّف في المكان الثاني والمصدر في الآخر، ومعناه أن شخصًا آخر قال ذلك.`,
             when: R`[[Seit wann …?]] أول سؤال عند أي طبيب. [[Soll ich …?]] حين تسأل الطبيب ماذا تفعل. [[Der Arzt sagt, ich soll …]] حين تنقل كلام الطبيب لشخص. و [[muss]] إن لم يكن هناك بديل.`,
             mistakes: R`- [[Ich hatte seit drei Tagen Fieber]] وهي ما زالت عندك: ← [[Ich habe seit drei Tagen Fieber]].
@@ -910,7 +912,7 @@ Sie sollen die Tabletten nehmen.
 ~~~
 
 **لماذا:** (١) الأمر ما زال موجودًا ← مضارع. (٢) Dativ جمع ← [[Jahren]]. (٣) [[er soll]] بلا [[-t]]. (٤) بعد [[Seit wann]] يأتي الفعل مباشرة. (٥) المصدر في الآخر.` },
-            { lvl: 'تحدي', t: R`**Schreiben Sie Ihrem Freund.** (احكِ لصديقك) عدت من الطبيب. اكتب ٥ جمل لصديقك في رسالة: ماذا عندك، ومنذ متى، وماذا قال الطبيب (بـ [[soll]] مرتين)، ومتى ستعود إلى العمل.`,
+            { lvl: 'تحدي', t: R`**Schreiben Sie Ihrem Freund.** (احكِ لصديقك) عدت من الطبيب. اكتب ٥ جمل لصديقك في رسالة: أين كنت اليوم، وماذا عندك، ومنذ متى، وماذا قال الطبيب (بـ [[soll]] مرتين)، ومتى ستعود إلى العمل.`,
               done: R`٥ جمل فيها [[seit]] + Dativ و [[soll]] مرتين وشيء واحد على الأقل بالماضي ([[war]] أو Perfekt)`,
               sol: R`~~~de
 Ich war heute beim Arzt.
@@ -927,8 +929,8 @@ Am nächsten Montag gehe ich wieder zur Arbeit.
 **قيّم نفسك:** هل فيها [[seit]] مع مدة صحيحة؟ هل استخدمت [[soll]] مرتين والمصدر في الآخر؟ هل فيها جملة بالماضي؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Modalverben (sollen) و Imperativ (ص ١٠٠)، والصحة (ص ٧٦)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Gesundheit، كلام الطبيب وتعليماته (8.2.2.3 و 8.2.4.2، ص ١٣٢)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Modalverben (sollen) و Imperativ (ص ١٠٢)، و seit في Wortliste (ص ٩٥)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Gesundheit، كلام الطبيب وتعليماته (8.2.2.3 و 8.2.4.2، ص ١٣١)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: seit", url: "https://www.dwds.de/wb/seit" },
             { t: "DWDS: sollen", url: "https://www.dwds.de/wb/sollen" },
             { t: "DWDS: fehlen", url: "https://www.dwds.de/wb/fehlen" },
@@ -1015,17 +1017,17 @@ Ich bin für drei Tage krankgeschrieben. || عندي إجازة مرضية لم�
 | [[vor]] + Dativ | قبل (حدث وانتهى) / قبل شيء | [[vor einer Woche]]، [[vor dem Essen]] |
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
-? Ich bin ___ einer Woche krank. Es geht mir immer noch schlecht. || أنا مريض منذ أسبوع. وما زلت سيئ الحال.
+? Ich bin ___ einer Woche krank. Es geht mir immer noch schlecht. || أنا مريض ___ أسبوع. وما زلت سيئ الحال.
 - seit *
 - für
 - vor
 > ما زال مستمرًا ← [[seit]].
-? Ich fahre ___ drei Wochen nach Kairo. || سأسافر إلى القاهرة لمدة ثلاثة أسابيع.
+? Ich fahre ___ drei Wochen nach Kairo. || سأسافر إلى القاهرة ___ ثلاثة أسابيع.
 - seit
 - für *
 - vor
 > مدة إلى الأمام ← [[für]].
-? Ich war ___ zwei Tagen beim Zahnarzt. || كنت عند طبيب الأسنان قبل يومين.
+? Ich war ___ zwei Tagen beim Zahnarzt. || كنت عند طبيب الأسنان ___ يومين.
 - seit
 - für
 - vor *
@@ -1037,7 +1039,7 @@ Ich bin für drei Tage krankgeschrieben. || عندي إجازة مرضية لم�
 - **[[das Rezept]]** = الوصفة الطبية. أدوية كثيرة في ألمانيا لا تُباع إلا بوصفة ([[rezeptpflichtig]])، والتأمين يدفع معظم ثمنها وأنت تدفع مبلغًا صغيرًا.
 - أشياء مثل البرد والصداع تشتري لها دواءً بلا وصفة: [[Haben Sie etwas gegen Kopfschmerzen?]] (هل لديك شيء للصداع؟).
 - [[gegen]] = ضد، وتُستعمل مع المرض: [[ein Medikament gegen Husten]].
-- [[die Apotheke]] غير [[die Drogerie]]: الدواء من الأولى فقط، والثانية للصابون والشامبو وما شابه.
+- [[die Apotheke]] غير [[die Drogerie]]: أغلب الأدوية لا تُباع إلا في الأولى، والثانية للصابون والشامبو وما شابه.
 
 ## نشرة الدواء (Beipackzettel)
 
@@ -1072,7 +1074,7 @@ Wenn ich Zeit habe, gehe ich schwimmen. || إن كان لدي وقت، أذهب 
 1. بعد [[wenn]] **يذهب الفعل إلى آخر الجملة**: [[Wenn Sie Fieber haben]]، [[wenn ich Zeit habe]].
 2. بعد الفاصلة **تبدأ الجملة الثانية بالفعل**: [[…, nehmen Sie eine Tablette]]، [[…, gehe ich schwimmen]].
 
-هذا من مستوى A2، لكنك ستسمعه من أول يوم عند الطبيب وفي التعليمات، فاحفظه الآن جملًا جاهزة.
+في امتحان A1 يكفي أن تفهم [[wenn]]، وتكوين هذه الجمل بنفسك من مستوى A2. لكنك ستسمعها من أول يوم عند الطبيب وفي التعليمات، فاحفظها الآن جملًا جاهزة.
 
 ~~~order Ordnen Sie. (رتّب الكلمات)
 Wenn / Sie / Schmerzen / haben, / nehmen / Sie / eine Tablette. || إن كان عندك ألم، فتناول قرصًا. (ابدأ بـ Wenn)
@@ -1149,15 +1151,15 @@ Dreimal am Tag.
 f: Haben Sie etwas gegen Husten?
 ~~~`,
           deep: {
-            why: R`فهم تعليمات الصيدلي ونشرة الدواء هدف مذكور بالاسم في منهج الاندماج، وهو موقف قد يكون خطيرًا إن فهمته خطأ. و [[nach]] و [[vor]] + Dativ و [[für]] + Akkusativ للوقت موجودة في قائمة قواعد Goethe A1 بهذه الأمثلة بالضبط ([[nach dem Essen]]، [[für drei Wochen]]).`,
+            why: R`فهم تعليمات الصيدلي ونشرة الدواء هدف مذكور بالاسم في منهج الاندماج، وهو موقف قد يكون خطيرًا إن فهمته خطأ. و [[nach]] و [[vor]] + Dativ و [[für]] + Akkusativ للوقت موجودة في قائمة قواعد Goethe A1 بأمثلتها ([[nach dem Essen]]، [[vor dem Konzert]]، [[für die nächsten drei Wochen]]).`,
             how: R`كم مرة: [[einmal]]/[[zweimal]]/[[dreimal]] [[am Tag]] أو [[täglich]]. متى: [[vor]]/[[nach]] + Dativ. لأي مدة: [[für]] + Akkusativ أو [[… lang]]. وبلا وصفة: [[Haben Sie etwas gegen …?]]`,
             when: R`[[Vor oder nach dem Essen?]] اسألها دائمًا إن لم يقلها الصيدلي. [[Wie lange?]] قبل أن تغادر. و [[gegen]] لأي مرض. و [[Apotheke]] للدواء، و [[Drogerie]] للأشياء الأخرى.`,
             mistakes: R`- [[nach das Essen]]: Dativ ← [[nach dem Essen]].
 - [[für einer Woche]]: [[für]] + Akkusativ ← [[für eine Woche]].
 - [[drei mal]] كلمتين: ← [[dreimal]].
 - أن تخلط بين [[vor drei Tagen]] (حدث وانتهى) و [[seit drei Tagen]] (ما زال).
-- [[Haben Sie etwas für Kopfschmerzen?]] مفهومة، لكن الأطبع [[gegen Kopfschmerzen]].
-- أن تبحث عن دواء في [[Drogerie]]: الدواء في [[Apotheke]].`
+- [[Haben Sie etwas für Kopfschmerzen?]] مفهومة، لكن الأكثر استعمالًا [[gegen Kopfschmerzen]].
+- أن تبحث عن دواء في [[Drogerie]]: أغلب الأدوية لا تُباع إلا في [[Apotheke]].`
           },
           try: R`أخرج أي علبة دواء في بيتك واقرأ النشرة: ابحث عن كم مرة ومتى ولأي مدة، وقلها بالألمانية بجمل مثل التي في الدرس.`,
           practice: [
@@ -1173,7 +1175,7 @@ nach der Schule
 
 **لماذا:** Dativ: [[das Essen]] و [[der Kurs]] و [[das Frühstück]] ← [[dem]]، و [[die Arbeit]] و [[die Schule]] ← [[der]].` },
             { lvl: 'تطبيق', t: R`**Lesen Sie die Packung und sagen Sie es.** (اقرأ العلبة وقل) (١) [[1 x täglich morgens]] (٢) [[3 x täglich nach dem Essen]] (٣) [[2 x täglich 15 Tropfen, für 10 Tage]] (٤) [[abends vor dem Schlafen]]`,
-              done: R`الأربع جمل كاملة بـ [[Nehmen Sie …]]`,
+              done: R`الجمل الأربع كاملة بـ [[Nehmen Sie …]]`,
               sol: R`~~~de
 Nehmen Sie die Tablette einmal täglich, morgens.
 Nehmen Sie die Tabletten dreimal täglich nach dem Essen.
@@ -1181,7 +1183,7 @@ Nehmen Sie zweimal täglich fünfzehn Tropfen, für zehn Tage.
 Nehmen Sie das Medikament abends vor dem Schlafen.
 ~~~
 
-**لماذا:** [[1 x]] تُقرأ [[einmal]]، و [[3 x]] ← [[dreimal]]. والأمر لـ [[Sie]] لأنك تقول تعليمات كما يقولها الصيدلي.` },
+**لماذا:** [[1 x]] تُقرأ [[einmal]]، و [[3 x]] ← [[dreimal]]. والأمر لـ [[Sie]] لأنك تقول تعليمات كما يقولها الصيدلي. وللجملة أكثر من شكل صحيح: [[Nehmen Sie morgens eine Tablette]] صحيحة أيضًا.` },
             { lvl: 'تطبيق', t: R`**Ergänzen Sie: seit, für oder vor.** (أكمل) (١) Ich bin ___ zwei Tagen krank. (ما زال) (٢) Nehmen Sie das ___ eine Woche. (٣) Ich war ___ einem Monat beim Arzt. (حدث وانتهى) (٤) Trinken Sie den Tee ___ dem Schlafen. (٥) Er wohnt ___ fünf Jahren in Wien.`,
               done: R`الخمس صحيحة في المعنى وفي Dativ/Akkusativ`,
               sol: R`~~~de
@@ -1202,19 +1204,19 @@ Apothekerin: Seit wann haben Sie das? || منذ متى عندك هذا؟
 Ali: Seit gestern. || منذ أمس.
 Apothekerin: Hier sind Nasentropfen und Tabletten gegen Kopfschmerzen. || تفضّل قطرات للأنف وأقراصًا للصداع.
 Apothekerin: Die Tropfen dreimal täglich, die Tabletten nur bei Schmerzen, nach dem Essen. || القطرات ٣ مرات يوميًا، والأقراص عند الألم فقط، بعد الأكل.
-Ali: Wie lange soll ich die Tropfen nehmen? || لأي مدة أتناول القطرات؟
-Apothekerin: Höchstens eine Woche. Das macht zwölf Euro fünfzig. || أسبوعًا على الأكثر. المجموع ١٢٫٥٠ يورو.
+Ali: Wie lange soll ich die Tropfen nehmen? Und was kostet das? || لأي مدة أستعمل القطرات؟ وكم الثمن؟
+Apothekerin: Höchstens eine Woche lang. Das macht zwölf Euro fünfzig. || لمدة أسبوع على الأكثر. المجموع ١٢٫٥٠ يورو.
 ~~~
 
 هذا نموذج للإجابة.
 
-**لماذا هكذا:** [[gegen Schnupfen]] بلا وصفة. و [[nur bei Schmerzen]] = عند الألم فقط ([[bei]] + Dativ). و [[Höchstens eine Woche]] = أسبوعًا على الأكثر. و [[Das macht …]] للسعر، كما تعلمت في وحدة التسوق.
+**لماذا هكذا:** [[gegen Schnupfen]] بلا وصفة. و [[nur bei Schmerzen]] = عند الألم فقط ([[bei]] + Dativ). و [[Höchstens eine Woche lang]] = لمدة أسبوع على الأكثر. و [[Das macht …]] للسعر، كما تعلمت في وحدة التسوق.
 
 **قيّم نفسك:** هل في حوارك [[gegen]] و [[seit]]؟ هل قال الصيدلي متى (قبل الأكل أو بعده) ولأي مدة؟ هل فيه سعر؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Präposition temporal (nach + Dativ: nach dem Essen، vor + Dativ، für + Akkusativ: für drei Wochen) (ص ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Gesundheit، نشرة الدواء وتعليمات الصيدلي (8.2.4، ص ١٣٢)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Präposition temporal (nach + Dativ: nach dem Essen، vor + Dativ، für + Akkusativ) (ص ١٠٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Gesundheit، نشرة الدواء وتعليمات الصيدلي (8.2.4، ص ١٣١)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Apotheke", url: "https://www.dwds.de/wb/Apotheke" },
             { t: "DWDS: Rezept", url: "https://www.dwds.de/wb/Rezept" },
             { t: "DWDS: Beipackzettel", url: "https://www.dwds.de/wb/Beipackzettel" },
@@ -1233,7 +1235,7 @@ Apothekerin: Höchstens eine Woche. Das macht zwölf Euro fünfzig. || أسبو�
 Nora: Du siehst gut aus! Machst du jetzt Sport? || تبدو بحال جيدة! هل تمارس الرياضة الآن؟
 Omar: Ja, ich gehe dreimal in der Woche schwimmen. || نعم، أذهب للسباحة ٣ مرات في الأسبوع.
 Nora: Toll! Ich habe nie Zeit für Sport. || رائع! أنا لا أجد وقتًا للرياضة أبدًا.
-Omar: Ich esse auch weniger Zucker und mehr Gemüse. Ich schlafe jetzt viel besser. || وآكل أيضًا سكرًا أقل وخضارًا أكثر. وصرت أنام أفضل بكثير.
+Omar: Ich esse auch weniger Zucker und mehr Gemüse. Ich schlafe jetzt viel besser. || وآكل أيضًا سكرًا أقل وخضروات أكثر. وصرت أنام أفضل بكثير.
 Nora: Vielleicht gehe ich mal mit! || ربما أذهب معك مرة!
 ~~~
 
@@ -1255,7 +1257,7 @@ Ich rauche nie. || لا أدخّن أبدًا.
 Wie oft machst du Sport? Zweimal in der Woche. || كم مرة تمارس الرياضة؟ مرتين في الأسبوع.
 ~~~
 
-مكانها بعد الفعل مثل [[gern]]. و [[Wie oft?]] = كم مرة؟ والإجابة [[einmal/zweimal in der Woche]] أو [[jeden Tag]].
+مكانها غالبًا بعد الفعل مثل [[gern]]. ويمكن أن تبدأ الجملة بـ [[manchmal]] أو [[oft]]، والفعل يبقى في المكان الثاني: [[Manchmal trinke ich Kaffee]]. و [[Wie oft?]] = كم مرة؟ والإجابة [[einmal/zweimal in der Woche]] أو [[jeden Tag]].
 
 ~~~quiz Kreuzen Sie an. (اختر الإجابة الصحيحة)
 ? Ich trinke jeden Morgen Kaffee. Ich trinke ___ Kaffee. || أشرب القهوة كل صباح. أشرب القهوة …
@@ -1263,11 +1265,11 @@ Wie oft machst du Sport? Zweimal in der Woche. || كم مرة تمارس الر�
 - immer *
 - selten
 > كل صباح ← [[immer]].
-? Ich habe keine Zigaretten. Ich rauche ___. || ليست عندي سجائر. لا أدخّن أبدًا.
+? Ich mag keine Zigaretten. Ich rauche ___. || لا أحب السجائر. كم مرة أدخّن؟ ___.
 - nie *
 - oft
 - manchmal
-> لا أبدًا ← [[nie]].
+> ولا مرة ← [[nie]]: [[Ich rauche nie]] = لا أدخّن أبدًا.
 ~~~
 
 ## mehr و weniger، و besser
@@ -1285,7 +1287,7 @@ Mir geht es heute besser. || أنا اليوم أفضل.
 Am besten schläfst du acht Stunden. || الأفضل أن تنام ٨ ساعات.
 ~~~
 
-[[gut]] و [[viel]] و [[gern]] شاذة (كما في العربية «جيد ← أفضل»)، وهذا ما يطلبه Goethe في A1 من المقارنة. وصفات أخرى تأتي في A2.
+[[gut]] و [[viel]] و [[gern]] شاذة (كما في العربية «جيد ← أفضل»)، وهذه الصيغ موجودة في قائمة كلمات Goethe A1. أما بقية الصفات (مثل [[schneller]]) ففي درس المقارنة في الوحدة القادمة.
 
 ~~~fill Ergänzen Sie: mehr, besser oder lieber. (أكمل)
 Ich trinke [lieber] Tee als Kaffee. (gern) || أفضّل الشاي على القهوة.
@@ -1301,7 +1303,7 @@ Mona: In der Bergstraße zwölf, in Köln. Ein Mann ist auf der Treppe gefallen.
 Leitstelle: Was ist passiert? Ist er verletzt? || ماذا حدث؟ هل هو مصاب؟
 Mona: Ja, sein Bein tut sehr weh. Er kann nicht aufstehen. || نعم، ساقه تؤلمه كثيرًا. لا يستطيع أن يقوم.
 Leitstelle: Wie heißen Sie? || ما اسمك؟
-Mona: Mona Adel. Meine Nummer ist null eins sieben sechs, eins zwei drei vier fünf sechs sieben. || منى عادل. رقمي ...
+Mona: Mona Adel. Meine Nummer ist null eins sieben sechs, eins zwei drei vier fünf sechs sieben. || منى عادل. رقمي صفر واحد سبعة ستة، واحد اثنان ثلاثة أربعة خمسة ستة سبعة.
 Leitstelle: Der Krankenwagen kommt. Bleiben Sie bei dem Mann. || سيارة الإسعاف قادمة. ابقي بجانب الرجل.
 ~~~
 
@@ -1404,7 +1406,7 @@ die Notiz, die Notizen | الملاحظة | Ich mache mir Notizen. | أكتب م
 ? Meine Tochter ___ vom Stuhl gefallen. || سقطت ابنتي عن الكرسي.
 - hat
 - ist *
-- war
+- haben
 > [[fallen]] حركة ← [[sein]]: [[sie ist gefallen]].
 ~~~
 
@@ -1465,23 +1467,23 @@ f: Ruf einen Krankenwagen!
 ~~~`,
           deep: {
             why: R`طلب الإسعاف وقول المكان وما حدث هدف مذكور بالاسم في منهج الاندماج، وقد ينقذ حياة. والمقارنة ([[gut]]، [[besser]]؛ [[gern]]، [[lieber]]) والتكرار ([[oft]]، [[nie]]) في قائمة Goethe A1، وتستخدمها في Sprechen Teil 2 (أسئلة عن عاداتك).`,
-            how: R`التكرار بعد الفعل: [[Ich rauche nie]]. والسؤال: [[Wie oft …?]]. والمقارنة الشاذة: [[gut]]/[[besser]]/[[am besten]]، [[viel]]/[[mehr]]، و [[weniger]] = أقل. والطوارئ: [[112]] ← أين، ماذا حدث، كم شخصًا، من المتصل.`,
+            how: R`التكرار غالبًا بعد الفعل: [[Ich rauche nie]]. والسؤال: [[Wie oft …?]]. والمقارنة الشاذة: [[gut]]/[[besser]]/[[am besten]]، [[viel]]/[[mehr]]، و [[weniger]] = أقل. والطوارئ: [[112]] ← أين، ماذا حدث، كم شخصًا، من المتصل.`,
             when: R`[[Wie oft …?]] حين تسأل عن عادة. [[Am besten …]] حين تنصح شخصًا. و [[112]] لأي أمر خطير، و [[110]] للشرطة، و [[116 117]] حين تحتاج إلى طبيب ليلًا والأمر غير خطير.`,
             mistakes: R`- [[Ich nie rauche]]: الفعل في المكان الثاني ← [[Ich rauche nie]].
-- [[gut ← guter]]: المقارنة شاذة ← [[besser]].
+- [[guter als]] في المقارنة: ← [[besser als]].
 - [[mehr gut]]: ← [[besser]].
 - أن تقول ما حدث أولًا وتنسى العنوان في الهاتف: العنوان أولًا.
 - أن تغلق الخط قبل أن يقولوا لك: انتظر.
-- [[Ich habe nie Zeit für Sport]] صحيحة، لكن [[Ich habe keine Zeit]] = لا وقت لدي اليوم، و [[nie]] = أبدًا.`
+- [[Ich habe nie Zeit für Sport]] صحيحة، لكن [[Ich habe keine Zeit]] = لا وقت لدي الآن، و [[nie]] = أبدًا.`
           },
           try: R`قل ٦ جمل عن عاداتك الصحية بكلمات التكرار (شيء [[immer]]، وشيء [[oft]]، وشيء [[manchmal]]، وشيء [[nie]])، وجملتين بـ [[mehr]]/[[weniger]]. ثم مثّل مكالمة ١١٢ لحادث متخيَّل بالترتيب الصحيح.`,
           practice: [
             { lvl: 'سريع', t: R`**Ordnen Sie: von «viel» bis «gar nicht».** (رتّب من الأكثر إلى الأقل) manchmal / immer / nie / oft / selten`,
               done: R`الترتيب صحيح مع معنى كل كلمة`,
-              sol: R`**الترتيب:** immer ← oft ← manchmal ← selten ← nie.
+              sol: R`**الترتيب:** immer → oft → manchmal → selten → nie.
 
 **المعاني:** دائمًا، كثيرًا، أحيانًا، نادرًا، أبدًا. و [[selten]] ليست في قائمة A1 لكنها تُقال كثيرًا بين [[manchmal]] و [[nie]].` },
-            { lvl: 'تطبيق', t: R`**Ergänzen Sie: besser, mehr oder lieber.** (أكمل) (١) Heute geht es mir ___ als gestern. (٢) Du sollst ___ Wasser trinken. (٣) Ich trinke ___ Tee als Kaffee. (٤) Was ist ___ für den Rücken: schwimmen oder joggen? (٥) Am ___ isst du viel Gemüse.`,
+            { lvl: 'تطبيق', t: R`**Ergänzen Sie: besser, besten, mehr oder lieber.** (أكمل) (١) Heute geht es mir ___ als gestern. (٢) Du sollst ___ Wasser trinken. (كمية أكثر) (٣) Ich trinke ___ Tee als Kaffee. (تفضّل الشاي) (٤) Was ist ___ für den Rücken: schwimmen oder joggen? (٥) Am ___ isst du viel Gemüse.`,
               done: R`الخمس صحيحة`,
               sol: R`~~~de
 Heute geht es mir besser als gestern.
@@ -1522,8 +1524,8 @@ Und geh zum Arzt, wenn es nicht besser wird!
 **قيّم نفسك:** هل جاء الفعل بعد [[Am besten]] مباشرة؟ هل فيها [[mehr]] أو [[weniger]]؟ هل فيها أمر لـ [[du]] وكلمة تكرار؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Komparation (gern، lieber؛ gut، besser) و Häufigkeit (ص ٧٠ و ١٠٠)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
-            { t: "Rahmencurriculum für Integrationskurse: Gesundheit، طلب الإسعاف (8.2.6.1، ص ١٣٣)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
+            { t: "Goethe-Zertifikat A1: Häufigkeit (ص ٧٣)، و best- و besser و gern و lieber في Wortliste (ص ٨٣ و ٨٨ و ٩١)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Rahmencurriculum für Integrationskurse: Gesundheit، طلب الإسعاف (8.2.6.1، ص ١٣٢)", url: "https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/KonzepteLeitfaeden/rahmencurriculum-integrationskurs.pdf" },
             { t: "DWDS: Notfall", url: "https://www.dwds.de/wb/Notfall" },
             { t: "DWDS: besser", url: "https://www.dwds.de/wb/besser" },
             { t: "DWDS: manchmal", url: "https://www.dwds.de/wb/manchmal" },
@@ -1583,7 +1585,7 @@ Montag bis Freitag 8–13 Uhr. Dienstag und Donnerstag auch 15–19 Uhr. || من
 - Richtig *
 - Falsch
 In der Apotheke || في الصيدلية
-Notdienst heute: Stern-Apotheke, Bahnhofstraße 4, bis 8 Uhr morgens. || صيدلية المناوبة اليوم: ...، حتى الثامنة صباحًا
+Notdienst heute: Stern-Apotheke, Bahnhofstraße 4, bis 8 Uhr morgens. || صيدلية المناوبة اليوم: صيدلية شتيرن، شارع المحطة ٤، حتى الثامنة صباحًا
 ? Heute Nacht ist die Stern-Apotheke offen. || الليلة صيدلية شتيرن مفتوحة
 - Richtig *
 - Falsch
@@ -1594,7 +1596,7 @@ Bitte schalten Sie Ihr Handy aus. Danke! || أغلق هاتفك المحمول �
 - Falsch *
 Am Krankenhaus || عند المستشفى
 Besuchszeit: täglich 14–18 Uhr. Kinder unter 12 Jahren nur mit Erwachsenen. || الزيارة: يوميًا من ١٤ إلى ١٨. الأطفال دون ١٢ سنة مع البالغين فقط
-? Ein Kind mit acht Jahren kann allein Besuch machen. || طفل عمره ٨ سنوات يستطيع أن يزور وحده
+? Ein Kind mit acht Jahren darf allein zu Besuch kommen. || يجوز لطفل عمره ٨ سنوات أن يأتي للزيارة وحده
 - Richtig
 - Falsch *
 ~~~
@@ -1635,7 +1637,7 @@ der Notdienst | خدمة الطوارئ (صيدلية أو طبيب يعمل ل�
 ~~~
 `,
           deep: {
-            why: R`الصحة موضوع ثابت في امتحانات A1: مواعيد العيادات في Hören و Lesen، وطلبات في Sprechen Teil 3. وهذه الأجزاء الثلاثة معًا ١٠ درجات في الاستماع والقراءة و ٦ في الكلام. والتكرار على موضوعات مختلفة هو ما يجعل الطريقة تلقائية يوم الامتحان.`,
+            why: R`مواعيد الأطباء والعيادات تتكرر في امتحانات A1 في Hören و Lesen، والطلبات في Sprechen Teil 3 عن أشياء يومية. وهذه الأجزاء الثلاثة معًا ١١ سؤالًا في الاستماع والقراءة (٦ + ٥) و ٦ نقاط في الكلام. والتكرار على موضوعات مختلفة هو ما يجعل الطريقة تلقائية يوم الامتحان.`,
             how: R`Hören Teil 1: السؤال والاختيارات قبل الصوت، والتصحيح ([[nicht …]]، [[Nein, …]]) يغيّر الإجابة. Lesen Teil 3: المكان ← الجملة ← ترجم اللافتة إلى جملة بـ [[man]]. Sprechen Teil 3: الشيء + [[bitte]] أو [[Können Sie …?]]، والرد [[Ja, gern]].`,
             when: R`بعد كل وحدة، قم بجولة سريعة: ٤ حوارات، و ٤ لافتات، و ٤ طلبات في موضوعها. وقبل الامتحان بأسبوعين، حلّ Übungssatz 01 و 02 كاملين بالوقت.`,
             mistakes: R`- أن تختار أول موعد ذُكر: الموعد الذي جاء بعد التصحيح هو الصحيح.
@@ -1656,8 +1658,8 @@ der Notdienst | خدمة الطوارئ (صيدلية أو طبيب يعمل ل�
 
 ~~~read
 An der Tür der Praxis || على باب العيادة
-Praxis vom 5. bis 16. August geschlossen. Vertretung: Dr. Weber, Marktplatz 2. || العيادة مغلقة من ٥ إلى ١٦ أغسطس. البديل: الدكتور فيبر، ساحة السوق ٢.
-? Am zehnten August kann man zu Dr. Weber gehen. || يوم العاشر من أغسطس يمكن الذهاب إلى الدكتور فيبر.
+Praxis vom 5. bis 16. August geschlossen. Vertretung: Dr. Weber, Marktplatz 2. || العيادة مغلقة من ٥ إلى ١٦ أغسطس. البديل: الدكتور ڤيبر، ساحة السوق ٢.
+? Am zehnten August kann man zu Dr. Weber gehen. || يوم العاشر من أغسطس يمكن الذهاب إلى الدكتور ڤيبر.
 - Richtig *
 - Falsch
 ? Die Praxis ist im August drei Wochen zu. || العيادة مغلقة ثلاثة أسابيع في أغسطس.
@@ -1684,7 +1686,7 @@ Frau: Besser, danke. Er hat kein Fieber mehr. Aber er hustet noch ein bisschen. 
 **لماذا:** [[kein Fieber mehr]] = لم تعد عنده حمّى. و [[er hustet noch]] = ما زال يسعل ([[husten]] الفعل، و [[der Husten]] الاسم). و [[Wie geht es Ihrem Sohn?]]: [[Ihrem]] في Dativ بعد [[es geht]].` },
             { lvl: 'تحدي', t: R`**Schreiben Sie Hören-Aufgaben.** (اصنع جولة Hören Teil 1) اكتب ٣ حوارات قصيرة (من ٢ إلى ٣ أسطر) عن الصحة، ولكل حوار سؤال و ٣ اختيارات، وتُذكر الاختيارات الثلاثة **كلها** في الحوار وواحد فقط صحيح.`,
               done: R`٣ حوارات، وفي كل حوار الاختيارات الثلاثة مذكورة، والفرق بتصحيح أو نفي`,
-              sol: R`**نموذج لحوار واحد:**
+              sol: R`**الحوار الأول:**
 
 ~~~hear Frau=f Mann=m
 Frau: Kommen Sie am Mittwoch oder am Donnerstag? || المرأة: هل ستأتي يوم الأربعاء أم الخميس؟
@@ -1697,10 +1699,26 @@ Mann: Am Mittwoch arbeite ich. Donnerstag geht auch nicht. Ich komme am Freitag.
 
 **لماذا هذا سؤال جيد:** ذُكرت الأيام الثلاثة، ونُفي اليومان الأولان بطريقتين مختلفتين ([[arbeite ich]] سبب، و [[geht auch nicht]] نفي). وإن اكتفيت بسماع سريع واحد فقد تمسك بـ [[Mittwoch]] أو [[Donnerstag]]. وهذا بالضبط ما يفعله Goethe.
 
+**الحواران الثاني والثالث (العلامة * عند الإجابة الصحيحة):**
+
+~~~text Dialog 2 und 3
+Frau: Haben Sie Kopfschmerzen oder Husten?
+Mann: Nein, das habe ich nicht. Ich habe nur Fieber.
+Was hat der Mann?
+- Kopfschmerzen   - Husten   - Fieber *
+
+Mann: Nehme ich die Tabletten vor dem Essen?
+Frau: Nein, auch nicht vor dem Schlafen. Nehmen Sie sie nach dem Essen.
+Wann nimmt der Mann die Tabletten?
+- vor dem Essen   - vor dem Schlafen   - nach dem Essen *
+~~~
+
+في الثاني نُفي الصداع والسعال معًا بـ [[das habe ich nicht]]، وفي الثالث نُفي وقتان ([[nicht vor …]]) وبقي وقت واحد.
+
 **قيّم نفسك:** هل ذُكرت الاختيارات الثلاثة في كل حوار؟ هل نُفي الاختياران الخاطئان بتصحيح أو نفي؟` },
           ],
           ref: [
-            { t: "Goethe-Zertifikat A1: Hören Teil 1 (ص ٢٧)، و Lesen Teil 3 (ص ٣٢)، و Sprechen Teil 3 (ص ٤٤)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
+            { t: "Goethe-Zertifikat A1: Hören Teil 1 (ص ٢٨)، و Lesen Teil 3 (ص ٣٣)، و Sprechen Teil 3 (ص ٥٣)", url: "https://goethe.de/pro/relaunch/prf/et/Pruefungsziele_Testbeschreibung_A1_SD1.pdf" },
             { t: "Goethe-Zertifikat A1: Übungssatz 01 (امتحان تجريبي رسمي مجاني)", url: "https://www.goethe.de/pro/relaunch/prf/materialien/A1_sd1/sd_1_uebungssatz01.pdf" },
             { t: "DWDS: Notdienst", url: "https://www.dwds.de/wb/Notdienst" },
             { t: "DWDS: Vertretung", url: "https://www.dwds.de/wb/Vertretung" },
