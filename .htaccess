@@ -14,15 +14,16 @@ AddType audio/mpeg .mp3
 </IfModule>
 
 <IfModule mod_headers.c>
-  # the service worker and the page must always be checked, or readers keep an old version
-  <FilesMatch "^(sw\.js|index\.html)$">
-    Header set Cache-Control "no-cache"
-  </FilesMatch>
   # a recording never changes: its file name is a hash of the sentence
   <FilesMatch "\.mp3$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(js|css|svg|png|webmanifest)$">
+  <FilesMatch "\.(svg|png|webmanifest|wasm|data)$">
     Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  # the pages and their code are always checked with the server (a 304 when nothing changed): the CDN in front of the site
+  # would otherwise serve the old js beside a new index.html for up to an hour after an update
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
