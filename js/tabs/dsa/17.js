@@ -4,6 +4,841 @@ MORE("dsa", [
       t: "الشبكات والصور: خوارزميات على بكسلات",
       l: 3,
       n: "التلوين والتحديد، وسد الفتحات بالمسافات، وتصغير الصور والتقريب، ورسم اللي اتغيّر بس",
+      projects: [
+        { lvl: 'صغير', t: R`افتح الخانات الفاضية (Minesweeper)`, what: R`[[open(shown, row, col)]]: ضغطة على خانة فاضية تفتح كل الفاضي المتصل بيها **والأرقام اللي على حدوده**، وضغطة على رقم تفتحه هو بس، وضغطة على لغم ترجّع [["BOOM"]]. من درس «flood fill».`, done: R`الضغطة على الفاضي بتفتح المساحة وتقف عند الأرقام، والضغطة التانية على نفس الخانة بتفتح صفر، ومفيش لغم اتفتح لوحده.`, sol: R`**هتشوف إيه:** لوحة ٥ × ٥ فيها لغمين. ضغطة واحدة بعيد عنهم بتفتح ٢٢ خانة، والألغام بتفضل [[?]]. وفيه خانة تالتة مقفولة رغم إنها سليمة: الركن اللي تحت شمال، لأنه رقم ومفيش جنبه أي خانة فاضية توصّل ليه.
+
+~~~js open-cells.mjs
+const mines = ["....*", ".....", ".....", "*....", "....."].map(line => [...line]);
+const around = [-1, 0, 1].flatMap(r => [-1, 0, 1].map(c => [r, c])).filter(([r, c]) => r || c);
+const near = (row, col) => around.filter(([r, c]) => mines[row + r]?.[col + c] === "*").length;
+
+function open(shown, row, col) {
+  if (mines[row][col] === "*") return "BOOM";
+  const stack = [[row, col]];
+  let opened = 0;
+  while (stack.length > 0) {
+    const [r, c] = stack.pop();
+    if (shown[r]?.[c] !== "?") continue;
+    const count = near(r, c);
+    shown[r][c] = count === 0 ? "." : String(count);
+    opened++;
+    if (count === 0) for (const [dr, dc] of around) stack.push([r + dr, c + dc]);
+  }
+  return opened + " cells";
+}
+const print = shown => console.log(shown.map(line => line.join(" ")).join("\n"));
+
+const shown = mines.map(line => line.map(() => "?"));
+console.log("click (4, 4):", open(shown, 4, 4));
+print(shown);
+console.log("same click again:", open(shown, 4, 4));
+const second = mines.map(line => line.map(() => "?"));
+console.log("click (1, 4), beside a mine:", open(second, 1, 4));
+console.log("click (0, 4):", open(second, 0, 4));
+~~~
+
+~~~text الناتج: node open-cells.mjs
+click (4, 4): 22 cells
+. . . 1 ?
+. . . 1 1
+1 1 . . .
+? 1 . . .
+? 1 . . .
+same click again: 0 cells
+click (1, 4), beside a mine: 1 cells
+click (0, 4): BOOM
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[around]]: التمن جيران، من غير [[(0, 0)]] نفسها. هنا الأركان مهمة، لأن الرقم بيعدّ الألغام اللي في الأركان كمان.
+- [[near(row, col)]]: عدد الألغام حوالين الخانة. [[mines[row + r]?.[col + c]]] بترجّع [[undefined]] برّه اللوحة، فمفيش فحص حدود.
+- السطر اللي بيفرّق عن الجردل العادي: [[if (count === 0)]] قبل ما نضيف الجيران. الرقم **بيتفتح بس مش بيوسّع**، فهو الحيطة اللي المشي بيقف عندها.
+- [[shown[r]?.[c] !== "?"]]: خانة اتفتحت قبل كده بتتساب. وده اللي بيخلي الضغطة التانية ترجّع صفر.
+
+**الغلطة المشهورة:** تفحص الرقم قبل ما تفتحه ([[if (count > 0) continue;]] قبل الكتابة)، فالمساحة تتفتح من غير إطار الأرقام، واللاعب ميعرفش يكمّل.` },
+        { lvl: 'صغير', t: R`جدول أقساط مجموعه مظبوط`, what: R`[[installments(total, parts, start)]]: بتاخد المبلغ بالقروش وعدد الأقساط وتاريخ أول قسط، وبترجّع كل قسط بتاريخه ومبلغه. من درس «تصغير الصورة والتقريب» (القسم ٤).`, done: R`مجموع الأقساط بيساوي المبلغ بالقرش، ومفيش قسطين بينهم أكتر من قرش، وقسط يوم ٣١ يناير اللي بعده في آخر فبراير مش في مارس.`, sol: R`**هتشوف إيه:** ١٠٠٠ جنيه على ٦ شهور من ٣١ يناير، ومجموعهم ١٠٠٠ بالظبط. وتحتهم الغلطتين اللي الدالة بتمنعهم.
+
+~~~js installments.mjs
+function monthLater(start, months) {
+  const [y, m, d] = start.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay))).toISOString().slice(0, 10);
+}
+function installments(total, parts, start) {
+  if (!Number.isSafeInteger(total) || total <= 0) throw new RangeError("total must be a whole number of piastres above zero");
+  if (!Number.isInteger(parts) || parts < 1) throw new RangeError("parts must be 1 or more");
+  return Array.from({ length: parts }, (_, i) => ({
+    date: monthLater(start, i),
+    amount: Math.floor(((i + 1) * total) / parts) - Math.floor((i * total) / parts),
+  }));
+}
+const pounds = piastres => (piastres / 100).toFixed(2);
+
+const plan = installments(100000, 6, "2027-01-31");
+for (const { date, amount } of plan) console.log(date, pounds(amount));
+console.log("sum:", pounds(plan.reduce((sum, p) => sum + p.amount, 0)));
+
+const each = Math.round((1000 / 6) * 100) / 100;
+console.log("every part rounded:", each, "x 6 =", (each * 6).toFixed(2));
+const naive = new Date(Date.UTC(2027, 0, 31));
+naive.setUTCMonth(1);
+console.log("setUTCMonth on 31 January:", naive.toISOString().slice(0, 10));
+try { installments(999.5, 3, "2027-01-01"); } catch (error) { console.log(error.name + ": " + error.message); }
+~~~
+
+~~~text الناتج: node installments.mjs
+2027-01-31 166.66
+2027-02-28 166.67
+2027-03-31 166.67
+2027-04-30 166.66
+2027-05-31 166.67
+2027-06-30 166.67
+sum: 1000.00
+every part rounded: 166.67 x 6 = 1000.02
+setUTCMonth on 31 January: 2027-03-03
+RangeError: total must be a whole number of piastres above zero
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- المبلغ داخل **بالقروش** (عدد صحيح): 100000 يعني ١٠٠٠ جنيه. الكسور العشرية في JavaScript بتتقرّب، والقروش لأ. و [[pounds]] بتقسم على ١٠٠ وقت العرض بس.
+- [[Math.floor(((i + 1) * total) / parts) - Math.floor((i * total) / parts)]]: «المفروض ندفع كام لحد القسط ده» ناقص «دفعنا كام لحد اللي قبله». المجموع بيطلع [[total]] دايمًا، لأن كل رقم في النص بيتضاف مرة ويتطرح مرة.
+- [[monthLater]]: يوم صفر من الشهر اللي بعده هو **آخر يوم** في الشهر بتاعنا، وده [[lastDay]]. وبناخد الأصغر بينه وبين اليوم المطلوب.
+- [[Date.UTC]]: من غيرها التاريخ بيتحسب بتوقيت الجهاز، و [[toISOString]] بتطبع UTC، فممكن يطلع اليوم اللي قبله.
+
+**الغلطات اللي الناتج بيوريها:** تقريب كل قسط لوحده بيزوّد المجموع قرشين. و [[setUTCMonth(1)]] على يوم ٣١ بتطلع ٣ مارس، لأن فبراير مفيهوش ٣١ فالتاريخ بيكمّل عدّ.` },
+        { lvl: 'متوسط', t: R`من ورقة أيقونات لـ CSS جاهز (sprite sheet)`, what: R`أداة ترمنال بتقرا ورقة فيها كذا رسمة، وتلاقي كل رسمة لوحدها، وتطبع لكل واحدة class فيه [[width]] و [[height]] و [[background-position]]. وفيها إعداد [[gap]] للرسمة اللي من حتتين (زي نقطة حرف [[i]]). من درس «flood fill» (أداة التحديد).`, done: R`كل رسمة ليها سطر واحد بمقاسها، والخط المايل اتمسك كله، ومع [[gap 1]] علامة التعجب بقت رسمة واحدة بدل اتنين، والملف اللي سطوره مش متساوية بيترفض برسالة.`, sol: R`**هتشوف إيه:** ورقة فيها ٦ رسومات (الخانة الواحدة بكسل). من غير [[gap]] الأداة بتعدّهم ٧، لأن علامة التعجب عمود وتحته نقطة، ومع [[gap 1]] بيبقوا ٦.
+
+~~~text sheet.txt
+......................
+.##......#.......#....
+.##......#......#.....
+.........#.....#......
+..............#.......
+.........#............
+......................
+......................
+.####....###....#...#.
+.####....#.#....#...#.
+.####....###....#####.
+......................
+~~~
+
+~~~js sprites.mjs
+import fs from "node:fs";
+const [file, gapText = "0"] = process.argv.slice(2);
+const gap = Number(gapText);
+if (!file || !Number.isInteger(gap) || gap < 0) {
+  console.error("usage: node sprites.mjs sheet.txt [gap: empty cells allowed inside one picture]");
+  process.exit(2);
+}
+const lines = fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean);
+const uneven = lines.findIndex(line => line.length !== lines[0].length);
+if (uneven > 0) {
+  console.error("line " + (uneven + 1) + " has " + lines[uneven].length + " cells, the first line has " + lines[0].length);
+  process.exit(1);
+}
+const cols = lines[0].length, reach = gap + 1, seen = new Uint8Array(lines.length * cols), boxes = [];
+for (let row = 0; row < lines.length; row++)
+  for (let col = 0; col < cols; col++) {
+    const box = { top: row, left: col, bottom: row, right: col, cells: 0 }, stack = [[row, col]];
+    while (stack.length > 0) {
+      const [r, c] = stack.pop();
+      if (lines[r]?.[c] !== "#" || seen[r * cols + c]) continue;
+      seen[r * cols + c] = 1;
+      box.cells++;
+      box.top = Math.min(box.top, r); box.bottom = Math.max(box.bottom, r);
+      box.left = Math.min(box.left, c); box.right = Math.max(box.right, c);
+      for (let dr = -reach; dr <= reach; dr++) for (let dc = -reach; dc <= reach; dc++) stack.push([r + dr, c + dc]);
+    }
+    if (box.cells > 0) boxes.push(box);
+  }
+boxes.forEach((b, i) =>
+  console.log(".icon-" + (i + 1) + " { width: " + (b.right - b.left + 1) + "px; height: " + (b.bottom - b.top + 1) + "px; background-position: " + -b.left + "px " + -b.top + "px; }"));
+console.log("/* " + boxes.length + " pictures, gap " + gap + " */");
+~~~
+
+~~~text الناتج: node sprites.mjs sheet.txt
+.icon-1 { width: 2px; height: 2px; background-position: -1px -1px; }
+.icon-2 { width: 1px; height: 3px; background-position: -9px -1px; }
+.icon-3 { width: 4px; height: 4px; background-position: -14px -1px; }
+.icon-4 { width: 1px; height: 1px; background-position: -9px -5px; }
+.icon-5 { width: 4px; height: 3px; background-position: -1px -8px; }
+.icon-6 { width: 3px; height: 3px; background-position: -9px -8px; }
+.icon-7 { width: 5px; height: 3px; background-position: -16px -8px; }
+/* 7 pictures, gap 0 */
+~~~
+
+~~~text الناتج: node sprites.mjs sheet.txt 1
+.icon-1 { width: 2px; height: 2px; background-position: -1px -1px; }
+.icon-2 { width: 1px; height: 5px; background-position: -9px -1px; }
+.icon-3 { width: 4px; height: 4px; background-position: -14px -1px; }
+.icon-4 { width: 4px; height: 3px; background-position: -1px -8px; }
+.icon-5 { width: 3px; height: 3px; background-position: -9px -8px; }
+.icon-6 { width: 5px; height: 3px; background-position: -16px -8px; }
+/* 6 pictures, gap 1 */
+~~~
+
+~~~text ملف فيه سطر ناقص، وكود الخروج
+line 2 has 2 cells, the first line has 3
+exit 1
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- اللف على كل الخانات: أول خانة مرسومة لسه متزارتش هي بداية رسمة جديدة، والـ stack بيجمع باقيها. و [[seen]] بيمنع عدّ نفس الرسمة تاني.
+- [[reach = gap + 1]]: بدل ما نبص على الجيران اللصق بس، بنبص على مربع أوسع. مع [[gap = 0]] دول التمن جيران، ومع 1 بنعدّي خانة فاضية واحدة. فالرسمة المقطوعة بتتلم.
+- [[-b.left]] و [[-b.top]]: في CSS بنزحلق الصورة **لورا** عشان الرسمة تيجي تحت الشباك الصغير، فالأرقام بالسالب.
+- الخروج بكود 2 لو الاستخدام غلط و 1 لو الملف غلط، فأي سكربت بيستخدم الأداة يعرف يقف.
+
+**الفخ:** [[gap]] الكبير بيلزق رسمتين جيران في واحدة. جرّب 3 على نفس الورقة:
+
+~~~text الناتج: node sprites.mjs sheet.txt 3 | tail -1
+/* 3 pictures, gap 3 */
+~~~
+
+فابدأ من صفر وزوّد لحد ما الرسومات المقطوعة تتلم، مش أكتر.` },
+        { lvl: 'متوسط', t: R`مصغّر صور من غير مكتبات`, what: R`أداة [[node thumb.mjs in.bmp out.bmp 60]] بتقرا صورة BMP حقيقية، وتصغّرها بمتوسط المساحة، وتكتب ملف يفتح في أي برنامج صور. من درس «تصغير الصورة والتقريب».`, done: R`الصورة المصغّرة بتفتح عندك وكل خطوط الشبكة باينة فيها، ومتوسط إضاءتها قريب من الأصل، والملف اللي مش BMP والمقاس الأكبر من الأصل بيترفضوا برسالة.`, sol: R`**هتشوف إيه:** صورة ٣٠٠ × ٢٠٠ فيها شبكة خطوط بعرض بكسل ودايرة حمرا، ونسخة منها بعرض ٦٠. افتح الاتنين جنب بعض: الخطوط بهتت بس كلها موجودة.
+
+~~~js bmp.mjs
+import fs from "node:fs";
+export function readBmp(file) {
+  const b = fs.readFileSync(file);
+  if (b.toString("latin1", 0, 2) !== "BM") throw new Error(file + " is not a BMP file");
+  const start = b.readUInt32LE(10), width = b.readInt32LE(18), height = b.readInt32LE(22), bits = b.readUInt16LE(28);
+  if (bits !== 24 || height < 0) throw new Error(file + " has " + bits + " bits per pixel, this tool reads 24");
+  const line = Math.ceil((width * 3) / 4) * 4, pixels = new Uint8Array(width * height * 3);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const from = start + (height - 1 - y) * line + x * 3, to = (y * width + x) * 3;
+      pixels[to] = b[from + 2]; pixels[to + 1] = b[from + 1]; pixels[to + 2] = b[from];
+    }
+  return { width, height, pixels };
+}
+export function writeBmp(file, { width, height, pixels }) {
+  const line = Math.ceil((width * 3) / 4) * 4, b = Buffer.alloc(54 + line * height);
+  b.write("BM", "latin1");
+  b.writeUInt32LE(b.length, 2); b.writeUInt32LE(54, 10); b.writeUInt32LE(40, 14);
+  b.writeInt32LE(width, 18); b.writeInt32LE(height, 22); b.writeUInt16LE(1, 26); b.writeUInt16LE(24, 28);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const to = 54 + (height - 1 - y) * line + x * 3, from = (y * width + x) * 3;
+      b[to] = pixels[from + 2]; b[to + 1] = pixels[from + 1]; b[to + 2] = pixels[from];
+    }
+  fs.writeFileSync(file, b);
+}
+~~~
+
+~~~js sample.mjs
+import { writeBmp } from "./bmp.mjs";
+const width = 300, height = 200, pixels = new Uint8Array(width * height * 3).fill(255);
+for (let y = 0; y < height; y++)
+  for (let x = 0; x < width; x++) {
+    const onGrid = x % 25 === 12 || y % 25 === 12, inDisc = Math.hypot(x - 150, y - 100) < 60;
+    const color = onGrid ? [15, 23, 42] : inDisc ? [225, 29, 72] : null;
+    if (color) pixels.set(color, (y * width + x) * 3);
+  }
+writeBmp("sample.bmp", { width, height, pixels });
+console.log("sample.bmp", width + "x" + height);
+~~~
+
+~~~js thumb.mjs
+import { readBmp, writeBmp } from "./bmp.mjs";
+export function shrink({ width, height, pixels }, newWidth) {
+  const newHeight = Math.max(1, Math.round((height * newWidth) / width));
+  const stepX = width / newWidth, stepY = height / newHeight, out = new Uint8Array(newWidth * newHeight * 3);
+  const cover = (i, from, to) => Math.min(i + 1, to) - Math.max(i, from);
+  for (let y = 0; y < newHeight; y++)
+    for (let x = 0; x < newWidth; x++) {
+      const x0 = x * stepX, x1 = Math.min(width, x0 + stepX), y0 = y * stepY, y1 = Math.min(height, y0 + stepY);
+      const sum = [0, 0, 0];
+      let weight = 0;
+      for (let sy = Math.floor(y0); sy < y1; sy++)
+        for (let sx = Math.floor(x0); sx < x1; sx++) {
+          const w = cover(sx, x0, x1) * cover(sy, y0, y1), at = (sy * width + sx) * 3;
+          weight += w;
+          for (let k = 0; k < 3; k++) sum[k] += pixels[at + k] * w;
+        }
+      for (let k = 0; k < 3; k++) out[(y * newWidth + x) * 3 + k] = Math.round(sum[k] / weight);
+    }
+  return { width: newWidth, height: newHeight, pixels: out };
+}
+if (process.argv[1].endsWith("thumb.mjs")) {
+  const [from, to, size] = process.argv.slice(2), newWidth = Number(size);
+  try {
+    if (!to || !Number.isInteger(newWidth) || newWidth < 1) throw new Error("usage: node thumb.mjs in.bmp out.bmp width");
+    const image = readBmp(from);
+    if (newWidth > image.width) throw new Error("the picture is only " + image.width + " wide: this tool does not enlarge");
+    const small = shrink(image, newWidth);
+    writeBmp(to, small);
+    console.log(image.width + "x" + image.height, "->", small.width + "x" + small.height, to);
+  } catch (error) { console.error(error.message); process.exit(1); }
+}
+~~~
+
+~~~js compare.mjs
+import { readBmp } from "./bmp.mjs";
+import { shrink } from "./thumb.mjs";
+const image = readBmp("sample.bmp"), size = 60, step = image.width / size;
+const mean = ({ pixels }) => (pixels.reduce((a, b) => a + b, 0) / pixels.length).toFixed(1);
+const area = shrink(image, size), nearest = { ...area, pixels: new Uint8Array(area.pixels.length) };
+for (let y = 0; y < area.height; y++)
+  for (let x = 0; x < size; x++) {
+    const from = (Math.floor(y * step) * image.width + Math.floor(x * step)) * 3;
+    nearest.pixels.set(image.pixels.subarray(from, from + 3), (y * size + x) * 3);
+  }
+const lines = ({ pixels }) => Array.from({ length: size }, (_, x) => pixels[x * 3]).filter(v => v < 250).length;
+console.log("average brightness: original", mean(image), "| area", mean(area), "| nearest", mean(nearest));
+console.log("grid lines seen on the first row: original 12 | area", lines(area), "| nearest", lines(nearest));
+~~~
+
+~~~text الناتج: node sample.mjs && node thumb.mjs sample.bmp small.bmp 60 && node compare.mjs
+sample.bmp 300x200
+300x200 -> 60x40 small.bmp
+average brightness: original 211.6 | area 211.6 | nearest 228.4
+grid lines seen on the first row: original 12 | area 12 | nearest 0
+~~~
+
+~~~text مدخلات غلط
+sample.mjs is not a BMP file
+the picture is only 300 wide: this tool does not enlarge
+usage: node thumb.mjs in.bmp out.bmp width
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[bmp.mjs]]: صيغة BMP أبسط صيغة صور: ٥٤ byte بيانات في الأول (المقاس وعدد الـ bits)، وبعدهم البكسلات زي ما هي من غير ضغط. وفيها تلات غرايب: الصفوف من **تحت لفوق**، والألوان أزرق وأخضر وأحمر، وكل صف طوله لازم يقبل القسمة على ٤ ([[Math.ceil(... / 4) * 4]]).
+- [[stepX]] و [[stepY]]: كل بكسل جديد بيغطي كام من القديم. وهنا مش لازم يبقى عدد صحيح.
+- [[cover(i, from, to)]]: البكسل اللي على حافة المربع متغطّي منه **جزء** بس، فبياخد وزن بالجزء ده. ده الفرق عن كود الدرس، اللي بيحسب بكسل الحافة كامل في المربعين.
+- [[Math.min(width, x0 + stepX)]]: الكسور بتتجمع، ومن غير الحد ده آخر عمود ممكن يقرا برّه الصورة.
+
+**الناتج بيقول إيه؟** أقرب بكسل ضيّع خطوط الشبكة كلها في الصف ده، والمتوسط شايف الـ ١٢. وإضاءة نسخة المتوسط زي الأصل، والتانية أفتح لأن الغامق اترمى.
+
+**لو هتستخدمها في شغل حقيقي:** صور الويب JPEG و PNG و WebP، وفك ضغطهم شغل مكتبة زي sharp. المشروع ده عشان تفهم الخيار [[kernel]] اللي هتقابله هناك، ولما بياناتك تبقى أرقام مش صورة.` },
+        { lvl: 'كبير', t: R`لوحة تلوين بجردل بيسد الفتحات`, what: R`صفحة فيها قلم وجردل ولون وتراجع وحفظ PNG. الجردل بيقف عند الفتحات الصغيرة حسب إعداد، وبيقول للمستخدم لو شكله سرّب. من دروس «flood fill» و «الجردل والفتحات» و «ارسم اللي اتغيّر بس».`, done: R`البيت بيتلوّن من جوه بس رغم الفتحة، ومع سد = 0 اللون بيغرّق الصفحة والرسالة بتنبّهك، والتراجع بيرجّع آخر خطوة سواء قلم أو جردل، ومفيش خط أبيض بين اللون والحبر، و [[node --test]] ناجح.`, ext: R`زوّد «إعادة» (redo)، وطبقة تانية للحبر، وتحميل رسمة من عندك كخطوط، وخلي الجردل على لمس الموبايل يكبّر الحتة اللي تحت الصباع.`, sol: R`**هتشوف إيه:** بيت مرسوم وفي حيطته اليمين فتحة. اضغط جواه بالجردل: اللون بيقف عند الفتحة. نزّل السد لصفر واضغط برّه أو جوه: الصفحة بتغرق والسطر اللي تحت بيقولك تزوّد السد. (زرار الحفظ بيشتغل لما تفتح الملف عندك؛ المعاينة هنا مقفولة عن التنزيل.)
+
+~~~view 560 لوحة التلوين الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تلوين</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; margin: 16px; color: #0f172a; background: #f8fafc }
+h1 { font-size: 22px; margin: 0 0 8px }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px }
+button { font: inherit; padding: 6px 14px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff }
+button[aria-pressed="true"] { background: #0f766e; border-color: #0f766e; color: #fff }
+#stage { position: relative; width: min(100%, 640px); aspect-ratio: 320 / 220; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; touch-action: none }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+</style>
+</head>
+<body>
+<h1>لوحة تلوين</h1>
+<div class="bar">
+  <button id="pen" aria-pressed="false">قلم</button>
+  <button id="bucket" aria-pressed="true">جردل</button>
+  <label>اللون <input id="color" type="color" value="#f59e0b"></label>
+  <label>سد فتحات لحد <input id="gap" type="range" min="0" max="12" value="8"> <output id="gapText">8</output></label>
+  <button id="undo" disabled>تراجع</button>
+  <button id="save">احفظ PNG</button>
+</div>
+<div id="stage"><canvas id="paint" width="320" height="220"></canvas><canvas id="ink" width="320" height="220"></canvas></div>
+<p id="say" role="status">اضغط جوه البيت: فيه فتحة في الحيطة اليمين.</p>
+<script>
+// ink: one number for each pixel, 1 = a line. Returns the pixels to paint (1 = paint)
+function gapFill(ink, width, height, x, y, gap) {
+  const size = width * height, FAR = 60000, d = new Uint16Array(size), start = y * width + x;
+  const at = (r, c) => (r < 0 || c < 0 || r >= height || c >= width ? FAR : d[r * width + c]);
+  for (let i = 0; i < size; i++) d[i] = ink[i] ? 0 : FAR;
+  for (let r = 0; r < height; r++) for (let c = 0; c < width; c++)
+    d[r * width + c] = Math.min(at(r, c), at(r, c - 1) + 3, at(r - 1, c) + 3, at(r - 1, c - 1) + 4, at(r - 1, c + 1) + 4);
+  for (let r = height - 1; r >= 0; r--) for (let c = width - 1; c >= 0; c--)
+    d[r * width + c] = Math.min(at(r, c), at(r, c + 1) + 3, at(r + 1, c) + 3, at(r + 1, c + 1) + 4, at(r + 1, c - 1) + 4);
+
+  const mask = new Uint8Array(size);
+  if (ink[start]) return mask;
+  let half = Math.ceil(gap / 2);
+  while (half > 0 && d[start] <= 3 * half) half--;
+  const wide = 3 * half;
+
+  function spread(from, group, mayEnter) {
+    const queue = from.slice(), steps = new Map(from.map(i => [i, 0]));
+    for (let k = 0; k < queue.length; k++) {
+      const i = queue[k], c = i % width, n = steps.get(i) + 1;
+      for (const j of [c > 0 ? i - 1 : -1, c < width - 1 ? i + 1 : -1, i - width, i + width])
+        if (j >= 0 && j < size && !ink[j] && !group[j] && mayEnter(j, i, n)) { group[j] = 1; steps.set(j, n); queue.push(j); }
+    }
+    return queue;
+  }
+  mask[start] = 1;
+  const core = spread([start], mask, j => d[j] > wide);
+  const filled = spread(core, mask, (j, i, n) => n <= 2 * half && d[j] <= d[i]);
+  const seen = mask.slice();
+  for (const i of filled)
+    for (const j of [i % width > 0 ? i - 1 : -1, (i + 1) % width > 0 ? i + 1 : -1, i - width, i + width]) {
+      if (j < 0 || j >= size || ink[j] || seen[j]) continue;
+      seen[j] = 1;
+      const pocket = spread([j], seen, () => true);
+      if (pocket.every(m => d[m] <= wide)) for (const m of pocket) mask[m] = 1;
+    }
+  return mask;
+}
+if (typeof module !== "undefined") module.exports = { gapFill };
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const W = 320, H = 220, layers = { paint: $("paint").getContext("2d"), ink: $("ink").getContext("2d", { willReadFrequently: true }) };
+const history = [];
+let tool = "bucket", stroke = null;
+
+function crop(image, box) {
+  const out = new ImageData(box.w, box.h);
+  for (let y = 0; y < box.h; y++) {
+    const from = ((box.y + y) * W + box.x) * 4;
+    out.data.set(image.data.subarray(from, from + box.w * 4), y * box.w * 4);
+  }
+  return out;
+}
+function remember(layer, before, box) {
+  history.push({ layer, box, before: crop(before, box) });
+  if (history.length > 50) history.shift();
+  $("undo").disabled = false;
+}
+function undo() {
+  const step = history.pop();
+  if (step) layers[step.layer].putImageData(step.before, step.box.x, step.box.y);
+  $("undo").disabled = history.length === 0;
+}
+
+function pour(x, y) {
+  const inkPixels = layers.ink.getImageData(0, 0, W, H).data, ink = new Uint8Array(W * H);
+  for (let i = 0; i < ink.length; i++) ink[i] = inkPixels[i * 4 + 3] > 100 ? 1 : 0;
+  const mask = gapFill(ink, W, H, x, y, Number($("gap").value));
+  const image = layers.paint.getImageData(0, 0, W, H), before = new ImageData(image.data.slice(), W, H);
+  const [r, g, b] = [1, 3, 5].map(i => parseInt($("color").value.slice(i, i + 2), 16));
+  let count = 0, x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue;
+    count++;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const px = (i % W) + dx, py = Math.floor(i / W) + dy;
+      if (px < 0 || py < 0 || px >= W || py >= H) continue;
+      image.data.set([r, g, b, 255], (py * W + px) * 4);
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+  }
+  if (count === 0) { $("say").textContent = "دي نقطة على الخط نفسه، اضغط في الفاضي."; return; }
+  const box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  remember("paint", before, box);
+  layers.paint.putImageData(image, 0, 0, box.x, box.y, box.w, box.h);
+  const share = Math.round((count / mask.length) * 100);
+  $("say").textContent = "اتلوّن " + share + "% من الصفحة" + (share > 60 ? ": شكله سرّب، زوّد السد وجرّب تاني." : ".");
+}
+
+function point(e) {
+  const box = $("ink").getBoundingClientRect();
+  return { x: ((e.clientX - box.left) * W) / box.width, y: ((e.clientY - box.top) * H) / box.height };
+}
+$("stage").addEventListener("pointerdown", e => {
+  const p = point(e);
+  if (tool === "bucket") { pour(Math.min(W - 1, Math.max(0, Math.floor(p.x))), Math.min(H - 1, Math.max(0, Math.floor(p.y)))); return; }
+  $("stage").setPointerCapture(e.pointerId);
+  stroke = { last: p, before: layers.ink.getImageData(0, 0, W, H), x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+  drawTo(p);
+});
+function drawTo(p) {
+  const ctx = layers.ink;
+  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+  ctx.beginPath(); ctx.moveTo(stroke.last.x, stroke.last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  stroke.last = p;
+  stroke.x0 = Math.min(stroke.x0, p.x); stroke.x1 = Math.max(stroke.x1, p.x);
+  stroke.y0 = Math.min(stroke.y0, p.y); stroke.y1 = Math.max(stroke.y1, p.y);
+}
+$("stage").addEventListener("pointermove", e => { if (stroke) drawTo(point(e)); });
+function endStroke() {
+  if (!stroke) return;
+  const x = Math.max(0, Math.floor(stroke.x0) - 3), y = Math.max(0, Math.floor(stroke.y0) - 3);
+  const w = Math.min(W, Math.ceil(stroke.x1) + 3) - x, h = Math.min(H, Math.ceil(stroke.y1) + 3) - y;
+  if (w > 0 && h > 0) remember("ink", stroke.before, { x, y, w, h });
+  stroke = null;
+}
+$("stage").addEventListener("pointerup", endStroke);
+$("stage").addEventListener("pointercancel", endStroke);
+
+function choose(name) {
+  tool = name;
+  for (const id of ["pen", "bucket"]) $(id).setAttribute("aria-pressed", id === name);
+}
+$("pen").onclick = () => choose("pen");
+$("bucket").onclick = () => choose("bucket");
+$("undo").onclick = undo;
+$("gap").oninput = () => { $("gapText").value = $("gap").value; };
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ" && !stroke) { e.preventDefault(); undo(); } });
+$("save").onclick = () => {
+  const page = Object.assign(document.createElement("canvas"), { width: W, height: H }), ctx = page.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage($("paint"), 0, 0); ctx.drawImage($("ink"), 0, 0);
+  page.toBlob(blob => {
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "colouring.png" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+};
+
+const ctx = layers.ink;
+ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+ctx.beginPath();
+ctx.moveTo(230, 120); ctx.lineTo(230, 90); ctx.lineTo(160, 35); ctx.lineTo(90, 90); ctx.lineTo(90, 190); ctx.lineTo(230, 190); ctx.lineTo(230, 129);
+ctx.moveTo(145, 190); ctx.lineTo(145, 145); ctx.lineTo(175, 145); ctx.lineTo(175, 190);
+ctx.stroke();
+</script>
+</body>
+</html>
+~~~
+
+**شجرة الملفات:**
+
+~~~text colouring/
+fill.js        الخوارزمية لوحدها: أرقام داخلة وأرقام خارجة، من غير أي canvas
+fill.test.js   اختبارها في Node
+index.html     الأزرار وطبقتين canvas فوق بعض
+style.css
+app.js         الماوس، والطبقات، والتراجع، والحفظ
+~~~
+
+ترتيب البناء: [[fill.js]] واختبارها الأول، وبعدين صفحة فيها الرسمة بس، وبعدين الجردل، وبعدين القلم، وآخر حاجة التراجع. كده لو اللون طلع غلط تعرف إن الغلط في الصفحة مش في الخوارزمية.
+
+~~~js fill.js
+// ink: one number for each pixel, 1 = a line. Returns the pixels to paint (1 = paint)
+function gapFill(ink, width, height, x, y, gap) {
+  const size = width * height, FAR = 60000, d = new Uint16Array(size), start = y * width + x;
+  const at = (r, c) => (r < 0 || c < 0 || r >= height || c >= width ? FAR : d[r * width + c]);
+  for (let i = 0; i < size; i++) d[i] = ink[i] ? 0 : FAR;
+  for (let r = 0; r < height; r++) for (let c = 0; c < width; c++)
+    d[r * width + c] = Math.min(at(r, c), at(r, c - 1) + 3, at(r - 1, c) + 3, at(r - 1, c - 1) + 4, at(r - 1, c + 1) + 4);
+  for (let r = height - 1; r >= 0; r--) for (let c = width - 1; c >= 0; c--)
+    d[r * width + c] = Math.min(at(r, c), at(r, c + 1) + 3, at(r + 1, c) + 3, at(r + 1, c + 1) + 4, at(r + 1, c - 1) + 4);
+
+  const mask = new Uint8Array(size);
+  if (ink[start]) return mask;
+  let half = Math.ceil(gap / 2);
+  while (half > 0 && d[start] <= 3 * half) half--;
+  const wide = 3 * half;
+
+  function spread(from, group, mayEnter) {
+    const queue = from.slice(), steps = new Map(from.map(i => [i, 0]));
+    for (let k = 0; k < queue.length; k++) {
+      const i = queue[k], c = i % width, n = steps.get(i) + 1;
+      for (const j of [c > 0 ? i - 1 : -1, c < width - 1 ? i + 1 : -1, i - width, i + width])
+        if (j >= 0 && j < size && !ink[j] && !group[j] && mayEnter(j, i, n)) { group[j] = 1; steps.set(j, n); queue.push(j); }
+    }
+    return queue;
+  }
+  mask[start] = 1;
+  const core = spread([start], mask, j => d[j] > wide);
+  const filled = spread(core, mask, (j, i, n) => n <= 2 * half && d[j] <= d[i]);
+  const seen = mask.slice();
+  for (const i of filled)
+    for (const j of [i % width > 0 ? i - 1 : -1, (i + 1) % width > 0 ? i + 1 : -1, i - width, i + width]) {
+      if (j < 0 || j >= size || ink[j] || seen[j]) continue;
+      seen[j] = 1;
+      const pocket = spread([j], seen, () => true);
+      if (pocket.every(m => d[m] <= wide)) for (const m of pocket) mask[m] = 1;
+    }
+  return mask;
+}
+if (typeof module !== "undefined") module.exports = { gapFill };
+~~~
+
+~~~js fill.test.js
+const test = require("node:test"), assert = require("node:assert/strict");
+const { gapFill } = require("./fill.js");
+const width = 60, height = 40, count = mask => mask.reduce((a, b) => a + b, 0);
+function room(hole) {
+  const ink = new Uint8Array(width * height);
+  for (let x = 10; x < 40; x++) ink[8 * width + x] = ink[30 * width + x] = 1;
+  for (let y = 8; y <= 30; y++) {
+    ink[y * width + 10] = 1;
+    if (y < 18 || y >= 18 + hole) ink[y * width + 39] = 1;
+  }
+  return ink;
+}
+const inside = 28 * 21;
+test("a closed room is filled completely with every setting", () => {
+  for (const gap of [0, 1, 2, 4, 6, 40]) assert.equal(count(gapFill(room(0), width, height, 20, 20, gap)), inside);
+});
+test("a hole of 4 floods the page at 0 and stops at 4", () => {
+  assert.ok(count(gapFill(room(4), width, height, 20, 20, 0)) > 1500);
+  const painted = count(gapFill(room(4), width, height, 20, 20, 4));
+  assert.ok(painted >= inside && painted <= inside + 12, "painted " + painted);
+});
+test("a setting bigger than the room still stops the hole", () => {
+  for (const gap of [20, 40, 60]) assert.ok(count(gapFill(room(4), width, height, 20, 20, gap)) <= inside + 12);
+});
+test("a click on a line paints nothing", () => assert.equal(count(gapFill(room(0), width, height, 10, 20, 4)), 0));
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تلوين</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>لوحة تلوين</h1>
+<div class="bar">
+  <button id="pen" aria-pressed="false">قلم</button>
+  <button id="bucket" aria-pressed="true">جردل</button>
+  <label>اللون <input id="color" type="color" value="#f59e0b"></label>
+  <label>سد فتحات لحد <input id="gap" type="range" min="0" max="12" value="8"> <output id="gapText">8</output></label>
+  <button id="undo" disabled>تراجع</button>
+  <button id="save">احفظ PNG</button>
+</div>
+<div id="stage"><canvas id="paint" width="320" height="220"></canvas><canvas id="ink" width="320" height="220"></canvas></div>
+<p id="say" role="status">اضغط جوه البيت: فيه فتحة في الحيطة اليمين.</p>
+<script src="fill.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.6 system-ui, sans-serif; margin: 16px; color: #0f172a; background: #f8fafc }
+h1 { font-size: 22px; margin: 0 0 8px }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px }
+button { font: inherit; padding: 6px 14px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff }
+button[aria-pressed="true"] { background: #0f766e; border-color: #0f766e; color: #fff }
+#stage { position: relative; width: min(100%, 640px); aspect-ratio: 320 / 220; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; touch-action: none }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+~~~
+
+~~~js app.js
+const $ = id => document.getElementById(id);
+const W = 320, H = 220, layers = { paint: $("paint").getContext("2d"), ink: $("ink").getContext("2d", { willReadFrequently: true }) };
+const history = [];
+let tool = "bucket", stroke = null;
+
+function crop(image, box) {
+  const out = new ImageData(box.w, box.h);
+  for (let y = 0; y < box.h; y++) {
+    const from = ((box.y + y) * W + box.x) * 4;
+    out.data.set(image.data.subarray(from, from + box.w * 4), y * box.w * 4);
+  }
+  return out;
+}
+function remember(layer, before, box) {
+  history.push({ layer, box, before: crop(before, box) });
+  if (history.length > 50) history.shift();
+  $("undo").disabled = false;
+}
+function undo() {
+  const step = history.pop();
+  if (step) layers[step.layer].putImageData(step.before, step.box.x, step.box.y);
+  $("undo").disabled = history.length === 0;
+}
+
+function pour(x, y) {
+  const inkPixels = layers.ink.getImageData(0, 0, W, H).data, ink = new Uint8Array(W * H);
+  for (let i = 0; i < ink.length; i++) ink[i] = inkPixels[i * 4 + 3] > 100 ? 1 : 0;
+  const mask = gapFill(ink, W, H, x, y, Number($("gap").value));
+  const image = layers.paint.getImageData(0, 0, W, H), before = new ImageData(image.data.slice(), W, H);
+  const [r, g, b] = [1, 3, 5].map(i => parseInt($("color").value.slice(i, i + 2), 16));
+  let count = 0, x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue;
+    count++;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const px = (i % W) + dx, py = Math.floor(i / W) + dy;
+      if (px < 0 || py < 0 || px >= W || py >= H) continue;
+      image.data.set([r, g, b, 255], (py * W + px) * 4);
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+  }
+  if (count === 0) { $("say").textContent = "دي نقطة على الخط نفسه، اضغط في الفاضي."; return; }
+  const box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  remember("paint", before, box);
+  layers.paint.putImageData(image, 0, 0, box.x, box.y, box.w, box.h);
+  const share = Math.round((count / mask.length) * 100);
+  $("say").textContent = "اتلوّن " + share + "% من الصفحة" + (share > 60 ? ": شكله سرّب، زوّد السد وجرّب تاني." : ".");
+}
+
+function point(e) {
+  const box = $("ink").getBoundingClientRect();
+  return { x: ((e.clientX - box.left) * W) / box.width, y: ((e.clientY - box.top) * H) / box.height };
+}
+$("stage").addEventListener("pointerdown", e => {
+  const p = point(e);
+  if (tool === "bucket") { pour(Math.min(W - 1, Math.max(0, Math.floor(p.x))), Math.min(H - 1, Math.max(0, Math.floor(p.y)))); return; }
+  $("stage").setPointerCapture(e.pointerId);
+  stroke = { last: p, before: layers.ink.getImageData(0, 0, W, H), x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+  drawTo(p);
+});
+function drawTo(p) {
+  const ctx = layers.ink;
+  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+  ctx.beginPath(); ctx.moveTo(stroke.last.x, stroke.last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  stroke.last = p;
+  stroke.x0 = Math.min(stroke.x0, p.x); stroke.x1 = Math.max(stroke.x1, p.x);
+  stroke.y0 = Math.min(stroke.y0, p.y); stroke.y1 = Math.max(stroke.y1, p.y);
+}
+$("stage").addEventListener("pointermove", e => { if (stroke) drawTo(point(e)); });
+function endStroke() {
+  if (!stroke) return;
+  const x = Math.max(0, Math.floor(stroke.x0) - 3), y = Math.max(0, Math.floor(stroke.y0) - 3);
+  const w = Math.min(W, Math.ceil(stroke.x1) + 3) - x, h = Math.min(H, Math.ceil(stroke.y1) + 3) - y;
+  if (w > 0 && h > 0) remember("ink", stroke.before, { x, y, w, h });
+  stroke = null;
+}
+$("stage").addEventListener("pointerup", endStroke);
+$("stage").addEventListener("pointercancel", endStroke);
+
+function choose(name) {
+  tool = name;
+  for (const id of ["pen", "bucket"]) $(id).setAttribute("aria-pressed", id === name);
+}
+$("pen").onclick = () => choose("pen");
+$("bucket").onclick = () => choose("bucket");
+$("undo").onclick = undo;
+$("gap").oninput = () => { $("gapText").value = $("gap").value; };
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ" && !stroke) { e.preventDefault(); undo(); } });
+$("save").onclick = () => {
+  const page = Object.assign(document.createElement("canvas"), { width: W, height: H }), ctx = page.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage($("paint"), 0, 0); ctx.drawImage($("ink"), 0, 0);
+  page.toBlob(blob => {
+    const link = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "colouring.png" });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  });
+};
+
+const ctx = layers.ink;
+ctx.lineWidth = 3; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+ctx.beginPath();
+ctx.moveTo(230, 120); ctx.lineTo(230, 90); ctx.lineTo(160, 35); ctx.lineTo(90, 90); ctx.lineTo(90, 190); ctx.lineTo(230, 190); ctx.lineTo(230, 129);
+ctx.moveTo(145, 190); ctx.lineTo(145, 145); ctx.lineTo(175, 145); ctx.lineTo(175, 190);
+ctx.stroke();
+~~~
+
+~~~text الناتج: node --test fill.test.js (شيلنا الأوقات)
+✔ a closed room is filled completely with every setting
+✔ a hole of 4 floods the page at 0 and stops at 4
+✔ a setting bigger than the room still stops the hole
+✔ a click on a line paints nothing
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+~~~
+
+**القرارات المهمة:**
+
+- **طبقتين، مش صورة واحدة.** الحبر في [[#ink]] فوق، واللون في [[#paint]] تحته. لو اللون والخط في نفس الـ canvas، كل جردل بياكل من حواف الخط، والتلوين فوق تلوين بيبقى أصعب.
+- **[[> 100]] على الشفافية.** حواف الخط في canvas مش أبيض وأسود: فيها بكسلات نص شفافة (تنعيم الحواف). بنعتبر البكسل خط لو شفافيته أكبر من ١٠٠ من ٢٥٥.
+- **اللون بيتمد بكسل واحد تحت الحبر** (الـ loop بتاع [[dx]] و [[dy]] في [[pour]]). من غيره بيفضل خط فاتح بين اللون والحبر، بسبب البكسلات النص شفافة دي. والحبر فوق، فالزيادة مش بتبان.
+- **[[while (half > 0 && d[start] <= 3 * half) half--;]]** دي تحسين على كود الدرس: لو المكان أضيق من الإعداد، بنقلل السد درجة درجة بدل ما نلغيه مرة واحدة. جرّبنا الاتنين على أوضة الاختبار بفتحة ٤ وإعداد ٢٠: كود الدرس لوّن 2302 خانة (غرّق الصفحة)، ودي لوّنت 592. واختبار «a setting bigger than the room» موجود عشان محدش يرجّع السطر القديم.
+- **التراجع بيخزّن الحتة اللي اتغيّرت بس** ([[crop]])، مع اسم الطبقة. صورة كاملة ٣٢٠ × ٢٢٠ حجمها ٢٨٠ كيلو، و ٥٠ خطوة منها ١٤ ميجا. والحتة الصغيرة أقل بكتير.
+- [[pointercancel]] زي [[pointerup]]: لو النظام خطف اللمسة، الخط اللي اترسم بيتسجّل في التراجع بدل ما يفضل من غير خطوة.
+
+**اتجرّب في Chrome:** ضغطة جوه البيت والسد 8 لوّنت ٢٢٪ من الصفحة في حوالي ٦٠ مللي ثانية، والتراجع رجّع عدد البكسلات الملوّنة لصفر. ونفس الضغطة والسد 0 لوّنت ٩٥٪ وظهر التنبيه. وضغطة في باب البيت لوّنت الباب بس، وخط بالقلم وبعده تراجع رجّع الحبر زي ما كان بالظبط.` },
+        { lvl: 'فكرة', t: R`إيه اللي اتغيّر في شكل الصفحة؟ (visual diff)`, what: R`أداة بتقارن لقطتين شاشة (قبل التعديل وبعده)، وتطلّع **أماكن** التغيير كمستطيلات، وصورة عليها براويز حمرا، وكود خروج ينفع يوقّف الـ CI. الفكرة مفتوحة: قرر انت إيه يتحسب تغيير، وإمتى حتتين يبقوا تغيير واحد. من دروس «flood fill» و «ارسم اللي اتغيّر بس».`, done: R`شارة ظهرت بتطلع منطقة، وزرار اتزحلق بيطلع منطقتين (الحتة اللي سابها والحتة اللي راحلها)، ولقطة فيها فرق ألوان مش باين بترجّع صفر مناطق وكود 0، ومقاسين مختلفين بيترفضوا برسالة.`, ext: R`خليها تقرا PNG بمكتبة زي [[pngjs]]، وزوّد قايمة «مناطق متتقارنش» (زي التاريخ والإعلانات)، وشغّلها في GitHub Actions على لقطات من Playwright.`, sol: R`**هتشوف إيه:** نسخة نموذجية واحدة من الفكرة. اللقطتين متولّدين بكود: زرار اتزحلق ٦ بكسل، وشارة برتقالي ظهرت فوق، وشوية بكسلات فرقها غير ملحوظ. الأداة بتقول تلات مناطق، وبترسمهم في [[diff.bmp]] ببراويز حمرا والباقي باهت.
+
+~~~js shots.mjs
+import { writeBmp } from "./bmp.mjs";
+const width = 320, height = 200;
+function shot(file, { buttonX = 230, badge = false, noise = 0 }) {
+  const pixels = new Uint8Array(width * height * 3).fill(250);
+  const box = (x, y, w, h, color) => { for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) pixels.set(color, (r * width + c) * 3); };
+  box(0, 0, width, 28, [15, 118, 110]);
+  for (let i = 0; i < 4; i++) box(20, 50 + i * 28, 180, 12, [148, 163, 184]);
+  box(buttonX, 160, 60, 22, [225, 29, 72]);
+  if (badge) { box(296, 8, 10, 10, [245, 158, 11]); box(296, 20, 10, 2, [245, 158, 11]); }
+  for (let i = 0; i < noise; i++) pixels[(i * 7919) % pixels.length] ^= 3;
+  writeBmp(file, { width, height, pixels });
+}
+shot("before.bmp", {});
+shot("after.bmp", { buttonX: 236, badge: true, noise: 400 });
+shot("same.bmp", { noise: 400 });
+~~~
+
+~~~js shot-diff.mjs
+import { readBmp, writeBmp } from "./bmp.mjs";
+const [oldFile, newFile, outFile] = process.argv.slice(2), TOLERANCE = 8, REACH = 6;
+function stop(message) { console.error(message); process.exit(2); }
+if (!outFile) stop("usage: node shot-diff.mjs before.bmp after.bmp diff.bmp");
+let a, b;
+try { a = readBmp(oldFile); b = readBmp(newFile); } catch (error) { stop(error.message); }
+if (a.width !== b.width || a.height !== b.height) stop("different sizes: " + a.width + "x" + a.height + " and " + b.width + "x" + b.height);
+
+const { width, height } = a, changed = new Uint8Array(width * height), seen = new Uint8Array(width * height);
+let quiet = 0;
+for (let i = 0; i < changed.length; i++) {
+  const far = Math.max(...[0, 1, 2].map(k => Math.abs(a.pixels[i * 3 + k] - b.pixels[i * 3 + k])));
+  if (far > TOLERANCE) changed[i] = 1;
+  else if (far > 0) quiet++;
+}
+const regions = [];
+for (let i = 0; i < changed.length; i++) {
+  if (!changed[i] || seen[i]) continue;
+  const box = { x0: width, y0: height, x1: 0, y1: 0, pixels: 0 }, stack = [i];
+  seen[i] = 1;
+  while (stack.length > 0) {
+    const at = stack.pop(), x = at % width, y = (at - x) / width;
+    box.pixels++;
+    box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x + 1);
+    box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y + 1);
+    for (let r = Math.max(0, y - REACH); r <= Math.min(height - 1, y + REACH); r++)
+      for (let c = Math.max(0, x - REACH); c <= Math.min(width - 1, x + REACH); c++) {
+        const next = r * width + c;
+        if (changed[next] && !seen[next]) { seen[next] = 1; stack.push(next); }
+      }
+  }
+  regions.push(box);
+}
+const out = b.pixels.map(v => 255 - (255 - v) * 0.35);
+for (const { x0, y0, x1, y1 } of regions)
+  for (let y = y0 - 2; y < y1 + 2; y++)
+    for (let x = x0 - 2; x < x1 + 2; x++) {
+      const edge = y < y0 || y >= y1 || x < x0 || x >= x1;
+      if (y < 0 || x < 0 || y >= height || x >= width) continue;
+      const at = (y * width + x) * 3;
+      out.set(edge ? [220, 0, 0] : b.pixels.subarray(at, at + 3), at);
+    }
+writeBmp(outFile, { width, height, pixels: out });
+for (const r of regions) console.log("changed: x " + r.x0 + "-" + r.x1 + ", y " + r.y0 + "-" + r.y1 + " (" + r.pixels + " pixels)");
+console.log(regions.length + " regions, " + quiet + " pixels differ too little to count");
+process.exit(regions.length > 0 ? 1 : 0);
+~~~
+
+و [[bmp.mjs]] نفس الملف من مشروع «مصغّر صور من غير مكتبات» فوق، انسخه جنبهم.
+
+~~~text الناتج
+changed: x 296-306, y 8-22 (120 pixels)
+changed: x 230-236, y 160-182 (132 pixels)
+changed: x 290-296, y 160-182 (132 pixels)
+3 regions, 397 pixels differ too little to count
+exit 1
+---
+0 regions, 400 pixels differ too little to count
+exit 0
+~~~
+
+**ليه التصميم ده؟**
+
+- **[[TOLERANCE = 8]]:** نفس الصفحة بتترسم بفرق درجة أو اتنين في اللون من جهاز لجهاز. لو أي فرق يتحسب، الأداة هتصرخ كل مرة والناس هتبطّل تبص عليها. بس بنطبع عدد الفروق الصغيرة، فلو كبر فجأة تعرف.
+- **[[REACH = 6]]:** جيران التغيير لحد ٦ بكسلات بيبقوا نفس المنطقة. الشارة من حتتين بينهم بكسلين، فطلعت منطقة واحدة. والزرار المتزحلق غيّر شريطين (الحتة اللي سابها والحتة اللي راحلها)، والمسافة بينهم ٥٤ بكسل، فطلعوا منطقتين.
+- **المستطيل بيتلوّن بـ [[seen]] ساعة الإضافة للـ stack**، مش ساعة الخروج منه زي الدرس. هنا كل بكسل بيبص على ١٦٩ جار، ولو كل واحد دخل الـ stack كذا مرة الذاكرة هتكبر من غير داعي.
+- **كود الخروج:** 0 مفيش تغيير، و 1 فيه تغيير، و 2 الأداة نفسها معرفتش تشتغل. الـ CI بيقف في الحالتين الأخيرتين، بس انت بتعرف الفرق.
+
+**الناتج بيقول إيه؟** الـ ٣٩٧ بكسل المتغيّرين درجة أو اتنين اتعدّوا ومتحسبوش تغيير، ولقطة [[same.bmp]] عدّت بكود 0 رغم إنها **مش** نفس البايتات. لو كنت قارنت الملفين بايت بايت كانت هتقع.
+
+**اللي ممكن تعمله غير كده:** تحط لكل منطقة نسبة من الصفحة، أو تقسم الصفحة مربعات وتقارن المربعات (أسرع، ومكان أقل دقة).` },
+      ],
       items: [
         {
           cmd: "flood fill",
