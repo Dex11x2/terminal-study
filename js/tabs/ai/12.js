@@ -4,6 +4,759 @@ MORE("ai", [
       t: "كلام مسموع لنص بأوقاته",
       l: 2,
       n: "ناتج أداة تحويل الكلام لنص: تطابقه بنص عندك، وتقطع التسجيل، وتقيس قبل ما تصدّق",
+      projects: [
+        { lvl: 'صغير', t: R`ملف ترجمة SRT من أوقات الكلمات`, what: R`[[toSrt(cues(words))]]: من قايمة كلمات بأوقاتها لملف ترجمة تفتحه مع أي فيديو. السطر بيتقطع عند نهاية الجملة، أو السكتة، أو لما يطول. أوقات الكلمات مخترعة بنفس شكل اللي أدوات الكلام بترجّعه، فمش محتاج أي نموذج. من درس «محاذاة نص بكلام مسموع».`, done: R`كل الكلام موجود بترتيبه، ومفيش سطرين على الشاشة في نفس الوقت، ومفيش سطر أطول من ٤٢ حرف، ووقت زي 59.9996 بيتكتب دقيقة مش [[00:00:59,1000]].`, sol: R`**هتشوف إيه:** ٢٤ كلمة بقوا أربع سطور ترجمة، وفي الآخر تلات اختبارات.
+
+~~~js srt.mjs
+import assert from "node:assert/strict";
+const words = [                                              // invented times, in the shape the speech tools give: seconds
+  ["Water", 0.42, 0.8], ["the", 0.8, 0.92], ["plants", 0.92, 1.4], ["before", 1.44, 1.9], ["the", 1.9, 2.0], ["sun", 2.0, 2.35], ["gets", 2.35, 2.6], ["hot.", 2.6, 3.1],
+  ["Then", 3.3, 3.6], ["close", 3.6, 3.95], ["the", 3.95, 4.05], ["gate,", 4.05, 4.5], ["and", 5.7, 5.9], ["leave", 5.9, 6.2], ["the", 6.2, 6.3], ["key", 6.3, 6.6], ["under", 6.6, 6.9], ["the", 6.9, 7.0], ["blue", 7.0, 7.3], ["pot", 7.3, 7.6], ["near", 7.6, 7.9], ["the", 7.9, 8.0], ["old", 8.0, 8.2], ["door.", 8.2, 8.9996],
+].map(([text, start, end]) => ({ text, start, end }));
+
+export function time(seconds) {
+  const ms = Math.round(seconds * 1000), two = n => String(n).padStart(2, "0");      // round once, then only whole numbers
+  return two(Math.floor(ms / 3600000)) + ":" + two(Math.floor(ms / 60000) % 60) + ":" + two(Math.floor(ms / 1000) % 60) + "," + String(ms % 1000).padStart(3, "0");
+}
+export function cues(words, { chars = 42, pause = 0.7, longest = 6 } = {}) {
+  const list = [];
+  let now = null;
+  for (const w of words) {
+    const last = now?.at(-1);
+    const full = now && (now.map(x => x.text).join(" ") + " " + w.text).length > chars;
+    if (!now || full || w.start - last.end > pause || w.end - now[0].start > longest || /[.!?؟]$/.test(last.text)) list.push(now = []);
+    now.push(w);
+  }
+  return list.map(c => ({ start: c[0].start, end: c.at(-1).end, text: c.map(w => w.text).join(" ") }));
+}
+export const toSrt = list => list.map((c, i) => i + 1 + "\n" + time(c.start) + " --> " + time(c.end) + "\n" + c.text + "\n").join("\n");
+
+const list = cues(words);
+console.log(toSrt(list));
+assert.equal(list.map(c => c.text).join(" "), words.map(w => w.text).join(" "));
+assert.ok(list.every((c, i) => c.end > c.start && (i === 0 || c.start >= list[i - 1].end)));
+assert.equal(time(59.9996), "00:01:00,000");
+assert.equal(time(3725.04), "01:02:05,040");
+console.log("no word lost, no two lines at the same time, times are right");
+~~~
+
+~~~text الناتج: node srt.mjs
+1
+00:00:00,420 --> 00:00:03,100
+Water the plants before the sun gets hot.
+
+2
+00:00:03,300 --> 00:00:04,500
+Then close the gate,
+
+3
+00:00:05,700 --> 00:00:07,900
+and leave the key under the blue pot near
+
+4
+00:00:07,900 --> 00:00:09,000
+the old door.
+
+no word lost, no two lines at the same time, times are right
+~~~
+
+**ليه اتقطع هنا؟**
+
+- بعد [[hot.]] و [[door.]]: نهاية جملة ([[/[.!?؟]$/]]).
+- بعد [[gate,]]: سكتة ١.٢ ثانية. القارئ بيحس إن السطر خلص مع صوت المتكلم.
+- بعد [[near]]: لو ضفنا [[the]] السطر هيعدّي ٤٢ حرف. ده رقم شايع لسطر الترجمة الواحد، وغيّره براحتك.
+
+**كل حتة بتعمل إيه:**
+
+- [[time]]: بنقرّب **مرة واحدة** لأقرب مللي ثانية، وبعدها كل حاجة أرقام صحيحة. لو قسمت الأول وقرّبت الكسر لوحده، 59.9996 بتطلع [[59,1000]]، والمشغّل يرفض الملف أو يعرض السطر غلط.
+- صيغة SRT بتطلب **فاصلة** قبل المللي ثانية مش نقطة، وسطر فاضي بين كل ترجمة والتانية. و WebVTT (بتاع المتصفح) بالنقطة، وأوله سطر [[WEBVTT]].
+- وقت السطر هو بداية أول كلمة ونهاية آخر كلمة، مش بيتوزّع بالتساوي. عشان كده السطر بيختفي في السكتة.
+
+**حد معروف:** السطر الأخير تلات كلمات بس، وده شكله وحش. إصلاحه إنك توزّع الجملة على سطرين متقاربين بدل ما تملى الأول للآخر، وده تمرين حلو بعد ما تخلّص.` },
+        { lvl: 'صغير', t: R`كام كلمة في المية غلط؟ (word error rate)`, what: R`عندك النص الصح، ونص طلع من أداة تحويل كلام. [[compare(right, heard)]] بترجّع نسبة الغلط **وقايمة الأغلاط نفسها**: كلمة اتغيّرت، أو ناقصة، أو زيادة. بيها تختار بين أداتين على تسجيلاتك انت بدل ما تصدّق أرقام الإعلانات. من درس «محاذاة نص بكلام مسموع».`, done: R`الحروف الكبيرة والعلامات مبتتحسبش غلط، والقايمة بتقول أنهي كلمة، ونص فاضي بيدّي ١٠٠٪، ولما تجمع كذا نص بتقسم **كل الأغلاط على كل الكلمات**.`, sol: R`**هتشوف إيه:** تلات أدوات (نصوص مخترعة) على نفس الجملة، وبعدين الفرق بين طريقتين لحساب المتوسط.
+
+~~~js wer.mjs
+import assert from "node:assert/strict";
+export const clean = text => text.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, " ").split(/\s+/).filter(Boolean);
+
+export function compare(right, heard) {
+  const a = clean(right), b = clean(heard), cost = [];
+  for (let i = 0; i <= a.length; i++) {
+    cost.push([]);
+    for (let j = 0; j <= b.length; j++)
+      cost[i][j] = i === 0 ? j : j === 0 ? i : Math.min(cost[i - 1][j] + 1, cost[i][j - 1] + 1, cost[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  }
+  const changes = [];
+  for (let i = a.length, j = b.length; i || j;) {              // walk back from the corner and write down every step
+    if (i && j && cost[i][j] === cost[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) {
+      i--; j--;
+      if (a[i] !== b[j]) changes.unshift("changed " + a[i] + " -> " + b[j]);
+    } else if (i && cost[i][j] === cost[i - 1][j] + 1) changes.unshift("missing " + a[--i]);
+    else changes.unshift("extra " + b[--j]);
+  }
+  return { words: a.length, changes, rate: changes.length / Math.max(1, a.length) };
+}
+const percent = n => (n * 100).toFixed(1) + "%";
+
+const right = "Meet me at the north gate at seven, and bring the two small boxes.";
+const tools = {
+  "tool one": "meet me at the north gate at seven and bring the two small boxes",
+  "tool two": "Meet me at north gate at eleven and bring the two small foxes",
+  "tool three": "meet me at the north gate at seven and and bring the to small box is thank you",
+};
+for (const [name, heard] of Object.entries(tools)) {
+  const { changes, rate } = compare(right, heard);
+  console.log(name.padEnd(11), percent(rate).padStart(6), "|", changes.join(", ") || "all right");
+}
+const texts = [[right, tools["tool two"]], ["Yes.", "yet"], ["Close the shed.", "close the shed"]].map(([a, b]) => compare(a, b));
+const errors = texts.reduce((n, t) => n + t.changes.length, 0), total = texts.reduce((n, t) => n + t.words, 0);
+console.log("average of the rates:", percent(texts.reduce((n, t) => n + t.rate, 0) / texts.length), "| all errors / all words:", percent(errors / total));
+
+assert.equal(compare("a b c", "a b c").rate, 0);
+assert.deepEqual(compare("a b c", "").changes, ["missing a", "missing b", "missing c"]);
+assert.deepEqual(compare("a", "x a y").changes, ["extra x", "extra y"]);
+assert.ok(compare("a", "x y z").rate > 1);
+~~~
+
+~~~text الناتج: node wer.mjs
+tool one      0.0% | all right
+tool two     21.4% | missing the, changed seven -> eleven, changed boxes -> foxes
+tool three   42.9% | extra and, changed two -> to, extra box, extra is, extra thank, changed boxes -> you
+average of the rates: 40.5% | all errors / all words: 22.2%
+~~~
+
+**اقرا الناتج:**
+
+- «أداة اتنين» غلطت في ٣ كلمات من ١٤. بس [[seven -> eleven]] غيّرت الميعاد، و [[missing the]] مغيّرتش حاجة. النسبة بتساويهم ببعض، عشان كده القايمة أهم من الرقم.
+- «أداة تلاتة» آخرها [[thank you]] محدش قالها. دي حاجة معروفة في أدوات الكلام: بتخترع كلام في السكوت. والقايمة كتبتها [[extra thank]] و [[boxes -> you]]: فيه كذا طريق بنفس عدد الأغلاط، والرجوع بياخد واحد منهم. العدد مظبوط، والتفصيلة ممكن تتقري بأكتر من شكل.
+- **آخر سطر فخ حقيقي:** متوسط النسب ٤٠٪ والرقم الصح ٢٢٪. نص من كلمة واحدة غلط بـ ١٠٠٪، ودخل المتوسط بنفس وزن جملة فيها ١٤ كلمة.
+
+**كل حتة بتعمل إيه:**
+
+- نفس جدول Levenshtein اللي في الدرس، بس الخانة **كلمة** مش حرف.
+- [[clean]] بـ [[\p{L}]]: أي حرف في أي لغة، فبيشتغل على العربي كمان. في العربي زوّد عليها توحيد «أ إ آ» وشيل التشكيل، وإلا هتعدّ «احمد» و «أحمد» غلطة.
+- الرجوع من الركن: كل خانة جت من واحدة من تلاتة، فبنمشي بالعكس ونكتب الخطوة. من غيره عندك رقم ومش عارف تصلّح إيه.
+- النسبة ممكن تعدّي ١٠٠٪ لو الأداة زوّدت كلام أكتر من الأصل. ده صح، مش bug.
+
+**متنساش:** اكتب النص الصح بإيدك من التسجيل. لو خدته من أداة وصلّحته، هتميل للأداة دي من غير ما تاخد بالك.` },
+        { lvl: 'متوسط', t: R`قصّ تسجيل طويل عند السكتات`, what: R`[[node split.mjs long.wav]] بتلاقي السكتات بـ ffmpeg وبتطلّع كل حتة صوت في ملف مترقّم. تنفع لتسجيل فيه إجابات ورا بعض، أو شريط قديم. من درس «محاذاة نص بكلام مسموع».`, done: R`كل صوت طلع في ملف ومفيش ملف فاضي، والسكتة الصغيرة جوه الكلام مبتقصّش، والملفات مفيهاش طقّة في الأول والآخر، وملف مش موجود أو بايظ بيطلّع رسالة وكود غير صفر.`, sol: R`**هتشوف إيه:** هنعمل بـ ffmpeg ملف فيه أربع صفارات بأطوال مختلفة وبينهم سكوت (صفارات بس، مفيش كلام)، ونقصّه، وبعدين نتأكد من كل ملف طلع. الصفارة الرابعة جواها سكتة خُمس ثانية، ولازم تفضل حتة واحدة.
+
+~~~js split.mjs
+import { spawnSync } from "node:child_process";
+import { mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
+
+function ffmpeg(args) {
+  const run = spawnSync("ffmpeg", ["-nostdin", "-hide_banner", ...args], { encoding: "utf8" });
+  if (run.error) throw new Error("can not start ffmpeg: " + run.error.message);
+  if (run.status !== 0) throw new Error("ffmpeg failed: " + run.stderr.trim().split("\n").at(-1));
+  return run.stderr;
+}
+export function readSilences(log) {
+  const list = [];
+  for (const [, word, value] of log.matchAll(/silence_(start|end): (-?[\d.]+)/g)) {
+    if (word === "start") list.push({ start: Math.max(0, Number(value)), end: Infinity });
+    else list.at(-1).end = Number(value);
+  }
+  return list;
+}
+// parts of sound = what is left between the silences, with a little air around each one
+export function parts(silences, seconds, air = 0.1) {
+  const list = [];
+  let from = 0;
+  for (const s of [...silences, { start: seconds, end: seconds }]) {
+    if (s.start - from > 0.05) list.push({ from: Math.max(0, from - air), to: Math.min(seconds, s.start + air) });
+    from = s.end;
+  }
+  return list;
+}
+
+const [file, folder = "parts", quiet = "-40"] = process.argv.slice(2);
+if (!file || !existsSync(file)) { console.error("usage: node split.mjs <file> [folder] [quiet, like -40]"); process.exit(2); }
+const log = ffmpeg(["-i", file, "-af", "silencedetect=noise=" + quiet + "dB:d=0.4", "-f", "null", "-"]);
+const [, h, m, s] = log.match(/Duration: (\d+):(\d+):([\d.]+)/), seconds = h * 3600 + m * 60 + Number(s);
+const list = parts(readSilences(log), seconds);
+mkdirSync(folder, { recursive: true });
+for (const name of readdirSync(folder)) if (/^\d+\.wav$/.test(name)) rmSync(folder + "/" + name);      // only our own old parts
+list.forEach((p, i) => {
+  const out = folder + "/" + String(i + 1).padStart(2, "0") + ".wav", long = p.to - p.from;
+  ffmpeg(["-v", "error", "-y", "-ss", String(p.from), "-t", String(long), "-i", file, "-af", "afade=t=in:d=0.01,afade=t=out:st=" + (long - 0.02).toFixed(3) + ":d=0.02", out]);
+  console.log(out, p.from.toFixed(2).padStart(6), "->", p.to.toFixed(2).padStart(6), " ", long.toFixed(2), "s");
+});
+console.log(list.length + " parts from " + seconds + " s");
+~~~
+
+~~~text اعمل ملف التجربة وقصّه
+parts/01.wav   0.00 ->   0.90   0.90 s
+parts/02.wav   2.90 ->   4.20   1.30 s
+parts/03.wav   5.90 ->   7.50   1.60 s
+parts/04.wav   8.90 ->  11.50   2.60 s
+4 parts from 12 s
+~~~
+
+~~~text اتأكد: أعلى صوت وعدد العيّنات في كل ملف
+parts/01.wav 28800 bytes, max_volume: -10.5 dB
+parts/02.wav 41598 bytes, max_volume: -10.5 dB
+parts/03.wav 51198 bytes, max_volume: -10.5 dB
+parts/04.wav 83198 bytes, max_volume: -10.5 dB
+~~~
+
+~~~text الغلط: ملف مش موجود، وملف مش صوت
+usage: node split.mjs <file> [folder] [quiet, like -40]
+exit 2
+Error: ffmpeg failed: Error opening input files: Invalid data found when processing input
+exit 1
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[spawnSync]] بقايمة arguments مش سطر واحد: اسم ملف فيه مسافة أو علامة [[&]] مبيعملش مشكلة، ومحدش يقدر يحقن أمر من اسم ملف.
+- [[-nostdin]]: ffmpeg بيقرا من الكيبورد وهو شغال. جوه script أو loop ده بيخليه يعلّق أو ياكل باقي الدخل.
+- [[silencedetect]] بيكتب على **stderr**، فبنقرا [[run.stderr]]. و [[d=0.4]]: أي سكتة أقصر من كده جوه الكلام وبنسيبها.
+- [[readSilences]]: بداية من غير نهاية ممكنة لو الملف خلص وهو ساكت، فالنهاية [[Infinity]] لحد ما نلاقيها.
+- [[parts]] بتقلب السكتات: الصوت هو اللي بينهم. و [[air]] بيسيب عُشر ثانية قبل وبعد، لأن أول الحرف بيبدأ أهدى من ٤٠- dB وكان هيتقصّ.
+- قبل ما نكتب بنمسح **قطعنا القديمة بس** ([[01.wav]] وأخواتها)، عشان لو القصّ الجديد طلع أقل ميفضلش ملف من المرة اللي فاتت. مسح الفولدر كله أسهل في الكتابة، بس لو حد كتب [[node split.mjs long.wav .]] هيمسح كل حاجة جنبه.
+- [[afade]] ١٠ مللي ثانية في الأول و ٢٠ في الآخر: القطع المفاجئ جوه موجة بيطلّع طقّة.
+
+**لو القصّ طلع غلط:** كل الملف حتة واحدة = التسجيل فيه وش (دوشة) أعلى من ٤٠- dB، فجرّب [[-30]] في تالت argument. وحتت كتير صغيرة = العكس، أو زوّد [[d]]. واعرف مستوى الوش بـ [[volumedetect]] على ثانية ساكتة.
+
+**الفرق عن الدرس:** هنا مش عارفين كل ملف فيه إيه، بس مرتّبين. لو محتاج «الملف ده هو الجملة رقم ٧»، ده مشروع «من تسجيل واحد لقطعة لكل جملة» تحت.` },
+        { lvl: 'متوسط', t: R`كشف البنك قدام الفواتير`, what: R`عندك فواتير، وكشف حساب من البنك أسماؤه مقطوعة ومكتوبة على مزاجه. اكتب أداة تقول: دي اتدفعت، ودي لأ، ودي **اسأل عنها**. نفس فكرة الدرس على حاجة تانية خالص: قايمتين مش متطابقين، وتشابه، وحد أدنى، وتقرير بيقول «مش متأكد».`, done: R`المبلغ لازم يتطابق بالقرش مهما الاسم قريب، وكل سطر بنك بيروح لفاتورة واحدة بس، واحتمالين قريبين بيطلعوا سؤال مش تخمين، وكل فاتورة ظهرت في التقرير مرة واحدة.`, sol: R`**هتشوف إيه:** ست فواتير وست سطور بنك (بيانات مخترعة): تلاتة واضحين، وسطر ممكن يكون لفاتورتين، وتحويل فرقه ٤٥ قرش بسبب رقمين اتقلبوا، ورسوم ماكينة.
+
+~~~js match.mjs
+// invented data. Amounts are in piastres
+const invoices = [
+  { id: "F-101", name: "Nile Paper Supplies", amount: 125000, date: "2030-03-01" },
+  { id: "F-102", name: "Blue Door Bakery", amount: 48000, date: "2030-03-03" },
+  { id: "F-103", name: "Hany Workshop", amount: 48000, date: "2030-03-04" },
+  { id: "F-104", name: "Green Yard", amount: 90050, date: "2030-03-10" },
+  { id: "F-105", name: "Sara Prints", amount: 30000, date: "2030-03-12" },
+  { id: "F-106", name: "Sara Prints", amount: 30000, date: "2030-03-13" },
+];
+const bank = [
+  { line: 1, text: "TRF NILE PAPER SUPPL", amount: 125000, date: "2030-03-04" },
+  { line: 2, text: "HANY WORKSHP REF 77", amount: 48000, date: "2030-03-05" },
+  { line: 3, text: "BLUE DOOR BKRY", amount: 48000, date: "2030-03-05" },
+  { line: 4, text: "GREEN YARD", amount: 90005, date: "2030-03-11" },
+  { line: 5, text: "SARA PRINTS", amount: 30000, date: "2030-03-14" },
+  { line: 6, text: "ATM FEE", amount: 500, date: "2030-03-14" },
+];
+const words = text => text.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+function likeWord(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length);
+}
+// how much of the invoice's name is in the bank's text: 0 to 1. The bank adds and cuts words
+const likeName = (name, text) => {
+  const found = words(text), own = words(name);
+  return found.length ? own.reduce((sum, w) => sum + Math.max(...found.map(f => likeWord(w, f))), 0) / own.length : 0;
+};
+const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
+
+export function match(invoices, bank, { early = 1, late = 10, least = 0.6, clear = 0.1 } = {}) {
+  const pairs = [];
+  for (const inv of invoices) for (const pay of bank) {
+    const gap = days(inv.date, pay.date);
+    if (inv.amount !== pay.amount || gap < -early || gap > late) continue;       // the money must be exact, always
+    const name = likeName(inv.name, pay.text);
+    if (name >= least) pairs.push({ inv, pay, score: name - Math.abs(gap) / 100 });
+  }
+  pairs.sort((a, b) => b.score - a.score);
+  const sure = [], ask = [], used = new Set();
+  for (const p of pairs) {
+    if (used.has(p.inv) || used.has(p.pay)) continue;
+    const others = pairs.filter(o => o !== p && !used.has(o.inv) && !used.has(o.pay) && (o.inv === p.inv || o.pay === p.pay) && p.score - o.score < clear);
+    if (others.length) { ask.push({ pay: p.pay, choices: [p, ...others].map(o => o.inv.id) }); for (const o of [p, ...others]) { used.add(o.inv); used.add(o.pay); } }
+    else { sure.push(p); used.add(p.inv); used.add(p.pay); }
+  }
+  return { sure, ask, unpaid: invoices.filter(i => !used.has(i)), unknown: bank.filter(b => !used.has(b)) };
+}
+
+const r = match(invoices, bank);
+for (const p of r.sure) console.log("paid   ", p.inv.id, "<- line", p.pay.line, " ", p.score.toFixed(2), p.pay.text);
+for (const a of r.ask) console.log("ASK     line", a.pay.line, "is one of", a.choices.join(" or "));
+for (const i of r.unpaid) console.log("unpaid ", i.id, i.name);
+for (const b of r.unknown) {
+  const near = r.unpaid.find(i => likeName(i.name, b.text) > 0.8);
+  console.log("unknown line", b.line, b.text, near ? "| looks like " + near.id + " but the amount is off by " + Math.abs(near.amount - b.amount) / 100 : "");
+}
+const count = r.sure.length + r.unpaid.length + r.ask.reduce((n, a) => n + a.choices.length, 0);
+console.log("every invoice is in the report once:", count === invoices.length);
+~~~
+
+~~~text الناتج: node match.mjs
+paid    F-103 <- line 2   0.93 HANY WORKSHP REF 77
+paid    F-102 <- line 3   0.87 BLUE DOOR BKRY
+paid    F-101 <- line 1   0.84 TRF NILE PAPER SUPPL
+ASK     line 5 is one of F-106 or F-105
+unpaid  F-104 Green Yard
+unknown line 4 GREEN YARD | looks like F-104 but the amount is off by 0.45
+unknown line 6 ATM FEE
+every invoice is in the report once: true
+~~~
+
+**اقرا السطور المهمة:**
+
+- سطر ٢ وسطر ٣ نفس المبلغ ونفس اليوم. الاسم بس هو اللي فرّقهم، رغم إن البنك كاتب [[WORKSHP]] و [[BKRY]].
+- سطر ٥: فاتورتين لنفس الشركة بنفس المبلغ وبينهم يوم. مفيش معلومة تفرّق، فالأداة بتسأل. **دي أهم سطر في المشروع:** أداة بتخمّن هنا هتقفل فاتورة غلط ومحدش هياخد باله.
+- سطر ٤: الاسم مظبوط والمبلغ 900.05 بدل 900.50. متحسبتش مدفوعة، بس التقرير قال «شبه F-104» فالمحاسب عارف يبص فين.
+
+**كل حتة بتعمل إيه:**
+
+- **الشروط القاطعة قبل التشابه:** المبلغ والمدة. التشابه بيرتّب اللي عدّى بس. لو دخّلت فرق المبلغ في الدرجة، اسم متطابق هيعوّض فلوس ناقصة.
+- [[likeName]]: لكل كلمة في اسم **الفاتورة**، أقرب كلمة في نص البنك، وناخد المتوسط. كلام البنك الزيادة ([[TRF]] و [[REF 77]]) مبينزّلش الدرجة.
+- [[Math.abs(gap) / 100]]: اليوم بيفرق بواحد من المية، فالتاريخ بيرجّح بين اتنين شبه بعض، ومبيغلبش الاسم.
+- الترتيب من الأعلى للأقل وبعدين الاختيار: الزوج الأوضح بيتحجز الأول. ومفيش هنا ترتيب للقايمتين زي النص والمسموع، فمحاذاة الدرس (اللي بتمشي لقدام بس) متنفعش.
+- [[clear = 0.1]]: لو تاني أحسن اختيار أقل من الأول بأقل من كده، اسأل.
+- آخر سطر فحص للأداة نفسها: مفيش فاتورة وقعت في النص.
+
+**حدود النسخة:** دفعة واحدة لفاتورتين، أو فاتورة على دفعتين، بيطلعوا «مش معروف». والأسماء العربي محتاجة تغيير [[/[a-z]{3,}/]] لـ [[/\p{L}{3,}/gu]].` },
+        { lvl: 'كبير', t: R`من تسجيل واحد لقطعة لكل جملة`, what: R`فولدر فيه [[script.txt]] (الجمل المطلوبة)، و [[heard.json]] (الكلمات بأوقاتها من أداة تحويل كلام)، و [[audio.wav]]. الأداة بتطلّع ملف لكل جملة، وتقرير، وبتقول أنهي جملة ناقصة وأنهي محتاجة ودانك، وبتقبل تصليح بإيدك. المشروع ده هو الدرس كله من أوله لآخره.`, done: R`الكلمات الغلط مبتحرّكش القصّ، والجملة المنسية بتطلع «ناقصة» واللي حواليها سليم، والبداية المعادة مبتدخلش في أي ملف، والتشغيل التاني مبيعملش ولا ملف من جديد، وتصليح جملة بيعيد ملفها هي بس، وكود الخروج 1 طول ما فيه حاجة محتاجة عين.`, ext: R`زوّد صفحة HTML بتعرض التقرير وزرار تشغيل لكل قطعة، ووحّد مستوى الصوت بـ [[loudnorm]]، وطلّع mp3. ولو عندك أداة تحويل كلام على جهازك، جرّبها على تسجيل بصوتك انت.`, sol: R`**هتشوف إيه:** تسجيل مخترع: كل «كلمة» فيه صفارة، فإحنا عارفين الحقيقة بالظبط من غير صوت حد ولا أي نموذج. فيه أربع مشاكل مزروعة: كلمات مسموعة غلط، وسكتة قصيرة بين جملتين، وجملة اتنسيت، وجملة بدأت مرتين.
+
+~~~text الشكل النهائي: التقرير
+words: 30, seconds: 14.08, what was really said and when: [[0.5,1.81],[2.56,4.36],[4.71,6.27],[7.02,7.92],[8.67,10.81],[11.56,13.33]]
+  1 ok       100%   0.25-2.13   Open the garden gate.
+  2 ok       100%   2.29-4.54   Water the tomato plants first.
+  3 ok       100%   4.54-6.59   Then clean the old shed.
+  4 missing   17%       -       Do not touch the blue ladder.
+  5 ok       100%   8.40-11.13  Put the tools back on the shelf.
+  6 ok       100%  11.29-13.65  Lock the door and go home.
+heard, but in no line: put@7.05 the@7.34 tools@7.63
+made 5, kept 0 | ok 5, fixed 0, check 0, missing 1
+exit 1
+garden:
+audio.wav
+clips
+heard.json
+report.json
+script.txt
+
+garden/clips:
+001.wav
+002.wav
+003.wav
+005.wav
+006.wav
+~~~
+
+**شجرة الملفات:**
+
+~~~text clips/
+align.mjs         مين بتاع مين: المحاذاة، وحالة كل جملة، ومكان القصّ. حساب بس
+audio.mjs         كل كلام مع ffmpeg في مكان واحد
+clips.mjs         البرنامج: اقرا، واحسب التقرير، واعمل الناقص، واطبع
+make-sample.mjs   بيعمل فولدر garden للتجربة
+clips.test.mjs    اختبار align.mjs من غير أي صوت
+~~~
+
+ترتيب البناء: [[make-sample.mjs]] الأول (من غير حقيقة معروفة مش هتعرف إنك غلطان)، وبعدين [[align.mjs]] واختبارها، وبعدين التقرير مطبوع من غير قصّ، وآخر حاجة ffmpeg.
+
+~~~js align.mjs
+export const clean = text => text.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, " ").split(/\s+/).filter(Boolean);
+function similarity(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return 1 - row[b.length] / Math.max(a.length, b.length);
+}
+// the lesson's align: pairs [place in the script, place in the recording], always moving forward
+export function align(script, heard, least = 0.5) {
+  const score = Array.from({ length: script.length + 1 }, () => Array(heard.length + 1).fill(0));
+  const like = script.map(s => heard.map(h => similarity(s, h)));
+  for (let i = script.length - 1; i >= 0; i--) for (let j = heard.length - 1; j >= 0; j--)
+    score[i][j] = Math.max(like[i][j] >= least ? like[i][j] + score[i + 1][j + 1] : 0, score[i + 1][j], score[i][j + 1]);
+  const pairs = [];
+  for (let i = 0, j = 0; i < script.length && j < heard.length;) {
+    if (like[i][j] >= least && score[i][j] === like[i][j] + score[i + 1][j + 1]) pairs.push([i++, j++]);
+    else if (score[i][j] === score[i + 1][j]) i++;
+    else j++;
+  }
+  return pairs;
+}
+// every line of the script -> which heard words belong to it, and how sure we are.
+// one small word that matches by luck ("the") is not a line, so under a third means missing
+export function place(lines, heard, sure = 0.7) {
+  const all = lines.flatMap((text, line) => clean(text).map(word => ({ word, line })));
+  const pairs = align(all.map(w => w.word), heard.map(w => clean(w.text)[0] ?? ""));
+  return lines.map((text, line) => {
+    const mine = pairs.filter(([i]) => all[i].line === line).map(([, j]) => j), share = mine.length / clean(text).length;
+    const status = share < 1 / 3 ? "missing" : share < sure ? "check" : "ok";
+    return { text, status, share: Math.round(share * 100), first: mine[0], last: mine.at(-1) };
+  });
+}
+// where to cut: the middle of the longest silence between the two words, or null if there is none
+export function cutBetween(before, after, silences) {
+  const inside = silences.map(s => ({ from: Math.max(s.from, before - 0.05), to: Math.min(s.to, after + 0.05) })).filter(s => s.to - s.from > 0.08);
+  if (!inside.length) return null;
+  const best = inside.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a));
+  return Math.round((best.from + best.to) / 2 * 1000) / 1000;
+}
+~~~
+
+~~~js audio.mjs
+import { spawnSync } from "node:child_process";
+export function ffmpeg(args) {
+  const run = spawnSync("ffmpeg", ["-nostdin", "-hide_banner", ...args], { encoding: "utf8" });
+  if (run.error) throw new Error("can not start ffmpeg: " + run.error.message);
+  if (run.status !== 0) throw new Error("ffmpeg failed: " + run.stderr.trim().split("\n").at(-1));
+  return run.stderr;
+}
+export function listen(file, quiet = -40, shortest = 0.1) {
+  const log = ffmpeg(["-i", file, "-af", "silencedetect=noise=" + quiet + "dB:d=" + shortest, "-f", "null", "-"]);
+  const [, h, m, s] = log.match(/Duration: (\d+):(\d+):([\d.]+)/), seconds = h * 3600 + m * 60 + Number(s), silences = [];
+  for (const [, word, value] of log.matchAll(/silence_(start|end): (-?[\d.]+)/g)) {
+    if (word === "start") silences.push({ from: Math.max(0, Number(value)), to: seconds });
+    else silences.at(-1).to = Number(value);
+  }
+  return { seconds, silences };
+}
+export function cut(file, from, to, out) {
+  const long = to - from;
+  ffmpeg(["-v", "error", "-y", "-ss", String(from), "-t", long.toFixed(3), "-i", file, "-af", "afade=t=in:d=0.01,afade=t=out:st=" + (long - 0.02).toFixed(3) + ":d=0.02", out]);
+}
+~~~
+
+~~~js clips.mjs
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, unlinkSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
+import { clean, place, cutBetween } from "./align.mjs";
+import { listen, cut } from "./audio.mjs";
+
+const folder = process.argv[2];
+if (!folder) { console.error("usage: node clips.mjs <folder with script.txt, heard.json, audio.wav>"); process.exit(2); }
+const at = name => join(folder, name), json = name => JSON.parse(readFileSync(at(name), "utf8"));
+for (const name of ["script.txt", "heard.json", "audio.wav"]) if (!existsSync(at(name))) { console.error("missing file: " + at(name)); process.exit(2); }
+
+const lines = readFileSync(at("script.txt"), "utf8").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+const heard = json("heard.json"), fixes = existsSync(at("fixes.json")) ? json("fixes.json") : {};
+const audioHash = createHash("sha256").update(readFileSync(at("audio.wav"))).digest("hex");
+const { seconds, silences } = listen(at("audio.wav"));
+const placed = place(lines, heard), used = new Set(), AIR = 0.3;             // never more than 0.3 s of silence around a clip
+
+const report = placed.map((p, i) => {
+  const row = { n: i + 1, text: p.text, status: p.status, share: p.share + "%" }, fix = fixes[i + 1];
+  if (fix) {
+    for (let j = 0; j < heard.length; j++) if (heard[j].start >= fix[0] && heard[j].end <= fix[1]) used.add(j);
+    return { ...row, status: "fixed", from: fix[0], to: fix[1] };
+  }
+  if (p.status === "missing") return row;
+  for (let j = p.first; j <= p.last; j++) used.add(j);
+  const { start } = heard[p.first], { end } = heard[p.last];
+  const left = cutBetween(heard[p.first - 1]?.end ?? 0, start, silences), right = cutBetween(end, heard[p.last + 1]?.start ?? seconds, silences);
+  const from = Math.max(left ?? start, start - AIR), to = Math.min(right ?? end, end + AIR);
+  if (left === null || right === null) return { ...row, status: "check", why: "no silence to cut in", from, to };
+  const extra = p.last - p.first + 1 - clean(p.text).length;
+  return { ...row, ...(extra > 1 ? { status: "check", why: extra + " extra words inside" } : {}), from, to };
+});
+
+// make only what changed: the key is everything the clip depends on. Add 1 to RECIPE when cut() changes
+const RECIPE = 1;
+mkdirSync(at("clips"), { recursive: true });
+const old = existsSync(at("report.json")) ? Object.fromEntries(json("report.json").map(r => [r.file, r.key])) : {};
+let made = 0, kept = 0;
+for (const row of report) {
+  if (row.from === undefined) continue;
+  row.file = "clips/" + String(row.n).padStart(3, "0") + ".wav";
+  row.key = createHash("sha256").update([RECIPE, audioHash, row.from, row.to].join("|")).digest("hex").slice(0, 16);
+  if (old[row.file] === row.key && existsSync(at(row.file))) { kept++; continue; }
+  if (!(row.to > row.from)) { row.status = "check"; row.why = "the end is before the start"; delete row.file; delete row.key; continue; }
+  cut(at("audio.wav"), row.from, row.to, at(row.file + ".part.wav"));
+  renameSync(at(row.file + ".part.wav"), at(row.file));
+  made++;
+}
+const wanted = new Set(report.map(r => r.file));
+for (const name of readdirSync(at("clips"))) if (/^\d+\.wav$/.test(name) && !wanted.has("clips/" + name)) unlinkSync(at("clips/" + name));
+writeFileSync(at("report.json.tmp"), JSON.stringify(report, null, 2)); renameSync(at("report.json.tmp"), at("report.json"));
+
+for (const r of report) console.log(String(r.n).padStart(3), r.status.padEnd(8), r.share.padStart(4), r.from === undefined ? "      -      " : r.from.toFixed(2).padStart(6) + "-" + r.to.toFixed(2).padEnd(6), r.text, r.why ? "(" + r.why + ")" : "");
+const left = heard.filter((w, j) => !used.has(j)).map(w => w.text + "@" + w.start);
+if (left.length) console.log("heard, but in no line: " + left.join(" "));
+const count = status => report.filter(r => r.status === status).length;
+console.log("made " + made + ", kept " + kept + " | ok " + count("ok") + ", fixed " + count("fixed") + ", check " + count("check") + ", missing " + count("missing"));
+process.exitCode = count("check") + count("missing") ? 1 : 0;
+~~~
+
+~~~js make-sample.mjs
+// an invented recording: every spoken word is one beep, so we know the truth. No voice and no speech model
+import { writeFileSync, mkdirSync } from "node:fs";
+const script = ["Open the garden gate.", "Water the tomato plants first.", "Then clean the old shed.", "Do not touch the blue ladder.", "Put the tools back on the shelf.", "Lock the door and go home."];
+// what the reader really said (line 4 was forgotten, line 5 was started twice), and [what the tool wrote] where it was wrong
+const said = [["open", "the", "garden", "gate[gates]"], ["water", "the", "tomato[tomorrow]", "plants", "first"], ["then", "clean", "the", "old", "shed[shade]"],
+  ["put", "the", "tools"], ["put", "the", "tools", "back", "on", "the", "shelf[self]"], ["lock", "the", "door", "and", "go", "home"]];
+const RATE = 16000, heard = [], truth = [], beeps = [];
+let t = 0.5;
+said.forEach((words, line) => {
+  const start = t;
+  words.forEach((w, i) => {
+    const [, word, wrong] = w.match(/^(\w+)(?:\[(\w+)\])?$/), long = 0.12 + word.length * 0.04;
+    beeps.push({ from: t, to: t + long, hz: 220 + 40 * ((line * 3 + i) % 9) });
+    heard.push({ text: wrong ?? word, start: +(t + 0.03).toFixed(2), end: +(t + long + 0.02).toFixed(2) });     // the tools are always a little off
+    t += long + 0.05;
+  });
+  truth.push([+start.toFixed(2), +(t - 0.05).toFixed(2)]);
+  t += line === 1 ? 0.3 : 0.7;
+});
+const samples = new Int16Array(Math.round(t * RATE));
+for (const b of beeps) for (let i = Math.round(b.from * RATE); i < b.to * RATE; i++) samples[i] = 9000 * Math.sin(2 * Math.PI * b.hz * i / RATE);
+const head = Buffer.alloc(44);
+head.write("RIFF", 0); head.writeUInt32LE(36 + samples.byteLength, 4); head.write("WAVEfmt ", 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
+head.writeUInt32LE(RATE, 24); head.writeUInt32LE(RATE * 2, 28); head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write("data", 36); head.writeUInt32LE(samples.byteLength, 40);
+mkdirSync("garden", { recursive: true });
+writeFileSync("garden/audio.wav", Buffer.concat([head, Buffer.from(samples.buffer)]));
+writeFileSync("garden/script.txt", script.join("\n") + "\n");
+writeFileSync("garden/heard.json", JSON.stringify(heard));
+console.log("words: " + heard.length + ", seconds: " + t.toFixed(2) + ", what was really said and when:", JSON.stringify(truth));
+~~~
+
+~~~js clips.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { place, cutBetween } from "./align.mjs";
+const spoken = text => text.split(" ").map((text, i) => ({ text, start: i, end: i + 0.8 }));
+
+test("wrong words do not move the lines", () => {
+  const p = place(["open the gate", "close the shed"], spoken("open the gates close a shed"));
+  assert.deepEqual(p.map(x => [x.status, x.first, x.last]), [["ok", 0, 2], ["check", 3, 5]]);
+});
+test("a forgotten line is missing and its neighbours stay right", () => {
+  const p = place(["one apple", "seven yellow birds", "two pears"], spoken("one apple two pears"));
+  assert.deepEqual(p.map(x => x.status), ["ok", "missing", "ok"]);
+});
+test("nothing heard: every line is missing", () => assert.deepEqual(place(["a b"], []).map(x => x.status), ["missing"]));
+test("the cut is inside a silence, or it is null", () => {
+  const silences = [{ from: 1, to: 1.1 }, { from: 1.5, to: 2.1 }];
+  assert.equal(cutBetween(0.9, 2.2, silences), 1.8);
+  assert.equal(cutBetween(1.2, 1.4, silences), null);
+});
+~~~
+
+~~~text الناتج: مرة تانية، وبعدين تصليح جملة ٦ بإيدك
+made 0, kept 5 | ok 5, fixed 0, check 0, missing 1
+  6 fixed    100%  11.40-13.50  Lock the door and go home.
+heard, but in no line: put@7.05 the@7.34 tools@7.63
+made 1, kept 4 | ok 4, fixed 1, check 0, missing 1
+made 0, kept 5 | ok 4, fixed 1, check 0, missing 1
+~~~
+
+~~~text الناتج: node --test clips.test.mjs (شيلنا الأوقات)
+✔ wrong words do not move the lines
+✔ a forgotten line is missing and its neighbours stay right
+✔ nothing heard: every line is missing
+✔ the cut is inside a silence, or it is null
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+~~~
+
+**قارن التقرير بالحقيقة:** أول سطر مطبوع هو أوقات الكلام الفعلي: خمس جمل قالها، وبينهم (الرابع في القايمة) البداية المعادة 7.02–7.92. كل قطعة جواها جملتها كاملة، ومفيش قطعة داخلة على جملة جنبها، والبداية المعادة مش في أي ملف.
+
+**القرارات المهمة:**
+
+- **تلات حالات مش اتنين:** [[ok]] و [[check]] و [[missing]]. الجملة ٤ اتطابقت منها كلمة واحدة بالصدفة ([[the]])، يعني ١٧٪. أول نسخة كتبناها كانت بتعتبر أي تطابق «موجودة»، فعملت ملف للجملة ٤ جواه كلام تاني خالص. الحد (التلت) جه من الغلطة دي.
+- **القصّ جنب الكلمة المسموعة اللي قبلها على طول**، مش جنب الجملة اللي قبلها. لو أخدت المسافة بين الجملتين، البداية المعادة هتبقى جواها وتدخل في ملف الجملة ٥.
+- **[[AIR]]:** بنقصّ في نص السكتة، بس بحد أقصى ٠.٣ ثانية هوا. من غيره تسجيل فيه دقيقة سكوت في الأول هيدّي قطعة أولها نص دقيقة سكوت.
+- **«كلام مش في أي جملة» بيتطبع.** غالبًا بداية معادة، بس ممكن يكون جملة نسيت تكتبها في [[script.txt]].
+- **[[fixes.json]] فوق الحساب ومش بيتمسح.** لو صلّحت [[report.json]] بإيدك، التشغيل الجاي هيكتب فوقه. القاعدة: ملف البرنامج بيكتبه، وملف انت بتكتبه، ومحدش فيهم بيكتب في بتاع التاني.
+- **[[key]]:** بصمة كل اللي القطعة معتمدة عليه: الصوت، والبداية، والنهاية، ورقم الوصفة. لو كلهم زي ما هم والملف موجود، مبنعملوش تاني. ولو سجّلت من جديد، البصمة بتتغيّر وكله بيتعمل.
+- **اسم مؤقت وبعدين [[renameSync]]** للقطع وللتقرير: لو قفلت البرنامج في النص، مفيش قطعة ناقصة بإسم سليم. والاسم المؤقت آخره [[.wav]] لأن ffmpeg بيعرف الصيغة من الاسم.
+- **القطع الزيادة بتتمسح** (جملة كانت موجودة وبقت ناقصة)، بس اللي اسمها أرقام و [[.wav]] وبس.
+
+**اللي متجرّبش هنا:** كلام بني آدم حقيقي. الصفارات بتثبت إن الحساب والقصّ سليمين، ومبتثبتش إن ٤٠- dB مناسب لأوضتك ولا إن أداة تحويل الكلام دقيقة على لهجتك. أول ما تشغّلها على تسجيل حقيقي، اسمع القطع كلها مرة، وظبّط [[quiet]] و [[sure]].` },
+        { lvl: 'فكرة', t: R`نص بينوّر مع الصوت (karaoke)`, what: R`صفحة فيها صوت ونص، وكل كلمة بتنوّر وهي بتتقال، والضغط على كلمة بيروح لمكانها في الصوت. تنفع لتعليم القراية، أو كلمات أغنية كتبتها، أو محاضرة عايز تدوّر فيها. بعد الدرس، عندك أوقات الكلمات، ودي أول حاجة تتعمل بيهم.`, done: R`التنوير ماشي مع الصوت حتى لو قدّمت أو رجّعت أو سرّعت، وفي السكتة مفيش كلمة منوّرة، والضغط على كلمة بيشتغل من الكيبورد كمان، وإيجاد الكلمة سريع في نص طويل.`, ext: R`خلي الصفحة تنزل لوحدها مع السطر اللي بيتقري (ومتشدّش القارئ لو هو بيقرا فوق)، وزوّد وضع «كرّر الجملة دي»، وحمّل الأوقات من [[heard.json]] بتاع المشروع اللي فات مع تسجيل بصوتك.`, sol: R`**هتشوف إيه:** نسخة نموذجية. الصوت صفارات الصفحة نفسها بتولّدها، صفارة لكل كلمة، فمفيش ملف صوت ولا صوت حد. اضغط تشغيل، وبعدين اضغط على «سمك»، وغيّر السرعة من قايمة المشغّل.
+
+~~~view 420 النص المنوّر الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اقرا مع الصوت</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; margin: 16px; max-width: 560px; color: #0f172a }
+audio { width: 100% }
+#text { font-size: 26px; line-height: 2.1 }
+#text button { font: inherit; color: #64748b; background: none; border: 0; padding: 0 5px; border-radius: 8px; cursor: pointer }
+#text button.done { color: #0f172a }
+#text button.now { background: #fde047; color: #0f172a }
+</style>
+</head>
+<body>
+<audio id="sound" controls></audio>
+<p id="text"></p>
+<p id="say" role="status">اضغط تشغيل، أو اضغط على أي كلمة.</p>
+<script>
+// the last word that has started at this moment, or -1. Bisection: a one hour text has 9000 words and this runs 60 times a second
+function wordAt(words, time) {
+  let low = 0, high = words.length;
+  while (low < high) { const middle = (low + high) >> 1; if (words[middle].start <= time) low = middle + 1; else high = middle; }
+  return low - 1;
+}
+if (typeof module !== "undefined") module.exports = { wordAt };
+</script>
+<script>
+const sound = document.getElementById("sound"), text = document.getElementById("text"), say = document.getElementById("say");
+// invented timing: one beep for every word, and a pause after each comma. A real page gets this list from a file
+let t = 0.4;
+const words = "الشمس طلعت، والبحر هادي، والمركب الصغيرة رجعت ومعاها سمك كتير، والعيال بيجروا على الرملة.".split(" ").map((w, i) => {
+  const start = t, end = t + 0.18 + w.length * 0.04;
+  t = end + (/[،.]$/.test(w) ? 0.6 : 0.06);
+  return { text: w, start, end, hz: [262, 294, 330, 392, 440][(i * 2) % 5] };
+});
+function beeps() {                                            // a small WAV file made here, so the page needs no sound file
+  const rate = 8000, data = new Int16Array(Math.ceil(t * rate)), head = new DataView(new ArrayBuffer(44));
+  for (const w of words) for (let i = Math.round(w.start * rate); i < w.end * rate; i++)
+    data[i] = 7000 * Math.sin(2 * Math.PI * w.hz * i / rate) * Math.min(1, (i / rate - w.start) / 0.02, (w.end - i / rate) / 0.04);
+  [..."RIFF"].forEach((c, i) => head.setUint8(i, c.charCodeAt())); head.setUint32(4, 36 + data.byteLength, true);
+  [..."WAVEfmt "].forEach((c, i) => head.setUint8(8 + i, c.charCodeAt())); head.setUint32(16, 16, true); head.setUint16(20, 1, true); head.setUint16(22, 1, true);
+  head.setUint32(24, rate, true); head.setUint32(28, rate * 2, true); head.setUint16(32, 2, true); head.setUint16(34, 16, true);
+  [..."data"].forEach((c, i) => head.setUint8(36 + i, c.charCodeAt())); head.setUint32(40, data.byteLength, true);
+  return new Blob([head, data], { type: "audio/wav" });
+}
+const buttons = words.map(w => {
+  const b = document.createElement("button");
+  b.textContent = w.text; b.onclick = () => { sound.currentTime = w.start; sound.play().catch(() => {}); };
+  text.append(b, " ");
+  return b;
+});
+let shown = -2;
+function show() {
+  const at = wordAt(words, sound.currentTime), now = at >= 0 && sound.currentTime < words[at].end + 0.15 ? at : -1;
+  if (at * 2 + (now >= 0) === shown) return;                  // most frames change nothing: do not touch the page
+  shown = at * 2 + (now >= 0);
+  buttons.forEach((b, i) => { b.classList.toggle("now", i === now); b.classList.toggle("done", i <= at); });
+}
+function loop() { show(); if (!sound.paused && !sound.ended) requestAnimationFrame(loop); }
+sound.addEventListener("play", loop);
+for (const name of ["seeked", "pause", "ended"]) sound.addEventListener(name, show);
+sound.addEventListener("error", () => { say.textContent = "الصوت متفتحش."; });
+sound.src = URL.createObjectURL(beeps());
+</script>
+</body>
+</html>
+~~~
+
+~~~js karaoke.js
+// the last word that has started at this moment, or -1. Bisection: a one hour text has 9000 words and this runs 60 times a second
+function wordAt(words, time) {
+  let low = 0, high = words.length;
+  while (low < high) { const middle = (low + high) >> 1; if (words[middle].start <= time) low = middle + 1; else high = middle; }
+  return low - 1;
+}
+if (typeof module !== "undefined") module.exports = { wordAt };
+~~~
+
+~~~js karaoke.test.js
+const test = require("node:test"), assert = require("node:assert/strict");
+const { wordAt } = require("./karaoke.js");
+const words = [0.5, 1, 1.4, 3].map(start => ({ start, end: start + 0.3 }));
+test("before the first word, on an edge, in a pause, after the end", () => {
+  assert.deepEqual([0, 0.49, 0.5, 1.39, 1.4, 2.5, 3, 99].map(t => wordAt(words, t)), [-1, -1, 0, 1, 2, 2, 3, 3]);
+  assert.equal(wordAt([], 1), -1);
+});
+test("same answer as looking at every word, 9000 words", () => {
+  const many = Array.from({ length: 9000 }, (_, i) => ({ start: i * 0.4 + (i % 3) * 0.05 }));
+  for (let i = 0; i < 500; i++) {
+    const t = i * 7.3 - 5;
+    assert.equal(wordAt(many, t), many.filter(w => w.start <= t).length - 1);
+  }
+});
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اقرا مع الصوت</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<audio id="sound" controls></audio>
+<p id="text"></p>
+<p id="say" role="status">اضغط تشغيل، أو اضغط على أي كلمة.</p>
+<script src="karaoke.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.6 system-ui, sans-serif; margin: 16px; max-width: 560px; color: #0f172a }
+audio { width: 100% }
+#text { font-size: 26px; line-height: 2.1 }
+#text button { font: inherit; color: #64748b; background: none; border: 0; padding: 0 5px; border-radius: 8px; cursor: pointer }
+#text button.done { color: #0f172a }
+#text button.now { background: #fde047; color: #0f172a }
+~~~
+
+~~~js app.js
+const sound = document.getElementById("sound"), text = document.getElementById("text"), say = document.getElementById("say");
+// invented timing: one beep for every word, and a pause after each comma. A real page gets this list from a file
+let t = 0.4;
+const words = "الشمس طلعت، والبحر هادي، والمركب الصغيرة رجعت ومعاها سمك كتير، والعيال بيجروا على الرملة.".split(" ").map((w, i) => {
+  const start = t, end = t + 0.18 + w.length * 0.04;
+  t = end + (/[،.]$/.test(w) ? 0.6 : 0.06);
+  return { text: w, start, end, hz: [262, 294, 330, 392, 440][(i * 2) % 5] };
+});
+function beeps() {                                            // a small WAV file made here, so the page needs no sound file
+  const rate = 8000, data = new Int16Array(Math.ceil(t * rate)), head = new DataView(new ArrayBuffer(44));
+  for (const w of words) for (let i = Math.round(w.start * rate); i < w.end * rate; i++)
+    data[i] = 7000 * Math.sin(2 * Math.PI * w.hz * i / rate) * Math.min(1, (i / rate - w.start) / 0.02, (w.end - i / rate) / 0.04);
+  [..."RIFF"].forEach((c, i) => head.setUint8(i, c.charCodeAt())); head.setUint32(4, 36 + data.byteLength, true);
+  [..."WAVEfmt "].forEach((c, i) => head.setUint8(8 + i, c.charCodeAt())); head.setUint32(16, 16, true); head.setUint16(20, 1, true); head.setUint16(22, 1, true);
+  head.setUint32(24, rate, true); head.setUint32(28, rate * 2, true); head.setUint16(32, 2, true); head.setUint16(34, 16, true);
+  [..."data"].forEach((c, i) => head.setUint8(36 + i, c.charCodeAt())); head.setUint32(40, data.byteLength, true);
+  return new Blob([head, data], { type: "audio/wav" });
+}
+const buttons = words.map(w => {
+  const b = document.createElement("button");
+  b.textContent = w.text; b.onclick = () => { sound.currentTime = w.start; sound.play().catch(() => {}); };
+  text.append(b, " ");
+  return b;
+});
+let shown = -2;
+function show() {
+  const at = wordAt(words, sound.currentTime), now = at >= 0 && sound.currentTime < words[at].end + 0.15 ? at : -1;
+  if (at * 2 + (now >= 0) === shown) return;                  // most frames change nothing: do not touch the page
+  shown = at * 2 + (now >= 0);
+  buttons.forEach((b, i) => { b.classList.toggle("now", i === now); b.classList.toggle("done", i <= at); });
+}
+function loop() { show(); if (!sound.paused && !sound.ended) requestAnimationFrame(loop); }
+sound.addEventListener("play", loop);
+for (const name of ["seeked", "pause", "ended"]) sound.addEventListener(name, show);
+sound.addEventListener("error", () => { say.textContent = "الصوت متفتحش."; });
+sound.src = URL.createObjectURL(beeps());
+~~~
+
+~~~text الناتج: node --test karaoke.test.js (شيلنا الأوقات)
+✔ before the first word, on an edge, in a pause, after the end
+✔ same answer as looking at every word, 9000 words
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- **[[sound.currentTime]] هو المصدر الوحيد.** في كل فريم بنسأل الصوت «انت فين؟» ونحسب الكلمة. الغلطة المشهورة [[setTimeout]] لكل كلمة: أول ما حد يوقف أو يقدّم أو يسرّع، كل المواعيد بقت غلط.
+- [[wordAt]] تنصيف من درس «التنصيف»: آخر كلمة بدأت قبل اللحظة دي. ٩٠٠٠ كلمة = ١٤ مقارنة بالكتير بدل ٩٠٠٠، ستين مرة في الثانية.
+- بنستخدم [[requestAnimationFrame]] مش حدث [[timeupdate]]: المتصفح بيبعت [[timeupdate]] كام مرة بس في الثانية (المواصفة سايباه بين ٤ و ٦٦)، وكلمة قصيرة ممكن تعدّي بين مرتين.
+- [[shown]]: بنلمس الصفحة لما الكلمة تتغيّر بس، مش كل فريم.
+- [[+ 0.15]]: الكلمة بتفضل منوّرة عُشر ونص بعد نهايتها، وإلا التنوير بيرعش بين كل كلمتين. وفي السكتة الطويلة بيطفي.
+- الكلمات [[button]] مش [[span]]: بتتوصلها بـ Tab وتشغّلها بـ Enter من غير أي كود.
+- [[beeps]]: ملف WAV هو ٤٤ byte وصف وبعدهم العيّنات. اختارناه عشان المشروع يشتغل لوحده، ومع تسجيلك هتمسح الدالة وتحط [[<audio src="…">]].
+
+**اتجرّب في Chrome:** شغّلناها للآخر بسرعة ضعف: 283 فريم، والكلمة المنوّرة هي الصح فيهم كلهم (سمحنا بـ ٦٠ مللي ثانية عند حواف الكلمة)، والـ ١٤ كلمة نوّروا. والضغط على الكلمة التاسعة وصّل لوقتها، وفي نص السكتة مفيش كلمة منوّرة.` },
+      ],
       items: [
         {
           cmd: "محاذاة نص بكلام مسموع",
