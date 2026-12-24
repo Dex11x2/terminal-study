@@ -710,6 +710,86 @@ total 16
 
 > على الماك [[ls]] نسخة BSD، والفلاجات دي كلها شغالة بنفس المعنى (من الـ man page). الفرق إن الألوان محتاجة [[-G]] بدل [[--color]].
 
+## flags تانية
+
+الفولدر فيه [[.env]] (مخفي) و [[my file.txt]] (فيه مسافة) و [[run.sh]] (عليه x) وفولدرين:
+
+~~~text اتشغّل فعلًا: تشغيلة واحدة لجداول الوحدة دي من سكربت (container أوبونتو 24.04، coreutils 9.4، كيوزر ali في ~/n)
+ali@lab:~/n$ ls
+my file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -A
+.env
+my file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -1
+my file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -F
+my file.txt
+notes/
+run.sh*
+site/
+ali@lab:~/n$ ls -b
+my\ file.txt
+notes
+run.sh
+site
+ali@lab:~/n$ ls -r
+site
+run.sh
+notes
+my file.txt
+ali@lab:~/n$ ls -R site
+site:
+css
+index.html
+js
+
+site/css:
+a.css
+
+site/js:
+ali@lab:~/n$ ls -I "*.txt" -I "*.sh"
+notes
+site
+ali@lab:~/n$ ls -i run.sh
+196466 run.sh
+ali@lab:~/n$ ls -l run.sh; ls -g run.sh; ls -o run.sh
+-rwxrwxr-x 1 ali ali 0 Dec 24 08:46 run.sh
+-rwxrwxr-x 1 ali 0 Dec 24 08:46 run.sh
+-rwxrwxr-x 1 ali 0 Dec 24 08:46 run.sh
+ali@lab:~/n$ ls -l --time-style=long-iso run.sh; ls -l --time-style=+%d/%m/%Y run.sh
+-rwxrwxr-x 1 ali ali 0 2026-12-24 08:46 run.sh
+-rwxrwxr-x 1 ali ali 0 24/12/2026 run.sh
+ali@lab:~/n$ ls -l -D notes | tail -2
+//DIRED// 48 55
+//DIRED-OPTIONS// --quoting-style=literal
+~~~
+
+لاحظ إن [[ls]] العادي هنا طلّع اسم في كل سطر: لما الناتج مش رايح لترمنال (سكربت أو pipe)، ls بيطبع واحد في السطر لوحده عشان البرامج التانية تقراه. في الترمنال بيطبعهم أعمدة، و [[-1]] بيجبره على واحد في السطر.
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[-A]] | almost all: المخفي كمان ([[.env]])، من غير [[.]] و [[..]] اللي [[-a]] بيطبعهم |
+| [[-1]] | اسم واحد في كل سطر حتى في الترمنال |
+| [[-F]] | classify: علامة بعد الاسم: [[/]] فولدر، و [[*]] قابل للتشغيل، و [[@]] symlink |
+| [[-b]] | escape: الحروف الغريبة بـ backslash ([[my\ file.txt]])، فتقدر تنسخ الاسم في أمر على طول |
+| [[-r]] | reverse: الترتيب بالمقلوب (مع [[-t]] الأقدم الأول) |
+| [[-R]] | recursive: كل فولدر وجواه |
+| [[-I "*.txt"]] | ignore: خبّي اللي اسمه كده، وتقدر تكرره |
+| [[-i]] | inode: رقم الملف على الديسك. ملفين بنفس الرقم = hard link لنفس البيانات |
+| [[-g]] | زي [[-l]] من غير عمود صاحب الملف |
+| [[-o]] | زي [[-l]] من غير عمود الجروب |
+| [[--time-style=long-iso]] | التاريخ [[2026-12-24 08:46]] بدل [[Dec 24 08:46]]، ومع [[+%d/%m/%Y]] أي صيغة زي [[date]] |
+| [[-D]] | dired: بيزوّد في الآخر مكان كل اسم بالبايت ([[//DIRED//]]) لمحرر Emacs. مش هتحتاجه بإيدك |
+
 ## الخلاصة
 
 [[ls]] لوحده للأسامي، و [[-la]] لما تدوّر على ملف مخفي أو عايز تفاصيل، و [[-lt]] لأحدث حاجة، و [[-lhS]] لأكبر حاجة.`,
@@ -914,6 +994,49 @@ clean.sh
 | [[cd]] لوحدها | الـ home بتاعك |
 
 > على الماك نفس الكلام بالظبط في zsh. الفرق الوحيد إن [[~]] بتبقى [[/Users/ali]].
+
+## [[OLDPWD]] و [[pushd]] و [[popd]] و [[CDPATH]]
+
+~~~text اتشغّل فعلًا (نفس التشغيلة)
+ali@lab:~/n$ cd site; cd ../notes; echo "$OLDPWD"
+/home/ali/n/site
+ali@lab:~/n/notes$ cd -
+/home/ali/n/site
+ali@lab:~/n/site$ cd ~/n
+ali@lab:~/n$ pushd site/css
+~/n/site/css ~/n
+ali@lab:~/n/site/css$ pushd ~/n/notes
+~/n/notes ~/n/site/css ~/n
+ali@lab:~/n/notes$ dirs -v
+ 0  ~/n/notes
+ 1  ~/n/site/css
+ 2  ~/n
+ali@lab:~/n/notes$ echo "$__{DIRSTACK[@]}"
+/home/ali/n/notes /home/ali/n/site/css /home/ali/n
+ali@lab:~/n/notes$ popd
+~/n/site/css ~/n
+ali@lab:~/n/site/css$ popd
+~/n
+ali@lab:~/n$ popd; echo "exit=$?"
+/tmp/lab.sh: line 1: popd: directory stack empty
+exit=1
+ali@lab:~/n$ CDPATH=.:~/n/site; cd css
+/home/ali/n/site/css
+ali@lab:~/n/site/css$ cd /tmp; cd js
+/home/ali/n/site/js
+ali@lab:~/n/site/js$ CDPATH=; cd ~/n
+~~~
+
+| الأمر | بيعمل إيه |
+|---|---|
+| [[OLDPWD]] | متغير فيه الفولدر اللي كنت فيه قبل آخر [[cd]]. و [[cd -]] بيروحله وبيطبعه |
+| [[pushd site/css]] | يدخل الفولدر ويحط اللي كنت فيه في «ستاك» (كومة): بيطبع الكومة، أولها فين انت دلوقتي |
+| [[dirs -v]] | يطبع الكومة بأرقام: [[0]] انت فين، و [[1]] و [[2]] اللي قبل |
+| [[DIRSTACK]] | نفس الكومة كـ array في bash، بمسارات كاملة |
+| [[popd]] | يشيل أول واحد ويرجعك للي بعده. على كومة فاضية: [[directory stack empty]] و exit 1 |
+| [[CDPATH]] | أماكن [[cd]] يدوّر فيها لو كتبت اسم مش موجود هنا: [[cd js]] من [[/tmp]] راح [[~/n/site/js]] وطبع المسار عشان تعرف. حط [[.]] أوله عشان الفولدر الحالي يكسب، وفضّيه بعدها: في سكربت ممكن يوديك مكان غلط |
+
+[[pushd]] و [[popd]] مفيدين لما تتنقل بين كذا فولدر وترجع بالترتيب. لفولدرين بس [[cd -]] أسهل.
 
 ## الخلاصة
 

@@ -1,20 +1,19 @@
-# منهج bash والترمنال (bash): 488 من 758 بند متغطي (64٪)
+# منهج bash والترمنال (bash): 507 من 758 بند متغطي (66٪)
 
 اتبنى 2026-12-23 من: [GNU Bash Reference Manual (5.3)](https://www.gnu.org/software/bash/manual/bash.html)، [GNU Coreutils manual](https://www.gnu.org/software/coreutils/manual/coreutils.html)، [POSIX.1-2024: Shell Command Language و Utilities](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)، [man pages (Ubuntu 24.04)](https://manpages.ubuntu.com/manpages/noble/). الكورس فيه 204 درس. الملف ده بيتولّد بـ `node tools/syllabus.js bash --write`، متعدّلوش بإيدك.
 
 | النوع | في المنهج | متغطي | مذكور من غير شرح | ناقص خالص | مستبعد بسبب |
 |---|---|---|---|---|---|
-| builtins | 49 | 37 | 11 | 1 | 12 |
+| builtins | 49 | 40 | 8 | 1 | 12 |
 | برامج | 160 | 137 | 14 | 9 | 42 |
-| flags | 314 | 189 | 35 | 90 | 693 |
-| متغيرات الشيل | 60 | 25 | 18 | 17 | 63 |
-| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 100 | 47 | 28 | 89 |
+| flags | 314 | 201 | 28 | 85 | 693 |
+| متغيرات الشيل | 60 | 28 | 17 | 15 | 63 |
+| صيغ (اقتباس وتوسيعات وتوجيه وشروط…) | 175 | 101 | 46 | 28 | 89 |
 
-## builtins: ناقص 12
+## builtins: ناقص 9
 
 - **العمليات والـ jobs** ناقص: `ulimit`. مذكور من غير شرح: `disown` (2)
 - **الـ history والإكمال** مذكور من غير شرح: `complete` (3)
-- **التنقل والمجلدات** مذكور من غير شرح: `dirs` (1) `popd` (1) `pushd` (1)
 - **تشغيل الأوامر** مذكور من غير شرح: `eval` (7) `hash` (1)
 - **الشروط واللوب** مذكور من غير شرح: `false` (24) `true` (30)
 - **المتغيرات والبيئة** مذكور من غير شرح: `readonly` (3) `unalias` (1)
@@ -30,9 +29,8 @@
 - **الجهاز والمساحة** مذكور من غير شرح: `uname` (2)
 - **الضغط** مذكور من غير شرح: `gzip` (10) `gunzip` (2) `xz` (1)
 
-## flags: ناقص 125
+## flags: ناقص 113
 
-- **ls** ناقص: `ls -b --escape` `ls -D --dired` `ls -g` `ls -I --ignore` `ls --time-style`. مذكور من غير شرح: `ls -A --almost-all` (9) `ls -F --classify` (2) `ls -i --inode` (2) `ls -o` (1) `ls -r --reverse` (2) `ls -R --recursive` (3) `ls -1` (4)
 - **sort** ناقص: `sort -b --ignore-leading-blanks` `sort -c --check` `sort -m --merge` `sort -s --stable` `sort -S --buffer-size` `sort --parallel`. مذكور من غير شرح: `sort -d --dictionary-order` (2) `sort -V --version-sort` (1) `sort -k --key` (3) `sort -o --output` (1) `sort -t --field-separator` (2) `sort -z --zero-terminated` (1)
 - **uniq** ناقص: `uniq -f --skip-fields` `uniq -i --ignore-case` `uniq -s --skip-chars` `uniq -u --unique`. مذكور من غير شرح: `uniq -d --repeated` (1)
 - **cut** ناقص: `cut -b --bytes` `cut -n` `cut --complement`. مذكور من غير شرح: `cut -c --characters` (1)
@@ -52,16 +50,16 @@
 - **tr** مذكور من غير شرح: `tr -c -C --complement` (3)
 - **chmod** مذكور من غير شرح: `chmod -c --changes` (1) `chmod -v --verbose` (1) `chmod --reference` (2)
 
-## متغيرات الشيل: ناقص 35
+## متغيرات الشيل: ناقص 32
 
 - **المتغيرات الخاصة (Special Parameters)** ناقص: `$-`. مذكور من غير شرح: `$_` (3)
 - **السكربت والـ debugging** ناقص: `BASH_ENV` `BASH_LINENO` `BASH_SUBSHELL` `BASH_VERSINFO` `BASH_VERSION`. مذكور من غير شرح: `BASH_XTRACEFD` (1)
-- **متغيرات الشيل** ناقص: `BASHPID` `CDPATH` `COLUMNS` `DIRSTACK` `GROUPS` `HOSTNAME` `MAPFILE` `OSTYPE` `SRANDOM` `TMOUT`. مذكور من غير شرح: `EPOCHREALTIME` (1) `EPOCHSECONDS` (1) `OLDPWD` (3) `OPTARG` (6) `PPID` (3) `RANDOM` (1) `REPLY` (1) `SECONDS` (6) `SHLVL` (1) `TIMEFORMAT` (2) `TMPDIR` (3) `UID` (13)
+- **متغيرات الشيل** ناقص: `BASHPID` `COLUMNS` `GROUPS` `HOSTNAME` `MAPFILE` `OSTYPE` `SRANDOM` `TMOUT`. مذكور من غير شرح: `EPOCHREALTIME` (1) `EPOCHSECONDS` (1) `OPTARG` (6) `PPID` (3) `RANDOM` (1) `REPLY` (1) `SECONDS` (6) `SHLVL` (1) `TIMEFORMAT` (2) `TMPDIR` (3) `UID` (13)
 - **الـ history** ناقص: `HISTIGNORE`. مذكور من غير شرح: `HISTCONTROL` (2) `HISTTIMEFORMAT` (1)
 - **اللغة والـ locale** مذكور من غير شرح: `LC_COLLATE` (1)
 - **الـ prompt** مذكور من غير شرح: `PROMPT_DIRTRIM` (1)
 
-## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 75
+## صيغ (اقتباس وتوسيعات وتوجيه وشروط…): ناقص 74
 
 - **التوسيعات (Shell Expansions)** ناقص: `quote removal (ترتيب التوسيعات)`. مذكور من غير شرح: `extglob: ?() *() +() @() !()` (2) `** (globstar)` (2)
 - **التوجيه (Redirections)** ناقص: `/dev/tcp/host/port`. مذكور من غير شرح: `&> و &>> (الخرج والأخطاء)` (1) `here string <<<` (9) `/dev/stdin و /dev/stdout و /dev/stderr و /dev/fd/N` (4)
@@ -75,7 +73,6 @@
 - **الشروط (Conditional Constructs)** مذكور من غير شرح: `case: ;& و ;;& (الكمّل للي بعده)` (4) `[[ ]] (الشرط بتاع bash)` (193)
 - **تشغيل الأوامر** مذكور من غير شرح: `الإشارات: SIGINT و SIGTERM و SIGHUP و SIGKILL` (9)
 - **ملفات البداية (Startup Files)** مذكور من غير شرح: `login shell: ~/.bash_profile و ~/.profile` (6)
-- **الـ directory stack** مذكور من غير شرح: `الـ directory stack: pushd و popd و dirs` (1)
 - **الـ prompt** مذكور من غير شرح: `ألوان الـ prompt: \[ \] و \e[..m` (1)
 - **الـ jobs (Job Control)** مذكور من غير شرح: `disown و huponexit` (2)
 - **الـ history expansion** مذكور من غير شرح: `^old^new` (1)

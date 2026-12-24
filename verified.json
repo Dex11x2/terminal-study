@@ -2010,9 +2010,9 @@
   "on": "ubuntu:24.04 lab container (bash 5.2, Docker 29 inside, users ali/bob) + Git Bash and Docker Desktop on Windows: teach fences re-run"
  },
  "bash|cd": {
-  "hash": "e3114ddd5f5f",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "083e2f2c6fa1",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification"
  },
  "bash|cd فشل والأمر الخطير اتنفذ في الفولدر الغلط": {
   "hash": "9c6e994bff4f",
@@ -2320,9 +2320,9 @@
   "on": "ubuntu:24.04 lab container with systemd and cron (bash 5.2, users bob/root) + fresh ubuntu:24.04 for df: teach fences re-run"
  },
  "bash|ls": {
-  "hash": "1cf40b967682",
-  "date": "2026-12-23",
-  "on": "ubuntu 24.04 bash 5.2 (docker) + Git Bash"
+  "hash": "cfe548e65f29",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 container coreutils 9.4 + bash 5.2 (flag tables, pushd/popd, CDPATH run once from a script); rest from earlier verification"
  },
  "bash|ls -l": {
   "hash": "09ff87405b0a",
