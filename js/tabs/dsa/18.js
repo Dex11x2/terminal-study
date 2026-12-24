@@ -4,6 +4,1109 @@ MORE("dsa", [
       t: "الحركة والإحداثيات",
       l: 3,
       n: "easing و lerp، والتنصيف على دالة متزايدة، والتحويل بين الإحداثيات المحلية والعالمية، وتنعيم القراءات من غير تأخير",
+      projects: [
+        { lvl: 'صغير', t: R`«باقي دقيقة و ٢٠ ثانية» من غير رقص`, what: R`[[createEta(total, halfLife)]] بترجّع دالة: اديها اللي نزل لحد دلوقتي والوقت من آخر تحديث، تديك الوقت الباقي بسرعة متنعّمة. من درس «تنعيم القراءات».`, done: R`الوقت الباقي بيتغيّر بهدوء رغم إن السرعة بترقص، والثانية اللي منزلش فيها حاجة مبتطلعش [[Infinity]] ولا [[NaN]]، والناتج واحد سواء بتحدّث ٤ مرات في الثانية أو كل ثانيتين.`, sol: R`**هتشوف إيه:** تنزيل ٦٠٠ ميجا بسرعة بتتغيّر كل ثانية. عمود محسوب من آخر ثانية بس وبينط من نص دقيقة لعشر دقايق، وعمود متنعّم ماشي بالراحة.
+
+~~~js eta.mjs
+function createEta(total, halfLife = 3) {
+  let speed = null, previous = 0;
+  return (done, dt) => {
+    const now = (done - previous) / dt;
+    previous = done;
+    speed = speed === null ? now : speed + (1 - 0.5 ** (dt / halfLife)) * (now - speed);
+    return { now, speed, left: speed > 0 ? (total - done) / speed : Infinity };
+  };
+}
+const text = seconds => (seconds === Infinity ? "--:--" : Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0"));
+
+const total = 600, eta = createEta(total);
+const chunks = [10, 14, 6, 12, 1, 13, 9, 0, 11, 15, 8, 10];
+let done = 0;
+console.log("second  MB   from the last second   smoothed");
+chunks.forEach((mb, i) => {
+  done += mb;
+  const { now, left } = eta(done, 1);
+  const jumpy = now > 0 ? (total - done) / now : Infinity;
+  console.log(String(i + 1).padStart(6), String(done).padStart(4), text(jumpy).padStart(14), text(left).padStart(16));
+});
+
+const often = createEta(total), seldom = createEta(total);
+let a, b;
+for (let i = 1; i <= 40; i++) a = often(i * 2.5, 0.25);
+for (let i = 1; i <= 5; i++) b = seldom(i * 20, 2);
+console.log("same steady download, reported 4 times a second:", text(a.left), "| every 2 seconds:", text(b.left));
+~~~
+
+~~~text الناتج: node eta.mjs
+second  MB   from the last second   smoothed
+     1   10           0:59             0:59
+     2   24           0:41             0:53
+     3   30           1:35             0:57
+     4   42           0:46             0:54
+     5   43           9:17             1:06
+     6   56           0:41             0:58
+     7   65           0:59             0:57
+     8   65          --:--             1:12
+     9   76           0:47             1:04
+    10   91           0:33             0:53
+    11   99           1:02             0:54
+    12  109           0:49             0:52
+same steady download, reported 4 times a second: 0:50 | every 2 seconds: 0:50
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- بننعّم **السرعة** مش الوقت الباقي. الوقت الباقي قسمة على السرعة، فلو السرعة صفر بيبقى مالانهاية، ومالانهاية واحدة جوه المتوسط بتبوّظه للأبد.
+- [[halfLife = 3]]: «تأثير القراية بيقل للنص كل ٣ ثواني». أسهل في الشرح من [[alpha]]، ومربوط بالوقت.
+- [[1 - 0.5 ** (dt / halfLife)]]: نفس فكرة [[1 - Math.exp(-6 * dt)]] في الدرس، بس الأساس نص. لو عدّى [[dt]] = ٣ ثواني، الناتج 0.5: نص من القديم ونص من الجديد.
+- [[speed > 0 ? ... : Infinity]] و [[text]] بتكتبها [[--:--]]: لو التنزيل لسه مبدأش مفيش تخمين نعرضه.
+
+**الغلطة المشهورة:** [[speed = speed * 0.7 + now * 0.3]] من غير [[dt]]. بتشتغل عندك، وأول ما المتصفح يبعت التحديثات أسرع (نت أسرع) التنعيم بيختفي. آخر سطر في الناتج هو اختبار الحالة دي.` },
+        { lvl: 'صغير', t: R`أكبر عدد سطور يدخل في الرسالة`, what: R`خدمة لوج بتقبل رسالة لحد ٨ كيلو **بعد الضغط**. اكتب [[split(lines, limit)]] بتقسّم اللوج لأقل عدد رسايل، وكل واحدة فيها أكبر عدد سطور يدخل. الحجم بعد [[gzip]] مبيتحسبش بمعادلة، لازم تضغط فعلًا. من درس «التنصيف».`, done: R`كل الرسايل تحت الحد، والسطور كلها موجودة بترتيبها، وعدد مرات الضغط عشرات مش آلاف، والسطر اللي لوحده أكبر من الحد بيطلّع رسالة واضحة بدل loop للأبد.`, sol: R`**هتشوف إيه:** ٥٠٠٠ سطر اتقسموا على رسايل كلها لازقة في الحد، وعدد مرات القياس، وإثبات إن مفيش سطر ضاع.
+
+~~~js fit-lines.mjs
+import { gzipSync } from "node:zlib";
+let measured = 0;
+const sizeOf = lines => { measured++; return gzipSync(lines.join("\n")).length; };
+
+function largestCount(lines, limit) {
+  let low = 0, high = lines.length;
+  if (sizeOf(lines) <= limit) return high;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (sizeOf(lines.slice(0, middle)) <= limit) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+function split(lines, limit) {
+  const parts = [];
+  for (let from = 0; from < lines.length;) {
+    const count = largestCount(lines.slice(from), limit);
+    if (count === 0) throw new Error("line " + (from + 1) + " alone is over " + limit + " bytes");
+    parts.push(lines.slice(from, from + count));
+    from += count;
+  }
+  return parts;
+}
+let seed = 8;
+const random = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
+const log = Array.from({ length: 5000 }, (_, i) => "2027-03-01T10:" + String(Math.floor(i / 60) % 60).padStart(2, "0") + ":" + String(i % 60).padStart(2, "0") + "Z order " + (1000 + random(9000)) + " took " + random(900) + " ms");
+
+const limit = 8192, parts = split(log, limit), calls = measured;
+console.log(parts.length, "messages,", calls, "measurements for", log.length, "lines");
+console.log("bytes:", parts.map(p => sizeOf(p)).join(" "));
+console.log("nothing lost:", parts.flat().join("\n") === log.join("\n"));
+console.log("one more line in the first message:", sizeOf(log.slice(0, parts[0].length + 1)), "bytes");
+try { split(["short", "x" + Array.from({ length: 200 }, () => random(10)).join("")], 60); } catch (error) { console.log(error.message); }
+~~~
+
+~~~text الناتج: node fit-lines.mjs
+6 messages, 62 measurements for 5000 lines
+bytes: 8189 8187 8189 8188 8188 883
+nothing lost: true
+one more line in the first message: 8197 bytes
+line 2 alone is over 60 bytes
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[largestCount]]: تنصيف على **عدد السطور**. كل ما العدد يزيد الحجم بيزيد، فلو النص دخل نجرّب أكتر، ولو مدخلش نجرّب أقل.
+- [[Math.ceil]] في النص و [[high = middle - 1]]: زي تمرين حجم الخط في الدرس. من غيرهم الـ loop بتعلّق لما يفضل رقمين ورا بعض.
+- أول سطر في الدالة بيجرّب الكل: آخر رسالة بتدخل كاملة من أول قياس.
+- [[count === 0]]: سطر واحد أكبر من الحد. من غير الفحص ده [[from]] مش هتزيد والـ [[for]] هتلف للأبد.
+
+**الحد اللي لازم تعرفه:** «سطر زيادة = حجم أكبر» مع gzip صح تقريبًا، مش قانون: سطر متكرر ممكن يزوّد byte أو صفر. فالنتيجة دايمًا **تحت الحد** (لأننا مبنقبلش غير حجم اتقاس)، بس في حالة نادرة ممكن كان فيه مكان لسطر زيادة. لو ده مهم عندك، جرّب سطرين تلاتة بعد الناتج.` },
+        { lvl: 'متوسط', t: R`من دالة JavaScript لـ easing في CSS`, what: R`أداة ترمنال بتاخد اسم دالة (ارتداد أو زنبرك) وبتطبع [[linear(...)]] جاهزة تتحط في CSS، بأقل عدد نقط يخلي الفرق عن الدالة الأصلية أقل من رقم انت بتحدده. من دروس «lerp و easing» و «التنصيف».`, done: R`الكورة بترتد في المتصفح من غير أي JavaScript بيحرّكها، والأداة بتطبع أكبر فرق عن الدالة الأصلية وهو أقل من اللي طلبته، والاسم الغلط بيطبع طريقة الاستخدام بكود خروج 2.`, sol: R`**هتشوف إيه:** كورة بتقع وترتد تلات مرات، والحركة كلها CSS. ارتداد زي ده [[cubic-bezier]] واحد ميقدرش عليه.
+
+~~~live 300 demo.html الكورة
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>الكورة</title>
+<style>
+  :root { --bounce: linear(0, 0.015 4.5%, 0.061 9%, 0.14 13.6%, 0.248 18.1%, 0.386 22.6%, 0.555 27.1%, 0.75 31.5%, 0.999 36.4%, 0.891 40.9%, 0.812 45.5%, 0.766 50%, 0.75 54.6%, 0.766 59.1%, 0.812 63.6%, 0.889 68.1%, 0.999 72.7%, 0.953 77.3%, 0.938 81.8%, 0.953 86.3%, 1 90.9%, 0.984 95.5%, 1) }
+  body { font: 16px system-ui, sans-serif; margin: 16px }
+  #yard { height: 190px; border-bottom: 4px solid #334155; margin-top: 12px }
+  #ball { width: 44px; height: 44px; margin: auto; border-radius: 50%; background: #e11d48 }
+  #ball.drop { animation: drop 1.2s var(--bounce) both }
+  @keyframes drop { from { transform: translateY(0) } to { transform: translateY(146px) } }
+  @media (prefers-reduced-motion: reduce) { #ball.drop { animation-duration: 1ms } }
+</style>
+<button id="go">نزّل الكورة</button>
+<div id="yard"><div id="ball"></div></div>
+<script>
+go.onclick = () => { ball.classList.remove('drop'); void ball.offsetWidth; ball.classList.add('drop'); };
+</script>
+</html>
+~~~
+
+الأرقام اللي جوه [[linear()]] طالعة من الأداة دي:
+
+~~~js make-easing.mjs
+const shapes = {
+  bounce(t) {
+    const n = 7.5625, d = 2.75;
+    if (t < 1 / d) return n * t * t;
+    if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
+    if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
+    return n * (t -= 2.625 / d) * t + 0.984375;
+  },
+  spring: t => (t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(14 * t) * (1 - t)),
+};
+export function pointsFor(e, tolerance) {
+  const steps = 1000, value = i => e(i / steps), keep = new Set([0, steps]);
+  (function split(a, b) {
+    let worst = tolerance, at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const straight = value(a) + ((value(b) - value(a)) * (i - a)) / (b - a);
+      const miss = Math.abs(value(i) - straight);
+      if (miss > worst) { worst = miss; at = i; }
+    }
+    if (at < 0) return;
+    keep.add(at);
+    split(a, at);
+    split(at, b);
+  })(0, steps);
+  return [...keep].sort((a, b) => a - b).map(i => ({ x: i / steps, y: value(i) }));
+}
+export function readAt(points, x) {
+  const next = Math.max(1, points.findIndex(p => p.x >= x)), a = points[next - 1], b = points[next];
+  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+}
+export { shapes };
+if (process.argv[1].endsWith("make-easing.mjs")) {
+  const [name, text = "0.01"] = process.argv.slice(2), tolerance = Number(text);
+  if (!shapes[name] || !(tolerance > 0)) {
+    console.error("usage: node make-easing.mjs " + Object.keys(shapes).join("|") + " [tolerance, like 0.01]");
+    process.exit(2);
+  }
+  const points = pointsFor(shapes[name], tolerance);
+  const round = v => String(Number(v.toFixed(3)));
+  const list = points.map((p, i) => round(p.y) + (i === 0 || i === points.length - 1 ? "" : " " + round(p.x * 100) + "%"));
+  let worst = 0;
+  for (let i = 0; i <= 1000; i++) worst = Math.max(worst, Math.abs(readAt(points, i / 1000) - shapes[name](i / 1000)));
+  console.log("/* " + points.length + " points, never more than " + worst.toFixed(4) + " away */");
+  console.log(":root { --" + name + ": linear(" + list.join(", ") + "); }");
+}
+~~~
+
+~~~text الناتج: node make-easing.mjs bounce
+/* 23 points, never more than 0.0040 away */
+:root { --bounce: linear(0, 0.015 4.5%, 0.061 9%, 0.14 13.6%, 0.248 18.1%, 0.386 22.6%, 0.555 27.1%, 0.75 31.5%, 0.999 36.4%, 0.891 40.9%, 0.812 45.5%, 0.766 50%, 0.75 54.6%, 0.766 59.1%, 0.812 63.6%, 0.889 68.1%, 0.999 72.7%, 0.953 77.3%, 0.938 81.8%, 0.953 86.3%, 1 90.9%, 0.984 95.5%, 1); }
+~~~
+
+~~~text نفس الدالة بدقة أقل، والزنبرك، واسم غلط
+/* 11 points, never more than 0.0311 away */
+:root { --bounce: linear(0, 0.061 9%, 0.248 18.1%, 0.555 27.1%, 0.999 36.4%, 0.812 45.5%, 0.75 54.6%, 0.812 63.6%, 0.999 72.7%, 0.938 81.8%, 1); }
+/* 15 points, never more than 0.0096 away */
+:root { --spring: linear(0, 0.193 2.3%, 0.734 7.8%, 0.952 10.5%, 1.058 12.2%, 1.137 13.9%, 1.193 15.7%, 1.222 17.5%, 1.229 19.4%, 1.213 21.6%, 1.016 32.5%, 0.978 35.8%, 0.959 39.2%, 1.006 60.6%, 1); }
+usage: node make-easing.mjs bounce|spring [tolerance, like 0.01]
+exit 2
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[linear()]] في CSS مش معناها «سرعة ثابتة»: بتاخد نقط وبتوصّل بينهم بخطوط مستقيمة. كل نقطة قيمة ونسبة وقت، زي [[0.75 31.5%]].
+- [[split(a, b)]]: ارسم خط مستقيم بين نقطتين، ودوّر على أبعد مكان الدالة بتبعد فيه عنه. لو البعد أكبر من [[tolerance]]، حط نقطة هناك وكرّر على الناحيتين. فالنقط بتتزاحم عند الانحناءات وبتقل في الأماكن المستقيمة. الطريقة دي معروفة باسم Douglas–Peucker وبتتستخدم في تبسيط الخطوط على الخرايط.
+- [[readAt]]: [[lerp]] بين النقطتين اللي حوالين [[x]]، وده نفس اللي المتصفح بيعمله. بنستخدمها نقيس أكبر فرق على ١٠٠١ نقطة، فالرقم في التعليق **متقاس** مش متوقع.
+- [[void ball.offsetWidth]] في الصفحة: بتجبر المتصفح يحسب الصفحة بعد شيل الـ class، وإلا الشيل والإضافة بيتلموا في خطوة والحركة مبتعيدش.
+
+**اتقاس في Chrome:** وقّفنا الحركة عند ٥١ لحظة، وأكبر فرق عن الدالة الأصلية 0.0042 من المسافة: 0.0040 من الخطوط المستقيمة، والباقي من تقريب الأرقام لـ ٣ خانات. والكورة بتقف عند ١٤٦ بكسل بالظبط.
+
+**فكّر في التمن:** دقة 0.01 على ارتفاع ١٤٦ بكسل يعني بكسل ونص بالكتير، والعين مش هتشوفه. دقة أعلى = سطر CSS أطول من غير فايدة.` },
+        { lvl: 'متوسط', t: R`خريطة بزوم وسحب ودبابيس`, what: R`خريطة قاعات في صفحة: عجلة الماوس بتقرّب **تحت المؤشر**، والسحب بيحرّك، والضغطة بتحط دبوس في مكانها على الخريطة، وزرار «الكل» بيرجّع المنظر. والحساب كله في ملف لوحده بيتختبر في Node. من درس «إحداثيات محلية وعالمية».`, done: R`النقطة اللي تحت الماوس مش بتهرب مع الزوم، والدبوس بيفضل لازق في القاعة بتاعته مهما قرّبت وسحبت، والخريطة مينفعش تختفي برّه الشاشة، و [[node --test]] ناجح.`, sol: R`**هتشوف إيه:** خريطة فيها خمس قاعات. حط دبوس في «المسرح»، وقرّب بالعجلة على «أكل»، وبعدين «الكل»: الدبوس لسه في المسرح.
+
+~~~view 420 خريطة القاعات الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خريطة المعرض</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; margin: 12px; color: #0f172a }
+button { font: inherit; padding: 4px 14px }
+#screen { position: relative; height: 320px; overflow: hidden; direction: ltr; background: #cbd5e1; border-radius: 12px; touch-action: none; cursor: grab }
+#page { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none }
+</style>
+</head>
+<body>
+<p class="bar"><button id="all">الكل</button> <button id="in">قرّب</button> <button id="out">بعّد</button> <span id="say">عجلة الماوس للزوم، واسحب للتحريك، واضغط لحط دبوس.</span></p>
+<div id="screen">
+  <svg id="page" width="480" height="300" viewBox="0 0 480 300" aria-label="خريطة قاعات">
+    <rect width="480" height="300" fill="#fff" stroke="#334155" stroke-width="3"/>
+    <g fill="#e2e8f0" stroke="#64748b">
+      <rect x="20" y="20" width="130" height="110"/><rect x="170" y="20" width="180" height="70"/>
+      <rect x="370" y="20" width="90" height="160"/><rect x="20" y="160" width="210" height="120"/><rect x="260" y="200" width="200" height="80"/>
+    </g>
+    <g font-size="16" fill="#0f172a" text-anchor="middle"><text x="85" y="80">كتب</text><text x="260" y="60">ألعاب</text><text x="415" y="105">أكل</text><text x="125" y="225">المسرح</text><text x="360" y="245">الدخول</text></g>
+    <g id="pins" fill="#e11d48"></g>
+  </svg>
+</div>
+<script>
+// view = { x, y, zoom }: a page point p is drawn on the screen at p * zoom + (x, y)
+const LIMITS = { min: 0.25, max: 8 };
+const toPage = (view, p) => ({ x: (p.x - view.x) / view.zoom, y: (p.y - view.y) / view.zoom });
+const toScreen = (view, p) => ({ x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y });
+function zoomAt(view, mouse, factor) {
+  const zoom = Math.min(LIMITS.max, Math.max(LIMITS.min, view.zoom * factor));
+  const page = toPage(view, mouse);
+  return { zoom, x: mouse.x - page.x * zoom, y: mouse.y - page.y * zoom };
+}
+function fit(page, screen, margin = 16) {
+  const zoom = Math.min((screen.width - 2 * margin) / page.width, (screen.height - 2 * margin) / page.height);
+  return { zoom, x: (screen.width - page.width * zoom) / 2, y: (screen.height - page.height * zoom) / 2 };
+}
+function keepVisible(view, page, screen, least = 60) {
+  const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+  return {
+    zoom: view.zoom,
+    x: clamp(view.x, least - page.width * view.zoom, screen.width - least),
+    y: clamp(view.y, least - page.height * view.zoom, screen.height - least),
+  };
+}
+if (typeof module !== "undefined") module.exports = { toPage, toScreen, zoomAt, fit, keepVisible, LIMITS };
+</script>
+<script>
+const box = document.getElementById("screen"), page = document.getElementById("page"), pins = document.getElementById("pins"), say = document.getElementById("say");
+const PAGE = { width: 480, height: 300 };
+let view, drag = null;
+const size = () => ({ width: box.clientWidth, height: box.clientHeight });
+function show(next) {
+  view = keepVisible(next, PAGE, size());
+  page.style.transform = "translate(" + view.x + "px, " + view.y + "px) scale(" + view.zoom + ")";
+}
+const mouseIn = e => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const middle = () => ({ x: box.clientWidth / 2, y: box.clientHeight / 2 });
+
+box.addEventListener("wheel", e => {
+  e.preventDefault();
+  show(zoomAt(view, mouseIn(e), Math.exp(-e.deltaY * 0.0015)));
+}, { passive: false });
+box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); drag = { from: mouseIn(e), view, moved: false }; });
+box.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = mouseIn(e), dx = p.x - drag.from.x, dy = p.y - drag.from.y;
+  if (Math.hypot(dx, dy) > 4) drag.moved = true;
+  if (drag.moved) show({ ...drag.view, x: drag.view.x + dx, y: drag.view.y + dy });
+});
+box.addEventListener("pointerup", e => {
+  if (drag && !drag.moved) {
+    const p = toPage(view, mouseIn(e));
+    if (p.x >= 0 && p.y >= 0 && p.x <= PAGE.width && p.y <= PAGE.height) {
+      const pin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      pin.setAttribute("cx", p.x); pin.setAttribute("cy", p.y); pin.setAttribute("r", 6);
+      pins.append(pin);
+      say.textContent = "دبوس عند (" + Math.round(p.x) + "، " + Math.round(p.y) + ") على الخريطة";
+    }
+  }
+  drag = null;
+});
+box.addEventListener("pointercancel", () => { drag = null; });
+document.getElementById("all").onclick = () => show(fit(PAGE, size()));
+document.getElementById("in").onclick = () => show(zoomAt(view, middle(), 1.5));
+document.getElementById("out").onclick = () => show(zoomAt(view, middle(), 1 / 1.5));
+show(fit(PAGE, size()));
+</script>
+</body>
+</html>
+~~~
+
+~~~js view.js
+// view = { x, y, zoom }: a page point p is drawn on the screen at p * zoom + (x, y)
+const LIMITS = { min: 0.25, max: 8 };
+const toPage = (view, p) => ({ x: (p.x - view.x) / view.zoom, y: (p.y - view.y) / view.zoom });
+const toScreen = (view, p) => ({ x: p.x * view.zoom + view.x, y: p.y * view.zoom + view.y });
+function zoomAt(view, mouse, factor) {
+  const zoom = Math.min(LIMITS.max, Math.max(LIMITS.min, view.zoom * factor));
+  const page = toPage(view, mouse);
+  return { zoom, x: mouse.x - page.x * zoom, y: mouse.y - page.y * zoom };
+}
+function fit(page, screen, margin = 16) {
+  const zoom = Math.min((screen.width - 2 * margin) / page.width, (screen.height - 2 * margin) / page.height);
+  return { zoom, x: (screen.width - page.width * zoom) / 2, y: (screen.height - page.height * zoom) / 2 };
+}
+function keepVisible(view, page, screen, least = 60) {
+  const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+  return {
+    zoom: view.zoom,
+    x: clamp(view.x, least - page.width * view.zoom, screen.width - least),
+    y: clamp(view.y, least - page.height * view.zoom, screen.height - least),
+  };
+}
+if (typeof module !== "undefined") module.exports = { toPage, toScreen, zoomAt, fit, keepVisible, LIMITS };
+~~~
+
+~~~js view.test.js
+const test = require("node:test"), assert = require("node:assert/strict");
+const { toPage, toScreen, zoomAt, fit, LIMITS } = require("./view.js");
+let seed = 6;
+const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 1e-6;
+test("1000 random zooms: the point under the mouse stays under it", () => {
+  let view = { x: 0, y: 0, zoom: 1 };
+  for (let i = 0; i < 1000; i++) {
+    const mouse = { x: random() * 600, y: random() * 400 }, before = toPage(view, mouse);
+    view = zoomAt(view, mouse, 0.5 + random() * 1.5);
+    assert.ok(near(toScreen(view, before), mouse), "zoom " + i);
+    assert.ok(view.zoom >= LIMITS.min && view.zoom <= LIMITS.max);
+  }
+});
+test("at the limit, more zoom does not move the page", () => {
+  const view = { x: 10, y: 20, zoom: LIMITS.max };
+  assert.ok(near(zoomAt(view, { x: 300, y: 200 }, 2), view));
+});
+test("fit centres the whole page", () => {
+  const view = fit({ width: 400, height: 100 }, { width: 600, height: 400 });
+  assert.ok(near(toScreen(view, { x: 200, y: 50 }), { x: 300, y: 200 }));
+});
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خريطة المعرض</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p class="bar"><button id="all">الكل</button> <button id="in">قرّب</button> <button id="out">بعّد</button> <span id="say">عجلة الماوس للزوم، واسحب للتحريك، واضغط لحط دبوس.</span></p>
+<div id="screen">
+  <svg id="page" width="480" height="300" viewBox="0 0 480 300" aria-label="خريطة قاعات">
+    <rect width="480" height="300" fill="#fff" stroke="#334155" stroke-width="3"/>
+    <g fill="#e2e8f0" stroke="#64748b">
+      <rect x="20" y="20" width="130" height="110"/><rect x="170" y="20" width="180" height="70"/>
+      <rect x="370" y="20" width="90" height="160"/><rect x="20" y="160" width="210" height="120"/><rect x="260" y="200" width="200" height="80"/>
+    </g>
+    <g font-size="16" fill="#0f172a" text-anchor="middle"><text x="85" y="80">كتب</text><text x="260" y="60">ألعاب</text><text x="415" y="105">أكل</text><text x="125" y="225">المسرح</text><text x="360" y="245">الدخول</text></g>
+    <g id="pins" fill="#e11d48"></g>
+  </svg>
+</div>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.6 system-ui, sans-serif; margin: 12px; color: #0f172a }
+button { font: inherit; padding: 4px 14px }
+#screen { position: relative; height: 320px; overflow: hidden; direction: ltr; background: #cbd5e1; border-radius: 12px; touch-action: none; cursor: grab }
+#page { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none }
+~~~
+
+~~~js app.js
+const box = document.getElementById("screen"), page = document.getElementById("page"), pins = document.getElementById("pins"), say = document.getElementById("say");
+const PAGE = { width: 480, height: 300 };
+let view, drag = null;
+const size = () => ({ width: box.clientWidth, height: box.clientHeight });
+function show(next) {
+  view = keepVisible(next, PAGE, size());
+  page.style.transform = "translate(" + view.x + "px, " + view.y + "px) scale(" + view.zoom + ")";
+}
+const mouseIn = e => { const r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+const middle = () => ({ x: box.clientWidth / 2, y: box.clientHeight / 2 });
+
+box.addEventListener("wheel", e => {
+  e.preventDefault();
+  show(zoomAt(view, mouseIn(e), Math.exp(-e.deltaY * 0.0015)));
+}, { passive: false });
+box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); drag = { from: mouseIn(e), view, moved: false }; });
+box.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = mouseIn(e), dx = p.x - drag.from.x, dy = p.y - drag.from.y;
+  if (Math.hypot(dx, dy) > 4) drag.moved = true;
+  if (drag.moved) show({ ...drag.view, x: drag.view.x + dx, y: drag.view.y + dy });
+});
+box.addEventListener("pointerup", e => {
+  if (drag && !drag.moved) {
+    const p = toPage(view, mouseIn(e));
+    if (p.x >= 0 && p.y >= 0 && p.x <= PAGE.width && p.y <= PAGE.height) {
+      const pin = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      pin.setAttribute("cx", p.x); pin.setAttribute("cy", p.y); pin.setAttribute("r", 6);
+      pins.append(pin);
+      say.textContent = "دبوس عند (" + Math.round(p.x) + "، " + Math.round(p.y) + ") على الخريطة";
+    }
+  }
+  drag = null;
+});
+box.addEventListener("pointercancel", () => { drag = null; });
+document.getElementById("all").onclick = () => show(fit(PAGE, size()));
+document.getElementById("in").onclick = () => show(zoomAt(view, middle(), 1.5));
+document.getElementById("out").onclick = () => show(zoomAt(view, middle(), 1 / 1.5));
+show(fit(PAGE, size()));
+~~~
+
+~~~text الناتج: node --test view.test.js (شيلنا الأوقات)
+✔ 1000 random zooms: the point under the mouse stays under it
+✔ at the limit, more zoom does not move the page
+✔ fit centres the whole page
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+~~~
+
+**كل حتة بتعمل إيه:**
+
+- [[view]] تلات أرقام بس: الزوم ومكان ركن الخريطة. كل حاجة على الشاشة بتتحسب منهم، ومفيش متغير تاني فيه «المكان الحالي».
+- [[toPage]] و [[toScreen]] عكس بعض. الضغطة بتعدّي على [[toPage]] قبل ما الدبوس يتسجّل، فالدبوس بيتسجّل **بإحداثيات الخريطة** وبيتحرك معاها لوحده.
+- [[zoomAt]]: الحد الأقصى بيتطبق على الزوم **قبل** حساب المكان. لو طبّقته بعده، الخريطة هتتزحلق كل ما تلف العجلة وانت واصل للحد، وده اللي الاختبار التاني بيمسكه.
+- [[Math.exp(-e.deltaY * 0.0015)]]: لفّة لقدام ولفّة لورا بيلغوا بعض بالظبط، والزوم بيبقى بالنسبة مش بالجمع (القسم ٤ في درس lerp).
+- [[transform-origin: 0 0]]: المتصفح بيكبّر من **منتصف** العنصر لو سبته. والحساب بتاعنا مبني على الركن.
+- [[moved]] لما السحب يعدّي ٤ بكسل: الإيد بتترعش وهي بتضغط، ومن غير السماحية دي نص الضغطات هتتحسب سحب.
+- [[{ passive: false }]]: من غيرها [[preventDefault]] ممكن المتصفح يتجاهلها، فالصفحة كلها تعمل سكرول مع الزوم.
+
+**اتجرّب في Chrome:** ست لفّات عجلة فوق نقطة واحدة، والنقطة فضلت تحت الماوس بفرق صفر بكسل. والدبوس بعد الزوم والسحب لسه في مكانه على الخريطة. وسحبة طويلة أوي لليمين وقفت وفي ٦٠ بكسل من الخريطة لسه باينين.` },
+        { lvl: 'كبير', t: R`محرر مشهد: عناصر راكبة على بعض`, what: R`صفحة فيها عربية وصندوق وعلم: تسحب، وتلف، وتكبّر، وتركّب عنصر على عنصر فيمشي معاه، وتفكّه من غير ما يتنطّر. والمشهد كله بيتكتب JSON قدامك. من درس «إحداثيات محلية وعالمية».`, done: R`التركيب والفك مبيحركوش العنصر على الشاشة ولا بكسل، والضغط بيصيب العنصر وهو ملفوف، وتركيب الأب على ابنه بيترفض برسالة، و [[node --test]] ناجح.`, ext: R`زوّد زوم وسحب للصفحة من مشروع الخريطة، وتراجع من درس «undo/redo بالأوامر»، وفتح المشهد من ملف JSON مع رفض أي ملف فيه دايرة أو أب مش موجود.`, sol: R`**هتشوف إيه:** الصندوق راكب على العربية من الأول: اسحب العربية وهيمشي معاها. اسحب العلم فوق الصندوق واضغط «ركّب على اللي تحته»، ولف العربية من الدايرة السودا: الصندوق والعلم بيلفّوا معاها. جرّب بعدها تركّب العربية على العلم وشوف الرفض.
+
+~~~view 620 محرر المشهد الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرر مشهد</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; margin: 12px; color: #0f172a }
+button { font: inherit; padding: 4px 14px }
+canvas { width: 100%; max-width: 640px; background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 12px; touch-action: none; display: block }
+pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; overflow: auto }
+</style>
+</head>
+<body>
+<p>
+  <button id="attach">ركّب على اللي تحته</button>
+  <button id="detach">فك</button>
+  <label>الحجم <input id="scale" type="range" min="0.4" max="2.5" step="0.05" value="1"></label>
+</p>
+<canvas id="c" width="640" height="340" aria-label="المشهد"></canvas>
+<p id="say" role="status">اسحب أي عنصر، ولفّه من الدايرة الصغيرة.</p>
+<details><summary>JSON المشهد</summary><pre id="json" dir="ltr"></pre></details>
+<script>
+// one place = { x, y, angle, scale }: where the item's own (0, 0) sits inside its parent
+function toParent(place, p) {
+  const c = Math.cos(place.angle), s = Math.sin(place.angle);
+  return { x: place.x + (p.x * c - p.y * s) * place.scale, y: place.y + (p.x * s + p.y * c) * place.scale };
+}
+function toLocal(place, p) {
+  const c = Math.cos(place.angle), s = Math.sin(place.angle), dx = p.x - place.x, dy = p.y - place.y;
+  return { x: (dx * c + dy * s) / place.scale, y: (-dx * s + dy * c) / place.scale };
+}
+const parentsOf = (items, id) => {
+  const list = [];
+  for (let up = items[id].parent; up; up = items[up].parent) list.push(up);
+  return list;
+};
+function toWorld(items, id, p) {
+  for (const one of [id, ...parentsOf(items, id)]) p = toParent(items[one], p);
+  return p;
+}
+function fromWorld(items, id, p) {
+  for (const one of [id, ...parentsOf(items, id)].reverse()) p = toLocal(items[one], p);
+  return p;
+}
+const total = (items, id) => [id, ...parentsOf(items, id)].reduce((sum, one) =>
+  ({ angle: sum.angle + items[one].angle, scale: sum.scale * items[one].scale }), { angle: 0, scale: 1 });
+
+function hit(items, order, p) {
+  for (const id of [...order].reverse()) {
+    const q = fromWorld(items, id, p), { w, h } = items[id];
+    if (Math.abs(q.x) <= w / 2 && Math.abs(q.y) <= h / 2) return id;
+  }
+  return null;
+}
+// change the parent and keep the item exactly where it is on the page
+function setParent(items, id, parent) {
+  if (parent && (parent === id || parentsOf(items, parent).includes(id)))
+    throw new Error("can not put " + id + " inside " + parent + ": " + parent + " already moves with " + id);
+  const origin = toWorld(items, id, { x: 0, y: 0 }), mine = total(items, id);
+  const base = parent ? total(items, parent) : { angle: 0, scale: 1 };
+  const at = parent ? fromWorld(items, parent, origin) : origin;
+  return { ...items, [id]: { ...items[id], parent, x: at.x, y: at.y, angle: mine.angle - base.angle, scale: mine.scale / base.scale } };
+}
+// put the item's centre on a page point, whatever its parent is
+function moveTo(items, id, p) {
+  const { parent } = items[id], at = parent ? fromWorld(items, parent, p) : p;
+  return { ...items, [id]: { ...items[id], x: at.x, y: at.y } };
+}
+if (typeof module !== "undefined") module.exports = { toWorld, fromWorld, total, hit, setParent, moveTo };
+</script>
+<script>
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const scaleInput = document.getElementById("scale"), say = document.getElementById("say"), json = document.getElementById("json");
+const names = { cart: "العربية", box: "الصندوق", flag: "العلم" }, order = ["cart", "box", "flag"], KNOB = 26;
+let items = {
+  cart: { x: 230, y: 220, angle: 0, scale: 1, parent: null, w: 220, h: 70, color: "#0ea5e9" },
+  box: { x: 40, y: -60, angle: 0, scale: 1, parent: "cart", w: 90, h: 50, color: "#f59e0b" },
+  flag: { x: 520, y: 90, angle: 0.3, scale: 1, parent: null, w: 60, h: 40, color: "#e11d48" },
+};
+let picked = "flag", drag = null;
+
+const knob = id => toWorld(items, id, { x: 0, y: -items[id].h / 2 - KNOB / total(items, id).scale });
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const id of order) {
+    const { w, h, color } = items[id], centre = toWorld(items, id, { x: 0, y: 0 }), all = total(items, id);
+    ctx.save();
+    ctx.translate(centre.x, centre.y); ctx.rotate(all.angle); ctx.scale(all.scale, all.scale);
+    ctx.fillStyle = color; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 17px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(names[id], 0, 0);
+    if (id === picked) { ctx.lineWidth = 3 / all.scale; ctx.strokeStyle = "#0f172a"; ctx.strokeRect(-w / 2, -h / 2, w, h); }
+    ctx.restore();
+  }
+  if (picked) { const k = knob(picked); ctx.beginPath(); ctx.arc(k.x, k.y, 8, 0, 7); ctx.fillStyle = "#0f172a"; ctx.fill(); scaleInput.value = items[picked].scale; }
+  json.textContent = JSON.stringify(items, (key, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+}
+const pointer = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
+
+canvas.addEventListener("pointerdown", e => {
+  const p = pointer(e);
+  if (picked && Math.hypot(p.x - knob(picked).x, p.y - knob(picked).y) < 14) drag = { turn: true };
+  else {
+    picked = hit(items, order, p);
+    if (picked) { const c = toWorld(items, picked, { x: 0, y: 0 }); drag = { dx: c.x - p.x, dy: c.y - p.y }; }
+  }
+  if (drag) canvas.setPointerCapture(e.pointerId);
+  draw();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = pointer(e), one = items[picked];
+  if (drag.turn) {
+    const c = toWorld(items, picked, { x: 0, y: 0 }), page = Math.atan2(p.y - c.y, p.x - c.x) + Math.PI / 2;
+    const base = one.parent ? total(items, one.parent).angle : 0;
+    items = { ...items, [picked]: { ...one, angle: page - base } };
+  } else items = moveTo(items, picked, { x: p.x + drag.dx, y: p.y + drag.dy });
+  draw();
+});
+for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { drag = null; });
+scaleInput.oninput = () => { if (picked) { items = { ...items, [picked]: { ...items[picked], scale: +scaleInput.value } }; draw(); } };
+
+document.getElementById("attach").onclick = () => {
+  if (!picked) return (say.textContent = "اختار عنصر الأول.");
+  const under = hit(items, order.filter(id => id !== picked), toWorld(items, picked, { x: 0, y: 0 }));
+  if (!under) return (say.textContent = "مفيش عنصر تحت منتصف " + names[picked] + ". اسحبه فوق عنصر الأول.");
+  try { items = setParent(items, picked, under); say.textContent = names[picked] + " بقى راكب على " + names[under] + "."; }
+  catch { say.textContent = "مينفعش: " + names[under] + " أصلًا ماشي مع " + names[picked] + "."; }
+  draw();
+};
+document.getElementById("detach").onclick = () => {
+  if (!picked || !items[picked].parent) return (say.textContent = "العنصر ده مش راكب على حاجة.");
+  items = setParent(items, picked, null); say.textContent = names[picked] + " بقى لوحده."; draw();
+};
+draw();
+</script>
+</body>
+</html>
+~~~
+
+**شجرة الملفات:**
+
+~~~text scene/
+scene.js        الحساب كله: تحويلات، وإصابة، وتركيب وفك. من غير canvas
+scene.test.js   500 مشهد عشوائي في Node
+index.html      الأزرار والـ canvas ومكان الـ JSON
+style.css
+app.js          رسم، وماوس، ورسائل
+~~~
+
+ترتيب البناء: [[scene.js]] واختبارها، وبعدين [[draw]] لوحدها، وبعدين السحب، وبعدين اللف، وآخر حاجة التركيب. لو بدأت بالتركيب قبل ما الرايح جاي ينجح في الاختبار، مش هتعرف العنصر بيتنطّر من الحساب ولا من الماوس.
+
+~~~js scene.js
+// one place = { x, y, angle, scale }: where the item's own (0, 0) sits inside its parent
+function toParent(place, p) {
+  const c = Math.cos(place.angle), s = Math.sin(place.angle);
+  return { x: place.x + (p.x * c - p.y * s) * place.scale, y: place.y + (p.x * s + p.y * c) * place.scale };
+}
+function toLocal(place, p) {
+  const c = Math.cos(place.angle), s = Math.sin(place.angle), dx = p.x - place.x, dy = p.y - place.y;
+  return { x: (dx * c + dy * s) / place.scale, y: (-dx * s + dy * c) / place.scale };
+}
+const parentsOf = (items, id) => {
+  const list = [];
+  for (let up = items[id].parent; up; up = items[up].parent) list.push(up);
+  return list;
+};
+function toWorld(items, id, p) {
+  for (const one of [id, ...parentsOf(items, id)]) p = toParent(items[one], p);
+  return p;
+}
+function fromWorld(items, id, p) {
+  for (const one of [id, ...parentsOf(items, id)].reverse()) p = toLocal(items[one], p);
+  return p;
+}
+const total = (items, id) => [id, ...parentsOf(items, id)].reduce((sum, one) =>
+  ({ angle: sum.angle + items[one].angle, scale: sum.scale * items[one].scale }), { angle: 0, scale: 1 });
+
+function hit(items, order, p) {
+  for (const id of [...order].reverse()) {
+    const q = fromWorld(items, id, p), { w, h } = items[id];
+    if (Math.abs(q.x) <= w / 2 && Math.abs(q.y) <= h / 2) return id;
+  }
+  return null;
+}
+// change the parent and keep the item exactly where it is on the page
+function setParent(items, id, parent) {
+  if (parent && (parent === id || parentsOf(items, parent).includes(id)))
+    throw new Error("can not put " + id + " inside " + parent + ": " + parent + " already moves with " + id);
+  const origin = toWorld(items, id, { x: 0, y: 0 }), mine = total(items, id);
+  const base = parent ? total(items, parent) : { angle: 0, scale: 1 };
+  const at = parent ? fromWorld(items, parent, origin) : origin;
+  return { ...items, [id]: { ...items[id], parent, x: at.x, y: at.y, angle: mine.angle - base.angle, scale: mine.scale / base.scale } };
+}
+// put the item's centre on a page point, whatever its parent is
+function moveTo(items, id, p) {
+  const { parent } = items[id], at = parent ? fromWorld(items, parent, p) : p;
+  return { ...items, [id]: { ...items[id], x: at.x, y: at.y } };
+}
+if (typeof module !== "undefined") module.exports = { toWorld, fromWorld, total, hit, setParent, moveTo };
+~~~
+
+~~~js scene.test.js
+const test = require("node:test"), assert = require("node:assert/strict");
+const { toWorld, fromWorld, total, hit, setParent, moveTo } = require("./scene.js");
+let seed = 9;
+const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const item = parent => ({ x: random() * 400, y: random() * 300, angle: random() * 6 - 3, scale: 0.4 + random() * 2, parent, w: 60, h: 40 });
+const corners = [{ x: 0, y: 0 }, { x: 30, y: 20 }, { x: -30, y: 20 }];
+const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < 1e-6;
+
+test("500 random scenes: page -> item -> page is the same point", () => {
+  for (let i = 0; i < 500; i++) {
+    const items = { cart: item(null), box: item("cart"), flag: item("box") }, p = { x: random() * 500, y: random() * 400 };
+    assert.ok(near(toWorld(items, "flag", fromWorld(items, "flag", p)), p));
+  }
+});
+test("attach and detach do not move the item on the page", () => {
+  for (let i = 0; i < 500; i++) {
+    const items = { cart: item(null), box: item("cart"), flag: item(null) };
+    const before = corners.map(p => toWorld(items, "flag", p));
+    const on = setParent(items, "flag", "box"), off = setParent(on, "flag", null);
+    corners.forEach((p, k) => { assert.ok(near(toWorld(on, "flag", p), before[k])); assert.ok(near(toWorld(off, "flag", p), before[k])); });
+  }
+});
+test("a child follows its parent", () => {
+  const items = { cart: { ...item(null), angle: 0, scale: 1 }, flag: { ...item("cart") } };
+  const before = toWorld(items, "flag", corners[1]);
+  const after = toWorld(moveTo(items, "cart", { x: items.cart.x + 50, y: items.cart.y }), "flag", corners[1]);
+  assert.ok(near(after, { x: before.x + 50, y: before.y }));
+});
+test("a loop of parents is refused and nothing changes", () => {
+  const items = { cart: item(null), box: item("cart"), flag: item("box") }, copy = structuredClone(items);
+  assert.throws(() => setParent(items, "cart", "flag"), /can not put cart inside flag/);
+  assert.throws(() => setParent(items, "cart", "cart"), /can not put/);
+  assert.deepEqual(items, copy);
+});
+test("hit finds the top item, also when it is rotated", () => {
+  const items = { a: { x: 100, y: 100, angle: 0, scale: 1, parent: null, w: 100, h: 20 }, b: { x: 100, y: 100, angle: Math.PI / 2, scale: 1, parent: null, w: 100, h: 20 } };
+  assert.equal(hit(items, ["a", "b"], { x: 100, y: 100 }), "b");
+  assert.equal(hit(items, ["a", "b"], { x: 140, y: 100 }), "a");
+  assert.equal(hit(items, ["a", "b"], { x: 100, y: 140 }), "b");
+  assert.equal(hit(items, ["a", "b"], { x: 140, y: 140 }), null);
+});
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محرر مشهد</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p>
+  <button id="attach">ركّب على اللي تحته</button>
+  <button id="detach">فك</button>
+  <label>الحجم <input id="scale" type="range" min="0.4" max="2.5" step="0.05" value="1"></label>
+</p>
+<canvas id="c" width="640" height="340" aria-label="المشهد"></canvas>
+<p id="say" role="status">اسحب أي عنصر، ولفّه من الدايرة الصغيرة.</p>
+<details><summary>JSON المشهد</summary><pre id="json" dir="ltr"></pre></details>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.6 system-ui, sans-serif; margin: 12px; color: #0f172a }
+button { font: inherit; padding: 4px 14px }
+canvas { width: 100%; max-width: 640px; background: #f1f5f9; border: 1px solid #94a3b8; border-radius: 12px; touch-action: none; display: block }
+pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; overflow: auto }
+~~~
+
+~~~js app.js
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const scaleInput = document.getElementById("scale"), say = document.getElementById("say"), json = document.getElementById("json");
+const names = { cart: "العربية", box: "الصندوق", flag: "العلم" }, order = ["cart", "box", "flag"], KNOB = 26;
+let items = {
+  cart: { x: 230, y: 220, angle: 0, scale: 1, parent: null, w: 220, h: 70, color: "#0ea5e9" },
+  box: { x: 40, y: -60, angle: 0, scale: 1, parent: "cart", w: 90, h: 50, color: "#f59e0b" },
+  flag: { x: 520, y: 90, angle: 0.3, scale: 1, parent: null, w: 60, h: 40, color: "#e11d48" },
+};
+let picked = "flag", drag = null;
+
+const knob = id => toWorld(items, id, { x: 0, y: -items[id].h / 2 - KNOB / total(items, id).scale });
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const id of order) {
+    const { w, h, color } = items[id], centre = toWorld(items, id, { x: 0, y: 0 }), all = total(items, id);
+    ctx.save();
+    ctx.translate(centre.x, centre.y); ctx.rotate(all.angle); ctx.scale(all.scale, all.scale);
+    ctx.fillStyle = color; ctx.fillRect(-w / 2, -h / 2, w, h);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 17px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(names[id], 0, 0);
+    if (id === picked) { ctx.lineWidth = 3 / all.scale; ctx.strokeStyle = "#0f172a"; ctx.strokeRect(-w / 2, -h / 2, w, h); }
+    ctx.restore();
+  }
+  if (picked) { const k = knob(picked); ctx.beginPath(); ctx.arc(k.x, k.y, 8, 0, 7); ctx.fillStyle = "#0f172a"; ctx.fill(); scaleInput.value = items[picked].scale; }
+  json.textContent = JSON.stringify(items, (key, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v), 1);
+}
+const pointer = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; };
+
+canvas.addEventListener("pointerdown", e => {
+  const p = pointer(e);
+  if (picked && Math.hypot(p.x - knob(picked).x, p.y - knob(picked).y) < 14) drag = { turn: true };
+  else {
+    picked = hit(items, order, p);
+    if (picked) { const c = toWorld(items, picked, { x: 0, y: 0 }); drag = { dx: c.x - p.x, dy: c.y - p.y }; }
+  }
+  if (drag) canvas.setPointerCapture(e.pointerId);
+  draw();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = pointer(e), one = items[picked];
+  if (drag.turn) {
+    const c = toWorld(items, picked, { x: 0, y: 0 }), page = Math.atan2(p.y - c.y, p.x - c.x) + Math.PI / 2;
+    const base = one.parent ? total(items, one.parent).angle : 0;
+    items = { ...items, [picked]: { ...one, angle: page - base } };
+  } else items = moveTo(items, picked, { x: p.x + drag.dx, y: p.y + drag.dy });
+  draw();
+});
+for (const name of ["pointerup", "pointercancel"]) canvas.addEventListener(name, () => { drag = null; });
+scaleInput.oninput = () => { if (picked) { items = { ...items, [picked]: { ...items[picked], scale: +scaleInput.value } }; draw(); } };
+
+document.getElementById("attach").onclick = () => {
+  if (!picked) return (say.textContent = "اختار عنصر الأول.");
+  const under = hit(items, order.filter(id => id !== picked), toWorld(items, picked, { x: 0, y: 0 }));
+  if (!under) return (say.textContent = "مفيش عنصر تحت منتصف " + names[picked] + ". اسحبه فوق عنصر الأول.");
+  try { items = setParent(items, picked, under); say.textContent = names[picked] + " بقى راكب على " + names[under] + "."; }
+  catch { say.textContent = "مينفعش: " + names[under] + " أصلًا ماشي مع " + names[picked] + "."; }
+  draw();
+};
+document.getElementById("detach").onclick = () => {
+  if (!picked || !items[picked].parent) return (say.textContent = "العنصر ده مش راكب على حاجة.");
+  items = setParent(items, picked, null); say.textContent = names[picked] + " بقى لوحده."; draw();
+};
+draw();
+~~~
+
+~~~text الناتج: node --test scene.test.js (شيلنا الأوقات)
+✔ 500 random scenes: page -> item -> page is the same point
+✔ attach and detach do not move the item on the page
+✔ a child follows its parent
+✔ a loop of parents is refused and nothing changes
+✔ hit finds the top item, also when it is rotated
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+~~~
+
+**القرارات المهمة:**
+
+- **كل عنصر بيخزّن مكانه جوه أبوه بس.** مفيش «مكانه على الصفحة» متخزّن في أي حتة، [[toWorld]] بتحسبه. فلما العربية تتحرك، مفيش ولا رقم في الصندوق أو العلم بيتغيّر. افتح الـ JSON وانت بتسحب وشوفها بعينك.
+- **[[toWorld]] بتطلع من العنصر لفوق، و [[fromWorld]] بتنزل من فوق للعنصر.** نفس القايمة مقلوبة ([[reverse()]]). لو نسيت القلب، كل حاجة هتشتغل طول ما كل الأحجام ١ ومفيش لف، والغلط هيظهر مع أول عنصر على عنصر على عنصر. عشان كده الاختبار بيعمل سلسلة من تلاتة.
+- **[[setParent]] بتحسب مكان العنصر على الصفحة الأول، وبعدين تترجمه للأب الجديد.** الزاوية بتتطرح، والحجم بيتقسم. ده صح طالما الحجم **رقم واحد للعرض والطول**. لو سمحت بعرض غير الطول، عنصر ملفوف جوه أب ممطوط بيبقى فيه ميل، ومينفعش يتخزن في زاوية وحجم.
+- **الرفض قبل الكتابة.** [[parentsOf(items, parent).includes(id)]] بتسأل: الأب الجديد أصلًا ماشي معايا؟ لو كتبنا الأول، [[parentsOf]] هتلف للأبد والصفحة تقف.
+- **[[hit]] بتمشي من الآخر للأول**، لأن اللي اترسم آخر واحد هو اللي فوق. وبدل ما تلف المستطيل، بترجّع النقطة لإحداثيات العنصر، وهناك المستطيل واقف عدل والسؤال بقى مقارنتين.
+- **السحب بيفتكر الفرق بين الماوس ومنتصف العنصر** ([[drag.dx]]). من غيره منتصف العنصر بينط تحت الماوس أول ما تحركه.
+- **دايرة اللف بُعدها ثابت على الشاشة**: [[KNOB]] مقسومة على الحجم الكلي قبل التحويل، فبعد التكبير بترجع ٢٦ بكسل. من غير القسمة، عنصر حجمه 0.4 دايرته بتلزق فيه.
+
+**اتجرّب في Chrome:** قارنّا بكسلات الـ canvas قبل زرار التركيب وبعده: ولا بكسل اتغيّر، وكذلك الفك. ولفّينا العربية وعليها الصندوق والعلم: الاتنين اتحركوا على الشاشة وأرقامهم في [[items]] زي ما هي بالحرف. وتركيب العربية على العلم وهو راكب عليها اترفض برسالته.` },
+        { lvl: 'فكرة', t: R`لوحة توقيع بتشيل رعشة الإيد`, what: R`صفحة الواحد بيوقّع فيها بالماوس أو بصباعه، والخط يطلع ناعم من غير ما يجري ورا إيده، وتتحفظ SVG يتكبّر من غير ما يبكسل. الفكرة مفتوحة: توقيع، أو شخبطة على صورة، أو خط يد. من درس «تنعيم القراءات».`, done: R`الخط البطيء ناعم والسريع مش متأخر، وعندك **أرقام** بتقول كده مش عينك بس، والقراءات الأصلية محفوظة وتقدر تغيّر الإعداد بعد ما ترسم، والملف اللي نزل بيفتح في المتصفح.`, ext: R`خلي تخن الخط يتغير مع السرعة، واستخدم [[pressure]] من القلم، وقلل النقط من غير ما الشكل يتغيّر (دوّر على Ramer–Douglas–Peucker)، ولما القلم يترفع جرّب تنعّم الخط كله من الناحيتين فالتأخير يروح خالص.`, sol: R`**هتشوف إيه:** نسخة نموذجية. توقيع مخترع بإيد بترعش: الأحمر هو القراءات زي ما جات، والأسود بعد التنعيم. حرّك «التخفيف مع السرعة» للصفر وشوف الخط السريع اللي تحت بيبعد عن الأحمر، وبعدين علّيه للآخر وشوف الرعشة بترجع. وامسح ووقّع انت. (زرار «نزّل SVG» بيشتغل لما تفتح الملف عندك؛ المعاينة هنا مقفولة عن التنزيل.)
+
+~~~view 480 لوحة التوقيع الشكل النهائي
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة توقيع</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; margin: 12px; color: #0f172a }
+button { font: inherit; padding: 4px 14px }
+#pad { width: 100%; max-width: 640px; background: #fff; border: 1px solid #94a3b8; border-radius: 12px; touch-action: none; display: block }
+.set { display: flex; flex-wrap: wrap; gap: 4px 20px }
+</style>
+</head>
+<body>
+<p><button id="sample">توقيع بإيد بترعش</button> <button id="undo">تراجع</button> <button id="clear">امسح</button> <button id="save">نزّل SVG</button></p>
+<svg id="pad" viewBox="0 0 640 200" role="img" aria-label="مكان التوقيع">
+  <line x1="40" y1="160" x2="600" y2="160" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g id="ink" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="raw" fill="none" stroke="#f43f5e" stroke-width="1"></g>
+</svg>
+<p class="set">
+  <label>التنعيم وانت بطيء <input id="min" type="range" min="0.3" max="6" step="0.1" value="1"></label>
+  <label>التخفيف مع السرعة <input id="beta" type="range" min="0" max="0.08" step="0.005" value="0.02"></label>
+  <label><input id="showRaw" type="checkbox" checked> ورّيني القراءات الأصلية</label>
+</p>
+<p id="say" role="status">وقّع بالماوس أو بصباعك، أو اضغط أول زرار.</p>
+<script>
+const alphaFor = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+function lowPass() {
+  let last = null;
+  return (value, alpha) => (last = last === null ? value : last + alpha * (value - last));
+}
+// one stroke = [{ x, y, t }], t in milliseconds. Both axes use the same strength.
+function smooth(points, { minCutoff = 1, beta = 0.02 } = {}) {
+  const fx = lowPass(), fy = lowPass(), fs = lowPass();
+  return points.map((p, i) => {
+    const before = points[i - 1] ?? p, dt = Math.max(1, p.t - (points[i - 1]?.t ?? p.t - 8)) / 1000;
+    const speed = fs(Math.hypot(p.x - before.x, p.y - before.y) / dt, alphaFor(1, dt));
+    const alpha = alphaFor(minCutoff + beta * speed, dt);
+    return { x: fx(p.x, alpha), y: fy(p.y, alpha), t: p.t };
+  });
+}
+// curves through the middle of every two points, so there are no corners
+function toPath(points) {
+  const n = v => Math.round(v * 10) / 10, [first, ...rest] = points;
+  let d = "M" + n(first.x) + " " + n(first.y);
+  rest.forEach((p, i) => {
+    const next = rest[i + 1];
+    d += next ? "Q" + n(p.x) + " " + n(p.y) + " " + n((p.x + next.x) / 2) + " " + n((p.y + next.y) / 2) : "L" + n(p.x) + " " + n(p.y);
+  });
+  return rest.length ? d : d + "h0.01";
+}
+// an invented signature: slow small loops, then one fast line, read every 8 ms with a shaking hand
+function sample(shake = 1.5) {
+  let seed = 4;
+  const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648 * 2 - 1;
+  const clean = [];
+  for (let i = 0; i < 600; i++) clean.push({ x: 60 + i * 0.4 + 14 * Math.sin(i / 26), y: 90 + 26 * Math.cos(i / 26), t: i * 8 });
+  const end = clean.at(-1);
+  for (let i = 1; i <= 40; i++) clean.push({ x: end.x - i * 6, y: end.y + 50 * Math.sin(i / 20), t: end.t + i * 8 });
+  return { clean, noisy: clean.map(p => ({ x: p.x + shake * random(), y: p.y + shake * random(), t: p.t })) };
+}
+if (typeof module !== "undefined") module.exports = { smooth, toPath, sample };
+</script>
+<script>
+const pad = document.getElementById("pad"), ink = document.getElementById("ink"), raw = document.getElementById("raw"), say = document.getElementById("say");
+const min = document.getElementById("min"), beta = document.getElementById("beta"), showRaw = document.getElementById("showRaw");
+let strokes = [], now = null;          // the readings as they came: we never save the smooth line instead of them
+
+const lineOf = points => toPath([...smooth(points, { minCutoff: +min.value, beta: +beta.value }), points.at(-1)]);
+function draw() {
+  const all = now ? [...strokes, now] : strokes;
+  const paths = make => all.map(s => '<path d="' + make(s) + '"/>').join("");
+  ink.innerHTML = paths(lineOf);
+  raw.innerHTML = showRaw.checked ? paths(toPath) : "";
+  if (all.length) say.textContent = all.length + " خط، و " + all.reduce((sum, s) => sum + s.length, 0) + " قراية، وملف SVG حجمه " + (svgFile().length / 1024).toFixed(1) + " كيلو.";
+}
+const point = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(pad.getScreenCTM().inverse()); return { x: p.x, y: p.y, t: e.timeStamp }; };
+const svgFile = () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200"><g fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + strokes.map(s => '<path d="' + lineOf(s) + '"/>').join("") + "</g></svg>";
+
+pad.addEventListener("pointerdown", e => { pad.setPointerCapture(e.pointerId); now = [point(e)]; draw(); });
+pad.addEventListener("pointermove", e => {
+  if (!now) return;
+  const events = e.getCoalescedEvents?.() ?? [];
+  now.push(...(events.length ? events : [e]).map(point));
+  draw();
+});
+for (const name of ["pointerup", "pointercancel"]) pad.addEventListener(name, () => { if (now) { strokes.push(now); now = null; draw(); } });
+
+for (const input of [min, beta, showRaw]) input.addEventListener("input", draw);
+document.getElementById("sample").onclick = () => { strokes = [sample().noisy.map(p => ({ ...p, x: p.x + 130 }))]; draw(); };
+document.getElementById("undo").onclick = () => { strokes.pop(); draw(); };
+document.getElementById("clear").onclick = () => { strokes = []; draw(); say.textContent = "وقّع بالماوس أو بصباعك."; };
+document.getElementById("save").onclick = () => {
+  if (!strokes.length) return (say.textContent = "وقّع الأول.");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([svgFile()], { type: "image/svg+xml" }));
+  link.download = "signature.svg"; link.click();
+  URL.revokeObjectURL(link.href);
+};
+document.getElementById("sample").click();
+</script>
+</body>
+</html>
+~~~
+
+~~~js smooth.js
+const alphaFor = (cutoff, dt) => 1 / (1 + 1 / (2 * Math.PI * cutoff * dt));
+function lowPass() {
+  let last = null;
+  return (value, alpha) => (last = last === null ? value : last + alpha * (value - last));
+}
+// one stroke = [{ x, y, t }], t in milliseconds. Both axes use the same strength.
+function smooth(points, { minCutoff = 1, beta = 0.02 } = {}) {
+  const fx = lowPass(), fy = lowPass(), fs = lowPass();
+  return points.map((p, i) => {
+    const before = points[i - 1] ?? p, dt = Math.max(1, p.t - (points[i - 1]?.t ?? p.t - 8)) / 1000;
+    const speed = fs(Math.hypot(p.x - before.x, p.y - before.y) / dt, alphaFor(1, dt));
+    const alpha = alphaFor(minCutoff + beta * speed, dt);
+    return { x: fx(p.x, alpha), y: fy(p.y, alpha), t: p.t };
+  });
+}
+// curves through the middle of every two points, so there are no corners
+function toPath(points) {
+  const n = v => Math.round(v * 10) / 10, [first, ...rest] = points;
+  let d = "M" + n(first.x) + " " + n(first.y);
+  rest.forEach((p, i) => {
+    const next = rest[i + 1];
+    d += next ? "Q" + n(p.x) + " " + n(p.y) + " " + n((p.x + next.x) / 2) + " " + n((p.y + next.y) / 2) : "L" + n(p.x) + " " + n(p.y);
+  });
+  return rest.length ? d : d + "h0.01";
+}
+// an invented signature: slow small loops, then one fast line, read every 8 ms with a shaking hand
+function sample(shake = 1.5) {
+  let seed = 4;
+  const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648 * 2 - 1;
+  const clean = [];
+  for (let i = 0; i < 600; i++) clean.push({ x: 60 + i * 0.4 + 14 * Math.sin(i / 26), y: 90 + 26 * Math.cos(i / 26), t: i * 8 });
+  const end = clean.at(-1);
+  for (let i = 1; i <= 40; i++) clean.push({ x: end.x - i * 6, y: end.y + 50 * Math.sin(i / 20), t: end.t + i * 8 });
+  return { clean, noisy: clean.map(p => ({ x: p.x + shake * random(), y: p.y + shake * random(), t: p.t })) };
+}
+if (typeof module !== "undefined") module.exports = { smooth, toPath, sample };
+~~~
+
+~~~js measure.js
+const { smooth, toPath, sample } = require("./smooth.js");
+const { clean, noisy } = sample();
+// how much the direction changes from one step to the next (degrees): a shaking line turns all the time
+const turning = list => {
+  let sum = 0;
+  for (let i = 2; i < list.length; i++) {
+    const a = Math.atan2(list[i - 1].y - list[i - 2].y, list[i - 1].x - list[i - 2].x), b = Math.atan2(list[i].y - list[i - 1].y, list[i].x - list[i - 1].x);
+    sum += Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))) * 180 / Math.PI;
+  }
+  return (sum / (list.length - 2)).toFixed(1).padStart(5);
+};
+const behind = (list, from, to) => {
+  let sum = 0;
+  for (let i = from; i < to; i++) sum += Math.hypot(list[i].x - clean[i].x, list[i].y - clean[i].y);
+  return (sum / (to - from)).toFixed(1).padStart(5);
+};
+const row = (name, list) => console.log(name.padEnd(22), turning(list), "  ", behind(list, 0, 600), "  ", behind(list, 605, 640));
+console.log("                      turning  slow part  fast line   (degrees, px, px)");
+row("clean (we never see it)", clean);
+row("noisy", noisy);
+row("always strong", smooth(noisy, { minCutoff: 1, beta: 0 }));
+row("always light", smooth(noisy, { minCutoff: 12, beta: 0 }));
+row("One Euro", smooth(noisy));
+console.log("svg path:", toPath(smooth(noisy)).length, "characters, JSON of the points:", JSON.stringify(noisy).length);
+~~~
+
+~~~html index.html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة توقيع</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><button id="sample">توقيع بإيد بترعش</button> <button id="undo">تراجع</button> <button id="clear">امسح</button> <button id="save">نزّل SVG</button></p>
+<svg id="pad" viewBox="0 0 640 200" role="img" aria-label="مكان التوقيع">
+  <line x1="40" y1="160" x2="600" y2="160" stroke="#cbd5e1" stroke-width="1.5"/>
+  <g id="ink" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></g>
+  <g id="raw" fill="none" stroke="#f43f5e" stroke-width="1"></g>
+</svg>
+<p class="set">
+  <label>التنعيم وانت بطيء <input id="min" type="range" min="0.3" max="6" step="0.1" value="1"></label>
+  <label>التخفيف مع السرعة <input id="beta" type="range" min="0" max="0.08" step="0.005" value="0.02"></label>
+  <label><input id="showRaw" type="checkbox" checked> ورّيني القراءات الأصلية</label>
+</p>
+<p id="say" role="status">وقّع بالماوس أو بصباعك، أو اضغط أول زرار.</p>
+<script src="smooth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+~~~
+
+~~~css style.css
+body { font: 16px/1.6 system-ui, sans-serif; margin: 12px; color: #0f172a }
+button { font: inherit; padding: 4px 14px }
+#pad { width: 100%; max-width: 640px; background: #fff; border: 1px solid #94a3b8; border-radius: 12px; touch-action: none; display: block }
+.set { display: flex; flex-wrap: wrap; gap: 4px 20px }
+~~~
+
+~~~js app.js
+const pad = document.getElementById("pad"), ink = document.getElementById("ink"), raw = document.getElementById("raw"), say = document.getElementById("say");
+const min = document.getElementById("min"), beta = document.getElementById("beta"), showRaw = document.getElementById("showRaw");
+let strokes = [], now = null;          // the readings as they came: we never save the smooth line instead of them
+
+const lineOf = points => toPath([...smooth(points, { minCutoff: +min.value, beta: +beta.value }), points.at(-1)]);
+function draw() {
+  const all = now ? [...strokes, now] : strokes;
+  const paths = make => all.map(s => '<path d="' + make(s) + '"/>').join("");
+  ink.innerHTML = paths(lineOf);
+  raw.innerHTML = showRaw.checked ? paths(toPath) : "";
+  if (all.length) say.textContent = all.length + " خط، و " + all.reduce((sum, s) => sum + s.length, 0) + " قراية، وملف SVG حجمه " + (svgFile().length / 1024).toFixed(1) + " كيلو.";
+}
+const point = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(pad.getScreenCTM().inverse()); return { x: p.x, y: p.y, t: e.timeStamp }; };
+const svgFile = () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200"><g fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + strokes.map(s => '<path d="' + lineOf(s) + '"/>').join("") + "</g></svg>";
+
+pad.addEventListener("pointerdown", e => { pad.setPointerCapture(e.pointerId); now = [point(e)]; draw(); });
+pad.addEventListener("pointermove", e => {
+  if (!now) return;
+  const events = e.getCoalescedEvents?.() ?? [];
+  now.push(...(events.length ? events : [e]).map(point));
+  draw();
+});
+for (const name of ["pointerup", "pointercancel"]) pad.addEventListener(name, () => { if (now) { strokes.push(now); now = null; draw(); } });
+
+for (const input of [min, beta, showRaw]) input.addEventListener("input", draw);
+document.getElementById("sample").onclick = () => { strokes = [sample().noisy.map(p => ({ ...p, x: p.x + 130 }))]; draw(); };
+document.getElementById("undo").onclick = () => { strokes.pop(); draw(); };
+document.getElementById("clear").onclick = () => { strokes = []; draw(); say.textContent = "وقّع بالماوس أو بصباعك."; };
+document.getElementById("save").onclick = () => {
+  if (!strokes.length) return (say.textContent = "وقّع الأول.");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([svgFile()], { type: "image/svg+xml" }));
+  link.download = "signature.svg"; link.click();
+  URL.revokeObjectURL(link.href);
+};
+document.getElementById("sample").click();
+~~~
+
+~~~text الناتج: node measure.js
+                      turning  slow part  fast line   (degrees, px, px)
+clean (we never see it)   2.3      0.0      0.0
+noisy                   98.3      1.2      1.1
+always strong            7.4     13.5     79.3
+always light            39.0      1.5     10.1
+One Euro                21.9      3.2     10.1
+svg path: 13726 characters, JSON of the points: 35492
+~~~
+
+**اقرا الجدول الأول، لأنه هو اللي بيختار الإعداد:**
+
+- عندنا الخط السليم قبل الرعشة ([[clean]]) لأننا إحنا اللي اخترعناه. في الحقيقة عمرك ما هتشوفه، وعشان كده القياس لازم يبقى على مثال مولّد.
+- [[turning]]: قد إيه الاتجاه بيتغيّر من خطوة للتانية. الخط السليم حوالي درجتين، والقراءات ٩٨ درجة: الإيد البطيئة خطوتها أصغر من الرعشة، فالاتجاه عشوائي تقريبًا.
+- **always strong** بيشيل الرعشة، والخط السريع بيتأخر ٧٩ بكسل. و **always light** تأخيره ١٠ بكسل، بس سايب ٣٩ درجة رعشة.
+- **One Euro** نفس تأخير الخفيف في السريع (١٠ بكسل)، ورعشته حوالي نصه (٢٢ بدل ٣٩). التمن: الجزء البطيء بعيد ٣ بكسل عن السليم بدل واحد ونص. مفيش إعداد بيكسب في كل العواميد، وده اختيارك انت.
+
+**كل حتة بتعمل إيه:**
+
+- [[smooth]]: نسخة من One Euro لمحورين **بقوة واحدة**، محسوبة من سرعة القلم نفسها. لو كل محور ليه فلتر لوحده، خط أفقي سريع هياخد تنعيم خفيف في x وجامد في y، والشكل يتلوي.
+- [[dt]] من وقت القراية الحقيقي، ومينزلش عن مللي ثانية: قرايتين بنفس الوقت كانوا هيدّوا قسمة على صفر.
+- [[toPath]]: كل قراية بقت نقطة شد ([[Q]])، والمنحنى بيعدّي من **منتصف** كل اتنين. كده مفيش كسرات من غير أي حساب زيادة. و [[h0.01]] عشان ضغطة من غير حركة تطلع نقطة بدل ما تختفي.
+- [[lineOf]] بتزوّد آخر قراية زي ما هي: الفلتر دايمًا واصل متأخر شوية، ومن غيرها آخر الخط بيطلع أقصر من إيدك.
+- [[getCoalescedEvents]]: المتصفح بيبعت [[pointermove]] مرة في الفريم، والقلم بيقرا أكتر من كده. دي بترجّع القراءات اللي اتلمّت، فالمنحنى السريع مبيبقاش مضلّع.
+- [[strokes]] فيها **الأصل**. عشان كده المؤشرات بتغيّر الخط بعد الرسم. لو كنا حفظنا الناعم بس، مفيش رجوع.
+
+**اختيارات تانية:** متوسط آخر N قراية أبسط وبيتأخر أكتر في السريع. و canvas أسرع لو عندك آلاف الخطوط، بس SVG هنا هو ملف الحفظ نفسه، فاللي بتشوفه هو اللي بينزل.
+
+**اتجرّب في Chrome:** التوقيع النموذجي ٦٤٠ قراية، وملفه 13.9 كيلو، والمتصفح بيقراه SVG سليم. والتخفيف على صفر طول الخط بينزل من ٧٥٥ لـ ٦٥٨ وحدة (الفلتر بيقص اللفّات)، وعلى الآخر بيطلع لـ ٨١٠ (الرعشة بترجع). وضغطة من غير حركة طلعت نقطة.` },
+      ],
       items: [
         {
           cmd: "lerp و easing",
