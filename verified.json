@@ -1840,9 +1840,9 @@
   "on": "ubuntu:24.04 Docker (bash-lab-net as ali), one pass"
  },
  "bash|$$ في Makefile": {
-  "hash": "7a80d288d58f",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "f99ce0659871",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|$( )": {
   "hash": "f4db12b5bfa4",
@@ -2335,19 +2335,19 @@
   "on": "re-run in ubuntu:24.04 systemd container after fixes (pciutils/usbutils/lshw installed: VM devices; real laptop wifi/USB lines from docs)"
  },
  "bash|make": {
-  "hash": "6adb86518e93",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "b40b2a3ca2b2",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|make VAR=value": {
-  "hash": "5a5e5424c3c5",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "5cc13fefdaf4",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|make help": {
-  "hash": "2ee22f92fbb2",
-  "date": "2026-10-29",
-  "on": "docker ubuntu:24.04 (bash 5.2): practice و projects اتضافوا وأي ناتج في done اتجرّب كـ root ويوزرز عاديين؛ درس logrotate الجديد كله اتشغّل (logrotate 3.21.0)؛ وتصليح ln -sfn اتجرّب بـ strace على coreutils 9.4 و 8.32 (ubuntu:22.04) و busybox (alpine:3.21). docs: systemd و journalctl و NetworkManager و avahi و smb وأجهزة الهاردوير والأجزاء التفاعلية"
+  "hash": "430697a0aa29",
+  "date": "2026-12-24",
+  "on": "ubuntu:24.04 lab container (GNU Make 4.3, inner Docker 29 + Compose 2.40, app on python:3-alpine, postgres 17 on alpine, Python 3.12 + pytest 7.4): every example run as written against the real stack (make logs stopped with timeout because -f follows), drills and projects each run once for the transcripts; the pytest line changed to python3 after python: command not found"
  },
  "bash|man / --help": {
   "hash": "d851a2337452",
