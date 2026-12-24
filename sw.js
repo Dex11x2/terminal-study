@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
     e.respondWith((async () => {
       const c = await caches.open(CLIPS), hit = await c.match(req.url);
       if (hit) return hit;
-      const r = await fetch(req);
+      const r = await fetch(req, { cache: 'no-cache' });   // asks the hosting once per clip: the browser keeps an .mp3 for a year, even one recorded again since
       if (r.status === 200) e.waitUntil(c.put(req.url, r.clone()).catch(() => {}));   // a full disk: it still plays
       return r;
     })());
