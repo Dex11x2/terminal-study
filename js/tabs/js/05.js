@@ -2734,6 +2734,349 @@ H₂O -> H2O
           }
         },
         {
+          cmd: "إيميل منسوخ والدخول رفضه",
+          title: R`الإيميل صح قدام عينك والموقع بيقول مش موجود: حروف الاتجاه المستخبية، وتلات شغلانات ورا أي كلمة عربي`,
+          pre: ["js/normalize و التشكيل", { to: "css/lang و dir", why: R`[[dir]] و [[<bdi>]] في الـ HTML` }],
+          learn: R`تعرض إيميل أو رقم جوه جملة عربي سليم في الأماكن اللي مفيهاش HTML، وتستقبل نص منسوخ من غير ما تتخدع في شكله، وترسم عربي على canvas من غير ما الحروف تتقطّع.`,
+          out: R`[[<U+2068>mona.k@example.com<U+2069>]]: الإيميل طوله ٢٠ والمتسجّل ١٨. والدالة اللي بتستقبله بترجّع «منى».`,
+          desc: R`موقع بيبعت إشعار: «mona.k@example.com بعتت لك ٣ صور!». عميلة نسخت الإيميل من الإشعار، لزقته في صفحة الدخول، والرد: «الحساب مش موجود». كتبته بإيدها، دخلت.
+
+الإيميلين زي بعض حرف بحرف **قدام العين**. والمصيبة إن اللي بوّظه كان تصليح: حد زوّد حروف اتجاه في الإشعار عشان الجملة تتقري صح.`,
+          example: R`const HIDDEN = /[\u200b\u200e\u200f\u061c\u2060\ufeff\u202a-\u202e\u2066-\u2069]/g;
+const cleanEmail = (raw) => raw.normalize("NFKC").replace(HIDDEN, "").trim().toLowerCase();
+console.log(cleanEmail("\u2068Mona.K@example.com\u2069 "));`,
+          try: R`في الـ Console اكتب [["\u2068mona@example.com\u2069".length]] وقارنها بـ [["mona@example.com".length]]. وبعدين اطبع الأولى: شايف حاجة زيادة؟`,
+          deep: {
+            why: R`فيه حروف وظيفتها «الاتجاه» ومالهاش شكل. العين مش هتشوفها، والـ [[===]] هيشوفها. فكل بلاغ من النوع ده بيبدأ بـ «عندي شغال» لأنك بتكتب بإيدك.`,
+            how: R`أي كلمة عربي على الشاشة وراها تلات شغلانات منفصلة:
+
+**١. التشكيل** (shaping): الحرف بياخد شكله من جيرانه. «ب» في الأول غير «ب» في النص.
+**٢. الترتيب** (bidi): الحروف متخزّنة بترتيب **النطق**، والمتصفح بيقرر مين يمين ومين شمال وقت العرض.
+**٣. الرسم:** الأشكال بتتحط على الشاشة.
+
+كل مشكلة عربي هتقابلها هي واحدة من التلاتة، وكل واحدة ليها علاج مختلف.`,
+            when: R`عنوان التبويب، إشعار، موضوع إيميل، رسالة واتساب، CSV: كلها نص من غير HTML، فمفيش [[<bdi>]]. وأي خانة العميل ممكن **يلزق** فيها: إيميل، كود خصم، رقم حساب.`,
+            mistakes: R`تقلب النص بـ [[split("").reverse()]] عشان «يظبط»: بيظبط في صورة واحدة ويبوظ في النسخ والبحث وقارئ الشاشة. تنضّف بـ [[trim()]] بس. تنضّف وقت الدخول ومتنضّفش وقت التسجيل. وتشيل الحروف دي من **كلام** الناس: في رسالة شات ليها لازمة.`
+          },
+          teach: R`## التضييق
+
+**١. قيس، متبصّش.** الطول بيقول الحقيقة:
+
+~~~js input.mjs
+// حروف اتجاه وحروف صفرية العرض: شغلها العرض، ومالهاش مكان في إيميل أو كود أو رقم
+const HIDDEN = /[\u200b\u200e\u200f\u061c\u2060\ufeff\u202a-\u202e\u2066-\u2069]/g;
+
+export const cleanEmail = (raw) => raw.normalize("NFKC").replace(HIDDEN, "").trim().toLowerCase();
+
+export const digits = (raw) => raw.normalize("NFKC").replace(HIDDEN, "")
+  .replace(/[\u0660-\u0669]/g, (d) => d.charCodeAt(0) - 0x0660)
+  .replace(/[\u06f0-\u06f9]/g, (d) => d.charCodeAt(0) - 0x06f0)
+  .replace(/[\s-]/g, "");
+
+// كل حرف مش بيتشاف باسمه، عشان اللوج يقول الحقيقة
+export const reveal = (s) => s.replace(/[^\x20-\x7e\u0621-\u0652]/gu, (ch) => $__bt<U+$__{ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}>$__bt);
+~~~
+
+~~~js case.mjs
+import { cleanEmail, digits, reveal } from "./input.mjs";
+const users = new Map([["mona.k@example.com", "منى"]]);
+const pasted = "\u2068mona.k@example.com\u2069";
+
+console.log("شكله:", pasted);
+console.log("طوله:", pasted.length, "والمتسجّل:", "mona.k@example.com".length);
+console.log("موجود؟", users.has(pasted), "| بعد trim:", users.has(pasted.trim()));
+console.log("اللي جواه:", reveal(pasted));
+console.log("بعد cleanEmail:", users.get(cleanEmail(pasted)));
+
+for (const raw of ["\u2068+20 100 555 0199\u2069", "٠١٠٠٥٥٥٠١٩٩", "0100-555-0199"]) console.log(reveal(raw).padEnd(40), "→", digits(raw));
+~~~
+
+~~~text node case.mjs
+شكله: mona.k@example.com
+طوله: 20 والمتسجّل: 18
+موجود؟ false | بعد trim: false
+اللي جواه: <U+2068>mona.k@example.com<U+2069>
+بعد cleanEmail: منى
+<U+2068>+20 100 555 0199<U+2069>         → +201005550199
+<U+0660><U+0661><U+0660><U+0660><U+0665><U+0665><U+0665><U+0660><U+0661><U+0669><U+0669> → 01005550199
+0100-555-0199                            → 01005550199
+~~~
+
+**أول سطر هنا ناقص حاجة، بقصد.** الناتج الحقيقي فيه [[U+2068]] قبل الإيميل و [[U+2069]] بعده، والاتنين مالهمش شكل. لو كتبناهم هنا، كنت هتنسخهم من الدرس من غير ما تعرف. فالسطر مكتوب من غيرهم، والطول ٢٠ في السطر اللي تحته هو اللي بيقولك إنهم كانوا موجودين.
+
+ونفس السبب بيخلّينا منكتبهمش **خام** في الكود. اكتب الـ escape بتاعهم، وده بيتشاف:
+
+| فين | تكتبهم إزاي |
+|---|---|
+| JavaScript و JSON | [["\u2068mona\u2069"]] |
+| HTML | [[&#x2068;mona&#x2069;]] |
+| PowerShell 7 | [["$__btu{2068}mona$__btu{2069}"]] |
+| PowerShell 5.1 | [["$([char]0x2068)mona$([char]0x2069)"]] |
+| Bash | [[$'\xe2\x81\xa8mona\xe2\x81\xa9']]: البايتات نفسها. [[$'\u2068']] كمان بتشتغل، بس لو الـ locale (إعداد اللغة في الترمنال) UTF-8؛ في كونتينر [[ubuntu:24.04]] من غير [[LC_ALL=C.UTF-8]] طلعت مكتوبة زي ما هي |
+
+حرفين زيادة، و [[trim]] مبتشيلهمش لأنهم مش مسافات. و [[reveal]] بتكتب أي حرف مش متعوّد عليه باسمه: حطها في اللوج مع أي قيمة «مش موجودة»، بدل ما تطبع النص زي ما هو وتقعد تبصله.
+
+**٢. جم منين؟** [[U+2068]] و [[U+2069]] اسمهم «ابدأ عزل» و «انهي العزل». حد كتبهم في الإشعار بتاعنا.
+
+---
+
+## ليه حد حطّهم أصلًا
+
+لأن الجملة من غيرهم بتتلخبط. أربع جمل، والنص الأصلي مكتوب في السكربت:
+
+~~~live 210 210 bidi.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إشعارات</title>
+<style>
+  body { margin: 0; padding: 12px; font: 16px system-ui; }
+  p { margin: 0 0 8px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+</style>
+</head>
+<body>
+<p id="a" dir="auto"></p>
+<p id="b" dir="auto"></p>
+<p id="c" dir="auto"></p>
+<p id="d" dir="auto"></p>
+<script>
+const isolate = (s) => "\u2068" + s + "\u2069";
+const email = "mona.k@example.com", phone = "+20 100 555 0199";
+a.textContent = $__bt$__{email} بعتت لك ٣ صور!$__bt;
+b.textContent = $__bt$__{isolate(email)} بعتت لك ٣ صور!$__bt;
+c.textContent = $__btكلّم المحل على $__{phone} قبل خمسة$__bt;
+d.textContent = $__btكلّم المحل على $__{isolate(phone)} قبل خمسة$__bt;
+</script>
+</body>
+</html>
+~~~
+
+وده الترتيب المرسوم من الشمال لليمين، متقاس من أماكن الحروف:
+
+~~~text
+c  خمسة  قبل  0199  555  100  +20  على  المحل  كلّم
+d  خمسة  قبل  +20  100  555  0199  على  المحل  كلّم
+~~~
+
+**الرقم في [[c]] اتقلب:** أربع قطع بينهم مسافات. القطعة نفسها بتتقري شمال ليمين، بس **القطع** اترصّت يمين لشمال زي الجملة. اللي هينقله من الشاشة هيكتب رقم غلط. وفي [[d]] الرقم معزول، فاترصّ كوحدة واحدة.
+
+**و [[a]] مشكلتها تانية:** اتجاه الفقرة كلها. مع [[dir="auto"]] أول حرف «قوي» هو اللي بيحكم، وأول حرف هنا [[m]] من الإيميل، فالجملة العربي اتعاملت كإنجليزي وعلامة التعجب راحت آخر اليمين.
+
+### والعزل مصلّحش [[a]]
+
+بص على [[b]]: معزولة، ولسه غلط. قسنا التلات حلول مرتين، بـ [[dir="auto"]] وبـ [[unicode-bidi: plaintext]]:
+
+| أول النص | [[dir="auto"]] | [[plaintext]] |
+|---|---|---|
+| الإيميل على طول | إنجليزي | إنجليزي |
+| [[\u2068]] الإيميل [[\u2069]] | **إنجليزي** | عربي |
+| [[\u200f]] وبعدها الإيميل | عربي | عربي |
+
+[[\u200f]] اسمه RLM: حرف «عربي قوي» مالوش شكل. حطه أول أي جملة عربي ممكن تبدأ باسم أو إيميل. والعزل للقيمة اللي جوه الجملة. وفي HTML الأسهل: [[dir="rtl"]] صريحة على العنصر، و [[<bdi>]] حوالين القيمة، ومن غير حروف مستخبية خالص.
+
+---
+
+## التصليح: على الحدود، من الناحيتين
+
+- **وانت بتعرض:** زوّد حروف الاتجاه في آخر لحظة، في النص اللي رايح للعين بس. متخزّنهاش أبدًا.
+- **وانت بتستقبل:** نضّف بـ [[cleanEmail]] و [[digits]] قبل أي مقارنة أو حفظ.
+
+فك [[cleanEmail]]:
+
+- **[[normalize("NFKC")]]** بتحوّل الأشكال البديلة لأصلها: [[ＡＢＣ]] العريضة لـ [[ABC]].
+- **[[replace(HIDDEN, "")]]** القايمة محددة بالاسم. مش «أي حاجة مش ASCII»: كده هتبوّظ إيميل فيه حروف مش إنجليزي.
+- **[[toLowerCase()]]** عشان [[Mona@]] و [[mona@]] حساب واحد.
+
+**نفس الدالة في التسجيل والدخول، وعمود القاعدة [[unique]] على الناتج.** لو نضّفت في الدخول بس، ممكن حسابين متسجّلين مختلفين يبقوا نفس الإيميل بعد التنضيف، وواحد يدخل على التاني.
+
+**وكلمة السر؟** سيبها زي ما هي. لو نضّفتها النهارده، اللي كلمة سره القديمة فيها حرف زي ده مش هيعرف يدخل.
+
+### خانة [[type="email"]] كانت هتمسكها
+
+~~~text نفس النص الملزوق في Chrome
+type="email"             مرفوض: A part followed by '@' should not contain the symbol …
+type="text"              مقبول
+/^\S+@\S+\.\S+$/         مقبول
+~~~
+
+الـ regex المشهور بيقول «أي حاجة مش مسافة»، والحرف المستخبي مش مسافة. ورسالة المتصفح صح بس مش مفهومة للعميل: الرمز اللي بتشاور عليه مش باين. التنضيف في [[input]] أو [[paste]] أحسن من إنك ترفضه.
+
+---
+
+## الشغلانة الأولى: التشكيل
+
+كارت تهنئة بيترسم على canvas، وحد حب يحرّك الحروف واحد ورا التاني:
+
+~~~live 210 210 shape.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كارت التهنئة</title>
+<style> body { margin: 0; padding: 12px; font: 15px system-ui; } canvas { display: block; border: 1px solid #d1d5db; border-radius: 8px; margin: 4px 0 12px; } </style>
+</head>
+<body>
+الكلمة كلها مرة واحدة
+<canvas id="whole" width="260" height="60"></canvas>
+حرف حرف
+<canvas id="letters" width="260" height="60"></canvas>
+<script>
+const word = "مبروك";
+for (const [canvas, pieces] of [[whole, [word]], [letters, [...word]]]) {
+  const g = canvas.getContext("2d");
+  g.font = "32px system-ui";
+  g.direction = "rtl";
+  g.textAlign = "right";
+  let x = 240;
+  for (const piece of pieces) {
+    g.fillText(piece, x, 40);
+    x -= g.measureText(piece).width;
+  }
+}
+</script>
+</body>
+</html>
+~~~
+
+| | العرض |
+|---|---|
+| الكلمة مرة واحدة | 82.8px |
+| حرف حرف | 104.2px |
+| الحروف وبينهم [[\u200c]] (ZWNJ) | 101.5px |
+
+[[fillText("ب")]] لوحدها مالهاش جيران، فبتاخد شكلها المنفصل. و ZWNJ حرف بيقول «متوصلش هنا»، فالرقم بتاعه بيأكد إن السبب هو الوصل مش الخط.
+
+**التصليح:** ارسم الكلمة كلها وحرّك **قناع** فوقها، أو حرّك كلمة كلمة. نفس الكلام على مكتبات PDF القديمة: لو طلّعت العربي متقطّع **ومقلوب**، دي مش ناقصها [[reverse()]]، دي ناقصها الشغلانة ١ و ٢، ومحتاجة مكتبة بتعملهم.
+
+## الخلاصة
+
+| العَرَض | الشغلانة | العلاج |
+|---|---|---|
+| حروف منفصلة | تشكيل | ارسم الكلمة كاملة |
+| رقم أو علامة في مكان غلط | ترتيب | [[<bdi>]] أو [[dir]]، وفي النص العادي عزل و RLM |
+| شكله صح و [[===]] بيقول لأ | حروف مستخبية | نضّف عند الاستقبال |
+| مربعات فاضية | رسم | الخط مفيهوش الحرف. شوفها بعينك، مفيش اختبار نص هيمسكها |`,
+          lines: [
+            R`قايمة الحروف اللي مالهاش شكل: مسافة صفرية، وعلامات الاتجاه، وBOM، والعزل.`,
+            R`أربع خطوات بالترتيب: وحّد الشكل، شيل المستخبي، شيل المسافات من الأطراف، حروف صغيرة.`,
+            R`بيطبع [[mona.k@example.com]]، ١٨ حرف بالظبط.`,
+          ],
+          sol: R`١٨ و ١٦ (‏[[mona@example.com]] فيها ١٦ حرف). والمطبوعة شكلها عادي جدًا، وفي بعض الترمنالات بس هتشوف مربع أو علامة مكان الحرفين.
+
+الدوال من Node 24، والترتيب والمقاسات من Chrome 159 بخط ويندوز. الأرقام بالبكسل هتختلف مع خط تاني، والفرق بين السطرين هيفضل.`,
+          practice: [
+            { lvl: 'سريع', t: R`**شغّل عينك وبعدين Node:** حد بعت مرفق، واسمه ظاهر في الصفحة كده:
+
+~~~view 60 spoof.html
+<p id="f" dir="rtl" style="font: 20px system-ui; margin: 12px"></p>
+<script>f.textContent = "كشف\u202Egnp.exe";</script>
+~~~
+
+صورة، صح؟ الاسم المتخزّن في JavaScript: [["كشف\u202Egnp.exe"]]. إيه الامتداد الحقيقي؟ وإزاي ترفضه؟`, done: R`السكربت بيقول [[exe]]، وعندك regex سطر واحد بيرفض الحرف ده في أسامي الملفات.`, sol: R`~~~js spoof.mjs
+import { reveal } from "./input.mjs";
+const name = "كشف\u202Egnp.exe";
+const flags = /[\u202a-\u202e\u2066-\u2069]/;
+console.log("فيه حرف بيقلب الاتجاه؟", flags.test(name));
+console.log("اللي جواه:", reveal(name));
+console.log("الامتداد الحقيقي:", name.split(".").pop());
+console.log("بعد التنضيف:", name.replace(/[\u202a-\u202e\u2066-\u2069]/g, ""));
+~~~
+
+~~~text node spoof.mjs
+فيه حرف بيقلب الاتجاه؟ true
+اللي جواه: كشف<U+202E>gnp.exe
+الامتداد الحقيقي: exe
+بعد التنضيف: كشفgnp.exe
+~~~
+
+[[U+202E]] بيقول «من هنا اعرض بالعكس»، فـ [[gnp.exe]] بتبان [[exe.png]]. حيلة قديمة لتوصيل برامج على إنها صور.
+
+- في **أسامي الملفات** و**أسامي المستخدمين**: ارفض الحروف دي، أو شيلها قبل الحفظ.
+- والامتداد يتقري من النص، مش من الشكل. والأحسن من محتوى الملف نفسه.
+- في رسايل الشات متشيلهاش، بس اعرض كل رسالة جوه [[<bdi>]] عشان متقلبش اللي بعدها.` },
+            { lvl: 'تطبيق', t: R`**ابني:** [[notice(name, count)]] ترجّع نص إشعار (من غير HTML): الاسم وبعده «بعتت لك [عدد] صور!». لازم تتقري عربي حتى لو الاسم إنجليزي، والاسم معزول. وبعدها [[plainOf(text)]] ترجّع نفس النص من غير حروف الاتجاه، للّوج.`, done: R`[[notice("Sara_99", 3)]] أولها RLM، والاسم بين حرفين عزل، و [[plainOf]] بترجّع [[Sara_99 بعتت لك 3 صور!]].`, sol: R`~~~js notice.mjs
+import { reveal } from "./input.mjs";
+const DIRECTION = /[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069]/g;
+
+export const plainOf = (text) => text.replace(DIRECTION, "");
+export const notice = (name, count) => $__bt\u200f\u2068$__{plainOf(name)}\u2069 بعتت لك $__{count} صور!$__bt;
+
+for (const name of ["Sara_99", "منى", "x\u2069\u202Eevil"]) {
+  console.log(reveal(notice(name, 3)));
+  console.log("  للّوج:", plainOf(notice(name, 3)));
+}
+~~~
+
+~~~text node notice.mjs
+<U+200F><U+2068>Sara_99<U+2069> بعتت لك 3 صور!
+  للّوج: Sara_99 بعتت لك 3 صور!
+<U+200F><U+2068>منى<U+2069> بعتت لك 3 صور!
+  للّوج: منى بعتت لك 3 صور!
+<U+200F><U+2068>xevil<U+2069> بعتت لك 3 صور!
+  للّوج: xevil بعتت لك 3 صور!
+~~~
+
+- **تلات حروف وتلات أسباب:** [[\u200f]] للفقرة، و [[\u2068]]…[[\u2069]] للاسم.
+- **الاسم بيتنضّف الأول.** لو اسم المستخدم نفسه فيه [[\u2069]]، هيقفل العزل بدري ويطلع برّه، زي ما علامة تنصيص بتطلع برّه الـ attribute في HTML. الصف التالت في الناتج هو المحاولة دي.
+- **الغلط الشائع:** ترجّع النص ده من الـ API وتخزّنه. الـ API يرجّع [[name]] و [[count]]، والواجهة هي اللي تركّب.` },
+            { lvl: 'تطبيق', t: R`**اكتب اختبار:** اكتب اختبارات لـ [[cleanEmail]] و [[digits]] تغطي: الملزوق من الإشعار، والأرقام العربي، والحروف العريضة، والمسافة اللي في الآخر، وإيميل سليم ميتغيّرش. وواحد مهم: إن تشغيلها مرتين زي مرة.`, done: R`٦ اختبارات ناجحين، ولو شلت [[HIDDEN]] من الدالة واحد على الأقل بيقع.`, sol: R`~~~js input.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cleanEmail, digits } from "./input.mjs";
+
+test("an address copied from our own notice", () => assert.equal(cleanEmail("\u2068mona.k@example.com\u2069"), "mona.k@example.com"));
+test("capitals, wide letters and a trailing space", () => assert.equal(cleanEmail("\uff2dona.K@example.com "), "mona.k@example.com"));
+test("a clean address stays as it is", () => assert.equal(cleanEmail("mona+shop@example.com"), "mona+shop@example.com"));
+test("Arabic and Persian digits", () => assert.equal(digits("٠١٠٠ ۵۵۵ ٠١٩٩"), "01005550199"));
+test("a phone copied from the page", () => assert.equal(digits("\u2068+20 100 555 0199\u2069"), "+201005550199"));
+test("cleaning twice is the same as once", () => {
+  for (const raw of ["\u2068Mona@Example.com\u2069 ", " \u200fa@b.co\ufeff"]) assert.equal(cleanEmail(cleanEmail(raw)), cleanEmail(raw));
+});
+~~~
+
+~~~text node --test input.test.mjs
+✔ an address copied from our own notice
+✔ capitals, wide letters and a trailing space
+✔ a clean address stays as it is
+✔ Arabic and Persian digits
+✔ a phone copied from the page
+✔ cleaning twice is the same as once
+~~~
+
+«مرتين زي مرة» اسمها idempotent. مهمة هنا لأن القيمة بتتنضّف في المتصفح وتاني في السيرفر، ولو التانية بتغيّر حاجة، اللي اتحفظ مش هيبقى اللي اتقارن.
+
+ومتكتبش الحروف دي **خام** في ملف الاختبار: محدش هيشوفها في المراجعة، ومحرر ممكن يشيلها وقت الحفظ. دايمًا [["\u2068"]].` },
+          ],
+          ref: [
+            { t: "Unicode Bidirectional Algorithm (UAX #9)", url: "https://www.unicode.org/reports/tr9/" },
+            { t: "W3C: How to use Unicode controls for bidi text", url: "https://www.w3.org/International/questions/qa-bidi-unicode-controls" },
+            { t: "HTML: the dir attribute", url: "https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute" },
+            { t: "MDN: String.prototype.normalize()", url: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize" },
+            { t: "W3C: Arabic & Persian Layout Requirements", url: "https://www.w3.org/TR/alreq/" },
+          ],
+          ci: [
+            { os: ["ubuntu", "macos", "windows"], sh: "node", run: R`// حروف اتجاه وحروف صفرية العرض: شغلها العرض، ومالهاش مكان في إيميل أو كود أو رقم
+const HIDDEN = /[\u200b\u200e\u200f\u061c\u2060\ufeff\u202a-\u202e\u2066-\u2069]/g;
+
+const cleanEmail = (raw) => raw.normalize("NFKC").replace(HIDDEN, "").trim().toLowerCase();
+
+const digits = (raw) => raw.normalize("NFKC").replace(HIDDEN, "")
+  .replace(/[\u0660-\u0669]/g, (d) => d.charCodeAt(0) - 0x0660)
+  .replace(/[\u06f0-\u06f9]/g, (d) => d.charCodeAt(0) - 0x06f0)
+  .replace(/[\s-]/g, "");
+
+// كل حرف مش بيتشاف باسمه، عشان اللوج يقول الحقيقة
+const reveal = (s) => s.replace(/[^\x20-\x7e\u0621-\u0652]/gu, (ch) => $__bt<U+$__{ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}>$__bt);
+const users = new Map([["mona.k@example.com", "منى"]]), pasted = "\u2068mona.k@example.com\u2069";
+console.log(pasted.length, "mona.k@example.com".length, users.has(pasted), users.has(pasted.trim()));
+console.log(users.get(cleanEmail(pasted)), digits("٠١٠٠٥٥٥٠١٩٩"));
+console.log(reveal("كشف\u202Egnp.exe"), "كشف\u202Egnp.exe".split(".").pop());`, expect: ["20 18 false false", "منى", "01005550199", "<U+202E>gnp.exe", "exe"] },
+          ],
+        },
+        {
           cmd: "Intl.Segmenter",
           title: "تعد وتقص الحروف اللي العين شايفاها، وتقسم الكلام لكلمات وجمل حتى في العربي",
           desc: R`[[Intl.Segmenter]] بيقسم النص زي ما البني آدم بيقراه. الحرف «مَّ» (ميم وفتحة وشدة) والإيموجي 👍🏽 (إيد ولون) والعلم 🇪🇬 كل واحد **حرف ظاهر واحد** (اسمه grapheme cluster)، مع إن [[length]] و [[[...s]]] بيعدّوهم أكتر.

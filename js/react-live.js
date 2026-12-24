@@ -411,13 +411,14 @@ function rxFrame(msg){
   });
   (async () => {
     const ok = [], why = [], Fn = (async () => {}).constructor, built = compile();
+    let hung = '';   // the first mount never ends: it would be the same for every condition, a second each
     for (const c of msg.checks){
       let r = false, w = '';
       turn++;
-      if (!built) w = crash;
+      if (!built || hung) w = hung || crash;
       else try{
         await fresh();
-        if (crash) throw new Error(crash);
+        if (crash){ if (stopped) hung = crash; throw new Error(crash); }
         const h = helpers(), f = new Fn(...Object.keys(h), c.run);
         r = !!await Promise.race([f(...Object.values(h)), new Promise((_, no) => later(() => no(new Error('الشرط مخلصش في ٣ ثواني')), 3000))]);
         if (!r && crash) w = crash;
@@ -473,7 +474,11 @@ function rxChecked(f, ok, why, logs){
   const box = f.closest('.work');
   if (!box) return;
   workShow(box, ok);
-  box.querySelectorAll('.work-checks li').forEach((li, i) => { li.title = ok[i] ? '' : why[i]; });
+  box.querySelectorAll('.work-checks li').forEach((li, i) => { // the reason under the condition: a title alone never shows on a touch screen
+    li.querySelectorAll('.rx-why').forEach(x => x.remove());
+    if (ok[i] || !why[i]) return;
+    const s = document.createElement('small'); s.className = 'rx-why'; s.dir = 'auto'; s.textContent = why[i]; li.append(s);
+  });
 }
 /* a new run in the same frame: a new document, which says «hi» again when it is ready */
 function rxRestart(f, how){
@@ -514,12 +519,13 @@ function rxLog(box, list, lost){
 }
 if (typeof document !== 'undefined' && typeof IntersectionObserver !== 'undefined'){
   // near the screen; scrollMargin is the same margin inside a pane that scrolls on its own (the lesson player)
-  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ near.unobserve(e.target); rxSend(e.target); } }), {rootMargin: '300px 0px', scrollMargin: '300px 0px'});
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ near.unobserve(e.target); e.target.rxNear = true; rxSend(e.target); } }), {rootMargin: '300px 0px', scrollMargin: '300px 0px'});
   addEventListener('message', e => {
     const d = e.data;
     if (!d || d.rx === undefined || !e.source) return;
     const f = [...document.querySelectorAll('iframe.rx')].find(x => x.contentWindow === e.source);
     if (!f) return;
+    if (d.rx === 'hi' && f.rxNear) return rxSend(f);   // a run the reader asked for
     if (d.rx === 'hi'){ near.unobserve(f); near.observe(f); return; }
     if (d.rx !== f.rxId) return;   // a run that was replaced
     const box = f.closest('.live');

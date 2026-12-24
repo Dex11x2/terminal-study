@@ -664,6 +664,537 @@ Number of calls: 1
           ]
         },
         {
+          cmd: "واجهة من غير شاشة",
+          title: R`تختبر السحب والضغط من غير متصفح ولا ماوس`,
+          pre: [{ to: "sweng/اختبر السلوك", why: R`تختبر اللي بيطلع، مش الخطوات اللي جوه` }, { to: "js/addEventListener", why: R`يعني إيه حدث ماوس، ومين بيسمعه` }, { to: "node/node --test", why: R`بيشغّل ملفات الاختبار` }],
+          learn: R`تفصل قرار الواجهة («الحركة دي معناها إيه؟») عن الرسم والحفظ، وتختبر ضغطة وسحبة و Escape بقايمة أحداث، وتعرف إيه اللي النوع ده من الاختبار مش هيشوفه.`,
+          out: R`٦ اختبارات لقايمة بتتسحب في أقل من ربع ثانية، وواحد منهم مسك زرار جديد نسي وضع الاختيار.`,
+          desc: R`قايمة أغاني: ضغطة تشغّل، وسحبة ترتّب، و Escape ترجّع كل حاجة مكانها. إزاي تختبر ده في CI من غير شاشة؟ أو والمتصفح مستخبي ورا شبابيك تانية وبيبطّأ الرسم؟
+
+الحل مش أداة أقوى بتحرّك الماوس. الحل إن **القرار** يبقى دالة عادية: يدخلها حدث، ويطلع منها «الحالة الجديدة، والمطلوب يتعمل».`,
+          example: R`const [next, actions] = handle(state, { type: "up", y: 60 });
+for (const a of actions) doIt[a.do](a);`,
+          lines: [
+            R`الدالة بتاخد الحالة والحدث، وترجّع حالة جديدة وقايمة أوامر. مبترسمش، ومبتشغّلش، ومبتحفظش.`,
+            R`التنفيذ في مكان واحد برّه الدالة. وفي الاختبار مبننفّذش حاجة: بنقرا القايمة وبس.`,
+          ],
+          try: R`افتح أكبر event handler في مشروعك، وعلّم السطور اللي بتقرّر والسطور اللي بتنفّذ (حفظ، رسم، طلب). لو ملخبطين في بعض، ده اللي مانعك تختبره.`,
+          flag: "script",
+          deep: {
+            why: R`اختبار بيحرّك ماوس حقيقي محتاج شاشة، ومحدش يلمس الجهاز، وشباك في الوش. نافذة متغطية ممكن مترسمش بانتظام، فالضغطة توصل مرة ومرة لأ. ساعتها **الفشل مش دليل على عيب، والنجاح مش دليل على سلامة**.`,
+            how: R`اسم الشكل ده «قلب بيقرّر وقشرة بتنفّذ» (functional core, imperative shell). القلب دوال نتيجتها من مدخلاتها بس، فاختبارها سهل. والقشرة رفيعة: بتترجم حدث المتصفح لكائن صغير، وتنفّذ اللي اتطلب.
+
+الأوامر بيانات ([[{ do: "play", id: "b" }]]) مش نداء دالة، فتقدر تقارنها بـ [[deepEqual]]. ولو الأمر كان نداء دالة، كنت هتحتاج دالة وهمية لكل حاجة الواجهة بتعملها، وتسأل كل واحدة «اتنادى عليكي؟».`,
+            when: R`أي تفاعل فيه حالات: سحب، رسم، اختصارات، wizard بخطوات، لعبة. فورم فيه خانتين وزرار مش محتاج ده.`,
+            mistakes: R`تبعت «ارفع» من غير «اضغط» قبلها وتقول الاختبار عدّى. القلب يقرا [[Date.now()]] أو الـ DOM من جواه. القشرة تكبر وتاخد قرارات. وتشيل كل اختبارات المتصفح: القشرة نفسها لسه محتاجة واحد.`
+          },
+          teach: R`## القايمة
+
+جرّبها: دوس على أغنية، واسحب واحدة مكان التانية، وفعّل «اختار كذا أغنية» ودوس تاني.
+
+~~~view 270 قايمة التشغيل
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قايمة التشغيل</title>
+<style>
+  body { font: 16px/40px system-ui; margin: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; width: 300px; touch-action: none; user-select: none; cursor: grab; }
+  li { height: 40px; box-sizing: border-box; padding: 0 12px; border-bottom: 1px solid #cbd5e1; }
+  li.held { background: #fef3c7; } li.picked { background: #ccfbf1; }
+</style>
+</head>
+<body>
+<ul aria-label="الأغاني"></ul>
+<label><input type="checkbox"> اختار كذا أغنية</label>
+<p role="status">دوس على أغنية، أو اسحبها</p>
+<script type="module">
+  const ROW = 40;
+  const SHAKE = 5;   // pixels: a hand that moves less than this meant to click
+
+  const start = (songs) => ({ songs, selecting: false, selected: [], press: null });
+  const boxOf = (state, id) => ({ x: 0, y: state.songs.findIndex((s) => s.id === id) * ROW, w: 300, h: ROW });
+
+  const rowAt = (state, y) => Math.min(state.songs.length - 1, Math.max(0, Math.floor(y / ROW)));
+
+  // one event in, a new state and a list of things to do out. Nothing is played or saved here
+  function handle(state, e) {
+    if (e.type === "down") {
+      if (e.y < 0 || e.y >= state.songs.length * ROW) return [state, []];
+      return [{ ...state, press: { id: state.songs[rowAt(state, e.y)].id, y: e.y, moved: false, before: state.songs } }, []];
+    }
+    if (!state.press) return [state, []];
+    const { press } = state;
+    if (e.type === "cancel") return [{ ...state, songs: press.before, press: null }, []];
+    if (e.type === "move") {
+      if (!press.moved && Math.abs(e.y - press.y) < SHAKE) return [state, []];
+      const song = state.songs.find((s) => s.id === press.id);
+      const songs = state.songs.filter((s) => s !== song).toSpliced(rowAt(state, e.y), 0, song);
+      return [{ ...state, songs, press: { ...press, moved: true } }, []];
+    }
+    const calm = { ...state, press: null };
+    if (press.moved) return [calm, [{ do: "save-order", ids: calm.songs.map((s) => s.id) }]];
+    return pressSong(calm, press.id);
+  }
+
+  function pressSong(state, id) {
+    if (!state.selecting) return [state, [{ do: "play", id }]];
+    const selected = state.selected.includes(id) ? state.selected.filter((s) => s !== id) : [...state.selected, id];
+    return [{ ...state, selected }, []];
+  }
+
+  const list = document.querySelector("ul"), status = document.querySelector("[role=status]");
+  let state = start([{ id: "a", name: "نسمة بحري" }, { id: "b", name: "سنبلة" }, { id: "c", name: "مركب ورق" }]);
+
+  const doIt = {   // the only place where things really happen
+    "play": ({ id }) => { status.textContent = "شغال: " + state.songs.find((s) => s.id === id).name; },
+    "save-order": ({ ids }) => { status.textContent = "اتحفظ الترتيب: " + ids.join(" "); },
+  };
+  function draw() {
+    list.replaceChildren(...state.songs.map((s) => Object.assign(document.createElement("li"), {
+      textContent: s.name, className: s.id === state.press?.id ? "held" : state.selected.includes(s.id) ? "picked" : "",
+    })));
+  }
+  function send(type, e) {
+    if (e && (!e.isPrimary || e.button > 0)) return;   // the first finger, and the left button
+    const [next, actions] = handle(state, { type, y: e ? e.clientY - list.getBoundingClientRect().top : 0 });
+    if (next !== state) { state = next; draw(); }   // same object: nothing changed, nothing to draw
+    for (const a of actions) doIt[a.do](a);
+  }
+  list.onpointerdown = (e) => { list.setPointerCapture(e.pointerId); send("down", e); };
+  list.onpointermove = (e) => send("move", e);
+  list.onpointerup = (e) => send("up", e);
+  list.onpointercancel = () => send("cancel");
+  onkeydown = (e) => { if (e.key === "Escape") send("cancel"); };
+  document.querySelector("input").onchange = (e) => { state = { ...state, selecting: e.target.checked, selected: [] }; draw(); };
+  draw();
+</script>
+</body>
+</html>
+~~~
+
+نفس الضغطة ليها ٣ معاني: تشغيل، أو أول سحبة، أو اختيار. اللي بيفرّق هو **اللي حصل قبلها**. ده القرار اللي عايزين نختبره.
+
+## القلب: حدث داخل، وأوامر طالعة
+
+~~~js playlist.mjs
+export const ROW = 40;
+const SHAKE = 5;   // pixels: a hand that moves less than this meant to click
+
+export const start = (songs) => ({ songs, selecting: false, selected: [], press: null });
+export const boxOf = (state, id) => ({ x: 0, y: state.songs.findIndex((s) => s.id === id) * ROW, w: 300, h: ROW });
+
+const rowAt = (state, y) => Math.min(state.songs.length - 1, Math.max(0, Math.floor(y / ROW)));
+
+// one event in, a new state and a list of things to do out. Nothing is played or saved here
+export function handle(state, e) {
+  if (e.type === "down") {
+    if (e.y < 0 || e.y >= state.songs.length * ROW) return [state, []];
+    return [{ ...state, press: { id: state.songs[rowAt(state, e.y)].id, y: e.y, moved: false, before: state.songs } }, []];
+  }
+  if (!state.press) return [state, []];
+  const { press } = state;
+  if (e.type === "cancel") return [{ ...state, songs: press.before, press: null }, []];
+  if (e.type === "move") {
+    if (!press.moved && Math.abs(e.y - press.y) < SHAKE) return [state, []];
+    const song = state.songs.find((s) => s.id === press.id);
+    const songs = state.songs.filter((s) => s !== song).toSpliced(rowAt(state, e.y), 0, song);
+    return [{ ...state, songs, press: { ...press, moved: true } }, []];
+  }
+  const calm = { ...state, press: null };
+  if (press.moved) return [calm, [{ do: "save-order", ids: calm.songs.map((s) => s.id) }]];
+  return pressSong(calm, press.id);
+}
+
+function pressSong(state, id) {
+  if (!state.selecting) return [state, [{ do: "play", id }]];
+  const selected = state.selected.includes(id) ? state.selected.filter((s) => s !== id) : [...state.selected, id];
+  return [{ ...state, selected }, []];
+}
+~~~
+
+اقراه بالترتيب ده:
+
+- **الحالة** كائن واحد: الأغاني، ووضع الاختيار، و [[press]] (الضغطة اللي لسه مترفعتش، أو [[null]]).
+- [[down]]: بنسجّل الضغطة على مين وفين، وبنحتفظ بالترتيب القديم في [[before]] عشان Escape.
+- [[move]]: أقل من ٥ بيكسل من مكان الضغطة تبقى رعشة إيد مش سحب. وبعد كده الأغنية بتتنقل لمكان المؤشر.
+- [[up]]: لو كان فيه سحب نطلب حفظ الترتيب، ولو لأ نروح لـ [[pressSong]].
+- [[cancel]]: الترتيب القديم يرجع، ومفيش أي طلب.
+
+[[toSpliced(مكان, 0, أغنية)]] بترجّع نسخة جديدة فيها الأغنية في مكانها، من غير ما تلمس القديمة. وده مهم: [[before]] ماسكة القايمة القديمة، ولو عدّلناها مش هنعرف نرجع.
+
+---
+
+## القشرة: بتترجم وبتنفّذ
+
+~~~html index.html
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قايمة التشغيل</title>
+<style>
+  body { font: 16px/40px system-ui; margin: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; width: 300px; touch-action: none; user-select: none; cursor: grab; }
+  li { height: 40px; box-sizing: border-box; padding: 0 12px; border-bottom: 1px solid #cbd5e1; }
+  li.held { background: #fef3c7; } li.picked { background: #ccfbf1; }
+</style>
+</head>
+<body>
+<ul aria-label="الأغاني"></ul>
+<label><input type="checkbox"> اختار كذا أغنية</label>
+<p role="status">دوس على أغنية، أو اسحبها</p>
+<script type="module">
+  import { start, handle } from "./playlist.mjs";
+
+  const list = document.querySelector("ul"), status = document.querySelector("[role=status]");
+  let state = start([{ id: "a", name: "نسمة بحري" }, { id: "b", name: "سنبلة" }, { id: "c", name: "مركب ورق" }]);
+
+  const doIt = {   // the only place where things really happen
+    "play": ({ id }) => { status.textContent = "شغال: " + state.songs.find((s) => s.id === id).name; },
+    "save-order": ({ ids }) => { status.textContent = "اتحفظ الترتيب: " + ids.join(" "); },
+  };
+  function draw() {
+    list.replaceChildren(...state.songs.map((s) => Object.assign(document.createElement("li"), {
+      textContent: s.name, className: s.id === state.press?.id ? "held" : state.selected.includes(s.id) ? "picked" : "",
+    })));
+  }
+  function send(type, e) {
+    if (e && (!e.isPrimary || e.button > 0)) return;   // the first finger, and the left button
+    const [next, actions] = handle(state, { type, y: e ? e.clientY - list.getBoundingClientRect().top : 0 });
+    if (next !== state) { state = next; draw(); }   // same object: nothing changed, nothing to draw
+    for (const a of actions) doIt[a.do](a);
+  }
+  list.onpointerdown = (e) => { list.setPointerCapture(e.pointerId); send("down", e); };
+  list.onpointermove = (e) => send("move", e);
+  list.onpointerup = (e) => send("up", e);
+  list.onpointercancel = () => send("cancel");
+  onkeydown = (e) => { if (e.key === "Escape") send("cancel"); };
+  document.querySelector("input").onchange = (e) => { state = { ...state, selecting: e.target.checked, selected: [] }; draw(); };
+  draw();
+</script>
+</body>
+</html>
+~~~
+
+كل اللي فيها ٣ حاجات: تحويل مكان الماوس لـ [[y]] جوه القايمة، ورسم الحالة، و [[doIt]] اللي بتنفّذ. مفيهاش ولا [[if]] عن معنى الضغطة.
+
+[[isPrimary]] و [[button]] سطر حراسة، ومش قرار: صباع تاني أو زرار الماوس اليمين ميوصلوش للقلب أصلًا. من غيره جرّبنا حاجتين غلط: كليك يمين شغّل أغنية، وصباع تاني لمس القايمة في نص السحبة فمسح [[before]] الأصلية، و Escape مرجّعتش حاجة. والـ ٦ اختبارات مش هتشوف ده، لأنه بيحصل قبل [[handle]].
+
+[[setPointerCapture]] بتخلّي [[pointermove]] و [[pointerup]] يوصلوا للقايمة حتى لو المؤشر خرج برّاها. و [[if (next !== state)]] بترسم بس لما حاجة تتغيّر.
+
+---
+
+## الاختبار: إيد من بيانات
+
+~~~js playlist.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { start, handle, boxOf } from "./playlist.mjs";
+
+const songs = [{ id: "a", name: "نسمة بحري" }, { id: "b", name: "سنبلة" }, { id: "c", name: "مركب ورق" }];
+const middle = (state, id) => { const b = boxOf(state, id); return b.y + b.h / 2; };
+
+// plays the events one after the other, the way a hand does, and collects everything the UI asked for
+function drive(state, events) {
+  const asked = [];
+  for (const e of events) {
+    const [next, actions] = handle(state, e);
+    state = next;
+    asked.push(...actions);
+  }
+  return { state, asked };
+}
+const click = (y) => [{ type: "move", y }, { type: "down", y }, { type: "up", y }];
+const drag = (from, to) => [{ type: "move", y: from }, { type: "down", y: from }, { type: "move", y: (from + to) / 2 }, { type: "move", y: to }, { type: "up", y: to }];
+
+test("a click plays the song under it", () => {
+  const s = start(songs);
+  assert.deepEqual(drive(s, click(middle(s, "b"))).asked, [{ do: "play", id: "b" }]);
+});
+test("a drag saves the new order, once, and plays nothing", () => {
+  const s = start(songs);
+  assert.deepEqual(drive(s, drag(middle(s, "a"), middle(s, "c"))).asked, [{ do: "save-order", ids: ["b", "c", "a"] }]);
+});
+test("a shaky click is still a click", () => {
+  const s = start(songs), y = middle(s, "a");
+  assert.deepEqual(drive(s, [{ type: "down", y }, { type: "move", y: y + 3 }, { type: "up", y: y + 3 }]).asked, [{ do: "play", id: "a" }]);
+});
+test("Escape in the middle puts everything back and saves nothing", () => {
+  const s = start(songs);
+  const { state, asked } = drive(s, [...drag(middle(s, "a"), middle(s, "c")).slice(0, -1), { type: "cancel" }]);
+  assert.deepEqual([state.songs, asked], [songs, []]);
+});
+test("dropping far below the list means last", () => {
+  const s = start(songs);
+  assert.deepEqual(drive(s, drag(middle(s, "a"), 9000)).asked, [{ do: "save-order", ids: ["b", "c", "a"] }]);
+});
+test("while selecting, a click selects and plays nothing", () => {
+  const s = { ...start(songs), selecting: true };
+  const { state, asked } = drive(s, [...click(middle(s, "a")), ...click(middle(s, "c"))]);
+  assert.deepEqual([state.selected, asked], [["a", "c"], []]);
+});
+~~~
+
+[[drive]] بتلعب الأحداث واحد ورا التاني، وكل حدث بياخد الحالة اللي طلعت من اللي قبله. و [[click]] و [[drag]] بيبنوا نفس الترتيب اللي الإيد بتعمله: حركة، وبعدين ضغط، وبعدين (حركات)، وبعدين رفع.
+
+المكان جاي من [[boxOf]] مش رقم مكتوب بالإيد. لو ارتفاع السطر اتغيّر من ٤٠ لـ ٥٦، الاختبارات تفضل شغالة.
+
+~~~text node --test playlist.test.mjs
+✔ a click plays the song under it (2.7314ms)
+✔ a drag saves the new order, once, and plays nothing (0.3707ms)
+✔ a shaky click is still a click (0.259ms)
+✔ Escape in the middle puts everything back and saves nothing (0.2682ms)
+✔ dropping far below the list means last (0.2648ms)
+✔ while selecting, a click selects and plays nothing (0.2618ms)
+~~~
+
+لاحظ إن كل اختبار بيتأكد من حاجتين: **اللي اتطلب، واللي متطلبش**. «السحبة حفظت» نص الحقيقة. النص التاني إنها مشغّلتش أغنية وانت بتسيبها.
+
+---
+
+## حالة: زرار جديد عدّى من فوق القديم
+
+المطلوب: علامة تشغيل دايرية على كل سطر. اللي نفّذها كتب دالة جديدة ونادى عليها آخر [[handle]]:
+
+~~~diff playlist.mjs
+-  return pressSong(calm, press.id);
++  return playNow(calm, press.id);
+ }
++// the new round button on every row
++const playNow = (state, id) => [state, [{ do: "play", id }]];
+~~~
+
+جرّبها بإيده: الأغنية اشتغلت. تمام. وبعدين:
+
+~~~text node --test playlist.test.mjs (مختصر)
+✔ dropping far below the list means last
+✖ while selecting, a click selects and plays nothing
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+    [
+  +   [],
+      [
+  +     { do: 'play', id: 'a' },
+  +     { do: 'play', id: 'c' }
+  -     'a',
+  -     'c'
+      ],
+  -   []
+    ]
+~~~
+
+(جمّعنا كل كائن في سطر واحد عشان يتقري.) في وضع الاختيار، الضغطة بقت تشغّل بدل ما تختار.
+
+**إيه اللي حصل؟** [[pressSong]] كان جواها فرع محدش افتكره: «لو بنختار». المسار الجديد اتعمل **جنبها** مش **فيها**، فالفرع ضاع. وفيه شاهد تاني قال نفس الكلام:
+
+~~~text npx tsc --noEmit --allowJs --checkJs --strict false --noUnusedLocals --target esnext --module nodenext playlist.mjs
+playlist.mjs(31,10): error TS6133: 'pressSong' is declared but its value is never read.
+~~~
+
+(محتاج [[npm install --save-dev typescript]] في الفولدر.) تحذير «محدش بيستخدمها» **بعد تعديلك مباشرة** معناه غالبًا إنك سبت سلوك وراك. متمسحهاش قبل ما تقرا كل فرع فيها.
+
+**الحل:** الزرار الجديد ينادي على [[pressSong]] نفسها. مسار واحد لكل طرق الضغط. **والمرفوض** إننا ننسخ الفرع جوه [[playNow]]: الاختبار هيخضر، بس بقى عندك نسختين، والتعديل الجاي هينسى واحدة.
+
+---
+
+## اللي الاختبار ده مش شايفه
+
+الـ ٦ علامات الخضرا مبتقولش إن القشرة موصّلة صح. جرّبنا الصفحة بماوس حقيقي مرة:
+
+~~~js serve.mjs
+import http from "node:http";
+import fs from "node:fs";
+const files = { "/": ["index.html", "text/html; charset=utf-8"], "/playlist.mjs": ["playlist.mjs", "text/javascript"] };
+http.createServer((req, res) => {
+  const f = files[req.url];
+  if (!f) return res.writeHead(404).end();
+  res.writeHead(200, { "content-type": f[1] }).end(fs.readFileSync(f[0]));
+}).listen(4370, "127.0.0.1", () => console.log("http://127.0.0.1:4370"));
+~~~
+
+~~~js real.mjs
+import { chromium } from "@playwright/test";
+const browser = await chromium.launch({ channel: "chrome" });
+const page = await browser.newPage();
+await page.goto("http://127.0.0.1:4370/");
+const status = () => page.getByRole("status").textContent();
+await page.getByText("سنبلة").click();
+console.log(await status());
+await page.getByText("نسمة بحري").hover();
+await page.mouse.down();
+await page.getByText("مركب ورق").hover({ force: true });
+await page.mouse.up();
+console.log(await status());
+await page.getByRole("checkbox").check();
+await page.getByText("سنبلة").click();
+console.log(await page.locator(".picked").allTextContents(), "|", await status());
+await browser.close();
+~~~
+
+~~~text node serve.mjs في ترمنال، و node real.mjs في ترمنال تاني
+شغال: سنبلة
+اتحفظ الترتيب: b c a
+[ 'سنبلة' ] | اتحفظ الترتيب: b c a
+~~~
+
+(محتاج Playwright و Chrome: [[npm install --save-dev @playwright/test]].)
+
+والتجربة دي بتمسك حاجات الـ ٦ مش شايفينها. شيل شرط [[if (next !== state)]] من القشرة وخلّيها ترسم مع **كل** حركة: السطر بيتشال ويتحط تاني تحت الماوس، و [[real.mjs]] بيقف ٣٠ ثانية ويقع:
+
+~~~text node real.mjs من غير الشرط (مختصر)
+locator.click: Timeout 30000ms exceeded.
+    - element was detached from the DOM, retrying
+~~~
+
+والـ ٦ لسه خُضر.
+
+| عايز تعرف | الأداة |
+|---|---|
+| المعنى صح؟ (سحب، اختيار، Escape، حدود) | أحداث على [[handle]]، عشرات الاختبارات |
+| الأسلاك متوصّلة؟ | متصفح حقيقي بيدوس، **اختبار أو اتنين** |
+| الشكل مظبوط؟ | عينك أو لقطة شاشة |
+
+---
+
+## الخلاصة
+
+- القرار دالة: [[handle(state, event)]] ← حالة جديدة وقايمة أوامر. والتنفيذ في مكان واحد.
+- ابعت الأحداث بترتيبها الحقيقي، وهات الأماكن من الكود مش من دماغك.
+- اتأكد من اللي حصل ومن اللي **محصلش**.
+- قبل ما تبدّل مسار، اقرا كل فروعه. وطوّره هو، متعملش واحد جنبه.
+- اختبار متصفح واحد للأسلاك، والباقي هنا.`,
+          sol: R`علامة السطر اللي **بيقرّر**: فيه [[if]] عن اللي المستخدم يقصده. وعلامة السطر اللي **بينفّذ**: فيه [[fetch]] أو [[localStorage]] أو [[textContent]] أو [[classList]]. لو لقيت الاتنين في نفس السطر أو نفس الـ [[if]]، ابدأ بيه: خلّيه يرجّع كلمة ([["save"]]) بدل ما ينفّذ، ونفّذ برّه.
+
+اتشغّل على Node 24.22 و TypeScript 7.1 و Playwright 1.66 و Chrome 159 على ويندوز.`,
+          practice: [
+            { lvl: 'سريع', t: R`**توقّع قبل ما تشغّل.** إيه الأوامر اللي هتطلع من ٣ جولات على قايمة فيها ٣ أغاني (السطر ٤٠ بيكسل): ضغطة ورفعة عند [[y: 130]]، ورفعة عند ٢٠ من غير ضغطة قبلها، وضغطة عند ٢٠ وبعدها ٣ حركات كل واحدة ٤ بيكسل ورفعة؟`, done: R`كتبت توقّعك لكل جولة، وعرفت أنهي واحدة فاجئتك وليه.`, sol: R`~~~js predict.mjs
+import { start, handle } from "./playlist.mjs";
+
+const rounds = {
+  "ضغطة تحت القايمة": [{ type: "down", y: 130 }, { type: "up", y: 130 }],
+  "رفع من غير ضغط": [{ type: "move", y: 20 }, { type: "up", y: 20 }],
+  "اتحرك ٤ بيكسل ٣ مرات": [{ type: "down", y: 20 }, { type: "move", y: 24 }, { type: "move", y: 28 }, { type: "move", y: 32 }, { type: "up", y: 32 }],
+};
+for (const [name, events] of Object.entries(rounds)) {
+  let state = start([{ id: "a" }, { id: "b" }, { id: "c" }]);
+  const asked = [];
+  for (const e of events) {
+    const [next, actions] = handle(state, e);
+    state = next;
+    asked.push(...actions);
+  }
+  console.log(name, "→", JSON.stringify(asked));
+}
+~~~
+
+~~~text node predict.mjs
+ضغطة تحت القايمة → []
+رفع من غير ضغط → []
+اتحرك ٤ بيكسل ٣ مرات → [{"do":"save-order","ids":["a","b","c"]}]
+~~~
+
+- القايمة ارتفاعها ١٢٠، و ١٣٠ برّاها، فـ [[down]] رجعت من أول سطر ومفيش ضغطة أصلًا.
+- مفيش [[press]]، فـ [[move]] و [[up]] ملهمش معنى. ده بيحصل فعلًا: حد ضغط برّه القايمة وساب جوّاها.
+- الرعشة بتتقاس من **مكان الضغطة** مش من الحركة اللي قبلها. فأول حركة (٤) رعشة، والتانية (٨) سحب. لو كنا بنقارن بآخر حركة، سحبة بطيئة عمرها ما كانت هتبدأ.
+
+والجولة التالتة فيها حاجة غريبة: طلبت حفظ ترتيب **متغيّرش**. ده التمرين الجاي.` },
+            { lvl: 'تطبيق', t: R`**اختبار أحمر الأول:** حد شال الأغنية وحطها في نفس مكانها. مفيش داعي لطلب حفظ. اكتب الاختبار، وشوفه بيقع، وبعدين صلّح.`, done: R`الاختبار وقع وطبع [[save-order]]، وبعد التصليح ٧ من ٧ مع الاختبارات القديمة.`, sol: R`~~~js same-place.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { start, handle } from "./playlist.mjs";
+
+test("dropped back where it was: nothing to save", () => {
+  let state = start([{ id: "a" }, { id: "b" }]), asked = [];
+  for (const e of [{ type: "down", y: 20 }, { type: "move", y: 60 }, { type: "move", y: 20 }, { type: "up", y: 20 }]) {
+    const [next, actions] = handle(state, e);
+    state = next; asked.push(...actions);
+  }
+  assert.deepEqual(asked, []);
+});
+~~~
+
+قبل التصليح: [[✖]] و الفرق فيه [[do: 'save-order']]. والتصليح مكان سطر [[if (press.moved)]]:
+
+~~~js playlist.mjs
+  const changed = calm.songs.some((s, i) => s !== press.before[i]);
+  if (press.moved) return [calm, !changed ? [] : [{ do: "save-order", ids: calm.songs.map((s) => s.id) }]];
+~~~
+
+~~~text node --test playlist.test.mjs same-place.test.mjs (آخر الناتج)
+ℹ pass 7
+ℹ fail 0
+~~~
+
+**الغلطة المغرية:** [[if (press.moved && changed)]]. لو اتحرك ومتغيّرش حاجة، الكود هينزل لـ [[pressSong]] ويشغّل الأغنية. حد سحب ورجع في كلامه، فاشتغلت له أغنية. اختبار [[asked]] فاضية بيمسك دي كمان.` },
+            { lvl: 'تحدي', t: R`**حد من غير ماوس:** زوّد حدث [[{ type: "key", id, by }]]: [[Alt + ↑]] يطلّع الأغنية خطوة ([[by: -1]]) و [[Alt + ↓]] ينزّلها. اكتب الاختبارات الأول، وفيها الحدود، وفيها «بيدوس كيبورد وهو ماسك أغنية بالماوس».`, done: R`١٠ من ١٠: الـ ٤ الجداد والـ ٦ القدام، ومن غير ما تفتح متصفح.`, sol: R`~~~js keys.test.mjs
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { start, handle } from "./playlist.mjs";
+
+const list = () => start([{ id: "a" }, { id: "b" }, { id: "c" }]);
+
+test("Alt + up moves the song one place and saves", () => {
+  const [state, asked] = handle(list(), { type: "key", id: "b", by: -1 });
+  assert.deepEqual([state.songs.map((s) => s.id), asked], [["b", "a", "c"], [{ do: "save-order", ids: ["b", "a", "c"] }]]);
+});
+test("the first song cannot go up: nothing changes, nothing is saved", () => {
+  const before = list(), [state, asked] = handle(before, { type: "key", id: "a", by: -1 });
+  assert.deepEqual([state === before, asked], [true, []]);
+});
+test("nor the last one down", () => {
+  const before = list(), [state, asked] = handle(before, { type: "key", id: "c", by: 1 });
+  assert.deepEqual([state === before, asked], [true, []]);
+});
+test("keys do nothing while a song is held by the mouse", () => {
+  const [held] = handle(list(), { type: "down", y: 20 });
+  assert.deepEqual(handle(held, { type: "key", id: "b", by: -1 }), [held, []]);
+});
+~~~
+
+والفرع الجديد قبل سطر [[if (!state.press)]]، لأن الكيبورد مش محتاج ضغطة ماوس قبله:
+
+~~~js playlist.mjs
+  if (e.type === "key") {
+    const from = state.songs.findIndex((s) => s.id === e.id), to = from + e.by;
+    if (state.press || from < 0 || to < 0 || to >= state.songs.length) return [state, []];
+    const songs = state.songs.toSpliced(from, 1).toSpliced(to, 0, state.songs[from]);
+    return [{ ...state, songs }, [{ do: "save-order", ids: songs.map((s) => s.id) }]];
+  }
+~~~
+
+~~~text node --test keys.test.mjs playlist.test.mjs (مختصر)
+✔ Alt + up moves the song one place and saves (1.4883ms)
+✔ the first song cannot go up: nothing changes, nothing is saved (0.1703ms)
+✔ nor the last one down (0.1901ms)
+✔ keys do nothing while a song is held by the mouse (0.186ms)
+ℹ pass 10
+ℹ fail 0
+~~~
+
+**قبل الكود اتنين من الأربعة كانوا خُضر أصلًا** (بتوع الحدود)، لأن الحدث المجهول مبيعملش حاجة. فلو كنت كتبت الحدود بس، كنت هتفتكر إنك خلصت. والرابع كان أحمر لسبب يستاهل تقف عنده: [[handle]] القديمة بتعتبر أي حدث متعرفوش، وفيه ضغطة ماسكة، كأنه [[up]].
+
+والقشرة ناقصها: كل [[li]] ياخد [[tabIndex = 0]]، و [[onkeydown]] يبعت الحدث، والتركيز يرجع للأغنية بعد الرسم. دي أسلاك، ومكان اختبارها المتصفح.` },
+          ],
+          ref: [
+            { t: "Google Testing Blog: Functional Core, Imperative Shell", url: "https://testing.googleblog.com/2025/10/simplify-your-code-functional-core.html" },
+            { t: "MDN: Pointer events", url: "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events" },
+            { t: "Node.js: Test runner", url: "https://nodejs.org/api/test.html" },
+            { t: "TypeScript: noUnusedLocals", url: "https://www.typescriptlang.org/tsconfig/noUnusedLocals.html" },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`windows`, R`macos`], sh: R`node`, run: R`const handle = (s, e) => {
+  if (e.type === "down") return [{ ...s, at: e.y, moved: false }, []];
+  if (s.at === null) return [s, []];
+  if (e.type === "move") return [{ ...s, moved: s.moved || Math.abs(e.y - s.at) >= 5 }, []];
+  return [{ ...s, at: null }, [s.moved ? "save" : "play"]];
+};
+const drive = (events) => { let s = { at: null, moved: false }, asked = []; for (const [type, y] of events) { const [n, a] = handle(s, { type, y }); s = n; asked.push(...a); } return asked.join() || "nothing"; };
+console.log(drive([["down", 20], ["move", 23], ["up", 23]]), drive([["down", 20], ["move", 24], ["move", 28], ["up", 28]]), drive([["up", 20]]));`, expect: [R`play save nothing`] },
+          ],
+        },
+        {
           cmd: "هرم الاختبارات",
           title: "كام اختبار unit وكام integration وكام e2e",
           desc: R`فيه ٣ مستويات: unit بيختبر دالة أو module لوحده في جزء من الثانية، و integration بيختبر أكتر من حتة مع بعض (الـ route والـ service وداتابيز حقيقية)، و e2e بيفتح متصفح ويعمل اللي المستخدم بيعمله. كل ما تطلع لفوق، الاختبار بيثبت أكتر إن الحاجة شغالة، بس أبطأ وأصعب يتصلّح لما يقع.

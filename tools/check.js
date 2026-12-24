@@ -73,7 +73,7 @@ const fences = (where, s) => {
     const t = m[2].trim().replace(/^(\d+)([ \t]+\d+)?(?=\s|$)/, h => { if (h.trim().split(/\s+/).some(n => n < 60 || n > 900)) err(where, `ارتفاع غريب في «${l}»: بالبيكسل، من 60 لـ 900`); return ''; }).trim(), rest = t.replace(/^strict(?=\s|$)/, '').trim();
     if (!['react', 'reactview'].includes(m[1])) err(where, `صندوق مش معروف: «${l}». المتاح ~~~react و ~~~reactview`);
     else if (/(^|\s)strict$/i.test(rest)) err(where, `«${l}»: strict بتيجي قبل العنوان، وبحروف صغيرة`);
-    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^s(?!tart)[a-z]{1,5}t(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
+    else if (/^[a-z][a-z\d \t]*$/.test(rest) || /^(strict|strct|stric|srict|stirct|strickt|strictmode)(?=\s|$)/i.test(rest)) err(where, `كلمة مش معروفة بعد ~~~${m[1]}: «${rest.split(/\s/)[0]}». المسموح: ارتفاع، ارتفاع الموبايل، strict، وبعدهم العنوان (اسم ملف، أو كلام فيه عربي أو حرف كبير)`);
   }
   if (open) err(where, `صندوق «${open}» مش مقفول بـ ~~~`);
 };

@@ -34,3 +34,17 @@ jobs:
         run: npm i --no-save playwright@1.47.2 && npx playwright install --with-deps chromium
       - name: Check how every lesson renders
         run: node tools/render-check.js
+  # the drills solved in the page: the starting code must fail and the published solution must pass, in the runner's own Chrome
+  drills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { tab: [css, react] }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prove every drill of ${{ matrix.tab }}
+        run: CHROME=$(which google-chrome) node tools/work-check.js ${{ matrix.tab }}

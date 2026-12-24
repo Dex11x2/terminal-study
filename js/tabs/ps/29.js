@@ -7627,7 +7627,7 @@ DISM واقف على ١٠٠٪ بقاله كتير، وعنوان الشباك ب
             { t: "Parser.ParseFile", url: "https://learn.microsoft.com/dotnet/api/system.management.automation.language.parser.parsefile" },
             { t: "Clean up the WinSxS folder (DISM /StartComponentCleanup)", url: "https://learn.microsoft.com/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder" },
             { t: "Uninstall registry key (EstimatedSize, UninstallString)", url: "https://learn.microsoft.com/windows/win32/msi/uninstall-registry-key" },
-            { t: "Win32_PageFileSetting", url: "https://learn.microsoft.com/previous-versions/windows/desktop/legacy/aa394245(v=vs.85)" },
+            { t: "Win32_PageFileSetting", url: "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-pagefilesetting" },
           ],
           ci: [
             { os: [R`windows`], sh: R`pwsh`, run: R`$root = Join-Path $PWD 'labD'

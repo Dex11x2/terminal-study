@@ -964,6 +964,998 @@ printf 'send.shop.test TXT include:spf.mail-lab.test\nrsend.shop.test CNAME trac
 printf 'x y z\n' | sh chk.sh < /dev/null; echo "exit=$?"`, expect: [R`OK       TXT send.shop.test`, R`MISSING  CNAME rsend.shop.test`, R`MISSING  MX send.shop.test`, R`2 problem(s)`, R`exit=1`, R`0 problem(s)`, R`exit=0`] },
           ],
         },
+        {
+          cmd: "انقل لـ subdomain والقديم شغال",
+          title: "الموقع على الدومين الأساسي، والجديد على استضافة في حساب تاني: اقرا جدول الـ DNS سجل سجل، وضيف من غير ما تلمس، وجرّب الجديد قبل الناس، واعرف إيه اللي مبيتنقلش مع التحويل 301",
+          learn: R`تقرا جدول الـ DNS وتقول كل سجل بيخدم مين قبل ما تلمسه، وتاخد نسخة منه بسكربت، وتضيف subdomain جديد وتثبت بـ [[diff]] إن القديم متلمسش، وتجرّب الموقع الجديد بـ [[curl --resolve]] قبل ما يبقى ليه اسم، وتعرف ليه 301 بيضيّع اللي الزوار حافظينه في المتصفح وتنقله بصفحة كوبري.`,
+          out: R`[[only-added.sh before.txt after.txt]] بيقول [[nothing old was touched]]، و [[curl http://menu.bakery.example/]] بيطلّع الموقع الجديد و [[http://bakery.example/]] لسه القديم. ومع التحويل بـ 301: [[cart=null]]، ومع الكوبري: [[cart=["rye x2"] theme=dark]].`,
+          desc: R`مخبز عنده موقع شغال على [[bakery.example]]، على استضافة قديمة. النسخة الجديدة هتروح استضافة تانية في **حساب تاني**. القرار: الجديد ينزل الأول على [[menu.bakery.example]]، والقديم يفضل مكانه لحد ما الجديد يتجرّب.
+الترتيب:
+1. اقرا جدول الـ DNS كله، وقول كل سجل بيخدم مين. مفيش سجل اسمه «زيادة».
+2. خد نسخة منه في ملف ([[snap.sh]]).
+3. إثبات الملكية: القيمة بتطلع من حساب الاستضافة، وبتتكتب [[TXT]] في حساب الدومين.
+4. جرّب الموقع الجديد **قبل** ما يبقى ليه سجل، بـ [[curl --resolve]].
+5. ضيف سجل الـ subdomain، وقارن بالنسخة: المفروض سطور زيادة بس.
+6. بعد ما الجديد يتجرّب: حوّل الناس. وخد بالك إن السلة والإعدادات المحفوظة في المتصفح مربوطة بالعنوان القديم.`,
+          example: R`dig @127.0.0.1 bakery.example A +noall +answer
+sh snap.sh < names.txt > before.txt
+sh zone.sh add bakery.example TXT '"new-host-verify=5b20e9"'
+dig @127.0.0.1 +short TXT bakery.example
+curl -s --resolve menu.bakery.example:80:198.51.100.40 http://menu.bakery.example/
+sh zone.sh add menu.bakery.example CNAME sites.new-host.example.
+sh snap.sh < names.txt > after.txt; sh only-added.sh before.txt after.txt`,
+          lines: [
+            R`اسأل سيرفر الدومين نفسه ([[@127.0.0.1]] في المعمل) عن عناوين الجذر. [[+noall +answer]] = سطور الإجابة بس.`,
+            R`نسخة من كل السجلات في ملف، مترتبة ومن غير TTL، عشان تتقارن بعدين.`,
+            R`سجل إثبات الملكية، بيتكتب في حساب **الدومين**. [[zone.sh]] هو مكان لوحة الـ DNS في المعمل.`,
+            R`كل سجلات TXT على الجذر: لازم تلاقي الجديد **جنب** القديم.`,
+            R`افتح الموقع الجديد باسمه مع إن الاسم لسه مش في الـ DNS: [[--resolve اسم:بورت:عنوان]] بيقول لـ curl «متسألش، العنوان ده».`,
+            R`الـ subdomain نفسه: اسم بيشاور على اسم الاستضافة الجديدة. النقطة في الآخر = الاسم كامل.`,
+            R`نسخة تانية بعد التعديل، ومقارنة: اللي زاد مسموح، واللي اتشال أو اتغيّر لأ.`,
+          ],
+          try: R`شغّل المعمل، وقبل ما تضيف [[menu]] اسأل عنه من [[127.0.0.2]]: هيقول [[NXDOMAIN]]. ضيفه واسأل تاني على طول. ليه [[127.0.0.1]] شايفه و [[127.0.0.2]] لأ؟ واستنى دقيقة وجرّب.`,
+          pre: ["net/dns", { to: "vps/الدومين في حساب تاني: TXT", why: R`إثبات الملكية بالتفصيل، ورسالة اللوحة لما الدومين يبقى في حساب تاني` }],
+          teach: R`## المعمل: إنترنت صغير جوه container
+
+عايزين نغلط براحتنا، فالدومين مخترع ([[.example]] محجوز للأمثلة ومينفعش يتشترى)، والـ container من غير شبكة خالص ([[--network none]]). جواه: سيرفر الـ DNS بتاع الدومين، واتنين **resolver** (السيرفر اللي بيسأل بالنيابة عنك ويحفظ الإجابة، زي بتاع شركة النت)، والموقعين القديم والجديد.
+
+حط الملفات دي في فولدر واحد:
+
+~~~dockerfile Dockerfile
+FROM alpine:3.20
+RUN apk add --no-cache bind bind-tools nginx curl
+WORKDIR /lab
+~~~
+
+~~~text bakery.zone
+$TTL 120
+@       IN SOA  ns1.dns-shop.example. admin.dns-shop.example. ( 1 3600 600 86400 60 )
+@       IN NS   ns1.dns-shop.example.
+@       IN A    203.0.113.11
+@       IN A    203.0.113.12
+@       IN A    203.0.113.13
+www     IN CNAME bakery.old-host.example.
+@       IN MX   0 .
+@       IN TXT  "v=spf1 -all"
+_dmarc  IN TXT  "v=DMARC1; p=reject"
+_oldhost-challenge IN TXT "c41d-77ab"
+~~~
+
+~~~text hosts.zone
+$TTL 120
+@                 IN SOA ns1.dns-shop.example. admin.dns-shop.example. ( 1 3600 600 86400 60 )
+@                 IN NS  ns1.dns-shop.example.
+bakery.old-host   IN A   203.0.113.11
+bakery.old-host   IN A   203.0.113.12
+bakery.old-host   IN A   203.0.113.13
+sites.new-host    IN A   198.51.100.40
+ns1.dns-shop      IN A   127.0.0.1
+~~~
+
+~~~text auth.conf
+options { directory "/run/lab"; listen-on { 127.0.0.1; }; listen-on-v6 { none; }; pid-file "/run/lab/auth.pid"; session-keyfile "/run/lab/auth.key"; recursion no; };
+controls { };
+zone "bakery.example" { type master; file "/run/lab/bakery.zone"; allow-update { 127.0.0.1; }; };
+zone "example"        { type master; file "/run/lab/hosts.zone"; };
+~~~
+
+~~~text res2.conf
+options { directory "/run/lab"; listen-on { 127.0.0.2; }; listen-on-v6 { none; }; pid-file "/run/lab/res2.pid"; session-keyfile "/run/lab/res2.key"; recursion yes; allow-query { any; }; dnssec-validation no; forward only; forwarders { 127.0.0.1; }; };
+controls { };
+~~~
+
+[[res3.conf]] نفس الملف، والعنوان والاسم بس بيتغيّروا. اعمله بالأمر ده:
+
+~~~bash
+sed 's/127\.0\.0\.2/127.0.0.3/; s/res2/res3/g' res2.conf > res3.conf
+~~~
+
+~~~text sites.conf
+events {}
+http {
+  access_log off;
+  server { listen 203.0.113.11:80; listen 203.0.113.12:80; listen 203.0.113.13:80;
+           default_type text/html; location / { return 200 "<h1>Bakery: today's bread</h1>\n"; } }
+  server { listen 198.51.100.40:80;
+           default_type text/html; location / { return 200 "<h1>Coming soon</h1>\n"; } }
+  server { listen 198.51.100.40:80; server_name menu.bakery.example;
+           default_type text/html; location / { return 200 "<h1>Bakery menu (new)</h1>\n"; } }
+}
+~~~
+
+~~~sh up.sh
+#!/bin/sh
+# عناوين مخترعة على lo، وسيرفر DNS الدومين (127.0.0.1)، واتنين resolver (127.0.0.2 و 127.0.0.3)، والموقعين
+for ip in 127.0.0.2 127.0.0.3 203.0.113.11 203.0.113.12 203.0.113.13 198.51.100.40; do ip addr add $ip/32 dev lo; done
+mkdir -p /run/lab && cp bakery.zone hosts.zone /run/lab/
+for c in auth res2 res3; do named -c /lab/$c.conf; done
+nginx -c /lab/sites.conf
+echo "nameserver 127.0.0.2" > /etc/resolv.conf
+until dig @127.0.0.1 +short bakery.example SOA | grep -q dns-shop; do sleep 1; done
+until dig @127.0.0.2 . SOA >/dev/null && dig @127.0.0.3 . SOA >/dev/null; do sleep 1; done
+echo "lab is up"
+exec sleep infinity
+~~~
+
+~~~bash
+docker build -q -t dns-lab .
+docker run -d --rm --name dns-lab --network none --cap-add NET_ADMIN -v "$PWD:/lab" dns-lab sh up.sh
+docker logs dns-lab          # lab is up
+docker exec -it dns-lab sh   # كل الأوامر الجاية جوه هنا
+~~~
+
+- [[--cap-add NET_ADMIN]]: مسموح للـ container يضيف عناوين على كارت [[lo]] بتاعه **هو**. جهازك ميتغيّرش فيه حاجة.
+- من Git Bash زوّد [[MSYS_NO_PATHCONV=1]] قبل [[docker run]]، واكتب [[$(pwd -W)]] بدل [[$PWD]].
+- [[controls { };]] في ملفات BIND: من غير قناة التحكم، عشان التلات نسخ ميتخانقوش على بورت واحد.
+
+ومكان لوحة الـ DNS، سكربت بيضيف أو بيمسح سجل واحد:
+
+~~~sh zone.sh
+#!/bin/sh
+# zone.sh add|del <name> <type> [value] : مكان لوحة الـ DNS (سجل واحد في كل مرة)
+op=$1; name=$2; type=$3; shift 3
+case $op in
+  add) cmd="update add $name 120 $type $*";;
+  del) cmd="update delete $name $type $*";;
+  *) echo "usage: zone.sh add|del <name> <type> [value]" >&2; exit 2;;
+esac
+printf 'server 127.0.0.1\nzone bakery.example\n%s\nsend\n' "$cmd" | nsupdate && echo "$op: $name $type $*"
+~~~
+
+---
+
+## ١. اقرا الجدول: كل سجل بيخدم مين؟
+
+افتح لوحة الـ DNS وخد الجدول كله. في المعمل:
+
+| السجل | بيخدم إيه | لو مسحته |
+|---|---|---|
+| [[@ A]] × ٣ | الموقع الحالي: تلات عناوين لنفس الاستضافة القديمة | الموقع بيقع |
+| [[www CNAME bakery.old-host.example.]] | اللي بيكتب [[www]] | [[www]] بس بيقع، ومحدش بيلاحظ لحد ما عميل يشتكي |
+| [[_oldhost-challenge TXT]] | الاستضافة القديمة بتتأكد بيه إن الدومين بتاعك | الموقع شغال دلوقتي، وبعد فترة الاستضافة تفصل الدومين |
+| [[@ TXT "v=spf1 -all"]] | «محدش مسموحله يبعت إيميل باسمي» | أي حد يزوّر إيميل من الدومين |
+| [[_dmarc TXT p=reject]] | «ارفض أي رسالة مزوّرة باسمي» | نفس الحكاية |
+| [[@ MX 0 .]] | «أنا مبستقبلش إيميل» (اسمه null MX) | المرسل يفضل يحاول أيام بدل ما يعرف على طول |
+
+التلاتة الأخرانيين شكلهم «زيادة» لأن الدومين مفيهوش إيميل أصلًا. هما موجودين **عشان** مفيهوش إيميل. القاعدة: سجل مش عارف بيخدم مين = سجل متلمسوش.
+
+---
+
+## ٢. خد نسخة قبل أول تعديل
+
+اللوحة غالبًا فيها زرار Export، خده. ومعاه سكربت يقرا اللي السيرفر بيقوله فعلًا:
+
+~~~text names.txt
+bakery.example A
+bakery.example AAAA
+bakery.example NS
+bakery.example MX
+bakery.example TXT
+bakery.example CAA
+www.bakery.example CNAME
+_dmarc.bakery.example TXT
+_oldhost-challenge.bakery.example TXT
+~~~
+
+~~~sh snap.sh
+#!/bin/sh
+# snap.sh [server] < names.txt : يطبع كل سجل من القايمة، مترتب ومن غير TTL
+server=$__{1:-127.0.0.1}
+while read -r name type; do
+  [ -n "$name" ] || continue
+  reply=$(dig @"$server" +noall +comments +answer +time=3 +tries=1 "$name" "$type" </dev/null)
+  case $reply in
+    *"status: NOERROR"*|*"status: NXDOMAIN"*) ;;
+    *) echo "NO REPLY for $name $type: this snapshot is incomplete" >&2; continue;;
+  esac
+  printf '%s\n' "$reply" | awk -v t="$type" '$4==t { $2=""; print }'
+done | tr -s ' ' | LC_ALL=C sort
+~~~
+
+| الحتة | ليه |
+|---|---|
+| [[while read -r name type]] | كل سطر في [[names.txt]] = اسم ونوع |
+| [[</dev/null]] | عشان [[dig]] ميسحبش باقي القايمة من الـ stdin |
+| [[case $reply in]] | سؤال محدش رد عليه غير سؤال إجابته «مفيش». لو السكربت سكت هنا هتبقى معاك نسخة ناقصة وانت فاكرها كاملة، فبيقول [[NO REPLY]] على الـ stderr |
+| [[$4==t]] | خد السطور اللي نوعها هو اللي طلبته بس |
+| [[$2=""]] | شيل الـ TTL: بيتغيّر كل ثانية وهيبوّظ المقارنة |
+| [[LC_ALL=C sort]] | السيرفر بيلف ترتيب العناوين كل مرة، فلازم نرتّب |
+
+~~~text sh snap.sh < names.txt
+_dmarc.bakery.example. IN TXT "v=DMARC1; p=reject"
+_oldhost-challenge.bakery.example. IN TXT "c41d-77ab"
+bakery.example. IN A 203.0.113.11
+bakery.example. IN A 203.0.113.12
+bakery.example. IN A 203.0.113.13
+bakery.example. IN MX 0 .
+bakery.example. IN NS ns1.dns-shop.example.
+bakery.example. IN TXT "v=spf1 -all"
+www.bakery.example. IN CNAME bakery.old-host.example.
+~~~
+
+**حدود السكربت:** بيسأل عن الأسامي اللي **انت** كتبتها. subdomain نسيته مش هيبان. عشان كده الـ Export من اللوحة هو الأصل، وده للمقارنة.
+
+---
+
+## ٣. إثبات الملكية بين حسابين
+
+الاستضافة الجديدة بتطلّع قيمة، والقيمة بتتكتب في الحساب اللي ماسك الـ DNS:
+
+~~~text
+/lab # sh zone.sh add bakery.example TXT '"new-host-verify=5b20e9"'
+add: bakery.example TXT "new-host-verify=5b20e9"
+/lab # dig @127.0.0.1 +short TXT bakery.example
+"new-host-verify=5b20e9"
+"v=spf1 -all"
+~~~
+
+سجلين TXT على نفس الاسم عادي جدًا. الغلط إنك **تعدّل** الموجود بدل ما تضيف. وقبل ما تدوس Verify اسأل من مكانين: سيرفر الدومين (اتكتب صح؟)، و resolver عام (وصل؟). على ويندوز: [[nslookup -type=TXT bakery.example 1.1.1.1]]. تفاصيل الخطوة دي في درس «الدومين في حساب تاني: TXT» في تاب VPS.
+
+---
+
+## ٤. جرّب الجديد قبل ما يبقى ليه اسم
+
+~~~text
+/lab # curl -s http://menu.bakery.example/ ; echo "curl exit=$?"
+curl exit=6
+/lab # curl -s --resolve menu.bakery.example:80:198.51.100.40 http://menu.bakery.example/
+<h1>Bakery menu (new)</h1>
+~~~
+
+- [[exit=6]] = curl ملقاش الاسم. طبيعي، لسه متضافش.
+- [[--resolve]] بيدّي العنوان بإيدك، والاسم بيتبعت في الطلب زي ما هو، فالاستضافة بتفتح الموقع الصح. في الحقيقة هتكتب [[:443:]] و [[https://]].
+
+لو هنا طلع غلط، صلّحه دلوقتي: مفيش زائر واحد شافه.
+
+---
+
+## ٥. ضيف الـ subdomain، واثبت إن القديم متلمسش
+
+سألت عن [[menu]] من [[127.0.0.2]] قبل الإضافة (وده بيحصل فعلًا: بتفتح الرابط «تشوف اشتغل ولا لأ»)، وبعدين ضفته:
+
+~~~text
+/lab # sh zone.sh add menu.bakery.example CNAME sites.new-host.example.
+/lab # dig @127.0.0.2 +noall +comments +authority menu.bakery.example | grep -E 'status|SOA'
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 4467
+bakery.example.		59	IN	SOA	ns1.dns-shop.example. admin.dns-shop.example. 2 3600 600 86400 60
+/lab # dig @127.0.0.3 +short menu.bakery.example
+sites.new-host.example.
+198.51.100.40
+~~~
+
+[[127.0.0.2]] حافظ «الاسم ده مش موجود» وفاضله ٥٩ ثانية. المدة جاية من آخر رقم في سجل SOA (هنا [[60]]). [[127.0.0.3]] محدش سأله قبل كده فشافه على طول. **الدرس: متفتحش العنوان الجديد قبل ما تضيف السجل.**
+
+بعد دقيقة:
+
+~~~text
+/lab # curl -s http://menu.bakery.example/
+<h1>Bakery menu (new)</h1>
+/lab # curl -s http://bakery.example/
+<h1>Bakery: today's bread</h1>
+~~~
+
+ضيف سطر [[menu.bakery.example CNAME]] في [[names.txt]]، وخد نسخة تانية، وقارن:
+
+~~~sh only-added.sh
+#!/bin/sh
+# only-added.sh <before> <after> : ينجح لو كل سجل قديم لسه موجود زي ما هو
+export LC_ALL=C
+[ -s "$1" ] && [ -s "$2" ] || { echo "empty or missing snapshot" >&2; exit 2; }
+echo "added:";   comm -13 "$1" "$2" | sed 's/^/  + /'
+gone=$(comm -23 "$1" "$2")
+[ -z "$gone" ] && { echo "nothing old was touched"; exit 0; }
+echo "REMOVED OR CHANGED:"; printf '%s\n' "$gone" | sed 's/^/  - /'; exit 1
+~~~
+
+~~~text sh only-added.sh before.txt after.txt
+added:
+  + bakery.example. IN TXT "new-host-verify=5b20e9"
+  + menu.bakery.example. IN CNAME sites.new-host.example.
+nothing old was touched
+~~~
+
+---
+
+## ٦. تحوّل الناس: 301 مبينقلش اللي في المتصفح
+
+الجديد اتجرّب، وعايز القديم يحوّل عليه. الطريقة المعتادة 301. بس الموقع بيحفظ السلة والوضع الغامق في [[localStorage]]، وده مربوط بالـ **origin**: البروتوكول والاسم والبورت مع بعض. [[bakery.example]] و [[menu.bakery.example]] اتنين origin.
+
+سيرفر صغير بيلعب دور الموقعين حسب الاسم، وعلى جهازك مش جوه الـ container (عايزين متصفح):
+
+~~~js server.mjs
+import { createServer } from 'node:http';
+
+const mode = process.argv[2] ?? 'bridge';          // 301 | 302 | bridge
+const OLD = 'bakery.example', NEW = 'http://menu.bakery.example:8096/';
+
+const seed = $__bt<script>localStorage.setItem('cart', '["rye x2"]'); localStorage.setItem('theme', 'dark')</script><p id="r">saved</p>$__bt;
+
+const bridge = $__bt<script>
+const KEYS = ['cart', 'theme'], data = {};
+for (const k of KEYS) { const v = localStorage.getItem(k); if (v !== null) data[k] = v; }
+location.replace('$__{NEW}#move=' + encodeURIComponent(JSON.stringify(data)));
+</script>$__bt;
+
+const app = $__bt<p id="r"></p><script>
+const KEYS = ['cart', 'theme'], m = location.hash.match(/^#move=(.*)$/);
+if (m) {
+  try {
+    const data = JSON.parse(decodeURIComponent(m[1]));
+    for (const k of KEYS) if (typeof data[k] === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, data[k]);
+  } catch { /* رابط بايظ: كمّل من غير نقل */ }
+  history.replaceState(null, '', location.pathname);
+}
+document.getElementById('r').textContent = location.host + ' cart=' + localStorage.getItem('cart') + ' theme=' + localStorage.getItem('theme') + ' admin=' + localStorage.getItem('admin');
+</script>$__bt;
+
+createServer((req, res) => {
+  const host = req.headers.host.split(':')[0];
+  const html = body => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(body); };
+  if (host !== OLD) return html(app);
+  if (req.url === '/seed') return html(seed);       // الموقع القديم أيام ما كان شغال
+  if (mode !== 'bridge') { res.writeHead(+mode, { location: NEW }); return res.end(); }
+  html(bridge);
+}).listen(8096, '127.0.0.1', () => console.log('mode', mode));
+~~~
+
+~~~bash open.sh
+#!/usr/bin/env bash
+# open.sh <profile> <url> : يفتح الصفحة في Chrome من غير شاشة، ويطبع اللي في <p id="r">
+"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --user-data-dir="$(cygpath -w "$PWD/$1")" \
+  --host-resolver-rules="MAP *.example 127.0.0.1, MAP bakery.example 127.0.0.1" --virtual-time-budget=3000 --dump-dom "$2" 2>/dev/null | grep -o '<p id="r">[^<]*'
+~~~
+
+[[--host-resolver-rules]] بيقول لـ Chrome إن الاسمين دول على جهازك، من غير ما تلمس ملف [[hosts]]. (المسار ده لـ Chrome على ويندوز من Git Bash. على لينكس: [[google-chrome]] ومن غير [[cygpath]].)
+
+زائر قديم فتح الموقع وحفظ سلة ([[/seed]])، وبعدين رجع بعد التحويل:
+
+~~~text node server.mjs 301
+bash open.sh prof-301 http://bakery.example:8096/seed    saved
+bash open.sh prof-301 http://bakery.example:8096/        menu.bakery.example:8096 cart=null theme=null admin=null
+~~~
+
+~~~text node server.mjs bridge
+bash open.sh prof-bridge http://bakery.example:8096/seed    saved
+bash open.sh prof-bridge http://bakery.example:8096/        menu.bakery.example:8096 cart=["rye x2"] theme=dark admin=null
+~~~
+
+مع 301 المتصفح بيمشي على الجديد من غير ما يشغّل ولا سطر JavaScript من القديم، فمفيش فرصة تقرا السلة. **الكوبري** صفحة صغيرة على العنوان القديم بتقرا المفاتيح المعروفة، وتبعتهم في الرابط بعد [[#]] (الجزء ده مبيتبعتش للسيرفر)، والجديد بيستلمهم مرة واحدة ويمسحهم من شريط العنوان.
+
+**حاول تكسره:** أي حد يقدر يعمل رابط فيه [[#move=]] ويبعته لزائر. جرّبت:
+
+~~~text
+زائر عنده سلة، ورابط مزوّر     cart=["rye x2"] theme=dark admin=null
+زائر جديد، ورابط مزوّر         cart=hacked theme=null admin=null
+رابط مقطوع                     cart=null theme=null admin=null
+~~~
+
+- مفتاح برّه القايمة ([[admin]]) اترفض، وسلة موجودة متتكتبش فوقها.
+- بس الزائر الجديد خد [[hacked]]. يعني اللي جاي من الرابط **مدخلات من غريب**: افحص شكله قبل ما تحفظه (التمرين الرابع)، واعرضه بـ [[textContent]]، وعمرك ما تنقل بالطريقة دي توكن دخول ولا صلاحية.
+- الكوبري مؤقت. بعد شهرين تلاتة، لما أغلب الناس تكون عدّت، اقلبه 301. ومتعملش العكس: المتصفح **بيحفظ** الـ 301، فلو بدأت بيه وندمت، الزائر ده مش هيوصل للكوبري من نفس العنوان (التمرين التالت بيوريك).
+
+**ولو القديم كان بيشتغل أوفلاين** (service worker): هو كمان مربوط بالـ origin القديم، وممكن يفضل يعرض النسخة المحفوظة من غير ما يسأل السيرفر، فالزائر ميشوفش لا كوبري ولا 301. قبل التحويل انشر نسخة من [[sw.js]] بتشيل نفسها ([[registration.unregister()]]). الحتة دي من وثائق MDN، مش متجرّبة هنا.
+
+---
+
+## الخلاصة
+
+| الخطوة | الدليل إنها تمت |
+|---|---|
+| قريت الجدول | تعرف تقول كل سجل بيخدم مين |
+| خدت نسخة | [[before.txt]] مش فاضي، ومعاه Export |
+| إثبات الملكية | [[dig +short TXT]] فيه القديم والجديد |
+| الجديد شغال | [[curl --resolve]] قبل السجل |
+| القديم متلمسش | [[only-added.sh]] = [[nothing old was touched]] |
+| تحويل الناس | كوبري الأول، و 301 بعدين |`,
+          deep: {
+            why: R`أغلب وقعات النقل مش من الموقع الجديد، من سجل اتمسح في السكة لأن شكله «زيادة»، أو من إن محدش جرّب الجديد قبل ما الناس توصله. الـ subdomain بيخليك تعمل الاتنين براحتك: القديم شغال وانت بتجرّب.`,
+            how: R`سجل على [[menu]] وسجلات الجذر حاجتين منفصلتين في الـ zone، فإضافة واحد مبتلمسش التاني. و [[curl --resolve]] بيتخطى الـ DNS ويسيب الاسم في الطلب ([[Host]] و SNI)، فالاستضافة بترد كأن الاسم شغال. والمتصفح بيخزّن [[localStorage]] لكل origin لوحده، والـ 301 رد من غير صفحة، فمفيش كود من القديم بيشتغل.`,
+            when: R`نقل موقع لاستضافة تانية، أو نسخة جديدة جنب القديمة، أو متجر على [[shop.]] والمدونة على الجذر. ولو النقل للجذر نفسه على طول، شوف «نقل الدومين لسيرفر جديد» في تاب التشخيص.`,
+            mistakes: R`- تمسح SPF و null MX «عشان مفيش إيميل».
+- تعدّل سجل TXT الموجود بدل ما تضيف جنبه.
+- تكتب الدومين الأساسي في لوحة الاستضافة الجديدة بدل الـ subdomain (الدرس الجاي: اللوحة بتغيّر سجلات الموقع الشغال).
+- تفتح العنوان الجديد قبل ما تضيف السجل، فالـ resolver يحفظ «مش موجود».
+- تعمل 301 من أول يوم والموقع بيحفظ حاجة في المتصفح.
+- تصدّق اللي جاي في الرابط من غير فحص.`,
+          },
+          sol: R`سيرفر الدومين شاف [[menu]] على طول. [[127.0.0.2]] كان اتسأل قبل الإضافة فحفظ [[NXDOMAIN]] لـ ٦٠ ثانية (آخر رقم في SOA)، وفي المعمل كان فاضله ٥٩. بعد دقيقة طلّع الموقع الجديد. [[127.0.0.3]] محدش سأله قبلها فشافه من أول مرة.
+
+اتجرّب كله: BIND 9.18 و nginx و curl في [[alpine:3.20]] بـ [[--network none]]، وجزء المتصفح في Chrome من غير شاشة على ويندوز 11 (Node 24). شيل الـ service worker من الوثائق بس. الدومينات والعناوين مخترعة.`,
+          ref: [
+            { t: "RFC 7505: null MX", url: "https://www.rfc-editor.org/rfc/rfc7505" },
+            { t: "RFC 7208: Sender Policy Framework (SPF)", url: "https://www.rfc-editor.org/rfc/rfc7208" },
+            { t: "RFC 2308: Negative Caching of DNS Queries", url: "https://www.rfc-editor.org/rfc/rfc2308" },
+            { t: "curl manual: --resolve", url: "https://curl.se/docs/manpage.html" },
+            { t: "MDN: localStorage (one store per origin)", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" },
+            { t: "MDN: ServiceWorkerRegistration.unregister()", url: "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/unregister" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا واحكم:** زميلك فتح الجدول وقال: «الدومين مفيهوش إيميل، فهمسح [[MX 0 .]] و [[v=spf1 -all]] و [[_dmarc]]. و [[_oldhost-challenge]] خلاص الدومين متأكد من زمان». رد عليه في كل سجل بسطر.`, done: R`أربع ردود، وكل رد بيقول إيه اللي هيحصل بعد المسح، ومفيش سجل اتمسح.`, sol: R`إجابة نموذجية:
+
+~~~text
+MX 0 .              معناه «مبستقبلش إيميل». من غيره المرسل يجرّب يوصّل لعناوين A بتاعة الموقع، ويفضل يعيد
+v=spf1 -all         معناه «محدش يبعت باسمي». من غيره التزوير باسم المخبز أسهل
+_dmarc p=reject     بيقول للمستقبل يعمل إيه في المزوّر. من غيره كل واحد وتقديره
+_oldhost-challenge  الاستضافة القديمة ممكن تعيد التحقق في أي وقت، والموقع لسه شغال عليها
+~~~
+
+الغلطة الشائعة إنك تربط السجل بـ «بستخدمه ولا لأ». التلاتة الأوائل شغلهم إنهم يقولوا **لأ**. سجل الاستضافة القديمة بيتمسح آخر حاجة، بعد ما الموقع القديم نفسه يتقفل.` },
+            { lvl: 'تطبيق', t: R`**ابني وجرّب الفشل:** شغّل [[only-added.sh]] على نسختين تعملهم بإيدك: واحدة فيها إضافة بس، وواحدة عناوين الجذر التلاتة فيها اتبدلت بعنوان واحد. وجرّبه كمان على ملف فاضي. ليه الملف الفاضي لازم يبقى خطأ مش «تمام»؟`, done: R`تلات أكواد خروج مختلفة: 0 للإضافة، و 1 للتغيير، و 2 للملف الفاضي.`, sol: R`~~~bash
+{ grep -v ' A ' before.txt; echo 'bakery.example. IN A 198.51.100.40'; } | LC_ALL=C sort > broken.txt
+: > empty.txt
+for f in after.txt broken.txt empty.txt; do sh only-added.sh before.txt $f; echo "exit=$?"; done
+~~~
+
+~~~text الناتج
+added:
+  + bakery.example. IN TXT "new-host-verify=5b20e9"
+  + menu.bakery.example. IN CNAME sites.new-host.example.
+nothing old was touched
+exit=0
+added:
+  + bakery.example. IN A 198.51.100.40
+REMOVED OR CHANGED:
+  - bakery.example. IN A 203.0.113.11
+  - bakery.example. IN A 203.0.113.12
+  - bakery.example. IN A 203.0.113.13
+exit=1
+empty or missing snapshot
+exit=2
+~~~
+
+- [[comm -23]] = سطور في القديم ومش في الجديد: دي اللي ضاعت. و [[comm -13]] العكس: اللي زاد.
+- سجل قيمته اتغيّرت بيبان مرتين: القديم في «اتشال» والجديد في «زاد». مفيش حالة اسمها «اتعدّل» في الـ DNS.
+- الملف الفاضي معناه إن [[dig]] ملقاش السيرفر، مش إن السجلات سليمة. لو الفحص قال «تمام» على ملف فاضي يبقى أخطر من مفيش فحص. و [[[ -s ]]] بتتأكد إن الملف موجود وفيه حاجة.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** صاحب المخبز بيقول «من ساعة ما نقلنا، الناس بتشتكي إن السلة فضيت». الإعداد: [[node server.mjs 301]]. اعمل الشكوى عندك بـ [[open.sh]]، وصلّحها، واثبت إنها اتصلحت **بنفس الزائر** (نفس الـ profile).`, done: R`سطر فيه [[cart=null]] قبل، وسطر فيه [[cart=["rye x2"]]] بعد، بخطوة [[/seed]] قبل كل واحد.`, sol: R`أول محاولة: وقّف سيرفر الـ 301 وشغّل الكوبري، والزائر نفسه يفتح نفس العنوان:
+
+~~~bash
+node server.mjs 301                                  # ترمنال تاني، وبعد أول أمرين وقّفه (Ctrl+C) وشغّل bridge
+bash open.sh v1 http://bakery.example:8096/seed
+bash open.sh v1 http://bakery.example:8096/
+# هنا السيرفر بقى node server.mjs bridge
+bash open.sh v1 http://bakery.example:8096/
+bash open.sh v1 "http://bakery.example:8096/?moved"
+~~~
+
+~~~text الناتج
+<p id="r">saved
+<p id="r">menu.bakery.example:8096 cart=null theme=null admin=null
+<p id="r">menu.bakery.example:8096 cart=null theme=null admin=null
+<p id="r">menu.bakery.example:8096 cart=["rye x2"] theme=dark admin=null
+~~~
+
+السطر التالت هو المفاجأة: الكوبري شغال والزائر لسه [[null]]. الـ 301 معناه «نقل **دايم**»، فالمتصفح **حفظه** ومبقاش يسأل العنوان القديم خالص. السطر الرابع عنوان مختلف على نفس الموقع القديم ([[?moved]])، مش محفوظ، فوصل للكوبري والسلة رجعت: هي متمسحتش، الطريق ليها هو اللي كان مقفول.
+
+- **للي اشتكى:** ابعتله رابط على الموقع القديم بعنوان متفتحش قبل كده.
+- **للي جاي:** نفس التجربة بـ [[node server.mjs 302]] (نقل **مؤقت**) الزائر وصل للكوبري من نفس العنوان عادي. يبقى جرّب بـ 302 أو بالكوبري، و 301 آخر خطوة لما تبقى متأكد.
+- الغلطة الشائعة: تصلّح السيرفر وتجرّب من متصفح جديد، يشتغل، وتقول «اتحلت».` },
+            { lvl: 'تحدي', t: R`**اقفل الثغرة:** زائر جديد فتح رابط مزوّر فسلته بقت [[hacked]]. اكتب [[importMoved(hash, store)]] في [[import.js]]: بتقبل [[theme]] لو [[dark]] أو [[light]] بس، و [[cart]] لو JSON فيه list نصوص (٥٠ عنصر بالكتير، و ٨٠ حرف للعنصر)، ومتكتبش فوق الموجود، ومتقعش على رابط مقطوع ولا [[#move=null]]. وقول: إيه اللي **لسه** ممكن يعدّي؟`, done: R`٨ حالات متجرّبة، ومفيش واحدة وقّعت الدالة، وكتبت الحالة اللي لسه بتعدّي.`, sol: R`~~~js import.js
+const RULES = {
+  theme: v => v === 'dark' || v === 'light',
+  cart: v => {
+    try { const a = JSON.parse(v); return Array.isArray(a) && a.length <= 50 && a.every(x => typeof x === 'string' && x.length <= 80); }
+    catch { return false; }
+  }
+};
+function importMoved(hash, store) {
+  const m = /^#move=(.*)$/.exec(hash);
+  if (!m) return [];
+  let data;
+  try { data = JSON.parse(decodeURIComponent(m[1])); } catch { return []; }
+  if (data === null || typeof data !== 'object') return [];
+  const taken = [];
+  for (const k of Object.keys(RULES)) {
+    if (typeof data[k] === 'string' && RULES[k](data[k]) && store.getItem(k) === null) { store.setItem(k, data[k]); taken.push(k); }
+  }
+  return taken;
+}
+~~~
+
+~~~js import-test.mjs
+import { readFileSync } from 'node:fs';
+const importMoved = new Function(readFileSync('import.js', 'utf8') + '; return importMoved')();
+const store = (init = {}) => { const m = new Map(Object.entries(init)); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, v), all: () => JSON.stringify([...m]) }; };
+const link = d => '#move=' + encodeURIComponent(JSON.stringify(d));
+const cases = [
+  ['real visitor', link({ cart: '["rye x2"]', theme: 'dark' }), {}],
+  ['cart is not a list', link({ cart: 'hacked', theme: 'pink' }), {}],
+  ['unknown key', link({ admin: 'yes' }), {}],
+  ['already has a cart', link({ cart: '["other"]' }), { cart: '["mine"]' }],
+  ['null body', '#move=null', {}],
+  ['broken link', '#move=%7Bbro', {}],
+  ['bad percent', '#move=%', {}],
+  ['forged but well formed', link({ cart: '["100 cakes"]' }), {}],
+];
+for (const [name, hash, init] of cases) { const s = store(init); console.log(name.padEnd(24), JSON.stringify(importMoved(hash, s)).padEnd(18), s.all()); }
+~~~
+
+~~~text node import-test.mjs
+real visitor             ["theme","cart"]   [["theme","dark"],["cart","[\"rye x2\"]"]]
+cart is not a list       []                 []
+unknown key              []                 []
+already has a cart       []                 [["cart","[\"mine\"]"]]
+null body                []                 []
+broken link              []                 []
+bad percent              []                 []
+forged but well formed   ["cart"]           [["cart","[\"100 cakes\"]"]]
+~~~
+
+- [[data === null]]: [[JSON.parse('null')]] بينجح ويرجّع [[null]]، والسطر اللي بعده كان هيقع.
+- [[decodeURIComponent('%')]] بيرمي خطأ، فهو جوه الـ [[try]].
+- **اللي لسه بيعدّي:** سلة مزوّرة شكلها سليم. الفحص بيقول «الشكل صح» مش «من مين». عشان كده مبننقلش بالطريقة دي غير حاجة الزائر يشوفها ويقدر يغيّرها، والسعر والطلب بيتحسبوا على السيرفر.
+- لو جاوبت «كده آمن تمامًا» يبقى فوّت السؤال.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > only-added.sh <<'EOF'
+#!/bin/sh
+# only-added.sh <before> <after> : ينجح لو كل سجل قديم لسه موجود زي ما هو
+export LC_ALL=C
+[ -s "$1" ] && [ -s "$2" ] || { echo "empty or missing snapshot" >&2; exit 2; }
+echo "added:";   comm -13 "$1" "$2" | sed 's/^/  + /'
+gone=$(comm -23 "$1" "$2")
+[ -z "$gone" ] && { echo "nothing old was touched"; exit 0; }
+echo "REMOVED OR CHANGED:"; printf '%s\n' "$gone" | sed 's/^/  - /'; exit 1
+EOF
+cat > before.txt <<'EOF'
+bakery.example. IN A 203.0.113.11
+bakery.example. IN TXT "v=spf1 -all"
+EOF
+{ cat before.txt; echo 'menu.bakery.example. IN CNAME sites.new-host.example.'; } | LC_ALL=C sort > after.txt
+sed 's/203.0.113.11/198.51.100.40/' before.txt > broken.txt
+: > empty.txt
+for f in after broken empty; do sh only-added.sh before.txt $f.txt 2>&1; echo "$f exit=$?"; done`, expect: [R`+ menu.bakery.example. IN CNAME sites.new-host.example.`, R`nothing old was touched`, R`after exit=0`, R`- bakery.example. IN A 203.0.113.11`, R`broken exit=1`, R`empty exit=2`] },
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`node`, run: R`const RULES = {
+  theme: v => v === 'dark' || v === 'light',
+  cart: v => {
+    try { const a = JSON.parse(v); return Array.isArray(a) && a.length <= 50 && a.every(x => typeof x === 'string' && x.length <= 80); }
+    catch { return false; }
+  }
+};
+function importMoved(hash, store) {
+  const m = /^#move=(.*)$/.exec(hash);
+  if (!m) return [];
+  let data;
+  try { data = JSON.parse(decodeURIComponent(m[1])); } catch { return []; }
+  if (data === null || typeof data !== 'object') return [];
+  const taken = [];
+  for (const k of Object.keys(RULES)) {
+    if (typeof data[k] === 'string' && RULES[k](data[k]) && store.getItem(k) === null) { store.setItem(k, data[k]); taken.push(k); }
+  }
+  return taken;
+}
+const store = o => ({ getItem: k => o[k] ?? null, setItem: (k, v) => { o[k] = v; } });
+const link = d => '#move=' + encodeURIComponent(JSON.stringify(d));
+const a = {}; importMoved(link({ cart: '["rye x2"]', theme: 'dark', admin: 'yes' }), store(a)); console.log('real', JSON.stringify(a));
+const b = {}; importMoved(link({ cart: 'hacked' }), store(b)); importMoved('#move=null', store(b)); importMoved('#move=%', store(b)); console.log('bad', JSON.stringify(b));`, expect: [R`real {"theme":"dark","cart":"[\"rye x2\"]"}`, R`bad {}`] },
+          ],
+        },
+        {
+          cmd: "اللوحة غيّرت الـ DNS لوحدها",
+          title: "ضفت الدومين الأساسي في لوحة استضافة جديدة، فالموقع الشغال بقى «قريبًا» عند ناس وناس لأ: اثبت إن المشكلة DNS مش ملفات، وارجع بترتيب، وراقب بشرط صح",
+          learn: R`تفسّر «شغال عندي ومش شغال عندك» من الـ TTL، وتقارن الـ DNS دلوقتي بنسخة محفوظة، وتجرّب العنوان القديم والجديد كل واحد لوحده بـ [[curl --resolve]]، وترجع السجلات بخطة مكتوبة وبالترتيب، وتكتب مراقبة مبتنذرش على الفاضي ومبتسكتش وهي عامية.`,
+          out: R`العناوين القديمة بترد [[200]] بالموقع، والجديد بيرد [[200]] بـ [[Coming soon]]: الملفات سليمة. وبعد [[plan.sh]]: [[same as before.txt]]. والمراقبة: [[ok 2 address(es)]] على نص القايمة، و [[ALERT]] على عنوان غريب، و [[exit=2]] لما متشوفش حاجة.`,
+          desc: R`المخبز اللي في الدرس اللي فات: [[menu.bakery.example]] شغال على الاستضافة الجديدة. حد دخل لوحتها وضاف **الدومين الأساسي** كمان «عشان يبقى موجود». اللوحة قالت [[Domain connected successfully]]. بعد شوية: عميل بيقول الموقع مكتوب عليه «قريبًا»، وصاحب المحل فاتحه قدامه وشغال.
+الفحص بالترتيب:
+1. اسأل كذا سيرفر: سيرفر الدومين نفسه، وكذا resolver. الإجابات مختلفة = سجل اتغيّر من قريب.
+2. قارن السجلات دلوقتي بالنسخة اللي خدتها قبل أي تعديل.
+3. جرّب كل عنوان لوحده بـ [[curl --resolve]]: القديم سليم = المشكلة DNS بس.
+**السبب:** اللوحة أول ما تتأكد إن الدومين بتاعك بتبدّل سجلات الموقع بسجلاتها هي.
+**الرجوع:** امسح بتاعها، ورجّع القديم واحد واحد، وبعده [[www]]، وراقب لحد ما الكل يشوفه.`,
+          example: R`for s in 127.0.0.1 127.0.0.2 127.0.0.3; do echo "== $s"; dig @$s +noall +answer bakery.example A; done
+sh snap.sh < names.txt > now.txt; diff before.txt now.txt
+curl -s --resolve bakery.example:80:203.0.113.11 http://bakery.example/
+curl -s --resolve bakery.example:80:198.51.100.40 http://bakery.example/
+sh plan.sh before.txt now.txt
+sh plan.sh before.txt now.txt | sh
+sh watch.sh bakery.example "203.0.113.11 203.0.113.12 203.0.113.13" 127.0.0.3 3 5`,
+          lines: [
+            R`نفس السؤال لسيرفر الدومين ([[127.0.0.1]]) واتنين resolver. الرقم اللي قبل [[IN]] هو الـ TTL: كام ثانية فاضلة والإجابة محفوظة.`,
+            R`نسخة من السجلات دلوقتي، والفرق بينها وبين نسخة ما قبل المشكلة.`,
+            R`افتح الموقع على العنوان **القديم** غصب عن الـ DNS.`,
+            R`ونفس الطلب على العنوان **الجديد**.`,
+            R`خطة الرجوع: أوامر مطبوعة، لسه متنفذتش. اقراها.`,
+            R`نفس الخطة، والمرة دي بتتنفّذ.`,
+            R`راقب من resolver: أي عنوان برّه القايمة ٣ مرات ورا بعض = إنذار. كل ٥ ثواني.`,
+          ],
+          try: R`في المعمل شغّل [[sh panel-attach.sh]]، وعلى طول اسأل التلات سيرفرات. مين لسه بيقول القديم، وفاضله كام ثانية؟ استنى المدة دي بالظبط واسأل تاني.`,
+          pre: ["net/انقل لـ subdomain والقديم شغال", { to: "diag/نقل الدومين لسيرفر جديد", why: R`الـ TTL والكاش بالأرقام` }],
+          teach: R`المعمل هو نفس container الدرس اللي فات ([[Dockerfile]] و [[up.sh]] و [[zone.sh]] و [[snap.sh]] و [[names.txt]]). شغّله، وضيف سجل [[menu]] وسجل [[new-host-verify]] زي هناك، وخد النسخة: [[sh snap.sh < names.txt > before.txt]].
+
+ودي اللوحة اللي «بتساعد»:
+
+~~~sh panel-attach.sh
+#!/bin/sh
+# اللي لوحة الاستضافة الجديدة عملته لوحدها أول ما اتأكدت إن bakery.example بتاعك
+{ sh zone.sh del bakery.example A
+  sh zone.sh add bakery.example A 198.51.100.40
+  sh zone.sh del www.bakery.example CNAME
+  sh zone.sh add www.bakery.example CNAME sites.new-host.example.
+} > /dev/null
+echo "Domain connected successfully"
+~~~
+
+---
+
+## ١. ليه ناس شايفة وناس لأ؟
+
+~~~text for s in 127.0.0.1 127.0.0.2 127.0.0.3; do ...; done
+== 127.0.0.1
+bakery.example.		120	IN	A	198.51.100.40
+== 127.0.0.2
+bakery.example.		20	IN	A	203.0.113.13
+bakery.example.		20	IN	A	203.0.113.12
+bakery.example.		20	IN	A	203.0.113.11
+== 127.0.0.3
+bakery.example.		120	IN	A	198.51.100.40
+~~~
+
+- [[127.0.0.1]] سيرفر الدومين: دي **الحقيقة** دلوقتي، وهي عنوان غريب.
+- [[127.0.0.2]] حد سأله قبل التغيير، فحافظ القديم وفاضله ٢٠ ثانية. اللي بيسأله شايف الموقع سليم، **لسه**.
+- [[127.0.0.3]] سأل بعد التغيير، فخد الجديد.
+
+يعني «شغال عندي» مش دليل على حاجة. وبعد ما الـ ٢٠ ثانية خلصوا، [[127.0.0.2]] كمان بقى على [[198.51.100.40]]: المشكلة بتوسع لوحدها وانت بتفكر.
+
+---
+
+## ٢. إيه اللي اتغيّر بالظبط؟
+
+~~~text diff before.txt now.txt
+-bakery.example. IN A 203.0.113.11
+-bakery.example. IN A 203.0.113.12
+-bakery.example. IN A 203.0.113.13
++bakery.example. IN A 198.51.100.40
+-www.bakery.example. IN CNAME bakery.old-host.example.
++www.bakery.example. IN CNAME sites.new-host.example.
+~~~
+
+([[diff]] بتاع Alpine بيطبع معاهم كام سطر زي ما هما حواليهم، شلتهم هنا.) من غير النسخة كنت هتعرف إن فيه عنوان غريب، ومتعرفش القديم كان إيه، ولا إن [[www]] اتغيّر هو كمان.
+
+---
+
+## ٣. الملفات ولا الـ DNS؟ جرّب كل عنوان لوحده
+
+~~~sh
+for ip in 203.0.113.11 203.0.113.12 203.0.113.13 198.51.100.40; do
+  printf '%s  ' $ip
+  curl -s --resolve bakery.example:80:$ip -w '%{http_code}\n' http://bakery.example/ | tr '\n' ' '; echo
+done
+~~~
+
+~~~text
+203.0.113.11  <h1>Bakery: today's bread</h1> 200
+203.0.113.12  <h1>Bakery: today's bread</h1> 200
+203.0.113.13  <h1>Bakery: today's bread</h1> 200
+198.51.100.40  <h1>Coming soon</h1> 200
+~~~
+
+القديم سليم على التلات عناوين. متلمسش الملفات، ومتعملش deploy، ومترجّعش باك أب. ولاحظ إن الاتنين [[200]]: مراقبة بتبص على الكود بس كانت هتقول «تمام».
+
+في الحقيقة هتكتب [[:443:]] و [[https://]]. والاستضافة الجديدة غالبًا هتقول غلط في الشهادة، وده برضه دليل إنك على المكان الغلط.
+
+---
+
+## ٤. السبب: A و CNAME و ALIAS
+
+اللوحة عايزة الجذر يشاور على **اسم** (الـ CDN بتاعها) مش على رقم. الطريقة المعتادة [[CNAME]]، بس الجذر مينفعش عليه:
+
+~~~text named-checkzone (zone فيها CNAME على @)
+dns_master_load: /tmp/z:11: bakery.example: CNAME and other data
+zone bakery.example/IN: loading from master file /tmp/z failed: CNAME and other data
+zone bakery.example/IN: not loaded due to errors.
+~~~
+
+الـ [[CNAME]] معناه «الاسم ده مجرد اسم تاني لـ …»، فمينفعش يبقى جنبه أي سجل، والجذر لازم عليه [[SOA]] و [[NS]].
+
+| السجل | بيقول | على الجذر؟ |
+|---|---|---|
+| [[A]] | العنوان ده | أيوه، وممكن كذا واحد |
+| [[CNAME]] | شوف الاسم ده | لأ، ممنوع |
+| [[ALIAS]] / [[ANAME]] / flattening | السيرفر نفسه بيروح يشوف الاسم ويرد بـ [[A]] | أيوه، بس دي ميزة عند شركة الـ DNS مش نوع سجل حقيقي |
+
+عشان كده من برّه مش هتشوف كلمة ALIAS خالص: هتشوف [[A]] بعنوان متعرفوش. في المعمل BIND مفيهوش ALIAS، فقلّدنا **نتيجته** بسجل A. وشرح flattening من وثائق Cloudflare.
+
+---
+
+## ٥. الرجوع: خطة مطبوعة قبل أي مسح
+
+~~~sh plan.sh
+#!/bin/sh
+# plan.sh <before> <now> : يطبع أوامر الرجوع (ومينفّذش): لكل اسم ونوع، المسح الأول وبعده الإضافة
+export LC_ALL=C
+[ -s "$1" ] && [ -s "$2" ] || { echo "empty or missing snapshot" >&2; exit 2; }
+{ comm -13 "$1" "$2" | sed 's/^/1 del /'; comm -23 "$1" "$2" | sed 's/^/2 add /'; } |
+awk '{ order=$1; op=$2; name=$3; type=$5; $1=$2=$3=$4=$5=""; sub(/^ +/, "")
+       gsub(/\047/, "\047\"\047\"\047")
+       print name, type, order "\t" "sh zone.sh " op " " name " " type " \047" $0 "\047" }' |
+sort | cut -f2
+~~~
+
+~~~text sh plan.sh before.txt now.txt
+sh zone.sh del bakery.example. A '198.51.100.40'
+sh zone.sh add bakery.example. A '203.0.113.11'
+sh zone.sh add bakery.example. A '203.0.113.12'
+sh zone.sh add bakery.example. A '203.0.113.13'
+sh zone.sh del www.bakery.example. CNAME 'sites.new-host.example.'
+sh zone.sh add www.bakery.example. CNAME 'bakery.old-host.example.'
+~~~
+
+- [[comm -13]] = الموجود دلوقتي ومكانش موجود: يتمسح. و [[comm -23]] = كان موجود وراح: يرجع.
+- [[awk]] بيرتّب عشان كل اسم مسحه ييجي قبل إضافته، و [[\047]] هي علامة [[']]. وسطر [[gsub]] بيأمّن القيمة اللي جواها [[']] (سجل TXT زي [[it's ours]])، لأن الناتج ده هيتنفّذ في shell: من غيره العلامة بتقفل النص بدري والباقي بيتقري كأنه أمر.
+- السكربت **بيطبع بس**. اقرا الخطة: لو حد ضاف سجل سليم بعد النسخة، هيبان هنا كـ [[del]]، وانت اللي تقرر.
+
+وفي لوحة حقيقية هتعمل نفس السطور بإيدك. تلات حاجات تاخد بالك منها:
+
+1. **سجل ALIAS بتاع اللوحة يتمسح الأول.** أغلب اللوحات مبتقبلش [[A]] جنبه.
+2. **وانت بتضيف العنوان التاني اللوحة ممكن تسأل: «استبدل الموجود» ولا «ضيف جنبه»؟** الصح **جنبه**. جرّبت «استبدل» في المعمل (مسح قبل كل إضافة):
+
+~~~text
+add: bakery.example A 203.0.113.11
+add: bakery.example A 203.0.113.12
+add: bakery.example A 203.0.113.13
+/lab # dig @127.0.0.1 +short bakery.example A
+203.0.113.13
+~~~
+
+   تلات رسايل نجاح، وعنوان واحد بس في الآخر.
+3. **خلّي القيم جاهزة قبل ما تمسح.** بين المسح وأول إضافة الاسم فاضي، وأي resolver يسأل في اللحظة دي بيحفظ «مفيش عنوان». في المعمل [[127.0.0.3]] سأل في الفجوة، وبعد ما ضفت عنوانين كان لسه بيقول مفيش، وفاضله ٥٨ ثانية (آخر رقم في SOA).
+
+بعد التنفيذ: [[sh snap.sh < names.txt | diff before.txt - && echo "same as before.txt"]] طبعت [[same as before.txt]].
+
+---
+
+## ٦. راقب، بس بشرط صح
+
+عايز حاجة تقولك «رجع» و «اتغيّر تاني». أول محاولتين بيطلعوا دايمًا غلط:
+
+**أ) [[grep]] على ناتج [[nslookup]]:**
+
+~~~text nslookup bakery.example 127.0.0.2   (والموقع سليم)
+Server:		127.0.0.2
+Address:	127.0.0.2#53
+
+Non-authoritative answer:
+Name:	bakery.example
+Address: 203.0.113.11
+...
+$ nslookup bakery.example 127.0.0.2 | grep Address | grep -vc '203\.0\.113\.1[123]'
+1
+~~~
+
+«فيه عنوان غريب»! ده عنوان **السيرفر اللي بتسأله**، مكتوب في أول الناتج. لازم مصدر فيه الإجابة بس: [[dig +noall +answer]]، أو على ويندوز [[Resolve-DnsName]] (بيرجّع objects)، أو DNS على HTTPS اللي بيرد JSON (من وثائق جوجل: [[https://dns.google/resolve?name=...&type=A]]، والعناوين في [[Answer[].data]]).
+
+**ب) «لازم القايمة تساوي القديمة بالظبط»:**
+
+~~~text
+got: 203.0.113.11 203.0.113.12
+ALERT not equal
+~~~
+
+إنذار كداب: [[127.0.0.3]] سأل وانا لسه مضيف اتنين من التلاتة، فحفظ القايمة الناقصة لحد ما الـ TTL يخلص. الاتنين سليمين. السؤال الصح مش «هل هي هي؟»، السؤال «هل فيها **غريب**؟».
+
+~~~sh watch.sh
+#!/bin/sh
+# watch.sh <name> "<ip> <ip> ..." [server] [strikes] [seconds]
+# يقف بكود 1 لو ظهر عنوان مش من القايمة (أو الاسم فضي) كذا مرة ورا بعض
+name=$1; good=" $2 "; server=$__{3:-1.1.1.1}; strikes=$__{4:-3}; every=$__{5:-5}; bad=0; blind=0
+while :; do
+  reply=$(dig @"$server" +time=2 +tries=1 +noall +comments +answer "$name" A)
+  status=$(printf '%s\n' "$reply" | sed -n 's/.*status: \([A-Z]*\),.*/\1/p')
+  ips=$(printf '%s\n' "$reply" | awk '$4 == "A" { print $5 }')
+  strange=
+  for ip in $ips; do case $good in *" $ip "*) ;; *) strange="$strange $ip";; esac; done
+  case $status in
+    NOERROR|NXDOMAIN)
+      blind=0
+      if [ -n "$strange" ]; then bad=$((bad + 1)); say="STRANGE$strange ($bad/$strikes)"
+      elif [ -z "$ips" ]; then bad=$((bad + 1)); say="EMPTY $status ($bad/$strikes)"
+      else bad=0; say="ok $(echo $ips | wc -w) address(es)"; fi ;;
+    *) blind=$((blind + 1)); say="BLIND no usable reply: $__{status:-timeout} ($blind)" ;;
+  esac
+  echo "$(date +%T) $say"
+  [ "$bad" -ge "$strikes" ] && { echo "ALERT $name changed"; exit 1; }
+  [ "$blind" -ge "$strikes" ] && { echo "ALERT cannot see $name"; exit 2; }
+  sleep "$every"
+done
+~~~
+
+| الحالة | السكربت بيقول | ليه |
+|---|---|---|
+| كل العناوين من القايمة، حتى لو ناقصة | [[ok]] | قايمة متخزنة نصها |
+| فيها عنوان برّه القايمة | [[STRANGE]] | ولو جنبه عناوين سليمة: جزء من الزوار بيروح غلط |
+| رد سليم من غير عناوين، أو [[NXDOMAIN]] | [[EMPTY]] | الموقع واقع عند الناس |
+| السيرفر مردش، أو [[SERVFAIL]] | [[BLIND]] وفي الآخر [[exit 2]] | مش عارف مش زي تمام |
+| ٣ مرات ورا بعض | [[ALERT]] | مرة واحدة ممكن تبقى لخبطة شبكة |
+
+~~~text
+/lab # sh watch.sh bakery.example "203.0.113.11 203.0.113.12 203.0.113.13" 127.0.0.3 3 2     (بعد الرجوع)
+14:49:54 ok 2 address(es)
+14:49:56 ok 2 address(es)
+/lab # sh watch.sh ... 127.0.0.1 2 1      (عنوان غريب جنب التلاتة)
+14:51:57 STRANGE 198.51.100.40 (1/2)
+14:51:58 STRANGE 198.51.100.40 (2/2)
+ALERT bakery.example changed
+/lab # sh watch.sh ... 127.0.0.9 2 1      (مفيش سيرفر هنا أصلًا)
+14:51:56 BLIND no usable reply: timeout (1)
+14:51:57 BLIND no usable reply: timeout (2)
+ALERT cannot see bakery.example
+~~~
+
+**لسه فيها إيه؟** لو سألت resolver بيرد مرة قديم ومرة جديد، عدّاد «ورا بعض» بيتصفّر كل مرة ومش هينذر. عشان كده شغّل نسختين: واحدة على سيرفر الدومين (بيقول الحقيقة فورًا)، وواحدة على resolver عام (بيقول الناس شايفة إيه).
+
+---
+
+## ٧. متتكررش
+
+- في لوحة الاستضافة اكتب **الـ subdomain** ([[menu.bakery.example]])، مش الدومين الأساسي، إلا لو ناوي تنقله فعلًا.
+- قبل ما تدّي أي لوحة صلاحية على الـ DNS، أو تدوس Connect domain: [[snap.sh]] و Export.
+- قبلها بيوم نزّل الـ TTL (مثلًا [[300]])، فأي غلطة عمرها خمس دقايق مش يوم.
+- شغّل [[watch.sh]] **قبل** ما تدوس الزرار، مش بعد ما عميل يتصل.
+
+| البديل اللي اترفض | ليه |
+|---|---|
+| ترفع ملفات الموقع على الاستضافة الجديدة بسرعة | بيخبّي المشكلة، وبيخليك على نسختين |
+| ترجّع باك أب للموقع | الملفات متلمستش أصلًا |
+| تقول للناس «امسحوا الكاش» | الكاش عند الـ resolver مش في جهازهم |
+| تشيل الدومين من اللوحة الجديدة وبس | مش مضمون إنها ترجّع سجلاتك، هي متعرفش كانت إيه |`,
+          deep: {
+            why: R`لوحات الاستضافة بتفترض إنك لما بتضيف دومين عايزه يشتغل عندها **دلوقتي**، فبتعدّل الـ DNS لوحدها لو ليها صلاحية. وده بيحصل في ثانية ومن غير سؤال واضح، والرجوع محتاج معلومة مش عند حد غيرك: كانت إيه قبلها.`,
+            how: R`سيرفر الدومين بيتغيّر فورًا، والـ resolvers كل واحد ماسك آخر إجابة لحد ما الـ TTL بتاعه يخلص. فالعطل بيظهر عند الناس بالتدريج، والإصلاح كمان. و «القايمة» في الـ DNS بتتحفظ كلها مع بعض (RRset)، فاللي سأل في نص الإصلاح بيحفظ نص قايمة.`,
+            when: R`«الموقع اتغيّر لوحده»، أو «شغال عندي»، أو صفحة parking أو «قريبًا» ظهرت فجأة، أو بعد ربط دومين بأي خدمة (متجر جاهز، صفحة هبوط، بريد).`,
+            mistakes: R`- تصدّق متصفحك: هو بيسأل resolver واحد.
+- تبدأ بالملفات والـ deploy.
+- ترجع من الذاكرة من غير نسخة، فتنسى [[www]].
+- «استبدل» بدل «ضيف جنبه».
+- مراقبة بـ [[grep]] على ناتج فيه كلام تاني.
+- مراقبة بتعتبر «مفيش رد» يبقى تمام.`,
+          },
+          sol: R`على طول بعد [[panel-attach.sh]]: سيرفر الدومين و [[127.0.0.3]] على [[198.51.100.40]]، و [[127.0.0.2]] لسه على القديم وفاضله ٢٠ ثانية (كان اتسأل قبلها بشوية والـ TTL ١٢٠). بعد ما خلصوا بقى على الجديد هو كمان.
+
+اتجرّب: BIND 9.18 و nginx و curl في [[alpine:3.20]] من غير شبكة. الـ ALIAS متقلّد بسجل A، والـ JSON بتاع جوجل و flattening من الوثائق. الدومينات والعناوين والرسالة بتاعة اللوحة مخترعة.`,
+          ref: [
+            { t: "RFC 1912, 2.4: CNAME records (no other data beside them)", url: "https://www.rfc-editor.org/rfc/rfc1912#section-2.4" },
+            { t: "Cloudflare: CNAME flattening", url: "https://developers.cloudflare.com/dns/cname-flattening/" },
+            { t: "RFC 2308: Negative Caching of DNS Queries", url: "https://www.rfc-editor.org/rfc/rfc2308" },
+            { t: "Google Public DNS: JSON API for DNS over HTTPS", url: "https://developers.google.com/speed/public-dns/docs/doh/json" },
+            { t: "curl manual: --resolve", url: "https://curl.se/docs/manpage.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**اقرا واحكم:** السجل اتصلّح الساعة 3:00، والـ TTL ساعتين (7200). عند 3:10 عميل بيقول «لسه قريبًا»، وانت شايف الموقع سليم. (أ) الإصلاح فشل؟ (ب) إمتى تبدأ تقلق؟ (ج) إيه الأمر الواحد اللي بيفرّق بين «لسه محفوظ» و «السجل نفسه غلط»؟`, done: R`جاوبت على التلاتة، والأمر بيسأل سيرفر الدومين نفسه مش resolver.`, sol: R`~~~text
+(أ) لأ. الـ resolver بتاعه سأل قبل 3:00، وحافظ الإجابة الغلط لحد ما الـ TTL يخلص
+(ب) بعد 5:00. لو سأل 2:59 هيفضل محتفظ بيها لحد 4:59
+(ج) dig @<سيرفر الدومين> +short bakery.example A
+~~~
+
+لو سيرفر الدومين بيقول العناوين الصح، مفيش حاجة تتعمل غير الانتظار. لو بيقول الغريب، يبقى السجل نفسه غلط والانتظار مش هيصلّحه. الغلطة الشائعة: تعدّل السجل تاني «يمكن يتحرك»، فتخلّي اللي كان هيتصلّح لوحده يحفظ حاجة جديدة.` },
+            { lvl: 'تطبيق', t: R`**اختبر المراقبة من غير DNS:** اعمل [[dig]] مزيّف بيرد من ملف، بحيث تجرّب ٩ ردود في ثانيتين: قايمة كاملة، ونصها، وعنوان غريب مرة واحدة، و timeout، وغريب جنب سليم، و [[NXDOMAIN]]. توقّع كل سطر قبل ما تشغّل.`, done: R`التوقع مكتوب، والناتج فيه [[ALERT]] مرة واحدة بس، بعد ٣ ورا بعض، مش قبلها.`, sol: R`~~~sh dig
+#!/bin/sh
+# dig مزيّف: كل نداء بيطبع السطر اللي عليه الدور من replies.txt (كل رد: status وبعده العناوين)
+n=$(($(cat n 2>/dev/null || echo 0) + 1)); echo $n > n
+set -- $(sed -n "$__{n}p" replies.txt)
+[ "$1" = TIMEOUT ] && { echo ";; no servers could be reached"; exit 9; }
+echo ";; ->>HEADER<<- opcode: QUERY, status: $1, id: 1"; shift
+for ip in "$@"; do echo "bakery.example. 120 IN A $ip"; done
+~~~
+
+~~~text replies.txt
+NOERROR 203.0.113.11 203.0.113.12 203.0.113.13
+NOERROR 203.0.113.12 203.0.113.11
+NOERROR 198.51.100.40
+NOERROR 203.0.113.11 203.0.113.12 203.0.113.13
+TIMEOUT
+NOERROR 203.0.113.13
+NOERROR 203.0.113.11 198.51.100.40
+NOERROR 198.51.100.40
+NXDOMAIN
+~~~
+
+~~~bash
+chmod +x dig; rm -f n
+PATH="$PWD:$PATH" sh watch.sh bakery.example "203.0.113.11 203.0.113.12 203.0.113.13" fake 3 0; echo "exit=$?"
+~~~
+
+~~~text الناتج
+16:59:13 ok 3 address(es)
+16:59:13 ok 2 address(es)
+16:59:14 STRANGE 198.51.100.40 (1/3)
+16:59:14 ok 3 address(es)
+16:59:15 BLIND no usable reply: timeout (1)
+16:59:15 ok 1 address(es)
+16:59:15 STRANGE 198.51.100.40 (1/3)
+16:59:16 STRANGE 198.51.100.40 (2/3)
+16:59:16 EMPTY NXDOMAIN (3/3)
+ALERT bakery.example changed
+exit=1
+~~~
+
+- [[PATH="$PWD:$PATH"]] للأمر ده بس: الـ shell بيلاقي [[dig]] بتاعك قبل الحقيقي. نفس الحيلة تنفع لأي أداة خارجية في أي سكربت.
+- السطر التالت غريب **مرة واحدة** ورجع: مفيش إنذار. و [[EMPTY]] بيكمّل على عدّاد [[STRANGE]] لأن الاتنين «الناس مش واصلة للموقع».
+- الغلطة الشائعة: تختبر المراقبة على الحالة السليمة بس، وتعرف إنها مبتنذرش يوم ما تحتاجها.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** المراقبة دي بتنذر كل ٥ ثواني والموقع سليم: [[nslookup bakery.example 127.0.0.2 | grep Address | grep -v 203.0.113 && echo ALERT]]. قول مين السطر اللي بيشغّلها، وصلّحها بأمر واحد بـ [[dig]]، وجرّبها على حالة سليمة وحالة بايظة.`, done: R`على السليم مفيش [[ALERT]]، وبعد [[panel-attach.sh]] فيه.`, sol: R`اللي بيشغّلها [[Address: 127.0.0.2#53]]، عنوان السيرفر اللي بتسأله، مش عنوان الموقع.
+
+~~~sh
+dig @127.0.0.2 +noall +answer bakery.example A | awk '$4=="A"{print $5}' | grep -vxE '203\.0\.113\.1[123]' && echo ALERT
+~~~
+
+~~~text على الناتجين المحفوظين من المعمل
+سليم:                    (ولا سطر)
+بعد panel-attach.sh:     198.51.100.40
+                         ALERT
+~~~
+
+- [[+noall +answer]] = الإجابة لوحدها، و [[awk]] ياخد عمود العنوان من سطور النوع [[A]].
+- [[grep -x]] السطر كله، و [[\.]] نقطة فعلية: من غيرهم [[203.0.113.111]] يعدّي على إنه سليم.
+- **حد باقي:** لو [[dig]] مردش خالص مفيش سطور، فمفيش [[ALERT]]. السكوت هنا مش «تمام». ده اللي [[watch.sh]] بيحلّه بحالة [[BLIND]].` },
+            { lvl: 'تحدي', t: R`**اكسر الخطة:** خد نسخة [[before.txt]]، وبعدها ضيف سجل سليم جديد ([[bakery.example TXT "newsletter-verify=77aa"]])، وبعدها شغّل [[panel-attach.sh]]. نفّذ [[plan.sh | sh]] على طول من غير قراية. إيه اللي ضاع؟ واقترح تعديل واحد يمنع ده.`, done: R`شفت سطر [[del]] للسجل السليم في الخطة، وعندك طريقة بتخلّي المسح محتاج موافقة.`, sol: R`الخطة هيبقى فيها سطر زيادة: [[sh zone.sh del bakery.example. TXT '"newsletter-verify=77aa"']]. السكربت بيرجّع «زي النسخة بالظبط»، والسجل ده مش في النسخة، فبالنسباله غريب زي بتاع اللوحة.
+
+التعديل: نفّذ الإضافات لوحدها، والمسح بعد ما تقراه.
+
+~~~sh
+sh plan.sh before.txt now.txt > plan.txt
+grep ' del ' plan.txt                      # اقرا دول واحد واحد
+grep -v 'newsletter-verify' plan.txt | sh  # نفّذ من غير السطر السليم
+~~~
+
+~~~text grep ' del ' plan.txt
+sh zone.sh del bakery.example. A '198.51.100.40'
+sh zone.sh del bakery.example. TXT '"newsletter-verify=77aa"'
+sh zone.sh del www.bakery.example. CNAME 'sites.new-host.example.'
+~~~
+
+والأحسن من ده كله: نسخة **جديدة** بعد كل تعديل سليم، فالنسخة دايمًا آخر حالة كويسة. الغلطة الشائعة إنك تكتب سكربت رجوع بيطبّق لوحده: السكربت اللي بيمسح لازم يقف ويستنى عين.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`cat > watch.sh <<'EOF'
+#!/bin/sh
+# watch.sh <name> "<ip> <ip> ..." [server] [strikes] [seconds]
+# يقف بكود 1 لو ظهر عنوان مش من القايمة (أو الاسم فضي) كذا مرة ورا بعض
+name=$1; good=" $2 "; server=$__{3:-1.1.1.1}; strikes=$__{4:-3}; every=$__{5:-5}; bad=0; blind=0
+while :; do
+  reply=$(dig @"$server" +time=2 +tries=1 +noall +comments +answer "$name" A)
+  status=$(printf '%s\n' "$reply" | sed -n 's/.*status: \([A-Z]*\),.*/\1/p')
+  ips=$(printf '%s\n' "$reply" | awk '$4 == "A" { print $5 }')
+  strange=
+  for ip in $ips; do case $good in *" $ip "*) ;; *) strange="$strange $ip";; esac; done
+  case $status in
+    NOERROR|NXDOMAIN)
+      blind=0
+      if [ -n "$strange" ]; then bad=$((bad + 1)); say="STRANGE$strange ($bad/$strikes)"
+      elif [ -z "$ips" ]; then bad=$((bad + 1)); say="EMPTY $status ($bad/$strikes)"
+      else bad=0; say="ok $(echo $ips | wc -w) address(es)"; fi ;;
+    *) blind=$((blind + 1)); say="BLIND no usable reply: $__{status:-timeout} ($blind)" ;;
+  esac
+  echo "$(date +%T) $say"
+  [ "$bad" -ge "$strikes" ] && { echo "ALERT $name changed"; exit 1; }
+  [ "$blind" -ge "$strikes" ] && { echo "ALERT cannot see $name"; exit 2; }
+  sleep "$every"
+done
+EOF
+cat > dig <<'EOF'
+#!/bin/sh
+# dig مزيّف: كل نداء بيطبع السطر اللي عليه الدور من replies.txt (كل رد: status وبعده العناوين)
+n=$(($(cat n 2>/dev/null || echo 0) + 1)); echo $n > n
+set -- $(sed -n "$__{n}p" replies.txt)
+[ "$1" = TIMEOUT ] && { echo ";; no servers could be reached"; exit 9; }
+echo ";; ->>HEADER<<- opcode: QUERY, status: $1, id: 1"; shift
+for ip in "$@"; do echo "bakery.example. 120 IN A $ip"; done
+EOF
+cat > replies.txt <<'EOF'
+NOERROR 203.0.113.11 203.0.113.12 203.0.113.13
+NOERROR 203.0.113.12 203.0.113.11
+NOERROR 198.51.100.40
+NOERROR 203.0.113.11 203.0.113.12 203.0.113.13
+TIMEOUT
+NOERROR 203.0.113.13
+NOERROR 203.0.113.11 198.51.100.40
+NOERROR 198.51.100.40
+NXDOMAIN
+EOF
+chmod +x dig
+good="203.0.113.11 203.0.113.12 203.0.113.13"
+PATH="$PWD:$PATH" sh watch.sh bakery.example "$good" fake 3 0; echo "changed exit=$?"
+rm -f n; printf 'TIMEOUT\nSERVFAIL\n' > replies.txt
+PATH="$PWD:$PATH" sh watch.sh bakery.example "$good" fake 2 0; echo "blind exit=$?"`, expect: [R`ok 2 address(es)`, R`STRANGE 198.51.100.40 (2/3)`, R`EMPTY NXDOMAIN (3/3)`, R`changed exit=1`, R`ALERT cannot see bakery.example`, R`blind exit=2`] },
+          ],
+        },
       ]
     }
 ]);

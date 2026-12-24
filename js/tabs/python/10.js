@@ -2680,7 +2680,1033 @@ PowerShell (ويندوز): [[3 .py]] و [[2 .md]] و [[2 .PNG]] و [[1]] (اسم
 Python: [[[('.py', 3), ('.md', 2), ('.png', 2), ('.jpg', 1)] ]]: الـ [[lower()]] جمع الاتنين، و [[rglob('*.*')]] ساب Makefile، و [[.git]] اتشال بالشرط.
 
 التلاتة صح، بس كل واحد ليه افتراضات مختلفة. وده سبب إنك تختبر سكربت التنضيف على فولدر تجربة الأول، أيًا كانت اللغة.`
-        }
+        },
+        {
+          cmd: "اتقفل غصب ولا بالراحة؟ ملف قفل",
+          title: "البرنامج وهو بيفتح لازم يعرف: المرة اللي فاتت قفل عادي، ولا وقع وساب شغل، ولا فيه نسخة تانية شغّالة دلوقتي؟ ملف قفل ماسكه نظام التشغيل بيجاوب التلاتة",
+          learn: R`تكتب موديول صغير بيمسك قفل على ملف في ويندوز ولينكس، وبيرجّع شغل التشغيلة اللي وقعت، ومبيلمسش شغل نسخة لسه عايشة. وتثبته بقتل البرنامج فعلًا، وبـ ٤٠ نسخة بتفتح وتقفل مع بعض.`,
+          out: R`كاشير بيتقتل وفيه فاتورة مفتوحة، والتشغيلة الجاية بتقول [[CRASHED: saturday left: items=4]]. ومن غير «باب» واحد للأقفال نفس الكود طلّع ١٢ بلاغ كداب من ٤٠.`,
+          desc: R`كاشير بيسجّل الفاتورة وهي مفتوحة. الجهاز وقف في النص. لما البرنامج يفتح تاني عنده تلات احتمالات، وكل واحد ليه تصرّف:
+- قفل بالراحة: ابدأ نضيف.
+- وقع: رجّع الفاتورة.
+- نسخة تانية لسه شغّالة: **متلمسش حاجتها**.
+علامة زي «ملف اسمه running» مبتفرّقش: لما البرنامج يتقتل محدش بيمسحها. الحل: البرنامج يمسك **قفل من نظام التشغيل** على ملف. النظام بيفك القفل لوحده لما البروسس يموت، مهما كانت طريقة موته.
+فـ: ملف موجود + قفل محدش ماسكه = وقع. ملف موجود + قفل ممسوك = شغّال.`,
+          example: R`from runlock import Run
+
+run = Run("runs", "friday")
+for old, work in run.start():
+    print("CRASHED:", old, work)
+run.save("items=3")
+run.finish()`,
+          lines: [
+            R`الموديول اللي هنكتبه تحت.`,
+            R`فولدر الأقفال، واسم التشغيلة دي.`,
+            R`[[start]] بيمسك القفل، وبيرجّع قايمة باللي وقع قبل كده: الاسم وملف الشغل.`,
+            R`انت اللي بتقرر: تعرضه على المستخدم أو ترجّعه لوحده.`,
+            R`بيحفظ الشغل المفتوح. ممكن تتنادى كل تغيير.`,
+            R`القفل العادي: بيشيل ملف الشغل والقفل. لو البرنامج مات قبلها هيفضلوا، وده المطلوب.`,
+          ],
+          try: R`شغّل [[python till.py friday 60]] وفي ترمنال تاني شغّل نفس الأمر. وبعدين اقطع الأول بـ [[Ctrl+C]]، وشغّل تاني.`,
+          pre: ["python/retry و backoff", { to: "bash/exec 9> و flock", why: R`نفس الفكرة من الشِل على لينكس` }],
+          teach: R`## ١. الموديول
+
+~~~python runlock.py
+"""runlock.py : كل تشغيلة ليها ملف قفل، والنظام هو اللي بيقول عايشة ولا ماتت"""
+import os
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+
+    def grab(fd):
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+else:
+    import fcntl
+
+    def grab(fd):
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def try_lock(path):
+    """رقم الملف وهو مقفول، أو None لو حد تاني ماسكه"""
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        grab(fd)
+        return fd
+    except OSError:
+        os.close(fd)
+        return None
+
+
+class Run:
+    def __init__(self, folder, name):
+        self.folder = Path(folder)
+        self.folder.mkdir(exist_ok=True)
+        self.name = name
+        self.lock = self.folder / f"{name}.lock"
+        self.draft = self.folder / f"{name}.draft"
+
+    @contextmanager
+    def gate(self):
+        """باب واحد: نسخة واحدة بس تبص على الأقفال أو تغيّرها في نفس اللحظة"""
+        for _ in range(100):
+            fd = try_lock(self.folder / "gate")
+            if fd is not None:
+                break
+            time.sleep(0.05)
+        else:
+            raise SystemExit("gate is stuck for 5 seconds")
+        try:
+            yield
+        finally:
+            os.close(fd)
+
+    def start(self):
+        """بيرجّع شغل التشغيلات اللي وقعت: [(الاسم, ملف الشغل أو None)]"""
+        with self.gate():
+            crashed = []
+            for lock in sorted(self.folder.glob("*.lock")):
+                fd = try_lock(lock)
+                if fd is None:
+                    print(f"{lock.name}: another copy is running, leave it")
+                    continue
+                os.close(fd)
+                crashed.append((lock.stem, self.keep(lock.with_suffix(".draft"))))
+                lock.unlink()
+            self.fd = try_lock(self.lock)
+            if self.fd is None:
+                raise SystemExit(f"{self.name} is already running")
+            return crashed
+
+    def keep(self, draft):
+        """الشغل المتساب بيتشال على جنب باسم جديد، ومبيتمسحش"""
+        if not draft.exists():
+            return None
+        saved = draft.with_name(f"{draft.stem}-{time.time_ns()}.recovered")
+        os.replace(draft, saved)
+        return saved
+
+    def save(self, text):
+        """الكتابة في ملف جنبه، وبعدين استبدال في خطوة واحدة"""
+        tmp = self.draft.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.draft)
+
+    def finish(self):
+        with self.gate():
+            self.draft.unlink(missing_ok=True)
+            os.close(self.fd)
+            self.lock.unlink(missing_ok=True)
+~~~
+
+بالحتة:
+
+- **[[grab]]** ليها نسختين، لأن كل نظام ليه نداء: [[msvcrt.locking]] في ويندوز، و [[fcntl.flock]] في لينكس وماك. [[NB]] في الاتنين = non-blocking: لو مشغول ارجع بخطأ فورًا ومتستناش.
+- **[[try_lock]]** بيرجّع [[fd]]، رقم الملف المفتوح. القفل عايش طول ما الرقم ده مفتوح، فبنحفظه في [[self.fd]]. لو سبته متغيّر محلي وقفلته القفل راح.
+- **[[start]]** بيلف على كل [[.lock]] ويحاول يمسكه. مقدرش؟ صاحبه عايش. قدر؟ صاحبه مات.
+- **[[keep]]** بينقل الشغل المتساب لاسم جديد **ومبيمسحوش**. لو البرنامج وقع تاني قبل ما المستخدم يقرر، الملف لسه موجود، بس [[start]] مش هيبلّغ عنه مرة تانية. فاعرض كل [[runs/*.recovered]]، مش اللي [[start]] رجّعه دلوقتي بس، وامسح الملف لما المستخدم يستلمه.
+- **[[save]]** بيكتب في [[.tmp]] وبعدين [[os.replace]]. السبب في الجزء ٣.
+- **[[finish]]** آخر سطر في القفل العادي بس.
+
+---
+
+## ٢. جرّبه بالقتل، مش بالكلام
+
+~~~python till.py
+"""till.py : كاشير مخترع بيسجّل الفاتورة وهي مفتوحة. python till.py <الاسم> <كام ثانية>"""
+import os
+import sys
+import time
+from runlock import Run
+
+name, seconds = sys.argv[1], int(sys.argv[2])
+run = Run("runs", name)
+for old, work in run.start():
+    print(f"CRASHED: {old} left: {work.read_text(encoding='utf-8') if work else 'nothing saved'}")
+
+print(f"{name} open, pid {os.getpid()}", flush=True)
+for second in range(seconds):
+    run.save(f"items={second + 1}")
+    time.sleep(1)
+run.finish()
+print(f"{name} closed normally")
+~~~
+
+~~~bash demo.sh
+#!/usr/bin/env bash
+# demo.sh <python> : قفل عادي، وبعدين قتل، وبعدين نسختين مع بعض
+py=$__{1:-python3}
+rm -rf runs
+echo "--- 1 normal"; "$py" till.py friday 1; ls runs
+echo "--- 2 killed"
+"$py" till.py saturday 60 > out.txt & sleep 3
+pid=$(sed -n 's/.*pid //p' out.txt)
+"$py" -c 'import os, signal, sys; os.kill(int(sys.argv[1]), getattr(signal, "SIGKILL", signal.SIGTERM))' "$pid"
+wait; ls runs
+echo "--- 3 next start"; "$py" till.py sunday 1; ls runs | sed 's/-[0-9]*/-<time>/'
+echo "--- 4 two at once"; "$py" till.py monday 5 > out.txt & sleep 2
+"$py" till.py tuesday 1; "$py" till.py monday 1; echo "exit=$?"; wait
+~~~
+
+[[SIGKILL]] في لينكس و [[os.kill]] في ويندوز بيقفلوا البروسس من غير ما ياخد فرصة ينضّف وراه. الرقم من [[out.txt]] بتاع النسخة اللي **احنا** شغّلناها، مش «كل python».
+
+~~~text bash demo.sh
+--- 1 normal
+friday open, pid 34164
+friday closed normally
+gate
+--- 2 killed
+gate
+saturday.draft
+saturday.lock
+--- 3 next start
+CRASHED: saturday left: items=4
+sunday open, pid 46600
+sunday closed normally
+gate
+saturday-<time>.recovered
+--- 4 two at once
+monday.lock: another copy is running, leave it
+tuesday open, pid 32912
+tuesday closed normally
+monday.lock: another copy is running, leave it
+monday is already running
+exit=1
+~~~
+
+- بعد القفل العادي فاضل [[gate]] بس.
+- بعد القتل القفل والشغل موجودين. ومفيش كود اتنفّذ وقت الموت: النظام فك القفل لوحده.
+- في الرابعة، [[tuesday]] شافت [[monday]] عايشة ومشيت، و [[monday]] تانية اترفضت.
+
+---
+
+## ٣. ليه [[os.replace]]؟
+
+[[open(path, "w")]] بيفضّي الملف **الأول** وبعدين يكتب. لو مات بينهم، راح القديم والجديد. قستها: قتلت برنامج بيكتب ملف حوالي ٤ ميجا ٢٠ مرة:
+
+| الطريقة | ويندوز 11 | لينكس (كونتينر) |
+|---|---|---|
+| [[open("w")]] على الملف نفسه | ١١ و ١٢ ملف باظوا من ٢٠ | ١٨ و ١٧ |
+| [[.tmp]] وبعدين [[os.replace]] | صفر | صفر |
+
+(السكربت [[torn.py]] في التدريب الأخير.) [[replace]] بيبدّل الاسم في خطوة واحدة: اللي بيقرا يا إما يلاقي القديم كامل يا إما الجديد كامل. و [[os.fsync]] بيقول للنظام «اكتبه على الديسك فعلًا» قبل التبديل، عشان قطع الكهربا؛ ده من التوثيق، لأن قتل البروسس لوحده مبيختبرهوش.
+
+---
+
+## ٤. ليه [[gate]]؟ الفخ اللي مبيظهرش وانت لوحدك
+
+أول نسخة كتبتها كانت من غيره، وعدّت التجارب الأربعة. بس فيها لحظتين:
+
+- نسخة عملت ملف القفل **ولسه مقفلتوش**: نسخة تانية بتبص في اللحظة دي بتشوف قفل محدش ماسكه = «وقع».
+- نسخة بتقفل عادي، فكّت القفل **ولسه ممسحتش الملف**: نفس البلاغ الكداب.
+
+~~~python race.py
+"""race.py : ٤٠ نسخة بتفتح وتقفل مع بعض. أي CRASHED هنا كدب"""
+import subprocess, sys
+code = "from runlock import Run; import sys; r = Run('race', sys.argv[1]); print(len(r.start())); r.save('x'); r.finish()"
+total = false = failed = 0
+for _ in range(5):
+    ps = [subprocess.Popen([sys.executable, "-c", code, f"till-{i}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for i in range(8)]
+    for p in ps:
+        out, err = p.communicate()
+        total += 1
+        failed += p.returncode != 0
+        if p.returncode: print(err.strip().splitlines()[-1])
+        else: false += int(out.strip().splitlines()[-1])
+print(f"{total} runs, {false} false crashes, {failed} failed")
+~~~
+
+كل النسخ هنا بتقفل بالراحة، فأي [[crash]] كدب:
+
+| | ويندوز 11 | لينكس |
+|---|---|---|
+| من غير [[gate]] | ٦ و ٨ و ١٢ بلاغ كداب من ٤٠، و ٣ أو ٤ نسخ وقعت بـ [[PermissionError]] | ٢ و ١ و ٣ |
+| بالـ [[gate]] | صفر | صفر |
+
+[[gate]] ملف قفل واحد لازم تمسكه قبل ما **تبص** على الأقفال أو تغيّرها، وبتسيبه بعد أجزاء من الثانية. و [[gate]] نفسه **مبيتمسحش أبدًا**، عشان ميبقاش عنده نفس المشكلة. ولو نسخة ماتت وهي ماسكاه؟ النظام بيفكه.
+
+---
+
+## ٥. حدوده
+
+- **فولدر على شبكة أو بيتزامن** (NFS، OneDrive، Dropbox): أقفال الملفات هناك مش مضمونة. حط [[runs]] على ديسك الجهاز.
+- **[[multiprocessing]] بطريقة fork على لينكس:** الابن بيورث الملف المفتوح، فالقفل يفضل ممسوك بعد موت الأب. اعمل العمّال الأول وبعدين امسك القفل.
+- **[[flock]] اتفاق:** برنامج تاني مبيسألش على القفل يقدر يكتب في الملف عادي في لينكس.
+- **على ويندوز** البايت المقفول محدش غيرك يقراه، فمتكتبش معلومات في ملف القفل نفسه. الشغل في [[.draft]] لوحده.
+- **وعلى ويندوز كمان** لو برنامج تاني فاتح [[.draft]] في لحظة الحفظ (أنتي فيروس، أو برنامج نسخ)، [[os.replace]] بيقع. جرّبتها: [[PermissionError: [WinError 5] Access is denied]]. النسخة القديمة بتفضل سليمة، فجرّب تاني بعد لحظة بدل ما البرنامج يقف.`,
+          deep: {
+            why: R`«استرجاع الشغل» اللي بتشوفه في المحررات والمتصفحات مبني على السؤال ده. لو جاوبته غلط ناحية، المستخدم بيخسر ساعة شغل. ولو غلط الناحية التانية، بترجّع شغل نسخة شغّالة وتبوّظ الاتنين.`,
+            how: R`القفل مش معلومة مكتوبة في الملف؛ ده سطر في جدول جوه نظام التشغيل مربوط بالملف المفتوح. لما البروسس يموت لأي سبب النظام بيقفل كل ملفاته، فالقفل بيروح معاها. عشان كده مفيش كود لازم يشتغل وقت الموت.`,
+            when: R`أي برنامج ليه شغل مفتوح لازم يعيش بعد الوقوع: محرر، كاشير، تحميل كبير، أو سكربت شغلانته بتاخد ساعات. ولو عايز «نسخة واحدة بس» من سكربت cron على لينكس، [[flock -n]] من الشِل كفاية.`,
+            mistakes: R`- ملف [[running]] من غير قفل: مبيتمسحش لو البرنامج اتقتل.
+- [[finish()]] جوه [[finally]] (التدريب الأول).
+- تكتب رقم البروسس وتسأل عليه (التدريب التاني).
+- تمسح الشغل المسترجع قبل ما المستخدم يشوفه.
+- تكتب فوق الملف الأصلي على طول.`,
+          },
+          sol: R`طول ما الأول شغّال: [[friday is already running]]. بعد [[Ctrl+C]]: [[CRASHED: friday left: items=…]]، لأن [[Ctrl+C]] في بايثون بيرمي [[KeyboardInterrupt]] والبرنامج بيخرج قبل ما يوصل [[finish]].
+
+اتجرّب على Python 3.14 في ويندوز 11، و Python 3.15 في [[python:3-alpine]]. رقم [[items]] بيختلف ثانية بين مرة ومرة.`,
+          ref: [
+            { t: "Python: msvcrt.locking", url: "https://docs.python.org/3/library/msvcrt.html" },
+            { t: "Python: fcntl.flock", url: "https://docs.python.org/3/library/fcntl.html" },
+            { t: "Python: os.replace, os.fsync", url: "https://docs.python.org/3/library/os.html" },
+            { t: "flock(2)", url: "https://man7.org/linux/man-pages/man2/flock.2.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**صلّح البايظ:** زميلك حط [[run.finish()]] جوه [[finally]] «عشان ننضّف دايمًا». البرنامج وقع بـ [[ValueError]] في النص. التشغيلة الجاية هتلاقي إيه؟ اثبتها بتشغيلتين.`, done: R`التشغيلة التانية [[found: []]] مع [[finally]]، و [[items=7]] من غيره.`, sol: R`~~~python with-finally.py
+from runlock import Run
+run = Run("runs-a", "friday")
+print("found:", [(name, work.read_text() if work else None) for name, work in run.start()])
+try:
+    run.save("items=7")
+    raise ValueError("printer is offline")
+finally:
+    run.finish()
+~~~
+
+~~~text python with-finally.py مرتين
+found: []
+ValueError: printer is offline
+found: []
+ValueError: printer is offline
+~~~
+
+[[finally]] بيشتغل وقت الـ exception كمان، فمسح الفاتورة في أكتر لحظة محتاجينها. شيل [[try/finally]] وخلّي [[finish()]] آخر سطر:
+
+~~~text
+found: []
+ValueError: printer is offline
+found: [('friday', 'items=7')]
+ValueError: printer is offline
+~~~
+
+[[finish]] معناها «خلصنا بالراحة»، مش «نضّف». التنضيف بعد الموت شغلة النظام.` },
+            { lvl: 'تطبيق', t: R`**قارن بديل:** كتير بيكتبوا رقم البروسس في ملف ويسألوا «الرقم ده عايش؟». اكتب [[pidfile.py]] بيعمل كده، وهات حالة بيقول فيها [[running]] والبرنامج ميت.`, done: R`نفس السكربت قال [[crashed]] وبعدين [[running]] من غير ما البرنامج يرجع.`, sol: R`~~~python pidfile.py
+"""pidfile.py : القفل برقم البروسس. python pidfile.py <ملف>"""
+import os
+import subprocess
+import sys
+
+
+def alive(pid):
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)          # 0 = اسأل بس، مبيبعتش حاجة
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+pid = int(open(sys.argv[1]).read())
+print("running" if alive(pid) else "crashed")
+~~~
+
+~~~bash
+python -c 'import os; open("old.pid","w").write(str(os.getpid()))'    # برنامج كتب رقمه ومات
+python pidfile.py old.pid
+python -c 'import subprocess, sys; p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(8)"]); open("old.pid", "w").write(str(p.pid))'
+python pidfile.py old.pid
+~~~
+
+~~~text الناتج
+crashed
+running
+~~~
+
+السطر التالت بيمثّل اللي بيحصل بعد إعادة تشغيل الجهاز: الأرقام بتتوزّع من الأول، وبرنامج **تاني خالص** ياخد نفس الرقم. (مثّلته بإني كتبت رقمه بإيدي، لأن الصدفة مش بتيجي بالطلب.) والنتيجة: الفاتورة مبترجعش أبدًا، والبرنامج يرفض يفتح. القفل مفيهوش رقم يتكرر.` },
+            { lvl: 'تطبيق', t: R`**اثبت إن [[gate]] لازم:** اعمل نسخة من [[runlock.py]] في فولدر تاني من غيره بـ [[sed]]، وشغّل [[race.py]] تلات مرات على كل نسخة.`, done: R`أرقام الاتنين جنب بعض.`, sol: R`~~~bash
+mkdir -p nogate && cp race.py nogate/
+sed 's/        with self\.gate():/        if True:/' runlock.py > nogate/runlock.py
+python race.py
+cd nogate && for i in 1 2 3; do python race.py; done
+~~~
+
+~~~text الناتج على ويندوز (آخر سطر من كل تشغيلة)
+40 runs, 0 false crashes, 0 failed
+40 runs, 6 false crashes, 3 failed
+40 runs, 8 false crashes, 4 failed
+40 runs, 12 false crashes, 3 failed
+~~~
+
+- [[if True:]] بيحافظ على المسافات، فبنلغي الباب من غير ما نعيد كتابة الكود.
+- الأرقام عندك هتختلف، وممكن تشغيلة تطلع صفر. **صفر مرة واحدة مش إثبات** في سباق؛ عشان كده تلات مرات وجنبهم النسخة السليمة بنفس الحمل.` },
+            { lvl: 'تحدي', t: R`**قيس الكتابة المقطوعة:** سكربت بيشغّل برنامج بيكتب JSON كبير في لفّة، ويقتله في لحظات مختلفة ٢٠ مرة، ويعدّ كام ملف مبيتقريش. مرة بـ [[open("w")]] ومرة بـ [[os.replace]].`, done: R`سطرين بالأرقام، والتاني صفر.`, sol: R`~~~python torn.py
+"""torn.py : بنقتل برنامج وهو بيكتب ٢٠ مرة، ونعدّ الملفات اللي مبقتش تتقري"""
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+WRITER = """
+import json, os, sys
+data = json.dumps({str(i): "x" * 50 for i in range(60000)})
+print("go", flush=True)
+while True:
+    if sys.argv[1] == "direct":
+        open("cart.json", "w").write(data)
+    else:
+        with open("cart.tmp", "w") as f:
+            f.write(data)
+        os.replace("cart.tmp", "cart.json")
+"""
+
+for way in ("direct", "replace"):
+    broken = 0
+    for i in range(20):
+        Path("cart.json").write_text("{}")
+        p = subprocess.Popen([sys.executable, "-c", WRITER, way], stdout=subprocess.PIPE)
+        p.stdout.readline()
+        time.sleep(0.05 + i * 0.013)
+        p.kill()
+        p.wait()
+        p.stdout.close()
+        try:
+            json.loads(Path("cart.json").read_text())
+        except ValueError:
+            broken += 1
+    print(f"{way}: {broken} of 20 broken")
+~~~
+
+~~~text الناتج (ويندوز 11)
+direct: 11 of 20 broken
+replace: 0 of 20 broken
+~~~
+
+- بنستنى كلمة [[go]] من البرنامج قبل ما نعدّ الوقت، عشان منقتلوش وهو لسه بيفتح.
+- [[0.05 + i * 0.013]]: كل مرة لحظة مختلفة، فمنقعش كل مرة في نفس الحتة من اللفّة.
+- الملف الأول [[{}]] سليم: لو اتقتل قبل ما يكتب أي حاجة الملف بيتقري، وده صح.
+- على لينكس النسبة طلعت أعلى (١٨ و ١٧). السرعة هي الفرق مش الأمان: [[replace]] صفر في الاتنين.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`bash`, run: R`py=$(command -v python3 || command -v python)
+"$py" --version > /dev/null 2>&1 || py=$(command -v python)
+cat > runlock.py <<'EOF'
+"""runlock.py : كل تشغيلة ليها ملف قفل، والنظام هو اللي بيقول عايشة ولا ماتت"""
+import os
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+if os.name == "nt":
+    import msvcrt
+
+    def grab(fd):
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+else:
+    import fcntl
+
+    def grab(fd):
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def try_lock(path):
+    """رقم الملف وهو مقفول، أو None لو حد تاني ماسكه"""
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        grab(fd)
+        return fd
+    except OSError:
+        os.close(fd)
+        return None
+
+
+class Run:
+    def __init__(self, folder, name):
+        self.folder = Path(folder)
+        self.folder.mkdir(exist_ok=True)
+        self.name = name
+        self.lock = self.folder / f"{name}.lock"
+        self.draft = self.folder / f"{name}.draft"
+
+    @contextmanager
+    def gate(self):
+        """باب واحد: نسخة واحدة بس تبص على الأقفال أو تغيّرها في نفس اللحظة"""
+        for _ in range(100):
+            fd = try_lock(self.folder / "gate")
+            if fd is not None:
+                break
+            time.sleep(0.05)
+        else:
+            raise SystemExit("gate is stuck for 5 seconds")
+        try:
+            yield
+        finally:
+            os.close(fd)
+
+    def start(self):
+        """بيرجّع شغل التشغيلات اللي وقعت: [(الاسم, ملف الشغل أو None)]"""
+        with self.gate():
+            crashed = []
+            for lock in sorted(self.folder.glob("*.lock")):
+                fd = try_lock(lock)
+                if fd is None:
+                    print(f"{lock.name}: another copy is running, leave it")
+                    continue
+                os.close(fd)
+                crashed.append((lock.stem, self.keep(lock.with_suffix(".draft"))))
+                lock.unlink()
+            self.fd = try_lock(self.lock)
+            if self.fd is None:
+                raise SystemExit(f"{self.name} is already running")
+            return crashed
+
+    def keep(self, draft):
+        """الشغل المتساب بيتشال على جنب باسم جديد، ومبيتمسحش"""
+        if not draft.exists():
+            return None
+        saved = draft.with_name(f"{draft.stem}-{time.time_ns()}.recovered")
+        os.replace(draft, saved)
+        return saved
+
+    def save(self, text):
+        """الكتابة في ملف جنبه، وبعدين استبدال في خطوة واحدة"""
+        tmp = self.draft.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, self.draft)
+
+    def finish(self):
+        with self.gate():
+            self.draft.unlink(missing_ok=True)
+            os.close(self.fd)
+            self.lock.unlink(missing_ok=True)
+EOF
+cat > till.py <<'EOF'
+"""till.py : كاشير مخترع بيسجّل الفاتورة وهي مفتوحة. python till.py <الاسم> <كام ثانية>"""
+import os
+import sys
+import time
+from runlock import Run
+
+name, seconds = sys.argv[1], int(sys.argv[2])
+run = Run("runs", name)
+for old, work in run.start():
+    print(f"CRASHED: {old} left: {work.read_text(encoding='utf-8') if work else 'nothing saved'}")
+
+print(f"{name} open, pid {os.getpid()}", flush=True)
+for second in range(seconds):
+    run.save(f"items={second + 1}")
+    time.sleep(1)
+run.finish()
+print(f"{name} closed normally")
+EOF
+cat > race.py <<'EOF'
+"""race.py : ٤٠ نسخة بتفتح وتقفل مع بعض. أي CRASHED هنا كدب"""
+import subprocess, sys
+code = "from runlock import Run; import sys; r = Run('race', sys.argv[1]); print(len(r.start())); r.save('x'); r.finish()"
+total = false = failed = 0
+for _ in range(5):
+    ps = [subprocess.Popen([sys.executable, "-c", code, f"till-{i}"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for i in range(8)]
+    for p in ps:
+        out, err = p.communicate()
+        total += 1
+        failed += p.returncode != 0
+        if p.returncode: print(err.strip().splitlines()[-1])
+        else: false += int(out.strip().splitlines()[-1])
+print(f"{total} runs, {false} false crashes, {failed} failed")
+EOF
+cat > demo.sh <<'EOF'
+#!/usr/bin/env bash
+# demo.sh <python> : قفل عادي، وبعدين قتل، وبعدين نسختين مع بعض
+py=$__{1:-python3}
+rm -rf runs
+echo "--- 1 normal"; "$py" till.py friday 1; ls runs
+echo "--- 2 killed"
+"$py" till.py saturday 60 > out.txt & sleep 3
+pid=$(sed -n 's/.*pid //p' out.txt)
+"$py" -c 'import os, signal, sys; os.kill(int(sys.argv[1]), getattr(signal, "SIGKILL", signal.SIGTERM))' "$pid"
+wait; ls runs
+echo "--- 3 next start"; "$py" till.py sunday 1; ls runs | sed 's/-[0-9]*/-<time>/'
+echo "--- 4 two at once"; "$py" till.py monday 5 > out.txt & sleep 2
+"$py" till.py tuesday 1; "$py" till.py monday 1; echo "exit=$?"; wait
+EOF
+bash demo.sh "$py"; "$py" race.py`, expect: [R`friday closed normally`, R`CRASHED: saturday left: items=`, R`monday.lock: another copy is running, leave it`, R`monday is already running`, R`40 runs, 0 false crashes, 0 failed`] },
+          ],
+        },
+        {
+          cmd: "البرنامج واقف ومستني نفسه: faulthandler",
+          title: "بيشتغل مع ٣ فروع ويعلّق للأبد مع ٤، من غير error: تلات برامج كل واحد فيهم مستني نفسه (قفل، pool، أنبوبة)، وسطر واحد بيقولك واقف على أنهي سطر",
+          learn: R`تخلّي برنامج معلّق يقولك واقف على أنهي سطر، من غير debugger ومن غير ما تعدّل فيه. وتتعرف على تلات أشكال لبرنامج مستني نفسه، وتحسب قبل ما تشغّل هيعلّق عند كام، وتصلّح السبب مش العَرَض.`,
+          out: R`[[File "stock.py", line 10 in refill]] بعد ٣ ثواني بدل ساعة تخمين. ونفس السكربت بيعدّي على لينكس بـ ٣٠٠٠ سطر وبيعلّق على ويندوز بـ ٢١٦، والرقم محسوب.`,
+          desc: R`تقرير الفروع شغال من شهر. فتحنا الفرع الرابع، والتقرير قعد. مفيش رسالة، والمعالج صفر، وكل اللي على الشاشة مؤشر بيرعش.
+
+لما برنامج بيقف والمعالج فاضي، هو **مستني حاجة**. وأغرب حالة إن الحاجة دي مش هتيجي أبدًا، لأن اللي المفروض يجيبها هو البرنامج نفسه، وهو واقف مستني. اسمها **deadlock**، وهنا في أبسط صورة: من غير طرف تاني.`,
+          example: R`python watch.py 3 stock.py baladi=10 fino=12
+python watch.py 3 report.py 4
+python watch.py 3 report.py 4 2>&1 | grep -o 'report.py", line.*' | sort | uniq -c
+python watch.py 3 listing.py 5000
+python pipe-size.py`,
+          lines: [
+            R`شغّل [[stock.py]] بمهلة ٣ ثواني: لو خلص عادي مش هتحس بحاجة، ولو لأ هيطبع واقف فين ويقفل بـ [[exit 1]].`,
+            R`نفس الحاجة على التقرير بـ ٤ فروع. فيه خيوط كتير، فالناتج طويل.`,
+            R`السطور بتاعة ملفنا احنا بس، ومعدودة. ([[2>&1]] لأن التقرير بيطلع على [[stderr]]. [[grep]] ده في Git Bash أو لينكس.)`,
+            R`برنامج مستني برنامج تاني.`,
+            R`الأنبوبة بين برنامجين بتشيل كام؟ الرقم مختلف بين ويندوز ولينكس.`,
+          ],
+          try: R`خد أي سكربت عندك بيكلّم شبكة أو بيستخدم خيوط، وشغّله بـ [[python watch.py 2 script.py]]. هتشوف كان بيعمل إيه عند الثانية التانية بالظبط، حتى لو مش معلّق.`,
+          pre: ["python/concurrent.futures", { to: "diag/واقف من غير رسالة خطأ", why: R`بيلف ولا مستني؟ السؤال الأول قبل الدرس ده` }],
+          teach: R`## ١. خلّيه يتكلم
+
+~~~python watch.py
+"""watch.py : شغّل سكربت، ولو عدّى المهلة اطبع كل خيط واقف فين واقفل. python watch.py <ثواني> <سكربت> [...]"""
+import faulthandler
+import runpy
+import sys
+
+faulthandler.dump_traceback_later(float(sys.argv[1]), exit=True)
+sys.argv = sys.argv[2:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+faulthandler.cancel_dump_traceback_later()
+~~~
+
+- **[[faulthandler]]** مكتبة جوه بايثون شغلتها تطبع كل خيط واقف على أنهي سطر.
+- **[[dump_traceback_later(3, exit=True)]]**: «بعد ٣ ثواني اطبع واقفل». بتشتغل من بره الخيوط بتاعتنا، فمهما كانوا واقفين هتطبع.
+- **[[runpy.run_path]]** بيشغّل ملف تاني كأنك كتبت [[python stock.py]]. و [[sys.argv = sys.argv[2:]]] بيشيل المهلة، عشان السكربت يشوف الـ arguments بتاعته بس.
+- خلص قبل المهلة؟ السطر الأخير بيلغيها.
+
+---
+
+## ٢. الشكل الأول: قفل بيتقفل مرتين
+
+~~~python stock.py
+"""stock.py : مخزن فرن. البيع بيقفل المخزن وهو بيعدّل"""
+import sys
+import threading
+
+door = threading.Lock()
+stock = {"baladi": 40, "fino": 5}
+
+
+def refill(item):
+    with door:
+        stock[item] += 50
+        print("refilled", item, flush=True)
+
+
+def sell(item, count):
+    with door:
+        if stock[item] < count:
+            refill(item)
+        stock[item] -= count
+        print("sold", count, item, flush=True)
+
+
+for order in sys.argv[1:]:
+    name, count = order.split("=")
+    sell(name, int(count))
+print("day closed", stock)
+~~~
+
+[[Lock]] معناه: خيط واحد بس جوه. واللي يوصل والباب مقفول **يستنى** لحد ما يتفتح.
+
+~~~text بيع عادي، وبعدين بيع محتاج تموين
+$ python watch.py 3 stock.py baladi=10 fino=3
+sold 10 baladi
+sold 3 fino
+day closed {'baladi': 30, 'fino': 2}
+
+$ python watch.py 3 stock.py baladi=10 fino=12
+sold 10 baladi
+Timeout (0:00:03)!
+Thread 0x00008c24 (most recent call first):
+  File "stock.py", line 10 in refill
+  File "stock.py", line 18 in sell
+  File "stock.py", line 25 in <module>
+~~~
+
+(شلت ٤ سطور في الآخر بتوع [[runpy]] و [[watch.py]] نفسهم.) اقراها من تحت لفوق: السطر ٢٥ نادى [[sell]]، والسطر ١٨ جواها نادى [[refill]]، وهي واقفة عند ١٠: [[with door]].
+
+مين ماسك [[door]]؟ [[sell]]. وهتسيبه إمتى؟ لما [[refill]] تخلص. و [[refill]] مستنية [[door]]. نفس الخيط ماسك الباب ومستنيه.
+
+ليه عدّى شهر من غير مشكلة؟ لأن [[refill]] مبتتناداش غير لما الكمية تخلص. **الغلطة في طريق نادر.**
+
+### التصليح
+
+~~~python stock2.py
+"""stock2.py : اللي بيقفل بره، واللي بيعدّل جوه من غير قفل"""
+import sys
+import threading
+
+door = threading.Lock()
+stock = {"baladi": 40, "fino": 5}
+
+
+def _refill(item):                      # الشَرطة في الأول: متتنادىش غير وانت ماسك door
+    stock[item] += 50
+    print("refilled", item, flush=True)
+
+
+def refill(item):
+    with door:
+        _refill(item)
+
+
+def sell(item, count):
+    with door:
+        if stock[item] < count:
+            _refill(item)
+        stock[item] -= count
+        print("sold", count, item, flush=True)
+
+
+for order in sys.argv[1:]:
+    name, count = order.split("=")
+    sell(name, int(count))
+print("day closed", stock)
+~~~
+
+القاعدة: القفل بيتاخد في **باب واحد من بره**، واللي جوه بيشتغل وهو عارف إنه مقفول. [[_refill]] من غير قفل، والشَرطة بتقول «للاستخدام الداخلي». واللي بره ينادي [[refill]].
+
+~~~text python stock2.py baladi=10 fino=12
+sold 10 baladi
+refilled fino
+sold 12 fino
+day closed {'baladi': 30, 'fino': 43}
+~~~
+
+| البديل | رأيي |
+|---|---|
+| [[threading.RLock]]: نفس الخيط يدخل كذا مرة | بيشتغل بتغيير كلمة، ومقبول. بس بيخفي سؤال: [[refill]] بتشتغل والمخزن **نص متعدّل** في إيد [[sell]]، ده سليم؟ هنا آه، ومش دايمًا |
+| تفك القفل قبل ما تنادي وتاخده تاني بعدها | لأ. بين الفك والأخد خيط تاني يبيع اللي انت لسه مموّنه |
+| [[door.acquire(timeout=2)]] | بيرجّع [[False]] بدل ما يعلّق. كويس كإنذار، بس لازم تقرر تعمل إيه لو رجع [[False]] |
+
+---
+
+## ٣. الشكل التاني: مهمة مستنية زميلتها في نفس الطابور
+
+~~~python report.py
+"""report.py : تقرير لكل فرع، وكل فرع بيجمع أيامه. python report.py <كام فرع>"""
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+pool = ThreadPoolExecutor(max_workers=4)
+
+
+def open_days(branch):
+    time.sleep(0.1)                     # قراية من قاعدة البيانات
+    return range(3)
+
+
+def day_total(branch, day):
+    time.sleep(0.1)                     # وقراية تانية
+    return branch * 100 + day
+
+
+def branch_total(branch):
+    days = [pool.submit(day_total, branch, day) for day in open_days(branch)]
+    return sum(d.result() for d in days)
+
+
+count = int(sys.argv[1])
+start = time.perf_counter()
+totals = list(pool.map(branch_total, range(1, count + 1)))
+print(count, "branches", totals, f"{time.perf_counter() - start:.1f}s", flush=True)
+~~~
+
+[[pool]] فيه ٤ عمّال. كل فرع مهمة: بتسأل الفرع فتح أنهي أيام، وبعدين بتبعت مهمة لكل يوم (٣) **لنفس الـ pool** وتستنى نتيجتها ([[d.result()]]).
+
+~~~text
+$ python report.py 1        1 branches [303] 0.2s
+$ python report.py 2        2 branches [303, 603] 0.4s
+$ python report.py 3        3 branches [303, 603, 903] 0.7s
+$ python watch.py 3 report.py 4
+Timeout (0:00:03)!
+~~~
+
+~~~text السطور بتاعتنا بس، معدودة
+      4 report.py", line 21 in <genexpr>
+      4 report.py", line 21 in branch_total
+      1 report.py", line 26 in <module>
+~~~
+
+أربع عمّال، والأربعة على السطر ٢١: مستنيين نتيجة أيام. الأيام في الطابور مستنية عامل يفضى. ومفيش عامل هيفضى.
+
+**والإنذار كان موجود قبل التعليق:** بص على الأوقات. ٣ فروع = خطوة أولى ٠٫١، وبعدها ٩ أيام على ٤ عمّال = ٠٫٣. يعني المفروض ٠٫٤ ثانية. خدت ٠٫٧، لأن ٣ عمّال واقفين يستنوا وواحد بس بيشتغل. البرنامج كان بيقرب من الحيطة وكل اللي بان «بقى أبطأ شوية».
+
+### التصليح: محدش جوه الـ pool يستنى الـ pool
+
+~~~python report2.py
+"""report2.py : الشغل كله بيتبعت من بره الـ pool. python report2.py <كام فرع>"""
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+
+def open_days(branch):
+    time.sleep(0.1)                     # قراية من قاعدة البيانات
+    return range(3)
+
+
+def day_total(branch, day):
+    time.sleep(0.1)                     # وقراية تانية
+    return branch * 100 + day
+
+
+count = int(sys.argv[1])
+branches = range(1, count + 1)
+start = time.perf_counter()
+with ThreadPoolExecutor(max_workers=4) as pool:
+    calendars = pool.map(open_days, branches)
+    jobs = [[pool.submit(day_total, branch, day) for day in days] for branch, days in zip(branches, calendars)]
+    totals = [sum(job.result() for job in days) for days in jobs]
+print(count, "branches", totals, f"{time.perf_counter() - start:.1f}s", flush=True)
+~~~
+
+الخطوتين بيتبعتوا من الخيط الأساسي، وهو اللي بيستنى. [[pool.map]] بترجّع أيام كل فرع بالترتيب، و [[zip]] بتلزق كل فرع بأيامه. ومفيش مهمة بتنادي [[result()]].
+
+~~~text
+$ python report2.py 3       3 branches [303, 603, 903] 0.4s
+$ python report2.py 4       4 branches [303, 603, 903, 1203] 0.4s
+$ python report2.py 40      40 branches [303, …, 12003] 4.0s
+~~~
+
+> **ومش كل مرة بيعلّق!** جرّبت نسخة من غير الخطوة الأولى ([[open_days]]): عند ٤ فروع علّقت أغلب المرات، ومرة خلصت عادي في ٠٫٩ ثانية، لأن أول فرع لحق يحط أيامه في الطابور قبل ما الفرع الرابع يوصل. لو التعليق عندك «ساعات»، ده ميعنيش إن السبب عشوائي. الحد هو هو، والتوقيت بيقرر النهارده وصلته ولا لأ.
+
+**البديل المرفوض:** [[max_workers=20]]. هيحل الفرع الرابع، ويعلّق عند العشرين. الرقم اتنقل، والغلطة مكانها. (Pool تاني للأيام حل سليم، لأن اللي بيستنى في واحد واللي بيشتغل في التاني.)
+
+---
+
+## ٤. الشكل التالت: بتستنى برنامج، وهو مستنيك تقرا
+
+~~~python listing.py
+"""listing.py : بيشغّل برنامج تاني ويستناه يخلص، وبعدين يقرا اللي طبعه. python listing.py <كام سطر>"""
+import subprocess
+import sys
+
+child = "import sys\nfor i in range(int(sys.argv[1])): print(f'order {i:06} paid')"
+p = subprocess.Popen([sys.executable, "-c", child, sys.argv[1]], stdout=subprocess.PIPE, text=True)
+p.wait()
+print("lines:", len(p.stdout.read().splitlines()))
+~~~
+
+~~~text على ويندوز
+$ python watch.py 3 listing.py 100
+lines: 100
+$ python watch.py 3 listing.py 5000
+Timeout (0:00:03)!
+  File "…\Lib\subprocess.py", line 1604 in _wait
+  File "…\Lib\subprocess.py", line 1278 in wait
+  File "listing.py", line 7 in <module>
+~~~
+
+(من غير سطور [[runpy]] برضه.) السطر ٧ هو [[p.wait()]]. اللي الابن بيطبعه بيروح في **أنبوبة** ([[PIPE]])، والأنبوبة ليها حجم. لما تتملي، [[print]] جوه الابن بيقف يستنى حد يقرا. واحنا هنقرا… بعد ما يخلص.
+
+حجمها كام؟
+
+~~~python pipe-size.py
+"""pipe-size.py : الأنبوبة بتشيل كام بايت قبل ما اللي بيكتب يقف؟"""
+import os
+import threading
+
+read_end, write_end = os.pipe()
+wrote = 0
+
+
+def fill():
+    global wrote
+    while True:
+        os.write(write_end, b"x")
+        wrote += 1
+
+
+threading.Thread(target=fill, daemon=True).start()
+last = -1
+while last != wrote:                    # العدّاد وقف؟ يبقى الأنبوبة اتملت
+    last = wrote
+    threading.Event().wait(1)
+line = len("order 000000 paid" + os.linesep)
+print("the pipe holds", wrote, "bytes =", wrote // line, "lines")
+~~~
+
+بيكتب بايت بايت في أنبوبة محدش بيقرا منها، ولما العدّاد يقف ثانية كاملة تبقى اتملت.
+
+| | حجم الأنبوبة | كام سطر من بتوعنا | آخر رقم بيعدّي | أول رقم بيعلّق |
+|---|---|---|---|---|
+| ويندوز 11 | ٤٠٩٦ بايت | ٢١٥ | ٢١٥ | ٢١٦ |
+| لينكس (كونتينر) | ٦٥٥٣٦ بايت | ٣٦٤٠ | ٣٦٤٠ | ٣٦٤١ |
+
+العمودين الأخيرين من تشغيل [[listing.py]] نفسه، وطلعوا زي الحساب بالظبط. (سطر ويندوز أطول ببايت، لأنه بينتهي بـ [[\r\n]].) يعني سكربت بـ ٣٠٠٠ سطر بيعدّي على السيرفر وبيعلّق على جهازك، والكود واحد.
+
+### التصليح
+
+~~~python listing2.py
+"""listing2.py : اللي بيستنى هو نفسه اللي بيقرا. python listing2.py <كام سطر>"""
+import subprocess
+import sys
+
+child = "import sys\nfor i in range(int(sys.argv[1])): print(f'order {i:06} paid')"
+done = subprocess.run([sys.executable, "-c", child, sys.argv[1]], stdout=subprocess.PIPE, text=True, timeout=60, check=True)
+print("lines:", len(done.stdout.splitlines()))
+~~~
+
+[[subprocess.run]] بيقرا **وهو** بيستنى. ومعاه [[timeout=60]] يقتل الابن لو طوّل، و [[check=True]] يرمي error لو خرج برقم غير صفر. لو محتاج [[Popen]] لسبب، [[p.communicate()]] بيعمل نفس القراية. وثائق بايثون كاتبة التحذير ده جنب [[wait()]] بالنص.
+
+---
+
+## ٥. ميحصلش تاني
+
+- **مهلة على كل انتظار:** [[result(timeout=30)]]، و [[subprocess.run(timeout=60)]]، و [[join(timeout=5)]]. تعليق للأبد يبقى error فيه رقم سطر.
+- **في الـ CI:** [[python watch.py 120 script.py]]. بدل job واقف لحد ما GitHub يقفله واللوج فاضي، بتاخد السطر.
+- **اختبر عند الحد:** عدد مهام = عدد العمّال، وناتج أكبر من ٦٤ كيلو، ومخزن فاضي. التلات غلطات هنا عدّوا الاختبار لأن العيّنة كانت صغيرة.`,
+          deep: {
+            why: R`البرنامج اللي بيقع بيسيب traceback. اللي بيعلّق مبيسيبش حاجة، وإعادة التشغيل «بتصلّحه» لحد المرة الجاية، فبيعيش في الإنتاج شهور.`,
+            how: R`أي انتظار ليه سؤالين: مستني **إيه**؟ و **مين** هيجيبه؟ ارسم سهم من كل واقف للي مستنيه. لو السهام عملت دايرة، محدش هيتحرك. هنا الدايرة طولها واحد أو اتنين. المعالج صفر لأن الخيط الواقف نظام التشغيل شايله من الدور خالص.`,
+            when: R`وقف + معالج فاضي. لو المعالج شغال ١٠٠٪ يبقى بيلف، ودي حالة تانية (درس «واقف من غير رسالة خطأ» في تاب التشخيص). و [[faulthandler]] بينفع في الاتنين.`,
+            mistakes: R`- تزوّد العمّال أو حجم الأنبوبة: بتنقل الحد وبس.
+- تنادي [[result()]] جوه مهمة شغالة في نفس الـ pool.
+- تجرّب بـ ١٠ سطور وتقول شغال.
+- [[time.sleep]] «عشان ندّيله وقت»: مفيش وقت بيكفي للأبد.
+- تقفل القفل بـ [[acquire()]] من غير [[with]]: أول exception بيسيبه مقفول.`,
+          },
+          sol: R`اتجرّب على Python 3.14.3 في ويندوز 11، و Python 3.15.3 في [[python:3-alpine]]. رقم الخيط ([[0x00008c24]]) وأرقام السطور جوه مكتبات بايثون بتتغير بين النسخ، وسطور ملفاتك ثابتة. على لينكس، بعد [[Timeout]] في الحالة التالتة هتشوف كمان [[BrokenPipeError]] من الابن: الأب اتقفل وهو لسه بيكتب.`,
+          ref: [
+            { t: "Python: faulthandler.dump_traceback_later", url: "https://docs.python.org/3/library/faulthandler.html" },
+            { t: "Python: threading.Lock و RLock", url: "https://docs.python.org/3/library/threading.html" },
+            { t: "Python: ThreadPoolExecutor (مثالين deadlock في الوثائق نفسها)", url: "https://docs.python.org/3/library/concurrent.futures.html" },
+            { t: "Python: Popen.wait والتحذير من PIPE", url: "https://docs.python.org/3/library/subprocess.html" },
+          ],
+          practice: [
+            { lvl: 'سريع', t: R`**احسب قبل ما تشغّل:** زميلك غيّر [[report.py]] لـ [[max_workers=6]] وقال «اتحلت». هيعلّق عند كام فرع؟ و [[listing.py]] لو السطر بقى ١٠٠ حرف، آخر رقم بيعدّي على لينكس كام؟ جرّبهم.`, done: R`رقمين متوقعين، ورقمين من التشغيل، زي بعض.`, sol: R`- **٦ فروع.** بيعلّق أول ما عدد اللي بيستنوا يساوي عدد العمّال، فـ ٥ آخر رقم بيعدّي.
+- **٦٥٥٣٦ ÷ ١٠١ = ٦٤٨ سطر** (١٠٠ حرف و [[\n]]).
+
+~~~bash
+sed 's/max_workers=4/max_workers=6/' report.py > six.py
+sed "s/print(f'order {i:06} paid')/print('x' * 100)/" listing.py > wide.py
+python watch.py 5 six.py 5; python watch.py 5 six.py 6      # على جهازك
+python watch.py 5 wide.py 648; python watch.py 5 wide.py 649  # لينكس
+~~~
+
+~~~text الناتج (أول سطر من كل واحد)
+5 branches [303, 603, 903, 1203, 1503] 0.9s
+Timeout (0:00:05)!
+lines: 648
+Timeout (0:00:05)!
+~~~
+
+لما تعرف تحسب الحد، تبقى فهمت السبب. ولو توقعك طلع غلط، ده أهم من التصليح: معناه السبب حاجة تانية.` },
+            { lvl: 'تطبيق', t: R`**اقرا التقرير ده** من برنامج معرفوش: [[Thread-1: File "shop.py", line 41 in save_order]] و [[Thread-2: File "shop.py", line 88 in monthly_report]]، والسطرين الاتنين [[with db_lock:]]. مين الغلطان؟ وإيه المعلومة اللي ناقصة؟`, done: R`إجابة بتفرّق بين اللي مستني واللي ماسك.`, sol: R`ولا واحد فيهم بالضرورة. الاتنين **مستنيين** القفل، والتقرير بيوريك الواقفين بس. السؤال: **مين ماسكه؟** وده مش مكتوب.
+
+طرق تعرفه:
+
+1. دوّر في التقرير على خيط **تالت** واقف جوه [[with db_lock]] على سطر تاني (بيكلّم الشبكة مثلًا). ده غالبًا الماسك.
+2. مفيش تالت؟ يبقى واحد منهم ماسكه من فوق: بص على السطور **تحت** سطر ٤١ في نفس الخيط. لو فيه دالة أعلى جوه [[with db_lock]]، دي حالة [[stock.py]].
+3. ولا ده؟ حد عمل [[acquire()]] ومعملش [[release()]]، وخيطه خلص أو وقع. دوّر على [[acquire(]] في الكود.
+
+الغلطة الشائعة: تصلّح سطر ٤١ لأنه مكتوب في التقرير. ده الضحية.` },
+            { lvl: 'تطبيق', t: R`**صلّح البايظ:** [[move.py]] بينقل كراتين بين مخزنين، كل واحد بقفله، في الاتجاهين مع بعض. شغّله بـ [[watch.py]]، وارسم مين ماسك إيه ومستني إيه، وصلّحه من غير قفل واحد كبير.`, done: R`الأصلي بيعلّق، والمتصلّح بيخلّص تلات مرات ورا بعض والمجموع ١٠٠٠.`, sol: R`~~~python move.py
+"""move.py : نقل كراتين بين مخزنين، في الاتجاهين مع بعض. python move.py [ordered]"""
+import sys
+import threading
+
+stock = {"port": 500, "town": 500}
+doors = {name: threading.Lock() for name in stock}
+ordered = "ordered" in sys.argv
+
+
+def move(source, target, times):
+    for _ in range(times):
+        first, second = sorted((source, target)) if ordered else (source, target)
+        with doors[first]:
+            with doors[second]:
+                stock[source] -= 1
+                stock[target] += 1
+
+
+trucks = [threading.Thread(target=move, args=pair) for pair in (("port", "town", 200000), ("town", "port", 200000))]
+for t in trucks:
+    t.start()
+for t in trucks:
+    t.join()
+print("done", stock)
+~~~
+
+~~~text python watch.py 5 move.py
+Timeout (0:00:05)!
+Thread 0x00004528 [Thread-2 (move)] (most recent call first):
+  File "move.py", line 14 in move
+Thread 0x000087ec [Thread-1 (move)] (most recent call first):
+  File "move.py", line 14 in move
+~~~
+
+الاتنين على السطر ١٤: القفل **التاني**. الأولى ماسكة [[port]] ومستنية [[town]]، والتانية ماسكة [[town]] ومستنية [[port]]. الدايرة هنا طولها اتنين.
+
+~~~text python move.py ordered (تلات مرات)
+done {'port': 500, 'town': 500}
+done {'port': 500, 'town': 500}
+done {'port': 500, 'town': 500}
+~~~
+
+[[sorted((source, target))]]: كله بياخد الأقفال **بنفس الترتيب** مهما كان الاتجاه، فاللي خد الأول هو بس اللي بيوصل للتاني، والدايرة مستحيلة. القاعدة دي هي هي في قواعد البيانات لما تقفل صفين.
+
+علّق في تلات مرات من تلاتة عندي عشان فيه ٢٠٠ ألف نقلة. في برنامج حقيقي ممكن تحصل مرة في الأسبوع، فالإثبات هو الترتيب نفسه مش «شغّلته ومعلّقش».` },
+            { lvl: 'تحدي', t: R`**أداة:** [[watch.py]] بيقفل البرنامج. اكتب [[peek.py]]: سكربت يطبع حالة خيوطه كل ٣ ثواني **ويكمّل**، ويكتبها في [[stuck.log]] مش على الشاشة، ولو خلص عادي الملف يفضل فاضي. جرّبه على [[report.py 2]] و [[report.py 4]].`, done: R`مع ٢ الملف صفر بايت. مع ٤ فيه نفس التقرير أكتر من مرة، والبرنامج لسه عايش لحد ما تقفله.`, sol: R`~~~python peek.py
+"""peek.py : كل كام ثانية اكتب كل خيط بيعمل إيه في stuck.log، والبرنامج مكمّل. python peek.py <ثواني> <سكربت> [...]"""
+import faulthandler
+import runpy
+import sys
+
+log = open("stuck.log", "w")
+faulthandler.dump_traceback_later(float(sys.argv[1]), repeat=True, file=log)
+sys.argv = sys.argv[2:]
+try:
+    runpy.run_path(sys.argv[0], run_name="__main__")
+finally:
+    faulthandler.cancel_dump_traceback_later()
+    log.close()
+~~~
+
+~~~bash
+python peek.py 3 report.py 2; wc -c < stuck.log
+timeout 10 python peek.py 3 report.py 4; echo "exit=$?"; grep -c 'Timeout' stuck.log; grep -c 'report.py", line 21 in branch_total' stuck.log
+~~~
+
+~~~text الناتج
+2 branches [303, 603] 0.4s
+0
+exit=124
+3
+12
+~~~
+
+- [[exit=124]] من أمر [[timeout]]: هو اللي قفل البرنامج بعد ١٠ ثواني، مش [[peek.py]]. وقبلها اتكتبت ٣ تقارير، في كل واحد الأربع عمّال على السطر ٢١ (٣ × ٤ = ١٢).
+- [[repeat=True]] بدل [[exit=True]]: كل ٣ ثواني.
+- [[file=log]] لازم ملف حقيقي **مفتوح طول الوقت**. لو استخدمت [[with open]] وخرجت منها، الرقم بتاع الملف ممكن يتعاد استخدامه والتقرير يتكتب في ملف تاني.
+- نفس السطر في كل مرة = واقف. سطور بتتغير = بطيء بس شغال. ده الفرق اللي مهلة واحدة متقدرش تقوله.` },
+          ],
+          ci: [
+            { os: [R`ubuntu`, R`macos`, R`windows`], sh: R`python`, timeout: 90, run: R`import os, pathlib, subprocess, sys
+def script(name, text):
+    pathlib.Path(name).write_text(text, encoding="utf-8")
+script("watch.py", "import faulthandler, runpy, sys\nfaulthandler.dump_traceback_later(float(sys.argv[1]), exit=True)\nsys.argv = sys.argv[2:]\nrunpy.run_path(sys.argv[0], run_name='__main__')\nfaulthandler.cancel_dump_traceback_later()\n")
+script("stock.py", "import threading\ndoor = threading.Lock()\ndef refill():\n    with door: pass\ndef sell():\n    with door: refill()\nsell()\n")
+script("report.py", "import sys\nfrom concurrent.futures import ThreadPoolExecutor\npool = ThreadPoolExecutor(4)\nimport time\ndef day(d):\n    time.sleep(0.2)\n    return d\ndef branch(b):\n    time.sleep(0.2)\n    return pool.submit(day, b).result()\nprint(sum(pool.map(branch, range(int(sys.argv[1])))), 'total')\n")
+script("listing.py", "import subprocess, sys\np = subprocess.Popen([sys.executable, '-c', 'print(\"x\" * int(__import__(\"sys\").argv[1]))', sys.argv[1]], stdout=subprocess.PIPE)\np.wait()\nprint('read', len(p.stdout.read()) > 0)\n")
+def watch(*args):
+    r = subprocess.run([sys.executable, "watch.py", "6", *args], capture_output=True, text=True, timeout=30)
+    print(args, "stuck" if "Timeout" in r.stderr else "finished", "exit", r.returncode)
+    return r.stderr
+print("line named:", 'line 4 in refill' in watch("stock.py"))
+watch("report.py", "3")
+watch("report.py", "4")
+watch("listing.py", "100")
+watch("listing.py", "300000")`, expect: [R`('stock.py',) stuck exit 1`, R`line named: True`, R`('report.py', '3') finished exit 0`, R`('report.py', '4') stuck exit 1`, R`('listing.py', '100') finished exit 0`, R`('listing.py', '300000') stuck exit 1`] },
+          ],
+        },
       ]
     }
 ]);
