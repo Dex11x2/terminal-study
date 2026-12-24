@@ -18,15 +18,15 @@
   --e:cubic-bezier(.2,.7,.2,1);color-scheme:light;
   /* the old sheet's names for the same things */
   --surface:var(--sf);--muted:var(--sub);--shadow:none;--card-top:var(--sf2);
-  --lp-bg:var(--bg);--lp-card:var(--sf);--lp-line:var(--line);--lp-soft:var(--sf2);--lp-ink:var(--ink);--lp-mut:var(--sub);--lp-ok:var(--ok);--lp-gold:#8a6400;
+  --lp-bg:var(--bg);--lp-card:var(--sf);--lp-line:var(--line);--lp-soft:var(--sf2);--lp-ink:var(--ink);--lp-mut:var(--sub);--lp-ok:var(--ok);--lp-gold:#8a6400;--hk:#7A2E9E;--hn:#8A4B00;
   --lg-paper:var(--bg);--lg-card:var(--sf);--lg-ink:var(--ink);--lg-line:var(--line);--lg-soft:var(--sf2);--flag:none;
   --k-de:var(--blue);--k-words:var(--blue);--k-hear:var(--blue);--k-read:var(--blue);--k-dictate:var(--blue);--k-speak:var(--blue);--k-yt:var(--blue);--k-quiz:var(--blue);--k-order:var(--blue);--k-fill:var(--blue)
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --ink:#E4E9F1;--sub:#A7B2C4;--bg:#1C2330;--sf:#242C3B;--sf2:#212937;--line:#364154;--field:#55627A;--blue:#9CBDFF;--blue-d:#BBD1FF;--tint:#2B374D;--on-blue:#12203C;--ok:#86D3A4;--danger:#FF9D94;--danger-bg:#3D2B33;--lp-gold:#E8C268;
+  --ink:#E4E9F1;--sub:#A7B2C4;--bg:#1C2330;--sf:#242C3B;--sf2:#212937;--line:#364154;--field:#55627A;--blue:#9CBDFF;--blue-d:#BBD1FF;--tint:#2B374D;--on-blue:#12203C;--ok:#86D3A4;--danger:#FF9D94;--danger-bg:#3D2B33;--lp-gold:#E8C268;--hk:#D6ACF2;--hn:#F0B98A;
   --shade:#0b1220a6;--sh:0 16px 40px -12px #0a101c99;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --ink:#E4E9F1;--sub:#A7B2C4;--bg:#1C2330;--sf:#242C3B;--sf2:#212937;--line:#364154;--field:#55627A;--blue:#9CBDFF;--blue-d:#BBD1FF;--tint:#2B374D;--on-blue:#12203C;--ok:#86D3A4;--danger:#FF9D94;--danger-bg:#3D2B33;--lp-gold:#E8C268;
+  --ink:#E4E9F1;--sub:#A7B2C4;--bg:#1C2330;--sf:#242C3B;--sf2:#212937;--line:#364154;--field:#55627A;--blue:#9CBDFF;--blue-d:#BBD1FF;--tint:#2B374D;--on-blue:#12203C;--ok:#86D3A4;--danger:#FF9D94;--danger-bg:#3D2B33;--lp-gold:#E8C268;--hk:#D6ACF2;--hn:#F0B98A;
   --shade:#0b1220a6;--sh:0 16px 40px -12px #0a101c99;color-scheme:dark}
 html{scroll-padding-top:calc(var(--tb) + 72px)}
 *,*::before,*::after{box-shadow:none;text-shadow:none}
@@ -270,6 +270,21 @@ article.cmd blockquote,article.cmd :is(.note,.tip,.callout){border:0;background:
 .term .bar,.term .tb,.term .th{background:none;border:0;color:var(--sub)}
 .live{border:0;border-radius:var(--r);overflow:hidden;background:var(--sf2);margin:24px 0}.live-bar{background:none;border:0;color:var(--sub);padding:4px 20px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:var(--t2)}.live-w{display:flex;gap:16px}.live-w button{color:var(--sub);font-weight:400}.live-w button.on{color:var(--blue);font-weight:700;background:none;border:0}
 .live iframe{border:0;border-radius:var(--r);background:#fff}.live-f{background:none;border:0;padding:0 16px 16px}
+/* React live (js/react-live.js): the coloured code, the wider bar, the console under the result, conditions that are still being checked */
+.rxk{color:var(--hk)}.rxs{color:var(--ok)}.rxt{color:var(--blue)}.rxn{color:var(--hn)}
+.rx-box .live-bar,.rx-box .live-w{flex-wrap:wrap}.rx-box .live-w{gap:0 16px}
+.rx-con{margin:0 16px 16px;border-radius:var(--r);background:var(--sf);box-shadow:0 0 0 1px var(--line)}
+.rx-ch{display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:var(--sub);font-size:var(--t1);border-bottom:1px solid var(--line)}
+.rx-ch button{font:700 var(--t1)/1.3 var(--sans);color:var(--blue);background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer}.rx-ch button:hover{text-decoration:underline;text-underline-offset:5px}
+.rx-log{max-height:260px;overflow:auto;direction:ltr;text-align:left;font:13.5px/1.6 var(--mono);color:var(--ink)}
+.rx-l{padding:4px 16px;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.rx-l:first-child{border-top:0}
+.rx-info{color:var(--sub)}.rx-error{color:var(--danger);background:var(--danger-bg)}.rx-warn{color:var(--hn)}.rx-lost{padding:4px 16px;color:var(--sub)}
+article.cmd .rx-log table{width:auto;min-width:0;font:inherit;white-space:normal;margin:4px 0}article.cmd .rx-log :is(th,td){border:1px solid var(--line);padding:2px 10px;text-align:left;font:inherit;background:none;color:inherit}article.cmd .rx-log th{font-weight:700}
+/* the shorthand font of «.term pre» brings the ligatures back, and => has to look like the two keys the reader types */
+article.cmd .rx-code pre,.projlist .rx-code pre,.rx-log{font-variant-ligatures:none}
+@media (max-width:520px){.rx-box .live-w{gap:0 12px}.rx-box .live-w button{font-size:var(--t1);margin:0}.rx-box .live-w [data-lw="768"]{display:none}}
+.work .rx-probe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;z-index:-1;pointer-events:none}.work[data-react]{isolation:isolate}
+.work-checks li.wait::before{content:"•";color:var(--sub)}
 /* tables */
 .tbl{border:0;border-radius:0;background:none;overflow:auto;scrollbar-width:thin;margin:24px 0}.tbl table,article.cmd table{border-collapse:collapse;width:100%;font-size:var(--t2);line-height:1.7;border:0;background:none}
 :is(.tbl,article.cmd) :is(th,td){text-align:start;padding:12px;vertical-align:top;border:0;background:none;color:inherit}:is(.tbl,article.cmd) thead th{background:var(--ht);font-weight:700;padding-block:10px}:is(.tbl,article.cmd) thead th:first-child{border-start-start-radius:8px;border-end-start-radius:8px}:is(.tbl,article.cmd) thead th:last-child{border-start-end-radius:8px;border-end-end-radius:8px}:is(.tbl,article.cmd) tbody tr{border-top:1px solid var(--line);background:none}:is(.tbl,article.cmd) tbody tr:first-child{border-top:0}

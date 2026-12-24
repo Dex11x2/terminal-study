@@ -3,7 +3,8 @@
 const CACHE = 'terminal-v434';
 // محرك تمارين SQL (vendor/pglite، حوالي ٦ ميجا) مش بيتحفظ مع الصفحة: بيتحفظ أول ما تشغّل أول تمرين SQL، في كاش لوحده
 // مبيتمسحش مع تغيير CACHE. غيّر الاسم ده بس لما تغيّر نسخة PGlite (tools/vendor-pglite.js).
-const VENDOR = 'terminal-vendor-pglite-0.5.8';
+// و React بتاع دروس React (vendor/react، حوالي ١.٢ ميجا) زيه: بيتحفظ مع أول معاينة، وغيّر اسمه لما تشغّل tools/vendor-react.js بنسخة جديدة.
+const VENDORS = { pglite: 'terminal-vendor-pglite-0.5.8', react: 'terminal-vendor-react-19.3.1' };
 // the site's own fonts (css/look.css). Only two are named in index.html (preload); the rest are reached from the CSS alone,
 // so the list is written out here, or the page would open offline in the fallback fonts. Add a file here when you add one to fonts/.
 const FONTS = ['noto-sans-arabic-arabic-wght-normal', 'source-sans-3-latin-wght-normal', 'source-sans-3-latin-ext-wght-normal',
@@ -22,7 +23,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== VENDOR) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && !Object.values(VENDORS).includes(k)) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -34,9 +35,10 @@ self.addEventListener('fetch', e => {
   const same = url.origin === self.location.origin;
   if (!same && !/^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   // vendor files are fixed per version: cache first, the network only the first time
-  if (same && /\/vendor\//.test(url.pathname)) {
+  const vendor = same && VENDORS[(url.pathname.match(/\/vendor\/([^/]+)\//) || [])[1]];
+  if (vendor) {
     e.respondWith((async () => {
-      const c = await caches.open(VENDOR), hit = await c.match(req, { ignoreSearch: true });
+      const c = await caches.open(vendor), hit = await c.match(req, { ignoreSearch: true });
       if (hit) return hit;
       const r = await fetch(req);
       if (r.ok) e.waitUntil(c.put(req, r.clone()));

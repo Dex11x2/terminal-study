@@ -101,6 +101,12 @@ function teachHTML(c){
   if (!t) return '';
   return '<details class="teach" open><summary>الشرح خطوة بخطوة</summary>'+mdHTML(t)+'</details>';
 }
+// code with Arabic in it, escaped, each Arabic run isolated
+const arBdi = l => {
+  let o = '', at = 0;
+  for (const r of l.matchAll(/[؀-ۿ](?:[؀-ۿ \t\d.,:;!?()«»%+–-]*[؀-ۿ.!»])?/g)){ o += esc(l.slice(at, r.index))+'<bdi class="ar" dir="rtl">'+esc(r[0])+'</bdi>'; at = r.index + r[0].length; }
+  return o + esc(l.slice(at));
+};
 /* the mini-markdown of teach (and deep): ~~~ fences, ## headings, ---, > quotes, - and 1. lists, | tables, paragraphs */
 function mdHTML(t){
   const inl = fmt;
@@ -113,6 +119,7 @@ function mdHTML(t){
       const code = [];
       for (i++; i < src.length && !/^~~~\s*$/.test(src[i]); i++) code.push(src[i]);
       if (m[1] === 'live' || m[1] === 'view'){ out.push(liveHTML(code.join('\n'), m[2], m[1] === 'view')); continue; }
+      if (m[1] === 'react' || m[1] === 'reactview'){ out.push(reactHTML(code.join('\n'), m[2], m[1] === 'reactview')); continue; } // js/react-live.js
       // German lines, word cards, dictation, speaking and videos (js/lang.js)
       if (typeof LANG_FENCES !== 'undefined' && LANG_FENCES.includes(m[1])){ const h = langFence(m[1], code, m[2]); if (h !== null){ out.push(h); continue; } }
       const [k, name] = FENCE[m[1]] || [shell, m[1] === 'text' || !m[1] ? '' : m[1]];
@@ -120,11 +127,7 @@ function mdHTML(t){
       // diagrams and outputs: every piece between 2+ spaces keeps its column (an Arabic run would otherwise flip the order of the pieces),
       // and Arabic gets the page font, since the code font has no Arabic letters
       // HTML with Arabic text: each Arabic run is isolated, so the tags stay in the order they were typed (left to right) and the Arabic reads right inside its own run
-      if (m[1] === 'html') box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(l => {
-        let o = '', at = 0;
-        for (const r of l.matchAll(/[؀-ۿ](?:[؀-ۿ\s\d.,:;!?()«»%+–-]*[؀-ۿ.!»])?/g)){ o += esc(l.slice(at, r.index))+'<bdi class="ar" dir="rtl">'+esc(r[0])+'</bdi>'; at = r.index + r[0].length; }
-        return o + esc(l.slice(at));
-      }).join('\n')+'</pre>').replace('<pre>', '<pre class="wrap">');
+      if (m[1] === 'html') box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(arBdi).join('\n')+'</pre>').replace('<pre>', '<pre class="wrap">');
       else if (!FENCE[m[1]]) box = box.replace(/<pre>[\s\S]*<\/pre>/, () => '<pre>'+code.map(l => l.split(/(\s{2,})/).map((s, j) => j % 2 || !s ? s : '<bdi'+(/[؀-ۿ]/.test(s) ? ' class="ar"' : '')+'>'+esc(s)+'</bdi>').join('')).join('\n')+'</pre>');
       out.push(box);
     } else if ((m = l.match(/^(#{2,3}) (.+)/))) out.push(m[1].length === 2 ? '<h4>'+inl(m[2])+'</h4>' : '<h5>'+inl(m[2])+'</h5>');
@@ -175,7 +178,8 @@ addEventListener('message', e => {
    (owner, 19 Nov: «عاوز ع كل مثال هيطلع شكله عامل ازاي… عشان الناس تتحمس تعمل المشاريع»).
    Projects show the first ~~~view of their solution (or its index.html, or its first ~~~live); a drill solved in the page shows its reference solution;
    a lesson's HTML example gets its page drawn under it. */
-function showHTML(code, name, h, hm, auto){
+function showHTML(code, name, h, hm, auto, rx){
+  if (rx) return reactShow(rx, name, h, hm);
   return '<div class="live show"><div class="live-bar"><span>'+esc(name)+'</span><span class="live-w">'+
     [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']].map(([w, l]) => '<button type="button" data-lw="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join('')+'</span></div>'+
     '<div class="live-f"><iframe sandbox="allow-scripts allow-forms" loading="lazy" title="'+esc(name)+'"'+(auto ? ' data-auto="1"' : '')+' style="--h:'+h+'px;--hm:'+hm+'px" srcdoc="'+esc(liveFrame(code))+'"></iframe></div></div>';
@@ -184,7 +188,7 @@ function showHTML(code, name, h, hm, auto){
    that says what is inside (owner, 20 Nov: the code and the explanation were there but nobody noticed the small line) */
 const solBox = (sol, first) => {
   if (!sol) return '';
-  const files = [...String(sol).matchAll(/^~~~\w+[ \t]+([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].length;
+  const files = [...String(sol).matchAll(/^~~~(?!react)\w+[ \t]+([\w.-]+(?:\/[\w.-]+)*\.\w+)[ \t]*$/gm)].length + rxFileNames(sol).length;
   const what = files === 2 ? 'الكود الكامل (ملفين) والشرح خطوة بخطوة' : files > 2 ? 'الكود الكامل ('+files.toLocaleString('ar-EG')+' ملفات) والشرح خطوة بخطوة' : files === 1 ? 'الكود الكامل والشرح خطوة بخطوة' : 'الحل والشرح خطوة بخطوة';
   // the body is built the first time the box opens (fillSol): a closed solution used to carry all its code and
   // previews into the course page, about 2 MB for the projects alone. tools/render-check.js sets EAGER_SOLS to read every one
@@ -200,7 +204,10 @@ if (typeof document !== 'undefined') document.addEventListener('toggle', e => {
   d.querySelector('.psol-b').innerHTML = mdHTML(SOLS[+d.dataset.sol]);
   d.dataset.filled = '1';
 }, true);
-const solFences = sol => [...String(sol || '').matchAll(/^~~~(live|view|html)[ \t]*([^\n]*)\n([\s\S]*?)^~~~[ \t]*$/gm)].map(m => ({lang: m[1], title: m[2].trim(), code: m[3].replace(/\n$/, '')}));
+const solFences = sol => [...String(sol || '').matchAll(/^~~~(live|view|html|reactview|react)\b[ \t]*([^\n]*)\n([\s\S]*?)^~~~[ \t]*$/gm)].map(m => ({lang: m[1], title: m[2].trim(), code: m[3].replace(/\n$/, '')}));
+// what a react fence needs to run (null for an HTML one), and the drill's own fences: an HTML drill never counts a react fence, nor the other way round
+const rxFence = f => /^react/.test(f.lang) ? Object.assign(rxTitle(f.title), {code: f.code, auto: false}) : null;
+const workFences = p => solFences(p.sol).filter(f => /^react/.test(f.lang) === !!p.work.react);
 const fenceH = (f, cap) => { const m = f.title.match(/^(\d{2,4})(?:\s+(\d{2,4}))?/), h = m ? +m[1] : 280; return [Math.min(h, cap), Math.min(m && m[2] ? +m[2] : h, cap)]; };
 /* A project's «الشكل النهائي» is a button that opens the page in its own tab. Drawing it here put dozens of full pages
    (with their images as data URIs) into one course page and made it slow (owner, 20 Nov: «زرار ادوس عليه يدخلني ع الصفحة»).
@@ -208,10 +215,10 @@ const fenceH = (f, cap) => { const m = f.title.match(/^(\d{2,4})(?:\s+(\d{2,4}))
 const SHOWS = [];
 function projShowHTML(p){
   const fs = solFences(p.sol).filter(f => f.lang !== 'html');
-  const f = fs.find(f => f.lang === 'view') || fs.find(f => /(^|[\s/])index\.html$/.test(f.title)) || fs[0];
+  const f = fs.find(f => f.lang === 'view' || f.lang === 'reactview') || fs.find(f => /(^|[\s/])index\.html$/.test(f.title)) || fs[0];
   if (!f) return '';
   const [h, hm] = fenceH(f, 440);
-  SHOWS.push({code: f.code, title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
+  SHOWS.push({code: f.code, rx: rxFence(f), title: String(p.t).split('[[').join('').split(']]').join(''), h, hm});
   return '<button type="button" class="show-open" data-show="'+(SHOWS.length - 1)+'">شوف الشكل النهائي اللي هتبنيه <span aria-hidden="true">↗</span></button>';
 }
 // the new tab: a small page of our own (title, phone/tablet/full buttons) around the same sandboxed frame the site always uses.
@@ -226,7 +233,7 @@ function showPage(s){
     'main{flex:1;display:flex;justify-content:center;background:#e9e9ee;overflow:auto}iframe{border:0;background:#fff;width:100%;height:100%}'+
     '</style></head><body><header><h1>الشكل النهائي: '+esc(s.title)+'</h1><span>'+
     [['360', 'موبايل'], ['768', 'تابلت'], ['', 'كامل']].map(([w, l]) => '<button type="button" data-w="'+w+'"'+(w ? '' : ' class="on"')+'>'+l+'</button>').join(' ')+
-    '</span></header><main><iframe sandbox="allow-scripts allow-forms" title="الشكل النهائي" srcdoc="'+esc(liveFrame(s.code))+'"></iframe></main>'+
+    '</span></header><main><iframe sandbox="allow-scripts allow-forms" title="الشكل النهائي"'+(s.rx ? '' : ' srcdoc="'+esc(liveFrame(s.code))+'"')+'></iframe></main>'+
     '<script>document.querySelector("header").addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;'+
     'document.querySelector("iframe").style.width=b.dataset.w?b.dataset.w+"px":"100%";'+
     'document.querySelectorAll("[data-w]").forEach(function(x){x.classList.toggle("on",x===b)})});<\/script></body></html>';
@@ -235,18 +242,18 @@ function openShow(btn){
   const s = SHOWS[+btn.dataset.show];
   if (!s) return;
   const w = window.open('', '_blank');
-  if (w){ w.opener = null; w.document.write(showPage(s)); w.document.close(); return; }
+  if (w){ w.opener = null; w.document.write(showPage(s)); w.document.close(); if (s.rx) rxDoc(s.rx).then(h => { w.document.querySelector('iframe').srcdoc = h; }); return; }
   // popups blocked: draw it here under the button, as before
-  btn.insertAdjacentHTML('afterend', showHTML(s.code, 'الشكل النهائي اللي هتبنيه', s.h, s.hm));
+  btn.insertAdjacentHTML('afterend', showHTML(s.code, 'الشكل النهائي اللي هتبنيه', s.h, s.hm, false, s.rx));
   btn.remove();
 }
 function drillShowHTML(p){
   // a «predict» or «classify» drill would be given away by its answer; the rest show what the finished page looks like
   if (!p.work || /^\*\*(اقرا وتوقّع|صنّف|توقّع)/.test(p.t)) return '';
-  const fs = solFences(p.sol), f = p.work.sol !== undefined ? {title: '', code: p.work.sol} : fs[p.work.solAt || 0];
+  const fs = workFences(p), f = p.work.sol !== undefined ? {title: '', code: p.work.sol, lang: p.work.react ? 'react' : 'live'} : fs[p.work.solAt || 0];
   if (!f) return '';
   const h = p.work.h || fenceH(f, 360)[0];
-  return lazyShowHTML(f.code, 'الشكل المطلوب لما تخلّص', Math.min(h, 360), Math.min(h, 360));
+  return lazyShowHTML(f.code, 'الشكل المطلوب لما تخلّص', Math.min(h, 360), Math.min(h, 360), false, p.work.react ? {code: f.code, file: p.work.file || 'App.jsx', strict: !!p.work.strict} : null);
 }
 function exShowHTML(ex){
   if (shell !== 'css' || !/^\s*</.test(ex) || /className=|\{\{|=>|<\?php/.test(ex) || /\ssrc="(?!data:)/.test(ex)) return '';
@@ -258,8 +265,8 @@ function exShowHTML(ex){
 const DRAWS = [];
 const lazyBox = i => '<div class="live show lazy"><div class="live-bar"><span>'+esc(DRAWS[i].name)+'</span></div>'+
   '<button type="button" class="show-draw" data-draw="'+i+'">اعرض النتيجة</button></div>';
-function lazyShowHTML(code, name, h, hm, auto){
-  DRAWS.push({code, name, h, hm, auto});
+function lazyShowHTML(code, name, h, hm, auto, rx){
+  DRAWS.push({code, name, h, hm, auto, rx});
   return lazyBox(DRAWS.length - 1);
 }
 // drawn: the usual frame, plus «اخفي» in its bar that puts the empty box back (and drops the iframe)
@@ -267,7 +274,7 @@ function drawShow(btn){
   const i = +btn.dataset.draw, d = DRAWS[i];
   if (!d) return;
   const box = btn.closest('.live');
-  box.outerHTML = showHTML(d.code, d.name, d.h, d.hm, d.auto).replace('</span></div><div class="live-f">', '<button type="button" class="hide-draw" data-undraw="'+i+'">اخفي</button></span></div><div class="live-f">');
+  box.outerHTML = showHTML(d.code, d.name, d.h, d.hm, d.auto, d.rx).replace('</span></div><div class="live-f">', '<button type="button" class="hide-draw" data-undraw="'+i+'">اخفي</button></span></div><div class="live-f">');
   const hide = document.querySelector('[data-undraw="'+i+'"]');
   if (hide) hide.focus();                                  // the clicked button is gone: keep the keyboard where the reader is
 }
@@ -283,6 +290,7 @@ function undrawShow(btn){
    open it in VS Code, write, see it in Chrome, inspect it, then compare with the solution. The file names come from the solution's fence titles. */
 function projStartHTML(p){
   if (!p.dir) return '';
+  if (/^~~~react/m.test(p.sol || '')) return reactStart(p);   // js/react-live.js: a Vite project, not an index.html to double-click
   const files = [...new Set([...String(p.sol || '').matchAll(/^~~~\w+[ \d]*?([\w.-]+(?:\/[\w.-]+)*\.(?:html|css|js))\s*$/gm)].map(m => m[1]))];
   if (!files.includes('index.html')) files.unshift('index.html');
   // files inside subfolders (blog/index.html): the subfolders are made first
@@ -522,6 +530,7 @@ function workEval(code, checks, live){
 const workMsg = ok => { const n = ok.filter(Boolean).length; return n === ok.length ? 'كل الشروط اتحققت. افتح زرار «الكود الكامل والشرح» تحت وقارن طريقتك بيه.' : 'اتحقق '+n+' من '+ok.length+'. كمّل على اللي عليه ✗.'; };
 function workHTML(w, key){
   if (!w || !Array.isArray(w.checks) || !w.checks.length) return '';
+  if (w.react) return reactWork(w, key); // js/react-live.js
   const start = w.start || '', saved = store.get('work:'+key), code = saved !== null && saved !== undefined ? saved : start;
   const ok = workEval(code, w.checks), h = w.h || 200;
   return '<div class="work'+(ok.every(Boolean) ? ' done' : '')+'" data-wk="'+esc(key)+'" data-checks="'+esc(JSON.stringify(w.checks))+'">'+
@@ -548,6 +557,7 @@ function workProbe(frame){
   if (box) workShow(box, workEval(box.querySelector('.work-code').value, JSON.parse(box.dataset.checks), frame.contentDocument));
 }
 function workUpdate(box){
+  if (box.dataset.react){ store.set('work:'+box.dataset.wk, box.querySelector('.work-code').value); rxLater(box); return; }
   const code = box.querySelector('.work-code').value, probe = box.querySelector('.work-probe'), ok = workEval(code, JSON.parse(box.dataset.checks), probe && probe.contentDocument);
   if (probe) probe.srcdoc = liveDoc(code); // its load calls workProbe with the new styles
   box.querySelector('.live iframe').srcdoc = liveFrame(code);
@@ -1257,6 +1267,7 @@ $('#offlineBtn').addEventListener('click', async e => {
   const b = e.currentTarget;
   b.disabled = true; b.textContent = isLang(shell) ? 'جارٍ تنزيل كل الدروس…' : 'بينزّل كل الدروس…';
   const ok = await loadAllTabs();
+  if (ok) await rxWarm();   // the React lessons run offline too
   b.disabled = false; b.textContent = isLang(shell) ? (ok ? 'حُفظت كل الدروس على جهازك' : 'انقطع الاتصال، حاول مرة أخرى') : ok ? 'كل الدروس اتحفظت عندك' : 'النت قطع، جرّب تاني';
 });
 $('#homeBtn').addEventListener('click', () => { pushNext = true; goHome(); });
@@ -1315,7 +1326,7 @@ document.addEventListener('click', e => {
   const wr = e.target.closest('[data-wreset]');
   if (wr){ const box = wr.closest('.work'); box.querySelector('.work-code').value = box.querySelector('.work-orig').value; workUpdate(box); store.del ? store.del('work:'+box.dataset.wk) : store.set('work:'+box.dataset.wk, box.querySelector('.work-orig').value); return; }
   const lr = e.target.closest('[data-lr]');
-  if (lr){ const ta = lr.closest('.live-ed').querySelector('textarea'); ta.value = ta.defaultValue; lr.closest('.live').querySelector('iframe').srcdoc = liveFrame(ta.value); return; }
+  if (lr){ const ta = lr.closest('.live-ed').querySelector('textarea'); ta.value = ta.defaultValue; const f = lr.closest('.live').querySelector('iframe'); if (f.matches('.rx')) rxRestart(f, {rxLs: null}); else f.srcdoc = liveFrame(ta.value); return; }
   const so = e.target.closest('[data-show]');
   if (so){ openShow(so); return; }
   const dr = e.target.closest('[data-draw]');
@@ -1414,7 +1425,7 @@ document.addEventListener('input', e => {
   const wc = e.target.closest('.work-code');
   if (wc){ workUpdate(wc.closest('.work')); return; } // a drill being solved in the page
   const led = e.target.closest('.live-ed textarea');
-  if (led){ led.closest('.live').querySelector('iframe').srcdoc = liveFrame(led.value); return; } // the edited code, rendered as you type
+  if (led){ const f = led.closest('.live').querySelector('iframe'); if (f.matches('.rx')) rxLater(led.closest('.live')); else f.srcdoc = liveFrame(led.value); return; } // the edited code, rendered as you type
   const code = e.target.closest('.chk-code');
   if (code){ const box = code.closest('.chk'); store.set('code:'+box.dataset.t+':'+box.dataset.c, code.value); return; }
   const ta = e.target.closest('textarea[data-n]');
