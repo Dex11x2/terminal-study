@@ -962,6 +962,14 @@ aufgestanden | aufstehen | نهض من النوم (ist aufgestanden)
 gesprochen | sprechen | تكلّم (hat gesprochen)
 gekauft | kaufen | اشترى (hat gekauft)
 verrückter | verrückt | مجنون، عجيب: ein verrückter Tag = يوم عجيب
+Armer | arm | du Armer! = يا مسكين! (للرجل)، ومع المرأة: du Arme!
+Mmh | - | صوت تقوله حين يكون الطعام لذيذًا
+Hatschi | - | هاتشي! (صوت العطاس)
+Gesundheit | die Gesundheit | الصحة. ولمن يعطس: Gesundheit! = صحة!
+Beileid | das Beileid | التعزية: Herzliches Beileid! = أحرّ التعازي!
+oh | - | أوه
+oje | - | يا إلهي! (أسف لخبر سيئ)
+Oje | - | يا إلهي! (أسف لخبر سيئ)
 `;
 const DE_FIX = new Map();
 for (const l of DE_FIX_SRC.trim().split('\n')){
